@@ -18,11 +18,13 @@ function mucColon(t,gm,px,x,y,tm){
   gLab='Lamina propria';lamina(x,y,px);
 }
 function mucSmall(t,gm,px,x,y,tm){
-  const Pv=174,kv=floor(t/Pv),hv=h2(kv,0,134),dxv=t-(kv+0.5)*Pv-(hv-0.5)*26,Hv=480+170*hv,wv=50;
+  const Pv=186,kv=floor(t/Pv),hv=h2(kv,0,134),dxv=t-(kv+0.5)*Pv-(hv-0.5)*14,Hv=480+170*hv,wv=50;
   const cyv=gm>12?12:gm<-(Hv-wv)?-(Hv-wv):gm,dv=wv-hyp(dxv,gm-cyv),di=gm>dv?gm:dv;
-  const Pc=Pv/3,kc0=floor(t/Pc),Dc=tm-70,rl=4.2,cyc=gm<-4?-4:gm>Dc-rl?Dc-rl:gm;
+  // Three crypts to each villus. The one under the gap between two villi opens into it; the two that lie under the villus itself are cut as closed
+  // profiles in the lamina propria, as most crypts are in a real section, so no crypt runs up into the base of a villus.
+  const Pc=Pv/3,kc0=Math.round(t/Pc),Dc=tm-70,rl=4.2;
   let dcap=1e9,kc=kc0,dxc=0; // nearest crypt, looking one slot either side so a crypt is never clipped at the edge of its slot
-  for(let a=-1;a<=1;a++){const k=kc0+a;if(((k%3)+3)%3===1)continue;const dx=t-(k+0.5)*Pc-(h2(k,1,135)-0.5)*7,dd=hyp(dx,gm-cyc)-rl;if(dd<dcap){dcap=dd;kc=k;dxc=dx}}
+  for(let a=-1;a<=1;a++){const k=kc0+a,top=((k%3)+3)%3===0?-4:76+26*h2(k,2,135),cy=gm<top?top:gm>Dc-rl?Dc-rl:gm,dx=t-k*Pc-(h2(k,1,135)-0.5)*7,dd=hyp(dx,gm-cy)-rl;if(dd<dcap){dcap=dd;kc=k;dxc=dx}}
   const inCr=dcap<di,sm=mx(28-abs(dcap-di),0)/28,dl=mn(dcap,di)-sm*sm*7; // smooth union: the epithelium turns the corner into each crypt instead of meeting at a crease
   if(dl<0){gLab=inCr&&gm>0?'Crypt lumen':'Lumen';return}
   if(dl<23){
@@ -37,22 +39,25 @@ function mucSmall(t,gm,px,x,y,tm){
   gLab='Lamina propria';lamina(x,y,px);
 }
 function mucStomach(t,gm,px,x,y,tm){
-  const P=92,k=floor(t/P),hk=h2(k,0,137),dx=t-(k+0.5)*P-(hk-0.5)*12,Dp=205+45*hk,rl=10,gz=268;
+  const P=92,k=floor(t/P),hk=h2(k,0,137),dx=t-(k+0.5)*P-(hk-0.5)*12,Dp=205+45*hk,rl=10;
   const cy=gm<-8?-8:gm>Dp-rl?Dp-rl:gm,dcap=hyp(dx,gm-cy)-rl,inP=dcap<gm,dl=inP?dcap:gm;
   if(dl<0){gLab=gm<0?'Lumen':'Gastric pit';return}
   if(dl<24){gLab='Surface mucous cells';const q=inP?gm+(dx>0?4000:0)+k*977.3:t,c=floor(q/7),f=q-(c+0.5)*7;
     oE+=mix(0.5,0.12,sstep(15,11,dl));oH+=0.04+mix(0.42,nucl(dl-19.5,f,3,2.3,1,0,px,2,0.3),det(px,1.5,5));return}
-  if(gm<gz){gLab='Lamina propria';lamina(x,y,px);return}
   if(gm>tm-45){gLab='Muscularis mucosae';smusL(t,gm,px);return}
-  // glands: gently winding columns of cells, with a thin lamina propria between them and an inconspicuous lumen
+  if(gm<Dp-80){gLab='Lamina propria';lamina(x,y,px);return}
+  // glands: gently winding columns of cells, with a thin lamina propria between them and an inconspicuous lumen. A gland cell is drawn only if its
+  // own centre lies in the gland zone, so the neck of each gland meets the pit and the lamina propria cell by cell and not along a level line
   const tw=t+9*sin(gm/52+6*vnoise(t/260,gm/400,144))+12*(vnoise(t/70,gm/120,145)-0.5);
   const Pg=46,kg=floor(tw/Pg),tg=tw-(kg+0.5)*Pg,dg=abs(tg),w=det(px,1.5,6);
-  const fr=(gm-gz)/(tm-45-gz),pPar=fr<0.12?0.2:fr<0.68?0.6:0.14;
-  voroB(tw,gm,15.5,0.85,138);let E,H;
+  voroB(tw,gm,15.5,0.85,138);
+  const gs=gm-vDy,ts=t-vDx,ks=floor(ts/P),hs=h2(ks,0,137),Ds=205+45*hs;
+  if(gs>tm-51||!stGland(ts-(ks+0.5)*P-(hs-0.5)*12,gs,Ds)){gLab='Lamina propria';lamina(x,y,px);return}
+  const fr=mx(0,(gs-Ds+60)/(tm-45-Ds+60)),pPar=fr<0.1?0.25:fr<0.68?0.6:0.14;let E,H;
   if(h2(vI,vJ,139)<pPar){gLab='Parietal cell';const m=aa(7.2-vF,px);E=mix(0.55,1.12,m);H=mix(0.3,nucl(vDx,vDy,2.7,2.6,1,0,px,1.6,0.6),w)}
   else{gLab=fr<0.3?'Mucous neck cell':'Chief cell';
     E=0.48*(1+0.2*(vnoise(x/1.3,y/1.3,140)-0.5)*det(px,0.5,2.5));H=(fr<0.3?0.12:0.36)+mix(0.3,nucl(vDx-(tg>0?3:-3),vDy,2.4,2.3,1,0,px,1.9,0.35),w)}
-  const lp=line(Pg*0.5-dg,1.2,px),lum=line(dg,0.55,px)*sstep(0.4,0.62,vnoise(gm/60,kg*3.1,146))*det(px,1,5);
+  const dp=sstep(Ds+20,Ds+70,gm),lp=line(Pg*0.5-dg,1.2,px)*dp,lum=line(dg,0.55,px)*sstep(0.4,0.62,vnoise(gm/60,kg*3.1,146))*det(px,1,5)*dp;
   if(lp>0.5)gLab='Lamina propria';else if(lum>0.5)gLab='Gland lumen';
   E=mix(mix(E,0.34,lp),0.2,lum);H=mix(mix(H,0.07,lp),0.02,lum);
   oE+=E;oH+=H;
@@ -172,4 +177,10 @@ let tdG=0,tdGm=0,tbO=null,tbFA=0,tbTm=0,tbEnd=0;
 function tubeDepth(o,x,y,fA){ // depth of any point below the lumen surface of a tube (tdG) and below its folded mucosal surface (tdGm)
   const g=sdf(o.sh,x/1000,y/1000)*1000;tdG=g;tdGm=g;
   if(fA){const s=sarc(o.sh,x/1000,y/1000)*1000,ph=TAU*s/o.fP+2.4*vn1p(s/o.fP*0.5,o.fN/2,o.seed),f=fA*(0.5+0.5*sin(ph)),fd=fA*0.5*cos(ph)*TAU/o.fP;tdGm=(g+f)/sqrt(1+fd*fd)}
+}
+function stGland(dx,gm,Dp){ // gastric mucosa below the surface: is this point gland rather than lamina propria or pit epithelium? Glands begin beside the lower part of each pit,
+  if(gm<60)return false;      // where the lamina propria between pits narrows to the thin partitions that run on down between the glands
+  if(gm>Dp+35)return true;
+  const cy=gm>Dp-10?Dp-10:gm;if(hyp(dx,gm-cy)<34)return false;
+  return 46-abs(dx)>12*(1-sstep(Dp-75,Dp+35,gm));
 }
