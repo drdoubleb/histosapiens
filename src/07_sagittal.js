@@ -3,17 +3,20 @@
 function spineTable(L){
   const v=[];let s=0;
   const put=(name,h,hd,A,sp,sl,st,cw,fused)=>{v.push({name,s0:s,h,hd,A,sp,sl,st,cw,fused:!!fused});s+=h+hd};
-  put('C2',20,4.5,16,16,0.25,9,7.5);
-  for(let i=3;i<=7;i++)put('C'+i,14,4.5,16,i===7?26:16,0.3,8,7.5);
-  for(let i=1;i<=12;i++){const t=(i-1)/11;put('T'+i,19+4*t,4.6+1.4*t,22+8*t,24,0.9-0.5*t*t,7+3*t,7.5)}
-  for(let i=1;i<=5;i++){const t=(i-1)/4;put('L'+i,27+2*t,9+1.5*t,33+2*t,28,0.15,17,8)}
+  // Sizes in mm, growing steadily down the column with no jump between regions: body height, disc height, front-to-back depth of the body,
+  // spinous process length, its slope and its thickness, and half the width of the canal.
+  put('C2',20,4.5,15.5,17,0.25,9,7.8);
+  const csp=[15,15,16,20,27],csl=[0.3,0.3,0.3,0.28,0.2];
+  for(let i=3;i<=7;i++){const t=(i-3)/4;put('C'+i,13.5+1.5*t,4.5,15.5+2*t,csp[i-3],csl[i-3],8,7.8)}
+  for(let i=1;i<=12;i++){const t=(i-1)/11;put('T'+i,16.5+7*t,4+2.2*t*t,18.5+12.5*t,27-4*t,0.3+0.65*sin(PI*t),7.5+3*t,7.6-0.6*sin(PI*t))}
+  for(let i=1;i<=5;i++){const t=(i-1)/4;put('L'+i,25.5+3*t,i<5?8+2.5*t:10,32+3*t,26,0.15,13+4*t,7.8+0.4*t)}
   const sh=[28,24,20,18,16],sA=[30,26,22,18,14];
   for(let i=1;i<=5;i++)put('S'+i,sh[i-1],i<5?1.2:2,sA[i-1],9,0.1,sh[i-1]*0.9,5.5-0.5*i,true);
   put('Coccyx',26,0,9,0,0,0,2.5,true);
   const f=(L-1)/s;
   for(let i=0;i<v.length;i++){const c=v[i];c.s0*=f;c.h*=f;c.hd*=f;
     c.disc=c.fused?'Sacrum and coccyx':c.name+'–'+v[i+1].name+' intervertebral disc';
-    c.spMax=mx(c.sp,i>0?v[i-1].sp:0)}
+    c.spMax=mx(c.sp,i>0?v[i-1].sp:0);c.sc=c.s0+c.h/2}
   const idx=new Uint8Array(Math.ceil(L*2)+4);let k=0;
   for(let i=0;i<idx.length;i++){const ss=i/2;while(k<v.length-1&&v[k+1].s0<=ss)k++;idx[i]=k}
   return {v,idx,at:ss=>v[idx[Math.max(0,Math.min(idx.length-1,(ss*2)|0))]]};
@@ -99,7 +102,7 @@ function buildSagittal(){
   const cv=mkCurve(crSpline(cc,false,1),52,1),tab=spineTable(cv.L),vi=n=>tab.v.find(c=>c.name===n);
   const sConus=vi('L1').s0+vi('L1').h+3,sDura=vi('S2').s0+vi('S2').h;
   add('Vertebral column',mkShape(strokeP(cc,47,2),2,1.5),0,spine,{cv,tab,sConus,sDura,
-    cordR:s=>s>=sConus?0:s>sConus-18?5.2*(sConus-s)/18:s>sConus-70?5.2:s<110?5.6:4.4});
+    cordR:s=>{if(s>=sConus)return 0;const r=4.4+1.2*(1-sstep(85,135,s))+0.8*sstep(sConus-95,sConus-60,s);return s>sConus-18?r*(sConus-s)/18:r}}); // cervical and lumbar enlargements ease in and out
   S.cavS=SP([[0,10],[-38,18],[-66,44],[-79,76],[-74,95],[-50,100],[-24,105],[-13,113],[-11,119],[-4,121],[2,117],[4,111],[4,126],[9,156],[12,172],[28,174],[36,166],[58,153],[76,122],[81,88],[73,46],[46,18]],9);
   add('Skull',S.cavS,7.4,skullFn);
 
