@@ -55,7 +55,7 @@ function luteum(x,y,px,r){
 function ovary(x,y,px,d,o){
   const dep=-d*1000;
   if(dep<12){gLab='Surface epithelium';oE+=0.5;oH+=0.5;return}
-  if(dep<90){gLab='Tunica albuginea';fibro(x,y,px,0.8,371);return}
+  if(dep<90){gLab='Tunica albuginea';fibroD(x,y,px,0.8,o,dep);return}
   const lx=(x/1000-o.cx)*o.sg,ly=y/1000-o.cy;
   let dx=lx+3.6,dy=ly-0.2,r=hyp(dx,dy)*1000;
   if(r<2500){graaf(x,y,px,r,dx*1000,dy*1000);return}
@@ -63,21 +63,28 @@ function ovary(x,y,px,d,o){
   if(r<2650*(1+0.07*sin(7*atan2(dy,dx)))){gOrg='Ovary · corpus luteum';luteum(x,y,px,r);return}
   dx=lx-0.3;dy=ly-3.7;r=hyp(dx,dy)*1000;
   if(r<1000*(1+0.2*sin(5*atan2(dy,dx)))){gLab='Corpus albicans';fibro(x,y,px,0.36,372);return}
-  if(dep<1700){
-    if(px<30){voro(x,y,150,0.9,373);const h=h2(vI,vJ,374);
-      if(h<0.42){const R=h<0.3?17:34,rr=vF;
-        if(rr<R){if(rr<R*0.62){gLab='Oocyte';oE+=0.42;oH+=nucl(vDx-1.5,vDy+1,R*0.3,R*0.29,1,0,px,0.8,1);return}
+  // primordial and primary follicles of the cortex: each whole, by where its own centre lies
+  if(dep<1700&&px<30){voro(x,y,150,0.9,373);const h=h2(vI,vJ,374);
+    if(h<0.42){const R=h<0.3?17:34,rr=vF;
+      if(rr<R){const dc=-sdf(o.sh,(x-vDx)/1000,(y-vDy)/1000)*1000;
+        if(dc>95+R&&dc<1555-R){
+          if(rr<R*0.62){gLab='Oocyte';oE+=0.42;oH+=nucl(vDx-1.5,vDy+1,R*0.3,R*0.29,1,0,px,0.8,1);return}
           gLab=h<0.3?'Primordial follicle':'Primary follicle';oE+=0.5;
-          oH+=0.06+mix(0.4,ringN(atan2(vDy,vDx),rr,rr,R*0.81,R<20?7:13,R<20?1.5:2.7,R<20?3.4:2.6,px,1.8,0.3,vI*7+vJ),det(px,1.5,5));return}}}
-    gLab='Cortical stroma';oH+=0.1;if(vnoise(x/380,y/380,375)<0.5)smusL(x,y,px);else smusL(y,x,px);return}
-  gLab='Ovarian medulla';
-  if(px<40){voro(x,y,380,0.9,376);const h=h2(vI,vJ,377),R=40+70*h2(vI,vJ,378);
-    if(h<0.6&&vF<R){gLab='Medullary vessel';if(vF<R*0.6){blood(x,y,px);return}oE+=0.82;oH+=0.2;return}}
-  fibro(x,y,px,0.5,396);
+          oH+=0.06+mix(0.4,ringN(atan2(vDy,vDx),rr,rr,R*0.81,R<20?7:13,R<20?1.5:2.7,R<20?3.4:2.6,px,1.8,0.3,vI*7+vJ),det(px,1.5,5));return}}}}
+  // vessels of the medulla: whole or absent
+  if(dep>1800&&px<40){voro(x,y,380,0.9,376);const h=h2(vI,vJ,377),dx=vDx,dy=vDy,r=vF,vi=vI,vj=vJ;
+    if(h<0.6){const R=mn(40+70*h2(vi,vj,378),cellInr(vi,vj,380,0.9,376)-8);
+      if(R>14&&r<R&&-sdf(o.sh,(x-dx)/1000,(y-dy)/1000)*1000>1800+R+12){gLab='Medullary vessel';vesselRing(x,y,px,dx,dy,r,R,R*0.36,vi*5+vj);return}}}
+  // stroma: cellular whorls in the cortex easing into the looser collagen of the medulla
+  const w=sstep(1560,1800,dep);gLab=w<0.5?'Cortical stroma':'Ovarian medulla';
+  if(w<=0){smusF(x,y,px,1);return}
+  if(w>=1){fibro(x,y,px,0.5,396);return}
+  const e0=oE,h0=oH;smusF(x,y,px,1);const e1=oE-e0,h1=oH-h0;oE=e0;oH=h0;fibro(x,y,px,0.5,396);
+  oE=e0+mix(e1,oE-e0,w);oH=h0+mix(h1,oH-h0,w);
 }
-function testis(x,y,px,d){
+function testis(x,y,px,d,o){
   const dep=-d*1000;
-  if(dep<420){gLab='Tunica albuginea';fibro(x,y,px,0.85,331);return}
+  if(dep<420){gLab='Tunica albuginea';fibroD(x,y,px,0.85,o,dep);return}
   gLab='Seminiferous tubules';
   if(px>90){oE+=0.42;oH+=0.5;return}
   voroB(x,y,205,0.8,332);
@@ -101,9 +108,9 @@ function testis(x,y,px,d){
     else if(f<=1)H=0.5}
   oE+=mix(0.42,E,wl);oH+=mix(0.5,H,wl);
 }
-function epididymis(x,y,px,d){
+function epididymis(x,y,px,d,o){
   const dep=-d*1000;
-  if(dep<60){gLab='Capsule';fibro(x,y,px,0.7,340);return}
+  if(dep<60){gLab='Capsule';fibroD(x,y,px,0.7,o,dep);return}
   gLab='Epididymal duct';
   if(px>90){oE+=0.5;oH+=0.4;return}
   voroB(x,y,330,0.8,341);
@@ -126,7 +133,7 @@ function epididymis(x,y,px,d){
 }
 function prostate(x,y,px,d,o){
   const dep=-d*1000;
-  if(dep<150){gLab='Prostatic capsule';fibro(x,y,px,0.75,350);return}
+  if(dep<150){gLab='Prostatic capsule';fibroD(x,y,px,0.75,o,dep);return}
   const X=x/1000-o.cx,Y=y/1000-o.cy,uq=hyp(X/2.3,(Y-0.25*X*X)/0.45);
   if(uq<1){gOrg='Prostatic urethra';gLab='Lumen';return}
   if(uq<1.22){gOrg='Prostatic urethra';gLab='Urothelium';oE+=0.42;oH+=0.06;cellsN(x,y,px,9.5,0.85,2.5,1.75,0.4,356);return}
@@ -135,7 +142,7 @@ function prostate(x,y,px,d,o){
   voroB(x,y,430,0.85,351);
   const r=vF,th=atan2(vDy,vDx),gi=vI,gj=vJ,inr=cellInr(gi,gj,430,0.85,351),sd=gi*7+gj,wl=det(px,35,120);
   const R=inr*0.9*(0.7+0.32*vnoise(cos(th)*3+gi*1.3,sin(th)*3+gj*1.7,357)+0.055*sin(9*th+gj)),g=R-r;
-  if(g<0||uq<1.6){if(0.6*vnoise(x/150,y/150,352)+0.4*vnoise(x/61+7,y/61+3,358)<0.52)smusL(x*0.8+y*0.6,-x*0.6+y*0.8,px);else fibro(x,y,px,0.66,353);return}
+  if(g<0||uq<1.6){fibMus(x,y,px,1.02-0.6*vnoise(x/150,y/150,352)-0.4*vnoise(x/61+7,y/61+3,358),0.66);return}
   let E,H=0;
   if(g<24){gLab='Glandular epithelium';E=mix(0.52,0.3,sstep(9,14,g));const w=det(px,1.5,5);
     H=0.05+mix(0.34,mx(ringN(th,r,g,6.5,Math.max(8,Math.round(TAU*R/6.6)),3,2.4,px,1.8,0.4,sd),ringN(th,r,g,1.5,Math.max(6,Math.round(TAU*R/11)),1,3.4,px,1.9,0.2,sd+5)),w)}
@@ -151,9 +158,9 @@ function scrotalWall(x,y,px,dS,a){
   if(dep<1800){detrusor(x,y,px,'Dartos muscle');return}
   gLab='Loose connective tissue';fibro(x,y,px,0.36,421);
 }
-function parotid(x,y,px,d){
+function parotid(x,y,px,d,o){
   const dep=-d*1000;
-  if(dep<60){gLab='Capsule';fibro(x,y,px,0.65,401);return}
+  if(dep<60){gLab='Capsule';fibroD(x,y,px,0.65,o,dep);return}
   if(px<400){voroB(x,y,2400,0.85,402);if(vB<24){if(px<60){gLab='Interlobular septum';fibro(x,y,px,0.5,403);return}oE+=0.4;return}}
   gLab='Serous acini';
   if(px>160){oE+=0.6;oH+=0.42;return}

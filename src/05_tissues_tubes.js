@@ -86,23 +86,26 @@ function glands(x,y,px,thr){
   if(!glandCell(x,y,thr))return false;glandDraw(x,y,px);return true;
 }
 // airway wall: distance outside the nearest C-shaped cartilage (s along the airway, zs below the mucosa)
+let rgQ=null;
 function submucosa(x,y,px){
   gLab='Submucosa';
-  if(px<25){voro(x,y,520,0.9,158);const h=h2(vI,vJ,159),R=22+50*h2(vI,vJ,160);
-    if(h<0.45&&vF<R){gLab=h<0.22?'Submucosal arteriole':'Submucosal venule';const wall=h<0.22?R*0.4:R*0.14+2;
-      if(vF<R-wall){blood(x,y,px);return}oE+=0.82;oH+=0.2;return}}
+  if(px<25){voro(x,y,520,0.9,158);const h=h2(vI,vJ,159),dx=vDx,dy=vDy,r=vF,vi=vI,vj=vJ;
+    if(h<0.45){const R=mn(22+50*h2(vi,vj,160),cellInr(vi,vj,520,0.9,158)-6); // a vessel is whole or absent: it must fit inside its own patch and inside the submucosa
+      if(R>12&&r<R){tubeDepth(tbO,x-dx,y-dy,tbFA);
+        if(tdGm>tbTm+R+6&&tdG<tbEnd-R-6){gLab=h<0.22?'Submucosal arteriole':'Submucosal venule';vesselRing(x,y,px,dx,dy,r,R,h<0.22?R*0.4:R*0.14+2,vi*5+vj);return}}}}
   fibro(x,y,px,0.4,161);
 }
-function detrusor(x,y,px,lab){
+function detrusor(x,y,px,lab){ // interlacing bundles: some run in the plane and swirl, some are cut across, with a little connective tissue between
   gLab=lab||'Detrusor muscle';
   const w=vnoise(x/900,y/900,166),w2=abs(vnoise(x/420,y/420,167)-0.5);
-  if(w2<0.035&&px<60){gLab='Interstitial connective tissue';fibro(x,y,px,0.45,168);return}
-  if(w<0.38)smusL(x,y,px);else if(w<0.66)smusL(y,x,px);else smusX(x,y,px);
+  if((w2<0.035||abs(w-0.62)<0.012)&&px<60){gLab='Interstitial connective tissue';fibro(x,y,px,0.45,168);return}
+  if(w<0.62)smusF(x,y,px,0);else smusX(x,y,px);
 }
 function tube(x,y,px,d,o){
   const g=d*1000;
   let tm=o.tm,tsm=o.tsm,tmp=o.tmp,tad=o.tad,fA=o.fA,muc=o.muc,cut=o.cut,mH=o.mH,mE=o.mE,vil=o.vil,lace=o.lace,nm=o.name,sub=o.sub,wf=null;
-  if(o.reg){const r=o.reg(x/1000,y/1000);tm=r.tm;tsm=r.tsm;tmp=r.tmp;tad=r.tad;fA=r.fA||0;muc=r.muc;cut=r.cut||30;mH=r.mH;mE=r.mE;vil=r.vil||0;lace=r.lace;nm=r.name;sub=r.sub;wf=r.wf}
+  if(o.reg){const r=o.reg(x/1000,y/1000);tm=r.tm;tsm=r.tsm;tmp=r.tmp;tad=r.tad;fA=r.fA||0;muc=r.muc;cut=r.cut||30;mH=r.mH;mE=r.mE;vil=r.vil||0;lace=r.lace;nm=r.name;sub=r.sub;wf=r.wf;
+    if(o.regMix){const w=o.regMix(x/1000,y/1000,r);if(w>0){const q=rgQ;tm=mix(tm,q.tm,w);tsm=mix(tsm,q.tsm,w);tmp=mix(tmp,q.tmp,w);tad=mix(tad,q.tad,w);fA=mix(fA,q.fA||0,w)}}} // wall and folds ease from one region into the next
   else if(o.arcs){ // regions along the lumen of a stroked shape, by distance from its start; wall thickness blends across each boundary
     const sa=sarc(o.sh,x/1000,y/1000),l=mn(sa,o.sh.L-sa),A=o.arcs;let i=0;while(i<A.length-1&&l>=A[i+1].l0)i++;
     const r=A[i].r;tm=r.tm;tsm=r.tsm;tmp=r.tmp;tad=r.tad;fA=r.fA||0;muc=r.muc;cut=r.cut||30;mH=r.mH;mE=r.mE;vil=0;lace=r.lace;nm=r.name;sub=r.sub;wf=r.wf;
@@ -128,7 +131,7 @@ function tube(x,y,px,d,o){
       if(dc<0){cartilage(x,y,px,-dc);return}
       gLab='Submucosa';fibro(x,y,px,0.45+0.05*sstep(0,200,zs)*sstep(tsm,tsm-200,zs),162);return}
     if(sub&&px<60){tbO=o;tbFA=fA;tbTm=tm;tbEnd=tm+tsm;if(sub(x,y,px))return}
-    submucosa(x,y,px);return}
+    tbO=o;tbFA=fA;tbTm=tm;tbEnd=tm+tsm;submucosa(x,y,px);return}
   if(g<tm+tsm+tmp){gLab='Muscularis propria';
     const gg=g-tm-tsm,mid=tmp*0.55;
     if(wf){wf(x,y,px);return}
@@ -137,7 +140,7 @@ function tube(x,y,px,d,o){
       if(h2(kq,1,164)<0.6&&abs(fs)<44){gLab='Myenteric (Auerbach) plexus';oE+=0.32;oH+=nucl(fs-Math.round(fs/28)*28,gg-mid,4.7,4.4,1,0,px,1.2,1);return}}
     if((gg<mid)!==o.axial)smusL(s,g,px);else smusX(x,y,px);
     return}
-  gLab=o.sero?'Serosa':'Adventitia';fibro(x,y,px,0.45,165);if(o.sero&&tot-g<2.5)oH+=0.5;
+  gLab=o.sero?'Serosa':'Adventitia';if(o.kind==='resp')fibro(x,y,px,0.45,165);else fibroL(s,g,px,0.45);if(o.sero&&tot-g<2.5)oH+=0.5;
 }
 // Seromucous glands. Lobules follow an irregular field rather than circles, and every acinus is kept or dropped whole from where its own
 // centre lies, so no acinus is sliced by the lobule's outline or by a neighbouring layer.

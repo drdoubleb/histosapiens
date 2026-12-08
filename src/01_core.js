@@ -111,15 +111,8 @@ function cellsN(x,y,px,size,occ,r,dens,ves,seed){
   oH+=mix(mean,h,w);
 }
 // red cell coverage at a point (biconcave shading folded in)
-function rbcM(x,y,px,seed,occ){
-  voro(x,y,7.6,0.8,seed);if(h2(vI,vJ,seed+1)>occ)return 0;
-  const m=aa(3.45-vF,px);if(m<=0)return 0;return m*(0.7+0.3*sstep(0.1,0.78,vF/3.45));
-}
-function rbcOn(x,y,px,b,nx,ny,w,seed,occ,rad){
-  rad=rad||3.3;voro(x,y,7.6,0.95,seed);if(h2(vI,vJ,seed+1)>occ)return 0;
-  if(abs(b+vDx*nx+vDy*ny)>w)return 0;
-  const m=aa(rad-vF,px);return m<=0?0:m*(0.7+0.3*sstep(0.1,0.78,vF/rad));
-}
+function rbcM(x,y,px,seed,occ){return rbcU(x,y,px,seed,occ,3.45,0.8,false,0,0,0,0)}
+function rbcOn(x,y,px,b,nx,ny,w,seed,occ,rad){return rbcU(x,y,px,seed,occ,rad||3.3,0.95,true,b,nx,ny,w)}
 // ----- keeping cells whole at the edge of a tissue -----
 // A boundary drawn per pixel slices through whatever cell lies on it. These helpers decide per cell instead, by where its own centre is.
 let fcX=0,fcY=0,fcPX=NaN,fcPY=NaN,fcB=0,fcF=0,fcDx=0,fcDy=0,fcI=0,fcJ=0;
@@ -157,4 +150,15 @@ function cellsG(x,y,px,size,occ,r,dens,ves,seed,v,gx,gy,a0,a1){
   if(h2(vI,vJ,seed+1)<occ*sstep(a0,a1,v-(gx*vDx+gy*vDy))){const rr=r*(0.85+0.3*h2(vI,vJ,seed+2));h=nucl(vDx,vDy,rr,rr*0.88,1,0,px,dens,ves)}
   if(vF2<r*1.2+px&&h2(wI,wJ,seed+1)<occ*sstep(a0,a1,v-(gx*wDx+gy*wDy))){const rr=r*(0.85+0.3*h2(wI,wJ,seed+2));h=mx(h,nucl(wDx,wDy,rr,rr*0.88,1,0,px,dens,ves))}
   oH+=mix(mean,h,w);
+}
+// red cells as whole discs: the union of every cell near this point, so none is clipped at the edge of its neighbour's territory.
+// With ub set, only cells whose centres lie within w of a Voronoi border (distance b, normal nx,ny at this point) are drawn: capillaries.
+function rbcU(x,y,px,seed,occ,rad,jit,ub,b,nx,ny,w){
+  const size=7.6,qx=x/size,qy=y/size,ix=floor(qx),iy=floor(qy),fx=qx-ix,fy=qy-iy,lim=(rad+px)*(rad+px);let m=0;
+  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
+    const h=hi(ix+i,iy+j,seed),cx=(i+0.5+((h&65535)/65536-0.5)*jit-fx)*size,cy=(j+0.5+((h>>>16)/65536-0.5)*jit-fy)*size,d2=cx*cx+cy*cy;
+    if(d2>=lim||h2(ix+i,iy+j,seed+1)>occ)continue;
+    if(ub&&abs(b-cx*nx-cy*ny)>w)continue;
+    const r=sqrt(d2),a=aa(rad-r,px)*(0.7+0.3*sstep(0.1,0.78,r/rad));if(a>m)m=a}
+  return m;
 }
