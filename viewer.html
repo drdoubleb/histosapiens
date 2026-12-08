@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Histo sapiens</title>
+<meta name="claude:search" content="A zoomable virtual slide of a whole human body in H&E, generated entirely by code with no image files. Pan and zoom from the full 1.75 m coronal section down to organs, glands, cells and chromatin, or take a guided fly-through tour of tissues such as thyroid, liver, kidney, gut and brain. Dark slide-viewer interface with scale bar, minimap and tissue labels. Also known as a procedural histology atlas or digital whole-mount human.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* One visual world: a dark microscope stage around a lit glass slide. Chrome floats over a full-bleed canvas. */
+:root{
+  color-scheme:dark;
+  --stage:#141219; --panel:rgba(27,24,34,.86); --line:rgba(255,255,255,.1);
+  --ink:#ece8f1; --dim:#a69fb3; --eosin:#f08fb0; --haem:#9d90e6;
+  --display:"Fraunces",Georgia,"Times New Roman",serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html,body{height:100%;margin:0}
+body{background:var(--stage);color:var(--ink);font:14px/1.45 var(--body);overflow:hidden;-webkit-font-smoothing:antialiased}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#view.drag{cursor:grabbing}
+.panel{position:fixed;background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--eosin);outline-offset:2px}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Virtual slide: whole-mount human, H&E"></canvas>
+
+<style>
+#side{left:16px;top:16px;bottom:16px;width:268px;display:flex;flex-direction:column;overflow:hidden}
+#side header{padding:16px 16px 12px;border-bottom:1px solid var(--line)}
+#side h1{font:500 italic 27px/1.05 var(--display);margin:0 0 6px;letter-spacing:.005em}
+#side h1 span{color:var(--eosin)}
+#side p{margin:0;color:var(--dim);font-size:12.5px;text-wrap:pretty}
+#sexsw{display:flex;align-items:center;gap:4px;margin-top:11px;font-size:12px}
+#sexsw span{color:var(--dim);margin-right:auto;font-size:11px;letter-spacing:.09em;text-transform:uppercase}
+#sexsw button{padding:3px 11px;border:1px solid var(--line);border-radius:99px;color:var(--dim)}
+#sexsw button[aria-pressed="true"]{background:var(--haem);border-color:transparent;color:#17122b;font-weight:500}
+#stops .sx{font:400 10px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--haem);border:1px solid rgba(157,144,230,.45);border-radius:4px;padding:0 4px;margin-left:7px;vertical-align:1px}
+#tourhead{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 6px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
+#play{font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border:1px solid var(--line);border-radius:99px;color:var(--ink)}
+#play[aria-pressed="true"]{background:var(--eosin);color:#2a1220;border-color:transparent}
+#stops{list-style:none;margin:0;padding:0 8px 8px;overflow-y:auto;flex:1;min-height:0}
+#stops button{display:grid;grid-template-columns:22px 1fr;gap:2px 6px;width:100%;text-align:left;padding:6px 8px;border-radius:7px}
+#stops button:hover{background:rgba(255,255,255,.06)}
+#stops button[aria-current="true"]{background:rgba(240,143,176,.16)}
+#stops .n{font-family:var(--mono);font-size:11px;color:var(--dim);padding-top:2px}
+#stops .t{font-weight:500}
+#stops .s{grid-column:2;color:var(--dim);font-size:12px}
+#stops button[aria-current="true"] .n{color:var(--eosin)}
+#side footer{padding:10px 16px 12px;border-top:1px solid var(--line);color:var(--dim);font-size:11.5px}
+#side footer b{color:var(--ink);font-weight:500}
+#hide{position:fixed;left:16px;top:16px;padding:7px 11px;display:none;font-size:12px}
+body.bare #side{display:none} body.bare #hide{display:block}
+@media (max-width:760px){#side{width:auto;right:16px;bottom:auto;max-height:46%}}
+</style>
+<aside id="side" class="panel">
+  <header>
+    <h1>Histo <span>sapiens</span></h1>
+    <p>A whole-mount H&amp;E human that was never cut, stained or scanned. Every pixel is computed at the moment you look at it.</p>
+    <div id="sexsw" role="group" aria-label="Reproductive anatomy"><span>Anatomy</span><button data-sex="0" aria-pressed="true" title="Female pelvis (S)">Female</button><button data-sex="1" aria-pressed="false" title="Male pelvis (S)">Male</button></div>
+  </header>
+  <div id="tourhead"><span>Tour</span><button id="play" aria-pressed="false" title="Fly through every stop (P)">Auto-play</button></div>
+  <ol id="stops"></ol>
+  <footer><b>No image files.</b> Organs are distance fields, tissues are nested cell tessellations and noise, and colour is Beer–Lambert absorbance of haematoxylin and eosin. A stylised teaching model, not a diagnostic reference. Built overnight by Claude Fable 5.2.</footer>
+</aside>
+<button id="hide" class="panel" title="Show the tour panel (H)">Tour</button>
+
+<style>
+#hud{right:16px;top:16px;padding:10px 14px;display:grid;grid-template-columns:auto auto;gap:2px 14px;font-size:12px}
+#hud dt{color:var(--dim)} #hud dd{margin:0;text-align:right}
+#hud dl{display:contents}
+#where{left:300px;right:150px;bottom:16px;margin:auto;width:max-content;max-width:calc(100% - 470px);padding:9px 14px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+body.bare #where{left:16px;max-width:calc(100% - 180px)}
+#crumb{font-weight:500;min-width:0}
+#crumb i{font-style:normal;color:var(--dim);margin:0 6px}
+#crumb em{font-style:normal;color:var(--eosin)}
+#bar{display:flex;align-items:center;gap:8px}
+#bar div{height:6px;border:1.5px solid var(--ink);border-top:0;min-width:20px}
+#obj{display:flex;gap:2px}
+#obj button{padding:3px 8px;border-radius:6px;font-family:var(--mono);font-size:12px;color:var(--dim)}
+#obj button:hover{background:rgba(255,255,255,.08);color:var(--ink)}
+#mini{right:16px;bottom:16px;padding:8px;line-height:0}
+#mini canvas{width:92px;height:258px;cursor:crosshair;border-radius:4px}
+@media (max-width:760px){#hud,#mini{display:none}#where{left:16px;right:16px;max-width:none;width:auto}}
+</style>
+<dl id="hud" class="panel">
+  <dt>Magnification</dt><dd class="num" id="mag">–</dd>
+  <dt>Resolution</dt><dd class="num" id="res">–</dd>
+  <dt>Full slide at 40×</dt><dd class="num" id="tot">–</dd>
+  <dt>Computed so far</dt><dd class="num" id="done">0 px</dd>
+  <dt>Image files</dt><dd class="num">0</dd>
+</dl>
+<div id="where" class="panel">
+  <div id="crumb">Loading the slide…</div>
+  <div id="bar"><div id="barline"></div><span class="num" id="barlab"></span></div>
+  <div id="obj" role="group" aria-label="Objective">
+    <button data-m="fit" title="Whole slide (0)">Fit</button><button data-m="1">1×</button><button data-m="4">4×</button><button data-m="10">10×</button><button data-m="20">20×</button><button data-m="40">40×</button>
+  </div>
+</div>
+<div id="mini" class="panel"><canvas id="minic" width="92" height="258" aria-label="Slide overview"></canvas></div>
+
+<script>
+/*__ENGINE__*/
+</script>
+<script>
+(function(){
+'use strict';
+const cv=document.getElementById('view'),ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+const SL={x0:-330,y0:-300,x1:330,y1:1790};          // glass slide, mm
+const TILE=256,P0=4096,LMAX=15;                      // level 0 is 4.096 mm per pixel
+const SMIN=0.11;                                     // finest view, um per CSS pixel
+let dpr=1,W=0,H=0;
+const view={x:0,y:(SL.y0+SL.y1)*500,s:2400};        // centre (um), um per CSS pixel
+let eng=null;
+
+// ---------- tiles ----------
+const cache=new Map(),inflight=new Set();let computed=0;
+let MAXT=420;
+let sex=0; // 0 female, 1 male
+function tkey(L,tx,ty){return L+'/'+tx+'/'+ty+'/'+sex}
+function put(key,bmp){cache.set(key,bmp);computed+=TILE*TILE;
+  if(cache.size>MAXT){for(const [k,v] of cache){if(k.charCodeAt(1)===47&&k.charCodeAt(0)<51)continue;cache.delete(k);if(v.close)v.close();if(cache.size<=MAXT-40)break}}
+  dirty=true}
+function touch(key){const v=cache.get(key);if(v){cache.delete(key);cache.set(key,v)}return v}
+
+const workers=[],pins=[];let wanted=[];
+function tileJob(key){const p=key.split('/'),L=+p[0],px=P0/Math.pow(2,L);return {key,x0:+p[1]*TILE*px,y0:+p[2]*TILE*px,px,n:TILE,sex:+p[3]}}
+function onTile(key,buf){inflight.delete(key);
+  const img=new ImageData(new Uint8ClampedArray(buf),TILE,TILE);
+  if(window.createImageBitmap)createImageBitmap(img).then(b=>put(key,b),()=>fallbackPut(key,img));else fallbackPut(key,img);
+}
+function fallbackPut(key,img){const c=document.createElement('canvas');c.width=c.height=TILE;c.getContext('2d').putImageData(img,0,0);put(key,c)}
+function startWorkers(){
+  const n=Math.max(1,Math.min(12,(navigator.hardwareConcurrency||4)-1));
+  try{
+    const src=HistoEngine.toString()+';const E=HistoEngine();onmessage=function(e){const j=e.data,o=new Uint8ClampedArray(j.n*j.n*4);E.setSex(j.sex);E.renderTile(j.x0,j.y0,j.px,j.n,o);postMessage({key:j.key,buf:o.buffer},[o.buffer])};';
+    const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+    for(let i=0;i<n;i++){const w=new Worker(url);w.busy=false;
+      w.onmessage=e=>{w.busy=false;onTile(e.data.key,e.data.buf);pump()};
+      w.onerror=()=>{w.dead=true};workers.push(w)}
+  }catch(err){workers.length=0}
+}
+let slowTimer=0;
+function pump(){
+  if(!wanted.length)return;
+  if(workers.some(w=>!w.dead)){
+    for(const w of workers){if(w.busy||w.dead)continue;
+      let key;while(wanted.length){const k=wanted.shift();if(!cache.has(k)&&!inflight.has(k)){key=k;break}}
+      if(!key)break;inflight.add(key);w.busy=true;w.postMessage(tileJob(key))}
+  }else if(!slowTimer&&eng){ // no workers: render on the main thread, one tile per tick
+    slowTimer=setTimeout(()=>{slowTimer=0;let key;while(wanted.length){const k=wanted.shift();if(!cache.has(k)){key=k;break}}
+      if(key){const j=tileJob(key),o=new Uint8ClampedArray(TILE*TILE*4);eng.setSex(j.sex);eng.renderTile(j.x0,j.y0,j.px,TILE,o);eng.setSex(sex);onTile(key,o.buffer)}pump()},0)}
+}
+
+// ---------- drawing ----------
+let dirty=true,flight=null,dest=null;
+function levelFor(sd,bias){const e=Math.log2(P0/sd);return Math.max(0,Math.min(LMAX,Math.floor(e+0.6)-bias))}
+function tilesFor(v,L,out,pri){
+  const sd=v.s/dpr,pxL=P0/Math.pow(2,L),tw=TILE*pxL,hw=cv.width/2*sd,hh=cv.height/2*sd;
+  const x0=Math.max(v.x-hw,SL.x0*1000),x1=Math.min(v.x+hw,SL.x1*1000),y0=Math.max(v.y-hh,SL.y0*1000),y1=Math.min(v.y+hh,SL.y1*1000);
+  for(let ty=Math.floor(y0/tw);ty*tw<y1;ty++)for(let tx=Math.floor(x0/tw);tx*tw<x1;tx++){
+    const dx=(tx+0.5)*tw-v.x,dy=(ty+0.5)*tw-v.y;out.push([tkey(L,tx,ty),pri+Math.sqrt(dx*dx+dy*dy)/tw,tx,ty])}
+}
+function draw(){
+  dirty=false;
+  const sd=view.s/dpr,cw=cv.width,ch=cv.height;
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#141219';ctx.fillRect(0,0,cw,ch);
+  const X=mm=>(mm*1000-view.x)/sd+cw/2,Y=mm=>(mm*1000-view.y)/sd+ch/2;
+  const sx0=X(SL.x0),sy0=Y(SL.y0),sx1=X(SL.x1),sy1=Y(SL.y1),rad=Math.min(14000/sd,(sx1-sx0)/2);
+  // slide glass with a soft drop shadow
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=40*dpr;ctx.shadowOffsetY=10*dpr;ctx.fillStyle='#f7f6f9';
+  ctx.beginPath();ctx.roundRect(sx0,sy0,sx1-sx0,sy1-sy0,rad);ctx.fill();ctx.restore();
+  ctx.save();ctx.beginPath();ctx.roundRect(sx0,sy0,sx1-sx0,sy1-sy0,rad);ctx.clip();
+  const L=levelFor(sd,flight?(wanted.length>60?2:1):0),pxL=P0/Math.pow(2,L),ts=TILE*pxL/sd,list=[];
+  tilesFor(view,L,list,0);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  for(const t of list){
+    const tx=t[2],ty=t[3],dx0=Math.round(tx*ts-view.x/sd+cw/2),dy0=Math.round(ty*ts-view.y/sd+ch/2),dx1=Math.round((tx+1)*ts-view.x/sd+cw/2),dy1=Math.round((ty+1)*ts-view.y/sd+ch/2);
+    const bmp=touch(t[0]);
+    if(bmp){ctx.drawImage(bmp,dx0,dy0,dx1-dx0,dy1-dy0);continue}
+    for(let a=1;a<=L;a++){const f=Math.pow(2,a),ax=Math.floor(tx/f),ay=Math.floor(ty/f),anc=touch(tkey(L-a,ax,ay));
+      if(anc){const sz=TILE/f;ctx.drawImage(anc,(tx-ax*f)*sz,(ty-ay*f)*sz,sz,sz,dx0,dy0,dx1-dx0,dy1-dy0);break}}
+  }
+  ctx.restore();
+  drawLabel(X,Y,sd);
+  // queue: destination of a flight first, then what is on screen
+  const q=[];if(dest)tilesFor(dest,levelFor(dest.s/dpr,0),q,-1e6);
+  for(const t of list)q.push(t);
+  q.sort((a,b)=>a[1]-b[1]);wanted=q.map(t=>t[0]).concat(pins).filter(k=>!cache.has(k)&&!inflight.has(k));pump();
+  hud();whereSoon();
+}
+function drawLabel(X,Y,sd){
+  const k=1000/sd;if(Y(-40)<0||k<0.08)return;
+  ctx.save();ctx.setTransform(k,0,0,k,X(0),Y(0));
+  ctx.fillStyle='#fffdf6';ctx.strokeStyle='rgba(60,50,80,.25)';ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.roundRect(-300,-280,600,225,10);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#2b2438';ctx.textBaseline='alphabetic';
+  ctx.font='600 44px "IBM Plex Mono",Menlo,monospace';ctx.fillText('FABLE-26-0001',-272,-212);
+  ctx.font='500 27px "IBM Plex Mono",Menlo,monospace';
+  ctx.fillText('HUMAN · WHOLE MOUNT',-272,-166);ctx.fillText('CORONAL · H&E · 4 µm',-272,-130);
+  ctx.fillStyle='#8a8198';ctx.font='400 21px "IBM Plex Mono",Menlo,monospace';ctx.fillText('blocks 0 · knives 0 · scanner none',-272,-92);
+  let h=77;ctx.fillStyle='#2b2438';
+  for(let j=0;j<12;j++)for(let i=0;i<12;i++){h=(h*1103515245+12345)&0x7fffffff;if(i===0||j===11||((h>>16)&1))ctx.fillRect(140+i*11,-250+j*11,11.3,11.3)}
+  ctx.restore();
+}
+function loop(now){
+  if(flight){const t=Math.min(1,(now-flight.t0)/flight.ms),e=t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2,p=flight.fn(e);
+    view.x=p[0];view.y=p[1];view.s=p[2]/W;dirty=true;
+    if(t>=1){const cb=flight.done;flight=null;dest=null;if(cb)cb()}}
+  if(dirty)draw();
+  requestAnimationFrame(loop);
+}
+
+// ---------- view control ----------
+function fitS(){return Math.max((SL.x1-SL.x0)*1000/(W-(innerWidth>760&&!document.body.classList.contains('bare')?330:40)),(SL.y1-SL.y0)*1000/(H-120))}
+function clampView(){const f=fitS()*1.6;if(view.s>f)view.s=f;if(view.s<SMIN)view.s=SMIN;
+  view.x=Math.max(SL.x0*1000,Math.min(SL.x1*1000,view.x));view.y=Math.max(SL.y0*1000,Math.min(SL.y1*1000,view.y))}
+function zoomAt(f,px,py){const wx=view.x+(px-W/2)*view.s,wy=view.y+(py-H/2)*view.s;view.s*=f;clampView();
+  view.x=wx-(px-W/2)*view.s;view.y=wy-(py-H/2)*view.s;clampView();dirty=true}
+function stopFlight(){if(flight){flight=null;dest=null}setPlay(false)}
+function flyTo(x,y,s,done){ // um, um, um per CSS px
+  s=Math.max(SMIN,s);
+  const a=[view.x,view.y,view.s*W],b=[x,y,s*W],rho=1.35,r2=rho*rho,r4=r2*r2,dx=b[0]-a[0],dy=b[1]-a[1],d2=dx*dx+dy*dy;let S,fn;
+  if(d2<1){S=Math.log(b[2]/a[2])/rho;fn=t=>[a[0]+t*dx,a[1]+t*dy,a[2]*Math.exp(rho*t*S)]}
+  else{const d1=Math.sqrt(d2),b0=(b[2]*b[2]-a[2]*a[2]+r4*d2)/(2*a[2]*r2*d1),b1=(b[2]*b[2]-a[2]*a[2]-r4*d2)/(2*b[2]*r2*d1),r0=-Math.asinh(b0),r1=-Math.asinh(b1);
+    S=(r1-r0)/rho;fn=t=>{const q=t*S,c0=Math.cosh(r0),u=a[2]/(r2*d1)*(c0*Math.tanh(rho*q+r0)-Math.sinh(r0));return [a[0]+u*dx,a[1]+u*dy,a[2]*c0/Math.cosh(rho*q+r0)]}}
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  flight={t0:performance.now(),ms:reduce?1:Math.max(700,Math.min(9500,Math.abs(S)*1250)),fn,done};
+  dest={x,y,s};dirty=true;
+}
+function resize(){dpr=Math.min(2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);MAXT=Math.max(420,Math.min(900,Math.round(cv.width*cv.height/(TILE*TILE)*6)));clampView();dirty=true}
+
+// pointer: drag to pan, wheel or pinch to zoom
+const pts=new Map();let pinch=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);stopFlight();cv.classList.add('drag');
+  if(pts.size===2){const p=[...pts.values()];pinch=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1])}});
+cv.addEventListener('pointermove',e=>{hover=[e.clientX,e.clientY];const p=pts.get(e.pointerId);if(!p){whereSoon();return}
+  if(pts.size===1){view.x-=(e.clientX-p[0])*view.s;view.y-=(e.clientY-p[1])*view.s;clampView();dirty=true}
+  p[0]=e.clientX;p[1]=e.clientY;
+  if(pts.size===2){const q=[...pts.values()],d=Math.hypot(q[0][0]-q[1][0],q[0][1]-q[1][1]);if(pinch>0&&d>0)zoomAt(pinch/d,(q[0][0]+q[1][0])/2,(q[0][1]+q[1][1])/2);pinch=d}
+  whereSoon()});
+const up=e=>{pts.delete(e.pointerId);if(!pts.size)cv.classList.remove('drag');pinch=0};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('pointerleave',()=>{hover=null;whereSoon()});
+cv.addEventListener('wheel',e=>{e.preventDefault();stopFlight();const dz=e.deltaMode===1?e.deltaY*30:e.deltaY;zoomAt(Math.exp(Math.max(-120,Math.min(120,dz))*0.0022),e.clientX,e.clientY);whereSoon()},{passive:false});
+cv.addEventListener('dblclick',e=>{stopFlight();const wx=view.x+(e.clientX-W/2)*view.s,wy=view.y+(e.clientY-H/2)*view.s;flyTo(wx,wy,view.s/3)});
+
+// ---------- readouts ----------
+let hover=null,whereT=0;
+function fmtLen(um){return um>=1e4?(um/1e4)+' cm':um>=1000?(um/1000)+' mm':um+' µm'}
+function fmtPx(n){return n>=1e12?(n/1e12).toFixed(1)+' terapixels':n>=1e9?(n/1e9).toFixed(2)+' gigapixels':n>=1e6?(n/1e6).toFixed(1)+' megapixels':n+' px'}
+function hud(){
+  const m=10/view.s;$('mag').textContent=(m>=10?m.toFixed(0):m>=1?m.toFixed(1):m>=0.1?m.toFixed(2):m.toFixed(3))+'×';
+  $('res').textContent=(view.s>=1000?(view.s/1000).toFixed(2)+' mm':view.s>=10?view.s.toFixed(0)+' µm':view.s.toFixed(2)+' µm')+'/px';
+  $('done').textContent=fmtPx(computed);
+  const target=130*view.s,p=Math.pow(10,Math.floor(Math.log10(target))),n=target/p,len=(n>=5?5:n>=2?2:1)*p;
+  $('barline').style.width=(len/view.s)+'px';$('barlab').textContent=fmtLen(len);
+}
+function whereSoon(){if(!whereT)whereT=setTimeout(where,90)}
+function where(){whereT=0;if(!eng)return;
+  const p=hover||[W/2,H/2],x=view.x+(p[0]-W/2)*view.s,y=view.y+(p[1]-H/2)*view.s;
+  let html;
+  if(x<SL.x0*1000||x>SL.x1*1000||y<SL.y0*1000||y>SL.y1*1000)html='Stage';
+  else if(y<-45000)html='Slide label';
+  else{const r=eng.identify(x,y,Math.max(view.s,0.2));html=r.organ==='Glass'?'Glass':r.organ.replace(' · ','<i>›</i>')+(r.part&&r.part!==r.organ?'<i>›</i><em>'+r.part+'</em>':'')}
+  $('crumb').innerHTML=html;
+}
+$('tot').textContent=fmtPx((SL.x1-SL.x0)*4000*(SL.y1-SL.y0)*4000);
+$('obj').addEventListener('click',e=>{const m=e.target.dataset&&e.target.dataset.m;if(!m)return;e.target.blur();stopFlight();
+  if(m==='fit')home();else flyTo(view.x,view.y,10/+m)});
+function home(done){flyTo(innerWidth>760&&!document.body.classList.contains("bare")?-(145*fitS()):0,(SL.y0+SL.y1)*500+34*fitS(),fitS(),done)}
+
+// ---------- tour ----------
+// x,y in mm; w = width of the field in um; find = tissue label to search for near (x,y)
+const STOPS=[
+ {t:'Whole mount',s:'1.75 m of tissue on one slide',home:1},
+ {t:'Thyroid',s:'Follicles and colloid',x:-22,y:270,w:2200},
+ {t:'Follicular epithelium',s:'Cuboidal cells, capillaries',x:-22,y:270.02,w:120},
+ {t:'Cerebellum',s:'Arbor vitae',x:29,y:126,w:36000},
+ {t:'Purkinje cells',s:'Between molecular and granular layers',x:36,y:120,w:210,find:'Purkinje cell',r:1.5,step:9,px:2},
+ {t:'Cerebral cortex',s:'Pyramidal neurons and glia',x:40.5,y:24,w:420},
+ {t:'Parotid gland',s:'Serous acini, striated ducts',x:48,y:178,w:700},
+ {t:'Trachea',s:'Cartilage ring, glands, cilia',x:8.9,y:300,w:2600},
+ {t:'Respiratory epithelium',s:'Pseudostratified, ciliated',x:8.53,y:300,w:150},
+ {t:'Lung',s:'Alveoli and a bronchiole',x:-90,y:430,w:2600,find:'Bronchiole lumen',r:8,step:110,px:20},
+ {t:'Myocardium',s:'Intercalated discs, striations',x:70,y:480,w:240},
+ {t:'Blood',s:'A leukocyte in the left ventricle',x:46,y:478,w:80,find:'Leukocyte',r:0.25,step:5,px:1},
+ {t:'Liver lobule',s:'Central vein to portal tract',x:-80,y:620,w:2000},
+ {t:'Hepatocytes',s:'Plates and sinusoids',x:-80,y:620.05,w:150},
+ {t:'Stomach',s:'Pits, parietal and chief cells',x:113.3,y:612,w:1500},
+ {t:'Gastroesophageal junction',s:'Squamous meets columnar',x:44.01,y:574.58,w:2600},
+ {t:'Spleen',s:'White pulp in red pulp',x:130,y:628,w:1100},
+ {t:'Pancreas',s:'An islet among acini',x:20,y:700,w:560,find:'Islet of Langerhans',r:2.5,step:45,px:8},
+ {t:'Kidney',s:'Cortex, medulla, pelvis',x:-79,y:730,w:125000},
+ {t:'Glomerulus',s:'Tuft, urinary space, tubules',x:-100,y:730,w:420,find:'Glomerular tuft',r:1.5,step:35,px:4},
+ {t:'Small intestine',s:'Villi and crypts',x:8.1,y:797,w:1500},
+ {t:'Paneth cells',s:'At the crypt base',x:8.5,y:797,w:210},
+ {t:'Colon',s:'Crypts full of goblet cells',x:-116.05,y:760,w:900},
+ {t:'Urinary bladder',s:'Urothelium, umbrella cells',x:14.77,y:880,w:300},
+ {t:'Uterus',s:'Endometrium and myometrium',x:0,y:838,w:56000,sex:0},
+ {t:'Endometrium',s:'Proliferative glands and stroma',x:3.8,y:840,w:800,sex:0},
+ {t:'Ovary',s:'Follicle, corpus luteum, tube',x:42,y:841,w:25000,sex:0},
+ {t:'Oocyte',s:'In the cumulus of an antral follicle',x:40.23,y:844.92,w:560,sex:0},
+ {t:'Testis',s:'Seminiferous tubules, Leydig cells',x:11.5,y:958,w:1800,sex:1},
+ {t:'Spermatogenesis',s:'Spermatogonia to spermatids',x:11.4625,y:957.9589,w:230,sex:1},
+ {t:'Epididymis',s:'Stereocilia, sperm in the lumen',x:12,y:938.6,w:520,sex:1},
+ {t:'Prostate',s:'Glands in fibromuscular stroma',x:7,y:904,w:2400,sex:1},
+ {t:'Skin',s:'Epidermis, rete ridges, dermis',x:170.66,y:1060,w:560},
+ {t:'Peripheral nerve',s:'Wavy myelinated axons',x:66,y:1090,w:420},
+ {t:'Cortical bone',s:'Osteons in the femur',x:130,y:1050,w:700},
+ {t:'Bone marrow',s:'A megakaryocyte in a rib',x:143,y:410,w:150,find:'Megakaryocyte',r:0.5,step:9,px:2},
+ {t:'One more thing',s:'Right thyroid lobe. Sign it out.',x:-24.5,y:279,w:3400},
+ {t:'The nuclei',s:'Clear, crowded, grooved',x:-24.5,y:279,w:95,find:'Optically clear, overlapping nuclei',r:0.6,step:7,px:1}
+];
+let cur=-1,playing=false,playT=0;
+const ol=$('stops');
+STOPS.forEach((st,i)=>{const li=document.createElement('li'),b=document.createElement('button');
+  b.innerHTML='<span class="n">'+String(i+1).padStart(2,'0')+'</span><span class="t">'+st.t+(st.sex!==undefined?'<span class="sx">'+(st.sex?'male':'female')+'</span>':'')+'</span><span class="s">'+st.s+'</span>';
+  b.addEventListener('click',()=>{setPlay(false);b.blur();go(i)});li.appendChild(b);ol.appendChild(li);st.el=b});
+function locate(st){
+  if(!st.find||st.fx!==undefined||!eng)return;
+  st.fx=st.x;st.fy=st.y;const n=Math.ceil(st.r*1000/st.step),hit=(x,y)=>eng.identify(x,y,st.px).part===st.find;
+  outer:for(let ring=0;ring<=n;ring++)for(let j=-ring;j<=ring;j++)for(let i=-ring;i<=ring;i++){
+    if(Math.max(Math.abs(i),Math.abs(j))!==ring)continue;
+    const x=st.x*1000+i*st.step,y=st.y*1000+j*st.step;
+    if(hit(x,y)){let sx=0,sy=0,c=0;const q=st.step/2;
+      for(let b=-12;b<=12;b++)for(let a=-12;a<=12;a++)if(hit(x+a*q,y+b*q)){sx+=x+a*q;sy+=y+b*q;c++}
+      st.fx=sx/c/1000;st.fy=sy/c/1000;break outer}}
+}
+function go(i,done){
+  if(!eng){setTimeout(()=>go(i,done),80);return}
+  cur=(i+STOPS.length)%STOPS.length;const st=STOPS[cur];
+  STOPS.forEach((s,k)=>s.el.setAttribute('aria-current',k===cur?'true':'false'));
+  st.el.scrollIntoView({block:'nearest'});
+  if(st.sex!==undefined)setSex(st.sex);
+  if(st.home){home(done);return}
+  locate(st);
+  flyTo((st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,st.w/Math.min(W,H*1.25),done);
+}
+function setPlay(on){playing=on;clearTimeout(playT);$('play').setAttribute('aria-pressed',on?'true':'false');if(on)step()}
+function step(){if(!playing)return;go(cur+1,()=>{if(playing)playT=setTimeout(step,4200)})}
+$('play').addEventListener('click',()=>{$('play').blur();setPlay(!playing)});
+$('hide').addEventListener('click',()=>{document.body.classList.remove('bare');dirty=true});
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
+  if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();setPlay(false);go(cur+1)}
+  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();setPlay(false);go(cur-1)}
+  else if(k==='0'||k==='Home'){setPlay(false);go(0)}
+  else if(k==='+'||k==='='){stopFlight();flyTo(view.x,view.y,view.s/2)}
+  else if(k==='-'||k==='_'){stopFlight();flyTo(view.x,view.y,Math.min(view.s*2,fitS()))}
+  else if(k==='p'||k==='P')setPlay(!playing)
+  else if(k==='s'||k==='S')setSex(1-sex)
+  else if(k==='h'||k==='H'){document.body.classList.toggle('bare');dirty=true}
+  else if(k==='f'||k==='F'){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}catch(err){}}
+});
+
+// ---------- minimap ----------
+const mc=$('minic'),mctx=mc.getContext('2d');let mini=null;
+function buildMini(){const w=92,h=258,px=(SL.y1-SL.y0)*1000/h,x0=-w*px/2,y0=SL.y0*1000,n=64,tile=new Uint8ClampedArray(n*n*4),img=mctx.createImageData(w,h);
+  for(let ty=0;ty<h;ty+=n)for(let tx=0;tx<w;tx+=n){eng.renderTile(x0+tx*px,y0+ty*px,px,n,tile);
+    for(let j=0;j<n&&ty+j<h;j++)for(let i=0;i<n&&tx+i<w;i++){const s=(j*n+i)*4,d=((ty+j)*w+tx+i)*4;img.data[d]=tile[s];img.data[d+1]=tile[s+1];img.data[d+2]=tile[s+2];img.data[d+3]=255}}
+  mini={img,px,x0,y0}}
+function drawMini(){if(!mini)return;mctx.putImageData(mini.img,0,0);
+  const x=(view.x-W/2*view.s-mini.x0)/mini.px,y=(view.y-H/2*view.s-mini.y0)/mini.px,w=W*view.s/mini.px,h=H*view.s/mini.px;
+  mctx.strokeStyle='#e0356f';mctx.lineWidth=1.5;
+  if(w<4){mctx.beginPath();mctx.arc(x+w/2,y+h/2,4,0,6.3);mctx.stroke()}else mctx.strokeRect(x,y,w,h)}
+mc.addEventListener('pointerdown',e=>{if(!mini)return;const r=mc.getBoundingClientRect();stopFlight();
+  flyTo(mini.x0+(e.clientX-r.left)/r.width*92*mini.px,mini.y0+(e.clientY-r.top)/r.height*258*mini.px,view.s)});
+setInterval(drawMini,120);
+
+// ---------- start ----------
+addEventListener('resize',resize);resize();view.s=fitS();view.x=innerWidth>760?-(145*view.s):0;view.y+=34*view.s;
+startWorkers();
+// pin the three coarsest levels so there is always something to show while finer tiles compute
+function setPins(){pins.length=0;for(let L=0;L<=2;L++){const tw=TILE*P0/Math.pow(2,L);for(let ty=Math.floor(SL.y0*1000/tw);ty*tw<SL.y1*1000;ty++)for(let tx=Math.floor(SL.x0*1000/tw);tx*tw<SL.x1*1000;tx++)pins.push(tkey(L,tx,ty))}}
+function setSex(v){v=v?1:0;if(v===sex)return;sex=v;if(eng)eng.setSex(sex);
+  for(const b of cache.values())if(b.close)b.close();cache.clear();setPins();
+  document.querySelectorAll('#sexsw button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sex===sex?'true':'false'));
+  if(eng){buildMini();where()}dirty=true}
+document.querySelectorAll('#sexsw button').forEach(b=>b.addEventListener('click',()=>{b.blur();setSex(+b.dataset.sex)}));
+setPins();wanted=pins.slice();pump();requestAnimationFrame(loop);
+window.histo={workers:()=>workers.filter(w=>!w.dead).length,tiles:()=>cache.size};
+setTimeout(()=>{eng=HistoEngine();eng.setSex(sex);buildMini();where();pump()},30);
+})();
+</script>
+</body>
+</html>
