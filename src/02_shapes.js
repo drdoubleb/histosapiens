@@ -1,0 +1,78 @@
+// ===== shapes: splines, polygons, banded signed-distance grids with arc-length =====
+function crSpline(P,closed,step){
+  const n=P.length,out=[],m=closed?n:n-1;
+  for(let i=0;i<m;i++){
+    const p0=P[closed?(i-1+n)%n:Math.max(i-1,0)],p1=P[i%n],p2=P[(i+1)%n],p3=P[closed?(i+2)%n:Math.min(i+2,n-1)];
+    const k=Math.max(1,Math.ceil(hyp(p2[0]-p1[0],p2[1]-p1[1])/step));
+    for(let j=0;j<k;j++){const t=j/k,t2=t*t,t3=t2*t;
+      out.push(0.5*(2*p1[0]+(-p0[0]+p2[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3),
+               0.5*(2*p1[1]+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3));}
+  }
+  if(!closed)out.push(P[n-1][0],P[n-1][1]);
+  return out;
+}
+function mirrorHalf(h){const o=h.slice();for(let i=h.length-2;i>=1;i--)o.push([-h[i][0],h[i][1]]);return o}
+function flipX(P){return P.map(p=>[-p[0],p[1]])}
+function xform(P,cx,cy,rot,fx){const c=cos(rot),s=sin(rot);return P.map(p=>{const x=fx?-p[0]:p[0],y=p[1];return [cx+x*c-y*s,cy+x*s+y*c]})}
+function ellP(cx,cy,rx,ry,rot){const sg=mn(1.5,mx(0.25,mn(rx,ry)*0.04)),n=Math.max(24,Math.ceil(TAU*mx(rx,ry)/sg)),o=[],c=cos(rot||0),s=sin(rot||0);
+  for(let i=0;i<n;i++){const a=i/n*TAU,x=rx*cos(a),y=ry*sin(a);o.push(cx+x*c-y*s,cy+x*s+y*c)}return o}
+// thick polyline with round caps; R = radius or array of radii along the control points
+function strokeP(C,R,step){
+  const c=crSpline(C,false,step||1.2),n=c.length/2,L=[],Rt=[];
+  const rad=i=>{if(typeof R==='number')return R;const t=i/(n-1)*(R.length-1),k=Math.min(R.length-2,floor(t));return R[k]+(R[k+1]-R[k])*(t-k)};
+  let tx0=0,ty0=0,tx1=0,ty1=0;
+  for(let i=0;i<n;i++){const a=Math.max(0,i-1),b=Math.min(n-1,i+1);let tx=c[b*2]-c[a*2],ty=c[b*2+1]-c[a*2+1];const l=hyp(tx,ty)||1;tx/=l;ty/=l;
+    if(i===0){tx0=tx;ty0=ty}if(i===n-1){tx1=tx;ty1=ty}
+    const r=rad(i);L.push(c[i*2]-ty*r,c[i*2+1]+tx*r);Rt.push(c[i*2]+ty*r,c[i*2+1]-tx*r)}
+  const o=L.slice();
+  const cap=(x,y,tx,ty,r)=>{const a0=atan2(tx,-ty);for(let k=1;k<12;k++){const a=a0-k/12*PI;o.push(x+cos(a)*r,y+sin(a)*r)}};
+  cap(c[(n-1)*2],c[(n-1)*2+1],tx1,ty1,rad(n-1));
+  for(let i=n-1;i>=0;i--)o.push(Rt[i*2],Rt[i*2+1]);
+  cap(c[0],c[1],-tx0,-ty0,rad(0));
+  return o;
+}
+function mkShape(poly,band,h,arc){
+  const n=poly.length/2;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(let i=0;i<n;i++){const x=poly[i*2],y=poly[i*2+1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  const bx0=x0,by0=y0,bx1=x1,by1=y1;
+  if(!h){h=mx(x1-x0,y1-y0)/220;h=h<0.1?0.1:h>2?2:h}
+  const pad=band+2*h;x0-=pad;y0-=pad;x1+=pad;y1+=pad;
+  const nx=Math.ceil((x1-x0)/h)+1,ny=Math.ceil((y1-y0)/h)+1,N=nx*ny;
+  const d2=new Float32Array(N).fill(band*band),ss=arc?new Float32Array(N):null;
+  const cum=new Float64Array(n+1);
+  for(let i=0;i<n;i++){const j=(i+1)%n;cum[i+1]=cum[i]+hyp(poly[j*2]-poly[i*2],poly[j*2+1]-poly[i*2+1])}
+  const L=cum[n],bc=Math.ceil(band/h)+1;
+  for(let i=0;i<n;i++){const j=(i+1)%n,ax=poly[i*2],ay=poly[i*2+1],bx=poly[j*2],by=poly[j*2+1],ex=bx-ax,ey=by-ay,el2=ex*ex+ey*ey||1e-12;
+    const gx0=Math.max(0,floor((mn(ax,bx)-x0)/h)-bc),gx1=Math.min(nx-1,Math.ceil((mx(ax,bx)-x0)/h)+bc);
+    const gy0=Math.max(0,floor((mn(ay,by)-y0)/h)-bc),gy1=Math.min(ny-1,Math.ceil((mx(ay,by)-y0)/h)+bc);
+    for(let gy=gy0;gy<=gy1;gy++)for(let gx=gx0;gx<=gx1;gx++){
+      const px=x0+gx*h-ax,py=y0+gy*h-ay;let t=(px*ex+py*ey)/el2;t=t<0?0:t>1?1:t;
+      const dx=px-t*ex,dy=py-t*ey,dd=dx*dx+dy*dy,k=gy*nx+gx;
+      if(dd<d2[k]){d2[k]=dd;if(ss)ss[k]=cum[i]+t*sqrt(el2)}
+    }}
+  const d=new Float32Array(N),xs=[];
+  for(let gy=0;gy<ny;gy++){const yy=y0+gy*h+1e-7;xs.length=0;
+    for(let i=0;i<n;i++){const j=(i+1)%n,ay=poly[i*2+1],by=poly[j*2+1];
+      if((ay<=yy)!==(by<=yy))xs.push(poly[i*2]+(yy-ay)/(by-ay)*(poly[j*2]-poly[i*2]))}
+    xs.sort((a,b)=>a-b);let c=0,ins=false;
+    for(let gx=0;gx<nx;gx++){const xx=x0+gx*h;while(c<xs.length&&xs[c]<=xx){ins=!ins;c++}const k=gy*nx+gx,v=sqrt(d2[k]);d[k]=ins?-v:v}
+  }
+  let cs=null,sn=null;
+  if(arc){cs=new Float32Array(N);sn=new Float32Array(N);for(let k=0;k<N;k++){const a=ss[k]/L*TAU;cs[k]=cos(a);sn[k]=sin(a)}}
+  return {x0,y0,h,nx,ny,d,cs,sn,L,band,bx0,by0,bx1,by1};
+}
+// signed distance (mm), negative inside; +band when outside the grid
+function sdf(sh,X,Y){
+  const gx=(X-sh.x0)/sh.h,gy=(Y-sh.y0)/sh.h;
+  if(gx<0||gy<0||gx>=sh.nx-1||gy>=sh.ny-1)return sh.band;
+  const ix=gx|0,iy=gy|0,fx=gx-ix,fy=gy-iy,i=iy*sh.nx+ix,d=sh.d,a=d[i],b=d[i+1],c=d[i+sh.nx],e=d[i+sh.nx+1];
+  return a+(b-a)*fx+(c-a)*fy+(a-b-c+e)*fx*fy;
+}
+// arc-length coordinate (mm) of the nearest boundary point; valid inside the band
+function sarc(sh,X,Y){
+  const gx=(X-sh.x0)/sh.h,gy=(Y-sh.y0)/sh.h;
+  if(gx<0||gy<0||gx>=sh.nx-1||gy>=sh.ny-1)return 0;
+  const ix=gx|0,iy=gy|0,fx=gx-ix,fy=gy-iy,i=iy*sh.nx+ix,nx=sh.nx,w0=(1-fx)*(1-fy),w1=fx*(1-fy),w2=(1-fx)*fy,w3=fx*fy;
+  const c=sh.cs[i]*w0+sh.cs[i+1]*w1+sh.cs[i+nx]*w2+sh.cs[i+nx+1]*w3,s=sh.sn[i]*w0+sh.sn[i+1]*w1+sh.sn[i+nx]*w2+sh.sn[i+nx+1]*w3;
+  let a=atan2(s,c);if(a<0)a+=TAU;return a/TAU*sh.L;
+}

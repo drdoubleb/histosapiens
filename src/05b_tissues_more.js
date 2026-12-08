@@ -1,0 +1,175 @@
+// ===== reproductive organs (both sexes), oesophagus, gallbladder, salivary gland, nerve =====
+function mucEso(t,gm,px,x,y,tm){ // stratified squamous, non-keratinised
+  if(gm<0){gLab='Lumen';return}
+  const j=330+60*sin(TAU*t/260+3*vnoise(t/700,1,391));
+  if(gm<j){const f=gm/j;
+    if(j-gm<9){gLab='Basal layer';oE+=0.5;oH+=0.25;const k=floor(t/6.2),ff=t-(k+0.5)*6.2;oH+=mix(0.8,nucl((j-gm)-4.5,ff,3.4,2.1,1,0,px,2,0.3),det(px,1.5,5));return}
+    gLab='Stratified squamous epithelium';
+    const fl=1+2.2*(1-f)*(1-f),v=gm+2.2*j*(1-(1-f)*(1-f)*(1-f))/3,w=det(px,2,7);
+    voroB(t,v,12.5,0.85,392);
+    oE+=mix(0.62,0.3,sstep(0.75,0.3,f))-0.2*line(vB,0.45,px)*w;oH+=0.08+mix(0.25,nucl(vDx,vDy/fl,3,2.5/sqrt(fl),1,0,px,1.7,0.5),w);return}
+  if(gm>tm-70){gLab='Muscularis mucosae';smusL(t,gm,px);return}
+  gLab='Lamina propria';lamina(x,y,px);
+}
+function mucGB(t,gm,px,x,y,tm){
+  if(gm<0){gLab='Lumen';return}
+  if(gm<26){gLab='Tall columnar epithelium';colEpi(t,gm,26,px,5.8,0,5,0.5);if(gm<1.5)oE+=0.25;return}
+  gLab='Lamina propria';lamina(x,y,px);
+}
+function mucTubal(t,gm,px,x,y,tm){
+  if(gm<-5){gLab='Tubal lumen';return}
+  if(gm<0){gLab='Cilia';oE+=(px<3?0.18:0.1)*sstep(-5,-3.5,gm);return}
+  if(gm<22){gLab='Ciliated columnar epithelium';colEpi(t,gm,22,px,6,0,3,0.55);return}
+  gLab='Lamina propria';lamina(x,y,px);
+}
+function mucEndo(t,gm,px,x,y,tm){ // proliferative-phase endometrium
+  if(gm<0){gLab='Uterine cavity';return}
+  t+=500*vnoise(x/900,y/900,360);
+  const P=210,k=floor(t/P),hk=h2(k,0,361),dx=t-(k+0.5)*P-(hk-0.5)*60+26*sin(gm/170+hk*9),Dg=tm-260,rl=13;
+  const cy=gm<-8?-8:gm>Dg-rl?Dg-rl:gm,dcap=hyp(dx,gm-cy)-rl,inG=dcap<gm,dl=inG?dcap:gm;
+  if(dl<0){gLab='Gland lumen';return}
+  if(dl<19){gLab=inG?'Endometrial gland':'Surface epithelium';colEpi(inG?gm+(dx>0?4000:0)+k*977.3:t,dl,19,px,5.6,0,k,0.5);return}
+  if(px<12){voro(x,y,340,0.9,363);if(h2(vI,vJ,364)<0.3&&vF<15){gLab='Spiral arteriole';if(vF<6)oR+=1.3*rbcM(x,y,px,365,0.8);else{oE+=0.8;oH+=0.25}return}}
+  gLab=gm>tm-750?'Stratum basalis':'Endometrial stroma';oE+=0.22;cellsN(x,y,px,8.2,gm>tm-750?0.88:0.76,2.5,1.75,0.3,362);
+}
+function graaf(x,y,px,r,dx,dy){ // antral follicle, 2.5 mm
+  if(r>2390){gLab='Theca externa';fibro(x,y,px,0.62,379);return}
+  if(r>2290){gLab='Theca interna';oE+=0.5;cellsN(x,y,px,10,0.7,2.6,1.6,0.5,380);return}
+  const ox=dx-1830,oy=dy-720,ro=hyp(ox,oy);
+  if(ro<62){gLab='Oocyte';oE+=0.46*(1+0.12*(vnoise(x/2,y/2,381)-0.5)*det(px,0.6,3));oH+=nucl(ox-10,oy+7,13.5,13,1,0,px,0.62,1);return}
+  if(ro<73){gLab='Zona pellucida';oE+=1.0;return}
+  if(r>2170||ro<230+40*sin(5*atan2(oy,ox))){gLab=ro<280?'Cumulus oophorus':'Membrana granulosa';oE+=0.3;cellsN(x,y,px,7.6,0.9,2.5,1.9,0.25,382);return}
+  gLab='Antrum (follicular fluid)';oE+=0.13+0.06*vnoise(x/70,y/70,383);
+}
+function luteum(x,y,px,r){
+  if(r<650*(1+0.25*vnoise(x/400,y/400,384))){gLab='Central coagulum';fibro(x,y,px,0.3,385);oR+=0.12;return}
+  gLab='Granulosa lutein cells';
+  if(px>40){oE+=0.52;oH+=0.2;return}
+  const sep=abs(vnoise(x/420,y/420,386)-0.5);
+  if(sep<0.02){gLab='Vascular septum';fibro(x,y,px,0.5,387);if(px<6)oR+=rbcM(x,y,px,388,0.25);return}
+  voroB(x,y,24,0.85,389);const w=det(px,3,12);
+  if(vB<0.9&&px<5&&vnoise(x/30,y/30,390)>0.6){gLab='Capillary';oE+=0.2;oR+=rbcM(x,y,px,393,0.8)*1.2;return}
+  oE+=(0.56-0.12*line(vB,0.35,px)*w)*(1+0.22*(vnoise(x/2.2,y/2.2,394)-0.5)*det(px,0.6,3));
+  oH+=0.05+mix(0.16,nucl(vDx,vDy,3.6,3.5,1,0,px,1.45,0.8),w);
+}
+function ovary(x,y,px,d,o){
+  const dep=-d*1000;
+  if(dep<12){gLab='Surface epithelium';oE+=0.5;oH+=0.5;return}
+  if(dep<90){gLab='Tunica albuginea';fibro(x,y,px,0.8,371);return}
+  const lx=(x/1000-o.cx)*o.sg,ly=y/1000-o.cy;
+  let dx=lx+3.6,dy=ly-0.2,r=hyp(dx,dy)*1000;
+  if(r<2500){graaf(x,y,px,r,dx*1000,dy*1000);return}
+  dx=lx-3.4;dy=ly+0.5;r=hyp(dx,dy)*1000;
+  if(r<2650*(1+0.07*sin(7*atan2(dy,dx)))){gOrg='Ovary · corpus luteum';luteum(x,y,px,r);return}
+  dx=lx-0.3;dy=ly-3.7;r=hyp(dx,dy)*1000;
+  if(r<1000*(1+0.2*sin(5*atan2(dy,dx)))){gLab='Corpus albicans';fibro(x,y,px,0.36,372);return}
+  if(dep<1700){
+    if(px<30){voro(x,y,150,0.9,373);const h=h2(vI,vJ,374);
+      if(h<0.42){const R=h<0.3?17:34,rr=vF;
+        if(rr<R){if(rr<R*0.62){gLab='Oocyte';oE+=0.42;oH+=nucl(vDx-1.5,vDy+1,R*0.3,R*0.29,1,0,px,0.8,1);return}
+          gLab=h<0.3?'Primordial follicle':'Primary follicle';oE+=0.5;
+          oH+=0.06+mix(0.4,ringN(atan2(vDy,vDx),rr,rr,R*0.81,R<20?7:13,R<20?1.5:2.7,R<20?3.4:2.6,px,1.8,0.3,vI*7+vJ),det(px,1.5,5));return}}}
+    gLab='Cortical stroma';oH+=0.1;if(vnoise(x/380,y/380,375)<0.5)smusL(x,y,px);else smusL(y,x,px);return}
+  gLab='Ovarian medulla';
+  if(px<40){voro(x,y,380,0.9,376);const h=h2(vI,vJ,377),R=40+70*h2(vI,vJ,378);
+    if(h<0.6&&vF<R){gLab='Medullary vessel';if(vF<R*0.6){blood(x,y,px);return}oE+=0.82;oH+=0.2;return}}
+  fibro(x,y,px,0.5,396);
+}
+function testis(x,y,px,d){
+  const dep=-d*1000;
+  if(dep<420){gLab='Tunica albuginea';fibro(x,y,px,0.85,331);return}
+  gLab='Seminiferous tubules';
+  if(px>90){oE+=0.42;oH+=0.5;return}
+  voroB(x,y,205,0.8,332);
+  const b=vB,r=vF||1e-3,ux=vDx/r,uy=vDy/r,inr=cellInr(vI,vJ,205,0.8,332),ov=mx(0,r-inr),rb=b-0.7*ov*ov/inr,wl=det(px,25,90);
+  let E=0.38,H=0;
+  if(rb<4){gLab='Interstitium';E=0.28;H=0.03;
+    if(px<12&&b>=5){voro(x,y,13,0.9,333);if(h2(vI,vJ,334)<0.62){gLab='Leydig cell';const c=aa(6.2-vF,px);E=mix(E,0.9,c);H+=nucl(vDx,vDy,2.7,2.6,1,0,px,1.6,0.75)}}
+    else if(rb>2){gLab='Peritubular myoid layer';E=0.65}}
+  else{const g=rb-4,te=mn(64,inr*0.62);
+    if(g>te){gLab='Tubule lumen';E=0.08+0.22*vnoise((x*ux+y*uy)/9,(x*uy-y*ux)/2.5,335)*sstep(te+28,te,g);H=0.02}
+    else if(px<14){const f=g/te;voro(x,y,8.6,0.9,336);const c=h2(vI,vJ,337);E=0.4;
+      if(f<0.2){if(c<0.3){gLab='Sertoli cell';H=nucl(vDx,vDy,3.7,2.7,ux,uy,px,0.95,1)}else if(c<0.9){gLab='Spermatogonium';H=nucl(vDx,vDy,2.9,2.8,1,0,px,2,0.2)}}
+      else if(f<0.55){gLab='Primary spermatocyte';if(c<0.84)H=nucl(vDx,vDy,3.8,3.7,1,0,px,1.5,0.25)}
+      else if(f<0.84){gLab='Round spermatids';E=0.36;if(c<0.92)H=nucl(vDx,vDy,2.2,2.2,1,0,px,1.9,0.3)}
+      else{gLab='Elongating spermatids';E=0.3;H=nucl(vDx,vDy,2.7,0.75,ux,uy,px,2.4,0)}
+      H=mix(0.5,H,det(px,3,14))}
+    else H=0.5}
+  oE+=mix(0.42,E,wl);oH+=mix(0.5,H,wl);
+}
+function epididymis(x,y,px,d){
+  const dep=-d*1000;
+  if(dep<60){gLab='Capsule';fibro(x,y,px,0.7,340);return}
+  gLab='Epididymal duct';
+  if(px>90){oE+=0.5;oH+=0.4;return}
+  voroB(x,y,330,0.8,341);
+  const b=vB,r=vF||1e-3,th=atan2(vDy,vDx),ux=vDx/r,uy=vDy/r,inr=cellInr(vI,vJ,330,0.8,341),ov=mx(0,r-inr),rb=b-0.7*ov*ov/inr,sd=vI*9+vJ,wl=det(px,25,90);
+  let E,H=0.04;
+  if(rb<6){gLab='Loose stroma';E=0.3}
+  else if(rb<17){gLab='Smooth muscle coat';E=0.78;H=0.05+mix(0.14,ringN(th,r,rb,11.5,Math.round(TAU*inr/26),1.3,6,px,1.8,0.3,sd),det(px,1.5,5))}
+  else{const te=mn(50,inr*0.42),g=rb-17;
+    if(g<te){gLab='Pseudostratified epithelium';E=0.54;
+      if(g>te-8){gLab='Stereocilia';E=0.2+0.2*vnoise((x*uy-y*ux)/0.9,g/6,342)}
+      else if(px<8){voro(x,y,6.6,0.9,343);const c=h2(vI,vJ,344);
+        H=0.06+mix(0.5,g<9?(c<0.6?nucl(vDx,vDy,2.2,2.1,1,0,px,1.9,0.3):0):g<27?(c<0.85?nucl(vDx,vDy,4.3,1.9,ux,uy,px,1.75,0.4):0):0,det(px,2,8))}
+      else H=0.45}
+    else{gLab='Spermatozoa in the lumen';E=0.2;H=0.24+0.6*sstep(0.5,0.72,vnoise(x/2.1,y/2.1,345))*det(px,0.6,4)}}
+  oE+=mix(0.5,E,wl);oH+=mix(0.4,H,wl);
+}
+function prostate(x,y,px,d,o){
+  const dep=-d*1000;
+  if(dep<150){gLab='Prostatic capsule';fibro(x,y,px,0.75,350);return}
+  const X=x/1000-o.cx,Y=y/1000-o.cy,uq=hyp(X/2.3,(Y-0.25*X*X)/0.45);
+  if(uq<1){gOrg='Prostatic urethra';gLab='Lumen';return}
+  if(uq<1.22){gOrg='Prostatic urethra';gLab='Urothelium';oE+=0.42;oH+=0.06;cellsN(x,y,px,9.5,0.85,2.5,1.75,0.4,356);return}
+  gLab='Fibromuscular stroma';
+  if(px>120){oE+=0.62;oH+=0.2;return}
+  voroB(x,y,430,0.85,351);
+  const r=vF,th=atan2(vDy,vDx),gi=vI,gj=vJ,inr=cellInr(gi,gj,430,0.85,351),sd=gi*7+gj,wl=det(px,35,120);
+  const R=inr*0.9*(0.7+0.32*vnoise(cos(th)*3+gi*1.3,sin(th)*3+gj*1.7,357)+0.055*sin(9*th+gj)),g=R-r;
+  if(g<0||uq<1.6){if(0.6*vnoise(x/150,y/150,352)+0.4*vnoise(x/61+7,y/61+3,358)<0.52)smusL(x*0.8+y*0.6,-x*0.6+y*0.8,px);else fibro(x,y,px,0.66,353);return}
+  let E,H=0;
+  if(g<24){gLab='Glandular epithelium';E=mix(0.52,0.3,sstep(9,14,g));const w=det(px,1.5,5);
+    H=0.05+mix(0.34,mx(ringN(th,r,g,6.5,Math.max(8,Math.round(TAU*R/6.6)),3,2.4,px,1.8,0.4,sd),ringN(th,r,g,1.5,Math.max(6,Math.round(TAU*R/11)),1,3.4,px,1.9,0.2,sd+5)),w)}
+  else{gLab='Gland lumen';E=0.04;
+    if(h2(gi,gj,354)<0.5){const a=gi*1.7,rc=hyp(vDx-inr*0.15*cos(a),vDy-inr*0.15*sin(a)),Rc=13+15*h2(gi,gj,355);
+      if(rc<Rc&&Rc<inr*0.3){gLab='Corpus amylaceum';E=0.78+0.16*sin(rc*TAU/5)*det(px,0.8,3);H=0.06}}}
+  oE+=mix(0.62,E,wl);oH+=mix(0.2,H,wl);
+}
+function scrotalWall(x,y,px,dS){
+  const dep=-dS*1000;
+  if(dep<1150){skin(x,y,px,dep,x/1000,y/1000,false,S.scrot);return}
+  gOrg='Scrotum';
+  if(dep<1800){detrusor(x,y,px,'Dartos muscle');return}
+  gLab='Loose connective tissue';fibro(x,y,px,0.36,421);
+}
+function parotid(x,y,px,d){
+  const dep=-d*1000;
+  if(dep<60){gLab='Capsule';fibro(x,y,px,0.65,401);return}
+  if(px<400){voroB(x,y,2400,0.85,402);if(vB<24){if(px<60){gLab='Interlobular septum';fibro(x,y,px,0.5,403);return}oE+=0.4;return}}
+  gLab='Serous acini';
+  if(px>160){oE+=0.6;oH+=0.42;return}
+  const wl=det(px,40,160);
+  voroB(x,y,78,0.9,404);if(h2(vI,vJ,405)<0.2&&vB>0.9){gLab='Fat cell';oE+=mix(0.6,0.03,wl);oH+=mix(0.42,0,wl);return}
+  voroB(x,y,36,0.85,406);const b=vB,th=atan2(vDy,vDx),r=vF,sd=vI*11+vJ,dh=h2(vI,vJ,407),inr=cellInr(vI,vJ,36,0.85,406);let E,H;
+  if(dh<0.07&&inr>13){gLab='Striated duct';const rl=inr*0.35;
+    if(r<rl){E=0.03;H=0}else if(b>1){E=0.88*(px<0.8?1+0.07*sin(th*inr*2.2):1);H=0.05+mix(0.3,ringN(th,r,-r,-(rl+(inr-rl)*0.42),9,2.4,2.3,px,1.8,0.4,sd),det(px,1.5,5))}else{E=0.4;H=0.05}}
+  else if(b<0.8){E=0.35;H=0.05}
+  else{gLab='Serous acinus';E=0.62*(1+0.2*(vnoise(x/1.3,y/1.3,408)-0.5)*det(px,0.5,2.5));
+    H=0.3+mix(0.3,ringN(th,r,-r,-inr*0.74,6+floor(dh*30)%2,2.5,2.5,px,1.8,0.4,sd),det(px,1.5,5));if(r<1.8){E=0.1;H=0}}
+  oE+=mix(0.6,E,wl);oH+=mix(0.42,H,wl);
+}
+function nerve(x,y,px,d){
+  const dep=-d*1000;
+  if(dep<260){gLab='Epineurium';if(vnoise(x/260,y/260,411)>0.55)fat(x,y,px);else fibro(x,y,px,0.6,412);return}
+  const xf=x+120*(vnoise(y/2600,x/900,413)-0.5),W=1150,k=floor(xf/W),t=xf-k*W,e0=(h2(k,0,414)-0.5)*300,e1=(h2(k+1,0,414)-0.5)*300,de=mn(t-e0,W+e1-t);
+  if(de<70){if(de<44){gLab='Interfascicular epineurium';fibro(x,y,px,0.55,415);return}gLab='Perineurium';oE+=0.8*(1+0.2*sin(de*1.6)*det(px,0.8,3));oH+=0.14;return}
+  gLab='Nerve fascicle';
+  let E=0.42,H=0.09;
+  if(px<14){const dd=det(px,3,14);
+    const v=x+7*sin(y/21+2.5*vnoise(y/160,x/160,416))+16*sin(y/95),cw=7.5,kk=floor(v/cw),tt=v-kk*cw;
+    E=mix(E,0.26+0.55*line(abs(tt-cw*0.5),0.75,px)+0.28*line(mn(tt,cw-tt),0.5,px),dd);
+    if(px<6){gLab='Myelinated axons';const q=y/60+h2(kk,0,417),j=floor(q);
+      H=mix(H,h2(j,kk,418)<0.3?nucl((q-j-0.5)*60,tt-cw*0.5+2.3,5.5,1.4,1,0,px,1.8,0.3):0,det(px,2,6))}}
+  oE+=E;oH+=H;
+}

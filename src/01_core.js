@@ -1,0 +1,121 @@
+// ===== core: math, hashing, noise, Voronoi, stain accumulators =====
+const PI=Math.PI,TAU=PI*2,abs=Math.abs,sqrt=Math.sqrt,floor=Math.floor,sin=Math.sin,cos=Math.cos,atan2=Math.atan2,exp=Math.exp;
+function mn(a,b){return a<b?a:b}
+function mx(a,b){return a>b?a:b}
+function hyp(a,b){return sqrt(a*a+b*b)}
+function c01(v){return v<0?0:v>1?1:v}
+function sstep(a,b,v){v=(v-a)/(b-a);v=v<0?0:v>1?1:v;return v*v*(3-2*v)}
+function mix(a,b,t){return a+(b-a)*t}
+// detail weight: 1 while px<=a (detail fully drawn), 0 once px>=b (replace by mean)
+function det(px,a,b){return px<=a?1:px>=b?0:1-(px-a)/(b-a)}
+// antialiased half-space: v = signed distance inside (um)
+function aa(v,px){v=v/px+0.5;return v<0?0:v>1?1:v}
+// coverage of a line of half-width w at unsigned distance d
+function line(d,w,px){let a=(w-d)/px+0.5,b=(-w-d)/px+0.5;a=a<0?0:a>1?1:a;b=b<0?0:b>1?1:b;return a-b}
+// coverage of band [a,b] along a depth axis
+function bandC(dep,a,b,px){let u=(b-dep)/px+0.5,v=(a-dep)/px+0.5;u=u<0?0:u>1?1:u;v=v<0?0:v>1?1:v;return u-v}
+function wrapA(a){return a-TAU*floor((a+PI)/TAU)}
+
+function hi(ix,iy,s){let h=Math.imul(ix,0x27d4eb2d)^Math.imul(iy,0x165667b1)^Math.imul(s,0x9e3779b1);h=Math.imul(h^(h>>>15),0x85ebca6b);h=Math.imul(h^(h>>>13),0xc2b2ae35);return (h^(h>>>16))>>>0}
+function h2(ix,iy,s){return hi(ix,iy,s)/4294967296}
+function vnoise(x,y,s){const ix=floor(x),iy=floor(y);let fx=x-ix,fy=y-iy;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);
+  const a=h2(ix,iy,s),b=h2(ix+1,iy,s),c=h2(ix,iy+1,s),d=h2(ix+1,iy+1,s);return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy}
+// periodic 1D value noise (period n lattice cells)
+function vn1p(t,n,s){const i=floor(t);let f=t-i;f=f*f*(3-2*f);const a=h2(((i%n)+n)%n,0,s),b=h2((((i+1)%n)+n)%n,0,s);return a+(b-a)*f}
+
+// current sample position (um) and pixel size; stain accumulators; labels
+let gX=0,gY=0,gP=1;
+let oH=0,oE=0,oR=0,oK=0,oY=0;
+let gLab='',gOrg='';
+let gSex=0; // 0 female, 1 male
+
+// ----- Voronoi (jittered grid). Results in v* globals -----
+let vF=0,vDx=0,vDy=0,vI=0,vJ=0,vB=0,vNx=0,vNy=0,vF2=0,vF3=0;
+function voro(x,y,size,jit,seed){
+  const qx=x/size,qy=y/size,ix=floor(qx),iy=floor(qy),fx=qx-ix,fy=qy-iy;
+  let best=1e9,bx=0,by=0,bi=0,bj=0;
+  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
+    const h=hi(ix+i,iy+j,seed);
+    const cx=i+0.5+((h&65535)/65536-0.5)*jit-fx,cy=j+0.5+((h>>>16)/65536-0.5)*jit-fy;
+    const d=cx*cx+cy*cy;if(d<best){best=d;bx=cx;by=cy;bi=ix+i;bj=iy+j}
+  }
+  vF=sqrt(best)*size;vDx=-bx*size;vDy=-by*size;vI=bi;vJ=bj;return vF;
+}
+// with exact-ish border distance vB and border normal (vNx,vNy)
+function voroB(x,y,size,jit,seed){
+  const qx=x/size,qy=y/size,ix=floor(qx),iy=floor(qy),fx=qx-ix,fy=qy-iy;
+  let best=1e9,bx=0,by=0,bi=0,bj=0;
+  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
+    const h=hi(ix+i,iy+j,seed);
+    const cx=i+0.5+((h&65535)/65536-0.5)*jit-fx,cy=j+0.5+((h>>>16)/65536-0.5)*jit-fy;
+    const d=cx*cx+cy*cy;if(d<best){best=d;bx=cx;by=cy;bi=ix+i;bj=iy+j}
+  }
+  let md=1e9,nx=1,ny=0;const ox=bi-ix-fx,oy=bj-iy-fy;
+  for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){
+    if(i===0&&j===0)continue;
+    const h=hi(bi+i,bj+j,seed);
+    const rx=ox+i+0.5+((h&65535)/65536-0.5)*jit-bx,ry=oy+j+0.5+((h>>>16)/65536-0.5)*jit-by;
+    const l=sqrt(rx*rx+ry*ry);const d=((bx+bx+rx)*0.5*rx+(by+by+ry)*0.5*ry)/l;
+    if(d<md){md=d;nx=rx/l;ny=ry/l}
+  }
+  vF=sqrt(best)*size;vDx=-bx*size;vDy=-by*size;vI=bi;vJ=bj;vB=md*size;vNx=nx;vNy=ny;return vB;
+}
+// three nearest distances (for lobule vertices)
+function voro3(x,y,size,jit,seed){
+  const qx=x/size,qy=y/size,ix=floor(qx),iy=floor(qy),fx=qx-ix,fy=qy-iy;
+  let a=1e9,b=1e9,c=1e9,bx=0,by=0,bi=0,bj=0;
+  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
+    const h=hi(ix+i,iy+j,seed);
+    const cx=i+0.5+((h&65535)/65536-0.5)*jit-fx,cy=j+0.5+((h>>>16)/65536-0.5)*jit-fy;
+    const d=cx*cx+cy*cy;
+    if(d<a){c=b;b=a;a=d;bx=cx;by=cy;bi=ix+i;bj=iy+j}else if(d<b){c=b;b=d}else if(d<c)c=d;
+  }
+  vF=sqrt(a)*size;vF2=sqrt(b)*size;vF3=sqrt(c)*size;vDx=-bx*size;vDy=-by*size;vI=bi;vJ=bj;return vF;
+}
+// inradius of a Voronoi cell (distance from its seed to the nearest border), memoised
+let ciI=1e9,ciJ=1e9,ciS=-1,ciZ=0,ciV=0;
+function cellInr(i,j,size,jit,seed){
+  if(i===ciI&&j===ciJ&&seed===ciS&&size===ciZ)return ciV;
+  const h0=hi(i,j,seed),sx=((h0&65535)/65536-0.5)*jit,sy=((h0>>>16)/65536-0.5)*jit;let m=1e9;
+  for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){if(a===0&&b===0)continue;const h=hi(i+a,j+b,seed);
+    const dx=a+((h&65535)/65536-0.5)*jit-sx,dy=b+((h>>>16)/65536-0.5)*jit-sy,d=dx*dx+dy*dy;if(d<m)m=d}
+  ciI=i;ciJ=j;ciS=seed;ciZ=size;ciV=0.5*sqrt(m)*size;return ciV;
+}
+
+// ----- nuclei -----
+// (dx,dy) offset from centre, semi-axes a,b with a-axis along (ca,sa); dens = haematoxylin, ves 0 dense..1 vesicular
+let nM=0;
+function nucl(dx,dy,a,b,ca,sa,px,dens,ves){
+  const u=(dx*ca+dy*sa)/a,v=(dy*ca-dx*sa)/b,q=sqrt(u*u+v*v);
+  const m=aa((1-q)*(a<b?a:b),px);nM=m;if(m<=0)return 0;
+  const base=dens*(1-0.42*ves);
+  if(px>1.3)return m*base;
+  const n=vnoise(gX*1.05,gY*1.05,977),n2=vnoise(gX*2.3,gY*2.3,978),rim=sstep(0.6,0.97,q);
+  let t=dens*(1-ves*0.62*(1-rim))*(0.74+0.36*n+0.16*n2);
+  if(ves>0.7){const du=u-0.2,dv=v+0.16,k=aa((0.2-sqrt(du*du+dv*dv))*(a<b?a:b),px);if(k>0)t=mx(t,dens*1.05*k)}
+  return m*mix(base,t,det(px,0.5,1.3));
+}
+// nuclei arranged around the wall of a rounded unit (angle th about centre, radius r, border depth b)
+function ringN(th,r,b,bm,n,a,bb,px,dens,ves,seed){
+  const t=(th/TAU+0.5)*n,k=floor(t),f=t-k-0.5;
+  const arc=(f-(h2(k,seed,91)-0.5)*0.3)*TAU/n*r,rad=b-bm-(h2(k,seed,92)-0.5)*a*0.5;
+  return nucl(rad,arc,a,bb,1,0,px,dens,ves);
+}
+// field of scattered round nuclei on a jittered grid
+function cellsN(x,y,px,size,occ,r,dens,ves,seed){
+  const mean=occ*PI*r*r/(size*size)*dens*(1-0.5*ves)*0.95,w=det(px,r*0.6,r*2.4);
+  if(w<=0){oH+=mean;return}
+  voro(x,y,size,0.9,seed);let h=0;
+  if(h2(vI,vJ,seed+1)<occ){const rr=r*(0.85+0.3*h2(vI,vJ,seed+2));h=nucl(vDx,vDy,rr,rr*0.88,1,0,px,dens,ves)}
+  oH+=mix(mean,h,w);
+}
+// red cell coverage at a point (biconcave shading folded in)
+function rbcM(x,y,px,seed,occ){
+  voro(x,y,7.6,0.8,seed);if(h2(vI,vJ,seed+1)>occ)return 0;
+  const m=aa(3.45-vF,px);if(m<=0)return 0;return m*(0.7+0.3*sstep(0.1,0.78,vF/3.45));
+}
+function rbcOn(x,y,px,b,nx,ny,w,seed,occ,rad){
+  rad=rad||3.3;voro(x,y,7.6,0.95,seed);if(h2(vI,vJ,seed+1)>occ)return 0;
+  if(abs(b+vDx*nx+vDy*ny)>w)return 0;
+  const m=aa(rad-vF,px);return m<=0?0:m*(0.7+0.3*sstep(0.1,0.78,vF/rad));
+}

@@ -1,0 +1,134 @@
+// ===== hollow organs: layered walls in boundary coordinates (t along the lumen, gm depth below the mucosal surface) =====
+function lamina(x,y,px){oE+=0.3;oH+=0.02;cellsN(x,y,px,9.6,0.42,2.4,1.95,0.2,132)}
+// simple columnar epithelium: q along the surface, dl depth below it, te height, cw cell width, gob goblet fraction
+function colEpi(q,dl,te,px,cw,gob,sA,Ecyt){
+  const c=floor(q/cw),f=q-(c+0.5)*cw;let E=Ecyt,H=0.07;
+  if(gob>0&&h2(c,sA,131)<gob){const m=aa((1-hyp(f/(cw*0.47),(dl-te*0.36)/(te*0.3)))*cw*0.47,px)*det(px,1,6);
+    if(m>0){if(m>0.5)gLab='Goblet cell';E=mix(E,0.05,m);H=mix(H,0.1,m)}}
+  H+=mix(0.38,nucl(dl-(te-4.6),f,3.5,cw*0.31,1,0,px,2,0.3),det(px,1.5,5));
+  oE+=E;oH+=H;
+}
+function mucColon(t,gm,px,x,y,tm){
+  const P=78,k=floor(t/P),hk=h2(k,0,133),dx=t-(k+0.5)*P-(hk-0.5)*10,Dc=tm-110-40*hk,rl=5.5;
+  const cy=gm<-6?-6:gm>Dc-rl?Dc-rl:gm,dcap=hyp(dx,gm-cy)-rl,inCr=dcap<gm,dl=inCr?dcap:gm;
+  if(dl<0){gLab=gm<0?'Lumen':'Crypt lumen';if(gm>0)oH+=0.04;return}
+  if(dl<21){gLab=inCr?'Crypt of Lieberkühn':'Surface epithelium';
+    colEpi(inCr?gm+(dx>0?4000:0)+k*977.3:t,dl,21,px,6.6,inCr?0.55:0.22,inCr?k:7,0.55);return}
+  if(gm>tm-42){gLab='Muscularis mucosae';smusL(t,gm,px);return}
+  gLab='Lamina propria';lamina(x,y,px);
+}
+function mucSmall(t,gm,px,x,y,tm){
+  const Pv=174,kv=floor(t/Pv),hv=h2(kv,0,134),dxv=t-(kv+0.5)*Pv-(hv-0.5)*26,Hv=480+170*hv,wv=50;
+  const cyv=gm>12?12:gm<-(Hv-wv)?-(Hv-wv):gm,dv=wv-hyp(dxv,gm-cyv),di=gm>dv?gm:dv;
+  const Pc=Pv/3,kc=floor(t/Pc),mid=((kc%3)+3)%3===1,hc=h2(kc,1,135),dxc=t-(kc+0.5)*Pc-(hc-0.5)*7,Dc=tm-70,rl=4.2;
+  let dcap=1e9;if(!mid){const cy=gm<-4?-4:gm>Dc-rl?Dc-rl:gm;dcap=hyp(dxc,gm-cy)-rl}
+  const inCr=dcap<di,dl=inCr?dcap:di;
+  if(dl<0){gLab=inCr&&gm>0?'Crypt lumen':'Lumen';return}
+  if(dl<23){
+    if(inCr){const q=gm+(dxc>0?4000:0)+kc*977.3;
+      if(gm>Dc-48){gLab='Paneth cell';colEpi(q,dl,23,px,7.5,0,kc,0.9);if(dl<13&&px<3)oR+=0.55*sstep(0.45,0.7,vnoise(x/1.2,y/1.2,136))*det(px,1,3);return}
+      gLab='Crypt of Lieberkühn';colEpi(q,dl,23,px,6.2,0.12,kc,0.55);return}
+    gLab=gm<0?'Villus epithelium':'Surface epithelium';
+    const q=gm<0?(cyv===gm?gm+(dxv>0?5000:0):atan2(dxv,-(gm-cyv))*wv+9000)+kv*913.7:t;
+    colEpi(q,dl,23,px,6.4,0.14,kv+50,0.6);if(dl<1.7)oE+=0.3*det(px,0.5,2.5);return}
+  if(gm<8&&dv>23){gLab='Villus core';if(abs(dxv)<3.2&&gm<-30&&gm>-(Hv-wv)){gLab='Lacteal';oE+=0.04;return}lamina(x,y,px);return}
+  if(gm>tm-38){gLab='Muscularis mucosae';smusL(t,gm,px);return}
+  gLab='Lamina propria';lamina(x,y,px);
+}
+function mucStomach(t,gm,px,x,y,tm){
+  const P=92,k=floor(t/P),hk=h2(k,0,137),dx=t-(k+0.5)*P-(hk-0.5)*12,Dp=205+45*hk,rl=10,gz=268;
+  const cy=gm<-8?-8:gm>Dp-rl?Dp-rl:gm,dcap=hyp(dx,gm-cy)-rl,inP=dcap<gm,dl=inP?dcap:gm;
+  if(dl<0){gLab=gm<0?'Lumen':'Gastric pit';return}
+  if(dl<24){gLab='Surface mucous cells';const q=inP?gm+(dx>0?4000:0)+k*977.3:t,c=floor(q/7),f=q-(c+0.5)*7;
+    oE+=mix(0.5,0.12,sstep(15,11,dl));oH+=0.04+mix(0.42,nucl(dl-19.5,f,3,2.3,1,0,px,2,0.3),det(px,1.5,5));return}
+  if(gm<gz){gLab='Lamina propria';lamina(x,y,px);return}
+  if(gm>tm-45){gLab='Muscularis mucosae';smusL(t,gm,px);return}
+  // glands: gently winding columns of cells, with a thin lamina propria between them and an inconspicuous lumen
+  const tw=t+9*sin(gm/52+6*vnoise(t/260,gm/400,144))+12*(vnoise(t/70,gm/120,145)-0.5);
+  const Pg=46,kg=floor(tw/Pg),tg=tw-(kg+0.5)*Pg,dg=abs(tg),w=det(px,1.5,6);
+  const fr=(gm-gz)/(tm-45-gz),pPar=fr<0.12?0.2:fr<0.68?0.6:0.14;
+  voroB(tw,gm,15.5,0.85,138);let E,H;
+  if(h2(vI,vJ,139)<pPar){gLab='Parietal cell';const m=aa(7.2-vF,px);E=mix(0.55,1.12,m);H=mix(0.3,nucl(vDx,vDy,2.7,2.6,1,0,px,1.6,0.6),w)}
+  else{gLab=fr<0.3?'Mucous neck cell':'Chief cell';
+    E=0.48*(1+0.2*(vnoise(x/1.3,y/1.3,140)-0.5)*det(px,0.5,2.5));H=(fr<0.3?0.12:0.36)+mix(0.3,nucl(vDx-(tg>0?3:-3),vDy,2.4,2.3,1,0,px,1.9,0.35),w)}
+  const lp=line(Pg*0.5-dg,1.2,px),lum=line(dg,0.55,px)*sstep(0.4,0.62,vnoise(gm/60,kg*3.1,146))*det(px,1,5);
+  if(lp>0.5)gLab='Lamina propria';else if(lum>0.5)gLab='Gland lumen';
+  E=mix(mix(E,0.34,lp),0.2,lum);H=mix(mix(H,0.07,lp),0.02,lum);
+  oE+=E;oH+=H;
+}
+function mucUro(t,gm,px,x,y,tm){
+  if(gm<0){gLab='Lumen';return}
+  if(gm<64){
+    if(gm<13){const c=floor(t/25),f=t/25-c-0.5;
+      if(gm<2.6*(0.5-0.5*cos(TAU*f))){gLab='Lumen';return}
+      gLab='Umbrella cell';oE+=0.6-(abs(f)>0.47?0.2:0);oH+=0.05+mix(0.3,nucl(f*25,gm-7,5.2,3.1,1,0,px,1.5,0.7),det(px,1.5,6));return}
+    gLab='Urothelium';voroB(t,gm*0.82,9.8,0.85,141);
+    oE+=0.42-0.22*line(vB,0.4,px)*det(px,1,4);oH+=0.06+(gm>53?0.1:0)+mix(0.35,nucl(vDx,vDy/0.82,2.4,3,1,0,px,1.75,0.5),det(px,1.5,6));return}
+  gLab='Lamina propria';
+  if(px<8){voro(x,y,110,0.9,142);if(h2(vI,vJ,143)<0.4&&vF<9){gLab='Capillary';if(vF>6.5){oE+=0.5;oH+=0.4}else oR+=rbcM(x,y,px,146,0.7)*1.3;return}}
+  fibro(x,y,px,0.5,147);cellsN(x,y,px,22,0.2,2.3,1.9,0.2,148);
+}
+function mucResp(t,gm,px,x,y,tm){
+  if(gm<-6.5){gLab='Lumen';return}
+  if(gm<0){gLab='Cilia';oE+=(px<0.6?0.3*(0.55+0.45*sin(t*TAU/0.9+2*sin(gm*0.8))):px<3?0.18:0.1)*sstep(-6.5,-4.5,gm);return}
+  if(gm<46){gLab='Respiratory epithelium';
+    if(gm<1.6){oE+=0.95;return}
+    const c=floor(t/8.5),f=t-(c+0.5)*8.5;
+    if(h2(c,5,149)<0.17){const m=aa((1-hyp(f/3.6,(gm-13)/9.5))*3.6,px);if(m>0.5){gLab='Goblet cell';oE+=0.06;oH+=0.09;return}}
+    voro(t/0.62,gm-6,10.5,0.9,150);
+    oE+=0.55;oH+=0.06+mix(0.55,gm>8?nucl(vDx*0.62,vDy,2.1,3.6,1,0,px,1.85,0.35):0,det(px,1.5,6));return}
+  if(gm<51){gLab='Basement membrane';oE+=0.78;return}
+  gLab='Lamina propria';fibro(x,y,px,0.45,151);cellsN(x,y,px,16,0.25,2.3,1.9,0.2,152);
+}
+function glands(x,y,px){
+  voro(x,y,640,0.9,153);if(h2(vI,vJ,154)>0.6||vF>210)return false;
+  voroB(x,y,38,0.85,155);const b=vB,muc=h2(vI,vJ,156)<0.55,th=atan2(vDy,vDx),sd=vI*5+vJ,r=vF;
+  if(b<1){oE+=0.35;return true}
+  if(r<2.5){oE+=0.05;return true}
+  if(muc){gLab='Mucous gland';oE+=0.14*(1+0.5*(vnoise(x/2.2,y/2.2,157)-0.5));oH+=0.1+mix(0.2,ringN(th,r,b,2.6,7,1.3,3.2,px,1.9,0.2,sd),det(px,1.5,5))}
+  else{gLab='Serous gland';oE+=0.7;oH+=0.25+mix(0.25,ringN(th,r,b,5,7,2.4,2.4,px,1.8,0.4,sd),det(px,1.5,5))}
+  return true;
+}
+function submucosa(x,y,px){
+  gLab='Submucosa';
+  if(px<25){voro(x,y,520,0.9,158);const h=h2(vI,vJ,159),R=22+50*h2(vI,vJ,160);
+    if(h<0.45&&vF<R){gLab=h<0.22?'Submucosal arteriole':'Submucosal venule';const wall=h<0.22?R*0.4:R*0.14+2;
+      if(vF<R-wall){blood(x,y,px);return}oE+=0.82;oH+=0.2;return}}
+  fibro(x,y,px,0.4,161);
+}
+function detrusor(x,y,px,lab){
+  gLab=lab||'Detrusor muscle';
+  const w=vnoise(x/900,y/900,166),w2=abs(vnoise(x/420,y/420,167)-0.5);
+  if(w2<0.035&&px<60){gLab='Interstitial connective tissue';fibro(x,y,px,0.45,168);return}
+  if(w<0.38)smusL(x,y,px);else if(w<0.66)smusL(y,x,px);else smusX(x,y,px);
+}
+function tube(x,y,px,d,o){
+  const g=d*1000,tot=o.tm+o.tsm+o.tmp+o.tad;
+  if(g>tot)return false;
+  gOrg=o.name;let fA=o.fA,muc=o.muc;
+  if(o.alt){const a=o.alt(x/1000,y/1000);if(a>0){fA*=1-0.78*a;if(a>=1){muc=o.altMuc;gOrg=o.altName}}}
+  if(g<-o.vil-fA-40){gLab='Lumen';return}
+  const s=sarc(o.sh,x/1000,y/1000)*1000;let gm=g;
+  if(fA){const ph=TAU*s/o.fP+2.4*vn1p(s/o.fP*0.5,o.fN/2,o.seed),f=fA*(0.5+0.5*sin(ph)),fd=fA*0.5*cos(ph)*TAU/o.fP;gm=(g+f)/sqrt(1+fd*fd)}
+  if(gm<o.tm&&g<o.tm+o.tsm*0.6){
+    const cut=o.cut,c=gm<-o.vil?0:gm<0?0.45:1;
+    if(px>=cut){gLab=c?'Mucosa':'Lumen';oH+=o.mH*c;oE+=o.mE*c;return}
+    muc(s,gm,px,x,y,o.tm);
+    const w=det(px,cut*0.35,cut);if(w<1){oH=mix(o.mH*c,oH,w);oE=mix(o.mE*c,oE,w);oR*=w}
+    return}
+  if(g<o.tm+o.tsm){
+    if(o.kind==='resp'){const zs=g-o.tm,P=o.cP,kq=s/P,fs=(kq-floor(kq)-0.5)*P,hy=(o.tsm-420)/2,rr=380;
+      const qx=abs(fs)-(P*0.36-rr),qy=abs(zs-(210+hy))-(hy-rr),dc=hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-rr;
+      if(dc<0){cartilage(x,y,px,-dc);return}
+      gLab='Submucosa';if(px<40&&zs<200&&glands(x,y,px))return;
+      fibro(x,y,px,0.5,162);return}
+    submucosa(x,y,px);return}
+  if(g<o.tm+o.tsm+o.tmp){gLab='Muscularis propria';
+    const gg=g-o.tm-o.tsm,mid=o.tmp*0.55;
+    if(o.lace){detrusor(x,y,px,o.lace);return}
+    if(px<8&&abs(gg-mid)<9){const kq=floor(s/1100),fs=s-(kq+0.5)*1100-(h2(kq,0,163)-0.5)*500;
+      if(h2(kq,1,164)<0.6&&abs(fs)<44){gLab='Myenteric (Auerbach) plexus';oE+=0.32;oH+=nucl(fs-Math.round(fs/28)*28,gg-mid,4.7,4.4,1,0,px,1.2,1);return}}
+    if((gg<mid)!==o.axial)smusL(s,g,px);else smusX(x,y,px);
+    return}
+  gLab=o.sero?'Serosa':'Adventitia';fibro(x,y,px,0.45,165);if(o.sero&&tot-g<2.5)oH+=0.5;
+}
