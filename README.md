@@ -2,28 +2,31 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a 1.75 m coronal section of a human body. You can zoom from the whole body down to organs, glands, cells and chromatin. There are no image files: every pixel is computed in the browser at the moment you look at it. At 40× the full slide would be about 22 terapixels; the page is about 100 KB.
+`index.html` is a virtual slide of a human body in two section planes: a 1.75 m coronal section of the whole body, and a midsagittal section of the head and trunk. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files: every pixel is computed in the browser at the moment you look at it. At 40× the coronal slide would be about 22 terapixels; the page is about 140 KB.
 
 It is a stylised teaching model, not a diagnostic reference.
 
 ## Using it
 
-Open `index.html` in a current browser. It is one self-contained file and works offline (only the web fonts need a connection). With GitHub Pages enabled for this repository it is served at `https://drdoubleb.github.io/histosapiens/`.
+Open `index.html` in a current browser, on a computer or a phone. It is one self-contained file and works offline (only the web fonts need a connection). With GitHub Pages enabled for this repository it is served at `https://drdoubleb.github.io/histosapiens/`.
 
-| Action | Control |
-| --- | --- |
-| Pan, zoom | Drag, scroll or pinch; double-click to zoom in |
-| Next / previous tour stop | Right arrow, Page Down or space / Left arrow, Page Up |
-| Whole slide | `0` or Home |
-| Zoom in / out | `+` / `-` |
-| Female / male pelvic anatomy | `S`, or the switch in the panel |
-| Auto-play the tour | `P` |
-| Hide the panel | `H` |
-| Fullscreen | `F` |
+| Action | Keyboard and mouse | Touch |
+| --- | --- | --- |
+| Pan, zoom | Drag, scroll; double-click to zoom in | Drag, pinch; double-tap to zoom in |
+| Next / previous tour stop | Right arrow, Page Down or space / Left arrow, Page Up | The ‹ › buttons |
+| Whole slide | `0` or Home | Pinch out |
+| Zoom in / out | `+` / `-` | |
+| Coronal / sagittal section | `V`, or the switch in the panel | Menu, then the switch |
+| Female / male anatomy | `S`, or the switch in the panel | Menu, then the switch |
+| Auto-play the tour | `P` | Menu, then Auto-play |
+| Show or hide the panel | `H` | Menu |
+| Fullscreen | `F` | |
 
-The bar at the bottom names the tissue under the cursor, for example "Kidney › Proximal tubule". The tour has 38 stops; stops that need one sex switch the anatomy for you.
+The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 59 stops across both sections; a stop that needs the other section or the other sex switches for you.
 
 ## What is in it
+
+**Coronal section**
 
 - **Head and neck:** cerebral cortex and white matter, cerebellum, skull, parotid glands, thyroid, parathyroids, trachea, carotid arteries and jugular veins.
 - **Chest:** lungs, heart with blood-filled chambers, aorta, ribs, clavicles, diaphragm, axillary lymph nodes.
@@ -32,14 +35,27 @@ The bar at the bottom names the tissue under the cursor, for example "Kidney ›
 - **Pelvis (male):** prostate, testes, epididymis, scrotum.
 - **Body wall and limbs:** skin, subcutaneous fat, skeletal muscle, bone and marrow, knee cartilage, sciatic nerves, inguinal lymph nodes.
 
-Not yet built: eyes, tongue and teeth, spine and spinal cord, breast, cervix and vagina, seminal vesicles, ureters.
+**Midsagittal section**
+
+- **Head:** cerebrum with corpus callosum and thalamus, brainstem, cerebellar vermis, pituitary gland, skull with a frontal sinus, nasal cavity with turbinates, hard palate, incisor teeth, tongue, mandible.
+- **Neck:** pharynx, epiglottis, larynx and trachea, esophagus, thyroid isthmus, hyoid.
+- **Spine:** every vertebra from C2 to the coccyx, with endplates, intervertebral discs, ligaments and spinous processes; spinal cord with grey matter and central canal, dura, cauda equina.
+- **Chest:** sternum, heart, ascending and descending aorta, diaphragm.
+- **Abdomen:** one continuous lumen from the mouth to the stomach, liver, pancreas, duodenum with Brunner glands, transverse colon, small intestine.
+- **Pelvis:** bladder, pubic symphysis, rectum and anal canal.
+- **Pelvis (female):** vagina, cervix with endocervical glands, and uterus as one lumen.
+- **Pelvis (male):** prostate, seminal vesicle, penis with corpus cavernosum, corpus spongiosum and urethra, scrotum with testis and epididymis.
+
+Two structures lie beside the midline and are drawn in projection, as an atlas plate would show them: the **eye** (cornea, lens, iris, ciliary body, retina, choroid, sclera, optic nerve) and, in female anatomy, the **breast** (lobules, ducts, stroma, fat).
+
+Not yet built: ureters, a urethra joined to the bladder, the vocal folds, salivary glands other than the parotid, and peripheral ganglia.
 
 ## How it works
 
-- **Anatomy** is a set of closed spline shapes in millimetres. Each becomes a signed-distance grid that also stores arc length along the boundary, so layered organs (skin, gut, airway, vessels, brain cortex) can be drawn in "along the surface / depth below it" coordinates.
+- **Anatomy** is a set of closed spline shapes in millimetres, one set per section plane. Each becomes a signed-distance grid that also stores arc length along the boundary, so layered organs (skin, gut, airway, vessels, brain cortex) can be drawn in "along the surface / depth below it" coordinates. The vertebral column is drawn in the same way along the curve of the spinal canal.
 - **Tissues** are functions of position and pixel size. Most are nested Voronoi tessellations (lobules, follicles, tubules, cells) plus noise. Each one fades its detail to a mean value as the pixel grows, which is what lets one function serve every magnification.
 - **Colour** is Beer–Lambert absorbance. Tissue functions deposit haematoxylin and eosin (plus red cells, carbon and brown pigment), and the stain amounts are converted to RGB at the end.
-- **The viewer** asks web workers for 256-pixel tiles at power-of-two levels, caches them, and draws coarser tiles underneath while finer ones are computed. Tour stops that name a structure (a glomerulus, a megakaryocyte) search for its label near a starting point.
+- **The viewer** asks web workers for 256-pixel tiles at power-of-two levels, caches them, and draws coarser tiles underneath while finer ones are computed. A section plane is only built the first time it is shown. Tour stops that name a structure (a glomerulus, a megakaryocyte) search for its label near a starting point.
 
 ## Repository layout
 
@@ -48,12 +64,15 @@ Not yet built: eyes, tongue and teeth, spine and spinal cord, breast, cervix and
 | `index.html` | The built page. This is what GitHub Pages serves. |
 | `viewer.html` | The page template: interface, tile cache, workers, tour. |
 | `src/01_core.js` | Hashing, noise, Voronoi, nuclei, stain accumulators. |
-| `src/02_shapes.js` | Splines, polygons, signed-distance grids. |
+| `src/02_shapes.js` | Splines, polygons, signed-distance grids, curve coordinates. |
 | `src/03_tissues_basic.js` | Stroma, fat, muscle, blood, bone, marrow, cartilage, vessels, skin. |
 | `src/04_tissues_organs.js` | Liver, kidney, thyroid, parathyroid, lung, heart, brain, lymphoid tissue, pancreas, adrenal. |
 | `src/05_tissues_tubes.js` | Hollow organs: layered walls and the mucosae of stomach, bowel, bladder and airway. |
 | `src/05b_tissues_more.js` | Reproductive organs, esophagus, gallbladder, parotid, nerve. |
-| `src/06_world.js` | The body plan, organ registry, sampling and tile renderer. |
+| `src/05c_tissues_sagittal.js` | Spine and cord, pituitary, eye, tongue, teeth, breast, penis, seminal vesicle, cervix. |
+| `src/06_world.js` | The coronal body plan and the organ registry. |
+| `src/07_sagittal.js` | The midsagittal body plan. |
+| `src/09_api.js` | Sampling, the tile renderer and the engine's interface. |
 | `build.js` | Concatenates `src/` into `viewer.html` and writes `index.html`. |
 | `tools/` | Node scripts for rendering and probing without a browser. |
 
@@ -65,19 +84,20 @@ Not yet built: eyes, tongue and teeth, spine and spinal cord, breast, cervix and
 node build.js
 ```
 
-To add a tissue: write a function `(x, y, px, d, organ)` that adds to the stain accumulators and sets a label, give it a shape in `src/06_world.js` with `add(...)` or `tubeOrg(...)`, and optionally add a tour stop to `STOPS` in `viewer.html`.
+To add a tissue: write a function `(x, y, px, d, organ)` that adds to the stain accumulators and sets a label, give it a shape in `src/06_world.js` or `src/07_sagittal.js` with `add(...)` or `tubeOrg(...)`, and optionally add a tour stop to `STOPS` in `viewer.html`.
 
 The tools render views straight to PNG, which is the quickest way to check a tissue at several magnifications:
 
 ```
-node tools/render.js out/thyroid.png -22 270 2200          # centre x, y in mm; field width in µm
-SEX=1 node tools/render.js out/testis.png 11.5 958 1800     # male anatomy
-node tools/probe.js 0 840 25 840 500 20                     # labels along a line
-node tools/find.js "Glomerular tuft" -100 730 1.5 35 4      # locate a structure
-node tools/sheet.js kidney "-79,730,120000;-100,730,600"    # contact sheet (needs Python with Pillow)
+node tools/render.js out/thyroid.png -22 270 2200            # centre x, y in mm; field width in µm
+SEX=1 node tools/render.js out/testis.png 11.5 958 1800       # male anatomy
+PLANE=1 node tools/render.js out/retina.png -73 107.1 560     # sagittal section
+node tools/probe.js 0 840 25 840 500 20                       # labels along a line
+node tools/find.js "Glomerular tuft" -100 730 1.5 35 4        # locate a structure
+node tools/sheet.js kidney "-79,730,120000;-100,730,600"      # contact sheet (needs Python with Pillow)
 ```
 
-Coordinates: x is 0 at the midline with the viewer's left negative; y runs from 0 at the vertex to 1753 at the soles.
+Coordinates are in millimetres with y running from 0 at the vertex. In the coronal section x is 0 at the midline with the viewer's left negative; in the sagittal section anterior is negative.
 
 ## Credits
 

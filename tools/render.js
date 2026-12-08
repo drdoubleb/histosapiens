@@ -2,7 +2,7 @@
 //   node tools/render.js out.png cx_mm cy_mm width_um [W=512] [H=W]
 //   SEX=1 selects male anatomy (default 0, female). Run `node build.js` first.
 const zlib=require('zlib'),fs=require('fs'),path=require('path');
-const t0=Date.now();const E=require(path.join(__dirname,'..','build','engine.js'))();E.setSex(+process.env.SEX||0);const tInit=Date.now()-t0;
+const t0=Date.now();const E=require(path.join(__dirname,'..','build','engine.js'))();E.setSex(+process.env.SEX||0);E.setPlane(+process.env.PLANE||0);const tInit=Date.now()-t0;
 function png(w,h,rgba){const crcT=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;crcT[n]=c>>>0}
   const crc=b=>{let c=~0;for(const x of b)c=crcT[(c^x)&255]^(c>>>8);return (~c)>>>0};
   const chunk=(t,d)=>{const l=Buffer.alloc(4);l.writeUInt32BE(d.length);const td=Buffer.concat([Buffer.from(t),d]);const c=Buffer.alloc(4);c.writeUInt32BE(crc(td));return Buffer.concat([l,td,c])};

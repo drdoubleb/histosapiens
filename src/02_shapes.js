@@ -76,3 +76,36 @@ function sarc(sh,X,Y){
   const c=sh.cs[i]*w0+sh.cs[i+1]*w1+sh.cs[i+nx]*w2+sh.cs[i+nx+1]*w3,s=sh.sn[i]*w0+sh.sn[i+1]*w1+sh.sn[i+nx]*w2+sh.sn[i+nx+1]*w3;
   let a=atan2(s,c);if(a<0)a+=TAU;return a/TAU*sh.L;
 }
+// open curve -> grids of arc length s (mm) and signed offset n (mm; positive on the +x side of a curve that runs down the page)
+function mkCurve(pts,band,h){
+  const n=pts.length/2;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(let i=0;i<n;i++){const x=pts[i*2],y=pts[i*2+1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  const pad=band+2*h;x0-=pad;y0-=pad;x1+=pad;y1+=pad;
+  const nx=Math.ceil((x1-x0)/h)+1,ny=Math.ceil((y1-y0)/h)+1,N=nx*ny,d2=new Float32Array(N).fill(band*band),ss=new Float32Array(N),sn=new Float32Array(N).fill(band);
+  const cum=new Float64Array(n);for(let i=1;i<n;i++)cum[i]=cum[i-1]+hyp(pts[i*2]-pts[i*2-2],pts[i*2+1]-pts[i*2-1]);
+  const bc=Math.ceil(band/h)+1;
+  for(let i=0;i<n-1;i++){const ax=pts[i*2],ay=pts[i*2+1],ex=pts[i*2+2]-ax,ey=pts[i*2+3]-ay,el2=ex*ex+ey*ey||1e-12;
+    const gx0=Math.max(0,floor((mn(ax,ax+ex)-x0)/h)-bc),gx1=Math.min(nx-1,Math.ceil((mx(ax,ax+ex)-x0)/h)+bc);
+    const gy0=Math.max(0,floor((mn(ay,ay+ey)-y0)/h)-bc),gy1=Math.min(ny-1,Math.ceil((mx(ay,ay+ey)-y0)/h)+bc);
+    for(let gy=gy0;gy<=gy1;gy++)for(let gx=gx0;gx<=gx1;gx++){
+      const px=x0+gx*h-ax,py=y0+gy*h-ay;let t=(px*ex+py*ey)/el2;t=t<0?0:t>1?1:t;
+      const dx=px-t*ex,dy=py-t*ey,dd=dx*dx+dy*dy,k=gy*nx+gx;
+      if(dd<d2[k]){d2[k]=dd;ss[k]=cum[i]+t*sqrt(el2);sn[k]=(ex*py-ey*px<=0?1:-1)*sqrt(dd)}
+    }}
+  return {x0,y0,h,nx,ny,s:ss,n:sn,L:cum[n-1],band,pts,cum};
+}
+let cvS=0,cvN=0;
+function curveAt(c,X,Y){
+  const gx=(X-c.x0)/c.h,gy=(Y-c.y0)/c.h;
+  if(gx<0||gy<0||gx>=c.nx-1||gy>=c.ny-1)return false;
+  const ix=gx|0,iy=gy|0,fx=gx-ix,fy=gy-iy,i=iy*c.nx+ix,nx=c.nx,w0=(1-fx)*(1-fy),w1=fx*(1-fy),w2=(1-fx)*fy,w3=fx*fy;
+  cvS=c.s[i]*w0+c.s[i+1]*w1+c.s[i+nx]*w2+c.s[i+nx+1]*w3;cvN=c.n[i]*w0+c.n[i+1]*w1+c.n[i+nx]*w2+c.n[i+nx+1]*w3;return true;
+}
+// point on the curve at arc length s, displaced by n to its +x side
+function curvePt(c,s,n){
+  const m=c.pts.length/2;let i=1;while(i<m-1&&c.cum[i]<s)i++;
+  const ax=c.pts[i*2-2],ay=c.pts[i*2-1],ex=c.pts[i*2]-ax,ey=c.pts[i*2+1]-ay,l=hyp(ex,ey)||1,t=(s-c.cum[i-1])/l;
+  return [ax+ex*t+ey/l*n,ay+ey*t-ex/l*n];
+}
+function rrectP(cx,cy,w,h,rot,r){const o=[],c=cos(rot),s=sin(rot),q=[[w/2-r,h/2-r,0],[-(w/2-r),h/2-r,PI/2],[-(w/2-r),-(h/2-r),PI],[w/2-r,-(h/2-r),1.5*PI]];
+  for(const k of q)for(let j=0;j<=6;j++){const a=k[2]+j/6*PI/2,x=k[0]+r*cos(a),y=k[1]+r*sin(a);o.push(cx+x*c-y*s,cy+x*s+y*c)}return o}

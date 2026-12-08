@@ -136,9 +136,9 @@ function prostate(x,y,px,d,o){
       if(rc<Rc&&Rc<inr*0.3){gLab='Corpus amylaceum';E=0.78+0.16*sin(rc*TAU/5)*det(px,0.8,3);H=0.06}}}
   oE+=mix(0.62,E,wl);oH+=mix(0.2,H,wl);
 }
-function scrotalWall(x,y,px,dS){
+function scrotalWall(x,y,px,dS,a){
   const dep=-dS*1000;
-  if(dep<1150){skin(x,y,px,dep,x/1000,y/1000,false,S.scrot);return}
+  if(dep<1150){skin(x,y,px,dep,x/1000,y/1000,false,a.sh);return}
   gOrg='Scrotum';
   if(dep<1800){detrusor(x,y,px,'Dartos muscle');return}
   gLab='Loose connective tissue';fibro(x,y,px,0.36,421);
@@ -159,17 +159,19 @@ function parotid(x,y,px,d){
     H=0.3+mix(0.3,ringN(th,r,-r,-inr*0.74,6+floor(dh*30)%2,2.5,2.5,px,1.8,0.4,sd),det(px,1.5,5));if(r<1.8){E=0.1;H=0}}
   oE+=mix(0.6,E,wl);oH+=mix(0.42,H,wl);
 }
-function nerve(x,y,px,d){
-  const dep=-d*1000;
-  if(dep<260){gLab='Epineurium';if(vnoise(x/260,y/260,411)>0.55)fat(x,y,px);else fibro(x,y,px,0.6,412);return}
-  const xf=x+120*(vnoise(y/2600,x/900,413)-0.5),W=1150,k=floor(xf/W),t=xf-k*W,e0=(h2(k,0,414)-0.5)*300,e1=(h2(k+1,0,414)-0.5)*300,de=mn(t-e0,W+e1-t);
-  if(de<70){if(de<44){gLab='Interfascicular epineurium';fibro(x,y,px,0.55,415);return}gLab='Perineurium';oE+=0.8*(1+0.2*sin(de*1.6)*det(px,0.8,3));oH+=0.14;return}
-  gLab='Nerve fascicle';
+function axons(al,ac,px){ // myelinated fibres running along `al`
   let E=0.42,H=0.09;
   if(px<14){const dd=det(px,3,14);
-    const v=x+7*sin(y/21+2.5*vnoise(y/160,x/160,416))+16*sin(y/95),cw=7.5,kk=floor(v/cw),tt=v-kk*cw;
+    const v=ac+7*sin(al/21+2.5*vnoise(al/160,ac/160,416))+16*sin(al/95),cw=7.5,kk=floor(v/cw),tt=v-kk*cw;
     E=mix(E,0.26+0.55*line(abs(tt-cw*0.5),0.75,px)+0.28*line(mn(tt,cw-tt),0.5,px),dd);
-    if(px<6){gLab='Myelinated axons';const q=y/60+h2(kk,0,417),j=floor(q);
+    if(px<6){gLab='Myelinated axons';const q=al/60+h2(kk,0,417),j=floor(q);
       H=mix(H,h2(j,kk,418)<0.3?nucl((q-j-0.5)*60,tt-cw*0.5+2.3,5.5,1.4,1,0,px,1.8,0.3):0,det(px,2,6))}}
   oE+=E;oH+=H;
+}
+function nerve(x,y,px,d,o){
+  const dep=-d*1000,hz=o&&o.hz,al=hz?x:y,ac=hz?y:x;
+  if(dep<260){gLab='Epineurium';if(vnoise(x/260,y/260,411)>0.55)fat(x,y,px);else fibro(x,y,px,0.6,412);return}
+  const xf=ac+120*(vnoise(al/2600,ac/900,413)-0.5),W=1150,k=floor(xf/W),t=xf-k*W,e0=(h2(k,0,414)-0.5)*300,e1=(h2(k+1,0,414)-0.5)*300,de=mn(t-e0,W+e1-t);
+  if(de<70){if(de<44){gLab='Interfascicular epineurium';fibro(x,y,px,0.55,415);return}gLab='Perineurium';oE+=0.8*(1+0.2*sin(de*1.6)*det(px,0.8,3));oH+=0.14;return}
+  gLab='Nerve fascicle';axons(al,ac,px);
 }
