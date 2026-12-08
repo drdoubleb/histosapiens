@@ -106,6 +106,18 @@ function detrusor(x,y,px,lab){ // interlacing bundles: some run in the plane and
   if((w2<0.035||abs(w-0.62)<0.012)&&px<60){gLab='Interstitial connective tissue';fibro(x,y,px,0.45,168);return}
   if(w<0.62)smusF(x,y,px,0);else smusX(x,y,px);
 }
+function tubeClr(o){ // for each position along a tube's wall: how far (mm) the lumen runs before another part of the wall is nearer. Folds are kept shorter than this,
+  const sh=o.sh,L=sh.L,poly=sh.poly,cum=sh.cum,m=poly.length/2,n=Math.max(8,Math.ceil(L/0.4)),c=new Float32Array(n),tmax=mn(sh.band-0.3,4.5); // so they never cross the lumen's midline or pile up in a tight corner
+  let k=0;
+  for(let i=0;i<n;i++){const sa=(i+0.5)*L/n;while(k<m-1&&cum[k+1]<sa)k++;
+    const j=(k+1)%m,ax=poly[k*2],ay=poly[k*2+1],ex=poly[j*2]-ax,ey=poly[j*2+1]-ay,el=hyp(ex,ey)||1e-9,t=(sa-cum[k])/el,px=ax+ex*t,py=ay+ey*t;
+    let nx=ey/el,ny=-ex/el;if(sdf(sh,px+nx*0.3,py+ny*0.3)>0){nx=-nx;ny=-ny}
+    let cl=tmax;for(let q=0.3;q<tmax;q+=0.15)if(sdf(sh,px+nx*q,py+ny*q)>-q+0.12){cl=q;break}
+    c[i]=cl}
+  const r=new Float32Array(n);for(let i=0;i<n;i++){let v=1e9;for(let a=-2;a<=2;a++)v=mn(v,c[(i+a+n)%n]);r[i]=v} // a little conservative, then smoothed
+  for(let i=0;i<n;i++){let v=0;for(let a=-3;a<=3;a++)v+=r[(i+a+n)%n];c[i]=v/7}
+  return c;
+}
 function tube(x,y,px,d,o){
   const g=d*1000;
   let tm=o.tm,tsm=o.tsm,tmp=o.tmp,tad=o.tad,fA=o.fA,muc=o.muc,cut=o.cut,mH=o.mH,mE=o.mE,vil=o.vil,lace=o.lace,nm=o.name,sub=o.sub,wf=null;
@@ -122,7 +134,13 @@ function tube(x,y,px,d,o){
   if(o.alt){const a=o.alt(x/1000,y/1000);if(a>0){fA*=1-0.78*a;if(a>=1){muc=o.altMuc;gOrg=o.altName}}}
   if(g<-vil-fA-40){gLab='Lumen';return}
   const s=sarc(o.sh,x/1000,y/1000)*1000;let gm=g;
-  if(fA){const ph=TAU*s/o.fP+2.4*vn1p(s/o.fP*0.5,o.fN/2,o.seed),f=fA*(0.5+0.5*sin(ph)),fd=fA*0.5*cos(ph)*TAU/o.fP;gm=(g+f)/sqrt(1+fd*fd)}
+  if(fA&&o.sh.poly){const cl=o.clr||(o.clr=tubeClr(o)),q=s/(o.sh.L*1000)*cl.length-0.5,i0=floor(q),n=cl.length,lim=900*mx(0,mix(cl[(i0+n)%n],cl[(i0+1+n)%n],q-i0)-1.15*o.sh.h);if(lim<fA)fA=lim} // also stay a grid cell short of the midline, where distance along the wall is blurred
+  if(fA){const ph=TAU*s/o.fP+2.4*vn1p(s/o.fP*0.5,o.fN/2,o.seed);let f=fA*(0.5+0.5*sin(ph)),fd=fA*0.5*cos(ph)*TAU/o.fP;
+    if(g<0){ // out in the lumen, distance along the wall can change very fast from place to place (along the lumen's midline, in the middle of an end cap).
+      // Folds computed from it there are meaningless strips, so they fade out wherever it changes much faster than position does.
+      const X=x/1000,Y=y/1000,L=o.sh.L*1000;let a=sarc(o.sh,X+0.25,Y)*1000-s,b=sarc(o.sh,X,Y+0.25)*1000-s;a-=L*Math.round(a/L);b-=L*Math.round(b/L);
+      const rel=sstep(2.6,1.5,hyp(a,b)/250);f*=rel;fd*=rel}
+    gm=(g+f)/sqrt(1+fd*fd)}
   if(o.kind==='resp'&&g>52&&g<tm+tsm&&px<40&&respGland(x,y,px,o,tm,tsm,g,s))return;
   if(gm<tm&&g<tm+tsm*0.6){
     const c=gm<-vil?0:gm<0?0.45:1;

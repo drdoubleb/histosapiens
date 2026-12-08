@@ -130,6 +130,22 @@ body.bare #where{left:16px;max-width:calc(100% - 180px)}
 </div>
 <div id="mini" class="panel"><canvas id="minic" width="92" height="258" aria-label="Slide overview"></canvas></div>
 
+<style>
+/* Auto-play title card: as the flight settles on a stop its name fades in near the top, holds for a few seconds and fades out. */
+#title{left:300px;right:270px;top:max(64px,10vh);margin:auto;width:max-content;max-width:calc(100% - 600px);padding:13px 34px 16px;text-align:center;pointer-events:none;
+  opacity:0;transform:translateY(-10px);transition:opacity .8s ease,transform .8s ease}
+#title.on{opacity:1;transform:none}
+body.bare #title{left:270px}
+#title .k{font:500 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--eosin)}
+#title .t{font:500 italic 40px/1.08 var(--display);margin:9px 0 5px;letter-spacing:.005em}
+#title .s{font-size:14px;color:var(--dim)}
+@media (max-width:760px){
+  #title,body.bare #title{left:8px;right:8px;top:12px;width:auto;max-width:none;padding:10px 16px 12px}
+  #title .t{font-size:27px;margin:7px 0 3px}
+}
+</style>
+<div id="title" class="panel" role="status" aria-live="polite"><div class="k"></div><div class="t"></div><div class="s"></div></div>
+
 <script>
 /*__ENGINE__*/
 </script>
@@ -347,16 +363,16 @@ const STOPS=[
  {t:'Blood',s:'A leukocyte in the left ventricle',x:46,y:478,w:80,find:'Leukocyte',r:0.25,step:5,px:1},
  {t:'Liver lobule',s:'Central vein to portal tract',x:-80,y:620,w:2000},
  {t:'Hepatocytes',s:'Plates and sinusoids',x:-80,y:620.05,w:150},
- {t:'Stomach',s:'Pits, parietal and chief cells',x:113.3,y:612,w:1500},
+ {t:'Stomach',s:'Pits, parietal and chief cells',x:113.3,y:612,w:1500,find:'Parietal cell',r:2,step:30,px:2},
  {t:'Gastroesophageal junction',s:'Squamous meets columnar',x:44.01,y:574.58,w:2600},
  {t:'Spleen',s:'White pulp in red pulp',x:130,y:628,w:1100},
  {t:'Pancreas',s:'An islet among acini',x:20,y:700,w:560,find:'Islet of Langerhans',r:2.5,step:45,px:8},
  {t:'Kidney',s:'Cortex, medulla, pelvis',x:-79,y:730,w:125000},
  {t:'Glomerulus',s:'Tuft, urinary space, tubules',x:-100,y:730,w:420,find:'Glomerular tuft',r:1.5,step:35,px:4},
- {t:'Small intestine',s:'Villi and crypts',x:8.1,y:797,w:1500},
+ {t:'Small intestine',s:'Villi and crypts',x:8.3,y:797,w:1500,find:'Crypt of Lieberkühn',r:2,step:30,px:3},
  {t:'Paneth cells',s:'At the crypt base',x:8.5,y:797,w:210,find:'Paneth cell',r:0.4,step:5,px:1},
- {t:'Colon',s:'Crypts full of goblet cells',x:-116.05,y:760,w:900},
- {t:'Urinary bladder',s:'Urothelium, umbrella cells',x:14.77,y:880,w:300},
+ {t:'Colon',s:'Crypts full of goblet cells',x:-114.8,y:760,w:900,find:'Goblet cell',r:1.6,step:25,px:2},
+ {t:'Urinary bladder',s:'Urothelium, umbrella cells',x:14.77,y:880,w:300,find:'Umbrella cell',r:1.5,step:10,px:1},
  {t:'Uterus',s:'Endometrium and myometrium',x:0,y:838,w:56000,sex:0},
  {t:'Endometrium',s:'Proliferative glands and stroma',x:3.8,y:840,w:800,sex:0},
  {t:'Ovary',s:'Follicle, corpus luteum, tube',x:42,y:841,w:25000,sex:0},
@@ -381,7 +397,7 @@ const STOPS=[
  {t:'Spinal cord',s:'Motor neurons in the grey matter',x:17.5,y:230,w:1400,pl:1,find:'Motor neuron',r:3,step:30,px:4},
  {t:'Lumbar spine',s:'Vertebrae, discs, cauda equina',x:24,y:690,w:125000,pl:1},
  {t:'Intervertebral disc',s:'Annulus fibrosus around the nucleus pulposus',x:3,y:704.6,w:30000,pl:1},
- {t:'Duodenum',s:'Villi over Brunner glands',x:-45.5,y:700,w:1700,pl:1},
+ {t:'Duodenum',s:'Villi over Brunner glands',x:-45.5,y:700,w:1700,pl:1,find:'Brunner glands',r:2,step:30,px:3},
  {t:'Rectum and anal canal',s:'Columnar gives way to squamous',x:8,y:906,w:20000,pl:1},
  {t:'Uterus, cervix, vagina',s:'One lumen, three mucosae',x:-28,y:874,w:105000,pl:1,sex:0},
  {t:'Endocervix',s:'Mucinous glands near the external os',x:-9.54,y:880.19,w:3600,pl:1,sex:0},
@@ -393,7 +409,7 @@ const STOPS=[
  {t:'One more thing',s:'Right thyroid lobe. Sign it out.',x:-24.5,y:279,w:3400},
  {t:'The nuclei',s:'Clear, crowded, grooved',x:-24.5,y:279,w:95,find:'Optically clear, overlapping nuclei',r:0.6,step:7,px:1}
 ];
-let cur=-1,playing=false,playT=0;
+let cur=-1,playing=false,playT=0,titleT=0,titleT2=0;
 const ol=$('stops');
 STOPS.forEach((st,i)=>{
   const pl=st.pl|0,prev=i?STOPS[i-1].pl|0:-1;
@@ -411,19 +427,25 @@ function locate(st){
       for(let b=-12;b<=12;b++)for(let a=-12;a<=12;a++)if(hit(x+a*q,y+b*q)){sx+=x+a*q;sy+=y+b*q;c++}
       st.fx=sx/c/1000;st.fy=sy/c/1000;break outer}}
 }
-function go(i,done){
-  if(!eng){setTimeout(()=>go(i,done),80);return}
+const titleEl=$('title');
+function hideTitle(){clearTimeout(titleT);clearTimeout(titleT2);titleEl.classList.remove('on')}
+function showTitle(i){const st=STOPS[i],k=titleEl.children;
+  k[0].textContent=String(i+1).padStart(2,'0')+' · '+((st.pl|0)?'Sagittal section':'Coronal section');k[1].textContent=st.t;k[2].textContent=st.s;
+  titleEl.classList.add('on');clearTimeout(titleT2);titleT2=setTimeout(()=>titleEl.classList.remove('on'),3400)}
+function go(i,done,auto){
+  if(!eng){setTimeout(()=>go(i,done,auto),80);return}
   cur=(i+STOPS.length)%STOPS.length;const st=STOPS[cur];
   STOPS.forEach((s,k)=>s.el.setAttribute('aria-current',k===cur?'true':'false'));
   $('count').textContent=(cur+1)+' / '+STOPS.length;
   if(!bare())st.el.scrollIntoView({block:'nearest'});
   setMode(st.sex!==undefined?st.sex:sex,st.pl|0);
-  if(st.home){home(done);return}
-  locate(st);
-  flyTo((st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,st.w/Math.min(W,H*1.25),done);
+  if(st.home)home(done);
+  else{locate(st);flyTo((st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,st.w/Math.min(W,H*1.25),done)}
+  hideTitle();
+  if(auto){const k=cur;titleT=setTimeout(()=>{if(playing&&cur===k)showTitle(k)},Math.max(0,(flight?flight.ms:0)-900))} // during auto-play the title fades in as the flight settles
 }
-function setPlay(on){playing=on;clearTimeout(playT);$('play').setAttribute('aria-pressed',on?'true':'false');if(on)step()}
-function step(){if(!playing)return;go(cur+1,()=>{if(playing)playT=setTimeout(step,4200)})}
+function setPlay(on){playing=on;clearTimeout(playT);if(!on)hideTitle();$('play').setAttribute('aria-pressed',on?'true':'false');if(on)step()}
+function step(){if(!playing)return;go(cur+1,()=>{if(playing)playT=setTimeout(step,5200)},true)}
 function togglePanel(){document.body.classList.toggle('bare');dirty=true}
 $('play').addEventListener('click',()=>{$('play').blur();if(small())document.body.classList.add('bare');setPlay(!playing)});
 $('hide').addEventListener('click',togglePanel);$('close').addEventListener('click',togglePanel);

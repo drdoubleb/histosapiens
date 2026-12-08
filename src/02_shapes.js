@@ -59,7 +59,7 @@ function mkShape(poly,band,h,arc){
   }
   let cs=null,sn=null;
   if(arc){cs=new Float32Array(N);sn=new Float32Array(N);for(let k=0;k<N;k++){const a=ss[k]/L*TAU;cs[k]=cos(a);sn[k]=sin(a)}}
-  return {x0,y0,h,nx,ny,d,cs,sn,L,band,bx0,by0,bx1,by1};
+  return {x0,y0,h,nx,ny,d,cs,sn,L,band,bx0,by0,bx1,by1,poly:arc?poly:null,cum:arc?cum:null};
 }
 // signed distance (mm), negative inside; +band when outside the grid
 function sdf(sh,X,Y){

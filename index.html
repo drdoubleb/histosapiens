@@ -130,6 +130,22 @@ body.bare #where{left:16px;max-width:calc(100% - 180px)}
 </div>
 <div id="mini" class="panel"><canvas id="minic" width="92" height="258" aria-label="Slide overview"></canvas></div>
 
+<style>
+/* Auto-play title card: as the flight settles on a stop its name fades in near the top, holds for a few seconds and fades out. */
+#title{left:300px;right:270px;top:max(64px,10vh);margin:auto;width:max-content;max-width:calc(100% - 600px);padding:13px 34px 16px;text-align:center;pointer-events:none;
+  opacity:0;transform:translateY(-10px);transition:opacity .8s ease,transform .8s ease}
+#title.on{opacity:1;transform:none}
+body.bare #title{left:270px}
+#title .k{font:500 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--eosin)}
+#title .t{font:500 italic 40px/1.08 var(--display);margin:9px 0 5px;letter-spacing:.005em}
+#title .s{font-size:14px;color:var(--dim)}
+@media (max-width:760px){
+  #title,body.bare #title{left:8px;right:8px;top:12px;width:auto;max-width:none;padding:10px 16px 12px}
+  #title .t{font-size:27px;margin:7px 0 3px}
+}
+</style>
+<div id="title" class="panel" role="status" aria-live="polite"><div class="k"></div><div class="t"></div><div class="s"></div></div>
+
 <script>
 function HistoEngine(){'use strict';
 // ===== core: math, hashing, noise, Voronoi, stain accumulators =====
@@ -358,7 +374,7 @@ function mkShape(poly,band,h,arc){
   }
   let cs=null,sn=null;
   if(arc){cs=new Float32Array(N);sn=new Float32Array(N);for(let k=0;k<N;k++){const a=ss[k]/L*TAU;cs[k]=cos(a);sn[k]=sin(a)}}
-  return {x0,y0,h,nx,ny,d,cs,sn,L,band,bx0,by0,bx1,by1};
+  return {x0,y0,h,nx,ny,d,cs,sn,L,band,bx0,by0,bx1,by1,poly:arc?poly:null,cum:arc?cum:null};
 }
 // signed distance (mm), negative inside; +band when outside the grid
 function sdf(sh,X,Y){
@@ -1333,6 +1349,18 @@ function detrusor(x,y,px,lab){ // interlacing bundles: some run in the plane and
   if((w2<0.035||abs(w-0.62)<0.012)&&px<60){gLab='Interstitial connective tissue';fibro(x,y,px,0.45,168);return}
   if(w<0.62)smusF(x,y,px,0);else smusX(x,y,px);
 }
+function tubeClr(o){ // for each position along a tube's wall: how far (mm) the lumen runs before another part of the wall is nearer. Folds are kept shorter than this,
+  const sh=o.sh,L=sh.L,poly=sh.poly,cum=sh.cum,m=poly.length/2,n=Math.max(8,Math.ceil(L/0.4)),c=new Float32Array(n),tmax=mn(sh.band-0.3,4.5); // so they never cross the lumen's midline or pile up in a tight corner
+  let k=0;
+  for(let i=0;i<n;i++){const sa=(i+0.5)*L/n;while(k<m-1&&cum[k+1]<sa)k++;
+    const j=(k+1)%m,ax=poly[k*2],ay=poly[k*2+1],ex=poly[j*2]-ax,ey=poly[j*2+1]-ay,el=hyp(ex,ey)||1e-9,t=(sa-cum[k])/el,px=ax+ex*t,py=ay+ey*t;
+    let nx=ey/el,ny=-ex/el;if(sdf(sh,px+nx*0.3,py+ny*0.3)>0){nx=-nx;ny=-ny}
+    let cl=tmax;for(let q=0.3;q<tmax;q+=0.15)if(sdf(sh,px+nx*q,py+ny*q)>-q+0.12){cl=q;break}
+    c[i]=cl}
+  const r=new Float32Array(n);for(let i=0;i<n;i++){let v=1e9;for(let a=-2;a<=2;a++)v=mn(v,c[(i+a+n)%n]);r[i]=v} // a little conservative, then smoothed
+  for(let i=0;i<n;i++){let v=0;for(let a=-3;a<=3;a++)v+=r[(i+a+n)%n];c[i]=v/7}
+  return c;
+}
 function tube(x,y,px,d,o){
   const g=d*1000;
   let tm=o.tm,tsm=o.tsm,tmp=o.tmp,tad=o.tad,fA=o.fA,muc=o.muc,cut=o.cut,mH=o.mH,mE=o.mE,vil=o.vil,lace=o.lace,nm=o.name,sub=o.sub,wf=null;
@@ -1349,7 +1377,13 @@ function tube(x,y,px,d,o){
   if(o.alt){const a=o.alt(x/1000,y/1000);if(a>0){fA*=1-0.78*a;if(a>=1){muc=o.altMuc;gOrg=o.altName}}}
   if(g<-vil-fA-40){gLab='Lumen';return}
   const s=sarc(o.sh,x/1000,y/1000)*1000;let gm=g;
-  if(fA){const ph=TAU*s/o.fP+2.4*vn1p(s/o.fP*0.5,o.fN/2,o.seed),f=fA*(0.5+0.5*sin(ph)),fd=fA*0.5*cos(ph)*TAU/o.fP;gm=(g+f)/sqrt(1+fd*fd)}
+  if(fA&&o.sh.poly){const cl=o.clr||(o.clr=tubeClr(o)),q=s/(o.sh.L*1000)*cl.length-0.5,i0=floor(q),n=cl.length,lim=900*mx(0,mix(cl[(i0+n)%n],cl[(i0+1+n)%n],q-i0)-1.15*o.sh.h);if(lim<fA)fA=lim} // also stay a grid cell short of the midline, where distance along the wall is blurred
+  if(fA){const ph=TAU*s/o.fP+2.4*vn1p(s/o.fP*0.5,o.fN/2,o.seed);let f=fA*(0.5+0.5*sin(ph)),fd=fA*0.5*cos(ph)*TAU/o.fP;
+    if(g<0){ // out in the lumen, distance along the wall can change very fast from place to place (along the lumen's midline, in the middle of an end cap).
+      // Folds computed from it there are meaningless strips, so they fade out wherever it changes much faster than position does.
+      const X=x/1000,Y=y/1000,L=o.sh.L*1000;let a=sarc(o.sh,X+0.25,Y)*1000-s,b=sarc(o.sh,X,Y+0.25)*1000-s;a-=L*Math.round(a/L);b-=L*Math.round(b/L);
+      const rel=sstep(2.6,1.5,hyp(a,b)/250);f*=rel;fd*=rel}
+    gm=(g+f)/sqrt(1+fd*fd)}
   if(o.kind==='resp'&&g>52&&g<tm+tsm&&px<40&&respGland(x,y,px,o,tm,tsm,g,s))return;
   if(gm<tm&&g<tm+tsm*0.6){
     const c=gm<-vil?0:gm<0?0.45:1;
@@ -2439,16 +2473,16 @@ const STOPS=[
  {t:'Blood',s:'A leukocyte in the left ventricle',x:46,y:478,w:80,find:'Leukocyte',r:0.25,step:5,px:1},
  {t:'Liver lobule',s:'Central vein to portal tract',x:-80,y:620,w:2000},
  {t:'Hepatocytes',s:'Plates and sinusoids',x:-80,y:620.05,w:150},
- {t:'Stomach',s:'Pits, parietal and chief cells',x:113.3,y:612,w:1500},
+ {t:'Stomach',s:'Pits, parietal and chief cells',x:113.3,y:612,w:1500,find:'Parietal cell',r:2,step:30,px:2},
  {t:'Gastroesophageal junction',s:'Squamous meets columnar',x:44.01,y:574.58,w:2600},
  {t:'Spleen',s:'White pulp in red pulp',x:130,y:628,w:1100},
  {t:'Pancreas',s:'An islet among acini',x:20,y:700,w:560,find:'Islet of Langerhans',r:2.5,step:45,px:8},
  {t:'Kidney',s:'Cortex, medulla, pelvis',x:-79,y:730,w:125000},
  {t:'Glomerulus',s:'Tuft, urinary space, tubules',x:-100,y:730,w:420,find:'Glomerular tuft',r:1.5,step:35,px:4},
- {t:'Small intestine',s:'Villi and crypts',x:8.1,y:797,w:1500},
+ {t:'Small intestine',s:'Villi and crypts',x:8.3,y:797,w:1500,find:'Crypt of Lieberkühn',r:2,step:30,px:3},
  {t:'Paneth cells',s:'At the crypt base',x:8.5,y:797,w:210,find:'Paneth cell',r:0.4,step:5,px:1},
- {t:'Colon',s:'Crypts full of goblet cells',x:-116.05,y:760,w:900},
- {t:'Urinary bladder',s:'Urothelium, umbrella cells',x:14.77,y:880,w:300},
+ {t:'Colon',s:'Crypts full of goblet cells',x:-114.8,y:760,w:900,find:'Goblet cell',r:1.6,step:25,px:2},
+ {t:'Urinary bladder',s:'Urothelium, umbrella cells',x:14.77,y:880,w:300,find:'Umbrella cell',r:1.5,step:10,px:1},
  {t:'Uterus',s:'Endometrium and myometrium',x:0,y:838,w:56000,sex:0},
  {t:'Endometrium',s:'Proliferative glands and stroma',x:3.8,y:840,w:800,sex:0},
  {t:'Ovary',s:'Follicle, corpus luteum, tube',x:42,y:841,w:25000,sex:0},
@@ -2473,7 +2507,7 @@ const STOPS=[
  {t:'Spinal cord',s:'Motor neurons in the grey matter',x:17.5,y:230,w:1400,pl:1,find:'Motor neuron',r:3,step:30,px:4},
  {t:'Lumbar spine',s:'Vertebrae, discs, cauda equina',x:24,y:690,w:125000,pl:1},
  {t:'Intervertebral disc',s:'Annulus fibrosus around the nucleus pulposus',x:3,y:704.6,w:30000,pl:1},
- {t:'Duodenum',s:'Villi over Brunner glands',x:-45.5,y:700,w:1700,pl:1},
+ {t:'Duodenum',s:'Villi over Brunner glands',x:-45.5,y:700,w:1700,pl:1,find:'Brunner glands',r:2,step:30,px:3},
  {t:'Rectum and anal canal',s:'Columnar gives way to squamous',x:8,y:906,w:20000,pl:1},
  {t:'Uterus, cervix, vagina',s:'One lumen, three mucosae',x:-28,y:874,w:105000,pl:1,sex:0},
  {t:'Endocervix',s:'Mucinous glands near the external os',x:-9.54,y:880.19,w:3600,pl:1,sex:0},
@@ -2485,7 +2519,7 @@ const STOPS=[
  {t:'One more thing',s:'Right thyroid lobe. Sign it out.',x:-24.5,y:279,w:3400},
  {t:'The nuclei',s:'Clear, crowded, grooved',x:-24.5,y:279,w:95,find:'Optically clear, overlapping nuclei',r:0.6,step:7,px:1}
 ];
-let cur=-1,playing=false,playT=0;
+let cur=-1,playing=false,playT=0,titleT=0,titleT2=0;
 const ol=$('stops');
 STOPS.forEach((st,i)=>{
   const pl=st.pl|0,prev=i?STOPS[i-1].pl|0:-1;
@@ -2503,19 +2537,25 @@ function locate(st){
       for(let b=-12;b<=12;b++)for(let a=-12;a<=12;a++)if(hit(x+a*q,y+b*q)){sx+=x+a*q;sy+=y+b*q;c++}
       st.fx=sx/c/1000;st.fy=sy/c/1000;break outer}}
 }
-function go(i,done){
-  if(!eng){setTimeout(()=>go(i,done),80);return}
+const titleEl=$('title');
+function hideTitle(){clearTimeout(titleT);clearTimeout(titleT2);titleEl.classList.remove('on')}
+function showTitle(i){const st=STOPS[i],k=titleEl.children;
+  k[0].textContent=String(i+1).padStart(2,'0')+' · '+((st.pl|0)?'Sagittal section':'Coronal section');k[1].textContent=st.t;k[2].textContent=st.s;
+  titleEl.classList.add('on');clearTimeout(titleT2);titleT2=setTimeout(()=>titleEl.classList.remove('on'),3400)}
+function go(i,done,auto){
+  if(!eng){setTimeout(()=>go(i,done,auto),80);return}
   cur=(i+STOPS.length)%STOPS.length;const st=STOPS[cur];
   STOPS.forEach((s,k)=>s.el.setAttribute('aria-current',k===cur?'true':'false'));
   $('count').textContent=(cur+1)+' / '+STOPS.length;
   if(!bare())st.el.scrollIntoView({block:'nearest'});
   setMode(st.sex!==undefined?st.sex:sex,st.pl|0);
-  if(st.home){home(done);return}
-  locate(st);
-  flyTo((st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,st.w/Math.min(W,H*1.25),done);
+  if(st.home)home(done);
+  else{locate(st);flyTo((st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,st.w/Math.min(W,H*1.25),done)}
+  hideTitle();
+  if(auto){const k=cur;titleT=setTimeout(()=>{if(playing&&cur===k)showTitle(k)},Math.max(0,(flight?flight.ms:0)-900))} // during auto-play the title fades in as the flight settles
 }
-function setPlay(on){playing=on;clearTimeout(playT);$('play').setAttribute('aria-pressed',on?'true':'false');if(on)step()}
-function step(){if(!playing)return;go(cur+1,()=>{if(playing)playT=setTimeout(step,4200)})}
+function setPlay(on){playing=on;clearTimeout(playT);if(!on)hideTitle();$('play').setAttribute('aria-pressed',on?'true':'false');if(on)step()}
+function step(){if(!playing)return;go(cur+1,()=>{if(playing)playT=setTimeout(step,5200)},true)}
 function togglePanel(){document.body.classList.toggle('bare');dirty=true}
 $('play').addEventListener('click',()=>{$('play').blur();if(small())document.body.classList.add('bare');setPlay(!playing)});
 $('hide').addEventListener('click',togglePanel);$('close').addEventListener('click',togglePanel);
