@@ -1,0 +1,153 @@
+// ===== midsagittal section of the head and trunk (x: anterior negative, mm; y: vertex 0) =====
+// The eye and the breast lie lateral to the midline and are shown in projection, as an atlas plate would.
+function spineTable(L){
+  const v=[];let s=0;
+  const put=(name,h,hd,A,sp,sl,st,cw,fused)=>{v.push({name,s0:s,h,hd,A,sp,sl,st,cw,fused:!!fused});s+=h+hd};
+  put('C2',20,4.5,16,16,0.25,9,7.5);
+  for(let i=3;i<=7;i++)put('C'+i,14,4.5,16,i===7?26:16,0.3,8,7.5);
+  for(let i=1;i<=12;i++){const t=(i-1)/11;put('T'+i,19+4*t,4.6+1.4*t,22+8*t,24,0.9-0.5*t*t,7+3*t,7.5)}
+  for(let i=1;i<=5;i++){const t=(i-1)/4;put('L'+i,27+2*t,9+1.5*t,33+2*t,28,0.15,17,8)}
+  const sh=[28,24,20,18,16],sA=[30,26,22,18,14];
+  for(let i=1;i<=5;i++)put('S'+i,sh[i-1],i<5?1.2:2,sA[i-1],9,0.1,sh[i-1]*0.9,5.5-0.5*i,true);
+  put('Coccyx',26,0,9,0,0,0,2.5,true);
+  const f=(L-1)/s;
+  for(let i=0;i<v.length;i++){const c=v[i];c.s0*=f;c.h*=f;c.hd*=f;
+    c.disc=c.fused?'Sacrum and coccyx':c.name+'–'+v[i+1].name+' intervertebral disc';
+    c.spMax=mx(c.sp,i>0?v[i-1].sp:0)}
+  const idx=new Uint8Array(Math.ceil(L*2)+4);let k=0;
+  for(let i=0;i<idx.length;i++){const ss=i/2;while(k<v.length-1&&v[k+1].s0<=ss)k++;idx[i]=k}
+  return {v,idx,at:ss=>v[idx[Math.max(0,Math.min(idx.length-1,(ss*2)|0))]]};
+}
+function buildSagittal(){
+  ORG=[];
+  const body=mkShape(crSpline([[5,0],[-25,4],[-55,18],[-78,40],[-91,68],[-96,92],[-92,108],[-104,128],[-116,145],[-108,153],[-98,155],
+    [-102,165],[-98,173.5],[-100,182],[-93,192],[-94,208],[-84,224],[-64,233],[-52,246],[-49,262],[-48,290],[-50,312],
+    [-62,335],[-80,385],[-88,440],[-90,500],[-93,560],[-98,640],[-100,700],[-98,780],[-92,840],[-90,880],
+    [-78,914],[-48,931],[-10,939],[16,941],[40,938],[62,927],[86,902],[97,862],[96,825],
+    [100,780],[100,740],[96,690],[96,640],[100,580],[108,520],[112,460],[108,400],[100,340],[88,292],
+    [70,258],[66,228],[70,196],[84,160],[90,118],[86,72],[70,34],[40,10]],true,2),22,2,true);
+  const B=(name,sh,ct,red)=>add(name,sh,0,(x,y,px,d)=>{bone(x,y,px,-d,ct,red)});
+  const C=(name,sh)=>add(name,sh,0,(x,y,px,d)=>{cartilage(x,y,px,-d*1000)});
+  const hmus=(x,y,px)=>{muscle(x,y,px,1,0)};
+
+  // ---- upper digestive tract as one lumen: mouth, pharynx, oesophagus, stomach ----
+  const rOral={name:'Oral cavity',muc:mucSquam,tm:600,tsm:500,tmp:0,tad:0,cut:30,mH:0.4,mE:0.55};
+  const rPhar=Object.assign({},rOral,{name:'Pharynx'});
+  const rEso={name:'Esophagus',muc:mucEso,tm:600,tsm:500,tmp:1500,tad:250,fA:450,cut:30,mH:0.4,mE:0.55};
+  const rSto={name:'Stomach',muc:mucStomach,tm:1000,tsm:900,tmp:2600,tad:300,fA:2200,cut:40,mH:0.32,mE:0.62};
+  const tract=[[-84,164.5],[-76,160],[-62,156.5],[-46,157],[-38,161.5],[-33.5,168],[-31.5,173.5],                 // palate, uvula
+    [-28.5,168],[-29.5,156],[-33,144],[-34.5,132],[-31,124],[-24,121.5],[-18.5,126],                              // nasopharynx
+    [-15.5,145],[-14.5,175],[-14.5,205],[-13.5,232],[-11.5,250],                                                  // posterior pharyngeal wall
+    [-10.9,262],[-8.9,300],[-5.3,350],[-2.8,400],[-3.3,450],[-5.8,500],[-11.8,540],[-18.8,562],[-21.5,572],       // oesophagus, posterior wall
+    [-21.5,580],[-24,600],[-28,622],[-34,640],[-48,648],[-62,642],[-72,626],[-72,606],[-62,594],[-46,588],[-33,584],[-27.5,577], // stomach
+    [-26.5,569],[-23.2,562],[-16.2,540],[-10.2,500],[-7.7,450],[-7.2,400],[-9.7,350],[-13.3,300],[-15.3,262],     // oesophagus, anterior wall
+    [-17,250],[-20,242],[-24.5,236],[-26.5,226],[-26,208],[-26,190],[-29.5,177],[-35,170.5],[-45,165.5],[-60,160.5],[-76,164],[-84,169.5]];
+  tubeOrg('Digestive tract',mkShape(crSpline(tract,true,1),6.5,0.55,true),'gi',{reg:(X,Y)=>Y>576?rSto:Y>250?rEso:X<-33&&Y>152?rOral:rPhar,
+    ext:4.8,fA:1,fP:7000,tm:600,tsm:500,tmp:0,tad:0});
+  tubeOrg('Larynx and trachea',ST([[-25.5,246],[-27.5,262],[-26.5,300],[-23,350],[-20,388]],[3.5,6.5,8,8,7],4,true),'resp',{muc:mucResp,tm:250,tsm:1500,tmp:0,tad:500,cut:14,mH:0.5,mE:0.5,axial:true,sero:false});
+  add('Inferior turbinate',EL(-67,142.5,15,2.4,0.03,2.5,true),0,turbinate);
+  add('Middle turbinate',EL(-62,136.3,12,2,0.05,2.5,true),0,turbinate);
+  tubeOrg('Nasal cavity',SP([[-97,149],[-93,137],[-85,131.5],[-66,132.5],[-50,128],[-41,123.5],[-37,126],[-36.5,141],[-45,147],[-70,149]],2,true),'gi',{muc:mucResp,tm:250,tsm:500,tmp:0,tad:0,cut:14,mH:0.5,mE:0.5});
+  add('Frontal sinus',EL(-85,93,2.4,6.5,0.1,1),0.25,airSinus);
+
+  // ---- teeth, larynx, neck ----
+  const toothAt=(name,poly,ex,ey,ax,ay,crown)=>{const L=hyp(ax-ex,ay-ey);add(name,mkShape(crSpline(poly,true,0.5),1,0.12),0.25,tooth,{x0:ex,y0:ey,ux:(ax-ex)/L,uy:(ay-ey)/L,L,crown})};
+  toothAt('Upper central incisor',[[-86.5,152],[-89.5,157],[-93,163.5],[-93.5,169.5],[-92,172.8],[-90,170],[-88.5,164],[-86.3,158],[-85.2,153]],-92.2,172.3,-86,152,9.5);
+  toothAt('Lower central incisor',[[-91,173.6],[-93,177],[-92.5,184],[-90.3,191],[-88,197.5],[-86.8,196.5],[-87.8,189.5],[-88.6,181.5],[-89.6,175.2]],-91.3,174,-87.4,197,9);
+  add('Epiglottis',ST([[-30,241],[-29.7,229],[-29.2,217]],1.1,1),0,(x,y,px,d)=>{cartilage(x,y,px,-d*1000);if(gLab==='Hyaline cartilage')gLab='Elastic cartilage'});
+  C('Thyroid cartilage',ST([[-39,245],[-40.5,258]],1.6,1));
+  C('Cricoid cartilage',EL(-38,267,1.8,3.2,0,1));
+  B('Hyoid bone',EL(-38,237,4,2.8,0,1.5),0.7,0.3);
+  add('Thyroid (isthmus)',EL(-39.3,288,2.3,8,0.05,2),0,thyroid);
+
+  // ---- brain ----
+  add('Pituitary gland',EL(-4.5,116.3,5,3.6,0,2),0,pituitary,{cx:-4.5});
+  add('Pituitary stalk',ST([[-4.2,112.9],[-3.5,105]],0.8,1),0,(x,y,px)=>{whiteM(x,y,px);gLab='Infundibulum'});
+  add('Lateral ventricle',ST([[-26,62],[-8,54],[12,53],[24,58]],2,2),0.012,ventricle);
+  add('Fourth ventricle',EL(24,130,2.3,7,-0.1,2),0.012,ventricle);
+  add('Corpus callosum',ST([[-28,74],[-38,67],[-36,55],[-20,47],[4,44],[24,48],[34,58]],[2.2,3.2,3.5,3,3,3.5,5],2),0,(x,y,px)=>{whiteM(x,y,px);oE+=0.2*(1+0.3*(vnoise(x/60,y/7,582)-0.5)*det(px,2,14));if(gLab==='White matter')gLab='Commissural fibres'});
+  add('Thalamus',EL(4,70,13,9,0,2),0,(x,y,px)=>{cortexG(x,y,px,1200);if(gLab==='Cerebral cortex')gLab='Thalamic nucleus'});
+  add('Brainstem',SP([[-3,97],[-2,108],[-4,118],[-3,131],[2,143],[8,157],[12,174],[20,174],[20,160],[20,146],[21,134],[21,124],[20,112],[14,101],[6,95]],2),0,brainstem);
+  add('Cerebellum',EL(49,134,24,19,0.1,2),0,cerebellum,{cx:27,cy:131,sg:1});
+  const cer=SP([[0,13],[-36,21],[-63,46],[-76,76],[-71,92],[-48,97],[-24,102],[-14,104],[-6,102],[4,104],[12,106],[22,112],[46,109],[68,113],[77,90],[70,48],[44,21]],20,true,0.7);
+  add('Cerebrum',cer,0,cerebrum,{sP:cer.L/Math.round(cer.L/13)});
+
+  // ---- eye and orbit (projected from the orbit onto the midline) ----
+  {const cx=-73,cy=118,R=12,p=[];for(let i=0;i<200;i++){const th=i/200*TAU-PI,at=abs(th),r=R+(at<0.72?1.3*Math.pow(cos(at/0.72*PI/2),2):0);p.push(cx-r*cos(th),cy+r*sin(th))}
+    add('Eye',mkShape(p,3,0.12),0,eye,{cx,cy,R});}
+  add('Optic nerve',ST([[-61.2,118.5],[-50,117],[-41,114.5]],2.1,1.5),0,nerve,{hz:true});
+  add('Superior rectus muscle',ST([[-66,105.8],[-50,108.5],[-42,112]],1.4,1),0,hmus);
+  add('Inferior rectus muscle',ST([[-66,130],[-52,125],[-42,117]],1.4,1),0,hmus);
+  add('Orbit',SP([[-88,105],[-62,104],[-42,110],[-40,118],[-52,127],[-70,130.5],[-87,129.5],[-90,117]],2),0,(x,y,px)=>{fatLob(x,y,px)});
+
+  // ---- tongue and facial skeleton ----
+  B('Maxilla (alveolar process)',EL(-88.3,158,4.6,6.5,0,2),0.6,0.4);
+  B('Hard palate',ST([[-88,153.5],[-70,152],[-47,152.5]],[3,2.3,2],2),0.6,0.3);
+  B('Mandible',SP([[-90,188],[-85,186],[-80,198],[-77,212],[-80,221],[-87,219],[-90,208],[-91,196]],3),1.6,0.5);
+  add('Tongue',SP([[-85,170],[-76,165],[-60,161.5],[-45,166.5],[-35,171.5],[-29.5,178],[-26.5,190],[-26.5,208],[-28,222],[-33,231],[-48,232],[-66,226],[-77,215],[-83,198],[-86,181]],2),0,tongue);
+  B('Nasal bone',ST([[-88.5,109],[-96,125]],1.5,1.5),0.5,0.2);
+  C('Septal cartilage',ST([[-98,129],[-108,143]],1.5,1));
+  B('Frontal bone',SP([[-82,72],[-90,84],[-92.5,98],[-89,105],[-80,103],[-79,86]],3),1.6,0.6);
+
+  // ---- vertebral column, spinal cord ----
+  const cc=[[16,172],[16,200],[18,240],[24,285],[40,340],[58,400],[64,460],[60,520],[50,580],[42,640],[38,700],[42,750],[52,790],[64,825],[68,860],[60,890],[48,908],[40,916]];
+  const cv=mkCurve(crSpline(cc,false,1),52,1),tab=spineTable(cv.L),vi=n=>tab.v.find(c=>c.name===n);
+  const sConus=vi('L1').s0+vi('L1').h+3,sDura=vi('S2').s0+vi('S2').h;
+  add('Vertebral column',mkShape(strokeP(cc,47,2),2,1.5),0,spine,{cv,tab,sConus,sDura,
+    cordR:s=>s>=sConus?0:s>sConus-18?5.2*(sConus-s)/18:s>sConus-70?5.2:s<110?5.6:4.4});
+  S.cavS=SP([[0,10],[-38,18],[-66,44],[-79,76],[-74,95],[-50,100],[-24,105],[-13,113],[-11,119],[-4,121],[2,117],[4,111],[4,126],[9,156],[12,172],[28,174],[36,166],[58,153],[76,122],[81,88],[73,46],[46,18]],9);
+  add('Skull',S.cavS,7.4,skullFn);
+
+  // ---- thorax ----
+  B('Manubrium',ST([[-40,320],[-52,358]],5.5,2),0.8,0.9);
+  B('Sternum',ST([[-55,366],[-66,420],[-72,468]],5,2),0.8,0.9);
+  C('Xiphoid process',EL(-74,482,2.4,8,0.1,1.5));
+  add('Ascending aorta',ST([[-37,436],[-41,398],[-41,372]],[9.5,10,9.5],3,true),1.8,vessel,{w:1800,art:true});
+  add('Right ventricle',EL(-52,458,8.5,26,0.1,2),0.05,chamber);
+  add('Left ventricle',EL(-30,474,9,21,-0.1,2),0.05,chamber);
+  add('Left atrium',EL(-19,423,5.5,16,0,2),0.05,chamber);
+  add('Heart',SP([[-58,392],[-36,381],[-16,388],[-11,412],[-11.5,455],[-18,498],[-42,512],[-63,504],[-69,470],[-67,425]],4),0,heart);
+  {const pts=[],rad=[],s0=vi('T5').s0,s1=vi('L4').s0+vi('L4').h;
+    for(let i=0;i<=11;i++){const s=s0+(s1-s0)*i/11,c=tab.at(s),r=9.5-2*i/11;pts.push(curvePt(cv,s,-(c.cw+0.8+c.A+1.6+2+r)));rad.push(r)}
+    add('Descending aorta',ST(pts,rad,3,true),1.5,vessel,{w:1500,art:true});}
+  add('Diaphragm',ST([[-73,494],[-56,512],[-30,516],[-14,528],[-6,548],[0,575],[4,600]],2,2),0,hmus);
+
+  // ---- abdomen ----
+  add('Liver',SP([[-72,504],[-52,522],[-32,525],[-27,542],[-36,566],[-58,580],[-78,572],[-84,540],[-80,512]],2),0,liver);
+  add('Pancreas',EL(-38,668,11,7,0.1,2),0,pancreas);
+  const sb={muc:mucSmall,tm:300,vil:680,fA:1700,fP:6500,cut:30,mH:0.42,mE:0.42};
+  tubeOrg('Duodenum',EL(-38,700,7.5,6,0,3.8,true),'gi',Object.assign({},sb,{tsm:900,sub:brunner}));
+  tubeOrg('Transverse colon',EL(-64,676,10,7.5,0,4.5,true),'gi',{muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:2400,fP:14000,cut:26,mH:0.45,mE:0.4});
+  for(const l of [[-64,718,9.5,8],[-41,726,9,8.5],[-63,746,9.5,9],[-40,752,9.5,8.5],[-64,774,9.5,9],[-41,779,9,9],[-16,768,8.5,8.5],[-60,801,9.5,8.5],[-36,805,9.5,8.5],[-44,836,9,8.5,1],[-20,832,9,8,1]]){
+    const p=Object.assign({},sb);if(l[4])p.sex=1;tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],0.2,3.5,true),'gi',p)}
+
+  // ---- pelvis ----
+  const rRect={name:'Rectum',muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:1800,cut:26,mH:0.45,mE:0.4};
+  const rAnal={name:'Anal canal',muc:mucSquam,tm:600,tsm:500,tmp:2400,tad:200,cut:30,mH:0.4,mE:0.55,lace:'Internal anal sphincter'};
+  tubeOrg('Rectum',ST([[4,806],[8,825],[18,850],[22,875],[14,898],[5,910],[9,922],[14,933],[15.5,944]],[7,8.5,10,9,6,3,2.2,2,2],5,true),'gi',
+    {arcs:[{l0:0,r:rRect},{l0:111,r:rAnal}],ext:3.7,fA:1,fP:9000,tm:520,tsm:500,tmp:1300,tad:250,open:true,axial:true});
+  const rVag={name:'Vagina',muc:mucSquam,tm:700,tsm:300,tmp:1100,tad:300,cut:30,mH:0.4,mE:0.5,lace:'Vaginal smooth muscle'};
+  const rCx={name:'Cervix',muc:mucEndocx,tm:2800,tsm:0,tmp:7000,tad:300,cut:60,mH:0.3,mE:0.38,wf:(x,y,px)=>{gLab='Cervical stroma';fibro(x,y,px,0.7,581)}};
+  const rUt={name:'Uterus',muc:mucEndo,tm:3600,tsm:0,tmp:10500,tad:300,cut:60,mH:0.55,mE:0.32,lace:'Myometrium'};
+  tubeOrg('Uterus',mkShape(strokeP([[-24,945],[-21,925],[-14.5,900],[-8.5,881],[-11,866],[-25,852],[-44,846]],[1.4,1.4,1.3,1.1,0.8,0.9,0.9],0.5),15.5,0.3,true),'gi',
+    {arcs:[{l0:0,r:rVag},{l0:66,r:rCx},{l0:84,r:rUt}],ext:14.4,tm:3600,tsm:0,tmp:10500,tad:300,open:true,sex:0});
+  add('Prostate',EL(-44,906,12,10,0,2),0,prostate,{cx:-44,cy:906,sex:1});
+  add('Seminal vesicle',EL(-23,887,4.5,9,0.5,2),0,seminalVesicle,{sex:1});
+  tubeOrg('Urinary bladder',EL(-46,880,14,10,0,7,true),'uro',{muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.3,mE:0.45,sero:false,lace:'Detrusor muscle'});
+  add('Pubic symphysis',EL(-71,885,6,12.5,0.2,2),0,(x,y,px,d)=>{const s=x*0.2+y*0.98,n=x*0.98-y*0.2;
+    if(-d<0.5){gLab='Hyaline cartilage';cartilage(x,y,px,300);return}annulus(s,n,px);gLab='Fibrocartilaginous disc'});
+  add('Testis',EL(-53,950,9.5,15,0.15,2),0,testis,{sex:1,app:3});
+  add('Epididymis',EL(-40.8,949,2.8,9,0.08,2),0,epididymis,{sex:1,app:3});
+
+  // ---- cavities ----
+  const fatFill=(x,y,px)=>{fatLob(x,y,px)};
+  add('Mediastinum',SP([[-46,312],[-18,304],[8,322],[30,360],[34,420],[30,480],[22,540],[6,566],[-10,548],[-30,514],[-73,494],[-70,440],[-60,380],[-48,340]],2),0,fatFill);
+  add('Peritoneal cavity',SP([[-76,500],[-30,518],[-8,552],[0,600],[-12,650],[-22,740],[-6,790],[10,806],[24,850],[26,885],[8,912],[-30,926],[-64,908],[-80,870],[-84,800],[-84,640],[-86,560]],2),0,fatFill);
+
+  // ---- parts joined to the outline ----
+  const pen=[[-68,903],[-84,921],[-95,950],[-96,985]];
+  return finishPlane({name:'Sagittal',body,ORG,wall:sagWall,apps:[
+    {sh:SP([[-66,372],[-88,380],[-112,402],[-126,430],[-130,444],[-123,458],[-104,470],[-84,474],[-76,440],[-70,400]],6,true,0.6),sex:0,wall:breastWall},
+    {sh:mkShape(strokeP(pen,[12,12.5,13,13.5],1),6,0.5,true),sex:1,wall:penisWall,cv:mkCurve(crSpline(pen,false,1),20,0.5)},
+    {sh:SP([[-58,915],[-45,917],[-35,935],[-34,960],[-43,978],[-57,981],[-69,967],[-71,941],[-66,923]],6,true,0.5),sex:1,wall:scrotalWall}]});
+}

@@ -230,7 +230,7 @@ function cerebrum(x,y,px,d,o){
   const X=x/1000,Y=y/1000;let dep=-d;
   if(dep<0.45){csf(x,y,px);return}
   dep-=0.45;let dc=dep;
-  if(Y<56){const f=abs(X)-0.5;if(f<0){csf(x,y,px);return}if(f<dc)dc=f}
+  if(o.fiss&&Y<56){const f=abs(X)-0.5;if(f<0){csf(x,y,px);return}if(f<dc)dc=f}
   if(dep<o.sh.band-3.5){
     const s=sarc(o.sh,X,Y),P=o.sP,k=floor(s/P),sj=(k+0.5)*P+(h2(k,0,111)-0.5)*P*0.45,dpS=6.5+9*h2(k,1,112),ds=abs(s-sj)*(1-dep/78);
     const q=dep<dpS?ds-(0.16+0.75*(1-dep/dpS)*(1-dep/dpS)):hyp(ds,dep-dpS)-0.16;
@@ -265,8 +265,8 @@ function cerebellum(x,y,px,d,o){
 }
 function brainstem(x,y,px,d){
   if(-d<0.03){gLab='Pia mater';oE+=0.45;oH+=0.2;return}
-  const n=vnoise(x/1400,y/1400,155);
-  if(n>0.6)cortexG(x,y,px,1200);else whiteM(x,y,px);
+  const n=0.65*vnoise(x/3200,y/3200,155)+0.35*vnoise(x/1100+9,y/1100+4,159);
+  if(n>0.58)cortexG(x,y,px,1200);else whiteM(x,y,px);
 }
 function ventricle(x,y,px,d){
   const g=d*1000;if(g<0){gLab='Lateral ventricle';return}

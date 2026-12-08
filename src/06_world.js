@@ -1,5 +1,5 @@
 // ===== anatomy: a coronal whole-mount, all coordinates in mm (x: midline 0, viewer's left negative; y: vertex 0, soles 1753) =====
-const S={},ORG=[];
+const S={},PL=[];let ORG=[];
 function SP(pts,band,arc,h){return mkShape(crSpline(pts,true,1.2),band,h,arc)}
 function EL(cx,cy,rx,ry,rot,band,arc){return mkShape(ellP(cx,cy,rx,ry,rot),band,0,arc)}
 function ST(pts,R,band,arc){return mkShape(strokeP(pts,R),band,0,arc)}
@@ -8,9 +8,10 @@ function tubeOrg(name,sh,kind,p){
   const L=sh.L*1000,o=Object.assign({name,sh,fn:tube,kind,seed:300+ORG.length,vil:0,fA:0,fP:1,fN:2,axial:false,sero:true,tsm:400,tmp:700,tad:150},p);
   if(o.fA){o.fN=Math.max(2,2*Math.round(L/o.fP/2));o.fP=L/o.fN}
   o.cP=L/Math.max(1,Math.round(L/3800));
-  o.ext=(o.tm+o.tsm+o.tmp+o.tad)/1000;ORG.push(o);return o;
+  if(o.ext===undefined)o.ext=(o.tm+o.tsm+o.tmp+o.tad)/1000;ORG.push(o);return o;
 }
-(function build(){
+function buildCoronal(){
+  ORG=[];
   const half=[[0,0],[38,5],[65,32],[77,78],[76,122],[70,158],[62,190],[54,212],[51,238],[53,266],
     [80,286],[135,296],[190,308],[226,336],[241,392],[249,470],[251,560],[262,640],[274,720],[280,790],
     [292,832],[300,884],[298,936],[284,968],[262,972],[244,940],[236,880],[232,802],
@@ -83,8 +84,8 @@ function tubeOrg(name,sh,kind,p){
   add('Ovary',EL(-40,846,9.5,6.5,0.2,2),0,ovary,{cx:-40,cy:846,sg:-1,sex:0});add('Ovary',EL(42,844,9.5,6.5,-0.2,2),0,ovary,{cx:42,cy:844,sg:1,sex:0});
   add('Prostate',EL(0,906.5,17,10.5,0,2),0,prostate,{cx:0,cy:906.5,sex:1});
   S.scrot=mkShape(crSpline(mirrorHalf([[0,920],[9,921.5],[19,935],[24,956],[21,976],[11,986.5],[0,988.5]]),true,1),6,0.5,true);
-  both(s=>add('Testis',EL(s*11.5,958,9.3,15.5,s*-0.1,2),0,testis,{sex:1,scr:true}));
-  both(s=>add('Epididymis',EL(s*12,938.5,5.6,3.2,0,2),0,epididymis,{sex:1,scr:true}));
+  both(s=>add('Testis',EL(s*11.5,958,9.3,15.5,s*-0.1,2),0,testis,{sex:1,app:1}));
+  both(s=>add('Epididymis',EL(s*12,938.5,5.6,3.2,0,2),0,epididymis,{sex:1,app:1}));
   const maleOnly=l=>(l[0]===-16&&l[1]===830)||(l[0]===16&&l[1]===834)||(l[0]===-48&&l[1]===832)||(l[0]===-40&&l[1]===862);
   for(const l of loops){const p={muc:mucSmall,tm:300,vil:680,fA:1700,fP:6500,cut:30,mH:0.42,mE:0.42};if(maleOnly(l))p.sex=1;tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],l[4],3.5,true),'gi',p)}
   const colon={muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:2400,fP:14000,cut:26,mH:0.45,mE:0.4,axial:true};
@@ -106,52 +107,23 @@ function tubeOrg(name,sh,kind,p){
   both(s=>add('Cerebellum',EL(s*29,126,22,13.5,s*-0.15,2),0,cerebellum,{cx:s*8,cy:127,sg:s}));
   both(s=>add('Lateral ventricle',EL(s*10,64,9,3.2,s*0.5,2),0.012,ventricle));
   S.cerebrum=SP(mirrorHalf([[0,13.3],[34.5,15.2],[54,33.8],[63.8,70],[62.6,100],[49,112.5],[28,109],[13,111.5],[0,113]]),20,true,0.7);
-  add('Cerebrum',S.cerebrum,0,cerebrum,{sP:S.cerebrum.L/Math.round(S.cerebrum.L/13)});
+  add('Cerebrum',S.cerebrum,0,cerebrum,{sP:S.cerebrum.L/Math.round(S.cerebrum.L/13),fiss:true});
   S.cav=SP(mirrorHalf([[0,12],[35,14],[55,33],[65,70],[64,104],[56,130],[36,143],[12,147],[0,148]]),9);
-  add('Skull',S.cav,7.4,(x,y,px,d)=>{
-    if(d<0.25){gOrg='Meninges';csf(x,y,px);return}
-    if(d<1.2){gOrg='Dura mater';gLab='Dense connective tissue';fibro(x,y,px,0.8,301);return}
-    gOrg='Skull';bone(x,y,px,mn(d-1.2,7.4-d),1.6,0.8)});
+  add('Skull',S.cav,7.4,skullFn);
   // ---- body cavities (loose fat between organs) ----
   const cavFat=(x,y,px)=>{fatLob(x,y,px)};
   add('Mediastinum and pleural space',SP(mirrorHalf([[0,300],[46,307],[108,325],[134,362],[142,430],[141,500],[138,566],[60,551],[0,546]]),2),0,cavFat);
   add('Mesentery',SP(mirrorHalf([[0,548],[60,551],[137,568],[142,620],[143,690],[147,760],[151,820],[140,872],[100,902],[50,914],[0,916]]),2),0,cavFat);
-  for(const o of ORG){const s=o.sh,e=mx(o.ext,0)+0.01;o.x0=s.bx0-e;o.y0=s.by0-e;o.x1=s.bx1+e;o.y1=s.by1+e}
-})();
+  return finishPlane({name:'Coronal',body:S.body,ORG,wall:bodyWall,apps:[{sh:S.scrot,sex:1,wall:scrotalWall}]});
+}
 
-// ===== sampling =====
-let cR=0,cG=0,cB=0;
-const GL_R=247,GL_G=246,GL_B=249;
-const tc=[];let tcN=0;
-function cull(x0,y0,x1,y1){ // mm rect -> candidate organs
-  tcN=0;for(let i=0;i<ORG.length;i++){const o=ORG[i];if(o.sex!==undefined&&o.sex!==gSex)continue;if(o.x1>=x0&&o.x0<=x1&&o.y1>=y0&&o.y0<=y1)tc[tcN++]=o}
+function skullFn(x,y,px,d){
+  if(d<0.25){gOrg='Meninges';csf(x,y,px);return}
+  if(d<1.2){gOrg='Dura mater';gLab='Dense connective tissue';fibro(x,y,px,0.8,301);return}
+  gOrg='Skull';bone(x,y,px,mn(d-1.2,7.4-d),1.6,0.8);
 }
-function tissueAt(x,y,px,dB,scr){
-  const X=x/1000,Y=y/1000;
-  if(dB<-1.2){for(let i=0;i<tcN;i++){const o=tc[i];if(!o.scr!==!scr)continue;const d=sdf(o.sh,X,Y);if(d<o.ext){gOrg=o.name;gLab='';if(o.fn(x,y,px,d,o)!==false)return}}}
-  gLab='';if(scr)scrotalWall(x,y,px,dB);else bodyWall(x,y,px,dB);
+function finishPlane(P){
+  for(const o of P.ORG){const s=o.sh,e=mx(o.ext,0)+0.01;o.x0=s.bx0-e;o.y0=s.by0-e;o.x1=s.bx1+e;o.y1=s.by1+e}
+  for(const a of P.apps){a.x0=a.sh.bx0;a.y0=a.sh.by0;a.x1=a.sh.bx1;a.y1=a.sh.by1}
+  return P;
 }
-function sample(x,y,px){
-  gX=x;gY=y;gP=px;oH=0;oE=0;oR=0;oK=0;oY=0;gOrg='Glass';gLab='';
-  const X=x/1000,Y=y/1000,e=px/2000;let dB=sdf(S.body,X,Y),scr=false;
-  if(gSex===1&&Y>912&&Y<996&&X>-32&&X<32){const ds=sdf(S.scrot,X,Y);if(ds<dB){dB=ds;scr=true}}
-  if(dB>=e){cR=GL_R;cG=GL_G;cB=GL_B;return}
-  tissueAt(x,y,px,dB<0?dB:0,scr);
-  if(oH<0)oH=0;if(oE<0)oE=0;
-  cR=250*exp(-(0.65*oH+0.045*oE+0.06*oR+oK+0.10*oY));
-  cG=248*exp(-(0.70*oH+0.85*oE+0.82*oR+oK+0.35*oY));
-  cB=250*exp(-(0.29*oH+0.47*oE+0.70*oR+oK+0.85*oY));
-  if(dB>-e){const c=0.5-dB/(2*e);cR=GL_R+(cR-GL_R)*c;cG=GL_G+(cG-GL_G)*c;cB=GL_B+(cB-GL_B)*c}
-}
-// render a square tile: world origin (um), pixel size (um), n pixels per side, RGBA out
-function renderTile(x0,y0,px,n,out){
-  const m=px*0.5;cull((x0-m)/1000,(y0-m)/1000,(x0+n*px+m)/1000,(y0+n*px+m)/1000);
-  const ss=px>250?2:1;let k=0;
-  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
-    if(ss===1){sample(x0+(i+0.5)*px,y0+(j+0.5)*px,px);out[k]=cR;out[k+1]=cG;out[k+2]=cB}
-    else{let r=0,g=0,b=0;const q=px/ss;for(let b2=0;b2<ss;b2++)for(let a=0;a<ss;a++){sample(x0+i*px+(a+0.5)*q,y0+j*px+(b2+0.5)*q,q);r+=cR;g+=cG;b+=cB}
-      out[k]=r/(ss*ss);out[k+1]=g/(ss*ss);out[k+2]=b/(ss*ss)}
-    out[k+3]=255;k+=4}
-}
-function identify(x,y,px){cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1);sample(x,y,px);return {organ:gOrg,part:gLab,rgb:[cR,cG,cB]}}
-const API={renderTile,identify,setSex:function(v){gSex=v?1:0},W:{x0:-330,y0:-30,x1:330,y1:1790},organs:ORG.map(o=>({name:o.name,x0:o.x0,y0:o.y0,x1:o.x1,y1:o.y1}))};

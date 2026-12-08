@@ -103,29 +103,39 @@ function detrusor(x,y,px,lab){
   if(w<0.38)smusL(x,y,px);else if(w<0.66)smusL(y,x,px);else smusX(x,y,px);
 }
 function tube(x,y,px,d,o){
-  const g=d*1000,tot=o.tm+o.tsm+o.tmp+o.tad;
+  const g=d*1000;
+  let tm=o.tm,tsm=o.tsm,tmp=o.tmp,tad=o.tad,fA=o.fA,muc=o.muc,cut=o.cut,mH=o.mH,mE=o.mE,vil=o.vil,lace=o.lace,nm=o.name,sub=o.sub,wf=null;
+  if(o.reg){const r=o.reg(x/1000,y/1000);tm=r.tm;tsm=r.tsm;tmp=r.tmp;tad=r.tad;fA=r.fA||0;muc=r.muc;cut=r.cut||30;mH=r.mH;mE=r.mE;vil=r.vil||0;lace=r.lace;nm=r.name;sub=r.sub;wf=r.wf}
+  else if(o.arcs){ // regions along the lumen of a stroked shape, by distance from its start; wall thickness blends across each boundary
+    const sa=sarc(o.sh,x/1000,y/1000),l=mn(sa,o.sh.L-sa),A=o.arcs;let i=0;while(i<A.length-1&&l>=A[i+1].l0)i++;
+    const r=A[i].r;tm=r.tm;tsm=r.tsm;tmp=r.tmp;tad=r.tad;fA=r.fA||0;muc=r.muc;cut=r.cut||30;mH=r.mH;mE=r.mE;vil=0;lace=r.lace;nm=r.name;sub=r.sub;wf=r.wf;
+    const j=i<A.length-1&&A[i+1].l0-l<4?i+1:i>0&&l-A[i].l0<4?i-1:-1;
+    if(j>=0){const q=A[j].r,w=0.5*(1-(j>i?A[j].l0-l:l-A[i].l0)/4);tm=mix(tm,q.tm,w);tsm=mix(tsm,q.tsm,w);tmp=mix(tmp,q.tmp,w);tad=mix(tad,q.tad,w)}}
+  const tot=tm+tsm+tmp+tad;
   if(g>tot)return false;
-  gOrg=o.name;let fA=o.fA,muc=o.muc;
+  gOrg=nm;
   if(o.alt){const a=o.alt(x/1000,y/1000);if(a>0){fA*=1-0.78*a;if(a>=1){muc=o.altMuc;gOrg=o.altName}}}
-  if(g<-o.vil-fA-40){gLab='Lumen';return}
+  if(g<-vil-fA-40){gLab='Lumen';return}
   const s=sarc(o.sh,x/1000,y/1000)*1000;let gm=g;
   if(fA){const ph=TAU*s/o.fP+2.4*vn1p(s/o.fP*0.5,o.fN/2,o.seed),f=fA*(0.5+0.5*sin(ph)),fd=fA*0.5*cos(ph)*TAU/o.fP;gm=(g+f)/sqrt(1+fd*fd)}
-  if(gm<o.tm&&g<o.tm+o.tsm*0.6){
-    const cut=o.cut,c=gm<-o.vil?0:gm<0?0.45:1;
-    if(px>=cut){gLab=c?'Mucosa':'Lumen';oH+=o.mH*c;oE+=o.mE*c;return}
-    muc(s,gm,px,x,y,o.tm);
-    const w=det(px,cut*0.35,cut);if(w<1){oH=mix(o.mH*c,oH,w);oE=mix(o.mE*c,oE,w);oR*=w}
+  if(gm<tm&&g<tm+tsm*0.6){
+    const c=gm<-vil?0:gm<0?0.45:1;
+    if(px>=cut){gLab=c?'Mucosa':'Lumen';oH+=mH*c;oE+=mE*c;return}
+    muc(s,gm,px,x,y,tm);
+    const w=det(px,cut*0.35,cut);if(w<1){oH=mix(mH*c,oH,w);oE=mix(mE*c,oE,w);oR*=w}
     return}
-  if(g<o.tm+o.tsm){
-    if(o.kind==='resp'){const zs=g-o.tm,P=o.cP,kq=s/P,fs=(kq-floor(kq)-0.5)*P,hy=(o.tsm-420)/2,rr=380;
+  if(g<tm+tsm){
+    if(o.kind==='resp'){const zs=g-tm,P=o.cP,kq=s/P,fs=(kq-floor(kq)-0.5)*P,hy=(tsm-420)/2,rr=380;
       const qx=abs(fs)-(P*0.36-rr),qy=abs(zs-(210+hy))-(hy-rr),dc=hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-rr;
       if(dc<0){cartilage(x,y,px,-dc);return}
       gLab='Submucosa';if(px<40&&zs<200&&glands(x,y,px))return;
       fibro(x,y,px,0.5,162);return}
+    if(sub&&px<60&&sub(x,y,px))return;
     submucosa(x,y,px);return}
-  if(g<o.tm+o.tsm+o.tmp){gLab='Muscularis propria';
-    const gg=g-o.tm-o.tsm,mid=o.tmp*0.55;
-    if(o.lace){detrusor(x,y,px,o.lace);return}
+  if(g<tm+tsm+tmp){gLab='Muscularis propria';
+    const gg=g-tm-tsm,mid=tmp*0.55;
+    if(wf){wf(x,y,px);return}
+    if(lace){detrusor(x,y,px,lace);return}
     if(px<8&&abs(gg-mid)<9){const kq=floor(s/1100),fs=s-(kq+0.5)*1100-(h2(kq,0,163)-0.5)*500;
       if(h2(kq,1,164)<0.6&&abs(fs)<44){gLab='Myenteric (Auerbach) plexus';oE+=0.32;oH+=nucl(fs-Math.round(fs/28)*28,gg-mid,4.7,4.4,1,0,px,1.2,1);return}}
     if((gg<mid)!==o.axial)smusL(s,g,px);else smusX(x,y,px);
