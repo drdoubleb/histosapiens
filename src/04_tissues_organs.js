@@ -1,11 +1,14 @@
 // ===== parenchymal organs =====
+function livQ(x,y){voro3(x,y,1150,0.55,63);return vF3-vF} // liver lobules: small where three lobules meet, which is where the portal tracts sit (they occupy q < 110)
 function portal(x,y,px,q){
   gLab='Portal tract';
-  const edge=110-q;voroB(x,y,46,0.8,66);const b=vB,h=h2(vI,vJ,67),inr=cellInr(vI,vJ,46,0.8,66),th=atan2(vDy,vDx),sd=vI*7+vJ,r=vF;
-  if(edge>14&&inr>13){
-    if(h<0.3){if(b>3.5){gLab='Portal venule';oE+=0.05;oR+=rbcM(x,y,px,68,0.3)*1.3;return}if(b>2){gLab='Portal venule';oE+=0.5;oH+=0.4;return}}
-    else if(h<0.62){if(b>12){gLab='Bile duct';oE+=0.03;return}if(b>3){gLab='Bile duct';oE+=0.5;oH+=0.08+mix(0.35,ringN(th,r,b,7,8,2.5,2.4,px,1.8,0.4,sd),det(px,1.5,5));return}}
-    else if(h<0.8){if(b>14){gLab='Hepatic arteriole';oE+=0.06;oR+=1.3*aa(3.2-r,px);return}if(b>5){gLab='Hepatic arteriole';oE+=0.9;oH+=0.1+mix(0.2,ringN(th,r,b,9.5,7,1.4,4.2,px,1.8,0.3,sd),det(px,1.5,5));return}}
+  voroB(x,y,46,0.8,66);
+  const h=h2(vI,vJ,67),inr=cellInr(vI,vJ,46,0.8,66),th=atan2(vDy,vDx),sd=vI*7+vJ,r=vF,ov=mx(0,r-inr),b=vB-0.6*ov*ov/inr,dx=vDx,dy=vDy;
+  // a vein, duct or arteriole is drawn whole or not at all: its own centre must sit far enough inside the tract
+  if(h<0.8&&inr>13&&b>2&&(q<70||livQ(x-dx,y-dy)<96-inr)){
+    if(h<0.3){gLab='Portal venule';if(b>3.5){oE+=0.05;oR+=rbcM(x,y,px,68,0.3)*1.3;return}oE+=0.5;oH+=0.4;return}
+    if(h<0.62){if(b>12){gLab='Bile duct';oE+=0.03;return}if(b>3){gLab='Bile duct';oE+=0.5;oH+=0.08+mix(0.35,ringN(th,r,b,7,8,2.5,2.4,px,1.8,0.4,sd),det(px,1.5,5));return}}
+    else{if(b>14){gLab='Hepatic arteriole';oE+=0.06;oR+=1.3*aa(3.2-r,px);return}if(b>5){gLab='Hepatic arteriole';oE+=0.9;oH+=0.1+mix(0.2,ringN(th,r,b,9.5,7,1.4,4.2,px,1.8,0.3,sd),det(px,1.5,5));return}}
   }
   fibro(x,y,px,0.72,69);cellsN(x,y,px,11,0.14,2.3,2.1,0,70);
 }
@@ -25,10 +28,14 @@ function liver(x,y,px,d){
   E*=0.95+0.09*z;
   if(px<12){const w=det(px,3,12),rx=lx/r,ry=ly/r;
     voroB(x,y,23.5,0.85,71);
-    const hb=h2(vI,vJ,73),cf=vF;let hn;
-    if(hb<0.12){const a=hb*80,ox=3.7*cos(a),oy=3.7*sin(a);hn=mx(nucl(vDx-ox,vDy-oy,3.3,3.3,1,0,px,1.55,0.85),nucl(vDx+ox,vDy+oy,3.3,3.3,1,0,px,1.55,0.85))}
-    else{const rr=3.4+0.9*h2(vI,vJ,74);hn=nucl(vDx,vDy,rr,rr*0.94,1,0,px,1.55,0.85)}
-    let Ec=(0.92-0.14*line(vB,0.35,px)*det(px,0.8,3))*(0.95+0.09*z)*(1+0.13*(vnoise(x/1.7,y/1.7,72)-0.5)*det(px,0.6,2.5)),Hc=0.1+hn;
+    const hb=h2(vI,vJ,73),cf=vF,hx=vDx,hy=vDy,hi2=vI,hj2=vJ;let hn=0,hbd=vB,room=1e9;
+    // a hepatocyte beside the central vein or a portal tract ends there with its own membrane, and keeps its nucleus only if the whole nucleus fits outside
+    if(r<cv+40){hbd=mn(hbd,r-cv-2.2);room=hyp(lx-hx,ly-hy)-cv-2.2}
+    if(q<170){hbd=mn(hbd,(q-110)*0.6);room=mn(room,(livQ(x-hx,y-hy)-110)*0.5)}
+    if(room>5.6){
+      if(hb<0.12){const a=hb*80,ox=3.7*cos(a),oy=3.7*sin(a);if(room>9.5)hn=mx(nucl(hx-ox,hy-oy,3.3,3.3,1,0,px,1.55,0.85),nucl(hx+ox,hy+oy,3.3,3.3,1,0,px,1.55,0.85))}
+      else{const rr=3.4+0.9*h2(hi2,hj2,74);hn=nucl(hx,hy,rr,rr*0.94,1,0,px,1.55,0.85)}}
+    let Ec=(0.92-0.14*line(hbd,0.35,px)*det(px,0.8,3))*(0.95+0.09*z)*(1+0.13*(vnoise(x/1.7,y/1.7,72)-0.5)*det(px,0.6,2.5)),Hc=0.1+hn;
     // radial sinusoids that branch as the plates fan out from the central vein
     const lg=Math.log2(mx(r,46)/45),ko=floor(lg),fo=sstep(0.2,0.7,lg-ko),N2=18*(1<<ko);
     const a=atan2(ly,lx)/TAU*N2+0.6*(vnoise(x/34,y/34,78)-0.5),j=Math.round(a),lat=abs(a-j)*TAU*r/N2;
@@ -118,10 +125,14 @@ function thyroid(x,y,px,d,o){
   if(dep<70){gLab='Thyroid capsule';fibroD(x,y,px,0.7,o,dep);return}
   {const lr=hyp(x+24500,y-279000),lim=1300+500*vnoise(x/900,y/900,301)+160*vnoise(x/260,y/260,313);if(lr<lim){ptc(x,y,px,lim-lr);return}}
   gLab='Thyroid follicles';
-  if(px<300){voroB(x,y,4200,0.8,102);if(vB<14&&px<40){gLab='Interlobular septum';fibro(x,y,px,0.65,103);return}}
+  let sB=1e9,snx=0,sny=0;
+  if(px<300){voroB(x,y,4200,0.8,102);sB=vB;snx=vNx;sny=vNy;if(vB<14&&px<40){gLab='Interlobular septum';septum(x,y,px,vB,vNx,vNy,0.65,14);return}}
   if(px>140){oE+=0.6+0.08*(vnoise(x/5000,y/5000,104)-0.5);oH+=0.17;return}
   voroB(x,y,235,0.85,105);
-  const b=vB,r=vF,th=atan2(vDy,vDx),fi=vI,fj=vJ,h=h2(fi,fj,106),h3=h2(fi,fj,107),inr=cellInr(fi,fj,235,0.85,105);
+  let b=vB,inr=cellInr(vI,vJ,235,0.85,105);
+  if(sB<300&&px<40){b=mn(b,sB-14);inr=mn(inr,sB+snx*vDx+sny*vDy-14)} // a follicle beside a septum shrinks to fit rather than being crossed by it
+  inr=mx(inr,1);
+  const r=vF,th=atan2(vDy,vDx),fi=vI,fj=vJ,h=h2(fi,fj,106),h3=h2(fi,fj,107);
   const ov=mx(0,r-inr),rb=b-0.6*ov*ov/inr,ep=6.4+2.6*h,st=2.7,bnx=vNx,bny=vNy,wl=det(px,40,140);let E,H;
   if(rb<st){gLab='Interfollicular stroma';E=0.27;H=0.05;if(b>=st&&px<6){voro(x,y,13,0.9,108);if(h2(vI,vJ,109)<0.3){const a=TAU*h2(vI,vJ,119);H+=nucl(vDx,vDy,2.3,1.3,cos(a),sin(a),px,1.9,0.2)}}}
   else if(rb<st+ep){gLab='Follicular epithelium';
@@ -137,7 +148,7 @@ function thyroid(x,y,px,d,o){
       E=mix(E,0.02,m);H=mix(H,0,m)}
     if(h3>0.8&&px<8){ // dense colloid cracks under the knife: roughly parallel, uneven, broken lines, in the same direction in every follicle
       const a=0.55+0.2*(h-0.5),u=x*cos(a)+y*sin(a),v=y*cos(a)-x*sin(a),q=u/12+1.2*vnoise(u/70,v/50,115),k=Math.round(q);
-      const m=aa(0.4+1.1*h2(k,fi*7+fj,117)-abs(q-k)*12,px)*sstep(0.34,0.46,vnoise(k*3.7+fi,v/60+fj,116));E=mix(E,0.03,m)}}
+      const m=aa(0.4+1.1*h2(k,fi*7+fj,117)-abs(q-k)*12,px)*sstep(0.42,0.54,vnoise(k*3.7+fi,v/60+fj,116));E=mix(E,0.03,m)}}
   if(px<5&&b<6){const m=rbcOn(x,y,px,b,bnx,bny,0.5,113,0.5,2.5)*1.5;if(m>0){gLab='Capillary';oR+=m;E*=1-m*0.6;H*=1-m*0.6}}
   oE+=mix(0.6,E,wl);oH+=mix(0.17,H,wl);
 }
@@ -351,7 +362,7 @@ function pancreas(x,y,px,d,o){
   if(dep<30){gLab='Capsule';fibroD(x,y,px,0.6,o,dep);return}
   let sb=1e9,snx=0,sny=0;
   if(px<400){voroB(x,y,2600,0.85,180);sb=vB;snx=vNx;sny=vNy;
-    if(sb<26){if(px<60){gLab='Interlobular septum';fibro(x,y,px,0.5,182);return}oE+=0.4;oH+=0.05;return}}
+    if(sb<26){if(px<60){gLab='Interlobular septum';septum(x,y,px,sb,snx,sny,0.5,26);return}oE+=0.4;oH+=0.05;return}}
   gLab='Exocrine pancreas';
   if(px>180){oE+=0.74;oH+=0.4;return}
   voro(x,y,1150,0.9,183);const Ix=vDx,Iy=vDy,rI=vF,Ri=mn(55+80*h2(vI,vJ,185),cellInr(vI,vJ,1150,0.9,183)-20);
@@ -381,26 +392,41 @@ function pancreas(x,y,px,d,o){
     if(r<2.2&&inr>5.5){E=0.1;H=0}}
   oE+=mix(0.74,E,wl);oH+=mix(0.4,H,wl);
 }
+function adDep(o,x,y){const X=x/1000,Y=y/1000;return -sdf(o.sh,X,Y)*1000*(1+0.12*(vnoise(sarc(o.sh,X,Y)*1000/260,0.3,208)-0.5))} // adrenal: zone depth at a point
+function adRN(x,y,dx,dy,i,j,px,o,inside){ // one cell of the zona reticularis, present if its own centre is in the zone
+  if(h2(i,j,209)>=0.9)return 0;
+  if(!inside){const ds=adDep(o,x-dx,y-dy);if(ds<1153||ds>1497)return 0}
+  const rr=2.5*(0.85+0.3*h2(i,j,210));return nucl(dx,dy,rr,rr*0.88,1,0,px,1.8,0.3);
+}
 function adrenal(x,y,px,d,o){
-  const dep=-d*1000;
-  if(dep<55){gLab='Adrenal capsule';fibroD(x,y,px,0.75,o,dep);return}
-  const X=x/1000,Y=y/1000,s=px<60?sarc(o.sh,X,Y)*1000:0;
-  if(dep<190){gLab='Zona glomerulosa';oE+=0.5;oH+=0.2;
-    if(px<12){voroB(s,dep,26,0.8,193);if(vB<1)oE-=0.25;cellsBand(s,dep,px,8.2,0.85,2.5,1.8,0.3,194,56,190,0)}else oH+=0.45;return}
-  if(dep<1150){gLab='Zona fasciculata';
-    if(px>14){oE+=0.26;oH+=0.2;return}
-    voroB(s*1.0,dep*0.62,15,0.75,195);const sinus=aa(0.4+2.2*sstep(0.45,0.9,abs(vNx))-vB,px);
-    const fo=px<2?0.5+0.9*sstep(0.35,0.6,vnoise(x/2.1,y/2.1,196)):1;
-    const sdp=dep-vDy/0.62;oE+=mix(0.3*fo,0.08,sinus);oH+=0.03+(sdp>193&&sdp<1147?nucl(vDx,vDy/0.62,2.6,2.5,1,0,px,1.8,0.4)*(1-sinus):0);
-    if(sinus>0.5&&px<4)oR+=rbcM(x,y,px,197,0.3);return}
-  if(dep<1500){gLab='Zona reticularis';oE+=0.85;oH+=0.06;
-    if(px<12){cellsBand(s,dep,px,11,0.9,2.5,1.8,0.3,198,1150,1500,0);oY+=0.5*sstep(0.6,0.75,vnoise(x/2,y/2,199))*det(px,0.8,4)}else oH+=0.25;return}
-  gLab='Adrenal medulla';
-  if(px<10){const v=abs(vnoise(x/120,y/120,200)-0.5);if(v<0.03){gLab='Medullary vein';oR+=rbcM(x,y,px,203,0.6)*1.2;oE+=0.05;return}}
-  oE+=0.45*(1+0.2*(vnoise(x/2,y/2,204)-0.5)*det(px,0.6,3));oH+=0.3;
-  if(dep>1512||px>=8)cellsN(x,y,px,15,0.9,3.3,1.5,0.6,205);
-  else{voro(x,y,15,0.9,205);const cx=vDx,cy=vDy,ci=vI,cj=vJ; // at the edge of the medulla a cell is drawn only if its own centre is inside
-    if(h2(ci,cj,206)<0.9&&-sdf(o.sh,(x-cx)/1000,(y-cy)/1000)*1000>1504){const rr=3.3*(0.85+0.3*h2(ci,cj,207));oH+=nucl(cx,cy,rr,rr*0.88,1,0,px,1.5,0.6)*det(px,2,7.9)}}
+  const dep0=-d*1000;
+  if(dep0<55){gLab='Adrenal capsule';fibroD(x,y,px,0.75,o,dep0);return}
+  // depth is stretched a little from place to place so the zones meet along uneven fronts, and each zone's colour and texture ease into the next;
+  // nuclei are not faded: each belongs to the zone its own centre lies in
+  const X=x/1000,Y=y/1000,s=px<60?sarc(o.sh,X,Y)*1000:0,dep=px<60?dep0*(1+0.12*(vnoise(s/260,0.3,208)-0.5)):dep0;
+  const wF=sstep(165,235,dep),wR=sstep(1040,1260,dep),wM=sstep(1465,1535,dep);
+  gLab=dep<190?'Zona glomerulosa':dep<1150?'Zona fasciculata':dep<1500?'Zona reticularis':'Adrenal medulla';
+  if(px>=12){oE+=mix(mix(mix(0.5,0.26,wF),0.85,wR),0.45,wM);oH+=mix(mix(mix(0.65,0.2,wF),0.31,wR),0.44,wM);return}
+  let E=0,H=0;
+  if(wF<1){voroB(s,dep,26,0.8,193);E=0.5-(vB<1?0.25:0);H=0.2}                 // glomerulosa: arched clusters
+  if(wF>0&&wR<1){                                                            // fasciculata: pale foamy cells in cords, sinusoids between
+    voroB(s,dep*0.62,15,0.75,195);const sinus=aa(0.4+2.2*sstep(0.45,0.9,abs(vNx))-vB,px),fo=px<2?0.5+0.9*sstep(0.35,0.6,vnoise(x/2.1,y/2.1,196)):1,sdp=dep-vDy/0.62;
+    E=mix(E,mix(0.3*fo,0.08,sinus),wF);H=mix(H,0.03,wF);
+    if(sdp>193&&sdp<1147)oH+=nucl(vDx,vDy/0.62,2.6,2.5,1,0,px,1.8,0.4)*(1-sinus);
+    if(sinus>0.5&&px<4)oR+=rbcM(x,y,px,197,0.3)*wF*(1-wR)}
+  if(wR>0&&wM<1){E=mix(E,0.85,wR);H=mix(H,0.06,wR);oY+=0.5*sstep(0.6,0.75,vnoise(x/2,y/2,199))*det(px,0.8,4)*wR*(1-wM)} // reticularis: compact, eosinophilic, with lipofuscin
+  if(wM>0){                                                                  // medulla: basophilic chromaffin cells around veins
+    if(px<10&&abs(vnoise(x/120,y/120,200)-0.5)<0.03*sstep(1510,1640,dep)){gLab='Medullary vein';oR+=rbcM(x,y,px,203,0.6)*1.2;oE+=0.05;return}
+    E=mix(E,0.45*(1+0.2*(vnoise(x/2,y/2,204)-0.5)*det(px,0.6,3)),wM);H=mix(H,0.3,wM)}
+  oE+=E;oH+=H;
+  if(dep<196)cellsBand(s,dep,px,8.2,0.85,2.5,1.8,0.3,194,56,190,0);
+  if(dep>1140&&dep<1510){const w=det(px,1.5,6),inside=dep>1162&&dep<1488; // reticularis cells on a plain lattice (distance along the outline is unreliable this deep)
+    voro2(x,y,11,0.9,198);const d2=vF2,bx=wDx,by=wDy,bi=wI,bj=wJ;
+    let h=adRN(x,y,vDx,vDy,vI,vJ,px,o,inside);if(d2<3.9)h=mx(h,adRN(x,y,bx,by,bi,bj,px,o,inside));
+    oH+=mix(dep>1150&&dep<1500?0.23:0,h,w)}
+  if(dep>1512||px>=8&&dep>1500)cellsN(x,y,px,15,0.9,3.3,1.5,0.6,205);
+  else if(dep>1496){voro(x,y,15,0.9,205);const cx=vDx,cy=vDy,ci=vI,cj=vJ; // at the edge of the medulla a cell is drawn only if its own centre is inside
+    if(h2(ci,cj,206)<0.9&&adDep(o,x-cx,y-cy)>1504){const rr=3.3*(0.85+0.3*h2(ci,cj,207));oH+=nucl(cx,cy,rr,rr*0.88,1,0,px,1.5,0.6)*det(px,2,7.9)}}
 }
 function ptc(x,y,px,din){ // an incidental papillary microcarcinoma; din = um inside its edge
   gOrg='Thyroid · papillary microcarcinoma';

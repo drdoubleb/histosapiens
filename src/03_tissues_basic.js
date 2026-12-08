@@ -8,9 +8,9 @@ function fibro(x,y,px,amt,seed){ // irregular collagenous stroma, one continuous
   }
   oE+=E;oH+=H;
 }
-function fat(x,y,px){
+function fat(x,y,px,lim){ // lim: distance to something the fat cells must mould to (a septum), if any
   let m=0.075,H=0.012;
-  if(px<30){if(x!==fcPX||y!==fcPY)fatSeed(x,y);const d=det(px,5,30),b=fcB;
+  if(px<30){if(x!==fcPX||y!==fcPY)fatSeed(x,y);const d=det(px,5,30),b=lim<fcB?lim:fcB;
     m=mix(m,line(b,0.85,px),d);
     if(px<4){const ang=h2(fcI,fcJ,12)*TAU,da=abs(wrapA(atan2(fcDy,fcDx)-ang));
       H=1.9*aa((1-hyp((b-1.9)/1.5,da*fcF/6.5))*1.5,px)*det(px,2,4)}
@@ -18,12 +18,12 @@ function fat(x,y,px){
   oE+=0.03+0.8*m;oH+=H;
 }
 // adipose lobules with fibrous septa and the odd vessel
-function fatLob(x,y,px){
-  gLab='Adipose tissue';
-  if(px<140){voroB(x,y,2300,0.85,13);const s=line(vB,11,px)*det(px,30,140);
-    if(s>0.5&&px<40){gLab='Fibrous septum';fibro(x,y,px,0.7,14);return}
-    oE+=0.5*s}
-  fat(x,y,px);
+function fatLob(x,y,px){ // fat in lobules; each adipocyte beside a septum ends at it with its own membrane instead of being crossed by it
+  gLab='Adipose tissue';let lim=1e9;
+  if(px<140){voroB(x,y,2300,0.85,13);
+    if(px<40){if(vB<11){gLab='Fibrous septum';septum(x,y,px,vB,vNx,vNy,0.7,11);return}lim=vB-11}
+    else oE+=0.5*line(vB,11,px)*det(px,30,140)}
+  fat(x,y,px,lim);
 }
 function smusL(u,v,px,lam){ // smooth muscle, cells running along u. lam: spacing of elastic lamellae in v, which the nuclei keep clear of; without it the cells undulate gently
   if(!lam)v+=5*sin(u/41+2.2*vnoise(u/190,v/70,50));
@@ -282,5 +282,14 @@ function fibroP(x,y,px,amt,sh,dep){ // collagen parallel to a surface known only
           h=nucl(dx,dy,6.5,1.25,-gy/l,gx/l,px,1.9,0.15)}
         H=mix(H,h,w)}else H*=1-w}
   }
+  oE+=E;oH+=H;
+}
+function septum(x,y,px,b,nx,ny,amt,hw){ // a thin fibrous septum along a Voronoi border (this point is b from it, normal nx,ny; half-width hw): fibres and nuclei run along it
+  let E=amt,H=0.035;
+  if(px<20){const d=det(px,4,20),sg=nx>0||nx===0&&ny>0?1:-1,t=sg*(y*nx-x*ny),n=vnoise(t/60,sg*b/4.5+3*vnoise(t/90,0.5,921),922);
+    E*=1+d*((n-0.5)*0.6+(vnoise(x/11,y/11,908)-0.5)*0.2);
+    if(px<5){voro(x,y,30,0.9,923);const w=det(px,2,5);let h=0;
+      if(h2(vI,vJ,924)<0.45&&abs(b+nx*vDx+ny*vDy)<hw-1.6)h=nucl(vDx,vDy,6,1.2,-ny,nx,px,1.9,0.15);
+      H=mix(H,h,w)}}
   oE+=E;oH+=H;
 }
