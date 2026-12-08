@@ -18,7 +18,7 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 | Zoom in / out | `+` / `-` | |
 | Coronal / sagittal section | `V`, or the switch in the panel | Menu, then the switch |
 | Female / male anatomy | `S`, or the switch in the panel | Menu, then the switch |
-| Auto-play the tour | `P` | Menu, then Auto-play |
+| Auto-play the tour (each stop's name fades in as it arrives) | `P` | Menu, then Auto-play |
 | Show or hide the panel | `H` | Menu |
 | Fullscreen | `F` | |
 
@@ -97,6 +97,7 @@ PLANE=1 node tools/render.js out/retina.png -73 107.1 560     # sagittal section
 node tools/probe.js 0 840 25 840 500 20                       # labels along a line
 node tools/find.js "Glomerular tuft" -100 730 1.5 35 4        # locate a structure
 node tools/sheet.js kidney "-79,730,120000;-100,730,600"      # contact sheet (needs Python with Pillow)
+node tools/stops.js                                           # where each tour stop lands, and how much of the view is empty
 ```
 
 Coordinates are in millimetres with y running from 0 at the vertex. In the coronal section x is 0 at the midline with the viewer's left negative; in the sagittal section anterior is negative.
