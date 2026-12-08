@@ -1,21 +1,21 @@
 // ===== basic tissues: stroma, fat, muscle, blood, bone, cartilage, vessels, skin =====
-function fibro(x,y,px,amt,seed){
+function fibro(x,y,px,amt,seed){ // collagenous stroma: one continuous texture for the whole body, so layers that both call it meet without a seam
   let E=amt,H=0.035;
-  if(px<20){const d=det(px,4,20),w=vnoise(x/700,y/700,seed),q=5*vnoise(x/260,y/260,seed+1);
-    const ya=y+14*sin(x/48+q),xb=x+14*sin(y/48+q);
-    const t=sstep(0.42,0.58,w),n=mix(vnoise(x/64,ya/5.5,seed+3),vnoise(xb/5.5,y/64,seed+4),t);
-    E*=1+d*((n-0.5)*0.55+(vnoise(x/11,y/11,seed+7)-0.5)*0.3);if(n<0.2)E*=1-d*0.6*sstep(0.2,0.1,n);
-    if(px<5){voro(x,y,36,0.9,seed+5);
-      if(h2(vI,vJ,seed+6)<0.45){const c=t<0.5?1:0;H=mix(H,nucl(vDx,vDy,6.5,1.25,c,1-c,px,1.9,0.15),det(px,2,5))}else H*=1-det(px,2,5)}
+  if(px<20){const d=det(px,4,20),q=5*vnoise(x/260,y/260,902),A=7+13*vnoise(x/330,y/330,903),t=sstep(0.4,0.6,vnoise(x/700,y/700,901));let n=0;
+    if(t<1){const ya=y+A*sin(x/43+q)+4*sin(x/15.3+2.1*q);n=(1-t)*(0.6*vnoise(x/64,ya/5.5,904)+0.4*vnoise(x/39+17.3,ya/5.5+9.1,905))}
+    if(t>0){const xb=x+A*sin(y/43+q)+4*sin(y/15.3+2.1*q);n+=t*(0.6*vnoise(xb/5.5,y/64,906)+0.4*vnoise(xb/5.5+9.1,y/39+17.3,907))}
+    E*=1+d*((n-0.5)*0.62+(vnoise(x/11,y/11,908)-0.5)*0.25);if(n<0.24)E*=1-d*0.55*sstep(0.24,0.14,n);
+    if(px<5){voro(x,y,36,0.9,909);
+      if(h2(vI,vJ,910)<0.45){const c=vnoise((x-vDx)/700,(y-vDy)/700,901)<0.5?1:0;H=mix(H,nucl(vDx,vDy,6.5,1.25,c,1-c,px,1.9,0.15),det(px,2,5))}else H*=1-det(px,2,5)}
   }
   oE+=E;oH+=H;
 }
 function fat(x,y,px){
   let m=0.075,H=0.012;
-  if(px<30){voroB(x,y,84,0.9,11);const d=det(px,5,30),b=vB;
+  if(px<30){if(x!==fcPX||y!==fcPY)fatSeed(x,y);const d=det(px,5,30),b=fcB;
     m=mix(m,line(b,0.85,px),d);
-    if(px<4){const ang=h2(vI,vJ,12)*TAU,da=abs(wrapA(atan2(vDy,vDx)-ang));
-      H=1.9*aa((1-hyp((b-1.9)/1.5,da*vF/6.5))*1.5,px)*det(px,2,4)}
+    if(px<4){const ang=h2(fcI,fcJ,12)*TAU,da=abs(wrapA(atan2(fcDy,fcDx)-ang));
+      H=1.9*aa((1-hyp((b-1.9)/1.5,da*fcF/6.5))*1.5,px)*det(px,2,4)}
   }
   oE+=0.03+0.8*m;oH+=H;
 }
@@ -123,7 +123,9 @@ function bone(x,y,px,dep,ct,red){
 }
 function cartilage(x,y,px,dep){ // dep = um below the perichondrium
   gLab='Hyaline cartilage';
-  if(dep<45){gLab='Perichondrium';fibro(x,y,px,0.7,57);return}
+  let pw=0,pe=0,ph=0; // perichondrium: the surrounding collagen condenses and then merges into the matrix instead of stopping at a line
+  if(dep<72){pw=1-sstep(30,72,dep);const e0=oE,h0=oH;fibro(x,y,px,mix(0.5,0.76,sstep(-5,26,dep)),57);pe=oE-e0;ph=oH-h0;oE=e0;oH=h0;
+    if(pw>0.5)gLab='Perichondrium';if(pw>=1){oE+=pe;oH+=ph;return}}
   const zone=sstep(60,300,dep);let E=0.2+0.1*(1-zone),H=0.34+0.12*zone;
   if(px<30){const d=det(px,6,30);voro(x,y,36,0.85,58);
     const h=h2(vI,vJ,59),pair=h<0.42&&zone>0.4?1:0,a=h*17,ca=cos(a),sa=sin(a);
@@ -135,7 +137,7 @@ function cartilage(x,y,px,dep){ // dep = um below the perichondrium
       if(px<5){const cq=hyp((dx+0.6)/(ra*0.62),dy/(rb*0.62));const cc=aa((1-cq)*rb*0.6,px);E+=0.45*cc*lac;
         H+=nucl(dx+0.6,dy,mn(2.4,ra*0.4),mn(2.2,rb*0.42),1,0,px,2,0.3)*lac}}
   }
-  oE+=E;oH+=H;
+  oE+=mix(E,pe,pw);oH+=mix(H,ph,pw);
 }
 // blood vessel wall around a lumen shape; o.w = wall um, o.art = arterial
 function vessel(x,y,px,d,o){
@@ -181,23 +183,25 @@ function skin(x,y,px,dep,X,Y,acral,sh){
     gLab='Stratum spinosum';
     const fl=1+1.6*(1-t)*(1-t),v=(dep-sc)+1.6*(j-sc)*(1-(1-t)*(1-t)*(1-t))/3,w=det(px,2,7);
     voroB(s,v,10.5,0.85,214);
-    oE+=0.66-0.25*line(vB,0.45,px)*w;oH+=0.12+mix(0.32,nucl(vDx,vDy/fl,3,2.6/sqrt(fl),1,0,px,1.7,0.5),w);return}
+    const dsd=dep-vDy/fl;oE+=0.66-0.25*line(vB,0.45,px)*w;oH+=0.12+mix(0.32,dsd>sc+7.6&&dsd<j-11.2?nucl(vDx,vDy/fl,3,2.6/sqrt(fl),1,0,px,1.7,0.5):0,w);return}
   const dd=dep-j;
-  if(dd<110){gLab='Papillary dermis';
-    if(px<8){voro(x,y,75,0.9,221);if(h2(vI,vJ,222)<0.35&&vF<6){gLab='Capillary';if(vF>4.2){oE+=0.3;oH+=0.5}else oR+=rbcM(x,y,px,223,0.8)*1.4;return}}
-    fibro(x,y,px,0.46,216);return}
+  if(dd<110&&px<8){voro(x,y,75,0.9,221);if(h2(vI,vJ,222)<0.35&&vF<6){gLab='Capillary';if(vF>4.2){oE+=0.3;oH+=0.5}else oR+=rbcM(x,y,px,223,0.8)*1.4;return}}
   if(dep>1150&&px<30){voro(x,y,1700,0.9,217);
     if(h2(vI,vJ,218)<0.5&&vF<125){gLab='Eccrine sweat gland';voroB(x,y,34,0.8,220);const b=vB;
       if(b<1.3)oE+=0.4;else if(b>10.5)oE+=0.04;else{oE+=0.62;oH+=0.1+mix(0.3,ringN(atan2(vDy,vDx),vF,b,5.5,7,2.4,2.4,px,1.8,0.4,vI*31+vJ),det(px,1.5,5))}
       return}}
-  gLab='Reticular dermis';fibro(x,y,px,0.74,219);
+  gLab=dd<140?'Papillary dermis':'Reticular dermis';fibro(x,y,px,mix(0.46,0.74,sstep(50,260,dd)),219);
 }
 function bodyWall(x,y,px,dB){
-  const dep=-dB*1000,X=x/1000,Y=y/1000,ax=abs(X);
-  const acral=Y>1705||(ax>236&&Y>850&&Y<990);
-  const ft=regionFat(X,Y)*(0.8+0.4*vnoise(x/30000,y/30000,201)),sk=acral?3300:2300;
-  if(dep<sk){skin(x,y,px,dep,X,Y,acral);return}
-  if(dep<sk+ft){gOrg='Subcutis';fatLob(x,y,px);return}
+  const X=x/1000,Y=y/1000,ax=abs(X),acral=Y>1705||(ax>236&&Y>850&&Y<990);
+  wallLayers(x,y,px,-dB*1000,X,Y,acral,S.body,acral?3300:2300,regionFat(X,Y)*(0.8+0.4*vnoise(x/30000,y/30000,201)));
+}
+function wallLayers(x,y,px,dep,X,Y,acral,sh,sk,ft){ // dermis | subcutis | fascia | muscle; at both edges of the subcutis each fat cell is kept or dropped whole
+  const jz=sk+260*(vnoise(x/900,y/900,203)-0.5);
+  let fatH=dep>=jz&&dep<sk+ft;
+  if(px<30&&(abs(dep-jz)<75||abs(dep-sk-ft)<75)){fatSeed(x,y);const ds=-sdf(sh,fcX/1000,fcY/1000)*1000;fatH=ds>=sk+260*(vnoise(fcX/900,fcY/900,203)-0.5)&&ds<sk+ft}
+  if(fatH){gOrg='Subcutis';fatLob(x,y,px);return}
+  if(dep<sk+ft*0.5){skin(x,y,px,dep,X,Y,acral,sh);return}
   if(dep<sk+ft+110){gOrg='Deep fascia';gLab='Dense connective tissue';fibro(x,y,px,0.85,202);return}
   gOrg='Skeletal muscle';muscle(x,y,px,0,1);
 }

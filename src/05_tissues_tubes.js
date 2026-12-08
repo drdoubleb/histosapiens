@@ -20,14 +20,15 @@ function mucColon(t,gm,px,x,y,tm){
 function mucSmall(t,gm,px,x,y,tm){
   const Pv=174,kv=floor(t/Pv),hv=h2(kv,0,134),dxv=t-(kv+0.5)*Pv-(hv-0.5)*26,Hv=480+170*hv,wv=50;
   const cyv=gm>12?12:gm<-(Hv-wv)?-(Hv-wv):gm,dv=wv-hyp(dxv,gm-cyv),di=gm>dv?gm:dv;
-  const Pc=Pv/3,kc=floor(t/Pc),mid=((kc%3)+3)%3===1,hc=h2(kc,1,135),dxc=t-(kc+0.5)*Pc-(hc-0.5)*7,Dc=tm-70,rl=4.2;
-  let dcap=1e9;if(!mid){const cy=gm<-4?-4:gm>Dc-rl?Dc-rl:gm;dcap=hyp(dxc,gm-cy)-rl}
-  const inCr=dcap<di,dl=inCr?dcap:di;
+  const Pc=Pv/3,kc0=floor(t/Pc),Dc=tm-70,rl=4.2,cyc=gm<-4?-4:gm>Dc-rl?Dc-rl:gm;
+  let dcap=1e9,kc=kc0,dxc=0; // nearest crypt, looking one slot either side so a crypt is never clipped at the edge of its slot
+  for(let a=-1;a<=1;a++){const k=kc0+a;if(((k%3)+3)%3===1)continue;const dx=t-(k+0.5)*Pc-(h2(k,1,135)-0.5)*7,dd=hyp(dx,gm-cyc)-rl;if(dd<dcap){dcap=dd;kc=k;dxc=dx}}
+  const inCr=dcap<di,sm=mx(28-abs(dcap-di),0)/28,dl=mn(dcap,di)-sm*sm*7; // smooth union: the epithelium turns the corner into each crypt instead of meeting at a crease
   if(dl<0){gLab=inCr&&gm>0?'Crypt lumen':'Lumen';return}
   if(dl<23){
-    if(inCr){const q=gm+(dxc>0?4000:0)+kc*977.3;
-      if(gm>Dc-48){gLab='Paneth cell';colEpi(q,dl,23,px,7.5,0,kc,0.9);if(dl<13&&px<3)oR+=0.55*sstep(0.45,0.7,vnoise(x/1.2,y/1.2,136))*det(px,1,3);return}
-      gLab='Crypt of Lieberkühn';colEpi(q,dl,23,px,6.2,0.12,kc,0.55);return}
+    if(inCr){const q=gm+(dxc>0?4000:0)+kc*977.3,cw=6.6,c=floor(q/cw);
+      if(gm-(q-(c+0.5)*cw)>Dc-48+18*(h2(c,kc,137)-0.5)){gLab='Paneth cell';colEpi(q,dl,23,px,cw,0,kc,0.9);if(dl<13&&px<3)oR+=0.55*sstep(0.45,0.7,vnoise(x/1.2,y/1.2,136))*det(px,1,3);return} // Paneth or not is decided cell by cell
+      gLab='Crypt of Lieberkühn';colEpi(q,dl,23,px,cw,0.12,kc,0.55);return}
     gLab=gm<0?'Villus epithelium':'Surface epithelium';
     const q=gm<0?(cyv===gm?gm+(dxv>0?5000:0):atan2(dxv,-(gm-cyv))*wv+9000)+kv*913.7:t;
     colEpi(q,dl,23,px,6.4,0.14,kv+50,0.6);if(dl<1.7)oE+=0.3*det(px,0.5,2.5);return}
@@ -76,19 +77,15 @@ function mucResp(t,gm,px,x,y,tm){
     const c=floor(t/8.5),f=t-(c+0.5)*8.5;
     if(h2(c,5,149)<0.17){const m=aa((1-hyp(f/3.6,(gm-13)/9.5))*3.6,px);if(m>0.5){gLab='Goblet cell';oE+=0.06;oH+=0.09;return}}
     voro(t/0.62,gm-6,10.5,0.9,150);
-    oE+=0.55;oH+=0.06+mix(0.55,gm>8?nucl(vDx*0.62,vDy,2.1,3.6,1,0,px,1.85,0.35):0,det(px,1.5,6));return}
+    oE+=0.55;oH+=0.06+mix(0.55,gm-vDy>10.5&&gm-vDy<42?nucl(vDx*0.62,vDy,2.1,3.6,1,0,px,1.85,0.35):0,det(px,1.5,6));return}
   if(gm<51){gLab='Basement membrane';oE+=0.78;return}
-  gLab='Lamina propria';fibro(x,y,px,0.45,151);cellsN(x,y,px,16,0.25,2.3,1.9,0.2,152);
+  gLab='Lamina propria';fibro(x,y,px,0.45,151);cellsBand(t,gm,px,16,0.3,2.3,1.9,0.2,152,54,tm,110);
 }
-function glands(x,y,px){
-  voro(x,y,640,0.9,153);if(h2(vI,vJ,154)>0.6||vF>210)return false;
-  voroB(x,y,38,0.85,155);const b=vB,muc=h2(vI,vJ,156)<0.55,th=atan2(vDy,vDx),sd=vI*5+vJ,r=vF;
-  if(b<1){oE+=0.35;return true}
-  if(r<2.5){oE+=0.05;return true}
-  if(muc){gLab='Mucous gland';oE+=0.14*(1+0.5*(vnoise(x/2.2,y/2.2,157)-0.5));oH+=0.1+mix(0.2,ringN(th,r,b,2.6,7,1.3,3.2,px,1.9,0.2,sd),det(px,1.5,5))}
-  else{gLab='Serous gland';oE+=0.7;oH+=0.25+mix(0.25,ringN(th,r,b,5,7,2.4,2.4,px,1.8,0.4,sd),det(px,1.5,5))}
-  return true;
+function glands(x,y,px,thr){
+  if(px>=12){if(glandF(x,y)<thr)return false;gLab='Seromucous glands';oE+=0.42;oH+=0.3;return true}
+  if(!glandCell(x,y,thr))return false;glandDraw(x,y,px);return true;
 }
+// airway wall: distance outside the nearest C-shaped cartilage (s along the airway, zs below the mucosa)
 function submucosa(x,y,px){
   gLab='Submucosa';
   if(px<25){voro(x,y,520,0.9,158);const h=h2(vI,vJ,159),R=22+50*h2(vI,vJ,160);
@@ -118,6 +115,7 @@ function tube(x,y,px,d,o){
   if(g<-vil-fA-40){gLab='Lumen';return}
   const s=sarc(o.sh,x/1000,y/1000)*1000;let gm=g;
   if(fA){const ph=TAU*s/o.fP+2.4*vn1p(s/o.fP*0.5,o.fN/2,o.seed),f=fA*(0.5+0.5*sin(ph)),fd=fA*0.5*cos(ph)*TAU/o.fP;gm=(g+f)/sqrt(1+fd*fd)}
+  if(o.kind==='resp'&&g>52&&g<tm+tsm&&px<40&&respGland(x,y,px,o,tm,tsm,g,s))return;
   if(gm<tm&&g<tm+tsm*0.6){
     const c=gm<-vil?0:gm<0?0.45:1;
     if(px>=cut){gLab=c?'Mucosa':'Lumen';oH+=mH*c;oE+=mE*c;return}
@@ -128,9 +126,8 @@ function tube(x,y,px,d,o){
     if(o.kind==='resp'){const zs=g-tm,P=o.cP,kq=s/P,fs=(kq-floor(kq)-0.5)*P,hy=(tsm-420)/2,rr=380;
       const qx=abs(fs)-(P*0.36-rr),qy=abs(zs-(210+hy))-(hy-rr),dc=hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-rr;
       if(dc<0){cartilage(x,y,px,-dc);return}
-      gLab='Submucosa';if(px<40&&zs<200&&glands(x,y,px))return;
-      fibro(x,y,px,0.5,162);return}
-    if(sub&&px<60&&sub(x,y,px))return;
+      gLab='Submucosa';fibro(x,y,px,0.45+0.05*sstep(0,200,zs)*sstep(tsm,tsm-200,zs),162);return}
+    if(sub&&px<60){tbO=o;tbFA=fA;tbTm=tm;tbEnd=tm+tsm;if(sub(x,y,px))return}
     submucosa(x,y,px);return}
   if(g<tm+tsm+tmp){gLab='Muscularis propria';
     const gg=g-tm-tsm,mid=tmp*0.55;
@@ -141,4 +138,35 @@ function tube(x,y,px,d,o){
     if((gg<mid)!==o.axial)smusL(s,g,px);else smusX(x,y,px);
     return}
   gLab=o.sero?'Serosa':'Adventitia';fibro(x,y,px,0.45,165);if(o.sero&&tot-g<2.5)oH+=0.5;
+}
+// Seromucous glands. Lobules follow an irregular field rather than circles, and every acinus is kept or dropped whole from where its own
+// centre lies, so no acinus is sliced by the lobule's outline or by a neighbouring layer.
+let gaX=0,gaY=0,gaR=0,gaRb=0,gaDx=0,gaDy=0,gaI=0,gaJ=0;
+function glandF(x,y){return 0.72*vnoise(x/360,y/360,153)+0.28*vnoise(x/120,y/120,154)}
+function glandCell(x,y,thr){ // is (x,y) inside a rounded acinus of a gland lobule (field above thr)? leaves the acinus centre in (gaX,gaY)
+  if(glandF(x,y)<thr-0.1)return false;
+  voroB(x,y,38,0.8,155);const inr=cellInr(vI,vJ,38,0.8,155),ov=mx(0,vF-inr);gaRb=vB-0.6*ov*ov/inr;
+  if(gaRb<1.3)return false;
+  gaX=x-vDx;gaY=y-vDy;gaR=vF;gaDx=vDx;gaDy=vDy;gaI=vI;gaJ=vJ;
+  return glandF(gaX,gaY)>=thr;
+}
+function glandDraw(x,y,px){
+  const th=atan2(gaDy,gaDx),sd=gaI*5+gaJ,r=gaR,rim=0.25*sstep(3.2,1.3,gaRb)*det(px,0.6,3);
+  if(r<2.5){gLab='Gland lumen';oE+=0.05;return}
+  if(h2(gaI,gaJ,156)<0.25+0.6*vnoise(gaX/170,gaY/170,158)){gLab='Mucous gland';oE+=0.14*(1+0.5*(vnoise(x/2.2,y/2.2,157)-0.5))+rim;oH+=0.1+mix(0.2,ringN(th,r,gaRb,2.6,7,1.3,3.2,px,1.9,0.2,sd),det(px,1.5,5))}
+  else{gLab='Serous gland';oE+=0.7;oH+=0.25+mix(0.25,ringN(th,r,gaRb,5,7,2.4,2.4,px,1.8,0.4,sd),det(px,1.5,5))}
+}
+function respCartD(s,zs,P,tsm){const kq=s/P,fs=(kq-floor(kq)-0.5)*P,hy=(tsm-420)/2,rr=380,qx=abs(fs)-(P*0.36-rr),qy=abs(zs-(210+hy))-(hy-rr);return hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-rr}
+function respGland(x,y,px,o,tm,tsm,g,s){ // glands of the tracheal wall: from the deep lamina propria through the submucosa, and out between the cartilages
+  if(px>=12){if(glandF(x,y)<0.5||g<tm-50||g>tm+tsm-60||respCartD(s,g-tm,o.cP,tsm)<35)return false;gLab='Seromucous glands';oE+=0.42;oH+=0.3;return true}
+  if(!glandCell(x,y,0.5))return false;
+  const gs=sdf(o.sh,gaX/1000,gaY/1000)*1000;
+  if(gs<tm-75||gs>tm+tsm-45)return false;
+  if(gs>tm+110&&respCartD(sarc(o.sh,gaX/1000,gaY/1000)*1000,gs-tm,o.cP,tsm)<30)return false;
+  glandDraw(x,y,px);return true;
+}
+let tdG=0,tdGm=0,tbO=null,tbFA=0,tbTm=0,tbEnd=0;
+function tubeDepth(o,x,y,fA){ // depth of any point below the lumen surface of a tube (tdG) and below its folded mucosal surface (tdGm)
+  const g=sdf(o.sh,x/1000,y/1000)*1000;tdG=g;tdGm=g;
+  if(fA){const s=sarc(o.sh,x/1000,y/1000)*1000,ph=TAU*s/o.fP+2.4*vn1p(s/o.fP*0.5,o.fN/2,o.seed),f=fA*(0.5+0.5*sin(ph)),fd=fA*0.5*cos(ph)*TAU/o.fP;tdGm=(g+f)/sqrt(1+fd*fd)}
 }

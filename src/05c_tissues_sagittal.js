@@ -85,8 +85,12 @@ function pituitary(x,y,px,d,o){
 }
 function tongue(x,y,px){
   const w2=abs(vnoise(x/520,y/520,472)-0.5);
-  if(w2<0.03&&px<80){if(vnoise(x/200,y/200,473)>0.5){gLab='Adipose tissue';fat(x,y,px)}else{gLab='Connective tissue septum';fibro(x,y,px,0.5,474)}return}
-  if(px<40&&vnoise(x/3000,y/3000,475)>0.64&&glands(x,y,px))return;
+  if(px<30){fatSeed(x,y);if(abs(vnoise(fcX/520,fcY/520,472)-0.5)<0.045&&vnoise(fcX/200,fcY/200,473)>0.5){gLab='Adipose tissue';fat(x,y,px);return}} // fat in the septa, whole cells only
+  else if(w2<0.03&&px<80&&vnoise(x/200,y/200,473)>0.5){gLab='Adipose tissue';fat(x,y,px);return}
+  if(px<40){ // minor salivary glands among the muscle
+    if(px>=12){if(vnoise(x/3000,y/3000,475)>0.64&&glands(x,y,px,0.62))return}
+    else if(glandCell(x,y,0.62)&&vnoise(gaX/3000,gaY/3000,475)>0.64){glandDraw(x,y,px);return}}
+  if(w2<0.03&&px<80){gLab='Connective tissue septum';fibro(x,y,px,0.5,474);return}
   const w=vnoise(x/1300,y/1300,471);
   if(w<0.36)muscle(x,y,px,0,1);else if(w<0.68)muscle(x,y,px,1,0);else muscleX(x,y,px);
 }
@@ -102,22 +106,37 @@ function tooth(x,y,px,d,o){
   gLab='Dentin';
   oE+=0.9*(1+0.14*sin(al*1000*TAU/4.6+2.5*sin(ac*5))*det(px,0.6,2.2)+0.04*sin(aa2*1000/21));oH+=0.07+0.1*sstep(0.12,0,aa2-pw);
 }
+function lobO(x,y){return 0.7+0.4*vnoise(x/300,y/300,498)+0.2*vnoise(x/105,y/105,503)} // irregular outline of a breast lobule, as a multiple of its nominal radius
 function breast(x,y,px){
   gOrg='Breast';
-  if(px<700){voro(x,y,4200,0.9,492);const h=h2(vI,vJ,493),R=420+520*h2(vI,vJ,494);
-    if(h<0.62&&vF<R){
-      if(px>35){gLab='Lobule';oE+=0.4;oH+=0.4;return}
-      voroB(x,y,64,0.85,495);const th=atan2(vDy,vDx),r=vF,inr=cellInr(vI,vJ,64,0.85,495),sd=vI*5+vJ,R2=inr*0.66;
-      if(r<R2){if(r<R2-11){gLab='Acinar lumen';oE+=0.06+(h2(vI,vJ,496)<0.3?0.35:0);return}
+  // kind 1: a lobule with an irregular outline (lob = distance inside it, um). kind 2: a lactiferous duct.
+  let kind=0,lob=-1e9,Lx=0,Ly=0,LF=1,R=0,dRl=0,dsd=0;
+  if(px<700){voro(x,y,4200,0.9,492);const hL=h2(vI,vJ,493),lim=cellInr(vI,vJ,4200,0.9,492);Lx=vDx;Ly=vDy;LF=vF||1e-3;
+    if(hL<0.62){kind=1;R=mn(420+520*h2(vI,vJ,494),lim*0.66);lob=R*lobO(x,y)-LF}
+    else if(hL>0.84&&lim>260){kind=2;dRl=70+50*h2(vI,vJ,498);dsd=vI*3+vJ}}
+  if(kind===2&&LF<dRl+14){
+    if(LF<dRl){gLab='Duct lumen';oE+=0.05;return}
+    gLab='Lactiferous duct';oE+=0.5;oH+=0.06+mix(0.4,ringN(atan2(Ly,Lx),LF,LF-dRl,7,Math.round(TAU*dRl/6.5),2.8,2.3,px,1.8,0.4,dsd),det(px,1.5,5));return}
+  if(kind===1){
+    if(px>35){if(lob>0){gLab='Lobule';oE+=0.4;oH+=0.4;return}}
+    else if(lob>-70){ // acini: one belongs to the lobule if its own centre is inside the outline, so none is cut by the lobule's edge
+      voroB(x,y,64,0.75,495);const r=vF,ax=vDx,ay=vDy,ai=vI,aj=vJ,R2=cellInr(ai,aj,64,0.75,495)*(0.6+0.22*h2(ai,aj,502));
+      if(r<R2&&R*lobO(x-ax,y-ay)-hyp(Lx-ax,Ly-ay)>R2+10){const th=atan2(ay,ax),sd=ai*5+aj;
+        if(r<R2-11){gLab='Acinar lumen';oE+=0.06+(h2(ai,aj,496)<0.3?0.35:0);return}
         gLab='Acinus';oE+=0.5;
-        oH+=0.06+mix(0.4,mx(ringN(th,r,-r,-(R2-6.5),Math.max(6,Math.round(TAU*R2/6.5)),2.6,2.4,px,1.8,0.4,sd),ringN(th,r,-r,-(R2-1.6),Math.max(5,Math.round(TAU*R2/11)),1,3.2,px,2,0.2,sd+3)),det(px,1.5,5));return}
-      gLab='Intralobular stroma';oE+=0.22;cellsN(x,y,px,14,0.3,2.3,1.8,0.3,497);return}
-    if(h>0.84&&vF<190){const r=vF,th=atan2(vDy,vDx),Rl=70+50*h2(vI,vJ,498);
-      if(r<Rl){gLab='Duct lumen';oE+=0.05;return}
-      if(r<Rl+14){gLab='Lactiferous duct';oE+=0.5;oH+=0.06+mix(0.4,ringN(th,r,r-Rl,7,Math.round(TAU*Rl/6.5),2.8,2.3,px,1.8,0.4,vI*3+vJ),det(px,1.5,5));return}
-      gLab='Periductal stroma';fibro(x,y,px,0.6,499);return}}
-  if(vnoise(x/2600,y/2600,491)>0.5){gLab='Fibrous stroma';fibro(x,y,px,0.55,500);return}
-  fatLob(x,y,px);
+        oH+=0.06+mix(0.4,mx(ringN(th,r,-r,-(R2-6.5),Math.max(6,Math.round(TAU*R2/6.5)),2.6,2.4,px,1.8,0.4,sd),ringN(th,r,-r,-(R2-1.6),Math.max(5,Math.round(TAU*R2/11)),1,3.2,px,2,0.2,sd+3)),det(px,1.5,5));return}}}
+  // fat or collagen is decided once per fat cell, from where the cell's centre lies, so adipocytes meet the stroma whole
+  if(!(kind===1&&lob>-40)){let fx=x,fy=y;if(px<30){fatSeed(x,y);fx=fcX;fy=fcY}
+    let isFat=vnoise(fx/2600,fy/2600,491)<=0.5;
+    if(isFat&&kind===1)isFat=R*lobO(fx,fy)-hyp(Lx-x+fx,Ly-y+fy)<-115;
+    if(isFat&&kind===2)isFat=hyp(Lx-x+fx,Ly-y+fy)>dRl+135;
+    if(isFat){fatLob(x,y,px);return}}
+  // stroma: one sheet of collagen, dense between lobules, denser still in a collar around each lobule and duct, loose and cellular inside the lobule
+  let amt=0.56;gLab='Fibrous stroma';
+  if(kind===1){amt=mix(mix(0.56,0.66,sstep(-170,-50,lob)),0.25,sstep(-45,25,lob));if(lob>-10)gLab='Intralobular stroma'}
+  else if(kind===2){amt=mix(0.66,0.56,sstep(dRl+60,dRl+210,LF));if(LF<dRl+110)gLab='Periductal stroma'}
+  fibro(x,y,px,amt,500);
+  if(kind===1&&lob>-60)cellsG(x,y,px,14,0.3,2.3,1.8,0.3,497,lob,-Lx/LF,-Ly/LF,-45,25);
 }
 function cavernous(x,y,px,lab){ // erectile tissue: blood sinuses between trabeculae
   gLab=lab;
@@ -153,8 +172,11 @@ function mucEndocx(t,gm,px,x,y,tm){ // endocervix: clefts lined by tall mucinous
   gLab='Cervical stroma';fibro(x,y,px,0.62,523);
 }
 function brunner(x,y,px){ // mucous glands of the duodenal submucosa
-  voroB(x,y,38,0.85,531);const b=vB,th=atan2(vDy,vDx),sd=vI*5+vJ,r=vF;gLab='Brunner glands';
-  if(b<1){oE+=0.35;return true}if(r<2.5){oE+=0.05;return true}
+  if(px>=20){gLab='Brunner glands';oE+=0.2;oH+=0.25;return true}
+  voroB(x,y,38,0.8,531);const th=atan2(vDy,vDx),sd=vI*5+vJ,r=vF,inr=cellInr(vI,vJ,38,0.8,531),ov=mx(0,r-inr),b=vB-0.6*ov*ov/inr,dx=vDx,dy=vDy;
+  if(b<1.2)return false;
+  tubeDepth(tbO,x-dx,y-dy,tbFA);if(tdGm<tbTm+24||tdG>tbEnd-24)return false;   // an acinus belongs to the submucosa only if its own centre does
+  gLab='Brunner glands';if(r<2.5){oE+=0.05;return true}
   oE+=0.14*(1+0.5*(vnoise(x/2.2,y/2.2,532)-0.5));oH+=0.08+mix(0.2,ringN(th,r,b,2.6,7,1.3,3.2,px,1.9,0.2,sd),det(px,1.5,5));return true;
 }
 function turbinate(x,y,px,d,o){ // respiratory mucosa over a venous plexus and a thin bony core
@@ -172,7 +194,7 @@ function eye(x,y,px,d,o){
   const lx=x/1000-o.cx,ly=y/1000-o.cy,ax=-lx,r=hyp(lx,ly),at=abs(atan2(ly,ax)),um=-d*1000; // ax: mm anterior of the centre; um: depth below the outer surface
   if(at<0.72){ // cornea
     if(um<560){gOrg='Eye · cornea';
-      if(um<52){gLab='Corneal epithelium';oE+=0.55;oH+=0.1;cellsN(x,y,px,8,0.85,2.5,1.8,0.3,551);return}
+      if(um<52){gLab='Corneal epithelium';oE+=0.55;oH+=0.1;cellsBand(atan2(ly,ax)*(r*1000+um),um,px,8,0.85,2.5,1.8,0.3,551,1.5,52,0);return}
       if(um<64){gLab="Bowman's layer";oE+=0.7;return}
       if(um>545){gLab='Corneal endothelium';oE+=0.5;oH+=0.6;return}
       if(um>533){gLab="Descemet's membrane";oE+=0.85;return}
@@ -202,13 +224,16 @@ function eye(x,y,px,d,o){
   if(um<1250){gOrg='Eye · retina';const v=1250-um; // um from the inner surface
     if(at>PI-0.13){gOrg='Eye · optic disc';gLab='Optic nerve fibres';axons(x,y,px);return}
     if(v>235){gLab='Retinal pigment epithelium';oE+=0.45;oY+=0.9;oK+=0.5;return}
-    if(v>185){gLab='Photoreceptor segments';oE+=0.4*(1+0.25*sin((atan2(ly,ax)*r*1000)*TAU/2.2)*det(px,0.5,1.6));return}
-    if(v>135){gLab='Outer nuclear layer';oE+=0.25;cellsN(x,y,px,5.6,0.95,2.3,2.2,0.05,561);return}
-    if(v>120){gLab='Outer plexiform layer';oE+=0.4;return}
-    if(v>85){gLab='Inner nuclear layer';oE+=0.25;cellsN(x,y,px,6.4,0.9,2.5,2,0.15,562);return}
-    if(v>45){gLab='Inner plexiform layer';oE+=0.42*(1+0.1*(vnoise(x/3,y/3,563)-0.5)*det(px,0.6,3));return}
-    if(v>24){gLab='Ganglion cell layer';oE+=0.36;cellsN(x,y,px,17,0.6,4,1.2,0.9,564);return}
-    gLab='Nerve fibre layer';oE+=0.36*(1+0.2*(vnoise((atan2(ly,ax)*r*1000)/30,v/4,565)-0.5)*det(px,1,6));return}
+    // the layers share one eosin profile that eases from each into the next, and a nucleus is drawn only where it fits whole inside its own layer
+    const t=atan2(ly,ax)*(r*1000-v); // distance along the retina, measured at its inner surface so the layers are not sheared
+    let E=0.36*(1+0.2*(vnoise(t/30,v/4,565)-0.5)*det(px,1,6));
+    E=mix(E,0.36,sstep(22,26,v));E=mix(E,0.42*(1+0.1*(vnoise(x/3,y/3,563)-0.5)*det(px,0.6,3)),sstep(43,47,v));E=mix(E,0.25,sstep(83,87,v));
+    E=mix(E,0.4,sstep(118,122,v));E=mix(E,0.25,sstep(133,137,v));E=mix(E,0.4*(1+0.25*sin(t*TAU/2.2)*det(px,0.5,1.6)),sstep(183,187,v));oE+=E;
+    gLab=v>185?'Photoreceptor segments':v>135?'Outer nuclear layer':v>120?'Outer plexiform layer':v>85?'Inner nuclear layer':v>45?'Inner plexiform layer':v>24?'Ganglion cell layer':'Nerve fibre layer';
+    if(v>129&&v<191)cellsBand(t,v,px,5.6,0.95,2.3,2.2,0.05,561,135,185,0);
+    else if(v>79&&v<126)cellsBand(t,v,px,6.4,0.9,2.5,2,0.15,562,85,120,0);
+    else if(v>18&&v<51)cellsBand(t,v,px,17,0.6,4,1.2,0.9,564,24,45,0);
+    return}
   gOrg='Eye';gLab='Vitreous body';oE+=0.03+0.02*vnoise(x/900,y/900,566);
 }
 function penisBody(x,y,px,a){ // inside the skin of the penis: coordinates along and across its axis
@@ -238,12 +263,7 @@ function breastWall(x,y,px,dS,a){
   breast(x,y,px);
 }
 function sagWall(x,y,px,dB){
-  const dep=-dB*1000,X=x/1000,Y=y/1000;
-  let ft=X>30?7000:6500;ft=mix(1700,ft,sstep(215,300,Y));if(Y>895)ft=5500;
-  ft*=0.8+0.4*vnoise(x/30000,y/30000,541);
-  if(dep<2300){skin(x,y,px,dep,X,Y,false,PL[1].body);return}
-  if(dep<2300+ft){gOrg='Subcutis';fatLob(x,y,px);return}
-  if(dep<2410+ft){gOrg='Deep fascia';gLab='Dense connective tissue';fibro(x,y,px,0.85,542);return}
-  gOrg='Skeletal muscle';muscle(x,y,px,0,1);
+  const X=x/1000,Y=y/1000;let ft=X>30?7000:6500;ft=mix(1700,ft,sstep(215,300,Y));if(Y>895)ft=5500;
+  wallLayers(x,y,px,-dB*1000,X,Y,false,PL[1].body,2300,ft*(0.8+0.4*vnoise(x/30000,y/30000,541)));
 }
 function mucSquam(t,gm,px,x,y,tm){mucEso(t,gm,px,x,y,1e9)} // squamous mucosa without a muscularis mucosae
