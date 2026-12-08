@@ -16,8 +16,8 @@ function muscleX(x,y,px){ // skeletal muscle cut across
     if(px<6){const ang=h2(vI,vJ,479)*TAU,da=abs(wrapA(atan2(vDy,vDx)-ang));H=mix(H,1.8*aa((1-hyp((vB-2.6)/1.5,da*vF/3.2))*1.5,px),det(px,2.5,6))}}
   oE+=E;oH+=H;
 }
-function canal(x,y,px,s,n,o,v){
-  const an=abs(n),cw=v.cw;gOrg='Spinal canal';
+function canal(x,y,px,s,n,o,cw){
+  const an=abs(n);gOrg='Spinal canal';
   if(an>cw-1.1||s>o.sDura){gLab='Epidural fat';fat(x,y,px);return}
   if(an>cw-1.5){gLab='Dura mater';fibro(x,y,px,0.85,451);return}
   const rc=o.cordR(s);
@@ -30,16 +30,19 @@ function canal(x,y,px,s,n,o,v){
     if(f<0.62&&abs(f-0.31)<0.31-0.06){gOrg='Cauda equina';gLab='Nerve root';axons(s*1000,n*1000,px);return}}
   csf(x,y,px);
 }
+function spLerp(T,iv,s,key){ // a per-vertebra quantity read smoothly along the column: interpolated between the centres of neighbouring vertebrae
+  const v=T.v[iv],j=s<v.sc?iv-1:iv+1;if(j<0||j>=T.v.length)return v[key];const u=T.v[j];return mix(v[key],u[key],(s-v.sc)/(u.sc-v.sc));
+}
 function spine(x,y,px,d,o){
   if(!curveAt(o.cv,x/1000,y/1000))return false;
   const s=cvS,n=cvN,T=o.tab;
   if(s<=0.02||s>=o.cv.L-0.02)return false;
-  const iv=T.idx[(s*2)|0],v=T.v[iv],cw=v.cw;
-  if(abs(n)<cw){canal(x,y,px,s,n,o,v);return}
+  const iv=T.idx[(s*2)|0],v=T.v[iv],cw=spLerp(T,iv,s,'cw'); // the canal widens and narrows gradually, not vertebra by vertebra
+  if(abs(n)<cw){canal(x,y,px,s,n,o,cw);return}
   const sl=s-v.s0,hv=v.h;
   if(n<0){const a=-n-cw;
     if(a<0.8){gOrg='Vertebral column';gLab='Posterior longitudinal ligament';fibro(x,y,px,0.8,441);return}
-    const A=v.A,b=a-0.8;
+    const A=sl<hv||!v.hd||iv+1>=T.v.length?v.A:mix(v.A,T.v[iv+1].A,(sl-hv)/v.hd),b=a-0.8; // a disc tapers from the depth of one body to the next
     if(b<A){
       if(sl<hv){const qx=abs(sl-hv/2)-(hv/2-2.5),qy=abs(b-A/2)-(A/2-2.5),dd=hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-2.5;
         if(dd<0){gOrg=v.name+' vertebral body';
@@ -57,12 +60,12 @@ function spine(x,y,px,d,o){
   if(p<4.5){
     if(sl>hv*0.12&&sl<hv*0.9&&v.sp>0){gOrg=v.name+' lamina';bone(x,y,px,mn(p,4.5-p)+0.05,0.6,0.85);return}
     gOrg='Vertebral column';gLab='Ligamentum flavum';fibro(x,y,px,0.72,444);oY+=0.08;return}
-  const q=p-4.5;
+  const q=p-4.5,env=spLerp(T,iv,s,'spMax')*sstep(0,16,s); // how far back the ligaments between the spinous processes reach: smooth along the column, tapering towards the skull
   for(let k=iv;k>=iv-1&&k>=0;k--){const c=T.v[k];if(q>=c.sp)continue;
     const hs=c.st*0.5*(1-0.3*q/c.sp),ds=abs(s-c.s0-(c.h*0.55+q*c.sl)),dd=mn(hs-ds,c.sp-q);
     if(dd>0){gOrg=c.name+' spinous process';bone(x,y,px,dd+0.05,0.7,0.8);return}}
-  if(q<v.spMax){gOrg='Vertebral column';gLab='Interspinous ligament';fibro(x,y,px,0.7,445);return}
-  if(q<v.spMax+1.3){gOrg='Vertebral column';gLab='Supraspinous ligament';fibro(x,y,px,0.85,446);return}
+  if(q<env){gOrg='Vertebral column';gLab='Interspinous ligament';fibro(x,y,px,0.7,445);return}
+  if(q<env+1.3){gOrg='Vertebral column';gLab='Supraspinous ligament';fibro(x,y,px,0.85,446);return}
   return false;
 }
 function pituitary(x,y,px,d,o){
