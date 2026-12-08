@@ -73,15 +73,15 @@ function voro3(x,y,size,jit,seed){
   vF=sqrt(a)*size;vF2=sqrt(b)*size;vF3=sqrt(c)*size;vDx=-bx*size;vDy=-by*size;vI=bi;vJ=bj;return vF;
 }
 // inradius of a Voronoi cell (distance from its seed to the nearest border), memoised
-let ciI=1e9,ciJ=1e9,ciS=-1,ciZ=0,ciV=0;
-function cellInr(i,j,size,jit,seed){
-  if(i===ciI&&j===ciJ&&seed===ciS&&size===ciZ)return ciV;
+const ciI=new Float64Array(8).fill(1e9),ciJ=new Float64Array(8),ciS=new Float64Array(8).fill(-1),ciZ=new Float64Array(8),ciV=new Float64Array(8);
+function cellInr(i,j,size,jit,seed){ // inradius of a Voronoi cell (distance from its seed to the nearest border); small cache, one slot per lattice
+  const k=(seed^(seed>>2))&7;
+  if(ciI[k]===i&&ciJ[k]===j&&ciS[k]===seed&&ciZ[k]===size)return ciV[k];
   const h0=hi(i,j,seed),sx=((h0&65535)/65536-0.5)*jit,sy=((h0>>>16)/65536-0.5)*jit;let m=1e9;
   for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){if(a===0&&b===0)continue;const h=hi(i+a,j+b,seed);
     const dx=a+((h&65535)/65536-0.5)*jit-sx,dy=b+((h>>>16)/65536-0.5)*jit-sy,d=dx*dx+dy*dy;if(d<m)m=d}
-  ciI=i;ciJ=j;ciS=seed;ciZ=size;ciV=0.5*sqrt(m)*size;return ciV;
+  ciI[k]=i;ciJ[k]=j;ciS[k]=seed;ciZ[k]=size;return ciV[k]=0.5*sqrt(m)*size;
 }
-
 // ----- nuclei -----
 // (dx,dy) offset from centre, semi-axes a,b with a-axis along (ca,sa); dens = haematoxylin, ves 0 dense..1 vesicular
 let nM=0;
@@ -105,8 +105,9 @@ function ringN(th,r,b,bm,n,a,bb,px,dens,ves,seed){
 function cellsN(x,y,px,size,occ,r,dens,ves,seed){
   const mean=occ*PI*r*r/(size*size)*dens*(1-0.5*ves)*0.95,w=det(px,r*0.6,r*2.4);
   if(w<=0){oH+=mean;return}
-  voro(x,y,size,0.9,seed);let h=0;
+  voro2(x,y,size,0.9,seed);let h=0;
   if(h2(vI,vJ,seed+1)<occ){const rr=r*(0.85+0.3*h2(vI,vJ,seed+2));h=nucl(vDx,vDy,rr,rr*0.88,1,0,px,dens,ves)}
+  if(vF2<r*1.2+px&&h2(wI,wJ,seed+1)<occ){const rr=r*(0.85+0.3*h2(wI,wJ,seed+2));h=mx(h,nucl(wDx,wDy,rr,rr*0.88,1,0,px,dens,ves))}
   oH+=mix(mean,h,w);
 }
 // red cell coverage at a point (biconcave shading folded in)
@@ -118,4 +119,42 @@ function rbcOn(x,y,px,b,nx,ny,w,seed,occ,rad){
   rad=rad||3.3;voro(x,y,7.6,0.95,seed);if(h2(vI,vJ,seed+1)>occ)return 0;
   if(abs(b+vDx*nx+vDy*ny)>w)return 0;
   const m=aa(rad-vF,px);return m<=0?0:m*(0.7+0.3*sstep(0.1,0.78,vF/rad));
+}
+// ----- keeping cells whole at the edge of a tissue -----
+// A boundary drawn per pixel slices through whatever cell lies on it. These helpers decide per cell instead, by where its own centre is.
+let fcX=0,fcY=0,fcPX=NaN,fcPY=NaN,fcB=0,fcF=0,fcDx=0,fcDy=0,fcI=0,fcJ=0;
+function fatSeed(x,y){voroB(x,y,84,0.9,11);fcPX=x;fcPY=y;fcB=vB;fcF=vF;fcDx=vDx;fcDy=vDy;fcI=vI;fcJ=vJ;fcX=x-vDx;fcY=y-vDy} // the fat cell at (x,y): its centre (fcX,fcY) and the pixel's place in it
+// scattered nuclei whose density follows a field v with gradient (gx,gy): each nucleus is kept or dropped whole, from the field value at its own centre
+// scattered nuclei in layer coordinates (t along, g depth): a nucleus is drawn only if its own centre lies in [g0,g1]; density tapers over `fade` um towards g1
+function cellsBand(t,g,px,size,occ,r,dens,ves,seed,g0,g1,fade){ // scattered nuclei in layer coordinates (t along, g depth): one is drawn only if it fits whole between g0 and g1; density tapers over `fade` um towards g1
+  const w=det(px,r*0.6,r*2.4),mean=g>g0&&g<g1?occ*(fade?1-sstep(g1-fade,g1,g):1)*PI*r*r/(size*size)*dens*(1-0.5*ves)*0.95:0;
+  if(w<=0){oH+=mean;return}
+  voro2(t,g,size,0.9,seed);const in0=g0+r*1.12,in1=g1-r*1.12;let h=0,gs=g-vDy;
+  if(gs>in0&&gs<in1&&h2(vI,vJ,seed+1)<occ*(fade?1-sstep(g1-fade,g1,gs):1)){const rr=r*(0.85+0.3*h2(vI,vJ,seed+2));h=nucl(vDx,vDy,rr,rr*0.88,1,0,px,dens,ves)}
+  gs=g-wDy;
+  if(vF2<r*1.2+px&&gs>in0&&gs<in1&&h2(wI,wJ,seed+1)<occ*(fade?1-sstep(g1-fade,g1,gs):1)){const rr=r*(0.85+0.3*h2(wI,wJ,seed+2));h=mx(h,nucl(wDx,wDy,rr,rr*0.88,1,0,px,dens,ves))}
+  oH+=mix(mean,h,w);
+}
+// nearest two seeds: (vDx,vDy,vI,vJ,vF) and (wDx,wDy,wI,wJ,vF2). Lets a nucleus that pokes over its own cell border be completed from the far side.
+let wDx=0,wDy=0,wI=0,wJ=0;
+function voro2(x,y,size,jit,seed){
+  const qx=x/size,qy=y/size,ix=floor(qx),iy=floor(qy),fx=qx-ix,fy=qy-iy;
+  let a=1e9,b=1e9,ax=0,ay=0,ai=0,aj=0,bx=0,by=0,bi=0,bj=0;
+  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
+    const h=hi(ix+i,iy+j,seed);
+    const cx=i+0.5+((h&65535)/65536-0.5)*jit-fx,cy=j+0.5+((h>>>16)/65536-0.5)*jit-fy;
+    const d=cx*cx+cy*cy;
+    if(d<a){b=a;bx=ax;by=ay;bi=ai;bj=aj;a=d;ax=cx;ay=cy;ai=ix+i;aj=iy+j}else if(d<b){b=d;bx=cx;by=cy;bi=ix+i;bj=iy+j}
+  }
+  vF=sqrt(a)*size;vF2=sqrt(b)*size;vDx=-ax*size;vDy=-ay*size;vI=ai;vJ=aj;wDx=-bx*size;wDy=-by*size;wI=bi;wJ=bj;return vF;
+}
+// a round nucleus of nominal radius r for cell (i,j) of a lattice, shrunk a little where the neighbouring cell is very close
+function nucFit(i,j,size,jit,seed,r){const q=cellInr(i,j,size,jit,seed)/(r*0.9);return r*(q<0.72?0.72:q>1?1:q)}
+function cellsG(x,y,px,size,occ,r,dens,ves,seed,v,gx,gy,a0,a1){
+  const mean=occ*sstep(a0,a1,v)*PI*r*r/(size*size)*dens*(1-0.5*ves)*0.95,w=det(px,r*0.6,r*2.4);
+  if(w<=0){oH+=mean;return}
+  voro2(x,y,size,0.9,seed);let h=0;
+  if(h2(vI,vJ,seed+1)<occ*sstep(a0,a1,v-(gx*vDx+gy*vDy))){const rr=r*(0.85+0.3*h2(vI,vJ,seed+2));h=nucl(vDx,vDy,rr,rr*0.88,1,0,px,dens,ves)}
+  if(vF2<r*1.2+px&&h2(wI,wJ,seed+1)<occ*sstep(a0,a1,v-(gx*wDx+gy*wDy))){const rr=r*(0.85+0.3*h2(wI,wJ,seed+2));h=mx(h,nucl(wDx,wDy,rr,rr*0.88,1,0,px,dens,ves))}
+  oH+=mix(mean,h,w);
 }

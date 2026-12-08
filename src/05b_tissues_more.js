@@ -81,20 +81,24 @@ function testis(x,y,px,d){
   gLab='Seminiferous tubules';
   if(px>90){oE+=0.42;oH+=0.5;return}
   voroB(x,y,205,0.8,332);
-  const b=vB,r=vF||1e-3,ux=vDx/r,uy=vDy/r,inr=cellInr(vI,vJ,205,0.8,332),ov=mx(0,r-inr),rb=b-0.7*ov*ov/inr,wl=det(px,25,90);
-  let E=0.38,H=0;
-  if(rb<4){gLab='Interstitium';E=0.28;H=0.03;
-    if(px<12&&b>=5){voro(x,y,13,0.9,333);if(h2(vI,vJ,334)<0.62){gLab='Leydig cell';const c=aa(6.2-vF,px);E=mix(E,0.9,c);H+=nucl(vDx,vDy,2.7,2.6,1,0,px,1.6,0.75)}}
-    else if(rb>2){gLab='Peritubular myoid layer';E=0.65}}
-  else{const g=rb-4,te=mn(64,inr*0.62);
-    if(g>te){gLab='Tubule lumen';E=0.08+0.22*vnoise((x*ux+y*uy)/9,(x*uy-y*ux)/2.5,335)*sstep(te+28,te,g);H=0.02}
-    else if(px<14){const f=g/te;voro(x,y,8.6,0.9,336);const c=h2(vI,vJ,337);E=0.4;
-      if(f<0.2){if(c<0.3){gLab='Sertoli cell';H=nucl(vDx,vDy,3.7,2.7,ux,uy,px,0.95,1)}else if(c<0.9){gLab='Spermatogonium';H=nucl(vDx,vDy,2.9,2.8,1,0,px,2,0.2)}}
-      else if(f<0.55){gLab='Primary spermatocyte';if(c<0.84)H=nucl(vDx,vDy,3.8,3.7,1,0,px,1.5,0.25)}
-      else if(f<0.84){gLab='Round spermatids';E=0.36;if(c<0.92)H=nucl(vDx,vDy,2.2,2.2,1,0,px,1.9,0.3)}
-      else{gLab='Elongating spermatids';E=0.3;H=nucl(vDx,vDy,2.7,0.75,ux,uy,px,2.4,0)}
-      H=mix(0.5,H,det(px,3,14))}
-    else H=0.5}
+  const b=vB,r=vF||1e-3,ux=vDx/r,uy=vDy/r,inr=cellInr(vI,vJ,205,0.8,332),ov=mx(0,r-inr),k=1.4*ov/inr,rb=b-0.7*ov*ov/inr,wl=det(px,25,90);
+  const gx=-vNx-k*ux,gy=-vNy-k*uy;                 // gradient of rb: lets us read the depth at a cell's centre from the depth at this pixel
+  const te=mn(64,inr*0.62),g=rb-4;let E,H=0;
+  if(rb<4){ // interstitium, with Leydig cells as whole polygonal cells in the gaps where three tubules meet
+    gLab='Interstitium';E=0.28;H=0.03;
+    if(rb>2.2){gLab='Peritubular myoid layer';E=0.62}
+    else if(px<12){voroB(x,y,13.5,0.8,333);const lb=vB,lx=vDx,ly=vDy,li=vI,lj=vJ;
+      if(vnoise((x-lx)/48,(y-ly)/48,334)>0.52&&semRb(x-lx,y-ly)<-0.8){gLab='Leydig cell';E=0.6+0.08*vnoise(x/1.7,y/1.7,338)*det(px,0.6,2)-0.16*line(lb,0.4,px)*det(px,0.8,3);H+=nucl(lx,ly,2.7,2.6,1,0,px,1.6,0.75)}}}
+  else{ // germinal epithelium and lumen: the background is smooth, and each germ cell takes its type from the depth of its own centre
+    const f=g/te;
+    if(f>1){gLab='Tubule lumen';E=0.08+0.22*vnoise((x*ux+y*uy)/9,(x*uy-y*ux)/2.5,335)*sstep(te+28,te,g);H=0.02}
+    else{gLab='Germinal epithelium';E=mix(0.44,0.3,f)}
+    if(px<14){voro2(x,y,8.6,0.8,336);const d2=vF2,bx=wDx,by=wDy,bi=wI,bj=wJ;
+      let hn=germN(vDx,vDy,vI,vJ,(g-(gx*vDx+gy*vDy))/te,ux,uy,px),ty=nM>0.5?gnT:0;
+      if(d2<5.2){const h=germN(bx,by,bi,bj,(g-(gx*bx+gy*by))/te,ux,uy,px);if(h>hn){hn=h;if(nM>0.5)ty=gnT}}
+      if(ty)gLab=GERM[ty];
+      H=mix(f>1?0.02:0.5,H+hn,det(px,3,14))}
+    else if(f<=1)H=0.5}
   oE+=mix(0.42,E,wl);oH+=mix(0.5,H,wl);
 }
 function epididymis(x,y,px,d){
@@ -103,17 +107,21 @@ function epididymis(x,y,px,d){
   gLab='Epididymal duct';
   if(px>90){oE+=0.5;oH+=0.4;return}
   voroB(x,y,330,0.8,341);
-  const b=vB,r=vF||1e-3,th=atan2(vDy,vDx),ux=vDx/r,uy=vDy/r,inr=cellInr(vI,vJ,330,0.8,341),ov=mx(0,r-inr),rb=b-0.7*ov*ov/inr,sd=vI*9+vJ,wl=det(px,25,90);
-  let E,H=0.04;
-  if(rb<6){gLab='Loose stroma';E=0.3}
+  const b=vB,r=vF||1e-3,th=atan2(vDy,vDx),ux=vDx/r,uy=vDy/r,inr=cellInr(vI,vJ,330,0.8,341),ov=mx(0,r-inr),k=1.4*ov/inr,rb=b-0.7*ov*ov/inr,sd=vI*9+vJ,wl=det(px,25,90);
+  const gx=-vNx-k*ux,gy=-vNy-k*uy;let E,H=0.04;
+  if(rb<6){gLab='Loose stroma';if(wl>=1){fibro(x,y,px,0.32,0);return}E=0.3}
   else if(rb<17){gLab='Smooth muscle coat';E=0.78;H=0.05+mix(0.14,ringN(th,r,rb,11.5,Math.round(TAU*inr/26),1.3,6,px,1.8,0.3,sd),det(px,1.5,5))}
   else{const te=mn(50,inr*0.42),g=rb-17;
     if(g<te){gLab='Pseudostratified epithelium';E=0.54;
       if(g>te-8){gLab='Stereocilia';E=0.2+0.2*vnoise((x*uy-y*ux)/0.9,g/6,342)}
-      else if(px<8){voro(x,y,6.6,0.9,343);const c=h2(vI,vJ,344);
-        H=0.06+mix(0.5,g<9?(c<0.6?nucl(vDx,vDy,2.2,2.1,1,0,px,1.9,0.3):0):g<27?(c<0.85?nucl(vDx,vDy,4.3,1.9,ux,uy,px,1.75,0.4):0):0,det(px,2,8))}
+      if(px<8){voro(x,y,6.6,0.9,343);const c=h2(vI,vJ,344),gs=g-(gx*vDx+gy*vDy);   // nuclei by the depth of their own centre: basal cells below, principal cells above
+        H=0.06+mix(0.5,gs>2.6&&gs<9?(c<0.6?nucl(vDx,vDy,2.2,2.1,1,0,px,1.9,0.3):0):gs>=11&&gs<te-14?(c<0.85?nucl(vDx,vDy,4.3,1.9,ux,uy,px,1.75,0.4):0):0,det(px,2,8))}
       else H=0.45}
-    else{gLab='Spermatozoa in the lumen';E=0.2;H=0.24+0.6*sstep(0.5,0.72,vnoise(x/2.1,y/2.1,345))*det(px,0.6,4)}}
+    else{gLab='Spermatozoa in the lumen';E=0.2;H=0.3;   // sperm heads: small dark ovals lying every which way, thinning towards the stereocilia
+      if(px<6){voro2(x,y,5.2,0.9,345);const dn=0.5+0.5*sstep(0,40,g-te)*(0.6+0.8*vnoise(x/38,y/38,346));let h=0;
+        if(h2(vI,vJ,347)<dn){const a=TAU*h2(vI,vJ,348);h=nucl(vDx,vDy,2.3,0.95,cos(a),sin(a),px,2.3,0)}
+        if(vF2<2.6&&h2(wI,wJ,347)<dn){const a=TAU*h2(wI,wJ,348);h=mx(h,nucl(wDx,wDy,2.3,0.95,cos(a),sin(a),px,2.3,0))}
+        H=mix(0.3,0.04+h,det(px,1.5,6))}}}
   oE+=mix(0.5,E,wl);oH+=mix(0.4,H,wl);
 }
 function prostate(x,y,px,d,o){
@@ -170,8 +178,20 @@ function axons(al,ac,px){ // myelinated fibres running along `al`
 }
 function nerve(x,y,px,d,o){
   const dep=-d*1000,hz=o&&o.hz,al=hz?x:y,ac=hz?y:x;
-  if(dep<260){gLab='Epineurium';if(vnoise(x/260,y/260,411)>0.55)fat(x,y,px);else fibro(x,y,px,0.6,412);return}
+  if(dep<330&&px<30){fatSeed(x,y);if(vnoise(fcX/260,fcY/260,411)>0.55&&-sdf(o.sh,fcX/1000,fcY/1000)*1000<255){gLab='Epineurium';fat(x,y,px);return}}
+  if(dep<260){gLab='Epineurium';if(px>=30&&vnoise(x/260,y/260,411)>0.55)fat(x,y,px);else fibro(x,y,px,0.6,412);return}
   const xf=ac+120*(vnoise(al/2600,ac/900,413)-0.5),W=1150,k=floor(xf/W),t=xf-k*W,e0=(h2(k,0,414)-0.5)*300,e1=(h2(k+1,0,414)-0.5)*300,de=mn(t-e0,W+e1-t);
   if(de<70){if(de<44){gLab='Interfascicular epineurium';fibro(x,y,px,0.55,415);return}gLab='Perineurium';oE+=0.8*(1+0.2*sin(de*1.6)*det(px,0.8,3));oH+=0.14;return}
   gLab='Nerve fascicle';axons(al,ac,px);
+}
+function semRb(x,y){voroB(x,y,205,0.8,332);const r=vF||1e-3,inr=cellInr(vI,vJ,205,0.8,332),ov=mx(0,r-inr);return vB-0.7*ov*ov/inr} // depth inside the nearest seminiferous tubule (negative out in the corners between tubules)
+let gnT=0;
+const GERM=['','Sertoli cell','Spermatogonium','Primary spermatocyte','Round spermatid','Elongating spermatid'];
+function germN(dx,dy,i,j,fs,ux,uy,px){ // one germ-line nucleus; fs = how far its own centre sits between basement membrane (0) and lumen (1)
+  nM=0;gnT=0;if(fs<=0.055||fs>=1.02)return 0;
+  const c=h2(i,j,337);
+  if(fs<0.2){if(c<0.3){gnT=1;return nucl(dx,dy,3.7,2.7,ux,uy,px,0.95,1)}if(c<0.9){gnT=2;const r=nucFit(i,j,8.6,0.8,336,2.9);return nucl(dx,dy,r,r*0.96,1,0,px,2,0.2)}return 0}
+  if(fs<0.55){if(c<0.8){gnT=3;const r=nucFit(i,j,8.6,0.8,336,3.8);return nucl(dx,dy,r,r*0.97,1,0,px,1.5,0.25)}return 0}
+  if(fs<0.84){if(c<0.92){gnT=4;return nucl(dx,dy,2.2,2.2,1,0,px,1.9,0.3)}return 0}
+  gnT=5;return nucl(dx,dy,2.7,0.75,ux,uy,px,2.4,0);
 }
