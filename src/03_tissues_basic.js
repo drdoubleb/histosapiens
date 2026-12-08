@@ -1,12 +1,10 @@
 // ===== basic tissues: stroma, fat, muscle, blood, bone, cartilage, vessels, skin =====
-function fibro(x,y,px,amt,seed){ // collagenous stroma: one continuous texture for the whole body, so layers that both call it meet without a seam
+function fibro(x,y,px,amt,seed){ // irregular collagenous stroma, one continuous texture for the whole body
   let E=amt,H=0.035;
-  if(px<20){const d=det(px,4,20),q=5*vnoise(x/260,y/260,902),A=7+13*vnoise(x/330,y/330,903),t=sstep(0.4,0.6,vnoise(x/700,y/700,901));let n=0;
-    if(t<1){const ya=y+A*sin(x/43+q)+4*sin(x/15.3+2.1*q);n=(1-t)*(0.6*vnoise(x/64,ya/5.5,904)+0.4*vnoise(x/39+17.3,ya/5.5+9.1,905))}
-    if(t>0){const xb=x+A*sin(y/43+q)+4*sin(y/15.3+2.1*q);n+=t*(0.6*vnoise(xb/5.5,y/64,906)+0.4*vnoise(xb/5.5+9.1,y/39+17.3,907))}
-    E*=1+d*((n-0.5)*0.62+(vnoise(x/11,y/11,908)-0.5)*0.25);if(n<0.24)E*=1-d*0.55*sstep(0.24,0.14,n);
-    if(px<5){voro(x,y,36,0.9,909);
-      if(h2(vI,vJ,910)<0.45){const c=vnoise((x-vDx)/700,(y-vDy)/700,901)<0.5?1:0;H=mix(H,nucl(vDx,vDy,6.5,1.25,c,1-c,px,1.9,0.15),det(px,2,5))}else H*=1-det(px,2,5)}
+  if(px<20){const d=det(px,4,20),n=fibTex(x,y);
+    E*=1+d*((n-0.5)*0.62+(vnoise(x/11,y/11,908)-0.5)*0.25);if(n<0.2)E*=1-d*0.55*sstep(0.2,0.1,n);
+    if(px<5){voro(x,y,36,0.9,909);const w=det(px,2,5);
+      if(h2(vI,vJ,910)<0.45){let h=0;if(vF<8.5){const dx=vDx,dy=vDy;fibDir(x-dx,y-dy);h=nucl(dx,dy,6.5,1.25,fbC,fbS,px,1.9,0.15)}H=mix(H,h,w)}else H*=1-w}
   }
   oE+=E;oH+=H;
 }
@@ -27,11 +25,13 @@ function fatLob(x,y,px){
     oE+=0.5*s}
   fat(x,y,px);
 }
-function smusL(u,v,px){ // smooth muscle, cells running along u
+function smusL(u,v,px,lam){ // smooth muscle, cells running along u. lam: spacing of elastic lamellae in v, which the nuclei keep clear of; without it the cells undulate gently
+  if(!lam)v+=5*sin(u/41+2.2*vnoise(u/190,v/70,50));
   let E=0.78,H=0.14;
   if(px<12){const d=det(px,3,12);E+=0.26*(vnoise(u/60,v/4.5,51)-0.5)*d;
-    if(px<5){voro(u/7,v,7.5,0.9,52);const w=det(px,2,5);
-      H=mix(H,h2(vI,vJ,53)<0.55?nucl(vDx*7,vDy,8.5,1.45,1,0,px,1.75,0.3):0,w)}}
+    if(px<5){voro(u/7,v,7.5,0.9,52);const w=det(px,2,5);let h=0;
+      if(h2(vI,vJ,53)<0.55){const vs=v-vDy;if(!lam||abs(vs/lam-floor(vs/lam)-0.5)*lam>3)h=nucl(vDx*7,vDy,8.5,1.45,1,0,px,1.75,0.3)}
+      H=mix(H,h,w)}}
   oE+=E;oH+=H;
 }
 function smusX(x,y,px){ // smooth muscle cut across
@@ -149,10 +149,11 @@ function vessel(x,y,px,d,o){
   const s=sarc(o.sh,x/1000,y/1000)*1000;
   if(g<2.4){gLab='Endothelium';oE+=0.45;const k=floor(s/26),f=s-(k+0.5)*26;if(h2(k,3,60)<0.7)oH+=nucl(f,g-1.2,5.5,1.1,1,0,px,1.9,0.2);return}
   if(g<med){gLab='Tunica media';
-    if(o.art){const gw=g+4.5*sin(s/21+3*vnoise(s/90,g/40,61)),l=abs(gw/15-floor(gw/15)-0.5)*15;
-      const el=line(l,1.0,px);if(el>0.5){gLab='Elastic lamella';oE+=1.15;return}}
+    if(o.art){const gw=g+4.5*sin(s/21+3*vnoise(s/90,g/40,61)),l=abs(gw/15-floor(gw/15)-0.5)*15; // wavy elastic lamellae; the muscle between them waves with them
+      const el=line(l,1.0,px);if(el>0.5){gLab='Elastic lamella';oE+=1.15;return}
+      smusL(s,gw,px,15);return}
     smusL(s,g,px);return}
-  gLab='Adventitia';fibro(x,y,px,0.52,62);
+  gLab='Adventitia';fibroL(s,g,px,0.52);
 }
 function regionFat(X,Y){
   const ax=abs(X);let t=10500;
@@ -202,6 +203,84 @@ function wallLayers(x,y,px,dep,X,Y,acral,sh,sk,ft){ // dermis | subcutis | fasci
   if(px<30&&(abs(dep-jz)<75||abs(dep-sk-ft)<75)){fatSeed(x,y);const ds=-sdf(sh,fcX/1000,fcY/1000)*1000;fatH=ds>=sk+260*(vnoise(fcX/900,fcY/900,203)-0.5)&&ds<sk+ft}
   if(fatH){gOrg='Subcutis';fatLob(x,y,px);return}
   if(dep<sk+ft*0.5){skin(x,y,px,dep,X,Y,acral,sh);return}
-  if(dep<sk+ft+110){gOrg='Deep fascia';gLab='Dense connective tissue';fibro(x,y,px,0.85,202);return}
+  if(dep<sk+ft+110){gOrg='Deep fascia';gLab='Dense connective tissue';fibroD(x,y,px,0.85,sh,dep);return}
   gOrg='Skeletal muscle';muscle(x,y,px,0,1);
+}
+let fbC=1,fbS=0;
+function fibLp(s,g){return g+16*vnoise(s/130,g/70,911)+3.5*vnoise(s/24,g/24,912)}
+function fibroL(s,g,px,amt){ // collagen that runs parallel to a surface, in layer coordinates (s along it, g depth below it)
+  let E=amt,H=0.035;
+  if(px<20){const d=det(px,4,20),p=fibLp(s,g),wv=3*vnoise(s/70,g/70,904);
+    const n=0.6*vnoise(p/5,wv,905)+0.4*vnoise(p/3.1+17.3,9.1-wv,906);
+    E*=1+d*((n-0.5)*0.62+(vnoise(s/11,g/11,908)-0.5)*0.25);if(n<0.24)E*=1-d*0.55*sstep(0.24,0.14,n);
+    if(px<5){voro(s,g,36,0.9,913);const w=det(px,2,5);
+      if(h2(vI,vJ,914)<0.45){let h=0;if(vF<8.5){const dx=vDx,dy=vDy,ss=s-dx,gs=g-dy,sl=(fibLp(ss+3,gs)-fibLp(ss-3,gs))/6,l=hyp(1,sl);h=nucl(dx,dy,6.5,1.25,1/l,-sl/l,px,1.9,0.15)}H=mix(H,h,w)}else H*=1-w}
+  }
+  oE+=E;oH+=H;
+}
+function fibroD(x,y,px,amt,o,dep){ // collagen of a capsule or fascia, parallel to the surface: in layer coordinates where the shape records distance along its outline, otherwise from its distance field
+  const sh=o&&(o.nx?o:o.sh);
+  if(sh&&sh.cs)fibroL(sarc(sh,x/1000,y/1000)*1000,dep,px,amt);else if(sh)fibroP(x,y,px,amt,sh,dep);else fibro(x,y,px,amt,0);
+}
+function smusF(x,y,px,cell){ // smooth muscle (or, with cell set, a cellular spindle-cell stroma) whose bundles follow the same directions as the collagen around it
+  let E=cell?0.62:0.78,H=cell?0.2:0.14;
+  if(px<12){const d=det(px,3,12);E+=0.26*(fibTex(x,y)-0.5)*d;
+    if(px<5){const w=det(px,2,5),sz=cell?13:19,oc=cell?0.6:0.5,a=cell?5.2:7.5;
+      voro2(x,y,sz,0.9,52);const d2=vF2,bx=wDx,by=wDy,bi=wI,bj=wJ;let h=0;
+      if(h2(vI,vJ,53)<oc&&vF<a+1.5){const dx=vDx,dy=vDy;fibDir(x-dx,y-dy);h=nucl(dx,dy,a,1.4,fbC,fbS,px,1.75,0.3)}
+      if(d2<a+1.5&&h2(bi,bj,53)<oc){fibDir(x-bx,y-by);h=mx(h,nucl(bx,by,a,1.4,fbC,fbS,px,1.75,0.3))}
+      H=mix(H,h,w)}}
+  oE+=E;oH+=H;
+}
+function vesselRing(x,y,px,dx,dy,r,R,wall,sd){ // a small artery or vein cut across, centred (dx,dy) away: blood, endothelium, rings of smooth muscle
+  const Rl=R-wall;
+  if(r<Rl-1.2){blood(x,y,px);return}
+  const th=atan2(dy,dx),w=det(px,1.5,5);
+  if(r<Rl+1.2){oE+=0.5;oH+=0.06+mix(0.25,ringN(th,r,-r,-Rl,mx(5,Math.round(TAU*Rl/16)),0.9,3.4,px,1.9,0.2,sd),w);return}
+  const k=mx(1,Math.round((wall-1.2)/5.5)),lw=(wall-1.2)/k,t=(r-Rl-1.2)/lw,li=mn(k-1,floor(t)),rc=Rl+1.2+(li+0.5)*lw;
+  oE+=0.8-0.1*cos(t*TAU)*det(px,0.8,3);
+  oH+=0.08+mix(0.12,ringN(th,r,-r,-rc,mx(4,Math.round(TAU*rc/22)),mn(1.25,lw*0.4),5.5,px,1.75,0.3,sd+7*li+3),w);
+}
+function fibMus(x,y,px,t,amt){ // fibromuscular stroma: smooth muscle where t > 0.5, collagen elsewhere, easing from one into the other; both follow the same field
+  const w=sstep(0.44,0.56,t);
+  if(w<=0){fibro(x,y,px,amt,0);return}
+  if(w>=1){smusF(x,y,px,0);return}
+  const e0=oE,h0=oH;fibro(x,y,px,amt,0);const e1=oE-e0,h1=oH-h0;oE=e0;oH=h0;smusF(x,y,px,0);
+  oE=e0+mix(e1,oE-e0,w);oH=h0+mix(h1,oH-h0,w);
+}
+// ----- stroma -----
+// Fibre direction is set at the nodes of a coarse grid and turns smoothly from node to node. Each node carries its own wavy fibre texture in its
+// own rotated frame; a pixel blends the four around it, so bundles sweep and interweave in every direction with no seam and no preferred axis,
+// and a fibroblast or muscle nucleus lies along the fibre that passes through its own centre.
+const FBL=140,ftC=new Float64Array(4),ftS=new Float64Array(4);let ftI=1e9,ftJ=1e9;
+function fibFrames(x,y){const i=floor(x/FBL),j=floor(y/FBL);if(i===ftI&&j===ftJ)return;ftI=i;ftJ=j;
+  for(let k=0;k<4;k++){const a=i+(k&1),b=j+(k>>1),t=4.7*vnoise(a*FBL/1500+0.31,b*FBL/1500+0.77,901)+1.6*vnoise(a*FBL/420,b*FBL/420,902);ftC[k]=cos(t);ftS[k]=sin(t)}}
+function fibTex(x,y){ // streaky fibre texture in 0..1
+  fibFrames(x,y);
+  const fx=x/FBL-ftI,fy=y/FBL-ftJ,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy),q=5*vnoise(x/260,y/260,903),A=7+13*vnoise(x/330,y/330,907);
+  let n=0,ww=0;
+  for(let k=0;k<4;k++){const w=((k&1)?sx:1-sx)*((k>>1)?sy:1-sy);if(w<0.004)continue;
+    const c=ftC[k],sn=ftS[k],u=x*c+y*sn,v=y*c-x*sn+A*sin(u/43+q)+4*sin(u/15.3+2.1*q);
+    n+=w*(vnoise(u/64,v/5.5,904+((ftI+k)&1)+2*((ftJ+(k>>1))&1))-0.5);ww+=w*w}
+  return 0.5+n/sqrt(ww);
+}
+function fibDir(x,y){ // unit vector (fbC,fbS) along the fibres at a point: the nearest node's direction, tilted by the local wave
+  fibFrames(x,y);
+  const k=(x/FBL-ftI>0.5?1:0)+(y/FBL-ftJ>0.5?2:0),c=ftC[k],sn=ftS[k],u=x*c+y*sn,q=5*vnoise(x/260,y/260,903),A=7+13*vnoise(x/330,y/330,907);
+  const m=-(A/43*cos(u/43+q)+4/15.3*cos(u/15.3+2.1*q)),l=hyp(1,m);fbC=(c-sn*m)/l;fbS=(sn+c*m)/l;
+}
+function fibPw(x,y){return 10*vnoise(x/110,y/110,916)+3*vnoise(x/24,y/24,917)}
+function fibroP(x,y,px,amt,sh,dep){ // collagen parallel to a surface known only by its distance field: the fibres are level lines of depth, gently waved
+  let E=amt,H=0.035;
+  if(px<20){const d=det(px,4,20),p=dep+fibPw(x,y),wv=3*vnoise(x/70,y/70,904),n=0.6*vnoise(p/5,wv,905)+0.4*vnoise(p/3.1+17.3,9.1-wv,906);
+    E*=1+d*((n-0.5)*0.62+(vnoise(x/11,y/11,908)-0.5)*0.25);if(n<0.24)E*=1-d*0.55*sstep(0.24,0.14,n);
+    if(px<5){voro(x,y,36,0.9,909);const w=det(px,2,5);
+      if(h2(vI,vJ,910)<0.45){let h=0;
+        if(vF<8.5){const dx=vDx,dy=vDy,sx=x-dx,sy=y-dy; // the nucleus lies across the gradient of depth at its own centre
+          const gx=(sdf(sh,(sx-4)/1000,sy/1000)-sdf(sh,(sx+4)/1000,sy/1000))*1000+fibPw(sx+4,sy)-fibPw(sx-4,sy);
+          const gy=(sdf(sh,sx/1000,(sy-4)/1000)-sdf(sh,sx/1000,(sy+4)/1000))*1000+fibPw(sx,sy+4)-fibPw(sx,sy-4),l=hyp(gx,gy)||1;
+          h=nucl(dx,dy,6.5,1.25,-gy/l,gx/l,px,1.9,0.15)}
+        H=mix(H,h,w)}else H*=1-w}
+  }
+  oE+=E;oH+=H;
 }

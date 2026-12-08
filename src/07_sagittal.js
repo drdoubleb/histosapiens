@@ -42,7 +42,12 @@ function buildSagittal(){
     [-21.5,580],[-24,600],[-28,622],[-34,640],[-48,648],[-62,642],[-72,626],[-72,606],[-62,594],[-46,588],[-33,584],[-27.5,577], // stomach
     [-26.5,569],[-23.2,562],[-16.2,540],[-10.2,500],[-7.7,450],[-7.2,400],[-9.7,350],[-13.3,300],[-15.3,262],     // oesophagus, anterior wall
     [-17,250],[-20,242],[-24.5,236],[-26.5,226],[-26,208],[-26,190],[-29.5,177],[-35,170.5],[-45,165.5],[-60,160.5],[-76,164],[-84,169.5]];
-  tubeOrg('Digestive tract',mkShape(crSpline(tract,true,1),6.5,0.55,true),'gi',{reg:(X,Y)=>Y>576?rSto:Y>250?rEso:X<-33&&Y>152?rOral:rPhar,
+  const tractMix=(X,Y,r)=>{ // weight of the neighbouring region's wall thickness and folds, so the regions meet without a step
+    if(r===rSto){rgQ=rEso;return 0.5*(1-sstep(576,583,Y))}
+    if(r===rEso){if(Y>569){rgQ=rSto;return 0.5*sstep(569,576,Y)}if(Y<257){rgQ=rPhar;return 0.5*(1-sstep(250,257,Y))}return 0}
+    if(r===rPhar&&Y>243){rgQ=rEso;return 0.5*sstep(243,250,Y)}
+    return 0};
+  tubeOrg('Digestive tract',mkShape(crSpline(tract,true,1),6.5,0.55,true),'gi',{regMix:tractMix,reg:(X,Y)=>Y>576?rSto:Y>250?rEso:X<-33&&Y>152?rOral:rPhar,
     ext:4.8,fA:1,fP:7000,tm:600,tsm:500,tmp:0,tad:0});
   tubeOrg('Larynx and trachea',ST([[-25.5,246],[-27.5,262],[-26.5,300],[-23,350],[-20,388]],[3.5,6.5,8,8,7],4,true),'resp',{muc:mucResp,tm:250,tsm:1500,tmp:0,tad:500,cut:14,mH:0.5,mE:0.5,axial:true,sero:false});
   add('Inferior turbinate',EL(-67,142.5,15,2.4,0.03,2.5,true),0,turbinate);

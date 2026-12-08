@@ -67,7 +67,7 @@ function spine(x,y,px,d,o){
 }
 function pituitary(x,y,px,d,o){
   const dep=-d*1000;
-  if(dep<60){gLab='Capsule';fibro(x,y,px,0.7,461);return}
+  if(dep<60){gLab='Capsule';fibroD(x,y,px,0.7,o,dep);return}
   const X=x/1000-o.cx;
   if(X>1.5){gOrg='Pituitary · posterior lobe';gLab='Pars nervosa';oE+=0.36*(1+0.2*(vnoise(x/14,y/5,462)-0.5)*det(px,2,10));oH+=0.03;
     if(px<6){voro(x,y,150,0.9,464);if(h2(vI,vJ,465)<0.3&&vF<9){gLab='Herring body';oE+=0.45*aa(8-vF,px);return}}
@@ -146,11 +146,11 @@ function cavernous(x,y,px,lab){ // erectile tissue: blood sinuses between trabec
     if(rb<tr+2.2){oE+=mix(0.5,0.45,wl);oH+=mix(0.1,0.35,wl);return}
     const R=h2(vI,vJ,503)<0.45?(px<5?rbcM(x,y,px,504,0.7)*1.4:0.6):0;
     oE+=mix(0.5,0.04,wl);oR+=mix(0.2,R,wl);oH+=mix(0.1,0,wl);return}
-  gLab='Trabecula';if(vnoise(x/90,y/90,505)<0.5)smusL(x*0.7+y*0.7,-x*0.7+y*0.7,px);else fibro(x,y,px,0.6,506);
+  gLab='Trabecula';fibMus(x,y,px,1-vnoise(x/90,y/90,505),0.6);
 }
 function seminalVesicle(x,y,px,d){
   const dep=-d*1000;
-  if(dep<900){gLab='Muscular coat';if(dep<120)fibro(x,y,px,0.6,511);else smusL(x,y,px);return}
+  if(dep<900){gLab='Muscular coat';if(dep<120)fibro(x,y,px,0.6,511);else smusF(x,y,px,0);return}
   gLab='Mucosal folds';
   if(px>60){oE+=0.35;oH+=0.3;return}
   const wl=det(px,20,60);voroB(x,y,230,0.95,512);const b=vB;let E,H=0.02;
@@ -215,7 +215,7 @@ function eye(x,y,px,d,o){
     const cb=800+1300*sstep(0.96,0.78,at);
     if(um<cb){gOrg='Eye · ciliary body';
       if(cb-um<28){gLab='Ciliary epithelium';oE+=0.45;oK+=0.9;oY+=0.5;return}
-      gLab='Ciliary muscle';smusL(x,y,px);return}
+      gLab='Ciliary muscle';smusF(x,y,px,0);return}
     if(ax>7.6){gOrg='Eye';gLab=ax>10.15?'Anterior chamber (aqueous)':'Posterior chamber (aqueous)';oE+=0.015;return}
     gOrg='Eye';gLab='Vitreous body';oE+=0.03+0.02*vnoise(x/900,y/900,566);return}
   if(um<1000){gOrg='Eye · choroid';gLab='Choroid';

@@ -108,14 +108,14 @@ function kidney(x,y,px,d,o){
     if(ds<-3.08){gLab='Urothelium';oE+=0.45;oH+=0.2;cellsN(x,y,px,9,0.8,2.6,1.7,0.4,78);return}
     if(ds<-2.3){gLab='Pelvic wall';fibro(x,y,px,0.55,77);return}
     fatLob(x,y,px);return}
-  if(dep<60){gLab='Renal capsule';fibro(x,y,px,0.75,78);return}
+  if(dep<60){gLab='Renal capsule';fibroD(x,y,px,0.75,o,dep);return}
   const q=kjQ(o,x,y); // > 0 on the cortical side of the junction
   if(q<-180||q<0&&px>40){renalMedulla(x,y,px,o);return}
   if(renalCortex(x,y,px,o,dep,q<180&&px<=40)===false)renalMedulla(x,y,px,o);
 }
-function thyroid(x,y,px,d){
+function thyroid(x,y,px,d,o){
   const dep=-d*1000;
-  if(dep<70){gLab='Thyroid capsule';fibro(x,y,px,0.7,101);return}
+  if(dep<70){gLab='Thyroid capsule';fibroD(x,y,px,0.7,o,dep);return}
   {const lr=hyp(x+24500,y-279000),lim=1300+500*vnoise(x/900,y/900,301)+160*vnoise(x/260,y/260,313);if(lr<lim){ptc(x,y,px,lim-lr);return}}
   gLab='Thyroid follicles';
   if(px<300){voroB(x,y,4200,0.8,102);if(vB<14&&px<40){gLab='Interlobular septum';fibro(x,y,px,0.65,103);return}}
@@ -123,15 +123,21 @@ function thyroid(x,y,px,d){
   voroB(x,y,235,0.85,105);
   const b=vB,r=vF,th=atan2(vDy,vDx),fi=vI,fj=vJ,h=h2(fi,fj,106),h3=h2(fi,fj,107),inr=cellInr(fi,fj,235,0.85,105);
   const ov=mx(0,r-inr),rb=b-0.6*ov*ov/inr,ep=6.4+2.6*h,st=2.7,bnx=vNx,bny=vNy,wl=det(px,40,140);let E,H;
-  if(rb<st){gLab='Interfollicular stroma';E=0.27;H=0.05;if(b>=st&&px<6){voro(x,y,13,0.9,108);if(h2(vI,vJ,109)<0.3)H+=nucl(vDx,vDy,2.3,1.3,1,0,px,1.9,0.2)}}
+  if(rb<st){gLab='Interfollicular stroma';E=0.27;H=0.05;if(b>=st&&px<6){voro(x,y,13,0.9,108);if(h2(vI,vJ,109)<0.3){const a=TAU*h2(vI,vJ,119);H+=nucl(vDx,vDy,2.3,1.3,cos(a),sin(a),px,1.9,0.2)}}}
   else if(rb<st+ep){gLab='Follicular epithelium';
     const n=Math.max(6,Math.round(TAU*(inr*1.12-st-ep*0.5)/7.4)),tf=(th/TAU+0.5)*n,ff=tf-floor(tf);
     E=0.58-0.2*line(mn(ff,1-ff)*TAU/n*r,0.32,px)*det(px,0.6,2.5)+0.22*line(st+ep-rb,0.5,px)*det(px,0.6,3);
     H=0.14+mix(0.5,ringN(th,r,rb,st+ep*0.55,n,mn(2.9,ep*0.42),2.8,px,1.75,0.45,fi*31+fj),det(px,1.5,5))}
   else{gLab='Colloid';E=0.42+0.5*h3;H=0.03+0.05*h;const edge=rb-st-ep;
     if(h<0.4){const k=aa(edge-(1.5+5*vnoise(cos(th)*2+fi,sin(th)*2+fj,110)),px);E=mix(0.02,E,k);H*=k}
-    if(px<5&&edge<11&&h3>0.35){voro(x,y,9.5,0.9,111);if(h2(vI,vJ,112)<0.5){const m=aa(3.3-vF,px);E=mix(E,0.02,m);H=mix(H,0,m)}}
-    if(h3<0.14&&px<8){const a=h*9,m=sstep(0.1,0.04,abs(sin((x*cos(a)+y*sin(a))/6.5)));E=mix(E,0.03,m)}}
+    if(px<5&&edge<13&&h3>0.35){ // scalloping: resorption vacuoles, each a whole bubble sitting against the epithelium
+      const kk=1.2*ov/inr,gx=-bnx-kk*cos(th),gy=-bny-kk*sin(th);voro2(x,y,9.5,0.9,111);let m=0;
+      const e1=edge-(gx*vDx+gy*vDy);if(h2(vI,vJ,112)<0.5&&e1>0.5&&e1<6.5)m=aa(mn(3.9,e1+1.4)*(0.8+0.4*h2(vI,vJ,114))-vF,px);
+      const e2=edge-(gx*wDx+gy*wDy);if(h2(wI,wJ,112)<0.5&&e2>0.5&&e2<6.5)m=mx(m,aa(mn(3.9,e2+1.4)*(0.8+0.4*h2(wI,wJ,114))-vF2,px));
+      E=mix(E,0.02,m);H=mix(H,0,m)}
+    if(h3>0.8&&px<8){ // dense colloid cracks under the knife: roughly parallel, uneven, broken lines, in the same direction in every follicle
+      const a=0.55+0.2*(h-0.5),u=x*cos(a)+y*sin(a),v=y*cos(a)-x*sin(a),q=u/12+1.2*vnoise(u/70,v/50,115),k=Math.round(q);
+      const m=aa(0.4+1.1*h2(k,fi*7+fj,117)-abs(q-k)*12,px)*sstep(0.34,0.46,vnoise(k*3.7+fi,v/60+fj,116));E=mix(E,0.03,m)}}
   if(px<5&&b<6){const m=rbcOn(x,y,px,b,bnx,bny,0.5,113,0.5,2.5)*1.5;if(m>0){gLab='Capillary';oR+=m;E*=1-m*0.6;H*=1-m*0.6}}
   oE+=mix(0.6,E,wl);oH+=mix(0.17,H,wl);
 }
@@ -302,7 +308,7 @@ function follicle(x,y,px,r,R,gc){ // lymphoid follicle of radius R, with or with
 }
 function spleen(x,y,px,d,o){
   const dep=-d*1000;
-  if(dep<110){gLab='Splenic capsule';fibro(x,y,px,0.78,161);return}
+  if(dep<110){gLab='Splenic capsule';fibroD(x,y,px,0.78,o,dep);return}
   const trv=abs(vnoise(x/2600,y/2600,162)-0.5);
   if(trv<0.012&&px<120){gLab='Trabecula';fibro(x,y,px,0.75,163);return}
   let f=-1e9,gc=1e9,Lx=0,Ly=0,R=0,ax=1e9,ay=1e9;
@@ -317,13 +323,13 @@ function spleen(x,y,px,d,o){
   LY.f=f;LY.near=f>-150&&(f<70||abs(f-gc)<50);LY.Lx=Lx;LY.Ly=Ly;LY.R=R;LY.gc=gc;LY.ax=ax;LY.ay=ay;LY.tr=trv<0.02;LY.cap=dep<125;LY.sh=o.sh;
   const hm=lyMacro(x,y,px,f),w=det(px,2.5,8);
   voro2(x,y,6.6,0.9,169);const d2=vF2,bx=wDx,by=wDy,bi=wI,bj=wJ;
-  let H=spAt(x,y,vDx,vDy,vI,vJ,px);const Rr=lyR;
-  if(d2<3.7){const h=spAt(x,y,bx,by,bi,bj,px);if(h>H)H=h}
+  let H=spAt(x,y,vDx,vDy,vI,vJ,px),Rr=lyR;
+  if(d2<4.4){const h=spAt(x,y,bx,by,bi,bj,px);if(h>H)H=h;if(lyR>Rr)Rr=lyR}
   oE+=E;oH+=mix(mH,H+hm,w);oR+=mix(0.52*(1-wp),Rr,w);
 }
 function lymphNode(x,y,px,d,o){
   const dep=-d*1000;
-  if(dep<45){gLab='Capsule';fibro(x,y,px,0.75,171);return}
+  if(dep<45){gLab='Capsule';fibroD(x,y,px,0.75,o,dep);return}
   let f=-1e9,gc=1e9,Lx=0,Ly=0,R=0;
   if(dep<1750){voro(x,y,820,0.8,173);const h=h2(vI,vJ,174);
     if(h<0.8){R=mn(300,cellInr(vI,vJ,820,0.8,173)*0.78);Lx=vDx;Ly=vDy;f=mn(R*lyO(x,y)-vF,dep-150);if(h<0.5)gc=R*0.45}}
@@ -342,7 +348,7 @@ function lymphNode(x,y,px,d,o){
 // ----- exocrine/endocrine -----
 function pancreas(x,y,px,d,o){
   const dep=-d*1000;
-  if(dep<30){gLab='Capsule';fibro(x,y,px,0.6,179);return}
+  if(dep<30){gLab='Capsule';fibroD(x,y,px,0.6,o,dep);return}
   let sb=1e9,snx=0,sny=0;
   if(px<400){voroB(x,y,2600,0.85,180);sb=vB;snx=vNx;sny=vNy;
     if(sb<26){if(px<60){gLab='Interlobular septum';fibro(x,y,px,0.5,182);return}oE+=0.4;oH+=0.05;return}}
@@ -377,7 +383,7 @@ function pancreas(x,y,px,d,o){
 }
 function adrenal(x,y,px,d,o){
   const dep=-d*1000;
-  if(dep<55){gLab='Adrenal capsule';fibro(x,y,px,0.75,192);return}
+  if(dep<55){gLab='Adrenal capsule';fibroD(x,y,px,0.75,o,dep);return}
   const X=x/1000,Y=y/1000,s=px<60?sarc(o.sh,X,Y)*1000:0;
   if(dep<190){gLab='Zona glomerulosa';oE+=0.5;oH+=0.2;
     if(px<12){voroB(s,dep,26,0.8,193);if(vB<1)oE-=0.25;cellsBand(s,dep,px,8.2,0.85,2.5,1.8,0.3,194,56,190,0)}else oH+=0.45;return}
@@ -412,9 +418,9 @@ function ptc(x,y,px,din){ // an incidental papillary microcarcinoma; din = um in
     oH+=mix(0.55,h*m,det(px,1,4));return}
   gLab='Papillary carcinoma';oE+=0.03;
 }
-function parathyroid(x,y,px,d){
+function parathyroid(x,y,px,d,o){
   const dep=-d*1000;
-  if(dep<35){gLab='Capsule';fibro(x,y,px,0.7,314);return}
+  if(dep<35){gLab='Capsule';fibroD(x,y,px,0.7,o,dep);return}
   if(px>60){oE+=0.3;oH+=0.62;gLab='Chief cells';return}
   voroB(x,y,72,0.9,315);
   if(h2(vI,vJ,316)<0.24&&vB>0.9){gLab='Stromal fat';oE+=0.03;return}
