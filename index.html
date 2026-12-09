@@ -1066,8 +1066,33 @@ function cerebellum(x,y,px,d,o){
   $N[4]+=E;$N[3]+=H;
   if(px<7&&um>280&&um<325){const q=along/72+h2(side,3,153),j=floor(q);if(h2(j,side,154)<0.85)purkinje((q-j-0.5)*72,um-303,px)}
 }
-function brainstem(x,y,px,d){
+// The brainstem of the coronal section, level by level from above: midbrain with the red nuclei; pons, whose base is transverse fibres and pontine nuclei
+// in alternating bands with bundles of corticospinal fibres running down through them; medulla with the pyramids beside the midline and the folded
+// ribbon of each inferior olive; then the spinal cord, cut along its grey columns.
+function brainstemC(x,y,px){
+  const X=x/1000,ax=abs(X),Y=y/1000+1.2*(vnoise(x/3000,y/3000,490)-0.5);
+  const grey=n=>{cortexG(x,y,px,1200);if(gLab==='Cerebral cortex')gLab=n;else if(gLab==='Pyramidal neuron')gLab='Neuron'},white=n=>{whiteM(x,y,px);gLab=n};
+  const tegm=()=>{const n=0.65*vnoise(x/3200,y/3200,155)+0.35*vnoise(x/1100+9,y/1100+4,159);if(n>0.58)grey('Reticular formation');else white('White matter')};
+  if(Y<112){gOrg='Midbrain';if(hyp(ax-3.2,Y-104.6)<2.6){grey('Red nucleus');return}tegm();return}
+  if(Y<138){gOrg='Pons';
+    if(px>400){$N[4]+=0.46;$N[3]+=0.08;gLab='Base of the pons';return}
+    if(ax>2.6&&ax<9.5&&vnoise(x/800,y/5200,492)>0.6){white('Corticospinal fibres');return}
+    const t=y/1300+0.9*vnoise(x/2600,y/2600,491);if(t-floor(t)<0.5)white('Transverse pontine fibres');else grey('Pontine nuclei');return}
+  if(Y<176){gOrg='Medulla oblongata';
+    if(ax<0.14&&px<120){gLab='Anterior median fissure';return}
+    if(ax<3.1){white('Pyramid');return}
+    const ox=(ax-5.7)/2.1,oy=(Y-155)/5.6,th=atan2(oy,ox),q=hyp(ox,oy)/(1+0.2*sin(9*th)+0.08*sin(4*th+1));   // the olive: a folded ribbon, open towards the midline
+    if(q<1.12){gOrg='Inferior olive';if(q>0.82&&!(ox<0&&abs(oy)<0.3)){cortexG(x,y,px,600);gLab=gLab==='Cerebral cortex'?'Olivary nucleus':'Neuron';return}if(q<=0.82||ox<0){white('Olivary hilum');return}}
+    tegm();return}
+  gOrg='Spinal cord';
+  if(ax<0.11){if(px<60){gLab='Central canal';return}}
+  else if(ax<0.2&&px<60){gLab='Ependyma';$N[4]+=0.5;$N[3]+=0.3;return}
+  if(ax<2.5+0.4*vnoise(y/1500,3,493)){cortexG(x,y,px,1200);gLab=gLab==='Pyramidal neuron'||gLab==='Neuron'?'Motor neuron':gLab==='Cerebral cortex'?'Grey matter':gLab;return}
+  white('White matter (funiculus)');
+}
+function brainstem(x,y,px,d,o){
   if(-d<0.03){gLab='Pia mater';$N[4]+=0.45;$N[3]+=0.2;return}
+  if(o.cor){brainstemC(x,y,px);return}
   const n=0.65*vnoise(x/3200,y/3200,155)+0.35*vnoise(x/1100+9,y/1100+4,159);
   if(n>0.58)cortexG(x,y,px,1200);else whiteM(x,y,px);
 }
@@ -2300,7 +2325,7 @@ function buildCoronal(){
   const wm=n=>(x,y,px)=>{whiteM(x,y,px);gLab=n};
   both(s=>NEW(add('Substantia nigra',EL(s*5.2,103.2,1.3,4.2,s*-0.3,2),0,deepGrey,{k:4})));
   both(s=>NEW(add('Cerebral peduncle',EL(s*9.8,105.5,4.6,7,s*-0.25,2),0,wm('Corticospinal and corticopontine fibres'))));
-  add('Brainstem',SP(mirrorHalf([[0,100],[9,105],[11,126],[9,150],[6.5,176],[5.5,214],[0,217]]),2),0,brainstem);
+  add('Brainstem',SP(mirrorHalf([[0,100],[9,104],[13,110],[15.5,118],[15.5,130],[13,138],[9.5,144],[8.5,160],[7,174],[6,190],[5.5,214],[0,217]]),2),0,brainstem,{cor:true});
   both(s=>add('Cerebellum',EL(s*29,126,22,13.5,s*-0.15,2),0,cerebellum,{cx:s*8,cy:127,sg:s}));
   NEW(add('Corpus callosum',ST([[-26,61.5],[-14,58.8],[0,58.2],[14,58.8],[26,61.5]],2.1,3),0,wm('Commissural fibres')));
   NEW(add('Septum pellucidum',ST([[0,60],[0,66.2]],0.4,2),0,(x,y,px)=>{cortexG(x,y,px,100);gLab='Glial sheet'}));
@@ -2943,6 +2968,8 @@ const STOPS=[
  {t:'Hippocampus',s:"Ammon's horn curling into the dentate gyrus",x:27.5,y:101.8,w:15000},
  {t:'Dentate gyrus',s:'Granule cells packed in a band',x:26.3,y:104.3,w:520},
  {t:'Choroid plexus',s:'Fronds of cuboidal epithelium over capillaries',x:6,y:65.1,w:900},
+ {t:'Pons',s:'Transverse fibres, pontine nuclei, corticospinal bundles',x:0,y:124,w:36000},
+ {t:'Inferior olive',s:'A folded ribbon of neurons beside the pyramid',x:5.7,y:155,w:9000},
  {t:'Parotid gland',s:'Serous acini, striated ducts',x:48,y:178,w:700},
  {t:'Submandibular gland',s:'Serous acini with paler mucous acini among them',x:31,y:213,w:420},
  {t:'Sympathetic ganglion',s:'Neurons ringed by satellite cells',x:30,y:236,w:420},
