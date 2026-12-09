@@ -68,23 +68,41 @@ function spine(x,y,px,d,o){
   if(q<env+1.3){gOrg='Vertebral column';gLab='Supraspinous ligament';fibro(x,y,px,0.85,446);return}
   return false;
 }
+// The neural lobe lies behind and above, tapering up into the stalk; the anterior lobe cups it from in front and below.
+function pitB(Y){const yn=(Y-116.3)/3.6;return 1.05+0.5*yn-1.6*sstep(-0.35,-1,yn)+0.16*(vnoise(Y*2.3,7,459)-0.5)}   // mm behind the gland's centre at which the neural lobe begins, at height Y (mm)
+function neuroHyp(x,y,px){ // neural lobe and stalk: unmyelinated axons fanning out from the stalk, pituicytes, Herring bodies
+  gLab='Pars nervosa';
+  const dx=x+3100,dy=y-100500;oE+=0.36*(1+0.2*(vnoise(atan2(dx,dy)*420,hyp(dx,dy)/16,462)-0.5)*det(px,2,10));oH+=0.03;
+  if(px<6){voro(x,y,150,0.9,464);if(h2(vI,vJ,465)<0.3&&vF<9){gLab='Herring body';oE+=0.45*aa(8-vF,px);return}}
+  cellsN(x,y,px,20,0.35,2.4,1.7,0.3,463);if(px<6&&nM>0.5)gLab='Pituicyte';
+}
 function pituitary(x,y,px,d,o){
-  const dep=-d*1000;
-  if(dep<60){gLab='Capsule';fibroD(x,y,px,0.7,o,dep);return}
-  const X=x/1000-o.cx;
-  if(X>1.5){gOrg='Pituitary · posterior lobe';gLab='Pars nervosa';oE+=0.36*(1+0.2*(vnoise(x/14,y/5,462)-0.5)*det(px,2,10));oH+=0.03;
-    if(px<6){voro(x,y,150,0.9,464);if(h2(vI,vJ,465)<0.3&&vF<9){gLab='Herring body';oE+=0.45*aa(8-vF,px);return}}
-    cellsN(x,y,px,20,0.35,2.4,1.7,0.3,463);if(px<6&&nM>0.5)gLab='Pituicyte';return}
-  if(X>1.15){gOrg='Pituitary · pars intermedia';
-    if(px<30){voroB(x,y,120,0.9,458);if(vB>14){gLab='Colloid cyst';oE+=0.6;return}if(vB>6){gLab='Cyst lining';oE+=0.5;oH+=0.4;return}}
-    gLab='Pars intermedia';oE+=0.5;oH+=0.2;return}
-  gOrg='Pituitary · anterior lobe';
-  if(px>40){oE+=0.62;oH+=0.3;gLab='Pars distalis';return}
-  if(abs(vnoise(x/46,y/46,466)-0.5)<0.035){gLab='Sinusoid';oE+=0.08;if(px<5)oR+=rbcM(x,y,px,467,0.5)*1.3;return}
-  voroB(x,y,13.5,0.85,468);const t=h2(vI,vJ,469),reg=vnoise(x/420,y/420,470),w=det(px,2,8),pa=0.3+0.3*reg,pb=0.15+0.2*(1-reg);
+  const dep=-d*1000,X=x/1000-o.cx,Y=y/1000;
+  let s=(X-pitB(Y))*1000;                                    // um into the neural lobe
+  if(dep<60&&!(s>0&&Y<113.6&&abs(X-0.3)<0.72)){gLab='Capsule';fibroD(x,y,px,0.7,o,dep);return}   // no capsule where the stalk enters: the neural lobe runs straight on into it
+  let cell=false;
+  if(s>-16&&s<16&&px<8){voroB(x,y,13.5,0.85,468);cell=true;s=((x-vDx)/1000-o.cx-pitB((y-vDy)/1000))*1000>0?1:-1}  // at the border a cell belongs to the side its own centre is on
+  if(s>0){gOrg='Pituitary · posterior lobe';neuroHyp(x,y,px);return}
+  const inter=s>-450;
+  gOrg=inter?'Pituitary · pars intermedia':'Pituitary · anterior lobe';
+  if(px>40){oE+=0.62;oH+=0.3;gLab=inter?'Pars intermedia':'Pars distalis';return}
+  // colloid cysts of the pars intermedia: round and whole, each sized to fit inside the zone and its own neighbourhood
+  let cyR=0,cyDx=0,cyDy=0;
+  if(s>-560&&px<30){voroB(x,y,125,0.85,458);cell=false;
+    const sc=((x-vDx)/1000-o.cx-pitB((y-vDy)/1000))*1000,hc=h2(vI,vJ,460),R=mn(mn(cellInr(vI,vJ,125,0.85,458)-5,20+40*hc),mn(-sc-9,sc+450));
+    if(R>=14&&h2(vI,vJ,461)<0.75){const r=vF;cyR=R;cyDx=vDx;cyDy=vDy;
+      if(r<R){
+        if(r>R-6.5){gLab='Cyst lining';oE+=0.5;oH+=0.1+mix(0.4,ringN(atan2(vDy,vDx),r,R-r,3.4,mx(6,Math.round(TAU*(R-3.4)/6.6)),2.5,2.3,px,1.8,0.4,vI*31+vJ),det(px,1.5,5));return}
+        gLab='Colloid cyst';oE+=(0.5+0.4*hc)*aa(R-8-r+2.5*vnoise(x/9,y/9,457),px)+0.02;oH+=0.03;return}}}
+  const sn=abs(vnoise(x/46,y/46,466)-0.5);
+  if(sn<0.035&&!(cyR>0&&hyp(cyDx,cyDy)<cyR+3)){gLab='Sinusoid';oE+=0.08;if(px<5)oR+=rbcM(x,y,px,467,0.5)*1.3;return}
+  if(!cell)voroB(x,y,13.5,0.85,468);
+  const t=h2(vI,vJ,469),reg=vnoise(x/420,y/420,470),w=det(px,2,8),ki=sstep(-750,-300,s),pa=mix(0.3+0.3*reg,0.07,ki),pb=mix(0.15+0.2*(1-reg),0.6,ki);   // towards the neural lobe the cells are mostly basophils
   let E,H;if(t<pa){gLab='Acidophil';E=1.05;H=0.02}else if(t<pa+pb){gLab='Basophil';E=0.55;H=0.5}else{gLab='Chromophobe';E=0.3;H=0.05}
   E-=0.18*line(vB,0.4,px)*w;
-  oE+=mix(0.62,E,det(px,6,40));oH+=mix(0.3,H+nucl(vDx,vDy,2.7,2.6,1,0,px,1.75,0.4),w);
+  // a nucleus is drawn only if its cell is clear of the sinusoid and the cyst beside it
+  const fits=px>=8||abs(vnoise((x-vDx)/46,(y-vDy)/46,466)-0.5)>0.05&&!(cyR>0&&hyp(cyDx-vDx,cyDy-vDy)<cyR+3.2);
+  oE+=mix(0.62,E,det(px,6,40));oH+=mix(0.3,H+(fits?nucl(vDx,vDy,2.7,2.6,1,0,px,1.75,0.4):0),w);
 }
 function tongue(x,y,px){
   const w2=abs(vnoise(x/520,y/520,472)-0.5);
@@ -210,16 +228,28 @@ function eye(x,y,px,d,o){
     if(lu<14){gLab='Lens capsule';oE+=0.8;return}
     if(lu<24&&ax>7.6){gLab='Lens epithelium';oE+=0.5;oH+=0.5;return}
     gLab='Lens fibres';oE+=0.72*(1+0.07*sin(lq*130)*det(px,1,5));return}
-  // iris
-  if(ax>9.7&&ax<10.15&&abs(ly)>1.7){gOrg='Eye · iris';
-    if(ax<9.76){gLab='Iris pigment epithelium';oE+=0.4;oK+=1.3;oY+=0.6;return}
-    gLab='Iris stroma';oE+=0.32;oY+=0.3*sstep(0.45,0.7,vnoise(x/14,y/14,555));cellsN(x,y,px,16,0.4,2.4,1.8,0.3,556);return}
+  // iris: a thin diaphragm resting on the lens, thickest at the collarette, tapering to its root and to a rounded pupillary margin
+  const rho=abs(ly),it=mn(1,mx(0,(rho-1.7)/3.6)),iT0=(0.27+0.27*Math.exp(-(it-0.28)*(it-0.28)/0.09))*(1+0.16*(vnoise(rho*5.5,ly>0?3:9,567)-0.5)),iMid=9.7-0.2*it*it+iT0*0.5;
+  if(rho>1.7&&ax>9.2&&ax<10.5){
+    const cap=rho<1.98?sqrt(1-(1.98-rho)*(1.98-rho)/0.0784):1,half=iT0*cap*500,gm=(ax-iMid)*1000,gp=gm+half,ga=half-gm;   // um from the mid-plane, the back surface and the front surface
+    if(gp>0&&ga>0){gOrg='Eye · iris';
+      if(gp<46||rho<1.722){gLab='Iris pigment epithelium';oE+=0.4;oK+=1.3;oY+=0.6;return}                                 // it curls round the pupillary margin
+      if(gp<60&&it>0.22){gLab='Dilator pupillae';oE+=0.8;oH+=0.06;return}
+      const sq=hyp((rho-2.35)/0.5,(gm+0.1*iT0*1000)/(0.2*iT0*1000));
+      if(sq<1){gLab='Sphincter pupillae';smusF(x,y,px,0);return}
+      gLab='Iris stroma';
+      if(px<8){voro(x,y,95,0.85,568);const R=7+7*h2(vI,vJ,569),gc=gm+vDx;                                                  // small thick-walled vessels, each wholly inside the stroma
+        if(h2(vI,vJ,570)<0.55&&half-gc>R+26&&gc+half>R+66&&vF<R&&hyp((rho-2.35)/0.5,(gc+0.1*iT0*1000)/(0.2*iT0*1000))>1.25){gLab='Iris vessel';
+          if(vF>R-3.4){oE+=0.7;oH+=0.25}else if(px<5)oR+=rbcM(x,y,px,571,0.7)*1.3;else oR+=0.5;return}}
+      const bl=sstep(30,8,ga);                                                                                             // the anterior border layer: denser, more pigmented
+      oE+=0.3+0.2*bl+0.08*(vnoise(x/40,y/40,572)-0.5);oY+=(0.3+0.5*bl)*sstep(0.45,0.7,vnoise(x/14,y/14,555));
+      cellsBand(ly*1000,gp,px,15,0.45+0.3*bl,2.3,1.8,0.3,556,62,half*2-3,0);return}}
   if(at<0.95){ // ciliary body, then the chambers
     const cb=800+1300*sstep(0.96,0.78,at);
     if(um<cb){gOrg='Eye · ciliary body';
       if(cb-um<28){gLab='Ciliary epithelium';oE+=0.45;oK+=0.9;oY+=0.5;return}
       gLab='Ciliary muscle';smusF(x,y,px,0);return}
-    if(ax>7.6){gOrg='Eye';gLab=ax>10.15?'Anterior chamber (aqueous)':'Posterior chamber (aqueous)';oE+=0.015;return}
+    if(ax>7.6){gOrg='Eye';gLab=ax>(rho>1.7?iMid:9.75)?'Anterior chamber (aqueous)':'Posterior chamber (aqueous)';oE+=0.015;return}
     gOrg='Eye';gLab='Vitreous body';oE+=0.03+0.02*vnoise(x/900,y/900,566);return}
   if(um<1000){gOrg='Eye · choroid';gLab='Choroid';
     if(px<10){voro(x,y,60,0.9,557);if(h2(vI,vJ,558)<0.5&&vF<14){gLab='Choroidal vessel';oR+=px<5?rbcM(x,y,px,559,0.8)*1.3:0.7;return}}
@@ -242,16 +272,23 @@ function eye(x,y,px,d,o){
 function penisBody(x,y,px,a){ // inside the skin of the penis: coordinates along and across its axis
   gOrg='Penis';
   if(!curveAt(a.cv,x/1000,y/1000)){gLab='Loose connective tissue';fibro(x,y,px,0.4,571);return}
-  const s=cvS,n=cvN,L=a.cv.L;
-  if(s>L-19){ // glans, with the urethra opening at its tip
-    if(abs(n-1.5)<0.9){gOrg='Penile urethra';gLab=abs(n-1.5)<0.55?'Lumen':'Stratified squamous epithelium';if(abs(n-1.5)>=0.55){oE+=0.5;oH+=0.1;cellsN(x,y,px,9,0.8,2.5,1.7,0.4,572)}return}
-    gOrg='Glans penis';cavernous(x,y,px,'Corpus spongiosum');return}
-  const dc=abs(n+3.6),dsp=abs(n-5.6);
-  if(dc<5.3){gOrg='Corpus cavernosum';if(dc>4.3){gLab='Tunica albuginea';fibro(x,y,px,0.9,573);return}cavernous(x,y,px,'Erectile tissue');return}
-  if(dsp<3.4){gOrg='Corpus spongiosum';
-    if(dsp<1.25){gOrg='Penile urethra';const ul=0.62+0.22*sin(s*1.3);if(dsp<ul){gLab='Lumen';return}if(dsp<ul+0.07){gLab='Urethral epithelium';oE+=0.48;oH+=0.08;cellsN(x,y,px,8.5,0.85,2.5,1.75,0.4,574);return}gLab='Lamina propria';fibro(x,y,px,0.45,577);return}
-    if(dsp>3){gLab='Tunica albuginea';fibro(x,y,px,0.8,575);return}
-    cavernous(x,y,px,'Erectile tissue');return}
+  const c=a.cv,L=c.L;let s=cvS,n=cvN;
+  if(s>L-3.5){const m=c.pts.length,ex=c.pts[m-2],ey=c.pts[m-1],ux=ex-c.pts[m-4],uy=ey-c.pts[m-3],ul=hyp(ux,uy),dx=x/1000-ex,dy=y/1000-ey,se=L+(dx*ux+dy*uy)/ul,w=sstep(L-3,L-1,se);
+    s=mix(s,se,w);n=mix(n,(dx*uy-dy*ux)/ul,w)} // towards and past the end of the course, carry straight on
+  const e=L-s; // mm short of the end of the course; the glans is roughly the last 19
+  // The corpus cavernosum ends in a rounded tip buried in the glans. The corpus spongiosum flares out round it to become the glans, and the urethra
+  // runs on through it, drifting towards the middle and widening into the fossa navicularis, where its lining turns squamous.
+  const dc=abs(n+3.6),qc=e>=20?dc/5.3:e>14?hyp(dc/5.3,(20-e)/6):9;
+  if(qc<1){gOrg='Corpus cavernosum';if(qc>0.81){gLab='Tunica albuginea';fibro(x,y,px,0.9,573);return}cavernous(x,y,px,'Erectile tissue');return}
+  const fl=sstep(25,15,e+0.45*n-1),ws=3.4+36*fl*fl,dsp=abs(n-(5.6-4.1*sstep(21,5,e)));
+  if(dsp<ws){const gl=e<19||dsp>3.4;gOrg=gl?'Glans penis':'Corpus spongiosum';
+    const lum=0.62+0.22*sin(s*1.3)+0.25*sstep(14,6,e),ep=mix(0.07,0.3,sstep(13,9,e));
+    if(dsp<lum+ep+0.55){gOrg='Penile urethra';
+      if(dsp<lum){gLab='Lumen';return}
+      if(dsp<lum+ep){gLab=e<11?'Stratified squamous epithelium':'Urethral epithelium';oE+=0.48;oH+=0.08;cellsN(x,y,px,8.5,0.85,2.5,1.75,0.4,574);return}
+      gLab='Lamina propria';fibro(x,y,px,0.45,577);return}
+    if(ws<5.5&&dsp>ws-0.4){gLab='Tunica albuginea';fibro(x,y,px,0.8,575);return}
+    cavernous(x,y,px,gl?'Corpus spongiosum':'Erectile tissue');return}
   gLab="Buck's fascia";fibro(x,y,px,0.5,576);
 }
 function penisWall(x,y,px,dS,a){

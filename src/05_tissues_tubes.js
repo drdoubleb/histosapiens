@@ -123,14 +123,21 @@ function tube(x,y,px,d,o){
   let tm=o.tm,tsm=o.tsm,tmp=o.tmp,tad=o.tad,fA=o.fA,muc=o.muc,cut=o.cut,mH=o.mH,mE=o.mE,vil=o.vil,lace=o.lace,nm=o.name,sub=o.sub,wf=null;
   if(o.reg){const r=o.reg(x/1000,y/1000);tm=r.tm;tsm=r.tsm;tmp=r.tmp;tad=r.tad;fA=r.fA||0;muc=r.muc;cut=r.cut||30;mH=r.mH;mE=r.mE;vil=r.vil||0;lace=r.lace;nm=r.name;sub=r.sub;wf=r.wf;
     if(o.regMix){const w=o.regMix(x/1000,y/1000,r);if(w>0){const q=rgQ;tm=mix(tm,q.tm,w);tsm=mix(tsm,q.tsm,w);tmp=mix(tmp,q.tmp,w);tad=mix(tad,q.tad,w);fA=mix(fA,q.fA||0,w)}}} // wall and folds ease from one region into the next
-  else if(o.arcs){ // regions along the lumen of a stroked shape, by distance from its start; wall thickness blends across each boundary
-    const sa=sarc(o.sh,x/1000,y/1000),l=mn(sa,o.sh.L-sa),A=o.arcs;let i=0;while(i<A.length-1&&l>=A[i+1].l0)i++;
-    const r=A[i].r;tm=r.tm;tsm=r.tsm;tmp=r.tmp;tad=r.tad;fA=r.fA||0;muc=r.muc;cut=r.cut||30;mH=r.mH;mE=r.mE;vil=0;lace=r.lace;nm=r.name;sub=r.sub;wf=r.wf;
-    const j=i<A.length-1&&A[i+1].l0-l<4?i+1:i>0&&l-A[i].l0<4?i-1:-1;
-    if(j>=0){const q=A[j].r,w=0.5*(1-(j>i?A[j].l0-l:l-A[i].l0)/4);tm=mix(tm,q.tm,w);tsm=mix(tsm,q.tsm,w);tmp=mix(tmp,q.tmp,w);tad=mix(tad,q.tad,w)}}
+  else if(o.arcs){ // Regions along a stroked shape, by distance (mm) from its start. With a course given (o.cv) the distance is measured along the
+    // lumen's axis, so both walls change at the same level. Wall thickness and folds ease across each boundary; the muscle coat changes along
+    // an uneven line, so that the bundles of one region interleave with the next instead of ending at a straight cut.
+    let l;if(o.cv){curveAt(o.cv,x/1000,y/1000);l=cvS}else{const sa=sarc(o.sh,x/1000,y/1000);l=mn(sa,o.sh.L-sa)}
+    const A=o.arcs,bw=o.blend||4;let i=0;while(i<A.length-1&&l>=A[i+1].l0)i++;
+    const r=A[i].r;tm=r.tm;tsm=r.tsm;tmp=r.tmp;tad=r.tad;fA=r.fA||0;muc=r.muc;cut=r.cut||30;mH=r.mH;mE=r.mE;vil=0;nm=r.name;sub=r.sub;
+    const lc=l+(o.wob||2.6)*(0.85*vnoise(x/640,y/640,169)+0.15*vnoise(x/230,y/230,170)-0.5);let ic=0;while(ic<A.length-1&&lc>=A[ic+1].l0)ic++;lace=A[ic].r.lace;wf=A[ic].r.wf;
+    const j=i<A.length-1&&A[i+1].l0-l<bw?i+1:i>0&&l-A[i].l0<bw?i-1:-1;
+    if(j>=0){const q=A[j].r,w=0.5*sstep(bw,0,j>i?A[j].l0-l:l-A[i].l0);tm=mix(tm,q.tm,w);tsm=mix(tsm,q.tsm,w);tmp=mix(tmp,q.tmp,w);tad=mix(tad,q.tad,w);fA=mix(fA,q.fA||0,w);mH=mix(mH,q.mH,w);mE=mix(mE,q.mE,w)}
+    if(o.taper){const k=o.taper(l);tm*=k;tsm*=k;tmp*=k;tad*=k}}   // a wall that thins to nothing at an open end (the dome of the cervix)
   const tot=tm+tsm+tmp+tad;
-  if(g>tot)return false;
+  if(g>tot||o.taper&&tot<80)return false;   // (where a tapering wall has thinned to nothing, the lumen belongs to whatever it opens into)
   gOrg=nm;
+  if(o.ecto&&g>0&&tot-g<mn(430,tot*0.55)&&sdf(o.ecto,x/1000,y/1000)<0.2){   // the part of the cervix that stands in the vagina is covered, like the vagina, by squamous epithelium
+    mucEso(sarc(o.sh,x/1000,y/1000)*1000,tot-g,px,x,y,1e9);gLab=gLab==='Lumen'?'Lumen':'Ectocervix · '+gLab.charAt(0).toLowerCase()+gLab.slice(1);return}
   if(o.alt){const a=o.alt(x/1000,y/1000);if(a>0){fA*=1-0.78*a;if(a>=1){muc=o.altMuc;gOrg=o.altName}}}
   if(g<-vil-fA-40){gLab='Lumen';return}
   const s=sarc(o.sh,x/1000,y/1000)*1000;let gm=g;

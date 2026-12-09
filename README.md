@@ -43,7 +43,7 @@ The bar at the bottom names the tissue under the cursor (on a phone, at the cent
 - **Chest:** sternum, heart, ascending and descending aorta, diaphragm.
 - **Abdomen:** one continuous lumen from the mouth to the stomach, liver, pancreas, duodenum with Brunner glands, transverse colon, small intestine.
 - **Pelvis:** bladder, pubic symphysis, rectum and anal canal.
-- **Pelvis (female):** vagina, cervix with endocervical glands, and uterus as one lumen.
+- **Pelvis (female):** uterus, a cervix with endocervical glands whose squamous-covered end stands in the vaginal vault, and vagina.
 - **Pelvis (male):** prostate, seminal vesicle, penis with corpus cavernosum, corpus spongiosum and urethra, scrotum with testis and epididymis.
 
 Two structures lie beside the midline and are drawn in projection, as an atlas plate would show them: the **eye** (cornea, lens, iris, ciliary body, retina, choroid, sclera, optic nerve) and, in female anatomy, the **breast** (lobules, ducts, stroma, fat).
