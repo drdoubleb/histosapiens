@@ -22,15 +22,15 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 | Show or hide the panel | `H` | Menu |
 | Fullscreen | `F` | |
 
-The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 64 stops across both sections; a stop that needs the other section or the other sex switches for you.
+The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 67 stops across both sections; a stop that needs the other section or the other sex switches for you.
 
 ## What is in it
 
 **Coronal section**
 
-- **Head and neck:** cerebral cortex and white matter, cerebellum, skull, parotid glands, larynx cut through the vestibular and vocal folds, thyroid, parathyroids, trachea, carotid arteries and jugular veins.
-- **Chest:** lungs with their fissures, main bronchi, hilar lymph nodes, heart with blood-filled chambers, aorta, pulmonary trunk and arteries, pulmonary veins, superior vena cava, ribs, clavicles, diaphragm, axillary lymph nodes. The heart and great vessels are drawn as seen from the front, so vessels that lie at different depths cross one another; bronchi are drawn in front of vessels.
-- **Abdomen:** esophagus and gastroesophageal junction, stomach opening into a duodenal loop around the head of the pancreas, liver, gallbladder, spleen, adrenals, kidneys with ureters running down to the bladder, small intestine, colon with the caecum and appendix, aorta and vena cava with the renal vessels and the iliac and femoral vessels.
+- **Head and neck:** cerebral cortex and white matter, cerebellum, skull, parotid and submandibular glands, a sympathetic ganglion on each side, larynx cut through the vestibular and vocal folds, thyroid, parathyroids, trachea, carotid arteries and jugular veins.
+- **Chest:** lungs with their fissures, main bronchi, hilar lymph nodes, heart with blood-filled chambers and its four valves, aorta, pulmonary trunk and arteries, pulmonary veins, superior vena cava, ribs, clavicles, diaphragm, axillary lymph nodes. The heart and great vessels are drawn as seen from the front, so vessels that lie at different depths cross one another; bronchi are drawn in front of vessels.
+- **Abdomen:** esophagus and gastroesophageal junction, stomach opening into a duodenal loop around the head of the pancreas, liver, gallbladder, spleen, adrenals, kidneys with ureters running down to the bladder, small intestine, colon with the caecum, the ileum opening into it and the appendix, aorta and vena cava with the renal vessels and the iliac and femoral vessels.
 - **Pelvis (female):** uterus, fallopian tubes, ovaries.
 - **Pelvis (male):** prostate, testes, epididymis, scrotum.
 - **Body wall and limbs:** skin, subcutaneous fat, skeletal muscle, bone and marrow, knee cartilage, sciatic nerves, inguinal lymph nodes.
@@ -42,13 +42,13 @@ The bar at the bottom names the tissue under the cursor (on a phone, at the cent
 - **Spine:** the atlas with the dens of the axis held against its anterior arch, then every vertebra from C2 to the coccyx, with endplates, intervertebral discs, ligaments and spinous processes; spinal cord with grey matter and central canal, dura, cauda equina.
 - **Chest:** sternum, heart, ascending aorta, aortic arch and descending aorta, diaphragm.
 - **Abdomen:** one continuous lumen from the mouth to the stomach, liver, pancreas, duodenum with Brunner glands, transverse colon, small intestine.
-- **Pelvis:** bladder opening into the urethra, pubic symphysis, rectum and anal canal.
+- **Pelvis:** bladder opening into the urethra, pubic symphysis, rectum and anal canal with the external sphincter, puborectalis and levator ani.
 - **Pelvis (female):** uterus, a cervix with endocervical glands whose squamous-covered end stands in the vaginal vault, and vagina.
 - **Pelvis (male):** a bladder resting on the prostate, seminal vesicle, a rectum whose ampulla lies against them and turns back into the anal canal behind the apex of the prostate, a urethra continuous from the bladder through the prostate, its sphincter and the perineal membrane into the bulb of the penis and on into the shaft, bulbospongiosus muscle, perineal body, penis with corpus cavernosum and corpus spongiosum, scrotum with testis and epididymis.
 
 Two structures lie beside the midline and are drawn in projection, as an atlas plate would show them: the **eye** (cornea, lens, iris, ciliary body, retina, choroid, sclera, optic nerve) and, in female anatomy, the **breast** (lobules, ducts, stroma, fat).
 
-Not yet built: heart valves, the terminal ileum joining the caecum, salivary glands other than the parotid, and peripheral ganglia.
+Not yet built: the sublingual gland, dorsal root ganglia, and heart valves in the sagittal section.
 
 ## How it works
 

@@ -151,6 +151,13 @@ function buildSagittal(){
   const rcM=[[4,806],[9,826],[10,848],[5,868],[1.5,881],[-3.5,889],[-14,897],[-19.5,903.5],[-21.5,910],[-19.5,915.5],[-13.5,921.5],[-6,932],[-0.5,940.5],[2.5,946.5]];
   NEW(tubeOrg('Rectum',ST(rcM,[7,8.2,9.4,10.8,12,13.5,15,15.4,14.6,12,9,4.8,2.7,2.2,2,2,2],5,true),'gi',
     Object.assign({arcs:[{l0:0,r:rRect},{l0:115,r:rAnal}],cv:mkCurve(crSpline(rcM,false,1),22,0.5),sex:1,seed:rcF.seed},rcO)));
+  // Around the anal canal the external sphincter; behind the anorectal junction the puborectalis sling, cut across; and from there the levator plate, on
+  // which the rectum rests, running back to the coccyx.
+  const xm=(x,y,px)=>{muscleX(x,y,px)},lev=(x,y,px)=>{muscle(x,y,px,0.98,0.17)};
+  NEW(add('External anal sphincter',ST([[6.5,914],[9.5,922.5],[13,929.5]],[8.6,8.8,8],2),0,xm,{sex:0}));
+  const easM=NEW(add('External anal sphincter',ST([[-20.5,914.5],[-14,921.5],[-7,930.5],[-4.5,934]],[8.6,8.8,8.6,7.6],2),0,xm,{sex:1}));
+  NEW(add('Puborectalis',EL(15.5,908,3.4,6,-0.3,2),0,xm,{sex:0}));NEW(add('Puborectalis',EL(-10.5,909.5,3.4,6,-0.3,2),0,xm,{sex:1}));
+  NEW(add('Levator ani',ST([[19.5,906],[27,909],[34,913.5]],[1.8,1.6,1.2],2),0,lev,{sex:0}));NEW(add('Levator ani',ST([[-7,907],[8,903.5],[22,905.5],[34,913]],[1.9,1.8,1.6,1.2],2),0,lev,{sex:1}));
   // Uterus and vagina. The uterine canal runs from the fundus down through the cervix, whose wall thins to a dome around the external os. That dome
   // stands in the vault of the vagina, which widens round it into the fornices; where the cervix faces the vagina it wears squamous epithelium.
   const rCx={name:'Cervix',muc:mucEndocx,tm:2800,tsm:0,tmp:7000,tad:300,cut:60,mH:0.3,mE:0.38,wf:(x,y,px)=>{gLab='Cervical stroma';fibro(x,y,px,0.7,581)}};
@@ -175,8 +182,9 @@ function buildSagittal(){
   NEW(add('Perineal membrane',ST([[-62.5,906],[-41,916.1],[-22,925]],0.45,2),0,(x,y,px)=>{gLab='Dense connective tissue';fibro(x,y,px,0.85,576)},{sex:1}));
   const bulb=mkShape(strokeP([[-27,929.6],[-35,926.6],[-44,921.8],[-52,916.5],[-58.5,912.3],[-62.5,908.5]],[6.4,7.3,6.3,5,3.8,3],0.5),3,0.25);
   NEW(add('Bulb of penis',bulb,0,(x,y,px,d)=>{if(d>-0.35){gLab='Tunica albuginea';fibro(x,y,px,0.8,575);return}cavernous(x,y,px,'Corpus spongiosum')},{sex:1,any:true}));
-  NEW(add('Bulbospongiosus muscle',bulb,1.8,(x,y,px)=>{muscleX(x,y,px)},{sex:1,any:true}));
-  NEW(add('Perineal body',EL(-15.5,929.5,4.2,5.5,0.3,2),0,(x,y,px)=>{fibMus(x,y,px,1.02-0.6*vnoise(x/150,y/150,577)-0.4*vnoise(x/61+7,y/61+3,578),0.7)},{sex:1}));
+  const bsm=NEW(add('Bulbospongiosus muscle',bulb,1.8,(x,y,px)=>{muscleX(x,y,px)},{sex:1,any:true}));
+  const pbO=NEW(add('Perineal body',EL(-15.5,929.5,4.2,5.5,0.3,2),0,(x,y,px)=>{fibMus(x,y,px,1.02-0.6*vnoise(x/150,y/150,577)-0.4*vnoise(x/61+7,y/61+3,578),0.7)},{sex:1}));
+  easM.under=[bsm,pbO];
   const rUf={name:'Urethra',muc:mucUro,tm:300,tsm:450,tmp:1100,tad:200,cut:20,mH:0.3,mE:0.45,lace:'Urethral sphincter'},rUd=Object.assign({},rUf,{muc:mucSquam});
   const ufC=[[-45.6,888],[-44.6,897],[-40.5,912],[-34,926],[-29.5,935],[-28,938.5]];
   const urF=NEW(tubeOrg('Urethra',mkShape(strokeP(ufC,0.7,0.4),4,0.2,true),'uro',{arcs:[{l0:0,r:rUf},{l0:36,r:rUd}],cv:mkCurve(crSpline(ufC,false,0.4),5,0.25),blend:4,
