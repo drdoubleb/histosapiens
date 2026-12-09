@@ -22,7 +22,7 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 | Show or hide the panel | `H` | Menu |
 | Fullscreen | `F` | |
 
-The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 67 stops across both sections; a stop that needs the other section or the other sex switches for you.
+The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 68 stops across both sections; a stop that needs the other section or the other sex switches for you.
 
 ## What is in it
 
@@ -37,7 +37,7 @@ The bar at the bottom names the tissue under the cursor (on a phone, at the cent
 
 **Midsagittal section**
 
-- **Head:** cerebrum with corpus callosum and thalamus, brainstem, cerebellar vermis, pituitary gland in its sella above the sphenoid sinus, skull with a frontal sinus, nasal cavity with turbinates, hard palate, incisor teeth, tongue, mandible.
+- **Head:** cerebrum with corpus callosum and thalamus, brainstem, cerebellar vermis, pituitary gland in its sella above the sphenoid sinus, skull with a frontal sinus, nasal cavity with turbinates, hard palate, incisor teeth, tongue, sublingual gland, mandible.
 - **Neck:** pharynx, epiglottis, larynx and trachea, esophagus, thyroid isthmus, hyoid.
 - **Spine:** the atlas with the dens of the axis held against its anterior arch, then every vertebra from C2 to the coccyx, with endplates, intervertebral discs, ligaments and spinous processes; spinal cord with grey matter and central canal, dura, cauda equina.
 - **Chest:** sternum, heart, ascending aorta, aortic arch and descending aorta, diaphragm.
@@ -48,7 +48,7 @@ The bar at the bottom names the tissue under the cursor (on a phone, at the cent
 
 Two structures lie beside the midline and are drawn in projection, as an atlas plate would show them: the **eye** (cornea, lens, iris, ciliary body, retina, choroid, sclera, optic nerve) and, in female anatomy, the **breast** (lobules, ducts, stroma, fat).
 
-Not yet built: the sublingual gland, dorsal root ganglia, and heart valves in the sagittal section.
+Not yet built: dorsal root ganglia, and heart valves in the sagittal section.
 
 ## How it works
 
