@@ -1,5 +1,5 @@
 // ===== sampling: planes are built on first use =====
-const BUILD=[buildCoronal,buildSagittal];
+const BUILD=[buildCoronal,buildSagittal,buildTransverse];
 let gPl=0,cR=0,cG=0,cB=0;
 const GL_R=247,GL_G=246,GL_B=249;
 const tc=[];let tcN=0;
@@ -57,5 +57,5 @@ function renderTile(x0,y0,px,n,out){
 function identify(x,y,px){cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1);sample(x,y,px);return {organ:gOrg,part:gLab,rgb:[cR,cG,cB]}}
 const API={renderTile,identify,
   setSex:function(v){gSex=v?1:0},
-  setPlane:function(v){gPl=v===1?1:0},
-  planes:['Coronal','Sagittal']};
+  setPlane:function(v){gPl=v===1?1:v===2?2:0},
+  planes:['Coronal','Sagittal','Transverse']};

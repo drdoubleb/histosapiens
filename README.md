@@ -2,7 +2,7 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes: a 1.75 m coronal section of the whole body, and a midsagittal section of the head and trunk. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files: every pixel is computed in the browser at the moment you look at it. At 40× the coronal slide would be about 22 terapixels; the page is about 140 KB.
+`index.html` is a virtual slide of a human body in two section planes: a 1.75 m coronal section of the whole body, and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files: every pixel is computed in the browser at the moment you look at it. At 40× the coronal slide would be about 22 terapixels; the page is about 270 KB, or 100 KB compressed in transit.
 
 It is a stylised teaching model, not a diagnostic reference.
 
@@ -16,13 +16,13 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 | Next / previous tour stop | Right arrow, Page Down or space / Left arrow, Page Up | The ‹ › buttons |
 | Whole slide | `0` or Home | Pinch out |
 | Zoom in / out | `+` / `-` | |
-| Coronal / sagittal section | `V`, or the switch in the panel | Menu, then the switch |
+| Coronal, sagittal or transverse slide | `V` steps through them, or the switch in the panel | Menu, then the switch |
 | Female / male anatomy | `S`, or the switch in the panel | Menu, then the switch |
 | Auto-play the tour (each stop's name fades in as it arrives) | `P` | Menu, then Auto-play |
 | Show or hide the panel | `H` | Menu |
 | Fullscreen | `F` | |
 
-The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 81 stops across both sections; a stop that needs the other section or the other sex switches for you.
+The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 93 stops across both sections; a stop that needs the other section or the other sex switches for you.
 
 ## What is in it
 
@@ -48,7 +48,16 @@ The bar at the bottom names the tissue under the cursor (on a phone, at the cent
 
 Two structures lie beside the midline and are drawn in projection, as an atlas plate would show them: the **eye** (cornea, lens, iris, ciliary body, retina, choroid, sclera, optic nerve) and, in female anatomy, the **breast** (lobules, ducts, stroma, fat).
 
-Not yet built: dorsal root ganglia, and heart valves in the sagittal section.
+### Transverse · Brainstem and Cord
+
+A third slide carries transverse sections in rows from rostral to caudal, dorsal side up, the way a teaching slide carries several sections side by side:
+
+- **Midbrain** at the superior colliculus: aqueduct in the periaqueductal grey, oculomotor nuclei, layered colliculus, red nucleus, substantia nigra, crus cerebri.
+- **Pons** at mid-level: abducens and facial nuclei, medial longitudinal fasciculus, medial lemniscus, a base of transverse fibres and pontine nuclei with the corticospinal bundles cut across, middle cerebellar peduncles.
+- **Medulla** at the olive: pyramids, inferior olive, medial lemniscus, hypoglossal and dorsal vagal nuclei, solitary tract and nucleus, spinal trigeminal nucleus, inferior cerebellar peduncle.
+- **Cervical spinal cord:** the butterfly of grey matter with motor neurons in the ventral horns, central canal, dorsal and ventral roots, and a dorsal root ganglion on each side.
+
+Not yet built: spinal cord at thoracic, lumbar and sacral levels on the transverse slide, and heart valves in the sagittal section.
 
 ## How it works
 
@@ -73,8 +82,10 @@ Not yet built: dorsal root ganglia, and heart valves in the sagittal section.
 | `src/05_tissues_tubes.js` | Hollow organs: layered walls and the mucosae of stomach, bowel, bladder and airway. |
 | `src/05b_tissues_more.js` | Reproductive organs, esophagus, gallbladder, parotid, nerve. |
 | `src/05c_tissues_sagittal.js` | Spine and cord, pituitary, eye, tongue, teeth, breast, penis, seminal vesicle, cervix. |
+| `src/05d_tissues_transverse.js` | Brainstem and cord cut across: nuclei and tracts with soft edges, motor neurons, fibres cut across, nerve roots. |
 | `src/06_world.js` | The coronal body plan and the organ registry. |
 | `src/07_sagittal.js` | The midsagittal body plan. |
+| `src/07b_transverse.js` | The slide of transverse sections. |
 | `src/09_api.js` | Sampling, the tile renderer and the engine's interface. |
 | `build.js` | Concatenates `src/` into `viewer.html` and writes `index.html`. Also moves the engine's numeric working variables into a typed array, which makes it about 12% faster. |
 | `tools/` | Node scripts for rendering and probing without a browser. |
@@ -97,13 +108,14 @@ The tools render views straight to PNG, which is the quickest way to check a tis
 node tools/render.js out/thyroid.png -22 270 2200            # centre x, y in mm; field width in µm
 SEX=1 node tools/render.js out/testis.png 11.5 958 1800       # male anatomy
 PLANE=1 node tools/render.js out/retina.png -73 107.1 560     # sagittal section
+PLANE=2 node tools/render.js out/olive.png 26.9 53.4 7000     # transverse slide
 node tools/probe.js 0 840 25 840 500 20                       # labels along a line
 node tools/find.js "Glomerular tuft" -100 730 1.5 35 4        # locate a structure
 node tools/sheet.js kidney "-79,730,120000;-100,730,600"      # contact sheet (needs Python with Pillow)
 node tools/stops.js                                           # where each tour stop lands, and how much of the view is empty
 ```
 
-Coordinates are in millimetres with y running from 0 at the vertex. In the coronal section x is 0 at the midline with the viewer's left negative; in the sagittal section anterior is negative.
+Coordinates are in millimetres with y running from 0 at the vertex. In the coronal section x is 0 at the midline with the viewer's left negative; in the sagittal section anterior is negative. The transverse slide has its own coordinates: each section is mounted dorsal side up around its own centre.
 
 ## Credits
 
