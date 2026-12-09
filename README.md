@@ -22,7 +22,7 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 | Show or hide the panel | `H` | Menu |
 | Fullscreen | `F` | |
 
-The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 78 stops across both sections; a stop that needs the other section or the other sex switches for you.
+The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 81 stops across both sections; a stop that needs the other section or the other sex switches for you.
 
 ## What is in it
 
@@ -37,7 +37,7 @@ The bar at the bottom names the tissue under the cursor (on a phone, at the cent
 
 **Midsagittal section**
 
-- **Head:** cerebrum with corpus callosum and thalamus, brainstem, cerebellar vermis, pituitary gland in its sella above the sphenoid sinus, skull with a frontal sinus, nasal cavity with turbinates, hard palate, incisor teeth, tongue, sublingual gland, mandible.
+- **Head:** cerebrum with its named medial sulci (callosal, cingulate, parieto-occipital, calcarine with visual cortex), corpus callosum, septum pellucidum, fornix, thalamus, hypothalamus with the optic chiasm and mammillary body, pineal gland, midbrain with the colliculi and aqueduct, pons, medulla, the tent-shaped fourth ventricle, cerebellar vermis, pituitary gland in its sella above the sphenoid sinus, skull with a frontal sinus, nasal cavity with turbinates, hard palate, incisor teeth, tongue, sublingual gland, mandible.
 - **Neck:** pharynx, epiglottis, larynx and trachea, esophagus, thyroid isthmus, hyoid.
 - **Spine:** the atlas with the dens of the axis held against its anterior arch, then every vertebra from C2 to the coccyx, with endplates, intervertebral discs, ligaments and spinous processes; spinal cord with grey matter and central canal, dura, cauda equina.
 - **Chest:** sternum, heart, ascending aorta, aortic arch and descending aorta, diaphragm.

@@ -264,14 +264,16 @@ let cxS1=4.5;
 const CXN=['','Layer I · molecular','Layer II · external granular','Layer III · external pyramidal','Layer IV · internal granular','Layer V · internal pyramidal','Layer VI · multiform'];
 // Small crowded cells in the granular layers II and IV, pyramids growing larger from III to V, spindle cells in VI; motor cortex has almost no IV and
 // giant cells in V. Sets how many lattice cells hold a neuron and how large the neurons are at a depth (um), and returns the layer.
-function cxLay(dp){const ly=dp<230?1:dp<480?2:dp<1150?3:dp<(cxL===2?1230:1430)?4:dp<2020?5:6;
+function cxLay(dp){const ly=dp<230?1:dp<480?2:dp<1150?3:dp<(cxL===2?1230:cxL===3?1750:1430)?4:dp<(cxL===3?2200:2020)?5:6;
   if(ly===2){cxOc=0.9;cxS0=3.9;cxS1=1.5}else if(ly===3){cxOc=0.6;cxS0=5.8;cxS1=3.6}else if(ly===4){cxOc=0.92;cxS0=3.8;cxS1=1.4}
   else if(ly===5){cxOc=0.5;cxS0=cxL===2?9.5:8.3;cxS1=cxL===2?9:4.6}else if(ly===6){cxOc=0.66;cxS0=5;cxS1=3}else cxOc=0;
+  if(cxL===3&&dp>1385&&dp<1470)cxOc=0.15;   // few cell bodies in the stripe of Gennari
   return ly}
 function cortexG(x,y,px,dp){ // dp = um below the pia
   gLab='Cerebral cortex';
   let E=0.34,H=0.12,occ=0.62,s0=5,s1=4.5,big=dp>900&&dp<2000?1.3:1;
-  if(cxL){const ly=cxLay(dp);gLab=CXN[ly];big=1;H+=ly===2||ly===4?0.05:ly===1?-0.04:0}
+  if(cxL){const ly=cxLay(dp);gLab=CXN[ly];big=1;H+=ly===2||ly===4?0.05:ly===1?-0.04:0;
+    if(cxL===3){const g=sstep(1350,1385,dp)*(1-sstep(1470,1505,dp));E=mix(E,0.52,g);H=mix(H,0.05,g);if(g>0.5)gLab='Stripe of Gennari'}}   // visual cortex: a band of myelinated fibres within layer IV
   if(px<14){const w=det(px,3,14);E*=1+0.16*(vnoise(x/2.6,y/2.6,119)-0.5)*det(px,0.6,3);let hn=0;
     if(dp>(cxL?200:230)){voro(x,y,46,0.9,113);const h=h2(vI,vJ,114);
       if(cxL){cxLay(cerDepth((x-vDx)/1000,(y-vDy)/1000,cxO)*1000);occ=cxOc;s0=cxS0;s1=cxS1}   // a neuron belongs to the layer its own centre lies in, so none is cut at a boundary
@@ -305,7 +307,7 @@ function cerebrum(x,y,px,d,o){
   const X=x/1000,Y=y/1000,dc=cerDepth(X,Y,o);
   if(dc<0){csf(x,y,px);return}
   if(dc<0.012){gLab='Pia mater';oE+=0.5;oH+=0.25;return}
-  if(dc<2.8){cxL=o.fiss&&Y<36&&abs(X)>5&&abs(X)<32?2:1;cxO=o;cortexG(x,y,px,dc*1000);cxL=0}else whiteM(x,y,px);   // (the strip beside the midline at the vertex is drawn as motor cortex)
+  if(dc<2.8){cxL=o.fiss&&Y<36&&abs(X)>5&&abs(X)<32?2:o.calc&&sdf(o.calc,X,Y)<3.3?3:1;cxO=o;cortexG(x,y,px,dc*1000);cxL=0}else whiteM(x,y,px);   // (the strip beside the midline at the vertex is drawn as motor cortex)
 }
 function purkinje(du,dv,px){ // du along the layer, dv across (um), centred on the soma
   const c=aa((1-hyp(du/8.5,dv/11))*8.5,px);if(c<=0)return 0;
@@ -363,9 +365,36 @@ function brainstemC(x,y,px){
   if(ax<2.5+0.4*vnoise(y/1500,3,493)){cortexG(x,y,px,1200);gLab=gLab==='Pyramidal neuron'||gLab==='Neuron'?'Motor neuron':gLab==='Cerebral cortex'?'Grey matter':gLab;return}
   white('White matter (funiculus)');
 }
+const SNO={k:4};
+// The brainstem in the midline, front to back. Midbrain: cerebral peduncle, substantia nigra, tegmentum, then the colliculi behind the aqueduct. Pons: a
+// base of pontine nuclei with the transverse fibres cut across as round bundles and corticospinal fibres running down, and the tegmentum behind. Medulla:
+// the pyramid in front.
+function brainstemS(x,y,px){
+  const X=x/1000,Y=y/1000+1.2*(vnoise(x/3000,y/3000,494)-0.5);
+  const grey=n=>{cortexG(x,y,px,1200);if(gLab==='Cerebral cortex')gLab=n;else if(gLab==='Pyramidal neuron')gLab='Neuron'},white=n=>{whiteM(x,y,px);gLab=n};
+  const tegm=()=>{const n=0.65*vnoise(x/3200,y/3200,155)+0.35*vnoise(x/1100+9,y/1100+4,159);if(n>0.58)grey('Reticular formation');else white('White matter')};
+  if(Y<101.5){gOrg='Midbrain';
+    if(X>21.9+(Y-81.5)*0.238){grey(Y<92.5?'Superior colliculus':'Inferior colliculus');return}
+    if(X<11){white('Cerebral peduncle');return}
+    if(X<13){gOrg='Substantia nigra';deepGrey(x,y,px,0,SNO);return}
+    tegm();return}
+  if(Y<129){gOrg='Pons';
+    if(X<13.5){if(px>400){oE+=0.46;oH+=0.08;gLab='Base of the pons';return}
+      if(vnoise(x/800,y/5200,495)>0.63){white('Corticospinal fibres');return}
+      voroB(x,y,1500,0.8,496);if(h2(vI,vJ,497)<0.62&&vF<cellInr(vI,vJ,1500,0.8,496)*0.82){white('Transverse pontine fibres');return}
+      grey('Pontine nuclei');return}
+    tegm();return}
+  gOrg='Medulla oblongata';if(X<12.8){white('Pyramid');return}tegm();
+}
+function pineal(x,y,px,d,o){ // pinealocytes, with the calcified concretions known as brain sand
+  const dep=-d*1000;if(dep<40){gLab='Capsule';fibroD(x,y,px,0.7,o,dep);return}
+  if(px<60){voroB(x,y,640,0.8,501);if(h2(vI,vJ,502)<0.32){const R=60+110*h2(vI,vJ,503);if(vF<R){gLab='Corpus arenaceum (brain sand)';oE+=0.25;oH+=1.1*(0.62+0.38*sin(vF/6.5))*det(px,8,60)+0.4;return}}}
+  gLab='Pinealocytes';oE+=0.36;oH+=0.06;cellsN(x,y,px,11,0.8,3.1,2.2,0.5,504);
+}
 function brainstem(x,y,px,d,o){
   if(-d<0.03){gLab='Pia mater';oE+=0.45;oH+=0.2;return}
   if(o.cor){brainstemC(x,y,px);return}
+  if(o.sag){brainstemS(x,y,px);return}
   const n=0.65*vnoise(x/3200,y/3200,155)+0.35*vnoise(x/1100+9,y/1100+4,159);
   if(n>0.58)cortexG(x,y,px,1200);else whiteM(x,y,px);
 }

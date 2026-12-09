@@ -77,14 +77,36 @@ function buildSagittal(){
   add('Pituitary gland',EL(-13.5,111.8,5,3.6,0,2),0,pituitary,{cx:-13.5,cy:111.8});   // in its sella in the sphenoid, in front of the brainstem
   pitFX=-10300;pitFY=97500;
   add('Pituitary stalk',ST([[-13.2,108.4],[-11,100.5]],0.8,1),0,(x,y,px)=>{neuroHyp(x,y,px);if(gLab==='Pars nervosa')gLab='Infundibulum'});
-  add('Lateral ventricle',ST([[-26,62],[-8,54],[12,53],[24,58]],2,2),0.012,ventricle);
-  add('Fourth ventricle',EL(24,130,2.3,7,-0.1,2),0.012,ventricle);
+  // Midline structures. Under the corpus callosum the septum pellucidum, seen flat, down to the fornix, which arches back over the thalamus and forward and
+  // down in front of it to the mammillary body. Below the thalamus the hypothalamus, with the optic chiasm in front and the infundibulum beneath; behind
+  // it the pineal gland and the posterior commissure. The aqueduct runs down through the midbrain to the tent of the fourth ventricle.
+  seedOff--;   // (one organ that used to stand here, a slit of lateral ventricle, is gone: keep the seeds of the tubes that follow as they were)
+  const wmS=n=>(x,y,px)=>{whiteM(x,y,px);gLab=n},gmS=n=>(x,y,px)=>{cortexG(x,y,px,1200);if(gLab==='Cerebral cortex')gLab=n;else if(gLab==='Pyramidal neuron')gLab='Neuron'};
   add('Corpus callosum',ST([[-28,74],[-38,67],[-36,55],[-20,47],[4,44],[24,48],[34,58]],[2.2,3.2,3.5,3,3,3.5,5],2),0,(x,y,px)=>{whiteM(x,y,px);oE+=0.2*(1+0.3*(vnoise(x/60,y/7,582)-0.5)*det(px,2,14));if(gLab==='White matter')gLab='Commissural fibres'});
+  NEW(add('Fornix',ST([[27,59.5],[18,56],[4,53.6],[-8,56],[-12,66],[-10,78],[-4,92],[0,99.5]],[1.5,1.3,1.2,1.2,1.1,1,1,1],2),0,wmS('White matter')));
+  NEW(add('Choroid plexus',ST([[-5,59.4],[6,57.6],[17,59.6]],0.7,2),0,choroid));
+  NEW(add('Septum pellucidum',SP([[-33,62],[-28,53],[-16,49.5],[0,48],[5,52.5],[-8,54.8],[-13,64],[-14,73],[-25,73]],2),0,(x,y,px)=>{cortexG(x,y,px,100);gLab='Glial sheet'}));
+  NEW(add('Anterior commissure',EL(-13.6,79,1.3,1.6,0,2),0,wmS('Commissural fibres')));
+  NEW(add('Optic chiasm',EL(-17.6,101.6,2.6,1.4,-0.3,2),0,wmS('Optic nerve fibres')));
+  NEW(add('Mammillary body',EL(0.5,100.6,2,2,0,2),0,gmS('Mammillary nucleus')));
+  NEW(add('Third ventricle',ST([[-9.5,81],[-12.5,88],[-12.8,95.5],[-11.2,100.2]],[0.7,0.6,0.6,0.5],2),0.012,ventricle,{lum:'Third ventricle'}));
+  NEW(add('Hypothalamus',SP([[-15.5,80],[-4,80],[4.5,84],[5.5,94],[1,101.5],[-8,103],[-14.5,102.5],[-16.8,94],[-16.8,86]],2),0,gmS('Hypothalamic nuclei')));
+  NEW(add('Pineal gland',EL(24.5,76,3,2.2,0.4,2),0,pineal));
+  NEW(add('Posterior commissure',EL(20.5,79.4,1,1.1,0,2),0,wmS('Commissural fibres')));
   add('Thalamus',EL(4,70,13,9,0,2),0,(x,y,px)=>{cortexG(x,y,px,1200);if(gLab==='Cerebral cortex')gLab='Thalamic nucleus'});
-  add('Brainstem',SP([[-3,97],[-2,108],[-4,118],[-3,131],[2,143],[8.4,152],[10.6,158.5],[20.6,158.5],[20,146],[21,134],[21,124],[20,112],[14,101],[6,95]],2),0,brainstem);
-  add('Cerebellum',EL(49,134,24,19,0.1,2),0,cerebellum,{cx:27,cy:131,sg:1});
+  NEW(add('Cerebral aqueduct',ST([[21,81.5],[23,88],[24.5,95],[26,102.5]],0.5,2),0.012,ventricle,{lum:'Cerebral aqueduct'}));
+  NEW(add('Choroid plexus',EL(27.6,133,1.5,2.8,-0.25,2),0,choroid));
+  NEW(add('Superior medullary velum',ST([[27.5,101.5],[31,108.5],[35,117.5]],0.35,1.5),0,wmS('White matter')));
+  NEW(add('Inferior medullary velum',ST([[35,122.5],[31.5,130.5],[26.8,139.2]],0.25,1.5),0,(x,y,px)=>{gLab='Tela choroidea';fibro(x,y,px,0.6,583)}));
+  add('Fourth ventricle',SP([[26.3,102],[30,109],[35.5,120],[31.5,130],[26.5,138.5],[23,138.5],[24.2,131],[25.6,123],[26,114]],2),0.012,ventricle,{lum:'Fourth ventricle'});
+  add('Brainstem',SP([[8,80.5],[7,88],[6,97],[4.5,100.5],[0.5,104],[-1.5,111],[-1,119],[3,125.5],[8,129.5],[9.5,136],[10,146],[10.6,158.5],[20.6,158.5],[21,148],[22.5,140],[24,132],[25.5,124],[26,116],[26,108],[26.5,103],[30.5,97],[28.5,92.5],[30,87.5],[26,82.5],[16,80.5]],2),0,brainstem,{sag:true});
+  add('Cerebellum',EL(53,132,21,20,0.1,2),0,cerebellum,{cx:33.5,cy:126,sg:1});
   const cer=SP([[0,13],[-36,21],[-63,46],[-76,76],[-71,92],[-48,97],[-24,102],[-14,104],[-6,102],[4,104],[12,106],[22,112],[46,109],[68,113],[77,90],[70,48],[44,21]],20,true,0.7);
-  add('Cerebrum',cer,0,cerebrum,{sP:cer.L/Math.round(cer.L/13)});
+  // Named sulci of the medial surface: callosal, cingulate with its marginal branch, parieto-occipital and calcarine. The cortex along the calcarine sulcus is
+  // visual cortex, with the stripe of Gennari.
+  const scl=[ST([[-41.5,68],[-40,54],[-21,43.5],[4,40.5],[25,44.5],[38,54]],0.35,4),ST([[-48,72],[-49,50],[-33,35.5],[-6,30],[20,33],[36,40],[41,24]],0.4,4),
+    ST([[58,27],[52,45],[44,62]],0.45,4),ST([[42,63],[55,70],[78,82]],0.45,4)];
+  add('Cerebrum',cer,0,cerebrum,{sP:cer.L/Math.round(cer.L/13),cl:scl,calc:scl[3]});
 
   // ---- eye and orbit (projected from the orbit onto the midline) ----
   {const cx=-73,cy=118,R=12,p=[];for(let i=0;i<200;i++){const th=i/200*TAU-PI,at=abs(th),r=R+(at<0.72?1.3*Math.pow(cos(at/0.72*PI/2),2):0);p.push(cx-r*cos(th),cy+r*sin(th))}
