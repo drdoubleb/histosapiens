@@ -152,7 +152,7 @@ function cartilage(x,y,px,dep){ // dep = um below the perichondrium
 // blood vessel wall around a lumen shape; o.w = wall um, o.art = arterial
 function vessel(x,y,px,d,o){
   const g=d*1000;if(g>o.w)return false;
-  gOrg=o.name;
+  gOrg=o.nameAt?o.nameAt(x/1000,y/1000):o.name;   // a long vessel changes its name along its course
   if(g<0){blood(x,y,px);return}
   const med=o.w*(o.art?0.72:0.45);
   if(px>12){oE+=g<med?0.85:0.55;oH+=g<med?0.14:0.05;gLab=g<med?'Tunica media':'Adventitia';return}

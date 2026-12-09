@@ -30,21 +30,21 @@ The bar at the bottom names the tissue under the cursor (on a phone, at the cent
 
 - **Head and neck:** cerebral cortex and white matter, cerebellum, skull, parotid glands, thyroid, parathyroids, trachea, carotid arteries and jugular veins.
 - **Chest:** lungs, heart with blood-filled chambers, aorta, ribs, clavicles, diaphragm, axillary lymph nodes.
-- **Abdomen:** esophagus and gastroesophageal junction, stomach, liver, gallbladder, spleen, pancreas, adrenals, kidneys, small intestine, colon, bladder, aorta and vena cava.
+- **Abdomen:** esophagus and gastroesophageal junction, stomach opening into a duodenal loop around the head of the pancreas, liver, gallbladder, spleen, adrenals, kidneys with ureters running down to the bladder, small intestine, colon, aorta and vena cava with the renal vessels and the iliac and femoral vessels.
 - **Pelvis (female):** uterus, fallopian tubes, ovaries.
 - **Pelvis (male):** prostate, testes, epididymis, scrotum.
 - **Body wall and limbs:** skin, subcutaneous fat, skeletal muscle, bone and marrow, knee cartilage, sciatic nerves, inguinal lymph nodes.
 
 **Midsagittal section**
 
-- **Head:** cerebrum with corpus callosum and thalamus, brainstem, cerebellar vermis, pituitary gland, skull with a frontal sinus, nasal cavity with turbinates, hard palate, incisor teeth, tongue, mandible.
+- **Head:** cerebrum with corpus callosum and thalamus, brainstem, cerebellar vermis, pituitary gland in its sella above the sphenoid sinus, skull with a frontal sinus, nasal cavity with turbinates, hard palate, incisor teeth, tongue, mandible.
 - **Neck:** pharynx, epiglottis, larynx and trachea, esophagus, thyroid isthmus, hyoid.
 - **Spine:** every vertebra from C2 to the coccyx, with endplates, intervertebral discs, ligaments and spinous processes; spinal cord with grey matter and central canal, dura, cauda equina.
 - **Chest:** sternum, heart, ascending and descending aorta, diaphragm.
 - **Abdomen:** one continuous lumen from the mouth to the stomach, liver, pancreas, duodenum with Brunner glands, transverse colon, small intestine.
-- **Pelvis:** bladder, pubic symphysis, rectum and anal canal.
+- **Pelvis:** bladder opening into the urethra, pubic symphysis, rectum and anal canal.
 - **Pelvis (female):** uterus, a cervix with endocervical glands whose squamous-covered end stands in the vaginal vault, and vagina.
-- **Pelvis (male):** prostate, seminal vesicle, penis with corpus cavernosum, corpus spongiosum and urethra, scrotum with testis and epididymis.
+- **Pelvis (male):** prostate, seminal vesicle, a urethra continuous from the bladder through the prostate and the bulb into the penis, penis with corpus cavernosum and corpus spongiosum, scrotum with testis and epididymis.
 
 Two structures lie beside the midline and are drawn in projection, as an atlas plate would show them: the **eye** (cornea, lens, iris, ciliary body, retina, choroid, sclera, optic nerve) and, in female anatomy, the **breast** (lobules, ducts, stroma, fat).
 

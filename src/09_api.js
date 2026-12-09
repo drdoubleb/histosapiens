@@ -8,11 +8,19 @@ function cull(x0,y0,x1,y1){ // mm rect -> candidate organs
   const L=plane().ORG;tcN=0;
   for(let i=0;i<L.length;i++){const o=L[i];if(o.sex!==undefined&&o.sex!==gSex)continue;if(o.x1>=x0&&o.x0<=x1&&o.y1>=y0&&o.y0<=y1)tc[tcN++]=o}
 }
+// Connected lumens. An organ with `join` (a list of lumen shapes) leaves out its wall wherever that would cross one of those lumens, so two tubes
+// or vessels that each name the other meet as a branch instead of as two closed ends. An organ with `under` (a list of organs) gives way wherever
+// one of those would draw: the ureter and renal vessels pass into the kidney this way.
+function inAny(L,X,Y,d){const t=d<0?d:0;for(let k=0;k<L.length;k++){const j=L[k];if(j.sex!==undefined&&j.sex!==gSex)continue;if(sdf(j.sh||j,X,Y)<t)return true}return false}   // inside one of the lumens, and deeper in it than in the organ's own
+function claims(u,X,Y){if(u.sex!==undefined&&u.sex!==gSex)return false;const d=sdf(u.sh,X,Y);return d<u.ext&&!(u.join&&d>-(u.jm||0)&&inAny(u.join,X,Y,d))}
 // app = index+1 of the appendage (a shape joined to the body outline) the point lies in, or 0
 function tissueAt(x,y,px,dB,app,P){
   const X=x/1000,Y=y/1000,deep=dB<-1.2;
   for(let i=0;i<tcN;i++){const o=tc[i];if((o.app|0)!==app||(!deep&&!o.open))continue;
-    const d=sdf(o.sh,X,Y);if(d<o.ext){gOrg=o.name;gLab='';if(o.fn(x,y,px,d,o)!==false)return}}
+    const d=sdf(o.sh,X,Y);if(d<o.ext){
+      if(o.join&&d>-(o.jm||0)&&inAny(o.join,X,Y,d))continue;                         // in its own wall (or mucosal folds) but inside the lumen it opens into
+      if(o.under){let u=false;for(let k=0;k<o.under.length&&!u;k++)u=claims(o.under[k],X,Y);if(u)continue}   // gives way to something that passes through it
+      gOrg=o.name;gLab='';if(o.fn(x,y,px,d,o)!==false)return}}
   gLab='';if(app){const a=P.apps[app-1];a.wall(x,y,px,dB,a)}else P.wall(x,y,px,dB);
 }
 function sample(x,y,px){
