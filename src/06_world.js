@@ -201,8 +201,16 @@ function buildCoronal(){
   NEW(add('Septum pellucidum',ST([[0,60],[0,66.2]],0.4,2),0,(x,y,px)=>{cortexG(x,y,px,100);gLab='Glial sheet'}));
   both(s=>NEW(add('Fornix',EL(s*1.8,67.9,1.5,1.6,0,2),0,wm('White matter'))));
   both(s=>NEW(add('Caudate nucleus',EL(s*16.6,64.3,2.8,2.2,s*0.3,2),0,deepGrey,{k:1})));
+  both(s=>NEW(add('Choroid plexus',EL(s*6,65.1,3,0.95,s*-0.3,2),0,choroid)));
   both(s=>add('Lateral ventricle',SP(sgn([[0.5,60.6],[9,60.9],[17.8,60.6],[15.5,64],[8,66.2],[2.2,67],[0.6,66]],s),2),0.012,ventricle));
-  both(s=>NEW(add('Lateral ventricle',ST(sgn([[22.5,100.8],[27,98],[31.5,98.5]],s),0.55,2),0.012,ventricle,{lum:'Temporal horn'})));
+  // Hippocampus, in the floor of the temporal horn, with the fimbria on its upper medial edge; choroid plexus in the ventricles.
+  const hpC=(pts,s)=>mkCurve(crSpline(pts.map(p=>[s*(27.5+p[0]),101.8+p[1]]),false,0.3),7,0.12);   // (the band reaches past the whole hippocampus, so every point in it reads a true distance)
+  both(s=>NEW(add('Choroid plexus',EL(s*30.8,96.75,1.6,0.38,s*0.25,2),0,choroid)));
+  both(s=>NEW(add('Lateral ventricle',ST(sgn([[24.3,96.5],[28,96.2],[31.5,97.2],[33.8,100.3],[34,103.6]],s),0.5,2),0.012,ventricle,{lum:'Temporal horn'})));
+  both(s=>NEW(add('Fimbria',EL(s*23.1,97.9,1.2,0.8,s*0.5,2),0,wm('White matter'))));
+  both(s=>NEW(add('Hippocampus',EL(s*27.5,101.8,5.9,4.9,0,2),0,hippocampus,{cx:s*27.5,cy:101.8,sg:s,
+    ca:hpC([[-5.2,3],[-2.5,3.9],[0.8,3.9],[3.4,2.6],[4.3,0.2],[3.4,-2.2],[1,-3.3],[-1.6,-3.1],[-3.1,-1.9],[-2.7,-0.5],[-1.3,0.3],[-0.2,0.6]],s),
+    dg:hpC([[-3.7,0.5],[-3.1,1.8],[-1.2,2.5],[0.9,2.1],[2,0.6],[1.6,-0.9],[0.3,-1.6]],s)})));
   NEW(add('Third ventricle',ST([[0,69.6],[0,88]],0.8,2),0.012,ventricle,{lum:'Third ventricle'}));
   both(s=>NEW(add('Thalamus',EL(s*10.5,76.5,8.6,10.5,s*-0.12,2),0,deepGrey,{k:0})));
   both(s=>NEW(add('Internal capsule',ST(sgn([[23.5,63],[22,75],[17.5,89],[11,100.5]],s),[2.1,2,1.9,2.2],2),0,wm('Projection fibres'))));
