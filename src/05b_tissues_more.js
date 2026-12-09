@@ -163,16 +163,36 @@ function parotid(x,y,px,d,o){
   if(dep<60){gLab='Capsule';fibroD(x,y,px,0.65,o,dep);return}
   if(px<400){voroB(x,y,2400,0.85,402);if(vB<24){if(px<60){gLab='Interlobular septum';fibro(x,y,px,0.5,403);return}oE+=0.4;return}}
   gLab='Serous acini';
-  if(px>160){oE+=0.6;oH+=0.42;return}
+  const mf=o.muc||0,E0=0.6-0.28*mf,H0=0.42-0.27*mf;   // o.muc: the share of acini that are mucous (none in the parotid)
+  if(px>160){oE+=E0;oH+=H0;return}
   const wl=det(px,40,160);
-  voroB(x,y,78,0.9,404);if(h2(vI,vJ,405)<0.2&&vB>0.9){gLab='Fat cell';oE+=mix(0.6,0.03,wl);oH+=mix(0.42,0,wl);return}
+  voroB(x,y,78,0.9,404);if(h2(vI,vJ,405)<(o.fat===undefined?0.2:o.fat)&&vB>0.9){gLab='Fat cell';oE+=mix(E0,0.03,wl);oH+=mix(H0,0,wl);return}
   voroB(x,y,36,0.85,406);const b=vB,th=atan2(vDy,vDx),r=vF,sd=vI*11+vJ,dh=h2(vI,vJ,407),inr=cellInr(vI,vJ,36,0.85,406);let E,H;
   if(dh<0.07&&inr>13){gLab='Striated duct';const rl=inr*0.35;
     if(r<rl){E=0.03;H=0}else if(b>1){E=0.88*(px<0.8?1+0.07*sin(th*inr*2.2):1);H=0.05+mix(0.3,ringN(th,r,-r,-(rl+(inr-rl)*0.42),9,2.4,2.3,px,1.8,0.4,sd),det(px,1.5,5))}else{E=0.4;H=0.05}}
   else if(b<0.8){E=0.35;H=0.05}
+  else if(mf&&h2(vI,vJ,409)<mf){gLab='Mucous acinus';E=0.17*(1+0.3*(vnoise(x/2.1,y/2.1,410)-0.5)*det(px,0.5,2.5));   // pale cells full of mucin, their nuclei flattened against the base
+    H=0.05+mix(0.1,ringN(th,r,-r,-inr*0.9,6,1.3,2.9,px,1.8,0.4,sd),det(px,1.5,5));if(r<1.8){E=0.05;H=0}}
   else{gLab='Serous acinus';E=0.62*(1+0.2*(vnoise(x/1.3,y/1.3,408)-0.5)*det(px,0.5,2.5));
     H=0.3+mix(0.3,ringN(th,r,-r,-inr*0.74,6+floor(dh*30)%2,2.5,2.5,px,1.8,0.4,sd),det(px,1.5,5));if(r<1.8){E=0.1;H=0}}
-  oE+=mix(0.6,E,wl);oH+=mix(0.42,H,wl);
+  oE+=mix(E0,E,wl);oH+=mix(H0,H,wl);
+}
+function ganglion(x,y,px,d,o){ // autonomic ganglion: large neurons, each ringed by satellite cells, with bundles of nerve fibres between them
+  const dep=-d*1000;
+  if(dep<45){gLab='Capsule';fibroD(x,y,px,0.7,o,dep);return}
+  if(px>60){oE+=0.5;oH+=0.2;gLab='Ganglion cells';return}
+  const wl=det(px,20,60);
+  voroB(x,y,58,0.8,431);const r=vF,dx=vDx,dy=vDy,h=h2(vI,vJ,432),inr=cellInr(vI,vJ,58,0.8,431),sd=vI*13+vJ,th=atan2(dy,dx),R=mn(inr-3.5,15+9*h2(vI,vJ,433));
+  if(h<0.84&&R>11&&r<R+3){let E,H;
+    if(r<R){gLab='Ganglion cell';
+      const ex=R*0.3*cos(h*40),ey=R*0.3*sin(h*40),rn=hyp(dx-ex,dy-ey);   // the nucleus lies a little off centre
+      if(rn<1.5){gLab='Nucleolus';E=0.4;H=0.3+1.4*det(px,2,6)}
+      else if(rn<5.6){gLab='Nucleus';E=0.16;H=0.07+0.55*line(abs(rn-5.2),0.4,px)}
+      else{E=0.62;H=0.3+0.26*sstep(0.45,0.7,vnoise(x/2.2,y/2.2,434))*det(px,0.8,4);   // Nissl substance
+        if(hyp(dx+ex*1.7,dy+ey*1.7)<R*0.3)oY+=0.5*sstep(0.4,0.7,vnoise(x/1.5,y/1.5,435))*det(px,1,5)}}   // lipofuscin, on the far side from the nucleus
+    else{gLab='Satellite cell';E=0.42;H=0.08+mix(0.3,ringN(th,r,-r,-(R+1.5),mx(6,Math.round(TAU*R/11)),1.2,3,px,1.8,0.3,sd),det(px,1.5,5))}
+    oE+=mix(0.5,E,wl);oH+=mix(0.2,H,wl);return}
+  gLab='Nerve fibres';fibro(x,y,px,0.5,436);
 }
 function axons(al,ac,px){ // myelinated fibres running along `al`
   let E=0.42,H=0.09;

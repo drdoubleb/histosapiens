@@ -59,6 +59,13 @@ function buildCoronal(){
   // Drawn as the heart is seen from the front. The pulmonary trunk leaves the right ventricle in front of the root of the aorta and divides beneath
   // the arch: the left pulmonary artery arches over the left main bronchus, the right passes behind the ascending aorta and the superior vena cava.
   // The aorta leaves the left ventricle behind the trunk, and its arch ends behind the left main bronchus. Bronchi are drawn in front of vessels.
+  // Valves, as in diastole: the cusps of the aortic and pulmonary valves meet across the root of each artery, and the leaflets of the mitral and
+  // tricuspid valves hang open into the ventricles.
+  const leaf=(n,pts,R)=>NEW(add(n,ST(pts,R,1.5),0,(x,y,px)=>{gLab='Valve leaflet';fibro(x,y,px,0.8,631)}));
+  leaf('Aortic valve',[[31.6,435.3],[27.7,437.8],[21.1,437.8]],[0.4,0.32,0.3]);leaf('Aortic valve',[[19.4,448.5],[21.6,444.4],[21.1,437.8]],[0.4,0.32,0.3]);
+  leaf('Pulmonary valve',[[4.9,458],[0.8,455.1],[-2,448.8]],[0.4,0.32,0.3]);leaf('Pulmonary valve',[[-13.3,450.8],[-8.3,451.5],[-2,448.8]],[0.4,0.32,0.3]);
+  leaf('Tricuspid valve',[[-12.9,447],[-13.5,455],[-15.5,462]],[0.45,0.35,0.25]);leaf('Tricuspid valve',[[-24.5,446],[-21.5,454.5],[-19,462]],[0.45,0.35,0.25]);
+  leaf('Mitral valve',[[38.6,441],[40,451],[43,459]],[0.45,0.35,0.25]);leaf('Mitral valve',[[49.4,441],[49.5,449],[48,455]],[0.45,0.35,0.25]);
   const pt=V('Pulmonary trunk',[[-8,464],[-1,446],[7,426],[14,408],[18,396],[27,386],[39,382],[51,380],[62,383]],[9,10.5,10.5,10,8.5,6.5,5.5,5,4.5],1000,true,
     {nameAt:(X,Y)=>X>23&&Y<395?'Left pulmonary artery':'Pulmonary trunk'});
   const aoT=add('Aorta',ST([[32,448],[19,436],[8,414],[3,382],[9,356],[22,349],[32,360],[33,378]],[8.5,9.5,11,11.5,11.5,11.5,11.5,11],4,true),1.8,vessel,{w:1800,art:true});
@@ -67,7 +74,9 @@ function buildCoronal(){
   const lpv=V('Pulmonary vein',[[72,413],[60,417],[47,422]],[3.5,4,4.5],400,false);
   const cLV=add('Left ventricle',EL(46,478,20,37,-0.4,2),0.05,chamber),cRV=add('Right ventricle',EL(-14,484,16,31,0.15,2),0.05,chamber);
   const cRA=add('Right atrium',EL(-22,426,12,15,0,2),0.05,chamber),cLA=add('Left atrium',EL(39.5,423,11.5,10,0,2),0.05,chamber);
-  pt.join=[cRV.sh,rpa.sh];rpa.join=[pt.sh];aoT.join=[cLV.sh];svc.join=[cRA.sh];lpv.join=[cLA.sh];
+  const avR=NEW(add('Right ventricle',ST([[-21,437],[-16.5,456]],6,2),0.05,chamber)),avL=NEW(add('Left ventricle',ST([[43,431],[44,452]],5.5,2),0.05,chamber));   // the atrioventricular orifices
+  avR.join=[cRA.sh,cRV.sh];avL.join=[cLA.sh,cLV.sh];cRA.join=[avR.sh];cRV.join=[avR.sh];cLA.join=[avL.sh];cLV.join=[avL.sh];
+  pt.join=[cRV.sh,rpa.sh,avR.sh];rpa.join=[pt.sh];aoT.join=[cLV.sh,avL.sh];svc.join=[cRA.sh];lpv.join=[cLA.sh];
   add('Heart',SP([[-6,392],[18,388],[42,398],[62,420],[77,455],[84,492],[80,520],[63,533],[30,537],[-5,534],[-29,521],[-39,492],[-38,452],[-30,416]],4),0,heart);
   V('Pulmonary vein',[[-52,424],[-42,425],[-30,427]],[3.5,4,4.5],400,false);   // the right pulmonary veins reach the left atrium behind the right atrium
   // hilar lymph nodes, with carbon in their sinuses
@@ -136,12 +145,16 @@ function buildCoronal(){
   for(const l of loops){const p={muc:mucSmall,tm:300,vil:680,fA:1700,fP:6500,cut:30,mH:0.42,mE:0.42};if(maleOnly(l))p.sex=1;tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],l[4],3.5,true),'gi',p)}
   const colon={muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:2400,fP:14000,cut:26,mH:0.45,mE:0.4,axial:true};
   // The ascending colon ends below in the caecum, from whose inner side the appendix hangs: a narrow tube with a wall full of lymphoid follicles.
+  const follSub=(x,y,px)=>{voroB(x,y,820,0.7,611);const r=vF,inr=cellInr(vI,vJ,820,0.7,611);tubeDepth(tbO,x-vDx,y-vDy,tbFA);   // lymphoid follicles in a submucosa: each as large as its own centre's place there allows
+    const R=mn(inr-30,tdGm-tbTm-12,tbEnd-tdG-12);if(R<110||r>R)return false;follicle(x,y,px,r,R,R>170);return true};
   const apx=NEW(tubeOrg('Appendix',ST([[-116,826],[-106,834],[-97,846],[-94.5,860]],0.9,3.5,true),'gi',
     {muc:mucColon,tm:420,tsm:950,tmp:550,tad:160,fA:0,cut:26,mH:0.5,mE:0.4,axial:true,seed:947,
-     sub:(x,y,px)=>{voroB(x,y,820,0.7,611);const r=vF,inr=cellInr(vI,vJ,820,0.7,611);tubeDepth(tbO,x-vDx,y-vDy,tbFA);   // a follicle is as large as its own centre's place in the submucosa allows
-       const R=mn(inr-30,tdGm-tbTm-12,tbEnd-tdG-12);if(R<110||r>R)return false;follicle(x,y,px,r,R,R>170);return true}}));
-  const asc=tubeOrg('Ascending colon',ST([[-124,716],[-125,760],[-123,800],[-122,823]],[10,10,10.3,11.5],4.5,true),'gi',Object.assign({join:[apx.sh]},colon));
-  apx.join=[asc.sh];{const f=asc.fn;asc.fn=(x,y,px,d,o)=>{const r=f(x,y,px,d,o);if(y>803000&&gOrg===o.name)gOrg='Caecum';return r}}   // below the ileocaecal level it is the caecum
+     sub:follSub}));
+  // The ileum opens into the medial wall where the caecum becomes the ascending colon; its wall carries Peyer's patches.
+  const ile=NEW(tubeOrg('Ileum',ST([[-91,814],[-100,809],[-108,805],[-114.5,803.5]],3.2,3.5,true),'gi',
+    {muc:mucSmall,tm:300,vil:680,tsm:750,tmp:600,tad:160,fA:450,fP:3000,cut:30,mH:0.42,mE:0.42,axial:true,seed:950,sub:follSub}));
+  const asc=tubeOrg('Ascending colon',ST([[-124,716],[-125,760],[-123,800],[-122,823]],[10,10,10.3,11.5],4.5,true),'gi',Object.assign({join:[apx.sh,ile.sh]},colon));
+  apx.join=[asc.sh];ile.join=[asc.sh];{const f=asc.fn;asc.fn=(x,y,px,d,o)=>{const r=f(x,y,px,d,o);if(y>803000&&gOrg===o.name)gOrg='Caecum';return r}}   // below the ileocaecal level it is the caecum
   tubeOrg('Descending colon',ST([[126,690],[127,760],[125,815]],9.5,4.5,true),'gi',colon);
   tubeOrg('Sigmoid colon',EL(58,862,13,10,0.4,4.5,true),'gi',Object.assign({},colon,{axial:false}));
   tubeOrg('Urinary bladder',EL(0,880,16,11,0,7,true),'uro',{muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.3,mE:0.45,sero:false,lace:'Detrusor muscle'});
@@ -173,6 +186,8 @@ function buildCoronal(){
 
   both(s=>add('Sciatic nerve',ST(sgn([[68,965],[66,1090],[68,1195]],s),3.2,2),0,nerve));
   both(s=>add('Parotid gland',EL(s*48,178,7,15,s*0.1,2),0,parotid));
+  both(s=>NEW(add('Submandibular gland',EL(s*31,213,6.5,8.5,s*0.3,2),0,parotid,{muc:0.3,fat:0.05})));   // a mixed gland: mostly serous acini, some mucous
+  both(s=>NEW(add('Sympathetic ganglion',EL(s*30,236,2.4,6.5,s*0.1,2),0,ganglion)));   // superior cervical ganglion, behind the carotid sheath
   // ---- head ----
   add('Brainstem',SP(mirrorHalf([[0,100],[9,105],[11,126],[9,150],[6.5,176],[5.5,214],[0,217]]),2),0,brainstem);
   both(s=>add('Cerebellum',EL(s*29,126,22,13.5,s*-0.15,2),0,cerebellum,{cx:s*8,cy:127,sg:s}));
