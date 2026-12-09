@@ -167,79 +167,162 @@ if(small())document.body.classList.add('bare');
 
 // ---------- tiles ----------
 const cache=new Map(),inflight=new Set();let computed=0,MAXT=420;
-function tkey(L,tx,ty){return L+'/'+tx+'/'+ty+'/'+sex+'/'+plane}
+function tkey(L,tx,ty,sx=sex,pl=plane){return L+'/'+tx+'/'+ty+'/'+sx+'/'+pl}
 function put(key,bmp){cache.set(key,bmp);computed+=TILE*TILE;
   if(cache.size>MAXT){for(const [k,v] of cache){if(k.charCodeAt(1)===47&&k.charCodeAt(0)<51)continue;cache.delete(k);if(v.close)v.close();if(cache.size<=MAXT-40)break}}
   dirty=true}
 function touch(key){const v=cache.get(key);if(v){cache.delete(key);cache.set(key,v)}return v}
 
-const workers=[],pins=[];let wanted=[];
+// Workers do all the computing: tiles, and the questions the page asks (what is under the pointer, where a tour stop's subject is, the overview
+// picture). The page's own thread never builds the anatomy, so it never stalls; it only falls back to doing so where workers cannot be started.
+const workers=[],pins=[];let wanted=[],askN=0;const asks=new Map();
 function tileJob(key){const p=key.split('/'),L=+p[0],px=P0/Math.pow(2,L);return {key,x0:+p[1]*TILE*px,y0:+p[2]*TILE*px,px,n:TILE,sex:+p[3],plane:+p[4]}}
 function onTile(key,buf){inflight.delete(key);
   const img=new ImageData(new Uint8ClampedArray(buf),TILE,TILE);
   if(window.createImageBitmap)createImageBitmap(img).then(b=>put(key,b),()=>fallbackPut(key,img));else fallbackPut(key,img);
 }
 function fallbackPut(key,img){const c=document.createElement('canvas');c.width=c.height=TILE;c.getContext('2d').putImageData(img,0,0);put(key,c)}
+// find the structure a tour stop names: spiral out from its starting point, then centre on the hits around the first one
+function locateIn(E,st){
+  const n=Math.ceil(st.r*1000/st.step),hit=(x,y)=>E.identify(x,y,st.px).part===st.find;
+  for(let ring=0;ring<=n;ring++)for(let j=-ring;j<=ring;j++)for(let i=-ring;i<=ring;i++){
+    if(Math.max(Math.abs(i),Math.abs(j))!==ring)continue;
+    const x=st.x*1000+i*st.step,y=st.y*1000+j*st.step;
+    if(hit(x,y)){let sx=0,sy=0,c=0;const q=st.step/2;
+      for(let b=-12;b<=12;b++)for(let a=-12;a<=12;a++)if(hit(x+a*q,y+b*q)){sx+=x+a*q;sy+=y+b*q;c++}
+      return [sx/c/1000,sy/c/1000]}}
+  return [st.x,st.y];
+}
+function answerQ(E,j){
+  E.setPlane(j.plane);E.setSex(j.sex);
+  if(j.find)return {id:j.id,loc:locateIn(E,j)};
+  if(j.w){const n=64,t=new Uint8ClampedArray(n*n*4),o=new Uint8ClampedArray(j.w*j.h*4);                // a small picture of a rectangle
+    for(let ty=0;ty<j.h;ty+=n)for(let tx=0;tx<j.w;tx+=n){E.renderTile(j.x0+tx*j.px,j.y0+ty*j.px,j.px,n,t);
+      for(let b=0;b<n&&ty+b<j.h;b++)for(let a=0;a<n&&tx+a<j.w;a++){const s=(b*n+a)*4,d=((ty+b)*j.w+tx+a)*4;o[d]=t[s];o[d+1]=t[s+1];o[d+2]=t[s+2];o[d+3]=255}}
+    return {id:j.id,buf:o.buffer}}
+  const r=E.identify(j.x,j.y,j.px);return {id:j.id,organ:r.organ,part:r.part};
+}
+function workerMain(E){
+  self.onmessage=function(e){const j=e.data;
+    if(j.warm!==undefined){E.setPlane(j.warm);E.identify(0,0,1e5)}                 // build a section plane ahead of need
+    else if(j.key!==undefined){E.setPlane(j.plane);E.setSex(j.sex);const o=new Uint8ClampedArray(j.n*j.n*4);E.renderTile(j.x0,j.y0,j.px,j.n,o);self.postMessage({key:j.key,buf:o.buffer},[o.buffer])}
+    else{const r=answerQ(E,j);self.postMessage(r,r.buf?[r.buf]:[])}};
+}
 function startWorkers(){
   const hc=navigator.hardwareConcurrency||4,n=Math.max(1,Math.min(small()?3:12,hc-1));
   try{
-    const src=HistoEngine.toString()+';const E=HistoEngine();onmessage=function(e){const j=e.data,o=new Uint8ClampedArray(j.n*j.n*4);E.setPlane(j.plane);E.setSex(j.sex);E.renderTile(j.x0,j.y0,j.px,j.n,o);postMessage({key:j.key,buf:o.buffer},[o.buffer])};';
+    const src=HistoEngine.toString()+';'+locateIn.toString()+';'+answerQ.toString()+';('+workerMain.toString()+')(HistoEngine());';
     const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
     for(let i=0;i<n;i++){const w=new Worker(url);w.busy=false;
-      w.onmessage=e=>{w.busy=false;onTile(e.data.key,e.data.buf);pump()};
-      w.onerror=()=>{w.dead=true};workers.push(w)}
+      w.onmessage=e=>{const d=e.data;
+        if(d.key!==undefined){w.busy=false;w.key=null;onTile(d.key,d.buf);pump()}
+        else{const a=asks.get(d.id);if(a){asks.delete(d.id);a.res(d)}}};
+      w.onerror=()=>{w.dead=true;if(w.key)inflight.delete(w.key);for(const a of asks.values())if(a.w===w)sendAsk(a);dirty=true};workers.push(w)}   // its work goes to the others, or to the page itself
   }catch(err){workers.length=0}
 }
+// a question goes to a worker that is free, or else waits behind the one tile a busy worker has in progress
+function sendAsk(a){a.w=workers.find(w=>!w.dead&&!w.busy)||workers.find(w=>!w.dead);
+  if(a.w)a.w.postMessage(a.msg);else{asks.delete(a.msg.id);needEngine();a.res(answerQ(eng,a.msg))}}
+function ask(msg){return new Promise(res=>{msg.id=++askN;const a={msg,res,w:null};asks.set(msg.id,a);sendAsk(a)})}
+function needEngine(){if(!eng)eng=HistoEngine()}   // only where workers cannot be used
+const warmed=new Set([0]);
+function warmPlane(p){if(warmed.has(p))return;warmed.add(p);for(const w of workers)if(!w.dead)w.postMessage({warm:p});setTimeout(locateAll,1500,p)}
 let slowTimer=0;
 function pump(){
   if(!wanted.length)return;
   if(workers.some(w=>!w.dead)){
     for(const w of workers){if(w.busy||w.dead)continue;
       let key;while(wanted.length){const k=wanted.shift();if(!cache.has(k)&&!inflight.has(k)){key=k;break}}
-      if(!key)break;inflight.add(key);w.busy=true;w.postMessage(tileJob(key))}
-  }else if(!slowTimer&&eng){ // no workers: render on the main thread, one tile per tick
+      if(!key)break;inflight.add(key);w.busy=true;w.key=key;w.postMessage(tileJob(key))}
+  }else if(!slowTimer){ // no workers: render on the main thread, one tile per tick
+    needEngine();
     slowTimer=setTimeout(()=>{slowTimer=0;let key;while(wanted.length){const k=wanted.shift();if(!cache.has(k)){key=k;break}}
-      if(key){const j=tileJob(key),o=new Uint8ClampedArray(TILE*TILE*4);eng.setPlane(j.plane);eng.setSex(j.sex);eng.renderTile(j.x0,j.y0,j.px,TILE,o);eng.setPlane(plane);eng.setSex(sex);onTile(key,o.buffer)}pump()},0)}
+      if(key){const j=tileJob(key),o=new Uint8ClampedArray(TILE*TILE*4);eng.setPlane(j.plane);eng.setSex(j.sex);eng.renderTile(j.x0,j.y0,j.px,TILE,o);onTile(key,o.buffer)}pump()},0)}
 }
 function setPins(){pins.length=0;for(let L=0;L<=2;L++){const tw=TILE*P0/Math.pow(2,L);for(let ty=Math.floor(SL.y0*1000/tw);ty*tw<SL.y1*1000;ty++)for(let tx=Math.floor(SL.x0*1000/tw);tx*tw<SL.x1*1000;tx++)pins.push(tkey(L,tx,ty))}}
 
 // ---------- drawing ----------
 let dirty=true,flight=null,dest=null;
+// the level whose tile pixels are between about 0.66 and 1.32 screen pixels
 function levelFor(sd,bias){const e=Math.log2(P0/sd);return Math.max(0,Math.min(LMAX,Math.floor(e+0.6)-bias))}
-function tilesFor(v,L,out,pri){
-  const sd=v.s/dpr,pxL=P0/Math.pow(2,L),tw=TILE*pxL,hw=cv.width/2*sd,hh=cv.height/2*sd;
-  const x0=Math.max(v.x-hw,SL.x0*1000),x1=Math.min(v.x+hw,SL.x1*1000),y0=Math.max(v.y-hh,SL.y0*1000),y1=Math.min(v.y+hh,SL.y1*1000);
+function tilesFor(v,L,out,pri,pad,sx=sex,pl=plane){
+  const sl=SLS[pl],sd=v.s/dpr,pxL=P0/Math.pow(2,L),tw=TILE*pxL,hw=cv.width/2*sd+pad*tw,hh=cv.height/2*sd+pad*tw;
+  const x0=Math.max(v.x-hw,sl.x0*1000),x1=Math.min(v.x+hw,sl.x1*1000),y0=Math.max(v.y-hh,sl.y0*1000),y1=Math.min(v.y+hh,sl.y1*1000);
   for(let ty=Math.floor(y0/tw);ty*tw<y1;ty++)for(let tx=Math.floor(x0/tw);tx*tw<x1;tx++){
-    const dx=(tx+0.5)*tw-v.x,dy=(ty+0.5)*tw-v.y;out.push([tkey(L,tx,ty),pri+Math.sqrt(dx*dx+dy*dy)/tw,tx,ty])}
+    const dx=(tx+0.5)*tw-v.x,dy=(ty+0.5)*tw-v.y;out.push([tkey(L,tx,ty,sx,pl),pri+Math.sqrt(dx*dx+dy*dy)/tw,tx,ty])}
 }
+// a view's coarse cover: tiles two levels down, a sixteenth of the work, shown enlarged until the real ones arrive (levels 0-2 are always there)
+function cover(v,L,out,pri,sx,pl){if(L>=5)tilesFor(v,L-2,out,pri,0,sx,pl)}
+const scaled=(v,f)=>({x:v.x,y:v.y,s:v.s*f});
 function draw(){
   dirty=false;
   const sd=view.s/dpr,cw=cv.width,ch=cv.height;
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#141219';ctx.fillRect(0,0,cw,ch);
   const X=mm=>(mm*1000-view.x)/sd+cw/2,Y=mm=>(mm*1000-view.y)/sd+ch/2;
   const sx0=X(SL.x0),sy0=Y(SL.y0),sx1=X(SL.x1),sy1=Y(SL.y1),rad=Math.min(14000/sd,(sx1-sx0)/2);
-  // slide glass with a soft drop shadow
-  ctx.save();ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=40*dpr;ctx.shadowOffsetY=10*dpr;ctx.fillStyle='#f7f6f9';
-  ctx.beginPath();ctx.roundRect(sx0,sy0,sx1-sx0,sy1-sy0,rad);ctx.fill();ctx.restore();
-  ctx.save();ctx.beginPath();ctx.roundRect(sx0,sy0,sx1-sx0,sy1-sy0,rad);ctx.clip();
-  const L=levelFor(sd,flight?(wanted.length>60?2:1):0),pxL=P0/Math.pow(2,L),ts=TILE*pxL/sd,list=[];
-  tilesFor(view,L,list,0);
+  // slide glass with a soft drop shadow; when the view lies wholly inside the slide there is no edge to draw and nothing to clip
+  const edge=sx0>-60*dpr||sy0>-60*dpr||sx1<cw+60*dpr||sy1<ch+60*dpr;
+  ctx.save();
+  if(edge){ctx.save();ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=40*dpr;ctx.shadowOffsetY=10*dpr;ctx.fillStyle='#f7f6f9';
+    ctx.beginPath();ctx.roundRect(sx0,sy0,sx1-sx0,sy1-sy0,rad);ctx.fill();ctx.restore();
+    ctx.beginPath();ctx.roundRect(sx0,sy0,sx1-sx0,sy1-sy0,rad);ctx.clip()}
+  else{ctx.fillStyle='#f7f6f9';ctx.fillRect(0,0,cw,ch)}
+  // in flight, one level coarser than the view needs (a quarter of the tiles); the destination's own tiles are computed meanwhile
+  const L=levelFor(sd,flight?1:0),pxL=P0/Math.pow(2,L),ts=TILE*pxL/sd,list=[],coarse=new Set(),ox=cw/2-view.x/sd,oy=ch/2-view.y/sd;
+  tilesFor(view,L,list,0,0);
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   for(const t of list){
-    const tx=t[2],ty=t[3],dx0=Math.round(tx*ts-view.x/sd+cw/2),dy0=Math.round(ty*ts-view.y/sd+ch/2),dx1=Math.round((tx+1)*ts-view.x/sd+cw/2),dy1=Math.round((ty+1)*ts-view.y/sd+ch/2);
+    const tx=t[2],ty=t[3],dx0=Math.round(tx*ts+ox),dy0=Math.round(ty*ts+oy),dx1=Math.round((tx+1)*ts+ox),dy1=Math.round((ty+1)*ts+oy);
     const bmp=touch(t[0]);
     if(bmp){ctx.drawImage(bmp,dx0,dy0,dx1-dx0,dy1-dy0);continue}
+    // not computed yet: the nearest coarser tile goes underneath...
+    let near=99;
     for(let a=1;a<=L;a++){const f=Math.pow(2,a),ax=Math.floor(tx/f),ay=Math.floor(ty/f),anc=touch(tkey(L-a,ax,ay));
-      if(anc){const sz=TILE/f;ctx.drawImage(anc,(tx-ax*f)*sz,(ty-ay*f)*sz,sz,sz,dx0,dy0,dx1-dx0,dy1-dy0);break}}
+      if(anc){const sz=TILE/f;ctx.drawImage(anc,(tx-ax*f)*sz,(ty-ay*f)*sz,sz,sz,dx0,dy0,dx1-dx0,dy1-dy0);near=a;break}}
+    if(near>2&&L>=3)coarse.add(tkey(L-2,Math.floor(tx/4),Math.floor(ty/4)));   // nothing reasonably close: ask for a 4x coarser tile first, which covers sixteen of these at once
+    if(near>2){const o=cache.get(tkey(L,tx,ty,1-sex));if(o)ctx.drawImage(o,dx0,dy0,dx1-dx0,dy1-dy0)}   // just after changing the anatomy: the other one's tile stands in (most of the body is the same)
+    // ...and any finer tiles that are already computed go on top (after zooming out, that is what was on screen a moment ago)
+    if(L<LMAX)for(let c=0;c<4;c++){const cx=tx*2+(c&1),cy=ty*2+(c>>1),h=ts/2,cb=touch(tkey(L+1,cx,cy));
+      if(cb){const ex=Math.round(cx*h+ox),ey=Math.round(cy*h+oy);ctx.drawImage(cb,ex,ey,Math.round((cx+1)*h+ox)-ex,Math.round((cy+1)*h+oy)-ey);continue}
+      if(L+2<=LMAX)for(let g=0;g<4;g++){const gx=cx*2+(g&1),gy=cy*2+(g>>1),q=ts/4,gb=touch(tkey(L+2,gx,gy));
+        if(gb){const fx=Math.round(gx*q+ox),fy=Math.round(gy*q+oy);ctx.drawImage(gb,fx,fy,Math.round((gx+1)*q+ox)-fx,Math.round((gy+1)*q+oy)-fy)}}}
   }
   ctx.restore();
   drawLabel(X,Y,sd);
-  // queue: destination of a flight first, then what is on screen
-  const q=[];if(dest)tilesFor(dest,levelFor(dest.s/dpr,0),q,-1e6);
+  // ---- what to compute next, most urgent first ----
+  const q=[],now=performance.now();
+  for(const k of coarse)q.push([k,-1e5]);
   for(const t of list)q.push(t);
-  q.sort((a,b)=>a[1]-b[1]);wanted=q.map(t=>t[0]).concat(pins).filter(k=>!cache.has(k)&&!inflight.has(k));pump();
+  if(flight){
+    // the destination first (its coarse cover, then full detail), so that arriving never waits; then where the flight will be in a moment, so tiles are ready as the view gets there
+    const Ld=levelFor(dest.s/dpr,0);cover(dest,Ld,q,-3e6);tilesFor(dest,Ld,q,-2e6,0);
+    const a=flightView(flight,now+300),La=levelFor(a.s/dpr,1);cover(a,La,q,-6e4);tilesFor(a,La,q,-5e4,0);
+  }else{
+    if(now-zoomT>180)zoomV=0;
+    if(Math.abs(zoomV)>0.5){ // zooming by wheel or pinch: where the view will be in a moment
+      const f=Math.pow(2,Math.max(-2,Math.min(2,zoomV*0.3))),s2=Math.max(SMIN,Math.min(fitS()*1.6,view.s*f)),wx=view.x+(zoomAtX-W/2)*view.s,wy=view.y+(zoomAtY-H/2)*view.s;
+      const a={x:wx-(zoomAtX-W/2)*s2,y:wy-(zoomAtY-H/2)*s2,s:s2},La=levelFor(s2/dpr,0);cover(a,La,q,-6e4);tilesFor(a,La,q,-5e4,0)}
+    if(!playing){
+      // with time to spare, for zooming out: every coarser level over the area that will be on screen when the view gets there, so that there is
+      // always something no more than 4x enlarged to show (2x where there are workers enough); and a rim just outside the view for panning
+      for(let k=2;L-k>=3;k++)tilesFor(scaled(view,Math.pow(2,k-2)),L-k,q,1e5+k*100,0);
+      tilesFor(view,L,q,2e5,0.6);
+      if(workers.length>=4)for(let k=2;k<=5&&L-k>=3;k++)tilesFor(scaled(view,Math.pow(2,k-1)),L-k,q,3e5+k*100,0);
+    }
+    if(atStop&&nextUp){ // resting at a tour stop: the next stop, and a coarse cover of the flight to it
+      const n=nextUp,Ld=levelFor(n.dest.s/dpr,0),base=playing?1e5:4e5;cover(n.dest,Ld,q,base,n.sex,n.pl);tilesFor(n.dest,Ld,q,base+1e4,0,n.sex,n.pl);
+      for(let i=0;i<n.views.length;i++){const v=n.views[i],Lv=levelFor(v.s/dpr,2);if(Lv>=3)tilesFor(v,Lv,q,base+2e4+i*100,0,n.sex,n.pl)}}
+  }
+  q.sort((a,b)=>a[1]-b[1]);
+  // Everything planned is marked as recently used, so tiles are only ever discarded from outside the plan; the plan is cut where it would not fit.
+  const seen=new Set(),room=MAXT-60;wanted=[];
+  for(const t of q){const k=t[0];if(seen.has(k))continue;if(seen.size>=room)break;seen.add(k);if(cache.has(k))touch(k);else if(!inflight.has(k))wanted.push(k)}
+  for(const k of pins)if(!cache.has(k)&&!inflight.has(k))wanted.push(k);
+  missing=0;for(const t of list)if(!cache.has(t[0]))missing++;
+  pump();
   hud();whereSoon();
 }
+let missing=0;
 function labelScale(){return (SL.x1-SL.x0)/660}
 function drawLabel(X,Y,sd){
   const f=labelScale(),k=1000/sd*f;if(Y(SL.y0+250*f)<0||k<0.08)return;
@@ -255,46 +338,54 @@ function drawLabel(X,Y,sd){
   for(let j=0;j<12;j++)for(let i=0;i<12;i++){h=(h*1103515245+12345)&0x7fffffff;if(i===0||j===11||((h>>16)&1))ctx.fillRect(140+i*11,50+j*11,11.3,11.3)}
   ctx.restore();
 }
+const ease=t=>t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function flightView(f,now){const p=f.fn(ease(Math.max(0,Math.min(1,(now-f.t0)/f.ms))));return {x:p[0],y:p[1],s:p[2]/W}}
 function loop(now){
-  if(flight){const t=Math.min(1,(now-flight.t0)/flight.ms),e=t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2,p=flight.fn(e);
-    view.x=p[0];view.y=p[1];view.s=p[2]/W;dirty=true;
-    if(t>=1){const cb=flight.done;flight=null;dest=null;if(cb)cb()}}
+  if(flight){const v=flightView(flight,now);view.x=v.x;view.y=v.y;view.s=v.s;dirty=true;
+    if(now-flight.t0>=flight.ms){const cb=flight.done;flight=null;dest=null;if(cb)cb()}}
   if(dirty)draw();
   requestAnimationFrame(loop);
 }
 
 // ---------- view control ----------
 function panelW(){return !small()&&!bare()?330:small()?16:40}
-function fitS(){return Math.max((SL.x1-SL.x0)*1000/(W-panelW()),(SL.y1-SL.y0)*1000/(H-(small()?150:120)))}
-function homeView(){const s=fitS();return [(SL.x0+SL.x1)*500-(!small()&&!bare()?145*s:0),(SL.y0+SL.y1)*500+(small()?16:34)*s,s]}
+function fitS(sl=SL){return Math.max((sl.x1-sl.x0)*1000/(W-panelW()),(sl.y1-sl.y0)*1000/(H-(small()?150:120)))}
+function homeView(sl=SL){const s=fitS(sl);return [(sl.x0+sl.x1)*500-(!small()&&!bare()?145*s:0),(sl.y0+sl.y1)*500+(small()?16:34)*s,s]}
 function clampView(){const f=fitS()*1.6;if(view.s>f)view.s=f;if(view.s<SMIN)view.s=SMIN;
   view.x=Math.max(SL.x0*1000,Math.min(SL.x1*1000,view.x));view.y=Math.max(SL.y0*1000,Math.min(SL.y1*1000,view.y))}
-function zoomAt(f,px,py){const wx=view.x+(px-W/2)*view.s,wy=view.y+(py-H/2)*view.s;view.s*=f;clampView();
+let zoomV=0,zoomT=0,zoomAtX=0,zoomAtY=0;   // how fast the view is being zoomed (levels per second, positive outwards) and about which point
+function zoomAt(f,px,py){const wx=view.x+(px-W/2)*view.s,wy=view.y+(py-H/2)*view.s,now=performance.now(),dt=now-zoomT;
+  zoomV=dt>180?Math.log2(f)*10:zoomV*0.6+0.4*Math.log2(f)/Math.max(8,dt)*1000;zoomT=now;zoomAtX=px;zoomAtY=py;
+  view.s*=f;clampView();
   view.x=wx-(px-W/2)*view.s;view.y=wy-(py-H/2)*view.s;clampView();dirty=true}
-function stopFlight(){if(flight){flight=null;dest=null}setPlay(false)}
-function flyTo(x,y,s,done){ // um, um, um per CSS px
-  s=Math.max(SMIN,s);
-  const a=[view.x,view.y,view.s*W],b=[x,y,s*W],rho=1.35,r2=rho*rho,r4=r2*r2,dx=b[0]-a[0],dy=b[1]-a[1],d2=dx*dx+dy*dy;let S,fn;
+function stopFlight(){goN++;atStop=false;if(flight){flight=null;dest=null}setPlay(false)}
+// a smooth zoom-and-pan path (van Wijk and Nuij) between two views given as [x, y, width]; fn(0..1) gives the view along it, S its length
+function flightPlan(a,b){
+  const rho=1.35,r2=rho*rho,r4=r2*r2,dx=b[0]-a[0],dy=b[1]-a[1],d2=dx*dx+dy*dy;let S,fn;
   if(d2<1){S=Math.log(b[2]/a[2])/rho;fn=t=>[a[0]+t*dx,a[1]+t*dy,a[2]*Math.exp(rho*t*S)]}
   else{const d1=Math.sqrt(d2),b0=(b[2]*b[2]-a[2]*a[2]+r4*d2)/(2*a[2]*r2*d1),b1=(b[2]*b[2]-a[2]*a[2]-r4*d2)/(2*b[2]*r2*d1),r0=-Math.asinh(b0),r1=-Math.asinh(b1);
     S=(r1-r0)/rho;fn=t=>{const q=t*S,c0=Math.cosh(r0),u=a[2]/(r2*d1)*(c0*Math.tanh(rho*q+r0)-Math.sinh(r0));return [a[0]+u*dx,a[1]+u*dy,a[2]*c0/Math.cosh(rho*q+r0)]}}
+  return {fn,S};
+}
+function flyTo(x,y,s,done){ // um, um, um per CSS px
+  s=Math.max(SMIN,s);
+  const p=flightPlan([view.x,view.y,view.s*W],[x,y,s*W]);
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  flight={t0:performance.now(),ms:reduce?1:Math.max(700,Math.min(9500,Math.abs(S)*1250)),fn,done};
+  flight={t0:performance.now(),ms:reduce?1:Math.max(700,Math.min(9500,Math.abs(p.S)*1250)),fn:p.fn,done};
   dest={x,y,s};dirty=true;
 }
 function home(done){const h=homeView();flyTo(h[0],h[1],h[2],done)}
-function resize(){dpr=Math.min(small()?1.5:2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
-  MAXT=Math.max(small()?200:420,Math.min(small()?260:900,Math.round(cv.width*cv.height/(TILE*TILE)*6)));clampView();dirty=true}
-// change the section plane and/or the anatomy; both mean a fresh set of tiles
+function resize(){nextUp=null;dpr=Math.min(small()?1.5:2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  const vt=cv.width*cv.height/(TILE*TILE);MAXT=Math.round(Math.max(small()?200:420,Math.min(small()?260:900,vt*6),vt*2.5));clampView();dirty=true;if(atStop)planNext()}
+// change the section plane and/or the anatomy; tiles are keyed by both, so those already computed stay available for switching back
 function setMode(nsex,npl){
   nsex=nsex?1:0;npl=npl?1:0;if(nsex===sex&&npl===plane)return;
-  const planeChanged=npl!==plane;sex=nsex;plane=npl;SL=SLS[plane];
-  if(eng){eng.setSex(sex);eng.setPlane(plane)}
-  for(const b of cache.values())if(b.close)b.close();cache.clear();setPins();
+  const planeChanged=npl!==plane;sex=nsex;plane=npl;SL=SLS[plane];warmPlane(plane);
+  setPins();
   document.querySelectorAll('#sexsw button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sex===sex?'true':'false'));
   document.querySelectorAll('#plsw button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.pl===plane?'true':'false'));
   if(planeChanged){flight=null;dest=null;const h=homeView();view.x=h[0];view.y=h[1];view.s=h[2];total()}
-  if(eng){buildMini();where()}
+  buildMini();where();
   dirty=true;
 }
 function total(){$('tot').textContent=fmtPx((SL.x1-SL.x0)*4000*(SL.y1-SL.y0)*4000)}
@@ -327,21 +418,25 @@ cv.addEventListener('dblclick',e=>zoomIn(e.clientX,e.clientY));
 let hover=null,whereT=0;
 function fmtLen(um){return um>=1e4?(um/1e4)+' cm':um>=1000?(um/1000)+' mm':um+' µm'}
 function fmtPx(n){return n>=1e12?(n/1e12).toFixed(1)+' terapixels':n>=1e9?(n/1e9).toFixed(2)+' gigapixels':n>=1e6?(n/1e6).toFixed(1)+' megapixels':n+' px'}
+const shown={};function show(id,v,prop){if(shown[id]!==v){shown[id]=v;if(prop)$(id).style[prop]=v;else $(id).textContent=v}}
 function hud(){
-  const m=10/view.s;$('mag').textContent=(m>=10?m.toFixed(0):m>=1?m.toFixed(1):m>=0.1?m.toFixed(2):m.toFixed(3))+'×';
-  $('res').textContent=(view.s>=1000?(view.s/1000).toFixed(2)+' mm':view.s>=10?view.s.toFixed(0)+' µm':view.s.toFixed(2)+' µm')+'/px';
-  $('done').textContent=fmtPx(computed);
+  const m=10/view.s;show('mag',(m>=10?m.toFixed(0):m>=1?m.toFixed(1):m>=0.1?m.toFixed(2):m.toFixed(3))+'×');
+  show('res',(view.s>=1000?(view.s/1000).toFixed(2)+' mm':view.s>=10?view.s.toFixed(0)+' µm':view.s.toFixed(2)+' µm')+'/px');
+  show('done',fmtPx(computed));
   const target=(small()?80:130)*view.s,p=Math.pow(10,Math.floor(Math.log10(target))),n=target/p,len=(n>=5?5:n>=2?2:1)*p;
-  $('barline').style.width=(len/view.s)+'px';$('barlab').textContent=fmtLen(len);
+  show('barline',(len/view.s).toFixed(1)+'px','width');show('barlab',fmtLen(len));
 }
 function whereSoon(){if(!whereT)whereT=setTimeout(where,90)}
-function where(){whereT=0;if(!eng)return;
-  const p=hover||[W/2,H/2],x=view.x+(p[0]-W/2)*view.s,y=view.y+(p[1]-H/2)*view.s;
-  let html;
-  if(x<SL.x0*1000||x>SL.x1*1000||y<SL.y0*1000||y>SL.y1*1000)html='Stage';
-  else if(y<(SL.y0+250*labelScale())*1000)html='Slide label';
-  else{const r=eng.identify(x,y,Math.max(view.s,0.2));html=r.organ==='Glass'?'Glass':r.organ.replace(' · ','<i>›</i>')+(r.part&&r.part!==r.organ?'<i>›</i><em>'+r.part+'</em>':'')}
-  $('crumb').innerHTML=html;
+let whereN=0,whereBusy=false;
+function where(){whereT=0;
+  const g=++whereN,p=hover||[W/2,H/2],x=view.x+(p[0]-W/2)*view.s,y=view.y+(p[1]-H/2)*view.s;
+  if(x<SL.x0*1000||x>SL.x1*1000||y<SL.y0*1000||y>SL.y1*1000)show('crumb','Stage');
+  else if(y<(SL.y0+250*labelScale())*1000)show('crumb','Slide label');
+  else if(!whereBusy){whereBusy=true;
+    ask({x,y,px:Math.max(view.s,0.2),sex,plane}).then(r=>{whereBusy=false;
+      if(g!==whereN){where();return}                 // the pointer or the view has moved on since: ask again
+      const html=r.organ==='Glass'?'Glass':r.organ.replace(' · ','<i>›</i>')+(r.part&&r.part!==r.organ?'<i>›</i><em>'+r.part+'</em>':'');
+      if(shown.crumb!==html){shown.crumb=html;$('crumb').innerHTML=html}})}
 }
 $('obj').addEventListener('click',e=>{const m=e.target.dataset&&e.target.dataset.m;if(!m)return;e.target.blur();stopFlight();
   if(m==='fit')home();else flyTo(view.x,view.y,10/+m)});
@@ -417,32 +512,42 @@ STOPS.forEach((st,i)=>{
   const li=document.createElement('li'),b=document.createElement('button');
   b.innerHTML='<span class="n">'+String(i+1).padStart(2,'0')+'</span><span class="t">'+st.t+(st.sex!==undefined?'<span class="sx">'+(st.sex?'male':'female')+'</span>':'')+'</span><span class="s">'+st.s+'</span>';
   b.addEventListener('click',()=>{setPlay(false);b.blur();if(small())document.body.classList.add('bare');go(i)});li.appendChild(b);ol.appendChild(li);st.el=b});
+// where a stop's subject is (mm). The answer is worked out once; stops on a section plane are looked up ahead of time once that plane is ready.
 function locate(st){
-  if(!st.find||st.fx!==undefined||!eng)return;
-  st.fx=st.x;st.fy=st.y;const n=Math.ceil(st.r*1000/st.step),hit=(x,y)=>eng.identify(x,y,st.px).part===st.find;
-  outer:for(let ring=0;ring<=n;ring++)for(let j=-ring;j<=ring;j++)for(let i=-ring;i<=ring;i++){
-    if(Math.max(Math.abs(i),Math.abs(j))!==ring)continue;
-    const x=st.x*1000+i*st.step,y=st.y*1000+j*st.step;
-    if(hit(x,y)){let sx=0,sy=0,c=0;const q=st.step/2;
-      for(let b=-12;b<=12;b++)for(let a=-12;a<=12;a++)if(hit(x+a*q,y+b*q)){sx+=x+a*q;sy+=y+b*q;c++}
-      st.fx=sx/c/1000;st.fy=sy/c/1000;break outer}}
+  if(!st.find)return Promise.resolve();
+  if(!st.loc)st.loc=ask({find:st.find,x:st.x,y:st.y,r:st.r,step:st.step,px:st.px,sex:st.sex!==undefined?st.sex:sex,plane:st.pl|0}).then(r=>{st.fx=r.loc[0];st.fy=r.loc[1]});
+  return st.loc;
 }
+function locateAll(p){for(const st of STOPS)if(st.find&&(st.pl|0)===p)locate(st)}
 const titleEl=$('title');
 function hideTitle(){clearTimeout(titleT);clearTimeout(titleT2);titleEl.classList.remove('on')}
 function showTitle(i){const st=STOPS[i],k=titleEl.children;
   k[0].textContent=String(i+1).padStart(2,'0')+' · '+((st.pl|0)?'Sagittal section':'Coronal section');k[1].textContent=st.t;k[2].textContent=st.s;
   titleEl.classList.add('on');clearTimeout(titleT2);titleT2=setTimeout(()=>titleEl.classList.remove('on'),3400)}
+// The stop after the current one: where it is, and sixteen views along the flight to it. Its tiles are computed while the current stop is on view.
+let goN=0,atStop=false,nextUp=null;
+function planNext(){
+  nextUp=null;if(cur<0)return;
+  const k=cur,st=STOPS[(cur+1)%STOPS.length],pl=st.pl|0;
+  if(st.find&&st.fx===undefined){locate(st).then(()=>{if(cur===k&&atStop)planNext()});return}
+  const sl=SLS[pl],from=pl!==plane?homeView(sl):[view.x,view.y,view.s];        // changing section starts from that section's overview
+  const to=st.home?homeView(sl):[(st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,Math.max(SMIN,st.w/Math.min(W,H*1.25))];
+  const p=flightPlan([from[0],from[1],from[2]*W],[to[0],to[1],to[2]*W]),views=[];
+  for(let i=0;i<16;i++){const v=p.fn(ease((i+0.5)/16));views.push({x:v[0],y:v[1],s:v[2]/W})}
+  nextUp={sex:st.sex!==undefined?st.sex:sex,pl,dest:{x:to[0],y:to[1],s:to[2]},views};dirty=true;
+}
 function go(i,done,auto){
-  if(!eng){setTimeout(()=>go(i,done,auto),80);return}
-  cur=(i+STOPS.length)%STOPS.length;const st=STOPS[cur];
+  cur=(i+STOPS.length)%STOPS.length;atStop=false;const st=STOPS[cur],k=cur,g=++goN;
   STOPS.forEach((s,k)=>s.el.setAttribute('aria-current',k===cur?'true':'false'));
   $('count').textContent=(cur+1)+' / '+STOPS.length;
   if(!bare())st.el.scrollIntoView({block:'nearest'});
   setMode(st.sex!==undefined?st.sex:sex,st.pl|0);
-  if(st.home)home(done);
-  else{locate(st);flyTo((st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,st.w/Math.min(W,H*1.25),done)}
   hideTitle();
-  if(auto){const k=cur;titleT=setTimeout(()=>{if(playing&&cur===k)showTitle(k)},Math.max(0,(flight?flight.ms:0)-900))} // during auto-play the title fades in as the flight settles
+  const arrived=()=>{atStop=true;warmPlane(STOPS[(k+1)%STOPS.length].pl|0);planNext();if(done)done()};   // while this stop is on view, get the next one ready
+  const fly=()=>{if(g!==goN)return;                                                             // something else has happened meanwhile
+    if(st.home)home(arrived);else flyTo((st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,st.w/Math.min(W,H*1.25),arrived);
+    if(auto)titleT=setTimeout(()=>{if(playing&&cur===k)showTitle(k)},Math.max(0,(flight?flight.ms:0)-900))}  // during auto-play the title fades in as the flight settles
+  if(st.find&&st.fx===undefined)locate(st).then(fly);else fly();
 }
 function setPlay(on){playing=on;clearTimeout(playT);if(!on)hideTitle();$('play').setAttribute('aria-pressed',on?'true':'false');if(on)step()}
 function step(){if(!playing)return;go(cur+1,()=>{if(playing)playT=setTimeout(step,5200)},true)}
@@ -469,10 +574,12 @@ addEventListener('keydown',e=>{
 
 // ---------- minimap ----------
 const mc=$('minic'),mctx=mc.getContext('2d');let mini=null;
-function buildMini(){const w=92,h=258,px=Math.max((SL.x1-SL.x0)*1000/w,(SL.y1-SL.y0)*1000/h),x0=(SL.x0+SL.x1)*500-w*px/2,y0=SL.y0*1000,n=64,tile=new Uint8ClampedArray(n*n*4),img=mctx.createImageData(w,h);
-  for(let ty=0;ty<h;ty+=n)for(let tx=0;tx<w;tx+=n){eng.renderTile(x0+tx*px,y0+ty*px,px,n,tile);
-    for(let j=0;j<n&&ty+j<h;j++)for(let i=0;i<n&&tx+i<w;i++){const s=(j*n+i)*4,d=((ty+j)*w+tx+i)*4,out=y0+(ty+j)*px>SL.y1*1000;img.data[d]=out?20:tile[s];img.data[d+1]=out?18:tile[s+1];img.data[d+2]=out?25:tile[s+2];img.data[d+3]=255}}
-  mini={img,px,x0,y0}}
+const minis={};
+function buildMini(){const m=sex*2+plane,sl=SL;mini=minis[m]||null;if(mini||minis['q'+m])return;minis['q'+m]=1;
+  const w=92,h=258,px=Math.max((sl.x1-sl.x0)*1000/w,(sl.y1-sl.y0)*1000/h),x0=(sl.x0+sl.x1)*500-w*px/2,y0=sl.y0*1000;
+  ask({w,h,x0,y0,px,sex,plane}).then(r=>{const img=new ImageData(new Uint8ClampedArray(r.buf),w,h),d=img.data;
+    for(let j=0;j<h;j++)if(y0+j*px>sl.y1*1000)for(let i=0;i<w;i++){const k=(j*w+i)*4;d[k]=20;d[k+1]=18;d[k+2]=25}
+    minis[m]={img,px,x0,y0};if(m===sex*2+plane)mini=minis[m]})}
 function drawMini(){if(!mini||small())return;mctx.putImageData(mini.img,0,0);
   const x=(view.x-W/2*view.s-mini.x0)/mini.px,y=(view.y-H/2*view.s-mini.y0)/mini.px,w=W*view.s/mini.px,h=H*view.s/mini.px;
   mctx.strokeStyle='#e0356f';mctx.lineWidth=1.5;
@@ -486,8 +593,10 @@ addEventListener('resize',resize);resize();{const h=homeView();view.x=h[0];view.
 startWorkers();
 // the three coarsest levels stay pinned so there is always something to show while finer tiles compute
 setPins();wanted=pins.slice();pump();requestAnimationFrame(loop);
-window.histo={workers:()=>workers.filter(w=>!w.dead).length,tiles:()=>cache.size,mode:()=>[sex,plane]};
-setTimeout(()=>{eng=HistoEngine();eng.setSex(sex);eng.setPlane(plane);buildMini();where();pump()},30);
+buildMini();where();setTimeout(locateAll,2500,0);   // the tour's search stops are looked up once the first picture is out of the way
+// the other section plane is made ready when the pointer nears its switch, so the change itself is immediate
+document.querySelectorAll('#plsw button').forEach(b=>{const f=()=>warmPlane(+b.dataset.pl);b.addEventListener('pointerenter',f);b.addEventListener('focus',f)});
+window.histo={workers:()=>workers.filter(w=>!w.dead).length,tiles:()=>cache.size,mode:()=>[sex,plane],pending:()=>missing,queued:()=>wanted.length+inflight.size,flying:()=>!!flight};
 })();
 </script>
 </body>

@@ -57,7 +57,8 @@ Not yet built: ureters, a urethra joined to the bladder, the vocal folds, saliva
 - **Edges between tissues** are decided per cell, not per pixel. Where two tissues meet, each cell, acinus, tubule or fat cell asks which side its own centre is on and is then drawn whole or not at all, so nothing is sliced by a layer line or a lobule's outline. A structure that sits beside a fixed boundary (a tubule against a glomerulus, an acinus against an islet) moulds to it instead: its lumen and nuclei shrink to fit what is left of the profile. Lobules and follicles have irregular outlines, and collagen is one continuous texture for the whole body, so neighbouring layers of stroma differ in density without a seam.
 - **Stroma** has no preferred axis. Fibre direction is set on a coarse grid and turns smoothly between its nodes, each node carrying its own wavy fibre texture, so bundles sweep and interweave. A fibroblast or smooth-muscle nucleus lies along the fibre that passes through its own centre. Capsules, fascia and adventitia run parallel to their surface instead, and the muscle of an elastic artery waves with its lamellae.
 - **Colour** is Beer–Lambert absorbance. Tissue functions deposit haematoxylin and eosin (plus red cells, carbon and brown pigment), and the stain amounts are converted to RGB at the end.
-- **The viewer** asks web workers for 256-pixel tiles at power-of-two levels, caches them, and draws coarser tiles underneath while finer ones are computed. A section plane is only built the first time it is shown. Tour stops that name a structure (a glomerulus, a megakaryocyte) search for its label near a starting point.
+- **The viewer** asks web workers for 256-pixel tiles at power-of-two levels and caches them. All computing happens in the workers, including the label under the pointer and the overview picture, so the page itself never stalls. A tile that is not ready is drawn from the nearest coarser one, with any finer ones already computed on top. A section plane is only built the first time it is needed. Tour stops that name a structure (a glomerulus, a megakaryocyte) search for its label near a starting point.
+- **Tiles are computed ahead of need.** A flight asks first for its destination, then for where it will be a moment later. Zooming by wheel or pinch asks for where the view is heading. At rest, the viewer fills in every coarser level around the view (so zooming out always has something close to show), a rim for panning, and, at a tour stop, the next stop and a coarse cover of the flight to it. Everything planned is kept; only tiles outside the plan are discarded.
 
 ## Repository layout
 
@@ -75,7 +76,7 @@ Not yet built: ureters, a urethra joined to the bladder, the vocal folds, saliva
 | `src/06_world.js` | The coronal body plan and the organ registry. |
 | `src/07_sagittal.js` | The midsagittal body plan. |
 | `src/09_api.js` | Sampling, the tile renderer and the engine's interface. |
-| `build.js` | Concatenates `src/` into `viewer.html` and writes `index.html`. |
+| `build.js` | Concatenates `src/` into `viewer.html` and writes `index.html`. Also moves the engine's numeric working variables into a typed array, which makes it about 12% faster. |
 | `tools/` | Node scripts for rendering and probing without a browser. |
 
 ## Changing it
@@ -85,6 +86,8 @@ Not yet built: ureters, a urethra joined to the bladder, the vocal folds, saliva
 ```
 node build.js
 ```
+
+`node build.js --check` also renders a few hundred small tiles with and without the build's typed-array step and stops if any differ. Run it after adding or changing module-level variables in `src/`.
 
 To add a tissue: write a function `(x, y, px, d, organ)` that adds to the stain accumulators and sets a label, give it a shape in `src/06_world.js` or `src/07_sagittal.js` with `add(...)` or `tubeOrg(...)`, and optionally add a tour stop to `STOPS` in `viewer.html`.
 

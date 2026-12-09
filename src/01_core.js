@@ -51,8 +51,20 @@ function voroB(x,y,size,jit,seed){
     const d=cx*cx+cy*cy;if(d<best){best=d;bx=cx;by=cy;bi=ix+i;bj=iy+j}
   }
   let md=1e9,nx=1,ny=0;const ox=bi-ix-fx,oy=bj-iy-fy;
-  for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){
+  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){ // the eight cells around the nearest one
     if(i===0&&j===0)continue;
+    const h=hi(bi+i,bj+j,seed);
+    const rx=ox+i+0.5+((h&65535)/65536-0.5)*jit-bx,ry=oy+j+0.5+((h>>>16)/65536-0.5)*jit-by;
+    const l=sqrt(rx*rx+ry*ry);const d=((bx+bx+rx)*0.5*rx+(by+by+ry)*0.5*ry)/l;
+    if(d<md){md=d;nx=rx/l;ny=ry/l}
+  }
+  // The outer ring of sixteen rarely matters. A border with a seed at distance r is at least r/2 - |b| away, so a cell whose seed cannot be
+  // within 2(md+|b|) of the nearest seed is skipped without hashing it. The result is exactly the same.
+  const sx=bx-ox,sy=by-oy,hj=jit*0.5,bl=sqrt(best);
+  for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){
+    if(i>-2&&i<2&&j>-2&&j<2)continue;
+    const ax=abs(i+0.5-sx)-hj,ay=abs(j+0.5-sy)-hj,lx=ax>0?ax:0,ly=ay>0?ay:0,t=2*(md+bl);
+    if(lx*lx+ly*ly>t*t)continue;
     const h=hi(bi+i,bj+j,seed);
     const rx=ox+i+0.5+((h&65535)/65536-0.5)*jit-bx,ry=oy+j+0.5+((h>>>16)/65536-0.5)*jit-by;
     const l=sqrt(rx*rx+ry*ry);const d=((bx+bx+rx)*0.5*rx+(by+by+ry)*0.5*ry)/l;
