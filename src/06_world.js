@@ -195,6 +195,9 @@ function buildCoronal(){
   const wm=n=>(x,y,px)=>{whiteM(x,y,px);gLab=n};
   both(s=>NEW(add('Substantia nigra',EL(s*5.2,103.2,1.3,4.2,s*-0.3,2),0,deepGrey,{k:4})));
   both(s=>NEW(add('Cerebral peduncle',EL(s*9.8,105.5,4.6,7,s*-0.25,2),0,wm('Corticospinal and corticopontine fibres'))));
+  // The floor of the third ventricle: hypothalamus, with the mammillary bodies in front of the midbrain.
+  both(s=>NEW(add('Mammillary body',EL(s*2.3,100.3,1.9,1.9,0,2),0,deepGrey,{k:3})));
+  NEW(add('Hypothalamus',SP(mirrorHalf([[0,89.4],[3.2,88.4],[6.6,90.6],[8,96],[5.6,101.6],[0,102.6]]),2),0,deepGrey,{k:3}));
   add('Brainstem',SP(mirrorHalf([[0,100],[9,104],[13,110],[15.5,118],[15.5,130],[13,138],[9.5,144],[8.5,160],[7,174],[6,190],[5.5,214],[0,217]]),2),0,brainstem,{cor:true});
   both(s=>add('Cerebellum',EL(s*29,126,22,13.5,s*-0.15,2),0,cerebellum,{cx:s*8,cy:127,sg:s}));
   NEW(add('Corpus callosum',ST([[-26,61.5],[-14,58.8],[0,58.2],[14,58.8],[26,61.5]],2.1,3),0,wm('Commissural fibres')));
