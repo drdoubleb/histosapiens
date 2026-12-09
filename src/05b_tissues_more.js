@@ -184,7 +184,8 @@ function axons(al,ac,px){ // myelinated fibres running along `al`
   oE+=E;oH+=H;
 }
 function nerve(x,y,px,d,o){
-  const dep=-d*1000,hz=o&&o.hz,al=hz?x:y,ac=hz?y:x;
+  const dep=-d*1000,hz=o&&o.hz;let al=hz?x:y,ac=hz?y:x;
+  if(o&&o.cv&&curveAt(o.cv,x/1000,y/1000)){al=cvS*1000;ac=cvN*1000}   // a nerve with a drawn course: fascicles and axons follow it
   if(dep<330&&px<30){fatSeed(x,y);if(vnoise(fcX/260,fcY/260,411)>0.55&&-sdf(o.sh,fcX/1000,fcY/1000)*1000<255){gLab='Epineurium';fat(x,y,px);return}}
   if(dep<260){gLab='Epineurium';if(px>=30&&vnoise(x/260,y/260,411)>0.55)fat(x,y,px);else fibro(x,y,px,0.6,412);return}
   const xf=ac+120*(vnoise(al/2600,ac/900,413)-0.5),W=1150,k=floor(xf/W),t=xf-k*W,e0=(h2(k,0,414)-0.5)*300,e1=(h2(k+1,0,414)-0.5)*300,de=mn(t-e0,W+e1-t);

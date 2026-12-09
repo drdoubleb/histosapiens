@@ -91,30 +91,40 @@ function boneM(x,y,px){ // lamellar bone matrix with osteocytes
 function marrow(x,y,px,red){
   gLab=red>0.5?'Haematopoietic marrow':'Fatty marrow';
   if(px>60){oE+=0.06+0.3*red;oH+=0.03+0.75*red;oR+=0.12*red;return}
-  voroB(x,y,78,0.9,36);const isFat=h2(vI,vJ,37)>red*0.62,b=vB,d=det(px,6,60);
-  if(isFat&&b>0.9){let H=0;if(px<4){const ang=h2(vI,vJ,12)*TAU,da=abs(wrapA(atan2(vDy,vDx)-ang));H=1.9*aa(6-da*vF,px)*aa(3.2-b,px)*det(px,2,4)}
+  voroB(x,y,78,0.9,36);const isFat=h2(vI,vJ,37)>red*0.62,b=vB,bnx=vNx,bny=vNy,fI=vI,fJ=vJ,fDx=vDx,fDy=vDy,fF=vF,d=det(px,6,60);
+  // A megakaryocyte is whole wherever its own centre lies in cellular marrow, clear of bone: the fat cells around it give way, and no other cell overlaps it.
+  let mk=false,mDx=0,mDy=0;
+  if(px<8){voro(x,y,200,0.9,38);const hm=h2(vI,vJ,39);
+    if(hm<0.9&&vF<34&&cellInr(vI,vJ,200,0.9,38)>23){mDx=vDx;mDy=vDy;const r=vF,cx=x-mDx,cy=y-mDy;voro(cx,cy,78,0.9,36);
+      if(h2(vI,vJ,37)<=red*0.62&&trabN(cx,cy)>0.15){mk=true;
+        if(r<21){gLab='Megakaryocyte';const c=aa(19-r,px);
+          const a=hm*90,d1=hyp(mDx-5*cos(a),mDy-5*sin(a)),d2=hyp(mDx+4*cos(a+1),mDy+4*sin(a+1)),d3=hyp(mDx-3*cos(a+2.4),mDy+5*sin(a+2.4)),d4=hyp(mDx+1,mDy-1);
+          const dm=mn(mn(d1,d2),mn(d3,d4));
+          oE+=mix(isFat?0.03:0.36,0.62*(0.94+0.12*vnoise(x/2.2,y/2.2,41))+0.3*line(19-r,0.5,px),c);oH+=c*2.1*aa(5.2-dm,px)*(0.75+0.5*vnoise(x*0.9,y*0.9,40));return}}}}
+  if(isFat&&b>0.9){let H=0;if(px<4){const ang=h2(fI,fJ,12)*TAU,da=abs(wrapA(atan2(fDy,fDx)-ang));H=1.9*aa((1-hyp((b-1.9)/1.5,da*fF/6.5))*1.5,px)*det(px,2,4)}   // the fat cell's own nucleus, flattened against its rim
     oE+=mix(0.06+0.3*red,0.03,d);oH+=mix(0.03+0.75*red,H,d);return}
   if(isFat){oE+=0.7;return}
   // cellular marrow
   let E=0.36,H=0,R=0;
   if(px<8){
-    voro(x,y,290,0.9,38);const hm=h2(vI,vJ,39);
-    if(hm<0.5&&vF<21){gLab='Megakaryocyte';const c=aa(19-vF,px);E=mix(E,0.62,c);
-      const a=hm*90,d1=hyp(vDx-5*cos(a),vDy-5*sin(a)),d2=hyp(vDx+4*cos(a+1),vDy+4*sin(a+1)),d3=hyp(vDx-3*cos(a+2.4),vDy+5*sin(a+2.4)),d4=hyp(vDx+1,vDy-1);
-      const dm=mn(mn(d1,d2),mn(d3,d4));H=2.1*aa(5.2-dm,px)*(0.75+0.5*vnoise(x*0.9,y*0.9,40));oE+=E;oH+=H;return}
-    voro(x,y,9.4,0.9,46);const t=h2(vI,vJ,47),t2=h2(vI,vJ,48);
-    if(t<0.2){R=rbcM(x,y,px,49,1)*1.4}
-    else if(t<0.5){H=nucl(vDx,vDy,2.6,2.6,1,0,px,2.5,0)}          // erythroid: small, dark, round
-    else if(t<0.92){const a=t2*TAU;H=nucl(vDx,vDy,3.7,3,cos(a),sin(a),px,1.5,0.55);E=0.5}  // myeloid
+    voro(x,y,9.4,0.9,46);const t=h2(vI,vJ,47),t2=h2(vI,vJ,48),sDx=vDx,sDy=vDy,sF=vF;
+    // Each cell is drawn only where the whole of it fits: clear of the fat cell next door and of a megakaryocyte.
+    let room=1e9;
+    if(b<9){voro(x+bnx*(b+3),y+bny*(b+3),78,0.9,36);if(h2(vI,vJ,37)>red*0.62)room=b+bnx*sDx+bny*sDy}
+    if(mk)room=mn(room,hyp(mDx-sDx,mDy-sDy)-20);
+    if(t<0.2){if(room>3.7)R=aa(3.2-sF,px)*(1-0.4*aa(1.3-sF,px))*1.4}                               // a red cell
+    else if(t<0.5){if(room>3.1)H=nucl(sDx,sDy,2.6,2.6,1,0,px,2.5,0)}                                // erythroid: small, dark, round
+    else if(t<0.92){if(room>4.4){const a=t2*TAU;H=nucl(sDx,sDy,3.7,3,cos(a),sin(a),px,1.5,0.55);E=mix(0.36,0.5,aa(4.5-sF,px))}}  // myeloid, with a rim of cytoplasm
     const w=det(px,2.5,8);H=mix(0.72,H,w);R=mix(0.1,R,w);E=mix(0.36,E,w);
   }else{H=0.72;R=0.1}
   oE+=mix(0.06+0.3*red,E,d);oH+=mix(0.03+0.75*red,H,d);oR+=mix(0.12*red,R,d);
 }
+function trabN(x,y){return abs(vnoise(x/820,y/820,30)-0.5+0.3*(vnoise(x/330,y/330,30)-0.5))}   // the field whose low values are trabecular bone
 function bone(x,y,px,dep,ct,red){
   if(dep<0.07){gLab='Periosteum';fibro(x,y,px,0.75,29);return}
   if(dep<ct){gLab='Cortical bone';boneM(x,y,px);return}
   // trabecular bone in marrow
-  const n=abs(vnoise(x/820,y/820,30)-0.5+0.3*(vnoise(x/330,y/330,30)-0.5));
+  const n=trabN(x,y);
   const tb=sstep(0.07,0.058,n),w=det(px,40,260);
   if(mix(0.2,tb,w)>0.5||(w<=0)){ if(w<=0){oE+=0.2*1.1+0.8*(0.06+0.3*red);oH+=0.02+0.8*(0.03+0.75*red);oR+=0.1*red;return}
     gLab='Trabecular bone';boneM(x,y,px);return}

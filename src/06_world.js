@@ -68,7 +68,9 @@ function buildCoronal(){
   add('Adrenal gland',S.adR,0,adrenal);add('Adrenal gland',S.adL,0,adrenal);
   const K=[[0,-55],[15,-47],[25,-27],[23,-12],[18,0],[23,12],[25,27],[15,47],[0,55],[-16,48],[-27,27],[-30,0],[-27,-27],[-16,-48]];
   const kid=(cx,cy,rot,fl)=>{const sh=mkShape(crSpline(xform(K,cx,cy,rot,fl),true,1.2),13),c=xform([[11,0]],cx,cy,rot,fl)[0];
-    add('Kidney',sh,0,kidney,{cx,cy,mx:1,my:0,sin:mkShape(ellP(c[0],c[1],9,19,rot),5)})};
+    // nine pyramids around the sinus, of somewhat unequal width, the first pointing straight away from the hilum
+    const pn=9,p0=atan2(cy-c[1],cx-c[0]),pc=[],ps=[],pj=[];for(let k=0;k<pn;k++){pc.push(cos(p0+k*TAU/pn));ps.push(sin(p0+k*TAU/pn));pj.push((h2(k,fl?1:0,128)-0.5)*0.34)}
+    add('Kidney',sh,0,kidney,{cx,cy,sx:c[0],sy:c[1],pn,p0,pc,ps,pj,sin:mkShape(ellP(c[0],c[1],9,19,rot),5)})};
   kid(-79,730,-0.12,false);kid(80,754,0.12,true);
   add('Pancreas',mkShape(strokeP([[-34,706],[-10,702],[26,699],[60,694]],[13,11,10,7]),2),0,pancreas);
   add('Spleen',SP([[124,588],[134,594],[140,620],[137,650],[128,668],[120,661],[123,638],[122,608]],2),0,spleen);

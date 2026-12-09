@@ -48,9 +48,21 @@ function liver(x,y,px,d){
   }
   oE+=E;oH+=H;
 }
-function kjQ(o,x,y){ // cortex-medulla junction: how far (um) a point lies on the cortical side. Medullary rays make it finger in and out.
+// Renal pyramids. Around the sinus the medulla is divided into wedges, and the tubules of each run towards its papilla. They converge on a point
+// set well behind the papilla, so that they narrow only gently on the way. Sets pyU (um along the tubules), pyV (um across them), pyS (how much
+// wider than average they are here), pyK (which pyramid) and pyB (um to the nearest neighbouring pyramid).
+let pyU=0,pyV=0,pyS=1,pyK=0,pyB=0;
+function pyramid(o,x,y){
+  const X=x/1000-o.sx,Y=y/1000-o.sy,N=o.pn,t=(atan2(Y,X)-o.p0)/TAU*N,k0=floor(t),k=t-k0<0.5+o.pj[((k0%N)+N)%N]?k0:k0+1,m=((k%N)+N)%N;
+  pyB=hyp(X,Y)*1000*sin(mn(t-(k-0.5+o.pj[(m+N-1)%N]),k+0.5+o.pj[m]-t)*TAU/N);
+  const dx=o.pc[m],dy=o.ps[m],qx=X+38*dx,qy=Y+38*dy,r=hyp(qx,qy);
+  pyU=r*1000;pyV=atan2(dx*qy-dy*qx,dx*qx+dy*qy)*58000;pyS=r/58;pyK=m;
+}
+function kjQ(o,x,y){ // cortex-medulla junction: how far (um) a point lies on the cortical side. Medullary rays make it finger in and out, and renal columns of cortex run down between the pyramids.
   const X=x/1000,Y=y/1000,ang=atan2(Y-o.cy,X-o.cx),ct=6800+2600*sstep(0.3,0.7,vnoise(cos(ang)*2.4+7,sin(ang)*2.4+7,79));
-  return ct+700*(vnoise((-x*o.my+y*o.mx)/330,(x*o.mx+y*o.my)/5000,126)-0.5)+sdf(o.sh,X,Y)*1000;
+  pyramid(o,x,y);
+  const q=ct+700*(vnoise(pyV/330+pyK*37,pyU/5000,126)-0.5)+sdf(o.sh,X,Y)*1000,col=1500+600*vnoise(pyU/3000,pyK*5.3,127)-pyB;
+  return 0.5*(q+col+sqrt((q-col)*(q-col)+6e5));
 }
 function renalCortex(x,y,px,o,dep,jz){ // jz: near the medulla; a tubule or glomerulus then belongs to the cortex only if its own centre does (returns false otherwise)
   gLab='Renal cortex';
@@ -91,17 +103,18 @@ function renalCortex(x,y,px,o,dep,jz){ // jz: near the medulla; a tubule or glom
 }
 function renalMedulla(x,y,px,o){
   gLab='Renal medulla';
-  const u=x*o.mx+y*o.my;let v=-x*o.my+y*o.mx,E=0.52,H=0.15;
-  E+=0.2*(vnoise(u/2500,v/110,97)-0.5)*det(px,30,220);
+  pyramid(o,x,y);   // tubules run along the pyramid, towards its papilla; they are a little wider near the cortex, with walls of the same thickness throughout
+  const u=pyU,sc=pyS,pk=pyK*131;let v=pyV,E=0.52,H=0.15;
+  E+=0.2*(vnoise(u/2500,v/110+pk,97)-0.5)*det(px,30,220);
   if(px<25){const w=det(px,5,25);
-    v+=60*(vnoise(u/900,v/300,98)-0.5);
-    const W=34,k=floor(v/W),t=v-k*W,e0=(h2(k,0,99)-0.5)*9,e1=(h2(k+1,0,99)-0.5)*9,dl=t-e0,dr=W+e1-t,de=dl<dr?dl:dr,ty=h2(k,1,100);
+    v+=60*(vnoise(u/900,v/300+pk,98)-0.5);
+    const W=34,k=floor(v/W),t=v-k*W,e0=(h2(k,pk,99)-0.5)*9,e1=(h2(k+1,pk,99)-0.5)*9,dl=(t-e0)*sc,dr=(W+e1-t)*sc,de=dl<dr?dl:dr,ty=h2(k,pk+1,100);
     const wall=ty<0.35?7.5:ty<0.6?2.2:ty<0.75?1.6:8.5;let e,h=0.03;
     if(de<0.9){e=0.3;gLab='Medullary interstitium'}
     else if(de>0.9+wall){e=0.03;h=0;if(ty>=0.6&&ty<0.75){gLab='Vasa recta';oR+=(px<5?rbcM(x,y,px,123,0.75)*1.3:0.5)*w}}
     else{gLab=ty<0.35?'Collecting duct':ty<0.6?'Thin limb of Henle':ty<0.75?'Vasa recta':'Thick ascending limb';
       e=ty<0.35?0.45:ty<0.6?0.4:ty<0.75?0.5:0.85;
-      if(px<5){const cw=ty<0.35?9:ty<0.6?22:ty<0.75?24:10,side=dl<dr?k*2:k*2+1,q=u/cw+h2(side,2,124),j=floor(q),f=(q-j-0.5)*cw;
+      if(px<5){const cw=ty<0.35?9:ty<0.6?22:ty<0.75?24:10,side=(dl<dr?k*2:k*2+1)+pk*7,q=u/cw+h2(side,2,124),j=floor(q),f=(q-j-0.5)*cw;
         h+=wall>5?nucl(f,de-0.9-wall*0.5,2.5,2.5,1,0,px,1.8,0.4):(h2(j,side,125)<0.6?nucl(f,de-0.9-wall*0.5,4.5,0.9,1,0,px,1.9,0.2):0)}
       else h+=0.25}
     E=mix(E,e,w);H=mix(H,h,w);
