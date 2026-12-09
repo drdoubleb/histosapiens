@@ -98,6 +98,7 @@ function buildSagittal(){
   B('Maxilla (alveolar process)',EL(-88.3,158,4.6,6.5,0,2),0.6,0.4);
   B('Hard palate',ST([[-88,153.5],[-70,152],[-47,152.5]],[3,2.3,2],2),0.6,0.3);
   B('Mandible',SP([[-90,188],[-85,186],[-80,198],[-77,212],[-80,221],[-87,219],[-90,208],[-91,196]],3),1.6,0.5);
+  NEW(add('Sublingual gland',EL(-73.5,205,3.3,7.5,-0.2,2),0,parotid,{muc:0.85,fat:0.02}));   // in the floor of the mouth against the mandible, just beside the midline: almost all mucous acini
   add('Tongue',SP([[-85,170],[-76,165],[-60,161.5],[-45,166.5],[-35,171.5],[-29.5,178],[-26.5,190],[-26.5,208],[-28,222],[-33,231],[-48,232],[-66,226],[-77,215],[-83,198],[-86,181]],2),0,tongue);
   B('Nasal bone',ST([[-88.5,109],[-96,125]],1.5,1.5),0.5,0.2);
   C('Septal cartilage',ST([[-98,129],[-108,143]],1.5,1));
