@@ -277,6 +277,8 @@ function cerebrum(x,y,px,d,o){
   if(dep<0.45){csf(x,y,px);return}
   dep-=0.45;let dc=dep;
   if(o.fiss&&Y<56){const f=abs(X)-0.5;if(f<0){csf(x,y,px);return}if(f<dc)dc=f}
+  if(o.cl)for(let k=0;k<o.cl.length;k++){const c=o.cl[k];if(X<c.bx0-3||X>c.bx1+3||Y<c.by0-3||Y>c.by1+3)continue;   // named fissures, lined by cortex like any sulcus
+    const f=sdf(c,X,Y);if(f<0){csf(x,y,px);return}if(f<dc)dc=f}
   if(dep<o.sh.band-3.5){
     const s=sarc(o.sh,X,Y),P=o.sP,k=floor(s/P),sj=(k+0.5)*P+(h2(k,0,111)-0.5)*P*0.45,dpS=6.5+9*h2(k,1,112),ds=abs(s-sj)*(1-dep/78);
     const q=dep<dpS?ds-(0.16+0.75*(1-dep/dpS)*(1-dep/dpS)):hyp(ds,dep-dpS)-0.16;
@@ -323,8 +325,19 @@ function brainstem(x,y,px,d){
   const n=0.65*vnoise(x/3200,y/3200,155)+0.35*vnoise(x/1100+9,y/1100+4,159);
   if(n>0.58)cortexG(x,y,px,1200);else whiteM(x,y,px);
 }
-function ventricle(x,y,px,d){
-  const g=d*1000;if(g<0){gLab='Lateral ventricle';return}
+// Deep grey matter. o.k: 0 thalamus, 1 striatum, 2 globus pallidus, 3 claustrum, 4 substantia nigra
+function deepGrey(x,y,px,d,o){
+  const k=o.k,f=k===2?0.58:k===0?0.26:k===1?0.07:0;   // the share of each that is myelinated fibres
+  if(px>80){oE+=mix(0.34,0.56,f);oH+=mix(0.12,0.05,f);if(k===4)oK+=0.05;gLab='Grey matter';return}
+  if(k===1){ // striatum: small neurons, crossed by slender bundles of myelinated fibres on their way to and from the internal capsule
+    voroB(x,y,950,0.8,461);if(h2(vI,vJ,462)<0.5&&vF<70+150*h2(vI,vJ,463)){whiteM(x,y,px);gLab='Fibre bundle';return}}
+  else if(k===0||k===2){if(vnoise(x/170,y/170,464+k)>(k===2?0.44:0.62)){whiteM(x,y,px);gLab='Myelinated fibres';return}}
+  cortexG(x,y,px,k===1?600:1200);
+  if(k===4&&(gLab==='Pyramidal neuron'||gLab==='Neuron')){gLab='Pigmented neuron';oK+=1.2*sstep(0.35,0.6,vnoise(x/1.6,y/1.6,466))*det(px,1,6)+0.05*(1-det(px,3,14))}   // neuromelanin
+  else if(gLab==='Cerebral cortex')gLab='Neuropil';else if(gLab==='Pyramidal neuron')gLab='Neuron';
+}
+function ventricle(x,y,px,d,o){
+  const g=d*1000;if(g<0){gLab=o.lum||'Lateral ventricle';return}
   gLab='Ependyma';oE+=0.5;oH+=0.1;cellsN(x,y,px,7,0.85,2.4,1.8,0.3,156);
 }
 // ----- lymphoid -----
