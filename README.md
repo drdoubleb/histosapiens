@@ -22,7 +22,7 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 | Show or hide the panel | `H` | Menu |
 | Fullscreen | `F` | |
 
-The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 93 stops across both sections; a stop that needs the other section or the other sex switches for you.
+The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 98 stops across both sections; a stop that needs the other section or the other sex switches for you.
 
 ## What is in it
 
@@ -53,11 +53,14 @@ Two structures lie beside the midline and are drawn in projection, as an atlas p
 A third slide carries transverse sections in rows from rostral to caudal, dorsal side up, the way a teaching slide carries several sections side by side:
 
 - **Midbrain** at the superior colliculus: aqueduct in the periaqueductal grey, oculomotor nuclei, layered colliculus, red nucleus, substantia nigra, crus cerebri.
-- **Pons** at mid-level: abducens and facial nuclei, medial longitudinal fasciculus, medial lemniscus, a base of transverse fibres and pontine nuclei with the corticospinal bundles cut across, middle cerebellar peduncles.
-- **Medulla** at the olive: pyramids, inferior olive, medial lemniscus, hypoglossal and dorsal vagal nuclei, solitary tract and nucleus, spinal trigeminal nucleus, inferior cerebellar peduncle.
-- **Cervical spinal cord:** the butterfly of grey matter with motor neurons in the ventral horns, central canal, dorsal and ventral roots, and a dorsal root ganglion on each side.
+- **Pons** at the facial colliculus: abducens nucleus under the genu of the facial nerve; facial, vestibular and spinal trigeminal nuclei; medial longitudinal fasciculus, medial lemniscus; a base of transverse fibres and pontine nuclei with the corticospinal bundles cut across; middle cerebellar peduncles.
+- **Medulla** at the olive: pyramids, the folded inferior olive with its hilum, medial lemniscus, hypoglossal and dorsal vagal nuclei, solitary tract and nucleus, vestibular and spinal trigeminal nuclei, nucleus ambiguus, inferior cerebellar peduncle.
+- **Cervical spinal cord:** the butterfly of grey matter with motor neurons in the ventral horns, substantia gelatinosa, central canal, white matter cut across, dorsal and ventral roots, and a dorsal root ganglion on each side.
+- **Thoracic cord:** slender horns, the lateral horn of the sympathetic outflow, Clarke's column with its large neurons.
+- **Lumbar enlargement:** massive ventral horns.
+- **Sacral cord:** more grey than white, shown as it lies in the dural sac among the roots of the cauda equina, each root cut across.
 
-Not yet built: spinal cord at thoracic, lumbar and sacral levels on the transverse slide, and heart valves in the sagittal section.
+Not yet built: heart valves in the sagittal section.
 
 ## How it works
 
