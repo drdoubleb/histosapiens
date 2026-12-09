@@ -88,12 +88,12 @@ function buildSagittal(){
   NEW(add('Septum pellucidum',SP([[-33,62],[-28,53],[-16,49.5],[0,48],[5,52.5],[-8,54.8],[-13,64],[-14,73],[-25,73]],2),0,(x,y,px)=>{cortexG(x,y,px,100);gLab='Glial sheet'}));
   NEW(add('Anterior commissure',EL(-13.6,79,1.3,1.6,0,2),0,wmS('Commissural fibres')));
   NEW(add('Optic chiasm',EL(-17.6,101.6,2.6,1.4,-0.3,2),0,wmS('Optic nerve fibres')));
-  NEW(add('Mammillary body',EL(0.5,100.6,2,2,0,2),0,gmS('Mammillary nucleus')));
+  NEW(add('Mammillary body',EL(0.5,100.6,2,2,0,2),0,deepGrey,{k:3}));
   NEW(add('Third ventricle',ST([[-9.5,81],[-12.5,88],[-12.8,95.5],[-11.2,100.2]],[0.7,0.6,0.6,0.5],2),0.012,ventricle,{lum:'Third ventricle'}));
-  NEW(add('Hypothalamus',SP([[-15.5,80],[-4,80],[4.5,84],[5.5,94],[1,101.5],[-8,103],[-14.5,102.5],[-16.8,94],[-16.8,86]],2),0,gmS('Hypothalamic nuclei')));
+  NEW(add('Hypothalamus',SP([[-15.5,80],[-4,80],[4.5,84],[5.5,94],[1,101.5],[-8,103],[-14.5,102.5],[-16.8,94],[-16.8,86]],2),0,deepGrey,{k:3}));
   NEW(add('Pineal gland',EL(24.5,76,3,2.2,0.4,2),0,pineal));
   NEW(add('Posterior commissure',EL(20.5,79.4,1,1.1,0,2),0,wmS('Commissural fibres')));
-  add('Thalamus',EL(4,70,13,9,0,2),0,(x,y,px)=>{cortexG(x,y,px,1200);if(gLab==='Cerebral cortex')gLab='Thalamic nucleus'});
+  add('Thalamus',EL(4,70,13,9,0,2),0,deepGrey,{k:0});
   NEW(add('Cerebral aqueduct',ST([[21,81.5],[23,88],[24.5,95],[26,102.5]],0.5,2),0.012,ventricle,{lum:'Cerebral aqueduct'}));
   NEW(add('Choroid plexus',EL(27.6,133,1.5,2.8,-0.25,2),0,choroid));
   NEW(add('Superior medullary velum',ST([[27.5,101.5],[31,108.5],[35,117.5]],0.35,1.5),0,wmS('White matter')));

@@ -297,18 +297,19 @@ function cortexG(x,y,px,dp){ // dp = um below the pia
 }
 function csf(x,y,px){gLab='Subarachnoid space';
   if(px<60){const n=vnoise(x/90,y/90,144);oE+=0.3*sstep(0.62,0.7,n)*det(px,10,60)}}
+function smn(a,b){const m=a<b?a:b,k=mn(2.4,1.2*m);if(k<=0)return m;const h=mx(k-abs(a-b),0)/k;return m-h*h*k*0.25}   // a minimum that rounds the crease where its two arguments are equal
 function cerDepth(X,Y,o){ // mm below the nearest pia of the cerebrum (outer surface, fissure or sulcus); -1 in the cerebrospinal fluid
   let dep=-sdf(o.sh,X,Y);
   if(dep<0.45)return -1;
   dep-=0.45;let dc=dep;
-  if(o.fiss&&Y<56){const f=abs(X)-0.5;if(f<0)return -1;if(f<dc)dc=f}
+  if(o.fiss&&Y<56){const f=abs(X)-0.5;if(f<0)return -1;dc=smn(dc,f)}
   if(o.cl)for(let k=0;k<o.cl.length;k++){const c=o.cl[k];if(X<c.bx0-3||X>c.bx1+3||Y<c.by0-3||Y>c.by1+3)continue;   // named fissures, lined by cortex like any sulcus
-    const f=sdf(c,X,Y);if(f<0)return -1;if(f<dc)dc=f}
+    const f=sdf(c,X,Y);if(f<0)return -1;dc=smn(dc,f)}
   if(dep<o.sh.band-3.5){
     const s=sarc(o.sh,X,Y),P=o.sP,k=floor(s/P),sj=(k+0.5)*P+(h2(k,0,111)-0.5)*P*0.45,dpS=6.5+9*h2(k,1,112),ds=abs(s-sj)*(1-dep/78);
     const q=dep<dpS?ds-(0.16+0.75*(1-dep/dpS)*(1-dep/dpS)):hyp(ds,dep-dpS)-0.16;
     if(q<0)return -1;
-    if(q<dc)dc=q;
+    dc=smn(dc,q);
   }else if(dc>3)dc=9;
   return dc;
 }
@@ -316,7 +317,15 @@ function cerebrum(x,y,px,d,o){
   const X=x/1000,Y=y/1000,dc=cerDepth(X,Y,o);
   if(dc<0){csf(x,y,px);return}
   if(dc<0.012){gLab='Pia mater';oE+=0.5;oH+=0.25;return}
-  if(dc<2.8){cxL=1;cxO=o;cortexG(x,y,px,dc*1000);cxL=0}else whiteM(x,y,px);
+  if(dc<2.3){cxL=1;cxO=o;cortexG(x,y,px,dc*1000);cxL=0;return}
+  if(dc>3.4){whiteM(x,y,px);return}
+  // The cortex gives way to the white matter along an uneven line, softened over a third of a millimetre; a neuron there takes its place from its own centre.
+  let qx=x,qy=y,dq=dc;if(px<14&&nearCell(x,y)){qx=ncX;qy=ncY;dq=cerDepth(qx/1000,qy/1000,o);if(dq<0)dq=dc}
+  const T=2.8+0.3*(vnoise(qx/420,qy/420,117)-0.5)+0.14*(vnoise(qx/95,qy/95,118)-0.5)*det(px,20,60),t=sstep(T-0.16,T+0.16,dq);
+  if(t<=0){cxL=1;cxO=o;cortexG(x,y,px,dc*1000);cxL=0;return}
+  if(t>=1){whiteM(x,y,px);return}
+  const e0=oE,h0=oH;cxL=1;cxO=o;cortexG(x,y,px,dc*1000);cxL=0;const ce=oE-e0,ch=oH-h0,lab=gLab;oE=e0;oH=h0;whiteM(x,y,px);
+  oE=e0+mix(ce,oE-e0,t);oH=h0+mix(ch,oH-h0,t);if(t<0.5)gLab=lab;
 }
 function purkinje(du,dv,px){ // du along the layer, dv across (um), centred on the soma
   const c=aa((1-hyp(du/8.5,dv/11))*8.5,px);if(c<=0)return 0;
@@ -362,7 +371,8 @@ function brainstemC(x,y,px){
   if(Y<138){gOrg='Pons';
     if(px>400){oE+=0.46;oH+=0.08;gLab='Base of the pons';return}
     if(vnoise(qx/800,qy/5200,492)>1-0.4*sstep(2,4.2,ax)*sstep(10.5,8,ax)){white('Corticospinal fibres');return}   // (the bundles thin out towards the midline and the sides, with no straight limit)
-    const t=qy/1300+0.9*vnoise(qx/2600,qy/2600,491);if(t-floor(t)<0.5)white('Transverse pontine fibres');else grey('Pontine nuclei');return}
+    const t=qy/1300+1.7*vnoise(qx/2100,qy/2600,491)+0.5*vnoise(qx/700,qy/900,497);if(t-floor(t)<0.4+0.22*vnoise(qx/1500,qy/1500,507))   // bands that wander, merge and vary in width
+      white('Transverse pontine fibres');else grey('Pontine nuclei');return}
   if(Y<176){gOrg='Medulla oblongata';
     if(ax<0.14*sstep(138,143,Y)&&px<120){gLab='Anterior median fissure';return}
     if(ax<3.1){white('Pyramid');return}
