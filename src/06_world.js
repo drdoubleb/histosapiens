@@ -195,6 +195,6 @@ function skullFn(x,y,px,d){
 }
 function finishPlane(P){
   for(const o of P.ORG){const s=o.sh,e=mx(o.ext,0)+0.01;o.x0=s.bx0-e;o.y0=s.by0-e;o.x1=s.bx1+e;o.y1=s.by1+e}
-  for(const a of P.apps){a.x0=a.sh.bx0;a.y0=a.sh.by0;a.x1=a.sh.bx1;a.y1=a.sh.by1}
+  for(const a of P.apps.concat(P.more||[])){a.x0=a.sh.bx0;a.y0=a.sh.by0;a.x1=a.sh.bx1;a.y1=a.sh.by1}
   return P;
 }

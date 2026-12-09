@@ -158,20 +158,29 @@ function buildSagittal(){
   // The urethra, drawn along its length. Male: from the neck of the bladder through the prostate, then the short membranous part inside its sphincter,
   // then the bulb of the penis, where it turns forward and up under the pubic symphysis to enter the shaft. Female: short and straight, down and
   // forward to open in front of the vagina.
-  const blS=EL(-46,880,14,10,0,7,true),uM={muc:mucUro,cut:20,mH:0.3,mE:0.45};
+  // In the male the bladder lies on the prostate, whose axis runs down and forward from the neck of the bladder to its apex behind the lower border of
+  // the symphysis. Below the apex the urethra passes through its sphincter and the perineal membrane into the bulb of the penis, which hangs beneath
+  // the membrane under the skin of the perineum and runs forward into the corpus spongiosum of the shaft.
+  const blS=EL(-46,880,14,10,0,7,true),blM=EL(-44,869,15,10.5,0.25,7,true),uM={muc:mucUro,cut:20,mH:0.3,mE:0.45};
   const rPro=Object.assign({name:'Prostatic urethra',tm:260,tsm:0,tmp:0,tad:0},uM),rSpo=Object.assign({name:'Spongy urethra',tm:260,tsm:0,tmp:0,tad:0},uM);
   const rMem=Object.assign({name:'Membranous urethra',tm:260,tsm:0,tmp:1500,tad:0,wf:(x,y,px)=>{muscle(x,y,px,0.3,0.95);gLab='External urethral sphincter'}},uM);
-  const umC=[[-45.8,888],[-45.6,896],[-46.5,906],[-48.2,915.5],[-52.5,920.5],[-58,916],[-62,909.5],[-63.8,906.7],[-67.1,910.4],[-70.4,914.2]];
-  const urM=NEW(tubeOrg('Urethra',mkShape(strokeP(umC,[0.75,0.7,0.7,0.65,0.6,0.55,0.5,0.5],0.4),3,0.2,true),'uro',{arcs:[{l0:0,r:rPro},{l0:29,r:rMem},{l0:34,r:rSpo}],cv:mkCurve(crSpline(umC,false,0.4),5,0.25),blend:2.5,wob:0.01,
-    ext:1.8,tm:260,tsm:0,tmp:1500,tad:0,sero:false,join:[blS],seed:944,sex:1}));
-  NEW(add('Bulb of penis',mkShape(strokeP([[-51.5,920],[-55.5,918.5],[-59.5,913.5],[-62.5,908.5]],[3.2,4.2,3.8,3],0.5),2),0,(x,y,px,d)=>{if(d>-0.35){gLab='Tunica albuginea';fibro(x,y,px,0.8,575);return}cavernous(x,y,px,'Corpus spongiosum')},{sex:1}));
+  const umC=[[-35.5,877.5],[-36.5,884],[-40,892],[-44.5,900],[-48,906],[-49.6,910.5],[-50.4,914.5],[-52.5,916.5],[-55.5,914.8],[-59,912.3],[-62,909.5],[-63.8,906.7],[-67.1,910.4],[-70.4,914.2]];
+  const urM=NEW(tubeOrg('Urethra',mkShape(strokeP(umC,[0.75,0.7,0.7,0.65,0.6,0.55,0.5,0.5],0.4),3,0.2,true),'uro',{arcs:[{l0:0,r:rPro},{l0:31.5,r:rMem},{l0:40,r:rSpo}],cv:mkCurve(crSpline(umC,false,0.4),5,0.25),blend:2.5,wob:0.01,
+    ext:1.8,tm:260,tsm:0,tmp:1500,tad:0,sero:false,join:[blM],seed:944,sex:1}));
+  NEW(add('Perineal membrane',ST([[-62.5,906],[-41,916.1],[-22,925]],0.45,2),0,(x,y,px)=>{gLab='Dense connective tissue';fibro(x,y,px,0.85,576)},{sex:1}));
+  const bulb=mkShape(strokeP([[-27,929.6],[-35,926.6],[-44,921.8],[-52,916.5],[-58.5,912.3],[-62.5,908.5]],[6.4,7.3,6.3,5,3.8,3],0.5),3,0.25);
+  NEW(add('Bulb of penis',bulb,0,(x,y,px,d)=>{if(d>-0.35){gLab='Tunica albuginea';fibro(x,y,px,0.8,575);return}cavernous(x,y,px,'Corpus spongiosum')},{sex:1,any:true}));
+  NEW(add('Bulbospongiosus muscle',bulb,1.8,(x,y,px)=>{muscleX(x,y,px)},{sex:1,any:true}));
+  NEW(add('Perineal body',EL(-15.5,929.5,4.2,5.5,0.3,2),0,(x,y,px)=>{fibMus(x,y,px,1.02-0.6*vnoise(x/150,y/150,577)-0.4*vnoise(x/61+7,y/61+3,578),0.7)},{sex:1}));
   const rUf={name:'Urethra',muc:mucUro,tm:300,tsm:450,tmp:1100,tad:200,cut:20,mH:0.3,mE:0.45,lace:'Urethral sphincter'},rUd=Object.assign({},rUf,{muc:mucSquam});
   const ufC=[[-45.6,888],[-44.6,897],[-40.5,912],[-34,926],[-29.5,935],[-28,938.5]];
   const urF=NEW(tubeOrg('Urethra',mkShape(strokeP(ufC,0.7,0.4),4,0.2,true),'uro',{arcs:[{l0:0,r:rUf},{l0:36,r:rUd}],cv:mkCurve(crSpline(ufC,false,0.4),5,0.25),blend:4,
     ext:2.05,tm:300,tsm:450,tmp:1100,tad:200,sero:false,join:[blS],open:true,seed:945,sex:0}));
-  add('Prostate',EL(-44,906,12,10,0,2),0,prostate,{cx:-44,cy:906,noU:true,sex:1});
-  add('Seminal vesicle',EL(-28.9,891.8,4.5,10.5,0.5,2),0,seminalVesicle,{sex:1});   // behind the base of the bladder, its lower end against the back of the prostate
-  tubeOrg('Urinary bladder',blS,'uro',{join:[urM,urF],muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.3,mE:0.45,sero:false,lace:'Detrusor muscle'});
+  add('Prostate',EL(-41.5,895,10,12.5,0.55,2),0,prostate,{cx:-41.5,cy:895,noU:true,sex:1});
+  add('Seminal vesicle',EL(-23.5,881,4.5,10.5,0.5,2),0,seminalVesicle,{sex:1});   // behind the base of the bladder, its lower end against the back of the prostate
+  const blO={muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.3,mE:0.45,sero:false,lace:'Detrusor muscle'};
+  const blF=tubeOrg('Urinary bladder',blS,'uro',Object.assign({join:[urF],sex:0},blO));
+  NEW(tubeOrg('Urinary bladder',blM,'uro',Object.assign({join:[urM],sex:1,seed:blF.seed},blO)));
   add('Pubic symphysis',EL(-71,885,6,12.5,0.2,2),0,(x,y,px,d)=>{const s=x*0.2+y*0.98,n=x*0.98-y*0.2;
     if(-d<0.5){gLab='Hyaline cartilage';cartilage(x,y,px,300);return}annulus(s,n,px);gLab='Fibrocartilaginous disc'});
   add('Testis',EL(-53,950,9.5,15,0.15,2),0,testis,{sex:1,app:3});
@@ -187,5 +196,7 @@ function buildSagittal(){
   return finishPlane({name:'Sagittal',body,ORG,wall:sagWall,apps:[
     {sh:SP([[-66,372],[-88,380],[-112,402],[-126,430],[-130,444],[-123,458],[-104,470],[-84,474],[-76,440],[-70,400]],6,true,0.6),sex:0,wall:breastWall},
     {sh:mkShape(strokeP(pen,[12,12.5,13,13.5],1),6,0.5,true),sex:1,wall:penisWall,cv:mkCurve(crSpline(pen,false,1),20,0.5)},
-    {sh:SP([[-58,915],[-45,917],[-35,935],[-34,960],[-43,978],[-57,981],[-69,967],[-71,941],[-66,923]],6,true,0.5),sex:1,wall:scrotalWall}]});
+    {sh:SP([[-58,915],[-45,917],[-35,935],[-34,960],[-43,978],[-57,981],[-69,967],[-71,941],[-66,923]],6,true,0.5),sex:1,wall:scrotalWall}],
+    // the male perineum is fuller than the female: the bulb of the penis lies under its skin
+    more:[{sh:SP([[-62,921],[-54,929],[-46,935.5],[-37,941],[-27,945],[-17,946.5],[-8,945.6],[0,944.2],[7,942.6],[13,941.3],[19,939.5],[23,932],[8,925],[-20,918],[-45,912],[-60,912],[-66,916]],6,false,0.5),sex:1}]});
 }
