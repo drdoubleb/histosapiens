@@ -5,6 +5,9 @@ function spineTable(L){
   const put=(name,h,hd,A,sp,sl,st,cw,fused)=>{v.push({name,s0:s,h,hd,A,sp,sl,st,cw,fused:!!fused});s+=h+hd};
   // Sizes in mm, growing steadily down the column with no jump between regions: body height, disc height, front-to-back depth of the body,
   // spinous process length, its slope and its thickness, and half the width of the canal.
+  // The atlas has no body and no disc: its level is held by the dens of C2. It is given in mm as built, outside the scaling below, so that
+  // every vertebra beneath it stays exactly where it was before the atlas was added.
+  const C1H=17.0000177;put('C1',C1H,0,19.3,0,0,0,7.8);
   put('C2',20,4.5,15.5,17,0.25,9,7.8);
   const csp=[15,15,16,20,27],csl=[0.3,0.3,0.3,0.28,0.2];
   for(let i=3;i<=7;i++){const t=(i-3)/4;put('C'+i,13.5+1.5*t,4.5,15.5+2*t,csp[i-3],csl[i-3],8,7.8)}
@@ -13,13 +16,14 @@ function spineTable(L){
   const sh=[28,24,20,18,16],sA=[30,26,22,18,14];
   for(let i=1;i<=5;i++)put('S'+i,sh[i-1],i<5?1.2:2,sA[i-1],9,0.1,sh[i-1]*0.9,5.5-0.5*i,true);
   put('Coccyx',26,0,9,0,0,0,2.5,true);
-  const f=(L-1)/s;
-  for(let i=0;i<v.length;i++){const c=v[i];c.s0*=f;c.h*=f;c.hd*=f;
+  const f=(L-1-C1H)/(s-C1H);
+  for(let i=0;i<v.length;i++){const c=v[i];if(i>0){c.s0=C1H+(c.s0-C1H)*f;c.h*=f;c.hd*=f}
     c.disc=c.fused?'Sacrum and coccyx':c.name+'–'+v[i+1].name+' intervertebral disc';
     c.spMax=mx(c.sp,i>0?v[i-1].sp:0);c.sc=c.s0+c.h/2}
   const idx=new Uint8Array(Math.ceil(L*2)+4);let k=0;
   for(let i=0;i<idx.length;i++){const ss=i/2;while(k<v.length-1&&v[k+1].s0<=ss)k++;idx[i]=k}
-  return {v,idx,at:ss=>v[idx[Math.max(0,Math.min(idx.length-1,(ss*2)|0))]]};
+  v[0].spMax=v[1].spMax;
+  return {v,idx,c1:C1H,at:ss=>v[idx[Math.max(0,Math.min(idx.length-1,(ss*2)|0))]]};
 }
 function buildSagittal(){
   ORG=[];seedOff=0;
@@ -77,7 +81,7 @@ function buildSagittal(){
   add('Fourth ventricle',EL(24,130,2.3,7,-0.1,2),0.012,ventricle);
   add('Corpus callosum',ST([[-28,74],[-38,67],[-36,55],[-20,47],[4,44],[24,48],[34,58]],[2.2,3.2,3.5,3,3,3.5,5],2),0,(x,y,px)=>{whiteM(x,y,px);oE+=0.2*(1+0.3*(vnoise(x/60,y/7,582)-0.5)*det(px,2,14));if(gLab==='White matter')gLab='Commissural fibres'});
   add('Thalamus',EL(4,70,13,9,0,2),0,(x,y,px)=>{cortexG(x,y,px,1200);if(gLab==='Cerebral cortex')gLab='Thalamic nucleus'});
-  add('Brainstem',SP([[-3,97],[-2,108],[-4,118],[-3,131],[2,143],[8,157],[12,174],[20,174],[20,160],[20,146],[21,134],[21,124],[20,112],[14,101],[6,95]],2),0,brainstem);
+  add('Brainstem',SP([[-3,97],[-2,108],[-4,118],[-3,131],[2,143],[8.4,152],[10.6,158.5],[20.6,158.5],[20,146],[21,134],[21,124],[20,112],[14,101],[6,95]],2),0,brainstem);
   add('Cerebellum',EL(49,134,24,19,0.1,2),0,cerebellum,{cx:27,cy:131,sg:1});
   const cer=SP([[0,13],[-36,21],[-63,46],[-76,76],[-71,92],[-48,97],[-24,102],[-14,104],[-6,102],[4,104],[12,106],[22,112],[46,109],[68,113],[77,90],[70,48],[44,21]],20,true,0.7);
   add('Cerebrum',cer,0,cerebrum,{sP:cer.L/Math.round(cer.L/13)});
@@ -101,26 +105,30 @@ function buildSagittal(){
   NEW(B('Sphenoid bone',EL(-19,117.8,10,6.5,0.15,3),1.2,0.5));   // its body holds the sphenoid sinus and, on top, the sella with the pituitary
 
   // ---- vertebral column, spinal cord ----
-  const cc=[[16,172],[16,200],[18,240],[24,285],[40,340],[58,400],[64,460],[60,520],[50,580],[42,640],[38,700],[42,750],[52,790],[64,825],[68,860],[60,890],[48,908],[40,916]];
+  const cc=[[16,155],[16,172],[16,200],[18,240],[24,285],[40,340],[58,400],[64,460],[60,520],[50,580],[42,640],[38,700],[42,750],[52,790],[64,825],[68,860],[60,890],[48,908],[40,916]];
   const cv=mkCurve(crSpline(cc,false,1),52,1),tab=spineTable(cv.L),vi=n=>tab.v.find(c=>c.name===n);
   const sConus=vi('L1').s0+vi('L1').h+3,sDura=vi('S2').s0+vi('S2').h;
   add('Vertebral column',mkShape(strokeP(cc,47,2),2,1.5),0,spine,{cv,tab,sConus,sDura,
-    cordR:s=>{if(s>=sConus)return 0;const r=4.4+1.2*(1-sstep(85,135,s))+0.8*sstep(sConus-95,sConus-60,s);return s>sConus-18?r*(sConus-s)/18:r}}); // cervical and lumbar enlargements ease in and out
-  S.cavS=SP([[0,10],[-38,18],[-66,44],[-79,76],[-74,95],[-50,100],[-24,105],[-13,113],[-11,119],[-4,121],[2,117],[4,111],[4,126],[9,156],[12,172],[28,174],[36,166],[58,153],[76,122],[81,88],[73,46],[46,18]],9);
+    cordR:s=>{if(s>=sConus)return 0;const r=4.4+1.2*(1-sstep(85+tab.c1,135+tab.c1,s))+0.8*sstep(sConus-95,sConus-60,s);return s>sConus-18?r*(sConus-s)/18:r}}); // cervical and lumbar enlargements ease in and out
+  S.cavS=SP([[0,10],[-38,18],[-66,44],[-79,76],[-74,95],[-50,100],[-24,105],[-13,113],[-11,119],[-4,121],[2,117],[4,111],[4,126],[7.5,148],[8.8,155.5],[24.6,156],[36,157.5],[58,152.5],[76,122],[81,88],[73,46],[46,18]],9);
   add('Skull',S.cavS,7.4,skullFn);
 
   // ---- thorax ----
   B('Manubrium',ST([[-40,320],[-52,358]],5.5,2),0.8,0.9);
   B('Sternum',ST([[-55,366],[-66,420],[-72,468]],5,2),0.8,0.9);
   C('Xiphoid process',EL(-74,482,2.4,8,0.1,1.5));
-  add('Ascending aorta',ST([[-37,436],[-41,398],[-41,372]],[9.5,10,9.5],3,true),1.8,vessel,{w:1800,art:true});
+  const aoA=add('Ascending aorta',ST([[-37,436],[-41,398],[-41,372]],[9.5,10,9.5],3,true),1.8,vessel,{w:1800,art:true});
+  // The arch runs back over the root of the lung to become the descending aorta. It passes to the left of the trachea and the oesophagus, which lie in the
+  // midline and so are drawn in front of it.
+  const dAo=(i)=>{const s0=vi('T5').s0,s1=vi('L4').s0+vi('L4').h,s=s0+(s1-s0)*i/11,c=tab.at(s),r=9.5-2*i/11;return [curvePt(cv,s,-(c.cw+0.8+c.A+1.6+2+r)),r]};
+  const aoR=NEW(add('Aortic arch',ST([[-41,374],[-39.5,358],[-31,349],[-14,346],[-1,350],[7,361],dAo(0)[0]],9.5,3,true),1.8,vessel,{w:1800,art:true}));
   add('Right ventricle',EL(-52,458,8.5,26,0.1,2),0.05,chamber);
   add('Left ventricle',EL(-30,474,9,21,-0.1,2),0.05,chamber);
   add('Left atrium',EL(-19,423,5.5,16,0,2),0.05,chamber);
   add('Heart',SP([[-58,392],[-36,381],[-16,388],[-11,412],[-11.5,455],[-18,498],[-42,512],[-63,504],[-69,470],[-67,425]],4),0,heart);
   {const pts=[],rad=[],s0=vi('T5').s0,s1=vi('L4').s0+vi('L4').h;
     for(let i=0;i<=11;i++){const s=s0+(s1-s0)*i/11,c=tab.at(s),r=9.5-2*i/11;pts.push(curvePt(cv,s,-(c.cw+0.8+c.A+1.6+2+r)));rad.push(r)}
-    add('Descending aorta',ST(pts,rad,3,true),1.5,vessel,{w:1500,art:true});}
+    const aoD=add('Descending aorta',ST(pts,rad,3,true),1.5,vessel,{w:1500,art:true});aoR.join=[aoA.sh,aoD.sh];aoA.join=[aoR.sh];aoD.join=[aoR.sh];}
   add('Diaphragm',ST([[-73,494],[-56,512],[-30,516],[-14,528],[-6,548],[0,575],[4,600]],2,2),0,hmus);
 
   // ---- abdomen ----

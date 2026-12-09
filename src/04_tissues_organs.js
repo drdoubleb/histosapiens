@@ -165,9 +165,13 @@ function thyroid(x,y,px,d,o){
   if(px<5&&b<6){const m=rbcOn(x,y,px,b,bnx,bny,0.5,113,0.5,2.5)*1.5;if(m>0){gLab='Capillary';oR+=m;E*=1-m*0.6;H*=1-m*0.6}}
   oE+=mix(0.6,E,wl);oH+=mix(0.17,H,wl);
 }
-function lung(x,y,px,d){
+function lung(x,y,px,d,o){
   const dep=-d*1000;
   if(dep<35){gLab='Visceral pleura';oE+=0.62;oH+=0.1;return}
+  if(o.fis)for(let k=0;k<o.fis.length;k++){const c=o.fis[k];   // a fissure: the visceral pleura of two lobes, face to face, with a slit between
+    if(curveAt(c,x/1000,y/1000)&&cvS>0&&cvS<c.L){const f=abs(cvN)*1000,w=mx(45,px*0.5);
+      if(f<w+px){if(px<40){if(f<8){gLab='Fissure';return}if(f<43){gLab='Visceral pleura';oE+=0.62;oH+=0.1;return}}
+        else{const m=line(f,w,px);if(m>0.5)gLab='Visceral pleura';oE+=0.6*m;oH+=0.06*m}}}}
   gLab='Alveoli';
   if(px<1500){voro(x,y,5200,0.85,91);const h=h2(vI,vJ,92);
     if(h<0.78){const R=190+430*h,r=vF,th=atan2(vDy,vDx),sd=vI*17+vJ;

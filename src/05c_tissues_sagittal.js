@@ -40,13 +40,15 @@ function spine(x,y,px,d,o){
   const iv=T.idx[(s*2)|0],v=T.v[iv],cw=spLerp(T,iv,s,'cw'); // the canal widens and narrows gradually, not vertebra by vertebra
   if(abs(n)<cw){canal(x,y,px,s,n,o,cw);return}
   const sl=s-v.s0,hv=v.h;
+  if(iv===0)return n<0?atlasFront(x,y,px,sl,-n-cw,hv):atlasBack(x,y,px,sl,n-cw,hv);
   if(n<0){const a=-n-cw;
     if(a<0.8){gOrg='Vertebral column';gLab='Posterior longitudinal ligament';fibro(x,y,px,0.8,441);return}
     const A=sl<hv||!v.hd||iv+1>=T.v.length?v.A:mix(v.A,T.v[iv+1].A,(sl-hv)/v.hd),b=a-0.8; // a disc tapers from the depth of one body to the next
     if(b<A){
-      if(sl<hv){const qx=abs(sl-hv/2)-(hv/2-2.5),qy=abs(b-A/2)-(A/2-2.5),dd=hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-2.5;
+      if(sl<hv){const qx=abs(sl-hv/2)-(hv/2-2.5),qy=abs(b-A/2)-(A/2-2.5);let dd=hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-2.5;
+        if(iv===1)dd=mn(dd,hyp(b-6.5,mx(0,sl-6))-5);   // the dens is rooted in the body of C2, which has no endplate above
         if(dd<0){gOrg=v.name+' vertebral body';
-          if(-dd<0.8&&qx>qy&&!v.fused){cartilage(x,y,px,300);gLab='Cartilaginous endplate';return}
+          if(-dd<0.8&&qx>qy&&!v.fused&&!(iv===1&&sl<hv/2)){cartilage(x,y,px,300);gLab='Cartilaginous endplate';return}
           bone(x,y,px,-dd,0.7,0.92);return}
         gOrg='Vertebral column';gLab='Longitudinal ligament';fibro(x,y,px,0.75,442);return}
       gOrg=v.disc;
@@ -60,12 +62,40 @@ function spine(x,y,px,d,o){
   if(p<4.5){
     if(sl>hv*0.12&&sl<hv*0.9&&v.sp>0){gOrg=v.name+' lamina';bone(x,y,px,mn(p,4.5-p)+0.05,0.6,0.85);return}
     gOrg='Vertebral column';gLab='Ligamentum flavum';fibro(x,y,px,0.72,444);oY+=0.08;return}
-  const q=p-4.5,env=spLerp(T,iv,s,'spMax')*sstep(0,16,s); // how far back the ligaments between the spinous processes reach: smooth along the column, tapering towards the skull
+  const q=p-4.5,env=spLerp(T,iv,s,'spMax')*sstep(T.c1,T.c1+16,s); // how far back the ligaments between the spinous processes reach: smooth along the column, tapering towards the skull
   for(let k=iv;k>=iv-1&&k>=0;k--){const c=T.v[k];if(q>=c.sp)continue;
     const hs=c.st*0.5*(1-0.3*q/c.sp),ds=abs(s-c.s0-(c.h*0.55+q*c.sl)),dd=mn(hs-ds,c.sp-q);
     if(dd>0){gOrg=c.name+' spinous process';bone(x,y,px,dd+0.05,0.7,0.8);return}}
   if(q<env){gOrg='Vertebral column';gLab='Interspinous ligament';fibro(x,y,px,0.7,445);return}
   if(q<env+1.3){gOrg='Vertebral column';gLab='Supraspinous ligament';fibro(x,y,px,0.85,446);return}
+  return false;
+}
+// The level of the atlas, which has no body. In front of the canal the dens of C2 stands up from the body below, held against the anterior arch of the
+// atlas by the transverse ligament; behind the canal lies the posterior arch, with membranes above and below it in place of ligamenta flava.
+function atlasFront(x,y,px,sl,a,H){
+  gOrg='Vertebral column';
+  if(a<0.8){gLab='Tectorial membrane';fibro(x,y,px,0.8,441);return}
+  const b=a-0.8,dn=hyp(b-6.5,mn(0,sl-8.5))-5;
+  if(dn<0){gOrg='C2 · dens';bone(x,y,px,-dn,0.7,0.92);return}
+  const qx=abs(sl-10.5)-2.4,qy=abs(b-14.9)-0.4,ar=hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-2.2;
+  if(ar<0){gOrg='C1 (atlas) · anterior arch';bone(x,y,px,-ar,0.6,0.88);return}
+  if(b>11.5&&b<12.3&&abs(sl-10.5)<2.9){if(b>11.78&&b<12.02){gLab='Median atlanto-axial joint';return}cartilage(x,y,px,300);gLab='Articular cartilage';return}
+  if(sl<5.9){ // above the arch: a membrane from its upper border to the front of the foramen magnum, the apical ligament behind it, and fat between
+    const m=b-mix(5.7,14.9,sstep(0,5.9,sl));
+    if(m>0.7)return false;
+    if(m>-0.7){gLab='Anterior atlanto-occipital membrane';fibro(x,y,px,0.8,447);return}
+    if(b<1.5){gLab='Cruciate ligament of the atlas';fibro(x,y,px,0.75,447);return}
+    if(sl<4&&abs(b-mix(2.6,6.5,sl/3.5))<0.9){gLab='Apical ligament of the dens';fibro(x,y,px,0.78,447);return}
+    fat(x,y,px);gLab='Adipose tissue';return}
+  if(b>=mix(15.6,19.3,sstep(5.9,8,sl))-2.2*sstep(H-4.5,H-0.5,sl))return false;
+  gLab=b<1.5?(sl<15?'Transverse ligament of the atlas':'Cruciate ligament of the atlas'):b<12.3?'Joint capsule':
+    b>17.5?'Anterior longitudinal ligament':'Anterior atlanto-axial membrane';
+  fibro(x,y,px,0.78,447);
+}
+function atlasBack(x,y,px,sl,p,H){
+  const qx=abs(sl-(H-3.6))-0.5,qy=abs(p-4.6)-1.8,ar=hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-2.4;
+  if(ar<0){gOrg='C1 (atlas) · posterior arch';bone(x,y,px,-ar,0.6,0.85);return}
+  if(p<1.3){gOrg='Vertebral column';gLab=sl<H-3.6?'Posterior atlanto-occipital membrane':'Posterior atlanto-axial membrane';fibro(x,y,px,0.72,444);return}
   return false;
 }
 // The neural lobe lies behind and above, tapering up into the stalk; the anterior lobe cups it from in front and below.
