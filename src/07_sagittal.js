@@ -144,8 +144,13 @@ function buildSagittal(){
   const rRect={name:'Rectum',muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:1800,cut:26,mH:0.45,mE:0.4};
   const rAnal={name:'Anal canal',muc:mucSquam,tm:600,tsm:500,tmp:2400,tad:200,cut:30,mH:0.4,mE:0.55,lace:'Internal anal sphincter'};
   const rcC=[[4,806],[8,825],[18,850],[22,875],[14,898],[5,910],[9,922],[14,933],[15.5,944]];
-  tubeOrg('Rectum',ST(rcC,[7,8.5,10,9,6,3,2.2,2,2],5,true),'gi',
-    {arcs:[{l0:0,r:rRect},{l0:111,r:rAnal}],cv:mkCurve(crSpline(rcC,false,1),16,0.5),blend:7,ext:3.7,fA:1,fP:9000,tm:520,tsm:500,tmp:1300,tad:250,open:true,axial:true});
+  const rcO={blend:7,ext:3.7,fA:1,fP:9000,tm:520,tsm:500,tmp:1300,tad:250,open:true,axial:true};
+  const rcF=tubeOrg('Rectum',ST(rcC,[7,8.5,10,9,6,3,2.2,2,2],5,true),'gi',Object.assign({arcs:[{l0:0,r:rRect},{l0:111,r:rAnal}],cv:mkCurve(crSpline(rcC,false,1),16,0.5),sex:0},rcO));
+  // In the male nothing lies between the rectum and the bladder: a wider ampulla fills the pelvis, its front wall against the seminal vesicle and the back of
+  // the prostate, and the bowel turns back into the anal canal just behind the apex of the prostate, in front of which lies the perineal body.
+  const rcM=[[4,806],[9,826],[10,848],[5,868],[1.5,881],[-3.5,889],[-14,897],[-19.5,903.5],[-21.5,910],[-19.5,915.5],[-13.5,921.5],[-6,932],[-0.5,940.5],[2.5,946.5]];
+  NEW(tubeOrg('Rectum',ST(rcM,[7,8.2,9.4,10.8,12,13.5,15,15.4,14.6,12,9,4.8,2.7,2.2,2,2,2],5,true),'gi',
+    Object.assign({arcs:[{l0:0,r:rRect},{l0:115,r:rAnal}],cv:mkCurve(crSpline(rcM,false,1),22,0.5),sex:1,seed:rcF.seed},rcO)));
   // Uterus and vagina. The uterine canal runs from the fundus down through the cervix, whose wall thins to a dome around the external os. That dome
   // stands in the vault of the vagina, which widens round it into the fornices; where the cervix faces the vagina it wears squamous epithelium.
   const rCx={name:'Cervix',muc:mucEndocx,tm:2800,tsm:0,tmp:7000,tad:300,cut:60,mH:0.3,mE:0.38,wf:(x,y,px)=>{gLab='Cervical stroma';fibro(x,y,px,0.7,581)}};
