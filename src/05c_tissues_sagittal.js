@@ -69,19 +69,20 @@ function spine(x,y,px,d,o){
   return false;
 }
 // The neural lobe lies behind and above, tapering up into the stalk; the anterior lobe cups it from in front and below.
-function pitB(Y){const yn=(Y-116.3)/3.6;return 1.05+0.5*yn-1.6*sstep(-0.35,-1,yn)+0.16*(vnoise(Y*2.3,7,459)-0.5)}   // mm behind the gland's centre at which the neural lobe begins, at height Y (mm)
+function pitB(Y,cy){const yn=(Y-cy)/3.6;return 1.05+0.5*yn-1.6*sstep(-0.35,-1,yn)+0.16*(vnoise(Y*2.3,7,459)-0.5)}   // mm behind the gland's centre at which the neural lobe begins, at height Y (mm)
+let pitFX=-3100,pitFY=100500;   // a point up the stalk from which the axons of the neural lobe fan out (um)
 function neuroHyp(x,y,px){ // neural lobe and stalk: unmyelinated axons fanning out from the stalk, pituicytes, Herring bodies
   gLab='Pars nervosa';
-  const dx=x+3100,dy=y-100500;oE+=0.36*(1+0.2*(vnoise(atan2(dx,dy)*420,hyp(dx,dy)/16,462)-0.5)*det(px,2,10));oH+=0.03;
+  const dx=x-pitFX,dy=y-pitFY;oE+=0.36*(1+0.2*(vnoise(atan2(dx,dy)*420,hyp(dx,dy)/16,462)-0.5)*det(px,2,10));oH+=0.03;
   if(px<6){voro(x,y,150,0.9,464);if(h2(vI,vJ,465)<0.3&&vF<9){gLab='Herring body';oE+=0.45*aa(8-vF,px);return}}
   cellsN(x,y,px,20,0.35,2.4,1.7,0.3,463);if(px<6&&nM>0.5)gLab='Pituicyte';
 }
 function pituitary(x,y,px,d,o){
   const dep=-d*1000,X=x/1000-o.cx,Y=y/1000;
-  let s=(X-pitB(Y))*1000;                                    // um into the neural lobe
-  if(dep<60&&!(s>0&&Y<113.6&&abs(X-0.3)<0.72)){gLab='Capsule';fibroD(x,y,px,0.7,o,dep);return}   // no capsule where the stalk enters: the neural lobe runs straight on into it
+  let s=(X-pitB(Y,o.cy))*1000;                                    // um into the neural lobe
+  if(dep<60&&!(s>0&&Y-o.cy<-2.7&&abs(X-0.3)<0.72)){gLab='Capsule';fibroD(x,y,px,0.7,o,dep);return}   // no capsule where the stalk enters: the neural lobe runs straight on into it
   let cell=false;
-  if(s>-16&&s<16&&px<8){voroB(x,y,13.5,0.85,468);cell=true;s=((x-vDx)/1000-o.cx-pitB((y-vDy)/1000))*1000>0?1:-1}  // at the border a cell belongs to the side its own centre is on
+  if(s>-16&&s<16&&px<8){voroB(x,y,13.5,0.85,468);cell=true;s=((x-vDx)/1000-o.cx-pitB((y-vDy)/1000,o.cy))*1000>0?1:-1}  // at the border a cell belongs to the side its own centre is on
   if(s>0){gOrg='Pituitary · posterior lobe';neuroHyp(x,y,px);return}
   const inter=s>-450;
   gOrg=inter?'Pituitary · pars intermedia':'Pituitary · anterior lobe';
@@ -89,7 +90,7 @@ function pituitary(x,y,px,d,o){
   // colloid cysts of the pars intermedia: round and whole, each sized to fit inside the zone and its own neighbourhood
   let cyR=0,cyDx=0,cyDy=0;
   if(s>-560&&px<30){voroB(x,y,125,0.85,458);cell=false;
-    const sc=((x-vDx)/1000-o.cx-pitB((y-vDy)/1000))*1000,hc=h2(vI,vJ,460),R=mn(mn(cellInr(vI,vJ,125,0.85,458)-5,20+40*hc),mn(-sc-9,sc+450));
+    const sc=((x-vDx)/1000-o.cx-pitB((y-vDy)/1000,o.cy))*1000,hc=h2(vI,vJ,460),R=mn(mn(cellInr(vI,vJ,125,0.85,458)-5,20+40*hc),mn(-sc-9,sc+450));
     if(R>=14&&h2(vI,vJ,461)<0.75){const r=vF;cyR=R;cyDx=vDx;cyDy=vDy;
       if(r<R){
         if(r>R-6.5){gLab='Cyst lining';oE+=0.5;oH+=0.1+mix(0.4,ringN(atan2(vDy,vDx),r,R-r,3.4,mx(6,Math.round(TAU*(R-3.4)/6.6)),2.5,2.3,px,1.8,0.4,vI*31+vJ),det(px,1.5,5));return}

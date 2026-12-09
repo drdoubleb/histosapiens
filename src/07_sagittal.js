@@ -22,7 +22,7 @@ function spineTable(L){
   return {v,idx,at:ss=>v[idx[Math.max(0,Math.min(idx.length-1,(ss*2)|0))]]};
 }
 function buildSagittal(){
-  ORG=[];
+  ORG=[];seedOff=0;
   const body=mkShape(crSpline([[5,0],[-25,4],[-55,18],[-78,40],[-91,68],[-96,92],[-92,108],[-104,128],[-116,145],[-108,153],[-98,155],
     [-102,165],[-98,173.5],[-100,182],[-93,192],[-94,208],[-84,224],[-64,233],[-52,246],[-49,262],[-48,290],[-50,312],
     [-62,335],[-80,385],[-88,440],[-90,500],[-93,560],[-98,640],[-100,700],[-98,780],[-92,840],[-90,880],
@@ -57,6 +57,7 @@ function buildSagittal(){
   add('Middle turbinate',EL(-62,136.3,12,2,0.05,2.5,true),0,turbinate);
   tubeOrg('Nasal cavity',SP([[-97,149],[-93,137],[-85,131.5],[-66,132.5],[-50,128],[-41,123.5],[-37,126],[-36.5,141],[-45,147],[-70,149]],2,true),'gi',{muc:mucResp,tm:250,tsm:500,tmp:0,tad:0,cut:14,mH:0.5,mE:0.5});
   add('Frontal sinus',EL(-85,93,2.4,6.5,0.1,1),0.25,airSinus);
+  NEW(add('Sphenoid sinus',EL(-21,118.5,6,3.4,0.1,1),0.25,airSinus));
 
   // ---- teeth, larynx, neck ----
   const toothAt=(name,poly,ex,ey,ax,ay,crown)=>{const L=hyp(ax-ex,ay-ey);add(name,mkShape(crSpline(poly,true,0.5),1,0.12),0.25,tooth,{x0:ex,y0:ey,ux:(ax-ex)/L,uy:(ay-ey)/L,L,crown})};
@@ -69,8 +70,9 @@ function buildSagittal(){
   add('Thyroid (isthmus)',EL(-39.3,288,2.3,8,0.05,2),0,thyroid);
 
   // ---- brain ----
-  add('Pituitary gland',EL(-4.5,116.3,5,3.6,0,2),0,pituitary,{cx:-4.5});
-  add('Pituitary stalk',ST([[-4.2,112.9],[-3.5,105]],0.8,1),0,(x,y,px)=>{neuroHyp(x,y,px);if(gLab==='Pars nervosa')gLab='Infundibulum'});
+  add('Pituitary gland',EL(-13.5,111.8,5,3.6,0,2),0,pituitary,{cx:-13.5,cy:111.8});   // in its sella in the sphenoid, in front of the brainstem
+  pitFX=-10300;pitFY=97500;
+  add('Pituitary stalk',ST([[-13.2,108.4],[-11,100.5]],0.8,1),0,(x,y,px)=>{neuroHyp(x,y,px);if(gLab==='Pars nervosa')gLab='Infundibulum'});
   add('Lateral ventricle',ST([[-26,62],[-8,54],[12,53],[24,58]],2,2),0.012,ventricle);
   add('Fourth ventricle',EL(24,130,2.3,7,-0.1,2),0.012,ventricle);
   add('Corpus callosum',ST([[-28,74],[-38,67],[-36,55],[-20,47],[4,44],[24,48],[34,58]],[2.2,3.2,3.5,3,3,3.5,5],2),0,(x,y,px)=>{whiteM(x,y,px);oE+=0.2*(1+0.3*(vnoise(x/60,y/7,582)-0.5)*det(px,2,14));if(gLab==='White matter')gLab='Commissural fibres'});
@@ -96,6 +98,7 @@ function buildSagittal(){
   B('Nasal bone',ST([[-88.5,109],[-96,125]],1.5,1.5),0.5,0.2);
   C('Septal cartilage',ST([[-98,129],[-108,143]],1.5,1));
   B('Frontal bone',SP([[-82,72],[-90,84],[-92.5,98],[-89,105],[-80,103],[-79,86]],3),1.6,0.6);
+  NEW(B('Sphenoid bone',EL(-19,117.8,10,6.5,0.15,3),1.2,0.5));   // its body holds the sphenoid sinus and, on top, the sella with the pituitary
 
   // ---- vertebral column, spinal cord ----
   const cc=[[16,172],[16,200],[18,240],[24,285],[40,340],[58,400],[64,460],[60,520],[50,580],[42,640],[38,700],[42,750],[52,790],[64,825],[68,860],[60,890],[48,908],[40,916]];
@@ -144,9 +147,23 @@ function buildSagittal(){
   tubeOrg('Uterus',mkShape(strokeP(utC,[0.6,0.7,0.8,0.9,0.9,0.9],0.5),15.5,0.3,true),'gi',
     {arcs:[{l0:0,r:rCx},{l0:21,r:rUt}],cv:mkCurve(crSpline(utC,false,0.5),17,0.5),blend:7,wob:11,taper:l=>l<9?sqrt(1-(9-l)*(9-l)/81):1,ecto:vag,ext:14.4,tm:3600,tsm:0,tmp:10500,tad:300,sex:0});
   tubeOrg('Vagina',vag,'gi',{muc:mucSquam,tm:700,tsm:300,tmp:1100,tad:300,cut:30,mH:0.4,mE:0.5,lace:'Vaginal smooth muscle',open:true,sex:0});
-  add('Prostate',EL(-44,906,12,10,0,2),0,prostate,{cx:-44,cy:906,sex:1});
+  // The urethra, drawn along its length. Male: from the neck of the bladder through the prostate, then the short membranous part inside its sphincter,
+  // then the bulb of the penis, where it turns forward and up under the pubic symphysis to enter the shaft. Female: short and straight, down and
+  // forward to open in front of the vagina.
+  const blS=EL(-46,880,14,10,0,7,true),uM={muc:mucUro,cut:20,mH:0.3,mE:0.45};
+  const rPro=Object.assign({name:'Prostatic urethra',tm:260,tsm:0,tmp:0,tad:0},uM),rSpo=Object.assign({name:'Spongy urethra',tm:260,tsm:0,tmp:0,tad:0},uM);
+  const rMem=Object.assign({name:'Membranous urethra',tm:260,tsm:0,tmp:1500,tad:0,wf:(x,y,px)=>{muscle(x,y,px,0.3,0.95);gLab='External urethral sphincter'}},uM);
+  const umC=[[-45.8,888],[-45.6,896],[-46.5,906],[-48.2,915.5],[-52.5,920.5],[-58,916],[-62,909.5],[-63.8,906.7],[-67.1,910.4],[-70.4,914.2]];
+  const urM=NEW(tubeOrg('Urethra',mkShape(strokeP(umC,[0.75,0.7,0.7,0.65,0.6,0.55,0.5,0.5],0.4),3,0.2,true),'uro',{arcs:[{l0:0,r:rPro},{l0:29,r:rMem},{l0:34,r:rSpo}],cv:mkCurve(crSpline(umC,false,0.4),5,0.25),blend:2.5,wob:0.01,
+    ext:1.8,tm:260,tsm:0,tmp:1500,tad:0,sero:false,join:[blS],seed:944,sex:1}));
+  NEW(add('Bulb of penis',mkShape(strokeP([[-51.5,920],[-55.5,918.5],[-59.5,913.5],[-62.5,908.5]],[3.2,4.2,3.8,3],0.5),2),0,(x,y,px,d)=>{if(d>-0.35){gLab='Tunica albuginea';fibro(x,y,px,0.8,575);return}cavernous(x,y,px,'Corpus spongiosum')},{sex:1}));
+  const rUf={name:'Urethra',muc:mucUro,tm:300,tsm:450,tmp:1100,tad:200,cut:20,mH:0.3,mE:0.45,lace:'Urethral sphincter'},rUd=Object.assign({},rUf,{muc:mucSquam});
+  const ufC=[[-45.6,888],[-44.6,897],[-40.5,912],[-34,926],[-29.5,935],[-28,938.5]];
+  const urF=NEW(tubeOrg('Urethra',mkShape(strokeP(ufC,0.7,0.4),4,0.2,true),'uro',{arcs:[{l0:0,r:rUf},{l0:36,r:rUd}],cv:mkCurve(crSpline(ufC,false,0.4),5,0.25),blend:4,
+    ext:2.05,tm:300,tsm:450,tmp:1100,tad:200,sero:false,join:[blS],open:true,seed:945,sex:0}));
+  add('Prostate',EL(-44,906,12,10,0,2),0,prostate,{cx:-44,cy:906,noU:true,sex:1});
   add('Seminal vesicle',EL(-28.9,891.8,4.5,10.5,0.5,2),0,seminalVesicle,{sex:1});   // behind the base of the bladder, its lower end against the back of the prostate
-  tubeOrg('Urinary bladder',EL(-46,880,14,10,0,7,true),'uro',{muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.3,mE:0.45,sero:false,lace:'Detrusor muscle'});
+  tubeOrg('Urinary bladder',blS,'uro',{join:[urM,urF],muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.3,mE:0.45,sero:false,lace:'Detrusor muscle'});
   add('Pubic symphysis',EL(-71,885,6,12.5,0.2,2),0,(x,y,px,d)=>{const s=x*0.2+y*0.98,n=x*0.98-y*0.2;
     if(-d<0.5){gLab='Hyaline cartilage';cartilage(x,y,px,300);return}annulus(s,n,px);gLab='Fibrocartilaginous disc'});
   add('Testis',EL(-53,950,9.5,15,0.15,2),0,testis,{sex:1,app:3});

@@ -148,7 +148,7 @@ body.bare #title{left:270px}
 
 <script>
 function HistoEngine(){'use strict';
-const $N=new Float64Array(52);
+const $N=new Float64Array(55);
 // ===== core: math, hashing, noise, Voronoi, stain accumulators =====
 const PI=Math.PI,TAU=PI*2,abs=Math.abs,sqrt=Math.sqrt,floor=Math.floor,sin=Math.sin,cos=Math.cos,atan2=Math.atan2,exp=Math.exp;
 function mn(a,b){return a<b?a:b}
@@ -592,7 +592,7 @@ function cartilage(x,y,px,dep){ // dep = um below the perichondrium
 // blood vessel wall around a lumen shape; o.w = wall um, o.art = arterial
 function vessel(x,y,px,d,o){
   const g=d*1000;if(g>o.w)return false;
-  gOrg=o.name;
+  gOrg=o.nameAt?o.nameAt(x/1000,y/1000):o.name;   // a long vessel changes its name along its course
   if(g<0){blood(x,y,px);return}
   const med=o.w*(o.art?0.72:0.45);
   if(px>12){$N[4]+=g<med?0.85:0.55;$N[3]+=g<med?0.14:0.05;gLab=g<med?'Tunica media':'Adventitia';return}
@@ -1625,7 +1625,7 @@ function epididymis(x,y,px,d,o){
 function prostate(x,y,px,d,o){
   const dep=-d*1000;
   if(dep<150){gLab='Prostatic capsule';fibroD(x,y,px,0.75,o,dep);return}
-  const X=x/1000-o.cx,Y=y/1000-o.cy,uq=hyp(X/2.3,(Y-0.25*X*X)/0.45);
+  const X=x/1000-o.cx,Y=y/1000-o.cy,uq=o.noU?9:hyp(X/2.3,(Y-0.25*X*X)/0.45);   // (in the sagittal section the urethra is drawn along its length, as an organ of its own)
   if(uq<1){gOrg='Prostatic urethra';gLab='Lumen';return}
   if(uq<1.22){gOrg='Prostatic urethra';gLab='Urothelium';$N[4]+=0.42;$N[3]+=0.06;cellsN(x,y,px,9.5,0.85,2.5,1.75,0.4,356);return}
   gLab='Fibromuscular stroma';
@@ -1766,19 +1766,20 @@ function spine(x,y,px,d,o){
   return false;
 }
 // The neural lobe lies behind and above, tapering up into the stalk; the anterior lobe cups it from in front and below.
-function pitB(Y){const yn=(Y-116.3)/3.6;return 1.05+0.5*yn-1.6*sstep(-0.35,-1,yn)+0.16*(vnoise(Y*2.3,7,459)-0.5)}   // mm behind the gland's centre at which the neural lobe begins, at height Y (mm)
+function pitB(Y,cy){const yn=(Y-cy)/3.6;return 1.05+0.5*yn-1.6*sstep(-0.35,-1,yn)+0.16*(vnoise(Y*2.3,7,459)-0.5)}   // mm behind the gland's centre at which the neural lobe begins, at height Y (mm)
+$N[49]=-3100;$N[50]=100500;   // a point up the stalk from which the axons of the neural lobe fan out (um)
 function neuroHyp(x,y,px){ // neural lobe and stalk: unmyelinated axons fanning out from the stalk, pituicytes, Herring bodies
   gLab='Pars nervosa';
-  const dx=x+3100,dy=y-100500;$N[4]+=0.36*(1+0.2*(vnoise(atan2(dx,dy)*420,hyp(dx,dy)/16,462)-0.5)*det(px,2,10));$N[3]+=0.03;
+  const dx=x-$N[49],dy=y-$N[50];$N[4]+=0.36*(1+0.2*(vnoise(atan2(dx,dy)*420,hyp(dx,dy)/16,462)-0.5)*det(px,2,10));$N[3]+=0.03;
   if(px<6){voro(x,y,150,0.9,464);if(h2(vI,vJ,465)<0.3&&$N[8]<9){gLab='Herring body';$N[4]+=0.45*aa(8-$N[8],px);return}}
   cellsN(x,y,px,20,0.35,2.4,1.7,0.3,463);if(px<6&&$N[16]>0.5)gLab='Pituicyte';
 }
 function pituitary(x,y,px,d,o){
   const dep=-d*1000,X=x/1000-o.cx,Y=y/1000;
-  let s=(X-pitB(Y))*1000;                                    // um into the neural lobe
-  if(dep<60&&!(s>0&&Y<113.6&&abs(X-0.3)<0.72)){gLab='Capsule';fibroD(x,y,px,0.7,o,dep);return}   // no capsule where the stalk enters: the neural lobe runs straight on into it
+  let s=(X-pitB(Y,o.cy))*1000;                                    // um into the neural lobe
+  if(dep<60&&!(s>0&&Y-o.cy<-2.7&&abs(X-0.3)<0.72)){gLab='Capsule';fibroD(x,y,px,0.7,o,dep);return}   // no capsule where the stalk enters: the neural lobe runs straight on into it
   let cell=false;
-  if(s>-16&&s<16&&px<8){voroB(x,y,13.5,0.85,468);cell=true;s=((x-$N[9])/1000-o.cx-pitB((y-$N[10])/1000))*1000>0?1:-1}  // at the border a cell belongs to the side its own centre is on
+  if(s>-16&&s<16&&px<8){voroB(x,y,13.5,0.85,468);cell=true;s=((x-$N[9])/1000-o.cx-pitB((y-$N[10])/1000,o.cy))*1000>0?1:-1}  // at the border a cell belongs to the side its own centre is on
   if(s>0){gOrg='Pituitary · posterior lobe';neuroHyp(x,y,px);return}
   const inter=s>-450;
   gOrg=inter?'Pituitary · pars intermedia':'Pituitary · anterior lobe';
@@ -1786,7 +1787,7 @@ function pituitary(x,y,px,d,o){
   // colloid cysts of the pars intermedia: round and whole, each sized to fit inside the zone and its own neighbourhood
   let cyR=0,cyDx=0,cyDy=0;
   if(s>-560&&px<30){voroB(x,y,125,0.85,458);cell=false;
-    const sc=((x-$N[9])/1000-o.cx-pitB((y-$N[10])/1000))*1000,hc=h2(vI,vJ,460),R=mn(mn(cellInr(vI,vJ,125,0.85,458)-5,20+40*hc),mn(-sc-9,sc+450));
+    const sc=((x-$N[9])/1000-o.cx-pitB((y-$N[10])/1000,o.cy))*1000,hc=h2(vI,vJ,460),R=mn(mn(cellInr(vI,vJ,125,0.85,458)-5,20+40*hc),mn(-sc-9,sc+450));
     if(R>=14&&h2(vI,vJ,461)<0.75){const r=$N[8];cyR=R;cyDx=$N[9];cyDy=$N[10];
       if(r<R){
         if(r>R-6.5){gLab='Cyst lining';$N[4]+=0.5;$N[3]+=0.1+mix(0.4,ringN(atan2($N[10],$N[9]),r,R-r,3.4,mx(6,Math.round(TAU*(R-3.4)/6.6)),2.5,2.3,px,1.8,0.4,vI*31+vJ),det(px,1.5,5));return}
@@ -2006,19 +2007,24 @@ function sagWall(x,y,px,dB){
 function mucSquam(t,gm,px,x,y,tm){mucEso(t,gm,px,x,y,1e9)} // squamous mucosa without a muscularis mucosae
 
 // ===== anatomy: a coronal whole-mount, all coordinates in mm (x: midline 0, viewer's left negative; y: vertex 0, soles 1753) =====
-const S={},PL=[];let ORG=[];
+const S={},PL=[];let ORG=[];$N[51]=0;
 function SP(pts,band,arc,h){return mkShape(crSpline(pts,true,1.2),band,h,arc)}
 function EL(cx,cy,rx,ry,rot,band,arc){return mkShape(ellP(cx,cy,rx,ry,rot),band,0,arc)}
 function ST(pts,R,band,arc){return mkShape(strokeP(pts,R),band,0,arc)}
 function add(name,sh,ext,fn,extra){const o=Object.assign({name,sh,ext,fn},extra||{});ORG.push(o);return o}
+// Tube organs take the seed of their patterns from their place in the list, so an organ added later in the project is passed through NEW(),
+// which keeps every older organ's seed, and with it its exact appearance, as it was.
+function NEW(o){$N[51]++;return o}
 function tubeOrg(name,sh,kind,p){
-  const L=sh.L*1000,o=Object.assign({name,sh,fn:tube,kind,seed:300+ORG.length,vil:0,fA:0,fP:1,fN:2,axial:false,sero:true,tsm:400,tmp:700,tad:150},p);
+  const L=sh.L*1000,o=Object.assign({name,sh,fn:tube,kind,seed:300+ORG.length-$N[51],vil:0,fA:0,fP:1,fN:2,axial:false,sero:true,tsm:400,tmp:700,tad:150},p);
   if(o.fA){o.fN=Math.max(2,2*Math.round(L/o.fP/2));o.fP=L/o.fN}
   o.cP=L/Math.max(1,Math.round(L/3800));
-  if(o.ext===undefined)o.ext=(o.tm+o.tsm+o.tmp+o.tad)/1000;ORG.push(o);return o;
+  if(o.ext===undefined)o.ext=(o.tm+o.tsm+o.tmp+o.tad)/1000;
+  o.jm=(o.fA+o.vil)/1000+0.25;   // how far its mucosa reaches into its own lumen (see `join` in the sampler)
+  ORG.push(o);return o;
 }
 function buildCoronal(){
-  ORG=[];
+  ORG=[];$N[51]=0;
   const half=[[0,0],[38,5],[65,32],[77,78],[76,122],[70,158],[62,190],[54,212],[51,238],[53,266],
     [80,286],[135,296],[190,308],[226,336],[241,392],[249,470],[251,560],[262,640],[274,720],[280,790],
     [292,832],[300,884],[298,936],[284,968],[262,972],[244,940],[236,880],[232,802],
@@ -2071,22 +2077,27 @@ function buildCoronal(){
   both(s=>B('Tarsal bones',EL(s*94,1672,22,26,0,3),1,0));
 
   // ---- abdomen ----
-  S.adR=SP([[-66,670],[-56,657],[-45,667],[-54,674]],3,true);S.adL=SP([[70,697],[80,684],[92,694],[82,701]],3,true);
+  // The pancreas and duodenum lie in front of the kidneys and adrenals: the head of the pancreas in the curve of the duodenum, its tail towards the spleen.
+  add('Pancreas',mkShape(strokeP([[-27,710],[-25,700],[-6,701],[22,699],[50,695],[76,690]],[11,12,10,9,8,5.5]),2),0,pancreas);
+  const duo=NEW(tubeOrg('Duodenum',ST([[35,667],[12,672],[-16,676],[-38,681],[-45,696],[-44,716],[-36,729],[-10,732],[10,729],[22,718],[25,711]],4.5,4,true),'gi',
+    {seed:941,muc:mucSmall,tm:300,tsm:900,vil:680,fA:1500,fP:6500,cut:30,mH:0.42,mE:0.42,sub:brunner,axial:true}));
+  // the right kidney sits lower than the left, under the liver; each adrenal caps the upper pole of its kidney
+  S.adR=SP([[-66,692],[-56,679],[-45,689],[-54,696]],3,true);S.adL=SP([[66,690],[72,679],[84,677],[90,684],[80,689]],3,true);
   add('Adrenal gland',S.adR,0,adrenal);add('Adrenal gland',S.adL,0,adrenal);
   const K=[[0,-55],[15,-47],[25,-27],[23,-12],[18,0],[23,12],[25,27],[15,47],[0,55],[-16,48],[-27,27],[-30,0],[-27,-27],[-16,-48]];
   const kid=(cx,cy,rot,fl)=>{const sh=mkShape(crSpline(xform(K,cx,cy,rot,fl),true,1.2),13),c=xform([[11,0]],cx,cy,rot,fl)[0];
     // nine pyramids around the sinus, of somewhat unequal width, the first pointing straight away from the hilum
     const pn=9,p0=atan2(cy-c[1],cx-c[0]),pc=[],ps=[],pj=[];for(let k=0;k<pn;k++){pc.push(cos(p0+k*TAU/pn));ps.push(sin(p0+k*TAU/pn));pj.push((h2(k,fl?1:0,128)-0.5)*0.34)}
-    add('Kidney',sh,0,kidney,{cx,cy,sx:c[0],sy:c[1],pn,p0,pc,ps,pj,sin:mkShape(ellP(c[0],c[1],9,19,rot),5)})};
-  kid(-79,730,-0.12,false);kid(80,754,0.12,true);
-  add('Pancreas',mkShape(strokeP([[-34,706],[-10,702],[26,699],[60,694]],[13,11,10,7]),2),0,pancreas);
+    return add('Kidney',sh,0,kidney,{cx,cy,sx:c[0],sy:c[1],pn,p0,pc,ps,pj,sin:mkShape(ellP(c[0],c[1],9,19,rot),5),pel:mkShape(ellP(c[0],c[1],6,16,rot),2)})};
+  const kR=kid(-79,752,-0.12,false),kL=kid(80,740,0.12,true);
   add('Spleen',SP([[124,588],[134,594],[140,620],[137,650],[128,668],[120,661],[123,638],[122,608]],2),0,spleen);
   S.stomach=SP([[54,573],[82,569],[105,582],[113,610],[105,642],[85,665],[56,676],[31,673],[27,662],[41,654],[57,647],[69,632],[73,612],[65,596],[51,589],[45.7,577.3],[36.7,565.05],[27.7,552.8],[28.4,550],[31.3,550.2],[40.3,562.45],[49.3,574.7]],6,true);
-  tubeOrg('Stomach',S.stomach,'gi',{muc:mucStomach,tm:1000,tsm:900,tmp:2600,tad:300,fA:2200,fP:9000,cut:40,mH:0.32,mE:0.62,
+  duo.join=[S.stomach];   // the pylorus opens into the duodenum
+  tubeOrg('Stomach',S.stomach,'gi',{join:[duo.sh],muc:mucStomach,tm:1000,tsm:900,tmp:2600,tad:300,fA:2200,fP:9000,cut:40,mH:0.32,mE:0.62,
     alt:(X,Y)=>sstep(1,3,(X-47.5)*-0.592+(Y-576)*-0.806),altMuc:mucEso,altName:'Esophagus'});
-  const loops=[[-22,742,11,9.5,0.3],[10,735,10,9,-0.2],[38,748,10.5,8.5,0.6],[-36,772,10,9,0],[-6,766,11,9,0.5],[24,774,10,10,0],
-    [-96,812,9.5,9,0],[-64,800,16,9,-0.25],[-30,802,10.5,9.5,0],[0,797,10,9,0],[30,804,11,9,0.3],[60,826,10,9.5,0],[92,836,10,9,0],
-    [-80,838,10,9,0],[-48,832,11,9.5,0.4],[-16,830,10,9,0],[16,834,11,9,0],[-40,862,10,8.5,0]];
+  const loops=[[-36,772,10,9,0],[-6,766,11,9,0.5],[24,774,10,10,0],                    // (placed to leave the ureters a clear run down to the bladder)
+    [-98,827,9.5,9,0],[-72,800,15,9,-0.25],[-30,802,10.5,9.5,0],[30,804,11,9,0.3],[60,826,10,9.5,0],[92,836,10,9,0],
+    [-80,838,10,9,0],[-57,836,11,9.5,0.4],[-16,830,10,9,0],[16,834,11,9,0],[-44,862,10,8.5,0]];
   // pelvic organs that depend on sex (0 female, 1 male); four bowel loops give way to the uterus and adnexa
   tubeOrg('Uterus',mkShape(crSpline([[-8.5,829],[0,828],[8.5,829],[2,840],[0.9,848],[-0.9,848],[-2,840]],true,0.4),15.5,0.25,true),'gi',{muc:mucEndo,tm:3600,tsm:0,tmp:10500,tad:300,cut:60,mH:0.55,mE:0.32,lace:'Myometrium',sex:0});
   both(s=>tubeOrg('Fallopian tube',ST(sgn([[20,821],[31,818],[40,826],[42,836]],s),1.1,3.5,true),'gi',{muc:mucTubal,tm:260,tsm:0,tmp:650,tad:200,fA:650,fP:700,cut:25,mH:0.45,mE:0.45,axial:true,sex:0}));
@@ -2095,19 +2106,38 @@ function buildCoronal(){
   S.scrot=mkShape(crSpline(mirrorHalf([[0,920],[9,921.5],[19,935],[24,956],[21,976],[11,986.5],[0,988.5]]),true,1),6,0.5,true);
   both(s=>add('Testis',EL(s*11.5,958,9.3,15.5,s*-0.1,2),0,testis,{sex:1,app:1}));
   both(s=>add('Epididymis',EL(s*12,938.5,5.6,3.2,0,2),0,epididymis,{sex:1,app:1}));
-  const maleOnly=l=>(l[0]===-16&&l[1]===830)||(l[0]===16&&l[1]===834)||(l[0]===-48&&l[1]===832)||(l[0]===-40&&l[1]===862);
+  const maleOnly=l=>(l[0]===-16&&l[1]===830)||(l[0]===16&&l[1]===834)||(l[0]===-57&&l[1]===836)||(l[0]===-44&&l[1]===862);
   for(const l of loops){const p={muc:mucSmall,tm:300,vil:680,fA:1700,fP:6500,cut:30,mH:0.42,mE:0.42};if(maleOnly(l))p.sex=1;tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],l[4],3.5,true),'gi',p)}
   const colon={muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:2400,fP:14000,cut:26,mH:0.45,mE:0.4,axial:true};
   tubeOrg('Ascending colon',ST([[-124,716],[-125,760],[-123,800]],10,4.5,true),'gi',colon);
   tubeOrg('Descending colon',ST([[126,690],[127,760],[125,815]],9.5,4.5,true),'gi',colon);
   tubeOrg('Sigmoid colon',EL(58,862,13,10,0.4,4.5,true),'gi',Object.assign({},colon,{axial:false}));
   tubeOrg('Urinary bladder',EL(0,880,16,11,0,7,true),'uro',{muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.3,mE:0.45,sero:false,lace:'Detrusor muscle'});
-  tubeOrg('Gallbladder',EL(-18,635,6.5,12.5,0.55,3,true),'gi',{muc:mucGB,tm:230,tsm:0,tmp:450,tad:350,fA:520,fP:640,cut:25,mH:0.4,mE:0.45});
+  tubeOrg('Gallbladder',EL(-57,662,6.5,12.5,0.64,3,true),'gi',{muc:mucGB,tm:230,tsm:0,tmp:450,tad:350,fA:520,fP:640,cut:25,mH:0.4,mE:0.45});
   add('Liver',SP([[-134,574],[-100,561],[-52,552],[-6,553],[14,560],[24,571],[18,587],[5,606],[-30,629],[-70,661],[-105,691],[-128,701],[-137,672],[-139,622]],2),0,liver);
-  add('Abdominal aorta',ST([[8,552],[9,650],[8,792]],8.5,3,true),1.5,vessel,{w:1500,art:true});
-  add('Inferior vena cava',ST([[-15,548],[-14,650],[-13,792]],9.5,2,true),0.6,vessel,{w:600,art:false});
+  // Ureters: from each renal pelvis down behind the bowel, over the iliac vessels, into the wall of the bladder.
+  const uP={muc:mucUro,tm:380,tsm:0,tmp:900,tad:300,fA:330,fP:1500,cut:20,mH:0.3,mE:0.45,sero:false,axial:true};
+  const urR=NEW(tubeOrg('Ureter',ST([[-66,763],[-60,774],[-54,792],[-46,815],[-35,838],[-25,858],[-15,871]],1.3,4,true),'uro',Object.assign({join:[kR.pel],seed:942},uP)));
+  const urL=NEW(tubeOrg('Ureter',ST([[67,752],[61,763],[55,782],[47,808],[36,834],[25,858],[15,871]],1.3,4,true),'uro',Object.assign({join:[kL.pel],seed:943},uP)));
+  // The great vessels and their branches. Arteries lie in front of veins except where the left renal vein crosses the aorta; the left common
+  // iliac vein passes behind the right common iliac artery; in the thigh the vein is medial to the artery.
+  const seg=(a,b,c)=>(X,Y)=>Y<850?a:Y<902?b:c,V=(n,pts,R,w,art,ex)=>NEW(add(n,ST(pts,R,4,true),w/1000,vessel,Object.assign({w,art},ex||{})));
+  const lrv=V('Renal vein',[[58,744],[34,745],[8,745],[-10,746]],[3.6,3.8,4,4.2],400,false);
+  const lra=V('Renal artery',[[14,739],[38,738],[59,736]],2.6,600,true);
+  const iaN=seg('Common iliac artery','External iliac artery','Femoral artery'),ivN=seg('Common iliac vein','External iliac vein','Femoral vein');
+  const iaL=V('Iliac artery',[[9,794],[27,821],[45,848],[55,876],[58,903],[57,960],[57,1040],[58,1108]],[5.8,5.2,4.6,4.2,4,3.8,3.4,2.6],800,true,{nameAt:iaN});
+  const iaR=V('Iliac artery',[[6,794],[-13,820],[-36,845],[-52,874],[-58,903],[-57,960],[-57,1040],[-58,1108]],[5.8,5.2,4.6,4.2,4,3.8,3.4,2.6],800,true,{nameAt:iaN});
+  const ao=add('Abdominal aorta',ST([[8,552],[9,650],[8,792]],8.5,3,true),1.5,vessel,{w:1500,art:true});
+  const ivc=add('Inferior vena cava',ST([[-15,548],[-14,650],[-13,792]],9.5,2,true),0.6,vessel,{w:600,art:false});
+  const rrv=V('Renal vein',[[-18,756],[-40,755],[-57,756]],4,400,false);
+  const rra=V('Renal artery',[[4,750],[-28,750],[-58,750]],2.6,600,true);
+  const ivL=V('Iliac vein',[[-12,796],[6,813],[27,833],[41,857],[49,882],[50,904],[49,960],[49,1040],[53,1106]],[7,6.5,6,5.5,5,4.8,4.4,4,3],400,false,{nameAt:ivN});
+  const ivR=V('Iliac vein',[[-15,796],[-30,829],[-44,856],[-51,882],[-50,904],[-49,960],[-49,1040],[-53,1106]],[7,6.5,6,5.5,5,4.8,4.4,3.8,3],400,false,{nameAt:ivN});
+  ao.join=[lra.sh,rra.sh,iaL.sh,iaR.sh];for(const a of [lra,rra,iaL,iaR])a.join=[ao.sh];
+  ivc.join=[lrv.sh,rrv.sh,ivL.sh,ivR.sh];for(const v of [lrv,rrv,ivL,ivR])v.join=[ivc.sh];
+  kR.under=[urR,rra,rrv];kL.under=[urL,lra,lrv];
   both(s=>add('Axillary lymph node',EL(s*152,399,6.5,4.2,s*-0.5,3),0,lymphNode));
-  both(s=>add('Inguinal lymph node',EL(s*58,922,6,4,0,3),0,lymphNode));
+  both(s=>add('Inguinal lymph node',EL(s*38,918,6,4,0,3),0,lymphNode));   // medial to the femoral vein
 
   both(s=>add('Sciatic nerve',ST(sgn([[68,965],[66,1090],[68,1195]],s),3.2,2),0,nerve));
   both(s=>add('Parotid gland',EL(s*48,178,7,15,s*0.1,2),0,parotid));
@@ -2161,7 +2191,7 @@ function spineTable(L){
   return {v,idx,at:ss=>v[idx[Math.max(0,Math.min(idx.length-1,(ss*2)|0))]]};
 }
 function buildSagittal(){
-  ORG=[];
+  ORG=[];$N[51]=0;
   const body=mkShape(crSpline([[5,0],[-25,4],[-55,18],[-78,40],[-91,68],[-96,92],[-92,108],[-104,128],[-116,145],[-108,153],[-98,155],
     [-102,165],[-98,173.5],[-100,182],[-93,192],[-94,208],[-84,224],[-64,233],[-52,246],[-49,262],[-48,290],[-50,312],
     [-62,335],[-80,385],[-88,440],[-90,500],[-93,560],[-98,640],[-100,700],[-98,780],[-92,840],[-90,880],
@@ -2196,6 +2226,7 @@ function buildSagittal(){
   add('Middle turbinate',EL(-62,136.3,12,2,0.05,2.5,true),0,turbinate);
   tubeOrg('Nasal cavity',SP([[-97,149],[-93,137],[-85,131.5],[-66,132.5],[-50,128],[-41,123.5],[-37,126],[-36.5,141],[-45,147],[-70,149]],2,true),'gi',{muc:mucResp,tm:250,tsm:500,tmp:0,tad:0,cut:14,mH:0.5,mE:0.5});
   add('Frontal sinus',EL(-85,93,2.4,6.5,0.1,1),0.25,airSinus);
+  NEW(add('Sphenoid sinus',EL(-21,118.5,6,3.4,0.1,1),0.25,airSinus));
 
   // ---- teeth, larynx, neck ----
   const toothAt=(name,poly,ex,ey,ax,ay,crown)=>{const L=hyp(ax-ex,ay-ey);add(name,mkShape(crSpline(poly,true,0.5),1,0.12),0.25,tooth,{x0:ex,y0:ey,ux:(ax-ex)/L,uy:(ay-ey)/L,L,crown})};
@@ -2208,8 +2239,9 @@ function buildSagittal(){
   add('Thyroid (isthmus)',EL(-39.3,288,2.3,8,0.05,2),0,thyroid);
 
   // ---- brain ----
-  add('Pituitary gland',EL(-4.5,116.3,5,3.6,0,2),0,pituitary,{cx:-4.5});
-  add('Pituitary stalk',ST([[-4.2,112.9],[-3.5,105]],0.8,1),0,(x,y,px)=>{neuroHyp(x,y,px);if(gLab==='Pars nervosa')gLab='Infundibulum'});
+  add('Pituitary gland',EL(-13.5,111.8,5,3.6,0,2),0,pituitary,{cx:-13.5,cy:111.8});   // in its sella in the sphenoid, in front of the brainstem
+  $N[49]=-10300;$N[50]=97500;
+  add('Pituitary stalk',ST([[-13.2,108.4],[-11,100.5]],0.8,1),0,(x,y,px)=>{neuroHyp(x,y,px);if(gLab==='Pars nervosa')gLab='Infundibulum'});
   add('Lateral ventricle',ST([[-26,62],[-8,54],[12,53],[24,58]],2,2),0.012,ventricle);
   add('Fourth ventricle',EL(24,130,2.3,7,-0.1,2),0.012,ventricle);
   add('Corpus callosum',ST([[-28,74],[-38,67],[-36,55],[-20,47],[4,44],[24,48],[34,58]],[2.2,3.2,3.5,3,3,3.5,5],2),0,(x,y,px)=>{whiteM(x,y,px);$N[4]+=0.2*(1+0.3*(vnoise(x/60,y/7,582)-0.5)*det(px,2,14));if(gLab==='White matter')gLab='Commissural fibres'});
@@ -2235,6 +2267,7 @@ function buildSagittal(){
   B('Nasal bone',ST([[-88.5,109],[-96,125]],1.5,1.5),0.5,0.2);
   C('Septal cartilage',ST([[-98,129],[-108,143]],1.5,1));
   B('Frontal bone',SP([[-82,72],[-90,84],[-92.5,98],[-89,105],[-80,103],[-79,86]],3),1.6,0.6);
+  NEW(B('Sphenoid bone',EL(-19,117.8,10,6.5,0.15,3),1.2,0.5));   // its body holds the sphenoid sinus and, on top, the sella with the pituitary
 
   // ---- vertebral column, spinal cord ----
   const cc=[[16,172],[16,200],[18,240],[24,285],[40,340],[58,400],[64,460],[60,520],[50,580],[42,640],[38,700],[42,750],[52,790],[64,825],[68,860],[60,890],[48,908],[40,916]];
@@ -2283,9 +2316,23 @@ function buildSagittal(){
   tubeOrg('Uterus',mkShape(strokeP(utC,[0.6,0.7,0.8,0.9,0.9,0.9],0.5),15.5,0.3,true),'gi',
     {arcs:[{l0:0,r:rCx},{l0:21,r:rUt}],cv:mkCurve(crSpline(utC,false,0.5),17,0.5),blend:7,wob:11,taper:l=>l<9?sqrt(1-(9-l)*(9-l)/81):1,ecto:vag,ext:14.4,tm:3600,tsm:0,tmp:10500,tad:300,sex:0});
   tubeOrg('Vagina',vag,'gi',{muc:mucSquam,tm:700,tsm:300,tmp:1100,tad:300,cut:30,mH:0.4,mE:0.5,lace:'Vaginal smooth muscle',open:true,sex:0});
-  add('Prostate',EL(-44,906,12,10,0,2),0,prostate,{cx:-44,cy:906,sex:1});
+  // The urethra, drawn along its length. Male: from the neck of the bladder through the prostate, then the short membranous part inside its sphincter,
+  // then the bulb of the penis, where it turns forward and up under the pubic symphysis to enter the shaft. Female: short and straight, down and
+  // forward to open in front of the vagina.
+  const blS=EL(-46,880,14,10,0,7,true),uM={muc:mucUro,cut:20,mH:0.3,mE:0.45};
+  const rPro=Object.assign({name:'Prostatic urethra',tm:260,tsm:0,tmp:0,tad:0},uM),rSpo=Object.assign({name:'Spongy urethra',tm:260,tsm:0,tmp:0,tad:0},uM);
+  const rMem=Object.assign({name:'Membranous urethra',tm:260,tsm:0,tmp:1500,tad:0,wf:(x,y,px)=>{muscle(x,y,px,0.3,0.95);gLab='External urethral sphincter'}},uM);
+  const umC=[[-45.8,888],[-45.6,896],[-46.5,906],[-48.2,915.5],[-52.5,920.5],[-58,916],[-62,909.5],[-63.8,906.7],[-67.1,910.4],[-70.4,914.2]];
+  const urM=NEW(tubeOrg('Urethra',mkShape(strokeP(umC,[0.75,0.7,0.7,0.65,0.6,0.55,0.5,0.5],0.4),3,0.2,true),'uro',{arcs:[{l0:0,r:rPro},{l0:29,r:rMem},{l0:34,r:rSpo}],cv:mkCurve(crSpline(umC,false,0.4),5,0.25),blend:2.5,wob:0.01,
+    ext:1.8,tm:260,tsm:0,tmp:1500,tad:0,sero:false,join:[blS],seed:944,sex:1}));
+  NEW(add('Bulb of penis',mkShape(strokeP([[-51.5,920],[-55.5,918.5],[-59.5,913.5],[-62.5,908.5]],[3.2,4.2,3.8,3],0.5),2),0,(x,y,px,d)=>{if(d>-0.35){gLab='Tunica albuginea';fibro(x,y,px,0.8,575);return}cavernous(x,y,px,'Corpus spongiosum')},{sex:1}));
+  const rUf={name:'Urethra',muc:mucUro,tm:300,tsm:450,tmp:1100,tad:200,cut:20,mH:0.3,mE:0.45,lace:'Urethral sphincter'},rUd=Object.assign({},rUf,{muc:mucSquam});
+  const ufC=[[-45.6,888],[-44.6,897],[-40.5,912],[-34,926],[-29.5,935],[-28,938.5]];
+  const urF=NEW(tubeOrg('Urethra',mkShape(strokeP(ufC,0.7,0.4),4,0.2,true),'uro',{arcs:[{l0:0,r:rUf},{l0:36,r:rUd}],cv:mkCurve(crSpline(ufC,false,0.4),5,0.25),blend:4,
+    ext:2.05,tm:300,tsm:450,tmp:1100,tad:200,sero:false,join:[blS],open:true,seed:945,sex:0}));
+  add('Prostate',EL(-44,906,12,10,0,2),0,prostate,{cx:-44,cy:906,noU:true,sex:1});
   add('Seminal vesicle',EL(-28.9,891.8,4.5,10.5,0.5,2),0,seminalVesicle,{sex:1});   // behind the base of the bladder, its lower end against the back of the prostate
-  tubeOrg('Urinary bladder',EL(-46,880,14,10,0,7,true),'uro',{muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.3,mE:0.45,sero:false,lace:'Detrusor muscle'});
+  tubeOrg('Urinary bladder',blS,'uro',{join:[urM,urF],muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.3,mE:0.45,sero:false,lace:'Detrusor muscle'});
   add('Pubic symphysis',EL(-71,885,6,12.5,0.2,2),0,(x,y,px,d)=>{const s=x*0.2+y*0.98,n=x*0.98-y*0.2;
     if(-d<0.5){gLab='Hyaline cartilage';cartilage(x,y,px,300);return}annulus(s,n,px);gLab='Fibrocartilaginous disc'});
   add('Testis',EL(-53,950,9.5,15,0.15,2),0,testis,{sex:1,app:3});
@@ -2306,7 +2353,7 @@ function buildSagittal(){
 
 // ===== sampling: planes are built on first use =====
 const BUILD=[buildCoronal,buildSagittal];
-let gPl=0;$N[49]=0;$N[50]=0;$N[51]=0;
+let gPl=0;$N[52]=0;$N[53]=0;$N[54]=0;
 const GL_R=247,GL_G=246,GL_B=249;
 const tc=[];let tcN=0;
 function plane(){return PL[gPl]||(PL[gPl]=BUILD[gPl]())}
@@ -2314,11 +2361,19 @@ function cull(x0,y0,x1,y1){ // mm rect -> candidate organs
   const L=plane().ORG;tcN=0;
   for(let i=0;i<L.length;i++){const o=L[i];if(o.sex!==undefined&&o.sex!==gSex)continue;if(o.x1>=x0&&o.x0<=x1&&o.y1>=y0&&o.y0<=y1)tc[tcN++]=o}
 }
+// Connected lumens. An organ with `join` (a list of lumen shapes) leaves out its wall wherever that would cross one of those lumens, so two tubes
+// or vessels that each name the other meet as a branch instead of as two closed ends. An organ with `under` (a list of organs) gives way wherever
+// one of those would draw: the ureter and renal vessels pass into the kidney this way.
+function inAny(L,X,Y,d){const t=d<0?d:0;for(let k=0;k<L.length;k++){const j=L[k];if(j.sex!==undefined&&j.sex!==gSex)continue;if(sdf(j.sh||j,X,Y)<t)return true}return false}   // inside one of the lumens, and deeper in it than in the organ's own
+function claims(u,X,Y){if(u.sex!==undefined&&u.sex!==gSex)return false;const d=sdf(u.sh,X,Y);return d<u.ext&&!(u.join&&d>-(u.jm||0)&&inAny(u.join,X,Y,d))}
 // app = index+1 of the appendage (a shape joined to the body outline) the point lies in, or 0
 function tissueAt(x,y,px,dB,app,P){
   const X=x/1000,Y=y/1000,deep=dB<-1.2;
   for(let i=0;i<tcN;i++){const o=tc[i];if((o.app|0)!==app||(!deep&&!o.open))continue;
-    const d=sdf(o.sh,X,Y);if(d<o.ext){gOrg=o.name;gLab='';if(o.fn(x,y,px,d,o)!==false)return}}
+    const d=sdf(o.sh,X,Y);if(d<o.ext){
+      if(o.join&&d>-(o.jm||0)&&inAny(o.join,X,Y,d))continue;                         // in its own wall (or mucosal folds) but inside the lumen it opens into
+      if(o.under){let u=false;for(let k=0;k<o.under.length&&!u;k++)u=claims(o.under[k],X,Y);if(u)continue}   // gives way to something that passes through it
+      gOrg=o.name;gLab='';if(o.fn(x,y,px,d,o)!==false)return}}
   gLab='';if(app){const a=P.apps[app-1];a.wall(x,y,px,dB,a)}else P.wall(x,y,px,dB);
 }
 function sample(x,y,px){
@@ -2326,13 +2381,13 @@ function sample(x,y,px){
   const P=PL[gPl],X=x/1000,Y=y/1000,e=px/2000,A=P.apps;let dB=sdf(P.body,X,Y),app=0;
   for(let i=0;i<A.length;i++){const a=A[i];if((a.sex!==undefined&&a.sex!==gSex)||X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
     const ds=sdf(a.sh,X,Y);if(ds<dB){dB=ds;app=i+1}}
-  if(dB>=e){$N[49]=GL_R;$N[50]=GL_G;$N[51]=GL_B;return}
+  if(dB>=e){$N[52]=GL_R;$N[53]=GL_G;$N[54]=GL_B;return}
   tissueAt(x,y,px,dB<0?dB:0,app,P);
   if($N[3]<0)$N[3]=0;if($N[4]<0)$N[4]=0;
-  $N[49]=250*exp(-(0.65*$N[3]+0.045*$N[4]+0.06*$N[5]+$N[6]+0.10*$N[7]));
-  $N[50]=248*exp(-(0.70*$N[3]+0.85*$N[4]+0.82*$N[5]+$N[6]+0.35*$N[7]));
-  $N[51]=250*exp(-(0.29*$N[3]+0.47*$N[4]+0.70*$N[5]+$N[6]+0.85*$N[7]));
-  if(dB>-e){const c=0.5-dB/(2*e);$N[49]=GL_R+($N[49]-GL_R)*c;$N[50]=GL_G+($N[50]-GL_G)*c;$N[51]=GL_B+($N[51]-GL_B)*c}
+  $N[52]=250*exp(-(0.65*$N[3]+0.045*$N[4]+0.06*$N[5]+$N[6]+0.10*$N[7]));
+  $N[53]=248*exp(-(0.70*$N[3]+0.85*$N[4]+0.82*$N[5]+$N[6]+0.35*$N[7]));
+  $N[54]=250*exp(-(0.29*$N[3]+0.47*$N[4]+0.70*$N[5]+$N[6]+0.85*$N[7]));
+  if(dB>-e){const c=0.5-dB/(2*e);$N[52]=GL_R+($N[52]-GL_R)*c;$N[53]=GL_G+($N[53]-GL_G)*c;$N[54]=GL_B+($N[54]-GL_B)*c}
 }
 // render a square tile: world origin (um), pixel size (um), n pixels per side, RGBA out
 function renderTile(x0,y0,px,n,out){
@@ -2344,12 +2399,12 @@ function renderTile(x0,y0,px,n,out){
   const m=px*0.5;cull((x0-m)/1000,(y0-m)/1000,(x0+n*px+m)/1000,(y0+n*px+m)/1000);
   const ss=px>250?2:1;let k=0;
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){
-    if(ss===1){sample(x0+(i+0.5)*px,y0+(j+0.5)*px,px);out[k]=$N[49];out[k+1]=$N[50];out[k+2]=$N[51]}
-    else{let r=0,g=0,b=0;const q=px/ss;for(let b2=0;b2<ss;b2++)for(let a=0;a<ss;a++){sample(x0+i*px+(a+0.5)*q,y0+j*px+(b2+0.5)*q,q);r+=$N[49];g+=$N[50];b+=$N[51]}
+    if(ss===1){sample(x0+(i+0.5)*px,y0+(j+0.5)*px,px);out[k]=$N[52];out[k+1]=$N[53];out[k+2]=$N[54]}
+    else{let r=0,g=0,b=0;const q=px/ss;for(let b2=0;b2<ss;b2++)for(let a=0;a<ss;a++){sample(x0+i*px+(a+0.5)*q,y0+j*px+(b2+0.5)*q,q);r+=$N[52];g+=$N[53];b+=$N[54]}
       out[k]=r/(ss*ss);out[k+1]=g/(ss*ss);out[k+2]=b/(ss*ss)}
     out[k+3]=255;k+=4}
 }
-function identify(x,y,px){cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1);sample(x,y,px);return {organ:gOrg,part:gLab,rgb:[$N[49],$N[50],$N[51]]}}
+function identify(x,y,px){cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1);sample(x,y,px);return {organ:gOrg,part:gLab,rgb:[$N[52],$N[53],$N[54]]}}
 const API={renderTile,identify,
   setSex:function(v){gSex=v?1:0},
   setPlane:function(v){gPl=v===1?1:0},
@@ -2679,10 +2734,10 @@ const STOPS=[
  {t:'Gastroesophageal junction',s:'Squamous meets columnar',x:44.01,y:574.58,w:2600},
  {t:'Spleen',s:'White pulp in red pulp',x:130,y:628,w:1100},
  {t:'Pancreas',s:'An islet among acini',x:20,y:700,w:560,find:'Islet of Langerhans',r:2.5,step:45,px:8},
- {t:'Kidney',s:'Cortex, medulla, pelvis',x:-79,y:730,w:125000},
- {t:'Glomerulus',s:'Tuft, urinary space, tubules',x:-100,y:730,w:420,find:'Glomerular tuft',r:1.5,step:35,px:4},
- {t:'Small intestine',s:'Villi and crypts',x:8.3,y:797,w:1500,find:'Crypt of Lieberkühn',r:2,step:30,px:3},
- {t:'Paneth cells',s:'At the crypt base',x:8.5,y:797,w:210,find:'Paneth cell',r:0.4,step:5,px:1},
+ {t:'Kidney',s:'Cortex, medulla, pelvis',x:-79,y:752,w:125000},
+ {t:'Glomerulus',s:'Tuft, urinary space, tubules',x:-100,y:752,w:420,find:'Glomerular tuft',r:1.5,step:35,px:4},
+ {t:'Small intestine',s:'Villi and crypts',x:39.4,y:807.8,w:1500,find:'Crypt of Lieberkühn',r:2,step:30,px:3},
+ {t:'Paneth cells',s:'At the crypt base',x:39.49,y:807.81,w:210,find:'Paneth cell',r:0.4,step:5,px:1},
  {t:'Colon',s:'Crypts full of goblet cells',x:-114.8,y:760,w:900,find:'Goblet cell',r:1.6,step:25,px:2},
  {t:'Urinary bladder',s:'Urothelium, umbrella cells',x:14.77,y:880,w:300,find:'Umbrella cell',r:1.5,step:10,px:1},
  {t:'Uterus',s:'Endometrium and myometrium',x:0,y:838,w:56000,sex:0},
@@ -2698,7 +2753,7 @@ const STOPS=[
  {t:'Cortical bone',s:'Osteons in the femur',x:130,y:1050,w:700},
  {t:'Bone marrow',s:'A megakaryocyte in a rib',x:143,y:410,w:150,find:'Megakaryocyte',r:0.5,step:9,px:2},
  {t:'Midsagittal section',s:'Head and trunk, cut in the midline',home:1,pl:1},
- {t:'Pituitary gland',s:'Acidophils, basophils, chromophobes',x:-6.5,y:116.3,w:520,pl:1},
+ {t:'Pituitary gland',s:'Acidophils, basophils, chromophobes',x:-15.5,y:111.8,w:520,pl:1},
  {t:'Cerebellar vermis',s:'The arbor vitae, cut the classic way',x:49,y:134,w:54000,pl:1},
  {t:'Eye',s:'Projected onto the midline from the orbit',x:-70,y:118,w:38000,pl:1},
  {t:'Retina',s:'Photoreceptors to nerve fibres, on the choroid',x:-73,y:107.1,w:560,pl:1},
