@@ -320,8 +320,33 @@ function cerebellum(x,y,px,d,o){
   oE+=E;oH+=H;
   if(px<7&&um>280&&um<325){const q=along/72+h2(side,3,153),j=floor(q);if(h2(j,side,154)<0.85)purkinje((q-j-0.5)*72,um-303,px)}
 }
-function brainstem(x,y,px,d){
+// The brainstem of the coronal section, level by level from above: midbrain with the red nuclei; pons, whose base is transverse fibres and pontine nuclei
+// in alternating bands with bundles of corticospinal fibres running down through them; medulla with the pyramids beside the midline and the folded
+// ribbon of each inferior olive; then the spinal cord, cut along its grey columns.
+function brainstemC(x,y,px){
+  const X=x/1000,ax=abs(X),Y=y/1000+1.2*(vnoise(x/3000,y/3000,490)-0.5);
+  const grey=n=>{cortexG(x,y,px,1200);if(gLab==='Cerebral cortex')gLab=n;else if(gLab==='Pyramidal neuron')gLab='Neuron'},white=n=>{whiteM(x,y,px);gLab=n};
+  const tegm=()=>{const n=0.65*vnoise(x/3200,y/3200,155)+0.35*vnoise(x/1100+9,y/1100+4,159);if(n>0.58)grey('Reticular formation');else white('White matter')};
+  if(Y<112){gOrg='Midbrain';if(hyp(ax-3.2,Y-104.6)<2.6){grey('Red nucleus');return}tegm();return}
+  if(Y<138){gOrg='Pons';
+    if(px>400){oE+=0.46;oH+=0.08;gLab='Base of the pons';return}
+    if(ax>2.6&&ax<9.5&&vnoise(x/800,y/5200,492)>0.6){white('Corticospinal fibres');return}
+    const t=y/1300+0.9*vnoise(x/2600,y/2600,491);if(t-floor(t)<0.5)white('Transverse pontine fibres');else grey('Pontine nuclei');return}
+  if(Y<176){gOrg='Medulla oblongata';
+    if(ax<0.14&&px<120){gLab='Anterior median fissure';return}
+    if(ax<3.1){white('Pyramid');return}
+    const ox=(ax-5.7)/2.1,oy=(Y-155)/5.6,th=atan2(oy,ox),q=hyp(ox,oy)/(1+0.2*sin(9*th)+0.08*sin(4*th+1));   // the olive: a folded ribbon, open towards the midline
+    if(q<1.12){gOrg='Inferior olive';if(q>0.82&&!(ox<0&&abs(oy)<0.3)){cortexG(x,y,px,600);gLab=gLab==='Cerebral cortex'?'Olivary nucleus':'Neuron';return}if(q<=0.82||ox<0){white('Olivary hilum');return}}
+    tegm();return}
+  gOrg='Spinal cord';
+  if(ax<0.11){if(px<60){gLab='Central canal';return}}
+  else if(ax<0.2&&px<60){gLab='Ependyma';oE+=0.5;oH+=0.3;return}
+  if(ax<2.5+0.4*vnoise(y/1500,3,493)){cortexG(x,y,px,1200);gLab=gLab==='Pyramidal neuron'||gLab==='Neuron'?'Motor neuron':gLab==='Cerebral cortex'?'Grey matter':gLab;return}
+  white('White matter (funiculus)');
+}
+function brainstem(x,y,px,d,o){
   if(-d<0.03){gLab='Pia mater';oE+=0.45;oH+=0.2;return}
+  if(o.cor){brainstemC(x,y,px);return}
   const n=0.65*vnoise(x/3200,y/3200,155)+0.35*vnoise(x/1100+9,y/1100+4,159);
   if(n>0.58)cortexG(x,y,px,1200);else whiteM(x,y,px);
 }
