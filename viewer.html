@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Histo sapiens</title>
-<meta name="claude:search" content="A zoomable virtual slide of a whole human body in H&E, generated entirely by code with no image files. Choose a coronal or a midsagittal section and female or male anatomy, then pan and zoom from the full body down to organs, glands, cells and chromatin, or take a guided fly-through tour of tissues such as thyroid, liver, kidney, retina, spine and gut. Dark slide-viewer interface with scale bar, minimap and tissue labels; works on a phone. Also known as a procedural histology atlas or digital whole-mount human.">
+<meta name="claude:search" content="A zoomable virtual slide of a whole human body in H&E, generated entirely by code with no image files. Choose a coronal or a midsagittal section and female or male anatomy, or a slide of transverse sections through the midbrain, pons, medulla and spinal cord, then pan and zoom from the full body down to organs, glands, cells and chromatin, or take a guided fly-through tour of tissues such as thyroid, liver, kidney, retina, spine and gut. Dark slide-viewer interface with scale bar, minimap and tissue labels; works on a phone. Also known as a procedural histology atlas or digital whole-mount human.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -43,6 +43,7 @@ button:focus-visible{outline:2px solid var(--eosin);outline-offset:2px}
 .sw span{color:var(--dim);margin-right:auto;font-size:11px;letter-spacing:.09em;text-transform:uppercase}
 .sw button{padding:3px 11px;border:1px solid var(--line);border-radius:99px;color:var(--dim)}
 .sw button[aria-pressed="true"]{background:var(--haem);border-color:transparent;color:#17122b;font-weight:500}
+#plsw button{flex:1;padding:3px 0;text-align:center}
 #tourhead{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 6px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
 #play{font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border:1px solid var(--line);border-radius:99px;color:var(--ink)}
 #play[aria-pressed="true"]{background:var(--eosin);color:#2a1220;border-color:transparent}
@@ -74,7 +75,7 @@ body.bare #side{display:none} body.bare #hide{display:block}
     <h1>Histo <span>sapiens</span></h1>
     <p>A whole-mount H&amp;E human that was never cut, stained or scanned. Every pixel is computed at the moment you look at it.</p>
     <button id="close" title="Hide the panel (H)" aria-label="Hide the panel">×</button>
-    <div id="plsw" class="sw" role="group" aria-label="Section plane"><span>Section</span><button data-pl="0" aria-pressed="true" title="Coronal section (V)">Coronal</button><button data-pl="1" aria-pressed="false" title="Midsagittal section (V)">Sagittal</button></div>
+    <div id="plsw" class="sw" role="group" aria-label="Section plane"><button data-pl="0" aria-pressed="true" title="Coronal section (V)">Coronal</button><button data-pl="1" aria-pressed="false" title="Midsagittal section (V)">Sagittal</button><button data-pl="2" aria-pressed="false" title="Transverse · Brainstem and Cord (V)">Transverse</button></div>
     <div id="sexsw" class="sw" role="group" aria-label="Reproductive anatomy"><span>Anatomy</span><button data-sex="0" aria-pressed="true" title="Female anatomy (S)">Female</button><button data-sex="1" aria-pressed="false" title="Male anatomy (S)">Male</button></div>
   </header>
   <div id="tourhead"><span>Tour</span><button id="play" aria-pressed="false" title="Fly through every stop (P)">Auto-play</button></div>
@@ -154,8 +155,8 @@ body.bare #title{left:270px}
 'use strict';
 const cv=document.getElementById('view'),ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
-const SLS=[{x0:-330,y0:-300,x1:330,y1:1790},{x0:-245,y0:-200,x1:235,y1:1040}];   // glass slide per section plane, mm
-const PLN=['CORONAL','SAGITTAL'],PLSUB=['HUMAN · WHOLE MOUNT','HUMAN · HEAD AND TRUNK'];
+const SLS=[{x0:-330,y0:-300,x1:330,y1:1790},{x0:-245,y0:-200,x1:235,y1:1040},{x0:-7,y0:-34,x1:95,y1:66}];   // glass slide per section plane, mm
+const PLN=['CORONAL','SAGITTAL','TRANSVERSE'],PLSUB=['HUMAN · WHOLE MOUNT','HUMAN · HEAD AND TRUNK','BRAINSTEM AND CORD'],PLT=['Coronal section','Sagittal section','Transverse · Brainstem and Cord'];
 const TILE=256,P0=4096,LMAX=15;                      // level 0 is 4.096 mm per pixel
 const SMIN=0.11;                                     // finest view, um per CSS pixel
 const small=()=>innerWidth<=760,bare=()=>document.body.classList.contains('bare');
@@ -263,7 +264,7 @@ function draw(){
   const sd=view.s/dpr,cw=cv.width,ch=cv.height,now=performance.now();
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#141219';ctx.fillRect(0,0,cw,ch);
   const X=mm=>(mm*1000-view.x)/sd+cw/2,Y=mm=>(mm*1000-view.y)/sd+ch/2;
-  const sx0=X(SL.x0),sy0=Y(SL.y0),sx1=X(SL.x1),sy1=Y(SL.y1),rad=Math.min(14000/sd,(sx1-sx0)/2);
+  const sx0=X(SL.x0),sy0=Y(SL.y0),sx1=X(SL.x1),sy1=Y(SL.y1),rad=Math.min(14000,(SL.x1-SL.x0)*30)/sd;   // corners in proportion on a small slide
   // slide glass with a soft drop shadow; when the view lies wholly inside the slide there is no edge to draw and nothing to clip
   const edge=sx0>-60*dpr||sy0>-60*dpr||sx1<cw+60*dpr||sy1<ch+60*dpr;
   ctx.save();
@@ -387,11 +388,12 @@ function resize(){nextUp=null;dpr=Math.min(small()?1.5:2,window.devicePixelRatio
   const vt=cv.width*cv.height/(TILE*TILE);MAXT=Math.round(Math.max(small()?200:420,Math.min(small()?260:900,vt*6),vt*2.5));clampView();dirty=true;if(atStop)planNext()}
 // change the section plane and/or the anatomy; tiles are keyed by both, so those already computed stay available for switching back
 function setMode(nsex,npl){
-  nsex=nsex?1:0;npl=npl?1:0;if(nsex===sex&&npl===plane)return;
+  nsex=nsex?1:0;npl=npl===2?2:npl?1:0;if(nsex===sex&&npl===plane)return;
   const planeChanged=npl!==plane;if(!planeChanged)standIn=performance.now()+2500;sex=nsex;plane=npl;SL=SLS[plane];warmPlane(plane);
   setPins();
   document.querySelectorAll('#sexsw button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sex===sex?'true':'false'));
   document.querySelectorAll('#plsw button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.pl===plane?'true':'false'));
+  document.getElementById('sexsw').style.visibility=plane===2?'hidden':'';   // the transverse sections are the same in both
   if(planeChanged){flight=null;dest=null;const h=homeView();view.x=h[0];view.y=h[1];view.s=h[2];total()}
   buildMini();where();
   dirty=true;
@@ -531,6 +533,18 @@ const STOPS=[
  {t:'Erectile tissue',s:'Vascular sinuses between trabeculae',x:-101.9,y:950,w:1500,pl:1,sex:1},
  {t:'Male urethra',s:'Through the prostate, the sphincter and the bulb of the penis',x:-46,y:902,w:62000,pl:1,sex:1},
  {t:'Seminal vesicle',s:'Honeycomb of mucosal folds',x:-23.5,y:881,w:2800,pl:1,sex:1},
+ {t:'Brainstem and cord, cut across',s:'Midbrain, pons, medulla and cervical cord on one slide',home:1,pl:2},
+ {t:'Midbrain',s:'Aqueduct, red nucleus, substantia nigra, crus cerebri',x:20,y:21.5,w:46000,pl:2},
+ {t:'Oculomotor nucleus',s:'Motor neurons under the aqueduct',x:21.2,y:19.5,w:1700,pl:2},
+ {t:'Pons, cut across',s:'Tegmentum above, base below, peduncles at the sides',x:66,y:24,w:52000,pl:2},
+ {t:'Base of the pons',s:'Transverse fibres between islands of pontine nuclei',x:66,y:30,w:5200,pl:2},
+ {t:'Medulla at the olive',s:'Pyramid, olive, and the nuclei under the fourth ventricle',x:21.5,y:51.5,w:27000,pl:2},
+ {t:'Olive, cut across',s:'A crumpled bag of neurons, open at its hilum',x:26.9,y:53.4,w:7000,pl:2},
+ {t:'Hypoglossal nucleus',s:'Motor neurons beside the midline',x:22.5,y:45.8,w:1600,pl:2},
+ {t:'Cervical spinal cord',s:'The butterfly of grey matter, with its roots',x:58.5,y:50,w:44000,pl:2},
+ {t:'Ventral horn',s:'Motor neurons',x:60.4,y:52.2,w:1500,pl:2,find:'Motor neuron',r:1.2,step:25,px:3},
+ {t:'White matter, cut across',s:'Each fibre a ring of myelin round its axon',x:63.5,y:51,w:300,pl:2},
+ {t:'Dorsal root ganglion',s:'Large round neurons, each ringed by satellite cells',x:69.3,y:45.7,w:760,pl:2},
  {t:'One more thing',s:'Right thyroid lobe. Sign it out.',x:-24.5,y:279,w:3400},
  {t:'The nuclei',s:'Clear, crowded, grooved',x:-24.5,y:279,w:95,find:'Optically clear, overlapping nuclei',r:0.6,step:7,px:1}
 ];
@@ -538,7 +552,7 @@ let cur=-1,playing=false,playT=0,titleT=0,titleT2=0;
 const ol=$('stops');
 STOPS.forEach((st,i)=>{
   const pl=st.pl|0,prev=i?STOPS[i-1].pl|0:-1;
-  if(pl!==prev){const h=document.createElement('li');h.className='hd';h.textContent=pl?'Sagittal section':i?'Back to the coronal section':'Coronal section';ol.appendChild(h)}
+  if(pl!==prev){const h=document.createElement('li');h.className='hd';h.textContent=pl?PLT[pl]:i?'Back to the coronal section':'Coronal section';ol.appendChild(h)}
   const li=document.createElement('li'),b=document.createElement('button');
   b.innerHTML='<span class="n">'+String(i+1).padStart(2,'0')+'</span><span class="t">'+st.t+(st.sex!==undefined?'<span class="sx">'+(st.sex?'male':'female')+'</span>':'')+'</span><span class="s">'+st.s+'</span>';
   b.addEventListener('click',()=>{setPlay(false);b.blur();if(small())document.body.classList.add('bare');go(i)});li.appendChild(b);ol.appendChild(li);st.el=b});
@@ -552,7 +566,7 @@ function locateAll(p){for(const st of STOPS)if(st.find&&(st.pl|0)===p)locate(st)
 const titleEl=$('title');
 function hideTitle(){clearTimeout(titleT);clearTimeout(titleT2);titleEl.classList.remove('on')}
 function showTitle(i){const st=STOPS[i],k=titleEl.children;
-  k[0].textContent=String(i+1).padStart(2,'0')+' · '+((st.pl|0)?'Sagittal section':'Coronal section');k[1].textContent=st.t;k[2].textContent=st.s;
+  k[0].textContent=String(i+1).padStart(2,'0')+' · '+PLT[st.pl|0];k[1].textContent=st.t;k[2].textContent=st.s;
   titleEl.classList.add('on');clearTimeout(titleT2);titleT2=setTimeout(()=>titleEl.classList.remove('on'),3400)}
 // The stop after the current one: where it is, and sixteen views along the flight to it. Its tiles are computed while the current stop is on view.
 let goN=0,atStop=false,nextUp=null;
@@ -596,26 +610,28 @@ addEventListener('keydown',e=>{
   else if(k==='+'||k==='='){stopFlight();flyTo(view.x,view.y,view.s/2)}
   else if(k==='-'||k==='_'){stopFlight();flyTo(view.x,view.y,Math.min(view.s*2,fitS()))}
   else if(k==='p'||k==='P')setPlay(!playing)
-  else if(k==='s'||k==='S'){stopFlight();setMode(1-sex,plane)}
-  else if(k==='v'||k==='V'){stopFlight();setMode(sex,1-plane)}
+  else if(k==='s'||k==='S'){if(plane<2){stopFlight();setMode(1-sex,plane)}}
+  else if(k==='v'||k==='V'){stopFlight();setMode(sex,(plane+1)%3)}
   else if(k==='h'||k==='H')togglePanel()
   else if(k==='f'||k==='F'){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}catch(err){}}
 });
 
 // ---------- minimap ----------
 const mc=$('minic'),mctx=mc.getContext('2d');let mini=null;
-const minis={};
-function buildMini(){const m=sex*2+plane,sl=SL;mini=minis[m]||null;if(mini||minis['q'+m])return;minis['q'+m]=1;
-  const w=92,h=258,px=Math.max((sl.x1-sl.x0)*1000/w,(sl.y1-sl.y0)*1000/h),x0=(sl.x0+sl.x1)*500-w*px/2,y0=sl.y0*1000;
+const minis={},MSZ=[[92,258],[92,258],[124,122]];   // the overview takes the shape of the slide
+function buildMini(){const m=sex*3+plane,sl=SL;mini=minis[m]||null;
+  if(mc.width!==MSZ[plane][0]||mc.height!==MSZ[plane][1]){mc.width=MSZ[plane][0];mc.height=MSZ[plane][1];mc.style.width=mc.width+'px';mc.style.height=mc.height+'px'}
+  if(mini||minis['q'+m])return;minis['q'+m]=1;
+  const w=MSZ[plane][0],h=MSZ[plane][1],px=Math.max((sl.x1-sl.x0)*1000/w,(sl.y1-sl.y0)*1000/h),x0=(sl.x0+sl.x1)*500-w*px/2,y0=sl.y0*1000;
   ask({w,h,x0,y0,px,sex,plane}).then(r=>{const img=new ImageData(new Uint8ClampedArray(r.buf),w,h),d=img.data;
     for(let j=0;j<h;j++)if(y0+j*px>sl.y1*1000)for(let i=0;i<w;i++){const k=(j*w+i)*4;d[k]=20;d[k+1]=18;d[k+2]=25}
-    minis[m]={img,px,x0,y0};if(m===sex*2+plane)mini=minis[m]})}
+    minis[m]={img,px,x0,y0};if(m===sex*3+plane)mini=minis[m]})}
 function drawMini(){if(!mini||small())return;mctx.putImageData(mini.img,0,0);
   const x=(view.x-W/2*view.s-mini.x0)/mini.px,y=(view.y-H/2*view.s-mini.y0)/mini.px,w=W*view.s/mini.px,h=H*view.s/mini.px;
   mctx.strokeStyle='#e0356f';mctx.lineWidth=1.5;
   if(w<4){mctx.beginPath();mctx.arc(x+w/2,y+h/2,4,0,6.3);mctx.stroke()}else mctx.strokeRect(x,y,w,h)}
 mc.addEventListener('pointerdown',e=>{if(!mini)return;const r=mc.getBoundingClientRect();stopFlight();
-  flyTo(mini.x0+(e.clientX-r.left)/r.width*92*mini.px,mini.y0+(e.clientY-r.top)/r.height*258*mini.px,view.s)});
+  flyTo(mini.x0+(e.clientX-r.left)/r.width*mc.width*mini.px,mini.y0+(e.clientY-r.top)/r.height*mc.height*mini.px,view.s)});
 setInterval(drawMini,120);
 
 // ---------- start ----------
