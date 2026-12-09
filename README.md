@@ -22,13 +22,13 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 | Show or hide the panel | `H` | Menu |
 | Fullscreen | `F` | |
 
-The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 71 stops across both sections; a stop that needs the other section or the other sex switches for you.
+The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 74 stops across both sections; a stop that needs the other section or the other sex switches for you.
 
 ## What is in it
 
 **Coronal section**
 
-- **Head and neck:** cerebrum cut through the thalamus (corpus callosum, septum pellucidum, fornix, lateral and third ventricles, thalamus, caudate, internal capsule, globus pallidus, putamen, claustrum, insula in the lateral fissure, cerebral peduncles, substantia nigra), cerebellum, skull, parotid and submandibular glands, a sympathetic ganglion on each side, larynx cut through the vestibular and vocal folds, thyroid, parathyroids, trachea, carotid arteries and jugular veins.
+- **Head and neck:** cerebrum cut through the thalamus (corpus callosum, septum pellucidum, fornix, lateral and third ventricles, thalamus, caudate, internal capsule, globus pallidus, putamen, claustrum, insula in the lateral fissure, cerebral peduncles, substantia nigra, hippocampus with its dentate gyrus in the floor of each temporal horn, choroid plexus), cerebellum, skull, parotid and submandibular glands, a sympathetic ganglion on each side, larynx cut through the vestibular and vocal folds, thyroid, parathyroids, trachea, carotid arteries and jugular veins.
 - **Chest:** lungs with their fissures, main bronchi, hilar lymph nodes, heart with blood-filled chambers and its four valves, aorta, pulmonary trunk and arteries, pulmonary veins, superior vena cava, ribs, clavicles, diaphragm, axillary lymph nodes. The heart and great vessels are drawn as seen from the front, so vessels that lie at different depths cross one another; bronchi are drawn in front of vessels.
 - **Abdomen:** esophagus and gastroesophageal junction, stomach opening into a duodenal loop around the head of the pancreas, liver, gallbladder, spleen, adrenals, kidneys with ureters running down to the bladder, small intestine, colon with the caecum, the ileum opening into it and the appendix, aorta and vena cava with the renal vessels and the iliac and femoral vessels.
 - **Pelvis (female):** uterus, fallopian tubes, ovaries.

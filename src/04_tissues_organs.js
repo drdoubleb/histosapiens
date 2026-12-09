@@ -336,6 +336,36 @@ function deepGrey(x,y,px,d,o){
   if(k===4&&(gLab==='Pyramidal neuron'||gLab==='Neuron')){gLab='Pigmented neuron';oK+=1.2*sstep(0.35,0.6,vnoise(x/1.6,y/1.6,466))*det(px,1,6)+0.05*(1-det(px,3,14))}   // neuromelanin
   else if(gLab==='Cerebral cortex')gLab='Neuropil';else if(gLab==='Pyramidal neuron')gLab='Neuron';
 }
+// Hippocampus, cut across: the pyramidal layer of Ammon's horn curls from the subiculum round the ventricular side and in to end (CA4) inside the dentate
+// gyrus, whose band of granule cells clasps that end. o.ca and o.dg are the two curves; o.sg is +1 or -1 (which side).
+function curveBand(c,X,Y){ // distance (um) from a curve, for points that lie beside it. Past either end the curve's two sides meet along a line where the
+  if(!curveAt(c,X,Y)||cvS<=0.04||cvS>=c.L-0.04)return 9e3;   // signed offset reads zero; a second reading a step away tells that line from the curve itself.
+  const n=abs(cvN),s=cvS;if(n<0.4){curveAt(c,X+0.07,Y+0.05);if(abs(abs(cvN)-n)>0.095){cvS=s;return 9e3}}
+  cvS=s;return n*1000;
+}
+function hippocampus(x,y,px,d,o){
+  const X=x/1000,Y=y/1000,dep=-d*1000,u=o.sg*(X-o.cx),v=Y-o.cy;let nA=9e3,sA=0,nD=9e3;
+  nA=curveBand(o.ca,X,Y);sA=cvS/o.ca.L;nD=curveBand(o.dg,X,Y);
+  const wA=(sA<0.42?300:sA<0.52?170:sA<0.8?250:330)*sstep(0,0.07,sA);   // CA1 broad, CA2 narrow and dense, CA3, then the loose end, CA4
+  if(px>40){oE+=0.34;oH+=0.1+0.55*line(nD,85,px)+0.2*line(nA,wA,px);gLab=nD<85?'Dentate gyrus':nA<wA?'Pyramidal layer':'Hippocampus';return}
+  if(dep<320&&u>-3.4&&v<3){whiteM(x,y,px);gLab='Alveus';return}
+  if(nD<85){gLab='Dentate gyrus · granule cell layer';oE+=0.3;cellsN(x,y,px,6.9,0.95,2.8,2.6,0.25,471);return}
+  if(nA<wA){const dn=sA>0.42&&sA<0.52?22:sA>0.8?40:27;voro(x,y,dn,0.85,472);   // one pyramidal neuron to each cell of the lattice
+    const h=h2(vI,vJ,473),sz=7+3*h,th=atan2(vDy,vDx),rp=vF*(1+0.22*cos(3*th+h*20)),c=aa(sz-rp,px),w=det(px,3,14);
+    gLab=(sA<0.42?'CA1':sA<0.52?'CA2':sA<0.8?'CA3':'CA4')+' · pyramidal neuron';
+    oE+=mix(0.36,mix(0.36,0.62,c),w);oH+=mix(0.2,0.08+0.3*c+nucl(vDx,vDy,4.3,4.1,1,0,px,1.25,1),w);return}
+  cortexG(x,y,px,100);gLab=nD<420?'Dentate gyrus · molecular layer':'Stratum radiatum';
+}
+function choroid(x,y,px,d,o){ // choroid plexus: fronds with a fibrovascular core under a cuboidal epithelium, bathed in cerebrospinal fluid
+  if(px>60){oE+=0.3;oH+=0.17;oR+=0.07;gLab='Choroid plexus';return}
+  voroB(x,y,170,0.85,481);const r=vF,th=atan2(vDy,vDx),inr=cellInr(vI,vJ,170,0.85,481),sd=vI*7+vJ;
+  const R=inr*0.92*(0.72+0.3*vnoise(cos(th)*2.5+vI*1.3,sin(th)*2.5+vJ*1.7,482)),g=R-r;
+  if(g<0){gLab='Cerebrospinal fluid';return}
+  if(g<9.5){gLab='Choroid epithelium';oE+=0.52;oH+=0.07+mix(0.3,ringN(th,r,-r,-(R-4.8),mx(6,Math.round(TAU*R/9.5)),2.4,2.5,px,1.8,0.3,sd),det(px,1.5,5));return}
+  gLab='Fibrovascular core';
+  if(r<R*0.42){if(r>R*0.42-1.6){gLab='Capillary';oE+=0.4;oH+=0.4}else oR+=rbcM(x,y,px,483,0.75)*1.3;return}
+  oE+=0.2;cellsN(x,y,px,24,0.3,2.4,1.8,0.2,484);
+}
 function ventricle(x,y,px,d,o){
   const g=d*1000;if(g<0){gLab=o.lum||'Lateral ventricle';return}
   gLab='Ependyma';oE+=0.5;oH+=0.1;cellsN(x,y,px,7,0.85,2.4,1.8,0.3,156);
