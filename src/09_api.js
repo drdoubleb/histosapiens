@@ -16,7 +16,7 @@ function claims(u,X,Y){if(u.sex!==undefined&&u.sex!==gSex)return false;const d=s
 // app = index+1 of the appendage (a shape joined to the body outline) the point lies in, or 0
 function tissueAt(x,y,px,dB,app,P){
   const X=x/1000,Y=y/1000,deep=dB<-1.2;
-  for(let i=0;i<tcN;i++){const o=tc[i];if((o.app|0)!==app||(!deep&&!o.open))continue;
+  for(let i=0;i<tcN;i++){const o=tc[i];if(((o.app|0)!==app&&!o.any)||(!deep&&!o.open))continue;   // (o.any: an organ that runs on from the body into a part joined to it)
     const d=sdf(o.sh,X,Y);if(d<o.ext){
       if(o.join&&d>-(o.jm||0)&&inAny(o.join,X,Y,d))continue;                         // in its own wall (or mucosal folds) but inside the lumen it opens into
       if(o.under){let u=false;for(let k=0;k<o.under.length&&!u;k++)u=claims(o.under[k],X,Y);if(u)continue}   // gives way to something that passes through it
@@ -26,6 +26,8 @@ function tissueAt(x,y,px,dB,app,P){
 function sample(x,y,px){
   gX=x;gY=y;gP=px;oH=0;oE=0;oR=0;oK=0;oY=0;gOrg='Glass';gLab='';
   const P=PL[gPl],X=x/1000,Y=y/1000,e=px/2000,A=P.apps;let dB=sdf(P.body,X,Y),app=0;
+  if(P.more)for(let i=0;i<P.more.length;i++){const a=P.more[i];if((a.sex!==undefined&&a.sex!==gSex)||X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;   // a shape that is simply part of the body in one sex
+    const ds=sdf(a.sh,X,Y);if(ds<dB)dB=ds}
   for(let i=0;i<A.length;i++){const a=A[i];if((a.sex!==undefined&&a.sex!==gSex)||X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
     const ds=sdf(a.sh,X,Y);if(ds<dB){dB=ds;app=i+1}}
   if(dB>=e){cR=GL_R;cG=GL_G;cB=GL_B;return}
@@ -41,6 +43,7 @@ function renderTile(x0,y0,px,n,out){
   { // a tile that lies wholly off the tissue is plain glass: no need to visit its pixels
     const P=plane(),cx=(x0+n*px*0.5)/1000,cy=(y0+n*px*0.5)/1000,rad=n*px*0.7072/1000+P.body.h;let far=sdf(P.body,cx,cy)>rad;
     for(let i=0;far&&i<P.apps.length;i++){const a=P.apps[i];if(a.sex!==undefined&&a.sex!==gSex)continue;if(sdf(a.sh,cx,cy)<=rad+a.sh.h)far=false}
+    if(P.more)for(let i=0;far&&i<P.more.length;i++){const a=P.more[i];if(a.sex!==undefined&&a.sex!==gSex)continue;if(sdf(a.sh,cx,cy)<=rad+a.sh.h)far=false}
     if(far){for(let k=0,e=n*n*4;k<e;k+=4){out[k]=GL_R;out[k+1]=GL_G;out[k+2]=GL_B;out[k+3]=255}return}
   }
   const m=px*0.5;cull((x0-m)/1000,(y0-m)/1000,(x0+n*px+m)/1000,(y0+n*px+m)/1000);

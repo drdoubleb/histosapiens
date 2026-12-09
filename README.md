@@ -22,7 +22,7 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 | Show or hide the panel | `H` | Menu |
 | Fullscreen | `F` | |
 
-The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 63 stops across both sections; a stop that needs the other section or the other sex switches for you.
+The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 64 stops across both sections; a stop that needs the other section or the other sex switches for you.
 
 ## What is in it
 
@@ -44,7 +44,7 @@ The bar at the bottom names the tissue under the cursor (on a phone, at the cent
 - **Abdomen:** one continuous lumen from the mouth to the stomach, liver, pancreas, duodenum with Brunner glands, transverse colon, small intestine.
 - **Pelvis:** bladder opening into the urethra, pubic symphysis, rectum and anal canal.
 - **Pelvis (female):** uterus, a cervix with endocervical glands whose squamous-covered end stands in the vaginal vault, and vagina.
-- **Pelvis (male):** prostate, seminal vesicle, a urethra continuous from the bladder through the prostate and the bulb into the penis, penis with corpus cavernosum and corpus spongiosum, scrotum with testis and epididymis.
+- **Pelvis (male):** a bladder resting on the prostate, seminal vesicle, a urethra continuous from the bladder through the prostate, its sphincter and the perineal membrane into the bulb of the penis and on into the shaft, bulbospongiosus muscle, perineal body, penis with corpus cavernosum and corpus spongiosum, scrotum with testis and epididymis.
 
 Two structures lie beside the midline and are drawn in projection, as an atlas plate would show them: the **eye** (cornea, lens, iris, ciliary body, retina, choroid, sclera, optic nerve) and, in female anatomy, the **breast** (lobules, ducts, stroma, fat).
 
