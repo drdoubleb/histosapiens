@@ -256,13 +256,27 @@ function whiteM(x,y,px){
     if(h2(vI,vJ,118)<0.4){E=mix(E,0.22,sstep(4.6,3,vF)*det(px,1.5,5));H=mix(H,nucl(vDx,vDy,2.3,2.2,1,0,px,2.1,0.1),det(px,2,6))}else H*=1-det(px,2,6)}
   oE+=E;oH+=H;
 }
+let cxL=0;   // set by the cerebrum while it draws its cortex: 1 six-layered cortex, 2 motor cortex; 0 everywhere else that uses this grey matter
+let cxO=null;
+let cxOc=0.62;
+let cxS0=5;
+let cxS1=4.5;
+const CXN=['','Layer I · molecular','Layer II · external granular','Layer III · external pyramidal','Layer IV · internal granular','Layer V · internal pyramidal','Layer VI · multiform'];
+// Small crowded cells in the granular layers II and IV, pyramids growing larger from III to V, spindle cells in VI; motor cortex has almost no IV and
+// giant cells in V. Sets how many lattice cells hold a neuron and how large the neurons are at a depth (um), and returns the layer.
+function cxLay(dp){const ly=dp<230?1:dp<480?2:dp<1150?3:dp<(cxL===2?1230:1430)?4:dp<2020?5:6;
+  if(ly===2){cxOc=0.9;cxS0=3.9;cxS1=1.5}else if(ly===3){cxOc=0.6;cxS0=5.8;cxS1=3.6}else if(ly===4){cxOc=0.92;cxS0=3.8;cxS1=1.4}
+  else if(ly===5){cxOc=0.5;cxS0=cxL===2?9.5:8.3;cxS1=cxL===2?9:4.6}else if(ly===6){cxOc=0.66;cxS0=5;cxS1=3}else cxOc=0;
+  return ly}
 function cortexG(x,y,px,dp){ // dp = um below the pia
   gLab='Cerebral cortex';
-  let E=0.34,H=0.12;
+  let E=0.34,H=0.12,occ=0.62,s0=5,s1=4.5,big=dp>900&&dp<2000?1.3:1;
+  if(cxL){const ly=cxLay(dp);gLab=CXN[ly];big=1;H+=ly===2||ly===4?0.05:ly===1?-0.04:0}
   if(px<14){const w=det(px,3,14);E*=1+0.16*(vnoise(x/2.6,y/2.6,119)-0.5)*det(px,0.6,3);let hn=0;
-    if(dp>230){voro(x,y,46,0.9,113);const h=h2(vI,vJ,114);
-      if(h<0.62){const big=dp>900&&dp<2000?1.3:1,sz=(5+4.5*h2(vI,vJ,115))*big,th=atan2(vDy,vDx),rp=vF*(1+0.22*cos(3*th+h*20));
-        const c=aa(sz-rp,px);if(c>0){gLab=sz>9?'Pyramidal neuron':'Neuron';E=mix(E,0.6,c*w);hn=0.3*c+nucl(vDx,vDy,mn(4.4,sz*0.55),mn(4.2,sz*0.52),1,0,px,1.25,1)}}}
+    if(dp>(cxL?200:230)){voro(x,y,46,0.9,113);const h=h2(vI,vJ,114);
+      if(cxL){cxLay(cerDepth((x-vDx)/1000,(y-vDy)/1000,cxO)*1000);occ=cxOc;s0=cxS0;s1=cxS1}   // a neuron belongs to the layer its own centre lies in, so none is cut at a boundary
+      if(h<occ){const sz=(s0+s1*h2(vI,vJ,115))*big,th=atan2(vDy,vDx),rp=vF*(1+0.22*cos(3*th+h*20)),nm=sz>13?6.4:4.4;
+        const c=aa(sz-rp,px);if(c>0){gLab=sz>13?'Betz cell':sz>9?'Pyramidal neuron':'Neuron';E=mix(E,0.6,c*w);hn=0.3*c+nucl(vDx,vDy,mn(nm,sz*0.55),mn(nm-0.2,sz*0.52),1,0,px,1.25,1)}}}
     voro(x,y,24,0.9,116);const g=h2(vI,vJ,120);
     if(g<0.3){const rr=2.2+0.7*g*3;hn=mx(hn,nucl(vDx,vDy,rr,rr*0.92,1,0,px,2,0.15))}
     if(px<6){voro(x,y,130,0.9,121);if(h2(vI,vJ,122)<0.4&&vF<5){gLab='Capillary';if(vF>3.4){E=0.5;hn=0.4}else{E=0.05;oR+=1.2*aa(2.9-vF,px)*(h2(vI,vJ,143)<0.5?1:0)}}}
@@ -272,21 +286,26 @@ function cortexG(x,y,px,dp){ // dp = um below the pia
 }
 function csf(x,y,px){gLab='Subarachnoid space';
   if(px<60){const n=vnoise(x/90,y/90,144);oE+=0.3*sstep(0.62,0.7,n)*det(px,10,60)}}
-function cerebrum(x,y,px,d,o){
-  const X=x/1000,Y=y/1000;let dep=-d;
-  if(dep<0.45){csf(x,y,px);return}
+function cerDepth(X,Y,o){ // mm below the nearest pia of the cerebrum (outer surface, fissure or sulcus); -1 in the cerebrospinal fluid
+  let dep=-sdf(o.sh,X,Y);
+  if(dep<0.45)return -1;
   dep-=0.45;let dc=dep;
-  if(o.fiss&&Y<56){const f=abs(X)-0.5;if(f<0){csf(x,y,px);return}if(f<dc)dc=f}
+  if(o.fiss&&Y<56){const f=abs(X)-0.5;if(f<0)return -1;if(f<dc)dc=f}
   if(o.cl)for(let k=0;k<o.cl.length;k++){const c=o.cl[k];if(X<c.bx0-3||X>c.bx1+3||Y<c.by0-3||Y>c.by1+3)continue;   // named fissures, lined by cortex like any sulcus
-    const f=sdf(c,X,Y);if(f<0){csf(x,y,px);return}if(f<dc)dc=f}
+    const f=sdf(c,X,Y);if(f<0)return -1;if(f<dc)dc=f}
   if(dep<o.sh.band-3.5){
     const s=sarc(o.sh,X,Y),P=o.sP,k=floor(s/P),sj=(k+0.5)*P+(h2(k,0,111)-0.5)*P*0.45,dpS=6.5+9*h2(k,1,112),ds=abs(s-sj)*(1-dep/78);
     const q=dep<dpS?ds-(0.16+0.75*(1-dep/dpS)*(1-dep/dpS)):hyp(ds,dep-dpS)-0.16;
-    if(q<0){csf(x,y,px);return}
+    if(q<0)return -1;
     if(q<dc)dc=q;
   }else if(dc>3)dc=9;
+  return dc;
+}
+function cerebrum(x,y,px,d,o){
+  const X=x/1000,Y=y/1000,dc=cerDepth(X,Y,o);
+  if(dc<0){csf(x,y,px);return}
   if(dc<0.012){gLab='Pia mater';oE+=0.5;oH+=0.25;return}
-  if(dc<2.8)cortexG(x,y,px,dc*1000);else whiteM(x,y,px);
+  if(dc<2.8){cxL=o.fiss&&Y<36&&abs(X)>5&&abs(X)<32?2:1;cxO=o;cortexG(x,y,px,dc*1000);cxL=0}else whiteM(x,y,px);   // (the strip beside the midline at the vertex is drawn as motor cortex)
 }
 function purkinje(du,dv,px){ // du along the layer, dv across (um), centred on the soma
   const c=aa((1-hyp(du/8.5,dv/11))*8.5,px);if(c<=0)return 0;
