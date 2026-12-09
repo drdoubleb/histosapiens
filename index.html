@@ -911,9 +911,13 @@ function thyroid(x,y,px,d,o){
   if(px<5&&b<6){const m=rbcOn(x,y,px,b,bnx,bny,0.5,113,0.5,2.5)*1.5;if(m>0){gLab='Capillary';$N[5]+=m;E*=1-m*0.6;H*=1-m*0.6}}
   $N[4]+=mix(0.6,E,wl);$N[3]+=mix(0.17,H,wl);
 }
-function lung(x,y,px,d){
+function lung(x,y,px,d,o){
   const dep=-d*1000;
   if(dep<35){gLab='Visceral pleura';$N[4]+=0.62;$N[3]+=0.1;return}
+  if(o.fis)for(let k=0;k<o.fis.length;k++){const c=o.fis[k];   // a fissure: the visceral pleura of two lobes, face to face, with a slit between
+    if(curveAt(c,x/1000,y/1000)&&$N[27]>0&&$N[27]<c.L){const f=abs($N[28])*1000,w=mx(45,px*0.5);
+      if(f<w+px){if(px<40){if(f<8){gLab='Fissure';return}if(f<43){gLab='Visceral pleura';$N[4]+=0.62;$N[3]+=0.1;return}}
+        else{const m=line(f,w,px);if(m>0.5)gLab='Visceral pleura';$N[4]+=0.6*m;$N[3]+=0.06*m}}}}
   gLab='Alveoli';
   if(px<1500){voro(x,y,5200,0.85,91);const h=h2(vI,vJ,92);
     if(h<0.78){const R=190+430*h,r=$N[8],th=atan2($N[10],$N[9]),sd=vI*17+vJ;
@@ -1439,11 +1443,11 @@ function tube(x,y,px,d,o){
       const qx=abs(fs)-(P*0.36-rr),qy=abs(zs-(210+hy))-(hy-rr),dc=hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-rr;
       if(dc<0){cartilage(x,y,px,-dc);return}
       gLab='Submucosa';fibro(x,y,px,0.45+0.05*sstep(0,200,zs)*sstep(tsm,tsm-200,zs),162);return}
-    if(sub&&px<60){tbO=o;$N[46]=fA;$N[47]=tm;$N[48]=tm+tsm;if(sub(x,y,px))return}
+    if(sub&&px<60){tbO=o;$N[46]=fA;$N[47]=tm;$N[48]=tm+tsm;if(sub(x,y,px,g-tm,tsm))return}   // (a hook may use its depth in the layer and the layer's thickness)
     tbO=o;$N[46]=fA;$N[47]=tm;$N[48]=tm+tsm;submucosa(x,y,px);return}
   if(g<tm+tsm+tmp){gLab='Muscularis propria';
     const gg=g-tm-tsm,mid=tmp*0.55;
-    if(wf){wf(x,y,px);return}
+    if(wf){wf(x,y,px,gg,tmp);return}
     if(lace){detrusor(x,y,px,lace);return}
     if(px<8&&abs(gg-mid)<9){const kq=floor(s/1100),fs=s-(kq+0.5)*1100-(h2(kq,0,163)-0.5)*500;
       if(h2(kq,1,164)<0.6&&abs(fs)<44){gLab='Myenteric (Auerbach) plexus';$N[4]+=0.32;$N[3]+=nucl(fs-Math.round(fs/28)*28,gg-mid,4.7,4.4,1,0,px,1.2,1);return}}
@@ -1737,13 +1741,15 @@ function spine(x,y,px,d,o){
   const iv=T.idx[(s*2)|0],v=T.v[iv],cw=spLerp(T,iv,s,'cw'); // the canal widens and narrows gradually, not vertebra by vertebra
   if(abs(n)<cw){canal(x,y,px,s,n,o,cw);return}
   const sl=s-v.s0,hv=v.h;
+  if(iv===0)return n<0?atlasFront(x,y,px,sl,-n-cw,hv):atlasBack(x,y,px,sl,n-cw,hv);
   if(n<0){const a=-n-cw;
     if(a<0.8){gOrg='Vertebral column';gLab='Posterior longitudinal ligament';fibro(x,y,px,0.8,441);return}
     const A=sl<hv||!v.hd||iv+1>=T.v.length?v.A:mix(v.A,T.v[iv+1].A,(sl-hv)/v.hd),b=a-0.8; // a disc tapers from the depth of one body to the next
     if(b<A){
-      if(sl<hv){const qx=abs(sl-hv/2)-(hv/2-2.5),qy=abs(b-A/2)-(A/2-2.5),dd=hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-2.5;
+      if(sl<hv){const qx=abs(sl-hv/2)-(hv/2-2.5),qy=abs(b-A/2)-(A/2-2.5);let dd=hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-2.5;
+        if(iv===1)dd=mn(dd,hyp(b-6.5,mx(0,sl-6))-5);   // the dens is rooted in the body of C2, which has no endplate above
         if(dd<0){gOrg=v.name+' vertebral body';
-          if(-dd<0.8&&qx>qy&&!v.fused){cartilage(x,y,px,300);gLab='Cartilaginous endplate';return}
+          if(-dd<0.8&&qx>qy&&!v.fused&&!(iv===1&&sl<hv/2)){cartilage(x,y,px,300);gLab='Cartilaginous endplate';return}
           bone(x,y,px,-dd,0.7,0.92);return}
         gOrg='Vertebral column';gLab='Longitudinal ligament';fibro(x,y,px,0.75,442);return}
       gOrg=v.disc;
@@ -1757,12 +1763,40 @@ function spine(x,y,px,d,o){
   if(p<4.5){
     if(sl>hv*0.12&&sl<hv*0.9&&v.sp>0){gOrg=v.name+' lamina';bone(x,y,px,mn(p,4.5-p)+0.05,0.6,0.85);return}
     gOrg='Vertebral column';gLab='Ligamentum flavum';fibro(x,y,px,0.72,444);$N[7]+=0.08;return}
-  const q=p-4.5,env=spLerp(T,iv,s,'spMax')*sstep(0,16,s); // how far back the ligaments between the spinous processes reach: smooth along the column, tapering towards the skull
+  const q=p-4.5,env=spLerp(T,iv,s,'spMax')*sstep(T.c1,T.c1+16,s); // how far back the ligaments between the spinous processes reach: smooth along the column, tapering towards the skull
   for(let k=iv;k>=iv-1&&k>=0;k--){const c=T.v[k];if(q>=c.sp)continue;
     const hs=c.st*0.5*(1-0.3*q/c.sp),ds=abs(s-c.s0-(c.h*0.55+q*c.sl)),dd=mn(hs-ds,c.sp-q);
     if(dd>0){gOrg=c.name+' spinous process';bone(x,y,px,dd+0.05,0.7,0.8);return}}
   if(q<env){gOrg='Vertebral column';gLab='Interspinous ligament';fibro(x,y,px,0.7,445);return}
   if(q<env+1.3){gOrg='Vertebral column';gLab='Supraspinous ligament';fibro(x,y,px,0.85,446);return}
+  return false;
+}
+// The level of the atlas, which has no body. In front of the canal the dens of C2 stands up from the body below, held against the anterior arch of the
+// atlas by the transverse ligament; behind the canal lies the posterior arch, with membranes above and below it in place of ligamenta flava.
+function atlasFront(x,y,px,sl,a,H){
+  gOrg='Vertebral column';
+  if(a<0.8){gLab='Tectorial membrane';fibro(x,y,px,0.8,441);return}
+  const b=a-0.8,dn=hyp(b-6.5,mn(0,sl-8.5))-5;
+  if(dn<0){gOrg='C2 · dens';bone(x,y,px,-dn,0.7,0.92);return}
+  const qx=abs(sl-10.5)-2.4,qy=abs(b-14.9)-0.4,ar=hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-2.2;
+  if(ar<0){gOrg='C1 (atlas) · anterior arch';bone(x,y,px,-ar,0.6,0.88);return}
+  if(b>11.5&&b<12.3&&abs(sl-10.5)<2.9){if(b>11.78&&b<12.02){gLab='Median atlanto-axial joint';return}cartilage(x,y,px,300);gLab='Articular cartilage';return}
+  if(sl<5.9){ // above the arch: a membrane from its upper border to the front of the foramen magnum, the apical ligament behind it, and fat between
+    const m=b-mix(5.7,14.9,sstep(0,5.9,sl));
+    if(m>0.7)return false;
+    if(m>-0.7){gLab='Anterior atlanto-occipital membrane';fibro(x,y,px,0.8,447);return}
+    if(b<1.5){gLab='Cruciate ligament of the atlas';fibro(x,y,px,0.75,447);return}
+    if(sl<4&&abs(b-mix(2.6,6.5,sl/3.5))<0.9){gLab='Apical ligament of the dens';fibro(x,y,px,0.78,447);return}
+    fat(x,y,px);gLab='Adipose tissue';return}
+  if(b>=mix(15.6,19.3,sstep(5.9,8,sl))-2.2*sstep(H-4.5,H-0.5,sl))return false;
+  gLab=b<1.5?(sl<15?'Transverse ligament of the atlas':'Cruciate ligament of the atlas'):b<12.3?'Joint capsule':
+    b>17.5?'Anterior longitudinal ligament':'Anterior atlanto-axial membrane';
+  fibro(x,y,px,0.78,447);
+}
+function atlasBack(x,y,px,sl,p,H){
+  const qx=abs(sl-(H-3.6))-0.5,qy=abs(p-4.6)-1.8,ar=hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-2.4;
+  if(ar<0){gOrg='C1 (atlas) · posterior arch';bone(x,y,px,-ar,0.6,0.85);return}
+  if(p<1.3){gOrg='Vertebral column';gLab=sl<H-3.6?'Posterior atlanto-occipital membrane':'Posterior atlanto-axial membrane';fibro(x,y,px,0.72,444);return}
   return false;
 }
 // The neural lobe lies behind and above, tapering up into the stalk; the anterior lobe cups it from in front and below.
@@ -2035,11 +2069,28 @@ function buildCoronal(){
     [64,1640],[66,1560],[64,1460],[62,1360],[56,1280],[52,1220],[46,1130],[38,1030],[27,953],[0,926]];
   S.body=mkShape(crSpline(mirrorHalf(half),true,2),22,2,true);
   const both=f=>{f(1);f(-1)};
+  const V=(n,pts,R,w,art,ex)=>NEW(add(n,ST(pts,R,4,true),w/1000,vessel,Object.assign({w,art},ex||{})));   // a vessel added in a later pass
   const sgn=(pts,s)=>s<0?flipX(pts):pts;
 
   // ---- airway, thyroid, neck vessels ----
   S.trachea=SP([[0,227],[7.5,229],[8.5,245],[8.5,300],[9,338],[17,352],[38,377],[47,391],[42,397],[31,389],[12,368],[0,361],[-11,367],[-27,384],[-35,392],[-40,387],[-32,372],[-16,352],[-9,338],[-8.5,300],[-8.5,245],[-7.5,229]],4,true);
-  tubeOrg('Trachea and bronchi',S.trachea,'resp',{muc:mucResp,tm:250,tsm:1500,tmp:0,tad:500,cut:14,mH:0.5,mE:0.5,axial:true,sero:false});
+  // Larynx, cut coronally: the vestibule narrows to the vestibular (false) folds, the ventricle runs out sideways beneath them, and below it
+  // the vocal folds almost meet. Their epithelium is squamous, over Reinke's space, the vocal ligament and the vocalis muscle; everywhere
+  // else the lining is respiratory, with glands. It opens below into the trachea, whose own shape is unchanged and simply gives way above.
+  const lxGl=(x,y,px)=>{if(glands(x,y,px,0.5))return true;gLab='Lamina propria';fibro(x,y,px,0.42,601);return true};
+  const rVe={name:'Larynx · vestibule',muc:mucResp,tm:250,tsm:2400,tmp:0,tad:400,cut:14,mH:0.5,mE:0.5,sub:lxGl};
+  const rIn={name:'Larynx · infraglottic',muc:mucResp,tm:250,tsm:1800,tmp:0,tad:400,cut:14,mH:0.5,mE:0.5,sub:lxGl};
+  const rVo={name:'Vocal fold',muc:mucEso,tm:260,tsm:1300,tmp:4800,tad:300,cut:14,mH:0.45,mE:0.5,
+    sub:(x,y,px,zs,t)=>{if(zs<t*0.55){gLab="Reinke's space";$N[4]+=0.2+0.06*vnoise(x/60,y/60,602);cellsN(x,y,px,30,0.25,2.3,1.8,0.2,603)}else{gLab='Vocal ligament';fibro(x,y,px,0.78,604)}return true},
+    wf:(x,y,px)=>{muscleX(x,y,px);gLab='Vocalis muscle'}};
+  const lxH=[[0,215],[5.5,215.8],[8.3,219],[8.8,224],[7.6,228.5],[4.6,231.9],[3.3,233.1],[3.3,234.1],[4.2,234.7],[7.6,234.7],[8.1,235.6],[7.6,236.4],[3.6,236.6],[1.6,237.2],[1.3,238.3],[1.9,240],[4.2,245],[7.2,251.5],[8.5,256],[8.5,260.5],[0,260.5]];
+  const lxS=mkShape(crSpline(mirrorHalf(lxH),true,0.35),7.5,0.2,true);
+  both(s=>NEW(add('Thyroid cartilage',ST(sgn([[14.8,222.5],[15.6,235.5],[15.2,246.5]],s),1.3,2),0,(x,y,px,d)=>{cartilage(x,y,px,-d*1000)})));
+  both(s=>NEW(add('Cricoid cartilage',EL(s*11.5,251.5,1.3,3.2,0,2),0,(x,y,px,d)=>{cartilage(x,y,px,-d*1000)})));
+  const lx=NEW(tubeOrg('Larynx',lxS,'gi',{arcs:[{l0:0,r:rVe},{l0:20.7,r:rVo},{l0:27.5,r:rIn}],cv:mkCurve(crSpline([[0,215],[0,238],[0,262]],false,1),14,0.4),blend:1.2,wob:0.5,
+    ext:6.7,tm:260,tsm:1300,tmp:4800,tad:300,sero:false,seed:946,join:[mkShape([-8.5,256.3,8.5,256.3,8.5,264,-8.5,264],2,0.25)]}));   // (it joins the lumen of the trachea just below it)
+  const lxEnv={sh:mkShape([-12.5,211,12.5,211,12.5,257,-12.5,257],2,0.5),ext:0};
+  tubeOrg('Trachea and bronchi',S.trachea,'resp',{under:[lxEnv],join:[lxS],muc:mucResp,tm:250,tsm:1500,tmp:0,tad:500,cut:14,mH:0.5,mE:0.5,axial:true,sero:false});
   both(s=>add('Thyroid',SP(sgn([[12.2,252],[19,245],[28,251],[32.5,270],[29,290],[20,299],[13,292],[12,272]],s),2),0,thyroid));
   both(s=>add('Parathyroid gland',EL(s*26,303.5,2.4,3.4,s*0.3,2),0,parathyroid));
   both(s=>add('Common carotid artery',ST(sgn([[40,232],[41,262],[39,289]],s),3.3,3,true),0,vessel,{w:1000,art:true}));
@@ -2047,16 +2098,33 @@ function buildCoronal(){
   for(const o of ORG)if(o.fn===vessel)o.ext=o.w/1000;
 
   // ---- heart and great vessels ----
-  add('Aorta',ST([[6,410],[3,380],[9,356],[22,349],[32,360],[33,392]],11.5,4,true),1.8,vessel,{w:1800,art:true});
-  add('Left ventricle',EL(46,478,20,37,-0.4,2),0.05,chamber);
-  add('Right ventricle',EL(-14,484,16,31,0.15,2),0.05,chamber);
-  add('Right atrium',EL(-22,426,12,15,0,2),0.05,chamber);
-  add('Left atrium',EL(28,418,13,11,0,2),0.05,chamber);
+  // Drawn as the heart is seen from the front. The pulmonary trunk leaves the right ventricle in front of the root of the aorta and divides beneath
+  // the arch: the left pulmonary artery arches over the left main bronchus, the right passes behind the ascending aorta and the superior vena cava.
+  // The aorta leaves the left ventricle behind the trunk, and its arch ends behind the left main bronchus. Bronchi are drawn in front of vessels.
+  const pt=V('Pulmonary trunk',[[-8,464],[-1,446],[7,426],[14,408],[18,396],[27,386],[39,382],[51,380],[62,383]],[9,10.5,10.5,10,8.5,6.5,5.5,5,4.5],1000,true,
+    {nameAt:(X,Y)=>X>23&&Y<395?'Left pulmonary artery':'Pulmonary trunk'});
+  const aoT=add('Aorta',ST([[32,448],[19,436],[8,414],[3,382],[9,356],[22,349],[32,360],[33,378]],[8.5,9.5,11,11.5,11.5,11.5,11.5,11],4,true),1.8,vessel,{w:1800,art:true});
+  const svc=V('Superior vena cava',[[-19.5,318],[-19.5,360],[-20,395],[-21,416]],6.2,600,false);
+  const rpa=V('Right pulmonary artery',[[18,397],[2,398],[-14,399],[-28,400],[-37,402],[-47,406]],[6.5,6,5.5,5.5,5,4.5],800,true);
+  const lpv=V('Pulmonary vein',[[72,413],[60,417],[47,422]],[3.5,4,4.5],400,false);
+  const cLV=add('Left ventricle',EL(46,478,20,37,-0.4,2),0.05,chamber),cRV=add('Right ventricle',EL(-14,484,16,31,0.15,2),0.05,chamber);
+  const cRA=add('Right atrium',EL(-22,426,12,15,0,2),0.05,chamber),cLA=add('Left atrium',EL(39.5,423,11.5,10,0,2),0.05,chamber);
+  pt.join=[cRV.sh,rpa.sh];rpa.join=[pt.sh];aoT.join=[cLV.sh];svc.join=[cRA.sh];lpv.join=[cLA.sh];
   add('Heart',SP([[-6,392],[18,388],[42,398],[62,420],[77,455],[84,492],[80,520],[63,533],[30,537],[-5,534],[-29,521],[-39,492],[-38,452],[-30,416]],4),0,heart);
+  V('Pulmonary vein',[[-52,424],[-42,425],[-30,427]],[3.5,4,4.5],400,false);   // the right pulmonary veins reach the left atrium behind the right atrium
+  // hilar lymph nodes, with carbon in their sinuses
+  const hilar=(x,y,px,d,o)=>{lymphNode(x,y,px,d,o);const md=gLab==='Medullary sinus'||gLab==='Medullary cord';if(md||gLab==='Paracortex'){
+    const k=sstep(md?0.5:0.66,md?0.62:0.76,vnoise(x/90,y/90,621));if(k>0)$N[6]+=k*2.4*sstep(0.42,0.62,vnoise(x/3.4,y/3.4,622))}};
+  NEW(add('Hilar lymph node',EL(-46.5,393,2.6,3.2,0.2,2),0,hilar));NEW(add('Hilar lymph node',EL(55.5,392.5,2.6,3.2,-0.2,2),0,hilar));
 
   // ---- lungs, diaphragm ----
-  add('Left lung',SP([[44,312],[72,314],[106,330],[131,364],[139,430],[138,500],[135,558],[112,551],[97,544],[93,515],[89,470],[76,428],[56,402],[49,380],[48,345]],2),0,lung);
-  add('Right lung',SP([[-44,312],[-72,314],[-106,330],[-131,364],[-139,430],[-138,500],[-135,558],[-110,550],[-70,541],[-44,537],[-43,500],[-44,455],[-39,418],[-28,394],[-16,368],[-15,336]],2),0,lung);
+  // Fissures as they lie a little in front of the hila: on the right the horizontal fissure runs out from the hilum and the oblique fissure runs
+  // down and medially from where it ends, with the middle lobe between them; on the left the oblique fissure alone.
+  const FIS=pts=>mkCurve(crSpline(pts,false,0.5),1.5,0.25);
+  add('Left lung',SP([[44,312],[72,314],[106,330],[131,364],[139,430],[138,500],[135,558],[112,551],[97,544],[93,515],[89,470],[76,428],[56,402],[49,380],[48,345]],2),0,lung,
+    {fis:[FIS([[145,414],[136,440],[124,492],[108,538],[102,556]])]});
+  add('Right lung',SP([[-45,312],[-72,314],[-106,330],[-131,364],[-139,430],[-138,500],[-135,558],[-110,550],[-70,541],[-44,537],[-43,500],[-44,455],[-39,418],[-34,396],[-30,370],[-29,338]],2),0,lung,
+    {fis:[FIS([[-57,411],[-80,410],[-112,408],[-145,407]]),FIS([[-145,411],[-128,438],[-98,490],[-68,530],[-54,548]])]});
   add('Diaphragm',ST([[-137,566],[-100,556],[-55,547],[0,543.5],[40,545],[90,553],[137,566]],2,2),0,(x,y,px)=>{muscle(x,y,px,1,0)});
 
   // ---- skeleton ----
@@ -2096,7 +2164,7 @@ function buildCoronal(){
   tubeOrg('Stomach',S.stomach,'gi',{join:[duo.sh],muc:mucStomach,tm:1000,tsm:900,tmp:2600,tad:300,fA:2200,fP:9000,cut:40,mH:0.32,mE:0.62,
     alt:(X,Y)=>sstep(1,3,(X-47.5)*-0.592+(Y-576)*-0.806),altMuc:mucEso,altName:'Esophagus'});
   const loops=[[-36,772,10,9,0],[-6,766,11,9,0.5],[24,774,10,10,0],                    // (placed to leave the ureters a clear run down to the bladder)
-    [-98,827,9.5,9,0],[-72,800,15,9,-0.25],[-30,802,10.5,9.5,0],[30,804,11,9,0.3],[60,826,10,9.5,0],[92,836,10,9,0],
+    [-66,864,9.5,9,0],[-72,800,15,9,-0.25],[-30,802,10.5,9.5,0],[30,804,11,9,0.3],[60,826,10,9.5,0],[92,836,10,9,0],
     [-80,838,10,9,0],[-57,836,11,9.5,0.4],[-16,830,10,9,0],[16,834,11,9,0],[-44,862,10,8.5,0]];
   // pelvic organs that depend on sex (0 female, 1 male); four bowel loops give way to the uterus and adnexa
   tubeOrg('Uterus',mkShape(crSpline([[-8.5,829],[0,828],[8.5,829],[2,840],[0.9,848],[-0.9,848],[-2,840]],true,0.4),15.5,0.25,true),'gi',{muc:mucEndo,tm:3600,tsm:0,tmp:10500,tad:300,cut:60,mH:0.55,mE:0.32,lace:'Myometrium',sex:0});
@@ -2109,7 +2177,13 @@ function buildCoronal(){
   const maleOnly=l=>(l[0]===-16&&l[1]===830)||(l[0]===16&&l[1]===834)||(l[0]===-57&&l[1]===836)||(l[0]===-44&&l[1]===862);
   for(const l of loops){const p={muc:mucSmall,tm:300,vil:680,fA:1700,fP:6500,cut:30,mH:0.42,mE:0.42};if(maleOnly(l))p.sex=1;tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],l[4],3.5,true),'gi',p)}
   const colon={muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:2400,fP:14000,cut:26,mH:0.45,mE:0.4,axial:true};
-  tubeOrg('Ascending colon',ST([[-124,716],[-125,760],[-123,800]],10,4.5,true),'gi',colon);
+  // The ascending colon ends below in the caecum, from whose inner side the appendix hangs: a narrow tube with a wall full of lymphoid follicles.
+  const apx=NEW(tubeOrg('Appendix',ST([[-116,826],[-106,834],[-97,846],[-94.5,860]],0.9,3.5,true),'gi',
+    {muc:mucColon,tm:420,tsm:950,tmp:550,tad:160,fA:0,cut:26,mH:0.5,mE:0.4,axial:true,seed:947,
+     sub:(x,y,px)=>{voroB(x,y,820,0.7,611);const r=$N[8],inr=cellInr(vI,vJ,820,0.7,611);tubeDepth(tbO,x-$N[9],y-$N[10],$N[46]);   // a follicle is as large as its own centre's place in the submucosa allows
+       const R=mn(inr-30,$N[45]-$N[47]-12,$N[48]-$N[44]-12);if(R<110||r>R)return false;follicle(x,y,px,r,R,R>170);return true}}));
+  const asc=tubeOrg('Ascending colon',ST([[-124,716],[-125,760],[-123,800],[-122,823]],[10,10,10.3,11.5],4.5,true),'gi',Object.assign({join:[apx.sh]},colon));
+  apx.join=[asc.sh];{const f=asc.fn;asc.fn=(x,y,px,d,o)=>{const r=f(x,y,px,d,o);if(y>803000&&gOrg===o.name)gOrg='Caecum';return r}}   // below the ileocaecal level it is the caecum
   tubeOrg('Descending colon',ST([[126,690],[127,760],[125,815]],9.5,4.5,true),'gi',colon);
   tubeOrg('Sigmoid colon',EL(58,862,13,10,0.4,4.5,true),'gi',Object.assign({},colon,{axial:false}));
   tubeOrg('Urinary bladder',EL(0,880,16,11,0,7,true),'uro',{muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.3,mE:0.45,sero:false,lace:'Detrusor muscle'});
@@ -2121,7 +2195,7 @@ function buildCoronal(){
   const urL=NEW(tubeOrg('Ureter',ST([[67,752],[61,763],[55,782],[47,808],[36,834],[25,858],[15,871]],1.3,4,true),'uro',Object.assign({join:[kL.pel],seed:943},uP)));
   // The great vessels and their branches. Arteries lie in front of veins except where the left renal vein crosses the aorta; the left common
   // iliac vein passes behind the right common iliac artery; in the thigh the vein is medial to the artery.
-  const seg=(a,b,c)=>(X,Y)=>Y<850?a:Y<902?b:c,V=(n,pts,R,w,art,ex)=>NEW(add(n,ST(pts,R,4,true),w/1000,vessel,Object.assign({w,art},ex||{})));
+  const seg=(a,b,c)=>(X,Y)=>Y<850?a:Y<902?b:c;
   const lrv=V('Renal vein',[[58,744],[34,745],[8,745],[-10,746]],[3.6,3.8,4,4.2],400,false);
   const lra=V('Renal artery',[[14,739],[38,738],[59,736]],2.6,600,true);
   const iaN=seg('Common iliac artery','External iliac artery','Femoral artery'),ivN=seg('Common iliac vein','External iliac vein','Femoral vein');
@@ -2174,6 +2248,9 @@ function spineTable(L){
   const put=(name,h,hd,A,sp,sl,st,cw,fused)=>{v.push({name,s0:s,h,hd,A,sp,sl,st,cw,fused:!!fused});s+=h+hd};
   // Sizes in mm, growing steadily down the column with no jump between regions: body height, disc height, front-to-back depth of the body,
   // spinous process length, its slope and its thickness, and half the width of the canal.
+  // The atlas has no body and no disc: its level is held by the dens of C2. It is given in mm as built, outside the scaling below, so that
+  // every vertebra beneath it stays exactly where it was before the atlas was added.
+  const C1H=17.0000177;put('C1',C1H,0,19.3,0,0,0,7.8);
   put('C2',20,4.5,15.5,17,0.25,9,7.8);
   const csp=[15,15,16,20,27],csl=[0.3,0.3,0.3,0.28,0.2];
   for(let i=3;i<=7;i++){const t=(i-3)/4;put('C'+i,13.5+1.5*t,4.5,15.5+2*t,csp[i-3],csl[i-3],8,7.8)}
@@ -2182,13 +2259,14 @@ function spineTable(L){
   const sh=[28,24,20,18,16],sA=[30,26,22,18,14];
   for(let i=1;i<=5;i++)put('S'+i,sh[i-1],i<5?1.2:2,sA[i-1],9,0.1,sh[i-1]*0.9,5.5-0.5*i,true);
   put('Coccyx',26,0,9,0,0,0,2.5,true);
-  const f=(L-1)/s;
-  for(let i=0;i<v.length;i++){const c=v[i];c.s0*=f;c.h*=f;c.hd*=f;
+  const f=(L-1-C1H)/(s-C1H);
+  for(let i=0;i<v.length;i++){const c=v[i];if(i>0){c.s0=C1H+(c.s0-C1H)*f;c.h*=f;c.hd*=f}
     c.disc=c.fused?'Sacrum and coccyx':c.name+'–'+v[i+1].name+' intervertebral disc';
     c.spMax=mx(c.sp,i>0?v[i-1].sp:0);c.sc=c.s0+c.h/2}
   const idx=new Uint8Array(Math.ceil(L*2)+4);let k=0;
   for(let i=0;i<idx.length;i++){const ss=i/2;while(k<v.length-1&&v[k+1].s0<=ss)k++;idx[i]=k}
-  return {v,idx,at:ss=>v[idx[Math.max(0,Math.min(idx.length-1,(ss*2)|0))]]};
+  v[0].spMax=v[1].spMax;
+  return {v,idx,c1:C1H,at:ss=>v[idx[Math.max(0,Math.min(idx.length-1,(ss*2)|0))]]};
 }
 function buildSagittal(){
   ORG=[];$N[51]=0;
@@ -2246,7 +2324,7 @@ function buildSagittal(){
   add('Fourth ventricle',EL(24,130,2.3,7,-0.1,2),0.012,ventricle);
   add('Corpus callosum',ST([[-28,74],[-38,67],[-36,55],[-20,47],[4,44],[24,48],[34,58]],[2.2,3.2,3.5,3,3,3.5,5],2),0,(x,y,px)=>{whiteM(x,y,px);$N[4]+=0.2*(1+0.3*(vnoise(x/60,y/7,582)-0.5)*det(px,2,14));if(gLab==='White matter')gLab='Commissural fibres'});
   add('Thalamus',EL(4,70,13,9,0,2),0,(x,y,px)=>{cortexG(x,y,px,1200);if(gLab==='Cerebral cortex')gLab='Thalamic nucleus'});
-  add('Brainstem',SP([[-3,97],[-2,108],[-4,118],[-3,131],[2,143],[8,157],[12,174],[20,174],[20,160],[20,146],[21,134],[21,124],[20,112],[14,101],[6,95]],2),0,brainstem);
+  add('Brainstem',SP([[-3,97],[-2,108],[-4,118],[-3,131],[2,143],[8.4,152],[10.6,158.5],[20.6,158.5],[20,146],[21,134],[21,124],[20,112],[14,101],[6,95]],2),0,brainstem);
   add('Cerebellum',EL(49,134,24,19,0.1,2),0,cerebellum,{cx:27,cy:131,sg:1});
   const cer=SP([[0,13],[-36,21],[-63,46],[-76,76],[-71,92],[-48,97],[-24,102],[-14,104],[-6,102],[4,104],[12,106],[22,112],[46,109],[68,113],[77,90],[70,48],[44,21]],20,true,0.7);
   add('Cerebrum',cer,0,cerebrum,{sP:cer.L/Math.round(cer.L/13)});
@@ -2270,26 +2348,30 @@ function buildSagittal(){
   NEW(B('Sphenoid bone',EL(-19,117.8,10,6.5,0.15,3),1.2,0.5));   // its body holds the sphenoid sinus and, on top, the sella with the pituitary
 
   // ---- vertebral column, spinal cord ----
-  const cc=[[16,172],[16,200],[18,240],[24,285],[40,340],[58,400],[64,460],[60,520],[50,580],[42,640],[38,700],[42,750],[52,790],[64,825],[68,860],[60,890],[48,908],[40,916]];
+  const cc=[[16,155],[16,172],[16,200],[18,240],[24,285],[40,340],[58,400],[64,460],[60,520],[50,580],[42,640],[38,700],[42,750],[52,790],[64,825],[68,860],[60,890],[48,908],[40,916]];
   const cv=mkCurve(crSpline(cc,false,1),52,1),tab=spineTable(cv.L),vi=n=>tab.v.find(c=>c.name===n);
   const sConus=vi('L1').s0+vi('L1').h+3,sDura=vi('S2').s0+vi('S2').h;
   add('Vertebral column',mkShape(strokeP(cc,47,2),2,1.5),0,spine,{cv,tab,sConus,sDura,
-    cordR:s=>{if(s>=sConus)return 0;const r=4.4+1.2*(1-sstep(85,135,s))+0.8*sstep(sConus-95,sConus-60,s);return s>sConus-18?r*(sConus-s)/18:r}}); // cervical and lumbar enlargements ease in and out
-  S.cavS=SP([[0,10],[-38,18],[-66,44],[-79,76],[-74,95],[-50,100],[-24,105],[-13,113],[-11,119],[-4,121],[2,117],[4,111],[4,126],[9,156],[12,172],[28,174],[36,166],[58,153],[76,122],[81,88],[73,46],[46,18]],9);
+    cordR:s=>{if(s>=sConus)return 0;const r=4.4+1.2*(1-sstep(85+tab.c1,135+tab.c1,s))+0.8*sstep(sConus-95,sConus-60,s);return s>sConus-18?r*(sConus-s)/18:r}}); // cervical and lumbar enlargements ease in and out
+  S.cavS=SP([[0,10],[-38,18],[-66,44],[-79,76],[-74,95],[-50,100],[-24,105],[-13,113],[-11,119],[-4,121],[2,117],[4,111],[4,126],[7.5,148],[8.8,155.5],[24.6,156],[36,157.5],[58,152.5],[76,122],[81,88],[73,46],[46,18]],9);
   add('Skull',S.cavS,7.4,skullFn);
 
   // ---- thorax ----
   B('Manubrium',ST([[-40,320],[-52,358]],5.5,2),0.8,0.9);
   B('Sternum',ST([[-55,366],[-66,420],[-72,468]],5,2),0.8,0.9);
   C('Xiphoid process',EL(-74,482,2.4,8,0.1,1.5));
-  add('Ascending aorta',ST([[-37,436],[-41,398],[-41,372]],[9.5,10,9.5],3,true),1.8,vessel,{w:1800,art:true});
+  const aoA=add('Ascending aorta',ST([[-37,436],[-41,398],[-41,372]],[9.5,10,9.5],3,true),1.8,vessel,{w:1800,art:true});
+  // The arch runs back over the root of the lung to become the descending aorta. It passes to the left of the trachea and the oesophagus, which lie in the
+  // midline and so are drawn in front of it.
+  const dAo=(i)=>{const s0=vi('T5').s0,s1=vi('L4').s0+vi('L4').h,s=s0+(s1-s0)*i/11,c=tab.at(s),r=9.5-2*i/11;return [curvePt(cv,s,-(c.cw+0.8+c.A+1.6+2+r)),r]};
+  const aoR=NEW(add('Aortic arch',ST([[-41,374],[-39.5,358],[-31,349],[-14,346],[-1,350],[7,361],dAo(0)[0]],9.5,3,true),1.8,vessel,{w:1800,art:true}));
   add('Right ventricle',EL(-52,458,8.5,26,0.1,2),0.05,chamber);
   add('Left ventricle',EL(-30,474,9,21,-0.1,2),0.05,chamber);
   add('Left atrium',EL(-19,423,5.5,16,0,2),0.05,chamber);
   add('Heart',SP([[-58,392],[-36,381],[-16,388],[-11,412],[-11.5,455],[-18,498],[-42,512],[-63,504],[-69,470],[-67,425]],4),0,heart);
   {const pts=[],rad=[],s0=vi('T5').s0,s1=vi('L4').s0+vi('L4').h;
     for(let i=0;i<=11;i++){const s=s0+(s1-s0)*i/11,c=tab.at(s),r=9.5-2*i/11;pts.push(curvePt(cv,s,-(c.cw+0.8+c.A+1.6+2+r)));rad.push(r)}
-    add('Descending aorta',ST(pts,rad,3,true),1.5,vessel,{w:1500,art:true});}
+    const aoD=add('Descending aorta',ST(pts,rad,3,true),1.5,vessel,{w:1500,art:true});aoR.join=[aoA.sh,aoD.sh];aoA.join=[aoR.sh];aoD.join=[aoR.sh];}
   add('Diaphragm',ST([[-73,494],[-56,512],[-30,516],[-14,528],[-6,548],[0,575],[4,600]],2,2),0,hmus);
 
   // ---- abdomen ----
@@ -2723,6 +2805,8 @@ const STOPS=[
  {t:'Purkinje cells',s:'Between molecular and granular layers',x:36,y:120,w:210,find:'Purkinje cell',r:1.5,step:9,px:2},
  {t:'Cerebral cortex',s:'Pyramidal neurons and glia',x:40.5,y:24,w:420},
  {t:'Parotid gland',s:'Serous acini, striated ducts',x:48,y:178,w:700},
+ {t:'Larynx',s:'Vestibular folds, ventricles, vocal folds',x:0,y:238,w:50000},
+ {t:'Vocal fold',s:"Squamous epithelium, Reinke's space, ligament, vocalis",x:2.3,y:238.3,w:3400},
  {t:'Trachea',s:'Cartilage ring, glands, cilia',x:8.9,y:300,w:2600},
  {t:'Respiratory epithelium',s:'Pseudostratified, ciliated',x:8.53,y:300,w:150},
  {t:'Lung',s:'Alveoli and a bronchiole',x:-90,y:430,w:2600,find:'Bronchiole lumen',r:8,step:110,px:20},
@@ -2739,6 +2823,7 @@ const STOPS=[
  {t:'Small intestine',s:'Villi and crypts',x:39.4,y:807.8,w:1500,find:'Crypt of Lieberkühn',r:2,step:30,px:3},
  {t:'Paneth cells',s:'At the crypt base',x:39.49,y:807.81,w:210,find:'Paneth cell',r:0.4,step:5,px:1},
  {t:'Colon',s:'Crypts full of goblet cells',x:-114.8,y:760,w:900,find:'Goblet cell',r:1.6,step:25,px:2},
+ {t:'Appendix',s:'Lymphoid follicles fill the wall',x:-97.2,y:845,w:7500},
  {t:'Urinary bladder',s:'Urothelium, umbrella cells',x:14.77,y:880,w:300,find:'Umbrella cell',r:1.5,step:10,px:1},
  {t:'Uterus',s:'Endometrium and myometrium',x:0,y:838,w:56000,sex:0},
  {t:'Endometrium',s:'Proliferative glands and stroma',x:3.8,y:840,w:800,sex:0},
@@ -2761,6 +2846,7 @@ const STOPS=[
  {t:'Incisors',s:'Dentin, pulp, periodontal ligament',x:-88,y:173,w:44000,pl:1},
  {t:'Tongue',s:'Muscle in three planes, lingual glands',x:-55,y:195,w:6000,pl:1},
  {t:'Trachea and esophagus',s:'Cartilage rings in front, a squamous tube behind',x:-20,y:300,w:44000,pl:1},
+ {t:'Atlas and dens',s:'The dens of C2 against the anterior arch of C1',x:7,y:167,w:44000,pl:1},
  {t:'Spinal cord',s:'Motor neurons in the grey matter',x:17.5,y:230,w:1400,pl:1,find:'Motor neuron',r:3,step:30,px:4},
  {t:'Lumbar spine',s:'Vertebrae, discs, cauda equina',x:24,y:690,w:125000,pl:1},
  {t:'Intervertebral disc',s:'Annulus fibrosus around the nucleus pulposus',x:12,y:699.5,w:44000,pl:1},

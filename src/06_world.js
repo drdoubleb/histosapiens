@@ -27,11 +27,28 @@ function buildCoronal(){
     [64,1640],[66,1560],[64,1460],[62,1360],[56,1280],[52,1220],[46,1130],[38,1030],[27,953],[0,926]];
   S.body=mkShape(crSpline(mirrorHalf(half),true,2),22,2,true);
   const both=f=>{f(1);f(-1)};
+  const V=(n,pts,R,w,art,ex)=>NEW(add(n,ST(pts,R,4,true),w/1000,vessel,Object.assign({w,art},ex||{})));   // a vessel added in a later pass
   const sgn=(pts,s)=>s<0?flipX(pts):pts;
 
   // ---- airway, thyroid, neck vessels ----
   S.trachea=SP([[0,227],[7.5,229],[8.5,245],[8.5,300],[9,338],[17,352],[38,377],[47,391],[42,397],[31,389],[12,368],[0,361],[-11,367],[-27,384],[-35,392],[-40,387],[-32,372],[-16,352],[-9,338],[-8.5,300],[-8.5,245],[-7.5,229]],4,true);
-  tubeOrg('Trachea and bronchi',S.trachea,'resp',{muc:mucResp,tm:250,tsm:1500,tmp:0,tad:500,cut:14,mH:0.5,mE:0.5,axial:true,sero:false});
+  // Larynx, cut coronally: the vestibule narrows to the vestibular (false) folds, the ventricle runs out sideways beneath them, and below it
+  // the vocal folds almost meet. Their epithelium is squamous, over Reinke's space, the vocal ligament and the vocalis muscle; everywhere
+  // else the lining is respiratory, with glands. It opens below into the trachea, whose own shape is unchanged and simply gives way above.
+  const lxGl=(x,y,px)=>{if(glands(x,y,px,0.5))return true;gLab='Lamina propria';fibro(x,y,px,0.42,601);return true};
+  const rVe={name:'Larynx · vestibule',muc:mucResp,tm:250,tsm:2400,tmp:0,tad:400,cut:14,mH:0.5,mE:0.5,sub:lxGl};
+  const rIn={name:'Larynx · infraglottic',muc:mucResp,tm:250,tsm:1800,tmp:0,tad:400,cut:14,mH:0.5,mE:0.5,sub:lxGl};
+  const rVo={name:'Vocal fold',muc:mucEso,tm:260,tsm:1300,tmp:4800,tad:300,cut:14,mH:0.45,mE:0.5,
+    sub:(x,y,px,zs,t)=>{if(zs<t*0.55){gLab="Reinke's space";oE+=0.2+0.06*vnoise(x/60,y/60,602);cellsN(x,y,px,30,0.25,2.3,1.8,0.2,603)}else{gLab='Vocal ligament';fibro(x,y,px,0.78,604)}return true},
+    wf:(x,y,px)=>{muscleX(x,y,px);gLab='Vocalis muscle'}};
+  const lxH=[[0,215],[5.5,215.8],[8.3,219],[8.8,224],[7.6,228.5],[4.6,231.9],[3.3,233.1],[3.3,234.1],[4.2,234.7],[7.6,234.7],[8.1,235.6],[7.6,236.4],[3.6,236.6],[1.6,237.2],[1.3,238.3],[1.9,240],[4.2,245],[7.2,251.5],[8.5,256],[8.5,260.5],[0,260.5]];
+  const lxS=mkShape(crSpline(mirrorHalf(lxH),true,0.35),7.5,0.2,true);
+  both(s=>NEW(add('Thyroid cartilage',ST(sgn([[14.8,222.5],[15.6,235.5],[15.2,246.5]],s),1.3,2),0,(x,y,px,d)=>{cartilage(x,y,px,-d*1000)})));
+  both(s=>NEW(add('Cricoid cartilage',EL(s*11.5,251.5,1.3,3.2,0,2),0,(x,y,px,d)=>{cartilage(x,y,px,-d*1000)})));
+  const lx=NEW(tubeOrg('Larynx',lxS,'gi',{arcs:[{l0:0,r:rVe},{l0:20.7,r:rVo},{l0:27.5,r:rIn}],cv:mkCurve(crSpline([[0,215],[0,238],[0,262]],false,1),14,0.4),blend:1.2,wob:0.5,
+    ext:6.7,tm:260,tsm:1300,tmp:4800,tad:300,sero:false,seed:946,join:[mkShape([-8.5,256.3,8.5,256.3,8.5,264,-8.5,264],2,0.25)]}));   // (it joins the lumen of the trachea just below it)
+  const lxEnv={sh:mkShape([-12.5,211,12.5,211,12.5,257,-12.5,257],2,0.5),ext:0};
+  tubeOrg('Trachea and bronchi',S.trachea,'resp',{under:[lxEnv],join:[lxS],muc:mucResp,tm:250,tsm:1500,tmp:0,tad:500,cut:14,mH:0.5,mE:0.5,axial:true,sero:false});
   both(s=>add('Thyroid',SP(sgn([[12.2,252],[19,245],[28,251],[32.5,270],[29,290],[20,299],[13,292],[12,272]],s),2),0,thyroid));
   both(s=>add('Parathyroid gland',EL(s*26,303.5,2.4,3.4,s*0.3,2),0,parathyroid));
   both(s=>add('Common carotid artery',ST(sgn([[40,232],[41,262],[39,289]],s),3.3,3,true),0,vessel,{w:1000,art:true}));
@@ -39,16 +56,33 @@ function buildCoronal(){
   for(const o of ORG)if(o.fn===vessel)o.ext=o.w/1000;
 
   // ---- heart and great vessels ----
-  add('Aorta',ST([[6,410],[3,380],[9,356],[22,349],[32,360],[33,392]],11.5,4,true),1.8,vessel,{w:1800,art:true});
-  add('Left ventricle',EL(46,478,20,37,-0.4,2),0.05,chamber);
-  add('Right ventricle',EL(-14,484,16,31,0.15,2),0.05,chamber);
-  add('Right atrium',EL(-22,426,12,15,0,2),0.05,chamber);
-  add('Left atrium',EL(28,418,13,11,0,2),0.05,chamber);
+  // Drawn as the heart is seen from the front. The pulmonary trunk leaves the right ventricle in front of the root of the aorta and divides beneath
+  // the arch: the left pulmonary artery arches over the left main bronchus, the right passes behind the ascending aorta and the superior vena cava.
+  // The aorta leaves the left ventricle behind the trunk, and its arch ends behind the left main bronchus. Bronchi are drawn in front of vessels.
+  const pt=V('Pulmonary trunk',[[-8,464],[-1,446],[7,426],[14,408],[18,396],[27,386],[39,382],[51,380],[62,383]],[9,10.5,10.5,10,8.5,6.5,5.5,5,4.5],1000,true,
+    {nameAt:(X,Y)=>X>23&&Y<395?'Left pulmonary artery':'Pulmonary trunk'});
+  const aoT=add('Aorta',ST([[32,448],[19,436],[8,414],[3,382],[9,356],[22,349],[32,360],[33,378]],[8.5,9.5,11,11.5,11.5,11.5,11.5,11],4,true),1.8,vessel,{w:1800,art:true});
+  const svc=V('Superior vena cava',[[-19.5,318],[-19.5,360],[-20,395],[-21,416]],6.2,600,false);
+  const rpa=V('Right pulmonary artery',[[18,397],[2,398],[-14,399],[-28,400],[-37,402],[-47,406]],[6.5,6,5.5,5.5,5,4.5],800,true);
+  const lpv=V('Pulmonary vein',[[72,413],[60,417],[47,422]],[3.5,4,4.5],400,false);
+  const cLV=add('Left ventricle',EL(46,478,20,37,-0.4,2),0.05,chamber),cRV=add('Right ventricle',EL(-14,484,16,31,0.15,2),0.05,chamber);
+  const cRA=add('Right atrium',EL(-22,426,12,15,0,2),0.05,chamber),cLA=add('Left atrium',EL(39.5,423,11.5,10,0,2),0.05,chamber);
+  pt.join=[cRV.sh,rpa.sh];rpa.join=[pt.sh];aoT.join=[cLV.sh];svc.join=[cRA.sh];lpv.join=[cLA.sh];
   add('Heart',SP([[-6,392],[18,388],[42,398],[62,420],[77,455],[84,492],[80,520],[63,533],[30,537],[-5,534],[-29,521],[-39,492],[-38,452],[-30,416]],4),0,heart);
+  V('Pulmonary vein',[[-52,424],[-42,425],[-30,427]],[3.5,4,4.5],400,false);   // the right pulmonary veins reach the left atrium behind the right atrium
+  // hilar lymph nodes, with carbon in their sinuses
+  const hilar=(x,y,px,d,o)=>{lymphNode(x,y,px,d,o);const md=gLab==='Medullary sinus'||gLab==='Medullary cord';if(md||gLab==='Paracortex'){
+    const k=sstep(md?0.5:0.66,md?0.62:0.76,vnoise(x/90,y/90,621));if(k>0)oK+=k*2.4*sstep(0.42,0.62,vnoise(x/3.4,y/3.4,622))}};
+  NEW(add('Hilar lymph node',EL(-46.5,393,2.6,3.2,0.2,2),0,hilar));NEW(add('Hilar lymph node',EL(55.5,392.5,2.6,3.2,-0.2,2),0,hilar));
 
   // ---- lungs, diaphragm ----
-  add('Left lung',SP([[44,312],[72,314],[106,330],[131,364],[139,430],[138,500],[135,558],[112,551],[97,544],[93,515],[89,470],[76,428],[56,402],[49,380],[48,345]],2),0,lung);
-  add('Right lung',SP([[-44,312],[-72,314],[-106,330],[-131,364],[-139,430],[-138,500],[-135,558],[-110,550],[-70,541],[-44,537],[-43,500],[-44,455],[-39,418],[-28,394],[-16,368],[-15,336]],2),0,lung);
+  // Fissures as they lie a little in front of the hila: on the right the horizontal fissure runs out from the hilum and the oblique fissure runs
+  // down and medially from where it ends, with the middle lobe between them; on the left the oblique fissure alone.
+  const FIS=pts=>mkCurve(crSpline(pts,false,0.5),1.5,0.25);
+  add('Left lung',SP([[44,312],[72,314],[106,330],[131,364],[139,430],[138,500],[135,558],[112,551],[97,544],[93,515],[89,470],[76,428],[56,402],[49,380],[48,345]],2),0,lung,
+    {fis:[FIS([[145,414],[136,440],[124,492],[108,538],[102,556]])]});
+  add('Right lung',SP([[-45,312],[-72,314],[-106,330],[-131,364],[-139,430],[-138,500],[-135,558],[-110,550],[-70,541],[-44,537],[-43,500],[-44,455],[-39,418],[-34,396],[-30,370],[-29,338]],2),0,lung,
+    {fis:[FIS([[-57,411],[-80,410],[-112,408],[-145,407]]),FIS([[-145,411],[-128,438],[-98,490],[-68,530],[-54,548]])]});
   add('Diaphragm',ST([[-137,566],[-100,556],[-55,547],[0,543.5],[40,545],[90,553],[137,566]],2,2),0,(x,y,px)=>{muscle(x,y,px,1,0)});
 
   // ---- skeleton ----
@@ -88,7 +122,7 @@ function buildCoronal(){
   tubeOrg('Stomach',S.stomach,'gi',{join:[duo.sh],muc:mucStomach,tm:1000,tsm:900,tmp:2600,tad:300,fA:2200,fP:9000,cut:40,mH:0.32,mE:0.62,
     alt:(X,Y)=>sstep(1,3,(X-47.5)*-0.592+(Y-576)*-0.806),altMuc:mucEso,altName:'Esophagus'});
   const loops=[[-36,772,10,9,0],[-6,766,11,9,0.5],[24,774,10,10,0],                    // (placed to leave the ureters a clear run down to the bladder)
-    [-98,827,9.5,9,0],[-72,800,15,9,-0.25],[-30,802,10.5,9.5,0],[30,804,11,9,0.3],[60,826,10,9.5,0],[92,836,10,9,0],
+    [-66,864,9.5,9,0],[-72,800,15,9,-0.25],[-30,802,10.5,9.5,0],[30,804,11,9,0.3],[60,826,10,9.5,0],[92,836,10,9,0],
     [-80,838,10,9,0],[-57,836,11,9.5,0.4],[-16,830,10,9,0],[16,834,11,9,0],[-44,862,10,8.5,0]];
   // pelvic organs that depend on sex (0 female, 1 male); four bowel loops give way to the uterus and adnexa
   tubeOrg('Uterus',mkShape(crSpline([[-8.5,829],[0,828],[8.5,829],[2,840],[0.9,848],[-0.9,848],[-2,840]],true,0.4),15.5,0.25,true),'gi',{muc:mucEndo,tm:3600,tsm:0,tmp:10500,tad:300,cut:60,mH:0.55,mE:0.32,lace:'Myometrium',sex:0});
@@ -101,7 +135,13 @@ function buildCoronal(){
   const maleOnly=l=>(l[0]===-16&&l[1]===830)||(l[0]===16&&l[1]===834)||(l[0]===-57&&l[1]===836)||(l[0]===-44&&l[1]===862);
   for(const l of loops){const p={muc:mucSmall,tm:300,vil:680,fA:1700,fP:6500,cut:30,mH:0.42,mE:0.42};if(maleOnly(l))p.sex=1;tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],l[4],3.5,true),'gi',p)}
   const colon={muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:2400,fP:14000,cut:26,mH:0.45,mE:0.4,axial:true};
-  tubeOrg('Ascending colon',ST([[-124,716],[-125,760],[-123,800]],10,4.5,true),'gi',colon);
+  // The ascending colon ends below in the caecum, from whose inner side the appendix hangs: a narrow tube with a wall full of lymphoid follicles.
+  const apx=NEW(tubeOrg('Appendix',ST([[-116,826],[-106,834],[-97,846],[-94.5,860]],0.9,3.5,true),'gi',
+    {muc:mucColon,tm:420,tsm:950,tmp:550,tad:160,fA:0,cut:26,mH:0.5,mE:0.4,axial:true,seed:947,
+     sub:(x,y,px)=>{voroB(x,y,820,0.7,611);const r=vF,inr=cellInr(vI,vJ,820,0.7,611);tubeDepth(tbO,x-vDx,y-vDy,tbFA);   // a follicle is as large as its own centre's place in the submucosa allows
+       const R=mn(inr-30,tdGm-tbTm-12,tbEnd-tdG-12);if(R<110||r>R)return false;follicle(x,y,px,r,R,R>170);return true}}));
+  const asc=tubeOrg('Ascending colon',ST([[-124,716],[-125,760],[-123,800],[-122,823]],[10,10,10.3,11.5],4.5,true),'gi',Object.assign({join:[apx.sh]},colon));
+  apx.join=[asc.sh];{const f=asc.fn;asc.fn=(x,y,px,d,o)=>{const r=f(x,y,px,d,o);if(y>803000&&gOrg===o.name)gOrg='Caecum';return r}}   // below the ileocaecal level it is the caecum
   tubeOrg('Descending colon',ST([[126,690],[127,760],[125,815]],9.5,4.5,true),'gi',colon);
   tubeOrg('Sigmoid colon',EL(58,862,13,10,0.4,4.5,true),'gi',Object.assign({},colon,{axial:false}));
   tubeOrg('Urinary bladder',EL(0,880,16,11,0,7,true),'uro',{muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.3,mE:0.45,sero:false,lace:'Detrusor muscle'});
@@ -113,7 +153,7 @@ function buildCoronal(){
   const urL=NEW(tubeOrg('Ureter',ST([[67,752],[61,763],[55,782],[47,808],[36,834],[25,858],[15,871]],1.3,4,true),'uro',Object.assign({join:[kL.pel],seed:943},uP)));
   // The great vessels and their branches. Arteries lie in front of veins except where the left renal vein crosses the aorta; the left common
   // iliac vein passes behind the right common iliac artery; in the thigh the vein is medial to the artery.
-  const seg=(a,b,c)=>(X,Y)=>Y<850?a:Y<902?b:c,V=(n,pts,R,w,art,ex)=>NEW(add(n,ST(pts,R,4,true),w/1000,vessel,Object.assign({w,art},ex||{})));
+  const seg=(a,b,c)=>(X,Y)=>Y<850?a:Y<902?b:c;
   const lrv=V('Renal vein',[[58,744],[34,745],[8,745],[-10,746]],[3.6,3.8,4,4.2],400,false);
   const lra=V('Renal artery',[[14,739],[38,738],[59,736]],2.6,600,true);
   const iaN=seg('Common iliac artery','External iliac artery','Femoral artery'),ivN=seg('Common iliac vein','External iliac vein','Femoral vein');
