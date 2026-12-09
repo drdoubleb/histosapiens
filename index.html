@@ -2300,10 +2300,13 @@ let eng=null;
 if(small())document.body.classList.add('bare');
 
 // ---------- tiles ----------
-const cache=new Map(),inflight=new Set();let computed=0,MAXT=420;
+// Tiles are kept in order of last use. When there are more than MAXT, the least recently used are discarded, but never one of the three coarsest
+// levels (always on hand as a last resort, and not counted) and never one the current plan asks for or the current picture is drawn from.
+const cache=new Map(),inflight=new Set();let computed=0,MAXT=420,nPin=0,keep=new Set();
+const pinned=k=>k.charCodeAt(1)===47&&k.charCodeAt(0)<51;   // levels 0 to 2
 function tkey(L,tx,ty,sx=sex,pl=plane){return L+'/'+tx+'/'+ty+'/'+sx+'/'+pl}
-function put(key,bmp){cache.set(key,bmp);computed+=TILE*TILE;
-  if(cache.size>MAXT){for(const [k,v] of cache){if(k.charCodeAt(1)===47&&k.charCodeAt(0)<51)continue;cache.delete(k);if(v.close)v.close();if(cache.size<=MAXT-40)break}}
+function put(key,bmp){inflight.delete(key);if(pinned(key)&&!cache.has(key))nPin++;cache.set(key,bmp);computed+=TILE*TILE;
+  if(cache.size-nPin>MAXT)for(const [k,v] of cache){if(pinned(k)||keep.has(k))continue;cache.delete(k);if(v.close)v.close();if(cache.size-nPin<=MAXT-40)break}
   dirty=true}
 function touch(key){const v=cache.get(key);if(v){cache.delete(key);cache.set(key,v)}return v}
 
@@ -2311,7 +2314,7 @@ function touch(key){const v=cache.get(key);if(v){cache.delete(key);cache.set(key
 // picture). The page's own thread never builds the anatomy, so it never stalls; it only falls back to doing so where workers cannot be started.
 const workers=[],pins=[];let wanted=[],askN=0;const asks=new Map();
 function tileJob(key){const p=key.split('/'),L=+p[0],px=P0/Math.pow(2,L);return {key,x0:+p[1]*TILE*px,y0:+p[2]*TILE*px,px,n:TILE,sex:+p[3],plane:+p[4]}}
-function onTile(key,buf){inflight.delete(key);
+function onTile(key,buf){   // the tile stays marked as in progress until its bitmap is in the cache, or a redraw in between would ask for it again
   const img=new ImageData(new Uint8ClampedArray(buf),TILE,TILE);
   if(window.createImageBitmap)createImageBitmap(img).then(b=>put(key,b),()=>fallbackPut(key,img));else fallbackPut(key,img);
 }
@@ -2376,7 +2379,7 @@ function pump(){
 function setPins(){pins.length=0;for(let L=0;L<=2;L++){const tw=TILE*P0/Math.pow(2,L);for(let ty=Math.floor(SL.y0*1000/tw);ty*tw<SL.y1*1000;ty++)for(let tx=Math.floor(SL.x0*1000/tw);tx*tw<SL.x1*1000;tx++)pins.push(tkey(L,tx,ty))}}
 
 // ---------- drawing ----------
-let dirty=true,flight=null,dest=null;
+let dirty=true,flight=null,dest=null,standIn=0;
 // the level whose tile pixels are between about 0.66 and 1.32 screen pixels
 function levelFor(sd,bias){const e=Math.log2(P0/sd);return Math.max(0,Math.min(LMAX,Math.floor(e+0.6)-bias))}
 function tilesFor(v,L,out,pri,pad,sx=sex,pl=plane){
@@ -2388,9 +2391,10 @@ function tilesFor(v,L,out,pri,pad,sx=sex,pl=plane){
 // a view's coarse cover: tiles two levels down, a sixteenth of the work, shown enlarged until the real ones arrive (levels 0-2 are always there)
 function cover(v,L,out,pri,sx,pl){if(L>=5)tilesFor(v,L-2,out,pri,0,sx,pl)}
 const scaled=(v,f)=>({x:v.x,y:v.y,s:v.s*f});
+let draws=0;
 function draw(){
-  dirty=false;
-  const sd=view.s/dpr,cw=cv.width,ch=cv.height;
+  dirty=false;draws++;
+  const sd=view.s/dpr,cw=cv.width,ch=cv.height,now=performance.now();
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#141219';ctx.fillRect(0,0,cw,ch);
   const X=mm=>(mm*1000-view.x)/sd+cw/2,Y=mm=>(mm*1000-view.y)/sd+ch/2;
   const sx0=X(SL.x0),sy0=Y(SL.y0),sx1=X(SL.x1),sy1=Y(SL.y1),rad=Math.min(14000/sd,(sx1-sx0)/2);
@@ -2404,6 +2408,7 @@ function draw(){
   // in flight, one level coarser than the view needs (a quarter of the tiles); the destination's own tiles are computed meanwhile
   const L=levelFor(sd,flight?1:0),pxL=P0/Math.pow(2,L),ts=TILE*pxL/sd,list=[],coarse=new Set(),ox=cw/2-view.x/sd,oy=ch/2-view.y/sd;
   tilesFor(view,L,list,0,0);
+  const used=new Set(),use=k=>{const v=touch(k);if(v)used.add(k);return v};   // stand-in tiles this picture is drawn from
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   for(const t of list){
     const tx=t[2],ty=t[3],dx0=Math.round(tx*ts+ox),dy0=Math.round(ty*ts+oy),dx1=Math.round((tx+1)*ts+ox),dy1=Math.round((ty+1)*ts+oy);
@@ -2411,20 +2416,20 @@ function draw(){
     if(bmp){ctx.drawImage(bmp,dx0,dy0,dx1-dx0,dy1-dy0);continue}
     // not computed yet: the nearest coarser tile goes underneath...
     let near=99;
-    for(let a=1;a<=L;a++){const f=Math.pow(2,a),ax=Math.floor(tx/f),ay=Math.floor(ty/f),anc=touch(tkey(L-a,ax,ay));
+    for(let a=1;a<=L;a++){const f=Math.pow(2,a),ax=Math.floor(tx/f),ay=Math.floor(ty/f),anc=use(tkey(L-a,ax,ay));
       if(anc){const sz=TILE/f;ctx.drawImage(anc,(tx-ax*f)*sz,(ty-ay*f)*sz,sz,sz,dx0,dy0,dx1-dx0,dy1-dy0);near=a;break}}
     if(near>2&&L>=3)coarse.add(tkey(L-2,Math.floor(tx/4),Math.floor(ty/4)));   // nothing reasonably close: ask for a 4x coarser tile first, which covers sixteen of these at once
-    if(near>2){const o=cache.get(tkey(L,tx,ty,1-sex));if(o)ctx.drawImage(o,dx0,dy0,dx1-dx0,dy1-dy0)}   // just after changing the anatomy: the other one's tile stands in (most of the body is the same)
+    if(near>2&&now<standIn){const o=use(tkey(L,tx,ty,1-sex));if(o)ctx.drawImage(o,dx0,dy0,dx1-dx0,dy1-dy0)}   // just after changing the anatomy: the other one's tile stands in (most of the body is the same)
     // ...and any finer tiles that are already computed go on top (after zooming out, that is what was on screen a moment ago)
-    if(L<LMAX)for(let c=0;c<4;c++){const cx=tx*2+(c&1),cy=ty*2+(c>>1),h=ts/2,cb=touch(tkey(L+1,cx,cy));
+    if(L<LMAX)for(let c=0;c<4;c++){const cx=tx*2+(c&1),cy=ty*2+(c>>1),h=ts/2,cb=use(tkey(L+1,cx,cy));
       if(cb){const ex=Math.round(cx*h+ox),ey=Math.round(cy*h+oy);ctx.drawImage(cb,ex,ey,Math.round((cx+1)*h+ox)-ex,Math.round((cy+1)*h+oy)-ey);continue}
-      if(L+2<=LMAX)for(let g=0;g<4;g++){const gx=cx*2+(g&1),gy=cy*2+(g>>1),q=ts/4,gb=touch(tkey(L+2,gx,gy));
+      if(L+2<=LMAX)for(let g=0;g<4;g++){const gx=cx*2+(g&1),gy=cy*2+(g>>1),q=ts/4,gb=use(tkey(L+2,gx,gy));
         if(gb){const fx=Math.round(gx*q+ox),fy=Math.round(gy*q+oy);ctx.drawImage(gb,fx,fy,Math.round((gx+1)*q+ox)-fx,Math.round((gy+1)*q+oy)-fy)}}}
   }
   ctx.restore();
   drawLabel(X,Y,sd);
   // ---- what to compute next, most urgent first ----
-  const q=[],now=performance.now();
+  const q=[];
   for(const k of coarse)q.push([k,-1e5]);
   for(const t of list)q.push(t);
   if(flight){
@@ -2441,16 +2446,19 @@ function draw(){
       // always something no more than 4x enlarged to show (2x where there are workers enough); and a rim just outside the view for panning
       for(let k=2;L-k>=3;k++)tilesFor(scaled(view,Math.pow(2,k-2)),L-k,q,1e5+k*100,0);
       tilesFor(view,L,q,2e5,0.6);
-      if(workers.length>=4)for(let k=2;k<=5&&L-k>=3;k++)tilesFor(scaled(view,Math.pow(2,k-1)),L-k,q,3e5+k*100,0);
+      if(workers.length>=4)for(let k=2;k<=3&&L-k>=3;k++)tilesFor(scaled(view,Math.pow(2,k-1)),L-k,q,3e5+k*100,0);
     }
     if(atStop&&nextUp){ // resting at a tour stop: the next stop, and a coarse cover of the flight to it
       const n=nextUp,Ld=levelFor(n.dest.s/dpr,0),base=playing?1e5:4e5;cover(n.dest,Ld,q,base,n.sex,n.pl);tilesFor(n.dest,Ld,q,base+1e4,0,n.sex,n.pl);
       for(let i=0;i<n.views.length;i++){const v=n.views[i],Lv=levelFor(v.s/dpr,2);if(Lv>=3)tilesFor(v,Lv,q,base+2e4+i*100,0,n.sex,n.pl)}}
   }
   q.sort((a,b)=>a[1]-b[1]);
-  // Everything planned is marked as recently used, so tiles are only ever discarded from outside the plan; the plan is cut where it would not fit.
-  const seen=new Set(),room=MAXT-60;wanted=[];
-  for(const t of q){const k=t[0];if(seen.has(k))continue;if(seen.size>=room)break;seen.add(k);if(cache.has(k))touch(k);else if(!inflight.has(k))wanted.push(k)}
+  // The plan is cut at three quarters of the cache, which leaves the rest for tiles that may be wanted again (the coarse levels that successive
+  // flights share, the view just left). Nothing in the plan, and nothing the picture is drawn from, is ever discarded (see put).
+  const room=Math.round(MAXT*0.75),sel=[];wanted=[];
+  for(const t of q){const k=t[0];if(used.has(k))continue;if(sel.length>=room)break;used.add(k);sel.push(k);if(!cache.has(k)&&!inflight.has(k))wanted.push(k)}
+  for(let i=sel.length-1;i>=0;i--)touch(sel[i]);   // the most urgent end up the most recently used
+  keep=used;
   for(const k of pins)if(!cache.has(k)&&!inflight.has(k))wanted.push(k);
   missing=0;for(const t of list)if(!cache.has(t[0]))missing++;
   pump();
@@ -2514,7 +2522,7 @@ function resize(){nextUp=null;dpr=Math.min(small()?1.5:2,window.devicePixelRatio
 // change the section plane and/or the anatomy; tiles are keyed by both, so those already computed stay available for switching back
 function setMode(nsex,npl){
   nsex=nsex?1:0;npl=npl?1:0;if(nsex===sex&&npl===plane)return;
-  const planeChanged=npl!==plane;sex=nsex;plane=npl;SL=SLS[plane];warmPlane(plane);
+  const planeChanged=npl!==plane;if(!planeChanged)standIn=performance.now()+2500;sex=nsex;plane=npl;SL=SLS[plane];warmPlane(plane);
   setPins();
   document.querySelectorAll('#sexsw button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sex===sex?'true':'false'));
   document.querySelectorAll('#plsw button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.pl===plane?'true':'false'));
@@ -2730,7 +2738,7 @@ setPins();wanted=pins.slice();pump();requestAnimationFrame(loop);
 buildMini();where();setTimeout(locateAll,2500,0);   // the tour's search stops are looked up once the first picture is out of the way
 // the other section plane is made ready when the pointer nears its switch, so the change itself is immediate
 document.querySelectorAll('#plsw button').forEach(b=>{const f=()=>warmPlane(+b.dataset.pl);b.addEventListener('pointerenter',f);b.addEventListener('focus',f)});
-window.histo={workers:()=>workers.filter(w=>!w.dead).length,tiles:()=>cache.size,mode:()=>[sex,plane],pending:()=>missing,queued:()=>wanted.length+inflight.size,flying:()=>!!flight};
+window.histo={workers:()=>workers.filter(w=>!w.dead).length,tiles:()=>cache.size,kept:()=>keep.size,room:()=>[MAXT,nPin],view:()=>[view.x,view.y,view.s],drawn:()=>draws,mode:()=>[sex,plane],pending:()=>missing,queued:()=>wanted.length+inflight.size,flying:()=>!!flight};
 })();
 </script>
 </body>
