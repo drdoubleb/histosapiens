@@ -128,10 +128,29 @@ function buildCoronal(){
   both(s=>B('Carpal bones',EL(s*262,813,16,10,0,3),0.7,0));
   both(s=>{for(let i=0;i<4;i++)B('Metacarpal and phalanges',ST(sgn([[250+i*8.5,829],[248.5+i*10.5,890],[247+i*12,944]],s),3.6,3),1,0)});
   both(s=>B('Ilium',ST(sgn([[146,812],[132,848],[110,876]],s),[5,7,10],4),1.5,0.85));
-  both(s=>BL('Femur',mkShape(strokeP(sgn([[96,896],[110,904],[128,920],[128,952],[120,1050],[108,1160],[101,1215],[100,1232]],s),[21,13,15,15,13.5,14.5,26,33],0,true),8),5,0.3,875,1265));
-  both(s=>add('Knee joint cartilage',EL(s*99,1267,30,4.2,0,2),0,(x,y,px,d)=>{cartilage(x,y,px,-d*1000)}));
-  both(s=>BL('Tibia',mkShape(strokeP(sgn([[96,1298],[97.5,1378],[98,1458],[95,1540],[92,1622]],s),[29,17,13,13,17],0,true),7),4.5,0.1,1269,1639));   // (control points evenly spaced: a short last span made the outline fold on itself)
-  both(s=>BL('Fibula',ST(sgn([[131,1304],[124,1450],[113,1612]],s),[6,5.5,7],4),2,0,1298,1619));
+  // The knee, cut through both condyles of the femur. The shaft of each bone is the stroke it always was. Its end at the knee is an outline of its
+  // own (the two condyles with the notch between them; the plateau of the tibia with its eminence), and shaft and end are drawn as one bone: depth
+  // is reckoned inside the two together, so no line shows where they overlap. Round and between them, the joint (see kneeJoint).
+  both(s=>{
+    const fm=mkShape(strokeP(sgn([[96,896],[110,904],[128,920],[128,952],[120,1050],[108,1160],[101,1215],[100,1232]],s),[21,13,15,15,13.5,14.5,26,33],0,true),8);
+    const fc=SP(sgn([[79,1203],[73,1219],[68,1231],[65.8,1240],[66.2,1249],[66.9,1255.5],[69.5,1259.6],[74.5,1262.4],[81,1263.6],[87.5,1262.5],[91.8,1260],[94,1255.8],[95.3,1252],[97.2,1249.8],[99.5,1249],
+      [101.8,1249.8],[103.7,1252],[105,1255.8],[107.2,1260],[111.5,1262.4],[118,1263.5],[124.5,1262.4],[129.5,1259.6],[132.1,1255.5],[132.9,1249],[133.4,1240],[132,1231],[128,1219],[122,1203],[110,1197],[99.5,1195],[89,1197]],s),8);
+    const tb=mkShape(strokeP(sgn([[96,1298],[97.5,1378],[98,1458],[95,1540],[92,1622]],s),[29,17,13,13,17],0,true),7);   // (control points evenly spaced: a short last span made the outline fold on itself)
+    const tp=SP(sgn([[65.6,1269.1],[72,1268.2],[80,1268.5],[88,1268.2],[92.6,1267.4],[94.8,1264.6],[96.4,1263.2],[98,1264.2],[99.4,1265.2],[100.8,1264.4],[102.3,1263.6],[104,1265],
+      [106.2,1268.2],[111,1269],[118.5,1268.65],[126,1269],[132.2,1269.8],[133.6,1272.5],[132.8,1280],[130,1288],[127,1296],[125.6,1306],[124,1318],[112,1324],[97,1326],[82,1324],[70,1318],[67.6,1306],[66.4,1296],[65.2,1286],[64.6,1276],[64.8,1272]],s),8);
+    const K={s,fm,fc,tb,tp};
+    // inside the femur (mm): the shaft above the level where its end takes over, or the end; and the same for the tibia
+    K.dF=(X,Y)=>mx(mn(-sdf(fm,X,Y),1238-Y),-sdf(fc,X,Y));K.dT=(X,Y)=>mx(mn(-sdf(tb,X,Y),Y-1293),-sdf(tp,X,Y));
+    const kb=(sh,ct,red,y0,y1,fem)=>(x,y,px,d)=>{const X=x/1000,Y=y/1000;let dep=-d,cw=0,np=0;
+      if(fem?Y>1190:Y<1332){dep=fem?K.dF(X,Y):K.dT(X,Y);if(dep<=0)return false;   // (away from the knee the bone is its shaft alone)
+        if(dep<1.2){cw=kneeCart(K,X,Y,fem);np=fem?sstep(1241,1245,Y):sstep(1274,1270,Y)}}   // (cw: under articular cartilage; np: within the joint. Neither surface has a periosteum)
+      const u=(Y-y0)/(y1-y0),m=sstep(0.1,0.3,u)*sstep(0.9,0.7,u);
+      bone(x,y,px,dep+0.07*mx(cw,np),mix(mn(ct,1),ct,m),red,1-0.92*m,dep===-d?sh:null);if(cw>0.5&&gLab==='Cortical bone')gLab='Subchondral bone'};
+    add('Femur',fm,0,kb(fm,5,0.3,875,1265,true));NEW(add('Femur',fc,0,kb(fc,5,0.3,875,1265,true)));
+    add('Tibia',tb,0,kb(tb,4.5,0.1,1269,1639,false));NEW(add('Tibia',tp,0,kb(tp,4.5,0.1,1269,1639,false)));
+    BL('Fibula',ST(sgn([[131,1304],[124,1450],[113,1612]],s),[6,5.5,7],4),2,0,1298,1619);   // (after the tibia as it always was, and before the joint, whose lateral ligament ends on its head)
+    seedOff--;   // (the lens of cartilage that stood for the joint is gone)
+    NEW(add('Knee joint',SP(sgn([[60,1234],[99.5,1232],[139,1234],[141.5,1263],[139,1302],[104,1305],[76,1318],[60,1316],[57.5,1272]],s),3),0,kneeJoint,{K}))});
   both(s=>B('Tarsal bones',EL(s*94,1672,22,26,0,3),1,0));
 
   // ---- abdomen ----
