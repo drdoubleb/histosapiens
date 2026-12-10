@@ -4,8 +4,8 @@
 // of white (tvK) and a name for each. A neuron is classified at its centre, so it is drawn whole or not at all; where grey and white meet they
 // interlock in strands at high power and blend at low power.
 let tvT=0;
-let tvM=0;        // grey: 0 ordinary, 1 motor (large multipolar neurons), 2 small-celled, 3 pigmented
-let tvK=0;        // white: 0 as elsewhere, 1 fibres running across the section, 2 fibres cut across
+let tvM=0;        // grey: 0 ordinary, 1 motor (large multipolar neurons), 2 small-celled, 3 pigmented, 4 large neurons that are not motor
+let tvK=0;        // white: 0 as elsewhere, 1 fibres running across the section, 2 fibres cut across (3: the thicker fibres of a nerve root)
 let tvLg=null;
 let tvLw=null;
 let mnR=0;
@@ -20,7 +20,7 @@ function whiteK(x,y,px,k){
   let E=0.56,H=0.05;
   if(px<12){const d=det(px,2.5,12);
     if(k===1)E*=1+0.3*(vnoise(x/46,y/4.6+1.2*vnoise(x/260,y/260,547),548)-0.5)*d;
-    else if(px<5){voroB(x,y,12.5,0.9,549);const h=h2(vI,vJ,550);E=mix(E,vF<0.9+1.6*h?0.8:vB<0.55||vF>3.6+3.8*h?0.64:0.36,det(px,1.2,5))}   // each fibre a pale ring of myelin round the dot of its axon; thick and thin fibres side by side
+    else if(px<5){const z=k===3?1.25:1;voroB(x,y,12.5*z,0.9,549);const h=h2(vI,vJ,550);E=mix(E,vF<(0.9+1.6*h)*z?0.8:vB<0.55*z||vF>(3.6+3.8*h)*z?0.64:0.36,det(px,1.2,5))}   // each fibre a pale ring of myelin round the dot of its axon; thick and thin fibres side by side
     else E*=1+0.2*(vnoise(x/9,y/9,551)-0.5)*d;
     voro(x,y,17,0.9,117);
     if(h2(vI,vJ,118)<0.4){E=mix(E,0.22,sstep(4.6,3,vF)*det(px,1.5,5));H=mix(H,nucl(vDx,vDy,2.3,2.2,1,0,px,2.1,0.1),det(px,2,6))}else H*=1-det(px,2,6)}
@@ -46,17 +46,17 @@ function tvRes(qx,qy,px){ // the share of grey that is drawn: all or nothing at 
 }
 function tvBody(x,y,px,o,cls){
   if(px<30&&bigCell(x,y)===2){const R=mnR,F=mnF,dx=mnDx,dy=mnDy;cls(x-dx,y-dy,o);
-    if(tvM===1&&tvRes(x-dx,y-dy,px)>0.5){const e0=oE,h0=oH,c=aa(R-F,px)*det(px,16,30),r=hyp(dx,dy);let E,H,lab;
+    if((tvM===1||tvM===4)&&tvRes(x-dx,y-dy,px)>0.5){const e0=oE,h0=oH,c=aa(R-F,px)*det(px,16,30),r=hyp(dx,dy),nm=tvM===1?'Motor neuron':'Large neuron';let E,H,lab;
       cxNo=1;tvGrey(x,y,px,1,tvLg);cxNo=0;
       if(r<1.9){lab='Nucleolus';E=0.4;H=0.3+1.4*det(px,2,6)}
       else if(r<7.4){lab='Nucleus';E=0.16;H=0.07+0.5*line(abs(r-7),0.4,px)}
-      else{lab='Motor neuron';E=0.6;H=0.3+0.3*sstep(0.42,0.68,vnoise(x/2.6,y/2.6,544))*det(px,0.8,5)}   // Nissl bodies
+      else{lab=nm;E=0.6;H=0.3+0.3*sstep(0.42,0.68,vnoise(x/2.6,y/2.6,544))*det(px,0.8,5)}   // Nissl bodies
       oE=mix(oE,e0+E,c);oH=mix(oH,h0+H,c);if(c>0.5)gLab=lab;return}}
   let qx=x,qy=y,cell=0,hs=1;if(px<14&&tvCell(x,y)){qx=ncX;qy=ncY;cell=1;hs=h2(vI,vJ,553)}
   cls(qx,qy,o);let t=tvRes(qx,qy,px);if(cell)t=t>0.5?1:0;
   const kind=tvM,lg=tvLg,lw=tvLw,kw=tvK;
   // these nuclei are less crowded than the cortex whose neurons they borrow: some are left out, and none stands where a large one does
-  if(t>=1){cxNo=cell&&kind<2&&(hs<(kind?0.6:0.3)||kind===1&&bigCell(qx,qy)>0)?1:0;tvGrey(x,y,px,kind,lg);cxNo=0;return}
+  if(t>=1){const bg=kind===1||kind===4;cxNo=cell&&(kind===0||bg)&&(hs<(bg?0.6:0.3)||bg&&bigCell(qx,qy)>0)?1:0;tvGrey(x,y,px,kind,lg);cxNo=0;return}
   if(t<=0){whiteK(x,y,px,kw);gLab=lw;return}
   const e0=oE,h0=oH;tvGrey(x,y,px,kind,lg);const ge=oE-e0,gh=oH-h0,lab=gLab;oE=e0;oH=h0;whiteK(x,y,px,kw);
   oE=e0+mix(oE-e0,ge,t);oH=h0+mix(oH-h0,gh,t);gLab=t>0.5?lab:lw;
@@ -139,27 +139,46 @@ function medullaT(x,y,px,d,o){
   if(tvEdge(x,y,px,d,v<-5&&a<6.5))return;
   tvBody(x,y,px,o,medullaK);
 }
-// Spinal cord in the cervical enlargement: the butterfly of grey matter round the central canal, large motor neurons in the ventral horns, the
-// small-celled substantia gelatinosa capping each dorsal horn; the white matter is named by column and, where its place is constant, by tract.
+// Spinal cord: the butterfly of grey matter round the central canal, large motor neurons in the ventral horns, the small-celled substantia
+// gelatinosa capping each dorsal horn; the white matter is named by column and, where its place is constant, by tract. Each level has its own
+// outline and grey matter (mm from the central canal): dorsal horn (axis and radius) and its cap, ventral horn, commissure, start of the fissure.
+const CORD={
+  C:{rx:6.5,ry:4.6,dh:[0.9,-0.6,2.3,-3.3,0.5],cap:0.75,vh:[1.3,0.9,2.6,1.5,1.25],cm:[1.3,0.5],fs:1,cun:1},                       // cervical enlargement: wide, with broad ventral horns
+  T:{rx:5,ry:4,dh:[0.55,-0.5,1.35,-2.9,0.32],cap:0.5,vh:[0.75,0.8,1.1,1.7,0.62],cm:[0.9,0.4],fs:1.1,lat:[1.45,-0.05,0.42],cl:[0.62,-0.8,0.36]},   // thoracic: slender horns, a lateral horn, Clarke's column
+  L:{rx:5.9,ry:4.7,dh:[0.9,-0.6,1.9,-3.1,0.75],cap:0.95,vh:[1.3,1,2.4,1.9,1.55],cm:[1.2,0.55],fs:1.2},                         // lumbar enlargement: massive horns
+  S:{rx:3.9,ry:3.4,dh:[0.7,-0.5,1.25,-2,0.75],cap:0.85,vh:[0.9,0.8,1.5,1.4,1.15],cm:[1,0.6],fs:1.1}};                          // sacral: small, more grey than white
 function cordK(qx,qy,o){
-  const u=qx/1000-o.cx,v=qy/1000-o.cy,a=abs(u),w=0.2*(vnoise(qx/500,qy/500,531)-0.5),s=0.11,hx=0.9+mx(0,-v-0.6)*0.52;   // hx: the axis of the dorsal horn
+  const g=o.g,D=g.dh,V=g.vh,u=qx/1000-o.cx,v=qy/1000-o.cy,a=abs(u),w=0.2*(vnoise(qx/500,qy/500,531)-0.5),s=0.11,hx=D[0]+mx(0,D[1]-v)*(D[2]-D[0])/(D[1]-D[3]);   // hx: the axis of the dorsal horn
   tvT=0;tvM=0;tvK=2;tvLg='Grey matter';
-  tvLw=v<-0.45&&a<hx?(a<0.12+0.4*hx?'Gracile fasciculus':'Cuneate fasciculus'):v>0.45&&a<0.9&&v<1.3?'Anterior white commissure':v>0.4&&a<2.2+0.3*v?'Ventral funiculus':
-    v<0.7&&v>-3.2&&a>hx+0.7&&hyp(a/6.5,v/4.6)<0.86?'Lateral corticospinal tract':'Lateral funiculus';
-  if(hyp(a-2.45,v+4.1)<0.45)tvLw='Dorsolateral tract';
-  tvP(sstep(s,-s,hyp(mx(a-1.3,0),v)-0.5+w),1,'Grey commissure',0);
-  tvP(sstep(s,-s,segD(a,v,0.9,-0.6,2.3,-3.3)-0.5+w),1,'Dorsal horn',0);
-  tvP(sstep(0.75+s,0.75-s,hyp(a-2.3,v+3.2)-w),1,'Substantia gelatinosa',2);
-  tvP(sstep(s,-s,segD(a,v,1.3,0.9,2.6,1.5)-1.25+w),1,'Ventral horn',1);
+  tvLw=v<D[1]+0.15&&a<hx?(g.cun&&a>=0.12+0.4*hx?'Cuneate fasciculus':'Gracile fasciculus'):v>g.cm[1]-0.05&&a<0.9&&v<g.fs+0.3?'Anterior white commissure':v>0.4&&a<V[2]-0.4+0.3*v?'Ventral funiculus':
+    v<0.2&&v>D[3]+0.1&&a>hx+0.7*g.rx/6.5&&hyp(a/g.rx,v/g.ry)<0.86?'Lateral corticospinal tract':'Lateral funiculus';   // the dorsal half of the lateral funiculus, within its rim
+  if(hyp(a-D[2]-0.15,v-D[3]+g.cap+0.15)<0.45)tvLw='Dorsolateral tract';
+  tvP(sstep(s,-s,hyp(mx(a-g.cm[0],0),v)-g.cm[1]+w),1,'Grey commissure',0);
+  tvP(sstep(s,-s,segD(a,v,D[0],D[1],D[2],D[3])-D[4]+w),1,'Dorsal horn',0);
+  tvP(sstep(g.cap+s,g.cap-s,hyp(a-D[2],v-D[3]-0.1)-w),1,'Substantia gelatinosa',2);
+  if(g.lat)tvP(sstep(s,-s,hyp(a-g.lat[0],v-g.lat[1])-g.lat[2]+w),1,'Lateral horn',0);     // preganglionic sympathetic neurons
+  tvP(sstep(s,-s,segD(a,v,V[0],V[1],V[2],V[3])-V[4]+w),1,'Ventral horn',1);
+  if(g.cl)tvP(sstep(s,-s,hyp(a-g.cl[0],v-g.cl[1])-g.cl[2]),1,'Dorsal nucleus of Clarke',4);
 }
 function cordT(x,y,px,d,o){
-  const u=x/1000-o.cx,v=y/1000-o.cy,a=abs(u);
-  if(a<0.12*sstep(1,1.7,v)&&px<120){gLab='Anterior median fissure';return}
+  const g=o.g,u=x/1000-o.cx,v=y/1000-o.cy,a=abs(u);
+  if(a<0.12*sstep(g.fs,g.fs+0.7,v)&&px<120){gLab='Anterior median fissure';return}
   if(tvEdge(x,y,px,d,false))return;
   const rc=hyp(u,v),te=mx(0.016,mn(0.05,0.0015*px));
   if(rc<0.09+te&&px<80){if(rc<0.09){gLab='Central canal';return}ependyma(x,y,px);return}
-  if(a<0.022&&v<-0.6&&px<50){gLab='Posterior median septum';oE+=0.6;oH+=0.12;return}
+  if(a<mx(0.007,0.0005*px)&&v<-g.cm[1]-0.1&&px<50){gLab='Posterior median septum';oE+=0.6;oH+=0.12;return}
   tvBody(x,y,px,o,cordK);
+}
+// The end of the cord lies in the dural sac among the roots of the cauda equina, which hang past it on their way down; each is cut across here.
+function caudaT(x,y,px,d,o){
+  const dep=-d;
+  if(dep<0.3){gLab='Dura mater';fibro(x,y,px,0.85,555);return}
+  if(dep<0.3+mx(0.02,mn(0.06,0.0012*px))){gLab='Arachnoid mater';oE+=0.42;oH+=0.16;return}
+  voro(x,y,1300,0.75,556);const cx=(x-vDx)/1000,cy=(y-vDy)/1000,r=vF/1000,R=mn(cellInr(vI,vJ,1300,0.75,556)-60,330+300*h2(vI,vJ,558))/1000;
+  if(h2(vI,vJ,557)<0.9&&R>0.28&&r<R&&-sdf(o.sh,cx,cy)>0.45+R&&hyp((cx-o.cx)/(o.g.rx+0.35+R),(cy-o.cy)/(o.g.ry+0.35+R))>1){   // a root is kept only if it clears both the cord and the arachnoid
+    if(R-r<0.022){gLab='Root sheath';oE+=0.62;oH+=0.14;return}
+    whiteK(x,y,px,3);gLab='Nerve root fibres';return}
+  gLab='Subarachnoid space';
 }
 function rootT(x,y,px,d,o){ // a spinal nerve root: myelinated fibres running along it, in a thin sheath
   if(-d<0.045){gLab='Perineurium';fibro(x,y,px,0.7,533);return}

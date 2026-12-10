@@ -155,7 +155,7 @@ body.bare #title{left:270px}
 'use strict';
 const cv=document.getElementById('view'),ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
-const SLS=[{x0:-330,y0:-300,x1:330,y1:1790},{x0:-245,y0:-200,x1:235,y1:1040},{x0:-7,y0:-34,x1:95,y1:66}];   // glass slide per section plane, mm
+const SLS=[{x0:-330,y0:-300,x1:330,y1:1790},{x0:-245,y0:-200,x1:235,y1:1040},{x0:-7,y0:-34,x1:95,y1:86}];   // glass slide per section plane, mm
 const PLN=['CORONAL','SAGITTAL','TRANSVERSE'],PLSUB=['HUMAN · WHOLE MOUNT','HUMAN · HEAD AND TRUNK','BRAINSTEM AND CORD'],PLT=['Coronal section','Sagittal section','Transverse · Brainstem and Cord'];
 const TILE=256,P0=4096,LMAX=15;                      // level 0 is 4.096 mm per pixel
 const SMIN=0.11;                                     // finest view, um per CSS pixel
@@ -533,7 +533,7 @@ const STOPS=[
  {t:'Erectile tissue',s:'Vascular sinuses between trabeculae',x:-101.9,y:950,w:1500,pl:1,sex:1},
  {t:'Male urethra',s:'Through the prostate, the sphincter and the bulb of the penis',x:-46,y:902,w:62000,pl:1,sex:1},
  {t:'Seminal vesicle',s:'Honeycomb of mucosal folds',x:-23.5,y:881,w:2800,pl:1,sex:1},
- {t:'Brainstem and cord, cut across',s:'Midbrain, pons, medulla and cervical cord on one slide',home:1,pl:2},
+ {t:'Brainstem and cord, cut across',s:'Midbrain, pons, medulla and four levels of the cord on one slide',home:1,pl:2},
  {t:'Midbrain',s:'Aqueduct, red nucleus, substantia nigra, crus cerebri',x:20,y:21.5,w:46000,pl:2},
  {t:'Oculomotor nucleus',s:'Motor neurons under the aqueduct',x:21.2,y:19.5,w:1700,pl:2},
  {t:'Pons, cut across',s:'Tegmentum above, base below, peduncles at the sides',x:66,y:24,w:52000,pl:2},
@@ -545,6 +545,11 @@ const STOPS=[
  {t:'Ventral horn',s:'Motor neurons',x:60.4,y:52.2,w:1500,pl:2,find:'Motor neuron',r:1.2,step:25,px:3},
  {t:'White matter, cut across',s:'Each fibre a ring of myelin round its axon',x:63.5,y:51,w:300,pl:2},
  {t:'Dorsal root ganglion',s:'Large round neurons, each ringed by satellite cells',x:69.3,y:45.7,w:760,pl:2},
+ {t:'Thoracic cord',s:'Slender horns, and a lateral horn for the sympathetic outflow',x:21.4,y:71.5,w:15000,pl:2},
+ {t:'Dorsal nucleus of Clarke',s:'Large neurons at the base of the dorsal horn',x:22,y:70.7,w:800,pl:2,find:'Large neuron',r:0.5,step:20,px:3},
+ {t:'Lumbar enlargement',s:'Massive ventral horns for the muscles of the leg',x:41.3,y:71.5,w:17000,pl:2},
+ {t:'Sacral cord in its dural sac',s:'More grey than white, among the roots of the cauda equina',x:64.4,y:71.5,w:23000,pl:2},
+ {t:'Cauda equina',s:'A nerve root cut across, in its sheath',x:62.8,y:66,w:1700,pl:2},
  {t:'One more thing',s:'Right thyroid lobe. Sign it out.',x:-24.5,y:279,w:3400},
  {t:'The nuclei',s:'Clear, crowded, grooved',x:-24.5,y:279,w:95,find:'Optically clear, overlapping nuclei',r:0.6,step:7,px:1}
 ];
@@ -618,7 +623,7 @@ addEventListener('keydown',e=>{
 
 // ---------- minimap ----------
 const mc=$('minic'),mctx=mc.getContext('2d');let mini=null;
-const minis={},MSZ=[[92,258],[92,258],[124,122]];   // the overview takes the shape of the slide
+const minis={},MSZ=[[92,258],[92,258],[110,130]];   // the overview takes the shape of the slide
 function buildMini(){const m=sex*3+plane,sl=SL;mini=minis[m]||null;
   if(mc.width!==MSZ[plane][0]||mc.height!==MSZ[plane][1]){mc.width=MSZ[plane][0];mc.height=MSZ[plane][1];mc.style.width=mc.width+'px';mc.style.height=mc.height+'px'}
   if(mini||minis['q'+m])return;minis['q'+m]=1;
