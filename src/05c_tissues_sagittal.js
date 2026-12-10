@@ -20,15 +20,19 @@ function canal(x,y,px,s,n,o,cw){
   const an=abs(n);gOrg='Spinal canal';
   const rc=o.cordR(s),ft=1.1*sstep(3,17,s),dt=0.1+0.3*sstep(0,8,s);   // at the foramen magnum the dura lies on the bone, as it does in the skull; the epidural fat begins below
   if(n>0&&s<1.3&&an>rc){csf(x,y,px);return}   // behind, the rim of the foramen magnum lies a little lower than in front
-  if(an>cw-ft||s>o.sDura){gLab='Epidural fat';fat(x,y,px);return}
-  if(an>cw-ft-dt){gLab='Dura mater';fibro(x,y,px,0.85,451);return}
+  // The dural sac narrows to a point at S2. Below the cord the filum terminale runs down its middle and on beyond its tip, in the epidural fat.
+  const sac=(cw-ft)*sstep(o.sDura+1,o.sDura-26,s),fil=s>o.sConus+1?0.3*sstep(o.sConus+1,o.sConus+9,s):0;
+  if(an>sac&&an>=fil){gLab='Epidural fat';fat(x,y,px);return}
+  if(an>sac-dt&&an>=fil){gLab='Dura mater';fibro(x,y,px,0.85,451);return}
   if(an<rc){gOrg='Spinal cord';
     if(an>rc-0.05){gLab='Pia mater';oE+=0.5;oH+=0.2;return}
     if(an<0.13){if(an<0.05){gLab='Central canal';return}gLab='Ependyma';oE+=0.5;oH+=0.1;cellsN(x,y,px,7,0.85,2.4,1.8,0.3,452);return}
     if(an<rc*0.36){cortexG(x,y,px,1200);gLab=gLab==='Pyramidal neuron'||gLab==='Neuron'?'Motor neuron':gLab==='Cerebral cortex'?'Grey matter':gLab;return}
     whiteM(x,y,px);gLab='White matter (funiculus)';return}
-  if(s>o.sConus-8){const k=n*1000/560+3*vnoise(s/40,7,453),f=k-floor(k);
-    if(f<0.62&&abs(f-0.31)<0.31-0.06){gOrg='Cauda equina';gLab='Nerve root';axons(s*1000,n*1000,px);return}}
+  if(an<fil){gLab='Filum terminale';fibro(x,y,px,0.8,454);return}
+  if(s>o.sConus-8){ // the roots of the cauda equina leave the canal one after another: each strand runs to a level of its own and tapers out there
+    const k=n*1000/560+3*vnoise(s/40,7,453),kk=floor(k),f=k-kk,se=mix(o.sConus+22,o.sDura-3,h2(kk,5,455));
+    if(abs(f-0.31)<0.25*sstep(se,se-9,s)){gOrg='Cauda equina';gLab='Nerve root';axons(s*1000,n*1000,px);return}}
   csf(x,y,px);
 }
 function spLerp(T,iv,s,key){ // a per-vertebra quantity read smoothly along the column: interpolated between the centres of neighbouring vertebrae
@@ -53,13 +57,13 @@ function spine(x,y,px,d,o){
   if(abs(n)<cw){canal(x,y,px,s,n,o,cw);return}
   const sl=s-v.s0,hv=v.h;
   if(iv===T.v.length-1)return coccyx(x,y,px,sl,hv,n,cw);
-  if(iv===0)return n<0?atlasFront(x,y,px,sl,-n-cw,hv):atlasBack(x,y,px,sl,n-cw,hv);
+  if(iv===0)return n<0?atlasFront(x,y,px,sl,-n-cw,hv,T.v[1]):atlasBack(x,y,px,sl,n-cw,hv);
   if(n<0){const a=-n-cw;
     if(a<0.8){gOrg='Vertebral column';gLab='Posterior longitudinal ligament';fibro(x,y,px,0.8,441);return}
     const A=sl<hv||!v.hd||iv+1>=T.v.length?v.A:mix(v.A,T.v[iv+1].A,(sl-hv)/v.hd),b=a-0.8; // a disc tapers from the depth of one body to the next
     if(b<A){
       if(sl<hv){const qx=abs(sl-hv/2)-(hv/2-2.5),qy=abs(b-A/2)-(A/2-2.5);let dd=hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-2.5;
-        if(iv===1)dd=mn(dd,hyp(b-6.5,mx(0,sl-6))-5);   // the dens is rooted in the body of C2, which has no endplate above
+        if(iv===1)dd=axisBone(sl,b,hv,A);   // the dens is rooted in the body of C2, which has no endplate above
         if(dd<0){gOrg=v.name+' vertebral body';
           if(-dd<0.8&&qx>qy&&!v.fused&&!(iv===1&&sl<hv/2)){cartilage(x,y,px,300);gLab='Cartilaginous endplate';return}
           bone(x,y,px,-dd,0.7,0.92);return}
@@ -86,10 +90,17 @@ function spine(x,y,px,d,o){
 }
 // The level of the atlas, which has no body. In front of the canal the dens of C2 stands up from the body below, held against the anterior arch of the
 // atlas by the transverse ligament; behind the canal lies the posterior arch, with membranes above and below it in place of ligamenta flava.
-function atlasFront(x,y,px,sl,a,H){
+// The axis in the midline: its body with the dens standing on it, one bone, the dens a little waisted above shoulders that slope into the body.
+// sl: mm below the top of the body of C2 (negative up the dens); b: mm in front of the lining of the canal; hv, A: the height and depth of the body.
+function axisBone(sl,b,hv,A){
+  const qx=abs(sl-hv/2)-(hv/2-2.5),qy=abs(b-A/2)-(A/2-2.5),body=hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-2.5;
+  const u=(sl+0.5)/1.6,dens=hyp(b-6.5,sl-mx(-7.7,mn(6,sl)))-(5-0.45*exp(-u*u)),h=c01(0.5+0.5*(dens-body)/2.6);
+  return mix(dens,body,h)-2.6*h*(1-h);
+}
+function atlasFront(x,y,px,sl,a,H,c2){
   gOrg='Vertebral column';
   if(a<0.8){gLab='Tectorial membrane';fibro(x,y,px,0.8,441);return}
-  const b=a-0.8,dn=hyp(b-6.5,mn(0,sl-8.5))-5;
+  const b=a-0.8,dn=axisBone(sl-H,b,c2.h,c2.A);
   if(dn<0){gOrg='C2 · dens';bone(x,y,px,-dn,0.7,0.92);return}
   const qx=abs(sl-10.5)-2.4,qy=abs(b-14.9)-0.4,ar=hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-2.2;
   if(ar<0){gOrg='C1 (atlas) · anterior arch';bone(x,y,px,-ar,0.6,0.88);return}
@@ -102,16 +113,21 @@ function atlasFront(x,y,px,sl,a,H){
     if(m>0.7)return false;
     if(m>-0.7){gLab='Anterior atlanto-occipital membrane';fibro(x,y,px,0.8,447);return}
     if(b<1.5){gLab='Cruciate ligament of the atlas';fibro(x,y,px,0.75,447);return}
-    if(sl<4&&abs(b-mix(2.9,6.5,sl/3.5))<0.9){gLab='Apical ligament of the dens';fibro(x,y,px,0.78,447);return}
+    if(sl<4.8&&abs(b-mix(2.9,6.5,sl/4.3))<0.9){gLab='Apical ligament of the dens';fibro(x,y,px,0.78,447);return}
     gLab='Loose connective tissue';fibro(x,y,px,0.55,448);return}
   if(b>=mix(15.6,19.3,sstep(5.9,8,sl))-2.2*sstep(H-4.5,H-0.5,sl))return false;
-  gLab=b<1.5?(sl<15?'Transverse ligament of the atlas':'Cruciate ligament of the atlas'):b<12.3?'Joint capsule':
+  gLab=b<1.8?(sl>6.5&&sl<14.5?'Transverse ligament of the atlas':'Cruciate ligament of the atlas'):b<12.3?'Joint capsule':
     b>17.5?'Anterior longitudinal ligament':'Anterior atlanto-axial membrane';
   fibro(x,y,px,0.78,447);
 }
 function atlasBack(x,y,px,sl,p,H){
   const qx=abs(sl-(H-3.6))-0.5,qy=abs(p-4.6)-1.8,ar=hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-2.4;
   if(ar<0){gOrg='C1 (atlas) · posterior arch';bone(x,y,px,-ar,0.6,0.85);return}
+  // The occipital bone ends at the back of the foramen magnum in a rounded rim (the opisthion), with cortex round it, as the clivus does in front.
+  if(p<4.4){const d=sdf(S.cavS,x/1000,y/1000);
+    if(d>1.2&&d<7.4){const tip=3.1-hyp(d-4.3,4.4-p);
+      if(tip>0){gOrg='Skull';bone(x,y,px,tip,1.6,0.8);return}
+      gOrg='Vertebral column';gLab='Posterior atlanto-occipital membrane';fibro(x,y,px,0.72,444);return}}
   if(p<1.3&&sl>2.1){gOrg='Vertebral column';gLab=sl<H-3.6?'Posterior atlanto-occipital membrane':'Posterior atlanto-axial membrane';fibro(x,y,px,0.72,444);return}   // (it hangs from the rim of the foramen magnum, a little below the start of the canal)
   return false;
 }
@@ -336,20 +352,25 @@ function penisBody(x,y,px,a){ // inside the skin of the penis: coordinates along
   // runs on through it, drifting towards the middle and widening into the fossa navicularis, where its lining turns squamous.
   const dc=abs(n+3.6),qc=s<7?hyp(dc/5.3,(7-s)/6.6):e>=20?dc/5.3:e>14?hyp(dc/5.3,(20-e)/6):9;   // (rounded at its root as at its tip)
   if(qc<1){gOrg='Corpus cavernosum';if(qc>0.81){gLab='Tunica albuginea';fibro(x,y,px,0.9,573);return}cavernous(x,y,px,'Erectile tissue');return}
-  const fl=sstep(25,15,e+0.45*n-1),ws=3.4+36*fl*fl,dsp=hyp(n-(5.6-4.1*sstep(21,5,e)),s<3.2?3.2-s:0);   // (at its root it rounds off into the bulb)
+  // The corona: the hind edge of the glans slants from the back of the shaft, where it reaches furthest up, forward to the frenulum, and is rounded where
+  // it meets the skin. glT is how far (mm) a point lies short of that edge.
+  const gq=mx(0,-n-4),glT=e+0.45*n-1-0.03*gq*gq,gu=c01((25-glT)/10),fl=gu*gu*(3-2*gu),ws=3.4+36*fl*fl,dsp=hyp(n-(5.6-4.1*sstep(21,5,e)),s<3.2?3.2-s:0);   // (at its root it rounds off into the bulb)
   if(dsp<ws){const gl=e<19||dsp>3.4;gOrg=gl?'Glans penis':'Corpus spongiosum';
     const lum=mix(0.45,0.62+0.22*sin(s*1.3),sstep(9,18,s))+0.25*sstep(14,6,e),ep=mix(0.07,0.3,sstep(13,9,e)),lp=mix(0.2,0.55,sstep(9,18,s));   // (the lumen is narrow where it runs on from the bulb)
     if(dsp<lum+ep+lp&&!(a.root&&s<9.6)){gOrg='Penile urethra';   // (in the root the urethra is drawn with the rest of its course through the bulb)
       if(dsp<lum){gLab='Lumen';return}
       if(dsp<lum+ep){gLab=e<11?'Stratified squamous epithelium':'Urethral epithelium';oE+=0.48;oH+=0.08;cellsN(x,y,px,8.5,0.85,2.5,1.75,0.4,574);return}
       gLab='Lamina propria';fibro(x,y,px,0.45,577);return}
-    if(ws<5.5&&dsp>ws-0.4){gLab='Tunica albuginea';fibro(x,y,px,0.8,575);return}
+    if(ws<5.5?dsp>ws-0.4:(ws-dsp)/hyp(1,43*fl*gu*(1-gu))<0.3){gLab='Tunica albuginea';fibro(x,y,px,0.8,575);return}   // (round the corpus spongiosum, and along the corona)
     cavernous(x,y,px,gl?'Corpus spongiosum':'Erectile tissue');return}
   if(a.root&&!(s>0.5&&(qc<1.16||dsp<ws+0.85*sstep(0.5,3.5,s))))return false;   // in the root the fascia is only a thin sheath round each corpus
   gLab="Buck's fascia";fibro(x,y,px,0.5,576);
 }
 function penisWall(x,y,px,dS,a){
-  const dep=-dS*1000;
+  let dep=-dS*1000;
+  if(dep<2600&&curveAt(a.cv,x/1000,y/1000)&&cvN<-7){ // the coronal sulcus: a groove in the skin on the back of the shaft, just behind the corona
+    const u=(a.cv.L-cvS-27.3)/0.85;dep-=1150*exp(-u*u)*sstep(-7,-10,cvN);
+    if(dep<0){gOrg='Penis';gLab='Coronal sulcus';return}}
   if(dep<950){skin(x,y,px,dep,x/1000,y/1000,false,a.sh);return}
   if(dep<1350){gOrg='Penis';detrusor(x,y,px,'Dartos fascia');return}
   penisBody(x,y,px,a);

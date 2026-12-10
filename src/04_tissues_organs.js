@@ -487,9 +487,22 @@ function hippocampus(x,y,px,d,o){
 const CPE=0.065,CPH=0.04,CPR=0.057;   // the plexus at low power: the mean colour of its fronds and the fluid between them
 function choroid(x,y,px,d,o){ // choroid plexus: fronds with a fibrovascular core under a cuboidal epithelium, bathed in cerebrospinal fluid
   if(px>60){oE+=CPE;oH+=CPH;oR+=CPR;gLab='Choroid plexus';return}
+  // o.at: the outline of the tela choroidea the plexus hangs from. Along it runs the base of the plexus, a bumpy layer of the same loose, vascular stroma
+  // under the same epithelium; the fronds stand off it in the fluid.
+  let base=-1e9;
+  if(o.at){const da=sdf(o.at,x/1000,y/1000)*1000;
+    if(da<0)return false;   // (the tela itself)
+    base=130+130*vnoise(x/230,y/230,485)-da;
+    if(base>0){
+      if(base<9.5){gLab='Choroid epithelium';oE+=0.68;oH+=0.07;cellsN(x,y,px,9,0.9,2.3,1.8,0.3,486);return}
+      gLab='Fibrovascular core';voro(x,y,95,0.9,487);
+      if(vF<11*(0.6+0.8*h2(vI,vJ,488))&&base>26){if(vF>11*(0.6+0.8*h2(vI,vJ,488))-1.6){gLab='Capillary';oE+=0.4;oH+=0.4}else oR+=rbcM(x,y,px,483,0.75)*1.3;return}
+      oE+=0.42;cellsN(x,y,px,24,0.3,2.4,1.8,0.2,484);return}}
   voroB(x,y,170,0.85,481);const r=vF,th=atan2(vDy,vDx),inr=cellInr(vI,vJ,170,0.85,481),sd=vI*7+vJ;
   const R=inr*0.97*(0.8+0.24*vnoise(cos(th)*2.5+vI*1.3,sin(th)*2.5+vJ*1.7,482)),g=R-r;
-  if(g<0){gLab='Cerebrospinal fluid';return}
+  // A frond is there only if the whole of it lies inside the plexus and clear of its base: none is cut off at an edge.
+  const cX=(x-vDx)/1000,cY=(y-vDy)/1000;
+  if(g<0||-sdf(o.sh,cX,cY)*1000<inr+4||o.at&&sdf(o.at,cX,cY)*1000<266+inr){gLab='Cerebrospinal fluid';return}
   if(g<9.5){gLab='Choroid epithelium';oE+=0.68;oH+=0.07+mix(0.3,ringN(th,r,-r,-(R-4.8),mx(6,Math.round(TAU*R/9.5)),2.4,2.5,px,1.8,0.3,sd),det(px,1.5,5));return}
   gLab='Fibrovascular core';
   if(r<R*0.42){if(r>R*0.42-1.6){gLab='Capillary';oE+=0.4;oH+=0.4}else oR+=rbcM(x,y,px,483,0.75)*1.3;return}

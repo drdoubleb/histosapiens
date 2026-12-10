@@ -33,7 +33,7 @@ function buildSagittal(){
     [-78,914],[-48,931],[-10,939],[16,941],[40,938],[62,927],[86,902],[97,862],[96,825],
     [100,780],[100,740],[96,690],[96,640],[100,580],[108,520],[112,460],[108,400],[100,340],[88,292],
     [70,258],[66,228],[70,196],[84,160],[90,118],[86,72],[70,34],[40,10]],true,2),22,2,true);
-  const B=(name,sh,ct,red)=>add(name,sh,0,(x,y,px,d)=>{bone(x,y,px,-d,ct,red)});
+  const B=(name,sh,ct,red)=>add(name,sh,0,(x,y,px,d)=>{bone(x,y,px,-d,ct,red,1,sh)});
   const C=(name,sh)=>add(name,sh,0,(x,y,px,d)=>{cartilage(x,y,px,-d*1000)});
   const hmus=(x,y,px)=>{muscle(x,y,px,1,0)};
 
@@ -84,7 +84,10 @@ function buildSagittal(){
   const wmS=n=>(x,y,px)=>{whiteM(x,y,px);gLab=n},gmS=n=>(x,y,px)=>{cortexG(x,y,px,1200);if(gLab==='Cerebral cortex')gLab=n;else if(gLab==='Pyramidal neuron')gLab='Neuron'};
   add('Corpus callosum',ST([[-28,74],[-38,67],[-36,55],[-20,47],[4,44],[24,48],[34,58]],[2.2,3.2,3.5,3,3,3.5,5],2),0,(x,y,px)=>{whiteM(x,y,px);oE+=0.2*(1+0.3*(vnoise(x/60,y/7,582)-0.5)*det(px,2,14));if(gLab==='White matter')gLab='Commissural fibres'});
   NEW(add('Fornix',ST([[27,59.5],[18,56],[4,53.6],[-8,56],[-12,66],[-10,78],[-4,92],[0,99.5]],[1.5,1.3,1.2,1.2,1.1,1,1,1],2),0,wmS('White matter')));
-  NEW(add('Choroid plexus',ST([[-5,59.4],[6,57.6],[17,59.6]],0.7,2),0,choroid));
+  // The roof of the third ventricle, under the fornix: tela choroidea with the plexus hanging from it.
+  const tela3=ST([[-5,58.8],[6,57],[17,59]],0.1,1.5);
+  NEW(add('Choroid plexus',ST([[-5,59.4],[6,57.6],[17,59.6]],0.7,2),0,choroid,{at:tela3}));
+  NEW(add('Tela choroidea',tela3,0,(x,y,px)=>{fibro(x,y,px,0.6,583)}));
   NEW(add('Septum pellucidum',SP([[-33,62],[-28,53],[-16,49.5],[0,48],[5,52.5],[-8,54.8],[-13,64],[-14,73],[-25,73]],2),0,(x,y,px)=>{cortexG(x,y,px,100);gLab='Glial sheet'}));
   NEW(add('Anterior commissure',EL(-13.6,79,1.3,1.6,0,2),0,wmS('Commissural fibres')));
   NEW(add('Optic chiasm',EL(-17.6,101.6,2.6,1.4,-0.3,2),0,wmS('Optic nerve fibres')));
@@ -95,12 +98,19 @@ function buildSagittal(){
   NEW(add('Posterior commissure',EL(20.5,79.4,1,1.1,0,2),0,wmS('Commissural fibres')));
   add('Thalamus',EL(4,70,13,9,0,2),0,deepGrey,{k:0});
   NEW(add('Cerebral aqueduct',ST([[21,81.5],[23,88],[24.5,95],[26,102.5]],0.5,2),0.012,ventricle,{lum:'Cerebral aqueduct'}));
-  NEW(add('Choroid plexus',EL(27.6,133,1.5,2.8,-0.25,2),0,choroid));
+  const tela4=ST([[35,122.5],[31.5,130.5],[26.8,139.2]],0.25,1.5);   // the tela choroidea in the lower roof of the fourth ventricle; the plexus hangs from it into the ventricle
+  NEW(add('Choroid plexus',ST([[31.9,127.2],[29.3,132.5],[27.4,136.4]],1.2,1.5),0,choroid,{at:tela4}));   // hangs into the ventricle from the tela choroidea, in the lower half of its roof
   NEW(add('Superior medullary velum',ST([[27.5,101.5],[31,108.5],[35,117.5]],0.35,1.5),0,wmS('White matter')));
-  NEW(add('Inferior medullary velum',ST([[35,122.5],[31.5,130.5],[26.8,139.2]],0.25,1.5),0,(x,y,px)=>{gLab='Tela choroidea';fibro(x,y,px,0.6,583)}));
+  NEW(add('Inferior medullary velum',tela4,0,(x,y,px)=>{gLab='Tela choroidea';fibro(x,y,px,0.6,583)}));
   add('Fourth ventricle',SP([[26.3,102],[30,109],[35.5,120],[31.5,130],[26.5,138.5],[23,138.5],[24.2,131],[25.6,123],[26,114]],2),0.012,ventricle,{lum:'Fourth ventricle'});
   add('Brainstem',SP([[8,80.5],[7,88],[6,97],[4.5,100.5],[0.5,104],[-1.5,111],[-1,119],[3,125.5],[8,129.5],[9.5,136],[10,142],[10.3,147],[10.4,151],[10.4,155],[10.4,159],[10.4,163],[21.6,163],[21.6,159],[21.6,155],[21.6,151],[21.7,147],[22,143],[22.5,140],[24,132],[25.5,124],[26,116],[26,108],[26.5,103],[30.5,97],[28.5,92.5],[30,87.5],[26,82.5],[16,80.5]],2),0,brainstem,{sag:true});
-  add('Cerebellum',EL(53,132,21,20,0.1,2),0,cerebellum,{cx:33.5,cy:126,sg:1});
+  // The vermis, cut in the midline: it lies on the two medullary vela in front, with the fastigium of the fourth ventricle between them, under the
+  // tentorium above, and clear of the occipital bone behind and below, where the cisterna magna lies. Its folia fan out from the white core behind the fastigium.
+  add('Cerebellum',SP([[32.6,108.6],[35,113.5],[37.2,118.4],[37.8,120.7],[36.3,123.8],[33.8,129.8],[32,135.5],[31.8,142],[34.5,148.5],[41,152],[50,152],[58.5,148.5],[65.5,141.5],[71.5,133.5],[74.2,124.8],[72,119.6],[62,115.7],[52,114.3],[43,113.4],[37.5,112],[34.2,108.4]],3),0,cerebellum,{cx:41.5,cy:121.6,sg:1});
+  // The tentorium, between the vermis and the occipital lobe: a sheet of dura cut across, with the straight sinus in it running back to the confluence.
+  NEW(add('Tentorium cerebelli',ST([[34,110.7],[46,111.4],[58,112.5],[68,114.6],[76.5,118.6]],[0.35,0.45,0.9,1.3,1.7],1.5),0,(x,y,px,d)=>{
+    if(d<-0.42){gOrg='Straight sinus';if(d>-0.45){gLab='Endothelium';oE+=0.5;oH+=0.3;return}blood(x,y,px);return}
+    gLab='Dura mater';fibro(x,y,px,0.85,584)}));
   const cer=SP([[0,13],[-36,21],[-63,46],[-76,76],[-71,92],[-48,97],[-24,102],[-14,104],[-6,102],[4,104],[12,106],[22,112],[46,109],[68,113],[77,90],[70,48],[44,21]],20,true,0.7);
   // Named sulci of the medial surface: callosal, cingulate with its marginal branch, parieto-occipital and calcarine. The cortex along the calcarine sulcus is
   // visual cortex, with the stripe of Gennari.
@@ -197,7 +207,7 @@ function buildSagittal(){
   // the symphysis. Below the apex the urethra passes through its sphincter and the perineal membrane into the bulb of the penis, which hangs beneath
   // the membrane under the skin of the perineum and runs forward into the corpus spongiosum of the shaft.
   const blS=EL(-46,880,14,10,0,7,true),blM=EL(-44,869,15,10.5,0.25,7,true),uM={muc:mucUro,cut:20,mH:0.05,mE:0.48};
-  const rPro=Object.assign({name:'Prostatic urethra',tm:260,tsm:0,tmp:0,tad:0},uM),rSpo=Object.assign({name:'Spongy urethra',tm:260,tsm:0,tmp:0,tad:0},uM);
+  const rPro=Object.assign({name:'Prostatic urethra',tm:260,tsm:0,tmp:0,tad:0,lace:'Internal urethral sphincter'},uM),rSpo=Object.assign({name:'Spongy urethra',tm:260,tsm:0,tmp:0,tad:0},uM);
   const rMem=Object.assign({name:'Membranous urethra',tm:260,tsm:0,tmp:1500,tad:0,wf:(x,y,px)=>{muscle(x,y,px,0.3,0.95);gLab='External urethral sphincter'}},uM);
   // The shaft of the penis is a part joined to the outline, drawn along the course `pen`. Its root lies inside the body: there the corpus spongiosum runs on
   // from the bulb round the urethra, and the corpus cavernosum ends in a rounded tip under the pubic symphysis, where its two crura part to either side.
@@ -222,7 +232,11 @@ function buildSagittal(){
   add('Seminal vesicle',EL(-23.5,881,4.5,10.5,0.5,2),0,seminalVesicle,{sex:1});   // behind the base of the bladder, its lower end against the back of the prostate
   const blO={muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.05,mE:0.48,sero:false,lace:'Detrusor muscle'};
   const blF=tubeOrg('Urinary bladder',blS,'uro',Object.assign({join:[urF],sex:0},blO));
-  NEW(tubeOrg('Urinary bladder',blM,'uro',Object.assign({join:[urM],sex:1,seed:blF.seed},blO)));
+  const blMo=NEW(tubeOrg('Urinary bladder',blM,'uro',Object.assign({join:[urM],sex:1,seed:blF.seed},blO)));
+  // At the neck of the bladder the walls of bladder and urethra are drawn as one (see `mrg` in the tube): the folds die away, the layers ease from one to
+  // the other, and the corner is rounded.
+  // The bladder keeps its wall; the urethra starts out with the bladder's and thins to its own, which makes the muscular funnel of the bladder neck.
+  blF.mrg=[urF];urF.mrg=[blF];urF.ext=blF.ext+0.45;blMo.mrg=[urM];urM.mrg=[blMo];urM.ext=blMo.ext+0.45;blF.mrgW=blMo.mrgW=0;urF.mrgW=urM.mrgW=1;urM.mrgL=6000;
   add('Pubic symphysis',EL(-71,885,6,12.5,0.2,2),0,(x,y,px,d)=>{const s=x*0.2+y*0.98,n=x*0.98-y*0.2;
     if(-d<0.5){gLab='Hyaline cartilage';cartilage(x,y,px,300);return}annulus(s,n,px);gLab='Fibrocartilaginous disc'});
   add('Testis',EL(-53,950,9.5,15,0.15,2),0,testis,{sex:1,app:3});
