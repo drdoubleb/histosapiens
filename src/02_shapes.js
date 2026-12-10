@@ -33,12 +33,13 @@ function strokeP(C,R,step,fine){
   cap(c[0],c[1],-tx0,-ty0,rad(0));
   return o;
 }
-function mkShape(poly,band,h,arc){
+function mkShape(poly,band,h,arc,lat){   // (lat: a point of the grid an earlier outline was measured on, so that redrawing one part of it leaves the rest exactly as it was)
   const n=poly.length/2;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   for(let i=0;i<n;i++){const x=poly[i*2],y=poly[i*2+1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   const bx0=x0,by0=y0,bx1=x1,by1=y1;
   if(!h){h=mx(x1-x0,y1-y0)/220;h=h<0.1?0.1:h>2?2:h}
   const pad=band+2*h;x0-=pad;y0-=pad;x1+=pad;y1+=pad;
+  if(lat){x0=lat[0]+floor((x0-lat[0])/h)*h;y0=lat[1]+floor((y0-lat[1])/h)*h}
   const nx=Math.ceil((x1-x0)/h)+1,ny=Math.ceil((y1-y0)/h)+1,N=nx*ny;
   const d2=new Float32Array(N).fill(band*band),ss=arc?new Float32Array(N):null;
   const cum=new Float64Array(n+1);

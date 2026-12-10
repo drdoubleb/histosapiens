@@ -157,7 +157,7 @@ body.bare #title{left:270px}
 
 <script>
 function HistoEngine(){'use strict';
-const $N=new Float64Array(84);
+const $N=new Float64Array(85);
 // ===== core: math, hashing, noise, Voronoi, stain accumulators =====
 const PI=Math.PI,TAU=PI*2,abs=Math.abs,sqrt=Math.sqrt,floor=Math.floor,sin=Math.sin,cos=Math.cos,atan2=Math.atan2,exp=Math.exp;
 function mn(a,b){return a<b?a:b}
@@ -374,12 +374,13 @@ function strokeP(C,R,step,fine){
   cap(c[0],c[1],-tx0,-ty0,rad(0));
   return o;
 }
-function mkShape(poly,band,h,arc){
+function mkShape(poly,band,h,arc,lat){   // (lat: a point of the grid an earlier outline was measured on, so that redrawing one part of it leaves the rest exactly as it was)
   const n=poly.length/2;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   for(let i=0;i<n;i++){const x=poly[i*2],y=poly[i*2+1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   const bx0=x0,by0=y0,bx1=x1,by1=y1;
   if(!h){h=mx(x1-x0,y1-y0)/220;h=h<0.1?0.1:h>2?2:h}
   const pad=band+2*h;x0-=pad;y0-=pad;x1+=pad;y1+=pad;
+  if(lat){x0=lat[0]+floor((x0-lat[0])/h)*h;y0=lat[1]+floor((y0-lat[1])/h)*h}
   const nx=Math.ceil((x1-x0)/h)+1,ny=Math.ceil((y1-y0)/h)+1,N=nx*ny;
   const d2=new Float32Array(N).fill(band*band),ss=arc?new Float32Array(N):null;
   const cum=new Float64Array(n+1);
@@ -1173,7 +1174,7 @@ function brainstemC(x,y,px){
     if(vnoise(qx/800,qy/5200,492)>1-0.4*sstep(2,4.2,ax)*sstep(10.5,8,ax)){white('Corticospinal fibres');return}   // (the bundles thin out towards the midline and the sides, with no straight limit)
     const t=qy/1300+1.7*vnoise(qx/2100,qy/2600,491)+0.5*vnoise(qx/700,qy/900,497);if(t-floor(t)<0.4+0.22*vnoise(qx/1500,qy/1500,507))   // bands that wander, merge and vary in width
       white('Transverse pontine fibres');else grey('Pontine nuclei');return}
-  if(Y<176){gOrg='Medulla oblongata';
+  if(Y<166){gOrg='Medulla oblongata';
     {const fw=0.14*sstep(138,143,Y),fc=c01((fw-ax)*1000/mx(px,1)+0.5);   // the fissure: a slit that narrows to a faint line from far off, and does not appear from one zoom level to the next
       if(fc>=1){gLab='Anterior median fissure';return}
       if(fc>0){const e0=$N[5],h0=$N[4];white('Pyramid');$N[5]=e0+($N[5]-e0)*(1-fc);$N[4]=h0+($N[4]-h0)*(1-fc);if(fc>0.5)gLab='Anterior median fissure';return}}
@@ -1182,9 +1183,13 @@ function brainstemC(x,y,px){
     if(q<1.12){gOrg='Inferior olive';if(q>0.82&&!(ox<0&&abs(oy)<0.3)){cortexG(x,y,px,600);gLab=gLab==='Cerebral cortex'?'Olivary nucleus':'Neuron';return}if(q<=0.82||ox<0){white('Olivary hilum');return}}
     tegm();return}
   gOrg='Spinal cord';
-  if(ax<0.11){if(px<60){gLab='Central canal';return}}
-  else if(ax<0.2&&px<60){gLab='Ependyma';$N[5]+=0.5;$N[4]+=0.3;return}
-  if(ax<2.5+0.4*vnoise(qy/1500,3,493)){cortexG(x,y,px,1200);gLab=gLab==='Pyramidal neuron'||gLab==='Neuron'?'Motor neuron':gLab==='Cerebral cortex'?'Grey matter':gLab;return}
+  // (the section leaves the cord forwards: past the central canal and the grey matter, to end in the white matter either side of the anterior median fissure)
+  if(Y<186){if(ax<0.11){if(px<60){gLab='Central canal';return}}
+    else if(ax<0.2&&px<60){gLab='Ependyma';$N[5]+=0.5;$N[4]+=0.3;return}}
+  else if(px<40){const w=0.012+0.035*sstep(188.5,193,Y),k=sstep(186,187.5,Y);   // (a narrow cleft lined by pia, opening towards the surface)
+    if(ax<w*k){gLab='Anterior median fissure';$N[5]+=0.06;return}
+    if(ax<(w+0.009)*k){gOrg='Meninges';gLab='Pia mater';$N[5]+=0.62;$N[4]+=0.12;return}}
+  if(ax<(2.5+0.4*vnoise(qy/1500,3,493))*sstep(191,184,Y)){cortexG(x,y,px,1200);gLab=gLab==='Pyramidal neuron'||gLab==='Neuron'?'Motor neuron':gLab==='Cerebral cortex'?'Grey matter':gLab;return}
   white('White matter (funiculus)');
 }
 const SNO={k:4};
@@ -1196,7 +1201,7 @@ const SNO={k:4};
 let bsO=null;
 function brainstemSK(qx,qy,o){
   const X0=qx/1000,Y0=qy/1000,X=X0+0.8*(vnoise(qy/1500,5,499)-0.5)+0.5*(vnoise(qx/520,qy/520,500)-0.5),Y=Y0+1.2*(vnoise(qx/3000,qy/3000,494)-0.5)+0.9*(vnoise(qx/650,qy/650,498)-0.5),e=0.3;
-  $N[72]=sstep(0.48,0.68,0.65*vnoise(qx/3200,qy/3200,155)+0.35*vnoise(qx/1100+9,qy/1100+4,159));$N[73]=0;$N[74]=0;tvLg='Reticular formation';tvLw='White matter';
+  $N[73]=sstep(0.48,0.68,0.65*vnoise(qx/3200,qy/3200,155)+0.35*vnoise(qx/1100+9,qy/1100+4,159));$N[74]=0;$N[75]=0;tvLg='Reticular formation';tvLw='White matter';
   bsO=Y<101.5?'Midbrain':Y<129?'Pons':'Medulla oblongata';
   if(Y<102){const m=sstep(101.5+e,101.5-e,Y);
     tvP(m*sstep(-e,e,X-21.9-(Y-81.5)*0.238),1,Y<92.5?'Superior colliculus':'Inferior colliculus',0);
@@ -1207,7 +1212,7 @@ function brainstemSK(qx,qy,o){
       voroB(qx,qy,1500,0.8,496);if(h2(vI,vJ,497)<0.62){const R=cellInr(vI,vJ,1500,0.8,496)*0.82;tvP(m*sstep(R+60,R-60,$N[9]),0,'Transverse pontine fibres',2)}
       tvP(m*sstep(0.6,0.66,vnoise(qx/800,qy/5200,495)),0,'Corticospinal fibres',0)}}
   if(Y>128.5)tvP(sstep(129-e,129+e,Y)*sstep(12.8+e,12.8-e,X),0,'Pyramid',0);
-  if(Y0>146){const c=sstep(146.5,154.5,Y0);$N[72]=mix($N[72],sstep(2.17,1.87,abs(X0-16)),c);if(c>0.5){tvLg='Grey matter';tvLw='White matter (funiculus)'}}   // towards the cord the scattered grey gathers into its central column
+  if(Y0>146){const c=sstep(146.5,154.5,Y0);$N[73]=mix($N[73],sstep(2.17,1.87,abs(X0-16)),c);if(c>0.5){tvLg='Grey matter';tvLw='White matter (funiculus)'}}   // towards the cord the scattered grey gathers into its central column
 }
 function brainstemS(x,y,px,o){
   const Y=y/1000,an=abs(x/1000-16),k=sstep(149.5,153.5,Y);   // the central canal of the cord begins in the closed part of the medulla
@@ -1642,8 +1647,8 @@ function submucosa(x,y,px){
   gLab='Submucosa';
   if(px<25){voro(x,y,520,0.9,158);const h=h2(vI,vJ,159),dx=$N[10],dy=$N[11],r=$N[9],vi=vI,vj=vJ;
     if(h<0.45){const R=mn(22+50*h2(vi,vj,160),cellInr(vi,vj,520,0.9,158)-6); // a vessel is whole or absent: it must fit inside its own patch and inside the submucosa
-      if(R>12&&r<R){tubeDepth(tbO,x-dx,y-dy,$N[66]);
-        if($N[64]>$N[67]+R+6&&$N[63]<$N[68]-R-6){gLab=h<0.22?'Submucosal arteriole':'Submucosal venule';vesselRing(x,y,px,dx,dy,r,R,h<0.22?R*0.4:R*0.14+2,vi*5+vj);return}}}}
+      if(R>12&&r<R){tubeDepth(tbO,x-dx,y-dy,$N[67]);
+        if($N[65]>$N[68]+R+6&&$N[64]<$N[69]-R-6){gLab=h<0.22?'Submucosal arteriole':'Submucosal venule';vesselRing(x,y,px,dx,dy,r,R,h<0.22?R*0.4:R*0.14+2,vi*5+vj);return}}}}
   fibro(x,y,px,0.4,161);
 }
 function detrusor(x,y,px,lab){ // interlacing bundles: some run in the plane and swirl, some are cut across, with a little connective tissue between
@@ -1676,10 +1681,11 @@ function mrgFoot(o,J,R,X,Y){const e=0.02;
   $N[55]=X;$N[56]=Y;
 }
 function tube(x,y,px,d,o){
-  $N[69]=1;$N[53]=1;
+  $N[70]=1;$N[53]=1;$N[63]=0.5;
   let g=d*1000,jt=1;   // jt: 1 away from any junction with another tube, falling to 0 on the line where the two walls meet
   let tm=o.tm,tsm=o.tsm,tmp=o.tmp,tad=o.tad,fA=o.fA,muc=o.muc,cut=o.cut,mH=o.mH,mE=o.mE,vil=o.vil,lace=o.lace,nm=o.name,sub=o.sub,wf=null,rg=o.kind==='resp',gl=rg;   // (rg: cartilage rings in the wall; gl: glands)
-  if(o.reg){const r=o.reg(x/1000,y/1000);tm=r.tm;tsm=r.tsm;tmp=r.tmp;tad=r.tad;fA=r.fA||0;muc=r.muc;cut=r.cut||30;mH=r.mH;mE=r.mE;vil=r.vil||0;lace=r.lace;nm=r.name;sub=r.sub;wf=r.wf;
+  if(o.reg){const r=o.reg(x/1000,y/1000);tm=r.tm;tsm=r.tsm;tmp=r.tmp;tad=r.tad;fA=r.fA||0;muc=r.muc;cut=r.cut||30;mH=r.mH;mE=r.mE;vil=r.vil||0;lace=r.lace;nm=r.name;sub=r.sub;wf=r.wf;if(r.gl)gl=true;
+    if(o.lumN&&g<-1200){const n=o.lumN(x/1000,y/1000);if(n)nm=n}
     if(o.regMix){const w=o.regMix(x/1000,y/1000,r);if(w>0){const q=rgQ;tm=mix(tm,q.tm,w);tsm=mix(tsm,q.tsm,w);tmp=mix(tmp,q.tmp,w);tad=mix(tad,q.tad,w);fA=mix(fA,q.fA||0,w)}}} // wall and folds ease from one region into the next
   else if(o.arcs){ // Regions along a stroked shape, by distance (mm) from its start. With a course given (o.cv) the distance is measured along the
     // lumen's axis, so both walls change at the same level. Wall thickness and folds ease across each boundary; the muscle coat changes along
@@ -1693,7 +1699,8 @@ function tube(x,y,px,d,o){
     if(j>=0){const q=A[j].r,w=0.5*sstep(bw,0,j>i?dn:dp);tm=mix(tm,q.tm,w);tsm=mix(tsm,q.tsm,w);tmp=mix(tmp,q.tmp,w);tad=mix(tad,q.tad,w);fA=mix(fA,q.fA||0,w);mH=mix(mH,q.mH,w);mE=mix(mE,q.mE,w);
       if(!rc.tmp&&!wf&&!lace){lace=q.lace;wf=q.wf}}   // (a region with no muscle of its own: what tapers into it is its neighbour's)
     if(o.lumN&&g<-1200)nm=o.lumN(x/1000,y/1000);   // (out in the lumen, clear of any wall, the tube's own name for that level)
-    $N[54]=mn(dn,dp);if(rc.eK)$N[69]=rc.eK*mix(rc.eEnd||1,1,sstep(0,rc.eTap||1,$N[54]));   // a squamous lining of its own thickness, thinning to meet the epithelium of the regions either side
+    $N[54]=mn(dn,dp);if(rc.eK)$N[70]=rc.eK*mix(dn<dp&&rc.eN?rc.eN:rc.eEnd||1,1,sstep(0,rc.eTap||1,$N[54]));   // (eN: its share at the far end, if not the same as at the near one)
+      // a squamous lining of its own thickness, thinning to meet the epithelium of the regions either side
     if(o.taper){const k=o.taper(l);tm*=k;tsm*=k;tmp*=k;tad*=k}}   // a wall that thins to nothing at an open end (the dome of the cervix)
   let mj=null,mR=0,jd=0,fAd=0;   // (fAd: how fast the height of the folds is changing along the wall, um per um)
   if(o.mrg&&(!o.mrgB||x>o.mrgB[0]&&x<o.mrgB[2]&&y>o.mrgB[1]&&y<o.mrgB[3])){ // (o.mrgB: only within this box, for two tubes that also run side by side elsewhere)
@@ -1717,30 +1724,30 @@ function tube(x,y,px,d,o){
     fAd=fA*jd;fA*=jt;vil*=jt}
   const tot=tm+tsm+tmp+tad;
   if(g>tot||o.taper&&tot<80)return false;   // (where a tapering wall has thinned to nothing, the lumen belongs to whatever it opens into)
-  if(o.open&&g>0&&$N[83]>-4.5){ // An opening on the skin. Depth is reckoned from whichever is nearer, the lumen or the outside, through a rounded corner:
+  if(o.open&&g>0&&$N[84]>-4.5){ // An opening on the skin. Depth is reckoned from whichever is nearer, the lumen or the outside, through a rounded corner:
     // so the lining turns out round a lip, the skin turns in to meet it, and the wall's own layers follow the lip under both.
     // Outside the lip the skin is the body's own; for a millimetre or two inside it the canal is lined by skin as well, which then gives way to the
     // canal's own mucosa, thin at first.
-    const dS=-$N[83]*1000,k=700,h=c01(0.5+0.5*(dS-g)/k),dep=mix(dS,g,h)-k*h*(1-h);
+    const dS=-$N[84]*1000,k=700,h=c01(0.5+0.5*(dS-g)/k),dep=mix(dS,g,h)-k*h*(1-h);
     if(dep<0){gOrg=nm;gLab='Lumen';return}
     if(dep<1300){
       if(dS<g){PL[gPl].wall(x,y,px,-dep/1000);return}
       if(dS<1500+700*(vnoise(x/900,y/900,171)-0.5)){skin(x,y,px,dep,x/1000,y/1000,0,o.sh);gOrg=nm;return}}
-    $N[69]=mix(0.3,1,sstep(1300,4300,dS));g=dep}
+    $N[70]=mix(0.3,1,sstep(1300,4300,dS));g=dep}
   gOrg=nm;
   if(o.ecto&&g>0&&tot-g<mn(430,tot*0.55)&&sdf(o.ecto,x/1000,y/1000)<0.2){   // the part of the cervix that stands in the vagina is covered, like the vagina, by squamous epithelium
     mucEso(sarc(o.sh,x/1000,y/1000)*1000,tot-g,px,x,y,1e9);gLab=gLab==='Lumen'?'Lumen':'Ectocervix · '+gLab.charAt(0).toLowerCase()+gLab.slice(1);return}
   if(o.alt){const a=o.alt(x/1000,y/1000);if(a>0){fA*=1-0.78*a;if(a>=1){muc=o.altMuc;gOrg=o.altName}}}
   if(g<-vil-fA-40){gLab='Lumen';return}
-  const s=sarc(o.sh,x/1000,y/1000)*1000;let gm=g,sm=s;
+  const sRaw=sarc(o.sh,x/1000,y/1000)*1000,s=o.sK&&sRaw>o.sK[0]?sRaw-o.sK[1]:sRaw;let gm=g,sm=s;   // (o.sK: beyond this point of the outline, distance along it is counted as it was before a stretch was added to it)
   if(mj&&g<tm+80){mrgFoot(o,mj,mR,x/1000,y/1000);sm=sarc(o.sh,$N[55],$N[56])*1000}   // round a shared corner the glands turn with the surface (see mrgFoot)
-  if(fA&&o.sh.poly){const cl=o.clr||(o.clr=tubeClr(o)),q=s/(o.sh.L*1000)*cl.length-0.5,i0=floor(q),n=cl.length,c0=cl[(i0+n)%n],c1=cl[(i0+1+n)%n],lim=900*mx(0,mix(c0,c1,q-i0)-1.15*o.sh.h);   // also stay a grid cell short of the midline, where distance along the wall is blurred
+  if(fA&&o.sh.poly){const cl=o.clr||(o.clr=tubeClr(o)),q=sRaw/(o.sh.L*1000)*cl.length-0.5,i0=floor(q),n=cl.length,c0=cl[(i0+n)%n],c1=cl[(i0+1+n)%n],lim=900*mx(0,mix(c0,c1,q-i0)-1.15*o.sh.h);   // also stay a grid cell short of the midline, where distance along the wall is blurred
     if(lim<fA){fA=lim;fAd=lim>0?0.9*(c1-c0)*n/o.sh.L:0}}
   if(fA){const u=s/o.fP,ph=TAU*u+2.4*vn1pd(u*0.5,o.fN/2,o.seed),dph=(TAU+1.2*$N[0])/o.fP,sn=sin(ph);
     let f=fA*(0.5+0.5*sn),fd=fA*0.5*cos(ph)*dph+fAd*(0.5+0.5*sn),f2=-fA*0.5*sn*dph*dph;   // the fold's height here, its slope along the wall, and how fast that is changing
     if(g<0){ // out in the lumen, distance along the wall can change very fast from place to place (along the lumen's midline, in the middle of an end cap).
       // Folds computed from it there are meaningless strips, so they fade out wherever it changes much faster than position does.
-      const X=x/1000,Y=y/1000,L=o.sh.L*1000;let a=sarc(o.sh,X+0.25,Y)*1000-s,b=sarc(o.sh,X,Y+0.25)*1000-s;a-=L*Math.round(a/L);b-=L*Math.round(b/L);
+      const X=x/1000,Y=y/1000,L=o.sh.L*1000;let a=sarc(o.sh,X+0.25,Y)*1000-sRaw,b=sarc(o.sh,X,Y+0.25)*1000-sRaw;a-=L*Math.round(a/L);b-=L*Math.round(b/L);
       const rel=sstep(2.6,1.5,hyp(a,b)/250);f*=rel;fd*=rel;f2*=rel}
     // Glands and villi stand square to the surface of the fold, not to the wall beneath it: each point is drawn as what lies under the nearest point of
     // that surface, found to first order from the slope (and steadied by the curvature where the fold bends sharply).
@@ -1758,8 +1765,8 @@ function tube(x,y,px,d,o){
       const qx=abs(fs)-(P*0.36-rr),qy=abs(zs-(210+hy))-(hy-rr),dc=hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-rr;
       if(dc<0){cartilage(x,y,px,-dc);return}
       gLab='Submucosa';fibro(x,y,px,0.45+0.05*sstep(0,200,zs)*sstep(tsm,tsm-200,zs),162);return}
-    if(sub&&px<600){tbO=o;$N[66]=fA;$N[67]=tm;$N[68]=tm+tsm;if(sub(x,y,px,g-tm,tsm))return}   // (a hook may use its depth in the layer and the layer's thickness)
-    tbO=o;$N[66]=fA;$N[67]=tm;$N[68]=tm+tsm;submucosa(x,y,px);return}
+    if(sub&&px<600){tbO=o;$N[67]=fA;$N[68]=tm;$N[69]=tm+tsm;if(sub(x,y,px,g-tm,tsm))return}   // (a hook may use its depth in the layer and the layer's thickness)
+    tbO=o;$N[67]=fA;$N[68]=tm;$N[69]=tm+tsm;submucosa(x,y,px);return}
   if(g<tm+tsm+tmp){gLab='Muscularis propria';
     const gg=g-tm-tsm,mid=tmp*0.55;
     if(wf){wf(x,y,px,gg,tmp);return}
@@ -1788,22 +1795,45 @@ function glandDraw(x,y,px){
   else{gLab='Serous gland';$N[5]+=0.7;$N[4]+=0.25+mix(0.25,ringN(th,r,$N[60],5,7,2.4,2.4,px,1.8,0.4,sd),det(px,1.5,5))}
 }
 function respCartD(s,zs,P,tsm){const kq=s/P,fs=(kq-floor(kq)-0.5)*P,hy=(tsm-420)/2,rr=380,qx=abs(fs)-(P*0.36-rr),qy=abs(zs-(210+hy))-(hy-rr);return hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-rr}
+$N[63]=0.5;   // how much of an airway's wall is gland: the level of the lobule field above which there are acini (1: none)
 function respGland(x,y,px,o,tm,tsm,g,s,rg){ // glands of an airway's wall: from the deep lamina propria through the submucosa, and (where there are rings, rg) out between the cartilages
   const c=o.cS||0;   // (where along the wall the rings are counted from)
-  if(px>=12){if(glandF(x,y)<0.5||g<tm-50||g>tm+tsm-60||rg&&respCartD(s-c,g-tm,o.cP,tsm)<35)return false;gLab='Seromucous glands';$N[5]+=0.42;$N[4]+=0.3;return true}
-  if(!glandCell(x,y,0.5))return false;
+  if(px>=12){if(glandF(x,y)<$N[63]||g<tm-50||g>tm+tsm-60||rg&&respCartD(s-c,g-tm,o.cP,tsm)<35)return false;gLab='Seromucous glands';$N[5]+=0.42;$N[4]+=0.3;return true}
+  if(!glandCell(x,y,$N[63]))return false;
   const gs=sdf(o.sh,$N[57]/1000,$N[58]/1000)*1000;
   if(gs<tm-75||gs>tm+tsm-45)return false;
   if(rg&&gs>tm+110&&respCartD(sarc(o.sh,$N[57]/1000,$N[58]/1000)*1000-c,gs-tm,o.cP,tsm)<30)return false;
   glandDraw(x,y,px);return true;
 }
+// Squamous lining of an airway, or of the pharynx where it shares the airway's wall: as in the pharynx, but towards the next region of the tube ($N[54])
+// its cellular lamina propria eases into the fibrous one of the airway.
+function mucSqA(t,gm,px,x,y){if(gm<0){gLab='Lumen';return}if(squamous(t,gm,px))return;gLab='Lamina propria';
+  const w=sstep(0,2,$N[54]);if(w<1){const e=$N[5],h=$N[4];fibro(x,y,px,0.45,151);$N[5]=e+($N[5]-e)*(1-w);$N[4]=h+($N[4]-h)*(1-w)}if(w>0){const e=$N[5],h=$N[4];lamina(x,y,px);$N[5]=e+($N[5]-e)*w;$N[4]=h+($N[4]-h)*w}}
 // what lies under the mucosa of an airway that has no rings: lamina propria, with glands as blots from far off (close to, they are the wall's own: gl)
-function airSub(x,y,px,zs,t){if(px>=40&&glands(x,y,px,0.5))return true;gLab='Lamina propria';fibro(x,y,px,0.45+0.05*sstep(0,200,zs)*sstep(t,t-200,zs),162);return true}   // (the same fibres as a ringed wall's submucosa, so the two run on)
-let tbO=null;$N[63]=0;$N[64]=0;$N[65]=0;$N[66]=0;$N[67]=0;$N[68]=0;
-function tubeDepth(o,x,y,fA){ // depth of any point below the lumen surface of a tube ($N[63]) and below its folded mucosal surface ($N[64])
-  const g=sdf(o.sh,x/1000,y/1000)*1000;$N[63]=g;$N[64]=g;$N[65]=1e9;   // $N[65]: how much nearer this tube's lumen is than that of any tube it opens into (small at their junction)
-  if(o.mrg)for(let i=0;i<o.mrg.length;i++){const J=o.mrg[i],gj=sdf(J.sh,x/1000,y/1000)*1000;if(gj<(J.sh.band-0.1)*1000&&gj-g<$N[65])$N[65]=gj-g}
-  if(fA){const s=sarc(o.sh,x/1000,y/1000)*1000,ph=TAU*s/o.fP+2.4*vn1p(s/o.fP*0.5,o.fN/2,o.seed),f=fA*(0.5+0.5*sin(ph)),fd=fA*0.5*cos(ph)*TAU/o.fP;$N[64]=(g+f)/sqrt(1+fd*fd)}
+function airSub(x,y,px,zs,t){if(px>=40&&glands(x,y,px,$N[63]))return true;gLab='Lamina propria';fibro(x,y,px,0.45+0.05*sstep(0,200,zs)*sstep(t,t-200,zs),162);return true}   // (the same fibres as a ringed wall's submucosa, so the two run on)
+let tbO=null;$N[64]=0;$N[65]=0;$N[66]=0;$N[67]=0;$N[68]=0;$N[69]=0;
+// A tonsil in the wall of the pharynx: lymphoid follicles side by side under the epithelium, in diffuse lymphoid tissue, with glands in the connective
+// tissue beneath. The layer of lymphoid tissue comes in gradually from the edge of the region ($N[54]), and each follicle is as large as its place allows.
+function tonsilSub(x,y,px,zs,t){
+  const k=sstep(0,2.4,$N[54]),T=t*(0.6+0.22*vnoise(x/420,y/420,623))*k;   // (the deep edge of the lymphoid tissue is uneven)
+  if(zs>T){ // beneath it: glands, each acinus whole and clear of the lymphoid tissue, in the wall's ordinary submucosa
+    const thr=1-0.55*k;
+    if(px>=12){if(glandF(x,y)<thr)return false;gLab='Seromucous glands';$N[5]+=0.42;$N[4]+=0.3;return true}
+    if(!glandCell(x,y,thr))return false;
+    tubeDepth(tbO,$N[57],$N[58],0);const zc=$N[64]+mn(0,$N[66])-$N[68];
+    if(zc<t*(0.6+0.22*vnoise($N[57]/420,$N[58]/420,623))*k+45||zc>t-45)return false;
+    glandDraw(x,y,px);return true}
+  voroB(x,y,1150,0.55,621);const r=$N[9],inr=cellInr(vI,vJ,1150,0.55,621),cx=x-$N[10],cy=y-$N[11];tubeDepth(tbO,cx,cy,0);
+  const dc=$N[64]+mn(0,$N[66])-$N[68],R=mn(mn(inr-20,dc-25),t*(0.6+0.22*vnoise(cx/420,cy/420,623))*k-dc-40);
+  if(R>=120&&r<=R){follicle(x,y,px,r,R,R>170);return true}
+  let e=sstep(T,T-140,zs);   // towards its deep edge, and towards the epithelium (also in the core of a fold), the lymphocytes thin out among the fibres of the wall
+  if(zs<60){tubeDepth(tbO,x,y,$N[67]);e*=sstep(0,45,$N[65]-$N[68])}
+  if(e<1){submucosa(x,y,px);if(gLab!=='Submucosa')return true;$N[5]=mix($N[5],$N[5]*0.75+0.07,e)}else $N[5]+=0.27;
+  gLab='Diffuse lymphoid tissue';cellsN(x,y,px,7.4,0.8*e,2.45,2.3,0.05,622);return true}
+function tubeDepth(o,x,y,fA){ // depth of any point below the lumen surface of a tube ($N[64]) and below its folded mucosal surface ($N[65])
+  const g=sdf(o.sh,x/1000,y/1000)*1000;$N[64]=g;$N[65]=g;$N[66]=1e9;   // $N[66]: how much nearer this tube's lumen is than that of any tube it opens into (small at their junction)
+  if(o.mrg)for(let i=0;i<o.mrg.length;i++){const J=o.mrg[i],gj=sdf(J.sh,x/1000,y/1000)*1000;if(gj<(J.sh.band-0.1)*1000&&gj-g<$N[66])$N[66]=gj-g}
+  if(fA){const s0=sarc(o.sh,x/1000,y/1000)*1000,s=o.sK&&s0>o.sK[0]?s0-o.sK[1]:s0,ph=TAU*s/o.fP+2.4*vn1p(s/o.fP*0.5,o.fN/2,o.seed),f=fA*(0.5+0.5*sin(ph)),fd=fA*0.5*cos(ph)*TAU/o.fP;$N[65]=(g+f)/sqrt(1+fd*fd)}
 }
 function stGland(dx,gm,Dp){ // gastric mucosa below the surface: is this point gland rather than lamina propria or pit epithelium? Glands begin beside the lower part of each pit,
   if(gm<60)return false;      // where the lamina propria between pits narrows to the thin partitions that run on down between the glands
@@ -1813,9 +1843,9 @@ function stGland(dx,gm,Dp){ // gastric mucosa below the surface: is this point g
 }
 
 // ===== reproductive organs (both sexes), oesophagus, gallbladder, salivary gland, nerve =====
-$N[69]=1;   // how thick the squamous epithelium is, as a share of its full thickness (it thins towards an opening on the skin)
+$N[70]=1;   // how thick the squamous epithelium is, as a share of its full thickness (it thins towards an opening on the skin)
 function squamous(t,gm,px){ // stratified squamous epithelium, non-keratinised, down to its basal layer: false below it
-  const j=(330+60*sin(TAU*t/260+3*vnoise(t/700,1,391)))*$N[69];
+  const j=(330+60*sin(TAU*t/260+3*vnoise(t/700,1,391)))*$N[70];
   if(gm>=j)return false;
   const f=gm/j;
   if(j-gm<9){gLab='Basal layer';$N[5]+=0.5;$N[4]+=0.25;const k=floor(t/6.2),ff=t-(k+0.5)*6.2;$N[4]+=mix(0.8,nucl((j-gm)-4.5,ff,3.4,2.1,1,0,px,2,0.3),det(px,1.5,5));return true}
@@ -2192,10 +2222,10 @@ function atlasBack(x,y,px,sl,p,H){
 }
 // The neural lobe lies behind and above, tapering up into the stalk; the anterior lobe cups it from in front and below.
 function pitB(Y,cy){const yn=(Y-cy)/3.6;return 1.05+0.5*yn-1.6*sstep(-0.35,-1,yn)+0.16*(vnoise(Y*2.3,7,459)-0.5)}   // mm behind the gland's centre at which the neural lobe begins, at height Y (mm)
-$N[70]=-3100;$N[71]=100500;   // a point up the stalk from which the axons of the neural lobe fan out (um)
+$N[71]=-3100;$N[72]=100500;   // a point up the stalk from which the axons of the neural lobe fan out (um)
 function neuroHyp(x,y,px){ // neural lobe and stalk: unmyelinated axons fanning out from the stalk, pituicytes, Herring bodies
   gLab='Pars nervosa';
-  const dx=x-$N[70],dy=y-$N[71];$N[5]+=0.36*(1+0.2*(vnoise(atan2(dx,dy)*420,hyp(dx,dy)/16,462)-0.5)*det(px,2,10));$N[4]+=0.03;
+  const dx=x-$N[71],dy=y-$N[72];$N[5]+=0.36*(1+0.2*(vnoise(atan2(dx,dy)*420,hyp(dx,dy)/16,462)-0.5)*det(px,2,10));$N[4]+=0.03;
   if(px<6){voro(x,y,150,0.9,464);if(h2(vI,vJ,465)<0.3&&$N[9]<9){gLab='Herring body';$N[5]+=0.45*aa(8-$N[9],px);return}}
   cellsN(x,y,px,20,0.35,2.4,1.7,0.3,463);if(px<6&&$N[17]>0.5)gLab='Pituicyte';
 }
@@ -2327,7 +2357,7 @@ function brunner(x,y,px){ // mucous glands of the duodenal submucosa
   if(px>=20){gLab='Brunner glands';$N[5]+=0.2;$N[4]+=0.25;return true}
   voroB(x,y,38,0.8,531);const th=atan2($N[11],$N[10]),sd=vI*5+vJ,r=$N[9],inr=cellInr(vI,vJ,38,0.8,531),ov=mx(0,r-inr),b=$N[12]-0.6*ov*ov/inr,dx=$N[10],dy=$N[11];
   if(b<1.2)return false;
-  tubeDepth(tbO,x-dx,y-dy,$N[66]);if($N[64]<$N[67]+24||$N[63]>$N[68]-24)return false;   // an acinus belongs to the submucosa only if its own centre does
+  tubeDepth(tbO,x-dx,y-dy,$N[67]);if($N[65]<$N[68]+24||$N[64]>$N[69]-24)return false;   // an acinus belongs to the submucosa only if its own centre does
   gLab='Brunner glands';if(r<2.5){$N[5]+=0.05;return true}
   $N[5]+=0.14*(1+0.5*(vnoise(x/2.2,y/2.2,532)-0.5));$N[4]+=0.08+mix(0.2,ringN(th,r,b,2.6,7,1.3,3.2,px,1.9,0.2,sd),det(px,1.5,5));return true;
 }
@@ -2447,19 +2477,19 @@ function mucSquam(t,gm,px,x,y,tm){mucEso(t,gm,px,x,y,1e9)} // squamous mucosa wi
 
 // ===== transverse sections of the brainstem and spinal cord =====
 // Each section is one organ; u is to the right and v downward from its centre (mm), with the dorsal side up. A section is described by a function that
-// paints its regions one over another, each with a soft edge, and leaves the share of grey matter at a point ($N[72]), the kind of grey ($N[73]), the kind
-// of white ($N[74]) and a name for each. A neuron is classified at its centre, so it is drawn whole or not at all; where grey and white meet they
+// paints its regions one over another, each with a soft edge, and leaves the share of grey matter at a point ($N[73]), the kind of grey ($N[74]), the kind
+// of white ($N[75]) and a name for each. A neuron is classified at its centre, so it is drawn whole or not at all; where grey and white meet they
 // interlock in strands at high power and blend at low power.
-$N[72]=0;
-$N[73]=0;        // grey: 0 ordinary, 1 motor (large multipolar neurons), 2 small-celled, 3 pigmented, 4 large neurons that are not motor
-$N[74]=0;        // white: 0 as elsewhere, 1 fibres running across the section, 2 fibres cut across (3: the thicker fibres of a nerve root)
+$N[73]=0;
+$N[74]=0;        // grey: 0 ordinary, 1 motor (large multipolar neurons), 2 small-celled, 3 pigmented, 4 large neurons that are not motor
+$N[75]=0;        // white: 0 as elsewhere, 1 fibres running across the section, 2 fibres cut across (3: the thicker fibres of a nerve root)
 let tvLg=null;
 let tvLw=null;
-$N[75]=0;
 $N[76]=0;
 $N[77]=0;
 $N[78]=0;
-function tvP(c,grey,lab,kind){if(c<=0)return;if(c>1)c=1;if(grey){$N[72]+=(1-$N[72])*c;if(c>0.5){tvLg=lab;$N[73]=kind|0}}else{$N[72]*=1-c;if(c>0.5){tvLw=lab;$N[74]=kind|0}}}
+$N[79]=0;
+function tvP(c,grey,lab,kind){if(c<=0)return;if(c>1)c=1;if(grey){$N[73]+=(1-$N[73])*c;if(c>0.5){tvLg=lab;$N[74]=kind|0}}else{$N[73]*=1-c;if(c>0.5){tvLw=lab;$N[75]=kind|0}}}
 function tvE(q,e){return sstep(1+e,1-e,q)}   // cover of a region whose edge lies at q = 1
 function segD(px_,py_,ax,ay,bx,by){const vx=bx-ax,vy=by-ay,t=mx(0,mn(1,((px_-ax)*vx+(py_-ay)*vy)/(vx*vx+vy*vy)));return hyp(px_-ax-t*vx,py_-ay-t*vy)}
 function whiteK(x,y,px,k){
@@ -2479,29 +2509,29 @@ function tvGrey(x,y,px,kind,lab){
   cortexG(x,y,px,kind===2?500:1200);
   if(gLab==='Cerebral cortex')gLab=lab;else if(gLab==='Pyramidal neuron')gLab='Neuron';
 }
-// A large multipolar neuron may stand here: 2 inside its body, 1 close beside it, 0 elsewhere. Its measures are left in $N[75], $N[76], $N[77], $N[78].
+// A large multipolar neuron may stand here: 2 inside its body, 1 close beside it, 0 elsewhere. Its measures are left in $N[76], $N[77], $N[78], $N[79].
 function bigCell(x,y){
   voroB(x,y,125,0.8,541);const h=h2(vI,vJ,542);if(h>=0.5)return 0;
   const R=mn((cellInr(vI,vJ,125,0.8,541)-3)/1.45,22+13*h2(vI,vJ,543));if(R<15)return 0;
   // A polygonal body, a little longer one way than the other, drawn out into three to five dendrites: each sets off at its own angle and tapers to its own length.
   const n=3+floor(h*5.99),th=atan2($N[11],$N[10]);let rho=0.74+0.09*cos(2*th-h*80);
   for(let i=0;i<n;i++){const q=h2(vI*7+i,vJ,561),dt=th-((i+0.5+0.7*(q-0.5))*TAU/n+h*50),d=atan2(sin(dt),cos(dt)),wd=0.2+0.15*q;rho+=(0.16+0.44*h2(vI,vJ*7+i,562))*exp(-d*d/(wd*wd))}
-  $N[75]=R;$N[77]=$N[10];$N[78]=$N[11];$N[76]=$N[9]/mn(rho,1.45);
-  return $N[76]<R+1?2:$N[9]<R*1.45+15?1:0;
+  $N[76]=R;$N[78]=$N[10];$N[79]=$N[11];$N[77]=$N[9]/mn(rho,1.45);
+  return $N[77]<R+1?2:$N[9]<R*1.45+15?1:0;
 }
 // Where grey and white are mixed they interlock in strands. tvHard says which of the two a point is at full detail; tvRes gives the share of grey
 // to draw at a given magnification. The strands sharpen steadily as the view closes in: each edge is softened by as much as the pattern changes
 // across one pixel, so nothing switches on between one zoom level and the next, and at low power only the plain share is left.
 function tvN(qx,qy){return sstep(0.22,0.78,0.6*vnoise(qx/100,qy/100,545)+0.4*vnoise(qx/34,qy/34,546))}
-function tvHard(qx,qy){const t=$N[72];return t<=0.03?0:t>=0.97?1:tvN(qx,qy)<t?1:0}
+function tvHard(qx,qy){const t=$N[73];return t<=0.03?0:t>=0.97?1:tvN(qx,qy)<t?1:0}
 function tvRes(qx,qy,px){
-  const t=$N[72];if(t<=0.03)return 0;if(t>=0.97)return 1;
+  const t=$N[73];if(t<=0.03)return 0;if(t>=0.97)return 1;
   const dt=detL(px,6,60);if(dt<=0)return t;
   return mix(t,c01(0.5+(t-tvN(qx,qy))/(0.04+0.06*px)),dt);
 }
 function tvBody(x,y,px,o,cls){
-  if(px<30&&bigCell(x,y)===2){const R=$N[75],F=$N[76],dx=$N[77],dy=$N[78];cls(x-dx,y-dy,o);
-    if(($N[73]===1||$N[73]===4)&&tvHard(x-dx,y-dy)){const e0=$N[5],h0=$N[4],c=aa(R-F,px)*detL(px,7,30),r=hyp(dx,dy),nm=$N[73]===1?'Motor neuron':'Large neuron';let E,H,lab;
+  if(px<30&&bigCell(x,y)===2){const R=$N[76],F=$N[77],dx=$N[78],dy=$N[79];cls(x-dx,y-dy,o);
+    if(($N[74]===1||$N[74]===4)&&tvHard(x-dx,y-dy)){const e0=$N[5],h0=$N[4],c=aa(R-F,px)*detL(px,7,30),r=hyp(dx,dy),nm=$N[74]===1?'Motor neuron':'Large neuron';let E,H,lab;
       $N[47]=1;tvGrey(x,y,px,1,tvLg);$N[47]=0;
       if(r<1.9){lab='Nucleolus';E=0.4;H=0.3+1.4*det(px,2,6)}
       else if(r<7.4){lab='Nucleus';E=0.16;H=0.07+0.5*line(abs(r-7),0.4,px)}
@@ -2509,7 +2539,7 @@ function tvBody(x,y,px,o,cls){
       $N[5]=mix($N[5],e0+E,c);$N[4]=mix($N[4],h0+H,c);if(c>0.5)gLab=lab;return}}
   let qx=x,qy=y,cell=0,hs=1;if(px<14&&tvCell(x,y)){qx=$N[48];qy=$N[49];cell=1;hs=h2(vI,vJ,553)}
   cls(qx,qy,o);let t=tvRes(qx,qy,px);if(cell)t=mix(t,tvHard(qx,qy),detL(px,3,10));   // a neuron is grey or white as a whole, by its centre
-  const kind=$N[73],lg=tvLg,lw=tvLw,kw=$N[74],bg=kind===1||kind===4;
+  const kind=$N[74],lg=tvLg,lw=tvLw,kw=$N[75],bg=kind===1||kind===4;
   // these nuclei are less crowded than the cortex whose neurons they borrow: some are left out, and none stands where a large one does
   const no=cell&&(kind===0||bg)&&(hs<(bg?0.6:0.3)||bg&&bigCell(qx,qy)>0)?1:0;
   if(t>=1){$N[47]=no;tvGrey(x,y,px,kind,lg);$N[47]=0;return}
@@ -2525,7 +2555,7 @@ function tvEdge(x,y,px,d,dorsal){
 // substantia nigra and, in front, the crus cerebri.
 function midbrainK(qx,qy,o){
   const X=qx/1000,Y=qy/1000,u=X-o.cx,v=Y-o.cy,a=abs(u),w=1+0.14*(vnoise(qx/700,qy/700,521)-0.5);
-  $N[72]=0.2+0.55*vnoise(qx/2400,qy/2400,155);$N[73]=0;$N[74]=2;tvLg='Reticular formation';tvLw='Tegmental fibres';
+  $N[73]=0.2+0.55*vnoise(qx/2400,qy/2400,155);$N[74]=0;$N[75]=2;tvLg='Reticular formation';tvLw='Tegmental fibres';
   tvP(tvE(hyp(a-4.8,v-1.2)/(2.9*w),0.08),1,'Red nucleus',0);
   const rc=hyp(a-9.5,v-16.5)-3*(w-1);
   tvP(sstep(11.35,10.85,rc)*sstep(0.2,0.9,v)*sstep(2.1,2.9,a),1,'Substantia nigra',3);
@@ -2550,11 +2580,11 @@ function midbrainT(x,y,px,d,o){
 function ponsK(qx,qy,o){
   const u=qx/1000-o.cx,v=qy/1000-o.cy,a=abs(u),w=1+0.14*(vnoise(qx/700,qy/700,523)-0.5);
   const t=qy/1200+1.6*vnoise(qx/2400,qy/2000,526)+0.5*vnoise(qx/800,qy/700,527),f=t-floor(t),k=0.42+0.2*vnoise(qx/1500,qy/1500,528);
-  $N[72]=1-sstep(0,0.07,f)*sstep(k+0.035,k-0.035,f);$N[73]=0;$N[74]=1;tvLg='Pontine nuclei';tvLw='Transverse pontine fibres';
+  $N[73]=1-sstep(0,0.07,f)*sstep(k+0.035,k-0.035,f);$N[74]=0;$N[75]=1;tvLg='Pontine nuclei';tvLw='Transverse pontine fibres';
   if(a<12.5&&v>-3){voroB(qx,qy,1700,0.8,524);const ac=abs((qx-$N[10])/1000-o.cx),vc=(qy-$N[11])/1000-o.cy;   // a bundle is kept or left out as a whole
     if(h2(vI,vJ,525)<0.6*sstep(0.8,2.6,ac)*sstep(11.5,9,ac)*sstep(0,2,vc)*sstep(12.5,10.5,vc)){const R=cellInr(vI,vJ,1700,0.8,524)*0.8;tvP(sstep(R+70,R-70,$N[9]),0,'Corticospinal fibres',2)}}
   const B=-1.9+0.01*a*a+1.8*(vnoise(qx/2600,qy/2600,535)-0.5),cT=sstep(B+0.25,B-0.25,v);
-  if(cT>0){$N[72]=mix($N[72],0.2+0.55*vnoise(qx/2400,qy/2400,157),cT);if(cT>0.5){$N[73]=0;$N[74]=2;tvLg='Reticular formation';tvLw='Tegmental fibres'}
+  if(cT>0){$N[73]=mix($N[73],0.2+0.55*vnoise(qx/2400,qy/2400,157),cT);if(cT>0.5){$N[74]=0;$N[75]=2;tvLg='Reticular formation';tvLw='Tegmental fibres'}
     tvP(tvE(hyp((a-4.4)/3,(v+2.55)/0.6)/w,0.2),0,'Medial lemniscus',2);
     tvP(tvE(hyp(a-7,v+4.3)/(1.2*w),0.12),1,'Facial nucleus',1);
     {const r=hyp(a-9.6,v+4.6)/w;tvP(sstep(1.75,1.5,r)*sstep(9.7,10.1,a),0,'Spinal trigeminal tract',2);tvP(sstep(1.12,0.9,r),1,'Spinal trigeminal nucleus',0)}
@@ -2573,7 +2603,7 @@ function ponsT(x,y,px,d,o){
 // the inferior cerebellar peduncle.
 function medullaK(qx,qy,o){
   const u=qx/1000-o.cx,v=qy/1000-o.cy,a=abs(u),w=1+0.14*(vnoise(qx/700,qy/700,529)-0.5);
-  $N[72]=0.2+0.55*vnoise(qx/2400,qy/2400,156);$N[73]=0;$N[74]=2;tvLg='Reticular formation';tvLw='White matter';
+  $N[73]=0.2+0.55*vnoise(qx/2400,qy/2400,156);$N[74]=0;$N[75]=2;tvLg='Reticular formation';tvLw='White matter';
   tvP(tvE(hyp((a-7.9)/1.9,(v+4.7)/1.5)/w,0.1),0,'Inferior cerebellar peduncle',2);
   {const r=hyp(a-7.1,v+2.3)/w;tvP(sstep(2.1,1.8,r)*sstep(7,7.5,a),0,'Spinal trigeminal tract',2);tvP(sstep(1.4,1.15,r),1,'Spinal trigeminal nucleus',0)}
   tvP(tvE(hyp((a-6)/1.2,(v+5.5)/0.6)/w,0.2),1,'Vestibular nuclei',0);
@@ -2605,7 +2635,7 @@ const CORD={
   S:{rx:3.9,ry:3.4,dh:[0.7,-0.5,1.25,-2,0.75],cap:0.85,vh:[0.9,0.8,1.5,1.4,1.15],cm:[1,0.6],fs:1.1}};                          // sacral: small, more grey than white
 function cordK(qx,qy,o){
   const g=o.g,D=g.dh,V=g.vh,u=qx/1000-o.cx,v=qy/1000-o.cy,a=abs(u),w=0.2*(vnoise(qx/500,qy/500,531)-0.5),s=0.11,hx=D[0]+mx(0,D[1]-v)*(D[2]-D[0])/(D[1]-D[3]);   // hx: the axis of the dorsal horn
-  $N[72]=0;$N[73]=0;$N[74]=2;tvLg='Grey matter';
+  $N[73]=0;$N[74]=0;$N[75]=2;tvLg='Grey matter';
   tvLw=v<D[1]+0.15&&a<hx?(g.cun&&a>=0.12+0.4*hx?'Cuneate fasciculus':'Gracile fasciculus'):v>g.cm[1]-0.05&&a<0.9&&v<g.fs+0.3?'Anterior white commissure':v>0.4&&a<V[2]-0.4+0.3*v?'Ventral funiculus':
     v<0.2&&v>D[3]+0.1&&a>hx+0.7*g.rx/6.5&&hyp(a/g.rx,v/g.ry)<0.86?'Lateral corticospinal tract':'Lateral funiculus';   // the dorsal half of the lateral funiculus, within its rim
   if(hyp(a-D[2]-0.15,v-D[3]+g.cap+0.15)<0.45)tvLw='Dorsolateral tract';
@@ -2642,16 +2672,16 @@ function rootT(x,y,px,d,o){ // a spinal nerve root: myelinated fibres running al
 }
 
 // ===== anatomy: a coronal whole-mount, all coordinates in mm (x: midline 0, viewer's left negative; y: vertex 0, soles 1753) =====
-const S={},PL=[];let ORG=[];$N[79]=0;
+const S={},PL=[];let ORG=[];$N[80]=0;
 function SP(pts,band,arc,h){return mkShape(crSpline(pts,true,1.2),band,h,arc)}
 function EL(cx,cy,rx,ry,rot,band,arc){return mkShape(ellP(cx,cy,rx,ry,rot),band,0,arc)}
 function ST(pts,R,band,arc,fine){return mkShape(strokeP(pts,R,0,fine),band,0,arc)}
 function add(name,sh,ext,fn,extra){const o=Object.assign({name,sh,ext,fn},extra||{});ORG.push(o);return o}
 // Tube organs take the seed of their patterns from their place in the list, so an organ added later in the project is passed through NEW(),
 // which keeps every older organ's seed, and with it its exact appearance, as it was.
-function NEW(o){$N[79]++;return o}
+function NEW(o){$N[80]++;return o}
 function tubeOrg(name,sh,kind,p){
-  const L=sh.L*1000,o=Object.assign({name,sh,fn:tube,kind,seed:300+ORG.length-$N[79],vil:0,fA:0,fP:1,fN:2,axial:false,sero:true,tsm:400,tmp:700,tad:150},p);
+  const L=sh.L*1000,o=Object.assign({name,sh,fn:tube,kind,seed:300+ORG.length-$N[80],vil:0,fA:0,fP:1,fN:2,axial:false,sero:true,tsm:400,tmp:700,tad:150},p);
   if(o.fA){o.fN=Math.max(2,2*Math.round(L/o.fP/2));o.fP=L/o.fN}
   o.cP=L/Math.max(1,Math.round(L/3800));
   if(o.ext===undefined)o.ext=(o.tm+o.tsm+o.tmp+o.tad)/1000;
@@ -2659,7 +2689,7 @@ function tubeOrg(name,sh,kind,p){
   ORG.push(o);return o;
 }
 function buildCoronal(){
-  ORG=[];$N[79]=0;
+  ORG=[];$N[80]=0;
   const half=[[0,0],[38,5],[65,32],[77,78],[76,122],[70,158],[62,190],[54,212],[51,238],[53,266],
     [80,286],[135,296],[190,308],[226,336],[241,392],[249,470],[251,560],[262,640],[274,720],[280,790],
     [292,832],[300,884],[298,936],[284,968],[262,972],[244,940],[236,880],[232,802],
@@ -2677,30 +2707,36 @@ function buildCoronal(){
   // The trachea begins at the lower border of the cricoid cartilage. Its upper end stands a little way inside the lumen of the larynx, and the end
   // of the larynx inside the trachea's: where the two outlines cross, the wall passes from one to the other (see `mrg` in the tube).
   S.trachea=SP([[0,254.6],[6.3,254.8],[8,256],[8.44,258],[8.5,260.5],[8.5,270],[8.5,300],[9,338],[17,352],[38,377],[47,391],[42,397],[31,389],[12,368],[0,361],[-11,367],[-27,384],[-35,392],[-40,387],[-32,372],[-16,352],[-9,338],[-8.5,300],[-8.5,270],[-8.5,260.5],[-8.44,258],[-8,256],[-6.3,254.8]],4,true,0.3);
-  // Larynx, cut coronally: the vestibule narrows to the vestibular (false) folds, the ventricle runs out sideways beneath them, and below it
-  // the vocal folds almost meet. The free edge of each vocal fold, and a few millimetres of the surface above and below it, is covered by thin
-  // squamous epithelium over Reinke's space and the vocal ligament; everywhere else the lining is respiratory, with glands. Regions are measured
-  // along the wall, so each ends square to the surface. The muscle of the fold is a shape of its own, drawn under the wall (below).
+  // Larynx, cut coronally, with the pharynx it opens into. Above, the laryngopharynx; its lining runs down on each side into the piriform recess, between
+  // the thyroid cartilage and the aryepiglottic fold, and over the top of the fold into the vestibule. The vestibule narrows to the vestibular (false)
+  // folds, the ventricle runs out sideways beneath them, and below it the vocal folds almost meet. The free edge of each vocal fold, and a few
+  // millimetres of the surface above and below it, is covered by thin squamous epithelium over Reinke's space and the vocal ligament; the pharynx and
+  // the aryepiglottic folds are squamous too; everywhere else the lining is respiratory, with glands. Regions are measured along the wall, so each
+  // ends square to the surface. The muscle of the fold is a shape of its own, drawn under the wall (below).
   const reinke=(x,y,px)=>{gLab="Reinke's space";$N[5]+=mix(0.4,0.2,sstep(0,1.6,$N[54]))+0.06*vnoise(x/60,y/60,602);cellsN(x,y,px,30,0.25,2.3,1.8,0.2,603)};   // (loose and pale; denser towards each end of the fold)
+  const rPhx={name:'Laryngopharynx',muc:mucSqA,eK:1,eEnd:0.24,eTap:2.5,tm:600,tsm:500,tmp:0,tad:0,cut:30,mH:0.21,mE:0.38};
+  const rAe={name:'Aryepiglottic fold',muc:mucSqA,eK:0.6,eEnd:0.4,eTap:1,tm:300,tsm:1700,tmp:0,tad:300,cut:30,mH:0.21,mE:0.38,sub:airSub,gl:true};
   const rVe={name:'Larynx · vestibule',muc:mucResp,tm:250,tsm:2400,tmp:0,tad:400,cut:14,mH:0.09,mE:0.46,sub:airSub,gl:true};
   const rVn={name:'Larynx · ventricle',muc:mucResp,tm:250,tsm:900,tmp:0,tad:150,cut:14,mH:0.09,mE:0.46,sub:airSub,gl:true};
   const rIn={name:'Larynx · infraglottic',muc:mucResp,tm:250,tsm:1800,tmp:0,tad:400,cut:14,mH:0.09,mE:0.46,sub:airSub,gl:true};
   const rVo={name:'Vocal fold',muc:(t,gm,px,x,y)=>{if(gm<0){gLab='Lumen';return}if(!squamous(t,gm,px))reinke(x,y,px)},eK:0.42,eEnd:0.42,eTap:0.9,tm:150,tsm:1410,tmp:0,tad:0,cut:14,mH:0.25,mE:0.4,
     sub:(x,y,px,zs,t)=>{if(zs<t*mix(1,0.55,sstep(0,2.2,$N[54])))reinke(x,y,px);else{gLab='Vocal ligament';fibro(x,y,px,0.78,604)}return true}};   // (the ligament thins to nothing at each end of the fold)
-  const lxH=[[0,215],[5.5,215.8],[8.3,219],[8.8,224],[7.6,228.5],[4.6,231.9],[3.3,233.1],[3.3,234.1],[4.2,234.7],[7.6,234.7],[8.1,235.6],[7.6,236.4],[3.6,236.6],[1.6,237.2],[1.3,238.3],[1.9,240],[4.2,245],[7.2,251.5],
+  const lxH=[[0,206.5],[5,206.6],[10,206.9],[14.2,208],[16.6,210.6],[17,214],[16.2,218],[15.2,222],[14.7,226],[14.3,228.4],[13.5,229.9],[12.8,228.6],[12.7,225],[12.75,221],[12.5,217.5],[11.8,215],[10.5,213.9],[9.3,214.6],
+    [8.75,216.8],[8.7,220],[8.8,224],[7.6,228.5],[4.6,231.9],[3.3,233.1],[3.3,234.1],[4.2,234.7],[7.6,234.7],[8.1,235.6],[7.6,236.4],[3.6,236.6],[1.6,237.2],[1.3,238.3],[1.9,240],[4.2,245],[7.2,251.5],
     [8.2,254.9],[8.5,256.9],[8.46,259.2],[8,261.6],[6.5,262.8],[4,263.2],[0,263.3]];
-  const lxS=mkShape(crSpline(mirrorHalf(lxH),true,0.35),7.5,0.2,true);
-  both(s=>NEW(add('Thyroid cartilage',ST(sgn([[14.8,222.5],[15.6,235.5],[15.2,246.5]],s),1.3,2),0,(x,y,px,d)=>{cartilage(x,y,px,-d*1000)})));
+  const lxS=mkShape(crSpline(mirrorHalf(lxH),true,0.35),7.5,0.2,true),lxAt=(x,y)=>{const a=sarc(lxS,x,y);return mn(a,lxS.L-a)};   // (lxAt: how far round the wall from the top a point lies)
+  both(s=>NEW(add('Thyroid cartilage',ST(sgn([[18,220.5],[17.1,228],[16.9,236],[16.6,246.5]],s),1.3,2),0,(x,y,px,d)=>{cartilage(x,y,px,-d*1000)})));
   both(s=>NEW(add('Cricoid cartilage',EL(s*11.5,251.5,1.3,3.2,0,2),0,(x,y,px,d)=>{cartilage(x,y,px,-d*1000)})));
-  const lx=NEW(tubeOrg('Larynx',lxS,'gi',{arcs:[{l0:0,r:rVe},{l0:32.2,r:rVn},{l0:36.4,r:rVo},{l0:45.4,r:rIn}],blend:1.2,wob:0.5,subW:true,
-    ext:3.2,tm:250,tsm:1800,tmp:0,tad:400,sero:false,seed:946,advF:true,mrgR:0}));
+  const lx=NEW(tubeOrg('Larynx',lxS,'gi',{arcs:[{l0:0,r:rPhx},{l0:lxAt(13.5,229.9),r:rAe},{l0:lxAt(8.72,218.5),r:rVe},{l0:lxAt(7.85,235.15),r:rVn},{l0:lxAt(5.1,236.5),r:rVo},{l0:lxAt(2.9,242.2),r:rIn}],
+    blend:1.2,wob:0.5,subW:true,ext:3.2,tm:250,tsm:1800,tmp:0,tad:400,sero:false,seed:946,advF:true,mrgR:0,lumN:(X,Y)=>Y<214?'Laryngopharynx':'Larynx'}));
   // The thyroarytenoid muscle fills the fold from the floor of the ventricle down to the cricoid and out to the thyroid cartilage; the part of it beside
   // the ligament is the vocalis. Its fibres run from front to back, so here they are cut across. The wall of the larynx and the cartilages lie over its edges.
-  both(s=>NEW(add('Larynx',SP(sgn([[14.6,231.6],[14.9,236],[14.8,240],[14.3,244],[13.2,246.9],[11.3,248.6],[9,248.2],[6.6,245.5],[4.4,241.8],[2.6,239.2],[2.2,237.8],[4.5,237.3],[7.5,237],
-    [9.2,236.2],[8.9,234.4],[8.4,232.9],[10,231.5],[12.4,231.2]],s),1.5),0,(x,y,px,d)=>{
+  both(s=>NEW(add('Larynx',SP(sgn([[16.2,231.9],[16.4,236],[16.2,240],[15.7,244],[14.6,246.9],[11.8,248.6],[9,248.2],[6.6,245.5],[4.4,241.8],[2.6,239.2],[2.2,237.8],[4.5,237.3],[7.5,237],
+    [9.2,236.2],[8.9,234.4],[8.4,232.9],[10,231.7],[13,231.3]],s),1.5),0,(x,y,px,d)=>{
     if(d>-0.2){gLab='Perimysium';fibro(x,y,px,0.5,605);return}
     muscleX(x,y,px);if(abs(x)<5200){gOrg='Vocal fold';gLab='Vocalis muscle'}else gLab='Thyroarytenoid muscle';
     if(px<70){voroB(x,y,1700,0.75,606);const w=line($N[12],15,px)*det(px,24,70);if(w>0){if(w>0.5)gLab='Perimysium';$N[5]=mix($N[5],0.5,w);$N[4]=mix($N[4],0.05,w)}}})));   // fascicles
+  both(s=>NEW(add('Larynx',SP(sgn([[8.2,228.8],[11,229.6],[14,230.7],[16.9,229.8],[17.1,232.6],[12.5,232.7],[8.6,233.6]],s),1),0,(x,y,px)=>{gLab='Loose connective tissue';fibro(x,y,px,0.42,613)})));   // (the paraglottic space, under the floor of the piriform recess)
   const tr=tubeOrg('Trachea and bronchi',S.trachea,'resp',{muc:mucResp,tm:250,tsm:1500,tmp:0,tad:500,ext:2.5,cut:14,mH:0.09,mE:0.46,axial:true,sero:false,mrgR:0});
   lx.join=[S.trachea];tr.join=[lxS];lx.mrg=[tr];tr.mrg=[lx];
   // Four parathyroid glands, two to each lobe of the thyroid: the upper beside the cricoid and the first rings of the trachea, the lower at the lower
@@ -2805,8 +2841,8 @@ function buildCoronal(){
   for(const l of loops){const p={muc:mucSmall,tm:300,vil:680,fA:1700,fP:6500,cut:30,mH:0.175,mE:0.41};if(maleOnly(l))p.sex=1;tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],l[4],3.5,true),'gi',p)}
   const colon={muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:2400,fP:14000,cut:26,mH:0.155,mE:0.33,axial:true};
   // The ascending colon ends below in the caecum, from whose inner side the appendix hangs: a narrow tube with a wall full of lymphoid follicles.
-  const follSub=(x,y,px)=>{voroB(x,y,820,0.7,611);const r=$N[9],inr=cellInr(vI,vJ,820,0.7,611);tubeDepth(tbO,x-$N[10],y-$N[11],$N[66]);   // lymphoid follicles in a submucosa: each as large as its own centre's place there allows
-    const R=mn(inr-30,$N[64]-$N[67]-12,$N[68]-$N[63]-12);if(R<110||r>R||$N[65]<3000)return false;follicle(x,y,px,r,R,R>170);return true};   // (none where the wall is merging with another tube's)
+  const follSub=(x,y,px)=>{voroB(x,y,820,0.7,611);const r=$N[9],inr=cellInr(vI,vJ,820,0.7,611);tubeDepth(tbO,x-$N[10],y-$N[11],$N[67]);   // lymphoid follicles in a submucosa: each as large as its own centre's place there allows
+    const R=mn(inr-30,$N[65]-$N[68]-12,$N[69]-$N[64]-12);if(R<110||r>R||$N[66]<3000)return false;follicle(x,y,px,r,R,R>170);return true};   // (none where the wall is merging with another tube's)
   const apx=NEW(tubeOrg('Appendix',ST([[-116,826],[-106,834],[-97,846],[-94.5,860]],0.9,7.5,true),'gi',
     {muc:mucColon,tm:420,tsm:950,tmp:550,tad:160,fA:0,cut:26,mH:0.16,mE:0.34,axial:true,seed:947,
      sub:follSub}));
@@ -2859,7 +2895,35 @@ function buildCoronal(){
   // The floor of the third ventricle: hypothalamus, with the mammillary bodies in front of the midbrain.
   both(s=>NEW(add('Mammillary body',EL(s*2.3,100.3,1.9,1.9,0,2),0,deepGrey,{k:3})));
   NEW(add('Hypothalamus',SP(mirrorHalf([[0,89.4],[3.2,88.4],[6.6,90.6],[8,96],[5.6,101.6],[0,102.6]]),2),0,deepGrey,{k:3}));
-  add('Brainstem',SP(mirrorHalf([[0,100],[9,104],[13,110],[15.5,118],[15.5,130],[13,138],[9.5,144],[8.5,160],[7,174],[6,190],[5.5,214],[0,217]]),2),0,brainstem,{cor:true});
+  add('Brainstem',SP(mirrorHalf([[0,100],[9,104],[13,110],[15.5,118],[15.5,130],[13,138],[9.5,144],[8.8,152],[8.4,160],[8,168],[7.5,176],[6.9,183],[5.6,188.5],[3.2,192],[0,193.2]]),2),0,brainstem,{cor:true});
+  // Below the foramen magnum the section follows the spinal cord down inside its dural sac, between the lateral masses of the atlas and the axis with
+  // their joints, the vertebral artery climbing from one transverse process to the next. Then it comes forward: it leaves the cord and the canal, passes
+  // through the body of the axis and the muscle and fascia in front of the spine, and so reaches the back wall of the pharynx, above the larynx.
+  const cBone=(n,sh)=>NEW(add(n,sh,0,(x,y,px,d)=>{bone(x,y,px,-d,0.6,0.85,1,sh)}));
+  const joint=(n,pts,s)=>NEW(add(n,ST(sgn(pts,s),0.8,1),0,(x,y,px,d)=>{if(-d>0.68){gLab='Joint cavity';return}cartilage(x,y,px,300);gLab='Articular cartilage'}));
+  const band=(n,pts,R,a)=>NEW(add(n,ST(pts,R,1,true),0,(x,y,px,d,o)=>{gLab=a<0.5?'Loose connective tissue':'Dense connective tissue';fibroD(x,y,px,a,o,-d*1000)}));
+  both(s=>{
+    V('Vertebral artery',sgn([[26.8,190.2],[27.7,185.2],[31.3,180],[33.3,175.2]],s),1.6,420,true);                    // from the transverse process of the axis to that of the atlas
+    NEW(add('Vertebral artery',EL(s*10.7,162.8,1.25,1.6,0,2,true),0.35,vessel,{w:350,art:true}));                       // and again inside the dura, beside the medulla
+    for(const r of [[[7,169.55],[7.9,170.4],[9.6,172],[11.4,174],[12.3,175]],[[6.35,180.15],[7.2,181.2],[9,183.4],[10.9,186],[11.7,187.1]]])   // rootlets of the first and second cervical nerves, crossing the fluid
+      NEW(add('Spinal nerve rootlets',ST(sgn(r.slice(1,4),s),0.32,1),0,(x,y,px,d,o)=>{gLab='Nerve root';if(curveAt(o.cv,x/1000,y/1000))axons($N[28]*1000,$N[29]*1000,px);else axons(y,x,px)},
+        {cv:mkCurve(crSpline(sgn(r,s),false,0.4),1.2,0.12)}));   // (its fibres follow its course, which is run on a little past both ends)
+    joint('Atlanto-occipital joint',[[15.3,169.3],[17.6,170.1],[20.4,170.4],[23.6,169.95],[25.9,169]],s);
+    joint('Lateral atlanto-axial joint',[[15,178.4],[19.5,179.2],[24,180.15]],s)});
+  NEW(add('Spinal canal',SP(mirrorHalf([[0,157],[8,157.3],[11.8,159.5],[13.1,163.5],[13.4,168],[13.4,174],[13,178.5],[12.75,182],[12.7,186],[12.1,189.4],[10.4,192.6],[6.4,195.1],[0,196]]),2),0,(x,y,px,d,o)=>{
+    const k=sstep(163.5,167.5,y/1000);   // (the sac takes shape below the foramen magnum; above it this is the fluid of the cranial cavity)
+    if(-d<0.45*k){gLab='Epidural fat';fat(x,y,px);return}
+    if(-d<0.9*k){gOrg='Dura mater';gLab='Dense connective tissue';fibroD(x,y,px,0.8,o,-d*1000);return}
+    gOrg='Meninges';csf(x,y,px)}));
+  both(s=>{
+    NEW(add('Occipital bone',EL(s*20.3,166.2,6.8,3.5,0,2),0,(x,y,px,d)=>{const q=sdf(S.cav,x/1000,y/1000);gLab='';bone(x,y,px,mx(-d,q>1.2&&q<7.4?mn(q-1.2,7.4-q):-1),0.8,0.8);gLab='Occipital condyle · '+gLab.charAt(0).toLowerCase()+gLab.slice(1)}));   // (one bone with the skull above it: no shell between them)
+    cBone('C1 (atlas)',SP(sgn([[14.2,169.7],[17,170.7],[20.4,171.1],[24,170.6],[27,169.5],[29.2,171.6],[32,172.4],[35.5,173],[37.6,174.6],[36.6,176.8],[33,177.4],[29.6,177.6],[26.6,179.6],[20.5,178.6],[14.9,177.6],[13.4,175.4],[13.2,172]],s),2))});
+  cBone('C2 (axis)',SP(mirrorHalf([[0,201.2],[7,200.9],[12.5,199.2],[18,195.6],[22.6,192],[25.5,193.2],[29,192.6],[30.2,190],[28.8,187.6],[26,186.4],[25.2,182.8],[23.6,180.9],[18.5,179.9],[13.9,179],[12.7,180.6],[12.6,185],[12.1,189],[10.5,192.4],[6.5,195],[0,195.9]]),2));
+  band('Prevertebral fascia',[[-24,204.2],[-12,203.3],[0,203.1],[12,203.3],[24,204.2]],0.25,0.78);
+  band('Retropharyngeal space',[[-22,204.9],[-12,204.05],[0,203.85],[12,204.05],[22,204.9]],0.5,0.3);
+  NEW(add('Pharynx',ST([[-17.8,218.6],[-18.65,214.2],[-18.2,210.1],[-15.2,206.6],[-10,205.2],[-5,204.9],[0,204.85],[5,204.9],[10,205.2],[15.2,206.6],[18.2,210.1],[18.65,214.2],[17.8,218.6]],0.55,1),0,
+    (x,y,px)=>{if(abs(x)>14500)muscleX(x,y,px);else muscle(x,y,px,1,0);gLab='Pharyngeal constrictor'}));
+  both(s=>{cBone('Hyoid bone',EL(s*21,212.3,1.5,2,0,1.5));band('Thyrohyoid membrane',sgn([[20.6,214.2],[19.4,216.8],[18.3,219.3]],s),0.35,0.78)});
   both(s=>add('Cerebellum',EL(s*29,126,22,13.5,s*-0.15,2),0,cerebellum,{cx:s*8,cy:127,sg:s}));
   NEW(add('Corpus callosum',ST([[-26,61.5],[-14,58.8],[0,58.2],[14,58.8],[26,61.5]],2.1,3),0,wm('Commissural fibres')));
   NEW(add('Septum pellucidum',ST([[0,60],[0,66.2]],0.4,2),0,(x,y,px)=>{cortexG(x,y,px,100);gLab='Glial sheet'}));
@@ -2903,7 +2967,7 @@ function buildCoronal(){
   const cl=[];both(s=>{cl.push(ST(sgn([[45.2,66],[45.8,78],[44.8,89.5]],s),0.7,4),ST(sgn([[45.8,80],[55,79],[68,76.5]],s),[0.6,0.8,1.6],4),   // lateral (Sylvian) fissure over the insula
     ST(sgn([[15.5,115],[17.5,108],[21.5,102]],s),[1.2,0.9,0.5],4))});                                                                        // the cistern between the peduncle and the temporal lobe
   add('Cerebrum',S.cerebrum,0,cerebrum,{sP:S.cerebrum.L/Math.round(S.cerebrum.L/13),fiss:true,cl});
-  S.cav=SP(mirrorHalf([[0,12],[35,14],[55,33],[65,70],[64,104],[56,130],[36,143],[12,147],[0,148]]),9);
+  S.cav=SP(mirrorHalf([[0,12],[35,14],[55,33],[65,70],[64,104],[56,130],[38,142.5],[25,147.5],[17.5,153],[14,160],[9,164],[0,165]]),9);   // (the floor of the posterior fossa funnels down to the foramen magnum)
   add('Skull',S.cav,7.4,skullFn);
   // ---- body cavities (loose fat between organs) ----
   const cavFat=(x,y,px)=>{fatLob(x,y,px)};
@@ -2951,7 +3015,7 @@ function spineTable(L){
   return {v,idx,c1:C1H,cs0:v[v.length-1].s0,at:ss=>v[idx[Math.max(0,Math.min(idx.length-1,(ss*2)|0))]]};
 }
 function buildSagittal(){
-  ORG=[];$N[79]=0;
+  ORG=[];$N[80]=0;
   const body=mkShape(crSpline([[5,0],[-25,4],[-55,18],[-78,40],[-91,68],[-96,92],[-92,108],[-104,128],[-116,145],[-108,153],[-98,155],
     [-102,165],[-98,173.5],[-100,182],[-93,192],[-94,208],[-84,224],[-64,233],[-52,246],[-49,262],[-48,290],[-50,312],
     [-62,335],[-80,385],[-88,440],[-90,500],[-93,560],[-98,640],[-100,700],[-98,780],[-92,840],[-90,880],
@@ -2963,12 +3027,24 @@ function buildSagittal(){
   const hmus=(x,y,px)=>{muscle(x,y,px,1,0)};
 
   // ---- upper digestive tract as one lumen: mouth, pharynx, oesophagus, stomach ----
+  // The mouth, the nasal cavity and the pharynx are one lumen. The nasal cavity opens backwards through the choana into the nasopharynx, above the soft
+  // palate: both are lined by respiratory epithelium, and in the roof and back wall of the nasopharynx lies the pharyngeal tonsil. From the level of
+  // the palate down, and over the back of the soft palate towards the uvula, the lining is squamous. The back of the tongue carries the lingual tonsil.
   const rOral={name:'Oral cavity',muc:mucSquam,tm:600,tsm:500,tmp:0,tad:0,cut:30,mH:0.21,mE:0.38};
-  const rPhar=Object.assign({},rOral,{name:'Pharynx'});
+  const rPhar=Object.assign({},rOral,{name:'Pharynx'}),rPhN=Object.assign({},rPhar,{muc:mucSqA});   // (rPhN: where it nears the respiratory lining above)
+  const rsN={muc:mucResp,tm:250,tsm:500,tmp:0,tad:0,cut:14,mH:0.09,mE:0.46};
+  const rNas=Object.assign({name:'Nasal cavity'},rsN),rNph=Object.assign({},rsN,{name:'Nasopharynx',tsm:900,gl:true,sub:(x,y,px)=>px>=40&&$N[63]<1&&glands(x,y,px,$N[63])});
+  const rAd=Object.assign({},rsN,{name:'Pharyngeal tonsil',tm:110,tsm:2600,fA:650,sub:tonsilSub,mH:0.3,mE:0.36});
+  const rLT=Object.assign({},rOral,{name:'Lingual tonsil',muc:mucSqA,tm:270,tsm:2100,sub:tonsilSub});
+  const palY=X=>X<-47?152.5:152.5+0.5*(X+47);                // the level of the middle of the palate
+  const naso=(X,Y)=>Y<157&&(X>-37||Y<palY(X));               // above the palate and behind it, down to where the lining becomes squamous
+  const adW=(X,Y)=>mn(sstep(-34,-30,X),sstep(144,136,Y));    // how far into the pharyngeal tonsil (0.5 at its edge)
   const rEso={name:'Esophagus',muc:mucEso,tm:600,tsm:500,tmp:1500,tad:250,fA:450,cut:30,mH:0.21,mE:0.38};
   const rSto={name:'Stomach',muc:mucStomach,tm:1000,tsm:900,tmp:2600,tad:300,fA:2200,cut:40,mH:0.21,mE:0.54};
   const tract=[[-84,164.5],[-76,160],[-62,156.5],[-46,157],[-38,161.5],[-33.5,168],[-31.5,173.5],                 // palate, uvula
-    [-28.5,168],[-29.5,156],[-33,144],[-34.5,132],[-31,124],[-24,121.5],[-18.5,126],                              // nasopharynx
+    [-28.5,168],[-29.8,160.8],[-33.8,154.5],[-39.5,150.6],[-46,149.3],                                            // the upper side of the soft palate
+    [-56,149.1],[-70,149],[-84,149.3],[-97,149],[-93,137],[-85,131.5],[-66,132.5],[-50,128],[-44,125.2],          // nasal cavity: floor, vestibule, roof
+    [-38,124.2],[-32,125.6],[-27,127.6],[-22,128.3],[-18.3,131],                                                  // through the choana; roof of the nasopharynx
     [-15.5,145],[-14.5,175],[-14.5,205],[-13.5,232],[-11.5,250],                                                  // posterior pharyngeal wall
     [-10.9,262],[-8.9,300],[-5.3,350],[-2.8,400],[-3.3,450],[-5.8,500],[-11.8,540],[-18.8,562],[-21.5,572],       // oesophagus, posterior wall
     [-21.5,580],[-24,600],[-28,622],[-34,640],[-48,648],[-62,642],[-72,626],[-72,606],[-62,594],[-46,588],[-33,584],[-27.5,577], // stomach
@@ -2981,10 +3057,23 @@ function buildSagittal(){
     if(r===rSto){rgQ=rEso;return 0.5*(1-sstep(576,583,Y))}
     if(r===rEso){if(Y>569){rgQ=rSto;return 0.5*sstep(569,576,Y)}if(Y<285){rgQ=rPhar;return 0.5*(1-sstep(278,285,Y))}return 0}
     if(r===rPhar&&Y>271){rgQ=rEso;return 0.5*sstep(271,278,Y)}
+    if(r===rNph)$N[63]=0.5+0.5*mx(mx(sstep(153,156.6,Y),sstep(-35.5,-39,X)),sstep(0,0.45,adW(X,Y)));   // (its glands thin out towards the nasal cavity, the tonsil and the squamous lining)
+    if(r===rNph||r===rNas){if(Y>153&&X>-37){rgQ=rPhar;return 0.5*sstep(153,157,Y)}
+      if(r===rNas){rgQ=rNph;return 0.5*sstep(-43,-39,X)}if(X<-35){rgQ=rNas;return 0.5*(1-sstep(-39,-35,X))}rgQ=rAd;return adW(X,Y)}
+    if(r===rAd){$N[54]=mx(0,mn(X+32,140-Y));rgQ=rNph;return 1-adW(X,Y)}
+    if(r===rPhN){$N[54]=Y-157;$N[70]=mix(0.24,1,sstep(0,2.5,$N[54]));rgQ=rNph;return 0.5*(1-sstep(157,161,Y))}   // (the squamous epithelium thins to meet the respiratory)
+    if(r===rLT){$N[54]=Y-177.5;$N[70]=mix(1,0.6,sstep(0,2.5,$N[54]));rgQ=rPhar;return 0.5*(1-sstep(177.5,181,Y))}
+    if((r===rPhar||r===rOral)&&X<-22&&Y>174){rgQ=rLT;return 0.5*sstep(174,177.5,Y)}
     return 0};
-  const gut=tubeOrg('Digestive tract',mkShape(crSpline(tract,true,1),6.5,0.55,true),'gi',{regMix:tractMix,reg:(X,Y)=>Y>576?rSto:Y>278?rEso:X<-33&&Y>152?rOral:rPhar,   // (the oesophagus begins at the lower border of the cricoid)
+  const gut=tubeOrg('Digestive tract',mkShape(crSpline(tract,true,1),6.5,0.55,true,[-92.56,113.83994140625]),'gi',{regMix:tractMix,
+    reg:(X,Y)=>Y>576?rSto:Y>278?rEso:naso(X,Y)?(X<-39?rNas:adW(X,Y)>0.5?rAd:rNph):X<-22&&Y>177.5?rLT:X<-33&&Y>152?rOral:Y<165&&X>-37?rPhN:rPhar,   // (the oesophagus begins at the lower border of the cricoid)
+    lumN:(X,Y)=>naso(X,Y)?(X<-39?'Nasal cavity':'Nasopharynx'):Y<215&&Y>160&&X>-33?'Oropharynx':'',
     ext:4.8,fA:1,fP:7000,tm:600,tsm:500,tmp:0,tad:0});
-  gut.fN=178;gut.fP=7019.452236407868;   // (the folds of the oesophagus and stomach keep the spacing they had before the outline was redrawn in the neck)
+  // The folds of the oesophagus and stomach, and every pattern that is counted along the wall, stay where they were before the outline was redrawn in the
+  // neck and before the nasal cavity became part of it: distance along the outline beyond the nose is counted less the length that was added (sK).
+  gut.fN=178;gut.fP=7019.452236407868;
+  {const P=gut.sh.poly,C=gut.sh.cum,at=(X,Y)=>{for(let i=0;i<P.length/2;i++)if(P[i*2]===X&&P[i*2+1]===Y)return C[i];throw new Error('outline point')};
+    gut.sK=[at(-97,149)*1000,(at(-14.5,175)-179.67980857756385)*1000]}
   // Larynx and trachea, cut in the midline. One outline carries every wall the airway shares with the pharynx: from the base of the tongue down into the
   // vallecula, up the front of the epiglottis, over its tip and down its back into the vestibule; down the front wall past the anterior commissure
   // (where the two vocal folds meet: a midline cut passes between the folds themselves), the cricoid arch and the rings of the trachea; then up the
@@ -3001,9 +3090,7 @@ function buildSagittal(){
     [-20.3,248],[-20.55,252],[-20.6,256],[-20.4,262],[-20,270],[-19.7,278],[-19.3,286],[-18.9,293],[-18.55,300],[-17.8,312],[-16.9,325],[-16.1,336]];                  // back wall of larynx and trachea
   const airS=mkShape(crSpline(airO,true,0.4),4,0.25,true),at=(x,y)=>sarc(airS,x,y);   // (at: how far round the outline a point of the wall lies)
   const rs={muc:mucResp,cut:14,mH:0.09,mE:0.46,gl:true,sub:airSub};
-  // Squamous lining: as in the pharynx, but towards a stretch of respiratory lining its cellular lamina propria eases into the fibrous one of the airway.
-  const sq={muc:(t,gm,px,x,y)=>{if(gm<0){gLab='Lumen';return}if(squamous(t,gm,px))return;gLab='Lamina propria';
-    const w=sstep(0,2,$N[54]);if(w<1){const e=$N[5],h=$N[4];fibro(x,y,px,0.45,151);$N[5]=e+($N[5]-e)*(1-w);$N[4]=h+($N[4]-h)*(1-w)}if(w>0){const e=$N[5],h=$N[4];lamina(x,y,px);$N[5]=e+($N[5]-e)*w;$N[4]=h+($N[4]-h)*w}},cut:30,mH:0.21,mE:0.38,tmp:0,tad:0};
+  const sq={muc:mucSqA,cut:30,mH:0.21,mE:0.38,tmp:0,tad:0};
   const rTrP=Object.assign({name:'Trachea',tm:250,tsm:700,tmp:600,tad:500,wf:(x,y,px)=>{smusX(x,y,px);gLab='Trachealis muscle'}},rs);
   const rTrA=Object.assign({name:'Trachea',tm:250,tsm:1500,tmp:0,tad:500,ring:true},rs);
   const rInf=Object.assign({name:'Larynx · infraglottic',tm:250,tsm:1100,tmp:0,tad:250},rs);
@@ -3011,12 +3098,13 @@ function buildSagittal(){
   const rVes=Object.assign({name:'Larynx · vestibule',tm:250,tsm:1100,tmp:0,tad:250},rs);
   const rEpL=Object.assign({name:'Epiglottis',tm:250,tsm:550,tmp:0,tad:0},rs);
   const rEpS=Object.assign({},sq,{name:'Epiglottis',eK:0.6,eEnd:0.4,eTap:1,tm:300,tsm:500});
-  const rVal=Object.assign({},sq,{name:'Vallecula',eK:1,eEnd:0.24,eTap:2.5,tm:600,tsm:500});
+  const rVal=Object.assign({},sq,{name:'Vallecula',eK:1,eEnd:0.24,eN:0.6,eTap:2.5,tm:600,tsm:500});
+  const rLTa=Object.assign({},sq,{name:'Lingual tonsil',eK:0.6,tm:270,tsm:2100,sub:tonsilSub});
   const rHyp=Object.assign({},sq,{name:'Laryngopharynx',eK:1,eEnd:0.2,eTap:2,tm:600,tsm:500});
   const rPo=Object.assign({name:'Larynx · posterior wall',tm:250,tsm:600,tmp:0,tad:0},rs);
   const air=tubeOrg('Larynx and trachea',airS,'gi',{arcFull:true,blend:1.2,wob:0.3,subW:true,advF:true,sero:false,ext:2.4,tm:600,tsm:500,tmp:0,tad:0,lumN:(X,Y)=>Y>278.3?'Trachea':Y>243.5||X<-21.5&&Y>222?'Larynx':'Pharynx',
     arcs:[{l0:0,r:rTrP},{l0:at(-20,395),r:rTrA},{l0:at(-34.4,278.3),r:rInf},{l0:at(-35.8,255.8),r:rCom},{l0:at(-35.7,252.3),r:rVes},{l0:at(-33.6,243.4),r:rEpL},{l0:at(-25.4,229.9),r:rEpS},
-      {l0:at(-29.55,229.95),r:rVal},{l0:at(-20.5,199.6),r:rHyp},{l0:at(-20.38,248.6),r:rPo},{l0:at(-19.7,278.3),r:rTrP}]});
+      {l0:at(-29.55,229.95),r:rVal},{l0:at(-30.85,225),r:rLTa},{l0:at(-20.5,199.6),r:rHyp},{l0:at(-20.38,248.6),r:rPo},{l0:at(-19.7,278.3),r:rTrP}]});
   air.cS=at(-34.4,278.3)*1000;   // (the rings are counted from the cricoid, so a gap, not a ring, lies under its lower border)
   // The vestibular and vocal folds lie to either side of this plane. They are shown as they would be seen on the wall beyond it: two pale bands across
   // the cavity, from the commissure in front to the arytenoid behind, with the slit of the ventricle between them. (They go first, to be drawn in the lumen.)
@@ -3026,9 +3114,9 @@ function buildSagittal(){
   // The two lumens are one where they overlap, and each stretch of shared wall belongs to the nearer (see `mrg` in the tube): only in the neck, since
   // lower down trachea and oesophagus run side by side.
   gut.mrg=[air];air.mrg=[gut];gut.join=[airS];air.join=[gut.sh];gut.mrgR=air.mrgR=0;gut.mrgW=air.mrgW=0;gut.mrgB=air.mrgB=[-36000,194000,-8000,272000];
-  add('Inferior turbinate',EL(-67,142.5,15,2.4,0.03,2.5,true),0,turbinate);
-  add('Middle turbinate',EL(-62,136.3,12,2,0.05,2.5,true),0,turbinate);
-  tubeOrg('Nasal cavity',SP([[-97,149],[-93,137],[-85,131.5],[-66,132.5],[-50,128],[-41,123.5],[-37,126],[-36.5,141],[-45,147],[-70,149]],2,true),'gi',{muc:mucResp,tm:250,tsm:500,tmp:0,tad:0,cut:14,mH:0.09,mE:0.46});
+  // The turbinates stand in the nasal cavity, which is part of the lumen above: they go first, to be drawn in it.
+  for(const g of [add('Inferior turbinate',EL(-67,142.5,15,2.4,0.03,2.5,true),0,turbinate),add('Middle turbinate',EL(-62,136.3,12,2,0.05,2.5,true),0,turbinate)]){ORG.splice(ORG.indexOf(g),1);ORG.unshift(g)}
+  $N[80]--;   // (the nasal cavity used to be a tube of its own here: keep the seeds of the tubes that follow as they were)
   add('Frontal sinus',EL(-85,93,2.4,6.5,0.1,1),0.25,airSinus);
   NEW(add('Sphenoid sinus',EL(-21,118.5,6,3.4,0.1,1),0.25,airSinus));
 
@@ -3062,12 +3150,12 @@ function buildSagittal(){
   NEW(add('Trachea',ST([[-17.55,278],[-16.35,300],[-14.95,325],[-13.2,345],[-11.9,365],[-10.9,382]],0.55,1),0,loose));
   // ---- brain ----
   add('Pituitary gland',EL(-13.5,111.8,5,3.6,0,2),0,pituitary,{cx:-13.5,cy:111.8});   // in its sella in the sphenoid, in front of the brainstem
-  $N[70]=-10300;$N[71]=97500;
+  $N[71]=-10300;$N[72]=97500;
   add('Pituitary stalk',ST([[-13.2,108.4],[-11,100.5]],0.8,1),0,(x,y,px)=>{neuroHyp(x,y,px);if(gLab==='Pars nervosa')gLab='Infundibulum'});
   // Midline structures. Under the corpus callosum the septum pellucidum, seen flat, down to the fornix, which arches back over the thalamus and forward and
   // down in front of it to the mammillary body. Below the thalamus the hypothalamus, with the optic chiasm in front and the infundibulum beneath; behind
   // it the pineal gland and the posterior commissure. The aqueduct runs down through the midbrain to the tent of the fourth ventricle.
-  $N[79]--;   // (one organ that used to stand here, a slit of lateral ventricle, is gone: keep the seeds of the tubes that follow as they were)
+  $N[80]--;   // (one organ that used to stand here, a slit of lateral ventricle, is gone: keep the seeds of the tubes that follow as they were)
   const wmS=n=>(x,y,px)=>{whiteM(x,y,px);gLab=n},gmS=n=>(x,y,px)=>{cortexG(x,y,px,1200);if(gLab==='Cerebral cortex')gLab=n;else if(gLab==='Pyramidal neuron')gLab='Neuron'};
   add('Corpus callosum',ST([[-28,74],[-38,67],[-36,55],[-20,47],[4,44],[24,48],[34,58]],[2.2,3.2,3.5,3,3,3.5,5],2),0,(x,y,px)=>{whiteM(x,y,px);$N[5]+=0.2*(1+0.3*(vnoise(x/60,y/7,582)-0.5)*det(px,2,14));if(gLab==='White matter')gLab='Commissural fibres'});
   NEW(add('Fornix',ST([[27,59.5],[18,56],[4,53.6],[-8,56],[-12,66],[-10,78],[-4,92],[0,99.5]],[1.5,1.3,1.2,1.2,1.1,1,1,1],2),0,wmS('White matter')));
@@ -3116,6 +3204,18 @@ function buildSagittal(){
   // ---- tongue and facial skeleton ----
   B('Maxilla (alveolar process)',EL(-88.3,158,4.6,6.5,0,2),0.6,0.4);
   B('Hard palate',ST([[-88,153.5],[-70,152],[-47,152.5]],[3,2.3,2],2),0.6,0.3);
+  // Under the bone of the hard palate its mucoperiosteum, with fat in front and glands behind; behind the bone the soft palate: a sheet of muscle
+  // hung from the palatine aponeurosis, with a thick layer of mucous glands on its oral side, ending in the uvula.
+  const palG=(x,y,px,d,o)=>{if(-d<0.06){gLab='Connective tissue';fibro(x,y,px,0.5,631);return}parotid(x,y,px,d,o);if(gLab==='Serous acini')gLab='Mucous acini';else if(gLab==='Striated duct')gLab='Duct'};
+  NEW(add('Palatine glands',ST([[-60,155.2],[-50,155.5],[-45,155.4],[-40.7,157],[-35.3,160.8],[-32,166.5],[-30.8,170.3]],[0.45,0.6,1.2,1.6,1.6,1.2,0.8],1.5),0,palG,{muc:1,fat:0.03}));
+  NEW(add('Soft palate',ST([[-45.6,152.2],[-41.5,153],[-37.3,155.4]],0.42,1,true),0,(x,y,px,d,o)=>{gLab='Palatine aponeurosis';fibroD(x,y,px,0.8,o,-d*1000)}));
+  NEW(add('Hard palate',SP([[-83,158.4],[-76,155],[-62,154.1],[-48.5,154.2],[-47,157.2],[-62,156.6],[-76,160.1],[-83,163.5]],1.5),0,(x,y,px)=>{
+    if(x>-70000){gLab='Mucoperiosteum';fibro(x,y,px,0.7,632);return}
+    fatSeed(x,y);if(vnoise($N[18]/900,$N[19]/900,633)>0.6){gLab='Adipose tissue';fat(x,y,px)}else{gLab='Mucoperiosteum';fibro(x,y,px,0.7,632)}}));   // (the fatty zone of the front of the palate: whole fat cells only)
+  NEW(add('Soft palate',SP([[-47.5,150.4],[-46,149.3],[-39.5,150.6],[-33.8,154.5],[-29.8,160.8],[-28.5,168],[-31.5,173.5],[-33.5,168],[-38,161.5],[-46,157],[-49.5,156.8],[-49.3,153.5]],1.5),0,(x,y,px)=>{
+    const X=x/1000,Y=y/1000,u=(X+46)*0.6+(Y-152.5)*0.8,v=(Y-152.5)*0.6-(X+46)*0.8;   // (u: mm along the palate from the bone; v: across it, towards the mouth)
+    if(u>22.5){gLab='Loose connective tissue';fibro(x,y,px,0.4,634);return}
+    if(u>7&&u<15&&v<1.2+0.6*vnoise(x/1400,y/1400,635)){muscleX(x,y,px);gLab='Levator veli palatini'}else{muscle(x,y,px,0.6,0.8);gLab=u>15?'Musculus uvulae':'Muscle of the soft palate'}}));
   B('Mandible',SP([[-90,188],[-85,186],[-80,198],[-77,212],[-80,221],[-87,219],[-90,208],[-91,196]],3),1.6,0.5);
   NEW(add('Sublingual gland',EL(-73.5,205,3.3,7.5,-0.2,2),0,parotid,{muc:0.85,fat:0.02}));   // in the floor of the mouth against the mandible, just beside the midline: almost all mucous acini
   add('Tongue',SP([[-85,170],[-76,165],[-60,161.5],[-45,166.5],[-35,171.5],[-29.5,178],[-26.5,190],[-26.5,208],[-28,222],[-33,231],[-48,232],[-66,226],[-77,215],[-83,198],[-86,181]],2),0,tongue);
@@ -3245,7 +3345,7 @@ function buildSagittal(){
 
 // ===== the third slide: transverse sections of the brainstem and spinal cord, dorsal side up, mounted in rows from rostral to caudal =====
 function buildTransverse(){
-  ORG=[];$N[79]=0;
+  ORG=[];$N[80]=0;
   const both=f=>{f(1);f(-1)},more=[];
   const sec=(name,cx,cy,half,fn)=>{const sh=SP(mirrorHalf(half).map(p=>[cx+p[0],cy+p[1]]),3);more.push({sh});return add(name,sh,0,fn,{cx,cy,open:true})};
   const mid=sec('Midbrain · level of the superior colliculus',20,22,[[0,-12.4],[4.5,-13.2],[9,-11.2],[12.2,-7],[14.3,-2],[17,3],[16.6,8],[13,12],[7,12.6],[3,9.6],[0,9.1]],midbrainT);
@@ -3268,8 +3368,8 @@ function buildTransverse(){
 
 // ===== sampling: planes are built on first use =====
 const BUILD=[buildCoronal,buildSagittal,buildTransverse];
-let gPl=0;$N[80]=0;$N[81]=0;$N[82]=0;
-$N[83]=0;   // mm from the surface of the body at the point being drawn (negative inside)
+let gPl=0;$N[81]=0;$N[82]=0;$N[83]=0;
+$N[84]=0;   // mm from the surface of the body at the point being drawn (negative inside)
 const GL_R=247,GL_G=246,GL_B=249;
 const tc=[];let tcN=0;
 function plane(){return PL[gPl]||(PL[gPl]=BUILD[gPl]())}
@@ -3284,7 +3384,7 @@ function inAny(L,X,Y,d){const t=d<0?d:0;for(let k=0;k<L.length;k++){const j=L[k]
 function claims(u,X,Y){if(u.sex!==undefined&&u.sex!==gSex)return false;const d=sdf(u.sh,X,Y);return d<u.ext&&!(u.join&&d>-(u.jm||0)&&inAny(u.join,X,Y,d))}
 // app = index+1 of the appendage (a shape joined to the body outline) the point lies in, or 0
 function tissueAt(x,y,px,dB,app,P){
-  const X=x/1000,Y=y/1000,deep=dB<-1.2;$N[83]=dB;
+  const X=x/1000,Y=y/1000,deep=dB<-1.2;$N[84]=dB;
   for(let i=0;i<tcN;i++){const o=tc[i];if(((o.app|0)!==app&&!o.any)||(!deep&&!o.open))continue;   // (o.any: an organ that runs on from the body into a part joined to it)
     const d=sdf(o.sh,X,Y);if(d<o.ext){
       if(o.join&&d>-(o.jm||0)&&inAny(o.join,X,Y,d))continue;                         // in its own wall (or mucosal folds) but inside the lumen it opens into
@@ -3299,13 +3399,13 @@ function sample(x,y,px){
     const ds=sdf(a.sh,X,Y);if(ds<dB)dB=ds}
   for(let i=0;i<A.length;i++){const a=A[i];if((a.sex!==undefined&&a.sex!==gSex)||X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
     const ds=sdf(a.sh,X,Y);if(ds<dB){dB=ds;app=i+1}}
-  if(dB>=e){$N[80]=GL_R;$N[81]=GL_G;$N[82]=GL_B;return}
+  if(dB>=e){$N[81]=GL_R;$N[82]=GL_G;$N[83]=GL_B;return}
   tissueAt(x,y,px,dB<0?dB:0,app,P);
   if($N[4]<0)$N[4]=0;if($N[5]<0)$N[5]=0;
-  $N[80]=250*exp(-(0.65*$N[4]+0.045*$N[5]+0.06*$N[6]+$N[7]+0.10*$N[8]));
-  $N[81]=248*exp(-(0.70*$N[4]+0.85*$N[5]+0.82*$N[6]+$N[7]+0.35*$N[8]));
-  $N[82]=250*exp(-(0.29*$N[4]+0.47*$N[5]+0.70*$N[6]+$N[7]+0.85*$N[8]));
-  if(dB>-e){const c=0.5-dB/(2*e);$N[80]=GL_R+($N[80]-GL_R)*c;$N[81]=GL_G+($N[81]-GL_G)*c;$N[82]=GL_B+($N[82]-GL_B)*c}
+  $N[81]=250*exp(-(0.65*$N[4]+0.045*$N[5]+0.06*$N[6]+$N[7]+0.10*$N[8]));
+  $N[82]=248*exp(-(0.70*$N[4]+0.85*$N[5]+0.82*$N[6]+$N[7]+0.35*$N[8]));
+  $N[83]=250*exp(-(0.29*$N[4]+0.47*$N[5]+0.70*$N[6]+$N[7]+0.85*$N[8]));
+  if(dB>-e){const c=0.5-dB/(2*e);$N[81]=GL_R+($N[81]-GL_R)*c;$N[82]=GL_G+($N[82]-GL_G)*c;$N[83]=GL_B+($N[83]-GL_B)*c}
 }
 // render a square tile: world origin (um), pixel size (um), n pixels per side, RGBA out
 function renderTile(x0,y0,px,n,out){
@@ -3318,12 +3418,12 @@ function renderTile(x0,y0,px,n,out){
   const m=px*0.5;cull((x0-m)/1000,(y0-m)/1000,(x0+n*px+m)/1000,(y0+n*px+m)/1000);
   const ss=px>250?2:1;let k=0;
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){
-    if(ss===1){sample(x0+(i+0.5)*px,y0+(j+0.5)*px,px);out[k]=$N[80];out[k+1]=$N[81];out[k+2]=$N[82]}
-    else{let r=0,g=0,b=0;const q=px/ss;for(let b2=0;b2<ss;b2++)for(let a=0;a<ss;a++){sample(x0+i*px+(a+0.5)*q,y0+j*px+(b2+0.5)*q,q);r+=$N[80];g+=$N[81];b+=$N[82]}
+    if(ss===1){sample(x0+(i+0.5)*px,y0+(j+0.5)*px,px);out[k]=$N[81];out[k+1]=$N[82];out[k+2]=$N[83]}
+    else{let r=0,g=0,b=0;const q=px/ss;for(let b2=0;b2<ss;b2++)for(let a=0;a<ss;a++){sample(x0+i*px+(a+0.5)*q,y0+j*px+(b2+0.5)*q,q);r+=$N[81];g+=$N[82];b+=$N[83]}
       out[k]=r/(ss*ss);out[k+1]=g/(ss*ss);out[k+2]=b/(ss*ss)}
     out[k+3]=255;k+=4}
 }
-function identify(x,y,px){cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1);sample(x,y,px);return {organ:gOrg,part:gLab,rgb:[$N[80],$N[81],$N[82]]}}
+function identify(x,y,px){cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1);sample(x,y,px);return {organ:gOrg,part:gLab,rgb:[$N[81],$N[82],$N[83]]}}
 const API={renderTile,identify,
   setSex:function(v){gSex=v?1:0},
   setPlane:function(v){gPl=v===1?1:v===2?2:0},
@@ -3685,10 +3785,11 @@ const STOPS=[
  {t:'Choroid plexus',s:'Fronds of cuboidal epithelium over capillaries',x:6,y:65.1,w:900},
  {t:'Pons',s:'Transverse fibres, pontine nuclei, corticospinal bundles',x:0,y:124,w:36000},
  {t:'Inferior olive',s:'A folded ribbon of neurons beside the pyramid',x:5.7,y:155,w:9000},
+ {t:'Craniocervical junction',s:'The cord in its dural sac between atlas and axis; vertebral arteries',x:0,y:178,w:76000},
  {t:'Parotid gland',s:'Serous acini, striated ducts',x:48,y:178,w:700},
  {t:'Submandibular gland',s:'Serous acini with paler mucous acini among them',x:31,y:213,w:420},
  {t:'Sympathetic ganglion',s:'Neurons ringed by satellite cells',x:30,y:236,w:420},
- {t:'Larynx',s:'Vestibular folds, ventricles, vocal folds',x:0,y:238,w:50000},
+ {t:'Larynx',s:'Piriform recesses, vestibular folds, ventricles, vocal folds',x:0,y:233,w:64000},
  {t:'Vocal fold',s:"Squamous epithelium, Reinke's space, ligament, vocalis",x:2.3,y:238.3,w:3400},
  {t:'Trachea',s:'Cartilage ring, glands, cilia',x:8.9,y:300,w:2600},
  {t:'Respiratory epithelium',s:'Pseudostratified, ciliated',x:8.53,y:300,w:150},
@@ -3732,7 +3833,10 @@ const STOPS=[
  {t:'Retina',s:'Photoreceptors to nerve fibres, on the choroid',x:-73,y:107.1,w:560,pl:1},
  {t:'Cornea',s:'Epithelium, stroma, endothelium',x:-85.95,y:118,w:1300,pl:1},
  {t:'Incisors',s:'Dentin, pulp, periodontal ligament',x:-88,y:173,w:44000,pl:1},
+ {t:'Soft palate',s:'Mucous glands under the oral lining, muscle, respiratory epithelium above',x:-39.5,y:157,w:30000,pl:1},
+ {t:'Pharyngeal tonsil',s:'Lymphoid follicles under respiratory epithelium',x:-24.5,y:126.8,w:5200,pl:1},
  {t:'Tongue',s:'Muscle in three planes, lingual glands',x:-55,y:195,w:6000,pl:1},
+ {t:'Lingual tonsil',s:'Lymphoid follicles under the squamous lining of the back of the tongue',x:-27.2,y:195,w:5200,pl:1},
  {t:'Sublingual gland',s:'Almost all mucous acini',x:-73.5,y:205,w:420,pl:1},
  {t:'Larynx in the midline',s:'Epiglottis, thyroid and cricoid cartilages; the folds lie beyond the plane',x:-27,y:247,w:110000,pl:1},
  {t:'Epiglottis',s:'Elastic cartilage under squamous epithelium',x:-21.7,y:217.6,w:3600,pl:1},

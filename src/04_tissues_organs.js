@@ -378,7 +378,7 @@ function brainstemC(x,y,px){
     if(vnoise(qx/800,qy/5200,492)>1-0.4*sstep(2,4.2,ax)*sstep(10.5,8,ax)){white('Corticospinal fibres');return}   // (the bundles thin out towards the midline and the sides, with no straight limit)
     const t=qy/1300+1.7*vnoise(qx/2100,qy/2600,491)+0.5*vnoise(qx/700,qy/900,497);if(t-floor(t)<0.4+0.22*vnoise(qx/1500,qy/1500,507))   // bands that wander, merge and vary in width
       white('Transverse pontine fibres');else grey('Pontine nuclei');return}
-  if(Y<176){gOrg='Medulla oblongata';
+  if(Y<166){gOrg='Medulla oblongata';
     {const fw=0.14*sstep(138,143,Y),fc=c01((fw-ax)*1000/mx(px,1)+0.5);   // the fissure: a slit that narrows to a faint line from far off, and does not appear from one zoom level to the next
       if(fc>=1){gLab='Anterior median fissure';return}
       if(fc>0){const e0=oE,h0=oH;white('Pyramid');oE=e0+(oE-e0)*(1-fc);oH=h0+(oH-h0)*(1-fc);if(fc>0.5)gLab='Anterior median fissure';return}}
@@ -387,9 +387,13 @@ function brainstemC(x,y,px){
     if(q<1.12){gOrg='Inferior olive';if(q>0.82&&!(ox<0&&abs(oy)<0.3)){cortexG(x,y,px,600);gLab=gLab==='Cerebral cortex'?'Olivary nucleus':'Neuron';return}if(q<=0.82||ox<0){white('Olivary hilum');return}}
     tegm();return}
   gOrg='Spinal cord';
-  if(ax<0.11){if(px<60){gLab='Central canal';return}}
-  else if(ax<0.2&&px<60){gLab='Ependyma';oE+=0.5;oH+=0.3;return}
-  if(ax<2.5+0.4*vnoise(qy/1500,3,493)){cortexG(x,y,px,1200);gLab=gLab==='Pyramidal neuron'||gLab==='Neuron'?'Motor neuron':gLab==='Cerebral cortex'?'Grey matter':gLab;return}
+  // (the section leaves the cord forwards: past the central canal and the grey matter, to end in the white matter either side of the anterior median fissure)
+  if(Y<186){if(ax<0.11){if(px<60){gLab='Central canal';return}}
+    else if(ax<0.2&&px<60){gLab='Ependyma';oE+=0.5;oH+=0.3;return}}
+  else if(px<40){const w=0.012+0.035*sstep(188.5,193,Y),k=sstep(186,187.5,Y);   // (a narrow cleft lined by pia, opening towards the surface)
+    if(ax<w*k){gLab='Anterior median fissure';oE+=0.06;return}
+    if(ax<(w+0.009)*k){gOrg='Meninges';gLab='Pia mater';oE+=0.62;oH+=0.12;return}}
+  if(ax<(2.5+0.4*vnoise(qy/1500,3,493))*sstep(191,184,Y)){cortexG(x,y,px,1200);gLab=gLab==='Pyramidal neuron'||gLab==='Neuron'?'Motor neuron':gLab==='Cerebral cortex'?'Grey matter':gLab;return}
   white('White matter (funiculus)');
 }
 const SNO={k:4};

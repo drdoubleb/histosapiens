@@ -34,30 +34,36 @@ function buildCoronal(){
   // The trachea begins at the lower border of the cricoid cartilage. Its upper end stands a little way inside the lumen of the larynx, and the end
   // of the larynx inside the trachea's: where the two outlines cross, the wall passes from one to the other (see `mrg` in the tube).
   S.trachea=SP([[0,254.6],[6.3,254.8],[8,256],[8.44,258],[8.5,260.5],[8.5,270],[8.5,300],[9,338],[17,352],[38,377],[47,391],[42,397],[31,389],[12,368],[0,361],[-11,367],[-27,384],[-35,392],[-40,387],[-32,372],[-16,352],[-9,338],[-8.5,300],[-8.5,270],[-8.5,260.5],[-8.44,258],[-8,256],[-6.3,254.8]],4,true,0.3);
-  // Larynx, cut coronally: the vestibule narrows to the vestibular (false) folds, the ventricle runs out sideways beneath them, and below it
-  // the vocal folds almost meet. The free edge of each vocal fold, and a few millimetres of the surface above and below it, is covered by thin
-  // squamous epithelium over Reinke's space and the vocal ligament; everywhere else the lining is respiratory, with glands. Regions are measured
-  // along the wall, so each ends square to the surface. The muscle of the fold is a shape of its own, drawn under the wall (below).
+  // Larynx, cut coronally, with the pharynx it opens into. Above, the laryngopharynx; its lining runs down on each side into the piriform recess, between
+  // the thyroid cartilage and the aryepiglottic fold, and over the top of the fold into the vestibule. The vestibule narrows to the vestibular (false)
+  // folds, the ventricle runs out sideways beneath them, and below it the vocal folds almost meet. The free edge of each vocal fold, and a few
+  // millimetres of the surface above and below it, is covered by thin squamous epithelium over Reinke's space and the vocal ligament; the pharynx and
+  // the aryepiglottic folds are squamous too; everywhere else the lining is respiratory, with glands. Regions are measured along the wall, so each
+  // ends square to the surface. The muscle of the fold is a shape of its own, drawn under the wall (below).
   const reinke=(x,y,px)=>{gLab="Reinke's space";oE+=mix(0.4,0.2,sstep(0,1.6,arcD))+0.06*vnoise(x/60,y/60,602);cellsN(x,y,px,30,0.25,2.3,1.8,0.2,603)};   // (loose and pale; denser towards each end of the fold)
+  const rPhx={name:'Laryngopharynx',muc:mucSqA,eK:1,eEnd:0.24,eTap:2.5,tm:600,tsm:500,tmp:0,tad:0,cut:30,mH:0.21,mE:0.38};
+  const rAe={name:'Aryepiglottic fold',muc:mucSqA,eK:0.6,eEnd:0.4,eTap:1,tm:300,tsm:1700,tmp:0,tad:300,cut:30,mH:0.21,mE:0.38,sub:airSub,gl:true};
   const rVe={name:'Larynx · vestibule',muc:mucResp,tm:250,tsm:2400,tmp:0,tad:400,cut:14,mH:0.09,mE:0.46,sub:airSub,gl:true};
   const rVn={name:'Larynx · ventricle',muc:mucResp,tm:250,tsm:900,tmp:0,tad:150,cut:14,mH:0.09,mE:0.46,sub:airSub,gl:true};
   const rIn={name:'Larynx · infraglottic',muc:mucResp,tm:250,tsm:1800,tmp:0,tad:400,cut:14,mH:0.09,mE:0.46,sub:airSub,gl:true};
   const rVo={name:'Vocal fold',muc:(t,gm,px,x,y)=>{if(gm<0){gLab='Lumen';return}if(!squamous(t,gm,px))reinke(x,y,px)},eK:0.42,eEnd:0.42,eTap:0.9,tm:150,tsm:1410,tmp:0,tad:0,cut:14,mH:0.25,mE:0.4,
     sub:(x,y,px,zs,t)=>{if(zs<t*mix(1,0.55,sstep(0,2.2,arcD)))reinke(x,y,px);else{gLab='Vocal ligament';fibro(x,y,px,0.78,604)}return true}};   // (the ligament thins to nothing at each end of the fold)
-  const lxH=[[0,215],[5.5,215.8],[8.3,219],[8.8,224],[7.6,228.5],[4.6,231.9],[3.3,233.1],[3.3,234.1],[4.2,234.7],[7.6,234.7],[8.1,235.6],[7.6,236.4],[3.6,236.6],[1.6,237.2],[1.3,238.3],[1.9,240],[4.2,245],[7.2,251.5],
+  const lxH=[[0,206.5],[5,206.6],[10,206.9],[14.2,208],[16.6,210.6],[17,214],[16.2,218],[15.2,222],[14.7,226],[14.3,228.4],[13.5,229.9],[12.8,228.6],[12.7,225],[12.75,221],[12.5,217.5],[11.8,215],[10.5,213.9],[9.3,214.6],
+    [8.75,216.8],[8.7,220],[8.8,224],[7.6,228.5],[4.6,231.9],[3.3,233.1],[3.3,234.1],[4.2,234.7],[7.6,234.7],[8.1,235.6],[7.6,236.4],[3.6,236.6],[1.6,237.2],[1.3,238.3],[1.9,240],[4.2,245],[7.2,251.5],
     [8.2,254.9],[8.5,256.9],[8.46,259.2],[8,261.6],[6.5,262.8],[4,263.2],[0,263.3]];
-  const lxS=mkShape(crSpline(mirrorHalf(lxH),true,0.35),7.5,0.2,true);
-  both(s=>NEW(add('Thyroid cartilage',ST(sgn([[14.8,222.5],[15.6,235.5],[15.2,246.5]],s),1.3,2),0,(x,y,px,d)=>{cartilage(x,y,px,-d*1000)})));
+  const lxS=mkShape(crSpline(mirrorHalf(lxH),true,0.35),7.5,0.2,true),lxAt=(x,y)=>{const a=sarc(lxS,x,y);return mn(a,lxS.L-a)};   // (lxAt: how far round the wall from the top a point lies)
+  both(s=>NEW(add('Thyroid cartilage',ST(sgn([[18,220.5],[17.1,228],[16.9,236],[16.6,246.5]],s),1.3,2),0,(x,y,px,d)=>{cartilage(x,y,px,-d*1000)})));
   both(s=>NEW(add('Cricoid cartilage',EL(s*11.5,251.5,1.3,3.2,0,2),0,(x,y,px,d)=>{cartilage(x,y,px,-d*1000)})));
-  const lx=NEW(tubeOrg('Larynx',lxS,'gi',{arcs:[{l0:0,r:rVe},{l0:32.2,r:rVn},{l0:36.4,r:rVo},{l0:45.4,r:rIn}],blend:1.2,wob:0.5,subW:true,
-    ext:3.2,tm:250,tsm:1800,tmp:0,tad:400,sero:false,seed:946,advF:true,mrgR:0}));
+  const lx=NEW(tubeOrg('Larynx',lxS,'gi',{arcs:[{l0:0,r:rPhx},{l0:lxAt(13.5,229.9),r:rAe},{l0:lxAt(8.72,218.5),r:rVe},{l0:lxAt(7.85,235.15),r:rVn},{l0:lxAt(5.1,236.5),r:rVo},{l0:lxAt(2.9,242.2),r:rIn}],
+    blend:1.2,wob:0.5,subW:true,ext:3.2,tm:250,tsm:1800,tmp:0,tad:400,sero:false,seed:946,advF:true,mrgR:0,lumN:(X,Y)=>Y<214?'Laryngopharynx':'Larynx'}));
   // The thyroarytenoid muscle fills the fold from the floor of the ventricle down to the cricoid and out to the thyroid cartilage; the part of it beside
   // the ligament is the vocalis. Its fibres run from front to back, so here they are cut across. The wall of the larynx and the cartilages lie over its edges.
-  both(s=>NEW(add('Larynx',SP(sgn([[14.6,231.6],[14.9,236],[14.8,240],[14.3,244],[13.2,246.9],[11.3,248.6],[9,248.2],[6.6,245.5],[4.4,241.8],[2.6,239.2],[2.2,237.8],[4.5,237.3],[7.5,237],
-    [9.2,236.2],[8.9,234.4],[8.4,232.9],[10,231.5],[12.4,231.2]],s),1.5),0,(x,y,px,d)=>{
+  both(s=>NEW(add('Larynx',SP(sgn([[16.2,231.9],[16.4,236],[16.2,240],[15.7,244],[14.6,246.9],[11.8,248.6],[9,248.2],[6.6,245.5],[4.4,241.8],[2.6,239.2],[2.2,237.8],[4.5,237.3],[7.5,237],
+    [9.2,236.2],[8.9,234.4],[8.4,232.9],[10,231.7],[13,231.3]],s),1.5),0,(x,y,px,d)=>{
     if(d>-0.2){gLab='Perimysium';fibro(x,y,px,0.5,605);return}
     muscleX(x,y,px);if(abs(x)<5200){gOrg='Vocal fold';gLab='Vocalis muscle'}else gLab='Thyroarytenoid muscle';
     if(px<70){voroB(x,y,1700,0.75,606);const w=line(vB,15,px)*det(px,24,70);if(w>0){if(w>0.5)gLab='Perimysium';oE=mix(oE,0.5,w);oH=mix(oH,0.05,w)}}})));   // fascicles
+  both(s=>NEW(add('Larynx',SP(sgn([[8.2,228.8],[11,229.6],[14,230.7],[16.9,229.8],[17.1,232.6],[12.5,232.7],[8.6,233.6]],s),1),0,(x,y,px)=>{gLab='Loose connective tissue';fibro(x,y,px,0.42,613)})));   // (the paraglottic space, under the floor of the piriform recess)
   const tr=tubeOrg('Trachea and bronchi',S.trachea,'resp',{muc:mucResp,tm:250,tsm:1500,tmp:0,tad:500,ext:2.5,cut:14,mH:0.09,mE:0.46,axial:true,sero:false,mrgR:0});
   lx.join=[S.trachea];tr.join=[lxS];lx.mrg=[tr];tr.mrg=[lx];
   // Four parathyroid glands, two to each lobe of the thyroid: the upper beside the cricoid and the first rings of the trachea, the lower at the lower
@@ -216,7 +222,35 @@ function buildCoronal(){
   // The floor of the third ventricle: hypothalamus, with the mammillary bodies in front of the midbrain.
   both(s=>NEW(add('Mammillary body',EL(s*2.3,100.3,1.9,1.9,0,2),0,deepGrey,{k:3})));
   NEW(add('Hypothalamus',SP(mirrorHalf([[0,89.4],[3.2,88.4],[6.6,90.6],[8,96],[5.6,101.6],[0,102.6]]),2),0,deepGrey,{k:3}));
-  add('Brainstem',SP(mirrorHalf([[0,100],[9,104],[13,110],[15.5,118],[15.5,130],[13,138],[9.5,144],[8.5,160],[7,174],[6,190],[5.5,214],[0,217]]),2),0,brainstem,{cor:true});
+  add('Brainstem',SP(mirrorHalf([[0,100],[9,104],[13,110],[15.5,118],[15.5,130],[13,138],[9.5,144],[8.8,152],[8.4,160],[8,168],[7.5,176],[6.9,183],[5.6,188.5],[3.2,192],[0,193.2]]),2),0,brainstem,{cor:true});
+  // Below the foramen magnum the section follows the spinal cord down inside its dural sac, between the lateral masses of the atlas and the axis with
+  // their joints, the vertebral artery climbing from one transverse process to the next. Then it comes forward: it leaves the cord and the canal, passes
+  // through the body of the axis and the muscle and fascia in front of the spine, and so reaches the back wall of the pharynx, above the larynx.
+  const cBone=(n,sh)=>NEW(add(n,sh,0,(x,y,px,d)=>{bone(x,y,px,-d,0.6,0.85,1,sh)}));
+  const joint=(n,pts,s)=>NEW(add(n,ST(sgn(pts,s),0.8,1),0,(x,y,px,d)=>{if(-d>0.68){gLab='Joint cavity';return}cartilage(x,y,px,300);gLab='Articular cartilage'}));
+  const band=(n,pts,R,a)=>NEW(add(n,ST(pts,R,1,true),0,(x,y,px,d,o)=>{gLab=a<0.5?'Loose connective tissue':'Dense connective tissue';fibroD(x,y,px,a,o,-d*1000)}));
+  both(s=>{
+    V('Vertebral artery',sgn([[26.8,190.2],[27.7,185.2],[31.3,180],[33.3,175.2]],s),1.6,420,true);                    // from the transverse process of the axis to that of the atlas
+    NEW(add('Vertebral artery',EL(s*10.7,162.8,1.25,1.6,0,2,true),0.35,vessel,{w:350,art:true}));                       // and again inside the dura, beside the medulla
+    for(const r of [[[7,169.55],[7.9,170.4],[9.6,172],[11.4,174],[12.3,175]],[[6.35,180.15],[7.2,181.2],[9,183.4],[10.9,186],[11.7,187.1]]])   // rootlets of the first and second cervical nerves, crossing the fluid
+      NEW(add('Spinal nerve rootlets',ST(sgn(r.slice(1,4),s),0.32,1),0,(x,y,px,d,o)=>{gLab='Nerve root';if(curveAt(o.cv,x/1000,y/1000))axons(cvS*1000,cvN*1000,px);else axons(y,x,px)},
+        {cv:mkCurve(crSpline(sgn(r,s),false,0.4),1.2,0.12)}));   // (its fibres follow its course, which is run on a little past both ends)
+    joint('Atlanto-occipital joint',[[15.3,169.3],[17.6,170.1],[20.4,170.4],[23.6,169.95],[25.9,169]],s);
+    joint('Lateral atlanto-axial joint',[[15,178.4],[19.5,179.2],[24,180.15]],s)});
+  NEW(add('Spinal canal',SP(mirrorHalf([[0,157],[8,157.3],[11.8,159.5],[13.1,163.5],[13.4,168],[13.4,174],[13,178.5],[12.75,182],[12.7,186],[12.1,189.4],[10.4,192.6],[6.4,195.1],[0,196]]),2),0,(x,y,px,d,o)=>{
+    const k=sstep(163.5,167.5,y/1000);   // (the sac takes shape below the foramen magnum; above it this is the fluid of the cranial cavity)
+    if(-d<0.45*k){gLab='Epidural fat';fat(x,y,px);return}
+    if(-d<0.9*k){gOrg='Dura mater';gLab='Dense connective tissue';fibroD(x,y,px,0.8,o,-d*1000);return}
+    gOrg='Meninges';csf(x,y,px)}));
+  both(s=>{
+    NEW(add('Occipital bone',EL(s*20.3,166.2,6.8,3.5,0,2),0,(x,y,px,d)=>{const q=sdf(S.cav,x/1000,y/1000);gLab='';bone(x,y,px,mx(-d,q>1.2&&q<7.4?mn(q-1.2,7.4-q):-1),0.8,0.8);gLab='Occipital condyle · '+gLab.charAt(0).toLowerCase()+gLab.slice(1)}));   // (one bone with the skull above it: no shell between them)
+    cBone('C1 (atlas)',SP(sgn([[14.2,169.7],[17,170.7],[20.4,171.1],[24,170.6],[27,169.5],[29.2,171.6],[32,172.4],[35.5,173],[37.6,174.6],[36.6,176.8],[33,177.4],[29.6,177.6],[26.6,179.6],[20.5,178.6],[14.9,177.6],[13.4,175.4],[13.2,172]],s),2))});
+  cBone('C2 (axis)',SP(mirrorHalf([[0,201.2],[7,200.9],[12.5,199.2],[18,195.6],[22.6,192],[25.5,193.2],[29,192.6],[30.2,190],[28.8,187.6],[26,186.4],[25.2,182.8],[23.6,180.9],[18.5,179.9],[13.9,179],[12.7,180.6],[12.6,185],[12.1,189],[10.5,192.4],[6.5,195],[0,195.9]]),2));
+  band('Prevertebral fascia',[[-24,204.2],[-12,203.3],[0,203.1],[12,203.3],[24,204.2]],0.25,0.78);
+  band('Retropharyngeal space',[[-22,204.9],[-12,204.05],[0,203.85],[12,204.05],[22,204.9]],0.5,0.3);
+  NEW(add('Pharynx',ST([[-17.8,218.6],[-18.65,214.2],[-18.2,210.1],[-15.2,206.6],[-10,205.2],[-5,204.9],[0,204.85],[5,204.9],[10,205.2],[15.2,206.6],[18.2,210.1],[18.65,214.2],[17.8,218.6]],0.55,1),0,
+    (x,y,px)=>{if(abs(x)>14500)muscleX(x,y,px);else muscle(x,y,px,1,0);gLab='Pharyngeal constrictor'}));
+  both(s=>{cBone('Hyoid bone',EL(s*21,212.3,1.5,2,0,1.5));band('Thyrohyoid membrane',sgn([[20.6,214.2],[19.4,216.8],[18.3,219.3]],s),0.35,0.78)});
   both(s=>add('Cerebellum',EL(s*29,126,22,13.5,s*-0.15,2),0,cerebellum,{cx:s*8,cy:127,sg:s}));
   NEW(add('Corpus callosum',ST([[-26,61.5],[-14,58.8],[0,58.2],[14,58.8],[26,61.5]],2.1,3),0,wm('Commissural fibres')));
   NEW(add('Septum pellucidum',ST([[0,60],[0,66.2]],0.4,2),0,(x,y,px)=>{cortexG(x,y,px,100);gLab='Glial sheet'}));
@@ -260,7 +294,7 @@ function buildCoronal(){
   const cl=[];both(s=>{cl.push(ST(sgn([[45.2,66],[45.8,78],[44.8,89.5]],s),0.7,4),ST(sgn([[45.8,80],[55,79],[68,76.5]],s),[0.6,0.8,1.6],4),   // lateral (Sylvian) fissure over the insula
     ST(sgn([[15.5,115],[17.5,108],[21.5,102]],s),[1.2,0.9,0.5],4))});                                                                        // the cistern between the peduncle and the temporal lobe
   add('Cerebrum',S.cerebrum,0,cerebrum,{sP:S.cerebrum.L/Math.round(S.cerebrum.L/13),fiss:true,cl});
-  S.cav=SP(mirrorHalf([[0,12],[35,14],[55,33],[65,70],[64,104],[56,130],[36,143],[12,147],[0,148]]),9);
+  S.cav=SP(mirrorHalf([[0,12],[35,14],[55,33],[65,70],[64,104],[56,130],[38,142.5],[25,147.5],[17.5,153],[14,160],[9,164],[0,165]]),9);   // (the floor of the posterior fossa funnels down to the foramen magnum)
   add('Skull',S.cav,7.4,skullFn);
   // ---- body cavities (loose fat between organs) ----
   const cavFat=(x,y,px)=>{fatLob(x,y,px)};
