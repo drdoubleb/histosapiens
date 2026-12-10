@@ -215,9 +215,21 @@ function buildCoronal(){
     ca:hpC([[-4.4,2.9],[-2.5,3.8],[0.8,3.9],[3.4,2.6],[4.3,0.2],[3.4,-2.2],[1,-3.3],[-1.6,-3.1],[-3.1,-1.9],[-2.7,-0.5],[-1.3,0.3],[-0.2,0.6]],s),
     dg:hpC([[-3.7,0.5],[-3.1,1.8],[-1.2,2.5],[0.9,2.1],[2,0.6],[1.6,-0.9],[0.3,-1.6]],s)})));
   NEW(add('Third ventricle',ST([[0,69.6],[0,88]],0.8,2),0.012,ventricle,{lum:'Third ventricle'}));
-  both(s=>NEW(add('Thalamus',EL(s*10.5,76.5,8.6,10.5,s*-0.12,2),0,deepGrey,{k:0})));
+  // The thalamus in parts (u to the side and v downward along the axes of its oval): the internal medullary lamina wraps the mediodorsal nucleus and
+  // forks round the anterior nucleus; the reticular nucleus is a shell on the lateral side, outside the external medullary lamina.
+  const thalPt=(X,Y,dep)=>{const dx=abs(X)-10.5,dy=Y-76.5,u=dx*0.9928-dy*0.1197,v=dx*0.1197+dy*0.9928,qm=hyp((u+4.6)/3.6,(v-0.6)/4.7),qa=hyp((u+3)/2.2,(v+6.4)/1.7),lat=sstep(-2,0.5,u);
+    const tm=(qm-1)*4.1,ta=(qa-1)*1.95,we=lat*sstep(0.5,0.62,dep)*sstep(1,0.88,dep),wt=sstep(0.7,0.5,hyp(u+3.5,v-6.9));
+    dgN=qa<1?'Anterior nucleus':qm<1?'Mediodorsal nucleus':dep<0.6&&lat>0.5?'Reticular nucleus':'Ventral lateral nucleus';
+    dgL='Internal medullary lamina';dgW=mx(sstep(-0.08,0.06,tm)*sstep(0.5,0.34,tm)*sstep(-7.2,-5.6,u)*sstep(4.9,2.9,v),sstep(-0.08,0.06,ta)*sstep(0.38,0.24,ta));   // the lamina fades out below the mediodorsal nucleus
+    if(we>dgW){dgW=we;dgL='External medullary lamina'}
+    if(wt>dgW){dgW=wt;dgL='Mammillothalamic tract'}};
+  both(s=>NEW(add('Thalamus',EL(s*10.5,76.5,8.6,10.5,s*-0.12,2),0,deepGrey,{k:0,pt:thalPt})));
   both(s=>NEW(add('Internal capsule',ST(sgn([[23.5,63],[22,75],[17.5,89],[11,100.5]],s),[2.1,2,1.9,2.2],2),0,wm('Projection fibres'))));
-  both(s=>NEW(add('Globus pallidus',EL(s*26.8,79.5,3.1,6.6,s*0.22,2),0,deepGrey,{k:2})));
+  // The globus pallidus in its two segments: the medial medullary lamina runs down its length, the lateral one divides it from the putamen.
+  const gpPt=(X,Y,dep)=>{const dx=abs(X)-26.8,dy=Y-79.5,u=dx*0.9759+dy*0.2182,v=dy*0.9759-dx*0.2182,m=u+0.55-0.35*v*v/43.6,wl=sstep(0.2,0.6,u)*sstep(0.42,0.3,dep);   // m: mm lateral to the medial lamina
+    dgN=m>0?'External segment':'Internal segment';dgL='Medial medullary lamina';dgW=sstep(0.26,0.1,abs(m))*sstep(5.9,5.2,abs(v));
+    if(wl>dgW){dgW=wl;dgL='Lateral medullary lamina'}};
+  both(s=>NEW(add('Globus pallidus',EL(s*26.8,79.5,3.1,6.6,s*0.22,2),0,deepGrey,{k:2,pt:gpPt})));
   both(s=>NEW(add('Putamen',EL(s*32.2,76.8,3.9,9.6,s*0.22,2),0,deepGrey,{k:1})));
   both(s=>NEW(add('Claustrum',ST(sgn([[37.6,67],[38.6,77],[37.4,87]],s),0.45,2),0,deepGrey,{k:3})));
   S.cerebrum=SP(mirrorHalf([[0,13.3],[34.5,15.2],[54,33.8],[63.8,70],[62.6,100],[49,112.5],[28,109],[13,111.5],[0,113]]),20,true,0.7);
