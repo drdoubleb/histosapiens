@@ -2726,6 +2726,147 @@ function rootT(x,y,px,d,o){ // a spinal nerve root: myelinated fibres running al
   gLab='Myelinated nerve fibres';axons(x*o.ca+y*o.sa,y*o.ca-x*o.sa,px);
 }
 
+// ===== ear: auricle, external canal, drum, middle ear, cochlea, vestibule =====
+// Everything here is laid out for the right ear, in millimetres; the left is its mirror image (o.s = -1), so positions are taken as o.s*x.
+function auricleWall(x,y,px,dS,a){ // thin skin over a little connective tissue (the plate of elastic cartilage is a shape of its own); the lobule is skin over fat
+  const dep=-dS*1000;
+  if(dep<850){skin(x,y,px,dep,x/1000,y/1000,0,a.sh);return}
+  gOrg='Auricle';if(a.lob){fatLob(x,y,px);if(gLab==='Adipose tissue')gLab='Fat of the lobule'}else{gLab='Subcutaneous tissue';fibro(x,y,px,0.5,671)}
+}
+function drumSide(o,X,Y){return ((X-o.ax)*(o.by-o.ay)-(Y-o.ay)*(o.bx-o.ax))/o.L}   // mm lateral (+) or medial (-) of the line of the tympanic membrane
+function earCanal(x,y,px,d,o){ // lined by skin: thin and bound to the bone in its inner part, thicker in its outer part, with hairs and ceruminous glands
+  const X=o.s*x/1000,Y=y/1000;if(drumSide(o,X,Y)<0.04)return false;   // (beyond the drum is the tympanic cavity)
+  const g=d*1000;gOrg='External acoustic meatus';
+  if(g<0){gLab='Lumen';$N[7]+=0.0035;$N[4]+=0.008;return}   // (open to the air: the tint of the bare glass outside, so no line shows at its mouth)
+  if(g>-$N[95]*1000||g>mix(280,1700,sstep(60,66,X)))return false;   // (nearer the outer surface than the canal: the skin there is the body's own, and the two meet at the lip)
+  if(X>62&&g>300&&px<30){ // ceruminous glands in the dermis of the outer part: coils of wide tubules, each coil whole and clear of the epidermis and the cartilage
+    voro(x,y,820,0.8,681);const cx=x-$N[10],cy=y-$N[11],cr=190,gc=sdf(o.sh,cx/1000,cy/1000)*1000;
+    if(h2(vI,vJ,682)<0.7&&$N[9]<cr&&o.s*cx/1000>62.5&&gc>330+cr&&gc<mix(280,1700,sstep(60,66,o.s*cx/1000))-cr-30){gLab='Ceruminous gland';voroB(x,y,54,0.8,683);const b=$N[12];
+      if(b<1.5)$N[5]+=0.4;else if(b>17){$N[5]+=0.05;$N[8]+=0.12}else{$N[5]+=0.68;$N[4]+=0.08+mix(0.25,ringN(atan2($N[11],$N[10]),$N[9],b,7,8.5,2.8,2.8,px,1.8,0.4,vI*31+vJ),det(px,1.5,5))}
+      return}}
+  skin(x,y,px,g,x/1000,y/1000,0,o.sh);gOrg='External acoustic meatus';if(gLab==='Eccrine sweat gland')gLab='Ceruminous gland';
+}
+function drum(x,y,px,d,o){ // tympanic membrane: skin without, mucosa within, and between them a sheet of radial and circular collagen
+  const X=o.s*x/1000,Y=y/1000,n=drumSide(o,X,Y)*1000,t=((X-o.ax)*(o.bx-o.ax)+(Y-o.ay)*(o.by-o.ay))/o.L;
+  if(abs(n)>52+(px>30?px*0.5:0)||t<-0.2||t>o.L+0.2)return false;
+  gOrg='Tympanic membrane';
+  if(px>30){const c=line(n,52,px);gLab=c>0.3?'Tympanic membrane':'Lumen';$N[5]+=0.6*c;$N[4]+=0.15*c;return}   // (from far off: a thin line, as much of each pixel as it covers)
+  if(n>24){gLab=n>44?'Keratin':'Epidermis';$N[5]+=n>44?0.7:0.5;if(n<=44)$N[4]+=0.12+nucl((t*1000)%9-4.5,n-33,2.6,3.2,1,0,px,1.7,0.3);return}
+  if(n>-42){gLab='Lamina propria (radial and circular fibres)';$N[5]+=0.72+0.1*sin(n*0.9)*det(px,1,4);$N[4]+=0.03+nucl((t*1000)%31-15.5,n+9,5,1.3,1,0,px,1.4,0.2);return}
+  gLab='Mucosa';$N[5]+=0.45;$N[4]+=0.1+nucl((t*1000)%10-5,n+47,3.2,2,1,0,px,1.6,0.3);
+}
+function tympCavity(x,y,px,d,o){ // an air space lined by a thin mucosa on the bone
+  const X=o.s*x/1000,Y=y/1000;if(drumSide(o,X,Y)>0&&Y>o.ay-0.3&&Y<o.by+0.3)return false;
+  const g=d*1000;gOrg='Tympanic cavity';
+  if(g<0){gLab='Air space';return}
+  if(g<9){gLab='Mucosa (simple cuboidal epithelium)';$N[5]+=0.5;$N[4]+=0.3;return}
+  if(g<70){gLab='Lamina propria';fibro(x,y,px,0.45,672);return}
+  return false;
+}
+function ossicle(x,y,px,d){bone(x,y,px,-d,5,0)}   // compact bone under a thin periosteum
+function innerSpace(x,y,px,d,o){ // a space of the bony labyrinth, filled with perilymph, holding a membranous sac or duct filled with endolymph
+  const g=d*1000;gOrg=o.name;
+  if(g>0)return false;
+  if(g>-9){gLab='Endosteum';$N[5]+=0.7;$N[4]+=0.1;return}
+  const X=o.s*x/1000-o.cx,Y=y/1000-o.cy,e=hyp(X/o.rx,Y/o.ry),t=(1-e)*mn(o.rx,o.ry)*1000;   // t: um inside the wall of the membranous part
+  if(o.mac){const a=atan2(Y/o.ry,X/o.rx);   // a macula on the floor of the sac: hair cells and supporting cells under a jelly weighted with otoconia
+    if(a>0.5&&a<2.6){const k=sstep(0.5,0.75,a)*sstep(2.6,2.35,a);
+      if(t<0&&t>-110*k){gLab='Macula · nerve fibres and connective tissue';fibro(x,y,px,0.4,673);return}
+      if(t>=0&&t<36*k+4){gLab='Macula · hair cells and supporting cells';$N[5]+=0.5;$N[4]+=0.06;if(px<12)cellsN(x,y,px,7.5,0.85,2.5,1.9,0.2,674);else $N[4]+=0.3;return}
+      if(t>=0&&t<60*k){gLab='Otolithic membrane';$N[5]+=0.2;return}
+      if(t>=0&&t<74*k){gLab='Otoconia';$N[5]+=0.25;$N[4]+=0.25+0.5*sstep(0.35,0.7,vnoise(x/3,y/3,675))*det(px,1,5);return}}}
+  const c=line(t,2.2,px);
+  if(c>0.5){gLab=o.wall;$N[5]+=0.5*c;$N[4]+=0.25*c;return}
+  if(t>0){gLab=o.inner+' · endolymph';$N[5]+=0.035}else{gLab='Perilymph';$N[5]+=0.02}
+}
+function iam(x,y,px,d,o){ // internal acoustic meatus: a canal lined by dura and filled with fluid, opening into the posterior fossa
+  const w=-d*1000;if(w<0)return false;
+  if(w>140||sdf(S.cav,x/1000,y/1000)<0.3){gOrg='Meninges';csf(x,y,px);return}
+  gOrg='Dura mater';gLab='Dense connective tissue';fibroD(x,y,px,0.8,o,w);
+}
+function temporalBone(x,y,px,d,o){
+  const X=x/1000,Y=y/1000,q=sdf(S.cav,X,Y);if(q<1.2)return false;   // (the dura, and the fluid inside it, are the skull's)
+  const ax=abs(X);
+  if(px<400&&(ax>55.5&&Y>151.5||ax>57&&Y<141.5)){ // mastoid air cells: each whole, by where its own centre lies
+    voroB(x,y,1700,0.75,676);const cx=(x-$N[10])/1000,cy=(y-$N[11])/1000,ac=abs(cx);
+    if((ac>56.3&&cy>152.3||ac>57.8&&cy<140.7)&&-sdf(o.sh,cx,cy)>1.5&&sdf(S.cav,cx,cy)>3&&h2(vI,vJ,677)<0.85){
+      gOrg='Mastoid air cells';
+      if($N[12]>122){gLab='Air space';return}
+      if($N[12]>112){gLab='Mucosa';$N[5]+=0.5;$N[4]+=0.3;return}
+      bone(x,y,px,(112-$N[12])/1000+0.08,5,0);return}}   // (thin plates of bone between the cells)
+  const oc=hyp((ax-44.8)/7,(Y-148)/8.8)<1;   // round the labyrinth the bone is dense: the otic capsule
+  bone(x,y,px,oc?0.3:mx(-d,q<7.4?mn(q-1.2,7.4-q):-1),1.6,0.5);if(oc)gLab='Otic capsule · '+gLab.charAt(0).toLowerCase()+gLab.slice(1);
+}
+// The cochlea, cut along the axis of its modiolus: the canal is met five times, twice in each full turn, on alternate sides.
+const COS=[[1,3.3,0.95,1.05],[-1,2.95,1.55,0.95],[1,2.3,2.45,0.82],[-1,1.9,3.0,0.72],[1,1.25,3.65,0.6]];   // side of the axis, mm from it, mm up it, radius of the canal
+function cochlea(x,y,px,d,o){
+  const X=o.s*x/1000-o.bx,Y=y/1000-o.by,q=X*o.ax+Y*o.ay,p=-X*o.ay+Y*o.ax;   // q: mm up the axis of the modiolus from its base; p: mm to one side of it
+  let ps=0,qs=0,r=0,best=1e9;
+  for(let i=0;i<COS.length;i++){const c=COS[i],u=p*c[0]-c[1],v=q-c[2],dd=hyp(u,v)-c[3];if(dd<best){best=dd;ps=u;qs=v;r=c[3]}}
+  gOrg='Cochlea';
+  if(best<0){cochDuct(x,y,px,ps*1000,qs*1000,r*1000);return}
+  if(best<0.011){gLab='Endosteum';$N[5]+=0.72;$N[4]+=0.1;return}
+  const ge=hyp((ps+r+0.3)/0.21,(qs+0.04)/0.32);   // the spiral ganglion lies in the modiolus at the root of each osseous spiral lamina
+  if(ge<1){gLab='Spiral ganglion';
+    if(px>10){$N[5]+=0.47;$N[4]+=0.115;return}   // (from far off: the mean of its cells and fibres)
+    voroB(x,y,24,0.75,655);const rr=$N[9],dx=$N[10],dy=$N[11];
+    if(h2(vI,vJ,656)<0.8&&rr<9){gLab='Spiral ganglion cell';const rn=hyp(dx-1,dy);
+      if(rn<1.2){$N[5]+=0.4;$N[4]+=0.3+1.2*det(px,2,6)}else if(rn<4){$N[5]+=0.16;$N[4]+=0.07+0.5*line(abs(rn-3.6),0.4,px)}else{$N[5]+=0.6;$N[4]+=0.27}}
+    else{$N[5]+=0.42;$N[4]+=0.05;cellsN(x,y,px,9,0.3,1.9,2,0.2,657)}
+    return}
+  const core=0.7*(1-q/4.6)+0.12;
+  if(q>-0.6&&q<4.05&&abs(p)<core*0.62){gLab='Cochlear nerve';axons(q*1000,p*1000,px);return}   // its fibres run down the core of the modiolus to the meatus
+  if(ps<-r&&abs(qs)<0.05&&ps>-r-0.12){gLab='Osseous spiral lamina';$N[5]+=0.8;$N[4]+=0.05;return}
+  return false;   // (the bone of the modiolus and of the otic capsule is the temporal bone's)
+}
+function cochDuct(x,y,px,P,Q,r){ // one cut of the cochlear canal (um): P towards the outer wall, Q towards the apex
+  const w=r-hyp(P,Q),pl=-0.15*r;   // w: um in from the bony wall; pl: where the osseous spiral lamina ends and the basilar membrane begins
+  const lw=r*(0.07+0.17*exp(-(Q/(0.3*r))*(Q/(0.3*r))))*sstep(0,0.3*r,P);
+  if(w<lw){ // spiral ligament, with the stria vascularis on its face in the cochlear duct
+    if(Q>0.1*r&&Q<0.6*r&&lw-w<34){gLab='Stria vascularis';$N[5]+=0.55;$N[4]+=0.12;
+      if(px<6){voro(x,y,38,0.9,651);if(h2(vI,vJ,658)<0.35&&$N[9]<4.5){gLab='Capillary of the stria';$N[6]+=1.2*aa(4.5-$N[9],px);return}}
+      cellsN(x,y,px,7.5,0.8,2.3,1.9,0.2,652);return}
+    gLab='Spiral ligament';fibro(x,y,px,0.36,653);cellsN(x,y,px,17,0.3,2.2,1.9,0.2,654);return}
+  if(P<pl){const tl=mix(18,46,sstep(pl,-r,P));
+    if(abs(Q)<tl){gLab='Osseous spiral lamina';if(abs(Q)<tl*0.3){$N[5]+=0.42;$N[4]+=0.06}else{$N[5]+=0.82;$N[4]+=0.05}return}
+    const lh=90*sstep(-0.52*r,-0.38*r,P);
+    if(Q>0&&Q<lh&&(P<-0.22*r||Q>60*sstep(-0.22*r,pl,P))){gLab='Spiral limbus';$N[5]+=0.5;$N[4]+=0.03;cellsN(x,y,px,12,0.4,2.2,1.9,0.2,659);return}}
+  else if(Q>-10&&Q<=0.5){gLab='Basilar membrane';$N[5]+=0.72;$N[4]+=0.04;return}
+  const u=P-pl;
+  if(Q>0&&Q<70&&u>-45&&corti(x,y,px,u,Q))return;
+  // tectorial membrane: from the lip of the limbus out over the hair cells
+  if(P>-0.3*r&&u<168){const c=u<0?mx(100,0):mix(95,74,sstep(0,168,u)),th=mix(28,9,sstep(-0.3*r-pl,168,u));
+    if(abs(Q-c)<th/2&&!(u<0&&Q<90*sstep(-0.52*r,-0.38*r,P))){gLab='Tectorial membrane';$N[5]+=0.24+0.05*sin(P*0.5)*det(px,1,4);return}}
+  // vestibular (Reissner) membrane: from the limbus to the outer wall above the stria
+  const ax=-0.4*r,ay=94,bx=0.76*r,by=0.62*r,L=hyp(bx-ax,by-ay),dn=((P-ax)*(by-ay)-(Q-ay)*(bx-ax))/L,tt=((P-ax)*(bx-ax)+(Q-ay)*(by-ay))/L;
+  if(tt>0&&tt<L+40){const c=line(dn,2.4,px);if(c>0.5){gLab='Vestibular (Reissner) membrane';$N[5]+=0.5*c;$N[4]+=0.2*c+nucl(tt%14-7,dn,3.4,1.6,1,0,px,1.6,0.3);return}}
+  if(Q<0){gLab='Scala tympani · perilymph';$N[5]+=0.02}
+  else if(dn>0&&P>ax){gLab='Cochlear duct (scala media) · endolymph';$N[5]+=0.04}
+  else{gLab='Scala vestibuli · perilymph';$N[5]+=0.02}
+}
+function corti(x,y,px,u,Q){ // the organ of Corti on the basilar membrane (um): u outwards from the tip of the osseous lamina, Q up from the membrane
+  const H=u<0?14+28*sstep(-45,0,u):u<112?64:u<165?mix(62,26,sstep(112,165,u)):13;
+  if(Q>H)return false;
+  gLab='Organ of Corti';
+  if(px>4){$N[5]+=0.4;$N[4]+=0.2;return true}
+  if(u<0){gLab='Inner border cell';$N[5]+=0.3;$N[4]+=nucl(u%11+5.5,Q-H*0.4,3.2,3.6,1,0,px,1.5,0.4);return true}
+  if(u<112){
+    if(abs(Q-62)<2.2){gLab='Reticular lamina';$N[5]+=0.7;return true}
+    // the tunnel, between the two rows of pillar cells that lean together over it
+    const d1=((u-18)*57-(Q-3)*22)/61.1,d2=((u-72)*57+(Q-3)*32)/65.4;
+    if(Q<60&&u>16&&u<74){
+      if(abs(d1)<2.6&&Q>2){gLab='Inner pillar cell';$N[5]+=0.8;return true}
+      if(abs(d2)<2.6&&Q>2){gLab='Outer pillar cell';$N[5]+=0.8;return true}
+      if(d1>0&&d2<0){if(Q<11){gLab=u<45?'Inner pillar cell':'Outer pillar cell';$N[5]+=0.4;$N[4]+=nucl(u-(u<45?25:65),Q-6,4,3,1,0,px,1.5,0.4);return true}gLab='Tunnel of Corti';return true}}
+    if(u<18){gLab='Inner hair cell';const e=hyp((u-8)/8.5,(Q-39)/22);if(e<1){$N[5]+=0.5;$N[4]+=nucl(u-8,Q-34,4,4.4,1,0,px,1.7,0.3)}else{gLab='Inner phalangeal cell';$N[5]+=0.25;$N[4]+=nucl(u-9,Q-9,3.6,3,1,0,px,1.5,0.4)}return true}
+    if(u>76){const k=floor((u-76)/12),f=u-76-(k+0.5)*12;   // three outer hair cells, each on its Deiters cell
+      if(abs(f)<4.6){if(Q>29){gLab='Outer hair cell';$N[5]+=0.5;$N[4]+=nucl(f,Q-37,3.5,4,1,0,px,1.7,0.3)}else{gLab='Deiters cell';$N[5]+=0.27;$N[4]+=nucl(f,Q-12,3.6,3.6,1,0,px,1.5,0.4)}return true}
+      if(Q<24){gLab='Deiters cell';$N[5]+=0.27;return true}}
+    gLab='Space of Nuel';return true}
+  if(u<165){gLab='Hensen cell';$N[5]+=0.22;$N[4]+=nucl(u%12.5-6.25,Q-H*0.5,3.6,4.2,1,0,px,1.4,0.5);return true}
+  gLab='Claudius cell';$N[5]+=0.3;$N[4]+=nucl(u%11-5.5,Q-6.5,3.4,3,1,0,px,1.5,0.4);return true;
+}
+
 // ===== anatomy: a coronal whole-mount, all coordinates in mm (x: midline 0, viewer's left negative; y: vertex 0, soles 1753) =====
 const S={},PL=[];let ORG=[];$N[91]=0;
 function SP(pts,band,arc,h){return mkShape(crSpline(pts,true,1.2),band,h,arc)}
@@ -3025,12 +3166,43 @@ function buildCoronal(){
     ST(sgn([[15.5,115],[17.5,108],[21.5,102]],s),[1.2,0.9,0.5],4))});                                                                        // the cistern between the peduncle and the temporal lobe
   add('Cerebrum',S.cerebrum,0,cerebrum,{sP:S.cerebrum.L/Math.round(S.cerebrum.L/13),fiss:true,cl});
   S.cav=SP(mirrorHalf([[0,12],[35,14],[55,33],[65,70],[64,104],[56,130],[38,142.5],[25,147.5],[17.5,153],[14,160],[9,164],[0,165]]),9);   // (the floor of the posterior fossa funnels down to the foramen magnum)
+  // ---- ear ----
+  // The section passes through the external acoustic meatus on each side. From without inwards: the auricle (a plate of elastic cartilage under thin
+  // skin, and below the canal the fatty lobule); the canal, its outer part walled by cartilage and its inner part by bone; the tympanic membrane with the
+  // handle of the malleus in it; the tympanic cavity with the ossicles, the stapes in the oval window; in the petrous bone the vestibule, a semicircular
+  // canal, the facial nerve in its canal, and the cochlea cut along its modiolus; and the internal acoustic meatus, through which the facial and
+  // vestibulocochlear nerves run to the brainstem. Behind and below, the mastoid air cells.
+  const earApps=[];
+  both(s=>{
+    const E={s,ax:55.3,ay:143.5,bx:53.15,by:151,L:hyp(53.15-55.3,151-143.5)},app0=2+earApps.length;   // (E: the line of the tympanic membrane; appendages are numbered from 1, after the scrotum)
+    earApps.push({sh:ST(sgn([[74,137],[79.5,135.5],[84,130.5],[87,124],[88,117],[86,111.5],[83,110]],s),[3.4,2.6,2.3,2.2,2.2,2.4,2.2],3,true),wall:auricleWall},
+      {sh:ST(sgn([[72.4,154.4],[76.3,157.3],[79.2,162.8],[78.3,167]],s),[2.7,2.9,3,2.4],3,true),wall:auricleWall,lob:true});
+    const elastic=(x,y,px,d)=>{cartilage(x,y,px,-d*1000);if(gLab==='Hyaline cartilage')gLab='Elastic cartilage'};
+    NEW(add('Auricle',ST(sgn([[76,137.3],[80,135],[84,130.3],[86.8,124],[87.7,117.5],[86.2,113]],s),0.5,1),0,elastic,{app:app0}));
+    const oss=(n,sh)=>NEW(add(n,sh,0,ossicle));
+    oss('Malleus',EL(s*52.6,139.7,1.15,1.45,0,1));oss('Malleus',ST(sgn([[52.9,141],[54.9,144.3],[54.7,145.4],[53.98,148.1]],s),0.33,1));
+    oss('Incus',EL(s*50.9,139.9,1,1.25,0,1));oss('Incus',ST(sgn([[50.8,141],[50.5,142.6],[50.35,143.5]],s),0.28,1));
+    oss('Stapes',ST(sgn([[50.3,143.55],[49.3,143.55]],s),0.2,1));oss('Stapes',ST(sgn([[48.95,142.95],[48.95,144.15]],s),0.15,1));
+    NEW(add('Tympanic membrane',ST(sgn([[55.3,143.5],[53.15,151]],s),0.3,1),0,drum,E));
+    NEW(add('Facial nerve (CN VII)',EL(s*48.75,141.25,0.55,0.5,0,1),0,(x,y,px,d)=>{if(-d<0.07){gLab='Epineurium';fibro(x,y,px,0.6,412);return}
+      gLab='Nerve fibres, cut across';voroB(x,y,9.5,0.8,678);$N[5]+=0.5-0.28*aa(3.4-$N[9],px)*det(px,1.5,6)+0.3*aa(1.2-$N[9],px)*det(px,1,4);$N[4]+=0.05}));   // (in its canal above the oval window)
+    NEW(add('Lateral semicircular canal',EL(s*47.4,139.9,0.55,0.55,0,1),0,innerSpace,{s,cx:47.62,cy:139.9,rx:0.2,ry:0.17,wall:'Semicircular duct',inner:'Semicircular duct'}));
+    NEW(add('Vestibule',EL(s*46.2,143.5,2.5,1.5,0,1),0,innerSpace,{s,cx:45.9,cy:143.65,rx:1.25,ry:0.85,mac:true,wall:'Wall of the utricle',inner:'Utricle'}));
+    NEW(add('Cochlea',EL(s*44.9,150.5,5.4,4.9,0,1),0,cochlea,{s,bx:41.8,by:149.6,ax:0.94,ay:0.342}));
+    NEW(add('Tympanic cavity',SP(sgn([[51.4,137.4],[53.2,138],[54.6,140.2],[55.3,143.5],[53.15,151],[52.2,153.6],[50.6,154],[49.6,152],[49.5,148.5],[49.9,145.5],[49.1,144.3],[49.1,142.9],[49.8,141.6],[49.6,139],[50.2,137.6]],s),1),0.07,tympCavity,E));
+    for(const [n,r,R] of [['Vestibulocochlear nerve (CN VIII)',[[10,138.2],[13.2,139.6],[20,142.6],[27,145.6],[33,147.3],[41,148.4],[43,148.8]],0.85],['Facial nerve (CN VII)',[[10,136.5],[13.4,137.9],[20,140.7],[27,143.9],[33,145.6],[40.6,146.6],[42.5,146.8]],0.5]])
+      NEW(add(n,ST(sgn(r.slice(1,6),s),R,1),0,(x,y,px,d,o)=>{gLab='Nerve fibres';if(curveAt(o.cv,x/1000,y/1000))axons($N[28]*1000,$N[29]*1000,px);else axons(x,y,px)},{cv:mkCurve(crSpline(sgn(r,s),false,0.5),2,0.15)}));
+    NEW(add('Internal acoustic meatus',ST(sgn([[27.5,146.6],[33.5,147.5],[41,148.3]],s),[2.1,1.9,1.7],2,true),0,iam));
+    for(const c of [[[74.5,141.6],[70,141.3],[66.5,142.3]],[[74.5,151.5],[70,151.1],[66.5,152]]])NEW(add('Cartilage of the acoustic meatus',ST(sgn(c,s),0.5,1),0,elastic));
+    NEW(add('External acoustic meatus',ST(sgn([[76.5,146.5],[70,146.1],[64,147.2],[58.5,147.6],[54.8,147.3]],s),[3.9,3.8,3.6,3.5,3.4],2.5,true),1.75,earCanal,Object.assign({open:true,any:true},E)));
+    NEW(add('External acoustic meatus',ST(sgn([[75,146.5],[70,146.1],[66.2,146.8]],s),[7,6.8,6.2],1),0,(x,y,px)=>{gLab='Fibrous tissue';fibro(x,y,px,0.6,679)}));
+    NEW(add('Temporal bone',SP(sgn([[24,146],[30,141],[40,137],[50,131],[58,125],[64,118],[69.5,119],[71,128],[70.5,137],[67,141.5],[66,147],[66.5,152.5],[69,156],[68,162],[63.5,166.5],[59,166],[56.5,161],[52,158.5],[46,158.5],[40,157.5],[33,154.5],[27,151.5],[22.5,149.5]],s),2),0,temporalBone))});
   add('Skull',S.cav,7.4,skullFn);
   // ---- body cavities (loose fat between organs) ----
   const cavFat=(x,y,px)=>{fatLob(x,y,px)};
   add('Mediastinum and pleural space',SP(mirrorHalf([[0,300],[46,307],[108,325],[134,362],[142,430],[141,500],[138,566],[60,551],[0,546]]),2),0,cavFat);
   add('Mesentery',SP(mirrorHalf([[0,548],[60,551],[137,568],[142,620],[143,690],[147,760],[151,820],[140,872],[100,902],[50,914],[0,916]]),2),0,cavFat);
-  return finishPlane({name:'Coronal',body:S.body,ORG,wall:bodyWall,apps:[{sh:S.scrot,sex:1,wall:scrotalWall}]});
+  return finishPlane({name:'Coronal',body:S.body,ORG,wall:bodyWall,apps:[{sh:S.scrot,sex:1,wall:scrotalWall}].concat(earApps)});
 }
 
 function skullFn(x,y,px,d){
@@ -3847,6 +4019,11 @@ const STOPS=[
  {t:'Pons',s:'Transverse fibres, pontine nuclei, corticospinal bundles',x:0,y:124,w:36000},
  {t:'Inferior olive',s:'A folded ribbon of neurons beside the pyramid',x:5.7,y:155,w:9000},
  {t:'Craniocervical junction',s:'The cord in its dural sac between atlas and axis; vertebral arteries',x:0,y:178,w:76000},
+ {t:'Ear',s:'Auricle, canal, drum, ossicles, cochlea, and the nerves to the brainstem',x:60,y:140,w:66000},
+ {t:'Middle ear',s:'Malleus on the drum, incus, stapes in the oval window; vestibule beyond',x:51.5,y:145,w:13000},
+ {t:'Cochlea',s:'Cut along the modiolus: three scalae in each turn, spiral ganglion',x:44.4,y:150.6,w:11000},
+ {t:'Organ of Corti',s:'Hair cells on the basilar membrane, under the tectorial membrane',x:41.624,y:152.962,w:320},
+ {t:'Macula of the utricle',s:'Hair cells under a jelly weighted with otoconia',x:45.9,y:144.5,w:900},
  {t:'Parotid gland',s:'Serous acini, striated ducts',x:48,y:178,w:700},
  {t:'Submandibular gland',s:'Serous acini with paler mucous acini among them',x:31,y:213,w:420},
  {t:'Sympathetic ganglion',s:'Neurons ringed by satellite cells',x:30,y:236,w:420},

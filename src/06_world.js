@@ -297,12 +297,43 @@ function buildCoronal(){
     ST(sgn([[15.5,115],[17.5,108],[21.5,102]],s),[1.2,0.9,0.5],4))});                                                                        // the cistern between the peduncle and the temporal lobe
   add('Cerebrum',S.cerebrum,0,cerebrum,{sP:S.cerebrum.L/Math.round(S.cerebrum.L/13),fiss:true,cl});
   S.cav=SP(mirrorHalf([[0,12],[35,14],[55,33],[65,70],[64,104],[56,130],[38,142.5],[25,147.5],[17.5,153],[14,160],[9,164],[0,165]]),9);   // (the floor of the posterior fossa funnels down to the foramen magnum)
+  // ---- ear ----
+  // The section passes through the external acoustic meatus on each side. From without inwards: the auricle (a plate of elastic cartilage under thin
+  // skin, and below the canal the fatty lobule); the canal, its outer part walled by cartilage and its inner part by bone; the tympanic membrane with the
+  // handle of the malleus in it; the tympanic cavity with the ossicles, the stapes in the oval window; in the petrous bone the vestibule, a semicircular
+  // canal, the facial nerve in its canal, and the cochlea cut along its modiolus; and the internal acoustic meatus, through which the facial and
+  // vestibulocochlear nerves run to the brainstem. Behind and below, the mastoid air cells.
+  const earApps=[];
+  both(s=>{
+    const E={s,ax:55.3,ay:143.5,bx:53.15,by:151,L:hyp(53.15-55.3,151-143.5)},app0=2+earApps.length;   // (E: the line of the tympanic membrane; appendages are numbered from 1, after the scrotum)
+    earApps.push({sh:ST(sgn([[74,137],[79.5,135.5],[84,130.5],[87,124],[88,117],[86,111.5],[83,110]],s),[3.4,2.6,2.3,2.2,2.2,2.4,2.2],3,true),wall:auricleWall},
+      {sh:ST(sgn([[72.4,154.4],[76.3,157.3],[79.2,162.8],[78.3,167]],s),[2.7,2.9,3,2.4],3,true),wall:auricleWall,lob:true});
+    const elastic=(x,y,px,d)=>{cartilage(x,y,px,-d*1000);if(gLab==='Hyaline cartilage')gLab='Elastic cartilage'};
+    NEW(add('Auricle',ST(sgn([[76,137.3],[80,135],[84,130.3],[86.8,124],[87.7,117.5],[86.2,113]],s),0.5,1),0,elastic,{app:app0}));
+    const oss=(n,sh)=>NEW(add(n,sh,0,ossicle));
+    oss('Malleus',EL(s*52.6,139.7,1.15,1.45,0,1));oss('Malleus',ST(sgn([[52.9,141],[54.9,144.3],[54.7,145.4],[53.98,148.1]],s),0.33,1));
+    oss('Incus',EL(s*50.9,139.9,1,1.25,0,1));oss('Incus',ST(sgn([[50.8,141],[50.5,142.6],[50.35,143.5]],s),0.28,1));
+    oss('Stapes',ST(sgn([[50.3,143.55],[49.3,143.55]],s),0.2,1));oss('Stapes',ST(sgn([[48.95,142.95],[48.95,144.15]],s),0.15,1));
+    NEW(add('Tympanic membrane',ST(sgn([[55.3,143.5],[53.15,151]],s),0.3,1),0,drum,E));
+    NEW(add('Facial nerve (CN VII)',EL(s*48.75,141.25,0.55,0.5,0,1),0,(x,y,px,d)=>{if(-d<0.07){gLab='Epineurium';fibro(x,y,px,0.6,412);return}
+      gLab='Nerve fibres, cut across';voroB(x,y,9.5,0.8,678);oE+=0.5-0.28*aa(3.4-vF,px)*det(px,1.5,6)+0.3*aa(1.2-vF,px)*det(px,1,4);oH+=0.05}));   // (in its canal above the oval window)
+    NEW(add('Lateral semicircular canal',EL(s*47.4,139.9,0.55,0.55,0,1),0,innerSpace,{s,cx:47.62,cy:139.9,rx:0.2,ry:0.17,wall:'Semicircular duct',inner:'Semicircular duct'}));
+    NEW(add('Vestibule',EL(s*46.2,143.5,2.5,1.5,0,1),0,innerSpace,{s,cx:45.9,cy:143.65,rx:1.25,ry:0.85,mac:true,wall:'Wall of the utricle',inner:'Utricle'}));
+    NEW(add('Cochlea',EL(s*44.9,150.5,5.4,4.9,0,1),0,cochlea,{s,bx:41.8,by:149.6,ax:0.94,ay:0.342}));
+    NEW(add('Tympanic cavity',SP(sgn([[51.4,137.4],[53.2,138],[54.6,140.2],[55.3,143.5],[53.15,151],[52.2,153.6],[50.6,154],[49.6,152],[49.5,148.5],[49.9,145.5],[49.1,144.3],[49.1,142.9],[49.8,141.6],[49.6,139],[50.2,137.6]],s),1),0.07,tympCavity,E));
+    for(const [n,r,R] of [['Vestibulocochlear nerve (CN VIII)',[[10,138.2],[13.2,139.6],[20,142.6],[27,145.6],[33,147.3],[41,148.4],[43,148.8]],0.85],['Facial nerve (CN VII)',[[10,136.5],[13.4,137.9],[20,140.7],[27,143.9],[33,145.6],[40.6,146.6],[42.5,146.8]],0.5]])
+      NEW(add(n,ST(sgn(r.slice(1,6),s),R,1),0,(x,y,px,d,o)=>{gLab='Nerve fibres';if(curveAt(o.cv,x/1000,y/1000))axons(cvS*1000,cvN*1000,px);else axons(x,y,px)},{cv:mkCurve(crSpline(sgn(r,s),false,0.5),2,0.15)}));
+    NEW(add('Internal acoustic meatus',ST(sgn([[27.5,146.6],[33.5,147.5],[41,148.3]],s),[2.1,1.9,1.7],2,true),0,iam));
+    for(const c of [[[74.5,141.6],[70,141.3],[66.5,142.3]],[[74.5,151.5],[70,151.1],[66.5,152]]])NEW(add('Cartilage of the acoustic meatus',ST(sgn(c,s),0.5,1),0,elastic));
+    NEW(add('External acoustic meatus',ST(sgn([[76.5,146.5],[70,146.1],[64,147.2],[58.5,147.6],[54.8,147.3]],s),[3.9,3.8,3.6,3.5,3.4],2.5,true),1.75,earCanal,Object.assign({open:true,any:true},E)));
+    NEW(add('External acoustic meatus',ST(sgn([[75,146.5],[70,146.1],[66.2,146.8]],s),[7,6.8,6.2],1),0,(x,y,px)=>{gLab='Fibrous tissue';fibro(x,y,px,0.6,679)}));
+    NEW(add('Temporal bone',SP(sgn([[24,146],[30,141],[40,137],[50,131],[58,125],[64,118],[69.5,119],[71,128],[70.5,137],[67,141.5],[66,147],[66.5,152.5],[69,156],[68,162],[63.5,166.5],[59,166],[56.5,161],[52,158.5],[46,158.5],[40,157.5],[33,154.5],[27,151.5],[22.5,149.5]],s),2),0,temporalBone))});
   add('Skull',S.cav,7.4,skullFn);
   // ---- body cavities (loose fat between organs) ----
   const cavFat=(x,y,px)=>{fatLob(x,y,px)};
   add('Mediastinum and pleural space',SP(mirrorHalf([[0,300],[46,307],[108,325],[134,362],[142,430],[141,500],[138,566],[60,551],[0,546]]),2),0,cavFat);
   add('Mesentery',SP(mirrorHalf([[0,548],[60,551],[137,568],[142,620],[143,690],[147,760],[151,820],[140,872],[100,902],[50,914],[0,916]]),2),0,cavFat);
-  return finishPlane({name:'Coronal',body:S.body,ORG,wall:bodyWall,apps:[{sh:S.scrot,sex:1,wall:scrotalWall}]});
+  return finishPlane({name:'Coronal',body:S.body,ORG,wall:bodyWall,apps:[{sh:S.scrot,sex:1,wall:scrotalWall}].concat(earApps)});
 }
 
 function skullFn(x,y,px,d){
