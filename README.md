@@ -2,7 +2,7 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes: a 1.75 m coronal section of the whole body, and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files: every pixel is computed in the browser at the moment you look at it. At 40× the coronal slide would be about 22 terapixels; the page is about 375 KB, or 138 KB compressed in transit.
+`index.html` is a virtual slide of a human body in two section planes: a 1.75 m coronal section of the whole body, and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files: every pixel is computed in the browser at the moment you look at it. At 40× the coronal slide would be about 22 terapixels; the page is about 387 KB, or 143 KB compressed in transit.
 
 It is a stylised teaching model, not a diagnostic reference.
 
@@ -23,7 +23,7 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 | Show or hide the panel | `H` | Menu |
 | Fullscreen | `F` | |
 
-The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 117 stops across both sections; a stop that needs the other section or the other sex switches for you.
+The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 121 stops across both sections; a stop that needs the other section or the other sex switches for you.
 
 ## What is in it
 
@@ -38,7 +38,7 @@ The bar at the bottom names the tissue under the cursor (on a phone, at the cent
 
 **Midsagittal section**
 
-- **Head:** cerebrum with its named medial sulci (callosal, cingulate, parieto-occipital, calcarine with visual cortex), corpus callosum, septum pellucidum, fornix, thalamus, hypothalamus with the optic chiasm and mammillary body, pineal gland, midbrain with the colliculi and aqueduct, pons, medulla, the tent-shaped fourth ventricle with its choroid plexus hanging from the tela choroidea in its roof (and that of the third ventricle under the fornix), cerebellar vermis under the tentorium with the straight sinus, pituitary gland in its sella above the sphenoid sinus, skull with a frontal sinus, nasal cavity with turbinates, opening through the choana into the nasopharynx; hard palate with its mucoperiosteum, soft palate (aponeurosis, muscle, a thick layer of mucous glands on the oral side) and uvula; incisor teeth, tongue, sublingual gland, mandible.
+- **Head:** cerebrum with its named medial sulci (callosal, cingulate, parieto-occipital, calcarine with visual cortex), corpus callosum, septum pellucidum, fornix, thalamus, hypothalamus with the optic chiasm and mammillary body, pineal gland, midbrain with the colliculi and aqueduct, pons, medulla, the tent-shaped fourth ventricle with its choroid plexus hanging from the tela choroidea in its roof (and that of the third ventricle under the fornix), cerebellar vermis under the tentorium with the straight sinus, pituitary gland in its sella above the sphenoid sinus, skull with a frontal sinus, nasal cavity with turbinates, opening through the choana into the nasopharynx; hard palate with its mucoperiosteum, soft palate (aponeurosis, muscle, a thick layer of mucous glands on the oral side) and uvula; incisor teeth; the tongue, whose upper surface carries filiform papillae with keratin tips, fungiform papillae with taste buds, and at the back a circumvallate papilla sunk in its trench, with taste buds in the trench's walls and the serous glands of von Ebner beneath; sublingual gland, mandible.
 - **Neck:** pharynx, lined by respiratory epithelium above the palate (with the pharyngeal tonsil, pleated and without crypts, in its roof) and by squamous epithelium below, the lingual tonsil with its crypts on the back of the tongue; the larynx as it is cut in the midline (the leaf of the epiglottis behind the vallecula, pre-epiglottic fat, hyoid, thyroid cartilage, anterior commissure, cricothyroid ligament, arch and lamina of the cricoid, transverse arytenoid muscle; the plane passes between the vocal folds, which are shown as pale bands on the wall beyond it); trachea with rings in its front wall and the trachealis muscle behind (the hyoid lies at the level of C3, the glottis at C5 and the cricoid at C6); laryngopharynx behind the cricoid, running into the esophagus at its lower border; thyroid isthmus.
 - **Spine:** the atlas with the dens of the axis held against its anterior arch, then every vertebra from C2 to the sacrum, with endplates, intervertebral discs, ligaments and spinous processes, the canal closing at the sacral hiatus above a tapering, four-segment coccyx; spinal cord with grey matter and central canal, a dural sac that narrows to a point at S2, the cauda equina thinning out root by root inside it, and the filum terminale running on to the coccyx.
 - **Chest:** sternum, heart, ascending aorta, aortic arch and descending aorta, diaphragm.
@@ -88,6 +88,7 @@ Not yet built: heart valves in the sagittal section.
 | `src/05b_tissues_more.js` | Reproductive organs, esophagus, gallbladder, parotid, nerve. |
 | `src/05c_tissues_sagittal.js` | Spine and cord, pituitary, eye, tongue, teeth, breast, penis, seminal vesicle, cervix. |
 | `src/05e_tissues_ear.js` | The ear: auricle, canal and drum, middle ear, cochlea with the organ of Corti, vestibule, temporal bone. |
+| `src/05f_tissues_tongue.js` | The upper surface of the tongue: filiform, fungiform and circumvallate papillae, taste buds. |
 | `src/05d_tissues_transverse.js` | Brainstem and cord cut across: nuclei and tracts with soft edges, motor neurons, fibres cut across, nerve roots. |
 | `src/06_world.js` | The coronal body plan and the organ registry. |
 | `src/07_sagittal.js` | The midsagittal body plan. |
