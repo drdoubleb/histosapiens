@@ -2,7 +2,7 @@
 // Everything here is laid out for the right ear, in millimetres; the left is its mirror image (o.s = -1), so positions are taken as o.s*x.
 function auricleWall(x,y,px,dS,a){ // thin skin over a little connective tissue (the plate of elastic cartilage is a shape of its own); the lobule is skin over fat
   const dep=-dS*1000;
-  if(dep<850){skin(x,y,px,dep,x/1000,y/1000,0,a.sh);return}
+  if(dep<850){skin(x,y,px,dep,x/1000,y/1000,0,a.sh,850);return}
   gOrg='Auricle';if(a.lob){fatLob(x,y,px);if(gLab==='Adipose tissue')gLab='Fat of the lobule'}else{gLab='Subcutaneous tissue';fibro(x,y,px,0.5,671)}
 }
 function drumSide(o,X,Y){return ((X-o.ax)*(o.by-o.ay)-(Y-o.ay)*(o.bx-o.ax))/o.L}   // mm lateral (+) or medial (-) of the line of the tympanic membrane
@@ -16,7 +16,7 @@ function earCanal(x,y,px,d,o){ // lined by skin: thin and bound to the bone in i
     if(h2(vI,vJ,682)<0.7&&vF<cr&&o.s*cx/1000>62.5&&gc>330+cr&&gc<mix(280,1700,sstep(60,66,o.s*cx/1000))-cr-30){gLab='Ceruminous gland';voroB(x,y,54,0.8,683);const b=vB;
       if(b<1.5)oE+=0.4;else if(b>17){oE+=0.05;oY+=0.12}else{oE+=0.68;oH+=0.08+mix(0.25,ringN(atan2(vDy,vDx),vF,b,7,8.5,2.8,2.8,px,1.8,0.4,vI*31+vJ),det(px,1.5,5))}
       return}}
-  skin(x,y,px,g,x/1000,y/1000,0,o.sh);gOrg='External acoustic meatus';if(gLab==='Eccrine sweat gland')gLab='Ceruminous gland';
+  skin(x,y,px,g,x/1000,y/1000,0,o.sh,mix(280,1700,sstep(60,66,X)));gOrg='External acoustic meatus';if(gLab==='Eccrine sweat gland')gLab='Ceruminous gland';
 }
 function drum(x,y,px,d,o){ // tympanic membrane: skin without, mucosa within, and between them a sheet of radial and circular collagen
   const X=o.s*x/1000,Y=y/1000,n=drumSide(o,X,Y)*1000,t=((X-o.ax)*(o.bx-o.ax)+(Y-o.ay)*(o.by-o.ay))/o.L;

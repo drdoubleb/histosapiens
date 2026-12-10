@@ -163,7 +163,7 @@ function prostate(x,y,px,d,o){
 }
 function scrotalWall(x,y,px,dS,a){
   const dep=-dS*1000;
-  if(dep<1150){skin(x,y,px,dep,x/1000,y/1000,false,a.sh);return}
+  if(dep<1150){skin(x,y,px,dep,x/1000,y/1000,false,a.sh,1150);return}
   gOrg='Scrotum';
   if(dep<1800){detrusor(x,y,px,'Dartos muscle');return}
   gLab='Loose connective tissue';fibro(x,y,px,0.36,421);
