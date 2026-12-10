@@ -420,18 +420,28 @@ function brainstem(x,y,px,d,o){
   if(n>0.58)cortexG(x,y,px,1200);else whiteM(x,y,px);
 }
 // Deep grey matter. o.k: 0 thalamus, 1 striatum, 2 globus pallidus, 3 claustrum, 4 substantia nigra
+let dgW=0;      // set by a nucleus's own o.pt(X,Y,depth): how much of this point is a lamina of white matter,
+let dgL=null;   // the lamina's name,
+let dgN=null;   // and the name of the part of the nucleus around it
 function deepGrey(x,y,px,d,o){
   const k=o.k,f=k===2?0.58:k===0?0.26:k===1?0.07:0;   // the share of each that is myelinated fibres
-  if(px>80){oE+=mix(0.34,0.56,f);oH+=mix(0.12,0.05,f);if(k===4)oK+=0.05;gLab='Grey matter';return}
-  let qx=x,qy=y;cxNo=0;
-  if(px<14&&nearCell(x,y)){qx=ncX;qy=ncY;if(o.sh&&sdf(o.sh,qx/1000,qy/1000)>-0.014)cxNo=1}   // a neuron too near the edge of the nucleus to fit inside it is left out
+  if(px>80){
+    if(o.pt){o.pt(x/1000,y/1000,-d);oE+=mix(mix(0.34,0.56,f),0.56,dgW);oH+=mix(mix(0.12,0.05,f),0.05,dgW);gLab=dgW>0.5?dgL:dgN;return}
+    oE+=mix(0.34,0.56,f);oH+=mix(0.12,0.05,f);if(k===4)oK+=0.05;gLab='Grey matter';return}
+  let qx=x,qy=y,dq=-d,lw=0;cxNo=0;
+  if(px<14&&nearCell(x,y)){qx=ncX;qy=ncY;if(o.sh){dq=-sdf(o.sh,qx/1000,qy/1000);if(dq<0.014)cxNo=1}}   // a neuron too near the edge of the nucleus to fit inside it is left out
   if(o.sh&&-d<0.3&&vnoise(qx/95,qy/95,465)>0.3+0.7*(-d/0.3)){whiteM(x,y,px);gLab='White matter';cxNo=0;return}   // the edge of a nucleus frays into the white matter around it
+  if(o.pt){o.pt(qx/1000,qy/1000,dq);   // a nucleus in parts: its laminae interlock with the grey at high power and blend with it at low power
+    if(dgW>0){if(px>=14)lw=dgW;else if(dgW>=1||sstep(0.2,0.8,vnoise(qx/95,qy/95,467))<dgW){whiteM(x,y,px);gLab=dgL;cxNo=0;return}}}
   if(k===1){ // striatum: small neurons, crossed by slender bundles of myelinated fibres on their way to and from the internal capsule
     voroB(qx,qy,950,0.8,461);if(h2(vI,vJ,462)<0.5&&vF<70+150*h2(vI,vJ,463)){whiteM(x,y,px);gLab='Fibre bundle';cxNo=0;return}}
-  else if(k===0||k===2){if(vnoise(qx/170,qy/170,464+k)>(k===2?0.44:0.62)){whiteM(x,y,px);gLab='Myelinated fibres';cxNo=0;return}}
-  cortexG(x,y,px,k===1?600:1200);cxNo=0;
+  else if(k===0||k===2){const hard=vnoise(qx/170,qy/170,464+k)>(k===2?0.44:0.62)?1:0;
+    if(px<25){if(hard){whiteM(x,y,px);gLab='Myelinated fibres';cxNo=0;return}}
+    else{const wf=mix(f,hard,det(px,25,60));lw=1-(1-wf)*(1-lw)}}   // at low power the fibres are too fine to draw one by one: their share is mixed in
+  const e0=oE,h0=oH;cortexG(x,y,px,k===1?600:1200);cxNo=0;
+  if(lw>0){oE=e0+mix(oE-e0,0.56,lw);oH=h0+mix(oH-h0,0.05,lw)}
   if(k===4&&(gLab==='Pyramidal neuron'||gLab==='Neuron')){gLab='Pigmented neuron';oK+=1.2*sstep(0.35,0.6,vnoise(x/1.6,y/1.6,466))*det(px,1,6)+0.05*(1-det(px,3,14))}   // neuromelanin
-  else if(gLab==='Cerebral cortex')gLab='Neuropil';else if(gLab==='Pyramidal neuron')gLab='Neuron';
+  else if(gLab==='Cerebral cortex')gLab=o.pt?(lw>0.5?dgL:dgN):'Neuropil';else if(gLab==='Pyramidal neuron')gLab='Neuron';
 }
 // Hippocampus, cut across: the pyramidal layer of Ammon's horn curls from the subiculum round the ventricular side and in to end (CA4) inside the dentate
 // gyrus, whose band of granule cells clasps that end. o.ca and o.dg are the two curves; o.sg is +1 or -1 (which side).

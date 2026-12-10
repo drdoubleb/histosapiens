@@ -19,16 +19,17 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 | Coronal, sagittal or transverse slide | `V` steps through them, or the switch in the panel | Menu, then the switch |
 | Female / male anatomy | `S`, or the switch in the panel | Menu, then the switch |
 | Auto-play the tour (each stop's name fades in as it arrives) | `P` | Menu, then Auto-play |
+| Jump between a level on the sagittal section and its transverse section | click the level's marker or the section's name; `L` hides or shows them | tap it |
 | Show or hide the panel | `H` | Menu |
 | Fullscreen | `F` | |
 
-The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 98 stops across both sections; a stop that needs the other section or the other sex switches for you.
+The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 101 stops across both sections; a stop that needs the other section or the other sex switches for you.
 
 ## What is in it
 
 **Coronal section**
 
-- **Head and neck:** cerebrum cut through the thalamus, its cortex in six layers with a strip of motor cortex at the vertex (corpus callosum, septum pellucidum, fornix, lateral and third ventricles, thalamus, caudate, internal capsule, globus pallidus, putamen, claustrum, insula in the lateral fissure, cerebral peduncles, substantia nigra, hippocampus with its dentate gyrus in the floor of each temporal horn, choroid plexus), brainstem by level (midbrain with red nuclei, pons with its transverse fibres and nuclei, medulla with pyramids and inferior olives, then spinal cord), cerebellum, skull, parotid and submandibular glands, a sympathetic ganglion on each side, larynx cut through the vestibular and vocal folds, thyroid, parathyroids, trachea, carotid arteries and jugular veins.
+- **Head and neck:** cerebrum cut through the thalamus, its cortex in six layers with a strip of motor cortex at the vertex (corpus callosum, septum pellucidum, fornix, lateral and third ventricles, thalamus in its parts (anterior, mediodorsal and ventral lateral nuclei, reticular nucleus, internal and external medullary laminae, mammillothalamic tract), caudate, internal capsule, globus pallidus in its external and internal segments, putamen, claustrum, insula in the lateral fissure, cerebral peduncles, substantia nigra, hippocampus with its dentate gyrus in the floor of each temporal horn, choroid plexus), brainstem by level (midbrain with red nuclei, pons with its transverse fibres and nuclei, medulla with pyramids and inferior olives, then spinal cord), cerebellum, skull, parotid and submandibular glands, a sympathetic ganglion on each side, larynx cut through the vestibular and vocal folds, thyroid, parathyroids, trachea, carotid arteries and jugular veins.
 - **Chest:** lungs with their fissures, main bronchi, hilar lymph nodes, heart with blood-filled chambers and its four valves, aorta, pulmonary trunk and arteries, pulmonary veins, superior vena cava, ribs, clavicles, diaphragm, axillary lymph nodes. The heart and great vessels are drawn as seen from the front, so vessels that lie at different depths cross one another; bronchi are drawn in front of vessels.
 - **Abdomen:** esophagus and gastroesophageal junction, stomach opening into a duodenal loop around the head of the pancreas, liver, gallbladder, spleen, adrenals, kidneys with ureters running down to the bladder, small intestine, colon with the caecum, the ileum opening into it and the appendix, aorta and vena cava with the renal vessels and the iliac and femoral vessels.
 - **Pelvis (female):** uterus, fallopian tubes, ovaries.
@@ -50,7 +51,7 @@ Two structures lie beside the midline and are drawn in projection, as an atlas p
 
 ### Transverse · Brainstem and Cord
 
-A third slide carries transverse sections in rows from rostral to caudal, dorsal side up, the way a teaching slide carries several sections side by side:
+A third slide carries transverse sections in rows from rostral to caudal, dorsal side up, the way a teaching slide carries several sections side by side. Each section is named on the slide, and the name is a link to that level on the sagittal section, where a dashed line marks it and leads back:
 
 - **Midbrain** at the superior colliculus: aqueduct in the periaqueductal grey, oculomotor nuclei, layered colliculus, red nucleus, substantia nigra, crus cerebri.
 - **Pons** at the facial colliculus: abducens nucleus under the genu of the facial nerve; facial, vestibular and spinal trigeminal nuclei; medial longitudinal fasciculus, medial lemniscus; a base of transverse fibres and pontine nuclei with the corticospinal bundles cut across; middle cerebellar peduncles.
