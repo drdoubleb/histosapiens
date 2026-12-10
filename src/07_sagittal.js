@@ -222,6 +222,17 @@ function buildSagittal(){
   // ---- eye and orbit (projected from the orbit onto the midline) ----
   {const cx=-73,cy=118,R=12,p=[];for(let i=0;i<200;i++){const th=i/200*TAU-PI,at=abs(th),r=R+(at<0.72?1.3*Math.pow(cos(at/0.72*PI/2),2):0);p.push(cx-r*cos(th),cy+r*sin(th))}
     add('Eye',mkShape(p,3,0.12),0,eye,{cx,cy,R});}
+  // The lids, and the conjunctival sac behind them. Their outline is the air in front of the eye: between the lids, and in the cleft between them and the
+  // side of the nose (which in this projection lies in front of them). The lacrimal gland lies above, under the roof of the orbit.
+  {const cx=-73,cy=118,P=(th,r)=>[cx-r*cos(th),cy+r*sin(th)],F=th=>P(th,elRs(th)+0.3+elT(th)),p=[];
+    p.push(P(ELU,elRs(ELU)+0.05),P(ELU,elRs(ELU)+1.2),P(ELU-0.01,elRs(ELU)+2.3),F(ELU-0.035));   // the upper lid's margin, from the eye forwards
+    for(const th of [-0.44,-0.52,-0.6,-0.68])p.push(F(th));                                     // up the front of the upper lid
+    p.push([-84.75,108.25],[-85.4,108.6],[-86.7,110.3],[-88.2,113],[-89.4,116],[-90,119.5],[-89.9,123],[-88.8,125.9],[-87,127.6],[-85.4,128.05]);   // down the side of the nose
+    for(const th of [0.7,0.64,0.57])p.push(F(th));                                              // up the front of the lower lid
+    p.push(F(ELL+0.035),P(ELL+0.01,elRs(ELL)+2.1),P(ELL,elRs(ELL)+1.1),P(ELL,elRs(ELL)+0.05));  // its margin, back to the eye
+    for(let th=0.42;th>-0.3;th-=0.07)p.push(P(th,elRs(th)));                                    // and up over the cornea
+    NEW(add('Eyelid',mkShape(crSpline(p,true,0.25),7,0.1,true),6.2,eyelid,{cx,cy}));}
+  NEW(add('Lacrimal gland',EL(-85.4,106.05,3,1.15,0.2,2),0,lacrimal,{muc:0,fat:0}));
   add('Optic nerve',ST([[-61.2,118.5],[-50,117],[-41,114.5]],2.1,1.5),0,nerve,{hz:true,cv:mkCurve(crSpline([[-66,119.1],[-61.2,118.5],[-50,117],[-41,114.5],[-37,113.2]],false,0.5),3.5,0.25)});   // the course is run on a little past both ends
   add('Superior rectus muscle',ST([[-66,105.8],[-50,108.5],[-42,112]],1.4,1),0,hmus);
   add('Inferior rectus muscle',ST([[-66,130],[-52,125],[-42,117]],1.4,1),0,hmus);

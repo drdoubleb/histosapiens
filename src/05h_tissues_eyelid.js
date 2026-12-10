@@ -1,0 +1,77 @@
+// ===== the eyelids and conjunctiva, in front of the eye and drawn, like it, in projection =====
+// The organ's outline is the space in front of the eye that is open to the air: between the lids, and in front of them, in the cleft between the lids
+// and the side of the nose. d is distance from that space (mm). Everything else is placed in the eye's own polar coordinates: th, the angle from
+// straight ahead (negative upward), and b, mm outside the surface of the globe.
+const ELU=-0.36,ELL=0.5,ELFU=-1.05,ELFL=0.95;   // the angles of the upper and lower lid margins, and of the two fornices
+function elRs(a){a=abs(a);return 12+(a<0.72?1.3*Math.pow(cos(a/0.72*PI/2),2):0)}   // the surface of the globe: mm from its centre (as in the eye's own outline)
+function elT(th){return th<0?2.2+0.8*sstep(-0.36,-0.9,th):2+0.7*sstep(0.5,0.9,th)}   // the thickness of a lid, mm
+function sebAcinus(x,y,px,din){ // a sebaceous acinus, din um inside its edge: flat dark cells at the rim, cells that swell and fill with lipid within
+  if(din<9){oE+=0.5;oH+=0.12;cellsN(x,y,px,7,0.8,2.3,1.9,0.2,236);return}
+  voroB(x,y,25,0.85,237);const rp=sstep(9,50,din);
+  oE+=mix(0.3,0.11,rp)+0.07*vnoise(x/2.6,y/2.6,238)+0.3*line(vB,0.5,px)*det(px,1,5);oH+=0.02+nucl(vDx,vDy,2.5,2.5,1,0,px,1.7,0.25);
+}
+function conjEpi(q,dep,te,px,gob){ // conjunctival epithelium, te um tall: columnar cells with goblet cells among them, on a row of small basal cells
+  gLab='Conjunctival epithelium';
+  if(dep>te-7){oE+=0.5;oH+=0.2+mix(0.3,nucl(dep-(te-3.5),q-6*Math.round(q/6),2.4,2,1,0,px,1.9,0.3),det(px,1.2,4));return}
+  colEpi(q,dep,te-7,px,6.2,gob,77,0.5);
+}
+function elOrb(x,y,px,din){ // the orbicularis oculi, din mm inside its layer: small bundles of striated muscle that run round the eye, cut across here, in loose connective tissue
+  gOrg='Eyelid';
+  if(px<60){voroB(x,y,250,0.8,719);
+    if(din>0.07&&vB>26&&h2(vI,vJ,720)<0.82){muscleX(x,y,px);gOrg='Eyelid';if(gLab!=='Perimysium')gLab='Orbicularis oculi';return}
+    gLab='Loose connective tissue';fibro(x,y,px,0.42,721);cellsN(x,y,px,16,0.3,2.3,1.9,0.2,722);return}
+  gLab='Orbicularis oculi';oE+=0.6;oH+=0.048;   // (from far off: the mean of its bundles and of the tissue between them)
+}
+function eyelid(x,y,px,d,o){
+  const X=x/1000,Y=y/1000,lx=X-o.cx,ly=Y-o.cy,ax=-lx;if(ax<2.5&&d>=0)return false;
+  const r=hyp(lx,ly),th=atan2(ly,ax),rs=elRs(th),b=r-rs,up=th<0,sg=up?-1:1,tm=up?ELU:ELL,a=(th-tm)*sg*(rs+1.3);   // b: mm outside the globe; a: mm into the lid from its margin, along it
+  // The eyelashes: two to each lid in this plane. Each follicle opens at the front of the margin and runs up inside the lid, between the muscle and the
+  // tarsal plate, with a sebaceous gland (of Zeis) beside it; the lash stands out from the margin into the air, curving away from the eye.
+  if(px<56&&a<2.2&&a>-2.3&&b>0.9&&b<3.4){const lo0=up?2.5:2.3;
+    for(let i=0;i<2;i++){const b0=lo0-(i?0.86:0.42),ph=i?-0.02:0.07,c=cos(ph),sn=sin(ph),af=(a*c+(b-b0)*sn)*1000,rf=((b-b0)*c-a*sn)*1000,r0=(up?34:30)-(i?3:0),Lo=up?2000:1500;
+      if(d<0){if(af<0&&af>-Lo&&abs(rf-0.00009*af*af)<r0*sqrt(1+af/Lo)){gOrg='Eyelid';gLab='Eyelash';oE+=0.5;oY+=0.5;oH+=0.05+0.15*line(abs(rf-0.00009*af*af),r0*0.14,px);return}}
+      else if(follicleU(x,y,px,af,rf,d*1000,77,up?1500:1250,r0,true,sstep(36,56,px))===1){
+        gOrg='Eyelid';gLab=gLab==='Hair shaft'?'Eyelash':gLab==='Sebaceous gland'||gLab==='Sebaceous duct'?'Gland of Zeis':gLab==='Hair follicle'?'Eyelash follicle':gLab;return}}}
+  if(d<0){gOrg='Eye';gLab='Palpebral fissure';oK+=0.0035;oH+=0.008;return}   // (open to the air: the tint of the bare glass)
+  if(b<0)return false;
+  const aF=((up?ELFU:ELFL)-tm)*sg*13.3,aT=up?6.8:4,lo=0.3+elT(th);   // aF, aT: where the fornix lies, and how tall the tarsal plate is; lo: the lid's outer surface
+  if(a<0){if(b<0.6){gOrg='Eye';gLab='Palpebral fissure';oK+=0.0035;oH+=0.008;return}}
+  if(a<0||b>lo||a>aF+0.4){ // in front of the cleft: the skin of the side of the nose, and under it the orbicularis, as in the lids
+    if(d<0.55){skin(x,y,px,d*1000,X,Y,0,o.sh,600);return}
+    if(d<1.3){elOrb(x,y,px,mn(1.3-d,d-0.55));return}
+    return false}
+  gOrg='Eyelid';
+  // the conjunctival sac, from the lid margin to the fornix, and the conjunctiva that lines it: on the lid, round the fornix, and back over the sclera to the limbus
+  const bc=0.2*sstep(0.62,0.78,abs(th)),ds=a<=aF?mx(bc-b,b-0.3):hyp(a-aF,mx(0,mx(bc-b,b-0.3)))-0.03;   // bc: the thickness of the conjunctiva on the globe; ds: mm outside the sac
+  if(b<0.5||ds<0.2){
+    if(ds<0){gOrg='Conjunctiva';if(px>150){gLab='Lamina propria';oE+=0.36;oH+=0.06;return}gLab='Conjunctival sac';oE+=0.012;return}   // (from far off the sac, thinner than a pixel, is left out)
+    if(b<bc||ds<0.19){gOrg='Conjunctiva';const q=a*1000+(b<bc?5e4:0);
+      if(ds<0.036&&a>0.12){conjEpi(q,ds*1000,36,px,a>aF-2.5?0.3:0.14);gLab=gLab==='Goblet cell'?gLab:b<bc?'Bulbar conjunctiva · epithelium':a>aF-1?'Fornix · epithelium':'Palpebral conjunctiva · epithelium';return}
+      if(a>0.12||b<bc){gLab=b<bc?'Bulbar conjunctiva · stroma':'Lamina propria';
+        if(px<8){voro(x,y,62,0.9,711);if(h2(vI,vJ,712)<0.35&&vF<5.6){gLab='Capillary';if(vF>4.1){oE+=0.3;oH+=0.5}else{oE+=0.07;oR+=rbcM(x,y,px,713,0.8)*1.4}return}}
+        fibro(x,y,px,0.36,714);cellsN(x,y,px,12,0.4,2.2,1.9,0.2,715);return}
+      gOrg='Eyelid'}}
+  const A=a*1000,C=(b-1)*1000,dS=d*1000;   // um into the lid; um in front of the middle of the tarsal plate; um below the skin
+  if(a<0.07&&b<1.08){gLab='Lid margin · epithelium';const k=esoK;esoK=0.2;if(!squamous(C,A,px)){oE+=0.5;oH+=0.3}esoK=k;gLab='Lid margin · epithelium';return}   // behind the openings of the glands the margin is lined like the conjunctiva, not like skin
+  if(dS<520&&(b>1.08||a>0.07)&&b>0.9){skin(x,y,px,dS,X,Y,0,o.sh,600);gOrg='Eyelid';return}
+  // the tarsal plate, and in it a Meibomian gland cut along its length: a central duct that opens at the margin, with sebaceous acini on short ducts down both sides of it
+  const tt=sstep(aT,aT-1.5,a);
+  if(a<aT&&abs(C)<500*tt){
+    if(px<60){const aE=(aT-0.9)*1000;
+      if(A<aE&&abs(C)<46){gLab='Meibomian duct';if(abs(C)<26){oE+=0.1+0.1*vnoise(x/6,y/6,716);return}oE+=0.5;oH+=0.12;cellsN(x,y,px,6.5,0.85,2.3,1.9,0.25,717);return}
+      const k=mx(0,mn(floor((aE-500)/260),Math.round((A-300)/260))),sd=k*2+(C>0?1:0)+(up?0:400),Ak=300+k*260+70*(h2(sd,1,718)-0.5),Ck=(C>0?1:-1)*(170+30*h2(sd,2,718)),q=hyp((A-Ak)/122,(C-Ck)/104);
+      if(q<1){gLab='Meibomian gland';if(px>=12){oE+=SGE;oH+=SGH;return}sebAcinus(x,y,px,(1-q)*104);return}
+      if(abs(A-Ak)<22&&abs(C)<abs(Ck)){gLab='Meibomian duct';if(abs(A-Ak)<9){oE+=0.12;return}oE+=0.5;oH+=0.12;cellsN(x,y,px,6.5,0.85,2.3,1.9,0.25,717);return}}
+    gLab='Tarsal plate';if(px>=60){oE+=0.59;oH+=0.061;return}   // (from far off: the mean of the plate and of the gland in it)
+    fibroL(A,C+2000,px,0.84);return}
+  const tp=sstep(aF+0.35,aF-1.3,a);   // (what lies above the tarsal plate thins away towards the fornix)
+  if(a>=aT-0.2&&b<0.5+0.95*tp){ // above the tarsal plate: the smooth muscle that holds the lid up (in the lower lid, its retractors), and in the upper lid the aponeurosis of the levator in front of it
+    if(up&&b>0.5+0.6*tp){gLab='Levator aponeurosis';fibroL(A,C+2000,px,0.8);return}
+    if(up){gLab="Müller's muscle";smusL(A,C,px);return}
+    gLab='Lower lid retractors';fibroL(A,C+2000,px,0.7);return}
+  if(a>aF-1.3&&b>0.5+0.95*tp&&d>1.5)return false;
+  if(d>0.55&&d<1.5&&b>1.6&&a>0.25){elOrb(x,y,px,mn(mn(1.5-d,d-0.55),b-1.6));if(a<1.1&&gLab==='Orbicularis oculi')gLab='Orbicularis oculi (muscle of Riolan)';return}
+  if(b>1.5&&d>1.5)return false;   // (above the reach of the skin and its muscle: the fat of the orbit)
+  gLab='Loose connective tissue';fibro(x,y,px,0.42,721);cellsN(x,y,px,16,0.3,2.3,1.9,0.2,722);
+}
+function lacrimal(x,y,px,d,o){parotid(x,y,px,d,o);if(gLab==='Striated duct')gLab='Duct';else if(gLab==='Serous acini')gLab='Serous acini (lacrimal)'}

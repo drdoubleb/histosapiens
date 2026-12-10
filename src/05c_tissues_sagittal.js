@@ -295,30 +295,64 @@ function airSinus(x,y,px,d){
   if(g<30){gLab='Respiratory epithelium';oE+=0.55;oH+=0.5;return}
   gLab='Lamina propria';fibro(x,y,px,0.45,533);
 }
+// The ciliary body, in the meridional plane (ax: mm in front of the centre of the eye; rho: mm from its axis; at: the angle from straight ahead; w: um inside
+// the inner surface of the sclera). A wedge on the sclera, thick in front, where its face looks into the angle of the anterior chamber, and thinning
+// backward to the flat part that ends at the retina; from its thick part the ciliary processes reach in towards the edge of the lens.
+// Returns um inside it (negative outside) and sets ciP (1 in a process) and ciA (um from its front face).
+let ciP=0,ciA=0;
+const CIP=[8.2,0.06,1000,6.75,7.76,0.02,1350,7,7.32,-0.03,1450,7.4,6.9,-0.07,1300,7.9];   // each process: where it stands (ax), how it tilts, how long it is (um), and where its root lies in the body (rho)
+function ciliaryD(ax,rho,at,w,r){
+  const H=at<0.8?720+160*sstep(0.66,0.74,at):at<0.97?mix(880,170,sstep(0.8,0.97,at)):mix(170,105,sstep(0.97,1.12,at));
+  ciA=(at-0.657)*r*1000;let dd=sMin(H-w,ciA,90);ciP=0;
+  if(rho<8.2&&ax>6.3&&ax<8.7){
+    for(let i=0;i<16;i+=4){const L=CIP[i+2],v=(CIP[i+3]-rho)*1000,u=(ax-CIP[i]-CIP[i+1]*v/1000)*1000+26*sin(v/95+i),c=ucap(u,v,150,88,L);if(c>-160){const m=sMax(dd,c,70);if(c>dd-30&&v>150)ciP=1;dd=m}}}
+  return dd;
+}
 function eye(x,y,px,d,o){
-  const lx=x/1000-o.cx,ly=y/1000-o.cy,ax=-lx,r=hyp(lx,ly),at=abs(atan2(ly,ax)),um=-d*1000; // ax: mm anterior of the centre; um: depth below the outer surface
-  if(at<0.72){ // cornea
-    if(um<560){gOrg='Eye · cornea';
-      if(um<52){gLab='Corneal epithelium';oE+=0.55;oH+=0.1;cellsBand(atan2(ly,ax)*(r*1000+um),um,px,8,0.85,2.5,1.8,0.3,551,1.5,52,0);return}
-      if(um<64){gLab="Bowman's layer";oE+=0.7;return}
-      if(um>545){gLab='Corneal endothelium';oE+=0.5;oH+=0.6;return}
-      if(um>533){gLab="Descemet's membrane";oE+=0.85;return}
-      gLab='Corneal stroma';oE+=0.5*(1+0.1*sin(um*TAU/7)*det(px,1,4));
-      if(px<6){voro(x*0.25,y,22,0.9,552);if(h2(vI,vJ,553)<0.3)oH+=nucl(vDx*4,vDy,6,0.9,-sin(atan2(ly,ax)),cos(atan2(ly,ax)),px,1.8,0.2)}else oH+=0.03;return}}
-  else if(um<800){gOrg='Eye · sclera';gLab='Sclera';fibro(x,y,px,0.88,554);return}
-  // lens
+  const lx=x/1000-o.cx,ly=y/1000-o.cy,ax=-lx,r=hyp(lx,ly),tha=atan2(ly,ax),at=abs(tha),rho=abs(ly),um=-d*1000; // ax: mm anterior of the centre; um: depth below the outer surface
+  // The outer coat: cornea in front and sclera behind. They meet at the limbus along a slanting line, the sclera overlapping the cornea on the outside;
+  // at its inner side lie the trabecular meshwork and the canal of Schlemm, through which the aqueous drains, and behind them the scleral spur.
+  const T=mix(560+110*sstep(0.35,0.62,at),800,sstep(0.6,0.78,at));
+  if(um<T){
+    const lb=0.57+0.07*um/T,cw=sstep(lb+0.03,lb-0.03,at),sA=tha*(r*1000+um);   // cw: 1 in the cornea, 0 in the sclera
+    if(cw>0){const te=52*(1+0.45*sstep(0.48,0.6,at))*sstep(0.668,0.625,at);
+      if(um<te){gOrg='Eye · cornea';gLab=at>0.585?'Limbal epithelium':'Corneal epithelium';oE+=0.55;oH+=0.1;cellsBand(sA,um,px,8,0.85,2.5,1.8,0.3,551,1.5,te,0);return}
+      if(um<te+12&&at<0.585){gOrg='Eye · cornea';gLab="Bowman's layer";oE+=0.7;return}
+      if(at<0.6){
+        if(um>T-15){gOrg='Eye · cornea';gLab='Corneal endothelium';oE+=0.5;oH+=0.6;return}
+        if(um>T-27){gOrg='Eye · cornea';gLab="Descemet's membrane";oE+=0.85;return}}}
+    if(at>0.595&&at<0.685){gOrg='Eye · limbus';
+      const da=(at-0.636)*r*1000,q=hyp(da/235,(um-(T-195))/30);
+      if(q<1&&px<50){if(q>0.8){gLab="Schlemm's canal · endothelium";oE+=0.45;oH+=0.45}else{gLab="Schlemm's canal";oE+=0.02}return}
+      const tw=sstep(0.6,0.612,at)*sstep(0.662,0.648,at);
+      if(um>T-140*tw){gLab='Trabecular meshwork';   // beams of connective tissue, each wrapped in flat cells, with the spaces between them open to the aqueous
+        if(px>10){oE+=0.3;oH+=0.09;return}
+        voroB(x,y,13,0.75,731);const bm=line(vB,2.1,px);oE+=0.05+0.62*bm;oH+=0.02+0.5*bm*sstep(0.55,0.8,vnoise(x/4,y/4,732))*det(px,1,4);return}
+      if(at>0.655&&um>T-170&&at<0.68){gLab='Scleral spur';fibro(x,y,px,0.92,554);return}}
+    let cE=0,cH=0,sE=0,sH=0;
+    if(cw>0){cE=0.5*(1+0.1*sin(um*TAU/7)*det(px,1,4));
+      if(px<6){voro(x*0.25,y,22,0.9,552);if(h2(vI,vJ,553)<0.3)cH=nucl(vDx*4,vDy,6,0.9,-sin(tha),cos(tha),px,1.8,0.2)}else cH=0.03}
+    if(cw<1){const e0=oE,h0=oH;fibro(x,y,px,0.88,554);sE=oE-e0;sH=oH-h0;oE=e0;oH=h0}
+    oE+=mix(sE,cE,cw);oH+=mix(sH,cH,cw);
+    if(cw>0.5){gOrg='Eye · cornea';gLab='Corneal stroma'}else{gOrg='Eye · sclera';gLab='Sclera'}
+    return}
+  // The lens: a capsule, thick in front; under it, in front and round the edge, one layer of epithelium; and the fibres. At the edge the epithelial
+  // cells lengthen into fibres, and the nuclei of the youngest fibres trail inward and forward from there in an arc (the bow).
   const lq=hyp((ax-7.8)/2,ly/4.6);
-  if(lq<1){gOrg='Eye · lens';const lu=(1-lq)*2000;
-    if(lu<14){gLab='Lens capsule';oE+=0.8;return}
-    if(lu<24&&ax>7.6){gLab='Lens epithelium';oE+=0.5;oH+=0.5;return}
-    gLab='Lens fibres';oE+=0.72*(1+0.07*sin(lq*130)*det(px,1,5));return}
-  // iris: a thin diaphragm resting on the lens, thickest at the collarette, tapering to its root and to a rounded pupillary margin
-  const rho=abs(ly),it=mn(1,mx(0,(rho-1.7)/3.6)),iT0=(0.27+0.27*Math.exp(-(it-0.28)*(it-0.28)/0.09))*(1+0.16*(vnoise(rho*5.5,ly>0?3:9,567)-0.5)),iMid=9.7-0.2*it*it+iT0*0.5;
-  if(rho>1.7&&ax>9.2&&ax<10.5){
+  if(lq<1){gOrg='Eye · lens';const lu=(1-lq)*lq/hyp((ax-7.8)/4,ly/21.16)*1000,tc=mix(5,15,sstep(7.3,8.3,ax)),sL=atan2(rho,ax-7.8);   // lu: um below its surface; sL: the angle round the lens from its front pole
+    if(lu<tc){gLab='Lens capsule';oE+=0.8;return}
+    if(lu<tc+11&&ax>7.48){gLab='Lens epithelium';oE+=0.5;oH+=0.12+mix(0.35,nucl(lu-tc-5.5,(sL*3300)-9.5*Math.round(sL*3300/9.5),3.2,3,1,0,px,1.8,0.4),det(px,1.5,5));return}
+    gLab='Lens fibres';oE+=mix(0.66,0.76,sstep(0.8,0.45,lq))*(1+0.07*sin(lq*130)*det(px,1,5));
+    if(px<6&&ax>7.3&&ax<8.5){const lb2=22+340*sstep(7.42,8.4,ax),g=lu-lb2;   // the bow
+      if(abs(g)<34){const q=sL*4300+g*1.3,k=Math.round(q/15);if(h2(k,7,733)<0.8)oH+=nucl(g-16*(h2(k,8,733)-0.5),q-k*15,1.6,4.4,1,0,px,1.7,0.3)*sstep(8.42,8.2,ax)*det(px,2,6);gLab='Lens fibres (bow)'}}
+    return}
+  // iris: a thin diaphragm resting on the lens, thickest at the collarette, tapering to its root on the ciliary body and to a rounded pupillary margin
+  const it=mn(1,mx(0,(rho-1.7)/4.9)),iT0=(0.27+0.27*Math.exp(-(it-0.28)*(it-0.28)/0.09))*(1+0.16*(vnoise(rho*5.5,ly>0?3:9,567)-0.5)),iMid=9.7-1.25*Math.pow(it,1.5)+iT0*0.5;
+  if(rho>1.7&&rho<6.62&&ax>7.9&&ax<10.5){
     const cap=rho<1.98?sqrt(1-(1.98-rho)*(1.98-rho)/0.0784):1,half=iT0*cap*500,gm=(ax-iMid)*1000,gp=gm+half,ga=half-gm;   // um from the mid-plane, the back surface and the front surface
     if(gp>0&&ga>0){gOrg='Eye · iris';
       if(gp<46||rho<1.722){gLab='Iris pigment epithelium';oE+=0.4;oK+=1.3;oY+=0.6;return}                                 // it curls round the pupillary margin
-      if(gp<60&&it>0.22){gLab='Dilator pupillae';oE+=0.8;oH+=0.06;return}
+      if(gp<60&&it>0.16){gLab='Dilator pupillae';oE+=0.8;oH+=0.06;return}
       const sq=hyp((rho-2.35)/0.5,(gm+0.1*iT0*1000)/(0.2*iT0*1000));
       if(sq<1){gLab='Sphincter pupillae';smusF(x,y,px,0);return}
       gLab='Iris stroma';
@@ -328,17 +362,29 @@ function eye(x,y,px,d,o){
       const bl=sstep(30,8,ga);                                                                                             // the anterior border layer: denser, more pigmented
       oE+=0.3+0.2*bl+0.08*(vnoise(x/40,y/40,572)-0.5);oY+=(0.3+0.5*bl)*sstep(0.45,0.7,vnoise(x/14,y/14,555));
       cellsBand(ly*1000,gp,px,15,0.45+0.3*bl,2.3,1.8,0.3,556,62,half*2-3,0);return}}
-  if(at<0.95){ // ciliary body, then the chambers
-    const cb=800+1300*sstep(0.96,0.78,at);
-    if(um<cb){gOrg='Eye · ciliary body';
-      if(cb-um<28){gLab='Ciliary epithelium';oE+=0.45;oK+=0.9;oY+=0.5;return}
+  if(at<1.14){ // the ciliary body, then the chambers
+    const w=um-T,dc=at>0.64?ciliaryD(ax,rho,at,w,r):-1e9;
+    if(dc>0){gOrg='Eye · ciliary body';
+      if(dc<30&&ciA>dc+2){ // two layers of epithelium on every surface that faces the aqueous or the vitreous: the inner one clear, the outer one pigmented
+        if(dc<15){gLab='Ciliary epithelium (non-pigmented)';oE+=0.45;oH+=0.1+mix(0.3,0.75*sstep(0.45,0.7,vnoise(x/3.6,y/3.6,734)),det(px,1,4));return}
+        gLab='Ciliary epithelium (pigmented)';oE+=0.45;oK+=0.9;oY+=0.5;return}
+      if(ciP||at>0.9||w>0.62*(dc+w)){gLab=ciP?'Ciliary process':'Ciliary body · stroma';   // loose and full of wide capillaries
+        if(px<10){voro(x,y,ciP?40:64,0.9,735);if(h2(vI,vJ,736)<(ciP?0.6:0.35)&&vF<(ciP?9:7)&&dc>38){gLab='Capillary';if(vF>(ciP?7.4:5.5)){oE+=0.3;oH+=0.5}else{oE+=0.06;oR+=rbcM(x,y,px,737,0.75)*1.3}return}}
+        oE+=0.32+0.08*(vnoise(x/40,y/40,738)-0.5);oY+=0.3*sstep(0.5,0.75,vnoise(x/12,y/12,739));cellsN(x,y,px,13,0.4,2.3,1.9,0.25,740);return}
       gLab='Ciliary muscle';smusF(x,y,px,0);return}
-    if(ax>7.6){gOrg='Eye';gLab=ax>(rho>1.7?iMid:9.75)?'Anterior chamber (aqueous)':'Posterior chamber (aqueous)';oE+=0.015;return}
-    gOrg='Eye';gLab='Vitreous body';oE+=0.03+0.02*vnoise(x/900,y/900,566);return}
-  if(um<1000){gOrg='Eye · choroid';gLab='Choroid';
+    gOrg='Eye';
+    if(ax>7.25&&rho<7.6){
+      if(rho>4.5&&ax<8.45&&ax<(rho<6.62?iMid-iT0*0.5:8.45)&&px<12){ // the zonule: fine fibres from the ciliary body to the capsule of the lens, round its edge
+        const fan=1+0.95*(rho-4.6),q=(ax-7.8)/fan/0.075,f=abs(q-Math.round(q)),on=abs(q)<5.6&&h2(Math.round(q),o.cy>0?1:2,741)<0.8;
+        if(on&&f*0.075*fan*1000<1.3+px*0.5){gLab='Zonular fibres';oE+=0.5*det(px,2,12);return}}
+      gLab=ax>(rho>1.7?(rho<6.62?iMid:8.5):9.75)?'Anterior chamber (aqueous)':'Posterior chamber (aqueous)';oE+=0.015;return}
+    gLab='Vitreous body';oE+=0.03+0.02*vnoise(x/900,y/900,566);return}
+  const chT=905+95*sstep(1.14,1.22,at);   // (the choroid thickens from the thin stroma of the ciliary body that it continues)
+  if(um<chT){gOrg='Eye · choroid';gLab='Choroid';
     if(px<10){voro(x,y,60,0.9,557);if(h2(vI,vJ,558)<0.5&&vF<14){gLab='Choroidal vessel';oR+=px<5?rbcM(x,y,px,559,0.8)*1.3:0.7;return}}
     oE+=0.35;oY+=0.55;oK+=0.25*sstep(0.4,0.7,vnoise(x/6,y/6,560));return}
-  if(um<1250){gOrg='Eye · retina';const v=1250-um; // um from the inner surface
+  const rf=mx(0.14,sstep(1.14,1.27,at));   // (the retina begins thin at the ora serrata, where the flat part of the ciliary body ends)
+  if(um<chT+250*rf){gOrg='Eye · retina';const v=(chT+250*rf-um)/rf; // um from the inner surface, as it would be in the full thickness
     if(at>PI-0.13){gOrg='Eye · optic disc';gLab='Optic nerve fibres';axons(x,y,px);return}
     if(v>235){gLab='Retinal pigment epithelium';oE+=0.45;oY+=0.9;oK+=0.5;return}
     // the layers share one eosin profile that eases from each into the next, and a nucleus is drawn only where it fits whole inside its own layer

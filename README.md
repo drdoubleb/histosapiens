@@ -2,7 +2,7 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes: a 1.75 m coronal section of the whole body, and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files: every pixel is computed in the browser at the moment you look at it. At 40× the coronal slide would be about 22 terapixels; the page is about 402 KB, or 149 KB compressed in transit.
+`index.html` is a virtual slide of a human body in two section planes: a 1.75 m coronal section of the whole body, and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files: every pixel is computed in the browser at the moment you look at it. At 40× the coronal slide would be about 22 terapixels; the page is about 418 KB, or 155 KB compressed in transit.
 
 It is a stylised teaching model, not a diagnostic reference.
 
@@ -23,7 +23,7 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 | Show or hide the panel | `H` | Menu |
 | Fullscreen | `F` | |
 
-The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 127 stops across both sections; a stop that needs the other section or the other sex switches for you.
+The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 135 stops across both sections; a stop that needs the other section or the other sex switches for you.
 
 ## What is in it
 
@@ -47,7 +47,7 @@ The bar at the bottom names the tissue under the cursor (on a phone, at the cent
 - **Pelvis (female):** uterus, a cervix with endocervical glands whose squamous-covered end stands in the vaginal vault, and vagina.
 - **Pelvis (male):** a bladder resting on the prostate, seminal vesicle, a rectum whose ampulla lies against them and turns back into the anal canal behind the apex of the prostate, a urethra continuous from the bladder through the prostate, its sphincter and the perineal membrane into the bulb of the penis and on into the shaft, bulbospongiosus muscle, perineal body, penis with corpus cavernosum and corpus spongiosum, whose root lies inside the body (the spongiosum running on from the bulb round the urethra, the cavernosum ending in a rounded tip under the symphysis), a glans behind its corona and coronal sulcus, scrotum with testis and epididymis.
 
-Two structures lie beside the midline and are drawn in projection, as an atlas plate would show them: the **eye** (cornea, lens, iris, ciliary body, retina, choroid, sclera, optic nerve) and, in female anatomy, the **breast** (lobules, ducts, stroma, fat).
+Two structures lie beside the midline and are drawn in projection, as an atlas plate would show them: the **eye** (cornea and sclera meeting at the limbus, the angle of the anterior chamber with the trabecular meshwork and the canal of Schlemm, iris, ciliary body with its muscle, processes and zonule, lens with its epithelium and bow, retina, choroid, optic nerve) with its **lids** (skin, orbicularis oculi, tarsal plate with a Meibomian gland, lashes, and the conjunctival sac from lid margin to fornix to limbus) and **lacrimal gland**, and, in female anatomy, the **breast** (lobules, ducts, stroma, fat). In this projection the bridge of the nose lies in front of the eye, so the air between and in front of the lids appears as a closed cleft behind it.
 
 ### Transverse · Brainstem and Cord
 
@@ -90,6 +90,7 @@ Not yet built: heart valves in the sagittal section.
 | `src/05e_tissues_ear.js` | The ear: auricle, canal and drum, middle ear, cochlea with the organ of Corti, vestibule, temporal bone. |
 | `src/05f_tissues_tongue.js` | The upper surface of the tongue: filiform, fungiform and circumvallate papillae, taste buds. |
 | `src/05g_tissues_joint.js` | The knee: articular cartilage, menisci, ligaments and their entheses, synovial membrane, capsule. |
+| `src/05h_tissues_eyelid.js` | The eyelids, lashes, conjunctiva and lacrimal gland. |
 | `src/05d_tissues_transverse.js` | Brainstem and cord cut across: nuclei and tracts with soft edges, motor neurons, fibres cut across, nerve roots. |
 | `src/06_world.js` | The coronal body plan and the organ registry. |
 | `src/07_sagittal.js` | The midsagittal body plan. |
