@@ -1,7 +1,8 @@
 // ===== reproductive organs (both sexes), oesophagus, gallbladder, salivary gland, nerve =====
+let esoK=1;   // how thick the squamous epithelium is, as a share of its full thickness (it thins towards an opening on the skin)
 function mucEso(t,gm,px,x,y,tm){ // stratified squamous, non-keratinised
   if(gm<0){gLab='Lumen';return}
-  const j=330+60*sin(TAU*t/260+3*vnoise(t/700,1,391));
+  const j=(330+60*sin(TAU*t/260+3*vnoise(t/700,1,391)))*esoK;
   if(gm<j){const f=gm/j;
     if(j-gm<9){gLab='Basal layer';oE+=0.5;oH+=0.25;const k=floor(t/6.2),ff=t-(k+0.5)*6.2;oH+=mix(0.8,nucl((j-gm)-4.5,ff,3.4,2.1,1,0,px,2,0.3),det(px,1.5,5));return}
     gLab='Stratified squamous epithelium';

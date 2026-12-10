@@ -119,6 +119,7 @@ function tubeClr(o){ // for each position along a tube's wall: how far (mm) the 
   return c;
 }
 function tube(x,y,px,d,o){
+  esoK=1;
   let g=d*1000,jt=1;   // jt: 1 away from any junction with another tube, falling to 0 on the line where the two walls meet
   let tm=o.tm,tsm=o.tsm,tmp=o.tmp,tad=o.tad,fA=o.fA,muc=o.muc,cut=o.cut,mH=o.mH,mE=o.mE,vil=o.vil,lace=o.lace,nm=o.name,sub=o.sub,wf=null;
   if(o.reg){const r=o.reg(x/1000,y/1000);tm=r.tm;tsm=r.tsm;tmp=r.tmp;tad=r.tad;fA=r.fA||0;muc=r.muc;cut=r.cut||30;mH=r.mH;mE=r.mE;vil=r.vil||0;lace=r.lace;nm=r.name;sub=r.sub;wf=r.wf;
@@ -141,11 +142,23 @@ function tube(x,y,px,d,o){
       if(gj<g)return false;
       if(gj>=lim)continue;                                   // too far from the other tube for its distance to be known
       const dl=gj-g,far=sstep(lim,lim-600,gj);
-      if(dl<2500){const w=0.5*sstep(2500,0,dl)*far;tm=mix(tm,J.tm,w);tsm=mix(tsm,J.tsm,w);tmp=mix(tmp,J.tmp,w);tad=mix(tad,J.tad,w);jt=mn(jt,1-far*sstep(2500,300,dl))}
+      const ml=o.mrgL||2500;   // (o.mrgL: over what distance the wall eases back to its own measures)
+      if(dl<ml){const w=(o.mrgW===undefined?0.5:o.mrgW)*sstep(ml,0,dl)*far;   // (o.mrgW: 0.5 where two like walls meet halfway; 0 and 1 where a thin tube takes on the wall of a thick one)
+        tm=mix(tm,J.tm,w);tsm=mix(tsm,J.tsm,w);tmp=mix(tmp,J.tmp,w);tad=mix(tad,J.tad,w);jt=mn(jt,1-far*sstep(2500,300,dl))}
       if(dl<1500){const h=1-dl/1500;g-=h*h*375*far}}
     fA*=jt;vil*=jt}
   const tot=tm+tsm+tmp+tad;
   if(g>tot||o.taper&&tot<80)return false;   // (where a tapering wall has thinned to nothing, the lumen belongs to whatever it opens into)
+  if(o.open&&g>0&&gDb>-4.5){ // An opening on the skin. Depth is reckoned from whichever is nearer, the lumen or the outside, through a rounded corner:
+    // so the lining turns out round a lip, the skin turns in to meet it, and the wall's own layers follow the lip under both.
+    // Outside the lip the skin is the body's own; for a millimetre or two inside it the canal is lined by skin as well, which then gives way to the
+    // canal's own mucosa, thin at first.
+    const dS=-gDb*1000,k=700,h=c01(0.5+0.5*(dS-g)/k),dep=mix(dS,g,h)-k*h*(1-h);
+    if(dep<0){gOrg=nm;gLab='Lumen';return}
+    if(dep<1300){
+      if(dS<g){PL[gPl].wall(x,y,px,-dep/1000);return}
+      if(dS<1500+700*(vnoise(x/900,y/900,171)-0.5)){skin(x,y,px,dep,x/1000,y/1000,0,o.sh);gOrg=nm;return}}
+    esoK=mix(0.3,1,sstep(1300,4300,dS));g=dep}
   gOrg=nm;
   if(o.ecto&&g>0&&tot-g<mn(430,tot*0.55)&&sdf(o.ecto,x/1000,y/1000)<0.2){   // the part of the cervix that stands in the vagina is covered, like the vagina, by squamous epithelium
     mucEso(sarc(o.sh,x/1000,y/1000)*1000,tot-g,px,x,y,1e9);gLab=gLab==='Lumen'?'Lumen':'Ectocervix · '+gLab.charAt(0).toLowerCase()+gLab.slice(1);return}

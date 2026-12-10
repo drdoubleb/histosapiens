@@ -95,9 +95,9 @@ function buildCoronal(){
   add('Diaphragm',ST([[-137,566],[-100,556],[-55,547],[0,543.5],[40,545],[90,553],[137,566]],2,2),0,(x,y,px)=>{muscle(x,y,px,1,0)});
 
   // ---- skeleton ----
-  const B=(name,sh,ct,red)=>add(name,sh,0,(x,y,px,d)=>{bone(x,y,px,-d,ct,red)});
+  const B=(name,sh,ct,red)=>add(name,sh,0,(x,y,px,d)=>{bone(x,y,px,-d,ct,red,1,sh)});
   // A long bone, from y0 to y1: in the shaft a thick shell of compact bone round a marrow cavity; towards each end the shell thins and the cavity fills with spongy bone.
-  const BL=(name,sh,ct,red,y0,y1)=>add(name,sh,0,(x,y,px,d)=>{const u=(y/1000-y0)/(y1-y0),m=sstep(0.1,0.3,u)*sstep(0.9,0.7,u);bone(x,y,px,-d,mix(mn(ct,1),ct,m),red,1-0.92*m)});
+  const BL=(name,sh,ct,red,y0,y1)=>add(name,sh,0,(x,y,px,d)=>{const u=(y/1000-y0)/(y1-y0),m=sstep(0.1,0.3,u)*sstep(0.9,0.7,u);bone(x,y,px,-d,mix(mn(ct,1),ct,m),red,1-0.92*m,sh)});
   const ribY=[332,358,384,410,436,462,488,514,540,566],ribX=[116,137,143,146,147,147,146.5,145.5,144,143];
   both(s=>{for(let i=0;i<10;i++)B('Rib',EL(s*ribX[i],ribY[i],4.3,7.5,0,2),0.9,0.85)});
   both(s=>B('Clavicle',ST(sgn([[30,297],[88,301],[150,312]],s),5.2,3),1.3,0.8));
@@ -207,11 +207,17 @@ function buildCoronal(){
   NEW(add('Septum pellucidum',ST([[0,60],[0,66.2]],0.4,2),0,(x,y,px)=>{cortexG(x,y,px,100);gLab='Glial sheet'}));
   both(s=>NEW(add('Fornix',EL(s*1.8,67.9,1.5,1.6,0,2),0,wm('White matter'))));
   both(s=>NEW(add('Caudate nucleus',EL(s*16.6,64.3,2.8,2.2,s*0.3,2),0,deepGrey,{k:1})));
-  both(s=>NEW(add('Choroid plexus',EL(s*6,65.1,3,0.95,s*-0.3,2),0,choroid)));
+  // Choroid plexus of the lateral ventricle: a tuft that hangs into the ventricle from the choroid fissure, the cleft between the fornix and the thalamus,
+  // on a stalk of tela choroidea.
+  both(s=>{const tela=ST(sgn([[3.5,67.3],[4.7,66.3],[6.3,65.5]],s),0.09,1.5);
+    NEW(add('Choroid plexus',EL(s*6.3,65.4,2.9,0.95,s*-0.3,2),0,choroid,{at:tela}));
+    NEW(add('Tela choroidea',tela,0,(x,y,px)=>{fibro(x,y,px,0.6,583)}))});
   both(s=>add('Lateral ventricle',SP(sgn([[0.5,60.6],[9,60.9],[17.8,60.6],[15.5,64],[8,66.2],[2.2,67],[0.6,66]],s),2),0.012,ventricle));
   // Hippocampus, in the floor of the temporal horn, with the fimbria on its upper medial edge; choroid plexus in the ventricles.
   const hpC=(pts,s)=>mkCurve(crSpline(pts.map(p=>[s*(27.5+p[0]),101.8+p[1]]),false,0.3),7,0.12);   // (the band reaches past the whole hippocampus, so every point in it reads a true distance)
-  both(s=>NEW(add('Choroid plexus',EL(s*30.8,96.75,1.6,0.38,s*0.25,2),0,choroid)));
+  both(s=>{const tela=ST(sgn([[24.5,96.55],[25.7,96.4],[26.9,96.35]],s),0.07,1.5);   // in the temporal horn the fissure is at its medial end, above the fimbria
+    NEW(add('Choroid plexus',EL(s*26.9,96.38,1.7,0.4,s*-0.03,2),0,choroid,{at:tela}));
+    NEW(add('Tela choroidea',tela,0,(x,y,px)=>{fibro(x,y,px,0.6,583)}))});
   both(s=>NEW(add('Lateral ventricle',ST(sgn([[24.3,96.5],[28,96.2],[31.5,97.2],[33.8,100.3],[34,103.6]],s),0.5,2),0.012,ventricle,{lum:'Temporal horn'})));
   both(s=>NEW(add('Fimbria',EL(s*23.1,97.9,1.2,0.8,s*0.5,2),0,wm('White matter'))));
   both(s=>NEW(add('Hippocampus',EL(s*27.5,101.8,5.9,4.9,0,2),0,hippocampus,{cx:s*27.5,cy:101.8,sg:s,
