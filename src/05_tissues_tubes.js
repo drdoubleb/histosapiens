@@ -134,8 +134,8 @@ function mrgFoot(o,J,R,X,Y){const e=0.02;
 function tube(x,y,px,d,o){
   esoK=1;tSc=1;glTh=0.5;
   let g=d*1000,jt=1;   // jt: 1 away from any junction with another tube, falling to 0 on the line where the two walls meet
-  let tm=o.tm,tsm=o.tsm,tmp=o.tmp,tad=o.tad,fA=o.fA,muc=o.muc,cut=o.cut,mH=o.mH,mE=o.mE,vil=o.vil,lace=o.lace,nm=o.name,sub=o.sub,wf=null,rg=o.kind==='resp',gl=rg,cr=null,ck=1,fm=1;   // (rg: cartilage rings in the wall; gl: glands; cr: crypts, and how far they are developed here; fm: how many times closer its folds lie)
-  if(o.reg){const r=o.reg(x/1000,y/1000);tm=r.tm;tsm=r.tsm;tmp=r.tmp;tad=r.tad;fA=r.fA||0;muc=r.muc;cut=r.cut||30;mH=r.mH;mE=r.mE;vil=r.vil||0;lace=r.lace;nm=r.name;sub=r.sub;wf=r.wf;if(r.gl)gl=true;cr=r.crypt;fm=r.fM||1;
+  let tm=o.tm,tsm=o.tsm,tmp=o.tmp,tad=o.tad,fA=o.fA,muc=o.muc,cut=o.cut,mH=o.mH,mE=o.mE,vil=o.vil,lace=o.lace,nm=o.name,sub=o.sub,wf=null,rg=o.kind==='resp',gl=rg,cr=null,ck=1,fm=1,cov=null,ln=null;   // (ln: a region's name for the lumen it faces, if not its own)   // (rg: cartilage rings in the wall; gl: glands; cr: crypts, and how far they are developed here; fm: how many times closer its folds lie)
+  if(o.reg){const r=o.reg(x/1000,y/1000);tm=r.tm;tsm=r.tsm;tmp=r.tmp;tad=r.tad;fA=r.fA||0;muc=r.muc;cut=r.cut||30;mH=r.mH;mE=r.mE;vil=r.vil||0;lace=r.lace;nm=r.name;sub=r.sub;wf=r.wf;if(r.gl)gl=true;cr=r.crypt;fm=r.fM||1;cov=r.cov;ln=r.lumName;
     if(o.lumN&&g<-1200){const n=o.lumN(x/1000,y/1000);if(n)nm=n}
     if(o.regMix){const w=o.regMix(x/1000,y/1000,r);if(w>0){const q=rgQ;tm=mix(tm,q.tm,w);tsm=mix(tsm,q.tsm,w);tmp=mix(tmp,q.tmp,w);tad=mix(tad,q.tad,w);fA=mix(fA,q.fA||0,w);if(!r.fM&&q.fM)fm=q.fM}}} // wall and folds ease from one region into the next
   else if(o.arcs){ // Regions along a stroked shape, by distance (mm) from its start. With a course given (o.cv) the distance is measured along the
@@ -189,7 +189,7 @@ function tube(x,y,px,d,o){
   if(o.ecto&&g>0&&tot-g<mn(430,tot*0.55)&&sdf(o.ecto,x/1000,y/1000)<0.2){   // the part of the cervix that stands in the vagina is covered, like the vagina, by squamous epithelium
     mucEso(sarc(o.sh,x/1000,y/1000)*1000,tot-g,px,x,y,1e9);gLab=gLab==='Lumen'?'Lumen':'Ectocervix · '+gLab.charAt(0).toLowerCase()+gLab.slice(1);return}
   if(o.alt){const a=o.alt(x/1000,y/1000);if(a>0){fA*=1-0.78*a;if(a>=1){muc=o.altMuc;gOrg=o.altName}}}
-  if(g<-vil-fA-40){gLab='Lumen';return}
+  if(g<-vil-fA-40){gLab='Lumen';if(ln)gOrg=ln;return}
   const sRaw=sarc(o.sh,x/1000,y/1000)*1000,s=o.sK&&sRaw>o.sK[0]?sRaw-o.sK[1]:sRaw;let gm=g,sm=s;   // (o.sK: beyond this point of the outline, distance along it is counted as it was before a stretch was added to it)
   if(mj&&g<tm+80){mrgFoot(o,mj,mR,x/1000,y/1000);sm=sarc(o.sh,mfX,mfY)*1000}   // round a shared corner the glands turn with the surface (see mrgFoot)
   if(fA&&o.sh.poly){const cl=o.clr||(o.clr=tubeClr(o)),q=sRaw/(o.sh.L*1000)*cl.length-0.5,i0=floor(q),n=cl.length,c0=cl[(i0+n)%n],c1=cl[(i0+1+n)%n],lim=900*mx(0,mix(c0,c1,q-i0)-1.15*o.sh.h);   // also stay a grid cell short of the midline, where distance along the wall is blurred
@@ -216,8 +216,8 @@ function tube(x,y,px,d,o){
         if(cyD<g+120){const dp=det(px,60,170),q=sstep(110,430,g);let h=mx(0,1-abs(g-cyD)/90);gH=mn(g,cyD)-h*h*22;tmM=tm*mix(1,0.62,q);
           if(dp>0){const dd=cyD+cyR*(1-dp);h=mx(0,1-abs(g-dd)/90);gm=mn(g,dd)-h*h*22;if(dd<g)sm=cyT;esoK*=mix(1,0.5,q)}}}}}
   if(gm<tmM&&g<tm+tsm*0.6){
-    const c=gm<-vil?0:gm<0?0.45:1;
-    if(px>=cut){gLab=c?'Mucosa':'Lumen';oH+=mH*c;oE+=mE*c;return}
+    const c=cov?cov(sm,gm):gm<-vil?0:gm<0?0.45:1;   // (cov: a region's own account of how much of each level above its surface is tissue)
+    if(px>=cut){gLab=c?'Mucosa':'Lumen';if(!c&&ln)gOrg=ln;oH+=mH*c;oE+=mE*c;return}
     muc(sm,jt<1&&gm<0&&o.vil?gm/mx(jt,0.04):gm,px,x,y,tmM);   // (villi shorten to nothing towards a junction)
     const w=det(px,cut*0.35,cut);if(w<1){oH=mix(mH*c,oH,w);oE=mix(mE*c,oE,w);oR*=w}
     return}
@@ -250,7 +250,7 @@ function tube(x,y,px,d,o){
 }
 // Seromucous glands. Lobules follow an irregular field rather than circles, and every acinus is kept or dropped whole from where its own
 // centre lies, so no acinus is sliced by the lobule's outline or by a neighbouring layer.
-let gaX=0,gaY=0,gaR=0,gaRb=0,gaDx=0,gaDy=0,gaI=0,gaJ=0;
+let gaX=0,gaY=0,gaR=0,gaRb=0,gaDx=0,gaDy=0,gaI=0,gaJ=0,gaSer=false;   // (gaSer: every acinus serous)
 function glandF(x,y){return 0.72*vnoise(x/360,y/360,153)+0.28*vnoise(x/120,y/120,154)}
 function glandCell(x,y,thr){ // is (x,y) inside a rounded acinus of a gland lobule (field above thr)? leaves the acinus centre in (gaX,gaY)
   if(glandF(x,y)<thr-0.1)return false;
@@ -262,7 +262,7 @@ function glandCell(x,y,thr){ // is (x,y) inside a rounded acinus of a gland lobu
 function glandDraw(x,y,px){
   const th=atan2(gaDy,gaDx),sd=gaI*5+gaJ,r=gaR,rim=0.25*sstep(3.2,1.3,gaRb)*det(px,0.6,3);
   if(r<2.5){gLab='Gland lumen';oE+=0.05;return}
-  if(h2(gaI,gaJ,156)<0.25+0.6*vnoise(gaX/170,gaY/170,158)){gLab='Mucous gland';oE+=0.14*(1+0.5*(vnoise(x/2.2,y/2.2,157)-0.5))+rim;oH+=0.1+mix(0.2,ringN(th,r,gaRb,2.6,7,1.3,3.2,px,1.9,0.2,sd),det(px,1.5,5))}
+  if(!gaSer&&h2(gaI,gaJ,156)<0.25+0.6*vnoise(gaX/170,gaY/170,158)){gLab='Mucous gland';oE+=0.14*(1+0.5*(vnoise(x/2.2,y/2.2,157)-0.5))+rim;oH+=0.1+mix(0.2,ringN(th,r,gaRb,2.6,7,1.3,3.2,px,1.9,0.2,sd),det(px,1.5,5))}
   else{gLab='Serous gland';oE+=0.7;oH+=0.25+mix(0.25,ringN(th,r,gaRb,5,7,2.4,2.4,px,1.8,0.4,sd),det(px,1.5,5))}
 }
 function respCartD(s,zs,P,tsm){const kq=s/P,fs=(kq-floor(kq)-0.5)*P,hy=(tsm-420)/2,rr=380,qx=abs(fs)-(P*0.36-rr),qy=abs(zs-(210+hy))-(hy-rr);return hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-rr}

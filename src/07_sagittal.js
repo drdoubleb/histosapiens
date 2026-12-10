@@ -51,6 +51,12 @@ function buildSagittal(){
   const rAd=Object.assign({},rsN,{name:'Pharyngeal tonsil',tm:110,tsm:2600,fA:800,fM:2.6,sub:tonsilSub,mH:0.3,mE:0.36});   // (no crypts: its surface is thrown into pleats)
   const ltCr={P:1900,D:1000,r:62,seed:641};   // the crypts of the lingual tonsil: one to each cluster of follicles
   const rLT=Object.assign({},rOral,{name:'Lingual tonsil',muc:mucSqA,tm:270,tsm:2400,sub:tonsilSub,crypt:ltCr});
+  // The upper surface of the tongue, from the front of the mouth back to the soft palate, carries papillae (see mucTongue): its mucosa has no
+  // submucosa, and deepens round the circumvallate papilla to hold the trench.
+  const rTg={name:'Tongue',lumName:'Oral cavity',muc:mucTongue,tm:700,tsm:0,tmp:0,tad:0,cut:70,mH:0.11,mE:0.495,vil:880,cov:tgCov},rCV=Object.assign({},rTg,{tm:2000});
+  const tgM=[[-88,167],[-84,166.8],[-80,164.5],[-76,162],[-70,160],[-62,158.5],[-54,159.3],[-46,161],[-40,164],[-37,166.2],[-36,167.6],[-35,169.45],[-34.5,170.1],[-33,171.9]];
+  const tgMid=X=>{let i=1;while(i<tgM.length-1&&X>tgM[i][0])i++;const a=tgM[i-1],b=tgM[i];return a[1]+(b[1]-a[1])*c01((X-a[0])/(b[0]-a[0]))};   // the middle of the mouth's lumen: below it, the tongue's side
+  const onTg=(X,Y)=>X>-84.3&&X<-34.5&&Y>tgMid(X),cvX=-39.15,cvY=168.05,cvD=(X,Y)=>abs((X-cvX)*0.894+(Y-cvY)*0.447);   // (cvD: mm along the surface from the middle of the circumvallate papilla)
   const palY=X=>X<-47?152.5:152.5+0.5*(X+47);                // the level of the middle of the palate
   const naso=(X,Y)=>Y<157&&(X>-37||Y<palY(X));               // above the palate and behind it, down to where the lining becomes squamous
   const adW=(X,Y)=>mn(sstep(-34,-30,X),sstep(144,136,Y));    // how far into the pharyngeal tonsil (0.5 at its edge)
@@ -69,6 +75,10 @@ function buildSagittal(){
     [-14.85,253.6],[-14.45,250],[-14.6,245.5],[-14.85,241],[-15.05,237],[-15.45,233.8],[-16.2,219.78],[-17,209.46],[-17.9,205],[-18.5,199.65],[-18.7,194.97],[-19.6,192.92],[-22.5,191.65],[-25.4,191.38],[-26.85,190.94],
     [-27.17,190.14],[-26.87,189.24],[-26.3,187.18],[-26,184.8],[-29.5,177],[-35,170.5],[-45,165.5],[-60,160.5],[-76,164],[-84,169.5]];
   const tractMix=(X,Y,r)=>{ // weight of the neighbouring region's wall thickness and folds, so the regions meet without a step
+    if(r===rCV){rgQ=rTg;return 0.5*sstep(1.3,2.4,cvD(X,Y))}
+    if(r===rTg){const dc=cvD(X,Y);if(dc<3.5){rgQ=rCV;return 0.5*sstep(3.5,2.4,dc)}
+      if(X>-36){rgQ=rOral;return 0.5*sstep(-36,-34.5,X)}if(X<-82.8){rgQ=rOral;return 0.5*sstep(-82.8,-84.3,X)}return 0}
+    if(r===rOral&&Y>tgMid(X)){if(X>-34.5&&X<-33){rgQ=rTg;return 0.5*sstep(-33,-34.5,X)}if(X<=-84.3&&X>-85.8){rgQ=rTg;return 0.5*sstep(-85.8,-84.3,X)}}
     if(r===rSto){rgQ=rEso;return 0.5*(1-sstep(576,583,Y))}
     if(r===rEso){if(Y>569){rgQ=rSto;return 0.5*sstep(569,576,Y)}if(Y<274){rgQ=rPhar;return 0.5*(1-sstep(267,274,Y))}return 0}
     if(r===rPhar&&Y>260){rgQ=rEso;return 0.5*sstep(260,267,Y)}
@@ -81,7 +91,7 @@ function buildSagittal(){
     if((r===rPhar||r===rOral)&&X<-22&&Y>174){rgQ=rLT;return 0.5*sstep(174,177.5,Y)}
     return 0};
   const gut=tubeOrg('Digestive tract',mkShape(crSpline(tract,true,1),6.5,0.55,true,[-92.56,113.83994140625]),'gi',{regMix:tractMix,
-    reg:(X,Y)=>Y>576?rSto:Y>267?rEso:naso(X,Y)?(X<-39?rNas:adW(X,Y)>0.5?rAd:rNph):X<-22&&Y>177.5?rLT:X<-33&&Y>152?rOral:Y<165&&X>-37?rPhN:rPhar,   // (the oesophagus begins at the lower border of the cricoid)
+    reg:(X,Y)=>Y>576?rSto:Y>267?rEso:naso(X,Y)?(X<-39?rNas:adW(X,Y)>0.5?rAd:rNph):X<-22&&Y>177.5?rLT:onTg(X,Y)?(cvD(X,Y)<2.4?rCV:rTg):X<-33&&Y>152?rOral:Y<165&&X>-37?rPhN:rPhar,   // (the oesophagus begins at the lower border of the cricoid)
     lumN:(X,Y)=>naso(X,Y)?(X<-39?'Nasal cavity':'Nasopharynx'):Y<195&&Y>160&&X>-33?'Oropharynx':'',
     ext:4.8,fA:1,fP:7000,tm:600,tsm:500,tmp:0,tad:0});
   // The folds of the oesophagus and stomach, and every pattern that is counted along the wall, stay where they were before the outline was redrawn in the
@@ -89,6 +99,7 @@ function buildSagittal(){
   gut.fN=178;gut.fP=7019.452236407868;
   {const P=gut.sh.poly,C=gut.sh.cum,at=(X,Y)=>{for(let i=0;i<P.length/2;i++)if(P[i*2]===X&&P[i*2+1]===Y)return C[i];throw new Error('outline point')};
     gut.sK=[at(-97,149)*1000,(at(-14.5,175)-179.67980857756385)*1000]}
+  tgCV=sAlong(gut,cvX*1000,cvY*1000);tgTip=sAlong(gut,-84000,169500);
   // Larynx and trachea, cut in the midline. One outline carries every wall the airway shares with the pharynx: from the base of the tongue down into the
   // vallecula, up the front of the epiglottis, over its tip and down its back into the vestibule; down the front wall past the anterior commissure
   // (where the two vocal folds meet: a midline cut passes between the folds themselves), the cricoid arch and the rings of the trachea; then up the
@@ -233,7 +244,7 @@ function buildSagittal(){
     if(u>7&&u<15&&v<1.2+0.6*vnoise(x/1400,y/1400,635)){muscleX(x,y,px);gLab='Levator veli palatini'}else{muscle(x,y,px,0.6,0.8);gLab=u>15?'Musculus uvulae':'Muscle of the soft palate'}}));
   B('Mandible',SP([[-90,188],[-85,186],[-80,197],[-77.3,208.5],[-80,216],[-87,214.5],[-90,205.5],[-91,196]],3),1.6,0.5);
   NEW(add('Sublingual gland',EL(-73.5,201.5,3.2,6.6,-0.2,2),0,parotid,{muc:0.85,fat:0.02}));   // in the floor of the mouth against the mandible, just beside the midline: almost all mucous acini
-  add('Tongue',SP([[-85,170],[-76,165],[-60,161.5],[-45,166.5],[-35,171.5],[-29.5,178],[-26.5,185],[-26.5,192.3],[-28,200.4],[-33,206.9],[-48,207.7],[-66,212],[-77,205],[-83,196],[-86,181]],2),0,tongue);
+  add('Tongue',SP([[-85,170],[-76,163.8],[-60,160.3],[-45,165.3],[-35,170.6],[-29.5,178],[-26.5,185],[-26.5,192.3],[-28,200.4],[-33,206.9],[-48,207.7],[-66,212],[-77,205],[-83,196],[-86,181]],2),0,tongue);
   B('Nasal bone',ST([[-88.5,109],[-96,125]],1.5,1.5),0.5,0.2);
   C('Septal cartilage',ST([[-98,129],[-108,143]],1.5,1));
   B('Frontal bone',SP([[-82,72],[-90,84],[-92.5,98],[-89,105],[-80,103],[-79,86]],3),1.6,0.6);

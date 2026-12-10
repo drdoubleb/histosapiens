@@ -173,7 +173,19 @@ function pituitary(x,y,px,d,o){
   oE+=mix(mix(Em,E,det(px,6,40)),0.08,sc);oH+=mix(Hm,H+(fits?nucl(vDx,vDy,2.7,2.6,1,0,px,1.75,0.4):0),w)*(1-sc);
   if(sc>0.5){gLab='Sinusoid';if(px<5)oR+=rbcM(x,y,px,467,0.5)*1.3*sc}
 }
+const VEE=0.74,VEH=0.33;   // the glands of von Ebner from far off
+function veZ(x,y){const a=x/1000+40.5,b=y/1000-170.75;return hyp((a*0.894+b*0.447)/2.7,(b*0.894-a*0.447)/1.05)}   // under the circumvallate papilla: 1 at the edge of the zone that holds its glands
 function tongue(x,y,px){
+  // The serous glands of von Ebner: lobules among the muscle under the circumvallate papilla, into the trench of which their ducts open.
+  const vz=veZ(x,y);let wv=0;
+  if(vz<1.25){
+    if(px>=160)wv=0.7*sstep(1.15,0.85,vz);   // (from very far off: their share of the zone)
+    else if(px>=12){if(glandF(x,y)>=0.36+0.5*sstep(0.75,1.2,vz)){gLab="Von Ebner's glands";oE+=VEE;oH+=VEH;return}}
+    else if(glandCell(x,y,0.36)&&glandF(gaX,gaY)>=0.36+0.5*sstep(0.75,1.2,veZ(gaX,gaY))){gaSer=true;glandDraw(x,y,px);gaSer=false;if(gLab==='Serous gland')gLab="Von Ebner's gland";return}}
+  tongueM(x,y,px);
+  if(wv>0){oE=mix(oE,VEE,wv);oH=mix(oH,VEH,wv)}
+}
+function tongueM(x,y,px){
   const w2=abs(vnoise(x/520,y/520,472)-0.5);
   if(px<30){fatSeed(x,y);if(abs(vnoise(fcX/520,fcY/520,472)-0.5)<0.045&&vnoise(fcX/200,fcY/200,473)>0.5){gLab='Adipose tissue';fat(x,y,px);return}} // fat in the septa, whole cells only
   else if(w2<0.03&&px<80&&vnoise(x/200,y/200,473)>0.5){gLab='Adipose tissue';fat(x,y,px);return}

@@ -1,0 +1,101 @@
+// ===== the upper surface of the tongue: filiform and fungiform papillae, and a circumvallate papilla with its trench, taste buds and ducts =====
+// The surface is described by three fields, each the distance (um) of a point inside a shape: tgO inside the tissue, tgV inside the living
+// epithelium (what lies between those two is keratin) and tgC inside the connective tissue (between tgV and tgC is epithelium). Each papilla adds
+// its own three nested shapes to the flat surface, joined to it through a fillet. t is distance along the surface (it grows towards the tip of the
+// tongue), h height above the level of the surface between the papillae.
+let tgCV=0,tgTip=0;   // um along the outline of the mouth: the middle of the circumvallate papilla, and the front end of the tongue's upper surface
+const TGP=440;        // um of surface to each filiform papilla
+let tgO=0,tgV=0,tgC=0,tgK=0,tgU=0,tgA=0,tgI=0,tgS=0,tgSd=0,tgKj=1,tgWt=0;
+const tgB=new Float64Array(18);   // the papillae within reach of a point, six numbers to each: kind, place, height, width and the like
+function ucap(u,v,r1,r2,hh){ // how far inside a tapering capsule a point is (negative outside): circles of radius r1 at the origin and r2 at height hh, and the cone between them
+  u=abs(u);const b=(r1-r2)/hh,a=sqrt(1-b*b),k=v*a-u*b;
+  if(k<0)return r1-hyp(u,v);
+  if(k>a*hh)return r2-hyp(u,v-hh);
+  return r1-(u*a+v*b);
+}
+function sMax(a,b,k){const h=mx(k-abs(a-b),0)/k;return mx(a,b)+h*h*k*0.25}   // the union of two shapes, with a fillet where they meet
+function sMin(a,b,k){const h=mx(k-abs(a-b),0)/k;return mn(a,b)-h*h*k*0.25}
+function tgGrow(t){return t>tgCV+3100&&t<tgTip-2600?1:sstep(tgCV+1900,tgCV+3100,t)*sstep(tgTip-500,tgTip-2600,t)}   // papillae rise from nothing in front of the circumvallate papilla, and die away at the front of the mouth
+function tgFung(K){ // is the pair of places K taken by one fungiform papilla instead of two filiform? More often so towards the tip
+  const t=(2*K+1)*TGP+tgCV;return tgGrow(t-TGP)>0.98&&tgGrow(t+TGP)>0.98&&h2(K,1,651)<mix(0.11,0.36,sstep(tgTip-17000,tgTip-3500,t));
+}
+function tgField(t,h){ // sets tgO, tgV, tgC and which papilla the point belongs to (tgK: 1 filiform, 2 fungiform, 3 circumvallate, 0 none)
+  const d=t-tgCV;
+  tgKj=1-0.45*sstep(-1500,-900,d)*sstep(tgTip-500,tgTip-1300,t);   // the epithelium between papillae is about half as thick as that of the smooth mucosa either side
+  const J=(330+60*sin(TAU*t/260+3*vnoise(t/700,1,391)))*tgKj;
+  const kk=12*(1-tgKj)/0.45;   // keratin on the surface between the papillae
+  let O=-h,V=-h-kk,C=-h-J;tgK=0;tgWt=0;
+  if(abs(d)<2600){ // The circumvallate papilla: a broad low dome sunk in the surface, with a trench round it that leans in under its edge.
+    const au=abs(d),Wp=1000,D=1150,tr=105,hb=-D+tr,hc=h>hb?h:hb,uc=Wp+tr+0.15*mn(hc,0),ds=hyp(au-uc,h-hc)-tr;   // ds: um outside the trench
+    const g0=(au<Wp?55*(1-au*au/(Wp*Wp)):0)-h;
+    if(ds<160||au<uc){tgK=3;tgU=d;tgS=ds;tgSd=au<uc?-1:1}
+    tgWt=sstep(190,90,ds)*sstep(-60,-220,h);   // how far a point is down the wall of the trench (0 on the upper surface, 1 well within): there the epithelium is thin and bare of keratin
+    tgO=sMin(g0,ds,70);tgV=sMin(g0-kk,ds,70);tgC=sMin(g0-J,ds-74,60);return}   // (keratin on the upper surface only; the epithelium of the trench is thin)
+  if(h>-430&&d>1700&&t<tgTip){
+    const hp=h>0?h:0,tw=t+0.25*hp+0.0003*hp*hp,k0=floor((tw-tgCV)/TGP),K0=floor((k0-1)/2),K1=floor((k0+1)/2),f0=tgFung(K0),f1=K1===K0?f0:tgFung(K1);   // (tw: filiform papillae lean back towards the throat, and curve)
+    let best=-1e9,lastK=1e9,n=0;
+    for(let k=k0-1;k<=k0+1;k++){const K=floor(k/2);
+      if(K===K0?f0:f1){if(K===lastK)continue;lastK=K;
+        // A fungiform papilla: a mushroom, narrower at its foot, under a thin epithelium that connective tissue indents from below.
+        const c=(2*K+1+0.3*(h2(K,4,654)-0.5))*TGP+tgCV-30,A=640+170*h2(K,5,654),W=255+50*h2(K,6,654),u=t-c,us=abs(u)*(1+0.42*sstep(0.55*A,-20,h)),r=W-25;
+        const qx=us-(W-r),qy=abs(h-(A-120)/2)-((A+120)/2-r),bx=r-(hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0));
+        if(bx>-260){O=sMax(O,bx,50);tgB[n]=2;tgB[n+1]=u;tgB[n+2]=A;tgB[n+3]=W;tgB[n+4]=bx;tgB[n+5]=K;n+=6;
+          if(bx>-h&&bx>best){best=bx;tgK=2;tgU=u;tgA=A;tgI=K}}}
+      else{const kf=tgGrow((k+0.5)*TGP+tgCV);if(kf<0.08)continue;
+        // A filiform papilla: a cone of epithelium on a core of connective tissue, ending in a spine of keratin.
+        const A=(600+240*h2(k,2,653))*kf,r1=mn(150,0.4*A+40),u=tw-(k+0.5+0.3*(h2(k,3,653)-0.5))*TGP-tgCV,c1=ucap(u,h+60,r1,12,A+48);
+        if(c1>-260){O=sMax(O,c1,40);tgB[n]=1;tgB[n+1]=u;tgB[n+2]=A;tgB[n+3]=r1;n+=6;
+          if(c1>-h&&c1>best){best=c1;tgK=1;tgU=u;tgA=A;tgI=k}}}}
+    if(O<0){tgO=O;tgV=O;tgC=O;return}   // out in the lumen: the inner shapes are not needed
+    for(let i=0;i<n;i+=6){const u=tgB[i+1],A=tgB[i+2];
+      if(tgB[i]===1){const r1=tgB[i+3];V=sMax(V,ucap(u,h+60,r1-13,mn(26,r1-20),0.5*A+60),40);C=sMax(C,ucap(u,h+200,mn(70,r1-40),16,0.34*A+184),50)}
+      else{const bx=tgB[i+4];V=sMax(V,bx-3,50);C=sMax(C,bx-88-20*sin(TAU*atan2(u,h-0.35*A)*tgB[i+3]/95+tgB[i+5]),50)}}}
+  tgO=O;tgV=V;tgC=C;
+}
+function tgCov(t,gm){if(gm>=0)return 1;const A=700*tgGrow(t);return -gm<A?0.84*(1+gm/A):0}   // from far off: how much of each level above the surface the papillae fill
+function tgBud(dq,de,th,px,sd){ // a taste bud: a barrel of long pale cells that stand across the epithelium and converge on a pore at its surface
+  gLab='Taste bud';
+  if(de<6.5&&abs(dq)<3+0.3*de){gLab='Taste pore';oE+=0.04;return}
+  const z=(de-0.52*th)/(0.62*th),wb=27*sqrt(mx(0.02,1-z*z)),a=dq/wb*3.3,j=Math.round(a),fj=a-j;
+  let E=0.3+0.14*(h2(j,sd,662)-0.3),H=0.03;
+  if(px<5){const w=det(px,1.5,5);E-=0.12*line((0.5-abs(fj))*wb/3.3,0.4,px)*w;
+    H+=mix(0.12,nucl(de-(0.52+0.24*(h2(j,sd,663)-0.5))*th,fj*wb/3.3,6.2,2.3,1,0,px,1.6,0.45),w)}
+  else H+=0.12;
+  oE+=E;oH+=H;
+}
+function tgEpi(x,y,px,ker){ // the cells of the epithelium, at a point where tgV>0>tgC. ker (0 to 1): how far this is the keratinised epithelium of the papillae, with a granular layer at its top; otherwise its top cells are pale and flat
+  const f=tgV/(tgV-tgC);
+  if(-tgC<9){gLab='Basal layer';oE+=0.5;oH+=0.25;cellsN(x,y,px,6.3,0.92,2.4,2,0.3,657);return}
+  gLab='Stratified squamous epithelium';const w=det(px,2,7);
+  let E=mix(mix(0.62,0.3,sstep(0.75,0.3,f)),mix(0.7,0.58,sstep(0.05,0.5,f)),ker),H=0.08+0.2*ker*sstep(0.1,0.04,f);
+  if(w>0){voroB(x,y,12.5,0.85,655);E-=0.2*line(vB,0.45,px)*w;H+=mix(0.25,nucl(vDx,vDy,3,2.5,1,0,px,1.7,0.5),w)}else H+=0.25;
+  oE+=E;oH+=H;
+}
+function mucTongue(t,gm,px,x,y,tm){
+  if(t<=tgCV-1500||t>=tgTip-500){mucEso(t,gm,px,x,y,1e9);if(gm<0)gOrg='Oral cavity';return}   // behind the circumvallate papilla, and at the very front: plain squamous mucosa
+  const h=-gm;tgField(t,h);
+  const kz=(1-tgKj)/0.45;
+  if(tgO<0){if(tgK===3&&h<30)gLab='Trench of the circumvallate papilla';else{gOrg='Oral cavity';gLab='Lumen'}return}
+  if(tgK===3&&h<-1120){ // a duct of the serous glands below, opening into the floor of the trench
+    const q=-1150-h,dd=abs(abs(tgU)-(948+0.3*q))/1.044;
+    if(dd<19){gLab="Duct of von Ebner's gland";if(dd<8.5){oE+=0.05;return}oE+=0.6;oH+=0.12;cellsN(x,y,px,7,0.85,2.3,1.9,0.25,661);return}}
+  if(tgV<0){gLab=tgK===1?'Filiform papilla · keratin':'Keratin layer';oE+=0.9+0.14*sin(tgO*TAU/6.5)*det(px,1,3.5);oH+=0.03;oY+=0.05;return}
+  if(tgC<0){
+    if(px<14){const th=tgO-tgC;
+      if(tgK===3&&tgWt>0.9){ // taste buds in the walls of the trench: a row down the side of the papilla, a few in the wall that faces it
+        const q=h<0?-h:0,kb=Math.round((q-180)/84),sd=(tgU>0?50:0)+(tgSd>0?100:0)+kb,qb=180+kb*84+10*(h2(sd,1,664)-0.5);
+        if(kb>=0&&kb<=9&&h2(sd,2,664)<(tgSd<0?0.88:0.3)&&hyp((q-qb)/27,(tgS-0.52*th)/(0.62*th))<1){tgBud(q-qb,tgS,th,px,sd);return}}
+      else if(tgK===2&&h>tgA-th-40){ // and a few on the top of a fungiform papilla
+        const sg=tgU>0?1:-1,sd=tgI*2+(sg>0?1:0),ub=sg*(55+90*h2(sd,3,665));
+        if(h2(sd,4,665)<0.62&&hyp((tgU-ub)/25,(tgO-0.52*th)/(0.62*th))<1){tgBud(tgU-ub,tgO,th,px,sd+500);return}}}
+    tgEpi(x,y,px,tgK===2?0:kz*(1-tgWt));
+    if(tgK&&gLab!=='Basal layer')gLab=tgK===1?'Filiform papilla · epithelium':tgK===2?'Fungiform papilla · epithelium':tgSd<0?'Circumvallate papilla · epithelium':gLab;
+    return}
+  // connective tissue: loose and full of cells under the epithelium and in the cores of the papillae, denser below
+  if(px<8&&tgC>7){voro(x,y,tgK===2?42:70,0.9,658);
+    if(h2(vI,vJ,659)<(tgK===2?0.55:0.3)&&vF<5.6){gLab='Capillary';if(vF>4.1){oE+=0.3;oH+=0.5}else{oE+=0.07;oR+=rbcM(x,y,px,660,0.8)*1.4}return}}
+  gLab=tgK===1&&h>-20?'Filiform papilla · core':tgK===2&&h>-40?'Fungiform papilla · core':tgK===3&&tgSd<0&&h>-1150?'Circumvallate papilla · core':'Lamina propria';
+  const wd=sstep(110,330,tgC)*kz;
+  if(wd<=0){lamina(x,y,px);return}
+  const e0=oE,h0=oH;lamina(x,y,px);const e1=oE,h1=oH;oE=e0;oH=h0;fibro(x,y,px,0.66,656);oE=mix(e1,oE,wd);oH=mix(h1,oH,wd);
+}
