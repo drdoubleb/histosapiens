@@ -31,26 +31,42 @@ function buildCoronal(){
   const sgn=(pts,s)=>s<0?flipX(pts):pts;
 
   // ---- airway, thyroid, neck vessels ----
-  S.trachea=SP([[0,227],[7.5,229],[8.5,245],[8.5,300],[9,338],[17,352],[38,377],[47,391],[42,397],[31,389],[12,368],[0,361],[-11,367],[-27,384],[-35,392],[-40,387],[-32,372],[-16,352],[-9,338],[-8.5,300],[-8.5,245],[-7.5,229]],4,true);
+  // The trachea begins at the lower border of the cricoid cartilage. Its upper end stands a little way inside the lumen of the larynx, and the end
+  // of the larynx inside the trachea's: where the two outlines cross, the wall passes from one to the other (see `mrg` in the tube).
+  S.trachea=SP([[0,254.6],[6.3,254.8],[8,256],[8.44,258],[8.5,260.5],[8.5,270],[8.5,300],[9,338],[17,352],[38,377],[47,391],[42,397],[31,389],[12,368],[0,361],[-11,367],[-27,384],[-35,392],[-40,387],[-32,372],[-16,352],[-9,338],[-8.5,300],[-8.5,270],[-8.5,260.5],[-8.44,258],[-8,256],[-6.3,254.8]],4,true,0.3);
   // Larynx, cut coronally: the vestibule narrows to the vestibular (false) folds, the ventricle runs out sideways beneath them, and below it
-  // the vocal folds almost meet. Their epithelium is squamous, over Reinke's space, the vocal ligament and the vocalis muscle; everywhere
-  // else the lining is respiratory, with glands. It opens below into the trachea, whose own shape is unchanged and simply gives way above.
-  const lxGl=(x,y,px)=>{if(glands(x,y,px,0.5))return true;gLab='Lamina propria';fibro(x,y,px,0.42,601);return true};
-  const rVe={name:'Larynx · vestibule',muc:mucResp,tm:250,tsm:2400,tmp:0,tad:400,cut:14,mH:0.09,mE:0.46,sub:lxGl};
-  const rIn={name:'Larynx · infraglottic',muc:mucResp,tm:250,tsm:1800,tmp:0,tad:400,cut:14,mH:0.09,mE:0.46,sub:lxGl};
-  const rVo={name:'Vocal fold',muc:mucEso,tm:260,tsm:1300,tmp:4800,tad:300,cut:14,mH:0.09,mE:0.46,
-    sub:(x,y,px,zs,t)=>{if(zs<t*0.55){gLab="Reinke's space";oE+=0.2+0.06*vnoise(x/60,y/60,602);cellsN(x,y,px,30,0.25,2.3,1.8,0.2,603)}else{gLab='Vocal ligament';fibro(x,y,px,0.78,604)}return true},
-    wf:(x,y,px)=>{muscleX(x,y,px);gLab='Vocalis muscle'}};
-  const lxH=[[0,215],[5.5,215.8],[8.3,219],[8.8,224],[7.6,228.5],[4.6,231.9],[3.3,233.1],[3.3,234.1],[4.2,234.7],[7.6,234.7],[8.1,235.6],[7.6,236.4],[3.6,236.6],[1.6,237.2],[1.3,238.3],[1.9,240],[4.2,245],[7.2,251.5],[8.5,256],[8.5,260.5],[0,260.5]];
+  // the vocal folds almost meet. The free edge of each vocal fold, and a few millimetres of the surface above and below it, is covered by thin
+  // squamous epithelium over Reinke's space and the vocal ligament; everywhere else the lining is respiratory, with glands. Regions are measured
+  // along the wall, so each ends square to the surface. The muscle of the fold is a shape of its own, drawn under the wall (below).
+  const lxGl=(x,y,px,zs,t)=>{if(px>=40&&glands(x,y,px,0.5))return true;gLab='Lamina propria';fibro(x,y,px,0.45+0.05*sstep(0,200,zs)*sstep(t,t-200,zs),162);return true};   // (glands at higher power are the airway's own: `gl`)
+  const reinke=(x,y,px)=>{gLab="Reinke's space";oE+=mix(0.4,0.2,sstep(0,1.6,arcD))+0.06*vnoise(x/60,y/60,602);cellsN(x,y,px,30,0.25,2.3,1.8,0.2,603)};   // (loose and pale; denser towards each end of the fold)
+  const rVe={name:'Larynx · vestibule',muc:mucResp,tm:250,tsm:2400,tmp:0,tad:400,cut:14,mH:0.09,mE:0.46,sub:lxGl,gl:true};
+  const rVn={name:'Larynx · ventricle',muc:mucResp,tm:250,tsm:900,tmp:0,tad:150,cut:14,mH:0.09,mE:0.46,sub:lxGl,gl:true};
+  const rIn={name:'Larynx · infraglottic',muc:mucResp,tm:250,tsm:1800,tmp:0,tad:400,cut:14,mH:0.09,mE:0.46,sub:lxGl,gl:true};
+  const rVo={name:'Vocal fold',muc:(t,gm,px,x,y)=>{if(gm<0){gLab='Lumen';return}if(!squamous(t,gm,px))reinke(x,y,px)},eK:0.42,eEnd:0.42,eTap:0.9,tm:150,tsm:1410,tmp:0,tad:0,cut:14,mH:0.25,mE:0.4,
+    sub:(x,y,px,zs,t)=>{if(zs<t*mix(1,0.55,sstep(0,2.2,arcD)))reinke(x,y,px);else{gLab='Vocal ligament';fibro(x,y,px,0.78,604)}return true}};   // (the ligament thins to nothing at each end of the fold)
+  const lxH=[[0,215],[5.5,215.8],[8.3,219],[8.8,224],[7.6,228.5],[4.6,231.9],[3.3,233.1],[3.3,234.1],[4.2,234.7],[7.6,234.7],[8.1,235.6],[7.6,236.4],[3.6,236.6],[1.6,237.2],[1.3,238.3],[1.9,240],[4.2,245],[7.2,251.5],
+    [8.2,254.9],[8.5,256.9],[8.46,259.2],[8,261.6],[6.5,262.8],[4,263.2],[0,263.3]];
   const lxS=mkShape(crSpline(mirrorHalf(lxH),true,0.35),7.5,0.2,true);
   both(s=>NEW(add('Thyroid cartilage',ST(sgn([[14.8,222.5],[15.6,235.5],[15.2,246.5]],s),1.3,2),0,(x,y,px,d)=>{cartilage(x,y,px,-d*1000)})));
   both(s=>NEW(add('Cricoid cartilage',EL(s*11.5,251.5,1.3,3.2,0,2),0,(x,y,px,d)=>{cartilage(x,y,px,-d*1000)})));
-  const lx=NEW(tubeOrg('Larynx',lxS,'gi',{arcs:[{l0:0,r:rVe},{l0:20.7,r:rVo},{l0:27.5,r:rIn}],cv:mkCurve(crSpline([[0,215],[0,238],[0,262]],false,1),14,0.4),blend:1.2,wob:0.5,
-    ext:6.7,tm:260,tsm:1300,tmp:4800,tad:300,sero:false,seed:946,join:[mkShape([-8.5,256.3,8.5,256.3,8.5,264,-8.5,264],2,0.25)]}));   // (it joins the lumen of the trachea just below it)
-  const lxEnv={sh:mkShape([-12.5,211,12.5,211,12.5,257,-12.5,257],2,0.5),ext:0};
-  tubeOrg('Trachea and bronchi',S.trachea,'resp',{under:[lxEnv],join:[lxS],muc:mucResp,tm:250,tsm:1500,tmp:0,tad:500,cut:14,mH:0.09,mE:0.46,axial:true,sero:false});
-  both(s=>add('Thyroid',SP(sgn([[12.2,252],[19,245],[28,251],[32.5,270],[29,290],[20,299],[13,292],[12,272]],s),2),0,thyroid));
-  both(s=>add('Parathyroid gland',EL(s*26,303.5,2.4,3.4,s*0.3,2),0,parathyroid));
+  const lx=NEW(tubeOrg('Larynx',lxS,'gi',{arcs:[{l0:0,r:rVe},{l0:32.2,r:rVn},{l0:36.4,r:rVo},{l0:45.4,r:rIn}],blend:1.2,wob:0.5,subW:true,
+    ext:3.2,tm:250,tsm:1800,tmp:0,tad:400,sero:false,seed:946,advF:true,mrgR:0}));
+  // The thyroarytenoid muscle fills the fold from the floor of the ventricle down to the cricoid and out to the thyroid cartilage; the part of it beside
+  // the ligament is the vocalis. Its fibres run from front to back, so here they are cut across. The wall of the larynx and the cartilages lie over its edges.
+  both(s=>NEW(add('Larynx',SP(sgn([[14.6,231.6],[14.9,236],[14.8,240],[14.3,244],[13.2,246.9],[11.3,248.6],[9,248.2],[6.6,245.5],[4.4,241.8],[2.6,239.2],[2.2,237.8],[4.5,237.3],[7.5,237],
+    [9.2,236.2],[8.9,234.4],[8.4,232.9],[10,231.5],[12.4,231.2]],s),1.5),0,(x,y,px,d)=>{
+    if(d>-0.2){gLab='Perimysium';fibro(x,y,px,0.5,605);return}
+    muscleX(x,y,px);if(abs(x)<5200){gOrg='Vocal fold';gLab='Vocalis muscle'}else gLab='Thyroarytenoid muscle';
+    if(px<70){voroB(x,y,1700,0.75,606);const w=line(vB,15,px)*det(px,24,70);if(w>0){if(w>0.5)gLab='Perimysium';oE=mix(oE,0.5,w);oH=mix(oH,0.05,w)}}})));   // fascicles
+  const tr=tubeOrg('Trachea and bronchi',S.trachea,'resp',{muc:mucResp,tm:250,tsm:1500,tmp:0,tad:500,ext:2.5,cut:14,mH:0.09,mE:0.46,axial:true,sero:false,mrgR:0});
+  lx.join=[S.trachea];tr.join=[lxS];lx.mrg=[tr];tr.mrg=[lx];
+  // Four parathyroid glands, two to each lobe of the thyroid: the upper beside the cricoid and the first rings of the trachea, the lower at the lower
+  // pole. Each lies half sunk in the surface of the lobe, inside the sheath of the gland but outside its capsule.
+  const ptS=s=>EL(s*13,262.6,1.45,2.7,0,2),ptI=s=>EL(s*22.5,298.4,1.5,2.7,s*0.7,2),ptSh=[[ptS(1),ptI(1)],[ptS(-1),ptI(-1)]];
+  both(s=>add('Thyroid',SP(sgn([[12.2,252],[19,245],[28,251],[32.5,270],[29,290],[20,299],[13,292],[12,272]],s),2),0,thyroid,{pt:ptSh[s>0?0:1]}));
+  both(s=>add('Superior parathyroid gland',ptSh[s>0?0:1][0],0,parathyroid));
+  both(s=>NEW(add('Inferior parathyroid gland',ptSh[s>0?0:1][1],0,parathyroid)));
   both(s=>add('Common carotid artery',ST(sgn([[40,232],[41,262],[39,289]],s),3.3,3,true),0,vessel,{w:1000,art:true}));
   both(s=>add('Internal jugular vein',ST(sgn([[52,236],[54,264],[51,289]],s),5.2,2,true),0,vessel,{w:450,art:false}));
   for(const o of ORG)if(o.fn===vessel)o.ext=o.w/1000;
@@ -149,11 +165,11 @@ function buildCoronal(){
   // The ascending colon ends below in the caecum, from whose inner side the appendix hangs: a narrow tube with a wall full of lymphoid follicles.
   const follSub=(x,y,px)=>{voroB(x,y,820,0.7,611);const r=vF,inr=cellInr(vI,vJ,820,0.7,611);tubeDepth(tbO,x-vDx,y-vDy,tbFA);   // lymphoid follicles in a submucosa: each as large as its own centre's place there allows
     const R=mn(inr-30,tdGm-tbTm-12,tbEnd-tdG-12);if(R<110||r>R||tdJ<3000)return false;follicle(x,y,px,r,R,R>170);return true};   // (none where the wall is merging with another tube's)
-  const apx=NEW(tubeOrg('Appendix',ST([[-116,826],[-106,834],[-97,846],[-94.5,860]],0.9,3.5,true),'gi',
+  const apx=NEW(tubeOrg('Appendix',ST([[-116,826],[-106,834],[-97,846],[-94.5,860]],0.9,7.5,true),'gi',
     {muc:mucColon,tm:420,tsm:950,tmp:550,tad:160,fA:0,cut:26,mH:0.16,mE:0.34,axial:true,seed:947,
      sub:follSub}));
   // The ileum opens into the medial wall where the caecum becomes the ascending colon; its wall carries Peyer's patches.
-  const ile=NEW(tubeOrg('Ileum',ST([[-91,814],[-100,809],[-108,805],[-114.5,803.5]],3.2,3.5,true),'gi',
+  const ile=NEW(tubeOrg('Ileum',ST([[-91,814],[-100,809],[-108,805],[-114.5,803.5]],3.2,7.5,true),'gi',
     {muc:mucSmall,tm:300,vil:680,tsm:750,tmp:600,tad:160,fA:450,fP:3000,cut:30,mH:0.175,mE:0.41,axial:true,seed:950,sub:follSub}));
   const asc=tubeOrg('Ascending colon',ST([[-124,716],[-125,760],[-123,800],[-122,823]],[10,10,10.3,11.5],4.5,true,true),'gi',Object.assign({join:[apx.sh,ile.sh]},colon));
   apx.join=[asc.sh];ile.join=[asc.sh];apx.mrg=[asc];ile.mrg=[asc];asc.mrg=[apx,ile];apx.ext=ile.ext=asc.ext=asc.ext+0.45;   // (their walls are drawn as one: see `mrg` in the tube)
