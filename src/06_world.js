@@ -38,11 +38,10 @@ function buildCoronal(){
   // the vocal folds almost meet. The free edge of each vocal fold, and a few millimetres of the surface above and below it, is covered by thin
   // squamous epithelium over Reinke's space and the vocal ligament; everywhere else the lining is respiratory, with glands. Regions are measured
   // along the wall, so each ends square to the surface. The muscle of the fold is a shape of its own, drawn under the wall (below).
-  const lxGl=(x,y,px,zs,t)=>{if(px>=40&&glands(x,y,px,0.5))return true;gLab='Lamina propria';fibro(x,y,px,0.45+0.05*sstep(0,200,zs)*sstep(t,t-200,zs),162);return true};   // (glands at higher power are the airway's own: `gl`)
   const reinke=(x,y,px)=>{gLab="Reinke's space";oE+=mix(0.4,0.2,sstep(0,1.6,arcD))+0.06*vnoise(x/60,y/60,602);cellsN(x,y,px,30,0.25,2.3,1.8,0.2,603)};   // (loose and pale; denser towards each end of the fold)
-  const rVe={name:'Larynx · vestibule',muc:mucResp,tm:250,tsm:2400,tmp:0,tad:400,cut:14,mH:0.09,mE:0.46,sub:lxGl,gl:true};
-  const rVn={name:'Larynx · ventricle',muc:mucResp,tm:250,tsm:900,tmp:0,tad:150,cut:14,mH:0.09,mE:0.46,sub:lxGl,gl:true};
-  const rIn={name:'Larynx · infraglottic',muc:mucResp,tm:250,tsm:1800,tmp:0,tad:400,cut:14,mH:0.09,mE:0.46,sub:lxGl,gl:true};
+  const rVe={name:'Larynx · vestibule',muc:mucResp,tm:250,tsm:2400,tmp:0,tad:400,cut:14,mH:0.09,mE:0.46,sub:airSub,gl:true};
+  const rVn={name:'Larynx · ventricle',muc:mucResp,tm:250,tsm:900,tmp:0,tad:150,cut:14,mH:0.09,mE:0.46,sub:airSub,gl:true};
+  const rIn={name:'Larynx · infraglottic',muc:mucResp,tm:250,tsm:1800,tmp:0,tad:400,cut:14,mH:0.09,mE:0.46,sub:airSub,gl:true};
   const rVo={name:'Vocal fold',muc:(t,gm,px,x,y)=>{if(gm<0){gLab='Lumen';return}if(!squamous(t,gm,px))reinke(x,y,px)},eK:0.42,eEnd:0.42,eTap:0.9,tm:150,tsm:1410,tmp:0,tad:0,cut:14,mH:0.25,mE:0.4,
     sub:(x,y,px,zs,t)=>{if(zs<t*mix(1,0.55,sstep(0,2.2,arcD)))reinke(x,y,px);else{gLab='Vocal ligament';fibro(x,y,px,0.78,604)}return true}};   // (the ligament thins to nothing at each end of the fold)
   const lxH=[[0,215],[5.5,215.8],[8.3,219],[8.8,224],[7.6,228.5],[4.6,231.9],[3.3,233.1],[3.3,234.1],[4.2,234.7],[7.6,234.7],[8.1,235.6],[7.6,236.4],[3.6,236.6],[1.6,237.2],[1.3,238.3],[1.9,240],[4.2,245],[7.2,251.5],

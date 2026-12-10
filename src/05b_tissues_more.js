@@ -171,7 +171,7 @@ function scrotalWall(x,y,px,dS,a){
 function parotid(x,y,px,d,o){
   const dep=-d*1000;
   if(dep<60){gLab='Capsule';fibroD(x,y,px,0.65,o,dep);return}
-  if(px<400){voroB(x,y,2400,0.85,402);if(vB<24){if(px<60){gLab='Interlobular septum';fibro(x,y,px,0.5,403);return}oE+=0.4;return}}
+  if(px<400){voroB(x,y,2400,0.85,402);if(vB<24){gLab='Interlobular septum';if(px<60){fibro(x,y,px,0.5,403);return}oE+=0.4;return}}
   gLab='Serous acini';
   // o.muc: the share of acini that are mucous (none in the parotid); o.fat: the share of the lobule that is fat cells. E0,H0: what they come to from far off
   const mf=o.muc||0,ff=o.fat===undefined?0.2:o.fat,E0=(0.59-0.5*mf+0.13*mf*mf)*(1-1.12*ff),H0=(0.375-0.27*mf)*(1-1.2*ff);
