@@ -38,7 +38,9 @@ function graaf(x,y,px,r,dx,dy){ // antral follicle, 2.5 mm
   const ox=dx-1830,oy=dy-720,ro=hyp(ox,oy);
   if(ro<62){gLab='Oocyte';oE+=0.46*(1+0.12*(vnoise(x/2,y/2,381)-0.5)*det(px,0.6,3));oH+=nucl(ox-10,oy+7,13.5,13,1,0,px,0.62,1);return}
   if(ro<73){gLab='Zona pellucida';oE+=1.0;return}
-  if(r>2170||ro<230+40*sin(5*atan2(oy,ox))){gLab=ro<280?'Cumulus oophorus':'Membrana granulosa';oE+=0.3;cellsN(x,y,px,7.6,0.9,2.5,1.9,0.25,382);return}
+  // the cumulus: an uneven mound of granulosa cells round the oocyte, joined to the wall of the follicle by a smooth shoulder
+  const ca=ro-(218+44*(vn1p((atan2(oy,ox)/TAU+0.5)*6,6,391)-0.5)),cb=2170-r,ch=c01(0.5+0.5*(cb-ca)/70);
+  if(mix(cb,ca,ch)-70*ch*(1-ch)<0){gLab=ro<280?'Cumulus oophorus':'Membrana granulosa';oE+=0.3;cellsN(x,y,px,7.6,0.9,2.5,1.9,0.25,382);return}
   gLab='Antrum (follicular fluid)';oE+=0.13+0.06*vnoise(x/70,y/70,383);
 }
 function luteum(x,y,px,r){
@@ -170,7 +172,11 @@ function parotid(x,y,px,d,o){
   const mf=o.muc||0,ff=o.fat===undefined?0.2:o.fat,E0=(0.59-0.5*mf+0.13*mf*mf)*(1-1.12*ff),H0=(0.375-0.27*mf)*(1-1.2*ff);
   if(px>160){oE+=E0;oH+=H0;return}
   const wl=det(px,40,160);
-  voroB(x,y,78,0.9,404);if(h2(vI,vJ,405)<ff&&vB>0.9){gLab='Fat cell';oE+=mix(E0,0.03,wl);oH+=mix(H0,0,wl);return}
+  voroB(x,y,78,0.9,404);
+  if(h2(vI,vJ,405)<ff&&vB>0.9){gLab='Fat cell';let e=0.03,h=0;   // a fat cell: empty but for its membrane and a nucleus flattened against it
+    if(px<12){e+=0.55*line(vB-1.7,0.6,px);
+      if(px<4){const ang=h2(vI,vJ,412)*TAU,da=abs(wrapA(atan2(vDy,vDx)-ang));h=1.9*aa((1-hyp((vB-3.4)/1.5,da*vF/6.5))*1.5,px)*det(px,2,4)}}
+    oE+=mix(E0,e,wl);oH+=mix(H0,h,wl);return}
   voroB(x,y,36,0.85,406);const b=vB,th=atan2(vDy,vDx),r=vF,sd=vI*11+vJ,dh=h2(vI,vJ,407),inr=cellInr(vI,vJ,36,0.85,406);let E,H;
   if(dh<0.07&&inr>13){gLab='Striated duct';const rl=inr*0.35;
     if(r<rl){E=0.03;H=0}else if(b>1){E=0.88*(px<0.8?1+0.07*sin(th*inr*2.2):1);H=0.05+mix(0.14,ringN(th,r,-r,-(rl+(inr-rl)*0.42),9,2.4,2.3,px,1.8,0.4,sd),det(px,1.5,5))}else{E=0.4;H=0.05}}

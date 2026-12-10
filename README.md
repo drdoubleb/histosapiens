@@ -2,7 +2,7 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes: a 1.75 m coronal section of the whole body, and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files: every pixel is computed in the browser at the moment you look at it. At 40× the coronal slide would be about 22 terapixels; the page is about 290 KB, or 110 KB compressed in transit.
+`index.html` is a virtual slide of a human body in two section planes: a 1.75 m coronal section of the whole body, and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files: every pixel is computed in the browser at the moment you look at it. At 40× the coronal slide would be about 22 terapixels; the page is about 300 KB, or 110 KB compressed in transit.
 
 It is a stylised teaching model, not a diagnostic reference.
 
@@ -34,18 +34,18 @@ The bar at the bottom names the tissue under the cursor (on a phone, at the cent
 - **Abdomen:** esophagus and gastroesophageal junction, stomach opening into a duodenal loop around the head of the pancreas, liver, gallbladder, spleen, adrenals, kidneys with ureters running down to the bladder, small intestine, colon with the caecum, the ileum opening into it and the appendix, aorta and vena cava with the renal vessels and the iliac and femoral vessels.
 - **Pelvis (female):** uterus, fallopian tubes, ovaries.
 - **Pelvis (male):** prostate, testes, epididymis, scrotum.
-- **Body wall and limbs:** skin, subcutaneous fat, skeletal muscle, bone and marrow, knee cartilage, sciatic nerves, inguinal lymph nodes.
+- **Body wall and limbs:** skin (thin skin easing into the thick skin of hand and foot), subcutaneous fat, skeletal muscle, bone and marrow (long bones with a thick-walled shaft round a marrow cavity and thin-shelled, spongy ends), knee cartilage, sciatic nerves, inguinal lymph nodes.
 
 **Midsagittal section**
 
 - **Head:** cerebrum with its named medial sulci (callosal, cingulate, parieto-occipital, calcarine with visual cortex), corpus callosum, septum pellucidum, fornix, thalamus, hypothalamus with the optic chiasm and mammillary body, pineal gland, midbrain with the colliculi and aqueduct, pons, medulla, the tent-shaped fourth ventricle, cerebellar vermis, pituitary gland in its sella above the sphenoid sinus, skull with a frontal sinus, nasal cavity with turbinates, hard palate, incisor teeth, tongue, sublingual gland, mandible.
 - **Neck:** pharynx, epiglottis, larynx and trachea, esophagus, thyroid isthmus, hyoid.
-- **Spine:** the atlas with the dens of the axis held against its anterior arch, then every vertebra from C2 to the coccyx, with endplates, intervertebral discs, ligaments and spinous processes; spinal cord with grey matter and central canal, dura, cauda equina.
+- **Spine:** the atlas with the dens of the axis held against its anterior arch, then every vertebra from C2 to the sacrum, with endplates, intervertebral discs, ligaments and spinous processes, the canal closing at the sacral hiatus above a tapering, four-segment coccyx; spinal cord with grey matter and central canal, dura, cauda equina.
 - **Chest:** sternum, heart, ascending aorta, aortic arch and descending aorta, diaphragm.
 - **Abdomen:** one continuous lumen from the mouth to the stomach, liver, pancreas, duodenum with Brunner glands, transverse colon, small intestine.
 - **Pelvis:** bladder opening into the urethra, pubic symphysis, rectum and anal canal with the external sphincter, puborectalis and levator ani.
 - **Pelvis (female):** uterus, a cervix with endocervical glands whose squamous-covered end stands in the vaginal vault, and vagina.
-- **Pelvis (male):** a bladder resting on the prostate, seminal vesicle, a rectum whose ampulla lies against them and turns back into the anal canal behind the apex of the prostate, a urethra continuous from the bladder through the prostate, its sphincter and the perineal membrane into the bulb of the penis and on into the shaft, bulbospongiosus muscle, perineal body, penis with corpus cavernosum and corpus spongiosum, scrotum with testis and epididymis.
+- **Pelvis (male):** a bladder resting on the prostate, seminal vesicle, a rectum whose ampulla lies against them and turns back into the anal canal behind the apex of the prostate, a urethra continuous from the bladder through the prostate, its sphincter and the perineal membrane into the bulb of the penis and on into the shaft, bulbospongiosus muscle, perineal body, penis with corpus cavernosum and corpus spongiosum, whose root lies inside the body (the spongiosum running on from the bulb round the urethra, the cavernosum ending in a rounded tip under the symphysis), scrotum with testis and epididymis.
 
 Two structures lie beside the midline and are drawn in projection, as an atlas plate would show them: the **eye** (cornea, lens, iris, ciliary body, retina, choroid, sclera, optic nerve) and, in female anatomy, the **breast** (lobules, ducts, stroma, fat).
 
@@ -66,7 +66,7 @@ Not yet built: heart valves in the sagittal section.
 ## How it works
 
 - **Anatomy** is a set of closed spline shapes in millimetres, one set per section plane. Each becomes a signed-distance grid that also stores arc length along the boundary, so layered organs (skin, gut, airway, vessels, brain cortex) can be drawn in "along the surface / depth below it" coordinates. The vertebral column is drawn in the same way along the curve of the spinal canal.
-- **Tissues** are functions of position and pixel size. Most are nested Voronoi tessellations (lobules, follicles, tubules, cells) plus noise. Each one fades its detail to a mean value as the pixel grows, which is what lets one function serve every magnification.
+- **Tissues** are functions of position and pixel size. Most are nested Voronoi tessellations (lobules, follicles, tubules, cells) plus noise. Each one fades its detail to a mean value as the pixel grows, which is what lets one function serve every magnification. That mean is the colour the detail averages to, measured rather than guessed: dark nuclei on a pale ground pass more light than the same stain spread evenly, so the mean is taken of the light, not of the stain.
 - **Edges between tissues** are decided per cell, not per pixel. Where two tissues meet, each cell, acinus, tubule or fat cell asks which side its own centre is on and is then drawn whole or not at all, so nothing is sliced by a layer line or a lobule's outline. A structure that sits beside a fixed boundary (a tubule against a glomerulus, an acinus against an islet) moulds to it instead: its lumen and nuclei shrink to fit what is left of the profile. Lobules and follicles have irregular outlines, and collagen is one continuous texture for the whole body, so neighbouring layers of stroma differ in density without a seam.
 - **Stroma** has no preferred axis. Fibre direction is set on a coarse grid and turns smoothly between its nodes, each node carrying its own wavy fibre texture, so bundles sweep and interweave. A fibroblast or smooth-muscle nucleus lies along the fibre that passes through its own centre. Capsules, fascia and adventitia run parallel to their surface instead, and the muscle of an elastic artery waves with its lamellae.
 - **Colour** is Beer–Lambert absorbance. Tissue functions deposit haematoxylin and eosin (plus red cells, carbon and brown pigment), and the stain amounts are converted to RGB at the end.

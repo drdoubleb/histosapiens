@@ -96,24 +96,26 @@ function buildCoronal(){
 
   // ---- skeleton ----
   const B=(name,sh,ct,red)=>add(name,sh,0,(x,y,px,d)=>{bone(x,y,px,-d,ct,red)});
+  // A long bone, from y0 to y1: in the shaft a thick shell of compact bone round a marrow cavity; towards each end the shell thins and the cavity fills with spongy bone.
+  const BL=(name,sh,ct,red,y0,y1)=>add(name,sh,0,(x,y,px,d)=>{const u=(y/1000-y0)/(y1-y0),m=sstep(0.1,0.3,u)*sstep(0.9,0.7,u);bone(x,y,px,-d,mix(mn(ct,1),ct,m),red,1-0.92*m)});
   const ribY=[332,358,384,410,436,462,488,514,540,566],ribX=[116,137,143,146,147,147,146.5,145.5,144,143];
   both(s=>{for(let i=0;i<10;i++)B('Rib',EL(s*ribX[i],ribY[i],4.3,7.5,0,2),0.9,0.85)});
   both(s=>B('Clavicle',ST(sgn([[30,297],[88,301],[150,312]],s),5.2,3),1.3,0.8));
-  both(s=>B('Humerus',mkShape(strokeP(sgn([[196,336],[200,356],[206,440],[213,540],[221,598]],s),[20,15,10.5,10.5,19]),7),3.4,0.25));
-  both(s=>B('Radius',ST(sgn([[240,622],[256,720],[268,790]],s),[7,6,8],4),2,0));
-  both(s=>B('Ulna',ST(sgn([[218,618],[234,720],[247,792]],s),[8,6,5.5],4),2,0));
+  both(s=>BL('Humerus',mkShape(strokeP(sgn([[196,336],[200,356],[206,440],[213,540],[221,598]],s),[20,15,10.5,10.5,19],0,true),7),3.4,0.25,316,617));
+  both(s=>BL('Radius',ST(sgn([[240,622],[256,720],[268,790]],s),[7,6,8],4),2,0,615,798));
+  both(s=>BL('Ulna',ST(sgn([[218,618],[234,720],[247,792]],s),[8,6,5.5],4),2,0,610,798));
   both(s=>B('Carpal bones',EL(s*262,813,16,10,0,3),0.7,0));
   both(s=>{for(let i=0;i<4;i++)B('Metacarpal and phalanges',ST(sgn([[250+i*8.5,829],[248.5+i*10.5,890],[247+i*12,944]],s),3.6,3),1,0)});
   both(s=>B('Ilium',ST(sgn([[146,812],[132,848],[110,876]],s),[5,7,10],4),1.5,0.85));
-  both(s=>B('Femur',mkShape(strokeP(sgn([[96,896],[110,904],[128,920],[128,952],[120,1050],[108,1160],[101,1215],[100,1232]],s),[21,13,15,15,13.5,14.5,26,33]),8),5,0.3));
+  both(s=>BL('Femur',mkShape(strokeP(sgn([[96,896],[110,904],[128,920],[128,952],[120,1050],[108,1160],[101,1215],[100,1232]],s),[21,13,15,15,13.5,14.5,26,33],0,true),8),5,0.3,875,1265));
   both(s=>add('Knee joint cartilage',EL(s*99,1267,30,4.2,0,2),0,(x,y,px,d)=>{cartilage(x,y,px,-d*1000)}));
-  both(s=>B('Tibia',mkShape(strokeP(sgn([[96,1298],[98,1340],[98,1450],[93,1600],[92,1622]],s),[29,17,13,13,17]),7),4.5,0.1));
-  both(s=>B('Fibula',ST(sgn([[131,1304],[124,1450],[113,1612]],s),[6,5.5,7],4),2,0));
+  both(s=>BL('Tibia',mkShape(strokeP(sgn([[96,1298],[97.5,1378],[98,1458],[95,1540],[92,1622]],s),[29,17,13,13,17],0,true),7),4.5,0.1,1269,1639));   // (control points evenly spaced: a short last span made the outline fold on itself)
+  both(s=>BL('Fibula',ST(sgn([[131,1304],[124,1450],[113,1612]],s),[6,5.5,7],4),2,0,1298,1619));
   both(s=>B('Tarsal bones',EL(s*94,1672,22,26,0,3),1,0));
 
   // ---- abdomen ----
   // The pancreas and duodenum lie in front of the kidneys and adrenals: the head of the pancreas in the curve of the duodenum, its tail towards the spleen.
-  add('Pancreas',mkShape(strokeP([[-27,710],[-25,700],[-6,701],[22,699],[50,695],[76,690]],[11,12,10,9,8,5.5]),2),0,pancreas);
+  add('Pancreas',mkShape(strokeP([[-25.5,705],[-6,701],[22,699],[50,695],[76,690]],[13,11.5,10,9,8,5.5],0,true),2),0,pancreas);   // (the head is one rounded end: a short hooked first span made the outline fold into a slit)
   const duo=NEW(tubeOrg('Duodenum',ST([[35,667],[12,672],[-16,676],[-38,681],[-45,696],[-44,716],[-36,729],[-10,732],[10,729],[22,718],[25,711]],4.5,4,true),'gi',
     {seed:941,muc:mucSmall,tm:300,tsm:900,vil:680,fA:1500,fP:6500,cut:30,mH:0.175,mE:0.41,sub:brunner,axial:true}));
   // the right kidney sits lower than the left, under the liver; each adrenal caps the upper pole of its kidney
@@ -134,7 +136,7 @@ function buildCoronal(){
     [-66,864,9.5,9,0],[-72,800,15,9,-0.25],[-30,802,10.5,9.5,0],[30,804,11,9,0.3],[60,826,10,9.5,0],[92,836,10,9,0],
     [-80,838,10,9,0],[-57,836,11,9.5,0.4],[-16,830,10,9,0],[16,834,11,9,0],[-44,862,10,8.5,0]];
   // pelvic organs that depend on sex (0 female, 1 male); four bowel loops give way to the uterus and adnexa
-  tubeOrg('Uterus',mkShape(crSpline([[-8.5,829],[0,828],[8.5,829],[2,840],[0.9,848],[-0.9,848],[-2,840]],true,0.4),15.5,0.25,true),'gi',{muc:mucEndo,tm:3600,tsm:0,tmp:10500,tad:300,cut:60,mH:0.2,mE:0.23,lace:'Myometrium',sex:0});
+  tubeOrg('Uterus',mkShape(crSpline([[-8.5,829],[0,828],[8.5,829],[2,840],[0.9,848],[-0.9,848],[-2,840]],true,0.4),15.5,0.25,true),'gi',{muc:mucEndo,tm:3600,tsm:0,tmp:10500,tad:300,cut:30,mH:0.2,mE:0.23,lace:'Myometrium',sex:0});
   both(s=>tubeOrg('Fallopian tube',ST(sgn([[20,821],[31,818],[40,826],[42,836]],s),1.1,3.5,true),'gi',{muc:mucTubal,tm:260,tsm:0,tmp:650,tad:200,fA:650,fP:700,cut:25,mH:0.14,mE:0.32,axial:true,sex:0}));
   add('Ovary',EL(-40,846,9.5,6.5,0.2,2),0,ovary,{cx:-40,cy:846,sg:-1,sex:0});add('Ovary',EL(42,844,9.5,6.5,-0.2,2),0,ovary,{cx:42,cy:844,sg:1,sex:0});
   add('Prostate',EL(0,906.5,17,10.5,0,2),0,prostate,{cx:0,cy:906.5,sex:1});

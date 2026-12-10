@@ -14,8 +14,8 @@ function spineTable(L){
   for(let i=1;i<=12;i++){const t=(i-1)/11;put('T'+i,16.5+7*t,4+2.2*t*t,18.5+12.5*t,27-4*t,0.3+0.65*sin(PI*t),7.5+3*t,7.6-0.6*sin(PI*t))}
   for(let i=1;i<=5;i++){const t=(i-1)/4;put('L'+i,25.5+3*t,i<5?8+2.5*t:10,32+3*t,26,0.15,13+4*t,7.8+0.4*t)}
   const sh=[28,24,20,18,16],sA=[30,26,22,18,14];
-  for(let i=1;i<=5;i++)put('S'+i,sh[i-1],i<5?1.2:2,sA[i-1],9,0.1,sh[i-1]*0.9,5.5-0.5*i,true);
-  put('Coccyx',26,0,9,0,0,0,2.5,true);
+  for(let i=1;i<=5;i++)put('S'+i,sh[i-1],i<5?1.2:2,sA[i-1],i<5?9:0,0.1,sh[i-1]*0.9,5.5-0.5*i,true);   // S5 has no arch: the canal opens there, at the sacral hiatus
+  put('Coccyx',26,0,12.4,0,0,0,2.5,true);
   const f=(L-1-C1H)/(s-C1H);
   for(let i=0;i<v.length;i++){const c=v[i];if(i>0){c.s0=C1H+(c.s0-C1H)*f;c.h*=f;c.hd*=f}
     c.disc=c.fused?'Sacrum and coccyx':c.name+'–'+v[i+1].name+' intervertebral disc';
@@ -23,7 +23,7 @@ function spineTable(L){
   const idx=new Uint8Array(Math.ceil(L*2)+4);let k=0;
   for(let i=0;i<idx.length;i++){const ss=i/2;while(k<v.length-1&&v[k+1].s0<=ss)k++;idx[i]=k}
   v[0].spMax=v[1].spMax;
-  return {v,idx,c1:C1H,at:ss=>v[idx[Math.max(0,Math.min(idx.length-1,(ss*2)|0))]]};
+  return {v,idx,c1:C1H,cs0:v[v.length-1].s0,at:ss=>v[idx[Math.max(0,Math.min(idx.length-1,(ss*2)|0))]]};
 }
 function buildSagittal(){
   ORG=[];seedOff=0;
@@ -183,8 +183,8 @@ function buildSagittal(){
   NEW(add('Levator ani',ST([[19.5,906],[27,909],[34,913.5]],[1.8,1.6,1.2],2),0,lev,{sex:0}));NEW(add('Levator ani',ST([[-7,907],[8,903.5],[22,905.5],[34,913]],[1.9,1.8,1.6,1.2],2),0,lev,{sex:1}));
   // Uterus and vagina. The uterine canal runs from the fundus down through the cervix, whose wall thins to a dome around the external os. That dome
   // stands in the vault of the vagina, which widens round it into the fornices; where the cervix faces the vagina it wears squamous epithelium.
-  const rCx={name:'Cervix',muc:mucEndocx,tm:2800,tsm:0,tmp:7000,tad:300,cut:60,mH:0.04,mE:0.48,wf:(x,y,px)=>{gLab='Cervical stroma';fibro(x,y,px,0.7,581)}};
-  const rUt={name:'Uterus',muc:mucEndo,tm:3600,tsm:0,tmp:10500,tad:300,cut:60,mH:0.2,mE:0.23,lace:'Myometrium'};
+  const rCx={name:'Cervix',muc:mucEndocx,tm:2800,tsm:0,tmp:7000,tad:300,cut:30,mH:0.04,mE:0.48,wf:(x,y,px)=>{gLab='Cervical stroma';fibro(x,y,px,0.7,581)}};
+  const rUt={name:'Uterus',muc:mucEndo,tm:3600,tsm:0,tmp:10500,tad:300,cut:30,mH:0.2,mE:0.23,lace:'Myometrium'};
   const utC=[[-8.1,883.5],[-8.5,881],[-9.6,874],[-11.5,864],[-25,852],[-44,846]],vgC=[[-24,945],[-21,925],[-14.5,900],[-10.9,888.6],[-7.9,879.1]];
   const vag=mkShape(strokeP(vgC,[1.4,1.4,1.4,1.4,1.4,1.4,1.4,1.4,1.6,3.6,8.8,11.9],0.5),4,0.3,true);
   tubeOrg('Uterus',mkShape(strokeP(utC,[0.6,0.7,0.8,0.9,0.9,0.9],0.5),15.5,0.3,true),'gi',
@@ -199,12 +199,18 @@ function buildSagittal(){
   const blS=EL(-46,880,14,10,0,7,true),blM=EL(-44,869,15,10.5,0.25,7,true),uM={muc:mucUro,cut:20,mH:0.05,mE:0.48};
   const rPro=Object.assign({name:'Prostatic urethra',tm:260,tsm:0,tmp:0,tad:0},uM),rSpo=Object.assign({name:'Spongy urethra',tm:260,tsm:0,tmp:0,tad:0},uM);
   const rMem=Object.assign({name:'Membranous urethra',tm:260,tsm:0,tmp:1500,tad:0,wf:(x,y,px)=>{muscle(x,y,px,0.3,0.95);gLab='External urethral sphincter'}},uM);
-  const umC=[[-35.5,877.5],[-36.5,884],[-40,892],[-44.5,900],[-48,906],[-49.6,910.5],[-50.4,914.5],[-52.5,916.5],[-55.5,914.8],[-59,912.3],[-62,909.5],[-63.8,906.7],[-67.1,910.4],[-70.4,914.2]];
+  // The shaft of the penis is a part joined to the outline, drawn along the course `pen`. Its root lies inside the body: there the corpus spongiosum runs on
+  // from the bulb round the urethra, and the corpus cavernosum ends in a rounded tip under the pubic symphysis, where its two crura part to either side.
+  const pen=[[-68,903],[-84,921],[-95,950],[-96,985]],penCv=mkCurve(crSpline(pen,false,1),20,0.5);
+  // (the last three points of the urethra's course lie on the axis of the corpus spongiosum of the shaft, 5.6 mm behind `pen`, so the two meet in line)
+  const umC=[[-35.5,877.5],[-36.5,884],[-40,892],[-44.5,900],[-48,906],[-49.6,910.5],[-50.4,914.5],[-52.5,916.5],[-55.5,914.8],[-59,912.3],[-62,909.5],curvePt(penCv,0.3,5.6),curvePt(penCv,5,5.6),curvePt(penCv,10.6,5.6)];
   const urM=NEW(tubeOrg('Urethra',mkShape(strokeP(umC,[0.75,0.7,0.7,0.65,0.6,0.55,0.5,0.5],0.4),3,0.2,true),'uro',{arcs:[{l0:0,r:rPro},{l0:31.5,r:rMem},{l0:40,r:rSpo}],cv:mkCurve(crSpline(umC,false,0.4),5,0.25),blend:2.5,wob:0.01,
     ext:1.8,tm:260,tsm:0,tmp:1500,tad:0,sero:false,join:[blM],seed:944,sex:1}));
   NEW(add('Perineal membrane',ST([[-62.5,906],[-41,916.1],[-22,925]],0.45,2),0,(x,y,px)=>{gLab='Dense connective tissue';fibro(x,y,px,0.85,576)},{sex:1}));
   const bulb=mkShape(strokeP([[-27,929.6],[-35,926.6],[-44,921.8],[-52,916.5],[-58.5,912.3],[-62.5,908.5]],[6.4,7.3,6.3,5,3.8,3],0.5),3,0.25);
-  NEW(add('Bulb of penis',bulb,0,(x,y,px,d)=>{if(d>-0.35){gLab='Tunica albuginea';fibro(x,y,px,0.8,575);return}cavernous(x,y,px,'Corpus spongiosum')},{sex:1,any:true}));
+  const inSpong=(x,y)=>curveAt(penCv,x/1000,y/1000)&&cvS>0.2&&abs(cvN-5.6)<3;   // inside the corpus spongiosum of the shaft, which the bulb opens into
+  NEW(add('Bulb of penis',bulb,0,(x,y,px,d)=>{if(d>-0.35&&!inSpong(x,y)){gLab='Tunica albuginea';fibro(x,y,px,0.8,575);return}cavernous(x,y,px,'Corpus spongiosum')},{sex:1,any:true}));
+  add('Root of penis',SP([[-76.35,895.85],[-60.29,910.12],[-72.11,923.42],[-88.17,909.15]],0.5),0,(x,y,px)=>penisBody(x,y,px,{cv:penCv,root:true}),{sex:1});
   const bsm=NEW(add('Bulbospongiosus muscle',bulb,1.8,(x,y,px)=>{muscleX(x,y,px)},{sex:1,any:true}));
   const pbO=NEW(add('Perineal body',EL(-15.5,929.5,4.2,5.5,0.3,2),0,(x,y,px)=>{fibMus(x,y,px,1.02-0.6*vnoise(x/150,y/150,577)-0.4*vnoise(x/61+7,y/61+3,578),0.7)},{sex:1}));
   easM.under=[bsm,pbO];
@@ -228,10 +234,9 @@ function buildSagittal(){
   add('Peritoneal cavity',SP([[-76,500],[-30,518],[-8,552],[0,600],[-12,650],[-22,740],[-6,790],[10,806],[24,850],[26,885],[8,912],[-30,926],[-64,908],[-80,870],[-84,800],[-84,640],[-86,560]],2),0,fatFill);
 
   // ---- parts joined to the outline ----
-  const pen=[[-68,903],[-84,921],[-95,950],[-96,985]];
   return finishPlane({name:'Sagittal',body,ORG,wall:sagWall,apps:[
     {sh:SP([[-66,372],[-88,380],[-112,402],[-126,430],[-130,444],[-123,458],[-104,470],[-84,474],[-76,440],[-70,400]],6,true,0.6),sex:0,wall:breastWall},
-    {sh:mkShape(strokeP(pen,[12,12.5,13,13.5],1),6,0.5,true),sex:1,wall:penisWall,cv:mkCurve(crSpline(pen,false,1),20,0.5)},
+    {sh:mkShape(strokeP(pen,[12,12.5,13,13.5],1),6,0.5,true),sex:1,wall:penisWall,cv:penCv},
     {sh:SP([[-58,915],[-45,917],[-35,935],[-34,960],[-43,978],[-57,981],[-69,967],[-71,941],[-66,923]],6,true,0.5),sex:1,wall:scrotalWall}],
     // the male perineum is fuller than the female: the bulb of the penis lies under its skin
     more:[{sh:SP([[-62,921],[-54,929],[-46,935.5],[-37,941],[-27,945],[-17,946.5],[-8,945.6],[0,944.2],[7,942.6],[13,941.3],[19,939.5],[23,932],[8,925],[-20,918],[-45,912],[-60,912],[-66,916]],6,false,0.5),sex:1}]});
