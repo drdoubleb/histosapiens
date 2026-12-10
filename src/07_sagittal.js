@@ -47,16 +47,60 @@ function buildSagittal(){
     [-15.5,145],[-14.5,175],[-14.5,205],[-13.5,232],[-11.5,250],                                                  // posterior pharyngeal wall
     [-10.9,262],[-8.9,300],[-5.3,350],[-2.8,400],[-3.3,450],[-5.8,500],[-11.8,540],[-18.8,562],[-21.5,572],       // oesophagus, posterior wall
     [-21.5,580],[-24,600],[-28,622],[-34,640],[-48,648],[-62,642],[-72,626],[-72,606],[-62,594],[-46,588],[-33,584],[-27.5,577], // stomach
-    [-26.5,569],[-23.2,562],[-16.2,540],[-10.2,500],[-7.7,450],[-7.2,400],[-9.7,350],[-13.3,300],[-15.3,262],     // oesophagus, anterior wall
-    [-17,250],[-20,242],[-24.5,236],[-26.5,226],[-26,208],[-26,190],[-29.5,177],[-35,170.5],[-45,165.5],[-60,160.5],[-76,164],[-84,169.5]];
+    [-26.5,569],[-23.2,562],[-16.2,540],[-10.2,500],[-7.7,450],[-7.2,400],[-9.7,350],[-13.3,300],[-14.46,278],[-14.9,270.5],[-15.03,267.3],   // oesophagus, anterior wall, up to the cricoid
+    // From here to the base of the tongue the front of the pharynx is the larynx's (below): this outline runs free in the lumen, clear of its walls,
+    // behind the cricoid, over the arytenoids and above the epiglottis, and takes up the wall again on the tongue.
+    [-14.85,264.6],[-14.45,261],[-14.6,256.5],[-14.85,252],[-15.05,248],[-15.45,244.8],[-16.2,240],[-17,236],[-17.9,230],[-18.5,222],[-18.7,215],[-19.6,210.5],[-22.5,207.3],[-25.4,206.6],[-26.85,205.5],
+    [-27.17,203.5],[-26.87,201.2],[-26.3,196],[-26,190],[-29.5,177],[-35,170.5],[-45,165.5],[-60,160.5],[-76,164],[-84,169.5]];
   const tractMix=(X,Y,r)=>{ // weight of the neighbouring region's wall thickness and folds, so the regions meet without a step
     if(r===rSto){rgQ=rEso;return 0.5*(1-sstep(576,583,Y))}
-    if(r===rEso){if(Y>569){rgQ=rSto;return 0.5*sstep(569,576,Y)}if(Y<257){rgQ=rPhar;return 0.5*(1-sstep(250,257,Y))}return 0}
-    if(r===rPhar&&Y>243){rgQ=rEso;return 0.5*sstep(243,250,Y)}
+    if(r===rEso){if(Y>569){rgQ=rSto;return 0.5*sstep(569,576,Y)}if(Y<285){rgQ=rPhar;return 0.5*(1-sstep(278,285,Y))}return 0}
+    if(r===rPhar&&Y>271){rgQ=rEso;return 0.5*sstep(271,278,Y)}
     return 0};
-  tubeOrg('Digestive tract',mkShape(crSpline(tract,true,1),6.5,0.55,true),'gi',{regMix:tractMix,reg:(X,Y)=>Y>576?rSto:Y>250?rEso:X<-33&&Y>152?rOral:rPhar,
+  const gut=tubeOrg('Digestive tract',mkShape(crSpline(tract,true,1),6.5,0.55,true),'gi',{regMix:tractMix,reg:(X,Y)=>Y>576?rSto:Y>278?rEso:X<-33&&Y>152?rOral:rPhar,   // (the oesophagus begins at the lower border of the cricoid)
     ext:4.8,fA:1,fP:7000,tm:600,tsm:500,tmp:0,tad:0});
-  tubeOrg('Larynx and trachea',ST([[-25.5,246],[-27.5,262],[-26.5,300],[-23,350],[-20,388]],[3.5,6.5,8,8,7],4,true),'resp',{muc:mucResp,tm:250,tsm:1500,tmp:0,tad:500,cut:14,mH:0.09,mE:0.46,axial:true,sero:false});
+  gut.fN=178;gut.fP=7019.452236407868;   // (the folds of the oesophagus and stomach keep the spacing they had before the outline was redrawn in the neck)
+  // Larynx and trachea, cut in the midline. One outline carries every wall the airway shares with the pharynx: from the base of the tongue down into the
+  // vallecula, up the front of the epiglottis, over its tip and down its back into the vestibule; down the front wall past the anterior commissure
+  // (where the two vocal folds meet: a midline cut passes between the folds themselves), the cricoid arch and the rings of the trachea; then up the
+  // back wall, where the trachea has no cartilage but the trachealis muscle, past the lamina of the cricoid and over the arytenoids, and down behind the
+  // cricoid as the front wall of the laryngopharynx. Between those two ends it runs free in the lumen of the pharynx. Regions are told off along the wall.
+  const epiC=[[-21.3,215.5],[-22.8,220],[-25,225.5],[-27.8,231],[-31,236.5],[-34.5,241.5],[-37.3,245.6],[-38.6,247.5]];   // the leaf of the epiglottis, tip to stalk
+  const airO=[[-15.45,345],[-14.6,358],[-13.9,370],[-13.35,380],[-13,388],[-13.94,391.5],[-16.5,394.06],[-20,395],[-23.5,394.06],[-26.06,391.5],[-27,388],            // trachea: back wall down, round its end
+    [-27.8,380],[-28.9,370],[-30.1,358],[-31.4,345],[-32.5,332],[-33.4,320],[-34.1,309],[-34.45,300],[-34.5,293],[-34.5,287],[-34.45,282],[-34.4,277.5],[-34.4,273],  // and up its front wall
+    [-34.45,269],[-34.65,265.2],[-35.05,261.8],[-35.55,258.8],[-35.85,256.4],[-35.5,254.5],[-35.35,253.2],[-36,251.7],[-36.4,250.5],[-35.9,249.2],[-35.4,248],        // infraglottic wall, anterior commissure, vestibular folds
+    [-34.95,246.6],[-34.2,244.6],[-33.11,242.47],[-29.66,237.36],[-26.39,231.77],[-23.54,226.16],[-21.48,220.48],[-20.11,215.9],[-20.9,214.3],[-22.49,215.1],         // tubercle and back of the epiglottis, its tip
+    [-24.02,219.56],[-26.37,224.89],[-28.25,228.55],[-29.55,229.95],[-30.7,227.9],[-30.9,223.5],[-29.9,217.5],[-28.6,211.5],[-27.6,206.3],[-27.17,203.5],             // its front, the vallecula, the base of the tongue
+    [-26.62,201.2],[-25.6,199.4],[-23.5,198.6],[-20.5,199.6],[-17.9,202.4],[-16.4,207],[-15.9,214],[-15.7,222],[-15.2,230],[-14.2,238],[-13.4,246],[-12.9,254],[-12.6,261],[-12.7,266],[-13.3,269.4],[-14.2,270.3],[-14.6,269.3],   // (free in the pharynx)
+    [-15.03,267.3],[-15.35,262],[-15.6,257],[-15.85,252],[-16.05,248],[-16.5,244.8],[-17.25,243.65],[-18.15,243.45],[-19.05,243.75],[-19.75,245],                      // behind the cricoid, over the arytenoids
+    [-20.3,248],[-20.55,252],[-20.6,256],[-20.4,262],[-20,270],[-19.7,278],[-19.3,286],[-18.9,293],[-18.55,300],[-17.8,312],[-16.9,325],[-16.1,336]];                  // back wall of larynx and trachea
+  const airS=mkShape(crSpline(airO,true,0.4),4,0.25,true),at=(x,y)=>sarc(airS,x,y);   // (at: how far round the outline a point of the wall lies)
+  const rs={muc:mucResp,cut:14,mH:0.09,mE:0.46,gl:true,sub:airSub};
+  // Squamous lining: as in the pharynx, but towards a stretch of respiratory lining its cellular lamina propria eases into the fibrous one of the airway.
+  const sq={muc:(t,gm,px,x,y)=>{if(gm<0){gLab='Lumen';return}if(squamous(t,gm,px))return;gLab='Lamina propria';
+    const w=sstep(0,2,arcD);if(w<1){const e=oE,h=oH;fibro(x,y,px,0.45,151);oE=e+(oE-e)*(1-w);oH=h+(oH-h)*(1-w)}if(w>0){const e=oE,h=oH;lamina(x,y,px);oE=e+(oE-e)*w;oH=h+(oH-h)*w}},cut:30,mH:0.21,mE:0.38,tmp:0,tad:0};
+  const rTrP=Object.assign({name:'Trachea',tm:250,tsm:700,tmp:600,tad:500,wf:(x,y,px)=>{smusX(x,y,px);gLab='Trachealis muscle'}},rs);
+  const rTrA=Object.assign({name:'Trachea',tm:250,tsm:1500,tmp:0,tad:500,ring:true},rs);
+  const rInf=Object.assign({name:'Larynx · infraglottic',tm:250,tsm:1100,tmp:0,tad:250},rs);
+  const rCom=Object.assign({},sq,{name:'Larynx · anterior commissure',eK:0.42,eEnd:0.45,eTap:1,tm:150,tsm:700,tad:0,cut:14,mH:0.25,mE:0.4});
+  const rVes=Object.assign({name:'Larynx · vestibule',tm:250,tsm:1100,tmp:0,tad:250},rs);
+  const rEpL=Object.assign({name:'Epiglottis',tm:250,tsm:550,tmp:0,tad:0},rs);
+  const rEpS=Object.assign({},sq,{name:'Epiglottis',eK:0.6,eEnd:0.4,eTap:1,tm:300,tsm:500});
+  const rVal=Object.assign({},sq,{name:'Vallecula',eK:1,eEnd:0.24,eTap:2.5,tm:600,tsm:500});
+  const rHyp=Object.assign({},sq,{name:'Laryngopharynx',eK:1,eEnd:0.2,eTap:2,tm:600,tsm:500});
+  const rPo=Object.assign({name:'Larynx · posterior wall',tm:250,tsm:600,tmp:0,tad:0},rs);
+  const air=tubeOrg('Larynx and trachea',airS,'gi',{arcFull:true,blend:1.2,wob:0.3,subW:true,advF:true,sero:false,ext:2.4,tm:600,tsm:500,tmp:0,tad:0,lumN:(X,Y)=>Y>278.3?'Trachea':Y>243.5||X<-21.5&&Y>222?'Larynx':'Pharynx',
+    arcs:[{l0:0,r:rTrP},{l0:at(-20,395),r:rTrA},{l0:at(-34.4,278.3),r:rInf},{l0:at(-35.8,255.8),r:rCom},{l0:at(-35.7,252.3),r:rVes},{l0:at(-33.6,243.4),r:rEpL},{l0:at(-25.4,229.9),r:rEpS},
+      {l0:at(-29.55,229.95),r:rVal},{l0:at(-20.5,199.6),r:rHyp},{l0:at(-20.38,248.6),r:rPo},{l0:at(-19.7,278.3),r:rTrP}]});
+  air.cS=at(-34.4,278.3)*1000;   // (the rings are counted from the cricoid, so a gap, not a ring, lies under its lower border)
+  // The vestibular and vocal folds lie to either side of this plane. They are shown as they would be seen on the wall beyond it: two pale bands across
+  // the cavity, from the commissure in front to the arytenoid behind, with the slit of the ventricle between them. (They go first, to be drawn in the lumen.)
+  const beyond=(n,pts,R)=>{const g=NEW(add('Larynx',ST(pts,R,1.2),0,(x,y,px,d)=>{if(sdf(airS,x/1000,y/1000)>-0.05)return false;gLab=n;oE+=0.1*sstep(0,-0.45,d)}));ORG.splice(ORG.indexOf(g),1);ORG.unshift(g)};
+  beyond('Vestibular fold (on the wall beyond the section)',[[-35.3,248.1],[-28.5,247.5],[-21.5,247.2]],[1.4,1.9,1.8]);
+  beyond('Vocal fold (on the wall beyond the section)',[[-35.4,253.5],[-28.5,253.7],[-21.3,254]],[1.3,2,2.2]);
+  // The two lumens are one where they overlap, and each stretch of shared wall belongs to the nearer (see `mrg` in the tube): only in the neck, since
+  // lower down trachea and oesophagus run side by side.
+  gut.mrg=[air];air.mrg=[gut];gut.join=[airS];air.join=[gut.sh];gut.mrgR=air.mrgR=0;gut.mrgW=air.mrgW=0;gut.mrgB=air.mrgB=[-36000,194000,-8000,272000];
   add('Inferior turbinate',EL(-67,142.5,15,2.4,0.03,2.5,true),0,turbinate);
   add('Middle turbinate',EL(-62,136.3,12,2,0.05,2.5,true),0,turbinate);
   tubeOrg('Nasal cavity',SP([[-97,149],[-93,137],[-85,131.5],[-66,132.5],[-50,128],[-41,123.5],[-37,126],[-36.5,141],[-45,147],[-70,149]],2,true),'gi',{muc:mucResp,tm:250,tsm:500,tmp:0,tad:0,cut:14,mH:0.09,mE:0.46});
@@ -67,12 +111,30 @@ function buildSagittal(){
   const toothAt=(name,poly,ex,ey,ax,ay,crown)=>{const L=hyp(ax-ex,ay-ey);add(name,mkShape(crSpline(poly,true,0.5),1,0.12),0.25,tooth,{x0:ex,y0:ey,ux:(ax-ex)/L,uy:(ay-ey)/L,L,crown})};
   toothAt('Upper central incisor',[[-86.5,152],[-89.5,157],[-93,163.5],[-93.5,169.5],[-92,172.8],[-90,170],[-88.5,164],[-86.3,158],[-85.2,153]],-92.2,172.3,-86,152,9.5);
   toothAt('Lower central incisor',[[-91,173.6],[-93,177],[-92.5,184],[-90.3,191],[-88,197.5],[-86.8,196.5],[-87.8,189.5],[-88.6,181.5],[-89.6,175.2]],-91.3,174,-87.4,197,9);
-  add('Epiglottis',ST([[-30,241],[-29.7,229],[-29.2,217]],1.1,1),0,(x,y,px,d)=>{cartilage(x,y,px,-d*1000);if(gLab==='Hyaline cartilage')gLab='Elastic cartilage'});
-  C('Thyroid cartilage',ST([[-39,245],[-40.5,258]],1.6,1));
-  C('Cricoid cartilage',EL(-38,267,1.8,3.2,0,1));
+  // The skeleton of the larynx in the midline, and what fills it. In front: the leaf of the epiglottis on its stalk, the hyoid, the thyroid cartilage at its
+  // angle, the arch of the cricoid, and the membranes between them, with the pad of fat that lies in front of the epiglottis. Behind: the tall lamina of the
+  // cricoid, and above it the muscle that runs from one arytenoid to the other, here cut across.
+  const lig=(n,pts,R,a)=>NEW(add('Larynx',ST(pts,R,1,true),0,(x,y,px,d,o)=>{gLab=n;fibroD(x,y,px,a||0.78,o,-d*1000)}));
+  add('Epiglottis',mkShape(strokeP(epiC,[0.55,0.8,0.95,1,1,0.95,0.75,0.5],0.5),1,0.12),0,(x,y,px,d)=>{cartilage(x,y,px,-d*1000);if(gLab==='Hyaline cartilage')gLab='Elastic cartilage'});
+  C('Thyroid cartilage',mkShape(strokeP([[-41.4,244.2],[-40.6,250],[-39.9,255.5],[-39.3,260.3]],[1.2,1.35,1.35,1.2],0.6),1,0.12));
+  C('Cricoid cartilage',EL(-36.8,273.2,1.45,3.6,0,1));
   B('Hyoid bone',EL(-38,237,4,2.8,0,1.5),0.7,0.3);
-  add('Thyroid (isthmus)',EL(-39.3,288,2.3,8,0.05,2),0,thyroid);
-
+  add('Thyroid (isthmus)',EL(-39.3,289.5,2.3,6.5,0.05,2),0,thyroid);   // over the second to fourth rings
+  NEW(C('Cricoid cartilage',mkShape(strokeP([[-18.2,257.3],[-18,264],[-17.6,271],[-17.3,277]],[1.6,1.65,1.65,1.2],0.6),1,0.12)));
+  NEW(add('Larynx',mkShape(strokeP([[-18.2,246.3],[-18.25,251],[-18.3,256.2]],[1,1.55,1.65],0.5),1,0.12),0,(x,y,px,d)=>{
+    if(d>-0.12){gLab='Perimysium';fibro(x,y,px,0.5,605);return}muscleX(x,y,px);gLab='Transverse arytenoid muscle'}));
+  lig('Hyoepiglottic ligament',[[-35.2,235.3],[-32.5,233.7],[-30.1,232.6]],0.45);
+  lig('Thyrohyoid membrane',[[-39.6,239.7],[-40.6,241.4],[-41.5,243.1]],0.4);
+  lig('Cricothyroid ligament',[[-39.2,261.3],[-38.1,265.5],[-37,269.8]],0.5);
+  lig('Anterior commissure tendon',[[-36.2,253.7],[-37.5,253.9],[-38.9,254.2]],[0.95,0.7,0.6],0.62);   // where the two vocal ligaments reach the cartilage
+  lig('Thyroepiglottic ligament',[[-38.3,247.2],[-39.05,248.3],[-39.7,249.3]],0.38);
+  NEW(add('Larynx',SP([[-29.9,232.2],[-33.5,233.3],[-36,236],[-38.5,240],[-41,242],[-41.2,246],[-40.3,249.6],[-38.9,249.8],[-36.8,247.4],[-34.4,244],[-31.8,240],[-29.4,236],[-28.4,233.3]],1),0,
+    (x,y,px)=>{fatLob(x,y,px);if(gLab==='Adipose tissue')gLab='Pre-epiglottic fat'}));
+  // (whatever of the larynx is none of these is loose connective tissue, which also runs on down between trachea and oesophagus)
+  const loose=(x,y,px)=>{gLab='Loose connective tissue';fibro(x,y,px,0.42,613)};
+  NEW(add('Larynx',SP([[-42.8,243],[-42.3,250],[-41.6,256],[-40.8,261.6],[-39.2,265.5],[-38.5,269.5],[-38.5,274],[-38.3,277.4],[-36.9,279.4],[-33,280.6],[-27,281],[-21,280.8],[-17.6,280.6],[-14.5,279.4],[-13,273],[-12.8,262],[-13.2,248],[-14.2,238],
+    [-17,228],[-20,226.5],[-25.6,229.3],[-29.6,229.6],[-31.6,232],[-34.2,232.9],[-36.3,234.2],[-39.5,235.2],[-42.2,236.6],[-42.6,240]],1),0,loose));
+  NEW(add('Trachea',ST([[-17.55,278],[-16.35,300],[-14.95,325],[-13.2,345],[-11.9,365],[-10.9,382]],0.55,1),0,loose));
   // ---- brain ----
   add('Pituitary gland',EL(-13.5,111.8,5,3.6,0,2),0,pituitary,{cx:-13.5,cy:111.8});   // in its sella in the sphenoid, in front of the brainstem
   pitFX=-10300;pitFY=97500;

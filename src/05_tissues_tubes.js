@@ -134,27 +134,30 @@ function mrgFoot(o,J,R,X,Y){const e=0.02;
 function tube(x,y,px,d,o){
   esoK=1;tSc=1;
   let g=d*1000,jt=1;   // jt: 1 away from any junction with another tube, falling to 0 on the line where the two walls meet
-  let tm=o.tm,tsm=o.tsm,tmp=o.tmp,tad=o.tad,fA=o.fA,muc=o.muc,cut=o.cut,mH=o.mH,mE=o.mE,vil=o.vil,lace=o.lace,nm=o.name,sub=o.sub,wf=null,gl=o.kind==='resp';
+  let tm=o.tm,tsm=o.tsm,tmp=o.tmp,tad=o.tad,fA=o.fA,muc=o.muc,cut=o.cut,mH=o.mH,mE=o.mE,vil=o.vil,lace=o.lace,nm=o.name,sub=o.sub,wf=null,rg=o.kind==='resp',gl=rg;   // (rg: cartilage rings in the wall; gl: glands)
   if(o.reg){const r=o.reg(x/1000,y/1000);tm=r.tm;tsm=r.tsm;tmp=r.tmp;tad=r.tad;fA=r.fA||0;muc=r.muc;cut=r.cut||30;mH=r.mH;mE=r.mE;vil=r.vil||0;lace=r.lace;nm=r.name;sub=r.sub;wf=r.wf;
     if(o.regMix){const w=o.regMix(x/1000,y/1000,r);if(w>0){const q=rgQ;tm=mix(tm,q.tm,w);tsm=mix(tsm,q.tsm,w);tmp=mix(tmp,q.tmp,w);tad=mix(tad,q.tad,w);fA=mix(fA,q.fA||0,w)}}} // wall and folds ease from one region into the next
   else if(o.arcs){ // Regions along a stroked shape, by distance (mm) from its start. With a course given (o.cv) the distance is measured along the
     // lumen's axis, so both walls change at the same level. Wall thickness and folds ease across each boundary; the muscle coat changes along
     // an uneven line, so that the bundles of one region interleave with the next instead of ending at a straight cut.
-    let l;if(o.cv){curveAt(o.cv,x/1000,y/1000);l=cvS}else{const sa=sarc(o.sh,x/1000,y/1000);l=mn(sa,o.sh.L-sa)}
+    let l;if(o.cv){curveAt(o.cv,x/1000,y/1000);l=cvS}else{const sa=sarc(o.sh,x/1000,y/1000);l=o.arcFull?sa:mn(sa,o.sh.L-sa)}   // (o.arcFull: the outline is not symmetrical, so its regions are told off all the way round it)
     const A=o.arcs,bw=o.blend||4;let i=0;while(i<A.length-1&&l>=A[i+1].l0)i++;
     const r=A[i].r;tm=r.tm;tsm=r.tsm;tmp=r.tmp;tad=r.tad;fA=r.fA||0;muc=r.muc;cut=r.cut||30;mH=r.mH;mE=r.mE;vil=0;nm=r.name;sub=r.sub;
     const lc=l+(o.wob||2.6)*(0.85*vnoise(x/640,y/640,169)+0.15*vnoise(x/230,y/230,170)-0.5);let ic=0;while(ic<A.length-1&&lc>=A[ic+1].l0)ic++;lace=A[ic].r.lace;wf=A[ic].r.wf;
-    const rc=o.subW?A[ic].r:r;if(o.subW){muc=rc.muc;sub=rc.sub;nm=rc.name;gl=!!rc.gl}   // (o.subW: the lining, and what lies under it, change along the same uneven line as the muscle)
+    const rc=o.subW?A[ic].r:r;if(o.subW){muc=rc.muc;sub=rc.sub;nm=rc.name;gl=!!rc.gl;rg=!!rc.ring}   // (o.subW: the lining, and what lies under it, change along the same uneven line as the muscle)
     const dn=i<A.length-1?A[i+1].l0-l:1e9,dp=i>0?l-A[i].l0:1e9,j=dn<bw?i+1:dp<bw?i-1:-1;
-    if(j>=0){const q=A[j].r,w=0.5*sstep(bw,0,j>i?dn:dp);tm=mix(tm,q.tm,w);tsm=mix(tsm,q.tsm,w);tmp=mix(tmp,q.tmp,w);tad=mix(tad,q.tad,w);fA=mix(fA,q.fA||0,w);mH=mix(mH,q.mH,w);mE=mix(mE,q.mE,w)}
+    if(j>=0){const q=A[j].r,w=0.5*sstep(bw,0,j>i?dn:dp);tm=mix(tm,q.tm,w);tsm=mix(tsm,q.tsm,w);tmp=mix(tmp,q.tmp,w);tad=mix(tad,q.tad,w);fA=mix(fA,q.fA||0,w);mH=mix(mH,q.mH,w);mE=mix(mE,q.mE,w);
+      if(!rc.tmp&&!wf&&!lace){lace=q.lace;wf=q.wf}}   // (a region with no muscle of its own: what tapers into it is its neighbour's)
+    if(o.lumN&&g<-1200)nm=o.lumN(x/1000,y/1000);   // (out in the lumen, clear of any wall, the tube's own name for that level)
     arcD=mn(dn,dp);if(rc.eK)esoK=rc.eK*mix(rc.eEnd||1,1,sstep(0,rc.eTap||1,arcD));   // a squamous lining of its own thickness, thinning to meet the epithelium of the regions either side
     if(o.taper){const k=o.taper(l);tm*=k;tsm*=k;tmp*=k;tad*=k}}   // a wall that thins to nothing at an open end (the dome of the cervix)
   let mj=null,mR=0,jd=0,fAd=0;   // (fAd: how fast the height of the folds is changing along the wall, um per um)
-  if(o.mrg){ // A tube that opens into another shares one wall with it. Each point of that wall belongs to the nearer lumen; across the line between the two
+  if(o.mrg&&(!o.mrgB||x>o.mrgB[0]&&x<o.mrgB[2]&&y>o.mrgB[1]&&y<o.mrgB[3])){ // (o.mrgB: only within this box, for two tubes that also run side by side elsewhere)
+    // A tube that opens into another shares one wall with it. Each point of that wall belongs to the nearer lumen; across the line between the two
     // the layers ease from one tube's measures to the other's, the folds of both die away, and the corner where the walls meet is rounded instead of mitred.
     const X=x/1000,Y=y/1000,g0=g,R=o.mrgR===undefined?375:o.mrgR;let md=1500;   // (o.mrgR: how far the corner is rounded; 0 where two tubes meet end to end)
     for(let i=0;i<o.mrg.length;i++){const J=o.mrg[i],gj=sdf(J.sh,X,Y)*1000,lim=(J.sh.band-0.1)*1000;
-      if(g0<0&&gj<0){gLab='Lumen';return}                    // inside both lumens: neither wall, nor any fold of either, stands here
+      if(g0<0&&gj<0){gOrg=nm;gLab='Lumen';return}            // inside both lumens: neither wall, nor any fold of either, stands here
       if(gj<g0)return false;
       if(gj>=lim)continue;                                   // too far from the other tube for its distance to be known
       const dl=gj-g0,far=sstep(lim,lim-600,gj);
@@ -199,7 +202,7 @@ function tube(x,y,px,d,o){
     // that surface, found to first order from the slope (and steadied by the curvature where the fold bends sharply).
     const q=sqrt(1+fd*fd);gm=(g+f)/q;const dv=mn(2,mx(0.5,1+gm*f2/(q*q*q)));sm-=gm*fd/q/dv;
     if(gm<0)tSc=dv}   // (over the crest of a fold villi stand apart like the ribs of a fan; each keeps its own width: see mucSmall)
-  if(gl&&g>52&&g<tm+tsm&&px<40&&respGland(x,y,px,o,tm,tsm,g,s))return;   // (gl: a wall with glands, each acinus drawn whole or not at all)
+  if(gl&&g>52&&g<tm+tsm&&px<40&&respGland(x,y,px,o,tm,tsm,g,s,rg))return;   // (gl: a wall with glands, each acinus drawn whole or not at all)
   if(gm<tm&&g<tm+tsm*0.6){
     const c=gm<-vil?0:gm<0?0.45:1;
     if(px>=cut){gLab=c?'Mucosa':'Lumen';oH+=mH*c;oE+=mE*c;return}
@@ -207,7 +210,7 @@ function tube(x,y,px,d,o){
     const w=det(px,cut*0.35,cut);if(w<1){oH=mix(mH*c,oH,w);oE=mix(mE*c,oE,w);oR*=w}
     return}
   if(g<tm+tsm){
-    if(o.kind==='resp'){const zs=g-tm,P=o.cP,kq=s/P,fs=(kq-floor(kq)-0.5)*P,hy=(tsm-420)/2,rr=380;
+    if(rg){const zs=g-tm,P=o.cP,kq=(s-(o.cS||0))/P,fs=(kq-floor(kq)-0.5)*P,hy=(tsm-420)/2,rr=380;
       const qx=abs(fs)-(P*0.36-rr),qy=abs(zs-(210+hy))-(hy-rr),dc=hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-rr;
       if(dc<0){cartilage(x,y,px,-dc);return}
       gLab='Submucosa';fibro(x,y,px,0.45+0.05*sstep(0,200,zs)*sstep(tsm,tsm-200,zs),162);return}
@@ -221,7 +224,7 @@ function tube(x,y,px,d,o){
       if(h2(kq,1,164)<0.6&&abs(fs)<44){gLab='Myenteric (Auerbach) plexus';oE+=0.32;oH+=nucl(fs-Math.round(fs/28)*28,gg-mid,4.7,4.4,1,0,px,1.2,1);return}}
     if((gg<mid)!==o.axial)smusL(s,g,px);else smusX(x,y,px);
     return}
-  gLab=o.sero?'Serosa':'Adventitia';if(o.kind==='resp'||o.advF)fibro(x,y,px,0.45,165);else fibroL(s,g,px,0.45);if(o.sero&&tot-g<2.5)oH+=0.5;
+  gLab=o.sero?'Serosa':'Adventitia';if(rg||o.advF)fibro(x,y,px,0.45,165);else fibroL(s,g,px,0.45);if(o.sero&&tot-g<2.5)oH+=0.5;
 }
 // Seromucous glands. Lobules follow an irregular field rather than circles, and every acinus is kept or dropped whole from where its own
 // centre lies, so no acinus is sliced by the lobule's outline or by a neighbouring layer.
@@ -241,15 +244,17 @@ function glandDraw(x,y,px){
   else{gLab='Serous gland';oE+=0.7;oH+=0.25+mix(0.25,ringN(th,r,gaRb,5,7,2.4,2.4,px,1.8,0.4,sd),det(px,1.5,5))}
 }
 function respCartD(s,zs,P,tsm){const kq=s/P,fs=(kq-floor(kq)-0.5)*P,hy=(tsm-420)/2,rr=380,qx=abs(fs)-(P*0.36-rr),qy=abs(zs-(210+hy))-(hy-rr);return hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-rr}
-function respGland(x,y,px,o,tm,tsm,g,s){ // glands of an airway's wall: from the deep lamina propria through the submucosa, and (in the trachea and bronchi) out between the cartilages
-  const rg=o.kind==='resp';
-  if(px>=12){if(glandF(x,y)<0.5||g<tm-50||g>tm+tsm-60||rg&&respCartD(s,g-tm,o.cP,tsm)<35)return false;gLab='Seromucous glands';oE+=0.42;oH+=0.3;return true}
+function respGland(x,y,px,o,tm,tsm,g,s,rg){ // glands of an airway's wall: from the deep lamina propria through the submucosa, and (where there are rings, rg) out between the cartilages
+  const c=o.cS||0;   // (where along the wall the rings are counted from)
+  if(px>=12){if(glandF(x,y)<0.5||g<tm-50||g>tm+tsm-60||rg&&respCartD(s-c,g-tm,o.cP,tsm)<35)return false;gLab='Seromucous glands';oE+=0.42;oH+=0.3;return true}
   if(!glandCell(x,y,0.5))return false;
   const gs=sdf(o.sh,gaX/1000,gaY/1000)*1000;
   if(gs<tm-75||gs>tm+tsm-45)return false;
-  if(rg&&gs>tm+110&&respCartD(sarc(o.sh,gaX/1000,gaY/1000)*1000,gs-tm,o.cP,tsm)<30)return false;
+  if(rg&&gs>tm+110&&respCartD(sarc(o.sh,gaX/1000,gaY/1000)*1000-c,gs-tm,o.cP,tsm)<30)return false;
   glandDraw(x,y,px);return true;
 }
+// what lies under the mucosa of an airway that has no rings: lamina propria, with glands as blots from far off (close to, they are the wall's own: gl)
+function airSub(x,y,px,zs,t){if(px>=40&&glands(x,y,px,0.5))return true;gLab='Lamina propria';fibro(x,y,px,0.45+0.05*sstep(0,200,zs)*sstep(t,t-200,zs),162);return true}   // (the same fibres as a ringed wall's submucosa, so the two run on)
 let tdG=0,tdGm=0,tdJ=0,tbO=null,tbFA=0,tbTm=0,tbEnd=0;
 function tubeDepth(o,x,y,fA){ // depth of any point below the lumen surface of a tube (tdG) and below its folded mucosal surface (tdGm)
   const g=sdf(o.sh,x/1000,y/1000)*1000;tdG=g;tdGm=g;tdJ=1e9;   // tdJ: how much nearer this tube's lumen is than that of any tube it opens into (small at their junction)

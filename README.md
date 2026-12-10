@@ -2,7 +2,7 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes: a 1.75 m coronal section of the whole body, and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files: every pixel is computed in the browser at the moment you look at it. At 40× the coronal slide would be about 22 terapixels; the page is about 315 KB, or 116 KB compressed in transit.
+`index.html` is a virtual slide of a human body in two section planes: a 1.75 m coronal section of the whole body, and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files: every pixel is computed in the browser at the moment you look at it. At 40× the coronal slide would be about 22 terapixels; the page is about 325 KB, or 120 KB compressed in transit.
 
 It is a stylised teaching model, not a diagnostic reference.
 
@@ -23,7 +23,7 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 | Show or hide the panel | `H` | Menu |
 | Fullscreen | `F` | |
 
-The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 101 stops across both sections; a stop that needs the other section or the other sex switches for you.
+The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 103 stops across both sections; a stop that needs the other section or the other sex switches for you.
 
 ## What is in it
 
@@ -39,7 +39,7 @@ The bar at the bottom names the tissue under the cursor (on a phone, at the cent
 **Midsagittal section**
 
 - **Head:** cerebrum with its named medial sulci (callosal, cingulate, parieto-occipital, calcarine with visual cortex), corpus callosum, septum pellucidum, fornix, thalamus, hypothalamus with the optic chiasm and mammillary body, pineal gland, midbrain with the colliculi and aqueduct, pons, medulla, the tent-shaped fourth ventricle with its choroid plexus hanging from the tela choroidea in its roof (and that of the third ventricle under the fornix), cerebellar vermis under the tentorium with the straight sinus, pituitary gland in its sella above the sphenoid sinus, skull with a frontal sinus, nasal cavity with turbinates, hard palate, incisor teeth, tongue, sublingual gland, mandible.
-- **Neck:** pharynx, epiglottis, larynx and trachea, esophagus, thyroid isthmus, hyoid.
+- **Neck:** pharynx; the larynx as it is cut in the midline (the leaf of the epiglottis behind the vallecula, pre-epiglottic fat, hyoid, thyroid cartilage, anterior commissure, cricothyroid ligament, arch and lamina of the cricoid, transverse arytenoid muscle; the plane passes between the vocal folds, which are shown as pale bands on the wall beyond it); trachea with rings in its front wall and the trachealis muscle behind; laryngopharynx behind the cricoid, running into the esophagus at its lower border; thyroid isthmus.
 - **Spine:** the atlas with the dens of the axis held against its anterior arch, then every vertebra from C2 to the sacrum, with endplates, intervertebral discs, ligaments and spinous processes, the canal closing at the sacral hiatus above a tapering, four-segment coccyx; spinal cord with grey matter and central canal, a dural sac that narrows to a point at S2, the cauda equina thinning out root by root inside it, and the filum terminale running on to the coccyx.
 - **Chest:** sternum, heart, ascending aorta, aortic arch and descending aorta, diaphragm.
 - **Abdomen:** one continuous lumen from the mouth to the stomach, liver, pancreas, duodenum with Brunner glands, transverse colon, small intestine.
