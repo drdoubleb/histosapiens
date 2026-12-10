@@ -42,26 +42,32 @@ function bigCell(x,y){
   mnR=R;mnDx=vDx;mnDy=vDy;mnF=vF/mn(rho,1.45);
   return mnF<R+1?2:vF<R*1.45+15?1:0;
 }
-function tvRes(qx,qy,px){ // the share of grey that is drawn: all or nothing at high power
+// Where grey and white are mixed they interlock in strands. tvHard says which of the two a point is at full detail; tvRes gives the share of grey
+// to draw at a given magnification. The strands sharpen steadily as the view closes in: each edge is softened by as much as the pattern changes
+// across one pixel, so nothing switches on between one zoom level and the next, and at low power only the plain share is left.
+function tvN(qx,qy){return sstep(0.22,0.78,0.6*vnoise(qx/100,qy/100,545)+0.4*vnoise(qx/34,qy/34,546))}
+function tvHard(qx,qy){const t=tvT;return t<=0.03?0:t>=0.97?1:tvN(qx,qy)<t?1:0}
+function tvRes(qx,qy,px){
   const t=tvT;if(t<=0.03)return 0;if(t>=0.97)return 1;
-  const dt=det(px,4,14);if(dt<=0)return t;
-  return mix(t,sstep(0.22,0.78,0.6*vnoise(qx/150,qy/150,545)+0.4*vnoise(qx/47,qy/47,546))<t?1:0,dt);
+  const dt=detL(px,6,60);if(dt<=0)return t;
+  return mix(t,c01(0.5+(t-tvN(qx,qy))/(0.04+0.06*px)),dt);
 }
 function tvBody(x,y,px,o,cls){
   if(px<30&&bigCell(x,y)===2){const R=mnR,F=mnF,dx=mnDx,dy=mnDy;cls(x-dx,y-dy,o);
-    if((tvM===1||tvM===4)&&tvRes(x-dx,y-dy,px)>0.5){const e0=oE,h0=oH,c=aa(R-F,px)*det(px,16,30),r=hyp(dx,dy),nm=tvM===1?'Motor neuron':'Large neuron';let E,H,lab;
+    if((tvM===1||tvM===4)&&tvHard(x-dx,y-dy)){const e0=oE,h0=oH,c=aa(R-F,px)*detL(px,7,30),r=hyp(dx,dy),nm=tvM===1?'Motor neuron':'Large neuron';let E,H,lab;
       cxNo=1;tvGrey(x,y,px,1,tvLg);cxNo=0;
       if(r<1.9){lab='Nucleolus';E=0.4;H=0.3+1.4*det(px,2,6)}
       else if(r<7.4){lab='Nucleus';E=0.16;H=0.07+0.5*line(abs(r-7),0.4,px)}
       else{lab=nm;E=0.6;H=0.3+0.3*sstep(0.4,0.62,0.6*vnoise((x+0.45*y)/3.4,(y-0.45*x)/3.4,544)+0.4*vnoise((x-0.6*y)/1.9,(y+0.6*x)/1.9,563))*det(px,0.8,5)}   // Nissl bodies: clumps, not a grid
       oE=mix(oE,e0+E,c);oH=mix(oH,h0+H,c);if(c>0.5)gLab=lab;return}}
   let qx=x,qy=y,cell=0,hs=1;if(px<14&&tvCell(x,y)){qx=ncX;qy=ncY;cell=1;hs=h2(vI,vJ,553)}
-  cls(qx,qy,o);let t=tvRes(qx,qy,px);if(cell)t=t>0.5?1:0;
-  const kind=tvM,lg=tvLg,lw=tvLw,kw=tvK;
+  cls(qx,qy,o);let t=tvRes(qx,qy,px);if(cell)t=mix(t,tvHard(qx,qy),detL(px,3,10));   // a neuron is grey or white as a whole, by its centre
+  const kind=tvM,lg=tvLg,lw=tvLw,kw=tvK,bg=kind===1||kind===4;
   // these nuclei are less crowded than the cortex whose neurons they borrow: some are left out, and none stands where a large one does
-  if(t>=1){const bg=kind===1||kind===4;cxNo=cell&&(kind===0||bg)&&(hs<(bg?0.6:0.3)||bg&&bigCell(qx,qy)>0)?1:0;tvGrey(x,y,px,kind,lg);cxNo=0;return}
+  const no=cell&&(kind===0||bg)&&(hs<(bg?0.6:0.3)||bg&&bigCell(qx,qy)>0)?1:0;
+  if(t>=1){cxNo=no;tvGrey(x,y,px,kind,lg);cxNo=0;return}
   if(t<=0){whiteK(x,y,px,kw);gLab=lw;return}
-  const e0=oE,h0=oH;tvGrey(x,y,px,kind,lg);const ge=oE-e0,gh=oH-h0,lab=gLab;oE=e0;oH=h0;whiteK(x,y,px,kw);
+  const e0=oE,h0=oH;cxNo=no;tvGrey(x,y,px,kind,lg);cxNo=0;const ge=oE-e0,gh=oH-h0,lab=gLab;oE=e0;oH=h0;whiteK(x,y,px,kw);
   oE=e0+mix(oE-e0,ge,t);oH=h0+mix(oH-h0,gh,t);gLab=t>0.5?lab:lw;
 }
 function ependyma(x,y,px){gLab='Ependyma';oE+=0.5;voro(x,y,8.5,0.6,552);oH+=mix(0.4,nucl(vDx,vDy,3,2.6,1,0,px,1.9,0.2),det(px,1.5,5))}

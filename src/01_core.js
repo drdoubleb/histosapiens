@@ -8,6 +8,7 @@ function sstep(a,b,v){v=(v-a)/(b-a);v=v<0?0:v>1?1:v;return v*v*(3-2*v)}
 function mix(a,b,t){return a+(b-a)*t}
 // detail weight: 1 while px<=a (detail fully drawn), 0 once px>=b (replace by mean)
 function det(px,a,b){return px<=a?1:px>=b?0:1-(px-a)/(b-a)}
+function detL(px,a,b){return px<=a?1:px>=b?0:Math.log(b/px)/Math.log(b/a)}   // the same, even per doubling of magnification rather than per micrometre
 // antialiased half-space: v = signed distance inside (um)
 function aa(v,px){v=v/px+0.5;return v<0?0:v>1?1:v}
 // coverage of a line of half-width w at unsigned distance d

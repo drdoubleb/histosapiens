@@ -168,6 +168,7 @@ function sstep(a,b,v){v=(v-a)/(b-a);v=v<0?0:v>1?1:v;return v*v*(3-2*v)}
 function mix(a,b,t){return a+(b-a)*t}
 // detail weight: 1 while px<=a (detail fully drawn), 0 once px>=b (replace by mean)
 function det(px,a,b){return px<=a?1:px>=b?0:1-(px-a)/(b-a)}
+function detL(px,a,b){return px<=a?1:px>=b?0:Math.log(b/px)/Math.log(b/a)}   // the same, even per doubling of magnification rather than per micrometre
 // antialiased half-space: v = signed distance inside (um)
 function aa(v,px){v=v/px+0.5;return v<0?0:v>1?1:v}
 // coverage of a line of half-width w at unsigned distance d
@@ -1863,8 +1864,11 @@ function parotid(x,y,px,d,o){
 function ganglion(x,y,px,d,o){ // autonomic ganglion: large neurons, each ringed by satellite cells, with bundles of nerve fibres between them
   const dep=-d*1000;
   if(dep<45){gLab='Capsule';fibroD(x,y,px,0.7,o,dep);return}
-  if(px>60){$N[4]+=0.5;$N[3]+=0.2;gLab='Ganglion cells';return}
-  const wl=det(px,20,60);
+  // At low power the ganglion is drawn as the mean of what it holds, about a third cells and the rest fibres, so that its colour does not change
+  // as the cells come into view.
+  const wl=detL(px,14,64);let fe=0,fh=0;
+  if(wl<1){const e0=$N[4],h0=$N[3];fibro(x,y,px,0.5,436);fe=0.64*($N[4]-e0)+0.205;fh=0.64*($N[3]-h0)+0.12;$N[4]=e0;$N[3]=h0;
+    if(wl<=0){$N[4]+=fe;$N[3]+=fh;gLab='Ganglion cells';return}}
   const L=o.drg?86:58,rn0=o.drg?7.4:5.6;   // a dorsal root ganglion has larger cells, with central nuclei
   voroB(x,y,L,0.8,431);const r=$N[8],dx=$N[9],dy=$N[10],h=h2(vI,vJ,432),inr=cellInr(vI,vJ,L,0.8,431),sd=vI*13+vJ,th=atan2(dy,dx),R=mn(inr-3.5,o.drg?24+16*h2(vI,vJ,433):15+9*h2(vI,vJ,433)),ec=o.drg?0:0.3;
   if(h<0.84&&R>11&&r<R+3){let E,H;
@@ -1875,8 +1879,8 @@ function ganglion(x,y,px,d,o){ // autonomic ganglion: large neurons, each ringed
       else{E=0.62;H=0.3+0.26*sstep(0.45,0.7,vnoise(x/2.2,y/2.2,434))*det(px,0.8,4);   // Nissl substance
         if(hyp(dx+ex*1.7,dy+ey*1.7)<R*0.3)$N[7]+=0.5*sstep(0.4,0.7,vnoise(x/1.5,y/1.5,435))*det(px,1,5)}}   // lipofuscin, on the far side from the nucleus
     else{gLab='Satellite cell';E=0.42;H=0.08+mix(0.3,ringN(th,r,-r,-(R+1.5),mx(6,Math.round(TAU*R/11)),1.2,3,px,1.8,0.3,sd),det(px,1.5,5))}
-    $N[4]+=mix(0.5,E,wl);$N[3]+=mix(0.2,H,wl);return}
-  gLab='Nerve fibres';fibro(x,y,px,0.5,436);
+    $N[4]+=mix(fe,E,wl);$N[3]+=mix(fh,H,wl);return}
+  gLab='Nerve fibres';const e0=$N[4],h0=$N[3];fibro(x,y,px,0.5,436);if(wl<1){$N[4]=e0+mix(fe,$N[4]-e0,wl);$N[3]=h0+mix(fh,$N[3]-h0,wl)}
 }
 function axons(al,ac,px){ // myelinated fibres running along `al`
   let E=0.42,H=0.09;
@@ -2297,26 +2301,32 @@ function bigCell(x,y){
   $N[65]=R;$N[67]=$N[9];$N[68]=$N[10];$N[66]=$N[8]/mn(rho,1.45);
   return $N[66]<R+1?2:$N[8]<R*1.45+15?1:0;
 }
-function tvRes(qx,qy,px){ // the share of grey that is drawn: all or nothing at high power
+// Where grey and white are mixed they interlock in strands. tvHard says which of the two a point is at full detail; tvRes gives the share of grey
+// to draw at a given magnification. The strands sharpen steadily as the view closes in: each edge is softened by as much as the pattern changes
+// across one pixel, so nothing switches on between one zoom level and the next, and at low power only the plain share is left.
+function tvN(qx,qy){return sstep(0.22,0.78,0.6*vnoise(qx/100,qy/100,545)+0.4*vnoise(qx/34,qy/34,546))}
+function tvHard(qx,qy){const t=$N[62];return t<=0.03?0:t>=0.97?1:tvN(qx,qy)<t?1:0}
+function tvRes(qx,qy,px){
   const t=$N[62];if(t<=0.03)return 0;if(t>=0.97)return 1;
-  const dt=det(px,4,14);if(dt<=0)return t;
-  return mix(t,sstep(0.22,0.78,0.6*vnoise(qx/150,qy/150,545)+0.4*vnoise(qx/47,qy/47,546))<t?1:0,dt);
+  const dt=detL(px,6,60);if(dt<=0)return t;
+  return mix(t,c01(0.5+(t-tvN(qx,qy))/(0.04+0.06*px)),dt);
 }
 function tvBody(x,y,px,o,cls){
   if(px<30&&bigCell(x,y)===2){const R=$N[65],F=$N[66],dx=$N[67],dy=$N[68];cls(x-dx,y-dy,o);
-    if(($N[63]===1||$N[63]===4)&&tvRes(x-dx,y-dy,px)>0.5){const e0=$N[4],h0=$N[3],c=aa(R-F,px)*det(px,16,30),r=hyp(dx,dy),nm=$N[63]===1?'Motor neuron':'Large neuron';let E,H,lab;
+    if(($N[63]===1||$N[63]===4)&&tvHard(x-dx,y-dy)){const e0=$N[4],h0=$N[3],c=aa(R-F,px)*detL(px,7,30),r=hyp(dx,dy),nm=$N[63]===1?'Motor neuron':'Large neuron';let E,H,lab;
       $N[42]=1;tvGrey(x,y,px,1,tvLg);$N[42]=0;
       if(r<1.9){lab='Nucleolus';E=0.4;H=0.3+1.4*det(px,2,6)}
       else if(r<7.4){lab='Nucleus';E=0.16;H=0.07+0.5*line(abs(r-7),0.4,px)}
       else{lab=nm;E=0.6;H=0.3+0.3*sstep(0.4,0.62,0.6*vnoise((x+0.45*y)/3.4,(y-0.45*x)/3.4,544)+0.4*vnoise((x-0.6*y)/1.9,(y+0.6*x)/1.9,563))*det(px,0.8,5)}   // Nissl bodies: clumps, not a grid
       $N[4]=mix($N[4],e0+E,c);$N[3]=mix($N[3],h0+H,c);if(c>0.5)gLab=lab;return}}
   let qx=x,qy=y,cell=0,hs=1;if(px<14&&tvCell(x,y)){qx=$N[43];qy=$N[44];cell=1;hs=h2(vI,vJ,553)}
-  cls(qx,qy,o);let t=tvRes(qx,qy,px);if(cell)t=t>0.5?1:0;
-  const kind=$N[63],lg=tvLg,lw=tvLw,kw=$N[64];
+  cls(qx,qy,o);let t=tvRes(qx,qy,px);if(cell)t=mix(t,tvHard(qx,qy),detL(px,3,10));   // a neuron is grey or white as a whole, by its centre
+  const kind=$N[63],lg=tvLg,lw=tvLw,kw=$N[64],bg=kind===1||kind===4;
   // these nuclei are less crowded than the cortex whose neurons they borrow: some are left out, and none stands where a large one does
-  if(t>=1){const bg=kind===1||kind===4;$N[42]=cell&&(kind===0||bg)&&(hs<(bg?0.6:0.3)||bg&&bigCell(qx,qy)>0)?1:0;tvGrey(x,y,px,kind,lg);$N[42]=0;return}
+  const no=cell&&(kind===0||bg)&&(hs<(bg?0.6:0.3)||bg&&bigCell(qx,qy)>0)?1:0;
+  if(t>=1){$N[42]=no;tvGrey(x,y,px,kind,lg);$N[42]=0;return}
   if(t<=0){whiteK(x,y,px,kw);gLab=lw;return}
-  const e0=$N[4],h0=$N[3];tvGrey(x,y,px,kind,lg);const ge=$N[4]-e0,gh=$N[3]-h0,lab=gLab;$N[4]=e0;$N[3]=h0;whiteK(x,y,px,kw);
+  const e0=$N[4],h0=$N[3];$N[42]=no;tvGrey(x,y,px,kind,lg);$N[42]=0;const ge=$N[4]-e0,gh=$N[3]-h0,lab=gLab;$N[4]=e0;$N[3]=h0;whiteK(x,y,px,kw);
   $N[4]=e0+mix($N[4]-e0,ge,t);$N[3]=h0+mix($N[3]-h0,gh,t);gLab=t>0.5?lab:lw;
 }
 function ependyma(x,y,px){gLab='Ependyma';$N[4]+=0.5;voro(x,y,8.5,0.6,552);$N[3]+=mix(0.4,nucl($N[9],$N[10],3,2.6,1,0,px,1.9,0.2),det(px,1.5,5))}
