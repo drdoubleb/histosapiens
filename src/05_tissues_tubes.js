@@ -162,7 +162,7 @@ function tube(x,y,px,d,o){
       if(g0<0&&gj<0){gOrg=nm;gLab='Lumen';return}            // inside both lumens: neither wall, nor any fold of either, stands here
       if(gj<g0)return false;
       if(gj>=lim)continue;                                   // too far from the other tube for its distance to be known
-      const dl=gj-g0,far=sstep(lim,lim-600,gj);ck=mn(ck,sstep(600,2600,dl));
+      const dl=gj-g0,far=sstep(lim,lim-600,gj);ck=mn(ck,sstep(400,1800,dl));
       const ml=o.mrgL||2500;   // (o.mrgL: over what distance the wall eases back to its own measures)
       if(dl<ml){const w=(o.mrgW===undefined?0.5:o.mrgW)*sstep(ml,0,dl)*far;   // (o.mrgW: 0.5 where two like walls meet halfway; 0 and 1 where a thin tube takes on the wall of a thick one)
         tm=mix(tm,J.tm,w);tsm=mix(tsm,J.tsm,w);tmp=mix(tmp,J.tmp,w);tad=mix(tad,J.tad,w)}
@@ -205,13 +205,16 @@ function tube(x,y,px,d,o){
     const q=sqrt(1+fd*fd);gm=(g+f)/q;const dv=mn(2,mx(0.5,1+gm*f2/(q*q*q)));sm-=gm*fd/q/dv;
     if(gm<0)tSc=dv}   // (over the crest of a fold villi stand apart like the ribs of a fan; each keeps its own width: see mucSmall)
   if(gl&&g>52&&g<tm+tsm&&px<40&&respGland(x,y,px,o,tm,tsm,g,s,rg))return;   // (gl: a wall with glands, each acinus drawn whole or not at all)
-  let tmM=tm;tbCr=null;
-  if(cr&&px<170){ // Crypts: narrow pits of the surface, each a tube with a rounded end. The depth of a point is then its distance from the surface or from the
+  let tmM=tm,gH=gm;tbCr=null;
+  if(cr){ // Crypts: narrow pits of the surface, each a tube with a rounded end. The depth of a point is then its distance from the surface or from the
     // nearest crypt, whichever is less, through a rounded lip; down a crypt the epithelium is counted along its wall, and it and its lamina propria thin.
-    ck*=sstep(0,2.4,arcD)*det(px,60,170);
+    // From far off a crypt closes to nothing (its lumen narrows as the view draws back), but the tissue keeps the place it leaves round each crypt,
+    // so that neither the lymphoid layer nor its follicles move as the crypts come into view.
+    ck*=sstep(0,2.4,arcD);
     if(ck>0.05){tbCr=cr;tbCk=ck;
       if(g>-300&&g<cr.D*1.4*ck+tm+400){cryptAt(cr,s,g,ck);
-        if(cyD<g+120){const h=mx(0,1-abs(g-cyD)/90);gm=mn(g,cyD)-h*h*22;if(cyD<g)sm=cyT;const q=sstep(110,430,g);esoK*=mix(1,0.5,q);tmM=tm*mix(1,0.62,q)}}}}
+        if(cyD<g+120){const dp=det(px,60,170),q=sstep(110,430,g);let h=mx(0,1-abs(g-cyD)/90);gH=mn(g,cyD)-h*h*22;tmM=tm*mix(1,0.62,q);
+          if(dp>0){const dd=cyD+cyR*(1-dp);h=mx(0,1-abs(g-dd)/90);gm=mn(g,dd)-h*h*22;if(dd<g)sm=cyT;esoK*=mix(1,0.5,q)}}}}}
   if(gm<tmM&&g<tm+tsm*0.6){
     const c=gm<-vil?0:gm<0?0.45:1;
     if(px>=cut){gLab=c?'Mucosa':'Lumen';oH+=mH*c;oE+=mE*c;return}
@@ -224,7 +227,7 @@ function tube(x,y,px,d,o){
       if(dc<0){cartilage(x,y,px,-dc);return}
       gLab='Submucosa';fibro(x,y,px,0.45+0.05*sstep(0,200,zs)*sstep(tsm,tsm-200,zs),162);return}
     tbO=o;tbFA=fA;tbFM=fm;tbTm=tm;tbEnd=tm+tsm;
-    if(sub&&px<600&&sub(x,y,px,tbCr?gm-tmM:g-tm,tsm))return;   // (a hook may use its depth in the layer and the layer's thickness; where there are crypts, its depth below their lining)
+    if(sub&&px<600&&sub(x,y,px,tbCr?gH-tmM:g-tm,tsm))return;   // (a hook may use its depth in the layer and the layer's thickness; where there are crypts, its depth below their lining)
     submucosa(x,y,px);return}
   if(g<tm+tsm+tmp){gLab='Muscularis propria';
     const gg=g-tm-tsm,mid=tmp*0.55;
@@ -283,36 +286,62 @@ let tdG=0,tdGm=0,tdJ=0,tbO=null,tbFA=0,tbFM=1,tbTm=0,tbEnd=0,tbCr=null,tbCk=0;
 // Crypts stand at uneven intervals along a wall (C.P apart, C.D deep, C.r wide; k: how far developed). For a point s along the wall and g below its
 // surface: cyD, its distance from the lining of the nearest crypt (negative in the crypt's lumen), and cyT, how far along the wall that lining lies if
 // the surface is followed over the lip and down the crypt, so that the epithelium runs on round the corner without a break.
-let cyD=1e9,cyT=0;
+let cyD=1e9,cyT=0,cyR=0;
 function cryptAt(C,s,g,k){
   const k0=floor(s/C.P);cyD=1e9;
   for(let j=k0-1;j<=k0+1;j++){if(h2(j,3,C.seed)>0.88)continue;
     const D=C.D*(0.7+0.6*h2(j,1,C.seed))*k;if(D<220)continue;
     const sc=(j+0.5+0.5*(h2(j,0,C.seed)-0.5))*C.P,r=C.r*(0.8+0.5*h2(j,2,C.seed)),a=abs(s-sc),b=g-(D-r),d=b<0?a-r:hyp(a,b)-r;
-    if(d<cyD){cyD=d;cyT=sc+(s<sc?-1:1)*(b<0?r+g:D+r*atan2(b,a))}}
+    if(d<cyD){cyD=d;cyR=r;cyT=sc+(s<sc?-1:1)*(b<0?r+g:D+r*atan2(b,a))}}
 }
 function sAlong(o,x,y){const s=sarc(o.sh,x/1000,y/1000)*1000;return o.sK&&s>o.sK[0]?s-o.sK[1]:s}   // distance along a tube's outline (um), as its patterns count it
+// Lymphoid tissue in the wall of a tube is drawn as a lymph node's is: one lattice of cells, each taking its kind (lymphocyte of the mantle, larger paler
+// cell of a germinal centre, lymphocyte of the tissue between follicles, or nothing) from where its own centre lies. So a follicle's outline, the edge of
+// its germinal centre and the edge of the tissue itself are ragged, cell by cell, and no cell is cut. Towards its edge the tissue thins out among the
+// fibres of the wall. From far off it is the mean of all this, with soft edges.
+let lwB=0,lwT=0,lwF0=0,lwF1=0,lwTon=false,lwCx=0,lwCy=0,lwRp=110;   // (lwRp: over how many um the tissue thins out towards its edge)
+function tonsilZ(x,y){ // depth (um) of any point below the lamina propria of a tonsil's lining: under the surface, under a fold of it, or beside a crypt
+  tubeDepth(tbO,x,y,tbFA);const g0=tdG+mn(0,tdJ);let g=tdGm+mn(0,tdJ),tmM=tbTm;
+  if(tbCr){cryptAt(tbCr,sAlong(tbO,x,y),g0,tbCk);if(cyD<g0+120){const h=mx(0,1-abs(g0-cyD)/90);g=mn(g0,cyD)-h*h*22;tmM=tbTm*mix(1,0.62,sstep(110,430,g0))}}
+  return g-tmM}
+function lwEdge(x,y){ // um inside the lymphoid tissue (negative outside it), at any point: a follicle with a thin corona, or the layer of a tonsil
+  if(!lwTon)return LY.R*lyO(x,y)-hyp(x-lwCx,y-lwCy)+40;
+  const zt=tonsilZ(x,y),zb=tbCr?zt:tdG+mn(0,tdJ)-tbTm;return mn(zt-6,lwT*(lwF0+lwF1*vnoise(x/420,y/420,623))-zb)}
+function lwAt(x,y,dx,dy,i,j,px){ // one cell
+  if(LY.mOn&&hyp(LY.mX-dx,LY.mY-dy)<10.5)return 0;
+  const sx=x-dx,sy=y-dy;
+  if(lwB<130){const b=lwEdge(sx,sy)+16*(h2(i,j,172)-0.5);if(b<=0||h2(i,j,173)>0.3+0.7*sstep(0,lwRp,b))return 0}
+  return lyCell(dx,dy,i,j,LY.near?LY.R*lyO(sx,sy)-hyp(lwCx-sx,lwCy-sy):LY.f,LY.gc,px,0)}
+function lymphWall(x,y,px,f,gc,R,Lx,Ly,b){ // f: um inside the outline of the follicle here (very negative if none); gc: how deep in it the germinal centre begins; b: um inside the tissue
+  const wp=sstep(-25,15,f),g2=sstep(gc-15,gc+15,f),mH=mix(mix(0.44,0.56,wp),0.26,g2),E=0.28-0.03*wp+0.05*g2,eb=sstep(-20,25,b),dn=eb*(0.3+0.7*sstep(0,lwRp,b));
+  if(eb<1){const e0=oE,h0=oH;submucosa(x,y,px);if(gLab!=='Submucosa')return;oE=e0+mix(oE-e0,E,eb);oH=h0+(oH-h0)*(1-eb)}else oE+=E;   // (under its edge, the wall's own fibres; a vessel there stands clear)
+  if(b>0)gLab=f>gc?'Germinal centre':f>0?(gc<1e8?'Mantle zone':'Lymphoid follicle'):'Diffuse lymphoid tissue';
+  if(px>5){oH+=mH*dn;return}
+  LY.f=f;LY.near=f>-150&&(f<70||abs(f-gc)<50);LY.Lx=Lx;LY.Ly=Ly;LY.R=R;LY.gc=gc;lwB=b;lwCx=x-Lx;lwCy=y-Ly;
+  const hm=b>30?lyMacro(x,y,px,f):0,w=det(px,1.5,5);LY.mOn=LY.mOn&&b>30;
+  voro2(x,y,6.6,0.9,169);const d2=vF2,bx=wDx,by=wDy,bi=wI,bj=wJ;
+  let H=lwAt(x,y,vDx,vDy,vI,vJ,px);if(d2<3.7){const h=lwAt(x,y,bx,by,bi,bj,px);if(h>H)H=h}
+  oH+=mix(mH*dn,H+hm,w);
+}
 // A tonsil in the wall of the pharynx: lymphoid follicles side by side under the epithelium, in diffuse lymphoid tissue, with glands in the connective
 // tissue beneath. The layer of lymphoid tissue comes in gradually from the edge of the region (arcD), and each follicle is as large as its place allows.
 function tonsilSub(x,y,px,zs,t){
   // (where there are crypts, zs is the depth below their lining too, so the lymphoid tissue wraps each crypt; the layer is then thinner)
   const k=sstep(0,2.4,arcD),cq=tbCr?tbCk:0,f0=0.6-0.2*cq,f1=0.22-0.06*cq,T=t*(f0+f1*vnoise(x/420,y/420,623))*k;   // (the deep edge of the lymphoid tissue is uneven)
-  if(zs>T){ // beneath it: glands, each acinus whole and clear of the lymphoid tissue, in the wall's ordinary submucosa
+  if(zs>T+20){ // beneath it: glands, each acinus whole and clear of the lymphoid tissue, in the wall's ordinary submucosa
     const thr=1-0.55*k;
     if(px>=12){if(glandF(x,y)<thr)return false;gLab='Seromucous glands';oE+=0.42;oH+=0.3;return true}
     if(!glandCell(x,y,thr))return false;
     tubeDepth(tbO,gaX,gaY,0);let zc=tdG+mn(0,tdJ)-tbTm;if(zc>t-45)return false;
     if(tbCr){cryptAt(tbCr,sAlong(tbO,gaX,gaY),tdG,tbCk);zc=mn(zc,cyD-tbTm)}
-    if(zc<t*(f0+f1*vnoise(gaX/420,gaY/420,623))*k+45)return false;
+    if(zc<t*(f0+f1*vnoise(gaX/420,gaY/420,623))*k+65)return false;
     glandDraw(x,y,px);return true}
-  voroB(x,y,1150,0.55,621);const r=vF,inr=cellInr(vI,vJ,1150,0.55,621),cx=x-vDx,cy=y-vDy;tubeDepth(tbO,cx,cy,0);
+  voroB(x,y,1150,0.55,621);const r=vF,Lx=vDx,Ly=vDy,inr=cellInr(vI,vJ,1150,0.55,621),cx=x-vDx,cy=y-vDy;tubeDepth(tbO,cx,cy,0);
   let dc=tdG+mn(0,tdJ)-tbTm;if(tbCr){cryptAt(tbCr,sAlong(tbO,cx,cy),tdG,tbCk);dc=mn(dc,cyD-tbTm)}   // (a follicle keeps clear of the crypts as well)
-  const R=mn(mn(inr-20,dc-25),t*(f0+f1*vnoise(cx/420,cy/420,623))*k-dc-40);
-  if(R>=120&&r<=R){follicle(x,y,px,r,R,R>170);return true}
-  let e=sstep(T,T-140,zs);   // towards its deep edge, and towards the epithelium (also in the core of a fold), the lymphocytes thin out among the fibres of the wall
-  if(tbCr)e*=sstep(0,45,zs);else if(zs<60){tubeDepth(tbO,x,y,tbFA);e*=sstep(0,45,tdGm-tbTm)}
-  if(e<1){submucosa(x,y,px);if(gLab!=='Submucosa')return true;oE=mix(oE,oE*0.75+0.07,e)}else oE+=0.27;
-  gLab='Diffuse lymphoid tissue';cellsN(x,y,px,7.4,0.8*e,2.45,2.3,0.05,622);return true}
+  const R=mn(mn(inr-20,dc-25),t*(f0+f1*vnoise(cx/420,cy/420,623))*k-dc-40),Rn=R*0.82;
+  lwTon=true;lwRp=110;lwT=t*k;lwF0=f0;lwF1=f1;lwCx=cx;lwCy=cy;LY.R=Rn;
+  const b=px>8&&!tbFA?mn(zs-6,T-zs):lwEdge(x,y);
+  lymphWall(x,y,px,R>=120?Rn*lyO(x,y)-r:-1e9,R>170?Rn*0.45:1e9,Rn,Lx,Ly,b);return true}
 function tubeDepth(o,x,y,fA){ // depth of any point below the lumen surface of a tube (tdG) and below its folded mucosal surface (tdGm)
   const g=sdf(o.sh,x/1000,y/1000)*1000;tdG=g;tdGm=g;tdJ=1e9;   // tdJ: how much nearer this tube's lumen is than that of any tube it opens into (small at their junction)
   if(o.mrg)for(let i=0;i<o.mrg.length;i++){const J=o.mrg[i],gj=sdf(J.sh,x/1000,y/1000)*1000;if(gj<(J.sh.band-0.1)*1000&&gj-g<tdJ)tdJ=gj-g}

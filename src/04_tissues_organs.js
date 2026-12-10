@@ -536,12 +536,6 @@ function ventricle(x,y,px,d,o){
   gLab='Ependyma';oE+=0.5;oH+=0.1;cellsN(x,y,px,7,0.85,2.4,1.8,0.3,156);
 }
 // ----- lymphoid -----
-function follicle(x,y,px,r,R,gc){ // lymphoid follicle of radius R, with or without a germinal centre
-  if(gc&&r<R*0.55){gLab='Germinal centre';oE+=0.3;
-    if(px<8){voro(x,y,85,0.9,157);if(vF<9&&h2(vI,vJ,158)<0.5){gLab='Tingible body macrophage';oE-=0.22;if(vF<3)oH+=1.5;return}}
-    cellsN(x,y,px,8.2,0.8,3.1,1.35,0.6,159);return}
-  gLab=gc?'Mantle zone':'Lymphoid follicle';oE+=0.25;cellsN(x,y,px,6.3,0.9,2.45,2.3,0.05,160);
-}
 function spleen(x,y,px,d,o){
   const dep=-d*1000;
   if(dep<110){gLab='Splenic capsule';fibroD(x,y,px,0.78,o,dep);return}
