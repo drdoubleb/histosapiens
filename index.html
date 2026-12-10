@@ -22,6 +22,13 @@ html,body{height:100%;margin:0}
 body{background:var(--stage);color:var(--ink);font:14px/1.45 var(--body);overflow:hidden;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 #view{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
 #view.drag{cursor:grabbing}
+#lv button{position:fixed;left:0;top:0;white-space:nowrap;font:500 11px/1 var(--body);padding:5px 8px;border-radius:99px}
+#lv button[hidden]{display:none}
+#lv .s{background:rgba(27,24,34,.86);color:var(--ink);border:1px solid rgba(157,144,230,.6)}
+#lv .s::after{content:" ›";color:var(--haem)}
+#lv .s:hover,#lv .s:focus-visible{background:rgba(44,38,66,.96);border-color:var(--haem)}
+#lv .t{color:#544c66;font:500 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:5px 6px}
+#lv .t:hover,#lv .t:focus-visible{color:#17122b;text-decoration:underline}
 .panel{position:fixed;background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:2px solid var(--eosin);outline-offset:2px}
@@ -30,6 +37,7 @@ button:focus-visible{outline:2px solid var(--eosin);outline-offset:2px}
 </head>
 <body>
 <canvas id="view" aria-label="Virtual slide: human whole mount, H&E"></canvas>
+<div id="lv"></div>
 
 <style>
 #side{left:16px;top:16px;bottom:16px;width:268px;display:flex;flex-direction:column;overflow:hidden}
@@ -3140,7 +3148,7 @@ function draw(){
         if(gb){const fx=Math.round(gx*q+ox),fy=Math.round(gy*q+oy);ctx.drawImage(gb,fx,fy,Math.round((gx+1)*q+ox)-fx,Math.round((gy+1)*q+oy)-fy)}}}
   }
   ctx.restore();
-  drawLabel(X,Y,sd);
+  drawLabel(X,Y,sd);drawLevels(X,Y);
   // ---- what to compute next, most urgent first ----
   const q=[];
   for(const k of coarse)q.push([k,-1e5]);
@@ -3179,6 +3187,37 @@ function draw(){
 }
 let missing=0;
 function labelScale(){return (SL.x1-SL.x0)/660}
+// ---------- level markers ----------
+// On the sagittal section a line marks each level that the transverse slide shows; on the transverse slide each section carries its name.
+// Each is a link to the other. L hides or shows them; during auto-play the lines show only at their own stop.
+const LEVELS=[ // name (k: the shorter one written on the slide); its line on the sagittal section (mm); its section on the transverse slide (centre in mm, field in um) and where the name goes
+  {n:'Midbrain',a:[4.5,88.2,32.5,86.8],t:[20,21.5,46000],c:[20,38.2]},
+  {n:'Pons',a:[-3.5,121.5,28.5,120.5],t:[66,24,52000],c:[66,38.2]},
+  {n:'Medulla',a:[7.5,141,25,141],t:[21.5,51.5,27000],c:[21.5,60.4]},
+  {n:'Cervical cord',k:'Cervical',a:[12.4,264.9,28.2,263.1],t:[58.5,50,44000],c:[58.5,60.4]},
+  {n:'Thoracic cord',k:'Thoracic',a:[52.5,414.1,68.3,411.9],t:[21.4,71.5,15000],c:[21.4,79.8]},
+  {n:'Lumbar cord',k:'Lumbar',a:[42.5,576.3,58.3,578.8],t:[41.3,71.5,17000],c:[41.3,79.8]},
+  {n:'Sacral cord',k:'Sacral',a:[38.5,608.9,52.9,611.1],t:[64.4,71.5,23000],c:[64.4,79.8]}];
+let lvOn=true,lvPl=-1;
+const lvEl=LEVELS.map((l,i)=>{const b=document.createElement('button');b.hidden=true;b.textContent=l.n;b.addEventListener('click',()=>{b.blur();goLevel(i)});document.getElementById('lv').appendChild(b);return b});
+function goLevel(i){const l=LEVELS[i],f=Math.min(W,H*1.25);stopFlight();
+  if(plane===1){setMode(sex,2);flyTo(l.t[0]*1000,l.t[1]*1000,l.t[2]/f)}
+  else{setMode(sex,1);flyTo((l.a[0]+l.a[2])*500,(l.a[1]+l.a[3])*500,90000/f)}}
+function drawLevels(X,Y){
+  const s=view.s,al=!lvOn||playing&&plane===1&&!(cur>=0&&STOPS[cur].lv)?0:plane===1?Math.max(0,Math.min(1,(s-9)/6,(700-s)/150)):plane===2?Math.max(0,Math.min(1,(s-5)/4)):0;   // shown over the range of magnifications where they help
+  if(lvPl!==plane){lvPl=plane;for(let i=0;i<lvEl.length;i++){const b=lvEl[i],l=LEVELS[i];b.textContent=plane===1?l.n:l.k||l.n;b.setAttribute('aria-label',l.n);b.className=plane===1?'s':'t';b.title=plane===1?'Open this level on the transverse slide':'Show this level on the sagittal section'}}
+  for(let i=0;i<LEVELS.length;i++){const l=LEVELS[i],b=lvEl[i];let px,py;
+    if(al<=0){if(!b.hidden)b.hidden=true;continue}
+    if(plane===1){const x0=X(l.a[0]),y0=Y(l.a[1]),x1=X(l.a[2]),y1=Y(l.a[3]);
+      ctx.save();ctx.globalAlpha=al;ctx.lineCap='round';ctx.strokeStyle='rgba(20,18,25,.55)';ctx.lineWidth=3.4*dpr;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();
+      ctx.setLineDash([5*dpr,5*dpr]);ctx.strokeStyle='#efeaff';ctx.lineWidth=1.6*dpr;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.restore();
+      px=x1/dpr+6;py=y1/dpr-11}
+    else{px=X(l.c[0])/dpr;py=Y(l.c[1])/dpr}
+    if(px<-160||py<-30||px>W+80||py>H+30){if(!b.hidden)b.hidden=true;continue}
+    if(b.hidden)b.hidden=false;
+    b.style.opacity=al.toFixed(2);b.style.transform='translate('+px.toFixed(1)+'px,'+py.toFixed(1)+'px)'+(plane===2?' translateX(-50%)':'');
+  }
+}
 function drawLabel(X,Y,sd){
   const f=labelScale(),k=1000/sd*f;if(Y(SL.y0+250*f)<0||k<0.08)return;
   ctx.save();ctx.setTransform(k,0,0,k,X((SL.x0+SL.x1)/2),Y(SL.y0));
@@ -3360,6 +3399,7 @@ const STOPS=[
  {t:'Pineal gland',s:'Pinealocytes and brain sand',x:24.5,y:76,w:1500,pl:1},
  {t:'Visual cortex',s:'The stripe of Gennari in layer IV',x:54.2,y:71.7,w:3600,pl:1},
  {t:'Cerebellar vermis',s:'The arbor vitae, cut the classic way',x:53,y:132,w:54000,pl:1},
+ {t:'Levels of the brainstem',s:'Each line opens that level on the transverse slide',x:16,y:116,w:92000,pl:1,lv:1},
  {t:'Eye',s:'Projected onto the midline from the orbit',x:-70,y:118,w:38000,pl:1},
  {t:'Retina',s:'Photoreceptors to nerve fibres, on the choroid',x:-73,y:107.1,w:560,pl:1},
  {t:'Cornea',s:'Epithelium, stroma, endothelium',x:-85.95,y:118,w:1300,pl:1},
@@ -3466,6 +3506,7 @@ addEventListener('keydown',e=>{
   else if(k==='s'||k==='S'){if(plane<2){stopFlight();setMode(1-sex,plane)}}
   else if(k==='v'||k==='V'){stopFlight();setMode(sex,(plane+1)%3)}
   else if(k==='h'||k==='H')togglePanel()
+  else if(k==='l'||k==='L'){lvOn=!lvOn;dirty=true}
   else if(k==='f'||k==='F'){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}catch(err){}}
 });
 
