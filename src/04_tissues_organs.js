@@ -192,7 +192,7 @@ function lung(x,y,px,d,o){
         if(ra<Ra*0.62+2){gLab='Endothelium';oE+=0.4;oH+=0.5;return}
         gLab='Arterial wall';smusL(atan2(ay,ax)*ra,ra,px);return}
     }}
-  let E=0.06,H=0.02,R=0.018;   // from far off: paler than any solid organ, as a lung full of air is
+  let E=0.1,H=0.035,R=0.03;   // from far off the lung is kept a shade pinker than its thin septa add up to, or it could not be told from the fat beside it
   if(px<128){const wl=detL(px,10,128);
     const xa=x+34*(vnoise(x/95,y/95,131)-0.5),ya=y+34*(vnoise(x/95,y/95,132)-0.5);
     voro(xa,ya,820,0.8,95);const duct=vF<240?1:0;
