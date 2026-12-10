@@ -23,6 +23,8 @@ function vnoise(x,y,s){const ix=floor(x),iy=floor(y);let fx=x-ix,fy=y-iy;fx=fx*f
   const a=h2(ix,iy,s),b=h2(ix+1,iy,s),c=h2(ix,iy+1,s),d=h2(ix+1,iy+1,s);return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy}
 // periodic 1D value noise (period n lattice cells)
 function vn1p(t,n,s){const i=floor(t);let f=t-i;f=f*f*(3-2*f);const a=h2(((i%n)+n)%n,0,s),b=h2((((i+1)%n)+n)%n,0,s);return a+(b-a)*f}
+let vnD=0;   // the same, also leaving its slope in vnD
+function vn1pd(t,n,s){const i=floor(t),f=t-i,a=h2(((i%n)+n)%n,0,s),b=h2((((i+1)%n)+n)%n,0,s);vnD=(b-a)*6*f*(1-f);return a+(b-a)*f*f*(3-2*f)}
 
 // current sample position (um) and pixel size; stain accumulators; labels
 let gX=0,gY=0,gP=1;

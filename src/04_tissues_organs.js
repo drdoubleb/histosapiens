@@ -136,8 +136,10 @@ function kidney(x,y,px,d,o){
   if(renalCortex(x,y,px,o,dep,q<180&&px<=40)===false)renalMedulla(x,y,px,o);
 }
 function thyroid(x,y,px,d,o){
-  const dep=-d*1000;
-  if(dep<70){gLab='Thyroid capsule';fibroD(x,y,px,0.7,o,dep);return}
+  let dep=-d*1000,cs=o;
+  if(o.pt)for(let i=0;i<o.pt.length;i++){const dq=sdf(o.pt[i],x/1000,y/1000)*1000;if(dq<dep){dep=dq;cs=o.pt[i]}}   // a parathyroid gland lies in a hollow of the lobe's surface, capsule against capsule
+  if(dep<0)return false;
+  if(dep<70){gLab='Thyroid capsule';fibroD(x,y,px,0.7,cs,dep);return}
   {const lr=hyp(x+24500,y-279000),lim=1300+500*vnoise(x/900,y/900,301)+160*vnoise(x/260,y/260,313);if(lr<lim){ptc(x,y,px,lim-lr);return}}
   gLab='Thyroid follicles';
   let sB=1e9,snx=0,sny=0;
@@ -485,8 +487,19 @@ function hippocampus(x,y,px,d,o){
   cortexG(x,y,px,100);oE+=(1-w)*0.2*cov;oH+=(1-w)*0.25*cov;gLab=nA<wA?'Stratum pyramidale':nD<420?'Dentate gyrus · molecular layer':'Stratum radiatum';
 }
 const CPE=0.065,CPH=0.04,CPR=0.057;   // the plexus at low power: the mean colour of its fronds and the fluid between them
-function choroid(x,y,px,d,o){ // choroid plexus: fronds with a fibrovascular core under a cuboidal epithelium, bathed in cerebrospinal fluid
-  if(px>60){oE+=CPE;oH+=CPH;oR+=CPR;gLab='Choroid plexus';return}
+// Choroid plexus: fronds with a fibrovascular core under a cuboidal epithelium, bathed in cerebrospinal fluid. It comes into focus by degrees. From far
+// off it is a tint: the mean of the fronds and the fluid between them where fronds stand, of the base along the tela, and clear fluid at the margins.
+// Closer, each frond is a soft disc of its own mean colour; closer still, its cells.
+const CBE=0.4,CBH=0.013,CBR=0.02,FRE=0.345,FRH=0.1,FRR=0.15;   // what the base, and a single frond, come to when their cells cannot be told apart
+function choroid(x,y,px,d,o){
+  if(px<=40)return choroidD(x,y,px,d,o);
+  let da=1e9,cb=0;
+  if(o.at){da=sdf(o.at,x/1000,y/1000)*1000;if(da<0)return false;cb=aa(130+130*vnoise(x/230,y/230,485)-da,px)}
+  const cf=(1-cb)*aa(-d*1000-45,px)*aa(da-300,px),E=cb*CBE+cf*CPE,H=cb*CBH+cf*CPH,R=cb*CBR+cf*CPR;
+  if(px<160){const w=detL(px,40,160);choroidD(x,y,px,d,o);oE=mix(E,oE,w);oH=mix(H,oH,w);oR=mix(R,oR,w)}else{oE+=E;oH+=H;oR+=R}
+  gLab=cb+cf>0.5?'Choroid plexus':'Cerebrospinal fluid';
+}
+function choroidD(x,y,px,d,o){
   // o.at: the outline of the tela choroidea the plexus hangs from. Along it runs the base of the plexus, a bumpy layer of the same loose, vascular stroma
   // under the same epithelium; the fronds stand off it in the fluid.
   let base=-1e9;
@@ -501,13 +514,19 @@ function choroid(x,y,px,d,o){ // choroid plexus: fronds with a fibrovascular cor
   voroB(x,y,170,0.85,481);const r=vF,th=atan2(vDy,vDx),inr=cellInr(vI,vJ,170,0.85,481),sd=vI*7+vJ;
   const R=inr*0.97*(0.8+0.24*vnoise(cos(th)*2.5+vI*1.3,sin(th)*2.5+vJ*1.7,482)),g=R-r;
   // A frond is there only if the whole of it lies inside the plexus and clear of its base: none is cut off at an edge.
-  const cX=(x-vDx)/1000,cY=(y-vDy)/1000;
-  if(g<0||-sdf(o.sh,cX,cY)*1000<inr+4||o.at&&sdf(o.at,cX,cY)*1000<266+inr){gLab='Cerebrospinal fluid';return}
-  if(g<9.5){gLab='Choroid epithelium';oE+=0.68;oH+=0.07+mix(0.3,ringN(th,r,-r,-(R-4.8),mx(6,Math.round(TAU*R/9.5)),2.4,2.5,px,1.8,0.3,sd),det(px,1.5,5));return}
-  gLab='Fibrovascular core';
-  if(r<R*0.42){if(r>R*0.42-1.6){gLab='Capillary';oE+=0.4;oH+=0.4}else oR+=rbcM(x,y,px,483,0.75)*1.3;return}
-  oE+=0.42;cellsN(x,y,px,24,0.3,2.4,1.8,0.2,484);
+  const cX=(x-vDx)/1000,cY=(y-vDy)/1000,wd=det(px,6,20);   // (wd: how far the frond's cells are drawn; the rest of it is the soft disc)
+  gLab='Cerebrospinal fluid';
+  if(g<-px*0.5||-sdf(o.sh,cX,cY)*1000<inr+4||o.at&&sdf(o.at,cX,cY)*1000<266+inr)return;
+  if(wd<1){const c=aa(g,px)*(1-wd);oE+=c*FRE;oH+=c*FRH;oR+=c*FRR;if(c>0.25)gLab='Choroid plexus'}
+  if(wd<=0||g<0)return;
+  const e0=oE,h0=oH,r0=oR;
+  if(g<9.5){gLab='Choroid epithelium';oE+=0.68;oH+=0.07+mix(0.3,ringN(th,r,-r,-(R-4.8),mx(6,Math.round(TAU*R/9.5)),2.4,2.5,px,1.8,0.3,sd),det(px,1.5,5))}
+  else{gLab='Fibrovascular core';
+    if(r<R*0.42){if(r>R*0.42-1.6){gLab='Capillary';oE+=0.4;oH+=0.4}else oR+=rbcM(x,y,px,483,0.75)*1.3}
+    else{oE+=0.42;cellsN(x,y,px,24,0.3,2.4,1.8,0.2,484)}}
+  if(wd<1){oE=e0+(oE-e0)*wd;oH=h0+(oH-h0)*wd;oR=r0+(oR-r0)*wd}
 }
+
 function ventricle(x,y,px,d,o){
   const g=d*1000;if(g<0){gLab=o.lum||'Lateral ventricle';return}
   gLab='Ependyma';oE+=0.5;oH+=0.1;cellsN(x,y,px,7,0.85,2.4,1.8,0.3,156);
@@ -650,9 +669,16 @@ function ptc(x,y,px,din){ // an incidental papillary microcarcinoma; din = um in
 function parathyroid(x,y,px,d,o){
   const dep=-d*1000;
   if(dep<35){gLab='Capsule';fibroD(x,y,px,0.7,o,dep);return}
-  if(px>60){oE+=0.25;oH+=0.24;oR+=0.03;gLab='Chief cells';return}   // (the mean colour of the gland as drawn at high power)
+  if(px<120)parathyroidD(x,y,px);
+  if(px>30){const w=detL(px,30,120);oE=mix(0.235,oE,w);oH=mix(0.24,oH,w);oR=mix(0.03,oR,w);if(px>60)gLab='Chief cells'}   // (from far off, the mean colour of the gland as drawn at high power)
+}
+function parathyroidD(x,y,px){
   voroB(x,y,72,0.9,315);
-  if(h2(vI,vJ,316)<0.24&&vB>0.9){gLab='Stromal fat';oE+=0.03;return}
+  if(h2(vI,vJ,316)<0.24){ // a fat cell of the stroma: rounded, empty but for its membrane and a nucleus flattened against it
+    const inr=cellInr(vI,vJ,72,0.9,315),ov=mx(0,vF-inr),rb=vB-0.6*ov*ov/inr-1;
+    if(rb>0){gLab='Stromal fat';oE+=0.03+(px<12?0.55*line(rb-0.8,0.6,px):0);
+      if(px<4){const ang=h2(vI,vJ,324)*TAU,da=abs(wrapA(atan2(vDy,vDx)-ang));oH+=1.9*aa((1-hyp((rb-2.5)/1.5,da*vF/6.5))*1.5,px)*det(px,2,4)}
+      return}}
   voro(x,y,460,0.9,317);
   if(h2(vI,vJ,318)<0.35&&vF<95){gLab='Oxyphil cells';oE+=0.9*(1+0.15*(vnoise(x/1.5,y/1.5,319)-0.5)*det(px,0.5,2.5));cellsN(x,y,px,13,0.9,2.3,2,0.1,320);return}
   gLab='Chief cells';oE+=0.3;oH+=0.05;cellsN(x,y,px,8.4,0.92,2.5,1.9,0.3,321);
