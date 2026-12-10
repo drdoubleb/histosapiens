@@ -35,9 +35,12 @@ function tvGrey(x,y,px,kind,lab){
 // A large multipolar neuron may stand here: 2 inside its body, 1 close beside it, 0 elsewhere. Its measures are left in mnR, mnF, mnDx, mnDy.
 function bigCell(x,y){
   voroB(x,y,125,0.8,541);const h=h2(vI,vJ,542);if(h>=0.5)return 0;
-  const R=mn((cellInr(vI,vJ,125,0.8,541)-3)/1.38,19+13*h2(vI,vJ,543));if(R<14)return 0;
-  mnR=R;mnDx=vDx;mnDy=vDy;mnF=vF*(1+0.27*cos((3+floor(h*5.99))*atan2(vDy,vDx)+h*50));   // an outline drawn out into three to five blunt processes
-  return mnF<R+1?2:vF<R*1.4+15?1:0;
+  const R=mn((cellInr(vI,vJ,125,0.8,541)-3)/1.45,22+13*h2(vI,vJ,543));if(R<15)return 0;
+  // A polygonal body, a little longer one way than the other, drawn out into three to five dendrites: each sets off at its own angle and tapers to its own length.
+  const n=3+floor(h*5.99),th=atan2(vDy,vDx);let rho=0.74+0.09*cos(2*th-h*80);
+  for(let i=0;i<n;i++){const q=h2(vI*7+i,vJ,561),dt=th-((i+0.5+0.7*(q-0.5))*TAU/n+h*50),d=atan2(sin(dt),cos(dt)),wd=0.2+0.15*q;rho+=(0.16+0.44*h2(vI,vJ*7+i,562))*exp(-d*d/(wd*wd))}
+  mnR=R;mnDx=vDx;mnDy=vDy;mnF=vF/mn(rho,1.45);
+  return mnF<R+1?2:vF<R*1.45+15?1:0;
 }
 function tvRes(qx,qy,px){ // the share of grey that is drawn: all or nothing at high power
   const t=tvT;if(t<=0.03)return 0;if(t>=0.97)return 1;
@@ -50,7 +53,7 @@ function tvBody(x,y,px,o,cls){
       cxNo=1;tvGrey(x,y,px,1,tvLg);cxNo=0;
       if(r<1.9){lab='Nucleolus';E=0.4;H=0.3+1.4*det(px,2,6)}
       else if(r<7.4){lab='Nucleus';E=0.16;H=0.07+0.5*line(abs(r-7),0.4,px)}
-      else{lab=nm;E=0.6;H=0.3+0.3*sstep(0.42,0.68,vnoise(x/2.6,y/2.6,544))*det(px,0.8,5)}   // Nissl bodies
+      else{lab=nm;E=0.6;H=0.3+0.3*sstep(0.4,0.62,0.6*vnoise((x+0.45*y)/3.4,(y-0.45*x)/3.4,544)+0.4*vnoise((x-0.6*y)/1.9,(y+0.6*x)/1.9,563))*det(px,0.8,5)}   // Nissl bodies: clumps, not a grid
       oE=mix(oE,e0+E,c);oH=mix(oH,h0+H,c);if(c>0.5)gLab=lab;return}}
   let qx=x,qy=y,cell=0,hs=1;if(px<14&&tvCell(x,y)){qx=ncX;qy=ncY;cell=1;hs=h2(vI,vJ,553)}
   cls(qx,qy,o);let t=tvRes(qx,qy,px);if(cell)t=t>0.5?1:0;
