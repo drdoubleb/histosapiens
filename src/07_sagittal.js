@@ -38,10 +38,10 @@ function buildSagittal(){
   const hmus=(x,y,px)=>{muscle(x,y,px,1,0)};
 
   // ---- upper digestive tract as one lumen: mouth, pharynx, oesophagus, stomach ----
-  const rOral={name:'Oral cavity',muc:mucSquam,tm:600,tsm:500,tmp:0,tad:0,cut:30,mH:0.4,mE:0.55};
+  const rOral={name:'Oral cavity',muc:mucSquam,tm:600,tsm:500,tmp:0,tad:0,cut:30,mH:0.21,mE:0.38};
   const rPhar=Object.assign({},rOral,{name:'Pharynx'});
-  const rEso={name:'Esophagus',muc:mucEso,tm:600,tsm:500,tmp:1500,tad:250,fA:450,cut:30,mH:0.4,mE:0.55};
-  const rSto={name:'Stomach',muc:mucStomach,tm:1000,tsm:900,tmp:2600,tad:300,fA:2200,cut:40,mH:0.32,mE:0.62};
+  const rEso={name:'Esophagus',muc:mucEso,tm:600,tsm:500,tmp:1500,tad:250,fA:450,cut:30,mH:0.21,mE:0.38};
+  const rSto={name:'Stomach',muc:mucStomach,tm:1000,tsm:900,tmp:2600,tad:300,fA:2200,cut:40,mH:0.21,mE:0.54};
   const tract=[[-84,164.5],[-76,160],[-62,156.5],[-46,157],[-38,161.5],[-33.5,168],[-31.5,173.5],                 // palate, uvula
     [-28.5,168],[-29.5,156],[-33,144],[-34.5,132],[-31,124],[-24,121.5],[-18.5,126],                              // nasopharynx
     [-15.5,145],[-14.5,175],[-14.5,205],[-13.5,232],[-11.5,250],                                                  // posterior pharyngeal wall
@@ -56,10 +56,10 @@ function buildSagittal(){
     return 0};
   tubeOrg('Digestive tract',mkShape(crSpline(tract,true,1),6.5,0.55,true),'gi',{regMix:tractMix,reg:(X,Y)=>Y>576?rSto:Y>250?rEso:X<-33&&Y>152?rOral:rPhar,
     ext:4.8,fA:1,fP:7000,tm:600,tsm:500,tmp:0,tad:0});
-  tubeOrg('Larynx and trachea',ST([[-25.5,246],[-27.5,262],[-26.5,300],[-23,350],[-20,388]],[3.5,6.5,8,8,7],4,true),'resp',{muc:mucResp,tm:250,tsm:1500,tmp:0,tad:500,cut:14,mH:0.5,mE:0.5,axial:true,sero:false});
+  tubeOrg('Larynx and trachea',ST([[-25.5,246],[-27.5,262],[-26.5,300],[-23,350],[-20,388]],[3.5,6.5,8,8,7],4,true),'resp',{muc:mucResp,tm:250,tsm:1500,tmp:0,tad:500,cut:14,mH:0.09,mE:0.46,axial:true,sero:false});
   add('Inferior turbinate',EL(-67,142.5,15,2.4,0.03,2.5,true),0,turbinate);
   add('Middle turbinate',EL(-62,136.3,12,2,0.05,2.5,true),0,turbinate);
-  tubeOrg('Nasal cavity',SP([[-97,149],[-93,137],[-85,131.5],[-66,132.5],[-50,128],[-41,123.5],[-37,126],[-36.5,141],[-45,147],[-70,149]],2,true),'gi',{muc:mucResp,tm:250,tsm:500,tmp:0,tad:0,cut:14,mH:0.5,mE:0.5});
+  tubeOrg('Nasal cavity',SP([[-97,149],[-93,137],[-85,131.5],[-66,132.5],[-50,128],[-41,123.5],[-37,126],[-36.5,141],[-45,147],[-70,149]],2,true),'gi',{muc:mucResp,tm:250,tsm:500,tmp:0,tad:0,cut:14,mH:0.09,mE:0.46});
   add('Frontal sinus',EL(-85,93,2.4,6.5,0.1,1),0.25,airSinus);
   NEW(add('Sphenoid sinus',EL(-21,118.5,6,3.4,0.1,1),0.25,airSinus));
 
@@ -157,15 +157,15 @@ function buildSagittal(){
   // ---- abdomen ----
   add('Liver',SP([[-72,504],[-52,522],[-32,525],[-27,542],[-36,566],[-58,580],[-78,572],[-84,540],[-80,512]],2),0,liver);
   add('Pancreas',EL(-38,668,11,7,0.1,2),0,pancreas);
-  const sb={muc:mucSmall,tm:300,vil:680,fA:1700,fP:6500,cut:30,mH:0.42,mE:0.42};
+  const sb={muc:mucSmall,tm:300,vil:680,fA:1700,fP:6500,cut:30,mH:0.175,mE:0.41};
   tubeOrg('Duodenum',EL(-38,700,7.5,6,0,3.8,true),'gi',Object.assign({},sb,{tsm:900,sub:brunner}));
-  tubeOrg('Transverse colon',EL(-64,676,10,7.5,0,4.5,true),'gi',{muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:2400,fP:14000,cut:26,mH:0.45,mE:0.4});
+  tubeOrg('Transverse colon',EL(-64,676,10,7.5,0,4.5,true),'gi',{muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:2400,fP:14000,cut:26,mH:0.155,mE:0.33});
   for(const l of [[-64,718,9.5,8],[-41,726,9,8.5],[-63,746,9.5,9],[-40,752,9.5,8.5],[-64,774,9.5,9],[-41,779,9,9],[-16,768,8.5,8.5],[-60,801,9.5,8.5],[-36,805,9.5,8.5],[-44,836,9,8.5,1],[-20,832,9,8,1]]){
     const p=Object.assign({},sb);if(l[4])p.sex=1;tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],0.2,3.5,true),'gi',p)}
 
   // ---- pelvis ----
-  const rRect={name:'Rectum',muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:1800,cut:26,mH:0.45,mE:0.4};
-  const rAnal={name:'Anal canal',muc:mucSquam,tm:600,tsm:500,tmp:2400,tad:200,cut:30,mH:0.4,mE:0.55,lace:'Internal anal sphincter'};
+  const rRect={name:'Rectum',muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:1800,cut:26,mH:0.155,mE:0.33};
+  const rAnal={name:'Anal canal',muc:mucSquam,tm:600,tsm:500,tmp:2400,tad:200,cut:30,mH:0.21,mE:0.38,lace:'Internal anal sphincter'};
   const rcC=[[4,806],[8,825],[18,850],[22,875],[14,898],[5,910],[9,922],[14,933],[15.5,944]];
   const rcO={blend:7,ext:3.7,fA:1,fP:9000,tm:520,tsm:500,tmp:1300,tad:250,open:true,axial:true};
   const rcF=tubeOrg('Rectum',ST(rcC,[7,8.5,10,9,6,3,2.2,2,2],5,true),'gi',Object.assign({arcs:[{l0:0,r:rRect},{l0:111,r:rAnal}],cv:mkCurve(crSpline(rcC,false,1),16,0.5),sex:0},rcO));
@@ -183,20 +183,20 @@ function buildSagittal(){
   NEW(add('Levator ani',ST([[19.5,906],[27,909],[34,913.5]],[1.8,1.6,1.2],2),0,lev,{sex:0}));NEW(add('Levator ani',ST([[-7,907],[8,903.5],[22,905.5],[34,913]],[1.9,1.8,1.6,1.2],2),0,lev,{sex:1}));
   // Uterus and vagina. The uterine canal runs from the fundus down through the cervix, whose wall thins to a dome around the external os. That dome
   // stands in the vault of the vagina, which widens round it into the fornices; where the cervix faces the vagina it wears squamous epithelium.
-  const rCx={name:'Cervix',muc:mucEndocx,tm:2800,tsm:0,tmp:7000,tad:300,cut:60,mH:0.3,mE:0.38,wf:(x,y,px)=>{gLab='Cervical stroma';fibro(x,y,px,0.7,581)}};
-  const rUt={name:'Uterus',muc:mucEndo,tm:3600,tsm:0,tmp:10500,tad:300,cut:60,mH:0.55,mE:0.32,lace:'Myometrium'};
+  const rCx={name:'Cervix',muc:mucEndocx,tm:2800,tsm:0,tmp:7000,tad:300,cut:60,mH:0.04,mE:0.48,wf:(x,y,px)=>{gLab='Cervical stroma';fibro(x,y,px,0.7,581)}};
+  const rUt={name:'Uterus',muc:mucEndo,tm:3600,tsm:0,tmp:10500,tad:300,cut:60,mH:0.2,mE:0.23,lace:'Myometrium'};
   const utC=[[-8.1,883.5],[-8.5,881],[-9.6,874],[-11.5,864],[-25,852],[-44,846]],vgC=[[-24,945],[-21,925],[-14.5,900],[-10.9,888.6],[-7.9,879.1]];
   const vag=mkShape(strokeP(vgC,[1.4,1.4,1.4,1.4,1.4,1.4,1.4,1.4,1.6,3.6,8.8,11.9],0.5),4,0.3,true);
   tubeOrg('Uterus',mkShape(strokeP(utC,[0.6,0.7,0.8,0.9,0.9,0.9],0.5),15.5,0.3,true),'gi',
     {arcs:[{l0:0,r:rCx},{l0:21,r:rUt}],cv:mkCurve(crSpline(utC,false,0.5),17,0.5),blend:7,wob:11,taper:l=>l<9?sqrt(1-(9-l)*(9-l)/81):1,ecto:vag,ext:14.4,tm:3600,tsm:0,tmp:10500,tad:300,sex:0});
-  tubeOrg('Vagina',vag,'gi',{muc:mucSquam,tm:700,tsm:300,tmp:1100,tad:300,cut:30,mH:0.4,mE:0.5,lace:'Vaginal smooth muscle',open:true,sex:0});
+  tubeOrg('Vagina',vag,'gi',{muc:mucSquam,tm:700,tsm:300,tmp:1100,tad:300,cut:30,mH:0.19,mE:0.35,lace:'Vaginal smooth muscle',open:true,sex:0});
   // The urethra, drawn along its length. Male: from the neck of the bladder through the prostate, then the short membranous part inside its sphincter,
   // then the bulb of the penis, where it turns forward and up under the pubic symphysis to enter the shaft. Female: short and straight, down and
   // forward to open in front of the vagina.
   // In the male the bladder lies on the prostate, whose axis runs down and forward from the neck of the bladder to its apex behind the lower border of
   // the symphysis. Below the apex the urethra passes through its sphincter and the perineal membrane into the bulb of the penis, which hangs beneath
   // the membrane under the skin of the perineum and runs forward into the corpus spongiosum of the shaft.
-  const blS=EL(-46,880,14,10,0,7,true),blM=EL(-44,869,15,10.5,0.25,7,true),uM={muc:mucUro,cut:20,mH:0.3,mE:0.45};
+  const blS=EL(-46,880,14,10,0,7,true),blM=EL(-44,869,15,10.5,0.25,7,true),uM={muc:mucUro,cut:20,mH:0.05,mE:0.48};
   const rPro=Object.assign({name:'Prostatic urethra',tm:260,tsm:0,tmp:0,tad:0},uM),rSpo=Object.assign({name:'Spongy urethra',tm:260,tsm:0,tmp:0,tad:0},uM);
   const rMem=Object.assign({name:'Membranous urethra',tm:260,tsm:0,tmp:1500,tad:0,wf:(x,y,px)=>{muscle(x,y,px,0.3,0.95);gLab='External urethral sphincter'}},uM);
   const umC=[[-35.5,877.5],[-36.5,884],[-40,892],[-44.5,900],[-48,906],[-49.6,910.5],[-50.4,914.5],[-52.5,916.5],[-55.5,914.8],[-59,912.3],[-62,909.5],[-63.8,906.7],[-67.1,910.4],[-70.4,914.2]];
@@ -208,13 +208,13 @@ function buildSagittal(){
   const bsm=NEW(add('Bulbospongiosus muscle',bulb,1.8,(x,y,px)=>{muscleX(x,y,px)},{sex:1,any:true}));
   const pbO=NEW(add('Perineal body',EL(-15.5,929.5,4.2,5.5,0.3,2),0,(x,y,px)=>{fibMus(x,y,px,1.02-0.6*vnoise(x/150,y/150,577)-0.4*vnoise(x/61+7,y/61+3,578),0.7)},{sex:1}));
   easM.under=[bsm,pbO];
-  const rUf={name:'Urethra',muc:mucUro,tm:300,tsm:450,tmp:1100,tad:200,cut:20,mH:0.3,mE:0.45,lace:'Urethral sphincter'},rUd=Object.assign({},rUf,{muc:mucSquam});
+  const rUf={name:'Urethra',muc:mucUro,tm:300,tsm:450,tmp:1100,tad:200,cut:20,mH:0.05,mE:0.48,lace:'Urethral sphincter'},rUd=Object.assign({},rUf,{muc:mucSquam});
   const ufC=[[-45.6,888],[-44.6,897],[-40.5,912],[-34,926],[-29.5,935],[-28,938.5]];
   const urF=NEW(tubeOrg('Urethra',mkShape(strokeP(ufC,0.7,0.4),4,0.2,true),'uro',{arcs:[{l0:0,r:rUf},{l0:36,r:rUd}],cv:mkCurve(crSpline(ufC,false,0.4),5,0.25),blend:4,
     ext:2.05,tm:300,tsm:450,tmp:1100,tad:200,sero:false,join:[blS],open:true,seed:945,sex:0}));
   add('Prostate',EL(-41.5,895,10,12.5,0.55,2),0,prostate,{cx:-41.5,cy:895,noU:true,sex:1});
   add('Seminal vesicle',EL(-23.5,881,4.5,10.5,0.5,2),0,seminalVesicle,{sex:1});   // behind the base of the bladder, its lower end against the back of the prostate
-  const blO={muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.3,mE:0.45,sero:false,lace:'Detrusor muscle'};
+  const blO={muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.05,mE:0.48,sero:false,lace:'Detrusor muscle'};
   const blF=tubeOrg('Urinary bladder',blS,'uro',Object.assign({join:[urF],sex:0},blO));
   NEW(tubeOrg('Urinary bladder',blM,'uro',Object.assign({join:[urM],sex:1,seed:blF.seed},blO)));
   add('Pubic symphysis',EL(-71,885,6,12.5,0.2,2),0,(x,y,px,d)=>{const s=x*0.2+y*0.98,n=x*0.98-y*0.2;

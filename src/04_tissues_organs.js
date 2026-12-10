@@ -64,15 +64,16 @@ function kjQ(o,x,y){ // cortex-medulla junction: how far (um) a point lies on th
   const q=ct+700*(vnoise(pyV/330+pyK*37,pyU/5000,126)-0.5)+sdf(o.sh,X,Y)*1000,col=1500+600*vnoise(pyU/3000,pyK*5.3,127)-pyB;
   return 0.5*(q+col+sqrt((q-col)*(q-col)+6e5));
 }
+const RCE=0.735,RCH=0.09,RME=0.16,RMH=0.068,RMR=0.082;   // cortex and medulla from far off: the mean colour of their tubules at high power
 function renalCortex(x,y,px,o,dep,jz){ // jz: near the medulla; a tubule or glomerulus then belongs to the cortex only if its own centre does (returns false otherwise)
   gLab='Renal cortex';
-  if(px>150){oE+=0.76;oH+=0.2;return}
+  if(px>150){oE+=RCE;oH+=RCH;return}
   voro(x,y,650,0.85,80);
   const gh=h2(vI,vJ,81),r=vF,gDx=vDx,gDy=vDy;let R=0;
   if(gh<0.72){R=mn(86+24*h2(vI,vJ,82),cellInr(vI,vJ,650,0.85,80)-14);  // a glomerulus is whole or absent: never clipped by a neighbour, the capsule or the medulla
     if(R<62||jz&&kjQ(o,x-gDx,y-gDy)<R+40||dep<400&&-sdf(o.sh,(x-gDx)/1000,(y-gDy)/1000)*1000<R+90)R=0}
   if(R>0&&r<R+8){const th=atan2(vDy,vDx),gi=vI,gj=vJ;
-    if(px>22){const c=aa(R-r,px),sp=line(abs(r-(R+3)),2.5,px);oE+=mix(0.76,0.55,c)*(1-0.8*sp);oH+=mix(0.2,0.48,c)*(1-sp);gLab='Glomerulus';return}
+    if(px>22){const c=aa(R-r,px),sp=line(abs(r-(R+3)),2.5,px);oE+=mix(RCE,0.6,c)*(1-0.8*sp);oH+=mix(RCH,0.2,c)*(1-sp);gLab='Glomerulus';return}
     if(r>R+5.5){gLab="Bowman's capsule";oE+=0.6;oH+=0.15;const n=16,t=(th/TAU+0.5)*n,k=floor(t),f=t-k-0.5;
       if(h2(k,gi*5+gj,83)<0.6)oH+=nucl(f*TAU/n*r,r-(R+6.8),4,1,1,0,px,1.9,0.2);return}
     const lob=0.9+0.1*vnoise(cos(th)*2.6+gi,sin(th)*2.6+gj,84),ex=vDx-2.5*cos(gh*50),ey=vDy-2.5*sin(gh*50);
@@ -95,31 +96,32 @@ function renalCortex(x,y,px,o,dep,jz){ // jz: near the medulla; a tubule or glom
   else if(inr<5.5){gLab=tt<0.66?'Proximal tubule':tt<0.9?'Distal tubule':'Collecting duct';E=tt<0.66?1:0.6;H=0.1}
   else if(tt<0.66){gLab='Proximal tubule';const rl=inr*0.36*wob;
     if(rr<rl){E=0.55*sstep(rl-5,rl,rr)*(0.55+0.5*vnoise(x/1.3,y/1.3,96))}
-    else{E=1.0*(1+0.14*(vnoise(x/1.7,y/1.7,96)-0.5)*det(px,0.6,3));H=0.03+mix(0.16,ringN(th2,rr,-rr,-inr*0.74,mx(3,Math.round((5+floor(tt*4.5))*nk)),2.7,2.7,px,1.6,0.5,sd),w)}}
+    else{E=1.0*(1+0.14*(vnoise(x/1.7,y/1.7,96)-0.5)*det(px,0.6,3));H=0.03+mix(0.05,ringN(th2,rr,-rr,-inr*0.74,mx(3,Math.round((5+floor(tt*4.5))*nk)),2.7,2.7,px,1.6,0.5,sd),w)}}
   else{gLab=tt<0.9?'Distal tubule':'Collecting duct';const rl=inr*0.55*wob;
-    if(rr<rl)E=0.02;else{E=0.6;H=0.04+mix(0.22,ringN(th2,rr,-rr,-(rl+(inr-rl)*0.5),mx(4,Math.round((8+floor(tt*3))*nk)),2.4,2.3,px,1.7,0.45,sd),w)}}
+    if(rr<rl)E=0.02;else{E=0.6;H=0.04+mix(0.08,ringN(th2,rr,-rr,-(rl+(inr-rl)*0.5),mx(4,Math.round((8+floor(tt*3))*nk)),2.4,2.3,px,1.7,0.45,sd),w)}}
   if(px<5&&b0<4&&b===b0){const m=rbcOn(x,y,px,b,bnx,bny,1.2,95,0.25)*1.5;if(m>0){gLab='Peritubular capillary';oR+=m;E*=1-m*0.6;H*=1-m*0.6}}
-  oE+=mix(0.76,E,wl);oH+=mix(0.2,H,wl);
+  oE+=mix(RCE,E,wl);oH+=mix(RCH,H,wl);
 }
 function renalMedulla(x,y,px,o){
   gLab='Renal medulla';
   pyramid(o,x,y);   // tubules run along the pyramid, towards its papilla; they are a little wider near the cortex, with walls of the same thickness throughout
-  const u=pyU,sc=pyS,pk=pyK*131;let v=pyV,E=0.52,H=0.15;
-  E+=0.2*(vnoise(u/2500,v/110+pk,97)-0.5)*det(px,30,220);
-  if(px<25){const w=det(px,5,25);
+  const u=pyU,sc=pyS,pk=pyK*131;let v=pyV,E=RME,H=RMH,R=RMR;
+  E+=0.12*(vnoise(u/2500,v/110+pk,97)-0.5)*det(px,30,220);
+  if(px<40){const w=detL(px,5,40);
     v+=60*(vnoise(u/900,v/300+pk,98)-0.5);
     const W=34,k=floor(v/W),t=v-k*W,e0=(h2(k,pk,99)-0.5)*9,e1=(h2(k+1,pk,99)-0.5)*9,dl=(t-e0)*sc,dr=(W+e1-t)*sc,de=dl<dr?dl:dr,ty=h2(k,pk+1,100);
-    const wall=ty<0.35?7.5:ty<0.6?2.2:ty<0.75?1.6:8.5;let e,h=0.03;
-    if(de<0.9){e=0.3;gLab='Medullary interstitium'}
-    else if(de>0.9+wall){e=0.03;h=0;if(ty>=0.6&&ty<0.75){gLab='Vasa recta';oR+=(px<5?rbcM(x,y,px,123,0.75)*1.3:0.5)*w}}
+    // the thin limbs and the vasa recta are slender, with more interstitium round them than the ducts and thick limbs have
+    const wall=ty<0.35?9:ty<0.6?2.2:ty<0.75?1.6:8.5,im=ty>=0.35&&ty<0.75?5.5:0.9;let e,h=0.03,r=0;
+    if(de<im){e=0.34;gLab='Medullary interstitium'}
+    else if(de>im+wall){e=0.08;h=0;if(ty>=0.6&&ty<0.75){gLab='Vasa recta';r=px<5?rbcM(x,y,px,123,0.75)*1.3:0.7}}
     else{gLab=ty<0.35?'Collecting duct':ty<0.6?'Thin limb of Henle':ty<0.75?'Vasa recta':'Thick ascending limb';
       e=ty<0.35?0.45:ty<0.6?0.4:ty<0.75?0.5:0.85;
       if(px<5){const cw=ty<0.35?9:ty<0.6?22:ty<0.75?24:10,side=(dl<dr?k*2:k*2+1)+pk*7,q=u/cw+h2(side,2,124),j=floor(q),f=(q-j-0.5)*cw;
-        h+=wall>5?nucl(f,de-0.9-wall*0.5,2.5,2.5,1,0,px,1.8,0.4):(h2(j,side,125)<0.6?nucl(f,de-0.9-wall*0.5,4.5,0.9,1,0,px,1.9,0.2):0)}
-      else h+=0.25}
-    E=mix(E,e,w);H=mix(H,h,w);
+        h+=wall>5?nucl(f,de-im-wall*0.5,2.5,2.5,1,0,px,1.8,0.4):(h2(j,side,125)<0.6?nucl(f,de-im-wall*0.5,4.5,0.9,1,0,px,1.9,0.2):0)}
+      else h+=wall>5?0.17:0.1}
+    E=mix(E,e,w);H=mix(H,h,w);R=mix(R,r,w);
   }
-  oE+=E;oH+=H;
+  oE+=E;oH+=H;oR+=R;
 }
 function kidney(x,y,px,d,o){
   const dep=-d*1000,X=x/1000,Y=y/1000,ds=sdf(o.sin,X,Y);
@@ -140,13 +142,13 @@ function thyroid(x,y,px,d,o){
   gLab='Thyroid follicles';
   let sB=1e9,snx=0,sny=0;
   if(px<300){voroB(x,y,4200,0.8,102);sB=vB;snx=vNx;sny=vNy;if(vB<14&&px<40){gLab='Interlobular septum';septum(x,y,px,vB,vNx,vNy,0.65,14);return}}
-  if(px>140){oE+=0.6+0.08*(vnoise(x/5000,y/5000,104)-0.5);oH+=0.17;return}
+  if(px>=224){oE+=0.51+0.08*(vnoise(x/5000,y/5000,104)-0.5);oH+=0.088;return}
   voroB(x,y,235,0.85,105);
   let b=vB,inr=cellInr(vI,vJ,235,0.85,105);
   if(sB<300&&px<40){b=mn(b,sB-14);inr=mn(inr,sB+snx*vDx+sny*vDy-14)} // a follicle beside a septum shrinks to fit rather than being crossed by it
   inr=mx(inr,1);
   const r=vF,th=atan2(vDy,vDx),fi=vI,fj=vJ,h=h2(fi,fj,106),h3=h2(fi,fj,107);
-  const ov=mx(0,r-inr),rb=b-0.6*ov*ov/inr,ep=6.4+2.6*h,st=2.7,bnx=vNx,bny=vNy,wl=det(px,40,140);let E,H;
+  const ov=mx(0,r-inr),rb=b-0.6*ov*ov/inr,ep=6.4+2.6*h,st=2.7,bnx=vNx,bny=vNy,wl=detL(px,28,224);let E,H;
   if(rb<st){gLab='Interfollicular stroma';E=0.27;H=0.05;if(b>=st&&px<6){voro(x,y,13,0.9,108);if(h2(vI,vJ,109)<0.3){const a=TAU*h2(vI,vJ,119);H+=nucl(vDx,vDy,2.3,1.3,cos(a),sin(a),px,1.9,0.2)}}}
   else if(rb<st+ep){gLab='Follicular epithelium';
     const n=Math.max(6,Math.round(TAU*(inr*1.12-st-ep*0.5)/7.4)),tf=(th/TAU+0.5)*n,ff=tf-floor(tf);
@@ -163,7 +165,7 @@ function thyroid(x,y,px,d,o){
       const a=0.55+0.2*(h-0.5),u=x*cos(a)+y*sin(a),v=y*cos(a)-x*sin(a),q=u/12+1.2*vnoise(u/70,v/50,115),k=Math.round(q);
       const m=aa(0.4+1.1*h2(k,fi*7+fj,117)-abs(q-k)*12,px)*sstep(0.42,0.54,vnoise(k*3.7+fi,v/60+fj,116));E=mix(E,0.03,m)}}
   if(px<5&&b<6){const m=rbcOn(x,y,px,b,bnx,bny,0.5,113,0.5,2.5)*1.5;if(m>0){gLab='Capillary';oR+=m;E*=1-m*0.6;H*=1-m*0.6}}
-  oE+=mix(0.6,E,wl);oH+=mix(0.17,H,wl);
+  oE+=mix(0.51+0.08*(vnoise(x/5000,y/5000,104)-0.5),E,wl);oH+=mix(0.088,H,wl);
 }
 function lung(x,y,px,d,o){
   const dep=-d*1000;
@@ -190,8 +192,8 @@ function lung(x,y,px,d,o){
         if(ra<Ra*0.62+2){gLab='Endothelium';oE+=0.4;oH+=0.5;return}
         gLab='Arterial wall';smusL(atan2(ay,ax)*ra,ra,px);return}
     }}
-  let E=0.1,H=0.035,R=0.03;
-  if(px<70){const wl=det(px,12,70);
+  let E=0.1,H=0.035,R=0.03;   // from far off the lung is kept a shade pinker than its thin septa add up to, or it could not be told from the fat beside it
+  if(px<128){const wl=detL(px,10,128);
     const xa=x+34*(vnoise(x/95,y/95,131)-0.5),ya=y+34*(vnoise(x/95,y/95,132)-0.5);
     voro(xa,ya,820,0.8,95);const duct=vF<240?1:0;
     voroB(xa,ya,215,0.95,94);const b=vB,bnx=vNx,bny=vNy;
@@ -206,12 +208,13 @@ function lung(x,y,px,d,o){
   }
   oE+=E;oH+=H;oR+=R;
 }
+const CME=0.9,CMH=0.03;   // heart muscle from far off: the mean colour of its fibres, the clefts between them and their nuclei
 function cardL(u,v,px){
-  let E=0.97,H=0.09;
+  let E=CME,H=CMH;
   if(px<10){const d=det(px,2.5,10);v+=26*(vnoise(u/260,v/140,131)-0.5)+7*sin(u/90+3*vnoise(u/400,v/60,142));
     const W=17.5,k=floor(v/W),t=v-k*W,e0=(h2(k,0,132)-0.5)*5,e1=(h2(k+1,0,132)-0.5)*5,dl=t-e0,dr=W+e1-t,de=dl<dr?dl:dr;
     const gap=line(de,0.7,px)*(0.4+0.6*sstep(0.35,0.6,vnoise(u/40,k,133)));
-    E=mix(E,0.2,gap*d);
+    E=mix(E,mix(0.97,0.2,gap),d);
     if(px<5){const w=det(px,2,5),Ls=64,q=u/Ls+h2(k,2,134),j=floor(q),f=(q-j-0.5)*Ls,mid=(dl-dr)*0.5;
       let hn=0;if(h2(j,k,135)<0.78){hn=nucl(f,mid,6.2,2.5,1,0,px,1.6,0.6);E=mix(E,0.6,sstep(13,7,abs(f))*sstep(4,2,abs(mid))*w)}
       H=mix(H,hn,w);
@@ -222,8 +225,8 @@ function cardL(u,v,px){
   oE+=E;oH+=H;
 }
 function cardX(x,y,px){
-  let E=0.97,H=0.09;
-  if(px<10){const d=det(px,2.5,10);voroB(x,y,17.5,0.8,137);E=mix(E,0.2,line(vB,0.65,px)*d);
+  let E=CME,H=CMH;
+  if(px<10){const d=det(px,2.5,10);voroB(x,y,17.5,0.8,137);E=mix(E,mix(0.97,0.2,line(vB,0.65,px)),d);
     if(px<5){const w=det(px,2,5);let hn=0;if(h2(vI,vJ,138)<0.3){hn=nucl(vDx,vDy,2.7,2.6,1,0,px,1.6,0.6);E=mix(E,0.65,sstep(5,3,vF)*w)}
       H=mix(H,hn,w);E*=1+0.1*(vnoise(x/1.2,y/1.2,139)-0.5)*det(px,0.4,1.2)}}
   oE+=E;oH+=H;
@@ -352,8 +355,8 @@ function cerebellum(x,y,px,d,o){
       voro2(x,y,6.5,0.9,152);const d2=vF2,bx=wDx,by=wDy,bi=wI,bj=wJ;
       let h=granN(x,y,vDx,vDy,vI,vJ,px,o,inside,isl,ix,iy);
       if(d2<3.5)h=mx(h,granN(x,y,bx,by,bi,bj,px,o,inside,isl,ix,iy));
-      H+=mix(0.78*gw,h,w)}
-    else H+=1.05*gw}
+      H+=mix(0.66*gw,h,w)}
+    else H+=mix(0.9,0.66,det(px,12,48))*gw}   // from far off the layer is drawn a little darker than its cells add up to: it is the landmark of the folia
   const ww=sstep(598,626,um);
   if(ww>0){const e0=oE,h0=oH;whiteM(x,y,px);const we=oE-e0,wh=oH-h0;oE=e0;oH=h0;if(um>=612)gLab='White matter';E=mix(E,we,ww);H+=wh*ww}
   oE+=E;oH+=H;
@@ -374,7 +377,9 @@ function brainstemC(x,y,px){
     const t=qy/1300+1.7*vnoise(qx/2100,qy/2600,491)+0.5*vnoise(qx/700,qy/900,497);if(t-floor(t)<0.4+0.22*vnoise(qx/1500,qy/1500,507))   // bands that wander, merge and vary in width
       white('Transverse pontine fibres');else grey('Pontine nuclei');return}
   if(Y<176){gOrg='Medulla oblongata';
-    if(ax<0.14*sstep(138,143,Y)&&px<120){gLab='Anterior median fissure';return}
+    {const fw=0.14*sstep(138,143,Y),fc=c01((fw-ax)*1000/mx(px,1)+0.5);   // the fissure: a slit that narrows to a faint line from far off, and does not appear from one zoom level to the next
+      if(fc>=1){gLab='Anterior median fissure';return}
+      if(fc>0){const e0=oE,h0=oH;white('Pyramid');oE=e0+(oE-e0)*(1-fc);oH=h0+(oH-h0)*(1-fc);if(fc>0.5)gLab='Anterior median fissure';return}}
     if(ax<3.1){white('Pyramid');return}
     const ox=(ax-5.7)/2.1,oy=(Y-155)/5.6,th=atan2(oy,ox),q=hyp(ox,oy)/(1+0.2*sin(9*th)+0.08*sin(4*th+1));   // the olive: a folded ribbon, open towards the midline
     if(q<1.12){gOrg='Inferior olive';if(q>0.82&&!(ox<0&&abs(oy)<0.3)){cortexG(x,y,px,600);gLab=gLab==='Cerebral cortex'?'Olivary nucleus':'Neuron';return}if(q<=0.82||ox<0){white('Olivary hilum');return}}
@@ -446,8 +451,9 @@ function deepGrey(x,y,px,d,o){
     else{const wf=mix(f,hard,det(px,25,60));lw=1-(1-wf)*(1-lw)}}   // at low power the fibres are too fine to draw one by one: their share is mixed in
   const e0=oE,h0=oH;cortexG(x,y,px,k===1?600:1200);cxNo=0;
   if(lw>0){oE=e0+mix(oE-e0,0.56,lw);oH=h0+mix(oH-h0,0.05,lw)}
-  if(k===4&&(gLab==='Pyramidal neuron'||gLab==='Neuron')){gLab='Pigmented neuron';oK+=1.2*sstep(0.35,0.6,vnoise(x/1.6,y/1.6,466))*det(px,1,6)+0.05*(1-det(px,3,14))}   // neuromelanin
-  else if(gLab==='Cerebral cortex')gLab=o.pt?(lw>0.5?dgL:dgN):'Neuropil';else if(gLab==='Pyramidal neuron')gLab='Neuron';
+  if(k===4){const kw=det(px,3,14),nr=gLab==='Pyramidal neuron'||gLab==='Neuron';oK+=0.05*(1-kw);   // neuromelanin: from far off a faint brown cast over the whole nucleus,
+    if(nr){gLab='Pigmented neuron';oK+=mix(0.5*kw,1.2*sstep(0.35,0.6,vnoise(x/1.6,y/1.6,466)),det(px,1,6))}}   // which gathers into its neurons, and then into their granules
+  if(k===4&&gLab==='Pigmented neuron');else if(gLab==='Cerebral cortex')gLab=o.pt?(lw>0.5?dgL:dgN):'Neuropil';else if(gLab==='Pyramidal neuron')gLab='Neuron';
 }
 // Hippocampus, cut across: the pyramidal layer of Ammon's horn curls from the subiculum round the ventricular side and in to end (CA4) inside the dentate
 // gyrus, whose band of granule cells clasps that end. o.ca and o.dg are the two curves; o.sg is +1 or -1 (which side).
@@ -478,15 +484,16 @@ function hippocampus(x,y,px,d,o){
         oE+=mix(0.34+0.2*cov,0.34+0.28*c,w);oH+=mix(0.12+0.25*cov,0.1+0.3*c+nucl(dx,dy,4.3,4.1,1,0,px,1.25,1),w);return}}}
   cortexG(x,y,px,100);oE+=(1-w)*0.2*cov;oH+=(1-w)*0.25*cov;gLab=nA<wA?'Stratum pyramidale':nD<420?'Dentate gyrus · molecular layer':'Stratum radiatum';
 }
+const CPE=0.065,CPH=0.04,CPR=0.057;   // the plexus at low power: the mean colour of its fronds and the fluid between them
 function choroid(x,y,px,d,o){ // choroid plexus: fronds with a fibrovascular core under a cuboidal epithelium, bathed in cerebrospinal fluid
-  if(px>60){oE+=0.3;oH+=0.17;oR+=0.07;gLab='Choroid plexus';return}
+  if(px>60){oE+=CPE;oH+=CPH;oR+=CPR;gLab='Choroid plexus';return}
   voroB(x,y,170,0.85,481);const r=vF,th=atan2(vDy,vDx),inr=cellInr(vI,vJ,170,0.85,481),sd=vI*7+vJ;
-  const R=inr*0.92*(0.72+0.3*vnoise(cos(th)*2.5+vI*1.3,sin(th)*2.5+vJ*1.7,482)),g=R-r;
+  const R=inr*0.97*(0.8+0.24*vnoise(cos(th)*2.5+vI*1.3,sin(th)*2.5+vJ*1.7,482)),g=R-r;
   if(g<0){gLab='Cerebrospinal fluid';return}
-  if(g<9.5){gLab='Choroid epithelium';oE+=0.52;oH+=0.07+mix(0.3,ringN(th,r,-r,-(R-4.8),mx(6,Math.round(TAU*R/9.5)),2.4,2.5,px,1.8,0.3,sd),det(px,1.5,5));return}
+  if(g<9.5){gLab='Choroid epithelium';oE+=0.68;oH+=0.07+mix(0.3,ringN(th,r,-r,-(R-4.8),mx(6,Math.round(TAU*R/9.5)),2.4,2.5,px,1.8,0.3,sd),det(px,1.5,5));return}
   gLab='Fibrovascular core';
   if(r<R*0.42){if(r>R*0.42-1.6){gLab='Capillary';oE+=0.4;oH+=0.4}else oR+=rbcM(x,y,px,483,0.75)*1.3;return}
-  oE+=0.2;cellsN(x,y,px,24,0.3,2.4,1.8,0.2,484);
+  oE+=0.42;cellsN(x,y,px,24,0.3,2.4,1.8,0.2,484);
 }
 function ventricle(x,y,px,d,o){
   const g=d*1000;if(g<0){gLab=o.lum||'Lateral ventricle';return}
@@ -510,15 +517,15 @@ function spleen(x,y,px,d,o){
       ax=Lx-R*0.5*cos(h*40);ay=Ly-R*0.5*sin(h*40)}}
   if(f>0)gOrg='Spleen · white pulp';
   if(px<12&&hyp(ax,ay)<20){gLab='Central arteriole';if(hyp(ax,ay)<8)oR+=1.2*rbcM(x,y,px,167,0.8);else{oE+=0.85;oH+=0.25}return}
-  const wp=sstep(-75,5,f),g2=sstep(gc-15,gc+15,f),mH=mix(0.4,mix(0.95,0.45,g2),wp),E=0.3-0.05*sstep(-20,20,f)+0.05*g2;
+  const wp=sstep(-75,5,f),g2=sstep(gc-15,gc+15,f),mH=mix(0.22,mix(0.56,0.26,g2),wp),E=0.24+0.05*g2;   // (low-power amounts: the mean colour of the cells drawn at high power)
   gLab=f>gc?'Germinal centre':f>0?(gc<1e8?'Mantle zone':'Lymphoid follicle'):f>-70?'Marginal zone':'Red pulp';
-  if(px>8){oE+=E;oH+=mH;oR+=0.52*(1-wp);return}
+  if(px>8){oE+=E;oH+=mH;oR+=0.375*(1-wp);return}
   LY.f=f;LY.near=f>-150&&(f<70||abs(f-gc)<50);LY.Lx=Lx;LY.Ly=Ly;LY.R=R;LY.gc=gc;LY.ax=ax;LY.ay=ay;LY.tr=trv<0.02;LY.cap=dep<125;LY.sh=o.sh;
-  const hm=lyMacro(x,y,px,f),w=det(px,2.5,8);
+  const hm=lyMacro(x,y,px,f),w=det(px,1.5,5);
   voro2(x,y,6.6,0.9,169);const d2=vF2,bx=wDx,by=wDy,bi=wI,bj=wJ;
   let H=spAt(x,y,vDx,vDy,vI,vJ,px),Rr=lyR;
   if(d2<4.4){const h=spAt(x,y,bx,by,bi,bj,px);if(h>H)H=h;if(lyR>Rr)Rr=lyR}
-  oE+=E;oH+=mix(mH,H+hm,w);oR+=mix(0.52*(1-wp),Rr,w);
+  oE+=E;oH+=mix(mH,H+hm,w);oR+=mix(0.375*(1-wp),Rr,w);
 }
 function lymphNode(x,y,px,d,o){
   const dep=-d*1000;
@@ -528,17 +535,18 @@ function lymphNode(x,y,px,d,o){
     if(h<0.8){R=mn(300,cellInr(vI,vJ,820,0.8,173)*0.78);Lx=vDx;Ly=vDy;f=mn(R*lyO(x,y)-vF,dep-150);if(h<0.5)gc=R*0.45}}
   const n=vnoise(x/260,y/260,176),med=sstep(1470,1530,dep+180*(vnoise(x/300,y/300,179)-0.5)),sin=mx(sstep(0.47,0.53,n)*med,1-sstep(84,94,dep));
   if(med>0.5)f=-1e9;
-  const wp=sstep(-25,15,f),g2=sstep(gc-15,gc+15,f),mH=mix(mix(mix(0.66,0.9,wp),0.45,g2),0.04,sin),E=mix(0.28-0.03*wp+0.05*g2,0.12,sin);
+  const wp=sstep(-25,15,f),g2=sstep(gc-15,gc+15,f),mH=mix(mix(mix(0.44,0.56,wp),0.26,g2),0.04,sin),E=mix(0.28-0.03*wp+0.05*g2,0.12,sin);   // (low-power amounts: the mean colour of the cells drawn at high power)
   gLab=dep<88?'Subcapsular sinus':med>0.5?(n>0.5?'Medullary sinus':'Medullary cord'):f>gc?'Germinal centre':f>0?(gc<1e8?'Mantle zone':'Lymphoid follicle'):'Paracortex';
   if(px>8){oE+=E;oH+=mH;return}
   LY.f=f;LY.near=f>-150&&(f<70||abs(f-gc)<50);LY.Lx=Lx;LY.Ly=Ly;LY.R=R;LY.gc=gc;LY.sh=o.sh;
-  const hm=lyMacro(x,y,px,f),w=det(px,2.5,8);
+  const hm=lyMacro(x,y,px,f),w=det(px,1.5,5);
   voro2(x,y,6.6,0.9,169);const d2=vF2,bx=wDx,by=wDy,bi=wI,bj=wJ;
   let H=lnAt(x,y,vDx,vDy,vI,vJ,px);
   if(d2<3.7){const h=lnAt(x,y,bx,by,bi,bj,px);if(h>H)H=h}
   oE+=E;oH+=mix(mH,H+hm,w);
 }
 // ----- exocrine/endocrine -----
+const PNE=0.69,PNH=0.3;   // the exocrine pancreas from far off: the mean colour of its acini
 function pancreas(x,y,px,d,o){
   const dep=-d*1000;
   if(dep<30){gLab='Capsule';fibroD(x,y,px,0.6,o,dep);return}
@@ -546,7 +554,7 @@ function pancreas(x,y,px,d,o){
   if(px<400){voroB(x,y,2600,0.85,180);sb=vB;snx=vNx;sny=vNy;
     if(sb<26){if(px<60){gLab='Interlobular septum';septum(x,y,px,sb,snx,sny,0.5,26);return}oE+=0.4;oH+=0.05;return}}
   gLab='Exocrine pancreas';
-  if(px>180){oE+=0.74;oH+=0.4;return}
+  if(px>180){oE+=PNE;oH+=PNH;return}
   voro(x,y,1150,0.9,183);const Ix=vDx,Iy=vDy,rI=vF,Ri=mn(55+80*h2(vI,vJ,185),cellInr(vI,vJ,1150,0.9,183)-20);
   // an islet is whole or absent: never clipped by a septum, the capsule or a neighbour
   const isl=h2(vI,vJ,184)<0.6&&Ri>40&&sb+snx*Ix+sny*Iy>Ri+50&&(dep>400||-sdf(o.sh,(x-Ix)/1000,(y-Iy)/1000)*1000>Ri+70);
@@ -570,9 +578,9 @@ function pancreas(x,y,px,d,o){
   else if(b<0.8){E=0.35;H=0.05}
   else{gLab='Pancreatic acinus';const basal=sstep(9.5,4,b);
     E=mix(1.05,0.55,basal)*(1+0.18*(vnoise(x/1.3,y/1.3,191)-0.5)*det(px,0.5,2.5));
-    H=0.42*basal+(inr>5.5?mix(0.3,ringN(th,r,-r,-(inr*0.74),mx(3,Math.round((6+floor(dh*30)%2)*inr/inr0)),2.5,2.5,px,1.8,0.4,sd),det(px,1.5,5)):0.12);
+    H=0.42*basal+(inr>5.5?mix(0.13,ringN(th,r,-r,-(inr*0.74),mx(3,Math.round((6+floor(dh*30)%2)*inr/inr0)),2.5,2.5,px,1.8,0.4,sd),det(px,1.5,5)):0.12);
     if(r<2.2&&inr>5.5){E=0.1;H=0}}
-  oE+=mix(0.74,E,wl);oH+=mix(0.4,H,wl);
+  oE+=mix(PNE,E,wl);oH+=mix(PNH,H,wl);
 }
 function adDep(o,x,y){const X=x/1000,Y=y/1000;return -sdf(o.sh,X,Y)*1000*(1+0.12*(vnoise(sarc(o.sh,X,Y)*1000/260,0.3,208)-0.5))} // adrenal: zone depth at a point
 function adRN(x,y,dx,dy,i,j,px,o,inside){ // one cell of the zona reticularis, present if its own centre is in the zone
@@ -588,7 +596,7 @@ function adrenal(x,y,px,d,o){
   const X=x/1000,Y=y/1000,s=px<60?sarc(o.sh,X,Y)*1000:0,dep=px<60?dep0*(1+0.12*(vnoise(s/260,0.3,208)-0.5)):dep0;
   const wF=sstep(165,235,dep),wR=sstep(1040,1260,dep),wM=sstep(1465,1535,dep);
   gLab=dep<190?'Zona glomerulosa':dep<1150?'Zona fasciculata':dep<1500?'Zona reticularis':'Adrenal medulla';
-  if(px>=12){oE+=mix(mix(mix(0.5,0.26,wF),0.85,wR),0.45,wM);oH+=mix(mix(mix(0.65,0.2,wF),0.31,wR),0.44,wM);return}
+  if(px>=12){oE+=mix(mix(mix(0.46,0.245,wF),0.83,wR),0.45,wM);oH+=mix(mix(mix(0.55,0.14,wF),0.32,wR),0.36,wM);return}   // (each zone's mean colour at high power)
   let E=0,H=0;
   if(wF<1){voroB(s,dep,26,0.8,193);E=0.5-(vB<1?0.25:0);H=0.2}                 // glomerulosa: arched clusters
   if(wF>0&&wR<1){                                                            // fasciculata: pale foamy cells in cords, sinusoids between
@@ -613,7 +621,7 @@ function adrenal(x,y,px,d,o){
 function ptc(x,y,px,din){ // an incidental papillary microcarcinoma; din = um inside its edge
   gOrg='Thyroid · papillary microcarcinoma';
   if(din<170){gLab='Sclerotic stroma';fibro(x,y,px,0.9,302);return}
-  if(px>40){gLab='Papillary carcinoma';oE+=0.33;oH+=0.4;return}
+  if(px>40){gLab='Papillary carcinoma';oE+=0.25;oH+=0.155;return}   // (the mean colour of its papillae and the spaces between them)
   voro(x,y,330,0.9,303);
   if(h2(vI,vJ,304)<0.3&&vF<17){gLab='Psammoma body';oH+=1.05+0.5*sin(vF*TAU/4.2)*det(px,0.8,3);oE+=0.25;return}
   const wx=x+44*(vnoise(x/170,y/170,305)-0.5),wy=y+44*(vnoise(x/170,y/170,306)-0.5),k=1/64,e=2.5;
@@ -629,7 +637,7 @@ function ptc(x,y,px,din){ // an incidental papillary microcarcinoma; din = um in
 function parathyroid(x,y,px,d,o){
   const dep=-d*1000;
   if(dep<35){gLab='Capsule';fibroD(x,y,px,0.7,o,dep);return}
-  if(px>60){oE+=0.3;oH+=0.62;gLab='Chief cells';return}
+  if(px>60){oE+=0.25;oH+=0.24;oR+=0.03;gLab='Chief cells';return}   // (the mean colour of the gland as drawn at high power)
   voroB(x,y,72,0.9,315);
   if(h2(vI,vJ,316)<0.24&&vB>0.9){gLab='Stromal fat';oE+=0.03;return}
   voro(x,y,460,0.9,317);
@@ -648,10 +656,10 @@ function lyCell(dx,dy,i,j,fs,gc,px,rp){ // fs: um inside the follicle outline at
   if(fz<=0){
     if(rp){const wp=sstep(-75,5,fz),pr=0.42*(1-wp);
       if(t<pr){const r=hyp(dx,dy);lyR=1.4*aa(3.3-r,px)*(0.7+0.3*sstep(0.1,0.8,r/3.3));return 0}
-      if(t>pr+mix(0.26,0.8,wp))return 0;return nucl(dx,dy,2.6,2.4,1,0,px,2,0.27)}
-    if(t>0.86)return 0;const r=nucFit(i,j,6.6,0.9,169,2.5);return nucl(dx,dy,r,r*0.94,1,0,px,2.1,0.15)}
+      if(t>pr+mix(0.38,0.8,wp))return 0;return nucl(dx,dy,2.7,2.5,1,0,px,2,0.27)}
+    if(t>0.86)return 0;const r=nucFit(i,j,6.6,0.9,169,2.8);return nucl(dx,dy,r,r*0.94,1,0,px,2.1,0.15)}   // lymphocytes lie nucleus to nucleus
   if(fz>gc){if(t>0.84)return 0;const r=nucFit(i,j,6.6,0.9,169,3);return nucl(dx,dy,r,r*0.92,1,0,px,1.35,0.6)}
-  if(t>0.95)return 0;const r=nucFit(i,j,6.6,0.9,169,2.5);return nucl(dx,dy,r,r*0.95,1,0,px,2.3,0.05);
+  if(t>0.95)return 0;const r=nucFit(i,j,6.6,0.9,169,2.8);return nucl(dx,dy,r,r*0.95,1,0,px,2.3,0.05);
 }
 function lyMacro(x,y,px,f){ // tingible body macrophage of a germinal centre: a pale cell with dark debris; nearby lymphocytes make room for it whole
   LY.mOn=false;if(f<LY.gc-25)return 0;
@@ -674,7 +682,7 @@ function lnAt(x,y,dx,dy,i,j,px){ // one cell of a lymph node
   if(ds<88)return t<0.07?nucl(dx,dy,2.6,2.3,1,0,px,1.6,0.5):0;                                     // subcapsular sinus
   if(ds+180*(vnoise(sx/300,sy/300,179)-0.5)>1500){                                               // medulla: cords and sinuses
     if(vnoise(sx/260,sy/260,176)>0.5)return t<0.07?nucl(dx,dy,2.7,2.4,1,0,px,1.6,0.5):0;
-    if(t>0.86)return 0;const r=nucFit(i,j,6.6,0.9,169,2.5);return nucl(dx,dy,r,r*0.94,1,0,px,2.1,0.2)}
+    if(t>0.86)return 0;const r=nucFit(i,j,6.6,0.9,169,2.8);return nucl(dx,dy,r,r*0.94,1,0,px,2.1,0.2)}
   return lyCell(dx,dy,i,j,LY.near?mn(LY.R*lyO(sx,sy)-hyp(LY.Lx-dx,LY.Ly-dy),ds-150):LY.f,LY.gc,px,0);
 }
 let cbAlong=0,cbSide=0;
@@ -691,9 +699,9 @@ function cblM(X,Y,ds,o){ // cerebellum: mm from the nearest pial surface, be it 
 }
 function cblUm(x,y,o){return cblM(x/1000,y/1000,-sdf(o.sh,x/1000,y/1000),o)*1000}
 function granN(x,y,dx,dy,i,j,px,o,inside,isl,ix,iy){ // one granule cell: present if its own centre lies in the granular layer and clear of a glomerulus
-  if(h2(i,j,153)>=0.86||isl&&hyp(ix-dx,iy-dy)<9.3)return 0;
+  if(h2(i,j,153)>=0.93||isl&&hyp(ix-dx,iy-dy)<9.3)return 0;
   if(!inside){const us=cblUm(x-dx,y-dy,o);if(us<317.5+5*h2(i,j,156)||us>610+14*(h2(i,j,155)-0.5))return 0}
-  const rr=2.45*(0.85+0.3*h2(i,j,154));return nucl(dx,dy,rr,rr*0.88,1,0,px,2.25,0.1);
+  const rr=2.6*(0.85+0.3*h2(i,j,154));return nucl(dx,dy,rr,rr*0.88,1,0,px,2.25,0.1);
 }
 function islN(x,y,dx,dy,i,j,px,Ix,Iy,Ri){ // one endocrine cell of an islet: drawn whole, inside the islet and clear of its capillaries
   if(h2(i,j,189)>=0.85||hyp(Ix-dx,Iy-dy)>Ri-3.2||abs(vnoise((x-dx)/38,(y-dy)/38,186)-0.5)<0.1)return 0;
