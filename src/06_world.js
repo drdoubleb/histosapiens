@@ -2,7 +2,7 @@
 const S={},PL=[];let ORG=[],seedOff=0;
 function SP(pts,band,arc,h){return mkShape(crSpline(pts,true,1.2),band,h,arc)}
 function EL(cx,cy,rx,ry,rot,band,arc){return mkShape(ellP(cx,cy,rx,ry,rot),band,0,arc)}
-function ST(pts,R,band,arc){return mkShape(strokeP(pts,R),band,0,arc)}
+function ST(pts,R,band,arc,fine){return mkShape(strokeP(pts,R,0,fine),band,0,arc)}
 function add(name,sh,ext,fn,extra){const o=Object.assign({name,sh,ext,fn},extra||{});ORG.push(o);return o}
 // Tube organs take the seed of their patterns from their place in the list, so an organ added later in the project is passed through NEW(),
 // which keeps every older organ's seed, and with it its exact appearance, as it was.
@@ -146,16 +146,17 @@ function buildCoronal(){
   const colon={muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:2400,fP:14000,cut:26,mH:0.45,mE:0.4,axial:true};
   // The ascending colon ends below in the caecum, from whose inner side the appendix hangs: a narrow tube with a wall full of lymphoid follicles.
   const follSub=(x,y,px)=>{voroB(x,y,820,0.7,611);const r=vF,inr=cellInr(vI,vJ,820,0.7,611);tubeDepth(tbO,x-vDx,y-vDy,tbFA);   // lymphoid follicles in a submucosa: each as large as its own centre's place there allows
-    const R=mn(inr-30,tdGm-tbTm-12,tbEnd-tdG-12);if(R<110||r>R)return false;follicle(x,y,px,r,R,R>170);return true};
+    const R=mn(inr-30,tdGm-tbTm-12,tbEnd-tdG-12);if(R<110||r>R||tdJ<3000)return false;follicle(x,y,px,r,R,R>170);return true};   // (none where the wall is merging with another tube's)
   const apx=NEW(tubeOrg('Appendix',ST([[-116,826],[-106,834],[-97,846],[-94.5,860]],0.9,3.5,true),'gi',
     {muc:mucColon,tm:420,tsm:950,tmp:550,tad:160,fA:0,cut:26,mH:0.5,mE:0.4,axial:true,seed:947,
      sub:follSub}));
   // The ileum opens into the medial wall where the caecum becomes the ascending colon; its wall carries Peyer's patches.
   const ile=NEW(tubeOrg('Ileum',ST([[-91,814],[-100,809],[-108,805],[-114.5,803.5]],3.2,3.5,true),'gi',
     {muc:mucSmall,tm:300,vil:680,tsm:750,tmp:600,tad:160,fA:450,fP:3000,cut:30,mH:0.42,mE:0.42,axial:true,seed:950,sub:follSub}));
-  const asc=tubeOrg('Ascending colon',ST([[-124,716],[-125,760],[-123,800],[-122,823]],[10,10,10.3,11.5],4.5,true),'gi',Object.assign({join:[apx.sh,ile.sh]},colon));
-  apx.join=[asc.sh];ile.join=[asc.sh];{const f=asc.fn;asc.fn=(x,y,px,d,o)=>{const r=f(x,y,px,d,o);if(y>803000&&gOrg===o.name)gOrg='Caecum';return r}}   // below the ileocaecal level it is the caecum
-  tubeOrg('Descending colon',ST([[126,690],[127,760],[125,815]],9.5,4.5,true),'gi',colon);
+  const asc=tubeOrg('Ascending colon',ST([[-124,716],[-125,760],[-123,800],[-122,823]],[10,10,10.3,11.5],4.5,true,true),'gi',Object.assign({join:[apx.sh,ile.sh]},colon));
+  apx.join=[asc.sh];ile.join=[asc.sh];apx.mrg=[asc];ile.mrg=[asc];asc.mrg=[apx,ile];apx.ext=ile.ext=asc.ext=asc.ext+0.45;   // (their walls are drawn as one: see `mrg` in the tube)
+  {const f=asc.fn;asc.fn=(x,y,px,d,o)=>{const r=f(x,y,px,d,o);if(y>803000&&gOrg===o.name)gOrg='Caecum';return r}}   // below the ileocaecal level it is the caecum
+  tubeOrg('Descending colon',ST([[126,690],[127,760],[125,815]],9.5,4.5,true,true),'gi',colon);
   tubeOrg('Sigmoid colon',EL(58,862,13,10,0.4,4.5,true),'gi',Object.assign({},colon,{axial:false}));
   tubeOrg('Urinary bladder',EL(0,880,16,11,0,7,true),'uro',{muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.3,mE:0.45,sero:false,lace:'Detrusor muscle'});
   tubeOrg('Gallbladder',EL(-57,662,6.5,12.5,0.64,3,true),'gi',{muc:mucGB,tm:230,tsm:0,tmp:450,tad:350,fA:520,fP:640,cut:25,mH:0.4,mE:0.45});

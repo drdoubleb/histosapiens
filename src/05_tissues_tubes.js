@@ -119,7 +119,7 @@ function tubeClr(o){ // for each position along a tube's wall: how far (mm) the 
   return c;
 }
 function tube(x,y,px,d,o){
-  const g=d*1000;
+  let g=d*1000,jt=1;   // jt: 1 away from any junction with another tube, falling to 0 on the line where the two walls meet
   let tm=o.tm,tsm=o.tsm,tmp=o.tmp,tad=o.tad,fA=o.fA,muc=o.muc,cut=o.cut,mH=o.mH,mE=o.mE,vil=o.vil,lace=o.lace,nm=o.name,sub=o.sub,wf=null;
   if(o.reg){const r=o.reg(x/1000,y/1000);tm=r.tm;tsm=r.tsm;tmp=r.tmp;tad=r.tad;fA=r.fA||0;muc=r.muc;cut=r.cut||30;mH=r.mH;mE=r.mE;vil=r.vil||0;lace=r.lace;nm=r.name;sub=r.sub;wf=r.wf;
     if(o.regMix){const w=o.regMix(x/1000,y/1000,r);if(w>0){const q=rgQ;tm=mix(tm,q.tm,w);tsm=mix(tsm,q.tsm,w);tmp=mix(tmp,q.tmp,w);tad=mix(tad,q.tad,w);fA=mix(fA,q.fA||0,w)}}} // wall and folds ease from one region into the next
@@ -133,6 +133,17 @@ function tube(x,y,px,d,o){
     const j=i<A.length-1&&A[i+1].l0-l<bw?i+1:i>0&&l-A[i].l0<bw?i-1:-1;
     if(j>=0){const q=A[j].r,w=0.5*sstep(bw,0,j>i?A[j].l0-l:l-A[i].l0);tm=mix(tm,q.tm,w);tsm=mix(tsm,q.tsm,w);tmp=mix(tmp,q.tmp,w);tad=mix(tad,q.tad,w);fA=mix(fA,q.fA||0,w);mH=mix(mH,q.mH,w);mE=mix(mE,q.mE,w)}
     if(o.taper){const k=o.taper(l);tm*=k;tsm*=k;tmp*=k;tad*=k}}   // a wall that thins to nothing at an open end (the dome of the cervix)
+  if(o.mrg){ // A tube that opens into another shares one wall with it. Each point of that wall belongs to the nearer lumen; across the line between the two
+    // the layers ease from one tube's measures to the other's, the folds of both die away, and the corner where the walls meet is rounded instead of mitred.
+    const X=x/1000,Y=y/1000;
+    for(let i=0;i<o.mrg.length;i++){const J=o.mrg[i],gj=sdf(J.sh,X,Y)*1000,lim=(J.sh.band-0.1)*1000;
+      if(g<0&&gj<0){gLab='Lumen';return}                     // inside both lumens: neither wall, nor any fold of either, stands here
+      if(gj<g)return false;
+      if(gj>=lim)continue;                                   // too far from the other tube for its distance to be known
+      const dl=gj-g,far=sstep(lim,lim-600,gj);
+      if(dl<2500){const w=0.5*sstep(2500,0,dl)*far;tm=mix(tm,J.tm,w);tsm=mix(tsm,J.tsm,w);tmp=mix(tmp,J.tmp,w);tad=mix(tad,J.tad,w);jt=mn(jt,1-far*sstep(2500,300,dl))}
+      if(dl<1500){const h=1-dl/1500;g-=h*h*375*far}}
+    fA*=jt;vil*=jt}
   const tot=tm+tsm+tmp+tad;
   if(g>tot||o.taper&&tot<80)return false;   // (where a tapering wall has thinned to nothing, the lumen belongs to whatever it opens into)
   gOrg=nm;
@@ -152,7 +163,7 @@ function tube(x,y,px,d,o){
   if(gm<tm&&g<tm+tsm*0.6){
     const c=gm<-vil?0:gm<0?0.45:1;
     if(px>=cut){gLab=c?'Mucosa':'Lumen';oH+=mH*c;oE+=mE*c;return}
-    muc(s,gm,px,x,y,tm);
+    muc(s,jt<1&&gm<0&&o.vil?gm/mx(jt,0.04):gm,px,x,y,tm);   // (villi shorten to nothing towards a junction)
     const w=det(px,cut*0.35,cut);if(w<1){oH=mix(mH*c,oH,w);oE=mix(mE*c,oE,w);oR*=w}
     return}
   if(g<tm+tsm){
@@ -198,9 +209,10 @@ function respGland(x,y,px,o,tm,tsm,g,s){ // glands of the tracheal wall: from th
   if(gs>tm+110&&respCartD(sarc(o.sh,gaX/1000,gaY/1000)*1000,gs-tm,o.cP,tsm)<30)return false;
   glandDraw(x,y,px);return true;
 }
-let tdG=0,tdGm=0,tbO=null,tbFA=0,tbTm=0,tbEnd=0;
+let tdG=0,tdGm=0,tdJ=0,tbO=null,tbFA=0,tbTm=0,tbEnd=0;
 function tubeDepth(o,x,y,fA){ // depth of any point below the lumen surface of a tube (tdG) and below its folded mucosal surface (tdGm)
-  const g=sdf(o.sh,x/1000,y/1000)*1000;tdG=g;tdGm=g;
+  const g=sdf(o.sh,x/1000,y/1000)*1000;tdG=g;tdGm=g;tdJ=1e9;   // tdJ: how much nearer this tube's lumen is than that of any tube it opens into (small at their junction)
+  if(o.mrg)for(let i=0;i<o.mrg.length;i++){const J=o.mrg[i],gj=sdf(J.sh,x/1000,y/1000)*1000;if(gj<(J.sh.band-0.1)*1000&&gj-g<tdJ)tdJ=gj-g}
   if(fA){const s=sarc(o.sh,x/1000,y/1000)*1000,ph=TAU*s/o.fP+2.4*vn1p(s/o.fP*0.5,o.fN/2,o.seed),f=fA*(0.5+0.5*sin(ph)),fd=fA*0.5*cos(ph)*TAU/o.fP;tdGm=(g+f)/sqrt(1+fd*fd)}
 }
 function stGland(dx,gm,Dp){ // gastric mucosa below the surface: is this point gland rather than lamina propria or pit epithelium? Glands begin beside the lower part of each pit,

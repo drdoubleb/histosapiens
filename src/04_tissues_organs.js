@@ -389,23 +389,28 @@ const SNO={k:4};
 // The brainstem in the midline, front to back. Midbrain: cerebral peduncle, substantia nigra, tegmentum, then the colliculi behind the aqueduct. Pons: a
 // base of pontine nuclei with the transverse fibres cut across as round bundles and corticospinal fibres running down, and the tegmentum behind. Medulla:
 // the pyramid in front.
-function brainstemS(x,y,px){
-  let qx=x,qy=y;if(px<14&&nearCell(x,y)){qx=ncX;qy=ncY}
-  const X=qx/1000+0.8*(vnoise(qy/1500,5,499)-0.5)+0.5*(vnoise(qx/520,qy/520,500)-0.5),Y=qy/1000+1.2*(vnoise(qx/3000,qy/3000,494)-0.5)+0.9*(vnoise(qx/650,qy/650,498)-0.5);
-  const grey=n=>{cortexG(x,y,px,1200);if(gLab==='Cerebral cortex')gLab=n;else if(gLab==='Pyramidal neuron')gLab='Neuron'},white=n=>{whiteM(x,y,px);gLab=n};
-  const tegm=()=>{const n=0.65*vnoise(qx/3200,qy/3200,155)+0.35*vnoise(qx/1100+9,qy/1100+4,159);if(n>0.58)grey('Reticular formation');else white('White matter')};
-  if(Y<101.5){gOrg='Midbrain';
-    if(X>21.9+(Y-81.5)*0.238){grey(Y<92.5?'Superior colliculus':'Inferior colliculus');return}
-    if(X<11){white('Cerebral peduncle');return}
-    if(X<13){gOrg='Substantia nigra';deepGrey(x,y,px,0,SNO);return}
-    tegm();return}
-  if(Y<129){gOrg='Pons';
-    if(X<13.5){if(px>400){oE+=0.46;oH+=0.08;gLab='Base of the pons';return}
-      if(vnoise(qx/800,qy/5200,495)>0.63){white('Corticospinal fibres');return}
-      voroB(qx,qy,1500,0.8,496);if(h2(vI,vJ,497)<0.62&&vF<cellInr(vI,vJ,1500,0.8,496)*0.82){white('Transverse pontine fibres');return}
-      grey('Pontine nuclei');return}
-    tegm();return}
-  gOrg='Medulla oblongata';if(X<12.8){white('Pyramid');return}tegm();
+// The midsagittal brainstem, painted region over region with soft edges, as the transverse sections are (tvP, tvBody). X runs back from the
+// front and Y down; both are bent a little by noise so that no boundary is a ruled line.
+let bsO=null;
+function brainstemSK(qx,qy,o){
+  const X0=qx/1000,Y0=qy/1000,X=X0+0.8*(vnoise(qy/1500,5,499)-0.5)+0.5*(vnoise(qx/520,qy/520,500)-0.5),Y=Y0+1.2*(vnoise(qx/3000,qy/3000,494)-0.5)+0.9*(vnoise(qx/650,qy/650,498)-0.5),e=0.3;
+  tvT=sstep(0.48,0.68,0.65*vnoise(qx/3200,qy/3200,155)+0.35*vnoise(qx/1100+9,qy/1100+4,159));tvM=0;tvK=0;tvLg='Reticular formation';tvLw='White matter';
+  bsO=Y<101.5?'Midbrain':Y<129?'Pons':'Medulla oblongata';
+  if(Y<102){const m=sstep(101.5+e,101.5-e,Y);
+    tvP(m*sstep(-e,e,X-21.9-(Y-81.5)*0.238),1,Y<92.5?'Superior colliculus':'Inferior colliculus',0);
+    tvP(m*sstep(13+e,13-e,X),1,'Substantia nigra',3);
+    tvP(m*sstep(11+e,11-e,X),0,'Cerebral peduncle',0)}
+  if(Y>101&&Y<129.5){const m=sstep(101.5-e,101.5+e,Y)*sstep(129+e,129-e,Y)*sstep(13.5+e,13.5-e,X);   // the base of the pons
+    if(m>0){tvP(m,1,'Pontine nuclei',0);
+      voroB(qx,qy,1500,0.8,496);if(h2(vI,vJ,497)<0.62){const R=cellInr(vI,vJ,1500,0.8,496)*0.82;tvP(m*sstep(R+60,R-60,vF),0,'Transverse pontine fibres',2)}
+      tvP(m*sstep(0.6,0.66,vnoise(qx/800,qy/5200,495)),0,'Corticospinal fibres',0)}}
+  if(Y>128.5)tvP(sstep(129-e,129+e,Y)*sstep(12.8+e,12.8-e,X),0,'Pyramid',0);
+  if(Y0>146){const c=sstep(146.5,154.5,Y0);tvT=mix(tvT,sstep(2.17,1.87,abs(X0-16)),c);if(c>0.5){tvLg='Grey matter';tvLw='White matter (funiculus)'}}   // towards the cord the scattered grey gathers into its central column
+}
+function brainstemS(x,y,px,o){
+  const Y=y/1000,an=abs(x/1000-16),k=sstep(149.5,153.5,Y);   // the central canal of the cord begins in the closed part of the medulla
+  if(an<0.13*k){gOrg='Medulla oblongata';if(an<0.05*k){gLab='Central canal';return}gLab='Ependyma';oE+=0.5;oH+=0.1;cellsN(x,y,px,7,0.85,2.4,1.8,0.3,452);return}
+  tvBody(x,y,px,o,brainstemSK);gOrg=gLab==='Substantia nigra'||gLab==='Pigmented neuron'?'Substantia nigra':bsO;
 }
 function pineal(x,y,px,d,o){ // pinealocytes, with the calcified concretions known as brain sand
   const dep=-d*1000;if(dep<40){gLab='Capsule';fibroD(x,y,px,0.7,o,dep);return}
@@ -413,9 +418,10 @@ function pineal(x,y,px,d,o){ // pinealocytes, with the calcified concretions kno
   gLab='Pinealocytes';oE+=0.36;oH+=0.06;cellsN(x,y,px,11,0.8,3.1,2.2,0.5,504);
 }
 function brainstem(x,y,px,d,o){
+  if(o.sag&&y>155100)return false;   // below the foramen magnum it is the spinal cord, drawn with the vertebral column
   if(-d<0.03){gLab='Pia mater';oE+=0.45;oH+=0.2;return}
   if(o.cor){brainstemC(x,y,px);return}
-  if(o.sag){brainstemS(x,y,px);return}
+  if(o.sag){brainstemS(x,y,px,o);return}
   const n=0.65*vnoise(x/3200,y/3200,155)+0.35*vnoise(x/1100+9,y/1100+4,159);
   if(n>0.58)cortexG(x,y,px,1200);else whiteM(x,y,px);
 }

@@ -17,7 +17,7 @@ function xform(P,cx,cy,rot,fx){const c=cos(rot),s=sin(rot);return P.map(p=>{cons
 function ellP(cx,cy,rx,ry,rot){const sg=mn(1.5,mx(0.25,mn(rx,ry)*0.04)),n=Math.max(24,Math.ceil(TAU*mx(rx,ry)/sg)),o=[],c=cos(rot||0),s=sin(rot||0);
   for(let i=0;i<n;i++){const a=i/n*TAU,x=rx*cos(a),y=ry*sin(a);o.push(cx+x*c-y*s,cy+x*s+y*c)}return o}
 // thick polyline with round caps; R = radius or array of radii along the control points
-function strokeP(C,R,step){
+function strokeP(C,R,step,fine){
   const c=crSpline(C,false,step||1.2),n=c.length/2,L=[],Rt=[];
   const rad=i=>{if(typeof R==='number')return R;const t=i/(n-1)*(R.length-1),k=Math.min(R.length-2,floor(t));return R[k]+(R[k+1]-R[k])*(t-k)};
   let tx0=0,ty0=0,tx1=0,ty1=0;
@@ -25,7 +25,9 @@ function strokeP(C,R,step){
     if(i===0){tx0=tx;ty0=ty}if(i===n-1){tx1=tx;ty1=ty}
     const r=rad(i);L.push(c[i*2]-ty*r,c[i*2+1]+tx*r);Rt.push(c[i*2]+ty*r,c[i*2+1]-tx*r)}
   const o=L.slice();
-  const cap=(x,y,tx,ty,r)=>{const a0=atan2(tx,-ty);for(let k=1;k<12;k++){const a=a0-k/12*PI;o.push(x+cos(a)*r,y+sin(a)*r)}};
+  // An end cap is a half circle of twelve straight pieces. Round a wide end those are long enough to leave corners that the folds of a wall drawn
+  // inside the outline cannot turn smoothly; `fine` asks for as many pieces as the width needs.
+  const cap=(x,y,tx,ty,r)=>{const a0=atan2(tx,-ty),m=fine?Math.max(12,Math.ceil(PI*r/0.45)):12;for(let k=1;k<m;k++){const a=a0-k/m*PI;o.push(x+cos(a)*r,y+sin(a)*r)}};
   cap(c[(n-1)*2],c[(n-1)*2+1],tx1,ty1,rad(n-1));
   for(let i=n-1;i>=0;i--)o.push(Rt[i*2],Rt[i*2+1]);
   cap(c[0],c[1],-tx0,-ty0,rad(0));
