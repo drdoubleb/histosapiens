@@ -180,8 +180,11 @@ function parotid(x,y,px,d,o){
 function ganglion(x,y,px,d,o){ // autonomic ganglion: large neurons, each ringed by satellite cells, with bundles of nerve fibres between them
   const dep=-d*1000;
   if(dep<45){gLab='Capsule';fibroD(x,y,px,0.7,o,dep);return}
-  if(px>60){oE+=0.5;oH+=0.2;gLab='Ganglion cells';return}
-  const wl=det(px,20,60);
+  // At low power the ganglion is drawn as the mean of what it holds, about a third cells and the rest fibres, so that its colour does not change
+  // as the cells come into view.
+  const wl=detL(px,14,64);let fe=0,fh=0;
+  if(wl<1){const e0=oE,h0=oH;fibro(x,y,px,0.5,436);fe=0.64*(oE-e0)+0.205;fh=0.64*(oH-h0)+0.12;oE=e0;oH=h0;
+    if(wl<=0){oE+=fe;oH+=fh;gLab='Ganglion cells';return}}
   const L=o.drg?86:58,rn0=o.drg?7.4:5.6;   // a dorsal root ganglion has larger cells, with central nuclei
   voroB(x,y,L,0.8,431);const r=vF,dx=vDx,dy=vDy,h=h2(vI,vJ,432),inr=cellInr(vI,vJ,L,0.8,431),sd=vI*13+vJ,th=atan2(dy,dx),R=mn(inr-3.5,o.drg?24+16*h2(vI,vJ,433):15+9*h2(vI,vJ,433)),ec=o.drg?0:0.3;
   if(h<0.84&&R>11&&r<R+3){let E,H;
@@ -192,8 +195,8 @@ function ganglion(x,y,px,d,o){ // autonomic ganglion: large neurons, each ringed
       else{E=0.62;H=0.3+0.26*sstep(0.45,0.7,vnoise(x/2.2,y/2.2,434))*det(px,0.8,4);   // Nissl substance
         if(hyp(dx+ex*1.7,dy+ey*1.7)<R*0.3)oY+=0.5*sstep(0.4,0.7,vnoise(x/1.5,y/1.5,435))*det(px,1,5)}}   // lipofuscin, on the far side from the nucleus
     else{gLab='Satellite cell';E=0.42;H=0.08+mix(0.3,ringN(th,r,-r,-(R+1.5),mx(6,Math.round(TAU*R/11)),1.2,3,px,1.8,0.3,sd),det(px,1.5,5))}
-    oE+=mix(0.5,E,wl);oH+=mix(0.2,H,wl);return}
-  gLab='Nerve fibres';fibro(x,y,px,0.5,436);
+    oE+=mix(fe,E,wl);oH+=mix(fh,H,wl);return}
+  gLab='Nerve fibres';const e0=oE,h0=oH;fibro(x,y,px,0.5,436);if(wl<1){oE=e0+mix(fe,oE-e0,wl);oH=h0+mix(fh,oH-h0,wl)}
 }
 function axons(al,ac,px){ // myelinated fibres running along `al`
   let E=0.42,H=0.09;
