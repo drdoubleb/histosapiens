@@ -111,6 +111,7 @@ function neuroHyp(x,y,px){ // neural lobe and stalk: unmyelinated axons fanning 
   if(px<6){voro(x,y,150,0.9,464);if(h2(vI,vJ,465)<0.3&&vF<9){gLab='Herring body';oE+=0.45*aa(8-vF,px);return}}
   cellsN(x,y,px,20,0.35,2.4,1.7,0.3,463);if(px<6&&nM>0.5)gLab='Pituicyte';
 }
+const PTE=0.66,PTH=0.27,PIE=0.55,PIH=0.38;   // what the cells of the pars distalis and of the pars intermedia come to, unresolved
 function pituitary(x,y,px,d,o){
   const dep=-d*1000,X=x/1000-o.cx,Y=y/1000;
   let s=(X-pitB(Y,o.cy))*1000;                                    // um into the neural lobe
@@ -120,7 +121,9 @@ function pituitary(x,y,px,d,o){
   if(s>0){gOrg='Pituitary · posterior lobe';neuroHyp(x,y,px);return}
   const inter=s>-450;
   gOrg=inter?'Pituitary · pars intermedia':'Pituitary · anterior lobe';
-  if(px>40){oE+=0.62;oH+=0.3;gLab=inter?'Pars intermedia':'Pars distalis';return}
+  // the mean of the cells from far off (more basophils towards the neural lobe), and of the sinusoids between them
+  const ki=sstep(-750,-300,s),Em=mix(PTE,PIE,ki),Hm=mix(PTH,PIH,ki);
+  if(px>40){oE+=mix(Em,0.08,0.14);oH+=Hm*0.86;gLab=inter?'Pars intermedia':'Pars distalis';return}
   // colloid cysts of the pars intermedia: round and whole, each sized to fit inside the zone and its own neighbourhood
   let cyR=0,cyDx=0,cyDy=0;
   if(s>-560&&px<30){voroB(x,y,125,0.85,458);cell=false;
@@ -129,15 +132,17 @@ function pituitary(x,y,px,d,o){
       if(r<R){
         if(r>R-6.5){gLab='Cyst lining';oE+=0.5;oH+=0.1+mix(0.4,ringN(atan2(vDy,vDx),r,R-r,3.4,mx(6,Math.round(TAU*(R-3.4)/6.6)),2.5,2.3,px,1.8,0.4,vI*31+vJ),det(px,1.5,5));return}
         gLab='Colloid cyst';oE+=(0.5+0.4*hc)*aa(R-8-r+2.5*vnoise(x/9,y/9,457),px)+0.02;oH+=0.03;return}}}
-  const sn=abs(vnoise(x/46,y/46,466)-0.5);
-  if(sn<0.035&&!(cyR>0&&hyp(cyDx,cyDy)<cyR+3)){gLab='Sinusoid';oE+=0.08;if(px<5)oR+=rbcM(x,y,px,467,0.5)*1.3;return}
+  // sinusoids: sharp at high power; from further off their edge softens until they are a share of the mean, so they do not appear from one zoom level to the next
+  const sn=abs(vnoise(x/46,y/46,466)-0.5),sw=mn(0.006*px,0.3),sc=cyR>0&&hyp(cyDx,cyDy)<cyR+3?0:px<2.5?(sn<0.035?1:0):sstep(0.035+sw,0.035-sw,sn);
+  if(sc>=1){gLab='Sinusoid';oE+=0.08;if(px<5)oR+=rbcM(x,y,px,467,0.5)*1.3;return}
   if(!cell)voroB(x,y,13.5,0.85,468);
-  const t=h2(vI,vJ,469),reg=vnoise(x/420,y/420,470),w=det(px,2,8),ki=sstep(-750,-300,s),pa=mix(0.3+0.3*reg,0.07,ki),pb=mix(0.15+0.2*(1-reg),0.6,ki);   // towards the neural lobe the cells are mostly basophils
+  const t=h2(vI,vJ,469),reg=vnoise(x/420,y/420,470),w=det(px,2,8),pa=mix(0.3+0.3*reg,0.07,ki),pb=mix(0.15+0.2*(1-reg),0.6,ki);   // towards the neural lobe the cells are mostly basophils
   let E,H;if(t<pa){gLab='Acidophil';E=1.05;H=0.02}else if(t<pa+pb){gLab='Basophil';E=0.55;H=0.5}else{gLab='Chromophobe';E=0.3;H=0.05}
   E-=0.18*line(vB,0.4,px)*w;
   // a nucleus is drawn only if its cell is clear of the sinusoid and the cyst beside it
   const fits=px>=8||abs(vnoise((x-vDx)/46,(y-vDy)/46,466)-0.5)>0.05&&!(cyR>0&&hyp(cyDx-vDx,cyDy-vDy)<cyR+3.2);
-  oE+=mix(0.62,E,det(px,6,40));oH+=mix(0.3,H+(fits?nucl(vDx,vDy,2.7,2.6,1,0,px,1.75,0.4):0),w);
+  oE+=mix(mix(Em,E,det(px,6,40)),0.08,sc);oH+=mix(Hm,H+(fits?nucl(vDx,vDy,2.7,2.6,1,0,px,1.75,0.4):0),w)*(1-sc);
+  if(sc>0.5){gLab='Sinusoid';if(px<5)oR+=rbcM(x,y,px,467,0.5)*1.3*sc}
 }
 function tongue(x,y,px){
   const w2=abs(vnoise(x/520,y/520,472)-0.5);
@@ -196,26 +201,27 @@ function breast(x,y,px){
 }
 function cavernous(x,y,px,lab){ // erectile tissue: blood sinuses between trabeculae
   gLab=lab;
-  if(px>90){oE+=0.5;oH+=0.1;oR+=0.2;return}
-  voroB(x,y,280,0.9,501);const inr=cellInr(vI,vJ,280,0.9,501),ov=mx(0,vF-inr),rb=vB-0.5*ov*ov/inr,wl=det(px,25,90),tr=14+16*h2(vI,vJ,502);
+  if(px>90){oE+=0.225;oH+=0.022;oR+=0.125;return}   // (the mean colour of the sinuses and trabeculae drawn at high power)
+  voroB(x,y,280,0.9,501);const inr=cellInr(vI,vJ,280,0.9,501),ov=mx(0,vF-inr),rb=vB-0.5*ov*ov/inr,wl=detL(px,20,90),tr=14+16*h2(vI,vJ,502);
   if(rb>tr){gLab='Vascular sinus';
-    if(rb<tr+2.2){oE+=mix(0.5,0.45,wl);oH+=mix(0.1,0.35,wl);return}
+    if(rb<tr+2.2){oE+=mix(0.225,0.45,wl);oH+=mix(0.022,0.35,wl);oR+=0.125*(1-wl);return}
     const R=h2(vI,vJ,503)<0.45?(px<5?rbcM(x,y,px,504,0.7)*1.4:0.6):0;
-    oE+=mix(0.5,0.04,wl);oR+=mix(0.2,R,wl);oH+=mix(0.1,0,wl);return}
-  gLab='Trabecula';fibMus(x,y,px,1-vnoise(x/90,y/90,505),0.6);
+    oE+=mix(0.225,0.04,wl);oR+=mix(0.125,R,wl);oH+=mix(0.022,0,wl);return}
+  gLab='Trabecula';const e0=oE,h0=oH,r0=oR;fibMus(x,y,px,1-vnoise(x/90,y/90,505),0.6);
+  if(wl<1){oE=e0+mix(0.225,oE-e0,wl);oH=h0+mix(0.022,oH-h0,wl);oR=r0+mix(0.125,oR-r0,wl)}   // the trabeculae come into view at the same rate as the sinuses between them
 }
 function seminalVesicle(x,y,px,d){
   const dep=-d*1000;
   if(dep<900){gLab='Muscular coat';if(dep<120)fibro(x,y,px,0.6,511);else smusF(x,y,px,0);return}
   gLab='Mucosal folds';
-  if(px>60){oE+=0.35;oH+=0.3;return}
+  if(px>60){oE+=0.37;oH+=0.085;return}   // (the mean colour of the folds and the secretion between them)
   const wl=det(px,20,60);voroB(x,y,230,0.95,512);const b=vB;let E,H=0.02;
   if(b<3){gLab='Lamina propria';E=0.35;H=0.05}
   else if(b<15){gLab='Pseudostratified epithelium';E=0.52;H=0.08;
-    if(px<6){voro(x,y,6.5,0.9,513);if(h2(vI,vJ,514)<0.8)H+=nucl(vDx,vDy,2.4,2.2,1,0,px,1.8,0.4)*aa(b-4,px)}else H+=0.4;
+    if(px<6){voro(x,y,6.5,0.9,513);if(h2(vI,vJ,514)<0.8)H+=nucl(vDx,vDy,2.4,2.2,1,0,px,1.8,0.4)*aa(b-4,px)}else H+=0.2;
     oY+=0.25*sstep(0.6,0.8,vnoise(x/2.5,y/2.5,515))*det(px,1,4)}
   else{gLab='Secretion in the lumen';E=0.25+0.2*vnoise(x/90,y/90,516)}
-  oE+=mix(0.35,E,wl);oH+=mix(0.3,H,wl);
+  oE+=mix(0.37,E,wl);oH+=mix(0.085,H,wl);
 }
 function mucEndocx(t,gm,px,x,y,tm){ // endocervix: clefts lined by tall mucinous cells
   if(gm<0){gLab='Endocervical canal';oE+=0.05;oH+=0.04;return}
@@ -237,7 +243,7 @@ function brunner(x,y,px){ // mucous glands of the duodenal submucosa
 }
 function turbinate(x,y,px,d,o){ // respiratory mucosa over a venous plexus and a thin bony core
   const gm=-d*1000;
-  if(gm<300){if(px>=14){gLab='Respiratory mucosa';oH+=0.5;oE+=0.5;return}mucResp(sarc(o.sh,x/1000,y/1000)*1000,gm,px,x,y,300);return}
+  if(gm<300){if(px>=14){gLab='Respiratory mucosa';oH+=0.07;oE+=0.47;return}mucResp(sarc(o.sh,x/1000,y/1000)*1000,gm,px,x,y,300);return}
   if(gm<1200){cavernous(x,y,px,'Venous plexus');return}
   bone(x,y,px,(gm-1200)/1000+0.08,0.4,0.3);
 }

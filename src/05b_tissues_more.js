@@ -82,11 +82,12 @@ function ovary(x,y,px,d,o){
   const e0=oE,h0=oH;smusF(x,y,px,1);const e1=oE-e0,h1=oH-h0;oE=e0;oH=h0;fibro(x,y,px,0.5,396);
   oE=e0+mix(e1,oE-e0,w);oH=h0+mix(h1,oH-h0,w);
 }
+const TSE=0.31,TSH=0.15,EPE=0.36,EPH=0.225;   // testis and epididymis at low power: the mean colour of their tubules as drawn at high power
 function testis(x,y,px,d,o){
   const dep=-d*1000;
   if(dep<420){gLab='Tunica albuginea';fibroD(x,y,px,0.85,o,dep);return}
   gLab='Seminiferous tubules';
-  if(px>90){oE+=0.42;oH+=0.5;return}
+  if(px>90){oE+=TSE;oH+=TSH;return}
   voroB(x,y,205,0.8,332);
   const b=vB,r=vF||1e-3,ux=vDx/r,uy=vDy/r,inr=cellInr(vI,vJ,205,0.8,332),ov=mx(0,r-inr),k=1.4*ov/inr,rb=b-0.7*ov*ov/inr,wl=det(px,25,90);
   const gx=-vNx-k*ux,gy=-vNy-k*uy;                 // gradient of rb: lets us read the depth at a cell's centre from the depth at this pixel
@@ -106,13 +107,13 @@ function testis(x,y,px,d,o){
       if(ty)gLab=GERM[ty];
       H=mix(f>1?0.02:0.5,H+hn,det(px,3,14))}
     else if(f<=1)H=0.5}
-  oE+=mix(0.42,E,wl);oH+=mix(0.5,H,wl);
+  oE+=mix(TSE,E,wl);oH+=mix(TSH,H,wl);
 }
 function epididymis(x,y,px,d,o){
   const dep=-d*1000;
   if(dep<60){gLab='Capsule';fibroD(x,y,px,0.7,o,dep);return}
   gLab='Epididymal duct';
-  if(px>90){oE+=0.5;oH+=0.4;return}
+  if(px>90){oE+=EPE;oH+=EPH;return}
   voroB(x,y,330,0.8,341);
   const b=vB,r=vF||1e-3,th=atan2(vDy,vDx),ux=vDx/r,uy=vDy/r,inr=cellInr(vI,vJ,330,0.8,341),ov=mx(0,r-inr),k=1.4*ov/inr,rb=b-0.7*ov*ov/inr,sd=vI*9+vJ,wl=det(px,25,90);
   const gx=-vNx-k*ux,gy=-vNy-k*uy;let E,H=0.04;
@@ -129,8 +130,9 @@ function epididymis(x,y,px,d,o){
         if(h2(vI,vJ,347)<dn){const a=TAU*h2(vI,vJ,348);h=nucl(vDx,vDy,2.3,0.95,cos(a),sin(a),px,2.3,0)}
         if(vF2<2.6&&h2(wI,wJ,347)<dn){const a=TAU*h2(wI,wJ,348);h=mx(h,nucl(wDx,wDy,2.3,0.95,cos(a),sin(a),px,2.3,0))}
         H=mix(0.3,0.04+h,det(px,1.5,6))}}}
-  oE+=mix(0.5,E,wl);oH+=mix(0.4,H,wl);
+  oE+=mix(EPE,E,wl);oH+=mix(EPH,H,wl);
 }
+const PRE=0.572,PRH=0.05;   // the prostate from far off: the mean colour of its glands and stroma
 function prostate(x,y,px,d,o){
   const dep=-d*1000;
   if(dep<150){gLab='Prostatic capsule';fibroD(x,y,px,0.75,o,dep);return}
@@ -138,18 +140,19 @@ function prostate(x,y,px,d,o){
   if(uq<1){gOrg='Prostatic urethra';gLab='Lumen';return}
   if(uq<1.22){gOrg='Prostatic urethra';gLab='Urothelium';oE+=0.42;oH+=0.06;cellsN(x,y,px,9.5,0.85,2.5,1.75,0.4,356);return}
   gLab='Fibromuscular stroma';
-  if(px>120){oE+=0.62;oH+=0.2;return}
+  if(px>120){oE+=PRE;oH+=PRH;return}
   voroB(x,y,430,0.85,351);
-  const r=vF,th=atan2(vDy,vDx),gi=vI,gj=vJ,inr=cellInr(gi,gj,430,0.85,351),sd=gi*7+gj,wl=det(px,35,120);
+  const r=vF,th=atan2(vDy,vDx),gi=vI,gj=vJ,inr=cellInr(gi,gj,430,0.85,351),sd=gi*7+gj,wl=detL(px,30,120);
   const R=inr*0.9*(0.7+0.32*vnoise(cos(th)*3+gi*1.3,sin(th)*3+gj*1.7,357)+0.055*sin(9*th+gj)),g=R-r;
-  if(g<0||uq<1.6){fibMus(x,y,px,1.02-0.6*vnoise(x/150,y/150,352)-0.4*vnoise(x/61+7,y/61+3,358),0.66);return}
+  if(g<0||uq<1.6){const e0=oE,h0=oH;fibMus(x,y,px,1.02-0.6*vnoise(x/150,y/150,352)-0.4*vnoise(x/61+7,y/61+3,358),0.66);
+    if(wl<1&&uq>=1.6){oE=e0+mix(PRE,oE-e0,wl);oH=h0+mix(PRH,oH-h0,wl)}return}   // the stroma comes into view at the same rate as the glands in it
   let E,H=0;
   if(g<24){gLab='Glandular epithelium';E=mix(0.52,0.3,sstep(9,14,g));const w=det(px,1.5,5);
-    H=0.05+mix(0.34,mx(ringN(th,r,g,6.5,Math.max(8,Math.round(TAU*R/6.6)),3,2.4,px,1.8,0.4,sd),ringN(th,r,g,1.5,Math.max(6,Math.round(TAU*R/11)),1,3.4,px,1.9,0.2,sd+5)),w)}
+    H=0.05+mix(0.13,mx(ringN(th,r,g,6.5,Math.max(8,Math.round(TAU*R/6.6)),3,2.4,px,1.8,0.4,sd),ringN(th,r,g,1.5,Math.max(6,Math.round(TAU*R/11)),1,3.4,px,1.9,0.2,sd+5)),w)}
   else{gLab='Gland lumen';E=0.04;
     if(h2(gi,gj,354)<0.5){const a=gi*1.7,rc=hyp(vDx-inr*0.15*cos(a),vDy-inr*0.15*sin(a)),Rc=13+15*h2(gi,gj,355);
       if(rc<Rc&&Rc<inr*0.3){gLab='Corpus amylaceum';E=0.78+0.16*sin(rc*TAU/5)*det(px,0.8,3);H=0.06}}}
-  oE+=mix(0.62,E,wl);oH+=mix(0.2,H,wl);
+  oE+=mix(PRE,E,wl);oH+=mix(PRH,H,wl);
 }
 function scrotalWall(x,y,px,dS,a){
   const dep=-dS*1000;
@@ -163,18 +166,19 @@ function parotid(x,y,px,d,o){
   if(dep<60){gLab='Capsule';fibroD(x,y,px,0.65,o,dep);return}
   if(px<400){voroB(x,y,2400,0.85,402);if(vB<24){if(px<60){gLab='Interlobular septum';fibro(x,y,px,0.5,403);return}oE+=0.4;return}}
   gLab='Serous acini';
-  const mf=o.muc||0,E0=0.6-0.28*mf,H0=0.42-0.27*mf;   // o.muc: the share of acini that are mucous (none in the parotid)
+  // o.muc: the share of acini that are mucous (none in the parotid); o.fat: the share of the lobule that is fat cells. E0,H0: what they come to from far off
+  const mf=o.muc||0,ff=o.fat===undefined?0.2:o.fat,E0=(0.59-0.5*mf+0.13*mf*mf)*(1-1.12*ff),H0=(0.375-0.27*mf)*(1-1.2*ff);
   if(px>160){oE+=E0;oH+=H0;return}
   const wl=det(px,40,160);
-  voroB(x,y,78,0.9,404);if(h2(vI,vJ,405)<(o.fat===undefined?0.2:o.fat)&&vB>0.9){gLab='Fat cell';oE+=mix(E0,0.03,wl);oH+=mix(H0,0,wl);return}
+  voroB(x,y,78,0.9,404);if(h2(vI,vJ,405)<ff&&vB>0.9){gLab='Fat cell';oE+=mix(E0,0.03,wl);oH+=mix(H0,0,wl);return}
   voroB(x,y,36,0.85,406);const b=vB,th=atan2(vDy,vDx),r=vF,sd=vI*11+vJ,dh=h2(vI,vJ,407),inr=cellInr(vI,vJ,36,0.85,406);let E,H;
   if(dh<0.07&&inr>13){gLab='Striated duct';const rl=inr*0.35;
-    if(r<rl){E=0.03;H=0}else if(b>1){E=0.88*(px<0.8?1+0.07*sin(th*inr*2.2):1);H=0.05+mix(0.3,ringN(th,r,-r,-(rl+(inr-rl)*0.42),9,2.4,2.3,px,1.8,0.4,sd),det(px,1.5,5))}else{E=0.4;H=0.05}}
+    if(r<rl){E=0.03;H=0}else if(b>1){E=0.88*(px<0.8?1+0.07*sin(th*inr*2.2):1);H=0.05+mix(0.14,ringN(th,r,-r,-(rl+(inr-rl)*0.42),9,2.4,2.3,px,1.8,0.4,sd),det(px,1.5,5))}else{E=0.4;H=0.05}}
   else if(b<0.8){E=0.35;H=0.05}
   else if(mf&&h2(vI,vJ,409)<mf){gLab='Mucous acinus';E=0.17*(1+0.3*(vnoise(x/2.1,y/2.1,410)-0.5)*det(px,0.5,2.5));   // pale cells full of mucin, their nuclei flattened against the base
-    H=0.05+mix(0.1,ringN(th,r,-r,-inr*0.9,6,1.3,2.9,px,1.8,0.4,sd),det(px,1.5,5));if(r<1.8){E=0.05;H=0}}
+    H=0.05+mix(0.05,ringN(th,r,-r,-inr*0.9,6,1.3,2.9,px,1.8,0.4,sd),det(px,1.5,5));if(r<1.8){E=0.05;H=0}}
   else{gLab='Serous acinus';E=0.62*(1+0.2*(vnoise(x/1.3,y/1.3,408)-0.5)*det(px,0.5,2.5));
-    H=0.3+mix(0.3,ringN(th,r,-r,-inr*0.74,6+floor(dh*30)%2,2.5,2.5,px,1.8,0.4,sd),det(px,1.5,5));if(r<1.8){E=0.1;H=0}}
+    H=0.3+mix(0.13,ringN(th,r,-r,-inr*0.74,6+floor(dh*30)%2,2.5,2.5,px,1.8,0.4,sd),det(px,1.5,5));if(r<1.8){E=0.1;H=0}}
   oE+=mix(E0,E,wl);oH+=mix(H0,H,wl);
 }
 function ganglion(x,y,px,d,o){ // autonomic ganglion: large neurons, each ringed by satellite cells, with bundles of nerve fibres between them

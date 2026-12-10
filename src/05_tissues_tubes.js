@@ -5,7 +5,7 @@ function colEpi(q,dl,te,px,cw,gob,sA,Ecyt){
   const c=floor(q/cw),f=q-(c+0.5)*cw;let E=Ecyt,H=0.07;
   if(gob>0&&h2(c,sA,131)<gob){const m=aa((1-hyp(f/(cw*0.47),(dl-te*0.36)/(te*0.3)))*cw*0.47,px)*det(px,1,6);
     if(m>0){if(m>0.5)gLab='Goblet cell';E=mix(E,0.05,m);H=mix(H,0.1,m)}}
-  H+=mix(0.38,nucl(dl-(te-4.6),f,3.5,cw*0.31,1,0,px,2,0.3),det(px,1.5,5));
+  H+=mix(0.18,nucl(dl-(te-4.6),f,3.5,cw*0.31,1,0,px,2,0.3),det(px,1.5,5));   // (0.18: what the row of nuclei comes to when they cannot be told apart)
   oE+=E;oH+=H;
 }
 function mucColon(t,gm,px,x,y,tm){
@@ -171,7 +171,7 @@ function tube(x,y,px,d,o){
       const qx=abs(fs)-(P*0.36-rr),qy=abs(zs-(210+hy))-(hy-rr),dc=hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-rr;
       if(dc<0){cartilage(x,y,px,-dc);return}
       gLab='Submucosa';fibro(x,y,px,0.45+0.05*sstep(0,200,zs)*sstep(tsm,tsm-200,zs),162);return}
-    if(sub&&px<60){tbO=o;tbFA=fA;tbTm=tm;tbEnd=tm+tsm;if(sub(x,y,px,g-tm,tsm))return}   // (a hook may use its depth in the layer and the layer's thickness)
+    if(sub&&px<600){tbO=o;tbFA=fA;tbTm=tm;tbEnd=tm+tsm;if(sub(x,y,px,g-tm,tsm))return}   // (a hook may use its depth in the layer and the layer's thickness)
     tbO=o;tbFA=fA;tbTm=tm;tbEnd=tm+tsm;submucosa(x,y,px);return}
   if(g<tm+tsm+tmp){gLab='Muscularis propria';
     const gg=g-tm-tsm,mid=tmp*0.55;

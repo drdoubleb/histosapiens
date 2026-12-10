@@ -36,9 +36,9 @@ function buildCoronal(){
   // the vocal folds almost meet. Their epithelium is squamous, over Reinke's space, the vocal ligament and the vocalis muscle; everywhere
   // else the lining is respiratory, with glands. It opens below into the trachea, whose own shape is unchanged and simply gives way above.
   const lxGl=(x,y,px)=>{if(glands(x,y,px,0.5))return true;gLab='Lamina propria';fibro(x,y,px,0.42,601);return true};
-  const rVe={name:'Larynx · vestibule',muc:mucResp,tm:250,tsm:2400,tmp:0,tad:400,cut:14,mH:0.5,mE:0.5,sub:lxGl};
-  const rIn={name:'Larynx · infraglottic',muc:mucResp,tm:250,tsm:1800,tmp:0,tad:400,cut:14,mH:0.5,mE:0.5,sub:lxGl};
-  const rVo={name:'Vocal fold',muc:mucEso,tm:260,tsm:1300,tmp:4800,tad:300,cut:14,mH:0.45,mE:0.5,
+  const rVe={name:'Larynx · vestibule',muc:mucResp,tm:250,tsm:2400,tmp:0,tad:400,cut:14,mH:0.09,mE:0.46,sub:lxGl};
+  const rIn={name:'Larynx · infraglottic',muc:mucResp,tm:250,tsm:1800,tmp:0,tad:400,cut:14,mH:0.09,mE:0.46,sub:lxGl};
+  const rVo={name:'Vocal fold',muc:mucEso,tm:260,tsm:1300,tmp:4800,tad:300,cut:14,mH:0.09,mE:0.46,
     sub:(x,y,px,zs,t)=>{if(zs<t*0.55){gLab="Reinke's space";oE+=0.2+0.06*vnoise(x/60,y/60,602);cellsN(x,y,px,30,0.25,2.3,1.8,0.2,603)}else{gLab='Vocal ligament';fibro(x,y,px,0.78,604)}return true},
     wf:(x,y,px)=>{muscleX(x,y,px);gLab='Vocalis muscle'}};
   const lxH=[[0,215],[5.5,215.8],[8.3,219],[8.8,224],[7.6,228.5],[4.6,231.9],[3.3,233.1],[3.3,234.1],[4.2,234.7],[7.6,234.7],[8.1,235.6],[7.6,236.4],[3.6,236.6],[1.6,237.2],[1.3,238.3],[1.9,240],[4.2,245],[7.2,251.5],[8.5,256],[8.5,260.5],[0,260.5]];
@@ -48,7 +48,7 @@ function buildCoronal(){
   const lx=NEW(tubeOrg('Larynx',lxS,'gi',{arcs:[{l0:0,r:rVe},{l0:20.7,r:rVo},{l0:27.5,r:rIn}],cv:mkCurve(crSpline([[0,215],[0,238],[0,262]],false,1),14,0.4),blend:1.2,wob:0.5,
     ext:6.7,tm:260,tsm:1300,tmp:4800,tad:300,sero:false,seed:946,join:[mkShape([-8.5,256.3,8.5,256.3,8.5,264,-8.5,264],2,0.25)]}));   // (it joins the lumen of the trachea just below it)
   const lxEnv={sh:mkShape([-12.5,211,12.5,211,12.5,257,-12.5,257],2,0.5),ext:0};
-  tubeOrg('Trachea and bronchi',S.trachea,'resp',{under:[lxEnv],join:[lxS],muc:mucResp,tm:250,tsm:1500,tmp:0,tad:500,cut:14,mH:0.5,mE:0.5,axial:true,sero:false});
+  tubeOrg('Trachea and bronchi',S.trachea,'resp',{under:[lxEnv],join:[lxS],muc:mucResp,tm:250,tsm:1500,tmp:0,tad:500,cut:14,mH:0.09,mE:0.46,axial:true,sero:false});
   both(s=>add('Thyroid',SP(sgn([[12.2,252],[19,245],[28,251],[32.5,270],[29,290],[20,299],[13,292],[12,272]],s),2),0,thyroid));
   both(s=>add('Parathyroid gland',EL(s*26,303.5,2.4,3.4,s*0.3,2),0,parathyroid));
   both(s=>add('Common carotid artery',ST(sgn([[40,232],[41,262],[39,289]],s),3.3,3,true),0,vessel,{w:1000,art:true}));
@@ -115,7 +115,7 @@ function buildCoronal(){
   // The pancreas and duodenum lie in front of the kidneys and adrenals: the head of the pancreas in the curve of the duodenum, its tail towards the spleen.
   add('Pancreas',mkShape(strokeP([[-27,710],[-25,700],[-6,701],[22,699],[50,695],[76,690]],[11,12,10,9,8,5.5]),2),0,pancreas);
   const duo=NEW(tubeOrg('Duodenum',ST([[35,667],[12,672],[-16,676],[-38,681],[-45,696],[-44,716],[-36,729],[-10,732],[10,729],[22,718],[25,711]],4.5,4,true),'gi',
-    {seed:941,muc:mucSmall,tm:300,tsm:900,vil:680,fA:1500,fP:6500,cut:30,mH:0.42,mE:0.42,sub:brunner,axial:true}));
+    {seed:941,muc:mucSmall,tm:300,tsm:900,vil:680,fA:1500,fP:6500,cut:30,mH:0.175,mE:0.41,sub:brunner,axial:true}));
   // the right kidney sits lower than the left, under the liver; each adrenal caps the upper pole of its kidney
   S.adR=SP([[-66,692],[-56,679],[-45,689],[-54,696]],3,true);S.adL=SP([[66,690],[72,679],[84,677],[90,684],[80,689]],3,true);
   add('Adrenal gland',S.adR,0,adrenal);add('Adrenal gland',S.adL,0,adrenal);
@@ -128,41 +128,41 @@ function buildCoronal(){
   add('Spleen',SP([[124,588],[134,594],[140,620],[137,650],[128,668],[120,661],[123,638],[122,608]],2),0,spleen);
   S.stomach=SP([[54,573],[82,569],[105,582],[113,610],[105,642],[85,665],[56,676],[31,673],[27,662],[41,654],[57,647],[69,632],[73,612],[65,596],[51,589],[45.7,577.3],[36.7,565.05],[27.7,552.8],[28.4,550],[31.3,550.2],[40.3,562.45],[49.3,574.7]],6,true);
   duo.join=[S.stomach];   // the pylorus opens into the duodenum
-  tubeOrg('Stomach',S.stomach,'gi',{join:[duo.sh],muc:mucStomach,tm:1000,tsm:900,tmp:2600,tad:300,fA:2200,fP:9000,cut:40,mH:0.32,mE:0.62,
+  tubeOrg('Stomach',S.stomach,'gi',{join:[duo.sh],muc:mucStomach,tm:1000,tsm:900,tmp:2600,tad:300,fA:2200,fP:9000,cut:40,mH:0.21,mE:0.54,
     alt:(X,Y)=>sstep(1,3,(X-47.5)*-0.592+(Y-576)*-0.806),altMuc:mucEso,altName:'Esophagus'});
   const loops=[[-36,772,10,9,0],[-6,766,11,9,0.5],[24,774,10,10,0],                    // (placed to leave the ureters a clear run down to the bladder)
     [-66,864,9.5,9,0],[-72,800,15,9,-0.25],[-30,802,10.5,9.5,0],[30,804,11,9,0.3],[60,826,10,9.5,0],[92,836,10,9,0],
     [-80,838,10,9,0],[-57,836,11,9.5,0.4],[-16,830,10,9,0],[16,834,11,9,0],[-44,862,10,8.5,0]];
   // pelvic organs that depend on sex (0 female, 1 male); four bowel loops give way to the uterus and adnexa
-  tubeOrg('Uterus',mkShape(crSpline([[-8.5,829],[0,828],[8.5,829],[2,840],[0.9,848],[-0.9,848],[-2,840]],true,0.4),15.5,0.25,true),'gi',{muc:mucEndo,tm:3600,tsm:0,tmp:10500,tad:300,cut:60,mH:0.55,mE:0.32,lace:'Myometrium',sex:0});
-  both(s=>tubeOrg('Fallopian tube',ST(sgn([[20,821],[31,818],[40,826],[42,836]],s),1.1,3.5,true),'gi',{muc:mucTubal,tm:260,tsm:0,tmp:650,tad:200,fA:650,fP:700,cut:25,mH:0.45,mE:0.45,axial:true,sex:0}));
+  tubeOrg('Uterus',mkShape(crSpline([[-8.5,829],[0,828],[8.5,829],[2,840],[0.9,848],[-0.9,848],[-2,840]],true,0.4),15.5,0.25,true),'gi',{muc:mucEndo,tm:3600,tsm:0,tmp:10500,tad:300,cut:60,mH:0.2,mE:0.23,lace:'Myometrium',sex:0});
+  both(s=>tubeOrg('Fallopian tube',ST(sgn([[20,821],[31,818],[40,826],[42,836]],s),1.1,3.5,true),'gi',{muc:mucTubal,tm:260,tsm:0,tmp:650,tad:200,fA:650,fP:700,cut:25,mH:0.14,mE:0.32,axial:true,sex:0}));
   add('Ovary',EL(-40,846,9.5,6.5,0.2,2),0,ovary,{cx:-40,cy:846,sg:-1,sex:0});add('Ovary',EL(42,844,9.5,6.5,-0.2,2),0,ovary,{cx:42,cy:844,sg:1,sex:0});
   add('Prostate',EL(0,906.5,17,10.5,0,2),0,prostate,{cx:0,cy:906.5,sex:1});
   S.scrot=mkShape(crSpline(mirrorHalf([[0,920],[9,921.5],[19,935],[24,956],[21,976],[11,986.5],[0,988.5]]),true,1),6,0.5,true);
   both(s=>add('Testis',EL(s*11.5,958,9.3,15.5,s*-0.1,2),0,testis,{sex:1,app:1}));
   both(s=>add('Epididymis',EL(s*12,938.5,5.6,3.2,0,2),0,epididymis,{sex:1,app:1}));
   const maleOnly=l=>(l[0]===-16&&l[1]===830)||(l[0]===16&&l[1]===834)||(l[0]===-57&&l[1]===836)||(l[0]===-44&&l[1]===862);
-  for(const l of loops){const p={muc:mucSmall,tm:300,vil:680,fA:1700,fP:6500,cut:30,mH:0.42,mE:0.42};if(maleOnly(l))p.sex=1;tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],l[4],3.5,true),'gi',p)}
-  const colon={muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:2400,fP:14000,cut:26,mH:0.45,mE:0.4,axial:true};
+  for(const l of loops){const p={muc:mucSmall,tm:300,vil:680,fA:1700,fP:6500,cut:30,mH:0.175,mE:0.41};if(maleOnly(l))p.sex=1;tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],l[4],3.5,true),'gi',p)}
+  const colon={muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:2400,fP:14000,cut:26,mH:0.155,mE:0.33,axial:true};
   // The ascending colon ends below in the caecum, from whose inner side the appendix hangs: a narrow tube with a wall full of lymphoid follicles.
   const follSub=(x,y,px)=>{voroB(x,y,820,0.7,611);const r=vF,inr=cellInr(vI,vJ,820,0.7,611);tubeDepth(tbO,x-vDx,y-vDy,tbFA);   // lymphoid follicles in a submucosa: each as large as its own centre's place there allows
     const R=mn(inr-30,tdGm-tbTm-12,tbEnd-tdG-12);if(R<110||r>R||tdJ<3000)return false;follicle(x,y,px,r,R,R>170);return true};   // (none where the wall is merging with another tube's)
   const apx=NEW(tubeOrg('Appendix',ST([[-116,826],[-106,834],[-97,846],[-94.5,860]],0.9,3.5,true),'gi',
-    {muc:mucColon,tm:420,tsm:950,tmp:550,tad:160,fA:0,cut:26,mH:0.5,mE:0.4,axial:true,seed:947,
+    {muc:mucColon,tm:420,tsm:950,tmp:550,tad:160,fA:0,cut:26,mH:0.16,mE:0.34,axial:true,seed:947,
      sub:follSub}));
   // The ileum opens into the medial wall where the caecum becomes the ascending colon; its wall carries Peyer's patches.
   const ile=NEW(tubeOrg('Ileum',ST([[-91,814],[-100,809],[-108,805],[-114.5,803.5]],3.2,3.5,true),'gi',
-    {muc:mucSmall,tm:300,vil:680,tsm:750,tmp:600,tad:160,fA:450,fP:3000,cut:30,mH:0.42,mE:0.42,axial:true,seed:950,sub:follSub}));
+    {muc:mucSmall,tm:300,vil:680,tsm:750,tmp:600,tad:160,fA:450,fP:3000,cut:30,mH:0.175,mE:0.41,axial:true,seed:950,sub:follSub}));
   const asc=tubeOrg('Ascending colon',ST([[-124,716],[-125,760],[-123,800],[-122,823]],[10,10,10.3,11.5],4.5,true,true),'gi',Object.assign({join:[apx.sh,ile.sh]},colon));
   apx.join=[asc.sh];ile.join=[asc.sh];apx.mrg=[asc];ile.mrg=[asc];asc.mrg=[apx,ile];apx.ext=ile.ext=asc.ext=asc.ext+0.45;   // (their walls are drawn as one: see `mrg` in the tube)
   {const f=asc.fn;asc.fn=(x,y,px,d,o)=>{const r=f(x,y,px,d,o);if(y>803000&&gOrg===o.name)gOrg='Caecum';return r}}   // below the ileocaecal level it is the caecum
   tubeOrg('Descending colon',ST([[126,690],[127,760],[125,815]],9.5,4.5,true,true),'gi',colon);
   tubeOrg('Sigmoid colon',EL(58,862,13,10,0.4,4.5,true),'gi',Object.assign({},colon,{axial:false}));
-  tubeOrg('Urinary bladder',EL(0,880,16,11,0,7,true),'uro',{muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.3,mE:0.45,sero:false,lace:'Detrusor muscle'});
-  tubeOrg('Gallbladder',EL(-57,662,6.5,12.5,0.64,3,true),'gi',{muc:mucGB,tm:230,tsm:0,tmp:450,tad:350,fA:520,fP:640,cut:25,mH:0.4,mE:0.45});
+  tubeOrg('Urinary bladder',EL(0,880,16,11,0,7,true),'uro',{muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.05,mE:0.48,sero:false,lace:'Detrusor muscle'});
+  tubeOrg('Gallbladder',EL(-57,662,6.5,12.5,0.64,3,true),'gi',{muc:mucGB,tm:230,tsm:0,tmp:450,tad:350,fA:520,fP:640,cut:25,mH:0.2,mE:0.33});
   add('Liver',SP([[-134,574],[-100,561],[-52,552],[-6,553],[14,560],[24,571],[18,587],[5,606],[-30,629],[-70,661],[-105,691],[-128,701],[-137,672],[-139,622]],2),0,liver);
   // Ureters: from each renal pelvis down behind the bowel, over the iliac vessels, into the wall of the bladder.
-  const uP={muc:mucUro,tm:380,tsm:0,tmp:900,tad:300,fA:330,fP:1500,cut:20,mH:0.3,mE:0.45,sero:false,axial:true};
+  const uP={muc:mucUro,tm:380,tsm:0,tmp:900,tad:300,fA:330,fP:1500,cut:20,mH:0.05,mE:0.48,sero:false,axial:true};
   const urR=NEW(tubeOrg('Ureter',ST([[-66,763],[-60,774],[-54,792],[-46,815],[-35,838],[-25,858],[-15,871]],1.3,4,true),'uro',Object.assign({join:[kR.pel],seed:942},uP)));
   const urL=NEW(tubeOrg('Ureter',ST([[67,752],[61,763],[55,782],[47,808],[36,834],[25,858],[15,871]],1.3,4,true),'uro',Object.assign({join:[kL.pel],seed:943},uP)));
   // The great vessels and their branches. Arteries lie in front of veins except where the left renal vein crosses the aorta; the left common

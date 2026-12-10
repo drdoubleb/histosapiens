@@ -102,7 +102,7 @@ function nucl(dx,dy,a,b,ca,sa,px,dens,ves){
   const u=(dx*ca+dy*sa)/a,v=(dy*ca-dx*sa)/b,q=sqrt(u*u+v*v);
   const m=aa((1-q)*(a<b?a:b),px);nM=m;if(m<=0)return 0;
   const base=dens*(1-0.42*ves);
-  if(px>1.3)return m*base;
+  if(px>1.3)return m>=1?base:-Math.log(1-m*(1-exp(-0.66*base)))/0.66;   // a nucleus smaller than a pixel dims it by the light it blocks, which is less than its stain spread over the pixel would
   const n=vnoise(gX*1.05,gY*1.05,977),n2=vnoise(gX*2.3,gY*2.3,978),rim=sstep(0.6,0.97,q);
   let t=dens*(1-ves*0.62*(1-rim))*(0.74+0.36*n+0.16*n2);
   if(ves>0.7){const du=u-0.2,dv=v+0.16,k=aa((0.2-sqrt(du*du+dv*dv))*(a<b?a:b),px);if(k>0)t=mx(t,dens*1.05*k)}
@@ -116,7 +116,8 @@ function ringN(th,r,b,bm,n,a,bb,px,dens,ves,seed){
 }
 // field of scattered round nuclei on a jittered grid
 function cellsN(x,y,px,size,occ,r,dens,ves,seed){
-  const mean=occ*PI*r*r/(size*size)*dens*(1-0.5*ves)*0.95,w=det(px,r*0.6,r*2.4);
+  // Seen from far off, dark nuclei on a pale ground look paler than their stain spread evenly would: the mean is taken of the light that passes, not of the stain.
+  const mean=-Math.log(1-mn(0.95,occ*PI*r*r/(size*size))*(1-exp(-0.66*dens*(1-0.5*ves)*0.9)))/0.66,w=det(px,r*0.6,r*2.4);
   if(w<=0){oH+=mean;return}
   voro2(x,y,size,0.9,seed);let h=0;
   if(h2(vI,vJ,seed+1)<occ){const rr=r*(0.85+0.3*h2(vI,vJ,seed+2));h=nucl(vDx,vDy,rr,rr*0.88,1,0,px,dens,ves)}
