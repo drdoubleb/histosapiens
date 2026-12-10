@@ -132,10 +132,11 @@ function mrgFoot(o,J,R,X,Y){const e=0.02;
   mfX=X;mfY=Y;
 }
 function tube(x,y,px,d,o){
-  esoK=1;tSc=1;
+  esoK=1;tSc=1;glTh=0.5;
   let g=d*1000,jt=1;   // jt: 1 away from any junction with another tube, falling to 0 on the line where the two walls meet
   let tm=o.tm,tsm=o.tsm,tmp=o.tmp,tad=o.tad,fA=o.fA,muc=o.muc,cut=o.cut,mH=o.mH,mE=o.mE,vil=o.vil,lace=o.lace,nm=o.name,sub=o.sub,wf=null,rg=o.kind==='resp',gl=rg;   // (rg: cartilage rings in the wall; gl: glands)
-  if(o.reg){const r=o.reg(x/1000,y/1000);tm=r.tm;tsm=r.tsm;tmp=r.tmp;tad=r.tad;fA=r.fA||0;muc=r.muc;cut=r.cut||30;mH=r.mH;mE=r.mE;vil=r.vil||0;lace=r.lace;nm=r.name;sub=r.sub;wf=r.wf;
+  if(o.reg){const r=o.reg(x/1000,y/1000);tm=r.tm;tsm=r.tsm;tmp=r.tmp;tad=r.tad;fA=r.fA||0;muc=r.muc;cut=r.cut||30;mH=r.mH;mE=r.mE;vil=r.vil||0;lace=r.lace;nm=r.name;sub=r.sub;wf=r.wf;if(r.gl)gl=true;
+    if(o.lumN&&g<-1200){const n=o.lumN(x/1000,y/1000);if(n)nm=n}
     if(o.regMix){const w=o.regMix(x/1000,y/1000,r);if(w>0){const q=rgQ;tm=mix(tm,q.tm,w);tsm=mix(tsm,q.tsm,w);tmp=mix(tmp,q.tmp,w);tad=mix(tad,q.tad,w);fA=mix(fA,q.fA||0,w)}}} // wall and folds ease from one region into the next
   else if(o.arcs){ // Regions along a stroked shape, by distance (mm) from its start. With a course given (o.cv) the distance is measured along the
     // lumen's axis, so both walls change at the same level. Wall thickness and folds ease across each boundary; the muscle coat changes along
@@ -149,7 +150,8 @@ function tube(x,y,px,d,o){
     if(j>=0){const q=A[j].r,w=0.5*sstep(bw,0,j>i?dn:dp);tm=mix(tm,q.tm,w);tsm=mix(tsm,q.tsm,w);tmp=mix(tmp,q.tmp,w);tad=mix(tad,q.tad,w);fA=mix(fA,q.fA||0,w);mH=mix(mH,q.mH,w);mE=mix(mE,q.mE,w);
       if(!rc.tmp&&!wf&&!lace){lace=q.lace;wf=q.wf}}   // (a region with no muscle of its own: what tapers into it is its neighbour's)
     if(o.lumN&&g<-1200)nm=o.lumN(x/1000,y/1000);   // (out in the lumen, clear of any wall, the tube's own name for that level)
-    arcD=mn(dn,dp);if(rc.eK)esoK=rc.eK*mix(rc.eEnd||1,1,sstep(0,rc.eTap||1,arcD));   // a squamous lining of its own thickness, thinning to meet the epithelium of the regions either side
+    arcD=mn(dn,dp);if(rc.eK)esoK=rc.eK*mix(dn<dp&&rc.eN?rc.eN:rc.eEnd||1,1,sstep(0,rc.eTap||1,arcD));   // (eN: its share at the far end, if not the same as at the near one)
+      // a squamous lining of its own thickness, thinning to meet the epithelium of the regions either side
     if(o.taper){const k=o.taper(l);tm*=k;tsm*=k;tmp*=k;tad*=k}}   // a wall that thins to nothing at an open end (the dome of the cervix)
   let mj=null,mR=0,jd=0,fAd=0;   // (fAd: how fast the height of the folds is changing along the wall, um per um)
   if(o.mrg&&(!o.mrgB||x>o.mrgB[0]&&x<o.mrgB[2]&&y>o.mrgB[1]&&y<o.mrgB[3])){ // (o.mrgB: only within this box, for two tubes that also run side by side elsewhere)
@@ -188,15 +190,15 @@ function tube(x,y,px,d,o){
     mucEso(sarc(o.sh,x/1000,y/1000)*1000,tot-g,px,x,y,1e9);gLab=gLab==='Lumen'?'Lumen':'Ectocervix · '+gLab.charAt(0).toLowerCase()+gLab.slice(1);return}
   if(o.alt){const a=o.alt(x/1000,y/1000);if(a>0){fA*=1-0.78*a;if(a>=1){muc=o.altMuc;gOrg=o.altName}}}
   if(g<-vil-fA-40){gLab='Lumen';return}
-  const s=sarc(o.sh,x/1000,y/1000)*1000;let gm=g,sm=s;
+  const sRaw=sarc(o.sh,x/1000,y/1000)*1000,s=o.sK&&sRaw>o.sK[0]?sRaw-o.sK[1]:sRaw;let gm=g,sm=s;   // (o.sK: beyond this point of the outline, distance along it is counted as it was before a stretch was added to it)
   if(mj&&g<tm+80){mrgFoot(o,mj,mR,x/1000,y/1000);sm=sarc(o.sh,mfX,mfY)*1000}   // round a shared corner the glands turn with the surface (see mrgFoot)
-  if(fA&&o.sh.poly){const cl=o.clr||(o.clr=tubeClr(o)),q=s/(o.sh.L*1000)*cl.length-0.5,i0=floor(q),n=cl.length,c0=cl[(i0+n)%n],c1=cl[(i0+1+n)%n],lim=900*mx(0,mix(c0,c1,q-i0)-1.15*o.sh.h);   // also stay a grid cell short of the midline, where distance along the wall is blurred
+  if(fA&&o.sh.poly){const cl=o.clr||(o.clr=tubeClr(o)),q=sRaw/(o.sh.L*1000)*cl.length-0.5,i0=floor(q),n=cl.length,c0=cl[(i0+n)%n],c1=cl[(i0+1+n)%n],lim=900*mx(0,mix(c0,c1,q-i0)-1.15*o.sh.h);   // also stay a grid cell short of the midline, where distance along the wall is blurred
     if(lim<fA){fA=lim;fAd=lim>0?0.9*(c1-c0)*n/o.sh.L:0}}
   if(fA){const u=s/o.fP,ph=TAU*u+2.4*vn1pd(u*0.5,o.fN/2,o.seed),dph=(TAU+1.2*vnD)/o.fP,sn=sin(ph);
     let f=fA*(0.5+0.5*sn),fd=fA*0.5*cos(ph)*dph+fAd*(0.5+0.5*sn),f2=-fA*0.5*sn*dph*dph;   // the fold's height here, its slope along the wall, and how fast that is changing
     if(g<0){ // out in the lumen, distance along the wall can change very fast from place to place (along the lumen's midline, in the middle of an end cap).
       // Folds computed from it there are meaningless strips, so they fade out wherever it changes much faster than position does.
-      const X=x/1000,Y=y/1000,L=o.sh.L*1000;let a=sarc(o.sh,X+0.25,Y)*1000-s,b=sarc(o.sh,X,Y+0.25)*1000-s;a-=L*Math.round(a/L);b-=L*Math.round(b/L);
+      const X=x/1000,Y=y/1000,L=o.sh.L*1000;let a=sarc(o.sh,X+0.25,Y)*1000-sRaw,b=sarc(o.sh,X,Y+0.25)*1000-sRaw;a-=L*Math.round(a/L);b-=L*Math.round(b/L);
       const rel=sstep(2.6,1.5,hyp(a,b)/250);f*=rel;fd*=rel;f2*=rel}
     // Glands and villi stand square to the surface of the fold, not to the wall beneath it: each point is drawn as what lies under the nearest point of
     // that surface, found to first order from the slope (and steadied by the curvature where the fold bends sharply).
@@ -244,22 +246,45 @@ function glandDraw(x,y,px){
   else{gLab='Serous gland';oE+=0.7;oH+=0.25+mix(0.25,ringN(th,r,gaRb,5,7,2.4,2.4,px,1.8,0.4,sd),det(px,1.5,5))}
 }
 function respCartD(s,zs,P,tsm){const kq=s/P,fs=(kq-floor(kq)-0.5)*P,hy=(tsm-420)/2,rr=380,qx=abs(fs)-(P*0.36-rr),qy=abs(zs-(210+hy))-(hy-rr);return hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-rr}
+let glTh=0.5;   // how much of an airway's wall is gland: the level of the lobule field above which there are acini (1: none)
 function respGland(x,y,px,o,tm,tsm,g,s,rg){ // glands of an airway's wall: from the deep lamina propria through the submucosa, and (where there are rings, rg) out between the cartilages
   const c=o.cS||0;   // (where along the wall the rings are counted from)
-  if(px>=12){if(glandF(x,y)<0.5||g<tm-50||g>tm+tsm-60||rg&&respCartD(s-c,g-tm,o.cP,tsm)<35)return false;gLab='Seromucous glands';oE+=0.42;oH+=0.3;return true}
-  if(!glandCell(x,y,0.5))return false;
+  if(px>=12){if(glandF(x,y)<glTh||g<tm-50||g>tm+tsm-60||rg&&respCartD(s-c,g-tm,o.cP,tsm)<35)return false;gLab='Seromucous glands';oE+=0.42;oH+=0.3;return true}
+  if(!glandCell(x,y,glTh))return false;
   const gs=sdf(o.sh,gaX/1000,gaY/1000)*1000;
   if(gs<tm-75||gs>tm+tsm-45)return false;
   if(rg&&gs>tm+110&&respCartD(sarc(o.sh,gaX/1000,gaY/1000)*1000-c,gs-tm,o.cP,tsm)<30)return false;
   glandDraw(x,y,px);return true;
 }
+// Squamous lining of an airway, or of the pharynx where it shares the airway's wall: as in the pharynx, but towards the next region of the tube (arcD)
+// its cellular lamina propria eases into the fibrous one of the airway.
+function mucSqA(t,gm,px,x,y){if(gm<0){gLab='Lumen';return}if(squamous(t,gm,px))return;gLab='Lamina propria';
+  const w=sstep(0,2,arcD);if(w<1){const e=oE,h=oH;fibro(x,y,px,0.45,151);oE=e+(oE-e)*(1-w);oH=h+(oH-h)*(1-w)}if(w>0){const e=oE,h=oH;lamina(x,y,px);oE=e+(oE-e)*w;oH=h+(oH-h)*w}}
 // what lies under the mucosa of an airway that has no rings: lamina propria, with glands as blots from far off (close to, they are the wall's own: gl)
-function airSub(x,y,px,zs,t){if(px>=40&&glands(x,y,px,0.5))return true;gLab='Lamina propria';fibro(x,y,px,0.45+0.05*sstep(0,200,zs)*sstep(t,t-200,zs),162);return true}   // (the same fibres as a ringed wall's submucosa, so the two run on)
+function airSub(x,y,px,zs,t){if(px>=40&&glands(x,y,px,glTh))return true;gLab='Lamina propria';fibro(x,y,px,0.45+0.05*sstep(0,200,zs)*sstep(t,t-200,zs),162);return true}   // (the same fibres as a ringed wall's submucosa, so the two run on)
 let tdG=0,tdGm=0,tdJ=0,tbO=null,tbFA=0,tbTm=0,tbEnd=0;
+// A tonsil in the wall of the pharynx: lymphoid follicles side by side under the epithelium, in diffuse lymphoid tissue, with glands in the connective
+// tissue beneath. The layer of lymphoid tissue comes in gradually from the edge of the region (arcD), and each follicle is as large as its place allows.
+function tonsilSub(x,y,px,zs,t){
+  const k=sstep(0,2.4,arcD),T=t*(0.6+0.22*vnoise(x/420,y/420,623))*k;   // (the deep edge of the lymphoid tissue is uneven)
+  if(zs>T){ // beneath it: glands, each acinus whole and clear of the lymphoid tissue, in the wall's ordinary submucosa
+    const thr=1-0.55*k;
+    if(px>=12){if(glandF(x,y)<thr)return false;gLab='Seromucous glands';oE+=0.42;oH+=0.3;return true}
+    if(!glandCell(x,y,thr))return false;
+    tubeDepth(tbO,gaX,gaY,0);const zc=tdG+mn(0,tdJ)-tbTm;
+    if(zc<t*(0.6+0.22*vnoise(gaX/420,gaY/420,623))*k+45||zc>t-45)return false;
+    glandDraw(x,y,px);return true}
+  voroB(x,y,1150,0.55,621);const r=vF,inr=cellInr(vI,vJ,1150,0.55,621),cx=x-vDx,cy=y-vDy;tubeDepth(tbO,cx,cy,0);
+  const dc=tdG+mn(0,tdJ)-tbTm,R=mn(mn(inr-20,dc-25),t*(0.6+0.22*vnoise(cx/420,cy/420,623))*k-dc-40);
+  if(R>=120&&r<=R){follicle(x,y,px,r,R,R>170);return true}
+  let e=sstep(T,T-140,zs);   // towards its deep edge, and towards the epithelium (also in the core of a fold), the lymphocytes thin out among the fibres of the wall
+  if(zs<60){tubeDepth(tbO,x,y,tbFA);e*=sstep(0,45,tdGm-tbTm)}
+  if(e<1){submucosa(x,y,px);if(gLab!=='Submucosa')return true;oE=mix(oE,oE*0.75+0.07,e)}else oE+=0.27;
+  gLab='Diffuse lymphoid tissue';cellsN(x,y,px,7.4,0.8*e,2.45,2.3,0.05,622);return true}
 function tubeDepth(o,x,y,fA){ // depth of any point below the lumen surface of a tube (tdG) and below its folded mucosal surface (tdGm)
   const g=sdf(o.sh,x/1000,y/1000)*1000;tdG=g;tdGm=g;tdJ=1e9;   // tdJ: how much nearer this tube's lumen is than that of any tube it opens into (small at their junction)
   if(o.mrg)for(let i=0;i<o.mrg.length;i++){const J=o.mrg[i],gj=sdf(J.sh,x/1000,y/1000)*1000;if(gj<(J.sh.band-0.1)*1000&&gj-g<tdJ)tdJ=gj-g}
-  if(fA){const s=sarc(o.sh,x/1000,y/1000)*1000,ph=TAU*s/o.fP+2.4*vn1p(s/o.fP*0.5,o.fN/2,o.seed),f=fA*(0.5+0.5*sin(ph)),fd=fA*0.5*cos(ph)*TAU/o.fP;tdGm=(g+f)/sqrt(1+fd*fd)}
+  if(fA){const s0=sarc(o.sh,x/1000,y/1000)*1000,s=o.sK&&s0>o.sK[0]?s0-o.sK[1]:s0,ph=TAU*s/o.fP+2.4*vn1p(s/o.fP*0.5,o.fN/2,o.seed),f=fA*(0.5+0.5*sin(ph)),fd=fA*0.5*cos(ph)*TAU/o.fP;tdGm=(g+f)/sqrt(1+fd*fd)}
 }
 function stGland(dx,gm,Dp){ // gastric mucosa below the surface: is this point gland rather than lamina propria or pit epithelium? Glands begin beside the lower part of each pit,
   if(gm<60)return false;      // where the lamina propria between pits narrows to the thin partitions that run on down between the glands
