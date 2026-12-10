@@ -18,9 +18,10 @@ function muscleX(x,y,px){ // skeletal muscle cut across
 }
 function canal(x,y,px,s,n,o,cw){
   const an=abs(n);gOrg='Spinal canal';
-  if(an>cw-1.1||s>o.sDura){gLab='Epidural fat';fat(x,y,px);return}
-  if(an>cw-1.5){gLab='Dura mater';fibro(x,y,px,0.85,451);return}
-  const rc=o.cordR(s);
+  const rc=o.cordR(s),ft=1.1*sstep(3,17,s),dt=0.1+0.3*sstep(0,8,s);   // at the foramen magnum the dura lies on the bone, as it does in the skull; the epidural fat begins below
+  if(n>0&&s<1.3&&an>rc){csf(x,y,px);return}   // behind, the rim of the foramen magnum lies a little lower than in front
+  if(an>cw-ft||s>o.sDura){gLab='Epidural fat';fat(x,y,px);return}
+  if(an>cw-ft-dt){gLab='Dura mater';fibro(x,y,px,0.85,451);return}
   if(an<rc){gOrg='Spinal cord';
     if(an>rc-0.05){gLab='Pia mater';oE+=0.5;oH+=0.2;return}
     if(an<0.13){if(an<0.05){gLab='Central canal';return}gLab='Ependyma';oE+=0.5;oH+=0.1;cellsN(x,y,px,7,0.85,2.4,1.8,0.3,452);return}
@@ -80,13 +81,16 @@ function atlasFront(x,y,px,sl,a,H){
   const qx=abs(sl-10.5)-2.4,qy=abs(b-14.9)-0.4,ar=hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-2.2;
   if(ar<0){gOrg='C1 (atlas) · anterior arch';bone(x,y,px,-ar,0.6,0.88);return}
   if(b>11.5&&b<12.3&&abs(sl-10.5)<2.9){if(b>11.78&&b<12.02){gLab='Median atlanto-axial joint';return}cartilage(x,y,px,300);gLab='Articular cartilage';return}
-  if(sl<5.9){ // above the arch: a membrane from its upper border to the front of the foramen magnum, the apical ligament behind it, and fat between
-    const m=b-mix(5.7,14.9,sstep(0,5.9,sl));
+  if(sl<5.9){ // above the arch: the clivus ends in a rounded tip (the basion); a membrane runs to its front from the upper border of the arch, the apical
+    // ligament to its underside from the dens, with loose tissue between
+    const tip=mn(mn(b-0.05,6.25-b),3.1*(1-hyp((b-3.15)/3.1,sl/1.7)));   // as deep in the bone as the skull above it reckons at their seam, so the marrow runs on into the tip
+    if(tip>0){gOrg='Skull';bone(x,y,px,tip,1.6,0.8);return}
+    const m=b-mix(5.9,14.9,sstep(0.8,5.9,sl));
     if(m>0.7)return false;
     if(m>-0.7){gLab='Anterior atlanto-occipital membrane';fibro(x,y,px,0.8,447);return}
     if(b<1.5){gLab='Cruciate ligament of the atlas';fibro(x,y,px,0.75,447);return}
-    if(sl<4&&abs(b-mix(2.6,6.5,sl/3.5))<0.9){gLab='Apical ligament of the dens';fibro(x,y,px,0.78,447);return}
-    fat(x,y,px);gLab='Adipose tissue';return}
+    if(sl<4&&abs(b-mix(2.9,6.5,sl/3.5))<0.9){gLab='Apical ligament of the dens';fibro(x,y,px,0.78,447);return}
+    gLab='Loose connective tissue';fibro(x,y,px,0.55,448);return}
   if(b>=mix(15.6,19.3,sstep(5.9,8,sl))-2.2*sstep(H-4.5,H-0.5,sl))return false;
   gLab=b<1.5?(sl<15?'Transverse ligament of the atlas':'Cruciate ligament of the atlas'):b<12.3?'Joint capsule':
     b>17.5?'Anterior longitudinal ligament':'Anterior atlanto-axial membrane';
@@ -95,7 +99,7 @@ function atlasFront(x,y,px,sl,a,H){
 function atlasBack(x,y,px,sl,p,H){
   const qx=abs(sl-(H-3.6))-0.5,qy=abs(p-4.6)-1.8,ar=hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-2.4;
   if(ar<0){gOrg='C1 (atlas) · posterior arch';bone(x,y,px,-ar,0.6,0.85);return}
-  if(p<1.3){gOrg='Vertebral column';gLab=sl<H-3.6?'Posterior atlanto-occipital membrane':'Posterior atlanto-axial membrane';fibro(x,y,px,0.72,444);return}
+  if(p<1.3&&sl>2.1){gOrg='Vertebral column';gLab=sl<H-3.6?'Posterior atlanto-occipital membrane':'Posterior atlanto-axial membrane';fibro(x,y,px,0.72,444);return}   // (it hangs from the rim of the foramen magnum, a little below the start of the canal)
   return false;
 }
 // The neural lobe lies behind and above, tapering up into the stalk; the anterior lobe cups it from in front and below.
