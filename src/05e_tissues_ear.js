@@ -66,15 +66,16 @@ function temporalBone(x,y,px,d,o){
       if(vB>122){gLab='Air space';return}
       if(vB>112){gLab='Mucosa';oE+=0.5;oH+=0.3;return}
       bone(x,y,px,(112-vB)/1000+0.08,5,0);return}}   // (thin plates of bone between the cells)
-  const oc=hyp((ax-44.8)/7,(Y-148)/8.8)<1;   // round the labyrinth the bone is dense: the otic capsule
-  bone(x,y,px,oc?0.3:mx(-d,q<7.4?mn(q-1.2,7.4-q):-1),1.6,0.5);if(oc)gLab='Otic capsule · '+gLab.charAt(0).toLowerCase()+gLab.slice(1);
+  const oc=hyp((ax-44.8)/7,(Y-147)/10)<1;   // round the labyrinth the bone is dense: the otic capsule
+  let dep=mx(-d,q<7.4?mn(q-1.2,7.4-q):-1);for(let i=0;i<o.holes.length;i++)dep=mn(dep,sdf(o.holes[i],X,Y));   // (a cortex round the canal, the tympanic cavity and the internal meatus as well)
+  bone(x,y,px,oc?0.3:dep,1.6,0.5);if(oc)gLab='Otic capsule · '+gLab.charAt(0).toLowerCase()+gLab.slice(1);
 }
 // The cochlea, cut along the axis of its modiolus: the canal is met five times, twice in each full turn, on alternate sides.
 const COS=[[1,3.3,0.95,1.05],[-1,2.95,1.55,0.95],[1,2.3,2.45,0.82],[-1,1.9,3.0,0.72],[1,1.25,3.65,0.6]];   // side of the axis, mm from it, mm up it, radius of the canal
 function cochlea(x,y,px,d,o){
   const X=o.s*x/1000-o.bx,Y=y/1000-o.by,q=X*o.ax+Y*o.ay,p=-X*o.ay+Y*o.ax;   // q: mm up the axis of the modiolus from its base; p: mm to one side of it
-  let ps=0,qs=0,r=0,best=1e9;
-  for(let i=0;i<COS.length;i++){const c=COS[i],u=p*c[0]-c[1],v=q-c[2],dd=hyp(u,v)-c[3];if(dd<best){best=dd;ps=u;qs=v;r=c[3]}}
+  let ps=0,qs=0,r=0,R=0,best=1e9;
+  for(let i=0;i<COS.length;i++){const c=COS[i],u=p*c[0]-c[1],v=q-c[2],dd=hyp(u,v)-c[3];if(dd<best){best=dd;ps=u;qs=v;r=c[3];R=c[1]}}
   gOrg='Cochlea';
   if(best<0){cochDuct(x,y,px,ps*1000,qs*1000,r*1000);return}
   if(best<0.011){gLab='Endosteum';oE+=0.72;oH+=0.1;return}
@@ -88,6 +89,8 @@ function cochlea(x,y,px,d,o){
     return}
   const core=0.7*(1-q/4.6)+0.12;
   if(q>-0.6&&q<4.05&&abs(p)<core*0.62){gLab='Cochlear nerve';axons(q*1000,p*1000,px);return}   // its fibres run down the core of the modiolus to the meatus
+  {const a=-ps-r-0.48,b=R-r-0.48-core*0.62;   // and from each ganglion a bundle runs in through the bone to join them, sloping towards the base
+    if(a>0&&b>0.05&&a<b+0.1&&abs(qs+0.04+0.3*a/b)<0.075*(1-0.35*a/b)){gLab='Cochlear nerve';axons(ps*1000,(qs+0.3*a/b)*1000,px);return}}
   if(ps<-r&&abs(qs)<0.05&&ps>-r-0.12){gLab='Osseous spiral lamina';oE+=0.8;oH+=0.05;return}
   return false;   // (the bone of the modiolus and of the otic capsule is the temporal bone's)
 }
@@ -103,7 +106,8 @@ function cochDuct(x,y,px,P,Q,r){ // one cut of the cochlear canal (um): P toward
     if(abs(Q)<tl){gLab='Osseous spiral lamina';if(abs(Q)<tl*0.3){oE+=0.42;oH+=0.06}else{oE+=0.82;oH+=0.05}return}
     const lh=90*sstep(-0.52*r,-0.38*r,P);
     if(Q>0&&Q<lh&&(P<-0.22*r||Q>60*sstep(-0.22*r,pl,P))){gLab='Spiral limbus';oE+=0.5;oH+=0.03;cellsN(x,y,px,12,0.4,2.2,1.9,0.2,659);return}}
-  else if(Q>-10&&Q<=0.5){gLab='Basilar membrane';oE+=0.72;oH+=0.04;return}
+  else if(px<3){if(Q>-10&&Q<=0.5){gLab='Basilar membrane';oE+=0.72;oH+=0.04;return}}
+  else{const cb=line(Q+4.75,5.25,px);if(cb>0){oE+=0.72*cb;if(cb>0.5){gLab='Basilar membrane';return}}}   // (from far off, a thin line: as much of each pixel as it covers)
   const u=P-pl;
   if(Q>0&&Q<70&&u>-45&&corti(x,y,px,u,Q))return;
   // tectorial membrane: from the lip of the limbus out over the hair cells
@@ -111,13 +115,17 @@ function cochDuct(x,y,px,P,Q,r){ // one cut of the cochlear canal (um): P toward
     if(abs(Q-c)<th/2&&!(u<0&&Q<90*sstep(-0.52*r,-0.38*r,P))){gLab='Tectorial membrane';oE+=0.24+0.05*sin(P*0.5)*det(px,1,4);return}}
   // vestibular (Reissner) membrane: from the limbus to the outer wall above the stria
   const ax=-0.4*r,ay=94,bx=0.76*r,by=0.62*r,L=hyp(bx-ax,by-ay),dn=((P-ax)*(by-ay)-(Q-ay)*(bx-ax))/L,tt=((P-ax)*(bx-ax)+(Q-ay)*(by-ay))/L;
-  if(tt>0&&tt<L+40){const c=line(dn,2.4,px);if(c>0.5){gLab='Vestibular (Reissner) membrane';oE+=0.5*c;oH+=0.2*c+nucl(tt%14-7,dn,3.4,1.6,1,0,px,1.6,0.3);return}}
+  if(tt>0&&tt<L+40){const c=line(dn,2.4,px);
+    if(px<1.6){if(c>0.5){gLab='Vestibular (Reissner) membrane';oE+=0.5*c;oH+=0.2*c+nucl(tt%14-7,dn,3.4,1.6,1,0,px,1.6,0.3);return}}
+    else if(c>0){oE+=0.5*c;oH+=0.25*c;if(c>0.4){gLab='Vestibular (Reissner) membrane';return}}}
   if(Q<0){gLab='Scala tympani · perilymph';oE+=0.02}
   else if(dn>0&&P>ax){gLab='Cochlear duct (scala media) · endolymph';oE+=0.04}
   else{gLab='Scala vestibuli · perilymph';oE+=0.02}
 }
 function corti(x,y,px,u,Q){ // the organ of Corti on the basilar membrane (um): u outwards from the tip of the osseous lamina, Q up from the membrane
   const H=u<0?14+28*sstep(-45,0,u):u<112?64:u<165?mix(62,26,sstep(112,165,u)):13;
+  if(Q>=64&&Q<70&&px<2&&(u>3&&u<13||u>77&&u<111)){const f=u<18?u-8:(u-76)%12-6,m=f-1.8*Math.round(f/1.8);   // the hair bundles stand on the hair cells, above the reticular lamina
+    if(abs(f)<3.3&&Q<69.5-abs(f)*0.7&&line(m,0.32,px)>0.5){gLab='Stereocilia';oE+=0.6;return true}}
   if(Q>H)return false;
   gLab='Organ of Corti';
   if(px>4){oE+=0.4;oH+=0.2;return true}

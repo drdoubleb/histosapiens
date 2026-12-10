@@ -313,21 +313,23 @@ function buildCoronal(){
     const oss=(n,sh)=>NEW(add(n,sh,0,ossicle));
     oss('Malleus',EL(s*52.6,139.7,1.15,1.45,0,1));oss('Malleus',ST(sgn([[52.9,141],[54.9,144.3],[54.7,145.4],[53.98,148.1]],s),0.33,1));
     oss('Incus',EL(s*50.9,139.9,1,1.25,0,1));oss('Incus',ST(sgn([[50.8,141],[50.5,142.6],[50.35,143.5]],s),0.28,1));
-    oss('Stapes',ST(sgn([[50.3,143.55],[49.3,143.55]],s),0.2,1));oss('Stapes',ST(sgn([[48.95,142.95],[48.95,144.15]],s),0.15,1));
+    oss('Stapes',ST(sgn([[50.3,143.55],[48.9,143.55]],s),0.2,1));oss('Stapes',ST(sgn([[48.74,142.9],[48.74,144.15]],s),0.12,1));   // (its footplate closes the oval window in the wall of the vestibule)
     NEW(add('Tympanic membrane',ST(sgn([[55.3,143.5],[53.15,151]],s),0.3,1),0,drum,E));
     NEW(add('Facial nerve (CN VII)',EL(s*48.75,141.25,0.55,0.5,0,1),0,(x,y,px,d)=>{if(-d<0.07){gLab='Epineurium';fibro(x,y,px,0.6,412);return}
       gLab='Nerve fibres, cut across';voroB(x,y,9.5,0.8,678);oE+=0.5-0.28*aa(3.4-vF,px)*det(px,1.5,6)+0.3*aa(1.2-vF,px)*det(px,1,4);oH+=0.05}));   // (in its canal above the oval window)
     NEW(add('Lateral semicircular canal',EL(s*47.4,139.9,0.55,0.55,0,1),0,innerSpace,{s,cx:47.62,cy:139.9,rx:0.2,ry:0.17,wall:'Semicircular duct',inner:'Semicircular duct'}));
     NEW(add('Vestibule',EL(s*46.2,143.5,2.5,1.5,0,1),0,innerSpace,{s,cx:45.9,cy:143.65,rx:1.25,ry:0.85,mac:true,wall:'Wall of the utricle',inner:'Utricle'}));
     NEW(add('Cochlea',EL(s*44.9,150.5,5.4,4.9,0,1),0,cochlea,{s,bx:41.8,by:149.6,ax:0.94,ay:0.342}));
-    NEW(add('Tympanic cavity',SP(sgn([[51.4,137.4],[53.2,138],[54.6,140.2],[55.3,143.5],[53.15,151],[52.2,153.6],[50.6,154],[49.6,152],[49.5,148.5],[49.9,145.5],[49.1,144.3],[49.1,142.9],[49.8,141.6],[49.6,139],[50.2,137.6]],s),1),0.07,tympCavity,E));
-    for(const [n,r,R] of [['Vestibulocochlear nerve (CN VIII)',[[10,138.2],[13.2,139.6],[20,142.6],[27,145.6],[33,147.3],[41,148.4],[43,148.8]],0.85],['Facial nerve (CN VII)',[[10,136.5],[13.4,137.9],[20,140.7],[27,143.9],[33,145.6],[40.6,146.6],[42.5,146.8]],0.5]])
-      NEW(add(n,ST(sgn(r.slice(1,6),s),R,1),0,(x,y,px,d,o)=>{gLab='Nerve fibres';if(curveAt(o.cv,x/1000,y/1000))axons(cvS*1000,cvN*1000,px);else axons(x,y,px)},{cv:mkCurve(crSpline(sgn(r,s),false,0.5),2,0.15)}));
-    NEW(add('Internal acoustic meatus',ST(sgn([[27.5,146.6],[33.5,147.5],[41,148.3]],s),[2.1,1.9,1.7],2,true),0,iam));
+    const cavSh=SP(sgn([[51.4,137.4],[53.2,138],[54.6,140.2],[55.3,143.5],[53.15,151],[52.2,153.6],[50.6,154],[49.6,152],[49.5,148.5],[49.9,145.5],[49.05,144.35],[49.05,142.8],[49.8,141.6],[49.6,139],[50.2,137.6]],s),2),
+      iamSh=ST(sgn([[27.5,146.6],[33.5,147.5],[41,148.3]],s),[2.1,1.9,1.7],2,true),canalSh=ST(sgn([[76.5,146.5],[70,146.1],[64,147.2],[58.5,147.6],[54.8,147.3]],s),[3.9,3.8,3.6,3.5,3.4],2.5,true);
+    NEW(add('Tympanic cavity',cavSh,0.07,tympCavity,E));
+    for(const [n,r,R] of [['Vestibulocochlear nerve (CN VIII)',[[10,138.2],[13.2,139.6],[20,142.6],[27,145.6],[33,147.3],[39.2,148.5],[42.1,149.7],[44,150.4]],0.85],['Facial nerve (CN VII)',[[10,136.5],[13.4,137.9],[20,140.7],[27,143.9],[33,145.6],[40.6,146.6],[42.5,146.8]],0.5]])
+      NEW(add(n,ST(sgn(r.slice(1,r.length-1),s),R,1),0,(x,y,px,d,o)=>{gLab='Nerve fibres';if(curveAt(o.cv,x/1000,y/1000))axons(cvS*1000,cvN*1000,px);else axons(x,y,px)},{cv:mkCurve(crSpline(sgn(r,s),false,0.5),2,0.15)}));
+    NEW(add('Internal acoustic meatus',iamSh,0,iam));
     for(const c of [[[74.5,141.6],[70,141.3],[66.5,142.3]],[[74.5,151.5],[70,151.1],[66.5,152]]])NEW(add('Cartilage of the acoustic meatus',ST(sgn(c,s),0.5,1),0,elastic));
-    NEW(add('External acoustic meatus',ST(sgn([[76.5,146.5],[70,146.1],[64,147.2],[58.5,147.6],[54.8,147.3]],s),[3.9,3.8,3.6,3.5,3.4],2.5,true),1.75,earCanal,Object.assign({open:true,any:true},E)));
+    NEW(add('External acoustic meatus',canalSh,1.75,earCanal,Object.assign({open:true,any:true},E)));
     NEW(add('External acoustic meatus',ST(sgn([[75,146.5],[70,146.1],[66.2,146.8]],s),[7,6.8,6.2],1),0,(x,y,px)=>{gLab='Fibrous tissue';fibro(x,y,px,0.6,679)}));
-    NEW(add('Temporal bone',SP(sgn([[24,146],[30,141],[40,137],[50,131],[58,125],[64,118],[69.5,119],[71,128],[70.5,137],[67,141.5],[66,147],[66.5,152.5],[69,156],[68,162],[63.5,166.5],[59,166],[56.5,161],[52,158.5],[46,158.5],[40,157.5],[33,154.5],[27,151.5],[22.5,149.5]],s),2),0,temporalBone))});
+    NEW(add('Temporal bone',SP(sgn([[24,146],[30,141],[40,137],[50,131],[58,125],[64,118],[69.5,119],[71,128],[70.5,137],[67,141.5],[66,147],[66.5,152.5],[69,156],[68,162],[63.5,166.5],[59,166],[56.5,161],[52,158.5],[46,158.5],[40,157.5],[33,154.5],[27,151.5],[22.5,149.5]],s),2),0,temporalBone,{holes:[canalSh,cavSh,iamSh]}))});
   add('Skull',S.cav,7.4,skullFn);
   // ---- body cavities (loose fat between organs) ----
   const cavFat=(x,y,px)=>{fatLob(x,y,px)};
