@@ -183,7 +183,7 @@ function tube(x,y,px,d,o){
     if(dep<0){gOrg=nm;gLab='Lumen';return}
     if(dep<1300){
       if(dS<g){PL[gPl].wall(x,y,px,-dep/1000);return}
-      if(dS<1500+700*(vnoise(x/900,y/900,171)-0.5)){skin(x,y,px,dep,x/1000,y/1000,0,o.sh);gOrg=nm;return}}
+      if(dS<1500+700*(vnoise(x/900,y/900,171)-0.5)){skin(x,y,px,dep,x/1000,y/1000,0,o.sh,600);gOrg=nm;return}}   // (no hairs just inside an opening)
     esoK=mix(0.3,1,sstep(1300,4300,dS));g=dep}
   gOrg=nm;
   if(o.ecto&&g>0&&tot-g<mn(430,tot*0.55)&&sdf(o.ecto,x/1000,y/1000)<0.2){   // the part of the cervix that stands in the vagina is covered, like the vagina, by squamous epithelium

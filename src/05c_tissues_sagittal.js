@@ -371,13 +371,13 @@ function penisWall(x,y,px,dS,a){
   if(dep<2600&&curveAt(a.cv,x/1000,y/1000)&&cvN<-7){ // the coronal sulcus: a groove in the skin on the back of the shaft, just behind the corona
     const u=(a.cv.L-cvS-27.3)/0.85;dep-=1150*exp(-u*u)*sstep(-7,-10,cvN);
     if(dep<0){gOrg='Penis';gLab='Coronal sulcus';return}}
-  if(dep<950){skin(x,y,px,dep,x/1000,y/1000,false,a.sh);return}
+  if(dep<950){skin(x,y,px,dep,x/1000,y/1000,false,a.sh,600);return}
   if(dep<1350){gOrg='Penis';detrusor(x,y,px,'Dartos fascia');return}
   penisBody(x,y,px,a);
 }
 function breastWall(x,y,px,dS,a){
   const dep=-dS*1000;
-  if(dep<1900){skin(x,y,px,dep,x/1000,y/1000,false,a.sh);return}
+  if(dep<1900){skin(x,y,px,dep,x/1000,y/1000,false,a.sh,1900);return}
   breast(x,y,px);
 }
 function sagWall(x,y,px,dB){
