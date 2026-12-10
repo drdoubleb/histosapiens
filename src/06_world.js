@@ -168,8 +168,10 @@ function buildCoronal(){
   for(const l of loops){const p={muc:mucSmall,tm:300,vil:680,fA:1700,fP:6500,cut:30,mH:0.175,mE:0.41};if(maleOnly(l))p.sex=1;tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],l[4],3.5,true),'gi',p)}
   const colon={muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:2400,fP:14000,cut:26,mH:0.155,mE:0.33,axial:true};
   // The ascending colon ends below in the caecum, from whose inner side the appendix hangs: a narrow tube with a wall full of lymphoid follicles.
-  const follSub=(x,y,px)=>{voroB(x,y,820,0.7,611);const r=vF,inr=cellInr(vI,vJ,820,0.7,611);tubeDepth(tbO,x-vDx,y-vDy,tbFA);   // lymphoid follicles in a submucosa: each as large as its own centre's place there allows
-    const R=mn(mn(inr-30,tdGm-tbTm-12),tbEnd-tdG-12);if(R<110||r>R||tdJ<3000)return false;follicle(x,y,px,r,R,R>170);return true};   // (none where the wall is merging with another tube's)
+  const follSub=(x,y,px)=>{voroB(x,y,820,0.7,611);const r=vF,Lx=vDx,Ly=vDy,inr=cellInr(vI,vJ,820,0.7,611);tubeDepth(tbO,x-Lx,y-Ly,tbFA);   // lymphoid follicles in a submucosa: each as large as its own centre's place there allows
+    const R=mn(mn(inr-30,tdGm-tbTm-12),tbEnd-tdG-12),Rn=R*0.8;if(R<110||tdJ<3000)return false;   // (none where the wall is merging with another tube's)
+    const f=Rn*lyO(x,y)-r;if(f<-60)return false;
+    lwTon=false;lwRp=45;lymphWall(x,y,px,f,R>170?Rn*0.45:1e9,Rn,Lx,Ly,f+40);return true};   // (drawn cell by cell, as in a lymph node: see lymphWall)
   const apx=NEW(tubeOrg('Appendix',ST([[-116,826],[-106,834],[-97,846],[-94.5,860]],0.9,7.5,true),'gi',
     {muc:mucColon,tm:420,tsm:950,tmp:550,tad:160,fA:0,cut:26,mH:0.16,mE:0.34,axial:true,seed:947,
      sub:follSub}));
