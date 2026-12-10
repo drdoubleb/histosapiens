@@ -157,7 +157,7 @@ body.bare #title{left:270px}
 
 <script>
 function HistoEngine(){'use strict';
-const $N=new Float64Array(109);
+const $N=new Float64Array(112);
 // ===== core: math, hashing, noise, Voronoi, stain accumulators =====
 const PI=Math.PI,TAU=PI*2,abs=Math.abs,sqrt=Math.sqrt,floor=Math.floor,sin=Math.sin,cos=Math.cos,atan2=Math.atan2,exp=Math.exp;
 function mn(a,b){return a<b?a:b}
@@ -1796,11 +1796,11 @@ function tube(x,y,px,d,o){
     fAd=fA*jd;fA*=jt;vil*=jt}
   const tot=tm+tsm+tmp+tad;
   if(g>tot||o.taper&&tot<80)return false;   // (where a tapering wall has thinned to nothing, the lumen belongs to whatever it opens into)
-  if(o.open&&g>0&&$N[108]>-4.5){ // An opening on the skin. Depth is reckoned from whichever is nearer, the lumen or the outside, through a rounded corner:
+  if(o.open&&g>0&&$N[111]>-4.5){ // An opening on the skin. Depth is reckoned from whichever is nearer, the lumen or the outside, through a rounded corner:
     // so the lining turns out round a lip, the skin turns in to meet it, and the wall's own layers follow the lip under both.
     // Outside the lip the skin is the body's own; for a millimetre or two inside it the canal is lined by skin as well, which then gives way to the
     // canal's own mucosa, thin at first.
-    const dS=-$N[108]*1000,k=700,h=c01(0.5+0.5*(dS-g)/k),dep=mix(dS,g,h)-k*h*(1-h);
+    const dS=-$N[111]*1000,k=700,h=c01(0.5+0.5*(dS-g)/k),dep=mix(dS,g,h)-k*h*(1-h);
     if(dep<0){gOrg=nm;gLab='Lumen';return}
     if(dep<1300){
       if(dS<g){PL[gPl].wall(x,y,px,-dep/1000);return}
@@ -2828,7 +2828,7 @@ function earCanal(x,y,px,d,o){ // lined by skin: thin and bound to the bone in i
   const X=o.s*x/1000,Y=y/1000;if(drumSide(o,X,Y)<0.04)return false;   // (beyond the drum is the tympanic cavity)
   const g=d*1000;gOrg='External acoustic meatus';
   if(g<0){gLab='Lumen';$N[7]+=0.0035;$N[4]+=0.008;return}   // (open to the air: the tint of the bare glass outside, so no line shows at its mouth)
-  if(g>-$N[108]*1000||g>mix(280,1700,sstep(60,66,X)))return false;   // (nearer the outer surface than the canal: the skin there is the body's own, and the two meet at the lip)
+  if(g>-$N[111]*1000||g>mix(280,1700,sstep(60,66,X)))return false;   // (nearer the outer surface than the canal: the skin there is the body's own, and the two meet at the lip)
   if(X>62&&g>300&&px<30){ // ceruminous glands in the dermis of the outer part: coils of wide tubules, each coil whole and clear of the epidermis and the cartilage
     voro(x,y,820,0.8,681);const cx=x-$N[10],cy=y-$N[11],cr=190,gc=sdf(o.sh,cx/1000,cy/1000)*1000;
     if(h2(vI,vJ,682)<0.7&&$N[9]<cr&&o.s*cx/1000>62.5&&gc>330+cr&&gc<mix(280,1700,sstep(60,66,o.s*cx/1000))-cr-30){gLab='Ceruminous gland';voroB(x,y,54,0.8,683);const b=$N[12];
@@ -3067,17 +3067,135 @@ function mucTongue(t,gm,px,x,y,tm){
   const e0=$N[5],h0=$N[4];lamina(x,y,px);const e1=$N[5],h1=$N[4];$N[5]=e0;$N[4]=h0;fibro(x,y,px,0.66,656);$N[5]=mix(e1,$N[5],wd);$N[4]=mix(h1,$N[4],wd);
 }
 
+// ===== the knee: articular cartilage, menisci, cruciate ligaments, synovial membrane, capsule =====
+// K carries the side (K.s: 1 or -1) and K.dF, K.dT: mm inside the femur and inside the tibia (negative outside). xl is mm from the midline of the
+// body, so that the medial side is the smaller on both legs.
+const KFT=2.3,KTT=2.4;   // mm of cartilage on the femur and on the tibia
+const KCE=0.22,KCH=0.42;   // articular cartilage from far off
+function kneeCart(K,X,Y,fem){ // how far the surface nearest a point is covered by articular cartilage (0 to 1): the under side of each condyle, the top of each half of the plateau
+  const xl=K.s*X;
+  if(fem){if(Y<1244)return 0;const med=xl<99.5,a=atan2((med?81:118)-xl,Y-1240)*(med?1:-1);   // the angle from straight down, positive towards the side of the knee
+    return sstep(0.56,0.48,a)*sstep(-0.5,-0.41,a)}
+  return Y>1273?0:xl<99.5?sstep(66.6,69.6,xl)*sstep(94,91.6,xl):sstep(105,107.4,xl)*sstep(132.6,129.6,xl);
+}
+// Articular cartilage. a: um along the surface; b: um below it; T: its thickness. No perichondrium: at the surface flat cells in a matrix that takes
+// eosin; below them rounder cells, singly and in pairs; then columns of cells that stand square to the surface; a tidemark; and calcified cartilage on the bone.
+function artCart(a,b,T,px){
+  const f=b/T,tm=0.93+0.012*sin(a/70+6*vnoise(a/260,3,671));gLab='Articular cartilage';
+  let E=mix(0.36,0.2,sstep(0,0.22,f))+0.3*sstep(7,0,b),H=mix(0.16,0.46,sstep(0.02,0.55,f));
+  if(f>tm){gLab='Calcified cartilage';E=0.34;H=0.56}
+  H+=0.45*line((f-tm)*T,1.8,px)*det(px,2,9);   // the tidemark
+  if(px<30){const d=det(px,6,30);let dx=0,dy=0,ra=0,rb=0,on=false;
+    if(f<0.1){voro(a/2.6,b,13,0.8,672);on=h2(vI,vJ,673)<0.7;dx=$N[10]*2.6;dy=$N[11];ra=7.5;rb=2}                       // flat cells, parallel to the surface
+    else if(f<0.38){voro(a,b,38,0.85,674);const h=h2(vI,vJ,675),an=h*17,ca=cos(an),sa=sin(an);on=h<0.85;        // rounder cells, singly and in pairs
+      dx=$N[10]*ca+$N[11]*sa;dy=$N[11]*ca-$N[10]*sa;if(h<0.4)dx=abs(dx)-5.5;ra=5.6;rb=4.6}
+    else if(f<tm){voro(a,b/3.4,40,0.8,676);const h=h2(vI,vJ,677),n=3+floor(3.99*h),yy=$N[11]*3.4,j=mx(-(n-1)/2,mn((n-1)/2,Math.round(yy/13-(n&1?0:0.5))+(n&1?0:0.5)));   // columns
+      on=true;dx=$N[10];dy=yy-j*13;ra=6.2;rb=4.8}
+    else{voro(a,b,46,0.85,678);on=h2(vI,vJ,679)<0.45;dx=$N[10];dy=$N[11];ra=4.6;rb=4}
+    if(on){const q=hyp(dx/ra,dy/rb);H+=0.26*sstep(2,1,q)*d*(f>tm?0.3:1);   // territorial matrix
+      const lac=aa((1-q)*rb,px)*d;
+      if(lac>0){E=mix(E,0.05,lac);H=mix(H,0.02,lac);
+        if(px<5){const cc=aa((1-hyp(dx/(ra*0.66),dy/(rb*0.66)))*rb*0.6,px);E+=0.42*cc*lac;H+=nucl(dx,dy,mn(2.5,ra*0.4),mn(2.2,rb*0.45),1,0,px,2,0.3)*lac}}}}
+  $N[5]+=E;$N[4]+=H;
+}
+// A meniscus: fibrocartilage. Most of its collagen runs round the joint, so here its bundles are cut across; sheets of fibres that run in from the rim tie
+// them together. Round cells in lacunae lie between the bundles.
+function meniscusT(x,y,px,rim){ // rim: mm in from where it is bound to the capsule. Only that outer part has vessels
+  if(px<8&&rim<2.8){voro(x,y,95,0.9,685);if(h2(vI,vJ,686)<0.3*sstep(2.8,1.2,rim)&&$N[9]<5.8){const lab=gLab;gLab='Capillary';if($N[9]>4.2){$N[5]+=0.3;$N[4]+=0.5}else{$N[5]+=0.07;$N[6]+=rbcM(x,y,px,687,0.8)*1.4}return}}
+  let E=0.8,H=0.05;
+  if(px<40){const d=det(px,8,40);voroB(x,y,110,0.8,681);
+    E*=1-0.3*line($N[12],1.6,px)*d;E*=1+0.16*(vnoise(x/3.2,y/3.2,682)-0.5)*det(px,1,5);
+    if(px<8){voro(x,y,52,0.9,683);const w=det(px,2.5,8);
+      if(h2(vI,vJ,684)<0.42){const q=hyp($N[10]/5.2,$N[11]/4.4);E=mix(E,0.12,aa((1-q)*4.4,px)*w);H=mix(H,nucl($N[10],$N[11],2.7,2.4,1,0,px,1.9,0.3),w)}else H*=1-0.4*w}}
+  $N[5]+=E;$N[4]+=H;
+}
+$N[104]=0;$N[105]=0;$N[106]=0;
+function plDist(P,x,y){ // distance from a point to the open polyline P=[x0,y0,x1,y1,...]. Sets $N[104] (distance along it to the nearest point), $N[105] (that point's x) and $N[106] (which side: the cross product's sign times the distance)
+  let best=1e9,s0=0;
+  for(let i=0;i+3<P.length;i+=2){const ax=P[i],ay=P[i+1],ex=P[i+2]-ax,ey=P[i+3]-ay,l=hyp(ex,ey),t=c01(((x-ax)*ex+(y-ay)*ey)/(l*l)),dx=x-ax-t*ex,dy=y-ay-t*ey,dd=hyp(dx,dy);
+    if(dd<best){best=dd;$N[104]=s0+t*l;$N[105]=ax+t*ex;$N[106]=ex*dy-ey*dx<0?-dd:dd}s0+=l}
+  return best;
+}
+// A ligament: dense regular connective tissue, its fibres along s (um) and g (um) across them. Within a few tenths of a millimetre of the bone (db, mm) it
+// turns to fibrocartilage, uncalcified and then, past a tidemark, calcified: the enthesis.
+function ligamentT(s,g,px,db,name){
+  gLab=name;fibroL(s,g,px,0.86);
+  if(db<0.42){const w=sstep(0.42,0.3,db);gLab=db<0.14?'Enthesis · calcified fibrocartilage':'Enthesis · fibrocartilage';
+    $N[4]+=w*(db<0.14?0.2:0.07)+0.4*line((db-0.14)*1000,1.6,px)*det(px,2,9);
+    if(px<8){voro(s/1.7,g,15,0.85,691);if(h2(vI,vJ,692)<0.5){const q=hyp($N[10]*1.7/4.6,$N[11]/3.9),lac=aa((1-q)*3.9,px)*w*det(px,2.5,8);
+      if(lac>0){$N[5]=mix($N[5],0.1,lac);$N[4]=mix($N[4],nucl($N[10]*1.7,$N[11],2.5,2.3,1,0,px,1.9,0.3),lac)}}}}
+}
+// Synovial tissue. sI: mm in from its free surface. An intima of plump cells a few deep, with no basement membrane under it; a loose, vascular
+// subintima; and, deeper, fat.
+function synovium(x,y,px,sI){
+  if(sI<0.026){gLab='Synovial membrane';$N[5]+=0.42;$N[4]+=0.06;cellsN(x,y,px,6.6,0.85,2.5,1.9,0.3,693);return}
+  if(px<8&&sI>0.04){voro(x,y,60,0.9,694);if(h2(vI,vJ,695)<0.4&&$N[9]<5.8){gLab='Capillary';if($N[9]>4.2){$N[5]+=0.3;$N[4]+=0.5}else{$N[5]+=0.07;$N[6]+=rbcM(x,y,px,696,0.8)*1.4}return}}
+  if(sI>0.16){if(px>=30){gLab='Subsynovial tissue';$N[5]+=0.165;$N[4]+=0.033;return}   // (from far off: the mean of its fat and of the tissue between)
+    fatSeed(x,y);if(vnoise($N[18]/420,$N[19]/420,697)>0.4){gLab='Subsynovial fat';fat(x,y,px);return}}
+  gLab='Subsynovial tissue';fibro(x,y,px,0.4,698);cellsN(x,y,px,15,0.35,2.3,1.9,0.2,699);
+}
+// Each runs from bone to bone and thins to nothing where it is attached.
+const KMCL=[65.9,1238.5,64.9,1245,64.4,1254,64.2,1263,63.9,1272,63.9,1282,64.6,1292,65.9,1302,68,1312.5],KCAP=[133.7,1238.5,134.5,1245,134.5,1254,134.2,1262,135,1272,134.4,1280,131.8,1288,129.6,1294.5],
+  KLCL=[133.9,1239,135.6,1246,136.8,1257,137.2,1272,136.2,1288,134.4,1301];
+function plLen(P){let l=0;for(let i=0;i+3<P.length;i+=2)l+=hyp(P[i+2]-P[i],P[i+3]-P[i+1]);return l}
+const KMCLL=plLen(KMCL),KCAPL=plLen(KCAP),KLCLL=plLen(KLCL);
+function kneeVil(Yu){ // the recess beside a condyle: how far across it a villus of the synovial membrane reaches at this level (0 to 0.85)
+  const q=Yu/430,k=floor(q),h=h2(k,3,700),ph=(q-k-0.5-0.25*(h2(k,4,700)-0.5))*2.9;return h<0.75?(0.25+0.6*h/0.75)*Math.pow(mx(0,1-ph*ph),0.4):0;
+}
+function kneeJoint(x,y,px,d,o){
+  const K=o.K,X=x/1000,Y=y/1000,xl=K.s*X,dF=-K.dF(X,Y),dT=-K.dT(X,Y);   // mm outside each bone
+  if(dF<=0||dT<=0)return false;
+  const med=xl<99.5,wF=kneeCart(K,X,Y,true),wT=kneeCart(K,X,Y,false),tF=KFT*wF,tT=(med?KTT:KTT+0.25)*wT;
+  if(dF<tF&&(dT>=tT||dF*tT<dT*tF)){artCart((med?0:9e5)+atan2(xl-(med?81:118),Y-1240)*24000,(tF-dF)*1000,tF*1000,px);return}
+  if(dT<tT){artCart(3e6+xl*1000,(tT-dT)*1000,tT*1000,px);return}
+  const g1=dF-tF,g2=dT-tT;   // mm from the surface of each cartilage (or of the bone, beyond the cartilage's edge)
+  const per=med?79.3-xl:xl-119.7,rim=(med?xl-68.6:130.4-xl)-0.5*(vnoise(y/700,K.s,704)-0.5);   // mm outside the inner edge of a meniscus, and inside its rim (an uneven line, where it is bound to the capsule)
+  if(per>0&&rim>0&&Y>1250&&Y<1274){
+    const gs=g1+g2,dm=mn(sstep(0.7,1.8,gs)*(gs*0.5-0.1)-abs(g1-g2)*0.5-0.035,mn(mn(per*0.6,rim),5.4-g2));   // (towards its free edge it thins to nothing in the middle of the gap)
+    if(dm>0){gLab=med?'Medial meniscus':'Lateral meniscus';meniscusT(x,y,px,rim);return}}
+  if(g1+g2<1.1||(g1<0.1&&wF>0.25)||(g2<0.1&&wT>0.25)){
+    // (from far off a cleft thinner than a pixel is left out, and its place goes to the cartilage beside it, instead of showing as a broken line)
+    if(px>160&&(g1+g2>=1.1||(g1+g2)*1000<0.6*px)){gLab='Articular cartilage';$N[5]+=KCE;$N[4]+=KCH;return}
+    gLab='Joint cavity';$N[5]+=0.015;return}
+  const cen=med?xl-83.2:116.8-xl;
+  if(cen>0&&Y>1246&&Y<1271){ // between the condyles: the cruciate ligaments, crossing, in fat and synovial membrane
+    const db=mn(dF,dT);
+    // (each a band that bows a little and spreads where it meets the bone)
+    let ex=100.6-93.6,ey=1266.8-1251,l=hyp(ex,ey),t=c01(((xl-93.6)*ex+(Y-1251)*ey)/(l*l)),n=(ex*(Y-1251)-ey*(xl-93.6))/l-0.7*sin(PI*t),e=2*t-1;
+    if(abs(n)<1.95*(1+0.3*e*e*e*e)+0.12*vnoise(t*l/1.6,K.s,702)){ligamentT(t*l*1000,n*1000+5000,px,db,'Posterior cruciate ligament');return}
+    ex=97-105.4;ey=1266.4-1251.4;l=hyp(ex,ey);t=c01(((xl-105.4)*ex+(Y-1251.4)*ey)/(l*l));n=(ex*(Y-1251.4)-ey*(xl-105.4))/l-0.55*sin(PI*t);e=2*t-1;
+    if(abs(n)<1.6*(1+0.3*e*e*e*e)+0.12*vnoise(t*l/1.6,K.s,703)){ligamentT(t*l*1000+40000,n*1000+5000,px,db,'Anterior cruciate ligament');return}
+    synovium(x,y,px,mn(mn(wF>0.25?g1-0.1:9,wT>0.25?g2-0.1:9),(g1+g2-1.1)*0.5));return}
+  // the side of the joint: the fibrous capsule (on the medial side the collateral ligament is its outer layer; on the lateral side the ligament stands clear of it), and inside that the synovial membrane
+  if(Y<1237||Y>1316)return false;
+  const dc=plDist(med?KMCL:KCAP,xl,Y),sc=$N[104],Lc=med?KMCLL:KCAPL,hw=(med?1.05:0.7)*sstep(0,5,sc)*sstep(Lc,Lc-(med?9:5),sc),inside=(med?xl>$N[105]:xl<$N[105])&&sc>0.3&&sc<Lc-0.3;
+  if(dc<hw){if(med)ligamentT(sc*1000,$N[106]*1000+5000,px,mn(dF,dT)+(sc>8&&sc<Lc-16?1:0),'Medial collateral ligament');else{gLab='Joint capsule';fibroL(sc*1000,$N[106]*1000+5000,px,0.8)}return}
+  if(!inside){
+    if(med)return false;
+    const dl=plDist(KLCL,xl,Y),sl=$N[104];if(dl<1.1*sstep(0,5,sl)*sstep(KLCLL,KLCLL-5,sl)){ligamentT(sl*1000+2e5,$N[106]*1000+5000,px,mn(dF,dT)+(sl>6&&sl<KLCLL-6?1:0),'Lateral collateral ligament');return}
+    if(xl<$N[105]&&sl>0.5&&sl<KLCLL-0.5&&xl>133.5){synovium(x,y,px,1);if(gLab==='Subsynovial tissue')gLab='Loose connective tissue';else if(gLab==='Subsynovial fat')gLab='Adipose tissue';return}   // fat between the capsule and the ligament
+    return false}
+  if(Y>1300)return false;
+  // inside the capsule. Beside each condyle, above the meniscus, a recess of the joint cavity: bone on one side, and on the other the synovial membrane, thrown into villi
+  if(Y<1263&&dF<2.6){const w=1.15*sstep(1244.5,1251,Y);
+    if(w>0.01){const Yu=y,B=0.03+w*(1-kneeVil(Yu)),sl=(w*(kneeVil(Yu-6)-kneeVil(Yu+6)))/0.012;
+      if(dF<0.03){gLab='Synovial membrane';$N[5]+=0.42;$N[4]+=0.06;cellsN(x,y,px,6.6,0.85,2.5,1.9,0.3,693);return}
+      if(dF<B){gLab='Joint cavity';$N[5]+=0.015;return}
+      const sI=(dF-B)/sqrt(1+sl*sl);if(sI<0.5||dc>hw+0.25){synovium(x,y,px,sI);return}}}
+  gLab='Joint capsule';fibro(x,y,px,0.74,701);
+}
+
 // ===== anatomy: a coronal whole-mount, all coordinates in mm (x: midline 0, viewer's left negative; y: vertex 0, soles 1753) =====
-const S={},PL=[];let ORG=[];$N[104]=0;
+const S={},PL=[];let ORG=[];$N[107]=0;
 function SP(pts,band,arc,h){return mkShape(crSpline(pts,true,1.2),band,h,arc)}
 function EL(cx,cy,rx,ry,rot,band,arc){return mkShape(ellP(cx,cy,rx,ry,rot),band,0,arc)}
 function ST(pts,R,band,arc,fine){return mkShape(strokeP(pts,R,0,fine),band,0,arc)}
 function add(name,sh,ext,fn,extra){const o=Object.assign({name,sh,ext,fn},extra||{});ORG.push(o);return o}
 // Tube organs take the seed of their patterns from their place in the list, so an organ added later in the project is passed through NEW(),
 // which keeps every older organ's seed, and with it its exact appearance, as it was.
-function NEW(o){$N[104]++;return o}
+function NEW(o){$N[107]++;return o}
 function tubeOrg(name,sh,kind,p){
-  const L=sh.L*1000,o=Object.assign({name,sh,fn:tube,kind,seed:300+ORG.length-$N[104],vil:0,fA:0,fP:1,fN:2,axial:false,sero:true,tsm:400,tmp:700,tad:150},p);
+  const L=sh.L*1000,o=Object.assign({name,sh,fn:tube,kind,seed:300+ORG.length-$N[107],vil:0,fA:0,fP:1,fN:2,axial:false,sero:true,tsm:400,tmp:700,tad:150},p);
   if(o.fA){o.fN=Math.max(2,2*Math.round(L/o.fP/2));o.fP=L/o.fN}
   o.cP=L/Math.max(1,Math.round(L/3800));
   if(o.ext===undefined)o.ext=(o.tm+o.tsm+o.tmp+o.tad)/1000;
@@ -3085,7 +3203,7 @@ function tubeOrg(name,sh,kind,p){
   ORG.push(o);return o;
 }
 function buildCoronal(){
-  ORG=[];$N[104]=0;
+  ORG=[];$N[107]=0;
   const half=[[0,0],[38,5],[65,32],[77,78],[76,122],[70,158],[62,190],[54,212],[51,238],[53,266],
     [80,286],[135,296],[190,308],[226,336],[241,392],[249,470],[251,560],[262,640],[274,720],[280,790],
     [292,832],[300,884],[298,936],[284,968],[262,972],[244,940],[236,880],[232,802],
@@ -3197,10 +3315,29 @@ function buildCoronal(){
   both(s=>B('Carpal bones',EL(s*262,813,16,10,0,3),0.7,0));
   both(s=>{for(let i=0;i<4;i++)B('Metacarpal and phalanges',ST(sgn([[250+i*8.5,829],[248.5+i*10.5,890],[247+i*12,944]],s),3.6,3),1,0)});
   both(s=>B('Ilium',ST(sgn([[146,812],[132,848],[110,876]],s),[5,7,10],4),1.5,0.85));
-  both(s=>BL('Femur',mkShape(strokeP(sgn([[96,896],[110,904],[128,920],[128,952],[120,1050],[108,1160],[101,1215],[100,1232]],s),[21,13,15,15,13.5,14.5,26,33],0,true),8),5,0.3,875,1265));
-  both(s=>add('Knee joint cartilage',EL(s*99,1267,30,4.2,0,2),0,(x,y,px,d)=>{cartilage(x,y,px,-d*1000)}));
-  both(s=>BL('Tibia',mkShape(strokeP(sgn([[96,1298],[97.5,1378],[98,1458],[95,1540],[92,1622]],s),[29,17,13,13,17],0,true),7),4.5,0.1,1269,1639));   // (control points evenly spaced: a short last span made the outline fold on itself)
-  both(s=>BL('Fibula',ST(sgn([[131,1304],[124,1450],[113,1612]],s),[6,5.5,7],4),2,0,1298,1619));
+  // The knee, cut through both condyles of the femur. The shaft of each bone is the stroke it always was. Its end at the knee is an outline of its
+  // own (the two condyles with the notch between them; the plateau of the tibia with its eminence), and shaft and end are drawn as one bone: depth
+  // is reckoned inside the two together, so no line shows where they overlap. Round and between them, the joint (see kneeJoint).
+  both(s=>{
+    const fm=mkShape(strokeP(sgn([[96,896],[110,904],[128,920],[128,952],[120,1050],[108,1160],[101,1215],[100,1232]],s),[21,13,15,15,13.5,14.5,26,33],0,true),8);
+    const fc=SP(sgn([[79,1203],[73,1219],[68,1231],[65.8,1240],[66.2,1249],[66.9,1255.5],[69.5,1259.6],[74.5,1262.4],[81,1263.6],[87.5,1262.5],[91.8,1260],[94,1255.8],[95.3,1252],[97.2,1249.8],[99.5,1249],
+      [101.8,1249.8],[103.7,1252],[105,1255.8],[107.2,1260],[111.5,1262.4],[118,1263.5],[124.5,1262.4],[129.5,1259.6],[132.1,1255.5],[132.9,1249],[133.4,1240],[132,1231],[128,1219],[122,1203],[110,1197],[99.5,1195],[89,1197]],s),8);
+    const tb=mkShape(strokeP(sgn([[96,1298],[97.5,1378],[98,1458],[95,1540],[92,1622]],s),[29,17,13,13,17],0,true),7);   // (control points evenly spaced: a short last span made the outline fold on itself)
+    const tp=SP(sgn([[65.6,1269.1],[72,1268.2],[80,1268.5],[88,1268.2],[92.6,1267.4],[94.8,1264.6],[96.4,1263.2],[98,1264.2],[99.4,1265.2],[100.8,1264.4],[102.3,1263.6],[104,1265],
+      [106.2,1268.2],[111,1269],[118.5,1268.65],[126,1269],[132.2,1269.8],[133.6,1272.5],[132.8,1280],[130,1288],[127,1296],[125.6,1306],[124,1318],[112,1324],[97,1326],[82,1324],[70,1318],[67.6,1306],[66.4,1296],[65.2,1286],[64.6,1276],[64.8,1272]],s),8);
+    const K={s,fm,fc,tb,tp};
+    // inside the femur (mm): the shaft above the level where its end takes over, or the end; and the same for the tibia
+    K.dF=(X,Y)=>mx(mn(-sdf(fm,X,Y),1238-Y),-sdf(fc,X,Y));K.dT=(X,Y)=>mx(mn(-sdf(tb,X,Y),Y-1293),-sdf(tp,X,Y));
+    const kb=(sh,ct,red,y0,y1,fem)=>(x,y,px,d)=>{const X=x/1000,Y=y/1000;let dep=-d,cw=0,np=0;
+      if(fem?Y>1190:Y<1332){dep=fem?K.dF(X,Y):K.dT(X,Y);if(dep<=0)return false;   // (away from the knee the bone is its shaft alone)
+        if(dep<1.2){cw=kneeCart(K,X,Y,fem);np=fem?sstep(1241,1245,Y):sstep(1274,1270,Y)}}   // (cw: under articular cartilage; np: within the joint. Neither surface has a periosteum)
+      const u=(Y-y0)/(y1-y0),m=sstep(0.1,0.3,u)*sstep(0.9,0.7,u);
+      bone(x,y,px,dep+0.07*mx(cw,np),mix(mn(ct,1),ct,m),red,1-0.92*m,dep===-d?sh:null);if(cw>0.5&&gLab==='Cortical bone')gLab='Subchondral bone'};
+    add('Femur',fm,0,kb(fm,5,0.3,875,1265,true));NEW(add('Femur',fc,0,kb(fc,5,0.3,875,1265,true)));
+    add('Tibia',tb,0,kb(tb,4.5,0.1,1269,1639,false));NEW(add('Tibia',tp,0,kb(tp,4.5,0.1,1269,1639,false)));
+    BL('Fibula',ST(sgn([[131,1304],[124,1450],[113,1612]],s),[6,5.5,7],4),2,0,1298,1619);   // (after the tibia as it always was, and before the joint, whose lateral ligament ends on its head)
+    $N[107]--;   // (the lens of cartilage that stood for the joint is gone)
+    NEW(add('Knee joint',SP(sgn([[60,1234],[99.5,1232],[139,1234],[141.5,1263],[139,1302],[104,1305],[76,1318],[60,1316],[57.5,1272]],s),3),0,kneeJoint,{K}))});
   both(s=>B('Tarsal bones',EL(s*94,1672,22,26,0,3),1,0));
 
   // ---- abdomen ----
@@ -3446,7 +3583,7 @@ function spineTable(L){
   return {v,idx,c1:C1H,cs0:v[v.length-1].s0,at:ss=>v[idx[Math.max(0,Math.min(idx.length-1,(ss*2)|0))]]};
 }
 function buildSagittal(){
-  ORG=[];$N[104]=0;
+  ORG=[];$N[107]=0;
   const body=mkShape(crSpline([[5,0],[-25,4],[-55,18],[-78,40],[-91,68],[-96,92],[-92,108],[-104,128],[-116,145],[-108,153],[-98,155],
     [-102,165],[-98,173.5],[-100,182],[-93,192],[-94.5,205],[-86.5,219.5],[-72,222.5],[-60,223.5],[-54.5,229],[-52,239],[-50.3,250],[-49,262],[-48,290],[-50,312],
     [-62,335],[-80,385],[-88,440],[-90,500],[-93,560],[-98,640],[-100,700],[-98,780],[-92,840],[-90,880],
@@ -3562,7 +3699,7 @@ function buildSagittal(){
   gut.mrg=[air];air.mrg=[gut];gut.join=[airS];air.join=[gut.sh];gut.mrgR=air.mrgR=0;gut.mrgW=air.mrgW=0;gut.mrgB=air.mrgB=[-36000,180000,-8000,261000];
   // The turbinates stand in the nasal cavity, which is part of the lumen above: they go first, to be drawn in it.
   for(const g of [add('Inferior turbinate',EL(-67,142.5,15,2.4,0.03,2.5,true),0,turbinate),add('Middle turbinate',EL(-62,136.3,12,2,0.05,2.5,true),0,turbinate)]){ORG.splice(ORG.indexOf(g),1);ORG.unshift(g)}
-  $N[104]--;   // (the nasal cavity used to be a tube of its own here: keep the seeds of the tubes that follow as they were)
+  $N[107]--;   // (the nasal cavity used to be a tube of its own here: keep the seeds of the tubes that follow as they were)
   add('Frontal sinus',EL(-85,93,2.4,6.5,0.1,1),0.25,airSinus);
   NEW(add('Sphenoid sinus',EL(-21,118.5,6,3.4,0.1,1),0.25,airSinus));
 
@@ -3601,7 +3738,7 @@ function buildSagittal(){
   // Midline structures. Under the corpus callosum the septum pellucidum, seen flat, down to the fornix, which arches back over the thalamus and forward and
   // down in front of it to the mammillary body. Below the thalamus the hypothalamus, with the optic chiasm in front and the infundibulum beneath; behind
   // it the pineal gland and the posterior commissure. The aqueduct runs down through the midbrain to the tent of the fourth ventricle.
-  $N[104]--;   // (one organ that used to stand here, a slit of lateral ventricle, is gone: keep the seeds of the tubes that follow as they were)
+  $N[107]--;   // (one organ that used to stand here, a slit of lateral ventricle, is gone: keep the seeds of the tubes that follow as they were)
   const wmS=n=>(x,y,px)=>{whiteM(x,y,px);gLab=n},gmS=n=>(x,y,px)=>{cortexG(x,y,px,1200);if(gLab==='Cerebral cortex')gLab=n;else if(gLab==='Pyramidal neuron')gLab='Neuron'};
   add('Corpus callosum',ST([[-28,74],[-38,67],[-36,55],[-20,47],[4,44],[24,48],[34,58]],[2.2,3.2,3.5,3,3,3.5,5],2),0,(x,y,px)=>{whiteM(x,y,px);$N[5]+=0.2*(1+0.3*(vnoise(x/60,y/7,582)-0.5)*det(px,2,14));if(gLab==='White matter')gLab='Commissural fibres'});
   NEW(add('Fornix',ST([[27,59.5],[18,56],[4,53.6],[-8,56],[-12,66],[-10,78],[-4,92],[0,99.5]],[1.5,1.3,1.2,1.2,1.1,1,1,1],2),0,wmS('White matter')));
@@ -3791,7 +3928,7 @@ function buildSagittal(){
 
 // ===== the third slide: transverse sections of the brainstem and spinal cord, dorsal side up, mounted in rows from rostral to caudal =====
 function buildTransverse(){
-  ORG=[];$N[104]=0;
+  ORG=[];$N[107]=0;
   const both=f=>{f(1);f(-1)},more=[];
   const sec=(name,cx,cy,half,fn)=>{const sh=SP(mirrorHalf(half).map(p=>[cx+p[0],cy+p[1]]),3);more.push({sh});return add(name,sh,0,fn,{cx,cy,open:true})};
   const mid=sec('Midbrain · level of the superior colliculus',20,22,[[0,-12.4],[4.5,-13.2],[9,-11.2],[12.2,-7],[14.3,-2],[17,3],[16.6,8],[13,12],[7,12.6],[3,9.6],[0,9.1]],midbrainT);
@@ -3814,8 +3951,8 @@ function buildTransverse(){
 
 // ===== sampling: planes are built on first use =====
 const BUILD=[buildCoronal,buildSagittal,buildTransverse];
-let gPl=0;$N[105]=0;$N[106]=0;$N[107]=0;
-$N[108]=0;   // mm from the surface of the body at the point being drawn (negative inside)
+let gPl=0;$N[108]=0;$N[109]=0;$N[110]=0;
+$N[111]=0;   // mm from the surface of the body at the point being drawn (negative inside)
 const GL_R=247,GL_G=246,GL_B=249;
 const tc=[];let tcN=0;
 function plane(){return PL[gPl]||(PL[gPl]=BUILD[gPl]())}
@@ -3830,7 +3967,7 @@ function inAny(L,X,Y,d){const t=d<0?d:0;for(let k=0;k<L.length;k++){const j=L[k]
 function claims(u,X,Y){if(u.sex!==undefined&&u.sex!==gSex)return false;const d=sdf(u.sh,X,Y);return d<u.ext&&!(u.join&&d>-(u.jm||0)&&inAny(u.join,X,Y,d))}
 // app = index+1 of the appendage (a shape joined to the body outline) the point lies in, or 0
 function tissueAt(x,y,px,dB,app,P){
-  const X=x/1000,Y=y/1000,deep=dB<-1.2;$N[108]=dB;
+  const X=x/1000,Y=y/1000,deep=dB<-1.2;$N[111]=dB;
   for(let i=0;i<tcN;i++){const o=tc[i];if(((o.app|0)!==app&&!o.any)||(!deep&&!o.open))continue;   // (o.any: an organ that runs on from the body into a part joined to it)
     const d=sdf(o.sh,X,Y);if(d<o.ext){
       if(o.join&&d>-(o.jm||0)&&inAny(o.join,X,Y,d))continue;                         // in its own wall (or mucosal folds) but inside the lumen it opens into
@@ -3845,13 +3982,13 @@ function sample(x,y,px){
     const ds=sdf(a.sh,X,Y);if(ds<dB)dB=ds}
   for(let i=0;i<A.length;i++){const a=A[i];if((a.sex!==undefined&&a.sex!==gSex)||X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
     const ds=sdf(a.sh,X,Y);if(ds<dB){dB=ds;app=i+1}}
-  if(dB>=e){$N[105]=GL_R;$N[106]=GL_G;$N[107]=GL_B;return}
+  if(dB>=e){$N[108]=GL_R;$N[109]=GL_G;$N[110]=GL_B;return}
   tissueAt(x,y,px,dB<0?dB:0,app,P);
   if($N[4]<0)$N[4]=0;if($N[5]<0)$N[5]=0;
-  $N[105]=250*exp(-(0.65*$N[4]+0.045*$N[5]+0.06*$N[6]+$N[7]+0.10*$N[8]));
-  $N[106]=248*exp(-(0.70*$N[4]+0.85*$N[5]+0.82*$N[6]+$N[7]+0.35*$N[8]));
-  $N[107]=250*exp(-(0.29*$N[4]+0.47*$N[5]+0.70*$N[6]+$N[7]+0.85*$N[8]));
-  if(dB>-e){const c=0.5-dB/(2*e);$N[105]=GL_R+($N[105]-GL_R)*c;$N[106]=GL_G+($N[106]-GL_G)*c;$N[107]=GL_B+($N[107]-GL_B)*c}
+  $N[108]=250*exp(-(0.65*$N[4]+0.045*$N[5]+0.06*$N[6]+$N[7]+0.10*$N[8]));
+  $N[109]=248*exp(-(0.70*$N[4]+0.85*$N[5]+0.82*$N[6]+$N[7]+0.35*$N[8]));
+  $N[110]=250*exp(-(0.29*$N[4]+0.47*$N[5]+0.70*$N[6]+$N[7]+0.85*$N[8]));
+  if(dB>-e){const c=0.5-dB/(2*e);$N[108]=GL_R+($N[108]-GL_R)*c;$N[109]=GL_G+($N[109]-GL_G)*c;$N[110]=GL_B+($N[110]-GL_B)*c}
 }
 // render a square tile: world origin (um), pixel size (um), n pixels per side, RGBA out
 function renderTile(x0,y0,px,n,out){
@@ -3864,12 +4001,12 @@ function renderTile(x0,y0,px,n,out){
   const m=px*0.5;cull((x0-m)/1000,(y0-m)/1000,(x0+n*px+m)/1000,(y0+n*px+m)/1000);
   const ss=px>250?2:1;let k=0;
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){
-    if(ss===1){sample(x0+(i+0.5)*px,y0+(j+0.5)*px,px);out[k]=$N[105];out[k+1]=$N[106];out[k+2]=$N[107]}
-    else{let r=0,g=0,b=0;const q=px/ss;for(let b2=0;b2<ss;b2++)for(let a=0;a<ss;a++){sample(x0+i*px+(a+0.5)*q,y0+j*px+(b2+0.5)*q,q);r+=$N[105];g+=$N[106];b+=$N[107]}
+    if(ss===1){sample(x0+(i+0.5)*px,y0+(j+0.5)*px,px);out[k]=$N[108];out[k+1]=$N[109];out[k+2]=$N[110]}
+    else{let r=0,g=0,b=0;const q=px/ss;for(let b2=0;b2<ss;b2++)for(let a=0;a<ss;a++){sample(x0+i*px+(a+0.5)*q,y0+j*px+(b2+0.5)*q,q);r+=$N[108];g+=$N[109];b+=$N[110]}
       out[k]=r/(ss*ss);out[k+1]=g/(ss*ss);out[k+2]=b/(ss*ss)}
     out[k+3]=255;k+=4}
 }
-function identify(x,y,px){cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1);sample(x,y,px);return {organ:gOrg,part:gLab,rgb:[$N[105],$N[106],$N[107]]}}
+function identify(x,y,px){cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1);sample(x,y,px);return {organ:gOrg,part:gLab,rgb:[$N[108],$N[109],$N[110]]}}
 const API={renderTile,identify,
   setSex:function(v){gSex=v?1:0},
   setPlane:function(v){gPl=v===1?1:v===2?2:0},
@@ -4278,6 +4415,12 @@ const STOPS=[
  {t:'Peripheral nerve',s:'Wavy myelinated axons',x:66,y:1090,w:420},
  {t:'Cortical bone',s:'Osteons in the femur',x:130,y:1050,w:700},
  {t:'Bone marrow',s:'A megakaryocyte in a rib',x:143,y:410,w:150,find:'Megakaryocyte',r:0.5,step:9,px:2},
+ {t:'Knee joint',s:'Condyles of the femur on the plateau of the tibia: cartilage, menisci, cruciate and collateral ligaments',x:99.5,y:1262,w:76000},
+ {t:'Articular cartilage',s:'No perichondrium: flat cells at the surface, columns below, a tidemark, calcified cartilage on the bone',x:81,y:1264.75,w:3400},
+ {t:'Meniscus',s:'A wedge of fibrocartilage between the two cartilages, bound to the capsule at its rim',x:73,y:1265.3,w:9000},
+ {t:'Cruciate ligaments',s:'Dense regular connective tissue, crossing in the notch between the condyles',x:99.5,y:1258,w:17000},
+ {t:'Enthesis',s:'A ligament entering bone: fibrocartilage, a tidemark, calcified fibrocartilage',x:94.95,y:1253.15,w:900},
+ {t:'Synovial membrane',s:'Villi in a recess of the joint: plump lining cells on loose, fatty tissue',x:65.47,y:1254.28,w:2600},
  {t:'Midsagittal section',s:'Head and trunk, cut in the midline',home:1,pl:1},
  {t:'Pituitary gland',s:'Acidophils, basophils, chromophobes',x:-15.5,y:111.8,w:520,pl:1},
  {t:'Midline of the brain',s:'Corpus callosum, fornix, hypothalamus, aqueduct, fourth ventricle',x:10,y:92,w:120000,pl:1},

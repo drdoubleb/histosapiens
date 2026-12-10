@@ -2,7 +2,7 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes: a 1.75 m coronal section of the whole body, and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files: every pixel is computed in the browser at the moment you look at it. At 40× the coronal slide would be about 22 terapixels; the page is about 387 KB, or 143 KB compressed in transit.
+`index.html` is a virtual slide of a human body in two section planes: a 1.75 m coronal section of the whole body, and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files: every pixel is computed in the browser at the moment you look at it. At 40× the coronal slide would be about 22 terapixels; the page is about 402 KB, or 149 KB compressed in transit.
 
 It is a stylised teaching model, not a diagnostic reference.
 
@@ -23,7 +23,7 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 | Show or hide the panel | `H` | Menu |
 | Fullscreen | `F` | |
 
-The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 121 stops across both sections; a stop that needs the other section or the other sex switches for you.
+The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 127 stops across both sections; a stop that needs the other section or the other sex switches for you.
 
 ## What is in it
 
@@ -34,7 +34,7 @@ The bar at the bottom names the tissue under the cursor (on a phone, at the cent
 - **Abdomen:** esophagus and gastroesophageal junction, stomach opening into a duodenal loop around the head of the pancreas, liver, gallbladder, spleen, adrenals, kidneys with ureters running down to the bladder, small intestine, colon with the caecum, the ileum opening into it and the appendix, aorta and vena cava with the renal vessels and the iliac and femoral vessels.
 - **Pelvis (female):** uterus, fallopian tubes, ovaries.
 - **Pelvis (male):** prostate, testes, epididymis, scrotum.
-- **Body wall and limbs:** skin (thin skin with hair follicles, sebaceous glands opening into them by a short duct, and arrector pili muscles, the hairs long and close-set on the scalp and fine and sparse elsewhere, easing into the hairless thick skin of hand and foot with its Meissner and Pacinian corpuscles), subcutaneous fat, skeletal muscle, bone and marrow (long bones with a thick-walled shaft round a marrow cavity and thin-shelled, spongy ends), knee cartilage, sciatic nerves, inguinal lymph nodes.
+- **Body wall and limbs:** skin (thin skin with hair follicles, sebaceous glands opening into them by a short duct, and arrector pili muscles, the hairs long and close-set on the scalp and fine and sparse elsewhere, easing into the hairless thick skin of hand and foot with its Meissner and Pacinian corpuscles), subcutaneous fat, skeletal muscle, bone and marrow (long bones with a thick-walled shaft round a marrow cavity and thin-shelled, spongy ends), the knee joint (the two condyles of the femur on the plateau of the tibia, articular cartilage with its zones and tidemark, the menisci, the cruciate ligaments crossing in the notch, entheses, the collateral ligaments and capsule, and synovial membrane with villi in a recess beside each condyle), sciatic nerves, inguinal lymph nodes.
 
 **Midsagittal section**
 
@@ -89,6 +89,7 @@ Not yet built: heart valves in the sagittal section.
 | `src/05c_tissues_sagittal.js` | Spine and cord, pituitary, eye, tongue, teeth, breast, penis, seminal vesicle, cervix. |
 | `src/05e_tissues_ear.js` | The ear: auricle, canal and drum, middle ear, cochlea with the organ of Corti, vestibule, temporal bone. |
 | `src/05f_tissues_tongue.js` | The upper surface of the tongue: filiform, fungiform and circumvallate papillae, taste buds. |
+| `src/05g_tissues_joint.js` | The knee: articular cartilage, menisci, ligaments and their entheses, synovial membrane, capsule. |
 | `src/05d_tissues_transverse.js` | Brainstem and cord cut across: nuclei and tracts with soft edges, motor neurons, fibres cut across, nerve roots. |
 | `src/06_world.js` | The coronal body plan and the organ registry. |
 | `src/07_sagittal.js` | The midsagittal body plan. |
