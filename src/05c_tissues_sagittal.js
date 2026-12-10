@@ -34,13 +34,25 @@ function canal(x,y,px,s,n,o,cw){
 function spLerp(T,iv,s,key){ // a per-vertebra quantity read smoothly along the column: interpolated between the centres of neighbouring vertebrae
   const v=T.v[iv],j=s<v.sc?iv-1:iv+1;if(j<0||j>=T.v.length)return v[key];const u=T.v[j];return mix(v[key],u[key],(s-v.sc)/(u.sc-v.sc));
 }
+// The coccyx: four small segments fused into one tapering bone with a rounded tip, wrapped in the ligaments that run down to it from the sacrum.
+// sl: mm along it; hv: its length; n: mm behind the axis of the canal; cw: what is left of the canal's half-width.
+function coccyx(x,y,px,sl,hv,n,cw){
+  const t=sl/hv;let hw=mix(6.2,1.5,Math.pow(t,0.8)),jn=0;
+  for(let k=0;k<3;k++){const u=(t-(k===0?0.34:k===1?0.6:0.82))*hv;hw*=1-0.14*exp(-u*u/1.7);if(abs(u)<0.3)jn=1}   // a slight waist, and a remnant of the disc, where two segments met
+  const nc=-(cw+0.8+hw),rc=mn(1.5,hw),qx=abs(sl-hv/2)-(hv/2-rc),qy=abs(n-nc)-(hw-rc),dd=rc-hyp(mx(qx,0),mx(qy,0))-mn(mx(qx,qy),0);
+  if(dd>0){gOrg='Coccyx vertebral body';if(jn&&dd>0.5){cartilage(x,y,px,300);gLab='Fused disc remnant';return}bone(x,y,px,dd,0.5,0.7);return}
+  const back=n>nc?1:0,W=back?1.2+8.2*Math.pow(1-c01(sl/12),1.3):mix(1.6,1.2,sstep(0,6,sl));   // behind, the ligaments of the sacrum run on and thin out; in front they are thin throughout
+  if(-dd<W){gOrg='Vertebral column';gLab=back?'Posterior sacrococcygeal ligament':'Anterior sacrococcygeal ligament';fibro(x,y,px,0.78,447);return}
+  return false;
+}
 function spine(x,y,px,d,o){
   if(!curveAt(o.cv,x/1000,y/1000))return false;
   const s=cvS,n=cvN,T=o.tab;
   if(s<=0.02||s>=o.cv.L-0.02)return false;
-  const iv=T.idx[(s*2)|0],v=T.v[iv],cw=spLerp(T,iv,s,'cw'); // the canal widens and narrows gradually, not vertebra by vertebra
+  const iv=T.idx[(s*2)|0],v=T.v[iv],cw=spLerp(T,iv,s,'cw')*sstep(T.cs0+5,T.cs0-16,s); // the canal widens and narrows gradually, not vertebra by vertebra, and closes at the coccyx
   if(abs(n)<cw){canal(x,y,px,s,n,o,cw);return}
   const sl=s-v.s0,hv=v.h;
+  if(iv===T.v.length-1)return coccyx(x,y,px,sl,hv,n,cw);
   if(iv===0)return n<0?atlasFront(x,y,px,sl,-n-cw,hv):atlasBack(x,y,px,sl,n-cw,hv);
   if(n<0){const a=-n-cw;
     if(a<0.8){gOrg='Vertebral column';gLab='Posterior longitudinal ligament';fibro(x,y,px,0.8,441);return}
@@ -59,11 +71,12 @@ function spine(x,y,px,d,o){
       return}
     if(b<A+1.6){gOrg='Vertebral column';gLab='Anterior longitudinal ligament';fibro(x,y,px,0.82,443);return}
     return false}
-  const p=n-cw;
-  if(p<4.5){
-    if(sl>hv*0.12&&sl<hv*0.9&&v.sp>0){gOrg=v.name+' lamina';bone(x,y,px,mn(p,4.5-p)+0.05,0.6,0.85);return}
-    gOrg='Vertebral column';gLab='Ligamentum flavum';fibro(x,y,px,0.72,444);oY+=0.08;return}
-  const q=p-4.5,env=spLerp(T,iv,s,'spMax')*sstep(T.c1,T.c1+16,s); // how far back the ligaments between the spinous processes reach: smooth along the column, tapering towards the skull
+  const p=n-cw,lt=4.5*mix(1,0.3,sstep(T.cs0-20,T.cs0+2,s));   // the arches thin out towards the sacral hiatus
+  if(p<lt){
+    if(sl>hv*0.12&&sl<hv*0.9&&v.sp>0){gOrg=v.name+' lamina';bone(x,y,px,mn(p,lt-p)+0.05,0.6,0.85);return}
+    gOrg='Vertebral column';if(v.fused&&!v.sp){gLab='Posterior sacrococcygeal ligament';fibro(x,y,px,0.78,447);return}
+    gLab='Ligamentum flavum';fibro(x,y,px,0.72,444);oY+=0.08;return}
+  const q=p-lt,env=spLerp(T,iv,s,'spMax')*sstep(T.c1,T.c1+16,s); // how far back the ligaments between the spinous processes reach: smooth along the column, tapering towards the skull
   for(let k=iv;k>=iv-1&&k>=0;k--){const c=T.v[k];if(q>=c.sp)continue;
     const hs=c.st*0.5*(1-0.3*q/c.sp),ds=abs(s-c.s0-(c.h*0.55+q*c.sl)),dd=mn(hs-ds,c.sp-q);
     if(dd>0){gOrg=c.name+' spinous process';bone(x,y,px,dd+0.05,0.7,0.8);return}}
@@ -188,7 +201,9 @@ function breast(x,y,px){
         oH+=0.06+mix(0.4,mx(ringN(th,r,-r,-(R2-6.5),Math.max(6,Math.round(TAU*R2/6.5)),2.6,2.4,px,1.8,0.4,sd),ringN(th,r,-r,-(R2-1.6),Math.max(5,Math.round(TAU*R2/11)),1,3.2,px,2,0.2,sd+3)),det(px,1.5,5));return}}}
   // fat or collagen is decided once per fat cell, from where the cell's centre lies, so adipocytes meet the stroma whole
   if(!(kind===1&&lob>-40)){let fx=x,fy=y;if(px<30){fatSeed(x,y);fx=fcX;fy=fcY}
-    let isFat=vnoise(fx/2600,fy/2600,491)<=0.5;
+    // (two scales of noise on turned axes, so the sheets of stroma wander between the fat lobules with no straight edges)
+    const u=0.83*fx+0.56*fy,v=0.83*fy-0.56*fx;
+    let isFat=0.6*vnoise(u/2900,v/2900,491)+0.4*vnoise((0.45*u+0.89*v)/1250+31,(0.45*v-0.89*u)/1250+17,503)<=0.5;
     if(isFat&&kind===1)isFat=R*lobO(fx,fy)-hyp(Lx-x+fx,Ly-y+fy)<-115;
     if(isFat&&kind===2)isFat=hyp(Lx-x+fx,Ly-y+fy)>dRl+135;
     if(isFat){fatLob(x,y,px);return}}
@@ -310,26 +325,27 @@ function eye(x,y,px,d,o){
     return}
   gOrg='Eye';gLab='Vitreous body';oE+=0.03+0.02*vnoise(x/900,y/900,566);
 }
-function penisBody(x,y,px,a){ // inside the skin of the penis: coordinates along and across its axis
+function penisBody(x,y,px,a){ // inside the skin of the penis: coordinates along and across its axis. a.root: the part inside the body, where only the two corpora are drawn
   gOrg='Penis';
-  if(!curveAt(a.cv,x/1000,y/1000)){gLab='Loose connective tissue';fibro(x,y,px,0.4,571);return}
+  if(!curveAt(a.cv,x/1000,y/1000)){if(a.root)return false;gLab='Loose connective tissue';fibro(x,y,px,0.4,571);return}
   const c=a.cv,L=c.L;let s=cvS,n=cvN;
   if(s>L-3.5){const m=c.pts.length,ex=c.pts[m-2],ey=c.pts[m-1],ux=ex-c.pts[m-4],uy=ey-c.pts[m-3],ul=hyp(ux,uy),dx=x/1000-ex,dy=y/1000-ey,se=L+(dx*ux+dy*uy)/ul,w=sstep(L-3,L-1,se);
     s=mix(s,se,w);n=mix(n,(dx*uy-dy*ux)/ul,w)} // towards and past the end of the course, carry straight on
   const e=L-s; // mm short of the end of the course; the glans is roughly the last 19
   // The corpus cavernosum ends in a rounded tip buried in the glans. The corpus spongiosum flares out round it to become the glans, and the urethra
   // runs on through it, drifting towards the middle and widening into the fossa navicularis, where its lining turns squamous.
-  const dc=abs(n+3.6),qc=e>=20?dc/5.3:e>14?hyp(dc/5.3,(20-e)/6):9;
+  const dc=abs(n+3.6),qc=s<7?hyp(dc/5.3,(7-s)/6.6):e>=20?dc/5.3:e>14?hyp(dc/5.3,(20-e)/6):9;   // (rounded at its root as at its tip)
   if(qc<1){gOrg='Corpus cavernosum';if(qc>0.81){gLab='Tunica albuginea';fibro(x,y,px,0.9,573);return}cavernous(x,y,px,'Erectile tissue');return}
-  const fl=sstep(25,15,e+0.45*n-1),ws=3.4+36*fl*fl,dsp=abs(n-(5.6-4.1*sstep(21,5,e)));
+  const fl=sstep(25,15,e+0.45*n-1),ws=3.4+36*fl*fl,dsp=hyp(n-(5.6-4.1*sstep(21,5,e)),s<3.2?3.2-s:0);   // (at its root it rounds off into the bulb)
   if(dsp<ws){const gl=e<19||dsp>3.4;gOrg=gl?'Glans penis':'Corpus spongiosum';
-    const lum=0.62+0.22*sin(s*1.3)+0.25*sstep(14,6,e),ep=mix(0.07,0.3,sstep(13,9,e));
-    if(dsp<lum+ep+0.55){gOrg='Penile urethra';
+    const lum=mix(0.45,0.62+0.22*sin(s*1.3),sstep(9,18,s))+0.25*sstep(14,6,e),ep=mix(0.07,0.3,sstep(13,9,e)),lp=mix(0.2,0.55,sstep(9,18,s));   // (the lumen is narrow where it runs on from the bulb)
+    if(dsp<lum+ep+lp&&!(a.root&&s<9.6)){gOrg='Penile urethra';   // (in the root the urethra is drawn with the rest of its course through the bulb)
       if(dsp<lum){gLab='Lumen';return}
       if(dsp<lum+ep){gLab=e<11?'Stratified squamous epithelium':'Urethral epithelium';oE+=0.48;oH+=0.08;cellsN(x,y,px,8.5,0.85,2.5,1.75,0.4,574);return}
       gLab='Lamina propria';fibro(x,y,px,0.45,577);return}
     if(ws<5.5&&dsp>ws-0.4){gLab='Tunica albuginea';fibro(x,y,px,0.8,575);return}
     cavernous(x,y,px,gl?'Corpus spongiosum':'Erectile tissue');return}
+  if(a.root&&!(s>0.5&&(qc<1.16||dsp<ws+0.85*sstep(0.5,3.5,s))))return false;   // in the root the fascia is only a thin sheath round each corpus
   gLab="Buck's fascia";fibro(x,y,px,0.5,576);
 }
 function penisWall(x,y,px,dS,a){
@@ -344,7 +360,7 @@ function breastWall(x,y,px,dS,a){
   breast(x,y,px);
 }
 function sagWall(x,y,px,dB){
-  const X=x/1000,Y=y/1000;let ft=X>30?7000:6500;ft=mix(1700,ft,sstep(215,300,Y));if(Y>895)ft=5500;
+  const X=x/1000,Y=y/1000;let ft=mix(6500,7000,sstep(15,45,X));ft=mix(1700,ft,sstep(215,300,Y));ft=mix(ft,5500,sstep(870,920,Y));   // (no step where one region's fat meets the next)
   wallLayers(x,y,px,-dB*1000,X,Y,false,PL[1].body,2300,ft*(0.8+0.4*vnoise(x/30000,y/30000,541)));
 }
 function mucSquam(t,gm,px,x,y,tm){mucEso(t,gm,px,x,y,1e9)} // squamous mucosa without a muscularis mucosae

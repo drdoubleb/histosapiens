@@ -89,10 +89,10 @@ function boneM(x,y,px){ // lamellar bone matrix with osteocytes
   }
   oE+=E;oH+=H;
 }
-const MWH=0.7,MWE=0.3,MWR=0.24;   // cellular marrow before its cells can be told apart: the amounts that give their mean colour
+const MWH=0.545,MWE=0.38,MWR=0.14,MGE=0.34,MGH=0.1;   // cellular marrow before its cells can be told apart: the amounts that give their mean colour
 function marrow(x,y,px,red){
   gLab=red>0.5?'Haematopoietic marrow':'Fatty marrow';
-  const fE=0.03+0.03*red,fH=0.34*red,fR=0.19*red;   // the whole marrow at low power: the mean colour of its fat cells and its cells together
+  const fE=0.03+0.03*red,fH=0.326*red,fR=0.142*red;   // the whole marrow at low power: the mean colour of its fat cells and its cells together
   if(px>60){oE+=fE;oH+=fH;oR+=fR;return}
   voroB(x,y,78,0.9,36);const isFat=h2(vI,vJ,37)>red*0.62,b=vB,bnx=vNx,bny=vNy,fI=vI,fJ=vJ,fDx=vDx,fDy=vDy,fF=vF,d=det(px,6,60);
   // A megakaryocyte is whole wherever its own centre lies in cellular marrow, clear of bone: the fat cells around it give way, and no other cell overlaps it.
@@ -103,12 +103,12 @@ function marrow(x,y,px,red){
         if(r<21){gLab='Megakaryocyte';const c=aa(19-r,px);
           const a=hm*90,d1=hyp(mDx-5*cos(a),mDy-5*sin(a)),d2=hyp(mDx+4*cos(a+1),mDy+4*sin(a+1)),d3=hyp(mDx-3*cos(a+2.4),mDy+5*sin(a+2.4)),d4=hyp(mDx+1,mDy-1);
           const dm=mn(mn(d1,d2),mn(d3,d4));
-          oE+=mix(isFat?0.03:0.5,0.62*(0.94+0.12*vnoise(x/2.2,y/2.2,41))+0.3*line(19-r,0.5,px),c);oH+=c*2.1*aa(5.2-dm,px)*(0.75+0.5*vnoise(x*0.9,y*0.9,40))+(isFat?0:0.45*(1-c));return}}}}
+          oE+=mix(isFat?0.03:MGE,0.62*(0.94+0.12*vnoise(x/2.2,y/2.2,41))+0.3*line(19-r,0.5,px),c);oH+=c*2.1*aa(5.2-dm,px)*(0.75+0.5*vnoise(x*0.9,y*0.9,40))+(isFat?0:MGH*(1-c));return}}}}
   if(isFat&&b>0.9){let H=0;if(px<4){const ang=h2(fI,fJ,12)*TAU,da=abs(wrapA(atan2(fDy,fDx)-ang));H=1.9*aa((1-hyp((b-1.9)/1.5,da*fF/6.5))*1.5,px)*det(px,2,4)}   // the fat cell's own nucleus, flattened against its rim
     oE+=mix(fE,0.03,d);oH+=mix(fH,H,d);oR+=mix(fR,0,d);return}
   if(isFat){oE+=0.7;return}
   // cellular marrow
-  let E=0.5,H=0.45,R=0;   // the cells lie packed together and overlap in the thickness of the section: the ground between their nuclei is basophilic
+  let E=MGE,H=MGH,R=0;   // the loose ground between the cells
   if(px<8){
     voro(x,y,8.4,0.9,46);const t=h2(vI,vJ,47),t2=h2(vI,vJ,48),sDx=vDx,sDy=vDy,sF=vF;
     // Each cell is drawn only where the whole of it fits: clear of the fat cell next door and of a megakaryocyte.
@@ -116,23 +116,23 @@ function marrow(x,y,px,red){
     if(b<9){voro(x+bnx*(b+3),y+bny*(b+3),78,0.9,36);if(h2(vI,vJ,37)>red*0.62)room=b+bnx*sDx+bny*sDy}
     if(mk)room=mn(room,hyp(mDx-sDx,mDy-sDy)-20);
     if(t<0.13){if(room>3.7){R=aa(3.2-sF,px)*(1-0.4*aa(1.3-sF,px))*1.4;H*=1-aa(3.2-sF,px)}}          // a red cell
-    else if(t<0.5){if(room>3.5)H=mx(H,nucl(sDx,sDy,3.1,3.1,1,0,px,2.5,0))}                          // erythroid: small, dark, round
-    else if(t<0.92){if(room>4.4){const a=t2*TAU;H=mx(H,nucl(sDx,sDy,4,3.5,cos(a),sin(a),px,1.5,0.55));E=mix(0.5,0.58,aa(4.5-sF,px))}}  // myeloid, with a rim of cytoplasm
+    else if(t<0.5){if(room>4.2){const c=aa(4.1-sF,px);E=mix(E,0.46,c);H=mx(mix(H,0.36,c),nucl(sDx,sDy,3.1,3.1,1,0,px,2.5,0))}}   // erythroid: a small, dark, round nucleus in a thin rim of blue cytoplasm
+    else if(t<0.94){if(room>4.8){const a=t2*TAU,c=aa(4.7-sF,px);E=mix(E,0.62*(0.92+0.16*vnoise(x/1.4,y/1.4,49)*det(px,0.5,2)),c);H=mx(mix(H,0.1,c),nucl(sDx,sDy,4,3.5,cos(a),sin(a),px,1.5,0.55))}}  // myeloid: a larger nucleus in pink, granular cytoplasm
     const w=det(px,2.5,8);H=mix(MWH,H,w);R=mix(MWR,R,w);E=mix(MWE,E,w);
   }else{H=MWH;R=MWR;E=MWE}
   oE+=mix(fE,E,d);oH+=mix(fH,H,d);oR+=mix(fR,R,d);
 }
 function trabN(x,y){return abs(vnoise(x/820,y/820,30)-0.5+0.3*(vnoise(x/330,y/330,30)-0.5))}   // the field whose low values are trabecular bone
-function bone(x,y,px,dep,ct,red){
+function bone(x,y,px,dep,ct,red,tr){ // tr: how much spongy bone the marrow space holds (1, or less in the shaft of a long bone)
   if(dep<0.07){gLab='Periosteum';fibro(x,y,px,0.75,29);return}
   if(dep<ct){gLab='Cortical bone';boneM(x,y,px);return}
   // Trabecular bone in marrow. sh is the share of bone at this point: the pattern of the trabeculae at high power, their mean share from far off, and
   // between the two a pattern of rising contrast, so the bone neither vanishes nor appears from one zoom level to the next.
-  const n=trabN(x,y),tb=sstep(0.07,0.058,n),sh=mix(0.15+0.04*red,tb,detL(px,32,256));   // (the far-off share is what gives the mean colour, a little under the true share)
+  const k=tr===undefined?1:tr,n=trabN(x,y),tb=sstep(0.07*k,0.058*k,n),sh=mix((0.15+0.04*red)*k,tb,detL(px,32,256));   // (the far-off share is what gives the mean colour, a little under the true share)
   if(sh>=0.999){gLab='Trabecular bone';boneM(x,y,px);return}
   if(sh>0.001){const e0=oE,h0=oH,r0=oR;marrow(x,y,px,red);const me=oE-e0,mh=oH-h0,mr=oR-r0,lab=gLab;oE=e0;oH=h0;oR=r0;boneM(x,y,px);
     oE=e0+mix(me,oE-e0,sh);oH=h0+mix(mh,oH-h0,sh);oR=r0+mix(mr,oR-r0,sh);gLab=sh>0.5?'Trabecular bone':lab;return}
-  if(n<0.078&&px<4){gLab='Osteoblasts';oE+=0.5;cellsN(x,y,px,8,0.7,2.3,1.9,0.3,56);return}
+  if(n<0.07*k+0.008&&px<4){gLab='Osteoblasts';oE+=0.5;cellsN(x,y,px,8,0.7,2.3,1.9,0.3,56);return}
   marrow(x,y,px,red);
 }
 function cartilage(x,y,px,dep){ // dep = um below the perichondrium
@@ -178,13 +178,13 @@ function regionFat(X,Y){
   if(ax>225&&Y>790&&Y<990)t=mix(t,1900,sstep(790,840,Y));
   return t;
 }
-function skin(x,y,px,dep,X,Y,acral,sh){
+function skin(x,y,px,dep,X,Y,acral,sh){ // acral: 0 for thin skin, 1 for the thick skin of palm and sole, or a value between where one eases into the other
   gOrg='Skin';
-  const sc=acral?320:15,ep=acral?185:62;
+  const aw=+acral,sc=mix(15,320,aw),ep=mix(62,185,aw);acral=aw>0.5;
   if(px>35){const a=bandC(dep,0,sc,px),b=bandC(dep,sc,sc+ep*1.3,px),r=mx(0,1-a-b);
     oE+=a*0.45+b*0.62+r*0.71;oH+=b*0.5+r*0.035;gLab=dep<sc+ep*1.3?'Epidermis':'Dermis';return}
   const s=sarc(sh||S.body,X,Y)*1000,lam=acral?210:105;
-  const j=sc+ep*(1+0.5*sin(TAU*s/lam+4*vnoise(s/900,3,211)))+(acral?55:0);
+  const j=sc+ep*(1+0.5*sin(TAU*s/lam+4*vnoise(s/900,3,211)))+55*aw;
   if(dep<sc){gLab='Stratum corneum';
     if(acral){oE+=0.6+0.12*sin(dep*TAU/8+0.8*sin(s/31))*det(px,1,6)}
     else{const t=dep+2.2*sin(s/7.5)+1.3*sin(s/3.1+dep*0.8),l=abs(sin(t*PI/3.7));oE+=mix(0.3,0.03+0.6*sstep(0.72,0.95,l),det(px,0.6,3))}
@@ -208,8 +208,9 @@ function skin(x,y,px,dep,X,Y,acral,sh){
   gLab=dd<140?'Papillary dermis':'Reticular dermis';fibro(x,y,px,mix(0.46,0.74,sstep(50,260,dd)),219);
 }
 function bodyWall(x,y,px,dB){
-  const X=x/1000,Y=y/1000,ax=abs(X),acral=Y>1705||(ax>236&&Y>850&&Y<990);
-  wallLayers(x,y,px,-dB*1000,X,Y,acral,S.body,acral?3300:2300,regionFat(X,Y)*(0.8+0.4*vnoise(x/30000,y/30000,201)));
+  // thin skin eases into the thick skin of the hand and of the foot over a few centimetres, with no step in any layer
+  const X=x/1000,Y=y/1000,ax=abs(X),acral=mx(sstep(1690,1720,Y),ax>236&&Y<990?sstep(836,866,Y):0);
+  wallLayers(x,y,px,-dB*1000,X,Y,acral,S.body,mix(2300,3300,acral),regionFat(X,Y)*(0.8+0.4*vnoise(x/30000,y/30000,201)));
 }
 function wallLayers(x,y,px,dep,X,Y,acral,sh,sk,ft){ // dermis | subcutis | fascia | muscle; at both edges of the subcutis each fat cell is kept or dropped whole
   const jz=sk+260*(vnoise(x/900,y/900,203)-0.5);
