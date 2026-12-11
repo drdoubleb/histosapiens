@@ -102,7 +102,7 @@ function buildCoronal(){
   V('Pulmonary vein',[[-52,424],[-42,425],[-30,427]],[3.5,4,4.5],400,false);   // the right pulmonary veins reach the left atrium behind the right atrium
   // hilar lymph nodes, with carbon in their sinuses
   const hilar=(x,y,px,d,o)=>{lymphNode(x,y,px,d,o);const md=gLab==='Medullary sinus'||gLab==='Medullary cord';if(md||gLab==='Paracortex'){
-    const k=sstep(md?0.5:0.66,md?0.62:0.76,vnoise(x/90,y/90,621));if(k>0)oK+=k*2.4*sstep(0.42,0.62,vnoise(x/3.4,y/3.4,622))}};
+    const k=sstep(md?0.47:0.6,md?0.58:0.69,0.6*vnoise((x+30*sin(y/140))/90,(y+30*sin(x/155+1))/90,621)+0.4*vnoise((x+y)/127,(x-y)/127,623));if(k>0)oK+=k*2.4*sstep(0.42,0.62,vnoise(x/3.4,y/3.4,622))}};   // (the patches of carbon are bent out of the squareness of the noise they are cut from)
   NEW(add('Hilar lymph node',EL(-46.5,393,2.6,3.2,0.2,2),0,hilar));NEW(add('Hilar lymph node',EL(55.5,392.5,2.6,3.2,-0.2,2),0,hilar));
 
   // ---- lungs, diaphragm ----
@@ -229,8 +229,9 @@ function buildCoronal(){
   ao.join=[lra.sh,rra.sh,iaL.sh,iaR.sh];for(const a of [lra,rra,iaL,iaR])a.join=[ao.sh];
   ivc.join=[lrv.sh,rrv.sh,ivL.sh,ivR.sh];for(const v of [lrv,rrv,ivL,ivR])v.join=[ivc.sh];
   kR.under=[urR,rra,rrv];kL.under=[urL,lra,lrv];
-  both(s=>add('Axillary lymph node',EL(s*152,399,6.5,4.2,s*-0.5,3),0,lymphNode));
-  both(s=>add('Inguinal lymph node',EL(s*38,918,6,4,0,3),0,lymphNode));   // medial to the femoral vein
+  // (hil: where a node's hilum is, mm, and the direction inwards from it: here the lower end of the short axis)
+  both(s=>add('Axillary lymph node',EL(s*152,399,6.5,4.2,s*-0.5,3),0,lymphNode,{hil:[s*(152+4.2*sin(0.5)),399+4.2*cos(0.5),-s*sin(0.5),-cos(0.5)]}));
+  both(s=>add('Inguinal lymph node',EL(s*38,918,6,4,0,3),0,lymphNode,{hil:[s*38,922,0,-1]}));   // medial to the femoral vein
 
   both(s=>add('Sciatic nerve',ST(sgn([[68,965],[66,1090],[68,1195]],s),3.2,2),0,nerve));
   both(s=>add('Parotid gland',EL(s*48,178,7,15,s*0.1,2),0,parotid));
