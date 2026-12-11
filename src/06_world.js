@@ -93,12 +93,16 @@ function buildCoronal(){
   const svc=V('Superior vena cava',[[-19.5,318],[-19.5,360],[-20,395],[-21,416]],6.2,600,false);
   const rpa=V('Right pulmonary artery',[[18,397],[2,398],[-14,399],[-28,400],[-37,402],[-47,406]],[6.5,6,5.5,5.5,5,4.5],800,true);
   const lpv=V('Pulmonary vein',[[72,413],[60,417],[47,422]],[3.5,4,4.5],400,false);
-  const cLV=add('Left ventricle',EL(46,478,20,37,-0.4,2),0.05,chamber),cRV=add('Right ventricle',EL(-14,484,16,31,0.15,2),0.05,chamber);
+  const cLV=add('Left ventricle',EL(46,478,20,37,-0.4,2,true),0.31,chamber,{pk:true}),cRV=add('Right ventricle',EL(-14,484,16,31,0.15,2,true),0.31,chamber,{pk:true});   // (pk: Purkinje fibres under the endocardium)
   const cRA=add('Right atrium',EL(-22,426,12,15,0,2),0.05,chamber),cLA=add('Left atrium',EL(39.5,423,11.5,10,0,2),0.05,chamber);
   const avR=NEW(add('Right ventricle',ST([[-21,437],[-16.5,456]],6,2),0.05,chamber)),avL=NEW(add('Left ventricle',ST([[43,431],[44,452]],5.5,2),0.05,chamber));   // the atrioventricular orifices
   avR.join=[cRA.sh,cRV.sh];avL.join=[cLA.sh,cLV.sh];cRA.join=[avR.sh];cRV.join=[avR.sh];cLA.join=[avL.sh];cLV.join=[avL.sh];
   pt.join=[cRV.sh,rpa.sh,avR.sh];rpa.join=[pt.sh];aoT.join=[cLV.sh,avL.sh];svc.join=[cRA.sh];lpv.join=[cLA.sh];
-  add('Heart',SP([[-6,392],[18,388],[42,398],[62,420],[77,455],[84,492],[80,520],[63,533],[30,537],[-5,534],[-29,521],[-39,492],[-38,452],[-30,416]],4),0,heart);
+  // The coronary vessels, cut across where they run round the heart in the grooves between atria and ventricles, in fat: on the right the right
+  // coronary artery with the small cardiac vein, on the left the circumflex artery with the great cardiac vein.
+  NEW(add('Right coronary artery',EL(-34.66,446.56,1.55,1.4,0.3,2,true),0.38,vessel,{w:380,art:true,xs:true}));NEW(add('Small cardiac vein',EL(-35.93,449.96,0.85,1,0.2,2,true),0.15,vessel,{w:150,art:false,xs:true}));
+  NEW(add('Circumflex artery',EL(69.3,441,1.45,1.6,-0.3,2,true),0.38,vessel,{w:380,art:true,xs:true}));NEW(add('Great cardiac vein',EL(71.05,444.85,1.5,1.75,0.4,2,true),0.18,vessel,{w:180,art:false,xs:true}));
+  add('Heart',SP([[-6,392],[18,388],[42,398],[62,420],[77,455],[84,492],[80,520],[63,533],[30,537],[-5,534],[-29,521],[-39,492],[-38,452],[-30,416]],4),0,heart,{grv:[[-37.6,447.75,4800,5],[72.5,441.9,4800,5.5]]});
   V('Pulmonary vein',[[-52,424],[-42,425],[-30,427]],[3.5,4,4.5],400,false);   // the right pulmonary veins reach the left atrium behind the right atrium
   // hilar lymph nodes, with carbon in their sinuses
   const hilar=(x,y,px,d,o)=>{lymphNode(x,y,px,d,o);const md=gLab==='Medullary sinus'||gLab==='Medullary cord';if(md||gLab==='Paracortex'){
