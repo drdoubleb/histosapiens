@@ -392,8 +392,11 @@ function skin(x,y,px,dep,X,Y,acral,sh,lim){ // acral: 0 for thin skin, 1 for the
     const fd=sstep(36,56,px);   // between 36 and 56 um a pixel the follicles fade into the dermis, which takes up their share of the colour
     if(px<56){const s=sarc(sh||S.body,X,Y)*1000;if(hairUnit(x,y,px,s,dep,sc+ep*(1+0.5*sin(TAU*s/105+4*vnoise(s/900,3,211))),lim||1e9,scalp,fd))return}
     if(hl>=650&&dep<hl){hf=fd*(scalp?HFS:HFB);hg=fd*(scalp?HGS:HGB)}}
-  if(px>35){const a=bandC(dep,0,sc,px),b=bandC(dep,sc,sc+ep*1.3,px),r=mx(0,1-a-b);
-    oE+=a*0.45+b*0.62+r*(0.71+hf*(HFE-0.71)+hg*(SGE-0.71));oH+=b*0.5+r*(0.035+hf*(HFH-0.035)+hg*(SGH-0.035));oY+=r*hf*hfY;gLab=dep<sc+ep*1.3?'Epidermis':'Dermis';return}
+  // From far off the skin is bands, each by the share of the pixel it covers. That begins where the epidermis is a pixel or two thick and its ridges
+  // can no longer be drawn without breaking up: 24 um a pixel in thin skin, 35 in thick.
+  if(px>mix(24,35,aw)){const a=bandC(dep,0,sc,px),b=bandC(dep,sc,sc+ep*1.3,px),r=mx(0,1-a-b),
+      dE=0.96*mix(0.46,0.74,sstep(50-px*0.5,260+px*0.5,dep-sc-ep-55*aw));   // the dermis: paler under the epidermis, as it is from nearer (the same profile, spread over the pixel; 0.96: its texture's mean)
+    oE+=a*0.45+b*0.62+r*(dE+hf*(HFE-dE)+hg*(SGE-dE));oH+=b*0.5+r*(0.035+hf*(HFH-0.035)+hg*(SGH-0.035));oY+=r*hf*hfY;gLab=dep<sc+ep*1.3?'Epidermis':'Dermis';return}
   const s=sarc(sh||S.body,X,Y)*1000,lam=acral?210:105;
   const j=sc+ep*(1+0.5*sin(TAU*s/lam+4*vnoise(s/900,3,211)))+55*aw;
   if(dep<sc){gLab='Stratum corneum';
