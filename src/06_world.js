@@ -218,14 +218,22 @@ function buildCoronal(){
   const lrv=V('Renal vein',[[58,744],[34,745],[8,745],[-10,746]],[3.6,3.8,4,4.2],400,false);
   const lra=V('Renal artery',[[14,739],[38,738],[59,736]],2.6,600,true);
   const iaN=seg('Common iliac artery','External iliac artery','Femoral artery'),ivN=seg('Common iliac vein','External iliac vein','Femoral vein');
-  const iaL=V('Iliac artery',[[9,794],[27,821],[45,848],[55,876],[58,903],[57,960],[57,1040],[58,1108]],[5.8,5.2,4.6,4.2,4,3.8,3.4,2.6],800,true,{nameAt:iaN});
-  const iaR=V('Iliac artery',[[6,794],[-13,820],[-36,845],[-52,874],[-58,903],[-57,960],[-57,1040],[-58,1108]],[5.8,5.2,4.6,4.2,4,3.8,3.4,2.6],800,true,{nameAt:iaN});
+  const iaE=(X,Y)=>sstep(862,822,Y);   // the common iliac artery is elastic like the aorta; by the external iliac the wall is muscular
+  const iaL=V('Iliac artery',[[9,794],[27,821],[45,848],[55,876],[58,903],[57,960],[57,1040],[58,1108]],[5.8,5.2,4.6,4.2,4,3.8,3.4,2.6],800,true,{nameAt:iaN,elAt:iaE});
+  const iaR=V('Iliac artery',[[6,794],[-13,820],[-36,845],[-52,874],[-58,903],[-57,960],[-57,1040],[-58,1108]],[5.8,5.2,4.6,4.2,4,3.8,3.4,2.6],800,true,{nameAt:iaN,elAt:iaE});
   const ao=add('Abdominal aorta',ST([[8,552],[9,650],[8,792]],8.5,3,true),1.5,vessel,{w:1500,art:true});
   const ivc=add('Inferior vena cava',ST([[-15,548],[-14,650],[-13,792]],9.5,2,true),0.6,vessel,{w:600,art:false});
   const rrv=V('Renal vein',[[-18,756],[-40,755],[-57,756]],4,400,false);
   const rra=V('Renal artery',[[4,750],[-28,750],[-58,750]],2.6,600,true);
   const ivL=V('Iliac vein',[[-12,796],[6,813],[27,833],[41,857],[49,882],[50,904],[49,960],[49,1040],[53,1106]],[7,6.5,6,5.5,5,4.8,4.4,4,3],400,false,{nameAt:ivN});
   const ivR=V('Iliac vein',[[-15,796],[-30,829],[-44,856],[-51,882],[-50,904],[-49,960],[-49,1040],[-53,1106]],[7,6.5,6,5.5,5,4.8,4.4,3.8,3],400,false,{nameAt:ivN});
+  // The iliac and femoral veins run beside their arteries and partly behind them: each keeps a wall of its own along its artery.
+  ivL.over=iaL;ivR.over=iaR;
+  // Valves of the femoral veins: a point of the lumen at each one's level (mm), and which way the heart lies. The lumen's axis and half-width there are measured.
+  const vv=(o,L)=>{o.valves=L.map(([X,Y,dx,dy])=>{const l=hyp(dx,dy),ux=dx/l,uy=dy/l,A=o.over;let t0=1e9,t1=-1e9;
+    for(let t=-9;t<=9;t+=0.01){const qx=X-uy*t,qy=Y+ux*t;if(sdf(o.sh,qx,qy)<0&&(!A||sdf(A.sh,qx,qy)*1000-A.w>o.w)){if(t<t0)t0=t;if(t>t1)t1=t}}
+    const m=(t0+t1)/2;return [X-uy*m,Y+ux*m,ux,uy,(t1-t0)*500]})};
+  vv(ivL,[[48.5,940,1,-56],[48.4,1010,0,-1],[50.6,1080,-4,-66]]);vv(ivR,[[-48.5,940,-1,-56],[-48.4,1010,0,-1],[-50.6,1080,4,-66]]);
   ao.join=[lra.sh,rra.sh,iaL.sh,iaR.sh];for(const a of [lra,rra,iaL,iaR])a.join=[ao.sh];
   ivc.join=[lrv.sh,rrv.sh,ivL.sh,ivR.sh];for(const v of [lrv,rrv,ivL,ivR])v.join=[ivc.sh];
   kR.under=[urR,rra,rrv];kL.under=[urL,lra,lrv];
@@ -256,7 +264,7 @@ function buildCoronal(){
   const band=(n,pts,R,a)=>NEW(add(n,ST(pts,R,1,true),0,(x,y,px,d,o)=>{gLab=a<0.5?'Loose connective tissue':'Dense connective tissue';fibroD(x,y,px,a,o,-d*1000)}));
   both(s=>{
     V('Vertebral artery',sgn([[26.8,190.2],[27.7,185.2],[31.3,180],[33.3,175.2]],s),1.6,420,true);                    // from the transverse process of the axis to that of the atlas
-    NEW(add('Vertebral artery',EL(s*10.7,162.8,1.25,1.6,0,2,true),0.35,vessel,{w:350,art:true}));                       // and again inside the dura, beside the medulla
+    NEW(add('Vertebral artery',EL(s*10.7,162.8,1.25,1.6,0,2,true),0.35,vessel,{w:350,art:true,xs:true}));                       // and again inside the dura, beside the medulla
     for(const r of [[[7,169.55],[7.9,170.4],[9.6,172],[11.4,174],[12.3,175]],[[6.35,180.15],[7.2,181.2],[9,183.4],[10.9,186],[11.7,187.1]]])   // rootlets of the first and second cervical nerves, crossing the fluid
       NEW(add('Spinal nerve rootlets',ST(sgn(r.slice(1,4),s),0.32,1),0,(x,y,px,d,o)=>{gLab='Nerve root';if(curveAt(o.cv,x/1000,y/1000))axons(cvS*1000,cvN*1000,px);else axons(y,x,px)},
         {cv:mkCurve(crSpline(sgn(r,s),false,0.4),1.2,0.12)}));   // (its fibres follow its course, which is run on a little past both ends)
