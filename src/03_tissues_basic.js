@@ -8,22 +8,51 @@ function fibro(x,y,px,amt,seed){ // irregular collagenous stroma, one continuous
   }
   oE+=E;oH+=H;
 }
-function fat(x,y,px,lim){ // lim: distance to something the fat cells must mould to (a septum), if any
-  let m=0.075,H=0.012;
-  if(px<30){if(x!==fcPX||y!==fcPY)fatSeed(x,y);const d=det(px,5,30),b=lim<fcB?lim:fcB;
-    m=mix(m,line(b,0.85,px),d);
-    if(px<4){const ang=h2(fcI,fcJ,12)*TAU,da=abs(wrapA(atan2(fcDy,fcDx)-ang));
-      H=1.9*aa((1-hyp((b-1.9)/1.5,da*fcF/6.5))*1.5,px)*det(px,2,4)}
-  }
-  oE+=0.03+0.8*m;oH+=H;
+// Fat: cells of a tessellation, their corners rounded (fatSeed), each empty but for its membrane and a nucleus flattened against it. Where three
+// cells meet, the corners leave a little loose connective tissue between them.
+// A pixel's share of membrane (cm), of that tissue (cs) and of the empty inside is combined by the light each lets through, not by their stain
+// (k: as in the marrow). An edge is softened over a pixel's width, but over no more than 12 um; from 10 um per pixel what is left of the difference
+// between this point and fat as a whole is taken through light (FATA: how much is left at each pixel size, measured). From 30 um per pixel a
+// pixel is a third of a cell wide or more and shows no outline, only a little more membrane or a little less: fat is then one tone, the stain that lets
+// through the mean light of the detail (FATE, FATH; measured at 0.5 and 1 um per pixel), with a grain as strong as the high-power picture has
+// when it is reduced (measured), which is all but gone by 250 um per pixel.
+const FATE=0.0597,FATH=0.0072,FATSE=0.32,FATSH=0.04,FATNH=0.006;
+function FATA(px){const t=(px-8)/13.5;return 1/sqrt(1+t*t)}
+function fat(x,y,px,lim,bare){ // lim: distance to something the fat cells must mould to (a septum), if any. bare: see fatIn
+  if(px>=30){let E=FATE;
+    if(px<250){const r=64/px;E-=Math.log(1+(h2(floor(x/px),floor(y/px),14)-0.5)*0.0456*r*sqrt(sqrt(r)))/0.85}   // (0.0456: a spread of 3.1 in 234.5 of green, at 64 um per pixel)
+    oE+=E;oH+=FATH;return}
+  {const sf=bare?10:5;if(x!==fcPX||y!==fcPY||fcS!==sf)fatSeed(x,y,sf)}   // (what was found for this point is kept, if it was found with the same rounding)
+  const pw=px<12?px:12,cut=lim<fcD,d=cut?lim:fcD,cm=line(d-0.425,0.425,pw),cs=cut?0:aa(-d,pw),ci=1-cm-cs;   // (the membrane is the outermost 0.85 um of the cell)
+  let H=FATNH*(1-det(px,2,4)),k=1;
+  if(px<4&&ci>0){const ang=h2(fcI,fcJ,12)*TAU,da=abs(wrapA(atan2(fcDy,fcDx)-ang));
+    H+=ci*1.9*aa((1-hyp((d-1.9)/1.5,da*fcF/6.5))*1.5,px)*det(px,2,4)}
+  if(bare){oE+=0.03*(1-cs)+0.8*cm;oH+=H-FATNH*(1-det(px,2,4))*cs;return cs}
+  if(ci<1){const ds=0.85*(FATSE-0.03)+0.7*FATSH,den=cm*0.68+cs*ds;if(den>1e-5)k=-Math.log(ci+cm*0.5066+cs*exp(-ds))/den}
+  let E=0.03+k*(cm*0.8+cs*(FATSE-0.03));H+=k*cs*FATSH;
+  if(px>10){const a=FATA(px),D=0.85*(E-FATE)+0.7*(H-FATH),s=abs(D)<1e-4?a:-Math.log(1-a*(1-exp(-D)))/D;E=FATE+s*(E-FATE);H=FATH+s*(H-FATH)}
+  oE+=E;oH+=H;
 }
-// adipose lobules with fibrous septa and the odd vessel
-function fatLob(x,y,px){ // fat in lobules; each adipocyte beside a septum ends at it with its own membrane instead of being crossed by it
-  gLab='Adipose tissue';let lim=1e9;
-  if(px<140){voroB(x,y,2300,0.85,13);
-    if(px<40){if(vB<11){gLab='Fibrous septum';septum(x,y,px,vB,vNx,vNy,0.7,11);return}lim=vB-11}
-    else oE+=0.5*line(vB,11,px)*det(px,30,140)}
-  fat(x,y,px,lim);
+// A fat cell lying singly, or a few together, in another tissue (a rounder one: see fatSeed). Only the cell is drawn here; the tissue it lies
+// in (drawn by rest) shows in the space its rounded corners leave, so no outline of its patch is left.
+function fatIn(x,y,px,lab,rest){const e0=oE,h0=oH,r0=oR,k0=oK,y0=oY,cs=fat(x,y,px,undefined,true);
+  if(cs<=0){gLab=lab;return}
+  const fe=oE-e0,fh=oH-h0;oE=e0;oH=h0;rest(x,y,px);oE=e0+fe+cs*(oE-e0);oH=h0+fh+cs*(oH-h0);oR=r0+cs*(oR-r0);oK=k0+cs*(oK-k0);oY=y0+cs*(oY-y0);if(cs<0.5)gLab=lab}
+// Adipose tissue: fat in lobules between thin fibrous septa. Each fat cell beside a septum ends at it with its own membrane instead of being
+// crossed by it. From 16 um per pixel a septum is no wider than a pixel or two and is drawn by the share of the pixel it covers (as light, as
+// above); from 250 um per pixel the lobules themselves are only a few pixels wide, and the septa's share of the tissue (1.88%, measured) is in the tone.
+function lobMix(c,sE,sH,e0,h0){ // lay a septum of tone (sE,sH) over the share c of a pixel whose fat was added after (e0,h0)
+  const fE=oE-e0,fH=oH-h0,D=0.85*(sE-fE)+0.7*(sH-fH),s=abs(D)<1e-4?c:-Math.log(1-c*(1-exp(-D)))/D;oE=e0+fE+s*(sE-fE);oH=h0+fH+s*(sH-fH)}
+const FLD=0.85*(0.7-FATE)+0.7*(0.035-FATH),FLS=-Math.log(1-0.0188*(1-exp(-FLD)))/FLD,FLE=FATE+FLS*(0.7-FATE),FLH=FATH+FLS*(0.035-FATH);   // fat with its septa, from far off
+function fatLob(x,y,px){
+  gLab='Adipose tissue';
+  if(px>=250){oE+=FLE;oH+=FLH;return}
+  voroB(x,y,2300,0.85,13);const sb=vB;
+  if(px<16){if(sb<11){gLab='Fibrous septum';septum(x,y,px,sb,vNx,vNy,0.7,11);return}fat(x,y,px,sb-11);return}
+  const c=line(sb,11,px);
+  if(c>=1){gLab='Fibrous septum';septum(x,y,px,sb,vNx,vNy,0.7,11);return}
+  const e0=oE,h0=oH;fat(x,y,px,sb-11);
+  if(c>0){lobMix(c,0.7,0.035,e0,h0);if(c>0.5)gLab='Fibrous septum'}
 }
 function smusL(u,v,px,lam){ // smooth muscle, cells running along u. lam: spacing of elastic lamellae in v, which the nuclei keep clear of; without it the cells undulate gently
   if(!lam)v+=5*sin(u/41+2.2*vnoise(u/190,v/70,50));

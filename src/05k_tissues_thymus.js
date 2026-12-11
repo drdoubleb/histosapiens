@@ -7,7 +7,7 @@
 // centre lies, so an island's edge is ragged cell by cell and no cell is cut by it. The fat cells mould to the islands.
 // From far off: THF is the mean of the whole organ, THC and THM the means of rim and core (E, H, R, measured from the detail; the R stands for
 // what dark nuclei on a pale ground do to a mean colour, which no mixture of the two stains alone gives).
-const THI=900,THJ=0.8,THF=[0.064,0.033,0.028],THC=[0.23,0.417,0.127],THM=[0.481,0.252,0.073],THH=[0.893,0.073,0.02];   // (THH: a Hassall's corpuscle)
+const THI=900,THJ=0.8,THF=[0.082,0.036,0.021],THC=[0.23,0.417,0.127],THM=[0.481,0.252,0.073],THH=[0.893,0.073,0.02];   // (THH: a Hassall's corpuscle)
 let thF=-1e9,thKI=1e9,thKJ=1e9,thOn=0,thCx=0,thCy=0,thA=0,thB=0,thCa=1,thSa=0,thZ=0,thSh=null,thAx=0;
 function thIsle(x,y){ // the island at (x,y): thF is um inside its outline (negative outside it; -1e9 where the lattice cell holds none)
   voro(x,y,THI,THJ,980);const i=vI,j=vJ;
@@ -70,10 +70,12 @@ function thymus(x,y,px,d,o){
     if(isl>=1){oE+=mix(THF[0],fE,far);oH+=mix(THF[1],fH,far);oR+=mix(THF[2],fR,far);gLab=far<0.5?'Thymus':lab;return}}
   // fat, in lobules between thin septa; the fat cells mould to the islands
   let lim=f>-1e8?-f-3:1e9;gLab='Adipose tissue';
-  if(px<140){voroB(x,y,2100,0.85,998);
-    if(px<40){if(vB<8&&lim>14&&dep>60){gLab='Septum';septum(x,y,px,vB,vNx,vNy,0.7,8)}else{if(vB-8<lim&&dep>60)lim=vB-8;fat(x,y,px,lim)}}
-    else{oE+=0.5*line(vB,8,px)*det(px,30,140);fat(x,y,px,lim)}}
-  else fat(x,y,px,lim);
+  // (the septa as in adipose tissue elsewhere: drawn whole to 16 um per pixel, then by the share of the pixel they cover)
+  {voroB(x,y,2100,0.85,998);const sb=vB,ok=lim>14&&dep>60;
+    if(px<16){if(sb<8&&ok){gLab='Septum';septum(x,y,px,sb,vNx,vNy,0.7,8)}else{if(sb-8<lim&&dep>60)lim=sb-8;fat(x,y,px,lim)}}
+    else{const c=ok?line(sb,8,px):0;
+      if(c>=1){gLab='Septum';septum(x,y,px,sb,vNx,vNy,0.7,8)}
+      else{const e1=oE,h1=oH;if(px<30&&sb-8<lim&&dep>60)lim=sb-8;fat(x,y,px,lim);if(c>0){lobMix(c,0.7,0.035,e1,h1);if(c>0.5)gLab='Septum'}}}}
   if(isl>0){oE=e0+mix(oE-e0,fE,isl);oH=h0+mix(oH-h0,fH,isl);oR=r0+mix(oR-r0,fR,isl);if(isl>0.5)gLab=lab}
   if(far<1){oE=e0+mix(THF[0],oE-e0,far);oH=h0+mix(THF[1],oH-h0,far);oR=r0+mix(THF[2],oR-r0,far);if(far<0.5)gLab='Thymus'}
 }

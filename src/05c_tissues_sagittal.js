@@ -186,9 +186,12 @@ function tongue(x,y,px){
   if(wv>0){oE=mix(oE,VEE,wv);oH=mix(oH,VEH,wv)}
 }
 function tongueM(x,y,px){
+  if(px<30){fatSeed(x,y,10);if(abs(vnoise(fcX/520,fcY/520,472)-0.5)<0.045&&vnoise(fcX/200,fcY/200,473)>0.5){fatIn(x,y,px,'Adipose tissue',tongueT);return}} // fat in the septa: whole cells only, rounded, a few together
+  else if(px<80&&abs(vnoise(x/520,y/520,472)-0.5)<0.03&&vnoise(x/200,y/200,473)>0.5){gLab='Adipose tissue';fat(x,y,px);return}
+  tongueT(x,y,px);
+}
+function tongueT(x,y,px){ // the tongue's muscle, its septa and the glands among it
   const w2=abs(vnoise(x/520,y/520,472)-0.5);
-  if(px<30){fatSeed(x,y);if(abs(vnoise(fcX/520,fcY/520,472)-0.5)<0.045&&vnoise(fcX/200,fcY/200,473)>0.5){gLab='Adipose tissue';fat(x,y,px);return}} // fat in the septa, whole cells only
-  else if(w2<0.03&&px<80&&vnoise(x/200,y/200,473)>0.5){gLab='Adipose tissue';fat(x,y,px);return}
   if(px<40){ // minor salivary glands among the muscle
     if(px>=12){if(vnoise(x/3000,y/3000,475)>0.64&&glands(x,y,px,0.62))return}
     else if(glandCell(x,y,0.62)&&vnoise(gaX/3000,gaY/3000,475)>0.64){glandDraw(x,y,px);return}}

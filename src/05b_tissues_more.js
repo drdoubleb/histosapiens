@@ -166,10 +166,11 @@ function parotid(x,y,px,d,o){
   const mf=o.muc||0,ff=o.fat===undefined?0.2:o.fat,E0=(0.59-0.5*mf+0.13*mf*mf)*(1-1.12*ff),H0=(0.375-0.27*mf)*(1-1.2*ff);
   if(px>160){oE+=E0;oH+=H0;return}
   const wl=det(px,40,160);
-  voroB(x,y,78,0.9,404);
-  if(h2(vI,vJ,405)<ff&&vB>0.9){gLab='Fat cell';let e=0.03,h=0;   // a fat cell: empty but for its membrane and a nucleus flattened against it
-    if(px<12){e+=0.55*line(vB-1.7,0.6,px);
-      if(px<4){const ang=h2(vI,vJ,412)*TAU,da=abs(wrapA(atan2(vDy,vDx)-ang));h=1.9*aa((1-hyp((vB-3.4)/1.5,da*vF/6.5))*1.5,px)*det(px,2,4)}}
+  voro(x,y,78,0.9,404);let rb=-1;
+  if(h2(vI,vJ,405)<ff*1.2){voroB(x,y,78,0.9,404,10);rb=vBS}   // (the patch of a fat cell with its corners well rounded: the acini fill the space the corners leave)
+  if(rb>0.9){gLab='Fat cell';let e=0.03,h=0;   // a fat cell: empty but for its membrane and a nucleus flattened against it (1.2: rounded, a fat cell is that much smaller than its patch, and their share of the lobule is to be ff)
+    if(px<12){e+=0.55*line(rb-1.7,0.6,px);
+      if(px<4){const ang=h2(vI,vJ,412)*TAU,da=abs(wrapA(atan2(vDy,vDx)-ang));h=1.9*aa((1-hyp((rb-3.4)/1.5,da*vF/6.5))*1.5,px)*det(px,2,4)}}
     oE+=mix(E0,e,wl);oH+=mix(H0,h,wl);return}
   voroB(x,y,36,0.85,406);const b=vB,th=atan2(vDy,vDx),r=vF,sd=vI*11+vJ,dh=h2(vI,vJ,407),inr=cellInr(vI,vJ,36,0.85,406);let E,H;
   if(dh<0.07&&inr>13){gLab='Striated duct';const rl=inr*0.35;
@@ -211,10 +212,11 @@ function axons(al,ac,px){ // myelinated fibres running along `al`
       H=mix(H,h2(j,kk,418)<0.3?nucl((q-j-0.5)*60,tt-cw*0.5+2.3,5.5,1.4,1,0,px,1.8,0.3):0,det(px,2,6))}}
   oE+=E;oH+=H;
 }
+function epiF(x,y,px){fibro(x,y,px,0.6,412)}   // the collagen of a nerve's sheath
 function nerve(x,y,px,d,o){
   const dep=-d*1000,hz=o&&o.hz;let al=hz?x:y,ac=hz?y:x;
   if(o&&o.cv&&curveAt(o.cv,x/1000,y/1000)){al=cvS*1000;ac=cvN*1000}   // a nerve with a drawn course: fascicles and axons follow it
-  if(dep<330&&px<30){fatSeed(x,y);if(vnoise(fcX/260,fcY/260,411)>0.55&&-sdf(o.sh,fcX/1000,fcY/1000)*1000<255){gLab='Epineurium';fat(x,y,px);return}}
+  if(dep<330&&px<30){fatSeed(x,y,10);if(vnoise(fcX/260,fcY/260,411)>0.55&&-sdf(o.sh,fcX/1000,fcY/1000)*1000<255){gLab='Epineurium';fatIn(x,y,px,'Epineurium',epiF);return}}   // (fat cells in the sheath: whole, rounded, a few together)
   if(dep<260){gLab='Epineurium';if(px>=30&&vnoise(x/260,y/260,411)>0.55)fat(x,y,px);else fibro(x,y,px,0.6,412);return}
   const xf=ac+120*(vnoise(al/2600,ac/900,413)-0.5),W=1150,k=floor(xf/W),t=xf-k*W,e0=(h2(k,0,414)-0.5)*300,e1=(h2(k+1,0,414)-0.5)*300,de=mn(t-e0,W+e1-t);
   if(de<70){if(de<44){gLab='Interfascicular epineurium';fibro(x,y,px,0.55,415);return}gLab='Perineurium';oE+=0.8*(1+0.2*sin(de*1.6)*det(px,0.8,3));oH+=0.14;return}
