@@ -352,8 +352,21 @@ function buildCoronal(){
     NEW(add('Tympanic membrane',ST(sgn([[55.3,143.5],[53.15,151]],s),0.3,1),0,drum,E));
     NEW(add('Facial nerve (CN VII)',EL(s*48.75,141.25,0.55,0.5,0,1),0,(x,y,px,d)=>{if(-d<0.07){gLab='Epineurium';fibro(x,y,px,0.6,412);return}
       gLab='Nerve fibres, cut across';voroB(x,y,9.5,0.8,678);oE+=0.5-0.28*aa(3.4-vF,px)*det(px,1.5,6)+0.3*aa(1.2-vF,px)*det(px,1,4);oH+=0.05}));   // (in its canal above the oval window)
-    NEW(add('Lateral semicircular canal',EL(s*47.4,139.9,0.55,0.55,0,1),0,innerSpace,{s,cx:47.62,cy:139.9,rx:0.2,ry:0.17,wall:'Semicircular duct',inner:'Semicircular duct'}));
-    NEW(add('Vestibule',EL(s*46.2,143.5,2.5,1.5,0,1),0,innerSpace,{s,cx:45.9,cy:143.65,rx:1.25,ry:0.85,mac:true,wall:'Wall of the utricle',inner:'Utricle'}));
+    NEW(add('Lateral semicircular canal',EL(s*47.75,139.75,0.55,0.55,0,1),0,innerSpace,{s,cx:47.97,cy:139.75,rx:0.2,ry:0.17,wall:'Semicircular duct',inner:'Semicircular duct'}));
+    // The vestibule holds two sacs: above, the utricle, its macula on its floor; below and medial, the saccule, its macula upright on its medial wall
+    // and bound to the bone. Over the vestibule lies the ampulla of a semicircular canal, with its crista. Branches of the vestibular nerve reach the
+    // three patches of sensory epithelium from the fundus of the internal meatus, in fine canals through the bone.
+    const twig=(n,pts,R)=>NEW(add(n,mkShape(strokeP(sgn(pts,s),R,0.15),0.5,0.025),0,nerveTwig,{cv:mkCurve(crSpline(sgn(pts,s),false,0.15),0.4,0.04)}));
+    {const g=sgn([[39.4,148.25],[40.1,147.95],[40.8,147.65],[41.3,147.45]],s);   // (the vestibular ganglion, on the nerve where it leaves the trunk)
+      NEW(add('Vestibular ganglion',mkShape(strokeP(g,[0.22,0.42,0.44,0.3],0.15),0.5,0.03),0,vestGanglion,{cv:mkCurve(crSpline(g,false,0.15),0.6,0.05)}))}
+    twig('Utricular nerve',[[41.1,147.55],[41.9,146.9],[42.9,145.6],[43.35,144.4],[43.65,143.78],[44.1,143.62],[44.6,143.62],[45.3,143.72]],[0.17,0.16,0.14,0.11,0.08,0.07,0.065]);
+    twig('Saccular nerve',[[41.15,147.65],[42.2,147.35],[43,146.3],[43.45,145.2],[43.7,144.75]],[0.15,0.14,0.12,0.11]);
+    twig('Ampullary nerve',[[43.2,144.6],[43.3,143.3],[43.6,142.3],[44.3,141.72],[45.1,141.5],[45.55,141.44]],[0.1,0.1,0.09,0.08]);
+    {const A=NEW(add('Ampulla of a semicircular canal',mkShape(ellP(s*45.75,140.72,0.88,0.72,0),1,0.04),0,ampulla,{s,cx:45.75,cy:140.75,rx:0.73,ry:0.58})),a0=1.82,
+        nx=-cos(a0)/A.rx,ny=-sin(a0)/A.ry,l=hyp(nx,ny);
+      A.wx=A.cx+A.rx*cos(a0);A.wy=A.cy+A.ry*sin(a0);A.nx=nx/l;A.ny=ny/l;A.tx=-ny/l;A.ty=nx/l}   // (where the crista stands on its floor, and the directions up from the wall and along it)
+    NEW(add('Vestibule',mkShape(crSpline(sgn([[44.7,142.05],[46.5,141.92],[47.9,142.1],[48.62,142.95],[48.68,144.15],[48.15,145.05],[46.9,145.5],[45.3,145.55],[44.15,145.2],[43.6,144.4],[43.95,143.6],[43.8,142.8]],s),true,0.2),1,0.04),0,vestibule,
+      {s,sacs:[{nm:'utricle',cx:46,cy:143,rx:1.55,ry:0.7,a0:1.35,da:0.85,ct:110,R:1125},{nm:'saccule',cx:44.72,cy:144.62,rx:0.78,ry:0.74,a0:PI,da:0.95,ct:450,R:760}]}));
     NEW(add('Cochlea',EL(s*44.9,150.5,5.4,4.9,0,1),0,cochlea,{s,bx:41.8,by:149.6,ax:0.94,ay:0.342}));
     const cavSh=SP(sgn([[51.4,137.4],[53.2,138],[54.6,140.2],[55.3,143.5],[53.15,151],[52.2,153.6],[50.6,154],[49.6,152],[49.5,148.5],[49.9,145.5],[49.05,144.35],[49.05,142.8],[49.8,141.6],[49.6,139],[50.2,137.6]],s),2),
       iamSh=ST(sgn([[27.5,146.6],[33.5,147.5],[41,148.3]],s),[2.1,1.9,1.7],2,true),canalSh=ST(sgn([[76.5,146.5],[70,146.1],[64,147.2],[58.5,147.6],[54.8,147.3]],s),[3.9,3.8,3.6,3.5,3.4],2.5,true);
