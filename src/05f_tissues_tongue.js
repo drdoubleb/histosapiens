@@ -5,7 +5,7 @@
 // tongue), h height above the level of the surface between the papillae.
 let tgCV=0,tgTip=0;   // um along the outline of the mouth: the middle of the circumvallate papilla, and the front end of the tongue's upper surface
 const TGP=440;        // um of surface to each filiform papilla
-let tgO=0,tgV=0,tgC=0,tgK=0,tgU=0,tgA=0,tgI=0,tgS=0,tgSd=0,tgKj=1,tgWt=0;
+let tgO=0,tgV=0,tgC=0,tgK=0,tgU=0,tgA=0,tgI=0,tgS=0,tgSd=0,tgKj=1,tgWt=0,tgRch=0;   // (tgRch: how far out in the lumen the inner shapes are still wanted)
 const tgB=new Float64Array(18);   // the papillae within reach of a point, six numbers to each: kind, place, height, width and the like
 function ucap(u,v,r1,r2,hh){ // how far inside a tapering capsule a point is (negative outside): circles of radius r1 at the origin and r2 at height hh, and the cone between them
   u=abs(u);const b=(r1-r2)/hh,a=sqrt(1-b*b),k=v*a-u*b;
@@ -46,7 +46,7 @@ function tgField(t,h){ // sets tgO, tgV, tgC and which papilla the point belongs
         const A=(600+240*h2(k,2,653))*kf,r1=mn(150,0.4*A+40),u=tw-(k+0.5+0.3*(h2(k,3,653)-0.5))*TGP-tgCV,c1=ucap(u,h+60,r1,12,A+48);
         if(c1>-260){O=sMax(O,c1,40);tgB[n]=1;tgB[n+1]=u;tgB[n+2]=A;tgB[n+3]=r1;n+=6;
           if(c1>-h&&c1>best){best=c1;tgK=1;tgU=u;tgA=A;tgI=k}}}}
-    if(O<0){tgO=O;tgV=O;tgC=O;return}   // out in the lumen: the inner shapes are not needed
+    if(O<-tgRch){tgO=O;tgV=O;tgC=O;return}   // out in the lumen: the inner shapes are not needed
     for(let i=0;i<n;i+=6){const u=tgB[i+1],A=tgB[i+2];
       if(tgB[i]===1){const r1=tgB[i+3];V=sMax(V,ucap(u,h+60,r1-13,mn(26,r1-20),0.5*A+60),40);C=sMax(C,ucap(u,h+200,mn(70,r1-40),16,0.34*A+184),50)}
       else{const bx=tgB[i+4];V=sMax(V,bx-3,50);C=sMax(C,bx-88-20*sin(TAU*atan2(u,h-0.35*A)*tgB[i+3]/95+tgB[i+5]),50)}}}
@@ -71,10 +71,39 @@ function tgEpi(x,y,px,ker){ // the cells of the epithelium, at a point where tgV
   if(w>0){voroB(x,y,12.5,0.85,655);E-=0.2*line(vB,0.45,px)*w;H+=mix(0.25,nucl(vDx,vDy,3,2.5,1,0,px,1.7,0.5),w)}else H+=0.25;
   oE+=E;oH+=H;
 }
+// From 20 um per pixel the papillae are drawn by shares: lumen, keratin, epithelium and connective tissue each by how much of the pixel it covers,
+// mixed by the light each lets through. The three shapes are distances, so a share is how far the pixel's middle lies inside a shape, in pixels;
+// where a papilla is narrower than a pixel its far side is taken off as well (u: um from the papilla's axis), so a spine fades instead of
+// swelling to a pixel's width. The papillae then stand as a fringe for as long as they are a pixel or two apart.
+function tgCv(d,u,px){const c=aa(d,px);return u<0?c:mx(0,c-aa(-2*u-d,px))}
+function tgFar(x,y,px,h,kz){
+  if(tgO<0){if(tgK===3&&h<30)gLab='Trench of the circumvallate papilla';else{gOrg='Oral cavity';gLab='Lumen'}}
+  else if(tgV<0)gLab=tgK===1?'Filiform papilla · keratin':'Keratin layer';
+  else if(tgC<0)gLab=tgK===1?'Filiform papilla · epithelium':tgK===2?'Fungiform papilla · epithelium':tgK===3&&tgSd<0?'Circumvallate papilla · epithelium':'Stratified squamous epithelium';
+  else gLab=tgK===1&&h>-20?'Filiform papilla · core':tgK===2&&h>-40?'Fungiform papilla · core':tgK===3&&tgSd<0&&h>-1150?'Circumvallate papilla · core':'Lamina propria';
+  const u=(tgK===1||tgK===2)&&h>0?abs(tgU):-1,cO=tgCv(tgO,u,px);if(cO<=0)return;
+  let cV=tgCv(tgV,u,px),cC=tgCv(tgC,u,px);if(cV>cO)cV=cO;if(cC>cV)cC=cV;
+  const sK=cO-cV,sE=cV-cC,ker=tgK===2?0:kz*(1-tgWt);
+  let eE=mix(0.452,0.613,ker),hE=0.33+0.014*ker,eC=0,hC=0;   // the epithelium: its mean, or (where the pixel's middle lies in it) what it is at that depth
+  if(sE>0&&tgV>0&&tgC<0){const f=tgV/(tgV-tgC);eE=mix(mix(0.62,0.3,sstep(0.75,0.3,f)),mix(0.7,0.58,sstep(0.05,0.5,f)),ker);hE=0.33+0.2*ker*sstep(0.1,0.04,f)}
+  if(cC>0){const e0=oE,h0=oH,wd=sstep(110,330,tgC>0?tgC:0)*kz;lamina(x,y,px);eC=oE-e0;hC=oH-h0;oE=e0;oH=h0;
+    if(wd>0){fibro(x,y,px,0.66,656);eC=mix(eC,oE-e0,wd);hC=mix(hC,oH-h0,wd);oE=e0;oH=h0}}
+  const dK=0.85*0.9+0.7*0.03+0.35*0.05,dE=0.85*eE+0.7*hE,dC=0.85*eC+0.7*hC,den=sK*dK+sE*dE+cC*dC;if(den<1e-9)return;
+  const k=-Math.log(1-cO+sK*exp(-dK)+sE*exp(-dE)+cC*exp(-dC))/den;
+  oE+=k*(sK*0.9+sE*eE+cC*eC);oH+=k*(sK*0.03+sE*hE+cC*hC);oY+=k*sK*0.05;
+}
 function mucTongue(t,gm,px,x,y,tm){
-  if(t<=tgCV-1500||t>=tgTip-500){mucEso(t,gm,px,x,y,1e9);if(gm<0)gOrg='Oral cavity';return}   // behind the circumvallate papilla, and at the very front: plain squamous mucosa
-  const h=-gm;tgField(t,h);
+  if(t<=tgCV-1500||t>=tgTip-500){ // behind the circumvallate papilla, and at the very front: plain squamous mucosa, flat from 70 um per pixel
+    if(px>=70){if(gm<0){gOrg='Oral cavity';gLab='Lumen'}else{gLab='Mucosa';oH+=mcH;oE+=mcE}return}
+    mucEso(t,gm,px,x,y,1e9);if(gm<0)gOrg='Oral cavity';
+    if(px>24.5){const w=det(px,24.5,70),c=gm<0?0:1;oH=mix(mcH*c,oH,w);oE=mix(mcE*c,oE,w);oR*=w}
+    return}
+  const h=-gm;tgRch=px>=20?px*0.5:0;tgField(t,h);
   const kz=(1-tgKj)/0.45;
+  if(px>=20&&!(tgK===3&&h<-1120&&px<40&&tgO>=0)){tgFar(x,y,px,h,kz);
+    const eb=mn(t-tgCV+1500,tgTip-500-t);   // towards either end the surface eases into the plain mucosa beyond, as that is drawn at this distance
+    if(eb<600&&px>24.5){const w=1-sstep(600,0,eb)*(1-det(px,24.5,70)),c=tgCov(t,gm);oH=mix(mcH*c,oH,w);oE=mix(mcE*c,oE,w);oY*=w}
+    return}
   if(tgO<0){if(tgK===3&&h<30)gLab='Trench of the circumvallate papilla';else{gOrg='Oral cavity';gLab='Lumen'}return}
   if(tgK===3&&h<-1120){ // a duct of the serous glands below, opening into the floor of the trench
     const q=-1150-h,dd=abs(abs(tgU)-(948+0.3*q))/1.044;

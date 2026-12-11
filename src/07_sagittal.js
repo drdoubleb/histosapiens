@@ -57,7 +57,7 @@ function buildSagittal(){
   const rLT=Object.assign({},rOral,{name:'Lingual tonsil',muc:mucSqA,tm:270,tsm:2400,sub:tonsilSub,crypt:ltCr});
   // The upper surface of the tongue, from the front of the mouth back to the soft palate, carries papillae (see mucTongue): its mucosa has no
   // submucosa, and deepens round the circumvallate papilla to hold the trench.
-  const rTg={name:'Tongue',lumName:'Oral cavity',muc:mucTongue,tm:700,tsm:0,tmp:0,tad:0,cut:70,mH:0.11,mE:0.495,vil:880,cov:tgCov},rCV=Object.assign({},rTg,{tm:2000});
+  const rTg={name:'Tongue',lumName:'Oral cavity',muc:mucTongue,tm:700,tsm:0,tmp:0,tad:0,cut:300,mH:0.11,mE:0.495,vil:880,cov:tgCov},rCV=Object.assign({},rTg,{tm:2000});
   const tgM=[[-88,167],[-84,166.8],[-80,164.5],[-76,162],[-70,160],[-62,158.5],[-54,159.3],[-46,161],[-40,164],[-37,166.2],[-36,167.6],[-35,169.45],[-34.5,170.1],[-33,171.9]];
   const tgMid=X=>{let i=1;while(i<tgM.length-1&&X>tgM[i][0])i++;const a=tgM[i-1],b=tgM[i];return a[1]+(b[1]-a[1])*c01((X-a[0])/(b[0]-a[0]))};   // the middle of the mouth's lumen: below it, the tongue's side
   const onTg=(X,Y)=>X>-84.3&&X<-34.5&&Y>tgMid(X),cvX=-39.15,cvY=168.05,cvD=(X,Y)=>abs((X-cvX)*0.894+(Y-cvY)*0.447);   // (cvD: mm along the surface from the middle of the circumvallate papilla)
