@@ -11,7 +11,7 @@
 // cut across instead, whose muscle is seen along its length.
 // Where a vein runs beside its artery and partly behind it (o.over), it still has a wall of its own along the artery.
 // From far off each layer is the mean of what is drawn at high power (E, H; measured from the detail).
-const VEI=[0.42,0.035],VEM=[0.8,0.04],VMM=[0.68,0.081],VMX=[0.786,0.053],VAA=[0.52,0.036],VVM=[0.598,0.06],VCA=[0.555,0.041],VVA=[0.5,0.036];   // intima and media of an elastic artery; media of a muscular one, cut across and cut along; adventitia of an artery; media of a vein; adventitia of a great vein and of a lesser one
+const VEI=[0.416,0.011],VEM=[0.8,0.04],VMM=[0.68,0.081],VMX=[0.786,0.053],VAA=[0.522,0.012],VVM=[0.599,0.049],VVX=[0.647,0.036],VCA=[0.56,0.022],VVA=[0.505,0.012];   // intima and media of an elastic artery; media of a muscular one, cut across and cut along; adventitia of an artery; media of a vein, cut across and cut along; adventitia of a great vein and of a lesser one
 function vsMus(s,gw,px,lam,oc,el){ // the muscle of a media cut across: s along the wall, gw depth. lam: spacing of the elastic lamellae, which the nuclei keep clear of (0: none);
   const bd=0.2*(1-0.5*el);let E=0.74+0.04*el-0.33*bd,H=oc*(0.25-0.04*el);   // oc: the share of cells cut through the nucleus; el: between lamellae the cells lie aslant, so their nuclei are cut as short ovals
   if(px<5){voroB(s,gw,7.2,0.8,950);const w=det(px,1.5,5);E+=bd*(0.33-line(vB,0.4,px))*w;   // (when the cells cannot be told apart: the mean of what is drawn when they can)
@@ -68,7 +68,7 @@ function vessel(x,y,px,d,o){
   // from far off: each layer as its mean
   let fE,fH;const iel=art?3.8*sstep(0.9,0.3,el):0;
   if(g<ti&&ti>12){gLab='Tunica intima';fE=VEI[0];fH=VEI[1]}
-  else if(g<med){gLab='Tunica media';if(art){const M=o.xs?VMX:VMM;fE=mix(M[0],VEM[0],el);fH=mix(M[1],VEM[1],el)}else{fE=VVM[0];fH=VVM[1]}}
+  else if(g<med){gLab='Tunica media';if(art){const M=o.xs?VMX:VMM;fE=mix(M[0],VEM[0],el);fH=mix(M[1],VEM[1],el)}else{const M=o.xs?VVX:VVM;fE=M[0];fH=M[1]}}
   else{gLab='Adventitia';const A=art?VAA:cav?VCA:VVA;fE=A[0];fH=A[1]}
   if(far){oE+=fE;oH+=fH;return}
   const e0=oE,h0=oH,r0=oR,lab=gLab;

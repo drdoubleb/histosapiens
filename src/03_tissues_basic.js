@@ -1,6 +1,12 @@
 // ===== basic tissues: stroma, fat, muscle, blood, bone, cartilage, vessels, skin =====
+// Collagen from far off is the flat stain that lets through the light its texture does at high power: a little less eosin than the fibres carry
+// (the clefts between bundles are pale, and an uneven stain passes more light than an even one of the same mean), and the haematoxylin its
+// sparse nuclei come to (FIBH). fibFar gives the eosin while the texture fades, between 4 and 20 um per pixel: L and Q are what the mean stain
+// loses to the clefts, J what the unevenness is worth, as shares of amt (measured from the texture).
+const FIBH=0.011;
+function fibFar(px,amt,L,Q,J){const d=det(px,4,20),j=Q-J*amt;return amt*(1-L+j)/(1-d*(L-d*j))}
 function fibro(x,y,px,amt,seed){ // irregular collagenous stroma, one continuous texture for the whole body
-  let E=amt,H=0.035;
+  let E=px>4?fibFar(px,amt,0.0288,0.0073,0.0174):amt,H=FIBH;
   if(px<20){const d=det(px,4,20),n=fibTex(x,y);
     E*=1+d*((n-0.5)*0.62+(vnoise(x/11,y/11,908)-0.5)*0.25);if(n<0.2)E*=1-d*0.55*sstep(0.2,0.1,n);
     if(px<5){voro(x,y,36,0.9,909);const w=det(px,2,5);
@@ -43,7 +49,7 @@ function fatIn(x,y,px,lab,rest){const e0=oE,h0=oH,r0=oR,k0=oK,y0=oY,cs=fat(x,y,p
 // above); from 250 um per pixel the lobules themselves are only a few pixels wide, and the septa's share of the tissue (1.88%, measured) is in the tone.
 function lobMix(c,sE,sH,e0,h0){ // lay a septum of tone (sE,sH) over the share c of a pixel whose fat was added after (e0,h0)
   const fE=oE-e0,fH=oH-h0,D=0.85*(sE-fE)+0.7*(sH-fH),s=abs(D)<1e-4?c:-Math.log(1-c*(1-exp(-D)))/D;oE=e0+fE+s*(sE-fE);oH=h0+fH+s*(sH-fH)}
-const FLD=0.85*(0.7-FATE)+0.7*(0.035-FATH),FLS=-Math.log(1-0.0188*(1-exp(-FLD)))/FLD,FLE=FATE+FLS*(0.7-FATE),FLH=FATH+FLS*(0.035-FATH);   // fat with its septa, from far off
+const FLD=0.85*(0.7-FATE)+0.7*(FIBH-FATH),FLS=-Math.log(1-0.0188*(1-exp(-FLD)))/FLD,FLE=FATE+FLS*(0.7-FATE),FLH=FATH+FLS*(FIBH-FATH);   // fat with its septa, from far off
 function fatLob(x,y,px){
   gLab='Adipose tissue';
   if(px>=250){oE+=FLE;oH+=FLH;return}
@@ -52,7 +58,7 @@ function fatLob(x,y,px){
   const c=line(sb,11,px);
   if(c>=1){gLab='Fibrous septum';septum(x,y,px,sb,vNx,vNy,0.7,11);return}
   const e0=oE,h0=oH;fat(x,y,px,sb-11);
-  if(c>0){lobMix(c,0.7,0.035,e0,h0);if(c>0.5)gLab='Fibrous septum'}
+  if(c>0){lobMix(c,0.7,FIBH,e0,h0);if(c>0.5)gLab='Fibrous septum'}
 }
 function smusL(u,v,px,lam){ // smooth muscle, cells running along u. lam: spacing of elastic lamellae in v, which the nuclei keep clear of; without it the cells undulate gently
   if(!lam)v+=5*sin(u/41+2.2*vnoise(u/190,v/70,50));
@@ -325,7 +331,7 @@ function regionFat(X,Y){
 // s: um along the skin; lim: how much depth there is to hold a follicle; scalp: long, close-set terminal hairs rather than sparse fine ones.
 const HT=0.32,HC=0.9524,HS=0.3048;   // tangent, cosine and sine of the lean
 const HFE=0.464,HFH=0.145,HFY=0.151,HFS=0.27,HFB=0.03,HGS=0.043,HGB=0.004;   // (HFS, HFB: the follicles' share of the dermis they reach into, on the scalp and elsewhere; HGS, HGB: the glands')
-const PCE=0.2,PCH=0.105,SGE=0.295,SGH=0.1;   // a Pacinian corpuscle from far off   // a follicle from far off: the mean of its shaft, sheaths and bulb
+const PCE=0.2,PCH=0.105,SGE=0.295,SGH=0.1,DRE=0.74*(0.9785-0.0174*0.74);   // (DRE: the reticular dermis from far off, as fibro gives it)   // a Pacinian corpuscle from far off   // a follicle from far off: the mean of its shaft, sheaths and bulb
 function ellIn(u,v,ru,rv){ // roughly how far inside an ellipse a point is, in um (negative outside)
   const e=hyp(u/ru,v/rv);return e<1e-6?mn(ru,rv):(1-e)*e/hyp(u/(ru*ru),v/(rv*rv));
 }
@@ -341,7 +347,7 @@ function follicleU(x,y,px,a,rho,dep,j,L,rs0,scalp,fd){
   // the sebaceous gland, on the side to which the hair leans: lobes that cluster round the top of a short duct
   const G=scalp?1:0.72,da=a-0.3*L-20,dr=rho+ro0+25,d1=ellIn(da-175*G,dr+50*G,165*G,62*G),d2=ellIn(da-95*G,dr+120*G,105*G,50*G);
   if(px>=12){ // from far off: a dark column with a pale gland beside it
-    const hf=scalp?HFS:HFB,hg=scalp?HGS:HGB,fy=scalp?HFY:HFY*0.4,bE=0.71+fd*(hf*(HFE-0.71)+hg*(SGE-0.71)),bH=0.035+fd*(hf*(HFH-0.035)+hg*(SGH-0.035)),bY=fd*hf*fy;   // the dermis round it at this distance
+    const hf=scalp?HFS:HFB,hg=scalp?HGS:HGB,fy=scalp?HFY:HFY*0.4,bE=DRE+fd*(hf*(HFE-DRE)+hg*(SGE-DRE)),bH=FIBH+fd*(hf*(HFH-FIBH)+hg*(SGH-FIBH)),bY=fd*hf*fy;   // the dermis round it at this distance
     if(dep>j&&a<L&&ar<ro+9){gLab='Hair follicle';oE+=mix(HFE,bE,fd);oH+=mix(HFH,bH,fd);oY+=mix(fy,bY,fd);return 1}
     if(dep>j&&(d1>0||d2>0)){gLab='Sebaceous gland';oE+=mix(SGE,bE,fd);oH+=mix(SGH,bH,fd);oY+=bY*fd;return 1}
     return 2}
@@ -395,8 +401,8 @@ function skin(x,y,px,dep,X,Y,acral,sh,lim){ // acral: 0 for thin skin, 1 for the
   // From far off the skin is bands, each by the share of the pixel it covers. That begins where the epidermis is a pixel or two thick and its ridges
   // can no longer be drawn without breaking up: 24 um a pixel in thin skin, 35 in thick.
   if(px>mix(24,35,aw)){const a=bandC(dep,0,sc,px),b=bandC(dep,sc,sc+ep*1.3,px),r=mx(0,1-a-b),
-      dE=0.96*mix(0.46,0.74,sstep(50-px*0.5,260+px*0.5,dep-sc-ep-55*aw));   // the dermis: paler under the epidermis, as it is from nearer (the same profile, spread over the pixel; 0.96: its texture's mean)
-    oE+=a*0.45+b*0.62+r*(dE+hf*(HFE-dE)+hg*(SGE-dE));oH+=b*0.5+r*(0.035+hf*(HFH-0.035)+hg*(SGH-0.035));oY+=r*hf*hfY;gLab=dep<sc+ep*1.3?'Epidermis':'Dermis';return}
+      da=mix(0.46,0.74,sstep(50-px*0.5,260+px*0.5,dep-sc-ep-55*aw)),dE=da*(0.9785-0.0174*da);   // the dermis: paler under the epidermis, as it is from nearer (the same profile, spread over the pixel; its collagen as fibro gives it from far off)
+    oE+=a*0.45+b*0.62+r*(dE+hf*(HFE-dE)+hg*(SGE-dE));oH+=b*0.5+r*(FIBH+hf*(HFH-FIBH)+hg*(SGH-FIBH));oY+=r*hf*hfY;gLab=dep<sc+ep*1.3?'Epidermis':'Dermis';return}
   const s=sarc(sh||S.body,X,Y)*1000,lam=acral?210:105;
   const j=sc+ep*(1+0.5*sin(TAU*s/lam+4*vnoise(s/900,3,211)))+55*aw;
   if(dep<sc){gLab='Stratum corneum';
@@ -424,7 +430,7 @@ function skin(x,y,px,dep,X,Y,acral,sh,lim){ // acral: 0 for thin skin, 1 for the
       if(cd>1800&&cd<(lim||3300)-470){
         const th=PI*h2(vI,vJ,228),c=cos(th),sn=sin(th),u=vDx*c+vDy*sn,v=vDy*c-vDx*sn,r0=hyp(u/400,v/255),r=r0*(1+0.05*(vnoise(x/90,y/90,229)-0.5));
         if(r<1){gLab='Pacinian corpuscle';const w=det(px,2,9);
-          if(w<=0){const f=sstep(35,20,px);oE+=mix(0.71,PCE,f);oH+=mix(0.035,PCH,f);return}   // (it fades into the dermis between 20 and 35 um a pixel)
+          if(w<=0){const f=sstep(35,20,px);oE+=mix(DRE,PCE,f);oH+=mix(FIBH,PCH,f);return}   // (it fades into the dermis between 20 and 35 um a pixel)
           const R=hyp(u,v)/mx(r0,1e-3),rum=r*R;
           if(rum<21){oE+=mix(PCE,0.5+0.2*line(rum-7*Math.round(rum/7),1.2,px)+0.25*aa(3.5-rum,px),w);oH+=mix(PCH,0.03,w);return}   // the inner core, and the axon in it
           const q=26*Math.pow(r,0.6),m=q-floor(q)-0.5,d=m*R*Math.pow(r,0.4)/15.6;   // d: um from the nearest lamella
@@ -454,7 +460,7 @@ function wallLayers(x,y,px,dep,X,Y,acral,sh,sk,ft){ // dermis | subcutis | fasci
 let fbC=1,fbS=0;
 function fibLp(s,g){return g+16*vnoise(s/130,g/70,911)+3.5*vnoise(s/24,g/24,912)}
 function fibroL(s,g,px,amt){ // collagen that runs parallel to a surface, in layer coordinates (s along it, g depth below it)
-  let E=amt,H=0.035;
+  let E=px>4?fibFar(px,amt,0.0112,0.0023,0.0083):amt,H=FIBH;
   if(px<20){const d=det(px,4,20),p=fibLp(s,g),wv=3*vnoise(s/70,g/70,904);
     const n=0.6*vnoise(p/5,wv,905)+0.4*vnoise(p/3.1+17.3,9.1-wv,906);
     E*=1+d*((n-0.5)*0.62+(vnoise(s/11,g/11,908)-0.5)*0.25);if(n<0.24)E*=1-d*0.55*sstep(0.24,0.14,n);
@@ -516,7 +522,7 @@ function fibDir(x,y){ // unit vector (fbC,fbS) along the fibres at a point: the 
 }
 function fibPw(x,y){return 10*vnoise(x/110,y/110,916)+3*vnoise(x/24,y/24,917)}
 function fibroP(x,y,px,amt,sh,dep){ // collagen parallel to a surface known only by its distance field: the fibres are level lines of depth, gently waved
-  let E=amt,H=0.035;
+  let E=px>4?fibFar(px,amt,0.0112,0.0023,0.0083):amt,H=FIBH;
   if(px<20){const d=det(px,4,20),p=dep+fibPw(x,y),wv=3*vnoise(x/70,y/70,904),n=0.6*vnoise(p/5,wv,905)+0.4*vnoise(p/3.1+17.3,9.1-wv,906);
     E*=1+d*((n-0.5)*0.62+(vnoise(x/11,y/11,908)-0.5)*0.25);if(n<0.24)E*=1-d*0.55*sstep(0.24,0.14,n);
     if(px<5){voro(x,y,36,0.9,909);const w=det(px,2,5);
@@ -530,7 +536,7 @@ function fibroP(x,y,px,amt,sh,dep){ // collagen parallel to a surface known only
   oE+=E;oH+=H;
 }
 function septum(x,y,px,b,nx,ny,amt,hw){ // a thin fibrous septum along a Voronoi border (this point is b from it, normal nx,ny; half-width hw): fibres and nuclei run along it
-  let E=amt,H=0.035;
+  let E=amt,H=FIBH;
   if(px<20){const d=det(px,4,20),sg=nx>0||nx===0&&ny>0?1:-1,t=sg*(y*nx-x*ny),n=vnoise(t/60,sg*b/4.5+3*vnoise(t/90,0.5,921),922);
     E*=1+d*((n-0.5)*0.6+(vnoise(x/11,y/11,908)-0.5)*0.2);
     if(px<5){voro(x,y,30,0.9,923);const w=det(px,2,5);let h=0;
