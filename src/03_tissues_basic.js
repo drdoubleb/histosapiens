@@ -18,8 +18,8 @@ function fibro(x,y,px,amt,seed){ // irregular collagenous stroma, one continuous
 // when it is reduced (measured), which is all but gone by 250 um per pixel.
 const FATE=0.0597,FATH=0.0072,FATSE=0.32,FATSH=0.04,FATNH=0.006;
 function FATA(px){const t=(px-8)/13.5;return 1/sqrt(1+t*t)}
-function fat(x,y,px,lim,bare){ // lim: distance to something the fat cells must mould to (a septum), if any. bare: see fatIn
-  if(px>=30){let E=FATE;
+function fat(x,y,px,lim,bare){ // lim: distance to something the fat cells must mould to (a septum), if any. bare: see fatIn (the cell keeps its shape at any pixel size)
+  if(px>=30&&!bare){let E=FATE;
     if(px<250){const r=64/px;E-=Math.log(1+(h2(floor(x/px),floor(y/px),14)-0.5)*0.0456*r*sqrt(sqrt(r)))/0.85}   // (0.0456: a spread of 3.1 in 234.5 of green, at 64 um per pixel)
     oE+=E;oH+=FATH;return}
   {const sf=bare?10:5;if(x!==fcPX||y!==fcPY||fcS!==sf)fatSeed(x,y,sf)}   // (what was found for this point is kept, if it was found with the same rounding)
