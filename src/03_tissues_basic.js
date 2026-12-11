@@ -89,7 +89,7 @@ function boneM(x,y,px){ // lamellar bone matrix with osteocytes
   }
   oE+=E;oH+=H;
 }
-const MWH=0.36,MWE=0.43,MWR=0.055,MGE=0.34,MGH=0.13;   // cellular marrow before its cells can be told apart: the amounts that give their mean colour
+const MGE=0.34,MGH=0.13;   // the loose ground of cellular marrow, between its cells
 // What bone() tells marrow() about the bone round it: the bone's outline if it has one, the cortex's thickness (mm), the distance from the cortex at this pixel (um),
 // and the trabecular field here with the level below which it is bone (or the osteoblasts on it).
 let mwSh=null;
@@ -112,8 +112,11 @@ function fatRoom(x,y,red){
 }
 function marrow(x,y,px,red){
   gLab=red>0.5?'Haematopoietic marrow':'Fatty marrow';
-  const fE=0.03+0.062*red,fH=0.21*red,fR=0.089*red;   // the whole marrow at low power: the mean colour of its fat cells and its cells together
+  // Two flat tones, each the stain that lets through the mean light of the detail it stands for (measured at 1 to 4 um per pixel, for each share of
+  // red marrow): the whole marrow, fat cells and cells together, from far off; and its cellular part alone, once its cells can no longer be told apart.
+  const fE=0.0463+0.0397*red+0.0726*red*red,fH=0.0044+0.1678*red+0.0236*red*red,fR=0.0067+0.1278*red-0.0352*red*red;
   if(px>60){oE+=fE;oH+=fH;oR+=fR;return}
+  const MWE=0.336+0.01*red,MWH=0.302+0.024*red,MWR=0.083+0.013*red;
   voroB(x,y,78,0.9,36);const isFat=h2(vI,vJ,37)>red*0.62,b=vB,bnx=vNx,bny=vNy,fI=vI,fJ=vJ,fDx=vDx,fDy=vDy,fF=vF,d=det(px,6,60);
   // A megakaryocyte is whole wherever its own centre lies in cellular marrow, clear of bone: the fat cells around it give way, and no other cell overlaps it.
   let mk=false,mDx=0,mDy=0;
@@ -149,14 +152,26 @@ function marrow(x,y,px,red){
   }else{H=MWH;R=MWR;E=MWE}
   oE+=mix(fE,E,d);oH+=mix(fH,H,d);oR+=mix(fR,R,d);
 }
-function trabN(x,y){return abs(vnoise(x/820,y/820,30)-0.5+0.3*(vnoise(x/330,y/330,30)-0.5))}   // the field whose low values are trabecular bone
+function trabA(x,y){return vnoise(x/820,y/820,30)-0.5+0.3*(vnoise(x/330,y/330,30)-0.5)}   // the field whose values near zero are trabecular bone
+function trabN(x,y){return abs(trabA(x,y))}
 function bone(x,y,px,dep,ct,red,tr,shp){ // tr: how much spongy bone the marrow space holds (1, or less in the shaft of a long bone); shp: the bone's outline, where it has one
   if(dep<0.07){gLab='Periosteum';fibro(x,y,px,0.75,29);return}
   if(dep<ct){gLab='Cortical bone';boneM(x,y,px);return}
-  // Trabecular bone in marrow. sh is the share of bone at this point: the pattern of the trabeculae at high power, their mean share from far off, and
-  // between the two a pattern of rising contrast, so the bone neither vanishes nor appears from one zoom level to the next.
-  const k=tr===undefined?1:tr,n=trabN(x,y),tb=sstep(0.07*k,(0.07-mx(0.0012,mn(0.012,0.0016*px)))*k,n),   // (the edge of a trabecula is sharp at high power)
-    sh=mix((0.15+0.04*red)*k,tb,detL(px,32,256));   // (the far-off share is what gives the mean colour, a little under the true share)
+  // Trabecular bone in marrow: the trabeculae are where the field n is under a threshold. sh is how much of this pixel's stain is bone's.
+  // At high power a trabecula has a sharp edge. From lower power a pixel is wider than that edge, and then wider than the trabecula: it holds bone
+  // and marrow in some proportion c. That is found by taking the field to change steadily across the pixel, by as much as it does from one side of
+  // the pixel to the other (dl is the half of that). A trabecula thinner than a pixel so fades into a paler, broader band instead of breaking into
+  // dots or vanishing, where trabeculae crowd the bone is darker, and a patch of bone keeps its own share of bone, and so its colour, at every level.
+  // Only when a pixel is as wide as the pattern itself does the share become the same everywhere (0.2 for each unit of k).
+  const k=tr===undefined?1:tr,n=trabN(x,y);let sh;
+  if(px<=7.5)sh=sstep(0.07*k,(0.07-mx(0.0012,0.0016*px))*k,n);   // (the edge of a trabecula is sharp at high power)
+  else{const w=0.064*k;let c=0;
+    if(n<w+0.0014*px){const h=px*0.5,dl=mx(0.006*k,0.48*hyp(trabA(x+h,y)-trabA(x-h,y),trabA(x,y+h)-trabA(x,y-h))),d2=dl*dl;   // (further than that from a trabecula, a pixel holds none of it)
+      c=(mn(n+dl,w)-mx(n-dl,-w))/(2*dl)*(1+1.75*d2+2.6*d2*d2);c=c<0?0:c>1?1:c;   // (the factor: the field has fewer values far from zero than near it)
+      c=mix(0.2*k,c,sstep(0.5,0.3,dl)*sstep(1100,600,px))}
+    // Light adds, stain does not: a pixel half bone and half marrow lets through the mean of their light, which is more than a pixel of half their
+    // stain would. The share of stain that gives that light, in green, where the two differ most (D: how much more of it bone absorbs than marrow):
+    const D=0.974-0.255*red-0.05*red*red;sh=c<=0?0:c>=1?1:-Math.log(1-c*(1-exp(-D)))/D}
   if(sh>=0.999){gLab='Trabecular bone';boneM(x,y,px);return}
   mwSh=shp||null;mwCt=ct;mwDc=(dep-ct)*1000;mwN=n;mwTh=0.07*k+(px<4?0.008:0);
   if(sh>0.001){const e0=oE,h0=oH,r0=oR;marrow(x,y,px,red);const me=oE-e0,mh=oH-h0,mr=oR-r0,lab=gLab;oE=e0;oH=h0;oR=r0;boneM(x,y,px);
