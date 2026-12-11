@@ -767,6 +767,7 @@ function bone(x,y,px,dep,ct,red,tr,shp){ // tr: how much spongy bone the marrow 
   if(n<0.07*k+0.008&&px<4){gLab='Osteoblasts';$N[5]+=0.5;cellsN(x,y,px,8,0.7,2.3,1.9,0.3,56);return}
   marrow(x,y,px,red);
 }
+const CLE0=0.216,CLE1=0.208,CLH0=0.301,CLH1=0.123;   // what a chondrocyte and its nucleus come to, spread over their lacuna (E, H; under the perichondrium, and deep; measured)
 function cartilage(x,y,px,dep){ // dep = um below the perichondrium
   gLab='Hyaline cartilage';
   let pw=0,pe=0,ph=0; // perichondrium: the surrounding collagen condenses and then merges into the matrix instead of stopping at a line
@@ -779,9 +780,10 @@ function cartilage(x,y,px,dep){ // dep = um below the perichondrium
     const ra=mix(5,8.5,zone),rb=mix(2.6,7,zone),q=hyp(dx/ra,dy/rb);
     H+=0.3*sstep(2.1,1,q)*d;                                   // territorial matrix
     const lac=aa((1-q)*rb,px)*d;
-    if(lac>0){E=mix(E,0.05,lac);H=mix(H,0.02,lac);
-      if(px<5){const cq=hyp((dx+0.6)/(ra*0.62),dy/(rb*0.62));const cc=aa((1-cq)*rb*0.6,px);E+=0.45*cc*lac;
-        H+=nucl(dx+0.6,dy,mn(2.4,ra*0.4),mn(2.2,rb*0.42),1,0,px,2,0.3)*lac}}
+    if(lac>0){const wc=det(px,2.5,5);   // the cell in its lacuna: drawn to 5 um per pixel; as it fades the lacuna takes the tone its cell and nucleus come to (CLE, CLH)
+      E=mix(E,mix(mix(CLE0,CLE1,zone),0.05,wc),lac);H=mix(H,mix(mix(CLH0,CLH1,zone),0.02,wc),lac);
+      if(wc>0){const cq=hyp((dx+0.6)/(ra*0.62),dy/(rb*0.62));const cc=aa((1-cq)*rb*0.6,px);E+=0.45*cc*lac*wc;
+        H+=nucl(dx+0.6,dy,mn(2.4,ra*0.4),mn(2.2,rb*0.42),1,0,px,2,0.3)*lac*wc}}
   }
   $N[5]+=mix(E,pe,pw);$N[4]+=mix(H,ph,pw);
 }
@@ -2663,7 +2665,7 @@ function ganglion(x,y,px,d,o){ // autonomic ganglion: large neurons, each ringed
   gLab='Nerve fibres';const e0=$N[5],h0=$N[4];fibro(x,y,px,0.5,436);if(wl<1){$N[5]=e0+mix(fe,$N[5]-e0,wl);$N[4]=h0+mix(fh,$N[4]-h0,wl)}
 }
 function axons(al,ac,px){ // myelinated fibres running along `al`
-  let E=0.42,H=0.09;
+  let E=0.4,H=0.018;   // from far off: the stain that lets through the light the fibres and their sparse nuclei do
   if(px<14){const dd=det(px,3,14);
     const v=ac+7*sin(al/21+2.5*vnoise(al/160,ac/160,416))+16*sin(al/95),cw=7.5,kk=floor(v/cw),tt=v-kk*cw;
     E=mix(E,0.26+0.55*line(abs(tt-cw*0.5),0.75,px)+0.28*line(mn(tt,cw-tt),0.5,px),dd);
@@ -3474,7 +3476,7 @@ function ampulla(x,y,px,d,o){
 }
 // The vestibular ganglion, a swelling of the vestibular nerve in the fundus of the meatus: large round nerve cell bodies, each in a ring of
 // satellite cells, among the fibres that run through it. Each cell is whole, by where its own centre lies. VGF: its colour from far off (E, H; measured).
-const VGF=[0.42,0.095];
+const VGF=[0.408,0.063],VGR=0.5;
 function vestGanglion(x,y,px,d,o){
   const dep=-d*1000;
   if(px>12){gLab='Vestibular ganglion';$N[5]+=VGF[0];$N[4]+=VGF[1];return}
@@ -3482,7 +3484,7 @@ function vestGanglion(x,y,px,d,o){
   voroB(x,y,38,0.8,1092);const r=$N[9],i=vI,j=vJ,R=mn(11+5*h2(i,j,1093),cellInr(i,j,38,0.8,1092)-3.5);
   if(h2(i,j,1094)<0.62&&R>8&&-sdf(o.sh,(x-$N[10])/1000,(y-$N[11])/1000)*1000>R+12&&r<R+3){
     gLab='Vestibular ganglion cell';const dx=$N[10],dy=$N[11],rn=hyp(dx-1.5,dy+1);
-    if(r>R){$N[5]+=0.4;$N[4]+=0.06+ringN(atan2(dy,dx),r,r,R+1.5,mx(4,Math.round(TAU*R/13)),1.15,3.3,px,1.9,0.2,i*7+j)*det(px,1.5,6)}   // satellite cells
+    if(r>R){$N[5]+=0.4;$N[4]+=0.06+mix(VGR,ringN(atan2(dy,dx),r,r,R+1.5,mx(4,Math.round(TAU*R/13)),1.15,3.3,px,1.9,0.2,i*7+j),det(px,1.5,6))}   // satellite cells (VGR: what their nuclei come to when they cannot be told apart)
     else if(rn<1.4){$N[5]+=0.4;$N[4]+=0.3+1.2*det(px,2,6)}                                    // nucleolus
     else if(rn<4.8){$N[5]+=0.16;$N[4]+=0.07+0.5*line(abs(rn-4.4),0.4,px)}                     // a pale round nucleus
     else{$N[5]+=0.6;$N[4]+=0.2+0.1*vnoise(x/3,y/3,1095)*det(px,0.8,3)}}                       // cytoplasm with Nissl substance

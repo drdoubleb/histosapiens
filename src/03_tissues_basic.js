@@ -298,6 +298,7 @@ function bone(x,y,px,dep,ct,red,tr,shp){ // tr: how much spongy bone the marrow 
   if(n<0.07*k+0.008&&px<4){gLab='Osteoblasts';oE+=0.5;cellsN(x,y,px,8,0.7,2.3,1.9,0.3,56);return}
   marrow(x,y,px,red);
 }
+const CLE0=0.216,CLE1=0.208,CLH0=0.301,CLH1=0.123;   // what a chondrocyte and its nucleus come to, spread over their lacuna (E, H; under the perichondrium, and deep; measured)
 function cartilage(x,y,px,dep){ // dep = um below the perichondrium
   gLab='Hyaline cartilage';
   let pw=0,pe=0,ph=0; // perichondrium: the surrounding collagen condenses and then merges into the matrix instead of stopping at a line
@@ -310,9 +311,10 @@ function cartilage(x,y,px,dep){ // dep = um below the perichondrium
     const ra=mix(5,8.5,zone),rb=mix(2.6,7,zone),q=hyp(dx/ra,dy/rb);
     H+=0.3*sstep(2.1,1,q)*d;                                   // territorial matrix
     const lac=aa((1-q)*rb,px)*d;
-    if(lac>0){E=mix(E,0.05,lac);H=mix(H,0.02,lac);
-      if(px<5){const cq=hyp((dx+0.6)/(ra*0.62),dy/(rb*0.62));const cc=aa((1-cq)*rb*0.6,px);E+=0.45*cc*lac;
-        H+=nucl(dx+0.6,dy,mn(2.4,ra*0.4),mn(2.2,rb*0.42),1,0,px,2,0.3)*lac}}
+    if(lac>0){const wc=det(px,2.5,5);   // the cell in its lacuna: drawn to 5 um per pixel; as it fades the lacuna takes the tone its cell and nucleus come to (CLE, CLH)
+      E=mix(E,mix(mix(CLE0,CLE1,zone),0.05,wc),lac);H=mix(H,mix(mix(CLH0,CLH1,zone),0.02,wc),lac);
+      if(wc>0){const cq=hyp((dx+0.6)/(ra*0.62),dy/(rb*0.62));const cc=aa((1-cq)*rb*0.6,px);E+=0.45*cc*lac*wc;
+        H+=nucl(dx+0.6,dy,mn(2.4,ra*0.4),mn(2.2,rb*0.42),1,0,px,2,0.3)*lac*wc}}
   }
   oE+=mix(E,pe,pw);oH+=mix(H,ph,pw);
 }

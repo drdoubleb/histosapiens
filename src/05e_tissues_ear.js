@@ -129,7 +129,7 @@ function ampulla(x,y,px,d,o){
 }
 // The vestibular ganglion, a swelling of the vestibular nerve in the fundus of the meatus: large round nerve cell bodies, each in a ring of
 // satellite cells, among the fibres that run through it. Each cell is whole, by where its own centre lies. VGF: its colour from far off (E, H; measured).
-const VGF=[0.42,0.095];
+const VGF=[0.408,0.063],VGR=0.5;
 function vestGanglion(x,y,px,d,o){
   const dep=-d*1000;
   if(px>12){gLab='Vestibular ganglion';oE+=VGF[0];oH+=VGF[1];return}
@@ -137,7 +137,7 @@ function vestGanglion(x,y,px,d,o){
   voroB(x,y,38,0.8,1092);const r=vF,i=vI,j=vJ,R=mn(11+5*h2(i,j,1093),cellInr(i,j,38,0.8,1092)-3.5);
   if(h2(i,j,1094)<0.62&&R>8&&-sdf(o.sh,(x-vDx)/1000,(y-vDy)/1000)*1000>R+12&&r<R+3){
     gLab='Vestibular ganglion cell';const dx=vDx,dy=vDy,rn=hyp(dx-1.5,dy+1);
-    if(r>R){oE+=0.4;oH+=0.06+ringN(atan2(dy,dx),r,r,R+1.5,mx(4,Math.round(TAU*R/13)),1.15,3.3,px,1.9,0.2,i*7+j)*det(px,1.5,6)}   // satellite cells
+    if(r>R){oE+=0.4;oH+=0.06+mix(VGR,ringN(atan2(dy,dx),r,r,R+1.5,mx(4,Math.round(TAU*R/13)),1.15,3.3,px,1.9,0.2,i*7+j),det(px,1.5,6))}   // satellite cells (VGR: what their nuclei come to when they cannot be told apart)
     else if(rn<1.4){oE+=0.4;oH+=0.3+1.2*det(px,2,6)}                                    // nucleolus
     else if(rn<4.8){oE+=0.16;oH+=0.07+0.5*line(abs(rn-4.4),0.4,px)}                     // a pale round nucleus
     else{oE+=0.6;oH+=0.2+0.1*vnoise(x/3,y/3,1095)*det(px,0.8,3)}}                       // cytoplasm with Nissl substance
