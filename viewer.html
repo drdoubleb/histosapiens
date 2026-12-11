@@ -42,6 +42,8 @@ button:focus-visible{outline:2px solid var(--eosin);outline-offset:2px}
 <style>
 #side{left:16px;top:16px;bottom:16px;width:268px;display:flex;flex-direction:column;overflow:hidden}
 #side header{position:relative;padding:16px 16px 12px;border-bottom:1px solid var(--line)}
+#home{display:inline-block;padding:6px 12px 6px 0;margin:-10px 0 2px;font:400 11px var(--mono);letter-spacing:.06em;color:var(--dim);text-decoration:none}
+#home:hover,#home:focus-visible{color:var(--ink);text-decoration:underline}
 #side h1{font:500 italic 27px/1.05 var(--display);margin:0 0 6px;letter-spacing:.005em}
 #side h1 span{color:var(--eosin)}
 #side p{margin:0;color:var(--dim);font-size:12.5px;text-wrap:pretty}
@@ -80,6 +82,7 @@ body.bare #side{display:none} body.bare #hide{display:block}
 </style>
 <aside id="side" class="panel">
   <header>
+    <a id="home" href="https://www.drdoubleb.com" title="Back to drdoubleb.com">← drdoubleb.com</a>
     <h1>Histo <span>sapiens</span></h1>
     <p>A whole-mount H&amp;E human that was never cut, stained or scanned. Every pixel is computed at the moment you look at it.</p>
     <button id="close" title="Hide the panel (H)" aria-label="Hide the panel">×</button>
@@ -382,10 +385,13 @@ function drawLabel(X,Y,sd){
   ctx.font='500 27px "IBM Plex Mono",Menlo,monospace';
   ctx.fillText(PLSUB[plane],-272,134);ctx.fillText(PLN[plane]+' · H&E · 4 µm',-272,170);
   ctx.fillStyle='#8a8198';ctx.font='400 21px "IBM Plex Mono",Menlo,monospace';ctx.fillText('blocks 0 · knives 0 · scanner none',-272,208);
-  let h=77+plane*31;ctx.fillStyle='#2b2438';
-  for(let j=0;j<12;j++)for(let i=0;i<12;i++){h=(h*1103515245+12345)&0x7fffffff;if(i===0||j===11||((h>>16)&1))ctx.fillRect(140+i*11,50+j*11,11.3,11.3)}
+  ctx.fillStyle='#2b2438';ctx.translate(148.2,38.4);ctx.fill(QRP);   // four modules of clear card on every side
   ctx.restore();
 }
+// The code on the label is a real one: a QR code (version 3, error correction M) that reads https://www.drdoubleb.com/histosapiens, this page's
+// own address. Its 29 rows, one bit to a module, the leftmost module the highest bit; all modules go into one path so that neighbours join without a seam.
+const QR=[0x1fd4977f,0x105a9141,0x174f855d,0x175dea5d,0x1748335d,0x10400e41,0x1fd5557f,0x150f00,0x16e0be4b,0xab31ff1,0x1bce4cb6,0xe9f9771,0x15c03c0c,0x489f2e7,0x16e4e77,0x304a1f2,0x944079a,0xe38a92e,0x10c43424,0x1ab2b04,0xa708ffc,0x1cdd1f,0x1fd49b5a,0x10512518,0x174749f4,0x175bff99,0x17565825,0x104c736a,0x1fd857ca];
+const QRP=new Path2D();for(let j=0;j<29;j++)for(let i=0;i<29;i++)if(QR[j]>>(28-i)&1)QRP.rect(i*4.6,j*4.6,4.6,4.6);
 const ease=t=>t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 function flightView(f,now){const p=f.fn(ease(Math.max(0,Math.min(1,(now-f.t0)/f.ms))));return {x:p[0],y:p[1],s:p[2]/W}}
 function loop(now){
