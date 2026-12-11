@@ -48,6 +48,10 @@ function buildSagittal(){
   const rPhar=Object.assign({},rOral,{name:'Pharynx'}),rPhN=Object.assign({},rPhar,{muc:mucSqA});   // (rPhN: where it nears the respiratory lining above)
   const rsN={muc:mucResp,tm:250,tsm:500,tmp:0,tad:0,cut:14,mH:0.09,mE:0.46};
   const rNas=Object.assign({name:'Nasal cavity'},rsN),rNph=Object.assign({},rsN,{name:'Nasopharynx',tsm:900,gl:true,sub:(x,y,px)=>px>=40&&glTh<1&&glands(x,y,px,glTh)});
+  // In the roof of the nasal cavity, towards the back, the lining is olfactory: a taller epithelium on a lamina propria that runs down to the bone, with no
+  // submucosa. The respiratory mucosa either side takes on that build as it nears the area, so the two meet without a step.
+  const rOlf=Object.assign({},rsN,{name:'Nasal cavity',mucName:'Olfactory mucosa',muc:mucOlf,tm:OLTM,tsm:0,cut:60,mH:0.115,mE:0.465}),olf=(X,Y)=>Y<134&&abs(olU(X,Y))<7.4;
+  const rOlfQ={tm:250,tsm:OLTM-250,tmp:0,tad:0};   // (what the respiratory wall comes to where it meets the area: its own mucosa, over a submucosa that reaches the bone at the same depth)
   const rAd=Object.assign({},rsN,{name:'Pharyngeal tonsil',tm:110,tsm:2600,fA:800,fM:2.6,sub:tonsilSub,mH:0.3,mE:0.36});   // (no crypts: its surface is thrown into pleats)
   const ltCr={P:1900,D:1000,r:62,seed:641};   // the crypts of the lingual tonsil: one to each cluster of follicles
   const rLT=Object.assign({},rOral,{name:'Lingual tonsil',muc:mucSqA,tm:270,tsm:2400,sub:tonsilSub,crypt:ltCr});
@@ -84,6 +88,7 @@ function buildSagittal(){
     if(r===rPhar&&Y>260){rgQ=rEso;return 0.5*sstep(260,267,Y)}
     if(r===rNph)glTh=0.5+0.5*mx(mx(sstep(153,156.6,Y),sstep(-35.5,-39,X)),sstep(0,0.45,adW(X,Y)));   // (its glands thin out towards the nasal cavity, the tonsil and the squamous lining)
     if(r===rNph||r===rNas){if(Y>153&&X>-37){rgQ=rPhar;return 0.5*sstep(153,157,Y)}
+      if(r===rNas&&Y<134&&abs(olU(X,Y))<9){rgQ=rOlfQ;return sstep(9,7.4,abs(olU(X,Y)))}
       if(r===rNas){rgQ=rNph;return 0.5*sstep(-43,-39,X)}if(X<-35){rgQ=rNas;return 0.5*(1-sstep(-39,-35,X))}rgQ=rAd;return adW(X,Y)}
     if(r===rAd){arcD=mx(0,mn(X+32,140-Y));rgQ=rNph;return 1-adW(X,Y)}
     if(r===rPhN){arcD=Y-157;esoK=mix(0.24,1,sstep(0,2.5,arcD));rgQ=rNph;return 0.5*(1-sstep(157,161,Y))}   // (the squamous epithelium thins to meet the respiratory)
@@ -91,7 +96,7 @@ function buildSagittal(){
     if((r===rPhar||r===rOral)&&X<-22&&Y>174){rgQ=rLT;return 0.5*sstep(174,177.5,Y)}
     return 0};
   const gut=tubeOrg('Digestive tract',mkShape(crSpline(tract,true,1),6.5,0.55,true,[-92.56,113.83994140625]),'gi',{regMix:tractMix,
-    reg:(X,Y)=>Y>576?rSto:Y>267?rEso:naso(X,Y)?(X<-39?rNas:adW(X,Y)>0.5?rAd:rNph):X<-22&&Y>177.5?rLT:onTg(X,Y)?(cvD(X,Y)<2.4?rCV:rTg):X<-33&&Y>152?rOral:Y<165&&X>-37?rPhN:rPhar,   // (the oesophagus begins at the lower border of the cricoid)
+    reg:(X,Y)=>Y>576?rSto:Y>267?rEso:naso(X,Y)?(X<-39?(olf(X,Y)?rOlf:rNas):adW(X,Y)>0.5?rAd:rNph):X<-22&&Y>177.5?rLT:onTg(X,Y)?(cvD(X,Y)<2.4?rCV:rTg):X<-33&&Y>152?rOral:Y<165&&X>-37?rPhN:rPhar,   // (the oesophagus begins at the lower border of the cricoid)
     lumN:(X,Y)=>naso(X,Y)?(X<-39?'Nasal cavity':'Nasopharynx'):Y<195&&Y>160&&X>-33?'Oropharynx':'',
     ext:4.8,fA:1,fP:7000,tm:600,tsm:500,tmp:0,tad:0});
   // The folds of the oesophagus and stomach, and every pattern that is counted along the wall, stay where they were before the outline was redrawn in the
@@ -100,6 +105,7 @@ function buildSagittal(){
   {const P=gut.sh.poly,C=gut.sh.cum,at=(X,Y)=>{for(let i=0;i<P.length/2;i++)if(P[i*2]===X&&P[i*2+1]===Y)return C[i];throw new Error('outline point')};
     gut.sK=[at(-97,149)*1000,(at(-14.5,175)-179.67980857756385)*1000]}
   tgCV=sAlong(gut,cvX*1000,cvY*1000);tgTip=sAlong(gut,-84000,169500);
+  olG=gut;olT0=sAlong(gut,(-54-0.943*7.4)*1000,(129.41+0.3335*7.4)*1000);olT1=sAlong(gut,(-54+0.943*7.4)*1000,(129.41-0.3335*7.4)*1000);
   // Larynx and trachea, cut in the midline. One outline carries every wall the airway shares with the pharynx: from the base of the tongue down into the
   // vallecula, up the front of the epiglottis, over its tip and down its back into the vestibule; down the front wall past the anterior commissure
   // (where the two vocal folds meet: a midline cut passes between the folds themselves), the cricoid arch and the rings of the trachea; then up the
@@ -235,8 +241,10 @@ function buildSagittal(){
   NEW(add('Lacrimal gland',EL(-85.4,106.05,3,1.15,0.2,2),0,lacrimal,{muc:0,fat:0}));
   add('Optic nerve',ST([[-61.2,118.5],[-50,117],[-41,114.5]],2.1,1.5),0,nerve,{hz:true,cv:mkCurve(crSpline([[-66,119.1],[-61.2,118.5],[-50,117],[-41,114.5],[-37,113.2]],false,0.5),3.5,0.25)});   // the course is run on a little past both ends
   add('Superior rectus muscle',ST([[-66,105.8],[-50,108.5],[-42,112]],1.4,1),0,hmus);
-  add('Inferior rectus muscle',ST([[-66,130],[-52,125],[-42,117]],1.4,1),0,hmus);
-  add('Orbit',SP([[-88,105],[-62,104],[-42,110],[-40,118],[-52,127],[-70,130.5],[-87,129.5],[-90,117]],2),0,(x,y,px)=>{fatLob(x,y,px)});
+  const irO=add('Inferior rectus muscle',ST([[-66,130],[-52,125],[-42,117]],1.4,1),0,hmus);
+  const orO=add('Orbit',SP([[-88,105],[-62,104],[-42,110],[-40,118],[-52,127],[-70,130.5],[-87,129.5],[-90,117]],2),0,(x,y,px)=>{fatLob(x,y,px)});
+  // The plate of bone between the olfactory mucosa and the orbit, which on this slide lies over it: its outline here is only a strip that holds it.
+  NEW(add('Ethmoid bone',ST([[-65.7,132.2],[-54.4,128.2],[-43.1,124]],1.5,1.5),0,cribriform,{orb:orO.sh,rec:irO.sh}));
 
   // ---- tongue and facial skeleton ----
   B('Maxilla (alveolar process)',EL(-88.3,158,4.6,6.5,0,2),0.6,0.4);
