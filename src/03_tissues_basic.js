@@ -128,12 +128,13 @@ function boneM(x,y,px){
   oE+=mix(BMF[0],E,d);oH+=mix(BMF[1],H,d);oR+=BMF[2]*(1-d);
 }
 // What bone() tells marrow() about the bone round it: the bone's outline if it has one, the cortex's thickness (mm), the distance from the cortex at this pixel (um),
-// and the trabecular field here with the level below which it is bone (or the osteoblasts on it).
+// and the trabecular field here with the level below which it is bone, and how wide a row of osteoblasts stands on it (um; none once its cells are not drawn).
 let mwSh=null;
 let mwCt=0;
 let mwDc=1e9;
 let mwN=1;
 let mwTh=-1;
+let mwOb=0;
 // Marrow: fat cells in a tissue of blood-forming cells. Each patch of a tessellation (78 um) may hold one fat cell: the patch, less a thin margin,
 // where it lies within a radius of the patch's centre. Where it meets another fat cell the two are flat against each other; everywhere else it is
 // round, and it does not reach into a patch that holds none.
@@ -161,6 +162,7 @@ function mwSet(red){const t=0.95*(1-0.62*red);mwRed=red;MWP=lut(MWTP,t);{const u
 // (what has been worked out for a patch, or for a cell, is kept: each is asked for by every pixel of it, and by its neighbours)
 const mwRI=new Int32Array(512),mwRJ=new Int32Array(512),mwRK=new Float64Array(512).fill(-1),mwRV=new Float64Array(512);
 const mwQI=new Int32Array(256),mwQJ=new Int32Array(256),mwQK=new Float64Array(256).fill(-1),mwQV=new Float64Array(256);
+const mwBI=new Int32Array(256),mwBJ=new Int32Array(256),mwBK=new Float64Array(256).fill(-1),mwBV=new Float64Array(256);
 function mwRad(i,j){ // the radius of the fat cell of patch (i,j), um (far below zero: the patch holds none)
   const k=(i&63)|((j&7)<<6);if(mwRK[k]===mwRed&&mwRI[k]===i&&mwRJ[k]===j)return mwRV[k];
   let R=78*MWQ*(0.78+0.44*h2(i,j,1100)),m=1e9;
@@ -237,7 +239,9 @@ function marrow(x,y,px,red){
       const cx=x-sDx,cy=y-sDy;let room=1e9,fade=1;
       if(isFat||b<16){const k=(sI&15)|((sJ&15)<<4);if(mwQK[k]===mwRed&&mwQI[k]===sI&&mwQJ[k]===sJ)room=mwQV[k];else{room=fatRoom(cx,cy);mwQI[k]=sI;mwQJ[k]=sJ;mwQK[k]=mwRed;mwQV[k]=room}}
       if(mk)room=mn(room,hyp(mDx-sDx,mDy-sDy)-20);
-      if(mwN<mwTh+0.03)room=mn(room,(trabN(cx,cy)-mwTh)/0.0018);                       // trabeculae and the osteoblasts along them
+      if(mwN<mwTh+0.05){const k=(sI&15)|((sJ&15)<<4);let d;                           // trabeculae and the osteoblasts along them (kept for the cell, like its room among the fat cells)
+        if(mwBK[k]===mwTh&&mwBI[k]===sI&&mwBJ[k]===sJ)d=mwBV[k];else{d=trabD(cx,cy,mwTh,trabN(cx,cy));mwBI[k]=sI;mwBJ[k]=sJ;mwBK[k]=mwTh;mwBV[k]=d}
+        room=mn(room,d-mwOb)}
       if(mwDc<16){if(mwSh)room=mn(room,(-sdf(mwSh,cx/1000,cy/1000)-mwCt)*1000);     // the inner face of the cortex
         else fade=sstep(1.5,8,mwDc)}                                                 // (where the bone's outline is not to hand, the cells fade out towards it)
       if(t<0.13){const r=mn(3.3,inr-0.2);if(r>2.6&&room>r+0.4){const c=aa(r-sF2,px)*fade;cR=c*(1-0.4*aa(r*0.4-sF2,px))*1.4;cH*=1-c}}          // a red cell
@@ -266,6 +270,12 @@ function MWB(px){const t=(px-8)/mwL;return mwG*sstep(900,500,px)/sqrt(1+t*t)}   
 const OBE=0.49,OBH=0.185;   // the row of osteoblasts on a trabecula, when its cells cannot be told apart
 function trabA(x,y){return vnoise(x/820,y/820,30)-0.5+0.3*(vnoise(x/330,y/330,30)-0.5)}   // the field whose values near zero are trabecular bone
 function trabN(x,y){return abs(trabA(x,y))}
+// The row of osteoblasts is OBW um wide everywhere. trabD: um from a point to the surface of the nearest trabecula (negative inside it), to first
+// order, by how fast the field changes there. (Where the field only grazes the level of bone it changes slowly and the surface is far off: a strip
+// of osteoblasts as wide in the field there as elsewhere was a broad patch several cells deep, or an island with no bone in it, and the marrow's
+// cells kept as far clear of it. OBW: what the old strip came to on average, so the bone holds as many osteoblasts as before.)
+const OBW=10.5;
+function trabD(x,y,a0,n){const s=hyp(trabA(x+3,y)-trabA(x-3,y),trabA(x,y+3)-trabA(x,y-3))/6;return (n-a0)/(s>1e-7?s:1e-7)}
 function bone(x,y,px,dep,ct,red,tr,shp){ // tr: how much spongy bone the marrow space holds (1, or less in the shaft of a long bone); shp: the bone's outline, where it has one
   if(dep<0.07){gLab='Periosteum';fibro(x,y,px,0.75,29);return}
   if(dep<ct){gLab='Cortical bone';boneM(x,y,px);return}
@@ -277,25 +287,26 @@ function bone(x,y,px,dep,ct,red,tr,shp){ // tr: how much spongy bone the marrow 
   // Only when a pixel is as wide as the pattern itself does the share become the same everywhere (0.2 for each unit of k).
   // Along each trabecula runs a row of osteoblasts. Below 4 um per pixel its cells are drawn; above, it is a band too fine to hold cells, which
   // takes the share ob of the pixel that it covers and the tone its cells average to (OBE, OBH; measured), so the bone does not lose it.
-  const k=tr===undefined?1:tr,n=trabN(x,y);let sh,c=0,ob=0;
-  if(px<=7.5){sh=c=sstep(0.07*k,(0.07-mx(0.0012,0.0016*px))*k,n);   // (the edge of a trabecula is sharp at high power)
-    if(px>=4){const dr=0.00036*px,a0=0.07*k;ob=(mn(n+dr,a0+0.008)-mx(n-dr,a0))/(2*dr);ob=ob<0?0:ob>1?1:ob}}
+  const k=tr===undefined?1:tr,n=trabN(x,y),a0=0.07*k;let sh,c=0,ob=0,dB=1e9;   // (dB: um outside the nearest trabecula, where that is near enough to matter)
+  if(px<=7.5){sh=c=sstep(a0,(0.07-mx(0.0012,0.0016*px))*k,n);   // (the edge of a trabecula is sharp at high power)
+    if(n>a0-0.012&&n<a0+0.03){dB=trabD(x,y,a0,n);if(px>=4)ob=bandC(dB,0,OBW,px)}}   // (0.03: the field never changes fast enough for the row to reach further)
   else{const w=0.064*k;
     if(n<w+0.014+0.0014*px){const h=px*0.5,g=0.48*hyp(trabA(x+h,y)-trabA(x-h,y),trabA(x,y+h)-trabA(x,y-h)),dl=mx(0.006*k,g),d2=dl*dl,   // (further than that from a trabecula, a pixel holds none of it)
         f=1+1.75*d2+2.6*d2*d2,far=sstep(0.5,0.3,dl)*sstep(1100,600,px),do_=mx(0.0027,g);   // (f: the field has fewer values far from zero than near it)
       c=(mn(n+dl,w)-mx(n-dl,-w))*f/(2*dl);c=c<0?0:c>1?1:c;c=mix(0.2*k,c,far);
-      const a0=0.07*k;ob=(mx(0,mn(n+do_,a0+0.008)-mx(n-do_,a0))+mx(0,mn(n+do_,-a0)-mx(n-do_,-a0-0.008)))*f/(2*do_);ob=mix(0.025,ob>1-c?1-c:ob,far)}
+      const wb=mix(OBW*g/(0.48*px),0.008,sstep(24,64,px));   // (the row's width in the field, here; from far off, where the field no longer changes evenly across a pixel, what it comes to on average)
+      ob=(mx(0,mn(n+do_,a0+wb)-mx(n-do_,a0))+mx(0,mn(n+do_,-a0)-mx(n-do_,-a0-wb)))*f/(2*do_);ob=mix(0.025,ob>1-c?1-c:ob,far)}
     // Light adds, stain does not: a pixel half bone and half marrow lets through the mean of their light, which is more than a pixel of half their
     // stain would. The share of stain that gives that light, in green, where the two differ most (D: how much more of it bone absorbs than marrow):
     const D=0.911-0.255*red-0.05*red*red;sh=c<=0?0:c>=1?1:-Math.log(1-c*(1-exp(-D)))/D}
   if(sh>=0.999){gLab='Trabecular bone';boneM(x,y,px);return}
-  mwSh=shp||null;mwCt=ct;mwDc=(dep-ct)*1000;mwN=n;mwTh=0.07*k+(px<4?0.008:0);
+  mwSh=shp||null;mwCt=ct;mwDc=(dep-ct)*1000;mwN=n;mwTh=a0;mwOb=px<4?OBW:0;
   if(sh>0.001||ob>0.001){const e0=oE,h0=oH,r0=oR;marrow(x,y,px,red);let me=oE-e0,mh=oH-h0,mr=oR-r0,lab=gLab;
     if(ob>0.001){const q=mn(1,ob/(1-c));me=mix(me,OBE,q);mh=mix(mh,OBH,q);mr*=1-q;if(q>0.5)lab='Osteoblasts'}
     if(sh>0.001){oE=e0;oH=h0;oR=r0;boneM(x,y,px);oE=e0+mix(me,oE-e0,sh);oH=h0+mix(mh,oH-h0,sh);oR=r0+mix(mr,oR-r0,sh);gLab=sh>0.5?'Trabecular bone':lab}
     else{oE=e0+me;oH=h0+mh;oR=r0+mr;gLab=lab}
     return}
-  if(n<0.07*k+0.008&&px<4){gLab='Osteoblasts';oE+=0.5;cellsN(x,y,px,8,0.7,2.3,1.9,0.3,56);return}
+  if(dB<OBW&&px<4){gLab='Osteoblasts';oE+=0.5;cellsN(x,y,px,8,0.7,2.3,1.9,0.3,56);return}
   marrow(x,y,px,red);
 }
 const CLE0=0.216,CLE1=0.208,CLH0=0.301,CLH1=0.123;   // what a chondrocyte and its nucleus come to, spread over their lacuna (E, H; under the perichondrium, and deep; measured)
