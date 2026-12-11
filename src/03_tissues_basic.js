@@ -182,22 +182,6 @@ function cartilage(x,y,px,dep){ // dep = um below the perichondrium
   }
   oE+=mix(E,pe,pw);oH+=mix(H,ph,pw);
 }
-// blood vessel wall around a lumen shape; o.w = wall um, o.art = arterial
-function vessel(x,y,px,d,o){
-  const g=d*1000;if(g>o.w)return false;
-  gOrg=o.nameAt?o.nameAt(x/1000,y/1000):o.name;   // a long vessel changes its name along its course
-  if(g<0){blood(x,y,px);return}
-  const med=o.w*(o.art?0.72:0.45);
-  if(px>12){oE+=g<med?0.85:0.55;oH+=g<med?0.14:0.05;gLab=g<med?'Tunica media':'Adventitia';return}
-  const s=sarc(o.sh,x/1000,y/1000)*1000;
-  if(g<2.4){gLab='Endothelium';oE+=0.45;const k=floor(s/26),f=s-(k+0.5)*26;if(h2(k,3,60)<0.7)oH+=nucl(f,g-1.2,5.5,1.1,1,0,px,1.9,0.2);return}
-  if(g<med){gLab='Tunica media';
-    if(o.art){const gw=g+4.5*sin(s/21+3*vnoise(s/90,g/40,61)),l=abs(gw/15-floor(gw/15)-0.5)*15; // wavy elastic lamellae; the muscle between them waves with them
-      const el=line(l,1.0,px);if(el>0.5){gLab='Elastic lamella';oE+=1.15;return}
-      smusL(s,gw,px,15);return}
-    smusL(s,g,px);return}
-  gLab='Adventitia';fibroL(s,g,px,0.52);
-}
 function regionFat(X,Y){
   const ax=abs(X);let t=10500;
   t=mix(t,6500,sstep(880,960,Y));                 // legs

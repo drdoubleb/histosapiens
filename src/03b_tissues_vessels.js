@@ -1,0 +1,109 @@
+// ===== blood vessels: the wall round a lumen =====
+// o.w: thickness of the wall, um; o.art: an artery. Four kinds of wall, told by those two unless the vessel says otherwise:
+//   an elastic artery (the aorta and its first branches, the pulmonary arteries): a thick intima of loose tissue under the endothelium, a media of
+//     wavy elastic lamellae with smooth muscle between them, and a thinner adventitia that carries the wall's own vessels;
+//   a muscular artery: endothelium on a scalloped internal elastic lamina, a media of smooth muscle, an external elastic lamina, and an adventitia
+//     about as thick as the media;
+//   a great vein (the venae cavae): a thin media, and a thick adventitia holding bundles of smooth muscle that run the length of the vessel;
+//   a medium vein: a thin wall, a few layers of muscle among collagen, a collagenous adventitia; in the limbs, valves.
+// o.elAt(X,Y): for an artery that changes kind along its course, how elastic it is there (1 to 0): the lamellae end one by one.
+// The muscle of a vessel runs round it. These vessels are cut along their length, so the muscle of the media is cut across; o.xs marks a vessel
+// cut across instead, whose muscle is seen along its length.
+// Where a vein runs beside its artery and partly behind it (o.over), it still has a wall of its own along the artery.
+// From far off each layer is the mean of what is drawn at high power (E, H; measured from the detail).
+const VEI=[0.42,0.035],VEM=[0.8,0.04],VMM=[0.68,0.081],VMX=[0.786,0.053],VAA=[0.52,0.036],VVM=[0.598,0.06],VCA=[0.555,0.041],VVA=[0.5,0.036];   // intima and media of an elastic artery; media of a muscular one, cut across and cut along; adventitia of an artery; media of a vein; adventitia of a great vein and of a lesser one
+function vsMus(s,gw,px,lam,oc,el){ // the muscle of a media cut across: s along the wall, gw depth. lam: spacing of the elastic lamellae, which the nuclei keep clear of (0: none);
+  const bd=0.2*(1-0.5*el);let E=0.74+0.04*el-0.33*bd,H=oc*(0.25-0.04*el);   // oc: the share of cells cut through the nucleus; el: between lamellae the cells lie aslant, so their nuclei are cut as short ovals
+  if(px<5){voroB(s,gw,7.2,0.8,950);const w=det(px,1.5,5);E+=bd*(0.33-line(vB,0.4,px))*w;   // (when the cells cannot be told apart: the mean of what is drawn when they can)
+    let h=0;if(h2(vI,vJ,951)<oc){const c=gw-vDy;if(!lam||abs(c/lam-floor(c/lam)-0.5)*lam>3.4){const a=(h2(vI,vJ,952)-0.5)*1.1*el;h=nucl(vDx,vDy,2+1.3*el,1.9-0.3*el,cos(a),sin(a),px,1.8,0.3)}}
+    H=mix(H,h,w)}
+  oE+=E;oH+=H;
+}
+function vsVasa(s,g,px,x,y,g0,g1,size,sd){ // the wall's own small vessels, in the layer between depths g0 and g1: each whole or absent
+  if(px>=25||g1-g0<40)return false;
+  voro(s,g,size,0.9,sd);const h=h2(vI,vJ,sd+1);if(h>=0.5)return false;
+  const dx=vDx,dy=vDy,r=vF,vi=vI,vj=vJ,R=mn(mn(9+26*h2(vi,vj,sd+2),0.5*(g1-g0)-8),cellInr(vi,vj,size,0.9,sd)-6);
+  if(!(R>7&&r<R))return false;
+  const gc=g-dy;if(gc-R<g0+5||gc+R>g1-5)return false;
+  gLab='Vasa vasorum';vesselRing(x,y,px,dx,dy,r,R,h<0.2?R*0.4:R*0.14+2,vi*5+vj);return true;
+}
+function vsBundles(s,g,px,g0,g1){ // bundles of smooth muscle running along the vessel, seen lengthwise, with collagen between them
+  voroB(s/13,g,96,0.8,957);const gc=g-vDy,ok=h2(vI,vJ,958)<0.8&&gc>g0+52&&gc<g1-52;
+  if(ok&&vB>9){gLab='Longitudinal smooth muscle';smusL(s,g,px,0);return}
+  fibroL(s,g,px,0.5);
+}
+function vsValve(x,y,px,o){ // a valve of a vein: a cusp from each wall, thin, pointing towards the heart, the two nearly meeting. Each valve: a point of the axis (mm), the direction of the heart, the lumen's half-width (um)
+  const V=o.valves;
+  for(let i=0;i<V.length;i++){const v=V[i],ux=x-v[0]*1000,uy=y-v[1]*1000,a=ux*v[2]+uy*v[3],R=v[4],L=1.7*R;if(a<-60||a>L+20)continue;
+    const q=R-abs(uy*v[2]-ux*v[3]);   // um into the lumen from the nearer wall, taking the walls as straight over the length of the cusps
+    const t=a<0?0:a/L,m=110+2.5*px;if(t<=1&&(q<0.78*R*t+14-m||q>0.78*R*(0.15+0.85*t)+14+m))continue;   // (clear of the cusp: between these two lines lies its whole curve)
+    const Q=0.78*R*Math.pow(t,0.85)+14,sl=0.78*R*0.85/(L*Math.pow(t>0.02?t:0.02,0.15)),th=((17-9*t)*(t>0.96?sqrt(mx(0,1-(t-0.96)*(t-0.96)/0.0016)):1)+45*sstep(0.035,0,t))*(a<0?sstep(-60,0,a):1),   // (half its thickness: thicker where it springs from the wall, rounded off at its free edge)
+      d=abs(q-Q)/sqrt(1+sl*sl);
+    if(t<=1&&d<th+2*px){const c=aa(th-d,px);if(c<=0)continue;
+      const e0=oE,h0=oH,r0=oR;blood(x,y,px);const be=oE-e0,bh=oH-h0,br=oR-r0;oE=e0;oH=h0;oR=r0;
+      const ed=th-d;gLab='Valve cusp';
+      if(ed<2.2&&px<3.5){oE+=0.45;const k=floor(a/24),f=a-(k+0.5)*24;if(h2(k,q>Q?3:5,959+i)<0.65)oH+=nucl(f,ed-1.1,5.2,1.05,1,0,px,1.9,0.2)}   // endothelium on both faces
+      else fibroL(a,q-Q,px,0.6);   // a core of collagen that runs the length of the cusp
+      if(c<1){oE=e0+mix(be,oE-e0,c);oH=h0+mix(bh,oH-h0,c);oR=r0+br*(1-c);if(c<0.5)gLab='Blood'}
+      return true}}
+  return false;
+}
+function vessel(x,y,px,d,o){
+  let g0=d*1000;const w=o.w;if(g0>w)return false;
+  const X=x/1000,Y=y/1000;
+  if(o.over){const ga=w-sdf(o.over.sh,X,Y)*1000+o.over.w;if(ga>g0&&ga>-50)g0=ga}   // (o.over: a companion vessel that lies in front of this one along its length. This one keeps a whole wall on that side, inside its own outline)
+  gOrg=o.nameAt?o.nameAt(X,Y):o.name;   // a long vessel changes its name along its course
+  if(g0<0&&o.valves&&vsValve(x,y,px,o))return;
+  if(g0<-9){blood(x,y,px);return}
+  const art=o.art,el=art?(o.elAt?o.elAt(X,Y):w>=800?1:0):0,cav=!art&&w>=600;
+  const ti=art?mix(6.2,mn(130,mx(40,0.07*w)),el):cav?9:5,med=w*(art?mix(0.55,0.72,el):cav?0.2:0.3);
+  const far=px>=13;let g=g0,s=0;
+  if(!far){s=sarc(o.sh,X,Y)*1000;
+    if(art&&el<1&&px<4&&g0<70)g+=(1-el)*3.2*(1+sin(s/2.1+1.6*vnoise(s/37,0.5,953)))*det(px,2,4)*sstep(70,10,g0)}   // a muscular artery, emptied, has drawn in: its inner elastic lamina is thrown into scallops, and the endothelium with it
+  if(g<0){blood(x,y,px);return}
+  // from far off: each layer as its mean
+  let fE,fH;const iel=art?3.8*sstep(0.9,0.3,el):0;
+  if(g<ti&&ti>12){gLab='Tunica intima';fE=VEI[0];fH=VEI[1]}
+  else if(g<med){gLab='Tunica media';if(art){const M=o.xs?VMX:VMM;fE=mix(M[0],VEM[0],el);fH=mix(M[1],VEM[1],el)}else{fE=VVM[0];fH=VVM[1]}}
+  else{gLab='Adventitia';const A=art?VAA:cav?VCA:VVA;fE=A[0];fH=A[1]}
+  if(far){oE+=fE;oH+=fH;return}
+  const e0=oE,h0=oH,r0=oR,lab=gLab;
+  vsWall(x,y,px,o,s,g,g0,el,cav,ti,med,iel);
+  if(o.xs){const L=o.sh.L*1000,ds=s<L-s?s:L-s;   // round a vessel cut across, the distance along the wall starts again somewhere: over a few um either side of that line the two ends of the pattern are blended, so no seam shows
+    if(ds<14){const e1=oE-e0,h1=oH-h0,r1=oR-r0,l1=gLab;oE=e0;oH=h0;oR=r0;vsWall(x,y,px,o,s<L-s?s+L:s-L,g,g0,el,cav,ti,med,iel);
+      const k=0.5+0.5*ds/14;oE=e0+mix(oE-e0,e1,k);oH=h0+mix(oH-h0,h1,k);oR=r0+mix(oR-r0,r1,k);gLab=l1}}
+  if(px>8){const k=det(px,8,13);oE=e0+mix(fE,oE-e0,k);oH=h0+mix(fH,oH-h0,k);oR=r0+(oR-r0)*k;if(k<0.5)gLab=lab}
+}
+function vsWall(x,y,px,o,s,g,gu,el,cav,ti,med,iel){ // g: depth below the lumen, as scalloped; gu: the same before scalloping, by which the muscle is laid out
+  const w=o.w,art=o.art;
+  if(g<2.4&&px<3.5){gLab='Endothelium';oE+=0.45;const k=floor(s/26),f=s-(k+0.5)*26;if(h2(k,3,60)<0.7)oH+=nucl(f,g-1.2,5.5,1.1,1,0,px,1.9,0.2);return}
+  // An elastic sheet or fibre is thinner than a pixel from all but the closest views. c is how much of the pixel it covers, and the point takes that
+  // share of its colour, so the sheets fade with distance instead of breaking up or dropping out all at once.
+  let c=0,lab='',gw=gu-ti,lam=0;
+  if(art){
+    if(iel>0&&g<ti+2*px){c=line(abs(g-(ti-0.5*iel)),0.5*iel,px);lab='Internal elastic lamina'}
+    if(g>=ti&&g<med){const gm=gu-ti;
+      gw=gm+4.5*sin(s/21+3*vnoise(s/90,gm/40,61));   // wavy elastic lamellae; the muscle between them waves with them
+      const j=floor(gw/15),l=abs(gw-(j+0.5)*15),th=0.1+0.8*h2(j,7,956);let c2=0;
+      if(el>th){c2=line(l,1.0,px)*sstep(th,th+0.05,el);lam=15;if(c2>c){c=c2;lab='Elastic lamella'}}   // (where the vessel turns muscular the lamellae end one by one)
+      else if(h2(j,9,962)<0.3){c2=line(l,0.45,px)*sstep(0.5,0.62,vnoise(s/80,j*1.7,963));if(c2>c){c=c2;lab='Elastic fibre'}}   // in a muscular artery, only a fine fibre here and there
+      if(el<0.9&&med-g<16+2*px){const k=1-sstep(0.3,0.9,el),u=med-g;   // the outer elastic lamina: two thinner wavy sheets
+        c2=k*mx(line(abs(u-3.2-2.2*sin(s/15+2*vnoise(s/70,1.5,954))),0.9,px),line(abs(u-9.5-2.4*sin(s/19+1.3+2*vnoise(s/80,2.5,955))),0.6,px));if(c2>c){c=c2;lab='External elastic lamina'}}}}
+  if(c>=0.999){gLab=lab;oE+=1.15;return}
+  const e0=oE,h0=oH,r0=oR;
+  if(g<ti){gLab='Tunica intima';fibroL(s,g,px,art?0.42:0.5)}
+  else if(g<med){gLab='Tunica media';
+    if(art){if(o.xs)smusL(s,gw,px,lam);else vsMus(s,gw,px,lam,mix(0.33,0.22,el),el)}
+    else{ // a vein: thin layers of muscle, cut across, between layers of collagen
+      const t=vnoise(s/240,(g-ti)/9,964),m=sstep(0.36,0.46,t);
+      if(m<=0)fibroL(s,g,px,0.5);
+      else if(m>=1){if(o.xs)smusL(s,g,px,0);else vsMus(s,g,px,0,0.3,0)}
+      else{const a0=oE,b0=oH;fibroL(s,g,px,0.5);const a1=oE-a0,b1=oH-b0;oE=a0;oH=b0;if(o.xs)smusL(s,g,px,0);else vsMus(s,g,px,0,0.3,0);
+        oE=a0+mix(a1,oE-a0,m);oH=b0+mix(b1,oH-b0,m)}}}
+  else{gLab='Adventitia';
+    if(cav){const gb=med+0.64*(w-med);
+      if(g<gb){vsBundles(s,g,px,med,gb);if(gLab!=='Longitudinal smooth muscle')gLab='Adventitia'}
+      else if(!vsVasa(s,g,px,x,y,gb,w,230,965))fibroL(s,g,px,0.5)}
+    else if(!vsVasa(s,g,px,x,y,med+(art?12:4),w,art?290:240,968))fibroL(s,g,px,art?0.52:0.5)}
+  if(c>0){oE=e0+mix(oE-e0,1.15,c);oH=h0+(oH-h0)*(1-c);oR=r0+(oR-r0)*(1-c);if(c>0.5)gLab=lab}
+}
