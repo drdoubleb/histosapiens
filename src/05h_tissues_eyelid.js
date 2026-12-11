@@ -42,15 +42,16 @@ function eyelid(x,y,px,d,o){
     return false}
   gOrg='Eyelid';
   // the conjunctival sac, from the lid margin to the fornix, and the conjunctiva that lines it: on the lid, round the fornix, and back over the sclera to the limbus
-  const bc=0.2*sstep(0.62,0.78,abs(th)),ds=a<=aF?mx(bc-b,b-0.3):hyp(a-aF,mx(0,mx(bc-b,b-0.3)))-0.03;   // bc: the thickness of the conjunctiva on the globe; ds: mm outside the sac
+  const bc=0.2*sstep(0.62,0.78,abs(th)),qs=mx(bc-b,b-0.3),ds=a<=aF-0.03?qs:hyp(a-aF+0.03,mx(0,qs+0.03))-0.03;   // bc: the thickness of the conjunctiva on the globe; ds: mm outside the sac
   if(b<0.5||ds<0.2){
     if(ds<0){gOrg='Conjunctiva';if(px>150){gLab='Lamina propria';oE+=0.36;oH+=0.06;return}gLab='Conjunctival sac';oE+=0.012;return}   // (from far off the sac, thinner than a pixel, is left out)
-    if(b<bc||ds<0.19){gOrg='Conjunctiva';const q=a*1000+(b<bc?5e4:0);
+    if(a<=aF?b<bc||ds<0.19:ds<0.19){gOrg='Conjunctiva';const q=a>aF-0.03&&b>bc&&b<0.3?(aF+0.3-b)*1000:a*1000+(b<bc?5e4:0);   // (um along the sac's wall: on the lid, across its end, on the globe)   // (past the fornix: only the rounded end of the sac's own wall)
       if(ds<0.036&&a>0.12){conjEpi(q,ds*1000,36,px,a>aF-2.5?0.3:0.14);gLab=gLab==='Goblet cell'?gLab:b<bc?'Bulbar conjunctiva · epithelium':a>aF-1?'Fornix · epithelium':'Palpebral conjunctiva · epithelium';return}
       if(a>0.12||b<bc){gLab=b<bc?'Bulbar conjunctiva · stroma':'Lamina propria';
         if(px<8){voro(x,y,62,0.9,711);if(h2(vI,vJ,712)<0.35&&vF<5.6){gLab='Capillary';if(vF>4.1){oE+=0.3;oH+=0.5}else{oE+=0.07;oR+=rbcM(x,y,px,713,0.8)*1.4}return}}
         fibro(x,y,px,0.36,714);cellsN(x,y,px,12,0.4,2.2,1.9,0.2,715);return}
-      gOrg='Eyelid'}}
+      gOrg='Eyelid'}
+    if(a>aF&&b<0.49)return false}   // (round the end of the sac, down to the sclera: the fat of the orbit)
   const A=a*1000,C=(b-1)*1000,dS=d*1000;   // um into the lid; um in front of the middle of the tarsal plate; um below the skin
   if(a<0.07&&b<1.08){gLab='Lid margin · epithelium';const k=esoK;esoK=0.2;if(!squamous(C,A,px)){oE+=0.5;oH+=0.3}esoK=k;gLab='Lid margin · epithelium';return}   // behind the openings of the glands the margin is lined like the conjunctiva, not like skin
   if(dS<520&&(b>1.08||a>0.07)&&b>0.9){skin(x,y,px,dS,X,Y,0,o.sh,600);gOrg='Eyelid';return}
@@ -64,12 +65,13 @@ function eyelid(x,y,px,d,o){
       if(abs(A-Ak)<22&&abs(C)<abs(Ck)){gLab='Meibomian duct';if(abs(A-Ak)<9){oE+=0.12;return}oE+=0.5;oH+=0.12;cellsN(x,y,px,6.5,0.85,2.3,1.9,0.25,717);return}}
     gLab='Tarsal plate';if(px>=60){oE+=0.59;oH+=0.061;return}   // (from far off: the mean of the plate and of the gland in it)
     fibroL(A,C+2000,px,0.84);return}
-  const tp=sstep(aF+0.35,aF-1.3,a);   // (what lies above the tarsal plate thins away towards the fornix)
-  if(a>=aT-0.2&&b<0.5+0.95*tp){ // above the tarsal plate: the smooth muscle that holds the lid up (in the lower lid, its retractors), and in the upper lid the aponeurosis of the levator in front of it
+  const tp=sstep(aF-0.05,aF-1.4,a);   // (what lies above the tarsal plate thins away to nothing just short of the fornix)
+  if(a>aT-1.5&&b<0.5+0.95*tp){ // (from where the plate begins to narrow: they run down on to both faces of its tapering upper border, each starting from a point)
+    // above the tarsal plate: the smooth muscle that holds the lid up (in the lower lid, its retractors), and in the upper lid the aponeurosis of the levator in front of it
     if(up&&b>0.5+0.6*tp){gLab='Levator aponeurosis';fibroL(A,C+2000,px,0.8);return}
     if(up){gLab="Müller's muscle";smusL(A,C,px);return}
     gLab='Lower lid retractors';fibroL(A,C+2000,px,0.7);return}
-  if(a>aF-1.3&&b>0.5+0.95*tp&&d>1.5)return false;
+  if(a>aT-1.5&&b>0.5+0.95*tp&&d>1.5)return false;   // (above them, all the way: the fat of the orbit)
   if(d>0.55&&d<1.5&&b>1.6&&a>0.25){elOrb(x,y,px,mn(mn(1.5-d,d-0.55),b-1.6));if(a<1.1&&gLab==='Orbicularis oculi')gLab='Orbicularis oculi (muscle of Riolan)';return}
   if(b>1.5&&d>1.5)return false;   // (above the reach of the skin and its muscle: the fat of the orbit)
   gLab='Loose connective tissue';fibro(x,y,px,0.42,721);cellsN(x,y,px,16,0.3,2.3,1.9,0.2,722);

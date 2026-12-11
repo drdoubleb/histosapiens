@@ -190,13 +190,20 @@ function tube(x,y,px,d,o){
     // canal's own mucosa, thin at first.
     const dS=-gDb*1000,k=700,h=c01(0.5+0.5*(dS-g)/k),dep=mix(dS,g,h)-k*h*(1-h);
     if(dep<0){gOrg=o.reg&&o.reg(x/1000,y/1000).lumName||nm;gLab='Lumen';return}
-    if(dep<1300){
-      if(dS<g){if(o.openBare){skin(x,y,px,dep,x/1000,y/1000,0,PL[gPl].body,600);gOrg=nm}else PL[gPl].wall(x,y,px,-dep/1000);return}   // (openBare: round this opening the body's skin has no hairs, as on the red of the lips)
-      if(dS<1500+700*(vnoise(x/900,y/900,171)-0.5)){skin(x,y,px,dep,x/1000,y/1000,0,o.sh,600);gOrg=nm;return}}   // (no hairs just inside an opening)
-    esoK=mix(0.3,1,sstep(1300,4300,dS));g=dep}
+    if(o.openBare)g=dep;   // (openBare: the wall's own regions draw the turn from skin to lining themselves, as the lips do: see lipCover)
+    else{
+      if(dep<1300){
+        if(dS<g){PL[gPl].wall(x,y,px,-dep/1000);return}
+        if(dS<1500+700*(vnoise(x/900,y/900,171)-0.5)){skin(x,y,px,dep,x/1000,y/1000,0,o.sh,600);gOrg=nm;return}}   // (no hairs just inside an opening)
+      esoK=mix(0.3,1,sstep(1300,4300,dS));g=dep}}
   gOrg=nm;
-  if(o.ecto&&g>0&&tot-g<mn(430,tot*0.55)&&sdf(o.ecto,x/1000,y/1000)<0.2){   // the part of the cervix that stands in the vagina is covered, like the vagina, by squamous epithelium
-    mucEso(sarc(o.sh,x/1000,y/1000)*1000,tot-g,px,x,y,1e9);gLab=gLab==='Lumen'?'Lumen':'Ectocervix · '+gLab.charAt(0).toLowerCase()+gLab.slice(1);return}
+  if(o.ectoL&&g>-45){   // the part of the cervix that stands in the vagina: its lips are rounded, and it is covered, like the vagina, by squamous epithelium (see ectoL in the sagittal world)
+    const X=x/1000,Y=y/1000,s0=sdf(o.ectoL[0].sh,X,Y),s1=sdf(o.ectoL[1].sh,X,Y),i=s0<s1?0:1,e=o.ectoL[i],sd=i?s1:s0;
+    if(sd>0&&cvS<13.6&&(cvS<1.4||g>0&&sd<0.7))return false;   // (outside both outlines: the vagina's)
+    if(g<=0&&sd<0.06&&sarc(e.sh,X,Y)<e.aJ)return false;   // (nor does the canal's own surface film lie on the squamous epithelium just inside the os)
+    if(g>0&&sd<=0&&sd>-0.43){const a=sarc(e.sh,X,Y);
+      if(a<e.aJ&&sdf(o.ecto,X,Y)<0.2){const f=sstep(e.aJ,e.aJ-0.4,a);   // (it thins towards its end)
+        if(-sd<0.43*mix(0.4,1,f)){esoK=mix(0.3,1,f);mucEso(a*1000+i*2e5,-sd*1000,px,x,y,1e9);esoK=1;gLab='Ectocervix · '+gLab.charAt(0).toLowerCase()+gLab.slice(1);return}}}}
   if(o.alt){const a=o.alt(x/1000,y/1000);if(a>0){fA*=1-0.78*a;if(a>=1){muc=o.altMuc;gOrg=o.altName}}}
   if(g<-vil-fA-40){gLab='Lumen';if(ln)gOrg=ln;return}
   const sRaw=sarc(o.sh,x/1000,y/1000)*1000,s=o.sK&&sRaw>o.sK[0]?sRaw-o.sK[1]:sRaw;let gm=g,sm=s;   // (o.sK: beyond this point of the outline, distance along it is counted as it was before a stretch was added to it)

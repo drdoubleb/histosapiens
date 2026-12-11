@@ -351,37 +351,44 @@ function ellIn(u,v,ru,rv){ // roughly how far inside an ellipse a point is, in u
 // One hair follicle with its sebaceous gland, in its own coordinates: a, um down the follicle from its opening; rho, um to one side of its axis (the gland
 // lies on the negative side). dep: um below the skin surface; j: where the epidermis ends; L: the follicle's length; rs0: the radius of the shaft.
 // Returns 1 if it drew the point, 2 if the point is the follicle's but is drawn by what lies round it, 0 if the point is not the follicle's.
+// No two follicles are cut alike. Each has its own measures, set by the caller before the call (and put back after it): how far down the follicle
+// its gland opens (fuP, as a share of its length), the gland's size (fuG) and the place and size of its lobes (fuA, fuB, each 0 to 1; fuB<0.2: one
+// lobe fewer; fuG=0: the gland lies out of the plane), and how far the plane of the section passes from the follicle's axis (fuZ, um): a cut
+// off the axis shows the follicle narrower, then without its shaft, then only where the bulb swells.
+let fuP=0.3,fuG=1,fuA=0.5,fuB=0.5,fuZ=0;
 function follicleU(x,y,px,a,rho,dep,j,L,rs0,scalp,fd){
   const ar=abs(rho),T0=(scalp?40:26)+mx(0,110-a)*0.45,ro0=rs0+15+T0;
   if(!(a>-40&&a<L+25&&ar<ro0+215))return 0;
   // the bulb: over its last quarter of a millimetre the follicle swells and closes round below, and the outer root sheath thins to a layer or two
-  const tb=(a-(L-240))/260,qb=mx(0,(tb-0.55)/0.45),ro=tb>0?ro0*(1+0.5*sstep(0,0.55,tb))*sqrt(mx(0,1-qb*qb)):ro0;
-  const ri=ro-mix(T0,9,sstep(L-420,L-190,a)),rs=ri*rs0/(rs0+15);
+  const tb=(a-(L-240))/260,qb=mx(0,(tb-0.55)/0.45);let ro=tb>0?ro0*(1+0.5*sstep(0,0.55,tb))*sqrt(mx(0,1-qb*qb)):ro0;
+  let ri=ro-mix(T0,9,sstep(L-420,L-190,a)),rs=ri*rs0/(rs0+15),pk=1;
+  if(fuZ>0){const z=fuZ*fuZ,r=ro;ro=sqrt(mx(0,ro*ro-z));ri=sqrt(mx(0,ri*ri-z));rs=sqrt(mx(0,rs*rs-z));pk=r>0?ro/r:0}
   // the sebaceous gland, on the side to which the hair leans: lobes that cluster round the top of a short duct
-  const G=scalp?1:0.72,da=a-0.3*L-20,dr=rho+ro0+25,d1=ellIn(da-175*G,dr+50*G,165*G,62*G),d2=ellIn(da-95*G,dr+120*G,105*G,50*G);
+  const gP=fuP*L,G=(scalp?1:0.72)*fuG,da=a-gP-20,dr=rho+ro0+25,d1=G>0?ellIn(da-(175+50*(fuA-0.5))*G,dr+50*G,(165-40*(fuA-0.5))*G,(62+16*(fuB-0.5))*G):-1,
+        d2=G>0&&fuB>=0.2?ellIn(da-(95+70*(fuB-0.5))*G,dr+(120-30*(fuA-0.5))*G,(105+30*(fuA-0.5))*G,50*G):-1;
   if(px>=12){ // from far off: a dark column with a pale gland beside it
     const hf=scalp?HFS:HFB,hg=scalp?HGS:HGB,fy=scalp?HFY:HFY*0.4,bE=DRE+fd*(hf*(HFE-DRE)+hg*(SGE-DRE)),bH=FIBH+fd*(hf*(HFH-FIBH)+hg*(SGH-FIBH)),bY=fd*hf*fy;   // the dermis round it at this distance
-    if(dep>j&&a<L&&ar<ro+9){gLab='Hair follicle';oE+=mix(HFE,bE,fd);oH+=mix(HFH,bH,fd);oY+=mix(fy,bY,fd);return 1}
+    if(dep>j&&a<L&&ar<ro+9&&ro>0){gLab='Hair follicle';oE+=mix(HFE,bE,fd);oH+=mix(HFH,bH,fd);oY+=mix(fy,bY,fd);return 1}
     if(dep>j&&(d1>0||d2>0)){gLab='Sebaceous gland';oE+=mix(SGE,bE,fd);oH+=mix(SGH,bH,fd);oY+=bY*fd;return 1}
     return 2}
-  const d3=ellIn(da-10*G,dr+52*G,48*G,40*G),dm=mx(d1,mx(d2,d3)),dn=d1+d2+d3-dm-mn(d1,mn(d2,d3));   // dm: um inside the nearest lobe; dn: inside the next one
-  if(dep>j+20&&rho<0&&da<40&&da>-110&&dm<6){ // its duct, up into the follicular canal
-    const ax=0.3*L+20+12*G,ay=-(ro0+25+28*G),bx=0.3*L-34,by=-(ri-2),ex=bx-ax,ey=by-ay,t=c01(((a-ax)*ex+(rho-ay)*ey)/(ex*ex+ey*ey)),dd=hyp(a-ax-t*ex,rho-ay-t*ey);
+  const d3=G>0?ellIn(da-10*G,dr+52*G,48*G,40*G):-1,dm=mx(d1,mx(d2,d3)),dn=d1+d2+d3-dm-mn(d1,mn(d2,d3));   // dm: um inside the nearest lobe; dn: inside the next one
+  if(G>0&&dep>j+20&&rho<0&&da<40&&da>-110&&dm<6){ // its duct, up into the follicular canal
+    const ax=gP+20+12*G,ay=-(ro0+25+28*G),bx=gP-34,by=-(ri-2),ex=bx-ax,ey=by-ay,t=c01(((a-ax)*ex+(rho-ay)*ey)/(ex*ex+ey*ey)),dd=hyp(a-ax-t*ex,rho-ay-t*ey);
     if(dd<24&&ar>ri-3){gLab='Sebaceous duct';if(dd>12){oE+=0.36;oH+=0.07;cellsN(x,y,px,7.5,0.8,2.6,2,0.25,242)}else oE+=0.1+0.12*vnoise(x/5,y/5,239);return 1}}
   if(tb>0){
-    if(tb<1&&ar<ro+9){
-      const u=(L+20-a)/150,pr=u>0&&u<1?ro0*(0.14*(1-u)+0.42*sin(PI*Math.pow(u,1.3))):0;
+    if(tb<1&&ar<ro+9&&ro>0){
+      const u=(L+20-a)/150,pr=u>0&&u<1?pk*ro0*(0.14*(1-u)+0.42*sin(PI*Math.pow(u,1.3))):0;
       if(ar<pr){gLab='Dermal papilla';oE+=0.3;oH+=0.03;cellsN(x,y,px,11,0.45,2.2,1.9,0.2,232);if(px<3){voro(x,y,46,0.8,240);if(vF<5.5){if(vF>4)oE+=0.3;else oR+=rbcM(x,y,px,241,0.8)*1.2}}return 1}
       if(ar>ro){gLab='Connective tissue sheath';oE+=0.72;oH+=0.06;return 1}
       if(a>L-170-70*mx(0,1-ar*ar/(ri*ri))){gLab='Hair matrix';oE+=0.45;oH+=0.1;oY+=0.2*sstep(L-30,L-130,a)*sstep(ri,0.3*ri,ar)*(scalp?1:0.4);cellsN(x,y,px,6.4,0.92,2.5,2.1,0.1,233);return 1}}
     else if(tb>=1)return 2}
   if(a>=0||ar<rs+4){
-    if(ar<rs){if(a<0.3*L&&ar>rs-3.5&&dep<j)return 2;gLab='Hair shaft';oE+=0.5;oY+=scalp?0.5:0.22;oH+=0.05+0.15*line(ar,rs*0.14,px);return 1}
-    if(dep<j){if(ar<rs+4){gLab='Follicular canal';return 1}return 2}   // (through the epidermis: only the canal and the shaft in it)
-    if(ar<ri){if(a<0.3*L){gLab='Follicular canal';oE+=0.08*sstep(0.6,0.9,vnoise(x/5,y/9,234));return 1}
+    if(ar<rs){if(a<gP&&ar>rs-3.5&&dep<j)return 2;gLab='Hair shaft';oE+=0.5;oY+=scalp?0.5:0.22;oH+=0.05+0.15*line(ar,rs*0.14,px);return 1}
+    if(dep<j){if(ar<rs+4&&ri>0){gLab='Follicular canal';return 1}return 2}   // (through the epidermis: only the canal and the shaft in it)
+    if(ar<ri){if(a<gP){gLab='Follicular canal';oE+=0.08*sstep(0.6,0.9,vnoise(x/5,y/9,234));return 1}
       gLab='Inner root sheath';oE+=0.78;oH+=0.04+0.5*sstep(0.62,0.9,vnoise(x/2.2,y/2.2,235))*det(px,0.8,3);return 1}
     if(ar<ro){gLab=a<110?'Infundibulum':'Outer root sheath';oE+=0.33;const m=(ri+ro)/2;oH+=0.06+nucl(a-9.5*Math.round(a/9.5),ar-m+(ro-ri)*0.22*(Math.round(a/9.5)&1?1:-1),2.8,3.6,0,1,px,1.6,0.35);return 1}
-    if(ar<ro+9){gLab='Connective tissue sheath';oE+=0.72;oH+=0.05;return 1}}
+    if(ar<ro+9&&ro>0){gLab='Connective tissue sheath';oE+=0.72;oH+=0.05;return 1}}
   if(dep>j+20&&rho<0&&dm>0){gLab='Sebaceous gland';
     if(dm<9||dn>0&&dm-dn<3.2){oE+=0.5;oH+=0.12;cellsN(x,y,px,7,0.8,2.3,1.9,0.2,236);return 1}   // the dark, flat cells at the edge of each lobe
     voroB(x,y,25,0.85,237);const rp=sstep(9,55,dn>0?mn(dm,dm-dn+5):dm);   // the cells swell and fill with lipid on their way in from the edge
@@ -393,11 +400,17 @@ function hairUnit(x,y,px,s,dep,j,lim,scalp,fd){ // fd: how far the follicles hav
   for(let k=k0-1;k<=k0+1;k++){
     if(h2(k,1,231)>(scalp?0.95:0.62))continue;
     const L=mn(scalp?mix(1750,2100,h2(k,2,231)):mix(900,1550,h2(k,2,231)),lim-110);if(L<650)continue;
-    const sk=(k+0.5+0.36*(h2(k,0,231)-0.5))*P,ds=s-sk,a=ds*HS+dep*HC,rho=ds*HC-dep*HS,ar=abs(rho);   // a: um down the follicle from its opening; rho: um to one side of its axis
-    const rs0=scalp?30+8*h2(k,3,231):13+9*h2(k,3,231),f=follicleU(x,y,px,a,rho,dep,j,L,rs0,scalp,fd);
+    // its lean, a few degrees either side of the common one (hc, hs: its cosine and sine)
+    const dl=0.13*(h2(k,4,231)-0.5),hc=HC-HS*dl,hs=HS+HC*dl;
+    const sk=(k+0.5+0.36*(h2(k,0,231)-0.5))*P,ds=s-sk,a=ds*hs+dep*hc,rho=ds*hc-dep*hs,ar=abs(rho);   // a: um down the follicle from its opening; rho: um to one side of its axis
+    const rs0=scalp?30+8*h2(k,3,231):13+9*h2(k,3,231);let f=0;
+    if(a>-40&&a<L+25&&ar<rs0+340){const hz=h2(k,5,231),hg=h2(k,6,231);   // (only near the follicle are its own measures worked out)
+      fuP=0.25+0.13*h2(k,7,231);fuG=hg<0.14?0:0.72+0.5*h2(k,8,231);fuA=h2(k,9,231);fuB=h2(k,10,231);
+      fuZ=hz<0.5?0:(rs0+15)*(hz<0.82?mix(0.35,1,(hz-0.5)/0.32):mix(1,1.9,(hz-0.82)/0.18));   // half are cut along the axis; a third off it, through the shaft's edge or the canal; the rest through the outer sheath alone
+      f=follicleU(x,y,px,a,rho,dep,j,L,rs0,scalp,fd);fuP=0.3;fuG=1;fuA=0.5;fuB=0.5;fuZ=0}
     if(f===1)return true;if(f===2)continue;
     // arrector pili: from the follicle below the gland up to the papillary dermis
-    const ab=0.68*L,rm=rs0+15+(scalp?40:26),bx=sk+ab*HS-rm*HC,by=ab*HC+rm*HS,ty=150;
+    const ab=0.68*L,rm=rs0+15+(scalp?40:26),bx=sk+ab*hs-rm*hc,by=ab*hc+rm*hs,ty=150;
     if(px<12&&dep>ty&&dep<by&&s<bx+30){
       const tx=bx-(scalp?0.8:0.9)*(by-150),ex=tx-bx,ey=ty-by,el=hyp(ex,ey),u=((s-bx)*ex+(dep-by)*ey)/el,v=((s-bx)*ey-(dep-by)*ex)/el;
       if(u>0&&u<el&&abs(v)<mix(24,11,u/el)&&ar>=rm+9){gLab='Arrector pili muscle';smusL(u,v,px);oE+=0.05;oH+=0.035;return true}}}
@@ -450,12 +463,15 @@ function skin(x,y,px,dep,X,Y,acral,sh,lim){ // acral: 0 for thin skin, 1 for the
           oE+=mix(PCE,0.12+0.5*line(d,1.5,px)+0.3*sstep(0.955,0.985,r),w);
           oH+=mix(PCH,0.02+0.5*aa(1.4-abs(d),px)*sstep(0.56,0.76,vnoise(x/9,y/9,227)),w);return}}}}
   if(dd<110&&px<8){voro(x,y,75,0.9,221);if(h2(vI,vJ,222)<0.35&&vF<6){gLab='Capillary';if(vF>4.2){oE+=0.3;oH+=0.5}else oR+=rbcM(x,y,px,223,0.8)*1.4;return}}
-  if(dep>1150&&px<30){voro(x,y,1700,0.9,217);
-    if(h2(vI,vJ,218)<0.5&&vF<125){gLab='Eccrine sweat gland';voroB(x,y,34,0.8,220);const b=vB;
+  if(dep>1150&&px<30){voro(x,y,1700,0.9,217);   // (a coil is whole or absent: it is drawn only if all of it lies in the deep dermis)
+    if(h2(vI,vJ,218)<SWP&&vF<125&&swIn(sh||S.body,x-vDx,y-vDy,lim||3300)){gLab='Eccrine sweat gland';voroB(x,y,34,0.8,220);const b=vB;
       if(b<1.3)oE+=0.4;else if(b>10.5)oE+=0.04;else{oE+=0.62;oH+=0.1+mix(0.3,ringN(atan2(vDy,vDx),vF,b,5.5,7,2.4,2.4,px,1.8,0.4,vI*31+vJ),det(px,1.5,5))}
       return}}
   gLab=dd<140?'Papillary dermis':'Reticular dermis';fibro(x,y,px,mix(0.46,0.74,sstep(50,260,dd)),219);
 }
+// (a coil lies in the deep dermis, down to where the fat begins: skJz is set where that line is the body wall's own uneven one, as wallLayers draws it)
+const SWP=0.62;let skJz=0;
+function swIn(sh,cx,cy,lim){const cd=-sdf(sh,cx/1000,cy/1000)*1000;return cd>1275&&cd<(skJz?lim+260*(vnoise(cx/900,cy/900,203)-0.5):lim)-135}
 function bodyWall(x,y,px,dB){
   // thin skin eases into the thick skin of the hand and of the foot over a few centimetres, with no step in any layer
   const X=x/1000,Y=y/1000,ax=abs(X),acral=mx(sstep(1690,1720,Y),ax>236&&Y<990?sstep(836,866,Y):0);
@@ -466,7 +482,7 @@ function wallLayers(x,y,px,dep,X,Y,acral,sh,sk,ft){ // dermis | subcutis | fasci
   let fatH=dep>=jz&&dep<sk+ft;
   if(px<30&&(abs(dep-jz)<75||abs(dep-sk-ft)<75)){fatSeed(x,y);const ds=-sdf(sh,fcX/1000,fcY/1000)*1000;fatH=ds>=sk+260*(vnoise(fcX/900,fcY/900,203)-0.5)&&ds<sk+ft}
   if(fatH){gOrg='Subcutis';fatLob(x,y,px);return}
-  if(dep<sk+ft*0.5){skin(x,y,px,dep,X,Y,acral,sh,sk);return}
+  if(dep<sk+ft*0.5){skJz=1;skin(x,y,px,dep,X,Y,acral,sh,sk);skJz=0;return}
   if(dep<sk+ft+110){gOrg='Deep fascia';gLab='Dense connective tissue';fibroD(x,y,px,0.85,sh,dep);return}
   gOrg='Skeletal muscle';muscle(x,y,px,0,1);
 }

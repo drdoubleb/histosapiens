@@ -217,6 +217,7 @@ function tongueT(x,y,px){ // below 30 um per pixel: the glands among the muscle,
 }
 function tongueMu(x,y,px){const w=vnoise(x/1300,y/1300,471);if(w<0.36)muscle(x,y,px,0,1);else if(w<0.68)muscle(x,y,px,1,0);else muscleX(x,y,px)}
 function lobO(x,y){return 0.7+0.4*vnoise(x/300,y/300,498)+0.2*vnoise(x/105,y/105,503)} // irregular outline of a breast lobule, as a multiple of its nominal radius
+const LBE=0.278,LBH=0.116;let brD=0;   // a breast lobule from far off; brD: set while a lobule's detail is being drawn to be mixed into that tone
 function breast(x,y,px){
   gOrg='Breast';
   // kind 1: a lobule with an irregular outline (lob = distance inside it, um). kind 2: a lactiferous duct.
@@ -227,9 +228,12 @@ function breast(x,y,px){
   if(kind===2&&LF<dRl+14){
     if(LF<dRl){gLab='Duct lumen';oE+=0.05;return}
     gLab='Lactiferous duct';oE+=0.5;oH+=0.06+mix(0.4,ringN(atan2(Ly,Lx),LF,LF-dRl,7,Math.round(TAU*dRl/6.5),2.8,2.3,px,1.8,0.4,dsd),det(px,1.5,5));return}
+  if(kind===1&&lob>0&&px>16&&!brD){ // From far off a lobule is one flat tone: the mean of its acini and of the loose stroma between them (measured). The acini come
+    // into view between 40 and 16 um a pixel, the lobule keeping that mean throughout.
+    const wl=det(px,16,40),e0=oE,h0=oH,r0=oR;if(wl>0){brD=1;breast(x,y,px);brD=0}
+    oE=e0+mix(LBE,oE-e0,wl);oH=h0+mix(LBH,oH-h0,wl);oR=r0+(oR-r0)*wl;gOrg='Breast';if(wl<0.5)gLab='Lobule';return}
   if(kind===1){
-    if(px>35){if(lob>0){gLab='Lobule';oE+=0.4;oH+=0.4;return}}
-    else if(lob>-70){ // acini: one belongs to the lobule if its own centre is inside the outline, so none is cut by the lobule's edge
+    if(lob>-70&&(px<40||brD)){ // acini: one belongs to the lobule if its own centre is inside the outline, so none is cut by the lobule's edge
       voroB(x,y,64,0.75,495);const r=vF,ax=vDx,ay=vDy,ai=vI,aj=vJ,R2=cellInr(ai,aj,64,0.75,495)*(0.6+0.22*h2(ai,aj,502));
       if(r<R2&&R*lobO(x-ax,y-ay)-hyp(Lx-ax,Ly-ay)>R2+10){const th=atan2(ay,ax),sd=ai*5+aj;
         if(r<R2-11){gLab='Acinar lumen';oE+=0.06+(h2(ai,aj,496)<0.3?0.35:0);return}
@@ -376,7 +380,7 @@ function eye(x,y,px,d,o){
       if(dc<30&&ciA>dc+2){ // two layers of epithelium on every surface that faces the aqueous or the vitreous: the inner one clear, the outer one pigmented
         if(dc<15){gLab='Ciliary epithelium (non-pigmented)';oE+=0.45;oH+=0.1+mix(0.3,0.75*sstep(0.45,0.7,vnoise(x/3.6,y/3.6,734)),det(px,1,4));return}
         gLab='Ciliary epithelium (pigmented)';oE+=0.45;oK+=0.9;oY+=0.5;return}
-      if(ciP||at>0.9||w>0.62*(dc+w)){gLab=ciP?'Ciliary process':'Ciliary body · stroma';   // loose and full of wide capillaries
+      if(ciP||at>0.9||w>0.62*sstep(0.9,0.74,at)*(dc+w)){gLab=ciP?'Ciliary process':'Ciliary body · stroma';   // loose and full of wide capillaries (the muscle, against the sclera, tapers away backwards to a point)
         if(px<10){voro(x,y,ciP?40:64,0.9,735);if(h2(vI,vJ,736)<(ciP?0.6:0.35)&&vF<(ciP?9:7)&&dc>38){gLab='Capillary';if(vF>(ciP?7.4:5.5)){oE+=0.3;oH+=0.5}else{oE+=0.06;oR+=rbcM(x,y,px,737,0.75)*1.3}return}}
         oE+=0.32+0.08*(vnoise(x/40,y/40,738)-0.5);oY+=0.3*sstep(0.5,0.75,vnoise(x/12,y/12,739));cellsN(x,y,px,13,0.4,2.3,1.9,0.25,740);return}
       gLab='Ciliary muscle';smusF(x,y,px,0);return}

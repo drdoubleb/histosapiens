@@ -316,21 +316,33 @@ function buildSagittal(){
     gvQ=q-v.R(al);gvT=al<o.crown?mx(0.05,v.Q(al)-v.R(al)-0.14):9;gvS=al<o.crown+0.5&&gvQ<0.5*(0.14+v.Q(al)-v.R(al))?1:0;gvJ=o.crown-al;return true};
   const vU=vsArm(tUp,1,8.3,15.2),vL=vsArm(tLo,1,7.9,12.4),wU=vsArm(tUp,-1,8.5,9.7),wL=vsArm(tLo,-1,7.9,9.5);
   const inV=muc=>(t,gm,px,x,y,tm)=>{muc(t,gm,px,x,y,tm);if(gm<0)gOrg='Oral vestibule'},inO=muc=>(t,gm,px,x,y,tm)=>{muc(t,gm,px,x,y,tm);if(gm<0)gOrg='Oral cavity'};
-  // Towards the core of the lip the loose fibres of its submucosa thicken into those of the dermis: there is no line between the two.
+  // The lips' own cover (lipCover): the red margin turns in where the lips meet and gives way to the lining; under it one bed of fibres, which
+  // towards the core of the lip is as dense under the lining as under the skin.
+  const mucLipV=(t,gm,px,x,y,tm)=>{
+    if(gm<0){gOrg='Oral vestibule';gLab='Lumen';return}
+    lpW=sstep(lpT-700,lpT-60,gm);lipCover(lipA(y<173500?0:1,x/1000,y/1000,t),gm,px,x,y,0,lipM(x,y));lpW=0};
   const lipSub=(x,y,px,z,T)=>{
     if(px>=40&&glands(x,y,px,glTh))return true;
-    const w=sstep(T-700,T-60,z);if(w<=0)return false;
-    const e0=oE,h0=oH,r0=oR,k0=oK,y0=oY,nm=gOrg;submucosa(x,y,px);if(gLab!=='Submucosa')return true;   // (a vessel stands clear)
-    const e1=oE,h1=oH;oE=e0;oH=h0;skin(x,y,px,2250,x/1000,y/1000,0,PL[1].body,600);gOrg=nm;
-    if(gLab==='Reticular dermis'||gLab==='Dermis'){oE=mix(e1,oE,w);oH=mix(h1,oH,w)}else{oE=e1;oH=h1;oR=r0;oK=k0;oY=y0}
-    gLab='Submucosa';return true};
-  const rLipU={name:'Upper lip',lumName:'Oral vestibule',mucName:'Labial mucosa',muc:inV(mucSquam),tm:600,tsm:1500,tmp:0,tad:0,cut:40,mH:0.21,mE:0.38,gl:true,sub:lipSub},
-    rLipL=Object.assign({},rLipU,{name:'Lower lip'}),rRedU=Object.assign({},rLipU,{tsm:600,gl:false}),rRedL=Object.assign({},rRedU,{name:'Lower lip'}),   // (towards the red of the lip: no glands)
+    if(px<25){const e0=oE,h0=oH;submucosa(x,y,px);if(gLab!=='Submucosa')return true;oE=e0;oH=h0}   // (a vessel stands clear)
+    lipBed(x,y,px,1e3,lipM(x,y),sstep(T-700,T-60,z));gLab='Submucosa';return true};
+  const rLipU={name:'Upper lip',lumName:'Oral vestibule',mucName:'Labial mucosa',muc:mucLipV,tm:800,tsm:1300,tmp:0,tad:0,cut:1e9,mH:0.21,mE:0.38,gl:true,sub:lipSub},
+    rLipL=Object.assign({},rLipU,{name:'Lower lip'}),
    rGng={name:'Gingiva',lumName:'Oral vestibule',mucName:'Gingiva',muc:inV(mucGing),tm:2100,tsm:0,tmp:0,tad:0,cut:40,mH:0.19,mE:0.52},
     rGngO=Object.assign({},rGng,{lumName:'Oral cavity',muc:inO(mucGing)}),rPalG=Object.assign({},rGngO,{tm:3600}),rFlo=Object.assign({},rOral,{lumName:'Oral cavity',muc:inO(mucSquam)});
-  const vest=NEW(tubeOrg('Oral vestibule',mkShape(flat([[-100.6,173.42],[-96.5,173.42]].concat(rev(vU.Lp),rev(vU.T),vL.T,vL.Lp,[[-96.5,173.58],[-100.6,173.58]])),2.5,0.05,true),'gi',
-    {open:true,openBare:true,sero:false,seed:977,tm:600,tsm:1500,tmp:0,tad:0,ext:2.1,regMix:(X,Y,r)=>{if((r===rLipU||r===rLipL)&&X<-94.4){rgQ=rRedU;return sstep(-94.4,-95.6,X)}return 0},
-    reg:(X,Y)=>{const up=Y<173.5;if(gumAt(up?tUp:tLo,up?vU:vL,X,Y,up?vU.C:vL.C))return rGng;return X<-95.6?(up?rRedU:rRedL):up?rLipU:rLipL}}));
+  // (where the face of a lip that meets the other turns up or down into the vestibule, the turn is rounded: round a sharp one the cover would shear)
+  const fillet=(P,i,R,n)=>{const a=P[i-1],b=P[i],c=P[i+1],ux=a[0]-b[0],uy=a[1]-b[1],vx=c[0]-b[0],vy=c[1]-b[1],lu=hyp(ux,uy),lv=hyp(vx,vy),th=Math.acos((ux*vx+uy*vy)/(lu*lv)),tl=R/Math.tan(th/2),
+      bx=ux/lu+vx/lv,by=uy/lu+vy/lv,bl=hyp(bx,by),cx=b[0]+bx/bl*R/sin(th/2),cy=b[1]+by/bl*R/sin(th/2),a0=atan2(b[1]+uy/lu*tl-cy,b[0]+ux/lu*tl-cx);
+    let da=atan2(b[1]+vy/lv*tl-cy,b[0]+vx/lv*tl-cx)-a0;if(da>PI)da-=TAU;if(da<-PI)da+=TAU;
+    const out=[];for(let k=0;k<=n;k++){const t=a0+da*k/n;out.push([cx+R*cos(t),cy+R*sin(t)])}return P.slice(0,i).concat(out,P.slice(i+1))};
+  // (so are the two where that face meets the crown: the first stretch of the lip's side of the slit gives way to the arc)
+  const lpU=rev(vU.Lp),lpL=vL.Lp.slice();lpU.splice(1,3);lpL.splice(lpL.length-7,7);lpL.splice(lpL.length-4,3);   // (the lower lip leaves the crown lower down: the crown's edge leans in under it)
+  let vsP=[[-100.6,173.42],[-96.5,173.42]].concat(lpU,rev(vU.T),vL.T,lpL,[[-96.5,173.58],[-100.6,173.58]]);
+  {const n=vsP.length;vsP=fillet(vsP,n-2,1.5,10);vsP=fillet(vsP,n-3,1,10);vsP=fillet(vsP,2,1,10);vsP=fillet(vsP,1,1.5,10)}
+  const vest=NEW(tubeOrg('Oral vestibule',mkShape(flat(vsP),2.5,0.05,true),'gi',
+    {open:true,openBare:true,sero:false,seed:977,tm:800,tsm:1300,tmp:0,tad:0,ext:2.1,
+    reg:(X,Y)=>{const up=Y<173.5;if(gumAt(up?tUp:tLo,up?vU:vL,X,Y,up?vU.C:vL.C))return rGng;
+      const red=sstep(-94.4,-95.6,X),r=up?rLipU:rLipL;   // towards the red margin the wall thins and has no glands, and the lip's muscle comes nearer the surface
+      lpF=sstep(-1.6,-0.2,gvA-(up?vU.F-vU.M:vL.F-vL.M));glTh=mix(0.5,1.02,red);r.tsm=mix(1300,500,red);lpT=r.tm+r.tsm;return r}}));   // (lpF, lpT: see lipBed)
   // (behind the teeth: from inside the old front end of the mouth, forward under the palate to the gum of the upper incisor, down the inner faces of
   // both crowns, round the gum of the lower one to the floor of the mouth, and back up the front of the tongue)
   const oral2=NEW(tubeOrg('Oral cavity',mkShape(flat([[-82.6,165.4],[-83.2,164.3],[-84.3,164.15],[-85.3,164.1]].concat(rev(wU.T),wL.T,
@@ -341,15 +353,40 @@ function buildSagittal(){
         if(X>-85.4){gvA=mx(gvA,3.3+0.6*(X+85.4));gvE=1}return rPalG}                                  //  and eases into the old mouth's further back)
       if(!gumAt(tLo,wL,X,Y,al=>1e9)){gvQ=1;gvS=0;gvJ=-1;gvT=9}return rGngO}}));   // (further down the gum eases into the mucosa of the floor of the mouth: gvA)
   vest.join=[oral2];gut.join=gut.join.concat([oral2]);
+  // Each lip's own outline, for distance along its cover: the surface as it is drawn (the skin, the rounded turn where the lips meet, the lip's side
+  // of the vestibule), found by casting rays from a point inside the lip. It is counted in the vestibule's own measure, so that the cover runs on
+  // into the rest of the lining without a break.
+  const lipDep=(X,Y)=>{const dS=-sdf(body,X,Y)*1000,g=sdf(vest.sh,X,Y)*1000,h=c01(0.5+0.5*(dS-g)/700);return mix(dS,g,h)-700*h*(1-h)};
+  const lipOut=(cx,cy,t0,t1,close)=>{const P=[];let lx=1e9,ly=1e9;
+    for(let i=0;i<=1600;i++){const t=(t0+(t1-t0)*i/1600)*PI/180,c=cos(t),sn=sin(t);let r0=0,r1=0;
+      for(let r=0.05;r<9;r+=0.05)if(lipDep(cx+c*r,cy+sn*r)<0){r1=r;r0=r-0.05;break}
+      if(!r1)continue;
+      for(let k=0;k<24;k++){const m=(r0+r1)/2;if(lipDep(cx+c*m,cy+sn*m)<0)r1=m;else r0=m}
+      const x=cx+c*r0,y=cy+sn*r0;if(hyp(x-lx,y-ly)>=0.06){P.push([x,y]);lx=x;ly=y}}
+    const sh=mkShape(flat(P.concat(close)),0.9,0.05,true),n=P.length,q=j=>{const p=P[j];return [sarc(sh,p[0],p[1])*1000,sarc(vest.sh,p[0],p[1])*1000]},u=q(n-34),v=q(n-14);
+    sh.lpS=(v[1]-u[1])*(v[0]-u[0])>0?1:-1;sh.lpC=((u[1]-sh.lpS*u[0])+(v[1]-sh.lpS*v[0]))/2;sh.lpErr=abs((u[1]-sh.lpS*u[0])-(v[1]-sh.lpS*v[0]));sh.lpN=n;return sh};
+  const lipSh=[lipOut(-97.4,171.4,231.2,20,[[-94.6,170.6],[-97,168.3],[-99.4,166.2]]),lipOut(-97,175.9,113.7,338.5,[[-94.2,176.3],[-96.3,178.6],[-97.9,180.6]])];
+  const lipA=(i,X,Y,t)=>X<-94.9?lipSh[i].lpS*sarc(lipSh[i],X,Y)*1000+lipSh[i].lpC:t;
   // The red of the lips: from the line where the lips meet out to where the face's own skin begins, a thin skin without hairs or glands.
-  {const vm=(x,y,px,d,o)=>{const dep=-gDb*1000;if(dep>2300)return false;skin(x,y,px,dep,x/1000,y/1000,0,PL[1].body,600);gOrg=o.name};
-    NEW(add('Upper lip',SP([[-103.6,167.2],[-100.8,173.5],[-95.9,173.5],[-96.3,171.6],[-97.2,169.6],[-98.3,167.7]],2.5),0,vm,{open:true}));
-    NEW(add('Lower lip',SP([[-100.8,173.5],[-103.4,179.9],[-96.4,179.7],[-95.8,177.2],[-95.6,175],[-95.8,173.5]],2.5),0,vm,{open:true}))}
+  // On the face the red margin ends at a border (bd: a point on it and the way in from it, for each lip), across which the skin's epidermis and
+  // the red margin's ease into each other over three quarters of a millimetre. A sweat gland belongs to the skin: one is drawn, whole, only if its
+  // middle lies on the skin's side of that stretch.
+  {const bd=[[-103.6,167.2,-0.0939,0.9956],[-103.4,179.9,-0.0286,-0.9996]],kAt=(b,X,Y)=>sstep(0.75,0.05,(X-b[0])*b[2]+(Y-b[1])*b[3]);
+    const vm=(x,y,px,d,o)=>{const dep=-gDb*1000;if(dep>2300)return false;
+      const X=x/1000,Y=y/1000,b=bd[o.lw],k=mx(kAt(b,X,Y),sstep(-0.3,-0.03,d)*sstep(600,300,dep));gOrg=o.name;
+      if(k>=1){skin(x,y,px,dep,X,Y,0,PL[1].body,600);gOrg=o.name;return}
+      if(dep>1000&&px<30){voro(x,y,1700,0.9,217);if(h2(vI,vJ,218)<SWP&&vF<125+px&&kAt(b,(x-vDx)/1000,(y-vDy)/1000)>0.5){skin(x,y,px,dep,X,Y,0,PL[1].body,600);gOrg=o.name;return}}
+      const a=lipA(o.lw,X,Y,0);
+      if(k>0.85&&dep<650){const e0=oE,h0=oH,r0=oR,y0=oY,q=(k-0.85)/0.15;skin(x,y,px,dep,X,Y,0,PL[1].body,600);const e1=oE,h1=oH,r1=oR,y1=oY,l1=gLab;oE=e0;oH=h0;oR=r0;oY=y0;
+        lipCover(a,dep,px,x,y,k,0);oE=mix(oE,e1,q);oH=mix(oH,h1,q);oR=mix(oR,r1,q);oY=mix(oY,y1,q);if(q>0.5)gLab=l1;gOrg=o.name;return}
+      lipCover(a,dep,px,x,y,k,0);if(dep>650&&gLab==='Lamina propria')gLab='Dense connective tissue'};
+    NEW(add('Upper lip',SP([[-103.6,167.2],[-100.8,173.5],[-95.9,173.5],[-96.3,171.6],[-97.2,169.6],[-98.3,167.7]],2.5),0,vm,{open:true,lw:0}));
+    NEW(add('Lower lip',SP([[-100.8,173.5],[-103.4,179.9],[-96.4,179.7],[-95.8,177.2],[-95.6,175],[-95.8,173.5]],2.5),0,vm,{open:true,lw:1}))}
   // The muscle of the lips runs round the mouth, so this section cuts it across. It fills each lip from under the skin to the glands of the mucosa.
   // Its edge is ragged: the bundles end among the fibres of the lip, not along a line.
   {const oo=(x,y,px,d,o)=>{if(d*1000+mix(270,400*vnoise(x/380,y/380,1093)+140*vnoise(x/110,y/110,1094),det(px,90,300))>-30){
       const dep=-gDb*1000;if(dep<2300||sdf(vest.sh,x/1000,y/1000)*1000>dep)return false;   // (towards the skin whatever lies there shows between the bundles; towards the mouth, the fibres of the lip)
-      skin(x,y,px,2250,x/1000,y/1000,0,PL[1].body,600);gOrg=o.name;return}
+      lipBed(x,y,px,1e3,0,0);gLab='Dense connective tissue';gOrg=o.name;return}
     muscleX(x,y,px);gLab='Orbicularis oris'};
     NEW(add('Upper lip',SP([[-96.1,158.6],[-97.7,161],[-98.9,164],[-98.75,167],[-97.6,169.6],[-96.6,171.5],[-95.3,172],[-94.2,170.6],[-93.9,168],[-93.9,160]],2.5),0,oo));
     NEW(add('Lower lip',SP([[-95.9,174.7],[-96.5,175.7],[-97,177.6],[-97.5,180],[-97.5,182],[-96.3,184.7],[-94.6,187],[-93.4,188.3],[-93,187],[-93.9,182],[-94,177.5],[-94.4,176.2],[-94.8,175.2],[-95.3,174.5]],2.5),0,oo))}
@@ -423,8 +460,29 @@ function buildSagittal(){
   const rUt={name:'Uterus',muc:mucEndo,tm:3600,tsm:0,tmp:10500,tad:300,cut:30,mH:0.2,mE:0.23,lace:'Myometrium'};
   const utC=[[-8.1,883.5],[-8.5,881],[-9.6,874],[-11.5,864],[-25,852],[-44,846]],vgC=[[-24,945],[-21,925],[-14.5,900],[-10.9,888.6],[-7.9,879.1]];
   const vag=mkShape(strokeP(vgC,[1.4,1.4,1.4,1.4,1.4,1.4,1.4,1.4,1.6,3.6,8.8,11.9],0.5),4,0.3,true);
-  tubeOrg('Uterus',mkShape(strokeP(utC,[0.6,0.7,0.8,0.9,0.9,0.9],0.5),15.5,0.3,true),'gi',
+  const utO=tubeOrg('Uterus',mkShape(strokeP(utC,[0.6,0.7,0.8,0.9,0.9,0.9],0.5),15.5,0.3,true),'gi',
     {arcs:[{l0:0,r:rCx},{l0:21,r:rUt}],cv:mkCurve(crSpline(utC,false,0.5),17,0.5),blend:7,wob:11,taper:l=>l<9?sqrt(1-(9-l)*(9-l)/81):1,ecto:vag,ext:14.4,tm:3600,tsm:0,tmp:10500,tad:300,sex:0});
+  // The part of the cervix that stands in the vagina, as two outlines: its front wall and its back wall, each traced from the vault down its outer
+  // face (as the tapering wall draws it), round its lip (rounded here) and up its side of the canal. Its squamous epithelium is laid out along
+  // these outlines, so many um under the surface and so far along it, which keeps its cells their own shape all the way to the os. It ends a
+  // little way inside the os, where the endocervix begins (aJ: mm along the outline to that junction).
+  {const cv=utO.cv,G=(X,Y)=>-sdf(utO.sh,X,Y),F=(X,Y)=>{curveAt(cv,X,Y);const l=cvS;return 10.1*(l<9?sqrt(mx(0,1-(9-l)*(9-l)/81)):1)+G(X,Y)},
+      hit=(l,sg,f,n0,n1)=>{for(let k=0;k<30;k++){const m=(n0+n1)/2,q=curvePt(cv,l,sg*m);if(f(q[0],q[1])>0)n0=m;else n1=m}return n0};
+    // (The outer face as the wall draws it has small steps, from the coarse grid its taper is read off. So the outline is smoothed, and where it
+    // faces the vagina it is set 0.12 mm inside the wall, which is then cut back to it. Down the side of the cervix it is found at each level
+    // along the canal; over the dome, which lies almost flat near the os, at each distance out from the canal.)
+    utO.ectoL=[1,-1].map(sg=>{const R=[],sm=A=>{for(let k=0;k<6;k++){const w=A.slice();for(let i=1;i<A.length-1;i++)A[i]=(w[i-1]+2*w[i]+w[i+1])/4}};
+      const L=[],N=[];for(let l=16;l>9.2;l-=0.15){L.push(l);N.push(hit(l,sg,F,hit(l,sg,G,0,2.5)+0.01,16))}
+      sm(N);for(let i=0;i<L.length;i++)R.push(curvePt(cv,L[i],sg*N[i]));
+      const n0=N[N.length-1],nE=hit(0.05,sg,G,0,2.5)+1.4,D=[],H=[];
+      for(let n=n0-0.1;n>nE;n-=0.12){let a=0.0005,b=9.2;for(let k=0;k<30;k++){const m=(a+b)/2,q=curvePt(cv,m,sg*n);if(F(q[0],q[1])>0)b=m;else a=m}D.push(n);H.push(b)}
+      sm(H);for(let i=0;i<D.length;i++)R.push(curvePt(cv,H[i],sg*D[i]));
+      const P=R.map((q,i)=>{const a=R[mx(0,i-1)],b=R[mn(R.length-1,i+1)];let tx=b[0]-a[0],ty=b[1]-a[1];const tl=hyp(tx,ty)||1;tx/=tl;ty/=tl;
+        const sn=F(q[0]-ty*0.05,q[1]+tx*0.05)>F(q[0]+ty*0.05,q[1]-tx*0.05)?1:-1,d=0.12*sstep(0.1,-0.1,sdf(vag,q[0]+sn*ty*0.25,q[1]-sn*tx*0.25));return [q[0]-sn*ty*d,q[1]+sn*tx*d]});   // (set in only where the vagina's lumen lies just outside)
+      const iv=P.length;P.push(curvePt(cv,H[H.length-1]+0.12,sg*hit(H[H.length-1]+0.12,sg,G,0,2.5)));
+      for(let l=1.6;l<=16;l+=0.15)P.push(curvePt(cv,l,sg*hit(l,sg,G,0,2.5)));
+      const sh=mkShape(flat(fillet(P,iv,1.25,14)),0.9,0.05,true),j=curvePt(cv,1.95,sg*(hit(1.95,sg,G,0,2.5)+0.02));
+      return {sh,aJ:sarc(sh,j[0],j[1])}})}
   tubeOrg('Vagina',vag,'gi',{muc:mucSquam,tm:700,tsm:300,tmp:1100,tad:300,cut:30,mH:0.19,mE:0.35,lace:'Vaginal smooth muscle',open:true,sex:0});
   // The urethra, drawn along its length. Male: from the neck of the bladder through the prostate, then the short membranous part inside its sphincter,
   // then the bulb of the penis, where it turns forward and up under the pubic symphysis to enter the shaft. Female: short and straight, down and
