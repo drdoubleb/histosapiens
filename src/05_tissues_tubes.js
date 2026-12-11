@@ -134,8 +134,8 @@ function mrgFoot(o,J,R,X,Y){const e=0.02;
 function tube(x,y,px,d,o){
   esoK=1;tSc=1;glTh=0.5;
   let g=d*1000,jt=1;   // jt: 1 away from any junction with another tube, falling to 0 on the line where the two walls meet
-  let tm=o.tm,tsm=o.tsm,tmp=o.tmp,tad=o.tad,fA=o.fA,muc=o.muc,cut=o.cut,mH=o.mH,mE=o.mE,vil=o.vil,lace=o.lace,nm=o.name,sub=o.sub,wf=null,rg=o.kind==='resp',gl=rg,cr=null,ck=1,fm=1,cov=null,ln=null;   // (ln: a region's name for the lumen it faces, if not its own)   // (rg: cartilage rings in the wall; gl: glands; cr: crypts, and how far they are developed here; fm: how many times closer its folds lie)
-  if(o.reg){const r=o.reg(x/1000,y/1000);tm=r.tm;tsm=r.tsm;tmp=r.tmp;tad=r.tad;fA=r.fA||0;muc=r.muc;cut=r.cut||30;mH=r.mH;mE=r.mE;vil=r.vil||0;lace=r.lace;nm=r.name;sub=r.sub;wf=r.wf;if(r.gl)gl=true;cr=r.crypt;fm=r.fM||1;cov=r.cov;ln=r.lumName;
+  let tm=o.tm,tsm=o.tsm,tmp=o.tmp,tad=o.tad,fA=o.fA,muc=o.muc,cut=o.cut,mH=o.mH,mE=o.mE,vil=o.vil,lace=o.lace,nm=o.name,sub=o.sub,wf=null,rg=o.kind==='resp',gl=rg,cr=null,ck=1,fm=1,cov=null,ln=null,ml=null;   // (ln: a region's name for the lumen it faces, if not its own; ml: its name for its mucosa seen from far off)   // (rg: cartilage rings in the wall; gl: glands; cr: crypts, and how far they are developed here; fm: how many times closer its folds lie)
+  if(o.reg){const r=o.reg(x/1000,y/1000);tm=r.tm;tsm=r.tsm;tmp=r.tmp;tad=r.tad;fA=r.fA||0;muc=r.muc;cut=r.cut||30;mH=r.mH;mE=r.mE;vil=r.vil||0;lace=r.lace;nm=r.name;sub=r.sub;wf=r.wf;if(r.gl)gl=true;cr=r.crypt;fm=r.fM||1;cov=r.cov;ln=r.lumName;ml=r.mucName;
     if(o.lumN&&g<-1200){const n=o.lumN(x/1000,y/1000);if(n)nm=n}
     if(o.regMix){const w=o.regMix(x/1000,y/1000,r);if(w>0){const q=rgQ;tm=mix(tm,q.tm,w);tsm=mix(tsm,q.tsm,w);tmp=mix(tmp,q.tmp,w);tad=mix(tad,q.tad,w);fA=mix(fA,q.fA||0,w);if(!r.fM&&q.fM)fm=q.fM}}} // wall and folds ease from one region into the next
   else if(o.arcs){ // Regions along a stroked shape, by distance (mm) from its start. With a course given (o.cv) the distance is measured along the
@@ -217,7 +217,7 @@ function tube(x,y,px,d,o){
           if(dp>0){const dd=cyD+cyR*(1-dp);h=mx(0,1-abs(g-dd)/90);gm=mn(g,dd)-h*h*22;if(dd<g)sm=cyT;esoK*=mix(1,0.5,q)}}}}}
   if(gm<tmM&&g<tm+tsm*0.6){
     const c=cov?cov(sm,gm):gm<-vil?0:gm<0?0.45:1;   // (cov: a region's own account of how much of each level above its surface is tissue)
-    if(px>=cut){gLab=c?'Mucosa':'Lumen';if(!c&&ln)gOrg=ln;oH+=mH*c;oE+=mE*c;return}
+    if(px>=cut){gLab=c?ml||'Mucosa':'Lumen';if(!c&&ln)gOrg=ln;oH+=mH*c;oE+=mE*c;return}
     muc(sm,jt<1&&gm<0&&o.vil?gm/mx(jt,0.04):gm,px,x,y,tmM);   // (villi shorten to nothing towards a junction)
     const w=det(px,cut*0.35,cut);if(w<1){oH=mix(mH*c,oH,w);oE=mix(mE*c,oE,w);oR*=w}
     return}
