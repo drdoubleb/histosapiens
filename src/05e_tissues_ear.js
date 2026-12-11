@@ -41,15 +41,115 @@ function innerSpace(x,y,px,d,o){ // a space of the bony labyrinth, filled with p
   if(g>0)return false;
   if(g>-9){gLab='Endosteum';oE+=0.7;oH+=0.1;return}
   const X=o.s*x/1000-o.cx,Y=y/1000-o.cy,e=hyp(X/o.rx,Y/o.ry),t=(1-e)*mn(o.rx,o.ry)*1000;   // t: um inside the wall of the membranous part
-  if(o.mac){const a=atan2(Y/o.ry,X/o.rx);   // a macula on the floor of the sac: hair cells and supporting cells under a jelly weighted with otoconia
-    if(a>0.5&&a<2.6){const k=sstep(0.5,0.75,a)*sstep(2.6,2.35,a);
-      if(t<0&&t>-110*k){gLab='Macula · nerve fibres and connective tissue';fibro(x,y,px,0.4,673);return}
-      if(t>=0&&t<36*k+4){gLab='Macula · hair cells and supporting cells';oE+=0.5;oH+=0.06;if(px<12)cellsN(x,y,px,7.5,0.85,2.5,1.9,0.2,674);else oH+=0.3;return}
-      if(t>=0&&t<60*k){gLab='Otolithic membrane';oE+=0.2;return}
-      if(t>=0&&t<74*k){gLab='Otoconia';oE+=0.25;oH+=0.25+0.5*sstep(0.35,0.7,vnoise(x/3,y/3,675))*det(px,1,5);return}}}
   const c=line(t,2.2,px);
-  if(c>0.5){gLab=o.wall;oE+=0.5*c;oH+=0.25*c;return}
   if(t>0){gLab=o.inner+' · endolymph';oE+=0.035}else{gLab='Perilymph';oE+=0.02}
+  if(c>0){oE+=0.47*c;oH+=0.25*c;if(c>0.5)gLab=o.wall}   // (a line finer than a pixel is as faint as the share of the pixel it covers)
+}
+// ---- the vestibular labyrinth: utricle, saccule and an ampulla ----
+// A membranous sac is an ellipse (o.cx,o.cy,o.rx,o.ry, mm). sacT gives the depth inside its wall in um (negative outside) and sets sacA, the angle round it.
+let sacA=0;
+function sacT(o,X,Y){const u=(X-o.cx)/o.rx,v=(Y-o.cy)/o.ry,e=hyp(u,v);sacA=atan2(v,u);return e<1e-6?mn(o.rx,o.ry)*1000:(1-e)*e/hyp(u/o.rx,v/o.ry)*1000}
+// The sensory epithelium of a macula or a crista, in layer coordinates: q um along the surface, dl um below it, te its height. Two tiers of nuclei:
+// those of the hair cells, round and pale, in the upper half; those of the supporting cells, oval and dark, in a row on the basement membrane. A type I
+// hair cell is a flask in a pale calyx; a type II is a column. hc: the share of places that hold a hair cell (none at the edge of the patch).
+function nseEpi(q,dl,te,px,hc){
+  let E=0.44,H=0.05;const w=det(px,1.5,5),cs=floor(q/5.6),fs=q-(cs+0.5)*5.6;
+  let n=nucl(dl-(te-5.3-2.6*h2(cs,1,1080)),fs,3.3,1.9,1,0,px,2,0.25);
+  if(hc>0){const ch=floor(q/10.5),fh=q-(ch+0.5)*10.5-(h2(ch,2,1081)-0.5)*3;
+    if(h2(ch,3,1082)<hc&&te>24){const dc=te*0.4+(h2(ch,4,1083)-0.5)*5;
+      if(h2(ch,5,1084)<0.55)E=mix(E,0.2,aa((1-hyp(fh/4.4,(dl-dc-1.5)/8.5))*4.4,px)*w);   // the calyx round a type I cell
+      else E=mix(E,0.54,aa((1-hyp(fh/3.1,(dl-dc+1)/9))*3.1,px)*w);
+      const nh=nucl(dl-dc,fh,3.1,2.9,1,0,px,1.35,0.6);if(nh>n)n=nh}}
+  if(dl<1.6)E+=0.3*w;   // the plates in which the hairs are rooted: a dense line at the surface
+  oE+=E-0.05*hc*(1-w);oH+=H+mix((4.6+2*hc)/mx(te,20)*mn(1,te/14),n,w);   // (from far off, the mean of all this; measured)
+}
+function nseHair(q,h,px,len,hc){ // the hair bundles that stand on it: how much of a point h um above the surface one covers
+  const ch=floor(q/10.5),fh=q-(ch+0.5)*10.5-(h2(ch,2,1081)-0.5)*3;
+  if(h2(ch,3,1082)>=hc)return 0;
+  const L=len*(0.65+0.35*h2(ch,6,1085));
+  return h>L?0:line(abs(fh),1.5*(1-0.6*h/L)+0.3,px)*det(px,0.8,3);
+}
+function nseNerve(x,y,px,q,b,nm){ // the tissue under it, b um below the basement membrane: loose, with bundles of nerve fibres rising to the hair cells
+  const c=floor(q/64),f=q-(c+0.5)*64-(h2(c,7,1086)-0.5)*22;
+  if(h2(c,9,1088)<0.75&&b>5){const m=aa(9+5*h2(c,8,1087)-abs(f),px);
+    if(m>0.5){axons(b+c*977,f,px);gLab=nm+' · nerve fibres';return}}
+  gLab=nm+' · connective tissue';fibro(x,y,px,0.36,673);
+}
+// A macula: the patch of sensory epithelium of the utricle or the saccule (S), with on it a jelly into which the hair bundles reach, weighted with
+// crystals, the otoconia. t: um inside the wall of the sac; q: um along it from the middle of the patch; k: 1 in the patch, falling to 0 at its edge.
+// Under it, tissue with nerve fibres: a thin layer on the utricle, a pad that binds the saccule to the bone. Returns false outside the macula.
+function macula(x,y,px,t,q,k,S){
+  if(t<0){if(-t>S.ct*k)return false;nseNerve(x,y,px,q,-t,'Macula of the '+S.nm);return true}
+  const te=3+36*sstep(0,0.7,k),kk=sstep(0.3,0.9,k),hc=sstep(0.45,0.9,k);
+  if(t<te){gLab='Macula of the '+S.nm+' · sensory epithelium';nseEpi(q,te-t,te,px,hc);return true}
+  const h=t-te;
+  if(h<21*kk){gLab='Otolithic membrane';oE+=mix(0.145,0.13+0.3*nseHair(q,h,px,9,hc),det(px,0.8,3));return true}
+  if(h<38*kk){gLab='Otoconia';let H=0.5;   // small crystals, packed
+    if(px<4){voroB(x,y,4.6,0.85,675);H=mix(H,vB>0.45?0.45+0.55*h2(vI,vJ,1089):0.12,det(px,1,4))}
+    oE+=0.2;oH+=H;return true}
+  return false;
+}
+function vestibule(x,y,px,d,o){ // the bony vestibule: perilymph, and in it the utricle and the saccule (o.sacs)
+  const g=d*1000;gOrg=o.name;
+  if(g>0)return false;
+  if(g>-9){gLab='Endosteum';oE+=0.7;oH+=0.1;return}
+  const X=o.s*x/1000,Y=y/1000;let tw=-1e9,nm='';
+  for(let i=0;i<o.sacs.length;i++){const S=o.sacs[i],t=sacT(S,X,Y);
+    if(t>-S.ct-5){const dl=wrapA(sacA-S.a0),k=sstep(S.da,S.da-0.25,abs(dl));
+      if(k>0&&macula(x,y,px,t,dl*S.R,k,S))return}
+    if(t>tw){tw=t;nm=S.nm}}
+  const c=line(tw,2.2,px);   // the wall of the sac: a line finer than a pixel from far off, and then as faint as the share of the pixel it covers
+  if(tw>0){gLab=(nm==='utricle'?'Utricle':'Saccule')+' · endolymph';oE+=0.035}else{gLab='Perilymph';oE+=0.02}
+  if(c>0){oE+=0.47*c;oH+=0.25*c;if(c>0.5)gLab='Wall of the '+nm}
+}
+// The ampulla of a semicircular canal: the membranous ampulla (an ellipse, as a sac) nearly fills its bony one. From its floor rises the crista, a
+// ridge cut here across: a core of loose tissue with nerve fibres, covered at the crest by sensory epithelium and on its flanks by the tall cells of
+// the planum semilunatum. On the crest stands the cupula, a jelly without crystals that reaches the roof, the hair bundles in its base.
+// The ridge is laid out about the point of the wall where it stands (o.wx,o.wy), u um along the wall from it and v um up into the ampulla.
+const CRH=400,CRS=240;   // the height of the ridge and its half-width, um
+function crS(u){const a=abs(u);return CRH*exp(-u*u/(CRS*CRS))+24*sstep(2.9*CRS,2.1*CRS,a)}   // the height of its surface
+const CRA=(()=>{const a=new Float32Array(121);for(let i=1;i<121;i++){const u=(i-0.5)*8,s=2*u/(CRS*CRS)*CRH*exp(-u*u/(CRS*CRS));a[i]=a[i-1]+8*sqrt(1+s*s)}return a})();   // length along its surface, every 8 um out from the crest
+function ampulla(x,y,px,d,o){
+  const g=d*1000;gOrg=o.name;
+  if(g>0)return false;
+  if(g>-9){gLab='Endosteum';oE+=0.7;oH+=0.1;return}
+  const X=o.s*x/1000,Y=y/1000,t=sacT(o,X,Y),u=((X-o.wx)*o.tx+(Y-o.wy)*o.ty)*1000,v=((X-o.wx)*o.nx+(Y-o.wy)*o.ny)*1000,au=abs(u);
+  if(au<720){const k=au/8,i=k>119?119:floor(k),q=(u<0?-1:1)*(CRA[i]+(CRA[i+1]-CRA[i])*(k-i)),hc=sstep(1.55*CRS,1.05*CRS,au);
+    let m=-1e6;   // um under the surface of the ridge (its far side, the roof, is no part of it)
+    if(v<650){
+      if(t<0){if(au<300-0.5*t){nseNerve(x,y,px,u,-t+400,'Crista ampullaris');return}}   // under the ridge its core runs on through the wall to the bone
+      else{const sl=2*u/(CRS*CRS)*CRH*exp(-u*u/(CRS*CRS)),te=24*sstep(2.9*CRS,2.1*CRS,au)+22*exp(-u*u/(0.8*CRS*CRS));m=(crS(u)-t)/sqrt(1+sl*sl);
+        if(m>te){nseNerve(x,y,px,u,400-t,'Crista ampullaris');return}
+        if(m>0){gLab=hc>0.5?'Crista ampullaris · sensory epithelium':'Planum semilunatum';nseEpi(q,m,te,px,hc);return}}}
+    if(t>3&&aa(236+26*sin(v/260)+10*vnoise(v/110,1.5,1090)-au,px)>0.5){gLab='Cupula';   // faintly striped along the hairs it holds
+      oE+=0.1+0.03*sin(u/6.5+2*vnoise(u/40,v/200,1091))*det(px,1.5,5)+(m>-40?0.28*nseHair(q,-m,px,34,hc):0);return}}
+  const c=line(t,2.2,px);
+  if(t>0){gLab='Ampulla · endolymph';oE+=0.035}else{gLab='Perilymph';oE+=0.02}
+  if(c>0){oE+=0.47*c;oH+=0.25*c;if(c>0.5)gLab='Wall of the ampulla'}
+}
+// The vestibular ganglion, a swelling of the vestibular nerve in the fundus of the meatus: large round nerve cell bodies, each in a ring of
+// satellite cells, among the fibres that run through it. Each cell is whole, by where its own centre lies. VGF: its colour from far off (E, H; measured).
+const VGF=[0.42,0.095];
+function vestGanglion(x,y,px,d,o){
+  const dep=-d*1000;
+  if(px>12){gLab='Vestibular ganglion';oE+=VGF[0];oH+=VGF[1];return}
+  const e0=oE,h0=oH;
+  voroB(x,y,38,0.8,1092);const r=vF,i=vI,j=vJ,R=mn(11+5*h2(i,j,1093),cellInr(i,j,38,0.8,1092)-3.5);
+  if(h2(i,j,1094)<0.62&&R>8&&-sdf(o.sh,(x-vDx)/1000,(y-vDy)/1000)*1000>R+12&&r<R+3){
+    gLab='Vestibular ganglion cell';const dx=vDx,dy=vDy,rn=hyp(dx-1.5,dy+1);
+    if(r>R){oE+=0.4;oH+=0.06+ringN(atan2(dy,dx),r,r,R+1.5,mx(4,Math.round(TAU*R/13)),1.15,3.3,px,1.9,0.2,i*7+j)*det(px,1.5,6)}   // satellite cells
+    else if(rn<1.4){oE+=0.4;oH+=0.3+1.2*det(px,2,6)}                                    // nucleolus
+    else if(rn<4.8){oE+=0.16;oH+=0.07+0.5*line(abs(rn-4.4),0.4,px)}                     // a pale round nucleus
+    else{oE+=0.6;oH+=0.2+0.1*vnoise(x/3,y/3,1095)*det(px,0.8,3)}}                       // cytoplasm with Nissl substance
+  else{gLab='Nerve fibres';if(curveAt(o.cv,x/1000,y/1000))axons(cvS*1000,cvN*1000,px);else axons(x,y,px)}
+  {const c=bandC(dep,0,8,px);if(c>0){oE=e0+mix(oE-e0,0.68,c);oH=h0+mix(oH-h0,0.1,c);if(c>0.5)gLab='Perineurium'}}
+  if(px>6){const k=det(px,6,12);oE=e0+mix(VGF[0],oE-e0,k);oH=h0+mix(VGF[1],oH-h0,k);if(k<0.5)gLab='Vestibular ganglion'}
+}
+function nerveTwig(x,y,px,d,o){ // a branch of the vestibular nerve in its canal through the bone, or crossing the perilymph: fibres in a thin sheath
+  const c=bandC(-d*1000,0,8,px);
+  if(c>=1){gLab='Perineurium';oE+=0.68;oH+=0.1;return}
+  const e0=oE,h0=oH;gLab='Nerve fibres';if(curveAt(o.cv,x/1000,y/1000))axons(cvS*1000,cvN*1000,px);else axons(x,y,px);
+  if(c>0){oE=e0+mix(oE-e0,0.68,c);oH=h0+mix(oH-h0,0.1,c)}
 }
 function iam(x,y,px,d,o){ // internal acoustic meatus: a canal lined by dura and filled with fluid, opening into the posterior fossa
   const w=-d*1000;if(w<0)return false;
