@@ -159,7 +159,10 @@ function buildCoronal(){
   const duo=NEW(tubeOrg('Duodenum',ST([[35,667],[12,672],[-16,676],[-38,681],[-45,696],[-44,716],[-36,729],[-10,732],[10,729],[22,718],[25,711]],4.5,4,true),'gi',
     {seed:941,muc:mucSmall,tm:300,tsm:900,vil:680,fA:1500,fP:6500,cut:30,mH:0.175,mE:0.41,sub:brunner,axial:true}));
   // the right kidney sits lower than the left, under the liver; each adrenal caps the upper pole of its kidney
-  S.adR=SP([[-66,692],[-56,679],[-45,689],[-54,696]],3,true);S.adL=SP([[66,690],[72,679],[84,677],[90,684],[80,689]],3,true);
+  // In this plane an adrenal is a thin plate bent on itself: the right an inverted V, the left a crescent over the pole of its kidney. Its limbs are 4 to 6 mm
+  // thick, of which the cortex takes about 1.8 mm on each face, so that the medulla is a narrow core, widest in the body of the gland.
+  S.adR=mkShape(crSpline([[-65.5,693.5],[-62,686.5],[-57,679.5],[-52.3,683.5],[-50.6,687.6],[-52.3,690.4],[-54.2,687.3],[-56.7,685.7],[-59.6,690],[-62.6,695.2]],true,0.3),3,0,true);
+  S.adL=mkShape(crSpline([[66,690.5],[69,683.5],[75.5,678.5],[84,677],[90.5,681.5],[89,684.5],[84,681.8],[77.5,683],[72.5,687],[69.5,692]],true,0.3),3,0,true);
   add('Adrenal gland',S.adR,0,adrenal);add('Adrenal gland',S.adL,0,adrenal);
   const K=[[0,-55],[15,-47],[25,-27],[23,-12],[18,0],[23,12],[25,27],[15,47],[0,55],[-16,48],[-27,27],[-30,0],[-27,-27],[-16,-48]];
   const kid=(cx,cy,rot,fl)=>{const sh=mkShape(crSpline(xform(K,cx,cy,rot,fl),true,1.2),13),c=xform([[11,0]],cx,cy,rot,fl)[0];
