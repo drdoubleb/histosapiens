@@ -75,7 +75,7 @@ function thymus(x,y,px,d,o){
     if(px<16){if(sb<8&&ok){gLab='Septum';septum(x,y,px,sb,vNx,vNy,0.7,8)}else{if(sb-8<lim&&dep>60)lim=sb-8;fat(x,y,px,lim)}}
     else{const c=ok?line(sb,8,px):0;
       if(c>=1){gLab='Septum';septum(x,y,px,sb,vNx,vNy,0.7,8)}
-      else{const e1=oE,h1=oH;if(px<30&&sb-8<lim&&dep>60)lim=sb-8;fat(x,y,px,lim);if(c>0){lobMix(c,0.7,0.035,e1,h1);if(c>0.5)gLab='Septum'}}}}
+      else{const e1=oE,h1=oH;if(px<30&&sb-8<lim&&dep>60)lim=sb-8;fat(x,y,px,lim);if(c>0){lobMix(c,0.7,FIBH,e1,h1);if(c>0.5)gLab='Septum'}}}}
   if(isl>0){oE=e0+mix(oE-e0,fE,isl);oH=h0+mix(oH-h0,fH,isl);oR=r0+mix(oR-r0,fR,isl);if(isl>0.5)gLab=lab}
   if(far<1){oE=e0+mix(THF[0],oE-e0,far);oH=h0+mix(THF[1],oH-h0,far);oR=r0+mix(THF[2],oR-r0,far);if(far<0.5)gLab='Thymus'}
 }

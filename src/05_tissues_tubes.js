@@ -102,11 +102,19 @@ function submucosa(x,y,px){
         if(tdGm>tbTm+R+6&&tdG<tbEnd-R-6){gLab=h<0.22?'Submucosal arteriole':'Submucosal venule';vesselRing(x,y,px,dx,dy,r,R,h<0.22?R*0.4:R*0.14+2,vi*5+vj);return}}}}
   fibro(x,y,px,0.4,161);
 }
+const DTE=0.45*(0.9785-0.0174*0.45),DTC=0.1444;   // the connective tissue between the bundles from far off: its tone (as fibro gives it), and its share of the coat (measured)
 function detrusor(x,y,px,lab){ // interlacing bundles: some run in the plane and swirl, some are cut across, with a little connective tissue between
   gLab=lab||'Detrusor muscle';
   const w=vnoise(x/900,y/900,166),w2=abs(vnoise(x/420,y/420,167)-0.5);
-  if((w2<0.035||abs(w-0.62)<0.012)&&px<60){gLab='Interstitial connective tissue';fibro(x,y,px,0.45,168);return}
-  if(w<0.62)smusF(x,y,px,0);else smusX(x,y,px);
+  if(px<30){
+    if(w2<0.035||abs(w-0.62)<0.012){gLab='Interstitial connective tissue';fibro(x,y,px,0.45,168);return}
+    if(w<0.62)smusF(x,y,px,0);else smusX(x,y,px);return}
+  // From 30 um per pixel the connective tissue is no wider than two pixels: it is laid over the muscle by the share of the pixel it covers (890 and
+  // 1920: um to a unit of each noise, on average), and from 300 by its share of the whole coat. It lets through far more light than the muscle,
+  // so a coat drawn as muscle alone would be too dark from far off.
+  const e0=oE,h0=oH;if(w<0.62)smusF(x,y,px,0);else smusX(x,y,px);
+  let c=DTC;if(px<300){const a=line(w2*890,31,px),b=line(abs(w-0.62)*1920,23,px);c=a+b-a*b}
+  if(c>0){lobMix(c,DTE,FIBH,e0,h0);if(c>0.5)gLab='Interstitial connective tissue'}
 }
 function tubeClr(o){ // for each position along a tube's wall: how far (mm) the lumen runs before another part of the wall is nearer. Folds are kept shorter than this,
   const sh=o.sh,L=sh.L,poly=sh.poly,cum=sh.cum,m=poly.length/2,n=Math.max(8,Math.ceil(L/0.4)),c=new Float32Array(n),tmax=mn(sh.band-0.3,4.5); // so they never cross the lumen's midline or pile up in a tight corner

@@ -205,7 +205,7 @@ function tongueF(x,y,px){ // from 30 um per pixel: septa and glands (and from 48
   if(px<300){const d=abs(vnoise(x/520,y/520,472)-0.5)*TGS;
     cs=line(d,0.03*TGS,px);cf=px<48?0:line(d,TGF*TGS,px)*aa((vnoise(x/200,y/200,473)-0.5)*TGM,px);
     cg=aa((vnoise(x/3000,y/3000,475)-0.64)*TGB,px);if(cg>0)cg*=aa((glandF(x,y)-0.62)*TGL,px)}
-  if(cs>0){lobMix(cs,0.483,0.035,e0,h0);if(cs>0.5)gLab='Connective tissue septum'}
+  if(cs>0){lobMix(cs,0.485,FIBH,e0,h0);if(cs>0.5)gLab='Connective tissue septum'}
   if(cg>0){lobMix(cg,0.42,0.3,e0,h0);if(cg>0.5)gLab='Seromucous glands'}
   if(cf>0){lobMix(cf,FATE,FATH,e0,h0);if(cf>0.5)gLab='Adipose tissue'}
 }
