@@ -92,7 +92,6 @@ function boneM(x,y,px){
     if(h2(k,ring+vJ*7,35)<0.7){const c=aa((1-q)*2,px)*w;E=mix(E,0.1,c);H=mix(H,nucl(arc,rad,3.4,1.15,1,0,px,2,0.1),c)}}   // an osteocyte in its lacuna (the matrix round the lacuna keeps its stain)
   oE+=mix(BMF[0],E,d);oH+=mix(BMF[1],H,d);oR+=BMF[2]*(1-d);
 }
-const MGE=0.34,MGH=0.13;   // the loose ground of cellular marrow, between its cells
 // What bone() tells marrow() about the bone round it: the bone's outline if it has one, the cortex's thickness (mm), the distance from the cortex at this pixel (um),
 // and the trabecular field here with the level below which it is bone (or the osteoblasts on it).
 let mwSh=null;
@@ -100,61 +99,135 @@ let mwCt=0;
 let mwDc=1e9;
 let mwN=1;
 let mwTh=-1;
-// The distance (um) from a point in cellular marrow to the nearest fat cell: to the nearest edge of the fat-cell tessellation that has a fat cell beyond it.
-// Negative if the point is itself inside a fat cell.
-function fatRoom(x,y,red){
+// Marrow: fat cells in a tissue of blood-forming cells. Each patch of a tessellation (78 um) may hold one fat cell: the patch, less a thin margin,
+// where it lies within a radius of the patch's centre. Where it meets another fat cell the two are flat against each other; everywhere else it is
+// round, and it does not reach into a patch that holds none.
+// Where red marrow is plentiful the fat cells are round, of several sizes, and stand apart or touch over a small face, the cells filling the ground
+// between them: the radius is no more than a little over the patch's inner radius (MWC times it), and some patches hold no fat cell (MWP: the share
+// that do). Where there is little red marrow the fat cells fill their patches, flat against one another, and only the corners between them are left
+// to the cells: every patch holds one, MWC is large, and the radius (MWQ, as a share of the patch size) is large.
+// The fat cells' insides fill as much of the marrow as they did when every fat cell was a whole patch (95% without red marrow, 36% in the reddest). MWTP: the
+// share of patches that gives each share of fat, with the cells at their roundest; MWTU: how far along the way from the roundest cells in every patch
+// (0) through MWC rising (to 1) and then MWQ rising (to 2) gives each share of fat beyond that. Both measured.
+let MWP=1,MWQ=0.6,MWC=1.3,mwRed=-1;
+const MWTU=[0.537,0,0.634,0.1,0.691,0.2,0.724,0.3,0.744,0.4,0.756,0.5,0.769,0.7,0.776,1,0.821,1.1,0.856,1.2,0.884,1.3,0.905,1.4,0.921,1.5,0.932,1.6,0.94,1.7,0.946,1.8,0.951,2],MWTP=[0.208,0.5,0.262,0.6,0.321,0.7,0.387,0.8,0.458,0.9,0.537,1];
+function lut(T,v){if(v<=T[0])return T[1];for(let i=0;i<T.length-2;i+=2)if(v<=T[i+2])return mix(T[i+1],T[i+3],(v-T[i])/(T[i+2]-T[i]));return T[T.length-1]}
+// Two flat tones, each the stain that lets through the mean light of the detail it stands for (measured at 0.5 and 1 um per pixel): mwF, the whole
+// marrow, fat cells and cells together, from far off (MWF: for each tenth of red marrow; E, H, R); mwC, its cellular part alone, once its cells can
+// no longer be told apart.
+const MWF=[0.047,0.0074,0.0074,0.0548,0.02,0.0154,0.0615,0.0352,0.0254,0.0686,0.0512,0.0357,0.0754,0.0693,0.047,0.0841,0.0871,0.0575,0.0936,0.1055,0.0676,0.1057,0.1274,0.0789,0.1182,0.15,0.0901,0.1329,0.1734,0.1004,0.1493,0.1973,0.1098];
+let mwFE=0,mwFH=0,mwFR=0,mwCE=0,mwCH=0,mwCR=0,mwPF=0,mwL=40,mwG=1;
+const MWXE=0.048;   // a fat cell and its membrane, as one tone
+function mwSet(red){const t=0.95*(1-0.62*red);mwRed=red;MWP=lut(MWTP,t);{const u=lut(MWTU,t);MWC=1.3+2.7*u;MWQ=u<1?0.6:0.6+0.4*(u-1)}mwL=31+24*mx(0,red-0.3);mwG=mn(1,0.3+6*red);
+  const u=mn(9.999,mx(0,red*10)),k=floor(u)*3,f=u-floor(u);mwFE=mix(MWF[k],MWF[k+3],f);mwFH=mix(MWF[k+1],MWF[k+4],f);mwFR=mix(MWF[k+2],MWF[k+5],f);
+  mwCE=0.319;mwCH=0.245+0.088*red;mwCR=0.078+0.043*red;
+  // (the share of whole fat cells that, with the cellular part for the rest, lets through the light of the whole marrow; in green)
+  const lc=exp(-(0.7*mwCH+0.85*mwCE+0.82*mwCR));mwPF=(exp(-(0.7*mwFH+0.85*mwFE+0.82*mwFR))-lc)/(exp(-0.85*MWXE)-lc)}
+// (what has been worked out for a patch, or for a cell, is kept: each is asked for by every pixel of it, and by its neighbours)
+const mwRI=new Int32Array(512),mwRJ=new Int32Array(512),mwRK=new Float64Array(512).fill(-1),mwRV=new Float64Array(512);
+const mwQI=new Int32Array(256),mwQJ=new Int32Array(256),mwQK=new Float64Array(256).fill(-1),mwQV=new Float64Array(256);
+function mwRad(i,j){ // the radius of the fat cell of patch (i,j), um (far below zero: the patch holds none)
+  const k=(i&63)|((j&7)<<6);if(mwRK[k]===mwRed&&mwRI[k]===i&&mwRJ[k]===j)return mwRV[k];
+  let R=78*MWQ*(0.78+0.44*h2(i,j,1100)),m=1e9;
+  const h0=hi(i,j,36),sx=((h0&65535)/65536-0.5)*0.9,sy=((h0>>>16)/65536-0.5)*0.9;
+  for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){if(a===0&&b===0)continue;
+    const h=hi(i+a,j+b,36),dx=a+((h&65535)/65536-0.5)*0.9-sx,dy=b+((h>>>16)/65536-0.5)*0.9-sy,d2=dx*dx+dy*dy;if(d2<m)m=d2;
+    if(MWP<1&&h2(i+a,j+b,37)>=MWP){const d=sqrt(d2)*39-1.2;if(d<R)R=d}}   // (half way to the centre of a patch without a fat cell)
+  {const q=MWC*sqrt(m)*39;if(q<R)R=q}                                    // (the patch's inner radius: half way to the nearest centre)
+  if(R<12)R=-1e6;                                                        // (too small a space for a fat cell)
+  mwRI[k]=i;mwRJ[k]=j;mwRK[k]=mwRed;mwRV[k]=R;return R;
+}
+// The distance (um) from a point to the nearest fat cell (to the outer face of its membrane). Negative inside one.
+function fatRoom(x,y){
   const S=78,J=0.9,qx=x/S,qy=y/S,ix=floor(qx),iy=floor(qy);let best=1e9,bi=0,bj=0,bx=0,by=0;
   for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const h=hi(ix+i,iy+j,36),cx=ix+i+0.5+((h&65535)/65536-0.5)*J-qx,cy=iy+j+0.5+((h>>>16)/65536-0.5)*J-qy,d=cx*cx+cy*cy;
     if(d<best){best=d;bi=ix+i;bj=iy+j;bx=cx;by=cy}}
-  if(h2(bi,bj,37)>red*0.62)return -1;
-  let m=1e9;
-  for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){if((i===0&&j===0)||h2(bi+i,bj+j,37)<=red*0.62)continue;
-    const h=hi(bi+i,bj+j,36),cx=bi+i+0.5+((h&65535)/65536-0.5)*J-qx,cy=bj+j+0.5+((h>>>16)/65536-0.5)*J-qy,ex=cx-bx,ey=cy-by,
-      d=(cx*cx+cy*cy-best)/(2*sqrt(ex*ex+ey*ey));if(d<m)m=d}
-  return m*S-0.9;
+  let m=1e9,vb=1e9;
+  for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){if(i===0&&j===0)continue;
+    const h=hi(bi+i,bj+j,36),cx=bi+i+0.5+((h&65535)/65536-0.5)*J-qx,cy=bj+j+0.5+((h>>>16)/65536-0.5)*J-qy,ex=cx-bx,ey=cy-by,r2=cx*cx+cy*cy,
+      d=(r2-best)/(2*sqrt(ex*ex+ey*ey))*S;   // to the edge of the patch on that side
+    if(d<vb)vb=d;
+    if(d<m&&h2(bi+i,bj+j,37)<MWP){const q0=sqrt(r2)*S-0.9;if(q0-78*MWQ*1.22<m){const q=q0-mwRad(bi+i,bj+j),dn=d>q?d:q;if(dn<m)m=dn}}}
+  if(h2(bi,bj,37)<MWP){const q=mwRad(bi,bj)+0.9-sqrt(best)*S,sIn=vb<q?vb:q;if(sIn>0)return -sIn;if(-sIn<m)m=-sIn}
+  return m;
 }
+const MGE=0.34,MGH=0.13;   // the loose ground of cellular marrow, between its cells
+// A nucleus (stain n, from nucl; nM: how much of the pixel it covers) over cytoplasm of haematoxylin h. A nucleus that fills its pixels simply hides the
+// cytoplasm. One that covers part of a pixel dims it by the light it blocks: nucl gives the stain for that over clear glass, which over stained
+// cytoplasm is too little, so there the two are added as light (base: the nucleus's own stain where it covers the pixel; ar: the product of its
+// half-axes, since a round edge softened over a pixel gains area, px*px/12 on that product, which is taken off again).
+function mwNuc(h,n,fade,px,base,ar){if(px<=1.3||nM>=1||nM<=0)return h>n?h:n;const m=nM*fade*ar/(ar+px*px/12);return -Math.log((1-m)*exp(-0.7*h)+m*exp(-0.7*(h>base?h:base)))/0.7}
+const MWMH=0.25;   // what a fat cell's nucleus adds to its membrane, when it is too small to draw
 function marrow(x,y,px,red){
   gLab=red>0.5?'Haematopoietic marrow':'Fatty marrow';
-  // Two flat tones, each the stain that lets through the mean light of the detail it stands for (measured at 1 to 4 um per pixel, for each share of
-  // red marrow): the whole marrow, fat cells and cells together, from far off; and its cellular part alone, once its cells can no longer be told apart.
-  const fE=0.0463+0.0397*red+0.0726*red*red,fH=0.0044+0.1678*red+0.0236*red*red,fR=0.0067+0.1278*red-0.0352*red*red;
-  if(px>60){oE+=fE;oH+=fH;oR+=fR;return}
-  const MWE=0.336+0.01*red,MWH=0.302+0.024*red,MWR=0.083+0.013*red;
-  voroB(x,y,78,0.9,36);const isFat=h2(vI,vJ,37)>red*0.62,b=vB,bnx=vNx,bny=vNy,fI=vI,fJ=vJ,fDx=vDx,fDy=vDy,fF=vF,d=det(px,6,60);
+  if(red!==mwRed)mwSet(red);
+  const fE=mwFE,fH=mwFH,fR=mwFR,MWE=mwCE,MWH=mwCH,MWR=mwCR;
+  if(px>900){oE+=fE;oH+=fH;oR+=fR;return}
+  if(px>48){
+    // A pixel as wide as a fat cell, or wider, shows no shape: only more fat or less. Each pixel is given one tone or the other, as often as the marrow
+    // has it, and the difference from the whole marrow is shrunk by as much as it is in the high-power picture reduced (measured), through the light
+    // it lets pass (in green), since light adds and stain does not. So the marrow keeps its mottle until it is far too fine to see, and its colour.
+    const f=h2(floor(x/px),floor(y/px),37)<mwPF,a=MWB(px),E=f?MWXE:MWE,H=f?0:MWH,R=f?0:MWR,
+      D=0.85*(E-fE)+0.7*(H-fH)+0.82*(R-fR),s=abs(D)<1e-4?a:-Math.log(1-a*(1-exp(-D)))/D;
+    oE+=fE+s*(E-fE);oH+=fH+s*(H-fH);oR+=fR+s*(R-fR);return}
+  voroB(x,y,78,0.9,36);const isFat=h2(vI,vJ,37)<MWP,b=vB,fI=vI,fJ=vJ,fDx=vDx,fDy=vDy,fF=vF;
+  // sF: um inside the membrane of the fat cell here (negative outside it). co: how much of the pixel is fat cell, membrane included; ci: how much is
+  // inside a membrane. Both count the fat cell of this patch and the one across the nearest border, which is flat against it there.
+  // (An edge is softened over a pixel's width, but over no more than 16 um: softened further, a cell as small as the pixel would spread. A round
+  // edge softened so gains a little area, which is taken off its radius first.)
+  let sF=-1e9,ci=0,co=0;const pw=px<16?px:16,pa=pw*pw/24;
+  if(isFat){const r=mwRad(fI,fJ),q=r-fF-pa/(r>12?r:12);sF=b-0.9<q?b-0.9:q;ci=aa(sF,pw);co=aa(b<q+0.9?b:q+0.9,pw)}
+  if(b<pw*0.5+1&&h2(vNI,vNJ,37)<MWP){const D=b+fDx*vNx+fDy*vNy,r=mwRad(vNI,vNJ),q=r-pa/(r>12?r:12)-hyp(fDx-2*D*vNx,fDy-2*D*vNy);   // (the centre across the border is this patch's own, mirrored in it)
+    ci+=aa(-b-0.9<q?-b-0.9:q,pw);co+=aa(-b<q+0.9?-b:q+0.9,pw);if(co>1)co=1;if(ci>co)ci=co}
   // A megakaryocyte is whole wherever its own centre lies in cellular marrow, clear of bone: the fat cells around it give way, and no other cell overlaps it.
   let mk=false,mDx=0,mDy=0;
   if(px<8){voro(x,y,200,0.9,38);const hm=h2(vI,vJ,39);
-    if(hm<0.9&&vF<34&&cellInr(vI,vJ,200,0.9,38)>23){mDx=vDx;mDy=vDy;const r=vF,cx=x-mDx,cy=y-mDy;voro(cx,cy,78,0.9,36);
-      if(h2(vI,vJ,37)<=red*0.62&&trabN(cx,cy)>0.15){mk=true;
+    if(hm<0.9&&vF<34&&cellInr(vI,vJ,200,0.9,38)>23){mDx=vDx;mDy=vDy;const r=vF,cx=x-mDx,cy=y-mDy;
+      if(fatRoom(cx,cy)>3&&trabN(cx,cy)>0.15){mk=true;
         if(r<21){gLab='Megakaryocyte';const c=aa(19-r,px);
           const a=hm*90,d1=hyp(mDx-5*cos(a),mDy-5*sin(a)),d2=hyp(mDx+4*cos(a+1),mDy+4*sin(a+1)),d3=hyp(mDx-3*cos(a+2.4),mDy+5*sin(a+2.4)),d4=hyp(mDx+1,mDy-1);
           const dm=mn(mn(d1,d2),mn(d3,d4));
-          oE+=mix(isFat?0.03:MGE,0.62*(0.94+0.12*vnoise(x/2.2,y/2.2,41))+0.3*line(19-r,0.5,px),c);oH+=c*2.1*aa(5.2-dm,px)*(0.75+0.5*vnoise(x*0.9,y*0.9,40))+(isFat?0:MGH*(1-c));return}}}}
-  if(isFat&&b>0.9){let H=0;if(px<4){const ang=h2(fI,fJ,12)*TAU,da=abs(wrapA(atan2(fDy,fDx)-ang));H=1.9*aa((1-hyp((b-1.9)/1.5,da*fF/6.5))*1.5,px)*det(px,2,4)}   // the fat cell's own nucleus, flattened against its rim
-    oE+=mix(fE,0.03,d);oH+=mix(fH,H,d);oR+=mix(fR,0,d);return}
-  if(isFat){oE+=0.7;return}
-  // cellular marrow
-  let E=MGE,H=MGH,R=0;   // the loose ground between the cells
-  if(px<8){
-    // Every cell is drawn whole. Its nucleus is no larger than fits inside its own patch of the tessellation, and its cytoplasm stops a hair short of the
-    // patch's edge, so two cells that crowd each other are flattened against one another, with a cleft between, and neither is sliced.
-    voroB(x,y,8.4,0.62,46);const t=h2(vI,vJ,47),t2=h2(vI,vJ,48),sDx=vDx,sDy=vDy,sF=vF,sB=vB,inr=cellInr(vI,vJ,8.4,0.62,46);
-    // ...and only where the whole of it is clear of fat cells, of a megakaryocyte and of bone. The room it has is measured from its own centre, so the
-    // answer is the same for every pixel of the cell.
-    const cx=x-sDx,cy=y-sDy;let room=b<16?fatRoom(cx,cy,red):1e9,fade=1;
-    if(mk)room=mn(room,hyp(mDx-sDx,mDy-sDy)-20);
-    if(mwN<mwTh+0.03)room=mn(room,(trabN(cx,cy)-mwTh)/0.0018);                       // trabeculae and the osteoblasts along them
-    if(mwDc<16){if(mwSh)room=mn(room,(-sdf(mwSh,cx/1000,cy/1000)-mwCt)*1000);     // the inner face of the cortex
-      else fade=sstep(1.5,8,mwDc)}                                                 // (where the bone's outline is not to hand, the cells fade out towards it)
-    if(t<0.13){const r=mn(3.3,inr-0.2);if(r>2.6&&room>r+0.4){const c=aa(r-sF,px)*fade;R=c*(1-0.4*aa(r*0.4-sF,px))*1.4;H*=1-c}}          // a red cell
-    else if(t<0.5){const rn=mn(3.1,inr-0.55),rc=rn+1.1;                                              // erythroid: a small, dark, round nucleus in a thin rim of blue cytoplasm
-      if(rn>2&&room>rc+0.3){const c=aa(mn(rc-sF,sB-0.3),px)*fade;E=mix(E,0.46,c);H=mx(mix(H,0.36,c),fade*nucl(sDx,sDy,rn,rn,1,0,px,2.5,0))}}
-    else if(t<0.94){const f=mn(1,(inr-0.55)/4),rc=4*f+1.7;                                           // myeloid: a larger nucleus in pink, granular cytoplasm
-      if(f>0.55&&room>rc+0.3){const a=t2*TAU,c=aa(mn(rc-sF,sB-0.3),px)*fade;E=mix(E,0.62*(0.92+0.16*vnoise(x/1.4,y/1.4,49)*det(px,0.5,2)),c);H=mx(mix(H,0.1,c),fade*nucl(sDx,sDy,4*f,3.5*f,cos(a),sin(a),px,1.5,0.55))}}
-    const w=det(px,2.5,8);H=mix(MWH,H,w);R=mix(MWR,R,w);E=mix(MWE,E,w);
-  }else{H=MWH;R=MWR;E=MWE}
-  oE+=mix(fE,E,d);oH+=mix(fH,H,d);oR+=mix(fR,R,d);
+          oE+=mix(mix(MGE,0.03,ci),0.62*(0.94+0.12*vnoise(x/2.2,y/2.2,41))+0.3*line(19-r,0.5,px),c);oH+=c*2.1*aa(5.2-dm,px)*(0.75+0.5*vnoise(x*0.9,y*0.9,40))+MGH*(1-ci)*(1-c);return}}}}
+  let E=0.03,H=0,R=0,cE=0,cH=0,cR=0;
+  if(ci>0&&px<4){const ang=h2(fI,fJ,12)*TAU,da=abs(wrapA(atan2(fDy,fDx)-ang));H=1.9*aa((1-hyp((sF-1)/1.5,da*fF/6.5))*1.5,px)*det(px,2,4)}   // the fat cell's own nucleus, flattened against its rim
+  if(co<1){
+    // cellular marrow
+    cE=MGE;cH=MGH;   // the loose ground between the cells
+    if(px<7.5){
+      // Every cell is drawn whole. Its nucleus is no larger than fits inside its own patch of the tessellation, and its cytoplasm stops a hair short of the
+      // patch's edge, so two cells that crowd each other are flattened against one another, with a cleft between, and neither is sliced.
+      voroB(x,y,8.4,0.62,46);const sI=vI,sJ=vJ,t=h2(sI,sJ,47),t2=h2(sI,sJ,48),sDx=vDx,sDy=vDy,sF2=vF,sB=vB,inr=cellInr(sI,sJ,8.4,0.62,46);
+      // ...and only where the whole of it is clear of fat cells, of a megakaryocyte and of bone. The room it has is measured from its own centre, so the
+      // answer is the same for every pixel of the cell.
+      const cx=x-sDx,cy=y-sDy;let room=1e9,fade=1;
+      if(isFat||b<16){const k=(sI&15)|((sJ&15)<<4);if(mwQK[k]===mwRed&&mwQI[k]===sI&&mwQJ[k]===sJ)room=mwQV[k];else{room=fatRoom(cx,cy);mwQI[k]=sI;mwQJ[k]=sJ;mwQK[k]=mwRed;mwQV[k]=room}}
+      if(mk)room=mn(room,hyp(mDx-sDx,mDy-sDy)-20);
+      if(mwN<mwTh+0.03)room=mn(room,(trabN(cx,cy)-mwTh)/0.0018);                       // trabeculae and the osteoblasts along them
+      if(mwDc<16){if(mwSh)room=mn(room,(-sdf(mwSh,cx/1000,cy/1000)-mwCt)*1000);     // the inner face of the cortex
+        else fade=sstep(1.5,8,mwDc)}                                                 // (where the bone's outline is not to hand, the cells fade out towards it)
+      if(t<0.13){const r=mn(3.3,inr-0.2);if(r>2.6&&room>r+0.4){const c=aa(r-sF2,px)*fade;cR=c*(1-0.4*aa(r*0.4-sF2,px))*1.4;cH*=1-c}}          // a red cell
+      else if(t<0.5){const rn=mn(3.1,inr-0.55),rc=rn+1.1;                                              // erythroid: a small, dark, round nucleus in a thin rim of blue cytoplasm
+        if(rn>2&&room>rc+0.3){const c=aa(mn(rc-sF2,sB-0.3),px)*fade;cE=mix(cE,0.46,c);cH=mwNuc(mix(cH,0.36,c),fade*nucl(sDx,sDy,rn,rn,1,0,px,2.5,0),fade,px,2.5,rn*rn)}}
+      else if(t<0.94){const f=mn(1,(inr-0.55)/4),rc=4*f+1.7;                                           // myeloid: a larger nucleus in pink, granular cytoplasm
+        if(f>0.55&&room>rc+0.3){const a=t2*TAU,c=aa(mn(rc-sF2,sB-0.3),px)*fade;cE=mix(cE,0.62*(0.92+0.16*vnoise(x/1.4,y/1.4,49)*det(px,0.5,2)),c);cH=mwNuc(mix(cH,0.1,c),fade*nucl(sDx,sDy,4*f,3.5*f,cos(a),sin(a),px,1.5,0.55),fade,px,1.1535,14*f*f)}}
+      const w=det(px,2.5,7.5);cH=mix(MWH,cH,w);cR=mix(MWR,cR,w);cE=mix(MWE,cE,w);
+    }else{cH=MWH;cR=MWR;cE=MWE}
+  }
+  // The pixel's share of fat cell (ci), of its membrane (which carries the nucleus once that cannot be seen) and of cellular marrow. Light adds, stain
+  // does not: a pixel that is part fat cell lets through more light than its share of the others' stain would, so their stain counts for less (k: by
+  // as much as gives the pixel its light, in green).
+  {const cm=co-ci,cc=1-co,mH=MWMH*(1-det(px,2,4));let k=1;
+    if(co>0&&ci<1){const dm=0.5695+0.7*mH,dc=0.85*cE+0.7*cH+0.82*cR-0.0255,den=cm*dm+cc*dc;if(den>1e-5)k=-Math.log(ci+cm*exp(-dm)+cc*exp(-dc))/den}
+    E=0.03+k*(cm*0.67+cc*(cE-0.03));H=H*ci+k*(cm*mH+cc*cH);R=k*cc*cR}
+  // From 14 um per pixel the edges of the fat cells are softened, and what is left of the difference between this point and the whole marrow is
+  // taken through the light it lets pass, as above.
+  if(px>14){const a=MWA(px),D=0.85*(E-fE)+0.7*(H-fH)+0.82*(R-fR),s=abs(D)<1e-4?a:-Math.log(1-a*(1-exp(-D)))/D;
+    E=fE+s*(E-fE);H=fH+s*(H-fH);R=fR+s*(R-fR)}
+  oE+=E;oH+=H;oR+=R;
 }
+function MWA(px){const t=(px-12)/44;return 1/sqrt(1+t*t)}   // how much of the difference is left at this pixel size, while the fat cells still have a shape
+function MWB(px){const t=(px-8)/mwL;return mwG*sstep(900,500,px)/sqrt(1+t*t)}   // ...and once they have none (it goes faster in fatty marrow, whose fat cells are packed evenly, than in red,
+// and marrow that is all fat has little of it; mwL, mwG: measured)
 const OBE=0.49,OBH=0.185;   // the row of osteoblasts on a trabecula, when its cells cannot be told apart
 function trabA(x,y){return vnoise(x/820,y/820,30)-0.5+0.3*(vnoise(x/330,y/330,30)-0.5)}   // the field whose values near zero are trabecular bone
 function trabN(x,y){return abs(trabA(x,y))}

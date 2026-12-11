@@ -33,7 +33,7 @@ let gLab='',gOrg='';
 let gSex=0; // 0 female, 1 male
 
 // ----- Voronoi (jittered grid). Results in v* globals -----
-let vF=0,vDx=0,vDy=0,vI=0,vJ=0,vB=0,vNx=0,vNy=0,vF2=0,vF3=0;
+let vF=0,vDx=0,vDy=0,vI=0,vJ=0,vB=0,vNx=0,vNy=0,vNI=0,vNJ=0,vF2=0,vF3=0;
 function voro(x,y,size,jit,seed){
   const qx=x/size,qy=y/size,ix=floor(qx),iy=floor(qy),fx=qx-ix,fy=qy-iy;
   let best=1e9,bx=0,by=0,bi=0,bj=0;
@@ -44,7 +44,7 @@ function voro(x,y,size,jit,seed){
   }
   vF=sqrt(best)*size;vDx=-bx*size;vDy=-by*size;vI=bi;vJ=bj;return vF;
 }
-// with exact-ish border distance vB and border normal (vNx,vNy)
+// with exact-ish border distance vB, border normal (vNx,vNy), and which cell lies across that border (vNI,vNJ)
 function voroB(x,y,size,jit,seed){
   const qx=x/size,qy=y/size,ix=floor(qx),iy=floor(qy),fx=qx-ix,fy=qy-iy;
   let best=1e9,bx=0,by=0,bi=0,bj=0;
@@ -53,13 +53,13 @@ function voroB(x,y,size,jit,seed){
     const cx=i+0.5+((h&65535)/65536-0.5)*jit-fx,cy=j+0.5+((h>>>16)/65536-0.5)*jit-fy;
     const d=cx*cx+cy*cy;if(d<best){best=d;bx=cx;by=cy;bi=ix+i;bj=iy+j}
   }
-  let md=1e9,nx=1,ny=0;const ox=bi-ix-fx,oy=bj-iy-fy;
+  let md=1e9,nx=1,ny=0,ni=0,nj=0;const ox=bi-ix-fx,oy=bj-iy-fy;
   for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){ // the eight cells around the nearest one
     if(i===0&&j===0)continue;
     const h=hi(bi+i,bj+j,seed);
     const rx=ox+i+0.5+((h&65535)/65536-0.5)*jit-bx,ry=oy+j+0.5+((h>>>16)/65536-0.5)*jit-by;
     const l=sqrt(rx*rx+ry*ry);const d=((bx+bx+rx)*0.5*rx+(by+by+ry)*0.5*ry)/l;
-    if(d<md){md=d;nx=rx/l;ny=ry/l}
+    if(d<md){md=d;nx=rx/l;ny=ry/l;ni=bi+i;nj=bj+j}
   }
   // The outer ring of sixteen rarely matters. A border with a seed at distance r is at least r/2 - |b| away, so a cell whose seed cannot be
   // within 2(md+|b|) of the nearest seed is skipped without hashing it. The result is exactly the same.
@@ -71,9 +71,9 @@ function voroB(x,y,size,jit,seed){
     const h=hi(bi+i,bj+j,seed);
     const rx=ox+i+0.5+((h&65535)/65536-0.5)*jit-bx,ry=oy+j+0.5+((h>>>16)/65536-0.5)*jit-by;
     const l=sqrt(rx*rx+ry*ry);const d=((bx+bx+rx)*0.5*rx+(by+by+ry)*0.5*ry)/l;
-    if(d<md){md=d;nx=rx/l;ny=ry/l}
+    if(d<md){md=d;nx=rx/l;ny=ry/l;ni=bi+i;nj=bj+j}
   }
-  vF=sqrt(best)*size;vDx=-bx*size;vDy=-by*size;vI=bi;vJ=bj;vB=md*size;vNx=nx;vNy=ny;return vB;
+  vF=sqrt(best)*size;vDx=-bx*size;vDy=-by*size;vI=bi;vJ=bj;vB=md*size;vNx=nx;vNy=ny;vNI=ni;vNJ=nj;return vB;
 }
 // three nearest distances (for lobule vertices)
 function voro3(x,y,size,jit,seed){
