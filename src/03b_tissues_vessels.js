@@ -51,7 +51,11 @@ function vsValve(x,y,px,o){ // a valve of a vein: a cusp from each wall, thin, p
 function vessel(x,y,px,d,o){
   let g0=d*1000;const w=o.w;if(g0>w)return false;
   const X=x/1000,Y=y/1000;
-  if(o.over){const ga=w-sdf(o.over.sh,X,Y)*1000+o.over.w;if(ga>g0&&ga>-50)g0=ga}   // (o.over: a companion vessel that lies in front of this one along its length. This one keeps a whole wall on that side, inside its own outline)
+  if(o.over){const ga=w-sdf(o.over.sh,X,Y)*1000+(o.over.w||0),k=o.overK;   // (o.over: a companion vessel that lies in front of this one along its length, or an organ in front of it. This one keeps a whole wall on that side, inside its own outline;
+    if(k){if(ga>g0-k){let gu=g0;if(o.join)for(let i=0;i<o.join.length;i++){const q=sdf(o.join[i],X,Y)*1000;if(q<gu)gu=q}   //  o.overK: the wall turns the corner between the two in a curve of about this size, um.
+        g0=sMax(gu,ga,k)}}                                                                                                      //  The lumen it bounds there is its own together with those it opens into, or the curve would start from the end of its own outline)
+    else if(ga>g0&&ga>-50)g0=ga;
+    if(g0>w)return false}
   gOrg=o.nameAt?o.nameAt(X,Y):o.name;   // a long vessel changes its name along its course
   if(g0<0&&o.valves&&vsValve(x,y,px,o))return;
   if(g0<-9){blood(x,y,px);return}

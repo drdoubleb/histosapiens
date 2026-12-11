@@ -157,7 +157,7 @@ body.bare #title{left:270px}
 
 <script>
 function HistoEngine(){'use strict';
-const $N=new Float64Array(151);
+const $N=new Float64Array(172);
 // ===== core: math, hashing, noise, Voronoi, stain accumulators =====
 const PI=Math.PI,TAU=PI*2,abs=Math.abs,sqrt=Math.sqrt,floor=Math.floor,sin=Math.sin,cos=Math.cos,atan2=Math.atan2,exp=Math.exp;
 function mn(a,b){return a<b?a:b}
@@ -917,7 +917,11 @@ function vsValve(x,y,px,o){ // a valve of a vein: a cusp from each wall, thin, p
 function vessel(x,y,px,d,o){
   let g0=d*1000;const w=o.w;if(g0>w)return false;
   const X=x/1000,Y=y/1000;
-  if(o.over){const ga=w-sdf(o.over.sh,X,Y)*1000+o.over.w;if(ga>g0&&ga>-50)g0=ga}   // (o.over: a companion vessel that lies in front of this one along its length. This one keeps a whole wall on that side, inside its own outline)
+  if(o.over){const ga=w-sdf(o.over.sh,X,Y)*1000+(o.over.w||0),k=o.overK;   // (o.over: a companion vessel that lies in front of this one along its length, or an organ in front of it. This one keeps a whole wall on that side, inside its own outline;
+    if(k){if(ga>g0-k){let gu=g0;if(o.join)for(let i=0;i<o.join.length;i++){const q=sdf(o.join[i],X,Y)*1000;if(q<gu)gu=q}   //  o.overK: the wall turns the corner between the two in a curve of about this size, um.
+        g0=sMax(gu,ga,k)}}                                                                                                      //  The lumen it bounds there is its own together with those it opens into, or the curve would start from the end of its own outline)
+    else if(ga>g0&&ga>-50)g0=ga;
+    if(g0>w)return false}
   gOrg=o.nameAt?o.nameAt(X,Y):o.name;   // a long vessel changes its name along its course
   if(g0<0&&o.valves&&vsValve(x,y,px,o))return;
   if(g0<-9){blood(x,y,px);return}
@@ -2084,11 +2088,11 @@ function tube(x,y,px,d,o){
     fAd=fA*jd;fA*=jt;vil*=jt}
   const tot=tm+tsm+tmp+tad;
   if(g>tot||o.taper&&tot<80)return false;   // (where a tapering wall has thinned to nothing, the lumen belongs to whatever it opens into)
-  if(o.open&&g>0&&$N[150]>-4.5){ // An opening on the skin. Depth is reckoned from whichever is nearer, the lumen or the outside, through a rounded corner:
+  if(o.open&&g>0&&$N[171]>-4.5){ // An opening on the skin. Depth is reckoned from whichever is nearer, the lumen or the outside, through a rounded corner:
     // so the lining turns out round a lip, the skin turns in to meet it, and the wall's own layers follow the lip under both.
     // Outside the lip the skin is the body's own; for a millimetre or two inside it the canal is lined by skin as well, which then gives way to the
     // canal's own mucosa, thin at first.
-    const dS=-$N[150]*1000,k=700,h=c01(0.5+0.5*(dS-g)/k),dep=mix(dS,g,h)-k*h*(1-h);
+    const dS=-$N[171]*1000,k=700,h=c01(0.5+0.5*(dS-g)/k),dep=mix(dS,g,h)-k*h*(1-h);
     if(dep<0){gOrg=nm;gLab='Lumen';return}
     if(dep<1300){
       if(dS<g){PL[gPl].wall(x,y,px,-dep/1000);return}
@@ -3152,7 +3156,7 @@ function earCanal(x,y,px,d,o){ // lined by skin: thin and bound to the bone in i
   const X=o.s*x/1000,Y=y/1000;if(drumSide(o,X,Y)<0.04)return false;   // (beyond the drum is the tympanic cavity)
   const g=d*1000;gOrg='External acoustic meatus';
   if(g<0){gLab='Lumen';$N[7]+=0.0035;$N[4]+=0.008;return}   // (open to the air: the tint of the bare glass outside, so no line shows at its mouth)
-  if(g>-$N[150]*1000||g>mix(280,1700,sstep(60,66,X)))return false;   // (nearer the outer surface than the canal: the skin there is the body's own, and the two meet at the lip)
+  if(g>-$N[171]*1000||g>mix(280,1700,sstep(60,66,X)))return false;   // (nearer the outer surface than the canal: the skin there is the body's own, and the two meet at the lip)
   if(X>62&&g>300&&px<30){ // ceruminous glands in the dermis of the outer part: coils of wide tubules, each coil whole and clear of the epidermis and the cartilage
     voro(x,y,820,0.8,681);const cx=x-$N[10],cy=y-$N[11],cr=190,gc=sdf(o.sh,cx/1000,cy/1000)*1000;
     if(h2(vI,vJ,682)<0.7&&$N[9]<cr&&o.s*cx/1000>62.5&&gc>330+cr&&gc<mix(280,1700,sstep(60,66,o.s*cx/1000))-cr-30){gLab='Ceruminous gland';voroB(x,y,54,0.8,683);const b=$N[12];
@@ -3813,17 +3817,97 @@ function mucTubal(t,gm,px,x,y,tm){
   gLab='Lamina propria';lamina(x,y,px);
 }
 
+// ===== the thymus of an adult =====
+// By middle age the thymus has given way to fat. It keeps its place and its shape behind the sternum, in a thin capsule, but what is left of the
+// organ itself is islands and strands of thymic tissue scattered through the fat: a dark rim of lymphocytes (what was cortex) round a paler core
+// of epithelial cells with fewer lymphocytes (what was medulla), where the Hassall's corpuscles lie, whorls of flattened epithelial cells round
+// a keratinised centre.
+// Islands and corpuscles are each whole or absent, judged from their own centres; a lymphocyte belongs to an island or not by where its own
+// centre lies, so an island's edge is ragged cell by cell and no cell is cut by it. The fat cells mould to the islands.
+// From far off: THF is the mean of the whole organ, THC and THM the means of rim and core (E, H, R, measured from the detail; the R stands for
+// what dark nuclei on a pale ground do to a mean colour, which no mixture of the two stains alone gives).
+const THI=900,THJ=0.8,THF=[0.064,0.033,0.028],THC=[0.23,0.417,0.127],THM=[0.481,0.252,0.073],THH=[0.893,0.073,0.02];   // (THH: a Hassall's corpuscle)
+let thSh=null;$N[146]=-1e9;$N[147]=1e9;$N[148]=1e9;$N[149]=0;$N[150]=0;$N[151]=0;$N[152]=0;$N[153]=0;$N[154]=1;$N[155]=0;$N[156]=0;$N[157]=0;
+function thIsle(x,y){ // the island at (x,y): $N[146] is um inside its outline (negative outside it; -1e9 where the lattice cell holds none)
+  voro(x,y,THI,THJ,980);const i=vI,j=vJ;
+  if(i!==$N[147]||j!==$N[148]){$N[147]=i;$N[148]=j;$N[149]=0;
+    const h=hi(i,j,980),cx=(i+0.5+((h&65535)/65536-0.5)*THJ)*THI,cy=(j+0.5+((h>>>16)/65536-0.5)*THJ)*THI;
+    if(h2(i,j,981)<0.45+0.9*vnoise(cx/2600,cy/2600,979)){const asp=1+2.4*h2(i,j,982)*h2(i,j,978),dc=-sdf(thSh,cx/1000,cy/1000)*1000,hs=h2(i,j,983);   // (more islands in some parts than in others)
+      let A=(85+330*hs*sqrt(hs))*sqrt(asp);A=mn(A,mn((cellInr(i,j,THI,THJ,980)-18)/1.42,(dc-60)/1.42));   // (its long half-axis may reach 1.42 times A where the outline bulges: it must fit its lattice cell and the organ)
+      if(A>45){const a=$N[157]+(h2(i,j,984)-0.5)*1.5;$N[149]=1;$N[150]=cx;$N[151]=cy;$N[152]=A;$N[153]=mx(A/asp,38);if($N[153]>A)$N[153]=A;$N[154]=cos(a);$N[155]=sin(a);$N[156]=45+50*h2(i,j,985)}}}
+  if(!$N[149]){$N[146]=-1e9;return}
+  const dx=x-$N[150],dy=y-$N[151],rr=hyp(dx,dy);if(rr<1){$N[146]=$N[153];return}
+  const r=hyp((dx*$N[154]+dy*$N[155])/$N[152],(dy*$N[154]-dx*$N[155])/$N[153]),q=0.72+0.5*vnoise(x/170,y/170,986)+0.2*vnoise(x/52,y/52,987);
+  $N[146]=(q-r)*rr/r;
+}
+function thHassall(r,th,R,px,sd){ // a Hassall's corpuscle of radius R, seen at r from its centre in direction th
+  gLab="Hassall's corpuscle";
+  if(px>=6){$N[5]+=THH[0];$N[4]+=THH[1];$N[6]+=THH[2];return}
+  const w=det(px,2.5,6),c=0.48*R;
+  if(r<c){$N[5]+=1.06+0.035*sin(r*0.9+3*vnoise(r/7,th*2,sd+5))*w;   // the centre: keratin, glassy and deep pink, with a few dark grains
+    voro(r*cos(th),r*sin(th),10,0.9,sd+3);if(h2(vI,vJ,sd+4)<0.1)$N[4]+=1.5*aa(0.9-$N[9],px)*w;return}
+  const rw=r+1.6*(vnoise(th*3.1,r/9,sd+6)-0.5),k=(R-c)/3,l=mx(0,(rw-c)/k),f=l-floor(l),n=floor(l),m=5+3*n,u=(th+PI)/TAU*m+0.37*n+h2(n,3,sd),ui=floor(u),uf=(u-ui-0.5)/m*TAU*r;   // three shells of flattened cells wrapped round it, each cell a crescent with a thin dark nucleus
+  $N[5]+=0.86+0.1*line(abs(f-0.5)*k,0.25*k,px)*w-0.22*line(mn(f,1-f)*k,0.45,px)*w;
+  let H=0.07;if(h2(ui%m,n,sd+1)<0.5)H=mix(H,nucl(uf,(f-0.5)*k,mn(4.6,0.34*TAU*r/m),mn(0.95,0.26*k),1,0,px,1.8,0.2),w);
+  $N[4]+=H;
+}
+$N[158]=1e9;$N[159]=1e9;$N[160]=0;$N[161]=0;$N[162]=0;$N[163]=0;$N[164]=0;$N[165]=0;$N[166]=0;
+function thHas(x,y){ // the Hassall's corpuscle nearest (x,y), if its lattice cell holds one: whole or absent, and only where the core is deep enough to hold it
+  voro(x,y,190,0.8,988);const ci=vI,cj=vJ;$N[164]=$N[9];$N[165]=atan2($N[11],$N[10]);$N[166]=1000+((ci*7+cj)&3)*8;
+  if(ci!==$N[158]||cj!==$N[159]){$N[158]=ci;$N[159]=cj;$N[160]=0;
+    if(h2(ci,cj,989)<0.55){const h=hi(ci,cj,988);$N[161]=(ci+0.5+((h&65535)/65536-0.5)*0.8)*190;$N[162]=(cj+0.5+((h>>>16)/65536-0.5)*0.8)*190;
+      $N[163]=mn(19+27*h2(ci,cj,990)*h2(ci,cj,991),cellInr(ci,cj,190,0.8,988)-9);thIsle($N[161],$N[162]);$N[160]=$N[146]>$N[156]+$N[163]+10&&$N[163]>15?1:0}}
+}
+function thCells(x,y,px,f,zc){ // the tissue of an island at a point f um inside its outline, where the rim is zc deep
+  thHas(x,y);
+  if($N[160]&&$N[164]<$N[163]){thHassall($N[164],$N[165],$N[163],px,$N[166]);return}
+  // the cells, on a lattice of their own: each is of the rim, of the core or of neither by where its own centre lies
+  voro(x,y,6.6,0.9,993);const li=vI,lj=vJ,ldx=$N[10],ldy=$N[11],h=hi(li,lj,993),lx=(li+0.5+((h&65535)/65536-0.5)*0.9)*6.6,ly=(lj+0.5+((h>>>16)/65536-0.5)*0.9)*6.6;
+  thIsle(lx,ly);const fc=$N[146]-1-6*h2(li,lj,994),core=fc>$N[156]+6*(h2(li,lj,996)-0.5),t=h2(li,lj,995);
+  gLab=f>zc?'Medulla':'Cortex';
+  let H=0;const E=f<0?0.3:mix(0.36,0.56,sstep(zc-9,zc+9,f));   // (the ground between the nuclei: pinker in the core, where the epithelial cells are)
+  if(fc>0&&!($N[160]&&hyp(lx-$N[161],ly-$N[162])<$N[163]+3.6)){
+    if(!core){if(t<0.9){const r=nucFit(li,lj,6.6,0.9,993,2.8);H=nucl(ldx,ldy,r,r*0.94,1,0,px,2.1,0.15)}}   // lymphocytes, nucleus to nucleus
+    else if(t<0.4){const r=nucFit(li,lj,6.6,0.9,993,2.7);H=nucl(ldx,ldy,r,r*0.94,1,0,px,2.1,0.15)}
+    else if(t<0.58){const a=h2(li,lj,997)*PI,r=nucFit(li,lj,6.6,0.9,993,3.4);H=nucl(ldx,ldy,r,r*0.76,cos(a),sin(a),px,1.15,0.6)}}   // epithelial cells: larger, paler, oval nuclei
+  $N[5]+=E;$N[4]+=H;
+}
+function thymus(x,y,px,d,o){
+  const dep=-d*1000;
+  if(dep<0){const Y=y/1000;if(-dep>o.w*sstep(339,345,Y)*sstep(389.5,386,Y))return false;   // the loose tissue between it and the sternum and the great vessels; at its two ends it lies bare in the fat of the mediastinum
+    gOrg='Mediastinum';gLab='Loose connective tissue';fibro(x,y,px,0.36,999);return}
+  if(px>=180){gLab='Thymus';$N[5]+=THF[0];$N[4]+=THF[1];$N[6]+=THF[2];return}
+  if(dep<28){gLab='Capsule';fibroD(x,y,px,0.62,o,dep);return}
+  thSh=o.sh;$N[157]=o.ax;thIsle(x,y);const f=$N[146],zc=$N[156],e0=$N[5],h0=$N[4],r0=$N[6],far=px>90?det(px,90,180):1;
+  let isl=0,fE=0,fH=0,fR=0,lab='';   // (isl: the island's share of this pixel; fE, fH, fR: what the island is here)
+  if(f>-3-px){
+    if(px>=4){const m=sstep(zc-10,zc+14,f);fE=mix(THC[0],THM[0],m);fH=mix(THC[1],THM[1],m);fR=mix(THC[2],THM[2],m);lab=m>0.5?'Medulla':'Cortex';
+      if(px<16&&f>zc){thHas(x,y);thIsle(x,y);   // a corpuscle is still to be seen from here, as a pink dot
+        if($N[160]){const c=aa($N[163]-$N[164],px)*det(px,10,16);if(c>0){fE=mix(fE,THH[0],c);fH=mix(fH,THH[1],c);fR=mix(fR,THH[2],c);if(c>0.5)lab="Hassall's corpuscle"}}}}   // from where its cells cannot be told apart
+    if(px<7&&f>-3){thCells(x,y,px,f,zc);lab=gLab;const w=det(px,4,7);fE=mix(fE,$N[5]-e0,w);fH=mix(fH,$N[4]-h0,w);fR*=1-w;$N[5]=e0;$N[4]=h0}
+    isl=px<4?(f>-3?1:0):aa(f+3,px);
+    if(isl>=1){$N[5]+=mix(THF[0],fE,far);$N[4]+=mix(THF[1],fH,far);$N[6]+=mix(THF[2],fR,far);gLab=far<0.5?'Thymus':lab;return}}
+  // fat, in lobules between thin septa; the fat cells mould to the islands
+  let lim=f>-1e8?-f-3:1e9;gLab='Adipose tissue';
+  if(px<140){voroB(x,y,2100,0.85,998);
+    if(px<40){if($N[12]<8&&lim>14&&dep>60){gLab='Septum';septum(x,y,px,$N[12],$N[13],$N[14],0.7,8)}else{if($N[12]-8<lim&&dep>60)lim=$N[12]-8;fat(x,y,px,lim)}}
+    else{$N[5]+=0.5*line($N[12],8,px)*det(px,30,140);fat(x,y,px,lim)}}
+  else fat(x,y,px,lim);
+  if(isl>0){$N[5]=e0+mix($N[5]-e0,fE,isl);$N[4]=h0+mix($N[4]-h0,fH,isl);$N[6]=r0+mix($N[6]-r0,fR,isl);if(isl>0.5)gLab=lab}
+  if(far<1){$N[5]=e0+mix(THF[0],$N[5]-e0,far);$N[4]=h0+mix(THF[1],$N[4]-h0,far);$N[6]=r0+mix(THF[2],$N[6]-r0,far);if(far<0.5)gLab='Thymus'}
+}
+
 // ===== anatomy: a coronal whole-mount, all coordinates in mm (x: midline 0, viewer's left negative; y: vertex 0, soles 1753) =====
-const S={},PL=[];let ORG=[];$N[146]=0;
+const S={},PL=[];let ORG=[];$N[167]=0;
 function SP(pts,band,arc,h){return mkShape(crSpline(pts,true,1.2),band,h,arc)}
 function EL(cx,cy,rx,ry,rot,band,arc){return mkShape(ellP(cx,cy,rx,ry,rot),band,0,arc)}
 function ST(pts,R,band,arc,fine){return mkShape(strokeP(pts,R,0,fine),band,0,arc)}
 function add(name,sh,ext,fn,extra){const o=Object.assign({name,sh,ext,fn},extra||{});ORG.push(o);return o}
 // Tube organs take the seed of their patterns from their place in the list, so an organ added later in the project is passed through NEW(),
 // which keeps every older organ's seed, and with it its exact appearance, as it was.
-function NEW(o){$N[146]++;return o}
+function NEW(o){$N[167]++;return o}
 function tubeOrg(name,sh,kind,p){
-  const L=sh.L*1000,o=Object.assign({name,sh,fn:tube,kind,seed:300+ORG.length-$N[146],vil:0,fA:0,fP:1,fN:2,axial:false,sero:true,tsm:400,tmp:700,tad:150},p);
+  const L=sh.L*1000,o=Object.assign({name,sh,fn:tube,kind,seed:300+ORG.length-$N[167],vil:0,fA:0,fP:1,fN:2,axial:false,sero:true,tsm:400,tmp:700,tad:150},p);
   if(o.fA){o.fN=Math.max(2,2*Math.round(L/o.fP/2));o.fP=L/o.fN}
   o.cP=L/Math.max(1,Math.round(L/3800));
   if(o.ext===undefined)o.ext=(o.tm+o.tsm+o.tmp+o.tad)/1000;
@@ -3831,7 +3915,7 @@ function tubeOrg(name,sh,kind,p){
   ORG.push(o);return o;
 }
 function buildCoronal(){
-  ORG=[];$N[146]=0;
+  ORG=[];$N[167]=0;
   const half=[[0,0],[38,5],[65,32],[77,78],[76,122],[70,158],[62,190],[54,212],[51,238],[53,266],
     [80,286],[135,296],[190,308],[226,336],[241,392],[249,470],[251,560],[262,640],[274,720],[280,790],
     [292,832],[300,884],[298,936],[284,968],[262,972],[244,940],[236,880],[232,802],
@@ -3964,7 +4048,7 @@ function buildCoronal(){
     add('Femur',fm,0,kb(fm,5,0.3,875,1265,true));NEW(add('Femur',fc,0,kb(fc,5,0.3,875,1265,true)));
     add('Tibia',tb,0,kb(tb,4.5,0.1,1269,1639,false));NEW(add('Tibia',tp,0,kb(tp,4.5,0.1,1269,1639,false)));
     BL('Fibula',ST(sgn([[131,1304],[124,1450],[113,1612]],s),[6,5.5,7],4),2,0,1298,1619);   // (after the tibia as it always was, and before the joint, whose lateral ligament ends on its head)
-    $N[146]--;   // (the lens of cartilage that stood for the joint is gone)
+    $N[167]--;   // (the lens of cartilage that stood for the joint is gone)
     NEW(add('Knee joint',SP(sgn([[60,1234],[99.5,1232],[139,1234],[141.5,1263],[139,1302],[104,1305],[76,1318],[60,1316],[57.5,1272]],s),3),0,kneeJoint,{K}))});
   both(s=>B('Tarsal bones',EL(s*94,1672,22,26,0,3),1,0));
 
@@ -4223,7 +4307,7 @@ function spineTable(L){
   return {v,idx,c1:C1H,cs0:v[v.length-1].s0,at:ss=>v[idx[Math.max(0,Math.min(idx.length-1,(ss*2)|0))]]};
 }
 function buildSagittal(){
-  ORG=[];$N[146]=0;
+  ORG=[];$N[167]=0;
   const body=mkShape(crSpline([[5,0],[-25,4],[-55,18],[-78,40],[-91,68],[-96,92],[-92,108],[-104,128],[-116,145],[-108,153],[-98,155],
     [-102,165],[-98,173.5],[-100,182],[-93,192],[-94.5,205],[-86.5,219.5],[-72,222.5],[-60,223.5],[-54.5,229],[-52,239],[-50.3,250],[-49,262],[-48,290],[-50,312],
     [-62,335],[-80,385],[-88,440],[-90,500],[-93,560],[-98,640],[-100,700],[-98,780],[-92,840],[-90,880],
@@ -4345,7 +4429,7 @@ function buildSagittal(){
   gut.mrg=[air];air.mrg=[gut];gut.join=[airS];air.join=[gut.sh];gut.mrgR=air.mrgR=0;gut.mrgW=air.mrgW=0;gut.mrgB=air.mrgB=[-36000,180000,-8000,261000];
   // The turbinates stand in the nasal cavity, which is part of the lumen above: they go first, to be drawn in it.
   for(const g of [add('Inferior turbinate',EL(-67,142.5,15,2.4,0.03,2.5,true),0,turbinate),add('Middle turbinate',EL(-62,136.3,12,2,0.05,2.5,true),0,turbinate)]){ORG.splice(ORG.indexOf(g),1);ORG.unshift(g)}
-  $N[146]--;   // (the nasal cavity used to be a tube of its own here: keep the seeds of the tubes that follow as they were)
+  $N[167]--;   // (the nasal cavity used to be a tube of its own here: keep the seeds of the tubes that follow as they were)
   add('Frontal sinus',EL(-85,93,2.4,6.5,0.1,1),0.25,airSinus);
   NEW(add('Sphenoid sinus',EL(-21,118.5,6,3.4,0.1,1),0.25,airSinus));
 
@@ -4384,7 +4468,7 @@ function buildSagittal(){
   // Midline structures. Under the corpus callosum the septum pellucidum, seen flat, down to the fornix, which arches back over the thalamus and forward and
   // down in front of it to the mammillary body. Below the thalamus the hypothalamus, with the optic chiasm in front and the infundibulum beneath; behind
   // it the pineal gland and the posterior commissure. The aqueduct runs down through the midbrain to the tent of the fourth ventricle.
-  $N[146]--;   // (one organ that used to stand here, a slit of lateral ventricle, is gone: keep the seeds of the tubes that follow as they were)
+  $N[167]--;   // (one organ that used to stand here, a slit of lateral ventricle, is gone: keep the seeds of the tubes that follow as they were)
   const wmS=n=>(x,y,px)=>{whiteM(x,y,px);gLab=n},gmS=n=>(x,y,px)=>{cortexG(x,y,px,1200);if(gLab==='Cerebral cortex')gLab=n;else if(gLab==='Pyramidal neuron')gLab='Neuron'};
   add('Corpus callosum',ST([[-28,74],[-38,67],[-36,55],[-20,47],[4,44],[24,48],[34,58]],[2.2,3.2,3.5,3,3,3.5,5],2),0,(x,y,px)=>{whiteM(x,y,px);$N[5]+=0.2*(1+0.3*(vnoise(x/60,y/7,582)-0.5)*det(px,2,14));if(gLab==='White matter')gLab='Commissural fibres'});
   NEW(add('Fornix',ST([[27,59.5],[18,56],[4,53.6],[-8,56],[-12,66],[-10,78],[-4,92],[0,99.5]],[1.5,1.3,1.2,1.2,1.1,1,1,1],2),0,wmS('White matter')));
@@ -4479,11 +4563,15 @@ function buildSagittal(){
   B('Manubrium',ST([[-40,320],[-52,358]],5.5,2),0.8,0.9);
   B('Sternum',ST([[-55,366],[-66,420],[-72,468]],5,2),0.8,0.9);
   C('Xiphoid process',EL(-74,482,2.4,8,0.1,1.5));
-  const aoA=add('Ascending aorta',ST([[-37,436],[-41,398],[-41,372]],[9.5,10,9.5],3,true),1.8,vessel,{w:1800,art:true});
+  // The thymus of an adult: a flat body of fat behind the manubrium and the upper sternum, in front of the aortic arch and the ascending aorta,
+  // which keep their walls behind it (over).
+  const thy=NEW(add('Thymus',mkShape(crSpline([[-36.1,326.8],[-37.45,331],[-39.35,337],[-41.25,343],[-43.15,349],[-45.05,355],[-46.6,360],[-47.1,361],[-47.95,362],[-49.5,363],[-50.18,364],[-49.8,365.5],[-49.8,367.2],[-50.4,370],[-51.75,376],[-53.05,382],[-54,386.5],[-54.4,389.3],
+    [-52.3,386.8],[-49.85,383.2],[-47.75,378.5],[-46.3,373.6],[-45.4,369],[-43.15,362.3],[-41.75,356.1],[-40.4,349.9],[-38.9,343.8],[-37.45,337.6],[-36,331.5]],true,0.3),4,0,true),0.35,thymus,{ax:1.88,w:350}));   // (w: the loose tissue round it, um)
+  const aoA=add('Ascending aorta',ST([[-37,436],[-41,398],[-41,372]],[9.5,10,9.5],3,true),1.8,vessel,{w:1800,art:true});aoA.over=thy;aoA.overK=1400;
   // The arch runs back over the root of the lung to become the descending aorta. It passes to the left of the trachea and the oesophagus, which lie in the
   // midline and so are drawn in front of it.
   const dAo=(i)=>{const s0=vi('T5').s0,s1=vi('L4').s0+vi('L4').h,s=s0+(s1-s0)*i/11,c=tab.at(s),r=9.5-2*i/11;return [curvePt(cv,s,-(c.cw+0.8+c.A+1.6+2+r)),r]};
-  const aoR=NEW(add('Aortic arch',ST([[-41,374],[-39.5,358],[-31,349],[-14,346],[-1,350],[7,361],dAo(0)[0]],9.5,3,true),1.8,vessel,{w:1800,art:true}));
+  const aoR=NEW(add('Aortic arch',ST([[-41,374],[-39.5,358],[-31,349],[-14,346],[-1,350],[7,361],dAo(0)[0]],9.5,3,true),1.8,vessel,{w:1800,art:true}));aoR.over=thy;aoR.overK=1400;
   add('Right ventricle',EL(-52,458,8.5,26,0.1,2),0.05,chamber);
   add('Left ventricle',EL(-30,474,9,21,-0.1,2),0.05,chamber);
   add('Left atrium',EL(-19,423,5.5,16,0,2),0.05,chamber);
@@ -4587,7 +4675,7 @@ function buildSagittal(){
 
 // ===== the third slide: transverse sections of the brainstem and spinal cord, dorsal side up, mounted in rows from rostral to caudal =====
 function buildTransverse(){
-  ORG=[];$N[146]=0;
+  ORG=[];$N[167]=0;
   const both=f=>{f(1);f(-1)},more=[];
   const sec=(name,cx,cy,half,fn)=>{const sh=SP(mirrorHalf(half).map(p=>[cx+p[0],cy+p[1]]),3);more.push({sh});return add(name,sh,0,fn,{cx,cy,open:true})};
   const mid=sec('Midbrain · level of the superior colliculus',20,22,[[0,-12.4],[4.5,-13.2],[9,-11.2],[12.2,-7],[14.3,-2],[17,3],[16.6,8],[13,12],[7,12.6],[3,9.6],[0,9.1]],midbrainT);
@@ -4610,8 +4698,8 @@ function buildTransverse(){
 
 // ===== sampling: planes are built on first use =====
 const BUILD=[buildCoronal,buildSagittal,buildTransverse];
-let gPl=0;$N[147]=0;$N[148]=0;$N[149]=0;
-$N[150]=0;   // mm from the surface of the body at the point being drawn (negative inside)
+let gPl=0;$N[168]=0;$N[169]=0;$N[170]=0;
+$N[171]=0;   // mm from the surface of the body at the point being drawn (negative inside)
 const GL_R=247,GL_G=246,GL_B=249;
 const tc=[];let tcN=0;
 function plane(){return PL[gPl]||(PL[gPl]=BUILD[gPl]())}
@@ -4626,7 +4714,7 @@ function inAny(L,X,Y,d){const t=d<0?d:0;for(let k=0;k<L.length;k++){const j=L[k]
 function claims(u,X,Y){if(u.sex!==undefined&&u.sex!==gSex)return false;const d=sdf(u.sh,X,Y);return d<u.ext&&!(u.join&&d>-(u.jm||0)&&inAny(u.join,X,Y,d))}
 // app = index+1 of the appendage (a shape joined to the body outline) the point lies in, or 0
 function tissueAt(x,y,px,dB,app,P){
-  const X=x/1000,Y=y/1000,deep=dB<-1.2;$N[150]=dB;
+  const X=x/1000,Y=y/1000,deep=dB<-1.2;$N[171]=dB;
   for(let i=0;i<tcN;i++){const o=tc[i];if(((o.app|0)!==app&&!o.any)||(!deep&&!o.open))continue;   // (o.any: an organ that runs on from the body into a part joined to it)
     const d=sdf(o.sh,X,Y);if(d<o.ext){
       if(o.join&&d>-(o.jm||0)&&inAny(o.join,X,Y,d))continue;                         // in its own wall (or mucosal folds) but inside the lumen it opens into
@@ -4641,13 +4729,13 @@ function sample(x,y,px){
     const ds=sdf(a.sh,X,Y);if(ds<dB)dB=ds}
   for(let i=0;i<A.length;i++){const a=A[i];if((a.sex!==undefined&&a.sex!==gSex)||X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
     const ds=sdf(a.sh,X,Y);if(ds<dB){dB=ds;app=i+1}}
-  if(dB>=e){$N[147]=GL_R;$N[148]=GL_G;$N[149]=GL_B;return}
+  if(dB>=e){$N[168]=GL_R;$N[169]=GL_G;$N[170]=GL_B;return}
   tissueAt(x,y,px,dB<0?dB:0,app,P);
   if($N[4]<0)$N[4]=0;if($N[5]<0)$N[5]=0;
-  $N[147]=250*exp(-(0.65*$N[4]+0.045*$N[5]+0.06*$N[6]+$N[7]+0.10*$N[8]));
-  $N[148]=248*exp(-(0.70*$N[4]+0.85*$N[5]+0.82*$N[6]+$N[7]+0.35*$N[8]));
-  $N[149]=250*exp(-(0.29*$N[4]+0.47*$N[5]+0.70*$N[6]+$N[7]+0.85*$N[8]));
-  if(dB>-e){const c=0.5-dB/(2*e);$N[147]=GL_R+($N[147]-GL_R)*c;$N[148]=GL_G+($N[148]-GL_G)*c;$N[149]=GL_B+($N[149]-GL_B)*c}
+  $N[168]=250*exp(-(0.65*$N[4]+0.045*$N[5]+0.06*$N[6]+$N[7]+0.10*$N[8]));
+  $N[169]=248*exp(-(0.70*$N[4]+0.85*$N[5]+0.82*$N[6]+$N[7]+0.35*$N[8]));
+  $N[170]=250*exp(-(0.29*$N[4]+0.47*$N[5]+0.70*$N[6]+$N[7]+0.85*$N[8]));
+  if(dB>-e){const c=0.5-dB/(2*e);$N[168]=GL_R+($N[168]-GL_R)*c;$N[169]=GL_G+($N[169]-GL_G)*c;$N[170]=GL_B+($N[170]-GL_B)*c}
 }
 // render a square tile: world origin (um), pixel size (um), n pixels per side, RGBA out
 function renderTile(x0,y0,px,n,out){
@@ -4660,12 +4748,12 @@ function renderTile(x0,y0,px,n,out){
   const m=px*0.5;cull((x0-m)/1000,(y0-m)/1000,(x0+n*px+m)/1000,(y0+n*px+m)/1000);
   const ss=px>250?2:1;let k=0;
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){
-    if(ss===1){sample(x0+(i+0.5)*px,y0+(j+0.5)*px,px);out[k]=$N[147];out[k+1]=$N[148];out[k+2]=$N[149]}
-    else{let r=0,g=0,b=0;const q=px/ss;for(let b2=0;b2<ss;b2++)for(let a=0;a<ss;a++){sample(x0+i*px+(a+0.5)*q,y0+j*px+(b2+0.5)*q,q);r+=$N[147];g+=$N[148];b+=$N[149]}
+    if(ss===1){sample(x0+(i+0.5)*px,y0+(j+0.5)*px,px);out[k]=$N[168];out[k+1]=$N[169];out[k+2]=$N[170]}
+    else{let r=0,g=0,b=0;const q=px/ss;for(let b2=0;b2<ss;b2++)for(let a=0;a<ss;a++){sample(x0+i*px+(a+0.5)*q,y0+j*px+(b2+0.5)*q,q);r+=$N[168];g+=$N[169];b+=$N[170]}
       out[k]=r/(ss*ss);out[k+1]=g/(ss*ss);out[k+2]=b/(ss*ss)}
     out[k+3]=255;k+=4}
 }
-function identify(x,y,px){cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1);sample(x,y,px);return {organ:gOrg,part:gLab,rgb:[$N[147],$N[148],$N[149]]}}
+function identify(x,y,px){cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1);sample(x,y,px);return {organ:gOrg,part:gLab,rgb:[$N[168],$N[169],$N[170]]}}
 const API={renderTile,identify,
   setSex:function(v){gSex=v?1:0},
   setPlane:function(v){gPl=v===1?1:v===2?2:0},
@@ -5140,6 +5228,9 @@ const STOPS=[
  {t:'Larynx in the midline',s:'Epiglottis, thyroid and cricoid cartilages; the folds lie beyond the plane',x:-27,y:228,w:110000,pl:1},
  {t:'Epiglottis',s:'Elastic cartilage under squamous epithelium',x:-23.9,y:200.2,w:3600,pl:1},
  {t:'Trachea and esophagus',s:'Cartilage rings in front, a squamous tube behind',x:-20,y:300,w:44000,pl:1},
+ {t:'Thymus',s:'In the adult, a flat body of fat behind the sternum; islands of thymic tissue are all that is left of the organ',x:-46.068,y:366.134,w:26000,pl:1},
+ {t:'Island of thymic tissue',s:'A dark rim of lymphocytes round a paler core of epithelial cells, where Hassall\'s corpuscles lie',x:-40.3,y:345.84,w:1100,pl:1},
+ {t:'Hassall\'s corpuscle',s:'Shells of flattened epithelial cells round a keratinised centre; found only in the thymus',x:-39.85,y:342.13,w:200,pl:1},
  {t:'Atlas and dens',s:'The dens of C2 against the anterior arch of C1',x:7,y:167,w:44000,pl:1},
  {t:'Spinal cord',s:'Motor neurons in the grey matter',x:17.5,y:230,w:1400,pl:1,find:'Motor neuron',r:3,step:30,px:4},
  {t:'Lumbar spine',s:'Vertebrae, discs, cauda equina',x:24,y:690,w:125000,pl:1},
