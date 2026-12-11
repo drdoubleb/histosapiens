@@ -189,9 +189,9 @@ function tube(x,y,px,d,o){
     // Outside the lip the skin is the body's own; for a millimetre or two inside it the canal is lined by skin as well, which then gives way to the
     // canal's own mucosa, thin at first.
     const dS=-gDb*1000,k=700,h=c01(0.5+0.5*(dS-g)/k),dep=mix(dS,g,h)-k*h*(1-h);
-    if(dep<0){gOrg=nm;gLab='Lumen';return}
+    if(dep<0){gOrg=o.reg&&o.reg(x/1000,y/1000).lumName||nm;gLab='Lumen';return}
     if(dep<1300){
-      if(dS<g){PL[gPl].wall(x,y,px,-dep/1000);return}
+      if(dS<g){if(o.openBare){skin(x,y,px,dep,x/1000,y/1000,0,PL[gPl].body,600);gOrg=nm}else PL[gPl].wall(x,y,px,-dep/1000);return}   // (openBare: round this opening the body's skin has no hairs, as on the red of the lips)
       if(dS<1500+700*(vnoise(x/900,y/900,171)-0.5)){skin(x,y,px,dep,x/1000,y/1000,0,o.sh,600);gOrg=nm;return}}   // (no hairs just inside an opening)
     esoK=mix(0.3,1,sstep(1300,4300,dS));g=dep}
   gOrg=nm;
