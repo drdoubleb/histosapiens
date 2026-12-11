@@ -582,7 +582,7 @@ function pancreas(x,y,px,d,o){
   if(dep<30){gLab='Capsule';fibroD(x,y,px,0.6,o,dep);return}
   let sb=1e9,snx=0,sny=0;
   if(px<400){voroB(x,y,2600,0.85,180);sb=vB;snx=vNx;sny=vNy;
-    if(sb<26){if(px<60){gLab='Interlobular septum';septum(x,y,px,sb,snx,sny,0.5,26);return}oE+=0.4;oH+=0.05;return}}
+    if(sb<26){gLab='Interlobular septum';if(px<60){septum(x,y,px,sb,snx,sny,0.5,26);return}oE+=0.4;oH+=0.05;return}}
   gLab='Exocrine pancreas';
   if(px>180){oE+=PNE;oH+=PNH;return}
   voro(x,y,1150,0.9,183);const Ix=vDx,Iy=vDy,rI=vF,Ri=mn(55+80*h2(vI,vJ,185),cellInr(vI,vJ,1150,0.9,183)-20);
@@ -612,41 +612,140 @@ function pancreas(x,y,px,d,o){
     if(r<2.2&&inr>5.5){E=0.1;H=0}}
   oE+=mix(PNE,E,wl);oH+=mix(PNH,H,wl);
 }
-function adDep(o,x,y){const X=x/1000,Y=y/1000;return -sdf(o.sh,X,Y)*1000*(1+0.12*(vnoise(sarc(o.sh,X,Y)*1000/260,0.3,208)-0.5))} // adrenal: zone depth at a point
-function adRN(x,y,dx,dy,i,j,px,o,inside){ // one cell of the zona reticularis, present if its own centre is in the zone
-  if(h2(i,j,209)>=0.9)return 0;
-  if(!inside){const ds=adDep(o,x-dx,y-dy);if(ds<1153||ds>1497)return 0}
-  const rr=2.5*(0.85+0.3*h2(i,j,210));return nucl(dx,dy,rr,rr*0.88,1,0,px,1.8,0.3);
+// ----- cells in clusters -----
+// A lattice of cells grouped into clusters (cords, nests): a cell belongs to whichever cluster its own centre lies in, as idf says of that centre. For a
+// point this gives its cell, as voroB does (vF, vDx, vDy, vI, vJ, vB, vNx, vNy), and besides clD, its distance from the nearest border with a cell of
+// another cluster if that is under lim (otherwise 1e9), with that border's normal (clNx, clNy). clId is the cluster of the point's own cell. Clusters
+// are numbered in groups (the bits of the number above the 22nd): only a border between two clusters of one group counts.
+let clD=1e9,clNx=1,clNy=0,clId=0;
+const clSX=new Float64Array(9),clSY=new Float64Array(9);
+function cellsCl(x,y,size,jit,seed,lim,idf){
+  const qx=x/size,qy=y/size,ix=floor(qx),iy=floor(qy),fx=qx-ix,fy=qy-iy;
+  let best=1e9,bx=0,by=0,bi=0,bj=0,k=0;
+  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
+    const h=hi(ix+i,iy+j,seed);
+    const cx=i+0.5+((h&65535)/65536-0.5)*jit-fx,cy=j+0.5+((h>>>16)/65536-0.5)*jit-fy;
+    clSX[k]=cx;clSY[k++]=cy;   // (kept: most of the cells round the nearest one are among these nine)
+    const d=cx*cx+cy*cy;if(d<best){best=d;bx=cx;by=cy;bi=ix+i;bj=iy+j}
+  }
+  const id=idf(bi,bj,x+bx*size,y+by*size),L2=lim*lim/(size*size),ou=bi-ix,ov=bj-iy,ox=ou-fx,oy=ov-fy,sx=bx-ox,sy=by-oy,hj=jit*0.5,bl=sqrt(best);
+  // Distances to borders are compared squared, and their square roots taken only for the ones that are kept.
+  let m2=1e9,mx_=1,my_=0,mr=1,c1=1e9,c1x=1,c1y=0,c1r=1,c2=1e9,c2x=1,c2y=0,c2r=1;   // the nearest border; the two nearest borders with another cluster (see below)
+  for(let ring=1;ring<=2;ring++){
+    if(ring===2){const t=2*(sqrt(m2>L2?m2:L2)+bl);if(t<2-jit)break;   // (no cell of the outer ring can be near enough to matter)
+      for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){
+        if(i>-2&&i<2&&j>-2&&j<2)continue;
+        const ax=abs(i+0.5-sx)-hj,ay=abs(j+0.5-sy)-hj,lx=ax>0?ax:0,ly=ay>0?ay:0;if(lx*lx+ly*ly>t*t)continue;   // (too far for any border of its to matter: see voroB)
+        const h=hi(bi+i,bj+j,seed),rx=ox+i+0.5+((h&65535)/65536-0.5)*jit-bx,ry=oy+j+0.5+((h>>>16)/65536-0.5)*jit-by,rr=rx*rx+ry*ry,p=(bx+rx*0.5)*rx+(by+ry*0.5)*ry,d2=p*p/rr;
+        if(d2<m2){m2=d2;mx_=rx;my_=ry;mr=rr}
+        if(d2<L2&&d2<c2){const n=idf(bi+i,bj+j,x+(bx+rx)*size,y+(by+ry)*size);
+          if(n!==id&&(n>>>22)===(id>>>22)){if(d2<c1){c2=c1;c2x=c1x;c2y=c1y;c2r=c1r;c1=d2;c1x=rx;c1y=ry;c1r=rr}else{c2=d2;c2x=rx;c2y=ry;c2r=rr}}}}
+      break}
+    for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
+      if(i===0&&j===0)continue;
+      const u=ou+i,v=ov+j;let rx,ry;
+      if(u>=-1&&u<=1&&v>=-1&&v<=1){const q=(v+1)*3+u+1;rx=clSX[q]-bx;ry=clSY[q]-by}
+      else{const h=hi(bi+i,bj+j,seed);rx=ox+i+0.5+((h&65535)/65536-0.5)*jit-bx;ry=oy+j+0.5+((h>>>16)/65536-0.5)*jit-by}
+      const rr=rx*rx+ry*ry,p=(bx+rx*0.5)*rx+(by+ry*0.5)*ry,d2=p*p/rr;
+      if(d2<m2){m2=d2;mx_=rx;my_=ry;mr=rr}
+      if(d2<L2&&d2<c2){const n=idf(bi+i,bj+j,x+(bx+rx)*size,y+(by+ry)*size);
+        if(n!==id&&(n>>>22)===(id>>>22)){if(d2<c1){c2=c1;c2x=c1x;c2y=c1y;c2r=c1r;c1=d2;c1x=rx;c1y=ry;c1r=rr}else{c2=d2;c2x=rx;c2y=ry;c2r=rr}}}}
+  }
+  const md=sqrt(m2),ml=sqrt(mr),nx=mx_/ml,ny=my_/ml;let cd=1e9,cnx=1,cny=0;
+  // The line midway to another cell is a border only where the two cells really meet. Where it passes behind the nearest border instead (the foot of
+  // the perpendicular to it lies beyond that border), the cell it belongs to is not a neighbour here, and it does not count.
+  if(c1<1e8){const l=sqrt(c1r),d=sqrt(c1),ax=c1x/l,ay=c1y/l;
+    if(md-d*(ax*nx+ay*ny)>=-0.02){cd=d;cnx=ax;cny=ay}
+    else if(c2<1e8){const l2=sqrt(c2r),e=sqrt(c2),bx2=c2x/l2,by2=c2y/l2;if(md-e*(bx2*nx+by2*ny)>=-0.02){cd=e;cnx=bx2;cny=by2}}}
+  vF=bl*size;vDx=-bx*size;vDy=-by*size;vI=bi;vJ=bj;vB=md*size;vNx=nx;vNy=ny;clD=cd<1e8?cd*size:1e9;clNx=cnx;clNy=cny;clId=id;
 }
+// ----- adrenal gland -----
+// Depth below the capsule decides the zone, and is stretched a little from place to place (by position, not by distance along the capsule, which
+// turns too fast near the middle of a limb's rounded end) so that the zones meet along uneven fronts. From the zona
+// fasciculata inwards the gland is one lattice of cells: each is a cell of the fasciculata, the reticularis or the medulla according to where its own
+// centre lies, so no cell is cut where two zones meet. Cells are grouped into cords (fasciculata: long, at right angles to the capsule), an
+// anastomosing network (reticularis) or nests (medulla), with a sinusoid along every border between two such groups of one zone. The zona
+// glomerulosa, of smaller cells in rounded clusters, has a lattice of its own, laid along the capsule.
+const ADZ1=60,ADZ2=210,ADZ3=1400,ADZ4=1780;   // um below the surface: where the capsule, the glomerulosa, the fasciculata and the reticularis end
+const ADGE=0.425,ADGH=0.255,ADGR=0.03,ADFE=0.308,ADFH=0.125,ADFR=0.074,ADRE=0.61,ADRH=0.129,ADRR=0.195,ADME=0.363,ADMH=0.362,ADMR=0.051;   // each zone before its cells can be told apart: eosin, haematoxylin and red that give the mean colour of its cells and sinusoids
+let adO=null,adZ=0,adC=0,adVI=1e9,adVJ=1e9,adVA=0;
+const adKI=new Float64Array(8).fill(1e9),adKJ=new Float64Array(8),adKN=new Float64Array(8),adKZ=new Float64Array(8),adKO=new Array(8).fill(null);
+function adDep(o,x,y){return -sdf(o.sh,x/1000,y/1000)*1000*(1+0.12*(vnoise(x/300,y/300,208)-0.5))} // zone depth at a point
+function adId(i,j,cx,cy){ // the cell (i,j) of the gland's lattice, centre (cx,cy): its zone (adZ: 0 outside the lattice's part of the gland, 2 fasciculata, 3 reticularis, 4 medulla) and its cluster
+  const k=(i*31+j)&7;if(adKI[k]===i&&adKJ[k]===j&&adKO[k]===adO){adZ=adKZ[k];return adKN[k]}
+  const dc=adDep(adO,cx,cy);let z=0,n=0;
+  if(dc>=ADZ4){z=4;voro(cx,cy,58,0.8,201);n=((vI&2047)<<11)|(vJ&2047)}
+  else if(dc>=ADZ3){z=3;voro(cx,cy,33,0.85,202);n=((vI&2047)<<11)|(vJ&2047)}
+  else if(dc>=ADZ2){z=2;voro(sarc(adO.sh,cx/1000,cy/1000)*1000,dc*0.07,25,0.45,203);n=((vI&2047)<<11)|(vJ&2047)}
+  n+=z*4194304;adKI[k]=i;adKJ[k]=j;adKO[k]=adO;adKZ[k]=z;adKN[k]=n;adZ=z;return n}
+function adGId(i,j,cs,cd){ // a cell of the zona glomerulosa, in the capsule's coordinates: its cluster, or none (0) if its centre is outside the zone
+  if(cd<ADZ1+4||cd>ADZ2+10)return 0;
+  voro(cs,cd,46,0.75,204);return 4194304+(((vI&2047)<<11)|(vJ&2047))}
+function adSinus(x,y,px,hw,occ){ // a sinusoid along a border between two clusters, hw um to each side of it: how much of the point it takes. Adds its red cells and the nuclei of its wall
+  const m=aa(hw-clD,px);
+  if(m>0&&px>=2)oR+=0.8*occ*m*(1-det(px,2,4));   // (its red cells, when they can no longer be told apart)
+  if(px<4&&m>0){const w=det(px,2,4),fl=clNx<0||clNx===0&&clNy<0?-1:1,al=(y*clNx-x*clNy)*fl;   // (al: um along the border, counted the same way from either side of it)
+    // red cells lie in it singly, end to end, narrower than they are long; a flat nucleus of its wall here and there
+    const q=al/8.5,k=floor(q);if(h2(k,floor(((x*clNx+y*clNy)*fl+clD*fl)*0.37),205)<occ)oR+=1.5*aa((1-hyp((q-k-0.5)*8.5/3.1,clD/(hw-0.2)))*(hw-0.2),px)*w;
+    const a=al/21+7*h2(vI,vJ,206),j=floor(a);if(h2(j,vI*7+vJ,207)<0.22)oH+=nucl((a-j-0.5)*21,clD-hw+0.75,3.8,0.7,1,0,px,1.9,0.15)*w}
+  return m}
+function adVein(x,y,px,dep){ // a vein of the medulla: thin-walled, with a cushion of muscle on one side. True where the point is in one
+  voro(x,y,620,0.7,208);
+  if(vI!==adVI||vJ!==adVJ){adVI=vI;adVJ=vJ;adVA=0;   // (each cell of the lattice is judged once: a vein must lie whole within the medulla)
+    if(h2(vI,vJ,209)<0.62){const A=45+85*h2(vI,vJ,210);if(adDep(adO,x-vDx,y-vDy)>ADZ4+A+45)adVA=A}}
+  if(adVA<=0)return false;
+  const A=adVA,B=A*(0.55+0.3*h2(vI,vJ,211)),ph=PI*h2(vI,vJ,212),c=cos(ph),s=sin(ph),u=vDx*c+vDy*s,v=vDy*c-vDx*s,q=hyp(u/A,v/B),din=(1-q)*B,th=atan2(v,u);
+  const pad=22*Math.pow(0.5+0.5*cos(th-TAU*h2(vI,vJ,213)),2),wl=7+pad;
+  if(din<-wl)return false;
+  gLab='Medullary vein';
+  if(din>0){if(din<1.6&&px<6){oE+=0.5;oH+=0.3;return true}blood(x,y,px);gLab='Medullary vein';return true}
+  if(-din<6||px>=8){oE+=0.78;oH+=0.07;return true}
+  smusX(x,y,px);gLab='Medullary vein';return true}   // (the cushion: bundles of muscle that run along the vein, cut across here)
 function adrenal(x,y,px,d,o){
   const dep0=-d*1000;
-  if(dep0<55){gLab='Adrenal capsule';fibroD(x,y,px,0.75,o,dep0);return}
-  // depth is stretched a little from place to place so the zones meet along uneven fronts, and each zone's colour and texture ease into the next;
-  // nuclei are not faded: each belongs to the zone its own centre lies in
-  const X=x/1000,Y=y/1000,s=px<60?sarc(o.sh,X,Y)*1000:0,dep=px<60?dep0*(1+0.12*(vnoise(s/260,0.3,208)-0.5)):dep0;
-  const wF=sstep(165,235,dep),wR=sstep(1040,1260,dep),wM=sstep(1465,1535,dep);
-  gLab=dep<190?'Zona glomerulosa':dep<1150?'Zona fasciculata':dep<1500?'Zona reticularis':'Adrenal medulla';
-  if(px>=12){oE+=mix(mix(mix(0.46,0.245,wF),0.83,wR),0.45,wM);oH+=mix(mix(mix(0.55,0.14,wF),0.32,wR),0.36,wM);return}   // (each zone's mean colour at high power)
-  let E=0,H=0;
-  if(wF<1){voroB(s,dep,26,0.8,193);E=0.5-(vB<1?0.25:0);H=0.2}                 // glomerulosa: arched clusters
-  if(wF>0&&wR<1){                                                            // fasciculata: pale foamy cells in cords, sinusoids between
-    voroB(s,dep*0.62,15,0.75,195);const sinus=aa(0.4+2.2*sstep(0.45,0.9,abs(vNx))-vB,px),fo=px<2?0.5+0.9*sstep(0.35,0.6,vnoise(x/2.1,y/2.1,196)):1,sdp=dep-vDy/0.62;
-    E=mix(E,mix(0.3*fo,0.08,sinus),wF);H=mix(H,0.03,wF);
-    if(sdp>193&&sdp<1147)oH+=nucl(vDx,vDy/0.62,2.6,2.5,1,0,px,1.8,0.4)*(1-sinus);
-    if(sinus>0.5&&px<4)oR+=rbcM(x,y,px,197,0.3)*wF*(1-wR)}
-  if(wR>0&&wM<1){E=mix(E,0.85,wR);H=mix(H,0.06,wR);oY+=0.5*sstep(0.6,0.75,vnoise(x/2,y/2,199))*det(px,0.8,4)*wR*(1-wM)} // reticularis: compact, eosinophilic, with lipofuscin
-  if(wM>0){                                                                  // medulla: basophilic chromaffin cells around veins
-    if(px<10&&abs(vnoise(x/120,y/120,200)-0.5)<0.03*sstep(1510,1640,dep)){gLab='Medullary vein';oR+=rbcM(x,y,px,203,0.6)*1.2;oE+=0.05;return}
-    E=mix(E,0.45*(1+0.2*(vnoise(x/2,y/2,204)-0.5)*det(px,0.6,3)),wM);H=mix(H,0.3,wM)}
-  oE+=E;oH+=H;
-  if(dep<196)cellsBand(s,dep,px,8.2,0.85,2.5,1.8,0.3,194,56,190,0);
-  if(dep>1140&&dep<1510){const w=det(px,1.5,6),inside=dep>1162&&dep<1488; // reticularis cells on a plain lattice (distance along the outline is unreliable this deep)
-    voro2(x,y,11,0.9,198);const d2=vF2,bx=wDx,by=wDy,bi=wI,bj=wJ;
-    let h=adRN(x,y,vDx,vDy,vI,vJ,px,o,inside);if(d2<3.9)h=mx(h,adRN(x,y,bx,by,bi,bj,px,o,inside));
-    oH+=mix(dep>1150&&dep<1500?0.23:0,h,w)}
-  if(dep>1512||px>=8&&dep>1500)cellsN(x,y,px,15,0.9,3.3,1.5,0.6,205);
-  else if(dep>1496){voro(x,y,15,0.9,205);const cx=vDx,cy=vDy,ci=vI,cj=vJ; // at the edge of the medulla a cell is drawn only if its own centre is inside
-    if(h2(ci,cj,206)<0.9&&adDep(o,x-cx,y-cy)>1504){const rr=3.3*(0.85+0.3*h2(ci,cj,207));oH+=nucl(cx,cy,rr,rr*0.88,1,0,px,1.5,0.6)*det(px,2,7.9)}}
+  if(dep0<ADZ1-5){gLab='Adrenal capsule';fibroD(x,y,px,0.75,o,dep0);return}
+  const dep=px<60?dep0*(1+0.12*(vnoise(x/300,y/300,208)-0.5)):dep0;
+  if(dep<ADZ1){gLab='Adrenal capsule';fibroD(x,y,px,0.75,o,dep0);return}
+  adO=o;
+  gLab=dep<ADZ2?'Zona glomerulosa':dep<ADZ3?'Zona fasciculata':dep<ADZ4?'Zona reticularis':'Adrenal medulla';
+  if(dep>ADZ4+30&&px<60&&adVein(x,y,px,dep))return;
+  const w=det(px,4,8);
+  if(w<=0){const wF=sstep(ADZ2-25,ADZ2+25,dep),wR=sstep(ADZ3-25,ADZ3+25,dep),wM=sstep(ADZ4-25,ADZ4+25,dep);
+    oE+=mix(mix(mix(ADGE,ADFE,wF),ADRE,wR),ADME,wM);oH+=mix(mix(mix(ADGH,ADFH,wF),ADRH,wR),ADMH,wM);oR+=mix(mix(mix(ADGR,ADFR,wF),ADRR,wR),ADMR,wM);return}
+  let E=0,H=0,z=0;
+  if(dep>ADZ2-14){cellsCl(x,y,15,0.8,214,1.85+0.5*px,adId);z=clId>>>22}   // (borders are looked for as far as the widest sinusoid reaches, blurred as it is at this scale; the zone is the group the cluster is numbered in)
+  if(z===0){ // zona glomerulosa: small cells in rounded clusters, thin septa between
+    gLab='Zona glomerulosa';
+    const s=sarc(o.sh,x/1000,y/1000)*1000;cellsCl(s,dep,8.8,0.8,215,1.4,adGId);
+    const cd=dep-vDy;
+    if(clId===0){oE+=0.66;oH+=0.05;return}   // (no cell here: the stroma under the capsule, or between the last clusters and the fasciculata)
+    const sp=aa(0.8-clD,px);
+    E=0.43+0.12*line(vB,0.3,px)*det(px,0.6,2);H=0.13;
+    if(cd<ADZ2-9){const rn=mn(2.4,cellInr(vI,vJ,8.8,0.8,215)-1.1);if(rn>1.5)H+=nucl(vDx,vDy,rn,rn*0.9,1,0,px,1.9,0.25)}
+    E=mix(E,0.7,sp);H=mix(H,0.04,sp);
+    oE+=mix(ADGE,E,w);oH+=mix(ADGH,H,w);oR+=ADGR*(1-w);return}
+  const inr=cellInr(vI,vJ,15,0.8,214),ci=vI,cj=vJ,cF=vF,cx=vDx,cy=vDy,cb=vB,hc=h2(vI,vJ,216);
+  let sm=0,mE=0,mH=0,mR=0;const r0=oR,y0=oY;
+  if(z===2){ // zona fasciculata: large cells whose cytoplasm is a foam of lipid droplets, in long cords
+    gLab='Zona fasciculata';mE=ADFE;mH=ADFH;mR=ADFR;
+    sm=adSinus(x,y,px,1.4,0.5);
+    E=0.345;if(px<1.6){let f=0.47;if(cF>3.6){voro(x,y,3,0.9,217);f-=0.36*aa(1.12-vF,px)}E=mix(E,f,det(px,0.8,1.6))}   // (the droplets, clear of the nucleus; their mean from a little further off)
+    E+=0.22*line(cb,0.3,px)*det(px,0.7,2.5);H=0.03;
+    const rn=mn(2.9,inr-1.8);if(rn>1.7)H+=nucl(cx,cy,rn,rn*0.93,1,0,px,1.7,0.55)}
+  else if(z===3){ // zona reticularis: smaller-looking, deeply eosinophilic cells in a network of cords, with lipofuscin
+    gLab='Zona reticularis';mE=ADRE;mH=ADRH;mR=ADRR;
+    sm=adSinus(x,y,px,1.8,0.7);
+    E=0.82+0.1*line(cb,0.3,px)*det(px,0.7,2.5);H=0.05;
+    const rn=mn(2.6,inr-2.4);if(rn>1.6)H+=nucl(cx,cy,rn,rn*0.92,1,0,px,1.85,0.3);
+    if(px<4&&hc<0.6&&cF>3.3&&cF<7){const a=TAU*h2(ci,cj,218);if(cx*cos(a)+cy*sin(a)>0.2*cF){voro(x,y,2.5,0.9,219);oY+=0.6*aa(0.7-vF,px)*det(px,2,4)*(1-sm)}}
+    if(px>=2)oY+=0.02*(1-det(px,2,4))}
+  else{ // medulla: chromaffin cells, basophilic and finely granular, in nests
+    gLab='Adrenal medulla';mE=ADME;mH=ADMH;mR=ADMR;
+    sm=adSinus(x,y,px,1.35,0.4);
+    E=(0.4+0.08*(hc-0.5))*(1+0.2*(vnoise(x/1.8,y/1.8,204)-0.5)*det(px,0.6,3))+0.1*line(cb,0.3,px)*det(px,0.7,2.5);H=0.25+0.1*hc;
+    const rn=mn(3.4,inr-2);if(rn>1.8)H+=nucl(cx,cy,rn,rn*0.9,1,0,px,1.5,0.6)}
+  if(sm>0){E=mix(E,0.2,sm);H=mix(H,0.01,sm);if(sm>0.5)gLab='Sinusoid'}
+  oE+=mix(mE,E,w);oH+=mix(mH,H,w);oR=r0+mix(mR,oR-r0,w);oY=y0+(oY-y0)*w;
 }
 function ptc(x,y,px,din){ // an incidental papillary microcarcinoma; din = um inside its edge
   gOrg='Thyroid · papillary microcarcinoma';
