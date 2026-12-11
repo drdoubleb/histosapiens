@@ -283,6 +283,76 @@ function buildSagittal(){
     mdI=(X,Y)=>{for(let i=0;i<mdO.length;i+=2)if(mdO[i]===X&&mdO[i+1]===Y)return i;return -1};
   tLo.bone=B('Mandible',mkShape(mdO.slice(mdI(-85,186),mdI(-91,196)).concat(mdA.slice(0,-2)),3,0.14078383838383826,false,[-94.28156767676768,182.19043232323233]),1.6,0.5).sh;
   NEW(add('Sublingual gland',EL(-73.5,201.5,3.2,6.6,-0.2,2),0,parotid,{muc:0.85,fat:0.02}));   // in the floor of the mouth against the mandible, just beside the midline: almost all mucous acini
+  // ---- the lips, the vestibule and the gums ----
+  // The vestibule is the slit between the lips and the teeth: it opens between the lips (the oral fissure) and runs up in front of the upper incisor
+  // and its gum to a fornix, and down likewise. Behind the teeth the mouth proper reaches their inner faces, the gum of the palate above and the
+  // floor of the mouth in front of the tongue below. Both outlines are laid out along each tooth (al: mm from the incisal edge along the tooth's
+  // axis; q: mm out from the axis, towards the lips or the tongue). Over the crown the lumen lies against the enamel (its edge is drawn just inside
+  // the tooth, which hides it); at the gum's margin the edge doubles back to leave the sulcus, a crevice between the crown and the free gum, then
+  // runs up the gum's outer face, which stands off the tooth by the gum's thickness and, past the crest of the bone, off the bone by the mucosa's.
+  const vsArm=(o,sd,aM,aF)=>{const sg=(o.uy<0?1:-1)*sd,nx=sg*o.uy,ny=-sg*o.ux,at=(al,q)=>[o.ex+o.ux*al+nx*q,o.ey+o.uy*al+ny*q];
+    const reach=(sh,al,q0,q1)=>{let r=-1;for(let q=q0;q<=q1;q+=0.02){const p=at(al,q);if(sdf(sh,p[0],p[1])<0)r=q}return r};
+    const n=Math.round((aF+0.6)/0.1)+1,R=new Float32Array(n),Q=new Float32Array(n);let aB=-1;
+    for(let i=0;i<n;i++){const al=i*0.1;R[i]=mx(0,reach(o.sh,al,0,6))}                                  // the tooth's own surface
+    for(let i=0;i<n;i++){const al=i*0.1,rb=reach(o.bone,al,R[i],R[i]+2.6);                              // the gum's outer face
+      if(al<o.crown)Q[i]=R[i]+mix(0.42,1.05,sstep(aM,o.crown,al));
+      else if(rb<0)Q[i]=-1;else{if(aB<0)aB=i;Q[i]=rb+0.7}}
+    {const i0=Math.round(o.crown/0.1),q0=R[i0]+1.05;if(aB<0){aB=n-1;Q[aB]=q0+0.25*(aB-i0)*0.1}for(let i=i0;i<aB;i++)Q[i]=mix(q0,Q[aB],sstep(i0,aB,i))}
+    for(let k=0;k<3;k++){const w=Q.slice();for(let i=Math.round(aM/0.1)+2;i<n-1;i++)Q[i]=(w[i-1]+2*w[i]+w[i+1])/4}   // (no kinks)
+    const lut=(A,al)=>{const t=mn(n-1.001,mx(0,al/0.1)),i=floor(t);return A[i]+(A[i+1]-A[i])*(t-i)},aS=o.crown-0.2,gap=0.3,T=[],Lp=[];
+    T.push(at(0.45,-0.55));                                                                             // (past the incisal edge, so that the two lumens overlap between the teeth)
+    for(let al=0.5;al<aS;al+=0.2)T.push(at(al,lut(R,al)-0.3));                                          // tooth side: inside the crown,
+    T.push(at(aS,lut(R,aS)-0.3),at(aS,lut(R,aS)+0.14));                                                 // out at the bottom of the sulcus,
+    for(let al=aS-0.2;al>aM+0.2;al-=0.2)T.push(at(al,lut(R,al)+0.14));                                  // back along the crown to the gum's margin,
+    for(let k=0;k<=6;k++){const a=PI*k/6,c=(0.14+0.42)/2,rr=(0.42-0.14)/2;T.push(at(aM+0.2-rr*sin(a),lut(R,aM+0.2)+c-rr*cos(a)))}   // round it,
+    for(let al=aM+0.4;al<=aF;al+=0.2)T.push(at(al,lut(Q,al)));                                          // and up its outer face
+    const qL=al=>al>=aM?lut(Q,al)+gap:lut(R,al)+mix(gap,0.42+gap,sstep(aM-1,aM,al));                    // (the lip's side of the slit: the same, a slit's width further out)
+    for(let k=1;k<6;k++){const a=PI*k/6;Lp.push(at(aF+0.5*gap*sin(a),lut(Q,aF)+0.5*gap*(1-cos(a))))}    // (round the fornix)
+    for(let al=aF;al>=0.3;al-=0.2)Lp.push(at(al,qL(al)));
+    return {T,Lp,n:[nx,ny],M:aM,F:aF,R:al=>lut(R,al),Q:al=>al>=aM?lut(Q,al):lut(R,al),C:al=>al>=aM?lut(Q,al)+0.5*gap:lut(R,al)+0.15}};
+  const flat=P=>{const o=[];for(const p of P)o.push(p[0],p[1]);return o},rev=P=>P.slice().reverse();
+  const gumAt=(o,v,X,Y,lim)=>{const lx=X-o.ex,ly=Y-o.ey,al=lx*o.ux+ly*o.uy,q=lx*v.n[0]+ly*v.n[1];   // is the point on the tooth's side of the lumen? If so, where on the gum (see mucGing)
+    gvE=0.55;gvA=al-v.M;if(al<0.2||al>v.F+0.3||q<0||q>lim(al))return false;
+    gvQ=q-v.R(al);gvT=al<o.crown?mx(0.05,v.Q(al)-v.R(al)-0.14):9;gvS=al<o.crown+0.5&&gvQ<0.5*(0.14+v.Q(al)-v.R(al))?1:0;gvJ=o.crown-al;return true};
+  const vU=vsArm(tUp,1,8.3,15.2),vL=vsArm(tLo,1,7.9,12.4),wU=vsArm(tUp,-1,8.5,9.7),wL=vsArm(tLo,-1,7.9,9.5);
+  const inV=muc=>(t,gm,px,x,y,tm)=>{muc(t,gm,px,x,y,tm);if(gm<0)gOrg='Oral vestibule'},inO=muc=>(t,gm,px,x,y,tm)=>{muc(t,gm,px,x,y,tm);if(gm<0)gOrg='Oral cavity'};
+  // Towards the core of the lip the loose fibres of its submucosa thicken into those of the dermis: there is no line between the two.
+  const lipSub=(x,y,px,z,T)=>{
+    if(px>=40&&glands(x,y,px,glTh))return true;
+    const w=sstep(T-700,T-60,z);if(w<=0)return false;
+    const e0=oE,h0=oH,r0=oR,k0=oK,y0=oY,nm=gOrg;submucosa(x,y,px);if(gLab!=='Submucosa')return true;   // (a vessel stands clear)
+    const e1=oE,h1=oH;oE=e0;oH=h0;skin(x,y,px,2250,x/1000,y/1000,0,PL[1].body,600);gOrg=nm;
+    if(gLab==='Reticular dermis'||gLab==='Dermis'){oE=mix(e1,oE,w);oH=mix(h1,oH,w)}else{oE=e1;oH=h1;oR=r0;oK=k0;oY=y0}
+    gLab='Submucosa';return true};
+  const rLipU={name:'Upper lip',lumName:'Oral vestibule',mucName:'Labial mucosa',muc:inV(mucSquam),tm:600,tsm:1500,tmp:0,tad:0,cut:40,mH:0.21,mE:0.38,gl:true,sub:lipSub},
+    rLipL=Object.assign({},rLipU,{name:'Lower lip'}),rRedU=Object.assign({},rLipU,{tsm:600,gl:false}),rRedL=Object.assign({},rRedU,{name:'Lower lip'}),   // (towards the red of the lip: no glands)
+   rGng={name:'Gingiva',lumName:'Oral vestibule',mucName:'Gingiva',muc:inV(mucGing),tm:2100,tsm:0,tmp:0,tad:0,cut:40,mH:0.19,mE:0.52},
+    rGngO=Object.assign({},rGng,{lumName:'Oral cavity',muc:inO(mucGing)}),rPalG=Object.assign({},rGngO,{tm:3600}),rFlo=Object.assign({},rOral,{lumName:'Oral cavity',muc:inO(mucSquam)});
+  const vest=NEW(tubeOrg('Oral vestibule',mkShape(flat([[-100.6,173.42],[-96.5,173.42]].concat(rev(vU.Lp),rev(vU.T),vL.T,vL.Lp,[[-96.5,173.58],[-100.6,173.58]])),2.5,0.05,true),'gi',
+    {open:true,openBare:true,sero:false,seed:977,tm:600,tsm:1500,tmp:0,tad:0,ext:2.1,regMix:(X,Y,r)=>{if((r===rLipU||r===rLipL)&&X<-94.4){rgQ=rRedU;return sstep(-94.4,-95.6,X)}return 0},
+    reg:(X,Y)=>{const up=Y<173.5;if(gumAt(up?tUp:tLo,up?vU:vL,X,Y,up?vU.C:vL.C))return rGng;return X<-95.6?(up?rRedU:rRedL):up?rLipU:rLipL}}));
+  // (behind the teeth: from inside the old front end of the mouth, forward under the palate to the gum of the upper incisor, down the inner faces of
+  // both crowns, round the gum of the lower one to the floor of the mouth, and back up the front of the tongue)
+  const oral2=NEW(tubeOrg('Oral cavity',mkShape(flat([[-82.6,165.4],[-83.2,164.3],[-84.3,164.15],[-85.3,164.1]].concat(rev(wU.T),wL.T,
+    [[-86.75,183.75],[-86.35,183.2],[-86.3,182],[-86.35,179],[-86.35,176],[-86.15,173.4],[-85.65,171.6],[-84.9,170.45],[-83.3,168.5]])),4,0.05,true),'gi',
+    {sero:false,seed:978,tm:3600,tsm:0,tmp:0,tad:0,ext:3.6,join:[gut,vest],regMix:(X,Y,r)=>{if(r===rPalG&&X>-85.4){rgQ=rOral;return sstep(-85.4,-84.2,X)}return 0},   // (the palate's mucosa thins to meet the old mouth's)
+    reg:(X,Y)=>{if(X>-86.95&&Y>169.4||X>-85.4&&Y>168.6)return rFlo;                                   // the tongue's side
+      if(Y<173.2){if(!gumAt(tUp,wU,X,Y,al=>1e9)){gvE=0.55;gvA=1;gvQ=1;gvS=0;gvJ=-1;gvT=9}else if(gvA>3)gvA=3;   // (the palate's mucosa is as its gum, keratinised and dense,
+        if(X>-85.4){gvA=mx(gvA,3.3+0.6*(X+85.4));gvE=1}return rPalG}                                  //  and eases into the old mouth's further back)
+      if(!gumAt(tLo,wL,X,Y,al=>1e9)){gvQ=1;gvS=0;gvJ=-1;gvT=9}return rGngO}}));   // (further down the gum eases into the mucosa of the floor of the mouth: gvA)
+  vest.join=[oral2];gut.join=gut.join.concat([oral2]);
+  // The red of the lips: from the line where the lips meet out to where the face's own skin begins, a thin skin without hairs or glands.
+  {const vm=(x,y,px,d,o)=>{const dep=-gDb*1000;if(dep>2300)return false;skin(x,y,px,dep,x/1000,y/1000,0,PL[1].body,600);gOrg=o.name};
+    NEW(add('Upper lip',SP([[-103.6,167.2],[-100.8,173.5],[-95.9,173.5],[-96.3,171.6],[-97.2,169.6],[-98.3,167.7]],2.5),0,vm,{open:true}));
+    NEW(add('Lower lip',SP([[-100.8,173.5],[-103.4,179.9],[-96.4,179.7],[-95.8,177.2],[-95.6,175],[-95.8,173.5]],2.5),0,vm,{open:true}))}
+  // The muscle of the lips runs round the mouth, so this section cuts it across. It fills each lip from under the skin to the glands of the mucosa.
+  // Its edge is ragged: the bundles end among the fibres of the lip, not along a line.
+  {const oo=(x,y,px,d,o)=>{if(d*1000+mix(270,400*vnoise(x/380,y/380,1093)+140*vnoise(x/110,y/110,1094),det(px,90,300))>-30){
+      const dep=-gDb*1000;if(dep<2300||sdf(vest.sh,x/1000,y/1000)*1000>dep)return false;   // (towards the skin whatever lies there shows between the bundles; towards the mouth, the fibres of the lip)
+      skin(x,y,px,2250,x/1000,y/1000,0,PL[1].body,600);gOrg=o.name;return}
+    muscleX(x,y,px);gLab='Orbicularis oris'};
+    NEW(add('Upper lip',SP([[-96.1,158.6],[-97.7,161],[-98.9,164],[-98.75,167],[-97.6,169.6],[-96.6,171.5],[-95.3,172],[-94.2,170.6],[-93.9,168],[-93.9,160]],2.5),0,oo));
+    NEW(add('Lower lip',SP([[-95.9,174.7],[-96.5,175.7],[-97,177.6],[-97.5,180],[-97.5,182],[-96.3,184.7],[-94.6,187],[-93.4,188.3],[-93,187],[-93.9,182],[-94,177.5],[-94.4,176.2],[-94.8,175.2],[-95.3,174.5]],2.5),0,oo))}
   add('Tongue',SP([[-85,170],[-76,163.8],[-60,160.3],[-45,165.3],[-35,170.6],[-29.5,178],[-26.5,185],[-26.5,192.3],[-28,200.4],[-33,206.9],[-48,207.7],[-66,212],[-77,205],[-83,196],[-86,181]],2),0,tongue);
   B('Nasal bone',ST([[-88.5,109],[-96,125]],1.5,1.5),0.5,0.2);
   C('Septal cartilage',ST([[-98,129],[-108,143]],1.5,1));

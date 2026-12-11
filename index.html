@@ -160,7 +160,7 @@ body.bare #title{left:270px}
 
 <script>
 function HistoEngine(){'use strict';
-const $N=new Float64Array(200);
+const $N=new Float64Array(206);
 // ===== core: math, hashing, noise, Voronoi, stain accumulators =====
 const PI=Math.PI,TAU=PI*2,abs=Math.abs,sqrt=Math.sqrt,floor=Math.floor,sin=Math.sin,cos=Math.cos,atan2=Math.atan2,exp=Math.exp;
 function mn(a,b){return a<b?a:b}
@@ -2290,14 +2290,14 @@ function tube(x,y,px,d,o){
     fAd=fA*jd;fA*=jt;vil*=jt}
   const tot=tm+tsm+tmp+tad;
   if(g>tot||o.taper&&tot<80)return false;   // (where a tapering wall has thinned to nothing, the lumen belongs to whatever it opens into)
-  if(o.open&&g>0&&$N[199]>-4.5){ // An opening on the skin. Depth is reckoned from whichever is nearer, the lumen or the outside, through a rounded corner:
+  if(o.open&&g>0&&$N[205]>-4.5){ // An opening on the skin. Depth is reckoned from whichever is nearer, the lumen or the outside, through a rounded corner:
     // so the lining turns out round a lip, the skin turns in to meet it, and the wall's own layers follow the lip under both.
     // Outside the lip the skin is the body's own; for a millimetre or two inside it the canal is lined by skin as well, which then gives way to the
     // canal's own mucosa, thin at first.
-    const dS=-$N[199]*1000,k=700,h=c01(0.5+0.5*(dS-g)/k),dep=mix(dS,g,h)-k*h*(1-h);
-    if(dep<0){gOrg=nm;gLab='Lumen';return}
+    const dS=-$N[205]*1000,k=700,h=c01(0.5+0.5*(dS-g)/k),dep=mix(dS,g,h)-k*h*(1-h);
+    if(dep<0){gOrg=o.reg&&o.reg(x/1000,y/1000).lumName||nm;gLab='Lumen';return}
     if(dep<1300){
-      if(dS<g){PL[gPl].wall(x,y,px,-dep/1000);return}
+      if(dS<g){if(o.openBare){skin(x,y,px,dep,x/1000,y/1000,0,PL[gPl].body,600);gOrg=nm}else PL[gPl].wall(x,y,px,-dep/1000);return}   // (openBare: round this opening the body's skin has no hairs, as on the red of the lips)
       if(dS<1500+700*(vnoise(x/900,y/900,171)-0.5)){skin(x,y,px,dep,x/1000,y/1000,0,o.sh,600);gOrg=nm;return}}   // (no hairs just inside an opening)
     $N[122]=mix(0.3,1,sstep(1300,4300,dS));g=dep}
   gOrg=nm;
@@ -3368,7 +3368,7 @@ function earCanal(x,y,px,d,o){ // lined by skin: thin and bound to the bone in i
   const X=o.s*x/1000,Y=y/1000;if(drumSide(o,X,Y)<0.04)return false;   // (beyond the drum is the tympanic cavity)
   const g=d*1000;gOrg='External acoustic meatus';
   if(g<0){gLab='Lumen';$N[7]+=0.0035;$N[4]+=0.008;return}   // (open to the air: the tint of the bare glass outside, so no line shows at its mouth)
-  if(g>-$N[199]*1000||g>mix(280,1700,sstep(60,66,X)))return false;   // (nearer the outer surface than the canal: the skin there is the body's own, and the two meet at the lip)
+  if(g>-$N[205]*1000||g>mix(280,1700,sstep(60,66,X)))return false;   // (nearer the outer surface than the canal: the skin there is the body's own, and the two meet at the lip)
   if(X>62&&g>300&&px<30){ // ceruminous glands in the dermis of the outer part: coils of wide tubules, each coil whole and clear of the epidermis and the cartilage
     voro(x,y,820,0.8,681);const cx=x-$N[10],cy=y-$N[11],cr=190,gc=sdf(o.sh,cx/1000,cy/1000)*1000;
     if(h2(vI,vJ,682)<0.7&&$N[9]<cr&&o.s*cx/1000>62.5&&gc>330+cr&&gc<mix(280,1700,sstep(60,66,o.s*cx/1000))-cr-30){gLab='Ceruminous gland';voroB(x,y,54,0.8,683);const b=$N[12];
@@ -4340,18 +4340,34 @@ function tooth(x,y,px,d,o){
   if(dp>-16&&px<12){const k=det(px,4,12);E=mix(E,0.5,k);H=mix(H,0.03,k);if(k>0.5)gLab='Predentin'}   // the seam not yet mineralised, pale
   $N[5]+=E;$N[4]+=H;
 }
+// The gum, and the mucosa that runs on from it over the bone to the fornix. The region tells it where the point is (see the vestibule in the
+// sagittal world): $N[196], mm from the gum's margin towards the root; $N[197], mm out from the tooth's surface; $N[198], 1 on the face turned to the tooth
+// (the sulcus); $N[199], mm short of the neck; $N[200], mm of gum between the sulcus and the outer face (the two epithelia share it, so neither is cut off by the other). The outer face of the gum wears a thick epithelium with a layer of parakeratin over dense lamina
+// propria bound to the tooth and the bone; the sulcus a thin one, bare of keratin, which at its bottom lies against the enamel (junctional
+// epithelium). Past the gum, 3.5 mm from its margin, the alveolar mucosa: thinner epithelium, no keratin, on a loose lamina propria.
+$N[196]=0;$N[197]=0;$N[198]=0;$N[199]=0;$N[200]=9;$N[201]=0.55;   // ($N[201]: how thick the epithelium is where it is not the gum's, as a share of the full)
+function mucGing(t,gm,px,x,y,tm){
+  if(gm<0){gLab=$N[198]&&$N[196]>0?'Gingival sulcus':'Lumen';return}
+  const gum=1-sstep(3.3,3.8,$N[196]),kr=$N[198]?0:11*gum;
+  if(gm<kr){gLab='Parakeratinised layer';$N[5]+=0.82+0.1*sin(gm*TAU/5.5)*det(px,1,3.5);$N[4]+=0.07;return}
+  $N[122]=$N[198]?mn(mix(0.2,0.3,sstep(0,0.6,$N[199])),0.5*$N[200]):mn(mix($N[201],0.85,gum),0.85*$N[200]);   // (of a free gum 1 mm thick the outer epithelium takes up to 0.28, the sulcus's 0.17)
+  if(squamous(t,gm-kr,px)){if($N[198]&&gLab==='Stratified squamous epithelium')gLab=$N[199]<0.45?'Junctional epithelium':'Sulcular epithelium';return}
+  gLab='Lamina propria';
+  if(gum>=1){fibro(x,y,px,0.66,1081);return}
+  const e0=$N[5],h0=$N[4];lamina(x,y,px);if(gum>0){const e1=$N[5]-e0,h1=$N[4]-h0;$N[5]=e0;$N[4]=h0;fibro(x,y,px,0.66,1081);$N[5]=e0+mix(e1,$N[5]-e0,gum);$N[4]=h0+mix(h1,$N[4]-h0,gum)}
+}
 
 // ===== anatomy: a coronal whole-mount, all coordinates in mm (x: midline 0, viewer's left negative; y: vertex 0, soles 1753) =====
-const S={},PL=[];let ORG=[];$N[196]=0;
+const S={},PL=[];let ORG=[];$N[202]=0;
 function SP(pts,band,arc,h){return mkShape(crSpline(pts,true,1.2),band,h,arc)}
 function EL(cx,cy,rx,ry,rot,band,arc){return mkShape(ellP(cx,cy,rx,ry,rot),band,0,arc)}
 function ST(pts,R,band,arc,fine){return mkShape(strokeP(pts,R,0,fine),band,0,arc)}
 function add(name,sh,ext,fn,extra){const o=Object.assign({name,sh,ext,fn},extra||{});ORG.push(o);return o}
 // Tube organs take the seed of their patterns from their place in the list, so an organ added later in the project is passed through NEW(),
 // which keeps every older organ's seed, and with it its exact appearance, as it was.
-function NEW(o){$N[196]++;return o}
+function NEW(o){$N[202]++;return o}
 function tubeOrg(name,sh,kind,p){
-  const L=sh.L*1000,o=Object.assign({name,sh,fn:tube,kind,seed:300+ORG.length-$N[196],vil:0,fA:0,fP:1,fN:2,axial:false,sero:true,tsm:400,tmp:700,tad:150},p);
+  const L=sh.L*1000,o=Object.assign({name,sh,fn:tube,kind,seed:300+ORG.length-$N[202],vil:0,fA:0,fP:1,fN:2,axial:false,sero:true,tsm:400,tmp:700,tad:150},p);
   if(o.fA){o.fN=Math.max(2,2*Math.round(L/o.fP/2));o.fP=L/o.fN}
   o.cP=L/Math.max(1,Math.round(L/3800));
   if(o.ext===undefined)o.ext=(o.tm+o.tsm+o.tmp+o.tad)/1000;
@@ -4359,7 +4375,7 @@ function tubeOrg(name,sh,kind,p){
   ORG.push(o);return o;
 }
 function buildCoronal(){
-  ORG=[];$N[196]=0;
+  ORG=[];$N[202]=0;
   const half=[[0,0],[38,5],[65,32],[77,78],[76,122],[70,158],[62,190],[54,212],[51,238],[53,266],
     [80,286],[135,296],[190,308],[226,336],[241,392],[249,470],[251,560],[262,640],[274,720],[280,790],
     [292,832],[300,884],[298,936],[284,968],[262,972],[244,940],[236,880],[232,802],
@@ -4496,7 +4512,7 @@ function buildCoronal(){
     add('Femur',fm,0,kb(fm,5,0.3,875,1265,true));NEW(add('Femur',fc,0,kb(fc,5,0.3,875,1265,true)));
     add('Tibia',tb,0,kb(tb,4.5,0.1,1269,1639,false));NEW(add('Tibia',tp,0,kb(tp,4.5,0.1,1269,1639,false)));
     BL('Fibula',ST(sgn([[131,1304],[124,1450],[113,1612]],s),[6,5.5,7],4),2,0,1298,1619);   // (after the tibia as it always was, and before the joint, whose lateral ligament ends on its head)
-    $N[196]--;   // (the lens of cartilage that stood for the joint is gone)
+    $N[202]--;   // (the lens of cartilage that stood for the joint is gone)
     NEW(add('Knee joint',SP(sgn([[60,1234],[99.5,1232],[139,1234],[141.5,1263],[139,1302],[104,1305],[76,1318],[60,1316],[57.5,1272]],s),3),0,kneeJoint,{K}))});
   both(s=>B('Tarsal bones',EL(s*94,1672,22,26,0,3),1,0));
 
@@ -4768,7 +4784,7 @@ function spineTable(L){
   return {v,idx,c1:C1H,cs0:v[v.length-1].s0,at:ss=>v[idx[Math.max(0,Math.min(idx.length-1,(ss*2)|0))]]};
 }
 function buildSagittal(){
-  ORG=[];$N[196]=0;
+  ORG=[];$N[202]=0;
   const body=mkShape(crSpline([[5,0],[-25,4],[-55,18],[-78,40],[-91,68],[-96,92],[-92,108],[-104,128],[-116,145],[-108,153],[-98,155],
     [-102,165],[-98,173.5],[-100,182],[-93,192],[-94.5,205],[-86.5,219.5],[-72,222.5],[-60,223.5],[-54.5,229],[-52,239],[-50.3,250],[-49,262],[-48,290],[-50,312],
     [-62,335],[-80,385],[-88,440],[-90,500],[-93,560],[-98,640],[-100,700],[-98,780],[-92,840],[-90,880],
@@ -4890,7 +4906,7 @@ function buildSagittal(){
   gut.mrg=[air];air.mrg=[gut];gut.join=[airS];air.join=[gut.sh];gut.mrgR=air.mrgR=0;gut.mrgW=air.mrgW=0;gut.mrgB=air.mrgB=[-36000,180000,-8000,261000];
   // The turbinates stand in the nasal cavity, which is part of the lumen above: they go first, to be drawn in it.
   for(const g of [add('Inferior turbinate',EL(-67,142.5,15,2.4,0.03,2.5,true),0,turbinate),add('Middle turbinate',EL(-62,136.3,12,2,0.05,2.5,true),0,turbinate)]){ORG.splice(ORG.indexOf(g),1);ORG.unshift(g)}
-  $N[196]--;   // (the nasal cavity used to be a tube of its own here: keep the seeds of the tubes that follow as they were)
+  $N[202]--;   // (the nasal cavity used to be a tube of its own here: keep the seeds of the tubes that follow as they were)
   add('Frontal sinus',EL(-85,93,2.4,6.5,0.1,1),0.25,airSinus);
   NEW(add('Sphenoid sinus',EL(-21,118.5,6,3.4,0.1,1),0.25,airSinus));
 
@@ -4942,7 +4958,7 @@ function buildSagittal(){
   // Midline structures. Under the corpus callosum the septum pellucidum, seen flat, down to the fornix, which arches back over the thalamus and forward and
   // down in front of it to the mammillary body. Below the thalamus the hypothalamus, with the optic chiasm in front and the infundibulum beneath; behind
   // it the pineal gland and the posterior commissure. The aqueduct runs down through the midbrain to the tent of the fourth ventricle.
-  $N[196]--;   // (one organ that used to stand here, a slit of lateral ventricle, is gone: keep the seeds of the tubes that follow as they were)
+  $N[202]--;   // (one organ that used to stand here, a slit of lateral ventricle, is gone: keep the seeds of the tubes that follow as they were)
   const wmS=n=>(x,y,px)=>{whiteM(x,y,px);gLab=n},gmS=n=>(x,y,px)=>{cortexG(x,y,px,1200);if(gLab==='Cerebral cortex')gLab=n;else if(gLab==='Pyramidal neuron')gLab='Neuron'};
   add('Corpus callosum',ST([[-28,74],[-38,67],[-36,55],[-20,47],[4,44],[24,48],[34,58]],[2.2,3.2,3.5,3,3,3.5,5],2),0,(x,y,px)=>{whiteM(x,y,px);$N[5]+=0.2*(1+0.3*(vnoise(x/60,y/7,582)-0.5)*det(px,2,14));if(gLab==='White matter')gLab='Commissural fibres'});
   NEW(add('Fornix',ST([[27,59.5],[18,56],[4,53.6],[-8,56],[-12,66],[-10,78],[-4,92],[0,99.5]],[1.5,1.3,1.2,1.2,1.1,1,1,1],2),0,wmS('White matter')));
@@ -5025,6 +5041,76 @@ function buildSagittal(){
     mdI=(X,Y)=>{for(let i=0;i<mdO.length;i+=2)if(mdO[i]===X&&mdO[i+1]===Y)return i;return -1};
   tLo.bone=B('Mandible',mkShape(mdO.slice(mdI(-85,186),mdI(-91,196)).concat(mdA.slice(0,-2)),3,0.14078383838383826,false,[-94.28156767676768,182.19043232323233]),1.6,0.5).sh;
   NEW(add('Sublingual gland',EL(-73.5,201.5,3.2,6.6,-0.2,2),0,parotid,{muc:0.85,fat:0.02}));   // in the floor of the mouth against the mandible, just beside the midline: almost all mucous acini
+  // ---- the lips, the vestibule and the gums ----
+  // The vestibule is the slit between the lips and the teeth: it opens between the lips (the oral fissure) and runs up in front of the upper incisor
+  // and its gum to a fornix, and down likewise. Behind the teeth the mouth proper reaches their inner faces, the gum of the palate above and the
+  // floor of the mouth in front of the tongue below. Both outlines are laid out along each tooth (al: mm from the incisal edge along the tooth's
+  // axis; q: mm out from the axis, towards the lips or the tongue). Over the crown the lumen lies against the enamel (its edge is drawn just inside
+  // the tooth, which hides it); at the gum's margin the edge doubles back to leave the sulcus, a crevice between the crown and the free gum, then
+  // runs up the gum's outer face, which stands off the tooth by the gum's thickness and, past the crest of the bone, off the bone by the mucosa's.
+  const vsArm=(o,sd,aM,aF)=>{const sg=(o.uy<0?1:-1)*sd,nx=sg*o.uy,ny=-sg*o.ux,at=(al,q)=>[o.ex+o.ux*al+nx*q,o.ey+o.uy*al+ny*q];
+    const reach=(sh,al,q0,q1)=>{let r=-1;for(let q=q0;q<=q1;q+=0.02){const p=at(al,q);if(sdf(sh,p[0],p[1])<0)r=q}return r};
+    const n=Math.round((aF+0.6)/0.1)+1,R=new Float32Array(n),Q=new Float32Array(n);let aB=-1;
+    for(let i=0;i<n;i++){const al=i*0.1;R[i]=mx(0,reach(o.sh,al,0,6))}                                  // the tooth's own surface
+    for(let i=0;i<n;i++){const al=i*0.1,rb=reach(o.bone,al,R[i],R[i]+2.6);                              // the gum's outer face
+      if(al<o.crown)Q[i]=R[i]+mix(0.42,1.05,sstep(aM,o.crown,al));
+      else if(rb<0)Q[i]=-1;else{if(aB<0)aB=i;Q[i]=rb+0.7}}
+    {const i0=Math.round(o.crown/0.1),q0=R[i0]+1.05;if(aB<0){aB=n-1;Q[aB]=q0+0.25*(aB-i0)*0.1}for(let i=i0;i<aB;i++)Q[i]=mix(q0,Q[aB],sstep(i0,aB,i))}
+    for(let k=0;k<3;k++){const w=Q.slice();for(let i=Math.round(aM/0.1)+2;i<n-1;i++)Q[i]=(w[i-1]+2*w[i]+w[i+1])/4}   // (no kinks)
+    const lut=(A,al)=>{const t=mn(n-1.001,mx(0,al/0.1)),i=floor(t);return A[i]+(A[i+1]-A[i])*(t-i)},aS=o.crown-0.2,gap=0.3,T=[],Lp=[];
+    T.push(at(0.45,-0.55));                                                                             // (past the incisal edge, so that the two lumens overlap between the teeth)
+    for(let al=0.5;al<aS;al+=0.2)T.push(at(al,lut(R,al)-0.3));                                          // tooth side: inside the crown,
+    T.push(at(aS,lut(R,aS)-0.3),at(aS,lut(R,aS)+0.14));                                                 // out at the bottom of the sulcus,
+    for(let al=aS-0.2;al>aM+0.2;al-=0.2)T.push(at(al,lut(R,al)+0.14));                                  // back along the crown to the gum's margin,
+    for(let k=0;k<=6;k++){const a=PI*k/6,c=(0.14+0.42)/2,rr=(0.42-0.14)/2;T.push(at(aM+0.2-rr*sin(a),lut(R,aM+0.2)+c-rr*cos(a)))}   // round it,
+    for(let al=aM+0.4;al<=aF;al+=0.2)T.push(at(al,lut(Q,al)));                                          // and up its outer face
+    const qL=al=>al>=aM?lut(Q,al)+gap:lut(R,al)+mix(gap,0.42+gap,sstep(aM-1,aM,al));                    // (the lip's side of the slit: the same, a slit's width further out)
+    for(let k=1;k<6;k++){const a=PI*k/6;Lp.push(at(aF+0.5*gap*sin(a),lut(Q,aF)+0.5*gap*(1-cos(a))))}    // (round the fornix)
+    for(let al=aF;al>=0.3;al-=0.2)Lp.push(at(al,qL(al)));
+    return {T,Lp,n:[nx,ny],M:aM,F:aF,R:al=>lut(R,al),Q:al=>al>=aM?lut(Q,al):lut(R,al),C:al=>al>=aM?lut(Q,al)+0.5*gap:lut(R,al)+0.15}};
+  const flat=P=>{const o=[];for(const p of P)o.push(p[0],p[1]);return o},rev=P=>P.slice().reverse();
+  const gumAt=(o,v,X,Y,lim)=>{const lx=X-o.ex,ly=Y-o.ey,al=lx*o.ux+ly*o.uy,q=lx*v.n[0]+ly*v.n[1];   // is the point on the tooth's side of the lumen? If so, where on the gum (see mucGing)
+    $N[201]=0.55;$N[196]=al-v.M;if(al<0.2||al>v.F+0.3||q<0||q>lim(al))return false;
+    $N[197]=q-v.R(al);$N[200]=al<o.crown?mx(0.05,v.Q(al)-v.R(al)-0.14):9;$N[198]=al<o.crown+0.5&&$N[197]<0.5*(0.14+v.Q(al)-v.R(al))?1:0;$N[199]=o.crown-al;return true};
+  const vU=vsArm(tUp,1,8.3,15.2),vL=vsArm(tLo,1,7.9,12.4),wU=vsArm(tUp,-1,8.5,9.7),wL=vsArm(tLo,-1,7.9,9.5);
+  const inV=muc=>(t,gm,px,x,y,tm)=>{muc(t,gm,px,x,y,tm);if(gm<0)gOrg='Oral vestibule'},inO=muc=>(t,gm,px,x,y,tm)=>{muc(t,gm,px,x,y,tm);if(gm<0)gOrg='Oral cavity'};
+  // Towards the core of the lip the loose fibres of its submucosa thicken into those of the dermis: there is no line between the two.
+  const lipSub=(x,y,px,z,T)=>{
+    if(px>=40&&glands(x,y,px,$N[104]))return true;
+    const w=sstep(T-700,T-60,z);if(w<=0)return false;
+    const e0=$N[5],h0=$N[4],r0=$N[6],k0=$N[7],y0=$N[8],nm=gOrg;submucosa(x,y,px);if(gLab!=='Submucosa')return true;   // (a vessel stands clear)
+    const e1=$N[5],h1=$N[4];$N[5]=e0;$N[4]=h0;skin(x,y,px,2250,x/1000,y/1000,0,PL[1].body,600);gOrg=nm;
+    if(gLab==='Reticular dermis'||gLab==='Dermis'){$N[5]=mix(e1,$N[5],w);$N[4]=mix(h1,$N[4],w)}else{$N[5]=e1;$N[4]=h1;$N[6]=r0;$N[7]=k0;$N[8]=y0}
+    gLab='Submucosa';return true};
+  const rLipU={name:'Upper lip',lumName:'Oral vestibule',mucName:'Labial mucosa',muc:inV(mucSquam),tm:600,tsm:1500,tmp:0,tad:0,cut:40,mH:0.21,mE:0.38,gl:true,sub:lipSub},
+    rLipL=Object.assign({},rLipU,{name:'Lower lip'}),rRedU=Object.assign({},rLipU,{tsm:600,gl:false}),rRedL=Object.assign({},rRedU,{name:'Lower lip'}),   // (towards the red of the lip: no glands)
+   rGng={name:'Gingiva',lumName:'Oral vestibule',mucName:'Gingiva',muc:inV(mucGing),tm:2100,tsm:0,tmp:0,tad:0,cut:40,mH:0.19,mE:0.52},
+    rGngO=Object.assign({},rGng,{lumName:'Oral cavity',muc:inO(mucGing)}),rPalG=Object.assign({},rGngO,{tm:3600}),rFlo=Object.assign({},rOral,{lumName:'Oral cavity',muc:inO(mucSquam)});
+  const vest=NEW(tubeOrg('Oral vestibule',mkShape(flat([[-100.6,173.42],[-96.5,173.42]].concat(rev(vU.Lp),rev(vU.T),vL.T,vL.Lp,[[-96.5,173.58],[-100.6,173.58]])),2.5,0.05,true),'gi',
+    {open:true,openBare:true,sero:false,seed:977,tm:600,tsm:1500,tmp:0,tad:0,ext:2.1,regMix:(X,Y,r)=>{if((r===rLipU||r===rLipL)&&X<-94.4){rgQ=rRedU;return sstep(-94.4,-95.6,X)}return 0},
+    reg:(X,Y)=>{const up=Y<173.5;if(gumAt(up?tUp:tLo,up?vU:vL,X,Y,up?vU.C:vL.C))return rGng;return X<-95.6?(up?rRedU:rRedL):up?rLipU:rLipL}}));
+  // (behind the teeth: from inside the old front end of the mouth, forward under the palate to the gum of the upper incisor, down the inner faces of
+  // both crowns, round the gum of the lower one to the floor of the mouth, and back up the front of the tongue)
+  const oral2=NEW(tubeOrg('Oral cavity',mkShape(flat([[-82.6,165.4],[-83.2,164.3],[-84.3,164.15],[-85.3,164.1]].concat(rev(wU.T),wL.T,
+    [[-86.75,183.75],[-86.35,183.2],[-86.3,182],[-86.35,179],[-86.35,176],[-86.15,173.4],[-85.65,171.6],[-84.9,170.45],[-83.3,168.5]])),4,0.05,true),'gi',
+    {sero:false,seed:978,tm:3600,tsm:0,tmp:0,tad:0,ext:3.6,join:[gut,vest],regMix:(X,Y,r)=>{if(r===rPalG&&X>-85.4){rgQ=rOral;return sstep(-85.4,-84.2,X)}return 0},   // (the palate's mucosa thins to meet the old mouth's)
+    reg:(X,Y)=>{if(X>-86.95&&Y>169.4||X>-85.4&&Y>168.6)return rFlo;                                   // the tongue's side
+      if(Y<173.2){if(!gumAt(tUp,wU,X,Y,al=>1e9)){$N[201]=0.55;$N[196]=1;$N[197]=1;$N[198]=0;$N[199]=-1;$N[200]=9}else if($N[196]>3)$N[196]=3;   // (the palate's mucosa is as its gum, keratinised and dense,
+        if(X>-85.4){$N[196]=mx($N[196],3.3+0.6*(X+85.4));$N[201]=1}return rPalG}                                  //  and eases into the old mouth's further back)
+      if(!gumAt(tLo,wL,X,Y,al=>1e9)){$N[197]=1;$N[198]=0;$N[199]=-1;$N[200]=9}return rGngO}}));   // (further down the gum eases into the mucosa of the floor of the mouth: $N[196])
+  vest.join=[oral2];gut.join=gut.join.concat([oral2]);
+  // The red of the lips: from the line where the lips meet out to where the face's own skin begins, a thin skin without hairs or glands.
+  {const vm=(x,y,px,d,o)=>{const dep=-$N[205]*1000;if(dep>2300)return false;skin(x,y,px,dep,x/1000,y/1000,0,PL[1].body,600);gOrg=o.name};
+    NEW(add('Upper lip',SP([[-103.6,167.2],[-100.8,173.5],[-95.9,173.5],[-96.3,171.6],[-97.2,169.6],[-98.3,167.7]],2.5),0,vm,{open:true}));
+    NEW(add('Lower lip',SP([[-100.8,173.5],[-103.4,179.9],[-96.4,179.7],[-95.8,177.2],[-95.6,175],[-95.8,173.5]],2.5),0,vm,{open:true}))}
+  // The muscle of the lips runs round the mouth, so this section cuts it across. It fills each lip from under the skin to the glands of the mucosa.
+  // Its edge is ragged: the bundles end among the fibres of the lip, not along a line.
+  {const oo=(x,y,px,d,o)=>{if(d*1000+mix(270,400*vnoise(x/380,y/380,1093)+140*vnoise(x/110,y/110,1094),det(px,90,300))>-30){
+      const dep=-$N[205]*1000;if(dep<2300||sdf(vest.sh,x/1000,y/1000)*1000>dep)return false;   // (towards the skin whatever lies there shows between the bundles; towards the mouth, the fibres of the lip)
+      skin(x,y,px,2250,x/1000,y/1000,0,PL[1].body,600);gOrg=o.name;return}
+    muscleX(x,y,px);gLab='Orbicularis oris'};
+    NEW(add('Upper lip',SP([[-96.1,158.6],[-97.7,161],[-98.9,164],[-98.75,167],[-97.6,169.6],[-96.6,171.5],[-95.3,172],[-94.2,170.6],[-93.9,168],[-93.9,160]],2.5),0,oo));
+    NEW(add('Lower lip',SP([[-95.9,174.7],[-96.5,175.7],[-97,177.6],[-97.5,180],[-97.5,182],[-96.3,184.7],[-94.6,187],[-93.4,188.3],[-93,187],[-93.9,182],[-94,177.5],[-94.4,176.2],[-94.8,175.2],[-95.3,174.5]],2.5),0,oo))}
   add('Tongue',SP([[-85,170],[-76,163.8],[-60,160.3],[-45,165.3],[-35,170.6],[-29.5,178],[-26.5,185],[-26.5,192.3],[-28,200.4],[-33,206.9],[-48,207.7],[-66,212],[-77,205],[-83,196],[-86,181]],2),0,tongue);
   B('Nasal bone',ST([[-88.5,109],[-96,125]],1.5,1.5),0.5,0.2);
   C('Septal cartilage',ST([[-98,129],[-108,143]],1.5,1));
@@ -5156,7 +5242,7 @@ function buildSagittal(){
 
 // ===== the third slide: transverse sections of the brainstem and spinal cord, dorsal side up, mounted in rows from rostral to caudal =====
 function buildTransverse(){
-  ORG=[];$N[196]=0;
+  ORG=[];$N[202]=0;
   const both=f=>{f(1);f(-1)},more=[];
   const sec=(name,cx,cy,half,fn)=>{const sh=SP(mirrorHalf(half).map(p=>[cx+p[0],cy+p[1]]),3);more.push({sh});return add(name,sh,0,fn,{cx,cy,open:true})};
   const mid=sec('Midbrain · level of the superior colliculus',20,22,[[0,-12.4],[4.5,-13.2],[9,-11.2],[12.2,-7],[14.3,-2],[17,3],[16.6,8],[13,12],[7,12.6],[3,9.6],[0,9.1]],midbrainT);
@@ -5179,8 +5265,8 @@ function buildTransverse(){
 
 // ===== sampling: planes are built on first use =====
 const BUILD=[buildCoronal,buildSagittal,buildTransverse];
-let gPl=0,cR=0;$N[197]=0;$N[198]=0;
-$N[199]=0;   // mm from the surface of the body at the point being drawn (negative inside)
+let gPl=0,cR=0;$N[203]=0;$N[204]=0;
+$N[205]=0;   // mm from the surface of the body at the point being drawn (negative inside)
 const GL_R=247,GL_G=246,GL_B=249;
 const tc=[];let tcN=0;
 function plane(){return PL[gPl]||(PL[gPl]=BUILD[gPl]())}
@@ -5195,7 +5281,7 @@ function inAny(L,X,Y,d){const t=d<0?d:0;for(let k=0;k<L.length;k++){const j=L[k]
 function claims(u,X,Y){if(u.sex!==undefined&&u.sex!==gSex)return false;const d=sdf(u.sh,X,Y);return d<u.ext&&!(u.join&&d>-(u.jm||0)&&inAny(u.join,X,Y,d))}
 // app = index+1 of the appendage (a shape joined to the body outline) the point lies in, or 0
 function tissueAt(x,y,px,dB,app,P){
-  const X=x/1000,Y=y/1000,deep=dB<-1.2;$N[199]=dB;
+  const X=x/1000,Y=y/1000,deep=dB<-1.2;$N[205]=dB;
   for(let i=0;i<tcN;i++){const o=tc[i];if(((o.app|0)!==app&&!o.any)||(!deep&&!o.open))continue;   // (o.any: an organ that runs on from the body into a part joined to it)
     const d=sdf(o.sh,X,Y);if(d<o.ext){
       if(o.join&&d>-(o.jm||0)&&inAny(o.join,X,Y,d))continue;                         // in its own wall (or mucosal folds) but inside the lumen it opens into
@@ -5210,13 +5296,13 @@ function sample(x,y,px){
     const ds=sdf(a.sh,X,Y);if(ds<dB)dB=ds}
   for(let i=0;i<A.length;i++){const a=A[i];if((a.sex!==undefined&&a.sex!==gSex)||X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
     const ds=sdf(a.sh,X,Y);if(ds<dB){dB=ds;app=i+1}}
-  if(dB>=e){cR=GL_R;$N[197]=GL_G;$N[198]=GL_B;return}
+  if(dB>=e){cR=GL_R;$N[203]=GL_G;$N[204]=GL_B;return}
   tissueAt(x,y,px,dB<0?dB:0,app,P);
   if($N[4]<0)$N[4]=0;if($N[5]<0)$N[5]=0;
   cR=250*exp(-(0.65*$N[4]+0.045*$N[5]+0.06*$N[6]+$N[7]+0.10*$N[8]));
-  $N[197]=248*exp(-(0.70*$N[4]+0.85*$N[5]+0.82*$N[6]+$N[7]+0.35*$N[8]));
-  $N[198]=250*exp(-(0.29*$N[4]+0.47*$N[5]+0.70*$N[6]+$N[7]+0.85*$N[8]));
-  if(dB>-e){const c=0.5-dB/(2*e);cR=GL_R+(cR-GL_R)*c;$N[197]=GL_G+($N[197]-GL_G)*c;$N[198]=GL_B+($N[198]-GL_B)*c}
+  $N[203]=248*exp(-(0.70*$N[4]+0.85*$N[5]+0.82*$N[6]+$N[7]+0.35*$N[8]));
+  $N[204]=250*exp(-(0.29*$N[4]+0.47*$N[5]+0.70*$N[6]+$N[7]+0.85*$N[8]));
+  if(dB>-e){const c=0.5-dB/(2*e);cR=GL_R+(cR-GL_R)*c;$N[203]=GL_G+($N[203]-GL_G)*c;$N[204]=GL_B+($N[204]-GL_B)*c}
 }
 // render a square tile: world origin (um), pixel size (um), n pixels per side, RGBA out
 function renderTile(x0,y0,px,n,out){
@@ -5229,12 +5315,12 @@ function renderTile(x0,y0,px,n,out){
   const m=px*0.5;cull((x0-m)/1000,(y0-m)/1000,(x0+n*px+m)/1000,(y0+n*px+m)/1000);
   const ss=px>250?2:1;let k=0;
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){
-    if(ss===1){sample(x0+(i+0.5)*px,y0+(j+0.5)*px,px);out[k]=cR;out[k+1]=$N[197];out[k+2]=$N[198]}
-    else{let r=0,g=0,b=0;const q=px/ss;for(let b2=0;b2<ss;b2++)for(let a=0;a<ss;a++){sample(x0+i*px+(a+0.5)*q,y0+j*px+(b2+0.5)*q,q);r+=cR;g+=$N[197];b+=$N[198]}
+    if(ss===1){sample(x0+(i+0.5)*px,y0+(j+0.5)*px,px);out[k]=cR;out[k+1]=$N[203];out[k+2]=$N[204]}
+    else{let r=0,g=0,b=0;const q=px/ss;for(let b2=0;b2<ss;b2++)for(let a=0;a<ss;a++){sample(x0+i*px+(a+0.5)*q,y0+j*px+(b2+0.5)*q,q);r+=cR;g+=$N[203];b+=$N[204]}
       out[k]=r/(ss*ss);out[k+1]=g/(ss*ss);out[k+2]=b/(ss*ss)}
     out[k+3]=255;k+=4}
 }
-function identify(x,y,px){cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1);sample(x,y,px);return {organ:gOrg,part:gLab,rgb:[cR,$N[197],$N[198]]}}
+function identify(x,y,px){cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1);sample(x,y,px);return {organ:gOrg,part:gLab,rgb:[cR,$N[203],$N[204]]}}
 const API={renderTile,identify,
   setSex:function(v){gSex=v?1:0},
   setPlane:function(v){gPl=v===1?1:v===2?2:0},
@@ -5707,11 +5793,14 @@ const STOPS=[
  {t:'Olfactory mucosa',s:'In the roof of the nasal cavity: a tall epithelium without goblet cells, over olfactory glands, nerve bundles and veins, down to the bone',x:-53.05,y:128.75,w:1500,pl:1},
  {t:'Olfactory epithelium',s:'Oval nuclei of supporting cells above, round nuclei of receptor neurons in rows, basal cells; ducts of the olfactory (Bowman) glands cross it',x:-53.05,y:129,w:240,pl:1},
  {t:'Cribriform plate',s:'Bundles of olfactory axons rise from the mucosa into canals of the bone',x:-52.3,y:128,w:3200,pl:1},
- {t:'Incisors',s:'An upper and a lower central incisor, each in its socket. The enamel dissolved when the jaws were decalcified: a space marks it',x:-88,y:173,w:44000,pl:1},
+ {t:'Incisors',s:'An upper and a lower central incisor, each in its socket. The enamel dissolved when the jaws were decalcified: a space marks it. Their crowns stand in the mouth, the lips in front of them',x:-91.3,y:170.2,w:44000,pl:1},
+ {t:'Lips',s:'The red of each lip turns in where the two meet. Under the skin the orbicularis oris, cut across; then the labial glands and the lining of the vestibule, the slit between lip and teeth',x:-95.4,y:172.2,w:22000,pl:1},
+ {t:'Labial glands',s:'Small mixed glands in the submucosa of the lip, between its muscle and its lining',x:-94.9,y:166.6,w:2400,pl:1},
  {t:'Root of a tooth',s:'From the middle out: pulp, dentin, a thin coat of cementum, the periodontal ligament, the bone of the socket',x:-88.1,y:157.6,w:9000,pl:1},
  {t:'Pulp and odontoblasts',s:'Odontoblasts in a row on pale predentin, their processes in the tubules of the dentin; under them a zone with few cells, then one with many',x:-88.4,y:159.87,w:560,pl:1},
  {t:'Periodontal ligament',s:'Bundles of collagen slung from the alveolar bone down to the cementum, so the tooth hangs in its socket; vessels nearer the bone',x:-86.45,y:158.9,w:700,pl:1},
  {t:'Apex of the root',s:'The canal narrows and opens at the apical foramen. Thick cementum with cementocytes; the fibres of the ligament radiate from it',x:-86.05,y:152.25,w:1500,pl:1},
+ {t:'Gum',s:'The free gum stands against the crown, a crevice (the sulcus) between them. Thin epithelium lines the sulcus; the outer face is thick and parakeratinised; fibres from the cementum fill the core',x:-93.05,y:163.05,w:2400,pl:1},
  {t:'Soft palate',s:'Mucous glands under the oral lining, muscle, respiratory epithelium above',x:-39.5,y:157,w:30000,pl:1},
  {t:'Pharyngeal tonsil',s:'Pleats of lymphoid tissue under respiratory epithelium; no crypts',x:-24.5,y:126.8,w:5200,pl:1},
  {t:'Tongue',s:'Muscle in three planes, lingual glands',x:-55,y:195,w:6000,pl:1},
