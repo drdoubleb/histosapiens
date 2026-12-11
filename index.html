@@ -157,7 +157,7 @@ body.bare #title{left:270px}
 
 <script>
 function HistoEngine(){'use strict';
-const $N=new Float64Array(175);
+const $N=new Float64Array(179);
 // ===== core: math, hashing, noise, Voronoi, stain accumulators =====
 const PI=Math.PI,TAU=PI*2,abs=Math.abs,sqrt=Math.sqrt,floor=Math.floor,sin=Math.sin,cos=Math.cos,atan2=Math.atan2,exp=Math.exp;
 function mn(a,b){return a<b?a:b}
@@ -2118,11 +2118,11 @@ function tube(x,y,px,d,o){
     fAd=fA*jd;fA*=jt;vil*=jt}
   const tot=tm+tsm+tmp+tad;
   if(g>tot||o.taper&&tot<80)return false;   // (where a tapering wall has thinned to nothing, the lumen belongs to whatever it opens into)
-  if(o.open&&g>0&&$N[174]>-4.5){ // An opening on the skin. Depth is reckoned from whichever is nearer, the lumen or the outside, through a rounded corner:
+  if(o.open&&g>0&&$N[178]>-4.5){ // An opening on the skin. Depth is reckoned from whichever is nearer, the lumen or the outside, through a rounded corner:
     // so the lining turns out round a lip, the skin turns in to meet it, and the wall's own layers follow the lip under both.
     // Outside the lip the skin is the body's own; for a millimetre or two inside it the canal is lined by skin as well, which then gives way to the
     // canal's own mucosa, thin at first.
-    const dS=-$N[174]*1000,k=700,h=c01(0.5+0.5*(dS-g)/k),dep=mix(dS,g,h)-k*h*(1-h);
+    const dS=-$N[178]*1000,k=700,h=c01(0.5+0.5*(dS-g)/k),dep=mix(dS,g,h)-k*h*(1-h);
     if(dep<0){gOrg=nm;gLab='Lumen';return}
     if(dep<1300){
       if(dS<g){PL[gPl].wall(x,y,px,-dep/1000);return}
@@ -2730,18 +2730,6 @@ function tongueM(x,y,px){
   const w=vnoise(x/1300,y/1300,471);
   if(w<0.36)muscle(x,y,px,0,1);else if(w<0.68)muscle(x,y,px,1,0);else muscleX(x,y,px);
 }
-function tooth(x,y,px,d,o){
-  if(d>0){gOrg='Periodontium';gLab='Periodontal ligament';fibro(x,y,px,0.7,481);return}
-  const dep=-d*1000,lx=x/1000-o.x0,ly=y/1000-o.y0,al=lx*o.ux+ly*o.uy,ac=-lx*o.uy+ly*o.ux,aa2=abs(ac);
-  const pw=al<2.6?0:al<o.L-1.5?(0.95-0.6*al/o.L)*sstep(2.6,5,al):0.13;
-  if(aa2<pw){if(pw-aa2<0.035){gLab='Odontoblast layer';$N[5]+=0.5;$N[4]+=0.2;cellsN(x,y,px,5,0.9,2.2,1.9,0.2,482);return}
-    gLab='Dental pulp';$N[5]+=0.2;if(px<8){voro(x,y,160,0.9,485);if(h2(vI,vJ,486)<0.4&&$N[9]<7){gLab='Pulp capillary';$N[6]+=1.2*rbcM(x,y,px,487,0.8);return}}
-    cellsN(x,y,px,18,0.4,2.3,1.8,0.3,483);return}
-  if(al<o.crown){if(dep<(0.25+0.85*(1-al/o.crown))*1000){gLab='Enamel (space after decalcification)';$N[5]+=0.03;$N[4]+=0.04+0.05*vnoise(x/40,y/40,484);return}}
-  else if(dep<60+110*(al-o.crown)/(o.L-o.crown)){gLab='Cementum';$N[5]+=0.78;$N[4]+=0.2;return}
-  gLab='Dentin';
-  $N[5]+=0.9*(1+0.14*sin(al*1000*TAU/4.6+2.5*sin(ac*5))*det(px,0.6,2.2)+0.04*sin(aa2*1000/21));$N[4]+=0.07+0.1*sstep(0.12,0,aa2-pw);
-}
 function lobO(x,y){return 0.7+0.4*vnoise(x/300,y/300,498)+0.2*vnoise(x/105,y/105,503)} // irregular outline of a breast lobule, as a multiple of its nominal radius
 function breast(x,y,px){
   gOrg='Breast';
@@ -3186,7 +3174,7 @@ function earCanal(x,y,px,d,o){ // lined by skin: thin and bound to the bone in i
   const X=o.s*x/1000,Y=y/1000;if(drumSide(o,X,Y)<0.04)return false;   // (beyond the drum is the tympanic cavity)
   const g=d*1000;gOrg='External acoustic meatus';
   if(g<0){gLab='Lumen';$N[7]+=0.0035;$N[4]+=0.008;return}   // (open to the air: the tint of the bare glass outside, so no line shows at its mouth)
-  if(g>-$N[174]*1000||g>mix(280,1700,sstep(60,66,X)))return false;   // (nearer the outer surface than the canal: the skin there is the body's own, and the two meet at the lip)
+  if(g>-$N[178]*1000||g>mix(280,1700,sstep(60,66,X)))return false;   // (nearer the outer surface than the canal: the skin there is the body's own, and the two meet at the lip)
   if(X>62&&g>300&&px<30){ // ceruminous glands in the dermis of the outer part: coils of wide tubules, each coil whole and clear of the epidermis and the cartilage
     voro(x,y,820,0.8,681);const cx=x-$N[10],cy=y-$N[11],cr=190,gc=sdf(o.sh,cx/1000,cy/1000)*1000;
     if(h2(vI,vJ,682)<0.7&&$N[9]<cr&&o.s*cx/1000>62.5&&gc>330+cr&&gc<mix(280,1700,sstep(60,66,o.s*cx/1000))-cr-30){gLab='Ceruminous gland';voroB(x,y,54,0.8,683);const b=$N[12];
@@ -3927,17 +3915,118 @@ function thymus(x,y,px,d,o){
   if(far<1){$N[5]=e0+mix(THF[0],$N[5]-e0,far);$N[4]=h0+mix(THF[1],$N[4]-h0,far);$N[6]=r0+mix(THF[2],$N[6]-r0,far);if(far<0.5)gLab='Thymus'}
 }
 
+// ===== a tooth in its socket =====
+// The section is decalcified, as a tooth must be to be cut at all, so the enamel has dissolved and left a space. What remains:
+//   dentin, its tubules running from the pulp to the surface, with a pale seam of predentin on the pulp;
+//   the pulp: a row of odontoblasts on the predentin, a zone with few cells under them, a zone with many, then loose tissue with vessels. The pulp
+//     follows the form of the tooth, a horn towards the incisal edge and a canal down the root that opens at the apex;
+//   cementum over the root: thin and without cells near the neck, thick and with cementocytes towards the apex;
+//   the periodontal ligament, between cementum and bone: bundles of collagen that slant from the bone down to the tooth, so the tooth hangs in its
+//     socket; vessels nearer the bone, and near the cementum the epithelial rests of Malassez;
+//   the alveolar bone proper, the thin plate of bone that lines the socket;
+//   above the crest of the bone, the fibres that bind the neck of the tooth to the gum.
+// The tooth has an axis from its incisal edge (o.ex,o.ey) to its apex: al is mm along it, o.crown the level of the neck. Its pulp is a canal of
+// varying width about a centre line: o.pr its radius and o.pc the centre's distance from the axis, every 20 um along the axis from o.hs on (measured
+// from the tooth's outline when the world is built). o.bone is the outline of the bone that holds the tooth.
+// From far off each tissue is the mean of its detail (TOP: the pulp with its zones; TOL: the ligament, whose eosin rises with the density of its
+// fibres. E, H, R; measured).
+const TOP=[0.202,0.047,0.01],TOL=[0.652,0.036,0.002];
+$N[170]=0;   // set by toPulp: um along the wall of the pulp, for the row of odontoblasts
+function toPulp(o,X,Y){ // um inside the pulp at a point (negative: outside it, that far from it)
+  const lx=X-o.ex,ly=Y-o.ey,al=lx*o.ux+ly*o.uy,ac=-lx*o.uy+ly*o.ux,P=o.pr,C=o.pc,n=P.length-1;
+  let t=(al-o.hs)*50;t=t<0?0:t>n-0.001?n-0.001:t;
+  let k=floor(t),f=t-k;const c=C[k]+(C[k+1]-C[k])*f,a=abs(ac-c);
+  let s=(P[k+1]-P[k])*50;s=s<-0.8?-0.8:s>0.8?0.8:s;   // the wall is not parallel to the axis: its nearest point lies a little up or down the canal
+  let t2=t+s*a*50;t2=t2<0?0:t2>n-0.001?n-0.001:t2;k=floor(t2);f=t2-k;
+  const r=P[k]+(P[k+1]-P[k])*f,c2=C[k]+(C[k+1]-C[k])*f,da=al-o.hs-t2*0.02;
+  $N[170]=al<o.hs?1000*P[0]*atan2(ac-c,o.hs-al):(ac>c?1:-1)*1000*(P[0]*1.5708+al-o.hs);
+  return (r-hyp(da,ac-c2))*1000;
+}
+let toVO=null;$N[171]=1e9;$N[172]=1e9;$N[173]=0;
+function toothPulp(x,y,px,o,dp,te){
+  if(px>=20){gLab='Dental pulp';$N[5]+=TOP[0];$N[4]+=TOP[1];$N[6]+=TOP[2];return}
+  const e0=$N[5],h0=$N[4],r0=$N[6];
+  if(dp<te){gLab='Odontoblast layer';   // tall cells side by side, their nuclei at the end away from the dentin and, where the cells are tallest, at staggered heights
+    const c=floor($N[170]/5.2),f=$N[170]-(c+0.5)*5.2,st=(te-15)*0.62*h2(c,3,1074);
+    $N[5]+=0.5;$N[4]+=0.06+mix(7.2/te,nucl(dp-(te-5.4-st),f,4.2,1.7,1,0,px,2,0.3),det(px,1.5,5))}
+  else if(dp<te+24){gLab='Cell-free zone';$N[5]+=0.16;$N[4]+=0.015}
+  else if(dp<te+66){gLab='Cell-rich zone';$N[5]+=0.24;cellsN(x,y,px,7.5,0.62,2.1,1.9,0.2,1050)}
+  else{gLab='Dental pulp';
+    // its vessels: each whole or absent, and only where the core of the pulp is wide enough to hold it
+    voro(x,y,210,0.9,1051);const i=vI,j=vJ,r=$N[9],dx=$N[10],dy=$N[11];
+    if(i!==$N[171]||j!==$N[172]||o!==toVO){$N[171]=i;$N[172]=j;toVO=o;$N[173]=0;
+      if(h2(i,j,1052)<0.6){const h=hi(i,j,1051),R=mn(7+22*h2(i,j,1053)*h2(i,j,1054),cellInr(i,j,210,0.9,1051)-6);
+        if(toPulp(o,(i+0.5+((h&65535)/65536-0.5)*0.9)*0.21,(j+0.5+((h>>>16)/65536-0.5)*0.9)*0.21)>108+R)$N[173]=R}}   // (clear of the zones under the odontoblasts, wherever along the tooth)
+    if($N[173]>0&&r<$N[173]){gLab='Pulp vessel';vesselRing(x,y,px,dx,dy,r,$N[173],h2(i,j,1055)<0.25?$N[173]*0.36:$N[173]*0.1+1.6,i*5+j)}
+    else{$N[5]+=0.2*(1+0.3*(vnoise(x/60,y/22,1056)-0.5));cellsN(x,y,px,17,0.42,2.3,1.8,0.3,1057)}}
+  if(px>10){const k=det(px,10,20);$N[5]=e0+mix(TOP[0],$N[5]-e0,k);$N[4]=h0+mix(TOP[1],$N[4]-h0,k);$N[6]=r0+mix(TOP[2],$N[6]-r0,k);if(k<0.5)gLab='Dental pulp'}
+}
+function toFib(px,g,s,o,amt){ // the principal fibres: bundles that leave the bone and run down and in to the cementum, slanting at every level except round the apex, where
+  // they run straight out. xi: um round the root from its apex; u along the fibres, n across them
+  const e0=$N[5],h0=$N[4],r0=$N[6];
+  if(px<25){let xi=s-o.sa;const Ls=o.sh.L*1000;if(xi>Ls/2)xi-=Ls;else if(xi<-Ls/2)xi+=Ls;
+    const ph=0.68*sstep(0,1500,abs(xi))*(xi<0?-1:1),c=cos(ph),sn=sin(ph);fibroL(g*c+xi*sn,xi*c-g*sn,px,amt)}
+  if(px>8){const k=det(px,8,25);$N[5]=e0+mix(TOL[0]+0.83*(amt-0.66),$N[5]-e0,k);$N[4]=h0+mix(TOL[1],$N[4]-h0,k);$N[6]=r0+mix(TOL[2],$N[6]-r0,k)}
+}
+function toW(s){return 200+30*sin(s/1700)+25*vnoise(s/400,1.5,1060)}   // the width of the ligament, um, s um round the root
+function toothOut(x,y,px,g,o,al){ // outside the tooth, g um from its surface: the ligament and the wall of the socket where the tooth stands in bone, the fibres of the gum above it
+  const X=x/1000,Y=y/1000,s=sarc(o.sh,X,Y)*1000;
+  if(sdf(o.bone,X,Y)>=0){const cz=al-o.crown;   // above the crest of the bone: a wedge of dense fibres from the cementum of the neck out into the gum
+    if(cz<-0.04||cz>2||g>(160+720*sstep(0,1.4,cz))*sstep(2,1.55,cz)*(0.9+0.2*vnoise(s/700,2.5,1073)))return false;
+    gOrg='Periodontium';gLab='Gingival fibres';toFib(px,g,s,o,0.7);return}
+  const W=toW(s);
+  if(g>W+250)return false;
+  gOrg='Periodontium';
+  if(g>W){gLab='Alveolar bone proper';   // bundle bone: lamellae that follow the socket, crossed by the fibres of the ligament that are built into it
+    let E=1.1,H=0.09;
+    if(px<6){const w=det(px,1.5,6),gb=g-W;E*=1+0.06*sin(gb*TAU/8.5+1.5*vnoise(s/90,gb/30,1061))*w-0.07*line(abs((s/14-floor(s/14)-0.5)*14)+2.5*vnoise(s/9,gb/40,1062),0.6,px)*w*sstep(120,20,gb);
+      voro(s/1.9,gb,24,0.85,1063);if(h2(vI,vJ,1064)<0.42&&gb-$N[11]>7&&gb-$N[11]<243&&cellInr(vI,vJ,24,0.85,1063)>3){E=mix(E,0.12,aa((1-hyp($N[10]*1.9/5,$N[11]/2))*2,px)*w);H+=w*nucl($N[10]*1.9,$N[11],3.2,1.1,1,0,px,2,0.1)}}   // osteocytes
+    $N[5]+=E;$N[4]+=H;return}
+  gLab='Periodontal ligament';
+  if(px<25){
+    // vessels, in the half of the ligament nearer the bone
+    voro(s,g,150,0.85,1065);
+    if(h2(vI,vJ,1066)<0.5){const R=mn(8+13*h2(vI,vJ,1067),cellInr(vI,vJ,150,0.85,1065)-5),gc=g-$N[11];
+      if(R>6&&gc-R>70&&gc+R<toW(s-$N[10])-22){   // (each vessel whole or absent, judged at its own centre)
+        if($N[9]<R){gLab='Ligament vessel';const e0=$N[5],h0=$N[4],r0=$N[6];vesselRing(x,y,px,$N[10],$N[11],$N[9],R,R*0.1+1.5,vI*5+vJ);
+          if(px>8){const k=det(px,8,25);$N[5]=e0+mix(TOL[0],$N[5]-e0,k);$N[4]=h0+mix(TOL[1],$N[4]-h0,k);$N[6]=r0+mix(TOL[2],$N[6]-r0,k)}return}}}
+    // epithelial rests of Malassez: small nests of epithelial cells left from the sheath that shaped the root, close to the cementum
+    if(px<12){voro(s,g,260,0.9,1068);
+      if(h2(vI,vJ,1069)<0.45){const gc=g-$N[11],R=mn(9+5*h2(vI,vJ,1070),cellInr(vI,vJ,260,0.9,1068)-2);
+        if(gc>R+12&&gc<60&&$N[9]<R){const dx=$N[10],dy=$N[11],k=det(px,4,12),e0=$N[5],h0=$N[4];gLab='Epithelial rest of Malassez';$N[5]+=0.42;$N[4]+=0.03;voro(dx,dy,6.2,0.8,1071);if(hyp(dx-$N[10],dy-$N[11])<R-3)$N[4]+=nucl($N[10],$N[11],2.3,2.1,1,0,px,2,0.2);
+          if(k<1){const e1=$N[5]-e0,h1=$N[4]-h0;$N[5]=e0;$N[4]=h0;toFib(px,g,s,o,0.66);$N[5]=e0+mix($N[5]-e0,e1,k);$N[4]=h0+mix($N[4]-h0,h1,k)}return}}}
+  }
+  toFib(px,g,s,o,0.66);
+}
+function tooth(x,y,px,d,o){
+  const X=x/1000,Y=y/1000,lx=X-o.ex,ly=Y-o.ey,al=lx*o.ux+ly*o.uy;
+  if(d>0)return toothOut(x,y,px,d*1000,o,al);
+  const dep=-d*1000,t=(al-o.crown)/(o.L-o.crown),dp=toPulp(o,X,Y),te=al<o.crown?30:mix(30,15,sstep(0,1,t));
+  if(dp>=0){toothPulp(x,y,px,o,dp,te);return}
+  if(al<o.crown){const k=1-al/o.crown;if(dep<1050*Math.pow(k>0?k:0,0.75)+(px<6?3.5*sin(al*1000/37):0)){gLab='Enamel (space after decalcification)';$N[5]+=0.03;$N[4]+=0.04+0.05*vnoise(x/40,y/40,484);return}}   // (the border with the dentin is scalloped)
+  else{const ct=28+70*t+170*sstep(0.55,1,t);
+    if(dep<ct){const cel=sstep(0.5,0.62,t)>0.5&&dep>20;gLab=cel?'Cellular cementum':'Acellular cementum';
+      let E=0.8,H=0.13;
+      if(px<6){const w=det(px,1.5,6),s=sarc(o.sh,X,Y)*1000;E*=1+0.07*sin(dep*TAU/9+1.2*vnoise(s/120,dep/20,1058))*w;   // incremental lines, parallel to the surface
+        if(cel){voro(s/1.5,dep,27,0.85,1059);if(h2(vI,vJ,1072)<0.45&&dep-$N[11]>26&&dep-$N[11]<ct-6&&cellInr(vI,vJ,27,0.85,1059)>3.4){E=mix(E,0.15,aa((1-hyp($N[10]*1.5/4.6,$N[11]/2.6))*2.6,px)*w);H+=w*nucl($N[10]*1.5,$N[11],2.6,1.5,1,0,px,2,0.15)}}}   // cementocytes in their lacunae
+      $N[5]+=E;$N[4]+=H;return}}
+  gLab='Dentin';
+  let E=0.9*(1+0.13*sin(al*1000*TAU/4.6+2.2*sin(dep/150)+1.2*sin(dep/47))*det(px,0.6,2.2)+0.035*sin(dep/21)),H=0.07+0.04*sstep(-70,-16,dp);   // tubules, gently S-curved; faint lines of growth; the front where the dentin mineralises
+  if(dp>-16&&px<12){const k=det(px,4,12);E=mix(E,0.5,k);H=mix(H,0.03,k);if(k>0.5)gLab='Predentin'}   // the seam not yet mineralised, pale
+  $N[5]+=E;$N[4]+=H;
+}
+
 // ===== anatomy: a coronal whole-mount, all coordinates in mm (x: midline 0, viewer's left negative; y: vertex 0, soles 1753) =====
-const S={},PL=[];let ORG=[];$N[170]=0;
+const S={},PL=[];let ORG=[];$N[174]=0;
 function SP(pts,band,arc,h){return mkShape(crSpline(pts,true,1.2),band,h,arc)}
 function EL(cx,cy,rx,ry,rot,band,arc){return mkShape(ellP(cx,cy,rx,ry,rot),band,0,arc)}
 function ST(pts,R,band,arc,fine){return mkShape(strokeP(pts,R,0,fine),band,0,arc)}
 function add(name,sh,ext,fn,extra){const o=Object.assign({name,sh,ext,fn},extra||{});ORG.push(o);return o}
 // Tube organs take the seed of their patterns from their place in the list, so an organ added later in the project is passed through NEW(),
 // which keeps every older organ's seed, and with it its exact appearance, as it was.
-function NEW(o){$N[170]++;return o}
+function NEW(o){$N[174]++;return o}
 function tubeOrg(name,sh,kind,p){
-  const L=sh.L*1000,o=Object.assign({name,sh,fn:tube,kind,seed:300+ORG.length-$N[170],vil:0,fA:0,fP:1,fN:2,axial:false,sero:true,tsm:400,tmp:700,tad:150},p);
+  const L=sh.L*1000,o=Object.assign({name,sh,fn:tube,kind,seed:300+ORG.length-$N[174],vil:0,fA:0,fP:1,fN:2,axial:false,sero:true,tsm:400,tmp:700,tad:150},p);
   if(o.fA){o.fN=Math.max(2,2*Math.round(L/o.fP/2));o.fP=L/o.fN}
   o.cP=L/Math.max(1,Math.round(L/3800));
   if(o.ext===undefined)o.ext=(o.tm+o.tsm+o.tmp+o.tad)/1000;
@@ -3945,7 +4034,7 @@ function tubeOrg(name,sh,kind,p){
   ORG.push(o);return o;
 }
 function buildCoronal(){
-  ORG=[];$N[170]=0;
+  ORG=[];$N[174]=0;
   const half=[[0,0],[38,5],[65,32],[77,78],[76,122],[70,158],[62,190],[54,212],[51,238],[53,266],
     [80,286],[135,296],[190,308],[226,336],[241,392],[249,470],[251,560],[262,640],[274,720],[280,790],
     [292,832],[300,884],[298,936],[284,968],[262,972],[244,940],[236,880],[232,802],
@@ -4082,7 +4171,7 @@ function buildCoronal(){
     add('Femur',fm,0,kb(fm,5,0.3,875,1265,true));NEW(add('Femur',fc,0,kb(fc,5,0.3,875,1265,true)));
     add('Tibia',tb,0,kb(tb,4.5,0.1,1269,1639,false));NEW(add('Tibia',tp,0,kb(tp,4.5,0.1,1269,1639,false)));
     BL('Fibula',ST(sgn([[131,1304],[124,1450],[113,1612]],s),[6,5.5,7],4),2,0,1298,1619);   // (after the tibia as it always was, and before the joint, whose lateral ligament ends on its head)
-    $N[170]--;   // (the lens of cartilage that stood for the joint is gone)
+    $N[174]--;   // (the lens of cartilage that stood for the joint is gone)
     NEW(add('Knee joint',SP(sgn([[60,1234],[99.5,1232],[139,1234],[141.5,1263],[139,1302],[104,1305],[76,1318],[60,1316],[57.5,1272]],s),3),0,kneeJoint,{K}))});
   both(s=>B('Tarsal bones',EL(s*94,1672,22,26,0,3),1,0));
 
@@ -4341,7 +4430,7 @@ function spineTable(L){
   return {v,idx,c1:C1H,cs0:v[v.length-1].s0,at:ss=>v[idx[Math.max(0,Math.min(idx.length-1,(ss*2)|0))]]};
 }
 function buildSagittal(){
-  ORG=[];$N[170]=0;
+  ORG=[];$N[174]=0;
   const body=mkShape(crSpline([[5,0],[-25,4],[-55,18],[-78,40],[-91,68],[-96,92],[-92,108],[-104,128],[-116,145],[-108,153],[-98,155],
     [-102,165],[-98,173.5],[-100,182],[-93,192],[-94.5,205],[-86.5,219.5],[-72,222.5],[-60,223.5],[-54.5,229],[-52,239],[-50.3,250],[-49,262],[-48,290],[-50,312],
     [-62,335],[-80,385],[-88,440],[-90,500],[-93,560],[-98,640],[-100,700],[-98,780],[-92,840],[-90,880],
@@ -4463,14 +4552,27 @@ function buildSagittal(){
   gut.mrg=[air];air.mrg=[gut];gut.join=[airS];air.join=[gut.sh];gut.mrgR=air.mrgR=0;gut.mrgW=air.mrgW=0;gut.mrgB=air.mrgB=[-36000,180000,-8000,261000];
   // The turbinates stand in the nasal cavity, which is part of the lumen above: they go first, to be drawn in it.
   for(const g of [add('Inferior turbinate',EL(-67,142.5,15,2.4,0.03,2.5,true),0,turbinate),add('Middle turbinate',EL(-62,136.3,12,2,0.05,2.5,true),0,turbinate)]){ORG.splice(ORG.indexOf(g),1);ORG.unshift(g)}
-  $N[170]--;   // (the nasal cavity used to be a tube of its own here: keep the seeds of the tubes that follow as they were)
+  $N[174]--;   // (the nasal cavity used to be a tube of its own here: keep the seeds of the tubes that follow as they were)
   add('Frontal sinus',EL(-85,93,2.4,6.5,0.1,1),0.25,airSinus);
   NEW(add('Sphenoid sinus',EL(-21,118.5,6,3.4,0.1,1),0.25,airSinus));
 
   // ---- teeth, larynx, neck ----
-  const toothAt=(name,poly,ex,ey,ax,ay,crown)=>{const L=hyp(ax-ex,ay-ey);add(name,mkShape(crSpline(poly,true,0.5),1,0.12),0.25,tooth,{x0:ex,y0:ey,ux:(ax-ex)/L,uy:(ay-ey)/L,L,crown})};
-  toothAt('Upper central incisor',[[-86.5,152],[-89.5,157],[-93,163.5],[-93.5,169.5],[-92,172.8],[-90,170],[-88.5,164],[-86.3,158],[-85.2,153]],-92.2,172.3,-86,152,9.5);
-  toothAt('Lower central incisor',[[-91,173.6],[-93,177],[-92.5,184],[-90.3,191],[-88,197.5],[-86.8,196.5],[-87.8,189.5],[-88.6,181.5],[-89.6,175.2]],-91.3,174,-87.4,197,9);
+  // A tooth: its outline, its incisal edge, its apex, and how far from the edge its neck lies (mm). (The edge is ex,ey and not x0,y0: every organ is
+  // given those for its bounding box.) Its pulp is laid out here from the outline: at each level the tooth's two edges are found, and the pulp is
+  // given the middle and a share of the width, from a rounded horn in the crown down to a narrow canal that runs out through the apex.
+  const toothAt=(name,poly,ex,ey,ax,ay,crown)=>{const L=hyp(ax-ex,ay-ey),ux=(ax-ex)/L,uy=(ay-ey)/L,o=add(name,mkShape(crSpline(poly,true,0.12),1.5,0.05,true),1.1,tooth,{ex,ey,ux,uy,L,crown});
+    const hs=0.36*crown,n=Math.ceil((L+1.5-hs)/0.02)+2,c=new Float32Array(n),r=new Float32Array(n),at=(t,a)=>sdf(o.sh,ex+ux*t-uy*a,ey+uy*t+ux*a),
+      edge=(t,a,b)=>{for(let i=0;i<10;i++){const m=(a+b)/2;if(at(t,m)<0)a=m;else b=m}return (a+b)/2};   // (a inside the tooth, b outside)
+    for(let k=0;k<n;k++){const t=hs+k*0.02;let a0=1e9,a1=-1e9;
+      for(let a=-6;a<=6;a+=0.05)if(at(t,a)<0){if(a<a0)a0=a;a1=a}
+      if(a0>a1){c[k]=k?c[k-1]:0;r[k]=0}else{a0=edge(t,a0,a0-0.05);a1=edge(t,a1,a1+0.05);c[k]=(a0+a1)/2;r[k]=(a1-a0)/2}}
+    const box=(v)=>{const w=new Float32Array(n);for(let k=0;k<n;k++){let m=0,q=0;for(let j=k-8;j<=k+8;j++)if(j>=0&&j<n){m+=v[j];q++}w[k]=m/q}return w};
+    o.hs=hs;o.pc=box(box(c));const hw=box(box(r));o.pr=r;
+    for(let k=0;k<n;k++){const t=hs+k*0.02,f=mn(1,(t-hs)/(0.5*crown)),sh=t<crown?0.42*(0.1+0.9*f*(2-f)):mix(0.42,0.27,sstep(crown,L,t));r[k]=t<crown?hw[k]*sh:sMax(mix(0.095,0.06,sstep(L-1.6,L-0.2,t)),hw[k]*sh,0.05)}
+    o.sa=sarc(o.sh,ax+ux,ay+uy)*1000;   // (where on its outline the apex lies)
+    return o};
+  const tUp=toothAt('Upper central incisor',[[-92,172.8],[-90,170],[-88.5,164],[-86.3,158],[-85.55,155],[-85.25,153.6],[-85.45,152.6],[-86.05,152.1],[-86.75,152.4],[-87.35,153.4],[-88.15,154.8],[-89.5,157],[-93,163.5],[-93.5,169.5]],-92.2,172.3,-86,152,9.5);
+  const tLo=toothAt('Lower central incisor',[[-91,173.6],[-93,177],[-92.5,184],[-90.3,191],[-88.9,195],[-88.4,196.6],[-88.05,197.4],[-87.5,197.72],[-87,197.3],[-86.92,196.4],[-87.15,194.5],[-87.8,189.5],[-88.6,181.5],[-89.6,175.2]],-91.3,174,-87.4,197,9);
   // The skeleton of the larynx in the midline, and what fills it. In front: the leaf of the epiglottis on its stalk, the hyoid, the thyroid cartilage at its
   // angle, the arch of the cricoid, and the membranes between them, with the pad of fat that lies in front of the epiglottis. Behind: the tall lamina of the
   // cricoid, and above it the muscle that runs from one arytenoid to the other, here cut across.
@@ -4502,7 +4604,7 @@ function buildSagittal(){
   // Midline structures. Under the corpus callosum the septum pellucidum, seen flat, down to the fornix, which arches back over the thalamus and forward and
   // down in front of it to the mammillary body. Below the thalamus the hypothalamus, with the optic chiasm in front and the infundibulum beneath; behind
   // it the pineal gland and the posterior commissure. The aqueduct runs down through the midbrain to the tent of the fourth ventricle.
-  $N[170]--;   // (one organ that used to stand here, a slit of lateral ventricle, is gone: keep the seeds of the tubes that follow as they were)
+  $N[174]--;   // (one organ that used to stand here, a slit of lateral ventricle, is gone: keep the seeds of the tubes that follow as they were)
   const wmS=n=>(x,y,px)=>{whiteM(x,y,px);gLab=n},gmS=n=>(x,y,px)=>{cortexG(x,y,px,1200);if(gLab==='Cerebral cortex')gLab=n;else if(gLab==='Pyramidal neuron')gLab='Neuron'};
   add('Corpus callosum',ST([[-28,74],[-38,67],[-36,55],[-20,47],[4,44],[24,48],[34,58]],[2.2,3.2,3.5,3,3,3.5,5],2),0,(x,y,px)=>{whiteM(x,y,px);$N[5]+=0.2*(1+0.3*(vnoise(x/60,y/7,582)-0.5)*det(px,2,14));if(gLab==='White matter')gLab='Commissural fibres'});
   NEW(add('Fornix',ST([[27,59.5],[18,56],[4,53.6],[-8,56],[-12,66],[-10,78],[-4,92],[0,99.5]],[1.5,1.3,1.2,1.2,1.1,1,1,1],2),0,wmS('White matter')));
@@ -4562,7 +4664,8 @@ function buildSagittal(){
   NEW(add('Ethmoid bone',ST([[-65.7,132.2],[-54.4,128.2],[-43.1,124]],1.5,1.5),0,cribriform,{orb:orO.sh,rec:irO.sh}));
 
   // ---- tongue and facial skeleton ----
-  B('Maxilla (alveolar process)',EL(-88.3,158,4.6,6.5,0,2),0.6,0.4);
+  // (the jaws hold the roots of the incisors: each rises on both sides of its tooth to a crest a millimetre and a half short of the neck)
+  tUp.bone=B('Maxilla (alveolar process)',mkShape(crSpline([[-92.3,160.87],[-92.41,160.47],[-92.22,159.85],[-91.76,158.32],[-91.9,156.2],[-90.9,152.8],[-88.6,150.9],[-86,150.6],[-84.3,152],[-83.6,155],[-83.7,158.5],[-85.2,161.2],[-86.48,161.61],[-86.99,162.13],[-87.44,162.36],[-87.95,161.84],[-89.44,160.7],[-91.5,160.75]],true,0.15),2,0.06),0.6,0.4).sh;
   B('Hard palate',ST([[-88,153.5],[-70,152],[-47,152.5]],[3,2.3,2],2),0.6,0.3);
   // Under the bone of the hard palate its mucoperiosteum, with fat in front and glands behind; behind the bone the soft palate: a sheet of muscle
   // hung from the palatine aponeurosis, with a thick layer of mucous glands on its oral side, ending in the uvula.
@@ -4576,7 +4679,13 @@ function buildSagittal(){
     const X=x/1000,Y=y/1000,u=(X+46)*0.6+(Y-152.5)*0.8,v=(Y-152.5)*0.6-(X+46)*0.8;   // (u: mm along the palate from the bone; v: across it, towards the mouth)
     if(u>22.5){gLab='Loose connective tissue';fibro(x,y,px,0.4,634);return}
     if(u>7&&u<15&&v<1.2+0.6*vnoise(x/1400,y/1400,635)){muscleX(x,y,px);gLab='Levator veli palatini'}else{muscle(x,y,px,0.6,0.8);gLab=u>15?'Musculus uvulae':'Muscle of the soft palate'}}));
-  B('Mandible',SP([[-90,188],[-85,186],[-80,197],[-77.3,208.5],[-80,216],[-87,214.5],[-90,205.5],[-91,196]],3),1.6,0.5);
+  // The mandible: its outline as it was, but for the alveolar process, which now rises on both sides of the incisor's root. The new part is a finer
+  // curve from the front of the chin over both crests to the lingual side, set into the old outline and measured on the old grid, so that the rest of
+  // the bone is drawn as before.
+  const mdO=crSpline([[-90,188],[-85,186],[-80,197],[-77.3,208.5],[-80,216],[-87,214.5],[-90,205.5],[-91,196]],true,1.2),
+    mdA=crSpline([[-91,196],[-90.93,192.6],[-91,191.1],[-91.25,190],[-91.6,189],[-92,188],[-92.3,187.2],[-92.62,186.2],[-92.84,185.2],[-92.69,184.79],[-92.06,185.03],[-90.16,185.37],[-88.49,184.43],[-87.89,183.97],[-87.5,184.26],[-87.15,184.86],[-86.1,185.3],[-85,186]],false,0.15),
+    mdI=(X,Y)=>{for(let i=0;i<mdO.length;i+=2)if(mdO[i]===X&&mdO[i+1]===Y)return i;return -1};
+  tLo.bone=B('Mandible',mkShape(mdO.slice(mdI(-85,186),mdI(-91,196)).concat(mdA.slice(0,-2)),3,0.14078383838383826,false,[-94.28156767676768,182.19043232323233]),1.6,0.5).sh;
   NEW(add('Sublingual gland',EL(-73.5,201.5,3.2,6.6,-0.2,2),0,parotid,{muc:0.85,fat:0.02}));   // in the floor of the mouth against the mandible, just beside the midline: almost all mucous acini
   add('Tongue',SP([[-85,170],[-76,163.8],[-60,160.3],[-45,165.3],[-35,170.6],[-29.5,178],[-26.5,185],[-26.5,192.3],[-28,200.4],[-33,206.9],[-48,207.7],[-66,212],[-77,205],[-83,196],[-86,181]],2),0,tongue);
   B('Nasal bone',ST([[-88.5,109],[-96,125]],1.5,1.5),0.5,0.2);
@@ -4709,7 +4818,7 @@ function buildSagittal(){
 
 // ===== the third slide: transverse sections of the brainstem and spinal cord, dorsal side up, mounted in rows from rostral to caudal =====
 function buildTransverse(){
-  ORG=[];$N[170]=0;
+  ORG=[];$N[174]=0;
   const both=f=>{f(1);f(-1)},more=[];
   const sec=(name,cx,cy,half,fn)=>{const sh=SP(mirrorHalf(half).map(p=>[cx+p[0],cy+p[1]]),3);more.push({sh});return add(name,sh,0,fn,{cx,cy,open:true})};
   const mid=sec('Midbrain · level of the superior colliculus',20,22,[[0,-12.4],[4.5,-13.2],[9,-11.2],[12.2,-7],[14.3,-2],[17,3],[16.6,8],[13,12],[7,12.6],[3,9.6],[0,9.1]],midbrainT);
@@ -4732,8 +4841,8 @@ function buildTransverse(){
 
 // ===== sampling: planes are built on first use =====
 const BUILD=[buildCoronal,buildSagittal,buildTransverse];
-let gPl=0;$N[171]=0;$N[172]=0;$N[173]=0;
-$N[174]=0;   // mm from the surface of the body at the point being drawn (negative inside)
+let gPl=0;$N[175]=0;$N[176]=0;$N[177]=0;
+$N[178]=0;   // mm from the surface of the body at the point being drawn (negative inside)
 const GL_R=247,GL_G=246,GL_B=249;
 const tc=[];let tcN=0;
 function plane(){return PL[gPl]||(PL[gPl]=BUILD[gPl]())}
@@ -4748,7 +4857,7 @@ function inAny(L,X,Y,d){const t=d<0?d:0;for(let k=0;k<L.length;k++){const j=L[k]
 function claims(u,X,Y){if(u.sex!==undefined&&u.sex!==gSex)return false;const d=sdf(u.sh,X,Y);return d<u.ext&&!(u.join&&d>-(u.jm||0)&&inAny(u.join,X,Y,d))}
 // app = index+1 of the appendage (a shape joined to the body outline) the point lies in, or 0
 function tissueAt(x,y,px,dB,app,P){
-  const X=x/1000,Y=y/1000,deep=dB<-1.2;$N[174]=dB;
+  const X=x/1000,Y=y/1000,deep=dB<-1.2;$N[178]=dB;
   for(let i=0;i<tcN;i++){const o=tc[i];if(((o.app|0)!==app&&!o.any)||(!deep&&!o.open))continue;   // (o.any: an organ that runs on from the body into a part joined to it)
     const d=sdf(o.sh,X,Y);if(d<o.ext){
       if(o.join&&d>-(o.jm||0)&&inAny(o.join,X,Y,d))continue;                         // in its own wall (or mucosal folds) but inside the lumen it opens into
@@ -4763,13 +4872,13 @@ function sample(x,y,px){
     const ds=sdf(a.sh,X,Y);if(ds<dB)dB=ds}
   for(let i=0;i<A.length;i++){const a=A[i];if((a.sex!==undefined&&a.sex!==gSex)||X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
     const ds=sdf(a.sh,X,Y);if(ds<dB){dB=ds;app=i+1}}
-  if(dB>=e){$N[171]=GL_R;$N[172]=GL_G;$N[173]=GL_B;return}
+  if(dB>=e){$N[175]=GL_R;$N[176]=GL_G;$N[177]=GL_B;return}
   tissueAt(x,y,px,dB<0?dB:0,app,P);
   if($N[4]<0)$N[4]=0;if($N[5]<0)$N[5]=0;
-  $N[171]=250*exp(-(0.65*$N[4]+0.045*$N[5]+0.06*$N[6]+$N[7]+0.10*$N[8]));
-  $N[172]=248*exp(-(0.70*$N[4]+0.85*$N[5]+0.82*$N[6]+$N[7]+0.35*$N[8]));
-  $N[173]=250*exp(-(0.29*$N[4]+0.47*$N[5]+0.70*$N[6]+$N[7]+0.85*$N[8]));
-  if(dB>-e){const c=0.5-dB/(2*e);$N[171]=GL_R+($N[171]-GL_R)*c;$N[172]=GL_G+($N[172]-GL_G)*c;$N[173]=GL_B+($N[173]-GL_B)*c}
+  $N[175]=250*exp(-(0.65*$N[4]+0.045*$N[5]+0.06*$N[6]+$N[7]+0.10*$N[8]));
+  $N[176]=248*exp(-(0.70*$N[4]+0.85*$N[5]+0.82*$N[6]+$N[7]+0.35*$N[8]));
+  $N[177]=250*exp(-(0.29*$N[4]+0.47*$N[5]+0.70*$N[6]+$N[7]+0.85*$N[8]));
+  if(dB>-e){const c=0.5-dB/(2*e);$N[175]=GL_R+($N[175]-GL_R)*c;$N[176]=GL_G+($N[176]-GL_G)*c;$N[177]=GL_B+($N[177]-GL_B)*c}
 }
 // render a square tile: world origin (um), pixel size (um), n pixels per side, RGBA out
 function renderTile(x0,y0,px,n,out){
@@ -4782,12 +4891,12 @@ function renderTile(x0,y0,px,n,out){
   const m=px*0.5;cull((x0-m)/1000,(y0-m)/1000,(x0+n*px+m)/1000,(y0+n*px+m)/1000);
   const ss=px>250?2:1;let k=0;
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){
-    if(ss===1){sample(x0+(i+0.5)*px,y0+(j+0.5)*px,px);out[k]=$N[171];out[k+1]=$N[172];out[k+2]=$N[173]}
-    else{let r=0,g=0,b=0;const q=px/ss;for(let b2=0;b2<ss;b2++)for(let a=0;a<ss;a++){sample(x0+i*px+(a+0.5)*q,y0+j*px+(b2+0.5)*q,q);r+=$N[171];g+=$N[172];b+=$N[173]}
+    if(ss===1){sample(x0+(i+0.5)*px,y0+(j+0.5)*px,px);out[k]=$N[175];out[k+1]=$N[176];out[k+2]=$N[177]}
+    else{let r=0,g=0,b=0;const q=px/ss;for(let b2=0;b2<ss;b2++)for(let a=0;a<ss;a++){sample(x0+i*px+(a+0.5)*q,y0+j*px+(b2+0.5)*q,q);r+=$N[175];g+=$N[176];b+=$N[177]}
       out[k]=r/(ss*ss);out[k+1]=g/(ss*ss);out[k+2]=b/(ss*ss)}
     out[k+3]=255;k+=4}
 }
-function identify(x,y,px){cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1);sample(x,y,px);return {organ:gOrg,part:gLab,rgb:[$N[171],$N[172],$N[173]]}}
+function identify(x,y,px){cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1);sample(x,y,px);return {organ:gOrg,part:gLab,rgb:[$N[175],$N[176],$N[177]]}}
 const API={renderTile,identify,
   setSex:function(v){gSex=v?1:0},
   setPlane:function(v){gPl=v===1?1:v===2?2:0},
@@ -5252,7 +5361,11 @@ const STOPS=[
  {t:'Olfactory mucosa',s:'In the roof of the nasal cavity: a tall epithelium without goblet cells, over olfactory glands, nerve bundles and veins, down to the bone',x:-53.05,y:128.75,w:1500,pl:1},
  {t:'Olfactory epithelium',s:'Oval nuclei of supporting cells above, round nuclei of receptor neurons in rows, basal cells; ducts of the olfactory (Bowman) glands cross it',x:-53.05,y:129,w:240,pl:1},
  {t:'Cribriform plate',s:'Bundles of olfactory axons rise from the mucosa into canals of the bone',x:-52.3,y:128,w:3200,pl:1},
- {t:'Incisors',s:'Dentin, pulp, periodontal ligament',x:-88,y:173,w:44000,pl:1},
+ {t:'Incisors',s:'An upper and a lower central incisor, each in its socket. The enamel dissolved when the jaws were decalcified: a space marks it',x:-88,y:173,w:44000,pl:1},
+ {t:'Root of a tooth',s:'From the middle out: pulp, dentin, a thin coat of cementum, the periodontal ligament, the bone of the socket',x:-88.1,y:157.6,w:9000,pl:1},
+ {t:'Pulp and odontoblasts',s:'Odontoblasts in a row on pale predentin, their processes in the tubules of the dentin; under them a zone with few cells, then one with many',x:-88.4,y:159.87,w:560,pl:1},
+ {t:'Periodontal ligament',s:'Bundles of collagen slung from the alveolar bone down to the cementum, so the tooth hangs in its socket; vessels nearer the bone',x:-86.45,y:158.9,w:700,pl:1},
+ {t:'Apex of the root',s:'The canal narrows and opens at the apical foramen. Thick cementum with cementocytes; the fibres of the ligament radiate from it',x:-86.05,y:152.25,w:1500,pl:1},
  {t:'Soft palate',s:'Mucous glands under the oral lining, muscle, respiratory epithelium above',x:-39.5,y:157,w:30000,pl:1},
  {t:'Pharyngeal tonsil',s:'Pleats of lymphoid tissue under respiratory epithelium; no crypts',x:-24.5,y:126.8,w:5200,pl:1},
  {t:'Tongue',s:'Muscle in three planes, lingual glands',x:-55,y:195,w:6000,pl:1},

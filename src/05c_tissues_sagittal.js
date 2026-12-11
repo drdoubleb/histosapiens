@@ -196,18 +196,6 @@ function tongueM(x,y,px){
   const w=vnoise(x/1300,y/1300,471);
   if(w<0.36)muscle(x,y,px,0,1);else if(w<0.68)muscle(x,y,px,1,0);else muscleX(x,y,px);
 }
-function tooth(x,y,px,d,o){
-  if(d>0){gOrg='Periodontium';gLab='Periodontal ligament';fibro(x,y,px,0.7,481);return}
-  const dep=-d*1000,lx=x/1000-o.x0,ly=y/1000-o.y0,al=lx*o.ux+ly*o.uy,ac=-lx*o.uy+ly*o.ux,aa2=abs(ac);
-  const pw=al<2.6?0:al<o.L-1.5?(0.95-0.6*al/o.L)*sstep(2.6,5,al):0.13;
-  if(aa2<pw){if(pw-aa2<0.035){gLab='Odontoblast layer';oE+=0.5;oH+=0.2;cellsN(x,y,px,5,0.9,2.2,1.9,0.2,482);return}
-    gLab='Dental pulp';oE+=0.2;if(px<8){voro(x,y,160,0.9,485);if(h2(vI,vJ,486)<0.4&&vF<7){gLab='Pulp capillary';oR+=1.2*rbcM(x,y,px,487,0.8);return}}
-    cellsN(x,y,px,18,0.4,2.3,1.8,0.3,483);return}
-  if(al<o.crown){if(dep<(0.25+0.85*(1-al/o.crown))*1000){gLab='Enamel (space after decalcification)';oE+=0.03;oH+=0.04+0.05*vnoise(x/40,y/40,484);return}}
-  else if(dep<60+110*(al-o.crown)/(o.L-o.crown)){gLab='Cementum';oE+=0.78;oH+=0.2;return}
-  gLab='Dentin';
-  oE+=0.9*(1+0.14*sin(al*1000*TAU/4.6+2.5*sin(ac*5))*det(px,0.6,2.2)+0.04*sin(aa2*1000/21));oH+=0.07+0.1*sstep(0.12,0,aa2-pw);
-}
 function lobO(x,y){return 0.7+0.4*vnoise(x/300,y/300,498)+0.2*vnoise(x/105,y/105,503)} // irregular outline of a breast lobule, as a multiple of its nominal radius
 function breast(x,y,px){
   gOrg='Breast';

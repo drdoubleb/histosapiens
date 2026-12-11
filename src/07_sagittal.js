@@ -153,9 +153,22 @@ function buildSagittal(){
   NEW(add('Sphenoid sinus',EL(-21,118.5,6,3.4,0.1,1),0.25,airSinus));
 
   // ---- teeth, larynx, neck ----
-  const toothAt=(name,poly,ex,ey,ax,ay,crown)=>{const L=hyp(ax-ex,ay-ey);add(name,mkShape(crSpline(poly,true,0.5),1,0.12),0.25,tooth,{x0:ex,y0:ey,ux:(ax-ex)/L,uy:(ay-ey)/L,L,crown})};
-  toothAt('Upper central incisor',[[-86.5,152],[-89.5,157],[-93,163.5],[-93.5,169.5],[-92,172.8],[-90,170],[-88.5,164],[-86.3,158],[-85.2,153]],-92.2,172.3,-86,152,9.5);
-  toothAt('Lower central incisor',[[-91,173.6],[-93,177],[-92.5,184],[-90.3,191],[-88,197.5],[-86.8,196.5],[-87.8,189.5],[-88.6,181.5],[-89.6,175.2]],-91.3,174,-87.4,197,9);
+  // A tooth: its outline, its incisal edge, its apex, and how far from the edge its neck lies (mm). (The edge is ex,ey and not x0,y0: every organ is
+  // given those for its bounding box.) Its pulp is laid out here from the outline: at each level the tooth's two edges are found, and the pulp is
+  // given the middle and a share of the width, from a rounded horn in the crown down to a narrow canal that runs out through the apex.
+  const toothAt=(name,poly,ex,ey,ax,ay,crown)=>{const L=hyp(ax-ex,ay-ey),ux=(ax-ex)/L,uy=(ay-ey)/L,o=add(name,mkShape(crSpline(poly,true,0.12),1.5,0.05,true),1.1,tooth,{ex,ey,ux,uy,L,crown});
+    const hs=0.36*crown,n=Math.ceil((L+1.5-hs)/0.02)+2,c=new Float32Array(n),r=new Float32Array(n),at=(t,a)=>sdf(o.sh,ex+ux*t-uy*a,ey+uy*t+ux*a),
+      edge=(t,a,b)=>{for(let i=0;i<10;i++){const m=(a+b)/2;if(at(t,m)<0)a=m;else b=m}return (a+b)/2};   // (a inside the tooth, b outside)
+    for(let k=0;k<n;k++){const t=hs+k*0.02;let a0=1e9,a1=-1e9;
+      for(let a=-6;a<=6;a+=0.05)if(at(t,a)<0){if(a<a0)a0=a;a1=a}
+      if(a0>a1){c[k]=k?c[k-1]:0;r[k]=0}else{a0=edge(t,a0,a0-0.05);a1=edge(t,a1,a1+0.05);c[k]=(a0+a1)/2;r[k]=(a1-a0)/2}}
+    const box=(v)=>{const w=new Float32Array(n);for(let k=0;k<n;k++){let m=0,q=0;for(let j=k-8;j<=k+8;j++)if(j>=0&&j<n){m+=v[j];q++}w[k]=m/q}return w};
+    o.hs=hs;o.pc=box(box(c));const hw=box(box(r));o.pr=r;
+    for(let k=0;k<n;k++){const t=hs+k*0.02,f=mn(1,(t-hs)/(0.5*crown)),sh=t<crown?0.42*(0.1+0.9*f*(2-f)):mix(0.42,0.27,sstep(crown,L,t));r[k]=t<crown?hw[k]*sh:sMax(mix(0.095,0.06,sstep(L-1.6,L-0.2,t)),hw[k]*sh,0.05)}
+    o.sa=sarc(o.sh,ax+ux,ay+uy)*1000;   // (where on its outline the apex lies)
+    return o};
+  const tUp=toothAt('Upper central incisor',[[-92,172.8],[-90,170],[-88.5,164],[-86.3,158],[-85.55,155],[-85.25,153.6],[-85.45,152.6],[-86.05,152.1],[-86.75,152.4],[-87.35,153.4],[-88.15,154.8],[-89.5,157],[-93,163.5],[-93.5,169.5]],-92.2,172.3,-86,152,9.5);
+  const tLo=toothAt('Lower central incisor',[[-91,173.6],[-93,177],[-92.5,184],[-90.3,191],[-88.9,195],[-88.4,196.6],[-88.05,197.4],[-87.5,197.72],[-87,197.3],[-86.92,196.4],[-87.15,194.5],[-87.8,189.5],[-88.6,181.5],[-89.6,175.2]],-91.3,174,-87.4,197,9);
   // The skeleton of the larynx in the midline, and what fills it. In front: the leaf of the epiglottis on its stalk, the hyoid, the thyroid cartilage at its
   // angle, the arch of the cricoid, and the membranes between them, with the pad of fat that lies in front of the epiglottis. Behind: the tall lamina of the
   // cricoid, and above it the muscle that runs from one arytenoid to the other, here cut across.
@@ -247,7 +260,8 @@ function buildSagittal(){
   NEW(add('Ethmoid bone',ST([[-65.7,132.2],[-54.4,128.2],[-43.1,124]],1.5,1.5),0,cribriform,{orb:orO.sh,rec:irO.sh}));
 
   // ---- tongue and facial skeleton ----
-  B('Maxilla (alveolar process)',EL(-88.3,158,4.6,6.5,0,2),0.6,0.4);
+  // (the jaws hold the roots of the incisors: each rises on both sides of its tooth to a crest a millimetre and a half short of the neck)
+  tUp.bone=B('Maxilla (alveolar process)',mkShape(crSpline([[-92.3,160.87],[-92.41,160.47],[-92.22,159.85],[-91.76,158.32],[-91.9,156.2],[-90.9,152.8],[-88.6,150.9],[-86,150.6],[-84.3,152],[-83.6,155],[-83.7,158.5],[-85.2,161.2],[-86.48,161.61],[-86.99,162.13],[-87.44,162.36],[-87.95,161.84],[-89.44,160.7],[-91.5,160.75]],true,0.15),2,0.06),0.6,0.4).sh;
   B('Hard palate',ST([[-88,153.5],[-70,152],[-47,152.5]],[3,2.3,2],2),0.6,0.3);
   // Under the bone of the hard palate its mucoperiosteum, with fat in front and glands behind; behind the bone the soft palate: a sheet of muscle
   // hung from the palatine aponeurosis, with a thick layer of mucous glands on its oral side, ending in the uvula.
@@ -261,7 +275,13 @@ function buildSagittal(){
     const X=x/1000,Y=y/1000,u=(X+46)*0.6+(Y-152.5)*0.8,v=(Y-152.5)*0.6-(X+46)*0.8;   // (u: mm along the palate from the bone; v: across it, towards the mouth)
     if(u>22.5){gLab='Loose connective tissue';fibro(x,y,px,0.4,634);return}
     if(u>7&&u<15&&v<1.2+0.6*vnoise(x/1400,y/1400,635)){muscleX(x,y,px);gLab='Levator veli palatini'}else{muscle(x,y,px,0.6,0.8);gLab=u>15?'Musculus uvulae':'Muscle of the soft palate'}}));
-  B('Mandible',SP([[-90,188],[-85,186],[-80,197],[-77.3,208.5],[-80,216],[-87,214.5],[-90,205.5],[-91,196]],3),1.6,0.5);
+  // The mandible: its outline as it was, but for the alveolar process, which now rises on both sides of the incisor's root. The new part is a finer
+  // curve from the front of the chin over both crests to the lingual side, set into the old outline and measured on the old grid, so that the rest of
+  // the bone is drawn as before.
+  const mdO=crSpline([[-90,188],[-85,186],[-80,197],[-77.3,208.5],[-80,216],[-87,214.5],[-90,205.5],[-91,196]],true,1.2),
+    mdA=crSpline([[-91,196],[-90.93,192.6],[-91,191.1],[-91.25,190],[-91.6,189],[-92,188],[-92.3,187.2],[-92.62,186.2],[-92.84,185.2],[-92.69,184.79],[-92.06,185.03],[-90.16,185.37],[-88.49,184.43],[-87.89,183.97],[-87.5,184.26],[-87.15,184.86],[-86.1,185.3],[-85,186]],false,0.15),
+    mdI=(X,Y)=>{for(let i=0;i<mdO.length;i+=2)if(mdO[i]===X&&mdO[i+1]===Y)return i;return -1};
+  tLo.bone=B('Mandible',mkShape(mdO.slice(mdI(-85,186),mdI(-91,196)).concat(mdA.slice(0,-2)),3,0.14078383838383826,false,[-94.28156767676768,182.19043232323233]),1.6,0.5).sh;
   NEW(add('Sublingual gland',EL(-73.5,201.5,3.2,6.6,-0.2,2),0,parotid,{muc:0.85,fat:0.02}));   // in the floor of the mouth against the mandible, just beside the midline: almost all mucous acini
   add('Tongue',SP([[-85,170],[-76,163.8],[-60,160.3],[-45,165.3],[-35,170.6],[-29.5,178],[-26.5,185],[-26.5,192.3],[-28,200.4],[-33,206.9],[-48,207.7],[-66,212],[-77,205],[-83,196],[-86,181]],2),0,tongue);
   B('Nasal bone',ST([[-88.5,109],[-96,125]],1.5,1.5),0.5,0.2);
