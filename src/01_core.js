@@ -33,7 +33,7 @@ let gLab='',gOrg='';
 let gSex=0; // 0 female, 1 male
 
 // ----- Voronoi (jittered grid). Results in v* globals -----
-let vF=0,vDx=0,vDy=0,vI=0,vJ=0,vB=0,vNx=0,vNy=0,vNI=0,vNJ=0,vF2=0,vF3=0;
+let vF=0,vDx=0,vDy=0,vI=0,vJ=0,vB=0,vNx=0,vNy=0,vNI=0,vNJ=0,vBS=0,vF2=0,vF3=0;
 function voro(x,y,size,jit,seed){
   const qx=x/size,qy=y/size,ix=floor(qx),iy=floor(qy),fx=qx-ix,fy=qy-iy;
   let best=1e9,bx=0,by=0,bi=0,bj=0;
@@ -44,8 +44,13 @@ function voro(x,y,size,jit,seed){
   }
   vF=sqrt(best)*size;vDx=-bx*size;vDy=-by*size;vI=bi;vJ=bj;return vF;
 }
-// with exact-ish border distance vB, border normal (vNx,vNy), and which cell lies across that border (vNI,vNJ)
-function voroB(x,y,size,jit,seed){
+// with exact-ish border distance vB, border normal (vNx,vNy), and which cell lies across that border (vNI,vNJ).
+// With soft (um) given, vBS as well: how far inside the cell this point is, with the cell's corners rounded. It is a smooth minimum of the distances
+// to the borders, -soft*ln(sum of exp(-b/soft)): zero on a border that is alone, and below zero where two or more are near, so the outline
+// curves across each corner (the sharper the corner, the further back) and leaves a little space where three cells meet. A border counts for
+// nothing from 3 soft away (each term has exp(-3) taken off it, and the sum is scaled so a lone border still gives zero); true to a few per cent
+// near the outline, where it is used, and never more than vB.
+function voroB(x,y,size,jit,seed,soft){
   const qx=x/size,qy=y/size,ix=floor(qx),iy=floor(qy),fx=qx-ix,fy=qy-iy;
   let best=1e9,bx=0,by=0,bi=0,bj=0;
   for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
@@ -53,27 +58,29 @@ function voroB(x,y,size,jit,seed){
     const cx=i+0.5+((h&65535)/65536-0.5)*jit-fx,cy=j+0.5+((h>>>16)/65536-0.5)*jit-fy;
     const d=cx*cx+cy*cy;if(d<best){best=d;bx=cx;by=cy;bi=ix+i;bj=iy+j}
   }
-  let md=1e9,nx=1,ny=0,ni=0,nj=0;const ox=bi-ix-fx,oy=bj-iy-fy;
+  let md=1e9,nx=1,ny=0,ni=0,nj=0,se=0;const ox=bi-ix-fx,oy=bj-iy-fy,kk=soft?size/soft:0;
   for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){ // the eight cells around the nearest one
     if(i===0&&j===0)continue;
     const h=hi(bi+i,bj+j,seed);
     const rx=ox+i+0.5+((h&65535)/65536-0.5)*jit-bx,ry=oy+j+0.5+((h>>>16)/65536-0.5)*jit-by;
     const l=sqrt(rx*rx+ry*ry);const d=((bx+bx+rx)*0.5*rx+(by+by+ry)*0.5*ry)/l;
     if(d<md){md=d;nx=rx/l;ny=ry/l;ni=bi+i;nj=bj+j}
+    if(d*kk<3&&kk)se+=exp(-d*kk)-0.049787;
   }
   // The outer ring of sixteen rarely matters. A border with a seed at distance r is at least r/2 - |b| away, so a cell whose seed cannot be
-  // within 2(md+|b|) of the nearest seed is skipped without hashing it. The result is exactly the same.
-  const sx=bx-ox,sy=by-oy,hj=jit*0.5,bl=sqrt(best);
+  // within 2(md+|b|) of the nearest seed is skipped without hashing it. The result is exactly the same. (For vBS, every border within 3 soft counts.)
+  const sx=bx-ox,sy=by-oy,hj=jit*0.5,bl=sqrt(best),fr=kk?3/kk:0;
   for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){
     if(i>-2&&i<2&&j>-2&&j<2)continue;
-    const ax=abs(i+0.5-sx)-hj,ay=abs(j+0.5-sy)-hj,lx=ax>0?ax:0,ly=ay>0?ay:0,t=2*(md+bl);
+    const ax=abs(i+0.5-sx)-hj,ay=abs(j+0.5-sy)-hj,lx=ax>0?ax:0,ly=ay>0?ay:0,t=2*((md>fr?md:fr)+bl);
     if(lx*lx+ly*ly>t*t)continue;
     const h=hi(bi+i,bj+j,seed);
     const rx=ox+i+0.5+((h&65535)/65536-0.5)*jit-bx,ry=oy+j+0.5+((h>>>16)/65536-0.5)*jit-by;
     const l=sqrt(rx*rx+ry*ry);const d=((bx+bx+rx)*0.5*rx+(by+by+ry)*0.5*ry)/l;
     if(d<md){md=d;nx=rx/l;ny=ry/l;ni=bi+i;nj=bj+j}
+    if(d*kk<3&&kk)se+=exp(-d*kk)-0.049787;
   }
-  vF=sqrt(best)*size;vDx=-bx*size;vDy=-by*size;vI=bi;vJ=bj;vB=md*size;vNx=nx;vNy=ny;vNI=ni;vNJ=nj;return vB;
+  vF=sqrt(best)*size;vDx=-bx*size;vDy=-by*size;vI=bi;vJ=bj;vB=md*size;vNx=nx;vNy=ny;vNI=ni;vNJ=nj;vBS=vB;if(se>0){const d=-Math.log(se*1.052396)*soft;if(d<vB)vBS=d}return vB;
 }
 // three nearest distances (for lobule vertices)
 function voro3(x,y,size,jit,seed){
@@ -131,8 +138,11 @@ function rbcM(x,y,px,seed,occ){return rbcU(x,y,px,seed,occ,3.45,0.8,false,0,0,0,
 function rbcOn(x,y,px,b,nx,ny,w,seed,occ,rad){return rbcU(x,y,px,seed,occ,rad||3.3,0.95,true,b,nx,ny,w)}
 // ----- keeping cells whole at the edge of a tissue -----
 // A boundary drawn per pixel slices through whatever cell lies on it. These helpers decide per cell instead, by where its own centre is.
-let fcX=0,fcY=0,fcPX=NaN,fcPY=NaN,fcB=0,fcF=0,fcDx=0,fcDy=0,fcI=0,fcJ=0;
-function fatSeed(x,y){voroB(x,y,84,0.9,11);fcPX=x;fcPY=y;fcB=vB;fcF=vF;fcDx=vDx;fcDy=vDy;fcI=vI;fcJ=vJ;fcX=x-vDx;fcY=y-vDy} // the fat cell at (x,y): its centre (fcX,fcY) and the pixel's place in it
+let fcX=0,fcY=0,fcPX=NaN,fcPY=NaN,fcS=0,fcB=0,fcF=0,fcDx=0,fcDy=0,fcI=0,fcJ=0,fcD=0;
+// The fat cell at (x,y): its centre (fcX,fcY) and the pixel's place in it. fcD: um inside the cell's outline, which is its patch of the tessellation
+// with the corners rounded; below zero in the space the corners leave where three cells meet. (soft: how far the rounding reaches, um. 5 where fat
+// cells are packed together; more where they lie singly or a few together in another tissue, and are rounder.)
+function fatSeed(x,y,soft){fcS=soft||5;voroB(x,y,84,0.9,11,fcS);fcPX=x;fcPY=y;fcB=vB;fcF=vF;fcDx=vDx;fcDy=vDy;fcI=vI;fcJ=vJ;fcX=x-vDx;fcY=y-vDy;fcD=vBS}
 // scattered nuclei whose density follows a field v with gradient (gx,gy): each nucleus is kept or dropped whole, from the field value at its own centre
 // scattered nuclei in layer coordinates (t along, g depth): a nucleus is drawn only if its own centre lies in [g0,g1]; density tapers over `fade` um towards g1
 function cellsBand(t,g,px,size,occ,r,dens,ves,seed,g0,g1,fade){ // scattered nuclei in layer coordinates (t along, g depth): one is drawn only if it fits whole between g0 and g1; density tapers over `fade` um towards g1
