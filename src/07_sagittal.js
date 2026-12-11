@@ -282,11 +282,15 @@ function buildSagittal(){
   B('Manubrium',ST([[-40,320],[-52,358]],5.5,2),0.8,0.9);
   B('Sternum',ST([[-55,366],[-66,420],[-72,468]],5,2),0.8,0.9);
   C('Xiphoid process',EL(-74,482,2.4,8,0.1,1.5));
-  const aoA=add('Ascending aorta',ST([[-37,436],[-41,398],[-41,372]],[9.5,10,9.5],3,true),1.8,vessel,{w:1800,art:true});
+  // The thymus of an adult: a flat body of fat behind the manubrium and the upper sternum, in front of the aortic arch and the ascending aorta,
+  // which keep their walls behind it (over).
+  const thy=NEW(add('Thymus',mkShape(crSpline([[-36.1,326.8],[-37.45,331],[-39.35,337],[-41.25,343],[-43.15,349],[-45.05,355],[-46.6,360],[-47.1,361],[-47.95,362],[-49.5,363],[-50.18,364],[-49.8,365.5],[-49.8,367.2],[-50.4,370],[-51.75,376],[-53.05,382],[-54,386.5],[-54.4,389.3],
+    [-52.3,386.8],[-49.85,383.2],[-47.75,378.5],[-46.3,373.6],[-45.4,369],[-43.15,362.3],[-41.75,356.1],[-40.4,349.9],[-38.9,343.8],[-37.45,337.6],[-36,331.5]],true,0.3),4,0,true),0.35,thymus,{ax:1.88,w:350}));   // (w: the loose tissue round it, um)
+  const aoA=add('Ascending aorta',ST([[-37,436],[-41,398],[-41,372]],[9.5,10,9.5],3,true),1.8,vessel,{w:1800,art:true});aoA.over=thy;aoA.overK=1400;
   // The arch runs back over the root of the lung to become the descending aorta. It passes to the left of the trachea and the oesophagus, which lie in the
   // midline and so are drawn in front of it.
   const dAo=(i)=>{const s0=vi('T5').s0,s1=vi('L4').s0+vi('L4').h,s=s0+(s1-s0)*i/11,c=tab.at(s),r=9.5-2*i/11;return [curvePt(cv,s,-(c.cw+0.8+c.A+1.6+2+r)),r]};
-  const aoR=NEW(add('Aortic arch',ST([[-41,374],[-39.5,358],[-31,349],[-14,346],[-1,350],[7,361],dAo(0)[0]],9.5,3,true),1.8,vessel,{w:1800,art:true}));
+  const aoR=NEW(add('Aortic arch',ST([[-41,374],[-39.5,358],[-31,349],[-14,346],[-1,350],[7,361],dAo(0)[0]],9.5,3,true),1.8,vessel,{w:1800,art:true}));aoR.over=thy;aoR.overK=1400;
   add('Right ventricle',EL(-52,458,8.5,26,0.1,2),0.05,chamber);
   add('Left ventricle',EL(-30,474,9,21,-0.1,2),0.05,chamber);
   add('Left atrium',EL(-19,423,5.5,16,0,2),0.05,chamber);
