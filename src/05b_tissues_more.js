@@ -204,7 +204,7 @@ function ganglion(x,y,px,d,o){ // autonomic ganglion: large neurons, each ringed
   gLab='Nerve fibres';const e0=oE,h0=oH;fibro(x,y,px,0.5,436);if(wl<1){oE=e0+mix(fe,oE-e0,wl);oH=h0+mix(fh,oH-h0,wl)}
 }
 function axons(al,ac,px){ // myelinated fibres running along `al`
-  let E=0.42,H=0.09;
+  let E=0.4,H=0.018;   // from far off: the stain that lets through the light the fibres and their sparse nuclei do
   if(px<14){const dd=det(px,3,14);
     const v=ac+7*sin(al/21+2.5*vnoise(al/160,ac/160,416))+16*sin(al/95),cw=7.5,kk=floor(v/cw),tt=v-kk*cw;
     E=mix(E,0.26+0.55*line(abs(tt-cw*0.5),0.75,px)+0.28*line(mn(tt,cw-tt),0.5,px),dd);
