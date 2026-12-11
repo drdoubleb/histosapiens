@@ -1,14 +1,15 @@
 // ===== reproductive organs (both sexes), oesophagus, gallbladder, salivary gland, nerve =====
 let esoK=1;   // how thick the squamous epithelium is, as a share of its full thickness (it thins towards an opening on the skin)
+let sqJ=0,sqG=1;   // for a caller with an epithelium of its own measures (see lipCover): its line for the base, um below the surface (0: the usual one), and how pale its upper cells are (1: as usual, 0: not at all)
 function squamous(t,gm,px){ // stratified squamous epithelium, non-keratinised, down to its basal layer: false below it
-  const j=(330+60*sin(TAU*t/260+3*vnoise(t/700,1,391)))*esoK;
+  const j=sqJ>0?sqJ:(330+60*sin(TAU*t/260+3*vnoise(t/700,1,391)))*esoK;
   if(gm>=j)return false;
   const f=gm/j;
   if(j-gm<9){gLab='Basal layer';oE+=0.5;oH+=0.25;const k=floor(t/6.2),ff=t-(k+0.5)*6.2;oH+=mix(0.8,nucl((j-gm)-4.5,ff,3.4,2.1,1,0,px,2,0.3),det(px,1.5,5));return true}
   gLab='Stratified squamous epithelium';
   const fl=1+2.2*(1-f)*(1-f),v=gm+2.2*j*(1-(1-f)*(1-f)*(1-f))/3,w=det(px,2,7);
   voroB(t,v,12.5,0.85,392);
-  oE+=mix(0.62,0.3,sstep(0.75,0.3,f))-0.2*line(vB,0.45,px)*w;oH+=0.08+mix(0.25,nucl(vDx,vDy/fl,3,2.5/sqrt(fl),1,0,px,1.7,0.5),w);return true;
+  oE+=mix(0.62,sqG<1?mix(0.62,0.3,sqG):0.3,sstep(0.75,0.3,f))-0.2*line(vB,0.45,px)*w;oH+=0.08+mix(0.25,nucl(vDx,vDy/fl,3,2.5/sqrt(fl),1,0,px,1.7,0.5),w);return true;
 }
 function mucEso(t,gm,px,x,y,tm){
   if(gm<0){gLab='Lumen';return}
