@@ -241,14 +241,44 @@ function myocardium(x,y,px){
   else if(w<0.7)cardL(x*0.64-y*0.77,x*0.77+y*0.64,px);
   else cardX(x,y,px);
 }
-function heart(x,y,px,d){
+function heart(x,y,px,d,o){
   const dep=-d*1000;
   if(dep<25){gLab='Epicardium';oE+=0.55;oH+=0.2;return}
-  if(dep<1400*(0.6+0.8*vnoise(x/9000,y/9000,141))){gOrg='Epicardial fat';fatLob(x,y,px);return}
+  let ft=1400*(0.6+0.8*vnoise(x/9000,y/9000,141));
+  if(o.grv&&dep<8000){const G=o.grv,X=x/1000,Y=y/1000;   // o.grv: the grooves between atria and ventricles, where the fat under the epicardium is deep and the coronary vessels run in it. Each: a point of the surface (mm), how deep (um), how wide (mm)
+    for(let i=0;i<G.length;i++){const g=G[i],r2=mx(0,(X-g[0])*(X-g[0])+(Y-g[1])*(Y-g[1])-dep*dep*1e-6)/(g[3]*g[3]);if(r2<6)ft+=g[2]*exp(-r2)}}   // (by how far to the side of that point: straight under it the fat is deepest)
+  if(dep<ft){gOrg='Epicardial fat';fatLob(x,y,px);return}
   myocardium(x,y,px);
 }
+// The lining of a ventricle (o.pk). Under the endothelium lies the endocardium proper, a layer of dense collagen and elastic fibres. Between it and the
+// myocardium, in bands with none between, run the Purkinje fibres of the conducting system: cells much larger than those of the working myocardium,
+// pale because they hold glycogen and few myofibrils, the myofibrils they have pushed out to the rim, a round nucleus (sometimes two) in the middle.
+// A Purkinje cell is kept or left out whole, by where its own centre lies in the layer. The other chambers have the plain lining they had.
+// PKF: the mean of the layer the Purkinje fibres lie in, cells and the loose tissue between them (E, H, R; measured from the detail).
+const PKF=[0.475,0.026,0.017];
+function pkT(o,s){const a=s/(o.sh.L*1000)*TAU,q=o.sh.L*1000/TAU/1100,e=s<o.sh.L*1000-s?s:o.sh.L*1000-s;   // how thick the layer of Purkinje fibres is at s um along the wall; none where the count along the wall starts again
+  return 240*sstep(0.5,0.64,vnoise(q*cos(a)+7.3,q*sin(a)+3.1,1040))*sstep(60,360,e)}
+let pkI=1e9,pkJ=1e9,pkO=null,pkOk=0;
+function endocard(x,y,px,g,o){
+  const s=sarc(o.sh,x/1000,y/1000)*1000,T=pkT(o,s);if(g>(T>0?T+66:52))return false;
+  if(g<3&&px<3.5){gLab='Endocardium';oE+=0.45;const k=floor(s/22),f=s-(k+0.5)*22;if(h2(k,3,1041)<0.7)oH+=nucl(f,g-1.4,5,1.1,1,0,px,1.9,0.2);return}   // endothelium
+  if(g<52){gLab='Endocardium';fibroL(s,g,px,0.62);return}
+  const gp=g-52;gLab='Subendocardium';
+  if(px>=8){const k=det(px,40,90);   // from far off the layer is too thin to show, and takes the colour of the myocardium behind it rather than run round the wall as a broken line
+    if(gp<T||k<1){if(k>0.5)gLab='Purkinje fibres';else{gOrg='Heart';gLab='Myocardium'}oE+=mix(CME,PKF[0],k);oH+=mix(CMH,PKF[1],k);oR+=PKF[2]*k}else fibroL(s,g,px,0.4);return}
+  const e0=oE,h0=oH;
+  voroB(s/1.25,gp,34,0.75,1042);const i=vI,j=vJ,b=vB,dx=vDx*1.25,dy=vDy,r=hyp(dx,dy);
+  if(i!==pkI||j!==pkJ||o!==pkO){pkI=i;pkJ=j;pkO=o;const h=hi(i,j,1042),sc=(i+0.5+((h&65535)/65536-0.5)*0.75)*34*1.25,gc=(j+0.5+((h>>>16)/65536-0.5)*0.75)*34;pkOk=gc>15&&gc<pkT(o,sc)-15?1:0}
+  if(!pkOk){fibroL(s,g,px,0.36);return}
+  gLab='Purkinje fibres';
+  const w=det(px,2,6),rim=sstep(7,3,b),h=h2(i,j,1043);
+  let E=mix(0.3,0.82,rim)*(1+0.12*(vnoise(s/3,gp/3,1044)-0.5)*w)-0.25*line(b,0.5,px)*w,H=0.03;   // a pale middle, pink myofibrils at the rim, a fine line between cells
+  if(h<0.62){const two=h<0.12?5.2:0,n=mx(nucl(dx-two,dy,4.2,3.7,1,0,px,1.25,0.55),two?nucl(dx+two,dy,4,3.6,1,0,px,1.25,0.55):0);H=mix(H,n,w);E=mix(E,0.45,sstep(7.5,5,hyp(dx,dy))*w*(two?0:1))}
+  oE+=E;oH+=H;
+  if(px>4){const k=det(px,4,8);oE=e0+mix(PKF[0],oE-e0,k);oH=h0+mix(PKF[1],oH-h0,k);oR+=PKF[2]*(1-k)}
+}
 function chamber(x,y,px,d,o){
-  if(d>0){gLab='Endocardium';oE+=0.5;oH+=0.12;return}
+  if(d>0){if(o.pk)return endocard(x,y,px,d*1000,o);gLab='Endocardium';oE+=0.5;oH+=0.12;return}
   gOrg=o.name;blood(x,y,px);
 }
 // ----- nervous system -----

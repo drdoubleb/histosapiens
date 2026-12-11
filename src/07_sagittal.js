@@ -291,8 +291,8 @@ function buildSagittal(){
   // midline and so are drawn in front of it.
   const dAo=(i)=>{const s0=vi('T5').s0,s1=vi('L4').s0+vi('L4').h,s=s0+(s1-s0)*i/11,c=tab.at(s),r=9.5-2*i/11;return [curvePt(cv,s,-(c.cw+0.8+c.A+1.6+2+r)),r]};
   const aoR=NEW(add('Aortic arch',ST([[-41,374],[-39.5,358],[-31,349],[-14,346],[-1,350],[7,361],dAo(0)[0]],9.5,3,true),1.8,vessel,{w:1800,art:true}));aoR.over=thy;aoR.overK=1400;
-  add('Right ventricle',EL(-52,458,8.5,26,0.1,2),0.05,chamber);
-  add('Left ventricle',EL(-30,474,9,21,-0.1,2),0.05,chamber);
+  add('Right ventricle',EL(-52,458,8.5,26,0.1,2,true),0.31,chamber,{pk:true});
+  add('Left ventricle',EL(-30,474,9,21,-0.1,2,true),0.31,chamber,{pk:true});
   add('Left atrium',EL(-19,423,5.5,16,0,2),0.05,chamber);
   add('Heart',SP([[-58,392],[-36,381],[-16,388],[-11,412],[-11.5,455],[-18,498],[-42,512],[-63,504],[-69,470],[-67,425]],4),0,heart);
   {const pts=[],rad=[],s0=vi('T5').s0,s1=vi('L4').s0+vi('L4').h;
