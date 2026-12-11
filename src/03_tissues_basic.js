@@ -77,17 +77,20 @@ function blood(x,y,px){
   oR+=mix(BLR,0.3+1.75*r,d)*(1-c);oE+=mix(BLE,0.16,d);
 }
 // bone: dep = mm below the bone surface; ct = cortical thickness mm; red = fraction of haematopoietic marrow
-function boneM(x,y,px){ // lamellar bone matrix with osteocytes
-  let E=1.12,H=0.1;
-  if(px<40){voro(x,y,230,0.8,31);const r=vF,d=det(px,8,40);
-    const R=20+10*h2(vI,vJ,32);
-    if(r<R){gLab='Haversian canal';oE+=mix(E,0.12,d);oH+=mix(H,0.04,d);if(px<6){const m=rbcM(x,y,px,33,0.3);oR+=m}return}
-    if(px<5){const w=det(px,1.5,5);E*=1+0.07*sin(r*TAU/7.5)*w;
-      const ring=floor(r/24),rr=(ring+0.5)*24,n=Math.max(5,floor(TAU*rr/30)),th=atan2(vDy,vDx),t=(th/TAU+0.5)*n+h2(ring,vI,34),k=floor(t),f=t-k-0.5;
-      const arc=f*TAU/n*r,rad=r-rr,q=hyp(arc/5.2,rad/2);
-      if(h2(k,ring+vJ*7,35)<0.7){E=mix(E,0.1,aa((1-q)*2,px)*w);H=mix(H,nucl(arc,rad,3.4,1.15,1,0,px,2,0.1),w)}}
-  }
-  oE+=E;oH+=H;
+// Lamellar bone matrix with osteocytes, in osteons round Haversian canals. Two flat tones, each the stain that lets through the mean light of the
+// detail it stands for (measured): BMM, the matrix with its lacunae and osteocytes, once those can no longer be seen; BMF, the whole, canals
+// included, from far off.
+const BMM=[1.08,0.112],BMF=[1.0087,0.1099,0.0298];
+function boneM(x,y,px){
+  if(px>=40){oE+=BMF[0];oH+=BMF[1];oR+=BMF[2];return}
+  voro(x,y,230,0.8,31);const r=vF,d=det(px,8,40),R=20+10*h2(vI,vJ,32);
+  if(r<R){gLab='Haversian canal';oE+=mix(BMF[0],0.12,d);oH+=mix(BMF[1],0.04,d);oR+=mix(BMF[2],px<6?rbcM(x,y,px,33,0.3):0.146,d);return}   // (0.146: its red cells, when they cannot be told apart)
+  const w=px<5?det(px,1.5,5):0;let E=mix(BMM[0],1.12,w),H=mix(BMM[1],0.1,w);
+  if(w>0){E*=1+0.07*sin(r*TAU/7.5)*w;
+    const ring=floor(r/24),rr=(ring+0.5)*24,n=Math.max(5,floor(TAU*rr/30)),th=atan2(vDy,vDx),t=(th/TAU+0.5)*n+h2(ring,vI,34),k=floor(t),f=t-k-0.5;
+    const arc=f*TAU/n*r,rad=r-rr,q=hyp(arc/5.2,rad/2);
+    if(h2(k,ring+vJ*7,35)<0.7){const c=aa((1-q)*2,px)*w;E=mix(E,0.1,c);H=mix(H,nucl(arc,rad,3.4,1.15,1,0,px,2,0.1),c)}}   // an osteocyte in its lacuna (the matrix round the lacuna keeps its stain)
+  oE+=mix(BMF[0],E,d);oH+=mix(BMF[1],H,d);oR+=BMF[2]*(1-d);
 }
 const MGE=0.34,MGH=0.13;   // the loose ground of cellular marrow, between its cells
 // What bone() tells marrow() about the bone round it: the bone's outline if it has one, the cortex's thickness (mm), the distance from the cortex at this pixel (um),
@@ -152,6 +155,7 @@ function marrow(x,y,px,red){
   }else{H=MWH;R=MWR;E=MWE}
   oE+=mix(fE,E,d);oH+=mix(fH,H,d);oR+=mix(fR,R,d);
 }
+const OBE=0.49,OBH=0.185;   // the row of osteoblasts on a trabecula, when its cells cannot be told apart
 function trabA(x,y){return vnoise(x/820,y/820,30)-0.5+0.3*(vnoise(x/330,y/330,30)-0.5)}   // the field whose values near zero are trabecular bone
 function trabN(x,y){return abs(trabA(x,y))}
 function bone(x,y,px,dep,ct,red,tr,shp){ // tr: how much spongy bone the marrow space holds (1, or less in the shaft of a long bone); shp: the bone's outline, where it has one
@@ -163,19 +167,26 @@ function bone(x,y,px,dep,ct,red,tr,shp){ // tr: how much spongy bone the marrow 
   // the pixel to the other (dl is the half of that). A trabecula thinner than a pixel so fades into a paler, broader band instead of breaking into
   // dots or vanishing, where trabeculae crowd the bone is darker, and a patch of bone keeps its own share of bone, and so its colour, at every level.
   // Only when a pixel is as wide as the pattern itself does the share become the same everywhere (0.2 for each unit of k).
-  const k=tr===undefined?1:tr,n=trabN(x,y);let sh;
-  if(px<=7.5)sh=sstep(0.07*k,(0.07-mx(0.0012,0.0016*px))*k,n);   // (the edge of a trabecula is sharp at high power)
-  else{const w=0.064*k;let c=0;
-    if(n<w+0.0014*px){const h=px*0.5,dl=mx(0.006*k,0.48*hyp(trabA(x+h,y)-trabA(x-h,y),trabA(x,y+h)-trabA(x,y-h))),d2=dl*dl;   // (further than that from a trabecula, a pixel holds none of it)
-      c=(mn(n+dl,w)-mx(n-dl,-w))/(2*dl)*(1+1.75*d2+2.6*d2*d2);c=c<0?0:c>1?1:c;   // (the factor: the field has fewer values far from zero than near it)
-      c=mix(0.2*k,c,sstep(0.5,0.3,dl)*sstep(1100,600,px))}
+  // Along each trabecula runs a row of osteoblasts. Below 4 um per pixel its cells are drawn; above, it is a band too fine to hold cells, which
+  // takes the share ob of the pixel that it covers and the tone its cells average to (OBE, OBH; measured), so the bone does not lose it.
+  const k=tr===undefined?1:tr,n=trabN(x,y);let sh,c=0,ob=0;
+  if(px<=7.5){sh=c=sstep(0.07*k,(0.07-mx(0.0012,0.0016*px))*k,n);   // (the edge of a trabecula is sharp at high power)
+    if(px>=4){const dr=0.00036*px,a0=0.07*k;ob=(mn(n+dr,a0+0.008)-mx(n-dr,a0))/(2*dr);ob=ob<0?0:ob>1?1:ob}}
+  else{const w=0.064*k;
+    if(n<w+0.014+0.0014*px){const h=px*0.5,g=0.48*hyp(trabA(x+h,y)-trabA(x-h,y),trabA(x,y+h)-trabA(x,y-h)),dl=mx(0.006*k,g),d2=dl*dl,   // (further than that from a trabecula, a pixel holds none of it)
+        f=1+1.75*d2+2.6*d2*d2,far=sstep(0.5,0.3,dl)*sstep(1100,600,px),do_=mx(0.0027,g);   // (f: the field has fewer values far from zero than near it)
+      c=(mn(n+dl,w)-mx(n-dl,-w))*f/(2*dl);c=c<0?0:c>1?1:c;c=mix(0.2*k,c,far);
+      const a0=0.07*k;ob=(mx(0,mn(n+do_,a0+0.008)-mx(n-do_,a0))+mx(0,mn(n+do_,-a0)-mx(n-do_,-a0-0.008)))*f/(2*do_);ob=mix(0.025,ob>1-c?1-c:ob,far)}
     // Light adds, stain does not: a pixel half bone and half marrow lets through the mean of their light, which is more than a pixel of half their
     // stain would. The share of stain that gives that light, in green, where the two differ most (D: how much more of it bone absorbs than marrow):
-    const D=0.974-0.255*red-0.05*red*red;sh=c<=0?0:c>=1?1:-Math.log(1-c*(1-exp(-D)))/D}
+    const D=0.911-0.255*red-0.05*red*red;sh=c<=0?0:c>=1?1:-Math.log(1-c*(1-exp(-D)))/D}
   if(sh>=0.999){gLab='Trabecular bone';boneM(x,y,px);return}
   mwSh=shp||null;mwCt=ct;mwDc=(dep-ct)*1000;mwN=n;mwTh=0.07*k+(px<4?0.008:0);
-  if(sh>0.001){const e0=oE,h0=oH,r0=oR;marrow(x,y,px,red);const me=oE-e0,mh=oH-h0,mr=oR-r0,lab=gLab;oE=e0;oH=h0;oR=r0;boneM(x,y,px);
-    oE=e0+mix(me,oE-e0,sh);oH=h0+mix(mh,oH-h0,sh);oR=r0+mix(mr,oR-r0,sh);gLab=sh>0.5?'Trabecular bone':lab;return}
+  if(sh>0.001||ob>0.001){const e0=oE,h0=oH,r0=oR;marrow(x,y,px,red);let me=oE-e0,mh=oH-h0,mr=oR-r0,lab=gLab;
+    if(ob>0.001){const q=mn(1,ob/(1-c));me=mix(me,OBE,q);mh=mix(mh,OBH,q);mr*=1-q;if(q>0.5)lab='Osteoblasts'}
+    if(sh>0.001){oE=e0;oH=h0;oR=r0;boneM(x,y,px);oE=e0+mix(me,oE-e0,sh);oH=h0+mix(mh,oH-h0,sh);oR=r0+mix(mr,oR-r0,sh);gLab=sh>0.5?'Trabecular bone':lab}
+    else{oE=e0+me;oH=h0+mh;oR=r0+mr;gLab=lab}
+    return}
   if(n<0.07*k+0.008&&px<4){gLab='Osteoblasts';oE+=0.5;cellsN(x,y,px,8,0.7,2.3,1.9,0.3,56);return}
   marrow(x,y,px,red);
 }
