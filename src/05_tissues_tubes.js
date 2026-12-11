@@ -94,6 +94,7 @@ function glands(x,y,px,thr){
 // airway wall: distance outside the nearest C-shaped cartilage (s along the airway, zs below the mucosa)
 let rgQ=null;
 let arcD=1e9;   // in a tube with regions along it: mm along the wall to the nearest boundary between two regions
+let mcH=0,mcE=0;   // the far tone of the mucosa being drawn (a mucosa that keeps part of its surface plain from far off draws that part itself: see mucTongue)
 function submucosa(x,y,px){
   gLab='Submucosa';
   if(px<25){voro(x,y,520,0.9,158);const h=h2(vI,vJ,159),dx=vDx,dy=vDy,r=vF,vi=vI,vj=vJ;
@@ -226,7 +227,7 @@ function tube(x,y,px,d,o){
   if(gm<tmM&&g<tm+tsm*0.6){
     const c=cov?cov(sm,gm,x,y):gm<-vil?0:gm<0?0.45:1;   // (cov: a region's own account of how much of each level above its surface is tissue)
     if(px>=cut){gLab=c?ml||'Mucosa':'Lumen';if(!c&&ln)gOrg=ln;oH+=mH*c;oE+=mE*c;return}
-    muc(sm,jt<1&&gm<0&&o.vil?gm/mx(jt,0.04):gm,px,x,y,tmM);   // (villi shorten to nothing towards a junction)
+    mcH=mH;mcE=mE;muc(sm,jt<1&&gm<0&&o.vil?gm/mx(jt,0.04):gm,px,x,y,tmM);   // (villi shorten to nothing towards a junction)
     const w=det(px,cut*0.35,cut);if(w<1){oH=mix(mH*c,oH,w);oE=mix(mE*c,oE,w);oR*=w}
     return}
   if(g<tm+tsm){
