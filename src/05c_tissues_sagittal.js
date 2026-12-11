@@ -185,20 +185,37 @@ function tongue(x,y,px){
   tongueM(x,y,px);
   if(wv>0){oE=mix(oE,VEE,wv);oH=mix(oH,VEH,wv)}
 }
+// The body of the tongue: muscle in three directions, septa of connective tissue through it, fat cells in some of the septa, and lobules of
+// minor salivary glands among the muscle. Below 30 um per pixel each is drawn as it is. From 30 the septa and the glands are laid over the
+// muscle by the share of each pixel they cover (as light: lobMix), so a septum narrower than a pixel is a fainter line and not a broken one,
+// and nothing drops out at one pixel size. The fat cells are still drawn one by one to 48 um per pixel, as beads along the septa; from there
+// they too are a share of the pixel. From 300 um per pixel all three are too fine to see, and their shares of the whole tongue are in its tone.
+// (TGS, TGM, TGB, TGL: um per unit of each field near its threshold, measured. TGF: the half-width of the fat in a septum that gives the fat
+// cells' own share. TGC: the shares of septum, fat and glands in the whole; measured.)
+const TGS=1000,TGM=390,TGB=6100,TGL=670,TGF=0.045,TGC=[0.096,0.072,0.073];
 function tongueM(x,y,px){
-  if(px<30){fatSeed(x,y,10);if(abs(vnoise(fcX/520,fcY/520,472)-0.5)<0.045&&vnoise(fcX/200,fcY/200,473)>0.5){fatIn(x,y,px,'Adipose tissue',tongueT);return}} // fat in the septa: whole cells only, rounded, a few together
-  else if(px<80&&abs(vnoise(x/520,y/520,472)-0.5)<0.03&&vnoise(x/200,y/200,473)>0.5){gLab='Adipose tissue';fat(x,y,px);return}
-  tongueT(x,y,px);
+  if(px<48){voro(x,y,84,0.9,11);const cx=x-vDx,cy=y-vDy;   // fat in the septa: whole cells only (by where the cell's centre lies), rounded, a few together
+    if(abs(vnoise(cx/520,cy/520,472)-0.5)<0.045&&vnoise(cx/200,cy/200,473)>0.5)fatIn(x,y,px,'Adipose tissue',px<30?tongueT:tongueF);
+    else if(px<30)tongueT(x,y,px);else tongueF(x,y,px);
+    return}
+  tongueF(x,y,px);
 }
-function tongueT(x,y,px){ // the tongue's muscle, its septa and the glands among it
-  const w2=abs(vnoise(x/520,y/520,472)-0.5);
-  if(px<40){ // minor salivary glands among the muscle
-    if(px>=12){if(vnoise(x/3000,y/3000,475)>0.64&&glands(x,y,px,0.62))return}
-    else if(glandCell(x,y,0.62)&&vnoise(gaX/3000,gaY/3000,475)>0.64){glandDraw(x,y,px);return}}
-  if(w2<0.03&&px<80){gLab='Connective tissue septum';fibro(x,y,px,0.5,474);return}
-  const w=vnoise(x/1300,y/1300,471);
-  if(w<0.36)muscle(x,y,px,0,1);else if(w<0.68)muscle(x,y,px,1,0);else muscleX(x,y,px);
+function tongueF(x,y,px){ // from 30 um per pixel: septa and glands (and from 48 the fat) over the muscle, by their shares of the pixel
+  const e0=oE,h0=oH;tongueMu(x,y,px);let cs=TGC[0],cf=TGC[1],cg=TGC[2];
+  if(px<300){const d=abs(vnoise(x/520,y/520,472)-0.5)*TGS;
+    cs=line(d,0.03*TGS,px);cf=px<48?0:line(d,TGF*TGS,px)*aa((vnoise(x/200,y/200,473)-0.5)*TGM,px);
+    cg=aa((vnoise(x/3000,y/3000,475)-0.64)*TGB,px);if(cg>0)cg*=aa((glandF(x,y)-0.62)*TGL,px)}
+  if(cs>0){lobMix(cs,0.483,0.035,e0,h0);if(cs>0.5)gLab='Connective tissue septum'}
+  if(cg>0){lobMix(cg,0.42,0.3,e0,h0);if(cg>0.5)gLab='Seromucous glands'}
+  if(cf>0){lobMix(cf,FATE,FATH,e0,h0);if(cf>0.5)gLab='Adipose tissue'}
 }
+function tongueT(x,y,px){ // below 30 um per pixel: the glands among the muscle, the septa, the muscle
+  if(px<12){if(glandCell(x,y,0.62)&&vnoise(gaX/3000,gaY/3000,475)>0.64){glandDraw(x,y,px);return}}
+  else if(vnoise(x/3000,y/3000,475)>0.64&&glands(x,y,px,0.62))return;
+  if(abs(vnoise(x/520,y/520,472)-0.5)<0.03){gLab='Connective tissue septum';fibro(x,y,px,0.5,474);return}
+  tongueMu(x,y,px);
+}
+function tongueMu(x,y,px){const w=vnoise(x/1300,y/1300,471);if(w<0.36)muscle(x,y,px,0,1);else if(w<0.68)muscle(x,y,px,1,0);else muscleX(x,y,px)}
 function lobO(x,y){return 0.7+0.4*vnoise(x/300,y/300,498)+0.2*vnoise(x/105,y/105,503)} // irregular outline of a breast lobule, as a multiple of its nominal radius
 function breast(x,y,px){
   gOrg='Breast';
