@@ -180,7 +180,7 @@ function buildCoronal(){
     [-80,838,10,9,0],[-57,836,11,9.5,0.4],[-16,830,10,9,0],[16,834,11,9,0],[-44,862,10,8.5,0]];
   // pelvic organs that depend on sex (0 female, 1 male); four bowel loops give way to the uterus and adnexa
   tubeOrg('Uterus',mkShape(crSpline([[-8.5,829],[0,828],[8.5,829],[2,840],[0.9,848],[-0.9,848],[-2,840]],true,0.4),15.5,0.25,true),'gi',{muc:mucEndo,tm:3600,tsm:0,tmp:10500,tad:300,cut:30,mH:0.2,mE:0.23,lace:'Myometrium',sex:0});
-  both(s=>tubeOrg('Fallopian tube',ST(sgn([[20,821],[31,818],[40,826],[42,836]],s),1.1,3.5,true),'gi',{muc:mucTubal,tm:260,tsm:0,tmp:650,tad:200,fA:650,fP:700,cut:25,mH:0.14,mE:0.32,axial:true,sex:0}));
+  both(s=>tubeOrg('Fallopian tube',ST(sgn([[20,821],[31,818],[40,826],[42,836]],s),1.1,3.5,true),'gi',{muc:mucTubal,tm:260,tsm:0,tmp:650,tad:200,vil:1050,cov:mfCovT,cut:25,mH:0.14,mE:0.32,axial:true,sex:0}));
   add('Ovary',EL(-40,846,9.5,6.5,0.2,2),0,ovary,{cx:-40,cy:846,sg:-1,sex:0});add('Ovary',EL(42,844,9.5,6.5,-0.2,2),0,ovary,{cx:42,cy:844,sg:1,sex:0});
   add('Prostate',EL(0,906.5,17,10.5,0,2),0,prostate,{cx:0,cy:906.5,sex:1});
   S.scrot=mkShape(crSpline(mirrorHalf([[0,920],[9,921.5],[19,935],[24,956],[21,976],[11,986.5],[0,988.5]]),true,1),6,0.5,true);
@@ -206,10 +206,10 @@ function buildCoronal(){
   tubeOrg('Descending colon',ST([[126,690],[127,760],[125,815]],9.5,4.5,true,true),'gi',colon);
   tubeOrg('Sigmoid colon',EL(58,862,13,10,0.4,4.5,true),'gi',Object.assign({},colon,{axial:false}));
   tubeOrg('Urinary bladder',EL(0,880,16,11,0,7,true),'uro',{muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.05,mE:0.48,sero:false,lace:'Detrusor muscle'});
-  tubeOrg('Gallbladder',EL(-57,662,6.5,12.5,0.64,3,true),'gi',{muc:mucGB,tm:230,tsm:0,tmp:450,tad:350,fA:520,fP:640,cut:25,mH:0.2,mE:0.33});
+  tubeOrg('Gallbladder',EL(-57,662,6.5,12.5,0.64,3,true),'gi',{muc:mucGB,tm:230,tsm:0,tmp:450,tad:350,vil:820,cov:mfCovG,cut:25,mH:0.135,mE:0.322,lace:'Muscularis propria'});
   add('Liver',SP([[-134,574],[-100,561],[-52,552],[-6,553],[14,560],[24,571],[18,587],[5,606],[-30,629],[-70,661],[-105,691],[-128,701],[-137,672],[-139,622]],2),0,liver);
   // Ureters: from each renal pelvis down behind the bowel, over the iliac vessels, into the wall of the bladder.
-  const uP={muc:mucUro,tm:380,tsm:0,tmp:900,tad:300,fA:330,fP:1500,cut:20,mH:0.05,mE:0.48,sero:false,axial:true};
+  const uP={muc:mucUro,tm:380,tsm:0,tmp:900,tad:300,fA:330,fP:1500,cut:20,mH:0.05,mE:0.48,sero:false,axial:true,subName:'Lamina propria'};
   const urR=NEW(tubeOrg('Ureter',ST([[-66,763],[-60,774],[-54,792],[-46,815],[-35,838],[-25,858],[-15,871]],1.3,4,true),'uro',Object.assign({join:[kR.pel],seed:942},uP)));
   const urL=NEW(tubeOrg('Ureter',ST([[67,752],[61,763],[55,782],[47,808],[36,834],[25,858],[15,871]],1.3,4,true),'uro',Object.assign({join:[kL.pel],seed:943},uP)));
   // The great vessels and their branches. Arteries lie in front of veins except where the left renal vein crosses the aorta; the left common

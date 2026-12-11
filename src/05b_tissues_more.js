@@ -16,17 +16,6 @@ function mucEso(t,gm,px,x,y,tm){
   if(gm>tm-70){gLab='Muscularis mucosae';smusL(t,gm,px);return}
   gLab='Lamina propria';lamina(x,y,px);
 }
-function mucGB(t,gm,px,x,y,tm){
-  if(gm<0){gLab='Lumen';return}
-  if(gm<26){gLab='Tall columnar epithelium';colEpi(t,gm,26,px,5.8,0,5,0.5);if(gm<1.5)oE+=0.25;return}
-  gLab='Lamina propria';lamina(x,y,px);
-}
-function mucTubal(t,gm,px,x,y,tm){
-  if(gm<-5){gLab='Tubal lumen';return}
-  if(gm<0){gLab='Cilia';oE+=(px<3?0.18:0.1)*sstep(-5,-3.5,gm);return}
-  if(gm<22){gLab='Ciliated columnar epithelium';colEpi(t,gm,22,px,6,0,3,0.55);return}
-  gLab='Lamina propria';lamina(x,y,px);
-}
 function mucEndo(t,gm,px,x,y,tm){ // proliferative-phase endometrium
   if(gm<0){gLab='Uterine cavity';return}
   t+=500*vnoise(x/900,y/900,360);

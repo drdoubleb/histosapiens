@@ -157,7 +157,7 @@ body.bare #title{left:270px}
 
 <script>
 function HistoEngine(){'use strict';
-const $N=new Float64Array(144);
+const $N=new Float64Array(151);
 // ===== core: math, hashing, noise, Voronoi, stain accumulators =====
 const PI=Math.PI,TAU=PI*2,abs=Math.abs,sqrt=Math.sqrt,floor=Math.floor,sin=Math.sin,cos=Math.cos,atan2=Math.atan2,exp=Math.exp;
 function mn(a,b){return a<b?a:b}
@@ -1949,7 +1949,7 @@ function mrgFoot(o,J,R,X,Y){const e=0.02;
 function tube(x,y,px,d,o){
   $N[99]=1;$N[71]=1;$N[81]=0.5;
   let g=d*1000,jt=1;   // jt: 1 away from any junction with another tube, falling to 0 on the line where the two walls meet
-  let tm=o.tm,tsm=o.tsm,tmp=o.tmp,tad=o.tad,fA=o.fA,muc=o.muc,cut=o.cut,mH=o.mH,mE=o.mE,vil=o.vil,lace=o.lace,nm=o.name,sub=o.sub,wf=null,rg=o.kind==='resp',gl=rg,cr=null,ck=1,fm=1,cov=null,ln=null,ml=null;   // (ln: a region's name for the lumen it faces, if not its own; ml: its name for its mucosa seen from far off)   // (rg: cartilage rings in the wall; gl: glands; cr: crypts, and how far they are developed here; fm: how many times closer its folds lie)
+  let tm=o.tm,tsm=o.tsm,tmp=o.tmp,tad=o.tad,fA=o.fA,muc=o.muc,cut=o.cut,mH=o.mH,mE=o.mE,vil=o.vil,lace=o.lace,nm=o.name,sub=o.sub,wf=null,rg=o.kind==='resp',gl=rg,cr=null,ck=1,fm=1,cov=o.cov||null,ln=null,ml=null;   // (ln: a region's name for the lumen it faces, if not its own; ml: its name for its mucosa seen from far off)   // (rg: cartilage rings in the wall; gl: glands; cr: crypts, and how far they are developed here; fm: how many times closer its folds lie)
   if(o.reg){const r=o.reg(x/1000,y/1000);tm=r.tm;tsm=r.tsm;tmp=r.tmp;tad=r.tad;fA=r.fA||0;muc=r.muc;cut=r.cut||30;mH=r.mH;mE=r.mE;vil=r.vil||0;lace=r.lace;nm=r.name;sub=r.sub;wf=r.wf;if(r.gl)gl=true;cr=r.crypt;fm=r.fM||1;cov=r.cov;ln=r.lumName;ml=r.mucName;
     if(o.lumN&&g<-1200){const n=o.lumN(x/1000,y/1000);if(n)nm=n}
     if(o.regMix){const w=o.regMix(x/1000,y/1000,r);if(w>0){const q=rgQ;tm=mix(tm,q.tm,w);tsm=mix(tsm,q.tsm,w);tmp=mix(tmp,q.tmp,w);tad=mix(tad,q.tad,w);fA=mix(fA,q.fA||0,w);if(!r.fM&&q.fM)fm=q.fM}}} // wall and folds ease from one region into the next
@@ -1990,11 +1990,11 @@ function tube(x,y,px,d,o){
     fAd=fA*jd;fA*=jt;vil*=jt}
   const tot=tm+tsm+tmp+tad;
   if(g>tot||o.taper&&tot<80)return false;   // (where a tapering wall has thinned to nothing, the lumen belongs to whatever it opens into)
-  if(o.open&&g>0&&$N[143]>-4.5){ // An opening on the skin. Depth is reckoned from whichever is nearer, the lumen or the outside, through a rounded corner:
+  if(o.open&&g>0&&$N[150]>-4.5){ // An opening on the skin. Depth is reckoned from whichever is nearer, the lumen or the outside, through a rounded corner:
     // so the lining turns out round a lip, the skin turns in to meet it, and the wall's own layers follow the lip under both.
     // Outside the lip the skin is the body's own; for a millimetre or two inside it the canal is lined by skin as well, which then gives way to the
     // canal's own mucosa, thin at first.
-    const dS=-$N[143]*1000,k=700,h=c01(0.5+0.5*(dS-g)/k),dep=mix(dS,g,h)-k*h*(1-h);
+    const dS=-$N[150]*1000,k=700,h=c01(0.5+0.5*(dS-g)/k),dep=mix(dS,g,h)-k*h*(1-h);
     if(dep<0){gOrg=nm;gLab='Lumen';return}
     if(dep<1300){
       if(dS<g){PL[gPl].wall(x,y,px,-dep/1000);return}
@@ -2031,7 +2031,7 @@ function tube(x,y,px,d,o){
         if($N[90]<g+120){const dp=det(px,60,170),q=sstep(110,430,g);let h=mx(0,1-abs(g-$N[90])/90);gH=mn(g,$N[90])-h*h*22;tmM=tm*mix(1,0.62,q);
           if(dp>0){const dd=$N[90]+cyR*(1-dp);h=mx(0,1-abs(g-dd)/90);gm=mn(g,dd)-h*h*22;if(dd<g)sm=$N[91];$N[99]*=mix(1,0.5,q)}}}}}
   if(gm<tmM&&g<tm+tsm*0.6){
-    const c=cov?cov(sm,gm):gm<-vil?0:gm<0?0.45:1;   // (cov: a region's own account of how much of each level above its surface is tissue)
+    const c=cov?cov(sm,gm,x,y):gm<-vil?0:gm<0?0.45:1;   // (cov: a region's own account of how much of each level above its surface is tissue)
     if(px>=cut){gLab=c?ml||'Mucosa':'Lumen';if(!c&&ln)gOrg=ln;$N[4]+=mH*c;$N[5]+=mE*c;return}
     muc(sm,jt<1&&gm<0&&o.vil?gm/mx(jt,0.04):gm,px,x,y,tmM);   // (villi shorten to nothing towards a junction)
     const w=det(px,cut*0.35,cut);if(w<1){$N[4]=mix(mH*c,$N[4],w);$N[5]=mix(mE*c,$N[5],w);$N[6]*=w}
@@ -2043,7 +2043,8 @@ function tube(x,y,px,d,o){
       gLab='Submucosa';fibro(x,y,px,0.45+0.05*sstep(0,200,zs)*sstep(tsm,tsm-200,zs),162);return}
     tbO=o;$N[85]=fA;$N[86]=fm;$N[87]=tm;$N[88]=tm+tsm;
     if(sub&&px<600&&sub(x,y,px,tbCr?gH-tmM:g-tm,tsm))return;   // (a hook may use its depth in the layer and the layer's thickness; where there are crypts, its depth below their lining)
-    submucosa(x,y,px);return}
+    submucosa(x,y,px);if(o.subName)gLab=gLab==='Submucosa'?o.subName:gLab==='Submucosal arteriole'?'Arteriole':'Venule';   // (o.subName: a tube with no submucosa, whose folds are filled by its lamina propria)
+    return}
   if(g<tm+tsm+tmp){gLab='Muscularis propria';
     const gg=g-tm-tsm,mid=tmp*0.55;
     if(wf){wf(x,y,px,gg,tmp);return}
@@ -2185,17 +2186,6 @@ function mucEso(t,gm,px,x,y,tm){
   if(gm<0){gLab='Lumen';return}
   if(squamous(t,gm,px))return;
   if(gm>tm-70){gLab='Muscularis mucosae';smusL(t,gm,px);return}
-  gLab='Lamina propria';lamina(x,y,px);
-}
-function mucGB(t,gm,px,x,y,tm){
-  if(gm<0){gLab='Lumen';return}
-  if(gm<26){gLab='Tall columnar epithelium';colEpi(t,gm,26,px,5.8,0,5,0.5);if(gm<1.5)$N[5]+=0.25;return}
-  gLab='Lamina propria';lamina(x,y,px);
-}
-function mucTubal(t,gm,px,x,y,tm){
-  if(gm<-5){gLab='Tubal lumen';return}
-  if(gm<0){gLab='Cilia';$N[5]+=(px<3?0.18:0.1)*sstep(-5,-3.5,gm);return}
-  if(gm<22){gLab='Ciliated columnar epithelium';colEpi(t,gm,22,px,6,0,3,0.55);return}
   gLab='Lamina propria';lamina(x,y,px);
 }
 function mucEndo(t,gm,px,x,y,tm){ // proliferative-phase endometrium
@@ -3068,7 +3058,7 @@ function earCanal(x,y,px,d,o){ // lined by skin: thin and bound to the bone in i
   const X=o.s*x/1000,Y=y/1000;if(drumSide(o,X,Y)<0.04)return false;   // (beyond the drum is the tympanic cavity)
   const g=d*1000;gOrg='External acoustic meatus';
   if(g<0){gLab='Lumen';$N[7]+=0.0035;$N[4]+=0.008;return}   // (open to the air: the tint of the bare glass outside, so no line shows at its mouth)
-  if(g>-$N[143]*1000||g>mix(280,1700,sstep(60,66,X)))return false;   // (nearer the outer surface than the canal: the skin there is the body's own, and the two meet at the lip)
+  if(g>-$N[150]*1000||g>mix(280,1700,sstep(60,66,X)))return false;   // (nearer the outer surface than the canal: the skin there is the body's own, and the two meet at the lip)
   if(X>62&&g>300&&px<30){ // ceruminous glands in the dermis of the outer part: coils of wide tubules, each coil whole and clear of the epidermis and the cartilage
     voro(x,y,820,0.8,681);const cx=x-$N[10],cy=y-$N[11],cr=190,gc=sdf(o.sh,cx/1000,cy/1000)*1000;
     if(h2(vI,vJ,682)<0.7&&$N[9]<cr&&o.s*cx/1000>62.5&&gc>330+cr&&gc<mix(280,1700,sstep(60,66,o.s*cx/1000))-cr-30){gLab='Ceruminous gland';voroB(x,y,54,0.8,683);const b=$N[12];
@@ -3637,17 +3627,109 @@ function cribriform(x,y,px,d,o){
   bone(x,y,px,dep/1000,9,0);if(gLab==='Cortical bone')gLab='Cribriform plate';
 }
 
+// ===== branching mucosal folds: the gallbladder and the fallopian tube =====
+// Their mucosa is thrown into tall folds that branch. Here a fold is a tapering capsule standing on the surface and leaning a little; it carries
+// branches, capsules that leave its sides, and a branch may carry one of its own. All are joined through fillets into one outline. t is distance
+// along the surface (um), gm depth below it (negative above it, in the lumen). mfField gives $N[139], um inside the tissue (negative in the lumen), and
+// $N[140], um along the outline of whichever part the point belongs to, by which the epithelium's cells are told off: across a fillet that count
+// changes, so a cell or two there may be narrower than the rest.
+const MFG={P:300,kr:3,pp:0.95,A0:170,A1:640,R1:92,R2:44,rv:0.75,rm:40,lean:0.45,nb:2,pb:0.65,sub:0.3,seed:751,top:800};      // gallbladder
+const MFT={P:250,kr:4,pp:0.97,A0:330,A1:1000,R1:54,R2:33,rv:0.45,rm:31,lean:0.5,nb:4,pb:0.85,sub:0.7,seed:761,top:1040};   // fallopian tube
+$N[139]=0;$N[140]=0;$N[141]=0;$N[142]=0;const mfP=new Float64Array(48);   // $N[141]: how far inside the part it belongs to most. mfP: for each part near the point ($N[142] of them, the flat surface first), how far inside it and its inward normal in (t,h)
+function mfCap(u,v,r1,r2,L,qo,C,S){ // a tapering capsule from a circle of radius r1 at the origin to one of r2 at height L, in a frame turned by the angle whose cosine and sine are C,S. Joins it to the outline so far; if the point belongs to it more than to any part before, takes its count along the outline (from its tip, with qo added)
+  const au=abs(u),b=(r1-r2)/L,a=sqrt(1-b*b),k=v*a-au*b;let d,nu,nv;
+  if(k<0){const r=hyp(au,v)+1e-9;d=r1-r;nu=-au/r;nv=-v/r}else if(k>a*L){const r=hyp(au,v-L)+1e-9;d=r2-r;nu=-au/r;nv=(L-v)/r}else{d=r1-(au*a+v*b);nu=-a;nv=-b}
+  if(d<=-60)return;
+  if(u<0)nu=-nu;
+  if($N[142]<16){const o=3*$N[142]++;mfP[o]=d;mfP[o+1]=C*nu+S*nv;mfP[o+2]=C*nv-S*nu}
+  if(d>$N[141]){$N[141]=d;const s=k>a*L?r2*atan2(au,v-L):r2*atan2(a,b)+a*L-(k<0?0:k);$N[140]=(u<0?-s:s)+qo}
+  $N[139]=sMax($N[139],d,28);
+}
+// The measures of each fold and its branches are worked out once and kept (sixteen folds at a time) while the samples stay near it.
+const mfC=new Float64Array(16*80);
+function mfFold(k,M,gr){ // where the measures of fold k are kept, or -1 if that place of the lattice holds none
+  const o=(k&15)*80,sd=M.seed;
+  if(mfC[o]===k&&mfC[o+1]===sd&&mfC[o+13]===gr)return mfC[o+2]>0?o:-1;
+  mfC[o]=k;mfC[o+1]=sd;mfC[o+13]=gr;mfC[o+2]=0;
+  if(h2(k,0,sd)>M.pp)return -1;
+  const hA=h2(k,1,sd),al=2*M.lean*(h2(k,3,sd)-0.5),r1=M.R1*(0.8+0.4*h2(k,4,sd)),r2=mx(M.rm,M.R2*(1+M.rv*2*h2(k,5,sd))*(0.7+0.3*gr)),lim=M.top-30+0.6*r1;   // (lim: how high above its own foot anything of this fold may reach)
+  const A=mn((M.A0+(M.A1-M.A0)*hA*hA)*gr,(lim-r2)/cos(al));if(A<70)return -1;
+  mfC[o+2]=A;mfC[o+3]=(k+0.5+0.6*(h2(k,2,sd)-0.5))*M.P;mfC[o+4]=cos(al);mfC[o+5]=sin(al);mfC[o+6]=r1;mfC[o+7]=r2;mfC[o+8]=A*(abs(al)+0.62)+130;   // (the last: how far along the surface it can reach)
+  for(let j=0;j<4;j++){const q=o+16+j*16,m=k*8+j;mfC[q]=0;
+    if(j>=M.nb||h2(m,6,sd)>M.pb)continue;
+    const be=(h2(m,8,sd)<0.5?-1:1)*(0.7+0.55*h2(m,9,sd)),va=A*(0.24+0.58*h2(m,7,sd)),rt=mx(M.rm,r2*0.82),cz=cos(al+be);
+    let B=A*(0.2+0.36*h2(m,10,sd));if(cz>0.05)B=mn(B,(lim-rt-va*cos(al))/cz);if(B<60)continue;   // (a branch is shortened rather than let rise past that level)
+    mfC[q]=B;mfC[q+1]=va;mfC[q+2]=cos(be);mfC[q+3]=sin(be);mfC[q+4]=mx(M.rm,r2*0.92);mfC[q+5]=rt;mfC[q+6]=0;
+    if(M.sub>0&&h2(m,11,sd)<M.sub&&B>150){const bs=(be<0?1:-1)*(0.75+0.4*h2(m,12,sd)),cy=cos(al+be+bs);let S=0.5*B;if(cy>0.05)S=mn(S,(lim-M.rm-va*cos(al)-0.55*B*cz)/cy);
+      if(S>40){mfC[q+6]=S;mfC[q+7]=cos(bs);mfC[q+8]=sin(bs)}}}
+  return o}
+function mfField(t,gm,M,gr){ // gr: how tall the folds stand here, 0 to 1
+  $N[139]=gm;$N[140]=t;$N[141]=gm;$N[142]=1;mfP[0]=gm;mfP[1]=0;mfP[2]=-1;
+  const h=-gm;if(h<-150||gr<0.05||h>M.top+10)return;
+  const k0=floor(t/M.P);
+  for(let k=k0-M.kr;k<=k0+M.kr;k++){const o=mfFold(k,M,gr);if(o<0)continue;
+    const A=mfC[o+2],dx=t-mfC[o+3];if(abs(dx)>mfC[o+8]||h>1.05*A+60)continue;   // (out of this fold's reach)
+    const r1=mfC[o+6],dy=h+0.6*r1,ca=mfC[o+4],sa=mfC[o+5],u=dx*ca-dy*sa,v=dx*sa+dy*ca;
+    mfCap(u,v,r1,mfC[o+7],A,k*977.3,ca,sa);
+    for(let j=0;j<M.nb;j++){const q=o+16+j*16,B=mfC[q];if(B<=0)continue;
+      const dv=v-mfC[q+1],rb=mfC[q+4],rr=1.05*B+rb+70;if(u*u+dv*dv>rr*rr)continue;
+      const cb=mfC[q+2],sb=mfC[q+3],ub=u*cb-dv*sb,vb=u*sb+dv*cb,c1=ca*cb-sa*sb,s1=sa*cb+ca*sb;
+      mfCap(ub,vb,rb,mfC[q+5],B,(k*8+j)*613.7+311,c1,s1);
+      const S=mfC[q+6];if(S>0){const cs=mfC[q+7],ss=mfC[q+8],dw=vb-0.55*B;mfCap(ub*cs-dw*ss,ub*ss+dw*cs,M.rm,M.rm,S,(k*8+j)*389.1+733,c1*cs-s1*ss,s1*cs+c1*ss)}}}
+  // Inside one part and close to the outline of another, the nearest piece of outline may itself lie buried in the other part, and then it is no surface:
+  // without allowing for that, a thin overlap of two parts would be drawn as a seam of epithelium through the lamina propria. So each outline near the
+  // point is taken as a straight line there, and the distance found to the nearest stretch of any of them that no other part covers.
+  if($N[141]>0&&$N[141]<30&&$N[142]>1){let D=1e3;
+    for(let i=0;i<$N[142];i++){const di=mfP[3*i];if(di<=0||di>=30)continue;
+      const ax=mfP[3*i+1],ay=mfP[3*i+2];let sL=-1e9,sR=1e9;   // (the stretch of this outline left bare, in um along it from the point of it nearest)
+      for(let j=0;j<$N[142];j++){if(j===i)continue;const bx=mfP[3*j+1],by=mfP[3*j+2],g=mfP[3*j]-di*(ax*bx+ay*by),m=ax*by-ay*bx;
+        if(m>1e-3){const q=-g/m;if(q<sR)sR=q}else if(m<-1e-3){const q=-g/m;if(q>sL)sL=q}else if(g>0){sL=1e9;break}}
+      if(sL>=sR)continue;
+      const E=sL<0&&sR>0?di:hyp(di,sL>=0?sL:sR);if(E<D)D=E}
+    if(D>$N[141])$N[139]+=D-$N[141]}
+  if(h>M.top-120)$N[139]=sMin($N[139],M.top-h,40);   // (nothing stands higher than the tube's code looks: a tip that would is rounded off under that level)
+}
+function mfCovG(t,gm){if(gm>=0)return 1;const u=(650+gm)/500;return u>=1?0.62:u>0?0.62*u*sqrt(u):0}   // from far off: how much of each level above the surface the folds fill (measured from the folds)
+function mucGB(t,gm,px,x,y,tm){
+  mfField(t,gm,MFG,1);
+  if($N[139]<0){gLab='Lumen';return}
+  if($N[139]<26){gLab='Tall columnar epithelium';colEpi($N[140],$N[139],26,px,5.8,0,5,0.5);if($N[139]<1.5)$N[5]+=0.25;return}
+  gLab='Lamina propria';lamina(x,y,px);
+}
+function mfGrowT(x,y){ // the folds of the tube: low in the isthmus, by the uterus, and tall in the ampulla; low again round its blind end, where distance along the wall turns too fast to carry them
+  return (0.32+0.68*sstep(23000,31000,abs(x)))*(0.3+0.7*sstep(1500,3200,hyp(abs(x)-42000,y-836000)))}
+// In the ampulla, pieces of fold cut across lie free in the middle of the lumen: ovals of the same tissue, each whole and clear of the folds.
+$N[143]=1e9;$N[144]=1e9;$N[145]=0;
+function mfIsle(t,gm,gr){ // sets $N[139] and $N[140] for such a piece, if the point is in or beside one
+  const h=-gm;if(h<430||gr<0.75)return;
+  voro(t,h,190,0.8,771);
+  if(vI!==$N[143]||vJ!==$N[144]){$N[143]=vI;$N[144]=vJ;$N[145]=0;   // (judged once for each cell of the lattice)
+    if(h2(vI,vJ,772)<0.62){const A=mn(48+40*h2(vI,vJ,773),cellInr(vI,vJ,190,0.8,771)-6),hc=h-$N[11];   // (no larger than its own cell of the lattice, which would cut it)
+      if(A>36&&hc-A>520&&hc+A<1010){const dx=$N[10],dy=$N[11],f0=$N[139],q0=$N[140],b0=$N[141];mfField(t-dx,-hc,MFT,gr);if($N[139]<-(A+16))$N[145]=A;$N[139]=f0;$N[140]=q0;$N[141]=b0;voro(t,h,190,0.8,771)}}}
+  if($N[145]<=0)return;
+  const A=$N[145],B=mx(33,A*(0.55+0.3*h2(vI,vJ,774))),ph=PI*h2(vI,vJ,775),c=cos(ph),s=sin(ph),u=$N[10]*c+$N[11]*s,v=$N[11]*c-$N[10]*s,q=hyp(u/A,v/B),d=(1-q)*B;
+  if(d>$N[139]){$N[139]=d;$N[140]=atan2(v/B,u/A)*0.5*(A+B)+vI*311.7+vJ*173.3}}
+const MFCA=[0.65,0.45,0.52,0.59,0.65,0.67,0.65,0.59,0.52,0.45,0.4,0.35,0.335,0.32,0.29,0.21,0.2,0.21,0.16,0.055,0.01,0,0],MFCI=[0.65,0.45,0.43,0.28,0.17,0.08,0.02,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];   // the same for the tube, level by level 50 um apart: in the ampulla and in the isthmus
+function mfCovT(t,gm,x,y){if(gm>=0)return 1;const q=-gm/50,i=floor(q);if(i>=21)return 0;const f=q-i,w=(mfGrowT(x,y)-0.32)/0.68;return mix(mix(MFCI[i],MFCI[i+1],f),mix(MFCA[i],MFCA[i+1],f),w<0?0:w)}
+function mucTubal(t,gm,px,x,y,tm){
+  const gr=mfGrowT(x,y);mfField(t,gm,MFT,gr);mfIsle(t,gm,gr);
+  if($N[139]<-5){gLab='Lumen';return}
+  if($N[139]<0){gLab='Cilia';$N[5]+=(px<3?0.18:0.1)*sstep(-5,-3.5,$N[139]);return}
+  if($N[139]<22){gLab='Ciliated columnar epithelium';colEpi($N[140],$N[139],22,px,6,0,3,0.55);return}
+  gLab='Lamina propria';lamina(x,y,px);
+}
+
 // ===== anatomy: a coronal whole-mount, all coordinates in mm (x: midline 0, viewer's left negative; y: vertex 0, soles 1753) =====
-const S={},PL=[];let ORG=[];$N[139]=0;
+const S={},PL=[];let ORG=[];$N[146]=0;
 function SP(pts,band,arc,h){return mkShape(crSpline(pts,true,1.2),band,h,arc)}
 function EL(cx,cy,rx,ry,rot,band,arc){return mkShape(ellP(cx,cy,rx,ry,rot),band,0,arc)}
 function ST(pts,R,band,arc,fine){return mkShape(strokeP(pts,R,0,fine),band,0,arc)}
 function add(name,sh,ext,fn,extra){const o=Object.assign({name,sh,ext,fn},extra||{});ORG.push(o);return o}
 // Tube organs take the seed of their patterns from their place in the list, so an organ added later in the project is passed through NEW(),
 // which keeps every older organ's seed, and with it its exact appearance, as it was.
-function NEW(o){$N[139]++;return o}
+function NEW(o){$N[146]++;return o}
 function tubeOrg(name,sh,kind,p){
-  const L=sh.L*1000,o=Object.assign({name,sh,fn:tube,kind,seed:300+ORG.length-$N[139],vil:0,fA:0,fP:1,fN:2,axial:false,sero:true,tsm:400,tmp:700,tad:150},p);
+  const L=sh.L*1000,o=Object.assign({name,sh,fn:tube,kind,seed:300+ORG.length-$N[146],vil:0,fA:0,fP:1,fN:2,axial:false,sero:true,tsm:400,tmp:700,tad:150},p);
   if(o.fA){o.fN=Math.max(2,2*Math.round(L/o.fP/2));o.fP=L/o.fN}
   o.cP=L/Math.max(1,Math.round(L/3800));
   if(o.ext===undefined)o.ext=(o.tm+o.tsm+o.tmp+o.tad)/1000;
@@ -3655,7 +3737,7 @@ function tubeOrg(name,sh,kind,p){
   ORG.push(o);return o;
 }
 function buildCoronal(){
-  ORG=[];$N[139]=0;
+  ORG=[];$N[146]=0;
   const half=[[0,0],[38,5],[65,32],[77,78],[76,122],[70,158],[62,190],[54,212],[51,238],[53,266],
     [80,286],[135,296],[190,308],[226,336],[241,392],[249,470],[251,560],[262,640],[274,720],[280,790],
     [292,832],[300,884],[298,936],[284,968],[262,972],[244,940],[236,880],[232,802],
@@ -3788,7 +3870,7 @@ function buildCoronal(){
     add('Femur',fm,0,kb(fm,5,0.3,875,1265,true));NEW(add('Femur',fc,0,kb(fc,5,0.3,875,1265,true)));
     add('Tibia',tb,0,kb(tb,4.5,0.1,1269,1639,false));NEW(add('Tibia',tp,0,kb(tp,4.5,0.1,1269,1639,false)));
     BL('Fibula',ST(sgn([[131,1304],[124,1450],[113,1612]],s),[6,5.5,7],4),2,0,1298,1619);   // (after the tibia as it always was, and before the joint, whose lateral ligament ends on its head)
-    $N[139]--;   // (the lens of cartilage that stood for the joint is gone)
+    $N[146]--;   // (the lens of cartilage that stood for the joint is gone)
     NEW(add('Knee joint',SP(sgn([[60,1234],[99.5,1232],[139,1234],[141.5,1263],[139,1302],[104,1305],[76,1318],[60,1316],[57.5,1272]],s),3),0,kneeJoint,{K}))});
   both(s=>B('Tarsal bones',EL(s*94,1672,22,26,0,3),1,0));
 
@@ -3819,7 +3901,7 @@ function buildCoronal(){
     [-80,838,10,9,0],[-57,836,11,9.5,0.4],[-16,830,10,9,0],[16,834,11,9,0],[-44,862,10,8.5,0]];
   // pelvic organs that depend on sex (0 female, 1 male); four bowel loops give way to the uterus and adnexa
   tubeOrg('Uterus',mkShape(crSpline([[-8.5,829],[0,828],[8.5,829],[2,840],[0.9,848],[-0.9,848],[-2,840]],true,0.4),15.5,0.25,true),'gi',{muc:mucEndo,tm:3600,tsm:0,tmp:10500,tad:300,cut:30,mH:0.2,mE:0.23,lace:'Myometrium',sex:0});
-  both(s=>tubeOrg('Fallopian tube',ST(sgn([[20,821],[31,818],[40,826],[42,836]],s),1.1,3.5,true),'gi',{muc:mucTubal,tm:260,tsm:0,tmp:650,tad:200,fA:650,fP:700,cut:25,mH:0.14,mE:0.32,axial:true,sex:0}));
+  both(s=>tubeOrg('Fallopian tube',ST(sgn([[20,821],[31,818],[40,826],[42,836]],s),1.1,3.5,true),'gi',{muc:mucTubal,tm:260,tsm:0,tmp:650,tad:200,vil:1050,cov:mfCovT,cut:25,mH:0.14,mE:0.32,axial:true,sex:0}));
   add('Ovary',EL(-40,846,9.5,6.5,0.2,2),0,ovary,{cx:-40,cy:846,sg:-1,sex:0});add('Ovary',EL(42,844,9.5,6.5,-0.2,2),0,ovary,{cx:42,cy:844,sg:1,sex:0});
   add('Prostate',EL(0,906.5,17,10.5,0,2),0,prostate,{cx:0,cy:906.5,sex:1});
   S.scrot=mkShape(crSpline(mirrorHalf([[0,920],[9,921.5],[19,935],[24,956],[21,976],[11,986.5],[0,988.5]]),true,1),6,0.5,true);
@@ -3845,10 +3927,10 @@ function buildCoronal(){
   tubeOrg('Descending colon',ST([[126,690],[127,760],[125,815]],9.5,4.5,true,true),'gi',colon);
   tubeOrg('Sigmoid colon',EL(58,862,13,10,0.4,4.5,true),'gi',Object.assign({},colon,{axial:false}));
   tubeOrg('Urinary bladder',EL(0,880,16,11,0,7,true),'uro',{muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.05,mE:0.48,sero:false,lace:'Detrusor muscle'});
-  tubeOrg('Gallbladder',EL(-57,662,6.5,12.5,0.64,3,true),'gi',{muc:mucGB,tm:230,tsm:0,tmp:450,tad:350,fA:520,fP:640,cut:25,mH:0.2,mE:0.33});
+  tubeOrg('Gallbladder',EL(-57,662,6.5,12.5,0.64,3,true),'gi',{muc:mucGB,tm:230,tsm:0,tmp:450,tad:350,vil:820,cov:mfCovG,cut:25,mH:0.135,mE:0.322,lace:'Muscularis propria'});
   add('Liver',SP([[-134,574],[-100,561],[-52,552],[-6,553],[14,560],[24,571],[18,587],[5,606],[-30,629],[-70,661],[-105,691],[-128,701],[-137,672],[-139,622]],2),0,liver);
   // Ureters: from each renal pelvis down behind the bowel, over the iliac vessels, into the wall of the bladder.
-  const uP={muc:mucUro,tm:380,tsm:0,tmp:900,tad:300,fA:330,fP:1500,cut:20,mH:0.05,mE:0.48,sero:false,axial:true};
+  const uP={muc:mucUro,tm:380,tsm:0,tmp:900,tad:300,fA:330,fP:1500,cut:20,mH:0.05,mE:0.48,sero:false,axial:true,subName:'Lamina propria'};
   const urR=NEW(tubeOrg('Ureter',ST([[-66,763],[-60,774],[-54,792],[-46,815],[-35,838],[-25,858],[-15,871]],1.3,4,true),'uro',Object.assign({join:[kR.pel],seed:942},uP)));
   const urL=NEW(tubeOrg('Ureter',ST([[67,752],[61,763],[55,782],[47,808],[36,834],[25,858],[15,871]],1.3,4,true),'uro',Object.assign({join:[kL.pel],seed:943},uP)));
   // The great vessels and their branches. Arteries lie in front of veins except where the left renal vein crosses the aorta; the left common
@@ -4039,7 +4121,7 @@ function spineTable(L){
   return {v,idx,c1:C1H,cs0:v[v.length-1].s0,at:ss=>v[idx[Math.max(0,Math.min(idx.length-1,(ss*2)|0))]]};
 }
 function buildSagittal(){
-  ORG=[];$N[139]=0;
+  ORG=[];$N[146]=0;
   const body=mkShape(crSpline([[5,0],[-25,4],[-55,18],[-78,40],[-91,68],[-96,92],[-92,108],[-104,128],[-116,145],[-108,153],[-98,155],
     [-102,165],[-98,173.5],[-100,182],[-93,192],[-94.5,205],[-86.5,219.5],[-72,222.5],[-60,223.5],[-54.5,229],[-52,239],[-50.3,250],[-49,262],[-48,290],[-50,312],
     [-62,335],[-80,385],[-88,440],[-90,500],[-93,560],[-98,640],[-100,700],[-98,780],[-92,840],[-90,880],
@@ -4161,7 +4243,7 @@ function buildSagittal(){
   gut.mrg=[air];air.mrg=[gut];gut.join=[airS];air.join=[gut.sh];gut.mrgR=air.mrgR=0;gut.mrgW=air.mrgW=0;gut.mrgB=air.mrgB=[-36000,180000,-8000,261000];
   // The turbinates stand in the nasal cavity, which is part of the lumen above: they go first, to be drawn in it.
   for(const g of [add('Inferior turbinate',EL(-67,142.5,15,2.4,0.03,2.5,true),0,turbinate),add('Middle turbinate',EL(-62,136.3,12,2,0.05,2.5,true),0,turbinate)]){ORG.splice(ORG.indexOf(g),1);ORG.unshift(g)}
-  $N[139]--;   // (the nasal cavity used to be a tube of its own here: keep the seeds of the tubes that follow as they were)
+  $N[146]--;   // (the nasal cavity used to be a tube of its own here: keep the seeds of the tubes that follow as they were)
   add('Frontal sinus',EL(-85,93,2.4,6.5,0.1,1),0.25,airSinus);
   NEW(add('Sphenoid sinus',EL(-21,118.5,6,3.4,0.1,1),0.25,airSinus));
 
@@ -4200,7 +4282,7 @@ function buildSagittal(){
   // Midline structures. Under the corpus callosum the septum pellucidum, seen flat, down to the fornix, which arches back over the thalamus and forward and
   // down in front of it to the mammillary body. Below the thalamus the hypothalamus, with the optic chiasm in front and the infundibulum beneath; behind
   // it the pineal gland and the posterior commissure. The aqueduct runs down through the midbrain to the tent of the fourth ventricle.
-  $N[139]--;   // (one organ that used to stand here, a slit of lateral ventricle, is gone: keep the seeds of the tubes that follow as they were)
+  $N[146]--;   // (one organ that used to stand here, a slit of lateral ventricle, is gone: keep the seeds of the tubes that follow as they were)
   const wmS=n=>(x,y,px)=>{whiteM(x,y,px);gLab=n},gmS=n=>(x,y,px)=>{cortexG(x,y,px,1200);if(gLab==='Cerebral cortex')gLab=n;else if(gLab==='Pyramidal neuron')gLab='Neuron'};
   add('Corpus callosum',ST([[-28,74],[-38,67],[-36,55],[-20,47],[4,44],[24,48],[34,58]],[2.2,3.2,3.5,3,3,3.5,5],2),0,(x,y,px)=>{whiteM(x,y,px);$N[5]+=0.2*(1+0.3*(vnoise(x/60,y/7,582)-0.5)*det(px,2,14));if(gLab==='White matter')gLab='Commissural fibres'});
   NEW(add('Fornix',ST([[27,59.5],[18,56],[4,53.6],[-8,56],[-12,66],[-10,78],[-4,92],[0,99.5]],[1.5,1.3,1.2,1.2,1.1,1,1,1],2),0,wmS('White matter')));
@@ -4403,7 +4485,7 @@ function buildSagittal(){
 
 // ===== the third slide: transverse sections of the brainstem and spinal cord, dorsal side up, mounted in rows from rostral to caudal =====
 function buildTransverse(){
-  ORG=[];$N[139]=0;
+  ORG=[];$N[146]=0;
   const both=f=>{f(1);f(-1)},more=[];
   const sec=(name,cx,cy,half,fn)=>{const sh=SP(mirrorHalf(half).map(p=>[cx+p[0],cy+p[1]]),3);more.push({sh});return add(name,sh,0,fn,{cx,cy,open:true})};
   const mid=sec('Midbrain · level of the superior colliculus',20,22,[[0,-12.4],[4.5,-13.2],[9,-11.2],[12.2,-7],[14.3,-2],[17,3],[16.6,8],[13,12],[7,12.6],[3,9.6],[0,9.1]],midbrainT);
@@ -4426,8 +4508,8 @@ function buildTransverse(){
 
 // ===== sampling: planes are built on first use =====
 const BUILD=[buildCoronal,buildSagittal,buildTransverse];
-let gPl=0;$N[140]=0;$N[141]=0;$N[142]=0;
-$N[143]=0;   // mm from the surface of the body at the point being drawn (negative inside)
+let gPl=0;$N[147]=0;$N[148]=0;$N[149]=0;
+$N[150]=0;   // mm from the surface of the body at the point being drawn (negative inside)
 const GL_R=247,GL_G=246,GL_B=249;
 const tc=[];let tcN=0;
 function plane(){return PL[gPl]||(PL[gPl]=BUILD[gPl]())}
@@ -4442,7 +4524,7 @@ function inAny(L,X,Y,d){const t=d<0?d:0;for(let k=0;k<L.length;k++){const j=L[k]
 function claims(u,X,Y){if(u.sex!==undefined&&u.sex!==gSex)return false;const d=sdf(u.sh,X,Y);return d<u.ext&&!(u.join&&d>-(u.jm||0)&&inAny(u.join,X,Y,d))}
 // app = index+1 of the appendage (a shape joined to the body outline) the point lies in, or 0
 function tissueAt(x,y,px,dB,app,P){
-  const X=x/1000,Y=y/1000,deep=dB<-1.2;$N[143]=dB;
+  const X=x/1000,Y=y/1000,deep=dB<-1.2;$N[150]=dB;
   for(let i=0;i<tcN;i++){const o=tc[i];if(((o.app|0)!==app&&!o.any)||(!deep&&!o.open))continue;   // (o.any: an organ that runs on from the body into a part joined to it)
     const d=sdf(o.sh,X,Y);if(d<o.ext){
       if(o.join&&d>-(o.jm||0)&&inAny(o.join,X,Y,d))continue;                         // in its own wall (or mucosal folds) but inside the lumen it opens into
@@ -4457,13 +4539,13 @@ function sample(x,y,px){
     const ds=sdf(a.sh,X,Y);if(ds<dB)dB=ds}
   for(let i=0;i<A.length;i++){const a=A[i];if((a.sex!==undefined&&a.sex!==gSex)||X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
     const ds=sdf(a.sh,X,Y);if(ds<dB){dB=ds;app=i+1}}
-  if(dB>=e){$N[140]=GL_R;$N[141]=GL_G;$N[142]=GL_B;return}
+  if(dB>=e){$N[147]=GL_R;$N[148]=GL_G;$N[149]=GL_B;return}
   tissueAt(x,y,px,dB<0?dB:0,app,P);
   if($N[4]<0)$N[4]=0;if($N[5]<0)$N[5]=0;
-  $N[140]=250*exp(-(0.65*$N[4]+0.045*$N[5]+0.06*$N[6]+$N[7]+0.10*$N[8]));
-  $N[141]=248*exp(-(0.70*$N[4]+0.85*$N[5]+0.82*$N[6]+$N[7]+0.35*$N[8]));
-  $N[142]=250*exp(-(0.29*$N[4]+0.47*$N[5]+0.70*$N[6]+$N[7]+0.85*$N[8]));
-  if(dB>-e){const c=0.5-dB/(2*e);$N[140]=GL_R+($N[140]-GL_R)*c;$N[141]=GL_G+($N[141]-GL_G)*c;$N[142]=GL_B+($N[142]-GL_B)*c}
+  $N[147]=250*exp(-(0.65*$N[4]+0.045*$N[5]+0.06*$N[6]+$N[7]+0.10*$N[8]));
+  $N[148]=248*exp(-(0.70*$N[4]+0.85*$N[5]+0.82*$N[6]+$N[7]+0.35*$N[8]));
+  $N[149]=250*exp(-(0.29*$N[4]+0.47*$N[5]+0.70*$N[6]+$N[7]+0.85*$N[8]));
+  if(dB>-e){const c=0.5-dB/(2*e);$N[147]=GL_R+($N[147]-GL_R)*c;$N[148]=GL_G+($N[148]-GL_G)*c;$N[149]=GL_B+($N[149]-GL_B)*c}
 }
 // render a square tile: world origin (um), pixel size (um), n pixels per side, RGBA out
 function renderTile(x0,y0,px,n,out){
@@ -4476,12 +4558,12 @@ function renderTile(x0,y0,px,n,out){
   const m=px*0.5;cull((x0-m)/1000,(y0-m)/1000,(x0+n*px+m)/1000,(y0+n*px+m)/1000);
   const ss=px>250?2:1;let k=0;
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){
-    if(ss===1){sample(x0+(i+0.5)*px,y0+(j+0.5)*px,px);out[k]=$N[140];out[k+1]=$N[141];out[k+2]=$N[142]}
-    else{let r=0,g=0,b=0;const q=px/ss;for(let b2=0;b2<ss;b2++)for(let a=0;a<ss;a++){sample(x0+i*px+(a+0.5)*q,y0+j*px+(b2+0.5)*q,q);r+=$N[140];g+=$N[141];b+=$N[142]}
+    if(ss===1){sample(x0+(i+0.5)*px,y0+(j+0.5)*px,px);out[k]=$N[147];out[k+1]=$N[148];out[k+2]=$N[149]}
+    else{let r=0,g=0,b=0;const q=px/ss;for(let b2=0;b2<ss;b2++)for(let a=0;a<ss;a++){sample(x0+i*px+(a+0.5)*q,y0+j*px+(b2+0.5)*q,q);r+=$N[147];g+=$N[148];b+=$N[149]}
       out[k]=r/(ss*ss);out[k+1]=g/(ss*ss);out[k+2]=b/(ss*ss)}
     out[k+3]=255;k+=4}
 }
-function identify(x,y,px){cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1);sample(x,y,px);return {organ:gOrg,part:gLab,rgb:[$N[140],$N[141],$N[142]]}}
+function identify(x,y,px){cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1);sample(x,y,px);return {organ:gOrg,part:gLab,rgb:[$N[147],$N[148],$N[149]]}}
 const API={renderTile,identify,
   setSex:function(v){gSex=v?1:0},
   setPlane:function(v){gPl=v===1?1:v===2?2:0},
@@ -4864,6 +4946,8 @@ const STOPS=[
  {t:'Blood',s:'A leukocyte in the left ventricle',x:46,y:478,w:80,find:'Leukocyte',r:0.25,step:5,px:1},
  {t:'Liver lobule',s:'Central vein to portal tract',x:-80,y:620,w:2000},
  {t:'Hepatocytes',s:'Plates and sinusoids',x:-80,y:620.05,w:150},
+ {t:'Gallbladder',s:'Branching folds of mucosa under a tall columnar epithelium; no submucosa; a muscle coat of interlacing bundles',x:-56.933,y:653.52,w:5000},
+ {t:'Fold of the gallbladder',s:'One row of tall columnar cells with basal nuclei, on a core of lamina propria',x:-57.006,y:653.308,w:600},
  {t:'Stomach',s:'Pits, parietal and chief cells',x:113.3,y:612,w:1500,find:'Parietal cell',r:2,step:30,px:2},
  {t:'Gastroesophageal junction',s:'Squamous meets columnar',x:44.01,y:574.58,w:2600},
  {t:'Spleen',s:'White pulp in red pulp',x:130,y:628,w:1100},
@@ -4883,11 +4967,15 @@ const STOPS=[
  {t:'Paneth cells',s:'At the crypt base',x:39.49,y:807.81,w:210,find:'Paneth cell',r:0.4,step:5,px:1},
  {t:'Colon',s:'Crypts full of goblet cells',x:-114.8,y:760,w:900,find:'Goblet cell',r:1.6,step:25,px:2},
  {t:'Appendix',s:'Lymphoid follicles fill the wall',x:-97.2,y:845,w:7500},
+ {t:'Ureter',s:'Cut along its length: urothelium on a folded lamina propria, and a muscle coat whose inner fibres run lengthwise',x:-48.74,y:804.398,w:5000},
+ {t:'Urothelium of the ureter',s:'Several layers of cells under large umbrella cells',x:-50.99,y:805,w:260},
  {t:'Urinary bladder',s:'Urothelium, umbrella cells',x:14.77,y:880,w:300,find:'Umbrella cell',r:1.5,step:10,px:1},
  {t:'Uterus',s:'Endometrium and myometrium',x:0,y:838,w:56000,sex:0},
  {t:'Endometrium',s:'Proliferative glands and stroma',x:3.8,y:840,w:800,sex:0},
  {t:'Ovary',s:'Follicle, corpus luteum, tube',x:42,y:841,w:25000,sex:0},
  {t:'Oocyte',s:'In the cumulus of an antral follicle',x:40.23,y:844.92,w:560,sex:0},
+ {t:'Fallopian tube',s:'In the ampulla the mucosa is a maze of branching folds; pieces of fold cut across lie free in the lumen',x:38.089,y:823.728,w:4000,sex:0},
+ {t:'Folds of the fallopian tube',s:'Ciliated columnar epithelium on delicate cores of lamina propria; neighbouring folds meet and join',x:37.655,y:824.1,w:700,sex:0},
  {t:'Testis',s:'Seminiferous tubules, Leydig cells',x:11.5,y:958,w:1800,sex:1},
  {t:'Spermatogenesis',s:'Spermatogonia to spermatids',x:11.4625,y:957.9589,w:230,sex:1},
  {t:'Epididymis',s:'Stereocilia, sperm in the lumen',x:12,y:938.6,w:520,sex:1},
