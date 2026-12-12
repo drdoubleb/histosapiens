@@ -1163,7 +1163,9 @@ function vsValve(x,y,px,o){ // a valve of a vein: a cusp from each wall, thin, p
 function vessel(x,y,px,d,o){
   let g0=d*1000;const w=o.w;if(g0>w)return false;
   const X=x/1000,Y=y/1000;
-  if(o.over){const ga=w-sdf(o.over.sh,X,Y)*1000+(o.over.w||0),k=o.overK;   // (o.over: a companion vessel that lies in front of this one along its length, or an organ in front of it. This one keeps a whole wall on that side, inside its own outline;
+  if(o.over){let ga=-1e9;const k=o.overK,OV=Array.isArray(o.over)?o.over:null;
+    if(OV){for(let i=0;i<OV.length;i++){const c=OV[i];if((c.bx&&(X<c.bx[0]||Y<c.bx[1]||X>c.bx[2]||Y>c.bx[3]))||(c.sex!==undefined&&c.sex!==gSex))continue;const q=w-sdf(c.sh,X,Y)*1000+(c.w||0);if(q>ga)ga=q}}   // (a list: several things in front of it, each {sh, w: um from its outline to its outer surface, bx: only within this box, mm; sex: only in that sex})
+    else ga=w-sdf(o.over.sh,X,Y)*1000+(o.over.w||0);   // (o.over: a companion vessel that lies in front of this one along its length, or an organ in front of it. This one keeps a whole wall on that side, inside its own outline;
     if(k){if(ga>g0-k){let gu=g0;if(o.join)for(let i=0;i<o.join.length;i++){const q=sdf(o.join[i],X,Y)*1000;if(q<gu)gu=q}   //  o.overK: the wall turns the corner between the two in a curve of about this size, um.
         g0=sMax(gu,ga,k)}}                                                                                                      //  The lumen it bounds there is its own together with those it opens into, or the curve would start from the end of its own outline)
     else if(ga>g0&&ga>-50)g0=ga;
@@ -2379,7 +2381,7 @@ function tube(x,y,px,d,o){
     // an uneven line, so that the bundles of one region interleave with the next instead of ending at a straight cut.
     let l;if(o.cv){curveAt(o.cv,x/1000,y/1000);l=$N[33]}else{const sa=sarc(o.sh,x/1000,y/1000);l=o.arcFull?sa:mn(sa,o.sh.L-sa)}   // (o.arcFull: the outline is not symmetrical, so its regions are told off all the way round it)
     const A=o.arcs,bw=o.blend||4;let i=0;while(i<A.length-1&&l>=A[i+1].l0)i++;
-    const r=A[i].r;tm=r.tm;tsm=r.tsm;tmp=r.tmp;tad=r.tad;fA=r.fA||0;muc=r.muc;cut=r.cut||30;mH=r.mH;mE=r.mE;vil=0;nm=r.name;sub=r.sub;
+    const r=A[i].r;tm=r.tm;tsm=r.tsm;tmp=r.tmp;tad=r.tad;fA=r.fA||0;muc=r.muc;cut=r.cut||30;mH=r.mH;mE=r.mE;vil=r.vil||0;nm=r.name;sub=r.sub;
     const lc=l+(o.wob||2.6)*(0.85*vnoise(x/640,y/640,169)+0.15*vnoise(x/230,y/230,170)-0.5);let ic=0;while(ic<A.length-1&&lc>=A[ic+1].l0)ic++;lace=A[ic].r.lace;wf=A[ic].r.wf;
     const rc=o.subW?A[ic].r:r;if(o.subW){muc=rc.muc;sub=rc.sub;nm=rc.name;gl=!!rc.gl;rg=!!rc.ring}cr=rc.crypt;   // (o.subW: the lining, and what lies under it, change along the same uneven line as the muscle)
     const dn=i<A.length-1?A[i+1].l0-l:1e9,dp=i>0?l-A[i].l0:1e9,j=dn<bw?i+1:dp<bw?i-1:-1;
@@ -2403,7 +2405,7 @@ function tube(x,y,px,d,o){
     const X=x/1000,Y=y/1000,g0=g,R=o.mrgR===undefined?375:o.mrgR;let md=1500;   // (o.mrgR: how far the corner is rounded; 0 where two tubes meet end to end)
     for(let i=0;i<o.mrg.length;i++){const J=o.mrg[i];if(J.bx&&(X<J.bx[0]||Y<J.bx[1]||X>J.bx[2]||Y>J.bx[3]))continue;   // (J.bx: that tube's wall is shared only inside this box, mm)
       const gj=sdf(J.sh,X,Y)*1000,lim=(J.sh.band-0.1)*1000;
-      if(g0<0&&gj<0){if(J.yl&&gj<-J.jm*1000)return false;gOrg=nm;gLab='Lumen';return}            // inside both lumens: neither wall, nor any fold of either, stands here (J.yl: that tube names its lumen, beyond the reach of its own mucosa)
+      if(g0<0&&gj<0){if(J.yl&&gj<-J.jm*1000)return false;gOrg=nm;gLab='Lumen';if(o.lum)o.lum(x,y,px,mx(g0,gj));return}            // inside both lumens: neither wall, nor any fold of either, stands here (J.yl: that tube names its lumen, beyond the reach of its own mucosa)
       const fo=J.own?sstep(J.ext*1000+800,J.ext*1000,g0):1;   // (round a thin tube's mouth only: deeper in the thick wall that closes round it, no corner)
       if(gj<g0){if(!J.own||gj<J.ext*1000)return false;const dn=g0-gj;if(dn<1500&&fo>0){const h=1-dn/1500;g-=h*h*(J.r===undefined?R:J.r)*fo}continue}   // (the same rounding on either side of the line between them)   // (J.own: a thin tube that runs through this one's thick wall (the ampulla through the papilla) has only its own wall: beyond it the point is this tube's)
       if(gj>=lim)continue;                                   // too far from the other tube for its distance to be known
@@ -2412,10 +2414,10 @@ function tube(x,y,px,d,o){
       if(dl<ml){const w=(o.mrgW===undefined?0.5:o.mrgW)*sstep(ml,0,dl)*far;   // (o.mrgW: 0.5 where two like walls meet halfway; 0 and 1 where a thin tube takes on the wall of a thick one)
         tm=mix(tm,J.tm,w);tsm=mix(tsm,J.tsm,w);tmp=mix(tmp,J.tmp,w);tad=mix(tad,J.tad,w)}
       if((fA||vil)&&g0>-fA-vil-60){ // folds and villi are flat for a millimetre round the mouth and grow back over the next few
-        const J1=mn(6800,lim-700),v=sstep(900,J1,gj);
+        const J1=J.j1||mn(6800,lim-700),v=sstep(J.j0||900,J1,gj);   // (J.j0, J.j1: from how far, and to how far, from that lumen they grow back, if not the usual)
         if(v<jt){jt=v;jd=0;
           if(fA&&v>0){const e=0.03,s0=sarc(o.sh,X,Y),ax=sarc(o.sh,X+e,Y)-s0,ay=sarc(o.sh,X,Y+e)-s0,m=ax*ax+ay*ay;   // which way along the wall they are growing, and how fast
-            if(m>0&&m<4*e*e)jd=((sstep(900,J1,sdf(J.sh,X+e,Y)*1000)-v)*ax+(sstep(900,J1,sdf(J.sh,X,Y+e)*1000)-v)*ay)/(m*1000)}}}
+            if(m>0&&m<4*e*e)jd=((sstep(J.j0||900,J1,sdf(J.sh,X+e,Y)*1000)-v)*ax+(sstep(J.j0||900,J1,sdf(J.sh,X,Y+e)*1000)-v)*ay)/(m*1000)}}}
       if(dl<1500){const RJ=J.r===undefined?R:J.r,h=1-dl/1500;g-=h*h*RJ*far*fo;if(RJ&&dl<md){md=dl;mj=J;mR=RJ}}}   // (J.r: the rounding of this one corner, if not the tube's own)
     fAd=fA*jd;fA*=jt;vil*=jt}
   const tot=tm+tsm+tmp+tad;
@@ -2450,13 +2452,14 @@ function tube(x,y,px,d,o){
           if(-sd<0.43*mix(0.4,1,f)){if(px>=30){gLab='Ectocervix · mucosa';$N[3]+=ECH;$N[4]+=ECE;return}   // (from far off one band, like the vagina's: the tone its epithelium and the lamina under it come to)
             $N[136]=mix(0.3,1,f);mucEso(e.tK+e.tD*a*1000,-sd*1000,px,x,y,1e9);$N[136]=1;gLab='Ectocervix · '+gLab.charAt(0).toLowerCase()+gLab.slice(1);return}}}}}
   if(o.alt){const a=o.alt(x/1000,y/1000);if(a>0){fA*=1-0.78*a;if(a>=1){muc=o.altMuc;gOrg=o.altName}}}
-  if(g<-vil-fA-40){gLab='Lumen';if(ln)gOrg=ln;return}
-  const sRaw=cpS>=0?cpS:fx&&o.fxV?fxT:sarc(o.sh,x/1000,y/1000)*1000,s=o.sK&&sRaw>o.sK[0]?sRaw-o.sK[1]:sRaw;let gm=g,sm=s;   // (o.sK: beyond this point of the outline, distance along it is counted as it was before a stretch was added to it)
+  if(g<-vil-fA-40){gLab='Lumen';if(ln)gOrg=ln;if(o.lum)o.lum(x,y,px,g);return}   // (o.lum: what a lumen holds)
+  const sRaw=cpS>=0?cpS:fx&&o.fxV?fxT:sarc(o.sh,x/1000,y/1000)*1000,s=o.sK?sKs(o.sK,sRaw):sRaw;let gm=g,sm=s;   // (o.sK: beyond this point of the outline, distance along it is counted as it was before a stretch was added to it)
   if(mj&&g<tm+80){mrgFoot(o,mj,mR,x/1000,y/1000);sm=sarc(o.sh,$N[110],$N[111])*1000}   // round a shared corner the glands turn with the surface (see mrgFoot)
   if(fA&&o.sh.poly){const cl=o.clr||(o.clr=tubeClr(o)),q=sRaw/(o.sh.L*1000)*cl.length-0.5,i0=floor(q),n=cl.length,c0=cl[(i0+n)%n],c1=cl[(i0+1+n)%n],lim=900*mx(0,mix(c0,c1,q-i0)-1.15*o.sh.h);   // also stay a grid cell short of the midline, where distance along the wall is blurred
     if(lim<fA){fA=lim;fAd=lim>0?0.9*(c1-c0)*n/o.sh.L:0}}
   if(fA){const u=s*fm/o.fP,ph=TAU*u+2.4*vn1pd(u*0.5,o.fN/2,o.seed),dph=(TAU+1.2*$N[0])*fm/o.fP,sn=sin(ph);
     let f=fA*(0.5+0.5*sn),fd=fA*0.5*cos(ph)*dph+fAd*(0.5+0.5*sn),f2=-fA*0.5*sn*dph*dph;   // the fold's height here, its slope along the wall, and how fast that is changing
+    if(o.fK){const k=o.fK,q=0.5+0.5*sn,cq=0.5*cos(ph),qk=q**k,q1=q**(k-1);f=fA*qk;fd=fA*k*q1*cq*dph+fAd*qk;f2=fA*k*((k-1)*q**(k-2)*cq*cq-q1*0.5*sn)*dph*dph}   // (o.fK: folds raised to this power, narrow valves with flat wall between them)
     if(g<0){ // out in the lumen, distance along the wall can change very fast from place to place (along the lumen's midline, in the middle of an end cap).
       // Folds computed from it there are meaningless strips, so they fade out wherever it changes much faster than position does.
       const X=x/1000,Y=y/1000,L=o.sh.L*1000;let a=sarc(o.sh,X+0.25,Y)*1000-sRaw,b=sarc(o.sh,X,Y+0.25)*1000-sRaw;a-=L*Math.round(a/L);b-=L*Math.round(b/L);
@@ -2477,14 +2480,14 @@ function tube(x,y,px,d,o){
         if($N[127]<g+120){const dp=det(px,60,170),q=sstep(110,430,g);let h=mx(0,1-abs(g-$N[127])/90);gH=mn(g,$N[127])-h*h*22;tmM=tm*mix(1,0.62,q);
           if(dp>0){const dd=$N[127]+cyR*(1-dp);h=mx(0,1-abs(g-dd)/90);gm=mn(g,dd)-h*h*22;if(dd<g)sm=$N[128];$N[136]*=mix(1,0.5,q)}}}}}
   if(gm<tmM&&g<tm+tsm*0.6){
-    const gq=jt<1&&gm<0&&o.vil?gm/mx(jt,0.04):gm,c=cov?cov(sm,gq,x,y):gm<-vil?0:gm<0?0.45:1;   // (cov: a region's own account of how much of each level above its surface is tissue; villi shorten to nothing towards a junction, from far off as from near)
+    const gq=jt<1&&gm<0&&o.vil?gm/mx(jt,0.04):gm,c=cov?cov(sm,gq,x,y):gm<-vil?0:gm<0?0.45:1,bH=o.mB&&gm>=0?o.mB[0]:mH*c,bE=o.mB&&gm>=0?o.mB[1]:mE*c;   // (o.mB: the far tone of the band under the folds, where it differs from that of the folds themselves)   // (cov: a region's own account of how much of each level above its surface is tissue; villi shorten to nothing towards a junction, from far off as from near)
     if(px>=cut){gLab=c?ml||'Mucosa':'Lumen';if(!c&&ln)gOrg=ln;
       if(muc===mucSqA&&$N[107]<2||$N[136]<1&&(muc===mucSquam||muc===mucEso||muc===mucSqA)){   // a squamous lining that is thinner here, or lies on the fibrous lamina of an airway:
         const k=mn(1,330*$N[136]/tm),k1=mn(1,330/tm),w=muc===mucSqA?sstep(0,2,$N[107]):1,lH=mix(0.012,0.106,w),lE=mix(0.44,0.303,w);   // so much of the band is epithelium, and the rest is the lamina under it
         mH+=k*0.284+(1-k)*lH-k1*0.284-(1-k1)*0.106;mE+=k*0.416+(1-k)*lE-k1*0.416-(1-k1)*0.303}
-      $N[3]+=mH*c;$N[4]+=mE*c;return}
+      $N[3]+=bH;$N[4]+=bE;return}
     $N[108]=mH;$N[109]=mE;muc(sm,gq,px,x,y,tmM);
-    const w=det(px,cut*0.35,cut);if(w<1){$N[3]=mix(mH*c,$N[3],w);$N[4]=mix(mE*c,$N[4],w);$N[5]*=w}
+    const w=det(px,cut*0.35,cut);if(w<1){$N[3]=mix(bH,$N[3],w);$N[4]=mix(bE,$N[4],w);$N[5]*=w}
     return}
   if(g<tm+tsm){
     if(rg){const zs=g-tm,P=o.cP,kq=(s-(o.cS||0))/P,fs=(kq-floor(kq)-0.5)*P,hy=(tsm-420)/2,rr=380;
@@ -2563,7 +2566,8 @@ function cryptAt(C,s,g,k){
     const sc=(j+0.5+0.5*(h2(j,0,C.seed)-0.5))*C.P,r=C.r*(0.8+0.5*h2(j,2,C.seed)),a=abs(s-sc),b=g-(D-r),d=b<0?a-r:hyp(a,b)-r;
     if(d<$N[127]){$N[127]=d;cyR=r;$N[128]=sc+(s<sc?-1:1)*(b<0?r+g:D+r*atan2(b,a))}}
 }
-function sAlong(o,x,y){const s=sarc(o.sh,x/1000,y/1000)*1000;return o.sK&&s>o.sK[0]?s-o.sK[1]:s}   // distance along a tube's outline (um), as its patterns count it
+function sAlong(o,x,y){const s=sarc(o.sh,x/1000,y/1000)*1000;return o.sK?sKs(o.sK,s):s}   // distance along a tube's outline (um), as its patterns count it
+function sKs(k,s){let r=s;for(let i=0;i<k.length;i+=2)if(s>k[i])r=s-k[i+1];return r}   // (o.sK: pairs of a place on the outline and the length to take off beyond it, the places in order: see the tube)
 // Lymphoid tissue in the wall of a tube is drawn as a lymph node's is: one lattice of cells, each taking its kind (lymphocyte of the mantle, larger paler
 // cell of a germinal centre, lymphocyte of the tissue between follicles, or nothing) from where its own centre lies. So a follicle's outline, the edge of
 // its germinal centre and the edge of the tissue itself are ragged, cell by cell, and no cell is cut. Towards its edge the tissue thins out among the
@@ -2614,7 +2618,7 @@ function tonsilSub(x,y,px,zs,t){
 function tubeDepth(o,x,y,fA){ // depth of any point below the lumen surface of a tube ($N[119]) and below its folded mucosal surface ($N[120])
   const g=sdf(o.sh,x/1000,y/1000)*1000;$N[119]=g;$N[120]=g;$N[121]=1e9;   // $N[121]: how much nearer this tube's lumen is than that of any tube it opens into (small at their junction)
   if(o.mrg)for(let i=0;i<o.mrg.length;i++){const J=o.mrg[i],X=x/1000,Y=y/1000;if(J.bx&&(X<J.bx[0]||Y<J.bx[1]||X>J.bx[2]||Y>J.bx[3]))continue;const gj=sdf(J.sh,X,Y)*1000;if(gj<(J.sh.band-0.1)*1000&&gj-g<$N[121])$N[121]=gj-g}
-  if(fA){const s0=sarc(o.sh,x/1000,y/1000)*1000,s=o.sK&&s0>o.sK[0]?s0-o.sK[1]:s0,u=s*$N[123]/o.fP,ph=TAU*u+2.4*vn1p(u*0.5,o.fN/2,o.seed),f=fA*(0.5+0.5*sin(ph)),fd=fA*0.5*cos(ph)*TAU*$N[123]/o.fP;$N[120]=(g+f)/sqrt(1+fd*fd)}
+  if(fA){const s0=sarc(o.sh,x/1000,y/1000)*1000,s=o.sK?sKs(o.sK,s0):s0,u=s*$N[123]/o.fP,ph=TAU*u+2.4*vn1p(u*0.5,o.fN/2,o.seed),q=0.5+0.5*sin(ph),k=o.fK||1,f=fA*q**k,fd=fA*k*q**(k-1)*0.5*cos(ph)*TAU*$N[123]/o.fP;$N[120]=(g+f)/sqrt(1+fd*fd)}
 }
 function stGland(dx,gm,Dp){ // gastric mucosa below the surface: is this point gland rather than lamina propria or pit epithelium? Glands begin beside the lower part of each pit,
   if(gm<60)return false;      // where the lamina propria between pits narrows to the thin partitions that run on down between the glands
@@ -3178,14 +3182,20 @@ function mucEndocx(t,gm,px,x,y,tm){ // endocervix: clefts lined by tall mucinous
     $N[4]+=mix(0.45,0.1,sstep(17,12,dl));$N[3]+=0.05+0.06*sstep(17,12,dl)+mix(0.4,nucl(dl-20.5,f,2.6,2.4,1,0,px,2,0.3),det(px,1.5,5));return}
   gLab='Cervical stroma';fibro(x,y,px,0.62,523);
 }
-function brunner(x,y,px){ // mucous glands of the duodenal submucosa
-  if(px>=20){gLab='Brunner glands';$N[4]+=0.2;$N[3]+=0.25;return true}
+function brunner(x,y,px,_g,_t,k){ // mucous glands of the duodenal submucosa
+  // k(x, y): where the glands thin out along the duodenum, how much of the submucosa they fill (1 to 0). They thin by lobules: each acinus is kept
+  // or left out by a slowly varying field at its own centre, so none is cut. From far off the layer is the mix of the two, in that share.
+  if(px>=20){const f=k?brK(k(x,y)):1;if(f<=0)return false;gLab=f>0.5?'Brunner glands':'Submucosa';
+    if(f<1){const e0=$N[4],h0=$N[3];submucosa(x,y,px);$N[4]=e0+($N[4]-e0)*(1-f);$N[3]=h0+($N[3]-h0)*(1-f);gLab=f>0.5?'Brunner glands':'Submucosa'}
+    $N[4]+=0.218*f;$N[3]+=0.123*f;return true}   // (the layer from far off, glands and the tissue between them: measured)
   voroB(x,y,38,0.8,531);const th=atan2($N[10],$N[9]),sd=vI*5+vJ,r=$N[8],inr=cellInr(vI,vJ,38,0.8,531),ov=mx(0,r-inr),b=$N[11]-0.6*ov*ov/inr,dx=$N[9],dy=$N[10];
   if(b<1.2)return false;
+  if(k){const kk=k(x-dx,y-dy);if(kk<1&&0.6*vnoise((x-dx)/420,(y-dy)/420,533)+0.4*vnoise((x-dx)/150,(y-dy)/150,534)>kk*1.1-0.05)return false}   // (a lobule, or part of one, left out)
   tubeDepth(tbO,x-dx,y-dy,$N[122]);if($N[120]<$N[124]+24||$N[119]>$N[125]-24)return false;   // an acinus belongs to the submucosa only if its own centre does
   gLab='Brunner glands';if(r<2.5){$N[4]+=0.05;return true}
-  $N[4]+=0.14*(1+0.5*(vnoise(x/2.2,y/2.2,532)-0.5));$N[3]+=0.08+mix(0.2,ringN(th,r,b,2.6,7,1.3,3.2,px,1.9,0.2,sd),det(px,1.5,5));return true;
+  $N[4]+=0.14*(1+0.5*(vnoise(x/2.2,y/2.2,532)-0.5));$N[3]+=0.08+mix(0.09,ringN(th,r,b,2.6,7,1.3,3.2,px,1.9,0.2,sd),det(px,1.5,5));return true;
 }
+function brK(k){return k>=1?1:k<=0?0:sstep(0.18,0.82,k)}   // (the share of the layer the kept lobules fill, for a given k: measured)
 function turbinate(x,y,px,d,o){ // respiratory mucosa over a venous plexus and a thin bony core
   const gm=-d*1000;
   if(gm<300){if(px>=14){gLab='Respiratory mucosa';$N[3]+=0.07;$N[4]+=0.47;return}mucResp(sarc(o.sh,x/1000,y/1000)*1000,gm,px,x,y,300);return}
@@ -4614,8 +4624,20 @@ function lipCover(a,d,px,x,y,k0,m){ // a: um along the surface; d: um below it
 // collagen with bundles of smooth muscle running in it, few in the hepatic ducts and more towards the duodenum, and small lobules of peribiliary
 // glands; outside it, loose adventitia. There is no submucosa and no continuous muscle coat. Where the common bile duct and the pancreatic duct pass
 // through the wall of the duodenum, the sphincter of Oddi gathers round them.
+// Bile left in the lumen after processing: here and there a pale clump of yellow-brown precipitate, clear of the lining. The clumps are a smooth
+// field above a level; each pixel takes the share of it that it covers (the edge softened by as far as the field changes across one pixel), so
+// the lumen comes to the same tint from any distance. Their finer ripple and granularity fade to their mean as they become too small to draw.
+function bileN(x,y,f){return 0.5*vnoise(x/1400,y/1400,786)+0.35*vnoise(x/330,y/330,783)+0.15*mix(0.5,vnoise(x/70,y/70,784),f)}
+function bileLum(x,y,px,g){
+  if(g>-50)return;
+  const f=det(px,20,70),n=bileN(x,y,f);let k=0.01;
+  if(px>=4){const e=px;k=mx(k,0.5*hyp(bileN(x+e,y,f)-n,bileN(x,y+e,f)-n))}
+  if(n<0.67-k)return;
+  const a=sstep(0.67-k,0.67+k,n)*sstep(-50,-200,g)*(1+0.5*(vnoise(x/9,y/9,785)-0.5)*det(px,1,6));
+  $N[7]+=0.26*a;$N[4]+=0.05*a;$N[3]+=0.03*a;if(a>0.5)gLab='Bile';
+}
 function mucBile(t,gm,px,x,y,tm){
-  if(gm<0){gLab='Lumen';return}
+  if(gm<0){gLab='Lumen';bileLum(x,y,px,gm);return}
   if(gm<24){gLab='Columnar epithelium';colEpi(t,gm,24,px,5.4,0,11,0.5);if(gm<1.3)$N[4]+=0.22*det(px,0.6,2.5);return}
   gLab='Lamina propria';lamina(x,y,px);
 }
@@ -4674,6 +4696,10 @@ function buildCoronal(){
   const both=f=>{f(1);f(-1)};
   const V=(n,pts,R,w,art,ex)=>NEW(add(n,ST(pts,R,4,true),w/1000,vessel,Object.assign({w,art},ex||{})));   // a vessel added in a later pass
   const sgn=(pts,s)=>s<0?flipX(pts):pts;
+  const mb=(o,bx,own,r)=>Object.assign(Object.create(o),{bx,own,r});   // a tube whose wall is shared with another only inside the box bx (mm); own, r: see `mrg` in the tube
+  // A tube that leaves the plane of section at its far end: its folds die away over the last few mm, where the narrowing lumen would crowd them (pts: its course, as stroked; p: its measures)
+  const tipF=(name,pts,p)=>{const c=crSpline(pts,false,0.5),cv=mkCurve(c,5,0.25),n=c.length/2;let L=0;for(let i=1;i<n;i++)L+=hyp(c[i*2]-c[i*2-2],c[i*2+1]-c[i*2-1]);
+    const r=Object.assign({name},p);return {arcs:[{l0:0,r},{l0:L-5,r:Object.assign({},r,{fA:0.15*(p.fA||0)})}],cv,blend:4}};
 
   // ---- airway, thyroid, neck vessels ----
   // The trachea begins at the lower border of the cricoid cartilage. Its upper end stands a little way inside the lumen of the larynx, and the end
@@ -4808,6 +4834,13 @@ function buildCoronal(){
   const duo=NEW(tubeOrg('Duodenum',ST([[35,667],[12,672],[-16,676],[-38,681],[-45,696],[-44,716],[-36,729],[-10,732],[10,729],[22,718],[25,711]],4.5,4,true),'gi',
     {seed:941,muc:mucSmall,tm:300,tsm:900,vil:680,fA:1500,fP:6500,cut:30,mH:0.175,mE:0.41,sub:brunner,axial:true}));
   {const b=bulge(duo.sh,5.5,-40.8,710.3,2.8,[4,6.5]);duo.pap=duo.sh;duo.papB=[-49000,700000,-32000,721000];duo.sh=b.sh;duo.sK=b.sK;duo.ext+=2.8}   // the major duodenal papilla, on the medial wall of the second part (the ampulla opens at its tip: below)
+  // Brunner glands fill the submucosa of the first and second parts, thin out along the third and are gone by the fourth.
+  {const dC=mkCurve(crSpline([[35,667],[12,672],[-16,676],[-38,681],[-45,696],[-44,716],[-36,729],[-10,732],[10,729],[22,718],[25,711]],false,0.5),10,0.25),at=(X,Y)=>{curveAt(dC,X,Y);return $N[33]},l0=at(-41,724),l1=at(8,730.5);
+   duo.sub=(x,y,px)=>brunner(x,y,px,0,0,(u,v)=>curveAt(dC,u/1000,v/1000)===false?1:1-sstep(l0,l1,$N[33]))}
+  // The fourth part of the duodenum rises to the duodenojejunal flexure, below the body of the pancreas, and turns sharply forward and down as the
+  // jejunum, which leaves the plane of section. Its wall has no Brunner glands; its circular folds stand taller and closer.
+  const jP=[[24.2,714.5],[26,709.8],[30,708.6],[35,712],[38.6,719],[40.2,727.5],[40,735]],jM={muc:mucSmall,tm:300,tsm:400,tmp:700,tad:150,vil:680,fA:1700,cut:30,mH:0.175,mE:0.41};
+  const jej=NEW(tubeOrg('Jejunum',ST(jP,[4.5,4.5,4.4,4.3,4.1,3.6,2.8],4,true),'gi',Object.assign({seed:956,fP:5200,axial:true},jM,tipF('Jejunum',jP,jM))));
   // the right kidney sits lower than the left, under the liver; each adrenal caps the upper pole of its kidney
   // In this plane an adrenal is a thin plate bent on itself: the right an inverted V, the left a crescent over the pole of its kidney. Its limbs are 4 to 6 mm
   // thick, of which the cortex takes about 1.8 mm on each face, so that the medulla is a narrow core, widest in the body of the gland.
@@ -4853,22 +4886,30 @@ function buildCoronal(){
   const asc=tubeOrg('Ascending colon',ST([[-124,716],[-125,760],[-123,800],[-122,823]],[10,10,10.3,11.5],4.5,true,true),'gi',Object.assign({join:[apx.sh,ile.sh]},colon));
   apx.join=[asc.sh];ile.join=[asc.sh];apx.mrg=[asc];ile.mrg=[asc];asc.mrg=[apx,ile];apx.ext=ile.ext=asc.ext=asc.ext+0.45;   // (their walls are drawn as one: see `mrg` in the tube)
   {const f=asc.fn;asc.fn=(x,y,px,d,o)=>{const r=f(x,y,px,d,o);if(y>803000&&gOrg===o.name)gOrg='Caecum';return r}}   // below the ileocaecal level it is the caecum
-  tubeOrg('Descending colon',ST([[126,690],[127,760],[125,815]],9.5,4.5,true,true),'gi',colon);
-  tubeOrg('Sigmoid colon',EL(58,862,13,10,0.4,4.5,true),'gi',Object.assign({},colon,{axial:false}));
+  // Under the liver the ascending colon turns in, as the hepatic flexure, and under the spleen the descending colon does the same, as the splenic
+  // flexure: from each the transverse colon runs forward, out of this plane, to hang in front of the stomach, duodenum and pancreas. Cut more and
+  // more obliquely as it leaves, the lumen of each narrows to its end. Below, the descending colon runs on as the sigmoid colon, down and in across
+  // the pelvic brim towards the midline, where it passes back, behind the bladder, to become the rectum.
+  const fB=[-141,686,-93,736],hP=[[-124,716],[-123.89,711],[-121.8,705.5],[-117,701],[-111,699],[-106,698.6]],hfl=NEW(tubeOrg('Hepatic flexure',ST(hP,[10,10,9.2,7.6,5.6,4],4.5,true,true),'gi',Object.assign({},colon,{seed:957},tipF('Hepatic flexure',hP,colon))));
+  asc.join.push({sh:hfl.sh,bx:fB});hfl.join=[asc.sh];asc.mrg.push(mb(hfl,fB,false,0));hfl.mrg=[mb(asc,fB,false)];hfl.mrgR=0;
+  const dsc=tubeOrg('Descending colon',ST([[126,690],[127,760],[125,815]],9.5,4.5,true,true),'gi',colon);
+  const sB=[95,654,143,710],sP=[[126,690],[125.9,686.5],[124.9,682],[121.8,678],[116.4,675.2],[110,674.2],[104.5,674.2]],sfl=NEW(tubeOrg('Splenic flexure',ST(sP,[9.5,9.4,8.5,7.2,5.6,4.4,3.4],4.5,true,true),'gi',Object.assign({},colon,{seed:958},tipF('Splenic flexure',sP,colon))));
+  const gB=[106,796,143,844],sig=tubeOrg('Sigmoid colon',ST([[125,815],[124.75,822],[121.5,832],[114,846],[100,857],[84,863],[68,866.5],[54,869.5],[42,874]],[9.5,9.5,9.2,8.7,8.3,8,8,7.5,7],4.5,true,true),'gi',colon);
+  dsc.join=[{sh:sfl.sh,bx:sB},{sh:sig.sh,bx:gB}];sfl.join=[dsc.sh];sig.join=[dsc.sh];dsc.mrg=[mb(sfl,sB,false),mb(sig,gB,false)];sfl.mrg=[mb(dsc,sB,false)];sig.mrg=[mb(dsc,gB,false)];sfl.mrgR=sig.mrgR=dsc.mrgR=0;
   tubeOrg('Urinary bladder',EL(0,880,16,11,0,7,true),'uro',{muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.05,mE:0.48,sero:false,lace:'Detrusor muscle'});
   // ---- the liver and the biliary tree ----
   // The gallbladder lies in its bed on the under surface of the right lobe: its fundus shows below the lower border of the liver, its body runs up
   // and in, and its neck turns towards the porta hepatis. Only its free surface has a serosa; where it lies in the liver its outer coat is adventitia.
   S.liver=SP([[-134,574],[-100,561],[-52,552],[-6,553],[14,560],[24,571],[18,587],[5,606],[-30,629],[-70,661],[-105,691],[-128,701],[-137,672],[-139,622]],2);
   const gb=tubeOrg('Gallbladder',mkShape(strokeP([[-81,674],[-74.5,660],[-67,648],[-60,640],[-53.5,634.5]],[10.5,10,8,5,2.6],0,true),3,0,true),'gi',
-    {muc:mucGB,tm:230,tsm:0,tmp:450,tad:350,vil:820,cov:mfCovG,cut:25,mH:0.135,mE:0.322,lace:'Muscularis propria',bed:S.liver});
+    {muc:mucGB,tm:230,tsm:0,tmp:450,tad:350,vil:820,cov:mfCovG,cut:25,mH:0.135,mE:0.322,mB:[0.109,0.305],lace:'Muscularis propria',bed:S.liver});   // (mB: the band under the folds is mostly lamina propria, paler than the folds; measured)
   // The right and left hepatic ducts leave the liver at the porta hepatis and join as the common hepatic duct. The cystic duct, from the neck of
   // the gallbladder, joins it to make the common bile duct, which runs down behind the first part of the duodenum and through the head of the
   // pancreas. There the pancreatic duct, which runs the length of the gland, comes to it, and the two pass together obliquely through the wall of
   // the second part of the duodenum, narrowing, as the hepatopancreatic ampulla, to open at the tip of the major duodenal papilla.
-  const bw=(k,g)=>(x,y,px,gg,t,o,t0)=>ductWall(x,y,px,gg,t,o,t0,k,g),mb=(o,bx,own,r)=>Object.assign(Object.create(o),{bx,own,r});   // (mb: a tube whose wall is shared only inside the box bx)
+  const bw=(k,g)=>(x,y,px,gg,t,o,t0)=>ductWall(x,y,px,gg,t,o,t0,k,g);
   const prof=(C,f)=>{const c=crSpline(C,false,1.2),n=c.length/2,l=[0];for(let i=1;i<n;i++)l.push(l[i-1]+hyp(c[i*2]-c[i*2-2],c[i*2+1]-c[i*2-1]));return l.map(v=>f(v,l[n-1]))};   // (a radius for each point of the stroke, from distance along it and its length)
-  const BD={muc:mucBile,tm:110,tsm:0,tmp:430,tad:260,cut:25,mH:0.145,mE:0.337,sero:false,axial:true};   // (mH, mE: the lining and its lamina propria from far off, measured)
+  const BD={lum:bileLum,muc:mucBile,tm:110,tsm:0,tmp:430,tad:260,cut:25,mH:0.145,mE:0.337,sero:false,axial:true};   // (mH, mE: the lining and its lamina propria from far off, measured)
   const rRH=Object.assign({name:'Right hepatic duct',wf:bw(0.06,0.74)},BD),rCH=Object.assign({},rRH,{name:'Common hepatic duct'}),
     rCB=Object.assign({},BD,{name:'Common bile duct',tmp:480,wf:bw(0.14,0.72)}),rCP=Object.assign({},rCB,{name:'Common bile duct · in the pancreas',wf:bw(0.2,0.75)}),
     rAm=Object.assign({},BD,{name:'Hepatopancreatic ampulla',tmp:650,lace:'Sphincter of Oddi'});
@@ -4878,19 +4919,40 @@ function buildCoronal(){
     {arcs:[{l0:0,r:rRH},{l0:bdAt(-34,630.5),r:rCH},{l0:bdAt(-33.4,662.5),r:rCB},{l0:bdAt(-31.5,694),r:rCP},{l0:lAm,r:rAm}],cv:bdV,blend:2,ext:1.05,seed:951})));
   const lhd=NEW(tubeOrg('Left hepatic duct',ST([[-21,619],[-26,623.5],[-30.5,627.5],[-34.5,630.5]],1.45,3,true),'gi',Object.assign({},BD,{wf:bw(0.06,0.74),seed:952})));
   const cyd=NEW(tubeOrg('Cystic duct',ST([[-54.5,635],[-50,635],[-46,638],[-43,644],[-41,651.5],[-38.5,658],[-35,662]],1.15,3,true),'gi',
-    Object.assign({},BD,{tmp:320,fA:650,fP:2600,wf:bw(0.12,1),subName:'Lamina propria',seed:953})));
+    Object.assign({},BD,{tmp:320,fA:720,fP:2300,fK:7,wf:bw(0.12,1),subName:'Lamina propria',seed:953})));
   const pdC=[[74,694],[50,696.6],[22,699.5],[-4,701.5],[-18,703.5],[-27,707.5],[-32,708.2],[-35.5,707.2],[-38.4,705.6]];
   const pdu=NEW(tubeOrg('Pancreatic duct',ST(pdC,prof(pdC,(l,L)=>mn(0.5+0.004*l,0.85)-0.2*sstep(L-5,L,l)),3,true),'gi',Object.assign({},BD,{tm:90,tmp:300,tad:150,wf:bw(0.03,1),seed:954})));
   const amB=[-46,702,-37,716];   // (where the ampulla passes through the wall of the duodenum: there, and only there, the two lumens join)
-  gb.join=[cyd.sh];cyd.join=[gb.sh,cbd.sh];lhd.join=[cbd.sh];pdu.join=[cbd.sh];cbd.join=[lhd.sh,cyd.sh,pdu.sh];duo.join=[S.stomach,{sh:cbd.sh,bx:amB}];
-  gb.mrg=[cyd];cyd.mrg=[gb,cbd];lhd.mrg=[cbd];pdu.mrg=[Object.assign(Object.create(cbd),{yl:1})];cbd.mrg=[lhd,cyd,pdu,mb(duo,amB,false,120)];duo.mrg=[mb(cbd,amB,true,120)];
+  gb.join=[cyd.sh];cyd.join=[gb.sh,cbd.sh];lhd.join=[cbd.sh];pdu.join=[cbd.sh];cbd.join=[lhd.sh,cyd.sh,pdu.sh];duo.join=[S.stomach,{sh:cbd.sh,bx:amB},{sh:jej.sh,bx:[14,700,36,724]}];jej.join=[duo.sh];
+  gb.mrg=[cyd];cyd.mrg=[gb,cbd];lhd.mrg=[cbd];pdu.mrg=[Object.assign(Object.create(cbd),{yl:1})];cbd.mrg=[lhd,cyd,pdu,mb(duo,amB,false,120)];duo.mrg=[Object.assign(mb(cbd,amB,true,120),{ext:1.05,j0:700,j1:2200}),mb(jej,[14,700,36,724],false)];jej.mrg=[mb(duo,[14,700,36,724],false)];jej.mrgW=1;jej.ext=2.45;   // (by the flexure the jejunum takes on the thicker wall of the duodenum: drawn as far as that goes)
+  
   for(const o of [cyd,lhd,pdu])o.mrgW=1;cbd.mrgW=0;duo.mrgW=0;
+  for(const o of [cbd,lhd,cyd,pdu])o.ext=1.45;   // (where two ducts meet, a thin one takes on the wall of the common bile duct, and the rounded corner carries the outer layers further out: each duct is drawn as far as they go)
   cbd.cap={sh:duo.sh,e:2.05,bx:[-40,666,-24,689]};   // (the common bile duct passes behind the first part of the duodenum)
   pan.under=[cbd];cbd.uR=0.86;   // (the pancreas gives way to the common bile duct as far as its wall reaches there)
   ORG.splice(ORG.indexOf(pdu),1);ORG.splice(ORG.indexOf(pan),0,pdu);   // the pancreatic duct runs only in the pancreas: drawn just before it, so that nothing the pancreas covers shows round it
-  // at the porta the hepatic ducts go into the liver wrapped in a sheath of connective tissue, which the hepatocytes end against
-  add('Liver',S.liver,0,liver,{sheath:(x,y)=>{const X=x/1000,Y=y/1000;if(Y>637||X<-49||X>-16)return 1e9;
-    return (mn(sdf(cbd.sh,X,Y),sdf(lhd.sh,X,Y))*1000-1500-400*(vnoise(x/600,y/600,955)-0.5))}});
+  // The portal vein forms behind the neck of the pancreas and runs up and to the right, behind the first part of the duodenum and then in the free
+  // edge of the lesser omentum, behind the bile duct and the hepatic artery, to the porta hepatis. There it divides into right and left branches,
+  // which run into the liver with the ducts. The common hepatic artery leaves the coeliac trunk in front of the aorta and runs to the right above the
+  // pancreas; the hepatic artery proper goes up to the porta on the left of the bile duct, in front of the portal vein, and divides there too.
+  // Ducts lie in front of arteries, arteries in front of the portal vein, and all of them in front of the inferior vena cava: each keeps a whole
+  // wall where it passes behind another (o.over).
+  const haN=(X,Y)=>X>3?'Coeliac trunk':Y>683?'Common hepatic artery':'Hepatic artery proper';
+  const haP=V('Hepatic artery',[[8,690],[1,688.5],[-6,687],[-11,684],[-14.6,676],[-16.7,665],[-18.6,653],[-20,642],[-20.9,633],[-21,627]],[3,2.1,2,1.9,1.85,1.8,1.75,1.7,1.65,1.6],550,true,{nameAt:haN}),
+    haR=V('Right hepatic artery',[[-21,627],[-25.5,622.6],[-31,619],[-37,615.6],[-44,612.2],[-52,609.8]],[1.5,1.45,1.4,1.35,1.25,1.1],450,true),
+    haL=V('Left hepatic artery',[[-21,627],[-17,622.2],[-12,617.3],[-6,612.7],[0.5,609]],[1.45,1.4,1.35,1.25,1],450,true);
+  const pvT=V('Portal vein',[[-4,705],[-9,696],[-14,686],[-18.5,675],[-22,663],[-24.5,651],[-26.2,640],[-27.3,631.5]],[5.6,5.8,6,6.1,6.1,6,5.9,5.6],600,false),
+    pvR=V('Right portal vein',[[-27.3,631.5],[-31,626],[-37,620.4],[-44.5,616],[-53,613.4],[-62,612.5]],[4.5,4.4,4.2,3.9,3.4,2.7],400,false),
+    pvL=V('Left portal vein',[[-27.3,631.5],[-23.5,624.5],[-17.5,617],[-10.5,610.3],[-2.5,604.5]],[3.9,3.8,3.6,3.2,2.5],400,false);
+  haP.join=[haR.sh,haL.sh];haR.join=haL.join=[haP.sh];pvT.join=[pvR.sh,pvL.sh];pvR.join=pvL.join=[pvT.sh];
+  const cv=(o,w,bx)=>({sh:o.sh,w,bx}),dB=[-34,655,0,698],dC=[-50,600,0,700];   // (cv: something in front, and how far its outer surface stands from its outline, um)
+  const dct=[cv(cbd,800,dC),cv(lhd,800,dC),cv(cyd,700,dC)],aC=[cv(haP,550),cv(haR,450),cv(haL,450)];
+  for(const a of [haP,haR,haL])a.over=dct.concat([cv(duo,2050,dB),cv(pan,0)]);
+  for(const v of [pvT,pvR,pvL])v.over=dct.concat(aC,[cv(duo,2050,dB),cv(pan,0)]);
+  // at the porta the hepatic ducts and vessels go into the liver wrapped in a sheath of connective tissue, which the hepatocytes end against
+  add('Liver',S.liver,0,liver,{sheath:(x,y)=>{const X=x/1000,Y=y/1000;if(Y>637||Y<598||X<-68||X>4)return 1e9;
+    const q=mn(mn(sdf(cbd.sh,X,Y),sdf(lhd.sh,X,Y))*1000-1500,mn(mn(sdf(pvR.sh,X,Y),sdf(pvL.sh,X,Y)),sdf(pvT.sh,X,Y))*1000-1100,mn(sdf(haR.sh,X,Y),sdf(haL.sh,X,Y))*1000-1000);
+    return q-400*(vnoise(x/600,y/600,955)-0.5)}});
   // Ureters: from each renal pelvis down behind the bowel, over the iliac vessels, into the wall of the bladder.
   const uP={muc:mucUro,tm:380,tsm:0,tmp:900,tad:300,fA:330,fP:1500,cut:20,mH:0.05,mE:0.48,sero:false,axial:true,subName:'Lamina propria'};
   const urR=NEW(tubeOrg('Ureter',ST([[-66,763],[-60,774],[-54,792],[-46,815],[-35,838],[-25,858],[-15,871]],1.3,4,true),'uro',Object.assign({join:[kR.pel],seed:942},uP)));
@@ -4919,6 +4981,18 @@ function buildCoronal(){
   vv(ivL,[[48.5,940,1,-56],[48.4,1010,0,-1],[50.6,1080,-4,-66]]);vv(ivR,[[-48.5,940,-1,-56],[-48.4,1010,0,-1],[-50.6,1080,4,-66]]);
   ao.join=[lra.sh,rra.sh,iaL.sh,iaR.sh];for(const a of [lra,rra,iaL,iaR])a.join=[ao.sh];
   ivc.join=[lrv.sh,rrv.sh,ivL.sh,ivR.sh];for(const v of [lrv,rrv,ivL,ivR])v.join=[ivc.sh];
+  // The aorta and the vena cava keep a whole wall where an organ or vessel lies in front of them (see o.over in the vessel).
+  {const cA=o=>({sh:o.sh,w:o.fn===tube?o.tm+o.tsm+o.tmp+o.tad:o.fn===vessel?o.w:0,sex:o.sex}),bb=o=>[o.sh.x0,o.sh.y0,o.sh.x0+o.sh.nx*o.sh.h,o.sh.y0+o.sh.ny*o.sh.h],
+     hit=(a,b)=>{const p=bb(a),q=bb(b);return p[0]<q[2]&&q[0]<p[2]&&p[1]<q[3]&&q[1]<p[3]},si=ORG.filter(o=>o.name==='Small intestine'),liv=ORG.find(o=>o.fn===liver);
+   ao.over=[liv,duo,pan,haP,haL,pvL,lrv].concat(si.filter(o=>hit(o,ao))).map(cA);
+   ivc.over=[liv,duo,pan,haP,haL,haR,pvT,pvL,lhd].concat(si.filter(o=>hit(o,ivc))).map(cA)}
+  // Each vessel looks at what lies in front of it only within a box where that can change its wall (w - sdf + c.w > -50 in vessel()),
+  // found here on a half-millimetre grid with room to spare, so a tile elsewhere along a long vessel does not pay for it.
+  for(const v of [haP,haR,haL,pvT,pvR,pvL,ao,ivc]){const S=v.sh,C=v.over,n=C.length,B=C.map(()=>[1e9,1e9,-1e9,-1e9]),r=v.w/1000+1;
+    for(let Y=Math.floor(S.by0-r);Y<=S.by1+r;Y+=0.5)for(let X=Math.floor(S.bx0-r);X<=S.bx1+r;X+=0.5){if(sdf(S,X,Y)*1000>=v.w+400)continue;
+      for(let i=0;i<n;i++){const c=C[i],b=B[i];if(c.bx&&(X<c.bx[0]-1||Y<c.bx[1]-1||X>c.bx[2]+1||Y>c.bx[3]+1)||sdf(c.sh,X,Y)*1000>=c.w+v.w+450)continue;
+        if(X<b[0])b[0]=X;if(Y<b[1])b[1]=Y;if(X>b[2])b[2]=X;if(Y>b[3])b[3]=Y}}
+    v.over=C.map((c,i)=>{const b=B[i];if(b[2]<b[0])return null;const e=[b[0]-1,b[1]-1,b[2]+1,b[3]+1];return Object.assign({},c,{bx:c.bx?[mx(e[0],c.bx[0]),mx(e[1],c.bx[1]),mn(e[2],c.bx[2]),mn(e[3],c.bx[3])]:e})}).filter(c=>c)}
   kR.under=[urR,rra,rrv];kL.under=[urL,lra,lrv];
   // (hil: where a node's hilum is, mm, and the direction inwards from it: here the lower end of the short axis)
   both(s=>add('Axillary lymph node',EL(s*152,399,6.5,4.2,s*-0.5,3),0,lymphNode,{hil:[s*(152+4.2*sin(0.5)),399+4.2*cos(0.5),-s*sin(0.5),-cos(0.5)]}));
@@ -5074,6 +5148,9 @@ function skullFn(x,y,px,d){
 function finishPlane(P){
   for(const o of P.ORG){const s=o.sh,e=mx(o.ext,0)+0.01;o.x0=s.bx0-e;o.y0=s.by0-e;o.x1=s.bx1+e;o.y1=s.by1+e}
   for(const a of P.apps.concat(P.more||[])){a.x0=a.sh.bx0;a.y0=a.sh.by0;a.x1=a.sh.bx1;a.y1=a.sh.by1}
+  for(const o of P.ORG)if(o.mrg&&!o.mrgB&&o.mrg.every(J=>J.bx)){const B=[1e9,1e9,-1e9,-1e9];   // a tube whose shared walls are all boxed: one box round them all (um), so the rest of it does not look
+    for(const J of o.mrg){B[0]=mn(B[0],J.bx[0]);B[1]=mn(B[1],J.bx[1]);B[2]=mx(B[2],J.bx[2]);B[3]=mx(B[3],J.bx[3])}
+    o.mrgB=[B[0]*1000-1,B[1]*1000-1,B[2]*1000+1,B[3]*1000+1]}
   return P;
 }
 
@@ -5162,7 +5239,7 @@ function buildSagittal(){
     [-38,124.2],[-32,125.6],[-27,127.6],[-22,128.3],[-18.3,131],                                                  // through the choana; roof of the nasopharynx
     [-15.5,145],[-14.5,175],[-14.5,205],[-13.5,232],[-11.5,250],                                                  // posterior pharyngeal wall
     [-10.9,262],[-8.9,300],[-5.3,350],[-2.8,400],[-3.3,450],[-5.8,500],[-11.8,540],[-18.8,562],[-21.5,572],       // oesophagus, posterior wall
-    [-21.5,580],[-24,600],[-28,622],[-34,640],[-48,648],[-62,642],[-72,626],[-72,606],[-62,594],[-46,588],[-33,584],[-27.5,577], // stomach
+    [-21.5,580],[-25,594],[-36,608],[-50,622],[-56,636],[-62,646],[-70,641],[-74.5,626],[-73.5,606],[-63,594],[-46,588],[-33,584],[-27.5,577], // stomach, its back wall clear of the pancreas and vessels
     [-26.5,569],[-23.2,562],[-16.2,540],[-10.2,500],[-7.7,450],[-7.2,400],[-9.7,350],[-13.3,292.38],[-14.46,267],[-14.9,259.5],[-15.03,256.3],   // oesophagus, anterior wall, up to the cricoid
     // From here to the base of the tongue the front of the pharynx is the larynx's (below): this outline runs free in the lumen, clear of its walls,
     // behind the cricoid, over the arytenoids and above the epiglottis, and takes up the wall again on the tongue.
@@ -5190,10 +5267,10 @@ function buildSagittal(){
     lumN:(X,Y)=>naso(X,Y)?(X<-39?'Nasal cavity':'Nasopharynx'):Y<195&&Y>160&&X>-33?'Oropharynx':'',
     ext:4.8,fA:1,fP:7000,tm:600,tsm:500,tmp:0,tad:0});
   // The folds of the oesophagus and stomach, and every pattern that is counted along the wall, stay where they were before the outline was redrawn in the
-  // neck and before the nasal cavity became part of it: distance along the outline beyond the nose is counted less the length that was added (sK).
+  // neck, before the nasal cavity became part of it and before the stomach was redrawn: distance along the outline beyond the nose is counted less the length that was added (sK).
   gut.fN=178;gut.fP=7019.452236407868;
   {const P=gut.sh.poly,C=gut.sh.cum,at=(X,Y)=>{for(let i=0;i<P.length/2;i++)if(P[i*2]===X&&P[i*2+1]===Y)return C[i];throw new Error('outline point')};
-    gut.sK=[at(-97,149)*1000,(at(-14.5,175)-179.67980857756385)*1000]}
+    const o0=(at(-14.5,175)-179.67980857756385)*1000;gut.sK=[at(-97,149)*1000,o0,at(-26.5,569)*1000,o0-6567.046822771886]}   // (and beyond the stomach, less the 6.6 mm its redrawn outline gave up)
   $N[152]=sAlong(gut,cvX*1000,cvY*1000);$N[153]=sAlong(gut,-84000,169500);
   olG=gut;$N[169]=sAlong(gut,(-54-0.943*7.4)*1000,(129.41+0.3335*7.4)*1000);$N[170]=sAlong(gut,(-54+0.943*7.4)*1000,(129.41-0.3335*7.4)*1000);
   // Larynx and trachea, cut in the midline. One outline carries every wall the airway shares with the pharynx: from the base of the tongue down into the
@@ -5519,12 +5596,23 @@ function buildSagittal(){
 
   // ---- abdomen ----
   add('Liver',SP([[-72,504],[-52,522],[-32,525],[-27,542],[-36,566],[-58,580],[-78,572],[-84,540],[-80,512]],2),0,liver);
-  add('Pancreas',EL(-38,668,11,7,0.1,2),0,pancreas);
+  // In the midline the body of the stomach lies in front, the lesser sac behind it, then the neck of the pancreas with the splenic vein on its back.
+  // From the front of the aorta the coeliac trunk runs forward above the pancreas; a centimetre lower the superior mesenteric artery leaves it and runs
+  // down behind the neck of the pancreas, then in front of the left renal vein and the third part of the duodenum, each of which crosses the midline
+  // in the angle between the artery and the aorta, cut across here; below that it leaves the plane in the root of the mesentery.
+  const pan=add('Pancreas',EL(-35,634,6.5,10.5,0,2),0,pancreas);
   const sb={muc:mucSmall,tm:300,vil:680,fA:1700,fP:6500,cut:30,mH:0.175,mE:0.41};
-  tubeOrg('Duodenum',EL(-38,700,7.5,6,0,3.8,true),'gi',Object.assign({},sb,{tsm:900,sub:brunner}));
+  const duo=tubeOrg('Duodenum',EL(-27.7,688,2.6,6.5,0,3.8,true),'gi',Object.assign({},sb,{fA:1200,tsm:450,sub:(x,y,px)=>brunner(x,y,px,0,0,()=>0.2)}));   // (by the third part few Brunner glands are left)
   tubeOrg('Transverse colon',EL(-64,676,10,7.5,0,4.5,true),'gi',{muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:2400,fP:14000,cut:26,mH:0.155,mE:0.33});
   for(const l of [[-64,718,9.5,8],[-41,726,9,8.5],[-63,746,9.5,9],[-40,752,9.5,8.5],[-64,774,9.5,9],[-41,779,9,9],[-16,768,8.5,8.5],[-60,801,9.5,8.5],[-36,805,9.5,8.5],[-44,836,9,8.5,1],[-20,832,9,8,1]]){
     const p=Object.assign({},sb);if(l[4])p.sex=1;tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],0.2,3.5,true),'gi',p)}
+  {const aoD=ORG.find(o=>o.name==='Descending aorta'),cv=(o,w,bx)=>({sh:o.sh,w,bx});
+   const cel=NEW(add('Coeliac trunk',ST([[-15,604],[-21,604.5],[-26.5,606.5]],3,3,true),0.6,vessel,{w:600,art:true}));
+   const sma=NEW(add('Superior mesenteric artery',ST([[-17,617],[-22,621],[-26,628],[-28.5,637],[-30.5,648],[-32.5,662],[-34.5,680],[-36,697],[-36.8,708]],[3.1,3.05,3,2.95,2.9,2.8,2.7,2.6,2.5],3,true),0.6,vessel,{w:600,art:true}));
+   const spv=NEW(add('Splenic vein',EL(-30,624.5,2.2,3,0,2,true),0.35,vessel,{w:350,art:false,xs:true}));
+   const lrv=NEW(add('Left renal vein',EL(-24,645,1.6,4,0,2,true),0.35,vessel,{w:350,art:false,xs:true}));
+   aoD.join.push(cel.sh,sma.sh);cel.join=sma.join=[aoD.sh];
+   cel.over=[cv(gut,4800,[-40,590,-15,625])];sma.over=[cv(pan,0),cv(duo,1600)];spv.over=[cv(pan,0),cv(sma,600)];lrv.over=[cv(sma,600),cv(aoD,1500)]}
 
   // ---- pelvis ----
   const rRect={name:'Rectum',muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:1800,cut:26,mH:0.155,mE:0.33};
@@ -6144,7 +6232,10 @@ const STOPS=[
  {t:'Fold of the gallbladder',s:'One row of tall columnar cells with basal nuclei, on a core of lamina propria',x:-63.62,y:657.07,w:600},
  {t:'Cystic duct',s:'Its mucosa is raised in spiral folds, the valves of Heister',x:-43.27,y:646.75,w:8000},
  {t:'Common bile duct',s:'Tall columnar lining on a thin lamina propria; a wall of dense collagen with a little smooth muscle and small peribiliary glands; no muscle coat',x:-35.4,y:667,w:2600},
+ {t:'Porta hepatis',s:'The portal vein rises behind the bile duct and hepatic artery, and all three divide as they enter the liver',x:-28,y:642,w:44000},
  {t:'Major duodenal papilla',s:'The common bile duct and the pancreatic duct meet in the ampulla, ringed by the sphincter of Oddi, and open at the tip of the papilla',x:-40.8,y:710.8,w:12000},
+ {t:'Duodenum',s:'Villi over Brunner glands',x:-48.9,y:693,w:2000},
+ {t:'Duodenojejunal flexure',s:'The duodenum turns forward as the jejunum; its Brunner glands have thinned out on the way',x:30,y:719,w:30000},
  {t:'Stomach',s:'Pits, parietal and chief cells',x:113.3,y:612,w:1500,find:'Parietal cell',r:2,step:30,px:2},
  {t:'Gastroesophageal junction',s:'Squamous meets columnar',x:44.01,y:574.58,w:2600},
  {t:'Spleen',s:'White pulp in red pulp',x:130,y:628,w:1100},
@@ -6244,7 +6335,7 @@ const STOPS=[
  {t:'Spinal cord',s:'Motor neurons in the grey matter',x:17.5,y:230,w:1400,pl:1,find:'Motor neuron',r:3,step:30,px:4},
  {t:'Lumbar spine',s:'Vertebrae, discs, cauda equina',x:24,y:690,w:125000,pl:1},
  {t:'Intervertebral disc',s:'Annulus fibrosus around the nucleus pulposus',x:12,y:699.5,w:44000,pl:1},
- {t:'Duodenum',s:'Villi over Brunner glands',x:-38,y:705.65,w:2000,pl:1},
+ {t:'Superior mesenteric artery',s:'The left renal vein and the duodenum cross the midline between it and the aorta',x:-30,y:652,w:72000,pl:1},
  {t:'Rectum and anal canal',s:'Columnar gives way to squamous',x:8,y:906,w:20000,pl:1,sex:0},
  {t:'Uterus, cervix, vagina',s:'One lumen, three mucosae',x:-28,y:874,w:105000,pl:1,sex:0},
  {t:'Endocervix',s:'Mucinous glands near the external os',x:-9.54,y:880.19,w:3600,pl:1,sex:0},

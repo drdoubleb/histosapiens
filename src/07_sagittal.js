@@ -83,7 +83,7 @@ function buildSagittal(){
     [-38,124.2],[-32,125.6],[-27,127.6],[-22,128.3],[-18.3,131],                                                  // through the choana; roof of the nasopharynx
     [-15.5,145],[-14.5,175],[-14.5,205],[-13.5,232],[-11.5,250],                                                  // posterior pharyngeal wall
     [-10.9,262],[-8.9,300],[-5.3,350],[-2.8,400],[-3.3,450],[-5.8,500],[-11.8,540],[-18.8,562],[-21.5,572],       // oesophagus, posterior wall
-    [-21.5,580],[-24,600],[-28,622],[-34,640],[-48,648],[-62,642],[-72,626],[-72,606],[-62,594],[-46,588],[-33,584],[-27.5,577], // stomach
+    [-21.5,580],[-25,594],[-36,608],[-50,622],[-56,636],[-62,646],[-70,641],[-74.5,626],[-73.5,606],[-63,594],[-46,588],[-33,584],[-27.5,577], // stomach, its back wall clear of the pancreas and vessels
     [-26.5,569],[-23.2,562],[-16.2,540],[-10.2,500],[-7.7,450],[-7.2,400],[-9.7,350],[-13.3,292.38],[-14.46,267],[-14.9,259.5],[-15.03,256.3],   // oesophagus, anterior wall, up to the cricoid
     // From here to the base of the tongue the front of the pharynx is the larynx's (below): this outline runs free in the lumen, clear of its walls,
     // behind the cricoid, over the arytenoids and above the epiglottis, and takes up the wall again on the tongue.
@@ -111,10 +111,10 @@ function buildSagittal(){
     lumN:(X,Y)=>naso(X,Y)?(X<-39?'Nasal cavity':'Nasopharynx'):Y<195&&Y>160&&X>-33?'Oropharynx':'',
     ext:4.8,fA:1,fP:7000,tm:600,tsm:500,tmp:0,tad:0});
   // The folds of the oesophagus and stomach, and every pattern that is counted along the wall, stay where they were before the outline was redrawn in the
-  // neck and before the nasal cavity became part of it: distance along the outline beyond the nose is counted less the length that was added (sK).
+  // neck, before the nasal cavity became part of it and before the stomach was redrawn: distance along the outline beyond the nose is counted less the length that was added (sK).
   gut.fN=178;gut.fP=7019.452236407868;
   {const P=gut.sh.poly,C=gut.sh.cum,at=(X,Y)=>{for(let i=0;i<P.length/2;i++)if(P[i*2]===X&&P[i*2+1]===Y)return C[i];throw new Error('outline point')};
-    gut.sK=[at(-97,149)*1000,(at(-14.5,175)-179.67980857756385)*1000]}
+    const o0=(at(-14.5,175)-179.67980857756385)*1000;gut.sK=[at(-97,149)*1000,o0,at(-26.5,569)*1000,o0-6567.046822771886]}   // (and beyond the stomach, less the 6.6 mm its redrawn outline gave up)
   tgCV=sAlong(gut,cvX*1000,cvY*1000);tgTip=sAlong(gut,-84000,169500);
   olG=gut;olT0=sAlong(gut,(-54-0.943*7.4)*1000,(129.41+0.3335*7.4)*1000);olT1=sAlong(gut,(-54+0.943*7.4)*1000,(129.41-0.3335*7.4)*1000);
   // Larynx and trachea, cut in the midline. One outline carries every wall the airway shares with the pharynx: from the base of the tongue down into the
@@ -440,12 +440,23 @@ function buildSagittal(){
 
   // ---- abdomen ----
   add('Liver',SP([[-72,504],[-52,522],[-32,525],[-27,542],[-36,566],[-58,580],[-78,572],[-84,540],[-80,512]],2),0,liver);
-  add('Pancreas',EL(-38,668,11,7,0.1,2),0,pancreas);
+  // In the midline the body of the stomach lies in front, the lesser sac behind it, then the neck of the pancreas with the splenic vein on its back.
+  // From the front of the aorta the coeliac trunk runs forward above the pancreas; a centimetre lower the superior mesenteric artery leaves it and runs
+  // down behind the neck of the pancreas, then in front of the left renal vein and the third part of the duodenum, each of which crosses the midline
+  // in the angle between the artery and the aorta, cut across here; below that it leaves the plane in the root of the mesentery.
+  const pan=add('Pancreas',EL(-35,634,6.5,10.5,0,2),0,pancreas);
   const sb={muc:mucSmall,tm:300,vil:680,fA:1700,fP:6500,cut:30,mH:0.175,mE:0.41};
-  tubeOrg('Duodenum',EL(-38,700,7.5,6,0,3.8,true),'gi',Object.assign({},sb,{tsm:900,sub:brunner}));
+  const duo=tubeOrg('Duodenum',EL(-27.7,688,2.6,6.5,0,3.8,true),'gi',Object.assign({},sb,{fA:1200,tsm:450,sub:(x,y,px)=>brunner(x,y,px,0,0,()=>0.2)}));   // (by the third part few Brunner glands are left)
   tubeOrg('Transverse colon',EL(-64,676,10,7.5,0,4.5,true),'gi',{muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:2400,fP:14000,cut:26,mH:0.155,mE:0.33});
   for(const l of [[-64,718,9.5,8],[-41,726,9,8.5],[-63,746,9.5,9],[-40,752,9.5,8.5],[-64,774,9.5,9],[-41,779,9,9],[-16,768,8.5,8.5],[-60,801,9.5,8.5],[-36,805,9.5,8.5],[-44,836,9,8.5,1],[-20,832,9,8,1]]){
     const p=Object.assign({},sb);if(l[4])p.sex=1;tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],0.2,3.5,true),'gi',p)}
+  {const aoD=ORG.find(o=>o.name==='Descending aorta'),cv=(o,w,bx)=>({sh:o.sh,w,bx});
+   const cel=NEW(add('Coeliac trunk',ST([[-15,604],[-21,604.5],[-26.5,606.5]],3,3,true),0.6,vessel,{w:600,art:true}));
+   const sma=NEW(add('Superior mesenteric artery',ST([[-17,617],[-22,621],[-26,628],[-28.5,637],[-30.5,648],[-32.5,662],[-34.5,680],[-36,697],[-36.8,708]],[3.1,3.05,3,2.95,2.9,2.8,2.7,2.6,2.5],3,true),0.6,vessel,{w:600,art:true}));
+   const spv=NEW(add('Splenic vein',EL(-30,624.5,2.2,3,0,2,true),0.35,vessel,{w:350,art:false,xs:true}));
+   const lrv=NEW(add('Left renal vein',EL(-24,645,1.6,4,0,2,true),0.35,vessel,{w:350,art:false,xs:true}));
+   aoD.join.push(cel.sh,sma.sh);cel.join=sma.join=[aoD.sh];
+   cel.over=[cv(gut,4800,[-40,590,-15,625])];sma.over=[cv(pan,0),cv(duo,1600)];spv.over=[cv(pan,0),cv(sma,600)];lrv.over=[cv(sma,600),cv(aoD,1500)]}
 
   // ---- pelvis ----
   const rRect={name:'Rectum',muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:1800,cut:26,mH:0.155,mE:0.33};

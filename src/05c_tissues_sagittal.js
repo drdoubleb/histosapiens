@@ -294,14 +294,20 @@ function mucEndocx(t,gm,px,x,y,tm){ // endocervix: clefts lined by tall mucinous
     oE+=mix(0.45,0.1,sstep(17,12,dl));oH+=0.05+0.06*sstep(17,12,dl)+mix(0.4,nucl(dl-20.5,f,2.6,2.4,1,0,px,2,0.3),det(px,1.5,5));return}
   gLab='Cervical stroma';fibro(x,y,px,0.62,523);
 }
-function brunner(x,y,px){ // mucous glands of the duodenal submucosa
-  if(px>=20){gLab='Brunner glands';oE+=0.2;oH+=0.25;return true}
+function brunner(x,y,px,_g,_t,k){ // mucous glands of the duodenal submucosa
+  // k(x, y): where the glands thin out along the duodenum, how much of the submucosa they fill (1 to 0). They thin by lobules: each acinus is kept
+  // or left out by a slowly varying field at its own centre, so none is cut. From far off the layer is the mix of the two, in that share.
+  if(px>=20){const f=k?brK(k(x,y)):1;if(f<=0)return false;gLab=f>0.5?'Brunner glands':'Submucosa';
+    if(f<1){const e0=oE,h0=oH;submucosa(x,y,px);oE=e0+(oE-e0)*(1-f);oH=h0+(oH-h0)*(1-f);gLab=f>0.5?'Brunner glands':'Submucosa'}
+    oE+=0.218*f;oH+=0.123*f;return true}   // (the layer from far off, glands and the tissue between them: measured)
   voroB(x,y,38,0.8,531);const th=atan2(vDy,vDx),sd=vI*5+vJ,r=vF,inr=cellInr(vI,vJ,38,0.8,531),ov=mx(0,r-inr),b=vB-0.6*ov*ov/inr,dx=vDx,dy=vDy;
   if(b<1.2)return false;
+  if(k){const kk=k(x-dx,y-dy);if(kk<1&&0.6*vnoise((x-dx)/420,(y-dy)/420,533)+0.4*vnoise((x-dx)/150,(y-dy)/150,534)>kk*1.1-0.05)return false}   // (a lobule, or part of one, left out)
   tubeDepth(tbO,x-dx,y-dy,tbFA);if(tdGm<tbTm+24||tdG>tbEnd-24)return false;   // an acinus belongs to the submucosa only if its own centre does
   gLab='Brunner glands';if(r<2.5){oE+=0.05;return true}
-  oE+=0.14*(1+0.5*(vnoise(x/2.2,y/2.2,532)-0.5));oH+=0.08+mix(0.2,ringN(th,r,b,2.6,7,1.3,3.2,px,1.9,0.2,sd),det(px,1.5,5));return true;
+  oE+=0.14*(1+0.5*(vnoise(x/2.2,y/2.2,532)-0.5));oH+=0.08+mix(0.09,ringN(th,r,b,2.6,7,1.3,3.2,px,1.9,0.2,sd),det(px,1.5,5));return true;
 }
+function brK(k){return k>=1?1:k<=0?0:sstep(0.18,0.82,k)}   // (the share of the layer the kept lobules fill, for a given k: measured)
 function turbinate(x,y,px,d,o){ // respiratory mucosa over a venous plexus and a thin bony core
   const gm=-d*1000;
   if(gm<300){if(px>=14){gLab='Respiratory mucosa';oH+=0.07;oE+=0.47;return}mucResp(sarc(o.sh,x/1000,y/1000)*1000,gm,px,x,y,300);return}
