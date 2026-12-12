@@ -72,12 +72,13 @@ function sdf(sh,X,Y){
   return a+(b-a)*fx+(c-a)*fy+(a-b-c+e)*fx*fy;
 }
 // arc-length coordinate (mm) of the nearest boundary point; valid inside the band
+let sarcR=0;
 function sarc(sh,X,Y){
   const gx=(X-sh.x0)/sh.h,gy=(Y-sh.y0)/sh.h;
   if(gx<0||gy<0||gx>=sh.nx-1||gy>=sh.ny-1)return 0;
   const ix=gx|0,iy=gy|0,fx=gx-ix,fy=gy-iy,i=iy*sh.nx+ix,nx=sh.nx,w0=(1-fx)*(1-fy),w1=fx*(1-fy),w2=(1-fx)*fy,w3=fx*fy;
   const c=sh.cs[i]*w0+sh.cs[i+1]*w1+sh.cs[i+nx]*w2+sh.cs[i+nx+1]*w3,s=sh.sn[i]*w0+sh.sn[i+1]*w1+sh.sn[i+nx]*w2+sh.sn[i+nx+1]*w3;
-  let a=atan2(s,c);if(a<0)a+=TAU;a=a/TAU*sh.L;return sh.sK&&a>sh.sK[0]?a-sh.sK[1]:a;   // (sh.sK: beyond this point of a redrawn outline, distance along it is counted as it was before)
+  let a=atan2(s,c);if(a<0)a+=TAU;a=a/TAU*sh.L;sarcR=a;return sh.sK&&a>sh.sK[0]?a-sh.sK[1]:a;   // (sh.sK: beyond this point of a redrawn outline, distance along it is counted as it was before; sarcR: as it is now)
 }
 // open curve -> grids of arc length s (mm) and signed offset n (mm; positive on the +x side of a curve that runs down the page)
 function mkCurve(pts,band,h){
