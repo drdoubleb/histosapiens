@@ -70,15 +70,16 @@ function fatZig(x,y){
     if(d<60){if(own<0)own=lobOf((qx+bx)*S,(qy+by)*S);if(lobOf((qx+cx)*S,(qy+cy)*S)!==own){se+=exp(-d/7);if(d<m){m=d;fzNx=ex/l;fzNy=ey/l}}}}
   if(se>0){fzD=-7*Math.log(se);if(fzD<0)fzD=0}   // (where the septum turns a corner of the cell, the corner is rounded)
 }
-function fatLob(x,y,px){
+function fatLob(x,y,px,lim){ // lim: um to a surface that the fat cells beside it end at (a serous membrane), if there is one
   gLab='Adipose tissue';
   if(px>=250){oE+=FLE;oH+=FLH;return}
   voroB(x,y,2300,0.85,13);let sb=vB,nx=vNx,ny=vNy;
   if(px<48){if(sb<(px<16?150:112+0.5*px)){fatZig(x,y);sb=fzD;nx=fzNx;ny=fzNy}else sb=1e9}   // (the turning septum strays at most 94 um from the straight one, and no cell further than 135 um away is touched: measured)
-  if(px<16){if(sb<11){gLab='Fibrous septum';septum(x,y,px,sb,nx,ny,0.7,11);return}fat(x,y,px,sb-11);return}
+  const L=lim===undefined?1e9:lim;
+  if(px<16){if(sb<11){gLab='Fibrous septum';septum(x,y,px,sb,nx,ny,0.7,11);return}fat(x,y,px,sb-11<L?sb-11:L);return}
   const c=line(sb,px<48?11:14.3,px);   // (the straight line is 1.3 times shorter than the turning one, and wider by as much: the same share of the tissue)
   if(c>=1){gLab='Fibrous septum';septum(x,y,px,sb,nx,ny,0.7,11);return}
-  const e0=oE,h0=oH;fat(x,y,px,sb-11);
+  const e0=oE,h0=oH;fat(x,y,px,sb-11<L?sb-11:L);
   if(c>0){lobMix(c,0.7,FIBH,e0,h0);if(c>0.5)gLab='Fibrous septum'}
 }
 function smusL(u,v,px,lam){ // smooth muscle, cells running along u. lam: spacing of elastic lamellae in v, which the nuclei keep clear of; without it the cells undulate gently
