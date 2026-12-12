@@ -125,18 +125,19 @@ function epididymis(x,y,px,d,o){
   const b=vB,r=vF||1e-3,th=atan2(vDy,vDx),ux=vDx/r,uy=vDy/r,inr=cellInr(vI,vJ,330,0.8,341),ov=mx(0,r-inr),k=1.4*ov/inr,rb=b-0.7*ov*ov/inr,sd=vI*9+vJ,wl=det(px,25,90);
   const gx=-vNx-k*ux,gy=-vNy-k*uy;let E,H=0.04;
   if(rb<6){gLab='Loose stroma';if(wl>=1){fibro(x,y,px,0.32,0);return}E=0.3}
-  else if(rb<17){gLab='Smooth muscle coat';E=0.78;H=0.05+mix(0.14,ringN(th,r,rb,11.5,Math.round(TAU*inr/26),1.3,6,px,1.8,0.3,sd),det(px,1.5,5))}
+  else if(rb<17){gLab='Smooth muscle coat';E=0.78;H=0.05+mix(0.082,ringN(th,r,rb,11.5,Math.round(TAU*inr/26),1.3,6,px,1.8,0.3,sd),det(px,1.5,5))}
   else{const te=mn(50,inr*0.42),g=rb-17;
     if(g<te){gLab='Pseudostratified epithelium';E=0.54;
       if(g>te-8){gLab='Stereocilia';E=0.2+0.2*vnoise((x*uy-y*ux)/0.9,g/6,342)}
+      const hF=g>te-8?0:0.283;   // (what the two rows of nuclei come to once they cannot be drawn; none among the stereocilia: measured)
       if(px<8){voro(x,y,6.6,0.9,343);const c=h2(vI,vJ,344),gs=g-(gx*vDx+gy*vDy);   // nuclei by the depth of their own centre: basal cells below, principal cells above
-        H=0.06+mix(0.5,gs>2.6&&gs<9?(c<0.6?nucl(vDx,vDy,2.2,2.1,1,0,px,1.9,0.3):0):gs>=11&&gs<te-14?(c<0.85?nucl(vDx,vDy,4.3,1.9,ux,uy,px,1.75,0.4):0):0,det(px,2,8))}
-      else H=0.45}
-    else{gLab='Spermatozoa in the lumen';E=0.2;H=0.3;   // sperm heads: small dark ovals lying every which way, thinning towards the stereocilia
+        H=0.06+mix(hF,gs>2.6&&gs<9?(c<0.6?nucl(vDx,vDy,2.2,2.1,1,0,px,1.9,0.3):0):gs>=11&&gs<te-14?(c<0.85?nucl(vDx,vDy,4.3,1.9,ux,uy,px,1.75,0.4):0):0,det(px,2,8))}
+      else H=0.06+hF}
+    else{gLab='Spermatozoa in the lumen';E=0.209;H=0.378;   // sperm heads: small dark ovals lying every which way, thinning towards the stereocilia
       if(px<6){voro2(x,y,5.2,0.9,345);const dn=0.5+0.5*sstep(0,40,g-te)*(0.6+0.8*vnoise(x/38,y/38,346));let h=0;
         if(h2(vI,vJ,347)<dn){const a=TAU*h2(vI,vJ,348);h=nucl(vDx,vDy,2.3,0.95,cos(a),sin(a),px,2.3,0)}
         if(vF2<2.6&&h2(wI,wJ,347)<dn){const a=TAU*h2(wI,wJ,348);h=mx(h,nucl(wDx,wDy,2.3,0.95,cos(a),sin(a),px,2.3,0))}
-        H=mix(0.3,0.04+h,det(px,1.5,6))}}}
+        H=mix(0.378,0.04+h,det(px,1.5,6))}}}
   oE+=mix(EPE,E,wl);oH+=mix(EPH,H,wl);
 }
 const PRE=0.572,PRH=0.05;   // the prostate from far off: the mean colour of its glands and stroma

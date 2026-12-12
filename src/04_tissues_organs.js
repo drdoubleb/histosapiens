@@ -282,11 +282,14 @@ function chamber(x,y,px,d,o){
   gOrg=o.name;blood(x,y,px);
 }
 // ----- nervous system -----
+// The brain from far off is the colour its cells and fibres come to at high power, measured: a tissue of dark nuclei on a pale ground passes more
+// light than the same stain spread evenly would. WME, WMH: white matter, with the pale halos and the nuclei of its oligodendrocytes.
+const WME=0.541,WMH=0.028;
 function whiteM(x,y,px){
   gLab='White matter';
-  let E=0.56,H=0.05;
+  let E=WME,H=WMH;
   if(px<12){const d=det(px,2.5,12),w=vnoise(x/1800,y/1800,113);
-    const n=w<0.5?vnoise(x/38,y/5,114):vnoise(x/5,y/38,114);E*=1+0.28*(n-0.5)*d;
+    const n=w<0.5?vnoise(x/38,y/5,114):vnoise(x/5,y/38,114);E=mix(WME,0.56,det(px,1.5,5))*(1+0.28*(n-0.5)*d);
     voro(x,y,17,0.9,117);
     if(h2(vI,vJ,118)<0.4){E=mix(E,0.22,sstep(4.6,3,vF)*det(px,1.5,5));H=mix(H,nucl(vDx,vDy,2.3,2.2,1,0,px,2.1,0.1),det(px,2,6))}else H*=1-det(px,2,6)}
   oE+=E;oH+=H;
@@ -313,25 +316,34 @@ function cxLay(dp){const b4=1430-200*cxM+320*cxV,ly=dp<230?1:dp<480?2:dp<1150?3:
   else if(ly===5){cxOc=0.5;cxS0=8.3+1.2*cxM;cxS1=4.6+4.4*cxM}else if(ly===6){cxOc=0.66;cxS0=5;cxS1=3}else cxOc=0;
   if(cxV>0&&dp>1385&&dp<1470)cxOc=mix(cxOc,0.15,cxV);   // few cell bodies in the stripe of Gennari
   return ly}
+// Grey matter from far off: its ground of neuropil, glia and capillaries (GME, GMH), and what the bodies of its neurons add, in proportion to how
+// many there are and how large (GNE, GNH for each unit of gmLoad). cxKp: the share of the lattice's neurons a caller keeps, where it leaves some out.
+const GME=0.340,GMH=0.012,GNE=2.9e-4,GNH=6.3e-4;
+let cxKp=1;
+function gmLoad(occ,s0,s1,big){return occ*big*big*(s0*s0+s0*s1+s1*s1/3)}
+let gfE=0,gfH=0;
+function gmFar(dp){const L=dp>230?gmLoad(0.62,5,4.5,dp>900&&dp<2000?1.3:1)*cxKp:0;gfE=GME+GNE*L;gfH=GMH+GNH*L}   // (grey matter that is not cortex, as cortexG draws it at this depth)
 function cortexG(x,y,px,dp){ // dp = um below the pia
   gLab='Cerebral cortex';
-  let E=0.34,H=0.12,occ=0.62,s0=5,s1=4.5,big=dp>900&&dp<2000?1.3:1;
-  if(cxL){cxReg(cxO,x/1000,y/1000);const ly=cxLay(dp);gLab=CXN[ly];big=1;H+=ly===2||ly===4?0.05:ly===1?-0.04:0;
-    if(cxV>0){const g=sstep(1350,1385,dp)*(1-sstep(1470,1505,dp))*cxV;E=mix(E,0.52,g);H=mix(H,0.05,g);if(g>0.5)gLab='Stripe of Gennari'}}   // visual cortex: a band of myelinated fibres within layer IV
+  let E=0.34,H=0,occ=0.62,s0=5,s1=4.5,big=dp>900&&dp<2000?1.3:1,gen=0;
+  if(cxL){cxReg(cxO,x/1000,y/1000);const ly=cxLay(dp);gLab=CXN[ly];big=1;occ=cxOc;s0=cxS0;s1=cxS1;
+    if(cxV>0){gen=sstep(1350,1385,dp)*(1-sstep(1470,1505,dp))*cxV;E=mix(E,0.52,gen);if(gen>0.5)gLab='Stripe of Gennari'}}   // visual cortex: a band of myelinated fibres within layer IV
+  const L=dp>(cxL?200:230)?gmLoad(occ,s0,s1,big)*cxKp:0,eF=mix(GME,0.52,gen)+GNE*L,hF=GMH+GNH*L;   // the layer from far off: paler or darker only as its cells make it
   if(px<14){const w=det(px,3,14);E*=1+0.16*(vnoise(x/2.6,y/2.6,119)-0.5)*det(px,0.6,3);let hn=0;
     if(dp>(cxL?200:230)&&!cxNo){voro(x,y,46,0.9,113);const h=h2(vI,vJ,114);
       if(cxL){const cX=(x-vDx)/1000,cY=(y-vDy)/1000;cxReg(cxO,cX,cY);cxLay(cerDepth(cX,cY,cxO)*1000);occ=cxOc;s0=cxS0;s1=cxS1}   // a neuron takes its layer and its kind of cortex from its own centre, so none is cut at a boundary
       if(h<occ){const sz=(s0+s1*h2(vI,vJ,115))*big,th=atan2(vDy,vDx),rp=vF*(1+0.22*cos(3*th+h*20)),nm=sz>13?6.4:4.4;
-        const c=aa(sz-rp,px);if(c>0){gLab=sz>13?'Betz cell':sz>9?'Pyramidal neuron':'Neuron';E=mix(E,0.6,c*w);hn=0.3*c+nucl(vDx,vDy,mn(nm,sz*0.55),mn(nm-0.2,sz*0.52),1,0,px,1.25,1)}}}
+        const c=aa(sz-rp,px);if(c>0){gLab=sz>13?'Betz cell':sz>9?'Pyramidal neuron':'Neuron';E=mix(E,0.6,c);hn=0.3*c+nucl(vDx,vDy,mn(nm,sz*0.55),mn(nm-0.2,sz*0.52),1,0,px,1.25,1)}}}
     voro(x,y,24,0.9,116);const g=h2(vI,vJ,120);
     if(g<0.3){const rr=2.2+0.7*g*3;hn=mx(hn,nucl(vDx,vDy,rr,rr*0.92,1,0,px,2,0.15))}
     if(px<6){voro(x,y,130,0.9,121);if(h2(vI,vJ,122)<0.4&&vF<5){gLab='Capillary';if(vF>3.4){E=0.5;hn=0.4}else{E=0.05;oR+=1.2*aa(2.9-vF,px)*(h2(vI,vJ,143)<0.5?1:0)}}}
-    H=mix(H,hn,w);
-  }
+    E=mix(eF,E,w);H=hF*(1-w)*(1-w)+hn*w;   // (the even tint comes in late: nuclei half faded still take most of the light they did)
+  }else{E=eF;H=hF}
   oE+=E;oH+=H;
 }
+const CSE=0.071;   // the subarachnoid space from far off: the eosin that passes the light its wisps and the clear fluid between them do (measured)
 function csf(x,y,px){gLab='Subarachnoid space';
-  if(px<60){const n=vnoise(x/90,y/90,144);oE+=0.3*sstep(0.62,0.7,n)*det(px,10,60)}}
+  if(px<60){const n=vnoise(x/90,y/90,144);oE+=mix(CSE,0.3*sstep(0.62,0.7,n),det(px,10,60))}else oE+=CSE}
 function smn(a,b){const m=a<b?a:b,k=mn(2.4,1.2*m);if(k<=0)return m;const h=mx(k-abs(a-b),0)/k;return m-h*h*k*0.25}   // a minimum that rounds the crease where its two arguments are equal
 function cerDepth(X,Y,o){ // mm below the nearest pia of the cerebrum (outer surface, fissure or sulcus); -1 in the cerebrospinal fluid
   let dep=-sdf(o.sh,X,Y);
@@ -366,6 +378,7 @@ function purkinje(du,dv,px){ // du along the layer, dv across (um), centred on t
   const c=aa((1-hyp(du/8.5,dv/11))*8.5,px);if(c<=0)return 0;
   gLab='Purkinje cell';oE=mix(oE,0.66,c);oH=mix(oH,0.16+nucl(du,dv+1.5,4.7,4.5,1,0,px,1.2,1),c);return c;
 }
+const CGH=0.497,CGY=0.058;   // the granular layer from far off (measured)
 function cerebellum(x,y,px,d,o){
   const ds=-d;
   if(ds<0.03){gLab='Pia mater';oE+=0.45;oH+=0.2;return}
@@ -387,8 +400,8 @@ function cerebellum(x,y,px,d,o){
       voro2(x,y,6.5,0.9,152);const d2=vF2,bx=wDx,by=wDy,bi=wI,bj=wJ;
       let h=granN(x,y,vDx,vDy,vI,vJ,px,o,inside,isl,ix,iy);
       if(d2<3.5)h=mx(h,granN(x,y,bx,by,bi,bj,px,o,inside,isl,ix,iy));
-      H+=mix(0.66*gw,h,w)}
-    else H+=mix(0.9,0.66,det(px,12,48))*gw}   // from far off the layer is drawn a little darker than its cells add up to: it is the landmark of the folia
+      H+=mix(CGH*gw,h,w);oY+=CGY*gw*(1-w)}
+    else{H+=CGH*gw;oY+=CGY*gw}}   // from far off the layer is what its crowded nuclei and the pale glomeruli between them come to: lighter, and a little less blue, than one even stain
   const ww=sstep(598,626,um);
   if(ww>0){const e0=oE,h0=oH;whiteM(x,y,px);const we=oE-e0,wh=oH-h0;oE=e0;oH=h0;if(um>=612)gLab='White matter';E=mix(E,we,ww);H+=wh*ww}
   oE+=E;oH+=H;
@@ -404,7 +417,7 @@ function brainstemC(x,y,px){
   const tegm=()=>{const n=0.65*vnoise(qx/3200,qy/3200,155)+0.35*vnoise(qx/1100+9,qy/1100+4,159);if(n>0.58)grey('Reticular formation');else white('White matter')};
   if(Y<112){gOrg='Midbrain';if(hyp(ax-3.2,Y-104.6)<2.6){grey('Red nucleus');return}tegm();return}
   if(Y<138){gOrg='Pons';
-    if(px>400){oE+=0.46;oH+=0.08;gLab='Base of the pons';return}
+    if(px>400){oE+=0.46;oH+=0.035;gLab='Base of the pons';return}
     if(vnoise(qx/800,qy/5200,492)>1-0.4*sstep(2,4.2,ax)*sstep(10.5,8,ax)){white('Corticospinal fibres');return}   // (the bundles thin out towards the midline and the sides, with no straight limit)
     const t=qy/1300+1.7*vnoise(qx/2100,qy/2600,491)+0.5*vnoise(qx/700,qy/900,497);if(t-floor(t)<0.4+0.22*vnoise(qx/1500,qy/1500,507))   // bands that wander, merge and vary in width
       white('Transverse pontine fibres');else grey('Pontine nuclei');return}
@@ -426,7 +439,7 @@ function brainstemC(x,y,px){
   if(ax<(2.5+0.4*vnoise(qy/1500,3,493))*sstep(191,184,Y)){cortexG(x,y,px,1200);gLab=gLab==='Pyramidal neuron'||gLab==='Neuron'?'Motor neuron':gLab==='Cerebral cortex'?'Grey matter':gLab;return}
   white('White matter (funiculus)');
 }
-const SNO={k:4};
+const SNO={k:4},SNK=0.028;   // (SNK: the neuromelanin of the substantia nigra from far off)
 // The brainstem in the midline, front to back. Midbrain: cerebral peduncle, substantia nigra, tegmentum, then the colliculi behind the aqueduct. Pons: a
 // base of pontine nuclei with the transverse fibres cut across as round bundles and corticospinal fibres running down, and the tegmentum behind. Medulla:
 // the pyramid in front.
@@ -471,13 +484,15 @@ let dgW=0;      // set by a nucleus's own o.pt(X,Y,depth): how much of this poin
 let dgL=null;   // the lamina's name,
 let dgN=null;   // and the name of the part of the nucleus around it
 function deepGrey(x,y,px,d,o){
-  const k=o.k,f=k===2?0.58:k===0?0.26:k===1?0.07:0;   // the share of each that is myelinated fibres
+  const k=o.k,f=k===2?0.6:k===0?0.31:k===1?0.04:0;   // the share of each that is myelinated fibres (as they are drawn at high power: measured)
   if(px>80){
-    if(o.pt){o.pt(x/1000,y/1000,-d);oE+=mix(mix(0.34,0.56,f),0.56,dgW);oH+=mix(mix(0.12,0.05,f),0.05,dgW);gLab=dgW>0.5?dgL:dgN;return}
-    oE+=mix(0.34,0.56,f);oH+=mix(0.12,0.05,f);if(k===4)oK+=0.05;gLab='Grey matter';return}
-  let qx=x,qy=y,dq=-d,lw=0;cxNo=0;
+    gmFar(k===1?600:1200);const fr=o.sh?c01(0.8+3.5*d):0;   // (fr: how much of the nucleus's frayed edge is white matter, this far in)
+    if(o.pt){o.pt(x/1000,y/1000,-d);const w=1-(1-dgW)*(1-fr);oE+=mix(mix(gfE,WME,f),WME,w);oH+=mix(mix(gfH,WMH,f),WMH,w);gLab=dgW>0.5?dgL:dgN;return}
+    oE+=mix(mix(gfE,WME,f),WME,fr);oH+=mix(mix(gfH,WMH,f),WMH,fr);if(k===4)oK+=SNK*(1-fr);gLab='Grey matter';return}
+  let qx=x,qy=y,dq=-d,lw=0,fr=0;cxNo=0;
   if(px<14&&nearCell(x,y)){qx=ncX;qy=ncY;if(o.sh){dq=-sdf(o.sh,qx/1000,qy/1000);if(dq<0.014)cxNo=1}}   // a neuron too near the edge of the nucleus to fit inside it is left out
-  if(o.sh&&-d<0.3&&vnoise(qx/95,qy/95,465)>0.3+0.7*(-d/0.3)){whiteM(x,y,px);gLab='White matter';cxNo=0;return}   // the edge of a nucleus frays into the white matter around it
+  if(o.sh&&-d<0.3){   // the edge of a nucleus frays into the white matter around it: strand by strand, and from 30 um a pixel by the share of white at each depth
+    if(px>=30)fr=c01(0.8+3.5*d);else if(vnoise(qx/95,qy/95,465)>0.3+0.7*(-d/0.3)){whiteM(x,y,px);gLab='White matter';cxNo=0;return}}
   if(o.pt){o.pt(qx/1000,qy/1000,dq);   // a nucleus in parts: its laminae interlock with the grey at high power and blend with it at low power
     if(dgW>0){if(px>=14)lw=dgW;else if(dgW>=1||sstep(0.2,0.8,vnoise(qx/95,qy/95,467))<dgW){whiteM(x,y,px);gLab=dgL;cxNo=0;return}}}
   if(k===1){ // striatum: small neurons, crossed by slender bundles of myelinated fibres on their way to and from the internal capsule
@@ -486,10 +501,11 @@ function deepGrey(x,y,px,d,o){
     if(px<25){if(hard){whiteM(x,y,px);gLab='Myelinated fibres';cxNo=0;return}}
     else{const wf=mix(f,hard,det(px,25,60));lw=1-(1-wf)*(1-lw)}}   // at low power the fibres are too fine to draw one by one: their share is mixed in
   const e0=oE,h0=oH;cortexG(x,y,px,k===1?600:1200);cxNo=0;
-  if(lw>0){oE=e0+mix(oE-e0,0.56,lw);oH=h0+mix(oH-h0,0.05,lw)}
-  if(k===4){const kw=det(px,3,14),nr=gLab==='Pyramidal neuron'||gLab==='Neuron';oK+=0.05*(1-kw);   // neuromelanin: from far off a faint brown cast over the whole nucleus,
+  if(lw>0){oE=e0+mix(oE-e0,WME,lw);oH=h0+mix(oH-h0,WMH,lw)}
+  if(k===4){const kw=det(px,3,14),nr=gLab==='Pyramidal neuron'||gLab==='Neuron';oK+=SNK*(1-kw)*(1-kw);   // neuromelanin: from far off a faint brown cast over the whole nucleus,
     if(nr){gLab='Pigmented neuron';oK+=mix(0.5*kw,1.2*sstep(0.35,0.6,vnoise(x/1.6,y/1.6,466)),det(px,1,6))}}   // which gathers into its neurons, and then into their granules
   if(k===4&&gLab==='Pigmented neuron');else if(gLab==='Cerebral cortex')gLab=o.pt?(lw>0.5?dgL:dgN):'Neuropil';else if(gLab==='Pyramidal neuron')gLab='Neuron';
+  if(fr>0){oE=e0+mix(oE-e0,WME,fr);oH=h0+mix(oH-h0,WMH,fr);if(fr>0.5)gLab='White matter'}
 }
 // Hippocampus, cut across: the pyramidal layer of Ammon's horn curls from the subiculum round the ventricular side and in to end (CA4) inside the dentate
 // gyrus, whose band of granule cells clasps that end. o.ca and o.dg are the two curves; o.sg is +1 or -1 (which side).
@@ -502,23 +518,27 @@ function curveBand(c,X,Y){ // distance (um) from a curve, for points that lie be
 // end, CA4. Each eases into the next, and the layer tapers away at both ends.
 function hipW(s){return (300-130*sstep(0.38,0.46,s)+80*sstep(0.5,0.6,s)+80*sstep(0.76,0.86,s))*sstep(0,0.08,s)*sstep(1,0.96,s)}
 function hipOcc(s){return 0.82+0.14*sstep(0.38,0.46,s)-0.1*sstep(0.5,0.6,s)-0.36*sstep(0.76,0.86,s)}
+const HDH=0.70,HDY=0.085;   // the granule cell band of the dentate gyrus once its nuclei cannot be told apart (measured)
 function hippocampus(x,y,px,d,o){
   const X=x/1000,Y=y/1000,dep=-d*1000,u=o.sg*(X-o.cx);
   const nA=curveBand(o.ca,X,Y),sA=cvS/o.ca.L,nD=curveBand(o.dg,X,Y),LD=o.dg.L,wA=hipW(sA),wD=85*sstep(0,0.45,cvS)*sstep(LD,LD-0.45,cvS);   // the granule layer narrows to a point at each end
-  if(px>40){oE+=0.34;oH+=0.1+0.55*line(nD,wD,px)+0.2*line(nA,wA,px);gLab=nD<wD?'Dentate gyrus':nA<wA?'Pyramidal layer':'Hippocampus';return}
-  if(dep<320*sstep(-4.6,-2.6,u)){whiteM(x,y,px);gLab='Alveus';return}   // white matter on every side but the medial one, where it thins away
+  const al=c01((320*sstep(-4.6,-2.6,u)-dep)/mx(px,1)+0.5);   // the alveus: white matter on every side but the medial one, where it thins away
+  if(al>=1){whiteM(x,y,px);gLab='Alveus';return}
+  if(px>40){const cD=line(nD,wD,px),cA=line(nA,wA,px),e0=oE,h0=oH;oE+=GME+0.06*cA;oH+=GMH+0.9*HDH*cD+0.17*cA;oY+=0.9*HDY*cD*(1-al);gLab=nD<wD?'Dentate gyrus':nA<wA?'Pyramidal layer':'Hippocampus';
+    if(al>0){oE=e0+mix(oE-e0,WME,al);oH=h0+mix(oH-h0,WMH,al);if(al>0.5)gLab='Alveus'}return}
+  if(al>0.5){whiteM(x,y,px);gLab='Alveus';return}
   // Granule cells of the dentate gyrus. Each nucleus is kept or dropped whole, by where its own centre lies, so the band has a cell-by-cell edge.
-  {const wq=det(px,1.7,6.7),hM=1.06*sstep(wD+3,wD*0.8,nD);let hN=0;
+  {const wq=det(px,1.7,6.7),hM=HDH*sstep(wD+3,wD*0.8,nD);let hN=0;
     if(wq>0&&nD<wD+9){voro(x,y,6.9,0.9,471);const hh=h2(vI,vJ,474),dx=vDx,dy=vDy,nC=curveBand(o.dg,(x-dx)/1000,(y-dy)/1000),wC=85*sstep(0,0.45,cvS)*sstep(LD,LD-0.45,cvS);
       if(nC<wC*(0.84+0.3*hh)&&h2(vI,vJ,475)<0.95)hN=nucl(dx,dy,2.8,2.6,1,0,px,2.6,0.25)}
-    const hg=mix(hM,hN,wq);if(hg>0.02||nD<wD*0.8){gLab='Dentate gyrus · granule cell layer';oE+=0.33;oH+=hg;return}}
+    const hg=mix(hM,hN,wq);if(hg>0.02||nD<wD*0.8){gLab='Dentate gyrus · granule cell layer';oE+=0.33;oH+=hg;oY+=HDY/HDH*hM*(1-wq);return}}
   // Pyramidal neurons, likewise whole, thinning out towards the edges of their layer; the layer has no tint of its own.
   const P=nA<wA?sstep(wA,wA*0.8,nA):0,cov=0.42*hipOcc(sA)*P,w=det(px,3,14);
   if(w>0&&nA<wA+14){voro(x,y,22,0.85,472);const h=h2(vI,vJ,473),dx=vDx,dy=vDy,r=vF,nC=curveBand(o.ca,(x-dx)/1000,(y-dy)/1000),sC=cvS/o.ca.L,wC=hipW(sC);
     if(nC<wC&&h2(vI,vJ,476)<hipOcc(sC)*sstep(wC,wC*0.8,nC)){const sz=7+3*h,th=atan2(dy,dx),c=aa(sz-r*(1+0.22*cos(3*th+h*20)),px);
       if(c>0){gLab=(sC<0.42?'CA1':sC<0.55?'CA2':sC<0.81?'CA3':'CA4')+' · pyramidal neuron';
-        oE+=mix(0.34+0.2*cov,0.34+0.28*c,w);oH+=mix(0.12+0.25*cov,0.1+0.3*c+nucl(dx,dy,4.3,4.1,1,0,px,1.25,1),w);return}}}
-  cortexG(x,y,px,100);oE+=(1-w)*0.2*cov;oH+=(1-w)*0.25*cov;gLab=nA<wA?'Stratum pyramidale':nD<420?'Dentate gyrus · molecular layer':'Stratum radiatum';
+        oE+=mix(GME+0.22*cov,0.34+0.28*c,w);oH+=mix(GMH+0.59*cov,0.1+0.3*c+nucl(dx,dy,4.3,4.1,1,0,px,1.25,1),w);return}}}
+  cortexG(x,y,px,100);oE+=(1-w)*0.22*cov;oH+=(1-w)*0.59*cov;gLab=nA<wA?'Stratum pyramidale':nD<420?'Dentate gyrus · molecular layer':'Stratum radiatum';
 }
 const CPE=0.065,CPH=0.04,CPR=0.057;   // the plexus at low power: the mean colour of its fronds and the fluid between them
 // Choroid plexus: fronds with a fibrovascular core under a cuboidal epithelium, bathed in cerebrospinal fluid. It comes into focus by degrees. From far
@@ -579,13 +599,14 @@ function spleen(x,y,px,d,o){
   if(px<12&&hyp(ax,ay)<20){gLab='Central arteriole';if(hyp(ax,ay)<8)oR+=1.2*rbcM(x,y,px,167,0.8);else{oE+=0.85;oH+=0.25}return}
   const wp=sstep(-75,5,f),g2=sstep(gc-15,gc+15,f),mH=mix(0.22,mix(0.56,0.26,g2),wp),E=0.24+0.05*g2;   // (low-power amounts: the mean colour of the cells drawn at high power)
   gLab=f>gc?'Germinal centre':f>0?(gc<1e8?'Mantle zone':'Lymphoid follicle'):f>-70?'Marginal zone':'Red pulp';
-  if(px>8){oE+=E;oH+=mH;oR+=0.375*(1-wp);return}
+  const eF=E-0.086*(1-wp),rF=0.388*(1-wp);   // (the red pulp once its cells cannot be told apart: red cells and nuclei standing dark on a pale ground pass more light than the same stain spread evenly: measured)
+  if(px>8){oE+=eF;oH+=mH;oR+=rF;return}
   LY.f=f;LY.near=f>-150&&(f<70||abs(f-gc)<50);LY.Lx=Lx;LY.Ly=Ly;LY.R=R;LY.gc=gc;LY.ax=ax;LY.ay=ay;LY.tr=trv<0.02;LY.cap=dep<125;LY.sh=o.sh;
   const hm=lyMacro(x,y,px,f),w=det(px,1.5,5);
   voro2(x,y,6.6,0.9,169);const d2=vF2,bx=wDx,by=wDy,bi=wI,bj=wJ;
   let H=spAt(x,y,vDx,vDy,vI,vJ,px),Rr=lyR;
   if(d2<4.4){const h=spAt(x,y,bx,by,bi,bj,px);if(h>H)H=h;if(lyR>Rr)Rr=lyR}
-  oE+=E;oH+=mix(mH,H+hm,w);oR+=mix(0.375*(1-wp),Rr,w);
+  oE+=mix(eF,E,w);oH+=mix(mH,H+hm,w);oR+=mix(rF,Rr,w);
 }
 // The node has a hilum where its outline says so (o.hil: the point, and the direction inwards). Towards it the zones count depth as greater than it is,
 // so the medulla comes up to the surface there and the follicles stop short; at the hilum itself, connective tissue with the node's artery and vein
