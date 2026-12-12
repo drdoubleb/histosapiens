@@ -334,11 +334,11 @@ function buildSagittal(){
     lpW=sstep(lpT-700,lpT-60,gm);lipCover(lipA(y<173500?0:1,x/1000,y/1000,t),gm,px,x,y,0,lipM(x,y));lpW=0};
   const lipSub=(x,y,px,z,T)=>{
     if(px>=40&&glands(x,y,px,glTh))return true;
-    if(px<25){const e0=oE,h0=oH;submucosa(x,y,px);if(gLab!=='Submucosa')return true;oE=e0;oH=h0}   // (a vessel stands clear)
+    if(px<40){const e0=oE,h0=oH;submucosa(x,y,px);if(gLab!=='Submucosa')return true;oE=e0;oH=h0}   // (a vessel stands clear)
     lipBed(x,y,px,1e3,lipM(x,y),sstep(T-700,T-60,z));gLab='Submucosa';return true};
   const rLipU={name:'Upper lip',lumName:'Oral vestibule',mucName:'Labial mucosa',muc:mucLipV,tm:800,tsm:1300,tmp:0,tad:0,cut:1e9,mH:0.21,mE:0.38,gl:true,sub:lipSub},
     rLipL=Object.assign({},rLipU,{name:'Lower lip'}),
-   rGng={name:'Gingiva',lumName:'Oral vestibule',mucName:'Gingiva',muc:inV(mucGing),tm:2100,tsm:0,tmp:0,tad:0,cut:40,mH:0.19,mE:0.52},
+   rGng={name:'Gingiva',lumName:'Oral vestibule',mucName:'Gingiva',muc:inV(mucGing),tm:2100,tsm:0,tmp:0,tad:0,cut:1e9,mH:0.19,mE:0.52},   // (cut: the gum draws its own far view, see mucGing)
     rGngO=Object.assign({},rGng,{lumName:'Oral cavity',muc:inO(mucGing)}),rPalG=Object.assign({},rGngO,{tm:3600}),rFlo=Object.assign({},rOral,{lumName:'Oral cavity',muc:inO(mucSquam)});
   // (where the face of a lip that meets the other turns up or down into the vestibule, the turn is rounded: round a sharp one the cover would shear)
   const fillet=(P,i,R,n)=>{const a=P[i-1],b=P[i],c=P[i+1],ux=a[0]-b[0],uy=a[1]-b[1],vx=c[0]-b[0],vy=c[1]-b[1],lu=hyp(ux,uy),lv=hyp(vx,vy),th=Math.acos((ux*vx+uy*vy)/(lu*lv)),tl=R/Math.tan(th/2),

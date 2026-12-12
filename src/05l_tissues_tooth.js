@@ -103,12 +103,17 @@ function tooth(x,y,px,d,o){
 // (the sulcus); gvJ, mm short of the neck; gvT, mm of gum between the sulcus and the outer face (the two epithelia share it, so neither is cut off by the other). The outer face of the gum wears a thick epithelium with a layer of parakeratin over dense lamina
 // propria bound to the tooth and the bone; the sulcus a thin one, bare of keratin, which at its bottom lies against the enamel (junctional
 // epithelium). Past the gum, 3.5 mm from its margin, the alveolar mucosa: thinner epithelium, no keratin, on a loose lamina propria.
+const GVE=0.45,GVH=0.31;   // the gum's epithelium from far off, as one flat band (measured)
 let gvA=0,gvQ=0,gvS=0,gvJ=0,gvT=9,gvE=0.55;   // (gvE: how thick the epithelium is where it is not the gum's, as a share of the full)
 function mucGing(t,gm,px,x,y,tm){
   if(gm<0){gLab=gvS&&gvA>0?'Gingival sulcus':'Lumen';return}
   const gum=1-sstep(3.3,3.8,gvA),kr=gvS?0:11*gum;
-  if(gm<kr){gLab='Parakeratinised layer';oE+=0.82+0.1*sin(gm*TAU/5.5)*det(px,1,3.5);oH+=0.07;return}
   esoK=gvS?mn(mix(0.2,0.3,sstep(0,0.6,gvJ)),0.5*gvT):mn(mix(gvE,0.85,gum),0.85*gvT);   // (of a free gum 1 mm thick the outer epithelium takes up to 0.28, the sulcus's 0.17)
+  if(px>24){ // from far off: bands, each by the share of the pixel it covers (keratin, epithelium, and under them the lamina propria as it is drawn)
+    const A=bandC(gm,0,kr,px),B=bandC(gm,kr,kr+330*esoK,px),r=mx(0,1-A-B),e0=oE,h0=oH;
+    if(gum>=1)fibro(x,y,px,0.66,1081);else{lamina(x,y,px);if(gum>0){const e1=oE-e0,h1=oH-h0;oE=e0;oH=h0;fibro(x,y,px,0.66,1081);oE=e0+mix(e1,oE-e0,gum);oH=h0+mix(h1,oH-h0,gum)}}
+    oE=e0+r*(oE-e0)+A*0.82+B*GVE;oH=h0+r*(oH-h0)+A*0.07+B*GVH;gLab=gm<kr+330*esoK?'Stratified squamous epithelium':'Lamina propria';return}
+  if(gm<kr){gLab='Parakeratinised layer';oE+=0.82+0.1*sin(gm*TAU/5.5)*det(px,1,3.5);oH+=0.07;return}
   if(squamous(t,gm-kr,px)){if(gvS&&gLab==='Stratified squamous epithelium')gLab=gvJ<0.45?'Junctional epithelium':'Sulcular epithelium';return}
   gLab='Lamina propria';
   if(gum>=1){fibro(x,y,px,0.66,1081);return}

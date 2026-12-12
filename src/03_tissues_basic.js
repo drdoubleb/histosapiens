@@ -46,17 +46,38 @@ function fatIn(x,y,px,lab,rest){const e0=oE,h0=oH,r0=oR,k0=oK,y0=oY,cs=fat(x,y,p
   const fe=oE-e0,fh=oH-h0;oE=e0;oH=h0;rest(x,y,px);oE=e0+fe+cs*(oE-e0);oH=h0+fh+cs*(oH-h0);oR=r0+cs*(oR-r0);oK=k0+cs*(oK-k0);oY=y0+cs*(oY-y0);if(cs<0.5)gLab=lab}
 // Adipose tissue: fat in lobules between thin fibrous septa. Each fat cell beside a septum ends at it with its own membrane instead of being
 // crossed by it. From 16 um per pixel a septum is no wider than a pixel or two and is drawn by the share of the pixel it covers (as light, as
-// above); from 250 um per pixel the lobules themselves are only a few pixels wide, and the septa's share of the tissue (1.88%, measured) is in the tone.
+// above); from 250 um per pixel the lobules themselves are only a few pixels wide, and the septa's share of the tissue (2.44%, measured) is in the tone.
 function lobMix(c,sE,sH,e0,h0){ // lay a septum of tone (sE,sH) over the share c of a pixel whose fat was added after (e0,h0)
   const fE=oE-e0,fH=oH-h0,D=0.85*(sE-fE)+0.7*(sH-fH),s=abs(D)<1e-4?c:-Math.log(1-c*(1-exp(-D)))/D;oE=e0+fE+s*(sE-fE);oH=h0+fH+s*(sH-fH)}
-const FLD=0.85*(0.7-FATE)+0.7*(FIBH-FATH),FLS=-Math.log(1-0.0188*(1-exp(-FLD)))/FLD,FLE=FATE+FLS*(0.7-FATE),FLH=FATH+FLS*(FIBH-FATH);   // fat with its septa, from far off
+const FLD=0.85*(0.7-FATE)+0.7*(FIBH-FATH),FLS=-Math.log(1-0.0244*(1-exp(-FLD)))/FLD,FLE=FATE+FLS*(0.7-FATE),FLH=FATH+FLS*(FIBH-FATH);   // fat with its septa, from far off
+// A septum does not cut through fat cells. Each cell belongs whole to the lobule its centre lies in, and the septum runs between the cells
+// of one lobule and those of the next, turning with their borders. fzD: the distance (um) from a point to the middle of the nearest border
+// between its own fat cell and a cell of another lobule (1e9 if there is none within 60 um); fzNx,fzNy: the normal of that border.
+// (From 48 um per pixel the turns are smaller than a pixel and the septum is the straight line they follow.)
+let fzD=0,fzNx=1,fzNy=0;
+const lbP=new Float64Array(18);let lbI=1e9,lbJ=1e9;   // the nine lobule centres round the last point asked about (points come in runs)
+function lobOf(x,y){ // the lobule a point lies in, as one number
+  const qx=x/2300,qy=y/2300,ix=floor(qx),iy=floor(qy);let best=1e9,b=0;
+  if(ix!==lbI||iy!==lbJ){lbI=ix;lbJ=iy;for(let j=-1,k=0;j<=1;j++)for(let i=-1;i<=1;i++,k+=2){const h=hi(ix+i,iy+j,13);lbP[k]=ix+i+0.5+((h&65535)/65536-0.5)*0.85;lbP[k+1]=iy+j+0.5+((h>>>16)/65536-0.5)*0.85}}
+  for(let k=0;k<18;k+=2){const cx=lbP[k]-qx,cy=lbP[k+1]-qy,d=cx*cx+cy*cy;if(d<best){best=d;b=k}}
+  return (ix+(b>>1)%3)*8191+iy+((b>>1)/3|0)}
+function fatZig(x,y){
+  const S=84,J=0.9,qx=x/S,qy=y/S,ix=floor(qx),iy=floor(qy);let best=1e9,bi=0,bj=0,bx=0,by=0,own=-1,m=1e9,se=0;fzD=1e9;
+  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const h=hi(ix+i,iy+j,11),cx=ix+i+0.5+((h&65535)/65536-0.5)*J-qx,cy=iy+j+0.5+((h>>>16)/65536-0.5)*J-qy,d=cx*cx+cy*cy;
+    if(d<best){best=d;bi=ix+i;bj=iy+j;bx=cx;by=cy}}
+  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){if(i===0&&j===0)continue;
+    const h=hi(bi+i,bj+j,11),cx=bi+i+0.5+((h&65535)/65536-0.5)*J-qx,cy=bj+j+0.5+((h>>>16)/65536-0.5)*J-qy,ex=cx-bx,ey=cy-by,l=sqrt(ex*ex+ey*ey),d=(cx*cx+cy*cy-best)/(2*l)*S;
+    if(d<60){if(own<0)own=lobOf((qx+bx)*S,(qy+by)*S);if(lobOf((qx+cx)*S,(qy+cy)*S)!==own){se+=exp(-d/7);if(d<m){m=d;fzNx=ex/l;fzNy=ey/l}}}}
+  if(se>0){fzD=-7*Math.log(se);if(fzD<0)fzD=0}   // (where the septum turns a corner of the cell, the corner is rounded)
+}
 function fatLob(x,y,px){
   gLab='Adipose tissue';
   if(px>=250){oE+=FLE;oH+=FLH;return}
-  voroB(x,y,2300,0.85,13);const sb=vB;
-  if(px<16){if(sb<11){gLab='Fibrous septum';septum(x,y,px,sb,vNx,vNy,0.7,11);return}fat(x,y,px,sb-11);return}
-  const c=line(sb,11,px);
-  if(c>=1){gLab='Fibrous septum';septum(x,y,px,sb,vNx,vNy,0.7,11);return}
+  voroB(x,y,2300,0.85,13);let sb=vB,nx=vNx,ny=vNy;
+  if(px<48){if(sb<(px<16?150:112+0.5*px)){fatZig(x,y);sb=fzD;nx=fzNx;ny=fzNy}else sb=1e9}   // (the turning septum strays at most 94 um from the straight one, and no cell further than 135 um away is touched: measured)
+  if(px<16){if(sb<11){gLab='Fibrous septum';septum(x,y,px,sb,nx,ny,0.7,11);return}fat(x,y,px,sb-11);return}
+  const c=line(sb,px<48?11:14.3,px);   // (the straight line is 1.3 times shorter than the turning one, and wider by as much: the same share of the tissue)
+  if(c>=1){gLab='Fibrous septum';septum(x,y,px,sb,nx,ny,0.7,11);return}
   const e0=oE,h0=oH;fat(x,y,px,sb-11);
   if(c>0){lobMix(c,0.7,FIBH,e0,h0);if(c>0.5)gLab='Fibrous septum'}
 }
@@ -109,7 +130,9 @@ function blood(x,y,px){
   if(px>5){oR+=BLR;oE+=BLE;return}
   const d=det(px,1.5,5);let r=rbcM(x,y,px,41,0.88),c=0;
   if(px<2.6){voro(x,y,58,0.9,43);const h=h2(vI,vJ,44);if(h<0.2){gLab='Leukocyte';c=leuko(vDx,vDy,vF,px,h/0.2)*det(px,1.5,2.6)}}
-  oR+=mix(BLR,0.3+1.75*r,d)*(1-c);oE+=mix(BLE,0.16,d);
+  // (a pixel that a red cell covers in part passes the light of both parts: its stain is the one that lets that much through, which is less than
+  // the share of the cell's own; without this, blood darkens at the magnifications where most pixels lie across a cell's edge)
+  r=r<0?0:r>1?1:r;oR+=mix(BLR,0.3-Math.log(1-0.7619*r)/0.82,d)*(1-c);oE+=mix(BLE,0.16,d);
 }
 // bone: dep = mm below the bone surface; ct = cortical thickness mm; red = fraction of haematopoietic marrow
 // Lamellar bone matrix with osteocytes, in osteons round Haversian canals. Two flat tones, each the stain that lets through the mean light of the

@@ -87,8 +87,9 @@ function mucResp(t,gm,px,x,y,tm){
   if(gm<51){gLab='Basement membrane';oE+=0.78;return}
   gLab='Lamina propria';fibro(x,y,px,0.45,151);cellsBand(t,gm,px,16,0.3,2.3,1.9,0.2,152,54,tm,110);
 }
+const GLE=0.385,GLH=0.181;   // a lobule of seromucous glands from far off: the mean of its acini and of the stroma between them (measured)
 function glands(x,y,px,thr){
-  if(px>=12){if(glandF(x,y)<thr)return false;gLab='Seromucous glands';oE+=0.42;oH+=0.3;return true}
+  if(px>=12){if(glandF(x,y)<thr)return false;gLab='Seromucous glands';oE+=GLE;oH+=GLH;return true}
   if(!glandCell(x,y,thr))return false;glandDraw(x,y,px);return true;
 }
 // airway wall: distance outside the nearest C-shaped cartilage (s along the airway, zs below the mucosa)
@@ -97,10 +98,13 @@ let arcD=1e9;   // in a tube with regions along it: mm along the wall to the nea
 let mcH=0,mcE=0;   // the far tone of the mucosa being drawn (a mucosa that keeps part of its surface plain from far off draws that part itself: see mucTongue)
 function submucosa(x,y,px){
   gLab='Submucosa';
-  if(px<25){voro(x,y,520,0.9,158);const h=h2(vI,vJ,159),dx=vDx,dy=vDy,r=vF,vi=vI,vj=vJ;
+  if(px<40){voro(x,y,520,0.9,158);const h=h2(vI,vJ,159),dx=vDx,dy=vDy,r=vF,vi=vI,vj=vJ;
     if(h<0.45){const R=mn(22+50*h2(vi,vj,160),cellInr(vi,vj,520,0.9,158)-6); // a vessel is whole or absent: it must fit inside its own patch and inside the submucosa
       if(R>12&&r<R){tubeDepth(tbO,x-dx,y-dy,tbFA);
-        if(tdGm>tbTm+R+6&&tdG<tbEnd-R-6){gLab=h<0.22?'Submucosal arteriole':'Submucosal venule';vesselRing(x,y,px,dx,dy,r,R,h<0.22?R*0.4:R*0.14+2,vi*5+vj);return}}}}
+        if(tdGm>tbTm+R+6&&tdG<tbEnd-R-6){gLab=h<0.22?'Submucosal arteriole':'Submucosal venule';const w=det(px,16,40);   // (it fades into the stroma between 16 and 40 um a pixel)
+          if(w>=1){vesselRing(x,y,px,dx,dy,r,R,h<0.22?R*0.4:R*0.14+2,vi*5+vj);return}
+          const e0=oE,h0=oH,r0=oR;fibro(x,y,px,0.4,161);const e1=oE,h1=oH;oE=e0;oH=h0;vesselRing(x,y,px,dx,dy,r,R,h<0.22?R*0.4:R*0.14+2,vi*5+vj);
+          oE=mix(e1,oE,w);oH=mix(h1,oH,w);oR=r0+(oR-r0)*w;return}}}}
   fibro(x,y,px,0.4,161);
 }
 const DTE=0.45*(0.9785-0.0174*0.45),DTC=0.1444;   // the connective tissue between the bundles from far off: its tone (as fibro gives it), and its share of the coat (measured)
@@ -279,14 +283,16 @@ function glandCell(x,y,thr){ // is (x,y) inside a rounded acinus of a gland lobu
 function glandDraw(x,y,px){
   const th=atan2(gaDy,gaDx),sd=gaI*5+gaJ,r=gaR,rim=0.25*sstep(3.2,1.3,gaRb)*det(px,0.6,3);
   if(r<2.5){gLab='Gland lumen';oE+=0.05;return}
-  if(!gaSer&&h2(gaI,gaJ,156)<0.25+0.6*vnoise(gaX/170,gaY/170,158)){gLab='Mucous gland';oE+=0.14*(1+0.5*(vnoise(x/2.2,y/2.2,157)-0.5))+rim;oH+=0.1+mix(0.2,ringN(th,r,gaRb,2.6,7,1.3,3.2,px,1.9,0.2,sd),det(px,1.5,5))}
-  else{gLab='Serous gland';oE+=0.7;oH+=0.25+mix(0.25,ringN(th,r,gaRb,5,7,2.4,2.4,px,1.8,0.4,sd),det(px,1.5,5))}
+  // (Once its nuclei are too small to draw, an acinus is the one tone that passes the light they and their cytoplasm did: measured.)
+  const w=det(px,1.5,5);
+  if(!gaSer&&h2(gaI,gaJ,156)<0.25+0.6*vnoise(gaX/170,gaY/170,158)){gLab='Mucous gland';oE+=mix(0.156,0.14*(1+0.5*(vnoise(x/2.2,y/2.2,157)-0.5))+rim,w);oH+=0.1+mix(0.098,ringN(th,r,gaRb,2.6,7,1.3,3.2,px,1.9,0.2,sd),w)}
+  else{gLab='Serous gland';oE+=0.7;oH+=0.25+mix(0.135,ringN(th,r,gaRb,5,7,2.4,2.4,px,1.8,0.4,sd),w)}
 }
 function respCartD(s,zs,P,tsm){const kq=s/P,fs=(kq-floor(kq)-0.5)*P,hy=(tsm-420)/2,rr=380,qx=abs(fs)-(P*0.36-rr),qy=abs(zs-(210+hy))-(hy-rr);return hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-rr}
 let glTh=0.5;   // how much of an airway's wall is gland: the level of the lobule field above which there are acini (1: none)
 function respGland(x,y,px,o,tm,tsm,g,s,rg){ // glands of an airway's wall: from the deep lamina propria through the submucosa, and (where there are rings, rg) out between the cartilages
   const c=o.cS||0;   // (where along the wall the rings are counted from)
-  if(px>=12){if(glandF(x,y)<glTh||g<tm-50||g>tm+tsm-60||rg&&respCartD(s-c,g-tm,o.cP,tsm)<35)return false;gLab='Seromucous glands';oE+=0.42;oH+=0.3;return true}
+  if(px>=12){if(glandF(x,y)<glTh||g<tm-50||g>tm+tsm-60||rg&&respCartD(s-c,g-tm,o.cP,tsm)<35)return false;gLab='Seromucous glands';oE+=GLE;oH+=GLH;return true}
   if(!glandCell(x,y,glTh))return false;
   const gs=sdf(o.sh,gaX/1000,gaY/1000)*1000;
   if(gs<tm-75||gs>tm+tsm-45)return false;
@@ -347,7 +353,7 @@ function tonsilSub(x,y,px,zs,t){
   const k=sstep(0,2.4,arcD),cq=tbCr?tbCk:0,f0=0.6-0.2*cq,f1=0.22-0.06*cq,T=t*(f0+f1*vnoise(x/420,y/420,623))*k;   // (the deep edge of the lymphoid tissue is uneven)
   if(zs>T+20){ // beneath it: glands, each acinus whole and clear of the lymphoid tissue, in the wall's ordinary submucosa
     const thr=1-0.55*k;
-    if(px>=12){if(glandF(x,y)<thr)return false;gLab='Seromucous glands';oE+=0.42;oH+=0.3;return true}
+    if(px>=12){if(glandF(x,y)<thr)return false;gLab='Seromucous glands';oE+=GLE;oH+=GLH;return true}
     if(!glandCell(x,y,thr))return false;
     tubeDepth(tbO,gaX,gaY,0);let zc=tdG+mn(0,tdJ)-tbTm;if(zc>t-45)return false;
     if(tbCr){cryptAt(tbCr,sAlong(tbO,gaX,gaY),tdG,tbCk);zc=mn(zc,cyD-tbTm)}
