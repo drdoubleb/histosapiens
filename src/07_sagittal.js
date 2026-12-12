@@ -218,7 +218,7 @@ function buildSagittal(){
   // The roof of the third ventricle, under the fornix: tela choroidea with the plexus hanging from it.
   const tela3=ST([[-5,58.8],[6,57],[17,59]],0.1,1.5);
   NEW(add('Choroid plexus',ST([[-5,59.4],[6,57.6],[17,59.6]],0.7,2),0,choroid,{at:tela3}));
-  NEW(add('Tela choroidea',tela3,0,(x,y,px)=>{fibro(x,y,px,0.6,583)}));
+  NEW(add('Tela choroidea',tela3,0,(x,y,px)=>{gLab='Loose connective tissue';fibro(x,y,px,0.6,583)}));
   NEW(add('Septum pellucidum',SP([[-33,62],[-28,53],[-16,49.5],[0,48],[5,52.5],[-8,54.8],[-13,64],[-14,73],[-25,73]],2),0,(x,y,px)=>{cortexG(x,y,px,100);gLab='Glial sheet'}));
   NEW(add('Anterior commissure',EL(-13.6,79,1.3,1.6,0,2),0,wmS('Commissural fibres')));
   NEW(add('Optic chiasm',EL(-17.6,101.6,2.6,1.4,-0.3,2),0,wmS('Optic nerve fibres')));
@@ -542,7 +542,7 @@ function buildSagittal(){
   NEW(add('Bulb of penis',bulb,0,(x,y,px,d)=>{if(d>-0.35&&!inSpong(x,y)){gLab='Tunica albuginea';fibro(x,y,px,0.8,575);return}cavernous(x,y,px,'Corpus spongiosum')},{sex:1,any:true}));
   add('Root of penis',SP([[-76.35,895.85],[-60.29,910.12],[-72.11,923.42],[-88.17,909.15]],0.5),0,(x,y,px)=>penisBody(x,y,px,{cv:penCv,root:true}),{sex:1});
   const bsm=NEW(add('Bulbospongiosus muscle',bulb,1.8,(x,y,px)=>{muscleX(x,y,px)},{sex:1,any:true}));
-  const pbO=NEW(add('Perineal body',EL(-15.5,929.5,4.2,5.5,0.3,2),0,(x,y,px)=>{fibMus(x,y,px,1.02-0.6*vnoise(x/150,y/150,577)-0.4*vnoise(x/61+7,y/61+3,578),0.7)},{sex:1}));
+  const pbO=NEW(add('Perineal body',EL(-15.5,929.5,4.2,5.5,0.3,2),0,(x,y,px)=>{gLab='Fibromuscular stroma';fibMus(x,y,px,1.02-0.6*vnoise(x/150,y/150,577)-0.4*vnoise(x/61+7,y/61+3,578),0.7)},{sex:1}));
   easM.under=[bsm,pbO];
   const rUf={name:'Urethra',muc:mucUro,tm:300,tsm:450,tmp:1100,tad:200,cut:20,mH:0.05,mE:0.48,lace:'Urethral sphincter'},rUd=Object.assign({},rUf,{muc:mucSquam});
   const ufC=[[-45.6,888],[-44.6,897],[-40.5,912],[-34,926],[-29.5,935],[-28,938.5]];
