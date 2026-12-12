@@ -4985,10 +4985,11 @@ function buildCoronal(){
   {const cA=o=>({sh:o.sh,w:o.fn===tube?o.tm+o.tsm+o.tmp+o.tad:o.fn===vessel?o.w:0,sex:o.sex}),bb=o=>[o.sh.x0,o.sh.y0,o.sh.x0+o.sh.nx*o.sh.h,o.sh.y0+o.sh.ny*o.sh.h],
      hit=(a,b)=>{const p=bb(a),q=bb(b);return p[0]<q[2]&&q[0]<p[2]&&p[1]<q[3]&&q[1]<p[3]},si=ORG.filter(o=>o.name==='Small intestine'),liv=ORG.find(o=>o.fn===liver);
    ao.over=[liv,duo,pan,haP,haL,pvL,lrv].concat(si.filter(o=>hit(o,ao))).map(cA);
-   ivc.over=[liv,duo,pan,haP,haL,haR,pvT,pvL,lhd].concat(si.filter(o=>hit(o,ivc))).map(cA)}
+   ivc.over=[liv,duo,pan,haP,haL,haR,pvT,pvL,lhd].concat(si.filter(o=>hit(o,ivc))).map(cA);
+   lra.over=[cA(jej)];for(const v of [iaL,ivL])v.over=[cA(v.over||sig)].concat(v.over?[cA(sig)]:[])}   // (the jejunum lies in front of the left renal artery, the sigmoid colon in front of the left iliac vessels)
   // Each vessel looks at what lies in front of it only within a box where that can change its wall (w - sdf + c.w > -50 in vessel()),
   // found here on a half-millimetre grid with room to spare, so a tile elsewhere along a long vessel does not pay for it.
-  for(const v of [haP,haR,haL,pvT,pvR,pvL,ao,ivc]){const S=v.sh,C=v.over,n=C.length,B=C.map(()=>[1e9,1e9,-1e9,-1e9]),r=v.w/1000+1;
+  for(const v of [haP,haR,haL,pvT,pvR,pvL,ao,ivc,lra,iaL,ivL]){const S=v.sh,C=v.over,n=C.length,B=C.map(()=>[1e9,1e9,-1e9,-1e9]),r=v.w/1000+1;
     for(let Y=Math.floor(S.by0-r);Y<=S.by1+r;Y+=0.5)for(let X=Math.floor(S.bx0-r);X<=S.bx1+r;X+=0.5){if(sdf(S,X,Y)*1000>=v.w+400)continue;
       for(let i=0;i<n;i++){const c=C[i],b=B[i];if(c.bx&&(X<c.bx[0]-1||Y<c.bx[1]-1||X>c.bx[2]+1||Y>c.bx[3]+1)||sdf(c.sh,X,Y)*1000>=c.w+v.w+450)continue;
         if(X<b[0])b[0]=X;if(Y<b[1])b[1]=Y;if(X>b[2])b[2]=X;if(Y>b[3])b[3]=Y}}
