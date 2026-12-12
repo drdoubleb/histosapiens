@@ -12,9 +12,10 @@ function portal(x,y,px,q){
   }
   fibro(x,y,px,0.72,69);cellsN(x,y,px,11,0.14,2.3,2.1,0,70);
 }
-function liver(x,y,px,d){
-  const dep=-d*1000;
+function liver(x,y,px,d,o){
+  const dep=-d*1000,sh=o&&o.sheath?o.sheath(x,y):1e9;   // (o.sheath: um outside the connective tissue that carries the large ducts in from the porta)
   if(dep<40){gLab="Glisson's capsule";fibro(x,y,px,0.75,60);return}
+  if(sh<0){gLab='Portal connective tissue';fibro(x,y,px,0.72,69);cellsN(x,y,px,11,0.14,2.3,2.1,0,70);return}
   gLab='Hepatic parenchyma';
   let E=0.8,H=0.18;
   if(px>=500){oE+=E*(0.96+0.08*vnoise(x/9000,y/9000,61));oH+=H;return}
@@ -32,6 +33,7 @@ function liver(x,y,px,d){
     // a hepatocyte beside the central vein or a portal tract ends there with its own membrane, and keeps its nucleus only if the whole nucleus fits outside
     if(r<cv+40){hbd=mn(hbd,r-cv-2.2);room=hyp(lx-hx,ly-hy)-cv-2.2}
     if(q<170){hbd=mn(hbd,(q-110)*0.6);room=mn(room,(livQ(x-hx,y-hy)-110)*0.5)}
+    if(sh<40){hbd=mn(hbd,sh);room=mn(room,o.sheath(x-hx,y-hy))}
     if(room>5.6){
       if(hb<0.12){const a=hb*80,ox=3.7*cos(a),oy=3.7*sin(a);if(room>9.5)hn=mx(nucl(hx-ox,hy-oy,3.3,3.3,1,0,px,1.55,0.85),nucl(hx+ox,hy+oy,3.3,3.3,1,0,px,1.55,0.85))}
       else{const rr=3.4+0.9*h2(hi2,hj2,74);hn=nucl(hx,hy,rr,rr*0.94,1,0,px,1.55,0.85)}}
