@@ -5,15 +5,19 @@ let gDb=0;   // mm from the surface of the body at the point being drawn (negati
 const GL_R=247,GL_G=246,GL_B=249;
 const tc=[];let tcN=0;
 function plane(){return PL[gPl]||(PL[gPl]=BUILD[gPl]())}
-function cull(x0,y0,x1,y1){ // mm rect -> candidate organs
-  const L=plane().ORG;tcN=0;
-  for(let i=0;i<L.length;i++){const o=L[i];if(o.sex!==undefined&&o.sex!==gSex)continue;if(o.x1>=x0&&o.x0<=x1&&o.y1>=y0&&o.y0<=y1)tc[tcN++]=o}
+function cull(x0,y0,x1,y1,px){ // mm rect -> candidate organs (px: the pixel size the rect will be sampled at, if known)
+  const L=plane().ORG,cx=(x0+x1)/2,cy=(y0+y1)/2,R=1.415*hyp(x1-x0,y1-y0)/2;tcN=0;
+  for(let i=0;i<L.length;i++){const o=L[i];if(o.sex!==undefined&&o.sex!==gSex)continue;if(o.x1>=x0&&o.x0<=x1&&o.y1>=y0&&o.y0<=y1){
+    const sh=o.sh;if(R<sh.band&&sdf(sh,cx,cy)>o.ext+R+2*sh.h)continue;   // nowhere in the rect near enough to draw: a grid's distance changes by at most 1.415 times the distance moved
+    if(o.tcl)o.tcl(o,cx,cy,R,px);   // (an organ that keeps lists of its own to cull for the rect)
+    tc[tcN++]=o}}
 }
 // Connected lumens. An organ with `join` (a list of lumen shapes) leaves out its wall wherever that would cross one of those lumens, so two tubes
-// or vessels that each name the other meet as a branch instead of as two closed ends. An organ with `under` (a list of organs) gives way wherever
-// one of those would draw: the ureter and renal vessels pass into the kidney this way.
-function inAny(L,X,Y,d){const t=d<0?d:0;for(let k=0;k<L.length;k++){const j=L[k];if(j.sex!==undefined&&j.sex!==gSex)continue;if(sdf(j.sh||j,X,Y)<t)return true}return false}   // inside one of the lumens, and deeper in it than in the organ's own
-function claims(u,X,Y){if(u.sex!==undefined&&u.sex!==gSex)return false;const d=sdf(u.sh,X,Y);return d<u.ext&&!(u.join&&d>-(u.jm||0)&&inAny(u.join,X,Y,d))}
+// or vessels that each name the other meet as a branch instead of as two closed ends. An entry may be {sh, bx}: that lumen counts only inside the box
+// bx (mm), for a tube that opens into another at one place and passes behind it at another. An organ with `under` (a list of organs) gives way wherever
+// one of those would draw: the ureter and renal vessels pass into the kidney this way. (u.uR: how far from its own outline that organ draws, if less than its ext.)
+function inAny(L,X,Y,d){const t=d<0?d:0;for(let k=0;k<L.length;k++){const j=L[k];if(j.sex!==undefined&&j.sex!==gSex||j.bx&&(X<j.bx[0]||Y<j.bx[1]||X>j.bx[2]||Y>j.bx[3]))continue;if(sdf(j.sh||j,X,Y)<t)return true}return false}   // inside one of the lumens, and deeper in it than in the organ's own
+function claims(u,X,Y){if(u.sex!==undefined&&u.sex!==gSex)return false;const d=sdf(u.sh,X,Y);return d<(u.uR||u.ext)&&!(u.join&&d>-(u.jm||0)&&inAny(u.join,X,Y,d))}
 // app = index+1 of the appendage (a shape joined to the body outline) the point lies in, or 0
 function tissueAt(x,y,px,dB,app,P){
   const X=x/1000,Y=y/1000,deep=dB<-1.2;gDb=dB;
@@ -47,7 +51,7 @@ function renderTile(x0,y0,px,n,out){
     if(P.more)for(let i=0;far&&i<P.more.length;i++){const a=P.more[i];if(a.sex!==undefined&&a.sex!==gSex)continue;if(sdf(a.sh,cx,cy)<=rad+a.sh.h)far=false}
     if(far){for(let k=0,e=n*n*4;k<e;k+=4){out[k]=GL_R;out[k+1]=GL_G;out[k+2]=GL_B;out[k+3]=255}return}
   }
-  const m=px*0.5;cull((x0-m)/1000,(y0-m)/1000,(x0+n*px+m)/1000,(y0+n*px+m)/1000);
+  const m=px*0.5;cull((x0-m)/1000,(y0-m)/1000,(x0+n*px+m)/1000,(y0+n*px+m)/1000,px);
   const ss=px>250?2:1;let k=0;
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){
     if(ss===1){sample(x0+(i+0.5)*px,y0+(j+0.5)*px,px);out[k]=cR;out[k+1]=cG;out[k+2]=cB}
@@ -55,7 +59,7 @@ function renderTile(x0,y0,px,n,out){
       out[k]=r/(ss*ss);out[k+1]=g/(ss*ss);out[k+2]=b/(ss*ss)}
     out[k+3]=255;k+=4}
 }
-function identify(x,y,px){cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1);sample(x,y,px);return {organ:gOrg,part:gLab,rgb:[cR,cG,cB]}}
+function identify(x,y,px){cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1,px);sample(x,y,px);return {organ:gOrg,part:gLab,rgb:[cR,cG,cB]}}
 const API={renderTile,identify,
   setSex:function(v){gSex=v?1:0},
   setPlane:function(v){gPl=v===1?1:v===2?2:0},
