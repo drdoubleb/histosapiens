@@ -15,11 +15,12 @@ let mnDy=0;
 function tvP(c,grey,lab,kind){if(c<=0)return;if(c>1)c=1;if(grey){tvT+=(1-tvT)*c;if(c>0.5){tvLg=lab;tvM=kind|0}}else{tvT*=1-c;if(c>0.5){tvLw=lab;tvK=kind|0}}}
 function tvE(q,e){return sstep(1+e,1-e,q)}   // cover of a region whose edge lies at q = 1
 function segD(px_,py_,ax,ay,bx,by){const vx=bx-ax,vy=by-ay,t=mx(0,mn(1,((px_-ax)*vx+(py_-ay)*vy)/(vx*vx+vy*vy)));return hyp(px_-ax-t*vx,py_-ay-t*vy)}
+const WKE=[0,0,0.508,0.508];   // white matter cut across, from far off (measured)
 function whiteK(x,y,px,k){
   if(!k){whiteM(x,y,px);return}
-  let E=0.56,H=0.05;
+  let E=k===1?WME:WKE[k],H=WMH;   // (fibres cut across come to a paler tone than fibres cut along: each is a pale ring of myelin)
   if(px<12){const d=det(px,2.5,12);
-    if(k===1)E*=1+0.3*(vnoise(x/46,y/4.6+1.2*vnoise(x/260,y/260,547),548)-0.5)*d;
+    if(k===1)E=mix(WME,0.56,det(px,1.5,5))*(1+0.3*(vnoise(x/46,y/4.6+1.2*vnoise(x/260,y/260,547),548)-0.5)*d);
     else if(px<5){const z=k===3?1.25:1;voroB(x,y,12.5*z,0.9,549);const h=h2(vI,vJ,550);E=mix(E,vF<(0.9+1.6*h)*z?0.8:vB<0.55*z||vF>(3.6+3.8*h)*z?0.64:0.36,det(px,1.2,5))}   // each fibre a pale ring of myelin round the dot of its axon; thick and thin fibres side by side
     else E*=1+0.2*(vnoise(x/9,y/9,551)-0.5)*d;
     voro(x,y,17,0.9,117);
@@ -52,10 +53,11 @@ function tvRes(qx,qy,px){
   const dt=detL(px,6,60);if(dt<=0)return t;
   return mix(t,c01(0.5+(t-tvN(qx,qy))/(0.04+0.06*px)),dt);
 }
+const TVK0=0.66,TVKB=0.7;   // what the neurons of an ordinary nucleus, and of one with large neurons, come to as a share of the full lattice (some are left out; the large ones add their own): measured
 function tvBody(x,y,px,o,cls){
   if(px<30&&bigCell(x,y)===2){const R=mnR,F=mnF,dx=mnDx,dy=mnDy;cls(x-dx,y-dy,o);
     if((tvM===1||tvM===4)&&tvHard(x-dx,y-dy)){const e0=oE,h0=oH,c=aa(R-F,px)*detL(px,7,30),r=hyp(dx,dy),nm=tvM===1?'Motor neuron':'Large neuron';let E,H,lab;
-      cxNo=1;tvGrey(x,y,px,1,tvLg);cxNo=0;
+      cxNo=1;cxKp=TVKB;tvGrey(x,y,px,1,tvLg);cxNo=0;cxKp=1;
       if(r<1.9){lab='Nucleolus';E=0.4;H=0.3+1.4*det(px,2,6)}
       else if(r<7.4){lab='Nucleus';E=0.16;H=0.07+0.5*line(abs(r-7),0.4,px)}
       else{lab=nm;E=0.6;H=0.3+0.3*sstep(0.4,0.62,0.6*vnoise((x+0.45*y)/3.4,(y-0.45*x)/3.4,544)+0.4*vnoise((x-0.6*y)/1.9,(y+0.6*x)/1.9,563))*det(px,0.8,5)}   // Nissl bodies: clumps, not a grid
@@ -65,9 +67,10 @@ function tvBody(x,y,px,o,cls){
   const kind=tvM,lg=tvLg,lw=tvLw,kw=tvK,bg=kind===1||kind===4;
   // these nuclei are less crowded than the cortex whose neurons they borrow: some are left out, and none stands where a large one does
   const no=cell&&(kind===0||bg)&&(hs<(bg?0.6:0.3)||bg&&bigCell(qx,qy)>0)?1:0;
-  if(t>=1){cxNo=no;tvGrey(x,y,px,kind,lg);cxNo=0;return}
-  if(t<=0){whiteK(x,y,px,kw);gLab=lw;return}
-  const e0=oE,h0=oH;cxNo=no;tvGrey(x,y,px,kind,lg);cxNo=0;const ge=oE-e0,gh=oH-h0,lab=gLab;oE=e0;oH=h0;whiteK(x,y,px,kw);
+  cxKp=kind===0?TVK0:bg?TVKB:1;   // (so the grey from far off counts only the neurons that are kept)
+  if(t>=1){cxNo=no;tvGrey(x,y,px,kind,lg);cxNo=0;cxKp=1;return}
+  if(t<=0){cxKp=1;whiteK(x,y,px,kw);gLab=lw;return}
+  const e0=oE,h0=oH;cxNo=no;tvGrey(x,y,px,kind,lg);cxNo=0;cxKp=1;const ge=oE-e0,gh=oH-h0,lab=gLab;oE=e0;oH=h0;whiteK(x,y,px,kw);
   oE=e0+mix(oE-e0,ge,t);oH=h0+mix(oH-h0,gh,t);gLab=t>0.5?lab:lw;
 }
 function ependyma(x,y,px){gLab='Ependyma';oE+=0.5;voro(x,y,8.5,0.6,552);oH+=mix(0.4,nucl(vDx,vDy,3,2.6,1,0,px,1.9,0.2),det(px,1.5,5))}
