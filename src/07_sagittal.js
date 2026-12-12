@@ -36,6 +36,17 @@ function buildSagittal(){
   // (the front of the neck was redrawn when the larynx was moved up: beyond it, distance along the skin is counted as before, so the skin elsewhere is unchanged)
   {const P=body.poly,C=body.cum,at=(X,Y)=>{for(let i=0;i<P.length/2;i++)if(P[i*2]===X&&P[i*2+1]===Y)return C[i];throw new Error('outline point')};
     body.sK=[at(-60,223.5),at(-48,290)-396.14815381523704]}
+  // Where which hair grows: the scalp; the sebaceous follicles of the forehead and nose; in the male the beard (upper lip, chin, under the chin) and body
+  // hair down the chest and belly; coarse hair on the pubis in both, and on the outer lips of the vulva; body hair on the male perineum; vellus elsewhere.
+  body.hz=hairZones(body,(sx,X,Y)=>{
+    if((Y<72||X>28&&Y<150)&&X>-78)return 3;
+    if(X<0&&Y<157)return 5;
+    if(X<0&&Y<246)return sx?4:1;
+    if(Y<300)return 1;
+    if(X<-55&&Y>848)return 4;
+    if(Y>895&&X>-55&&X<65)return sx?2:X<-28?4:1;
+    if(X<0&&Y<848)return sx?2:1;
+    return 1});
   const B=(name,sh,ct,red)=>add(name,sh,0,(x,y,px,d)=>{bone(x,y,px,-d,ct,red,1,sh)});
   const C=(name,sh)=>add(name,sh,0,(x,y,px,d)=>{cartilage(x,y,px,-d*1000)});
   const hmus=(x,y,px)=>{muscle(x,y,px,1,0)};
@@ -533,7 +544,7 @@ function buildSagittal(){
 
   // ---- parts joined to the outline ----
   return finishPlane({name:'Sagittal',body,ORG,wall:sagWall,apps:[
-    {sh:SP([[-66,372],[-88,380],[-112,402],[-126,430],[-130,444],[-123,458],[-104,470],[-84,474],[-76,440],[-70,400]],6,true,0.6),sex:0,wall:breastWall},
+    {sh:Object.assign(SP([[-66,372],[-88,380],[-112,402],[-126,430],[-130,444],[-123,458],[-104,470],[-84,474],[-76,440],[-70,400]],6,true,0.6),{hk:1}),sex:0,wall:breastWall},   // (hk: its hair is vellus)
     {sh:mkShape(strokeP(pen,[12,12.5,13,13.5],1),6,0.5,true),sex:1,wall:penisWall,cv:penCv},
     {sh:SP([[-58,915],[-45,917],[-35,935],[-34,960],[-43,978],[-57,981],[-69,967],[-71,941],[-66,923]],6,true,0.5),sex:1,wall:scrotalWall}],
     // the male perineum is fuller than the female: the bulb of the penis lies under its skin

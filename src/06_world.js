@@ -26,6 +26,19 @@ function buildCoronal(){
     [122,1690],[140,1725],[136,1749],[100,1753],[70,1741],[62,1700],
     [64,1640],[66,1560],[64,1460],[62,1360],[56,1280],[52,1220],[46,1130],[38,1030],[27,953],[0,926]];
   S.body=mkShape(crSpline(mirrorHalf(half),true,2),22,2,true);
+  // Where which hair grows (see the kinds of hair, HKP): the scalp; in the male the beard on the side of the face and jaw; coarse hair in the armpit
+  // and round the perineum; body hair on the forearm and the leg, and in the male on the upper arm and thigh; vellus everywhere else.
+  S.body.hz=hairZones(S.body,(sx,X,Y)=>{const ax=abs(X);
+    if(Y<98&&ax<90)return 3;
+    if(Y<228)return sx&&Y>118?4:1;
+    if(Y<300)return 1;
+    if(ax>150&&ax<186&&Y>378&&Y<452)return 4;
+    if(ax<48&&Y>895&&Y<1045)return 4;
+    if(ax>186&&Y<1000)return Y>560||sx?2:1;
+    if(Y<880)return 1;
+    if(Y<1240)return sx?2:1;
+    if(Y<1640)return 2;
+    return 1});
   const both=f=>{f(1);f(-1)};
   const V=(n,pts,R,w,art,ex)=>NEW(add(n,ST(pts,R,4,true),w/1000,vessel,Object.assign({w,art},ex||{})));   // a vessel added in a later pass
   const sgn=(pts,s)=>s<0?flipX(pts):pts;
@@ -341,7 +354,7 @@ function buildCoronal(){
   const earApps=[];
   both(s=>{
     const E={s,ax:55.3,ay:143.5,bx:53.15,by:151,L:hyp(53.15-55.3,151-143.5)},app0=2+earApps.length;   // (E: the line of the tympanic membrane; appendages are numbered from 1, after the scrotum)
-    earApps.push({sh:ST(sgn([[74,137],[79.5,135.5],[84,130.5],[87,124],[88,117],[86,111.5],[83,110]],s),[3.4,2.6,2.3,2.2,2.2,2.4,2.2],3,true),wall:auricleWall},
+    earApps.push({sh:ST(sgn([[74,137],[79.5,135.5],[84,130.5],[87,124],[88,117],[86,111.5],[83,110]],s),[3.4,2.6,2.3,2.2,2.2,2.4,2.2],3,true),wall:auricleWall},   // (the hair of the auricle is vellus: hk, set below)
       {sh:ST(sgn([[72.4,154.4],[76.3,157.3],[79.2,162.8],[78.3,167]],s),[2.7,2.9,3,2.4],3,true),wall:auricleWall,lob:true});
     const elastic=(x,y,px,d)=>{cartilage(x,y,px,-d*1000);if(gLab==='Hyaline cartilage')gLab='Elastic cartilage'};
     NEW(add('Auricle',ST(sgn([[76,137.3],[80,135],[84,130.3],[86.8,124],[87.7,117.5],[86.2,113]],s),0.5,1),0,elastic,{app:app0}));
@@ -383,6 +396,7 @@ function buildCoronal(){
   const cavFat=(x,y,px)=>{fatLob(x,y,px)};
   add('Mediastinum and pleural space',SP(mirrorHalf([[0,300],[46,307],[108,325],[134,362],[142,430],[141,500],[138,566],[60,551],[0,546]]),2),0,cavFat);
   add('Mesentery',SP(mirrorHalf([[0,548],[60,551],[137,568],[142,620],[143,690],[147,760],[151,820],[140,872],[100,902],[50,914],[0,916]]),2),0,cavFat);
+  for(const e of earApps)e.sh.hk=1;
   return finishPlane({name:'Coronal',body:S.body,ORG,wall:bodyWall,apps:[{sh:S.scrot,sex:1,wall:scrotalWall}].concat(earApps)});
 }
 
