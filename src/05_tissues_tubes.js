@@ -87,8 +87,9 @@ function mucResp(t,gm,px,x,y,tm){
   if(gm<51){gLab='Basement membrane';oE+=0.78;return}
   gLab='Lamina propria';fibro(x,y,px,0.45,151);cellsBand(t,gm,px,16,0.3,2.3,1.9,0.2,152,54,tm,110);
 }
+const GLE=0.385,GLH=0.181;   // a lobule of seromucous glands from far off: the mean of its acini and of the stroma between them (measured)
 function glands(x,y,px,thr){
-  if(px>=12){if(glandF(x,y)<thr)return false;gLab='Seromucous glands';oE+=0.42;oH+=0.3;return true}
+  if(px>=12){if(glandF(x,y)<thr)return false;gLab='Seromucous glands';oE+=GLE;oH+=GLH;return true}
   if(!glandCell(x,y,thr))return false;glandDraw(x,y,px);return true;
 }
 // airway wall: distance outside the nearest C-shaped cartilage (s along the airway, zs below the mucosa)
@@ -97,10 +98,13 @@ let arcD=1e9;   // in a tube with regions along it: mm along the wall to the nea
 let mcH=0,mcE=0;   // the far tone of the mucosa being drawn (a mucosa that keeps part of its surface plain from far off draws that part itself: see mucTongue)
 function submucosa(x,y,px){
   gLab='Submucosa';
-  if(px<25){voro(x,y,520,0.9,158);const h=h2(vI,vJ,159),dx=vDx,dy=vDy,r=vF,vi=vI,vj=vJ;
+  if(px<40){voro(x,y,520,0.9,158);const h=h2(vI,vJ,159),dx=vDx,dy=vDy,r=vF,vi=vI,vj=vJ;
     if(h<0.45){const R=mn(22+50*h2(vi,vj,160),cellInr(vi,vj,520,0.9,158)-6); // a vessel is whole or absent: it must fit inside its own patch and inside the submucosa
       if(R>12&&r<R){tubeDepth(tbO,x-dx,y-dy,tbFA);
-        if(tdGm>tbTm+R+6&&tdG<tbEnd-R-6){gLab=h<0.22?'Submucosal arteriole':'Submucosal venule';vesselRing(x,y,px,dx,dy,r,R,h<0.22?R*0.4:R*0.14+2,vi*5+vj);return}}}}
+        if(tdGm>tbTm+R+6&&tdG<tbEnd-R-6){gLab=h<0.22?'Submucosal arteriole':'Submucosal venule';const w=det(px,16,40);   // (it fades into the stroma between 16 and 40 um a pixel)
+          if(w>=1){vesselRing(x,y,px,dx,dy,r,R,h<0.22?R*0.4:R*0.14+2,vi*5+vj);return}
+          const e0=oE,h0=oH,r0=oR;fibro(x,y,px,0.4,161);const e1=oE,h1=oH;oE=e0;oH=h0;vesselRing(x,y,px,dx,dy,r,R,h<0.22?R*0.4:R*0.14+2,vi*5+vj);
+          oE=mix(e1,oE,w);oH=mix(h1,oH,w);oR=r0+(oR-r0)*w;return}}}}
   fibro(x,y,px,0.4,161);
 }
 const DTE=0.45*(0.9785-0.0174*0.45),DTC=0.1444;   // the connective tissue between the bundles from far off: its tone (as fibro gives it), and its share of the coat (measured)
@@ -140,10 +144,21 @@ function mrgFoot(o,J,R,X,Y){const e=0.02;
     const st=(k<3?0.5:1)*G/m;X-=gx*st;Y-=gy*st}
   mfX=X;mfY=Y;
 }
+const ECH=0.249,ECE=0.388;   // the ectocervix's lining from far off (measured)
 function tube(x,y,px,d,o){
   esoK=1;tSc=1;glTh=0.5;
   let g=d*1000,jt=1;   // jt: 1 away from any junction with another tube, falling to 0 on the line where the two walls meet
   let tm=o.tm,tsm=o.tsm,tmp=o.tmp,tad=o.tad,fA=o.fA,muc=o.muc,cut=o.cut,mH=o.mH,mE=o.mE,vil=o.vil,lace=o.lace,nm=o.name,sub=o.sub,wf=null,rg=o.kind==='resp',gl=rg,cr=null,ck=1,fm=1,cov=o.cov||null,ln=null,ml=null;   // (ln: a region's name for the lumen it faces, if not its own; ml: its name for its mucosa seen from far off)   // (rg: cartilage rings in the wall; gl: glands; cr: crypts, and how far they are developed here; fm: how many times closer its folds lie)
+  // A fornix (o.fx): where a wall of this tube meets something that stands in its lumen (the vagina round the cervix), the angle between the two
+  // is rounded by an arc that touches both. Within the sector of that arc, depth is reckoned from the arc and distance along the surface runs
+  // round it, so the lining turns from one wall onto the other without a break, and ends nowhere. fxW: 0 on the tube's side of the turn, 1 on the far side.
+  let fx=null,fxD=0,fxT=0,fxW=0;
+  if(o.fx){const X=x/1000,Y=y/1000;
+    for(let k=0;k<o.fx.length;k++){const f=o.fx[k],vx=X-f.cx,vy=Y-f.cy,ro=hyp(vx,vy);
+      if(ro<f.r+3.2){let ps=f.sg*(atan2(vy,vx)-f.aV);ps-=TAU*floor(ps/TAU);if(ps<=f.sw){fx=f;fxW=ps/f.sw;fxT=f.t0+f.dV*f.r*ps*1000;fxD=(ro-f.r)*1000;break}}}
+    if(o.fxV){
+      if(fx){g=fxD;tm=mix(tm,430,fxW);mH=mix(mH,ECH,fxW);mE=mix(mE,ECE,fxW)}   // (the lining thins from the vagina's to the cervix's across the turn)
+      else if(g>0){const sa=sarc(o.sh,X,Y)*1000;if(sa>o.fxH[0]&&sa<o.fxH[1])return false}}}   // (beyond the turn the tube's own outline is not a surface: no wall is laid against it)
   if(o.reg){const r=o.reg(x/1000,y/1000);tm=r.tm;tsm=r.tsm;tmp=r.tmp;tad=r.tad;fA=r.fA||0;muc=r.muc;cut=r.cut||30;mH=r.mH;mE=r.mE;vil=r.vil||0;lace=r.lace;nm=r.name;sub=r.sub;wf=r.wf;if(r.gl)gl=true;cr=r.crypt;fm=r.fM||1;cov=r.cov;ln=r.lumName;ml=r.mucName;
     if(o.lumN&&g<-1200){const n=o.lumN(x/1000,y/1000);if(n)nm=n}
     if(o.regMix){const w=o.regMix(x/1000,y/1000,r);if(w>0){const q=rgQ;tm=mix(tm,q.tm,w);tsm=mix(tsm,q.tsm,w);tmp=mix(tmp,q.tmp,w);tad=mix(tad,q.tad,w);fA=mix(fA,q.fA||0,w);if(!r.fM&&q.fM)fm=q.fM}}} // wall and folds ease from one region into the next
@@ -199,14 +214,23 @@ function tube(x,y,px,d,o){
   gOrg=nm;
   if(o.ectoL&&g>-45){   // the part of the cervix that stands in the vagina: its lips are rounded, and it is covered, like the vagina, by squamous epithelium (see ectoL in the sagittal world)
     const X=x/1000,Y=y/1000,s0=sdf(o.ectoL[0].sh,X,Y),s1=sdf(o.ectoL[1].sh,X,Y),i=s0<s1?0:1,e=o.ectoL[i],sd=i?s1:s0;
-    if(sd>0&&cvS<13.6&&(cvS<1.4||g>0&&sd<0.7))return false;   // (outside both outlines: the vagina's)
-    if(g<=0&&sd<0.06&&sarc(e.sh,X,Y)<e.aJ)return false;   // (nor does the canal's own surface film lie on the squamous epithelium just inside the os)
-    if(g>0&&sd<=0&&sd>-0.43){const a=sarc(e.sh,X,Y);
-      if(a<e.aJ&&sdf(o.ecto,X,Y)<0.2){const f=sstep(e.aJ,e.aJ-0.4,a);   // (it thins towards its end)
-        if(-sd<0.43*mix(0.4,1,f)){esoK=mix(0.3,1,f);mucEso(a*1000+i*2e5,-sd*1000,px,x,y,1e9);esoK=1;gLab='Ectocervix · '+gLab.charAt(0).toLowerCase()+gLab.slice(1);return}}}}
+    if(fx){   // round a fornix: the epithelium by its depth under the arc; and for as far as the vagina's wall lies against the cervix, no serosa between them
+      const tmF=mix(700,430,fxW),rch=tmF+fx.wt;   // (rch: how far the vagina's wall reaches from the arc here)
+      if(sd>0&&fxD<rch)return false;   // (outside the outline: the vagina's, as far as its wall reaches)
+      if(fxD>1000&&fxD<rch&&-sd*1000<420*vnoise(x/330,y/330,178)*sstep(1000,1300,fxD))return false;   // (the vagina's muscle is let into the cervix along an uneven line)
+      if(fxD<tmF){if(px>=30){gLab='Ectocervix · mucosa';oH+=mix(0.19,ECH,fxW);oE+=mix(0.35,ECE,fxW);return}
+        mucEso(fxT,fxD,px,x,y,1e9);gLab='Ectocervix · '+gLab.charAt(0).toLowerCase()+gLab.slice(1);return}
+      if(fxD<rch){tmp+=tad;tad=0}}
+    else{
+      if(sd>0&&cvS<13.6&&(cvS<1.4||g>0&&sd<0.7))return false;   // (outside both outlines: the vagina's)
+      if(g<=0&&sd<0.06&&sarc(e.sh,X,Y)<e.aJ)return false;   // (nor does the canal's own surface film lie on the squamous epithelium just inside the os)
+      if(g>0&&sd<=0&&sd>-0.43){const a=sarc(e.sh,X,Y);
+        if(a<e.aJ&&sdf(o.ecto,X,Y)<0.2){const f=sstep(e.aJ,e.aJ-0.4,a);   // (it thins towards its end)
+          if(-sd<0.43*mix(0.4,1,f)){if(px>=30){gLab='Ectocervix · mucosa';oH+=ECH;oE+=ECE;return}   // (from far off one band, like the vagina's: the tone its epithelium and the lamina under it come to)
+            esoK=mix(0.3,1,f);mucEso(e.tK+e.tD*a*1000,-sd*1000,px,x,y,1e9);esoK=1;gLab='Ectocervix · '+gLab.charAt(0).toLowerCase()+gLab.slice(1);return}}}}}
   if(o.alt){const a=o.alt(x/1000,y/1000);if(a>0){fA*=1-0.78*a;if(a>=1){muc=o.altMuc;gOrg=o.altName}}}
   if(g<-vil-fA-40){gLab='Lumen';if(ln)gOrg=ln;return}
-  const sRaw=sarc(o.sh,x/1000,y/1000)*1000,s=o.sK&&sRaw>o.sK[0]?sRaw-o.sK[1]:sRaw;let gm=g,sm=s;   // (o.sK: beyond this point of the outline, distance along it is counted as it was before a stretch was added to it)
+  const sRaw=fx&&o.fxV?fxT:sarc(o.sh,x/1000,y/1000)*1000,s=o.sK&&sRaw>o.sK[0]?sRaw-o.sK[1]:sRaw;let gm=g,sm=s;   // (o.sK: beyond this point of the outline, distance along it is counted as it was before a stretch was added to it)
   if(mj&&g<tm+80){mrgFoot(o,mj,mR,x/1000,y/1000);sm=sarc(o.sh,mfX,mfY)*1000}   // round a shared corner the glands turn with the surface (see mrgFoot)
   if(fA&&o.sh.poly){const cl=o.clr||(o.clr=tubeClr(o)),q=sRaw/(o.sh.L*1000)*cl.length-0.5,i0=floor(q),n=cl.length,c0=cl[(i0+n)%n],c1=cl[(i0+1+n)%n],lim=900*mx(0,mix(c0,c1,q-i0)-1.15*o.sh.h);   // also stay a grid cell short of the midline, where distance along the wall is blurred
     if(lim<fA){fA=lim;fAd=lim>0?0.9*(c1-c0)*n/o.sh.L:0}}
@@ -233,7 +257,11 @@ function tube(x,y,px,d,o){
           if(dp>0){const dd=cyD+cyR*(1-dp);h=mx(0,1-abs(g-dd)/90);gm=mn(g,dd)-h*h*22;if(dd<g)sm=cyT;esoK*=mix(1,0.5,q)}}}}}
   if(gm<tmM&&g<tm+tsm*0.6){
     const c=cov?cov(sm,gm,x,y):gm<-vil?0:gm<0?0.45:1;   // (cov: a region's own account of how much of each level above its surface is tissue)
-    if(px>=cut){gLab=c?ml||'Mucosa':'Lumen';if(!c&&ln)gOrg=ln;oH+=mH*c;oE+=mE*c;return}
+    if(px>=cut){gLab=c?ml||'Mucosa':'Lumen';if(!c&&ln)gOrg=ln;
+      if(muc===mucSqA&&arcD<2||esoK<1&&(muc===mucSquam||muc===mucEso||muc===mucSqA)){   // a squamous lining that is thinner here, or lies on the fibrous lamina of an airway:
+        const k=mn(1,330*esoK/tm),k1=mn(1,330/tm),w=muc===mucSqA?sstep(0,2,arcD):1,lH=mix(0.012,0.106,w),lE=mix(0.44,0.303,w);   // so much of the band is epithelium, and the rest is the lamina under it
+        mH+=k*0.284+(1-k)*lH-k1*0.284-(1-k1)*0.106;mE+=k*0.416+(1-k)*lE-k1*0.416-(1-k1)*0.303}
+      oH+=mH*c;oE+=mE*c;return}
     mcH=mH;mcE=mE;muc(sm,jt<1&&gm<0&&o.vil?gm/mx(jt,0.04):gm,px,x,y,tmM);   // (villi shorten to nothing towards a junction)
     const w=det(px,cut*0.35,cut);if(w<1){oH=mix(mH*c,oH,w);oE=mix(mE*c,oE,w);oR*=w}
     return}
@@ -279,14 +307,16 @@ function glandCell(x,y,thr){ // is (x,y) inside a rounded acinus of a gland lobu
 function glandDraw(x,y,px){
   const th=atan2(gaDy,gaDx),sd=gaI*5+gaJ,r=gaR,rim=0.25*sstep(3.2,1.3,gaRb)*det(px,0.6,3);
   if(r<2.5){gLab='Gland lumen';oE+=0.05;return}
-  if(!gaSer&&h2(gaI,gaJ,156)<0.25+0.6*vnoise(gaX/170,gaY/170,158)){gLab='Mucous gland';oE+=0.14*(1+0.5*(vnoise(x/2.2,y/2.2,157)-0.5))+rim;oH+=0.1+mix(0.2,ringN(th,r,gaRb,2.6,7,1.3,3.2,px,1.9,0.2,sd),det(px,1.5,5))}
-  else{gLab='Serous gland';oE+=0.7;oH+=0.25+mix(0.25,ringN(th,r,gaRb,5,7,2.4,2.4,px,1.8,0.4,sd),det(px,1.5,5))}
+  // (Once its nuclei are too small to draw, an acinus is the one tone that passes the light they and their cytoplasm did: measured.)
+  const w=det(px,1.5,5);
+  if(!gaSer&&h2(gaI,gaJ,156)<0.25+0.6*vnoise(gaX/170,gaY/170,158)){gLab='Mucous gland';oE+=mix(0.156,0.14*(1+0.5*(vnoise(x/2.2,y/2.2,157)-0.5))+rim,w);oH+=0.1+mix(0.098,ringN(th,r,gaRb,2.6,7,1.3,3.2,px,1.9,0.2,sd),w)}
+  else{gLab='Serous gland';oE+=0.7;oH+=0.25+mix(0.135,ringN(th,r,gaRb,5,7,2.4,2.4,px,1.8,0.4,sd),w)}
 }
 function respCartD(s,zs,P,tsm){const kq=s/P,fs=(kq-floor(kq)-0.5)*P,hy=(tsm-420)/2,rr=380,qx=abs(fs)-(P*0.36-rr),qy=abs(zs-(210+hy))-(hy-rr);return hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-rr}
 let glTh=0.5;   // how much of an airway's wall is gland: the level of the lobule field above which there are acini (1: none)
 function respGland(x,y,px,o,tm,tsm,g,s,rg){ // glands of an airway's wall: from the deep lamina propria through the submucosa, and (where there are rings, rg) out between the cartilages
   const c=o.cS||0;   // (where along the wall the rings are counted from)
-  if(px>=12){if(glandF(x,y)<glTh||g<tm-50||g>tm+tsm-60||rg&&respCartD(s-c,g-tm,o.cP,tsm)<35)return false;gLab='Seromucous glands';oE+=0.42;oH+=0.3;return true}
+  if(px>=12){if(glandF(x,y)<glTh||g<tm-50||g>tm+tsm-60||rg&&respCartD(s-c,g-tm,o.cP,tsm)<35)return false;gLab='Seromucous glands';oE+=GLE;oH+=GLH;return true}
   if(!glandCell(x,y,glTh))return false;
   const gs=sdf(o.sh,gaX/1000,gaY/1000)*1000;
   if(gs<tm-75||gs>tm+tsm-45)return false;
@@ -347,7 +377,7 @@ function tonsilSub(x,y,px,zs,t){
   const k=sstep(0,2.4,arcD),cq=tbCr?tbCk:0,f0=0.6-0.2*cq,f1=0.22-0.06*cq,T=t*(f0+f1*vnoise(x/420,y/420,623))*k;   // (the deep edge of the lymphoid tissue is uneven)
   if(zs>T+20){ // beneath it: glands, each acinus whole and clear of the lymphoid tissue, in the wall's ordinary submucosa
     const thr=1-0.55*k;
-    if(px>=12){if(glandF(x,y)<thr)return false;gLab='Seromucous glands';oE+=0.42;oH+=0.3;return true}
+    if(px>=12){if(glandF(x,y)<thr)return false;gLab='Seromucous glands';oE+=GLE;oH+=GLH;return true}
     if(!glandCell(x,y,thr))return false;
     tubeDepth(tbO,gaX,gaY,0);let zc=tdG+mn(0,tdJ)-tbTm;if(zc>t-45)return false;
     if(tbCr){cryptAt(tbCr,sAlong(tbO,gaX,gaY),tdG,tbCk);zc=mn(zc,cyD-tbTm)}

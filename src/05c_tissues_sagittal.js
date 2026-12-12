@@ -254,16 +254,22 @@ function breast(x,y,px){
   fibro(x,y,px,amt,500);
   if(kind===1&&lob>-60)cellsG(x,y,px,14,0.3,2.3,1.8,0.3,497,lob,-Lx/LF,-Ly/LF,-45,25);
 }
+const CVE=0.233,CVH=0.023,CVR=0.156;   // erectile tissue from far off: the stain that gives the mean colour of its sinuses, their blood and its trabeculae (measured)
+const CV0=[0.232,0.021,0.045],CV1=[0.243,0.025,0.291];   // one sinus with the trabeculae round it, as one tone: empty, and full of blood (measured)
 function cavernous(x,y,px,lab){ // erectile tissue: blood sinuses between trabeculae
   gLab=lab;
-  if(px>90){oE+=0.225;oH+=0.022;oR+=0.125;return}   // (the mean colour of the sinuses and trabeculae drawn at high power)
-  voroB(x,y,280,0.9,501);const inr=cellInr(vI,vJ,280,0.9,501),ov=mx(0,vF-inr),rb=vB-0.5*ov*ov/inr,wl=detL(px,20,90),tr=14+16*h2(vI,vJ,502);
+  if(px>300){oE+=CVE;oH+=CVH;oR+=CVR;return}   // (the mean colour of the sinuses and trabeculae drawn at high power)
+  voroB(x,y,280,0.9,501);const inr=cellInr(vI,vJ,280,0.9,501),ov=mx(0,vF-inr),rb=vB-0.5*ov*ov/inr,wl=detL(px,20,90),tr=14+16*h2(vI,vJ,502),full=h2(vI,vJ,503)<0.45;
+  // Between the view that shows the trabeculae and the one too far to tell one sinus from the next, each sinus is one tone, redder if it holds
+  // blood: the tissue stays mottled, and any patch of it keeps its own colour, until the sinuses are smaller than a pixel.
+  const C=full?CV1:CV0,w2=detL(px,110,300),fE=mix(CVE,C[0],w2),fH=mix(CVH,C[1],w2),fR=mix(CVR,C[2],w2);
   if(rb>tr){gLab='Vascular sinus';
-    if(rb<tr+2.2){oE+=mix(0.225,0.45,wl);oH+=mix(0.022,0.35,wl);oR+=0.125*(1-wl);return}
-    const R=h2(vI,vJ,503)<0.45?(px<5?rbcM(x,y,px,504,0.7)*1.4:0.6):0;
-    oE+=mix(0.225,0.04,wl);oR+=mix(0.125,R,wl);oH+=mix(0.022,0,wl);return}
-  gLab='Trabecula';const e0=oE,h0=oH,r0=oR;fibMus(x,y,px,1-vnoise(x/90,y/90,505),0.6);
-  if(wl<1){oE=e0+mix(0.225,oE-e0,wl);oH=h0+mix(0.022,oH-h0,wl);oR=r0+mix(0.125,oR-r0,wl)}   // the trabeculae come into view at the same rate as the sinuses between them
+    if(rb<tr+2.2){oE+=mix(fE,0.45,wl);oH+=mix(fH,0.35,wl);oR+=fR*(1-wl);return}
+    const R=full?(px<5?rbcM(x,y,px,504,0.7)*1.4:0.52):0;
+    oE+=mix(fE,0.04,wl);oR+=mix(fR,R,wl);oH+=mix(fH,0,wl);return}
+  gLab='Trabecula';if(wl<=0){oE+=fE;oH+=fH;oR+=fR;return}
+  const e0=oE,h0=oH,r0=oR;fibMus(x,y,px,1-vnoise(x/90,y/90,505),0.6);
+  if(wl<1){oE=e0+mix(fE,oE-e0,wl);oH=h0+mix(fH,oH-h0,wl);oR=r0+mix(fR,oR-r0,wl)}   // the trabeculae come into view at the same rate as the sinuses between them
 }
 function seminalVesicle(x,y,px,d){
   const dep=-d*1000;

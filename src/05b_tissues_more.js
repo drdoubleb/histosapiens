@@ -1,6 +1,7 @@
 // ===== reproductive organs (both sexes), oesophagus, gallbladder, salivary gland, nerve =====
 let esoK=1;   // how thick the squamous epithelium is, as a share of its full thickness (it thins towards an opening on the skin)
 let sqJ=0,sqG=1;   // for a caller with an epithelium of its own measures (see lipCover): its line for the base, um below the surface (0: the usual one), and how pale its upper cells are (1: as usual, 0: not at all)
+const SQH=0.204,SQE=0.045;   // once its cells are too small to draw: the haematoxylin their nuclei come to, and the eosin their pale borders take away (measured)
 function squamous(t,gm,px){ // stratified squamous epithelium, non-keratinised, down to its basal layer: false below it
   const j=sqJ>0?sqJ:(330+60*sin(TAU*t/260+3*vnoise(t/700,1,391)))*esoK;
   if(gm>=j)return false;
@@ -9,7 +10,7 @@ function squamous(t,gm,px){ // stratified squamous epithelium, non-keratinised, 
   gLab='Stratified squamous epithelium';
   const fl=1+2.2*(1-f)*(1-f),v=gm+2.2*j*(1-(1-f)*(1-f)*(1-f))/3,w=det(px,2,7);
   voroB(t,v,12.5,0.85,392);
-  oE+=mix(0.62,sqG<1?mix(0.62,0.3,sqG):0.3,sstep(0.75,0.3,f))-0.2*line(vB,0.45,px)*w;oH+=0.08+mix(0.25,nucl(vDx,vDy/fl,3,2.5/sqrt(fl),1,0,px,1.7,0.5),w);return true;
+  oE+=mix(0.62,sqG<1?mix(0.62,0.3,sqG):0.3,sstep(0.75,0.3,f))-0.2*line(vB,0.45,px)*w-SQE*(1-w);oH+=0.08+mix(SQH,nucl(vDx,vDy/fl,3,2.5/sqrt(fl),1,0,px,1.7,0.5),w);return true;
 }
 function mucEso(t,gm,px,x,y,tm){
   if(gm<0){gLab='Lumen';return}
@@ -49,6 +50,7 @@ function luteum(x,y,px,r){
   oE+=(0.56-0.12*line(vB,0.35,px)*w)*(1+0.22*(vnoise(x/2.2,y/2.2,394)-0.5)*det(px,0.6,3));
   oH+=0.05+mix(0.16,nucl(vDx,vDy,3.6,3.5,1,0,px,1.45,0.8),w);
 }
+const OVV=[0.013,-0.012,0.03];   // what the medulla's vessels add to its colour from far off (haematoxylin, eosin, red: measured)
 function ovary(x,y,px,d,o){
   const dep=-d*1000;
   if(dep<12){gLab='Surface epithelium';oE+=0.5;oH+=0.5;return}
@@ -69,9 +71,15 @@ function ovary(x,y,px,d,o){
           gLab=h<0.3?'Primordial follicle':'Primary follicle';oE+=0.5;
           oH+=0.06+mix(0.4,ringN(atan2(vDy,vDx),rr,rr,R*0.81,R<20?7:13,R<20?1.5:2.7,R<20?3.4:2.6,px,1.8,0.3,vI*7+vJ),det(px,1.5,5));return}}}}
   // vessels of the medulla: whole or absent
-  if(dep>1800&&px<40){voro(x,y,380,0.9,376);const h=h2(vI,vJ,377),dx=vDx,dy=vDy,r=vF,vi=vI,vj=vJ;
+  // (They do not vanish at one magnification: between 30 and 90 um a pixel each fades into the stroma, which takes up what they add to its colour.)
+  const vw=det(px,30,90);
+  if(dep>1800&&px<90){voro(x,y,380,0.9,376);const h=h2(vI,vJ,377),dx=vDx,dy=vDy,r=vF,vi=vI,vj=vJ;
     if(h<0.6){const R=mn(40+70*h2(vi,vj,378),cellInr(vi,vj,380,0.9,376)-8);
-      if(R>14&&r<R&&-sdf(o.sh,(x-dx)/1000,(y-dy)/1000)*1000>1800+R+12){gLab='Medullary vessel';vesselRing(x,y,px,dx,dy,r,R,R*0.36,vi*5+vj);return}}}
+      if(R>14&&r<R&&-sdf(o.sh,(x-dx)/1000,(y-dy)/1000)*1000>1800+R+12){gLab='Medullary vessel';
+        if(vw>=1){vesselRing(x,y,px,dx,dy,r,R,R*0.36,vi*5+vj);return}
+        const e0=oE,h0=oH,r0=oR;fibro(x,y,px,0.5,396);const e1=oE+OVV[1]*(1-vw),h1=oH+OVV[0]*(1-vw),r1=r0+OVV[2]*(1-vw);oE=e0;oH=h0;vesselRing(x,y,px,dx,dy,r,R,R*0.36,vi*5+vj);
+        oE=mix(e1,oE,vw);oH=mix(h1,oH,vw);oR=mix(r1,oR,vw);return}}}
+  if(dep>1800&&vw<1){oH+=OVV[0]*(1-vw);oE+=OVV[1]*(1-vw);oR+=OVV[2]*(1-vw)}
   // stroma: cellular whorls in the cortex easing into the looser collagen of the medulla
   const w=sstep(1560,1800,dep);gLab=w<0.5?'Cortical stroma':'Ovarian medulla';
   if(w<=0){smusF(x,y,px,1);return}
@@ -80,6 +88,7 @@ function ovary(x,y,px,d,o){
   oE=e0+mix(e1,oE-e0,w);oH=h0+mix(h1,oH-h0,w);
 }
 const TSE=0.31,TSH=0.15,EPE=0.36,EPH=0.225;   // testis and epididymis at low power: the mean colour of their tubules as drawn at high power
+const TGH=0.261,TIE=0.398,TIH=0.073;   // at mid power, with the tubules still apart: the haematoxylin the germ cells' nuclei come to, and the interstitium with its Leydig cells (measured)
 function testis(x,y,px,d,o){
   const dep=-d*1000;
   if(dep<420){gLab='Tunica albuginea';fibroD(x,y,px,0.85,o,dep);return}
@@ -91,6 +100,7 @@ function testis(x,y,px,d,o){
   const te=mn(64,inr*0.62),g=rb-4;let E,H=0;
   if(rb<4){ // interstitium, with Leydig cells as whole polygonal cells in the gaps where three tubules meet
     gLab='Interstitium';E=0.28;H=0.03;
+    if(px>=12){E=TIE;H=TIH}
     if(rb>2.2){gLab='Peritubular myoid layer';E=0.62}
     else if(px<12){voroB(x,y,13.5,0.8,333);const lb=vB,lx=vDx,ly=vDy,li=vI,lj=vJ;
       if(vnoise((x-lx)/48,(y-ly)/48,334)>0.52&&semRb(x-lx,y-ly)<-0.8){gLab='Leydig cell';E=0.6+0.08*vnoise(x/1.7,y/1.7,338)*det(px,0.6,2)-0.16*line(lb,0.4,px)*det(px,0.8,3);H+=nucl(lx,ly,2.7,2.6,1,0,px,1.6,0.75)}}}
@@ -98,12 +108,12 @@ function testis(x,y,px,d,o){
     const f=g/te;
     if(f>1){gLab='Tubule lumen';E=0.08+0.22*vnoise((x*ux+y*uy)/9,(x*uy-y*ux)/2.5,335)*sstep(te+28,te,g);H=0.02}
     else{gLab='Germinal epithelium';E=mix(0.44,0.3,f)}
-    if(px<14){voro2(x,y,8.6,0.8,336);const d2=vF2,bx=wDx,by=wDy,bi=wI,bj=wJ;
+    if(px<9){voro2(x,y,8.6,0.8,336);const d2=vF2,bx=wDx,by=wDy,bi=wI,bj=wJ;
       let hn=germN(vDx,vDy,vI,vJ,(g-(gx*vDx+gy*vDy))/te,ux,uy,px),ty=nM>0.5?gnT:0;
       if(d2<5.2){const h=germN(bx,by,bi,bj,(g-(gx*bx+gy*by))/te,ux,uy,px);if(h>hn){hn=h;if(nM>0.5)ty=gnT}}
       if(ty)gLab=GERM[ty];
-      H=mix(f>1?0.02:0.5,H+hn,det(px,3,14))}
-    else if(f<=1)H=0.5}
+      H=mix(f>1?0.02:TGH,H+hn,det(px,2.5,9))}
+    else if(f<=1)H=TGH}
   oE+=mix(TSE,E,wl);oH+=mix(TSH,H,wl);
 }
 function epididymis(x,y,px,d,o){
@@ -218,10 +228,21 @@ function nerve(x,y,px,d,o){
   const dep=-d*1000,hz=o&&o.hz;let al=hz?x:y,ac=hz?y:x;
   if(o&&o.cv&&curveAt(o.cv,x/1000,y/1000)){al=cvS*1000;ac=cvN*1000}   // a nerve with a drawn course: fascicles and axons follow it
   if(dep<330&&px<30){fatSeed(x,y,10);if(vnoise(fcX/260,fcY/260,411)>0.55&&-sdf(o.sh,fcX/1000,fcY/1000)*1000<255){gLab='Epineurium';fatIn(x,y,px,'Epineurium',epiF);return}}   // (fat cells in the sheath: whole, rounded, a few together)
-  if(dep<260){gLab='Epineurium';if(px>=30&&vnoise(x/260,y/260,411)>0.55)fat(x,y,px);else fibro(x,y,px,0.6,412);return}
-  const xf=ac+120*(vnoise(al/2600,ac/900,413)-0.5),W=1150,k=floor(xf/W),t=xf-k*W,e0=(h2(k,0,414)-0.5)*300,e1=(h2(k+1,0,414)-0.5)*300,de=mn(t-e0,W+e1-t);
+  if(dep<260){gLab='Epineurium';const e0=oE,h0=oH;fibro(x,y,px,0.6,412);
+    if(px>=30){const w=0.03+0.3*c01((px-30)/60),c=0.87*sstep(0.55-w,0.55+w,vnoise(x/260,y/260,411));   // (0.87: the fat cells are rounded, with the sheath between them)   // its islands of fat, a few pixels across from here on: by the share of the pixel they cover
+      if(c>0){const f0=oE,g0=oH;fat(x,y,px);const fE=oE-f0,fH=oH-g0;oE=f0;oH=g0;lobMix(c,fE,fH,e0,h0)}}
+    return}
+  // Fascicles side by side, each in its own perineurium, with a strip of epineurium between each two. de: the distance to the middle of the nearest strip.
+  const xf=ac+120*(vnoise(al/2600,ac/900,413)-0.5),W=1150,k=floor(xf/W),t=xf-k*W,de=mn(abs(t-(h2(k,0,414)-0.5)*300),abs(W+(h2(k+1,0,414)-0.5)*300-t));
+  gLab='Nerve fascicle';
+  if(px>10){const cA=line(de,70,px);   // the strip and the two sheaths are a few pixels wide at most: by the share of the pixel each covers
+    if(cA>0){const cE=line(de,44,px),e0=oE,h0=oH;fibro(x,y,px,0.55,415);const w=cE/cA,sE=mix(0.8,oE-e0,w),sH=mix(0.14,oH-h0,w);oE=e0;oH=h0;
+      if(cE>=cA-cE&&cE>=1-cA)gLab='Interfascicular epineurium';else if(cA-cE>=1-cA)gLab='Perineurium';
+      if(cA>=1){oE+=sE;oH+=sH;return}
+      axons(al,ac,px);lobMix(cA,sE,sH,e0,h0);return}
+    axons(al,ac,px);return}
   if(de<70){if(de<44){gLab='Interfascicular epineurium';fibro(x,y,px,0.55,415);return}gLab='Perineurium';oE+=0.8*(1+0.2*sin(de*1.6)*det(px,0.8,3));oH+=0.14;return}
-  gLab='Nerve fascicle';axons(al,ac,px);
+  axons(al,ac,px);
 }
 function semRb(x,y){voroB(x,y,205,0.8,332);const r=vF||1e-3,inr=cellInr(vI,vJ,205,0.8,332),ov=mx(0,r-inr);return vB-0.7*ov*ov/inr} // depth inside the nearest seminiferous tubule (negative out in the corners between tubules)
 let gnT=0;

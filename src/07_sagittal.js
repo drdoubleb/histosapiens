@@ -334,11 +334,11 @@ function buildSagittal(){
     lpW=sstep(lpT-700,lpT-60,gm);lipCover(lipA(y<173500?0:1,x/1000,y/1000,t),gm,px,x,y,0,lipM(x,y));lpW=0};
   const lipSub=(x,y,px,z,T)=>{
     if(px>=40&&glands(x,y,px,glTh))return true;
-    if(px<25){const e0=oE,h0=oH;submucosa(x,y,px);if(gLab!=='Submucosa')return true;oE=e0;oH=h0}   // (a vessel stands clear)
+    if(px<40){const e0=oE,h0=oH;submucosa(x,y,px);if(gLab!=='Submucosa')return true;oE=e0;oH=h0}   // (a vessel stands clear)
     lipBed(x,y,px,1e3,lipM(x,y),sstep(T-700,T-60,z));gLab='Submucosa';return true};
   const rLipU={name:'Upper lip',lumName:'Oral vestibule',mucName:'Labial mucosa',muc:mucLipV,tm:800,tsm:1300,tmp:0,tad:0,cut:1e9,mH:0.21,mE:0.38,gl:true,sub:lipSub},
     rLipL=Object.assign({},rLipU,{name:'Lower lip'}),
-   rGng={name:'Gingiva',lumName:'Oral vestibule',mucName:'Gingiva',muc:inV(mucGing),tm:2100,tsm:0,tmp:0,tad:0,cut:40,mH:0.19,mE:0.52},
+   rGng={name:'Gingiva',lumName:'Oral vestibule',mucName:'Gingiva',muc:inV(mucGing),tm:2100,tsm:0,tmp:0,tad:0,cut:1e9,mH:0.19,mE:0.52},   // (cut: the gum draws its own far view, see mucGing)
     rGngO=Object.assign({},rGng,{lumName:'Oral cavity',muc:inO(mucGing)}),rPalG=Object.assign({},rGngO,{tm:3600}),rFlo=Object.assign({},rOral,{lumName:'Oral cavity',muc:inO(mucSquam)});
   // (where the face of a lip that meets the other turns up or down into the vestibule, the turn is rounded: round a sharp one the cover would shear)
   const fillet=(P,i,R,n)=>{const a=P[i-1],b=P[i],c=P[i+1],ux=a[0]-b[0],uy=a[1]-b[1],vx=c[0]-b[0],vy=c[1]-b[1],lu=hyp(ux,uy),lv=hyp(vx,vy),th=Math.acos((ux*vx+uy*vy)/(lu*lv)),tl=R/Math.tan(th/2),
@@ -479,22 +479,47 @@ function buildSagittal(){
   // little way inside the os, where the endocervix begins (aJ: mm along the outline to that junction).
   {const cv=utO.cv,G=(X,Y)=>-sdf(utO.sh,X,Y),F=(X,Y)=>{curveAt(cv,X,Y);const l=cvS;return 10.1*(l<9?sqrt(mx(0,1-(9-l)*(9-l)/81)):1)+G(X,Y)},
       hit=(l,sg,f,n0,n1)=>{for(let k=0;k<30;k++){const m=(n0+n1)/2,q=curvePt(cv,l,sg*m);if(f(q[0],q[1])>0)n0=m;else n1=m}return n0};
-    // (The outer face as the wall draws it has small steps, from the coarse grid its taper is read off. So the outline is smoothed, and where it
-    // faces the vagina it is set 0.12 mm inside the wall, which is then cut back to it. Down the side of the cervix it is found at each level
-    // along the canal; over the dome, which lies almost flat near the os, at each distance out from the canal.)
-    utO.ectoL=[1,-1].map(sg=>{const R=[],sm=A=>{for(let k=0;k<6;k++){const w=A.slice();for(let i=1;i<A.length-1;i++)A[i]=(w[i-1]+2*w[i]+w[i+1])/4}};
-      const L=[],N=[];for(let l=16;l>9.2;l-=0.15){L.push(l);N.push(hit(l,sg,F,hit(l,sg,G,0,2.5)+0.01,16))}
-      sm(N);for(let i=0;i<L.length;i++)R.push(curvePt(cv,L[i],sg*N[i]));
-      const n0=N[N.length-1],nE=hit(0.05,sg,G,0,2.5)+1.4,D=[],H=[];
-      for(let n=n0-0.1;n>nE;n-=0.12){let a=0.0005,b=9.2;for(let k=0;k<30;k++){const m=(a+b)/2,q=curvePt(cv,m,sg*n);if(F(q[0],q[1])>0)b=m;else a=m}D.push(n);H.push(b)}
-      sm(H);for(let i=0;i<D.length;i++)R.push(curvePt(cv,H[i],sg*D[i]));
+    // (The outer face is followed step by step, from above the vault down the side of the cervix and over the dome towards the os: a tenth of
+    // a millimetre along it, then back onto it. As the wall draws it, it has small steps, from the coarse grid its taper is read off; so the
+    // outline is smoothed, and where it faces the vagina it is set 0.12 mm inside the wall, which is then cut back to it.)
+    utO.ectoL=[1,-1].map(sg=>{const R=[],e=0.02,sm=A=>{for(let k=0;k<6;k++){const w=A.slice();for(let i=1;i<A.length-1;i++)A[i]=(w[i-1]+2*w[i]+w[i+1])/4}},
+        on=l=>curvePt(cv,l,sg*hit(l,sg,F,hit(l,sg,G,0,2.5)+0.01,16)),nE=hit(0.05,sg,G,0,2.5)+1.4;
+      let q=on(16),dx=0,dy=0,lE=0.3;{const p=on(15.8);dx=p[0]-q[0];dy=p[1]-q[1]}
+      for(let k=0;k<900;k++){R.push(q);
+        if(curveAt(cv,q[0],q[1])&&cvS<9&&sg*cvN<nE){lE=cvS;break}
+        let gx=(F(q[0]+e,q[1])-F(q[0]-e,q[1]))/(2*e),gy=(F(q[0],q[1]+e)-F(q[0],q[1]-e))/(2*e),tx=-gy,ty=gx;if(tx*dx+ty*dy<0){tx=-tx;ty=-ty}
+        const tl=hyp(tx,ty)||1;let X=q[0]+0.1*tx/tl,Y=q[1]+0.1*ty/tl;
+        for(let it=0;it<5;it++){const f=F(X,Y);gx=(F(X+e,Y)-F(X-e,Y))/(2*e);gy=(F(X,Y+e)-F(X,Y-e))/(2*e);const m=gx*gx+gy*gy;if(m<1e-9)break;X-=f*gx/m;Y-=f*gy/m}
+        dx=X-q[0];dy=Y-q[1];q=[X,Y]}
+      {const A=R.map(q=>q[0]),B=R.map(q=>q[1]);sm(A);sm(B);for(let i=0;i<R.length;i++)R[i]=[A[i],B[i]]}
       const P=R.map((q,i)=>{const a=R[mx(0,i-1)],b=R[mn(R.length-1,i+1)];let tx=b[0]-a[0],ty=b[1]-a[1];const tl=hyp(tx,ty)||1;tx/=tl;ty/=tl;
         const sn=F(q[0]-ty*0.05,q[1]+tx*0.05)>F(q[0]+ty*0.05,q[1]-tx*0.05)?1:-1,d=0.12*sstep(0.1,-0.1,sdf(vag,q[0]+sn*ty*0.25,q[1]-sn*tx*0.25));return [q[0]-sn*ty*d,q[1]+sn*tx*d]});   // (set in only where the vagina's lumen lies just outside)
-      const iv=P.length;P.push(curvePt(cv,H[H.length-1]+0.12,sg*hit(H[H.length-1]+0.12,sg,G,0,2.5)));
+      let iv=P.length;P.push(curvePt(cv,lE+0.12,sg*hit(lE+0.12,sg,G,0,2.5)));
       for(let l=1.6;l<=16;l+=0.15)P.push(curvePt(cv,l,sg*hit(l,sg,G,0,2.5)));
+      {const a=P[iv-1],a0=P[iv-5],c0=P[iv],c1=P[iv+1],ux=a[0]-a0[0],uy=a[1]-a0[1],vx=c1[0]-c0[0],vy=c1[1]-c0[1],D=ux*vy-uy*vx;   // (the corner to be rounded lies where the dome, carried straight on, meets the wall of the canal: so the dome runs into the lip without a bend)
+        if(abs(D)>1e-9){const t=((c0[0]-a[0])*vy-(c0[1]-a[1])*vx)/D;
+          if(t>0.6&&t<40){const B=[a[0]+ux*t,a[1]+uy*t],th=Math.acos(-(ux*vx+uy*vy)/(hyp(ux,uy)*hyp(vx,vy))),tl=1.25/Math.tan(th/2)+0.03;
+            while(iv>8&&hyp(P[iv-1][0]-B[0],P[iv-1][1]-B[1])<tl){P.splice(iv-1,1);iv--}   // (the arc starts where the dome's last point is: none of the dome lies inside it)
+            P[iv]=B}}}
       const sh=mkShape(flat(fillet(P,iv,1.25,14)),0.9,0.05,true),j=curvePt(cv,1.95,sg*(hit(1.95,sg,G,0,2.5)+0.02));
       return {sh,aJ:sarc(sh,j[0],j[1])}})}
-  tubeOrg('Vagina',vag,'gi',{muc:mucSquam,tm:700,tsm:300,tmp:1100,tad:300,cut:30,mH:0.19,mE:0.35,lace:'Vaginal smooth muscle',open:true,sex:0});
+  const vgO=tubeOrg('Vagina',vag,'gi',{muc:mucSquam,tm:700,tsm:300,tmp:1100,tad:300,cut:30,mH:0.19,mE:0.35,lace:'Vaginal smooth muscle',open:true,sex:0});
+  // The fornices. In front of the cervix and behind it the vault ends where the vagina's wall meets the cervix; that angle is rounded by an arc
+  // of half a millimetre that touches both (see o.fx in tube). For each: the centre of the arc, where round it the vagina's wall is touched
+  // (aV) and how far round from there the cervix is (sw, turning by sg), and the distance along the vagina's wall at the first (t0, counted on
+  // round the arc and then down the cervix towards the os, so that one epithelium is laid out along all three).
+  {const r=0.5,e=0.01,wr=v=>v-TAU*Math.round(v/TAU),F=utO.ectoL.map(E=>{const sh=E.sh,P=sh.poly,n=P.length/2;
+      let k=1;while(k<n-2&&!(sdf(vag,P[2*k],P[2*k+1])<0))k++;   // (the outline, followed down the cervix, enters the vault here)
+      const at=u=>{let j=k,rem=u,l=0;for(;j<n-2;j++){l=hyp(P[2*j+2]-P[2*j],P[2*j+3]-P[2*j+1]);if(rem<=l)break;rem-=l}   // a point of the outline, so far beyond that one, and the way out of the cervix there
+          const ex=(P[2*j+2]-P[2*j])/l,ey=(P[2*j+3]-P[2*j+1])/l,qx=P[2*j]+ex*rem,qy=P[2*j+1]+ey*rem;let nx=ey,ny=-ex;if(sdf(sh,qx+nx*0.05,qy+ny*0.05)<0){nx=-nx;ny=-ny}
+          return [qx,qy,nx,ny]};
+      let a=0,b=4;for(let it=0;it<40;it++){const m=(a+b)/2,q=at(m);if(sdf(vag,q[0]+r*q[2],q[1]+r*q[3])>-r)a=m;else b=m}
+      const q=at(b),cx=q[0]+r*q[2],cy=q[1]+r*q[3];let gx=sdf(vag,cx+e,cy)-sdf(vag,cx-e,cy),gy=sdf(vag,cx,cy+e)-sdf(vag,cx,cy-e);const gl=hyp(gx,gy)||1;gx/=gl;gy/=gl;
+      const tx=cx+r*gx,ty=cy+r*gy,aV=atan2(gy,gx);let sw=wr(atan2(-q[3],-q[2])-aV);if(wr(atan2(P[2*k+1]-cy,P[2*k]-cx)-aV)*sw<0)sw-=TAU*Math.sign(sw);   // (round by the angle itself)
+      const t0=sarc(vag,tx,ty)*1000,ux=P[2*k]-tx,uy=P[2*k+1]-ty,ul=hyp(ux,uy)||1,dV=sarc(vag,tx+0.2*ux/ul,ty+0.2*uy/ul)*1000>t0?1:-1;
+      E.tD=dV;E.tK=t0+dV*r*abs(sw)*1000-dV*sarc(sh,q[0],q[1])*1000;
+      return {cx,cy,r,aV,sg:sw<0?-1:1,sw:abs(sw),t0,dV,wt:1700}});   // (wt: the vagina's wall under its mucosa, um)
+    utO.fx=F;vgO.fx=F;vgO.fxV=true;vgO.fxH=[mn(F[0].t0,F[1].t0),mx(F[0].t0,F[1].t0)]}   // (fxH: the stretch of the vagina's outline between the two, which lies inside the cervix and above it)
   // The urethra, drawn along its length. Male: from the neck of the bladder through the prostate, then the short membranous part inside its sphincter,
   // then the bulb of the penis, where it turns forward and up under the pubic symphysis to enter the shaft. Female: short and straight, down and
   // forward to open in front of the vagina.
