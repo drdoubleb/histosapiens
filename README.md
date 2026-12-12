@@ -103,7 +103,8 @@ Not yet built: heart valves in the sagittal section.
 | `src/07b_transverse.js` | The slide of transverse sections. |
 | `src/09_api.js` | Sampling, the tile renderer and the engine's interface. |
 | `build.js` | Concatenates `src/` into `viewer.html` and writes `index.html`. Also moves the engine's numeric working variables into a typed array, which makes it about 12% faster. |
-| `tools/` | Node scripts for rendering and probing without a browser. |
+| `tools/` | Node scripts for rendering, measuring and checking without a browser. `tools/README.md` lists them. |
+| `CLAUDE.md` | Working notes for whoever changes the slide next, person or AI: the rules, the checks, and what was learned about keeping tone steady across magnifications. |
 
 ## Changing it
 
@@ -125,9 +126,16 @@ SEX=1 node tools/render.js out/testis.png 11.5 958 1800       # male anatomy
 PLANE=1 node tools/render.js out/retina.png -73 107.1 560     # sagittal section
 PLANE=2 node tools/render.js out/olive.png 26.9 53.4 7000     # transverse slide
 node tools/probe.js 0 840 25 840 500 20                       # labels along a line
-node tools/find.js "Glomerular tuft" -100 730 1.5 35 4        # locate a structure
+node tools/find.js "Glomerular tuft" -100 752 1.5 35 4        # locate a structure
 node tools/sheet.js kidney "-79,730,120000;-100,730,600"      # contact sheet (needs Python with Pillow)
 node tools/stops.js                                           # where each tour stop lands, and how much of the view is empty
+```
+
+Before a change goes in, one command runs the checks: the build check, random samples around every tour stop, small tiles over some 500 named places at many magnifications, the tour, a comparison with the last merged version organ by organ, and the page with its workers switched off.
+
+```
+node tools/ref.js main        # the version to compare with
+node tools/check.js           # ends "check: passed"
 ```
 
 Coordinates are in millimetres with y running from 0 at the vertex. In the coronal section x is 0 at the midline with the viewer's left negative; in the sagittal section anterior is negative. The transverse slide has its own coordinates: each section is mounted dorsal side up around its own centre.

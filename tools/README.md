@@ -1,0 +1,80 @@
+# Tools
+
+Node scripts for rendering, measuring and checking the slide without a browser. Plain Node (tested with Node 22); nothing to install for most of them. Two exceptions: the picture sheets (`sheet.js`, `ba.js`) need Python 3 with Pillow, and the two browser tools (`noworker.js`, `shot.js`) need the `playwright` package and a Chrome or Chromium (`CHROME=path` picks one).
+
+Run `node build.js` first: the tools read `build/engine.js`. Everything they write goes to `out/` or `build/`, both ignored by git.
+
+Common settings, as environment variables:
+
+| Variable | Meaning |
+| --- | --- |
+| `PLANE` | 0 coronal (default), 1 sagittal, 2 the slide of transverse sections. For tools that do not take the plane as an argument. |
+| `SEX` | 0 female (default), 1 male. |
+| `BUILD` | Directory of the build under test. Default `build/`. `BUILD=build/ref/build` runs any tool on the reference build. |
+| `REF` | Directory of the build to compare against. Default `build/ref/build`, written by `ref.js`. |
+
+Coordinates are millimetres, y from 0 at the vertex. Coronal: x is 0 at the midline, the viewer's left negative. Sagittal: anterior is negative. Widths and pixel sizes are micrometres.
+
+## Before a pull request
+
+```
+git fetch origin main && node tools/ref.js FETCH_HEAD
+node tools/check.js            # or --quick while working, --full when tones or level of detail changed
+```
+
+| Tool | What it does |
+| --- | --- |
+| `check.js` | Runs the checks below and prints a summary. Ends `check: passed` or `check: FAILED`. `--quick`: build check, fuzz, tour stops. `--full`: adds the zoom-level audit and set-up time. |
+| `ref.js [git-ref]` | Builds a reference engine from a commit (default `main`) into `build/ref/`. |
+| `node build.js --check` | Not in this folder, but the first check: the optimised engine must render exactly what the plain source does. |
+| `fuzz.js [n]` | Random samples around every tour stop at random magnifications. Every sample must have a colour. Catches NaN, exceptions and endless loops. |
+| `scan.js [pattern]` | Small tiles over the places in `regions.js` at many pixel sizes, chosen on both sides of the sizes where tissues change detail. Every tile must be whole; every sample must have a colour, an organ and a part name. `--list` shows the groups. |
+| `regions.js` | The places `scan.js` visits. Add a group when you add a tissue: a point on each part and each border. |
+| `stops.js` | Where each tour stop lands and how much of its view is empty. A stop marked `<<<` is centred on lumen or mostly empty: some are meant to be (a ventricle, an airway); compare the count with the reference. `FIND FAILED` means a stop's named structure was not found, and is an error. |
+| `diff.js [plane sex [step_mm]]` | Working build against the reference on a grid at 2, 33 and 260 µm per pixel, listed by organ. Shows exactly which organs a change touched, and separates a change of organ, of part name, and of colour only. |
+| `noworker.js [throw\|dead]` | Opens the built page in a headless browser with web workers failing. The page must fall back to the main thread and fill the view. |
+
+## Looking
+
+| Tool | What it does |
+| --- | --- |
+| `render.js out.png cx cy width_um [W] [H]` | One view to a PNG. Prints the pixel size, microseconds per pixel and the label at the centre. |
+| `sheet.js name "cx,cy,width;..." [cols] [size]` | Several views in one contact sheet, `out/name.png`. The same place at several widths is the quickest way to see a tissue across magnifications. |
+| `ba.js out.png plane sex "name cx cy width [plane] [sex]" ...` | Before-and-after sheet: reference build above, working build below, each view named. Use underscores for spaces in a name. For pull requests. |
+| `truth.js out.png plane sex cx cy width_um [N]` | Three panels: reference, working, and the working build rendered eight times finer and averaged down. The third is what the first two should look like. Prints how far each is from it. |
+| `shot.js out.png W H [mobile] action ...` | Screenshot of the real page after actions (`stop:12 wait:6000 key:s click:#id shot`). For the interface, the tour and phone layout. |
+
+## Finding and probing
+
+| Tool | What it does |
+| --- | --- |
+| `id.js plane sex px x,y ...` | Colour, organ and part at points. |
+| `probe.js x0 y0 x1 y1 steps [px]` | The labels along a line: where a layer starts and ends. |
+| `find.js "Part name" cx cy radius_mm step_um px` | The nearest place a part name occurs, as the tour's named stops do. |
+| `debug.js "expression"` | Evaluates an expression inside the engine built from plain source: shapes, organ lists, anything the interface does not expose. Also usable as a module: `const {API,ev}=require('./tools/debug.js')`. |
+
+## Measuring tone and speed
+
+| Tool | What it does |
+| --- | --- |
+| `farfine.js plane sex far_px x0 y0 x1 y1 [step_um] [fine_px]` | The calibration tool. For each label of the far view in a box: its colour, the true mean of the fine view at the same points, the difference, and the flat stain amounts that would reproduce the mean. `ORG=pattern` limits it to matching organs. |
+| `levels.js plane sex x0 y0 x1 y1 [max_px]` | Mean colour of a box at each level from 0.5 to 256 µm per pixel, with the step between levels. Keep the box within one tissue, a millimetre or two across. |
+| `lod.js plane sex [rows] [--ref]` | Zoom-level audit: for patches of every organ in a plane, the largest step in mean colour between neighbouring levels, worst first. With `--ref`, also which patches got better or worse than the reference by more than 1.5. Patches are small, so coarse textures are noisy: confirm with `levels.js`. |
+| `time.js plane sex "name cx cy" ...` | Milliseconds per tile at 1, 4, 20 and 65 µm per pixel, reference then working. `time.js setup` gives the time and memory to set each plane up. Identical builds can differ by a tenth on a shared machine: repeat, and trust only a difference that keeps its direction. |
+
+`lib.js` holds what the tools share: engines from a build directory, the extent of each plane, the tour stops, seeded random numbers, a PNG writer and the stain fit.
+
+## Calibrating a far tone: an example
+
+The granular layer of the cerebellum looked darker from far off than at high power. Measure it:
+
+```
+ORG=Cerebell node tools/farfine.js 0 0 32 15 110 55 140 150
+```
+
+Each row is a label of the view at 32 µm per pixel. `d` is how far that view is from the true mean of the view at 1 µm per pixel over the same points. If `d` is more than a unit or two, set the flat tone the tissue uses from far off to the `H` and `E` printed (or the three `HEY` values when `B off` is large), rebuild, and run it again. Then look at the transition:
+
+```
+node tools/levels.js 0 0 30 122 31 123
+node tools/sheet.js granular "30.5,122.5,400;30.5,122.5,1600;30.5,122.5,6400;30.5,122.5,25000"
+```
