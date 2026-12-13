@@ -247,7 +247,6 @@ function obPlace(o,X,Y,d){ // where such a tube has begun to leave the plane: it
   obUu=u;obV=b.r0*1000*atan2(z,obNn);obV2=2*b.vm-obV;obDU=du;obVm=b.vm;obOn=1;
   obFk=sstep(0.45,0.8,sqrt(mx(0,1-z*z/(b.r0*b.r0))));obFm=mx(0,500*(b.r0-z));return true;   // (its folds die away as the wall comes to lie in the plane, and stay clear of the middle of the lumen, which lies nearer here)
 }
-function obDepth(c,X,Y){const ds=sdf(c.sh,X,Y);return obAt(c.ob,X,Y,ds,sarc(c.sh,X,Y))?obG*1000:ds*1000}   // (the depth such a tube gives a point, um, for what lies behind it: see o.over in the vessel)
 function tube(x,y,px,d,o){
   esoK=1;tSc=1;glTh=0.5;obOn=0;
   let g=d*1000,jt=1;   // jt: 1 away from any junction with another tube, falling to 0 on the line where the two walls meet
