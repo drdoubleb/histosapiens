@@ -181,14 +181,15 @@ const ECH=0.249,ECE=0.388;   // the ectocervix's lining from far off (measured)
 // and from there to l1 it comes to the slant its outline gives it.
 // Along the wall a point lies at u along the course, counted as the outline is, and at v round it from where the plane meets the wall on its
 // own side (see mucColon): v = r0·atan2(z, n), up to a quarter turn, where the two sides meet beyond the end of the lumen.
-function obSet(o,pts,r0,sMin,l0,l1){
+function obSet(o,pts,r0,sMin,l0,l1,cm){
   const T=(o.tm+o.tsm+o.tmp+o.tad)/1000,c=crSpline(pts,false,0.5),n=c.length/2,E=16,h=0.1,D=2,sh=o.sh,Lo=sh.L,P=sh.poly,m=P.length/2;
   let Lc=0;for(let i=1;i<n;i++)Lc+=hyp(c[i*2]-c[i*2-2],c[i*2+1]-c[i*2-1]);
   let tx=c[n*2-2]-c[n*2-4],ty=c[n*2-1]-c[n*2-3];const tl=hyp(tx,ty);tx/=tl;ty/=tl;
   const ce=c.slice();for(let k=1;k<=E/0.5;k++)ce.push(c[n*2-2]+tx*k*0.5,c[n*2-1]+ty*k*0.5);   // (beyond its end the course runs on straight)
   const cv=mkCurve(ce,r0+T+4,0.25),N=Math.ceil((Lc+E)/h)+1,iE=Math.floor(Lc/h),Lt=Lc-D,iT=Math.floor(Lt/h),RF=new Float32Array(N),Z=new Float32Array(N),U=[new Float32Array(N),new Float32Array(N)];
   for(let i=0;i<N;i++){const l=mn(i*h,Lc),C=curvePt(cv,l,0);let R=0;
-    for(let sd=0;sd<2;sd++){const Q=curvePt(cv,l,sd?-1:1),nx=Q[0]-C[0],ny=Q[1]-C[1];
+    const A=curvePt(cv,mx(l-0.25,0),0),B=curvePt(cv,l+0.25,0),tl=hyp(B[0]-A[0],B[1]-A[1])||1,tx=(B[0]-A[0])/tl,ty=(B[1]-A[1])/tl;   // (the course's direction over half a millimetre: square to a single piece of its polyline, the measure would jump at each corner)
+    for(let sd=0;sd<2;sd++){const nx=sd?-ty:ty,ny=sd?tx:-tx;
       let lo=0,hi=r0+2;for(let k=0;k<24;k++){const q=(lo+hi)/2;if(sdf(sh,C[0]+nx*q,C[1]+ny*q)<0)lo=q;else hi=q}R+=lo/2;   // the outline's distance from the course on each side
       let a=sarc(sh,C[0]+nx*(lo-0.03),C[1]+ny*(lo-0.03));if(i>0){const q=U[sd][i-1];a+=Lo*Math.round((q-a)/Lo)}U[sd][i]=a}   // and where along the outline that is
     RF[i]=r0+(mn(R,r0)-r0)*sstep(l0,l1,i*h)}   // (the slant is the same on both sides: where a bend leaves one side of the outline nearer the course than the other, it is the mean that counts)
@@ -201,7 +202,13 @@ function obSet(o,pts,r0,sMin,l0,l1){
   // which on the inner side of a bend can lie on another stretch of it)
   const nL=Math.ceil(Lo/0.05),LI=new Float32Array(nL+1),cum=sh.cum;
   for(let j=0,k=0;j<=nL;j++){const sa=mn(j*Lo/nL,Lo-1e-6);while(k<m-1&&cum[k+1]<sa)k++;const q=(k+1)%m,ax=P[k*2],ay=P[k*2+1],ex=P[q*2]-ax,ey=P[q*2+1]-ay,el=hyp(ex,ey)||1e-9,t=(sa-cum[k])/el;
-    LI[j]=curveAt(cv,ax+ex*t,ay+ey*t)?cvS:0}
+    LI[j]=curveAt(cv,ax+ex*t,ay+ey*t)?cvAlong(cv,ax+ex*t,ay+ey*t,cvS):0}
+  // (cm: on the inner side of a tight bend the normals to the course converge, and the wall runs on along the course several times faster than
+  // along itself: the tube would begin to leave the plane within a millimetre or two of wall, which reads as a seam. There the place along the
+  // course is held to rise no faster than cm mm for each mm of wall, and comes back to the true place once the wall is well past l1.)
+  if(cm){const st=cm*Lo/nL,A=new Float32Array(nL+1),B=new Float32Array(nL+1);A[0]=LI[0];B[nL]=LI[nL];
+    for(let j=1;j<=nL;j++)A[j]=mn(LI[j],A[j-1]+st);for(let j=nL-1;j>=0;j--)B[j]=mn(LI[j],B[j+1]+st);
+    for(let j=0;j<=nL;j++)LI[j]=mix(mn(A[j],B[j]),LI[j],sstep(l1,l1+6,LI[j]))}
   const ob={cv,RF,Z,U,LI,nL,h,N,r0,l0,Lt,vm:r0*1000*PI/2,Lo:Lo*1000,LoM:Lo};o.ob=ob;o.cv=cv;
   // the wall now reaches farther from the outline than its own thickness: so far the tube must be asked about each point
   let e=0;const X0=sh.bx0-T*3,X1=sh.bx1+T*3,Y0=sh.by0-T*3,Y1=sh.by1+T*3;
@@ -210,6 +217,14 @@ function obSet(o,pts,r0,sMin,l0,l1){
     e=ds}
   o.ext=mx(o.ext,e+0.1);if(e>sh.band-0.3)throw new Error('obSet: '+o.name+' reaches '+e.toFixed(2)+' mm beyond its outline, past its band');
 }
+// Where along a course (mm) a point lies, smoothly. The nearest point of the course, which is what its grid gives (s0), is the same for every point
+// in the wedge beyond one of the corners of its polyline, on the outer side of a bend: placed by it, a wall would change in steps along its length.
+// Here the point is placed where the normal to the course, turned smoothly from corner to corner, passes through it.
+function cvAlong(c,X,Y,s0){const P=c.pts,C=c.cum,m=P.length/2;let i=1;while(i<m-1&&C[i]<s0)i++;i--;
+  const f=k=>{const a=k>0?k-1:k,b=k<m-1?k+1:k,tx=P[b*2]-P[a*2],ty=P[b*2+1]-P[a*2+1];return ((X-P[k*2])*tx+(Y-P[k*2+1])*ty)/(hyp(tx,ty)||1)};   // (how far the point lies ahead of corner k, along the course there)
+  let a=f(i);if(a<0){while(i>0&&a<0){i--;a=f(i)}if(a<0)return s0}
+  let b=f(i+1);while(b>0&&i<m-2){i++;a=b;b=f(i+1)}if(b>0)return s0;
+  return C[i]+(C[i+1]-C[i])*a/(a-b)}
 let obG=0,obZ=0,obNn=0,obL=0,obS=0,obWC=0;
 function obAt(b,X,Y,ds,s0){ // depth (mm, obG) at a point of such a tube, ds its distance from the outline and s0 (mm) the place on the outline nearest it; obZ, obNn: how
   // deep the course lies there and how far the point is from it, square to it; obWC: how far depth is reckoned from the course, near the end; obL, obS: where along it, and on which side
@@ -237,13 +252,15 @@ function tube(x,y,px,d,o){
   // A fornix (o.fx): where a wall of this tube meets something that stands in its lumen (the vagina round the cervix), the angle between the two
   // is rounded by an arc that touches both. Within the sector of that arc, depth is reckoned from the arc and distance along the surface runs
   // round it, so the lining turns from one wall onto the other without a break, and ends nowhere. fxW: 0 on the tube's side of the turn, 1 on the far side.
-  let fx=null,fxD=0,fxT=0,fxW=0;
+  let fx=null,fxD=0,fxT=0,fxW=0,fxN=false;
   if(o.fx){const X=x/1000,Y=y/1000;
     for(let k=0;k<o.fx.length;k++){const f=o.fx[k],vx=X-f.cx,vy=Y-f.cy,ro=hyp(vx,vy);
-      if(ro<f.r+3.2){let ps=f.sg*(atan2(vy,vx)-f.aV);ps-=TAU*floor(ps/TAU);if(ps<=f.sw){fx=f;fxW=ps/f.sw;fxT=f.t0+f.dV*f.r*ps*1000;fxD=(ro-f.r)*1000;break}}}
+      if(ro<f.r+3.2){let ps=f.sg*(atan2(vy,vx)-f.aV);ps-=TAU*floor(ps/TAU);if(ps<=f.sw){fx=f;fxW=ps/f.sw;fxT=f.t0+f.dV*f.r*ps*1000;fxD=(ro-f.r)*1000;break}if(ps>TAU-0.3)fxN=true}}
     if(o.fxV){
       if(fx){g=fxD;tm=mix(tm,430,fxW);mH=mix(mH,ECH,fxW);mE=mix(mE,ECE,fxW)}   // (the lining thins from the vagina's to the cervix's across the turn)
-      else if(g>0){const sa=sarc(o.sh,X,Y)*1000;if(sa>o.fxH[0]&&sa<o.fxH[1])return false}}}   // (beyond the turn the tube's own outline is not a surface: no wall is laid against it)
+      else if(g>0&&!fxN){const sa=sarc(o.sh,X,Y)*1000;if(sa>o.fxH[0]&&sa<o.fxH[1])return false}}}   // (beyond the turn the tube's own outline is not a surface: no wall is laid against it)
+      // (fxN: just short of where the turn begins, on the vagina's side, the wall is the vagina's own; there the nearest point of the outline can
+      // lie a few um past the arc's point of contact, and by it alone a hairline of the wall would be left to no one)
   if(o.reg){const r=o.reg(x/1000,y/1000);tm=r.tm;tsm=r.tsm;tmp=r.tmp;tad=r.tad;fA=r.fA||0;muc=r.muc;cut=r.cut||30;mH=r.mH;mE=r.mE;vil=r.vil||0;lace=r.lace;nm=r.name;sub=r.sub;wf=r.wf;if(r.gl)gl=true;cr=r.crypt;fm=r.fM||1;cov=r.cov;ln=r.lumName;ml=r.mucName;
     if(o.lumN&&g<-1200){const n=o.lumN(x/1000,y/1000);if(n)nm=n}
     if(o.regMix){const w=o.regMix(x/1000,y/1000,r);if(w>0){const q=rgQ;tm=mix(tm,q.tm,w);tsm=mix(tsm,q.tsm,w);tmp=mix(tmp,q.tmp,w);tad=mix(tad,q.tad,w);fA=mix(fA,q.fA||0,w);if(!r.fM&&q.fM)fm=q.fM}}} // wall and folds ease from one region into the next
@@ -262,36 +279,48 @@ function tube(x,y,px,d,o){
     arcD=mn(dn,dp);if(rc.eK)esoK=rc.eK*mix(dn<dp&&rc.eN?rc.eN:rc.eEnd||1,1,sstep(0,rc.eTap||1,arcD));   // (eN: its share at the far end, if not the same as at the near one)
       // a squamous lining of its own thickness, thinning to meet the epithelium of the regions either side
     if(o.taper){const k=o.taper(l);tm*=k;tsm*=k;tmp*=k;tad*=k}}   // a wall that thins to nothing at an open end (the dome of the cervix)
-  if(o.ob&&obPlace(o,x/1000,y/1000,d)){g=obG*1000;fA=mn(fA*obFk,obFm)}   // a tube that leaves the plane of section obliquely: depth in its wall, and place along it, as obSet says
+  if(o.ob&&obPlace(o,x/1000,y/1000,d)){g=obG*1000;const a=fA*obFk;fA=a>0&&obFm>0?a/Math.pow(1+Math.pow(a/obFm,8),0.125):0}   // a tube that leaves the plane of section obliquely: depth in its wall, and place along it, as obSet says (the lesser of the two heights, the corner between them rounded: a fold's crest would bend sharply where one gives way to the other)
   if(o.pap&&x>o.papB[0]&&y>o.papB[1]&&x<o.papB[2]&&y<o.papB[3]){const h=sdf(o.sh,x/1000,y/1000)-sdf(o.pap,x/1000,y/1000);if(h>0){tsm+=h*1000;fA*=sstep(0.6,0.05,h)}}   // (o.pap: the outline before a papilla raised it, o.papB the box (um) it is raised within; the papilla's core is the submucosa, which thickens by as much, and the coats beneath stay where they were; the folds of the wall die away round it)
   // o.cap: where this tube passes behind another in the plane of section ({sh: that tube's lumen, e: mm from it to its outer surface, bx: where}),
   // its lumen closes against it with a wall of its own, the corner rounded, as a duct does where it leaves the plane: depth is reckoned from
   // whichever is nearer, the lumen or that outer surface less this wall's thickness, and the lining runs on along that surface.
   let cpS=-1;
-  if(o.cap){const c=o.cap,X=x/1000,Y=y/1000;if(X>c.bx[0]&&Y>c.bx[1]&&X<c.bx[2]&&Y<c.bx[3]){const q=tm+tsm+tmp+tad-(sdf(c.sh,X,Y)-c.e)*1000,h=mx(0,1-abs(g-q)/500);
-    if(q>g)cpS=sarc(c.sh,X,Y)*1000;g=mx(g,q)+h*h*125}}
-  let mj=null,mR=0,jd=0,fAd=0;   // (fAd: how fast the height of the folds is changing along the wall, um per um)
+  if(o.cap){const c=o.cap,X=x/1000,Y=y/1000;if(X>c.bx[0]&&Y>c.bx[1]&&X<c.bx[2]&&Y<c.bx[3]){const q=tm+tsm+tmp+tad-(sdf(c.sh,X,Y)-c.e)*1000;
+    if(q>g)cpS=sarc(c.sh,X,Y)*1000;if(c.k){const k=c.k;g=mn(-k,mx(g,q))+hyp(mx(g+k,0),mx(q+k,0))}else{const h=mx(0,1-abs(g-q)/500);g=mx(g,q)+h*h*125}}}   // (c.k: the corner rounded in a quarter circle this big, um: as big as the lumen is wide, its end is round, the wall running round it)
+  let mj=null,mR=0,jd=0,fAd=0,fl=0;   // (fAd: how fast the height of the folds is changing along the wall, um per um)
   if(o.mrg&&(!o.mrgB||x>o.mrgB[0]&&x<o.mrgB[2]&&y>o.mrgB[1]&&y<o.mrgB[3])){ // (o.mrgB: only within this box, for two tubes that also run side by side elsewhere)
     // A tube that opens into another shares one wall with it. Each point of that wall belongs to the nearer lumen; across the line between the two
     // the layers ease from one tube's measures to the other's, the folds of both die away, and the corner where the walls meet is rounded instead of mitred.
     const X=x/1000,Y=y/1000,g0=o.ob?d*1000:g,R=o.mrgR===undefined?375:o.mrgR;let md=1500;   // (o.mrgR: how far the corner is rounded; 0 where two tubes meet end to end)
     for(let i=0;i<o.mrg.length;i++){const J=o.mrg[i];if(J.bx&&(X<J.bx[0]||Y<J.bx[1]||X>J.bx[2]||Y>J.bx[3]))continue;   // (J.bx: that tube's wall is shared only inside this box, mm)
       const gj=sdf(J.sh,X,Y)*1000,lim=(J.sh.band-0.1)*1000;
-      if(g0<0&&gj<0){if(J.yl&&gj<-J.jm*1000)return false;gOrg=nm;gLab='Lumen';if(o.lum)o.lum(x,y,px,mx(g0,gj));return}            // inside both lumens: neither wall, nor any fold of either, stands here (J.yl: that tube names its lumen, beyond the reach of its own mucosa)
+      if(g0<0&&gj<0){if(J.yl&&gj<-J.jm*1000)return false;gOrg=nm;gLab='Lumen';if(o.lum){const h=1-abs(g0-gj)/1500;o.lum(x,y,px,mn(g0,gj)-(h>0?h*h*(J.r===undefined?R:J.r):0))}return}            // inside both lumens: neither wall, nor any fold of either, stands here (J.yl: that tube names its lumen, beyond the reach of its own mucosa)
+      // (what the lumen holds is told its depth in the two lumens together, the corner between them rounded as their walls are, so that it runs on
+      // unbroken into either; a depth from one lumen alone would end it along the other's outline, and leave a notch where the two outlines cross)
       const fo=J.own?sstep(J.ext*1000+800,J.ext*1000,g0):1;   // (round a thin tube's mouth only: deeper in the thick wall that closes round it, no corner)
-      if(gj<g0){if(!J.own||gj<J.ext*1000)return false;const dn=g0-gj;if(dn<1500&&fo>0){const h=1-dn/1500;g-=h*h*(J.r===undefined?R:J.r)*fo}continue}   // (the same rounding on either side of the line between them)   // (J.own: a thin tube that runs through this one's thick wall (the ampulla through the papilla) has only its own wall: beyond it the point is this tube's)
+      if(gj<g0){if(!J.own||gj<J.ext*1000)return false;const dn=g0-gj;if(dn<1500&&fo>0){const h=1-dn/1500;g-=h*h*(J.r===undefined?R:J.r)*fo}
+        if(J.mt&&dn<J.mt){const t=mix(tm,J.tm,sstep(J.mt,0,dn)*sstep(lim,lim-600,gj));tsm+=tm-t;tm=t}continue}   // (the mucosa thins alike on both sides of the line between them: see J.mt)   // (the same rounding on either side of the line between them)   // (J.own: a thin tube that runs through this one's thick wall (the ampulla through the papilla) has only its own wall: beyond it the point is this tube's)
       if(gj>=lim)continue;                                   // too far from the other tube for its distance to be known
+      if(J.fill&&g0<J.fill*1000&&sdf(J.pap||J.sh,X,Y)*1000<J.tm+J.tsm+J.tmp+J.tad)fl=J.fill*1000;   // (J.fill: how far that thick tube gives way to this thin one inside its wall (its J.own, J.ext): so far, this one's outer coat runs on to meet it)
       const dl=gj-g0,far=sstep(lim,lim-600,gj);ck=mn(ck,sstep(400,1800,dl));
       const ml=o.mrgL||2500;   // (o.mrgL: over what distance the wall eases back to its own measures)
       if(dl<ml){const w=(o.mrgW===undefined?0.5:o.mrgW)*sstep(ml,0,dl)*far;   // (o.mrgW: 0.5 where two like walls meet halfway; 0 and 1 where a thin tube takes on the wall of a thick one)
         tm=mix(tm,J.tm,w);tsm=mix(tsm,J.tsm,w);tmp=mix(tmp,J.tmp,w);tad=mix(tad,J.tad,w)}
+      if(J.mt&&dl<J.mt){const t=mix(tm,J.tm,sstep(J.mt,0,dl)*far);tsm+=tm-t;tm=t}   // (J.mt: over what distance this tube's mucosa alone thins to the other's, so that the two meet at the same depth on the line between them: a thin tube through a thick one's wall; the submucosa takes up the difference, and the coats beneath stay where they were)
       if((fA||vil)&&g0>-fA-vil-60){ // folds and villi are flat for a millimetre round the mouth and grow back over the next few
-        const J1=J.j1||mn(6800,lim-700),v=sstep(J.j0||900,J1,gj);   // (J.j0, J.j1: from how far, and to how far, from that lumen they grow back, if not the usual)
+        // (J.ee: two tubes that meet end to end, the lumen of each running on into the other's: [x, y, and the direction of the bowel there], mm.
+        // Their folds die away towards the plane square to the bowel at the join, so that each fold is as tall at its crest as at its foot: by
+        // distance from the other's lumen, the crest of a fold standing out into the lumen would be cut along a line round the other tube's end.)
+        // (Out in the lumen, how far from the other lumen is told at the foot of the point on this tube's surface, so that a fold or villus is as
+        // tall at its tip as at its base, and none is cut along a line round the other lumen.)
+        const ee=J.ee;let FX=X,FY=Y;if(!ee&&g0<0){const e=o.sh.h,nx=sdf(o.sh,X+e,Y)-sdf(o.sh,X-e,Y),ny=sdf(o.sh,X,Y+e)-sdf(o.sh,X,Y-e),k=-g0*2*e/1000/(nx*nx+ny*ny||1);FX=X+nx*k;FY=Y+ny*k}
+        const J0=J.j0||(ee?1500:900),J1=J.j1||(ee?9000:mn(6800,lim-700)),la=ee?((X-ee[0])*ee[2]+(Y-ee[1])*ee[3])*1000:0,v=sstep(J0,J1,ee?abs(la):g0<0?sdf(J.sh,FX,FY)*1000:gj);   // (J.j0, J.j1: from how far, and to how far, they grow back, if not the usual)
         if(v<jt){jt=v;jd=0;
           if(fA&&v>0){const e=0.03,s0=sarc(o.sh,X,Y),ax=sarc(o.sh,X+e,Y)-s0,ay=sarc(o.sh,X,Y+e)-s0,m=ax*ax+ay*ay;   // which way along the wall they are growing, and how fast
-            if(m>0&&m<4*e*e)jd=((sstep(J.j0||900,J1,sdf(J.sh,X+e,Y)*1000)-v)*ax+(sstep(J.j0||900,J1,sdf(J.sh,X,Y+e)*1000)-v)*ay)/(m*1000)}}}
+            if(m>0&&m<4*e*e)jd=ee?(sstep(J0,J1,abs(la+e*1000*ee[2]))-v)*ax/(m*1000)+(sstep(J0,J1,abs(la+e*1000*ee[3]))-v)*ay/(m*1000)
+              :((sstep(J0,J1,sdf(J.sh,FX+e,FY)*1000)-v)*ax+(sstep(J0,J1,sdf(J.sh,FX,FY+e)*1000)-v)*ay)/(m*1000)}}}
       if(dl<1500){const RJ=J.r===undefined?R:J.r,h=1-dl/1500;g-=h*h*RJ*far*fo;if(RJ&&dl<md){md=dl;mj=J;mR=RJ}}}   // (J.r: the rounding of this one corner, if not the tube's own)
-    fAd=fA*jd;fA*=jt;vil*=jt}
+    fAd=fA*jd;fA*=jt;vil*=jt;if(fl)tad=mx(tad,fl-tm-tsm-tmp)}
   const tot=tm+tsm+tmp+tad;
   if(g>tot||o.taper&&tot<80)return false;   // (where a tapering wall has thinned to nothing, the lumen belongs to whatever it opens into)
   if(o.open&&g>0&&gDb>-4.5){ // An opening on the skin. Depth is reckoned from whichever is nearer, the lumen or the outside, through a rounded corner:
@@ -324,7 +353,7 @@ function tube(x,y,px,d,o){
           if(-sd<0.43*mix(0.4,1,f)){if(px>=30){gLab='Ectocervix · mucosa';oH+=ECH;oE+=ECE;return}   // (from far off one band, like the vagina's: the tone its epithelium and the lamina under it come to)
             esoK=mix(0.3,1,f);mucEso(e.tK+e.tD*a*1000,-sd*1000,px,x,y,1e9);esoK=1;gLab='Ectocervix · '+gLab.charAt(0).toLowerCase()+gLab.slice(1);return}}}}}
   if(o.alt){const a=o.alt(x/1000,y/1000);if(a>0){fA*=1-0.78*a;if(a>=1){muc=o.altMuc;gOrg=o.altName}}}
-  if(g<-vil-fA-40){gLab='Lumen';if(ln)gOrg=ln;if(o.lum)o.lum(x,y,px,g);return}   // (o.lum: what a lumen holds)
+  if(g<-vil-fA-40){gLab='Lumen';if(ln)gOrg=ln;if(o.lum)o.lum(x,y,px,g+vil+fA);return}   // (o.lum: what a lumen holds, told how far it is from the tips of the folds)
   const sRaw=obOn?obUu:cpS>=0?cpS:fx&&o.fxV?fxT:sarc(o.sh,x/1000,y/1000)*1000,s=o.sK?sKs(o.sK,sRaw):sRaw;let gm=g,sm=s;   // (o.sK: beyond this point of the outline, distance along it is counted as it was before a stretch was added to it)
   if(mj&&g<tm+80){mrgFoot(o,mj,mR,x/1000,y/1000);sm=sarc(o.sh,mfX,mfY)*1000}   // round a shared corner the glands turn with the surface (see mrgFoot)
   if(fA&&o.sh.poly){const cl=o.clr||(o.clr=tubeClr(o)),q=sRaw/(o.sh.L*1000)*cl.length-0.5,i0=floor(q),n=cl.length,c0=cl[(i0+n)%n],c1=cl[(i0+1+n)%n],lim=900*mx(0,mix(c0,c1,q-i0)-1.15*o.sh.h);   // also stay a grid cell short of the midline, where distance along the wall is blurred
@@ -426,7 +455,7 @@ function mucSqA(t,gm,px,x,y){if(gm<0){gLab='Lumen';return}if(squamous(t,gm,px))r
   const w=sstep(0,2,arcD);if(w<1){const e=oE,h=oH;fibro(x,y,px,0.45,151);oE=e+(oE-e)*(1-w);oH=h+(oH-h)*(1-w)}if(w>0){const e=oE,h=oH;lamina(x,y,px);oE=e+(oE-e)*w;oH=h+(oH-h)*w}}
 // what lies under the mucosa of an airway that has no rings: lamina propria, with glands as blots from far off (close to, they are the wall's own: gl)
 function airSub(x,y,px,zs,t){if(px>=40&&glands(x,y,px,glTh))return true;gLab='Lamina propria';fibro(x,y,px,0.45+0.05*sstep(0,200,zs)*sstep(t,t-200,zs),162);return true}   // (the same fibres as a ringed wall's submucosa, so the two run on)
-let tdG=0,tdGm=0,tdJ=0,tbO=null,tbFA=0,tbFM=1,tbTm=0,tbEnd=0,tbCr=null,tbCk=0;
+let tdG=0,tdGm=0,tdJ=0,tdO=0,tbO=null,tbFA=0,tbFM=1,tbTm=0,tbEnd=0,tbCr=null,tbCk=0;
 // Crypts stand at uneven intervals along a wall (C.P apart, C.D deep, C.r wide; k: how far developed). For a point s along the wall and g below its
 // surface: cyD, its distance from the lining of the nearest crypt (negative in the crypt's lumen), and cyT, how far along the wall that lining lies if
 // the surface is followed over the lip and down the crypt, so that the epithelium runs on round the corner without a break.
@@ -490,8 +519,10 @@ function tonsilSub(x,y,px,zs,t){
 function tubeDepth(o,x,y,fA){ // depth of any point below the lumen surface of a tube (tdG) and below its folded mucosal surface (tdGm)
   let g=sdf(o.sh,x/1000,y/1000)*1000,sO=-1;
   if(o.ob){const on=obOn;if(obPlace(o,x/1000,y/1000,g/1000)){g=obG*1000;fA=mn(fA,obFm);sO=obUu}obOn=on}   // (one that leaves the plane: see obSet)
-  tdG=g;tdGm=g;tdJ=1e9;   // tdJ: how much nearer this tube's lumen is than that of any tube it opens into (small at their junction)
-  if(o.mrg)for(let i=0;i<o.mrg.length;i++){const J=o.mrg[i],X=x/1000,Y=y/1000;if(J.bx&&(X<J.bx[0]||Y<J.bx[1]||X>J.bx[2]||Y>J.bx[3]))continue;const gj=sdf(J.sh,X,Y)*1000;if(gj<(J.sh.band-0.1)*1000&&gj-g<tdJ)tdJ=gj-g}
+  tdG=g;tdGm=g;tdJ=1e9;tdO=1e9;   // tdJ: how much nearer this tube's lumen is than that of any tube it opens into (small at their junction)
+  // tdO: at least how far the point lies from the wall of a thin tube that runs through this one's (J.own: the ampulla through the papilla), which
+  // holds what is nearer its lumen than this one's, as far as J.ext from it
+  if(o.mrg)for(let i=0;i<o.mrg.length;i++){const J=o.mrg[i],X=x/1000,Y=y/1000;if(J.bx&&(X<J.bx[0]||Y<J.bx[1]||X>J.bx[2]||Y>J.bx[3]))continue;const gj=sdf(J.sh,X,Y)*1000;if(gj<(J.sh.band-0.1)*1000&&gj-g<tdJ)tdJ=gj-g;if(J.own){const e=mx(gj-J.ext*1000,(gj-g)/2);if(e<tdO)tdO=e}}
   if(fA){const s0=sO>=0?sO:sarc(o.sh,x/1000,y/1000)*1000,s=o.sK?sKs(o.sK,s0):s0,u=s*tbFM/o.fP,ph=TAU*u+2.4*vn1p(u*0.5,o.fN/2,o.seed),q=0.5+0.5*sin(ph),k=o.fK||1,f=fA*q**k,fd=fA*k*q**(k-1)*0.5*cos(ph)*TAU*tbFM/o.fP;tdGm=(g+f)/sqrt(1+fd*fd)}
 }
 function stGland(dx,gm,Dp){ // gastric mucosa below the surface: is this point gland rather than lamina propria or pit epithelium? Glands begin beside the lower part of each pit,

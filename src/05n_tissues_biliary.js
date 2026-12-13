@@ -6,17 +6,32 @@
 // Bile left in the lumen after processing: here and there a pale clump of yellow-brown precipitate, clear of the lining. The clumps are a smooth
 // field above a level; each pixel takes the share of it that it covers (the edge softened by as far as the field changes across one pixel), so
 // the lumen comes to the same tint from any distance. Their finer ripple and granularity fade to their mean as they become too small to draw.
-function bileN(x,y,f){return 0.5*vnoise(x/1400,y/1400,786)+0.35*vnoise(x/330,y/330,783)+0.15*mix(0.5,vnoise(x/70,y/70,784),f)}
+// The field is made of B-spline noise (bsN), not vnoise: vnoise is flat across each line of its lattice, so a level cut from it turns square
+// there, and the clumps would look blocky wherever the lattice is a few pixels wide. Scaled (1.54) to cover as much of the lumen as before.
+let bnX=0,bnY=0;   // the slope of the field, per um, left by bsN
+const BSQ=new Float64Array(64),BSK=new Float64Array(12).fill(NaN);   // (the 16 lattice values each octave used last, and where: neighbouring pixels share them)
+function bsN(x,y,s,w){ // cubic B-spline through hashed lattice values (0 to 1); adds w times its slope to bnX, bnY
+  const ix=floor(x),iy=floor(y),t=x-ix,u=y-iy,t2=t*t,u2=u*u,t1=1-t,u1=1-u,c=(s&3)*3,o=(s&3)*16,Q=BSQ;
+  if(BSK[c]!==ix||BSK[c+1]!==iy||BSK[c+2]!==s){BSK[c]=ix;BSK[c+1]=iy;BSK[c+2]=s;for(let k=0;k<16;k++)Q[o+k]=h2(ix+(k&3)-1,iy+(k>>2)-1,s)}
+  const a0=t1*t1*t1/6,a1=0.5*t2*t-t2+2/3,a2=-0.5*t2*t+0.5*(t2+t)+1/6,a3=t2*t/6,d0=-0.5*t1*t1,d1=1.5*t2-2*t,d2=-1.5*t2+t+0.5,d3=0.5*t2;
+  let b0=u1*u1*u1/6,b1=0.5*u2*u-u2+2/3,b2=-0.5*u2*u+0.5*(u2+u)+1/6,b3=u2*u/6,e0=-0.5*u1*u1,e1=1.5*u2-2*u,e2=-1.5*u2+u+0.5,e3=0.5*u2,v=0,gx=0,gy=0;
+  for(let j=0;j<4;j++){const p=o+j*4,q0=Q[p],q1=Q[p+1],q2=Q[p+2],q3=Q[p+3],r=a0*q0+a1*q1+a2*q2+a3*q3,rd=d0*q0+d1*q1+d2*q2+d3*q3;
+    v+=b0*r;gx+=b0*rd;gy+=e0*r;b0=b1;b1=b2;b2=b3;e0=e1;e1=e2;e2=e3}   // (row j's weights move up into b0, e0)
+  bnX+=w*gx;bnY+=w*gy;return v}
 function bileLum(x,y,px,g){
   if(g>-50)return;
-  const f=det(px,20,70),n=bileN(x,y,f);let k=0.01;
-  if(px>=4){const e=px;k=mx(k,0.5*hyp(bileN(x+e,y,f)-n,bileN(x,y+e,f)-n))}
+  // The field, octave by octave; after each, if the rest could not lift it to the level (each octave lies within ±0.5 of its mean, and its slope
+  // within 1 a cell: so k is at most km), there is no bile here and the finer octaves are not worked out.
+  const f=det(px,20,70),km=0.71*px*(0.0022+0.0034*f)+0.01;bnX=0;bnY=0;
+  const A=bsN(x/1400,y/1400,786,0.77/1400);if(0.5+1.54*(0.5*(A-0.5)+0.175+0.075*f)<0.67-km)return;
+  const B=bsN(x/330,y/330,783,0.539/330);if(0.5+1.54*(0.5*(A-0.5)+0.35*(B-0.5)+0.075*f)<0.67-km)return;
+  const n=0.5+1.54*(0.5*(A-0.5)+0.35*(B-0.5)+0.15*f*(bsN(x/70,y/70,784,0.231*f/70)-0.5)),k=mx(0.01,0.5*px*hyp(bnX,bnY));   // (k: half the change of the field across one pixel)
   if(n<0.67-k)return;
   const a=sstep(0.67-k,0.67+k,n)*sstep(-50,-200,g)*(1+0.5*(vnoise(x/9,y/9,785)-0.5)*det(px,1,6));
   oY+=0.26*a;oE+=0.05*a;oH+=0.03*a;if(a>0.5)gLab='Bile';
 }
 function mucBile(t,gm,px,x,y,tm){
-  if(gm<0){gLab='Lumen';bileLum(x,y,px,gm);return}
+  if(gm<0){gLab='Lumen';return}   // (bile lies out in the lumen, clear of the tips of the folds, not between them: see `lum` in the tube)
   if(gm<24){gLab='Columnar epithelium';colEpi(t,gm,24,px,5.4,0,11,0.5);if(gm<1.3)oE+=0.22*det(px,0.6,2.5);return}
   gLab='Lamina propria';lamina(x,y,px);
 }

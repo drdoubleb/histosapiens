@@ -74,15 +74,12 @@ This is where most of the work has gone, and the rules are the owner's.
 Remove an item in the pull request that does it.
 
 - **Pathology that can be switched on and off** is the owner's next big step. The one lesion so far, a papillary microcarcinoma in the thyroid (`ptc()` in `src/04_tissues_organs.js`), is always on. Suggested pilot: a switch in the panel, off by default, and one lesion of each kind before building many: a mass that replaces tissue (the existing one), a diffuse change, a surface lesion along a tube, something that invades across layers.
-- **Defects found in review of pull requests #71 and #72**, each with a place (mm) and a width to view it at. Coronal unless marked.
-  - Splenic flexure where it joins the descending colon: inner wall kinked, mucosa torn (116.5, 685.5; 9 mm); gaps in the mucosa of the outer wall (131, 677; 9 mm). Hepatic flexure join: layer boundaries angular (-112, 707.5; 9 mm).
-  - Major duodenal papilla: villi sliced along a straight line on both lips (-43.1, 711.25 and -43.2, 708.3; 1.4 mm). Beside the ampulla, a row of empty spaces between its adventitia and the Brunner glands (-40.2, 709.75; 0.9 mm).
-  - Bile lies in the pancreatic duct (22, 699.5; 7 mm), which should hold none, and its clumps are blocky between about 5 and 50 µm per pixel in every duct.
-  - Renal vessels behind the bowel: stubs of wall that end square inside the vessel (-1.9, 750.9 and 12.9, 738.4; 9 mm). Common bile duct behind the first part of the duodenum: square blind ends (-33, 679; 28 mm).
-  - Apocrine coils: tubules sliced at the coil's edge (172.05, 398.3; 0.8 mm).
-  - Sagittal, female: hairline cracks of vaginal lumen through the cervix beside the posterior fornix (2.9, 871.7; 1.5 mm).
-  - Sagittal: where the nasal vestibule meets the nasal cavity, the epithelium and lamina propria are cut along a vertical line at x = -86.5, with a step (roof -86.5, 132.0; floor -86.5, 149.9; 1.6 mm).
-  - Slower at 1 to 4 µm per pixel than before those pull requests: hairline (76.3, 98) about 30%, axilla (172.2, 398.3) 25 to 40%, breast (sagittal female -105, 428) 11 to 17%, duodenum (-48, 693) 12 to 25%.
+- **Left after the fix-up of pull requests #71 and #72**, each with a place (mm) and a width to view it at. Coronal unless marked.
+  - Major duodenal papilla: a straight line between the duodenal submucosa and the ampulla's wall at the lower lip (-43.2, 708.3; 1.4 mm); stubs of villi cut as rings near the tip of the upper lip (-43.1, 711.25; 1.4 mm); a pale gap of 60 to 120 µm between the outline of the common bile duct and its epithelium (older than those pull requests).
+  - Renal arteries: where each leaves the aorta, the elastic and the muscular wall meet along a line (-1.9, 750.9; 3 mm).
+  - Gallbladder and cystic duct: the bile keeps clear of the tips of the folds along a soft line, not fold by fold (-72, 660; 7 mm).
+  - Sagittal: in the nasal vestibule the squamous lining gives way to the respiratory along a straight line through the cells at 1 µm per pixel (-86.5, 132; 0.4 mm), as at the nasopharynx.
+  - Still slower at 1 to 4 µm per pixel than before #71 and #72, mostly from tissue they added: hairline (76.3, 98) 15 to 20% at 1 µm (plain dermis where a follicle was), axilla (172.2, 398.3) 20 to 35% (the apocrine glands), breast (sagittal female -105, 428) and duodenum (-48, 693) 3 to 9% with the same work per sample. The wall joins of the fix-up cost about 25% at 1 µm at the papilla and 20% at the bladder fold by the neck (sagittal -51.4, 887.9).
 - The "Still not right" lists of pull requests #71 and #72 (nipple duct openings, hair shafts that end at the surface, slit lines at low power, and others).
 - The epidermis from far off is 10 to 24 units darker, in red and green, than the mean of its fine view (`farfine.js`, far label "Epidermis"), on all skin. It is a thin band, so part of that is the edge of the label; not yet looked into.
 - Known audit noise, not defects: deep fascia (a one-pixel edge), thin bone patches at 128 to 64 µm per pixel, pituitary pars intermedia.

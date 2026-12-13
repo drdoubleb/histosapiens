@@ -307,7 +307,7 @@ function brunner(x,y,px,_g,_t,k){ // mucous glands of the duodenal submucosa
   voroB(x,y,38,0.8,531);const th=atan2(vDy,vDx),sd=vI*5+vJ,r=vF,inr=cellInr(vI,vJ,38,0.8,531),ov=mx(0,r-inr),b=vB-0.6*ov*ov/inr,dx=vDx,dy=vDy;
   if(b<1.2)return false;
   if(k){const kk=k(x-dx,y-dy);if(kk<1&&0.6*vnoise((x-dx)/420,(y-dy)/420,533)+0.4*vnoise((x-dx)/150,(y-dy)/150,534)>kk*1.1-0.05)return false}   // (a lobule, or part of one, left out)
-  tubeDepth(tbO,x-dx,y-dy,tbFA);if(tdGm<tbTm+24||tdG>tbEnd-24)return false;   // an acinus belongs to the submucosa only if its own centre does
+  tubeDepth(tbO,x-dx,y-dy,tbFA);if(tdGm<tbTm+24||tdG>tbEnd-24||tdO<24)return false;   // an acinus belongs to the submucosa only if its own centre does (and lies clear of a duct that runs through it: tdO)
   gLab='Brunner glands';if(r<2.5){oE+=0.05;return true}
   oE+=0.14*(1+0.5*(vnoise(x/2.2,y/2.2,532)-0.5));oH+=0.08+mix(0.09,ringN(th,r,b,2.6,7,1.3,3.2,px,1.9,0.2,sd),det(px,1.5,5));return true;
 }

@@ -438,7 +438,14 @@ function follicleU(x,y,px,a,rho,dep,j,L,rs0,scalp,fd){
 // The follicle of slot k of a kind's row, if the slot holds one: where along the skin it opens (hsK), its length (hsL), the cosine and sine of its
 // lean (hsC, hsS), the radius of its shaft (hsR), and how far it is from the edge of its region (hsW, with hsN the kind that grows beyond: see hairZones).
 let hsK=0,hsL=0,hsC=1,hsS=0,hsR=0,hsW=1,hsN=1;
-function hairSlot(k,kind,lim,tab,dR){const P=HKP[kind],sd=HKSD[kind];
+// Neighbouring pixels ask about the same few slots, so the answer for each is kept (HSM, HST: for 64 slots at a time, by k and kind) and given
+// again only when every argument is the same: it is the answer the slot would give anew, wherever and in whatever order it is asked.
+const HSM=new Float64Array(768).fill(NaN),HST=[];
+function hairSlot(k,kind,lim,tab,dR){const o=((k*8+kind)&63)*12,M=HSM;
+  if(M[o]!==k||M[o+1]!==kind||M[o+2]!==lim||M[o+3]!==dR||HST[o]!==tab){M[o]=k;M[o+1]=kind;M[o+2]=lim;M[o+3]=dR;HST[o]=tab;
+    M[o+4]=hairSlot0(k,kind,lim,tab,dR);M[o+5]=hsK;M[o+6]=hsL;M[o+7]=hsC;M[o+8]=hsS;M[o+9]=hsR;M[o+10]=hsW;M[o+11]=hsN}   // (what a slot without a follicle leaves is never read)
+  if(!M[o+4])return false;hsK=M[o+5];hsL=M[o+6];hsC=M[o+7];hsS=M[o+8];hsR=M[o+9];hsW=M[o+10];hsN=M[o+11];return true}
+function hairSlot0(k,kind,lim,tab,dR){const P=HKP[kind],sd=HKSD[kind];
     const hO=h2(k,1,sd);if(hO>HKO[kind])return false;
     let L=mn(mix(HKL0[kind],HKL1[kind],h2(k,2,sd)),lim-110);if(L<HKLM[kind])return false;
     // its lean, a few degrees either side of the common one (hc, hs: its cosine and sine)
@@ -485,9 +492,9 @@ function hzW(tab,p){p-=0.5;const n=tab.length,i=mn(n-1,mx(0,floor(p))),f=c01(p-i
 function skin(x,y,px,dep,X,Y,acral,sh,lim){ // acral: 0 for thin skin, 1 for the thick skin of palm and sole, or a value between where one eases into the other; lim: the depth there is for hair follicles
   gOrg='Skin';
   const aw=+acral,sc=mix(15,320,aw),ep=mix(62,185,aw)*skTk;acral=aw>0.5;   // (skTk, skPg: a thicker and more pigmented epidermis, for the areola)
-  let hf=0,hg=0,hfY=HFY;   // (from very far off the follicles and their glands are not drawn one by one: hf and hg are their shares of the dermis, mixed into its colour)
+  let hf=0,hg=0,hfY=HFY,sA=NaN;   // (from very far off the follicles and their glands are not drawn one by one: hf and hg are their shares of the dermis, mixed into its colour)
   if(aw<0.02&&dep<2400){ // hair: of the kind that grows here (an outline with regions has a list of them, sh.hz; any other has one kind, sh.hk, or body hair)
-    const sh0=sh||S.body,s=sarc(sh0,X,Y)*1000,dR=sarcR*1000-s,tab=sh0.hz?sh0.hz[gSex]:null,q=(sarcR*4)|0,kind=tab?tab[mn(tab.length-1,q)]:sh0.hk===undefined?2:sh0.hk;
+    const sh0=sh||S.body,s=sA=sarc(sh0,X,Y)*1000,dR=sarcR*1000-s,tab=sh0.hz?sh0.hz[gSex]:null,q=(sarcR*4)|0,kind=tab?tab[mn(tab.length-1,q)]:sh0.hk===undefined?2:sh0.hk;
     const tw=tab&&kind?hzW(tab,sarcR*4):1,kn=tw<1?tab.n[mn(tab.length-1,q)]:kind;   // (towards the edge of a hairy region: see hairZones)
     const hl=mn(mix(HKHL[kn],HKHL[kind],tw),(lim||1e9)-110);hfY=mix(HKFY[kn],HKFY[kind],tw);
     const fd=sstep(36,56,px);   // between 36 and 56 um a pixel the follicles fade into the dermis, which takes up their share of the colour
@@ -503,7 +510,7 @@ function skin(x,y,px,dep,X,Y,acral,sh,lim){ // acral: 0 for thin skin, 1 for the
   if(px>mix(24,35,aw)){const a=bandC(dep,0,sc,px),b=bandC(dep,sc,sc+ep*1.3,px),r=mx(0,1-a-b),
       da=mix(0.46,0.74,sstep(50-px*0.5,260+px*0.5,dep-sc-ep-55*aw)),dE=da*(0.9785-0.0174*da);   // the dermis: paler under the epidermis, as it is from nearer (the same profile, spread over the pixel; its collagen as fibro gives it from far off)
     oE+=a*0.45+b*0.62+r*(dE+hf*(HFE-dE)+hg*(SGE-dE));oH+=b*0.5+r*(FIBH+hf*(HFH-FIBH)+hg*(SGH-FIBH));oY+=r*hf*hfY+b*(skPg-1)*SKPY;gLab=dep<sc+ep*1.3?'Epidermis':'Dermis';return}
-  const s=sarc(sh||S.body,X,Y)*1000,lam=acral?210:105;
+  const s=sA===sA?sA:sarc(sh||S.body,X,Y)*1000,lam=acral?210:105;   // (sA: distance along the outline, if the hair above has looked it up already)
   const j=sc+ep*(1+0.5*sin(TAU*s/lam+4*vnoise(s/900,3,211)))+55*aw;
   if(dep<sc){gLab='Stratum corneum';
     if(acral){oE+=0.6+0.12*sin(dep*TAU/8+0.8*sin(s/31))*det(px,1,6)}
@@ -552,7 +559,7 @@ function bodyWall(x,y,px,dB){
   // thin skin eases into the thick skin of the hand and of the foot over a few centimetres, with no step in any layer
   const X=x/1000,Y=y/1000,ax=abs(X),acral=mx(sstep(1690,1720,Y),ax>236&&Y<990?sstep(836,866,Y):0);
   // the armpit: apocrine glands, each with its duct, among the coarse hairs and the eccrine glands
-  if(apoZone(X,Y)){const dep=-dB*1000;if(dep<3500&&apoGland(x,y,px,dep,X,Y,2300+260*(vnoise(x/900,y/900,203)-0.5)))return;apZ=1}
+  if(apoZone(X,Y)){const dep=-dB*1000;if(dep<3500&&apoGland(x,y,px,dep,X,Y))return;apZ=1}
   wallLayers(x,y,px,-dB*1000,X,Y,acral,S.body,mix(2300,3300,acral),regionFat(X,Y)*(0.8+0.4*vnoise(x/30000,y/30000,201)));apZ=0;
 }
 function wallLayers(x,y,px,dep,X,Y,acral,sh,sk,ft){ // dermis | subcutis | fascia | muscle; at both edges of the subcutis each fat cell is kept or dropped whole
