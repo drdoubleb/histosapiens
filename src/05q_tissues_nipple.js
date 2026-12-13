@@ -43,8 +43,15 @@ function nipBuild(c,ax,ay,lobAt){ // c: the breast's outline (flat list of point
   const off=new Int32Array(gnx*gny+1);let tot=0;for(let k=0;k<gnx*gny;k++){off[k]=tot;tot+=cells[k].length}off[gnx*gny]=tot;const seg=new Int16Array(tot);for(let k=0,q=0;k<gnx*gny;k++)for(const v of cells[k])seg[q++]=v;
   O.g={x0,y0,h:gh,nx:gnx,ny:gny,off,seg,S:new Float64Array(S),x1:x0+gnx*gh,y1:y0+gny*gh};
   return O}
-// um outside the lumen of the nearest lactiferous duct (below zero inside it); 1e9 if none is within about a millimetre
-function nipDuctD(x,y){const g=npO.g;if(x<g.x0||y<g.y0||x>=g.x1||y>=g.y1)return 1e9;
+// um outside the lumen of the nearest lactiferous duct (below zero inside it); 1e9 if none is within about a millimetre.
+// Each kind of call (k: 0 a pixel, asked twice; 1 the middle of a lobule, 2 of a fat cell, 3 of a bundle) asks about the same point again and again:
+// the last answer for each kind is kept (NDC) and given again, with npA, npI and npR, only for the very same point.
+const NDC=new Float64Array(24).fill(NaN);
+function nipDuctD(x,y,k){const o=(k|0)*6,C=NDC;let d=C[o+2];
+  if(C[o]!==x||C[o+1]!==y){d=nipDuctD0(x,y);C[o]=x;C[o+1]=y;C[o+2]=d;C[o+3]=npA;C[o+4]=npI;C[o+5]=npR}
+  else if(d<1e9){npA=C[o+3];npI=C[o+4];npR=C[o+5]}   // (from beyond the ducts' reach nothing is left in npA, npI, npR, now or then)
+  return d}
+function nipDuctD0(x,y){const g=npO.g;if(x<g.x0||y<g.y0||x>=g.x1||y>=g.y1)return 1e9;
   const c=floor((y-g.y0)/g.h)*g.nx+floor((x-g.x0)/g.h),S=g.S,sg=g.seg;let best=1e9;
   for(let k=g.off[c],e=g.off[c+1];k<e;k++){const q=sg[k]*9,ax=S[q],ay=S[q+1],ex=S[q+2]-ax,ey=S[q+3]-ay,t=c01(((x-ax)*ex+(y-ay)*ey)/(ex*ex+ey*ey)),r=S[q+6]+(S[q+7]-S[q+6])*t,d=hyp(x-ax-t*ex,y-ay-t*ey)-r;
     if(d<best){best=d;npA=S[q+4]+t*S[q+5];npI=S[q+8];npR=r}}
@@ -75,7 +82,7 @@ function nipDuct(x,y,px,dep){
   if(dl<1){oE=e0+(oE-e0)*dl+(1-dl)*0.3;oH=h0+(oH-h0)*dl;oY=y0+(oY-y0)*dl}
   return true}
 // Where the breast's own tissue must give way to these ducts: m um to spare round them (a duct that one of them ends in is let be)
-function nipClear(cx,cy,m,isDuct){if(!npO||gSex)return true;const d=nipDuctD(cx,cy);if(d>m)return true;
+function nipClear(cx,cy,m,isDuct){if(!npO||gSex)return true;const d=nipDuctD(cx,cy,1);if(d>m)return true;
   if(isDuct){const D=npO.ducts[npI];if(D.join&&hyp(cx-D.ex,cy-D.ey)<30)return true}return false}
 // A bundle of smooth muscle at a point, if one lies there: how far inside its rounded outline the point is (um; below zero outside any). Each is
 // whole: there or not by where its own middle lies. npL: 1 if it is cut along (then npU, npV: um along it and across it).
@@ -90,7 +97,7 @@ function nipMus(x,y){const O=npO,X=x/1000-O.ox,Y=y/1000-O.oy,u=(X*O.nx+Y*O.ny)*1
     else{const wa=sstep((NPW+NPA)*1000,(NPW+NPA-3)*1000,abs(cv));if(cd<520||cd>1700||h2(ci,cj,787)>0.4*wa)continue;
       if(nipMgNear(sarc(O.sh,cx/1000,cy/1000)*1000,560))continue;
       voro(cx,cy,1700,0.9,217);if(h2(vI,vJ,218)<SWP&&vF<260)continue}   // (clear of any sweat gland)
-    if(nipDuctD(cx,cy)<130)continue;
+    if(nipDuctD(cx,cy,3)<130)continue;
     npL=h2(ci,cj,788)<0.55?1:0;npU=inC?u:v;npV=inC?v:u;return d}
   return -1}
 function nipMgNear(s,m){const G=npO.mg;for(let k=0;k<G.length;k++)if(abs(s-G[k])<m)return true;return false}
@@ -134,7 +141,7 @@ function nipple(x,y,px,dep,a){
 let npZ=0;
 function nipEcc(cx,cy){const X=cx/1000,Y=cy/1000,O=npO,dx=X-O.ox,dy=Y-O.oy;if(abs(dx*O.tx+dy*O.ty)<NPW+1.9)return true;return nipMgNear(sarc(O.sh,X,Y)*1000,700)}   // no sweat gland in the nipple, nor through an areolar gland
 // Fat keeps clear of the lactiferous ducts, and there is none in the nipple or straight behind it, where the ducts gather in dense stroma.
-function nipFat(fx,fy){if(nipDuctD(fx,fy)<=150)return false;const O=npO,dx=fx/1000-O.ox,dy=fy/1000-O.oy,u=dx*O.nx+dy*O.ny,v=dx*O.tx+dy*O.ty;
+function nipFat(fx,fy){if(nipDuctD(fx,fy,2)<=150)return false;const O=npO,dx=fx/1000-O.ox,dy=fy/1000-O.oy,u=dx*O.nx+dy*O.ny,v=dx*O.tx+dy*O.ty;
   return !(abs(v)<NPW+2+0.9*(vnoise(fx/1300,fy/1300,792)-0.5)*4&&u>-7.5)}
 // Behind the nipple the breast's stroma is as dense as the nipple's own, and eases to the breast's usual over a few millimetres (0 to 1).
 function nipCol(x,y){const O=npO,dx=x/1000-O.ox,dy=y/1000-O.oy;return sstep(NPW+4,NPW+0.5,abs(dx*O.tx+dy*O.ty))*sstep(-8.5,-2.2,dx*O.nx+dy*O.ny)}

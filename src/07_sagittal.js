@@ -102,7 +102,7 @@ function buildSagittal(){
     if(r===rEso){if(Y>569){rgQ=rSto;return 0.5*sstep(569,576,Y)}if(Y<274){rgQ=rPhar;return 0.5*(1-sstep(267,274,Y))}return 0}
     if(r===rPhar&&Y>260){rgQ=rEso;return 0.5*sstep(260,267,Y)}
     if(r===rNph)glTh=0.5+0.5*mx(mx(sstep(153,156.6,Y),sstep(-35.5,-39,X)),sstep(0,0.45,adW(X,Y)));   // (its glands thin out towards the nasal cavity, the tonsil and the squamous lining)
-    if(r===rVst){rgQ=rNas;const w=sstep(-90.5,-87,X);arcD=-86.5-X;esoK=mix(0.24,1,sstep(0,1.8,arcD));return w}   // (the squamous epithelium thins to meet the respiratory)
+    if(r===rVst){rgQ=rNas;const w=sstep(-90.5,-87,X);arcD=-86.5-X;esoK=mix(0.14,1,sstep(0,1.8,arcD));return w}   // (the squamous epithelium thins to meet the respiratory, to its height at the line: see mucVest)
     if(r===rNph||r===rNas){if(Y>153&&X>-37){rgQ=rPhar;return 0.5*sstep(153,157,Y)}
       if(r===rNas&&Y<134&&abs(olU(X,Y))<9){rgQ=rOlfQ;return sstep(9,7.4,abs(olU(X,Y)))}
       if(r===rNas){rgQ=rNph;return 0.5*sstep(-43,-39,X)}if(X<-35){rgQ=rNas;return 0.5*(1-sstep(-39,-35,X))}rgQ=rAd;return adW(X,Y)}

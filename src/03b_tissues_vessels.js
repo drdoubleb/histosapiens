@@ -51,19 +51,19 @@ function vsValve(x,y,px,o){ // a valve of a vein: a cusp from each wall, thin, p
 const NONE=[];   // (an empty list, shared)
 function vessel(x,y,px,d,o){
   let g0=d*1000;const w=o.w;if(g0>w)return false;
-  const X=x/1000,Y=y/1000;
-  if(o.over){let ga=-1e9;const k=o.overK,OV=o.overR?o.overR[Math.floor(Y/o.overG)-o.overY0]||NONE:Array.isArray(o.over)?o.over:null;
-    if(OV){for(let i=0;i<OV.length;i++){const c=OV[i];if((c.bx&&(X<c.bx[0]||Y<c.bx[1]||X>c.bx[2]||Y>c.bx[3]))||(c.sex!==undefined&&c.sex!==gSex))continue;const q=w-(c.ob?obDepth(c,X,Y):sdf(c.sh,X,Y)*1000)+(c.w||0);if(q>ga)ga=q}}   // (a list: several things in front of it, each {sh, w: um from its outline to its outer surface, bx: only within this box, mm; sex: only in that sex})
+  const X=x/1000,Y=y/1000;let wE=w,eK=1;   // (wE, eK: the wall's thickness here, and how much of its elastic make-up it keeps, where it thins: see tw below)
+  if(o.over){let ga=-1e9,tB=w,tK=1;const k=o.overK,kc=o.overC,OV=o.overR?o.overR[Math.floor(Y/o.overG)-o.overY0]||NONE:Array.isArray(o.over)?o.over:null;
+    if(OV){for(let i=0;i<OV.length;i++){const c=OV[i];if((c.bx&&(X<c.bx[0]||Y<c.bx[1]||X>c.bx[2]||Y>c.bx[3]))||(c.sex!==undefined&&c.sex!==gSex))continue;const dc=(c.ob?obDepth(c,X,Y):sdf(c.sh,X,Y)*1000)-(c.w||0),t=c.tw?mn(c.tw(X,Y),w):w,q=t-dc;if(kc&&ga>-1e8){const m=mx(ga,q),h=mx(kc-abs(ga-q),0)/kc;ga=m+h*h*kc*0.25*sstep(w,0.4*w,m)}else if(q>ga){ga=q;tB=t;tK=t<w?(t-c.tw0)/(w-c.tw0):1}}}   // (o.overC: the corner between two covers is rounded on the lumen's side, um; on the far side the wall meets them square)   // (a list: several things in front of it, each {sh, w: um from its outline to its outer surface, bx: only within this box, mm; sex: only in that sex; tw(X, Y): if less than this vessel's, how thick its wall is there, um, thinning towards tw0 as it becomes a muscular artery's: the layers keep the proportions of a wall that thick)
     else ga=w-sdf(o.over.sh,X,Y)*1000+(o.over.w||0);   // (o.over: a companion vessel that lies in front of this one along its length, or an organ in front of it. This one keeps a whole wall on that side, inside its own outline;
     if(k){if(ga>g0-k){let gu=g0;if(o.join)for(let i=0;i<o.join.length;i++){const q=sdf(o.join[i],X,Y)*1000;if(q<gu)gu=q}   //  o.overK: the wall turns the corner between the two in a curve of about this size, um.
         g0=sMax(gu,ga,k)}}                                                                                                      //  The lumen it bounds there is its own together with those it opens into, or the curve would start from the end of its own outline)
-    else if(ga>g0&&ga>-50)g0=ga;
-    if(g0>w)return false}
+    else if(ga>g0&&ga>-50){g0=ga;wE=tB;eK=tK}
+    if(g0>wE)return false}
   gOrg=o.nameAt?o.nameAt(X,Y):o.name;   // a long vessel changes its name along its course
   if(g0<0&&o.valves&&vsValve(x,y,px,o))return;
   if(g0<-9){blood(x,y,px);return}
-  const art=o.art,el=art?(o.elAt?o.elAt(X,Y):w>=800?1:0):0,cav=!art&&w>=600;
-  const ti=art?mix(6.2,mn(130,mx(40,0.07*w)),el):cav?9:5,med=w*(art?mix(0.55,0.72,el):cav?0.2:0.3);
+  const art=o.art,el=art?(o.elAt?o.elAt(X,Y):w>=800?1:0)*eK:0,cav=!art&&w>=600;
+  const ti=art?mix(6.2,mn(130,mx(40,0.07*wE)),el):cav?9:5,med=wE*(art?mix(0.55,0.72,el):cav?0.2:0.3);
   const far=px>=13;let g=g0,s=0;
   if(!far){s=sarc(o.sh,X,Y)*1000;
     if(art&&el<1&&px<4&&g0<70)g+=(1-el)*3.2*(1+sin(s/2.1+1.6*vnoise(s/37,0.5,953)))*det(px,2,4)*sstep(70,10,g0)}   // a muscular artery, emptied, has drawn in: its inner elastic lamina is thrown into scallops, and the endothelium with it
@@ -75,14 +75,14 @@ function vessel(x,y,px,d,o){
   else{gLab='Adventitia';const A=art?VAA:cav?VCA:VVA;fE=A[0];fH=A[1]}
   if(far){oE+=fE;oH+=fH;return}
   const e0=oE,h0=oH,r0=oR,lab=gLab;
-  vsWall(x,y,px,o,s,g,g0,el,cav,ti,med,iel);
+  vsWall(x,y,px,o,s,g,g0,el,cav,ti,med,iel,wE);
   if(o.xs){const L=o.sh.L*1000,ds=s<L-s?s:L-s;   // round a vessel cut across, the distance along the wall starts again somewhere: over a few um either side of that line the two ends of the pattern are blended, so no seam shows
-    if(ds<14){const e1=oE-e0,h1=oH-h0,r1=oR-r0,l1=gLab;oE=e0;oH=h0;oR=r0;vsWall(x,y,px,o,s<L-s?s+L:s-L,g,g0,el,cav,ti,med,iel);
+    if(ds<14){const e1=oE-e0,h1=oH-h0,r1=oR-r0,l1=gLab;oE=e0;oH=h0;oR=r0;vsWall(x,y,px,o,s<L-s?s+L:s-L,g,g0,el,cav,ti,med,iel,wE);
       const k=0.5+0.5*ds/14;oE=e0+mix(oE-e0,e1,k);oH=h0+mix(oH-h0,h1,k);oR=r0+mix(oR-r0,r1,k);gLab=l1}}
   if(px>8){const k=det(px,8,13);oE=e0+mix(fE,oE-e0,k);oH=h0+mix(fH,oH-h0,k);oR=r0+(oR-r0)*k;if(k<0.5)gLab=lab}
 }
-function vsWall(x,y,px,o,s,g,gu,el,cav,ti,med,iel){ // g: depth below the lumen, as scalloped; gu: the same before scalloping, by which the muscle is laid out
-  const w=o.w,art=o.art;
+function vsWall(x,y,px,o,s,g,gu,el,cav,ti,med,iel,w){ // g: depth below the lumen, as scalloped; gu: the same before scalloping, by which the muscle is laid out; w: the wall's thickness here
+  const art=o.art;
   if(g<2.4&&px<3.5){gLab='Endothelium';oE+=0.45;const k=floor(s/26),f=s-(k+0.5)*26;if(h2(k,3,60)<0.7)oH+=nucl(f,g-1.2,5.5,1.1,1,0,px,1.9,0.2);return}
   // An elastic sheet or fibre is thinner than a pixel from all but the closest views. c is how much of the pixel it covers, and the point takes that
   // share of its colour, so the sheets fade with distance instead of breaking up or dropping out all at once.
