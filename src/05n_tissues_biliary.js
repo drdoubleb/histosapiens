@@ -25,9 +25,11 @@ function bileLum(x,y,px,g){
   const f=det(px,20,70),km=0.71*px*(0.0022+0.0034*f)+0.01;bnX=0;bnY=0;
   const A=bsN(x/1400,y/1400,786,0.77/1400);if(0.5+1.54*(0.5*(A-0.5)+0.175+0.075*f)<0.67-km)return;
   const B=bsN(x/330,y/330,783,0.539/330);if(0.5+1.54*(0.5*(A-0.5)+0.35*(B-0.5)+0.075*f)<0.67-km)return;
-  const n=0.5+1.54*(0.5*(A-0.5)+0.35*(B-0.5)+0.15*f*(bsN(x/70,y/70,784,0.231*f/70)-0.5)),k=mx(0.01,0.5*px*hyp(bnX,bnY));   // (k: half the change of the field across one pixel)
-  if(n<0.67-k)return;
-  const a=sstep(0.67-k,0.67+k,n)*sstep(-50,-200,g)*(1+0.5*(vnoise(x/9,y/9,785)-0.5)*det(px,1,6));
+  // Bile keeps clear of the wall: towards it the level the field must reach rises, so a clump ends there along an edge of its own, as it does
+  // everywhere else. (Fading the clump out by its distance from the wall would end it along a soft line parallel to the wall.)
+  const wl=sstep(-420,-50,g),th=0.67+0.5*wl,n=0.5+1.54*(0.5*(A-0.5)+0.35*(B-0.5)+0.15*f*(bsN(x/70,y/70,784,0.231*f/70)-0.5)),k=mx(0.01,0.5*px*(hyp(bnX,bnY)+(wl>0&&wl<1?0.002:0)));   // (k: half the change of the field, and of its level, across one pixel)
+  if(n<th-k)return;
+  const a=sstep(th-k,th+k,n)*(1+0.5*(vnoise(x/9,y/9,785)-0.5)*det(px,1,6));
   oY+=0.26*a;oE+=0.05*a;oH+=0.03*a;if(a>0.5)gLab='Bile';
 }
 function mucBile(t,gm,px,x,y,tm){
