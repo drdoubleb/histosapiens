@@ -331,7 +331,6 @@ function buildCoronal(){
   
   for(const o of [cyd,lhd,pdu])o.mrgW=1;cbd.mrgW=0;duo.mrgW=0;
   for(const o of [cbd,lhd,cyd,pdu])o.ext=1.45;   // (where two ducts meet, a thin one takes on the wall of the common bile duct, and the rounded corner carries the outer layers further out: each duct is drawn as far as they go)
-  cbd.cap={sh:duo.sh,e:2.05,k:1800,bx:[-40,664,-24,692]};   // (the common bile duct passes behind the first part of the duodenum)
   pan.under=[cbd];cbd.uR=0.86;   // (the pancreas gives way to the common bile duct as far as its wall reaches there)
   ORG.splice(ORG.indexOf(pdu),1);ORG.splice(ORG.indexOf(pan),0,pdu);   // the pancreatic duct runs only in the pancreas: drawn just before it, so that nothing the pancreas covers shows round it
   // The portal vein forms behind the neck of the pancreas and runs up and to the right, behind the first part of the duodenum and then in the free

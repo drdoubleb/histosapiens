@@ -72,7 +72,7 @@ function vsEl(o,X,Y){return o.art?(o.elAt?o.elAt(X,Y):o.w>=800?1:0):0}   // how 
 // of an ordinary vessel pays for them is one look at o.vj. A vessel with mouths keeps the box round them, and the depth in its own lumen below
 // which they cannot matter, on the list itself: vj.x0, y0, x1, y1, m.)
 //   A vessel does not look at what lies in front of it in the plane: an organ or another vessel that comes earlier in the list is simply drawn
-// over it, and it runs on behind. (Two older exceptions: o.over, below.)
+// over it, and it runs on behind. (One exception: o.over, below.)
 //   Where a vessel divides and trunk and branches are drawn as one outline (tree, with the body plan), they are one lumen and one wall.
 // o.tr = [x, y, R, ml, w, c]: beyond R mm from the point (x, y), on the side of lesser y, the wall eases over ml um from the trunk's (o.w) to
 // the branches' (w um thick; c: how much a great vein's, as vjC), a great vein's bundles of muscle dropping out one by one as at a mouth.
@@ -119,19 +119,9 @@ function vessel(x,y,px,d,o){
     if(uy<0&&dw>0){const t=sstep(T[3],0,dw),cT=!o.art&&w>=600?1:0;vjW=mix(T[4],w,t);
       if(T[5]!==cT){vjF=1;vjC=mix(T[5],cT,t);if(px<13&&dw<T[3]){vgOwn(o,X,Y);vjTd=dw;vjTx=ux/l;vjTy=uy/l;vjTm=T[3];vjTp=1;vjTo=T[5];vjTc=cT}}}}
   if(g0>vjW)return false;
-  // o.over, the two places where a vessel does keep a wall of its own against something in front of it. A companion vessel that lies in front of
-  // this one along its length (the iliac and femoral vein beside its artery): this one keeps a whole wall on that side, inside its own outline.
-  // And, on the sagittal slide, a list of things in front of a vessel, each {sh, w: um from its outline to its outer surface, bx: only within
-  // this box, mm}, or one of them with o.overK: the wall then turns the corner between the two in a curve of about that size, um. (The lumen it
-  // bounds there is its own together with those it opens into, or the curve would start from the end of its own outline.)
-  if(o.over){let ga=-1e9;const k=o.overK,OV=o.over;
-    if(Array.isArray(OV)){for(let i=0;i<OV.length;i++){const c=OV[i];if(c.bx&&(X<c.bx[0]||Y<c.bx[1]||X>c.bx[2]||Y>c.bx[3]))continue;
-        const q=w-sdf(c.sh,X,Y)*1000+(c.w||0);if(q>ga)ga=q}}
-    else ga=w-sdf(OV.sh,X,Y)*1000+(OV.w||0);
-    if(k){if(ga>g0-k){let gu=g0;if(o.join)for(let i=0;i<o.join.length;i++){const q=sdf(o.join[i],X,Y)*1000;if(q<gu)gu=q}
-        g0=sMax(gu,ga,k)}}
-    else if(ga>g0&&ga>-50)g0=ga;
-    if(g0>vjW)return false}
+  // o.over, the one place where a vessel keeps a wall of its own against something in front of it: a companion vessel that lies in front of this
+  // one along its length (the iliac and femoral vein beside its artery). This one keeps a whole wall on that side, inside its own outline.
+  if(o.over){const ga=w-sdf(o.over.sh,X,Y)*1000+o.over.w;if(ga>g0&&ga>-50){g0=ga;if(g0>vjW)return false}}
   gOrg=o.nameAt?o.nameAt(X,Y):o.name;   // a long vessel changes its name along its course
   if(g0<0&&o.valves&&vsValve(x,y,px,o))return;
   if(g0<-9||(px>=13&&g0<0)){blood(x,y,px);return}

@@ -432,14 +432,14 @@ function buildSagittal(){
   B('Sternum',ST([[-55,366],[-66,420],[-72,468]],5,2),0.8,0.9);
   C('Xiphoid process',EL(-74,482,2.4,8,0.1,1.5));
   // The thymus of an adult: a flat body of fat behind the manubrium and the upper sternum, in front of the aortic arch and the ascending aorta,
-  // which keep their walls behind it (over).
+  // which run on behind it.
   const thy=NEW(add('Thymus',mkShape(crSpline([[-36.1,326.8],[-37.45,331],[-39.35,337],[-41.25,343],[-43.15,349],[-45.05,355],[-46.6,360],[-47.1,361],[-47.95,362],[-49.5,363],[-50.18,364],[-49.8,365.5],[-49.8,367.2],[-50.4,370],[-51.75,376],[-53.05,382],[-54,386.5],[-54.4,389.3],
     [-52.3,386.8],[-49.85,383.2],[-47.75,378.5],[-46.3,373.6],[-45.4,369],[-43.15,362.3],[-41.75,356.1],[-40.4,349.9],[-38.9,343.8],[-37.45,337.6],[-36,331.5]],true,0.3),4,0,true),0.35,thymus,{ax:1.88,w:350}));   // (w: the loose tissue round it, um)
-  const aoA=add('Ascending aorta',ST([[-37,436],[-41,398],[-41,372]],[9.5,10,9.5],3,true),1.8,vessel,{w:1800,art:true});aoA.over=thy;aoA.overK=1400;
+  const aoA=add('Ascending aorta',ST([[-37,436],[-41,398],[-41,372]],[9.5,10,9.5],3,true),1.8,vessel,{w:1800,art:true});
   // The arch runs back over the root of the lung to become the descending aorta. It passes to the left of the trachea and the oesophagus, which lie in the
   // midline and so are drawn in front of it.
   const dAo=(i)=>{const s0=vi('T5').s0,s1=vi('L4').s0+vi('L4').h,s=s0+(s1-s0)*i/11,c=tab.at(s),r=9.5-2*i/11;return [curvePt(cv,s,-(c.cw+0.8+c.A+1.6+2+r)),r]};
-  const aoR=NEW(add('Aortic arch',ST([[-41,374],[-39.5,358],[-31,349],[-14,346],[-1,350],[7,361],dAo(0)[0]],9.5,3,true),1.8,vessel,{w:1800,art:true}));aoR.over=thy;aoR.overK=1400;
+  const aoR=NEW(add('Aortic arch',ST([[-41,374],[-39.5,358],[-31,349],[-14,346],[-1,350],[7,361],dAo(0)[0]],9.5,3,true),1.8,vessel,{w:1800,art:true}));
   add('Right ventricle',EL(-52,458,8.5,26,0.1,2,true),0.31,chamber,{pk:true});
   add('Left ventricle',EL(-30,474,9,21,-0.1,2,true),0.31,chamber,{pk:true});
   add('Left atrium',EL(-19,423,5.5,16,0,2),0.05,chamber);
@@ -463,14 +463,13 @@ function buildSagittal(){
   const loops=[];   // each [centre and radii, organ]: their mesenteries are drawn with the cavity, below
   for(const l of [[-64,718,9.5,8],[-41,726,9,8.5],[-63,746,9.5,9],[-40,752,9.5,8.5],[-64,774,9.5,9],[-41,779,9,9],[-16,768,8.5,8.5],[-60,801,9.5,8.5],[-36,805,9.5,8.5],[-44,836,9,8.5,1],[-20,832,9,8,1]]){
     const p=Object.assign({},sb);if(l[4])p.sex=1;loops.push([l,tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],0.2,3.5,true),'gi',p)])}
-  {const aoD=ORG.find(o=>o.name==='Descending aorta'),cv=(o,w,bx)=>({sh:o.sh,w,bx});
+  {const aoD=ORG.find(o=>o.name==='Descending aorta');
    const cel=NEW(add('Coeliac trunk',ST([[-15,604],[-19.5,604.3],[-22.5,605.2]],[3,2.9,2.8],3,true),0.6,vessel,{w:600,art:true}));   // (it ends where it divides: the common hepatic and splenic arteries run out of the plane, to either side)
    const lga=NEW(add('Left gastric artery',ST([[-21,603],[-18.6,598],[-16.4,592],[-15.4,586],[-15.6,580.5]],[1,0.95,0.9,0.9,0.85],2.5,true),0.3,vessel,{w:300,art:true}));   // (up behind the stomach to the cardia, where it turns along the lesser curvature)
    const sma=NEW(add('Superior mesenteric artery',ST([[-17,617],[-22,621],[-26,628],[-28.5,637],[-30.5,648],[-32.5,662],[-34.5,680],[-36,697],[-36.8,708]],[3.1,3.05,3,2.95,2.9,2.8,2.7,2.6,2.5],3,true),0.6,vessel,{w:600,art:true}));
    const spv=NEW(add('Splenic vein',EL(-30,624.5,2.2,3,0,2,true),0.35,vessel,{w:350,art:false,xs:true}));
    const lrv=NEW(add('Left renal vein',EL(-24,645,1.6,4,0,2,true),0.35,vessel,{w:350,art:false,xs:true}));
-   aoD.join.push(cel.sh,sma.sh);cel.join=[aoD.sh,lga.sh];sma.join=[aoD.sh];lga.join=[cel.sh];
-   cel.over=[cv(gut,4800,[-40,590,-15,625])];lga.over=[cv(gut,4800,[-40,570,-10,610]),cv(aoD,1500)];sma.over=[cv(pan,0),cv(duo,1600)];spv.over=[cv(pan,0),cv(sma,600)];lrv.over=[cv(sma,600),cv(aoD,1500)]}
+   aoD.join.push(cel.sh,sma.sh);cel.join=[aoD.sh,lga.sh];sma.join=[aoD.sh];lga.join=[cel.sh]}
 
   // The vessels of the folds. Each loop's artery and vein reach its mesenteric border through the mesentery (mesD: the way the border faces, degrees),
   // and are cut across beside it; near the root lie mesenteric lymph nodes. The middle colic artery and vein run forward in the transverse

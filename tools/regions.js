@@ -70,7 +70,7 @@ module.exports=[
   {name:'gallbladder-tubes-ureters',about:'gallbladder folds, fallopian tube, ureters',px:FINE,tiles:2,
     points:both(0,[[-72,660,'gallbladder'],[-64,657.7,'folds'],[-63.62,657.07,'fold'],[-63.745,657.194,'notch'],[-56.404,633.068,'neck'],[-63.4,658.07,'wall'],[-80.6,651.4,'bed'],[38,823.6,'tube'],[37.655,824.1,'tube folds'],[38.158,823.68,'tube islands'],
       [37.74,824.131,'tube join'],[25,819.6,'isthmus'],[42,836,'tube end'],[41,830,'ampulla'],[-38,823.6,'tube, right'],[-49.6,805,'ureter'],[-50.99,805,'urothelium'],[49.6,805,'ureter, left']])},
-  {name:'biliary',about:'hepatic ducts in their sheath, cystic duct, common bile duct closed against the duodenum, pancreatic duct, ampulla and papilla; portal vein, hepatic artery, the great vessels behind them',px:FINE,tiles:2,
+  {name:'biliary',about:'hepatic ducts in their sheath, cystic duct, common bile duct passing behind the duodenum, pancreatic duct, ampulla and papilla; portal vein, hepatic artery, the great vessels behind them',px:FINE,tiles:2,
     points:both(0,[[-39.4,622.888,'right hepatic duct'],[-38.786,622.272,'portal sheath'],[-27.026,622.457,'left hepatic duct'],[-33.3,626.6,'hepatic duct junction'],[-35.45,650,'common hepatic duct'],
       [-31.28,658.74,'peribiliary gland'],[-43.269,646.749,'spiral fold'],[-54.6,635,'cystic duct from gallbladder'],[-35.938,662.924,'cystic duct into common hepatic duct'],[-31.1,670.7,'duct closed above duodenum'],
       [-32,685.5,'duct closed below duodenum'],[-32.887,695.451,'duct in pancreas'],[0.298,701.936,'pancreatic duct'],[-38.4,705.6,'pancreatic duct into ampulla'],[-39.589,707.446,'ampulla'],
