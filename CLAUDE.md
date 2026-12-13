@@ -1,6 +1,6 @@
 # Working on Histo sapiens
 
-Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 681 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
+Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 473 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
 
 The owner is a pathologist. He reads the slide, not the code, and the audience is other pathologists. What matters is that the histology is right at every magnification and that zooming is smooth.
 
@@ -28,6 +28,15 @@ node tools/check.js --full                              # when tones or level of
 
 Do not run `node build.js` while a check is running: the tools read `build/`. Run long checks in the foreground.
 
+## Before opening the pull request
+
+The checks prove that every pixel has a colour and a name. They do not look at the picture. Reviews of the first two large pull requests by other sessions found their defects, and their unreported costs, where the checks cannot see:
+
+- **Look at every join you made.** Wherever two structures meet (a tube opening into a tube, a gland against a wall, a new organ against an old one, a lining changing kind), render the join at 1, 4 and 16 µm per pixel and look for sliced cells, kinks, steps, gaps and hairline cracks. Look inside lumens too. Say in the pull request which joins you looked at and what you saw.
+- **Time what you changed, three times.** Run `tools/time.js` at each place you changed, and at one you did not, three times, and give the numbers. "No difference" is a measurement, not an impression. Both reviews found slow-downs of 10 to 40% that the descriptions had not mentioned.
+- **Say what it cost, at the top.** Page bytes, set-up time and memory, before and after. If a component adds more than about 10 KB to the page or 5% to set-up, ask whether it is worth it before polishing it.
+- **One component to a pull request** when the work is new anatomy. Four rounds in one pull request cannot be reviewed well.
+
 ## How the engine thinks
 
 - A tissue is a function `(x, y, px, d, organ)`: position in micrometres, pixel size in micrometres, signed distance from the edge of its shape in millimetres (negative inside). It adds stain to `oH` (haematoxylin), `oE` (eosin), `oR` (red cells), `oK` (carbon), `oY` (brown pigment) and sets the part name `gLab`. The organ name `gOrg` comes from the registry. Colour is computed once at the end (`sample()` in `src/09_api.js`).
@@ -36,6 +45,9 @@ Do not run `node build.js` while a check is running: the tools read `build/`. Ru
 - Everything is a pure function of position and pixel size. No random numbers, only hashes of position. The same code runs in web workers and, when they are unavailable, on the main thread; a tile must not depend on where its origin is.
 - One function serves every magnification by fading detail as `px` grows (`det`, `detL` in `src/01_core.js`). Above 250 µm per pixel the tile renderer takes four samples per pixel; `identify()` takes one.
 - Module-level `let` numbers are moved into a typed array by the build. After adding, renaming or removing one, run `node build.js --check`.
+- The build leaves comments out of the page, so they cost the reader nothing: write as many as the code needs.
+- An organ draws as far as `ext` from its outline, and a shape measures distance only as far as its band (the second argument of `mkShape`); beyond it `sdf()` answers "band". The build stops if an organ's reach is not less than its band. A tube that shares a wall with another (`mrg`) also uses the other's band as the range of the join, so widening a band can change the neighbour's wall: look at both.
+- The engine keeps working state in shared variables (`vDx`, `vI`, `cvS` and the like). Read one only straight after the call that sets it, and make sure that call sets it at every magnification: several helpers return early from far off. Otherwise a pixel depends on what was sampled before it. `tools/tiles.js` tests for this and for pixels that depend on their tile.
 - Every sample that is not bare glass must have a part name. `tools/scan.js` fails if one does not.
 
 ## Tone across magnifications
@@ -62,4 +74,15 @@ This is where most of the work has gone, and the rules are the owner's.
 Remove an item in the pull request that does it.
 
 - **Pathology that can be switched on and off** is the owner's next big step. The one lesion so far, a papillary microcarcinoma in the thyroid (`ptc()` in `src/04_tissues_organs.js`), is always on. Suggested pilot: a switch in the panel, off by default, and one lesion of each kind before building many: a mass that replaces tissue (the existing one), a diffuse change, a surface lesion along a tube, something that invades across layers.
+- **Defects found in review of pull requests #71 and #72**, each with a place (mm) and a width to view it at. Coronal unless marked.
+  - Splenic flexure where it joins the descending colon: inner wall kinked, mucosa torn (116.5, 685.5; 9 mm); gaps in the mucosa of the outer wall (131, 677; 9 mm). Hepatic flexure join: layer boundaries angular (-112, 707.5; 9 mm).
+  - Major duodenal papilla: villi sliced along a straight line on both lips (-43.1, 711.25 and -43.2, 708.3; 1.4 mm). Beside the ampulla, a row of empty spaces between its adventitia and the Brunner glands (-40.2, 709.75; 0.9 mm).
+  - Bile lies in the pancreatic duct (22, 699.5; 7 mm), which should hold none, and its clumps are blocky between about 5 and 50 µm per pixel in every duct.
+  - Renal vessels behind the bowel: stubs of wall that end square inside the vessel (-1.9, 750.9 and 12.9, 738.4; 9 mm). Common bile duct behind the first part of the duodenum: square blind ends (-33, 679; 28 mm).
+  - Apocrine coils: tubules sliced at the coil's edge (172.05, 398.3; 0.8 mm).
+  - Sagittal, female: hairline cracks of vaginal lumen through the cervix beside the posterior fornix (2.9, 871.7; 1.5 mm).
+  - Sagittal: where the nasal vestibule meets the nasal cavity, the epithelium and lamina propria are cut along a vertical line at x = -86.5, with a step (roof -86.5, 132.0; floor -86.5, 149.9; 1.6 mm).
+  - Slower at 1 to 4 µm per pixel than before those pull requests: hairline (76.3, 98) about 30%, axilla (172.2, 398.3) 25 to 40%, breast (sagittal female -105, 428) 11 to 17%, duodenum (-48, 693) 12 to 25%.
+- The "Still not right" lists of pull requests #71 and #72 (nipple duct openings, hair shafts that end at the surface, slit lines at low power, and others).
+- The epidermis from far off is 10 to 24 units darker, in red and green, than the mean of its fine view (`farfine.js`, far label "Epidermis"), on all skin. It is a thin band, so part of that is the edge of the label; not yet looked into.
 - Known audit noise, not defects: deep fascia (a one-pixel edge), thin bone patches at 128 to 64 µm per pixel, pituitary pars intermedia.

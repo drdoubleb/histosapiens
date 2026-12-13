@@ -2,7 +2,7 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes: a 1.75 m coronal section of the whole body, and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files: every pixel is computed in the browser at the moment you look at it. At 40× the coronal slide would be about 22 terapixels; the page is about 681 KB, or 255 KB compressed in transit.
+`index.html` is a virtual slide of a human body in two section planes: a 1.75 m coronal section of the whole body, and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files: every pixel is computed in the browser at the moment you look at it. At 40× the coronal slide would be about 22 terapixels; the page is about 473 KB, or 178 KB compressed in transit.
 
 It is a stylised teaching model, not a diagnostic reference.
 
@@ -109,7 +109,7 @@ Not yet built: heart valves in the sagittal section.
 | `src/07_sagittal.js` | The midsagittal body plan. |
 | `src/07b_transverse.js` | The slide of transverse sections. |
 | `src/09_api.js` | Sampling, the tile renderer and the engine's interface. |
-| `build.js` | Concatenates `src/` into `viewer.html` and writes `index.html`. Also moves the engine's numeric working variables into a typed array, which makes it about 12% faster. |
+| `build.js` | Concatenates `src/` into `viewer.html` and writes `index.html`. Also moves the engine's numeric working variables into a typed array, which makes it about 12% faster, and leaves the engine's comments out of the page, which makes it about 30% smaller. The commented source is in `src/`. |
 | `tools/` | Node scripts for rendering, measuring and checking without a browser. `tools/README.md` lists them. |
 | `CLAUDE.md` | Working notes for whoever changes the slide next, person or AI: the rules, the checks, and what was learned about keeping tone steady across magnifications. |
 
@@ -121,7 +121,7 @@ Not yet built: heart valves in the sagittal section.
 node build.js
 ```
 
-`node build.js --check` also renders a few hundred small tiles with and without the build's typed-array step and stops if any differ. Run it after adding or changing module-level variables in `src/`.
+`node build.js --check` also renders about a thousand small tiles from the plain source and from the built engine and stops if any differ. Run it after adding or changing module-level variables in `src/`.
 
 To add a tissue: write a function `(x, y, px, d, organ)` that adds to the stain accumulators and sets a label, give it a shape in `src/06_world.js` or `src/07_sagittal.js` with `add(...)` or `tubeOrg(...)`, and optionally add a tour stop to `STOPS` in `viewer.html`.
 

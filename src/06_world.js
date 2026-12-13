@@ -510,6 +510,9 @@ function skullFn(x,y,px,d){
   gOrg='Skull';bone(x,y,px,mn(d-1.2,7.4-d),1.6,0.8);
 }
 function finishPlane(P){
+  // An organ draws as far as `ext` from its outline, and a shape knows its distance only as far as its band: beyond that, sdf() answers "band".
+  // So an organ whose reach is not less than its band would claim every point further away than the band, in whichever tiles it is looked at.
+  for(const o of P.ORG)if(o.ext>=o.sh.band)throw new Error(o.name+': reaches '+o.ext.toFixed(2)+' mm from its outline, but its shape measures distance only to '+o.sh.band+' mm. Give mkShape a wider band.');
   for(const o of P.ORG){const s=o.sh,e=mx(o.ext,0)+0.01;o.x0=s.bx0-e;o.y0=s.by0-e;o.x1=s.bx1+e;o.y1=s.by1+e}
   for(const a of P.apps.concat(P.more||[])){a.x0=a.sh.bx0;a.y0=a.sh.by0;a.x1=a.sh.bx1;a.y1=a.sh.by1}
   for(const o of P.ORG)if(o.mrg&&!o.mrgB&&o.mrg.every(J=>J.bx)){const B=[1e9,1e9,-1e9,-1e9];   // a tube whose shared walls are all boxed: one box round them all (um), so the rest of it does not look

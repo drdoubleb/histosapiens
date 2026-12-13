@@ -1,6 +1,6 @@
 // Builds the single-file page.
 //   node build.js            build index.html and build/engine.js
-//   node build.js --check    also verify that the optimised engine renders exactly what the plain source does
+//   node build.js --check    also verify that the built engine renders exactly what the plain source does
 // Concatenates src/*.js (in filename order) into one engine function, injects it into viewer.html,
 // and writes index.html (the page GitHub Pages serves) plus build/engine.js (for the Node tools).
 const fs=require('fs'),path=require('path');
@@ -52,8 +52,19 @@ function slotify(src){
   out+=sub(src.slice(at));
   return {code:'const $N=new Float64Array('+names.length+');\n'+out,names};
 }
+// The built engine goes out without its comments, blank lines and indentation. The comments are a third of the source, and they are for whoever
+// reads src/, not for the page. Strings are copied as they are. (The source has no block comments, template literals or regular-expression
+// literals; if it ever gains one that this step mishandles, the built engine fails to parse here or `--check` reports the difference.)
+function strip(code){
+  const n=code.length;let out='';
+  for(let i=0;i<n;){const c=code[i];
+    if(c==='/'&&code[i+1]==='/'){while(i<n&&code[i]!=='\n')i++;continue}
+    if(c==="'"||c==='"'){let j=i+1;while(j<n&&code[j]!==c){if(code[j]==='\\')j++;j++}out+=code.slice(i,j+1);i=j+1;continue}
+    out+=c;i++}
+  return out.split('\n').map(l=>l.trim()).filter(l=>l).join('\n');
+}
 const wrap=body=>"function HistoEngine(){'use strict';\n"+body+"\nreturn API;}\n";
-const slotted=slotify(src),engine=wrap(slotted.code);
+const slotted=slotify(src),engine=wrap(strip(slotted.code));
 new Function(engine);   // must parse
 fs.mkdirSync(path.join(here,'build'),{recursive:true});
 fs.writeFileSync(path.join(here,'build','engine.js'),engine+"if(typeof module!=='undefined')module.exports=HistoEngine;\n");
@@ -61,7 +72,7 @@ const html=fs.readFileSync(path.join(here,'viewer.html'),'utf8').replace('/*__EN
 fs.writeFileSync(path.join(here,'index.html'),html);
 console.log('index.html',(html.length/1024).toFixed(0)+' KB','| engine',(engine.length/1024).toFixed(0)+' KB','|',slotted.names.length,'state variables in typed slots');
 
-if(process.argv.includes('--check')){ // the optimised engine must render exactly what the plain source renders
+if(process.argv.includes('--check')){ // the built engine (typed slots, comments stripped) must render exactly what the plain source renders
   const A=(new Function(wrap(src)+'return HistoEngine()'))(),B=(new Function(engine+'return HistoEngine()'))();
   const n=48,a=new Uint8ClampedArray(n*n*4),b=new Uint8ClampedArray(n*n*4);let tiles=0,bad=0,seed=7;
   const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};

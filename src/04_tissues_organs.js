@@ -649,7 +649,7 @@ function lnHilum(x,y,px,q,o){ // the connective tissue of the hilum, with the no
   dx=a-195;dy=b+25;r=hyp(dx,dy);
   if(r<108){gLab='Efferent lymphatic vessel';
     if(r>102){oE+=0.7;oH+=0.12;return}
-    oE+=0.05;if(r<93){const h0=oH;cellsN(x,y,px,24,0.22,2.6,2,0.2,366);if(hyp(dx-vDx,dy-vDy)>88)oH=h0}return}   // (lymph: a few lymphocytes, none cut by the wall)
+    oE+=0.05;if(r<93){const h0=oH;cellsN(x,y,px,24,0.22,2.6,2,0.2,366);if(px<6.24&&hyp(dx-vDx,dy-vDy)>88)oH=h0}return}   // (lymph: a few lymphocytes, none cut by the wall. Only while the cells are drawn, px < 2.4 times their radius: further off cellsN adds their mean and looks up no cell, and vDx, vDy would be those of whatever was sampled last)
   gLab='Hilar connective tissue';fibro(x,y,px,0.52,367);
 }
 function lymphNode(x,y,px,d,o){
