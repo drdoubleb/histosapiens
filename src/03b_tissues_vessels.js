@@ -15,7 +15,7 @@ const VEI=[0.416,0.011],VEM=[0.8,0.04],VMM=[0.68,0.081],VMX=[0.786,0.053],VAA=[0
 function vsMus(s,gw,px,lam,oc,el){ // the muscle of a media cut across: s along the wall, gw depth. lam: spacing of the elastic lamellae, which the nuclei keep clear of (0: none);
   const bd=0.2*(1-0.5*el);let E=0.74+0.04*el-0.33*bd,H=oc*(0.25-0.04*el);   // oc: the share of cells cut through the nucleus; el: between lamellae the cells lie aslant, so their nuclei are cut as short ovals
   if(px<5){voroB(s,gw,7.2,0.8,950);const w=det(px,1.5,5);E+=bd*(0.33-line(vB,0.4,px))*w;   // (when the cells cannot be told apart: the mean of what is drawn when they can)
-    let h=0;if(h2(vI,vJ,951)<oc){const c=gw-vDy;if(!lam||abs(c/lam-floor(c/lam)-0.5)*lam>3.4){const a=(h2(vI,vJ,952)-0.5)*1.1*el;h=nucl(vDx,vDy,2+1.3*el,1.9-0.3*el,cos(a),sin(a),px,1.8,0.3)}}
+    let h=0;if(h2(vI,vJ,951)<oc&&(!cgOn||cgR>=cgA*vDx+cgB*vDy)){const c=gw-vDy;if(!lam||abs(c/lam-floor(c/lam)-0.5)*lam>3.4){const a=(h2(vI,vJ,952)-0.5)*1.1*el;h=nucl(vDx,vDy,2+1.3*el,1.9-0.3*el,cos(a),sin(a),px,1.8,0.3)}}
     H=mix(H,h,w)}
   oE+=E;oH+=H;
 }
@@ -23,14 +23,15 @@ function vsVasa(s,g,px,x,y,g0,g1,size,sd){ // the wall's own small vessels, in t
   if(px>=25||g1-g0<40)return false;
   voro(s,g,size,0.9,sd);const h=h2(vI,vJ,sd+1);if(h>=0.5)return false;
   const dx=vDx,dy=vDy,r=vF,vi=vI,vj=vJ,R=mn(mn(9+26*h2(vi,vj,sd+2),0.5*(g1-g0)-8),cellInr(vi,vj,size,0.9,sd)-6);
-  if(!(R>7&&r<R))return false;
+  if(!(R>7&&r<R)||!vsWhole(dx,dy,R+4,R+4))return false;
   const gc=g-dy;if(gc-R<g0+5||gc+R>g1-5)return false;
   gLab='Vasa vasorum';vesselRing(x,y,px,dx,dy,r,R,h<0.2?R*0.4:R*0.14+2,vi*5+vj);return true;
 }
-function vsBundles(s,g,px,g0,g1,cv){ // bundles of smooth muscle running along the vessel, seen lengthwise, with collagen between them (cv: how many of them there are, 0 to 1)
-  voroB(s/13,g,96,0.8,957);const gc=g-vDy,ok=h2(vI,vJ,958)<0.8*cv&&gc>g0+52&&gc<g1-52;
-  if(ok&&vB>9){gLab='Longitudinal smooth muscle';smusL(s,g,px,0);return}
-  fibroL(s,g,px,0.5);
+function vsBundles(s,g,px,med,w,cav){ // bundles of smooth muscle running along the vessel, seen lengthwise, with collagen between them (cav: how many of them there are, 0 to 1): true if one is drawn here
+  voroB(s/13,g,96,0.8,957);if(vB<=9)return false;const ds=vDx*13,dg=vDy,gc=g-dg,h=h2(vI,vJ,958);let c=cav;   // each is kept or dropped whole: by how many there are at its own centre, and only if all of it lies on its pattern's side
+  if(vjTp){if(!cjV)vsJac(vgP,vgPX,vgPY,vgS);const dw=cjD?vjTd-(vjTx*cjGy-vjTy*cjGx)/cjD*ds-(cjSx*vjTy-cjSy*vjTx)/cjD*dg:vjTd;c=mix(vjTo,vjTc,vjTp*sstep(vjTm,0,dw))}
+  if(!(h<0.8*c&&gc>med+52&&gc<med+0.64*c*(w-med)-52)||!vsWhole(ds,dg,640,48))return false;
+  gLab='Longitudinal smooth muscle';smusL(s,g,px,0);return true;
 }
 function vsValve(x,y,px,o){ // a valve of a vein: a cusp from each wall, thin, pointing towards the heart, the two nearly meeting. Each valve: a point of the axis (mm), the direction of the heart, the lumen's half-width (um)
   const V=o.valves;
@@ -57,58 +58,123 @@ function vsEl(o,X,Y){return o.art?(o.elAt?o.elAt(X,Y):o.w>=800?1:0):0}   // how 
 // nearer lumen, and is drawn by that vessel, except that a point deeper in the parent's lumen than the rounding reaches is the parent's; the depth below their common surface is the lesser of the two depths, the corner between them
 // rounded (a smooth minimum), so the wall turns out of one into the other in a curve on both its faces. A branch takes on the wall of its parent
 // at the mouth (its thickness, how elastic it is, a great vein's bundles of muscle) and eases back to its own over the first few millimetres:
-// the elastic lamellae end one by one, the bundles drop out one by one, and no line shows where one kind of wall becomes the other. Across the
-// line between the two lumens each vessel's pattern runs along its own outline, so there the two patterns are blended over a narrow band.
+// the elastic lamellae end one by one, the bundles drop out one by one, and no line shows where one kind of wall becomes the other.
 // Where a cover (o.over) has c.k, the vessel behind it rounds its corners against it by that much (a smooth maximum): its lumen closes against
-// the cover round a curve, its outer surface meets the cover's tangentially, so the fat between them tapers; with c.sa the wall that closes
-// against the cover runs along the cover's outline, and takes its pattern from it.
+// the cover round a curve; with c.sa the wall that closes against the cover runs along the cover's outline, and takes its pattern from it.
+//   Where the lumen closes to a point, the depth that smooth maximum gives grows only slowly along the point's axis: drawn by it, the layers would
+// be stretched there, their cells and lamellae drawn out. So each layer is laid out by the distance from the lumen that the depth gives (the
+// depth over the length of its gradient, as far as the smooth maximums have shortened that: vgF), and wraps round the rounded end of the lumen
+// at its own thickness; what is left of the wall beyond the end, out to its outer surface, is adventitia.
+//   Its outer surface, rounded the same way, meets the cover's tangentially, and the fat between them would taper to a hairline. Where only one
+// cover still shapes the outer surface (another may lie further off, its rounding long spent), the narrow end of that cleft, where a disc of VFR um radius no longer fits in it, is filled by the vessel's adventitia
+// (vsFill), so the cleft ends in a blunt, rounded tip and the two adventitias run on together beyond it. Where the cover is a vessel, the
+// adventitia of the wall that closes against it carries on the cover's own adventitia (its pattern, and its depth counted on from the
+// cover's), so no line shows where the one becomes the other.
+//   Across the line where the pattern changes (between the two lumens of a mouth, or where the wall turns to close against a cover), each side
+// keeps its own pattern. Within a narrow band of the line (10 + 3 px um) both are drawn: what lies between the cells is blended, and each
+// nucleus is drawn whole, by whichever pattern it belongs to, if its own centre lies on that pattern's side of the line (the gate in the core);
+// a bundle of muscle or a small vessel, further from the line too, only if all of it does. The lamellae, and the scallops of a muscular
+// artery's lining, lose their waves near the line, so that they run on from one pattern into the other.
 // What a join or a rounded cover leaves for the rest of the vessel: vjW, the wall's thickness here; vjE, vjC: how elastic, and how much a great
-// vein's, the wall is where it meets another, if not its own (-1); vjP, vjB: the vessel this one opens into here, and the share of its pattern;
-// vjO: a cover whose pattern the wall takes here instead of its own; vjQ, vjQw: a cover whose pattern is blended in, and its share, across the
-// line where the pattern changes. Each vessel() call sets vjW and, if vsJoin or vsRound set anything for the point before it (vjF), puts the
-// rest back. (They are worked out apart from vessel(), which every vessel on the slide runs through: what each point of an ordinary vessel pays
-// for them is one look at o.vj. A vessel with mouths keeps the box round them, and the depth in its own lumen below which they cannot matter,
-// on the list itself: vj.x0, y0, x1, y1, m.)
-let vjF=1,vjW=0,vjE=-1,vjC=-1,vjB=0,vjQw=0,vjP=null,vjO=null,vjQ=null;
+// vein's, the wall is where it meets another, if not its own (-1); vjK, vjBd, vjBx, vjBy: how many rounded covers are near, and the last one's distance and its gradient (vjBi: or, if 0 or more, the one at
+// that place in the record of steps below); vjA: the
+// cover whose pattern this side takes, or null for the vessel's own; vjN: within reach of a line where the pattern changes, vjZ the pattern
+// across it (null: its own), vjR um from it on this side and (vjRx, vjRy) the gradient of that; vjDa, vjDz: where a pattern is a vessel's
+// that lies in front, the point's depth as that vessel counts it, um (-1 if not); vjT*: where a branch eases from its parent's wall to its own,
+// how far along the easing the point is (vjTd, um, and its gradient vjTx, vjTy), its length, share and the two walls' bundles (vjTm, vjTp,
+// vjTo, vjTc). vgX, vgY: the gradient of the depth, once worked out (vgK); vgF: how much the smooth maximums have shortened it. Each vessel()
+// call sets vjW and, if vsJoin or vsRound set anything for the point before it (vjF), puts the rest back. (They are worked out apart from
+// vessel(), which every vessel on the slide runs through: what each point of an ordinary vessel pays for them is one look at o.vj. A vessel
+// with mouths keeps the box round them, and the depth in its own lumen below which they cannot matter, on the list itself: vj.x0, y0, x1, y1, m.)
+const VFR=26;   // (the radius of the blunt end of a cleft of fat, um)
+let vjF=1,vjW=0,vjE=-1,vjC=-1,vjK=0,vjBd=0,vjBx=0,vjBy=0,vjN=0,vjR=0,vjRx=0,vjRy=0,vjDa=-1,vjDz=-1,vjM=-1,vjTd=0,vjTx=0,vjTy=0,vjTm=0,vjTp=0,vjTo=0,vjTc=0,vjBi=-1,vgK=0,vgD=0,vgX=0,vgY=0,vgF=1,vjA=null,vjZ=null;
+function vgOwn(o,X,Y){if(!vgK){sdfD(o.sh,X,Y,vgD);vgX=sgX;vgY=sgY;vgK=1}}   // (the gradient of a vessel's own depth, the first time it is needed: until then nothing has changed the depth)
+// The depth is worked out first on its own (vsJoin, vsRound): most points near a mouth or a cover are blood, and need nothing more. Each step that
+// bends the depth is kept (vr*: what it was, the join or cover, and the numbers it found), and only for a point of the wall are they gone over
+// again (vsGrad), to bend the gradient of the depth the same way and to say which pattern the wall takes.
+const vrT=new Int8Array(16),vrO=[],vrA=new Float64Array(16),vrB=new Float64Array(16),vrC=new Float64Array(16),vrD=new Float64Array(16);let vrN=0,vrH=0;   // (vrH: whether a cover is among them)
 function vsJoin(X,Y,px,g0,o){ // a point near a mouth (o.vj, above): its depth, or NaN if the other vessel draws it
-  const B=10+3*px,w=o.w,V=o.vj;
+  const w=o.w,V=o.vj,Rz=px<13?o.vjR||60:0;
   for(let i=0;i<V.length;i++){const J=V[i],b=J.bx;if(X<b[0]||Y<b[1]||X>b[2]||Y>b[3]||g0<J.gm)continue;   // (J.gm, for the parent: deeper than this in its own lumen, the point is its own)
     const P=J.o,gj=sdf(P.sh,X,Y)*1000;if(gj<g0||gj<J.gp)return NaN;   // nearer the other's lumen, or (J.gp, for the branch) deep in the parent's: the other draws it
-    const dl=gj-g0;
-    if(dl<J.K){const h=1-dl/J.K;g0-=h*h*J.K*0.25}
-    if(J.t&&dl<J.ml){const dw=J.wsh?dl+sdf(J.wsh,X,Y)*1000-gj:dl;   // (the easing reaches further from the mouth than the parent's own outline measures: J.wsh, the same outline measured further)
-      if(dw<J.ml){const t=J.t*sstep(J.ml,0,dw);vjW=mix(w,P.w,t);vjE=mix(vsEl(o,X,Y),vsEl(P,X,Y),t);vjC=mix(!o.art&&w>=600?1:0,!P.art&&P.w>=600?1:0,t)}}
-    if(dl<B){vjP=P;vjB=0.5*sstep(B,0,dl)}}
+    const dl=gj-g0;let dw=1e9,ws=0;
+    if(J.t&&dl<J.ml){ws=J.wsh?sdf(J.wsh,X,Y)*1000:0;dw=J.wsh?dl+ws-gj:dl;if(dw<J.ml){const t=J.t*sstep(J.ml,0,dw),cO=!o.art&&w>=600?1:0,cP=!P.art&&P.w>=600?1:0;vjW=mix(w,P.w,t);vjE=mix(vsEl(o,X,Y),vsEl(P,X,Y),t);vjC=mix(cO,cP,t)}}   // (the easing reaches further from the mouth than the parent's own outline measures: J.wsh, the same outline measured further)
+    if((dl<J.K||dl<Rz||dw<J.ml)&&vrN<16){vrT[vrN]=0;vrO[vrN]=J;vrA[vrN]=dl;vrB[vrN]=dw;vrC[vrN]=gj/1000;vrD[vrN]=ws/1000;vrN++}
+    if(dl<J.K){const h=1-dl/J.K;g0-=h*h*J.K*0.25}}
   return g0}
-function vsRound(c,px,g0,dc){ // a cover with rounded corners (c.k, above), dc um from the point: the depth after it
-  const q=vjW-dc;if(q<=g0-c.k)return g0;
-  if(c.sa&&px<13){const r=q-g0,B=10+3*px;if(r>-B){vjP=null;if(r>B){vjO=c;vjQ=null}else{vjQ=c;vjQw=sstep(-B,B,r)}}}   // (its pattern is looked up in vessel(), only if the point is wall)
+function vsRound(c,X,Y,g0){ // a cover with rounded corners (c.k, above): the depth after it
+  const dc=(c.ob?obDepth(c,X,Y):sdf(c.sh,X,Y)*1000)-(c.w||0),q=vjW-dc;
+  if(q<=g0-c.k)return g0;
+  vjK++;vrH=1;vjBd=c.ob?-1:dc;if(vrN<16){vrT[vrN]=1;vrO[vrN]=c;vrA[vrN]=q;vrB[vrN]=g0;vrC[vrN]=dc;vrN++}
   return sMax(g0,q,c.k)}
+function vsGrad(o,X,Y,px){ // the steps kept by vsJoin and vsRound, gone over again for a point of the wall
+  vgOwn(o,X,Y);const w=o.w,R=px<13?o.vjR||60:0,cO=!o.art&&w>=600?1:0;
+  for(let i=0;i<vrN;i++){
+    if(vrT[i]===0){const J=vrO[i],P=J.o,dl=vrA[i],dw=vrB[i],cP=!P.art&&P.w>=600?1:0,eT=dw<J.ml&&cP!==cO&&px<13;let jx=0,jy=0;
+      if(dl<J.K||dl<R||(eT&&!J.wsh)){sdfD(P.sh,X,Y,vrC[i]);jx=sgX;jy=sgY}
+      if(dl<R){vjN=1;vjA=null;vjZ=P;vjR=dl;vjRx=jx-vgX;vjRy=jy-vgY;vjDa=-1;vjDz=-1}   // this side's pattern is its own; the other's across the line
+      if(eT){if(J.wsh)sdfD(J.wsh,X,Y,vrD[i]);vjTd=dw;vjTx=J.wsh?sgX-vgX:jx-vgX;vjTy=J.wsh?sgY-vgY:jy-vgY;vjTm=J.ml;vjTp=J.t;vjTo=cO;vjTc=cP}   // (where the bundles drop out, how far each one's centre is along the easing)
+      if(dl<J.K){const h=1-dl/J.K;vgX+=0.5*h*(jx-vgX);vgY+=0.5*h*(jy-vgY)}}
+    else{const c=vrO[i],q=vrA[i],g0=vrB[i];let cx=0,cy=0;if(!c.ob){sdfD(c.sh,X,Y,(vrC[i]+(c.w||0))/1000);cx=-sgX;cy=-sgY}   // (cx, cy: the gradient of q)
+      const gx=vgX,gy=vgY,lg=hyp(gx,gy),lq=hyp(cx,cy),r=q-g0;if(vjBi<0||i===vjBi){vjBx=-cx;vjBy=-cy}
+      if(c.sa&&r>-R){const pA=vjA,pD=vjDa,cD=c.vs?vrC[i]:-1;   // (its pattern is looked up in vessel(), only if the point is wall)
+        if(r>=R){vjA=c;vjDa=cD;vjN=0}
+        else{vjN=1;if(r>=0){vjA=c;vjZ=pA;vjDa=cD;vjDz=pD;vjR=r;vjRx=cx-gx;vjRy=cy-gy}else{vjZ=c;vjDz=cD;vjR=-r;vjRx=gx-cx;vjRy=gy-cy}}}
+      const a=mx(0,mn(1,0.5+(g0-q)/(2*c.k))),nx=a*gx+(1-a)*cx,ny=a*gy+(1-a)*cy,dn=a*lg+(1-a)*lq;if(dn>0)vgF*=hyp(nx,ny)/dn;vgX=nx;vgY=ny}}
+  vrN=0}
+function vsFill(a){ // a point a um beyond a vessel's rounded outer surface, vjBd um from the one rounded cover near it: whether it lies in the narrow end of the cleft between the two, which the vessel's wall fills (above)
+  const b=vjBd,lg=hyp(vgX,vgY),lb=hyp(vjBx,vjBy);if(b<0||!(lg>0&&lb>0))return false;
+  const cc=(vgX*vjBx+vgY*vjBy)/(lg*lb),r=VFR;if(a>=r&&b>=r)return false;   // (cc: the cosine between the two outward normals, near -1 in a narrow cleft)
+  // The fat is what discs of radius r inside the cleft cover: the points within r of the cleft drawn in by r on both sides, a wedge whose point is
+  // where a = b = r. From (al, be) along the two normals to that point: outside its corner region the point is fat; inside, if within r of it.
+  const d=1-cc*cc;if(d<1e-4)return a+b<2*r;
+  const al=((r-a)-cc*(r-b))/d,be=((r-b)-cc*(r-a))/d;if(al<0||be<0)return false;
+  return al*al+be*be+2*al*be*cc>r*r}
+// The gate (cgR, cgA, cgB in the core) for the pattern of P at this point, which lies r um inside that pattern's side of the line, (rx, ry) the
+// gradient of r: from how the pattern's coordinates (s along P's outline, the depth) change across the plane.
+function vsGate(P,X,Y,s,r,rx,ry){vsJac(P,X,Y,s);cgR=r;if(cjD===0){cgA=0;cgB=0}else{cgA=(rx*cjGy-ry*cjGx)/cjD;cgB=(cjSx*ry-cjSy*rx)/cjD}}
+let cjSx=0,cjSy=0,cjGx=0,cjGy=0,cjD=0;
+function vsJac(P,X,Y,s){ // how s and the depth change across the plane, per um (the depth's from vgX, vgY)
+  const e=0.002,L=P.sh.L*1000,h=L*0.5;let sx=vsS(P,X+e,Y)-s,sy=vsS(P,X,Y+e)-s;if(sx>h)sx-=L;else if(sx<-h)sx+=L;if(sy>h)sy-=L;else if(sy<-h)sy+=L;
+  const f=mx(vgF,0.12);cjV=1;cjSx=sx*0.5;cjSy=sy*0.5;cjGx=vgX/f;cjGy=vgY/f;cjD=cjSx*cjGy-cjSy*cjGx;if(abs(cjD)<1e-3)cjD=0}
+let vgP=null,vgS=0,vgR=0,vgRx=0,vgRy=0,vgL=0,vgPX=0,vgPY=0,cjV=0,vjMw=0,vjDp=1;   // (the pattern now being drawn near a line it does not cross, for the gate when a bundle or small vessel asks for it: vgL)
+function vsWhole(ds,dg,es,eg){ // whether a bundle or small vessel centred (ds, dg) back from this point, reaching es along and eg across, lies all on its pattern's side
+  if(vgL){vsGate(vgP,vgPX,vgPY,vgS,vgR,vgRx,vgRy);vgL=0;if(vjM>=0)cgB=-cgB}else if(!cgOn)return true;
+  return cgR-cgA*ds-cgB*dg>=abs(cgA)*es+abs(cgB)*eg}
 function vessel(x,y,px,d,o){
   let g0=d*1000;const w=o.w,vj=o.vj;if(g0>w&&(!vj||g0>o.reach))return false;   // (o.reach: as far as a rounded mouth carries the wall)
-  const X=x/1000,Y=y/1000;vjW=w;if(vjF){vjF=0;vjE=-1;vjC=-1;vjP=null;vjO=null;vjQ=null}
+  const X=x/1000,Y=y/1000;
+  if(g0<-59&&o.clr){const i=Math.floor(X-o.clX),j=Math.floor(Y-o.clY);if(i>=0&&j>=0&&i<o.clN&&j<o.clM&&g0<(o.clr[j*o.clN+i]===32767?o.clr[j*o.clN+i]=o.clF(i,j):o.clr[j*o.clN+i])){   // deep in the lumen, where nothing in front of it or opening into it can reach: blood (o.clr, made with the covers)
+      gOrg=o.nameAt?o.nameAt(X,Y):o.name;if(o.valves&&vsValve(x,y,px,o))return;blood(x,y,px);return}}
+  vjW=w;vgK=0;vgD=d;vgF=1;vrN=0;vrH=0;vjBi=-1;if(vjF){vjF=0;vjE=-1;vjC=-1;vjN=0;vjA=null;vjZ=null;vjDa=-1;vjTp=0}
   if(vj&&g0>=vj.m&&X>=vj.x0&&Y>=vj.y0&&X<=vj.x1&&Y<=vj.y1){vjF=1;g0=vsJoin(X,Y,px,g0,o);if(g0!==g0)return false}
   if(g0>vjW)return false;   // (what lies in front of a vessel only takes from it)
-  if(o.over){let ga=-1e9;const k=o.overK,OV=o.overR?o.overR[Math.floor(Y/o.overG)-o.overY0]||NONE:Array.isArray(o.over)?o.over:null;
-    if(OV){for(let i=0;i<OV.length;i++){const c=OV[i];if((c.bx&&(X<c.bx[0]||Y<c.bx[1]||X>c.bx[2]||Y>c.bx[3]))||(c.sex!==undefined&&c.sex!==gSex))continue;const dc=(c.ob?obDepth(c,X,Y):sdf(c.sh,X,Y)*1000)-(c.w||0);
-        if(c.k){vjF=1;g0=vsRound(c,px,g0,dc);continue}
-        const q=w-dc;if(q>ga)ga=q}}   // (a list: several things in front of it, each {sh, w: um from its outline to its outer surface, bx: only within this box, mm; sex: only in that sex})
+  let out=0,pl=0;if(o.over){let ga=-1e9;vjK=0;const k=o.overK,OV=o.overR?o.overR[Math.floor(Y/o.overG)-o.overY0]||NONE:Array.isArray(o.over)?o.over:null;
+    if(OV){for(let i=0;i<OV.length;i++){const c=OV[i];if((c.bx&&(X<c.bx[0]||Y<c.bx[1]||X>c.bx[2]||Y>c.bx[3]))||(c.sex!==undefined&&c.sex!==gSex))continue;
+        if(c.k){vjF=1;g0=vsRound(c,X,Y,g0);continue}
+        const q=w-(c.ob?obDepth(c,X,Y):sdf(c.sh,X,Y)*1000)+(c.w||0);if(q>ga)ga=q}}   // (a list: several things in front of it, each {sh, w: um from its outline to its outer surface, bx: only within this box, mm; sex: only in that sex})
     else ga=w-sdf(o.over.sh,X,Y)*1000+(o.over.w||0);   // (o.over: a companion vessel that lies in front of this one along its length, or an organ in front of it. This one keeps a whole wall on that side, inside its own outline;
     if(k){if(ga>g0-k){let gu=g0;if(o.join)for(let i=0;i<o.join.length;i++){const q=sdf(o.join[i],X,Y)*1000;if(q<gu)gu=q}   //  o.overK: the wall turns the corner between the two in a curve of about this size, um.
-        g0=sMax(gu,ga,k)}}                                                                                                      //  The lumen it bounds there is its own together with those it opens into, or the curve would start from the end of its own outline)
-    else if(ga>g0&&ga>-50)g0=ga;
-    if(g0>vjW)return false}
+        g0=sMax(gu,ga,k)}}                                                                                                     //  The lumen it bounds there is its own together with those it opens into, or the curve would start from the end of its own outline)
+    else if(ga>g0&&ga>-50){g0=ga;pl=1;if(ga>vjW)return false}
+    if(g0>vjW){if(!vjK||vjK>vrN||ga>-50)return false;let ri=-1;for(let i=0;i<vrN;i++)if(vrT[i]===1&&vrA[i]>g0-vrO[i].k){if(ri>=0)return false;ri=i}
+      if(ri<0||vrO[ri].ob)return false;vjBi=ri;vjBd=vrC[ri];vsGrad(o,X,Y,px);const l=hyp(vgX,vgY),a=l>0?(g0-vjW)/l:1e9;if(a>=2*VFR||!vsFill(a))return false;out=a;g0=vjW}}   // beyond the outer surface: only the narrow end of a cleft
   gOrg=o.nameAt?o.nameAt(X,Y):o.name;   // a long vessel changes its name along its course
   if(g0<0&&o.valves&&vsValve(x,y,px,o))return;
-  if(g0<-9){blood(x,y,px);return}
+  if(g0<-9||(px>=13&&g0<0)){blood(x,y,px);return}
   const wE=vjW,art=o.art,el=art?(vjE>=0?vjE:o.elAt?o.elAt(X,Y):w>=800?1:0):0,cv=vjC>=0?vjC:!art&&w>=600?1:0;   // (cv: how much the wall is a great vein's, 0 to 1)
   const ti=art?mix(6.2,mn(130,mx(40,0.07*wE)),el):cv>=1?9:cv<=0?5:mix(5,9,cv),med=wE*(art?mix(0.55,0.72,el):cv>=1?0.2:cv<=0?0.3:mix(0.3,0.2,cv));
-  if(px>=13){if(g0<0){blood(x,y,px);return}vsFar(g0,o,art,el,cv,ti,med);oE+=vfE;oH+=vfH;return}   // from far off: each layer as its mean
-  let sB=0,wB=0;if(vjP){sB=vsS(vjP,X,Y);wB=vjB}else if(vjQ){sB=vsS(vjQ,X,Y);wB=vjQw}
-  const s=vsS(vjO||o,X,Y);
-  if(wB>0){const e0=oE,h0=oH,r0=oR;vsTex(x,y,px,o,s,g0,art,el,cv,ti,med,wE);const e1=oE-e0,h1=oH-h0,r1=oR-r0,l1=gLab;oE=e0;oH=h0;oR=r0;
-    vsTex(x,y,px,o,sB,g0,art,el,cv,ti,med,wE);oE=e0+mix(e1,oE-e0,wB);oH=h0+mix(h1,oH-h0,wB);oR=r0+mix(r1,oR-r0,wB);if(wB<0.5)gLab=l1}
-  else vsTex(x,y,px,o,s,g0,art,el,cv,ti,med,wE);
+  // A point of the wall: the gradient of its depth, and its pattern (above). From far off only how much the covers have shortened the gradient
+  // counts, and only inside the media: beyond it the point is adventitia, however far the layers are pushed out.
+  if(vrN&&(px<13||(vrH&&g0<med)))vsGrad(o,X,Y,px);if(pl)vgF=1;
+  const dT=out?(vgF<0.995?vjW/mx(vgF,0.12):vjW)+out:vgF<0.995&&g0>0?g0/mx(vgF,0.12):g0;   // (the depth the layers are laid out by: see above)
+  if(px>=13){vsFar(dT,o,art,el,cv,ti,med);oE+=vfE;oH+=vfH;return}   // from far off: each layer as its mean
+  const B=10+3*px,A=vjA||o,s=vsS(A,X,Y);cjV=0;vjDp=vjN?sstep(0,40,vjR):1;vgPX=X;vgPY=Y;vgP=A;vgS=s;
+  if(vjN&&vjR<B){const Z=vjZ||o,sZ=vsS(Z,X,Y),wB=0.5*sstep(B,0,vjR),e0=oE,h0=oH,r0=oR;   // near the line where the pattern changes: both, each nucleus whole
+    cgOn=1;vsGate(A,X,Y,s,vjR,vjRx,vjRy);vjM=vjDa;vjMw=A.w;nM=0;vsTex(x,y,px,o,s,dT,art,el,cv,ti,med,wE);const eA=oE-e0,hA=oH-h0,rA=oR-r0,lA=gLab,nA=nM>0;oE=e0;oH=h0;oR=r0;
+    vgP=Z;vgS=sZ;vsGate(Z,X,Y,sZ,-vjR,-vjRx,-vjRy);vjM=vjDz;vjMw=Z.w;nM=0;vsTex(x,y,px,o,sZ,dT,art,el,cv,ti,med,wE);const nZ=nM>0;cgOn=0;vjM=-1;
+    oE=e0+mix(eA,oE-e0,wB);oR=r0+mix(rA,oR-r0,wB);oH=h0+(nA?(nZ?mx(hA,oH-h0):hA):nZ?oH-h0:mix(hA,oH-h0,wB));if(nA||!nZ)gLab=lA}
+  else{if(vjN){vgR=vjR;vgRx=vjRx;vgRy=vjRy;vgL=1}vjM=vjDa;vjMw=A.w;vsTex(x,y,px,o,s,dT,art,el,cv,ti,med,wE);vjM=-1;vgL=0}
 }
 function vsFar(g,o,art,el,cv,ti,med){ // the layer at depth g (um) below the lumen, and its mean from far off (vfE, vfH)
   if(g<ti&&ti>12){gLab='Tunica intima';vfE=VEI[0];vfH=VEI[1]}
@@ -117,7 +183,7 @@ function vsFar(g,o,art,el,cv,ti,med){ // the layer at depth g (um) below the lum
 }
 function vsTex(x,y,px,o,s,g0,art,el,cv,ti,med,wE){ // the wall at depth g0 (um), s along it, from mid power down
   let g=g0;
-  if(art&&el<1&&px<4&&g0<70)g+=(1-el)*3.2*(1+sin(s/2.1+1.6*vnoise(s/37,0.5,953)))*det(px,2,4)*sstep(70,10,g0);   // a muscular artery, emptied, has drawn in: its inner elastic lamina is thrown into scallops, and the endothelium with it
+  if(art&&el<1&&px<4&&g0<70)g+=(1-el)*3.2*(1+vjDp*sin(s/2.1+1.6*vnoise(s/37,0.5,953)))*det(px,2,4)*sstep(70,10,g0);   // a muscular artery, emptied, has drawn in: its inner elastic lamina is thrown into scallops, and the endothelium with it
   if(g<0){blood(x,y,px);return}
   const iel=art?3.8*sstep(0.9,0.3,el):0;vsFar(g,o,art,el,cv,ti,med);const fE=vfE,fH=vfH;
   const e0=oE,h0=oH,r0=oR,lab=gLab;
@@ -129,19 +195,19 @@ function vsTex(x,y,px,o,s,g0,art,el,cv,ti,med,wE){ // the wall at depth g0 (um),
 }
 function vsWall(x,y,px,o,s,g,gu,el,cav,ti,med,iel,w){ // g: depth below the lumen, as scalloped; gu: the same before scalloping, by which the muscle is laid out; w: the wall's thickness here
   const art=o.art;
-  if(g<2.4&&px<3.5){gLab='Endothelium';oE+=0.45;const k=floor(s/26),f=s-(k+0.5)*26;if(h2(k,3,60)<0.7)oH+=nucl(f,g-1.2,5.5,1.1,1,0,px,1.9,0.2);return}
+  if(g<2.4&&px<3.5){gLab='Endothelium';oE+=0.45;const k=floor(s/26),f=s-(k+0.5)*26;if(h2(k,3,60)<0.7&&(!cgOn||cgR>=cgA*f+cgB*(g-1.2)))oH+=nucl(f,g-1.2,5.5,1.1,1,0,px,1.9,0.2);return}
   // An elastic sheet or fibre is thinner than a pixel from all but the closest views. c is how much of the pixel it covers, and the point takes that
   // share of its colour, so the sheets fade with distance instead of breaking up or dropping out all at once.
   let c=0,lab='',gw=gu-ti,lam=0;
   if(art){
     if(iel>0&&g<ti+2*px){c=line(abs(g-(ti-0.5*iel)),0.5*iel,px);lab='Internal elastic lamina'}
     if(g>=ti&&g<med){const gm=gu-ti;
-      gw=gm+4.5*sin(s/21+3*vnoise(s/90,gm/40,61));   // wavy elastic lamellae; the muscle between them waves with them
+      gw=gm+4.5*vjDp*sin(s/21+3*vnoise(s/90,gm/40,61));   // wavy elastic lamellae; the muscle between them waves with them
       const j=floor(gw/15),l=abs(gw-(j+0.5)*15),th=0.1+0.8*h2(j,7,956);let c2=0;
       if(el>th){c2=line(l,1.0,px)*sstep(th,th+0.05,el);lam=15;if(c2>c){c=c2;lab='Elastic lamella'}}   // (where the vessel turns muscular the lamellae end one by one)
-      else if(h2(j,9,962)<0.3){c2=line(l,0.45,px)*sstep(0.5,0.62,vnoise(s/80,j*1.7,963));if(c2>c){c=c2;lab='Elastic fibre'}}   // in a muscular artery, only a fine fibre here and there
+      else if(h2(j,9,962)<0.3){c2=line(l,0.45,px)*sstep(0.5,0.62,vnoise(s/80,j*1.7,963))*vjDp;if(c2>c){c=c2;lab='Elastic fibre'}}   // in a muscular artery, only a fine fibre here and there
       if(el<0.9&&med-g<16+2*px){const k=1-sstep(0.3,0.9,el),u=med-g;   // the outer elastic lamina: two thinner wavy sheets
-        c2=k*mx(line(abs(u-3.2-2.2*sin(s/15+2*vnoise(s/70,1.5,954))),0.9,px),line(abs(u-9.5-2.4*sin(s/19+1.3+2*vnoise(s/80,2.5,955))),0.6,px));if(c2>c){c=c2;lab='External elastic lamina'}}}}
+        c2=k*mx(line(abs(u-3.2-2.2*vjDp*sin(s/15+2*vnoise(s/70,1.5,954))),0.9,px),line(abs(u-9.5-2.4*vjDp*sin(s/19+1.3+2*vnoise(s/80,2.5,955))),0.6,px));if(c2>c){c=c2;lab='External elastic lamina'}}}}
   if(c>=0.999){gLab=lab;oE+=1.15;return}
   const e0=oE,h0=oH,r0=oR;
   if(g<ti){gLab='Tunica intima';fibroL(s,g,px,art?0.42:0.5)}
@@ -154,9 +220,10 @@ function vsWall(x,y,px,o,s,g,gu,el,cav,ti,med,iel,w){ // g: depth below the lume
       else{const a0=oE,b0=oH;fibroL(s,g,px,0.5);const a1=oE-a0,b1=oH-b0;oE=a0;oH=b0;if(o.xs)smusL(s,g,px,0);else vsMus(s,g,px,0,0.3,0);
         oE=a0+mix(a1,oE-a0,m);oH=b0+mix(b1,oH-b0,m)}}}
   else{gLab='Adventitia';
-    if(cav){const gb=med+0.64*cav*(w-med);   // (cav: how much the wall is a great vein's: where a vein opens into one, its bundles drop out one by one)
-      if(g<gb){vsBundles(s,g,px,med,gb,cav);if(gLab!=='Longitudinal smooth muscle')gLab='Adventitia'}
-      else if(!vsVasa(s,g,px,x,y,gb,w,230,965))fibroL(s,g,px,0.5)}
+    if(vjM>=0){const m=vjMw+vjM;if(cgOn)cgB=-cgB;   // closing against a vessel in front: that vessel's own adventitia carried on (see vjDa), with this one's
+      if(!vsVasa(s,m,px,x,y,vjMw+4,vjMw+w-med-12,art?290:240,968))fibroL(s,m,px,art?0.52:0.5);if(cgOn)cgB=-cgB}
+    else if(cav){const gb=med+0.64*cav*(w-med),gx=vjTp?med+0.64*(w-med):gb;   // (cav: how much the wall is a great vein's: where a vein opens into one, its bundles drop out one by one; gx: as far as one of them can reach)
+      if(!(g<gx&&vsBundles(s,g,px,med,w,cav))){if(g<gb)fibroL(s,g,px,0.5);else if(!vsVasa(s,g,px,x,y,gb,w,230,965))fibroL(s,g,px,0.5)}}
     else if(!vsVasa(s,g,px,x,y,med+(art?12:4),w,art?290:240,968))fibroL(s,g,px,art?0.52:0.5)}
   if(c>0){oE=e0+mix(oE-e0,1.15,c);oH=h0+(oH-h0)*(1-c);oR=r0+(oR-r0)*(1-c);if(c>0.5)gLab=lab}
 }

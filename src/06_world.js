@@ -349,14 +349,15 @@ function buildCoronal(){
   // renal vein crosses in front of the aorta; the left common iliac vein passes behind the right common iliac artery; in the thigh the vein is
   // medial to the artery.
   const seg=(a,b,c)=>(X,Y)=>Y<850?a:Y<902?b:c;
-  // The renal vessels. The left renal vein is long: from the hilum it bows a little downwards, crosses in front of the aorta, narrowed where it
-  // passes between the aorta and the superior mesenteric artery, and widens as it opens into the left side of the vena cava. The left renal
-  // artery leaves the side of the aorta just below it and runs up and out behind its vein to the hilum. The right renal artery leaves the other
-  // side of the aorta, crosses the narrow space between the aorta and the vena cava, and passes behind the vena cava to its kidney, rising a
-  // little on the way; the right renal vein is short, and opens, widening, into the right side of the vena cava below the artery. (Radii are
-  // spread evenly along each course: see radS.)
-  const lrv=V('Renal vein',[[58,744],[50,745.3],[40,746.4],[30,746.6],[20,745.8],[12,744.8],[4,743.9],[-2,744],[-8,744.6],[-12,745]],
-    radS([3.6,3.75,3.85,3.95,4,4,3.9,3.75,3.6,3.45,3.35,3.35,3.75,4.25,4.35]),400,false,null,true);
+  // The renal vessels. The left renal vein is long: from the hilum it arches up to run on under the lower edge of the duodenum where it crosses
+  // in front of the aorta, so that no aorta shows between the two (the duodenum's edge climbs steeply over the aorta's right half, and the vein
+  // with it), narrowed where it passes between the aorta and the superior mesenteric artery, and widens as it opens into the left side of the
+  // vena cava. The left renal artery leaves the side of the aorta just below it and runs up and out behind its vein to the hilum. The right
+  // renal artery leaves the other side of the aorta, crosses the narrow space between the aorta and the vena cava, and passes behind the vena
+  // cava to its kidney, rising a little on the way; the right renal vein is short, and opens, widening, into the right side of the vena cava
+  // below the artery. (Radii are spread evenly along each course: see radS.)
+  const lrv=V('Renal vein',[[58,744],[50,745.3],[42,745.6],[36,742.8],[30,739],[25.6,736.3],[23.3,735.3],[21,735],[18.8,735.25],[17.2,735.85],[13,737.9],[8,739.6],[4,740.75],[1,742.5],[-2,744],[-8,744.6],[-12,745]],
+    radS([3.6,3.75,3.85,3.95,4.1,4.2,4.2,4.0,3.7,3.45,3.35,3.6,3.4,3.75,4.25,4.35]),400,false,null,true);
   const lra=V('Renal artery',[[11,754.4],[17,754.2],[24,753],[32,750.4],[40,746.2],[47,741.7],[53,738.4],[59,736]],radS([2.6,2.6,2.6,2.55,2.5]),600,true,null,true);
   const iaN=seg('Common iliac artery','External iliac artery','Femoral artery'),ivN=seg('Common iliac vein','External iliac vein','Femoral vein');
   const iaE=(X,Y)=>sstep(862,822,Y);   // the common iliac artery is elastic like the aorta; by the external iliac the wall is muscular
@@ -394,7 +395,7 @@ function buildCoronal(){
   ORG.splice(ORG.indexOf(lra),1);ORG.splice(ORG.indexOf(ivc)+1,0,lra);
   jn(ao,lra,[6,744,28,764],1600,3500,7.5);jn(ao,rra,[-12,742,9,762],1600,3500,7.5);jn(ivc,lrv,[-18,734,4,754],1600,3000,6);jn(ivc,rrv,[-34,748,-8,768],1600,3000,6);
   // The aorta and the vena cava keep a whole wall where an organ or vessel lies in front of them (see o.over in the vessel).
-  {const cA=o=>({sh:o.sh,w:o.fn===tube?o.tm+o.tsm+o.tmp+o.tad:o.fn===vessel?o.w:0,sex:o.sex,ob:o.ob,ext:o.ext}),   // (ob: a tube that leaves the plane, whose wall is not where its outline says: see obSet)
+  {const cA=o=>({sh:o.sh,w:o.fn===tube?o.tm+o.tsm+o.tmp+o.tad:o.fn===vessel?o.w:0,sex:o.sex,ob:o.ob,ext:o.ext,vs:o.fn===vessel?1:0}),   // (ob: a tube that leaves the plane, whose wall is not where its outline says: see obSet; vs: a vessel)
     bb=o=>[o.sh.x0,o.sh.y0,o.sh.x0+o.sh.nx*o.sh.h,o.sh.y0+o.sh.ny*o.sh.h],
      hit=(a,b)=>{const p=bb(a),q=bb(b);return p[0]<q[2]&&q[0]<p[2]&&p[1]<q[3]&&q[1]<p[3]},si=ORG.filter(o=>o.name==='Small intestine'),liv=ORG.find(o=>o.fn===liver);
    // Round the renal vessels, what lies in front of a vessel is a cover with rounded corners whose wall's pattern runs along it (cK: see c.k and
@@ -425,7 +426,36 @@ function buildCoronal(){
       for(let i=0;i<n;i++){const c=C[i],b=M[i][q];if(!b)continue;const e=[b[0]-1,mx(b[1]-1,(q+r0)*G-1),b[2]+1,mn(b[3]+1,(q+r0+1)*G+1)];
         row.push(Object.assign({},c,{bx:c.bx?[mx(e[0],c.bx[0]),mx(e[1],c.bx[1]),mn(e[2],c.bx[2]),mn(e[3],c.bx[3])]:e}))}
       R.push(row);L.push(...row);if(row.length){if(a<0)a=q;z=q}}
-    v.over=L;v.overG=G;v.overY0=r0+a;v.overR=R.slice(a,z+1)}
+    v.over=L;v.overG=G;v.overY0=r0+a;v.overR=R.slice(a,z+1);
+    const gv=o=>!o.art&&o.w>=600;v.vjR=gv(v)||(v.vj||[]).some(J=>gv(J.o))?700:60;   // (vjR: how far from a line where its wall's pattern changes a vessel must know of it: a great vein's bundles of muscle are long)
+    // Deep in the lumen a point is blood whatever lies in front of the vessel or opens into it (o.clr, read first in vessel()). On a grid of
+    // millimetre cells, each cell keeps the depth (um) below which that is sure. A cover gives at most a depth Q there (q in vessel(): its value
+    // at the cell's centre, plus a millimetre for the grid's slope); a smooth maximum of depth g with it, of size k, stays at or below B wherever
+    // g stays at or below Q + 2 sqrt(k (B - Q)) - k (or B, if Q is k or more below B). Going back from the last cover, with B = -59 um after it,
+    // gives the depth the point must lie below; a cover that lies flat in front (no rounding) must stay below -50 um, and a tube that leaves the
+    // plane is not counted on. Near a mouth, the parent's point must also lie deeper than its least depth for it, and the branch's deeper than
+    // the parent's depth there, which must not be deep in the parent's lumen. (Only for the six vessels of the crossing, and only as far up and
+    // down as a rounded cover or a mouth reaches: elsewhere their lumens cost what they did before.)
+    if(v===ao||v===ivc||v===lra||v===rra||v===lrv||v===rrv){const T=-59,sl=1.001,Wm=Math.max(v.w,...(v.vj||[]).map(J=>J.o.w)),V=v.vj||[],OR=v.overR,Q0=v.overY0;
+      L.forEach(c=>c.ci=C.findIndex(d=>d.sh===c.sh&&d.k===c.k&&d.w===c.w));
+      const K=L.filter(c=>c.k).map(c=>c.bx).concat(V.map(J=>J.bx)),cY0=mx(Y0,Math.floor(Math.min(...K.map(b=>b[1])))),cY1=mn(Y1,Math.max(...K.map(b=>b[3]))),
+        nx=Math.ceil(X1-X0),ny=mx(0,Math.ceil(cY1-cY0));
+      const chain=(cx,cy,hh,sl)=>{   // the depth below which every point within hh mm of (cx, cy) is blood (NaN: none can be named)
+        if((sdf(S,cx,cy)-sl)*1000>=T)return T;
+        const a=cx-hh,b=cy-hh,e=cx+hh,f=cy+hh,U=[];
+        for(let q=Math.floor(b/G)-Q0;q<=Math.floor(f/G)-Q0;q++){const row=OR[q];if(row)for(const c of row)if(!(c.bx&&(e<c.bx[0]||f<c.bx[1]||a>c.bx[2]||b>c.bx[3]))&&!U.includes(c.ci))U.push(c.ci)}
+        U.sort((p,q)=>q-p);let B=T;
+        for(const k of U){const c=C[k];if(c.ob)return NaN;const Q=Wm-(sdf(c.sh,cx,cy)-sl)*1000+(c.w||0);
+          if(!c.k){if(Q>-50)return NaN;continue}
+          if(Q>B)return NaN;if(Q>B-c.k)B=Q+2*Math.sqrt(c.k*(B-Q))-c.k}
+        for(const J of V){const D=J.bx;if(e<D[0]||f<D[1]||a>D[2]||b>D[3])continue;const p=J.gm!==undefined?J.gm:(sdf(J.o.sh,cx,cy)-sl)*1000;if(J.gm===undefined&&p<J.gp)return NaN;B=mn(B,p)}
+        return B};
+      // A cell is worked out the first time a point in it asks (o.clF), not here: most are never needed, and it is the same whenever it is done.
+      // (One that gives little this way is tried again as nine smaller ones, whose centres stand nearer their points; 32767: not yet worked out.)
+      v.clF=(i,j)=>{const cx=X0+i+0.5,cy=cY0+j+0.5;let B=chain(cx,cy,0.5,1.001);
+        if(!(B>-300)){let m=T;for(let u=-1;u<=1&&m===m;u++)for(let t=-1;t<=1&&m===m;t++){const r=chain(cx+u/3,cy+t/3,1/6,0.334);m=r===r?mn(m,r):NaN}if(m===m&&!(B>=m))B=m}
+        return B===B?Math.floor(B):-32768};
+      v.clr=new Int16Array(nx*ny).fill(32767);v.clX=X0;v.clY=cY0;v.clN=nx;v.clM=ny}}
   kR.under=[urR,rra,rrv];kL.under=[urL,lra,lrv];
   // (hil: where a node's hilum is, mm, and the direction inwards from it: here the lower end of the short axis)
   both(s=>add('Axillary lymph node',EL(s*152,399,6.5,4.2,s*-0.5,3),0,lymphNode,{hil:[s*(152+4.2*sin(0.5)),399+4.2*cos(0.5),-s*sin(0.5),-cos(0.5)]}));

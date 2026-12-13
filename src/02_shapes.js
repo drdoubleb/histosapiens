@@ -76,6 +76,10 @@ function sdf(sh,X,Y){
   const ix=gx|0,iy=gy|0,fx=gx-ix,fy=gy-iy,i=iy*sh.nx+ix,d=sh.d,a=d[i],b=d[i+1],c=d[i+sh.nx],e=d[i+sh.nx+1];
   return a+(b-a)*fx+(c-a)*fy+(a-b-c+e)*fx*fy;
 }
+// The gradient of a shape's distance (sgX, sgY: per unit distance), from its distance f at the point and one step of its grid on in x and in y:
+// unlike the slope within one cell of the grid, it does not jump from cell to cell.
+let sgX=0,sgY=0;
+function sdfD(sh,X,Y,f){const e=sh.h;sgX=(sdf(sh,X+e,Y)-f)/e;sgY=(sdf(sh,X,Y+e)-f)/e}
 // arc-length coordinate (mm) of the nearest boundary point; valid inside the band
 let sarcR=0;
 function sarc(sh,X,Y){
