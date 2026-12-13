@@ -33,15 +33,18 @@ function mucColon(t,gm,px,x,y,tm){
   gLab='Lamina propria';lamina(x,y,px);
 }
 let tSc=1;   // above a folded surface: how far apart two points really are, for each micrometre between them along the surface they stand on
+let vilJ=1;   // how tall villi stand here, as a share of their full height: less than 1 towards a junction with another tube (jt in the tube)
 function mucSmall(t,gm,px,x,y,tm){
   const Pv=186,wv=50;let kv=floor(t/Pv),hv=h2(kv,0,134),dxv=(t-(kv+0.5)*Pv-(hv-0.5)*14)*tSc,dvv=0;
   if(obOn){ // (see mucColon) villi stand in staggered rows round the wall too; each is a leaf, broader round the wall than along it
     dvv=1e4;let best=-1e9;const Pr=obRow(220),kL=0.46;
     for(let sd=0;sd<2;sd++){if(sd&&obVm-obV>140)break;const vv=sd?obV2:obV,tt=sd?t+obDU:t,j0=Math.round(vv/Pr);
       for(let j=j0-1;j<=j0+1;j++){const dj=(vv-j*Pr)*kL;if(j<0||j*Pr>obVm||abs(dj)>60)continue;
-        const tj=tt-(j&1)*Pv*0.5,kj=floor(tj/Pv),hj=h2(kj,j+sd*977,134),dxj=(tj-(kj+0.5)*Pv-(hj-0.5)*14)*tSc,H=480+170*hj,cj=gm>12?12:gm<-(H-wv)?-(H-wv):gm,dd=wv-hyp(hyp(dxj,dj),gm-cj);
+        const tj=tt-(j&1)*Pv*0.5,kj=floor(tj/Pv),hj=h2(kj,j+sd*977,134),dxj=(tj-(kj+0.5)*Pv-(hj-0.5)*14)*tSc,H=(480+170*hj)*vilJ,lo=wv-H,hi=lo>12?lo:12,cj=gm>hi?hi:gm<lo?lo:gm,dd=wv-hyp(hyp(dxj,dj),gm-cj);
         if(dd>best){best=dd;kv=kj+j*7919+sd*3571;hv=hj;dxv=dxj;dvv=dj}}}}
-  const Hv=480+170*hv,cyv=gm>12?12:gm<-(Hv-wv)?-(Hv-wv):gm,rv=obOn?hyp(dxv,dvv):dxv,dv=wv-hyp(rv,gm-cyv),di=gm>dv?gm:dv;
+  // A villus is a rod with a rounded end. Towards a junction it is shorter (vilJ), and it is the rod that shortens: the end stays round. Shorter
+  // than its own half-width, it is the top of that round end, a low mound. (Squeezing the whole villus instead would flatten its end square.)
+  const Hv=(480+170*hv)*vilJ,lo=wv-Hv,hi=lo>12?lo:12,cyv=gm>hi?hi:gm<lo?lo:gm,rv=obOn?hyp(dxv,dvv):dxv,dv=wv-hyp(rv,gm-cyv),di=gm>dv?gm:dv;
   // Three crypts to each villus. The one under the gap between two villi opens into it; the two that lie under the villus itself are cut as closed
   // profiles in the lamina propria, as most crypts are in a real section, so no crypt runs up into the base of a villus.
   const Pc=Pv/3,Dc=tm-70,rl=4.2;
@@ -387,7 +390,7 @@ function tube(x,y,px,d,o){
         const k=mn(1,330*esoK/tm),k1=mn(1,330/tm),w=muc===mucSqA?sstep(0,2,arcD):1,lH=mix(0.012,0.106,w),lE=mix(0.44,0.303,w);   // so much of the band is epithelium, and the rest is the lamina under it
         mH+=k*0.284+(1-k)*lH-k1*0.284-(1-k1)*0.106;mE+=k*0.416+(1-k)*lE-k1*0.416-(1-k1)*0.303}
       oH+=bH;oE+=bE;return}
-    mcH=mH;mcE=mE;muc(sm,gq,px,x,y,tmM);
+    mcH=mH;mcE=mE;if(muc===mucSmall){vilJ=jt<1?mx(jt,0):1;muc(sm,gm,px,x,y,tmM);vilJ=1}else muc(sm,gq,px,x,y,tmM);   // (villi shorten by their own rule, see mucSmall; other linings are squeezed towards the surface)
     const w=det(px,cut*0.35,cut);if(w<1){oH=mix(bH,oH,w);oE=mix(bE,oE,w);oR*=w}
     return}
   if(g<tm+tsm){

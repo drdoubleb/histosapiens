@@ -1,6 +1,6 @@
 # Working on Histo sapiens
 
-Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 473 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
+Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 478 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
 
 The owner is a pathologist. He reads the slide, not the code, and the audience is other pathologists. What matters is that the histology is right at every magnification and that zooming is smooth.
 
@@ -75,9 +75,8 @@ Remove an item in the pull request that does it.
 
 - **Pathology that can be switched on and off** is the owner's next big step. The one lesion so far, a papillary microcarcinoma in the thyroid (`ptc()` in `src/04_tissues_organs.js`), is always on. Suggested pilot: a switch in the panel, off by default, and one lesion of each kind before building many: a mass that replaces tissue (the existing one), a diffuse change, a surface lesion along a tube, something that invades across layers.
 - **Left after the fix-up of pull requests #71 and #72**, each with a place (mm) and a width to view it at. Coronal unless marked.
-  - Major duodenal papilla: a straight line between the duodenal submucosa and the ampulla's wall at the lower lip (-43.2, 708.3; 1.4 mm); stubs of villi cut as rings near the tip of the upper lip (-43.1, 711.25; 1.4 mm); a pale gap of 60 to 120 µm between the outline of the common bile duct and its epithelium (older than those pull requests).
-  - Renal arteries: where each leaves the aorta, the elastic and the muscular wall meet along a line (-1.9, 750.9; 3 mm).
-  - Gallbladder and cystic duct: the bile keeps clear of the tips of the folds along a soft line, not fold by fold (-72, 660; 7 mm).
+  - Major duodenal papilla: the ampulla's wall meets the duodenal submucosa along a ruler-straight line, and the bands of connective tissue in its sphincter have straight edges at 1 µm per pixel (-43.2, 708.3; 1.4 mm). A pale gap of 60 to 120 µm lies between the outline of the common bile duct and its epithelium.
+  - Renal vessels in front of the spine: the vena cava, the aorta, the left renal vein and the two renal arteries are straight-sided shapes laid over one another. Their walls meet along straight seams (vena cava against right renal artery: -3.3, 751; 1 mm) and end in square corners (-3.6, 749.7; 1.2 mm), with rectangular pockets of fat between them (-2.9, 738.9 and -2.9, 753.9; 26 mm). This is older than #71 and is not a small fix: the crossing needs laying out afresh, with curved outlines and each branch's wall running on from its parent's.
   - Sagittal: in the nasal vestibule the squamous lining gives way to the respiratory along a straight line through the cells at 1 µm per pixel (-86.5, 132; 0.4 mm), as at the nasopharynx.
   - Still slower at 1 to 4 µm per pixel than before #71 and #72, mostly from tissue they added: hairline (76.3, 98) 15 to 20% at 1 µm (plain dermis where a follicle was), axilla (172.2, 398.3) 20 to 35% (the apocrine glands), breast (sagittal female -105, 428) and duodenum (-48, 693) 3 to 9% with the same work per sample. The wall joins of the fix-up cost about 25% at 1 µm at the papilla and 20% at the bladder fold by the neck (sagittal -51.4, 887.9).
 - The "Still not right" lists of pull requests #71 and #72 (nipple duct openings, hair shafts that end at the surface, slit lines at low power, and others).
