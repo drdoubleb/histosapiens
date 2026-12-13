@@ -8,7 +8,7 @@ It is a stylised teaching model, not a diagnostic reference.
 
 ## Using it
 
-Open `index.html` in a current browser, on a computer or a phone. It is one self-contained file and works offline (only the web fonts need a connection). With GitHub Pages enabled for this repository it is served at `https://drdoubleb.github.io/histosapiens/`.
+Open `index.html` in a current browser, on a computer or a phone. It is one self-contained file and works offline (only the web fonts need a connection). With GitHub Pages enabled for this repository it is served at `https://drdoubleb.github.io/histosapiens/`, and at `www.drdoubleb.com/histosapiens`. On drdoubleb.com only, the page loads Google Analytics (the site-wide "drdoubleb.com – all sites" property); a copy opened from disk or from any other address sends nothing.
 
 | Action | Keyboard and mouse | Touch |
 | --- | --- | --- |
