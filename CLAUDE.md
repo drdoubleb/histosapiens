@@ -1,6 +1,6 @@
 # Working on Histo sapiens
 
-Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 588 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
+Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 626 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
 
 The owner is a pathologist. He reads the slide, not the code, and the audience is other pathologists. What matters is that the histology is right at every magnification and that zooming is smooth.
 
@@ -62,8 +62,5 @@ This is where most of the work has gone, and the rules are the owner's.
 Remove an item in the pull request that does it.
 
 - **Pathology that can be switched on and off** is the owner's next big step. The one lesion so far, a papillary microcarcinoma in the thyroid (`ptc()` in `src/04_tissues_organs.js`), is always on. Suggested pilot: a switch in the panel, off by default, and one lesion of each kind before building many: a mass that replaces tissue (the existing one), a diffuse change, a surface lesion along a tube, something that invades across layers.
-- The outline of the vaginal vault has angular corners.
 - The lungs are pinker from far off than at high power (green falls from 243 to 217 between 8 and 128 µm per pixel). That was an early choice, made so the lungs would not wash out to white; the "high power is the truth" rule now speaks against it. Ask the owner how he wants the whole-body view to read before changing it.
-- The breast has no nipple or areola.
-- No apocrine glands in the axilla, no eyebrows, no hairs in the nostril. Hair thins abruptly at the edge of a hairy region.
 - Known audit noise, not defects: deep fascia (a one-pixel edge), thin bone patches at 128 to 64 µm per pixel, pituitary pars intermedia.

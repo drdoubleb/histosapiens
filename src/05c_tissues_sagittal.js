@@ -224,7 +224,9 @@ function breast(x,y,px){
   let kind=0,lob=-1e9,Lx=0,Ly=0,LF=1,R=0,dRl=0,dsd=0;
   if(px<700){voro(x,y,4200,0.9,492);const hL=h2(vI,vJ,493),lim=cellInr(vI,vJ,4200,0.9,492);Lx=vDx;Ly=vDy;LF=vF||1e-3;
     if(hL<0.62){kind=1;R=mn(420+520*h2(vI,vJ,494),lim*0.66);lob=R*lobO(x,y)-LF}
-    else if(hL>0.84&&lim>260){kind=2;dRl=70+50*h2(vI,vJ,498);dsd=vI*3+vJ}}
+    else if(hL>0.84&&lim>260){kind=2;dRl=70+50*h2(vI,vJ,498);dsd=vI*3+vJ}
+    // (a lobule or a duct gives way, whole, to a lactiferous duct coming down from the nipple; one that such a duct ends in stays)
+    if(kind===1&&!nipClear(x-Lx,y-Ly,R+170,false)){kind=0;lob=-1e9}else if(kind===2&&!nipClear(x-Lx,y-Ly,dRl+180,true))kind=0}
   if(kind===2&&LF<dRl+14){
     if(LF<dRl){gLab='Duct lumen';oE+=0.05;return}
     gLab='Lactiferous duct';oE+=0.5;oH+=0.06+mix(0.4,ringN(atan2(Ly,Lx),LF,LF-dRl,7,Math.round(TAU*dRl/6.5),2.8,2.3,px,1.8,0.4,dsd),det(px,1.5,5));return}
@@ -246,11 +248,13 @@ function breast(x,y,px){
     let isFat=0.6*vnoise(u/2900,v/2900,491)+0.4*vnoise((0.45*u+0.89*v)/1250+31,(0.45*v-0.89*u)/1250+17,503)<=0.5;
     if(isFat&&kind===1)isFat=R*lobO(fx,fy)-hyp(Lx-x+fx,Ly-y+fy)<-115;
     if(isFat&&kind===2)isFat=hyp(Lx-x+fx,Ly-y+fy)>dRl+135;
+    if(isFat&&npO&&!gSex)isFat=nipFat(fx,fy);
     if(isFat){fatLob(x,y,px);return}}
   // stroma: one sheet of collagen, dense between lobules, denser still in a collar around each lobule and duct, loose and cellular inside the lobule
   let amt=0.56;gLab='Fibrous stroma';
   if(kind===1){amt=mix(mix(0.56,0.66,sstep(-170,-50,lob)),0.25,sstep(-45,25,lob));if(lob>-10)gLab='Intralobular stroma'}
   else if(kind===2){amt=mix(0.66,0.56,sstep(dRl+60,dRl+210,LF));if(LF<dRl+110)gLab='Periductal stroma'}
+  if(npO&&!gSex){const wc=kind===1&&lob>-170?0:nipCol(x,y);if(wc>0)amt=mix(amt,0.74,wc);const nd=nipDuctD(x,y);if(nd<210){amt=mix(0.66,amt,sstep(60,210,nd));if(nd<110)gLab='Periductal stroma'}}
   fibro(x,y,px,amt,500);
   if(kind===1&&lob>-60)cellsG(x,y,px,14,0.3,2.3,1.8,0.3,497,lob,-Lx/LF,-Ly/LF,-45,25);
 }
@@ -451,13 +455,21 @@ function penisWall(x,y,px,dS,a){
   if(dep<1350){gOrg='Penis';detrusor(x,y,px,'Dartos fascia');return}
   penisBody(x,y,px,a);
 }
+// The breast's own duct nearest a point (um), within 5 mm of it and not in `used`: its middle, its radius and a number for it
+function brDuctAt(x,y,used){let best=null,bd=5200;
+  for(let b=-6000;b<=6000;b+=1500)for(let a=-6000;a<=6000;a+=1500){voro(x+a,y+b,4200,0.9,492);const id=vI*4096+vJ;if(used.indexOf(id)>=0)continue;
+    if(h2(vI,vJ,493)>0.84&&cellInr(vI,vJ,4200,0.9,492)>260){const cx=x+a-vDx,cy=y+b-vDy,d=hyp(cx-x,cy-y);if(d<bd){bd=d;best=[cx,cy,70+50*h2(vI,vJ,498),id]}}}
+  return best}
 function breastWall(x,y,px,dS,a){
   const dep=-dS*1000;
+  if(npO){if(nipDuct(x,y,px,dep))return;if(nipple(x,y,px,dep,a))return}   // the lactiferous ducts, wherever they run; the nipple and the areola
   if(dep<1900){skin(x,y,px,dep,x/1000,y/1000,false,a.sh,1900);return}
   breast(x,y,px);
 }
 function sagWall(x,y,px,dB){
-  const X=x/1000,Y=y/1000;let ft=mix(6500,7000,sstep(15,45,X));ft=mix(1700,ft,sstep(215,300,Y));ft=mix(ft,5500,sstep(870,920,Y));   // (no step where one region's fat meets the next)
+  const X=x/1000,Y=y/1000;
+  if(X<-84&&Y>91&&Y<111&&sdf(bwO.sh,X,Y)<0.4){browWall(x,y,px,-dB*1000,X,Y);if(gOrg==='Skin'&&PL[1].body.hz[gSex][mn(PL[1].body.hz[0].length-1,(sarcR*4)|0)]===6)gOrg='Eyebrow';return}   // the eyebrow
+  let ft=mix(6500,7000,sstep(15,45,X));ft=mix(1700,ft,sstep(215,300,Y));ft=mix(ft,5500,sstep(870,920,Y));   // (no step where one region's fat meets the next)
   wallLayers(x,y,px,-dB*1000,X,Y,false,PL[1].body,2300,ft*(0.8+0.4*vnoise(x/30000,y/30000,541)));
 }
 function mucSquam(t,gm,px,x,y,tm){mucEso(t,gm,px,x,y,1e9)} // squamous mucosa without a muscularis mucosae

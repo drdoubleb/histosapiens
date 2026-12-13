@@ -40,6 +40,7 @@ function buildSagittal(){
   // hair down the chest and belly; coarse hair on the pubis in both, and on the outer lips of the vulva; body hair on the male perineum; vellus elsewhere.
   body.hz=hairZones(body,(sx,X,Y)=>{
     if((Y<72||X>28&&Y<150)&&X>-78)return 3;
+    if(X<-84&&Y>96&&Y<106.5)return 6;
     if(X<0&&Y<157)return 5;
     if(X<0&&Y<246)return sx?4:1;
     if(Y<300)return 1;
@@ -63,6 +64,9 @@ function buildSagittal(){
   // submucosa. The respiratory mucosa either side takes on that build as it nears the area, so the two meet without a step.
   const rOlf=Object.assign({},rsN,{name:'Nasal cavity',mucName:'Olfactory mucosa',muc:mucOlf,tm:OLTM,tsm:0,cut:60,mH:0.115,mE:0.465}),olf=(X,Y)=>Y<134&&abs(olU(X,Y))<7.4;
   const rOlfQ={tm:250,tsm:OLTM-250,tmp:0,tad:0};   // (what the respiratory wall comes to where it meets the area: its own mucosa, over a submucosa that reaches the bone at the same depth)
+  // The front of the nasal cavity is the vestibule, lined by skin with vibrissae and glands, which passes through a stretch of squamous epithelium into
+  // the respiratory lining (see mucVest). Its wall eases from the skin's depth to the cavity's own.
+  const rVst=Object.assign({},rsN,{name:'Nasal vestibule',muc:mucVest,tm:2100,tsm:400,cut:1e9}),vst=(X,Y)=>X<-86.5;
   const rAd=Object.assign({},rsN,{name:'Pharyngeal tonsil',tm:110,tsm:2600,fA:800,fM:2.6,sub:tonsilSub,mH:0.3,mE:0.36});   // (no crypts: its surface is thrown into pleats)
   const ltCr={P:1900,D:1000,r:62,seed:641};   // the crypts of the lingual tonsil: one to each cluster of follicles
   const rLT=Object.assign({},rOral,{name:'Lingual tonsil',muc:mucSqA,tm:270,tsm:2400,sub:tonsilSub,crypt:ltCr});
@@ -98,6 +102,7 @@ function buildSagittal(){
     if(r===rEso){if(Y>569){rgQ=rSto;return 0.5*sstep(569,576,Y)}if(Y<274){rgQ=rPhar;return 0.5*(1-sstep(267,274,Y))}return 0}
     if(r===rPhar&&Y>260){rgQ=rEso;return 0.5*sstep(260,267,Y)}
     if(r===rNph)glTh=0.5+0.5*mx(mx(sstep(153,156.6,Y),sstep(-35.5,-39,X)),sstep(0,0.45,adW(X,Y)));   // (its glands thin out towards the nasal cavity, the tonsil and the squamous lining)
+    if(r===rVst){rgQ=rNas;const w=sstep(-90.5,-87,X);arcD=-86.5-X;esoK=mix(0.24,1,sstep(0,1.8,arcD));return w}   // (the squamous epithelium thins to meet the respiratory)
     if(r===rNph||r===rNas){if(Y>153&&X>-37){rgQ=rPhar;return 0.5*sstep(153,157,Y)}
       if(r===rNas&&Y<134&&abs(olU(X,Y))<9){rgQ=rOlfQ;return sstep(9,7.4,abs(olU(X,Y)))}
       if(r===rNas){rgQ=rNph;return 0.5*sstep(-43,-39,X)}if(X<-35){rgQ=rNas;return 0.5*(1-sstep(-39,-35,X))}rgQ=rAd;return adW(X,Y)}
@@ -107,14 +112,15 @@ function buildSagittal(){
     if((r===rPhar||r===rOral)&&X<-22&&Y>174){rgQ=rLT;return 0.5*sstep(174,177.5,Y)}
     return 0};
   const gut=tubeOrg('Digestive tract',mkShape(crSpline(tract,true,1),6.5,0.55,true,[-92.56,113.83994140625]),'gi',{regMix:tractMix,
-    reg:(X,Y)=>Y>576?rSto:Y>267?rEso:naso(X,Y)?(X<-39?(olf(X,Y)?rOlf:rNas):adW(X,Y)>0.5?rAd:rNph):X<-22&&Y>177.5?rLT:onTg(X,Y)?(cvD(X,Y)<2.4?rCV:rTg):X<-33&&Y>152?rOral:Y<165&&X>-37?rPhN:rPhar,   // (the oesophagus begins at the lower border of the cricoid)
-    lumN:(X,Y)=>naso(X,Y)?(X<-39?'Nasal cavity':'Nasopharynx'):Y<195&&Y>160&&X>-33?'Oropharynx':'',
+    reg:(X,Y)=>Y>576?rSto:Y>267?rEso:naso(X,Y)?(X<-39?(vst(X,Y)?rVst:olf(X,Y)?rOlf:rNas):adW(X,Y)>0.5?rAd:rNph):X<-22&&Y>177.5?rLT:onTg(X,Y)?(cvD(X,Y)<2.4?rCV:rTg):X<-33&&Y>152?rOral:Y<165&&X>-37?rPhN:rPhar,   // (the oesophagus begins at the lower border of the cricoid)
+    lumN:(X,Y)=>naso(X,Y)?(X<-88.4?'Nasal vestibule':X<-39?'Nasal cavity':'Nasopharynx'):Y<195&&Y>160&&X>-33?'Oropharynx':'',
     ext:4.8,fA:1,fP:7000,tm:600,tsm:500,tmp:0,tad:0});
   // The folds of the oesophagus and stomach, and every pattern that is counted along the wall, stay where they were before the outline was redrawn in the
   // neck and before the nasal cavity became part of it: distance along the outline beyond the nose is counted less the length that was added (sK).
   gut.fN=178;gut.fP=7019.452236407868;
   {const P=gut.sh.poly,C=gut.sh.cum,at=(X,Y)=>{for(let i=0;i<P.length/2;i++)if(P[i*2]===X&&P[i*2+1]===Y)return C[i];throw new Error('outline point')};
     gut.sK=[at(-97,149)*1000,(at(-14.5,175)-179.67980857756385)*1000]}
+  vsSh=gut.sh;gut.sh.hz=hairZones(gut.sh,(sx,X,Y)=>X<-91&&Y>128&&Y<153?7:0);   // the vibrissae
   tgCV=sAlong(gut,cvX*1000,cvY*1000);tgTip=sAlong(gut,-84000,169500);
   olG=gut;olT0=sAlong(gut,(-54-0.943*7.4)*1000,(129.41+0.3335*7.4)*1000);olT1=sAlong(gut,(-54+0.943*7.4)*1000,(129.41-0.3335*7.4)*1000);
   // Larynx and trachea, cut in the midline. One outline carries every wall the airway shares with the pharynx: from the base of the tongue down into the
@@ -404,7 +410,12 @@ function buildSagittal(){
   add('Tongue',SP([[-85,170],[-76,163.8],[-60,160.3],[-45,165.3],[-35,170.6],[-29.5,178],[-26.5,185],[-26.5,192.3],[-28,200.4],[-33,206.9],[-48,207.7],[-66,212],[-77,205],[-83,196],[-86,181]],2),0,tongue);
   B('Nasal bone',ST([[-88.5,109],[-96,125]],1.5,1.5),0.5,0.2);
   C('Septal cartilage',ST([[-98,129],[-108,143]],1.5,1));
-  B('Frontal bone',SP([[-82,72],[-90,84],[-92.5,98],[-89,105],[-80,103],[-79,86]],3),1.6,0.6);
+  const frB=B('Frontal bone',SP([[-82,72],[-90,84],[-92.5,98],[-89,105],[-80,103],[-79,86]],3),1.6,0.6);
+  // The ridge of the eyebrow: the skin stands out over the upper rim of the orbit, by 3.4 mm at most, rising and falling with no crease at either end.
+  {const P=[],Q=[];for(let Y=92.9;Y<=109.11;Y+=0.3){let a=-101,b=-86;for(let k=0;k<40;k++){const m=(a+b)/2;if(sdf(body,m,Y)>0)a=m;else b=m}
+      const e=0.3,gx=sdf(body,a+e,Y)-sdf(body,a-e,Y),gy=sdf(body,a,Y+e)-sdf(body,a,Y-e),gl=hyp(gx,gy)||1,h=3.4*Math.pow(0.5+0.5*cos(PI*c01(abs(Y-101)/8)),1.3)-0.25;
+      P.push([a+gx/gl*h,Y+gy/gl*h]);Q.push([a-gx/gl*3,Y-gy/gl*3])}
+    bwO={sh:mkShape(flat(P.concat(Q.reverse())),6,0.2),bone:frB.sh}}
   NEW(B('Sphenoid bone',EL(-19,117.8,10,6.5,0.15,3),1.2,0.5));   // its body holds the sphenoid sinus and, on top, the sella with the pituitary
 
   // ---- vertebral column, spinal cord ----
@@ -470,7 +481,7 @@ function buildSagittal(){
   const rCx={name:'Cervix',muc:mucEndocx,tm:2800,tsm:0,tmp:7000,tad:300,cut:30,mH:0.04,mE:0.48,wf:(x,y,px)=>{gLab='Cervical stroma';fibro(x,y,px,0.7,581)}};
   const rUt={name:'Uterus',muc:mucEndo,tm:3600,tsm:0,tmp:10500,tad:300,cut:30,mH:0.2,mE:0.23,lace:'Myometrium'};
   const utC=[[-8.1,883.5],[-8.5,881],[-9.6,874],[-11.5,864],[-25,852],[-44,846]],vgC=[[-24,945],[-21,925],[-14.5,900],[-10.9,888.6],[-7.9,879.1]];
-  const vag=mkShape(strokeP(vgC,[1.4,1.4,1.4,1.4,1.4,1.4,1.4,1.4,1.6,3.6,8.8,11.9],0.5),4,0.3,true);
+  const vag=mkShape(strokeP(vgC,radS([1.4,1.4,1.4,1.4,1.4,1.4,1.4,1.4,1.6,3.6,8.8,11.9]),0.5,true),4,0.3,true);   // (the vault widens along a smooth curve and is closed by a true half circle: a dome with no corner in its outline)
   const utO=tubeOrg('Uterus',mkShape(strokeP(utC,[0.6,0.7,0.8,0.9,0.9,0.9],0.5),15.5,0.3,true),'gi',
     {arcs:[{l0:0,r:rCx},{l0:21,r:rUt}],cv:mkCurve(crSpline(utC,false,0.5),17,0.5),blend:7,wob:11,taper:l=>l<9?sqrt(1-(9-l)*(9-l)/81):1,ecto:vag,ext:14.4,tm:3600,tsm:0,tmp:10500,tad:300,sex:0});
   // The part of the cervix that stands in the vagina, as two outlines: its front wall and its back wall, each traced from the vault down its outer
@@ -567,11 +578,18 @@ function buildSagittal(){
   add('Mediastinum',SP([[-46,312],[-18,304],[8,322],[30,360],[34,420],[30,480],[22,540],[6,566],[-10,548],[-30,514],[-73,494],[-70,440],[-60,380],[-48,340]],2),0,fatFill);
   add('Peritoneal cavity',SP([[-76,500],[-30,518],[-8,552],[0,600],[-12,650],[-22,740],[-6,790],[10,806],[24,850],[26,885],[8,912],[-30,926],[-64,908],[-80,870],[-84,800],[-84,640],[-86,560]],2),0,fatFill);
 
+  // The breast, with the nipple standing on its outline and the areola round it. Its hair is vellus; on the areola and the nipple only the tiny hairs
+  // of the sebaceous glands, and none where an areolar gland opens. The areolar glands stand two to each side of the nipple in this plane.
+  npO=nipBuild(crSpline([[-66,372],[-88,380],[-112,402],[-126,430],[-130,444],[-123,458],[-104,470],[-84,474],[-76,440],[-70,400]],true,1.2),-126,431,brDuctAt);
+  const brS=mkShape(npO.poly,6,0.3,true);npO.sh=brS;
+  {const O=npO,sAt=v=>{let a=8,b=-8;for(let k=0;k<40;k++){const m=(a+b)/2;if(sdf(brS,O.ox+O.nx*m+O.tx*v,O.oy+O.ny*m+O.ty*v)>0)a=m;else b=m}return sarc(brS,O.ox+O.nx*a+O.tx*v,O.oy+O.ny*a+O.ty*v)*1000};
+    O.mg=[-(NPW+10.3),-(NPW+4.2),NPW+5.1,NPW+11].map(sAt);
+    brS.hz=hairZones(brS,(sx,X,Y)=>{const dx=X-O.ox,dy=Y-O.oy;return abs(dx*O.tx+dy*O.ty)<NPW+NPA&&dx*O.nx+dy*O.ny>-6?(nipMgNear(sarc(brS,X,Y)*1000,750)?0:5):1})}
   // ---- parts joined to the outline ----
   return finishPlane({name:'Sagittal',body,ORG,wall:sagWall,apps:[
-    {sh:Object.assign(SP([[-66,372],[-88,380],[-112,402],[-126,430],[-130,444],[-123,458],[-104,470],[-84,474],[-76,440],[-70,400]],6,true,0.6),{hk:1}),sex:0,wall:breastWall},   // (hk: its hair is vellus)
+    {sh:brS,sex:0,wall:breastWall},
     {sh:mkShape(strokeP(pen,[12,12.5,13,13.5],1),6,0.5,true),sex:1,wall:penisWall,cv:penCv},
     {sh:SP([[-58,915],[-45,917],[-35,935],[-34,960],[-43,978],[-57,981],[-69,967],[-71,941],[-66,923]],6,true,0.5),sex:1,wall:scrotalWall}],
     // the male perineum is fuller than the female: the bulb of the penis lies under its skin
-    more:[{sh:SP([[-62,921],[-54,929],[-46,935.5],[-37,941],[-27,945],[-17,946.5],[-8,945.6],[0,944.2],[7,942.6],[13,941.3],[19,939.5],[23,932],[8,925],[-20,918],[-45,912],[-60,912],[-66,916]],6,false,0.5),sex:1}]});
+    more:[{sh:bwO.sh},{sh:SP([[-62,921],[-54,929],[-46,935.5],[-37,941],[-27,945],[-17,946.5],[-8,945.6],[0,944.2],[7,942.6],[13,941.3],[19,939.5],[23,932],[8,925],[-20,918],[-45,912],[-60,912],[-66,916]],6,false,0.5),sex:1}]});
 }
