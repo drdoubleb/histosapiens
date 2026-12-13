@@ -3,6 +3,39 @@ const S={},PL=[];let ORG=[],seedOff=0;
 function SP(pts,band,arc,h){return mkShape(crSpline(pts,true,1.2),band,h,arc)}
 function EL(cx,cy,rx,ry,rot,band,arc){return mkShape(ellP(cx,cy,rx,ry,rot),band,0,arc)}
 function ST(pts,R,band,arc,fine){return mkShape(strokeP(pts,R,0,fine),band,0,arc)}
+// Redraw a stretch of a stroke's outline (ST, without `fine`), leaving the rest of it, and the grid it is measured on, exactly as they were: each
+// point of either side moves sideways by f(y, side) mm (side -1: the side of lesser x; +1: the other), which must be 0 beyond the stretch and come
+// to it smoothly. Distance along the outline is counted as it was outside each redrawn stretch, and in proportion within it (fm: from the new
+// count to the old), so the wall's pattern elsewhere stays exactly where it was and runs on through the stretch without a step.
+function reshape(o,f){const sh=o.sh,P=sh.poly.slice(),n=P.length/2,nc=(n-22)/2,mv=[[n,-1],[n,-1]];   // (a stroke's outline: one side, eleven points of the end cap, the other side, eleven of the start cap)
+  let ya=1e9,yb=-1e9;
+  for(let i=0;i<n;i++){const sd=i<nc?-1:i>=nc+11&&i<2*nc+11?1:0;if(!sd)continue;const dx=f(P[i*2+1],sd);if(dx){P[i*2]+=dx;const m=mv[sd<0?0:1];if(i<m[0])m[0]=i;if(i>m[1])m[1]=i}}
+  const N=mkShape(P,sh.band,sh.h,false,[sh.x0,sh.y0]),cn=new Float64Array(n+1),co=sh.cum,K=[0,0];
+  for(let i=0;i<n;i++){const j=(i+1)%n;cn[i+1]=cn[i]+hyp(P[j*2]-P[i*2],P[j*2+1]-P[i*2+1])}
+  for(const [a,b] of mv)if(b>=0){K.push(cn[a-1],co[a-1],cn[b+1],co[b+1]);for(let i=a-1;i<=b+1;i++){const y=P[i*2+1];if(y<ya)ya=y;if(y>yb)yb=y}}
+  K.push(cn[n],co[n]);   // (the two counts agree, but for a constant, outside the stretches)
+  const fm=a=>{let i=2;while(i<K.length-2&&a>K[i])i+=2;const a0=K[i-2],b0=K[i-1];return b0+(a-a0)*(K[i+1]-b0)/(K[i]-a0||1)};
+  // Distance along the outline is kept from the old outline wherever it cannot have changed: further than the band from every redrawn segment.
+  // Within that, it is found again exactly as mkShape finds it but kept in full, then counted as before and stored as mkShape stores it, so that
+  // outside the stretches each point of the grid is exactly what it was. (Only those rows are measured again: this runs too seldom to be
+  // compiled, and the whole grid took eight times as long as making the shape.)
+  const {x0,y0,h,nx,ny,band}=N,same=x0===sh.x0&&y0===sh.y0&&nx===sh.nx&&ny===sh.ny,bc=Math.ceil(band/h)+1,
+    r0=same?Math.max(0,floor((ya-band-y0)/h)-1):0,r1=same?Math.min(ny-1,Math.ceil((yb+band-y0)/h)+1):ny-1,o0=r0*nx,
+    d2=new Float32Array((r1-r0+1)*nx).fill(band*band),ss=new Float64Array(d2.length);
+  N.cs=same?sh.cs:new Float32Array(nx*ny).fill(1);N.sn=same?sh.sn:new Float32Array(nx*ny);
+  for(let i=0;i<n;i++){const j=(i+1)%n,ax=P[i*2],ay=P[i*2+1],bx=P[j*2],by=P[j*2+1],ex=bx-ax,ey=by-ay,el2=ex*ex+ey*ey||1e-12;
+    const gy0=Math.max(r0,floor((mn(ay,by)-y0)/h)-bc),gy1=Math.min(r1,Math.ceil((mx(ay,by)-y0)/h)+bc);if(gy0>gy1)continue;
+    const gx0=Math.max(0,floor((mn(ax,bx)-x0)/h)-bc),gx1=Math.min(nx-1,Math.ceil((mx(ax,bx)-x0)/h)+bc);
+    for(let gy=gy0;gy<=gy1;gy++)for(let gx=gx0;gx<=gx1;gx++){const px=x0+gx*h-ax,py=y0+gy*h-ay;let t=(px*ex+py*ey)/el2;t=t<0?0:t>1?1:t;
+      const dx=px-t*ex,dy=py-t*ey,dd=dx*dx+dy*dy,k=gy*nx+gx-o0;if(dd<d2[k]){d2[k]=dd;ss[k]=cn[i]+t*sqrt(el2)}}}
+  for(let k=0;k<ss.length;k++){const a=Math.fround(fm(ss[k]))/sh.L*TAU;N.cs[k+o0]=cos(a);N.sn[k+o0]=sin(a)}
+  N.L=sh.L;N.poly=P;N.cum=cn;o.sh=N;return o}
+// The same outline measured further from it (band, mm), on the same grid: within the old band, at grid points, the distances are exactly what they
+// were. (A shape knows its distance only as far as its band, and keeps its own band so that what is drawn from it elsewhere does not change.)
+// Given h, it is measured on a grid that fine instead (a small outline's own grid can be much finer than a copy needs, and the cost goes with
+// the band over the grid, squared).
+const widen=(sh,band,arc,h)=>mkShape(sh.poly,band,h||sh.h,arc,[sh.x0,sh.y0]);
+const bump=(y,c,h)=>{const u=(y-c)/h;return u>-1&&u<1?(1-u*u)*(1-u*u):0};   // a smooth rise and fall, 1 at c, 0 beyond h either side
 function add(name,sh,ext,fn,extra){const o=Object.assign({name,sh,ext,fn},extra||{});ORG.push(o);return o}
 // Tube organs take the seed of their patterns from their place in the list, so an organ added later in the project is passed through NEW(),
 // which keeps every older organ's seed, and with it its exact appearance, as it was.
@@ -40,7 +73,7 @@ function buildCoronal(){
     if(Y<1640)return 2;
     return 1});
   const both=f=>{f(1);f(-1)};
-  const V=(n,pts,R,w,art,ex)=>NEW(add(n,ST(pts,R,4,true),w/1000,vessel,Object.assign({w,art},ex||{})));   // a vessel added in a later pass
+  const V=(n,pts,R,w,art,ex,fine)=>NEW(add(n,ST(pts,R,4,true,fine),w/1000,vessel,Object.assign({w,art},ex||{})));   // a vessel added in a later pass (fine: round ends of as many pieces as the width needs; see strokeP)
   const sgn=(pts,s)=>s<0?flipX(pts):pts;
   const mb=(o,bx,own,r)=>Object.assign(Object.create(o),{bx,own,r});   // a tube whose wall is shared with another only inside the box bx (mm); own, r: see `mrg` in the tube
   const me=(o,bx,ee)=>Object.assign(mb(o,bx,false,0),{ee});   // the same, for two tubes that meet end to end (ee: where, and the direction of the bowel there; see J.ee in the tube)
@@ -312,19 +345,31 @@ function buildCoronal(){
   const uP={muc:mucUro,tm:380,tsm:0,tmp:900,tad:300,fA:330,fP:1500,cut:20,mH:0.05,mE:0.48,sero:false,axial:true,subName:'Lamina propria'};
   const urR=NEW(tubeOrg('Ureter',ST([[-66,763],[-60,774],[-54,792],[-46,815],[-35,838],[-25,858],[-15,871]],1.3,4,true),'uro',Object.assign({join:[kR.pel],seed:942},uP)));
   const urL=NEW(tubeOrg('Ureter',ST([[67,752],[61,763],[55,782],[47,808],[36,834],[25,858],[15,871]],1.3,4,true),'uro',Object.assign({join:[kL.pel],seed:943},uP)));
-  // The great vessels and their branches. Arteries lie in front of veins except where the left renal vein crosses the aorta; the left common
-  // iliac vein passes behind the right common iliac artery; in the thigh the vein is medial to the artery.
+  // The great vessels and their branches. Arteries lie in front of veins, except that the renal veins lie in front of their arteries and the left
+  // renal vein crosses in front of the aorta; the left common iliac vein passes behind the right common iliac artery; in the thigh the vein is
+  // medial to the artery.
   const seg=(a,b,c)=>(X,Y)=>Y<850?a:Y<902?b:c;
-  const lrv=V('Renal vein',[[58,744],[34,745],[8,745],[-10,746]],[3.6,3.8,4,4.2],400,false);
-  const lra=V('Renal artery',[[14,739],[38,738],[59,736]],2.6,600,true);
+  // The renal vessels. The left renal vein is long: from the hilum it bows a little downwards, crosses in front of the aorta, narrowed where it
+  // passes between the aorta and the superior mesenteric artery, and widens as it opens into the left side of the vena cava. The left renal
+  // artery leaves the side of the aorta just below it and runs up and out behind its vein to the hilum. The right renal artery leaves the other
+  // side of the aorta, crosses the narrow space between the aorta and the vena cava, and passes behind the vena cava to its kidney, rising a
+  // little on the way; the right renal vein is short, and opens, widening, into the right side of the vena cava below the artery. (Radii are
+  // spread evenly along each course: see radS.)
+  const lrv=V('Renal vein',[[58,744],[50,745.3],[40,746.4],[30,746.6],[20,745.8],[12,744.8],[4,743.9],[-2,744],[-8,744.6],[-12,745]],
+    radS([3.6,3.75,3.85,3.95,4,4,3.9,3.75,3.6,3.45,3.35,3.35,3.75,4.25,4.35]),400,false,null,true);
+  const lra=V('Renal artery',[[11,754.4],[17,754.2],[24,753],[32,750.4],[40,746.2],[47,741.7],[53,738.4],[59,736]],radS([2.6,2.6,2.6,2.55,2.5]),600,true,null,true);
   const iaN=seg('Common iliac artery','External iliac artery','Femoral artery'),ivN=seg('Common iliac vein','External iliac vein','Femoral vein');
   const iaE=(X,Y)=>sstep(862,822,Y);   // the common iliac artery is elastic like the aorta; by the external iliac the wall is muscular
   const iaL=V('Iliac artery',[[9,794],[27,821],[45,848],[55,876],[58,903],[57,960],[57,1040],[58,1108]],[5.8,5.2,4.6,4.2,4,3.8,3.4,2.6],800,true,{nameAt:iaN,elAt:iaE});
   const iaR=V('Iliac artery',[[6,794],[-13,820],[-36,845],[-52,874],[-58,903],[-57,960],[-57,1040],[-58,1108]],[5.8,5.2,4.6,4.2,4,3.8,3.4,2.6],800,true,{nameAt:iaN,elAt:iaE});
   const ao=add('Abdominal aorta',ST([[8,552],[9,650],[8,792]],8.5,3,true),1.5,vessel,{w:1500,art:true});
   const ivc=add('Inferior vena cava',ST([[-15,548],[-14,650],[-13,792]],9.5,2,true),0.6,vessel,{w:600,art:false});
-  const rrv=V('Renal vein',[[-18,756],[-40,755],[-57,756]],4,400,false);
-  const rra=V('Renal artery',[[4,750],[-28,750],[-58,750]],2.6,600,true);
+  // At the renal vessels the aorta bends a little to the left and the vena cava to the right, which opens the space between them where the right
+  // renal artery crosses it; the vena cava is fuller where the right renal vein opens into it.
+  reshape(ao,(Y,s)=>s<0?0.6*bump(Y,752,16):0.6*bump(Y,758,18));
+  reshape(ivc,(Y,s)=>s>0?-1.4*bump(Y,750,13):-1*bump(Y,757,15));
+  const rrv=V('Renal vein',[[-14,758.4],[-20,758.2],[-26,757.7],[-33,756.8],[-40,756.2],[-47,755.9],[-53,755.9],[-57,756]],radS([4.6,4.45,4.15,3.95,4,3.85,3.6]),400,false,null,true);
+  const rra=V('Renal artery',[[4,751.7],[-1,751.75],[-6,751.4],[-14,750.3],[-24,749.2],[-33,748.6],[-42,748.8],[-50,749.4],[-58,750]],radS([2.5,2.5,2.5,2.45,2.4]),600,true,null,true);
   const ivL=V('Iliac vein',[[-12,796],[6,813],[27,833],[41,857],[49,882],[50,904],[49,960],[49,1040],[53,1106]],[7,6.5,6,5.5,5,4.8,4.4,4,3],400,false,{nameAt:ivN});
   const ivR=V('Iliac vein',[[-15,796],[-30,829],[-44,856],[-51,882],[-50,904],[-49,960],[-49,1040],[-53,1106]],[7,6.5,6,5.5,5,4.8,4.4,3.8,3],400,false,{nameAt:ivN});
   // The iliac and femoral veins run beside their arteries and partly behind them: each keeps a wall of its own along its artery.
@@ -334,26 +379,44 @@ function buildCoronal(){
     for(let t=-9;t<=9;t+=0.01){const qx=X-uy*t,qy=Y+ux*t;if(sdf(o.sh,qx,qy)<0&&(!A||sdf(A.sh,qx,qy)*1000-A.w>o.w)){if(t<t0)t0=t;if(t>t1)t1=t}}
     const m=(t0+t1)/2;return [X-uy*m,Y+ux*m,ux,uy,(t1-t0)*500]})};
   vv(ivL,[[48.5,940,1,-56],[48.4,1010,0,-1],[50.6,1080,-4,-66]]);vv(ivR,[[-48.5,940,-1,-56],[-48.4,1010,0,-1],[-50.6,1080,4,-66]]);
-  ao.join=[lra.sh,rra.sh,iaL.sh,iaR.sh];for(const a of [lra,rra,iaL,iaR])a.join=[ao.sh];
-  ivc.join=[lrv.sh,rrv.sh,ivL.sh,ivR.sh];for(const v of [lrv,rrv,ivL,ivR])v.join=[ivc.sh];
+  ao.join=[iaL.sh,iaR.sh];for(const a of [iaL,iaR])a.join=[ao.sh];
+  ivc.join=[ivL.sh,ivR.sh];for(const v of [ivL,ivR])v.join=[ivc.sh];
+  // Each renal vessel opens into the aorta or the vena cava through a rounded mouth, the two sharing one wall (o.vj in the vessel): the branch takes
+  // on the parent's wall at its mouth and eases back to its own over the first few millimetres (bx: where, mm; K: the rounding, um; ml: the easing;
+  // wb: how far from the parent's outline the branch must know its distance for that, mm; gm, gp: deeper than the rounding in the parent's lumen,
+  // the point is the parent's, which then need not look at the branch at all).
+  // Each now reaches further from its outline than its wall (ext; o.reach, um): as far as the rounded corner carries the wall. The kidney gives way
+  // to the branch only as far as its own wall (uR). (The list keeps the box round all of a vessel's mouths, and the least gm: see vjF.)
+  const jn=(P,Q,bx,K,ml,wb)=>{(P.vj||(P.vj=[])).push({o:Q,bx,K,t:0,ml:0,gm:-K-10});Q.vj=[{o:P,bx,K,t:1,ml,gp:-K-10,wsh:widen(P.sh,wb,false)}];Q.uR=Q.w/1000;Q.reach=P.w+K/4;Q.ext=Q.reach/1000+0.02;
+    P.reach=P.w+K/4;P.ext=P.reach/1000+0.02;for(const o of [P,Q]){const V=o.vj,f=(g,k)=>g(...V.map(k));V.m=f(Math.min,J=>J.gm===undefined?-1e9:J.gm);V.x0=f(Math.min,J=>J.bx[0]);V.y0=f(Math.min,J=>J.bx[1]);V.x1=f(Math.max,J=>J.bx[2]);V.y1=f(Math.max,J=>J.bx[3])}};
+  // (The left renal artery was made before the aorta; in the list, put it after, as the right one is: inside the aorta, where a point could be
+  // either's, the aorta, being looked at first, settles it without asking the branch. The left renal vein, in front of the aorta, stays before it.)
+  ORG.splice(ORG.indexOf(lra),1);ORG.splice(ORG.indexOf(ivc)+1,0,lra);
+  jn(ao,lra,[6,744,28,764],1600,3500,7.5);jn(ao,rra,[-12,742,9,762],1600,3500,7.5);jn(ivc,lrv,[-18,734,4,754],1600,3000,6);jn(ivc,rrv,[-34,748,-8,768],1600,3000,6);
   // The aorta and the vena cava keep a whole wall where an organ or vessel lies in front of them (see o.over in the vessel).
   {const cA=o=>({sh:o.sh,w:o.fn===tube?o.tm+o.tsm+o.tmp+o.tad:o.fn===vessel?o.w:0,sex:o.sex,ob:o.ob,ext:o.ext}),   // (ob: a tube that leaves the plane, whose wall is not where its outline says: see obSet)
     bb=o=>[o.sh.x0,o.sh.y0,o.sh.x0+o.sh.nx*o.sh.h,o.sh.y0+o.sh.ny*o.sh.h],
      hit=(a,b)=>{const p=bb(a),q=bb(b);return p[0]<q[2]&&q[0]<p[2]&&p[1]<q[3]&&q[1]<p[3]},si=ORG.filter(o=>o.name==='Small intestine'),liv=ORG.find(o=>o.fn===liver);
-   ao.over=[liv,duo,pan,haP,haL,pvL,lrv].concat(si.filter(o=>hit(o,ao))).map(cA);
-   // The renal arteries leave the aorta behind the left renal vein, and the right one runs on behind the vena cava: each keeps a wall of its own
-   // against them, and the aorta's wall against the vein thins to theirs over the last 3 mm before their outlines, so that it runs on into theirs.
-   Object.assign(ao.over.find(c=>c.sh===lrv.sh),{tw:(X,Y)=>mix(600,1500,sstep(0,3,mn(sdf(lra.sh,X,Y),sdf(rra.sh,X,Y)))),tw0:600});
-   ivc.over=[liv,duo,pan,haP,haL,haR,pvT,pvL,lhd].concat(si.filter(o=>hit(o,ivc))).map(cA);
-   lra.over=[cA(jej),cA(lrv)];rra.over=[cA(ivc),cA(lrv)];rra.overC=600;for(const v of [iaL,ivL])v.over=[cA(v.over||sig)].concat(v.over?[cA(sig)]:[])}   // (the jejunum lies in front of the left renal artery, the sigmoid colon in front of the left iliac vessels)
+   // Round the renal vessels, what lies in front of a vessel is a cover with rounded corners whose wall's pattern runs along it (cK: see c.k and
+   // c.sa in the vessel): the left renal vein in front of the aorta and of the left renal artery, the vena cava and the right renal vein in front of
+   // the right renal artery, the duodenum and a loop of small bowel in front of the aorta, the vena cava and their branches. Near a mouth both
+   // vessels look at the same covers, so that their shared wall is the same on either side of the line between them: each branch has all of its
+   // parent's (the precomputed rows below keep only those near enough to matter).
+   const cK=(o,k,bx)=>Object.assign(cA(o),{k,sa:1},bx?{bx}:{},o.sh.band<(cA(o).w+1900+k)/1000?{sh:widen(o.sh,(cA(o).w+1900+k)/1000+0.3,true,mx(o.sh.h,0.2))}:{}),   // (a cover must measure distance as far as it can round a corner: where its own band is too narrow, a copy of its outline with a wider one, on a grid no finer than 0.2 mm)
+    lp=si.filter(o=>{const c=(o.sh.by0+o.sh.by1)/2;return c>755&&c<770}),
+    frt=[Object.assign(cA(duo),{bx:[-99,0,99,693]}),cK(duo,1200,[-99,693,99,2000])].concat(lp.map(o=>cK(o,1200)));   // (higher up, where the duodenum lies in front of them again, it is as it was: they are clear of it at 693 mm)
+   ao.over=[liv,pan,haP,haL,pvL].concat(si.filter(o=>hit(o,ao)&&!lp.includes(o))).map(cA).concat(frt,[cK(lrv,1600)]);
+   ivc.over=[liv,pan,haP,haL,haR,pvT,pvL,lhd].concat(si.filter(o=>hit(o,ivc)&&!lp.includes(o))).map(cA).concat(frt);
+   lra.over=frt.concat([cK(lrv,1600)]);rra.over=frt.concat([cK(ivc,1600),cK(rrv,1600),cK(lrv,1600)]);lrv.over=frt;rrv.over=frt;
+   for(const v of [iaL,ivL])v.over=[cA(v.over||sig)].concat(v.over?[cA(sig)]:[])}   // (the sigmoid colon lies in front of the left iliac vessels)
   // Each vessel looks at what lies in front of it only where that can change its wall (w - sdf + c.w > -50 in vessel()). That is found here on a
   // millimetre grid, with room to spare (a grid's distance changes by at most 1.415 times the distance moved), and kept as one box per cover
   // for each 8 mm row (o.overR), so a point looks only at the covers near its own row, each once.
-  for(const v of [haP,haR,haL,pvT,pvR,pvL,ao,ivc,lra,rra,iaL,ivL]){const S=v.sh,C=v.over,n=C.length,r=v.w/1000+2,G=8,
+  for(const v of [haP,haR,haL,pvT,pvR,pvL,ao,ivc,lra,rra,iaL,ivL,lrv,rrv]){const S=v.sh,C=v.over,n=C.length,W=v.reach||v.w,r=W/1000+2,G=8,
       X0=Math.floor(S.bx0-r),X1=S.bx1+r,Y0=Math.floor(S.by0-r),Y1=S.by1+r,r0=Math.floor((Y0-1)/G),nr=Math.floor((Y1+1)/G)-r0+1,M=C.map(()=>new Array(nr).fill(null)),
-      T=C.map(c=>(c.w+v.w+1100)/1000+(c.ob?c.ext-c.w/1000+1:0)),B=C.map((c,i)=>{const h=c.sh,t=T[i]+0.1;let b=[h.bx0-t,h.by0-t,h.bx1+t,h.by1+t];if(c.bx)b=[mx(b[0],c.bx[0]-1),mx(b[1],c.bx[1]-1),mn(b[2],c.bx[2]+1),mn(b[3],c.bx[3]+1)];return b});   // (B: where each cover can be near enough at all)
+      T=C.map(c=>(c.w+W+1100+(c.k||0))/1000+(c.ob?c.ext-c.w/1000+1:0)),B=C.map((c,i)=>{const h=c.sh,t=T[i]+0.1;let b=[h.bx0-t,h.by0-t,h.bx1+t,h.by1+t];if(c.bx)b=[mx(b[0],c.bx[0]-1),mx(b[1],c.bx[1]-1),mn(b[2],c.bx[2]+1),mn(b[3],c.bx[3]+1)];return b});   // (B: where each cover can be near enough at all)
     for(let Y=Y0;Y<=Y1;Y++)for(let X=X0;X<=X1;X++){let ok=false;for(let i=0;i<n;i++){const b=B[i];if(X>=b[0]&&Y>=b[1]&&X<=b[2]&&Y<=b[3]){ok=true;break}}
-      if(!ok||sdf(S,X,Y)*1000>=v.w+1050)continue;
+      if(!ok||sdf(S,X,Y)*1000>=W+1050)continue;
       for(let i=0;i<n;i++){const c=C[i],b=B[i];if(X<b[0]||Y<b[1]||X>b[2]||Y>b[3]||sdf(c.sh,X,Y)>=T[i])continue;
         const Mi=M[i];for(let q=Math.floor((Y-1)/G);q<=Math.floor((Y+1)/G);q++){const b=Mi[q-r0];   // (a row's box: the points within a millimetre of it)
           if(b){if(X<b[0])b[0]=X;if(Y<b[1])b[1]=Y;if(X>b[2])b[2]=X;if(Y>b[3])b[3]=Y}else Mi[q-r0]=[X,Y,X,Y]}}}
