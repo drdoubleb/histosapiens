@@ -66,7 +66,7 @@ function mkShape(poly,band,h,arc,lat){   // (lat: a point of the grid an earlier
     for(let gx=0;gx<nx;gx++){const xx=x0+gx*h;while(c<xs.length&&xs[c]<=xx){ins=!ins;c++}const k=gy*nx+gx,v=sqrt(d2[k]);d[k]=ins?-v:v}
   }
   let cs=null,sn=null;
-  if(arc){cs=new Float32Array(N);sn=new Float32Array(N);for(let k=0;k<N;k++){const a=ss[k]/L*TAU;cs[k]=cos(a);sn[k]=sin(a)}}
+  if(arc){cs=new Float32Array(N);sn=new Float32Array(N);for(let k=0;k<N;k++){const a=ss[k]/L*TAU;if(a===0)cs[k]=1;else{cs[k]=cos(a);sn[k]=sin(a)}}}   // (beyond the band no point of the outline was near: the count is 0 there, whose cosine and sine need no working out)
   return {x0,y0,h,nx,ny,d,cs,sn,L,band,bx0,by0,bx1,by1,poly:arc?poly:null,cum:arc?cum:null};
 }
 // signed distance (mm), negative inside; +band when outside the grid
@@ -141,3 +141,32 @@ function bulge(sh,band,cx,cy,H,W){   // (W: one length, or [before, after] the p
   for(let i=0;i<m;i++)if(os[i]>=s0+Wb){const L=out.cum[i];e=[L*1000,(L-os[i])*1000];break}
   return {sh:out,sK:e};
 }
+
+// The outlines of the region where a field is negative, on a grid (nx by ny points, h apart, from x0, y0): a list of closed outlines, each a flat
+// list of x, y. f(k) gives the field at point k of the grid, and is asked only for the points beside an outline: seed(val, st) puts on the list
+// st a square of the grid that each outline passes through (k: the square whose first corner is point k; val(k): the field there, kept once
+// worked out), and each is followed from there square by square. Each outline runs with the region on its left, so every crossing of a grid
+// line has one piece of outline coming in and one going out, and following them from any crossing comes back to it. Round its edge the grid
+// counts as outside the region.
+// (A square's sides: 0 the one from its first corner along x, 1 the far one along y, 2 the far one along x, 3 the one from its first corner along y.)
+const CT=['','03','10','13','21','','20','23','32','02','','12','31','01','30',''];
+function contour(f,nx,ny,x0,y0,h,seed){
+  const N=nx*ny,F=new Float32Array(N).fill(NaN),nxt=new Int32Array(2*N).fill(-1),seen=new Uint8Array(N),st=[],ks=[],out=[],key=(k,e)=>e===0?2*k:e===1?2*k+3:e===2?2*(k+nx):2*k+1,
+    val=k=>{let v=F[k];if(v!==v){const i=k%nx;v=F[k]=i===0||i===nx-1||k<nx||k>=N-nx?1:f(k)}return v};
+  seed(val,st);
+  while(st.length){const k=st.pop(),i=k%nx;if(k<0||seen[k]||i===nx-1||k>=N-nx)continue;seen[k]=1;
+    const a=val(k),b=val(k+1),c=val(k+nx),e=val(k+nx+1),q=(a<0?1:0)|(b<0?2:0)|(e<0?4:0)|(c<0?8:0);if(q===0||q===15)continue;
+    const t=q===5?(a+b+c+e<0?'0123':'0321'):q===10?(a+b+c+e<0?'3012':'1032'):CT[q];   // (two corners across from each other: joined through the middle or not, by the mean)
+    for(let u=0;u<t.length;u+=2){const s=key(k,+t[u]);nxt[s]=key(k,+t[u+1]);ks.push(s)}
+    if((a<0)!==(b<0))st.push(k-nx);if((b<0)!==(e<0))st.push(k+1);if((c<0)!==(e<0))st.push(k+nx);if((a<0)!==(c<0))st.push(k-1)}
+  for(const s of ks){if(nxt[s]<0)continue;const P=[];let k=s;
+    while(nxt[k]>=0){const n=k>>1,a=F[n],t=a/(a-F[n+(k&1?nx:1)]),i=n%nx,j=(n-i)/nx;P.push(x0+(i+(k&1?0:t))*h,y0+(j+(k&1?t:0))*h);const q=nxt[k];nxt[k]=-1;k=q}
+    if(P.length>=6)out.push(P)}
+  return out;
+}
+// A closed outline without the points that lie within e of the straight line between the neighbours that are kept.
+function thin(P,e){const n=P.length/2,o=[P[0],P[1]];let a=0;
+  for(let i=2;i<=n;i++){const ax=P[a*2],ay=P[a*2+1],ex=P[i%n*2]-ax,ey=P[i%n*2+1]-ay,l=hyp(ex,ey)||1;let ok=true;
+    for(let k=a+1;k<i&&ok;k++)ok=abs((P[k*2]-ax)*ey-(P[k*2+1]-ay)*ex)<=e*l;
+    if(!ok){a=i-1;o.push(P[a*2],P[a*2+1])}}
+  return o}

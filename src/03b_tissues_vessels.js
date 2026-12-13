@@ -86,7 +86,7 @@ function vsEl(o,X,Y){return o.art?(o.elAt?o.elAt(X,Y):o.w>=800?1:0):0}   // how 
 // call sets vjW and, if vsJoin or vsRound set anything for the point before it (vjF), puts the rest back. (They are worked out apart from
 // vessel(), which every vessel on the slide runs through: what each point of an ordinary vessel pays for them is one look at o.vj. A vessel
 // with mouths keeps the box round them, and the depth in its own lumen below which they cannot matter, on the list itself: vj.x0, y0, x1, y1, m.)
-const VFR=26;   // (the radius of the blunt end of a cleft of fat, um)
+const VFR=26,VFC=55;   // (the radius of the blunt end of a cleft of fat, um; VFC: for a vessel drawn from its lumen as it shows, whose clefts are filled as far as a fat cell would not fit)
 let vjF=1,vjW=0,vjE=-1,vjC=-1,vjK=0,vjBd=0,vjBx=0,vjBy=0,vjN=0,vjR=0,vjRx=0,vjRy=0,vjDa=-1,vjDz=-1,vjM=-1,vjTd=0,vjTx=0,vjTy=0,vjTm=0,vjTp=0,vjTo=0,vjTc=0,vjBi=-1,vgK=0,vgD=0,vgX=0,vgY=0,vgF=1,vjA=null,vjZ=null;
 function vgOwn(o,X,Y){if(!vgK){sdfD(o.sh,X,Y,vgD);vgX=sgX;vgY=sgY;vgK=1}}   // (the gradient of a vessel's own depth, the first time it is needed: until then nothing has changed the depth)
 // The depth is worked out first on its own (vsJoin, vsRound): most points near a mouth or a cover are blood, and need nothing more. Each step that
@@ -122,14 +122,42 @@ function vsGrad(o,X,Y,px){ // the steps kept by vsJoin and vsRound, gone over ag
         else{vjN=1;if(r>=0){vjA=c;vjZ=pA;vjDa=cD;vjDz=pD;vjR=r;vjRx=cx-gx;vjRy=cy-gy}else{vjZ=c;vjDz=cD;vjR=-r;vjRx=gx-cx;vjRy=gy-cy}}}
       const a=mx(0,mn(1,0.5+(g0-q)/(2*c.k))),nx=a*gx+(1-a)*cx,ny=a*gy+(1-a)*cy,dn=a*lg+(1-a)*lq;if(dn>0)vgF*=hyp(nx,ny)/dn;vgX=nx;vgY=ny}}
   vrN=0}
-function vsFill(a){ // a point a um beyond a vessel's rounded outer surface, vjBd um from the one rounded cover near it: whether it lies in the narrow end of the cleft between the two, which the vessel's wall fills (above)
+function vsFill(a,r){ // a point a um beyond a vessel's rounded outer surface, vjBd um from the one rounded cover near it: whether it lies in the narrow end of the cleft between the two, which the vessel's wall fills (above)
   const b=vjBd,lg=hyp(vgX,vgY),lb=hyp(vjBx,vjBy);if(b<0||!(lg>0&&lb>0))return false;
-  const cc=(vgX*vjBx+vgY*vjBy)/(lg*lb),r=VFR;if(a>=r&&b>=r)return false;   // (cc: the cosine between the two outward normals, near -1 in a narrow cleft)
+  const cc=(vgX*vjBx+vgY*vjBy)/(lg*lb);if(a>=r&&b>=r)return false;   // (cc: the cosine between the two outward normals, near -1 in a narrow cleft)
   // The fat is what discs of radius r inside the cleft cover: the points within r of the cleft drawn in by r on both sides, a wedge whose point is
   // where a = b = r. From (al, be) along the two normals to that point: outside its corner region the point is fat; inside, if within r of it.
   const d=1-cc*cc;if(d<1e-4)return a+b<2*r;
   const al=((r-a)-cc*(r-b))/d,be=((r-b)-cc*(r-a))/d;if(al<0||be<0)return false;
   return al*al+be*be+2*al*be*cc>r*r}
+// A vessel drawn from its lumen as it shows (shown(), with the body plans: o.cf, the things in front of it that shaped that lumen, each {P: its
+// outline, or the several that are together its course; k: the fillet between those, mm; w: how far its outer surface stands from them, um, or
+// wf(X,Y) where that changes; q: the box it can count in}) has no cover to look at: its outline already is the lumen, closed round a curve
+// wherever it passes behind one of them, and the wall is laid out from it like any vessel's. Only the cleft is left to do. The wall's outer
+// surface meets the cover's tangentially where the lumen's rounding begins, and lies against it from there on, the two measured on different
+// grids; so a point g um beyond the outer surface that lies in the narrow end of the cleft between the two (as vsFill tells it) is the
+// vessel's adventitia: the fat ends in a blunt tip where a fat cell would no longer fit, and no crack shows where wall lies against cover.
+// vsCleft returns how far beyond the surface the point is, or 0 if it is not in such a cleft; cvD, the distance from a cover's outline, mm.
+//   Where such a vessel divides, trunk and branches are one lumen and one wall. o.tr = [x, y, R, ml, w, c]: beyond R mm from the point (x, y),
+// on the side of lesser y, the wall eases over ml um from the trunk's (o.w) to the branches' (w um thick; c: how much a great vein's, as vjC),
+// a great vein's bundles of muscle dropping out one by one as they do at a mouth (vjT*).
+function cvD(c,X,Y){const P=c.P;let d=sdf(P[0],X,Y);for(let i=1;i<P.length;i++)d=sMin(d,sdf(P[i],X,Y),c.k);return d}
+// (cvG: um from a cover's outer surface. Where the cover is itself a vessel drawn from its lumen as it shows (c.lm), from the surface it is
+// drawn with, not from where its outline says that would be: the two part company where its own lumen closes, and differ by a few um elsewhere.)
+function cvG(c,X,Y){const w=c.wf?c.wf(X,Y):c.w,L=c.lm;if(!L)return cvD(c,X,Y)*1000-w;
+  const Q=L.pc||(L.pc=L.mk());let d=1e6;for(let i=0;i<Q.length;i++){const q=Q[i];if(X<q.x0||Y<q.y0||X>q.x1||Y>q.y1)continue;const t=sdf(q.sh,X,Y)*1000;if(t<d)d=t}
+  return d-w}
+function vsCleft(o,X,Y,g){
+  const C=o.cf;let b=1e9,cb=null;
+  for(let i=0;i<C.length;i++){const c=C[i],q=c.q;if(X<q[0]||Y<q[1]||X>q[2]||Y>q[3])continue;const d=cvG(c,X,Y);if(d<b){b=d;cb=c}}
+  if(b>=2*VFC)return 0;
+  vgOwn(o,X,Y);vjBd=b;vjBx=cvG(cb,X+0.03,Y)-b;vjBy=cvG(cb,X,Y+0.03)-b;const l=hyp(vgX,vgY),a=l>0?g/l:1e9;return a<2*VFC&&vsFill(a,VFC)?a:0}
+// (lumen: the organ that stands in the list for such a vessel. o.lm.pc: the pieces of its lumen, each drawn as a vessel from its own outline
+// and found by its box; o.lm.mk makes them the first time a point near the vessel is asked for. Several organs, one for each outline of the
+// vessel's course, may share them.)
+function lumen(x,y,px,d,o){const X=x/1000,Y=y/1000,L=o.lm,Q=L.pc||(L.pc=L.mk());
+  for(let i=0;i<Q.length;i++){const q=Q[i];if(X<q.x0||Y<q.y0||X>q.x1||Y>q.y1)continue;const dq=sdf(q.sh,X,Y);if(dq<q.ext&&vessel(x,y,px,dq,q)!==false)return}
+  return false}
 // The gate (cgR, cgA, cgB in the core) for the pattern of P at this point, which lies r um inside that pattern's side of the line, (rx, ry) the
 // gradient of r: from how the pattern's coordinates (s along P's outline, the depth) change across the plane.
 function vsGate(P,X,Y,s,r,rx,ry){vsJac(P,X,Y,s);cgR=r;if(cjD===0){cgA=0;cgB=0}else{cgA=(rx*cjGy-ry*cjGx)/cjD;cgB=(cjSx*ry-cjSy*rx)/cjD}}
@@ -142,14 +170,17 @@ function vsWhole(ds,dg,es,eg){ // whether a bundle or small vessel centred (ds, 
   if(vgL){vsGate(vgP,vgPX,vgPY,vgS,vgR,vgRx,vgRy);vgL=0;if(vjM>=0)cgB=-cgB}else if(!cgOn)return true;
   return cgR-cgA*ds-cgB*dg>=abs(cgA)*es+abs(cgB)*eg}
 function vessel(x,y,px,d,o){
-  let g0=d*1000;const w=o.w,vj=o.vj;if(g0>w&&(!vj||g0>o.reach))return false;   // (o.reach: as far as a rounded mouth carries the wall)
+  let g0=d*1000,out=0,pl=0;const w=o.w,vj=o.vj;if(g0>w&&(!vj||g0>o.reach)&&(!o.cf||g0>=w+2*VFC))return false;   // (o.reach: as far as a rounded mouth carries the wall; o.cf: the narrow end of a cleft may lie beyond the wall)
   const X=x/1000,Y=y/1000;
   if(g0<-59&&o.clr){const i=Math.floor(X-o.clX),j=Math.floor(Y-o.clY);if(i>=0&&j>=0&&i<o.clN&&j<o.clM&&g0<(o.clr[j*o.clN+i]===32767?o.clr[j*o.clN+i]=o.clF(i,j):o.clr[j*o.clN+i])){   // deep in the lumen, where nothing in front of it or opening into it can reach: blood (o.clr, made with the covers)
       gOrg=o.nameAt?o.nameAt(X,Y):o.name;if(o.valves&&vsValve(x,y,px,o))return;blood(x,y,px);return}}
   vjW=w;vgK=0;vgD=d;vgF=1;vrN=0;vrH=0;vjBi=-1;if(vjF){vjF=0;vjE=-1;vjC=-1;vjN=0;vjA=null;vjZ=null;vjDa=-1;vjTp=0}
   if(vj&&g0>=vj.m&&X>=vj.x0&&Y>=vj.y0&&X<=vj.x1&&Y<=vj.y1){vjF=1;g0=vsJoin(X,Y,px,g0,o);if(g0!==g0)return false}
-  if(g0>vjW)return false;   // (what lies in front of a vessel only takes from it)
-  let out=0,pl=0;if(o.over){let ga=-1e9;vjK=0;const k=o.overK,OV=o.overR?o.overR[Math.floor(Y/o.overG)-o.overY0]||NONE:Array.isArray(o.over)?o.over:null;
+  if(o.tr&&g0>-60){const T=o.tr,ux=X-T[0],uy=Y-T[1],l=hyp(ux,uy),dw=(l-T[2])*1000;   // a branch of a vessel that divides (o.tr, above): the wall eases from the trunk's to the branch's
+    if(uy<0&&dw>0){const t=sstep(T[3],0,dw),cT=!o.art&&w>=600?1:0;vjW=mix(T[4],w,t);
+      if(T[5]!==cT){vjF=1;vjC=mix(T[5],cT,t);if(px<13&&dw<T[3]){vgOwn(o,X,Y);vjTd=dw;vjTx=ux/l;vjTy=uy/l;vjTm=T[3];vjTp=1;vjTo=T[5];vjTc=cT}}}}
+  if(g0>vjW){if(!o.cf||!(out=vsCleft(o,X,Y,g0-vjW)))return false;g0=vjW}   // (what lies in front of a vessel only takes from it; o.cf: but for the narrow end of a cleft)
+  if(o.over){let ga=-1e9;vjK=0;const k=o.overK,OV=o.overR?o.overR[Math.floor(Y/o.overG)-o.overY0]||NONE:Array.isArray(o.over)?o.over:null;
     if(OV){for(let i=0;i<OV.length;i++){const c=OV[i];if((c.bx&&(X<c.bx[0]||Y<c.bx[1]||X>c.bx[2]||Y>c.bx[3]))||(c.sex!==undefined&&c.sex!==gSex))continue;
         if(c.k){vjF=1;g0=vsRound(c,X,Y,g0);continue}
         const q=w-(c.ob?obDepth(c,X,Y):sdf(c.sh,X,Y)*1000)+(c.w||0);if(q>ga)ga=q}}   // (a list: several things in front of it, each {sh, w: um from its outline to its outer surface, bx: only within this box, mm; sex: only in that sex})
@@ -158,7 +189,7 @@ function vessel(x,y,px,d,o){
         g0=sMax(gu,ga,k)}}                                                                                                     //  The lumen it bounds there is its own together with those it opens into, or the curve would start from the end of its own outline)
     else if(ga>g0&&ga>-50){g0=ga;pl=1;if(ga>vjW)return false}
     if(g0>vjW){if(!vjK||vjK>vrN||ga>-50)return false;let ri=-1;for(let i=0;i<vrN;i++)if(vrT[i]===1&&vrA[i]>g0-vrO[i].k){if(ri>=0)return false;ri=i}
-      if(ri<0||vrO[ri].ob)return false;vjBi=ri;vjBd=vrC[ri];vsGrad(o,X,Y,px);const l=hyp(vgX,vgY),a=l>0?(g0-vjW)/l:1e9;if(a>=2*VFR||!vsFill(a))return false;out=a;g0=vjW}}   // beyond the outer surface: only the narrow end of a cleft
+      if(ri<0||vrO[ri].ob)return false;vjBi=ri;vjBd=vrC[ri];vsGrad(o,X,Y,px);const l=hyp(vgX,vgY),a=l>0?(g0-vjW)/l:1e9;if(a>=2*VFR||!vsFill(a,VFR))return false;out=a;g0=vjW}}   // beyond the outer surface: only the narrow end of a cleft
   gOrg=o.nameAt?o.nameAt(X,Y):o.name;   // a long vessel changes its name along its course
   if(g0<0&&o.valves&&vsValve(x,y,px,o))return;
   if(g0<-9||(px>=13&&g0<0)){blood(x,y,px);return}
@@ -188,7 +219,7 @@ function vsTex(x,y,px,o,s,g0,art,el,cv,ti,med,wE){ // the wall at depth g0 (um),
   const iel=art?3.8*sstep(0.9,0.3,el):0;vsFar(g,o,art,el,cv,ti,med);const fE=vfE,fH=vfH;
   const e0=oE,h0=oH,r0=oR,lab=gLab;
   vsWall(x,y,px,o,s,g,g0,el,cv,ti,med,iel,wE);
-  if(o.xs){const L=o.sh.L*1000,ds=s<L-s?s:L-s;   // round a vessel cut across, the distance along the wall starts again somewhere: over a few um either side of that line the two ends of the pattern are blended, so no seam shows
+  if(o.xs||o.cf){const L=o.sh.L*1000,ds=s<L-s?s:L-s;   // round a vessel cut across, or one drawn from its lumen as it shows, the distance along the wall starts again somewhere: over a few um either side of that line the two ends of the pattern are blended, so no seam shows
     if(ds<14){const e1=oE-e0,h1=oH-h0,r1=oR-r0,l1=gLab;oE=e0;oH=h0;oR=r0;vsWall(x,y,px,o,s<L-s?s+L:s-L,g,g0,el,cv,ti,med,iel,wE);
       const k=0.5+0.5*ds/14;oE=e0+mix(oE-e0,e1,k);oH=h0+mix(oH-h0,h1,k);oR=r0+mix(oR-r0,r1,k);gLab=l1}}
   if(px>8){const k=det(px,8,13);oE=e0+mix(fE,oE-e0,k);oH=h0+mix(fH,oH-h0,k);oR=r0+(oR-r0)*k;if(k<0.5)gLab=lab}
