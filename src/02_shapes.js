@@ -17,9 +17,14 @@ function xform(P,cx,cy,rot,fx){const c=cos(rot),s=sin(rot);return P.map(p=>{cons
 function ellP(cx,cy,rx,ry,rot){const sg=mn(1.5,mx(0.25,mn(rx,ry)*0.04)),n=Math.max(24,Math.ceil(TAU*mx(rx,ry)/sg)),o=[],c=cos(rot||0),s=sin(rot||0);
   for(let i=0;i<n;i++){const a=i/n*TAU,x=rx*cos(a),y=ry*sin(a);o.push(cx+x*c-y*s,cy+x*s+y*c)}return o}
 // thick polyline with round caps; R = radius or array of radii along the control points
+// (R may also be a function of the share of the way along, 0 to 1. radS makes one from a list of radii: a curve through them with no corner at any of
+// them and level at both ends, so that the sides of the stroke bend smoothly and run into the end caps without an angle. It never overshoots.)
+function radS(A){const n=A.length,m=new Float64Array(n);
+  for(let k=1;k<n-1;k++){const a=A[k]-A[k-1],b=A[k+1]-A[k];m[k]=a*b<=0?0:Math.sign(a)*mn(abs(a+b)/2,3*mn(abs(a),abs(b)))}
+  return t=>{const u=c01(t)*(n-1),k=mn(n-2,floor(u)),f=u-k,f2=f*f,f3=f2*f;return (2*f3-3*f2+1)*A[k]+(f3-2*f2+f)*m[k]+(3*f2-2*f3)*A[k+1]+(f3-f2)*m[k+1]}}
 function strokeP(C,R,step,fine){
   const c=crSpline(C,false,step||1.2),n=c.length/2,L=[],Rt=[];
-  const rad=i=>{if(typeof R==='number')return R;const t=i/(n-1)*(R.length-1),k=Math.min(R.length-2,floor(t));return R[k]+(R[k+1]-R[k])*(t-k)};
+  const rad=i=>{if(typeof R==='number')return R;if(typeof R==='function')return R(i/(n-1));const t=i/(n-1)*(R.length-1),k=Math.min(R.length-2,floor(t));return R[k]+(R[k+1]-R[k])*(t-k)};
   let tx0=0,ty0=0,tx1=0,ty1=0;
   for(let i=0;i<n;i++){const a=Math.max(0,i-1),b=Math.min(n-1,i+1);let tx=c[b*2]-c[a*2],ty=c[b*2+1]-c[a*2+1];const l=hyp(tx,ty)||1;tx/=l;ty/=l;
     if(i===0){tx0=tx;ty0=ty}if(i===n-1){tx1=tx;ty1=ty}
