@@ -298,14 +298,20 @@ function mucEndocx(t,gm,px,x,y,tm){ // endocervix: clefts lined by tall mucinous
     oE+=mix(0.45,0.1,sstep(17,12,dl));oH+=0.05+0.06*sstep(17,12,dl)+mix(0.4,nucl(dl-20.5,f,2.6,2.4,1,0,px,2,0.3),det(px,1.5,5));return}
   gLab='Cervical stroma';fibro(x,y,px,0.62,523);
 }
-function brunner(x,y,px){ // mucous glands of the duodenal submucosa
-  if(px>=20){gLab='Brunner glands';oE+=0.2;oH+=0.25;return true}
+function brunner(x,y,px,_g,_t,k){ // mucous glands of the duodenal submucosa
+  // k(x, y): where the glands thin out along the duodenum, how much of the submucosa they fill (1 to 0). They thin by lobules: each acinus is kept
+  // or left out by a slowly varying field at its own centre, so none is cut. From far off the layer is the mix of the two, in that share.
+  if(px>=20){const f=k?brK(k(x,y)):1;if(f<=0)return false;gLab=f>0.5?'Brunner glands':'Submucosa';
+    if(f<1){const e0=oE,h0=oH;submucosa(x,y,px);oE=e0+(oE-e0)*(1-f);oH=h0+(oH-h0)*(1-f);gLab=f>0.5?'Brunner glands':'Submucosa'}
+    oE+=0.218*f;oH+=0.123*f;return true}   // (the layer from far off, glands and the tissue between them: measured)
   voroB(x,y,38,0.8,531);const th=atan2(vDy,vDx),sd=vI*5+vJ,r=vF,inr=cellInr(vI,vJ,38,0.8,531),ov=mx(0,r-inr),b=vB-0.6*ov*ov/inr,dx=vDx,dy=vDy;
   if(b<1.2)return false;
+  if(k){const kk=k(x-dx,y-dy);if(kk<1&&0.6*vnoise((x-dx)/420,(y-dy)/420,533)+0.4*vnoise((x-dx)/150,(y-dy)/150,534)>kk*1.1-0.05)return false}   // (a lobule, or part of one, left out)
   tubeDepth(tbO,x-dx,y-dy,tbFA);if(tdGm<tbTm+24||tdG>tbEnd-24)return false;   // an acinus belongs to the submucosa only if its own centre does
   gLab='Brunner glands';if(r<2.5){oE+=0.05;return true}
-  oE+=0.14*(1+0.5*(vnoise(x/2.2,y/2.2,532)-0.5));oH+=0.08+mix(0.2,ringN(th,r,b,2.6,7,1.3,3.2,px,1.9,0.2,sd),det(px,1.5,5));return true;
+  oE+=0.14*(1+0.5*(vnoise(x/2.2,y/2.2,532)-0.5));oH+=0.08+mix(0.09,ringN(th,r,b,2.6,7,1.3,3.2,px,1.9,0.2,sd),det(px,1.5,5));return true;
 }
+function brK(k){return k>=1?1:k<=0?0:sstep(0.18,0.82,k)}   // (the share of the layer the kept lobules fill, for a given k: measured)
 function turbinate(x,y,px,d,o){ // respiratory mucosa over a venous plexus and a thin bony core
   const gm=-d*1000;
   if(gm<300){if(px>=14){gLab='Respiratory mucosa';oH+=0.07;oE+=0.47;return}mucResp(sarc(o.sh,x/1000,y/1000)*1000,gm,px,x,y,300);return}
@@ -465,6 +471,61 @@ function breastWall(x,y,px,dS,a){
   if(npO){if(nipDuct(x,y,px,dep))return;if(nipple(x,y,px,dep,a))return}   // the lactiferous ducts, wherever they run; the nipple and the areola
   if(dep<1900){skin(x,y,px,dep,x/1000,y/1000,false,a.sh,1900);return}
   breast(x,y,px);
+}
+// ----- the peritoneal cavity -----
+// In a section the peritoneal cavity is a slit: two serous surfaces face each other across a gap of a few um, each a single layer of flattened
+// mesothelial cells on a thin layer of loose collagen. It runs between the folds of peritoneum that hold fat (the omenta and the mesenteries),
+// round each loop of bowel except where its mesentery reaches it, over the viscera that the peritoneum covers, and along the wall, which the
+// parietal peritoneum lines. Each region of the fat is an organ of its own drawn by periF, and all of them share the plane's slits (o.pc):
+//   cav: the whole region the fat can fill;
+//   sl: slits between two folds, each a course (mkCurve) whose ends lie inside an organ or the wall, with the box it can show in (bx, mm);
+//   os: the surfaces of organs that face the cavity: {sh: the organ's outline, T: mm from it to the organ's outer surface (or a function of
+//       X,Y), m(X,Y): how far open the slit beside it is, 0 to 1, bx};
+// and each region its own: o.pe(X,Y), how far open the slit along its edge with the wall is (none where the region is attached to the wall).
+// A slit closes, narrowing to nothing, where the fold it runs along becomes attached. Fat cells beside a slit end at its collagen.
+// From far off a slit is a line of its mean tone, its own width or half a pixel, whichever is wider, as the fissures of the lungs are.
+const PWG=12,PWM=2.5,PWC=10,PWB=PWG+PWM+PWC;   // um: half the gap, the mesothelium, the collagen under it; PWB: half the width of a slit
+const PWE=0.206,PWH=0.035;   // the slit from far off: the stain that gives the mean light of its gap, mesothelium and collagen (measured)
+// For each tile, the slits that can reach it: those whose distance from its centre (a lower bound, read off their grids, less the grids' error) is within
+// the tile's reach (R, as cull gives it) and a slit's own (as periF counts it, at the tile's pixel size). Organ surfaces whose depth varies (T a function) are kept.
+function periCull(o,cx,cy,R,px){
+  if(!(px>0)){o.pxC=-1;return}
+  const r=R+(mx(PWB,px*0.5)+px+2*PWB)/1000,P=o.pc,S=o.pcS,O=o.pcO,St=o.pcSt||(o.pcSt=[]),Ot=o.pcOt||(o.pcOt=[]);let n=0;
+  o.pxC=px;o.peT=o.pe&&-sdf(P.cav,cx,cy)-2*P.cav.h<=r?o.pe:null;
+  for(let i=0;i<S.length;i++){const c=S[i];if((curveAt(c,cx,cy)?abs(cvN):c.band)-2*c.h<=r)St[n++]=c}St.length=n;n=0;   // (beyond its grid a curve is further than its band)
+  for(let i=0;i<O.length;i++){const c=O[i];if(typeof c.T!=='number'||abs(sdf(c.sh,cx,cy)-c.T)-2*c.sh.h<=r)Ot[n++]=c}Ot.length=n;
+}
+function periF(x,y,px,d,o){
+  const X=x/1000,Y=y/1000,P=o.pc,dc=sdf(P.cav,X,Y);if(dc>0)return false;
+  const R=(px<16?PWB:mx(PWB,px*0.5))+px;   // how near a slit must be to show here, um
+  let best=R,f=0,m=1,k=0,s=0,kc=null;   // the nearest slit near enough: um from its middle, how far open, kind (0 between folds, 1 beside an organ, 2 along the wall), um along it
+  const T=px<=o.pxC;   // (the lists culled for this tile hold every slit that can reach it)
+  if(T?o.peT:o.pe){const q=-dc*1000;if(q<R+2*PWB){const w=o.pe(X,Y);if(w>0){const v=q-PWB*w,e=abs(v)-PWB*w;if(e<best){best=e;f=v;m=w;k=2}}}}
+  const S=T?o.pcSt:o.pcS;
+  for(let i=0;i<S.length;i++){const c=S[i];if((c.sex!==undefined&&c.sex!==gSex)||X<c.bx[0]||Y<c.bx[1]||X>c.bx[2]||Y>c.bx[3])continue;
+    if(!curveAt(c,X,Y)||cvS<=0||cvS>=c.L)continue;const v=cvN*1000,e=abs(v)-PWB;if(e<best){best=e;f=v;m=1;k=0;s=cvS*1000}}
+  const O=T?o.pcOt:o.pcO;
+  for(let i=0;i<O.length;i++){const c=O[i];if((c.sex!==undefined&&c.sex!==gSex)||X<c.bx[0]||Y<c.bx[1]||X>c.bx[2]||Y>c.bx[3])continue;
+    const q=(sdf(c.sh,X,Y)-(typeof c.T==='number'?c.T:c.T(X,Y)))*1000;if(q>R+2*PWB)continue;
+    const w=c.m(X,Y);if(w<=0)continue;const v=q-PWG*w,e=abs(v)-PWB*w;if(e<best){best=e;f=v;m=w;k=1;kc=c}}
+  if(best>=R){fatLob(x,y,px);return}
+  const a=abs(f),g=PWG*m,me=(PWG+PWM)*m,B=PWB*m,e0=oE,h0=oH;
+  if(px>=16){ // from far off: a line of the slit's mean tone over the fat
+    const c=line(f,mx(B,px*0.5*m),px);fatLob(x,y,px);if(c<=0)return;
+    oE=e0+mix(oE-e0,PWE,c);oH=h0+mix(oH-h0,PWH,c);if(c>0.5)gLab='Peritoneum';return}
+  if(k===2)s=sarc(P.cav,X,Y)*1000;else if(k===1)s=kc.sh.cs?sarc(kc.sh,X,Y)*1000:X*700+Y*700;   // (um along the slit, for its texture: wanted only from near)
+  const cg=line(f,g,px),c1=line(f,me,px),c2=line(f,B,px),cm=c1-cg,cc=c2-c1,cf=1-c2;
+  let fE=0,fH=0,lab='';
+  if(cf>0){fatLob(x,y,px,a-B);fE=oE-e0;fH=oH-h0;lab=gLab;oE=e0;oH=h0}
+  if(cm+cc>0){fibroL(s,mx(0,a-me),px,0.45);const cE=oE-e0,cH=oH-h0;oE=e0;oH=h0;fE=fE*cf+cE*(cm+cc);fH=fH*cf+cH*(cm+cc);
+    if(cm>0){let h=0.5;   // the mesothelium: flat cells, each with a flat nucleus along the surface (from far off, their mean)
+      const w=det(px,2,5);if(w>0){const sd=f<0?1:0,u=s/24+(sd?0.5:0),i=floor(u),du=(u-i-0.5)*24+5*(h2(i,sd+7*k,991)-0.5);
+        h=mix(h,0.06+nucl(du,a-(g+me)/2,4.2,0.85,1,0,px,1.9,0.2),w)}
+      fH+=h*cm}}
+  else{fE*=cf;fH*=cf}
+  oE=e0+fE;oH=h0+fH;
+  const top=mx(mx(cg,cm),mx(cc,cf));
+  gLab=top===cg?'Peritoneal cavity':top===cm?'Mesothelium':top===cc?(k===2&&f<0?'Parietal peritoneum':'Serosa'):lab;
 }
 function sagWall(x,y,px,dB){
   const X=x/1000,Y=y/1000;

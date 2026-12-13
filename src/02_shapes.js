@@ -118,3 +118,22 @@ function curvePt(c,s,n){
 }
 function rrectP(cx,cy,w,h,rot,r){const o=[],c=cos(rot),s=sin(rot),q=[[w/2-r,h/2-r,0],[-(w/2-r),h/2-r,PI/2],[-(w/2-r),-(h/2-r),PI],[w/2-r,-(h/2-r),1.5*PI]];
   for(const k of q)for(let j=0;j<=6;j++){const a=k[2]+j/6*PI/2,x=k[0]+r*cos(a),y=k[1]+r*sin(a);o.push(cx+x*c-y*s,cy+x*s+y*c)}return o}
+// An outline pushed in over part of its length, as a papilla raises the wall of a tube into its lumen: within W (mm along the outline) of its point
+// nearest (cx,cy), each point moves inwards by up to H in a smooth bell. The rest of the outline, and the grid it is measured on, stay exactly as they
+// were; sK (um) is the place beyond which distance along the new outline is to be counted less the length the bulge added (see o.sK in the tube).
+function bulge(sh,band,cx,cy,H,W){   // (W: one length, or [before, after] the point along the outline)
+  const Wa=W.length?W[0]:W,Wb=W.length?W[1]:W;
+  const P=sh.poly,n=P.length/2,C=sh.cum;let k=0,b=1e9;
+  for(let i=0;i<n;i++){const d=hyp(P[i*2]-cx,P[i*2+1]-cy);if(d<b){b=d;k=i}}
+  const s0=C[k],o=[],os=[];
+  for(let i=0;i<n;i++){const j=(i+1)%n,ax=P[i*2],ay=P[i*2+1],ex=P[j*2]-ax,ey=P[j*2+1]-ay,l=hyp(ex,ey);o.push(ax,ay);os.push(C[i]);
+    if(C[i]+l>s0-Wa-1.5&&C[i]<s0+Wb+1.5){const m=Math.ceil(l/0.1);for(let q=1;q<m;q++){o.push(ax+ex*q/m,ay+ey*q/m);os.push(C[i]+l*q/m)}}}
+  const m=o.length/2,q=o.slice();
+  for(let i=0;i<m;i++){const u=(os[i]-s0)/(os[i]<s0?Wa:Wb);if(abs(u)>=1)continue;
+    const a=(i+m-1)%m,c=(i+1)%m;let tx=o[c*2]-o[a*2],ty=o[c*2+1]-o[a*2+1];const l=hyp(tx,ty)||1;tx/=l;ty/=l;
+    let nx=-ty,ny=tx;if(sdf(sh,o[i*2]+nx*0.2,o[i*2+1]+ny*0.2)>0){nx=-nx;ny=-ny}
+    const h=H*(1-u*u)*(1-u*u);q[i*2]+=nx*h;q[i*2+1]+=ny*h}
+  const out=mkShape(q,band,sh.h,true,[sh.x0,sh.y0]);let e=0;
+  for(let i=0;i<m;i++)if(os[i]>=s0+Wb){const L=out.cum[i];e=[L*1000,(L-os[i])*1000];break}
+  return {sh:out,sK:e};
+}
