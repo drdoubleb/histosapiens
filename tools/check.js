@@ -1,5 +1,5 @@
 // The checks to run before opening a pull request, in one command, with a summary at the end.
-//   node tools/check.js           build --check, fuzz, scan, tour stops, comparison with the reference build, the page without workers, page size
+//   node tools/check.js           build --check, fuzz, tile test, scan, tour stops, comparison with the reference build, the page without workers, page size
 //   node tools/check.js --full    also the zoom-level audit of every plane against the reference, and set-up time
 //   node tools/check.js --quick   only build --check, fuzz and tour stops (half a minute): for use while working
 // Run `node tools/ref.js` first (after fetching main) so there is a reference build to compare with; without one those steps are skipped.
@@ -20,6 +20,8 @@ async function pool(jobs,n){const q=jobs.slice();await Promise.all(Array.from({l
   }
   const ref=hasRef(),jobs=[];
   jobs.push(async()=>{const r=await run('fuzz',[tool('fuzz.js')]),m=r.out.match(/samples (\d+) bad (\d+)/);row('fuzz',m?m[1]+' samples, '+m[2]+' bad':'did not finish',r.code===0&&!!m)});
+  if(!quick)jobs.push(async()=>{const r=await run('tile test',[tool('tiles.js')]),m=r.out.match(/tiles: tiles (\d+) samples (\d+) mismatches (\d+) \| repeated samples (\d+) not repeatable (\d+)/);
+    row('tiles',m?m[1]+' tiles, '+m[3]+' pixels that depend on their tile; '+m[4]+' repeated samples, '+m[5]+' not repeatable':'did not finish',r.code===0&&!!m)});
   if(!quick)jobs.push(async()=>{const r=await run('scan',[tool('scan.js')]),m=r.out.match(/scan: tiles (\d+) bad (\d+)/);row('scan',m?m[1]+' tiles, '+m[2]+' bad':'did not finish',r.code===0&&!!m)});
   jobs.push(async()=>{const count=o=>[(o.match(/<<</g)||[]).length,(o.match(/FIND FAILED/g)||[]).length],r=await run('tour stops',[tool('stops.js')]),[fl,ff]=count(r.out);
     let t=stops().length+' stops, '+fl+' flagged as mostly empty, '+ff+' not found';
@@ -41,6 +43,6 @@ async function pool(jobs,n){const q=jobs.slice();await Promise.all(Array.from({l
     if(s)row('tour length',n+' stops; README says '+s[1],+s[1]===n)
   }
   summary()})();
-function summary(){const ORDER=['build','fuzz','scan','tour stops','diff','noworker','lod','set-up','reference','page','tour length'],at=r=>ORDER.findIndex(k=>r[0].startsWith(k));
+function summary(){const ORDER=['build','fuzz','tiles','scan','tour stops','diff','noworker','lod','set-up','reference','page','tour length'],at=r=>ORDER.findIndex(k=>r[0].startsWith(k));
   rows.sort((a,b)=>at(a)-at(b)||(a[0]<b[0]?-1:1));console.log('\n=== summary');const w=Math.max(...rows.map(r=>r[0].length));
   for(const r of rows)console.log('  '+r[0].padEnd(w+2)+r[1]+(r[2]?'   '+r[2]:''));console.log(failed?'\ncheck: FAILED':'\ncheck: passed');process.exit(failed?1:0)}

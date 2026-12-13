@@ -26,8 +26,9 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | --- | --- |
 | `check.js` | Runs the checks below and prints a summary. Ends `check: passed` or `check: FAILED`. `--quick`: build check, fuzz, tour stops. `--full`: adds the zoom-level audit and set-up time. |
 | `ref.js [git-ref]` | Builds a reference engine from a commit (default `main`) into `build/ref/`. |
-| `node build.js --check` | Not in this folder, but the first check: the optimised engine must render exactly what the plain source does. |
+| `node build.js --check` | Not in this folder, but the first check: the built engine (typed slots, comments stripped) must render exactly what the plain source does. |
 | `fuzz.js [n]` | Random samples around every tour stop at random magnifications. Every sample must have a colour. Catches NaN, exceptions and endless loops. |
+| `tiles.js` | Renders random tiles and compares their pixels with single samples at the same points; then samples points twice with another in between. A pixel must not depend on the tile it is drawn in, or on what was sampled before it. |
 | `scan.js [pattern]` | Small tiles over the places in `regions.js` at many pixel sizes, chosen on both sides of the sizes where tissues change detail. Every tile must be whole; every sample must have a colour, an organ and a part name. `--list` shows the groups. |
 | `regions.js` | The places `scan.js` visits. Add a group when you add a tissue: a point on each part and each border. |
 | `stops.js` | Where each tour stop lands and how much of its view is empty. A stop marked `<<<` is centred on lumen or mostly empty: some are meant to be (a ventricle, an airway); compare the count with the reference. `FIND FAILED` means a stop's named structure was not found, and is an error. |

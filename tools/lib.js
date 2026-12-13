@@ -8,7 +8,7 @@ const BUILD=process.env.BUILD?path.resolve(process.env.BUILD):path.join(ROOT,'bu
 const REF=process.env.REF?path.resolve(process.env.REF):path.join(ROOT,'build','ref','build');
 
 // A fresh engine from a build directory. Each call gives an independent engine, so two builds (or two sexes) can be held side by side.
-function engine(dir,plane,sex){const f=path.join(dir||BUILD,'engine.js');
+function engine(dir,plane,sex){const f=path.resolve(dir||BUILD,'engine.js');
   if(!fs.existsSync(f)){console.error('no engine at '+f+(dir===REF?' : run `node tools/ref.js` first':' : run `node build.js` first'));process.exit(2)}
   const E=require(f)();E.setSex(sex|0);E.setPlane(plane|0);return E}
 const hasRef=()=>fs.existsSync(path.join(REF,'engine.js'));
@@ -20,6 +20,12 @@ const PLANES=['coronal','sagittal','transverse'];
 // The tour stops, as written in viewer.html.
 function stops(){const s=fs.readFileSync(path.join(ROOT,'viewer.html'),'utf8'),m=s.match(/STOPS=\[([\s\S]*?)\n\];/);
   return (new Function('return ['+m[1]+']'))()}
+
+// The places the random tests visit: every tour stop, and a few more. [x_mm, y_mm, width_um, plane, sex, name]
+function places(){const P=stops().filter(s=>!s.home&&s.w).map(s=>[s.x,s.y,s.w,s.pl|0,s.sex|0,s.t]);
+  P.push([152,396.5,6000,0,0,'lymph node'],[58,922,6000,0,0,'inguinal node'],[-104,431,30000,1,0,'breast'],[11.5,958,20000,0,1,'testis'],[12,938.6,6000,0,1,'epididymis'],
+    [-34.7,300,8000,1,0,'trachea'],[-60,690,20000,0,0,'adrenal'],[130,628,30000,0,0,'spleen'],[-100,730,60000,0,0,'kidney'],[36,120,40000,0,0,'cerebellum'],[20,700,30000,0,0,'pancreas'],[168,1060,12000,0,0,'body wall']);
+  return P}
 
 // Seeded random numbers in [0,1): the same seed gives the same run on every machine.
 function rng(seed){let a=seed|0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -52,4 +58,4 @@ async function browser(){let pw;try{pw=require('playwright')}catch(e){console.er
   const exe=process.env.CHROME||(fs.existsSync('/usr/bin/google-chrome')?'/usr/bin/google-chrome':undefined);
   return pw.chromium.launch({executablePath:exe,args:['--no-sandbox']})}
 
-module.exports={ROOT,BUILD,REF,engine,hasRef,BOX,PLANES,stops,rng,png,raster,writePng,fitHE,fitHEY,PAGE,browser};
+module.exports={ROOT,BUILD,REF,engine,hasRef,BOX,PLANES,stops,places,rng,png,raster,writePng,fitHE,fitHEY,PAGE,browser};
