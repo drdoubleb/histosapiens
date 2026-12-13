@@ -138,6 +138,11 @@ function rbcM(x,y,px,seed,occ){return rbcU(x,y,px,seed,occ,3.45,0.8,false,0,0,0,
 function rbcOn(x,y,px,b,nx,ny,w,seed,occ,rad){return rbcU(x,y,px,seed,occ,rad||3.3,0.95,true,b,nx,ny,w)}
 // ----- keeping cells whole at the edge of a tissue -----
 // A boundary drawn per pixel slices through whatever cell lies on it. These helpers decide per cell instead, by where its own centre is.
+// A gate for a texture laid out in layer coordinates (s along, g depth) that gives way to another along a line: while cgOn, a nucleus (or bundle,
+// or small vessel) is drawn only if its own centre lies on this texture's side, where cgR - cgA*ds - cgB*dg >= 0, (ds, dg) being how far the
+// point lies from that centre in the texture's coordinates (vDx, vDy as the cell gives them): cgR is how far the point itself lies inside the
+// texture's side, and cgA, cgB how that changes along s and g. The texture across the line is drawn the same way, with its own gate.
+let cgOn=0,cgR=0,cgA=0,cgB=0;
 let fcX=0,fcY=0,fcPX=NaN,fcPY=NaN,fcS=0,fcB=0,fcF=0,fcDx=0,fcDy=0,fcI=0,fcJ=0,fcD=0;
 // The fat cell at (x,y): its centre (fcX,fcY) and the pixel's place in it. fcD: um inside the cell's outline, which is its patch of the tessellation
 // with the corners rounded; below zero in the space the corners leave where three cells meet. (soft: how far the rounding reaches, um. 5 where fat

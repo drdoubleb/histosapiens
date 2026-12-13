@@ -87,7 +87,7 @@ function smusL(u,v,px,lam){ // smooth muscle, cells running along u. lam: spacin
   let E=0.78,H=0.055;
   if(px<12){const d=det(px,3,12);E+=0.26*(vnoise(u/60,v/4.5,51)-0.5)*d;
     if(px<5){voro(u/7,v,7.5,0.9,52);const w=det(px,2,5);let h=0;
-      if(h2(vI,vJ,53)<0.55){const vs=v-vDy;if(!lam||abs(vs/lam-floor(vs/lam)-0.5)*lam>3)h=nucl(vDx*7,vDy,8.5,1.45,1,0,px,1.75,0.3)}
+      if(h2(vI,vJ,53)<0.55&&(!cgOn||cgR>=cgA*vDx*7+cgB*vDy)){const vs=v-vDy;if(!lam||abs(vs/lam-floor(vs/lam)-0.5)*lam>3)h=nucl(vDx*7,vDy,8.5,1.45,1,0,px,1.75,0.3)}
       H=mix(H,h,w)}}
   oE+=E;oH+=H;
 }
@@ -579,7 +579,7 @@ function fibroL(s,g,px,amt){ // collagen that runs parallel to a surface, in lay
     const n=0.6*vnoise(p/5,wv,905)+0.4*vnoise(p/3.1+17.3,9.1-wv,906);
     E*=1+d*((n-0.5)*0.62+(vnoise(s/11,g/11,908)-0.5)*0.25);if(n<0.24)E*=1-d*0.55*sstep(0.24,0.14,n);
     if(px<5){voro(s,g,36,0.9,913);const w=det(px,2,5);
-      if(h2(vI,vJ,914)<0.45){let h=0;if(vF<8.5){const dx=vDx,dy=vDy,ss=s-dx,gs=g-dy,sl=(fibLp(ss+3,gs)-fibLp(ss-3,gs))/6,l=hyp(1,sl);h=nucl(dx,dy,6.5,1.25,1/l,-sl/l,px,1.9,0.15)}H=mix(H,h,w)}else H*=1-w}
+      if(h2(vI,vJ,914)<0.45){let h=0;if(vF<8.5&&(!cgOn||cgR>=cgA*vDx+cgB*vDy)){const dx=vDx,dy=vDy,ss=s-dx,gs=g-dy,sl=(fibLp(ss+3,gs)-fibLp(ss-3,gs))/6,l=hyp(1,sl);h=nucl(dx,dy,6.5,1.25,1/l,-sl/l,px,1.9,0.15)}H=mix(H,h,w)}else H*=1-w}
   }
   oE+=E;oH+=H;
 }
