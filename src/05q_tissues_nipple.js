@@ -53,8 +53,11 @@ function nipDuctD(x,y,k){const o=(k|0)*6,C=NDC;let d=C[o+2];
   return d}
 function nipDuctD0(x,y){const g=npO.g;if(x<g.x0||y<g.y0||x>=g.x1||y>=g.y1)return 1e9;
   const c=floor((y-g.y0)/g.h)*g.nx+floor((x-g.x0)/g.h),S=g.S,sg=g.seg;let best=1e9;
-  for(let k=g.off[c],e=g.off[c+1];k<e;k++){const q=sg[k]*9,ax=S[q],ay=S[q+1],ex=S[q+2]-ax,ey=S[q+3]-ay,t=c01(((x-ax)*ex+(y-ay)*ey)/(ex*ex+ey*ey)),r=S[q+6]+(S[q+7]-S[q+6])*t,d=hyp(x-ax-t*ex,y-ay-t*ey)-r;
-    if(d<best){best=d;npA=S[q+4]+t*S[q+5];npI=S[q+8];npR=r}}
+  for(let k=g.off[c],e=g.off[c+1];k<e;k++){const q=sg[k]*9,ax=S[q],ay=S[q+1],ex=S[q+2]-ax,ey=S[q+3]-ay,u=((x-ax)*ex+(y-ay)*ey)/(ex*ex+ey*ey),t=c01(u),r=S[q+6]+(S[q+7]-S[q+6])*t,d=hyp(x-ax-t*ex,y-ay-t*ey)-r;
+    if(d<best){best=d;npA=S[q+4]+t*S[q+5];npI=S[q+8];npR=r;
+      // Past the far end of a duct, where it closes in a rounded end as a duct does that leaves the plane: the distance along it runs on round
+      // the end, the same from either side up to its tip, so the lining turns the end cell by cell instead of being drawn out along it.
+      if(u>1&&npA>npO.ducts[npI].L-1){const p=d+r;npA+=p*Math.asin(mn(1,(u-1)*hyp(ex,ey)/p))}}}
   return best}
 // keratinised squamous epithelium, layer for layer as the epidermis is drawn: t um along it, d um below its surface, J where it ends, kr its keratin
 function epiK(t,d,px,x,y,J,kr){

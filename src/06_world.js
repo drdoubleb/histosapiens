@@ -35,6 +35,43 @@ function reshape(o,f){const sh=o.sh,P=sh.poly.slice(),n=P.length/2,nc=(n-22)/2,m
 // Given h, it is measured on a grid that fine instead (a small outline's own grid can be much finer than a copy needs, and the cost goes with
 // the band over the grid, squared).
 const widen=(sh,band,arc,h)=>mkShape(sh.poly,band,h||sh.h,arc,[sh.x0,sh.y0]);
+// The lumen of a vessel that shows where other things lie in front of it: its own (the union of the outlines P, with a fillet of k mm where two
+// of them meet) less each of those (C: see o.cf in the vessel; bx: only inside this box, mm) with room for the vessel's own wall (w, um) against it, and
+// with every corner that leaves rounded to the radius r (mm). So the vessel keeps a whole wall where it passes behind something, and its lumen
+// closes there round a curve, as a vessel's does where it leaves the plane. The answer is a list of closed outlines, each a shape like any
+// other: the wall is then drawn from it as any vessel's is, by true distance from the lumen and distance along it, so its layers keep their
+// thickness round every corner and its pattern runs on round the end.
+// (w and r may be functions of the place, X, Y in mm: r should change only along the vessel, not across it. bx: only inside this box. h: the
+// grid the work is done on, mm; band, hf: the band and the grid of the shapes returned.)
+//   Three outlines are followed in turn (see contour): the lumen that shows, with its corners; that lumen drawn in by r, which loses the corners
+// and whatever is narrower than 2r; and the points within r of that, which is the rounded lumen. The first is looked for along rows of the
+// grid a little less than 2r apart, over the box of each of P (what lies between two rows will not outlast the drawing in). For the other two,
+// distance from the outline before is measured as mkShape measures it, on the same grid, and each is looked for r to the proper side of the
+// points of the outline before. An island in the lumen, where something small lies wholly in front of the vessel, is left out: the lumen runs
+// on behind it, as the vessels of the chest do behind one another.
+function shown(P,k,C,w,r,bx,h,band,hf){
+  const wf=typeof w==='function'?w:()=>w,rf=typeof r==='function'?r:()=>r,nc=C.length,np=P.length;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,rm=0,rn=1e9;
+  for(const s of P){x0=mn(x0,s.bx0);y0=mn(y0,s.by0);x1=mx(x1,s.bx1);y1=mx(y1,s.by1)}
+  if(bx){x0=mx(x0,bx[0]);y0=mx(y0,bx[1]);x1=mn(x1,bx[2]);y1=mn(y1,bx[3])}
+  x0-=3*h;y0-=3*h;const nx=Math.ceil((x1-x0)/h)+4,ny=Math.ceil((y1-y0)/h)+4;
+  for(let j=0;j<=8;j++)for(let i=0;i<=8;i++){const R=rf(x0+(x1-x0)*i/8,y0+(y1-y0)*j/8);rm=mx(rm,R);rn=mn(rn,R)}   // (the greatest and least rounding, near enough: r changes slowly)
+  for(const c of C){const t=2.6+c.w/1000,f=(g,m)=>g(...c.P.map(m));c.q=[f(Math.min,s=>s.bx0)-t,f(Math.min,s=>s.by0)-t,f(Math.max,s=>s.bx1)+t,f(Math.max,s=>s.by1)+t];if(c.bx){c.q[0]=mx(c.q[0],c.bx[0]);c.q[1]=mx(c.q[1],c.bx[1]);c.q[2]=mn(c.q[2],c.bx[2]);c.q[3]=mn(c.q[3],c.bx[3])}}   // (c.q: the box outside which a cover is too far off to count, taking the wall as at most 2.5 mm)
+  const bd=rm+4*h,
+    at=(g,seed)=>contour(g,nx,ny,x0,y0,h,seed).filter(p=>{let a=0;for(let i=0,n=p.length;i<n;i+=2)a+=p[i]*p[(i+3)%n]-p[(i+2)%n]*p[i+1];return a>h*h}).map(p=>thin(p,0.0007)),   // (not the islands, which run the other way round, nor specks)
+    // the field round some outlines: the distance from the nearest, negative inside one, less sg times r; and the squares to look for its zero line in
+    near=(L,sg)=>{const S=L.map(p=>mkShape(p,bd,h,false,[x0,y0])),O=S.map(s=>[Math.round((s.x0-x0)/h),Math.round((s.y0-y0)/h)]);
+      return [k=>{const i=k%nx,j=(k-i)/nx;let v=bd;for(let u=0;u<S.length;u++){const s=S[u],a=i-O[u][0],b=j-O[u][1];if(a>=0&&b>=0&&a<s.nx&&b<s.ny){const d=s.d[b*s.nx+a];if(d<v)v=d}}return v-sg*rf(x0+i*h,y0+j*h)},
+        (val,st)=>{for(const p of L)for(let i=0,n=p.length;i<n;i+=2){const ax=p[i],ay=p[i+1],ex=p[(i+2)%n]-ax,ey=p[(i+3)%n]-ay,l=hyp(ex,ey)||1,m=Math.ceil(l/h);
+          for(let u=0;u<m;u++){const X=ax+ex*u/m,Y=ay+ey*u/m,q=-sg*rf(X,Y)/l,gi=floor((X-ey*q-x0)/h),gj=floor((Y+ex*q-y0)/h);   // (an outline runs with its inside on its left)
+            for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(gi+a>=0&&gj+b>=0&&gi+a<nx-1&&gj+b<ny-1)st.push((gj+b)*nx+gi+a)}}}]};
+  const L=at(n=>{const X=x0+n%nx*h,Y=y0+floor(n/nx)*h;let v=sdf(P[0],X,Y);
+    for(let i=1;i<np;i++)v=sMin(v,sdf(P[i],X,Y),k);
+    if(bx)v=mx(v,mx(mx(bx[0]-X,X-bx[2]),mx(bx[1]-Y,Y-bx[3])));
+    if(v<0){const ww=wf(X,Y)/1000;for(let i=0;i<nc;i++){const c=C[i],b=c.q;if(X<b[0]||Y<b[1]||X>b[2]||Y>b[3])continue;const q=ww+(c.wf?c.wf(X,Y):c.w)/1000-cvD(c,X,Y);if(q>v)v=q}}
+    return v},(val,st)=>{const dj=mx(1,floor(1.7*rn/h)),di=mx(1,floor(1.5*rn/h));   // (what outlasts the drawing in holds a disc of radius r: a row finds it, and so does every di-th point of that row)
+      for(const s of P){const i0=mx(0,floor((s.bx0-x0)/h)-1),i1=mn(nx-2,Math.ceil((s.bx1-x0)/h)+1),j1=mn(ny-2,Math.ceil((s.by1-y0)/h));
+        for(let j=dj*Math.ceil(mx(1,(s.by0-y0)/h)/dj);j<=j1;j+=dj)for(let i=i0;i<i1;i+=di)if(val(j*nx+i)<0!==val(j*nx+mn(i1,i+di))<0)for(let u=i;u<i+di&&u<i1;u++)st.push(j*nx+u)}});
+  return at(...near(at(...near(L,-1)),1)).map(p=>mkShape(p,band,hf,true))}
 const bump=(y,c,h)=>{const u=(y-c)/h;return u>-1&&u<1?(1-u*u)*(1-u*u):0};   // a smooth rise and fall, 1 at c, 0 beyond h either side
 function add(name,sh,ext,fn,extra){const o=Object.assign({name,sh,ext,fn},extra||{});ORG.push(o);return o}
 // Tube organs take the seed of their patterns from their place in the list, so an organ added later in the project is passed through NEW(),
@@ -75,6 +112,18 @@ function buildCoronal(){
   const both=f=>{f(1);f(-1)};
   const V=(n,pts,R,w,art,ex,fine)=>NEW(add(n,ST(pts,R,4,true,fine),w/1000,vessel,Object.assign({w,art},ex||{})));   // a vessel added in a later pass (fine: round ends of as many pieces as the width needs; see strokeP)
   const sgn=(pts,s)=>s<0?flipX(pts):pts;
+  // A vessel drawn from its lumen as it shows where other things lie in front of it (shown, above; lumen, o.cf and o.tr in the vessel). V: the
+  // outlines that are together its course (k: the fillet where two of them meet, mm), the first giving its name and wall. Each stands in the list
+  // as an organ that draws the pieces of that lumen which lie near it (org: those organs, sharing o.lm; the lumen is worked out when a point near
+  // the vessel is first asked for, not when the plane is built). C: what lies in front; r: the rounding of the lumen where it closes against one
+  // of them, mm; h, hf: the grid the lumen is worked out on, and the grid of each piece; ex: the rest of what a piece is, with tr if the vessel
+  // divides; bx: only inside this box. (cv: the vessel as something that lies in front of another.)
+  const lum=(V,k,C,r,h,hf,ex,bx)=>{const v=V[0],T=ex&&ex.tr,e=(v.w+2*VFC)/1000,P=V.map(o=>o.sh),bad=C.find(c=>c.P.some(s=>s.band<(v.w+c.w)/1000+(c.k||0)+0.2)),
+      w=T?(X,Y)=>{const ux=X-T[0],uy=Y-T[1],dw=(hyp(ux,uy)-T[2])*1000;return uy<0&&dw>0?mix(T[4],v.w,sstep(T[3],0,dw)):v.w}:v.w,
+      lm={pc:null,mk:()=>shown(P,k,C,w,r,bx,h,v.w/1000+0.6,hf).map(sh=>Object.assign({name:v.name,sh,ext:e,w:v.w,art:v.art,x0:sh.bx0-e,y0:sh.by0-e,x1:sh.bx1+e,y1:sh.by1+e,
+        cf:C.filter(c=>c.q[0]<sh.bx1+1&&c.q[2]>sh.bx0-1&&c.q[1]<sh.by1+1&&c.q[3]>sh.by0-1)},ex))};
+    if(bad)throw new Error(v.name+': something in front of it is measured only to '+Math.min(...bad.P.map(s=>s.band))+' mm from its outline, less than the two walls and its fillet. Give that shape a wider band.');
+    return {org:V.map(o=>({name:v.name,sh:o.sh,ext:e+k/4,fn:lumen,lm,yB:bx&&bx[3]})),cv:{P,k,w:v.w,wf:T&&w,lm}}};   // (ext: a fillet carries the lumen up to k/4 beyond the outlines)
   const mb=(o,bx,own,r)=>Object.assign(Object.create(o),{bx,own,r});   // a tube whose wall is shared with another only inside the box bx (mm); own, r: see `mrg` in the tube
   const me=(o,bx,ee)=>Object.assign(mb(o,bx,false,0),{ee});   // the same, for two tubes that meet end to end (ee: where, and the direction of the bowel there; see J.ee in the tube)
   // A tube that leaves the plane of section at its far end: its folds die away over the last few mm, where the narrowing lumen would crowd them (pts: its course, as stroked; p: its measures)
@@ -324,19 +373,26 @@ function buildCoronal(){
   // which run into the liver with the ducts. The common hepatic artery leaves the coeliac trunk in front of the aorta and runs to the right above the
   // pancreas; the hepatic artery proper goes up to the porta on the left of the bile duct, in front of the portal vein, and divides there too.
   // Ducts lie in front of arteries, arteries in front of the portal vein, and all of them in front of the inferior vena cava: each keeps a whole
-  // wall where it passes behind another (o.over).
+  // wall where it passes behind another, its lumen closing there round a curve (lum, below).
   const haN=(X,Y)=>X>3?'Coeliac trunk':Y>683?'Common hepatic artery':'Hepatic artery proper';
-  const haP=V('Hepatic artery',[[8,690],[1,688.5],[-6,687],[-11,684],[-14.6,676],[-16.7,665],[-18.6,653],[-20,642],[-20.9,633],[-21,627]],[3,2.1,2,1.9,1.85,1.8,1.75,1.7,1.65,1.6],550,true,{nameAt:haN}),
-    haR=V('Right hepatic artery',[[-21,627],[-25.5,622.6],[-31,619],[-37,615.6],[-44,612.2],[-52,609.8]],[1.5,1.45,1.4,1.35,1.25,1.1],450,true),
-    haL=V('Left hepatic artery',[[-21,627],[-17,622.2],[-12,617.3],[-6,612.7],[0.5,609]],[1.45,1.4,1.35,1.25,1],450,true);
-  const pvT=V('Portal vein',[[-4,705],[-9,696],[-14,686],[-18.5,675],[-22,663],[-24.5,651],[-26.2,640],[-27.3,631.5]],[5.6,5.8,6,6.1,6.1,6,5.9,5.6],600,false),
-    pvR=V('Right portal vein',[[-27.3,631.5],[-31,626],[-37,620.4],[-44.5,616],[-53,613.4],[-62,612.5]],[4.5,4.4,4.2,3.9,3.4,2.7],400,false),
-    pvL=V('Left portal vein',[[-27.3,631.5],[-23.5,624.5],[-17.5,617],[-10.5,610.3],[-2.5,604.5]],[3.9,3.8,3.6,3.2,2.5],400,false);
-  haP.join=[haR.sh,haL.sh];haR.join=haL.join=[haP.sh];pvT.join=[pvR.sh,pvL.sh];pvR.join=pvL.join=[pvT.sh];
-  const cv=(o,w,bx)=>({sh:o.sh,w,bx}),dB=[-34,655,0,698],dC=[-50,600,0,700];   // (cv: something in front, and how far its outer surface stands from its outline, um)
-  const dct=[cv(cbd,800,dC),cv(lhd,800,dC),cv(cyd,700,dC)],aC=[cv(haP,550),cv(haR,450),cv(haL,450)];
-  for(const a of [haP,haR,haL])a.over=dct.concat([cv(duo,2050,dB),cv(pan,0)]);
-  for(const v of [pvT,pvR,pvL])v.over=dct.concat(aC,[cv(duo,2050,dB),cv(pan,0)]);
+  const cs=(name,pts,R,w,art)=>({name,sh:mkShape(strokeP(pts,R),art?3.6:5,art?0.25:0.4),w,art});   // (a course: an outline that is not itself drawn, measured only as far as what lies behind it needs: its wall, the other's, and the fillet between its branches)
+  const haP=cs('Hepatic artery',[[8,690],[1,688.5],[-6,687],[-11,684],[-14.6,676],[-16.7,665],[-18.6,653],[-20,642],[-20.9,633],[-21,627]],[3,2.1,2,1.9,1.85,1.8,1.75,1.7,1.65,1.6],550,true),
+    haR=cs('Right hepatic artery',[[-21,627],[-25.5,622.6],[-31,619],[-37,615.6],[-44,612.2],[-52,609.8]],[1.5,1.45,1.4,1.35,1.25,1.1],450,true),
+    haL=cs('Left hepatic artery',[[-21,627],[-17,622.2],[-12,617.3],[-6,612.7],[0.5,609]],[1.45,1.4,1.35,1.25,1],450,true);
+  const pvT=cs('Portal vein',[[-4,705],[-9,696],[-14,686],[-18.5,675],[-22,663],[-24.5,651],[-26.2,640],[-27.3,631.5]],[5.6,5.8,6,6.1,6.1,6,5.9,5.6],600,false),
+    pvR=cs('Right portal vein',[[-27.3,631.5],[-31,626],[-37,620.4],[-44.5,616],[-53,613.4],[-62,612.5]],[4.5,4.4,4.2,3.9,3.4,2.7],400,false),
+    pvL=cs('Left portal vein',[[-27.3,631.5],[-23.5,624.5],[-17.5,617],[-10.5,610.3],[-2.5,604.5]],[3.9,3.8,3.6,3.2,2.5],400,false);
+  // Each of these is drawn from its lumen as it shows (lum, and shown): the outlines above only say where the vessel runs. Trunk and branches are
+  // one lumen and one wall, which eases from the trunk's to the branches' beyond the fork (o.tr in the vessel); where the vessel passes behind a
+  // duct, an artery, the duodenum or the pancreas its lumen closes round a curve, with a whole wall (r: the rounding, mm, less in the narrow
+  // branches than in the trunk).
+  const cv=(o,w,bx)=>({P:[o.sh],w,bx}),dB=[-34,655,0,698],dC=[-50,600,0,700];   // (cv: something in front, and how far its outer surface stands from its outline, um)
+  const dct=[cv(cbd,800,dC),cv(lhd,800,dC),cv(cyd,700,dC)],
+    haT=lum([haP,haR,haL],1.2,dct.concat([cv(duo,2050,dB),cv(pan,0)]),(X,Y)=>mn(mix(0.95,1.55,sstep(627,637,Y)),mix(1.55,0.9,sstep(-6,-1,X))),0.2,0.2,   // (less again along the upper border of the pancreas, which hides the lower half of the artery)
+      {tr:[-21,627,2.6,2500,450,0],nameAt:(X,Y)=>Y<627?X<-21?'Right hepatic artery':'Left hepatic artery':haN(X,Y)}),
+    pvS=lum([pvT,pvR,pvL],2.4,dct.concat([haT.cv,cv(duo,2050,dB),cv(pan,0)]),(X,Y)=>mix(2.4,3,sstep(631,646,Y)),0.3,0.3,
+      {tr:[-27.3,631.5,6.6,3000,400,0],nameAt:(X,Y)=>Y<631.5?X<-27.3?'Right portal vein':'Left portal vein':'Portal vein'});
+  for(const o of haT.org.concat(pvS.org))ORG.push(NEW(o));
   // at the porta the hepatic ducts and vessels go into the liver wrapped in a sheath of connective tissue, which the hepatocytes end against
   add('Liver',S.liver,0,liver,{sheath:(x,y)=>{const X=x/1000,Y=y/1000;if(Y>637||Y<598||X<-68||X>4)return 1e9;
     const q=mn(mn(sdf(cbd.sh,X,Y),sdf(lhd.sh,X,Y))*1000-1500,mn(mn(sdf(pvR.sh,X,Y),sdf(pvL.sh,X,Y)),sdf(pvT.sh,X,Y))*1000-1100,mn(sdf(haR.sh,X,Y),sdf(haL.sh,X,Y))*1000-1000);
@@ -395,7 +451,7 @@ function buildCoronal(){
   ORG.splice(ORG.indexOf(lra),1);ORG.splice(ORG.indexOf(ivc)+1,0,lra);
   jn(ao,lra,[6,744,28,764],1600,3500,7.5);jn(ao,rra,[-12,742,9,762],1600,3500,7.5);jn(ivc,lrv,[-18,734,4,754],1600,3000,6);jn(ivc,rrv,[-34,748,-8,768],1600,3000,6);
   // The aorta and the vena cava keep a whole wall where an organ or vessel lies in front of them (see o.over in the vessel).
-  {const cA=o=>({sh:o.sh,w:o.fn===tube?o.tm+o.tsm+o.tmp+o.tad:o.fn===vessel?o.w:0,sex:o.sex,ob:o.ob,ext:o.ext,vs:o.fn===vessel?1:0}),   // (ob: a tube that leaves the plane, whose wall is not where its outline says: see obSet; vs: a vessel)
+  {const cA=o=>({sh:o.sh,P:[o.sh],w:o.fn===tube?o.tm+o.tsm+o.tmp+o.tad:o.fn===vessel?o.w:0,sex:o.sex,ob:o.ob,ext:o.ext,vs:o.fn===vessel?1:0}),   // (ob: a tube that leaves the plane, whose wall is not where its outline says: see obSet; vs: a vessel)
     bb=o=>[o.sh.x0,o.sh.y0,o.sh.x0+o.sh.nx*o.sh.h,o.sh.y0+o.sh.ny*o.sh.h],
      hit=(a,b)=>{const p=bb(a),q=bb(b);return p[0]<q[2]&&q[0]<p[2]&&p[1]<q[3]&&q[1]<p[3]},si=ORG.filter(o=>o.name==='Small intestine'),liv=ORG.find(o=>o.fn===liver);
    // Round the renal vessels, what lies in front of a vessel is a cover with rounded corners whose wall's pattern runs along it (cK: see c.k and
@@ -406,14 +462,19 @@ function buildCoronal(){
    const cK=(o,k,bx)=>Object.assign(cA(o),{k,sa:1},bx?{bx}:{},o.sh.band<(cA(o).w+1900+k)/1000?{sh:widen(o.sh,(cA(o).w+1900+k)/1000+0.3,true,mx(o.sh.h,0.2))}:{}),   // (a cover must measure distance as far as it can round a corner: where its own band is too narrow, a copy of its outline with a wider one, on a grid no finer than 0.2 mm)
     lp=si.filter(o=>{const c=(o.sh.by0+o.sh.by1)/2;return c>755&&c<770}),
     frt=[Object.assign(cA(duo),{bx:[-99,0,99,693]}),cK(duo,1200,[-99,693,99,2000])].concat(lp.map(o=>cK(o,1200)));   // (higher up, where the duodenum lies in front of them again, it is as it was: they are clear of it at 693 mm)
-   ao.over=[liv,pan,haP,haL,pvL].concat(si.filter(o=>hit(o,ao)&&!lp.includes(o))).map(cA).concat(frt,[cK(lrv,1600)]);
-   ivc.over=[liv,pan,haP,haL,haR,pvT,pvL,lhd].concat(si.filter(o=>hit(o,ivc)&&!lp.includes(o))).map(cA).concat(frt);
+   // Above the third part of the duodenum, which hides both from 726 to 731 mm, the aorta and the vena cava are drawn from their lumens as
+   // they show (lum, and shown): behind the liver, the vessels and duct of the porta, the first part of the duodenum, the pancreas and the upper
+   // edge of the third part, each lumen closes round a curve, and its wall is laid out by true distance from it. Below, they are as they were
+   // (the outline, its covers and its mouths), and stop at that line (top: a cover that takes all of the vessel above it; o.yT: where its box ends).
+   const YS=728.5,top={sh:mkShape([-40,530,40,530,40,YS,-40,YS],3,1),w:0},low=o=>si.filter(q=>hit(q,o)&&!lp.includes(q)).map(cA).concat(top,frt.slice(1));
+   for(const [v,F] of [[ao,[liv,pan,duo]],[ivc,[liv,pan,duo,lhd]]]){ORG.splice(ORG.indexOf(v),0,lum([v],0,F.map(cA).concat(haT.cv,pvS.cv),(X,Y)=>3-1.5*sstep(668,676,Y)*sstep(702,694,Y),0.3,0.3,null,[-99,0,99,YS]).org[0]);seedOff++}   // (rounded less between the first part of the duodenum and the pancreas, where the aorta shows only as a low band above the coeliac trunk)
+   ao.over=low(ao).concat([cK(lrv,1600)]);ivc.over=low(ivc);ao.yT=ivc.yT=YS-2.5;
    lra.over=frt.concat([cK(lrv,1600)]);rra.over=frt.concat([cK(ivc,1600),cK(rrv,1600),cK(lrv,1600)]);lrv.over=frt;rrv.over=frt;
    for(const v of [iaL,ivL])v.over=[cA(v.over||sig)].concat(v.over?[cA(sig)]:[])}   // (the sigmoid colon lies in front of the left iliac vessels)
   // Each vessel looks at what lies in front of it only where that can change its wall (w - sdf + c.w > -50 in vessel()). That is found here on a
   // millimetre grid, with room to spare (a grid's distance changes by at most 1.415 times the distance moved), and kept as one box per cover
   // for each 8 mm row (o.overR), so a point looks only at the covers near its own row, each once.
-  for(const v of [haP,haR,haL,pvT,pvR,pvL,ao,ivc,lra,rra,iaL,ivL,lrv,rrv]){const S=v.sh,C=v.over,n=C.length,W=v.reach||v.w,r=W/1000+2,G=8,
+  for(const v of [ao,ivc,lra,rra,iaL,ivL,lrv,rrv]){const S=v.sh,C=v.over,n=C.length,W=v.reach||v.w,r=W/1000+2,G=8,
       X0=Math.floor(S.bx0-r),X1=S.bx1+r,Y0=Math.floor(S.by0-r),Y1=S.by1+r,r0=Math.floor((Y0-1)/G),nr=Math.floor((Y1+1)/G)-r0+1,M=C.map(()=>new Array(nr).fill(null)),
       T=C.map(c=>(c.w+W+1100+(c.k||0))/1000+(c.ob?c.ext-c.w/1000+1:0)),B=C.map((c,i)=>{const h=c.sh,t=T[i]+0.1;let b=[h.bx0-t,h.by0-t,h.bx1+t,h.by1+t];if(c.bx)b=[mx(b[0],c.bx[0]-1),mx(b[1],c.bx[1]-1),mn(b[2],c.bx[2]+1),mn(b[3],c.bx[3]+1)];return b});   // (B: where each cover can be near enough at all)
     for(let Y=Y0;Y<=Y1;Y++)for(let X=X0;X<=X1;X++){let ok=false;for(let i=0;i<n;i++){const b=B[i];if(X>=b[0]&&Y>=b[1]&&X<=b[2]&&Y<=b[3]){ok=true;break}}
@@ -612,7 +673,7 @@ function finishPlane(P){
   // An organ draws as far as `ext` from its outline, and a shape knows its distance only as far as its band: beyond that, sdf() answers "band".
   // So an organ whose reach is not less than its band would claim every point further away than the band, in whichever tiles it is looked at.
   for(const o of P.ORG)if(o.ext>=o.sh.band)throw new Error(o.name+': reaches '+o.ext.toFixed(2)+' mm from its outline, but its shape measures distance only to '+o.sh.band+' mm. Give mkShape a wider band.');
-  for(const o of P.ORG){const s=o.sh,e=mx(o.ext,0)+0.01;o.x0=s.bx0-e;o.y0=s.by0-e;o.x1=s.bx1+e;o.y1=s.by1+e}
+  for(const o of P.ORG){const s=o.sh,e=mx(o.ext,0)+0.01;o.x0=s.bx0-e;o.y0=mx(s.by0-e,o.yT||-1e9);o.x1=s.bx1+e;o.y1=mn(s.by1+e,o.yB||1e9)}   // (o.yT, o.yB: an organ that is drawn only below, or only above, this line, whatever its outline)
   for(const a of P.apps.concat(P.more||[])){a.x0=a.sh.bx0;a.y0=a.sh.by0;a.x1=a.sh.bx1;a.y1=a.sh.by1}
   for(const o of P.ORG)if(o.mrg&&!o.mrgB&&o.mrg.every(J=>J.bx)){const B=[1e9,1e9,-1e9,-1e9];   // a tube whose shared walls are all boxed: one box round them all (um), so the rest of it does not look
     for(const J of o.mrg){B[0]=mn(B[0],J.bx[0]);B[1]=mn(B[1],J.bx[1]);B[2]=mx(B[2],J.bx[2]);B[3]=mx(B[3],J.bx[3])}
