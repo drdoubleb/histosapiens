@@ -62,5 +62,4 @@ This is where most of the work has gone, and the rules are the owner's.
 Remove an item in the pull request that does it.
 
 - **Pathology that can be switched on and off** is the owner's next big step. The one lesion so far, a papillary microcarcinoma in the thyroid (`ptc()` in `src/04_tissues_organs.js`), is always on. Suggested pilot: a switch in the panel, off by default, and one lesion of each kind before building many: a mass that replaces tissue (the existing one), a diffuse change, a surface lesion along a tube, something that invades across layers.
-- The lungs are pinker from far off than at high power (green falls from 243 to 217 between 8 and 128 µm per pixel). That was an early choice, made so the lungs would not wash out to white; the "high power is the truth" rule now speaks against it. Ask the owner how he wants the whole-body view to read before changing it.
 - Known audit noise, not defects: deep fascia (a one-pixel edge), thin bone patches at 128 to 64 µm per pixel, pituitary pars intermedia.
