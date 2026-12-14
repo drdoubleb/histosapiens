@@ -11,9 +11,9 @@ const ePts=(s,P)=>P.map(p=>eW(s,p[0],p[1]));
 const eSp=(s,P)=>skPoly(crSpline(ePts(s,P),true,0.5));   // a sketch: a closed spline through P (u, v)
 // The outlines, right arm (u, v). The humerus: the lower shaft (its top inside the shaft), the lateral supracondylar ridge and epicondyle, the
 // capitulum, the trochlea (its lateral lip, its groove, its medial lip, which reaches lowest), the medial epicondyle and supracondylar ridge.
-const EHU=[[5.8,-64],[6.1,-54],[8.6,-42],[12.4,-32],[16.2,-24],[18.8,-18],[20,-14.2],[20.2,-11.2],[19.4,-8.6],[17.6,-6.4],[16.4,-4],[14,-1],
-  [11.5,0.2],[9,0.5],[6,0],[3.2,-1.8],[1,-2.8],[-1.2,0.8],[-4,1.6],[-8,0.2],[-12,1.8],[-15.5,3.4],[-18,2.4],[-19.3,-0.4],[-20.6,-3.4],[-22.6,-6],
-  [-26,-7.4],[-30,-8.6],[-32.2,-10.8],[-32.6,-14],[-31.4,-17.4],[-28.4,-20.4],[-24.4,-24],[-20.6,-30],[-17.6,-40],[-15.8,-52],[-15.25,-64]];   // (the medial epicondyle a knob clear of the trochlea, the lateral a low rise beyond the capitulum; the top meets the shaft's edges)
+const EHU=[[5.8,-64],[6.1,-54],[8.6,-42],[12.4,-32],[16.2,-24],[18.8,-18],[20,-14.2],[20.2,-11.2],[19.8,-8.4],[19,-6],[18,-3.6],[15.8,-1.2],
+  [11.5,0.2],[9,0.5],[6,0],[3.2,-1.8],[1,-2.8],[-1.2,0.8],[-4,1.6],[-8,0.2],[-12,1.8],[-15.5,3.4],[-18.6,2.3],[-20.4,-0.6],[-22.4,-3.4],[-24.6,-5.8],
+  [-27.2,-7.4],[-30,-8.6],[-32.2,-10.8],[-32.6,-14],[-31.4,-17.4],[-28.4,-20.4],[-24.4,-24],[-20.6,-30],[-17.6,-40],[-15.8,-52],[-15.25,-64]];   // (the medial epicondyle a knob clear of the trochlea, the lateral a low rise beyond the capitulum; under each the bone falls away to the joint in a shallow hollow, which the collateral ligament bridges with no more than a thickness of capsule beneath it; the top meets the shaft's edges)
 // The radius: the head (its top worked out against the capitulum, its medial rim against the groove between capitulum and trochlea), the neck, the tuberosity on its medial side, the shaft (its bottom inside the shaft).
 const ERA=[[-0.6,1.8],[1.2,-1.4],[4.2,-0.8],[9.5,-0.2],[17.6,0.8],[19.6,3.4],[19.7,8.2],[17.8,10.4],[15.2,11.6],[14.2,16],[14.5,22],[15.6,30],[16,44],[2.6,44],[3,36],[1.4,31.5],
   [1.6,27],[3.8,22.5],[4,16],[3.2,11.8],[0.8,10.6],[-0.6,8.2]];
@@ -26,18 +26,19 @@ const EUL=[[-20.5,4.5],[-19.5,0.5],[-14,-1.5],[-6,-1.5],[-1.8,-0.6],[-0.6,2.5],[
 // half-widths at each end.
 const EAN=[[20,0.4],[22.3,1.4],[23.2,6],[23,11.5],[22,14.4],[20.2,15.4],[19.3,14.2],[20.4,11],[20.8,6],[20.3,2.5]];
 const ELG=[['Radial collateral ligament',[[18.4,-11.4],[19.4,-7],[20.4,-2.5],[21.6,1.6],[22.3,4.6]],0.95,0.85],
-  ['Ulnar collateral ligament',[[-27.6,-11.6],[-25.8,-7.6],[-24.2,-3],[-23,1.4],[-21.6,5],[-19.8,7.4]],1.4,1.1],
+  ['Ulnar collateral ligament',[[-27.6,-11.6],[-25.4,-7.6],[-23.6,-3],[-22.4,1.4],[-21.2,5],[-19.8,7.4]],1.15,1],
   ['Common extensor tendon',[[18.6,-13.6],[20.7,-9],[22.1,-2],[23.4,4],[23.25,10],[22.3,16],[21.4,22]],1.3,0.15],
   ['Common flexor tendon',[[-30,-12.6],[-31.4,-7.5],[-31.8,0],[-31.2,7],[-30.2,13],[-28.8,18]],1.5,0.15]];   // (each begins inside its bone, and the radial collateral ligament ends inside the annular ligament: those are drawn first; the extensor tendon lies on the radial collateral ligament and then on the annular ligament, its deep edge under theirs, with nothing between)
 // The muscles beside the joint, each an outline (u, v) and the direction of its fibres (degrees towards u, from v): brachioradialis along the
-// lateral supracondylar ridge; the extensors lateral to the radial head and the supinator, which the common extensor tendon runs down into; the
+// lateral supracondylar ridge, arising from it (its outline reaches into the bone) and tapering to a point up the ridge, its lower edge lying
+// over the extensors' upper end, so that the two meet along one slanting line; the extensors lateral to the radial head and the supinator, which the common extensor tendon runs down into; the
 // flexors and pronator teres medial to the ulna, from the medial epicondyle, which the common flexor tendon runs into; the supinator round the
 // neck of the radius, against it laterally and between it and the ulna. Each gives way to the skin, fat and deep fascia over it (eMuscle).
-const EMU=[['Brachioradialis',[[9.4,-74],[13.6,-50],[18,-33],[22,-23],[27,-21],[30,-40],[28,-62],[22,-78]],4],
-  ['Extensor muscles',[[20.7,-9],[22.1,-2],[23.4,4],[23.25,10],[22.3,16],[21.4,22],[21.4,30],[22,45],[25,62],[38,62],[38,30],[34,-2],[28,-16],[19,-17],[19.4,-12]],6],
-  ['Flexor muscles',[[-24.2,-3],[-25.6,-7.2],[-27.4,-9.6],[-30.4,-9.8],[-33.2,-7.4],[-38,10],[-36,40],[-32,70],[-21,70],[-19.2,40],[-19,24],[-19.4,12],[-19.8,7.4],[-21.6,5],[-23,1.4]],-3],
-  ['Supinator',[[20.6,10.8],[17.6,10.6],[15.4,10.2],[13.8,12.4],[13.4,17],[13.4,26],[14.6,38],[19.4,45],[21.8,38],[22.3,24],[22.3,17],[22.9,13.5],[22.4,11.6]],-52],
-  ['Supinator',[[4.4,11.2],[5,18],[4.8,23],[2.8,27],[2.6,32],[4,36],[3.8,43],[-5.6,43],[-5.8,30],[-5,20],[-3.4,13],[0.4,11.4]],-52]];   // (each reaches into the bones, ligaments and tendons beside it, as far as the middle of a tendon, and these are drawn first: no strip of the body wall's plain muscle is left between)
+const EMU=[['Brachioradialis',[[4.6,-100],[5.2,-60],[7.6,-42],[11.6,-32],[15.4,-24],[17.6,-20.5],[22.5,-18],[28.5,-15.5],[30,-40],[27,-66],[18,-86],[9,-97]],4],
+  ['Extensor muscles',[[20.7,-9],[22.1,-2],[23.4,4],[23.25,10],[22.3,16],[21.4,22],[21.4,30],[22,45],[20,52],[15.2,60],[15,84],[23.5,114],[40,114],[40,30],[36,-2],[28.5,-18],[19,-21],[19.4,-12]],6],
+  ['Flexor muscles',[[-24.2,-3],[-25.6,-7.2],[-27.4,-9.6],[-30.4,-9.8],[-33.2,-7.4],[-38,10],[-38,40],[-35,80],[-31,114],[-23,114],[-18,84],[-18.2,60],[-18.4,40],[-19,24],[-19.4,12],[-19.8,7.4],[-21.6,5],[-23,1.4]],-3],
+  ['Supinator',[[20.6,10.8],[17.6,10.6],[15.4,10.2],[13.8,12.4],[13.4,17],[13.4,26],[14.6,40],[14.8,62],[24,62],[24,20],[22.9,13.5],[22.4,11.6]],-52],
+  ['Supinator',[[4.4,11.2],[5,18],[4.8,23],[2.8,27],[2.6,32],[4,36],[3.8,43],[4.2,60],[3,60],[-6.2,36],[-5.8,30],[-5,20],[-3.4,13],[0.4,11.4]],-52]];   // (each reaches into the bones, ligaments and tendons beside it, as far as the middle of a tendon, and these are drawn first: no strip of the body wall's plain muscle is left between. None ends square: the extensors and flexors run down the forearm and taper out against the fascia, the supinator's two parts taper onto the radius, the outline of each crossing to the fascia or into the bone on a slant)
 // Where a collateral ligament bridges the hollow of the bone under its epicondyle, the capsule fills the hollow: it is thick there and the
 // ligament lies on it (in life the two are one sheet). Each is an outline (u, v) that reaches into the bone, the joint and the ligament round the
 // hollow, all drawn before it, and is drawn as the joint draws its capsule, so that it is the same capsule, thicker.
@@ -64,6 +65,16 @@ function widenArms(P0,band,h){
   for(let i=0;i<n;){if(!cst[i]){i++;continue}let b=i;while(b+1<n&&cst[b+1])b++;
     const a0=CO[i],a1=CO[b+1],c0=CN[i],c1=CN[b+1];for(let k=i+1;k<=b;k++)cnt[k]=a0+(CN[k]-c0)*(a1-a0)/(c1-c0);i=b+1}
   const sh=mkShape(P,band,h,true,null,cnt,CO[n],cst);sh.cum=cnt;return sh}
+// The coronoid fossa, on the front of the humerus above the trochlea. A section through the middle of the trochlea and the capitulum passes in
+// front of the thin plate that parts this fossa from the olecranon fossa behind, and so through it as a hollow in the bone, closed all round,
+// with its own thin cortex: a rounded triangle, its base towards the trochlea. (The radial fossa beside it, above the capitulum, is shallower
+// and this plane does not reach it.) With the elbow straight nothing of the ulna lies in it: it holds the anterior fat pad, which lies inside the
+// capsule but outside the synovial membrane, so in from the bone come a cleft of the joint cavity, the membrane, a little loose tissue and the fat.
+const EFO=[['Coronoid fossa',[[-13.6,-12.2],[-12.6,-15.6],[-10.4,-19.2],[-7.6,-21.4],[-5.2,-19.6],[-3,-16],[-1.8,-12.6],[-4.4,-10.6],[-8.4,-10.2],[-11.8,-10.8]]]];
+function eFossa(x,y,px,d,o){const g=-d;   // (mm in from the wall of the fossa)
+  if(g<0.035){gLab='Joint cavity';oE+=0.015;return}
+  if(g<0.2){synovium(x,y,px,g-0.035);return}
+  fatLob(x,y,px,(g-0.2)*1000)}   // (the fat cells beside the loose tissue end at it, whole)
 // One elbow, right arm (s = 1): its shapes. The left is the right read from the other side (mirE).
 let EG=null;
 const EBB=6.5;   // how far the elbow's bones measure distance, mm: past the capsule's outer edge (HJC + the capsule, about 5.6), so that edge follows them and not their grids' boxes
@@ -82,12 +93,13 @@ function buildElbow(s,oHu,oR,oU){
   E.lg=ELG.map(g=>axisShape(ePts(s,g[1]),t=>mix(g[2],g[3],t),2,0.12));   // (a band wider than the widest of them is half-wide: within it, distance along its outline is known at every point)
   E.mu=EMU.map(m=>{const P=eSp(s,m[1]);return mkShape(thin(traceF(P.f,P.bx0,P.by0,P.bx1,P.by1,0.3,true),0.005),1.5,0.35)});
   E.cp=ECP.map(c=>mkShape(crSpline(ePts(s,c[1]),true,0.5),1,0.2));
+  E.fo=EFO.map(f=>mkShape(crSpline(ePts(s,f[1]),true,0.4),3,0.15));
   // the joint: what lies round its bones out to the capsule, near the joint only (v from -26 to 20: below that the radial tuberosity brings the
   // radius near the ulna again, and the joint would draw a second capsule between them)
   const L=[E.H,E.U,E.R,E.A],b=box([[-27,-27],[25,-27],[-27,21],[25,21]],0);
   E.jS=mkShape(thin(traceF((X,Y)=>{let f=1e9;for(const q of L)f=mn(f,sdf(q,X,Y));fLoc(EF,s,X,Y);return mx(f-4,mx(-26-hV,hV-20))},b.bx0,b.by0,b.bx1,b.by1,0.25),0.004),HBB,0.25);
   return E}
-function mirE(E){const r={};for(const k of ['H','R','U','A','jS'])r[k]=mirS(E[k]);r.lg=E.lg.map(mirS);r.mu=E.mu.map(mirS);r.cp=E.cp.map(mirS);return r}
+function mirE(E){const r={};for(const k of ['H','R','U','A','jS'])r[k]=mirS(E[k]);r.lg=E.lg.map(mirS);r.mu=E.mu.map(mirS);r.cp=E.cp.map(mirS);r.fo=E.fo.map(mirS);return r}
 // The annular ligament: a ring round the head of the radius, so a coronal cut crosses its collagen: bundles cut across, parted by thin septa,
 // with the small round nuclei of fibroblasts among them.
 function annularT(x,y,px){gLab='Annular ligament';let E=0.84,H=0.05;
@@ -100,9 +112,12 @@ function eMuscle(x,y,px,d,o){const X=x/1000,Y=y/1000,dep=-gDb*1000;wallAt(x,y,X,
 // ligaments and the tendon, the joint, the muscles. The shafts are drawn with their ends as one bone (hBone).
 function addElbow(s,oHu,oR,oU){
   const E=s>0?(EG=buildElbow(s,oHu,oR,oU)):mirE(EG),nb=[E.H,E.U,E.R,E.A];
-  const end=(o,sh,sg,vc,ct,red)=>{const q={sh,fr:EF,s,sg,vc,nb:nb.filter(z=>z!==sh)};o.E.push(q);o.sh2=o.sh;o.ct0=1;   // (q.nb: the bones this end meets, and no others)
+  const end=(o,sh,sg,vc,ct,red,hol)=>{const q={sh,fr:EF,s,sg,vc,nb:nb.filter(z=>z!==sh),hol:hol||null};o.E.push(q);o.sh2=o.sh;o.ct0=1;   // (q.nb: the bones this end meets, and no others; q.hol: the hollows in it)
     return NEW(add(o.name,sh,0,hBone,{sh2:o.sh,E:[q],ct,ct0:1,red,l0:o.l0,l1:o.l1,nb:q.nb}))};
-  end(oHu,E.H,1,-50,oHu.ct,oHu.red);end(oR,E.R,-1,38,oR.ct,0);end(oU,E.U,-1,30,oU.ct,0);
+  end(oHu,E.H,1,-50,oHu.ct,oHu.red,E.fo);end(oR,E.R,-1,38,oR.ct,0);end(oU,E.U,-1,30,oU.ct,0);
+  // (the fossa stands in the list before the humerus's shaft: a point in it would else go twice through the bone's own work, shaft and end, to be
+  // told each time that it lies in a hollow)
+  EFO.forEach((f,i)=>{NEW(add(f[0],E.fo[i],0,eFossa,{}));ORG.splice(ORG.indexOf(oHu),0,ORG.pop())});
   const bones=[E.H,E.U,E.R];
   NEW(add('Annular ligament',E.A,0,(x,y,px,d,o)=>{annularT(x,y,px)},{}));
   ELG.forEach((g,i)=>{NEW(add(g[0],E.lg[i],0,(x,y,px,d,o)=>{const X=x/1000,Y=y/1000;let db=1e9;for(let k=0;k<3;k++)db=mn(db,sdf(bones[k],X,Y));

@@ -63,7 +63,8 @@ module.exports=[
       [233.75,641.62,'supinator between the bones'],[240.44,569.65,'brachioradialis'],[204.63,559.19,'humerus, shaft into end, medial'],[226.45,555.69,'humerus, shaft into end, lateral'],
       [238.53,655.03,'radius, shaft into end'],[230.26,648.26,'ulna, shaft into end'],[246.38,606.68,'lateral recess'],[208.94,615.72,'medial recess'],[248.12,622.61,'below the annular ligament'],
       [194.6,603.3,'medial epicondyle tip'],[209,480,'humerus shaft, far from its end'],[196.8,608.4,'common flexor origin'],[204.72,631.09,'flexor tendon into muscle'],
-      [210.65,655.45,'flexor muscles'],[260.41,637.35,'extensor muscles'],[262,600,'arm\'s outline, widened'],[190,560,'arm\'s outline, widened, medial'],[248,445,'arm\'s outline where the widening begins']]
+      [210.65,655.45,'flexor muscles'],[260.41,637.35,'extensor muscles'],[262,600,'arm\'s outline, widened'],[190,560,'arm\'s outline, widened, medial'],[248,445,'arm\'s outline where the widening begins'],
+      [247.0,606.6,'capsule under the radial collateral ligament'],[207.6,610.6,'capsule under the ulnar collateral ligament'],[219.04,597.90,'coronoid fossa, fat pad'],[218.12,592.17,'coronoid fossa, wall'],[220.46,602.94,'coronoid fossa, base'],[219.13,516.36,'brachioradialis, upper end'],[267.43,715.22,'extensors, lower end'],[224.26,720.11,'flexors, lower end'],[241.38,667.74,'supinator between the bones, lower end'],[253.59,666.80,'supinator, lower end']]
       .flatMap(([x,y,n])=>[[0,0,x,y,n],[0,1,-x,y,n+', other arm (m)']])},
   {name:'hand',about:'the hand and wrist: bones, joints, triangular fibrocartilage, ligaments, muscles, tendon, the hand\'s own outline and where it takes over; both hands',tiles:3,
     px:[0.15,0.3,0.6,1,1.5,2,3,4,5,6,7.9,8,10,12,16,20,29,30,31,40,60,100,159,161,200,251,300,512,1000],
