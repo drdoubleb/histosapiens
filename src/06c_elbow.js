@@ -27,17 +27,22 @@ const EUL=[[-20.5,4.5],[-19.5,0.5],[-14,-1.5],[-6,-1.5],[-1.8,-0.6],[-0.6,2.5],[
 const EAN=[[20,0.4],[22.3,1.4],[23.2,6],[23,11.5],[22,14.4],[20.2,15.4],[19.3,14.2],[20.4,11],[20.8,6],[20.3,2.5]];
 const ELG=[['Radial collateral ligament',[[18.4,-11.4],[19.4,-7],[20.4,-2.5],[21.6,1.6],[22.3,4.6]],0.95,0.85],
   ['Ulnar collateral ligament',[[-27.6,-11.6],[-25.8,-7.6],[-24.2,-3],[-23,1.4],[-21.6,5],[-19.8,7.4]],1.4,1.1],
-  ['Common extensor tendon',[[18.6,-13.6],[21.2,-9],[23,-2],[24.4,4],[24.2,10],[23,16],[21.6,22]],1.3,0.15],
-  ['Common flexor tendon',[[-30,-12.6],[-31.4,-7.5],[-31.8,0],[-31.2,7],[-30.2,13],[-28.8,18]],1.5,0.15]];   // (each begins inside its bone, and the radial collateral ligament ends inside the annular ligament: those are drawn first; the extensor tendon passes lateral to the annular ligament)
+  ['Common extensor tendon',[[18.6,-13.6],[20.7,-9],[22.1,-2],[23.4,4],[23.25,10],[22.3,16],[21.4,22]],1.3,0.15],
+  ['Common flexor tendon',[[-30,-12.6],[-31.4,-7.5],[-31.8,0],[-31.2,7],[-30.2,13],[-28.8,18]],1.5,0.15]];   // (each begins inside its bone, and the radial collateral ligament ends inside the annular ligament: those are drawn first; the extensor tendon lies on the radial collateral ligament and then on the annular ligament, its deep edge under theirs, with nothing between)
 // The muscles beside the joint, each an outline (u, v) and the direction of its fibres (degrees towards u, from v): brachioradialis along the
 // lateral supracondylar ridge; the extensors lateral to the radial head and the supinator, which the common extensor tendon runs down into; the
 // flexors and pronator teres medial to the ulna, from the medial epicondyle, which the common flexor tendon runs into; the supinator round the
 // neck of the radius, against it laterally and between it and the ulna. Each gives way to the skin, fat and deep fascia over it (eMuscle).
 const EMU=[['Brachioradialis',[[9.4,-74],[13.6,-50],[18,-33],[22,-23],[27,-21],[30,-40],[28,-62],[22,-78]],4],
-  ['Extensor muscles',[[22.6,-6],[25.4,2],[24.6,12],[22.8,18],[21.4,30],[22,45],[25,62],[38,62],[38,30],[34,-2],[28,-16],[21.6,-16]],6],
-  ['Flexor muscles',[[-24.6,-4],[-28,-6.6],[-33,-6],[-38,10],[-36,40],[-32,70],[-21,70],[-19.4,40],[-19.6,24],[-21.4,12],[-23,6]],-3],
-  ['Supinator',[[17.6,13],[13.6,16.5],[13.4,26],[14.6,38],[19.4,45],[21.8,38],[22.2,20],[21.4,13]],-52],
-  ['Supinator',[[4.4,14],[2.2,24],[1.6,34],[2.8,42],[-5.6,42],[-5.8,30],[-5,20],[-3.4,13.6]],-52]];   // (each reaches into the bones and ligaments beside it, which are drawn first: no strip of plain muscle is left between)
+  ['Extensor muscles',[[20.7,-9],[22.1,-2],[23.4,4],[23.25,10],[22.3,16],[21.4,22],[21.4,30],[22,45],[25,62],[38,62],[38,30],[34,-2],[28,-16],[19,-17],[19.4,-12]],6],
+  ['Flexor muscles',[[-24.2,-3],[-25.6,-7.2],[-27.4,-9.6],[-30.4,-9.8],[-33.2,-7.4],[-38,10],[-36,40],[-32,70],[-21,70],[-19.2,40],[-19,24],[-19.4,12],[-19.8,7.4],[-21.6,5],[-23,1.4]],-3],
+  ['Supinator',[[20.6,10.8],[17.6,10.6],[15.4,10.2],[13.8,12.4],[13.4,17],[13.4,26],[14.6,38],[19.4,45],[21.8,38],[22.3,24],[22.3,17],[22.9,13.5],[22.4,11.6]],-52],
+  ['Supinator',[[4.4,11.2],[5,18],[4.8,23],[2.8,27],[2.6,32],[4,36],[3.8,43],[-5.6,43],[-5.8,30],[-5,20],[-3.4,13],[0.4,11.4]],-52]];   // (each reaches into the bones, ligaments and tendons beside it, as far as the middle of a tendon, and these are drawn first: no strip of the body wall's plain muscle is left between)
+// Where a collateral ligament bridges the hollow of the bone under its epicondyle, the capsule fills the hollow: it is thick there and the
+// ligament lies on it (in life the two are one sheet). Each is an outline (u, v) that reaches into the bone, the joint and the ligament round the
+// hollow, all drawn before it, and is drawn as the joint draws its capsule, so that it is the same capsule, thicker.
+const ECP=[['Humeroradial joint',[[18.9,-8.2],[19.6,-6],[20.2,-3],[20.8,-0.6],[19.4,-0.6],[16.6,-2.2],[15.6,-3.6],[16.6,-6],[17.8,-8]]],
+  ['Humeroulnar joint',[[-24.6,-7],[-24,-4],[-23.2,-1],[-22.6,1.2],[-21,1.6],[-19.2,-0.6],[-19.4,-3],[-20.6,-5],[-22.2,-6.6]]]];
 // The arms, made wide enough for the bones they hold. The body's outline had them about 57 mm across from the upper arm to the wrist, less than
 // the elbow's bones and the muscles beside them need. Between the levels 440 and 740 mm each edge of each arm moves out (AWL laterally, AWM
 // medially, mm, eased between the levels AWY): about 70 mm across the upper arm, 66 just above the elbow, 71 at the epicondyles (the medial
@@ -76,12 +81,13 @@ function buildElbow(s,oHu,oR,oU){
   // the ligaments and the tendon, each with distance along it; the muscles
   E.lg=ELG.map(g=>axisShape(ePts(s,g[1]),t=>mix(g[2],g[3],t),2,0.12));   // (a band wider than the widest of them is half-wide: within it, distance along its outline is known at every point)
   E.mu=EMU.map(m=>{const P=eSp(s,m[1]);return mkShape(thin(traceF(P.f,P.bx0,P.by0,P.bx1,P.by1,0.3,true),0.005),1.5,0.35)});
+  E.cp=ECP.map(c=>mkShape(crSpline(ePts(s,c[1]),true,0.5),1,0.2));
   // the joint: what lies round its bones out to the capsule, near the joint only (v from -26 to 20: below that the radial tuberosity brings the
   // radius near the ulna again, and the joint would draw a second capsule between them)
   const L=[E.H,E.U,E.R,E.A],b=box([[-27,-27],[25,-27],[-27,21],[25,21]],0);
   E.jS=mkShape(thin(traceF((X,Y)=>{let f=1e9;for(const q of L)f=mn(f,sdf(q,X,Y));fLoc(EF,s,X,Y);return mx(f-4,mx(-26-hV,hV-20))},b.bx0,b.by0,b.bx1,b.by1,0.25),0.004),HBB,0.25);
   return E}
-function mirE(E){const r={};for(const k of ['H','R','U','A','jS'])r[k]=mirS(E[k]);r.lg=E.lg.map(mirS);r.mu=E.mu.map(mirS);return r}
+function mirE(E){const r={};for(const k of ['H','R','U','A','jS'])r[k]=mirS(E[k]);r.lg=E.lg.map(mirS);r.mu=E.mu.map(mirS);r.cp=E.cp.map(mirS);return r}
 // The annular ligament: a ring round the head of the radius, so a coronal cut crosses its collagen: bundles cut across, parted by thin septa,
 // with the small round nuclei of fibroblasts among them.
 function annularT(x,y,px){gLab='Annular ligament';let E=0.84,H=0.05;
@@ -107,5 +113,6 @@ function addElbow(s,oHu,oR,oU){
   NEW(add('Elbow joint',E.jS,0,hJoint,{L:J,cT:2,s,fr:EF,bb:EBB,rc1:2.0,rc0:1.4,a:0,uni:true,
     lig:(A,B)=>{const p=A.id<B.id?A.id*10+B.id:B.id*10+A.id;return p===23?'Quadrate ligament':''},   // (the collateral ligaments are organs of their own; the capsule beside them is the capsule)
     nm:nmP}));
+  ECP.forEach((c,i)=>{NEW(add(c[0],E.cp[i],0,(x,y,px)=>{gLab='Joint capsule';fibro(x,y,px,0.82,752)},{}))});   // (after the joint, whose capsule it thickens: the same collagen, by the same rule)
   EMU.forEach((m,i)=>{const a=m[2]*PI/180;NEW(add(m[0],E.mu[i],0,eMuscle,{cx:s*(sin(a)*EF.c+cos(a)*EF.n),sx:-sin(a)*EF.n+cos(a)*EF.c}))});
   return E}

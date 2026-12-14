@@ -40,6 +40,7 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | Tool | What it does |
 | --- | --- |
 | `render.js out.png cx cy width_um [W] [H]` | One view to a PNG. Prints the pixel size, microseconds per pixel and the label at the centre. |
+| `flag.js out.png cx cy width_um [organ] [W] [H]` | The same view with every sample of one organ painted green (by default the body wall's plain "Skeletal muscle"), and the share of the view it takes. Shows the strips of the wall's own tissue left between named muscles, tendons and ligaments laid into it. |
 | `sheet.js name "cx,cy,width;..." [cols] [size]` | Several views in one contact sheet, `out/name.png`. The same place at several widths is the quickest way to see a tissue across magnifications. |
 | `ba.js out.png plane sex "name cx cy width [plane] [sex]" ...` | Before-and-after sheet: reference build above, working build below, each view named. Use underscores for spaces in a name. For pull requests. |
 | `truth.js out.png plane sex cx cy width_um [N]` | Three panels: reference, working, and the working build rendered eight times finer and averaged down. The third is what the first two should look like. Prints how far each is from it. |
