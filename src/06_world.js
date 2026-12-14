@@ -193,7 +193,11 @@ function buildCoronal(){
   both(s=>{for(let i=0;i<10;i++)B('Rib',EL(s*ribX[i],ribY[i],4.3,7.5,0,2),0.9,0.85)});
   both(s=>B('Clavicle',ST(sgn([[30,297],[88,301],[150,312]],s),5.2,3),1.3,0.8));
   // (the shaft keeps its width to its lower end, where the end of its own takes over: it widened into a round end once, before the elbow had one)
-  const hum={};both(s=>{hum[s]=Object.assign(BL('Humerus',mkShape(strokeP(sgn([[196,336],[200,356],[206,440],[213,540],[221,598]],s),[20,15,10.5,10.5,10.5],0,true),7),3.4,0.25,316,617),{ct:3.4,red:0.25,l0:316,l1:617,E:[]})});
+  // (measured on the grid the old outline was measured on, same step and same lattice, so that the upper end, which did not change, is exactly as it was)
+  const HUP=[[196,336],[200,356],[206,440],[213,540],[221,598]],humSh=s=>{const P0=strokeP(sgn(HUP,s),[20,15,10.5,10.5,19],0,true);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+    for(let i=0;i<P0.length;i+=2){x0=mn(x0,P0[i]);x1=mx(x1,P0[i]);y0=mn(y0,P0[i+1]);y1=mx(y1,P0[i+1])}let h=mx(x1-x0,y1-y0)/220;h=h<0.1?0.1:h>2?2:h;const pad=7+2*h;
+    return mkShape(strokeP(sgn(HUP,s),[20,15,10.5,10.5,10.5],0,true),7,h,false,[x0-pad,y0-pad])};
+  const hum={};both(s=>{hum[s]=Object.assign(BL('Humerus',humSh(s),3.4,0.25,316,617),{ct:3.4,red:0.25,l0:316,l1:617,E:[]})});
   // The forearm's two bones, their shafts as they always were; at the wrist each runs into an end of its own, and below them the bones of the hand
   // with the joints between them (see addHand in 06b_hand.js). The old hand, a lens of carpal bones and four rods, is gone.
   const fa={};both(s=>{fa[s]={R:Object.assign(BL('Radius',ST(sgn([[240,622],[256,720],[268,790]],s),[7,6,8],4),2,0,615,798),{ct:2,red:0,l0:615,l1:798,E:[]})}});

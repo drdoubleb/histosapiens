@@ -24,7 +24,7 @@ function traceF(f,x0,y0,x1,y1,h,one){x0-=3*h;y0-=3*h;const nx=Math.ceil((x1-x0)/
 // gives the distance from its outline (mm, negative inside), and it carries its box. Only the bones it makes are grids.
 const HKR=1.1,HBB=5.2;   // (HBB: how far a bone of the hand measures distance from its outline, mm: as far as a joint reaches)
 function giveWay(sk,P,k){return (X,Y)=>{let f=sk.f(X,Y);for(let i=0;i<P.length;i++)f=sMax(f,P[i][1]-sdf(P[i][0],X,Y),k||HKR);return f}}
-function boneOf(f,sk,h){return mkShape(thin(traceF(f,sk.bx0,sk.by0,sk.bx1,sk.by1,0.2,true),0.004),HBB,h||0.3)}
+function boneOf(f,sk,h,band){return mkShape(thin(traceF(f,sk.bx0,sk.by0,sk.bx1,sk.by1,0.2,true),0.004),band||HBB,h||0.3)}   // (band: how far it measures distance, if not HBB)
 function skLine(C,R){ // a stroke along the points C (a flat list), of radius R: a number, or a function of the share of the way along
   const n=C.length/2,cum=[0],Rf=typeof R==='number'?()=>R:R;for(let i=1;i<n;i++)cum.push(cum[i-1]+hyp(C[i*2]-C[i*2-2],C[i*2+1]-C[i*2-1]));const L=cum[n-1]||1;
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,rm=0;for(let i=0;i<n;i++){rm=mx(rm,Rf(cum[i]/L));x0=mn(x0,C[i*2]);y0=mn(y0,C[i*2+1]);x1=mx(x1,C[i*2]);y1=mx(y1,C[i*2+1])}
@@ -183,7 +183,7 @@ function addHand(s,oR,oU){
   const ax=(P0,a,L)=>{const p=hW(s,P0[0],P0[1]),q=hW(s,P0[0]+sin(a),P0[1]+cos(a));return [p[0],p[1],q[0]-p[0],q[1]-p[1],L]};
   const bn=(name,sh,ct,ct0,ex)=>{const o=NEW(add(name,sh,0,hBone,Object.assign({ct,ct0,s,id:all.length+1},ex||{})));all.push(o);return o};
   // the radius and ulna: their shafts take the function that draws them with their ends; the ends are organs of their own, after them
-  for(const [o,sh,vc] of [[oR,B.R,-22],[oU,B.U,-14]]){const q={sh,fr:HF,s,sg:1,vc};o.sh2=o.sh;o.E.push(q);o.ct0=1;o.id=all.length+1;all.push(o);
+  for(const [o,sh,vc] of [[oR,B.R,-22],[oU,B.U,-14]]){const q={sh,fr:HF,s,sg:1,vc,nb:null};o.sh2=o.sh;o.E.push(q);o.ct0=1;o.id=all.length+1;all.push(o);
     const e=NEW(add(o.name,sh,0,hBone,{sh2:o.sh,E:[q],ct:o.ct,ct0:1,red:0,l0:o.l0,l1:o.l1,id:o.id}));o.end=e}
   const cb=['Sc','Lu','Tq','Tm','Td','Ca','Ha'].map((k,i)=>bn(HCN[i],B[k],0.5,0.5));
   const T=NEW(add('Triangular fibrocartilage',B.T,0,(x,y,px,d,o)=>{hLoc(s,x/1000,y/1000);gLab='Fibrocartilage';meniscusT(x,y,px,hU+19.6)},{s}));
@@ -198,7 +198,7 @@ function addHand(s,oR,oU){
   const bx=L=>{let a=[1e9,1e9,-1e9,-1e9];for(const w of L){a=[mn(a[0],w.sh.bx0),mn(a[1],w.sh.by0),mx(a[2],w.sh.bx1),mx(a[3],w.sh.by1)]}return a};
   const wb=bx(W),wS=H.wS||(H.wS=grow(W,4,wb[0],wb[1],wb[2],wb[3]));
   const grp=id=>id<3?'R':id===3?'T':id<7?'P':id<11?'D':'M';
-  NEW(add('Wrist',wS,0,hJoint,{L:W,cT:1.8,s,fr:HF,a:0,
+  NEW(add('Wrist',wS,0,hJoint,{L:W,cT:1.8,s,fr:HF,bb:HBB,rc1:3.2,rc0:2.4,a:0,
     fill:(X,Y)=>{if(sdf(wS,X,Y)>-3.3)return false;hLoc(s,X,Y);return hV>1&&hV<46},
     lig:(A,Bo)=>{const p=A.id<Bo.id?[A.id,Bo.id]:[Bo.id,A.id];return p[0]===1&&p[1]===4?'Radial collateral ligament':(p[0]===2||p[0]===3)&&p[1]===6?'Ulnar collateral ligament':''},
     tie:(A,Bo)=>(A.id===1&&Bo.id===3)||(A.id===3&&Bo.id===1),
@@ -209,7 +209,7 @@ function addHand(s,oR,oU){
   if(!H.dj)H.dj=H.dg.map((g,f)=>{const m=H.mc[f],e=g.ph[g.ph.length-1];return mkShape(strokeP(hPts(s,[[m.H[0]-sin(g.a)*2,m.H[1]-cos(g.a)*2],e.P0]),m.Rh+3.4,2,true),2,0.3)});
   H.dg.forEach((g,f)=>{const L=[{sh:mc[f].sh,id:20+f*4,ax:mc[f].ax}].concat(ph[f].map((o,k)=>({sh:o.sh,id:21+f*4+k,ax:o.ax})));
     hEnds(L);
-    NEW(add(f===0?'Thumb':HPN[0][f],H.dj[f],0,hJoint,{L,cT:1.6,s,fr:HF,a:g.a,lig:()=>'Collateral ligament',
+    NEW(add(f===0?'Thumb':HPN[0][f],H.dj[f],0,hJoint,{L,cT:1.6,s,fr:HF,bb:HBB,rc1:3.2,rc0:2.4,a:g.a,lig:()=>'Collateral ligament',
       nm:(A,Bo)=>{const k=mx(A.id,Bo.id)-21-f*4;return k===0?'Metacarpophalangeal joint':f===0?'Interphalangeal joint':k===1?'Proximal interphalangeal joint':'Distal interphalangeal joint'}}))});
   // the muscles of the hand, and the tendon of extensor carpi ulnaris beside the head of the ulna
   if(!H.mu){const out=handOutline(H).sh,MU=HMU.map(m=>{const P=skSp(s,m[1]);return mkShape(thin(traceF(m[3]?(X,Y)=>sMax(P.f(X,Y),5.8+sdf(out,X,Y),1.5):P.f,P.bx0,P.by0,P.bx1,P.by1,0.25,true),0.004),1.5,0.3)});
