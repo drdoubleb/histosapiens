@@ -3,10 +3,63 @@
 // humerus with both epicondyles, the trochlear notch of the ulna under the trochlea, and the head and neck of the radius under the capitulum, the
 // head held against the radial notch of the ulna by the annular ligament. The arm is made wide enough for it (widenArms,
 // below): about 54 mm across the epicondyles, the radial head 20 mm across.
+// ----- the carrying angle -----
+// An arm that hangs in the anatomical position is not straight: at the elbow the forearm angles away from the body, by 10 to 15 degrees. The
+// angle belongs to the joint. The trochlea's medial lip reaches lower than its lateral one, so the joint line is oblique to the shaft of the
+// humerus; and below the joint the shafts of ulna and radius lean laterally again, the ulna from its notch, the radius from its neck.
+// The arm was first laid out straight, slanting away from the body from the shoulder to the hand. It is given its angle by moving every point
+// of it towards the trunk by an amount that depends on its level alone (ALB, mm at y mm): nothing at the head of the humerus; more and more
+// down the shaft, which is thereby turned about its head, and made straight (it had a slight bend above the elbow); the same ACS for
+// everything between the supracondylar ridges and the necks of radius and ulna, so the joint with its ligaments is moved whole, without a turn;
+// then less and less down the forearm, and nothing from 40 mm above the wrist down, where the forearm runs on into the wrist and hand as
+// it always did (the hand has not moved, and the ends of radius and ulna at the wrist are built from their shafts: both are exactly as they
+// were). Where the amount changes its rate it does so by degrees (aRamp), over the lengths where a bone widens or narrows anyway: the
+// supracondylar flare of the humerus, the neck and tuberosity of the radius and the ulna under its coronoid process, and, over 40 mm, where
+// both widen towards the wrist. So the shaft of the humerus lies 2.4 degrees off the vertical, the shafts of radius and ulna 13.5 to 14, and
+// the angle between them is 11 degrees; the joint line stays as it lay (ERO), 6.7 degrees off square to the humerus.
+// The shafts' strokes (leanSt in 06_world.js) and every outline of the elbow (eW) take that amount. The body's outline along the arm takes
+// one of its own (ALO, in widenArms): the same through the elbow, but beginning below the armpit, which does not move, and ending 20 mm
+// higher above the wrist, since the hand's outline is made from the body's from y 740 down. So the bones lie a little off where they lay
+// under the skin: the humerus up to 3 mm nearer the medial side of the upper arm, radius and ulna up to 1.3 mm nearer the ulnar side above the wrist.
+// Each list: the levels where the rate changes (y, mm), by how much (mm a mm), and half the length over which it does.
+const ACS=8;   // how far the elbow lies towards the trunk of where the straight arm had it, mm
+const ALH=[356,12,548,28,575,20],ALF=[642,12,740,20],ALS=0.088;   // (the humerus: where its lean begins, where its old bend is taken out (by ALS), where the joint's block begins; the forearm: where its lean begins, where it ends)
+const ALOH=[495,25],ALOF=[720,20];   // (the body's outline: where its lean begins above the elbow and where it ends below it; between, as the bones)
+function aRamp(t,w){return t<=-w?0:t>=w?t:(t+w)*(t+w)/(4*w)}   // (0, then a parabola over 2w, then t: a corner of slope 1, rounded)
+function aLn(K,y){let f=0;for(let i=0;i<K.length;i+=3)f+=K[i+1]*aRamp(y-K[i],K[i+2]);return f}
+const ALB=(()=>{const a=(ACS-ALS*(ALH[4]-ALH[2]))/(ALH[4]-ALH[0]),k=ACS/(ALF[2]-ALF[0]);
+  return [ALH[0],-a,ALH[1],ALH[2],-ALS,ALH[3],ALH[4],a+ALS,ALH[5],ALF[0],k,ALF[1],ALF[2],-k,ALF[3]]})();
+const ALO=(()=>{const a=ACS/(ALH[4]-ALOH[0]),k=ACS/(ALOF[0]-ALF[0]);
+  return [ALOH[0],-a,ALOH[1],ALH[4],a,ALH[5],ALF[0],k,ALF[1],ALOF[0],-k,ALOF[1]]})();
+// (beyond its last level a list comes to nothing, but for the rounding of its sums: there, and above its first, the amount is 0 exactly, so
+// that what lies there is not moved by a hair)
+function armLean(y){return y<=ALH[0]-ALH[1]||y>=ALF[2]+ALF[3]?0:aLn(ALB,y)}
+const ALY0=ALOH[0]-ALOH[1],ALY1=ALOF[0]+ALOF[1];
+function armLeanO(y){return y<=ALY0||y>=ALY1?0:aLn(ALO,y)}
+// The body wall of the leaning arm. The wall asks at every point how deep the fat under the skin is by where the point lies (regionFat): on an
+// arm, deeper on the side towards the trunk, out to 205 mm from the midline. An arm that has moved towards the trunk would have its fat deeper
+// by that, and the muscles and bones under it were fitted to the fat as it was. So where its outline leans, the wall of that side of the arm
+// is drawn by an organ of its own (armWall, the last in the coronal list: what no bone, ligament or muscle of the arm has drawn comes to it),
+// which is the body wall (bodyWall), line for line, but asks for the fat where the point lay before the arm leaned (armAx: its distance from
+// the midline then, from a table of the outline's lean for each millimetre from ALY0 to ALY1). The organ is a box: from level to level of the
+// lean, where at both ends the lean is nothing and the two walls are one, and out to AWX, 205 mm from the midline, beyond which the fat is as
+// deep wherever the point lay and the body's wall draws the arm as it always did.
+// (An organ, and not a question in regionFat: that function is compiled into the drawing of every tile of the slide, and three comparisons
+// added to it for the arm's sake made a tour stop that has no body wall in it 5% slower. An organ is looked at only by the tiles that reach
+// it; the price is paid in the strip itself, whose tiles are 5 to 10% slower than they were at high power.)
+const ALT=new Float32Array(ALY1-ALY0+2);for(let i=0;i<ALT.length;i++)ALT[i]=armLeanO(ALY0+i);
+function armAx(ax,Y){const q=Y-ALY0,i=q|0;return ax-ALT[i]-(ALT[i+1]-ALT[i])*(q-i)}
+function armWallAt(x,y,X,Y){wSk=2300;wFt=regionFat(armAx(abs(X),Y),Y)*(0.8+0.4*vnoise(x/30000,y/30000,201))}   // (wallAt, for a point of the arm: thin skin, and the fat of where it lay)
+function armWall(x,y,px,d,o){const X=x/1000,Y=y/1000;armWallAt(x,y,X,Y);wallLayers(x,y,px,-gDb*1000,X,Y,0,S.body,wSk,wFt)}
+let AWS=null;   // that strip of the right arm, as a box (the left is the right read from the other side): half a millimetre short of ALY0 and ALY1, so that no point of it lies off the table
+const AWX=205;   // (where the fat of the arms stops changing with the distance from the midline: the 205 in regionFat)
+function addArmWall(s){const sh=s>0?(AWS=mkShape([166,ALY0+0.5,AWX,ALY0+0.5,AWX,ALY1-0.5,166,ALY1-0.5],3,2)):mirS(AWS);NEW(add('Arm',sh,0,armWall,{open:true}))}
 // The elbow is laid out in a frame of its own (as the hand is): u mm laterally (towards the radius), v mm down the forearm, from the middle of
-// the joint (EO), turned with the forearm (ERO).
-const EO=[229,612],ERO=0.159,EF={x:EO[0],y:EO[1],c:Math.cos(ERO),n:Math.sin(ERO)};
-function eW(s,u,v){return [s*(EF.x+u*EF.c+v*EF.n),EF.y-u*EF.n+v*EF.c]}
+// the joint (EO), turned as the joint line lies (ERO). Its points are laid out in that frame as on a straight arm and then take the arm's
+// lean at their level (eW): between the levels of the joint's block that is nothing, above it the humerus leans back from the frame, and
+// below it the forearm leans on. Levels along a bone (where an end takes over from its shaft, fLoc) are counted in the frame itself.
+const EO=[229-ACS,612],ERO=0.159,EF={x:EO[0],y:EO[1],c:Math.cos(ERO),n:Math.sin(ERO)};
+function eW(s,u,v){const y=EF.y-u*EF.n+v*EF.c;return [s*(EF.x+u*EF.c+v*EF.n+ACS+armLean(y)),y]}
 const ePts=(s,P)=>P.map(p=>eW(s,p[0],p[1]));
 const eSp=(s,P)=>skPoly(crSpline(ePts(s,P),true,0.5));   // a sketch: a closed spline through P (u, v)
 // The outlines, right arm (u, v). The humerus: the lower shaft (its top inside the shaft), the lateral supracondylar ridge and epicondyle, the
@@ -35,9 +88,9 @@ const ELG=[['Radial collateral ligament',[[18.4,-11.4],[19.4,-7],[20.4,-2.5],[21
 // flexors and pronator teres medial to the ulna, from the medial epicondyle, which the common flexor tendon runs into; the supinator round the
 // neck of the radius, against it laterally and between it and the ulna. Each gives way to the skin, fat and deep fascia over it (eMuscle).
 const EMU=[['Brachioradialis',[[4.6,-100],[5.2,-60],[7.6,-42],[11.6,-32],[15.4,-24],[17.6,-20.5],[22.5,-18],[28.5,-15.5],[30,-40],[27,-66],[18,-86],[9,-97]],4],
-  ['Extensor muscles',[[20.7,-9],[22.1,-2],[23.4,4],[23.25,10],[22.3,16],[21.4,22],[21.4,30],[22,45],[20,52],[15.2,60],[15,84],[23.5,114],[40,114],[40,30],[36,-2],[28.5,-18],[19,-21],[19.4,-12]],6],
+  ['Extensor muscles',[[20.7,-9],[22.1,-2],[23.4,4],[23.25,10],[22.3,16],[21.4,22],[21.4,30],[22,45],[20,52],[15.2,60],[15,84],[23.5,114],[40,114],[40,30],[36,-2],[28.5,-18],[17,-22.4],[19.4,-12]],6],
   ['Flexor muscles',[[-24.2,-3],[-25.6,-7.2],[-27.4,-9.6],[-30.4,-9.8],[-33.2,-7.4],[-38,10],[-38,40],[-35,80],[-31,114],[-23,114],[-18,84],[-18.2,60],[-18.4,40],[-19,24],[-19.4,12],[-19.8,7.4],[-21.6,5],[-23,1.4]],-3],
-  ['Supinator',[[20.6,10.8],[17.6,10.6],[15.4,10.2],[13.8,12.4],[13.4,17],[13.4,26],[14.6,40],[14.8,62],[24,62],[24,20],[22.9,13.5],[22.4,11.6]],-52],
+  ['Supinator',[[20.6,10.5],[17.6,10.6],[15.4,10.2],[13.8,12.4],[13.4,17],[13.4,26],[14.6,40],[14.8,62],[24,62],[24,20],[22.9,13.5],[22.4,11.6]],-52],
   ['Supinator',[[4.4,11.2],[5,18],[4.8,23],[2.8,27],[2.6,32],[4,36],[3.8,43],[4.2,60],[3,60],[-6.2,36],[-5.8,30],[-5,20],[-3.4,13],[0.4,11.4]],-52]];   // (each reaches into the bones, ligaments and tendons beside it, as far as the middle of a tendon, and these are drawn first: no strip of the body wall's plain muscle is left between. None ends square: the extensors and flexors run down the forearm and taper out against the fascia, the supinator's two parts taper onto the radius, the outline of each crossing to the fascia or into the bone on a slant)
 // Where a collateral ligament bridges the hollow of the bone under its epicondyle, the capsule fills the hollow: it is thick there and the
 // ligament lies on it (in life the two are one sheet). Each is an outline (u, v) that reaches into the bone, the joint and the ligament round the
@@ -56,15 +109,20 @@ function awAt(T,y){if(y<=AWY[0])return T[0];const m=AWY.length;if(y>=AWY[m-1])re
   const t=(y-AWY[k])/(AWY[k+1]-AWY[k]),p0=T[mx(0,k-1)],p1=T[k],p2=T[k+1],p3=T[mn(m-1,k+2)];
   return 0.5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t*t*t)}
 function widenArms(P0,band,h){
-  const n=P0.length/2,P=P0.slice(),mv=new Uint8Array(n);
+  const n=P0.length/2,P1=P0.slice(),P=P0.slice(),m1=new Uint8Array(n),m2=new Uint8Array(n);
   for(let i=0;i<n;i++){const x=P0[i*2],y=P0[i*2+1],ax=abs(x);if(y<AWY[0]||y>AWY[AWY.length-1]||ax<168)continue;
-    const d=ax>awAt(AWC,y)?awAt(AWL,y):-awAt(AWM,y);if(d!==0){P[i*2]=x<0?x-d:x+d;mv[i]=1}}
-  const CO=new Float64Array(n+1),CN=new Float64Array(n+1),cst=new Uint8Array(n);
-  for(let i=0;i<n;i++){const j=(i+1)%n;CO[i+1]=CO[i]+hyp(P0[j*2]-P0[i*2],P0[j*2+1]-P0[i*2+1]);CN[i+1]=CN[i]+hyp(P[j*2]-P[i*2],P[j*2+1]-P[i*2+1]);if(mv[i]||mv[(i+1)%n])cst[i]=1}
-  const cnt=CO.slice();   // (counted as before; along each run of moved segments, in proportion between the old counts at its ends)
-  for(let i=0;i<n;){if(!cst[i]){i++;continue}let b=i;while(b+1<n&&cst[b+1])b++;
-    const a0=CO[i],a1=CO[b+1],c0=CN[i],c1=CN[b+1];for(let k=i+1;k<=b;k++)cnt[k]=a0+(CN[k]-c0)*(a1-a0)/(c1-c0);i=b+1}
-  const sh=mkShape(P,band,h,true,null,cnt,CO[n],cst);sh.cum=cnt;return sh}
+    const d=ax>awAt(AWC,y)?awAt(AWL,y):-awAt(AWM,y),e=armLeanO(y);if(d!==0){P1[i*2]=x<0?x-d:x+d;m1[i]=1}if(d+e!==0){P[i*2]=x<0?x-d-e:x+d+e;m2[i]=e!==0?1:0}}
+  // Distance along the outline, counted as before: along each run of moved segments, in proportion between the old counts at its ends. Twice:
+  // for the arms made wider, as they were before they leaned (P1), and then, within those, for the stretch that leans (P): so the skin of the
+  // arm above the lean, where the armpit's glands and hairs are, counts exactly as it did, and with it every place beyond the arms.
+  const prop=(C0,Q,mv)=>{const CN=new Float64Array(n+1),cst=new Uint8Array(n),cnt=C0.slice();
+    for(let i=0;i<n;i++){const j=(i+1)%n;CN[i+1]=CN[i]+hyp(Q[j*2]-Q[i*2],Q[j*2+1]-Q[i*2+1]);if(mv[i]||mv[j])cst[i]=1}
+    for(let i=0;i<n;){if(!cst[i]){i++;continue}let b=i;while(b+1<n&&cst[b+1])b++;
+      const a0=C0[i],a1=C0[b+1],c0=CN[i],c1=CN[b+1];for(let k=i+1;k<=b;k++)cnt[k]=a0+(CN[k]-c0)*(a1-a0)/(c1-c0);i=b+1}
+    return {cnt,cst}};
+  const CO=new Float64Array(n+1);for(let i=0;i<n;i++){const j=(i+1)%n;CO[i+1]=CO[i]+hyp(P0[j*2]-P0[i*2],P0[j*2+1]-P0[i*2+1])}
+  const w=prop(CO,P1,m1),cnt=prop(w.cnt,P,m2).cnt;
+  const sh=mkShape(P,band,h,true,null,cnt,CO[n],w.cst);sh.cum=cnt;return sh}
 // The coronoid fossa, on the front of the humerus above the trochlea. A section through the middle of the trochlea and the capitulum passes in
 // front of the thin plate that parts this fossa from the olecranon fossa behind, and so through it as a hollow in the bone, closed all round,
 // with its own thin cortex: a rounded triangle, its base towards the trochlea. (The radial fossa beside it, above the capitulum, is shallower
@@ -107,7 +165,7 @@ function annularT(x,y,px){gLab='Annular ligament';let E=0.84,H=0.05;
     if(px<8){voro(x,y,16,0.9,755);if(h2(vI,vJ,756)<0.35)H+=nucl(vDx,vDy,1.5,1.3,1,0,px,2,0.3)*det(px,2.5,8)}}
   oE+=E;oH+=H}
 // A muscle beside the elbow: where the body wall would draw muscle, this one (it leaves the skin, fat and fascia over it to the wall)
-function eMuscle(x,y,px,d,o){const X=x/1000,Y=y/1000,dep=-gDb*1000;wallAt(x,y,X,Y);if(dep<wSk+wFt+WFW)return false;hMuscle(x,y,px,d,o)}   // (the wall's own depths: wallAt)
+function eMuscle(x,y,px,d,o){const X=x/1000,Y=y/1000,dep=-gDb*1000;armWallAt(x,y,X,Y);if(dep<wSk+wFt+WFW)return false;hMuscle(x,y,px,d,o)}   // (the wall's own depths, as the arm's wall has them: armWallAt)
 // The elbow's organs, after the shafts of its humerus (oHu), radius (oR) and ulna (oU) and after the hand: the ends of the three bones, the
 // ligaments and the tendon, the joint, the muscles. The shafts are drawn with their ends as one bone (hBone).
 function addElbow(s,oHu,oR,oU){
@@ -129,5 +187,7 @@ function addElbow(s,oHu,oR,oU){
     lig:(A,B)=>{const p=A.id<B.id?A.id*10+B.id:B.id*10+A.id;return p===23?'Quadrate ligament':''},   // (the collateral ligaments are organs of their own; the capsule beside them is the capsule)
     nm:nmP}));
   ECP.forEach((c,i)=>{NEW(add(c[0],E.cp[i],0,(x,y,px)=>{gLab='Joint capsule';fibro(x,y,px,0.82,752)},{}))});   // (after the joint, whose capsule it thickens: the same collagen, by the same rule)
-  EMU.forEach((m,i)=>{const a=m[2]*PI/180;NEW(add(m[0],E.mu[i],0,eMuscle,{cx:s*(sin(a)*EF.c+cos(a)*EF.n),sx:-sin(a)*EF.n+cos(a)*EF.c}))});
+  // (a muscle's fibres lean as the arm does at its middle: the direction laid out in the frame, sheared by the rate of the lean there)
+  EMU.forEach((m,i)=>{const a=m[2]*PI/180,sh=E.mu[i],ym=(sh.by0+sh.by1)/2,dy=-sin(a)*EF.n+cos(a)*EF.c,dx=sin(a)*EF.c+cos(a)*EF.n+(armLean(ym+1)-armLean(ym-1))/2*dy,l=hyp(dx,dy);
+    NEW(add(m[0],sh,0,eMuscle,{cx:s*dx/l,sx:dy/l}))});
   return E}

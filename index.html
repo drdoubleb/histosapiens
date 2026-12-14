@@ -4743,7 +4743,7 @@ const half=[[0,0],[38,5],[65,32],[77,78],[76,122],[70,158],[62,190],[54,212],[51
 [122,1690],[140,1725],[136,1749],[100,1753],[70,1741],[62,1700],
 [64,1640],[66,1560],[64,1460],[62,1360],[56,1280],[52,1220],[46,1130],[38,1030],[27,953],[0,926]];
 S.body=widenArms(crSpline(mirrorHalf(half),true,2),22,2);
-S.body.hz=hairZones(S.body,(sx,X,Y)=>{const ax=abs(X);
+S.body.hz=hairZones(S.body,(sx,X,Y)=>{const ax=abs(X)-(abs(X)>165?armLeanO(Y):0);
 if(Y<98&&ax<90)return 3;
 if(Y<228)return sx&&Y>118?4:1;
 if(Y<300)return 1;
@@ -4828,12 +4828,14 @@ const BL=(name,sh,ct,red,y0,y1)=>add(name,sh,0,(x,y,px,d)=>{const u=(y/1000-y0)/
 const ribY=[332,358,384,410,436,462,488,514,540,566],ribX=[116,137,143,146,147,147,146.5,145.5,144,143];
 both(s=>{for(let i=0;i<10;i++)B('Rib',EL(s*ribX[i],ribY[i],4.3,7.5,0,2),0.9,0.85)});
 both(s=>B('Clavicle',ST(sgn([[30,297],[88,301],[150,312]],s),5.2,3),1.3,0.8));
-const HUP=[[196,336],[200,356],[206,440],[213,540],[221,598]],humSh=s=>{const P0=strokeP(sgn(HUP,s),[20,15,10.5,10.5,19],0,true);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-for(let i=0;i<P0.length;i+=2){x0=mn(x0,P0[i]);x1=mx(x1,P0[i]);y0=mn(y0,P0[i+1]);y1=mx(y1,P0[i+1])}let h=mx(x1-x0,y1-y0)/220;h=h<0.1?0.1:h>2?2:h;const pad=7+2*h;
-return mkShape(strokeP(sgn(HUP,s),[20,15,10.5,10.5,10.5],0,true),7,h,false,[x0-pad,y0-pad])};
-const hum={};both(s=>{hum[s]=Object.assign(BL('Humerus',humSh(s),3.4,0.25,316,617),{ct:3.4,red:0.25,l0:316,l1:617,E:[]})});
-const fa={};both(s=>{fa[s]={R:Object.assign(BL('Radius',ST(sgn([[240,622],[256,720],[268,790]],s),[7,6,8],4),2,0,615,798),{ct:2,red:0,l0:615,l1:798,E:[]})}});
-both(s=>{fa[s].U=Object.assign(BL('Ulna',ST(sgn([[218,618],[234,720],[247,792]],s),[8,6,5.5],4),2,0,610,798),{ct:2,red:0,l0:610,l1:798,E:[]})});
+const leanSt=(pts,R,band,s,fine,R0)=>{const P=strokeP(sgn(pts,s),R,0,fine),B=R0?strokeP(sgn(pts,s),R0,0,fine):P;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+for(let i=0;i<B.length;i+=2){x0=mn(x0,B[i]);x1=mx(x1,B[i]);y0=mn(y0,B[i+1]);y1=mx(y1,B[i+1])}let h=mx(x1-x0,y1-y0)/220;h=h<0.1?0.1:h>2?2:h;const pad=band+2*h;
+for(let i=0;i<P.length;i+=2)P[i]+=s*armLean(P[i+1]);
+return mkShape(P,band,h,false,[x0-pad,y0-pad])};
+const HUP=[[196,336],[200,356],[206,440],[213,540],[221,598]];
+const hum={};both(s=>{hum[s]=Object.assign(BL('Humerus',leanSt(HUP,[20,15,10.5,10.5,10.5],7,s,true,[20,15,10.5,10.5,19]),3.4,0.25,316,617),{ct:3.4,red:0.25,l0:316,l1:617,E:[]})});
+const fa={};both(s=>{fa[s]={R:Object.assign(BL('Radius',leanSt([[240,622],[256,720],[268,790]],[7,6,8],4,s),2,0,615,798),{ct:2,red:0,l0:615,l1:798,E:[]})}});
+both(s=>{fa[s].U=Object.assign(BL('Ulna',leanSt([[218,618],[234,720],[247,792]],[8,6,5.5],4,s),2,0,610,798),{ct:2,red:0,l0:610,l1:798,E:[]})});
 $N[311]-=10;
 const HND={};both(s=>{HND[s]=addHand(s,fa[s].R,fa[s].U)});
 both(s=>addElbow(s,hum[s],fa[s].R,fa[s].U));
@@ -5105,6 +5107,7 @@ const cavFat=(x,y,px)=>{fatLob(x,y,px)};
 add('Mediastinum and pleural space',SP(mirrorHalf([[0,300],[46,307],[108,325],[134,362],[142,430],[141,500],[138,566],[60,551],[0,546]]),2),0,cavFat);
 add('Mesentery',SP(mirrorHalf([[0,548],[60,551],[137,568],[142,620],[143,690],[147,760],[151,820],[140,872],[100,902],[50,914],[0,916]]),2),0,cavFat);
 for(const e of earApps)e.sh.hk=1;
+both(s=>addArmWall(s));
 return finishPlane({name:'Coronal',body:S.body,ORG,wall:bodyWall,apps:[{sh:S.scrot,sex:1,wall:scrotalWall}].concat(earApps),sub:[handOutline(HND[1]),handOutline(HND[-1])]});
 }
 function skullFn(x,y,px,d){
@@ -5298,8 +5301,27 @@ const HMU=[['Thenar muscles',[[19.8,29.7],[25.3,42.3],[32.6,56.3],[39.2,68.5],[4
 ['Hypothenar muscles',[[-16,26.8],[-18.5,44.7],[-23.3,64.2],[-27,81],[-30.7,85.2],[-34.5,78],[-34,62],[-28.6,45.2],[-24.5,31.5],[-20.4,25.8]],-14,1],
 ['Pronator quadratus',[[-22,-47],[-18.1,-30],[-14.8,-17],[-6,-15.5],[6,-17],[3.3,-30],[-0.8,-47],[-11,-50]],100,0]];
 const HECU=[[-28.6,-40],[-26.6,-30],[-24.9,-20],[-24.4,-10],[-24,2],[-22.9,16],[-21.7,26],[-20.3,32],[-19.2,35]];
-const EO=[229,612],ERO=0.159,EF={x:EO[0],y:EO[1],c:Math.cos(ERO),n:Math.sin(ERO)};
-function eW(s,u,v){return [s*(EF.x+u*EF.c+v*EF.n),EF.y-u*EF.n+v*EF.c]}
+const ACS=8;
+const ALH=[356,12,548,28,575,20],ALF=[642,12,740,20],ALS=0.088;
+const ALOH=[495,25],ALOF=[720,20];
+function aRamp(t,w){return t<=-w?0:t>=w?t:(t+w)*(t+w)/(4*w)}
+function aLn(K,y){let f=0;for(let i=0;i<K.length;i+=3)f+=K[i+1]*aRamp(y-K[i],K[i+2]);return f}
+const ALB=(()=>{const a=(ACS-ALS*(ALH[4]-ALH[2]))/(ALH[4]-ALH[0]),k=ACS/(ALF[2]-ALF[0]);
+return [ALH[0],-a,ALH[1],ALH[2],-ALS,ALH[3],ALH[4],a+ALS,ALH[5],ALF[0],k,ALF[1],ALF[2],-k,ALF[3]]})();
+const ALO=(()=>{const a=ACS/(ALH[4]-ALOH[0]),k=ACS/(ALOF[0]-ALF[0]);
+return [ALOH[0],-a,ALOH[1],ALH[4],a,ALH[5],ALF[0],k,ALF[1],ALOF[0],-k,ALOF[1]]})();
+function armLean(y){return y<=ALH[0]-ALH[1]||y>=ALF[2]+ALF[3]?0:aLn(ALB,y)}
+const ALY0=ALOH[0]-ALOH[1],ALY1=ALOF[0]+ALOF[1];
+function armLeanO(y){return y<=ALY0||y>=ALY1?0:aLn(ALO,y)}
+const ALT=new Float32Array(ALY1-ALY0+2);for(let i=0;i<ALT.length;i++)ALT[i]=armLeanO(ALY0+i);
+function armAx(ax,Y){const q=Y-ALY0,i=q|0;return ax-ALT[i]-(ALT[i+1]-ALT[i])*(q-i)}
+function armWallAt(x,y,X,Y){$N[76]=2300;$N[77]=regionFat(armAx(abs(X),Y),Y)*(0.8+0.4*vnoise(x/30000,y/30000,201))}
+function armWall(x,y,px,d,o){const X=x/1000,Y=y/1000;armWallAt(x,y,X,Y);wallLayers(x,y,px,-$N[316]*1000,X,Y,0,S.body,$N[76],$N[77])}
+let AWS=null;
+const AWX=205;
+function addArmWall(s){const sh=s>0?(AWS=mkShape([166,ALY0+0.5,AWX,ALY0+0.5,AWX,ALY1-0.5,166,ALY1-0.5],3,2)):mirS(AWS);NEW(add('Arm',sh,0,armWall,{open:true}))}
+const EO=[229-ACS,612],ERO=0.159,EF={x:EO[0],y:EO[1],c:Math.cos(ERO),n:Math.sin(ERO)};
+function eW(s,u,v){const y=EF.y-u*EF.n+v*EF.c;return [s*(EF.x+u*EF.c+v*EF.n+ACS+armLean(y)),y]}
 const ePts=(s,P)=>P.map(p=>eW(s,p[0],p[1]));
 const eSp=(s,P)=>skPoly(crSpline(ePts(s,P),true,0.5));
 const EHU=[[5.8,-64],[6.1,-54],[8.6,-42],[12.4,-32],[16.2,-24],[18.8,-18],[20,-14.2],[20.2,-11.2],[19.8,-8.4],[19,-6],[18,-3.6],[15.8,-1.2],
@@ -5314,9 +5336,9 @@ const ELG=[['Radial collateral ligament',[[18.4,-11.4],[19.4,-7],[20.4,-2.5],[21
 ['Common extensor tendon',[[18.6,-13.6],[20.7,-9],[22.1,-2],[23.4,4],[23.25,10],[22.3,16],[21.4,22]],1.3,0.15],
 ['Common flexor tendon',[[-30,-12.6],[-31.4,-7.5],[-31.8,0],[-31.2,7],[-30.2,13],[-28.8,18]],1.5,0.15]];
 const EMU=[['Brachioradialis',[[4.6,-100],[5.2,-60],[7.6,-42],[11.6,-32],[15.4,-24],[17.6,-20.5],[22.5,-18],[28.5,-15.5],[30,-40],[27,-66],[18,-86],[9,-97]],4],
-['Extensor muscles',[[20.7,-9],[22.1,-2],[23.4,4],[23.25,10],[22.3,16],[21.4,22],[21.4,30],[22,45],[20,52],[15.2,60],[15,84],[23.5,114],[40,114],[40,30],[36,-2],[28.5,-18],[19,-21],[19.4,-12]],6],
+['Extensor muscles',[[20.7,-9],[22.1,-2],[23.4,4],[23.25,10],[22.3,16],[21.4,22],[21.4,30],[22,45],[20,52],[15.2,60],[15,84],[23.5,114],[40,114],[40,30],[36,-2],[28.5,-18],[17,-22.4],[19.4,-12]],6],
 ['Flexor muscles',[[-24.2,-3],[-25.6,-7.2],[-27.4,-9.6],[-30.4,-9.8],[-33.2,-7.4],[-38,10],[-38,40],[-35,80],[-31,114],[-23,114],[-18,84],[-18.2,60],[-18.4,40],[-19,24],[-19.4,12],[-19.8,7.4],[-21.6,5],[-23,1.4]],-3],
-['Supinator',[[20.6,10.8],[17.6,10.6],[15.4,10.2],[13.8,12.4],[13.4,17],[13.4,26],[14.6,40],[14.8,62],[24,62],[24,20],[22.9,13.5],[22.4,11.6]],-52],
+['Supinator',[[20.6,10.5],[17.6,10.6],[15.4,10.2],[13.8,12.4],[13.4,17],[13.4,26],[14.6,40],[14.8,62],[24,62],[24,20],[22.9,13.5],[22.4,11.6]],-52],
 ['Supinator',[[4.4,11.2],[5,18],[4.8,23],[2.8,27],[2.6,32],[4,36],[3.8,43],[4.2,60],[3,60],[-6.2,36],[-5.8,30],[-5,20],[-3.4,13],[0.4,11.4]],-52]];
 const ECP=[['Humeroradial joint',[[18.9,-8.2],[19.6,-6],[20.2,-3],[20.8,-0.6],[19.4,-0.6],[16.6,-2.2],[15.6,-3.6],[16.6,-6],[17.8,-8]]],
 ['Humeroulnar joint',[[-24.6,-7],[-24,-4],[-23.2,-1],[-22.6,1.2],[-21,1.6],[-19.2,-0.6],[-19.4,-3],[-20.6,-5],[-22.2,-6.6]]]];
@@ -5326,15 +5348,17 @@ function awAt(T,y){if(y<=AWY[0])return T[0];const m=AWY.length;if(y>=AWY[m-1])re
 const t=(y-AWY[k])/(AWY[k+1]-AWY[k]),p0=T[mx(0,k-1)],p1=T[k],p2=T[k+1],p3=T[mn(m-1,k+2)];
 return 0.5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t*t*t)}
 function widenArms(P0,band,h){
-const n=P0.length/2,P=P0.slice(),mv=new Uint8Array(n);
+const n=P0.length/2,P1=P0.slice(),P=P0.slice(),m1=new Uint8Array(n),m2=new Uint8Array(n);
 for(let i=0;i<n;i++){const x=P0[i*2],y=P0[i*2+1],ax=abs(x);if(y<AWY[0]||y>AWY[AWY.length-1]||ax<168)continue;
-const d=ax>awAt(AWC,y)?awAt(AWL,y):-awAt(AWM,y);if(d!==0){P[i*2]=x<0?x-d:x+d;mv[i]=1}}
-const CO=new Float64Array(n+1),CN=new Float64Array(n+1),cst=new Uint8Array(n);
-for(let i=0;i<n;i++){const j=(i+1)%n;CO[i+1]=CO[i]+hyp(P0[j*2]-P0[i*2],P0[j*2+1]-P0[i*2+1]);CN[i+1]=CN[i]+hyp(P[j*2]-P[i*2],P[j*2+1]-P[i*2+1]);if(mv[i]||mv[(i+1)%n])cst[i]=1}
-const cnt=CO.slice();
+const d=ax>awAt(AWC,y)?awAt(AWL,y):-awAt(AWM,y),e=armLeanO(y);if(d!==0){P1[i*2]=x<0?x-d:x+d;m1[i]=1}if(d+e!==0){P[i*2]=x<0?x-d-e:x+d+e;m2[i]=e!==0?1:0}}
+const prop=(C0,Q,mv)=>{const CN=new Float64Array(n+1),cst=new Uint8Array(n),cnt=C0.slice();
+for(let i=0;i<n;i++){const j=(i+1)%n;CN[i+1]=CN[i]+hyp(Q[j*2]-Q[i*2],Q[j*2+1]-Q[i*2+1]);if(mv[i]||mv[j])cst[i]=1}
 for(let i=0;i<n;){if(!cst[i]){i++;continue}let b=i;while(b+1<n&&cst[b+1])b++;
-const a0=CO[i],a1=CO[b+1],c0=CN[i],c1=CN[b+1];for(let k=i+1;k<=b;k++)cnt[k]=a0+(CN[k]-c0)*(a1-a0)/(c1-c0);i=b+1}
-const sh=mkShape(P,band,h,true,null,cnt,CO[n],cst);sh.cum=cnt;return sh}
+const a0=C0[i],a1=C0[b+1],c0=CN[i],c1=CN[b+1];for(let k=i+1;k<=b;k++)cnt[k]=a0+(CN[k]-c0)*(a1-a0)/(c1-c0);i=b+1}
+return {cnt,cst}};
+const CO=new Float64Array(n+1);for(let i=0;i<n;i++){const j=(i+1)%n;CO[i+1]=CO[i]+hyp(P0[j*2]-P0[i*2],P0[j*2+1]-P0[i*2+1])}
+const w=prop(CO,P1,m1),cnt=prop(w.cnt,P,m2).cnt;
+const sh=mkShape(P,band,h,true,null,cnt,CO[n],w.cst);sh.cum=cnt;return sh}
 const EFO=[['Coronoid fossa',[[-13.6,-12.2],[-12.6,-15.6],[-10.4,-19.2],[-7.6,-21.4],[-5.2,-19.6],[-3,-16],[-1.8,-12.6],[-4.4,-10.6],[-8.4,-10.2],[-11.8,-10.8]]]];
 function eFossa(x,y,px,d,o){const g=-d;
 if(g<0.035){gLab='Joint cavity';$N[4]+=0.015;return}
@@ -5363,7 +5387,7 @@ function annularT(x,y,px){gLab='Annular ligament';let E=0.84,H=0.05;
 if(px<30){const d=det(px,6,30);voroB(x,y,70,0.8,753);E*=1-0.28*line($N[10],1.4,px)*d;E*=1+0.12*(vnoise(x/4,y/4,754)-0.5)*det(px,1,5);
 if(px<8){voro(x,y,16,0.9,755);if(h2(vI,vJ,756)<0.35)H+=nucl($N[8],$N[9],1.5,1.3,1,0,px,2,0.3)*det(px,2.5,8)}}
 $N[4]+=E;$N[3]+=H}
-function eMuscle(x,y,px,d,o){const X=x/1000,Y=y/1000,dep=-$N[316]*1000;wallAt(x,y,X,Y);if(dep<$N[76]+$N[77]+WFW)return false;hMuscle(x,y,px,d,o)}
+function eMuscle(x,y,px,d,o){const X=x/1000,Y=y/1000,dep=-$N[316]*1000;armWallAt(x,y,X,Y);if(dep<$N[76]+$N[77]+WFW)return false;hMuscle(x,y,px,d,o)}
 function addElbow(s,oHu,oR,oU){
 const E=s>0?(EG=buildElbow(s,oHu,oR,oU)):mirE(EG),nb=[E.H,E.U,E.R,E.A];
 const end=(o,sh,sg,vc,ct,red,hol)=>{const q={sh,fr:EF,s,sg,vc,nb:nb.filter(z=>z!==sh),hol:hol||null};o.E.push(q);o.sh2=o.sh;o.ct0=1;
@@ -5381,7 +5405,8 @@ NEW(add('Elbow joint',E.jS,0,hJoint,{L:J,cT:2,s,fr:EF,bb:EBB,rc1:2.0,rc0:1.4,a:0
 lig:(A,B)=>{const p=A.id<B.id?A.id*10+B.id:B.id*10+A.id;return p===23?'Quadrate ligament':''},
 nm:nmP}));
 ECP.forEach((c,i)=>{NEW(add(c[0],E.cp[i],0,(x,y,px)=>{gLab='Joint capsule';fibro(x,y,px,0.82,752)},{}))});
-EMU.forEach((m,i)=>{const a=m[2]*PI/180;NEW(add(m[0],E.mu[i],0,eMuscle,{cx:s*(sin(a)*EF.c+cos(a)*EF.n),sx:-sin(a)*EF.n+cos(a)*EF.c}))});
+EMU.forEach((m,i)=>{const a=m[2]*PI/180,sh=E.mu[i],ym=(sh.by0+sh.by1)/2,dy=-sin(a)*EF.n+cos(a)*EF.c,dx=sin(a)*EF.c+cos(a)*EF.n+(armLean(ym+1)-armLean(ym-1))/2*dy,l=hyp(dx,dy);
+NEW(add(m[0],sh,0,eMuscle,{cx:s*dx/l,sx:dy/l}))});
 return E}
 function spineTable(L){
 const v=[];let s=0;
@@ -6457,8 +6482,8 @@ const STOPS=[
  {t:'Cruciate ligaments',s:'Dense regular connective tissue, crossing in the notch between the condyles',x:99.5,y:1258,w:17000},
  {t:'Enthesis',s:'A ligament entering bone: fibrocartilage, a tidemark, calcified fibrocartilage',x:94.95,y:1253.15,w:900},
  {t:'Synovial membrane',s:'Villi in a recess of the joint: plump lining cells on loose, fatty tissue',x:65.47,y:1254.28,w:2600},
- {t:'Elbow',s:'The ends of the humerus (trochlea, capitulum and both epicondyles), the ulna under the trochlea and the head of the radius under the capitulum, held against the ulna by the annular ligament; the collateral ligaments at each side',x:229,y:610,w:60000},
- {t:'Common extensor origin',s:'The tendon of the extensor muscles where it arises from the lateral epicondyle: a fibrocartilaginous enthesis, the tendon running into bone through uncalcified and then calcified fibrocartilage',x:247.4,y:598.4,w:3000},
+ {t:'Elbow',s:'The ends of the humerus (trochlea, capitulum and both epicondyles), the ulna under the trochlea and the head of the radius under the capitulum, held against the ulna by the annular ligament; the collateral ligaments at each side',x:221,y:610,w:60000},
+ {t:'Common extensor origin',s:'The tendon of the extensor muscles where it arises from the lateral epicondyle: a fibrocartilaginous enthesis, the tendon running into bone through uncalcified and then calcified fibrocartilage',x:239.4,y:598.4,w:3000},
  {t:'Hand',s:'Cut in the plane of the palm: the carpal bones, metacarpals and phalanges, the small joints between them, and the muscles of the thumb, the little finger and the spaces between the metacarpals',x:262,y:870,w:150000},
  {t:'Wrist',s:'The ends of the radius and ulna, the triangular fibrocartilage, the two rows of carpal bones, and the joints between them, with fat pads where three bones meet',x:256,y:803,w:50000},
  {t:'Triangular fibrocartilage',s:'A disc of fibrocartilage across the head of the ulna, running on from the cartilage of the radius; the lunate and triquetrum rest on it',x:249,y:797,w:8000},

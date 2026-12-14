@@ -1,5 +1,6 @@
 // Speed. Milliseconds per 64-pixel tile at given places, reference build and working build; or the time and memory to set a plane up.
 //   node tools/time.js plane sex "name cx_mm cy_mm" ...   tile time at 1, 4, 20 and 65 um per pixel at these places
+//                                                         ("name cx cy cx2 [cy2]": a place that the change moved; the working build is timed at cx2, cy2)
 //   node tools/time.js tour [plane sex]                   the same at ten tour stops spread over the plane: what a change costs everywhere else
 //   node tools/time.js setup                              each plane: ms until the first sample, and megabytes of typed arrays it keeps
 // Every figure comes from three rounds (ROUNDS=n for more). In each round each build runs in a process of its own, the two taking turns to go
@@ -30,7 +31,7 @@ if(a[0]==='_tiles'){const pl=+a[2],sx=+a[3],P=JSON.parse(a[4]),E=engine(a[1],pl,
   console.log(JSON.stringify(R));process.exit(0)}
 
 const dirs=hasRef()?[REF,BUILD]:[BUILD],child=(args,gc)=>JSON.parse(execFileSync(process.execPath,(gc?['--expose-gc']:[]).concat([__filename],args),{encoding:'utf8',maxBuffer:1<<26}));
-const rounds=f=>{const out=[];for(let r=0;r<ROUNDS;r++){const res=[];for(const k of (r%2?[1,0]:[0,1]))if(dirs[k])res[k]=f(dirs[k]);out.push(res)}return out};   // out[round][build]
+const rounds=f=>{const out=[];for(let r=0;r<ROUNDS;r++){const res=[];for(const k of (r%2?[1,0]:[0,1]))if(dirs[k])res[k]=f(dirs[k],k);out.push(res)}return out};   // out[round][build]
 const pct=(p,q)=>{const v=Math.round((q/p-1)*100);return (v>0?'+':'')+v};
 
 if(a[0]==='setup'){for(const pl of [0,1,2]){const R=rounds(d=>child(['_setup',d,String(pl)],true)),f=k=>med(R.map(r=>r[k][0])).toFixed(0)+' ms, '+med(R.map(r=>r[k][1])).toFixed(1)+' MB';
@@ -38,9 +39,9 @@ if(a[0]==='setup'){for(const pl of [0,1,2]){const R=rounds(d=>child(['_setup',d,
 
 let pl,sx,P;
 if(a[0]==='tour'){pl=+a[1]||0;sx=+a[2]||0;P=tour(pl,sx)}
-else if(a.length>=3){pl=+a[0];sx=+a[1];P=a.slice(2).map(p=>{const [nm,cx,cy]=p.trim().split(/\s+/);return [nm,+cx,+cy]})}
+else if(a.length>=3){pl=+a[0];sx=+a[1];P=a.slice(2).map(p=>{const [nm,cx,cy,c2,d2]=p.trim().split(/\s+/);return c2===undefined?[nm,+cx,+cy]:[nm,+cx,+cy,+c2,d2===undefined?+cy:+d2]})}
 else{console.log('usage: node tools/time.js plane sex "name cx cy" ...   |   node tools/time.js tour [plane sex]   |   node tools/time.js setup');process.exit(1)}
-const R=rounds(d=>child(['_tiles',d,String(pl),String(sx),JSON.stringify(P)])),two=dirs.length>1,w=Math.max(14,...P.map(p=>p[0].length));
+const R=rounds((d,k)=>child(['_tiles',d,String(pl),String(sx),JSON.stringify(P.map(p=>k&&p.length>3?[p[0],p[3],p[4]]:p.slice(0,3)))])),two=dirs.length>1,w=Math.max(14,...P.map(p=>p[0].length));
 console.log(PLANES[pl]+(sx?' male':' female')+': ms per 64-pixel tile, '+(two?'reference -> working (the best round of each), and the change in each of '+ROUNDS+' rounds (%)':'working build, best of '+ROUNDS+' rounds'));
 const sum=PXS.map(()=>[]);
 P.forEach((p,i)=>{let s=p[0].padEnd(w);PXS.forEach((px,k)=>{const v=b=>Math.min(...R.map(r=>r[b][i][k]));
