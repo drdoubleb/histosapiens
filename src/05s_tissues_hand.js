@@ -89,7 +89,14 @@ function hJoint(x,y,px,d,o){
     const cov=line(((dA-tA)-(dB-tB))*500,cl*500,px);
     if(cov<1&&(dC<tC||cov>0)){const e0=oE,h0=oH;
       if(tC>0.02&&C.fc){gOrg=C.fc;gLab='Fibrocartilage';meniscusT(x,y,px,9)}
-      else if(tC>0.02){sdfD(C.sh,X,Y,dC);artCart((hArc(C,X-dC*sgX,Y-dC*sgY)+C.id*100)*1000,mx(0,tC-dC)*1000,tC*1000,px)}else{gLab='Synovial membrane';oE+=0.42;oH+=0.06}
+      else if(tC>0.02){
+        // The ankle has a re-entrant corner at the medial malleolus. A ray from one centre
+        // can cross that surface twice, so there the grid stores arc length itself.
+        let along;
+        if(o.arc)along=sarc(C.sh,X,Y);
+        else{sdfD(C.sh,X,Y,dC);along=hArc(C,X-dC*sgX,Y-dC*sgY)}
+        artCart((along+C.id*100)*1000,mx(0,tC-dC)*1000,tC*1000,px,o.arc)
+      }else{gLab='Synovial membrane';oE+=0.42;oH+=0.06}
       if(cov>0){oE=e0+(oE-e0)*(1-cov)+0.015*cov;oH=h0+(oH-h0)*(1-cov);if(cov>0.5)gLab='Joint cavity'}
       return}}
   const sI=hc-S;   // in from the capsule, in units of S (at the sides of a joint about twice the distance)

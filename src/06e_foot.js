@@ -1,0 +1,254 @@
+// ===== ankle and hindfoot, in the coronal section =====
+// The plane through the mortise cuts the body of the talus, the posterior subtalar facet and the heel.
+// The forefoot lies anterior to this section. As elsewhere, smaller |x| is medial, y increases towards the sole.
+// Fit the outline out over the malleoli and back in under them, with a broad, rounded plantar surface.
+// Resample the two runs of the old outline in place. The original distance count resumes at either end
+// (widenArms), so neither the grid of the body nor the skin patterns on the rest of it move.
+function fitHeels(P,Q,moved){
+  const curve=crSpline([[139,1480],[135.3,1500],[132.3,1520],[130.1,1540],[128.1,1565],[126.6,1590],
+    [126.2,1615],[127.1,1638],[129.3,1659],[130.6,1674],[130.6,1684],[129.6,1692],[129.1,1703],
+    [127.6,1717],[127.9,1729],[125.7,1739],[120.4,1746.7],[112,1751.2],[100,1753],[87.6,1752.6],
+    [76.5,1750.2],[68.8,1744.5],[65.2,1735.2],[63.5,1722.3],[58,1708],[54.5,1693],[54.8,1680],
+    [56.2,1669],[57,1659],[59.6,1644],[62.2,1623],[64.8,1597],[65.9,1564],[65.8,1540],[65.4,1520],[65,1500],[64.5,1480]],false,0.5);
+  const D=[0];for(let i=2;i<curve.length;i+=2)D.push(D[D.length-1]+hyp(curve[i]-curve[i-2],curve[i+1]-curve[i-1]));
+  for(let i=0;i<P.length/2;i++){
+    if(P[2*i+1]<=1480)continue;
+    let j=i;while(P[2*j+1]>1480)j++;
+    const s=P[2*i]>0?1:-1;
+    for(let k=i,l=1;k<j;k++){
+      const d=D[D.length-1]*(k-i+1)/(j-i+1);
+      while(D[l]<d)l++;
+      const t=(d-D[l-1])/(D[l]-D[l-1]),a=2*(s>0?k:i+j-1-k),w=sstep(1480,1520,P[a+1]);
+      Q[a]=P[a]=mix(P[a],s*mix(curve[2*l-2],curve[2*l],t),w);
+      Q[a+1]=P[a+1]=mix(P[a+1],mix(curve[2*l-1],curve[2*l+1],t),w);
+      moved[a/2]=1}
+    i=j}
+}
+
+// The talar dome is gently grooved. On either side it turns into a facet for a malleolus.
+// Shape the mortise and the subtalar facet against this same surface, leaving room for the
+// two layers of hyaline cartilage and their fluid cleft. The fibula reaches further down.
+function footBones(){
+  // Start the count along the talus at the free medial surface, between the two joints.
+  const T=SP([[69.9,1686.8],[72.8,1683.3],[74.4,1679.5],[74.9,1674],
+    [75.4,1669],[76.8,1666.2],[79,1665.2],[84,1665.3],[91.5,1665.9],[99.6,1665.3],[104.6,1664.6],
+    [107,1664.8],[108.4,1666.4],[108.7,1669.5],[109.4,1674.4],[110.9,1678.8],[113,1681.5],[113.9,1683.9],
+    [112.9,1686.3],[109.9,1688.2],[106.3,1689.3],[101.8,1691.6],[96.4,1693.3],[90.7,1693.7],[85.9,1693],
+    [81.8,1691.7],[77.2,1691.5],[72.5,1691.3],[69.5,1689.6]],HBB,true,0.18);
+  // The cut is through the posterior facet. Medially the shelf of the calcaneus projects
+  // beneath the talus and over the flexor hallucis longus tendon.
+  const face=(P,g,h)=>{
+    const sk=SP(P,3,false,0.3);
+    const field=(X,Y)=>sMax(sdf(sk,X,Y),g(X,Y)-sdf(T,X,Y),1.35);
+    // The tracing starts halfway down a side, away from the cartilage.
+    return mkShape(thin(traceF(field,sk.bx0,sk.by0,sk.bx1,sk.by1,0.2,true),0.004),HBB,h,true)};
+  const C=face([[68.3,1695.8],[71.5,1694.3],[75.4,1694.4],[80.7,1693.5],[86.8,1691.6],[94,1690],[101,1689.1],
+    [107.9,1688.4],[110.1,1690.6],[111.7,1696.6],[113.1,1705.8],[114.6,1715.7],[113.7,1723.5],[110.8,1728.6],
+    [107.1,1730.5],[102.8,1730.1],[98.7,1729.8],[94.4,1732.6],[89.5,1733.2],[84.6,1731.1],[81.7,1727.4],
+    [80.4,1721.1],[82,1711.1],[81.3,1704.4],[78.5,1701.5],[75.2,1700.5],[71.3,1701.4],[68.4,1700]],()=>1.83,0.19);
+  const A=face([[83,1510],[81.3,1530],[80,1555],[79,1580],[77.1,1605],[74.5,1624],[69.9,1642],
+    [65.7,1655],[63.6,1664],[63.6,1672],[65.2,1677.6],[68,1679.3],[71,1678],[73.8,1673.2],
+    [78.1,1666.4],[88,1665.9],[99.3,1666.5],[106.5,1664.6],[107.05,1660],[106.8,1651],[106.3,1642],
+    [106.6,1624],[106.5,1603],[106.7,1580],[107.5,1555],[108.4,1530],[109.2,1510],[96,1502]],
+    (X,Y)=>2.13-0.45*sstep(1665,1672,Y),0.32);
+  const F=face([[114.2,1510],[112.9,1530],[111.8,1555],[111.2,1580],[110.8,1605],[110.9,1625],[111,1643],
+    [111.1,1653],[110.5,1661],[108.4,1669],[109.1,1676],[113.2,1683.7],[117,1688.4],[120.2,1688.1],
+    [122.9,1684.1],[124.5,1676.1],[123.9,1668.2],[122.1,1655],[121.5,1641],[121.5,1625],
+    [121.7,1605],[122.3,1580],[123.3,1555],[124.9,1530],[126.1,1510],[120,1502]],()=>1.72,0.29);
+  return {A,F,T,C}
+}
+
+// Above the ankle the original bones meet and the fibula runs into the skin. Keep the entire knee
+// and proximal shafts, blend the two shaft distances over 24 mm, then follow the new contours.
+// Change the shaft's drawing function only for tiles that reach this stretch.
+function ankleEnd(o,sh,T,tib,insertions){
+  const old=o.fn,upper=(x,y,px,d,q)=>y<1518000?old(x,y,px,d,q):false;
+  o.tcl=(q,X,Y,R)=>{q.fn=Y+R<1518?old:upper};
+  NEW(add(o.name,sh,1,(x,y,px,d,q)=>{
+    const Y=y/1000;if(Y<1518)return false;
+    const X=x/1000,w=sstep(1518,1542,Y);
+    if(w<1)d=mix(sdf(o.sh,X,Y),d,w);
+    if(d>=0)return false;
+    if(Y>1630)return footBone(x,y,px,d,q);
+    const u=(Y-(tib?1269:1298))/(tib?370:321);
+    const m=mix(sstep(0.9,0.7,u),sstep(1630,1550,Y),w);
+    bone(x,y,px,-d,mix(1,tib?4.5:2,m),tib?0.1*sstep(1630,1542,Y):0,1-0.92*m,w===1?sh:o.sh)
+  },{ct:1,ct0:1,nb:[T],insertions}))
+}
+
+// At an enthesis the mineralised fibrocartilage meets cortex directly.
+function footBone(x,y,px,d,o){
+  if(d>-0.07)for(const sh of o.insertions)if(sdf(sh,x/1000,y/1000)<0){
+    gLab='Cortical bone';boneM(x,y,px);return}
+  hBone(x,y,px,d,o)
+}
+
+// Each pair shares one grid. The tibiofibular syndesmosis bridges the space between the
+// shafts above the short synovial recess of the ankle. The two bones do not articulate here.
+function addFeet(legs){
+  const H=footBones(),ankle=SP([[59,1644],[89,1639],[127,1644],[128,1688],[107,1690],[90,1681],[62,1687]],1,false,0.65),
+    subtalar=SP([[63,1687],[89,1682],[115,1682],[116,1703],[94,1708],[65,1706]],1,false,0.65);
+  const bands=[
+    ['Distal tibiofibular syndesmosis','A','F',[[105,1614],[111,1624],[113,1640],[114,1660.8],[110.6,1660],[108.4,1658.9],[105.3,1659],[103,1642]],0.78],
+    ['Deltoid ligament · deep tibiotalar part','A','T',[[68.5,1675],[70.2,1676.6],[72.2,1680],[75.1,1681.4],[74.2,1685.9],[70.8,1686.3],[68.3,1681.9],[67.5,1677.5]],1.04],
+    ['Deltoid ligament · tibiocalcaneal part','A','C',[[64.6,1675],[67.7,1675.7],[68.9,1683.5],[69.5,1690],[71.7,1697],[68.7,1698.4],[66.9,1691.5],[66,1684.8]],1.42],
+    ['Calcaneofibular ligament','F','C',[[116.8,1683.5],[120.5,1686.1],[118.2,1693],[115.8,1698.5],[113.6,1706.4],[110.4,1707.2],[111.2,1701.6],[113.9,1695.8],[116.2,1689.6]],1.9]
+  ].map(([name,b,c,P,a])=>({name,b,c,sh:SP(P,1,false,0.15),ca:cos(a),sa:sin(a)}));
+  for(const s of [1,-1]){
+    const side=sh=>s>0?sh:mirS(sh),B={A:side(H.A),F:side(H.F),T:side(H.T),C:side(H.C)}, {A,F,T,C}=B;
+    const ins={A:[],F:[],T:[],C:[]},ls=bands.map(b=>{const sh=side(b.sh);ins[b.b].push(sh);ins[b.c].push(sh);return sh});
+    ankleEnd(legs[s].tib,A,T,true,ins.A);ankleEnd(legs[s].fib,F,T,false,ins.F);
+    NEW(add('Talus',T,0,footBone,{ct:0.78,ct0:0.78,nb:[A,F,C],insertions:ins.T}));
+    NEW(add('Calcaneus',C,0,footBone,{ct:0.85,ct0:0.85,nb:[T],insertions:ins.C}));
+    bands.forEach((b,k)=>NEW(add(b.name,ls[k],0,ankleBand,{b:B[b.b],c:B[b.c],ca:s*b.ca,sa:b.sa})));
+    const joint=(name,sh,L)=>{
+      NEW(add(name,side(sh),0,sh===ankle?ankleJoint:hJoint,{L,cT:1.8,s,fr:HF,bb:HBB,rc1:2,rc0:1.4,a:0,uni:true,arc:true,nm:()=>name}))};
+    const talus={sh:T,id:3};
+    joint('Ankle joint',ankle,[{sh:A,id:1},{sh:F,id:2},talus]);
+    joint('Subtalar joint',subtalar,[talus,{sh:C,id:4}])
+  }
+  const pair=(name,sh,ext,fn,extra)=>{for(const q of [sh,mirS(sh)])NEW(add(name,q,ext,fn,extra))};
+  // The flexor retinaculum roofs the tarsal tunnel. The tendon of flexor hallucis longus
+  // passes deep to the vessels and nerve in the groove under the sustentaculum tali.
+  // Count along the middle of the band and across it with a signed offset. Counting round
+  // its outline would switch from one edge to the other halfway through the collagen.
+  const roof=[[64.7,1671.5],[61,1677.4],[59.3,1684],[59.5,1692.6],[60.8,1699.2],
+    [63.1,1704.8],[68.5,1709.5],[76,1711.8],[82.4,1713.5]];
+  const cv=mkCurve(crSpline([[66,1669.5],...roof,[84.5,1714]],false,0.4),1.3,0.3);
+  pair('Flexor retinaculum',ST(roof,0.52,1),0,(x,y,px)=>{
+    gLab='Dense regular connective tissue';curveAt(cv,abs(x)/1000,y/1000);fibroL(cvS*1000,cvN*1000,px,0.84)});
+  const tendon=(name,X,Y,a,b,t)=>pair(name+' tendon',EL(X,Y,a,b,t,0.65,true),0.21,footTendon);
+  tendon('Tibialis posterior',62.85,1683.5,2.52,3.18,0.06);
+  tendon('Flexor digitorum longus',63.1,1691.3,1.89,2.26,-0.31);
+  tendon('Flexor hallucis longus',75.28,1704,2.49,2.37,-0.2);
+  tendon('Fibularis brevis',120.4,1698.6,2.14,3.25,0.4);
+  tendon('Fibularis longus',120.7,1705.4,2.65,2.35,-0.32);
+  pair('Posterior tibial artery',EL(64.48,1698.5,1.31,1.19,-0.5,0.85,true),0.32,vessel,{art:true,w:320,xs:true});
+  for(const [X,Y,t] of [[63.75,1695.64,-0.45],[65.1,1701.37,-0.55]])
+    pair('Posterior tibial vein',EL(X,Y,1.68,0.87,t,0.65,true),0.13,vessel,{art:false,w:130,xs:true});
+  // Complete fascicles in a common epineurium. Their separate outlines allow the tile
+  // renderer to discard all but the bundle in view at high power.
+  for(const [u,v,a,b,r] of [
+    [-1.53,-0.99,0.43,0.32,-0.52],[-0.53,-1.19,0.5,0.44,-0.11],[0.61,-1.18,0.47,0.48,0.4],[1.62,-0.99,0.46,0.33,0.53],
+    [-2.15,-0.12,0.4,0.55,0.25],[-1.05,-0.05,0.56,0.47,0.24],[0.16,-0.01,0.54,0.55,0.28],[1.25,-0.03,0.41,0.48,0.43],[2.2,0.04,0.36,0.58,-0.28],
+    [-1.66,0.93,0.45,0.34,0.49],[-0.68,1.02,0.41,0.52,-0.41],[0.45,1.15,0.53,0.49,-0.34],[1.58,0.99,0.52,0.32,-0.44]]){
+    const X=68.9+u*cos(0.36)+v*sin(0.36),Y=1704.42-u*sin(0.36)+v*cos(0.36);
+    pair('Tibial nerve',mkShape(ellP(X,Y,a,b,r-0.36),0.25,0.055),0,footNerve)}
+  pair('Tibial nerve',EL(68.9,1704.42,2.93,2.08,-0.36,1),0,(x,y,px)=>{gLab='Epineurium';epiF(x,y,px)});
+  pair('Abductor hallucis',SP([[66.9,1715.5],[70.6,1712],[77,1713.2],[80.7,1716.1],[81.4,1723],[83.7,1728.8],[80.9,1731.6],
+    [75.2,1731.2],[70.2,1728.2],[67.5,1723.3]],1,false,0.18),0,footMuscle);
+  pair('Hindfoot',SP([[43,1580],[91,1568],[144,1580],[144,1750],[97,1776],[44,1751]],1,false,1.7),0,footWall,{tcl:heelTile})
+}
+// The three bones meet at the lateral shoulder of the talus. A single fold hangs from
+// the syndesmosis into the recess. Measure its lining from all three surfaces so it does
+// not fold back on itself where the nearest two bones change.
+function ankleJoint(x,y,px,d,o){
+  const X=x/1000,Y=y/1000;
+  if(abs(X)>105&&abs(X)<112&&Y>1658&&Y<1666){
+    const a=sdf(o.L[0].sh,X,Y),b=sdf(o.L[1].sh,X,Y),t=sdf(o.L[2].sh,X,Y);
+    const da=a-HJT(a+t)*0.5,db=b-HJT(b+t)*0.5,dt=t-HJT(mn(a,b)+t)*0.5;
+    if(da>0&&db>0&&dt>0&&mn(a,b)+t>2.2){
+      const w=sstep(1659.3,1660.7,Y),rim=sMin(da-0.15*w,db-0.25*w,0.6);
+      const fold=sMin(sMin(rim,dt-0.17,0.6),1664.35-Y,0.8);
+      if(fold>0)synovium(x,y,px,fold,true);
+      else if(mn(a,b)<0.025&&mn(a,b)+t>3)synovium(x,y,px,0);
+      else{gLab='Joint cavity';oE+=0.015}
+      return}}
+  return hJoint(x,y,px,d,o)
+}
+function ankleBand(x,y,px,d,o){
+  const X=x/1000,Y=y/1000,db=mn(sdf(o.b,X,Y),sdf(o.c,X,Y));
+  ligamentT(x*o.ca+y*o.sa,y*o.ca-x*o.sa,px,db,'Ligament')
+}
+// Cross sections of tendon and nerve. The tendon sheath is the same as at the wrist, but here
+// the collagen bundles are cut across, with flattened profiles of tenocytes among the fibrils.
+function footTendon(x,y,px,d,o){
+  if(d>=0)return hTendon(x,y,px,d,o);
+  if(d>-0.038){gLab='Epitenon';fibroD(x,y,px,0.74,o,-d*1000);return}
+  voroB(x,y,310,0.82,801,11);
+  const b=vBS,c=line(b,6,px),nx=vNx,ny=vNy;
+  if(c>=0.5){gLab='Endotenon';fibro(x,y,px,0.43,802);return}
+  gLab='Tendon fascicle';
+  let E=0.89,H=0.012;
+  if(px<20){
+    E+=0.22*(vnoise(x/3.4,y/3.4,803)-0.5)*det(px,1,9);
+    if(px<6){voro(x,y,26,0.85,804);
+      const a=PI*h2(vI,vJ,805),h=b+nx*vDx+ny*vDy>10&&d<-0.044&&h2(vI,vJ,806)<0.56?nucl(vDx,vDy,3.25,1.35,cos(a),sin(a),px,1.8,0.15):0;
+      H=mix(H,h,det(px,1.5,6))}}
+  oE+=mix(E,0.43,c);oH+=mix(H,FIBH,c)
+}
+function footNerve(x,y,px,d){
+  if(d>-0.036){gLab='Perineurium';oE+=0.77+0.12*sin(-d*1300)*det(px,1,4);oH+=0.13;return}
+  gLab='Nerve fascicle';whiteK(x,y,px,3)
+}
+function footMuscle(x,y,px,d,o){
+  voroB(x,y,1650,0.8,809,52);
+  // Let each myofibre choose its fascicle at its centre, including the outermost row.
+  let rim=d;
+  if(px<25&&(vBS<110||d>-0.16)){
+    voro(x,y,52,0.8,477);const u=x-vDx,v=y-vDy;
+    rim=sdf(o.sh,u/1000,v/1000);voroB(u,v,1650,0.8,809,52)}
+  if(rim>-0.084){gLab='Epimysium';fibroP(x,y,px,0.76,o.sh,-d*1000);return}
+  if(vBS<35){gLab='Perimysium';fibro(x,y,px,0.53,810);return}
+  // The mean of these fibres cut across, measured at 1 µm/px. Bring down the
+  // contrast of the resolved myofibre edges as they fall below a pixel.
+  if(px>=25){gLab='Skeletal muscle (cross-section)';oE+=0.909;oH+=0.009;return}
+  muscleX(x,y,px);
+  oE-=0.071*(1-det(px,5,25));oH-=0.036*(1-det(px,2.5,6))
+}
+
+function footWall(x,y,px){
+  const X=x/1000,Y=y/1000;if(Y<1590)return false;
+  const dep=-gDb*1000;
+  if(Y>1718&&dep>3520){heelPad(x,y,px,dep);return}
+  const acral=wallAt(x,y,X,Y);
+  if(Y>1718&&dep>wSk-220){
+    let z=dep,u=x,v=y;
+    if(px<30&&dep<wSk+220){fatSeed(x,y);u=fcX;v=fcY;z=-sdf(S.body,u/1000,v/1000)*1000}
+    if(z>=wSk+260*(vnoise(u/900,v/900,203)-0.5)){heelPad(x,y,px,dep);return}}
+  wallLayers(x,y,px,dep,X,Y,acral,S.body,wSk,wFt,footDeep,110*sstep(1672,1630,Y))
+}
+function footDeep(x,y,px){
+  const Y=y/1000;
+  if(Y<1628){
+    const u=abs(x)/1000,e=1610-0.45*(u-90)+8*(vnoise(u/2.3,0,811)-0.5);
+    if(Y<e){gOrg='Skeletal muscle';muscle(x,y,px,0,1);return}
+    if(Y<e+0.18){gOrg='Leg';gLab='Aponeurosis';fibro(x,y,px,0.79,811);return}
+  }
+  gOrg=Y<1698?'Ankle':'Hindfoot';fatLob(x,y,px)
+}
+
+// In the loaded heel a fibrous sheet separates a thin layer of small chambers next
+// to the dermis from much larger, deeper ones. Their walls are collagenous septa,
+// thicker than those in ordinary subcutis. Stretch the deep chambers towards the
+// bone. Transform their normals and distances back into micrometres before drawing
+// the fibres and moulding each adipocyte against them.
+function heelTile(o,X,Y,R,px){
+  o.fn=footWall;
+  if(!px||R>0.6||Y-R<=1718)return;
+  const dep=-sdf(S.body,X,Y);
+  if(dep-R<3.52||abs(dep-6.8)<R+0.52)return;
+  const small=dep<6.8,x=X*1000;
+  voroB(x+440*(vnoise(x/4000,Y/3.6,813)-0.5),Y*(small?1000:530),small?1450:4100,0.76,small?814:815);
+  // The map to the chamber grid adds at most 0.25 R to a displacement R.
+  // Beyond three times the rounding radius all the smoothing terms are zero.
+  if(vB>1250*R+(small?190:450))o.fn=small?heelSmall:heelLarge
+}
+function heelSmall(x,y,px){gOrg='Heel fat pad';gLab='Superficial fat chambers';fat(x,y,px)}
+function heelLarge(x,y,px){gOrg='Heel fat pad';gLab='Deep fat chambers';fat(x,y,px)}
+function heelPad(x,y,px,dep){
+  const w=sstep(1718000,1738000,y);
+  const mid=dep-6800-460*(vnoise(x/3200,y/3400,812)-0.5),small=mid<0;
+  const f=small?1:0.53;
+  voroB(x+440*(vnoise(x/4000,y/3600,813)-0.5),y*f,small?1450:4100,0.76,small?814:815,w*(small?51:127));
+  const n=hyp(vNx,vNy*f),gap=vBS/n,hw=w*(small?39:115),sheet=abs(mid)-w*170;
+  const q=mn(sheet,gap-hw);
+  gOrg='Heel fat pad';gLab=small?'Superficial fat chambers':'Deep fat chambers';
+  const c=aa(-q,px);
+  if(c>=1||c>=0.5&&px<16){
+    if(sheet<gap-hw){gLab='Fibrous layer';fibroD(x,y,px,0.81,S.body,dep)}
+    else{gLab='Fibrous septum';septum(x,y,px,gap,vNx/n,vNy*f/n,0.78,hw)}
+    return}
+  fat(x,y,px,q);
+  if(c>0&&px>=16){lobMix(c,0.78,FIBH,0,0);if(c>=0.5)gLab=sheet<gap-hw?'Fibrous layer':'Fibrous septum'}
+}

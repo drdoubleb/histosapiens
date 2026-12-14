@@ -1,0 +1,104 @@
+// Anatomy of the coronal ankle and heel. Run node build.js, then node tools/foot.js.
+// Sample the slide itself, so an overlying structure masking a landmark fails the test too.
+const assert=require('node:assert/strict'),{engine,BUILD}=require('./lib.js'),E=engine(BUILD,0,0);
+const sites=[
+  [109,1647,'Distal tibiofibular syndesmosis','Ligament'],
+  [92,1664.83,'Ankle joint','Joint cavity'],
+  [74.2,1672,'Ankle joint','Joint cavity'],
+  [109.87,1672,'Ankle joint','Joint cavity'],
+  [69,1679.2,'Deltoid ligament · deep tibiotalar part','Enthesis · calcified fibrocartilage'],
+  [67.8,1688,'Deltoid ligament · tibiocalcaneal part','Ligament'],
+  [118.5,1688.86,'Calcaneofibular ligament','Enthesis · calcified fibrocartilage'],
+  [118.5,1689.1,'Calcaneofibular ligament','Enthesis · fibrocartilage'],
+  [115,1696,'Calcaneofibular ligament','Ligament'],
+  [96,1694.3,'Subtalar joint','Joint cavity'],
+  [75.28,1700.15,'Calcaneus','Cortical bone'],
+  [61,1677.4,'Flexor retinaculum','Dense regular connective tissue'],
+  [62.85,1683.5,'Tibialis posterior tendon'],
+  [63.1,1691.3,'Flexor digitorum longus tendon'],
+  [75.28,1701.59,'Flexor hallucis longus tendon','Synovial membrane'],
+  [75.28,1701.66,'Flexor hallucis longus tendon','Epitenon'],
+  [75.28,1704,'Flexor hallucis longus tendon'],
+  [120.4,1698.6,'Fibularis brevis tendon'],
+  [120.7,1705.4,'Fibularis longus tendon'],
+  [63.75,1695.64,'Posterior tibial vein'],
+  [65.92,1698.5,'Posterior tibial artery','Tunica media'],
+  [65.1,1701.37,'Posterior tibial vein'],
+  [69.05,1704.35,'Tibial nerve','Nerve fascicle'],
+  [69.56,1704.35,'Tibial nerve','Perineurium'],
+  [69.7,1704.35,'Tibial nerve','Epineurium'],
+  [74.8,1724,'Abductor hallucis','Skeletal muscle (cross-section)'],
+  [95,1742,'Heel fat pad','Deep fat chambers'],
+  [95,1746.35,'Heel fat pad','Fibrous layer'],
+  [95,1747,'Heel fat pad','Superficial fat chambers'],
+  [95,1752.95,'Skin','Stratum corneum']
+];
+
+// Follow the original shafts into the new ends. The fibula used to overlap the
+// tibia and come right up to the skin. Require room for the syndesmosis and the
+// overlying soft tissues, even where the two shafts come closest.
+function shafts(at,where){
+  let space=Infinity,cover=Infinity;
+  for(let y=1510;y<=1661;y+=0.5){
+    let tib=0,fib=Infinity,edge=0,skin=0;
+    for(let x=97;x<141;x+=0.25){
+      const q=at(x,y,20);
+      if(q.organ==='Tibia')tib=x;
+      if(q.organ==='Fibula'){fib=Math.min(x,fib);edge=x}
+      if(q.organ==='Glass'){skin=x;break}
+      assert.notEqual(q.part,'Articular cartilage',where+' between the shafts at '+y)}
+    assert.ok(tib&&edge&&skin,where+' shafts at '+y);
+    space=Math.min(space,fib-tib-0.25);cover=Math.min(cover,skin-edge-0.25)}
+  assert.ok(space>=2.5&&cover>=4,where+' shaft separation '+space+', fibular cover '+cover);
+  const tip=(x,name)=>{let y=1665;while(y<1692&&at(x,y,4).organ===name)y+=0.05;return y};
+  const delta=tip(118.5,'Fibula')-tip(68,'Tibia');
+  assert.ok(delta>6&&delta<13,where+' malleolar height difference '+delta);
+  return [space,cover,delta.toFixed(1)]}
+
+// Walk across both load-bearing joints and the cartilage on each malleolus.
+// In an oblique profile the 60 µm fluid cleft measures slightly wider.
+const layers=['Subchondral bone','Calcified cartilage','Articular cartilage','Joint cavity',
+  'Articular cartilage','Calcified cartilage','Subchondral bone'];
+function bearing(at,where,name,from,to,x,y,dx,dy){
+  const msg=where+' '+name+' at '+x+', '+y,order=[];
+  const read=t=>at(x+dx*t,y+dy*t,2);
+  assert.equal(read(0).organ,from,msg);
+  let u=0,fluid=0;
+  while(u<7000&&read(u/1000).organ===from)u+=20;
+  for(u-=100;u<8000;u+=5){
+    const q=read(u/1000),part=q.part==='Haversian canal'?'Subchondral bone':q.part;
+    if(part!==order.at(-1))order.push(part);
+    if(q.organ===to)break;
+    if(q.organ===name){if(part==='Joint cavity')fluid+=5}
+    else assert.equal(q.organ,from,msg)}
+  assert.deepEqual(order,layers,msg);
+  assert.ok(fluid>=55&&fluid<=75,msg+' fluid '+fluid+' µm')}
+
+let points=0,profiles=0;
+for(const sex of [0,1])for(const side of [1,-1]){
+  E.setSex(sex);
+  const at=(x,y,px)=>E.identify(side*x*1000,y*1000,px),where='sex '+sex+', side '+side;
+  for(const [x,y,name,part] of sites){
+    const q=at(x,y,2),msg=where+' at '+x+', '+y;
+    assert.equal(q.organ,name,msg);if(part)assert.equal(q.part,part,msg);
+    points++}
+  console.log(where,'shaft separation, cover, malleolar height difference (mm)',...shafts(at,where));
+  const check=(...args)=>{bearing(at,where,...args);profiles++};
+  for(let x=79;x<=105;x++)check('Ankle joint','Tibia','Talus',x,1661,0,1);
+  for(let y=1669;y<=1675;y++)check('Ankle joint','Tibia','Talus',71.5,y,1,0);
+  for(let y=1669;y<=1677;y++)check('Ankle joint','Talus','Fibula',107,y,1,0);
+  for(let x=84;x<=104;x++)check('Subtalar joint','Talus','Calcaneus',x,1689,0,1);
+  for(const x of [90,95,100]){
+    let base=0,sole=0,septa=0;
+    for(let i=0;i<=300;i++){
+      const y=1726+i/10,q=at(x,y,4);
+      if(q.organ==='Calcaneus')base=y;
+      if(q.organ==='Heel fat pad'&&q.part==='Fibrous septum')septa++;
+      if(q.organ==='Skin')sole=y;
+      assert.notEqual(q.organ,'Skeletal muscle',where+' muscle under heel')}
+    assert.ok(sole-base>16&&sole-base<25&&septa>0,where+' heel at '+x)}
+  // Surface receptors are placed by a hash of world coordinates. The tour
+  // uses the positive-x heel, where the new skin landmarks must hold in both sexes.
+  if(side===1)for(const [x,y,label] of [[94.883,1752.536,'Meissner corpuscle'],[92.726,1750.939,'Pacinian corpuscle'],[95.78,1750.543,'Eccrine sweat gland']]){
+    assert.equal(at(x,y,2).part,label,where);points++}}
+console.log('Foot and ankle passed at',points,'landmarks and',profiles,'profiles');
