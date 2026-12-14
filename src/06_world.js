@@ -72,7 +72,7 @@ function buildCoronal(){
   S.body=widenArms(crSpline(mirrorHalf(half),true,2),22,2);   // (the arms made wider than this outline has them: see 06c_elbow.js)
   // Where which hair grows (see the kinds of hair, HKP): the scalp; in the male the beard on the side of the face and jaw; coarse hair in the armpit
   // and round the perineum; body hair on the forearm and the leg, and in the male on the upper arm and thigh; vellus everywhere else.
-  S.body.hz=hairZones(S.body,(sx,X,Y)=>{const ax=abs(X);
+  S.body.hz=hairZones(S.body,(sx,X,Y)=>{const ax=abs(X)-(abs(X)>165?armLeanO(Y):0);   // (the arm is asked about where it lay before it leaned: the zones are given by place)
     if(Y<98&&ax<90)return 3;
     if(Y<228)return sx&&Y>118?4:1;
     if(Y<300)return 1;
@@ -193,15 +193,20 @@ function buildCoronal(){
   both(s=>{for(let i=0;i<10;i++)B('Rib',EL(s*ribX[i],ribY[i],4.3,7.5,0,2),0.9,0.85)});
   both(s=>B('Clavicle',ST(sgn([[30,297],[88,301],[150,312]],s),5.2,3),1.3,0.8));
   // (the shaft keeps its width to its lower end, where the end of its own takes over: it widened into a round end once, before the elbow had one)
-  // (measured on the grid the old outline was measured on, same step and same lattice, so that the upper end, which did not change, is exactly as it was)
-  const HUP=[[196,336],[200,356],[206,440],[213,540],[221,598]],humSh=s=>{const P0=strokeP(sgn(HUP,s),[20,15,10.5,10.5,19],0,true);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-    for(let i=0;i<P0.length;i+=2){x0=mn(x0,P0[i]);x1=mx(x1,P0[i]);y0=mn(y0,P0[i+1]);y1=mx(y1,P0[i+1])}let h=mx(x1-x0,y1-y0)/220;h=h<0.1?0.1:h>2?2:h;const pad=7+2*h;
-    return mkShape(strokeP(sgn(HUP,s),[20,15,10.5,10.5,10.5],0,true),7,h,false,[x0-pad,y0-pad])};
-  const hum={};both(s=>{hum[s]=Object.assign(BL('Humerus',humSh(s),3.4,0.25,316,617),{ct:3.4,red:0.25,l0:316,l1:617,E:[]})});
+  // The shafts of the arm's long bones are the strokes they always were, each point of the outline moved towards the trunk by the arm's lean at
+  // its level (armLean, see the carrying angle in 06c_elbow.js), and measured on the grid the stroke was measured on, same step and same
+  // lattice: where the lean is nothing (the head of the humerus, radius and ulna at the wrist) the bone is exactly as it was.
+  // (R0: the radii the grid was first laid out for, where those have changed since)
+  const leanSt=(pts,R,band,s,fine,R0)=>{const P=strokeP(sgn(pts,s),R,0,fine),B=R0?strokeP(sgn(pts,s),R0,0,fine):P;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+    for(let i=0;i<B.length;i+=2){x0=mn(x0,B[i]);x1=mx(x1,B[i]);y0=mn(y0,B[i+1]);y1=mx(y1,B[i+1])}let h=mx(x1-x0,y1-y0)/220;h=h<0.1?0.1:h>2?2:h;const pad=band+2*h;
+    for(let i=0;i<P.length;i+=2)P[i]+=s*armLean(P[i+1]);
+    return mkShape(P,band,h,false,[x0-pad,y0-pad])};
+  const HUP=[[196,336],[200,356],[206,440],[213,540],[221,598]];
+  const hum={};both(s=>{hum[s]=Object.assign(BL('Humerus',leanSt(HUP,[20,15,10.5,10.5,10.5],7,s,true,[20,15,10.5,10.5,19]),3.4,0.25,316,617),{ct:3.4,red:0.25,l0:316,l1:617,E:[]})});
   // The forearm's two bones, their shafts as they always were; at the wrist each runs into an end of its own, and below them the bones of the hand
   // with the joints between them (see addHand in 06b_hand.js). The old hand, a lens of carpal bones and four rods, is gone.
-  const fa={};both(s=>{fa[s]={R:Object.assign(BL('Radius',ST(sgn([[240,622],[256,720],[268,790]],s),[7,6,8],4),2,0,615,798),{ct:2,red:0,l0:615,l1:798,E:[]})}});
-  both(s=>{fa[s].U=Object.assign(BL('Ulna',ST(sgn([[218,618],[234,720],[247,792]],s),[8,6,5.5],4),2,0,610,798),{ct:2,red:0,l0:610,l1:798,E:[]})});
+  const fa={};both(s=>{fa[s]={R:Object.assign(BL('Radius',leanSt([[240,622],[256,720],[268,790]],[7,6,8],4,s),2,0,615,798),{ct:2,red:0,l0:615,l1:798,E:[]})}});
+  both(s=>{fa[s].U=Object.assign(BL('Ulna',leanSt([[218,618],[234,720],[247,792]],[8,6,5.5],4,s),2,0,610,798),{ct:2,red:0,l0:610,l1:798,E:[]})});
   seedOff-=10;
   const HND={};both(s=>{HND[s]=addHand(s,fa[s].R,fa[s].U)});
   both(s=>addElbow(s,hum[s],fa[s].R,fa[s].U));   // the elbow (06c_elbow.js)
@@ -564,6 +569,7 @@ function buildCoronal(){
   add('Mediastinum and pleural space',SP(mirrorHalf([[0,300],[46,307],[108,325],[134,362],[142,430],[141,500],[138,566],[60,551],[0,546]]),2),0,cavFat);
   add('Mesentery',SP(mirrorHalf([[0,548],[60,551],[137,568],[142,620],[143,690],[147,760],[151,820],[140,872],[100,902],[50,914],[0,916]]),2),0,cavFat);
   for(const e of earApps)e.sh.hk=1;
+  both(s=>addArmWall(s));   // the wall of each arm where it leans (06c_elbow.js): last, so that it draws what nothing else has
   return finishPlane({name:'Coronal',body:S.body,ORG,wall:bodyWall,apps:[{sh:S.scrot,sex:1,wall:scrotalWall}].concat(earApps),sub:[handOutline(HND[1]),handOutline(HND[-1])]});
 }
 
