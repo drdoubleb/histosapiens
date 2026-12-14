@@ -4,17 +4,31 @@
 // another bone at a joint (o.nb: the bones it meets) its surface has no periosteum: under the articular cartilage the subchondral plate, and
 // beyond the cartilage, within the joint, synovial membrane over bare bone (that is drawn by the joint).
 let hbS=0;   // across the surface nearest a point inside a bone: the width of the joint there, mm (large where there is none)
-function hGap(o,X,Y,dep){let e=1e9;for(let i=0;i<o.nb.length;i++){const q=o.nb[i];if(X<q.bx0-HBB||X>q.bx1+HBB||Y<q.by0-HBB||Y>q.by1+HBB)continue;const v=sdf(q,X,Y);if(v<e)e=v}hbS=e-dep;return hbS}
+function hGap(nb,X,Y,dep){let e=1e9;for(let i=0;i<nb.length;i++){const q=nb[i];if(X<q.bx0-HBB||X>q.bx1+HBB||Y<q.by0-HBB||Y>q.by1+HBB)continue;const v=sdf(q,X,Y);if(v<e)e=v}hbS=e-dep;return hbS}
+// A long bone of the arm (humerus, radius, ulna) is its shaft, as it always was, and at each end where it meets the bones of a joint, an end of its
+// own (o.E: for each end {sh: its outline, fr: the frame it is laid out in, s: the side, sg: +1 if it lies towards +v in that frame, -1 if
+// towards -v, vc: the level, v in the frame, where it takes over from the shaft}). Within 12 mm of that level the shaft and the end are drawn as
+// one bone: the shaft (o.sh2) up to the level, the end beyond it, their outlines joined. The shaft's organ keeps its own function (limbShaft)
+// for the rest of its length, so that a shaft costs nothing more away from its ends; each end is an organ of its own after it.
+// (How near a point is to an end is a linear function of X and Y for each end, kept as three numbers in K. It is asked once for a tile, in
+// cull() (o.tcl), and only a tile that reaches within 12.5 mm of an end asks it again for each point: a shaft costs nothing more away from its
+// ends. Where that test and hBone's round differently, both draw the shaft alike, so no pixel depends on its tile.)
+function limbShaft(o){const sh=o.sh,ct=o.ct,c0=mn(o.ct,1),red=o.red,l0=o.l0,l1=o.l1,E=o.E,K=new Float64Array(E.length*3);let near=true;
+  for(let i=0;i<E.length;i++){const q=E[i],F=q.fr;K[i*3]=q.sg*q.s*F.n;K[i*3+1]=q.sg*F.c;K[i*3+2]=-q.sg*(F.x*F.n+F.y*F.c+q.vc)}
+  o.tcl=(oo,cx,cy,R)=>{near=false;for(let i=0;i<K.length;i+=3)if(K[i]*cx+K[i+1]*cy+K[i+2]>=-12.5-R){near=true;break}};   // (the distance changes by 1 mm a mm)
+  return (x,y,px,d,oo)=>{const X=x/1000,Y=y/1000;
+    if(near)for(let i=0;i<K.length;i+=3)if(K[i]*X+K[i+1]*Y+K[i+2]>=-12.5)return hBone(x,y,px,d,oo);
+    const u=(Y-l0)/(l1-l0),m=sstep(0.1,0.3,u)*sstep(0.9,0.7,u);bone(x,y,px,-d,mix(c0,ct,m),red,1-0.92*m,sh)}}
 function hBone(x,y,px,d,o){
-  const X=x/1000,Y=y/1000;let dep=-d,m,shp=o.sh;
-  if(o.sh2){ // the end of the radius or the ulna and its shaft (o.sh2), drawn as one bone: the end (o.sh3) takes over from the shaft at the level o.vc
-    hLoc(o.s,X,Y);const u=(Y-o.l0)/(o.l1-o.l0);m=sstep(0.1,0.3,u)*sstep(0.9,0.7,u);
-    if(hV<o.vc-12){if(o.sh!==o.sh2)return false;bone(x,y,px,dep,mix(mn(o.ct,o.ct0),o.ct,m),0,1-0.92*m,shp);return}   // (the shaft, as it was)
-    dep=hV<o.vc?mx(mn(-sdf(o.sh2,X,Y),o.vc-hV),-sdf(o.sh3,X,Y)):-sdf(o.sh3,X,Y);shp=null;if(dep<=0)return false}
+  const X=x/1000,Y=y/1000;let dep=-d,m,shp=o.sh,e=null;
+  if(o.E){const u=(Y-o.l0)/(o.l1-o.l0),E=o.E;m=sstep(0.1,0.3,u)*sstep(0.9,0.7,u);
+    let w=-1e9;e=E[0];for(let i=0;i<E.length;i++){const q=E[i];fLoc(q.fr,q.s,X,Y);const v=q.sg*(hV-q.vc);if(v>w){w=v;e=q}}
+    if(w<-12){if(o.sh!==o.sh2)return false;bone(x,y,px,dep,mix(mn(o.ct,o.ct0),o.ct,m),o.red,1-0.92*m,shp);return}   // (the shaft, as it was)
+    dep=w<0?mx(mn(-sdf(o.sh2,X,Y),-w),-sdf(e.sh,X,Y)):-sdf(e.sh,X,Y);shp=null;if(dep<=0)return false}
   else{const A=o.ax,t=A?((X-A[0])*A[2]+(Y-A[1])*A[3])/A[4]:0.5;m=A?sstep(0.1,0.3,t)*sstep(0.86,0.68,t):0}
   let cw=0;
-  if(dep<1.5){const g=hGap(o,X,Y,dep);cw=g<HJC?1:0}
-  bone(x,y,px,dep+0.07*cw,mix(mn(o.ct,o.ct0),o.ct,m),0,1-0.92*m,cw?null:shp);
+  if(dep<1.5){const g=hGap(o.E&&e.nb?e.nb:o.nb,X,Y,dep);cw=g<HJC?1:0}   // (an end that brings its own list of the bones it meets, e.nb, is asked about those alone: near the elbow the radius and ulna are no joint to each other's shafts)
+  bone(x,y,px,dep+0.07*cw,mix(mn(o.ct,o.ct0),o.ct,m),o.E?o.red:0,1-0.92*m,cw?null:shp);
   if(cw&&hbS<HJ2&&gLab==='Cortical bone')gLab='Subchondral bone';
 }
 // ----- small synovial joints -----
@@ -27,21 +41,37 @@ function hBone(x,y,px,d,o){
 // fibrocartilage, so that it runs on from the hyaline cartilage of the bone it is bound to.
 const HJK=0.06,HJ1=2.2,HJ2=3.0,HJC=3.6;
 const HJT=(S)=>S<HJ1?S-HJK:(HJ1-HJK)*sstep(HJ2,HJ1,S);   // how much of the width is cartilage
-let hjA=-1,hjB=-1,hjDA=0,hjDB=0,hjDC=0;
-function hNear(L,X,Y){let dA=1e9,dB=1e9,dC=1e9,a=-1,b=-1;   // the two nearest of a list of bones (and how far the third is)
-  for(let i=0;i<L.length;i++){const q=L[i].sh;if(X<q.bx0-HBB||X>q.bx1+HBB||Y<q.by0-HBB||Y>q.by1+HBB)continue;const v=sdf(q,X,Y);
-    if(v<dA){dC=dB;dB=dA;b=a;dA=v;a=i}else if(v<dB){dC=dB;dB=v;b=i}else if(v<dC)dC=v}
-  hjA=a;hjB=b;hjDA=dA;hjDB=dB;hjDC=dC}
-// A joint organ: o.L, the bones; o.cT, the thickness of the capsule; o.lig, the name of the capsule at the sides (collateral ligaments);
+let hjA=-1,hjB=-1,hjC=-1,hjDA=0,hjDB=0,hjDC=0;
+function hNear(L,X,Y,m){let dA=1e9,dB=1e9,dC=1e9,a=-1,b=-1,c=-1;   // the two nearest of a list of bones (and the third); m: how far out of its box a bone is asked
+  for(let i=0;i<L.length;i++){const q=L[i].sh;if(X<q.bx0-m||X>q.bx1+m||Y<q.by0-m||Y>q.by1+m)continue;const v=sdf(q,X,Y);
+    if(v<dA){dC=dB;c=b;dB=dA;b=a;dA=v;a=i}else if(v<dB){dC=dB;c=b;dB=v;b=i}else if(v<dC){dC=v;c=i}}
+  hjA=a;hjB=b;hjC=c;hjDA=dA;hjDB=dB;hjDC=dC}
+// A joint organ: o.L, the bones; o.cT, the thickness of the capsule; o.lig, the name of the capsule at the sides (collateral ligaments); o.fr and
+// o.a: the frame it is laid out in, and the angle in it along which the capsule's fibres run;
 // o.fill(X, Y): true where what lies between bones beyond their capsules is ligament (within the carpus). o.nm(A, B): the joint's name.
 function hJoint(x,y,px,d,o){
-  const X=x/1000,Y=y/1000;hNear(o.L,X,Y);if(hjB<0)return false;
-  let A=o.L[hjA],Bo=o.L[hjB],dA=hjDA,dB=hjDB;const S=dA+dB;
+  const X=x/1000,Y=y/1000;hNear(o.L,X,Y,o.bb);if(hjB<0)return false;
+  let A=o.L[hjA],Bo=o.L[hjB],dA=hjDA,dB=hjDB;
   if(dA<=0)return false;
+  // beside a thin member that hugs a bone (A.hug: the annular ligament round the radial head), a point on its far side is as near the two as one
+  // between them. Between them the two distances differ by no more than the gap; beyond the member the bone is further than the member by the
+  // gap and the member's thickness, more than A.tk. There the pair does not count, and the joint is between the member and the third (as at the
+  // upper end of the annular ligament, between it and the capitulum; beside it, the third is far, and the joint draws nothing).
+  // Above the member's end, where both are about as far, the joint is likewise between the member and the third if the third is the nearer of
+  // the two outside their gap (there the capsule runs from the annular ligament up to the humerus); below it, where the third is far, the pair
+  // stands (the capsule closing the recess round the neck of the radius).
+  if(A.thin&&Bo.id===A.hug&&(dB-dA>A.tk||(dA+dB>HJC&&hjDC<dB))){if(hjC<0)return false;Bo=o.L[hjC];dB=hjDC;hjDC=1e9}
+  const S=dA+dB;
   // where a third bone is about as near, as where three meet, the space between them is closed on every side: there is no margin for a
   // capsule to close, and the line where it would lie is moved out of reach (smoothly, so that it bends away rather than stops)
-  const hc=HJC+6*sstep(1.2,0.4,hjDC-dB)*sstep(3.2,2.4,hjDC);   // (and only where the third is near: within the reach of every bone's distance)
-  if(S>hc+o.cT){if(o.fill&&o.fill(X,Y)){gLab='Interosseous ligament';fibro(x,y,px,0.82,741);return}return false}
+  const hc=HJC+6*sstep(1.2,0.4,hjDC-dB)*sstep(o.rc1,o.rc0,hjDC);   // (and only where the third is near: o.rc1 to o.rc0, within the reach of every bone's distance)
+  if(S>hc+o.cT+(o.uni?0.5:0)){if(o.fill&&o.fill(X,Y)){gLab='Interosseous ligament';fibro(x,y,px,0.82,741);return}return false}
+  // a capsule of one thickness (o.uni, the elbow): cT is then twice its thickness in mm, not its width in units of S, which grows with distance as
+  // fast as the two bones' distances together (see the synovial membrane below): where they part slowly, as in the lateral recess of the elbow,
+  // the capsule would otherwise swell into a block
+  // (and its outer edge rounds the corner where the second-nearest bone changes: the width there is taken from a smooth minimum of the second
+  // and third, as where the radial head gives way to the annular ligament round it in the lateral recess)
+  if(o.uni&&S>hc){sdfD(A.sh,X,Y,dA);const gx=sgX,gy=sgY;sdfD(Bo.sh,X,Y,dB);if(dA+sMin(dB,hjDC,1.5)>hc+o.cT*0.5*mx(0.3,hyp(gx+sgX,gy+sgY)))return false}
   gOrg=o.nm(A,Bo,X,Y);
   if(o.tie&&o.tie(A,Bo)){ // two that are bound together (the triangular fibrocartilage to the radius): the angle where they meet is filled with it
     if(S<HJ1){gOrg=A.fc||Bo.fc;gLab='Fibrocartilage';meniscusT(x,y,px,9);return}
@@ -62,7 +92,8 @@ function hJoint(x,y,px,d,o){
   const sI=hc-S;   // in from the capsule, in units of S (at the sides of a joint about twice the distance)
   if(sI<0){ // the capsule, or a collateral ligament
     const db=mn(dA,dB),side=o.fill&&o.fill(X,Y)?'Interosseous ligament':o.lig?o.lig(A,Bo):'';
-    hLoc(o.s,X,Y);const sa=(hU*sin(o.a)+hV*cos(o.a))*1000;   // (along the digit, or the hand)
+    fLoc(o.fr,o.s,X,Y);const sa=(hU*sin(o.a)+hV*cos(o.a))*1000;   // (along the digit, the hand or the limb, in the joint's frame)
+    if(o.uni){gLab=side||'Joint capsule';fibro(x,y,px,0.82,752);return}   // (a capsule that runs every way round its joint, as at the elbow: dense collagen without one direction, and no step where the nearest pair of bones changes; its ligaments are organs of their own)
     if(side)ligamentT(sa,-sI*500,px,db,side);else{gLab='Joint capsule';fibroL(sa+A.id*3e4,-sI*500,px,0.8)}
     return}
   // the synovial membrane on the inner face of the capsule, and the loose tissue under it. sI is in units of S, which grows with distance as fast

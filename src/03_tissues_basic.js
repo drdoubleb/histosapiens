@@ -555,13 +555,17 @@ const SWP=0.62;let skJz=0;
 let skHk=null;
 let skDp=null,skLm=null;   // for skin on a part of the body with a surface or a depth of its own (the eyebrow's ridge): its depth below the surface at a point (mm in, um out), and the depth of its dermis there (um in, um out)
 function swIn(sh,cx,cy,lim){const cd=skDp?skDp(cx/1000,cy/1000):-sdf(sh,cx/1000,cy/1000)*1000;if(skLm)lim=skLm(cx,cy);return cd>1275&&cd<(skJz?lim+260*(vnoise(cx/900,cy/900,203)-0.5):lim)-135}
+// The body wall at a point: the depth of its skin (wSk) and of the subcutaneous fat under it (wFt), um, and how acral its skin is (returned).
+// Thin skin eases into the thick skin of the hand and of the foot over a few centimetres, with no step in any layer. Whatever draws in place of
+// the wall's muscle (the muscles beside the elbow) asks here where that muscle begins: wSk + wFt + WFW, under the deep fascia.
+let wSk=0,wFt=0;const WFW=110;
+function wallAt(x,y,X,Y){const acral=mx(sstep(1690,1720,Y),abs(X)>236&&Y<990?sstep(836,866,Y):0);wSk=mix(2300,3300,acral);wFt=regionFat(X,Y)*(0.8+0.4*vnoise(x/30000,y/30000,201));return acral}
 function bodyWall(x,y,px,dB){
   if(gWs){gWs.wall(x,y,px,dB,gWs);return}   // a part of the body redrawn with an outline of its own
-  // thin skin eases into the thick skin of the hand and of the foot over a few centimetres, with no step in any layer
-  const X=x/1000,Y=y/1000,ax=abs(X),acral=mx(sstep(1690,1720,Y),ax>236&&Y<990?sstep(836,866,Y):0);
+  const X=x/1000,Y=y/1000,acral=wallAt(x,y,X,Y),sk=wSk,ft=wFt;
   // the armpit: apocrine glands, each with its duct, among the coarse hairs and the eccrine glands
   if(apoZone(X,Y)){const dep=-dB*1000;if(dep<3500&&apoGland(x,y,px,dep,X,Y))return;apZ=1}
-  wallLayers(x,y,px,-dB*1000,X,Y,acral,S.body,mix(2300,3300,acral),regionFat(X,Y)*(0.8+0.4*vnoise(x/30000,y/30000,201)));apZ=0;
+  wallLayers(x,y,px,-dB*1000,X,Y,acral,S.body,sk,ft);apZ=0;
 }
 function wallLayers(x,y,px,dep,X,Y,acral,sh,sk,ft,deep,fw){ // dermis | subcutis | fascia (fw um thick, if given) | muscle (or what deep draws); at both edges of the subcutis each fat cell is kept or dropped whole
   const jz=sk+260*(vnoise(x/900,y/900,203)-0.5);
@@ -569,7 +573,7 @@ function wallLayers(x,y,px,dep,X,Y,acral,sh,sk,ft,deep,fw){ // dermis | subcutis
   if(px<30&&(abs(dep-jz)<75||abs(dep-sk-ft)<75)){fatSeed(x,y);const ds=-sdf(sh,fcX/1000,fcY/1000)*1000;fatH=ds>=sk+260*(vnoise(fcX/900,fcY/900,203)-0.5)&&ds<sk+ft}
   if(fatH){gOrg='Subcutis';fatLob(x,y,px);return}
   if(dep<sk+ft*0.5){skJz=1;skin(x,y,px,dep,X,Y,acral,sh,sk);skJz=0;return}
-  if(dep<sk+ft+(fw===undefined?110:fw)){gOrg='Deep fascia';gLab='Dense connective tissue';fibroD(x,y,px,0.85,sh,dep);return}
+  if(dep<sk+ft+(fw===undefined?WFW:fw)){gOrg='Deep fascia';gLab='Dense connective tissue';fibroD(x,y,px,0.85,sh,dep);return}
   if(deep){deep(x,y,px);return}
   gOrg='Skeletal muscle';muscle(x,y,px,0,1);
 }
