@@ -145,4 +145,15 @@ module.exports=[
     points:[[46.1,143.7,'vestibule'],[46.3,143.67,'utricular macula'],[43.97,144.62,'saccular macula'],[44.72,144.62,'saccule'],[45.75,140.75,'ampulla'],[45.65,140.9,'crista'],[45.57,141.3,'crista base'],[45.9,140.2,'cupula'],
       [40.55,147.8,'ganglion'],[42.9,145.6,'twig'],[43.5,142.5,'ampullary twig'],[44.4,143.62,'utricular twig'],[47.75,139.75,'lateral canal'],[48.7,143.5,'oval window'],[41.5,147.3,'fundus'],[45.3,143.75,'twig end']]
       .flatMap(([x,y,n])=>[[0,0,x,y,n],[0,1,x,y,n+' (m)'],[0,0,-x,y,n+', other ear'],[0,1,-x,y,n+', other ear (m)']])},
+  {name:'shoulder-hip',about:'ball-and-socket joints, labra, cuff, bursa, femoral head ligament, abductors and shaft joins',tiles:2,
+    px:[0.15,0.5,1,2,3,4,5,6,7.9,8,12,16,20,29,30,40,48,49,65,128,250,251,512],
+    points:[[166.63,352.5,'glenohumeral cleft'],[165.42,352.5,'glenoid plate'],[168.4,352.5,'head, calcified cartilage'],
+      [172.8,334.8,'superior labrum'],[170.6,367,'inferior labrum'],[179,374,'axillary pouch'],[178,378,'capsule'],
+      [156.3,312,'acromioclavicular joint'],[186,323.33,'bursal lining'],[189.5,326,'cuff'],[205,333.4,'supraspinatus insertion'],
+      [148,331.3,'supraspinatus to tendon'],[224,360,'deltoid'],[188.7,414,'humeral shaft'],[216.6,414,'lateral shaft'],
+      [98.7,884.76,'hip cleft'],[98.7,886.85,'femoral tidemark'],[98.7,882.9,'acetabular roof'],[115,888.8,'acetabular labrum'],
+      [73,909,'fat in acetabular fossa'],[77.3,917,'ligament of head'],[78,914.8,'fovea'],[81,927,'transverse ligament'],
+      [121,894,'hip capsule'],[105,951,'lesser trochanter'],[132,910.4,'gluteus minimus insertion'],[147,909,'gluteus medius insertion'],
+      [110.2,990,'medial femoral shaft'],[140.3,990,'lateral shaft'],[103,869,'ilium beside colon']]
+      .flatMap(([x,y,n])=>[[0,0,x,y,n],[0,1,-x,y,n+', opposite side (m)']])},
 ];

@@ -191,7 +191,7 @@ function buildCoronal(){
   const BL=(name,sh,ct,red,y0,y1)=>add(name,sh,0,(x,y,px,d)=>{const u=(y/1000-y0)/(y1-y0),m=sstep(0.1,0.3,u)*sstep(0.9,0.7,u);bone(x,y,px,-d,mix(mn(ct,1),ct,m),red,1-0.92*m,sh)});
   const ribY=[332,358,384,410,436,462,488,514,540,566],ribX=[116,137,143,146,147,147,146.5,145.5,144,143];
   both(s=>{for(let i=0;i<10;i++)B('Rib',EL(s*ribX[i],ribY[i],4.3,7.5,0,2),0.9,0.85)});
-  both(s=>B('Clavicle',ST(sgn([[30,297],[88,301],[150,312]],s),5.2,3),1.3,0.8));
+  const clav={};both(s=>clav[s]=B('Clavicle',ST(sgn([[30,297],[88,301],[150,312]],s),5.2,3),1.3,0.8));
   // (the shaft keeps its width to its lower end, where the end of its own takes over: it widened into a round end once, before the elbow had one)
   // The shafts of the arm's long bones are the strokes they always were, each point of the outline moved towards the trunk by the arm's lean at
   // its level (armLean, see the carrying angle in 06c_elbow.js), and measured on the grid the stroke was measured on, same step and same
@@ -211,7 +211,8 @@ function buildCoronal(){
   const HND={};both(s=>{HND[s]=addHand(s,fa[s].R,fa[s].U)});
   both(s=>addElbow(s,hum[s],fa[s].R,fa[s].U));   // the elbow (06c_elbow.js)
   both(s=>{for(const o of [hum[s],fa[s].R,fa[s].U])o.fn=limbShaft(o)});   // (once every end of each shaft is known)
-  both(s=>B('Ilium',ST(sgn([[146,812],[132,848],[110,876]],s),[5,7,10],4),1.5,0.85));
+  addBallJoints(false,hum,clav);   // shoulder and hip: see 06d_ball.js
+  const femora={};
   // The knee, cut through both condyles of the femur. The shaft of each bone is the stroke it always was. Its end at the knee is an outline of its
   // own (the two condyles with the notch between them; the plateau of the tibia with its eminence), and shaft and end are drawn as one bone: depth
   // is reckoned inside the two together, so no line shows where they overlap. Round and between them, the joint (see kneeJoint).
@@ -230,11 +231,12 @@ function buildCoronal(){
         if(dep<1.2){cw=kneeCart(K,X,Y,fem);np=fem?sstep(1241,1245,Y):sstep(1274,1270,Y)}}   // (cw: under articular cartilage; np: within the joint. Neither surface has a periosteum)
       const u=(Y-y0)/(y1-y0),m=sstep(0.1,0.3,u)*sstep(0.9,0.7,u);
       bone(x,y,px,dep+0.07*mx(cw,np),mix(mn(ct,1),ct,m),red,1-0.92*m,dep===-d?sh:null);if(cw>0.5&&gLab==='Cortical bone')gLab='Subchondral bone'};
-    add('Femur',fm,0,kb(fm,5,0.3,875,1265,true));NEW(add('Femur',fc,0,kb(fc,5,0.3,875,1265,true)));
+    femora[s]=add('Femur',fm,0,kb(fm,5,0.3,875,1265,true));NEW(add('Femur',fc,0,kb(fc,5,0.3,875,1265,true)));
     add('Tibia',tb,0,kb(tb,4.5,0.1,1269,1639,false));NEW(add('Tibia',tp,0,kb(tp,4.5,0.1,1269,1639,false)));
     BL('Fibula',ST(sgn([[131,1304],[124,1450],[113,1612]],s),[6,5.5,7],4),2,0,1298,1619);   // (after the tibia as it always was, and before the joint, whose lateral ligament ends on its head)
     seedOff--;   // (the lens of cartilage that stood for the joint is gone)
     NEW(add('Knee joint',SP(sgn([[60,1234],[99.5,1232],[139,1234],[141.5,1263],[139,1302],[104,1305],[76,1318],[60,1316],[57.5,1272]],s),3),0,kneeJoint,{K}))});
+  addBallJoints(true,femora);
   both(s=>B('Tarsal bones',EL(s*94,1672,22,26,0,3),1,0));
 
   // ---- abdomen ----
