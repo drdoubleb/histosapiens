@@ -1,6 +1,6 @@
 # Working on Histo sapiens
 
-Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 486 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
+Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 508 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
 
 The owner is a pathologist. He reads the slide, not the code, and the audience is other pathologists. What matters is that the histology is right at every magnification and that zooming is smooth.
 
@@ -85,5 +85,10 @@ Remove an item in the pull request that does it.
   - Four of the five lactiferous ducts end blind in the stroma behind the nipple (sagittal, female: -109.3, 439.3; 0.7 mm) because no duct of the breast lies near enough to end in. The lining turns the closed end, but a duct that ran on into a lobule would be truer.
   - The diaphragm ends square between the vena cava and the aorta (-4, 546; 4 mm).
 - The "Still not right" lists of pull requests #71 and #72 (nipple duct openings, hair shafts that end at the surface, slit lines at low power, and others).
+- **Left after the hand and wrist** (coronal; the left hand mirrors the right, so each place has its twin at -x):
+  - The lunate, trapezoid and capitate meet another bone within 3 mm all the way round, so the seam of the coordinate along their surface (`hEnds` in `src/06b_hand.js`) falls in cartilage: at (250.9, 802.3), (262.9, 833.4) and (253.4, 832.1). Not seen at 1 µm per pixel at the lunate; the trapezoid may show cells changing direction along a line there.
+  - The digits have no flexor or extensor tendons, digital nerves or vessels, and no nail; of the tendons at the wrist only extensor carpi ulnaris is drawn.
+  - Slower than the plain muscle the hand replaced: the wrist by 60 to 90% at 1 to 20 µm per pixel (about 3.8 to 4.3 ms a tile), the palm by about 65% at 1 µm; the forearm above it by 11 to 17% at 1 to 4 µm, though it draws nothing new (`tools/time.js` with both builds warmed at the same places first; warm-up matters, because on main too a visit to the kidney leaves the liver a quarter slower). Setting up the coronal plane takes about 0.27 s and 10 MB more; the sagittal plane, unchanged, reads 70 to 130 ms slower, perhaps the larger engine to compile.
+  - Every skeletal muscle steps by about 4 between 8 and 4 µm per pixel (`lod.js`); the hand's muscles show it as the forearm's did.
 - The epidermis from far off is 10 to 24 units darker, in red and green, than the mean of its fine view (`farfine.js`, far label "Epidermis"), on all skin. It is a thin band, so part of that is the edge of the label; not yet looked into.
 - Known audit noise, not defects: deep fascia (a one-pixel edge), thin bone patches at 128 to 64 µm per pixel, pituitary pars intermedia.

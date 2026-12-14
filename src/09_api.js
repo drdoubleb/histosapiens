@@ -2,6 +2,7 @@
 const BUILD=[buildCoronal,buildSagittal,buildTransverse];
 let gPl=0,cR=0,cG=0,cB=0;
 let gDb=0;   // mm from the surface of the body at the point being drawn (negative inside)
+let gWs=null;   // where a part of the body is redrawn with an outline of its own (P.sub, below), that part: its wall draws the body wall there
 const GL_R=247,GL_G=246,GL_B=249;
 const tc=[];let tcN=0;
 function plane(){return PL[gPl]||(PL[gPl]=BUILD[gPl]())}
@@ -28,9 +29,15 @@ function tissueAt(x,y,px,dB,app,P){
       gOrg=o.name;gLab='';if(o.fn(x,y,px,d,o)!==false)return}}
   gLab='';if(app){const a=P.apps[app-1];a.wall(x,y,px,dB,a)}else P.wall(x,y,px,dB);
 }
+// A part of the body redrawn with an outline of its own (a hand with its fingers apart where the body's outline has a mitten): within its box,
+// from where its weight w rises above zero, distance is measured from its outline instead, the two eased together while the weight is below 1.
+// (A function of its own, not written out in sample(): that kept sample() as quick as it was everywhere else.)
+function subOut(L,X,Y,dB){for(let i=0;i<L.length;i++){const a=L[i];if(X<a.x0||X>a.x1||Y<a.y0||Y>a.y1)continue;const w=a.w(X,Y);if(w<=0)continue;
+  const ds=sdf(a.sh,X,Y);gWs=a;return w>=1?ds:dB+(ds-dB)*w}return dB}
 function sample(x,y,px){
   gX=x;gY=y;gP=px;oH=0;oE=0;oR=0;oK=0;oY=0;gOrg='Glass';gLab='';
-  const P=PL[gPl],X=x/1000,Y=y/1000,e=px/2000,A=P.apps;let dB=sdf(P.body,X,Y),app=0;
+  const P=PL[gPl],X=x/1000,Y=y/1000,e=px/2000,A=P.apps;let dB=sdf(P.body,X,Y),app=0;gWs=null;
+  if(P.sub)dB=subOut(P.sub,X,Y,dB);
   if(P.more)for(let i=0;i<P.more.length;i++){const a=P.more[i];if((a.sex!==undefined&&a.sex!==gSex)||X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;   // a shape that is simply part of the body in one sex
     const ds=sdf(a.sh,X,Y);if(ds<dB)dB=ds}
   for(let i=0;i<A.length;i++){const a=A[i];if((a.sex!==undefined&&a.sex!==gSex)||X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
@@ -49,6 +56,7 @@ function renderTile(x0,y0,px,n,out){
     const P=plane(),cx=(x0+n*px*0.5)/1000,cy=(y0+n*px*0.5)/1000,rad=n*px*0.7072/1000+P.body.h;let far=sdf(P.body,cx,cy)>rad;
     for(let i=0;far&&i<P.apps.length;i++){const a=P.apps[i];if(a.sex!==undefined&&a.sex!==gSex)continue;if(sdf(a.sh,cx,cy)<=rad+a.sh.h)far=false}
     if(P.more)for(let i=0;far&&i<P.more.length;i++){const a=P.more[i];if(a.sex!==undefined&&a.sex!==gSex)continue;if(sdf(a.sh,cx,cy)<=rad+a.sh.h)far=false}
+    if(P.sub)for(let i=0;far&&i<P.sub.length;i++){const a=P.sub[i];if(sdf(a.sh,cx,cy)<=rad+a.sh.h)far=false}
     if(far){for(let k=0,e=n*n*4;k<e;k+=4){out[k]=GL_R;out[k+1]=GL_G;out[k+2]=GL_B;out[k+3]=255}return}
   }
   const m=px*0.5;cull((x0-m)/1000,(y0-m)/1000,(x0+n*px+m)/1000,(y0+n*px+m)/1000,px);

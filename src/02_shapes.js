@@ -38,7 +38,8 @@ function strokeP(C,R,step,fine){
   cap(c[0],c[1],-tx0,-ty0,rad(0));
   return o;
 }
-function mkShape(poly,band,h,arc,lat){   // (lat: a point of the grid an earlier outline was measured on, so that redrawing one part of it leaves the rest exactly as it was)
+function mkShape(poly,band,h,arc,lat,cnt,Lp){   // (lat: a point of the grid an earlier outline was measured on, so that redrawing one part of it leaves the rest exactly as it was)
+  // (cnt, Lp: distance along the outline counted otherwise than by its own length: cnt[i] at each point, Lp the length it repeats after)
   const n=poly.length/2;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   for(let i=0;i<n;i++){const x=poly[i*2],y=poly[i*2+1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   const bx0=x0,by0=y0,bx1=x1,by1=y1;
@@ -49,14 +50,14 @@ function mkShape(poly,band,h,arc,lat){   // (lat: a point of the grid an earlier
   const d2=new Float32Array(N).fill(band*band),ss=arc?new Float32Array(N):null;
   const cum=new Float64Array(n+1);
   for(let i=0;i<n;i++){const j=(i+1)%n;cum[i+1]=cum[i]+hyp(poly[j*2]-poly[i*2],poly[j*2+1]-poly[i*2+1])}
-  const L=cum[n],bc=Math.ceil(band/h)+1;
+  const L=Lp||cum[n],bc=Math.ceil(band/h)+1;
   for(let i=0;i<n;i++){const j=(i+1)%n,ax=poly[i*2],ay=poly[i*2+1],bx=poly[j*2],by=poly[j*2+1],ex=bx-ax,ey=by-ay,el2=ex*ex+ey*ey||1e-12;
     const gx0=Math.max(0,floor((mn(ax,bx)-x0)/h)-bc),gx1=Math.min(nx-1,Math.ceil((mx(ax,bx)-x0)/h)+bc);
     const gy0=Math.max(0,floor((mn(ay,by)-y0)/h)-bc),gy1=Math.min(ny-1,Math.ceil((mx(ay,by)-y0)/h)+bc);
     for(let gy=gy0;gy<=gy1;gy++)for(let gx=gx0;gx<=gx1;gx++){
       const px=x0+gx*h-ax,py=y0+gy*h-ay;let t=(px*ex+py*ey)/el2;t=t<0?0:t>1?1:t;
       const dx=px-t*ex,dy=py-t*ey,dd=dx*dx+dy*dy,k=gy*nx+gx;
-      if(dd<d2[k]){d2[k]=dd;if(ss)ss[k]=cum[i]+t*sqrt(el2)}
+      if(dd<d2[k]){d2[k]=dd;if(ss)ss[k]=cnt?cnt[i]+t*(cnt[i+1]-cnt[i]):cum[i]+t*sqrt(el2)}
     }}
   const d=new Float32Array(N),xs=[];
   for(let gy=0;gy<ny;gy++){const yy=y0+gy*h+1e-7;xs.length=0;

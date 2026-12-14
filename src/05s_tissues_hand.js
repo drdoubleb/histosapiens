@@ -1,0 +1,113 @@
+// ===== the hand and wrist: small bones, synovial joints between them, tendons in their sheaths, the soft tissue of hand and fingers =====
+// A bone of the hand. o.ax: for a tubular bone, its axis (base x, y, unit vector, length; mm), along which a shaft of thick cortex and fatty
+// marrow (o.ct) gives way towards each end to a thin shell round spongy bone (o.ct0); a carpal bone is that thin shell throughout. Where it meets
+// another bone at a joint (o.nb: the bones it meets) its surface has no periosteum: under the articular cartilage the subchondral plate, and
+// beyond the cartilage, within the joint, synovial membrane over bare bone (that is drawn by the joint).
+let hbS=0;   // across the surface nearest a point inside a bone: the width of the joint there, mm (large where there is none)
+function hGap(o,X,Y,dep){let e=1e9;for(let i=0;i<o.nb.length;i++){const q=o.nb[i];if(X<q.bx0-HBB||X>q.bx1+HBB||Y<q.by0-HBB||Y>q.by1+HBB)continue;const v=sdf(q,X,Y);if(v<e)e=v}hbS=e-dep;return hbS}
+function hBone(x,y,px,d,o){
+  const X=x/1000,Y=y/1000;let dep=-d,m,shp=o.sh;
+  if(o.sh2){ // the end of the radius or the ulna and its shaft (o.sh2), drawn as one bone: the end (o.sh3) takes over from the shaft at the level o.vc
+    hLoc(o.s,X,Y);const u=(Y-o.l0)/(o.l1-o.l0);m=sstep(0.1,0.3,u)*sstep(0.9,0.7,u);
+    if(hV<o.vc-12){if(o.sh!==o.sh2)return false;bone(x,y,px,dep,mix(mn(o.ct,o.ct0),o.ct,m),0,1-0.92*m,shp);return}   // (the shaft, as it was)
+    dep=hV<o.vc?mx(mn(-sdf(o.sh2,X,Y),o.vc-hV),-sdf(o.sh3,X,Y)):-sdf(o.sh3,X,Y);shp=null;if(dep<=0)return false}
+  else{const A=o.ax,t=A?((X-A[0])*A[2]+(Y-A[1])*A[3])/A[4]:0.5;m=A?sstep(0.1,0.3,t)*sstep(0.86,0.68,t):0}
+  let cw=0;
+  if(dep<1.5){const g=hGap(o,X,Y,dep);cw=g<HJC?1:0}
+  bone(x,y,px,dep+0.07*cw,mix(mn(o.ct,o.ct0),o.ct,m),0,1-0.92*m,cw?null:shp);
+  if(cw&&hbS<HJ2&&gLab==='Cortical bone')gLab='Subchondral bone';
+}
+// ----- small synovial joints -----
+// Between two bones A and B, take dA and dB, the distances from a point to each (mm, outside them). Their sum S is the width of the joint across
+// the point: as wide as the gap between the bones where their surfaces face each other, wider towards the margins where they part. Articular
+// cartilage covers each surface as far as the gap is narrow, each taking half of it but for a cleft of HJK; where the surfaces part it thins and
+// ends (S from HJ1 to HJ2). The capsule is the line S = HJC: it leaves each bone where the other is that far off, a little beyond the edge of the
+// cartilage, and its inner side, and any bare bone within it, is lined by synovial membrane; between lies the joint cavity, a cleft that opens
+// into a small recess at each margin. A disc of fibrocartilage (fc: its name) takes its half as
+// fibrocartilage, so that it runs on from the hyaline cartilage of the bone it is bound to.
+const HJK=0.06,HJ1=2.2,HJ2=3.0,HJC=3.6;
+const HJT=(S)=>S<HJ1?S-HJK:(HJ1-HJK)*sstep(HJ2,HJ1,S);   // how much of the width is cartilage
+let hjA=-1,hjB=-1,hjDA=0,hjDB=0,hjDC=0;
+function hNear(L,X,Y){let dA=1e9,dB=1e9,dC=1e9,a=-1,b=-1;   // the two nearest of a list of bones (and how far the third is)
+  for(let i=0;i<L.length;i++){const q=L[i].sh;if(X<q.bx0-HBB||X>q.bx1+HBB||Y<q.by0-HBB||Y>q.by1+HBB)continue;const v=sdf(q,X,Y);
+    if(v<dA){dC=dB;dB=dA;b=a;dA=v;a=i}else if(v<dB){dC=dB;dB=v;b=i}else if(v<dC)dC=v}
+  hjA=a;hjB=b;hjDA=dA;hjDB=dB;hjDC=dC}
+// A joint organ: o.L, the bones; o.cT, the thickness of the capsule; o.lig, the name of the capsule at the sides (collateral ligaments);
+// o.fill(X, Y): true where what lies between bones beyond their capsules is ligament (within the carpus). o.nm(A, B): the joint's name.
+function hJoint(x,y,px,d,o){
+  const X=x/1000,Y=y/1000;hNear(o.L,X,Y);if(hjB<0)return false;
+  let A=o.L[hjA],Bo=o.L[hjB],dA=hjDA,dB=hjDB;const S=dA+dB;
+  if(dA<=0)return false;
+  // where a third bone is about as near, as where three meet, the space between them is closed on every side: there is no margin for a
+  // capsule to close, and the line where it would lie is moved out of reach (smoothly, so that it bends away rather than stops)
+  const hc=HJC+6*sstep(1.2,0.4,hjDC-dB)*sstep(3.2,2.4,hjDC);   // (and only where the third is near: within the reach of every bone's distance)
+  if(S>hc+o.cT){if(o.fill&&o.fill(X,Y)){gLab='Interosseous ligament';fibro(x,y,px,0.82,741);return}return false}
+  gOrg=o.nm(A,Bo,X,Y);
+  if(o.tie&&o.tie(A,Bo)){ // two that are bound together (the triangular fibrocartilage to the radius): the angle where they meet is filled with it
+    if(S<HJ1){gOrg=A.fc||Bo.fc;gLab='Fibrocartilage';meniscusT(x,y,px,9);return}
+    if(S>HJC)return false;
+    const sI=(HJC-S)*0.5;if(sI<0.45){synovium(x,y,px,(0.45-sI)*0.5);return}gLab='Joint cavity';oE+=0.015;return}
+  const tt=HJT(S),tA=tt*0.5,tB=tA;
+  // in the cartilage of one of them, or the cleft between them (from far off a line, by its share of the pixel). Where a third bone is about
+  // as near, as where three meet, there is no one cleft between two surfaces: there the cavity widens and a synovial fold fills it (below).
+  const cl=S-tA-tB;
+  if(dA<tA||dB<tB||(cl<0.4&&S<HJ2&&hjDC>dB+0.8)){
+    let C=A,dC=dA,tC=tA;if(dB<tB||(dA>=tA&&dB-tB<dA-tA)){C=Bo;dC=dB;tC=tB}
+    const cov=line(((dA-tA)-(dB-tB))*500,cl*500,px);
+    if(cov<1&&(dC<tC||cov>0)){const e0=oE,h0=oH;
+      if(tC>0.02&&C.fc){gOrg=C.fc;gLab='Fibrocartilage';meniscusT(x,y,px,9)}
+      else if(tC>0.02){sdfD(C.sh,X,Y,dC);artCart((hArc(C,X-dC*sgX,Y-dC*sgY)+C.id*100)*1000,mx(0,tC-dC)*1000,tC*1000,px)}else{gLab='Synovial membrane';oE+=0.42;oH+=0.06}
+      if(cov>0){oE=e0+(oE-e0)*(1-cov)+0.015*cov;oH=h0+(oH-h0)*(1-cov);if(cov>0.5)gLab='Joint cavity'}
+      return}}
+  const sI=hc-S;   // in from the capsule, in units of S (at the sides of a joint about twice the distance)
+  if(sI<0){ // the capsule, or a collateral ligament
+    const db=mn(dA,dB),side=o.fill&&o.fill(X,Y)?'Interosseous ligament':o.lig?o.lig(A,Bo):'';
+    hLoc(o.s,X,Y);const sa=(hU*sin(o.a)+hV*cos(o.a))*1000;   // (along the digit, or the hand)
+    if(side)ligamentT(sa,-sI*500,px,db,side);else{gLab='Joint capsule';fibroL(sa+A.id*3e4,-sI*500,px,0.8)}
+    return}
+  // the synovial membrane on the inner face of the capsule, and the loose tissue under it. sI is in units of S, which grows with distance as fast
+  // as the two bones' distances together (about twice as fast at the margin of a joint, where both bones lie on the same side; much more slowly
+  // in a recess between surfaces that run side by side): so the depth below the lining is sI over that rate, and the lining keeps its thickness
+  if(sI<0.45){sdfD(A.sh,X,Y,dA);const gx=sgX,gy=sgY;sdfD(Bo.sh,X,Y,dB);synovium(x,y,px,(0.45-sI)/mx(0.3,hyp(gx+sgX,gy+sgY)));return}
+  if((dA<0.025&&tA<0.03)||(dB<0.025&&tB<0.03)){gLab='Synovial membrane';oE+=0.42;oH+=0.06;cellsN(x,y,px,6.6,0.85,2.5,1.9,0.3,693);return}   // ... and over bare bone within the joint
+  // where the cavity widens, at the margins of the joint and where three bones meet, a fold of synovial membrane fills it, leaving a cleft
+  // along the cartilage
+  const fw=mn(dA-tA,dB-tB)-0.18;if(fw>0){synovium(x,y,px,fw*0.7);return}
+  gLab='Joint cavity';oE+=0.015;
+}
+// distance along the surface of bone C (mm) at the point of its surface (X, Y): from the table of the end it lies in (see hEnds)
+function hArc(C,X,Y){const L=C.e;let e=L[0];if(L.length>1){const A=C.ax;if((X-A[0])*A[2]+(Y-A[1])*A[3]>A[4]*0.5)e=L[1]}
+  const dx=X-e.x,dy=Y-e.y,f=(atan2(e.ux*dy-e.uy*dx,e.ux*dx+e.uy*dy)/PI+1)*HAN*0.5,i=mn(HAN-1,mx(0,floor(f))),T=e.t;return T[i]+(T[i+1]-T[i])*(f-i)+e.o}
+// ----- tendons -----
+// A tendon in its sheath (o.sh records distance along its outline): bundles of collagen along its course with rows of flat tenocytes, fascicles
+// parted by thin endotenon; outside it a cleft of synovial fluid, a lining of synovial cells, and the fibrous sheath (o.ext mm out).
+function hTendon(x,y,px,d,o){
+  const X=x/1000,Y=y/1000,s=sarc(o.sh,X,Y)*1000;
+  if(d<0){gLab='Tendon';const g=-d*1000;fibroL(s,g,px,0.9);
+    if(px<40){const q=g+40*vnoise(s/900,g/400,745),k=Math.round(q/330),e=abs(q-k*330);if(k>0&&h2(k,7,746)<0.7){const c=line(e,2.5,px)*det(px,12,40);oE-=0.45*c;oH-=0.004*c;if(c>0.5)gLab='Endotenon'}}
+    return}
+  const g=d*1000;
+  if(g<28){gLab='Tendon sheath';oE+=0.015;return}
+  if(g<52){gLab='Synovial membrane';oE+=0.42;oH+=0.06;cellsN(x,y,px,6.6,0.85,2.5,1.9,0.3,747);return}
+  gLab='Tendon sheath';fibroL(s,g,px,0.76);
+}
+// ----- muscles of the hand -----
+// A muscle with its own outline and direction of fibres (o.cx, o.sx), its epimysium round it where it lies free.
+function hMuscle(x,y,px,d,o){if(d>-0.025){gLab='Epimysium';fibroP(x,y,px,0.78,o.sh,-d*1000);return}muscle(x,y,px,o.cx,o.sx)}
+// ----- the soft tissue of the hand -----
+// The hand's own outline (P.sub) draws the skin and the fat beneath it and, in the forearm, the deep fascia and the muscle under it, as the body
+// wall does. The forearm's muscles end along the line hEnd, a little above the wrist; below them, under the fascia, is fat. The deep fascia thins
+// out across the wrist (where it is the retinacula) and is gone from the hand: there each muscle has its own fascia, and in the fingers there is fat
+// from the skin to the bones and joints.
+function hEnd(u){return -33+5*vnoise(u/7,0.5,748)}
+function handWall(x,y,px,dB,a){
+  const X=x/1000,Y=y/1000;hLoc(a.s,X,Y);
+  const acral=sstep(836,866,Y),ft=mix(regionFat(X,Y),1900,sstep(-30,-6,hV))*(0.8+0.4*vnoise(x/30000,y/30000,201));
+  wallLayers(x,y,px,-dB*1000,X,Y,acral,a.sh,mix(2300,3300,acral),ft,handDeep,110*sstep(4,-8,hV));
+}
+function handDeep(x,y,px){
+  const e=hEnd(hU);
+  if(hV<e-0.15){gOrg='Skeletal muscle';muscle(x,y,px,0,1);return}
+  if(hV<e){gOrg='Forearm';gLab='Aponeurosis';fibro(x,y,px,0.84,749);return}
+  gOrg=hV>-6?'Hand':'Wrist';fatLob(x,y,px);
+}
