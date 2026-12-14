@@ -55,6 +55,13 @@ module.exports=[
     points:[[99.5,1262,'knee'],[81,1264.75,'cartilage'],[73,1265.3,'meniscus'],[99.5,1258,'cruciates'],[94.95,1253.15,'enthesis'],[65.6,1254.2,'synovium'],[64.5,1280,'medial collateral'],[135.5,1262,'lateral'],
       [134,1298,'lateral collateral, end'],[66,1240,'medial collateral, top'],[91.5,1262,'synovial fat'],[100,1266,'eminence'],[67,1310,'medial collateral, end'],[100,1238,'cut end']]
       .flatMap(([x,y,n])=>[[0,0,x,y,n],[0,1,-x,y,n+', other leg (m)']])},
+  {name:'hand',about:'the hand and wrist: bones, joints, triangular fibrocartilage, ligaments, muscles, tendon, the hand\'s own outline and where it takes over; both hands',tiles:3,
+    px:[0.15,0.3,0.6,1,1.5,2,3,4,5,6,7.9,8,10,12,16,20,29,30,31,40,60,100,159,161,200,251,300,512,1000],
+    points:[[262,870,'hand'],[262,797,'radiocarpal'],[249,797,'triangular fibrocartilage'],[251.5,796.2,'disc on the radius'],[253,794,'distal radioulnar'],[264.1,816.9,'fat pad where three meet'],
+      [261.5,839.3,'carpometacarpal'],[274.1,904.3,'metacarpophalangeal'],[275.3,946,'interphalangeal'],[270.4,946,'collateral ligament'],[270.6,946.3,'collateral ligament, fibres'],
+      [266,864.6,'interosseous muscle on bone'],[295,850,'thenar edge'],[248.8,991.8,'fingertip'],[234.2,787,'tendon'],[237.5,800,'prestyloid recess'],[255.6,768.6,'pronator quadratus'],
+      [269.9,765.6,'radius, shaft into end'],[238.9,771.1,'ulna, shaft into end'],[277.5,756,'outline takes over, lateral'],[226,756,'outline takes over, medial'],[264,940,'web of the fingers']]
+      .flatMap(([x,y,n])=>[[0,0,x,y,n],[0,1,-x,y,n+', other hand (m)']])},
   {name:'eye',about:'lids, conjunctiva, lacrimal gland, cornea, angle, iris, lens, ciliary body, ora',px:FINE,tiles:2,
     points:both(1,[[-80,117.5,'eye'],[-85,110.3,'upper lid'],[-86.9,112.3,'lid margin'],[-83.4,109.6,'meibomian'],[-79.8,107.4,'fornix'],[-86.2,105.9,'lacrimal'],[-84,126.5,'lower lid'],[-80.6,128.2,'lower fornix'],
       [-81.95,111.25,'angle'],[-80.4,110.6,'ciliary body'],[-80.8,113.6,'lens'],[-82.6,114.6,'iris'],[-77.6,107.4,'ora'],[-89.5,119,'wall'],[-85.95,118,'cornea'],[-82.9,111.4,'limbus'],[-81.9,125.2,'angle, lower'],[-77,128.9,'ora, lower']])},

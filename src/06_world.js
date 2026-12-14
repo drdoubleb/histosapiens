@@ -193,10 +193,12 @@ function buildCoronal(){
   both(s=>{for(let i=0;i<10;i++)B('Rib',EL(s*ribX[i],ribY[i],4.3,7.5,0,2),0.9,0.85)});
   both(s=>B('Clavicle',ST(sgn([[30,297],[88,301],[150,312]],s),5.2,3),1.3,0.8));
   both(s=>BL('Humerus',mkShape(strokeP(sgn([[196,336],[200,356],[206,440],[213,540],[221,598]],s),[20,15,10.5,10.5,19],0,true),7),3.4,0.25,316,617));
-  both(s=>BL('Radius',ST(sgn([[240,622],[256,720],[268,790]],s),[7,6,8],4),2,0,615,798));
-  both(s=>BL('Ulna',ST(sgn([[218,618],[234,720],[247,792]],s),[8,6,5.5],4),2,0,610,798));
-  both(s=>B('Carpal bones',EL(s*262,813,16,10,0,3),0.7,0));
-  both(s=>{for(let i=0;i<4;i++)B('Metacarpal and phalanges',ST(sgn([[250+i*8.5,829],[248.5+i*10.5,890],[247+i*12,944]],s),3.6,3),1,0)});
+  // The forearm's two bones, their shafts as they always were; at the wrist each runs into an end of its own, and below them the bones of the hand
+  // with the joints between them (see addHand in 06b_hand.js). The old hand, a lens of carpal bones and four rods, is gone.
+  const fa={};both(s=>{fa[s]={R:Object.assign(BL('Radius',ST(sgn([[240,622],[256,720],[268,790]],s),[7,6,8],4),2,0,615,798),{ct:2,l0:615,l1:798})}});
+  both(s=>{fa[s].U=Object.assign(BL('Ulna',ST(sgn([[218,618],[234,720],[247,792]],s),[8,6,5.5],4),2,0,610,798),{ct:2,l0:610,l1:798})});
+  seedOff-=10;
+  const HND={};both(s=>{HND[s]=addHand(s,fa[s].R,fa[s].U)});
   both(s=>B('Ilium',ST(sgn([[146,812],[132,848],[110,876]],s),[5,7,10],4),1.5,0.85));
   // The knee, cut through both condyles of the femur. The shaft of each bone is the stroke it always was. Its end at the knee is an outline of its
   // own (the two condyles with the notch between them; the plateau of the tibia with its eminence), and shaft and end are drawn as one bone: depth
@@ -555,7 +557,7 @@ function buildCoronal(){
   add('Mediastinum and pleural space',SP(mirrorHalf([[0,300],[46,307],[108,325],[134,362],[142,430],[141,500],[138,566],[60,551],[0,546]]),2),0,cavFat);
   add('Mesentery',SP(mirrorHalf([[0,548],[60,551],[137,568],[142,620],[143,690],[147,760],[151,820],[140,872],[100,902],[50,914],[0,916]]),2),0,cavFat);
   for(const e of earApps)e.sh.hk=1;
-  return finishPlane({name:'Coronal',body:S.body,ORG,wall:bodyWall,apps:[{sh:S.scrot,sex:1,wall:scrotalWall}].concat(earApps)});
+  return finishPlane({name:'Coronal',body:S.body,ORG,wall:bodyWall,apps:[{sh:S.scrot,sex:1,wall:scrotalWall}].concat(earApps),sub:[handOutline(HND[1]),handOutline(HND[-1])]});
 }
 
 function skullFn(x,y,px,d){
