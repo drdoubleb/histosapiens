@@ -4596,16 +4596,22 @@ return false;
 }
 $N[302]=0;
 function hGap(o,X,Y,dep){let e=1e9;for(let i=0;i<o.nb.length;i++){const q=o.nb[i];if(X<q.bx0-HBB||X>q.bx1+HBB||Y<q.by0-HBB||Y>q.by1+HBB)continue;const v=sdf(q,X,Y);if(v<e)e=v}$N[302]=e-dep;return $N[302]}
+function limbShaft(o){const sh=o.sh,ct=o.ct,c0=mn(o.ct,1),red=o.red,l0=o.l0,l1=o.l1,E=o.E,K=new Float64Array(E.length*3);let near=true;
+for(let i=0;i<E.length;i++){const q=E[i],F=q.fr;K[i*3]=q.sg*q.s*F.n;K[i*3+1]=q.sg*F.c;K[i*3+2]=-q.sg*(F.x*F.n+F.y*F.c+q.vc)}
+o.tcl=(oo,cx,cy,R)=>{near=false;for(let i=0;i<K.length;i+=3)if(K[i]*cx+K[i+1]*cy+K[i+2]>=-12.5-R){near=true;break}};
+return (x,y,px,d,oo)=>{const X=x/1000,Y=y/1000;
+if(near)for(let i=0;i<K.length;i+=3)if(K[i]*X+K[i+1]*Y+K[i+2]>=-12.5)return hBone(x,y,px,d,oo);
+const u=(Y-l0)/(l1-l0),m=sstep(0.1,0.3,u)*sstep(0.9,0.7,u);bone(x,y,px,-d,mix(c0,ct,m),red,1-0.92*m,sh)}}
 function hBone(x,y,px,d,o){
 const X=x/1000,Y=y/1000;let dep=-d,m,shp=o.sh;
-if(o.sh2){
-hLoc(o.s,X,Y);const u=(Y-o.l0)/(o.l1-o.l0);m=sstep(0.1,0.3,u)*sstep(0.9,0.7,u);
-if($N[310]<o.vc-12){if(o.sh!==o.sh2)return false;bone(x,y,px,dep,mix(mn(o.ct,o.ct0),o.ct,m),0,1-0.92*m,shp);return}
-dep=$N[310]<o.vc?mx(mn(-sdf(o.sh2,X,Y),o.vc-$N[310]),-sdf(o.sh3,X,Y)):-sdf(o.sh3,X,Y);shp=null;if(dep<=0)return false}
+if(o.E){const u=(Y-o.l0)/(o.l1-o.l0),E=o.E;m=sstep(0.1,0.3,u)*sstep(0.9,0.7,u);
+let e=E[0],w=-1e9;for(let i=0;i<E.length;i++){const q=E[i];fLoc(q.fr,q.s,X,Y);const v=q.sg*($N[310]-q.vc);if(v>w){w=v;e=q}}
+if(w<-12){if(o.sh!==o.sh2)return false;bone(x,y,px,dep,mix(mn(o.ct,o.ct0),o.ct,m),o.red,1-0.92*m,shp);return}
+dep=w<0?mx(mn(-sdf(o.sh2,X,Y),-w),-sdf(e.sh,X,Y)):-sdf(e.sh,X,Y);shp=null;if(dep<=0)return false}
 else{const A=o.ax,t=A?((X-A[0])*A[2]+(Y-A[1])*A[3])/A[4]:0.5;m=A?sstep(0.1,0.3,t)*sstep(0.86,0.68,t):0}
 let cw=0;
 if(dep<1.5){const g=hGap(o,X,Y,dep);cw=g<HJC?1:0}
-bone(x,y,px,dep+0.07*cw,mix(mn(o.ct,o.ct0),o.ct,m),0,1-0.92*m,cw?null:shp);
+bone(x,y,px,dep+0.07*cw,mix(mn(o.ct,o.ct0),o.ct,m),o.E?o.red:0,1-0.92*m,cw?null:shp);
 if(cw&&$N[302]<HJ2&&gLab==='Cortical bone')gLab='Subchondral bone';
 }
 const HJK=0.06,HJ1=2.2,HJ2=3.0,HJC=3.6;
@@ -4639,7 +4645,8 @@ return}}
 const sI=hc-S;
 if(sI<0){
 const db=mn(dA,dB),side=o.fill&&o.fill(X,Y)?'Interosseous ligament':o.lig?o.lig(A,Bo):'';
-hLoc(o.s,X,Y);const sa=($N[309]*sin(o.a)+$N[310]*cos(o.a))*1000;
+fLoc(o.fr,o.s,X,Y);const sa=($N[309]*sin(o.a)+$N[310]*cos(o.a))*1000;
+if(o.uni){gLab=side||'Joint capsule';fibro(x,y,px,0.82,752);return}
 if(side)ligamentT(sa,-sI*500,px,db,side);else{gLab='Joint capsule';fibroL(sa+A.id*3e4,-sI*500,px,0.8)}
 return}
 if(sI<0.45){sdfD(A.sh,X,Y,dA);const gx=$N[35],gy=sgY;sdfD(Bo.sh,X,Y,dB);synovium(x,y,px,(0.45-sI)/mx(0.3,hyp(gx+$N[35],gy+sgY)));return}
@@ -4810,11 +4817,13 @@ const BL=(name,sh,ct,red,y0,y1)=>add(name,sh,0,(x,y,px,d)=>{const u=(y/1000-y0)/
 const ribY=[332,358,384,410,436,462,488,514,540,566],ribX=[116,137,143,146,147,147,146.5,145.5,144,143];
 both(s=>{for(let i=0;i<10;i++)B('Rib',EL(s*ribX[i],ribY[i],4.3,7.5,0,2),0.9,0.85)});
 both(s=>B('Clavicle',ST(sgn([[30,297],[88,301],[150,312]],s),5.2,3),1.3,0.8));
-both(s=>BL('Humerus',mkShape(strokeP(sgn([[196,336],[200,356],[206,440],[213,540],[221,598]],s),[20,15,10.5,10.5,19],0,true),7),3.4,0.25,316,617));
-const fa={};both(s=>{fa[s]={R:Object.assign(BL('Radius',ST(sgn([[240,622],[256,720],[268,790]],s),[7,6,8],4),2,0,615,798),{ct:2,l0:615,l1:798})}});
-both(s=>{fa[s].U=Object.assign(BL('Ulna',ST(sgn([[218,618],[234,720],[247,792]],s),[8,6,5.5],4),2,0,610,798),{ct:2,l0:610,l1:798})});
+const hum={};both(s=>{hum[s]=Object.assign(BL('Humerus',mkShape(strokeP(sgn([[196,336],[200,356],[206,440],[213,540],[221,598]],s),[20,15,10.5,10.5,10.5],0,true),7),3.4,0.25,316,617),{ct:3.4,red:0.25,l0:316,l1:617,E:[]})});
+const fa={};both(s=>{fa[s]={R:Object.assign(BL('Radius',ST(sgn([[240,622],[256,720],[268,790]],s),[7,6,8],4),2,0,615,798),{ct:2,red:0,l0:615,l1:798,E:[]})}});
+both(s=>{fa[s].U=Object.assign(BL('Ulna',ST(sgn([[218,618],[234,720],[247,792]],s),[8,6,5.5],4),2,0,610,798),{ct:2,red:0,l0:610,l1:798,E:[]})});
 $N[308]-=10;
 const HND={};both(s=>{HND[s]=addHand(s,fa[s].R,fa[s].U)});
+both(s=>addElbow(s,hum[s],fa[s].R,fa[s].U));
+both(s=>{for(const o of [hum[s],fa[s].R,fa[s].U])o.fn=limbShaft(o)});
 both(s=>B('Ilium',ST(sgn([[146,812],[132,848],[110,876]],s),[5,7,10],4),1.5,0.85));
 both(s=>{
 const fm=mkShape(strokeP(sgn([[96,896],[110,904],[128,920],[128,952],[120,1050],[108,1160],[101,1215],[100,1232]],s),[21,13,15,15,13.5,14.5,26,33],0,true),8);
@@ -5102,6 +5111,8 @@ const HO=[259,799],HRT=-0.087,HCS=Math.cos(HRT),HSN=Math.sin(HRT);
 function hW(s,u,v){return [s*(HO[0]+u*HCS+v*HSN),HO[1]-u*HSN+v*HCS]}
 $N[309]=0;$N[310]=0;
 function hLoc(s,X,Y){const dx=s*X-HO[0],dy=Y-HO[1];$N[309]=dx*HCS-dy*HSN;$N[310]=dx*HSN+dy*HCS}
+const HF={x:HO[0],y:HO[1],c:HCS,n:HSN};
+function fLoc(F,s,X,Y){const dx=s*X-F.x,dy=Y-F.y;$N[309]=dx*F.c-dy*F.n;$N[310]=dx*F.n+dy*F.c}
 const hPts=(s,P)=>P.map(p=>hW(s,p[0],p[1]));
 function traceF(f,x0,y0,x1,y1,h,one){x0-=3*h;y0-=3*h;const nx=Math.ceil((x1-x0)/h)+7,ny=Math.ceil((y1-y0)/h)+7,st=mx(1,Math.round(2.5/h));let b=[];
 for(const p of contour(n=>f(x0+n%nx*h,y0+floor(n/nx)*h),nx,ny,x0,y0,h,(val,q)=>{for(let j=one?ny>>1:1;j<ny-1;j+=one?ny:st)for(let i=0;i<nx-1;i++)if(val(j*nx+i)<0!==val(j*nx+i+1)<0)q.push(j*nx+i)}))if(p.length>b.length)b=p;
@@ -5223,7 +5234,7 @@ for(let j=0;j<400&&f(ex,ey)>0;j++){ex+=ux*0.1;ey+=uy*0.1}
 let r=0.3;while(r<8&&f(ex-ux*(r+0.1),ey-uy*(r+0.1))>=(r+0.1)*0.97)r+=0.1;
 const cx=ex-ux*r,cy=ey-uy*r;E.push({x:cx,y:cy,ux,uy,t:table(cx,cy,ux,uy,3*r+2).T,o:k*50})}}
 else{
-let cx=0,cy=0,b=-1e9;for(let Y=sh.by0;Y<=sh.by1;Y+=0.4)for(let X=sh.bx0;X<=sh.bx1;X+=0.4){const v=f(X,Y);if(v>b){b=v;cx=X;cy=Y}}
+let cx=0,cy=0,b=-1e9;if(w.cen){cx=w.cen[0];cy=w.cen[1]}else for(let Y=sh.by0;Y<=sh.by1;Y+=0.4)for(let X=sh.bx0;X<=sh.bx1;X+=0.4){const v=f(X,Y);if(v>b){b=v;cx=X;cy=Y}}
 const {P}=table(cx,cy,1,0,60);let kf=0,fb=-1e9;
 for(let k=0;k<HAN;k++){let q=1e9;for(const o of L)if(o!==w)q=mn(q,sdf(o.sh,P[k*2],P[k*2+1]));if(q>fb){fb=q;kf=k}}
 const t=PI*(2*kf/HAN-1),ux=-cos(t),uy=-sin(t);
@@ -5233,8 +5244,8 @@ function addHand(s,oR,oU){
 const H=s>0?(HG=buildHand(s,oR,oU)):mirH(HG),B=H.B,all=[],nbOf=o=>all.filter(q=>q!==o&&q.sh.bx1+HJC>o.sh.bx0&&q.sh.bx0-HJC<o.sh.bx1&&q.sh.by1+HJC>o.sh.by0&&q.sh.by0-HJC<o.sh.by1).map(q=>q.sh);
 const ax=(P0,a,L)=>{const p=hW(s,P0[0],P0[1]),q=hW(s,P0[0]+sin(a),P0[1]+cos(a));return [p[0],p[1],q[0]-p[0],q[1]-p[1],L]};
 const bn=(name,sh,ct,ct0,ex)=>{const o=NEW(add(name,sh,0,hBone,Object.assign({ct,ct0,s,id:all.length+1},ex||{})));all.push(o);return o};
-for(const [o,sh,vc] of [[oR,B.R,-22],[oU,B.U,-14]]){Object.assign(o,{fn:hBone,sh2:o.sh,sh3:sh,vc,s,ct0:1,id:all.length+1});all.push(o);
-const e=NEW(add(o.name,sh,0,hBone,{sh2:o.sh,sh3:sh,vc,s,ct:o.ct,ct0:1,l0:o.l0,l1:o.l1,id:o.id}));o.end=e}
+for(const [o,sh,vc] of [[oR,B.R,-22],[oU,B.U,-14]]){const q={sh,fr:HF,s,sg:1,vc};o.sh2=o.sh;o.E.push(q);o.ct0=1;o.id=all.length+1;all.push(o);
+const e=NEW(add(o.name,sh,0,hBone,{sh2:o.sh,E:[q],ct:o.ct,ct0:1,red:0,l0:o.l0,l1:o.l1,id:o.id}));o.end=e}
 const cb=['Sc','Lu','Tq','Tm','Td','Ca','Ha'].map((k,i)=>bn(HCN[i],B[k],0.5,0.5));
 const T=NEW(add('Triangular fibrocartilage',B.T,0,(x,y,px,d,o)=>{hLoc(s,x/1000,y/1000);gLab='Fibrocartilage';meniscusT(x,y,px,$N[309]+19.6)},{s}));
 const mc=H.mc.map((m,i)=>bn(HMN[i]+' metacarpal',m.sh,1.1,0.45,{ax:ax(HMC[i],m.a,m.L)}));
@@ -5247,7 +5258,7 @@ const grow=(L,g,x0,y0,x1,y1)=>mkShape(thin(traceF((X,Y)=>{let f=1e9;for(const w 
 const bx=L=>{let a=[1e9,1e9,-1e9,-1e9];for(const w of L){a=[mn(a[0],w.sh.bx0),mn(a[1],w.sh.by0),mx(a[2],w.sh.bx1),mx(a[3],w.sh.by1)]}return a};
 const wb=bx(W),wS=H.wS||(H.wS=grow(W,4,wb[0],wb[1],wb[2],wb[3]));
 const grp=id=>id<3?'R':id===3?'T':id<7?'P':id<11?'D':'M';
-NEW(add('Wrist',wS,0,hJoint,{L:W,cT:1.8,s,a:0,
+NEW(add('Wrist',wS,0,hJoint,{L:W,cT:1.8,s,fr:HF,a:0,
 fill:(X,Y)=>{if(sdf(wS,X,Y)>-3.3)return false;hLoc(s,X,Y);return $N[310]>1&&$N[310]<46},
 lig:(A,Bo)=>{const p=A.id<Bo.id?[A.id,Bo.id]:[Bo.id,A.id];return p[0]===1&&p[1]===4?'Radial collateral ligament':(p[0]===2||p[0]===3)&&p[1]===6?'Ulnar collateral ligament':''},
 tie:(A,Bo)=>(A.id===1&&Bo.id===3)||(A.id===3&&Bo.id===1),
@@ -5257,7 +5268,7 @@ h==='MM'?(th?'First carpometacarpal joint':'Intermetacarpal joint'):h==='DM'?(th
 if(!H.dj)H.dj=H.dg.map((g,f)=>{const m=H.mc[f],e=g.ph[g.ph.length-1];return mkShape(strokeP(hPts(s,[[m.H[0]-sin(g.a)*2,m.H[1]-cos(g.a)*2],e.P0]),m.Rh+3.4,2,true),2,0.3)});
 H.dg.forEach((g,f)=>{const L=[{sh:mc[f].sh,id:20+f*4,ax:mc[f].ax}].concat(ph[f].map((o,k)=>({sh:o.sh,id:21+f*4+k,ax:o.ax})));
 hEnds(L);
-NEW(add(f===0?'Thumb':HPN[0][f],H.dj[f],0,hJoint,{L,cT:1.6,s,a:g.a,lig:()=>'Collateral ligament',
+NEW(add(f===0?'Thumb':HPN[0][f],H.dj[f],0,hJoint,{L,cT:1.6,s,fr:HF,a:g.a,lig:()=>'Collateral ligament',
 nm:(A,Bo)=>{const k=mx(A.id,Bo.id)-21-f*4;return k===0?'Metacarpophalangeal joint':f===0?'Interphalangeal joint':k===1?'Proximal interphalangeal joint':'Distal interphalangeal joint'}}))});
 if(!H.mu){const out=handOutline(H).sh,MU=HMU.map(m=>{const P=skSp(s,m[1]);return mkShape(thin(traceF(m[3]?(X,Y)=>sMax(P.f(X,Y),5.8+sdf(out,X,Y),1.5):P.f,P.bx0,P.by0,P.bx1,P.by1,0.25,true),0.004),1.5,0.3)});
 H.mu=MU;H.td=[mkShape(strokeP(hPts(s,HECU),t=>mix(1.6,1.2,sstep(0.6,1,t)),1,true),1.2,0.12,true)]}
@@ -5273,6 +5284,58 @@ const HMU=[['Thenar muscles',[[19.8,29.7],[25.3,42.3],[32.6,56.3],[39.2,68.5],[4
 ['Hypothenar muscles',[[-16,26.8],[-18.5,44.7],[-23.3,64.2],[-27,81],[-30.7,85.2],[-34.5,78],[-34,62],[-28.6,45.2],[-24.5,31.5],[-20.4,25.8]],-14,1],
 ['Pronator quadratus',[[-22,-47],[-18.1,-30],[-14.8,-17],[-6,-15.5],[6,-17],[3.3,-30],[-0.8,-47],[-11,-50]],100,0]];
 const HECU=[[-28.6,-40],[-26.6,-30],[-24.9,-20],[-24.4,-10],[-24,2],[-22.9,16],[-21.7,26],[-20.3,32],[-19.2,35]];
+const EO=[229,612],ERO=0.159,EF={x:EO[0],y:EO[1],c:Math.cos(ERO),n:Math.sin(ERO)};
+function eW(s,u,v){return [s*(EF.x+u*EF.c+v*EF.n),EF.y-u*EF.n+v*EF.c]}
+const ePts=(s,P)=>P.map(p=>eW(s,p[0],p[1]));
+const eSp=(s,P)=>skPoly(crSpline(ePts(s,P),true,0.5));
+const EHU=[[6.2,-64],[6.6,-54],[8.6,-42],[11.8,-31],[15.6,-22],[19.2,-15.4],[20.4,-12.2],[19.6,-9.4],[17.6,-7.2],[16.4,-4],[14,-1],[11.5,0.2],[9,0.5],[6,0],
+[3.2,-1.8],[1,-2.8],[-1.2,0.8],[-4,1.6],[-8,0.2],[-12,1.8],[-15.5,3.4],[-18,2.4],[-19.3,-0.4],[-20.1,-3.6],[-21.4,-7.4],[-23,-10.8],[-23.6,-13.4],[-22.6,-16.6],
+[-20.4,-22.4],[-18.4,-30],[-16.6,-42],[-15.8,-54],[-15.6,-64]];
+const ERA=[[0,3.2],[1.8,0.8],[9,-0.2],[16.4,0.8],[18.2,3.2],[18.3,8],[16.6,10.3],[14.6,11.4],[14,16],[14.5,22],[15.6,30],[16,44],[2.6,44],[3,36],[1.4,31.5],
+[1.6,27],[3.8,22.5],[4,16],[3.3,11.6],[1.2,10.4],[0,8]];
+const EUL=[[-20.5,4.5],[-19.5,0.5],[-14,-1.5],[-6,-1.5],[-1.8,-0.6],[-0.6,2.5],[-0.8,8.5],[-2,12.5],[-4.2,15.8],[-4.6,24],[-4.4,36],[-19.5,36],[-19.6,26],[-19.9,17],[-20.6,10]];
+const EAN=[[18.6,0.4],[20.9,1.4],[21.8,6],[21.6,11.5],[20.6,14.4],[18.8,15.4],[17.9,14.2],[19,11],[19.4,6],[18.9,2.5]];
+const ELG=[['Radial collateral ligament',[[18.8,-11.6],[19.6,-7],[20.2,-2],[20.7,1.8],[20.9,4.6]],0.95,0.85],
+['Ulnar collateral ligament',[[-21.4,-12.2],[-22.4,-7],[-22.6,-2.5],[-22.3,1.6],[-21.4,5],[-19.8,7.4]],1.3,1.1],
+['Common extensor tendon',[[19.4,-13.4],[21.6,-8],[22.8,-1],[23.1,6],[22.6,12],[21.4,17],[20.6,22]],1.3,0.15]];
+const EMU=[['Brachioradialis',[[9.4,-74],[13.6,-50],[18,-33],[22,-23],[27,-21],[30,-40],[28,-62],[22,-78]],4],
+['Extensor muscles',[[19.8,12],[22.4,13],[23.4,20],[23.4,40],[25,62],[34,62],[34,30],[29,10]],6],
+['Supinator',[[18.4,13],[16,16.5],[15.8,26],[17,38],[19.4,45],[19.8,38],[19.8,20],[19.6,13]],-52],
+['Supinator',[[3.6,16.5],[1.8,24],[1.4,34],[2.2,41],[-3.8,41],[-4,30],[-3.2,20],[-1.6,15.5]],-52]];
+let EG=null;
+function buildElbow(s,oHu,oR,oU){
+const E={},cut=(sh,v0,v1)=>(X,Y)=>{fLoc(EF,s,X,Y);return mx(sdf(sh,X,Y),mx(v0-$N[310],$N[310]-v1))};
+const box=(P,e)=>{const q=ePts(s,P);let a=[1e9,1e9,-1e9,-1e9];for(const p of q){a=[mn(a[0],p[0]),mn(a[1],p[1]),mx(a[2],p[0]),mx(a[3],p[1])]}return {bx0:a[0]-e,by0:a[1]-e,bx1:a[2]+e,by1:a[3]+e}};
+const hS=cut(oHu.sh,-63,-46),hk=eSp(s,EHU);
+E.H=boneOf((X,Y)=>{let f=sMin(hS(X,Y),hk.f(X,Y),4);fLoc(EF,s,X,Y);return mx(f,sdf(oHu.sh,X,Y)-8*sstep(-61,-50,$N[310]))},box([[-26,-64],[22,-64],[-26,6],[22,6]],2));
+const rS=cut(oR.sh,32,48),rk=eSp(s,ERA),uS=cut(oU.sh,24,40),uk=eSp(s,EUL);
+E.R=boneOf((X,Y)=>{let f=sMin(rS(X,Y),rk.f(X,Y),4);fLoc(EF,s,X,Y);f=mx(f,sdf(oR.sh,X,Y)-8*sstep(49,38,$N[310]));return sMax(f,2.0-sdf(E.H,X,Y),HKR)},box([[-2,-2],[20,-2],[-2,50],[20,50]],2));
+E.U=boneOf((X,Y)=>{let f=sMin(uS(X,Y),uk.f(X,Y),4);fLoc(EF,s,X,Y);f=mx(f,sdf(oU.sh,X,Y)-8*sstep(41,30,$N[310]));f=sMax(f,2.0-sdf(E.H,X,Y),HKR);return sMax(f,1.6-sdf(E.R,X,Y),HKR)},box([[-23,-4],[1,-4],[-23,42],[1,42]],2));
+const ak=eSp(s,EAN);E.A=boneOf((X,Y)=>sMax(ak.f(X,Y),1.5-sdf(E.R,X,Y),HKR),ak,0.15);
+E.lg=ELG.map(g=>mkShape(strokeP(ePts(s,g[1]),t=>mix(g[2],g[3],t),1,true),1.2,0.12,true));
+E.mu=EMU.map(m=>{const P=eSp(s,m[1]);return mkShape(thin(traceF(P.f,P.bx0,P.by0,P.bx1,P.by1,0.3,true),0.005),1.5,0.35)});
+const L=[E.H,E.U,E.R,E.A],b=box([[-27,-27],[25,-27],[-27,31],[25,31]],0);
+E.jS=mkShape(thin(traceF((X,Y)=>{let f=1e9;for(const q of L)f=mn(f,sdf(q,X,Y));fLoc(EF,s,X,Y);return mx(f-4,mx(-26-$N[310],$N[310]-30))},b.bx0,b.by0,b.bx1,b.by1,0.25),0.004),HBB,0.25);
+return E}
+function mirE(E){const r={};for(const k of ['H','R','U','A','jS'])r[k]=mirS(E[k]);r.lg=E.lg.map(mirS);r.mu=E.mu.map(mirS);return r}
+function eMuscle(x,y,px,d,o){const X=x/1000,Y=y/1000,dep=-$N[313]*1000;if(dep<2300+regionFat(X,Y)*(0.8+0.4*vnoise(x/30000,y/30000,201))+110)return false;hMuscle(x,y,px,d,o)}
+function addElbow(s,oHu,oR,oU){
+const E=s>0?(EG=buildElbow(s,oHu,oR,oU)):mirE(EG),nb=[E.H,E.U,E.R,E.A];
+const end=(o,sh,sg,vc,ct,red)=>{const q={sh,fr:EF,s,sg,vc};o.E.push(q);o.sh2=o.sh;o.ct0=1;o.nb=(o.nb||[]).concat(nb.filter(z=>z!==sh));
+return NEW(add(o.name,sh,0,hBone,{sh2:o.sh,E:[q],ct,ct0:1,red,l0:o.l0,l1:o.l1,nb:nb.filter(z=>z!==sh)}))};
+end(oHu,E.H,1,-50,oHu.ct,oHu.red);end(oR,E.R,-1,38,oR.ct,0);end(oU,E.U,-1,30,oU.ct,0);
+const bones=[E.H,E.U,E.R];
+NEW(add('Annular ligament',E.A,0,(x,y,px,d,o)=>{gLab='Annular ligament';fibro(x,y,px,0.84,751)},{}));
+ELG.forEach((g,i)=>{NEW(add(g[0],E.lg[i],0,(x,y,px,d,o)=>{const X=x/1000,Y=y/1000;let db=1e9;for(let k=0;k<3;k++)db=mn(db,sdf(bones[k],X,Y));
+ligamentT(sarc(o.sh,X,Y)*1000,-d*1000,px,db,o.name)},{}))});
+const J=[{sh:E.H,id:1,cen:eW(s,-1,-14)},{sh:E.U,id:2,cen:eW(s,-11,8)},{sh:E.R,id:3,cen:eW(s,9,6)},{sh:E.A,id:4,fc:'Annular ligament'}];
+hEnds(J);
+const nmP=(A,B)=>{const p=A.id<B.id?A.id*10+B.id:B.id*10+A.id;return p===12?'Humeroulnar joint':p===13?'Humeroradial joint':p===23||p===34?'Proximal radioulnar joint':'Elbow joint'};
+NEW(add('Elbow joint',E.jS,0,hJoint,{L:J,cT:2,s,fr:EF,a:0,uni:true,
+lig:(A,B)=>{const p=A.id<B.id?A.id*10+B.id:B.id*10+A.id;return p===12?'Ulnar collateral ligament':p===13||p===14?'Radial collateral ligament':p===23?'Quadrate ligament':''},
+nm:nmP}));
+EMU.forEach((m,i)=>{const a=m[2]*PI/180;NEW(add(m[0],E.mu[i],0,eMuscle,{cx:s*(sin(a)*EF.c+cos(a)*EF.n),sx:-sin(a)*EF.n+cos(a)*EF.c}))});
+return E}
 function spineTable(L){
 const v=[];let s=0;
 const put=(name,h,hd,A,sp,sl,st,cw,fused)=>{v.push({name,s0:s,h,hd,A,sp,sl,st,cw,fused:!!fused});s+=h+hd};
@@ -6347,6 +6410,8 @@ const STOPS=[
  {t:'Cruciate ligaments',s:'Dense regular connective tissue, crossing in the notch between the condyles',x:99.5,y:1258,w:17000},
  {t:'Enthesis',s:'A ligament entering bone: fibrocartilage, a tidemark, calcified fibrocartilage',x:94.95,y:1253.15,w:900},
  {t:'Synovial membrane',s:'Villi in a recess of the joint: plump lining cells on loose, fatty tissue',x:65.47,y:1254.28,w:2600},
+ {t:'Elbow',s:'The ends of the humerus (trochlea, capitulum and both epicondyles), the ulna under the trochlea and the head of the radius under the capitulum, held against the ulna by the annular ligament; the collateral ligaments at each side',x:229,y:610,w:60000},
+ {t:'Common extensor origin',s:'The tendon of the extensor muscles where it arises from the lateral epicondyle: a fibrocartilaginous enthesis, the tendon running into bone through uncalcified and then calcified fibrocartilage',x:247.24,y:596.92,w:3000},
  {t:'Hand',s:'Cut in the plane of the palm: the carpal bones, metacarpals and phalanges, the small joints between them, and the muscles of the thumb, the little finger and the spaces between the metacarpals',x:262,y:870,w:150000},
  {t:'Wrist',s:'The ends of the radius and ulna, the triangular fibrocartilage, the two rows of carpal bones, and the joints between them, with fat pads where three bones meet',x:256,y:803,w:50000},
  {t:'Triangular fibrocartilage',s:'A disc of fibrocartilage across the head of the ulna, running on from the cartilage of the radius; the lunate and triquetrum rest on it',x:249,y:797,w:8000},

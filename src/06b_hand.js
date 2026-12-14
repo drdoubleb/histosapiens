@@ -7,6 +7,10 @@ const HO=[259,799],HRT=-0.087,HCS=Math.cos(HRT),HSN=Math.sin(HRT);
 function hW(s,u,v){return [s*(HO[0]+u*HCS+v*HSN),HO[1]-u*HSN+v*HCS]}
 let hU=0,hV=0;
 function hLoc(s,X,Y){const dx=s*X-HO[0],dy=Y-HO[1];hU=dx*HCS-dy*HSN;hV=dx*HSN+dy*HCS}   // (the frame's u, v of a point, in hU, hV)
+// A frame as an object, for what the hand shares with the other joints of the arm: its origin and the cosine and sine of its turn. fLoc(HF, ...)
+// is hLoc(...), sum for sum.
+const HF={x:HO[0],y:HO[1],c:HCS,n:HSN};
+function fLoc(F,s,X,Y){const dx=s*X-F.x,dy=Y-F.y;hU=dx*F.c-dy*F.n;hV=dx*F.n+dy*F.c}
 const hPts=(s,P)=>P.map(p=>hW(s,p[0],p[1]));
 // The outline where a field f (mm, negative inside) crosses zero, traced on a grid of h mm over a box (mm): the longest one there is. Rows a
 // a few millimetres apart are searched for a crossing to start from (one: the middle row alone, for a shape that is known to cross it).
@@ -168,7 +172,7 @@ function hEnds(L){
         let r=0.3;while(r<8&&f(ex-ux*(r+0.1),ey-uy*(r+0.1))>=(r+0.1)*0.97)r+=0.1;
         const cx=ex-ux*r,cy=ey-uy*r;E.push({x:cx,y:cy,ux,uy,t:table(cx,cy,ux,uy,3*r+2).T,o:k*50})}}
     else{ // any other: a centre at its deepest point, and the seam where the surface is furthest from every other bone of the list
-      let cx=0,cy=0,b=-1e9;for(let Y=sh.by0;Y<=sh.by1;Y+=0.4)for(let X=sh.bx0;X<=sh.bx1;X+=0.4){const v=f(X,Y);if(v>b){b=v;cx=X;cy=Y}}
+      let cx=0,cy=0,b=-1e9;if(w.cen){cx=w.cen[0];cy=w.cen[1]}else for(let Y=sh.by0;Y<=sh.by1;Y+=0.4)for(let X=sh.bx0;X<=sh.bx1;X+=0.4){const v=f(X,Y);if(v>b){b=v;cx=X;cy=Y}}   // (cen: a centre given, for a bone with a head on a neck, from which its whole surface is in sight)
       const {P}=table(cx,cy,1,0,60);let kf=0,fb=-1e9;
       for(let k=0;k<HAN;k++){let q=1e9;for(const o of L)if(o!==w)q=mn(q,sdf(o.sh,P[k*2],P[k*2+1]));if(q>fb){fb=q;kf=k}}
       const t=PI*(2*kf/HAN-1),ux=-cos(t),uy=-sin(t);   // (the direction at angle pi from u is the free one)
@@ -179,8 +183,8 @@ function addHand(s,oR,oU){
   const ax=(P0,a,L)=>{const p=hW(s,P0[0],P0[1]),q=hW(s,P0[0]+sin(a),P0[1]+cos(a));return [p[0],p[1],q[0]-p[0],q[1]-p[1],L]};
   const bn=(name,sh,ct,ct0,ex)=>{const o=NEW(add(name,sh,0,hBone,Object.assign({ct,ct0,s,id:all.length+1},ex||{})));all.push(o);return o};
   // the radius and ulna: their shafts take the function that draws them with their ends; the ends are organs of their own, after them
-  for(const [o,sh,vc] of [[oR,B.R,-22],[oU,B.U,-14]]){Object.assign(o,{fn:hBone,sh2:o.sh,sh3:sh,vc,s,ct0:1,id:all.length+1});all.push(o);
-    const e=NEW(add(o.name,sh,0,hBone,{sh2:o.sh,sh3:sh,vc,s,ct:o.ct,ct0:1,l0:o.l0,l1:o.l1,id:o.id}));o.end=e}
+  for(const [o,sh,vc] of [[oR,B.R,-22],[oU,B.U,-14]]){const q={sh,fr:HF,s,sg:1,vc};o.sh2=o.sh;o.E.push(q);o.ct0=1;o.id=all.length+1;all.push(o);
+    const e=NEW(add(o.name,sh,0,hBone,{sh2:o.sh,E:[q],ct:o.ct,ct0:1,red:0,l0:o.l0,l1:o.l1,id:o.id}));o.end=e}
   const cb=['Sc','Lu','Tq','Tm','Td','Ca','Ha'].map((k,i)=>bn(HCN[i],B[k],0.5,0.5));
   const T=NEW(add('Triangular fibrocartilage',B.T,0,(x,y,px,d,o)=>{hLoc(s,x/1000,y/1000);gLab='Fibrocartilage';meniscusT(x,y,px,hU+19.6)},{s}));
   const mc=H.mc.map((m,i)=>bn(HMN[i]+' metacarpal',m.sh,1.1,0.45,{ax:ax(HMC[i],m.a,m.L)}));
@@ -194,7 +198,7 @@ function addHand(s,oR,oU){
   const bx=L=>{let a=[1e9,1e9,-1e9,-1e9];for(const w of L){a=[mn(a[0],w.sh.bx0),mn(a[1],w.sh.by0),mx(a[2],w.sh.bx1),mx(a[3],w.sh.by1)]}return a};
   const wb=bx(W),wS=H.wS||(H.wS=grow(W,4,wb[0],wb[1],wb[2],wb[3]));
   const grp=id=>id<3?'R':id===3?'T':id<7?'P':id<11?'D':'M';
-  NEW(add('Wrist',wS,0,hJoint,{L:W,cT:1.8,s,a:0,
+  NEW(add('Wrist',wS,0,hJoint,{L:W,cT:1.8,s,fr:HF,a:0,
     fill:(X,Y)=>{if(sdf(wS,X,Y)>-3.3)return false;hLoc(s,X,Y);return hV>1&&hV<46},
     lig:(A,Bo)=>{const p=A.id<Bo.id?[A.id,Bo.id]:[Bo.id,A.id];return p[0]===1&&p[1]===4?'Radial collateral ligament':(p[0]===2||p[0]===3)&&p[1]===6?'Ulnar collateral ligament':''},
     tie:(A,Bo)=>(A.id===1&&Bo.id===3)||(A.id===3&&Bo.id===1),
@@ -205,7 +209,7 @@ function addHand(s,oR,oU){
   if(!H.dj)H.dj=H.dg.map((g,f)=>{const m=H.mc[f],e=g.ph[g.ph.length-1];return mkShape(strokeP(hPts(s,[[m.H[0]-sin(g.a)*2,m.H[1]-cos(g.a)*2],e.P0]),m.Rh+3.4,2,true),2,0.3)});
   H.dg.forEach((g,f)=>{const L=[{sh:mc[f].sh,id:20+f*4,ax:mc[f].ax}].concat(ph[f].map((o,k)=>({sh:o.sh,id:21+f*4+k,ax:o.ax})));
     hEnds(L);
-    NEW(add(f===0?'Thumb':HPN[0][f],H.dj[f],0,hJoint,{L,cT:1.6,s,a:g.a,lig:()=>'Collateral ligament',
+    NEW(add(f===0?'Thumb':HPN[0][f],H.dj[f],0,hJoint,{L,cT:1.6,s,fr:HF,a:g.a,lig:()=>'Collateral ligament',
       nm:(A,Bo)=>{const k=mx(A.id,Bo.id)-21-f*4;return k===0?'Metacarpophalangeal joint':f===0?'Interphalangeal joint':k===1?'Proximal interphalangeal joint':'Distal interphalangeal joint'}}))});
   // the muscles of the hand, and the tendon of extensor carpi ulnaris beside the head of the ulna
   if(!H.mu){const out=handOutline(H).sh,MU=HMU.map(m=>{const P=skSp(s,m[1]);return mkShape(thin(traceF(m[3]?(X,Y)=>sMax(P.f(X,Y),5.8+sdf(out,X,Y),1.5):P.f,P.bx0,P.by0,P.bx1,P.by1,0.25,true),0.004),1.5,0.3)});

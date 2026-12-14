@@ -192,13 +192,16 @@ function buildCoronal(){
   const ribY=[332,358,384,410,436,462,488,514,540,566],ribX=[116,137,143,146,147,147,146.5,145.5,144,143];
   both(s=>{for(let i=0;i<10;i++)B('Rib',EL(s*ribX[i],ribY[i],4.3,7.5,0,2),0.9,0.85)});
   both(s=>B('Clavicle',ST(sgn([[30,297],[88,301],[150,312]],s),5.2,3),1.3,0.8));
-  both(s=>BL('Humerus',mkShape(strokeP(sgn([[196,336],[200,356],[206,440],[213,540],[221,598]],s),[20,15,10.5,10.5,19],0,true),7),3.4,0.25,316,617));
+  // (the shaft keeps its width to its lower end, where the end of its own takes over: it widened into a round end once, before the elbow had one)
+  const hum={};both(s=>{hum[s]=Object.assign(BL('Humerus',mkShape(strokeP(sgn([[196,336],[200,356],[206,440],[213,540],[221,598]],s),[20,15,10.5,10.5,10.5],0,true),7),3.4,0.25,316,617),{ct:3.4,red:0.25,l0:316,l1:617,E:[]})});
   // The forearm's two bones, their shafts as they always were; at the wrist each runs into an end of its own, and below them the bones of the hand
   // with the joints between them (see addHand in 06b_hand.js). The old hand, a lens of carpal bones and four rods, is gone.
-  const fa={};both(s=>{fa[s]={R:Object.assign(BL('Radius',ST(sgn([[240,622],[256,720],[268,790]],s),[7,6,8],4),2,0,615,798),{ct:2,l0:615,l1:798})}});
-  both(s=>{fa[s].U=Object.assign(BL('Ulna',ST(sgn([[218,618],[234,720],[247,792]],s),[8,6,5.5],4),2,0,610,798),{ct:2,l0:610,l1:798})});
+  const fa={};both(s=>{fa[s]={R:Object.assign(BL('Radius',ST(sgn([[240,622],[256,720],[268,790]],s),[7,6,8],4),2,0,615,798),{ct:2,red:0,l0:615,l1:798,E:[]})}});
+  both(s=>{fa[s].U=Object.assign(BL('Ulna',ST(sgn([[218,618],[234,720],[247,792]],s),[8,6,5.5],4),2,0,610,798),{ct:2,red:0,l0:610,l1:798,E:[]})});
   seedOff-=10;
   const HND={};both(s=>{HND[s]=addHand(s,fa[s].R,fa[s].U)});
+  both(s=>addElbow(s,hum[s],fa[s].R,fa[s].U));   // the elbow (06c_elbow.js)
+  both(s=>{for(const o of [hum[s],fa[s].R,fa[s].U])o.fn=limbShaft(o)});   // (once every end of each shaft is known)
   both(s=>B('Ilium',ST(sgn([[146,812],[132,848],[110,876]],s),[5,7,10],4),1.5,0.85));
   // The knee, cut through both condyles of the femur. The shaft of each bone is the stroke it always was. Its end at the knee is an outline of its
   // own (the two condyles with the notch between them; the plateau of the tibia with its eminence), and shaft and end are drawn as one bone: depth
