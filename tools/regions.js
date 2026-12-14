@@ -55,14 +55,15 @@ module.exports=[
     points:[[99.5,1262,'knee'],[81,1264.75,'cartilage'],[73,1265.3,'meniscus'],[99.5,1258,'cruciates'],[94.95,1253.15,'enthesis'],[65.6,1254.2,'synovium'],[64.5,1280,'medial collateral'],[135.5,1262,'lateral'],
       [134,1298,'lateral collateral, end'],[66,1240,'medial collateral, top'],[91.5,1262,'synovial fat'],[100,1266,'eminence'],[67,1310,'medial collateral, end'],[100,1238,'cut end']]
       .flatMap(([x,y,n])=>[[0,0,x,y,n],[0,1,-x,y,n+', other leg (m)']])},
-  {name:'elbow',about:'the elbow: ends of humerus, radius and ulna, the joint, collateral and annular ligaments, the common extensor origin, supinator and brachioradialis; both arms',tiles:3,
+  {name:'elbow',about:'the elbow: ends of humerus, radius and ulna, the joint, collateral and annular ligaments, the common extensor and flexor origins, the muscles beside it, the widened arm; both arms',tiles:3,
     px:[0.15,0.3,0.6,1,1.5,2,3,4,5,6,7.9,8,10,12,16,20,29,30,31,40,60,100,159,161,200,251,300,512,1000],
     points:[[229.00,612.00,'elbow'],[238.12,612.06,'humeroradial'],[219.28,614.57,'humeroulnar'],[228.69,620.15,'proximal radioulnar'],[228.66,613.07,'where three meet'],
       [249.26,615.84,'annular ligament on the head'],[246.18,597.90,'radial collateral, enthesis'],[250.09,612.16,'radial collateral into annular'],[206.17,606.04,'ulnar collateral, top'],
-      [210.46,621.45,'ulnar collateral, enthesis on the ulna'],[247.24,596.92,'common extensor origin'],[252.82,625.40,'extensor tendon into muscle'],[250.54,638.93,'supinator'],
+      [210.46,621.45,'ulnar collateral, enthesis on the ulna'],[247.24,596.92,'lateral epicondyle'],[251.3,598,'common extensor origin'],[252.82,625.40,'extensor tendon into muscle'],[250.54,638.93,'supinator'],
       [233.75,641.62,'supinator between the bones'],[240.44,569.65,'brachioradialis'],[204.63,559.19,'humerus, shaft into end, medial'],[226.45,555.69,'humerus, shaft into end, lateral'],
       [238.53,655.03,'radius, shaft into end'],[230.26,648.26,'ulna, shaft into end'],[246.38,606.68,'lateral recess'],[208.94,615.72,'medial recess'],[248.12,622.61,'below the annular ligament'],
-      [203.58,602.51,'medial epicondyle under the skin'],[209,480,'humerus shaft, far from its end']]
+      [197.46,602.27,'medial epicondyle tip'],[209,480,'humerus shaft, far from its end'],[199.70,602.32,'common flexor origin'],[204.72,631.09,'flexor tendon into muscle'],
+      [206.70,656.09,'flexor muscles'],[263.37,636.87,'extensor muscles'],[262,600,'arm\'s outline, widened'],[190,560,'arm\'s outline, widened, medial'],[248,445,'arm\'s outline where the widening begins']]
       .flatMap(([x,y,n])=>[[0,0,x,y,n],[0,1,-x,y,n+', other arm (m)']])},
   {name:'hand',about:'the hand and wrist: bones, joints, triangular fibrocartilage, ligaments, muscles, tendon, the hand\'s own outline and where it takes over; both hands',tiles:3,
     px:[0.15,0.3,0.6,1,1.5,2,3,4,5,6,7.9,8,10,12,16,20,29,30,31,40,60,100,159,161,200,251,300,512,1000],

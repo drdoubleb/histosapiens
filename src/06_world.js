@@ -69,7 +69,7 @@ function buildCoronal(){
     [179,960],[171,1060],[159,1160],[149,1240],[146,1300],[150,1370],[142,1460],[124,1560],[116,1630],
     [122,1690],[140,1725],[136,1749],[100,1753],[70,1741],[62,1700],
     [64,1640],[66,1560],[64,1460],[62,1360],[56,1280],[52,1220],[46,1130],[38,1030],[27,953],[0,926]];
-  S.body=mkShape(crSpline(mirrorHalf(half),true,2),22,2,true);
+  S.body=widenArms(crSpline(mirrorHalf(half),true,2),22,2);   // (the arms made wider than this outline has them: see 06c_elbow.js)
   // Where which hair grows (see the kinds of hair, HKP): the scalp; in the male the beard on the side of the face and jaw; coarse hair in the armpit
   // and round the perineum; body hair on the forearm and the leg, and in the male on the upper arm and thigh; vellus everywhere else.
   S.body.hz=hairZones(S.body,(sx,X,Y)=>{const ax=abs(X);

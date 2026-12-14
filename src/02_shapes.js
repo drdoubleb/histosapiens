@@ -38,8 +38,18 @@ function strokeP(C,R,step,fine){
   cap(c[0],c[1],-tx0,-ty0,rad(0));
   return o;
 }
-function mkShape(poly,band,h,arc,lat,cnt,Lp){   // (lat: a point of the grid an earlier outline was measured on, so that redrawing one part of it leaves the rest exactly as it was)
-  // (cnt, Lp: distance along the outline counted otherwise than by its own length: cnt[i] at each point, Lp the length it repeats after)
+// A stroke's shape that knows at each point how far along the stroke it lies (sarc, mm): the same at both sides of it, so that what is laid out
+// along a tendon or a ligament (its fibres and cells) runs on across its middle. Counted round its outline, the distance would jump there from
+// one side to the other, and a wide tendon showed a seam down its middle. Each point of the outline takes the count of the nearest point of the
+// stroke's own line (its caps, the counts of its ends); the count repeats only after twice the stroke's length, so it never wraps along it.
+function axisShape(C,R,band,h){const o=strokeP(C,R,1,true),c=crSpline(C,false,1),n=c.length/2,S=[0],m=o.length/2,cnt=new Float64Array(m+1);
+  for(let i=1;i<n;i++)S.push(S[i-1]+hyp(c[i*2]-c[i*2-2],c[i*2+1]-c[i*2-1]));
+  for(let k=0;k<m;k++){let b=1e9,j=0;for(let i=0;i<n;i++){const d=hyp(o[k*2]-c[i*2],o[k*2+1]-c[i*2+1]);if(d<b){b=d;j=i}}cnt[k]=S[j]}
+  cnt[m]=cnt[0];return mkShape(o,band,h,true,null,cnt,2*S[n-1]+2)}
+function mkShape(poly,band,h,arc,lat,cnt,Lp,cst){   // (lat: a point of the grid an earlier outline was measured on, so that redrawing one part of it leaves the rest exactly as it was)
+  // (cnt, Lp: distance along the outline counted otherwise than by its own length: cnt[i] at each point, Lp the length it repeats after;
+  // cst: if given, only the segments i with cst[i] are counted from cnt[i] to cnt[i+1]: along any other the count runs on from cnt[i] by the
+  // segment's own length, summed as it would have been without cnt, so that an outline redrawn in part counts exactly as before elsewhere)
   const n=poly.length/2;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   for(let i=0;i<n;i++){const x=poly[i*2],y=poly[i*2+1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   const bx0=x0,by0=y0,bx1=x1,by1=y1;
@@ -56,13 +66,14 @@ function mkShape(poly,band,h,arc,lat,cnt,Lp){   // (lat: a point of the grid an 
   // order, so every number comes out as it did.
   const gxs=new Float64Array(nx);for(let gx=0;gx<nx;gx++)gxs[gx]=x0+gx*h;
   for(let i=0;i<n;i++){const j=(i+1)%n,ax=poly[i*2],ay=poly[i*2+1],bx=poly[j*2],by=poly[j*2+1],ex=bx-ax,ey=by-ay,el2=ex*ex+ey*ey||1e-12;
+    const s0=cnt?cnt[i]:cum[i],sl=cnt&&(!cst||cst[i])?cnt[i+1]-cnt[i]:sqrt(el2);   // (the count at the segment's start, and what it adds along it)
     const gx0=Math.max(0,floor((mn(ax,bx)-x0)/h)-bc),gx1=Math.min(nx-1,Math.ceil((mx(ax,bx)-x0)/h)+bc);
     const gy0=Math.max(0,floor((mn(ay,by)-y0)/h)-bc),gy1=Math.min(ny-1,Math.ceil((mx(ay,by)-y0)/h)+bc);
     for(let gy=gy0;gy<=gy1;gy++){const py=y0+gy*h-ay,pe=py*ey,r=gy*nx;
       for(let gx=gx0;gx<=gx1;gx++){
         const px=gxs[gx]-ax;let t=(px*ex+pe)/el2;t=t<0?0:t>1?1:t;
         const dx=px-t*ex,dy=py-t*ey,dd=dx*dx+dy*dy,k=r+gx;
-        if(dd<d2[k]){d2[k]=dd;if(ss)ss[k]=cnt?cnt[i]+t*(cnt[i+1]-cnt[i]):cum[i]+t*sqrt(el2)}
+        if(dd<d2[k]){d2[k]=dd;if(ss)ss[k]=s0+t*sl}
       }}}
   // Inside or outside: along each row of the grid, the places where the outline crosses it. Only the segments that reach a row are asked about
   // it (rA: for each row, where its segments start in the list rL), each by the test and the sum it always had, so the crossings are the same.

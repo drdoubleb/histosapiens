@@ -213,7 +213,7 @@ function addHand(s,oR,oU){
       nm:(A,Bo)=>{const k=mx(A.id,Bo.id)-21-f*4;return k===0?'Metacarpophalangeal joint':f===0?'Interphalangeal joint':k===1?'Proximal interphalangeal joint':'Distal interphalangeal joint'}}))});
   // the muscles of the hand, and the tendon of extensor carpi ulnaris beside the head of the ulna
   if(!H.mu){const out=handOutline(H).sh,MU=HMU.map(m=>{const P=skSp(s,m[1]);return mkShape(thin(traceF(m[3]?(X,Y)=>sMax(P.f(X,Y),5.8+sdf(out,X,Y),1.5):P.f,P.bx0,P.by0,P.bx1,P.by1,0.25,true),0.004),1.5,0.3)});
-    H.mu=MU;H.td=[mkShape(strokeP(hPts(s,HECU),t=>mix(1.6,1.2,sstep(0.6,1,t)),1,true),1.2,0.12,true)]}
+    H.mu=MU;H.td=[axisShape(hPts(s,HECU),t=>mix(1.6,1.2,sstep(0.6,1,t)),2,0.12)]}   // (distance along the tendon's own line, the same at both sides of it; its band wider than it is half-wide)
   HMU.forEach((m,i)=>{const a=m[2]*PI/180;NEW(add(m[0],H.mu[i],0,hMuscle,{cx:s*(sin(a)*HCS+cos(a)*HSN),sx:-sin(a)*HSN+cos(a)*HCS}))});
   NEW(add('Extensor carpi ulnaris',H.td[0],0.36,hTendon,{}));
   return H;
