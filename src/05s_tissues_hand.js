@@ -24,7 +24,10 @@ function hBone(x,y,px,d,o){
   if(o.E){const u=(Y-o.l0)/(o.l1-o.l0),E=o.E;m=sstep(0.1,0.3,u)*sstep(0.9,0.7,u);
     let w=-1e9;e=E[0];for(let i=0;i<E.length;i++){const q=E[i];fLoc(q.fr,q.s,X,Y);const v=q.sg*(hV-q.vc);if(v>w){w=v;e=q}}
     if(w<-12){if(o.sh!==o.sh2)return false;bone(x,y,px,dep,mix(mn(o.ct,o.ct0),o.ct,m),o.red,1-0.92*m,shp);return}   // (the shaft, as it was)
-    dep=w<0?mx(mn(-sdf(o.sh2,X,Y),-w),-sdf(e.sh,X,Y)):-sdf(e.sh,X,Y);shp=null;if(dep<=0)return false}
+    dep=w<0?mx(mn(-sdf(o.sh2,X,Y),-w),-sdf(e.sh,X,Y)):-sdf(e.sh,X,Y);shp=null;if(dep<=0)return false;
+    // an end with hollows in it (e.hol: the fossae of the humerus): the bone ends at a hollow's wall, with its cortex round it, and what
+    // lies in the hollow is an organ of its own. (A hollow's shape measures distance 3 mm out: beyond 2.5 the bone does not look at it.)
+    if(e.hol)for(let i=0;i<e.hol.length;i++){const q=sdf(e.hol[i],X,Y);if(q<=0)return false;if(q<dep&&q<2.5)dep=q}}
   else{const A=o.ax,t=A?((X-A[0])*A[2]+(Y-A[1])*A[3])/A[4]:0.5;m=A?sstep(0.1,0.3,t)*sstep(0.86,0.68,t):0}
   let cw=0;
   if(dep<1.5){const g=hGap(o.E&&e.nb?e.nb:o.nb,X,Y,dep);cw=g<HJC?1:0}   // (an end that brings its own list of the bones it meets, e.nb, is asked about those alone: near the elbow the radius and ulna are no joint to each other's shafts)
@@ -91,10 +94,10 @@ function hJoint(x,y,px,d,o){
       return}}
   const sI=hc-S;   // in from the capsule, in units of S (at the sides of a joint about twice the distance)
   if(sI<0){ // the capsule, or a collateral ligament
-    const db=mn(dA,dB),side=o.fill&&o.fill(X,Y)?'Interosseous ligament':o.lig?o.lig(A,Bo):'';
+    const db=mn(dA,dB),fq=o.fill?+o.fill(X,Y):0,side=fq>0?'Interosseous ligament':o.lig?o.lig(A,Bo):'',fw=fq>0?fq:1;
     fLoc(o.fr,o.s,X,Y);const sa=(hU*sin(o.a)+hV*cos(o.a))*1000;   // (along the digit, the hand or the limb, in the joint's frame)
     if(o.uni){gLab=side||'Joint capsule';fibro(x,y,px,0.82,752);return}   // (a capsule that runs every way round its joint, as at the elbow: dense collagen without one direction, and no step where the nearest pair of bones changes; its ligaments are organs of their own)
-    if(side)ligamentT(sa,-sI*500,px,db,side);else{gLab='Joint capsule';fibroL(sa+A.id*3e4,-sI*500,px,0.8)}
+    if(side)ligamentT(sa,-sI*500,px,db+0.42*(1-fw),side);else{gLab='Joint capsule';fibroL(sa+A.id*3e4,-sI*500,px,0.8)}   // (fw: where the ligaments within the carpus begin, their fibrocartilage at the bone comes in by degrees: see o.fill)
     return}
   // the synovial membrane on the inner face of the capsule, and the loose tissue under it. sI is in units of S, which grows with distance as fast
   // as the two bones' distances together (about twice as fast at the margin of a joint, where both bones lie on the same side; much more slowly

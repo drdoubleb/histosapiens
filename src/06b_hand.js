@@ -183,7 +183,7 @@ function addHand(s,oR,oU){
   const ax=(P0,a,L)=>{const p=hW(s,P0[0],P0[1]),q=hW(s,P0[0]+sin(a),P0[1]+cos(a));return [p[0],p[1],q[0]-p[0],q[1]-p[1],L]};
   const bn=(name,sh,ct,ct0,ex)=>{const o=NEW(add(name,sh,0,hBone,Object.assign({ct,ct0,s,id:all.length+1},ex||{})));all.push(o);return o};
   // the radius and ulna: their shafts take the function that draws them with their ends; the ends are organs of their own, after them
-  for(const [o,sh,vc] of [[oR,B.R,-22],[oU,B.U,-14]]){const q={sh,fr:HF,s,sg:1,vc,nb:null};o.sh2=o.sh;o.E.push(q);o.ct0=1;o.id=all.length+1;all.push(o);
+  for(const [o,sh,vc] of [[oR,B.R,-22],[oU,B.U,-14]]){const q={sh,fr:HF,s,sg:1,vc,nb:null,hol:null};o.sh2=o.sh;o.E.push(q);o.ct0=1;o.id=all.length+1;all.push(o);
     const e=NEW(add(o.name,sh,0,hBone,{sh2:o.sh,E:[q],ct:o.ct,ct0:1,red:0,l0:o.l0,l1:o.l1,id:o.id}));o.end=e}
   const cb=['Sc','Lu','Tq','Tm','Td','Ca','Ha'].map((k,i)=>bn(HCN[i],B[k],0.5,0.5));
   const T=NEW(add('Triangular fibrocartilage',B.T,0,(x,y,px,d,o)=>{hLoc(s,x/1000,y/1000);gLab='Fibrocartilage';meniscusT(x,y,px,hU+19.6)},{s}));
@@ -199,7 +199,7 @@ function addHand(s,oR,oU){
   const wb=bx(W),wS=H.wS||(H.wS=grow(W,4,wb[0],wb[1],wb[2],wb[3]));
   const grp=id=>id<3?'R':id===3?'T':id<7?'P':id<11?'D':'M';
   NEW(add('Wrist',wS,0,hJoint,{L:W,cT:1.8,s,fr:HF,bb:HBB,rc1:3.2,rc0:2.4,a:0,
-    fill:(X,Y)=>{if(sdf(wS,X,Y)>-3.3)return false;hLoc(s,X,Y);return hV>1&&hV<46},
+    fill:(X,Y)=>{if(sdf(wS,X,Y)>-3.3)return 0;hLoc(s,X,Y);return sstep(1,2.4,hV)*sstep(46,44.6,hV)},   // (how far within the carpus, 0 to 1: the ligaments between its bones begin by degrees, not along the level where the carpus is taken to start)
     lig:(A,Bo)=>{const p=A.id<Bo.id?[A.id,Bo.id]:[Bo.id,A.id];return p[0]===1&&p[1]===4?'Radial collateral ligament':(p[0]===2||p[0]===3)&&p[1]===6?'Ulnar collateral ligament':''},
     tie:(A,Bo)=>(A.id===1&&Bo.id===3)||(A.id===3&&Bo.id===1),
     nm:(A,Bo)=>{const g=grp(A.id)+grp(Bo.id),h=g.split('').sort().join(''),th=A.id===11||Bo.id===11;
