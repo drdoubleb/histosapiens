@@ -51,28 +51,50 @@ function mkShape(poly,band,h,arc,lat,cnt,Lp){   // (lat: a point of the grid an 
   const cum=new Float64Array(n+1);
   for(let i=0;i<n;i++){const j=(i+1)%n;cum[i+1]=cum[i]+hyp(poly[j*2]-poly[i*2],poly[j*2+1]-poly[i*2+1])}
   const L=Lp||cum[n],bc=Math.ceil(band/h)+1;
+  // This is where most of the time to set a plane up goes: every point of the grid within the band of a segment has its distance to that segment
+  // worked out. What does not change along a row of the grid is worked out once for the row (gxs, py, pe), by the same operations in the same
+  // order, so every number comes out as it did.
+  const gxs=new Float64Array(nx);for(let gx=0;gx<nx;gx++)gxs[gx]=x0+gx*h;
   for(let i=0;i<n;i++){const j=(i+1)%n,ax=poly[i*2],ay=poly[i*2+1],bx=poly[j*2],by=poly[j*2+1],ex=bx-ax,ey=by-ay,el2=ex*ex+ey*ey||1e-12;
     const gx0=Math.max(0,floor((mn(ax,bx)-x0)/h)-bc),gx1=Math.min(nx-1,Math.ceil((mx(ax,bx)-x0)/h)+bc);
     const gy0=Math.max(0,floor((mn(ay,by)-y0)/h)-bc),gy1=Math.min(ny-1,Math.ceil((mx(ay,by)-y0)/h)+bc);
-    for(let gy=gy0;gy<=gy1;gy++)for(let gx=gx0;gx<=gx1;gx++){
-      const px=x0+gx*h-ax,py=y0+gy*h-ay;let t=(px*ex+py*ey)/el2;t=t<0?0:t>1?1:t;
-      const dx=px-t*ex,dy=py-t*ey,dd=dx*dx+dy*dy,k=gy*nx+gx;
-      if(dd<d2[k]){d2[k]=dd;if(ss)ss[k]=cnt?cnt[i]+t*(cnt[i+1]-cnt[i]):cum[i]+t*sqrt(el2)}
-    }}
-  const d=new Float32Array(N),xs=[];
-  for(let gy=0;gy<ny;gy++){const yy=y0+gy*h+1e-7;xs.length=0;
-    for(let i=0;i<n;i++){const j=(i+1)%n,ay=poly[i*2+1],by=poly[j*2+1];
+    for(let gy=gy0;gy<=gy1;gy++){const py=y0+gy*h-ay,pe=py*ey,r=gy*nx;
+      for(let gx=gx0;gx<=gx1;gx++){
+        const px=gxs[gx]-ax;let t=(px*ex+pe)/el2;t=t<0?0:t>1?1:t;
+        const dx=px-t*ex,dy=py-t*ey,dd=dx*dx+dy*dy,k=r+gx;
+        if(dd<d2[k]){d2[k]=dd;if(ss)ss[k]=cnt?cnt[i]+t*(cnt[i+1]-cnt[i]):cum[i]+t*sqrt(el2)}
+      }}}
+  // Inside or outside: along each row of the grid, the places where the outline crosses it. Only the segments that reach a row are asked about
+  // it (rA: for each row, where its segments start in the list rL), each by the test and the sum it always had, so the crossings are the same.
+  const d=new Float32Array(N),xs=[],rA=new Int32Array(ny+1),r0=new Int32Array(n),r1=new Int32Array(n);
+  for(let i=0;i<n;i++){const ay=poly[i*2+1],by=poly[(i+1)%n*2+1];
+    let a=floor((mn(ay,by)-y0)/h)-1,b=Math.ceil((mx(ay,by)-y0)/h)+1;if(a<0)a=0;if(b>ny-1)b=ny-1;   // (a row more at each end than it can cross: the test below decides)
+    r0[i]=a;r1[i]=b;for(let g=a;g<=b;g++)rA[g+1]++}
+  for(let g=0;g<ny;g++)rA[g+1]+=rA[g];
+  const rL=new Int32Array(rA[ny]),rN=rA.slice(0,ny);
+  for(let i=0;i<n;i++)for(let g=r0[i];g<=r1[i];g++)rL[rN[g]++]=i;
+  for(let gy=0;gy<ny;gy++){const yy=y0+gy*h+1e-7,r=gy*nx;xs.length=0;
+    for(let q=rA[gy];q<rA[gy+1];q++){const i=rL[q],j=(i+1)%n,ay=poly[i*2+1],by=poly[j*2+1];
       if((ay<=yy)!==(by<=yy))xs.push(poly[i*2]+(yy-ay)/(by-ay)*(poly[j*2]-poly[i*2]))}
     xs.sort((a,b)=>a-b);let c=0,ins=false;
-    for(let gx=0;gx<nx;gx++){const xx=x0+gx*h;while(c<xs.length&&xs[c]<=xx){ins=!ins;c++}const k=gy*nx+gx,v=sqrt(d2[k]);d[k]=ins?-v:v}
+    for(let gx=0;gx<nx;gx++){const xx=gxs[gx];while(c<xs.length&&xs[c]<=xx){ins=!ins;c++}const k=r+gx,v=sqrt(d2[k]);d[k]=ins?-v:v}
   }
   let cs=null,sn=null;
   if(arc){cs=new Float32Array(N);sn=new Float32Array(N);for(let k=0;k<N;k++){const a=ss[k]/L*TAU;if(a===0)cs[k]=1;else{cs[k]=cos(a);sn[k]=sin(a)}}}   // (beyond the band no point of the outline was near: the count is 0 there, whose cosine and sine need no working out)
-  return {x0,y0,h,nx,ny,d,cs,sn,L,band,bx0,by0,bx1,by1,poly:arc?poly:null,cum:arc?cum:null};
+  return {ox:x0,hx:h,y0,nx,ny,d,band,cs,sn,L,x0,h,bx0,by0,bx1,by1,poly:arc?poly:null,cum:arc?cum:null};   // (ox, hx: where a point's place in the grid is counted from along x, and by what step: see mirS. What sdf() reads comes first, to lie together.)
 }
+// The mirror image of a shape in the midline (x = 0), for the left one of a pair: not a second grid but the same one read from the other side,
+// counted along x from its far edge by a step of -h (ox, hx). It costs no memory but the object itself, and sdf() does the same work for it as
+// for any shape. Distance along the outline, where the shape keeps it, runs the other way round in the mirror image, as it does along the body's
+// own outline on the other side: for that the sines are kept again with their sign changed (the cosines are shared).
+// (Written out key for key as mkShape writes it, so that the engine sees one kind of object in sdf() and not two: a copy made with Object.assign
+// is another kind to it, and once it has met both, sdf() and everything that calls it run more slowly everywhere on the slide.)
+function mirS(sh){let sn=null;if(sh.sn){const N=sh.sn.length;sn=new Float32Array(N);for(let k=0;k<N;k++)sn[k]=-sh.sn[k]}
+  const r={ox:-sh.ox,hx:-sh.hx,y0:sh.y0,nx:sh.nx,ny:sh.ny,d:sh.d,band:sh.band,cs:sh.cs,sn,L:sh.L,x0:-(sh.x0+(sh.nx-1)*sh.h),h:sh.h,bx0:-sh.bx1,by0:sh.by0,bx1:-sh.bx0,by1:sh.by1,poly:null,cum:null};
+  if(sh.hz)r.hz=sh.hz;return r}
 // signed distance (mm), negative inside; +band when outside the grid
 function sdf(sh,X,Y){
-  const gx=(X-sh.x0)/sh.h,gy=(Y-sh.y0)/sh.h;
+  const hx=sh.hx,gx=(X-sh.ox)/hx,gy=(Y-sh.y0)/abs(hx);   // (hx is the step h, or -h in a mirror image: see mirS. Its size is taken here rather than h read as well: this is the function the slide spends most of its time in, and a number read from a shape is not free)
   if(gx<0||gy<0||gx>=sh.nx-1||gy>=sh.ny-1)return sh.band;
   const ix=gx|0,iy=gy|0,fx=gx-ix,fy=gy-iy,i=iy*sh.nx+ix,d=sh.d,a=d[i],b=d[i+1],c=d[i+sh.nx],e=d[i+sh.nx+1];
   return a+(b-a)*fx+(c-a)*fy+(a-b-c+e)*fx*fy;
@@ -84,7 +106,7 @@ function sdfD(sh,X,Y,f){const e=sh.h;sgX=(sdf(sh,X+e,Y)-f)/e;sgY=(sdf(sh,X,Y+e)-
 // arc-length coordinate (mm) of the nearest boundary point; valid inside the band
 let sarcR=0;
 function sarc(sh,X,Y){
-  const gx=(X-sh.x0)/sh.h,gy=(Y-sh.y0)/sh.h;
+  const hx=sh.hx,gx=(X-sh.ox)/hx,gy=(Y-sh.y0)/abs(hx);
   if(gx<0||gy<0||gx>=sh.nx-1||gy>=sh.ny-1)return 0;
   const ix=gx|0,iy=gy|0,fx=gx-ix,fy=gy-iy,i=iy*sh.nx+ix,nx=sh.nx,w0=(1-fx)*(1-fy),w1=fx*(1-fy),w2=(1-fx)*fy,w3=fx*fy;
   const c=sh.cs[i]*w0+sh.cs[i+1]*w1+sh.cs[i+nx]*w2+sh.cs[i+nx+1]*w3,s=sh.sn[i]*w0+sh.sn[i+1]*w1+sh.sn[i+nx]*w2+sh.sn[i+nx+1]*w3;

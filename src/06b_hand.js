@@ -145,15 +145,10 @@ function handOutline(H){
 // ends as one bone), the carpal bones, the triangular fibrocartilage, the metacarpals and phalanges, then the joints: the wrist (radiocarpal,
 // distal radioulnar, midcarpal, intercarpal, carpometacarpal and intermetacarpal, which lie close together and are drawn as one), and one for each digit.
 const HCN=['Scaphoid','Lunate','Triquetrum','Trapezium','Trapezoid','Capitate','Hamate'],HMN=['First','Second','Third','Fourth','Fifth'];
-// The hand on the viewer's left is the mirror image of the one on the right: each of its grids is the same grid read from the other side
-// (distance along an outline, where one is kept, counted the other way round, as it is along the body's own outline there).
+// The hand on the viewer's left is the mirror image of the one on the right: each of its shapes is the right hand's read from the other side
+// (mirS, in the shapes: the same grids, not copies of them), distance along an outline, where one is kept, counted the other way round, as it
+// is along the body's own outline there.
 let HG=null;   // the right hand, once built
-function mirS(sh){const nx=sh.nx,ny=sh.ny,N=nx*ny,d=new Float32Array(N),cs=sh.cs?new Float32Array(N):null,sn=sh.cs?new Float32Array(N):null;
-  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*nx+i,b=j*nx+nx-1-i;d[a]=sh.d[b];if(cs){cs[a]=sh.cs[b];sn[a]=-sh.sn[b]}}
-  // (written out as mkShape writes it, key for key, so that the engine sees one kind of object in sdf() and not two: a copy made with
-  // Object.assign is another kind to it, and once it has met both, sdf() and everything that calls it run more slowly everywhere on the slide)
-  const r={x0:-(sh.x0+(nx-1)*sh.h),y0:sh.y0,h:sh.h,nx,ny,d,cs,sn,L:sh.L,band:sh.band,bx0:-sh.bx1,by0:sh.by0,bx1:-sh.bx0,by1:sh.by1,poly:null,cum:null};
-  if(sh.hz)r.hz=sh.hz;return r}
 function mirH(H){const B={};for(const k in H.B)B[k]=mirS(H.B[k]);
   return {B,s:-1,mc:H.mc.map(m=>Object.assign({},m,{sh:mirS(m.sh)})),dg:H.dg.map(g=>Object.assign({},g,{ph:g.ph.map(o=>Object.assign({},o,{sh:mirS(o.sh)}))})),
     wS:mirS(H.wS),dj:H.dj.map(mirS),mu:H.mu.map(mirS),td:H.td.map(mirS),out:null}}

@@ -5,13 +5,16 @@ let gDb=0;   // mm from the surface of the body at the point being drawn (negati
 let gWs=null;   // where a part of the body is redrawn with an outline of its own (P.sub, below), that part: its wall draws the body wall there
 const GL_R=247,GL_G=246,GL_B=249;
 const tc=[];let tcN=0;
-function plane(){return PL[gPl]||(PL[gPl]=BUILD[gPl]())}
+function plane(){let P=PL[gPl];if(!P){P=PL[gPl]=BUILD[gPl]();P.tsub=null}return P}   // (tsub: see cull())
 function cull(x0,y0,x1,y1,px){ // mm rect -> candidate organs (px: the pixel size the rect will be sampled at, if known)
-  const L=plane().ORG,cx=(x0+x1)/2,cy=(y0+y1)/2,R=1.415*hyp(x1-x0,y1-y0)/2;tcN=0;
+  const P=plane(),L=P.ORG,cx=(x0+x1)/2,cy=(y0+y1)/2,R=1.415*hyp(x1-x0,y1-y0)/2;tcN=0;
   for(let i=0;i<L.length;i++){const o=L[i];if(o.sex!==undefined&&o.sex!==gSex)continue;if(o.x1>=x0&&o.x0<=x1&&o.y1>=y0&&o.y0<=y1){
     const sh=o.sh;if(R<sh.band&&sdf(sh,cx,cy)>o.ext+R+2*sh.h)continue;   // nowhere in the rect near enough to draw: a grid's distance changes by at most 1.415 times the distance moved
     if(o.tcl)o.tcl(o,cx,cy,R,px);   // (an organ that keeps lists of its own to cull for the rect)
     tc[tcN++]=o}}
+  // The parts of the body redrawn with an outline of their own (P.sub), if the rect reaches any of them (P.tsub): for nearly every tile of the
+  // slide it reaches none, and such a tile is drawn by sample(), which does not ask about them; the others by sampleS().
+  P.tsub=null;const SB=P.sub;if(SB)for(let i=0;i<SB.length;i++){const a=SB[i];if(a.x1>=x0&&a.x0<=x1&&a.y1>=y0&&a.y0<=y1){P.tsub=SB;break}}
 }
 // Connected lumens. An organ with `join` (a list of lumen shapes) leaves out its wall wherever that would cross one of those lumens, so two tubes
 // or vessels that each name the other meet as a branch instead of as two closed ends. An entry may be {sh, bx}: that lumen counts only inside the box
@@ -31,13 +34,34 @@ function tissueAt(x,y,px,dB,app,P){
 }
 // A part of the body redrawn with an outline of its own (a hand with its fingers apart where the body's outline has a mitten): within its box,
 // from where its weight w rises above zero, distance is measured from its outline instead, the two eased together while the weight is below 1.
-// (A function of its own, not written out in sample(): that kept sample() as quick as it was everywhere else.)
+// (Asked only for a tile that reaches one of them (P.tsub, set in cull()), by sampleS(): sample(), which draws every other tile of the slide, does
+// not know of them.)
 function subOut(L,X,Y,dB){for(let i=0;i<L.length;i++){const a=L[i];if(X<a.x0||X>a.x1||Y<a.y0||Y>a.y1)continue;const w=a.w(X,Y);if(w<=0)continue;
   const ds=sdf(a.sh,X,Y);gWs=a;return w>=1?ds:dB+(ds-dB)*w}return dB}
+// One sample: the stain at a point, as a colour (cR, cG, cB), and its names (gOrg, gLab).
 function sample(x,y,px){
   gX=x;gY=y;gP=px;oH=0;oE=0;oR=0;oK=0;oY=0;gOrg='Glass';gLab='';
   const P=PL[gPl],X=x/1000,Y=y/1000,e=px/2000,A=P.apps;let dB=sdf(P.body,X,Y),app=0;gWs=null;
-  if(P.sub)dB=subOut(P.sub,X,Y,dB);
+  if(P.more)for(let i=0;i<P.more.length;i++){const a=P.more[i];if((a.sex!==undefined&&a.sex!==gSex)||X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;   // a shape that is simply part of the body in one sex
+    const ds=sdf(a.sh,X,Y);if(ds<dB)dB=ds}
+  for(let i=0;i<A.length;i++){const a=A[i];if((a.sex!==undefined&&a.sex!==gSex)||X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
+    const ds=sdf(a.sh,X,Y);if(ds<dB){dB=ds;app=i+1}}
+  if(dB>=e){cR=GL_R;cG=GL_G;cB=GL_B;return}
+  tissueAt(x,y,px,dB<0?dB:0,app,P);
+  if(oH<0)oH=0;if(oE<0)oE=0;
+  cR=250*exp(-(0.65*oH+0.045*oE+0.06*oR+oK+0.10*oY));
+  cG=248*exp(-(0.70*oH+0.85*oE+0.82*oR+oK+0.35*oY));
+  cB=250*exp(-(0.29*oH+0.47*oE+0.70*oR+oK+0.85*oY));
+  if(dB>-e){const c=0.5-dB/(2*e);cR=GL_R+(cR-GL_R)*c;cG=GL_G+(cG-GL_G)*c;cB=GL_B+(cB-GL_B)*c}
+}
+// The same for a tile that reaches a part of the body redrawn with an outline of its own (P.tsub): sample(), line for line, but for the one that
+// asks that outline. Two functions and not one that looks at P.tsub for itself: asked in only a few tiles of the slide, the question was no longer
+// compiled into sample() but called, sample by sample, and the hand, which is those tiles, drew 2 to 4% more slowly than before. A change to
+// either of the two is a change to both.
+function sampleS(x,y,px){
+  gX=x;gY=y;gP=px;oH=0;oE=0;oR=0;oK=0;oY=0;gOrg='Glass';gLab='';
+  const P=PL[gPl],X=x/1000,Y=y/1000,e=px/2000,A=P.apps;let dB=sdf(P.body,X,Y),app=0;gWs=null;
+  dB=subOut(P.tsub,X,Y,dB);
   if(P.more)for(let i=0;i<P.more.length;i++){const a=P.more[i];if((a.sex!==undefined&&a.sex!==gSex)||X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;   // a shape that is simply part of the body in one sex
     const ds=sdf(a.sh,X,Y);if(ds<dB)dB=ds}
   for(let i=0;i<A.length;i++){const a=A[i];if((a.sex!==undefined&&a.sex!==gSex)||X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
@@ -60,14 +84,14 @@ function renderTile(x0,y0,px,n,out){
     if(far){for(let k=0,e=n*n*4;k<e;k+=4){out[k]=GL_R;out[k+1]=GL_G;out[k+2]=GL_B;out[k+3]=255}return}
   }
   const m=px*0.5;cull((x0-m)/1000,(y0-m)/1000,(x0+n*px+m)/1000,(y0+n*px+m)/1000,px);
-  const ss=px>250?2:1;let k=0;
+  const ss=px>250?2:1,smp=plane().tsub?sampleS:sample;let k=0;
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){
-    if(ss===1){sample(x0+(i+0.5)*px,y0+(j+0.5)*px,px);out[k]=cR;out[k+1]=cG;out[k+2]=cB}
-    else{let r=0,g=0,b=0;const q=px/ss;for(let b2=0;b2<ss;b2++)for(let a=0;a<ss;a++){sample(x0+i*px+(a+0.5)*q,y0+j*px+(b2+0.5)*q,q);r+=cR;g+=cG;b+=cB}
+    if(ss===1){smp(x0+(i+0.5)*px,y0+(j+0.5)*px,px);out[k]=cR;out[k+1]=cG;out[k+2]=cB}
+    else{let r=0,g=0,b=0;const q=px/ss;for(let b2=0;b2<ss;b2++)for(let a=0;a<ss;a++){smp(x0+i*px+(a+0.5)*q,y0+j*px+(b2+0.5)*q,q);r+=cR;g+=cG;b+=cB}
       out[k]=r/(ss*ss);out[k+1]=g/(ss*ss);out[k+2]=b/(ss*ss)}
     out[k+3]=255;k+=4}
 }
-function identify(x,y,px){cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1,px);sample(x,y,px);return {organ:gOrg,part:gLab,rgb:[cR,cG,cB]}}
+function identify(x,y,px){cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1,px);(plane().tsub?sampleS:sample)(x,y,px);return {organ:gOrg,part:gLab,rgb:[cR,cG,cB]}}
 const API={renderTile,identify,
   setSex:function(v){gSex=v?1:0},
   setPlane:function(v){gPl=v===1?1:v===2?2:0},

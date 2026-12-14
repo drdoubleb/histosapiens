@@ -370,27 +370,38 @@ const d2=new Float32Array(N).fill(band*band),ss=arc?new Float32Array(N):null;
 const cum=new Float64Array(n+1);
 for(let i=0;i<n;i++){const j=(i+1)%n;cum[i+1]=cum[i]+hyp(poly[j*2]-poly[i*2],poly[j*2+1]-poly[i*2+1])}
 const L=Lp||cum[n],bc=Math.ceil(band/h)+1;
+const gxs=new Float64Array(nx);for(let gx=0;gx<nx;gx++)gxs[gx]=x0+gx*h;
 for(let i=0;i<n;i++){const j=(i+1)%n,ax=poly[i*2],ay=poly[i*2+1],bx=poly[j*2],by=poly[j*2+1],ex=bx-ax,ey=by-ay,el2=ex*ex+ey*ey||1e-12;
 const gx0=Math.max(0,floor((mn(ax,bx)-x0)/h)-bc),gx1=Math.min(nx-1,Math.ceil((mx(ax,bx)-x0)/h)+bc);
 const gy0=Math.max(0,floor((mn(ay,by)-y0)/h)-bc),gy1=Math.min(ny-1,Math.ceil((mx(ay,by)-y0)/h)+bc);
-for(let gy=gy0;gy<=gy1;gy++)for(let gx=gx0;gx<=gx1;gx++){
-const px=x0+gx*h-ax,py=y0+gy*h-ay;let t=(px*ex+py*ey)/el2;t=t<0?0:t>1?1:t;
-const dx=px-t*ex,dy=py-t*ey,dd=dx*dx+dy*dy,k=gy*nx+gx;
+for(let gy=gy0;gy<=gy1;gy++){const py=y0+gy*h-ay,pe=py*ey,r=gy*nx;
+for(let gx=gx0;gx<=gx1;gx++){
+const px=gxs[gx]-ax;let t=(px*ex+pe)/el2;t=t<0?0:t>1?1:t;
+const dx=px-t*ex,dy=py-t*ey,dd=dx*dx+dy*dy,k=r+gx;
 if(dd<d2[k]){d2[k]=dd;if(ss)ss[k]=cnt?cnt[i]+t*(cnt[i+1]-cnt[i]):cum[i]+t*sqrt(el2)}
-}}
-const d=new Float32Array(N),xs=[];
-for(let gy=0;gy<ny;gy++){const yy=y0+gy*h+1e-7;xs.length=0;
-for(let i=0;i<n;i++){const j=(i+1)%n,ay=poly[i*2+1],by=poly[j*2+1];
+}}}
+const d=new Float32Array(N),xs=[],rA=new Int32Array(ny+1),r0=new Int32Array(n),r1=new Int32Array(n);
+for(let i=0;i<n;i++){const ay=poly[i*2+1],by=poly[(i+1)%n*2+1];
+let a=floor((mn(ay,by)-y0)/h)-1,b=Math.ceil((mx(ay,by)-y0)/h)+1;if(a<0)a=0;if(b>ny-1)b=ny-1;
+r0[i]=a;r1[i]=b;for(let g=a;g<=b;g++)rA[g+1]++}
+for(let g=0;g<ny;g++)rA[g+1]+=rA[g];
+const rL=new Int32Array(rA[ny]),rN=rA.slice(0,ny);
+for(let i=0;i<n;i++)for(let g=r0[i];g<=r1[i];g++)rL[rN[g]++]=i;
+for(let gy=0;gy<ny;gy++){const yy=y0+gy*h+1e-7,r=gy*nx;xs.length=0;
+for(let q=rA[gy];q<rA[gy+1];q++){const i=rL[q],j=(i+1)%n,ay=poly[i*2+1],by=poly[j*2+1];
 if((ay<=yy)!==(by<=yy))xs.push(poly[i*2]+(yy-ay)/(by-ay)*(poly[j*2]-poly[i*2]))}
 xs.sort((a,b)=>a-b);let c=0,ins=false;
-for(let gx=0;gx<nx;gx++){const xx=x0+gx*h;while(c<xs.length&&xs[c]<=xx){ins=!ins;c++}const k=gy*nx+gx,v=sqrt(d2[k]);d[k]=ins?-v:v}
+for(let gx=0;gx<nx;gx++){const xx=gxs[gx];while(c<xs.length&&xs[c]<=xx){ins=!ins;c++}const k=r+gx,v=sqrt(d2[k]);d[k]=ins?-v:v}
 }
 let cs=null,sn=null;
 if(arc){cs=new Float32Array(N);sn=new Float32Array(N);for(let k=0;k<N;k++){const a=ss[k]/L*TAU;if(a===0)cs[k]=1;else{cs[k]=cos(a);sn[k]=sin(a)}}}
-return {x0,y0,h,nx,ny,d,cs,sn,L,band,bx0,by0,bx1,by1,poly:arc?poly:null,cum:arc?cum:null};
+return {ox:x0,hx:h,y0,nx,ny,d,band,cs,sn,L,x0,h,bx0,by0,bx1,by1,poly:arc?poly:null,cum:arc?cum:null};
 }
+function mirS(sh){let sn=null;if(sh.sn){const N=sh.sn.length;sn=new Float32Array(N);for(let k=0;k<N;k++)sn[k]=-sh.sn[k]}
+const r={ox:-sh.ox,hx:-sh.hx,y0:sh.y0,nx:sh.nx,ny:sh.ny,d:sh.d,band:sh.band,cs:sh.cs,sn,L:sh.L,x0:-(sh.x0+(sh.nx-1)*sh.h),h:sh.h,bx0:-sh.bx1,by0:sh.by0,bx1:-sh.bx0,by1:sh.by1,poly:null,cum:null};
+if(sh.hz)r.hz=sh.hz;return r}
 function sdf(sh,X,Y){
-const gx=(X-sh.x0)/sh.h,gy=(Y-sh.y0)/sh.h;
+const hx=sh.hx,gx=(X-sh.ox)/hx,gy=(Y-sh.y0)/abs(hx);
 if(gx<0||gy<0||gx>=sh.nx-1||gy>=sh.ny-1)return sh.band;
 const ix=gx|0,iy=gy|0,fx=gx-ix,fy=gy-iy,i=iy*sh.nx+ix,d=sh.d,a=d[i],b=d[i+1],c=d[i+sh.nx],e=d[i+sh.nx+1];
 return a+(b-a)*fx+(c-a)*fy+(a-b-c+e)*fx*fy;
@@ -399,7 +410,7 @@ let sgY=0;$N[35]=0;
 function sdfD(sh,X,Y,f){const e=sh.h;$N[35]=(sdf(sh,X+e,Y)-f)/e;sgY=(sdf(sh,X,Y+e)-f)/e}
 $N[36]=0;
 function sarc(sh,X,Y){
-const gx=(X-sh.x0)/sh.h,gy=(Y-sh.y0)/sh.h;
+const hx=sh.hx,gx=(X-sh.ox)/hx,gy=(Y-sh.y0)/abs(hx);
 if(gx<0||gy<0||gx>=sh.nx-1||gy>=sh.ny-1)return 0;
 const ix=gx|0,iy=gy|0,fx=gx-ix,fy=gy-iy,i=iy*sh.nx+ix,nx=sh.nx,w0=(1-fx)*(1-fy),w1=fx*(1-fy),w2=(1-fx)*fy,w3=fx*fy;
 const c=sh.cs[i]*w0+sh.cs[i+1]*w1+sh.cs[i+nx]*w2+sh.cs[i+nx+1]*w3,s=sh.sn[i]*w0+sh.sn[i+1]*w1+sh.sn[i+nx]*w2+sh.sn[i+nx+1]*w3;
@@ -5197,10 +5208,6 @@ return H.out={sh,s,x0:sh.x0,y0:sh.y0,x1:sh.x0+(sh.nx-1)*sh.h,y1:sh.y0+(sh.ny-1)*
 }
 const HCN=['Scaphoid','Lunate','Triquetrum','Trapezium','Trapezoid','Capitate','Hamate'],HMN=['First','Second','Third','Fourth','Fifth'];
 let HG=null;
-function mirS(sh){const nx=sh.nx,ny=sh.ny,N=nx*ny,d=new Float32Array(N),cs=sh.cs?new Float32Array(N):null,sn=sh.cs?new Float32Array(N):null;
-for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*nx+i,b=j*nx+nx-1-i;d[a]=sh.d[b];if(cs){cs[a]=sh.cs[b];sn[a]=-sh.sn[b]}}
-const r={x0:-(sh.x0+(nx-1)*sh.h),y0:sh.y0,h:sh.h,nx,ny,d,cs,sn,L:sh.L,band:sh.band,bx0:-sh.bx1,by0:sh.by0,bx1:-sh.bx0,by1:sh.by1,poly:null,cum:null};
-if(sh.hz)r.hz=sh.hz;return r}
 function mirH(H){const B={};for(const k in H.B)B[k]=mirS(H.B[k]);
 return {B,s:-1,mc:H.mc.map(m=>Object.assign({},m,{sh:mirS(m.sh)})),dg:H.dg.map(g=>Object.assign({},g,{ph:g.ph.map(o=>Object.assign({},o,{sh:mirS(o.sh)}))})),
 wS:mirS(H.wS),dj:H.dj.map(mirS),mu:H.mu.map(mirS),td:H.td.map(mirS),out:null}}
@@ -5809,13 +5816,14 @@ $N[313]=0;
 let gWs=null;
 const GL_R=247,GL_G=246,GL_B=249;
 const tc=[];let tcN=0;
-function plane(){return PL[gPl]||(PL[gPl]=BUILD[gPl]())}
+function plane(){let P=PL[gPl];if(!P){P=PL[gPl]=BUILD[gPl]();P.tsub=null}return P}
 function cull(x0,y0,x1,y1,px){
-const L=plane().ORG,cx=(x0+x1)/2,cy=(y0+y1)/2,R=1.415*hyp(x1-x0,y1-y0)/2;tcN=0;
+const P=plane(),L=P.ORG,cx=(x0+x1)/2,cy=(y0+y1)/2,R=1.415*hyp(x1-x0,y1-y0)/2;tcN=0;
 for(let i=0;i<L.length;i++){const o=L[i];if(o.sex!==undefined&&o.sex!==gSex)continue;if(o.x1>=x0&&o.x0<=x1&&o.y1>=y0&&o.y0<=y1){
 const sh=o.sh;if(R<sh.band&&sdf(sh,cx,cy)>o.ext+R+2*sh.h)continue;
 if(o.tcl)o.tcl(o,cx,cy,R,px);
 tc[tcN++]=o}}
+P.tsub=null;const SB=P.sub;if(SB)for(let i=0;i<SB.length;i++){const a=SB[i];if(a.x1>=x0&&a.x0<=x1&&a.y1>=y0&&a.y0<=y1){P.tsub=SB;break}}
 }
 function inAny(L,X,Y,d){const t=d<0?d:0;for(let k=0;k<L.length;k++){const j=L[k];if(j.sex!==undefined&&j.sex!==gSex||j.bx&&(X<j.bx[0]||Y<j.bx[1]||X>j.bx[2]||Y>j.bx[3]))continue;if(sdf(j.sh||j,X,Y)<t)return true}return false}
 function claims(u,X,Y){if(u.sex!==undefined&&u.sex!==gSex)return false;const d=sdf(u.sh,X,Y);return d<(u.uR||u.ext)&&!(u.join&&d>-(u.jm||0)&&inAny(u.join,X,Y,d))}
@@ -5833,7 +5841,22 @@ const ds=sdf(a.sh,X,Y);gWs=a;return w>=1?ds:dB+(ds-dB)*w}return dB}
 function sample(x,y,px){
 $N[1]=x;$N[2]=y;gP=px;$N[3]=0;$N[4]=0;oR=0;$N[5]=0;$N[6]=0;gOrg='Glass';gLab='';
 const P=PL[gPl],X=x/1000,Y=y/1000,e=px/2000,A=P.apps;let dB=sdf(P.body,X,Y),app=0;gWs=null;
-if(P.sub)dB=subOut(P.sub,X,Y,dB);
+if(P.more)for(let i=0;i<P.more.length;i++){const a=P.more[i];if((a.sex!==undefined&&a.sex!==gSex)||X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
+const ds=sdf(a.sh,X,Y);if(ds<dB)dB=ds}
+for(let i=0;i<A.length;i++){const a=A[i];if((a.sex!==undefined&&a.sex!==gSex)||X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
+const ds=sdf(a.sh,X,Y);if(ds<dB){dB=ds;app=i+1}}
+if(dB>=e){cR=GL_R;$N[311]=GL_G;$N[312]=GL_B;return}
+tissueAt(x,y,px,dB<0?dB:0,app,P);
+if($N[3]<0)$N[3]=0;if($N[4]<0)$N[4]=0;
+cR=250*exp(-(0.65*$N[3]+0.045*$N[4]+0.06*oR+$N[5]+0.10*$N[6]));
+$N[311]=248*exp(-(0.70*$N[3]+0.85*$N[4]+0.82*oR+$N[5]+0.35*$N[6]));
+$N[312]=250*exp(-(0.29*$N[3]+0.47*$N[4]+0.70*oR+$N[5]+0.85*$N[6]));
+if(dB>-e){const c=0.5-dB/(2*e);cR=GL_R+(cR-GL_R)*c;$N[311]=GL_G+($N[311]-GL_G)*c;$N[312]=GL_B+($N[312]-GL_B)*c}
+}
+function sampleS(x,y,px){
+$N[1]=x;$N[2]=y;gP=px;$N[3]=0;$N[4]=0;oR=0;$N[5]=0;$N[6]=0;gOrg='Glass';gLab='';
+const P=PL[gPl],X=x/1000,Y=y/1000,e=px/2000,A=P.apps;let dB=sdf(P.body,X,Y),app=0;gWs=null;
+dB=subOut(P.tsub,X,Y,dB);
 if(P.more)for(let i=0;i<P.more.length;i++){const a=P.more[i];if((a.sex!==undefined&&a.sex!==gSex)||X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
 const ds=sdf(a.sh,X,Y);if(ds<dB)dB=ds}
 for(let i=0;i<A.length;i++){const a=A[i];if((a.sex!==undefined&&a.sex!==gSex)||X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
@@ -5855,14 +5878,14 @@ if(P.sub)for(let i=0;far&&i<P.sub.length;i++){const a=P.sub[i];if(sdf(a.sh,cx,cy
 if(far){for(let k=0,e=n*n*4;k<e;k+=4){out[k]=GL_R;out[k+1]=GL_G;out[k+2]=GL_B;out[k+3]=255}return}
 }
 const m=px*0.5;cull((x0-m)/1000,(y0-m)/1000,(x0+n*px+m)/1000,(y0+n*px+m)/1000,px);
-const ss=px>250?2:1;let k=0;
+const ss=px>250?2:1,smp=plane().tsub?sampleS:sample;let k=0;
 for(let j=0;j<n;j++)for(let i=0;i<n;i++){
-if(ss===1){sample(x0+(i+0.5)*px,y0+(j+0.5)*px,px);out[k]=cR;out[k+1]=$N[311];out[k+2]=$N[312]}
-else{let r=0,g=0,b=0;const q=px/ss;for(let b2=0;b2<ss;b2++)for(let a=0;a<ss;a++){sample(x0+i*px+(a+0.5)*q,y0+j*px+(b2+0.5)*q,q);r+=cR;g+=$N[311];b+=$N[312]}
+if(ss===1){smp(x0+(i+0.5)*px,y0+(j+0.5)*px,px);out[k]=cR;out[k+1]=$N[311];out[k+2]=$N[312]}
+else{let r=0,g=0,b=0;const q=px/ss;for(let b2=0;b2<ss;b2++)for(let a=0;a<ss;a++){smp(x0+i*px+(a+0.5)*q,y0+j*px+(b2+0.5)*q,q);r+=cR;g+=$N[311];b+=$N[312]}
 out[k]=r/(ss*ss);out[k+1]=g/(ss*ss);out[k+2]=b/(ss*ss)}
 out[k+3]=255;k+=4}
 }
-function identify(x,y,px){cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1,px);sample(x,y,px);return {organ:gOrg,part:gLab,rgb:[cR,$N[311],$N[312]]}}
+function identify(x,y,px){cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1,px);(plane().tsub?sampleS:sample)(x,y,px);return {organ:gOrg,part:gLab,rgb:[cR,$N[311],$N[312]]}}
 const API={renderTile,identify,
 setSex:function(v){gSex=v?1:0},
 setPlane:function(v){gPl=v===1?1:v===2?2:0},
