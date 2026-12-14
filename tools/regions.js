@@ -1,7 +1,7 @@
 // The places tools/scan.js renders. Each group was written when its part of the body was built or changed, and stays as a guard on it.
-// A group is {name, about, px (the pixel sizes to try, um), tiles (per pixel size and place), and either
-//   areas:  [[plane, sex, x_mm, y_mm, half_width_mm, label], ...]   tiles scattered over the area (ySpan stretches or squeezes it vertically), or
-//   points: [[plane, sex, x_mm, y_mm, label], ...]                  tiles centred on the point at every pixel size, shifted a few pixels each time}.
+// A group has name, about, px (the pixel sizes to try, um), tiles (per pixel size and place), and areas, points or both.
+//   areas:  [[plane, sex, x_mm, y_mm, half_width_mm, label], ...]   tiles scattered over the area (ySpan stretches or squeezes it vertically)
+//   points: [[plane, sex, x_mm, y_mm, label], ...]                  tiles centred on the point at every pixel size, shifted a few pixels each time.
 // Pixel sizes sit on both sides of the sizes where a tissue changes its level of detail (5.9 and 6, 49 and 50, ...): that is where seams and
 // missing labels turn up. When you add a tissue, add a group with a point on each of its parts and each of its borders.
 const both=(plane,list)=>list.flatMap(([x,y,n])=>[[plane,0,x,y,n],[plane,1,x,y,n+' (m)']]);
