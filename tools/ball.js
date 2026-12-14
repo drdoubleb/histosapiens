@@ -14,8 +14,10 @@ const sites=[
   [189.5,326,'Supraspinatus tendon','Tendon'],
   [205,333.4,'Supraspinatus tendon','Enthesis · fibrocartilage'],
   [205,333.5,'Supraspinatus tendon','Enthesis · calcified fibrocartilage'],
-  [120,324,'Supraspinatus','Skeletal muscle'],
-  [122,330,'Scapula','Cortical bone'],
+  [127,322,'Supraspinatus','Skeletal muscle'],
+  [127,325,'Scapula','Cortical bone'],
+  [118.7,326.1,'Serratus anterior','Skeletal muscle'],
+  [124,327,'Subscapularis','Skeletal muscle'],
   [217,460,'Deltoid tendon','Tendon'],
   [98.7,884.76,'Hip joint','Joint cavity'],
   [98.7,886.9,'Hip joint','Calcified cartilage'],
@@ -38,6 +40,35 @@ const sites=[
 ];
 const layers=['Subchondral bone','Calcified cartilage','Articular cartilage','Joint cavity',
               'Articular cartilage','Calcified cartilage','Subchondral bone'];
+// Trace the facing edges on the slide. The shortest line from the rib to the blade
+// is oblique, so compare points across rows as well as within each row.
+function ribGap(at,where,rx,ry){
+  const rib=[],blade=[],msg=where+' rib at '+rx+', '+ry;
+  // Find the two bones in 0.5 mm steps and refine each crossing to within 4 µm.
+  function edge(x,y,dx,name){
+    for(let h=0.25;h>0.002;h/=2)if(at(x+dx*h,y,4).organ===name)x+=dx*h;
+    return [x,y]}
+  for(let j=-140;j<=60;j++){
+    const y=ry+j/10;
+    let right;
+    for(let i=-12;i<=34;i++){
+      const x=rx+i/2,name=at(x,y,4).organ;
+      if(name==='Rib')right=x;
+      if(name==='Scapula'){blade.push(edge(x,y,-1,name));break}}
+    if(right!==undefined)rib.push(edge(right,y,1,'Rib'))}
+  assert.ok(rib.length&&blade.length,msg+' missing bone');
+  let gap=Infinity,start,end;
+  for(const a of rib)for(const b of blade){
+    const d=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    if(d<gap){gap=d;start=a;end=b}}
+  assert.ok(gap>=4,msg+' only '+gap.toFixed(2)+' mm from scapula');
+  const order=[];
+  for(let i=0;i<=100;i++){
+    const x=start[0]+(end[0]-start[0])*i/100,y=start[1]+(end[1]-start[1])*i/100;
+    const name=at(x,y,4).organ;
+    if(name!==order[order.length-1])order.push(name)}
+  assert.deepEqual(order,['Rib','Serratus anterior','Subscapularis','Scapula'],msg);
+  return gap.toFixed(1)}
 // Measure on the rendered section. Intersect the upper shaft at two levels and the neck
 // across its waist, then use the midpoints of the cortices to find the axes.
 function alignment(at,where){
@@ -64,6 +95,7 @@ let points=0,profiles=0;
 for(const sex of [0,1])for(const side of [1,-1]){
   E.setSex(sex);
   const at=(x,y,px)=>E.identify(side*x*1000,y*1000,px),where='sex '+sex+', side '+side;
+  console.log(where,'scapula to ribs 1 and 2 (mm)',ribGap(at,where,116,332),ribGap(at,where,137,358));
   for(const [x,y,organ,part] of sites){
     const q=at(x,y,4);
     assert.deepEqual([q.organ,q.part],[organ,part],where+' at '+x+', '+y);

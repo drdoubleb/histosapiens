@@ -15,7 +15,7 @@ function ballArc(J,r,a,b){
     const R=J.hip&&r===J.r?r-1.8*bump(u,-14,13):r;
     P.push([J.x-R*cos(v),J.y-R*sin(v)])}
   return P}
-function ballShape(P,band,h){return mkShape(crSpline(P,true,0.38),band,h)}
+function ballShape(P,band,h,lat){return mkShape(crSpline(P,true,0.38),band,h,false,lat)}
 
 // A continuous outline from the old iliac wing into the roof and medial wall of the acetabulum. Keep the wing on its own
 // lattice up to where it widens, beside the sigmoid colon. The fossa below the lunate surface holds the fat pad and ligament.
@@ -42,11 +42,13 @@ function ballPlan(hip){
     ...ballArc(J,J.r,-53,113),[199.5,334.2],[201.6,334.4],[204.3,333.6],[207.8,334.2],[211.8,337.3],
     [215.3,343.1],[217,350],[217.5,359],[217.4,368],[217.6,379],[217.9,391],[217.8,403],[217.3,415],
     [216.5,427],[189,427],[187.9,415],[186.8,403],[185.3,392],[183.8,382],[181.8,375.6],[179.3,371.7]],5,0.32);
+  // The blade ends lateral to the first rib, leaving room for muscle on its costal face.
+  // Retain the original scapular grid so moving the medial border leaves the glenoid unchanged.
   J.cup=hip?hipSocket(J):ballShape([
     ...ballArc(J,J.r+J.gap,J.lo,J.hi),[170.2,334.5],[167.3,333.7],[161.2,334.9],[154,337.2],[146,338.8],[138.4,338.3],
-    [131.3,335.2],[124.7,329.9],[120.3,324.7],[116.3,322.1],[112.2,321.6],[110.8,322.4],[114.4,323.3],
-    [118.1,325.1],[121.6,330.8],[126.4,336.8],[132.7,341.6],[140.3,345.7],[145.9,350],[148,355],
-    [148.1,361.6],[146,369.8],[146.5,374.9],[150.4,374.1],[157.9,370.7],[165.3,369],[169,368]],4,0.26);
+    [133.1,334.2],[129.8,328.9],[127.3,323.9],[125.5,321.9],[124.1,321.5],[123.7,322.4],[124.6,324.9],
+    [126.5,329.9],[129,336.1],[132.7,341.6],[140.3,345.7],[145.9,350],[148,355],
+    [148.1,361.6],[146,369.8],[146.5,374.9],[150.4,374.1],[157.9,370.7],[165.3,369],[169,368]],4,0.26,[106.1968,317.0633959429002]);
   // The outer surface of the capsule. The ends lie in the bones. Below the humeral head the slack capsule hangs in a pouch.
   J.cap=ballShape(hip?[
     [102,877],[112.8,880.3],[117.5,884.6],[122.2,891.4],[128.8,901.5],[135.1,911.5],[141.8,917.5],[144,925],[131,946],
@@ -195,8 +197,16 @@ function ballSoft(J){
       [190,328.2],[183,329],[175,331.3],[164,332.1],[154,332.4]],
       [[141,332],[155,331],[169,329],[182,326.4],[190,326],[198,328.4],[205,332.4],[211,338],[217,346]],true);
     // The belly arises along the floor of the supraspinous fossa. Its medial end tapers onto the blade.
-    belly('Supraspinatus',[[110.6,322.1],[116,317.8],[127,314.5],[143.7,312.5],[156,314.6],[167,317.4],[181.8,324.5],
-      [178,328.2],[172,334.9],[160,340],[145,343],[130,337],[120.4,326.2],[114.8,322.9]],91);
+    belly('Supraspinatus',[[124.04,321.8],[127.3,317.9],[133.3,314.7],[143.7,312.5],[156,314.6],[167,317.4],[181.8,324.5],
+      [178,328.2],[172,334.9],[160,340],[145,343],[132.5,336.4],[129.2,329.3],[127.3,325.3]],91);
+    // Two partial muscle profiles on the costal side of the blade. Subscapularis arises on
+    // the scapula. The upper slips of serratus anterior run from ribs 1 and 2 to its medial border.
+    belly('Subscapularis',[[124.9,323.1],[127.4,327.8],[131.4,336.5],[137.5,341.5],[145.9,346.2],
+      [150.7,354.4],[148.3,364.8],[146.1,359.4],[144.1,353],[140.4,348.9],[133.2,344.8],
+      [128.1,340.1],[124.2,333.3],[122.7,327.7],[123.5,324.8]],82);
+    belly('Serratus anterior',[[116.7,326.7],[120.2,324.1],[124.5,322.1],[125.7,327],[130.3,335.3],[136.8,341.5],
+      [144.8,347.2],[146.7,354.9],[144.8,358.1],[140.2,362.2],[136.5,358.1],[133.6,351.6],
+      [130.5,345.7],[126.5,340.2],[122.7,335.6],[117.7,332.1]],-32);
     // At the deltoid tuberosity the insertion is fibrous, along the lateral cortex of the shaft.
     tendon('Deltoid tendon',[[225.4,434],[221.6,447],[219.8,458],[217.9,467],[215.1,474.5],[214.1,465.4],
       [215.3,456.7],[219.9,444.7]],[[229,425],[224.6,435.5],[220.4,447],[217.6,458],[215.8,468],[215,477]],false);
