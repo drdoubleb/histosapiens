@@ -3766,8 +3766,9 @@ if(fem){if(Y<1244)return 0;const med=xl<99.5,a=atan2((med?81:118)-xl,Y-1240)*(me
 return sstep(0.56,0.48,a)*sstep(-0.5,-0.41,a)}
 return Y>1273?0:xl<99.5?sstep(66.6,69.6,xl)*sstep(94,91.6,xl):sstep(105,107.4,xl)*sstep(132.6,129.6,xl);
 }
-function artCart(a,b,T,px){
-const f=b/T,tm=0.93+0.012*sin(a/70+6*vnoise(a/260,3,671));gLab='Articular cartilage';
+function artMark(a){return 0.93+0.012*sin(a/70+6*vnoise(a/260,3,671))}
+function artCart(a,b,T,px,whole){
+const f=b/T,tm=artMark(a);gLab='Articular cartilage';
 let E=mix(0.36,0.2,sstep(0,0.22,f))+0.3*sstep(7,0,b),H=mix(0.16,0.46,sstep(0.02,0.55,f));
 if(f>tm){gLab='Calcified cartilage';E=0.34;H=0.56}
 H+=0.45*line((f-tm)*T,1.8,px)*det(px,2,9);
@@ -3778,6 +3779,10 @@ dx=$N[8]*ca+$N[9]*sa;dy=$N[9]*ca-$N[8]*sa;if(h<0.4)dx=abs(dx)-5.5;ra=5.6;rb=4.6}
 else if(f<tm){voro(a,b/3.4,40,0.8,676);const h=h2(vI,vJ,677),n=3+floor(3.99*h),yy=$N[9]*3.4,j=mx(-(n-1)/2,mn((n-1)/2,Math.round(yy/13-(n&1?0:0.5))+(n&1?0:0.5)));
 on=true;dx=$N[8];dy=yy-j*13;ra=6.2;rb=4.8}
 else{voro(a,b,46,0.85,678);on=h2(vI,vJ,679)<0.45;dx=$N[8];dy=$N[9];ra=4.6;rb=4}
+if(whole&&on){
+if(f<0.1){const z=b-$N[9];on=z>2&&z<0.1*T-2}
+else if(f<0.38){const z=b-$N[9],e=h2(vI,vJ,675)<0.4?11.2:5.6;on=z>0.1*T+e&&z<0.38*T-e}
+else{const z=b-dy,m=T*artMark(a-dx);on=f<tm?z>0.38*T+5&&z<m-9:z>m+8&&z<T-4}}
 if(on){const q=hyp(dx/ra,dy/rb);H+=0.26*sstep(2,1,q)*d*(f>tm?0.3:1);
 const lac=aa((1-q)*rb,px)*d;
 if(lac>0){E=mix(E,0.05,lac);H=mix(H,0.02,lac);
@@ -3807,11 +3812,21 @@ $N[3]+=w*(db<0.14?0.2:0.07)+0.4*line((db-0.14)*1000,1.6,px)*det(px,2,9);
 if(px<8){voro(s/1.7,g,15,0.85,691);if(h2(vI,vJ,692)<0.5){const q=hyp($N[8]*1.7/4.6,$N[9]/3.9),lac=aa((1-q)*3.9,px)*w*det(px,2.5,8);
 if(lac>0){$N[4]=mix($N[4],0.1,lac);$N[3]=mix($N[3],nucl($N[8]*1.7,$N[9],2.5,2.3,1,0,px,1.9,0.3),lac)}}}}
 }
-function synovium(x,y,px,sI){
+function synCap(x,y){
+const X=x/60,Y=y/60,i=floor(X),j=floor(Y),u=X-i,v=Y-j;
+if(u<0.05||u>0.95||v<0.05||v>0.95){
+voro(x,y,60,0.9,694);return h2(vI,vJ,695)<0.4?$N[7]:60}
+if(h2(i,j,695)>=0.4)return 60;
+const h=hi(i,j,694);
+return 60*hyp(0.5+((h&65535)/65536-0.5)*0.9-u,0.5+((h>>>16)/65536-0.5)*0.9-v)}
+function synovium(x,y,px,sI,localFat,rim){
 if(sI<0.026){gLab='Synovial membrane';$N[4]+=0.42;$N[3]+=0.06;cellsN(x,y,px,6.6,0.85,2.5,1.9,0.3,693);return}
-if(px<8&&sI>0.04){voro(x,y,60,0.9,694);if(h2(vI,vJ,695)<0.4&&$N[7]<5.8){gLab='Capillary';if($N[7]>4.2){$N[4]+=0.3;$N[3]+=0.5}else{$N[4]+=0.07;oR+=rbcM(x,y,px,696,0.8)*1.4}return}}
-if(sI>0.16){if(px>=30){gLab='Subsynovial tissue';$N[4]+=0.165;$N[3]+=0.033;return}
-fatSeed(x,y);if(vnoise($N[23]/420,$N[24]/420,697)>0.4){gLab='Subsynovial fat';fat(x,y,px);return}}
+if(px<8&&sI>0.04){const r=synCap(x,y);if(r<5.8){gLab='Capillary';if(r>4.2){$N[4]+=0.3;$N[3]+=0.5}else{$N[4]+=0.07;oR+=rbcM(x,y,px,696,0.8)*1.4}return}}
+if(sI>0.16){if(px>=30&&!localFat){gLab='Subsynovial tissue';$N[4]+=0.165;$N[3]+=0.033;return}
+let cx,cy;
+if(localFat){voro(x,y,84,0.9,11);cx=x-$N[8];cy=y-$N[9]}
+else{fatSeed(x,y);cx=$N[23];cy=$N[24]}
+if(vnoise(cx/420,cy/420,697)>0.4&&(!rim||sdf(rim,cx/1000,cy/1000)>0.24)){gLab='Subsynovial fat';fat(x,y,px);return}}
 gLab='Subsynovial tissue';fibro(x,y,px,0.4,698);cellsN(x,y,px,15,0.35,2.3,1.9,0.2,699);
 }
 const KMCL=[65.9,1238.5,64.9,1245,64.4,1254,64.2,1263,63.9,1272,63.9,1282,64.6,1292,65.9,1302,68,1312.5],KCAP=[133.7,1238.5,134.5,1245,134.5,1254,134.2,1262,135,1272,134.4,1280,131.8,1288,129.6,1294.5],
@@ -4827,10 +4842,10 @@ const B=(name,sh,ct,red)=>add(name,sh,0,(x,y,px,d)=>{bone(x,y,px,-d,ct,red,1,sh)
 const BL=(name,sh,ct,red,y0,y1)=>add(name,sh,0,(x,y,px,d)=>{const u=(y/1000-y0)/(y1-y0),m=sstep(0.1,0.3,u)*sstep(0.9,0.7,u);bone(x,y,px,-d,mix(mn(ct,1),ct,m),red,1-0.92*m,sh)});
 const ribY=[332,358,384,410,436,462,488,514,540,566],ribX=[116,137,143,146,147,147,146.5,145.5,144,143];
 both(s=>{for(let i=0;i<10;i++)B('Rib',EL(s*ribX[i],ribY[i],4.3,7.5,0,2),0.9,0.85)});
-both(s=>B('Clavicle',ST(sgn([[30,297],[88,301],[150,312]],s),5.2,3),1.3,0.8));
-const leanSt=(pts,R,band,s,fine,R0)=>{const P=strokeP(sgn(pts,s),R,0,fine),B=R0?strokeP(sgn(pts,s),R0,0,fine):P;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+const clav={};both(s=>clav[s]=B('Clavicle',ST(sgn([[30,297],[88,301],[150,312]],s),5.2,3),1.3,0.8));
+const leanSt=(pts,R,band,s,fine,R0,lean=armLean)=>{const P=strokeP(sgn(pts,s),R,0,fine),B=R0?strokeP(sgn(pts,s),R0,0,fine):P;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
 for(let i=0;i<B.length;i+=2){x0=mn(x0,B[i]);x1=mx(x1,B[i]);y0=mn(y0,B[i+1]);y1=mx(y1,B[i+1])}let h=mx(x1-x0,y1-y0)/220;h=h<0.1?0.1:h>2?2:h;const pad=band+2*h;
-for(let i=0;i<P.length;i+=2)P[i]+=s*armLean(P[i+1]);
+for(let i=0;i<P.length;i+=2)P[i]+=s*lean(P[i+1]);
 return mkShape(P,band,h,false,[x0-pad,y0-pad])};
 const HUP=[[196,336],[200,356],[206,440],[213,540],[221,598]];
 const hum={};both(s=>{hum[s]=Object.assign(BL('Humerus',leanSt(HUP,[20,15,10.5,10.5,10.5],7,s,true,[20,15,10.5,10.5,19]),3.4,0.25,316,617),{ct:3.4,red:0.25,l0:316,l1:617,E:[]})});
@@ -4840,9 +4855,10 @@ $N[311]-=10;
 const HND={};both(s=>{HND[s]=addHand(s,fa[s].R,fa[s].U)});
 both(s=>addElbow(s,hum[s],fa[s].R,fa[s].U));
 both(s=>{for(const o of [hum[s],fa[s].R,fa[s].U])o.fn=limbShaft(o)});
-both(s=>B('Ilium',ST(sgn([[146,812],[132,848],[110,876]],s),[5,7,10],4),1.5,0.85));
+addBallJoints(false,hum,clav);
+const femora={};
 both(s=>{
-const fm=mkShape(strokeP(sgn([[96,896],[110,904],[128,920],[128,952],[120,1050],[108,1160],[101,1215],[100,1232]],s),[21,13,15,15,13.5,14.5,26,33],0,true),8);
+const fm=leanSt([[96,896],[110,904],[128,920],[128,952],[120,1050],[108,1160],[101,1215],[100,1232]],[21,13,15,15,13.5,14.5,26,33],8,s,true,null,femurLean);
 const fc=SP(sgn([[79,1203],[73,1219],[68,1231],[65.8,1240],[66.2,1249],[66.9,1255.5],[69.5,1259.6],[74.5,1262.4],[81,1263.6],[87.5,1262.5],[91.8,1260],[94,1255.8],[95.3,1252],[97.2,1249.8],[99.5,1249],
 [101.8,1249.8],[103.7,1252],[105,1255.8],[107.2,1260],[111.5,1262.4],[118,1263.5],[124.5,1262.4],[129.5,1259.6],[132.1,1255.5],[132.9,1249],[133.4,1240],[132,1231],[128,1219],[122,1203],[110,1197],[99.5,1195],[89,1197]],s),8);
 const tb=mkShape(strokeP(sgn([[96,1298],[97.5,1378],[98,1458],[95,1540],[92,1622]],s),[29,17,13,13,17],0,true),7);
@@ -4855,11 +4871,12 @@ if(fem?Y>1190:Y<1332){dep=fem?K.dF(X,Y):K.dT(X,Y);if(dep<=0)return false;
 if(dep<1.2){cw=kneeCart(K,X,Y,fem);np=fem?sstep(1241,1245,Y):sstep(1274,1270,Y)}}
 const u=(Y-y0)/(y1-y0),m=sstep(0.1,0.3,u)*sstep(0.9,0.7,u);
 bone(x,y,px,dep+0.07*mx(cw,np),mix(mn(ct,1),ct,m),red,1-0.92*m,dep===-d?sh:null);if(cw>0.5&&gLab==='Cortical bone')gLab='Subchondral bone'};
-add('Femur',fm,0,kb(fm,5,0.3,875,1265,true));NEW(add('Femur',fc,0,kb(fc,5,0.3,875,1265,true)));
+femora[s]=add('Femur',fm,0,kb(fm,5,0.3,875,1265,true));NEW(add('Femur',fc,0,kb(fc,5,0.3,875,1265,true)));
 add('Tibia',tb,0,kb(tb,4.5,0.1,1269,1639,false));NEW(add('Tibia',tp,0,kb(tp,4.5,0.1,1269,1639,false)));
 BL('Fibula',ST(sgn([[131,1304],[124,1450],[113,1612]],s),[6,5.5,7],4),2,0,1298,1619);
 $N[311]--;
 NEW(add('Knee joint',SP(sgn([[60,1234],[99.5,1232],[139,1234],[141.5,1263],[139,1302],[104,1305],[76,1318],[60,1316],[57.5,1272]],s),3),0,kneeJoint,{K}))});
+addBallJoints(true,femora);
 both(s=>B('Tarsal bones',EL(s*94,1672,22,26,0,3),1,0));
 const pan=add('Pancreas',mkShape(strokeP([[-25.5,705],[-6,701],[22,699],[50,695],[76,690]],[13,11.5,10,9,8,5.5],0,true),2),0,pancreas);
 const duo=NEW(tubeOrg('Duodenum',ST([[35,667],[12,672],[-16,676],[-38,681],[-45,696],[-44,716],[-36,729],[-10,732],[10,729],[22,718],[25,711]],4.5,4,true),'gi',
@@ -5408,6 +5425,243 @@ ECP.forEach((c,i)=>{NEW(add(c[0],E.cp[i],0,(x,y,px)=>{gLab='Joint capsule';fibro
 EMU.forEach((m,i)=>{const a=m[2]*PI/180,sh=E.mu[i],ym=(sh.by0+sh.by1)/2,dy=-sin(a)*EF.n+cos(a)*EF.c,dx=sin(a)*EF.c+cos(a)*EF.n+(armLean(ym+1)-armLean(ym-1))/2*dy,l=hyp(dx,dy);
 NEW(add(m[0],sh,0,eMuscle,{cx:s*dx/l,sx:dy/l}))});
 return E}
+function femurLean(y){const h=mx(0,1168-mx(940,y));return 0.000142*h*h}
+const BDG=PI/180;
+function ballArc(J,r,a,b){
+const P=[],n=Math.ceil((b-a)/6);
+for(let i=0;i<=n;i++){
+const u=mix(a,b,i/n),v=u*BDG;
+const R=J.hip&&r===J.r?r-1.8*bump(u,-14,13):r;
+P.push([J.x-R*cos(v),J.y-R*sin(v)])}
+return P}
+function ballShape(P,band,h,lat){return mkShape(crSpline(P,true,0.38),band,h,false,lat)}
+function hipSocket(J){
+const P=strokeP([[146,812],[132,848],[110,876]],[5,7,10]),W=mkShape(P,4);
+let i=0,k=P.length-2;while(P[i+1]<869.5)i+=2;while(P[k+1]<861)k-=2;
+const Q=[[P[i-2],P[i-1]],[P[i],P[i+1]],[101.1,871.2],[98.4,873.1],[92,875.1],[84,877.8],
+[76,881.3],[70.5,887.9],[67.2,896],[65.8,904.6],[65.9,914.5],[67.2,923.7],[68,933],[68.1,941],[69.4,946.9],[72.6,949.2],
+[77.5,947.8],[81,943.2],[81.9,937.5],[81.2,932.2],[79.8,928.7],[76,924.6],[72.1,919.5],[70.1,913.5],[70,908],[71.6,903],[73.9,899.9],
+...ballArc(J,J.r+J.gap,28,118),[113.3,886.5],[116.5,883.5],[120.5,878.5],[125,872],[129,866.6],[P[k],P[k+1]],[P[k+2],P[k+3]]];
+const section=crSpline(Q,false,0.45);
+return mkShape(P.slice(0,i-2).concat(section,P.slice(k+4)),4,W.h,false,[W.x0,W.y0])}
+function ballPlan(hip){
+const J=hip?{hip,x:98.7,y:909.5,r:22.5,gap:4,cut:990,lo:28,hi:118,wall:2.5}:
+{hip,x:189.5,y:352.5,r:21,gap:3.1,cut:414,lo:-34,hi:42,wall:1.4};
+J.head=ballShape(hip?[
+...ballArc(J,J.r,-62,150),[119.6,901.6],[121.5,907.8],[127,914.3],[133.1,920.4],[136.8,921.5],
+[139.1,918.7],[141.2,912.2],[145.4,907.3],[150.6,906.1],[155,908.6],[158.7,915.5],[159.7,923.6],[158.5,931.5],
+[155,940.6],[151.8,950.5],[149.6,962],[147.25,974],[145.42,988],[143.1,1005],[112.38,1005],[114.33,990],[115.7,977.5],
+[115,970.5],[111.3,966.4],[110.4,962.5],[112,958.6],[112.6,953.9],[110.1,948.3],[105.9,943.2],[99,936.5],[93.8,932.5]]:[
+...ballArc(J,J.r,-53,113),[199.5,334.2],[201.6,334.4],[204.3,333.6],[207.8,334.2],[211.8,337.3],
+[215.3,343.1],[217,350],[217.5,359],[217.4,368],[217.6,379],[217.9,391],[217.8,403],[217.3,415],
+[216.5,427],[189,427],[187.9,415],[186.8,403],[185.3,392],[183.8,382],[181.8,375.6],[179.3,371.7]],5,0.32);
+J.cup=hip?hipSocket(J):ballShape([
+...ballArc(J,J.r+J.gap,J.lo,J.hi),[170.2,334.5],[167.3,333.7],[161.2,334.9],[154,337.2],[146,338.8],[138.4,338.3],
+[133.1,334.2],[129.8,328.9],[127.3,323.9],[125.5,321.9],[124.1,321.5],[123.7,322.4],[124.6,324.9],
+[126.5,329.9],[129,336.1],[132.7,341.6],[140.3,345.7],[145.9,350],[148,355],
+[148.1,361.6],[146,369.8],[146.5,374.9],[150.4,374.1],[157.9,370.7],[165.3,369],[169,368]],4,0.26,[106.1968,317.0633959429002]);
+J.cap=ballShape(hip?[
+[102,877],[112.8,880.3],[117.5,884.6],[122.2,891.4],[128.8,901.5],[135.1,911.5],[141.8,917.5],[144,925],[131,946],
+[113.2,955.8],[106,947.4],[100.8,942.9],[94,938.5],[86.7,936.1],[78.8,934],[72.2,927.7],[68.1,911.4],[72.8,891.2],[85,881.9]]:[
+[159.5,341],[165.1,333.7],[171.7,331.8],[180.2,328.6],[187.9,327.3],[193.4,327.7],[198.3,329.5],
+[202.9,333.3],[206,340],[201,361],[189.3,376.5],[183.7,379.5],[179.4,379.9],[174.6,377.6],
+[168.1,372.5],[162,369.3],[159.2,359]],3.5,0.24);
+J.lip=ballShape(hip?[[108,884.5],[109.5,886.9],[111.1,888.3],[113,889.7],[115.1,891.5],[117.5,893.7],
+[118.7,894.1],[118.4,891.3],[116.7,886.4],[114.4,883.9],[111.1,883.3]]:
+[[167,334.5],[169.6,337],[171.9,338.7],[173.4,336.9],[175.3,335.2],[177.2,333.8],[178.7,332.7],[176.6,332.1],[172.2,332.9]],2,0.15);
+J.low=ballShape(hip?[[74.8,923],[77.7,922.3],[80.6,925],[83.9,928.3],[86.6,930.7],[85.9,932.5],[82.2,933],[78,930.1]]:
+[[165.3,367.5],[168.2,365.5],[170.4,364.5],[172.4,367.4],[174.5,369.7],[175.5,371],[173,371.2],[169.2,370.2]],2,0.15);
+if(hip){
+J.lig=ballShape([[80.1,912.8],[77.6,912.7],[75.9,915.2],[75.5,918.4],[73.8,921.4],[72.2,924.7],
+[76.1,926.5],[78.3,924.1],[78.9,921.4],[78.8,918.6],[80.5,916.7]],2,0.12);
+}
+ballSoft(J);
+return J}
+function headCart(J,a){
+return J.hip?(1.65+0.55*bump(a,89,64))*sstep(-60,-53,a)*sstep(148,138,a)*sstep(8,15,abs(a+14)):
+(1.22+0.62*bump(a,4,62))*sstep(-53,-45,a)*sstep(110,101,a)}
+function cupCart(J,a,t,space){return mx(0,space-0.065-t)*sstep(J.lo,J.lo+4,a)*sstep(J.hi,J.hi-4,a)}
+function ballEnd(J,o){
+const sh=o.sh,cut=J.cut-22;
+for(let j=0;j<sh.ny;j++){
+const dy=cut-(sh.y0+j*sh.h);if(dy<=-sh.band)break;
+for(let i=j*sh.nx;i<(j+1)*sh.nx;i++)sh.d[i]=mx(sh.d[i],mn(dy,sh.band))}
+sh.by0=cut;
+NEW(add(o.name,J.head,0,ballBone,{J,shaft:sh}));
+ORG.splice(ORG.indexOf(o),0,ORG.pop())}
+function ballBone(x,y,px,d,o){
+const J=o.J,X=x/1000,Y=y/1000,hip=J.hip,head=!!o.shaft;
+let dep=-d,ct=hip?1.5:1.1,red=hip?0.85:0.7,tr=1,sh=o.sh;
+if(head){
+if(Y>=J.cut)return false;
+if(Y>J.cut-10){dep=mix(dep,-sdf(o.shaft,X,Y),sstep(J.cut-10,J.cut,Y));if(dep<=0)return false;sh=o.shaft}
+const u=hip?(Y-875)/390:(Y-316)/301,m=sstep(0.1,0.3,u);
+ct=mix(1,hip?5:3.4,m);tr=1-0.92*m;red=hip?0.3:0.25;
+if(hip&&Y>938&&Y<980){const w=sstep(938,952,Y)*sstep(980,967,Y)*sstep(128,116,abs(X));
+ct=mix(ct,0.85,w);tr=mix(tr,1,w)}}
+let plate=false;
+if(dep<1.6){
+const dx=J.x-abs(X),dy=J.y-Y,a=atan2(dy,dx)/BDG,t=headCart(J,a);
+plate=(head?t:cupCart(J,a,t,J.gap))>0&&abs(hyp(dx,dy)-J.r-(head?0:J.gap))<2;
+if(dep<0.07&&(plate||sdf(J.cap,X,Y)<0))dep+=0.07;
+else if(head&&dep<0.07)for(const tendon of J.tendons)if(sdf(tendon[1],abs(X),Y)<0){dep+=0.07;break}}
+if(hip&&!head&&Y>876)gOrg=Y>927?'Ischium':'Acetabulum';
+if(!hip&&!head&&abs(X)>157)gOrg='Glenoid of scapula';
+if(head){
+if(hip){
+if((abs(X)-J.x)*0.74+(Y-J.y)*0.67<9)gOrg='Femoral head';
+else if(abs(X)>139&&Y<938)gOrg='Greater trochanter';
+else if(abs(X)<119&&Y>951&&Y<973)gOrg='Lesser trochanter';
+else if(Y<953&&abs(X)<139)gOrg='Femoral neck'}
+else if(Y<369)gOrg=abs(X)>201&&Y<354?'Greater tubercle':'Humeral head'}
+bone(x,y,px,dep,ct,red,tr,sh);
+if(plate&&gLab==='Cortical bone')gLab='Subchondral bone'}
+function hipTile(o,X,Y,R){
+o.fn=ballJoint;
+if(R>1.5)return;
+const J=o.J,U=abs(X),dx=J.x-U,dy=J.y-Y,r=hyp(dx,dy);
+if(r<=R||sdf(J.cap,X,Y)+R>=-J.wall||sdf(J.lig,X,Y)<=R+0.055||
+sdf(J.lip,X,Y)<=R+0.4||sdf(J.low,X,Y)<=R)return;
+const a=atan2(dy,dx)/BDG,da=Math.asin(R/r)/BDG;
+if(a+da>=J.lo&&a-da<=J.hi)return;
+const t=a<J.lo?1.66:headCart(J,a-da);
+if(sdf(J.head,X,Y)-R>t+hipWidth(U+R)+0.16)o.fn=hipPad}
+function hipWidth(u){return 0.35+0.45*sstep(111,125,u)}
+function hipPad(x,y,px){synovium(x,y,px,1,true)}
+function ballJoint(x,y,px,d,o){
+const J=o.J,X=x/1000,Y=y/1000,U=abs(X),dx=J.x-U,dy=J.y-Y,r=hyp(dx,dy),a=atan2(dy,dx)/BDG;
+const dh=sdf(J.head,X,Y),ds=sdf(J.cup,X,Y),hip=J.hip;
+const t0=headCart(J,a),th=r<J.r+3?t0:0,ts=r<J.r+J.gap+1?cupCart(J,a,t0,dh+ds):0;
+const gh=dh-th,gs=ds-ts,gap=gh+gs;
+if(gh<0||gs<0||(gap<0.4&&th>0&&ts>0)){
+const head=gh<gs,t=head?th:ts,cov=line(abs(gh-gs)*500,gap*500,px);
+if(t>0&&(gh<0||gs<0||cov>0)){
+artCart((a*BDG*(J.r+(head?0:J.gap))+(head?80:280))*1000,mx(0,head?-gh:-gs)*1000,t*1000,px,true);
+if(cov>0){$N[4]=mix($N[4],0.015,cov);$N[3]*=1-cov;if(cov>0.5)gLab='Joint cavity'}
+return}}
+if(th>0&&gh<0.065){gLab='Joint cavity';$N[4]+=0.015;return}
+const lip=sdf(J.lip,X,Y),low=sdf(J.low,X,Y);
+const rim=hip||lip<low?J.lip:J.low;
+let edge=hip?lip:mn(lip,low);
+if(abs(edge)<0.18&&gh>0.08){
+voro(x,y,110,0.8,681);
+edge=mix(edge,sdf(rim,(x-$N[8])/1000,(y-$N[9])/1000),sstep(0.08,0.4,gh))}
+if(edge<0||hip&&low<0){
+if(hip&&low<0){annularT(x,y,px);gLab='Transverse acetabular ligament';return}
+gOrg=hip?'Acetabular labrum':'Glenoid labrum';gLab='Fibrocartilage';meniscusT(x,y,px,mx(0,-d-J.wall));return}
+const lig=hip?sdf(J.lig,X,Y):10;
+if(lig<0){
+gOrg='Ligament of head of femur';
+ligamentT(y*0.96-abs(x)*0.28,abs(x)*0.96+y*0.28,px,mn(dh,ds),'Ligamentum teres');return}
+const deep=-d-J.wall;
+if(deep<0){gLab='Joint capsule';fibroP(x,y,px,0.82,o.sh,-d*1000);return}
+if(lig<0.055){synovium(x,y,px,0.055-lig);return}
+const width=hip?hipWidth(U):0.36+0.95*bump(a,-57,18);
+const fold=sMax(gh-width,0.22-deep,0.25);
+if(fold>0){synovium(x,y,px,fold,true,edge<0.4?rim:null);return}
+if((th===0&&dh<0.026)||(ts===0&&ds<0.026)){synovium(x,y,px,0);return}
+gLab='Joint cavity';$N[4]+=0.015}
+function ballSoft(J){
+J.tendons=[];J.muscles=[];
+const tendon=(name,P,C,bursa)=>J.tendons.push([name,ballShape(P,1.3,0.2),mkCurve(crSpline(C,false,0.55),5,0.35),bursa]);
+const belly=(name,P,a,end)=>J.muscles.push([name,ballShape(P,end?8:1.1,0.48),a,end]);
+if(!J.hip){
+J.ac=ballShape([[157.5,310],[162,310.4],[171,311.6],[180,313.4],[187,315.9],[193.3,319.1],[195.5,321.8],
+[193.3,323],[186.4,322.3],[178,322.7],[170,322],[162,320.1],[157.6,318.1],[156.2,316.4],[157.1,314],[157.4,311.9]],2.8,0.19);
+J.pad=ballShape([[165,320],[172,318],[190,320],[196,324],[192,326],[180,331],[170,335],[162,335.6],[166,330],[169,326]],1,0.22);
+J.acj=ballShape([[152,306.9],[156.8,308.1],[160.5,310.7],[161,316.9],[158.5,319.1],[154.7,317.8],[151,315.6]],2,0.14);
+tendon('Supraspinatus tendon',[[146.5,331.4],[155,330],[165,327.2],[175,324.7],[183,323.6],[190,323.8],
+[196.8,325.5],[203.3,328.4],[209,332.3],[213,336.8],[214.5,342],[210,342.6],[204,336.2],[198.4,331.3],
+[190,328.2],[183,329],[175,331.3],[164,332.1],[154,332.4]],
+[[141,332],[155,331],[169,329],[182,326.4],[190,326],[198,328.4],[205,332.4],[211,338],[217,346]],true);
+belly('Supraspinatus',[[124.04,321.8],[127.3,317.9],[133.3,314.7],[143.7,312.5],[156,314.6],[167,317.4],[181.8,324.5],
+[178,328.2],[172,334.9],[160,340],[145,343],[132.5,336.4],[129.2,329.3],[127.3,325.3]],91);
+belly('Subscapularis',[[124.9,323.1],[127.4,327.8],[131.4,336.5],[137.5,341.5],[145.9,346.2],
+[150.7,354.4],[148.3,364.8],[146.1,359.4],[144.1,353],[140.4,348.9],[133.2,344.8],
+[128.1,340.1],[124.2,333.3],[122.7,327.7],[123.5,324.8]],82);
+belly('Serratus anterior',[[116.7,326.7],[120.2,324.1],[124.5,322.1],[125.7,327],[130.3,335.3],[136.8,341.5],
+[144.8,347.2],[146.7,354.9],[144.8,358.1],[140.2,362.2],[136.5,358.1],[133.6,351.6],
+[130.5,345.7],[126.5,340.2],[122.7,335.6],[117.7,332.1]],-32);
+tendon('Deltoid tendon',[[225.4,434],[221.6,447],[219.8,458],[217.9,467],[215.1,474.5],[214.1,465.4],
+[215.3,456.7],[219.9,444.7]],[[229,425],[224.6,435.5],[220.4,447],[217.6,458],[215.8,468],[215,477]],false);
+belly('Deltoid',[[176,318],[193,311.6],[218,320],[237,349],[246,398],[243,420],[233.2,438],
+[223.5,450.6],[217.4,464.2],[213.4,468.2],[214,435],[211,387],[208,350],[197,333.7],[182,326]],-10,414);
+}else{
+tendon('Gluteus minimus tendon',[[137.2,877.4],[140.6,887],[143.5,898],[145,907.8],[143,914.5],[139,918.1],
+[138.2,912.7],[138.5,903.2],[137.7,889.6]],[[135.7,871],[139.6,889],[141,901],[142.1,912],[141.8,922]],false);
+tendon('Gluteus medius tendon',[[159.1,872.5],[161.8,885.7],[163.6,901.2],[163.5,914.2],[160.5,925.4],
+[157,928.5],[155.9,917.7],[157.3,905.1],[158.5,891.4]],[[158,866],[160,887],[160.9,904],[159.7,917],[158,931]],false);
+belly('Gluteus minimus',[[147,826],[151.2,842],[150.8,863],[148.5,886],[144.5,908.5],[139.4,919.6],
+[132.1,912.4],[118.8,892.9],[112.5,881],[128.2,853]],-8);
+belly('Gluteus medius',[[148.9,812.7],[152.7,813.4],[162.1,821.2],[173,841.2],[176.8,868.1],[170.5,889.3],
+[166.4,900.4],[163.7,912.8],[159.9,924.6],[155.4,928.4],[143,913.3],[139,869],[143,830]],-4,870)}
+}
+function ballMuscle(x,y,px,d,o){
+const X=x/1000,Y=y/1000,edge=o.end&&Y>o.end&&abs(X)>(o.J.hip?156:214);
+if(!edge&&d>=0)return false;
+wallAt(x,y,X,Y);
+if(-$N[316]*1000<$N[76]+$N[77]+WFW)return false;
+if(edge&&abs(d)<7.9){
+voroB(y/5,-x,1500,0.8,21);
+const cx=X+$N[9]/1000,cy=Y-$N[8]/200;
+if(sdf(o.sh,cx,cy)>=0)return false;
+d=-1;
+if($N[10]<26){
+const h=hi($N[13],$N[14],21),u=($N[13]+0.5+((h&65535)/65536-0.5)*0.8)*7.5,v=-($N[14]+0.5+((h>>>16)/65536-0.5)*0.8)*1.5;
+if(sdf(o.sh,v,u)>=0)d=-$N[10]/(1000*hyp($N[11]/5,$N[12]))}}
+hMuscle(x,y,px,d,o)}
+function ballTendon(x,y,px,d,o){
+const X=x/1000,Y=y/1000,U=abs(X);
+if(!curveAt(o.cv,U,Y))return false;
+if(d>=0){
+const w=0.62*sstep(166,171,U)*sstep(342,338,Y);
+if($N[38]<0||d>=w)return false;
+gOrg='Subacromial bursa';
+const b=abs(d-w/2)+0.2-w/2;
+if(b<=0){gLab='Bursal cavity';$N[4]+=0.015;return}
+synovium(x,y,px,mn(b,0.16));return}
+if(o.name==='Deltoid tendon'){gLab='Tendon';fibroL($N[37]*1000,$N[38]*1000,px,0.86);return}
+ligamentT($N[37]*1000,$N[38]*1000,px,sdf(o.head,X,Y),'Tendon')}
+function acBone(o,other,cap,ct,red){
+const sh=o.sh,plain=o.fn;
+const tip=(x,y,px,d)=>{
+const X=x/1000,Y=y/1000,joint=d>-1.4&&sdf(cap,X,Y)<0;
+bone(x,y,px,-d+(joint?0.07:0),ct,red,1,sh);
+if(joint&&gLab==='Cortical bone'&&sdf(other,X,Y)+d<2.75)gLab='Subchondral bone'}
+o.fn=tip;
+if(plain)o.tcl=(q,x,y,R)=>{q.fn=x+R<cap.bx0-cap.h||x-R>cap.bx1+cap.h?plain:tip}}
+function acJoint(x,y,px,d,o){
+const X=x/1000,Y=y/1000,dc=sdf(o.cl,X,Y),da=sdf(o.ac,X,Y),w=da+dc;
+const t=0.5*(mn(w,2.3)-0.065)*sstep(2.75,2.3,w),g=mn(da,dc)-t;
+if(g<0){gLab='Fibrocartilage';meniscusT(x,y,px,9);return}
+if(d>-0.65){gLab='Joint capsule';fibroP(x,y,px,0.8,o.sh,-d*1000);return}
+if(g>0.12){synovium(x,y,px,g-0.12);return}
+gLab='Joint cavity';$N[4]+=0.015}
+function addBallJoints(hip,shafts,clav){
+const plan=ballPlan(hip);
+for(const s of [1,-1]){
+const J=Object.assign({},plan);
+if(s<0)for(const key of ['head','cup','cap','lip','low','lig'])if(J[key])J[key]=mirS(J[key]);
+ballEnd(J,shafts[s]);
+const cup=add(hip?'Ilium':'Scapula',J.cup,0,ballBone,{J});
+if(!hip)NEW(cup);
+else{
+const wing=(x,y,px,d)=>bone(x,y,px,-d,1.5,0.85,1,J.cup);
+cup.tcl=(q,x,y,R)=>{q.fn=y+R<875?wing:ballBone}}
+const joint=NEW(add(hip?'Hip joint':'Glenohumeral joint',J.cap,0,ballJoint,{J}));
+if(hip)joint.tcl=hipTile;
+const side=sh=>s<0?mirS(sh):sh;
+if(!hip){
+const ac=side(J.ac),cap=side(J.acj),cl=clav[s].sh;
+acBone(clav[s],ac,cap,1.3,0.8);
+acBone(NEW(add('Acromion',ac,0,null)),cl,cap,1,0.7);
+NEW(add('Acromioclavicular joint',cap,0,acJoint,{ac,cl}))}
+for(const [name,sh,cv,bursa] of J.tendons)
+NEW(add(name,side(sh),bursa?0.65:0,ballTendon,{cv,bursa,head:J.head}));
+if(!hip)NEW(add('Subacromial space',side(J.pad),0,(x,y,px)=>{
+gLab='Loose connective tissue';fibro(x,y,px,0.46,759)}));
+for(const [name,sh,angle,end] of J.muscles)
+NEW(add(name,side(sh),end?7.9:0,ballMuscle,{J,end,cx:s*sin(angle*BDG),sx:cos(angle*BDG)}))}}
 function spineTable(L){
 const v=[];let s=0;
 const put=(name,h,hd,A,sp,sl,st,cw,fused)=>{v.push({name,s0:s,h,hd,A,sp,sl,st,cw,fused:!!fused});s+=h+hd};
@@ -6474,14 +6728,22 @@ const STOPS=[
  {t:'Meissner corpuscle',s:'Touch receptor in a dermal papilla of thick skin',x:128.38,y:1705.35,w:300},
  {t:'Pacinian corpuscle',s:'Onion-skin lamellae round a nerve ending, deep in thick skin',x:128.17,y:1708.37,w:1300},
  {t:'Peripheral nerve',s:'Wavy myelinated axons',x:66,y:1090,w:420},
- {t:'Cortical bone',s:'Osteons in the femur',x:130,y:1050,w:700},
+ {t:'Cortical bone',s:'Osteons in the femur',x:132,y:1050,w:700},
  {t:'Bone marrow',s:'A megakaryocyte in a rib',x:143,y:410,w:150,find:'Megakaryocyte',r:0.5,step:9,px:2},
+ {t:'Hip joint',s:'The acetabulum cups the femoral head. Follow the neck out to the greater trochanter, where the gluteal tendons insert',x:106,y:915,w:131000},
+ {t:'Acetabular labrum',s:'A wedge of fibrocartilage deepens the rim of the socket. The curved band beneath it is the hyaline cartilage of the femoral head',x:115,y:888.8,w:17800},
+ {t:'Ligament of the femoral head',s:'The ligament runs from the acetabular notch to the fovea, a hollow in the head where the cartilage stops',x:77.3,y:917,w:18200},
+ {t:'Femoral head cartilage',s:'Below the columns of chondrocytes, a dark tidemark separates uncalcified from calcified cartilage. The subchondral plate lies beneath',x:98.7,y:886.85,w:850},
  {t:'Knee joint',s:'Condyles of the femur on the plateau of the tibia: cartilage, menisci, cruciate and collateral ligaments',x:99.5,y:1262,w:76000},
  {t:'Articular cartilage',s:'No perichondrium: flat cells at the surface, columns below, a tidemark, calcified cartilage on the bone',x:81,y:1264.75,w:3400},
  {t:'Meniscus',s:'A wedge of fibrocartilage between the two cartilages, bound to the capsule at its rim',x:73,y:1265.3,w:9000},
  {t:'Cruciate ligaments',s:'Dense regular connective tissue, crossing in the notch between the condyles',x:99.5,y:1258,w:17000},
  {t:'Enthesis',s:'A ligament entering bone: fibrocartilage, a tidemark, calcified fibrocartilage',x:94.95,y:1253.15,w:900},
  {t:'Synovial membrane',s:'Villi in a recess of the joint: plump lining cells on loose, fatty tissue',x:65.47,y:1254.28,w:2600},
+ {t:'Shoulder joint',s:'The head of the humerus faces the shallow glenoid of the scapula. Above the joint, the supraspinatus tendon passes under the acromion',x:183,y:348,w:104000},
+ {t:'Glenoid labrum',s:'The inferior rim of the glenoid, extended by a wedge of fibrocartilage. Below it the capsule folds into the axillary pouch',x:170.6,y:367,w:16700},
+ {t:'Subacromial bursa',s:'Two thin synovial linings face each other across a cleft between the acromion and the supraspinatus tendon',x:186,y:323.33,w:2050},
+ {t:'Supraspinatus insertion',s:'Parallel bundles of tendon pass through fibrocartilage and calcified fibrocartilage into the greater tubercle of the humerus',x:205,y:333.4,w:1490},
  {t:'Elbow',s:'The ends of the humerus (trochlea, capitulum and both epicondyles), the ulna under the trochlea and the head of the radius under the capitulum, held against the ulna by the annular ligament; the collateral ligaments at each side',x:221,y:610,w:60000},
  {t:'Common extensor origin',s:'The tendon of the extensor muscles where it arises from the lateral epicondyle: a fibrocartilaginous enthesis, the tendon running into bone through uncalcified and then calcified fibrocartilage',x:239.4,y:598.4,w:3000},
  {t:'Hand',s:'Cut in the plane of the palm: the carpal bones, metacarpals and phalanges, the small joints between them, and the muscles of the thumb, the little finger and the spaces between the metacarpals',x:262,y:870,w:150000},
