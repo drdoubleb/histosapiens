@@ -1,6 +1,6 @@
 # Working on Histo sapiens
 
-Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 537 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
+Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 539 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
 
 The owner is a pathologist. He reads the slide, not the code, and the audience is other pathologists. What matters is that the histology is right at every magnification and that zooming is smooth.
 
@@ -119,6 +119,8 @@ Remove an item in the pull request that does it.
   - The wall's plain muscle in the arm has its fibres straight down the page, as everywhere; in the forearm, which now leans 14°, they lie that much off the limb's line (it was 9°).
 - **Left after the shoulder and hip** (coronal)
   - The two bearing surfaces follow concentric arcs with a uniform 65 µm fluid cleft. The cartilage varies in thickness along the arc. `node tools/ball.js` checks the order of the layers across the joint and the width of the cleft.
+  - In this section the glenoid is about 30 mm tall. The scapular blade extends under supraspinatus and the ischium continues below the socket. Both are partial profiles. The section does not trace the whole scapula or the pelvic ring.
+  - The proximal femoral shaft moves laterally to give about 41 mm of femoral offset at a neck–shaft angle of 130°. The shift fades out above the knee. `node tools/ball.js` measures both on the slide, using the shaft at y 990 and 1050 mm.
   - Of the rotator cuff only supraspinatus is shown in this section. The long head of biceps and the acromioclavicular disc are left out. The hip capsule is drawn as one layer without separate ligamentous thickenings.
 - **Where the cost of the slide could still come down** (estimates, none tried; memory first, since it is what a phone runs out of):
   - Every paired organ of the coronal plan (`both(...)` in `src/06_world.js`) builds a grid for each side. Reading the left through the right (`mirS`) would save roughly 100 ms of set-up and 8 MB or more a worker. It is not free of risk as it was for the hand: the two sides' grids are not exact mirror images of each other today, so the left side's outlines would move by a fraction of a grid step. It needs the owner's eye on a before-and-after sheet.

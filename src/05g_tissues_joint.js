@@ -63,13 +63,27 @@ function ligamentT(s,g,px,db,name){
     if(px<8){voro(s/1.7,g,15,0.85,691);if(h2(vI,vJ,692)<0.5){const q=hyp(vDx*1.7/4.6,vDy/3.9),lac=aa((1-q)*3.9,px)*w*det(px,2.5,8);
       if(lac>0){oE=mix(oE,0.1,lac);oH=mix(oH,nucl(vDx*1.7,vDy,2.5,2.3,1,0,px,1.9,0.3),lac)}}}}
 }
+// The capillary centres in the synovium are at least 3 µm inside their 60 µm grid squares.
+// Only within 5.8 - 3 µm of a grid line can a neighbouring square contribute. Return the
+// distance to the nearest centre, or a value outside the vessel if that centre is unoccupied.
+function synCap(x,y){
+  const X=x/60,Y=y/60,i=floor(X),j=floor(Y),u=X-i,v=Y-j;
+  if(u<0.05||u>0.95||v<0.05||v>0.95){
+    voro(x,y,60,0.9,694);return h2(vI,vJ,695)<0.4?vF:60}
+  if(h2(i,j,695)>=0.4)return 60;
+  const h=hi(i,j,694);
+  return 60*hyp(0.5+((h&65535)/65536-0.5)*0.9-u,0.5+((h>>>16)/65536-0.5)*0.9-v)}
 // Synovial tissue. sI: mm in from its free surface. An intima of plump cells a few deep, with no basement membrane under it; a loose, vascular
 // subintima; and, deeper, fat.
-function synovium(x,y,px,sI,localFat){
+function synovium(x,y,px,sI,localFat,rim){
   if(sI<0.026){gLab='Synovial membrane';oE+=0.42;oH+=0.06;cellsN(x,y,px,6.6,0.85,2.5,1.9,0.3,693);return}
-  if(px<8&&sI>0.04){voro(x,y,60,0.9,694);if(h2(vI,vJ,695)<0.4&&vF<5.8){gLab='Capillary';if(vF>4.2){oE+=0.3;oH+=0.5}else{oE+=0.07;oR+=rbcM(x,y,px,696,0.8)*1.4}return}}
+  if(px<8&&sI>0.04){const r=synCap(x,y);if(r<5.8){gLab='Capillary';if(r>4.2){oE+=0.3;oH+=0.5}else{oE+=0.07;oR+=rbcM(x,y,px,696,0.8)*1.4}return}}
   if(sI>0.16){if(px>=30&&!localFat){gLab='Subsynovial tissue';oE+=0.165;oH+=0.033;return}   // (from far off: the mean of its fat and of the tissue between)
-    fatSeed(x,y);if(vnoise(fcX/420,fcY/420,697)>0.4){gLab='Subsynovial fat';fat(x,y,px);return}}
+    // In a broad fold, find the cell centre first. Only a fat cell seen close up needs the rounded outline.
+    let cx,cy;
+    if(localFat){voro(x,y,84,0.9,11);cx=x-vDx;cy=y-vDy}
+    else{fatSeed(x,y);cx=fcX;cy=fcY}
+    if(vnoise(cx/420,cy/420,697)>0.4&&(!rim||sdf(rim,cx/1000,cy/1000)>0.24)){gLab='Subsynovial fat';fat(x,y,px);return}}
   gLab='Subsynovial tissue';fibro(x,y,px,0.4,698);cellsN(x,y,px,15,0.35,2.3,1.9,0.2,699);
 }
 // Each runs from bone to bone and thins to nothing where it is attached.

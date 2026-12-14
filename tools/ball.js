@@ -14,6 +14,9 @@ const sites=[
   [189.5,326,'Supraspinatus tendon','Tendon'],
   [205,333.4,'Supraspinatus tendon','Enthesis · fibrocartilage'],
   [205,333.5,'Supraspinatus tendon','Enthesis · calcified fibrocartilage'],
+  [120,324,'Supraspinatus','Skeletal muscle'],
+  [122,330,'Scapula','Cortical bone'],
+  [217,460,'Deltoid tendon','Tendon'],
   [98.7,884.76,'Hip joint','Joint cavity'],
   [98.7,886.9,'Hip joint','Calcified cartilage'],
   [98.7,884,'Hip joint','Articular cartilage'],
@@ -22,13 +25,41 @@ const sites=[
   [115,888.8,'Acetabular labrum','Fibrocartilage'],
   [77.3,917,'Ligament of head of femur','Ligamentum teres'],
   [79,926,'Hip joint','Transverse acetabular ligament'],
-  [132,910,'Gluteus minimus tendon','Enthesis · fibrocartilage'],
-  [132,910.4,'Gluteus minimus tendon','Enthesis · calcified fibrocartilage'],
-  [147,908.6,'Gluteus medius tendon','Enthesis · fibrocartilage'],
-  [147,909,'Gluteus medius tendon','Enthesis · calcified fibrocartilage']
+  [74,943,'Ischium','Haematopoietic marrow'],
+  [130,943,'Femoral neck','Fatty marrow'],
+  [110.8,962,'Lesser trochanter','Cortical bone'],
+  [113,962,'Lesser trochanter','Fatty marrow'],
+  [151,914,'Greater trochanter','Fatty marrow'],
+  [152,816,'Gluteus medius','Skeletal muscle'],
+  [142,910.4,'Gluteus minimus tendon','Enthesis · fibrocartilage'],
+  [142,910.75,'Gluteus minimus tendon','Enthesis · calcified fibrocartilage'],
+  [157,911,'Gluteus medius tendon','Enthesis · fibrocartilage'],
+  [156.75,911,'Gluteus medius tendon','Enthesis · calcified fibrocartilage']
 ];
 const layers=['Subchondral bone','Calcified cartilage','Articular cartilage','Joint cavity',
               'Articular cartilage','Calcified cartilage','Subchondral bone'];
+// Measure on the rendered section. Intersect the upper shaft at two levels and the neck
+// across its waist, then use the midpoints of the cortices to find the axes.
+function alignment(at,where){
+  const femur=/^(Femur|Femoral neck|Femoral head|Greater trochanter|Lesser trochanter)$/;
+  function middle(x,y,dx,dy){
+    const inside=t=>femur.test(at(x+t*dx,y+t*dy,4).organ);
+    assert.ok(inside(0)&&!inside(-25)&&!inside(25),where+' missing femoral cortex near '+x+', '+y);
+    const edge=s=>{
+      let lo=0,hi=25;
+      while(hi-lo>0.005){
+        const t=(lo+hi)/2;
+        if(inside(s*t))lo=t;else hi=t}
+      return s*(lo+hi)/2};
+    return (edge(1)+edge(-1))/2}
+  const x1=130+middle(130,990,1,0),x2=122+middle(122,1050,1,0),dx=x2-x1;
+  const offset=((x1-98.7)*60-(990-909.5)*dx)/Math.hypot(dx,60);
+  const a=47*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+  const mid=middle(98.7+28*c,909.5+28*s,-s,c);
+  const angle=180+(a+Math.atan2(mid,28)-Math.atan2(60,dx))*180/Math.PI;
+  assert.ok(offset>=40&&offset<=45,where+' femoral offset '+offset+' mm');
+  assert.ok(angle>=125&&angle<=135,where+' neck–shaft angle '+angle+'°');
+  return offset.toFixed(1)+' mm offset, '+angle.toFixed(1)+'° neck–shaft angle'}
 let points=0,profiles=0;
 for(const sex of [0,1])for(const side of [1,-1]){
   E.setSex(sex);
@@ -37,6 +68,16 @@ for(const sex of [0,1])for(const side of [1,-1]){
     const q=at(x,y,4);
     assert.deepEqual([q.organ,q.part],[organ,part],where+' at '+x+', '+y);
     points++}
+  assert.notEqual(at(147,806,4).organ,'Gluteus medius',where+' muscle over the iliac crest');
+  // Walk in from the medial tip. A hollow outline alone would also pass the two marrow and cortex landmarks.
+  let cortex=0,trabeculae=0;
+  for(let x=110000;x<119000;x+=10){
+    const q=at(x/1000,962,4);
+    if(q.organ!=='Lesser trochanter')continue;
+    if(q.part==='Cortical bone')cortex+=10;
+    if(q.part==='Trabecular bone')trabeculae+=10}
+  assert.ok(cortex>400&&cortex<1300&&trabeculae>400,where+' lesser trochanter, cortex '+cortex+' µm, trabeculae '+trabeculae+' µm');
+  console.log(where,alignment(at,where));
   // Every two degrees across the bearing surface, walk out from the head into the socket in 5 µm steps.
   // Include 225 µm of bone at either end. A Haversian canal can lie within the subchondral plate.
   for(const [name,x,y,r,gap,lo,hi] of [['shoulder',189.5,352.5,21,3.1,-30,38],['hip',98.7,909.5,22.5,4,33,114]]){

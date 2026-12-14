@@ -193,13 +193,12 @@ function buildCoronal(){
   both(s=>{for(let i=0;i<10;i++)B('Rib',EL(s*ribX[i],ribY[i],4.3,7.5,0,2),0.9,0.85)});
   const clav={};both(s=>clav[s]=B('Clavicle',ST(sgn([[30,297],[88,301],[150,312]],s),5.2,3),1.3,0.8));
   // (the shaft keeps its width to its lower end, where the end of its own takes over: it widened into a round end once, before the elbow had one)
-  // The shafts of the arm's long bones are the strokes they always were, each point of the outline moved towards the trunk by the arm's lean at
-  // its level (armLean, see the carrying angle in 06c_elbow.js), and measured on the grid the stroke was measured on, same step and same
-  // lattice: where the lean is nothing (the head of the humerus, radius and ulna at the wrist) the bone is exactly as it was.
+  // Shift the points of each shaft by its lean at that level, on the original grid. Where the shift dies away
+  // the bone is unchanged. armLean sets the carrying angle (06c_elbow.js) and femurLean the hip offset (06d_ball.js).
   // (R0: the radii the grid was first laid out for, where those have changed since)
-  const leanSt=(pts,R,band,s,fine,R0)=>{const P=strokeP(sgn(pts,s),R,0,fine),B=R0?strokeP(sgn(pts,s),R0,0,fine):P;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  const leanSt=(pts,R,band,s,fine,R0,lean=armLean)=>{const P=strokeP(sgn(pts,s),R,0,fine),B=R0?strokeP(sgn(pts,s),R0,0,fine):P;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
     for(let i=0;i<B.length;i+=2){x0=mn(x0,B[i]);x1=mx(x1,B[i]);y0=mn(y0,B[i+1]);y1=mx(y1,B[i+1])}let h=mx(x1-x0,y1-y0)/220;h=h<0.1?0.1:h>2?2:h;const pad=band+2*h;
-    for(let i=0;i<P.length;i+=2)P[i]+=s*armLean(P[i+1]);
+    for(let i=0;i<P.length;i+=2)P[i]+=s*lean(P[i+1]);
     return mkShape(P,band,h,false,[x0-pad,y0-pad])};
   const HUP=[[196,336],[200,356],[206,440],[213,540],[221,598]];
   const hum={};both(s=>{hum[s]=Object.assign(BL('Humerus',leanSt(HUP,[20,15,10.5,10.5,10.5],7,s,true,[20,15,10.5,10.5,19]),3.4,0.25,316,617),{ct:3.4,red:0.25,l0:316,l1:617,E:[]})});
@@ -213,11 +212,11 @@ function buildCoronal(){
   both(s=>{for(const o of [hum[s],fa[s].R,fa[s].U])o.fn=limbShaft(o)});   // (once every end of each shaft is known)
   addBallJoints(false,hum,clav);   // shoulder and hip: see 06d_ball.js
   const femora={};
-  // The knee, cut through both condyles of the femur. The shaft of each bone is the stroke it always was. Its end at the knee is an outline of its
+  // The knee, cut through both condyles of the femur. The upper femur leans out towards the hip, leaving the knee in place. Its end at the knee is an outline of its
   // own (the two condyles with the notch between them; the plateau of the tibia with its eminence), and shaft and end are drawn as one bone: depth
   // is reckoned inside the two together, so no line shows where they overlap. Round and between them, the joint (see kneeJoint).
   both(s=>{
-    const fm=mkShape(strokeP(sgn([[96,896],[110,904],[128,920],[128,952],[120,1050],[108,1160],[101,1215],[100,1232]],s),[21,13,15,15,13.5,14.5,26,33],0,true),8);
+    const fm=leanSt([[96,896],[110,904],[128,920],[128,952],[120,1050],[108,1160],[101,1215],[100,1232]],[21,13,15,15,13.5,14.5,26,33],8,s,true,null,femurLean);
     const fc=SP(sgn([[79,1203],[73,1219],[68,1231],[65.8,1240],[66.2,1249],[66.9,1255.5],[69.5,1259.6],[74.5,1262.4],[81,1263.6],[87.5,1262.5],[91.8,1260],[94,1255.8],[95.3,1252],[97.2,1249.8],[99.5,1249],
       [101.8,1249.8],[103.7,1252],[105,1255.8],[107.2,1260],[111.5,1262.4],[118,1263.5],[124.5,1262.4],[129.5,1259.6],[132.1,1255.5],[132.9,1249],[133.4,1240],[132,1231],[128,1219],[122,1203],[110,1197],[99.5,1195],[89,1197]],s),8);
     const tb=mkShape(strokeP(sgn([[96,1298],[97.5,1378],[98,1458],[95,1540],[92,1622]],s),[29,17,13,13,17],0,true),7);   // (control points evenly spaced: a short last span made the outline fold on itself)

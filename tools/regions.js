@@ -150,10 +150,12 @@ module.exports=[
     points:[[166.63,352.5,'glenohumeral cleft'],[165.42,352.5,'glenoid plate'],[168.4,352.5,'head, calcified cartilage'],
       [172.8,334.8,'superior labrum'],[170.6,367,'inferior labrum'],[179,374,'axillary pouch'],[178,378,'capsule'],
       [156.3,312,'acromioclavicular joint'],[186,323.33,'bursal lining'],[189.5,326,'cuff'],[205,333.4,'supraspinatus insertion'],
+      [174.75,369.95,'labrum to synovium'],[120,324,'supraspinatus on blade'],[217,460,'deltoid insertion'],
       [148,331.3,'supraspinatus to tendon'],[224,360,'deltoid'],[188.7,414,'humeral shaft'],[216.6,414,'lateral shaft'],
       [98.7,884.76,'hip cleft'],[98.7,886.85,'femoral tidemark'],[98.7,882.9,'acetabular roof'],[115,888.8,'acetabular labrum'],
       [73,909,'fat in acetabular fossa'],[77.3,917,'ligament of head'],[78,914.8,'fovea'],[81,927,'transverse ligament'],
-      [121,894,'hip capsule'],[105,951,'lesser trochanter'],[132,910.4,'gluteus minimus insertion'],[147,909,'gluteus medius insertion'],
-      [110.2,990,'medial femoral shaft'],[140.3,990,'lateral shaft'],[103,869,'ilium beside colon']]
+      [118.2,890,'labral base'],[120,895,'synovial fold'],[121,894,'hip capsule'],[111.4,962,'lesser trochanter'],
+      [152,816,'gluteus medius origin'],[166,896,'gluteal fascia'],[142,910.75,'gluteus minimus insertion'],[156.75,911,'gluteus medius insertion'],
+      [114.7,990,'medial femoral shaft'],[144.8,990,'lateral shaft'],[103,869,'ilium beside colon']]
       .flatMap(([x,y,n])=>[[0,0,x,y,n],[0,1,-x,y,n+', opposite side (m)']])},
 ];
