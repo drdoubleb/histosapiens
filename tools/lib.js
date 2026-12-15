@@ -15,7 +15,7 @@ function engine(dir,plane,sex){const f=path.resolve(dir||BUILD,'engine.js');
 const hasRef=()=>fs.existsSync(path.join(REF,'engine.js'));
 
 // Extent of each section plane in mm: [x0,y0,x1,y1]. 0 coronal, 1 sagittal, 2 the slide of transverse sections.
-const BOX=[[-300,-10,300,1790],[-245,-10,235,1040],[-7,0,95,86]];
+const BOX=[[-360,-10,360,1790],[-245,-10,235,1040],[-7,0,95,86]];
 const PLANES=['coronal','sagittal','transverse'];
 
 // The tour stops, as written in viewer.html.

@@ -182,7 +182,7 @@ body.bare #title{left:270px}
 'use strict';
 const cv=document.getElementById('view'),ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
-const SLS=[{x0:-330,y0:-300,x1:330,y1:1790},{x0:-245,y0:-200,x1:235,y1:1040},{x0:-7,y0:-34,x1:95,y1:86}];   // glass slide per section plane, mm
+const SLS=[{x0:-370,y0:-300,x1:370,y1:1790},{x0:-245,y0:-200,x1:235,y1:1040},{x0:-7,y0:-34,x1:95,y1:86}];   // glass slide per section plane, mm
 const PLN=['CORONAL','SAGITTAL','TRANSVERSE'],PLSUB=['HUMAN · WHOLE MOUNT','HUMAN · HEAD AND TRUNK','BRAINSTEM AND CORD'],PLT=['Coronal section','Sagittal section','Transverse · Brainstem and Cord'];
 const TILE=256,P0=4096,LMAX=15;                      // level 0 is 4.096 mm per pixel
 const SMIN=0.11;                                     // finest view, um per CSS pixel
@@ -359,7 +359,7 @@ function draw(){
   hud();whereSoon();
 }
 let missing=0;
-function labelScale(){return (SL.x1-SL.x0)/660}
+function labelScale(){return Math.min(1,(SL.x1-SL.x0)/660)}
 // ---------- level markers ----------
 // On the sagittal section a line marks each level that the transverse slide shows; on the transverse slide each section carries its name.
 // Each is a link to the other. L hides or shows them; during auto-play the lines show only at their own stop.
@@ -641,10 +641,10 @@ const STOPS=[
  {t:'Supraspinatus insertion',s:'Parallel bundles of tendon pass through fibrocartilage and calcified fibrocartilage into the greater tubercle of the humerus',x:205,y:333.4,w:1490},
  {t:'Elbow',s:'The ends of the humerus (trochlea, capitulum and both epicondyles), the ulna under the trochlea and the head of the radius under the capitulum, held against the ulna by the annular ligament; the collateral ligaments at each side',x:221,y:610,w:60000},
  {t:'Common extensor origin',s:'The tendon of the extensor muscles where it arises from the lateral epicondyle: a fibrocartilaginous enthesis, the tendon running into bone through uncalcified and then calcified fibrocartilage',x:239.4,y:598.4,w:3000},
- {t:'Hand',s:'Cut in the plane of the palm: the carpal bones, metacarpals and phalanges, the small joints between them, and the muscles of the thumb, the little finger and the spaces between the metacarpals',x:262,y:870,w:150000},
- {t:'Wrist',s:'The ends of the radius and ulna, the triangular fibrocartilage, the two rows of carpal bones, and the joints between them, with fat pads where three bones meet',x:256,y:803,w:50000},
- {t:'Triangular fibrocartilage',s:'A disc of fibrocartilage across the head of the ulna, running on from the cartilage of the radius; the lunate and triquetrum rest on it',x:249,y:797,w:8000},
- {t:'Finger joint',s:'An interphalangeal joint: cartilage on the head of one phalanx and the base of the next, the joint space between, and at each side the collateral ligament',x:275.3,y:946,w:16000},
+ {t:'Hand',s:'Cut in the plane of the palm: the carpal bones, metacarpals and phalanges, the small joints between them, and the muscles of the thumb, the little finger and the spaces between the metacarpals',x:291,y:889,w:150000,h:218000},
+ {t:'Wrist',s:'The ends of the radius and ulna, the triangular fibrocartilage, the two rows of carpal bones, and the joints between them, with fat pads where three bones meet',x:264,y:809,w:63000},
+ {t:'Triangular fibrocartilage',s:'A disc of fibrocartilage across the head of the ulna, running on from the cartilage of the radius; the lunate and triquetrum rest on it',x:252,y:801,w:15000},
+ {t:'Finger joint',s:'An interphalangeal joint: cartilage on the head of one phalanx and the base of the next, the joint space between, and at each side the collateral ligament',x:318.2,y:937,w:16000},
  {t:'Foot and ankle',s:'This coronal cut passes through the heel. The talus sits between the tibia and fibula, above the calcaneus. The forefoot and toes lie in front of the cut',x:93,y:1693,w:161000},
  {t:'Ankle mortise',s:'The tibia forms the roof and the medial malleolus. The fibula reaches further down on the lateral side. Follow the cartilage round the dome of the talus',x:92,y:1665,w:73000},
  {t:'Subtalar joint',s:'The gently convex posterior facet of the calcaneus fits the hollow beneath the talus. A narrow cleft separates the two layers of hyaline cartilage',x:96,y:1691.7,w:5200},
@@ -762,12 +762,18 @@ function showTitle(i){const st=STOPS[i],k=titleEl.children;
   titleEl.classList.add('on');clearTimeout(titleT2);titleT2=setTimeout(()=>titleEl.classList.remove('on'),3400)}
 // The stop after the current one: where it is, and sixteen views along the flight to it. Its tiles are computed while the current stop is on view.
 let goN=0,atStop=false,nextUp=null;
+// A tall subject such as the hand needs room from wrist to fingertips. Keep it centred and clear of the side panel
+// and the two rows of controls at the bottom, using the same field for prefetch and for the flight itself.
+function stopScale(st){
+  if(!st.h)return st.w/Math.min(W,H*1.25);
+  const side=small()?0:$('side').getBoundingClientRect().right;
+  return Math.max(st.w/(W-2*side),st.h/Math.max(H-200,H/2))}
 function planNext(){
   nextUp=null;if(cur<0)return;
   const k=cur,st=STOPS[(cur+1)%STOPS.length],pl=st.pl|0;
   if(st.find&&st.fx===undefined){locate(st).then(()=>{if(cur===k&&atStop)planNext()});return}
   const sl=SLS[pl],from=pl!==plane?homeView(sl):[view.x,view.y,view.s];        // changing section starts from that section's overview
-  const to=st.home?homeView(sl):[(st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,Math.max(SMIN,st.w/Math.min(W,H*1.25))];
+  const to=st.home?homeView(sl):[(st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,Math.max(SMIN,stopScale(st))];
   const p=flightPlan([from[0],from[1],from[2]*W],[to[0],to[1],to[2]*W]),views=[];
   for(let i=0;i<16;i++){const v=p.fn(ease((i+0.5)/16));views.push({x:v[0],y:v[1],s:v[2]/W})}
   nextUp={sex:st.sex!==undefined?st.sex:sex,pl,dest:{x:to[0],y:to[1],s:to[2]},views};dirty=true;
@@ -781,7 +787,7 @@ function go(i,done,auto){
   hideTitle();
   const arrived=()=>{atStop=true;warmPlane(STOPS[(k+1)%STOPS.length].pl|0);planNext();if(done)done()};   // while this stop is on view, get the next one ready
   const fly=()=>{if(g!==goN)return;                                                             // something else has happened meanwhile
-    if(st.home)home(arrived);else flyTo((st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,st.w/Math.min(W,H*1.25),arrived);
+    if(st.home)home(arrived);else flyTo((st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,stopScale(st),arrived);
     if(auto)titleT=setTimeout(()=>{if(playing&&cur===k)showTitle(k)},Math.max(0,(flight?flight.ms:0)-900))}  // during auto-play the title fades in as the flight settles
   if(st.find&&st.fx===undefined)locate(st).then(fly);else fly();
 }

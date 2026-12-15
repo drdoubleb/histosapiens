@@ -5018,15 +5018,17 @@ if(g<52){gLab='Synovial membrane';$N[4]+=0.42;$N[3]+=0.06;cellsN(x,y,px,6.6,0.85
 gLab='Tendon sheath';fibroD(x,y,px,0.76,o,o.sh.cs?g:-g);
 }
 function hMuscle(x,y,px,d,o){if(d>-0.025){gLab='Epimysium';fibroP(x,y,px,0.78,o.sh,-d*1000);return}muscle(x,y,px,o.cx,o.sx)}
-function hEnd(u){return -33+5*vnoise(u/7,0.5,748)}
+function hEnd(u){return -33+5*vnoise(u/7,0.5,748)-11*sstep(12,18,u)-8*sstep(-20,-25,u)}
 function handWall(x,y,px,dB,a){
 const X=x/1000,Y=y/1000;hLoc(a.s,X,Y);
-const acral=sstep(836,866,Y),ft=mix(regionFat(X,Y),1900,sstep(-30,-6,$N[313]))*(0.8+0.4*vnoise(x/30000,y/30000,201));
+const acral=sstep(37,67,$N[313]),ft=mix(regionFat(X,Y),1900,sstep(-30,-6,$N[313]))*(0.8+0.4*vnoise(x/30000,y/30000,201));
 wallLayers(x,y,px,-dB*1000,X,Y,acral,a.sh,mix(2300,3300,acral),ft,handDeep,110*sstep(4,-8,$N[313]));
 }
 function handDeep(x,y,px){
 const e=hEnd($N[312]);
-if($N[313]<e-0.15){gOrg='Skeletal muscle';muscle(x,y,px,0,1);return}
+if($N[313]<e-0.15){
+const shift=gWs.s*forearmSlope*aRamp(y-(HYW[0]+10)*1000,10000);
+gOrg='Skeletal muscle';muscle(x-shift,y,px,0,1);return}
 if($N[313]<e){gOrg='Forearm';gLab='Aponeurosis';fibro(x,y,px,0.84,749);return}
 gOrg=$N[313]>-6?'Hand':'Wrist';fatLob(x,y,px);
 }
@@ -5072,6 +5074,7 @@ if(o.ext===undefined)o.ext=(o.tm+o.tsm+o.tmp+o.tad)/1000;
 o.jm=(o.fA+o.vil)/1000+0.25;
 ORG.push(o);return o;
 }
+const ACS=8,ALF=[642,12],forearmLean=ACS/(740-ALF[0]),forearmSlope=0.16+forearmLean;
 function buildCoronal(){
 ORG=[];$N[311]=0;
 const half=[[0,0],[38,5],[65,32],[77,78],[76,122],[70,158],[62,190],[54,212],[51,238],[53,266],
@@ -5175,7 +5178,8 @@ return mkShape(P,band,h,false,[x0-pad,y0-pad])};
 const HUP=[[196,336],[200,356],[206,440],[213,540],[221,598]];
 const hum={};both(s=>{hum[s]=Object.assign(BL('Humerus',leanSt(HUP,[20,15,10.5,10.5,10.5],7,s,true,[20,15,10.5,10.5,19]),3.4,0.25,316,617),{ct:3.4,red:0.25,l0:316,l1:617,E:[]})});
 const fa={};both(s=>{fa[s]={R:Object.assign(BL('Radius',leanSt([[240,622],[256,720],[268,790]],[7,6,8],4,s),2,0,615,798),{ct:2,red:0,l0:615,l1:798,E:[]})}});
-both(s=>{fa[s].U=Object.assign(BL('Ulna',leanSt([[218,618],[234,720],[247,792]],[8,6,5.5],4,s),2,0,610,798),{ct:2,red:0,l0:610,l1:798,E:[]})});
+const ulnaLean=y=>armLean(y)-(13/72-16/102)*aRamp(y-718,38);
+both(s=>{fa[s].U=Object.assign(BL('Ulna',leanSt([[218,618],[234,720],[247,792]],[8,6,5.5],4,s,false,null,ulnaLean),2,0,610,798),{ct:2,red:0,l0:610,l1:798,E:[]})});
 $N[311]-=10;
 const HND={};both(s=>{HND[s]=addHand(s,fa[s].R,fa[s].U)});
 both(s=>addElbow(s,hum[s],fa[s].R,fa[s].U));
@@ -5468,7 +5472,8 @@ for(const J of o.mrg){B[0]=mn(B[0],J.bx[0]);B[1]=mn(B[1],J.bx[1]);B[2]=mx(B[2],J
 o.mrgB=[B[0]*1000-1,B[1]*1000-1,B[2]*1000+1,B[3]*1000+1]}
 return P;
 }
-const HO=[259,799],HRT=-0.087,HCS=Math.cos(HRT),HSN=Math.sin(HRT);
+const HMC=[[21.6,35.4,40,70.4,6.6,4.4,7.1],[10.4,36.2,23.4,96.2,5.8,3.8,6.5],[1.1,36.6,4.9,93.6,6.1,3.9,6.7],[-8.1,36.2,-12.4,87.2,4.9,3.3,6.1],[-15.4,35.2,-26.8,80.8,5.2,3.3,5.9]];
+const HO=[265,799],HRT=Math.atan(forearmSlope)-Math.atan2(HMC[2][2]-HMC[2][0],HMC[2][3]-HMC[2][1]),HCS=Math.cos(HRT),HSN=Math.sin(HRT);
 function hW(s,u,v){return [s*(HO[0]+u*HCS+v*HSN),HO[1]-u*HSN+v*HCS]}
 $N[312]=0;$N[313]=0;
 function hLoc(s,X,Y){const dx=s*X-HO[0],dy=Y-HO[1];$N[312]=dx*HCS-dy*HSN;$N[313]=dx*HSN+dy*HCS}
@@ -5496,14 +5501,13 @@ const skSt=(s,P,R)=>skLine(crSpline(hPts(s,P),false,0.4),R);
 const skSp=(s,P)=>skPoly(crSpline(hPts(s,P),true,0.5));
 function skLong(s,P0,a,L,Rb,Rs,Rh,tuft){const du=sin(a),dv=cos(a),p=t=>[P0[0]+du*t,P0[1]+dv*t],e=L-Rh;
 return skLine(hPts(s,[p(0.8*Rb),p(e)]).flat(),t=>Rs+(Rb-Rs)*sstep(tuft?0.4:0.3,0,t)+(Rh-Rs)*sstep(tuft?0.6:0.68,1,t))}
-const HMC=[[21.6,35.4,40,70.4,6.6,4.4,7.1],[10.4,36.2,23.4,96.2,5.8,3.8,6.5],[1.1,36.6,4.9,93.6,6.1,3.9,6.7],[-8.1,36.2,-12.4,87.2,4.9,3.3,6.1],[-15.4,35.2,-26.8,80.8,5.2,3.3,5.9]];
 const HDG=[[20,[[31,6.4,4.4,5.4],[22,5.4,3.4,4.6]],[1.9,1.4],[5.8,5.4]],
 [6.5,[[40,6,4,4.8],[24,5,3.4,4.1],[17,4.2,2.3,3.4]],[1.9,1.5,1.3],[5,4.9]],
 [1,[[43,6.2,4.1,5],[27,5.1,3.5,4.2],[18,4.3,2.4,3.5]],[1.9,1.5,1.3],[5,4.9]],
 [-5,[[41,5.8,3.9,4.8],[26,4.9,3.3,4],[18,4.1,2.3,3.4]],[1.9,1.5,1.3],[4.9,4.8]],
 [-11.5,[[33,5.2,3.5,4.4],[19,4.4,3,3.6],[16,3.8,2.1,3.1]],[1.8,1.4,1.2],[4.6,4.5]]];
 const HPN=[['Thumb','Index finger','Middle finger','Ring finger','Little finger'],['Proximal phalanx','Middle phalanx','Distal phalanx']];
-const HYT=740,HYS=772,HYP=790,HYW=[750,761];
+const HYT=680,HYS=710,HYP=720,HYW=[692,700];
 function buildHand(s,oR,oU){
 const B={},pt=(u,v)=>hW(s,u,v),dir=a=>[sin(a),cos(a)],at=(P,a,t)=>[P[0]+sin(a)*t,P[1]+cos(a)*t];
 const sk={
@@ -5525,9 +5529,10 @@ const cut=(sh,vc)=>(X,Y)=>{hLoc(s,X,Y);return mx(sdf(sh,X,Y),vc-$N[313])};
 const UC=-14,RC=-22,uHead=skSt(s,[[-13.4,-9],[-13.6,-7.6]],6.3),uSty=skSt(s,[[-19,-9],[-19.6,-1.2],[-19.8,1.6]],t=>mix(2.6,1.3,t)),uS=cut(oU.sh,UC-10);
 const box=(P,e)=>{const q=hPts(s,P);let a=[1e9,1e9,-1e9,-1e9];for(const p of q){a=[mn(a[0],p[0]),mn(a[1],p[1]),mx(a[2],p[0]),mx(a[3],p[1])]}return {bx0:a[0]-e,by0:a[1]-e,bx1:a[2]+e,by1:a[3]+e}};
 B.U=boneOf((X,Y)=>sMin(sMin(uS(X,Y),uHead.f(X,Y),4),uSty.f(X,Y),1.6),box([[-22,UC-10],[-5,UC-10],[-22,3],[-5,3]],2));
-const rEnd=skSp(s,[[-4.4,-37],[-6.6,-22],[-7.8,-10],[-7.6,-1.2],[-3,1.6],[4.2,3.6],[11.4,6.2],[15.6,9.4],[17.6,8],[17.8,2],[15.8,-8],[12.2,-22],[8.2,-37]]);
-const rS=cut(oR.sh,RC-10);
-B.R=boneOf((X,Y)=>{let f=sMin(rS(X,Y),rEnd.f(X,Y),5);f=mx(f,sdf(oR.sh,X,Y)-8*sstep(-33,-22,$N[313]));f=sMax(f,1.7-sdf(B.Sc,X,Y),HKR);f=sMax(f,1.7-sdf(B.Lu,X,Y),HKR);return sMax(f,1.5-sdf(B.U,X,Y),HKR)},box([[-10,RC-10],[22,RC-10],[-10,11],[22,11]],2));
+const rEnd=skSp(s,[[0.5,-39],[-0.9,-27],[-2.8,-19],[-6.6,-10],[-7.6,-1.2],[-3,1.6],[4.2,3.6],[11.4,6.2],[15.6,9.4],[17.6,8],[17.8,2],[16.9,-8],[15.3,-20],[13.7,-30],[12,-39]]);
+B.R=boneOf((X,Y)=>{hLoc(s,X,Y);
+let f=mx(RC-11-$N[313],mix(sdf(oR.sh,X,Y),rEnd.f(X,Y),sstep(RC-11,RC,$N[313])));
+f=sMax(f,1.7-sdf(B.Sc,X,Y),HKR);f=sMax(f,1.7-sdf(B.Lu,X,Y),HKR);return sMax(f,1.5-sdf(B.U,X,Y),HKR)},box([[-10,RC-11],[22,RC-11],[-10,11],[22,11]],2));
 const tSk=skSp(s,[[-7.6,-1.6],[-11,-1.2],[-15,-1.4],[-18.4,-2.2],[-19.2,0.6],[-17.4,3],[-13,3.2],[-9.6,2.6],[-6.4,1.6]]);
 B.T=boneOf((X,Y)=>{let f=tSk.f(X,Y);f=sMax(f,1.0-sdf(B.U,X,Y),HKR);f=sMax(f,1.4-sdf(B.Lu,X,Y),HKR);f=sMax(f,1.4-sdf(B.Tq,X,Y),HKR);return mx(f,-0.3-sdf(B.R,X,Y))},tSk,0.15);
 const mc=HMC.map((m,i)=>{const a=atan2(m[2]-m[0],m[3]-m[1]),L=hyp(m[2]-m[0],m[3]-m[1])+m[6];return {a,L,sk:skLong(s,[m[0],m[1]],a,L,m[4],m[5],m[6]),H:[m[2],m[3]],Rh:m[6]}});
@@ -5539,7 +5544,7 @@ o.sh=boneOf(giveWay(sk0,[[prev.sh,D[2][k]]]),sk0,0.25);o.sk=null;ph.push(o);prev
 return {a,ph,tip:at(ph[ph.length-1].P0,a,ph[ph.length-1].L)}});
 return {B,mc,dg,s,pt}
 }
-const HPALM=[[23.4,-3],[26.4,6],[29.6,17],[33.6,32],[36.6,49],[36.4,66],[34,82],[28,98],[14.5,107],[-4,105.5],[-23.5,99],[-33,92],[-37.5,78],[-38.5,58],[-36.5,38],[-33.8,20],[-31.4,6]];
+const HPALM=[[21.7,-64],[21.6,-46],[22,-30],[22.8,-15],[24.2,-3],[26.4,6],[29.6,17],[33.6,32],[36.6,49],[36.4,66],[34,82],[28,98],[14.5,107],[-4,105.5],[-23.5,99],[-33,92],[-37.5,78],[-38.5,58],[-36.5,38],[-33.8,20],[-31.4,6],[-30.1,-6],[-30,-21],[-30.5,-37],[-31.3,-53],[-32.6,-69]];
 function handOutline(H){
 if(H.out)return H.out;
 if(H.s<0){const o=HG.out;return Object.assign({},o,{sh:mirS(o.sh),s:-1,x0:-o.x1,x1:-o.x0})}
@@ -5643,18 +5648,17 @@ const HMU=[['Thenar muscles',[[19.8,29.7],[25.3,42.3],[32.6,56.3],[39.2,68.5],[4
 ['Interosseous muscles',[[1.8,43],[3,59],[4,82],[-1.6,83],[-10.8,79.5],[-9.6,57],[-8.6,42.5],[-3.4,41.5]],-2,0],
 ['Interosseous muscles',[[-8.6,42.5],[-9.8,57],[-11.4,76],[-17,76.5],[-24.6,72.5],[-21,57],[-16.4,41.5],[-12.4,40]],-12,0],
 ['Hypothenar muscles',[[-16,26.8],[-18.5,44.7],[-23.3,64.2],[-27,81],[-30.7,85.2],[-34.5,78],[-34,62],[-28.6,45.2],[-24.5,31.5],[-20.4,25.8]],-14,1],
-['Pronator quadratus',[[-22,-47],[-18.1,-30],[-14.8,-17],[-6,-15.5],[6,-17],[3.3,-30],[-0.8,-47],[-11,-50]],100,0]];
-const HECU=[[-28.6,-40],[-26.6,-30],[-24.9,-20],[-24.4,-10],[-24,2],[-22.9,16],[-21.7,26],[-20.3,32],[-19.2,35]];
-const ACS=8;
-const ALH=[356,12,548,28,575,20],ALF=[642,12,740,20],ALS=0.088;
+['Pronator quadratus',[[-17,-47],[-15.5,-30],[-14,-17],[-5,-15.5],[7,-17],[6,-30],[5,-47],[-6,-50]],94,0]];
+const HECU=[[-24.8,-40],[-24.4,-30],[-24.1,-20],[-24.2,-10],[-24,2],[-22.9,16],[-21.7,26],[-20.3,32],[-19.2,35]];
+const ALH=[356,12,548,28,575,20],ALS=0.088;
 const ALOH=[495,25],ALOF=[720,20];
 function aRamp(t,w){return t<=-w?0:t>=w?t:(t+w)*(t+w)/(4*w)}
 function aLn(K,y){let f=0;for(let i=0;i<K.length;i+=3)f+=K[i+1]*aRamp(y-K[i],K[i+2]);return f}
-const ALB=(()=>{const a=(ACS-ALS*(ALH[4]-ALH[2]))/(ALH[4]-ALH[0]),k=ACS/(ALF[2]-ALF[0]);
-return [ALH[0],-a,ALH[1],ALH[2],-ALS,ALH[3],ALH[4],a+ALS,ALH[5],ALF[0],k,ALF[1],ALF[2],-k,ALF[3]]})();
+const ALB=(()=>{const a=(ACS-ALS*(ALH[4]-ALH[2]))/(ALH[4]-ALH[0]);
+return [ALH[0],-a,ALH[1],ALH[2],-ALS,ALH[3],ALH[4],a+ALS,ALH[5],ALF[0],forearmLean,ALF[1]]})();
 const ALO=(()=>{const a=ACS/(ALH[4]-ALOH[0]),k=ACS/(ALOF[0]-ALF[0]);
 return [ALOH[0],-a,ALOH[1],ALH[4],a,ALH[5],ALF[0],k,ALF[1],ALOF[0],-k,ALOF[1]]})();
-function armLean(y){return y<=ALH[0]-ALH[1]||y>=ALF[2]+ALF[3]?0:aLn(ALB,y)}
+function armLean(y){return y<=ALH[0]-ALH[1]?0:aLn(ALB,y)}
 const ALY0=ALOH[0]-ALOH[1],ALY1=ALOF[0]+ALOF[1];
 function armLeanO(y){return y<=ALY0||y>=ALY1?0:aLn(ALO,y)}
 const ALT=new Float32Array(ALY1-ALY0+2);for(let i=0;i<ALT.length;i++)ALT[i]=armLeanO(ALY0+i);
@@ -7040,7 +7044,7 @@ return API;}
 'use strict';
 const cv=document.getElementById('view'),ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
-const SLS=[{x0:-330,y0:-300,x1:330,y1:1790},{x0:-245,y0:-200,x1:235,y1:1040},{x0:-7,y0:-34,x1:95,y1:86}];   // glass slide per section plane, mm
+const SLS=[{x0:-370,y0:-300,x1:370,y1:1790},{x0:-245,y0:-200,x1:235,y1:1040},{x0:-7,y0:-34,x1:95,y1:86}];   // glass slide per section plane, mm
 const PLN=['CORONAL','SAGITTAL','TRANSVERSE'],PLSUB=['HUMAN · WHOLE MOUNT','HUMAN · HEAD AND TRUNK','BRAINSTEM AND CORD'],PLT=['Coronal section','Sagittal section','Transverse · Brainstem and Cord'];
 const TILE=256,P0=4096,LMAX=15;                      // level 0 is 4.096 mm per pixel
 const SMIN=0.11;                                     // finest view, um per CSS pixel
@@ -7217,7 +7221,7 @@ function draw(){
   hud();whereSoon();
 }
 let missing=0;
-function labelScale(){return (SL.x1-SL.x0)/660}
+function labelScale(){return Math.min(1,(SL.x1-SL.x0)/660)}
 // ---------- level markers ----------
 // On the sagittal section a line marks each level that the transverse slide shows; on the transverse slide each section carries its name.
 // Each is a link to the other. L hides or shows them; during auto-play the lines show only at their own stop.
@@ -7499,10 +7503,10 @@ const STOPS=[
  {t:'Supraspinatus insertion',s:'Parallel bundles of tendon pass through fibrocartilage and calcified fibrocartilage into the greater tubercle of the humerus',x:205,y:333.4,w:1490},
  {t:'Elbow',s:'The ends of the humerus (trochlea, capitulum and both epicondyles), the ulna under the trochlea and the head of the radius under the capitulum, held against the ulna by the annular ligament; the collateral ligaments at each side',x:221,y:610,w:60000},
  {t:'Common extensor origin',s:'The tendon of the extensor muscles where it arises from the lateral epicondyle: a fibrocartilaginous enthesis, the tendon running into bone through uncalcified and then calcified fibrocartilage',x:239.4,y:598.4,w:3000},
- {t:'Hand',s:'Cut in the plane of the palm: the carpal bones, metacarpals and phalanges, the small joints between them, and the muscles of the thumb, the little finger and the spaces between the metacarpals',x:262,y:870,w:150000},
- {t:'Wrist',s:'The ends of the radius and ulna, the triangular fibrocartilage, the two rows of carpal bones, and the joints between them, with fat pads where three bones meet',x:256,y:803,w:50000},
- {t:'Triangular fibrocartilage',s:'A disc of fibrocartilage across the head of the ulna, running on from the cartilage of the radius; the lunate and triquetrum rest on it',x:249,y:797,w:8000},
- {t:'Finger joint',s:'An interphalangeal joint: cartilage on the head of one phalanx and the base of the next, the joint space between, and at each side the collateral ligament',x:275.3,y:946,w:16000},
+ {t:'Hand',s:'Cut in the plane of the palm: the carpal bones, metacarpals and phalanges, the small joints between them, and the muscles of the thumb, the little finger and the spaces between the metacarpals',x:291,y:889,w:150000,h:218000},
+ {t:'Wrist',s:'The ends of the radius and ulna, the triangular fibrocartilage, the two rows of carpal bones, and the joints between them, with fat pads where three bones meet',x:264,y:809,w:63000},
+ {t:'Triangular fibrocartilage',s:'A disc of fibrocartilage across the head of the ulna, running on from the cartilage of the radius; the lunate and triquetrum rest on it',x:252,y:801,w:15000},
+ {t:'Finger joint',s:'An interphalangeal joint: cartilage on the head of one phalanx and the base of the next, the joint space between, and at each side the collateral ligament',x:318.2,y:937,w:16000},
  {t:'Foot and ankle',s:'This coronal cut passes through the heel. The talus sits between the tibia and fibula, above the calcaneus. The forefoot and toes lie in front of the cut',x:93,y:1693,w:161000},
  {t:'Ankle mortise',s:'The tibia forms the roof and the medial malleolus. The fibula reaches further down on the lateral side. Follow the cartilage round the dome of the talus',x:92,y:1665,w:73000},
  {t:'Subtalar joint',s:'The gently convex posterior facet of the calcaneus fits the hollow beneath the talus. A narrow cleft separates the two layers of hyaline cartilage',x:96,y:1691.7,w:5200},
@@ -7620,12 +7624,18 @@ function showTitle(i){const st=STOPS[i],k=titleEl.children;
   titleEl.classList.add('on');clearTimeout(titleT2);titleT2=setTimeout(()=>titleEl.classList.remove('on'),3400)}
 // The stop after the current one: where it is, and sixteen views along the flight to it. Its tiles are computed while the current stop is on view.
 let goN=0,atStop=false,nextUp=null;
+// A tall subject such as the hand needs room from wrist to fingertips. Keep it centred and clear of the side panel
+// and the two rows of controls at the bottom, using the same field for prefetch and for the flight itself.
+function stopScale(st){
+  if(!st.h)return st.w/Math.min(W,H*1.25);
+  const side=small()?0:$('side').getBoundingClientRect().right;
+  return Math.max(st.w/(W-2*side),st.h/Math.max(H-200,H/2))}
 function planNext(){
   nextUp=null;if(cur<0)return;
   const k=cur,st=STOPS[(cur+1)%STOPS.length],pl=st.pl|0;
   if(st.find&&st.fx===undefined){locate(st).then(()=>{if(cur===k&&atStop)planNext()});return}
   const sl=SLS[pl],from=pl!==plane?homeView(sl):[view.x,view.y,view.s];        // changing section starts from that section's overview
-  const to=st.home?homeView(sl):[(st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,Math.max(SMIN,st.w/Math.min(W,H*1.25))];
+  const to=st.home?homeView(sl):[(st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,Math.max(SMIN,stopScale(st))];
   const p=flightPlan([from[0],from[1],from[2]*W],[to[0],to[1],to[2]*W]),views=[];
   for(let i=0;i<16;i++){const v=p.fn(ease((i+0.5)/16));views.push({x:v[0],y:v[1],s:v[2]/W})}
   nextUp={sex:st.sex!==undefined?st.sex:sex,pl,dest:{x:to[0],y:to[1],s:to[2]},views};dirty=true;
@@ -7639,7 +7649,7 @@ function go(i,done,auto){
   hideTitle();
   const arrived=()=>{atStop=true;warmPlane(STOPS[(k+1)%STOPS.length].pl|0);planNext();if(done)done()};   // while this stop is on view, get the next one ready
   const fly=()=>{if(g!==goN)return;                                                             // something else has happened meanwhile
-    if(st.home)home(arrived);else flyTo((st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,st.w/Math.min(W,H*1.25),arrived);
+    if(st.home)home(arrived);else flyTo((st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,stopScale(st),arrived);
     if(auto)titleT=setTimeout(()=>{if(playing&&cur===k)showTitle(k)},Math.max(0,(flight?flight.ms:0)-900))}  // during auto-play the title fades in as the flight settles
   if(st.find&&st.fx===undefined)locate(st).then(fly);else fly();
 }
