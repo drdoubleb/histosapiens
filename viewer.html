@@ -89,6 +89,12 @@ body.bare #side{display:none} body.bare #hide{display:block}
   #stops button{padding:9px 8px}
   #hide{left:8px;top:8px}
 }
+@media (max-height:600px){
+  #side p,#side footer{display:none}
+  #side{bottom:8px;max-height:none}
+  #side header{padding:10px 12px}
+  .sw{margin-top:5px}
+}
 </style>
 <aside id="side" class="panel">
   <header>
@@ -98,6 +104,7 @@ body.bare #side{display:none} body.bare #hide{display:block}
     <button id="close" title="Hide the panel (H)" aria-label="Hide the panel">×</button>
     <div id="plsw" class="sw" role="group" aria-label="Section plane"><button data-pl="0" aria-pressed="true" title="Coronal section (V)">Coronal</button><button data-pl="1" aria-pressed="false" title="Midsagittal section (V)">Sagittal</button><button data-pl="2" aria-pressed="false" title="Transverse · Brainstem and Cord (V)">Transverse</button></div>
     <div id="sexsw" class="sw" role="group" aria-label="Reproductive anatomy"><span>Anatomy</span><button data-sex="0" aria-pressed="true" title="Female anatomy (S)">Female</button><button data-sex="1" aria-pressed="false" title="Male anatomy (S)">Male</button></div>
+    <div id="stylesw" class="sw" role="group" aria-label="Histology style"><span>Histology</span><button data-style="0" aria-pressed="true" title="Original H&amp;E (R)">Classic</button><button data-style="1" aria-pressed="false" title="More detail at microscopic zoom (R)">Realistic</button></div>
   </header>
   <div id="tourhead"><span>Tour</span><button id="play" aria-pressed="false" title="Fly through every stop (P)">Auto-play</button></div>
   <ol id="stops"></ol>
@@ -184,7 +191,8 @@ const small=()=>innerWidth<=760,bare=()=>document.body.classList.contains('bare'
 let SL=SLS[0],plane=0,sex=0;                         // sex: 0 female, 1 male
 let dpr=1,W=0,H=0;
 const view={x:0,y:(SL.y0+SL.y1)*500,s:2400};        // centre (um), um per CSS pixel
-let eng=null;
+let eng=null,realistic=false;
+try{realistic=localStorage.getItem('histosapiens.realistic')==='1'}catch(e){}
 if(small())document.body.classList.add('bare');
 
 // ---------- tiles ----------
@@ -192,7 +200,8 @@ if(small())document.body.classList.add('bare');
 // levels (always on hand as a last resort, and not counted) and never one the current plan asks for or the current picture is drawn from.
 const cache=new Map(),inflight=new Set();let computed=0,MAXT=420,nPin=0,keep=new Set();
 const pinned=k=>k.charCodeAt(1)===47&&k.charCodeAt(0)<51;   // levels 0 to 2
-function tkey(L,tx,ty,sx=sex,pl=plane){return L+'/'+tx+'/'+ty+'/'+sx+'/'+pl}
+// The stain changes below 16 um per pixel. Share all coarser tiles, including the pinned overviews.
+function tkey(L,tx,ty,sx=sex,pl=plane,style=realistic){return L+'/'+tx+'/'+ty+'/'+sx+'/'+pl+(style&&L>8?'/r':'')}
 function put(key,bmp){inflight.delete(key);if(pinned(key)&&!cache.has(key))nPin++;cache.set(key,bmp);computed+=TILE*TILE;
   if(cache.size-nPin>MAXT)for(const [k,v] of cache){if(pinned(k)||keep.has(k))continue;cache.delete(k);if(v.close)v.close();if(cache.size-nPin<=MAXT-40)break}
   dirty=true}
@@ -201,7 +210,7 @@ function touch(key){const v=cache.get(key);if(v){cache.delete(key);cache.set(key
 // Workers do all the computing: tiles, and the questions the page asks (what is under the pointer, where a tour stop's subject is, the overview
 // picture). The page's own thread never builds the anatomy, so it never stalls; it only falls back to doing so where workers cannot be started.
 const workers=[],pins=[];let wanted=[],askN=0;const asks=new Map();
-function tileJob(key){const p=key.split('/'),L=+p[0],px=P0/Math.pow(2,L);return {key,x0:+p[1]*TILE*px,y0:+p[2]*TILE*px,px,n:TILE,sex:+p[3],plane:+p[4]}}
+function tileJob(key){const p=key.split('/'),L=+p[0],px=P0/Math.pow(2,L);return {key,x0:+p[1]*TILE*px,y0:+p[2]*TILE*px,px,n:TILE,sex:+p[3],plane:+p[4],realistic:p[5]==='r'}}
 function onTile(key,buf){   // the tile stays marked as in progress until its bitmap is in the cache, or a redraw in between would ask for it again
   const img=new ImageData(new Uint8ClampedArray(buf),TILE,TILE);
   if(window.createImageBitmap)createImageBitmap(img).then(b=>put(key,b),()=>fallbackPut(key,img));else fallbackPut(key,img);
@@ -219,7 +228,7 @@ function locateIn(E,st){
   return [st.x,st.y];
 }
 function answerQ(E,j){
-  E.setPlane(j.plane);E.setSex(j.sex);
+  E.setPlane(j.plane);E.setSex(j.sex);E.setRealistic(j.realistic);
   if(j.find)return {id:j.id,loc:locateIn(E,j)};
   if(j.w){const n=64,t=new Uint8ClampedArray(n*n*4),o=new Uint8ClampedArray(j.w*j.h*4);                // a small picture of a rectangle
     for(let ty=0;ty<j.h;ty+=n)for(let tx=0;tx<j.w;tx+=n){E.renderTile(j.x0+tx*j.px,j.y0+ty*j.px,j.px,n,t);
@@ -230,7 +239,7 @@ function answerQ(E,j){
 function workerMain(E){
   self.onmessage=function(e){const j=e.data;
     if(j.warm!==undefined){E.setPlane(j.warm);E.identify(0,0,1e5)}                 // build a section plane ahead of need
-    else if(j.key!==undefined){E.setPlane(j.plane);E.setSex(j.sex);const o=new Uint8ClampedArray(j.n*j.n*4);E.renderTile(j.x0,j.y0,j.px,j.n,o);self.postMessage({key:j.key,buf:o.buffer},[o.buffer])}
+    else if(j.key!==undefined){E.setPlane(j.plane);E.setSex(j.sex);E.setRealistic(j.realistic);const o=new Uint8ClampedArray(j.n*j.n*4);E.renderTile(j.x0,j.y0,j.px,j.n,o);self.postMessage({key:j.key,buf:o.buffer},[o.buffer])}
     else{const r=answerQ(E,j);self.postMessage(r,r.buf?[r.buf]:[])}};
 }
 function startWorkers(){
@@ -262,7 +271,7 @@ function pump(){
   }else if(!slowTimer){ // no workers: render on the main thread, one tile per tick
     needEngine();
     slowTimer=setTimeout(()=>{slowTimer=0;let key;while(wanted.length){const k=wanted.shift();if(!cache.has(k)){key=k;break}}
-      if(key){const j=tileJob(key),o=new Uint8ClampedArray(TILE*TILE*4);eng.setPlane(j.plane);eng.setSex(j.sex);eng.renderTile(j.x0,j.y0,j.px,TILE,o);onTile(key,o.buffer)}pump()},0)}
+      if(key){const j=tileJob(key),o=new Uint8ClampedArray(TILE*TILE*4);eng.setPlane(j.plane);eng.setSex(j.sex);eng.setRealistic(j.realistic);eng.renderTile(j.x0,j.y0,j.px,TILE,o);onTile(key,o.buffer)}pump()},0)}
 }
 function setPins(){pins.length=0;for(let L=0;L<=2;L++){const tw=TILE*P0/Math.pow(2,L);for(let ty=Math.floor(SL.y0*1000/tw);ty*tw<SL.y1*1000;ty++)for(let tx=Math.floor(SL.x0*1000/tw);tx*tw<SL.x1*1000;tx++)pins.push(tkey(L,tx,ty))}}
 
@@ -302,6 +311,8 @@ function draw(){
     const tx=t[2],ty=t[3],dx0=Math.round(tx*ts+ox),dy0=Math.round(ty*ts+oy),dx1=Math.round((tx+1)*ts+ox),dy1=Math.round((ty+1)*ts+oy);
     const bmp=touch(t[0]);
     if(bmp){ctx.drawImage(bmp,dx0,dy0,dx1-dx0,dy1-dy0);continue}
+    // Keep the previous stain in place during a switch. This tile remains missing in the new style's queue.
+    if(L>8){const prev=use(tkey(L,tx,ty,sex,plane,!realistic));if(prev){ctx.drawImage(prev,dx0,dy0,dx1-dx0,dy1-dy0);continue}}
     // not computed yet: the nearest coarser tile goes underneath...
     let near=99;
     for(let a=1;a<=L;a++){const f=Math.pow(2,a),ax=Math.floor(tx/f),ay=Math.floor(ty/f),anc=use(tkey(L-a,ax,ay));
@@ -448,7 +459,7 @@ function setMode(nsex,npl){
   setPins();
   document.querySelectorAll('#sexsw button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sex===sex?'true':'false'));
   document.querySelectorAll('#plsw button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.pl===plane?'true':'false'));
-  document.getElementById('sexsw').style.visibility=plane===2?'hidden':'';   // the transverse sections are the same in both
+  document.getElementById('sexsw').style.display=plane===2?'none':'';   // the transverse sections are the same in both
   if(planeChanged){flight=null;dest=null;const h=homeView();view.x=h[0];view.y=h[1];view.s=h[2];total()}
   buildMini();where();
   dirty=true;
@@ -498,7 +509,7 @@ function where(){whereT=0;
   if(x<SL.x0*1000||x>SL.x1*1000||y<SL.y0*1000||y>SL.y1*1000)show('crumb','Stage');
   else if(y<(SL.y0+250*labelScale())*1000)show('crumb','Slide label');
   else if(!whereBusy){whereBusy=true;
-    ask({x,y,px:Math.max(view.s,0.2),sex,plane}).then(r=>{whereBusy=false;
+    ask({x,y,px:realistic?P0/Math.pow(2,levelFor(view.s/dpr,0)):Math.max(view.s,0.2),sex,plane,realistic}).then(r=>{whereBusy=false;
       if(g!==whereN){where();return}                 // the pointer or the view has moved on since: ask again
       const html=r.organ==='Glass'?'Glass':r.organ.replace(' · ','<i>›</i>')+(r.part&&r.part!==r.organ?'<i>›</i><em>'+r.part+'</em>':'');
       if(shown.crumb!==html){shown.crumb=html;$('crumb').innerHTML=html}})}
@@ -786,10 +797,20 @@ $('play').addEventListener('click',()=>{$('play').blur();if(small())document.bod
 $('hide').addEventListener('click',togglePanel);$('close').addEventListener('click',togglePanel);
 $('prev').addEventListener('click',()=>{$('prev').blur();setPlay(false);go(cur-1)});
 $('next').addEventListener('click',()=>{$('next').blur();setPlay(false);go(cur+1)});
+const styleButtons=document.querySelectorAll('#stylesw button');
+function markStyle(){for(const b of styleButtons)b.setAttribute('aria-pressed',+b.dataset.style===+realistic?'true':'false')}
+function setStyle(v){
+  if(v===realistic)return;
+  realistic=v;markStyle();dirty=true;where();
+  try{localStorage.setItem('histosapiens.realistic',v?'1':'0')}catch(e){}
+}
+markStyle();
+for(const b of styleButtons)b.addEventListener('click',()=>{b.blur();setStyle(b.dataset.style==='1')});
 document.querySelectorAll('#sexsw button').forEach(b=>b.addEventListener('click',()=>{b.blur();stopFlight();setMode(+b.dataset.sex,plane)}));
 document.querySelectorAll('#plsw button').forEach(b=>b.addEventListener('click',()=>{b.blur();stopFlight();setMode(sex,+b.dataset.pl)}));
 addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
+  if(k===' '&&e.target.closest?.('#stylesw'))return;
   if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();setPlay(false);go(cur+1)}
   else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();setPlay(false);go(cur-1)}
   else if(k==='0'||k==='Home'){stopFlight();home()}
@@ -798,6 +819,7 @@ addEventListener('keydown',e=>{
   else if(k==='p'||k==='P')setPlay(!playing)
   else if(k==='s'||k==='S'){if(plane<2){stopFlight();setMode(1-sex,plane)}}
   else if(k==='v'||k==='V'){stopFlight();setMode(sex,(plane+1)%3)}
+  else if(k==='r'||k==='R'){if(!e.repeat)setStyle(!realistic)}
   else if(k==='h'||k==='H')togglePanel()
   else if(k==='l'||k==='L'){lvOn=!lvOn;dirty=true}
   else if(k==='f'||k==='F'){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}catch(err){}}

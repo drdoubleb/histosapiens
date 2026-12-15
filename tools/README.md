@@ -8,6 +8,7 @@ Common settings, as environment variables:
 
 | Variable | Meaning |
 | --- | --- |
+| `STYLE` | `realistic` enables Realistic histology in the working engine, `build.js --check` and the worker fallback test. The reference stays in Classic for comparisons. The default is Classic. |
 | `PLANE` | 0 coronal (default), 1 sagittal, 2 the slide of transverse sections. For tools that do not take the plane as an argument. |
 | `SEX` | 0 female (default), 1 male. |
 | `BUILD` | Directory of the build under test. Default `build/`. `BUILD=build/ref/build` runs any tool on the reference build. |

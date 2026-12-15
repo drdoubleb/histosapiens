@@ -10,7 +10,9 @@ const REF=process.env.REF?path.resolve(process.env.REF):path.join(ROOT,'build','
 // A fresh engine from a build directory. Each call gives an independent engine, so two builds (or two sexes) can be held side by side.
 function engine(dir,plane,sex){const f=path.resolve(dir||BUILD,'engine.js');
   if(!fs.existsSync(f)){console.error('no engine at '+f+(dir===REF?' : run `node tools/ref.js` first':' : run `node build.js` first'));process.exit(2)}
-  const E=require(f)();E.setSex(sex|0);E.setPlane(plane|0);return E}
+  const E=require(f)();
+  if(process.env.STYLE==='realistic'&&dir!==REF&&E.setRealistic)E.setRealistic(true);
+  E.setSex(sex|0);E.setPlane(plane|0);return E}
 const hasRef=()=>fs.existsSync(path.join(REF,'engine.js'));
 
 // Extent of each section plane in mm: [x0,y0,x1,y1]. 0 coronal, 1 sagittal, 2 the slide of transverse sections.

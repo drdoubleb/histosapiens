@@ -60,6 +60,7 @@ function sample(x,y,px){
   if(dB>=e){cR=GL_R;cG=GL_G;cB=GL_B;return}
   tissueAt(x,y,px,dB<0?dB:0,app,P);
   if(oH<0)oH=0;if(oE<0)oE=0;
+  if(secDetail)sectionStain(x,y);
   cR=250*exp(-(0.65*oH+0.045*oE+0.06*oR+oK+0.10*oY));
   cG=248*exp(-(0.70*oH+0.85*oE+0.82*oR+oK+0.35*oY));
   cB=250*exp(-(0.29*oH+0.47*oE+0.70*oR+oK+0.85*oY));
@@ -80,6 +81,7 @@ function sampleS(x,y,px){
   if(dB>=e){cR=GL_R;cG=GL_G;cB=GL_B;return}
   tissueAt(x,y,px,dB<0?dB:0,app,P);
   if(oH<0)oH=0;if(oE<0)oE=0;
+  if(secDetail)sectionStain(x,y);
   cR=250*exp(-(0.65*oH+0.045*oE+0.06*oR+oK+0.10*oY));
   cG=248*exp(-(0.70*oH+0.85*oE+0.82*oR+oK+0.35*oY));
   cB=250*exp(-(0.29*oH+0.47*oE+0.70*oR+oK+0.85*oY));
@@ -87,6 +89,7 @@ function sampleS(x,y,px){
 }
 // render a square tile: world origin (um), pixel size (um), n pixels per side, RGBA out
 function renderTile(x0,y0,px,n,out){
+  sectionLevel(px);
   { // a tile that lies wholly off the tissue is plain glass: no need to visit its pixels
     const P=plane(),cx=(x0+n*px*0.5)/1000,cy=(y0+n*px*0.5)/1000,rad=n*px*0.7072/1000+P.body.h;let far=sdf(P.body,cx,cy)>rad;
     for(let i=0;far&&i<P.apps.length;i++){const a=P.apps[i];if(a.sex!==undefined&&a.sex!==gSex)continue;if(sdf(a.sh,cx,cy)<=rad+a.sh.h)far=false}
@@ -102,8 +105,8 @@ function renderTile(x0,y0,px,n,out){
       out[k]=r/(ss*ss);out[k+1]=g/(ss*ss);out[k+2]=b/(ss*ss)}
     out[k+3]=255;k+=4}
 }
-function identify(x,y,px){cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1,px);(plane().tsub?sampleS:sample)(x,y,px);return {organ:gOrg,part:gLab,rgb:[cR,cG,cB]}}
-const API={renderTile,identify,
+function identify(x,y,px){sectionLevel(px);cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1,px);(plane().tsub?sampleS:sample)(x,y,px);return {organ:gOrg,part:gLab,rgb:[cR,cG,cB]}}
+const API={renderTile,identify,setRealistic,
   setSex:function(v){gSex=v?1:0},
   setPlane:function(v){gPl=v===1?1:v===2?2:0},
   planes:['Coronal','Sagittal','Transverse']};

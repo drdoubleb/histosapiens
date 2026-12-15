@@ -6,7 +6,9 @@ const {browser,PAGE}=require('./lib.js');
   if(mode==='throw')await cx.addInitScript(()=>{window.Worker=function(){throw new Error('workers blocked')}});
   if(mode==='dead')await cx.addInitScript(()=>{const W=window.Worker;window.Worker=function(){return new W('data:text/javascript,throw new Error("boom")')}});
   const pg=await cx.newPage(),errs=[];pg.on('pageerror',e=>errs.push(e.message));
-  await pg.goto(PAGE);await pg.waitForTimeout(9000);
+  await pg.goto(PAGE);
+  if(process.env.STYLE==='realistic')await pg.click('#stylesw [data-style="1"]');
+  await pg.waitForTimeout(9000);
   const m0=await pg.evaluate(()=>histo.pending());
   console.log(mode,'| workers',await pg.evaluate(()=>histo.workers()),'| tiles',await pg.evaluate(()=>histo.tiles()),'| place',await pg.textContent('#crumb'),'| missing',m0);
   await pg.evaluate(()=>document.querySelectorAll('#stops button')[4].click());await pg.waitForTimeout(16000);   // the fifth stop searches for a structure by name
