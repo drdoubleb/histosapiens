@@ -90,6 +90,7 @@ function buildCoronal(){
   const both=f=>{f(1);f(-1)};
   const V=(n,pts,R,w,art,ex,fine)=>NEW(add(n,ST(pts,R,4,true,fine),w/1000,vessel,Object.assign({w,art},ex||{})));   // a vessel added in a later pass (fine: round ends of as many pieces as the width needs; see strokeP)
   const sgn=(pts,s)=>s<0?flipX(pts):pts;
+  const cs=(name,pts,R,w,art)=>({name,sh:mkShape(strokeP(pts,R),2.6,0.25),w,art});   // an individual course for a branching vessel
   // A vessel that divides, drawn as one: V, the outlines of its trunk (which gives the name and the wall) and of its branches; k, the fillet in
   // each angle of the fork, mm; hf, the grid of the one outline they make; at, a place on it that something in front hides, where its pattern
   // may start again unseen; tr, how the wall eases from the trunk's to the branches' (o.tr in the vessel); nameAt, the name of each part.
@@ -162,18 +163,39 @@ function buildCoronal(){
   const aoT=add('Aorta',ST([[32,448],[19,436],[8,414],[3,382],[9,356],[22,349],[32,360],[33,378]],[8.5,9.5,11,11.5,11.5,11.5,11.5,11],4,true),1.8,vessel,{w:1800,art:true});
   const svc=V('Superior vena cava',[[-19.5,318],[-19.5,360],[-20,395],[-21,416]],6.2,600,false);
   const rpa=V('Right pulmonary artery',[[18,397],[2,398],[-14,399],[-28,400],[-37,402],[-47,406]],[6.5,6,5.5,5.5,5,4.5],800,true);
-  const lpv=V('Pulmonary vein',[[72,413],[60,417],[47,422]],[3.5,4,4.5],400,false);
+  const vein=(n,pts,R,w,h=0.35)=>NEW(add(n,mkShape(strokeP(pts,R,0,true),2.6,h,true),w/1000,vessel,{w,art:false}));
   const cLV=add('Left ventricle',EL(46,478,20,37,-0.4,2,true),0.31,chamber,{pk:true}),cRV=add('Right ventricle',EL(-14,484,16,31,0.15,2,true),0.31,chamber,{pk:true});   // (pk: Purkinje fibres under the endocardium)
   const cRA=add('Right atrium',EL(-22,426,12,15,0,2),0.05,chamber),cLA=add('Left atrium',EL(39.5,423,11.5,10,0,2),0.05,chamber);
   const avR=NEW(add('Right ventricle',ST([[-21,437],[-16.5,456]],6,2),0.05,chamber)),avL=NEW(add('Left ventricle',ST([[43,431],[44,452]],5.5,2),0.05,chamber));   // the atrioventricular orifices
   avR.join=[cRA.sh,cRV.sh];avL.join=[cLA.sh,cLV.sh];cRA.join=[avR.sh];cRV.join=[avR.sh];cLA.join=[avL.sh];cLV.join=[avL.sh];
-  pt.join=[cRV.sh,rpa.sh,avR.sh];rpa.join=[pt.sh];aoT.join=[cLV.sh,avL.sh];svc.join=[cRA.sh];lpv.join=[cLA.sh];
+  pt.join=[cRV.sh,rpa.sh,avR.sh];rpa.join=[pt.sh];aoT.join=[cLV.sh,avL.sh];svc.join=[cRA.sh];
   // The coronary vessels, cut across where they run round the heart in the grooves between atria and ventricles, in fat: on the right the right
   // coronary artery with the small cardiac vein, on the left the circumflex artery with the great cardiac vein.
   NEW(add('Right coronary artery',EL(-34.66,446.56,1.55,1.4,0.3,2,true),0.38,vessel,{w:380,art:true,xs:true}));NEW(add('Small cardiac vein',EL(-35.93,449.96,0.85,1,0.2,2,true),0.15,vessel,{w:150,art:false,xs:true}));
   NEW(add('Circumflex artery',EL(69.3,441,1.45,1.6,-0.3,2,true),0.38,vessel,{w:380,art:true,xs:true}));NEW(add('Great cardiac vein',EL(71.05,444.85,1.5,1.75,0.4,2,true),0.18,vessel,{w:180,art:false,xs:true}));
+  // The cava passes through the diaphragm and opens low in the right atrium. Between them the right
+  // ventricle and its muscle cover it in this projection. Its abdominal continuation runs behind the liver.
+  const ivt=cs('Inferior vena cava',[[-29.4,432.8],[-30.35,440],[-29.8,446],[-26,458],[-22,475],[-19,499],[-16,525],[-15,548],[-15,562]],radS([2.55,2.6,3.3,4.8,6.6,7.7,8.9,9.4,9.8,9.8]),600,false);
+  // The three hepatic veins meet the cava just below the diaphragm, above the portal vessels. The middle
+  // approaches from in front. Trace all four as one outline, starting behind the ventricle. The oblique
+  // line between right and middle gives each its name as the two run down into the right lobe.
+  const rhv=cs('Right hepatic vein',[[-96,597],[-77,586],[-56,579],[-36,571],[-22,563],[-16,560]],radS([1.45,2.15,2.8,3.55,4.3,4.6]),400,false);
+  const mhv=cs('Middle hepatic vein',[[-40,600],[-29,590],[-22,580],[-17,570],[-15,562]],radS([1.3,2,2.9,3.6,4.2]),400,false);
+  const lhv=cs('Left hepatic vein',[[14,584],[9,575],[1,568],[-7,563],[-15,561]],radS([1.25,2,2.7,3.5,4]),400,false);
+  const cava=tree([ivt,rhv,mhv,lhv],1.6,0.37,[-28,470],[-15,559,12.4,3000,400,0,1],
+    (X,Y)=>Y<559?'Inferior vena cava':X<-25.2-mx(0,Y-571)*1.35?'Right hepatic vein':X>-4.8?'Left hepatic vein':Y>571.4?'Middle hepatic vein':'Inferior vena cava');
+  cava.under=[{sh:SP([[-37,446],[-29,443.8],[-15,443.3],[2,467],[2,517],[-6,530],[-22,525],[-31,514],[-36,485]],1),ext:0}];
+  cRA.join.push(cava.sh);cava.join=[cRA.sh];
+  // Upper and lower pulmonary veins from each hilum, opening separately on the back of the left atrium.
+  // Both right veins pass behind the great arteries. The upper crosses behind the superior vena cava and
+  // the lower behind the right atrium, with a rim of the atrial wall left in front of it.
+  NEW(add('Heart',cRA.sh,1.8,myocardium));
+  const rs=vein('Right superior pulmonary vein',[[-56,418],[-44,415],[-30,411.2],[-18,409.7],[-6,409.8],[15,412],[35,417]],radS([3,3.2,3,2.9,3,3.2,3.3]),400);
+  const ri=vein('Right inferior pulmonary vein',[[-56,433],[-43,428.5],[-30,423.9],[-15,421.7],[3,421],[18,422.1],[35,425.7]],radS([2.9,3,3.1,3.2]),400);
+  const ls=vein('Left superior pulmonary vein',[[72,411],[60,413.2],[46,415.7]],radS([3.3,3.4,3.45]),400);
+  const li=vein('Left inferior pulmonary vein',[[78,431],[63,427.8],[46,424.6]],radS([2.9,3.1,3.1]),400);
+  for(const v of [rs,ri,ls,li]){v.join=[cLA.sh];cLA.join.push(v.sh)}
   add('Heart',SP([[-6,392],[18,388],[42,398],[62,420],[77,455],[84,492],[80,520],[63,533],[30,537],[-5,534],[-29,521],[-39,492],[-38,452],[-30,416]],4),0,heart,{grv:[[-37.6,447.75,4800,5],[72.5,441.9,4800,5.5]]});
-  V('Pulmonary vein',[[-52,424],[-42,425],[-30,427]],[3.5,4,4.5],400,false);   // the right pulmonary veins reach the left atrium behind the right atrium
   // hilar lymph nodes, with carbon in their sinuses
   const hilar=(x,y,px,d,o)=>{lymphNode(x,y,px,d,o);const md=gLab==='Medullary sinus'||gLab==='Medullary cord';if(md||gLab==='Paracortex'){
     const k=sstep(md?0.47:0.6,md?0.58:0.69,0.6*vnoise((x+30*sin(y/140))/90,(y+30*sin(x/155+1))/90,621)+0.4*vnoise((x+y)/127,(x-y)/127,623));if(k>0)oK+=k*2.4*sstep(0.42,0.62,vnoise(x/3.4,y/3.4,622))}};   // (the patches of carbon are bent out of the squareness of the noise they are cut from)
@@ -366,7 +388,6 @@ function buildCoronal(){
   // Ducts lie in front of arteries, arteries in front of the portal vein, and all of them in front of the inferior vena cava: each simply
   // passes behind what lies in front of it (their order in the list).
   const haN=(X,Y)=>X>3?'Coeliac trunk':Y>683?'Common hepatic artery':'Hepatic artery proper';
-  const cs=(name,pts,R,w,art)=>({name,sh:mkShape(strokeP(pts,R),2.6,0.25),w,art});   // (a course: an outline that is not itself drawn, measured only as far as the liver's sheath needs)
   const haP=cs('Hepatic artery',[[8,690],[1,688.5],[-6,687],[-11,684],[-14.6,676],[-16.7,665],[-18.6,653],[-20,642],[-20.9,633],[-21,627]],[3,2.1,2,1.9,1.85,1.8,1.75,1.7,1.65,1.6],550,true),
     haR=cs('Right hepatic artery',[[-21,627],[-25.5,622.6],[-31,619],[-37,615.6],[-44,612.2],[-52,609.8]],[1.5,1.45,1.4,1.35,1.25,1.1],450,true),
     haL=cs('Left hepatic artery',[[-21,627],[-17,622.2],[-12,617.3],[-6,612.7],[0.5,609]],[1.45,1.4,1.35,1.25,1],450,true);
@@ -406,7 +427,19 @@ function buildCoronal(){
   const iaL=V('Iliac artery',[[9,794],[27,821],[45,848],[55,876],[58,903],[57,960],[57,1040],[58,1108]],[5.8,5.2,4.6,4.2,4,3.8,3.4,2.6],800,true,{nameAt:iaN,elAt:iaE});
   const iaR=V('Iliac artery',[[6,794],[-13,820],[-36,845],[-52,874],[-58,903],[-57,960],[-57,1040],[-58,1108]],[5.8,5.2,4.6,4.2,4,3.8,3.4,2.6],800,true,{nameAt:iaN,elAt:iaE});
   const ao=add('Abdominal aorta',ST([[8,552],[9,650],[8,792]],8.5,3,true),1.5,vessel,{w:1500,art:true});
-  const ivc=add('Inferior vena cava',ST([[-15,548],[-14,650],[-13,792]],9.5,2,true),0.6,vessel,{w:600,art:false});
+  const ivS=ST([[-15,548],[-14,650],[-13,792]],9.5,2,true);
+  // The upper and abdominal cava overlap behind the liver. The right adrenal vein enters the cava in the
+  // gap between the duodenum and pancreas. Take this stretch straight from the caval outline and trace it
+  // with its tributary. The ends of the stretch lie under the bowel and pancreas, so the rest of the
+  // cava, including the renal and iliac junctions, keeps its own grid and wall pattern.
+  const rim=[],ip=ivS.poly;
+  for(let i=0;i<ip.length;i+=2)if(ip[i+1]>674&&ip[i+1]<703)rim.push(ip[i],ip[i+1]);
+  const rav=cs('Right adrenal vein',[[-58.7,688],[-51,689],[-40,689.6],[-30,689.1],[-21,688]],radS([0.95,1.35,1.55,1.8]),240,false);
+  tree([{name:'Inferior vena cava',sh:mkShape(rim,2,0.25),w:600,art:false},rav],0.9,0.2,[-14,701],[-13.7,688.2,10.7,1800,240,0,2],
+    X=>X<-24?'Right adrenal vein':'Inferior vena cava');
+  const ivc=add('Inferior vena cava',ivS,0.6,vessel,{w:600,art:false});
+  // The left adrenal vein descends behind the pancreas and opens into the left renal vein.
+  const lav=vein('Left adrenal vein',[[62.6,685],[56.5,684.6],[52.7,688],[50.5,699],[49.3,711],[49,724],[47.2,735],[41,745.5]],radS([1,1.3,1.55,1.65,1.75,2.1]),250,0.25);
   // At the renal vessels the aorta bends a little to the left and the vena cava to the right, which opens the space between them where the right
   // renal artery crosses it; the vena cava is fuller where the right renal vein opens into it.
   reshape(ao,(Y,s)=>s<0?0.6*bump(Y,752,16):0.6*bump(Y,758,18));
@@ -423,20 +456,22 @@ function buildCoronal(){
     const m=(t0+t1)/2;return [X-uy*m,Y+ux*m,ux,uy,(t1-t0)*500]})};
   vv(ivL,[[48.5,940,1,-56],[48.4,1010,0,-1],[50.6,1080,-4,-66]]);vv(ivR,[[-48.5,940,-1,-56],[-48.4,1010,0,-1],[-50.6,1080,4,-66]]);
   ao.join=[iaL.sh,iaR.sh];for(const a of [iaL,iaR])a.join=[ao.sh];
-  ivc.join=[ivL.sh,ivR.sh];for(const v of [ivL,ivR])v.join=[ivc.sh];
-  // Each renal vessel opens into the aorta or the vena cava through a rounded mouth, the two sharing one wall (o.vj in the vessel): the branch takes
+  ivc.join=[cava.sh,ivL.sh,ivR.sh];for(const v of [ivL,ivR])v.join=[ivc.sh];
+  // Each renal vessel and the left adrenal vein meet their parent through a rounded mouth. In the shared wall (o.vj) the branch takes
   // on the parent's wall at its mouth and eases back to its own over the first few millimetres (bx: where, mm; K: the rounding, um; ml: the easing;
   // wb: how far from the parent's outline the branch must know its distance for that, mm; gm, gp: deeper than the rounding in the parent's lumen,
   // the point is the parent's, which then need not look at the branch at all).
   // Each now reaches further from its outline than its wall (ext; o.reach, um): as far as the rounded corner carries the wall. The kidney gives way
-  // to the branch only as far as its own wall (uR). (The list keeps the box round all of a vessel's mouths, and the least gm: see vjF.)
+  // to the branch only as far as its own wall (uR). Keep the greatest reach at any mouth, including where the left renal vein itself
+  // receives a tributary. (The list keeps the box round all of a vessel's mouths, and the least gm: see vjF.)
   const jn=(P,Q,bx,K,ml,wb)=>{(P.vj||(P.vj=[])).push({o:Q,bx,K,t:0,ml:0,gm:-K-10});Q.vj=[{o:P,bx,K,t:1,ml,gp:-K-10,wsh:widen(P.sh,wb,false)}];Q.uR=Q.w/1000;Q.reach=P.w+K/4;Q.ext=Q.reach/1000+0.02;
-    P.reach=P.w+K/4;P.ext=P.reach/1000+0.02;for(const o of [P,Q]){const V=o.vj,f=(g,k)=>g(...V.map(k));V.m=f(Math.min,J=>J.gm===undefined?-1e9:J.gm);V.x0=f(Math.min,J=>J.bx[0]);V.y0=f(Math.min,J=>J.bx[1]);V.x1=f(Math.max,J=>J.bx[2]);V.y1=f(Math.max,J=>J.bx[3])}};
+    P.reach=mx(P.reach||0,P.w+K/4);P.ext=P.reach/1000+0.02;for(const o of [P,Q]){const V=o.vj,f=(g,k)=>g(...V.map(k));V.m=f(Math.min,J=>J.gm===undefined?-1e9:J.gm);V.x0=f(Math.min,J=>J.bx[0]);V.y0=f(Math.min,J=>J.bx[1]);V.x1=f(Math.max,J=>J.bx[2]);V.y1=f(Math.max,J=>J.bx[3])}};
   // (The left renal artery was made before the aorta; in the list, put it after, as the right one is: inside the aorta, where a point could be
-  // either's, the aorta, being looked at first, settles it without asking the branch. The left renal vein, in front of the aorta, stays before it.)
-  ORG.splice(ORG.indexOf(lra),1);ORG.splice(ORG.indexOf(ivc)+1,0,lra);
+  // either's, the aorta, being looked at first, settles it without asking the branch. The left adrenal vein also crosses in front of this artery.)
+  ORG.splice(ORG.indexOf(lra),1);ORG.splice(ORG.indexOf(lav)+1,0,lra);
   jn(ao,lra,[6,744,28,764],1600,3500,7.5);jn(ao,rra,[-12,742,9,762],1600,3500,7.5);jn(ivc,lrv,[-18,734,4,754],1600,3000,6);jn(ivc,rrv,[-34,748,-8,768],1600,3000,6);
-  for(const v of [ao,ivc,lra,rra,lrv,rrv]){const gv=o=>!o.art&&o.w>=600;v.vjR=gv(v)||v.vj.some(J=>gv(J.o))?700:60}   // (vjR: how far from a line where its wall's pattern changes a vessel must know of it: a great vein's bundles of muscle are long)
+  jn(lrv,lav,[32,735,48,749],900,1800,4);
+  for(const v of [ao,ivc,lra,rra,lrv,rrv,lav]){const gv=o=>!o.art&&o.w>=600;v.vjR=gv(v)||v.vj.some(J=>gv(J.o))?700:60}   // (vjR: how far from a line where its wall's pattern changes a vessel must know of it: a great vein's bundles of muscle are long)
   kR.under=[urR,rra,rrv];kL.under=[urL,lra,lrv];
   // (hil: where a node's hilum is, mm, and the direction inwards from it: here the lower end of the short axis)
   both(s=>add('Axillary lymph node',EL(s*152,399,6.5,4.2,s*-0.5,3),0,lymphNode,{hil:[s*(152+4.2*sin(0.5)),399+4.2*cos(0.5),-s*sin(0.5),-cos(0.5)]}));

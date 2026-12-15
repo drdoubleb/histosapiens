@@ -1165,7 +1165,7 @@ const X=x/1000,Y=y/1000;
 $N[83]=w;$N[96]=0;$N[97]=d;$N[99]=0;if($N[82]){$N[82]=0;$N[84]=-1;vjC=-1;$N[85]=0;vjZ=null;$N[93]=0}
 if(vj&&g0>=vj.m&&X>=vj.x0&&Y>=vj.y0&&X<=vj.x1&&Y<=vj.y1){$N[82]=1;g0=vsJoin(X,Y,px,g0,o);if(g0!==g0)return false}
 if(o.tr&&g0>-60){const T=o.tr,ux=X-T[0],uy=Y-T[1],l=hyp(ux,uy),dw=(l-T[2])*1000;
-if(uy<0&&dw>0){const t=sstep(T[3],0,dw),cT=!o.art&&w>=600?1:0;$N[83]=mix(T[4],w,t);
+if(dw>0&&(T[6]===1?uy>0:T[6]===2?ux<0:uy<0)){const t=sstep(T[3],0,dw),cT=!o.art&&w>=600?1:0;$N[83]=mix(T[4],w,t);
 if(T[5]!==cT){$N[82]=1;vjC=mix(T[5],cT,t);if(px<13&&dw<T[3]){vgOwn(o,X,Y);$N[89]=dw;$N[90]=ux/l;$N[91]=uy/l;$N[92]=T[3];$N[93]=1;$N[94]=T[5];$N[95]=cT}}}}
 if(g0>$N[83])return false;
 if(o.over){const ga=w-sdf(o.over.sh,X,Y)*1000+o.over.w;if(ga>g0&&ga>-50){g0=ga;if(g0>$N[83])return false}}
@@ -5100,6 +5100,7 @@ return 1});
 const both=f=>{f(1);f(-1)};
 const V=(n,pts,R,w,art,ex,fine)=>NEW(add(n,ST(pts,R,4,true,fine),w/1000,vessel,Object.assign({w,art},ex||{})));
 const sgn=(pts,s)=>s<0?flipX(pts):pts;
+const cs=(name,pts,R,w,art)=>({name,sh:mkShape(strokeP(pts,R),2.6,0.25),w,art});
 const tree=(V,k,hf,at,tr,nameAt)=>{const v=V[0];return NEW(add(v.name,unite(V.map(o=>o.sh),k,0.25,v.w/1000+0.6,hf,at[0],at[1]),v.w/1000,vessel,{w:v.w,art:v.art,tr,nameAt}))};
 const mb=(o,bx,own,r)=>Object.assign(Object.create(o),{bx,own,r});
 const me=(o,bx,ee)=>Object.assign(mb(o,bx,false,0),{ee});
@@ -5147,16 +5148,29 @@ const pt=V('Pulmonary trunk',[[-8,464],[-1,446],[7,426],[14,408],[18,396],[27,38
 const aoT=add('Aorta',ST([[32,448],[19,436],[8,414],[3,382],[9,356],[22,349],[32,360],[33,378]],[8.5,9.5,11,11.5,11.5,11.5,11.5,11],4,true),1.8,vessel,{w:1800,art:true});
 const svc=V('Superior vena cava',[[-19.5,318],[-19.5,360],[-20,395],[-21,416]],6.2,600,false);
 const rpa=V('Right pulmonary artery',[[18,397],[2,398],[-14,399],[-28,400],[-37,402],[-47,406]],[6.5,6,5.5,5.5,5,4.5],800,true);
-const lpv=V('Pulmonary vein',[[72,413],[60,417],[47,422]],[3.5,4,4.5],400,false);
+const vein=(n,pts,R,w,h=0.35)=>NEW(add(n,mkShape(strokeP(pts,R,0,true),2.6,h,true),w/1000,vessel,{w,art:false}));
 const cLV=add('Left ventricle',EL(46,478,20,37,-0.4,2,true),0.31,chamber,{pk:true}),cRV=add('Right ventricle',EL(-14,484,16,31,0.15,2,true),0.31,chamber,{pk:true});
 const cRA=add('Right atrium',EL(-22,426,12,15,0,2),0.05,chamber),cLA=add('Left atrium',EL(39.5,423,11.5,10,0,2),0.05,chamber);
 const avR=NEW(add('Right ventricle',ST([[-21,437],[-16.5,456]],6,2),0.05,chamber)),avL=NEW(add('Left ventricle',ST([[43,431],[44,452]],5.5,2),0.05,chamber));
 avR.join=[cRA.sh,cRV.sh];avL.join=[cLA.sh,cLV.sh];cRA.join=[avR.sh];cRV.join=[avR.sh];cLA.join=[avL.sh];cLV.join=[avL.sh];
-pt.join=[cRV.sh,rpa.sh,avR.sh];rpa.join=[pt.sh];aoT.join=[cLV.sh,avL.sh];svc.join=[cRA.sh];lpv.join=[cLA.sh];
+pt.join=[cRV.sh,rpa.sh,avR.sh];rpa.join=[pt.sh];aoT.join=[cLV.sh,avL.sh];svc.join=[cRA.sh];
 NEW(add('Right coronary artery',EL(-34.66,446.56,1.55,1.4,0.3,2,true),0.38,vessel,{w:380,art:true,xs:true}));NEW(add('Small cardiac vein',EL(-35.93,449.96,0.85,1,0.2,2,true),0.15,vessel,{w:150,art:false,xs:true}));
 NEW(add('Circumflex artery',EL(69.3,441,1.45,1.6,-0.3,2,true),0.38,vessel,{w:380,art:true,xs:true}));NEW(add('Great cardiac vein',EL(71.05,444.85,1.5,1.75,0.4,2,true),0.18,vessel,{w:180,art:false,xs:true}));
+const ivt=cs('Inferior vena cava',[[-29.4,432.8],[-30.35,440],[-29.8,446],[-26,458],[-22,475],[-19,499],[-16,525],[-15,548],[-15,562]],radS([2.55,2.6,3.3,4.8,6.6,7.7,8.9,9.4,9.8,9.8]),600,false);
+const rhv=cs('Right hepatic vein',[[-96,597],[-77,586],[-56,579],[-36,571],[-22,563],[-16,560]],radS([1.45,2.15,2.8,3.55,4.3,4.6]),400,false);
+const mhv=cs('Middle hepatic vein',[[-40,600],[-29,590],[-22,580],[-17,570],[-15,562]],radS([1.3,2,2.9,3.6,4.2]),400,false);
+const lhv=cs('Left hepatic vein',[[14,584],[9,575],[1,568],[-7,563],[-15,561]],radS([1.25,2,2.7,3.5,4]),400,false);
+const cava=tree([ivt,rhv,mhv,lhv],1.6,0.37,[-28,470],[-15,559,12.4,3000,400,0,1],
+(X,Y)=>Y<559?'Inferior vena cava':X<-25.2-mx(0,Y-571)*1.35?'Right hepatic vein':X>-4.8?'Left hepatic vein':Y>571.4?'Middle hepatic vein':'Inferior vena cava');
+cava.under=[{sh:SP([[-37,446],[-29,443.8],[-15,443.3],[2,467],[2,517],[-6,530],[-22,525],[-31,514],[-36,485]],1),ext:0}];
+cRA.join.push(cava.sh);cava.join=[cRA.sh];
+NEW(add('Heart',cRA.sh,1.8,myocardium));
+const rs=vein('Right superior pulmonary vein',[[-56,418],[-44,415],[-30,411.2],[-18,409.7],[-6,409.8],[15,412],[35,417]],radS([3,3.2,3,2.9,3,3.2,3.3]),400);
+const ri=vein('Right inferior pulmonary vein',[[-56,433],[-43,428.5],[-30,423.9],[-15,421.7],[3,421],[18,422.1],[35,425.7]],radS([2.9,3,3.1,3.2]),400);
+const ls=vein('Left superior pulmonary vein',[[72,411],[60,413.2],[46,415.7]],radS([3.3,3.4,3.45]),400);
+const li=vein('Left inferior pulmonary vein',[[78,431],[63,427.8],[46,424.6]],radS([2.9,3.1,3.1]),400);
+for(const v of [rs,ri,ls,li]){v.join=[cLA.sh];cLA.join.push(v.sh)}
 add('Heart',SP([[-6,392],[18,388],[42,398],[62,420],[77,455],[84,492],[80,520],[63,533],[30,537],[-5,534],[-29,521],[-39,492],[-38,452],[-30,416]],4),0,heart,{grv:[[-37.6,447.75,4800,5],[72.5,441.9,4800,5.5]]});
-V('Pulmonary vein',[[-52,424],[-42,425],[-30,427]],[3.5,4,4.5],400,false);
 const hilar=(x,y,px,d,o)=>{lymphNode(x,y,px,d,o);const md=gLab==='Medullary sinus'||gLab==='Medullary cord';if(md||gLab==='Paracortex'){
 const k=sstep(md?0.47:0.6,md?0.58:0.69,0.6*vnoise((x+30*sin(y/140))/90,(y+30*sin(x/155+1))/90,621)+0.4*vnoise((x+y)/127,(x-y)/127,623));if(k>0)$N[5]+=k*2.4*sstep(0.42,0.62,vnoise(x/3.4,y/3.4,622))}};
 NEW(add('Hilar lymph node',EL(-46.5,393,2.6,3.2,0.2,2),0,hilar));NEW(add('Hilar lymph node',EL(55.5,392.5,2.6,3.2,-0.2,2),0,hilar));
@@ -5294,7 +5308,6 @@ for(const o of [cbd,lhd,cyd,pdu])o.ext=1.45;
 pan.under=[cbd];cbd.uR=0.86;
 ORG.splice(ORG.indexOf(pdu),1);ORG.splice(ORG.indexOf(pan),0,pdu);
 const haN=(X,Y)=>X>3?'Coeliac trunk':Y>683?'Common hepatic artery':'Hepatic artery proper';
-const cs=(name,pts,R,w,art)=>({name,sh:mkShape(strokeP(pts,R),2.6,0.25),w,art});
 const haP=cs('Hepatic artery',[[8,690],[1,688.5],[-6,687],[-11,684],[-14.6,676],[-16.7,665],[-18.6,653],[-20,642],[-20.9,633],[-21,627]],[3,2.1,2,1.9,1.85,1.8,1.75,1.7,1.65,1.6],550,true),
 haR=cs('Right hepatic artery',[[-21,627],[-25.5,622.6],[-31,619],[-37,615.6],[-44,612.2],[-52,609.8]],[1.5,1.45,1.4,1.35,1.25,1.1],450,true),
 haL=cs('Left hepatic artery',[[-21,627],[-17,622.2],[-12,617.3],[-6,612.7],[0.5,609]],[1.45,1.4,1.35,1.25,1],450,true);
@@ -5318,7 +5331,14 @@ const iaE=(X,Y)=>sstep(862,822,Y);
 const iaL=V('Iliac artery',[[9,794],[27,821],[45,848],[55,876],[58,903],[57,960],[57,1040],[58,1108]],[5.8,5.2,4.6,4.2,4,3.8,3.4,2.6],800,true,{nameAt:iaN,elAt:iaE});
 const iaR=V('Iliac artery',[[6,794],[-13,820],[-36,845],[-52,874],[-58,903],[-57,960],[-57,1040],[-58,1108]],[5.8,5.2,4.6,4.2,4,3.8,3.4,2.6],800,true,{nameAt:iaN,elAt:iaE});
 const ao=add('Abdominal aorta',ST([[8,552],[9,650],[8,792]],8.5,3,true),1.5,vessel,{w:1500,art:true});
-const ivc=add('Inferior vena cava',ST([[-15,548],[-14,650],[-13,792]],9.5,2,true),0.6,vessel,{w:600,art:false});
+const ivS=ST([[-15,548],[-14,650],[-13,792]],9.5,2,true);
+const rim=[],ip=ivS.poly;
+for(let i=0;i<ip.length;i+=2)if(ip[i+1]>674&&ip[i+1]<703)rim.push(ip[i],ip[i+1]);
+const rav=cs('Right adrenal vein',[[-58.7,688],[-51,689],[-40,689.6],[-30,689.1],[-21,688]],radS([0.95,1.35,1.55,1.8]),240,false);
+tree([{name:'Inferior vena cava',sh:mkShape(rim,2,0.25),w:600,art:false},rav],0.9,0.2,[-14,701],[-13.7,688.2,10.7,1800,240,0,2],
+X=>X<-24?'Right adrenal vein':'Inferior vena cava');
+const ivc=add('Inferior vena cava',ivS,0.6,vessel,{w:600,art:false});
+const lav=vein('Left adrenal vein',[[62.6,685],[56.5,684.6],[52.7,688],[50.5,699],[49.3,711],[49,724],[47.2,735],[41,745.5]],radS([1,1.3,1.55,1.65,1.75,2.1]),250,0.25);
 reshape(ao,(Y,s)=>s<0?0.6*bump(Y,752,16):0.6*bump(Y,758,18));
 reshape(ivc,(Y,s)=>s>0?-1.4*bump(Y,750,13):-1*bump(Y,757,15));
 const rrv=V('Renal vein',[[-14,758.4],[-20,758.2],[-26,757.7],[-33,756.8],[-40,756.2],[-47,755.9],[-53,755.9],[-57,756]],radS([4.6,4.45,4.15,3.95,4,3.85,3.6]),400,false,null,true);
@@ -5331,12 +5351,13 @@ for(let t=-9;t<=9;t+=0.01){const qx=X-uy*t,qy=Y+ux*t;if(sdf(o.sh,qx,qy)<0&&(!A||
 const m=(t0+t1)/2;return [X-uy*m,Y+ux*m,ux,uy,(t1-t0)*500]})};
 vv(ivL,[[48.5,940,1,-56],[48.4,1010,0,-1],[50.6,1080,-4,-66]]);vv(ivR,[[-48.5,940,-1,-56],[-48.4,1010,0,-1],[-50.6,1080,4,-66]]);
 ao.join=[iaL.sh,iaR.sh];for(const a of [iaL,iaR])a.join=[ao.sh];
-ivc.join=[ivL.sh,ivR.sh];for(const v of [ivL,ivR])v.join=[ivc.sh];
+ivc.join=[cava.sh,ivL.sh,ivR.sh];for(const v of [ivL,ivR])v.join=[ivc.sh];
 const jn=(P,Q,bx,K,ml,wb)=>{(P.vj||(P.vj=[])).push({o:Q,bx,K,t:0,ml:0,gm:-K-10});Q.vj=[{o:P,bx,K,t:1,ml,gp:-K-10,wsh:widen(P.sh,wb,false)}];Q.uR=Q.w/1000;Q.reach=P.w+K/4;Q.ext=Q.reach/1000+0.02;
-P.reach=P.w+K/4;P.ext=P.reach/1000+0.02;for(const o of [P,Q]){const V=o.vj,f=(g,k)=>g(...V.map(k));V.m=f(Math.min,J=>J.gm===undefined?-1e9:J.gm);V.x0=f(Math.min,J=>J.bx[0]);V.y0=f(Math.min,J=>J.bx[1]);V.x1=f(Math.max,J=>J.bx[2]);V.y1=f(Math.max,J=>J.bx[3])}};
-ORG.splice(ORG.indexOf(lra),1);ORG.splice(ORG.indexOf(ivc)+1,0,lra);
+P.reach=mx(P.reach||0,P.w+K/4);P.ext=P.reach/1000+0.02;for(const o of [P,Q]){const V=o.vj,f=(g,k)=>g(...V.map(k));V.m=f(Math.min,J=>J.gm===undefined?-1e9:J.gm);V.x0=f(Math.min,J=>J.bx[0]);V.y0=f(Math.min,J=>J.bx[1]);V.x1=f(Math.max,J=>J.bx[2]);V.y1=f(Math.max,J=>J.bx[3])}};
+ORG.splice(ORG.indexOf(lra),1);ORG.splice(ORG.indexOf(lav)+1,0,lra);
 jn(ao,lra,[6,744,28,764],1600,3500,7.5);jn(ao,rra,[-12,742,9,762],1600,3500,7.5);jn(ivc,lrv,[-18,734,4,754],1600,3000,6);jn(ivc,rrv,[-34,748,-8,768],1600,3000,6);
-for(const v of [ao,ivc,lra,rra,lrv,rrv]){const gv=o=>!o.art&&o.w>=600;v.vjR=gv(v)||v.vj.some(J=>gv(J.o))?700:60}
+jn(lrv,lav,[32,735,48,749],900,1800,4);
+for(const v of [ao,ivc,lra,rra,lrv,rrv,lav]){const gv=o=>!o.art&&o.w>=600;v.vjR=gv(v)||v.vj.some(J=>gv(J.o))?700:60}
 kR.under=[urR,rra,rrv];kL.under=[urL,lra,lrv];
 both(s=>add('Axillary lymph node',EL(s*152,399,6.5,4.2,s*-0.5,3),0,lymphNode,{hil:[s*(152+4.2*sin(0.5)),399+4.2*cos(0.5),-s*sin(0.5),-cos(0.5)]}));
 both(s=>add('Inguinal lymph node',EL(s*38,918,6,4,0,3),0,lymphNode,{hil:[s*38,922,0,-1]}));
@@ -7424,6 +7445,8 @@ const STOPS=[
  {t:'Trachea',s:'Cartilage ring, glands, cilia',x:8.9,y:300,w:2600},
  {t:'Respiratory epithelium',s:'Pseudostratified, ciliated',x:8.53,y:300,w:150},
  {t:'Lung',s:'Alveoli and a bronchiole',x:-90,y:430,w:2600,find:'Bronchiole lumen',r:8,step:110,px:20},
+ {t:'Pulmonary veins',s:'Two veins from each lung enter the left atrium. The right pair passes behind the superior vena cava and right atrium.',x:26,y:415,w:182000,h:88000},
+ {t:'Venae cavae',s:'Both venae cavae open into the right atrium. The right ventricle hides most of the inferior vena cava in this view.',x:-30,y:441,w:78000,h:102000},
  {t:'Myocardium',s:'Intercalated discs, striations',x:70,y:480,w:240},
  {t:'Heart valves',s:'Semilunar cusps closed, mitral and tricuspid leaflets open',x:12,y:449,w:66000},
  {t:'Purkinje fibres',s:'Under the endocardium of the left ventricle: large pale cells with their myofibrils at the rim, the conducting system of the heart',x:69.07,y:486,w:600},
@@ -7439,6 +7462,7 @@ const STOPS=[
  {t:'Internal elastic lamina',s:'Thrown into scallops as the emptied artery drew in; the endothelium rides them',x:61.034,y:959.999,w:130},
  {t:'Valve of the femoral vein',s:'Two thin cusps spring from the wall and point towards the heart',x:46.748,y:1004.5,w:11000},
  {t:'Cusp of the valve',s:'A thin plate of collagen with endothelium on both faces',x:45.7,y:1007,w:200},
+ {t:'Hepatic veins',s:'The right, middle and left hepatic veins drain into the inferior vena cava just below its opening in the diaphragm.',x:-34,y:570.2,w:144000,h:124000},
  {t:'Liver lobule',s:'Central vein to portal tract',x:-80,y:620,w:2000},
  {t:'Hepatocytes',s:'Plates and sinusoids',x:-80,y:620.05,w:150},
  {t:'Biliary tree',s:'The hepatic ducts leave the liver and join; the cystic duct comes in from the gallbladder in its bed; the common bile duct passes behind the duodenum and through the head of the pancreas to the papilla',x:-48,y:668,w:90000},
@@ -7461,6 +7485,8 @@ const STOPS=[
  {t:'Pancreas',s:'An islet among acini',x:20,y:700,w:560,find:'Islet of Langerhans',r:2.5,step:45,px:8},
  {t:'Kidney',s:'Right kidney with cortex, medulla and pelvis. A thin layer of fat separates the upper pole from the right adrenal gland.',x:-79,y:744,w:94000,h:142000},
  {t:'Glomerulus',s:'Tuft, urinary space, tubules',x:-100,y:752,w:420,find:'Glomerular tuft',r:1.5,step:35,px:4},
+ {t:'Right adrenal vein',s:'Follow the short vein from the right adrenal gland behind the duodenum and bile duct into the inferior vena cava.',x:-26,y:688.7,w:98000,h:54000},
+ {t:'Left adrenal vein',s:'On the left the vein descends behind the pancreas and opens into the left renal vein.',x:49,y:715,w:92000,h:90000},
  {t:'Adrenal gland',s:'The crescent-shaped left adrenal gland behind the pancreas, with three cortical zones around a narrow medulla',x:72,y:680.8,w:30000},
  {t:'Adrenal cortex',s:'From the capsule to the medulla, the zona glomerulosa, pale fasciculata and darker reticularis',x:70.3,y:679.8,w:2600,h:2400},
  {t:'Zona fasciculata',s:'Cells foamy with lipid droplets, in cords with sinusoids between them',x:70.3,y:679.55,w:300},
