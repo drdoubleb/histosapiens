@@ -112,22 +112,16 @@ function nucl(dx,dy,a,b,ca,sa,px,dens,ves){
   const m=aa((1-q)*(a<b?a:b),px);nM=m;if(m<=0)return 0;
   const base=dens*(1-0.42*ves);
   if(px>1.3)return m>=1?base:-Math.log(1-m*(1-exp(-0.66*base)))/0.66;   // a nucleus smaller than a pixel dims it by the light it blocks, which is less than its stain spread over the pixel would
-  if(secDetail){
-    // Small irregularities within the existing envelope, so a nucleus that fits still fits.
-    const q1=q*(1.045+0.105*speck(gX*0.35,gY*0.35));
-    nM=mn(m,aa((1-q1)*(a<b?a:b),px));
-    return nM*chromatin(u,v,q1,dens,ves,base,px);
-  }
-  const n=vnoise(gX*1.05,gY*1.05,977),n2=vnoise(gX*2.3,gY*2.3,978),rim=sstep(0.6,0.97,q);
-  let t=dens*(1-ves*0.62*(1-rim))*(0.74+0.36*n+0.16*n2);
-  if(ves>0.7){const du=u-0.2,dv=v+0.16,k=aa((0.2-sqrt(du*du+dv*dv))*(a<b?a:b),px);if(k>0)t=mx(t,dens*1.05*k)}
-  return m*mix(base,t,det(px,0.5,1.3));
+  // Small irregularities within the existing envelope, so a nucleus that fits still fits.
+  const q1=q*(1.045+0.105*speck(gX*0.35,gY*0.35));
+  nM=mn(m,aa((1-q1)*(a<b?a:b),px));
+  return nM*chromatin(u,v,q1,dens,ves,base,px);
 }
 // nuclei arranged around the wall of a rounded unit (angle th about centre, radius r, border depth b)
 function ringN(th,r,b,bm,n,a,bb,px,dens,ves,seed){
   const t=(th/TAU+0.5)*n,k=floor(t),f=t-k-0.5;
   const arc=(f-(h2(k,seed,91)-0.5)*0.3)*TAU/n*r,rad=b-bm-(h2(k,seed,92)-0.5)*a*0.5;
-  if(secDetail){
+  if(px<4){
     const h=h2(k,seed,93),w=secFibre*(h-0.5);
     return nucl(rad+0.56*w*a,arc+0.4*w*rad,a*(1+0.26*w),bb*(1+0.19*w),1,0,px,dens*(1-0.24*w),ves);
   }

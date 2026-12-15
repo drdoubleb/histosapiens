@@ -1,10 +1,9 @@
-// Realistic H&E. The two styles share the same organs, tour and overview. Decide once per tile (also for identify).
+// Select H&E detail once per tile and at the same scale for tissue identification.
 // Anchor everything to section coordinates in um, including the grain. No tile-local filters or neighbouring pixels.
-let sectionOn=false,secTable=null,secTint=null,sides=null;
+let secTable=null,secTint=null,sides=null;
 let secDetail=0,secFibre=0,secGrain=0,secFade=0;
-function setRealistic(v){sectionOn=!!v}
 function sectionLevel(px){
-  secDetail=sectionOn?det(px,2,16):0;
+  secDetail=det(px,2,16);
   if(!secDetail)return;
   secFibre=det(px,1,4);secGrain=det(px,0.25,0.75);secFade=detL(px,0.75,16);
   if(!secTable){

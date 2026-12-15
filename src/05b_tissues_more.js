@@ -189,14 +189,13 @@ function parotid(x,y,px,d,o){
     const duct=h2(vI,vJ,407)<0.07&&cellInr(vI,vJ,36,0.85,406)>13;
     acinarSection(x,y,px,vBS,406,duct,mf&&h2(vI,vJ,409)<mf);return;
   }
-  voroB(x,y,36,0.85,406);const b=vB,th=atan2(vDy,vDx),r=vF,sd=vI*11+vJ,dh=h2(vI,vJ,407),inr=cellInr(vI,vJ,36,0.85,406);let E,H;
+  // Low power shows the different stains of the ducts and acini without individual nuclei.
+  voroB(x,y,36,0.85,406);const b=vB,r=vF,dh=h2(vI,vJ,407),inr=cellInr(vI,vJ,36,0.85,406);let E,H;
   if(dh<0.07&&inr>13){gLab='Striated duct';const rl=inr*0.35;
-    if(r<rl){E=0.03;H=0}else if(b>1){E=0.88*(px<0.8?1+0.07*sin(th*inr*2.2):1);H=0.05+mix(0.14,ringN(th,r,-r,-(rl+(inr-rl)*0.42),9,2.4,2.3,px,1.8,0.4,sd),det(px,1.5,5))}else{E=0.4;H=0.05}}
+    if(r<rl){E=0.03;H=0}else if(b>1){E=0.88;H=0.05+0.14}else{E=0.4;H=0.05}}
   else if(b<0.8){E=0.35;H=0.05}
-  else if(mf&&h2(vI,vJ,409)<mf){gLab='Mucous acinus';E=0.17*(1+0.3*(vnoise(x/2.1,y/2.1,410)-0.5)*det(px,0.5,2.5));   // pale cells full of mucin, their nuclei flattened against the base
-    H=0.05+mix(0.05,ringN(th,r,-r,-inr*0.9,6,1.3,2.9,px,1.8,0.4,sd),det(px,1.5,5));if(r<1.8){E=0.05;H=0}}
-  else{gLab='Serous acinus';E=0.62*(1+0.2*(vnoise(x/1.3,y/1.3,408)-0.5)*det(px,0.5,2.5));
-    H=0.3+mix(0.13,ringN(th,r,-r,-inr*0.74,6+floor(dh*30)%2,2.5,2.5,px,1.8,0.4,sd),det(px,1.5,5));if(r<1.8){E=0.1;H=0}}
+  else if(mf&&h2(vI,vJ,409)<mf){gLab='Mucous acinus';E=0.17;H=0.05+0.05;if(r<1.8){E=0.05;H=0}}
+  else{gLab='Serous acinus';E=0.62;H=0.3+0.13;if(r<1.8){E=0.1;H=0}}
   oE+=mix(E0,E,wl);oH+=mix(H0,H,wl);
 }
 function ganglion(x,y,px,d,o){ // autonomic ganglion: large neurons, each ringed by satellite cells, with bundles of nerve fibres between them

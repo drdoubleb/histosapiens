@@ -5,7 +5,6 @@
 const assert=require('node:assert/strict');
 const {engine,BUILD}=require('./lib.js');
 const E=engine(BUILD,0,0);
-E.setRealistic(true);
 const cx=101586.91,cy=733430.38,px=0.4;
 function offsets(x0,y0,part){
   // Flood the connected profile, including its opening. Use transmitted light for the
@@ -37,24 +36,22 @@ const drift=[offsets(-18,-24,'Collecting duct'),offsets(18,-24,'Proximal tubule'
   offsets(-18,24,'Proximal tubule'),offsets(18,24,'Distal tubule')];
 assert(Math.max(...drift)<0.3,'a lumen or nuclear row has drifted close to a wall');
 
-// Exercise the same worker across fields, planes, magnifications and both styles.
+// Exercise the same worker across fields, planes and magnifications.
 // Draw a wider renal field at 8 µm/px to evict entries before revisiting each field.
 const fields=[[cx,cy,0],[-95200,752000,0],[-80000,620050,0],[19195,701202,0],
   [48000,178000,0],[31000,213000,0],[-85400,106050,1],[-73500,205000,1]];
-function draw([x,y,p],step,real){
-  E.setPlane(p);E.setRealistic(real);
+function draw([x,y,p],step){
+  E.setPlane(p);
   const a=new Uint8ClampedArray(64*64*4);
   E.renderTile(x-32*step,y-32*step,step,64,a);
   return a;
 }
-for(const step of [0.125,0.5,1,2,4,8,16]){
-  const before=fields.map(f=>draw(f,step,true));
+for(const step of [0.125,0.5,1,2,4,8,15.9,16,32]){
+  const before=fields.map(f=>draw(f,step));
   fields.forEach((f,i)=>{
-    const classic=draw(f,step,false);
-    if(step===16)assert.deepEqual(before[i],classic);
-    draw(fields[0],8,true);
-    assert.deepEqual(draw(f,step,true),before[i]);
-    assert.deepEqual(draw(f,step,false),classic);
+    draw(f,step<16?16:0.5);
+    draw(fields[0],8);
+    assert.deepEqual(draw(f,step),before[i]);
   });
 }
 console.log('profiles: passed');

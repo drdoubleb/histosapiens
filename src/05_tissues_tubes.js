@@ -5,29 +5,24 @@ function lamina(x,y,px){oE+=secDetail?0.3+0.166*speck(x*0.05-y*0.06,y*0.27+x*0.2
 let bkC=0,bkU=0,bkV=0;
 function brick(q,v,cw){if(v){const r=Math.round(v/cw);q+=(r&1)*cw*0.5;const c=floor(q/cw);bkU=q-(c+0.5)*cw;bkV=v-r*cw;bkC=c+r*7919}else{const c=floor(q/cw);bkU=q-(c+0.5)*cw;bkV=0;bkC=c}}
 function colEpi(q,dl,te,px,cw,gob,sA,Ecyt,v){
+  if(!secDetail){oE+=Ecyt;oH+=0.07+0.18;return}   // the nuclear row blends into the epithelium at low power
   brick(q,v,cw);const c=bkC,f=bkV?hyp(bkU,bkV):bkU;let E=Ecyt,H=0.07;
-  if(secDetail){
-    const h=h2(c,sA,132),z=h2(c,sA,134),isGob=gob>0&&h2(c,sA,131)<gob;
-    // Mucin cups taper toward their bases. Adjacent cells have different fill levels and nuclear heights.
-    if(isGob){
-      const dep=dl/te,rel=(dep-0.32-0.09*z)/(0.25+0.104*h);
-      const side=f/(cw*(0.44+0.057*z)*(1-0.22*rel*rel-0.09*rel));
-      const m=aa((1-hyp(side,rel))*cw*0.46,px)*det(px,1,6);
-      if(m>0){
-        if(m>0.5)gLab='Goblet cell';
-        const a=speck(gX*0.73,gY*0.73);
-        E=mix(E,0.077+0.064*a,m);H=mix(H,0.118+0.09*a,m);
-      }
+  const h=h2(c,sA,132),z=h2(c,sA,134),isGob=gob>0&&h2(c,sA,131)<gob;
+  // Mucin cups taper toward their bases. Adjacent cells have different fill levels and nuclear heights.
+  if(isGob){
+    const dep=dl/te,rel=(dep-0.32-0.09*z)/(0.25+0.104*h);
+    const side=f/(cw*(0.44+0.057*z)*(1-0.22*rel*rel-0.09*rel));
+    const m=aa((1-hyp(side,rel))*cw*0.46,px)*det(px,1,6);
+    if(m>0){
+      if(m>0.5)gLab='Goblet cell';
+      const a=speck(gX*0.73,gY*0.73);
+      E=mix(E,0.077+0.064*a,m);H=mix(H,0.118+0.09*a,m);
     }
-    const shift=isGob?3.2+1.2*z:4+2.3*h;
-    const dn=dl-te+shift,u=f+(z-0.5)*cw*0.17+dn*(h-0.5)*0.27;
-    H+=mix(0.18,nucl(dn,u,isGob?2.8:3.65,cw*(0.266+0.076*h),1,0,px,1.87+0.27*z,0.31),det(px,1.5,5));
-    oE+=E*(0.89+0.21*z)+0.21*line(dl,1.3,px);oH+=H;return;
   }
-  if(gob>0&&h2(c,sA,131)<gob){const m=aa((1-hyp(f/(cw*0.47),(dl-te*0.36)/(te*0.3)))*cw*0.47,px)*det(px,1,6);
-    if(m>0){if(m>0.5)gLab='Goblet cell';E=mix(E,0.05,m);H=mix(H,0.1,m)}}
-  H+=mix(0.18,nucl(dl-(te-4.6),f,3.5,cw*0.31,1,0,px,2,0.3),det(px,1.5,5));   // (0.18: what the row of nuclei comes to when they cannot be told apart)
-  oE+=E;oH+=H;
+  const shift=isGob?3.2+1.2*z:4+2.3*h;
+  const dn=dl-te+shift,u=f+(z-0.5)*cw*0.17+dn*(h-0.5)*0.27;
+  H+=mix(0.18,nucl(dn,u,isGob?2.8:3.65,cw*(0.266+0.076*h),1,0,px,1.87+0.27*z,0.31),det(px,1.5,5));
+  oE+=E*(0.89+0.21*z)+0.21*line(dl,1.3,px);oH+=H;
 }
 // Where a tube leaves the plane of section (obOn: see obSet) its glands stand in staggered rows round the wall as well as along it, v (um) being
 // how far round the wall a point lies from where the plane meets it on this side (obV2, obDU: the same for the other side, near where the two meet
