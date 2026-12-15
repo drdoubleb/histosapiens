@@ -174,4 +174,10 @@ module.exports=[
       [90,1733.29,'plantar enthesis'],[90,1733.5,'plantar fibrocartilage'],[90,1734.2,'plantar aponeurosis'],[90,1735.8,'aponeurosis against heel pad'],
       [95,1747,'superficial chambers'],[95,1749.76,'dermis'],[95.78,1750.543,'eccrine coil'],[95,1752.95,'stratum corneum']]
       .flatMap(([x,y,n])=>[[0,0,x,y,n],[0,1,-x,y,n+', opposite side (m)']])},
+  {name:'venous return',about:'pulmonary veins at the left atrium, caval opening, hepatic and adrenal outflow',px:FINE,tiles:2,
+    points:both(0,[[29.07,418.78,'right superior pulmonary vein'],[28.26,420.89,'right inferior pulmonary vein'],[49.78,418.52,'left superior pulmonary vein'],[50.98,422.37,'left inferior pulmonary vein'],
+      [-13.83,409.8,'behind superior vena cava'],[-35.79,425.5,'behind right atrium'],[-32.17,433.97,'cava at right atrium'],[-27.74,439.17,'beside tricuspid orifice'],
+      [-24.85,544,'cava through diaphragm'],[-5.34,544,'opposite lip'],[-22.48,568.93,'right hepatic vein'],[-21.42,569.93,'middle hepatic vein'],[-6.44,567.55,'left hepatic vein'],
+      [-56.6,688.4,'right adrenal gland'],[-50.09,688.4,'behind duodenum'],[-23.45,686.31,'right adrenal vein on cava'],[-23.42,690.34,'lower lip'],
+      [61.1,685,'left adrenal gland'],[55,686,'behind pancreas'],[40.45,742.16,'left adrenal vein on renal vein'],[46.12,741.67,'over renal artery']])},
 ];
