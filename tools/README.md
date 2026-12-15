@@ -1,6 +1,6 @@
 # Tools
 
-Node scripts for rendering, measuring and checking the slide without a browser. Plain Node (tested with Node 22); nothing to install for most of them. Two exceptions: the picture sheets (`sheet.js`, `ba.js`) need Python 3 with Pillow, and the two browser tools (`noworker.js`, `shot.js`) need the `playwright` package and a Chrome or Chromium (`CHROME=path` picks one).
+Most of the tools run in plain Node (tested with Node 22). The picture sheets (`sheet.js`, `ba.js`) need Python 3 with Pillow, and the browser tools (`noworker.js`, `labels.js`, `shot.js`) need the `playwright` package and Chrome or Chromium (`CHROME=path` picks one).
 
 Run `node build.js` first: the tools read `build/engine.js`. Everything they write goes to `out/` or `build/`, both ignored by git.
 
@@ -41,6 +41,7 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `diff.js [plane sex [step_mm]]` | Working build against the reference on a grid at 2, 33 and 260 µm per pixel, listed by organ. Shows exactly which organs a change touched, and separates a change of organ, of part name, and of colour only. |
 | `same.js plane sex x0 y0 x1 y1 [px[,px] [tiles]]` | Is a box exactly as it was? Every pixel of it in both builds at the pixel sizes given (default 100 µm), counted by level, then random tiles at 1, 4 and 16 µm per pixel. Ends `same` or `differs`. For a change that must leave a part of the body, or another plane, untouched. |
 | `noworker.js [throw\|dead]` | Opens the built page in a headless browser with web workers failing. The page must fall back to the main thread and fill the view. |
+| `labels.js` | Delays label replies in the built viewer. Checks that a stationary view accepts its answer and that changing the tour stop or anatomy discards an obsolete reply. |
 
 ## Looking
 
