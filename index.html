@@ -2831,6 +2831,7 @@ else{const h0=$N[3];cellsN(x,y,px,10,0.3,1.9,2,0.2,166);gH+=$N[3]-h0;$N[3]=h0}}}
 if(ge<1){if((gg<mid)!==o.axial)smusL($N[158]?$N[162]:s,g,px);else smusX(x,y,px)}
 if(ge>0){$N[4]=mix($N[4],gE,ge);$N[3]=mix($N[3],gH,ge);if(ge>0.5)gLab=gl2}
 return}
+if(o.prostate&&tot-g>=tad*sstep(-0.7,0.3,sdf(o.prostate,x/1000,y/1000))){detrusor(x,y,px,lace);return}
 const se=o.sero&&!(o.bed&&sdf(o.bed,x/1000,y/1000)<0);
 gLab=se?'Serosa':'Adventitia';if(rg||o.advF)fibro(x,y,px,0.45,165);else fibroL($N[158]?$N[162]:s,g,px,0.45);if(se&&tot-g<2.5)$N[3]+=0.5;
 }
@@ -3072,18 +3073,21 @@ H=mix(0.378,0.04+h,det(px,1.5,6))}}}
 $N[4]+=mix(EPE,E,wl);$N[3]+=mix(EPH,H,wl);
 }
 const PRE=0.572,PRH=0.05;
+function prostateStroma(x,y,px){
+fibMus(x,y,px,1.02-0.6*vnoise(x/150,y/150,352)-0.4*vnoise(x/61+7,y/61+3,358),0.66)}
 function prostate(x,y,px,d,o){
 const dep=-d*1000;
 if(dep<150){gLab='Prostatic capsule';fibroD(x,y,px,0.75,o,dep);return}
-const X=x/1000-o.cx,Y=y/1000-o.cy,uq=o.noU?9:hyp(X/2.3,(Y-0.25*X*X)/0.45);
+const X=x/1000-o.cx,Y=y/1000-o.cy,uq=o.cuff?9:hyp(X/2.3,(Y-0.25*X*X)/0.45);
 if(uq<1){gOrg='Prostatic urethra';gLab='Lumen';return}
 if(uq<1.22){gOrg='Prostatic urethra';gLab='Urothelium';$N[4]+=0.42;$N[3]+=0.06;cellsN(x,y,px,9.5,0.85,2.5,1.75,0.4,356);return}
 gLab='Fibromuscular stroma';
+if(o.cuff&&o.cuff(x/1000,y/1000,0)){prostateStroma(x,y,px);return}
 if(px>120){$N[4]+=PRE;$N[3]+=PRH;return}
 voroB(x,y,430,0.85,351);
 const r=$N[7],th=atan2($N[9],$N[8]),gi=vI,gj=vJ,inr=cellInr(gi,gj,430,0.85,351),sd=gi*7+gj,wl=detL(px,30,120);
 const R=inr*0.9*(0.7+0.32*vnoise(cos(th)*3+gi*1.3,sin(th)*3+gj*1.7,357)+0.055*sin(9*th+gj)),g=R-r;
-if(g<0||uq<1.6){const e0=$N[4],h0=$N[3];fibMus(x,y,px,1.02-0.6*vnoise(x/150,y/150,352)-0.4*vnoise(x/61+7,y/61+3,358),0.66);
+if(g<0||uq<1.6||o.cuff&&o.cuff((x-$N[8])/1000,(y-$N[9])/1000,inr/1000)){const e0=$N[4],h0=$N[3];prostateStroma(x,y,px);
 if(wl<1&&uq>=1.6){$N[4]=e0+mix(PRE,$N[4]-e0,wl);$N[3]=h0+mix(PRH,$N[3]-h0,wl)}return}
 let E,H=0;
 if(g<24){gLab='Glandular epithelium';E=mix(0.52,0.3,sstep(9,14,g));const w=det(px,1.5,5);
@@ -6836,15 +6840,19 @@ const rUf={name:'Urethra',muc:mucUro,tm:300,tsm:450,tmp:1100,tad:200,cut:20,mH:0
 const ufC=[[-45.6,888],[-44.6,897],[-40.5,912],[-34,926],[-29.5,935],[-28,938.5]];
 const urF=NEW(tubeOrg('Urethra',mkShape(strokeP(ufC,0.7,0.4),6.5,0.2,true),'uro',{arcs:[{l0:0,r:rUf},{l0:36,r:rUd}],cv:mkCurve(crSpline(ufC,false,0.4),5,0.25),blend:4,
 ext:2.05,tm:300,tsm:450,tmp:1100,tad:200,sero:false,join:[blS],open:true,seed:945,sex:0}));
-add('Prostate',EL(-41.5,895,10,12.5,0.55,2),0,prostate,{cx:-41.5,cy:895,noU:true,sex:1});
 add('Seminal vesicle',EL(-23.5,881,4.5,10.5,0.5,2),0,seminalVesicle,{sex:1});
 const blO={muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.05,mE:0.48,sero:false,lace:'Detrusor muscle'};
+const blMo=NEW(tubeOrg('Urinary bladder',blM,'uro',Object.assign({join:[urM],sex:1},blO)));
+const cuff=(X,Y,r)=>sdf(blM,X,Y)<6.05+r||sdf(urM.sh,X,Y)<0.4+r+1.5*sstep(902,907,Y+r);
+const pr=add('Prostate',EL(-41.5,895,10,12.5,0.55,2),0,prostate,{cx:-41.5,cy:895,cuff,sex:1});
+blMo.prostate=urM.prostate=pr.sh;
 const blF=tubeOrg('Urinary bladder',blS,'uro',Object.assign({join:[urF],sex:0},blO));
-const blMo=NEW(tubeOrg('Urinary bladder',blM,'uro',Object.assign({join:[urM],sex:1,seed:blF.seed},blO)));
+blMo.seed=blF.seed;
 for(const [bl,ur] of [[blF,urF],[blMo,urM]]){
 bl.mrg=[ur];bl.mrgW=0;ur.mrg=[bl];ur.mrgW=1;
 ur.ext=bl.ext+0.45;
 ur.mrgL=6000}
+blMo.ext=urM.ext;
 uroLips(blF,urF,[[-46.5,890.4],[-44.4,890.3]]);
 uroLips(blMo,urM,[[-36.8,879.6],[-34.5,878.8]]);
 add('Pubic symphysis',EL(-71,885,6,12.5,0.2,2),0,(x,y,px,d)=>{const s=x*0.2+y*0.98,n=x*0.98-y*0.2;

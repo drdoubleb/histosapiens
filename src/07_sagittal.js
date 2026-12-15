@@ -585,11 +585,17 @@ function buildSagittal(){
   const ufC=[[-45.6,888],[-44.6,897],[-40.5,912],[-34,926],[-29.5,935],[-28,938.5]];
   const urF=NEW(tubeOrg('Urethra',mkShape(strokeP(ufC,0.7,0.4),6.5,0.2,true),'uro',{arcs:[{l0:0,r:rUf},{l0:36,r:rUd}],cv:mkCurve(crSpline(ufC,false,0.4),5,0.25),blend:4,
     ext:2.05,tm:300,tsm:450,tmp:1100,tad:200,sero:false,join:[blS],open:true,seed:945,sex:0}));
-  add('Prostate',EL(-41.5,895,10,12.5,0.55,2),0,prostate,{cx:-41.5,cy:895,noU:true,sex:1});
   add('Seminal vesicle',EL(-23.5,881,4.5,10.5,0.5,2),0,seminalVesicle,{sex:1});   // behind the base of the bladder, its lower end against the back of the prostate
   const blO={muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.05,mE:0.48,sero:false,lace:'Detrusor muscle'};
+  // Both halves of the shared neck must precede the prostate. Otherwise its base cuts between detrusor and sphincter.
+  const blMo=NEW(tubeOrg('Urinary bladder',blM,'uro',Object.assign({join:[urM],sex:1},blO)));
+  // Leave a cuff of fibromuscular stroma at the base (the joined wall reaches 5.95 mm from the bladder)
+  // and beside the urethra, widening where the external sphincter begins at the apex.
+  const cuff=(X,Y,r)=>sdf(blM,X,Y)<6.05+r||sdf(urM.sh,X,Y)<0.4+r+1.5*sstep(902,907,Y+r);
+  const pr=add('Prostate',EL(-41.5,895,10,12.5,0.55,2),0,prostate,{cx:-41.5,cy:895,cuff,sex:1});
+  blMo.prostate=urM.prostate=pr.sh;
   const blF=tubeOrg('Urinary bladder',blS,'uro',Object.assign({join:[urF],sex:0},blO));
-  const blMo=NEW(tubeOrg('Urinary bladder',blM,'uro',Object.assign({join:[urM],sex:1,seed:blF.seed},blO)));
+  blMo.seed=blF.seed;
   // At the neck of the bladder the walls of bladder and urethra are drawn as one (see `mrg` in the tube): the folds die away, the layers ease from one to
   // the other, and the corner is rounded.
   // The bladder keeps its wall; the urethra starts out with the bladder's and thins to its own, which makes the muscular funnel of the bladder neck.
@@ -597,6 +603,7 @@ function buildSagittal(){
     bl.mrg=[ur];bl.mrgW=0;ur.mrg=[bl];ur.mrgW=1;
     ur.ext=bl.ext+0.45;   // 5.65 mm including the rounding, within the 6.5 mm band of the urethra
     ur.mrgL=6000}
+  blMo.ext=urM.ext;   // the rounded corner extends beyond the unjoined wall on the bladder side too
   uroLips(blF,urF,[[-46.5,890.4],[-44.4,890.3]]);
   uroLips(blMo,urM,[[-36.8,879.6],[-34.5,878.8]]);
   add('Pubic symphysis',EL(-71,885,6,12.5,0.2,2),0,(x,y,px,d)=>{const s=x*0.2+y*0.98,n=x*0.98-y*0.2;

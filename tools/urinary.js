@@ -45,6 +45,30 @@ function stop(name,px,organ,part){
   const s=tour.get(name),q=at(s.x,s.y,px);
   assert.deepEqual([q.organ,q.part],[organ,part],name)}
 
+// Read down from the neck and outwards from the prostatic urethra at 10 µm intervals.
+// Each line must cross the wall once and meet stroma or capsule before any glands.
+function prostateJoin(ur){
+  function section(x0,y0,dx,dy){
+    let n=0,lining=false;
+    for(let i=0;i<=300;i++){
+      const x=x0+dx*i/100,y=y0+dy*i/100,q=at(x,y,4);
+      if(q.organ==='Prostate'){
+        assert.ok(i>0,'missing wall at '+x+', '+y);
+        if(n<6)assert.ok(['Fibromuscular stroma','Prostatic capsule'].includes(q.part),'cut gland at '+x+', '+y);
+        n++;
+        if(dx&&n===6)break}
+      else{
+        assert.ok(!n&&(q.organ===bladder||q.organ===ur),'split neck at '+x+', '+y);
+        if(q.part==='Urothelium')lining=true;
+        if(dy&&x>=-43.5&&x<=-38.5)assert.notEqual(q.part,'Adventitia','outer coat deep in the prostate at '+x+', '+y)}}
+    assert.ok(n>=6,'missing prostate beyond '+x0+', '+y0);
+    if(dx)assert.ok(lining,'missing urethral lining at '+y0)}
+  // Scan both flanks of the outlet every 50 µm. A single row across the funnel missed the split just below it.
+  for(const [left,right] of [[-44.9,-38.5],[-35.8,-35]])for(let i=left*20;i<=right*20;i++)section(i/20,883,0,1);
+  for(const [x,y] of [[-37.5,886.3],[-40,892],[-44.5,900],[-47.1,904.5]])for(const side of [-1,1])section(x,y,side,0);
+  // The rounded outer coat continues past the join behind the outlet.
+  for(let i=0;i<=20;i++)assert.equal(at(-29.9,881.65+i/100,4).part,'Adventitia')}
+
 for(const sex of [0,1]){
   E.setPlane(0);E.setSex(sex);
   for(const side of [-1,1]){
@@ -79,6 +103,7 @@ for(const sex of [0,1]){
   if(sex){
     trace([[-36,873],[-35.5,877],[-36.5,884],[-40,892],[-44.5,900]],[bladder,ur]);
     lip(-36.830660,879.618196,-0.64811,0.76154);lip(-34.513937,878.784793,0.81498,0.57949);
+    prostateJoin(ur);
     stop('Male bladder neck',32,ur,'Internal urethral sphincter')}
   else{
     trace([[-45.6,884],[-45.6,888],[-44.6,897],[-40.5,912]],[bladder,ur]);
@@ -87,4 +112,4 @@ for(const sex of [0,1]){
   // Neither fat nor prostate should interrupt the muscular funnel at the bladder neck.
   const [x0,x1,y]=sex?[-39.8,-32,883]:[-49.5,-41.5,895];
   for(let x=x0;x<=x1;x+=0.01)assert.ok([bladder,ur].includes(at(x,y,16).organ),'gap at '+x+', '+y)}
-console.log('urinary: both ureters, muscle coats, trigone, both bladder necks, eight lips and four tour stops passed');
+console.log('urinary: both ureters, muscle coats, trigone, both bladder necks, prostate base and urethra, eight lips and four tour stops passed');

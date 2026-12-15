@@ -468,6 +468,9 @@ function tube(x,y,px,d,o){
     if(ge<1){if((gg<mid)!==o.axial)smusL(obOn?obT0:s,g,px);else smusX(x,y,px)}
     if(ge>0){oE=mix(oE,gE,ge);oH=mix(oH,gH,ge);if(ge>0.5)gLab=gl2}
     return}
+  // The bladder's outer connective tissue thins away where the neck meets the prostate.
+  // Here smooth muscle continues directly into the fibromuscular stroma.
+  if(o.prostate&&tot-g>=tad*sstep(-0.7,0.3,sdf(o.prostate,x/1000,y/1000))){detrusor(x,y,px,lace);return}
   const se=o.sero&&!(o.bed&&sdf(o.bed,x/1000,y/1000)<0);   // (o.bed: where the tube lies in this shape (the gallbladder in its bed in the liver) it has no serosa)
   gLab=se?'Serosa':'Adventitia';if(rg||o.advF)fibro(x,y,px,0.45,165);else fibroL(obOn?obT0:s,g,px,0.45);if(se&&tot-g<2.5)oH+=0.5;
 }
