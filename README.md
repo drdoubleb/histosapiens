@@ -2,7 +2,7 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes: a 1.75 m coronal section of the whole body, and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files: every pixel is computed in the browser at the moment you look at it. At 40× the coronal slide would be about 25 terapixels; the page is about 585 KB, or 224 KB compressed in transit.
+`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files. The browser computes every pixel as you look at it. At 40× the coronal slide would be about 25 terapixels. The page is about 586 KB, or 224 KB compressed in transit.
 
 It is a stylised teaching model, not a diagnostic reference.
 
@@ -35,7 +35,9 @@ At **Atrial endocardium**, follow the right superior pulmonary vein into the roo
 
 At **Ureter**, compare the inner longitudinal muscle fibres, cut lengthwise, with the circular fibres outside them, cut across. A second longitudinal layer appears on the outside in the lower third. In the female coronal section, parts of the ureters pass behind the uterine tubes and right ovary.
 
-At **Ureteric openings**, compare the smooth trigone between the openings with the folds at the dome. Follow the **Intramural ureter** obliquely through the bladder wall. Its own muscle bundles run predominantly lengthwise. Zoom in to see the umbrella cells turn round the lip. In the sagittal section, compare **Female bladder neck** and **Male bladder neck**. The detrusor narrows around the beginning of the urethra, which in the male passes through the prostate. [Compare the ureter wall, openings and bladder necks](docs/urinary.webp).
+At **Ureteric openings**, compare the smooth trigone between the openings with the folds at the dome. Follow the **Intramural ureter** obliquely through the bladder wall. Its own muscle bundles run predominantly lengthwise. Zoom in to see the umbrella cells turn round the lip. [Compare the ureter wall, openings and bladder necks](docs/urinary.webp).
+
+In the sagittal section, compare **Female bladder neck** and **Male bladder neck**. Follow the detrusor as it narrows around the beginning of the urethra. In the male, the pale outer coat tapers at the base of the prostate, where the smooth muscle meets the fibromuscular stroma. Look for the first prostatic glands just beyond it. [See the junction at several magnifications](docs/bladder-neck.webp).
 
 **Earlier versions.** The [archived viewer](https://github.com/drdoubleb/histosapiens/tree/archive/classic) preserves Classic and the original switch. Download its [index.html](https://github.com/drdoubleb/histosapiens/raw/5105f6d90950e1f999fc4246fe69626971c883fb/index.html) and open it locally to compare the two styles. The [original stain comparison](docs/realistic-he.webp) and [later changes to tubules, hepatic plates and acini](docs/realistic-profiles.webp) show the earlier rendering above the newer one.
 

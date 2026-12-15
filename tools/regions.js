@@ -198,4 +198,9 @@ module.exports=[
       .concat([[1,0,-46.517,890.368,'female neck, anterior'],[1,0,-44.366,890.308,'female neck, posterior'],
         [1,0,-48.85,896,'bladder to urethral muscle'],[1,1,-36.831,879.618,'male neck, anterior'],
         [1,1,-34.514,878.785,'male neck, posterior'],[1,1,-34.9,884,'neck to prostate']])},
+  {name:'prostate',about:'bladder neck and prostatic urethra',tiles:2,
+    px:[0.25,0.5,1,2,4,5,8,16,29.99,30,32,64,119.99,120,120.01,128,251],
+    points:[[1,1,-41.6,883.86,'detrusor above prostate'],[1,1,-44.1,884.95,'adventitia at prostate base'],
+      [1,1,-41.8,885.74,'sphincter to stroma'],[1,1,-29.9,881.75,'outer coat behind outlet'],
+      [1,1,-40.99,892,'periurethral stroma'],[1,1,-46.23,904.97,'prostate apex']]},
 ];

@@ -141,18 +141,23 @@ function epididymis(x,y,px,d,o){
   oE+=mix(EPE,E,wl);oH+=mix(EPH,H,wl);
 }
 const PRE=0.572,PRH=0.05;   // the prostate from far off: the mean colour of its glands and stroma
+function prostateStroma(x,y,px){
+  fibMus(x,y,px,1.02-0.6*vnoise(x/150,y/150,352)-0.4*vnoise(x/61+7,y/61+3,358),0.66)}
 function prostate(x,y,px,d,o){
   const dep=-d*1000;
   if(dep<150){gLab='Prostatic capsule';fibroD(x,y,px,0.75,o,dep);return}
-  const X=x/1000-o.cx,Y=y/1000-o.cy,uq=o.noU?9:hyp(X/2.3,(Y-0.25*X*X)/0.45);   // (in the sagittal section the urethra is drawn along its length, as an organ of its own)
+  const X=x/1000-o.cx,Y=y/1000-o.cy,uq=o.cuff?9:hyp(X/2.3,(Y-0.25*X*X)/0.45);   // (in the sagittal section the urethra is drawn along its length, as an organ of its own)
   if(uq<1){gOrg='Prostatic urethra';gLab='Lumen';return}
   if(uq<1.22){gOrg='Prostatic urethra';gLab='Urothelium';oE+=0.42;oH+=0.06;cellsN(x,y,px,9.5,0.85,2.5,1.75,0.4,356);return}
   gLab='Fibromuscular stroma';
+  // No glands in the cuff. Keep the stroma's own colour as the glands around it fade from view.
+  if(o.cuff&&o.cuff(x/1000,y/1000,0)){prostateStroma(x,y,px);return}
   if(px>120){oE+=PRE;oH+=PRH;return}
   voroB(x,y,430,0.85,351);
   const r=vF,th=atan2(vDy,vDx),gi=vI,gj=vJ,inr=cellInr(gi,gj,430,0.85,351),sd=gi*7+gj,wl=detL(px,30,120);
   const R=inr*0.9*(0.7+0.32*vnoise(cos(th)*3+gi*1.3,sin(th)*3+gj*1.7,357)+0.055*sin(9*th+gj)),g=R-r;
-  if(g<0||uq<1.6){const e0=oE,h0=oH;fibMus(x,y,px,1.02-0.6*vnoise(x/150,y/150,352)-0.4*vnoise(x/61+7,y/61+3,358),0.66);
+  // Test the whole acinus at its centre. Even at the tip of a fold R is less than inr.
+  if(g<0||uq<1.6||o.cuff&&o.cuff((x-vDx)/1000,(y-vDy)/1000,inr/1000)){const e0=oE,h0=oH;prostateStroma(x,y,px);
     if(wl<1&&uq>=1.6){oE=e0+mix(PRE,oE-e0,wl);oH=h0+mix(PRH,oH-h0,wl)}return}   // the stroma comes into view at the same rate as the glands in it
   let E,H=0;
   if(g<24){gLab='Glandular epithelium';E=mix(0.52,0.3,sstep(9,14,g));const w=det(px,1.5,5);
