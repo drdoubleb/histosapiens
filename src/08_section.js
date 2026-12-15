@@ -212,8 +212,9 @@ function acinarSection(x,y,px,b,seed,duct,muc){
     const basal=sstep(10.7,3.15,b+1.65*tint+1.1*grain);
     if(muc){
       gLab='Mucous acinus';
-      e=0.053+wall*(0.108+0.075*basal+0.076*tint+0.048*grain);
-      h=0.037+0.054*basal+mix(0.062,hn,w);
+      // Keep the mean as pale as the low-power mucous lobule, including its darker margins.
+      e=0.045+wall*(0.082+0.042*basal+0.059*tint+0.039*grain);
+      h=0.018+0.033*basal+mix(0.072,hn,w);
     }else{
       gLab=pan?'Pancreatic acinus':'Serous acinus';
       const apical=1-basal;
