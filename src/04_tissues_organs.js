@@ -479,15 +479,17 @@ function heart(x,y,px,d,o){
 // The lining of a ventricle (o.pk). Under the endothelium lies the endocardium proper, a layer of dense collagen and elastic fibres. Between it and the
 // myocardium, in bands with none between, run the Purkinje fibres of the conducting system: cells much larger than those of the working myocardium,
 // pale because they hold glycogen and few myofibrils, the myofibrils they have pushed out to the rim, a round nucleus (sometimes two) in the middle.
-// A Purkinje cell is kept or left out whole, by where its own centre lies in the layer. The other chambers have the plain lining they had.
+// A Purkinje cell is kept or left out whole, by where its own centre lies in the layer.
 // PKF: the mean of the layer the Purkinje fibres lie in, cells and the loose tissue between them (E, H, R; measured from the detail).
 const PKF=[0.475,0.026,0.017];
 function pkT(o,s){const a=s/(o.sh.L*1000)*TAU,q=o.sh.L*1000/TAU/1100,e=s<o.sh.L*1000-s?s:o.sh.L*1000-s;   // how thick the layer of Purkinje fibres is at s um along the wall; none where the count along the wall starts again
   return 240*sstep(0.5,0.64,vnoise(q*cos(a)+7.3,q*sin(a)+3.1,1040))*sstep(60,360,e)}
 let pkI=1e9,pkJ=1e9,pkO=null,pkOk=0;
+function heartEndothelium(s,g,px){
+  oE+=0.45;const k=floor(s/22),f=s-(k+0.5)*22;if(h2(k,3,1041)<0.7&&(!cgOn||cgR>=cgA*f+cgB*(g-1.4)))oH+=nucl(f,g-1.4,5,1.1,1,0,px,1.9,0.2)}
 function endocard(x,y,px,g,o){
-  const s=sarc(o.sh,x/1000,y/1000)*1000,T=pkT(o,s);if(g>(T>0?T+66:52))return false;
-  if(g<3&&px<3.5){gLab='Endocardium';oE+=0.45;const k=floor(s/22),f=s-(k+0.5)*22;if(h2(k,3,1041)<0.7)oH+=nucl(f,g-1.4,5,1.1,1,0,px,1.9,0.2);return}   // endothelium
+  const s=sarc(o.sh,x/1000,y/1000)*1000,T=o.pk?pkT(o,s):0;if(g>(T>0?T+66:52))return false;
+  if(g<3&&px<3.5){gLab='Endothelium';heartEndothelium(s,g,px);return}
   if(g<52){gLab='Endocardium';fibroL(s,g,px,0.62);return}
   const gp=g-52;gLab='Subendocardium';
   if(px>=8){const k=det(px,40,90);   // from far off the layer is too thin to show, and takes the colour of the myocardium behind it rather than run round the wall as a broken line
@@ -504,8 +506,85 @@ function endocard(x,y,px,g,o){
   if(px>4){const k=det(px,4,8);oE=e0+mix(PKF[0],oE-e0,k);oH=h0+mix(PKF[1],oH-h0,k);oR+=PKF[2]*(1-k)}
 }
 function chamber(x,y,px,d,o){
-  if(d>0){if(o.pk)return endocard(x,y,px,d*1000,o);gLab='Endocardium';oE+=0.5;oH+=0.12;return}
+  if(d>0)return endocard(x,y,px,d*1000,o);
   gOrg=o.name;blood(x,y,px);
+}
+// A mouth can affect only the first 0.36 mm beyond the reach of the lining (0.22 mm).
+function atriumTile(o,X,Y,R){
+  const list=o.mouths;list.length=0;
+  for(const v of o.ports)if(sdf(v.sh,X,Y)<R+0.6)list.push(v)}
+// The atrium and each of its mouths draw the side nearer their own lumen. The two depths meet
+// in a rounded corner (at most 90 um beyond either outline). Leave the blood inside each outline
+// to its own organ, including where the vena cava is in front of the right atrium.
+function atrium(x,y,px,d,o){
+  if(d<=0){blood(x,y,px);return}
+  let b=2,v=null;
+  if(o.mouths)for(let i=0;i<o.mouths.length;i++){
+    const p=o.mouths[i],e=sdf(p.sh,x/1000,y/1000);if(e<d)return false;
+    if(e<b){b=e;v=p}}
+  return atrialWall(x,y,px,o,v,d,b)}
+// Keep the ordinary vessel renderer for tiles away from the atrium. The widest wall is 0.6 mm
+// and the transition reaches another 1.1 mm beyond it.
+function inletTile(o,X,Y,R){
+  const sh=o.atr.sh,r=R+2;
+  o.fn=X<sh.bx0-r||X>sh.bx1+r||Y<sh.by0-r||Y>sh.by1+r?vessel:inlet}
+function inlet(x,y,px,d,o){
+  if(d<=0){if(o.w)return vessel(x,y,px,d,o);blood(x,y,px);return}
+  const a=o.atr,b=sdf(a.sh,x/1000,y/1000);if(b<=d)return false;
+  if(b-d>=1.1)return o.w?vessel(x,y,px,d,o):endocard(x,y,px,d*1000,o);
+  return atrialWall(x,y,px,a,o,b,d)}
+// g: depth under the shared surface, u: difference of depths (positive on the side of the
+// vein or AV opening). The atrial lining thins to the intima of the vein, or continues into
+// the ventricular inlet as a sheet of collagen. Purkinje fibres belong to the ventricles alone.
+function atrialWall(x,y,px,a,v,da,dv){
+  const g=sMin(da,dv,0.36)*1000;if(g<0){blood(x,y,px);return}
+  if(da<=dv&&g>=114)return false;
+  const u=(da-dv)*1000,t=sstep(0,1100,u),vein=u>0&&v.w>0,cv=vein&&v.w>=600?1:0,iv=cv?9:5;
+  // Teaching ranges in um, including the loose tissue at the muscle. Even at the thickest
+  // part of the left atrium the wall and rounding fit inside the 220 um search band.
+  const n=vnoise(x/540,y/540,1045),h=a.left?80+34*n:50+24*n,ti=mix(h,vein?iv:52,t);
+  if(g>=ti){
+    if(!vein)return false;
+    // Each layer tapers to nothing at the atrium, leaving just the lining. A straight stretch
+    // of vein here, clear of all other branches: no change of pattern or vessel type in vsTex.
+    const w=ti+(v.w-iv)*t,med=ti+(v.w*(cv?0.2:0.3)-iv)*t;if(g>=w)return false;
+    if(px>=13){vsFar(g,v,false,0,cv,ti,med);oE+=vfE;oH+=vfH;return}
+    vjN=0;vjTp=0;vjDp=1;vsTex(x,y,px,v,vsS(v,x/1000,y/1000),g,false,0,cv,ti,med,w);return}
+  const q=1-t,z=g/ti,loose=q*sstep(0.56,0.82,z),X=x/1000,Y=y/1000;
+  const surface=g<(vein?3-0.6*t:3)&&px<3.5;
+  gLab=surface?'Endothelium':vein?'Tunica intima':loose>0.5?'Subendocardium':'Endocardium';
+  // As the section grain disappears, keep the mean light of the lining at high power.
+  const amt=(mix(vein?0.5:0.62,0.58,q)-0.2*loose)*(1-q*0.048*(px>=16?1:1-secFade));
+  const m=q*(a.left?1:0.3)*sstep(0.13,0.28,z)*sstep(0.67,0.48,z);
+  // At the bend the fibres turn with the surface. Use the same gate as at a branching vessel:
+  // blend the collagen across the line, keeping a nucleus whole on the side containing its centre.
+  if(abs(u)<22&&px<20){
+    const sa=vsS(a,X,Y),sv=vsS(v,X,Y),k=sstep(-22,22,u);
+    let dx=0,dy=0;
+    if(px<5){
+      sdfD(a.sh,X,Y,da);const ax=sgX,ay=sgY;sdfD(v.sh,X,Y,dv);
+      dx=ax-sgX;dy=ay-sgY;const wa=0.5-u/720;   // derivative of the smooth minimum above
+      vgX=sgX+wa*dx;vgY=sgY+wa*dy;
+      cgOn=1;vsGate(a,X,Y,sa,-u,-dx,-dy)}
+    atrialLining(sa,g,px,amt,m,surface,false);
+    const e=oE,b=oH;oE=0;oH=0;
+    if(cgOn)vsGate(v,X,Y,sv,u,dx,dy);
+    atrialLining(sv,g,px,amt,m,surface,v.w>0);cgOn=0;
+    oE=mix(e,oE,k);oH=mx(b,oH);return}
+  if(!surface&&px<5&&(g<10||ti-g<7)){   // keep the flattened fibroblast nuclei clear of either face
+    cgOn=1;cgA=0;cgB=g<ti/2?1:-1;cgR=cgB>0?g-6:ti-g-3}
+  atrialLining(px<20?vsS(u>0?v:a,X,Y):0,g,px,amt,m,surface,vein);cgOn=0}
+function atrialLining(s,g,px,amt,m,surface,vein){
+  if(surface)return vein?vsEndothelium(s,g,px):heartEndothelium(s,g,px);
+  fibroL(s,g,px,amt);
+  // A few strands of smooth muscle and fine wavy elastic fibres, most conspicuous on the left.
+  if(m>0){
+    if(px>=20){oE=mix(oE,0.78,0.24*m);oH=mix(oH,0.055,0.24*m);return}
+    const f=sstep(0.54,0.76,vnoise(s/165,g/14,1046));
+    const w=m*mix(0.24,f,det(px,5,20));
+    if(w>0){const e=oE,b=oH;oE=0;oH=0;smusL(s,g,px,0);oE=mix(e,oE,w);oH=mix(b,oH,w)}
+    if(px<5){const j=floor(g/14),r=g-(j+0.5)*14-2.1*sin(s/18+3*vnoise(s/95,j,1047));
+      oE+=0.31*m*(1-f)*line(abs(r),0.56,px)*det(px,1,5)}}
 }
 // ----- nervous system -----
 // The brain from far off is the colour its cells and fibres come to at high power, measured: a tissue of dark nuclei on a pale ground passes more

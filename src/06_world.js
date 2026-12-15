@@ -165,10 +165,10 @@ function buildCoronal(){
   const rpa=V('Right pulmonary artery',[[18,397],[2,398],[-14,399],[-28,400],[-37,402],[-47,406]],[6.5,6,5.5,5.5,5,4.5],800,true);
   const vein=(n,pts,R,w,h=0.35)=>NEW(add(n,mkShape(strokeP(pts,R,0,true),2.6,h,true),w/1000,vessel,{w,art:false}));
   const cLV=add('Left ventricle',EL(46,478,20,37,-0.4,2,true),0.31,chamber,{pk:true}),cRV=add('Right ventricle',EL(-14,484,16,31,0.15,2,true),0.31,chamber,{pk:true});   // (pk: Purkinje fibres under the endocardium)
-  const cRA=add('Right atrium',EL(-22,426,12,15,0,2),0.05,chamber),cLA=add('Left atrium',EL(39.5,423,11.5,10,0,2),0.05,chamber);
-  const avR=NEW(add('Right ventricle',ST([[-21,437],[-16.5,456]],6,2),0.05,chamber)),avL=NEW(add('Left ventricle',ST([[43,431],[44,452]],5.5,2),0.05,chamber));   // the atrioventricular orifices
-  avR.join=[cRA.sh,cRV.sh];avL.join=[cLA.sh,cLV.sh];cRA.join=[avR.sh];cRV.join=[avR.sh];cLA.join=[avL.sh];cLV.join=[avL.sh];
-  pt.join=[cRV.sh,rpa.sh,avR.sh];rpa.join=[pt.sh];aoT.join=[cLV.sh,avL.sh];svc.join=[cRA.sh];
+  const cRA=add('Right atrium',EL(-22,426,12,15,0,2,true),0.22,atrium),cLA=add('Left atrium',EL(39.5,423,11.5,10,0,2,true),0.22,atrium,{left:true});
+  const avR=NEW(add('Right ventricle',ST([[-21,437],[-16.5,456]],6,2,true),0.22,inlet)),avL=NEW(add('Left ventricle',ST([[43,431],[44,452]],5.5,2,true),0.22,inlet));   // the atrioventricular orifices
+  avR.join=[cRV.sh];avL.join=[cLV.sh];cRV.join=[avR.sh];cLV.join=[avL.sh];
+  pt.join=[cRV.sh,rpa.sh,avR.sh];rpa.join=[pt.sh];aoT.join=[cLV.sh,avL.sh];
   // The coronary vessels, cut across where they run round the heart in the grooves between atria and ventricles, in fat: on the right the right
   // coronary artery with the small cardiac vein, on the left the circumflex artery with the great cardiac vein.
   NEW(add('Right coronary artery',EL(-34.66,446.56,1.55,1.4,0.3,2,true),0.38,vessel,{w:380,art:true,xs:true}));NEW(add('Small cardiac vein',EL(-35.93,449.96,0.85,1,0.2,2,true),0.15,vessel,{w:150,art:false,xs:true}));
@@ -185,7 +185,6 @@ function buildCoronal(){
   const cava=tree([ivt,rhv,mhv,lhv],1.6,0.37,[-28,470],[-15,559,12.4,3000,400,0,1],
     (X,Y)=>Y<559?'Inferior vena cava':X<-25.2-mx(0,Y-571)*1.35?'Right hepatic vein':X>-4.8?'Left hepatic vein':Y>571.4?'Middle hepatic vein':'Inferior vena cava');
   cava.under=[{sh:SP([[-37,446],[-29,443.8],[-15,443.3],[2,467],[2,517],[-6,530],[-22,525],[-31,514],[-36,485]],1),ext:0}];
-  cRA.join.push(cava.sh);cava.join=[cRA.sh];
   // Upper and lower pulmonary veins from each hilum, opening separately on the back of the left atrium.
   // Both right veins pass behind the great arteries. The upper crosses behind the superior vena cava and
   // the lower behind the right atrium, with a rim of the atrial wall left in front of it.
@@ -194,7 +193,11 @@ function buildCoronal(){
   const ri=vein('Right inferior pulmonary vein',[[-56,433],[-43,428.5],[-30,423.9],[-15,421.7],[3,421],[18,422.1],[35,425.7]],radS([2.9,3,3.1,3.2]),400);
   const ls=vein('Left superior pulmonary vein',[[72,411],[60,413.2],[46,415.7]],radS([3.3,3.4,3.45]),400);
   const li=vein('Left inferior pulmonary vein',[[78,431],[63,427.8],[46,424.6]],radS([2.9,3.1,3.1]),400);
-  for(const v of [rs,ri,ls,li]){v.join=[cLA.sh];cLA.join.push(v.sh)}
+  // Each atrium shares its lining with the mouths of its veins and its atrioventricular opening.
+  cLA.ports=[avL,rs,ri,ls,li];cRA.ports=[avR,svc,cava];
+  for(const a of [cLA,cRA]){
+    a.mouths=[];a.tcl=atriumTile;
+    for(const v of a.ports){v.atr=a;v.fn=inlet;if(v.w)v.tcl=inletTile}}
   add('Heart',SP([[-6,392],[18,388],[42,398],[62,420],[77,455],[84,492],[80,520],[63,533],[30,537],[-5,534],[-29,521],[-39,492],[-38,452],[-30,416]],4),0,heart,{grv:[[-37.6,447.75,4800,5],[72.5,441.9,4800,5.5]]});
   // hilar lymph nodes, with carbon in their sinuses
   const hilar=(x,y,px,d,o)=>{lymphNode(x,y,px,d,o);const md=gLab==='Medullary sinus'||gLab==='Medullary cord';if(md||gLab==='Paracortex'){

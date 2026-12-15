@@ -23,6 +23,9 @@ for(const sex of [0,1]){
   lumen(63,427.8,42,424,'Left inferior pulmonary vein',la);
   lumen(-21,403,-21,425,svc,ra);
   lumen(-30.3,442,-29,433,ivc,ra);
+  // Follow the returning blood through the open mitral and tricuspid valves.
+  lumen(43,428,44,457,la,'Left ventricle');
+  lumen(-21,430,-17.25,457.5,ra,'Right ventricle');
   lumen(-15,536,-15,558,ivc);
   lumen(-35,570,-17,561,'Right hepatic vein',ivc);
   lumen(-21,578,-15,564,'Middle hepatic vein',ivc);
