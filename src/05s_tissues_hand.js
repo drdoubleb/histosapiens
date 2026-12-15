@@ -141,15 +141,19 @@ function hMuscle(x,y,px,d,o){if(d>-0.025){gLab='Epimysium';fibroP(x,y,px,0.78,o.
 // wall does. The forearm's muscles end along the line hEnd, a little above the wrist; below them, under the fascia, is fat. The deep fascia thins
 // out across the wrist (where it is the retinacula) and is gone from the hand: there each muscle has its own fascia, and in the fingers there is fat
 // from the skin to the bones and joints.
-function hEnd(u){return -33+5*vnoise(u/7,0.5,748)}
+// The muscle tapers off earlier near the fascia and the ulnar tendon.
+function hEnd(u){return -33+5*vnoise(u/7,0.5,748)-11*sstep(12,18,u)-8*sstep(-20,-25,u)}
 function handWall(x,y,px,dB,a){
   const X=x/1000,Y=y/1000;hLoc(a.s,X,Y);
-  const acral=sstep(836,866,Y),ft=mix(regionFat(X,Y),1900,sstep(-30,-6,hV))*(0.8+0.4*vnoise(x/30000,y/30000,201));
+  const acral=sstep(37,67,hV),ft=mix(regionFat(X,Y),1900,sstep(-30,-6,hV))*(0.8+0.4*vnoise(x/30000,y/30000,201));
   wallLayers(x,y,px,-dB*1000,X,Y,acral,a.sh,mix(2300,3300,acral),ft,handDeep,110*sstep(4,-8,hV));
 }
 function handDeep(x,y,px){
   const e=hEnd(hU);
-  if(hV<e-0.15){gOrg='Skeletal muscle';muscle(x,y,px,0,1);return}
+  if(hV<e-0.15){
+    // Start with the body wall's fibre coordinates. Over the next 20 mm turn the fibres onto the line of the shafts.
+    const shift=gWs.s*forearmSlope*aRamp(y-(HYW[0]+10)*1000,10000);
+    gOrg='Skeletal muscle';muscle(x-shift,y,px,0,1);return}
   if(hV<e){gOrg='Forearm';gLab='Aponeurosis';fibro(x,y,px,0.84,749);return}
   gOrg=hV>-6?'Hand':'Wrist';fatLob(x,y,px);
 }

@@ -1,9 +1,12 @@
 // ===== the hand and wrist (coronal section): outline, bones, joints, muscles, tendons =====
 // The section passes through the hand in the plane of the palm, as it does through a hand hanging in the anatomical position: it cuts the
 // metacarpals and phalanges along their length, the carpus through all its bones but the pisiform, and the distal radius and ulna.
-// Each hand is laid out in a frame of its own: u mm towards the thumb, v mm towards the fingertips, from the middle of the radiocarpal joint (HO),
-// the hand turned a little towards the little finger (HRT). s: 1 for the hand on the viewer's right (the subject's left), -1 for the other.
-const HO=[259,799],HRT=-0.087,HCS=Math.cos(HRT),HSN=Math.sin(HRT);
+// The metacarpals, thumb first: base (u, v), head centre (u, v), and the radii of base, shaft and head.
+const HMC=[[21.6,35.4,40,70.4,6.6,4.4,7.1],[10.4,36.2,23.4,96.2,5.8,3.8,6.5],[1.1,36.6,4.9,93.6,6.1,3.9,6.7],[-8.1,36.2,-12.4,87.2,4.9,3.3,6.1],[-15.4,35.2,-26.8,80.8,5.2,3.3,5.9]];
+// The wrist lies on the continuation of the forearm, just radial to the midpoint between the two shafts. In neutral position
+// the third metacarpal runs parallel to the forearm. Subtract its own angle in the palm when turning the entire hand.
+// u is in mm towards the thumb, v towards the fingertips. s = 1 on the viewer's right (subject's left), -1 on the other side.
+const HO=[265,799],HRT=Math.atan(forearmSlope)-Math.atan2(HMC[2][2]-HMC[2][0],HMC[2][3]-HMC[2][1]),HCS=Math.cos(HRT),HSN=Math.sin(HRT);
 function hW(s,u,v){return [s*(HO[0]+u*HCS+v*HSN),HO[1]-u*HSN+v*HCS]}
 let hU=0,hV=0;
 function hLoc(s,X,Y){const dx=s*X-HO[0],dy=Y-HO[1];hU=dx*HCS-dy*HSN;hV=dx*HSN+dy*HCS}   // (the frame's u, v of a point, in hU, hV)
@@ -42,8 +45,6 @@ const skSp=(s,P)=>skPoly(crSpline(hPts(s,P),true,0.5));       // a closed spline
 // L long: radii of base, shaft and head; its head is the round end. tuft: a distal phalanx, whose end is the tuft.
 function skLong(s,P0,a,L,Rb,Rs,Rh,tuft){const du=sin(a),dv=cos(a),p=t=>[P0[0]+du*t,P0[1]+dv*t],e=L-Rh;
   return skLine(hPts(s,[p(0.8*Rb),p(e)]).flat(),t=>Rs+(Rb-Rs)*sstep(tuft?0.4:0.3,0,t)+(Rh-Rs)*sstep(tuft?0.6:0.68,1,t))}
-// The metacarpals, thumb first: base (u, v), head centre (u, v), and the radii of base, shaft and head.
-const HMC=[[21.6,35.4,40,70.4,6.6,4.4,7.1],[10.4,36.2,23.4,96.2,5.8,3.8,6.5],[1.1,36.6,4.9,93.6,6.1,3.9,6.7],[-8.1,36.2,-12.4,87.2,4.9,3.3,6.1],[-15.4,35.2,-26.8,80.8,5.2,3.3,5.9]];
 // The digits: the angle of the phalanges (degrees towards the thumb); for each phalanx its length and the radii of base, shaft and head (or tuft);
 // the width of each joint (MCP, then interphalangeal); the half-width of the digit's soft tissue over its bone at the proximal phalanx and at the tip.
 const HDG=[[20,[[31,6.4,4.4,5.4],[22,5.4,3.4,4.6]],[1.9,1.4],[5.8,5.4]],
@@ -52,7 +53,7 @@ const HDG=[[20,[[31,6.4,4.4,5.4],[22,5.4,3.4,4.6]],[1.9,1.4],[5.8,5.4]],
   [-5,[[41,5.8,3.9,4.8],[26,4.9,3.3,4],[18,4.1,2.3,3.4]],[1.9,1.5,1.3],[4.9,4.8]],
   [-11.5,[[33,5.2,3.5,4.4],[19,4.4,3,3.6],[16,3.8,2.1,3.1]],[1.8,1.4,1.2],[4.6,4.5]]];
 const HPN=[['Thumb','Index finger','Middle finger','Ring finger','Little finger'],['Proximal phalanx','Middle phalanx','Distal phalanx']];
-const HYT=740,HYS=772,HYP=790,HYW=[750,761];   // the arm's own outline is kept down to HYS (and the palm's down to HYP); the hand's takes over between the levels HYW
+const HYT=680,HYS=710,HYP=720,HYW=[692,700];   // the outlines coincide through HYS, beyond the blend at HYW
 // One hand: its bones, joints, tendons and muscles, added to the coronal list after the shafts of its radius (oR) and ulna (oU), and its outline.
 function buildHand(s,oR,oU){
   const B={},pt=(u,v)=>hW(s,u,v),dir=a=>[sin(a),cos(a)],at=(P,a,t)=>[P[0]+sin(a)*t,P[1]+cos(a)*t];
@@ -79,9 +80,11 @@ function buildHand(s,oR,oU){
   B.U=boneOf((X,Y)=>sMin(sMin(uS(X,Y),uHead.f(X,Y),4),uSty.f(X,Y),1.6),box([[-22,UC-10],[-5,UC-10],[-22,3],[-5,3]],2));
   // The radius: its shaft, and the end, wide, with the styloid process on its lateral side; it gives way to the scaphoid and lunate (its two
   // fossae) and, at its medial side, to the head of the ulna (the sigmoid notch).
-  const rEnd=skSp(s,[[-4.4,-37],[-6.6,-22],[-7.8,-10],[-7.6,-1.2],[-3,1.6],[4.2,3.6],[11.4,6.2],[15.6,9.4],[17.6,8],[17.8,2],[15.8,-8],[12.2,-22],[8.2,-37]]);   // (its top within the shaft: the end is drawn only below vc-12)
-  const rS=cut(oR.sh,RC-10);   // (and where the end begins, it is no wider than the shaft: the smooth union would swell a little there)
-  B.R=boneOf((X,Y)=>{let f=sMin(rS(X,Y),rEnd.f(X,Y),5);f=mx(f,sdf(oR.sh,X,Y)-8*sstep(-33,-22,hV));f=sMax(f,1.7-sdf(B.Sc,X,Y),HKR);f=sMax(f,1.7-sdf(B.Lu,X,Y),HKR);return sMax(f,1.5-sdf(B.U,X,Y),HKR)},box([[-10,RC-10],[22,RC-10],[-10,11],[22,11]],2));
+  const rEnd=skSp(s,[[0.5,-39],[-0.9,-27],[-2.8,-19],[-6.6,-10],[-7.6,-1.2],[-3,1.6],[4.2,3.6],[11.4,6.2],[15.6,9.4],[17.6,8],[17.8,2],[16.9,-8],[15.3,-20],[13.7,-30],[12,-39]]);
+  // Blend from the shaft to the flare over 11 mm. A smooth union of two nearly coincident edges leaves a ridge on the cortex.
+  B.R=boneOf((X,Y)=>{hLoc(s,X,Y);
+    let f=mx(RC-11-hV,mix(sdf(oR.sh,X,Y),rEnd.f(X,Y),sstep(RC-11,RC,hV)));
+    f=sMax(f,1.7-sdf(B.Sc,X,Y),HKR);f=sMax(f,1.7-sdf(B.Lu,X,Y),HKR);return sMax(f,1.5-sdf(B.U,X,Y),HKR)},box([[-10,RC-11],[22,RC-11],[-10,11],[22,11]],2));
   // The triangular fibrocartilage: a disc from the medial edge of the radius, to which it is bound, across the head of the ulna to the base of
   // its styloid; the lunate and the triquetrum lie on it.
   const tSk=skSp(s,[[-7.6,-1.6],[-11,-1.2],[-15,-1.4],[-18.4,-2.2],[-19.2,0.6],[-17.4,3],[-13,3.2],[-9.6,2.6],[-6.4,1.6]]);
@@ -99,17 +102,18 @@ function buildHand(s,oR,oU){
 }
 // The hand's outline. The body's outline has a mitten here; the hand has an outline of its own, which is the body's, point for point, down the
 // forearm to the level HYS, so that between the levels HYW, where the hand's outline takes over, the two are the same. Below HYS it is the outline
-// of the hand's own field: the palm (whose outline is the body's down to the wrist, then runs on through HPALM), and each digit a stroke over its
+// of the hand's own field: the distal forearm and palm (HPALM), and each digit a stroke over its
 // bones, as wide as the bone and the soft tissue over it, joined to the palm with a fillet, which makes the web between each two digits.
 // Distance along it is the body's down the forearm; round the hand it counts on from there at about its own length to the tip of a digit, and
 // from there back down to the body's count at the other side of the wrist, each side of that point the mirror image of the other: so the skin of
 // the forearm runs on into the hand's without a step.
-const HPALM=[[23.4,-3],[26.4,6],[29.6,17],[33.6,32],[36.6,49],[36.4,66],[34,82],[28,98],[14.5,107],[-4,105.5],[-23.5,99],[-33,92],[-37.5,78],[-38.5,58],[-36.5,38],[-33.8,20],[-31.4,6]];
+// Taper around the shafts, allowing room medially for the tendon and sheath of extensor carpi ulnaris.
+const HPALM=[[21.7,-64],[21.6,-46],[22,-30],[22.8,-15],[24.2,-3],[26.4,6],[29.6,17],[33.6,32],[36.6,49],[36.4,66],[34,82],[28,98],[14.5,107],[-4,105.5],[-23.5,99],[-33,92],[-37.5,78],[-38.5,58],[-36.5,38],[-33.8,20],[-31.4,6],[-30.1,-6],[-30,-21],[-30.5,-37],[-31.3,-53],[-32.6,-69]];
 function handOutline(H){
   if(H.out)return H.out;
   if(H.s<0){const o=HG.out;return Object.assign({},o,{sh:mirS(o.sh),s:-1,x0:-o.x1,x1:-o.x0})}
   const s=H.s,B=S.body,P=B.poly,C=B.cum,V=i=>[P[i*2],P[i*2+1]];
-  // the run of the body's outline round this arm below HYT; in it, the points at the wrist (HYP) and the last points above HYS, at each end
+  // the run of the body's outline round this arm below HYT; in it, the points where the taper starts (HYP) and the last points above HYS, at each end
   const arm=i=>s*P[i*2]>190&&P[i*2+1]>HYT;let i0=0;while(!(arm(i0)&&!arm(i0-1)))i0++;let i1=i0;while(arm(i1+1))i1++;
   let a=i0;while(P[a*2+3]<HYS)a++;let b=i1;while(P[b*2-1]<HYS)b--;
   let wa=i0;while(P[wa*2+3]<HYP)wa++;let wb=i1;while(P[wb*2-1]<HYP)wb--;
@@ -225,6 +229,6 @@ const HMU=[['Thenar muscles',[[19.8,29.7],[25.3,42.3],[32.6,56.3],[39.2,68.5],[4
   ['Interosseous muscles',[[1.8,43],[3,59],[4,82],[-1.6,83],[-10.8,79.5],[-9.6,57],[-8.6,42.5],[-3.4,41.5]],-2,0],
   ['Interosseous muscles',[[-8.6,42.5],[-9.8,57],[-11.4,76],[-17,76.5],[-24.6,72.5],[-21,57],[-16.4,41.5],[-12.4,40]],-12,0],
   ['Hypothenar muscles',[[-16,26.8],[-18.5,44.7],[-23.3,64.2],[-27,81],[-30.7,85.2],[-34.5,78],[-34,62],[-28.6,45.2],[-24.5,31.5],[-20.4,25.8]],-14,1],
-  ['Pronator quadratus',[[-22,-47],[-18.1,-30],[-14.8,-17],[-6,-15.5],[6,-17],[3.3,-30],[-0.8,-47],[-11,-50]],100,0]];   // (between the shafts, which lean: the forearm is not in line with the hand's frame)
-const HECU=[[-28.6,-40],[-26.6,-30],[-24.9,-20],[-24.4,-10],[-24,2],[-22.9,16],[-21.7,26],[-20.3,32],[-19.2,35]];
+  ['Pronator quadratus',[[-17,-47],[-15.5,-30],[-14,-17],[-5,-15.5],[7,-17],[6,-30],[5,-47],[-6,-50]],94,0]];   // (between the shafts, transverse to the forearm)
+const HECU=[[-24.8,-40],[-24.4,-30],[-24.1,-20],[-24.2,-10],[-24,2],[-22.9,16],[-21.7,26],[-20.3,32],[-19.2,35]];
 

@@ -59,6 +59,10 @@ function tubeOrg(name,sh,kind,p){
   o.jm=(o.fA+o.vil)/1000+0.25;   // how far its mucosa reaches into its own lumen (see `join` in the sampler)
   ORG.push(o);return o;
 }
+// The original forearm shafts run about 0.16 mm laterally per mm down the slide.
+// Bringing the elbow 8 mm medially adds that much lean over the 98 mm from the necks to y 740.
+// Continue on the same line through the wrist. Both the elbow and the hand use this slope.
+const ACS=8,ALF=[642,12],forearmLean=ACS/(740-ALF[0]),forearmSlope=0.16+forearmLean;
 function buildCoronal(){
   ORG=[];seedOff=0;
   const half=[[0,0],[38,5],[65,32],[77,78],[76,122],[70,158],[62,190],[54,212],[51,238],[53,266],
@@ -202,10 +206,12 @@ function buildCoronal(){
     return mkShape(P,band,h,false,[x0-pad,y0-pad])};
   const HUP=[[196,336],[200,356],[206,440],[213,540],[221,598]];
   const hum={};both(s=>{hum[s]=Object.assign(BL('Humerus',leanSt(HUP,[20,15,10.5,10.5,10.5],7,s,true,[20,15,10.5,10.5,19]),3.4,0.25,316,617),{ct:3.4,red:0.25,l0:316,l1:617,E:[]})});
-  // The forearm's two bones, their shafts as they always were; at the wrist each runs into an end of its own, and below them the bones of the hand
-  // with the joints between them (see addHand in 06b_hand.js). The old hand, a lens of carpal bones and four rods, is gone.
+  // Radius and ulna share the forearm's lean. The distal ends meet the carpus in addHand (06b_hand.js).
   const fa={};both(s=>{fa[s]={R:Object.assign(BL('Radius',leanSt([[240,622],[256,720],[268,790]],[7,6,8],4,s),2,0,615,798),{ct:2,red:0,l0:615,l1:798,E:[]})}});
-  both(s=>{fa[s].U=Object.assign(BL('Ulna',leanSt([[218,618],[234,720],[247,792]],[8,6,5.5],4,s),2,0,610,798),{ct:2,red:0,l0:610,l1:798,E:[]})});
+  // The last segment of the original ulna angled out an extra 0.024 mm/mm. Ease that out below the elbow
+  // so the shaft goes straight to the ulnar head, leaving the radial bow and the proximal joint intact.
+  const ulnaLean=y=>armLean(y)-(13/72-16/102)*aRamp(y-718,38);
+  both(s=>{fa[s].U=Object.assign(BL('Ulna',leanSt([[218,618],[234,720],[247,792]],[8,6,5.5],4,s,false,null,ulnaLean),2,0,610,798),{ct:2,red:0,l0:610,l1:798,E:[]})});
   seedOff-=10;
   const HND={};both(s=>{HND[s]=addHand(s,fa[s].R,fa[s].U)});
   both(s=>addElbow(s,hum[s],fa[s].R,fa[s].U));   // the elbow (06c_elbow.js)

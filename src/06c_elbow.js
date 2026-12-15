@@ -11,29 +11,21 @@
 // of it towards the trunk by an amount that depends on its level alone (ALB, mm at y mm): nothing at the head of the humerus; more and more
 // down the shaft, which is thereby turned about its head, and made straight (it had a slight bend above the elbow); the same ACS for
 // everything between the supracondylar ridges and the necks of radius and ulna, so the joint with its ligaments is moved whole, without a turn;
-// then less and less down the forearm, and nothing from 40 mm above the wrist down, where the forearm runs on into the wrist and hand as
-// it always did (the hand has not moved, and the ends of radius and ulna at the wrist are built from their shafts: both are exactly as they
-// were). Where the amount changes its rate it does so by degrees (aRamp), over the lengths where a bone widens or narrows anyway: the
-// supracondylar flare of the humerus, the neck and tuberosity of the radius and the ulna under its coronoid process, and, over 40 mm, where
-// both widen towards the wrist. So the shaft of the humerus lies 2.4 degrees off the vertical, the shafts of radius and ulna 13.5 to 14, and
-// the angle between them is 11 degrees; the joint line stays as it lay (ERO), 6.7 degrees off square to the humerus.
-// The shafts' strokes (leanSt in 06_world.js) and every outline of the elbow (eW) take that amount. The body's outline along the arm takes
-// one of its own (ALO, in widenArms): the same through the elbow, but beginning below the armpit, which does not move, and ending 20 mm
-// higher above the wrist, since the hand's outline is made from the body's from y 740 down. So the bones lie a little off where they lay
-// under the skin: the humerus up to 3 mm nearer the medial side of the upper arm, radius and ulna up to 1.3 mm nearer the ulnar side above the wrist.
-// Each list: the levels where the rate changes (y, mm), by how much (mm a mm), and half the length over which it does.
-const ACS=8;   // how far the elbow lies towards the trunk of where the straight arm had it, mm
-const ALH=[356,12,548,28,575,20],ALF=[642,12,740,20],ALS=0.088;   // (the humerus: where its lean begins, where its old bend is taken out (by ALS), where the joint's block begins; the forearm: where its lean begins, where it ends)
-const ALOH=[495,25],ALOF=[720,20];   // (the body's outline: where its lean begins above the elbow and where it ends below it; between, as the bones)
+// then the forearm leans outwards at a constant rate from just below the elbow, through the wrist. The shaft of the humerus lies
+// 2.4 degrees off the vertical, the shafts of radius and ulna about 14, and the carrying angle is about 11 degrees.
+// The shafts' strokes (leanSt in 06_world.js) and every outline of the elbow (eW) take that amount. The body's outline (ALO) begins
+// below the armpit. The hand's own outline takes over on the forearm, where it still has a broad belly, and tapers to the wrist
+// in the hand's frame (handOutline in 06b_hand.js). The rest of the body's mitten is hidden.
+// Each list gives the levels where the rate changes (y, mm), by how much (mm a mm), and half the length over which it does.
+const ALH=[356,12,548,28,575,20],ALS=0.088;
+const ALOH=[495,25],ALOF=[720,20];
 function aRamp(t,w){return t<=-w?0:t>=w?t:(t+w)*(t+w)/(4*w)}   // (0, then a parabola over 2w, then t: a corner of slope 1, rounded)
 function aLn(K,y){let f=0;for(let i=0;i<K.length;i+=3)f+=K[i+1]*aRamp(y-K[i],K[i+2]);return f}
-const ALB=(()=>{const a=(ACS-ALS*(ALH[4]-ALH[2]))/(ALH[4]-ALH[0]),k=ACS/(ALF[2]-ALF[0]);
-  return [ALH[0],-a,ALH[1],ALH[2],-ALS,ALH[3],ALH[4],a+ALS,ALH[5],ALF[0],k,ALF[1],ALF[2],-k,ALF[3]]})();
+const ALB=(()=>{const a=(ACS-ALS*(ALH[4]-ALH[2]))/(ALH[4]-ALH[0]);
+  return [ALH[0],-a,ALH[1],ALH[2],-ALS,ALH[3],ALH[4],a+ALS,ALH[5],ALF[0],forearmLean,ALF[1]]})();
 const ALO=(()=>{const a=ACS/(ALH[4]-ALOH[0]),k=ACS/(ALOF[0]-ALF[0]);
   return [ALOH[0],-a,ALOH[1],ALH[4],a,ALH[5],ALF[0],k,ALF[1],ALOF[0],-k,ALOF[1]]})();
-// (beyond its last level a list comes to nothing, but for the rounding of its sums: there, and above its first, the amount is 0 exactly, so
-// that what lies there is not moved by a hair)
-function armLean(y){return y<=ALH[0]-ALH[1]||y>=ALF[2]+ALF[3]?0:aLn(ALB,y)}
+function armLean(y){return y<=ALH[0]-ALH[1]?0:aLn(ALB,y)}
 const ALY0=ALOH[0]-ALOH[1],ALY1=ALOF[0]+ALOF[1];
 function armLeanO(y){return y<=ALY0||y>=ALY1?0:aLn(ALO,y)}
 // The body wall of the leaning arm. The wall asks at every point how deep the fat under the skin is by where the point lies (regionFat): on an
