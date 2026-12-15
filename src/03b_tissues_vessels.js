@@ -154,9 +154,11 @@ function vsTex(x,y,px,o,s,g0,art,el,cv,ti,med,wE){ // the wall at depth g0 (um),
       const k=0.5+0.5*ds/14;oE=e0+mix(oE-e0,e1,k);oH=h0+mix(oH-h0,h1,k);oR=r0+mix(oR-r0,r1,k);gLab=l1}}
   if(px>8){const k=det(px,8,13);oE=e0+mix(fE,oE-e0,k);oH=h0+mix(fH,oH-h0,k);oR=r0+(oR-r0)*k;if(k<0.5)gLab=lab}
 }
+function vsEndothelium(s,g,px){
+  oE+=0.45;const k=floor(s/26),f=s-(k+0.5)*26;if(h2(k,3,60)<0.7&&(!cgOn||cgR>=cgA*f+cgB*(g-1.2)))oH+=nucl(f,g-1.2,5.5,1.1,1,0,px,1.9,0.2)}
 function vsWall(x,y,px,o,s,g,gu,el,cav,ti,med,iel,w){ // g: depth below the lumen, as scalloped; gu: the same before scalloping, by which the muscle is laid out; w: the wall's thickness here
   const art=o.art;
-  if(g<2.4&&px<3.5){gLab='Endothelium';oE+=0.45;const k=floor(s/26),f=s-(k+0.5)*26;if(h2(k,3,60)<0.7&&(!cgOn||cgR>=cgA*f+cgB*(g-1.2)))oH+=nucl(f,g-1.2,5.5,1.1,1,0,px,1.9,0.2);return}
+  if(g<2.4&&px<3.5){gLab='Endothelium';vsEndothelium(s,g,px);return}
   // An elastic sheet or fibre is thinner than a pixel from all but the closest views. c is how much of the pixel it covers, and the point takes that
   // share of its colour, so the sheets fade with distance instead of breaking up or dropping out all at once.
   let c=0,lab='',gw=gu-ti,lam=0;

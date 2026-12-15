@@ -2,7 +2,7 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes: a 1.75 m coronal section of the whole body, and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files: every pixel is computed in the browser at the moment you look at it. At 40× the coronal slide would be about 25 terapixels; the page is about 578 KB, or 221 KB compressed in transit.
+`index.html` is a virtual slide of a human body in two section planes: a 1.75 m coronal section of the whole body, and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files: every pixel is computed in the browser at the moment you look at it. At 40× the coronal slide would be about 25 terapixels; the page is about 581 KB, or 222 KB compressed in transit.
 
 It is a stylised teaching model, not a diagnostic reference.
 
@@ -23,13 +23,15 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 | Show or hide the panel | `H` | Menu |
 | Fullscreen | `F` | |
 
-The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 229 stops across the three slides; a stop that needs the other section or the other sex switches for you.
+The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 230 stops across the three slides; a stop that needs the other section or the other sex switches for you.
 
 **Explore the H&E.** The slide now uses the former Realistic rendering throughout. Zoom in at **Follicular epithelium** to see the irregular outlines of thyroid follicles. At the papillary microcarcinoma, look for variation in nuclear grooves and overlap. The final stop, **The nuclei**, takes you down to clumps of chromatin.
 
 In **Hepatocytes**, follow a plate toward the central vein. Pale sinusoids separate the plates, while adjacent hepatocytes share a nearly continuous pink background. In **Glomerulus**, look beyond the tuft. The nuclear row follows the whole contour of each tubule. Proximal tubules have a thicker, granular border and distal tubules have clearer openings. Toward the medulla the tubules run alongside one another. In **Pancreas**, **Parotid gland** and **Submandibular gland**, compare the position and shape of the basal nuclei in different profiles.
 
 Look along a **hepatic sinusoid** for slender purple endothelial nuclei that curve with its walls. Red cells in the channel can appear as discs with a lighter centre, oblique ovals or narrow curved profiles. Compare them with the closely packed cells at **Blood**. [See the changes to sinusoids and red cells](docs/sinusoids.webp).
+
+At **Atrial endocardium**, follow the right superior pulmonary vein into the roof of the left atrium. The flattened nuclei along the blood belong to the endothelium. Beneath it are collagen, fine elastic fibres and strands of smooth muscle, then looser tissue against the heart muscle. The right atrium has a thinner lining that turns into the openings of the venae cavae. In both atria the lining continues into the atrioventricular opening. Compare the **Purkinje fibres** under the ventricular lining. [See the atrial walls and openings](docs/endocardium.webp).
 
 **Earlier versions.** The [archived viewer](https://github.com/drdoubleb/histosapiens/tree/archive/classic) preserves Classic and the original switch. Download its [index.html](https://github.com/drdoubleb/histosapiens/raw/5105f6d90950e1f999fc4246fe69626971c883fb/index.html) and open it locally to compare the two styles. The [original stain comparison](docs/realistic-he.webp) and [later changes to tubules, hepatic plates and acini](docs/realistic-profiles.webp) show the earlier rendering above the newer one.
 

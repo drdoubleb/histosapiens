@@ -180,4 +180,13 @@ module.exports=[
       [-24.85,544,'cava through diaphragm'],[-5.34,544,'opposite lip'],[-22.48,568.93,'right hepatic vein'],[-21.42,569.93,'middle hepatic vein'],[-6.44,567.55,'left hepatic vein'],
       [-56.6,688.4,'right adrenal gland'],[-50.09,688.4,'behind duodenum'],[-23.45,686.31,'right adrenal vein on cava'],[-23.42,690.34,'lower lip'],
       [61.1,685,'left adrenal gland'],[55,686,'behind pancreas'],[40.45,742.16,'left adrenal vein on renal vein'],[46.12,741.67,'over renal artery']])},
+  {name:'endocardium',about:'atrial walls, venous openings and atrioventricular inlets',tiles:2,
+    px:[0.25,0.5,1,2,3.49,3.5,4,4.99,5,8,12.99,13,16,19.99,20,32,65,128,251],
+    points:both(0,[[35.52,413.535,'left atrial lining'],[39.5,412.92,'loose tissue at the myocardium'],[-34.002,426,'right atrial lining'],
+      [35.331,413.538,'right superior pulmonary vein at atrial roof'],[28.16,420.726,'right inferior pulmonary vein'],
+      [49.995,418.624,'left superior pulmonary vein'],[51.104,422.254,'left inferior pulmonary vein'],
+      [-27.615,439.417,'inferior vena cava'],[-14.549,414.054,'superior vena cava'],
+      [37.452,432.976,'left atrium to mitral inlet'],[-26.593,440.009,'right atrium to tricuspid inlet'],
+      [37.81,438.231,'mitral inlet'],[-24.941,446.5,'tricuspid inlet']])
+      .concat(both(1,[[-13.47,423,'left atrial wall'],[-19,406.98,'left atrial roof']]))},
 ];

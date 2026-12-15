@@ -1200,9 +1200,11 @@ if(ds<14){const e1=$N[4]-e0,h1=$N[3]-h0,r1=oR-r0,l1=gLab;$N[4]=e0;$N[3]=h0;oR=r0
 const k=0.5+0.5*ds/14;$N[4]=e0+mix($N[4]-e0,e1,k);$N[3]=h0+mix($N[3]-h0,h1,k);oR=r0+mix(oR-r0,r1,k);gLab=l1}}
 if(px>8){const k=det(px,8,13);$N[4]=e0+mix(fE,$N[4]-e0,k);$N[3]=h0+mix(fH,$N[3]-h0,k);oR=r0+(oR-r0)*k;if(k<0.5)gLab=lab}
 }
+function vsEndothelium(s,g,px){
+$N[4]+=0.45;const k=floor(s/26),f=s-(k+0.5)*26;if(h2(k,3,60)<0.7&&(!$N[19]||$N[20]>=$N[21]*f+$N[22]*(g-1.2)))$N[3]+=nucl(f,g-1.2,5.5,1.1,1,0,px,1.9,0.2)}
 function vsWall(x,y,px,o,s,g,gu,el,cav,ti,med,iel,w){
 const art=o.art;
-if(g<2.4&&px<3.5){gLab='Endothelium';$N[4]+=0.45;const k=floor(s/26),f=s-(k+0.5)*26;if(h2(k,3,60)<0.7&&(!$N[19]||$N[20]>=$N[21]*f+$N[22]*(g-1.2)))$N[3]+=nucl(f,g-1.2,5.5,1.1,1,0,px,1.9,0.2);return}
+if(g<2.4&&px<3.5){gLab='Endothelium';vsEndothelium(s,g,px);return}
 let c=0,lab='',gw=gu-ti,lam=0;
 if(art){
 if(iel>0&&g<ti+2*px){c=line(abs(g-(ti-0.5*iel)),0.5*iel,px);lab='Internal elastic lamina'}
@@ -1677,9 +1679,11 @@ const PKF=[0.475,0.026,0.017];
 function pkT(o,s){const a=s/(o.sh.L*1000)*TAU,q=o.sh.L*1000/TAU/1100,e=s<o.sh.L*1000-s?s:o.sh.L*1000-s;
 return 240*sstep(0.5,0.64,vnoise(q*cos(a)+7.3,q*sin(a)+3.1,1040))*sstep(60,360,e)}
 let pkO=null;$N[119]=1e9;$N[120]=1e9;$N[121]=0;
+function heartEndothelium(s,g,px){
+$N[4]+=0.45;const k=floor(s/22),f=s-(k+0.5)*22;if(h2(k,3,1041)<0.7&&(!$N[19]||$N[20]>=$N[21]*f+$N[22]*(g-1.4)))$N[3]+=nucl(f,g-1.4,5,1.1,1,0,px,1.9,0.2)}
 function endocard(x,y,px,g,o){
-const s=sarc(o.sh,x/1000,y/1000)*1000,T=pkT(o,s);if(g>(T>0?T+66:52))return false;
-if(g<3&&px<3.5){gLab='Endocardium';$N[4]+=0.45;const k=floor(s/22),f=s-(k+0.5)*22;if(h2(k,3,1041)<0.7)$N[3]+=nucl(f,g-1.4,5,1.1,1,0,px,1.9,0.2);return}
+const s=sarc(o.sh,x/1000,y/1000)*1000,T=o.pk?pkT(o,s):0;if(g>(T>0?T+66:52))return false;
+if(g<3&&px<3.5){gLab='Endothelium';heartEndothelium(s,g,px);return}
 if(g<52){gLab='Endocardium';fibroL(s,g,px,0.62);return}
 const gp=g-52;gLab='Subendocardium';
 if(px>=8){const k=det(px,40,90);
@@ -1696,8 +1700,68 @@ $N[4]+=E;$N[3]+=H;
 if(px>4){const k=det(px,4,8);$N[4]=e0+mix(PKF[0],$N[4]-e0,k);$N[3]=h0+mix(PKF[1],$N[3]-h0,k);oR+=PKF[2]*(1-k)}
 }
 function chamber(x,y,px,d,o){
-if(d>0){if(o.pk)return endocard(x,y,px,d*1000,o);gLab='Endocardium';$N[4]+=0.5;$N[3]+=0.12;return}
+if(d>0)return endocard(x,y,px,d*1000,o);
 gOrg=o.name;blood(x,y,px);
+}
+function atriumTile(o,X,Y,R){
+const list=o.mouths;list.length=0;
+for(const v of o.ports)if(sdf(v.sh,X,Y)<R+0.6)list.push(v)}
+function atrium(x,y,px,d,o){
+if(d<=0){blood(x,y,px);return}
+let b=2,v=null;
+if(o.mouths)for(let i=0;i<o.mouths.length;i++){
+const p=o.mouths[i],e=sdf(p.sh,x/1000,y/1000);if(e<d)return false;
+if(e<b){b=e;v=p}}
+return atrialWall(x,y,px,o,v,d,b)}
+function inletTile(o,X,Y,R){
+const sh=o.atr.sh,r=R+2;
+o.fn=X<sh.bx0-r||X>sh.bx1+r||Y<sh.by0-r||Y>sh.by1+r?vessel:inlet}
+function inlet(x,y,px,d,o){
+if(d<=0){if(o.w)return vessel(x,y,px,d,o);blood(x,y,px);return}
+const a=o.atr,b=sdf(a.sh,x/1000,y/1000);if(b<=d)return false;
+if(b-d>=1.1)return o.w?vessel(x,y,px,d,o):endocard(x,y,px,d*1000,o);
+return atrialWall(x,y,px,a,o,b,d)}
+function atrialWall(x,y,px,a,v,da,dv){
+const g=sMin(da,dv,0.36)*1000;if(g<0){blood(x,y,px);return}
+if(da<=dv&&g>=114)return false;
+const u=(da-dv)*1000,t=sstep(0,1100,u),vein=u>0&&v.w>0,cv=vein&&v.w>=600?1:0,iv=cv?9:5;
+const n=vnoise(x/540,y/540,1045),h=a.left?80+34*n:50+24*n,ti=mix(h,vein?iv:52,t);
+if(g>=ti){
+if(!vein)return false;
+const w=ti+(v.w-iv)*t,med=ti+(v.w*(cv?0.2:0.3)-iv)*t;if(g>=w)return false;
+if(px>=13){vsFar(g,v,false,0,cv,ti,med);$N[4]+=$N[80];$N[3]+=$N[81];return}
+$N[85]=0;$N[93]=0;$N[113]=1;vsTex(x,y,px,v,vsS(v,x/1000,y/1000),g,false,0,cv,ti,med,w);return}
+const q=1-t,z=g/ti,loose=q*sstep(0.56,0.82,z),X=x/1000,Y=y/1000;
+const surface=g<(vein?3-0.6*t:3)&&px<3.5;
+gLab=surface?'Endothelium':vein?'Tunica intima':loose>0.5?'Subendocardium':'Endocardium';
+const amt=(mix(vein?0.5:0.62,0.58,q)-0.2*loose)*(1-q*0.048*(px>=16?1:1-$N[317]));
+const m=q*(a.left?1:0.3)*sstep(0.13,0.28,z)*sstep(0.67,0.48,z);
+if(abs(u)<22&&px<20){
+const sa=vsS(a,X,Y),sv=vsS(v,X,Y),k=sstep(-22,22,u);
+let dx=0,dy=0;
+if(px<5){
+sdfD(a.sh,X,Y,da);const ax=$N[35],ay=sgY;sdfD(v.sh,X,Y,dv);
+dx=ax-$N[35];dy=ay-sgY;const wa=0.5-u/720;
+$N[98]=$N[35]+wa*dx;vgY=sgY+wa*dy;
+$N[19]=1;vsGate(a,X,Y,sa,-u,-dx,-dy)}
+atrialLining(sa,g,px,amt,m,surface,false);
+const e=$N[4],b=$N[3];$N[4]=0;$N[3]=0;
+if($N[19])vsGate(v,X,Y,sv,u,dx,dy);
+atrialLining(sv,g,px,amt,m,surface,v.w>0);$N[19]=0;
+$N[4]=mix(e,$N[4],k);$N[3]=mx(b,$N[3]);return}
+if(!surface&&px<5&&(g<10||ti-g<7)){
+$N[19]=1;$N[21]=0;$N[22]=g<ti/2?1:-1;$N[20]=$N[22]>0?g-6:ti-g-3}
+atrialLining(px<20?vsS(u>0?v:a,X,Y):0,g,px,amt,m,surface,vein);$N[19]=0}
+function atrialLining(s,g,px,amt,m,surface,vein){
+if(surface)return vein?vsEndothelium(s,g,px):heartEndothelium(s,g,px);
+fibroL(s,g,px,amt);
+if(m>0){
+if(px>=20){$N[4]=mix($N[4],0.78,0.24*m);$N[3]=mix($N[3],0.055,0.24*m);return}
+const f=sstep(0.54,0.76,vnoise(s/165,g/14,1046));
+const w=m*mix(0.24,f,det(px,5,20));
+if(w>0){const e=$N[4],b=$N[3];$N[4]=0;$N[3]=0;smusL(s,g,px,0);$N[4]=mix(e,$N[4],w);$N[3]=mix(b,$N[3],w)}
+if(px<5){const j=floor(g/14),r=g-(j+0.5)*14-2.1*sin(s/18+3*vnoise(s/95,j,1047));
+$N[4]+=0.31*m*(1-f)*line(abs(r),0.56,px)*det(px,1,5)}}
 }
 const WME=0.541,WMH=0.028;
 function whiteM(x,y,px){
@@ -5150,10 +5214,10 @@ const svc=V('Superior vena cava',[[-19.5,318],[-19.5,360],[-20,395],[-21,416]],6
 const rpa=V('Right pulmonary artery',[[18,397],[2,398],[-14,399],[-28,400],[-37,402],[-47,406]],[6.5,6,5.5,5.5,5,4.5],800,true);
 const vein=(n,pts,R,w,h=0.35)=>NEW(add(n,mkShape(strokeP(pts,R,0,true),2.6,h,true),w/1000,vessel,{w,art:false}));
 const cLV=add('Left ventricle',EL(46,478,20,37,-0.4,2,true),0.31,chamber,{pk:true}),cRV=add('Right ventricle',EL(-14,484,16,31,0.15,2,true),0.31,chamber,{pk:true});
-const cRA=add('Right atrium',EL(-22,426,12,15,0,2),0.05,chamber),cLA=add('Left atrium',EL(39.5,423,11.5,10,0,2),0.05,chamber);
-const avR=NEW(add('Right ventricle',ST([[-21,437],[-16.5,456]],6,2),0.05,chamber)),avL=NEW(add('Left ventricle',ST([[43,431],[44,452]],5.5,2),0.05,chamber));
-avR.join=[cRA.sh,cRV.sh];avL.join=[cLA.sh,cLV.sh];cRA.join=[avR.sh];cRV.join=[avR.sh];cLA.join=[avL.sh];cLV.join=[avL.sh];
-pt.join=[cRV.sh,rpa.sh,avR.sh];rpa.join=[pt.sh];aoT.join=[cLV.sh,avL.sh];svc.join=[cRA.sh];
+const cRA=add('Right atrium',EL(-22,426,12,15,0,2,true),0.22,atrium),cLA=add('Left atrium',EL(39.5,423,11.5,10,0,2,true),0.22,atrium,{left:true});
+const avR=NEW(add('Right ventricle',ST([[-21,437],[-16.5,456]],6,2,true),0.22,inlet)),avL=NEW(add('Left ventricle',ST([[43,431],[44,452]],5.5,2,true),0.22,inlet));
+avR.join=[cRV.sh];avL.join=[cLV.sh];cRV.join=[avR.sh];cLV.join=[avL.sh];
+pt.join=[cRV.sh,rpa.sh,avR.sh];rpa.join=[pt.sh];aoT.join=[cLV.sh,avL.sh];
 NEW(add('Right coronary artery',EL(-34.66,446.56,1.55,1.4,0.3,2,true),0.38,vessel,{w:380,art:true,xs:true}));NEW(add('Small cardiac vein',EL(-35.93,449.96,0.85,1,0.2,2,true),0.15,vessel,{w:150,art:false,xs:true}));
 NEW(add('Circumflex artery',EL(69.3,441,1.45,1.6,-0.3,2,true),0.38,vessel,{w:380,art:true,xs:true}));NEW(add('Great cardiac vein',EL(71.05,444.85,1.5,1.75,0.4,2,true),0.18,vessel,{w:180,art:false,xs:true}));
 const ivt=cs('Inferior vena cava',[[-29.4,432.8],[-30.35,440],[-29.8,446],[-26,458],[-22,475],[-19,499],[-16,525],[-15,548],[-15,562]],radS([2.55,2.6,3.3,4.8,6.6,7.7,8.9,9.4,9.8,9.8]),600,false);
@@ -5163,13 +5227,15 @@ const lhv=cs('Left hepatic vein',[[14,584],[9,575],[1,568],[-7,563],[-15,561]],r
 const cava=tree([ivt,rhv,mhv,lhv],1.6,0.37,[-28,470],[-15,559,12.4,3000,400,0,1],
 (X,Y)=>Y<559?'Inferior vena cava':X<-25.2-mx(0,Y-571)*1.35?'Right hepatic vein':X>-4.8?'Left hepatic vein':Y>571.4?'Middle hepatic vein':'Inferior vena cava');
 cava.under=[{sh:SP([[-37,446],[-29,443.8],[-15,443.3],[2,467],[2,517],[-6,530],[-22,525],[-31,514],[-36,485]],1),ext:0}];
-cRA.join.push(cava.sh);cava.join=[cRA.sh];
 NEW(add('Heart',cRA.sh,1.8,myocardium));
 const rs=vein('Right superior pulmonary vein',[[-56,418],[-44,415],[-30,411.2],[-18,409.7],[-6,409.8],[15,412],[35,417]],radS([3,3.2,3,2.9,3,3.2,3.3]),400);
 const ri=vein('Right inferior pulmonary vein',[[-56,433],[-43,428.5],[-30,423.9],[-15,421.7],[3,421],[18,422.1],[35,425.7]],radS([2.9,3,3.1,3.2]),400);
 const ls=vein('Left superior pulmonary vein',[[72,411],[60,413.2],[46,415.7]],radS([3.3,3.4,3.45]),400);
 const li=vein('Left inferior pulmonary vein',[[78,431],[63,427.8],[46,424.6]],radS([2.9,3.1,3.1]),400);
-for(const v of [rs,ri,ls,li]){v.join=[cLA.sh];cLA.join.push(v.sh)}
+cLA.ports=[avL,rs,ri,ls,li];cRA.ports=[avR,svc,cava];
+for(const a of [cLA,cRA]){
+a.mouths=[];a.tcl=atriumTile;
+for(const v of a.ports){v.atr=a;v.fn=inlet;if(v.w)v.tcl=inletTile}}
 add('Heart',SP([[-6,392],[18,388],[42,398],[62,420],[77,455],[84,492],[80,520],[63,533],[30,537],[-5,534],[-29,521],[-39,492],[-38,452],[-30,416]],4),0,heart,{grv:[[-37.6,447.75,4800,5],[72.5,441.9,4800,5.5]]});
 const hilar=(x,y,px,d,o)=>{lymphNode(x,y,px,d,o);const md=gLab==='Medullary sinus'||gLab==='Medullary cord';if(md||gLab==='Paracortex'){
 const k=sstep(md?0.47:0.6,md?0.58:0.69,0.6*vnoise((x+30*sin(y/140))/90,(y+30*sin(x/155+1))/90,621)+0.4*vnoise((x+y)/127,(x-y)/127,623));if(k>0)$N[5]+=k*2.4*sstep(0.42,0.62,vnoise(x/3.4,y/3.4,622))}};
@@ -6590,7 +6656,7 @@ const dAo=(i)=>{const s0=vi('T5').s0,s1=vi('L4').s0+vi('L4').h,s=s0+(s1-s0)*i/11
 const aoR=NEW(add('Aortic arch',ST([[-41,374],[-39.5,358],[-31,349],[-14,346],[-1,350],[7,361],dAo(0)[0]],9.5,3,true),1.8,vessel,{w:1800,art:true}));
 add('Right ventricle',EL(-52,458,8.5,26,0.1,2,true),0.31,chamber,{pk:true});
 add('Left ventricle',EL(-30,474,9,21,-0.1,2,true),0.31,chamber,{pk:true});
-add('Left atrium',EL(-19,423,5.5,16,0,2),0.05,chamber);
+add('Left atrium',EL(-19,423,5.5,16,0,2,true),0.12,atrium,{left:true});
 add('Heart',SP([[-58,392],[-36,381],[-16,388],[-11,412],[-11.5,455],[-18,498],[-42,512],[-63,504],[-69,470],[-67,425]],4),0,heart);
 {const pts=[],rad=[],s0=vi('T5').s0,s1=vi('L4').s0+vi('L4').h;
 for(let i=0;i<=11;i++){const s=s0+(s1-s0)*i/11,c=tab.at(s),r=9.5-2*i/11;pts.push(curvePt(cv,s,-(c.cw+0.8+c.A+1.6+2+r)));rad.push(r)}
@@ -7447,6 +7513,7 @@ const STOPS=[
  {t:'Lung',s:'Alveoli and a bronchiole',x:-90,y:430,w:2600,find:'Bronchiole lumen',r:8,step:110,px:20},
  {t:'Pulmonary veins',s:'Two veins from each lung enter the left atrium. The right pair passes behind the superior vena cava and right atrium.',x:26,y:415,w:182000,h:88000},
  {t:'Venae cavae',s:'Both venae cavae open into the right atrium. The right ventricle hides most of the inferior vena cava in this view.',x:-30,y:441,w:78000,h:102000},
+ {t:'Atrial endocardium',s:'Follow the flattened endothelial nuclei along the blood. Beneath them, collagen and strands of smooth muscle give way to looser tissue next to the myocardium.',x:35.52,y:413.535,w:620},
  {t:'Myocardium',s:'Intercalated discs, striations',x:70,y:480,w:240},
  {t:'Heart valves',s:'Semilunar cusps closed, mitral and tricuspid leaflets open',x:12,y:449,w:66000},
  {t:'Purkinje fibres',s:'Under the endocardium of the left ventricle: large pale cells with their myofibrils at the rim, the conducting system of the heart',x:69.07,y:486,w:600},
