@@ -1,0 +1,226 @@
+// Realistic H&E. The two styles share the same organs, tour and overview. Decide once per tile (also for identify).
+// Anchor everything to section coordinates in um, including the grain. No tile-local filters or neighbouring pixels.
+let sectionOn=false,secTable=null,secTint=null,sides=null;
+let secDetail=0,secFibre=0,secGrain=0,secFade=0;
+function setRealistic(v){sectionOn=!!v}
+function sectionLevel(px){
+  secDetail=sectionOn?det(px,2,16):0;
+  if(!secDetail)return;
+  secFibre=det(px,1,4);secGrain=det(px,0.25,0.75);secFade=detL(px,0.75,16);
+  if(!secTable){
+    secTable=new Int8Array(128*128);secTint=new Int8Array(256*256);sides=new Float64Array(16*80);
+    for(let i=0;i<16384;i++)secTable[i]=(hi(i,7,617)>>>24)-128;
+    for(let j=0;j<256;j++)for(let i=0;i<256;i++){
+      secTint[(j<<8)+i]=62*speck(i*0.5,j*0.5)+44*speck(i*0.125+43,j*0.125+36,31)+21*speck(i*0.03125+17,j*0.03125+79,7);
+    }
+  }
+}
+// One periodic field sampled at incommensurate scales and angles. Signed, range [-1,1].
+function speck(x,y,mask=127){
+  const i=floor(x),j=floor(y),a=x-i,b=y-j,l=i&mask,r=(i+1)&mask,t=(j&mask)<<7,d=((j+1)&mask)<<7;
+  const u=secTable[l+t],w=secTable[l+d];
+  return ((u+(secTable[r+t]-u)*a)*(1-b)+(w+(secTable[r+d]-w)*a)*b)/128;
+}
+// Stain fluctuations in register at every scale. The two lattices are rotated relative to each other.
+// Empty lumens and glass keep their original colour.
+function sectionStain(x,y){
+  const a=secTint[(floor(x*0.86+y*0.37)&255)+((floor(y*0.86-x*0.37)&255)<<8)];
+  const b=secFibre?secTint[(floor(x*1.17+y*1.69)&255)+((floor(y*1.17-x*1.69)&255)<<8)]:0;
+  const c=secGrain?secTable[(floor(x*4.1)&127)+((floor(y*4.1)&127)<<7)]:0;
+  const t=secFade*(0.0021*a+0.0028*secFibre*b+0.00091*secGrain*c)*(gLab==='Colloid'?0.43:1);
+  oH*=1+1.23*t;
+  oE*=1-0.049*secFade+t-0.25*secFibre*c01(oH-0.24);
+  oR*=1-0.025*secDetail+0.45*t;
+}
+// The rim and clumps of condensed chromatin darken different parts of each nucleus. Coalesce the very
+// darkest foci in open nuclei. Using slide coordinates also works for tangential cuts and curved epithelia.
+function chromatin(u,v,q,dens,ves,base,px){
+  const coarse=speck(gX*0.87,gY*0.87),fine=speck(gX*2.2+gY*0.73,gY*2.2-gX*0.73);
+  const rim=sstep(0.71,0.98,q+0.13*coarse);
+  let f=0.9-0.59*ves+0.41*ves*rim+0.17*coarse+0.14*fine+0.42*sstep(0.18,0.74,coarse+0.24*fine);
+  if(ves>0.7){
+    const du=u-0.36*speck(gX*0.046,gY*0.046),dv=v-0.39*speck(gY*0.051,gX*0.051);
+    f+=0.68*sstep(0.22,0.09,hyp(du,dv)+0.06*coarse);
+  }
+  return mix(base,dens*mx(0.13,f),det(px,0.45,1.3));
+}
+
+// For closely packed follicles, tubules and acini: round a corner over a distance proportional to the unit.
+// At high power many successive pixels use the same seed. Cache the equations of its perpendicular bisectors
+// so that the second closest margin, as well as the first, costs only dot products. The cache key includes
+// everything that fixes the cell. Only the eight neighbours and the next ring are candidates, as in voroB.
+function unitSides(k,i,j,size,jit,seed){
+  const h=hi(i,j,seed),sx=(h&65535)/65536,sy=(h>>>16)/65536;
+  sides[k]=size;sides[k+1]=jit;sides[k+2]=seed;sides[k+3]=i;sides[k+4]=j;
+  let p=k+6,far=1e9;
+  for(let r=1;r<=2;r++)for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++){
+    if(abs(a)<r&&abs(b)<r)continue;
+    const t=hi(i+a,j+b,seed),dx=a+((t&65535)/65536-sx)*jit,dy=b+((t>>>16)/65536-sy)*jit,l=hyp(dx,dy);
+    sides[p++]=dx/l;sides[p++]=dy/l;sides[p++]=0.5*l*size;
+    if(r===2)far=mn(far,0.5*l*size);
+  }
+  sides[k+5]=far;
+  sides[k+78]=(i+0.5+(sx-0.5)*jit)*size;
+  sides[k+79]=(j+0.5+(sy-0.5)*jit)*size;
+}
+// Leaves vB and its normal for the capillaries, and the rounded depth vBS for the lining.
+// Gentle deviations around the edge are in um. Their scale does not grow with the size of a follicle.
+function roundUnit(x,y,size,jit,seed,soft){
+  const d=mn(2.5,size*0.078)*secDetail;
+  voro(x+d*speck(x*0.082,y*0.082),y+d*speck(x*0.082+57,y*0.082+11),size,jit,seed);
+  const k=(seed&15)*80;
+  if(sides[k]!==size||sides[k+1]!==jit||sides[k+2]!==seed||sides[k+3]!==vI||sides[k+4]!==vJ)unitSides(k,vI,vJ,size,jit,seed);
+  let best=1e9,next=1e9,nn=k+6;
+  for(let p=k+6;p<k+78;p+=3){
+    if(p===k+30&&sides[k+5]-vF>best+soft)break;
+    const q=sides[p+2]-sides[p]*vDx-sides[p+1]*vDy;
+    if(q<best){next=best;best=q;nn=p}else if(q<next)next=q;
+  }
+  vNx=sides[nn];vNy=sides[nn+1];vB=best;
+  const t=mx(0,soft-(next-best));
+  vBS=best-0.25*t*t/soft*secDetail;
+}
+
+// A second, broader bend shared by neighbours of a tubule or an acinus.
+function profileUnit(x,y,seed){
+  const d=4.12*secDetail;
+  x+=d*speck(x*0.029+18,y*0.029);
+  y+=d*speck(y*0.029+42,x*0.029);
+  if(seed===90)roundUnit(x,y,56,0.8,90,17);
+  else roundUnit(x,y,36,0.85,seed,10);
+}
+
+// A profile in a crowded field. The seed determines ownership only. It can be close to one
+// wall and a very long way from another. Fit the lumen and the nuclear row to the whole outline.
+// A small direct-mapped cache holds recent fits, in local microns, independent of zoom and tile.
+// Key: the lattice (seed fixes size and jitter), both indices and the kind of epithelium.
+// Kind 0 proximal, 1 distal/collecting, 2 serous, 3 mucous, 4 small duct.
+let profiles=null,profDir=null,profTmp=null;
+let profR=0,profWall=0,profMean=0,profX=0,profY=0;
+function contourRay(k,u,v,x,y){
+  let r=1e9;
+  for(let p=k+6;p<k+78;p+=3){
+    const a=sides[p],b=sides[p+1],q=u*a+v*b;
+    if(q>0){
+      const h=sides[p+2]-x*a-y*b;
+      if(h<r*q)r=h/q;
+    }
+  }
+  return r;
+}
+function fitProfile(m,seed,kind){
+  // Per slot: seed, i, j, kind, offset x/y, mean radius, end of nuclei, 16 radii,
+  // then up to 18 nuclei with x, y, axes, rotation and density.
+  const k=(seed&15)*80,p=profiles,c=profDir,t=profTmp;
+  p[m]=seed;p[m+1]=vI;p[m+2]=vJ;p[m+3]=kind;
+  let sx=0,sy=0,area=0;
+  // Centroid of radial sectors about the seed, then resample from that interior point.
+  for(let j=0;j<16;j+=2){
+    const u=c[j],v=c[(j+12)&15],r=contourRay(k,u,v,0,0);
+    sx+=u*r*r*r;sy+=v*r*r*r;area+=r*r;
+  }
+  const x=p[m+4]=sx*0.62/area,y=p[m+5]=sy*0.62/area;
+  for(let j=0;j<16;j++)t[j]=contourRay(k,c[j],c[(j+12)&15],x,y);
+  const depth=kind===0?9.43:kind===1?7.48:kind===3?3.5:5.6;
+  let avg=0,len=0;
+  for(let j=0;j<16;j++){
+    const r=0.5*t[j]+0.25*(t[(j+15)&15]+t[(j+1)&15]);
+    p[m+8+j]=r;avg+=r;
+    const d=mx(1.5,r-depth);
+    t[16+j]=c[j]*d;t[32+j]=c[(j+12)&15]*d;
+  }
+  p[m+6]=avg/16;
+  // Walk the inner contour by arc length. Spacing depends on the epithelium. Keep the
+  // nuclear centres in Cartesian coordinates so curvature never stretches a nucleus.
+  for(let j=0;j<16;j++){
+    const next=(j+1)&15;
+    len+=hyp(t[16+j]-t[16+next],t[32+j]-t[32+next]);t[48+j]=len;
+  }
+  const id=hi(vI,vJ,seed+790),step=kind===0?16.9:kind===1?12.4:kind===4?9.8:13.3;
+  const n=mn(18,mx(2,Math.round(len/step*(0.78+0.44*h2(id,0,703))))),phase=h2(id,0,704);
+  let end=m+24,j=0;
+  for(let i=0;i<n;i++){
+    const s=(i+0.18+0.64*phase+0.34*(h2(id,i,705)-0.5))*len/n;
+    while(j<15&&t[48+j]<s)j++;
+    const prev=j?t[47+j]:0,f=(s-prev)/(t[48+j]-prev),next=(j+1)&15;
+    const dx=t[16+next]-t[16+j],dy=t[32+next]-t[32+j];
+    const turn=atan2(-dx,dy),off=(h2(id,i,706)-0.5)*(kind===0?5.5:kind===3?1.35:3.2);
+    let nx=x+t[16+j]+f*dx+off*cos(turn),ny=y+t[32+j]+f*dy+off*sin(turn);
+    const ang=turn+(kind===3?0.3:1.5)*(h2(id,i,707)-0.5),sz=0.79+0.37*h2(id,i,708);
+    const a=(kind===3?1.26:kind===0?2.98:2.59)*sz,b=(kind===3?3.34:kind===0?3.21:2.94)*(0.89+0.21*h2(id,i,709));
+    // Round corners can cut across a chord. Move the centre in by the clearance it lacks.
+    let near=1e9,second=1e9,face=k+6;
+    for(let z=k+6;z<k+78;z+=3){
+      const d=sides[z+2]-nx*sides[z]-ny*sides[z+1];
+      if(d<near){second=near;near=d;face=z}else if(d<second)second=d;
+    }
+    const soft=seed===90?17:10,bend=mx(0,soft+near-second);
+    const inset=(kind===3?2.28:0.97+mx(a,b))-near+0.25*bend*bend/soft;
+    if(inset>0){nx-=inset*sides[face];ny-=inset*sides[face+1]}
+    // On a very tight curve leave out a tangential section or a crowded pair.
+    let keep=true;
+    for(let u=m+24;u<end;u+=7)if((nx-p[u])*(nx-p[u])+(ny-p[u+1])*(ny-p[u+1])<37)keep=false;
+    if(!keep||inset>4)continue;
+    p[end++]=nx;p[end++]=ny;p[end++]=a;p[end++]=b;
+    p[end++]=cos(ang);p[end++]=sin(ang);p[end++]=(1.25+0.62*h2(id,i,710))/sz;
+  }
+  p[m+7]=end;
+}
+function profileN(seed,kind,px){
+  if(!profiles){
+    profiles=new Float32Array(128*152);profDir=new Float64Array(16);profTmp=new Float64Array(64);
+    for(let i=0;i<16;i++)profDir[i]=cos(TAU*i/16);
+  }
+  const m=((vI+vJ*17)&127)*152,p=profiles;
+  if(p[m]!==seed||p[m+1]!==vI||p[m+2]!==vJ||p[m+3]!==kind)fitProfile(m,seed,kind);
+  const x=vDx-p[m+4],y=vDy-p[m+5];
+  profX=x;profY=y;profR=hyp(x,y);profMean=p[m+6];
+  if(kind<2||kind===4){
+    const a=atan2(y,x)*16/TAU,j=floor(a);
+    profWall=mix(p[m+8+(j&15)],p[m+8+((j+1)&15)],a-j);
+  }
+  if(px>=5)return 0;
+  const end=p[m+7];
+  let stain=0;
+  for(let u=m+24;u<end;u+=7){
+    const dx=vDx-p[u],dy=vDy-p[u+1];
+    if(dx*dx+dy*dy<40)stain=mx(stain,nucl(dx,dy,p[u+2],p[u+3],p[u+4],p[u+5],px,p[u+6],kind<2?0.56:0.39));
+  }
+  return stain;
+}
+
+// The basal pole, secretory apex and lumen follow the same section as the nuclei. In a
+// tangential cut there need not be a visible opening. Preserve the paler mucous end pieces.
+function acinarSection(x,y,px,b,seed,duct,muc){
+  const pan=seed===189;
+  if(b<=0.65){oE+=0.42;oH+=0.078;return}
+  // The opening of a secretory acinus is smaller than a sample here. Use its mean
+  // contribution and leave the contour cache for ducts and finer scales.
+  const hn=px<4||duct?profileN(seed,duct?4:muc?3:2,px)*sstep(0.66,1.73,b):0;
+  const f=h2(vI,vJ,712),w=det(px,1.5,4),grain=speck(x*0.57,y*0.57)*secFibre;
+  const margin=line(abs(b-0.94),0.45,px+0.66);
+  let e,h;
+  if(duct){
+    gLab=pan?'Intralobular duct':'Striated duct';
+    const d=mx(profR-0.41*profMean-0.64*(profWall-profMean)+1.07*speck(x*0.23,y*0.23),5.6-b);
+    const wall=aa(d,px+0.7);
+    e=0.033+wall*((pan?0.47:0.81)+0.12*grain);
+    h=wall*0.065+mix(0.135*wall,hn,w)*sstep(-1.2,0.5,d);
+  }else{
+    const wall=px>=4?0.987:aa(mx(profR-mn(3.1,0.13*profMean)*(0.04+1.34*f)+0.82*grain,5-b),px+1.23);
+    const tint=speck(x*0.148+83,y*0.148);
+    const basal=sstep(10.7,3.15,b+1.65*tint+1.1*grain);
+    if(muc){
+      gLab='Mucous acinus';
+      // Keep the mean as pale as the low-power mucous lobule, including its darker margins.
+      e=0.045+wall*(0.082+0.042*basal+0.059*tint+0.039*grain);
+      h=0.018+0.033*basal+mix(0.072,hn,w);
+    }else{
+      gLab=pan?'Pancreatic acinus':'Serous acinus';
+      const apical=1-basal;
+      e=0.062+wall*((pan?0.512:0.47)+apical*(pan?0.51:0.26)+0.174*tint+0.196*grain+0.207*(f-0.5));
+      h=wall*((pan?0.052:0.133)+basal*(pan?0.341:0.28))+mix(0.131,hn,w);
+    }
+  }
+  oE+=e+0.136*margin;oH+=h+0.071*margin;
+}

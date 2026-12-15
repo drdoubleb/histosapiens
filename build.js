@@ -74,6 +74,7 @@ console.log('index.html',(html.length/1024).toFixed(0)+' KB','| engine',(engine.
 
 if(process.argv.includes('--check')){ // the built engine (typed slots, comments stripped) must render exactly what the plain source renders
   const A=(new Function(wrap(src)+'return HistoEngine()'))(),B=(new Function(engine+'return HistoEngine()'))();
+  if(process.env.STYLE==='realistic'){A.setRealistic(true);B.setRealistic(true)}
   const n=48,a=new Uint8ClampedArray(n*n*4),b=new Uint8ClampedArray(n*n*4);let tiles=0,bad=0,seed=7;
   const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
   const m=fs.readFileSync(path.join(here,'viewer.html'),'utf8').match(/STOPS=\[([\s\S]*?)\n\];/);

@@ -1,11 +1,29 @@
 // ===== hollow organs: layered walls in boundary coordinates (t along the lumen, gm depth below the mucosal surface) =====
-function lamina(x,y,px){oE+=0.3;oH+=0.02;cellsN(x,y,px,9.6,0.42,2.4,1.95,0.2,132)}
+function lamina(x,y,px){oE+=secDetail?0.3+0.166*speck(x*0.05-y*0.06,y*0.27+x*0.21)*secDetail:0.3;oH+=0.02;cellsN(x,y,px,9.6,0.42,2.4,1.95,0.2,132)}
 // simple columnar epithelium: q along the surface, dl depth below it, te height, cw cell width, gob goblet fraction
 // (v: where the surface is seen en face or obliquely, a second coordinate across q: the cells then stand in staggered rows of it, as bricks)
 let bkC=0,bkU=0,bkV=0;
 function brick(q,v,cw){if(v){const r=Math.round(v/cw);q+=(r&1)*cw*0.5;const c=floor(q/cw);bkU=q-(c+0.5)*cw;bkV=v-r*cw;bkC=c+r*7919}else{const c=floor(q/cw);bkU=q-(c+0.5)*cw;bkV=0;bkC=c}}
 function colEpi(q,dl,te,px,cw,gob,sA,Ecyt,v){
   brick(q,v,cw);const c=bkC,f=bkV?hyp(bkU,bkV):bkU;let E=Ecyt,H=0.07;
+  if(secDetail){
+    const h=h2(c,sA,132),z=h2(c,sA,134),isGob=gob>0&&h2(c,sA,131)<gob;
+    // Mucin cups taper toward their bases. Adjacent cells have different fill levels and nuclear heights.
+    if(isGob){
+      const dep=dl/te,rel=(dep-0.32-0.09*z)/(0.25+0.104*h);
+      const side=f/(cw*(0.44+0.057*z)*(1-0.22*rel*rel-0.09*rel));
+      const m=aa((1-hyp(side,rel))*cw*0.46,px)*det(px,1,6);
+      if(m>0){
+        if(m>0.5)gLab='Goblet cell';
+        const a=speck(gX*0.73,gY*0.73);
+        E=mix(E,0.077+0.064*a,m);H=mix(H,0.118+0.09*a,m);
+      }
+    }
+    const shift=isGob?3.2+1.2*z:4+2.3*h;
+    const dn=dl-te+shift,u=f+(z-0.5)*cw*0.17+dn*(h-0.5)*0.27;
+    H+=mix(0.18,nucl(dn,u,isGob?2.8:3.65,cw*(0.266+0.076*h),1,0,px,1.87+0.27*z,0.31),det(px,1.5,5));
+    oE+=E*(0.89+0.21*z)+0.21*line(dl,1.3,px);oH+=H;return;
+  }
   if(gob>0&&h2(c,sA,131)<gob){const m=aa((1-hyp(f/(cw*0.47),(dl-te*0.36)/(te*0.3)))*cw*0.47,px)*det(px,1,6);
     if(m>0){if(m>0.5)gLab='Goblet cell';E=mix(E,0.05,m);H=mix(H,0.1,m)}}
   H+=mix(0.18,nucl(dl-(te-4.6),f,3.5,cw*0.31,1,0,px,2,0.3),det(px,1.5,5));   // (0.18: what the row of nuclei comes to when they cannot be told apart)
@@ -19,6 +37,7 @@ let obOn=0,obV=0,obV2=0,obDU=0,obVm=0,obT0=0;   // (obT0: place along the outlin
 function obRow(P){return obVm/(Math.round(obVm/P-0.5)+0.5)}   // (rows of about P um, spaced so that the last on each side lie half a row from where the two sides meet)
 const OBR=18.9;   // (radius at which the cells round a gland cut across are counted: rows of them then meet where its two halves do)
 function mucColon(t,gm,px,x,y,tm){
+  if(secDetail)t+=secDetail*(2.9*speck(t/54,gm/42)+0.83*speck(t/11,gm/8));
   const P=78,rl=5.5;let k=floor(t/P),hk=h2(k,0,133),dx=t-(k+0.5)*P-(hk-0.5)*10,dv=0;
   if(obOn){dv=1e4;let best=1e9;const Pr=obRow(P*0.866);
     for(let sd=0;sd<2;sd++){if(sd&&obVm-obV>40)break;const vv=sd?obV2:obV,tt=sd?t+obDU:t,j0=Math.round(vv/Pr);

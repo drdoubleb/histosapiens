@@ -184,6 +184,11 @@ function parotid(x,y,px,d,o){
     if(px<12){e+=0.55*line(rb-1.7,0.6,px);
       if(px<4){const ang=h2(vI,vJ,412)*TAU,da=abs(wrapA(atan2(vDy,vDx)-ang));h=1.9*aa((1-hyp((rb-3.4)/1.5,da*vF/6.5))*1.5,px)*det(px,2,4)}}
     oE+=mix(E0,e,wl);oH+=mix(H0,h,wl);return}
+  if(secDetail){
+    profileUnit(x,y,406);
+    const duct=h2(vI,vJ,407)<0.07&&cellInr(vI,vJ,36,0.85,406)>13;
+    acinarSection(x,y,px,vBS,406,duct,mf&&h2(vI,vJ,409)<mf);return;
+  }
   voroB(x,y,36,0.85,406);const b=vB,th=atan2(vDy,vDx),r=vF,sd=vI*11+vJ,dh=h2(vI,vJ,407),inr=cellInr(vI,vJ,36,0.85,406);let E,H;
   if(dh<0.07&&inr>13){gLab='Striated duct';const rl=inr*0.35;
     if(r<rl){E=0.03;H=0}else if(b>1){E=0.88*(px<0.8?1+0.07*sin(th*inr*2.2):1);H=0.05+mix(0.14,ringN(th,r,-r,-(rl+(inr-rl)*0.42),9,2.4,2.3,px,1.8,0.4,sd),det(px,1.5,5))}else{E=0.4;H=0.05}}
