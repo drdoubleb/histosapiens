@@ -105,13 +105,53 @@ function mucStomach(t,gm,px,x,y,tm){
   E=mix(mix(E,0.34,lp),0.2,lum);H=mix(mix(H,0.07,lp),0.02,lum);
   oE+=E;oH+=H;
 }
-function mucUro(t,gm,px,x,y,tm){
+// Where the ureter or urethra opens into the bladder, find both lips on the shared
+// surface. At the middle of a turn each outline is 0.375 mm away (see mrgG).
+// Near it the difference between the two distances measures how far along the
+// surface we are. Keep the scale and the direction of each outline's count.
+function uroLips(bl,u,points){
+  const e=0.001;
+  for(let [x,y] of points){
+    let a,b,c,d;
+    for(let i=0;i<6;i++){
+      const f=sdf(bl.sh,x,y),g=sdf(u.sh,x,y);
+      a=(sdf(bl.sh,x+e,y)-f)/e;b=(sdf(bl.sh,x,y+e)-f)/e;
+      c=(sdf(u.sh,x+e,y)-g)/e;d=(sdf(u.sh,x,y+e)-g)/e;
+      const m=a*d-b*c;x-=((f-0.375)*d-(g-0.375)*b)/m;y-=((g-0.375)*a-(f-0.375)*c)/m}
+    const k=1/hyp(a-c,b-d),m=mn(1,((a+c)*(a+c)+(b+d)*(b+d))/4);
+    for(const o of [bl,u]){
+      const t=sarc(o.sh,x,y),l=o===bl?e:-e,up=sarc(o.sh,x+l*(c-a),y+l*(d-b))>t;
+      (o.lips||(o.lips=[])).push({x:x*1000,y:y*1000,t:t*1000,k:up?k:-k,m})}}
+}
+// The unfolded part of a shared lining, with its depth already known (see tube).
+function flatUro(x,y,px,g,o,md){
+  gOrg=o.name;
+  if(g<0){gLab='Lumen';return}
+  if(px>=o.cut){gLab=o.mucName||'Mucosa';oE+=o.mE;oH+=o.mH;return}
+  mucUro(g<64?sarc(o.sh,x/1000,y/1000)*1000:0,g,px,x,y,o.tm,o.lips,md);
+  const w=det(px,o.cut*0.35,o.cut);if(w<1){oH=mix(o.mH,oH,w);oE=mix(o.mE,oE,w);oR*=w}
+}
+function mucUro(t,gm,px,x,y,tm,lips,md){
   if(gm<0){gLab='Lumen';return}
+  let jit=0.85;
+  if(lips&&gm<64){
+    // The rounded minimum is shallow at a sharp turn. Approximate its squared slope
+    // by a quadratic from m at the lip to 1. Correct for this so the epithelium
+    // keeps its thickness, without tracing a normal back to the surface per cell.
+    for(let i=0;i<lips.length;i++){
+      const l=lips[i],r=hyp(x-l.x,y-l.y);if(r>1500)continue;
+      const f=md/1500;
+      gm/=sqrt(mix(1,mix(l.m,1,f*f),sstep(1500,800,r)));
+      if(r<480){   // put a cell border on the join in each row
+        const p=gm<13?25:9.8,z=md*l.k;
+        t=mix(t,Math.round(l.t/p)*p+z,sstep(480,85,r));
+        jit*=sstep(5,27,abs(z))}
+      break}}
   if(gm<64){
     if(gm<13){const c=floor(t/25),f=t/25-c-0.5;
       if(gm<2.6*(0.5-0.5*cos(TAU*f))){gLab='Lumen';return}
       gLab='Umbrella cell';oE+=0.6-(abs(f)>0.47?0.2:0);oH+=0.05+mix(0.3,nucl(f*25,gm-7,5.2,3.1,1,0,px,1.5,0.7),det(px,1.5,6));return}
-    gLab='Urothelium';voroB(t,gm*0.82,9.8,0.85,141);
+    gLab='Urothelium';voroB(t,gm*0.82,9.8,jit,141);
     oE+=0.42-0.22*line(vB,0.4,px)*det(px,1,4);oH+=0.06+(gm>53?0.1:0)+mix(0.35,nucl(vDx,vDy/0.82,2.4,3,1,0,px,1.75,0.5),det(px,1.5,6));return}
   gLab='Lamina propria';
   if(px<8){voro(x,y,110,0.9,142);if(h2(vI,vJ,143)<0.4&&vF<9){gLab='Capillary';if(vF>6.5){oE+=0.5;oH+=0.4}else oR+=rbcM(x,y,px,146,0.7)*1.3;return}}
@@ -297,11 +337,11 @@ function tube(x,y,px,d,o){
     if(o.taper){const k=o.taper(l);tm*=k;tsm*=k;tmp*=k;tad*=k}}   // a wall that thins to nothing at an open end (the dome of the cervix)
   if(o.ob&&obPlace(o,x/1000,y/1000,d)){g=obG*1000;const a=fA*obFk;fA=a>0&&obFm>0?a/Math.pow(1+Math.pow(a/obFm,8),0.125):0}   // a tube that leaves the plane of section obliquely: depth in its wall, and place along it, as obSet says (the lesser of the two heights, the corner between them rounded: a fold's crest would bend sharply where one gives way to the other)
   if(o.pap&&x>o.papB[0]&&y>o.papB[1]&&x<o.papB[2]&&y<o.papB[3]){const h=sdf(o.sh,x/1000,y/1000)-sdf(o.pap,x/1000,y/1000);if(h>0){tsm+=h*1000;fA*=sstep(0.6,0.05,h)}}   // (o.pap: the outline before a papilla raised it, o.papB the box (um) it is raised within; the papilla's core is the submucosa, which thickens by as much, and the coats beneath stay where they were; the folds of the wall die away round it)
-  let mj=null,mR=0,jd=0,fAd=0,fl=0;   // (fAd: how fast the height of the folds is changing along the wall, um per um)
+  let mj=null,mR=0,md=1500,jd=0,fAd=0,fl=0;   // (fAd: how fast the height of the folds is changing along the wall, um per um)
   if(o.mrg&&(!o.mrgB||x>o.mrgB[0]&&x<o.mrgB[2]&&y>o.mrgB[1]&&y<o.mrgB[3])){ // (o.mrgB: only within this box, for two tubes that also run side by side elsewhere)
     // A tube that opens into another shares one wall with it. Each point of that wall belongs to the nearer lumen; across the line between the two
     // the layers ease from one tube's measures to the other's, the folds of both die away, and the corner where the walls meet is rounded instead of mitred.
-    const X=x/1000,Y=y/1000,g0=o.ob?d*1000:g,R=o.mrgR===undefined?375:o.mrgR;let md=1500;   // (o.mrgR: how far the corner is rounded; 0 where two tubes meet end to end)
+    const X=x/1000,Y=y/1000,g0=o.ob?d*1000:g,R=o.mrgR===undefined?375:o.mrgR;   // (o.mrgR: how far the corner is rounded; 0 where two tubes meet end to end)
     for(let i=0;i<o.mrg.length;i++){const J=o.mrg[i];if(J.bx&&(X<J.bx[0]||Y<J.bx[1]||X>J.bx[2]||Y>J.bx[3]))continue;   // (J.bx: that tube's wall is shared only inside this box, mm)
       const gj=sdf(J.sh,X,Y)*1000,lim=(J.sh.band-0.1)*1000;
       if(g0<0&&gj<0){if(J.yl&&gj<-J.jm*1000)return false;gOrg=nm;gLab='Lumen';if(o.lum){const h=1-abs(g0-gj)/1500;o.lum(x,y,px,mn(g0,gj)-(h>0?h*h*(J.r===undefined?R:J.r):0))}return}            // inside both lumens: neither wall, nor any fold of either, stands here (J.yl: that tube names its lumen, beyond the reach of its own mucosa)
@@ -365,7 +405,7 @@ function tube(x,y,px,d,o){
   if(o.alt){const a=o.alt(x/1000,y/1000);if(a>0){fA*=1-0.78*a;if(a>=1){muc=o.altMuc;gOrg=o.altName}}}
   if(g<-vil-fA-40){gLab='Lumen';if(ln)gOrg=ln;if(o.lum)o.lum(x,y,px,g+vil+fA);return}   // (o.lum: what a lumen holds, told how far it is from the tips of the folds)
   const sRaw=obOn?obUu:fx&&o.fxV?fxT:sarc(o.sh,x/1000,y/1000)*1000,s=o.sK?sKs(o.sK,sRaw):sRaw;let gm=g,sm=s;   // (o.sK: beyond this point of the outline, distance along it is counted as it was before a stretch was added to it)
-  if(mj&&g<tm+80){mrgFoot(o,mj,mR,x/1000,y/1000);sm=sarc(o.sh,mfX,mfY)*1000}   // round a shared corner the glands turn with the surface (see mrgFoot)
+  if(mj&&g<tm+80&&muc!==mucUro){mrgFoot(o,mj,mR,x/1000,y/1000);sm=sarc(o.sh,mfX,mfY)*1000}   // round a shared corner the glands turn with the surface (see mrgFoot)
   if(fA&&o.sh.poly){const cl=o.clr||(o.clr=tubeClr(o)),q=sRaw/(o.sh.L*1000)*cl.length-0.5,i0=floor(q),n=cl.length,c0=cl[(i0+n)%n],c1=cl[(i0+1+n)%n],lim=900*mx(0,mix(c0,c1,q-i0)-1.15*o.sh.h);   // also stay a grid cell short of the midline, where distance along the wall is blurred
     if(lim<fA){fA=lim;fAd=lim>0?0.9*(c1-c0)*n/o.sh.L:0}}
   if(fA){const u=s*fm/o.fP,ph=TAU*u+2.4*vn1pd(u*0.5,o.fN/2,o.seed),dph=(TAU+1.2*vnD)*fm/o.fP,sn=sin(ph);
@@ -392,12 +432,14 @@ function tube(x,y,px,d,o){
           if(dp>0){const dd=cyD+cyR*(1-dp);h=mx(0,1-abs(g-dd)/90);gm=mn(g,dd)-h*h*22;if(dd<g)sm=cyT;esoK*=mix(1,0.5,q)}}}}}
   if(gm<tmM&&g<tm+tsm*0.6){
     const gq=jt<1&&gm<0&&o.vil?gm/mx(jt,0.04):gm,c=cov?cov(sm,gq,x,y):gm<-vil?0:gm<0?0.45:1,bH=o.mB&&gm>=0?o.mB[0]:mH*c,bE=o.mB&&gm>=0?o.mB[1]:mE*c;   // (o.mB: the far tone of the band under the folds, where it differs from that of the folds themselves)   // (cov: a region's own account of how much of each level above its surface is tissue; villi shorten to nothing towards a junction, from far off as from near)
-    if(px>=cut){gLab=c?ml||'Mucosa':'Lumen';if(!c&&ln)gOrg=ln;
+    if(px>=cut){gLab=c?ml||o.mucName||'Mucosa':'Lumen';if(!c&&ln)gOrg=ln;
       if(muc===mucSqA&&arcD<2||esoK<1&&(muc===mucSquam||muc===mucEso||muc===mucSqA)){   // a squamous lining that is thinner here, or lies on the fibrous lamina of an airway:
         const k=mn(1,330*esoK/tm),k1=mn(1,330/tm),w=muc===mucSqA?sstep(0,2,arcD):1,lH=mix(0.012,0.106,w),lE=mix(0.44,0.303,w);   // so much of the band is epithelium, and the rest is the lamina under it
         mH+=k*0.284+(1-k)*lH-k1*0.284-(1-k1)*0.106;mE+=k*0.416+(1-k)*lE-k1*0.416-(1-k1)*0.303}
       oH+=bH;oE+=bE;return}
-    mcH=mH;mcE=mE;if(muc===mucSmall){vilJ=jt<1?mx(jt,0):1;muc(sm,gm,px,x,y,tmM);vilJ=1}else muc(sm,gq,px,x,y,tmM);   // (villi shorten by their own rule, see mucSmall; other linings are squeezed towards the surface)
+    mcH=mH;mcE=mE;if(muc===mucSmall){vilJ=jt<1?mx(jt,0):1;muc(sm,gm,px,x,y,tmM);vilJ=1}   // (villi shorten by their own rule, see mucSmall; other linings are squeezed towards the surface)
+    else if(mj&&muc===mucUro)mucUro(sm,gq,px,x,y,tmM,o.lips,md);
+    else muc(sm,gq,px,x,y,tmM);
     const w=det(px,cut*0.35,cut);if(w<1){oH=mix(bH,oH,w);oE=mix(bE,oE,w);oR*=w}
     return}
   if(g<tm+tsm){
@@ -411,7 +453,7 @@ function tube(x,y,px,d,o){
     return}
   if(g<tm+tsm+tmp){gLab='Muscularis propria';
     const gg=g-tm-tsm,mid=tmp*0.55;
-    if(wf){wf(x,y,px,gg,tmp,o,tm+tsm);return}
+    if(wf){wf(x,y,px,gg,tmp,o,tm+tsm,s);return}
     if(lace){detrusor(x,y,px,lace);return}
     // Between the two coats, here and there, a ganglion of the myenteric plexus: a lens of pale neuropil with a few large neurons and small glial nuclei.
     let ge=0,gE=0,gH=0,gl2='';
@@ -428,6 +470,16 @@ function tube(x,y,px,d,o){
     return}
   const se=o.sero&&!(o.bed&&sdf(o.bed,x/1000,y/1000)<0);   // (o.bed: where the tube lies in this shape (the gallbladder in its bed in the liver) it has no serosa)
   gLab=se?'Serosa':'Adventitia';if(rg||o.advF)fibro(x,y,px,0.45,165);else fibroL(obOn?obT0:s,g,px,0.45);if(se&&tot-g<2.5)oH+=0.5;
+}
+// The ureter is cut lengthwise. Longitudinal bundles lie inside the circular coat, and in the
+// lower third outside it too. As the ureter passes through the detrusor the circular coat
+// dwindles, leaving longitudinal fibres under the mucosa. There is no enteric plexus.
+function ureterMuscle(x,y,px,g,w,o,tm,s){
+  if(y<883000){
+    const lower=sstep(817000,838000,y),tunnel=sstep(873000,883000,y);
+    const h=g/w,z=h+0.4*h*(1-h)*(vnoise(x/245,y/245,942)-0.5),a=0.46-0.14*lower,b=1-0.28*lower;
+    if(z>=a&&z<mix(b,a,tunnel)){gLab='Circular smooth muscle';smusX(x,y,px);return}}
+  gLab='Longitudinal smooth muscle';smusL(s,g+tm,px,0)
 }
 // Seromucous glands. Lobules follow an irregular field rather than circles, and every acinus is kept or dropped whole from where its own
 // centre lies, so no acinus is sliced by the lobule's outline or by a neighbouring layer.

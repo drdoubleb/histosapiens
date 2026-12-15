@@ -189,4 +189,13 @@ module.exports=[
       [37.452,432.976,'left atrium to mitral inlet'],[-26.593,440.009,'right atrium to tricuspid inlet'],
       [37.81,438.231,'mitral inlet'],[-24.941,446.5,'tricuspid inlet']])
       .concat(both(1,[[-13.47,423,'left atrial wall'],[-19,406.98,'left atrial roof']]))},
+  {name:'urinary',about:'ureteric muscle, ureteric openings, trigone and bladder necks',tiles:2,
+    px:[0.25,0.5,1,2,4,5,6,7.99,8,16,19.99,20,32,65,128,251],
+    points:both(0,[[-52.88,802.35,'upper right ureter'],[51.21,802.35,'upper left ureter'],
+      [-27.45,858,'lower right ureter'],[22.45,858,'lower left ureter'],[21.2,881.4,'entry into detrusor'],
+      [-15.174,884.28,'right orifice, upper lip'],[-11.549,888.071,'right orifice, lower lip'],
+      [15.176,884.279,'left orifice, upper lip'],[11.548,888.071,'left orifice, lower lip'],[0,891,'trigone']])
+      .concat([[1,0,-46.517,890.368,'female neck, anterior'],[1,0,-44.366,890.308,'female neck, posterior'],
+        [1,0,-48.85,896,'bladder to urethral muscle'],[1,1,-36.831,879.618,'male neck, anterior'],
+        [1,1,-34.514,878.785,'male neck, posterior'],[1,1,-34.9,884,'neck to prostate']])},
 ];
