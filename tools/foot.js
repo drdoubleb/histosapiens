@@ -11,10 +11,13 @@ const sites=[
   [118.5,1688.86,'Calcaneofibular ligament','Enthesis · calcified fibrocartilage'],
   [118.5,1689.1,'Calcaneofibular ligament','Enthesis · fibrocartilage'],
   [115,1696,'Calcaneofibular ligament','Ligament'],
-  [96,1694.3,'Subtalar joint','Joint cavity'],
+  [110,1693.4,'Talus','Subchondral bone'],
+  [96,1691.7,'Subtalar joint','Joint cavity'],
   [75.28,1700.15,'Calcaneus','Cortical bone'],
   [61,1677.4,'Flexor retinaculum','Dense regular connective tissue'],
   [62.85,1683.5,'Tibialis posterior tendon'],
+  [65.36,1683.62,'Tibialis posterior tendon','Epitenon'],
+  [65.44,1683.62,'Tibialis posterior tendon','Tendon sheath'],
   [63.1,1691.3,'Flexor digitorum longus tendon'],
   [75.28,1701.59,'Flexor hallucis longus tendon','Synovial membrane'],
   [75.28,1701.66,'Flexor hallucis longus tendon','Epitenon'],
@@ -28,6 +31,11 @@ const sites=[
   [69.56,1704.35,'Tibial nerve','Perineurium'],
   [69.7,1704.35,'Tibial nerve','Epineurium'],
   [74.8,1724,'Abductor hallucis','Skeletal muscle (cross-section)'],
+  [90,1733.22,'Calcaneus','Cortical bone'],
+  [90,1733.29,'Plantar aponeurosis','Enthesis · calcified fibrocartilage'],
+  [90,1733.5,'Plantar aponeurosis','Enthesis · fibrocartilage'],
+  [90,1734.2,'Plantar aponeurosis','Collagen fascicle'],
+  [90,1735.8,'Plantar aponeurosis','Dense connective tissue'],
   [95,1742,'Heel fat pad','Deep fat chambers'],
   [95,1746.35,'Heel fat pad','Fibrous layer'],
   [95,1747,'Heel fat pad','Superficial fat chambers'],
@@ -63,16 +71,27 @@ function bearing(at,where,name,from,to,x,y,dx,dy){
   const msg=where+' '+name+' at '+x+', '+y,order=[];
   const read=t=>at(x+dx*t,y+dy*t,2);
   assert.equal(read(0).organ,from,msg);
-  let u=0,fluid=0;
+  let u=0,fluid=0,cleft=0;
   while(u<7000&&read(u/1000).organ===from)u+=20;
   for(u-=100;u<8000;u+=5){
     const q=read(u/1000),part=q.part==='Haversian canal'?'Subchondral bone':q.part;
     if(part!==order.at(-1))order.push(part);
     if(q.organ===to)break;
-    if(q.organ===name){if(part==='Joint cavity')fluid+=5}
+    if(q.organ===name){if(part==='Joint cavity'){if(!fluid)cleft=u;fluid+=5}}
     else assert.equal(q.organ,from,msg)}
   assert.deepEqual(order,layers,msg);
-  assert.ok(fluid>=55&&fluid<=75,msg+' fluid '+fluid+' µm')}
+  assert.ok(fluid>=55&&fluid<=75,msg+' fluid '+fluid+' µm');
+  return (cleft+fluid/2)/1000}
+
+// Trace the epitenon and outer sheath across the start of the closed contour.
+// An abrupt change of collagen texture here used to leave a line across both layers.
+function sheath(at,where){
+  for(const x of [65.34,65.44]){
+    let prev=at(x,1683.64,1).rgb;
+    for(let i=1;i<=240;i++){
+      const rgb=at(x,1683.64+i/10000,1).rgb;
+      assert.ok(rgb.every((v,k)=>Math.abs(v-prev[k])<6),where+' sheath seam at '+x);
+      prev=rgb}}}
 
 let points=0,profiles=0;
 for(const sex of [0,1])for(const side of [1,-1]){
@@ -83,19 +102,25 @@ for(const sex of [0,1])for(const side of [1,-1]){
     assert.equal(q.organ,name,msg);if(part)assert.equal(q.part,part,msg);
     points++}
   console.log(where,'shaft separation, cover, malleolar height difference (mm)',...shafts(at,where));
-  const check=(...args)=>{bearing(at,where,...args);profiles++};
+  sheath(at,where);
+  const check=(...args)=>{profiles++;return bearing(at,where,...args)};
   for(let x=79;x<=105;x++)check('Ankle joint','Tibia','Talus',x,1661,0,1);
   for(let y=1669;y<=1675;y++)check('Ankle joint','Tibia','Talus',71.5,y,1,0);
   for(let y=1669;y<=1677;y++)check('Ankle joint','Talus','Fibula',107,y,1,0);
-  for(let x=84;x<=104;x++)check('Subtalar joint','Talus','Calcaneus',x,1689,0,1);
+  // The posterior facet arches up centrally and descends more steeply laterally.
+  const facet=[];
+  for(let x=84;x<=108;x++)facet[x]=check('Subtalar joint','Talus','Calcaneus',x,1689,0,1);
+  assert.ok(facet[84]>facet[94]+0.4&&facet[108]>facet[94]+2,where+' posterior facet curvature');
   for(const x of [90,95,100]){
-    let base=0,sole=0,septa=0;
+    let base=0,sole=0,septa=0,origin=0;
     for(let i=0;i<=300;i++){
       const y=1726+i/10,q=at(x,y,4);
       if(q.organ==='Calcaneus')base=y;
+      if(q.organ==='Plantar aponeurosis')origin++;
       if(q.organ==='Heel fat pad'&&q.part==='Fibrous septum')septa++;
       if(q.organ==='Skin')sole=y;
       assert.notEqual(q.organ,'Skeletal muscle',where+' muscle under heel')}
+    assert.ok(x===100?origin===0:origin>=15&&origin<=32,where+' plantar origin at '+x);
     assert.ok(sole-base>16&&sole-base<25&&septa>0,where+' heel at '+x)}
   // Surface receptors are placed by a hash of world coordinates. The tour
   // uses the positive-x heel, where the new skin landmarks must hold in both sexes.

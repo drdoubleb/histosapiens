@@ -58,10 +58,14 @@ function plDist(P,x,y){ // distance from a point to the open polyline P=[x0,y0,x
 // turns to fibrocartilage, uncalcified and then, past a tidemark, calcified: the enthesis.
 function ligamentT(s,g,px,db,name){
   gLab=name;fibroL(s,g,px,0.86);
-  if(db<0.42){const w=sstep(0.42,0.3,db);gLab=db<0.14?'Enthesis · calcified fibrocartilage':'Enthesis · fibrocartilage';
-    oH+=w*(db<0.14?0.2:0.07)+0.4*line((db-0.14)*1000,1.6,px)*det(px,2,9);
-    if(px<8){voro(s/1.7,g,15,0.85,691);if(h2(vI,vJ,692)<0.5){const q=hyp(vDx*1.7/4.6,vDy/3.9),lac=aa((1-q)*3.9,px)*w*det(px,2.5,8);
-      if(lac>0){oE=mix(oE,0.1,lac);oH=mix(oH,nucl(vDx*1.7,vDy,2.5,2.3,1,0,px,1.9,0.3),lac)}}}}
+  if(db<0.42)enthesisT(s,g,px,db)
+}
+// The same transition at the origin of the plantar aponeurosis, where the bundles are cut across.
+function enthesisT(s,g,px,db){
+  const w=sstep(0.42,0.3,db);gLab=db<0.14?'Enthesis · calcified fibrocartilage':'Enthesis · fibrocartilage';
+  oH+=w*(db<0.14?0.2:0.07)+0.4*line((db-0.14)*1000,1.6,px)*det(px,2,9);
+  if(px<8){voro(s/1.7,g,15,0.85,691);if(h2(vI,vJ,692)<0.5){const q=hyp(vDx*1.7/4.6,vDy/3.9),lac=aa((1-q)*3.9,px)*w*det(px,2.5,8);
+    if(lac>0){oE=mix(oE,0.1,lac);oH=mix(oH,nucl(vDx*1.7,vDy,2.5,2.3,1,0,px,1.9,0.3),lac)}}}
 }
 // The capillary centres in the synovium are at least 3 µm inside their 60 µm grid squares.
 // Only within 5.8 - 3 µm of a grid line can a neighbouring square contribute. Return the

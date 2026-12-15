@@ -120,17 +120,18 @@ function hJoint(x,y,px,d,o){
 function hArc(C,X,Y){const L=C.e;let e=L[0];if(L.length>1){const A=C.ax;if((X-A[0])*A[2]+(Y-A[1])*A[3]>A[4]*0.5)e=L[1]}
   const dx=X-e.x,dy=Y-e.y,f=(atan2(e.ux*dy-e.uy*dx,e.ux*dx+e.uy*dy)/PI+1)*HAN*0.5,i=mn(HAN-1,mx(0,floor(f))),T=e.t;return T[i]+(T[i+1]-T[i])*(f-i)+e.o}
 // ----- tendons -----
-// A tendon in its sheath (o.sh records distance along its outline): bundles of collagen along its course with rows of flat tenocytes, fascicles
+// A tendon in its sheath. Bundles of collagen along its course with rows of flat tenocytes, fascicles
 // parted by thin endotenon; outside it a cleft of synovial fluid, a lining of synovial cells, and the fibrous sheath (o.ext mm out).
 function hTendon(x,y,px,d,o){
-  const X=x/1000,Y=y/1000,s=sarc(o.sh,X,Y)*1000;
-  if(d<0){gLab='Tendon';const g=-d*1000;fibroL(s,g,px,0.9);
+  if(d<0){gLab='Tendon';const s=sarc(o.sh,x/1000,y/1000)*1000,g=-d*1000;fibroL(s,g,px,0.9);
     if(px<40){const q=g+40*vnoise(s/900,g/400,745),k=Math.round(q/330),e=abs(q-k*330);if(k>0&&h2(k,7,746)<0.7){const c=line(e,2.5,px)*det(px,12,40);oE-=0.45*c;oH-=0.004*c;if(c>0.5)gLab='Endotenon'}}
     return}
   const g=d*1000;
   if(g<28){gLab='Tendon sheath';oE+=0.015;return}
   if(g<52){gLab='Synovial membrane';oE+=0.42;oH+=0.06;cellsN(x,y,px,6.6,0.85,2.5,1.9,0.3,747);return}
-  gLab='Tendon sheath';fibroL(s,g,px,0.76);
+  // The wrist follows the length of the tendon. Around a closed cross section at the ankle
+  // use signed depth only. Arc length jumps back to zero once round the circumference.
+  gLab='Tendon sheath';fibroD(x,y,px,0.76,o,o.sh.cs?g:-g);
 }
 // ----- muscles of the hand -----
 // A muscle with its own outline and direction of fibres (o.cx, o.sx), its epimysium round it where it lies free.

@@ -164,11 +164,13 @@ module.exports=[
     points:[[82.8,1518,'tibial shaft'],[112.9,1530,'fibular shaft'],[124,1542,'fibula under skin'],[108.9,1647,'syndesmosis'],
       [92,1664.83,'ankle cleft'],[92,1663.82,'tidemark'],[74.2,1672,'medial malleolus'],[109.87,1672,'lateral malleolus'],
       [109,1664.01,'synovial fold'],[70,1683,'deep deltoid'],[67.9,1688,'superficial deltoid'],[118.5,1688.88,'fibular enthesis'],
-      [115,1696,'calcaneofibular ligament'],[96,1694.3,'subtalar cleft'],[75,1692.6,'subtalar recess'],[75.28,1700.52,'sustentaculum'],
+      [115,1696,'calcaneofibular ligament'],[96,1691.7,'subtalar cleft'],[75,1692.6,'subtalar recess'],[75.28,1700.52,'sustentaculum'],
       [61,1677.4,'retinaculum'],[62.85,1683.5,'tibialis posterior'],[63.1,1691.3,'long flexor of toes'],[75.28,1701.59,'synovial sheath'],
       [75.28,1701.66,'epitenon'],[75.28,1702,'endotenon'],[120.4,1698.6,'fibularis brevis'],[120.7,1705.4,'fibularis longus'],
       [65.92,1698.5,'artery'],[65.1,1701.37,'vein'],[69.05,1704.35,'tibial nerve'],[69.56,1704.35,'perineurium'],[69.7,1704.35,'epineurium'],
-      [74,1720,'abductor hallucis'],[95,1732.3,'calcaneal tuberosity'],[95,1740.3,'septum'],[95,1742,'deep chambers'],[95,1746.35,'fibrous layer'],
+      [74,1720,'abductor hallucis'],[95,1732.25,'calcaneal tuberosity'],[95,1740.3,'septum'],[95,1742,'deep chambers'],[95,1746.35,'fibrous layer'],
+      [110,1694.95,'lateral end of posterior facet'],[65.36,1683.62,'posterior tibial epitenon'],[65.44,1683.62,'posterior tibial sheath'],
+      [90,1733.29,'plantar enthesis'],[90,1733.5,'plantar fibrocartilage'],[90,1734.2,'plantar aponeurosis'],[90,1735.8,'aponeurosis against heel pad'],
       [95,1747,'superficial chambers'],[95,1749.76,'dermis'],[95.78,1750.543,'eccrine coil'],[95,1752.95,'stratum corneum']]
       .flatMap(([x,y,n])=>[[0,0,x,y,n],[0,1,-x,y,n+', opposite side (m)']])},
 ];

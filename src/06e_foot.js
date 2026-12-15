@@ -32,18 +32,18 @@ function footBones(){
   // Start the count along the talus at the free medial surface, between the two joints.
   const T=SP([[69.9,1686.8],[72.8,1683.3],[74.4,1679.5],[74.9,1674],
     [75.4,1669],[76.8,1666.2],[79,1665.2],[84,1665.3],[91.5,1665.9],[99.6,1665.3],[104.6,1664.6],
-    [107,1664.8],[108.4,1666.4],[108.7,1669.5],[109.4,1674.4],[110.9,1678.8],[113,1681.5],[113.9,1683.9],
-    [112.9,1686.3],[109.9,1688.2],[106.3,1689.3],[101.8,1691.6],[96.4,1693.3],[90.7,1693.7],[85.9,1693],
-    [81.8,1691.7],[77.2,1691.5],[72.5,1691.3],[69.5,1689.6]],HBB,true,0.18);
-  // The cut is through the posterior facet. Medially the shelf of the calcaneus projects
-  // beneath the talus and over the flexor hallucis longus tendon.
+    [107,1664.8],[108.4,1666.4],[108.7,1669.5],[109.4,1674.4],[110.9,1678.8],[112.8,1681.9],[113.7,1685.1],
+    [114.3,1689.5],[114.25,1692.5],[112.8,1694.2],[109.9,1694.0],[106.3,1692.7],[101.8,1691.4],[96.4,1690.8],
+    [90.7,1690.8],[85.9,1691.15],[81.8,1691.6],[77.2,1691.5],[72.5,1691.3],[69.5,1689.6]],HBB,true,0.18);
+  // The posterior facet of the calcaneus rises into a shallow hollow in the talus. The lateral
+  // process descends at its outer edge. Medially the sustentaculum roofs the long flexor of the great toe.
   const face=(P,g,h)=>{
     const sk=SP(P,3,false,0.3);
     const field=(X,Y)=>sMax(sdf(sk,X,Y),g(X,Y)-sdf(T,X,Y),1.35);
     // The tracing starts halfway down a side, away from the cartilage.
     return mkShape(thin(traceF(field,sk.bx0,sk.by0,sk.bx1,sk.by1,0.2,true),0.004),HBB,h,true)};
-  const C=face([[68.3,1695.8],[71.5,1694.3],[75.4,1694.4],[80.7,1693.5],[86.8,1691.6],[94,1690],[101,1689.1],
-    [107.9,1688.4],[110.1,1690.6],[111.7,1696.6],[113.1,1705.8],[114.6,1715.7],[113.7,1723.5],[110.8,1728.6],
+  const C=face([[68.3,1695.8],[71.5,1694.3],[75.4,1694.4],[80.7,1693.5],[86.8,1690.3],[94,1689],[101,1689.6],
+    [107.9,1691.3],[110.4,1694.2],[111.7,1699.6],[113.1,1705.8],[114.6,1715.7],[113.7,1723.5],[110.8,1728.6],
     [107.1,1730.5],[102.8,1730.1],[98.7,1729.8],[94.4,1732.6],[89.5,1733.2],[84.6,1731.1],[81.7,1727.4],
     [80.4,1721.1],[82,1711.1],[81.3,1704.4],[78.5,1701.5],[75.2,1700.5],[71.3,1701.4],[68.4,1700]],()=>1.83,0.19);
   const A=face([[83,1510],[81.3,1530],[80,1555],[79,1580],[77.1,1605],[74.5,1624],[69.9,1642],
@@ -88,6 +88,9 @@ function footBone(x,y,px,d,o){
 function addFeet(legs){
   const H=footBones(),ankle=SP([[59,1644],[89,1639],[127,1644],[128,1688],[107,1690],[90,1681],[62,1687]],1,false,0.65),
     subtalar=SP([[63,1687],[89,1682],[115,1682],[116,1703],[94,1708],[65,1706]],1,false,0.65);
+  // The medial process of the calcaneal tuberosity gives rise to the central band.
+  const plantar=SP([[84.2,1730.4],[86,1729.6],[90.5,1731.4],[94.5,1730.7],[96.8,1730.6],
+    [97.5,1731.65],[96.7,1733.15],[94.2,1734.85],[90.4,1735.8],[87.8,1735.6],[85.5,1734.25],[84.2,1732.5]],1,false,0.1);
   const bands=[
     ['Distal tibiofibular syndesmosis','A','F',[[105,1614],[111,1624],[113,1640],[114,1660.8],[110.6,1660],[108.4,1658.9],[105.3,1659],[103,1642]],0.78],
     ['Deltoid ligament · deep tibiotalar part','A','T',[[68.5,1675],[70.2,1676.6],[72.2,1680],[75.1,1681.4],[74.2,1685.9],[70.8,1686.3],[68.3,1681.9],[67.5,1677.5]],1.04],
@@ -97,9 +100,12 @@ function addFeet(legs){
   for(const s of [1,-1]){
     const side=sh=>s>0?sh:mirS(sh),B={A:side(H.A),F:side(H.F),T:side(H.T),C:side(H.C)}, {A,F,T,C}=B;
     const ins={A:[],F:[],T:[],C:[]},ls=bands.map(b=>{const sh=side(b.sh);ins[b.b].push(sh);ins[b.c].push(sh);return sh});
+    const ap=side(plantar);
+    ins.C.push(ap);
     ankleEnd(legs[s].tib,A,T,true,ins.A);ankleEnd(legs[s].fib,F,T,false,ins.F);
     NEW(add('Talus',T,0,footBone,{ct:0.78,ct0:0.78,nb:[A,F,C],insertions:ins.T}));
     NEW(add('Calcaneus',C,0,footBone,{ct:0.85,ct0:0.85,nb:[T],insertions:ins.C}));
+    NEW(add('Plantar aponeurosis',ap,0,plantarOrigin,{bone:C}));
     bands.forEach((b,k)=>NEW(add(b.name,ls[k],0,ankleBand,{b:B[b.b],c:B[b.c],ca:s*b.ca,sa:b.sa})));
     const joint=(name,sh,L)=>{
       NEW(add(name,side(sh),0,sh===ankle?ankleJoint:hJoint,{L,cT:1.8,s,fr:HF,bb:HBB,rc1:2,rc0:1.4,a:0,uni:true,arc:true,nm:()=>name}))};
@@ -117,7 +123,7 @@ function addFeet(legs){
   const cv=mkCurve(crSpline([[66,1669.5],...roof,[84.5,1714]],false,0.4),1.3,0.3);
   pair('Flexor retinaculum',ST(roof,0.52,1),0,(x,y,px)=>{
     gLab='Dense regular connective tissue';curveAt(cv,abs(x)/1000,y/1000);fibroL(cvS*1000,cvN*1000,px,0.84)});
-  const tendon=(name,X,Y,a,b,t)=>pair(name+' tendon',EL(X,Y,a,b,t,0.65,true),0.21,footTendon);
+  const tendon=(name,X,Y,a,b,t)=>pair(name+' tendon',EL(X,Y,a,b,t,0.65,false),0.21,footTendon);
   tendon('Tibialis posterior',62.85,1683.5,2.52,3.18,0.06);
   tendon('Flexor digitorum longus',63.1,1691.3,1.89,2.26,-0.31);
   tendon('Flexor hallucis longus',75.28,1704,2.49,2.37,-0.2);
@@ -165,10 +171,26 @@ function ankleBand(x,y,px,d,o){
 function footTendon(x,y,px,d,o){
   if(d>=0)return hTendon(x,y,px,d,o);
   if(d>-0.038){gLab='Epitenon';fibroD(x,y,px,0.74,o,-d*1000);return}
+  footBundles(x,y,px,d,false)
+}
+// The central band continues anteriorly out of the section. Only its origin and the
+// adjacent bundles of collagen are in this cut, deep to the large fat chambers.
+function plantarOrigin(x,y,px,d,o){
+  const db=sdf(o.bone,x/1000,y/1000);
+  if(d>-0.04){gLab='Dense connective tissue';fibroP(x,y,px,0.76,o.sh,-d*1000)}
+  else footBundles(x,y,px,d,true);
+  if(db<0.42){
+    // The septa fade out where fibrocartilage replaces the distinct bundles.
+    const w=sstep(0.14,0.42,db);
+    oE=mix(0.86,oE,w);oH=mix(0.012,oH,w);
+    enthesisT(y,x,px,db)
+  }
+}
+function footBundles(x,y,px,d,plantar){
   voroB(x,y,310,0.82,801,11);
   const b=vBS,c=line(b,6,px),nx=vNx,ny=vNy;
-  if(c>=0.5){gLab='Endotenon';fibro(x,y,px,0.43,802);return}
-  gLab='Tendon fascicle';
+  if(c>=0.5){gLab=plantar?'Fibrous septum':'Endotenon';fibro(x,y,px,0.43,802);return}
+  gLab=plantar?'Collagen fascicle':'Tendon fascicle';
   let E=0.89,H=0.012;
   if(px<20){
     E+=0.22*(vnoise(x/3.4,y/3.4,803)-0.5)*det(px,1,9);
