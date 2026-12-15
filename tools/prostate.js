@@ -1,0 +1,45 @@
+// Check what the viewer draws at high power. Run node build.js, then node tools/prostate.js.
+const assert=require('node:assert/strict'),{engine,BUILD,raster}=require('./lib.js'),E=engine(BUILD,1,1);
+const W=600,H=400,S=W+2,px=0.25,steps=[-1,1,-S,S,-S-1,-S+1,S-1,S+1];
+
+// In a 150 by 100 µm field only the haematoxylin of nuclei takes red below 175.
+// Measure each connected patch of stain, ignoring those crossing the frame.
+function field(name,pl,x,y,rim=false){
+  E.setPlane(pl);
+  const rgb=raster(E,x,y,W*px,W,H),mask=new Uint8Array(S*(H+2));
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(rgb[4*(j*W+i)]<175)mask[(j+1)*S+i+1]=1;
+  let basal=0,secretory=0,spindles=0;
+  for(let p=0;p<mask.length;p++)if(mask[p]){
+    const q=[p];mask[p]=0;let edge=false;
+    for(let k=0;k<q.length;k++){
+      const t=q[k];
+      if(t%S===1||t%S===W||t<2*S||t>=H*S)edge=true;
+      for(const d of steps)if(mask[t+d]){mask[t+d]=0;q.push(t+d)}}
+    if(edge)continue;
+    const t=q[q.length>>1],u=x*1000+(t%S-0.5-W/2)*px,v=y*1000+(Math.floor(t/S)-0.5-H/2)*px;
+    const part=E.identify(u,v,px).part,area=q.length*px*px;
+    const where=name+' at '+u+', '+v+' µm, '+part+', '+area+' µm²';
+    // Basal nuclei occupy about 10 µm² and secretory nuclei about 21 µm².
+    if(part==='Glandular epithelium'){
+      assert(area>=5&&area<=28,where);
+      if(area<14)basal++;else secretory++}
+    else if(rim&&part==='Fibromuscular stroma'){
+      assert(area>=17&&area<=40,where);spindles++}}
+  assert(basal>=6&&secretory>=12&&(!rim||spindles>=6),name+' missing nuclei');
+  console.log(name,basal,'basal,',secretory,'secretory'+(rim?', '+spindles+' stromal':''))}
+
+field('Sagittal fold',1,-41.976,886.451,true);
+field('Sagittal angle wrap',1,-42.16343,886.3616);
+field('Small acinus',1,-42.49758,887.59727);
+field('Coronal angle wrap',0,7.13322,903.93889);
+field('Coronal fold',0,6.92102,904.42861);
+
+// Pan away, visit other glands, then put the same fold on different tile boundaries.
+E.setPlane(1);
+const fold=n=>raster(E,-41.948,886.46,n/8,n,n),a=fold(128);
+raster(E,-45,895,2400,600,600);
+const b=fold(192);
+for(let j=0;j<128;j++){
+  const start=4*((j+32)*192+32);
+  assert.deepEqual(a.subarray(j*512,(j+1)*512),b.subarray(start,start+512),'fold changed after panning')}
+console.log('prostate: passed');

@@ -3074,7 +3074,75 @@ $N[4]+=mix(EPE,E,wl);$N[3]+=mix(EPH,H,wl);
 }
 const PRE=0.572,PRH=0.05;
 function prostateStroma(x,y,px){
-fibMus(x,y,px,1.02-0.6*vnoise(x/150,y/150,352)-0.4*vnoise(x/61+7,y/61+3,358),0.66)}
+const t=1.02-0.6*vnoise(x/150,y/150,352)-0.4*vnoise(x/61+7,y/61+3,358);
+fibMus(x,y,px,t,0.66);return t}
+function prRadius(i,j,inr,t){
+return inr*0.9*(0.7+0.32*vnoise(cos(t)*3+i*1.3,sin(t)*3+j*1.7,357)+0.055*sin(9*t+j))}
+function prFits(i,j,inr,X,Y,nx,ny,a,b,inside){
+for(let p=0;p<12;p++){
+const t=p*TAU/12,du=(a+0.35)*cos(t),dv=(b+0.35)*sin(t),qx=X+nx*du-ny*dv,qy=Y+ny*du+nx*dv;
+const g=prRadius(i,j,inr,atan2(qy,qx))-hyp(qx,qy);
+if(inside?g<0||g>24:g>=0)return false}
+return true}
+function prSpindle(x,y,px,dx,dy,i,j,inr,X,Y,mus){
+fibDir(x-dx,y-dy);
+const a=mus?7.5:6.5,b=mus?1.4:1.25,h=nucl(dx,dy,a,b,$N[78],$N[79],px,mus?1.75:1.9,mus?0.3:0.15);
+return h&&prFits(i,j,inr,X-dx,Y-dy,$N[78],$N[79],a,b,false)?h:0}
+function prRim(x,y,px,i,j,inr,X,Y,h0,t){
+const w=sstep(0.44,0.56,t),f=det(px,2,5);
+if($N[3]-h0<=(1-f)*mix(FIBH,0.05,w)+1e-8)return;
+let c=0,m=0;
+if(w<1){voro(x,y,36,0.9,909);
+if($N[7]<8.5&&h2(vI,vJ,910)<0.45)c=prSpindle(x,y,px,$N[8],$N[9],i,j,inr,X,Y,false)}
+if(w>0){voro2(x,y,19,0.9,52);
+if($N[7]<9&&h2(vI,vJ,53)<0.5)m=prSpindle(x,y,px,$N[8],$N[9],i,j,inr,X,Y,true);
+if($N[16]<9&&h2(wI,wJ,53)<0.5)m=mx(m,prSpindle(x,y,px,$N[33],$N[34],i,j,inr,X,Y,true))}
+$N[3]=h0+mix(mix(FIBH,c,f),mix(0.05,m,f),w)}
+const PR_BIN=13;
+function prRows(o,i,j,inr){
+const n=mx(96,Math.ceil(TAU*inr/2)),x=new Float64Array(n),y=new Float64Array(n),
+u=new Float64Array(n),v=new Float64Array(n),s=new Float64Array(n+1);
+for(let k=0;k<n;k++){const t=TAU*k/n,r=prRadius(i,j,inr,t);x[k]=r*cos(t);y[k]=r*sin(t)}
+for(let k=0;k<n;k++){
+const l=(k+n-1)%n,r=(k+1)%n,dx=x[r]-x[l],dy=y[r]-y[l],d=hyp(dx,dy);
+u[k]=dy/d;v[k]=-dx/d}
+const m=Math.ceil(inr/PR_BIN)+1,w=2*m,bins=new Array(w*w).fill(null),h=hi(i,j,351);
+const cx=(i+0.5+((h&65535)/65536-0.5)*0.85)*430,cy=(j+0.5+((h>>>16)/65536-0.5)*0.85)*430;
+function place(X,Y,nx,ny,a,b,basal){
+const xx=cx+X,yy=cy+Y;
+if(sdf(o.sh,xx/1000,yy/1000)>-0.154)return;
+if(!o.cuff){const dx=xx/1000-o.cx,dy=yy/1000-o.cy;if(hyp(dx/2.3,(dy-0.25*dx*dx)/0.45)<1.62)return}
+if(!prFits(i,j,inr,X,Y,nx,ny,a,b,true))return;
+const bin=(m+floor(Y/PR_BIN))*w+m+floor(X/PR_BIN);
+for(let l=bin-w;l<=bin+w;l+=w)for(let k=l-1;k<=l+1;k++)for(let q=bins[k];q;q=q.next){
+const dx=q.x-X,dy=q.y-Y,d2=dx*dx+dy*dy;
+if(d2<64&&d2<=hyp(a*(dx*nx+dy*ny),b*(dy*nx-dx*ny))+hyp(q.a*(dx*q.u+dy*q.v),q.b*(dy*q.u-dx*q.v))+0.35*sqrt(d2))return}
+bins[bin]={x:X,y:Y,u:nx,v:ny,a,b,basal,next:bins[bin]}}
+for(let row=0;row<2;row++){
+const depth=row?2.05:7.6,sd=h+row;
+for(let k=0;k<n;k++){
+const l=(k+1)%n;
+s[k+1]=s[k]+hyp(x[l]-x[k]-depth*(u[l]-u[k]),y[l]-y[k]-depth*(v[l]-v[k]))}
+const count=Math.round(s[n]/(row?11.5:6.7));let k=0;
+for(let p=0;p<count;p++){
+const t=(p+0.4+0.2*h2(p,sd,91))*s[n]/count;
+while(k<n-1&&s[k+1]<t)k++;
+const l=(k+1)%n,f=(t-s[k])/(s[k+1]-s[k]),nx=mix(u[k],u[l],f),ny=mix(v[k],v[l],f);
+const d=depth+(h2(p,sd,92)-0.5)*(row?0.48:1.35),tilt=(h2(p,sd,93)-0.5)*(row?0.14:0.36);
+const ax=nx-tilt*ny,ay=ny+tilt*nx,len=hyp(ax,ay);
+place(mix(x[k],x[l],f)-d*nx,mix(y[k],y[l],f)-d*ny,ax/len,ay/len,
+(row?1.05:2.95)*(0.9+0.2*h2(p,sd,94)),(row?3.05:2.35)*(0.9+0.2*h2(p,sd,95)),row)}}
+return {i,j,m,w,bins}}
+function prNuclei(o,i,j,inr,x,y,px){
+const cache=o.rows||(o.rows=[]),k=(i&3)+4*(j&3);
+let a=cache[k];if(!a||a.i!==i||a.j!==j)a=cache[k]=prRows(o,i,j,inr);
+const reach=3.36+1.78*px,x0=a.m+floor((x-reach)/PR_BIN),x1=a.m+floor((x+reach)/PR_BIN);
+const y0=a.m+floor((y-reach)/PR_BIN),y1=a.m+floor((y+reach)/PR_BIN);
+let h=0;
+for(let l=y0;l<=y1;l++)for(let p=x0;p<=x1;p++)for(let q=a.bins[l*a.w+p];q;q=q.next){
+const dx=x-q.x,dy=y-q.y;
+h=mx(h,nucl(dx,dy,q.a,q.b,q.u,q.v,px,q.basal?1.9:1.8,q.basal?0.2:0.4))}
+return h}
 function prostate(x,y,px,d,o){
 const dep=-d*1000;
 if(dep<150){gLab='Prostatic capsule';fibroD(x,y,px,0.75,o,dep);return}
@@ -3084,14 +3152,16 @@ if(uq<1.22){gOrg='Prostatic urethra';gLab='Urothelium';$N[4]+=0.42;$N[3]+=0.06;c
 gLab='Fibromuscular stroma';
 if(o.cuff&&o.cuff(x/1000,y/1000,0)){prostateStroma(x,y,px);return}
 if(px>120){$N[4]+=PRE;$N[3]+=PRH;return}
-voroB(x,y,430,0.85,351);
-const r=$N[7],th=atan2($N[9],$N[8]),gi=vI,gj=vJ,inr=cellInr(gi,gj,430,0.85,351),sd=gi*7+gj,wl=detL(px,30,120);
-const R=inr*0.9*(0.7+0.32*vnoise(cos(th)*3+gi*1.3,sin(th)*3+gj*1.7,357)+0.055*sin(9*th+gj)),g=R-r;
-if(g<0||uq<1.6||o.cuff&&o.cuff((x-$N[8])/1000,(y-$N[9])/1000,inr/1000)){const e0=$N[4],h0=$N[3];prostateStroma(x,y,px);
+voro(x,y,430,0.85,351);
+const r=$N[7],dx=$N[8],dy=$N[9],th=atan2(dy,dx),gi=vI,gj=vJ,inr=cellInr(gi,gj,430,0.85,351),wl=detL(px,30,120);
+const R=prRadius(gi,gj,inr,th),g=R-r;
+if(g<0||uq<1.6||o.cuff&&o.cuff((x-dx)/1000,(y-dy)/1000,inr/1000)){const e0=$N[4],h0=$N[3],t=prostateStroma(x,y,px);
+if(px<5&&g<0&&g>-80&&$N[3]>h0&&uq>=1.6&&(!o.cuff||!o.cuff((x-dx)/1000,(y-dy)/1000,inr/1000)))
+prRim(x,y,px,gi,gj,inr,dx,dy,h0,t);
 if(wl<1&&uq>=1.6){$N[4]=e0+mix(PRE,$N[4]-e0,wl);$N[3]=h0+mix(PRH,$N[3]-h0,wl)}return}
 let E,H=0;
 if(g<24){gLab='Glandular epithelium';E=mix(0.52,0.3,sstep(9,14,g));const w=det(px,1.5,5);
-H=0.05+mix(0.13,mx(ringN(th,r,g,6.5,Math.max(8,Math.round(TAU*R/6.6)),3,2.4,px,1.8,0.4,sd),ringN(th,r,g,1.5,Math.max(6,Math.round(TAU*R/11)),1,3.4,px,1.9,0.2,sd+5)),w)}
+H=0.05+mix(0.13,w?prNuclei(o,gi,gj,inr,dx,dy,px):0,w)}
 else{gLab='Gland lumen';E=0.04;
 if(h2(gi,gj,354)<0.5){const a=gi*1.7,rc=hyp($N[8]-inr*0.15*cos(a),$N[9]-inr*0.15*sin(a)),Rc=13+15*h2(gi,gj,355);
 if(rc<Rc&&Rc<inr*0.3){gLab='Corpus amylaceum';E=0.78+0.16*sin(rc*TAU/5)*det(px,0.8,3);H=0.06}}}
