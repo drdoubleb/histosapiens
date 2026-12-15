@@ -269,7 +269,8 @@ function cavernous(x,y,px,lab){ // erectile tissue: blood sinuses between trabec
   const C=full?CV1:CV0,w2=detL(px,110,300),fE=mix(CVE,C[0],w2),fH=mix(CVH,C[1],w2),fR=mix(CVR,C[2],w2);
   if(rb>tr){gLab='Vascular sinus';
     if(rb<tr+2.2){oE+=mix(fE,0.45,wl);oH+=mix(fH,0.35,wl);oR+=fR*(1-wl);return}
-    const R=full?(px<5?rbcM(x,y,px,504,0.7)*1.4:0.52):0;
+    // Oblique cuts cover less of a full sinus. Match their mean light at 4 µm/px to the unresolved blood at 8.
+    const R=full?(px<5?rbcM(x,y,px,504,0.91)*1.4:0.52):0;
     oE+=mix(fE,0.04,wl);oR+=mix(fR,R,wl);oH+=mix(fH,0,wl);return}
   gLab='Trabecula';if(wl<=0){oE+=fE;oH+=fH;oR+=fR;return}
   const e0=oE,h0=oH,r0=oR;fibMus(x,y,px,1-vnoise(x/90,y/90,505),0.6);

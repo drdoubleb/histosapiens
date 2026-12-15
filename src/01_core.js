@@ -82,17 +82,17 @@ function voroB(x,y,size,jit,seed,soft){
   }
   vF=sqrt(best)*size;vDx=-bx*size;vDy=-by*size;vI=bi;vJ=bj;vB=md*size;vNx=nx;vNy=ny;vNI=ni;vNJ=nj;vBS=vB;if(se>0){const d=-Math.log(se*1.052396)*soft;if(d<vB)vBS=d}return vB;
 }
-// three nearest distances (for lobule vertices)
+// Three nearest distances for lobule vertices. Keep the second offset too where two lobules meet.
 function voro3(x,y,size,jit,seed){
   const qx=x/size,qy=y/size,ix=floor(qx),iy=floor(qy),fx=qx-ix,fy=qy-iy;
-  let a=1e9,b=1e9,c=1e9,bx=0,by=0,bi=0,bj=0;
+  let a=1e9,b=1e9,c=1e9,bx=0,by=0,bi=0,bj=0,sx=0,sy=0;
   for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
     const h=hi(ix+i,iy+j,seed);
     const cx=i+0.5+((h&65535)/65536-0.5)*jit-fx,cy=j+0.5+((h>>>16)/65536-0.5)*jit-fy;
     const d=cx*cx+cy*cy;
-    if(d<a){c=b;b=a;a=d;bx=cx;by=cy;bi=ix+i;bj=iy+j}else if(d<b){c=b;b=d}else if(d<c)c=d;
+    if(d<a){c=b;b=a;sx=bx;sy=by;a=d;bx=cx;by=cy;bi=ix+i;bj=iy+j}else if(d<b){c=b;b=d;sx=cx;sy=cy}else if(d<c)c=d;
   }
-  vF=sqrt(a)*size;vF2=sqrt(b)*size;vF3=sqrt(c)*size;vDx=-bx*size;vDy=-by*size;vI=bi;vJ=bj;return vF;
+  vF=sqrt(a)*size;vF2=sqrt(b)*size;vF3=sqrt(c)*size;vDx=-bx*size;vDy=-by*size;vI=bi;vJ=bj;wDx=-sx*size;wDy=-sy*size;return vF;
 }
 // inradius of a Voronoi cell (distance from its seed to the nearest border), memoised
 const ciI=new Float64Array(8).fill(1e9),ciJ=new Float64Array(8),ciS=new Float64Array(8).fill(-1),ciZ=new Float64Array(8),ciV=new Float64Array(8);
@@ -186,14 +186,58 @@ function cellsG(x,y,px,size,occ,r,dens,ves,seed,v,gx,gy,a0,a1){
   if(vF2<r*1.2+px&&h2(wI,wJ,seed+1)<occ*sstep(a0,a1,v-(gx*wDx+gy*wDy))){const rr=r*(0.85+0.3*h2(wI,wJ,seed+2));h=mx(h,nucl(wDx,wDy,rr,rr*0.88,1,0,px,dens,ves))}
   oH+=mix(mean,h,w);
 }
-// red cells as whole discs: the union of every cell near this point, so none is clipped at the edge of its neighbour's territory.
-// With ub set, only cells whose centres lie within w of a Voronoi border (distance b, normal nx,ny at this point) are drawn: capillaries.
+// The same red cell in a free pool, along a capillary or lodged in a narrow sinusoid.
+// u,v are distances along and across its cut. Obliquity flattens the profile and moves the
+// central pallor off axis. A nearly edge-on section has a waist between the thicker ends.
+// Keep the footprint separate from its stain so pale centres still displace the background.
+const redSection={mask:0,edge:0};
+const redAngles=new Float64Array(96);
+for(let i=0;i<96;i++)redAngles[i]=sin(i*PI/64);
+function redCut(u,v,px,rad,h,aspect){
+  const tilt=(h&255)/255,t=tilt*tilt,cut=((h>>>8)&255)/255-0.5;
+  const a=rad*(1.014+0.18*cut),b=a*aspect*(0.985-0.51*t);
+  const x=u/a,cross=v/b;
+  if(px>=1){
+    // At six or fewer pixels across, keep the same tilt and size. Average the
+    // variations in the rim and central pallor that are smaller than a pixel.
+    const q=sqrt(x*x+cross*cross);
+    redSection.edge=(1-q)*b;
+    redSection.mask=aa(redSection.edge,px+0.22);
+    return redSection.mask*(0.833+0.203*(h>>>24)/255-0.43*(1-0.86*t)*sstep(0.74,0.14,q));
+  }
+  const y=cross+(((h>>>16)&15)-7.5)*(0.027+0.039*t)*(x*x-0.27);
+  const z=y*(1+0.68*t*t*sstep(0.7,0,abs(x))+0.1*x*cut);
+  const q=sqrt(x*x+z*z);
+  redSection.edge=(1-q)*b;
+  if(redSection.edge < -0.5*px-0.4){redSection.mask=0;return 0}
+  const fine=det(px,0.32,0.97),grain=fine?speck(u*0.79+(h&31),v*0.79+(h>>>27))*fine:0;
+  redSection.edge+=0.147*grain;
+  redSection.mask=aa(redSection.edge,px+0.214);
+  if(!redSection.mask)return 0;
+  const shade=(h>>>24)/255,offset=((h>>>20)&15)/15-0.5;
+  const dx=x+0.28*offset,dy=y+(0.13+0.46*tilt)*cut;
+  const hollow=(0.22+0.48*(offset+0.5))*(1-0.86*t)*sstep(0.47+0.14*cut,0.026,dx*dx+dy*dy+0.062*grain);
+  const density=0.87+0.226*shade+0.106*grain-0.093*sstep(0.77,1,q);
+  return redSection.mask*density*(1-hollow);
+}
+function redFree(dx,dy,px,rad,h){
+  const a=(h>>>16)&63,c=redAngles[a+32],s=redAngles[a];
+  return redCut(dx*c+dy*s,dy*c-dx*s,px,rad,Math.imul(h,0x9e3779b1),1);
+}
+// For a capillary, orient the long axis along its wall. Evaluate whole cells from either side.
 function rbcU(x,y,px,seed,occ,rad,jit,ub,b,nx,ny,w){
-  const size=7.6,qx=x/size,qy=y/size,ix=floor(qx),iy=floor(qy),fx=qx-ix,fy=qy-iy,lim=(rad+px)*(rad+px);let m=0;
+  const size=7.6,qx=x/size,qy=y/size;
+  const ix=floor(qx),iy=floor(qy),fx=qx-ix,fy=qy-iy,lim=rad*1.15+0.5*px+0.5;
+  // The same wall has opposite normals when approached from neighbouring cells.
+  const side=nx<0||nx===0&&ny<0?-1:1;
+  let m=0;
   for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
     const h=hi(ix+i,iy+j,seed),cx=(i+0.5+((h&65535)/65536-0.5)*jit-fx)*size,cy=(j+0.5+((h>>>16)/65536-0.5)*jit-fy)*size,d2=cx*cx+cy*cy;
-    if(d2>=lim||h2(ix+i,iy+j,seed+1)>occ)continue;
+    if(d2>=lim*lim||h2(ix+i,iy+j,seed+1)>occ)continue;
     if(ub&&abs(b-cx*nx-cy*ny)>w)continue;
-    const r=sqrt(d2),a=aa(rad-r,px)*(0.7+0.3*sstep(0.1,0.78,r/rad));if(a>m)m=a}
+    const k=hi(ix+i,iy+j,seed+2);
+    const a=ub?redCut((cy*nx-cx*ny)*side,(cx*nx+cy*ny)*side,px,rad,k,0.92):redFree(cx,cy,px,rad,k);
+    if(a>m)m=a;
+  }
   return m;
 }

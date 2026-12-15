@@ -199,7 +199,7 @@ function cochDuct(x,y,px,P,Q,r){ // one cut of the cochlear canal (um): P toward
   const lw=r*(0.07+0.17*exp(-(Q/(0.3*r))*(Q/(0.3*r))))*sstep(0,0.3*r,P);
   if(w<lw){ // spiral ligament, with the stria vascularis on its face in the cochlear duct
     if(Q>0.1*r&&Q<0.6*r&&lw-w<34){gLab='Stria vascularis';oE+=0.55;oH+=0.12;
-      if(px<6){voro(x,y,38,0.9,651);if(h2(vI,vJ,658)<0.35&&vF<4.5){gLab='Capillary of the stria';oR+=1.2*aa(4.5-vF,px);return}}
+      if(px<6){voro(x,y,38,0.9,651);if(h2(vI,vJ,658)<0.35&&vF<4.5){gLab='Capillary of the stria';oR+=1.2*redFree(vDx,vDy,px,3.64,hi(vI,vJ,659));return}}
       cellsN(x,y,px,7.5,0.8,2.3,1.9,0.2,652);return}
     gLab='Spiral ligament';fibro(x,y,px,0.36,653);cellsN(x,y,px,17,0.3,2.2,1.9,0.2,654);return}
   if(P<pl){const tl=mix(18,46,sstep(pl,-r,P));

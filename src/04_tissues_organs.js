@@ -8,22 +8,117 @@ function portal(x,y,px,q){
   if(h<0.8&&inr>13&&b>2&&(q<70||livQ(x-dx,y-dy)<96-inr)){
     if(h<0.3){gLab='Portal venule';if(b>3.5){oE+=0.05;oR+=rbcM(x,y,px,68,0.3)*1.3;return}oE+=0.5;oH+=0.4;return}
     if(h<0.62){if(b>12){gLab='Bile duct';oE+=0.03;return}if(b>3){gLab='Bile duct';oE+=0.5;oH+=0.08+mix(0.35,ringN(th,r,b,7,8,2.5,2.4,px,1.8,0.4,sd),det(px,1.5,5));return}}
-    else{if(b>14){gLab='Hepatic arteriole';oE+=0.06;oR+=1.3*aa(3.2-r,px);return}if(b>5){gLab='Hepatic arteriole';oE+=0.9;oH+=0.1+mix(0.2,ringN(th,r,b,9.5,7,1.4,4.2,px,1.8,0.3,sd),det(px,1.5,5));return}}
+    else{if(b>14){gLab='Hepatic arteriole';oE+=0.06;oR+=1.3*redFree(dx,dy,px,3.2,hi(vI,vJ,68));return}if(b>5){gLab='Hepatic arteriole';oE+=0.9;oH+=0.1+mix(0.2,ringN(th,r,b,9.5,7,1.4,4.2,px,1.8,0.3,sd),det(px,1.5,5));return}}
   }
   fibro(x,y,px,0.72,69);cellsN(x,y,px,11,0.14,2.3,2.1,0,70);
 }
-// Sinusoids run between cords of hepatocytes. Keep the older channels in place as the
-// circumference grows. A new set opens gradually halfway between them. Use a displacement
-// in microns (shared by successive generations) so the paths meet without a step.
-function sinusDepth(x,y,lx,ly,r){
-  const l=Math.log2(mx(1,r/43)),k=floor(l),n=16<<k;
-  const pitch=TAU*r/n,bend=12*speck(x*0.023,y*0.023)+2.94*speck(y*0.077+32,x*0.077);
+// Keep the existing channels in place as the circumference grows. A new set opens
+// gradually halfway between them. The displacement is shared by successive generations.
+function sinusRun(lx,ly,r,bend){
+  const l=Math.log2(mx(1,r/43)),k=floor(l),n=16<<k,pitch=TAU*r/n;
   const a=atan2(ly,lx)*n/TAU+bend/pitch,j=Math.round(a);
+  return abs(a-j)*pitch+(j&1?5.15*(1-sstep(0,0.64,l-k)):0);
+}
+function sinusDepth(x,y,lx,ly,r,sep,wx,wy){
+  const bend=12*speck(x*0.023,y*0.023)+2.94*speck(y*0.077+32,x*0.077);
   const w=2.85+1.62*speck(x*0.045+63,y*0.045);
-  const depth=abs(a-j)*pitch-w+(j&1?5.15*(1-sstep(0,0.64,l-k)):0);
-  // Short anastomoses break up the long radial runs.
+  let depth=sinusRun(lx,ly,r,bend)-w;
+  // Each lobule's channels can cross the divide a few microns. On either side the
+  // same pair of channel walls meets, even when the nearest central vein changes.
+  if(sep<24){
+    const peer=sinusRun(wx,wy,r+sep,bend)-w+0.54*sep;
+    const m=mx(0,1-abs(peer-depth)*0.4);
+    depth=mn(depth,peer)-0.625*m*m;
+  }
   const link=abs(speck(x*0.026+27,y*0.026))*32+5.5*speck(y*0.019+8,x*0.019);
   return mn(depth,link);
+}
+// Local samples of the same wall for fitting a cell. Only the two closest central
+// veins can exchange places here. Portal tracts occupy the three-way junctions.
+function sinusProbe(x,y,ax,ay,bx,by){
+  const u=x-ax,v=y-ay,r=hyp(u,v),s=x-bx,t=y-by,r2=hyp(s,t);
+  return r<=r2?sinusDepth(x,y,u,v,r,r2-r,s,t):sinusDepth(x,y,s,t,r2,r-r2,u,v);
+}
+const livCells=new Float64Array(16*16*12);
+function sinusFit(i,j,k){
+  const C=livCells,h=hi(i,j,76);
+  C[k]=i;C[k+1]=j;C[k+2]=0;
+  const a=(i+0.5)*10+((h&255)/256-0.5)*3.2,b=(j+0.5)*10+(((h>>>8)&255)/256-0.5)*3.2;
+  let x=0.8*a-0.6*b,y=0.6*a+0.8*b;
+  voro3(x,y,1150,0.55,63);
+  if(vF3-vF<123||vF<43+26*h2(vI,vJ,64))return;
+  const ax=x-vDx,ay=y-vDy,bx=x-wDx,by=y-wDy;
+  let d=sinusDepth(x,y,vDx,vDy,vF,vF2-vF,wDx,wDy);
+  const red=d<-0.88&&(h>>>16)<43000;
+  if(!red&&((h>>>16)<27900||d>2.55||d< -2.3))return;
+  // Project a lining nucleus onto the actual wall. Estimate its tangent there, including
+  // where the channel turns or joins another. Red cells move towards the open side.
+  let nx=0,ny=0,slope=0,travel=0;
+  for(let p=0;p<2;p++){
+    nx=sinusProbe(x+1.08,y,ax,ay,bx,by)-sinusProbe(x-1.08,y,ax,ay,bx,by);
+    ny=sinusProbe(x,y+1.08,ax,ay,bx,by)-sinusProbe(x,y-1.08,ax,ay,bx,by);
+    const l=hyp(nx,ny);slope=l/2.16;
+    if(slope<0.24){
+      if(!red)return;
+      const f=1/hyp(x-ax,y-ay);nx=(y-ay)*f;ny=(ax-x)*f;
+    }else{nx/=l;ny/=l}
+    const shift=red?c01((d+2.58)/mx(0.82,slope))*1.02:(d-0.06)/slope;
+    travel+=abs(shift);
+    if(travel>2.55)return;
+    x-=shift*nx;y-=shift*ny;
+    d=sinusProbe(x,y,ax,ay,bx,by);
+    if(red||abs(shift)<0.25)break;
+  }
+  if(red?d>-1.24:abs(d)>0.46)return;
+  if(voro(x,y,23.5,0.85,71)<(red?7.85:7.18))return;
+  const z=hi(i,j,77),r=(z&255)/255;
+  let skew=0,curve=0;
+  if(!red){
+    // Fit a single arc through the centre and two wall samples. Do not let a side
+    // branch pull individual pixels of the nucleus onto a second wall.
+    const u=2.72*ny,v=2.72*nx;
+    const left=sinusProbe(x-u,y+v,ax,ay,bx,by),right=sinusProbe(x+u,y-v,ax,ay,bx,by);
+    if(abs(left)>1.72||abs(right)>1.72||voro(x-u,y+v,23.5,0.85,71)<6.05||voro(x+u,y-v,23.5,0.85,71)<6.05)return;
+    const f=1/mx(0.66,slope);
+    skew=mx(-0.28,mn(0.28,(right-left)*f/5.44));
+    curve=mx(-0.078,mn(0.078,(left+right-2*d)*f/14.7968));
+    // Leave a pole out of a blind recess where either a hepatocyte blocks the
+    // lumen or a branch has taken away the wall. Keep or omit the nucleus whole.
+    for(let t=-1;t<=1;t++){
+      const sx=x+t*1.92*(ny-skew*nx),sy=y-t*1.92*(nx+skew*ny);
+      const ix=sx-1.04*nx,iy=sy-1.04*ny;
+      if(voro(ix,iy,23.5,0.85,71)<6.78||sinusProbe(ix,iy,ax,ay,bx,by)>-0.12||
+         sinusProbe(sx+1.04*nx,sy+1.04*ny,ax,ay,bx,by)<0.05)return;
+    }
+  }
+  C[k+2]=red?1:2;C[k+3]=x;C[k+4]=y;C[k+5]=nx;C[k+6]=ny;
+  C[k+7]=red?z:3.21+0.98*r;C[k+8]=red?mn(1,0.64-0.12*d):0.89+0.43*((z>>>8)&255)/255;
+  C[k+9]=skew;C[k+10]=curve;C[k+11]=1.74+0.42*(z>>>24)/255;
+}
+// Evaluate the full footprint of each nearby cell. Cache only the fit in section
+// coordinates, so the same cell is drawn through tile edges and zoom changes.
+function sinusCells(x,y,px,gap){
+  const C=livCells,a=0.8*x+0.6*y,b=0.8*y-0.6*x;
+  const lastI=floor((a+4)/10),lastJ=floor((b+4)/10);
+  let n=0,red=0;
+  for(let j=floor((b-4)/10);j<=lastJ;j++)for(let i=floor((a-4)/10);i<=lastI;i++){
+    const k=((i&15)+((j&15)<<4))*12;
+    if(C[k]!==i||C[k+1]!==j)sinusFit(i,j,k);
+    const kind=C[k+2];if(!kind)continue;
+    const dx=x-C[k+3],dy=y-C[k+4];if(dx*dx+dy*dy>23)continue;
+    const nx=C[k+5],ny=C[k+6],u=dx*ny-dy*nx,v=dx*nx+dy*ny;
+    if(kind===1){
+      red=mx(red,redCut(u,v,px,3.37,C[k+7],C[k+8]));
+    }else{
+      const across=v+u*(C[k+9]+u*C[k+10]);
+      n=mx(n,nucl(u,across,C[k+7],C[k+8],1,0,px,C[k+11],0.25));
+    }
+  }
+  if(red>0){
+    const m=red*det(px,1.6,4)*sstep(-0.15,0.55,gap)*(1-c01(n));
+    oR+=1.38*m;oY+=0.101*m;
+  }
+  return n*det(px,2,4);
 }
 function liver(x,y,px,d,o){
   const dep=-d*1000,sh=o&&o.sheath?o.sheath(x,y):1e9;   // (o.sheath: um outside the connective tissue that carries the large ducts in from the porta)
@@ -33,7 +128,7 @@ function liver(x,y,px,d,o){
   let E=0.8,H=0.18;
   if(px>=500){oE+=E*(0.96+0.08*vnoise(x/9000,y/9000,61));oH+=H;return}
   voro3(x,y,1150,0.55,63);
-  const r=vF||1e-3,q=vF3-vF,lx=vDx,ly=vDy,cv=34+26*h2(vI,vJ,64),z=2*r/(r+vF2);
+  const r=vF||1e-3,q=vF3-vF,lx=vDx,ly=vDy,cv=34+26*h2(vI,vJ,64),z=2*r/(r+vF2),sep=vF2-r,wx=wDx,wy=wDy;
   if(px<60){
     if(r<cv){gLab='Central vein';oE+=0.04;if(px<6)oR+=rbcM(x,y,px,65,0.12)*1.4;return}
     if(r<cv+2.2){gLab='Central vein';oE+=0.6;oH+=0.4;return}
@@ -52,31 +147,12 @@ function liver(x,y,px,d,o){
       else{const rr=3.4+0.9*h2(hi2,hj2,74);hn=nucl(hx,hy,rr,rr*0.94,1,0,px,1.55,0.85)}}
     // Keep the cytoplasm continuous within a plate and spare the area around its nuclei.
     const open=sstep(4.72,8.35,cf)*(1-c01(hn));
-    const depth=sinusDepth(x,y,lx,ly,r),gap=aa(-depth,px+1.32)*open;
+    const depth=sinusDepth(x,y,lx,ly,r,sep,wx,wy),gap=aa(-depth,px+1.32)*open;
     const lining=line(abs(depth-0.59),0.44,px+0.84)*open;
     let ec=(1.032+0.152*(hb-0.5))*(0.95+0.09*z)-0.135*sstep(7.2,3.6,cf),hc=0.112+hn+0.1*lining;
     if(gap>0.5)gLab='Hepatic sinusoid';
     ec=mix(ec,0.135,gap);hc=mix(hc,0.024,gap);
-    if(px<4&&depth<7){
-      // Judge each blood cell or lining nucleus at its own centre, including on a bend.
-      const i=floor(x/10),j=floor(y/10),h=hi(i,j,76);
-      const dx=x-(i+0.5)*10-((h&255)/256-0.5)*2.5,dy=y-(j+0.5)*10-(((h>>>8)&255)/256-0.5)*2.5;
-      const d=hyp(dx,dy);
-      if(d<3.75){
-        const cr=hyp(lx-dx,ly-dy)||1;
-        const edge=sinusDepth(x-dx,y-dy,lx-dx,ly-dy,cr);
-        if(edge<1.35){
-          voro(x-dx,y-dy,23.5,0.85,71);
-          if(edge<-1.16&&vF>7&&(h>>>16)<40960){
-            const rc=aa(2.86-d,px)*det(px,1.6,4);
-            oR+=(0.98+0.44*sstep(0.45,2.46,d))*rc*w;ec*=1-rc*0.6;
-          }else if(vF>6.4&&(h>>>16)>37400){
-            const a=atan2(ly-dy,lx-dx)+0.49*speck((x-dx)*0.055,(y-dy)*0.055);
-            hc+=nucl(dx,dy,3.52,1.23,cos(a),sin(a),px,1.89,0.24)*det(px,2,4);
-          }
-        }
-      }
-    }
+    if(px<4&&depth<7&&cf>4)hc+=sinusCells(x,y,px,gap);
     oE+=mix(E,ec,w);oH+=mix(H,hc,w);return;
   }
   oE+=E;oH+=H;
@@ -112,8 +188,7 @@ function tuftLoops(x,y,px){
   const lumen=w*aa(d,px+1.25),wall=w*line(abs(d+0.71),0.76,px+0.65);
   let red=0;
   if(lumen>0&&px<6&&h2(vI,vJ,91)<0.39){
-    const dr=hyp(vDx-(k-0.5)*0.66*a,vDy-(h-0.5)*0.48*a);
-    red=aa(mn(3.2,0.75*a)-dr,px)*(0.72+0.28*sstep(0.5,2.34,dr))*det(px,2.5,6);
+    red=redFree(vDx-(k-0.5)*0.66*a,vDy-(h-0.5)*0.48*a,px,mn(3.32,0.77*a),hi(vI,vJ,92))*det(px,2.5,6);
   }
   voro(x,y,10.9,1,89);
   const f=h2(vI,vJ,87),r=2.72+1.18*f,n=h2(vI,vJ,90)<0.68?nucl(vDx+vDy*(f-0.5),vDy,r,r*(0.63+0.32*f),1,0,px,1.76,0.44):0;
@@ -181,8 +256,8 @@ function renalCortex(x,y,px,o,dep,jz){ // jz: near the medulla; a tubule or glom
         if(vBS<1.25){
           const wt=det(px,1.7,4);
           if((c>>>16)<11300){
-            const d=hyp(dx,dy),m=aa(2.98-d,px)*wt;
-            if(m>0){gLab='Peritubular capillary';oR+=m*(0.91+0.4*sstep(0.32,2.48,d));e*=1-m*0.62;h*=1-m*0.76}
+            const red=redCut(dy*vNx-dx*vNy,dx*vNx+dy*vNy,px,3.17,hi(i,j,96),0.91),m=redSection.mask*wt;
+            if(m>0){gLab='Peritubular capillary';oR+=1.36*red*wt;e*=1-m*0.62;h*=1-m*0.76}
           }else h+=wt*nucl(dx,dy,1.12,3.51,vNx,vNy,px,1.82,0.28);
         }
       }
@@ -229,10 +304,10 @@ function medSection(x,y,px,u,v,sc,pk){
       const i=floor(u/8.48),cu=(i+0.5)*8.48,across=(dl-dr)*0.5;
       const half=(medEdge(k+1,cu,pk)-medEdge(k,cu,pk))*cu/116000-7.1;
       const n=mx(1,floor(half/3.79)),step=mx(1,2*half)/n,j=floor((across+half)/step);
-      const z=hi(i,j+k*31+pk,123),dx=u-cu+1.94*((z&255)/256-0.5);
+      const z=hi(i,j+k*31+pk,123),dx=u-cu+1.26*((z&255)/256-0.5);
       const dy=across+half-step*(j+0.5)+(step-6.49)*0.78*(((z>>>8)&255)/256-0.5);
-      const r=hyp(dx,dy),m=j>=0&&j<n&&(z>>>16)<48800?aa(mn(3.27,half)-r,px):0;
-      oR+=mix(0.57,m*(1.04+0.48*sstep(0.88,2.6,r)),det(px,1.5,5));
+      const m=half>0&&j>=0&&j<n&&(z>>>16)<48800?redCut(dx,dy,px,mn(3.28,half),hi(i,j+k*31+pk,124),1):0;
+      oR+=mix(0.57,m*1.56,det(px,1.5,5));
     }else oR+=0.57;
   }
   let hn=0;
@@ -487,7 +562,7 @@ function cortexG(x,y,px,dp){ // dp = um below the pia
         const c=aa(sz-rp,px);if(c>0){gLab=sz>13?'Betz cell':sz>9?'Pyramidal neuron':'Neuron';E=mix(E,0.6,c);hn=0.3*c+nucl(vDx,vDy,mn(nm,sz*0.55),mn(nm-0.2,sz*0.52),1,0,px,1.25,1)}}}
     voro(x,y,24,0.9,116);const g=h2(vI,vJ,120);
     if(g<0.3){const rr=2.2+0.7*g*3;hn=mx(hn,nucl(vDx,vDy,rr,rr*0.92,1,0,px,2,0.15))}
-    if(px<6){voro(x,y,130,0.9,121);if(h2(vI,vJ,122)<0.4&&vF<5){gLab='Capillary';if(vF>3.4){E=0.5;hn=0.4}else{E=0.05;oR+=1.2*aa(2.9-vF,px)*(h2(vI,vJ,143)<0.5?1:0)}}}
+    if(px<6){voro(x,y,130,0.9,121);if(h2(vI,vJ,122)<0.4&&vF<5){gLab='Capillary';if(vF>3.4){E=0.5;hn=0.4}else{E=0.05;if(h2(vI,vJ,143)<0.5)oR+=1.2*redFree(vDx,vDy,px,2.9,hi(vI,vJ,144))}}}
     E=mix(eF,E,w);H=hF*(1-w)*(1-w)+hn*w;   // (the even tint comes in late: nuclei half faded still take most of the light they did)
   }else{E=eF;H=hF}
   oE+=E;oH+=H;
@@ -951,7 +1026,8 @@ function clSinus(x,y,px,hw,occ){ // a sinusoid along a border between two cluste
   if(m>0&&px>=2)oR+=0.8*occ*m*(1-det(px,2,4));   // (its red cells, when they can no longer be told apart)
   if(px<4&&m>0){const w=det(px,2,4),fl=clNx<0||clNx===0&&clNy<0?-1:1,al=(y*clNx-x*clNy)*fl;   // (al: um along the border, counted the same way from either side of it)
     // red cells lie in it singly, end to end, narrower than they are long; a flat nucleus of its wall here and there
-    const q=al/8.5,k=floor(q);if(h2(k,floor(((x*clNx+y*clNy)*fl+clD*fl)*0.37),205)<occ)oR+=1.5*aa((1-hyp((q-k-0.5)*8.5/3.1,clD/(hw-0.2)))*(hw-0.2),px)*w;
+    const q=al/8.5,k=floor(q),row=floor(((x*clNx+y*clNy)*fl+clD*fl)*0.37);
+    if(h2(k,row,205)<occ)oR+=1.56*redCut((q-k-0.5)*8.5,clD*fl,px,3.2,hi(k,row,206),(hw-0.1)/3.2)*w;
     const a=al/21+7*h2(vI,vJ,206),j=floor(a);if(h2(j,vI*7+vJ,207)<0.22)oH+=nucl((a-j-0.5)*21,clD-hw+0.75,3.8,0.7,1,0,px,1.9,0.15)*w}
   return m}
 function adVein(x,y,px,dep){ // a vein of the medulla: thin-walled, with a cushion of muscle on one side. True where the point is in one
@@ -1113,7 +1189,7 @@ function lyCell(dx,dy,i,j,fs,gc,px,rp){ // fs: um inside the follicle outline at
   const t=h2(i,j,170),fz=fs+14*(h2(i,j,171)-0.5);lyR=0;
   if(fz<=0){
     if(rp){const wp=sstep(-75,5,fz),pr=0.42*(1-wp);
-      if(t<pr){const r=hyp(dx,dy);lyR=1.4*aa(3.3-r,px)*(0.7+0.3*sstep(0.1,0.8,r/3.3));return 0}
+      if(t<pr){lyR=1.43*redFree(dx,dy,px,3.59,hi(i,j,172));return 0}
       if(t>pr+mix(0.38,0.8,wp))return 0;return nucl(dx,dy,2.7,2.5,1,0,px,2,0.27)}
     if(t>0.86)return 0;const r=nucFit(i,j,6.6,0.9,169,2.8);return nucl(dx,dy,r,r*0.94,1,0,px,2.1,0.15)}   // lymphocytes lie nucleus to nucleus
   if(fz>gc){if(t>0.84)return 0;const r=nucFit(i,j,6.6,0.9,169,3);return nucl(dx,dy,r,r*0.92,1,0,px,1.35,0.6)}

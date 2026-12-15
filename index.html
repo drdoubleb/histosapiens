@@ -244,14 +244,14 @@ $N[7]=sqrt(best)*size;$N[8]=-bx*size;$N[9]=-by*size;vI=bi;vJ=bj;$N[10]=md*size;$
 }
 function voro3(x,y,size,jit,seed){
 const qx=x/size,qy=y/size,ix=floor(qx),iy=floor(qy),fx=qx-ix,fy=qy-iy;
-let a=1e9,b=1e9,c=1e9,bx=0,by=0,bi=0,bj=0;
+let a=1e9,b=1e9,c=1e9,bx=0,by=0,bi=0,bj=0,sx=0,sy=0;
 for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
 const h=hi(ix+i,iy+j,seed);
 const cx=i+0.5+((h&65535)/65536-0.5)*jit-fx,cy=j+0.5+((h>>>16)/65536-0.5)*jit-fy;
 const d=cx*cx+cy*cy;
-if(d<a){c=b;b=a;a=d;bx=cx;by=cy;bi=ix+i;bj=iy+j}else if(d<b){c=b;b=d}else if(d<c)c=d;
+if(d<a){c=b;b=a;sx=bx;sy=by;a=d;bx=cx;by=cy;bi=ix+i;bj=iy+j}else if(d<b){c=b;b=d;sx=cx;sy=cy}else if(d<c)c=d;
 }
-$N[7]=sqrt(a)*size;$N[16]=sqrt(b)*size;$N[17]=sqrt(c)*size;$N[8]=-bx*size;$N[9]=-by*size;vI=bi;vJ=bj;return $N[7];
+$N[7]=sqrt(a)*size;$N[16]=sqrt(b)*size;$N[17]=sqrt(c)*size;$N[8]=-bx*size;$N[9]=-by*size;vI=bi;vJ=bj;$N[33]=-sx*size;$N[34]=-sy*size;return $N[7];
 }
 const ciI=new Float64Array(8).fill(1e9),ciJ=new Float64Array(8),ciS=new Float64Array(8).fill(-1),ciZ=new Float64Array(8),ciV=new Float64Array(8);
 function cellInr(i,j,size,jit,seed){
@@ -324,13 +324,51 @@ if(h2(vI,vJ,seed+1)<occ*sstep(a0,a1,v-(gx*$N[8]+gy*$N[9]))){const rr=r*(0.85+0.3
 if($N[16]<r*1.2+px&&h2(wI,wJ,seed+1)<occ*sstep(a0,a1,v-(gx*$N[33]+gy*$N[34]))){const rr=r*(0.85+0.3*h2(wI,wJ,seed+2));h=mx(h,nucl($N[33],$N[34],rr,rr*0.88,1,0,px,dens,ves))}
 $N[3]+=mix(mean,h,w);
 }
+const redSection={mask:0,edge:0};
+const redAngles=new Float64Array(96);
+for(let i=0;i<96;i++)redAngles[i]=sin(i*PI/64);
+function redCut(u,v,px,rad,h,aspect){
+const tilt=(h&255)/255,t=tilt*tilt,cut=((h>>>8)&255)/255-0.5;
+const a=rad*(1.014+0.18*cut),b=a*aspect*(0.985-0.51*t);
+const x=u/a,cross=v/b;
+if(px>=1){
+const q=sqrt(x*x+cross*cross);
+redSection.edge=(1-q)*b;
+redSection.mask=aa(redSection.edge,px+0.22);
+return redSection.mask*(0.833+0.203*(h>>>24)/255-0.43*(1-0.86*t)*sstep(0.74,0.14,q));
+}
+const y=cross+(((h>>>16)&15)-7.5)*(0.027+0.039*t)*(x*x-0.27);
+const z=y*(1+0.68*t*t*sstep(0.7,0,abs(x))+0.1*x*cut);
+const q=sqrt(x*x+z*z);
+redSection.edge=(1-q)*b;
+if(redSection.edge < -0.5*px-0.4){redSection.mask=0;return 0}
+const fine=det(px,0.32,0.97),grain=fine?speck(u*0.79+(h&31),v*0.79+(h>>>27))*fine:0;
+redSection.edge+=0.147*grain;
+redSection.mask=aa(redSection.edge,px+0.214);
+if(!redSection.mask)return 0;
+const shade=(h>>>24)/255,offset=((h>>>20)&15)/15-0.5;
+const dx=x+0.28*offset,dy=y+(0.13+0.46*tilt)*cut;
+const hollow=(0.22+0.48*(offset+0.5))*(1-0.86*t)*sstep(0.47+0.14*cut,0.026,dx*dx+dy*dy+0.062*grain);
+const density=0.87+0.226*shade+0.106*grain-0.093*sstep(0.77,1,q);
+return redSection.mask*density*(1-hollow);
+}
+function redFree(dx,dy,px,rad,h){
+const a=(h>>>16)&63,c=redAngles[a+32],s=redAngles[a];
+return redCut(dx*c+dy*s,dy*c-dx*s,px,rad,Math.imul(h,0x9e3779b1),1);
+}
 function rbcU(x,y,px,seed,occ,rad,jit,ub,b,nx,ny,w){
-const size=7.6,qx=x/size,qy=y/size,ix=floor(qx),iy=floor(qy),fx=qx-ix,fy=qy-iy,lim=(rad+px)*(rad+px);let m=0;
+const size=7.6,qx=x/size,qy=y/size;
+const ix=floor(qx),iy=floor(qy),fx=qx-ix,fy=qy-iy,lim=rad*1.15+0.5*px+0.5;
+const side=nx<0||nx===0&&ny<0?-1:1;
+let m=0;
 for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
 const h=hi(ix+i,iy+j,seed),cx=(i+0.5+((h&65535)/65536-0.5)*jit-fx)*size,cy=(j+0.5+((h>>>16)/65536-0.5)*jit-fy)*size,d2=cx*cx+cy*cy;
-if(d2>=lim||h2(ix+i,iy+j,seed+1)>occ)continue;
+if(d2>=lim*lim||h2(ix+i,iy+j,seed+1)>occ)continue;
 if(ub&&abs(b-cx*nx-cy*ny)>w)continue;
-const r=sqrt(d2),a=aa(rad-r,px)*(0.7+0.3*sstep(0.1,0.78,r/rad));if(a>m)m=a}
+const k=hi(ix+i,iy+j,seed+2);
+const a=ub?redCut((cy*nx-cx*ny)*side,(cx*nx+cy*ny)*side,px,rad,k,0.92):redFree(cx,cy,px,rad,k);
+if(a>m)m=a;
+}
 return m;
 }
 function crSpline(P,closed,step){
@@ -602,13 +640,28 @@ else if(kind===1){h=2.4*aa(3.5-r,px);e=0.2}
 else{const d1=hyp(u-2.4,v),d2=hyp(u+2.4,v);h=2.2*aa(2.2-mn(d1,d2),px);rr=0.75*(0.5+vnoise($N[1]*1.4,$N[2]*1.4,45));e=0.5}
 $N[3]+=h*c;$N[4]+=e*c;oR+=rr*c*(1-c01(h));return c;
 }
+function packedRed(x,y,px){
+const u=(0.8*x+0.6*y)/6.46,v=(0.8*y-0.6*x)/6.46,lim=4.48+0.88*px;
+const range=mn(1,lim/6.46-0.175),i1=floor(u+range),j1=floor(v+range);
+let m=0,first=-1e9,second=-1e9;
+for(let j=floor(v-range);j<=j1;j++)for(let i=floor(u-range);i<=i1;i++){
+const h=hi(i,j,41);
+if((h>>>24)>=233)continue;
+const dx=(i+0.5+((h&4095)/4096-0.5)*0.65-u)*6.46,dy=(j+0.5+(((h>>>12)&4095)/4096-0.5)*0.65-v)*6.46;
+if(dx*dx+dy*dy>lim*lim)continue;
+const z=redFree(dx,dy,px,3.65,hi(i,j,43)),d=redSection.edge;
+if(d>first){second=first;first=d;m=z}
+else if(d>second)second=d;
+}
+return second>-0.45?m*(1-0.37*sstep(0.66,0,first-second)*det(px,0.4,1.6)):m;
+}
 const BLR=1,BLE=0.06;
 function blood(x,y,px){
 gLab='Blood';
-if(px>5){oR+=BLR;$N[4]+=BLE;return}
-const d=det(px,1.5,5);let r=rbcM(x,y,px,41,0.88),c=0;
+if(px>=4){oR+=BLR;$N[4]+=BLE;return}
+const d=det(px,1.35,4);let r=packedRed(x,y,px),c=0;
 if(px<2.6){voro(x,y,58,0.9,43);const h=h2(vI,vJ,44);if(h<0.2){gLab='Leukocyte';c=leuko($N[8],$N[9],$N[7],px,h/0.2)*det(px,1.5,2.6)}}
-r=r<0?0:r>1?1:r;oR+=mix(BLR,0.3-Math.log(1-0.7619*r)/0.82,d)*(1-c);$N[4]+=mix(BLE,0.16,d);
+r=r<0?0:r>1?1:r;oR+=mix(BLR,0.28-Math.log(1-0.71*r)/0.82,d)*(1-c);$N[4]+=mix(BLE,0.16,d);$N[6]+=0.044*r*d*(1-c);
 }
 const BMM=[1.08,0.112],BMF=[1.0087,0.1099,0.0298];
 function boneM(x,y,px){
@@ -704,7 +757,7 @@ if(mwBK[k]===$N[46]&&mwBI[k]===sI&&mwBJ[k]===sJ)d=mwBV[k];else{d=trabD(cx,cy,$N[
 room=mn(room,d-$N[47])}
 if($N[44]<16){if(mwSh)room=mn(room,(-sdf(mwSh,cx/1000,cy/1000)-$N[43])*1000);
 else fade=sstep(1.5,8,$N[44])}
-if(t<0.13){const r=mn(3.3,inr-0.2);if(r>2.6&&room>r+0.4){const c=aa(r-sF2,px)*fade;cR=c*(1-0.4*aa(r*0.4-sF2,px))*1.4;cH*=1-c}}
+if(t<0.13){const r=mn(3.3,inr-0.2);if(r>2.6&&room>r+0.4){cR=1.4*fade*redFree(sDx,sDy,px,r,hi(sI,sJ,49));cH*=1-redSection.mask*fade}}
 else if(t<0.5){const rn=mn(3.1,inr-0.55),rc=rn+1.1;
 if(rn>2&&room>rc+0.3){const c=aa(mn(rc-sF2,sB-0.3),px)*fade;cE=mix(cE,0.46,c);cH=mwNuc(mix(cH,0.36,c),fade*nucl(sDx,sDy,rn,rn,1,0,px,2.5,0),fade,px,2.5,rn*rn)}}
 else if(t<0.94){const f=mn(1,(inr-0.55)/4),rc=4*f+1.7;
@@ -1185,18 +1238,103 @@ const h=h2(vI,vJ,67),inr=cellInr(vI,vJ,46,0.8,66),th=atan2($N[9],$N[8]),sd=vI*7+
 if(h<0.8&&inr>13&&b>2&&(q<70||livQ(x-dx,y-dy)<96-inr)){
 if(h<0.3){gLab='Portal venule';if(b>3.5){$N[4]+=0.05;oR+=rbcM(x,y,px,68,0.3)*1.3;return}$N[4]+=0.5;$N[3]+=0.4;return}
 if(h<0.62){if(b>12){gLab='Bile duct';$N[4]+=0.03;return}if(b>3){gLab='Bile duct';$N[4]+=0.5;$N[3]+=0.08+mix(0.35,ringN(th,r,b,7,8,2.5,2.4,px,1.8,0.4,sd),det(px,1.5,5));return}}
-else{if(b>14){gLab='Hepatic arteriole';$N[4]+=0.06;oR+=1.3*aa(3.2-r,px);return}if(b>5){gLab='Hepatic arteriole';$N[4]+=0.9;$N[3]+=0.1+mix(0.2,ringN(th,r,b,9.5,7,1.4,4.2,px,1.8,0.3,sd),det(px,1.5,5));return}}
+else{if(b>14){gLab='Hepatic arteriole';$N[4]+=0.06;oR+=1.3*redFree(dx,dy,px,3.2,hi(vI,vJ,68));return}if(b>5){gLab='Hepatic arteriole';$N[4]+=0.9;$N[3]+=0.1+mix(0.2,ringN(th,r,b,9.5,7,1.4,4.2,px,1.8,0.3,sd),det(px,1.5,5));return}}
 }
 fibro(x,y,px,0.72,69);cellsN(x,y,px,11,0.14,2.3,2.1,0,70);
 }
-function sinusDepth(x,y,lx,ly,r){
-const l=Math.log2(mx(1,r/43)),k=floor(l),n=16<<k;
-const pitch=TAU*r/n,bend=12*speck(x*0.023,y*0.023)+2.94*speck(y*0.077+32,x*0.077);
+function sinusRun(lx,ly,r,bend){
+const l=Math.log2(mx(1,r/43)),k=floor(l),n=16<<k,pitch=TAU*r/n;
 const a=atan2(ly,lx)*n/TAU+bend/pitch,j=Math.round(a);
+return abs(a-j)*pitch+(j&1?5.15*(1-sstep(0,0.64,l-k)):0);
+}
+function sinusDepth(x,y,lx,ly,r,sep,wx,wy){
+const bend=12*speck(x*0.023,y*0.023)+2.94*speck(y*0.077+32,x*0.077);
 const w=2.85+1.62*speck(x*0.045+63,y*0.045);
-const depth=abs(a-j)*pitch-w+(j&1?5.15*(1-sstep(0,0.64,l-k)):0);
+let depth=sinusRun(lx,ly,r,bend)-w;
+if(sep<24){
+const peer=sinusRun(wx,wy,r+sep,bend)-w+0.54*sep;
+const m=mx(0,1-abs(peer-depth)*0.4);
+depth=mn(depth,peer)-0.625*m*m;
+}
 const link=abs(speck(x*0.026+27,y*0.026))*32+5.5*speck(y*0.019+8,x*0.019);
 return mn(depth,link);
+}
+function sinusProbe(x,y,ax,ay,bx,by){
+const u=x-ax,v=y-ay,r=hyp(u,v),s=x-bx,t=y-by,r2=hyp(s,t);
+return r<=r2?sinusDepth(x,y,u,v,r,r2-r,s,t):sinusDepth(x,y,s,t,r2,r-r2,u,v);
+}
+const livCells=new Float64Array(16*16*12);
+function sinusFit(i,j,k){
+const C=livCells,h=hi(i,j,76);
+C[k]=i;C[k+1]=j;C[k+2]=0;
+const a=(i+0.5)*10+((h&255)/256-0.5)*3.2,b=(j+0.5)*10+(((h>>>8)&255)/256-0.5)*3.2;
+let x=0.8*a-0.6*b,y=0.6*a+0.8*b;
+voro3(x,y,1150,0.55,63);
+if($N[17]-$N[7]<123||$N[7]<43+26*h2(vI,vJ,64))return;
+const ax=x-$N[8],ay=y-$N[9],bx=x-$N[33],by=y-$N[34];
+let d=sinusDepth(x,y,$N[8],$N[9],$N[7],$N[16]-$N[7],$N[33],$N[34]);
+const red=d<-0.88&&(h>>>16)<43000;
+if(!red&&((h>>>16)<27900||d>2.55||d< -2.3))return;
+let nx=0,ny=0,slope=0,travel=0;
+for(let p=0;p<2;p++){
+nx=sinusProbe(x+1.08,y,ax,ay,bx,by)-sinusProbe(x-1.08,y,ax,ay,bx,by);
+ny=sinusProbe(x,y+1.08,ax,ay,bx,by)-sinusProbe(x,y-1.08,ax,ay,bx,by);
+const l=hyp(nx,ny);slope=l/2.16;
+if(slope<0.24){
+if(!red)return;
+const f=1/hyp(x-ax,y-ay);nx=(y-ay)*f;ny=(ax-x)*f;
+}else{nx/=l;ny/=l}
+const shift=red?c01((d+2.58)/mx(0.82,slope))*1.02:(d-0.06)/slope;
+travel+=abs(shift);
+if(travel>2.55)return;
+x-=shift*nx;y-=shift*ny;
+d=sinusProbe(x,y,ax,ay,bx,by);
+if(red||abs(shift)<0.25)break;
+}
+if(red?d>-1.24:abs(d)>0.46)return;
+if(voro(x,y,23.5,0.85,71)<(red?7.85:7.18))return;
+const z=hi(i,j,77),r=(z&255)/255;
+let skew=0,curve=0;
+if(!red){
+const u=2.72*ny,v=2.72*nx;
+const left=sinusProbe(x-u,y+v,ax,ay,bx,by),right=sinusProbe(x+u,y-v,ax,ay,bx,by);
+if(abs(left)>1.72||abs(right)>1.72||voro(x-u,y+v,23.5,0.85,71)<6.05||voro(x+u,y-v,23.5,0.85,71)<6.05)return;
+const f=1/mx(0.66,slope);
+skew=mx(-0.28,mn(0.28,(right-left)*f/5.44));
+curve=mx(-0.078,mn(0.078,(left+right-2*d)*f/14.7968));
+for(let t=-1;t<=1;t++){
+const sx=x+t*1.92*(ny-skew*nx),sy=y-t*1.92*(nx+skew*ny);
+const ix=sx-1.04*nx,iy=sy-1.04*ny;
+if(voro(ix,iy,23.5,0.85,71)<6.78||sinusProbe(ix,iy,ax,ay,bx,by)>-0.12||
+sinusProbe(sx+1.04*nx,sy+1.04*ny,ax,ay,bx,by)<0.05)return;
+}
+}
+C[k+2]=red?1:2;C[k+3]=x;C[k+4]=y;C[k+5]=nx;C[k+6]=ny;
+C[k+7]=red?z:3.21+0.98*r;C[k+8]=red?mn(1,0.64-0.12*d):0.89+0.43*((z>>>8)&255)/255;
+C[k+9]=skew;C[k+10]=curve;C[k+11]=1.74+0.42*(z>>>24)/255;
+}
+function sinusCells(x,y,px,gap){
+const C=livCells,a=0.8*x+0.6*y,b=0.8*y-0.6*x;
+const lastI=floor((a+4)/10),lastJ=floor((b+4)/10);
+let n=0,red=0;
+for(let j=floor((b-4)/10);j<=lastJ;j++)for(let i=floor((a-4)/10);i<=lastI;i++){
+const k=((i&15)+((j&15)<<4))*12;
+if(C[k]!==i||C[k+1]!==j)sinusFit(i,j,k);
+const kind=C[k+2];if(!kind)continue;
+const dx=x-C[k+3],dy=y-C[k+4];if(dx*dx+dy*dy>23)continue;
+const nx=C[k+5],ny=C[k+6],u=dx*ny-dy*nx,v=dx*nx+dy*ny;
+if(kind===1){
+red=mx(red,redCut(u,v,px,3.37,C[k+7],C[k+8]));
+}else{
+const across=v+u*(C[k+9]+u*C[k+10]);
+n=mx(n,nucl(u,across,C[k+7],C[k+8],1,0,px,C[k+11],0.25));
+}
+}
+if(red>0){
+const m=red*det(px,1.6,4)*sstep(-0.15,0.55,gap)*(1-c01(n));
+oR+=1.38*m;$N[6]+=0.101*m;
+}
+return n*det(px,2,4);
 }
 function liver(x,y,px,d,o){
 const dep=-d*1000,sh=o&&o.sheath?o.sheath(x,y):1e9;
@@ -1206,7 +1344,7 @@ gLab='Hepatic parenchyma';
 let E=0.8,H=0.18;
 if(px>=500){$N[4]+=E*(0.96+0.08*vnoise(x/9000,y/9000,61));$N[3]+=H;return}
 voro3(x,y,1150,0.55,63);
-const r=$N[7]||1e-3,q=$N[17]-$N[7],lx=$N[8],ly=$N[9],cv=34+26*h2(vI,vJ,64),z=2*r/(r+$N[16]);
+const r=$N[7]||1e-3,q=$N[17]-$N[7],lx=$N[8],ly=$N[9],cv=34+26*h2(vI,vJ,64),z=2*r/(r+$N[16]),sep=$N[16]-r,wx=$N[33],wy=$N[34];
 if(px<60){
 if(r<cv){gLab='Central vein';$N[4]+=0.04;if(px<6)oR+=rbcM(x,y,px,65,0.12)*1.4;return}
 if(r<cv+2.2){gLab='Central vein';$N[4]+=0.6;$N[3]+=0.4;return}
@@ -1223,30 +1361,12 @@ if(room>5.6){
 if(hb<0.12){const a=hb*80,ox=3.7*cos(a),oy=3.7*sin(a);if(room>9.5)hn=mx(nucl(hx-ox,hy-oy,3.3,3.3,1,0,px,1.55,0.85),nucl(hx+ox,hy+oy,3.3,3.3,1,0,px,1.55,0.85))}
 else{const rr=3.4+0.9*h2(hi2,hj2,74);hn=nucl(hx,hy,rr,rr*0.94,1,0,px,1.55,0.85)}}
 const open=sstep(4.72,8.35,cf)*(1-c01(hn));
-const depth=sinusDepth(x,y,lx,ly,r),gap=aa(-depth,px+1.32)*open;
+const depth=sinusDepth(x,y,lx,ly,r,sep,wx,wy),gap=aa(-depth,px+1.32)*open;
 const lining=line(abs(depth-0.59),0.44,px+0.84)*open;
 let ec=(1.032+0.152*(hb-0.5))*(0.95+0.09*z)-0.135*sstep(7.2,3.6,cf),hc=0.112+hn+0.1*lining;
 if(gap>0.5)gLab='Hepatic sinusoid';
 ec=mix(ec,0.135,gap);hc=mix(hc,0.024,gap);
-if(px<4&&depth<7){
-const i=floor(x/10),j=floor(y/10),h=hi(i,j,76);
-const dx=x-(i+0.5)*10-((h&255)/256-0.5)*2.5,dy=y-(j+0.5)*10-(((h>>>8)&255)/256-0.5)*2.5;
-const d=hyp(dx,dy);
-if(d<3.75){
-const cr=hyp(lx-dx,ly-dy)||1;
-const edge=sinusDepth(x-dx,y-dy,lx-dx,ly-dy,cr);
-if(edge<1.35){
-voro(x-dx,y-dy,23.5,0.85,71);
-if(edge<-1.16&&$N[7]>7&&(h>>>16)<40960){
-const rc=aa(2.86-d,px)*det(px,1.6,4);
-oR+=(0.98+0.44*sstep(0.45,2.46,d))*rc*w;ec*=1-rc*0.6;
-}else if($N[7]>6.4&&(h>>>16)>37400){
-const a=atan2(ly-dy,lx-dx)+0.49*speck((x-dx)*0.055,(y-dy)*0.055);
-hc+=nucl(dx,dy,3.52,1.23,cos(a),sin(a),px,1.89,0.24)*det(px,2,4);
-}
-}
-}
-}
+if(px<4&&depth<7&&cf>4)hc+=sinusCells(x,y,px,gap);
 $N[4]+=mix(E,ec,w);$N[3]+=mix(H,hc,w);return;
 }
 $N[4]+=E;$N[3]+=H;
@@ -1274,8 +1394,7 @@ const d=a-hyp(u,v)+1.26*speck(x*0.31,y*0.31),w=sstep(0.02,0.21,h);
 const lumen=w*aa(d,px+1.25),wall=w*line(abs(d+0.71),0.76,px+0.65);
 let red=0;
 if(lumen>0&&px<6&&h2(vI,vJ,91)<0.39){
-const dr=hyp($N[8]-(k-0.5)*0.66*a,$N[9]-(h-0.5)*0.48*a);
-red=aa(mn(3.2,0.75*a)-dr,px)*(0.72+0.28*sstep(0.5,2.34,dr))*det(px,2.5,6);
+red=redFree($N[8]-(k-0.5)*0.66*a,$N[9]-(h-0.5)*0.48*a,px,mn(3.32,0.77*a),hi(vI,vJ,92))*det(px,2.5,6);
 }
 voro(x,y,10.9,1,89);
 const f=h2(vI,vJ,87),r=2.72+1.18*f,n=h2(vI,vJ,90)<0.68?nucl($N[8]+$N[9]*(f-0.5),$N[9],r,r*(0.63+0.32*f),1,0,px,1.76,0.44):0;
@@ -1339,8 +1458,8 @@ profileUnit(x-dx,y-dy,90);
 if($N[15]<1.25){
 const wt=det(px,1.7,4);
 if((c>>>16)<11300){
-const d=hyp(dx,dy),m=aa(2.98-d,px)*wt;
-if(m>0){gLab='Peritubular capillary';oR+=m*(0.91+0.4*sstep(0.32,2.48,d));e*=1-m*0.62;h*=1-m*0.76}
+const red=redCut(dy*$N[11]-dx*$N[12],dx*$N[11]+dy*$N[12],px,3.17,hi(i,j,96),0.91),m=redSection.mask*wt;
+if(m>0){gLab='Peritubular capillary';oR+=1.36*red*wt;e*=1-m*0.62;h*=1-m*0.76}
 }else h+=wt*nucl(dx,dy,1.12,3.51,$N[11],$N[12],px,1.82,0.28);
 }
 }
@@ -1383,10 +1502,10 @@ if(px<5){
 const i=floor(u/8.48),cu=(i+0.5)*8.48,across=(dl-dr)*0.5;
 const half=(medEdge(k+1,cu,pk)-medEdge(k,cu,pk))*cu/116000-7.1;
 const n=mx(1,floor(half/3.79)),step=mx(1,2*half)/n,j=floor((across+half)/step);
-const z=hi(i,j+k*31+pk,123),dx=u-cu+1.94*((z&255)/256-0.5);
+const z=hi(i,j+k*31+pk,123),dx=u-cu+1.26*((z&255)/256-0.5);
 const dy=across+half-step*(j+0.5)+(step-6.49)*0.78*(((z>>>8)&255)/256-0.5);
-const r=hyp(dx,dy),m=j>=0&&j<n&&(z>>>16)<48800?aa(mn(3.27,half)-r,px):0;
-oR+=mix(0.57,m*(1.04+0.48*sstep(0.88,2.6,r)),det(px,1.5,5));
+const m=half>0&&j>=0&&j<n&&(z>>>16)<48800?redCut(dx,dy,px,mn(3.28,half),hi(i,j+k*31+pk,124),1):0;
+oR+=mix(0.57,m*1.56,det(px,1.5,5));
 }else oR+=0.57;
 }
 let hn=0;
@@ -1626,7 +1745,7 @@ if(h<occ){const sz=(s0+s1*h2(vI,vJ,115))*big,th=atan2($N[9],$N[8]),rp=$N[7]*(1+0
 const c=aa(sz-rp,px);if(c>0){gLab=sz>13?'Betz cell':sz>9?'Pyramidal neuron':'Neuron';E=mix(E,0.6,c);hn=0.3*c+nucl($N[8],$N[9],mn(nm,sz*0.55),mn(nm-0.2,sz*0.52),1,0,px,1.25,1)}}}
 voro(x,y,24,0.9,116);const g=h2(vI,vJ,120);
 if(g<0.3){const rr=2.2+0.7*g*3;hn=mx(hn,nucl($N[8],$N[9],rr,rr*0.92,1,0,px,2,0.15))}
-if(px<6){voro(x,y,130,0.9,121);if(h2(vI,vJ,122)<0.4&&$N[7]<5){gLab='Capillary';if($N[7]>3.4){E=0.5;hn=0.4}else{E=0.05;oR+=1.2*aa(2.9-$N[7],px)*(h2(vI,vJ,143)<0.5?1:0)}}}
+if(px<6){voro(x,y,130,0.9,121);if(h2(vI,vJ,122)<0.4&&$N[7]<5){gLab='Capillary';if($N[7]>3.4){E=0.5;hn=0.4}else{E=0.05;if(h2(vI,vJ,143)<0.5)oR+=1.2*redFree($N[8],$N[9],px,2.9,hi(vI,vJ,144))}}}
 E=mix(eF,E,w);H=hF*(1-w)*(1-w)+hn*w;
 }else{E=eF;H=hF}
 $N[4]+=E;$N[3]+=H;
@@ -2041,7 +2160,8 @@ function clSinus(x,y,px,hw,occ){
 const m=aa(hw-$N[138],px);
 if(m>0&&px>=2)oR+=0.8*occ*m*(1-det(px,2,4));
 if(px<4&&m>0){const w=det(px,2,4),fl=$N[139]<0||$N[139]===0&&$N[140]<0?-1:1,al=(y*$N[139]-x*$N[140])*fl;
-const q=al/8.5,k=floor(q);if(h2(k,floor(((x*$N[139]+y*$N[140])*fl+$N[138]*fl)*0.37),205)<occ)oR+=1.5*aa((1-hyp((q-k-0.5)*8.5/3.1,$N[138]/(hw-0.2)))*(hw-0.2),px)*w;
+const q=al/8.5,k=floor(q),row=floor(((x*$N[139]+y*$N[140])*fl+$N[138]*fl)*0.37);
+if(h2(k,row,205)<occ)oR+=1.56*redCut((q-k-0.5)*8.5,$N[138]*fl,px,3.2,hi(k,row,206),(hw-0.1)/3.2)*w;
 const a=al/21+7*h2(vI,vJ,206),j=floor(a);if(h2(j,vI*7+vJ,207)<0.22)$N[3]+=nucl((a-j-0.5)*21,$N[138]-hw+0.75,3.8,0.7,1,0,px,1.9,0.15)*w}
 return m}
 function adVein(x,y,px,dep){
@@ -2195,7 +2315,7 @@ function lyCell(dx,dy,i,j,fs,gc,px,rp){
 const t=h2(i,j,170),fz=fs+14*(h2(i,j,171)-0.5);$N[153]=0;
 if(fz<=0){
 if(rp){const wp=sstep(-75,5,fz),pr=0.42*(1-wp);
-if(t<pr){const r=hyp(dx,dy);$N[153]=1.4*aa(3.3-r,px)*(0.7+0.3*sstep(0.1,0.8,r/3.3));return 0}
+if(t<pr){$N[153]=1.43*redFree(dx,dy,px,3.59,hi(i,j,172));return 0}
 if(t>pr+mix(0.38,0.8,wp))return 0;return nucl(dx,dy,2.7,2.5,1,0,px,2,0.27)}
 if(t>0.86)return 0;const r=nucFit(i,j,6.6,0.9,169,2.8);return nucl(dx,dy,r,r*0.94,1,0,px,2.1,0.15)}
 if(fz>gc){if(t>0.84)return 0;const r=nucFit(i,j,6.6,0.9,169,3);return nucl(dx,dy,r,r*0.92,1,0,px,1.35,0.6)}
@@ -3201,7 +3321,7 @@ voroB(x,y,280,0.9,501);const inr=cellInr(vI,vJ,280,0.9,501),ov=mx(0,$N[7]-inr),r
 const C=full?CV1:CV0,w2=detL(px,110,300),fE=mix(CVE,C[0],w2),fH=mix(CVH,C[1],w2),fR=mix(CVR,C[2],w2);
 if(rb>tr){gLab='Vascular sinus';
 if(rb<tr+2.2){$N[4]+=mix(fE,0.45,wl);$N[3]+=mix(fH,0.35,wl);oR+=fR*(1-wl);return}
-const R=full?(px<5?rbcM(x,y,px,504,0.7)*1.4:0.52):0;
+const R=full?(px<5?rbcM(x,y,px,504,0.91)*1.4:0.52):0;
 $N[4]+=mix(fE,0.04,wl);oR+=mix(fR,R,wl);$N[3]+=mix(fH,0,wl);return}
 gLab='Trabecula';if(wl<=0){$N[4]+=fE;$N[3]+=fH;oR+=fR;return}
 const e0=$N[4],h0=$N[3],r0=oR;fibMus(x,y,px,1-vnoise(x/90,y/90,505),0.6);
@@ -3794,7 +3914,7 @@ const w=r-hyp(P,Q),pl=-0.15*r;
 const lw=r*(0.07+0.17*exp(-(Q/(0.3*r))*(Q/(0.3*r))))*sstep(0,0.3*r,P);
 if(w<lw){
 if(Q>0.1*r&&Q<0.6*r&&lw-w<34){gLab='Stria vascularis';$N[4]+=0.55;$N[3]+=0.12;
-if(px<6){voro(x,y,38,0.9,651);if(h2(vI,vJ,658)<0.35&&$N[7]<4.5){gLab='Capillary of the stria';oR+=1.2*aa(4.5-$N[7],px);return}}
+if(px<6){voro(x,y,38,0.9,651);if(h2(vI,vJ,658)<0.35&&$N[7]<4.5){gLab='Capillary of the stria';oR+=1.2*redFree($N[8],$N[9],px,3.64,hi(vI,vJ,659));return}}
 cellsN(x,y,px,7.5,0.8,2.3,1.9,0.2,652);return}
 gLab='Spiral ligament';fibro(x,y,px,0.36,653);cellsN(x,y,px,17,0.3,2.2,1.9,0.2,654);return}
 if(P<pl){const tl=mix(18,46,sstep(pl,-r,P));
