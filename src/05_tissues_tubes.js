@@ -105,19 +105,20 @@ function mucStomach(t,gm,px,x,y,tm){
   E=mix(mix(E,0.34,lp),0.2,lum);H=mix(mix(H,0.07,lp),0.02,lum);
   oE+=E;oH+=H;
 }
-// Where the ureter or urethra opens into the bladder, find both lips on the shared
-// surface. At the middle of a turn each outline is 0.375 mm away (see mrgG).
+// Find both lips on the shared surface. Halfway round a turn the outlines are
+// a quarter of the blend distance away (0.375 mm at the bladder, see mrgG).
 // Near it the difference between the two distances measures how far along the
 // surface we are. Keep the scale and the direction of each outline's count.
-function uroLips(bl,u,points){
-  const e=0.001;
+function uroLips(bl,u,points,blend=1.5,rise){
+  const e=0.001,offset=blend/4;
+  const wall=(x,y)=>sdf(bl.sh,x,y)+(rise?rise(x,y):0);
   for(let [x,y] of points){
     let a,b,c,d;
     for(let i=0;i<6;i++){
-      const f=sdf(bl.sh,x,y),g=sdf(u.sh,x,y);
-      a=(sdf(bl.sh,x+e,y)-f)/e;b=(sdf(bl.sh,x,y+e)-f)/e;
+      const f=wall(x,y),g=sdf(u.sh,x,y);
+      a=(wall(x+e,y)-f)/e;b=(wall(x,y+e)-f)/e;
       c=(sdf(u.sh,x+e,y)-g)/e;d=(sdf(u.sh,x,y+e)-g)/e;
-      const m=a*d-b*c;x-=((f-0.375)*d-(g-0.375)*b)/m;y-=((g-0.375)*a-(f-0.375)*c)/m}
+      const m=a*d-b*c;x-=((f-offset)*d-(g-offset)*b)/m;y-=((g-offset)*a-(f-offset)*c)/m}
     const k=1/hyp(a-c,b-d),m=mn(1,((a+c)*(a+c)+(b+d)*(b+d))/4);
     for(const o of [bl,u]){
       const t=sarc(o.sh,x,y),l=o===bl?e:-e,up=sarc(o.sh,x+l*(c-a),y+l*(d-b))>t;
@@ -131,9 +132,8 @@ function flatUro(x,y,px,g,o,md){
   mucUro(g<64?sarc(o.sh,x/1000,y/1000)*1000:0,g,px,x,y,o.tm,o.lips,md);
   const w=det(px,o.cut*0.35,o.cut);if(w<1){oH=mix(o.mH,oH,w);oE=mix(o.mE,oE,w);oR*=w}
 }
-function mucUro(t,gm,px,x,y,tm,lips,md){
+function mucUro(t,gm,px,x,y,tm,lips,md,jit=0.85){
   if(gm<0){gLab='Lumen';return}
-  let jit=0.85;
   if(lips&&gm<64){
     // The rounded minimum is shallow at a sharp turn. Approximate its squared slope
     // by a quadratic from m at the lip to 1. Correct for this so the epithelium
