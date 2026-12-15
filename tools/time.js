@@ -5,7 +5,7 @@
 //   node tools/time.js setup                              each plane: ms until the first sample, and megabytes of typed arrays it keeps
 // Every figure comes from three rounds (ROUNDS=n for more). In each round each build runs in a process of its own, the two taking turns to go
 // first, so neither is timed in the state the other left the JavaScript engine in. Before anything is timed the engine makes a tour of the plane
-// (the ten stops, and the places asked for, at the four pixel sizes): a browser's worker has seen the whole slide by the time speed matters, and
+// (sixty of its stops, and the places asked for, at the four pixel sizes): a browser's worker has seen the whole slide by the time speed matters, and
 // an engine that has only ever drawn one tissue is up to a quarter faster at it than it will be in use. The tile time printed is each build's
 // best round (each round the best of six passes over 36 tiles: on a shared machine whatever else is running only ever adds time), reference ->
 // working, then the change in each round, per cent. Tile time is processor time, not time by the clock, which also counts the time others
@@ -16,15 +16,19 @@ const {engine,BUILD,REF,hasRef,BOX,PLANES,stops}=require('./lib.js'),{execFileSy
 const a=process.argv.slice(2),ROUNDS=Math.max(1,+process.env.ROUNDS||3),PXS=[1,4,20,65];
 const cpu=()=>{const u=process.cpuUsage();return (u.user+u.system)/1000};   // ms of processor time this process has used: on a shared machine the clock on the wall also counts the time others were running
 const med=v=>{const s=v.slice().sort((p,q)=>p-q);return s.length%2?s[s.length>>1]:(s[s.length/2-1]+s[s.length/2])/2};
-// ten stops of the tour spread over the plane (those of the other sex left out), as [name, x_mm, y_mm]
-function tour(pl,sx){const S=stops().filter(s=>!s.home&&s.w&&(s.pl|0)===pl&&(s.sex===undefined||(s.sex|0)===sx)),n=Math.min(10,S.length),T=[];
+// n stops of the tour spread over the plane (those of the other sex left out), as [name, x_mm, y_mm]: ten to time, sixty to warm the engine with.
+// Sixty and not ten: the JavaScript engine compiles one function into another only within a budget, and whether it does so for the functions
+// every sample passes through depends on what it has drawn so far. After ten stops two builds could be left on different sides of that, and a
+// build that had only reached the settled state sooner read 2 to 5% slower all over the slide at low power: reviews of two pull requests
+// reported a cost that was not there. After sixty stops builds that draw alike time alike.
+function tour(pl,sx,nmax){const S=stops().filter(s=>!s.home&&s.w&&(s.pl|0)===pl&&(s.sex===undefined||(s.sex|0)===sx)),n=Math.min(nmax||10,S.length),T=[];
   for(let i=0;i<n;i++){const s=S[Math.floor((i+0.5)*S.length/n)];T.push([String(s.t).replace(/\s+/g,'_').slice(0,22),s.x,s.y])}return T}
 
 if(a[0]==='_setup'){const t0=process.hrtime.bigint(),c0=cpu(),pl=+a[2],E=engine(a[1],pl,0),b=BOX[pl];E.identify((b[0]+b[2])*500,(b[1]+b[3])*500,2);
   const ms=Number(process.hrtime.bigint()-t0)/1e6,cm=cpu()-c0;if(global.gc){global.gc();global.gc()}   // (what is kept, not what setting up left lying about)
   console.log(JSON.stringify([ms,process.memoryUsage().arrayBuffers/1048576,cm]));process.exit(0)}
 if(a[0]==='_tiles'){const pl=+a[2],sx=+a[3],P=JSON.parse(a[4]),E=engine(a[1],pl,sx),t=new Uint8ClampedArray(64*64*4);E.identify(0,0,100);
-  for(const [,cx,cy] of tour(pl,sx).concat(P))for(const px of PXS)for(let j=-1;j<1;j++)for(let i=-1;i<1;i++)E.renderTile(cx*1000+i*64*px,cy*1000+j*64*px,px,64,t);   // the tour
+  for(const [,cx,cy] of tour(pl,sx,60).concat(P))for(const px of PXS)for(let j=-1;j<1;j++)for(let i=-1;i<1;i++)E.renderTile(cx*1000+i*64*px,cy*1000+j*64*px,px,64,t);   // the tour
   const R=P.map(([,cx,cy])=>PXS.map(px=>{let best=1e9;
     for(let rep=0;rep<6;rep++){const t0=cpu();for(let j=-3;j<3;j++)for(let i=-3;i<3;i++)E.renderTile(cx*1000+i*64*px,cy*1000+j*64*px,px,64,t);
       const ms=(cpu()-t0)/36;if(ms<best)best=ms}return best}));

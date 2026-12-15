@@ -6,10 +6,21 @@ let gWs=null;   // where a part of the body is redrawn with an outline of its ow
 const GL_R=247,GL_G=246,GL_B=249;
 const tc=[];let tcN=0;
 function plane(){let P=PL[gPl];if(!P){P=PL[gPl]=BUILD[gPl]();P.tsub=null}return P}   // (tsub: see cull())
+// May a shape come within e mm of any point of a rect (centre cx, cy; half its sides hw, hh)? A grid's distance changes by at most 1.415 times
+// the distance moved, so the rect is clear of the shape if the distance at its centre is more than e and 1.415 times its half-diagonal (and two
+// steps of the grid, as it always was). A grid knows distance only as far as its band, so of a rect that is large beside the band (a tile at low
+// power) the centre says nothing: such a rect is asked quarter by quarter, n times over at most. Otherwise every organ whose box held a low-power
+// tile was a candidate in it, and every sample of the tile asked its distance to no purpose: half the tiles at 65 um per pixel had one.
+function near(sh,cx,cy,hw,hh,e,n){
+  const r=1.415*hyp(hw,hh),m=e+r+2*sh.h,v=sdf(sh,cx,cy);
+  if(v>m)return false;
+  if(v<e||n===0||m<sh.band)return true;   // (within reach at the centre; or asked often enough; or small enough for the centre to have told)
+  hw/=2;hh/=2;n--;
+  return near(sh,cx-hw,cy-hh,hw,hh,e,n)||near(sh,cx+hw,cy-hh,hw,hh,e,n)||near(sh,cx-hw,cy+hh,hw,hh,e,n)||near(sh,cx+hw,cy+hh,hw,hh,e,n)}
 function cull(x0,y0,x1,y1,px){ // mm rect -> candidate organs (px: the pixel size the rect will be sampled at, if known)
-  const P=plane(),L=P.ORG,cx=(x0+x1)/2,cy=(y0+y1)/2,R=1.415*hyp(x1-x0,y1-y0)/2;tcN=0;
+  const P=plane(),L=P.ORG,cx=(x0+x1)/2,cy=(y0+y1)/2,hw=(x1-x0)/2,hh=(y1-y0)/2,R=1.415*hyp(hw,hh);tcN=0;
   for(let i=0;i<L.length;i++){const o=L[i];if(o.sex!==undefined&&o.sex!==gSex)continue;if(o.x1>=x0&&o.x0<=x1&&o.y1>=y0&&o.y0<=y1){
-    const sh=o.sh;if(R<sh.band&&sdf(sh,cx,cy)>o.ext+R+2*sh.h)continue;   // nowhere in the rect near enough to draw: a grid's distance changes by at most 1.415 times the distance moved
+    if(!near(o.sh,cx,cy,hw,hh,o.ext,3))continue;   // nowhere in the rect near enough to draw
     if(o.tcl)o.tcl(o,cx,cy,R,px);   // (an organ that keeps lists of its own to cull for the rect)
     tc[tcN++]=o}}
   // The parts of the body redrawn with an outline of their own (P.sub), if the rect reaches any of them (P.tsub): for nearly every tile of the
