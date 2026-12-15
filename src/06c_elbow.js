@@ -121,6 +121,8 @@ function widenArms(P0,band,h){
       const a0=C0[i],a1=C0[b+1],c0=CN[i],c1=CN[b+1];for(let k=i+1;k<=b;k++)cnt[k]=a0+(CN[k]-c0)*(a1-a0)/(c1-c0);i=b+1}
     return {cnt,cst}};
   const CO=new Float64Array(n+1);for(let i=0;i<n;i++){const j=(i+1)%n;CO[i+1]=CO[i]+hyp(P0[j*2]-P0[i*2],P0[j*2+1]-P0[i*2+1])}
+  // Count the new stretch round each heel the same way. Those points do not move again in the second pass.
+  fitHeels(P1,P,m1);
   const w=prop(CO,P1,m1),cnt=prop(w.cnt,P,m2).cnt;
   const sh=mkShape(P,band,h,true,null,cnt,CO[n],w.cst);sh.cum=cnt;return sh}
 // The coronoid fossa, on the front of the humerus above the trochlea. A section through the middle of the trochlea and the capitulum passes in

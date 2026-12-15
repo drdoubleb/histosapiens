@@ -69,7 +69,7 @@ function buildCoronal(){
     [179,960],[171,1060],[159,1160],[149,1240],[146,1300],[150,1370],[142,1460],[124,1560],[116,1630],
     [122,1690],[140,1725],[136,1749],[100,1753],[70,1741],[62,1700],
     [64,1640],[66,1560],[64,1460],[62,1360],[56,1280],[52,1220],[46,1130],[38,1030],[27,953],[0,926]];
-  S.body=widenArms(crSpline(mirrorHalf(half),true,2),22,2);   // (the arms made wider than this outline has them: see 06c_elbow.js)
+  S.body=widenArms(crSpline(mirrorHalf(half),true,2),22,2);   // the arms and the heels are fitted to their bones below (06c, 06e)
   // Where which hair grows (see the kinds of hair, HKP): the scalp; in the male the beard on the side of the face and jaw; coarse hair in the armpit
   // and round the perineum; body hair on the forearm and the leg, and in the male on the upper arm and thigh; vellus everywhere else.
   S.body.hz=hairZones(S.body,(sx,X,Y)=>{const ax=abs(X)-(abs(X)>165?armLeanO(Y):0);   // (the arm is asked about where it lay before it leaned: the zones are given by place)
@@ -211,7 +211,7 @@ function buildCoronal(){
   both(s=>addElbow(s,hum[s],fa[s].R,fa[s].U));   // the elbow (06c_elbow.js)
   both(s=>{for(const o of [hum[s],fa[s].R,fa[s].U])o.fn=limbShaft(o)});   // (once every end of each shaft is known)
   addBallJoints(false,hum,clav);   // shoulder and hip: see 06d_ball.js
-  const femora={};
+  const femora={},legs={};
   // The knee, cut through both condyles of the femur. The upper femur leans out towards the hip, leaving the knee in place. Its end at the knee is an outline of its
   // own (the two condyles with the notch between them; the plateau of the tibia with its eminence), and shaft and end are drawn as one bone: depth
   // is reckoned inside the two together, so no line shows where they overlap. Round and between them, the joint (see kneeJoint).
@@ -231,12 +231,14 @@ function buildCoronal(){
       const u=(Y-y0)/(y1-y0),m=sstep(0.1,0.3,u)*sstep(0.9,0.7,u);
       bone(x,y,px,dep+0.07*mx(cw,np),mix(mn(ct,1),ct,m),red,1-0.92*m,dep===-d?sh:null);if(cw>0.5&&gLab==='Cortical bone')gLab='Subchondral bone'};
     femora[s]=add('Femur',fm,0,kb(fm,5,0.3,875,1265,true));NEW(add('Femur',fc,0,kb(fc,5,0.3,875,1265,true)));
-    add('Tibia',tb,0,kb(tb,4.5,0.1,1269,1639,false));NEW(add('Tibia',tp,0,kb(tp,4.5,0.1,1269,1639,false)));
-    BL('Fibula',ST(sgn([[131,1304],[124,1450],[113,1612]],s),[6,5.5,7],4),2,0,1298,1619);   // (after the tibia as it always was, and before the joint, whose lateral ligament ends on its head)
+    const tib=add('Tibia',tb,0,kb(tb,4.5,0.1,1269,1639,false));NEW(add('Tibia',tp,0,kb(tp,4.5,0.1,1269,1639,false)));
+    const fib=BL('Fibula',ST(sgn([[131,1304],[124,1450],[113,1612]],s),[6,5.5,7],4),2,0,1298,1619);   // before the knee, whose lateral ligament ends on its head
+    legs[s]={tib,fib};
     seedOff--;   // (the lens of cartilage that stood for the joint is gone)
     NEW(add('Knee joint',SP(sgn([[60,1234],[99.5,1232],[139,1234],[141.5,1263],[139,1302],[104,1305],[76,1318],[60,1316],[57.5,1272]],s),3),0,kneeJoint,{K}))});
   addBallJoints(true,femora);
-  both(s=>B('Tarsal bones',EL(s*94,1672,22,26,0,3),1,0));
+  addFeet(legs);
+  seedOff-=2;   // the two ovals called Tarsal bones are gone
 
   // ---- abdomen ----
   // The pancreas and duodenum lie in front of the kidneys and adrenals: the head of the pancreas in the curve of the duodenum, its tail towards the spleen.
