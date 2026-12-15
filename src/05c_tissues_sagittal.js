@@ -276,12 +276,12 @@ function cavernous(x,y,px,lab){ // erectile tissue: blood sinuses between trabec
   const e0=oE,h0=oH,r0=oR;fibMus(x,y,px,1-vnoise(x/90,y/90,505),0.6);
   if(wl<1){oE=e0+mix(fE,oE-e0,wl);oH=h0+mix(fH,oH-h0,wl);oR=r0+mix(fR,oR-r0,wl)}   // the trabeculae come into view at the same rate as the sinuses between them
 }
-function seminalVesicle(x,y,px,d){
+function seminalVesicle(x,y,px,d,o,opening){
   const dep=-d*1000;
   if(dep<900){gLab='Muscular coat';if(dep<120)fibro(x,y,px,0.6,511);else smusF(x,y,px,0);return}
   gLab='Mucosal folds';
   if(px>60){oE+=0.37;oH+=0.085;return}   // (the mean colour of the folds and the secretion between them)
-  const wl=det(px,20,60);voroB(x,y,230,0.95,512);const b=vB;let E,H=0.02;
+  const wl=det(px,20,60);voroB(x,y,230,0.95,512);const b=opening===undefined?vB:sMax(vB,opening,8);let E,H=0.02;
   if(b<3){gLab='Lamina propria';E=0.35;H=0.05}
   else if(b<15){gLab='Pseudostratified epithelium';E=0.52;H=0.08;
     if(px<6){voro(x,y,6.5,0.9,513);if(h2(vI,vJ,514)<0.8)H+=nucl(vDx,vDy,2.4,2.2,1,0,px,1.8,0.4)*aa(b-4,px)}else H+=0.2;

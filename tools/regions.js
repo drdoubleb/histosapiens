@@ -204,6 +204,12 @@ module.exports=[
       [20.85,819.41,'myometrium to isthmus'],[25.98,820.05,'ampullary folds'],
       [40.51,832,'infundibulum'],[40.46,836.77,'fimbria'],[43.21,837.13,'peritoneal space']]
       .map(([x,y,n])=>[0,0,s*x,y,n]))},
+  {name:'ejaculatory',about:'ampulla, seminal vesicle, ejaculatory duct and seminal colliculus',tiles:2,
+    px:[0.11,0.25,1,1.5,4,5.99,6,6.01,8,16,19.99,20,20.01,32,59.99,60,60.01,64,128,251],
+    points:[[1,1,-30.7,884.2,'vas behind bladder'],[1,1,-31.61,886.52,'ampullary fold'],
+      [1,1,-28.44,889.3,'seminal vesicle outlet'],[1,1,-30.73,889.28,'confluence'],
+      [1,1,-31.92,889.8,'entry into prostate'],[1,1,-35.6,892.35,'intraprostatic duct'],
+      [1,1,-40.386,894.107,'upper lip'],[1,1,-40.751,894.795,'lower lip']]},
   {name:'prostate',about:'bladder neck, prostatic urethra and folded acini',tiles:2,
     px:[0.11,0.25,0.5,1,1.49,1.5,1.51,2,4,4.99,5,5.01,8,16,29.99,30,32,64,119.99,120,120.01,128,251],
     points:[[1,1,-41.6,883.86,'detrusor above prostate'],[1,1,-44.1,884.95,'adventitia at prostate base'],
