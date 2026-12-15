@@ -22,7 +22,11 @@ function mucEndo(t,gm,px,x,y,tm){ // proliferative-phase endometrium
   if(gm<0){gLab='Uterine cavity';return}
   t+=500*vnoise(x/900,y/900,360);
   const P=210,k=floor(t/P),hk=h2(k,0,361),dx=t-(k+0.5)*P-(hk-0.5)*60+26*sin(gm/170+hk*9),Dg=tm-260,rl=13;
-  const cy=gm<-8?-8:gm>Dg-rl?Dg-rl:gm,dcap=hyp(dx,gm-cy)-rl,inG=dcap<gm,dl=inG?dcap:gm;
+  // Leave out whole glands round the two tubal openings. Their centres, allowing
+  // for the mean displacement above, are counted from the right cornu along
+  // the 62.84 mm coronal outline. The other cornu is 18 mm along it.
+  const centre=(k+0.5)*P-250,clear=gPl!==0||centre>1450&&centre<61300&&abs(centre-18000)>1850;
+  const cy=gm<-8?-8:gm>Dg-rl?Dg-rl:gm,dcap=hyp(dx,gm-cy)-rl,inG=clear&&dcap<gm,dl=inG?dcap:gm;
   if(dl<0){gLab='Gland lumen';return}
   if(dl<19){gLab=inG?'Endometrial gland':'Surface epithelium';colEpi(inG?gm+(dx>0?4000:0)+k*977.3:t,dl,19,px,5.6,0,k,0.5);return}
   if(px<12){voro(x,y,340,0.9,363);if(h2(vI,vJ,364)<0.3&&vF<15){gLab='Spiral arteriole';if(vF<6)oR+=1.3*rbcM(x,y,px,365,0.8);else{oE+=0.8;oH+=0.25}return}}

@@ -198,6 +198,12 @@ module.exports=[
       .concat([[1,0,-46.517,890.368,'female neck, anterior'],[1,0,-44.366,890.308,'female neck, posterior'],
         [1,0,-48.85,896,'bladder to urethral muscle'],[1,1,-36.831,879.618,'male neck, anterior'],
         [1,1,-34.514,878.785,'male neck, posterior'],[1,1,-34.9,884,'neck to prostate']])},
+  {name:'tubal',about:'uterine openings, isthmus, ampulla and free fimbriae',tiles:2,
+    px:[0.25,1,2,4,8,8.74,8.75,8.76,16,24.99,25,25.01,29.99,30,30.01,64,128,251],
+    points:[-1,1].flatMap(s=>[[8.56,828.32,'uterine ostium'],[16.5,824.18,'intramural part'],
+      [20.85,819.41,'myometrium to isthmus'],[25.98,820.05,'ampullary folds'],
+      [40.51,832,'infundibulum'],[40.46,836.77,'fimbria'],[43.21,837.13,'peritoneal space']]
+      .map(([x,y,n])=>[0,0,s*x,y,n]))},
   {name:'prostate',about:'bladder neck, prostatic urethra and folded acini',tiles:2,
     px:[0.11,0.25,0.5,1,1.49,1.5,1.51,2,4,4.99,5,5.01,8,16,29.99,30,32,64,119.99,120,120.01,128,251],
     points:[[1,1,-41.6,883.86,'detrusor above prostate'],[1,1,-44.1,884.95,'adventitia at prostate base'],

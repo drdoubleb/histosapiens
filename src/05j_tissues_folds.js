@@ -38,7 +38,7 @@ function mfField(t,gm,M,gr){ // gr: how tall the folds stand here, 0 to 1
   mfF=gm;mfQ=t;mfB=gm;mfN=1;mfP[0]=gm;mfP[1]=0;mfP[2]=-1;
   const h=-gm;if(h<-150||gr<0.05||h>M.top+10)return;
   const k0=floor(t/M.P);
-  for(let k=k0-M.kr;k<=k0+M.kr;k++){const o=mfFold(k,M,gr);if(o<0)continue;
+  for(let k=k0-M.kr;k<=k0+M.kr;k++){const o=mfFold(k,M,M.height?M.height[k+96]:gr);if(o<0)continue;
     const A=mfC[o+2],dx=t-mfC[o+3];if(abs(dx)>mfC[o+8]||h>1.05*A+60)continue;   // (out of this fold's reach)
     const r1=mfC[o+6],dy=h+0.6*r1,ca=mfC[o+4],sa=mfC[o+5],u=dx*ca-dy*sa,v=dx*sa+dy*ca;
     mfCap(u,v,r1,mfC[o+7],A,k*977.3,ca,sa);
@@ -67,23 +67,41 @@ function mucGB(t,gm,px,x,y,tm){
   if(mfF<26){gLab='Tall columnar epithelium';colEpi(mfQ,mfF,26,px,5.8,0,5,0.5);if(mfF<1.5)oE+=0.25;return}
   gLab='Lamina propria';lamina(x,y,px);
 }
-function mfGrowT(x,y){ // the folds of the tube: low in the isthmus, by the uterus, and tall in the ampulla; low again round its blind end, where distance along the wall turns too fast to carry them
-  return (0.32+0.68*sstep(23000,31000,abs(x)))*(0.3+0.7*sstep(1500,3200,hyp(abs(x)-42000,y-836000)))}
+function mfGrowT(x,y){ // low in the isthmus and tall in the ampulla, falling away where the two lips spread into fimbriae
+  if(abs(x)<23000)return (0.14+0.18*sstep(15000,23000,abs(x)))*sstep(9500,12000,abs(x));
+  return (0.32+0.68*sstep(23000,31000,abs(x)))*sstep(834400,831500,y)}
+// Height belongs to the foot of a fold. Tabulate it once along the two walls
+// instead of rebuilding every nearby branch at every sample in a transition.
+// The isthmus continues the arc count in both directions beyond the ampulla.
+const tubalFolds=[Object.assign({height:new Float64Array(512)},MFT),Object.assign({height:new Float64Array(512)},MFT)];
+function tubalHeights(a,side){
+  const M=tubalFolds[side>0?1:0],P=a.poly,C=a.cum;
+  const lo=sarc(a,side*23,side>0?820.975:818.595),hi=sarc(a,side*23,side>0?818.595:820.975);
+  let j=0;
+  for(let i=0;i<M.height.length;i++){
+    const t=(i-96+0.5)*M.P/1000;
+    if(t<lo||t>hi)M.height[i]=mfGrowT(23000-850*mx(lo-t,t-hi),820000);
+    else{
+      while(C[j+1]<t)j++;
+      const f=(t-C[j])/(C[j+1]-C[j]);
+      M.height[i]=mfGrowT(mix(P[2*j],P[2*j+2],f)*1000,mix(P[2*j+1],P[2*j+3],f)*1000)}}}
 // In the ampulla, pieces of fold cut across lie free in the middle of the lumen: ovals of the same tissue, each whole and clear of the folds.
-let mfII=1e9,mfIJ=1e9,mfIA=0;
-function mfIsle(t,gm,gr){ // sets mfF and mfQ for such a piece, if the point is in or beside one
-  const h=-gm;if(h<430||gr<0.75)return;
+let mfII=1e9,mfIJ=1e9,mfIA=0,mfIS=0;
+function mfIsle(t,gm,gr,M){ // sets mfF and mfQ for such a piece, if the point is in or beside one
+  const h=-gm;if(h<430||gr<0.42)return;
   voro(t,h,190,0.8,771);
-  if(vI!==mfII||vJ!==mfIJ){mfII=vI;mfIJ=vJ;mfIA=0;   // (judged once for each cell of the lattice)
-    if(h2(vI,vJ,772)<0.62){const A=mn(48+40*h2(vI,vJ,773),cellInr(vI,vJ,190,0.8,771)-6),hc=h-vDy;   // (no larger than its own cell of the lattice, which would cut it)
-      if(A>36&&hc-A>520&&hc+A<1010){const dx=vDx,dy=vDy,f0=mfF,q0=mfQ,b0=mfB;mfField(t-dx,-hc,MFT,gr);if(mfF<-(A+16))mfIA=A;mfF=f0;mfQ=q0;mfB=b0;voro(t,h,190,0.8,771)}}}
+  const side=M===tubalFolds[0]?0:1;
+  if(vI!==mfII||vJ!==mfIJ||side!==mfIS){mfII=vI;mfIJ=vJ;mfIS=side;mfIA=0;   // (judged once for each cell of the lattice)
+    if(h2(vI,vJ,772)<0.62&&M.height[floor((t-vDx)/M.P)+96]>=0.75){const A=mn(48+40*h2(vI,vJ,773),cellInr(vI,vJ,190,0.8,771)-6),hc=h-vDy;   // (no larger than its own cell of the lattice, which would cut it)
+      if(A>36&&hc-A>520&&hc+A<1010){const dx=vDx,dy=vDy,f0=mfF,q0=mfQ,b0=mfB;mfField(t-dx,-hc,M,gr);if(mfF<-(A+16))mfIA=A;mfF=f0;mfQ=q0;mfB=b0;voro(t,h,190,0.8,771)}}}
   if(mfIA<=0)return;
   const A=mfIA,B=mx(33,A*(0.55+0.3*h2(vI,vJ,774))),ph=PI*h2(vI,vJ,775),c=cos(ph),s=sin(ph),u=vDx*c+vDy*s,v=vDy*c-vDx*s,q=hyp(u/A,v/B),d=(1-q)*B;
   if(d>mfF){mfF=d;mfQ=atan2(v/B,u/A)*0.5*(A+B)+vI*311.7+vJ*173.3}}
 const MFCA=[0.65,0.45,0.52,0.59,0.65,0.67,0.65,0.59,0.52,0.45,0.4,0.35,0.335,0.32,0.29,0.21,0.2,0.21,0.16,0.055,0.01,0,0],MFCI=[0.65,0.45,0.43,0.28,0.17,0.08,0.02,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];   // the same for the tube, level by level 50 um apart: in the ampulla and in the isthmus
-function mfCovT(t,gm,x,y){if(gm>=0)return 1;const q=-gm/50,i=floor(q);if(i>=21)return 0;const f=q-i,w=(mfGrowT(x,y)-0.32)/0.68;return mix(mix(MFCI[i],MFCI[i+1],f),mix(MFCA[i],MFCA[i+1],f),w<0?0:w)}
+function mfCovT(t,gm,x,y){if(gm>=0)return 1;const gr=mfGrowT(x,y);if(gr<0.05||-gm>1050*gr+100||gm<-1000)return 0;
+  const q=-gm/50*mx(1,0.32/gr),i=floor(q);if(i>=21)return 0;const f=q-i,w=(gr-0.32)/0.68;return mix(mix(MFCI[i],MFCI[i+1],f),mix(MFCA[i],MFCA[i+1],f),w<0?0:w)}
 function mucTubal(t,gm,px,x,y,tm){
-  const gr=mfGrowT(x,y);mfField(t,gm,MFT,gr);mfIsle(t,gm,gr);
+  const gr=mfGrowT(x,y),M=tubalFolds[x>0?1:0];mfField(t,gm,M,gr);mfIsle(t,gm,gr,M);
   if(mfF<-5){gLab='Lumen';return}
   if(mfF<0){gLab='Cilia';oE+=(px<3?0.18:0.1)*sstep(-5,-3.5,mfF);return}
   if(mfF<22){gLab='Ciliated columnar epithelium';colEpi(mfQ,mfF,22,px,6,0,3,0.55);return}
