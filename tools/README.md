@@ -1,6 +1,6 @@
 # Tools
 
-Node scripts for rendering, measuring and checking the slide without a browser. Plain Node (tested with Node 22); nothing to install for most of them. Two exceptions: the picture sheets (`sheet.js`, `ba.js`) need Python 3 with Pillow, and the two browser tools (`noworker.js`, `shot.js`) need the `playwright` package and a Chrome or Chromium (`CHROME=path` picks one).
+Most of the tools run in plain Node (tested with Node 22). The picture sheets (`sheet.js`, `ba.js`) need Python 3 with Pillow, and the browser tools (`noworker.js`, `labels.js`, `shot.js`) need the `playwright` package and Chrome or Chromium (`CHROME=path` picks one).
 
 Run `node build.js` first: the tools read `build/engine.js`. Everything they write goes to `out/` or `build/`, both ignored by git.
 
@@ -35,11 +35,13 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `sinusoids.js` | Checks whether elongated nuclei follow the sinusoid wall and red cells stay in the lumen in three liver fields. Checks red cell shape variation, repeatability across zooms, planes and tile boundaries, and blood colour at low power. |
 | `ball.js` | Checks the shoulder and hip landmarks on both sides and in both sexes. Checks the clearance and muscle layers between the scapula and the first two ribs. Measures femoral offset and neck–shaft angle. Traces the layers from head to socket and measures the fluid cleft every two degrees along the bearing surfaces. |
 | `forearm.js` | Checks both arms in both sexes. Measures the elbow carrying angle, the forearm axis above and below midshaft, the direction of the third metacarpal and the taper of the outline. Checks the hand tour targets, the thumb and the gaps between fingers. |
+| `renal.js` | Checks the tilt and relative heights of the kidneys, both capsules and the fat between them at each upper pole, the renal hila and the kidney and adrenal tour views in both sexes. |
 | `foot.js` | Checks both ankles and heels in both sexes. Measures separation of the shafts, cover over the fibula and the relative height of the malleoli. Follows the layers across the ankle and subtalar joints and checks the curvature of the posterior facet, tendon sheaths, nerve, origin of the plantar aponeurosis, heel pad and plantar skin. |
 | `stops.js` | Where each tour stop lands and how much of its view is empty. A stop marked `<<<` is centred on lumen or mostly empty: some are meant to be (a ventricle, an airway); compare the count with the reference. `FIND FAILED` means a stop's named structure was not found, and is an error. |
 | `diff.js [plane sex [step_mm]]` | Working build against the reference on a grid at 2, 33 and 260 µm per pixel, listed by organ. Shows exactly which organs a change touched, and separates a change of organ, of part name, and of colour only. |
 | `same.js plane sex x0 y0 x1 y1 [px[,px] [tiles]]` | Is a box exactly as it was? Every pixel of it in both builds at the pixel sizes given (default 100 µm), counted by level, then random tiles at 1, 4 and 16 µm per pixel. Ends `same` or `differs`. For a change that must leave a part of the body, or another plane, untouched. |
 | `noworker.js [throw\|dead]` | Opens the built page in a headless browser with web workers failing. The page must fall back to the main thread and fill the view. |
+| `labels.js` | Delays label replies in the built viewer. Checks that a stationary view accepts its answer and that changing the tour stop or anatomy discards an obsolete reply. |
 
 ## Looking
 

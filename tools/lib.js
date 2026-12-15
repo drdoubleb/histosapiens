@@ -25,7 +25,7 @@ function stops(){const s=fs.readFileSync(path.join(ROOT,'viewer.html'),'utf8'),m
 // The places the random tests visit: every tour stop, and a few more. [x_mm, y_mm, width_um, plane, sex, name]
 function places(){const P=stops().filter(s=>!s.home&&s.w).map(s=>[s.x,s.y,s.w,s.pl|0,s.sex|0,s.t]);
   P.push([152,396.5,6000,0,0,'lymph node'],[58,922,6000,0,0,'inguinal node'],[-104,431,30000,1,0,'breast'],[11.5,958,20000,0,1,'testis'],[12,938.6,6000,0,1,'epididymis'],
-    [-34.7,300,8000,1,0,'trachea'],[-60,690,20000,0,0,'adrenal'],[130,628,30000,0,0,'spleen'],[-100,730,60000,0,0,'kidney'],[36,120,40000,0,0,'cerebellum'],[20,700,30000,0,0,'pancreas'],[168,1060,12000,0,0,'body wall']);
+    [-34.7,300,8000,1,0,'trachea'],[-66,691,20000,0,0,'adrenal'],[130,628,30000,0,0,'spleen'],[-100,730,60000,0,0,'kidney'],[36,120,40000,0,0,'cerebellum'],[20,700,30000,0,0,'pancreas'],[168,1060,12000,0,0,'body wall']);
   return P}
 
 // Seeded random numbers in [0,1): the same seed gives the same run on every machine.

@@ -260,18 +260,21 @@ function buildCoronal(){
   const jP=[[24.2,714.5],[26,709.8],[30,708.6],[35,712],[38.6,719],[40.2,727.5],[40,735]],jM={muc:mucSmall,tm:300,tsm:400,tmp:700,tad:150,vil:680,fA:1700,cut:30,mH:0.175,mE:0.41};
   const jej=NEW(tubeOrg('Jejunum',ST(jP,[4.5,4.5,4.4,4.3,4.1,3.6,2.8],6,true),'gi',Object.assign({seed:956,fP:5200,axial:true},jM,tipF('Jejunum',jP,jM))));
   obSet(jej,jP,4.5,0.6,14,22);
-  // the right kidney sits lower than the left, under the liver; each adrenal caps the upper pole of its kidney
+  // The right kidney sits lower than the left, under the liver. The upper poles lean towards the spine, with a
+  // thin layer of perirenal fat between each pole and the adrenal above its medial side.
   // In this plane an adrenal is a thin plate bent on itself: the right an inverted V, the left a crescent over the pole of its kidney. Its limbs are 4 to 6 mm
   // thick, of which the cortex takes about 1.8 mm on each face, so that the medulla is a narrow core, widest in the body of the gland.
-  S.adR=mkShape(crSpline([[-65.5,693.5],[-62,686.5],[-57,679.5],[-52.3,683.5],[-50.6,687.6],[-52.3,690.4],[-54.2,687.3],[-56.7,685.7],[-59.6,690],[-62.6,695.2]],true,0.3),3,0,true);
-  S.adL=mkShape(crSpline([[66,690.5],[69,683.5],[75.5,678.5],[84,677],[90.5,681.5],[89,684.5],[84,681.8],[77.5,683],[72.5,687],[69.5,692]],true,0.3),3,0,true);
+  S.adR=mkShape(crSpline([[-71.5,694.5],[-68,687.5],[-63,680.5],[-58.3,684.5],[-56.6,688.6],[-58.3,691.4],[-60.2,688.3],[-62.7,686.7],[-65.6,691],[-68.6,696.2]],true,0.3),3,0,true);
+  S.adL=mkShape(crSpline([[59,687.8],[62.8,683.5],[70,679],[77.5,677.5],[83.5,680.5],[82,683.9],[77,682.2],[71,683.5],[66,686.5],[62.2,689]],true,0.3),3,0,true);
   add('Adrenal gland',S.adR,0,adrenal);add('Adrenal gland',S.adL,0,adrenal);
   const K=[[0,-55],[15,-47],[25,-27],[23,-12],[18,0],[23,12],[25,27],[15,47],[0,55],[-16,48],[-27,27],[-30,0],[-27,-27],[-16,-48]];
-  const kid=(cx,cy,rot,fl)=>{const sh=mkShape(crSpline(xform(K,cx,cy,rot,fl),true,1.2),13),c=xform([[11,0]],cx,cy,rot,fl)[0];
+  // The pelvis slopes medially down to the ureter, opposite to the long axis of the kidney.
+  // Keep the sinus centred on the hilum where the renal vessels enter.
+  const kid=(cx,cy,fl)=>{const rot=fl?0.12:-0.12,sh=mkShape(crSpline(xform(K,cx,cy,-rot,fl),true,1.2),13),c=xform([[11,0]],cx,cy,rot,fl)[0];
     // nine pyramids around the sinus, of somewhat unequal width, the first pointing straight away from the hilum
     const pn=9,p0=atan2(cy-c[1],cx-c[0]),pc=[],ps=[],pj=[];for(let k=0;k<pn;k++){pc.push(cos(p0+k*TAU/pn));ps.push(sin(p0+k*TAU/pn));pj.push((h2(k,fl?1:0,128)-0.5)*0.34)}
     return add('Kidney',sh,0,kidney,{cx,cy,sx:c[0],sy:c[1],pn,p0,pc,ps,pj,sin:mkShape(ellP(c[0],c[1],9,19,rot),5),pel:mkShape(ellP(c[0],c[1],6,16,rot),2)})};
-  const kR=kid(-79,752,-0.12,false),kL=kid(80,740,0.12,true);
+  const kR=kid(-79,752,false),kL=kid(80,740,true);
   add('Spleen',SP([[124,588],[134,594],[140,620],[137,650],[128,668],[120,661],[123,638],[122,608]],2),0,spleen);
   S.stomach=SP([[54,573],[82,569],[105,582],[113,610],[105,642],[85,665],[56,676],[31,673],[27,662],[41,654],[57,647],[69,632],[73,612],[65,596],[51,589],[45.7,577.3],[36.7,565.05],[27.7,552.8],[28.4,550],[31.3,550.2],[40.3,562.45],[49.3,574.7]],6,true);
   duo.join=[S.stomach];   // the pylorus opens into the duodenum
@@ -576,6 +579,9 @@ function buildCoronal(){
   // ---- body cavities (loose fat between organs) ----
   const cavFat=(x,y,px)=>{fatLob(x,y,px)};
   add('Mediastinum and pleural space',SP(mirrorHalf([[0,300],[46,307],[108,325],[134,362],[142,430],[141,500],[138,566],[60,551],[0,546]]),2),0,cavFat);
+  // Reuse the four outlines to name the fat immediately around the kidneys and adrenals, behind the vessels and ureters.
+  for(const sh of [kR.sh,kL.sh])add('Perirenal fat',sh,6,cavFat);
+  for(const sh of [S.adR,S.adL])add('Perirenal fat',sh,2.5,cavFat);
   add('Mesentery',SP(mirrorHalf([[0,548],[60,551],[137,568],[142,620],[143,690],[147,760],[151,820],[140,872],[100,902],[50,914],[0,916]]),2),0,cavFat);
   for(const e of earApps)e.sh.hk=1;
   both(s=>addArmWall(s));   // the wall of each arm where it leans (06c_elbow.js): last, so that it draws what nothing else has

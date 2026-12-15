@@ -456,7 +456,7 @@ function setMode(nsex,npl){
   document.querySelectorAll('#plsw button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.pl===plane?'true':'false'));
   document.getElementById('sexsw').style.display=plane===2?'none':'';   // the transverse sections are the same in both
   if(planeChanged){flight=null;dest=null;const h=homeView();view.x=h[0];view.y=h[1];view.s=h[2];total()}
-  buildMini();where();
+  where(true);buildMini();
   dirty=true;
 }
 function total(){$('tot').textContent=fmtPx((SL.x1-SL.x0)*4000*(SL.y1-SL.y0)*4000)}
@@ -498,14 +498,20 @@ function hud(){
   show('barline',(len/view.s).toFixed(1)+'px','width');show('barlab',fmtLen(len));
 }
 function whereSoon(){if(!whereT)whereT=setTimeout(where,90)}
-let whereN=0,whereBusy=false;
-function where(){whereT=0;
-  const g=++whereN,p=hover||[W/2,H/2],x=view.x+(p[0]-W/2)*view.s,y=view.y+(p[1]-H/2)*view.s;
+let lastPoint=null,whereBusy=false;
+function where(arrived=false){clearTimeout(whereT);whereT=0;
+  const p=hover||[W/2,H/2],x=view.x+(p[0]-W/2)*view.s,y=view.y+(p[1]-H/2)*view.s,px=P0/Math.pow(2,levelFor(view.s/dpr,0));
+  // More tiles arriving at a stationary view must not invalidate a worker's answer about the same point.
+  if(lastPoint&&lastPoint.x===x&&lastPoint.y===y&&lastPoint.px===px&&lastPoint.sex===sex&&lastPoint.plane===plane)return;
+  const point=lastPoint={x,y,px,sex,plane};
   if(x<SL.x0*1000||x>SL.x1*1000||y<SL.y0*1000||y>SL.y1*1000)show('crumb','Stage');
   else if(y<(SL.y0+250*labelScale())*1000)show('crumb','Slide label');
-  else if(!whereBusy){whereBusy=true;
-    ask({x,y,px:P0/Math.pow(2,levelFor(view.s/dpr,0)),sex,plane}).then(r=>{whereBusy=false;
-      if(g!==whereN){where();return}                 // the pointer or the view has moved on since: ask again
+  else{
+    if(arrived)show('crumb','Locating…');
+    if(whereBusy)return;
+    whereBusy=true;
+    ask(point).then(r=>{whereBusy=false;
+      if(point!==lastPoint){lastPoint=null;where();return}   // one question at a time, then catch up to the latest position
       const html=r.organ==='Glass'?'Glass':r.organ.replace(' · ','<i>›</i>')+(r.part&&r.part!==r.organ?'<i>›</i><em>'+r.part+'</em>':'');
       if(shown.crumb!==html){shown.crumb=html;$('crumb').innerHTML=html}})}
 }
@@ -589,12 +595,12 @@ const STOPS=[
  {t:'Medullary cords and sinuses',s:'Strands of lymphoid cells between pale sinuses',x:152,y:399.5,w:2000},
  {t:'Hilum of a lymph node',s:'Artery, vein and an efferent lymphatic vessel in connective tissue',x:153.85,y:402.3,w:1600},
  {t:'Pancreas',s:'An islet among acini',x:20,y:700,w:560,find:'Islet of Langerhans',r:2.5,step:45,px:8},
- {t:'Kidney',s:'Cortex, medulla, pelvis',x:-79,y:752,w:125000},
+ {t:'Kidney',s:'Right kidney with cortex, medulla and pelvis. A thin layer of fat separates the upper pole from the right adrenal gland.',x:-79,y:744,w:94000,h:142000},
  {t:'Glomerulus',s:'Tuft, urinary space, tubules',x:-100,y:752,w:420,find:'Glomerular tuft',r:1.5,step:35,px:4},
- {t:'Adrenal gland',s:'A thin plate bent over the kidney: capsule, cortex in three zones, and a narrow core of medulla',x:78,y:680.8,w:30000},
- {t:'Adrenal cortex',s:'Under the capsule the zona glomerulosa, the pale fasciculata, the darker reticularis; then the medulla',x:75.2,y:679.8,w:2600},
- {t:'Zona fasciculata',s:'Cells foamy with lipid droplets, in cords with sinusoids between them',x:75.3,y:679.3,w:300},
- {t:'Adrenal medulla',s:'Nests of basophilic chromaffin cells among sinusoids; a thin-walled vein with a cushion of muscle',x:82.1,y:679.25,w:700},
+ {t:'Adrenal gland',s:'The crescent-shaped left adrenal gland behind the pancreas, with three cortical zones around a narrow medulla',x:72,y:680.8,w:30000},
+ {t:'Adrenal cortex',s:'From the capsule to the medulla, the zona glomerulosa, pale fasciculata and darker reticularis',x:70.3,y:679.8,w:2600,h:2400},
+ {t:'Zona fasciculata',s:'Cells foamy with lipid droplets, in cords with sinusoids between them',x:70.3,y:679.55,w:300},
+ {t:'Adrenal medulla',s:'Nests of basophilic chromaffin cells among sinusoids and a thin-walled vein with a cushion of muscle',x:72.2,y:680.91,w:700},
  {t:'Small intestine',s:'Villi and crypts',x:39.4,y:807.8,w:1500,find:'Crypt of Lieberkühn',r:2,step:30,px:3},
  {t:'Paneth cells',s:'At the crypt base',x:39.49,y:807.81,w:210,find:'Paneth cell',r:0.4,step:5,px:1},
  {t:'Colon',s:'Crypts full of goblet cells',x:-114.8,y:760,w:900,find:'Goblet cell',r:1.6,step:25,px:2},
@@ -785,7 +791,7 @@ function go(i,done,auto){
   if(!bare())st.el.scrollIntoView({block:'nearest'});
   setMode(st.sex!==undefined?st.sex:sex,st.pl|0);
   hideTitle();
-  const arrived=()=>{atStop=true;warmPlane(STOPS[(k+1)%STOPS.length].pl|0);planNext();if(done)done()};   // while this stop is on view, get the next one ready
+  const arrived=()=>{atStop=true;where(true);warmPlane(STOPS[(k+1)%STOPS.length].pl|0);planNext();if(done)done()};   // while this stop is on view, get the next one ready
   const fly=()=>{if(g!==goN)return;                                                             // something else has happened meanwhile
     if(st.home)home(arrived);else flyTo((st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,stopScale(st),arrived);
     if(auto)titleT=setTimeout(()=>{if(playing&&cur===k)showTitle(k)},Math.max(0,(flight?flight.ms:0)-900))}  // during auto-play the title fades in as the flight settles
