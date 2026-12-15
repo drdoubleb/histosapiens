@@ -350,7 +350,7 @@ function buildCoronal(){
   obSet(sfl,sP,9.5,0.45,8,16,1.5);
   obSet(sig,gP,8,0.5,70,90);   // (beside the bladder the sigmoid colon turns back, out of the plane, to the rectum behind it)
   dsc.join=[{sh:sfl.sh,bx:sB},{sh:sig.sh,bx:gB}];sfl.join=[dsc.sh];sig.join=[dsc.sh];{const e=[126,690,-0.0143,-0.9999],f=[125,815,-0.0363,0.9993];dsc.mrg=[me(sfl,sB,e),me(sig,gB,f)];sfl.mrg=[me(dsc,sB,e)];sig.mrg=[me(dsc,gB,f)]}sfl.mrgR=sig.mrgR=dsc.mrgR=0;
-  tubeOrg('Urinary bladder',EL(0,880,16,11,0,7,true),'uro',{muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.05,mE:0.48,sero:false,lace:'Detrusor muscle'});
+  const bladder=tubeOrg('Urinary bladder',EL(0,880,16,11,0,7,true),'uro',{muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.05,mE:0.48,sero:false,lace:'Detrusor muscle'});
   // ---- the liver and the biliary tree ----
   // The gallbladder lies in its bed on the under surface of the right lobe: its fundus shows below the lower border of the liver, its body runs up
   // and in, and its neck turns towards the porta hepatis. Only its free surface has a serosa; where it lies in the liver its outer coat is adventitia.
@@ -405,10 +405,57 @@ function buildCoronal(){
   add('Liver',S.liver,0,liver,{sheath:(x,y)=>{const X=x/1000,Y=y/1000;if(Y>637||Y<598||X<-68||X>4)return 1e9;
     const q=mn(mn(sdf(cbd.sh,X,Y),sdf(lhd.sh,X,Y))*1000-1500,mn(mn(sdf(pvR.sh,X,Y),sdf(pvL.sh,X,Y)),sdf(pvT.sh,X,Y))*1000-1100,mn(sdf(haR.sh,X,Y),sdf(haL.sh,X,Y))*1000-1000);
     return q-400*(vnoise(x/600,y/600,955)-0.5)}});
-  // Ureters: from each renal pelvis down behind the bowel, over the iliac vessels, into the wall of the bladder.
-  const uP={muc:mucUro,tm:380,tsm:0,tmp:900,tad:300,fA:330,fP:1500,cut:20,mH:0.05,mE:0.48,sero:false,axial:true,subName:'Lamina propria'};
-  const urR=NEW(tubeOrg('Ureter',ST([[-66,763],[-60,774],[-54,792],[-46,815],[-35,838],[-25,858],[-15,871]],1.3,4,true),'uro',Object.assign({join:[kR.pel],seed:942},uP)));
-  const urL=NEW(tubeOrg('Ureter',ST([[67,752],[61,763],[55,782],[47,808],[36,834],[25,858],[15,871]],1.3,4,true),'uro',Object.assign({join:[kL.pel],seed:943},uP)));
+  // The ureters pass over the iliac vessels, descend on either side of the bladder and
+  // turn medially through the detrusor. Each opens separately at one corner of the trigone.
+  bladder.mrg=[];bladder.mrgW=0;
+  const ureter=(side,kidneyO,upper,seed)=>{
+    const path=sgn(upper.concat([[25,858],[22.8,868],[21.9,875],[20.6,880],[18.6,883.4],[15.4,885.6],[11.8,886.8],[7.5,887.4]]),side);
+    const p=strokeP(path,prof(path,(s,L)=>mix(1.3,0.83,sstep(L-20,L-5,s))));
+    // Keep the grid and the spacing of the folds above the pelvis. Count round the new
+    // portion of the outline in proportion between the two unchanged points (see mkShape).
+    const old=ST(sgn(upper.concat([[25,858],[15,871]]),side),1.3,4,true),n=p.length/2,extra=n-old.poly.length/2;
+    const cnt=new Float64Array(n+1),moved=new Uint8Array(n);
+    let i=0,j=n;
+    while(p[2*i+1]<830){cnt[i]=old.cum[i];i++}
+    while(p[2*(j-1)+1]<830){cnt[j]=old.cum[j-extra];j--}
+    cnt[i]=old.cum[i];
+    for(let h=i;h<j;h++){moved[h]=1;cnt[h+1]=cnt[h]+hyp(p[2*h+2]-p[2*h],p[2*h+3]-p[2*h+1])}
+    const scale=(old.cum[j-extra]-cnt[i])/(cnt[j]-cnt[i]);
+    for(let h=i+1;h<=j;h++)cnt[h]=cnt[i]+(cnt[h]-cnt[i])*scale;
+    const sh=mkShape(p,4,old.h,true,[old.x0,old.y0],cnt,old.L,moved);sh.cum=cnt;
+    const u=NEW(tubeOrg('Ureter',sh,'uro',{join:[kidneyO.pel],seed,muc:mucUro,tm:380,tsm:0,tmp:900,tad:300,
+      fA:330,fP:1500,cut:20,mH:0.05,mE:0.48,sero:false,wf:ureterMuscle,subName:'Lamina propria'}));
+    // The thin ureter carries its own muscle through the bladder wall. The mucosa
+    // broadens to the bladder's at the lip, without dragging the whole detrusor with it.
+    const box=side<0?[-30,870,-3,895]:[3,870,30,895];
+    bladder.mrg.push(Object.assign(mb(u,box,true,375),{j0:1300,j1:3100}));
+    u.mrg=[Object.assign(mb(bladder,box,false,375),{tmp:u.tm+u.tmp+u.tad-bladder.tm,tad:0})];u.mrgW=1;
+    uroLips(bladder,u,[[15*side,884.3],[11.5*side,888]]);
+    return u};
+  const urR=ureter(-1,kR,[[66,763],[60,774],[54,792],[46,815],[35,838]],942);
+  const urL=ureter(1,kL,[[67,752],[61,763],[55,782],[47,808],[36,834]],943);
+  // The folds stop at the orifices. Between them the mucosa of the trigone is smooth.
+  const trigone=Object.assign({},bladder,{fA:0,mucName:'Trigone'});
+  const plain=Object.assign({},bladder,{mrg:null}),base=Object.assign({},trigone,{mrg:null});
+  // The bladder is drawn first. Choose the nearer wall here, so the tunnel need
+  // not be sampled twice. Away from the openings the detrusor keeps its full
+  // thickness and the two walls need never be compared inside the tube.
+  bladder.fn=(x,y,px,d,o)=>{
+    const low=y>=886000;
+    if(d<(low?0:-o.jm)){gLab='Lumen';return}
+    const u=x<0?urR:urL,e=sdf(u.sh,x/1000,y/1000);
+    if(e<0&&d<0){gLab='Lumen';return}
+    const thin=e<d&&e<u.ext,wall=low?trigone:o;
+    // The detrusor lies 600 to 4800 µm deep. Even allowing 375 µm of rounding, this band is muscle.
+    if(!thin&&d>=0.975&&d<4.8){detrusor(x,y,px,o.lace);return}
+    // Within 0.9 mm of both outlines neither wall has folds and even the deepest
+    // point (525 µm) is mucosa. The smooth trigone also needs no fold calculation.
+    if(d>=0&&e>=0&&d<=0.9&&e<=0.9){
+      const a=d*1000,b=e*1000,md=abs(a-b),h=1-md/1500;
+      return flatUro(x,y,px,mn(a,b)-h*h*375,thin?u:wall,md)}
+    if(thin)return tube(x,y,px,e,u);
+    if(low&&d<0.6&&e>=d+1.5)return flatUro(x,y,px,d*1000,trigone,1500);
+    return tube(x,y,px,d,e>=u.sh.band-0.1?(low?base:plain):wall)};
   // The great vessels and their branches. Arteries lie in front of veins, except that the renal veins lie in front of their arteries and the left
   // renal vein crosses in front of the aorta; the left common iliac vein passes behind the right common iliac artery; in the thigh the vein is
   // medial to the artery. None of them looks at what lies in front of it: the liver, the pancreas, the duodenum, the loops of bowel and the

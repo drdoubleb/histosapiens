@@ -593,7 +593,12 @@ function buildSagittal(){
   // At the neck of the bladder the walls of bladder and urethra are drawn as one (see `mrg` in the tube): the folds die away, the layers ease from one to
   // the other, and the corner is rounded.
   // The bladder keeps its wall; the urethra starts out with the bladder's and thins to its own, which makes the muscular funnel of the bladder neck.
-  blF.mrg=[urF];urF.mrg=[blF];urF.ext=blF.ext+0.45;blMo.mrg=[urM];urM.mrg=[blMo];urM.ext=blMo.ext+0.45;   // (at the bladder neck the urethra takes on the bladder's wall, 5.65 mm: its outline is measured out to 6.5 mm for that)blF.mrgW=blMo.mrgW=0;urF.mrgW=urM.mrgW=1;urM.mrgL=6000;
+  for(const [bl,ur] of [[blF,urF],[blMo,urM]]){
+    bl.mrg=[ur];bl.mrgW=0;ur.mrg=[bl];ur.mrgW=1;
+    ur.ext=bl.ext+0.45;   // 5.65 mm including the rounding, within the 6.5 mm band of the urethra
+    ur.mrgL=6000}
+  uroLips(blF,urF,[[-46.5,890.4],[-44.4,890.3]]);
+  uroLips(blMo,urM,[[-36.8,879.6],[-34.5,878.8]]);
   add('Pubic symphysis',EL(-71,885,6,12.5,0.2,2),0,(x,y,px,d)=>{const s=x*0.2+y*0.98,n=x*0.98-y*0.2;
     if(-d<0.5){gLab='Hyaline cartilage';cartilage(x,y,px,300);return}annulus(s,n,px);gLab='Fibrocartilaginous disc'});
   add('Testis',EL(-53,950,9.5,15,0.15,2),0,testis,{sex:1,app:3});

@@ -2532,13 +2532,45 @@ if(lp>0.5)gLab='Lamina propria';else if(lum>0.5)gLab='Gland lumen';
 E=mix(mix(E,0.34,lp),0.2,lum);H=mix(mix(H,0.07,lp),0.02,lum);
 $N[4]+=E;$N[3]+=H;
 }
-function mucUro(t,gm,px,x,y,tm){
+function uroLips(bl,u,points){
+const e=0.001;
+for(let [x,y] of points){
+let a,b,c,d;
+for(let i=0;i<6;i++){
+const f=sdf(bl.sh,x,y),g=sdf(u.sh,x,y);
+a=(sdf(bl.sh,x+e,y)-f)/e;b=(sdf(bl.sh,x,y+e)-f)/e;
+c=(sdf(u.sh,x+e,y)-g)/e;d=(sdf(u.sh,x,y+e)-g)/e;
+const m=a*d-b*c;x-=((f-0.375)*d-(g-0.375)*b)/m;y-=((g-0.375)*a-(f-0.375)*c)/m}
+const k=1/hyp(a-c,b-d),m=mn(1,((a+c)*(a+c)+(b+d)*(b+d))/4);
+for(const o of [bl,u]){
+const t=sarc(o.sh,x,y),l=o===bl?e:-e,up=sarc(o.sh,x+l*(c-a),y+l*(d-b))>t;
+(o.lips||(o.lips=[])).push({x:x*1000,y:y*1000,t:t*1000,k:up?k:-k,m})}}
+}
+function flatUro(x,y,px,g,o,md){
+gOrg=o.name;
+if(g<0){gLab='Lumen';return}
+if(px>=o.cut){gLab=o.mucName||'Mucosa';$N[4]+=o.mE;$N[3]+=o.mH;return}
+mucUro(g<64?sarc(o.sh,x/1000,y/1000)*1000:0,g,px,x,y,o.tm,o.lips,md);
+const w=det(px,o.cut*0.35,o.cut);if(w<1){$N[3]=mix(o.mH,$N[3],w);$N[4]=mix(o.mE,$N[4],w);oR*=w}
+}
+function mucUro(t,gm,px,x,y,tm,lips,md){
 if(gm<0){gLab='Lumen';return}
+let jit=0.85;
+if(lips&&gm<64){
+for(let i=0;i<lips.length;i++){
+const l=lips[i],r=hyp(x-l.x,y-l.y);if(r>1500)continue;
+const f=md/1500;
+gm/=sqrt(mix(1,mix(l.m,1,f*f),sstep(1500,800,r)));
+if(r<480){
+const p=gm<13?25:9.8,z=md*l.k;
+t=mix(t,Math.round(l.t/p)*p+z,sstep(480,85,r));
+jit*=sstep(5,27,abs(z))}
+break}}
 if(gm<64){
 if(gm<13){const c=floor(t/25),f=t/25-c-0.5;
 if(gm<2.6*(0.5-0.5*cos(TAU*f))){gLab='Lumen';return}
 gLab='Umbrella cell';$N[4]+=0.6-(abs(f)>0.47?0.2:0);$N[3]+=0.05+mix(0.3,nucl(f*25,gm-7,5.2,3.1,1,0,px,1.5,0.7),det(px,1.5,6));return}
-gLab='Urothelium';voroB(t,gm*0.82,9.8,0.85,141);
+gLab='Urothelium';voroB(t,gm*0.82,9.8,jit,141);
 $N[4]+=0.42-0.22*line($N[10],0.4,px)*det(px,1,4);$N[3]+=0.06+(gm>53?0.1:0)+mix(0.35,nucl($N[8],$N[9]/0.82,2.4,3,1,0,px,1.75,0.5),det(px,1.5,6));return}
 gLab='Lamina propria';
 if(px<8){voro(x,y,110,0.9,142);if(h2(vI,vJ,143)<0.4&&$N[7]<9){gLab='Capillary';if($N[7]>6.5){$N[4]+=0.5;$N[3]+=0.4}else oR+=rbcM(x,y,px,146,0.7)*1.3;return}}
@@ -2687,9 +2719,9 @@ $N[165]=mn(dn,dp);if(rc.eK)$N[202]=rc.eK*mix(dn<dp&&rc.eN?rc.eN:rc.eEnd||1,1,sst
 if(o.taper){const k=o.taper(l);tm*=k;tsm*=k;tmp*=k;tad*=k}}
 if(o.ob&&obPlace(o,x/1000,y/1000,d)){g=$N[170]*1000;const a=fA*$N[175];fA=a>0&&$N[176]>0?a/Math.pow(1+Math.pow(a/$N[176],8),0.125):0}
 if(o.pap&&x>o.papB[0]&&y>o.papB[1]&&x<o.papB[2]&&y<o.papB[3]){const h=sdf(o.sh,x/1000,y/1000)-sdf(o.pap,x/1000,y/1000);if(h>0){tsm+=h*1000;fA*=sstep(0.6,0.05,h)}}
-let mj=null,mR=0,jd=0,fAd=0,fl=0;
+let mj=null,mR=0,md=1500,jd=0,fAd=0,fl=0;
 if(o.mrg&&(!o.mrgB||x>o.mrgB[0]&&x<o.mrgB[2]&&y>o.mrgB[1]&&y<o.mrgB[3])){
-const X=x/1000,Y=y/1000,g0=o.ob?d*1000:g,R=o.mrgR===undefined?375:o.mrgR;let md=1500;
+const X=x/1000,Y=y/1000,g0=o.ob?d*1000:g,R=o.mrgR===undefined?375:o.mrgR;
 for(let i=0;i<o.mrg.length;i++){const J=o.mrg[i];if(J.bx&&(X<J.bx[0]||Y<J.bx[1]||X>J.bx[2]||Y>J.bx[3]))continue;
 const gj=sdf(J.sh,X,Y)*1000,lim=(J.sh.band-0.1)*1000;
 if(g0<0&&gj<0){if(J.yl&&gj<-J.jm*1000)return false;gOrg=nm;gLab='Lumen';if(o.lum){const h=1-abs(g0-gj)/1500;o.lum(x,y,px,mn(g0,gj)-(h>0?h*h*(J.r===undefined?R:J.r):0))}return}
@@ -2743,7 +2775,7 @@ $N[202]=mix(0.3,1,f);mucEso(e.tK+e.tD*a*1000,-sd*1000,px,x,y,1e9);$N[202]=1;gLab
 if(o.alt){const a=o.alt(x/1000,y/1000);if(a>0){fA*=1-0.78*a;if(a>=1){muc=o.altMuc;gOrg=o.altName}}}
 if(g<-vil-fA-40){gLab='Lumen';if(ln)gOrg=ln;if(o.lum)o.lum(x,y,px,g+vil+fA);return}
 const sRaw=$N[158]?$N[174]:fx&&o.fxV?fxT:sarc(o.sh,x/1000,y/1000)*1000,s=o.sK?sKs(o.sK,sRaw):sRaw;let gm=g,sm=s;
-if(mj&&g<tm+80){mrgFoot(o,mj,mR,x/1000,y/1000);sm=sarc(o.sh,$N[168],$N[169])*1000}
+if(mj&&g<tm+80&&muc!==mucUro){mrgFoot(o,mj,mR,x/1000,y/1000);sm=sarc(o.sh,$N[168],$N[169])*1000}
 if(fA&&o.sh.poly){const cl=o.clr||(o.clr=tubeClr(o)),q=sRaw/(o.sh.L*1000)*cl.length-0.5,i0=floor(q),n=cl.length,c0=cl[(i0+n)%n],c1=cl[(i0+1+n)%n],lim=900*mx(0,mix(c0,c1,q-i0)-1.15*o.sh.h);
 if(lim<fA){fA=lim;fAd=lim>0?0.9*(c1-c0)*n/o.sh.L:0}}
 if(fA){const u=s*fm/o.fP,ph=TAU*u+2.4*vn1pd(u*0.5,o.fN/2,o.seed),dph=(TAU+1.2*$N[0])*fm/o.fP,sn=sin(ph);
@@ -2764,12 +2796,14 @@ if($N[193]<g+120){const dp=det(px,60,170),q=sstep(110,430,g);let h=mx(0,1-abs(g-
 if(dp>0){const dd=$N[193]+cyR*(1-dp);h=mx(0,1-abs(g-dd)/90);gm=mn(g,dd)-h*h*22;if(dd<g)sm=$N[194];$N[202]*=mix(1,0.5,q)}}}}}
 if(gm<tmM&&g<tm+tsm*0.6){
 const gq=jt<1&&gm<0&&o.vil?gm/mx(jt,0.04):gm,c=cov?cov(sm,gq,x,y):gm<-vil?0:gm<0?0.45:1,bH=o.mB&&gm>=0?o.mB[0]:mH*c,bE=o.mB&&gm>=0?o.mB[1]:mE*c;
-if(px>=cut){gLab=c?ml||'Mucosa':'Lumen';if(!c&&ln)gOrg=ln;
+if(px>=cut){gLab=c?ml||o.mucName||'Mucosa':'Lumen';if(!c&&ln)gOrg=ln;
 if(muc===mucSqA&&$N[165]<2||$N[202]<1&&(muc===mucSquam||muc===mucEso||muc===mucSqA)){
 const k=mn(1,330*$N[202]/tm),k1=mn(1,330/tm),w=muc===mucSqA?sstep(0,2,$N[165]):1,lH=mix(0.012,0.106,w),lE=mix(0.44,0.303,w);
 mH+=k*0.284+(1-k)*lH-k1*0.284-(1-k1)*0.106;mE+=k*0.416+(1-k)*lE-k1*0.416-(1-k1)*0.303}
 $N[3]+=bH;$N[4]+=bE;return}
-$N[166]=mH;$N[167]=mE;if(muc===mucSmall){$N[164]=jt<1?mx(jt,0):1;muc(sm,gm,px,x,y,tmM);$N[164]=1}else muc(sm,gq,px,x,y,tmM);
+$N[166]=mH;$N[167]=mE;if(muc===mucSmall){$N[164]=jt<1?mx(jt,0):1;muc(sm,gm,px,x,y,tmM);$N[164]=1}
+else if(mj&&muc===mucUro)mucUro(sm,gq,px,x,y,tmM,o.lips,md);
+else muc(sm,gq,px,x,y,tmM);
 const w=det(px,cut*0.35,cut);if(w<1){$N[3]=mix(bH,$N[3],w);$N[4]=mix(bE,$N[4],w);oR*=w}
 return}
 if(g<tm+tsm){
@@ -2783,7 +2817,7 @@ submucosa(x,y,px);if(o.subName)gLab=gLab==='Submucosa'?o.subName:gLab==='Submuco
 return}
 if(g<tm+tsm+tmp){gLab='Muscularis propria';
 const gg=g-tm-tsm,mid=tmp*0.55;
-if(wf){wf(x,y,px,gg,tmp,o,tm+tsm);return}
+if(wf){wf(x,y,px,gg,tmp,o,tm+tsm,s);return}
 if(lace){detrusor(x,y,px,lace);return}
 let ge=0,gE=0,gH=0,gl2='';
 if(px<8&&abs(gg-mid)<15){const sw=$N[158]?$N[162]:s,kq=floor(sw/1100),fs=sw-(kq+0.5)*1100-(h2(kq,0,163)-0.5)*500,v=gg-mid;
@@ -2799,6 +2833,13 @@ if(ge>0){$N[4]=mix($N[4],gE,ge);$N[3]=mix($N[3],gH,ge);if(ge>0.5)gLab=gl2}
 return}
 const se=o.sero&&!(o.bed&&sdf(o.bed,x/1000,y/1000)<0);
 gLab=se?'Serosa':'Adventitia';if(rg||o.advF)fibro(x,y,px,0.45,165);else fibroL($N[158]?$N[162]:s,g,px,0.45);if(se&&tot-g<2.5)$N[3]+=0.5;
+}
+function ureterMuscle(x,y,px,g,w,o,tm,s){
+if(y<883000){
+const lower=sstep(817000,838000,y),tunnel=sstep(873000,883000,y);
+const h=g/w,z=h+0.4*h*(1-h)*(vnoise(x/245,y/245,942)-0.5),a=0.46-0.14*lower,b=1-0.28*lower;
+if(z>=a&&z<mix(b,a,tunnel)){gLab='Circular smooth muscle';smusX(x,y,px);return}}
+gLab='Longitudinal smooth muscle';smusL(s,g+tm,px,0)
 }
 let gaI=0,gaJ=0,gaSer=false;$N[177]=0;$N[178]=0;$N[179]=0;$N[180]=0;$N[181]=0;$N[182]=0;
 function glandF(x,y){return 0.72*vnoise(x/360,y/360,153)+0.28*vnoise(x/120,y/120,154)}
@@ -5347,7 +5388,7 @@ const gB=[106,796,143,844],gP=[[125,815],[124.75,822],[121.5,832],[114,846],[100
 obSet(sfl,sP,9.5,0.45,8,16,1.5);
 obSet(sig,gP,8,0.5,70,90);
 dsc.join=[{sh:sfl.sh,bx:sB},{sh:sig.sh,bx:gB}];sfl.join=[dsc.sh];sig.join=[dsc.sh];{const e=[126,690,-0.0143,-0.9999],f=[125,815,-0.0363,0.9993];dsc.mrg=[me(sfl,sB,e),me(sig,gB,f)];sfl.mrg=[me(dsc,sB,e)];sig.mrg=[me(dsc,gB,f)]}sfl.mrgR=sig.mrgR=dsc.mrgR=0;
-tubeOrg('Urinary bladder',EL(0,880,16,11,0,7,true),'uro',{muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.05,mE:0.48,sero:false,lace:'Detrusor muscle'});
+const bladder=tubeOrg('Urinary bladder',EL(0,880,16,11,0,7,true),'uro',{muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.05,mE:0.48,sero:false,lace:'Detrusor muscle'});
 S.liver=SP([[-134,574],[-100,561],[-52,552],[-6,553],[14,560],[24,571],[18,587],[5,606],[-30,629],[-70,661],[-105,691],[-128,701],[-137,672],[-139,622]],2);
 const gb=tubeOrg('Gallbladder',mkShape(strokeP([[-81,674],[-74.5,660],[-67,648],[-60,640],[-53.5,634.5]],[10.5,10,8,5,2.6],0,true),3,0,true),'gi',
 {muc:mucGB,lum:bileLum,tm:230,tsm:0,tmp:450,tad:350,vil:820,cov:mfCovG,cut:25,mH:0.135,mE:0.322,mB:[0.109,0.305],lace:'Muscularis propria',bed:S.liver});
@@ -5385,9 +5426,44 @@ tree([pvT,pvR,pvL],2.4,0.3,[-25.5,676],[-27.3,631.5,6.6,3000,400,0],(X,Y)=>Y<631
 add('Liver',S.liver,0,liver,{sheath:(x,y)=>{const X=x/1000,Y=y/1000;if(Y>637||Y<598||X<-68||X>4)return 1e9;
 const q=mn(mn(sdf(cbd.sh,X,Y),sdf(lhd.sh,X,Y))*1000-1500,mn(mn(sdf(pvR.sh,X,Y),sdf(pvL.sh,X,Y)),sdf(pvT.sh,X,Y))*1000-1100,mn(sdf(haR.sh,X,Y),sdf(haL.sh,X,Y))*1000-1000);
 return q-400*(vnoise(x/600,y/600,955)-0.5)}});
-const uP={muc:mucUro,tm:380,tsm:0,tmp:900,tad:300,fA:330,fP:1500,cut:20,mH:0.05,mE:0.48,sero:false,axial:true,subName:'Lamina propria'};
-const urR=NEW(tubeOrg('Ureter',ST([[-66,763],[-60,774],[-54,792],[-46,815],[-35,838],[-25,858],[-15,871]],1.3,4,true),'uro',Object.assign({join:[kR.pel],seed:942},uP)));
-const urL=NEW(tubeOrg('Ureter',ST([[67,752],[61,763],[55,782],[47,808],[36,834],[25,858],[15,871]],1.3,4,true),'uro',Object.assign({join:[kL.pel],seed:943},uP)));
+bladder.mrg=[];bladder.mrgW=0;
+const ureter=(side,kidneyO,upper,seed)=>{
+const path=sgn(upper.concat([[25,858],[22.8,868],[21.9,875],[20.6,880],[18.6,883.4],[15.4,885.6],[11.8,886.8],[7.5,887.4]]),side);
+const p=strokeP(path,prof(path,(s,L)=>mix(1.3,0.83,sstep(L-20,L-5,s))));
+const old=ST(sgn(upper.concat([[25,858],[15,871]]),side),1.3,4,true),n=p.length/2,extra=n-old.poly.length/2;
+const cnt=new Float64Array(n+1),moved=new Uint8Array(n);
+let i=0,j=n;
+while(p[2*i+1]<830){cnt[i]=old.cum[i];i++}
+while(p[2*(j-1)+1]<830){cnt[j]=old.cum[j-extra];j--}
+cnt[i]=old.cum[i];
+for(let h=i;h<j;h++){moved[h]=1;cnt[h+1]=cnt[h]+hyp(p[2*h+2]-p[2*h],p[2*h+3]-p[2*h+1])}
+const scale=(old.cum[j-extra]-cnt[i])/(cnt[j]-cnt[i]);
+for(let h=i+1;h<=j;h++)cnt[h]=cnt[i]+(cnt[h]-cnt[i])*scale;
+const sh=mkShape(p,4,old.h,true,[old.x0,old.y0],cnt,old.L,moved);sh.cum=cnt;
+const u=NEW(tubeOrg('Ureter',sh,'uro',{join:[kidneyO.pel],seed,muc:mucUro,tm:380,tsm:0,tmp:900,tad:300,
+fA:330,fP:1500,cut:20,mH:0.05,mE:0.48,sero:false,wf:ureterMuscle,subName:'Lamina propria'}));
+const box=side<0?[-30,870,-3,895]:[3,870,30,895];
+bladder.mrg.push(Object.assign(mb(u,box,true,375),{j0:1300,j1:3100}));
+u.mrg=[Object.assign(mb(bladder,box,false,375),{tmp:u.tm+u.tmp+u.tad-bladder.tm,tad:0})];u.mrgW=1;
+uroLips(bladder,u,[[15*side,884.3],[11.5*side,888]]);
+return u};
+const urR=ureter(-1,kR,[[66,763],[60,774],[54,792],[46,815],[35,838]],942);
+const urL=ureter(1,kL,[[67,752],[61,763],[55,782],[47,808],[36,834]],943);
+const trigone=Object.assign({},bladder,{fA:0,mucName:'Trigone'});
+const plain=Object.assign({},bladder,{mrg:null}),base=Object.assign({},trigone,{mrg:null});
+bladder.fn=(x,y,px,d,o)=>{
+const low=y>=886000;
+if(d<(low?0:-o.jm)){gLab='Lumen';return}
+const u=x<0?urR:urL,e=sdf(u.sh,x/1000,y/1000);
+if(e<0&&d<0){gLab='Lumen';return}
+const thin=e<d&&e<u.ext,wall=low?trigone:o;
+if(!thin&&d>=0.975&&d<4.8){detrusor(x,y,px,o.lace);return}
+if(d>=0&&e>=0&&d<=0.9&&e<=0.9){
+const a=d*1000,b=e*1000,md=abs(a-b),h=1-md/1500;
+return flatUro(x,y,px,mn(a,b)-h*h*375,thin?u:wall,md)}
+if(thin)return tube(x,y,px,e,u);
+if(low&&d<0.6&&e>=d+1.5)return flatUro(x,y,px,d*1000,trigone,1500);
+return tube(x,y,px,d,e>=u.sh.band-0.1?(low?base:plain):wall)};
 const seg=(a,b,c)=>(X,Y)=>Y<850?a:Y<902?b:c;
 const lrv=V('Renal vein',[[58,744],[50,745.3],[40,746.4],[30,746.6],[20,745.8],[12,744.8],[4,743.9],[-2,744],[-8,744.6],[-12,745]],
 radS([3.6,3.75,3.85,3.95,4,4,3.9,3.75,3.6,3.45,3.35,3.35,3.75,4.25,4.35]),400,false,null,true);
@@ -6765,7 +6841,12 @@ add('Seminal vesicle',EL(-23.5,881,4.5,10.5,0.5,2),0,seminalVesicle,{sex:1});
 const blO={muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.05,mE:0.48,sero:false,lace:'Detrusor muscle'};
 const blF=tubeOrg('Urinary bladder',blS,'uro',Object.assign({join:[urF],sex:0},blO));
 const blMo=NEW(tubeOrg('Urinary bladder',blM,'uro',Object.assign({join:[urM],sex:1,seed:blF.seed},blO)));
-blF.mrg=[urF];urF.mrg=[blF];urF.ext=blF.ext+0.45;blMo.mrg=[urM];urM.mrg=[blMo];urM.ext=blMo.ext+0.45;
+for(const [bl,ur] of [[blF,urF],[blMo,urM]]){
+bl.mrg=[ur];bl.mrgW=0;ur.mrg=[bl];ur.mrgW=1;
+ur.ext=bl.ext+0.45;
+ur.mrgL=6000}
+uroLips(blF,urF,[[-46.5,890.4],[-44.4,890.3]]);
+uroLips(blMo,urM,[[-36.8,879.6],[-34.5,878.8]]);
 add('Pubic symphysis',EL(-71,885,6,12.5,0.2,2),0,(x,y,px,d)=>{const s=x*0.2+y*0.98,n=x*0.98-y*0.2;
 if(-d<0.5){gLab='Hyaline cartilage';cartilage(x,y,px,300);return}annulus(s,n,px);gLab='Fibrocartilaginous disc'});
 add('Testis',EL(-53,950,9.5,15,0.15,2),0,testis,{sex:1,app:3});
@@ -7564,6 +7645,8 @@ const STOPS=[
  {t:'Appendix',s:'Lymphoid follicles fill the wall',x:-97.2,y:845,w:7500},
  {t:'Ureter',s:'Cut along its length: urothelium on a folded lamina propria, and a muscle coat whose inner fibres run lengthwise',x:-48.74,y:804.398,w:5000},
  {t:'Urothelium of the ureter',s:'Several layers of cells under large umbrella cells',x:-50.99,y:805,w:260},
+ {t:'Ureteric openings',s:'Follow the two ureters into the bladder. Between their openings the trigone is smooth, even when the rest of the lining is folded',x:0,y:891.3,w:55000,h:56000},
+ {t:'Intramural ureter',s:'The ureter runs obliquely through the detrusor. Its urothelium turns onto the bladder wall at the opening',x:-15.35,y:884.2,w:16500},
  {t:'Urinary bladder',s:'Urothelium, umbrella cells',x:14.77,y:880,w:300,find:'Umbrella cell',r:1.5,step:10,px:1},
  {t:'Uterus',s:'Endometrium and myometrium',x:0,y:838,w:56000,sex:0},
  {t:'Endometrium',s:'Proliferative glands and stroma',x:3.8,y:840,w:800,sex:0},
@@ -7670,6 +7753,7 @@ const STOPS=[
  {t:'Intervertebral disc',s:'Annulus fibrosus around the nucleus pulposus',x:12,y:699.5,w:44000,pl:1},
  {t:'Superior mesenteric artery',s:'The left renal vein and the duodenum cross the midline between it and the aorta',x:-30,y:652,w:72000,pl:1},
  {t:'Rectum and anal canal',s:'Columnar gives way to squamous',x:8,y:906,w:20000,pl:1,sex:0},
+ {t:'Female bladder neck',s:'The bladder narrows into the short urethra in front of the vagina. Follow the smooth muscle around the outlet',x:-46.85,y:891.5,w:29000,pl:1,sex:0},
  {t:'Uterus, cervix, vagina',s:'One lumen, three mucosae',x:-28,y:874,w:105000,pl:1,sex:0},
  {t:'Endocervix',s:'Mucinous glands near the external os',x:-9.54,y:880.19,w:3600,pl:1,sex:0},
  {t:'External os',s:'Each lip of the cervix is rounded and covered by the squamous epithelium of the ectocervix, which ends just inside the os where the mucinous lining of the canal begins',x:-9.25,y:882.75,w:5600,pl:1,sex:0},
@@ -7681,6 +7765,7 @@ const STOPS=[
  {t:'Areolar gland',s:'A gland of Montgomery: sebaceous lobes round a duct that opens on a small rise of the areola. No terminal hair here',x:-122.1,y:423.1,w:3000,pl:1,sex:0},
  {t:'Penis and scrotum',s:'Corpora, urethra, testis',x:-76,y:948,w:112000,pl:1,sex:1},
  {t:'Erectile tissue',s:'Vascular sinuses between trabeculae',x:-101.9,y:950,w:1500,pl:1,sex:1},
+ {t:'Male bladder neck',s:'Smooth muscle surrounds the internal urethral opening just above the prostate',x:-37.45,y:881,w:29000,pl:1,sex:1},
  {t:'Male urethra',s:'Through the prostate, the sphincter and the bulb of the penis',x:-46,y:902,w:62000,pl:1,sex:1},
  {t:'Seminal vesicle',s:'Honeycomb of mucosal folds',x:-23.5,y:881,w:2800,pl:1,sex:1},
  {t:'Brainstem and cord, cut across',s:'Midbrain, pons, medulla and four levels of the cord on one slide',home:1,pl:2},
