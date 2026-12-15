@@ -17,7 +17,6 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 | Whole slide | `0` or Home | Pinch out |
 | Zoom in / out | `+` / `-` | |
 | Coronal, sagittal or transverse slide | `V` steps through them, or the switch in the panel | Menu, then the switch |
-| Classic / Realistic histology | `R`, or the Histology switch | Menu, then Histology |
 | Female / male anatomy | `S`, or the switch in the panel | Menu, then the switch |
 | Auto-play the tour (each stop's name fades in as it arrives) | `P` | Menu, then Auto-play |
 | Jump between a level on the sagittal section and its transverse section | click the level's marker or the section's name; `L` hides or shows them | tap it |
@@ -26,13 +25,14 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 
 The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 224 stops across the three slides; a stop that needs the other section or the other sex switches for you.
 
-**Try the two styles** at Follicular epithelium, Hepatocytes, Glomerulus, Colon or the last stop, The nuclei. Press `R` to keep the field and magnification fixed while changing the rendering. Classic is the original view and the default. The browser remembers your choice when local storage is available.
-
-Realistic adds uneven H&E staining and clumped chromatin across the slide. It also changes the shapes of selected structures, including thyroid follicles, hepatic plates and sinusoids, glomerular capillary loops, renal tubules, colonic goblet cells, alveolar septa, cardiac muscle, pancreatic acini and salivary glands. At the papillary microcarcinoma, look for variation in nuclear grooves and overlap. These are synthetic teaching illustrations. Fine outlines and the name of the structure directly under the pointer can differ between styles.
+**Explore the H&E.** The slide now uses the former Realistic rendering throughout. Zoom in at **Follicular epithelium** to see the irregular outlines of thyroid follicles. At the papillary microcarcinoma, look for variation in nuclear grooves and overlap. The final stop, **The nuclei**, takes you down to clumps of chromatin.
 
 In **Hepatocytes**, follow a plate toward the central vein. Pale sinusoids separate the plates, while adjacent hepatocytes share a nearly continuous pink background. In **Glomerulus**, look beyond the tuft. The nuclear row follows the whole contour of each tubule. Proximal tubules have a thicker, granular border and distal tubules have clearer openings. Toward the medulla the tubules run alongside one another. In **Pancreas**, **Parotid gland** and **Submandibular gland**, compare the position and shape of the basal nuclei in different profiles.
 
-[Compare the same four fields in Classic (top) and Realistic (bottom)](docs/realistic-he.webp). [See how the Realistic renderer changed in the kidney, liver, pancreas and submandibular gland](docs/realistic-profiles.webp). The upper row in this second comparison shows the earlier Realistic version. The comparison images are for this guide only. The slide draws every field from code.
+Look along a **hepatic sinusoid** for slender purple endothelial nuclei that curve with its walls. Red cells in the channel can appear as discs with a lighter centre, oblique ovals or narrow curved profiles. Compare them with the closely packed cells at **Blood**. [See the changes to sinusoids and red cells](docs/sinusoids.webp).
+
+**Earlier versions.** The [archived viewer](https://github.com/drdoubleb/histosapiens/tree/archive/classic) preserves Classic and the original switch. Download its [index.html](https://github.com/drdoubleb/histosapiens/raw/5105f6d90950e1f999fc4246fe69626971c883fb/index.html) and open it locally to compare the two styles. The [original stain comparison](docs/realistic-he.webp) and [later changes to tubules, hepatic plates and acini](docs/realistic-profiles.webp) show the earlier rendering above the newer one.
+
 
 ## What is in it
 
@@ -89,7 +89,7 @@ Not yet built: heart valves in the sagittal section.
 - **Stroma** has no preferred axis. Fibre direction is set on a coarse grid and turns smoothly between its nodes, each node carrying its own wavy fibre texture, so bundles sweep and interweave. A fibroblast or smooth-muscle nucleus lies along the fibre that passes through its own centre. Capsules, fascia and adventitia run parallel to their surface instead, and the muscle of an elastic artery waves with its lamellae.
 - **Colour** is Beer–Lambert absorbance. Tissue functions deposit haematoxylin and eosin (plus red cells, carbon and brown pigment), and the stain amounts are converted to RGB at the end.
 - **The viewer** asks web workers for 256-pixel tiles at power-of-two levels and caches them. All computing happens in the workers, including the label under the pointer and the overview picture, so the page itself never stalls. A tile that is not ready is drawn from the nearest coarser one, with any finer ones already computed on top. A section plane is only built the first time it is needed, and each worker keeps its own copy of it (three workers on a phone, up to twelve on a desktop), so memory, more than the size of the page, is what a phone runs short of first. A part of the body that has an outline of its own (the hand, with its fingers apart) is asked about only by the tiles that reach it. Tour stops that name a structure (a glomerulus, a megakaryocyte) search for its label near a starting point. The code printed on each slide's label is a working QR code for the page's own address, drawn from 29 numbers in the page.
-- **Realistic histology** uses a small table of procedural noise anchored to the section in micrometres. For cortical tubules and the acini of the pancreas, salivary and lacrimal glands, the renderer samples each outline to find its centre, then spaces nuclei by distance along the inner contour. A small cache holds up to 128 of these profiles per worker, shared across planes. Secretory acini use their average nuclear stain once the nuclei are too small to resolve. The two styles share all overview tiles at 16 µm per pixel and coarser. Finer tiles carry the style in their cache key and share one cache budget.
+- **Microscopic detail** uses a small table of procedural noise anchored to the section in micrometres. For cortical tubules and the acini of the pancreas, salivary and lacrimal glands, the renderer samples each outline to find its centre, then spaces nuclei by distance along the inner contour. A small cache holds up to 128 of these profiles per worker, shared across planes. A separate 24 KiB cache keeps the positions and orientations of cells along hepatic sinusoids. Secretory acini use their average nuclear stain once the nuclei are too small to resolve. At 16 µm per pixel and coarser, the renderer skips the fine stain texture and uses simpler outlines for a faster overview.
 - **Tiles are computed ahead of need.** A flight asks first for its destination, then for where it will be a moment later. Zooming by wheel or pinch asks for where the view is heading. At rest, the viewer fills in every coarser level around the view (so zooming out always has something close to show), a rim for panning, and, at a tour stop, the next stop and a coarse cover of the flight to it. Everything planned is kept; only tiles outside the plan are discarded.
 
 ## Repository layout
@@ -129,7 +129,7 @@ Not yet built: heart valves in the sagittal section.
 | `src/06e_foot.js` | Lower leg contours, ankle and subtalar joints, tarsal tunnel, tendon and nerve cross sections, plantar aponeurosis, heel pad and sole. |
 | `src/07_sagittal.js` | The midsagittal body plan. |
 | `src/07b_transverse.js` | The slide of transverse sections. |
-| `src/08_section.js` | Optional high-power stain texture, chromatin and rounded tissue profiles. |
+| `src/08_section.js` | High-power stain texture, chromatin and rounded tissue profiles. |
 | `src/09_api.js` | Sampling, the tile renderer and the engine's interface. |
 | `build.js` | Concatenates `src/` into `viewer.html` and writes `index.html`. Also moves the engine's numeric working variables into a typed array, which makes it about 12% faster, and leaves the engine's comments out of the page, which makes it about 30% smaller. The commented source is in `src/`. |
 | `tools/` | Node scripts for rendering, measuring and checking without a browser. `tools/README.md` lists them. |

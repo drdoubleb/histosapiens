@@ -4,13 +4,20 @@
 const {browser,PAGE}=require('./lib.js');
 (async()=>{const mode=process.argv[2]||'throw',b=await browser(),cx=await b.newContext({viewport:{width:900,height:600}});
   if(mode==='throw')await cx.addInitScript(()=>{window.Worker=function(){throw new Error('workers blocked')}});
-  if(mode==='dead')await cx.addInitScript(()=>{const W=window.Worker;window.Worker=function(){return new W('data:text/javascript,throw new Error("boom")')}});
-  const pg=await cx.newPage(),errs=[];pg.on('pageerror',e=>errs.push(e.message));
+  const crash='data:text/javascript,throw new Error("test-worker-crash")';
+  if(mode==='dead')await cx.addInitScript(url=>{const W=window.Worker;window.Worker=function(){return new W(url)}},crash);
+  const pg=await cx.newPage(),errs=[];let injected=0;
+  pg.on('pageerror',e=>{
+    // Chromium also reports the deliberately thrown worker errors here. Only the test script can account for these.
+    if(mode==='dead'&&e.message==='test-worker-crash'&&e.stack?.includes(crash))injected++;
+    else errs.push(e.message);
+  });
   await pg.goto(PAGE);
-  if(process.env.STYLE==='realistic')await pg.click('#stylesw [data-style="1"]');
   await pg.waitForTimeout(9000);
-  const m0=await pg.evaluate(()=>histo.pending());
-  console.log(mode,'| workers',await pg.evaluate(()=>histo.workers()),'| tiles',await pg.evaluate(()=>histo.tiles()),'| place',await pg.textContent('#crumb'),'| missing',m0);
+  const [m0,workers,tiles]=await pg.evaluate(()=>[histo.pending(),histo.workers(),histo.tiles()]);
+  if(workers!==0||tiles===0)errs.push('main-thread fallback did not draw the slide');
+  if(mode==='dead')console.log('Simulated worker errors reported by the browser',injected);
+  console.log(mode,'| workers',workers,'| tiles',tiles,'| place',await pg.textContent('#crumb'),'| missing',m0);
   await pg.evaluate(()=>document.querySelectorAll('#stops button')[4].click());await pg.waitForTimeout(16000);   // the fifth stop searches for a structure by name
   const m1=await pg.evaluate(()=>histo.pending());
   console.log('after a tour stop | place',await pg.textContent('#crumb'),'| missing',m1);

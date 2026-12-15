@@ -8,7 +8,6 @@ Common settings, as environment variables:
 
 | Variable | Meaning |
 | --- | --- |
-| `STYLE` | `realistic` enables Realistic histology in the working engine, `build.js --check` and the worker fallback test. The reference stays in Classic for comparisons. The default is Classic. |
 | `PLANE` | 0 coronal (default), 1 sagittal, 2 the slide of transverse sections. For tools that do not take the plane as an argument. |
 | `SEX` | 0 female (default), 1 male. |
 | `BUILD` | Directory of the build under test. Default `build/`. `BUILD=build/ref/build` runs any tool on the reference build. |
@@ -32,7 +31,8 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `tiles.js` | Renders random tiles and compares their pixels with single samples at the same points; then samples points twice with another in between. A pixel must not depend on the tile it is drawn in, or on what was sampled before it. |
 | `scan.js [pattern]` | Small tiles over the places in `regions.js` at many pixel sizes, chosen on both sides of the sizes where tissues change detail. Every tile must be whole; every sample must have a colour, an organ and a part name. `--list` shows the groups. |
 | `regions.js` | The places `scan.js` visits. Add a group when you add a tissue: a point on each part and each border. |
-| `profiles.js` | Measures how far lumens and nuclear rows drift from the centres of four crowded kidney profiles in Realistic. Redraws eight fields across both styles, planes and zoom levels to check the profile cache. |
+| `profiles.js` | Measures how far lumens and nuclear rows drift from the centres of four crowded kidney profiles. Redraws eight fields across planes and zoom levels, including both sides of the 16 µm per pixel threshold, to check the profile cache. |
+| `sinusoids.js` | Checks whether elongated nuclei follow the sinusoid wall and red cells stay in the lumen in three liver fields. Checks red cell shape variation, repeatability across zooms, planes and tile boundaries, and blood colour at low power. |
 | `ball.js` | Checks the shoulder and hip landmarks on both sides and in both sexes. Checks the clearance and muscle layers between the scapula and the first two ribs. Measures femoral offset and neck–shaft angle. Traces the layers from head to socket and measures the fluid cleft every two degrees along the bearing surfaces. |
 | `foot.js` | Checks both ankles and heels in both sexes. Measures separation of the shafts, cover over the fibula and the relative height of the malleoli. Follows the layers across the ankle and subtalar joints and checks the curvature of the posterior facet, tendon sheaths, nerve, origin of the plantar aponeurosis, heel pad and plantar skin. |
 | `stops.js` | Where each tour stop lands and how much of its view is empty. A stop marked `<<<` is centred on lumen or mostly empty: some are meant to be (a ventricle, an airway); compare the count with the reference. `FIND FAILED` means a stop's named structure was not found, and is an error. |

@@ -125,15 +125,32 @@ function leuko(dx,dy,r,px,t){ // white cell; returns coverage
   else{const d1=hyp(u-2.4,v),d2=hyp(u+2.4,v);h=2.2*aa(2.2-mn(d1,d2),px);rr=0.75*(0.5+vnoise(gX*1.4,gY*1.4,45));e=0.5}
   oH+=h*c;oE+=e*c;oR+=rr*c*(1-c01(h));return c;
 }
+// Closely packed cells flatten where they touch. Use the two deepest profiles at
+// a contact, and leave a thin pale seam that fades as the cells become unresolved.
+function packedRed(x,y,px){
+  const u=(0.8*x+0.6*y)/6.46,v=(0.8*y-0.6*x)/6.46,lim=4.48+0.88*px;
+  const range=mn(1,lim/6.46-0.175),i1=floor(u+range),j1=floor(v+range);
+  let m=0,first=-1e9,second=-1e9;
+  for(let j=floor(v-range);j<=j1;j++)for(let i=floor(u-range);i<=i1;i++){
+    const h=hi(i,j,41);
+    if((h>>>24)>=233)continue;
+    const dx=(i+0.5+((h&4095)/4096-0.5)*0.65-u)*6.46,dy=(j+0.5+(((h>>>12)&4095)/4096-0.5)*0.65-v)*6.46;
+    if(dx*dx+dy*dy>lim*lim)continue;
+    const z=redFree(dx,dy,px,3.65,hi(i,j,43)),d=redSection.edge;
+    if(d>first){second=first;first=d;m=z}
+    else if(d>second)second=d;
+  }
+  return second>-0.45?m*(1-0.37*sstep(0.66,0,first-second)*det(px,0.4,1.6)):m;
+}
 const BLR=1,BLE=0.06;   // blood at low power: the amounts that give the mean colour of the packed red cells drawn at high power
 function blood(x,y,px){
   gLab='Blood';
-  if(px>5){oR+=BLR;oE+=BLE;return}
-  const d=det(px,1.5,5);let r=rbcM(x,y,px,41,0.88),c=0;
+  if(px>=4){oR+=BLR;oE+=BLE;return}
+  const d=det(px,1.35,4);let r=packedRed(x,y,px),c=0;
   if(px<2.6){voro(x,y,58,0.9,43);const h=h2(vI,vJ,44);if(h<0.2){gLab='Leukocyte';c=leuko(vDx,vDy,vF,px,h/0.2)*det(px,1.5,2.6)}}
   // (a pixel that a red cell covers in part passes the light of both parts: its stain is the one that lets that much through, which is less than
   // the share of the cell's own; without this, blood darkens at the magnifications where most pixels lie across a cell's edge)
-  r=r<0?0:r>1?1:r;oR+=mix(BLR,0.3-Math.log(1-0.7619*r)/0.82,d)*(1-c);oE+=mix(BLE,0.16,d);
+  r=r<0?0:r>1?1:r;oR+=mix(BLR,0.28-Math.log(1-0.71*r)/0.82,d)*(1-c);oE+=mix(BLE,0.16,d);oY+=0.044*r*d*(1-c);
 }
 // bone: dep = mm below the bone surface; ct = cortical thickness mm; red = fraction of haematopoietic marrow
 // Lamellar bone matrix with osteocytes, in osteons round Haversian canals. Two flat tones, each the stain that lets through the mean light of the
@@ -268,7 +285,7 @@ function marrow(x,y,px,red){
         room=mn(room,d-mwOb)}
       if(mwDc<16){if(mwSh)room=mn(room,(-sdf(mwSh,cx/1000,cy/1000)-mwCt)*1000);     // the inner face of the cortex
         else fade=sstep(1.5,8,mwDc)}                                                 // (where the bone's outline is not to hand, the cells fade out towards it)
-      if(t<0.13){const r=mn(3.3,inr-0.2);if(r>2.6&&room>r+0.4){const c=aa(r-sF2,px)*fade;cR=c*(1-0.4*aa(r*0.4-sF2,px))*1.4;cH*=1-c}}          // a red cell
+      if(t<0.13){const r=mn(3.3,inr-0.2);if(r>2.6&&room>r+0.4){cR=1.4*fade*redFree(sDx,sDy,px,r,hi(sI,sJ,49));cH*=1-redSection.mask*fade}}          // a red cell
       else if(t<0.5){const rn=mn(3.1,inr-0.55),rc=rn+1.1;                                              // erythroid: a small, dark, round nucleus in a thin rim of blue cytoplasm
         if(rn>2&&room>rc+0.3){const c=aa(mn(rc-sF2,sB-0.3),px)*fade;cE=mix(cE,0.46,c);cH=mwNuc(mix(cH,0.36,c),fade*nucl(sDx,sDy,rn,rn,1,0,px,2.5,0),fade,px,2.5,rn*rn)}}
       else if(t<0.94){const f=mn(1,(inr-0.55)/4),rc=4*f+1.7;                                           // myeloid: a larger nucleus in pink, granular cytoplasm
