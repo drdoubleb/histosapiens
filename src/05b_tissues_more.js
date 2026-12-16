@@ -99,8 +99,15 @@ function testis(x,y,px,d,o){
   gLab='Seminiferous tubules';
   if(px>90){oE+=TSE;oH+=TSH;return}
   voroB(x,y,205,0.8,332);
-  const b=vB,r=vF||1e-3,ux=vDx/r,uy=vDy/r,inr=cellInr(vI,vJ,205,0.8,332),ov=mx(0,r-inr),k=1.4*ov/inr,rb=b-0.7*ov*ov/inr,wl=det(px,25,90);
-  const gx=-vNx-k*ux,gy=-vNy-k*uy;                 // gradient of rb: lets us read the depth at a cell's centre from the depth at this pixel
+  const b=vB,r=vF||1e-3,ux=vDx/r,uy=vDy/r,inr=cellInr(vI,vJ,205,0.8,332),ov=mx(0,r-inr),k=1.4*ov/inr,wl=det(px,25,90);
+  let rb=b-0.7*ov*ov/inr,gx=-vNx-k*ux,gy=-vNy-k*uy;
+  if(rb>0&&(dep<680||y<o.junction.head[1]*1000+4500)){
+    const room=profileRoom(o,x,y);
+    if(room<rb+42){
+      if(px<9){
+        const w=c01(0.5+(rb-room)/84);
+        gx=mix(gx,profileRoom(o,x+1,y)-room,w);gy=mix(gy,profileRoom(o,x,y+1)-room,w)}
+      rb=sMin(rb,room,42)}}
   const te=mn(64,inr*0.62),g=rb-4;let E,H=0;
   if(rb<4){ // interstitium, with Leydig cells as whole polygonal cells in the gaps where three tubules meet
     gLab='Interstitium';E=0.28;H=0.03;
@@ -126,8 +133,16 @@ function epididymis(x,y,px,d,o){
   gLab='Epididymal duct';
   if(px>90){oE+=EPE;oH+=EPH;return}
   voroB(x,y,330,0.8,341);
-  const b=vB,r=vF||1e-3,th=atan2(vDy,vDx),ux=vDx/r,uy=vDy/r,inr=cellInr(vI,vJ,330,0.8,341),ov=mx(0,r-inr),k=1.4*ov/inr,rb=b-0.7*ov*ov/inr,sd=vI*9+vJ,wl=det(px,25,90);
-  const gx=-vNx-k*ux,gy=-vNy-k*uy;let E,H=0.04;
+  const b=vB,r=vF||1e-3,th=atan2(vDy,vDx),ux=vDx/r,uy=vDy/r,inr=cellInr(vI,vJ,330,0.8,341),ov=mx(0,r-inr),k=1.4*ov/inr,sd=vI*9+vJ,wl=det(px,25,90);
+  let rb=b-0.7*ov*ov/inr,gx=-vNx-k*ux,gy=-vNy-k*uy;
+  if(rb>0){
+    const room=profileRoom(o,x,y);
+    if(room<rb+42){
+      if(px<9){
+        const w=c01(0.5+(rb-room)/84);
+        gx=mix(gx,profileRoom(o,x+1,y)-room,w);gy=mix(gy,profileRoom(o,x,y+1)-room,w)}
+      rb=sMin(rb,room,42)}}
+  let E,H=0.04;
   if(rb<6){gLab='Loose stroma';if(wl>=1){fibro(x,y,px,0.32,0);return}E=0.3}
   else if(rb<17){gLab='Smooth muscle coat';E=0.78;H=0.05+mix(0.082,ringN(th,r,rb,11.5,Math.round(TAU*inr/26),1.3,6,px,1.8,0.3,sd),det(px,1.5,5))}
   else{const te=mn(50,inr*0.42),g=rb-17;
@@ -137,13 +152,16 @@ function epididymis(x,y,px,d,o){
       if(px<8){voro(x,y,6.6,0.9,343);const c=h2(vI,vJ,344),gs=g-(gx*vDx+gy*vDy);   // nuclei by the depth of their own centre: basal cells below, principal cells above
         H=0.06+mix(hF,gs>2.6&&gs<9?(c<0.6?nucl(vDx,vDy,2.2,2.1,1,0,px,1.9,0.3):0):gs>=11&&gs<te-14?(c<0.85?nucl(vDx,vDy,4.3,1.9,ux,uy,px,1.75,0.4):0):0,det(px,2,8))}
       else H=0.06+hF}
-    else{gLab='Spermatozoa in the lumen';E=0.209;H=0.378;   // sperm heads: small dark ovals lying every which way, thinning towards the stereocilia
-      if(px<6){voro2(x,y,5.2,0.9,345);const dn=0.5+0.5*sstep(0,40,g-te)*(0.6+0.8*vnoise(x/38,y/38,346));let h=0;
-        if(h2(vI,vJ,347)<dn){const a=TAU*h2(vI,vJ,348);h=nucl(vDx,vDy,2.3,0.95,cos(a),sin(a),px,2.3,0)}
-        if(vF2<2.6&&h2(wI,wJ,347)<dn){const a=TAU*h2(wI,wJ,348);h=mx(h,nucl(wDx,wDy,2.3,0.95,cos(a),sin(a),px,2.3,0))}
-        H=mix(0.378,0.04+h,det(px,1.5,6))}}}
+    else{gLab='Spermatozoa in the lumen';E=0.209;H=spermHeads(x,y,px,g-te)}}
   oE+=mix(EPE,E,wl);oH+=mix(EPH,H,wl);
 }
+// Small dark ovals lying every which way, thinning towards the stereocilia.
+function spermHeads(x,y,px,depth){
+  if(px<6){voro2(x,y,5.2,0.9,345);const dn=0.5+0.5*sstep(0,40,depth)*(0.6+0.8*vnoise(x/38,y/38,346));let h=0;
+    if(h2(vI,vJ,347)<dn){const a=TAU*h2(vI,vJ,348);h=nucl(vDx,vDy,2.3,0.95,cos(a),sin(a),px,2.3,0)}
+    if(vF2<2.6&&h2(wI,wJ,347)<dn){const a=TAU*h2(wI,wJ,348);h=mx(h,nucl(wDx,wDy,2.3,0.95,cos(a),sin(a),px,2.3,0))}
+    return mix(0.378,0.04+h,det(px,1.5,6))}
+  return 0.378}
 const PRE=0.572,PRH=0.05;   // the prostate from far off: the mean colour of its glands and stroma
 function prostateStroma(x,y,px){
   const t=1.02-0.6*vnoise(x/150,y/150,352)-0.4*vnoise(x/61+7,y/61+3,358);
@@ -230,19 +248,19 @@ function prNuclei(o,i,j,inr,x,y,px){
 function prostate(x,y,px,d,o){
   const dep=-d*1000;
   if(dep<150){gLab='Prostatic capsule';fibroD(x,y,px,0.75,o,dep);return}
-  const X=x/1000-o.cx,Y=y/1000-o.cy,uq=o.cuff?9:hyp(X/2.3,(Y-0.25*X*X)/0.45);   // (in the sagittal section the urethra is drawn along its length, as an organ of its own)
+  const X=x/1000-o.cx,Y=y/1000-o.cy,cuff=o.cuff||o.paired,uq=o.cuff?9:hyp(X/2.3,(Y-0.25*X*X)/0.45);   // (in the sagittal section the urethra is drawn along its length, as an organ of its own)
   if(uq<1){gOrg='Prostatic urethra';gLab='Lumen';return}
   if(uq<1.22){gOrg='Prostatic urethra';gLab='Urothelium';oE+=0.42;oH+=0.06;cellsN(x,y,px,9.5,0.85,2.5,1.75,0.4,356);return}
   gLab='Fibromuscular stroma';
   // No glands in the cuff. Keep the stroma's own colour as the glands around it fade from view.
-  if(o.cuff&&o.cuff(x/1000,y/1000,0)){prostateStroma(x,y,px);return}
+  if(cuff&&cuff(x/1000,y/1000,0)){prostateStroma(x,y,px);return}
   if(px>120){oE+=PRE;oH+=PRH;return}
   voro(x,y,430,0.85,351);
   const r=vF,dx=vDx,dy=vDy,th=atan2(dy,dx),gi=vI,gj=vJ,inr=cellInr(gi,gj,430,0.85,351),wl=detL(px,30,120);
   const R=prRadius(gi,gj,inr,th),g=R-r;
   // Test the whole acinus at its centre. Even at the tip of a fold R is less than inr.
-  if(g<0||uq<1.6||o.cuff&&o.cuff((x-dx)/1000,(y-dy)/1000,inr/1000)){const e0=oE,h0=oH,t=prostateStroma(x,y,px);
-    if(px<5&&g<0&&g>-80&&oH>h0&&uq>=1.6&&(!o.cuff||!o.cuff((x-dx)/1000,(y-dy)/1000,inr/1000)))
+  if(g<0||uq<1.6||cuff&&cuff((x-dx)/1000,(y-dy)/1000,inr/1000)){const e0=oE,h0=oH,t=prostateStroma(x,y,px);
+    if(px<5&&g<0&&g>-80&&oH>h0&&uq>=1.6&&(!cuff||!cuff((x-dx)/1000,(y-dy)/1000,inr/1000)))
       prRim(x,y,px,gi,gj,inr,dx,dy,h0,t);
     if(wl<1&&uq>=1.6){oE=e0+mix(PRE,oE-e0,wl);oH=h0+mix(PRH,oH-h0,wl)}return}   // the stroma comes into view at the same rate as the glands in it
   let E,H=0;

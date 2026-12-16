@@ -4,12 +4,12 @@ function SP(pts,band,arc,h){return mkShape(crSpline(pts,true,1.2),band,h,arc)}
 function EL(cx,cy,rx,ry,rot,band,arc){return mkShape(ellP(cx,cy,rx,ry,rot),band,0,arc)}
 function ST(pts,R,band,arc,fine){return mkShape(strokeP(pts,R,0,fine),band,0,arc)}
 // Redraw a stretch of a stroke's outline (ST, without `fine`), leaving the rest of it, and the grid it is measured on, exactly as they were: each
-// point of either side moves sideways by f(y, side) mm (side -1: the side of lesser x; +1: the other), which must be 0 beyond the stretch and come
+// point of either side moves sideways by f(y, side, x) mm (side -1: the side of lesser x; +1: the other), which must be 0 beyond the stretch and come
 // to it smoothly. Distance along the outline is counted as it was outside each redrawn stretch, and in proportion within it (fm: from the new
 // count to the old), so the wall's pattern elsewhere stays exactly where it was and runs on through the stretch without a step.
 function reshape(o,f){const sh=o.sh,P=sh.poly.slice(),n=P.length/2,nc=(n-22)/2,mv=[[n,-1],[n,-1]];   // (a stroke's outline: one side, eleven points of the end cap, the other side, eleven of the start cap)
   let ya=1e9,yb=-1e9;
-  for(let i=0;i<n;i++){const sd=i<nc?-1:i>=nc+11&&i<2*nc+11?1:0;if(!sd)continue;const dx=f(P[i*2+1],sd);if(dx){P[i*2]+=dx;const m=mv[sd<0?0:1];if(i<m[0])m[0]=i;if(i>m[1])m[1]=i}}
+  for(let i=0;i<n;i++){const sd=i<nc?-1:i>=nc+11&&i<2*nc+11?1:0;if(!sd)continue;const dx=f(P[i*2+1],sd,P[i*2]);if(dx){P[i*2]+=dx;const m=mv[sd<0?0:1];if(i<m[0])m[0]=i;if(i>m[1])m[1]=i}}
   const N=mkShape(P,sh.band,sh.h,false,[sh.x0,sh.y0]),cn=new Float64Array(n+1),co=sh.cum,K=[0,0];
   for(let i=0;i<n;i++){const j=(i+1)%n;cn[i+1]=cn[i]+hyp(P[j*2]-P[i*2],P[j*2+1]-P[i*2+1])}
   for(const [a,b] of mv)if(b>=0){K.push(cn[a-1],co[a-1],cn[b+1],co[b+1]);for(let i=a-1;i<=b+1;i++){const y=P[i*2+1];if(y<ya)ya=y;if(y>yb)yb=y}}
@@ -315,10 +315,11 @@ function buildCoronal(){
   tubeOrg('Uterus',fundus,'gi',{muc:mucEndo,tm:3600,tsm:0,tmp:10500,tad:300,cut:30,mH:0.2,mE:0.23,lace:'Myometrium',sex:0});
   both(s=>tubeOrg('Fallopian tube',adnexa[s],'gi',{fn:tubalAmpulla,muc:mucTubal,wf:tubalMuscle,tm:260,tsm:0,tmp:650,tad:200,vil:1050,cov:mfCovT,cut:25,mH:0.14,mE:0.32,axial:true,sex:0}));
   add('Ovary',rightOvary,0,ovary,{cx:-40,cy:846,sg:-1,sex:0});add('Ovary',leftOvary,0,ovary,{cx:42,cy:844,sg:1,sex:0});
-  add('Prostate',EL(0,906.5,17,10.5,0,2),0,prostate,{cx:0,cy:906.5,sex:1});
+  const prostateShape=EL(0,906.5,17,10.5,0,2);
+  const paired=spermaticTract(false,prostateShape);
+  add('Prostate',prostateShape,0,prostate,{cx:0,cy:906.5,sex:1,
+    paired:(X,Y,r)=>Y<906.9+r&&abs(X)<15+r&&sdf(paired,abs(X),Y)<0.46+0.52*sstep(900.66,898.84,Y)+r});
   S.scrot=mkShape(crSpline(mirrorHalf([[0,920],[9,921.5],[19,935],[24,956],[21,976],[11,986.5],[0,988.5]]),true,1),6,0.5,true);
-  both(s=>add('Testis',EL(s*11.5,958,9.3,15.5,s*-0.1,2),0,testis,{sex:1,app:1}));
-  both(s=>add('Epididymis',EL(s*12,938.5,5.6,3.2,0,2),0,epididymis,{sex:1,app:1}));
   const maleOnly=l=>(l[0]===-16&&l[1]===830)||(l[0]===16&&l[1]===834)||(l[0]===-57&&l[1]===836)||(l[0]===-44&&l[1]===862);
   for(const l of loops){const p={muc:mucSmall,tm:300,vil:680,fA:1700,fP:6500,cut:30,mH:0.175,mE:0.41};if(maleOnly(l))p.sex=1;tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],l[4],3.5,true),'gi',p)}
   const colon={muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:2400,fP:14000,cut:26,mH:0.155,mE:0.33,axial:true};

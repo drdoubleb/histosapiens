@@ -495,6 +495,14 @@ function buildSagittal(){
   const rcM=[[4,806],[9,826],[10,848],[5,868],[1.5,881],[-3.5,889],[-14,897],[-19.5,903.5],[-21.5,910],[-19.5,915.5],[-13.5,921.5],[-6,932],[-0.5,940.5],[2.5,946.5]];
   const rcMo=NEW(tubeOrg('Rectum',ST(rcM,[7,8.2,9.4,10.8,12,13.5,15,15.4,14.6,12,9,4.8,2.7,2.2,2,2,2],5,true),'gi',
     Object.assign({arcs:[{l0:0,r:rRect},{l0:115,r:rAnal}],cv:mkCurve(crSpline(rcM,false,1),22,0.5),sex:1,seed:rcF.seed},rcO)));
+  // At this bend the stroke's radius approaches the radius of curvature.
+  // Its inside edge doubled back twice beside the seminal vesicle. Carry the
+  // upper tangent into a single gradual turn so the crypts and the outer
+  // muscle can follow it. Keep the wall coordinates elsewhere unchanged.
+  reshape(rcMo,(Y,side,X)=>{
+    if(side>0||Y<=873.25||Y>=883.87)return 0;
+    const t=mx(0,Y-878.9);
+    return -11.97-0.146*(Y-873.25)-0.065*t*t-X});
   // Around the anal canal the external sphincter; behind the anorectal junction the puborectalis sling, cut across; and from there the levator plate, on
   // which the rectum rests, running back to the coccyx.
   const xm=(x,y,px)=>{muscleX(x,y,px)},lev=(x,y,px)=>{muscle(x,y,px,0.98,0.17)};
@@ -612,8 +620,7 @@ function buildSagittal(){
   uroLips(blMo,urM,[[-36.8,879.6],[-34.5,878.8]]);
   add('Pubic symphysis',EL(-71,885,6,12.5,0.2,2),0,(x,y,px,d)=>{const s=x*0.2+y*0.98,n=x*0.98-y*0.2;
     if(-d<0.5){gLab='Hyaline cartilage';cartilage(x,y,px,300);return}annulus(s,n,px);gLab='Fibrocartilaginous disc'});
-  add('Testis',EL(-53,950,9.5,15,0.15,2),0,testis,{sex:1,app:3});
-  add('Epididymis',EL(-40.8,949,2.8,9,0.08,2),0,epididymis,{sex:1,app:3});
+  spermaticTract(true);
 
   // ---- cavities ----
   const fatFill=(x,y,px)=>{fatLob(x,y,px)};
