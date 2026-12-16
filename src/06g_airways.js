@@ -138,7 +138,7 @@ function bronchialTree(right,tr){
         inside[k]=i<0?names.push(label)-1:i}}}
   const pockets=airwayAlveoli(edges,step,cols,y0);
   return NEW(add(right?'Right lung':'Left lung',right?mirS(sh):sh,2.56,bronchialWall,
-    {right,sign,start,first,idx,inside,names,pockets,cols,step,baseY:y0,edges,tr}))}
+    {right,sign,start,first,idx,inside,names,pockets,cols,step,baseY:y0,edges,tr,gland:{x:NaN,y:NaN,depth:0,arc:0}}))}
 
 // Place the alveoli in slide coordinates, so they keep their shape around
 // a tight bend or at a fork. Leave the ridge between two daughters intact.
@@ -224,9 +224,15 @@ function bronchialWall(x,y,px,d,o){
     if(px>=12){
       if(px<40&&dc>34&&g>mus+28&&g<end-32&&glandF(x,y)>thr){gLab='Seromucous glands';oE+=GLE;oH+=GLH;return}}
     else if(glandCell(x,y,thr)){
-      const A=o.sign*gaX/1000,B=gaY/1000;
-      const z=branchEdge(o,A,B,floor((B-o.baseY)/o.step)*o.cols+floor(A/o.step))*1000;
-      if(z>mus+35&&z<end-35&&bronchialPlate(brS*1000,z,P,w,k,r)>35){glandDraw(x,y,px);return}}
+      const A=o.sign*gaX/1000,B=gaY/1000,c=o.gland;
+      // Adjacent samples often belong to the same acinus. Reuse its projection
+      // on this airway, but keep the wall thickness and plate test local.
+      if(A!==c.x||B!==c.y){
+        c.x=A;c.y=B;
+        c.depth=branchEdge(o,A,B,floor((B-o.baseY)/o.step)*o.cols+floor(A/o.step))*1000;
+        c.arc=brS*1000}
+      const z=c.depth;
+      if(z>mus+35&&z<end-35&&bronchialPlate(c.arc,z,P,w,k,r)>35){glandDraw(x,y,px);return}}
     gLab='Submucosa';fibro(x,y,px,0.49,162);return}
   if(g<tm){
     if(px>=14){gLab=g<0?'Lumen':'Mucosa';if(g>=0){oE+=0.46;oH+=0.09+0.1*k*sstep(3,0.78,r)}return}
