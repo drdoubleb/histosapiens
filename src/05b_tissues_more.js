@@ -179,19 +179,19 @@ function prFits(i,j,inr,X,Y,nx,ny,a,b,inside){
 // A spindle in the stroma can cross the basement membrane even if its centre is
 // outside. Retain the ordinary fibres, and check the nuclei contributing stain
 // here against the gland, using the same two lattices as fibro and smusF.
-function prSpindle(x,y,px,dx,dy,i,j,inr,X,Y,mus){
+function prSpindle(x,y,px,dx,dy,i,j,inr,X,Y,mus,duct){
   fibDir(x-dx,y-dy);
   const a=mus?7.5:6.5,b=mus?1.4:1.25,h=nucl(dx,dy,a,b,fbC,fbS,px,mus?1.75:1.9,mus?0.3:0.15);
-  return h&&prFits(i,j,inr,X-dx,Y-dy,fbC,fbS,a,b,false)?h:0}
-function prRim(x,y,px,i,j,inr,X,Y,h0,t){
+  return h&&(duct?ductDistance(duct,(X-dx)/1000,(Y-dy)/1000)>0.032:prFits(i,j,inr,X-dx,Y-dy,fbC,fbS,a,b,false))?h:0}
+function prRim(x,y,px,i,j,inr,X,Y,h0,t,duct){
   const w=sstep(0.44,0.56,t),f=det(px,2,5);
   if(oH-h0<=(1-f)*mix(FIBH,0.05,w)+1e-8)return;
   let c=0,m=0;
   if(w<1){voro(x,y,36,0.9,909);
-    if(vF<8.5&&h2(vI,vJ,910)<0.45)c=prSpindle(x,y,px,vDx,vDy,i,j,inr,X,Y,false)}
+    if(vF<8.5&&h2(vI,vJ,910)<0.45)c=prSpindle(x,y,px,vDx,vDy,i,j,inr,X,Y,false,duct)}
   if(w>0){voro2(x,y,19,0.9,52);
-    if(vF<9&&h2(vI,vJ,53)<0.5)m=prSpindle(x,y,px,vDx,vDy,i,j,inr,X,Y,true);
-    if(vF2<9&&h2(wI,wJ,53)<0.5)m=mx(m,prSpindle(x,y,px,wDx,wDy,i,j,inr,X,Y,true))}
+    if(vF<9&&h2(vI,vJ,53)<0.5)m=prSpindle(x,y,px,vDx,vDy,i,j,inr,X,Y,true,duct);
+    if(vF2<9&&h2(wI,wJ,53)<0.5)m=mx(m,prSpindle(x,y,px,wDx,wDy,i,j,inr,X,Y,true,duct))}
   oH=h0+mix(mix(FIBH,c,f),mix(0.05,m,f),w)}
 // The wall is folded. A count based on its radius at the sample changed in the
 // middle of a nucleus. Space both rows once along their own closed curves, in µm.
@@ -248,6 +248,7 @@ function prNuclei(o,i,j,inr,x,y,px){
 function prostate(x,y,px,d,o){
   const dep=-d*1000;
   if(dep<150){gLab='Prostatic capsule';fibroD(x,y,px,0.75,o,dep);return}
+  if(prostaticDuct(x,y,px,o))return;
   const X=x/1000-o.cx,Y=y/1000-o.cy,cuff=o.cuff||o.paired,uq=o.cuff?9:hyp(X/2.3,(Y-0.25*X*X)/0.45);   // (in the sagittal section the urethra is drawn along its length, as an organ of its own)
   if(uq<1){gOrg='Prostatic urethra';gLab='Lumen';return}
   if(uq<1.22){gOrg='Prostatic urethra';gLab='Urothelium';oE+=0.42;oH+=0.06;cellsN(x,y,px,9.5,0.85,2.5,1.75,0.4,356);return}
@@ -256,11 +257,16 @@ function prostate(x,y,px,d,o){
   if(cuff&&cuff(x/1000,y/1000,0)){prostateStroma(x,y,px);return}
   if(px>120){oE+=PRE;oH+=PRH;return}
   voro(x,y,430,0.85,351);
-  const r=vF,dx=vDx,dy=vDy,th=atan2(dy,dx),gi=vI,gj=vJ,inr=cellInr(gi,gj,430,0.85,351),wl=detL(px,30,120);
+  const wl=detL(px,30,120);
+  if(o.ducts.excluded[prCell(vI,vJ)]){
+    const e=oE,h=oH;prostateStroma(x,y,px);
+    if(wl<1&&uq>=1.6){oE=e+mix(PRE,oE-e,wl);oH=h+mix(PRH,oH-h,wl)}return}
+  const r=vF,dx=vDx,dy=vDy,th=atan2(dy,dx),gi=vI,gj=vJ,inr=cellInr(gi,gj,430,0.85,351);
   const R=prRadius(gi,gj,inr,th),g=R-r;
   // Test the whole acinus at its centre. Even at the tip of a fold R is less than inr.
-  if(g<0||uq<1.6||cuff&&cuff((x-dx)/1000,(y-dy)/1000,inr/1000)){const e0=oE,h0=oH,t=prostateStroma(x,y,px);
-    if(px<5&&g<0&&g>-80&&oH>h0&&uq>=1.6&&(!cuff||!cuff((x-dx)/1000,(y-dy)/1000,inr/1000)))
+  const excluded=uq<1.6||cuff&&cuff((x-dx)/1000,(y-dy)/1000,inr/1000);
+  if(g<0||excluded){const e0=oE,h0=oH,t=prostateStroma(x,y,px);
+    if(px<5&&g<0&&g>-80&&oH>h0&&!excluded)
       prRim(x,y,px,gi,gj,inr,dx,dy,h0,t);
     if(wl<1&&uq>=1.6){oE=e0+mix(PRE,oE-e0,wl);oH=h0+mix(PRH,oH-h0,wl)}return}   // the stroma comes into view at the same rate as the glands in it
   let E,H=0;

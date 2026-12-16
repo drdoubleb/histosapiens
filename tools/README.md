@@ -43,6 +43,7 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `bronchi.js` | Traces each airway from its parent in both coronal anatomies. Checks the lobes, nearby vessels and nodes, wall layers, alveolar openings and tour labels. |
 | `spermatic.js` | Checks the anterior rectal wall beside the seminal vesicle. Traces the efferent ductules, vasa and paired ejaculatory ducts and checks the linings, muscle layers, openings and tour stops. |
 | `ejaculatory.js` | Traces the distal vas deferens and the duct of the seminal vesicle to their common outlet on the seminal colliculus. Checks the muscle coats, linings and both tour stops. |
+| `prostatic.js` | Traces each of the seven gland ducts, their tributaries and the acini they drain in the two male sections. Checks their openings, neighbours and tour labels. |
 | `prostate.js` | Measures the nuclei in high-power views of folded prostatic glands in both planes. Checks for fragments, clumps and loss of either row of nuclei. |
 | `tubal.js` | Traces both tubal lumina from the uterine cavity to the peritoneal space. Checks the muscle layers, folded fringe, ciliated and secretory cells and a single attachment to each ovary. |
 | `foot.js` | Checks both ankles and heels in both sexes. Measures separation of the shafts, cover over the fibula and the relative height of the malleoli. Follows the layers across the ankle and subtalar joints and checks the curvature of the posterior facet, tendon sheaths, nerve, origin of the plantar aponeurosis, heel pad and plantar skin. |

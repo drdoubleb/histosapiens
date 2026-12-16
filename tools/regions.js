@@ -242,4 +242,11 @@ module.exports=[
       [-65.054,614.977,'anterior and posterior sectors'],[-16.152,607.659,'medial branch'],
       [-8.696,593.865,'lateral fork'],[-98.045,632.143,'segmental branch'],[-115.907,664.231,'septal duct'],
       [-109.44,669.25,'interlobular duct'],[-109.34,669.37,'venule'],[-109.31,669.312,'arteriole']])},
+  {name:'prostatic ducts',about:'separate gland openings, ducts, branches and acinar necks',tiles:1,
+    px:[0.14,0.25,0.5,1,1.5,4,4.99,5,8,16,19.99,20,30,64,120,128,251],
+    points:[[0,1,1.46,906.68,'medial opening'],[0,1,2.18,907.53,'lateral opening'],[0,1,-1.67,906.95,'other sinus'],
+      [0,1,-2.18,907.53,'other lateral opening'],[0,1,4.144,905.099,'first fork'],[0,1,7.45,905.574,'branch'],
+      [0,1,10.25,904.486,'acinar fold'],[0,1,-4.96,912.97,'acinar neck'],[0,1,11.5,907.917,'long straight branch'],
+      [1,1,-38.66,890.84,'superior ostium'],[1,1,-41.87,896.86,'middle ostium'],[1,1,-43.68,899.82,'inferior ostium'],
+      [1,1,-38.59,896.743,'sagittal fork'],[1,1,-38.187,901.61,'sagittal acinar neck']]},
 ];
