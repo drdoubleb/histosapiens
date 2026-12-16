@@ -617,14 +617,90 @@ const CXN=['','Layer I · molecular','Layer II · external granular','Layer III 
 function cxReg(o,X,Y){const ax=abs(X);cxM=o.fiss?sstep(38,31,Y)*sstep(3,8,ax)*sstep(36,28,ax):0;cxV=o.calc?sstep(4.4,2.4,sdf(o.calc,X,Y)):0}
 // Is this point within reach of the neuron that its cell of the grey-matter lattice may hold? If so (ncX,ncY) is that neuron's centre. A boundary inside
 // grey matter is then decided at the centre for every pixel of the neuron, which keeps the neuron whole on one side of it.
-function nearCell(x,y){voro(x,y,46,0.9,113);if(h2(vI,vJ,114)<0.62&&vF<13){ncX=x-vDx;ncY=y-vDy;return true}return false}
+function nearCell(x,y,occ=0.62){voro(x,y,46,0.9,113);if(h2(vI,vJ,114)<occ&&vF<13){ncX=x-vDx;ncY=y-vDy;return true}return false}
 // Small crowded cells in the granular layers II and IV, pyramids growing larger from III to V, spindle cells in VI; motor cortex has almost no IV and
 // giant cells in V; visual cortex has a wide IV. Sets how many lattice cells hold a neuron and how large the neurons are at a depth (um), and returns the layer.
 function cxLay(dp){const b4=1430-200*cxM+320*cxV,ly=dp<230?1:dp<480?2:dp<1150?3:dp<b4?4:dp<2020+180*cxV?5:6;
   if(ly===2){cxOc=0.9;cxS0=3.9;cxS1=1.5}else if(ly===3){cxOc=0.6;cxS0=5.8;cxS1=3.6}else if(ly===4){cxOc=0.92;cxS0=3.8;cxS1=1.4}
-  else if(ly===5){cxOc=0.5;cxS0=8.3+1.2*cxM;cxS1=4.6+4.4*cxM}else if(ly===6){cxOc=0.66;cxS0=5;cxS1=3}else cxOc=0;
+  else if(ly===5){cxOc=0.5;cxS0=8.3+0.6*cxM;cxS1=4.6+1.2*cxM}else if(ly===6){cxOc=0.66;cxS0=5;cxS1=3}else cxOc=0;
   if(cxV>0&&dp>1385&&dp<1470)cxOc=mix(cxOc,0.15,cxV);   // few cell bodies in the stripe of Gennari
   return ly}
+// The layer and local direction to the pia belong to the centre of a soma.
+// Keep the last few lattice sites so tracing a dendrite needs no more
+// distances to the folded surface. The organ in the key distinguishes planes.
+const cxSites=Array.from({length:128},()=>({}));
+function cxSite(i,j){
+  const a=cxSites[(i+19*j)&127];
+  if(a.o===cxO&&a.i===i&&a.j===j)return a;
+  a.i=i;a.j=j;a.o=cxO;a.reach=0;
+  const h=hi(i,j,113),X=(i+0.5+((h&65535)/65536-0.5)*0.9)*0.046,Y=(j+0.5+((h>>>16)/65536-0.5)*0.9)*0.046;
+  cxReg(cxO,X,Y);
+  const ly=cxLay(1000*cerDepth(X,Y,cxO));
+  if(h2(i,j,114)>=cxOc)return a;
+  const room=cellInr(i,j,46,0.9,113)-0.6;
+  if(room<4.3)return a;
+  const z=h2(i,j,115),b=h2(i,j,123),t=h2(i,j,124),f=h2(i,j,125);
+  // Only occasional large pyramids in motor V are Betz cells. A section
+  // through a pyramid can miss its apex and leave a rounder profile.
+  a.betz=ly===5&&cxM>0.55&&z>0.84&&room>17;
+  a.pyr=a.betz||((ly===3||ly===5)&&b>0.21);
+  a.spindle=ly===6&&b>0.28;
+  a.r=mn(room*(a.pyr?0.77:0.86),a.betz?16+4*t:cxS0+cxS1*z);
+  a.base=mn(room,a.r*(a.pyr?1.72:a.spindle?1.54:1.14));a.reach=a.base;
+  let theta=b*TAU;
+  if(a.pyr||a.spindle){
+    const x=cerDepth(X-0.02,Y,cxO)-cerDepth(X+0.02,Y,cxO),y=cerDepth(X,Y-0.02,cxO)-cerDepth(X,Y+0.02,cxO);
+    theta=atan2(y,x)+(t-0.5)*(a.pyr?0.75:1.8)}
+  a.x=cos(theta);a.y=sin(theta);a.lean=f-0.5;a.tint=h2(i,j,126);
+  if(a.pyr){
+    // A neighbour close to the base need not shorten the apical dendrite.
+    // Trace both edges of its path up to the next cell's territory.
+    const slot=(113&15)*80,l=0.38*a.lean,dx=a.x-l*a.y,dy=a.y+l*a.x,w=0.23*a.r;
+    unitSides(slot,i,j,46,0.9,113);
+    const len=mn(contourRay(slot,dx,dy,-w*a.y,w*a.x),contourRay(slot,dx,dy,w*a.y,-w*a.x));
+    a.reach=mx(a.reach,mn(len-0.6,a.r*(1.6+1.15*f)))}
+  a.width=(a.spindle?0.51:a.pyr?0.61:0.68)+0.31*h2(i,j,127);
+  a.n=mn(a.betz?6.3:5.1,a.r*(ly===2||ly===4?0.63:a.spindle?0.44:0.44+0.1*t));
+  a.cut=h2(i,j,128);
+  return a}
+// A smooth union rounds the origins of the few proximal processes in the cut.
+function cxJoin(a,b){const h=mx(0,0.25-abs(a-b));return mx(a,b)+h*h}
+let cxE=0,cxH=0;
+function cxSoma(a,px,E){
+  const r=a.r,u=(vDy*a.x-vDx*a.y)/r,v=(vDx*a.x+vDy*a.y)/r,
+    j=a.lean,k=a.tint,grain=det(px,0.5,2.5),b=a.cut,
+    margin=((v>0?a.reach:a.base)-vF)/r;
+  if(margin<=0)return;
+  let d;
+  if(a.pyr){
+    const w=mx(0.38,1-(0.21+0.31*j)*v),tip=u-0.38*j*v;
+    d=1-hyp((u-0.26*j*v*v)/(a.width*w),v*(v<0?1.12+0.3*b:0.92+0.19*k));
+    // A taper towards the pia and two unequal basal roots. Fade them
+    // before the nearest neighbour, even in a crowded field.
+    if(v>0)d=cxJoin(d,mn(0.29-0.079*v,margin*0.38)-abs(tip+0.055*sin(4*v+k*6)));
+    if(v<0){
+      const x=abs(u),l=u<0?0.19+0.91*k:0.67-0.94*j;
+      const base=u<0?0.32-b*0.19:0.125+0.17*b;
+      d=cxJoin(d,mn(base-0.2*x,margin*0.33)-abs(v+l*x))}}
+  else d=1-hyp((u-0.29*j*v*v)/a.width,v*(a.spindle?0.73:1.06));
+  const edge=r*d+mn(1,margin*3)*grain*(1.15*speck(gX*0.17,gY*0.17)+0.42*speck(gX*0.41,gY*0.41));
+  const c=aa(edge,px+0.68)*sstep(0,0.24,margin);
+  if(c<=0)return;
+  gLab=a.betz?'Betz cell':a.pyr?'Pyramidal neuron':'Neuron';
+  const body=sstep(2.22,0.45,vF/r),nissl=grain?speck(gX*0.54,gY*0.54)+0.53*speck(gY*1.2,gX*1.2):0;
+  let e=0.52+0.11*body,h=(0.19+0.18*k+grain*(0.17*nissl+0.42*sstep(0.26,0.81,nissl)))*body+0.065*(1-body);
+  // Vesicular nucleus with an eccentric nucleolus. The plane can graze
+  // the nucleus and miss the nucleolus, especially in the smaller profiles.
+  const n=a.n,x=r*u-0.45*n*j,y=r*v+(a.pyr?0.3*b:0.13)*n,q=hyp(x,y*(1.11-0.22*k)),m=aa(n-q,px+0.25);
+  if(m>0){
+    const dot=b<(a.pyr?0.24:0.62)&&!a.betz?0:aa(n*(0.16+0.11*b)-hyp(x+0.63*n*j,y+0.63*n*(k-0.5)),px);
+    e=mix(e,0.29,m);
+    h=mix(h,0.15+0.38*sstep(4.6,2.5,n)+0.3*sstep(0.75,1,q/n)+0.14*nissl+1.8*dot,m)}
+  cxE=mix(E,e,c);cxH=h*c}
+function cxClear(x,y,r){
+  voro(x,y,46,0.9,113);
+  const a=cxSite(vI,vJ);
+  return !a.reach||vF>a.reach+r||vF>a.base+r&&vDx*a.x+vDy*a.y<0.7*vF}
 // Grey matter from far off: its ground of neuropil, glia and capillaries (GME, GMH), and what the bodies of its neurons add, in proportion to how
 // many there are and how large (GNE, GNH for each unit of gmLoad). cxKp: the share of the lattice's neurons a caller keeps, where it leaves some out.
 const GME=0.340,GMH=0.012,GNE=2.9e-4,GNH=6.3e-4;
@@ -637,15 +713,22 @@ function cortexG(x,y,px,dp){ // dp = um below the pia
   let E=0.34,H=0,occ=0.62,s0=5,s1=4.5,big=dp>900&&dp<2000?1.3:1,gen=0;
   if(cxL){cxReg(cxO,x/1000,y/1000);const ly=cxLay(dp);gLab=CXN[ly];big=1;occ=cxOc;s0=cxS0;s1=cxS1;
     if(cxV>0){gen=sstep(1350,1385,dp)*(1-sstep(1470,1505,dp))*cxV;E=mix(E,0.52,gen);if(gen>0.5)gLab='Stripe of Gennari'}}   // visual cortex: a band of myelinated fibres within layer IV
-  const L=dp>(cxL?200:230)?gmLoad(occ,s0,s1,big)*cxKp:0,eF=mix(GME,0.52,gen)+GNE*L,hF=GMH+GNH*L;   // the layer from far off: paler or darker only as its cells make it
+  // Far stain per unit of neuronal area. Open cortical nuclei transmit
+  // more light than the compact ones in the granular layers.
+  const L=dp>(cxL?200:230)?gmLoad(occ,s0,s1,big)*cxKp:0,
+    eF=mix(GME,0.52,gen)+(cxL?1.2e-4:GNE)*L,hF=GMH+(cxL?(s0<5?3.9e-4:2.4e-4):GNH)*L;
   if(px<14){const w=det(px,3,14);E*=1+0.16*(vnoise(x/2.6,y/2.6,119)-0.5)*det(px,0.6,3);let hn=0;
     if(dp>(cxL?200:230)&&!cxNo){voro(x,y,46,0.9,113);const h=h2(vI,vJ,114);
-      if(cxL){const cX=(x-vDx)/1000,cY=(y-vDy)/1000;cxReg(cxO,cX,cY);cxLay(cerDepth(cX,cY,cxO)*1000);occ=cxOc;s0=cxS0;s1=cxS1}   // a neuron takes its layer and its kind of cortex from its own centre, so none is cut at a boundary
-      if(h<occ){const sz=(s0+s1*h2(vI,vJ,115))*big,th=atan2(vDy,vDx),rp=vF*(1+0.22*cos(3*th+h*20)),nm=sz>13?6.4:4.4;
+      if(cxL){const a=cxSite(vI,vJ);
+        if(vF<a.reach){cxE=E;cxH=0;cxSoma(a,px,E);E=cxE;hn=cxH}}
+      else if(h<occ){const sz=(s0+s1*h2(vI,vJ,115))*big,th=atan2(vDy,vDx),rp=vF*(1+0.22*cos(3*th+h*20)),nm=sz>13?6.4:4.4;
         const c=aa(sz-rp,px);if(c>0){gLab=sz>13?'Betz cell':sz>9?'Pyramidal neuron':'Neuron';E=mix(E,0.6,c);hn=0.3*c+nucl(vDx,vDy,mn(nm,sz*0.55),mn(nm-0.2,sz*0.52),1,0,px,1.25,1)}}}
     voro(x,y,24,0.9,116);const g=h2(vI,vJ,120);
-    if(g<0.3){const rr=2.2+0.7*g*3;hn=mx(hn,nucl(vDx,vDy,rr,rr*0.92,1,0,px,2,0.15))}
-    if(px<6){voro(x,y,130,0.9,121);if(h2(vI,vJ,122)<0.4&&vF<5){gLab='Capillary';if(vF>3.4){E=0.5;hn=0.4}else{E=0.05;if(h2(vI,vJ,143)<0.5)oR+=1.2*redFree(vDx,vDy,px,2.9,hi(vI,vJ,144))}}}
+    if(g<0.3){const rr=2.2+0.7*g*3,dx=vDx,dy=vDy;
+      if(!cxL||vF<rr+px*0.5&&cxClear(x-dx,y-dy,rr))hn=mx(hn,nucl(dx,dy,rr,rr*0.92,1,0,px,2,0.15))}
+    if(px<6){voro(x,y,130,0.9,121);if(h2(vI,vJ,122)<0.4&&vF<5){
+      const dx=vDx,dy=vDy,f=vF,i=vI,j=vJ;
+      if(!cxL||cxClear(x-dx,y-dy,5)){gLab='Capillary';if(f>3.4){E=0.5;hn=0.4}else{E=0.05;if(h2(i,j,143)<0.5)oR+=1.2*redFree(dx,dy,px,2.9,hi(i,j,144))}}}}
     E=mix(eF,E,w);H=hF*(1-w)*(1-w)+hn*w;   // (the even tint comes in late: nuclei half faded still take most of the light they did)
   }else{E=eF;H=hF}
   oE+=E;oH+=H;
@@ -676,7 +759,7 @@ function cerebrum(x,y,px,d,o){
   if(dc<2.3){cxL=1;cxO=o;cortexG(x,y,px,dc*1000);cxL=0;return}
   if(dc>3.4){whiteM(x,y,px);return}
   // The cortex gives way to the white matter along an uneven line, softened over a third of a millimetre; a neuron there takes its place from its own centre.
-  let qx=x,qy=y,dq=dc;if(px<14&&nearCell(x,y)){qx=ncX;qy=ncY;dq=cerDepth(qx/1000,qy/1000,o);if(dq<0)dq=dc}
+  let qx=x,qy=y,dq=dc;if(px<14&&nearCell(x,y,0.66)){qx=ncX;qy=ncY;dq=cerDepth(qx/1000,qy/1000,o);if(dq<0)dq=dc}
   const T=2.8+0.3*(vnoise(qx/420,qy/420,117)-0.5)+0.14*(vnoise(qx/95,qy/95,118)-0.5)*det(px,20,60),t=sstep(T-0.16,T+0.16,dq);
   if(t<=0){cxL=1;cxO=o;cortexG(x,y,px,dc*1000);cxL=0;return}
   if(t>=1){whiteM(x,y,px);return}
