@@ -258,15 +258,21 @@ function prostate(x,y,px,d,o){
   if(px>120){oE+=PRE;oH+=PRH;return}
   voro(x,y,430,0.85,351);
   const wl=detL(px,30,120);
-  if(o.ducts.excluded[prCell(vI,vJ)]){
+  // The cuff test at the centre is the same for the whole acinus. Remember it
+  // alongside the duct exclusions (0 unknown, 1 excluded, 2 clear).
+  const cells=o.ducts.excluded,id=prCell(vI,vJ);
+  if(!cells[id]){
+    const h=hi(vI,vJ,351),Xc=(vI+0.5+((h&65535)/65536-0.5)*0.85)*0.43,Yc=(vJ+0.5+((h>>>16)/65536-0.5)*0.85)*0.43;
+    cells[id]=cuff&&cuff(Xc,Yc,cellInr(vI,vJ,430,0.85,351)/1000)?1:2}
+  if(cells[id]===1||uq<1.6){
     const e=oE,h=oH;prostateStroma(x,y,px);
     if(wl<1&&uq>=1.6){oE=e+mix(PRE,oE-e,wl);oH=h+mix(PRH,oH-h,wl)}return}
-  const r=vF,dx=vDx,dy=vDy,th=atan2(dy,dx),gi=vI,gj=vJ,inr=cellInr(gi,gj,430,0.85,351);
-  const R=prRadius(gi,gj,inr,th),g=R-r;
-  // Test the whole acinus at its centre. Even at the tip of a fold R is less than inr.
-  const excluded=uq<1.6||cuff&&cuff((x-dx)/1000,(y-dy)/1000,inr/1000);
-  if(g<0||excluded){const e0=oE,h0=oH,t=prostateStroma(x,y,px);
-    if(px<5&&g<0&&g>-80&&oH>h0&&!excluded)
+  const r=vF,dx=vDx,dy=vDy,gi=vI,gj=vJ,inr=cellInr(gi,gj,430,0.85,351);
+  // Even the tip of a fold is inside the inradius. Only spindle nuclei
+  // need the exact surface beyond it, within the 80 µm rim at high power.
+  const g=r>=inr+(px<5?80:0)?-80:prRadius(gi,gj,inr,atan2(dy,dx))-r;
+  if(g<0){const e0=oE,h0=oH,t=prostateStroma(x,y,px);
+    if(px<5&&g>-80&&oH>h0)
       prRim(x,y,px,gi,gj,inr,dx,dy,h0,t);
     if(wl<1&&uq>=1.6){oE=e0+mix(PRE,oE-e0,wl);oH=h0+mix(PRH,oH-h0,wl)}return}   // the stroma comes into view at the same rate as the glands in it
   let E,H=0;

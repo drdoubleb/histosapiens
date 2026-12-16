@@ -131,6 +131,7 @@ body.bare #where{left:16px;max-width:calc(100% - 180px)}
 #nav span{min-width:52px;text-align:center}
 #mini{right:16px;bottom:16px;padding:8px;line-height:0}
 #mini canvas{width:92px;height:258px;cursor:crosshair;border-radius:4px}
+#switching{left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 16px;pointer-events:none}
 @media (max-width:760px){
   #hud,#mini,#obj{display:none}
   #where,body.bare #where{left:8px;right:8px;bottom:8px;margin:0;width:auto;max-width:none;padding:8px 10px;gap:6px 10px}
@@ -157,6 +158,7 @@ body.bare #where{left:16px;max-width:calc(100% - 180px)}
   </div>
 </div>
 <div id="mini" class="panel"><canvas id="minic" width="92" height="258" aria-label="Slide overview"></canvas></div>
+<div id="switching" class="panel" role="status" hidden></div>
 
 <style>
 /* Auto-play title card: as the flight settles on a stop its name fades in near the top, holds for a few seconds and fades out. */
@@ -3299,14 +3301,17 @@ if(cuff&&cuff(x/1000,y/1000,0)){prostateStroma(x,y,px);return}
 if(px>120){$N[4]+=PRE;$N[3]+=PRH;return}
 voro(x,y,430,0.85,351);
 const wl=detL(px,30,120);
-if(o.ducts.excluded[prCell(vI,vJ)]){
+const cells=o.ducts.excluded,id=prCell(vI,vJ);
+if(!cells[id]){
+const h=hi(vI,vJ,351),Xc=(vI+0.5+((h&65535)/65536-0.5)*0.85)*0.43,Yc=(vJ+0.5+((h>>>16)/65536-0.5)*0.85)*0.43;
+cells[id]=cuff&&cuff(Xc,Yc,cellInr(vI,vJ,430,0.85,351)/1000)?1:2}
+if(cells[id]===1||uq<1.6){
 const e=$N[4],h=$N[3];prostateStroma(x,y,px);
 if(wl<1&&uq>=1.6){$N[4]=e+mix(PRE,$N[4]-e,wl);$N[3]=h+mix(PRH,$N[3]-h,wl)}return}
-const r=$N[7],dx=$N[8],dy=$N[9],th=atan2(dy,dx),gi=vI,gj=vJ,inr=cellInr(gi,gj,430,0.85,351);
-const R=prRadius(gi,gj,inr,th),g=R-r;
-const excluded=uq<1.6||cuff&&cuff((x-dx)/1000,(y-dy)/1000,inr/1000);
-if(g<0||excluded){const e0=$N[4],h0=$N[3],t=prostateStroma(x,y,px);
-if(px<5&&g<0&&g>-80&&$N[3]>h0&&!excluded)
+const r=$N[7],dx=$N[8],dy=$N[9],gi=vI,gj=vJ,inr=cellInr(gi,gj,430,0.85,351);
+const g=r>=inr+(px<5?80:0)?-80:prRadius(gi,gj,inr,atan2(dy,dx))-r;
+if(g<0){const e0=$N[4],h0=$N[3],t=prostateStroma(x,y,px);
+if(px<5&&g>-80&&$N[3]>h0)
 prRim(x,y,px,gi,gj,inr,dx,dy,h0,t);
 if(wl<1&&uq>=1.6){$N[4]=e0+mix(PRE,$N[4]-e0,wl);$N[3]=h0+mix(PRH,$N[3]-h0,wl)}return}
 let E,H=0;
@@ -7190,7 +7195,7 @@ const label=bronchusName(right,x,radius,which.name),i=names.indexOf(label);
 inside[k]=i<0?names.push(label)-1:i}}}
 const pockets=airwayAlveoli(edges,step,cols,y0);
 return NEW(add(right?'Right lung':'Left lung',right?mirS(sh):sh,2.56,bronchialWall,
-{right,sign,start,first,idx,inside,names,pockets,cols,step,baseY:y0,edges,tr}))}
+{right,sign,start,first,idx,inside,names,pockets,cols,step,baseY:y0,edges,tr,gland:{x:NaN,y:NaN,depth:0,arc:0}}))}
 function airwayAlveoli(edges,step,cols,y0){
 const all=[],bins={};
 for(const e of edges){
@@ -7263,9 +7268,13 @@ const thr=0.5+0.17*k*(1-sstep(0.78,2.5,r))+0.34*(1-taper);
 if(px>=12){
 if(px<40&&dc>34&&g>mus+28&&g<end-32&&glandF(x,y)>thr){gLab='Seromucous glands';$N[4]+=GLE;$N[3]+=GLH;return}}
 else if(glandCell(x,y,thr)){
-const A=o.sign*$N[180]/1000,B=$N[181]/1000;
-const z=branchEdge(o,A,B,floor((B-o.baseY)/o.step)*o.cols+floor(A/o.step))*1000;
-if(z>mus+35&&z<end-35&&bronchialPlate(brS*1000,z,P,w,k,r)>35){glandDraw(x,y,px);return}}
+const A=o.sign*$N[180]/1000,B=$N[181]/1000,c=o.gland;
+if(A!==c.x||B!==c.y){
+c.x=A;c.y=B;
+c.depth=branchEdge(o,A,B,floor((B-o.baseY)/o.step)*o.cols+floor(A/o.step))*1000;
+c.arc=brS*1000}
+const z=c.depth;
+if(z>mus+35&&z<end-35&&bronchialPlate(c.arc,z,P,w,k,r)>35){glandDraw(x,y,px);return}}
 gLab='Submucosa';fibro(x,y,px,0.49,162);return}
 if(g<tm){
 if(px>=14){gLab=g<0?'Lumen':'Mucosa';if(g>=0){$N[4]+=0.46;$N[3]+=0.09+0.1*k*sstep(3,0.78,r)}return}
@@ -8552,10 +8561,18 @@ if(small())document.body.classList.add('bare');
 // levels (always on hand as a last resort, and not counted) and never one the current plan asks for or the current picture is drawn from.
 const cache=new Map(),inflight=new Set();let computed=0,MAXT=420,nPin=0,keep=new Set();
 const pinned=k=>k.charCodeAt(1)===47&&k.charCodeAt(0)<51;   // levels 0 to 2
-function tkey(L,tx,ty,sx=sex,pl=plane){return L+'/'+tx+'/'+ty+'/'+sx+'/'+pl}
+// Share a tile only when its entire footprint is in a common region. Allow for the different
+// hair zones as well as the breast, bowel and pelvis. This applies to every fallback level too.
+function sharedTile(L,tx,ty,pl){
+  if(pl===2)return true;
+  const w=TILE*P0/Math.pow(2,L),top=ty*w,bottom=top+w;
+  return bottom<=90000||pl===0&&(top>=1280000||
+    top>=260000&&bottom<=740000&&tx*w>=-150000&&(tx+1)*w<=150000)}
+function tkey(L,tx,ty,sx=sex,pl=plane){return L+'/'+tx+'/'+ty+'/'+(sx&&!sharedTile(L,tx,ty,pl)?1:0)+'/'+pl}
 function put(key,bmp){inflight.delete(key);if(pinned(key)&&!cache.has(key))nPin++;cache.set(key,bmp);computed+=TILE*TILE;
   if(cache.size-nPin>MAXT)for(const [k,v] of cache){if(pinned(k)||keep.has(k))continue;cache.delete(k);if(v.close)v.close();if(cache.size-nPin<=MAXT-40)break}
-  dirty=true}
+  // Once the visible tiles are complete, a background tile changes just the pixel count.
+  if(missing||flight)dirty=true;else countDirty=true}
 function touch(key){const v=cache.get(key);if(v){cache.delete(key);cache.set(key,v)}return v}
 
 // Workers do all the computing: tiles, and the questions the page asks (what is under the pointer, where a tour stop's subject is, the overview
@@ -8594,7 +8611,9 @@ function workerMain(E){
     else{const r=answerQ(E,j);self.postMessage(r,r.buf?[r.buf]:[])}};
 }
 function startWorkers(){
-  const hc=navigator.hardwareConcurrency||4,n=Math.max(1,Math.min(small()?3:12,hc-1));
+  // A worker holding both large planes uses about 176 MiB in grids alone.
+  // Budget one per reported GiB. Browsers without a memory hint keep the existing limits.
+  const hc=navigator.hardwareConcurrency||4,n=Math.max(1,Math.min(small()?3:12,hc-1,Math.floor(navigator.deviceMemory||12)));
   try{
     const src=HistoEngine.toString()+';'+locateIn.toString()+';'+answerQ.toString()+';('+workerMain.toString()+')(HistoEngine());';
     const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
@@ -8621,13 +8640,13 @@ function pump(){
       if(!key)break;inflight.add(key);w.busy=true;w.key=key;w.postMessage(tileJob(key))}
   }else if(!slowTimer){ // no workers: render on the main thread, one tile per tick
     needEngine();
-    slowTimer=setTimeout(()=>{slowTimer=0;let key;while(wanted.length){const k=wanted.shift();if(!cache.has(k)){key=k;break}}
-      if(key){const j=tileJob(key),o=new Uint8ClampedArray(TILE*TILE*4);eng.setPlane(j.plane);eng.setSex(j.sex);eng.renderTile(j.x0,j.y0,j.px,TILE,o);onTile(key,o.buffer)}pump()},0)}
+    slowTimer=setTimeout(()=>{slowTimer=0;let key;while(wanted.length){const k=wanted.shift();if(!cache.has(k)&&!inflight.has(k)){key=k;break}}
+      if(key){inflight.add(key);const j=tileJob(key),o=new Uint8ClampedArray(TILE*TILE*4);eng.setPlane(j.plane);eng.setSex(j.sex);eng.renderTile(j.x0,j.y0,j.px,TILE,o);onTile(key,o.buffer)}pump()},0)}
 }
 function setPins(){pins.length=0;for(let L=0;L<=2;L++){const tw=TILE*P0/Math.pow(2,L);for(let ty=Math.floor(SL.y0*1000/tw);ty*tw<SL.y1*1000;ty++)for(let tx=Math.floor(SL.x0*1000/tw);tx*tw<SL.x1*1000;tx++)pins.push(tkey(L,tx,ty))}}
 
 // ---------- drawing ----------
-let dirty=true,flight=null,dest=null,standIn=0;
+let dirty=true,countDirty=false,flight=null,dest=null;
 // the level whose tile pixels are between about 0.66 and 1.32 screen pixels
 function levelFor(sd,bias){const e=Math.log2(P0/sd);return Math.max(0,Math.min(LMAX,Math.floor(e+0.6)-bias))}
 function tilesFor(v,L,out,pri,pad,sx=sex,pl=plane){
@@ -8667,7 +8686,6 @@ function draw(){
     for(let a=1;a<=L;a++){const f=Math.pow(2,a),ax=Math.floor(tx/f),ay=Math.floor(ty/f),anc=use(tkey(L-a,ax,ay));
       if(anc){const sz=TILE/f;ctx.drawImage(anc,(tx-ax*f)*sz,(ty-ay*f)*sz,sz,sz,dx0,dy0,dx1-dx0,dy1-dy0);near=a;break}}
     if(near>2&&L>=3)coarse.add(tkey(L-2,Math.floor(tx/4),Math.floor(ty/4)));   // nothing reasonably close: ask for a 4x coarser tile first, which covers sixteen of these at once
-    if(near>2&&now<standIn){const o=use(tkey(L,tx,ty,1-sex));if(o)ctx.drawImage(o,dx0,dy0,dx1-dx0,dy1-dy0)}   // just after changing the anatomy: the other one's tile stands in (most of the body is the same)
     // ...and any finer tiles that are already computed go on top (after zooming out, that is what was on screen a moment ago)
     if(L<LMAX)for(let c=0;c<4;c++){const cx=tx*2+(c&1),cy=ty*2+(c>>1),h=ts/2,cb=use(tkey(L+1,cx,cy));
       if(cb){const ex=Math.round(cx*h+ox),ey=Math.round(cy*h+oy);ctx.drawImage(cb,ex,ey,Math.round((cx+1)*h+ox)-ex,Math.round((cy+1)*h+oy)-ey);continue}
@@ -8676,6 +8694,9 @@ function draw(){
   }
   ctx.restore();
   drawLabel(X,Y,sd);drawLevels(X,Y);
+  // A cold switch can leave just the slide glass until the first matching tile arrives.
+  const note=$('switching');
+  if(!note.hidden&&(!list.length||used.size||list.some(t=>cache.has(t[0]))))note.hidden=true;
   // ---- what to compute next, most urgent first ----
   const q=[];
   for(const k of coarse)q.push([k,-1e5]);
@@ -8710,7 +8731,7 @@ function draw(){
   for(const k of pins)if(!cache.has(k)&&!inflight.has(k))wanted.push(k);
   missing=0;for(const t of list)if(!cache.has(t[0]))missing++;
   pump();
-  hud();whereSoon();
+  hud();whereSoon();drawMini();
 }
 let missing=0;
 function labelScale(){return Math.min(1,(SL.x1-SL.x0)/660)}
@@ -8768,6 +8789,8 @@ function loop(now){
   if(flight){const v=flightView(flight,now);view.x=v.x;view.y=v.y;view.s=v.s;dirty=true;
     if(now-flight.t0>=flight.ms){const cb=flight.done;flight=null;dest=null;if(cb)cb()}}
   if(dirty)draw();
+  else if(countDirty)show('done',fmtPx(computed));
+  countDirty=false;
   requestAnimationFrame(loop);
 }
 
@@ -8804,7 +8827,13 @@ function resize(){nextUp=null;dpr=Math.min(small()?1.5:2,window.devicePixelRatio
 // change the section plane and/or the anatomy; tiles are keyed by both, so those already computed stay available for switching back
 function setMode(nsex,npl){
   nsex=nsex?1:0;npl=npl===2?2:npl?1:0;if(nsex===sex&&npl===plane)return;
-  const planeChanged=npl!==plane;if(!planeChanged)standIn=performance.now()+2500;sex=nsex;plane=npl;SL=SLS[plane];warmPlane(plane);
+  const planeChanged=npl!==plane;sex=nsex;plane=npl;SL=SLS[plane];warmPlane(plane);
+  const note=$('switching');
+  note.hidden=planeChanged;
+  if(!planeChanged)note.textContent=sex?'Loading male anatomy…':'Loading female anatomy…';
+  const st=STOPS[cur];
+  if(st&&((st.pl|0)!==plane||st.sex!==undefined&&st.sex!==sex)){
+    st.el.setAttribute('aria-current','false');$('count').textContent='–'}
   setPins();
   document.querySelectorAll('#sexsw button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sex===sex?'true':'false'));
   document.querySelectorAll('#plsw button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.pl===plane?'true':'false'));
@@ -9211,31 +9240,43 @@ addEventListener('keydown',e=>{
 });
 
 // ---------- minimap ----------
-const mc=$('minic'),mctx=mc.getContext('2d');let mini=null;
+const mc=$('minic'),mctx=mc.getContext('2d');let mini=null,miniView=null;
 const minis={},MSZ=[[92,258],[92,258],[110,130]];   // the overview takes the shape of the slide
-function buildMini(){const m=sex*3+plane,sl=SL;mini=minis[m]||null;
+function buildMini(){const m=sex*3+plane,sl=SL;mini=minis[m]||null;miniView=null;
+  if(small())return;
   if(mc.width!==MSZ[plane][0]||mc.height!==MSZ[plane][1]){mc.width=MSZ[plane][0];mc.height=MSZ[plane][1];mc.style.width=mc.width+'px';mc.style.height=mc.height+'px'}
-  if(mini||minis['q'+m])return;minis['q'+m]=1;
+  if(mini){drawMini();return}
+  mctx.clearRect(0,0,mc.width,mc.height);
+  $('mini').hidden=true;
+  if(minis['q'+m])return;minis['q'+m]=1;
   const w=MSZ[plane][0],h=MSZ[plane][1],px=Math.max((sl.x1-sl.x0)*1000/w,(sl.y1-sl.y0)*1000/h),x0=(sl.x0+sl.x1)*500-w*px/2,y0=sl.y0*1000;
   ask({w,h,x0,y0,px,sex,plane}).then(r=>{const img=new ImageData(new Uint8ClampedArray(r.buf),w,h),d=img.data;
     for(let j=0;j<h;j++)if(y0+j*px>sl.y1*1000)for(let i=0;i<w;i++){const k=(j*w+i)*4;d[k]=20;d[k+1]=18;d[k+2]=25}
-    minis[m]={img,px,x0,y0};if(m===sex*3+plane)mini=minis[m]})}
-function drawMini(){if(!mini||small())return;mctx.putImageData(mini.img,0,0);
+    minis[m]={img,px,x0,y0};if(m===sex*3+plane){mini=minis[m];drawMini()}})}
+function drawMini(){if(!mini||small())return;
+  if(miniView&&miniView.x===view.x&&miniView.y===view.y&&miniView.s===view.s)return;
+  miniView={...view};$('mini').hidden=false;mctx.putImageData(mini.img,0,0);
   const x=(view.x-W/2*view.s-mini.x0)/mini.px,y=(view.y-H/2*view.s-mini.y0)/mini.px,w=W*view.s/mini.px,h=H*view.s/mini.px;
   mctx.strokeStyle='#e0356f';mctx.lineWidth=1.5;
   if(w<4){mctx.beginPath();mctx.arc(x+w/2,y+h/2,4,0,6.3);mctx.stroke()}else mctx.strokeRect(x,y,w,h)}
 mc.addEventListener('pointerdown',e=>{if(!mini)return;const r=mc.getBoundingClientRect();stopFlight();
   flyTo(mini.x0+(e.clientX-r.left)/r.width*mc.width*mini.px,mini.y0+(e.clientY-r.top)/r.height*mc.height*mini.px,view.s)});
-setInterval(drawMini,120);
 
 // ---------- start ----------
-addEventListener('resize',resize);resize();{const h=homeView();view.x=h[0];view.y=h[1];view.s=h[2]}total();
+addEventListener('resize',()=>{resize();buildMini()});resize();{const h=homeView();view.x=h[0];view.y=h[1];view.s=h[2]}total();
 startWorkers();
 // the three coarsest levels stay pinned so there is always something to show while finer tiles compute
 setPins();wanted=pins.slice();pump();requestAnimationFrame(loop);
 buildMini();where();setTimeout(locateAll,2500,0);   // the tour's search stops are looked up once the first picture is out of the way
-// the other section plane is made ready when the pointer nears its switch, so the change itself is immediate
-document.querySelectorAll('#plsw button').forEach(b=>{const f=()=>warmPlane(+b.dataset.pl);b.addEventListener('pointerenter',f);b.addEventListener('focus',f)});
+// Passing over a button used to build the entire section in every worker. On a deliberate
+// hover warm just one copy. On small or low-memory devices wait for selection or the tour.
+document.querySelectorAll('#plsw button').forEach(b=>{
+  const p=+b.dataset.pl;let timer=0,previewed=false;
+  b.addEventListener('pointerenter',e=>{
+    if(e.pointerType!=='mouse'||small()||navigator.deviceMemory<=4||warmed.has(p)||previewed)return;
+    timer=setTimeout(()=>{const w=workers.find(w=>!w.dead&&!w.busy);
+      if(w&&!warmed.has(p)){w.postMessage({warm:p});previewed=true}},250)});
+  b.addEventListener('pointerleave',()=>clearTimeout(timer))});
 window.histo={workers:()=>workers.filter(w=>!w.dead).length,tiles:()=>cache.size,kept:()=>keep.size,room:()=>[MAXT,nPin],view:()=>[view.x,view.y,view.s],drawn:()=>draws,mode:()=>[sex,plane],pending:()=>missing,queued:()=>wanted.length+inflight.size,flying:()=>!!flight};
 })();
 </script>
