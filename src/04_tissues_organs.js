@@ -1,11 +1,11 @@
 // ===== parenchymal organs =====
 function livQ(x,y){voro3(x,y,1150,0.55,63);return vF3-vF} // liver lobules: small where three lobules meet, which is where the portal tracts sit (they occupy q < 110)
-function portal(x,y,px,q){
+function portal(x,y,px,q,margin,o){
   gLab='Portal tract';
   voroB(x,y,46,0.8,66);
   const h=h2(vI,vJ,67),inr=cellInr(vI,vJ,46,0.8,66),th=atan2(vDy,vDx),sd=vI*7+vJ,r=vF,ov=mx(0,r-inr),b=vB-0.6*ov*ov/inr,dx=vDx,dy=vDy;
   // a vein, duct or arteriole is drawn whole or not at all: its own centre must sit far enough inside the tract
-  if(h<0.8&&inr>13&&b>2&&(q<70||livQ(x-dx,y-dy)<96-inr)){
+  if(h<0.8&&inr>13&&b>2&&(margin>100||o.sheath(x-dx,y-dy)>inr+5)&&(q<70||livQ(x-dx,y-dy)<96-inr)){
     if(h<0.3){gLab='Portal venule';if(b>3.5){oE+=0.05;oR+=rbcM(x,y,px,68,0.3)*1.3;return}oE+=0.5;oH+=0.4;return}
     if(h<0.62){if(b>12){gLab='Bile duct';oE+=0.03;return}if(b>3){gLab='Bile duct';oE+=0.5;oH+=0.08+mix(0.35,ringN(th,r,b,7,8,2.5,2.4,px,1.8,0.4,sd),det(px,1.5,5));return}}
     else{if(b>14){gLab='Hepatic arteriole';oE+=0.06;oR+=1.3*redFree(dx,dy,px,3.2,hi(vI,vJ,68));return}if(b>5){gLab='Hepatic arteriole';oE+=0.9;oH+=0.1+mix(0.2,ringN(th,r,b,9.5,7,1.4,4.2,px,1.8,0.3,sd),det(px,1.5,5));return}}
@@ -129,10 +129,14 @@ function liver(x,y,px,d,o){
   if(px>=500){oE+=E*(0.96+0.08*vnoise(x/9000,y/9000,61));oH+=H;return}
   voro3(x,y,1150,0.55,63);
   const r=vF||1e-3,q=vF3-vF,lx=vDx,ly=vDy,cv=34+26*h2(vI,vJ,64),z=2*r/(r+vF2),sep=vF2-r,wx=wDx,wy=wDy;
+  // A longitudinal portal tract can run through an existing vascular
+  // profile. Keep the entire central vein or leave that profile out.
   if(px<60){
+    if(r<cv+2.2&&sh<170&&o.sheath(x-lx,y-ly)<cv+5){
+      gLab='Portal connective tissue';fibro(x,y,px,0.72,69);return}
     if(r<cv){gLab='Central vein';oE+=0.04;if(px<6)oR+=rbcM(x,y,px,65,0.12)*1.4;return}
     if(r<cv+2.2){gLab='Central vein';oE+=0.6;oH+=0.4;return}
-    if(q<110){portal(x,y,px,q);return}
+    if(q<110){portal(x,y,px,q,sh,o);return}
   }else{const cm=aa(cv-r,px),pm=aa(110-q,px);E=mix(E,0.05,cm);H=mix(H,0,cm);E=mix(E,0.7,pm);H=mix(H,0.32,pm)}
   E*=0.95+0.09*z;
   if(px<12){const w=det(px,3,12);

@@ -236,4 +236,10 @@ module.exports=[
       [58.55,364,'left upper lobe bronchiole'],[52.3,372,'left alveolar duct'],
       [-68.68,500,'lower lobe bronchiole'],[-72.5,503.662,'terminal bronchiole'],
       [-73.87,506.605,'respiratory bronchiole'],[-74.1,508.2,'distal fork'],[-74.766,509.75,'alveolar duct']])},
+  {name:'intrahepatic',about:'hepatic ducts to interlobular ducts and their portal tracts',tiles:1,
+    px:[0.2,0.5,1,1.5,4,4.99,5,11.99,12,16,24.99,25,39.99,40,60,128,256],
+    points:both(0,[[-40.636,621.879,'right duct'],[-24.258,619.985,'left duct'],
+      [-65.054,614.977,'anterior and posterior sectors'],[-16.152,607.659,'medial branch'],
+      [-8.696,593.865,'lateral fork'],[-98.045,632.143,'segmental branch'],[-115.907,664.231,'septal duct'],
+      [-109.44,669.25,'interlobular duct'],[-109.34,669.37,'venule'],[-109.31,669.312,'arteriole']])},
 ];
