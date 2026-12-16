@@ -139,6 +139,11 @@ function liver(x,y,px,d,o){
     if(q<110){portal(x,y,px,q,sh,o);return}
   }else{const cm=aa(cv-r,px),pm=aa(110-q,px);E=mix(E,0.05,cm);H=mix(H,0,cm);E=mix(E,0.7,pm);H=mix(H,0.32,pm)}
   E*=0.95+0.09*z;
+  if(px>4&&px<230){
+    // Carry the wider portions of the sinusoids into the unresolved
+    // plates. The sign and coordinates follow the width in sinusDepth.
+    const width=px<32?speck(x*0.045+63,y*0.045)*det(px,14,32):0;
+    E+=(0.14*lowGrain(x,y)-0.09*width)*sstep(4,14,px)*det(px,60,230)}
   if(px<12){const w=det(px,3,12);
     voro(x,y,23.5,0.85,71);
     const hb=h2(vI,vJ,73),cf=vF,hx=vDx,hy=vDy,hi2=vI,hj2=vJ;let hn=0,room=1e9;
@@ -440,6 +445,7 @@ function lung(x,y,px,d,o){
 const CME=0.9,CMH=0.03;   // heart muscle from far off: the mean colour of its fibres, the clefts between them and their nuclei
 function cardL(u,v,px){
   let E=CME,H=CMH;
+  if(px>3&&px<390)E+=0.091*sstep(3,10,px)*lowGrain(u*0.21,v);
   if(px<10){const d=det(px,2.5,10);v+=1.35*speck(u*0.056,v*0.092);v+=26*(vnoise(u/260,v/140,131)-0.5)+7*sin(u/90+3*vnoise(u/400,v/60,142));
     const W=17.5,k=floor(v/W),t=v-k*W,e0=(h2(k,0,132)-0.5)*5,e1=(h2(k+1,0,132)-0.5)*5,dl=t-e0,dr=W+e1-t,de=dl<dr?dl:dr;
     const gap=line(de,0.7,px)*(0.4+0.6*sstep(0.35,0.6,vnoise(u/40,k,133)));
@@ -455,6 +461,7 @@ function cardL(u,v,px){
 }
 function cardX(x,y,px){
   let E=CME,H=CMH;
+  if(px>3&&px<390)E+=0.079*sstep(3,10,px)*lowGrain(x,y);
   if(px<10){const d=det(px,2.5,10);
     roundUnit(x,y,17.5,0.8,137,2.7);
     const gap=line(mx(0,vBS),0.54+0.46*speck(x*0.18,y*0.18),px);
@@ -601,6 +608,7 @@ function whiteM(x,y,px){
     const n=w<0.5?vnoise(x/38,y/5,114):vnoise(x/5,y/38,114);E=mix(WME,0.56,det(px,1.5,5))*(1+0.28*(n-0.5)*d);
     voro(x,y,17,0.9,117);
     if(h2(vI,vJ,118)<0.4){E=mix(E,0.22,sstep(4.6,3,vF)*det(px,1.5,5));H=mix(H,nucl(vDx,vDy,2.3,2.2,1,0,px,2.1,0.1),det(px,2,6))}else H*=1-det(px,2,6)}
+  if(px>4&&px<390)E+=0.063*sstep(4,8,px)*lowGrain(x,y);
   oE+=E;oH+=H;
 }
 let cxL=0;   // set to 1 by the cerebrum while it draws its six-layered cortex; 0 everywhere else that uses this grey matter
@@ -731,6 +739,7 @@ function cortexG(x,y,px,dp){ // dp = um below the pia
       if(!cxL||cxClear(x-dx,y-dy,5)){gLab='Capillary';if(f>3.4){E=0.5;hn=0.4}else{E=0.05;if(h2(i,j,143)<0.5)oR+=1.2*redFree(dx,dy,px,2.9,hi(i,j,144))}}}}
     E=mix(eF,E,w);H=hF*(1-w)*(1-w)+hn*w;   // (the even tint comes in late: nuclei half faded still take most of the light they did)
   }else{E=eF;H=hF}
+  if(px>6&&px<390)E+=0.067*sstep(6,14,px)*lowGrain(x,y);
   oE+=E;oH+=H;
 }
 const CSE=0.071;   // the subarachnoid space from far off: the eosin that passes the light its wisps and the clear fluid between them do (measured)
@@ -994,9 +1003,11 @@ function spleen(x,y,px,d,o){
   const wp=sstep(-75,5,f),g2=sstep(gc-15,gc+15,f),mH=mix(0.22,mix(0.56,0.26,g2),wp),E=0.24+0.05*g2;   // (low-power amounts: the mean colour of the cells drawn at high power)
   gLab=f>gc?'Germinal centre':f>0?(gc<1e8?'Mantle zone':'Lymphoid follicle'):f>-70?'Marginal zone':'Red pulp';
   const eF=E-0.086*(1-wp),rF=0.388*(1-wp);   // (the red pulp once its cells cannot be told apart: red cells and nuclei standing dark on a pale ground pass more light than the same stain spread evenly: measured)
+  if(px>4&&px<390)oH+=0.185*sstep(4,8,px)*lowGrain(x,y);
   if(px>8){oE+=eF;oH+=mH;oR+=rF;return}
   LY.f=f;LY.near=f>-150&&(f<70||abs(f-gc)<50);LY.Lx=Lx;LY.Ly=Ly;LY.R=R;LY.gc=gc;LY.ax=ax;LY.ay=ay;LY.tr=trv<0.02;LY.cap=dep<125;LY.sh=o.sh;LY.sheath=sh<180?o.sheath:null;
   const hm=lyMacro(x,y,px,f),w=det(px,1.5,5);
+  if(!w){oE+=eF;oH+=mH;oR+=rF;return}
   voro2(x,y,6.6,0.9,169);const d2=vF2,bx=wDx,by=wDy,bi=wI,bj=wJ;
   let H=spAt(x,y,vDx,vDy,vI,vJ,px),Rr=lyR;
   if(d2<4.4){const h=spAt(x,y,bx,by,bi,bj,px);if(h>H)H=h;if(lyR>Rr)Rr=lyR}
@@ -1058,10 +1069,12 @@ function lymphNode(x,y,px,d,o){
   if(med>0.5)f=-1e9;
   const wp=sstep(-25,15,f),g2=sstep(gc-15,gc+15,f),mH=mix(mix(mix(0.44,0.56,wp),0.26,g2),0.04,sin),E=mix(0.28-0.03*wp+0.05*g2,0.12,sin);   // (low-power amounts: the mean colour of the cells drawn at high power)
   gLab=dep<88?'Subcapsular sinus':med>0.5?(cd<0?'Medullary sinus':'Medullary cord'):f>gc?'Germinal centre':f>0?(gc<1e8?'Mantle zone':'Lymphoid follicle'):'Paracortex';
-  if(px>8){oE+=E;oH+=mH;return}
+  if(px>8){oE+=E;oH+=mH*(1+0.4*lowGrain(x,y));return}
   LY.f=f;LY.near=f>-150&&(f<70||abs(f-gc)<50);LY.Lx=Lx;LY.Ly=Ly;LY.R=R;LY.gc=gc;LY.sh=o.sh;LY.hOn=false;LY.cd=cd;
   if(med<0.5&&f<-10&&dep>100&&lnHEV(x,y,px,o))return;
   const hm=lyMacro(x,y,px,f),w=det(px,1.5,5);
+  if(px>4)oH+=0.4*mH*sstep(4,8,px)*lowGrain(x,y);
+  if(!w){oE+=E;oH+=mH;return}
   voro2(x,y,6.6,0.9,169);const d2=vF2,bx=wDx,by=wDy,bi=wI,bj=wJ;
   let H=lnAt(x,y,vDx,vDy,vI,vJ,px);
   if(d2<3.7){const h=lnAt(x,y,bx,by,bi,bj,px);if(h>H)H=h}
@@ -1219,6 +1232,7 @@ function adrenal(x,y,px,d,o){
   gLab=dep<ADZ2?'Zona glomerulosa':dep<ADZ3?'Zona fasciculata':dep<ADZ4?'Zona reticularis':'Adrenal medulla';
   if(dep>ADZ4+30&&px<60&&adVein(x,y,px,dep))return;
   const w=det(px,4,8);
+  if(px>4&&px<390)oE+=0.16*(1-w)*lowGrain(x,y);
   if(w<=0){const wF=sstep(ADZ2-25,ADZ2+25,dep),wR=sstep(ADZ3-25,ADZ3+25,dep),wM=sstep(ADZ4-25,ADZ4+25,dep);
     oE+=mix(mix(mix(ADGE,ADFE,wF),ADRE,wR),ADME,wM);oH+=mix(mix(mix(ADGH,ADFH,wF),ADRH,wR),ADMH,wM);oR+=mix(mix(mix(ADGR,ADFR,wF),ADRR,wR),ADMR,wM);return}
   let E=0,H=0,z=0;

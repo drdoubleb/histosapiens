@@ -83,12 +83,21 @@ function voroB(x,y,size,jit,seed,soft){
   vF=sqrt(best)*size;vDx=-bx*size;vDy=-by*size;vI=bi;vJ=bj;vB=md*size;vNx=nx;vNy=ny;vNI=ni;vNJ=nj;vBS=vB;if(se>0){const d=-Math.log(se*1.052396)*soft;if(d<vB)vBS=d}return vB;
 }
 // Three nearest distances for lobule vertices. Keep the second offset too where two lobules meet.
+// Successive pixels usually share the same nine candidates. Cache their
+// offsets within the grid square, preserving arithmetic and tie order.
+const lobSites=new Float64Array(18);
+let siteI=1e9,siteJ=1e9,siteSeed=0,siteJit=0;
 function voro3(x,y,size,jit,seed){
   const qx=x/size,qy=y/size,ix=floor(qx),iy=floor(qy),fx=qx-ix,fy=qy-iy;
+  if(ix!==siteI||iy!==siteJ||seed!==siteSeed||jit!==siteJit){
+    siteI=ix;siteJ=iy;siteSeed=seed;siteJit=jit;
+    for(let j=-1,p=0;j<=1;j++)for(let i=-1;i<=1;i++){
+      const h=hi(ix+i,iy+j,seed);
+      lobSites[p++]=i+0.5+((h&65535)/65536-0.5)*jit;
+      lobSites[p++]=j+0.5+((h>>>16)/65536-0.5)*jit}}
   let a=1e9,b=1e9,c=1e9,bx=0,by=0,bi=0,bj=0,sx=0,sy=0;
-  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
-    const h=hi(ix+i,iy+j,seed);
-    const cx=i+0.5+((h&65535)/65536-0.5)*jit-fx,cy=j+0.5+((h>>>16)/65536-0.5)*jit-fy;
+  for(let j=-1,p=0;j<=1;j++)for(let i=-1;i<=1;i++){
+    const cx=lobSites[p++]-fx,cy=lobSites[p++]-fy;
     const d=cx*cx+cy*cy;
     if(d<a){c=b;b=a;sx=bx;sy=by;a=d;bx=cx;by=cy;bi=ix+i;bj=iy+j}else if(d<b){c=b;b=d;sx=cx;sy=cy}else if(d<c)c=d;
   }
