@@ -65,7 +65,16 @@ function prostateJoin(ur){
     if(dx)assert.ok(lining,'missing urethral lining at '+y0)}
   // Scan both flanks of the outlet every 50 µm. A single row across the funnel missed the split just below it.
   for(const [left,right] of [[-44.9,-38.5],[-35.8,-35]])for(let i=left*20;i<=right*20;i++)section(i/20,883,0,1);
-  for(const [x,y] of [[-37.5,886.3],[-40,892],[-44.5,900],[-47.1,904.5]])for(const side of [-1,1])section(x,y,side,0);
+  for(const [x,y] of [[-37.5,886.3],[-40,892],[-44.5,899.5],[-44.5,900.5],[-47.1,904.5]])for(const side of [-1,1])section(x,y,side,0);
+  // At 900 mm the posterior wall opens into the lowest gland duct.
+  // Check both flanks above and below it, and this exact row through the mouth.
+  section(-44.5,900,-1,0);
+  const layers=[];
+  for(let i=0;i<=161;i++){
+    const q=at(-44.5+i/100,900,4),label=q.organ+' / '+q.part;
+    if(layers.at(-1)!==label)layers.push(label)}
+  assert.deepEqual(layers,[ur+' / Lumen','Prostatic duct / Lumen',
+    'Prostatic duct / Ductal epithelium','Prostate / Fibromuscular stroma']);
   // The rounded outer coat continues past the join behind the outlet.
   for(let i=0;i<=20;i++)assert.equal(at(-29.9,881.65+i/100,4).part,'Adventitia')}
 

@@ -29,7 +29,7 @@ function branchBins(edges,x0,y0,step,cols,reach,divide){
   const slope=(a,b)=>(a.dx*b.dy-a.dy*b.dx)/(a.l*b.l+a.dx*b.dx+a.dy*b.dy||1);
   const n=edges.length,bins=[];
   for(let i=0;i<n;i++){
-    const a=edges[i],b=edges[(i+1)%n],w=reach(mx(a.r,b.r));
+    const a=edges[i],b=edges[(i+1)%n],w=reach(mx(a.r,b.r),a);
     a.k0=slope(edges[(i+n-1)%n],a);a.k1=slope(a,b);a.dr=b.r-a.r;
     for(let j=floor((mn(a.y,b.y)-w-y0)/step);j<=floor((mx(a.y,b.y)+w-y0)/step);j++)
       for(let k=floor((mn(a.x,b.x)-x0-w)/step);k<=floor((mx(a.x,b.x)-x0+w)/step);k++)
@@ -104,7 +104,7 @@ function ductLoop(field,x,y,h){
 
 // Sweep tapering lumina, round each confluence, then lay out the wall
 // once along the combined outline. root can join an existing outlet.
-function ductOutline(paths,step,h,root){
+function ductOutline(paths,step,h,root,round=0){
   const cell=step*4,cols=Math.ceil(200/cell),grid=branchGrid(paths,step,cell,cols,step*3);
   let radius,which;
   function field(X,Y){
@@ -118,13 +118,14 @@ function ductOutline(paths,step,h,root){
         const e=list[i++],x=X-e.X,y=Y-e.Y,t=c01((x*e.dx+y*e.dy)*e.q),R=e.r+t*e.dr,D=hyp(x-t*e.dx,y-t*e.dy)-R;
         if(D<d){d=D;r=R}
       }while(i<list.length&&list[i].p===p);
+      if(p.folds)d+=p.folds(X,Y);
       if(root&&p===paths[0])d=root(X,Y,d);
       if(!radius){g=d;radius=r;which=p;continue}
-      const k=mn(r,radius)*1.12,u=sstep(k,-k,d-g);
+      const k=mx(round,mn(r,radius)*1.12),u=sstep(k,-k,d-g);
       if(u>0.5)which=p;
       g=sMin(g,d,k);radius=mix(radius,r,u)}
     return g}
-  const [X,Y]=paths[0].pts[1],P=thin(ductLoop(field,X,Y,h),h*0.034),edges=[];
+  const [X,Y]=paths[0].pts[1],P=thin(ductLoop(field,X,Y,h),h*(round?0.082:0.034)),edges=[];
   let t=0;
   for(let i=0;i<P.length;i+=2){
     const j=(i+2)%P.length,x=P[i],y=P[i+1],dx=P[j]-x,dy=P[j+1]-y,l=hyp(dx,dy);
@@ -132,15 +133,15 @@ function ductOutline(paths,step,h,root){
     edges.push({x,y,dx,dy,l,q:1/(l*l),t,r:radius,name:which.name});t+=l}
   return {P,edges,length:t}}
 
-function ductIndex(edges,step,pad,reach){
+function ductIndex(edges,step,pad,reach,divide=true){
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   for(const a of edges){x0=mn(x0,a.x);x1=mx(x1,a.x);y0=mn(y0,a.y);y1=mx(y1,a.y)}
   x0-=pad;y0-=pad;x1+=pad;y1+=pad;
   const cols=Math.ceil((x1-x0)/step);
-  return Object.assign({edges,step,cols,x0,x1,y0,y1,sign:1},branchBins(edges,x0,y0,step,cols,reach,true))}
+  return Object.assign({edges,step,cols,x0,x1,y0,y1,sign:1},branchBins(edges,x0,y0,step,cols,reach,divide))}
 function ductDistance(b,X,Y){
   if(X<b.x0||X>b.x1||Y<b.y0||Y>b.y1)return 9;
   const x=(X-b.x0)/b.step,y=(Y-b.y0)/b.step,i=floor(x),j=floor(y),k=j*b.cols+i;
-  if(k>=b.sub.length||b.first[k]===b.first[k+1])return 9;
-  const s=b.sub[k];
+  if(b.sub&&k>=b.sub.length||b.first[k]===b.first[k+1])return 9;
+  const s=b.sub&&b.sub[k];
   return branchEdge(b,X,Y,s?s+floor((y-j)*5)*5+floor((x-i)*5):k)}

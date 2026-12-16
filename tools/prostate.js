@@ -20,7 +20,7 @@ function field(name,pl,x,y,rim=false){
     const part=E.identify(u,v,px).part,area=q.length*px*px;
     const where=name+' at '+u+', '+v+' µm, '+part+', '+area+' µm²';
     // Basal nuclei occupy about 10 µm² and secretory nuclei about 21 µm².
-    if(part==='Glandular epithelium'){
+    if(part==='Glandular epithelium'||part==='Ductal epithelium'){
       assert(area>=5&&area<=28,where);
       if(area<14)basal++;else secretory++}
     else if(rim&&part==='Fibromuscular stroma'){
@@ -33,13 +33,17 @@ field('Sagittal angle wrap',1,-42.16343,886.3616);
 field('Small acinus',1,-42.49758,887.59727);
 field('Coronal angle wrap',0,7.13322,903.93889);
 field('Coronal fold',0,6.92102,904.42861);
+field('Acinar neck',0,10.25,904.486);
+field('Coronal branch',0,7.45,905.574);
+field('Sagittal fork',1,-38.59,896.743);
 
 // Pan away, visit other glands, then put the same fold on different tile boundaries.
-E.setPlane(1);
-const fold=n=>raster(E,-41.948,886.46,n/8,n,n),a=fold(128);
-raster(E,-45,895,2400,600,600);
-const b=fold(192);
-for(let j=0;j<128;j++){
-  const start=4*((j+32)*192+32);
-  assert.deepEqual(a.subarray(j*512,(j+1)*512),b.subarray(start,start+512),'fold changed after panning')}
+for(const [pl,x,y] of [[1,-41.948,886.46],[0,10.25,904.486],[1,-38.59,896.743]]){
+  E.setPlane(pl);
+  const fold=n=>raster(E,x,y,n/8,n,n),a=fold(128);
+  raster(E,pl?-40.61:7.45,pl?899.91:905.49,2400,600,600);
+  const b=fold(192);
+  for(let j=0;j<128;j++){
+    const start=4*((j+32)*192+32);
+    assert.deepEqual(a.subarray(j*512,(j+1)*512),b.subarray(start,start+512),'fold changed after panning at '+x+', '+y)}}
 console.log('prostate: passed');
