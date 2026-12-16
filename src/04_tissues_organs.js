@@ -896,7 +896,9 @@ function ventricle(x,y,px,d,o){
 }
 // ----- lymphoid -----
 function spleen(x,y,px,d,o){
-  const dep=-d*1000;
+  const dep=-d*1000,sh=o.sheath?o.sheath(x,y):1e9;
+  if(sh<0)return false;
+  if(sh<165){gLab='Hilar trabecula';fibro(x,y,px,0.75,163);return}
   if(dep<110){gLab='Splenic capsule';fibroD(x,y,px,0.78,o,dep);return}
   const trv=abs(vnoise(x/2600,y/2600,162)-0.5);
   if(trv<0.012&&px<120){gLab='Trabecula';fibro(x,y,px,0.75,163);return}
@@ -910,7 +912,7 @@ function spleen(x,y,px,d,o){
   gLab=f>gc?'Germinal centre':f>0?(gc<1e8?'Mantle zone':'Lymphoid follicle'):f>-70?'Marginal zone':'Red pulp';
   const eF=E-0.086*(1-wp),rF=0.388*(1-wp);   // (the red pulp once its cells cannot be told apart: red cells and nuclei standing dark on a pale ground pass more light than the same stain spread evenly: measured)
   if(px>8){oE+=eF;oH+=mH;oR+=rF;return}
-  LY.f=f;LY.near=f>-150&&(f<70||abs(f-gc)<50);LY.Lx=Lx;LY.Ly=Ly;LY.R=R;LY.gc=gc;LY.ax=ax;LY.ay=ay;LY.tr=trv<0.02;LY.cap=dep<125;LY.sh=o.sh;
+  LY.f=f;LY.near=f>-150&&(f<70||abs(f-gc)<50);LY.Lx=Lx;LY.Ly=Ly;LY.R=R;LY.gc=gc;LY.ax=ax;LY.ay=ay;LY.tr=trv<0.02;LY.cap=dep<125;LY.sh=o.sh;LY.sheath=sh<180?o.sheath:null;
   const hm=lyMacro(x,y,px,f),w=det(px,1.5,5);
   voro2(x,y,6.6,0.9,169);const d2=vF2,bx=wDx,by=wDy,bi=wI,bj=wJ;
   let H=spAt(x,y,vDx,vDy,vI,vJ,px),Rr=lyR;
@@ -1291,6 +1293,7 @@ function spAt(x,y,dx,dy,i,j,px){ // one cell of the spleen
   if(LY.tr&&abs(vnoise(sx/2600,sy/2600,162)-0.5)<0.0128)return 0;
   if(hyp(LY.ax-dx,LY.ay-dy)<23||LY.mOn&&hyp(LY.mX-dx,LY.mY-dy)<10.5)return 0;
   if(LY.cap&&-sdf(LY.sh,sx/1000,sy/1000)*1000<112.6)return 0;
+  if(LY.sheath&&LY.sheath(sx,sy)<168)return 0;
   return lyCell(dx,dy,i,j,LY.near?LY.R*lyO(sx,sy)-hyp(LY.Lx-dx,LY.Ly-dy):LY.f,LY.gc,px,1);
 }
 function lnAt(x,y,dx,dy,i,j,px){ // one cell of a lymph node

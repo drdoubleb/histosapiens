@@ -81,13 +81,33 @@ function mucSmall(t,gm,px,x,y,tm){
   if(gm>tm-38){gLab='Muscularis mucosae';smusL(obOn?obT0:t,gm,px);return}
   gLab='Lamina propria';lamina(x,y,px);
 }
-function mucStomach(t,gm,px,x,y,tm){
-  const P=92,k=floor(t/P),hk=h2(k,0,137),dx=t-(k+0.5)*P-(hk-0.5)*12,Dp=205+45*hk,rl=10;
-  const cy=gm<-8?-8:gm>Dp-rl?Dp-rl:gm,dcap=hyp(dx,gm-cy)-rl,inP=dcap<gm,dl=inP?dcap:gm;
-  if(dl<0){gLab=gm<0?'Lumen':'Gastric pit';return}
-  if(dl<24){gLab='Surface mucous cells';const q=inP?gm+(dx>0?4000:0)+k*977.3:t,c=floor(q/7),f=q-(c+0.5)*7;
-    oE+=mix(0.5,0.12,sstep(15,11,dl));oH+=0.04+mix(0.42,nucl(dl-19.5,f,3,2.3,1,0,px,2,0.3),det(px,1.5,5));return}
+// Distance along the folded lining (µm). The cardia (-1) is a short cuff at
+// either lip of the oesophagus. In the coronal section the antrum (+1) comes
+// into view on both curvatures. The sagittal cut misses the pylorus.
+function gastricZone(t){
+  if(gPl===1)return t<600000?-sstep(593000,586000,t):-sstep(761000,767000,t);
+  if(t>325000)return -sstep(330000,336000,t)*sstep(410000,405000,t);
+  return sstep(141000,165000,t)*sstep(262000,242000,t);
+}
+function mucStomach(t,gm,px,x,y,tm,zone){
+  if(gm<0){gLab='Lumen';return}
   if(gm>tm-45){gLab='Muscularis mucosae';smusL(t,gm,px);return}
+  // Deflect neighbouring glands together, so that even the coiled portions
+  // leave room for one another. In the transition, change one pit at a time.
+  if(zone)t+=abs(zone)*(5*sin(gm/52+t/112)+sstep(200,580,gm)*(9*sin(gm/23+3*vnoise(t/160,gm/145,142))+15*(vnoise(t/95,gm/52,143)-0.5)));
+  const P=92,k=floor(t/P),hk=h2(k,0,137),u=t-(k+0.5)*P,z=zone?gastricZone((k+0.5)*P):0;
+  if(z&&abs(z)>h2(k,0,148)){mucousGlands(u,gm,px,tm,k,hk,z,false);return}
+  const off=(hk-0.5)*12,dx=u-off,Dp=205+45*hk,lip=36-(dx>0?off:-off),end=Dp-10;
+  const dl=gm<lip?lip-hyp(46-abs(u),lip-gm):gm<end?abs(dx)-10:hyp(dx,gm-end)-10;
+  if(dl<0){gLab='Gastric pit';return}
+  if(dl<24){gLab='Surface mucous cells';
+    oE+=mix(0.5,0.12,sstep(15,11,dl));const far=0.34*sstep(12,16,dl);
+    if(px>=5){oH+=0.04+far;return}
+    // Count whole cells round each shoulder and down to the fundic pit floor.
+    const R=lip-19.5,L=R*PI/2+end-lip+29.5*PI/2,
+      s=gm<lip?R*atan2(46-abs(u),lip-gm):R*PI/2+mn(gm,end)-lip+(gm>end?29.5*atan2(gm-end,abs(dx)):0),
+      q=s*Math.round(L/7)/L,f=(q-floor(q)-0.5)*7;
+    oH+=0.04+mix(far,nucl(dl-19.5,f,3,2.3,1,0,px,2,0.3),det(px,1.5,5));return}
   if(gm<Dp-80){gLab='Lamina propria';lamina(x,y,px);return}
   // glands: gently winding columns of cells, with a thin lamina propria between them and an inconspicuous lumen. A gland cell is drawn only if its
   // own centre lies in the gland zone, so the neck of each gland meets the pit and the lamina propria cell by cell and not along a level line
@@ -95,15 +115,55 @@ function mucStomach(t,gm,px,x,y,tm){
   const Pg=46,kg=floor(tw/Pg),tg=tw-(kg+0.5)*Pg,dg=abs(tg),w=det(px,1.5,6);
   voroB(tw,gm,15.5,0.85,138);
   const gs=gm-vDy,ts=t-vDx,ks=floor(ts/P),hs=h2(ks,0,137),Ds=205+45*hs;
-  if(gs>tm-51||!stGland(ts-(ks+0.5)*P-(hs-0.5)*12,gs,Ds)){gLab='Lamina propria';lamina(x,y,px);return}
+  const us=u-vDx,next=k+(us<0?-1:1);   // leave a partition beside a neighbouring mucous unit
+  if(gs>tm-51||!stGland(ts-(ks+0.5)*P-(hs-0.5)*12,gs,Ds)||
+    zone&&abs(us)>39&&abs(gastricZone((next+0.5)*P))>h2(next,0,148)){
+    gLab='Lamina propria';lamina(x,y,px);return}
   const fr=mx(0,(gs-Ds+60)/(tm-45-Ds+60)),pPar=fr<0.1?0.25:fr<0.68?0.6:0.14;let E,H;
-  if(h2(vI,vJ,139)<pPar){gLab='Parietal cell';const m=aa(7.2-vF,px);E=mix(0.55,1.12,m);H=mix(0.3,nucl(vDx,vDy,2.7,2.6,1,0,px,1.6,0.6),w)}
+  // At intermediate power only the nuclei have disappeared. Match the
+  // mean light of each population before the glands themselves fade.
+  if(h2(vI,vJ,139)<pPar){gLab='Parietal cell';const m=aa(7.2-vF,px);E=mix(0.55,1.12,m);H=w?mix(0.07,nucl(vDx,vDy,2.7,2.6,1,0,px,1.6,0.6),w):0.07}
   else{gLab=fr<0.3?'Mucous neck cell':'Chief cell';
-    E=0.48*(1+0.2*(vnoise(x/1.3,y/1.3,140)-0.5)*det(px,0.5,2.5));H=(fr<0.3?0.12:0.36)+mix(0.3,nucl(vDx-(tg>0?3:-3),vDy,2.4,2.3,1,0,px,1.9,0.35),w)}
-  const dp=sstep(Ds+20,Ds+70,gm),lp=line(Pg*0.5-dg,1.2,px)*dp,lum=line(dg,0.55,px)*sstep(0.4,0.62,vnoise(gm/60,kg*3.1,146))*det(px,1,5)*dp;
+    E=px>=2.5?0.48:0.48*(1+0.2*(vnoise(x/1.3,y/1.3,140)-0.5)*det(px,0.5,2.5));
+    H=(fr<0.3?0.12:0.36)+(w?mix(0.055,nucl(vDx-(tg>0?3:-3),vDy,2.4,2.3,1,0,px,1.9,0.35),w):0.055)}
+  const dp=sstep(Ds+20,Ds+70,gm),lp=line(Pg*0.5-dg,1.2,px)*dp,lum=px>=5?0:line(dg,0.55,px)*sstep(0.4,0.62,vnoise(gm/60,kg*3.1,146))*det(px,1,5)*dp;
   if(lp>0.5)gLab='Lamina propria';else if(lum>0.5)gLab='Gland lumen';
   E=mix(mix(E,0.34,lp),0.2,lum);H=mix(mix(H,0.07,lp),0.02,lum);
   oE+=E;oH+=H;
+}
+// One foveola and a pair of winding mucous tubules. Both open into the
+// narrowing floor of the pit. Some turn out of the section and reappear as
+// round profiles near the muscularis mucosae.
+function mucousGlands(u,g,px,tm,k,h,z,probe){
+  const pyl=z>0,D=tm*(pyl?0.43+0.1*z+0.12*(h-0.5):0.25+0.09*h),a=sstep(D-28,D+34,g),
+    off=(h-0.5)*10,dx=u-off*(1-a),i=2*k+(dx>0?1:0),b=h2(i,0,149),cut=b<0.44,
+    end=tm-(cut?156:78)-35*h2(i,0,150),sep=a*(21.5+2*(h-0.5)),du=abs(dx)-sep,
+    r=mix(10,3.4+2.2*h,a),th=mix(24,13.8+1.5*(b-0.5)*a*sstep(0,10,abs(dx)),a),v=mx(0,g-end);
+  // A rounded lip at the surface. Its centre lies halfway to the next pit.
+  const lip=36-(dx>0?off:-off);
+  let d=g<lip?lip-hyp(46-abs(u),lip-g):hyp(du,v)-r,ring=false,dy=0;
+  if(cut&&g>end){dy=g-(tm-75-15*b);const dr=hyp(du,dy)-5;
+    if(dr<d){ring=true;d=dr}}
+  if(probe)return d-th;
+  if(d<0){gLab=g<D?'Gastric pit':'Gland lumen';return}
+  const w=det(px,1.5,5);
+  if(d>=th){
+    gLab='Lamina propria';oE+=0.3;oH+=0.02;
+    // Test the centre of a stromal nucleus against the same curved wall.
+    let n=0;
+    if(w){voro(u+92*k,g,9.6,0.65,132);
+      if(vF<3+px&&h2(vI,vJ,133)<0.42&&abs(u-vDx)<43.5&&g-vDy<tm-47.5&&mucousGlands(u-vDx,g-vDy,px,tm,k,h,z,true)>2.5)
+        n=nucl(vDx,vDy,2.3,2,1,0,px,1.95,0.2)}
+    oH+=mix(0.072,n,w);return}
+  gLab=a<0.5?'Surface mucous cells':pyl?'Pyloric mucous cell':'Cardiac mucous cell';
+  // Nuclei follow the basement membrane, including the round ends. Start
+  // the inner row only where there is space between the daughters.
+  const R=13.4+2.2*h+1.5*(b-0.5),lipR=lip-20.2,q=g<lip?lipR*atan2(46-abs(u),lip-g):ring?atan2(dy,du)*91/TAU:
+    lipR*PI/2+end-lip+(v?R*atan2(v,du):du>=0?g-end:PI*R+end-g),
+    c=floor(q/7),f=q-(c+0.5)*7,basal=th-d;
+  const n=du>=0||g+f>D+26?nucl(basal-3.8,f,mix(2.8,1.9,a),2.4,1,0,px,1.95,0.3):0;
+  const fill=1.8*(h2(c,i,151)-0.5)*w;
+  oE+=mix(0.12,0.48,sstep(9,4,basal+fill));oH+=0.04+mix(mix(0.42,0.29,a)*sstep(8,5,basal),n,w);
 }
 // Find both lips on the shared surface. Halfway round a turn the outlines are
 // a quarter of the blend distance away (0.375 mm at the bladder, see mrgG).
@@ -431,6 +491,14 @@ function tube(x,y,px,d,o){
         if(cyD<g+120){const dp=det(px,60,170),q=sstep(110,430,g);let h=mx(0,1-abs(g-cyD)/90);gH=mn(g,cyD)-h*h*22;tmM=tm*mix(1,0.62,q);
           if(dp>0){const dd=cyD+cyR*(1-dp);h=mx(0,1-abs(g-dd)/90);gm=mn(g,dd)-h*h*22;if(dd<g)sm=cyT;esoK*=mix(1,0.5,q)}}}}}
   if(gm<tmM&&g<tm+tsm*0.6){
+    let zone=0;
+    if(muc===mucStomach&&gm>=0){
+      zone=gastricZone(sm);
+      const k=abs(zone);
+      gOrg=k>0.15&&k<0.85?'Stomach · transition':zone< -0.5?'Stomach · cardia':zone>0.5?'Stomach · antrum':!gPl&&sm<54000?'Stomach · fundus':'Stomach · body';
+      // Mean transmitted light of the whole lining, including open pits.
+      mH=mix(0.19,zone>0?0.10:0.11,k);mE=mix(0.46,zone>0?0.187:0.207,k);
+      oY+=0.018*(1-det(px,14,40))}
     const gq=jt<1&&gm<0&&o.vil?gm/mx(jt,0.04):gm,c=cov?cov(sm,gq,x,y):gm<-vil?0:gm<0?0.45:1,bH=o.mB&&gm>=0?o.mB[0]:mH*c,bE=o.mB&&gm>=0?o.mB[1]:mE*c;   // (o.mB: the far tone of the band under the folds, where it differs from that of the folds themselves)   // (cov: a region's own account of how much of each level above its surface is tissue; villi shorten to nothing towards a junction, from far off as from near)
     if(px>=cut){gLab=c?ml||o.mucName||'Mucosa':'Lumen';if(!c&&ln)gOrg=ln;
       if(muc===mucSqA&&arcD<2||esoK<1&&(muc===mucSquam||muc===mucEso||muc===mucSqA)){   // a squamous lining that is thinner here, or lies on the fibrous lamina of an airway:
@@ -439,6 +507,7 @@ function tube(x,y,px,d,o){
       oH+=bH;oE+=bE;return}
     mcH=mH;mcE=mE;if(muc===mucSmall){vilJ=jt<1?mx(jt,0):1;muc(sm,gm,px,x,y,tmM);vilJ=1}   // (villi shorten by their own rule, see mucSmall; other linings are squeezed towards the surface)
     else if(mj&&muc===mucUro)mucUro(sm,gq,px,x,y,tmM,o.lips,md);
+    else if(muc===mucStomach)mucStomach(sm,gq,px,x,y,tmM,zone);
     else muc(sm,gq,px,x,y,tmM);
     const w=det(px,cut*0.35,cut);if(w<1){oH=mix(bH,oH,w);oE=mix(bE,oE,w);oR*=w}
     return}

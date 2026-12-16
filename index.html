@@ -1291,7 +1291,7 @@ const X=x/1000,Y=y/1000;
 $N[86]=w;$N[99]=0;$N[100]=d;$N[102]=0;if($N[85]){$N[85]=0;$N[87]=-1;vjC=-1;$N[88]=0;vjZ=null;$N[96]=0}
 if(vj&&g0>=vj.m&&X>=vj.x0&&Y>=vj.y0&&X<=vj.x1&&Y<=vj.y1){$N[85]=1;g0=vsJoin(X,Y,px,g0,o);if(g0!==g0)return false}
 if(o.tr&&g0>-60){const T=o.tr,ux=X-T[0],uy=Y-T[1],l=hyp(ux,uy),dw=(l-T[2])*1000;
-if(dw>0&&(T[6]===1?uy>0:T[6]===2?ux<0:uy<0)){const t=sstep(T[3],0,dw),cT=!o.art&&w>=600?1:0;$N[86]=mix(T[4],w,t);
+if(dw>0&&(T[6]===1?uy>0:T[6]===2?ux<0:T[6]===3?ux>0:uy<0)){const t=sstep(T[3],0,dw),cT=!o.art&&w>=600?1:0;$N[86]=mix(T[4],w,t);
 if(T[5]!==cT){$N[85]=1;vjC=mix(T[5],cT,t);if(px<13&&dw<T[3]){vgOwn(o,X,Y);$N[92]=dw;$N[93]=ux/l;$N[94]=uy/l;$N[95]=T[3];$N[96]=1;$N[97]=T[5];$N[98]=cT}}}}
 if(g0>$N[86])return false;
 if(o.over){const ga=w-sdf(o.over.sh,X,Y)*1000+o.over.w;if(ga>g0&&ga>-50){g0=ga;if(g0>$N[86])return false}}
@@ -2163,7 +2163,9 @@ const g=d*1000;if(g<0){gLab=o.lum||'Lateral ventricle';return}
 gLab='Ependyma';$N[4]+=0.5;$N[3]+=0.1;cellsN(x,y,px,7,0.85,2.4,1.8,0.3,156);
 }
 function spleen(x,y,px,d,o){
-const dep=-d*1000;
+const dep=-d*1000,sh=o.sheath?o.sheath(x,y):1e9;
+if(sh<0)return false;
+if(sh<165){gLab='Hilar trabecula';fibro(x,y,px,0.75,163);return}
 if(dep<110){gLab='Splenic capsule';fibroD(x,y,px,0.78,o,dep);return}
 const trv=abs(vnoise(x/2600,y/2600,162)-0.5);
 if(trv<0.012&&px<120){gLab='Trabecula';fibro(x,y,px,0.75,163);return}
@@ -2177,7 +2179,7 @@ const wp=sstep(-75,5,f),g2=sstep(gc-15,gc+15,f),mH=mix(0.22,mix(0.56,0.26,g2),wp
 gLab=f>gc?'Germinal centre':f>0?(gc<1e8?'Mantle zone':'Lymphoid follicle'):f>-70?'Marginal zone':'Red pulp';
 const eF=E-0.086*(1-wp),rF=0.388*(1-wp);
 if(px>8){$N[4]+=eF;$N[3]+=mH;oR+=rF;return}
-LY.f=f;LY.near=f>-150&&(f<70||abs(f-gc)<50);LY.Lx=Lx;LY.Ly=Ly;LY.R=R;LY.gc=gc;LY.ax=ax;LY.ay=ay;LY.tr=trv<0.02;LY.cap=dep<125;LY.sh=o.sh;
+LY.f=f;LY.near=f>-150&&(f<70||abs(f-gc)<50);LY.Lx=Lx;LY.Ly=Ly;LY.R=R;LY.gc=gc;LY.ax=ax;LY.ay=ay;LY.tr=trv<0.02;LY.cap=dep<125;LY.sh=o.sh;LY.sheath=sh<180?o.sheath:null;
 const hm=lyMacro(x,y,px,f),w=det(px,1.5,5);
 voro2(x,y,6.6,0.9,169);const d2=$N[16],bx=$N[33],by=$N[34],bi=wI,bj=wJ;
 let H=spAt(x,y,$N[8],$N[9],vI,vJ,px),Rr=$N[156];
@@ -2526,6 +2528,7 @@ const sx=x-dx,sy=y-dy;$N[156]=0;
 if(LY.tr&&abs(vnoise(sx/2600,sy/2600,162)-0.5)<0.0128)return 0;
 if(hyp(LY.ax-dx,LY.ay-dy)<23||LY.mOn&&hyp(LY.mX-dx,LY.mY-dy)<10.5)return 0;
 if(LY.cap&&-sdf(LY.sh,sx/1000,sy/1000)*1000<112.6)return 0;
+if(LY.sheath&&LY.sheath(sx,sy)<168)return 0;
 return lyCell(dx,dy,i,j,LY.near?LY.R*lyO(sx,sy)-hyp(LY.Lx-dx,LY.Ly-dy):LY.f,LY.gc,px,1);
 }
 function lnAt(x,y,dx,dy,i,j,px){
@@ -2638,27 +2641,72 @@ if(gm<8&&dv>23){gLab='Villus core';if(abs(rv)<3.2&&gm<-30&&gm>-(Hv-wv)){gLab='La
 if(gm>tm-38){gLab='Muscularis mucosae';smusL($N[161]?$N[165]:t,gm,px);return}
 gLab='Lamina propria';lamina(x,y,px);
 }
-function mucStomach(t,gm,px,x,y,tm){
-const P=92,k=floor(t/P),hk=h2(k,0,137),dx=t-(k+0.5)*P-(hk-0.5)*12,Dp=205+45*hk,rl=10;
-const cy=gm<-8?-8:gm>Dp-rl?Dp-rl:gm,dcap=hyp(dx,gm-cy)-rl,inP=dcap<gm,dl=inP?dcap:gm;
-if(dl<0){gLab=gm<0?'Lumen':'Gastric pit';return}
-if(dl<24){gLab='Surface mucous cells';const q=inP?gm+(dx>0?4000:0)+k*977.3:t,c=floor(q/7),f=q-(c+0.5)*7;
-$N[4]+=mix(0.5,0.12,sstep(15,11,dl));$N[3]+=0.04+mix(0.42,nucl(dl-19.5,f,3,2.3,1,0,px,2,0.3),det(px,1.5,5));return}
+function gastricZone(t){
+if(gPl===1)return t<600000?-sstep(593000,586000,t):-sstep(761000,767000,t);
+if(t>325000)return -sstep(330000,336000,t)*sstep(410000,405000,t);
+return sstep(141000,165000,t)*sstep(262000,242000,t);
+}
+function mucStomach(t,gm,px,x,y,tm,zone){
+if(gm<0){gLab='Lumen';return}
 if(gm>tm-45){gLab='Muscularis mucosae';smusL(t,gm,px);return}
+if(zone)t+=abs(zone)*(5*sin(gm/52+t/112)+sstep(200,580,gm)*(9*sin(gm/23+3*vnoise(t/160,gm/145,142))+15*(vnoise(t/95,gm/52,143)-0.5)));
+const P=92,k=floor(t/P),hk=h2(k,0,137),u=t-(k+0.5)*P,z=zone?gastricZone((k+0.5)*P):0;
+if(z&&abs(z)>h2(k,0,148)){mucousGlands(u,gm,px,tm,k,hk,z,false);return}
+const off=(hk-0.5)*12,dx=u-off,Dp=205+45*hk,lip=36-(dx>0?off:-off),end=Dp-10;
+const dl=gm<lip?lip-hyp(46-abs(u),lip-gm):gm<end?abs(dx)-10:hyp(dx,gm-end)-10;
+if(dl<0){gLab='Gastric pit';return}
+if(dl<24){gLab='Surface mucous cells';
+$N[4]+=mix(0.5,0.12,sstep(15,11,dl));const far=0.34*sstep(12,16,dl);
+if(px>=5){$N[3]+=0.04+far;return}
+const R=lip-19.5,L=R*PI/2+end-lip+29.5*PI/2,
+s=gm<lip?R*atan2(46-abs(u),lip-gm):R*PI/2+mn(gm,end)-lip+(gm>end?29.5*atan2(gm-end,abs(dx)):0),
+q=s*Math.round(L/7)/L,f=(q-floor(q)-0.5)*7;
+$N[3]+=0.04+mix(far,nucl(dl-19.5,f,3,2.3,1,0,px,2,0.3),det(px,1.5,5));return}
 if(gm<Dp-80){gLab='Lamina propria';lamina(x,y,px);return}
 const tw=t+9*sin(gm/52+6*vnoise(t/260,gm/400,144))+12*(vnoise(t/70,gm/120,145)-0.5);
 const Pg=46,kg=floor(tw/Pg),tg=tw-(kg+0.5)*Pg,dg=abs(tg),w=det(px,1.5,6);
 voroB(tw,gm,15.5,0.85,138);
 const gs=gm-$N[9],ts=t-$N[8],ks=floor(ts/P),hs=h2(ks,0,137),Ds=205+45*hs;
-if(gs>tm-51||!stGland(ts-(ks+0.5)*P-(hs-0.5)*12,gs,Ds)){gLab='Lamina propria';lamina(x,y,px);return}
+const us=u-$N[8],next=k+(us<0?-1:1);
+if(gs>tm-51||!stGland(ts-(ks+0.5)*P-(hs-0.5)*12,gs,Ds)||
+zone&&abs(us)>39&&abs(gastricZone((next+0.5)*P))>h2(next,0,148)){
+gLab='Lamina propria';lamina(x,y,px);return}
 const fr=mx(0,(gs-Ds+60)/(tm-45-Ds+60)),pPar=fr<0.1?0.25:fr<0.68?0.6:0.14;let E,H;
-if(h2(vI,vJ,139)<pPar){gLab='Parietal cell';const m=aa(7.2-$N[7],px);E=mix(0.55,1.12,m);H=mix(0.3,nucl($N[8],$N[9],2.7,2.6,1,0,px,1.6,0.6),w)}
+if(h2(vI,vJ,139)<pPar){gLab='Parietal cell';const m=aa(7.2-$N[7],px);E=mix(0.55,1.12,m);H=w?mix(0.07,nucl($N[8],$N[9],2.7,2.6,1,0,px,1.6,0.6),w):0.07}
 else{gLab=fr<0.3?'Mucous neck cell':'Chief cell';
-E=0.48*(1+0.2*(vnoise(x/1.3,y/1.3,140)-0.5)*det(px,0.5,2.5));H=(fr<0.3?0.12:0.36)+mix(0.3,nucl($N[8]-(tg>0?3:-3),$N[9],2.4,2.3,1,0,px,1.9,0.35),w)}
-const dp=sstep(Ds+20,Ds+70,gm),lp=line(Pg*0.5-dg,1.2,px)*dp,lum=line(dg,0.55,px)*sstep(0.4,0.62,vnoise(gm/60,kg*3.1,146))*det(px,1,5)*dp;
+E=px>=2.5?0.48:0.48*(1+0.2*(vnoise(x/1.3,y/1.3,140)-0.5)*det(px,0.5,2.5));
+H=(fr<0.3?0.12:0.36)+(w?mix(0.055,nucl($N[8]-(tg>0?3:-3),$N[9],2.4,2.3,1,0,px,1.9,0.35),w):0.055)}
+const dp=sstep(Ds+20,Ds+70,gm),lp=line(Pg*0.5-dg,1.2,px)*dp,lum=px>=5?0:line(dg,0.55,px)*sstep(0.4,0.62,vnoise(gm/60,kg*3.1,146))*det(px,1,5)*dp;
 if(lp>0.5)gLab='Lamina propria';else if(lum>0.5)gLab='Gland lumen';
 E=mix(mix(E,0.34,lp),0.2,lum);H=mix(mix(H,0.07,lp),0.02,lum);
 $N[4]+=E;$N[3]+=H;
+}
+function mucousGlands(u,g,px,tm,k,h,z,probe){
+const pyl=z>0,D=tm*(pyl?0.43+0.1*z+0.12*(h-0.5):0.25+0.09*h),a=sstep(D-28,D+34,g),
+off=(h-0.5)*10,dx=u-off*(1-a),i=2*k+(dx>0?1:0),b=h2(i,0,149),cut=b<0.44,
+end=tm-(cut?156:78)-35*h2(i,0,150),sep=a*(21.5+2*(h-0.5)),du=abs(dx)-sep,
+r=mix(10,3.4+2.2*h,a),th=mix(24,13.8+1.5*(b-0.5)*a*sstep(0,10,abs(dx)),a),v=mx(0,g-end);
+const lip=36-(dx>0?off:-off);
+let d=g<lip?lip-hyp(46-abs(u),lip-g):hyp(du,v)-r,ring=false,dy=0;
+if(cut&&g>end){dy=g-(tm-75-15*b);const dr=hyp(du,dy)-5;
+if(dr<d){ring=true;d=dr}}
+if(probe)return d-th;
+if(d<0){gLab=g<D?'Gastric pit':'Gland lumen';return}
+const w=det(px,1.5,5);
+if(d>=th){
+gLab='Lamina propria';$N[4]+=0.3;$N[3]+=0.02;
+let n=0;
+if(w){voro(u+92*k,g,9.6,0.65,132);
+if($N[7]<3+px&&h2(vI,vJ,133)<0.42&&abs(u-$N[8])<43.5&&g-$N[9]<tm-47.5&&mucousGlands(u-$N[8],g-$N[9],px,tm,k,h,z,true)>2.5)
+n=nucl($N[8],$N[9],2.3,2,1,0,px,1.95,0.2)}
+$N[3]+=mix(0.072,n,w);return}
+gLab=a<0.5?'Surface mucous cells':pyl?'Pyloric mucous cell':'Cardiac mucous cell';
+const R=13.4+2.2*h+1.5*(b-0.5),lipR=lip-20.2,q=g<lip?lipR*atan2(46-abs(u),lip-g):ring?atan2(dy,du)*91/TAU:
+lipR*PI/2+end-lip+(v?R*atan2(v,du):du>=0?g-end:PI*R+end-g),
+c=floor(q/7),f=q-(c+0.5)*7,basal=th-d;
+const n=du>=0||g+f>D+26?nucl(basal-3.8,f,mix(2.8,1.9,a),2.4,1,0,px,1.95,0.3):0;
+const fill=1.8*(h2(c,i,151)-0.5)*w;
+$N[4]+=mix(0.12,0.48,sstep(9,4,basal+fill));$N[3]+=0.04+mix(mix(0.42,0.29,a)*sstep(8,5,basal),n,w);
 }
 function uroLips(bl,u,points,blend=1.5,rise){
 const e=0.001,offset=blend/4;
@@ -2923,6 +2971,13 @@ if(g>-300&&g<cr.D*1.4*ck+tm+400){cryptAt(cr,s,g,ck);
 if($N[196]<g+120){const dp=det(px,60,170),q=sstep(110,430,g);let h=mx(0,1-abs(g-$N[196])/90);gH=mn(g,$N[196])-h*h*22;tmM=tm*mix(1,0.62,q);
 if(dp>0){const dd=$N[196]+cyR*(1-dp);h=mx(0,1-abs(g-dd)/90);gm=mn(g,dd)-h*h*22;if(dd<g)sm=$N[197];$N[205]*=mix(1,0.5,q)}}}}}
 if(gm<tmM&&g<tm+tsm*0.6){
+let zone=0;
+if(muc===mucStomach&&gm>=0){
+zone=gastricZone(sm);
+const k=abs(zone);
+gOrg=k>0.15&&k<0.85?'Stomach · transition':zone< -0.5?'Stomach · cardia':zone>0.5?'Stomach · antrum':!gPl&&sm<54000?'Stomach · fundus':'Stomach · body';
+mH=mix(0.19,zone>0?0.10:0.11,k);mE=mix(0.46,zone>0?0.187:0.207,k);
+$N[6]+=0.018*(1-det(px,14,40))}
 const gq=jt<1&&gm<0&&o.vil?gm/mx(jt,0.04):gm,c=cov?cov(sm,gq,x,y):gm<-vil?0:gm<0?0.45:1,bH=o.mB&&gm>=0?o.mB[0]:mH*c,bE=o.mB&&gm>=0?o.mB[1]:mE*c;
 if(px>=cut){gLab=c?ml||o.mucName||'Mucosa':'Lumen';if(!c&&ln)gOrg=ln;
 if(muc===mucSqA&&$N[168]<2||$N[205]<1&&(muc===mucSquam||muc===mucEso||muc===mucSqA)){
@@ -2931,6 +2986,7 @@ mH+=k*0.284+(1-k)*lH-k1*0.284-(1-k1)*0.106;mE+=k*0.416+(1-k)*lE-k1*0.416-(1-k1)*
 $N[3]+=bH;$N[4]+=bE;return}
 $N[169]=mH;$N[170]=mE;if(muc===mucSmall){$N[167]=jt<1?mx(jt,0):1;muc(sm,gm,px,x,y,tmM);$N[167]=1}
 else if(mj&&muc===mucUro)mucUro(sm,gq,px,x,y,tmM,o.lips,md);
+else if(muc===mucStomach)mucStomach(sm,gq,px,x,y,tmM,zone);
 else muc(sm,gq,px,x,y,tmM);
 const w=det(px,cut*0.35,cut);if(w<1){$N[3]=mix(bH,$N[3],w);$N[4]=mix(bE,$N[4],w);oR*=w}
 return}
@@ -5594,8 +5650,8 @@ const kid=(cx,cy,fl)=>{const rot=fl?0.12:-0.12,sh=mkShape(crSpline(xform(K,cx,cy
 const pn=9,p0=atan2(cy-c[1],cx-c[0]),pc=[],ps=[],pj=[];for(let k=0;k<pn;k++){pc.push(cos(p0+k*TAU/pn));ps.push(sin(p0+k*TAU/pn));pj.push((h2(k,fl?1:0,128)-0.5)*0.34)}
 return add('Kidney',sh,0,kidney,{cx,cy,sx:c[0],sy:c[1],pn,p0,pc,ps,pj,sin:mkShape(ellP(c[0],c[1],9,19,rot),5),pel:mkShape(ellP(c[0],c[1],6,16,rot),2)})};
 const kR=kid(-79,752,false),kL=kid(80,740,true);
-add('Spleen',SP([[124,588],[134,594],[140,620],[137,650],[128,668],[120,661],[123,638],[122,608]],2),0,spleen);
-S.stomach=SP([[54,573],[82,569],[105,582],[113,610],[105,642],[85,665],[56,676],[31,673],[27,662],[41,654],[57,647],[69,632],[73,612],[65,596],[51,589],[45.7,577.3],[36.7,565.05],[27.7,552.8],[28.4,550],[31.3,550.2],[40.3,562.45],[49.3,574.7]],6,true);
+const spl=add('Spleen',SP([[124,588],[134,594],[140,620],[137,650],[128,668],[120,661],[123,638],[122,608]],2),0,spleen);
+S.stomach=SP([[54,573],[82,569],[105,582],[113,610],[105,642],[85,662],[56,672.7],[31,673],[27,662],[41,654],[57,647],[69,632],[73,612],[65,596],[51,589],[45.7,577.3],[36.7,565.05],[27.7,552.8],[28.4,550],[31.3,550.2],[40.3,562.45],[49.3,574.7]],6,true);
 duo.join=[S.stomach];
 tubeOrg('Stomach',S.stomach,'gi',{join:[duo.sh],muc:mucStomach,tm:1000,tsm:900,tmp:2600,tad:300,fA:2200,fP:9000,cut:40,mH:0.21,mE:0.54,
 alt:(X,Y)=>sstep(1,3,(X-47.5)*-0.592+(Y-576)*-0.806),altMuc:mucEso,altName:'Esophagus'});
@@ -5673,8 +5729,23 @@ haL=cs('Left hepatic artery',[[-21,627],[-17,622.2],[-12,617.3],[-6,612.7],[0.5,
 const pvT=cs('Portal vein',[[-4,705],[-9,696],[-14,686],[-18.5,675],[-22,663],[-24.5,651],[-26.2,640],[-27.3,631.5]],[5.6,5.8,6,6.1,6.1,6,5.9,5.6],600,false),
 pvR=cs('Right portal vein',[[-27.3,631.5],[-31,626],[-37,620.4],[-44.5,616],[-53,613.4],[-62,612.5]],[4.5,4.4,4.2,3.9,3.4,2.7],400,false),
 pvL=cs('Left portal vein',[[-27.3,631.5],[-23.5,624.5],[-17.5,617],[-10.5,610.3],[-2.5,604.5]],[3.9,3.8,3.6,3.2,2.5],400,false);
-tree([haP,haR,haL],1.2,0.2,[-13,677],[-21,627,2.6,2500,450,0],(X,Y)=>Y<627?X<-21?'Right hepatic artery':'Left hepatic artery':haN(X,Y));
-tree([pvT,pvR,pvL],2.4,0.3,[-25.5,676],[-27.3,631.5,6.6,3000,400,0],(X,Y)=>Y<631.5?X<-27.3?'Right portal vein':'Left portal vein':'Portal vein');
+const hepatic=tree([haP,haR,haL],1.2,0.2,[-13,677],[-21,627,2.6,2500,450,0],(X,Y)=>Y<627?X<-21?'Right hepatic artery':'Left hepatic artery':haN(X,Y));
+const portal=tree([pvT,pvR,pvL],2.4,0.3,[-25.5,676],[-27.3,631.5,6.6,3000,400,0],(X,Y)=>Y<631.5?X<-27.3?'Right portal vein':'Left portal vein':'Portal vein');
+const splA=tree([
+cs('Splenic artery',[[6,689],[14,685],[22,682.3],[32,685.1],[42,682.4],[51,681.2],[61,680.1],[72,675.9],[80,674.4],[88,671.5],[94,664.8],[101,659.1],[108,652.5],[112,644.6],[115,640]],
+radS([2.25,2.1,1.8,1.55,1.6,1.55,1.45]),460,true),
+cs('',[[115,640],[117.5,632],[119.7,624.8],[121.5,619.2],[125,616.8],[127.8,613.6]],radS([1.18,1,0.68,0.32])),
+cs('',[[115,640],[118,637.6],[122.6,635.8],[125.6,632.7],[127.7,631]],radS([1.08,0.85,0.54,0.3]))],
+0.92,0.31,[6,690],[115,640,2.2,3900,250,0],(X,Y)=>Y<637||X>118?'Splenic artery · hilar branch':'Splenic artery');
+const splV=tree([
+cs('Splenic vein',[[-4,705],[14,703.8],[34,701.3],[54,696.6],[63,687.2],[68,682.50],[71,681.1],[75,679.97],[77.6,679.9],[82,680.85],[88,679.25],[93,675.2],[99,666.6],[104,663.7],[109,660.5],[115.5,651.8]],
+radS([4.6,4.1,3.6,2.7,1.65,1.75,1.91,2.14,2.14]),340,false),
+cs('',[[115.5,651.8],[118.2,646.6],[122.4,642.6],[126,641],[129.6,637]],radS([1.85,1.4,0.92,0.48])),
+cs('',[[115.5,651.8],[119.8,651.7],[123,652.9],[126,655.3],[128,658.4]],radS([1.52,1.3,0.8,0.46]))],
+1.35,0.32,[-4,705],[115.5,651.8,3.7,1900,210,0,3],(X,Y)=>Y<648||X>119?'Splenic vein · hilar tributary':'Splenic vein');
+spl.sheath=(x,y)=>{const X=x/1000,Y=y/1000;
+if(X>132||Y<611||Y>661)return 1e9;
+return mn(sdf(splA.sh,X,Y)*1000-250,sdf(splV.sh,X,Y)*1000-210)};
 add('Liver',S.liver,0,liver,{sheath:(x,y)=>{const X=x/1000,Y=y/1000;const gap=hepaticGap(X< -36?bileR:bileL,X,Y);
 if(Y>637||Y<598||X<-68||X>4)return gap;
 const q=mn(mn(sdf(cbd.sh,X,Y),sdf(lhd.sh,X,Y))*1000-1500,mn(mn(sdf(pvR.sh,X,Y),sdf(pvL.sh,X,Y)),sdf(pvT.sh,X,Y))*1000-1100,mn(sdf(haR.sh,X,Y),sdf(haL.sh,X,Y))*1000-1000);
@@ -5752,7 +5823,9 @@ P.reach=mx(P.reach||0,P.w+K/4);P.ext=P.reach/1000+0.02;for(const o of [P,Q]){con
 ORG.splice(ORG.indexOf(lra),1);ORG.splice(ORG.indexOf(lav)+1,0,lra);
 jn(ao,lra,[6,744,28,764],1600,3500,7.5);jn(ao,rra,[-12,742,9,762],1600,3500,7.5);jn(ivc,lrv,[-18,734,4,754],1600,3000,6);jn(ivc,rrv,[-34,748,-8,768],1600,3000,6);
 jn(lrv,lav,[32,735,48,749],900,1800,4);
-for(const v of [ao,ivc,lra,rra,lrv,rrv,lav]){const gv=o=>!o.art&&o.w>=600;v.vjR=gv(v)||v.vj.some(J=>gv(J.o))?700:60}
+jn(hepatic,splA,[2,682,16,696],420,1800,3.2);
+jn(portal,splV,[-12,694,7,714],440,2200,3.6);
+for(const v of [ao,ivc,lra,rra,lrv,rrv,lav,hepatic,portal,splA,splV]){const gv=o=>!o.art&&o.w>=600;v.vjR=gv(v)||v.vj.some(J=>gv(J.o))?700:60}
 kR.under=[urR,rra,rrv];kL.under=[urL,lra,lrv];
 both(s=>add('Axillary lymph node',EL(s*152,399,6.5,4.2,s*-0.5,3),0,lymphNode,{hil:[s*(152+4.2*sin(0.5)),399+4.2*cos(0.5),-s*sin(0.5),-cos(0.5)]}));
 both(s=>add('Inguinal lymph node',EL(s*38,918,6,4,0,3),0,lymphNode,{hil:[s*38,922,0,-1]}));
@@ -8984,8 +9057,13 @@ const STOPS=[
  {t:'Major duodenal papilla',s:'The common bile duct and the pancreatic duct meet in the ampulla, ringed by the sphincter of Oddi, and open at the tip of the papilla',x:-40.8,y:710.8,w:12000},
  {t:'Duodenum',s:'Villi over Brunner glands',x:-48.9,y:693,w:2000},
  {t:'Duodenojejunal flexure',s:'The duodenum turns forward as the jejunum; its Brunner glands have thinned out on the way',x:30,y:719,w:30000},
- {t:'Stomach',s:'Pits, parietal and chief cells',x:113.3,y:612,w:1500,find:'Parietal cell',r:2,step:30,px:2},
  {t:'Gastroesophageal junction',s:'Squamous meets columnar',x:44.01,y:574.58,w:2600},
+ {t:'Gastric cardia',s:'Just beyond the esophagus, a narrow band of coiled glands secretes mucus.',x:46.25,y:577.3,w:1800,h:1500},
+ {t:'Gastric fundus',s:'Shallow pits lead to long glands. Look for pink parietal cells and the darker chief cells near the base.',x:82,y:569.42,w:1900,h:1750},
+ {t:'Stomach',s:'The body shares the fundic pattern. A parietal cell lies at the centre of this field.',x:113.3,y:612,w:1500,find:'Parietal cell',r:2,step:30,px:2},
+ {t:'Gastric antrum',s:'Pits extend about halfway down the mucosa. Short, branching pyloric glands with pale mucous cells open into their bases.',x:49,y:674.116,w:1900,h:1750},
+ {t:'Splenic vessels',s:'Follow the winding splenic artery above the pancreas. The wider vein passes behind the pancreas on its way to the portal vein.',x:72,y:675.9,w:174000,h:166000},
+ {t:'Splenic hilum',s:'The artery divides above the venous tributaries. Trabeculae carry the vessels into the spleen.',x:119,y:637,w:44000,h:53000},
  {t:'Spleen',s:'White pulp in red pulp',x:130,y:628,w:1100},
  {t:'Lymph node',s:'Capsule and subcapsular sinus, cortex with follicles, paracortex, and a medulla of cords and sinuses that reaches the hilum',x:152,y:399,w:16000},
  {t:'Lymphoid follicle',s:'A germinal centre with tingible body macrophages, inside its mantle of small lymphocytes',x:155.295,y:394.984,w:700},
