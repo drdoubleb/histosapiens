@@ -379,6 +379,7 @@ function buildCoronal(){
   const cbd=NEW(tubeOrg('Common bile duct',ST(bdC,prof(bdC,(l,L)=>l<12?1.45+0.04*l:l<lAm-4?mn(1.9,1.9+0.002*(l-12)):l<lAm?mix(1.9,1.1,sstep(lAm-4,lAm,l)):mix(1.1,0.35,sstep(lAm,L,l))),4.5,true),'gi',Object.assign({},BD,
     {arcs:[{l0:0,r:rRH},{l0:bdAt(-34,630.5),r:rCH},{l0:bdAt(-33.4,662.5),r:rCB},{l0:bdAt(-31.5,694),r:rCP},{l0:lAm,r:rAm}],cv:bdV,blend:2,ext:1.05,seed:951})));
   const lhd=NEW(tubeOrg('Left hepatic duct',ST([[-21,619],[-26,623.5],[-30.5,627.5],[-34.5,630.5]],1.45,3,true),'gi',Object.assign({},BD,{wf:bw(0.06,0.74),seed:952})));
+  const bileR=hepaticTree(true,cbd),bileL=hepaticTree(false,lhd);
   const cyd=NEW(tubeOrg('Cystic duct',ST([[-54.5,635],[-50,635],[-46,638],[-43,644],[-41,651.5],[-38.5,658],[-35,662]],1.15,3,true),'gi',
     Object.assign({},BD,{tmp:320,fA:720,fP:2300,fK:7,wf:bw(0.12,1),subName:'Lamina propria',seed:953})));
   const pdC=[[74,694],[50,696.6],[22,699.5],[-4,701.5],[-18,703.5],[-27,707.5],[-32,708.2],[-35.5,707.2],[-38.4,705.6]];
@@ -409,9 +410,10 @@ function buildCoronal(){
   tree([haP,haR,haL],1.2,0.2,[-13,677],[-21,627,2.6,2500,450,0],(X,Y)=>Y<627?X<-21?'Right hepatic artery':'Left hepatic artery':haN(X,Y));
   tree([pvT,pvR,pvL],2.4,0.3,[-25.5,676],[-27.3,631.5,6.6,3000,400,0],(X,Y)=>Y<631.5?X<-27.3?'Right portal vein':'Left portal vein':'Portal vein');   // (both start again behind the first part of the duodenum)
   // at the porta the hepatic ducts and vessels go into the liver wrapped in a sheath of connective tissue, which the hepatocytes end against
-  add('Liver',S.liver,0,liver,{sheath:(x,y)=>{const X=x/1000,Y=y/1000;if(Y>637||Y<598||X<-68||X>4)return 1e9;
+  add('Liver',S.liver,0,liver,{sheath:(x,y)=>{const X=x/1000,Y=y/1000;const gap=hepaticGap(X< -36?bileR:bileL,X,Y);
+    if(Y>637||Y<598||X<-68||X>4)return gap;
     const q=mn(mn(sdf(cbd.sh,X,Y),sdf(lhd.sh,X,Y))*1000-1500,mn(mn(sdf(pvR.sh,X,Y),sdf(pvL.sh,X,Y)),sdf(pvT.sh,X,Y))*1000-1100,mn(sdf(haR.sh,X,Y),sdf(haL.sh,X,Y))*1000-1000);
-    return q-400*(vnoise(x/600,y/600,955)-0.5)}});
+    return mn(gap,q-400*(vnoise(x/600,y/600,955)-0.5))}});
   // The ureters pass over the iliac vessels, descend on either side of the bladder and
   // turn medially through the detrusor. Each opens separately at one corner of the trigone.
   bladder.mrg=[];bladder.mrgW=0;

@@ -2,11 +2,7 @@
 // midline, height on the slide and luminal radius in mm. A branch starts
 // inside its parent. Most small branches turn away from the section.
 function bronchialPaths(right){
-  const paths=[];
-  function branch(name,...p){
-    const pts=[],r=[];
-    for(let i=0;i<p.length;i+=3){pts.push([p[i],p[i+1]]);r.push(p[i+2])}
-    paths.push({name,pts,r})}
+  const {paths,branch}=branchList();
   const seg='Segmental bronchus',sub='Subsegmental bronchus',small='Small bronchus';
   if(right){
     branch('Right main bronchus',25,372.7,4.9, 29,377.45,5.42, 33,381,5.04, 41.3,383.35,4.28, 48.6,383.85,3.94, 54.2,389.4,3.61, 58.7,399,3.4, 62.9,410.8,3.16, 65.25,420,3.02);
@@ -92,17 +88,7 @@ function bronchialPaths(right){
 // each small square are needed when the user zooms in.
 function bronchialTree(right,tr){
   const sign=right?-1:1,start=right?392:406,paths=bronchialPaths(right);
-  const grid=[],id=(x,y)=>floor(x/5)+32*floor(y/5);
-  for(const p of paths){
-    const xy=crSpline(p.pts,false,1.1),rad=radS(p.r);
-    let i=0;
-    for(let j=0;j<p.pts.length-1;j++){
-      const [x,y]=p.pts[j],[u,v]=p.pts[j+1],m=Math.ceil(hyp(x-u,y-v)/1.1);
-      for(let a=0;a<m;a++,i+=2){
-        const X=xy[i],Y=xy[i+1],dx=xy[i+2]-X,dy=xy[i+3]-Y,r=rad((j+a/m)/(p.r.length-1)),dr=rad((j+(a+1)/m)/(p.r.length-1))-r;
-        const e={X,Y,dx,dy,q:1/(dx*dx+dy*dy),r,dr,p},w=r+4;
-        for(let b=floor((Y-w)/5);b<=floor((Y+w)/5);b++)for(let c=floor((X-w)/5);c<=floor((X+w)/5);c++)
-          (grid[c+b*32]||(grid[c+b*32]=[])).push(e)}}}
+  const grid=branchGrid(paths,1.1,5,32,4),id=(x,y)=>floor(x/5)+32*floor(y/5);
   const main=paths[0];
   let radius,which;
   function field(X,Y){
@@ -128,7 +114,7 @@ function bronchialTree(right,tr){
   const loops=contour(k=>field(x0+(k%nx)*h,y0+floor(k/nx)*h),nx,ny,x0,y0,h,
     (val,q)=>{for(let k=row*nx;k<(row+1)*nx-1;k++)if((val(k)<0)!==(val(k+1)<0))q.push(k)});
   const P=thin(loops.sort((a,b)=>b.length-a.length)[0],0.003),n=P.length/2;
-  const sh=mkShape(P,4,0.46),bins=[],edges=[];
+  const sh=mkShape(P,4,0.46),edges=[];
   // Match the distance along the lining on each bank to the old
   // tracheal wall. The last rings and ciliary border continue across it.
   const cuts=[];
@@ -139,34 +125,11 @@ function bronchialTree(right,tr){
     const u=(start-x-y)/(dx+dy);
     if(x<39&&u>=0&&u<1)cuts.push({s:s+u*l,offset:sarc(tr.sh,sign*(x+u*dx),y+u*dy)-sign*(s+u*l)});
     edges.push({x,y,dx,dy,l,q:1/(l*l),s,r:radius,name:which.name});s+=l}
-  // At a vertex the bisector gives both adjacent edges the same count of
-  // cells. Without it the nuclei fan out along the outside of each bend.
-  const slope=(a,b)=>(a.dx*b.dy-a.dy*b.dx)/(a.l*b.l+a.dx*b.dx+a.dy*b.dy||1);
   const step=0.56,cols=250;
-  for(let i=0;i<n;i++){
-    const a=edges[i],b=edges[(i+1)%n],w=mn(2.62,0.5+mx(a.r,b.r)*0.49);
-    a.k0=slope(edges[(i+n-1)%n],a);a.k1=slope(a,b);a.dr=b.r-a.r;
-    a.t=sign*a.s+cuts[+(a.s>(cuts[0].s+cuts[1].s)/2)].offset;
-    for(let j=floor((mn(a.y,b.y)-w-y0)/step);j<=floor((mx(a.y,b.y)+w-y0)/step);j++)
-      for(let k=floor((mn(a.x,b.x)-w)/step);k<=floor((mx(a.x,b.x)+w)/step);k++)
-        (bins[j*cols+k]||(bins[j*cols+k]=[])).push(i)}
-  // A segment farther from the bin centre than the nearest one by
-  // more than the bin diagonal cannot win anywhere in that square.
-  // This matters in the very curved walls on either side of a fork.
-  for(let k=0;k<bins.length;k++){
-    const b=bins[k];if(!b||b.length<3)continue;
-    const X=(k%cols+0.5)*step,Y=y0+(floor(k/cols)+0.5)*step;
-    let best=Infinity;
-    for(const i of b){
-      const e=edges[i],x=X-e.x,y=Y-e.y,t=c01((x*e.dx+y*e.dy)*e.q);
-      e.dist=hyp(x-t*e.dx,y-t*e.dy);best=mn(best,e.dist)}
-    let n=0;
-    for(const i of b)if(edges[i].dist<=best+1.415*step)b[n++]=i;
-    b.length=n}
-  const first=new Uint32Array(bins.length+1),idx=new Uint16Array(bins.reduce((m,b)=>m+b.length,0)),inside=new Uint8Array(bins.length),names=[null];
-  for(let k=0;k<bins.length;k++){
-    const b=bins[k];first[k+1]=first[k]+(b?b.length:0);
-    if(b)idx.set(b,first[k]);
+  for(const a of edges)a.t=sign*a.s+cuts[+(a.s>(cuts[0].s+cuts[1].s)/2)].offset;
+  const {first,idx}=branchBins(edges,0,y0,step,cols,r=>mn(2.62,0.5+r*0.49));
+  const inside=new Uint8Array(first.length-1),names=[null];
+  for(let k=0;k<inside.length;k++){
     const x=(k%cols+0.5)*step,y=y0+(floor(k/cols)+0.5)*step;
     if(sdf(sh,x,y)<0.32){
       field(x,y);
@@ -206,21 +169,6 @@ function bronchusName(right,x,r,name){
   if(right&&x>34&&name==='Right main bronchus')return 'Bronchus intermedius';
   return name}
 
-let brS=0,brR=0,brNX=0,brNY=0,brName='';
-function airwayEdge(o,X,Y,k){
-  let b=null,best=16,u=0,v=0;
-  for(let i=o.first[k],end=o.first[k+1];i<end;i++){
-    const a=o.edges[o.idx[i]],x=X-a.x,y=Y-a.y,p=(x*a.dx+y*a.dy)*a.q,t=c01(p),dx=x-t*a.dx,dy=y-t*a.dy,d=dx*dx+dy*dy;
-    if(d<best){b=a;best=d;u=p;v=(x*a.dy-y*a.dx)*a.q}}
-  if(!b)return 9;
-  const t=c01((u+v*b.k0)/mx(0.5,1+v*(b.k0+b.k1)));
-  brNX=o.sign*b.dy/b.l;brNY=-b.dx/b.l;
-  brS=b.t+o.sign*t*b.l;brR=b.r+t*b.dr;brName=b.name;
-  // Past an endpoint, use the bisector normal too. At a sharp carina
-  // either edge alone can give the wrong sign inside the lumen.
-  const side=u<0?v-u*b.k0:u>1?v+(u-1)*b.k1:v;
-  return side<0?-sqrt(best):sqrt(best)}
-
 function proximalAirway(x,y,px,d,o){
   if(abs(x)+y>=(x<0?392000:406000))return false;
   return tube(x,y,px,d,o)}
@@ -253,7 +201,7 @@ function bronchialWall(x,y,px,d,o){
   if(X<39&&p<0)return false;
   const bin=floor((Y-o.baseY)/o.step)*o.cols+floor(X/o.step);
   if(d< -0.36&&o.inside[bin]){gOrg=o.names[o.inside[bin]];gLab='Lumen';return}
-  const f=airwayEdge(o,X,Y,bin),r=brR;
+  const f=branchEdge(o,X,Y,bin),r=brR;
   if(f===9||d>0.33&&f<0)return false;
   const k=X<43&&Y>360?sstep(0,12,p):1;
   let g=f*1000,s=brS*1000;
@@ -277,7 +225,7 @@ function bronchialWall(x,y,px,d,o){
       if(px<40&&dc>34&&g>mus+28&&g<end-32&&glandF(x,y)>thr){gLab='Seromucous glands';oE+=GLE;oH+=GLH;return}}
     else if(glandCell(x,y,thr)){
       const A=o.sign*gaX/1000,B=gaY/1000;
-      const z=airwayEdge(o,A,B,floor((B-o.baseY)/o.step)*o.cols+floor(A/o.step))*1000;
+      const z=branchEdge(o,A,B,floor((B-o.baseY)/o.step)*o.cols+floor(A/o.step))*1000;
       if(z>mus+35&&z<end-35&&bronchialPlate(brS*1000,z,P,w,k,r)>35){glandDraw(x,y,px);return}}
     gLab='Submucosa';fibro(x,y,px,0.49,162);return}
   if(g<tm){
@@ -338,7 +286,7 @@ function lungProfiles(air,fis,node){
   function blocked(x,y,r){
     const X=x*air.sign,d=sdf(air.sh,x,y);
     if(d<r+2.55){
-      const f=airwayEdge(air,X,y,floor((y-air.baseY)/air.step)*air.cols+floor(X/air.step));
+      const f=branchEdge(air,X,y,floor((y-air.baseY)/air.step)*air.cols+floor(X/air.step));
       if(d<r+0.36||f<r+0.25+0.36*brR)return true}
     return sdf(node,x,y)<r+0.11||fis.some(c=>curveAt(c,x,y)&&cvS>0&&cvS<c.L&&abs(cvN)<r+0.11)}
   for(let j=55;j<111;j++)for(let i=-28;i<=27;i++){
