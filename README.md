@@ -2,7 +2,7 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files. The browser computes every pixel as you look at it. At 40× the coronal slide would be about 25 terapixels. The page is about 671 KB, or 259 KB compressed in transit.
+`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files. The browser computes every pixel as you look at it. At 40× the coronal slide would be about 25 terapixels. The page is about 675 KB, or 261 KB compressed in transit.
 
 It is a stylised teaching model, not a diagnostic reference.
 
@@ -23,7 +23,7 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 | Show or hide the panel | `H` | Menu |
 | Fullscreen | `F` | |
 
-The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 271 stops across the three slides; a stop that needs the other section or the other sex switches for you.
+The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 273 stops across the three slides; a stop that needs the other section or the other sex switches for you.
 
 **Explore the H&E.** The slide now uses the former Realistic rendering throughout. Zoom in at **Follicular epithelium** to see the irregular outlines of thyroid follicles. At the papillary microcarcinoma, look for variation in nuclear grooves and overlap. The final stop, **The nuclei**, takes you down to clumps of chromatin.
 
@@ -51,7 +51,11 @@ At **Uterotubal junction**, follow the lumen from a corner of the uterine cavity
 
 In the sagittal section, compare **Female bladder neck** and **Male bladder neck**. Follow the detrusor as it narrows around the beginning of the urethra. In the male, the pale outer coat tapers at the base of the prostate, where the smooth muscle meets the fibromuscular stroma. Look for the first prostatic glands just beyond it. [See the junction at several magnifications](docs/bladder-neck.webp).
 
-In the coronal section, start at **Rete testis**. Follow its low cuboidal lining into the **Efferent ductules**. Groups of tall ciliated cells alternate with shorter absorptive cells, giving the lumen its scalloped edge. The many profiles in the **Epididymis** are cuts through one coiled duct. At **Tail of the epididymis**, a final coil turns into the **Vas deferens**. Look for the circular muscle between two longitudinal layers. [Compare the testis, epididymis and vas](docs/spermatic.webp).
+In the male coronal section, start at **Spermatogenesis**. Follow the cells from the basement membrane towards the lumen. Spermatogonia lie near the base, alongside the pale nuclei of Sertoli cells with their prominent nucleoli. Primary spermatocytes have larger nuclei with coarse clumps of chromatin. At **Spermiogenesis**, compare small round spermatids with groups of dark, elongating heads. Fine tufts of tails extend into the lumen. Different stages can appear side by side in a human tubule.
+
+Follow the low cuboidal lining of the **Rete testis** into the **Efferent ductules**. Groups of tall ciliated cells alternate with shorter absorptive cells, giving the lumen its scalloped edge. The many profiles in the **Epididymis** are cuts through one coiled duct. Compare the head with **Sperm storage** in the tail at the same magnification. The principal cells and their stereocilia become shorter, the muscle coat thickens and the lumen holds more sperm. Routine H&E shows these regional differences but cannot tell you whether an individual sperm is motile. [Compare the germ cells and epididymal duct before and after](docs/spermatogenesis.webp).
+
+At **Tail of the epididymis**, a final coil turns into the **Vas deferens**. Look for the circular muscle between two longitudinal layers. [Compare the testis, epididymis and vas](docs/spermatic.webp).
 
 At **Paired sperm ducts**, the teaching section bends to follow both vasa up from the scrotum and around the bladder. At **Ejaculatory ducts**, trace each ampulla to the duct of its seminal vesicle and follow the two resulting ducts to separate openings in the prostatic urethra. [Compare the junctions and openings](docs/paired-ducts.webp).
 

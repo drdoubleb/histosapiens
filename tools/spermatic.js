@@ -13,6 +13,36 @@ const feeds=[[[-1.03,0.78],[-1.18,0.29],[-1.06,-0.3],[-1.32,-0.88],[-1.52,-1.48]
 const outlet=crSpline([[8.48,896.37],[6.61,897.4],[5.4,898.72],[3.32,901.22],[1.87,903.64],[0.92,905.76],[0.74,906.64]],false,0.012);
 const svPath=crSpline([[13.97,897.8],[12.37,898.39],[10.09,898.7],[7.63,898.45],[5.44,898.65]],false,0.012);
 
+// Compare whole fields of coiled profiles at one magnification. A dark
+// head occupies only a fraction of a lumen labelled as containing sperm.
+function maturation(E,pl,side){
+  const stages=['Spermatogonium','Primary spermatocyte','Round spermatid','Elongating spermatid'];
+  // Walk one radius of the profile shared by the two close-ups.
+  if(!pl&&side===1)for(const px of [0.2,0.75]){
+    const seen=new Set();
+    for(let x=11440;x<=11532;x+=0.25){
+      const {part}=E.identify(x,957973,px);
+      if(stages.includes(part)||part==='Tubule lumen')seen.add(part)}
+    assert.deepEqual([...seen],[...stages,'Tubule lumen'],'germ cells from base to lumen')}
+  function field(cx,cy,organ){
+    const counts=new Map();let dark=0;
+    for(let y=cy-360;y<cy+360;y+=7)for(let x=cx-360;x<cx+360;x+=7){
+      const q=E.identify(x,y,0.3);
+      if(q.organ!==organ)continue;
+      counts.set(q.part,(counts.get(q.part)||0)+1);
+      if(q.part==='Spermatozoa in the lumen'&&q.rgb[0]<152)dark++}
+    const n=part=>{assert(counts.has(part),[pl,cx,cy,part].join(' '));return counts.get(part)};
+    if(organ==='Testis'){
+      for(const part of ['Sertoli cell',...stages])n(part);
+      return}
+    return {lining:n('Pseudostratified epithelium')+n('Principal cell')+n('Basal cell'),fringe:n('Stereocilia'),
+      muscle:n('Smooth muscle coat'),heads:dark/n('Spermatozoa in the lumen')}}
+  if(pl)field(-53000,950000,'Testis');else field(side*11500,958000,'Testis');
+  const head=pl?field(-49000,935000,epi):field(side*12000,938600,epi);
+  const tail=pl?field(-43700,961000,epi):field(side*16000,974650,epi);
+  assert(head.lining>tail.lining&&head.fringe>tail.fringe,'taller lining and longer stereocilia in the head');
+  assert(tail.muscle>head.muscle&&tail.heads>head.heads,'more muscle and denser luminal sperm in the tail')}
+
 function trace(E,side,path,expected){
   for(const px of [1,4,16,64]){
     const seen=[];
@@ -72,6 +102,7 @@ for(const pl of [0,1]){
   const [x0,y0,a]=pl?[-46.28,938.62,0.62]:[11.2,942.62,1],b=Math.sqrt(1-a*a);
   const paths=feeds.map(p=>crSpline(p.map(([u,v])=>[x0+a*u-b*v,y0+b*u+a*v]),false,0.012));
   for(const side of pl?[1]:[1,-1]){
+    maturation(E,pl,side);
     for(const path of paths)trace(E,side,path,[rete,eff,epi]);
     checkBody(E,side,course,paths);
     trace(E,side,course,pl?[epi,vas]:[epi,vas,amp]);
@@ -91,9 +122,14 @@ for(const pl of [0,1]){
       for(const px of [0.25,1,4,16]){
         const q=E.identify(side*x*1000,y*1000,px);
         assert.deepEqual([q.organ,q.part],[organ,part],[x,y,side,px,q.organ,q.part].join(' '))}}}
-  if(!pl)for(const [name,organ] of [[rete,rete],[eff,eff],['Tail of the epididymis',vas],
+  if(!pl)for(const [name,organ,part] of [['Spermatogenesis','Testis','Primary spermatocyte'],
+      ['Spermiogenesis','Testis','Elongating spermatid'],[epi,epi,'Spermatozoa in the lumen'],['Sperm storage',epi,'Spermatozoa in the lumen'],
+      [rete,rete],[eff,eff],['Tail of the epididymis',vas],
       ['Vas deferens',vas],['Paired sperm ducts',vas],['Ejaculatory ducts',duct]]){
     const stop=stops().find(s=>s.t===name);
     assert(stop&&!stop.pl&&stop.sex===1,name);
-    assert.equal(E.identify(stop.x*1000,stop.y*1000,stop.w/1280).organ,organ,name)}}
-console.log('spermatic: passed rectal wall, rete, efferent ductules, epididymal continuity, vasa, paired outlets, linings, muscle and tour stops');
+    for(const width of [375,1280]){
+      const q=E.identify(stop.x*1000,stop.y*1000,stop.w/width);
+      assert.equal(q.organ,organ,name);
+      if(part)assert.equal(q.part,part,name)}}}
+console.log('spermatic: passed rectal wall, germ cells, rete, efferent ductules, epididymal regions and continuity, vasa, paired outlets, linings, muscle and tour stops');

@@ -277,4 +277,9 @@ module.exports=[
   {name:'upper-ribs',about:'upper rib cortices and lung apex on both sides',tiles:1,px:[1,4,16,65,151,256],
     points:both(0,[1,-1].flatMap(s=>[[s*113.26,333.33,'first rib'],[s*113.9,338.54,'site of former overlap'],
       [s*133.21,360.25,'second rib'],[s*138.74,384.55,'third rib']]))},
+  {name:'spermatogenesis',about:'germ cell rows, luminal tufts and the head, body and tail of the epididymis',tiles:1,
+    px:[0.1,0.37,0.5,1,1.45,1.5,2,2.5,3,4,4.99,5,5.99,6,7.99,8,8.99,9,11.99,12,16,25,64,90,91],
+    points:[[0,1,11.485,957.958,'spermatocyte'],[0,1,11.52,957.973,'elongating spermatid'],[0,1,-11.5,958,'opposite testis'],
+      [0,1,10.67,940.61,'entry'],[0,1,12.12,938.6,'principal cells'],[0,1,-16,974.65,'storage'],[0,1,13.65,975.74,'exit'],
+      [1,1,-53,950,'tubules'],[1,1,-49,935,'head'],[1,1,-41.22,951,'body'],[1,1,-43.7,961,'tail']]},
 ];
