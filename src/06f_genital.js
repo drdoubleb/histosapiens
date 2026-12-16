@@ -110,15 +110,16 @@ function mediastinumTestis(x,y,px,d,o){
   // Low cuboidal rete lining, then alternating tall ciliated and short
   // absorptive cells. The height varies on the luminal side of the ductule.
   const scallop=0.5+0.5*sin(t*TAU/115+sin(t/74)),tall=eff*sstep(0.14,0.89,scallop);
-  const height=mix(9+eff*3+16*tall,36,ep),base=mix(9,23,eff)+13*ep;
+  const height=mix(9+eff*3+16*tall,47,ep),base=mix(9,23,eff)+13*ep;
   const g=f*1000-base+height;
   gOrg=ep>0.5?'Epididymis':eff>0.5?'Efferent ductules':f<0.033?'Rete testis':'Testis';
   if(g<height){
     if(g<0){
-      if(ep>0.5&&g> -7){gLab='Stereocilia';oE+=0.24+0.11*sin(t*4);return}
+      if(ep>0.5&&g> -11){gLab='Stereocilia';oE+=0.28+0.11*det(px,0.6,2)*sin(t*4);return}
       if(tall>0.65&&g> -5){gLab='Cilia';oE+=0.18+0.08*sin(t*TAU);return}
-      gLab=ep>0.5?'Spermatozoa in the lumen':'Lumen';oE+=0.047+0.15*ep;
-      oH+=ep?mix(0.02,spermHeads(x,y,px,-g-7),ep):0.02;return}
+      gLab=ep>0.5?'Spermatozoa in the lumen':'Lumen';
+      if(ep)spermLumen(x,y,px,-g-11,0,ep);
+      oE+=0.047*(1-ep);oH+=0.02*(1-ep);return}
     gLab=ep>0.5?'Pseudostratified epithelium':eff>0.5?(tall>0.65?'Ciliated columnar cells':'Absorptive cells'): 'Simple cuboidal epithelium';
     const k=floor(t/7.3),z=t-(k+0.5)*7.3,w=det(px,1.5,6);
     const h=height-g-(4.4+3*tall+10*ep)-1.2*(h2(k,0,1007)-0.5);
@@ -176,11 +177,11 @@ function vasWall(x,y,px,s,t,g,w,end,amp=0){
   // shorten and the coat thickens as the cauda gives way to the vas.
   const h=0.5+0.5*sin(t*TAU/790+0.55*sin(t/166));
   const z=g+mix(w*(1-end)*(18*h+52*h*h*h),amp?ampullaFold(t):0,amp);
-  const height=32+5*coil-6*amp,fringe=(4+5*coil)*(1-amp);
+  const height=32-10*coil-6*amp,fringe=(4+coil)*(1-amp);
   if(z< -fringe){
-    if(coil>0){gLab='Spermatozoa in the lumen';oH+=coil*spermHeads(x,y,px,-z-fringe);oE+=0.16*coil}
+    if(coil>0){gLab='Spermatozoa in the lumen';spermLumen(x,y,px,-z-fringe,1,coil)}
     else gLab='Lumen';
-    oE+=0.05+0.003*amp;return}
+    oE+=0.05*w+0.003*amp;return}
   if(z<0){gLab='Stereocilia';oE+=0.2+0.12*det(px,0.6,2)*sin(t*5.3+z*0.21);return}
   if(amp===1){ejLining(x,y,px,t,z,1);return}
   if(z<height){
@@ -188,7 +189,7 @@ function vasWall(x,y,px,s,t,g,w,end,amp=0){
     let H=0.26-0.096*amp;
     if(px<6){
       const k=floor(t/7.4),u=t-(k+0.5)*7.4;
-      const a=nucl(z-height+mix(15+4*h2(k,0,1011),8.4+2*h2(k,0,1001),amp),u,4.55-0.4*amp,2.17+0.08*amp,1,0,px,1.8,0.4);
+      const a=nucl(z-height+mix(15-4*coil+(4-2*coil)*h2(k,0,1011),8.4+2*h2(k,0,1001),amp),u,4.55-0.4*amp,2.17+0.08*amp,1,0,px,1.8,0.4);
       const b=h2(k,1,1001)<0.65-0.17*amp?nucl(z-height+4-1.45*amp,u,2.21-0.66*amp,2.6,1,0,px,1.95,0.2):0;
       H=mix(H,mx(a,b),det(px,1.5,6))}
     oE+=0.51-0.04*amp+amp*det(px,1.5,6)*(0.05+0.08*sstep(4,0,z));oH+=0.05+H;return}
