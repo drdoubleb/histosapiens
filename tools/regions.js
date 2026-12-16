@@ -227,4 +227,13 @@ module.exports=[
       [1,1,-40.99,892,'periurethral stroma'],[1,1,-46.23,904.97,'prostate apex'],
       [1,1,-41.948,886.46,'gland fold and adjacent stroma'],[1,1,-42.49758,887.59727,'small acinus'],
       [0,1,7.13322,903.93889,'gland at the angle wrap'],[0,1,6.92102,904.42861,'coronal fold']]},
+  {name:'bronchial',about:'lobar bronchi to alveolar ducts in the coronal section',tiles:1,
+    px:[0.14,0.5,1,1.5,4,5.99,6,11.99,12,13.99,14,16,39.99,40,64,128,251],
+    points:both(0,[[-26.74,365.26,'right main bronchus'],[24.33,381.67,'left main bronchus'],
+      [-32.7,373.35,'right upper lobe takeoff'],[-44,378.2,'bronchus intermedius'],
+      [-67,412,'middle and lower lobes'],[65,401,'left lobar fork'],[77,393,'lingular bronchus'],
+      [-71,366.08,'cartilage plate'],[-71,366.38,'segmental bronchial lining'],
+      [58.55,364,'left upper lobe bronchiole'],[52.3,372,'left alveolar duct'],
+      [-68.68,500,'lower lobe bronchiole'],[-72.5,503.662,'terminal bronchiole'],
+      [-73.87,506.605,'respiratory bronchiole'],[-74.1,508.2,'distal fork'],[-74.766,509.75,'alveolar duct']])},
 ];

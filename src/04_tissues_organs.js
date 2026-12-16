@@ -400,7 +400,7 @@ function lung(x,y,px,d,o){
         else{const m=line(f,w,px);if(m>0.5)gLab='Visceral pleura';oE+=0.6*m;oH+=0.06*m}}}}
   gLab='Alveoli';
   if(px<1500){voro(x,y,5200,0.85,91);const h=h2(vI,vJ,92);
-    if(h<0.78){const R=190+430*h,r=vF,th=atan2(vDy,vDx),sd=vI*17+vJ;
+    if(h<0.78&&!o.hidden[(vJ-55)*64+vI+32]){const R=190+430*h,r=vF,th=atan2(vDy,vDx),sd=vI*17+vJ;
       if(r<R){
         const Rl=R*(0.58+0.07*sin(7*th+h*30));
         if(r<Rl){gLab='Bronchiole lumen';return}

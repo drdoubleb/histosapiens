@@ -137,6 +137,8 @@ function buildCoronal(){
   both(s=>NEW(add('Larynx',SP(sgn([[8.2,228.8],[11,229.6],[14,230.7],[16.9,229.8],[17.1,232.6],[12.5,232.7],[8.6,233.6]],s),1),0,(x,y,px)=>{gLab='Loose connective tissue';fibro(x,y,px,0.42,613)})));   // (the paraglottic space, under the floor of the piriform recess)
   const tr=tubeOrg('Trachea and bronchi',S.trachea,'resp',{muc:mucResp,tm:250,tsm:1500,tmp:0,tad:500,ext:2.5,cut:14,mH:0.09,mE:0.46,axial:true,sero:false,mrgR:0});
   lx.join=[S.trachea];tr.join=[lxS];lx.mrg=[tr];tr.mrg=[lx];
+  tr.fn=proximalAirway;
+  const airR=bronchialTree(true,tr),airL=bronchialTree(false,tr);
   // Four parathyroid glands, two to each lobe of the thyroid: the upper beside the cricoid and the first rings of the trachea, the lower at the lower
   // pole. Each lies half sunk in the surface of the lobe, inside the sheath of the gland but outside its capsule.
   const ptS=s=>EL(s*13,262.6,1.45,2.7,0,2),ptI=s=>EL(s*22.5,298.4,1.5,2.7,s*0.7,2),ptSh=[[ptS(1),ptI(1)],[ptS(-1),ptI(-1)]];
@@ -202,16 +204,17 @@ function buildCoronal(){
   // hilar lymph nodes, with carbon in their sinuses
   const hilar=(x,y,px,d,o)=>{lymphNode(x,y,px,d,o);const md=gLab==='Medullary sinus'||gLab==='Medullary cord';if(md||gLab==='Paracortex'){
     const k=sstep(md?0.47:0.6,md?0.58:0.69,0.6*vnoise((x+30*sin(y/140))/90,(y+30*sin(x/155+1))/90,621)+0.4*vnoise((x+y)/127,(x-y)/127,623));if(k>0)oK+=k*2.4*sstep(0.42,0.62,vnoise(x/3.4,y/3.4,622))}};   // (the patches of carbon are bent out of the squareness of the noise they are cut from)
-  NEW(add('Hilar lymph node',EL(-46.5,393,2.6,3.2,0.2,2),0,hilar));NEW(add('Hilar lymph node',EL(55.5,392.5,2.6,3.2,-0.2,2),0,hilar));
+  const nodeR=NEW(add('Hilar lymph node',EL(-46.5,393,2.6,3.2,0.2,2),0,hilar));
+  const nodeL=NEW(add('Hilar lymph node',EL(55.5,392.5,2.6,3.2,-0.2,2),0,hilar));
 
   // ---- lungs, diaphragm ----
-  // Fissures as they lie a little in front of the hila: on the right the horizontal fissure runs out from the hilum and the oblique fissure runs
-  // down and medially from where it ends, with the middle lobe between them; on the left the oblique fissure alone.
+  // The cut follows the lobar bronchi through the roots. End the fissures
+  // at those roots, leaving the bronchi on the medial side of the pleura.
   const FIS=pts=>mkCurve(crSpline(pts,false,0.5),1.5,0.25);
   add('Left lung',SP([[44,312],[72,314],[106,330],[131,364],[139,430],[138,500],[135,558],[112,551],[97,544],[93,515],[89,470],[76,428],[56,402],[49,380],[48,345]],2),0,lung,
-    {fis:[FIS([[145,414],[136,440],[124,492],[108,538],[102,556]])]});
+    lungProfiles(airL,[FIS([[145,414],[136,434],[123,450],[111,456],[101,455]])],nodeL.sh));
   add('Right lung',SP([[-45,312],[-72,314],[-106,330],[-131,364],[-139,430],[-138,500],[-135,558],[-110,550],[-70,541],[-44,537],[-43,500],[-44,455],[-39,418],[-34,396],[-30,370],[-29,338]],2),0,lung,
-    {fis:[FIS([[-57,411],[-80,410],[-112,408],[-145,407]]),FIS([[-145,411],[-128,438],[-98,490],[-68,530],[-54,548]])]});
+    lungProfiles(airR,[FIS([[-71,411],[-80,410],[-112,408],[-145,407]]),FIS([[-145,411],[-129,431],[-103,444],[-82,445],[-70,441]])],nodeR.sh));
   add('Diaphragm',ST([[-137,566],[-100,556],[-55,547],[0,543.5],[40,545],[90,553],[137,566]],2,2),0,(x,y,px)=>{muscle(x,y,px,1,0)});
 
   // ---- skeleton ----
