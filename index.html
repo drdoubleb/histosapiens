@@ -7354,6 +7354,7 @@ branch(seg,-8,594.4,0.55, -6.8,587,0.46, -8.4,581.1,0.22, -12.57,578.61,0.04);
 branch(fine,-6.8,587,0.3, -1,585.6,0.22, 3.48,581.86,0.043);
 branch(fine,-2,591,0.29, 1.5,594.3,0.21, 8.07,598,0.042)}
 return paths}
+const hepaticReach=0.29;
 function hepaticTree(right,outlet){
 const paths=hepaticPaths(right),side=right?-1:1,z=right?577:640;
 const along=(X,Y)=>(side*X-Y+z)*0.70710678;
@@ -7372,7 +7373,8 @@ const seam=pitch*Math.round((t0-L/2)/pitch);
 for(const a of edges){
 const s=a.t-s0+(a.t+a.l<s0?length:0);
 a.t=s-t0-corr*s/L}
-const b=ductIndex(edges,0.26,2.8,r=>mx(0.29,r*1.22+0.12));
+const b=ductIndex(edges,0.26,2.8,r=>mx(hepaticReach,r*1.22+0.12));
+b.sh=mkShape(P,2,0.3);
 b.tips={};b.lastX=0;b.lastY=0;b.lastGap=1e9;
 for(const p of paths){
 const r=p.r[p.r.length-1];if(r>0.05)continue;
@@ -7383,11 +7385,15 @@ for(let j=floor((Y-b.y0-0.12)/b.step);j<=floor((Y-b.y0+0.12)/b.step);j++)
 for(let i=floor((X-b.x0-0.12)/b.step);i<=floor((X-b.x0+0.12)/b.step);i++)
 b.tips[i+j*b.cols]=tip}
 outlet.fn=(x,y,px,d,o)=>along(x/1000,y/1000)>=-3?false:tube(x,y,px,d,o);
-NEW(add(paths[0].name,mkShape(P,2,0.3),1.12,hepaticWall,{b,along,outlet,seam,skip}));
+NEW(add(paths[0].name,b.sh,1.12,hepaticWall,{b,along,outlet,seam,skip}));
 return b}
+function hepaticDistance(b,X,Y,d){
+const f=ductDistance(b,X,Y);
+if(f< -hepaticReach&&(d===undefined?sdf(b.sh,X,Y):d)>0)return 9;
+return f}
 function hepaticGap(b,X,Y){
 if(b.lastX===X&&b.lastY===Y)return b.lastGap;
-return portalMargin(b,X,Y,ductDistance(b,X,Y))}
+return portalMargin(b,X,Y,hepaticDistance(b,X,Y))}
 function portalMargin(b,X,Y,f){
 if(f>1.6)return 1e9;
 const gap=f*1000-55-1425*sstep(0.015,1.4,$N[39]);
@@ -7412,7 +7418,7 @@ else{$N[4]+=0.9;$N[3]+=0.1+mix(0.2,ringN(atan2(Y-t.v,X-t.u),a,21-a,4.5,7,1.5,4.2
 function hepaticWall(x,y,px,d,o){
 const X=x/1000,Y=y/1000,u=o.along(X,Y);
 if(u< -3)return false;
-const f=ductDistance(o.b,X,Y);
+const f=hepaticDistance(o.b,X,Y,d);
 o.b.lastX=X;o.b.lastY=Y;o.b.lastGap=portalMargin(o.b,X,Y,f);
 if(f>0.81)return false;
 const r=$N[39],k=sstep(0.06,1.4,r),tm=15+95*k,tmp=16+414*k;

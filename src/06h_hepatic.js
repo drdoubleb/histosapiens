@@ -30,6 +30,7 @@ function hepaticPaths(right){
     branch(fine,-2,591,0.29, 1.5,594.3,0.21, 8.07,598,0.042)}
   return paths}
 
+const hepaticReach=0.29;   // mm, minimum search distance on either side of every edge
 function hepaticTree(right,outlet){
   const paths=hepaticPaths(right),side=right?-1:1,z=right?577:640;
   // u increases towards the liver. Copy both banks of the existing
@@ -54,7 +55,8 @@ function hepaticTree(right,outlet){
   for(const a of edges){
     const s=a.t-s0+(a.t+a.l<s0?length:0);
     a.t=s-t0-corr*s/L}
-  const b=ductIndex(edges,0.26,2.8,r=>mx(0.29,r*1.22+0.12));
+  const b=ductIndex(edges,0.26,2.8,r=>mx(hepaticReach,r*1.22+0.12));
+  b.sh=mkShape(P,2,0.3);
   b.tips={};b.lastX=0;b.lastY=0;b.lastGap=1e9;
   for(const p of paths){
     const r=p.r[p.r.length-1];if(r>0.05)continue;
@@ -65,14 +67,23 @@ function hepaticTree(right,outlet){
       for(let i=floor((X-b.x0-0.12)/b.step);i<=floor((X-b.x0+0.12)/b.step);i++)
         b.tips[i+j*b.cols]=tip}
   outlet.fn=(x,y,px,d,o)=>along(x/1000,y/1000)>=-3?false:tube(x,y,px,d,o);
-  NEW(add(paths[0].name,mkShape(P,2,0.3),1.12,hepaticWall,{b,along,outlet,seam,skip}));
+  NEW(add(paths[0].name,b.sh,1.12,hepaticWall,{b,along,outlet,seam,skip}));
   return b}
+
+// A long oblique edge can reach a bin across the lumen where the nearer
+// bank is no longer indexed. Beyond the guaranteed search distance the
+// whole outline gives the reliable sign (half a grid diagonal < 0.29 mm).
+// Use the same test for the lumen and the connective tissue around it.
+function hepaticDistance(b,X,Y,d){
+  const f=ductDistance(b,X,Y);
+  if(f< -hepaticReach&&(d===undefined?sdf(b.sh,X,Y):d)>0)return 9;
+  return f}
 
 // The two small vascular profiles at the end of a longitudinal cut
 // lie across it, in the same portal connective tissue as the duct.
 function hepaticGap(b,X,Y){
   if(b.lastX===X&&b.lastY===Y)return b.lastGap;
-  return portalMargin(b,X,Y,ductDistance(b,X,Y))}
+  return portalMargin(b,X,Y,hepaticDistance(b,X,Y))}
 function portalMargin(b,X,Y,f){
   if(f>1.6)return 1e9;
   const gap=f*1000-55-1425*sstep(0.015,1.4,brR);
@@ -102,7 +113,7 @@ function portalPair(b,X,Y,x,y,px){
 function hepaticWall(x,y,px,d,o){
   const X=x/1000,Y=y/1000,u=o.along(X,Y);
   if(u< -3)return false;
-  const f=ductDistance(o.b,X,Y);
+  const f=hepaticDistance(o.b,X,Y,d);
   // The hepatocytes just outside the duct need the same distance.
   // Reuse the result only at the identical point on this section.
   o.b.lastX=X;o.b.lastY=Y;o.b.lastGap=portalMargin(o.b,X,Y,f);

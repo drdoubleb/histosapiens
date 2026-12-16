@@ -1,4 +1,4 @@
-// Measure the visible nuclei in the reported coronal field and two other liver fields.
+// Measure visible nuclei beside the two duct tips and in two other liver fields.
 //   node tools/sinusoids.js
 // The test only uses rendered colour and the part under the pointer. It does not know
 // the generator's cell coordinates, the position of the wall or the fitted tangent.
@@ -6,6 +6,7 @@ const {engine,BUILD,raster}=require('./lib.js'),assert=require('node:assert/stri
 const E=engine(BUILD),px=0.2,W=1184,H=706;
 function field(cx,cy,pl,sx){
   E.setPlane(pl);E.setSex(sx);
+  assert.equal(E.identify(cx*1000,cy*1000,px).organ,'Liver','sinusoid field at '+cx+', '+cy);
   const view=raster(E,cx,cy,px*W,W,H),mask=new Uint8Array(W*H);
   for(let i=0;i<mask.length;i++){
     const r=view[i*4],g=view[i*4+1],b=view[i*4+2];
@@ -46,7 +47,9 @@ function field(cx,cy,pl,sx){
   console.log(cx,cy,'lining nuclei along wall',aligned+'/'+nuclei,'red cell centres in lumen',inside+'/'+red,'round',round,'oblique',oblique);
   return {aligned,nuclei,inside,red,round,oblique};
 }
-const fields=[field(-8.423082,558.401611,0,0),field(-80,620.05,0,1),field(-55,544,1,0)];
+// The old coronal field now lies in the vena cava. Keep it in the redraws
+// below and measure the lobules where stray rectangles of bile used to be.
+const fields=[field(-109.174,628.617,0,0),field(6.319,598.26,0,0),field(-80,620.05,0,1),field(-55,544,1,0)];
 
 for(const f of fields){
   assert(f.nuclei>=20&&f.aligned>=0.85*f.nuclei,'too few lining nuclei follow a wall');
@@ -55,8 +58,9 @@ for(const f of fields){
 }
 
 // Move the tile boundaries by 16 pixels and visit other fields between draws.
-// Include the lobule boundary in the first field and a tightly packed blood pool.
-const views=[[-8.359,558.382,0,0],[-80,620.05,0,1],[-55,544,1,0],[46.03831,477.962612,0,0]];
+// Include the restored fields and the two blood pools.
+const views=[[-109.174,628.617,0,0],[6.319,598.26,0,0],[-8.359,558.382,0,0],
+  [-80,620.05,0,1],[-55,544,1,0],[46.03831,477.962612,0,0]];
 const draws=[];
 for(const size of [0.125,0.25,0.5,1,2,4]){
   for(const [x,y,pl,sx] of views){
