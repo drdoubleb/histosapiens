@@ -36,7 +36,7 @@ for(const sex of [0,1]){
     for(const [x,y,name] of [[-43,384,'Bronchus intermedius'],[-44,373,'Right upper lobar bronchus'],
       [-78,422,'Right middle lobar bronchus'],[-63,431,'Right lower lobar bronchus'],
       [70,389,'Left upper lobar bronchus'],[85,395.6,'Lingular bronchus'],[75,403,'Left lower lobar bronchus'],
-      [-46.5,393,'Hilar lymph node'],[55.5,392.5,'Hilar lymph node'],[58.9,376.18,'Left pulmonary artery'],
+      [-46.5,393,'Station 10R · Hilar node'],[55.5,392.5,'Station 10L · Hilar node'],[58.9,376.18,'Left pulmonary artery'],
       [43,401,'Heart'],[-74.1,508.2,'Respiratory bronchiole']])assert.equal(at(x,y,px).organ,name,[x,y,px].join(' '));
     for(const [x,y] of [[-74.1,508.2],[-42.4,334.6],[52,372.7]])assert.equal(at(x,y,px).part,'Lumen')}
 

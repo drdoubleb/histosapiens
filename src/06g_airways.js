@@ -287,14 +287,14 @@ function bronchiole(x,y,px,g,s,r,w,pockets){
 // The smaller transverse profiles use the same fixed jittered grid as lung().
 // Keep or omit each bronchiole and its artery together. Testing the centres
 // once avoids slicing them off against a branch or a fissure at high power.
-function lungProfiles(air,fis,node){
+function lungProfiles(air,fis,nodes){
   const hidden=new Uint8Array(64*56);
   function blocked(x,y,r){
     const X=x*air.sign,d=sdf(air.sh,x,y);
     if(d<r+2.55){
       const f=branchEdge(air,X,y,floor((y-air.baseY)/air.step)*air.cols+floor(X/air.step));
       if(d<r+0.36||f<r+0.25+0.36*brR)return true}
-    return sdf(node,x,y)<r+0.11||fis.some(c=>curveAt(c,x,y)&&cvS>0&&cvS<c.L&&abs(cvN)<r+0.11)}
+    return nodes.some(o=>sdf(o.sh,x,y)<r+0.11)||fis.some(c=>curveAt(c,x,y)&&cvS>0&&cvS<c.L&&abs(cvN)<r+0.11)}
   for(let j=55;j<111;j++)for(let i=-28;i<=27;i++){
     const h=h2(i,j,92);
     if(h>=0.78||i*air.sign<0)continue;

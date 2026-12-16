@@ -43,6 +43,7 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `cortical.js` | Checks cortical neuron profiles, the orientation and nuclear contrast of a motor Betz cell, and appearance after a change of plane. |
 | `splenic.js` | Traces the splenic artery and vein to four hilar branches. Checks the sleeves of connective tissue and the portal confluence behind the pancreas. |
 | `hepatic.js` | Follows both hepatic ducts to their interlobular branches, checks both sides of the walls against the full outlines and verifies the lining, portal vessels and lobule tour. |
+| `nodes.js` | Checks cervical and thoracic nodes around each capsule in both anatomies, including hilar vessels, adjacent landmarks and the position of each tour label. |
 | `bronchi.js` | Traces each airway from its parent in both coronal anatomies. Checks the lobes, nearby vessels and nodes, wall layers, alveolar openings and tour labels. |
 | `spermatic.js` | Checks the anterior rectal wall beside the seminal vesicle. Traces the efferent ductules, vasa and paired ejaculatory ducts and checks the linings, muscle layers, openings and tour stops. |
 | `ejaculatory.js` | Traces the distal vas deferens and the duct of the seminal vesicle to their common outlet on the seminal colliculus. Checks the muscle coats, linings and both tour stops. |
