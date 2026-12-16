@@ -624,6 +624,7 @@ function buildSagittal(){
   add('Pubic symphysis',EL(-71,885,6,12.5,0.2,2),0,(x,y,px,d)=>{const s=x*0.2+y*0.98,n=x*0.98-y*0.2;
     if(-d<0.5){gLab='Hyaline cartilage';cartilage(x,y,px,300);return}annulus(s,n,px);gLab='Fibrocartilaginous disc'});
   spermaticTract(true);
+  neckNodes(true);
 
   // ---- cavities ----
   const fatFill=(x,y,px)=>{fatLob(x,y,px)};

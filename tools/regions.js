@@ -267,4 +267,11 @@ module.exports=[
     points:[...both(0,[[15.34,14.677,'Betz cell'],[40.5,24,'pyramidal neurons'],[44.88,71.74,'pia'],[44.44,71.98,'external granular'],
       [43.68,71.98,'internal granular'],[42.84,71.98,'multiform'],[42.16,71.54,'white matter']]),
       ...both(1,[[54.38,71.48,'external pyramidal'],[54.2,71.7,'visual stripe'],[54.06,72,'internal pyramidal'],[53.86,72.4,'multiform']])]},
+  {name:'nodal-stations',about:'cervical levels, paratracheal, para-aortic, subcarinal and bronchial nodes',tiles:1,
+    px:[0.25,1,1.5,4,4.9,5,7.9,8,8.1,16,48,160,250,420],
+    points:[...both(0,[[58.1,171,'periparotid'],[30.5,201.3,'IB'],[41.526,203.707,'II hilum'],[-45.73,230,'III'],
+      [46.4,269,'IV'],[65,287.7,'VB'],[-13.04,297.52,'VI'],[14.67,297.52,'VI capsule near thyroid'],
+      [-15.8,307.4,'2R'],[15.4,319,'2L'],[-11.76,330,'4R'],[-10.92,330,'4R beside trachea'],
+      [39.6,339.5,'6'],[-11.44,375,'7'],[-52.614,377.627,'11Rs hilum'],[-73,427.6,'11Ri'],[78.08,395.62,'11L capsule']]),
+      ...both(1,[[-65,215,'IA'],[-43.5,247,'VI Delphian']])]},
 ];

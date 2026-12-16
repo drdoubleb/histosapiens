@@ -201,20 +201,16 @@ function buildCoronal(){
     a.mouths=[];a.tcl=atriumTile;
     for(const v of a.ports){v.atr=a;v.fn=inlet;if(v.w)v.tcl=inletTile}}
   add('Heart',SP([[-6,392],[18,388],[42,398],[62,420],[77,455],[84,492],[80,520],[63,533],[30,537],[-5,534],[-29,521],[-39,492],[-38,452],[-30,416]],4),0,heart,{grv:[[-37.6,447.75,4800,5],[72.5,441.9,4800,5.5]]});
-  // hilar lymph nodes, with carbon in their sinuses
-  const hilar=(x,y,px,d,o)=>{lymphNode(x,y,px,d,o);const md=gLab==='Medullary sinus'||gLab==='Medullary cord';if(md||gLab==='Paracortex'){
-    const k=sstep(md?0.47:0.6,md?0.58:0.69,0.6*vnoise((x+30*sin(y/140))/90,(y+30*sin(x/155+1))/90,621)+0.4*vnoise((x+y)/127,(x-y)/127,623));if(k>0)oK+=k*2.4*sstep(0.42,0.62,vnoise(x/3.4,y/3.4,622))}};   // (the patches of carbon are bent out of the squareness of the noise they are cut from)
-  const nodeR=NEW(add('Hilar lymph node',EL(-46.5,393,2.6,3.2,0.2,2),0,hilar));
-  const nodeL=NEW(add('Hilar lymph node',EL(55.5,392.5,2.6,3.2,-0.2,2),0,hilar));
+  const nodes=thoracicNodes();
 
   // ---- lungs, diaphragm ----
   // The cut follows the lobar bronchi through the roots. End the fissures
   // at those roots, leaving the bronchi on the medial side of the pleura.
   const FIS=pts=>mkCurve(crSpline(pts,false,0.5),1.5,0.25);
   add('Left lung',SP([[44,312],[72,314],[106,330],[131,364],[139,430],[138,500],[135,558],[112,551],[97,544],[93,515],[89,470],[76,428],[56,402],[49,380],[48,345]],2),0,lung,
-    lungProfiles(airL,[FIS([[145,414],[136,434],[123,450],[111,456],[101,455]])],nodeL.sh));
+    lungProfiles(airL,[FIS([[145,414],[136,434],[123,450],[111,456],[101,455]])],nodes.left));
   add('Right lung',SP([[-45,312],[-72,314],[-106,330],[-131,364],[-139,430],[-138,500],[-135,558],[-110,550],[-70,541],[-44,537],[-43,500],[-44,455],[-39,418],[-34,396],[-30,370],[-29,338]],2),0,lung,
-    lungProfiles(airR,[FIS([[-71,411],[-80,410],[-112,408],[-145,407]]),FIS([[-145,411],[-129,431],[-103,444],[-82,445],[-70,441]])],nodeR.sh));
+    lungProfiles(airR,[FIS([[-71,411],[-80,410],[-112,408],[-145,407]]),FIS([[-145,411],[-129,431],[-103,444],[-82,445],[-70,441]])],nodes.right));
   add('Diaphragm',ST([[-137,566],[-100,556],[-55,547],[0,543.5],[40,545],[90,553],[137,566]],2,2),0,(x,y,px)=>{muscle(x,y,px,1,0)});
 
   // ---- skeleton ----
@@ -692,6 +688,7 @@ function buildCoronal(){
     NEW(add('External acoustic meatus',ST(sgn([[75,146.5],[70,146.1],[66.2,146.8]],s),[7,6.8,6.2],1),0,(x,y,px)=>{gLab='Fibrous tissue';fibro(x,y,px,0.6,679)}));
     NEW(add('Temporal bone',SP(sgn([[24,146],[30,141],[40,137],[50,131],[58,125],[64,118],[69.5,119],[71,128],[70.5,137],[67,141.5],[66,147],[66.5,152.5],[69,156],[68,162],[63.5,166.5],[59,166],[56.5,161],[52,158.5],[46,158.5],[40,157.5],[33,154.5],[27,151.5],[22.5,149.5]],s),2),0,temporalBone,{holes:[canalSh,cavSh,iamSh]}))});
   add('Skull',S.cav,7.4,skullFn);
+  neckNodes(false);
   // ---- body cavities (loose fat between organs) ----
   const cavFat=(x,y,px)=>{fatLob(x,y,px)};
   add('Mediastinum and pleural space',SP(mirrorHalf([[0,300],[46,307],[108,325],[134,362],[142,430],[141,500],[138,566],[60,551],[0,546]]),2),0,cavFat);
