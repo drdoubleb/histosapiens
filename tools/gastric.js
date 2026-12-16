@@ -2,6 +2,32 @@
 // These are checks on the proportions in the drawing, not diagnostic cutoffs.
 const assert=require('node:assert/strict'),{engine,BUILD,stops}=require('./lib');
 const E=engine(BUILD,0,0),tour=new Map(stops().map(s=>[s.t,s]));
+// A new worker can receive a low-power tile before it has ever needed
+// the fine-grain stain tables. Warming it up must not change that tile.
+function bodyTile(){
+  const tile=new Uint8ClampedArray(64*64*4);
+  E.renderTile(112800,611200,24,64,tile);
+  return tile}
+const cold=bodyTile();
+// Cross the fork, mid-gland and base at half-micron intervals. Dark
+// nuclear stain should fall inside a cell, clear of the lumen and septa.
+function glandRows(){
+  const cell=p=>['Chief cell','Parietal cell','Mucous neck cell'].includes(p);
+  let nuclei=0,lumens=0,septa=0;
+  for(const x0 of [113030,113300,113480,113665])for(let i=0;i<5;i++){
+    const x=x0+7*i;
+    let last=null;
+    for(let y=611680;y<=612320;y+=0.5){
+      const a=E.identify(x,y,0.5);
+      if(cell(a.part)&&a.rgb[0]<145)nuclei++;
+      if(last&&last.part!==a.part){
+        if(a.part==='Gland lumen')lumens++;
+        if(a.part==='Lamina propria')septa++;
+        for(const q of [last,a])if(cell(q.part))assert.ok(q.rgb[0]>=145,'cut nucleus at '+x+', '+y)}
+      last=a}}
+  assert.ok(nuclei>500&&lumens>50&&septa>100,'expected nuclei, lumens and septa across body glands')}
+glandRows();
+assert.deepEqual(bodyTile(),cold);
 function field(region,x,y,dx,dy){
   const labels=new Set(),name='Stomach · '+region;
   let deepest=0;
@@ -21,7 +47,7 @@ function field(region,x,y,dx,dy){
   for(const l of ['Parietal cell','Chief cell'])assert.equal(labels.has(l),oxy,name+' '+l);
   assert.equal(labels.has('Pyloric mucous cell'),region==='antrum');
   assert.equal(labels.has('Cardiac mucous cell'),region==='cardia');
-  if(!oxy)assert.ok(labels.has('Gland lumen'));
+  assert.ok(labels.has('Gland lumen'));
   const [lo,hi]=oxy?[0.16,0.31]:region==='antrum'?[0.43,0.68]:[0.2,0.42];
   assert.ok(deepest>lo&&deepest<hi,name+' pit fraction '+deepest);
   return Math.round(100*deepest)+'%'}

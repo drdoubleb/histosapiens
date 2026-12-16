@@ -259,4 +259,12 @@ module.exports=[
     px:[0.15,0.5,1,2,4,5,6,7.9,8,11.9,12,12.9,13,16,32,64,119,120,256,512],
     points:both(0,[[8,688,'coeliac trunk'],[72,675.9,'artery above adrenal'],[99,663.3,'paired vessels'],[115,640,'arterial fork'],
       [115.5,651.8,'venous fork'],[122,619,'upper artery'],[125,632.28,'hilar trabecula'],[126,641,'upper vein'],[123,652.9,'lower vein'],[85,682.6,'vein beside tail']])},
+  {name:'fundic',about:'oxyntic gland forks, cell rows and rounded bases',tiles:1,px:[0.18,0.52,1,1.5,2.5,4.9,5,13.9,14,16,24,39.9,40],
+    points:[...both(0,[[113.03,612,'fork'],[113.46,612,'gland wall'],[113.7,612,'base'],[82,569.42,'fundus']]),
+      ...both(1,[[-64,645,'body']])]},
+  {name:'cortical',about:'cortical neuron profiles, both surfaces of the grey matter and visual stripe',tiles:1,
+    px:[0.15,0.3,0.77,1,2,2.5,3,4,5.9,6,8,13.9,14,16,32],
+    points:[...both(0,[[15.34,14.677,'Betz cell'],[40.5,24,'pyramidal neurons'],[44.88,71.74,'pia'],[44.44,71.98,'external granular'],
+      [43.68,71.98,'internal granular'],[42.84,71.98,'multiform'],[42.16,71.54,'white matter']]),
+      ...both(1,[[54.38,71.48,'external pyramidal'],[54.2,71.7,'visual stripe'],[54.06,72,'internal pyramidal'],[53.86,72.4,'multiform']])]},
 ];
