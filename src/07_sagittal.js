@@ -571,7 +571,10 @@ function buildSagittal(){
   const pen=[[-68,903],[-84,921],[-95,950],[-96,985]],penCv=mkCurve(crSpline(pen,false,1),20,0.5);
   // (the last three points of the urethra's course lie on the axis of the corpus spongiosum of the shaft, 5.6 mm behind `pen`, so the two meet in line)
   const umC=[[-35.5,877.5],[-36.5,884],[-40,892],[-44.5,900],[-48,906],[-49.6,910.5],[-50.4,914.5],[-52.5,916.5],[-55.5,914.8],[-59,912.3],[-62,909.5],curvePt(penCv,0.3,5.6),curvePt(penCv,5,5.6),curvePt(penCv,10.6,5.6)];
-  const urM=NEW(tubeOrg('Urethra',mkShape(strokeP(umC,[0.75,0.7,0.7,0.65,0.6,0.55,0.5,0.5],0.4),6.5,0.2,true),'uro',{arcs:[{l0:0,r:rPro},{l0:31.5,r:rMem},{l0:40,r:rSpo}],cv:mkCurve(crSpline(umC,false,0.4),5,0.25),blend:2.5,wob:0.01,
+  const sv=EL(-23.5,881,4.5,10.5,0.5,2),pro=EL(-41.5,895,10,12.5,0.55,2);
+  const us=mkShape(strokeP(umC,[0.75,0.7,0.7,0.65,0.6,0.55,0.5,0.5],0.4),6.5,0.2,true);
+  const ej=ejaculatoryTract(us,sv,pro);
+  const urM=NEW(tubeOrg('Urethra',us,'uro',{arcs:[{l0:0,r:rPro},{l0:31.5,r:rMem},{l0:40,r:rSpo}],cv:mkCurve(crSpline(umC,false,0.4),5,0.25),blend:2.5,wob:0.01,
     ext:1.8,tm:260,tsm:0,tmp:1500,tad:0,sero:false,join:[blM],seed:944,sex:1}));
   NEW(add('Perineal membrane',ST([[-62.5,906],[-41,916.1],[-22,925]],0.45,2),0,(x,y,px)=>{gLab='Dense connective tissue';fibro(x,y,px,0.85,576)},{sex:1}));
   const bulb=mkShape(strokeP([[-27,929.6],[-35,926.6],[-44,921.8],[-52,916.5],[-58.5,912.3],[-62.5,908.5]],[6.4,7.3,6.3,5,3.8,3],0.5),3,0.25);
@@ -585,14 +588,15 @@ function buildSagittal(){
   const ufC=[[-45.6,888],[-44.6,897],[-40.5,912],[-34,926],[-29.5,935],[-28,938.5]];
   const urF=NEW(tubeOrg('Urethra',mkShape(strokeP(ufC,0.7,0.4),6.5,0.2,true),'uro',{arcs:[{l0:0,r:rUf},{l0:36,r:rUd}],cv:mkCurve(crSpline(ufC,false,0.4),5,0.25),blend:4,
     ext:2.05,tm:300,tsm:450,tmp:1100,tad:200,sero:false,join:[blS],open:true,seed:945,sex:0}));
-  add('Seminal vesicle',EL(-23.5,881,4.5,10.5,0.5,2),0,seminalVesicle,{sex:1});   // behind the base of the bladder, its lower end against the back of the prostate
+  add('Seminal vesicle',sv,0,seminalVesicle,{sex:1});   // behind the base of the bladder, its lower end against the back of the prostate
   const blO={muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.05,mE:0.48,sero:false,lace:'Detrusor muscle'};
   // Both halves of the shared neck must precede the prostate. Otherwise its base cuts between detrusor and sphincter.
   const blMo=NEW(tubeOrg('Urinary bladder',blM,'uro',Object.assign({join:[urM],sex:1},blO)));
   // Leave a cuff of fibromuscular stroma at the base (the joined wall reaches 5.95 mm from the bladder)
   // and beside the urethra, widening where the external sphincter begins at the apex.
-  const cuff=(X,Y,r)=>sdf(blM,X,Y)<6.05+r||sdf(urM.sh,X,Y)<0.4+r+1.5*sstep(902,907,Y+r);
-  const pr=add('Prostate',EL(-41.5,895,10,12.5,0.55,2),0,prostate,{cx:-41.5,cy:895,cuff,sex:1});
+  const cuff=(X,Y,r)=>sdf(blM,X,Y)<6.05+r||sdf(urM.sh,X,Y)<0.4+r+1.5*sstep(902,907,Y+r)
+    ||Y>885&&Y<897&&X> -43&&X< -29&&sdf(ej,X,Y)<0.48+r;
+  const pr=add('Prostate',pro,0,prostate,{cx:-41.5,cy:895,cuff,sex:1});
   blMo.prostate=urM.prostate=pr.sh;
   const blF=tubeOrg('Urinary bladder',blS,'uro',Object.assign({join:[urF],sex:0},blO));
   blMo.seed=blF.seed;
