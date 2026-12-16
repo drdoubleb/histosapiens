@@ -69,7 +69,7 @@ function mucGB(t,gm,px,x,y,tm){
 }
 function mfGrowT(x,y){ // low in the isthmus and tall in the ampulla, falling away where the two lips spread into fimbriae
   if(abs(x)<23000)return (0.14+0.18*sstep(15000,23000,abs(x)))*sstep(9500,12000,abs(x));
-  return (0.32+0.68*sstep(23000,31000,abs(x)))*sstep(834400,831500,y)}
+  return (0.32+0.68*sstep(23000,31000,abs(x)))*sstep(833250,831700,y)}
 // Height belongs to the foot of a fold. Tabulate it once along the two walls
 // instead of rebuilding every nearby branch at every sample in a transition.
 // The isthmus continues the arc count in both directions beyond the ampulla.
