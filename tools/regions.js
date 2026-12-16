@@ -274,4 +274,7 @@ module.exports=[
       [-15.8,307.4,'2R'],[15.4,319,'2L'],[-11.76,330,'4R'],[-10.92,330,'4R beside trachea'],
       [39.6,339.5,'6'],[-11.44,375,'7'],[-52.614,377.627,'11Rs hilum'],[-73,427.6,'11Ri'],[78.08,395.62,'11L capsule']]),
       ...both(1,[[-65,215,'IA'],[-43.5,247,'VI Delphian']])]},
+  {name:'upper-ribs',about:'upper rib cortices and lung apex on both sides',tiles:1,px:[1,4,16,65,151,256],
+    points:both(0,[1,-1].flatMap(s=>[[s*113.26,333.33,'first rib'],[s*113.9,338.54,'site of former overlap'],
+      [s*133.21,360.25,'second rib'],[s*138.74,384.55,'third rib']]))},
 ];

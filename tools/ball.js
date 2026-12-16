@@ -40,27 +40,34 @@ const sites=[
 ];
 const layers=['Subchondral bone','Calcified cartilage','Articular cartilage','Joint cavity',
               'Articular cartilage','Calcified cartilage','Subchondral bone'];
-// Trace the facing edges on the slide. The shortest line from the rib to the blade
-// is oblique, so compare points across rows as well as within each row.
-function ribGap(at,where,rx,ry){
-  const rib=[],blade=[],msg=where+' rib at '+rx+', '+ry;
-  // Find the two bones in 0.5 mm steps and refine each crossing to within 4 µm.
+// Trace the facing edges towards the blade or the lung. The shortest line
+// is often oblique, so compare points across rows as well as within a row.
+function ribGap(at,where,rx,ry,target='Scapula'){
+  const rib=[],facing=[],dir=target==='Scapula'?1:-1,msg=where+' rib at '+rx+', '+ry;
+  // Scan in 0.5 mm steps and refine each crossing to within 4 µm.
   function edge(x,y,dx,name){
     for(let h=0.25;h>0.002;h/=2)if(at(x+dx*h,y,4).organ===name)x+=dx*h;
     return [x,y]}
-  for(let j=-140;j<=60;j++){
+  for(let j=-140;j<=140;j++){
     const y=ry+j/10;
-    let right;
-    for(let i=-12;i<=34;i++){
-      const x=rx+i/2,name=at(x,y,4).organ;
-      if(name==='Rib')right=x;
-      if(name==='Scapula'){blade.push(edge(x,y,-1,name));break}}
-    if(right!==undefined)rib.push(edge(right,y,1,'Rib'))}
-  assert.ok(rib.length&&blade.length,msg+' missing bone');
+    let last;
+    for(let i=-14;i<=34;i++){
+      const x=rx+dir*i/2,name=at(x,y,4).organ;
+      if(name==='Rib')last=x;
+      if(name===target){facing.push(edge(x,y,-dir,name));break}}
+    if(last!==undefined)rib.push(edge(last,y,dir,'Rib'))}
+  assert.ok(rib.length&&facing.length,msg+' missing rib or '+target);
   let gap=Infinity,start,end;
-  for(const a of rib)for(const b of blade){
+  for(const a of rib)for(const b of facing){
     const d=Math.hypot(b[0]-a[0],b[1]-a[1]);
     if(d<gap){gap=d;start=a;end=b}}
+  if(target!=='Scapula'){
+    assert.ok(gap>=2,msg+' only '+gap.toFixed(2)+' mm from '+target);
+    const cortex=at(start[0]+0.35,start[1],4).part;
+    assert.ok(cortex==='Cortical bone'||cortex==='Haversian canal',msg+' missing cortex');
+    assert.equal(at(start[0]+0.02,start[1],4).part,'Periosteum',msg);
+    assert.equal(at(end[0]-0.01,end[1],4).part,'Visceral pleura',msg);
+    return gap.toFixed(1)}
   assert.ok(gap>=4,msg+' only '+gap.toFixed(2)+' mm from scapula');
   const order=[];
   for(let i=0;i<=100;i++){
@@ -95,7 +102,9 @@ let points=0,profiles=0;
 for(const sex of [0,1])for(const side of [1,-1]){
   E.setSex(sex);
   const at=(x,y,px)=>E.identify(side*x*1000,y*1000,px),where='sex '+sex+', side '+side;
-  console.log(where,'scapula to ribs 1 and 2 (mm)',ribGap(at,where,116,332),ribGap(at,where,137,358));
+  const lung=side>0?'Left lung':'Right lung';
+  console.log(where,'scapula to ribs 1 and 2 (mm)',ribGap(at,where,116,330),ribGap(at,where,137,358));
+  console.log(where,'lung to ribs 1 to 3 (mm)',ribGap(at,where,116,330,lung),ribGap(at,where,137,358,lung),ribGap(at,where,143,384,lung));
   for(const [x,y,organ,part] of sites){
     const q=at(x,y,4);
     assert.deepEqual([q.organ,q.part],[organ,part],where+' at '+x+', '+y);

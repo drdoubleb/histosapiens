@@ -217,8 +217,11 @@ function buildCoronal(){
   const B=(name,sh,ct,red)=>add(name,sh,0,(x,y,px,d)=>{bone(x,y,px,-d,ct,red,1,sh)});
   // A long bone, from y0 to y1: in the shaft a thick shell of compact bone round a marrow cavity; towards each end the shell thins and the cavity fills with spongy bone.
   const BL=(name,sh,ct,red,y0,y1)=>add(name,sh,0,(x,y,px,d)=>{const u=(y/1000-y0)/(y1-y0),m=sstep(0.1,0.3,u)*sstep(0.9,0.7,u);bone(x,y,px,-d,mix(mn(ct,1),ct,m),red,1-0.92*m,sh)});
-  const ribY=[332,358,384,410,436,462,488,514,540,566],ribX=[116,137,143,146,147,147,146.5,145.5,144,143];
-  both(s=>{for(let i=0;i<10;i++)B('Rib',EL(s*ribX[i],ribY[i],4.3,7.5,0,2),0.9,0.85)});
+  // Coronal profiles follow the chest wall around the lung apex, then stand
+  // upright along the flank. Each row gives x, y (mm) and tilt from vertical (°).
+  const ribs=[[116,330,45],[137,358,15],[143,384,8],[146,410],[147,436],
+    [147,462],[146.5,488],[145.5,514],[144,540],[143,566]];
+  both(s=>{for(const [x,y,tilt=0] of ribs)B('Rib',EL(s*x,y,4.3,7.5,-s*tilt*PI/180,2),0.9,0.85)});
   const clav={};both(s=>clav[s]=B('Clavicle',ST(sgn([[30,297],[88,301],[150,312]],s),5.2,3),1.3,0.8));
   // (the shaft keeps its width to its lower end, where the end of its own takes over: it widened into a round end once, before the elbow had one)
   // Shift the points of each shaft by its lean at that level, on the original grid. Where the shift dies away
