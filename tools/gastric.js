@@ -1,0 +1,42 @@
+// Sample the visible mucosa from the surface to the muscularis mucosae.
+// These are checks on the proportions in the drawing, not diagnostic cutoffs.
+const assert=require('node:assert/strict'),{engine,BUILD,stops}=require('./lib');
+const E=engine(BUILD,0,0),tour=new Map(stops().map(s=>[s.t,s]));
+function field(region,x,y,dx,dy){
+  const labels=new Set(),name='Stomach · '+region;
+  let deepest=0;
+  for(let j=-12;j<=12;j++){
+    const at=(i,px)=>E.identify(x*1000+i*dx+j*11*dy,y*1000+i*dy-j*11*dx,px);
+    const row=[];
+    for(let i=-1100;i<=1100;i+=10){
+      const q=at(i,45);
+      if(q.organ===name&&q.part==='Mucosa')row.push(i)}
+    assert.ok(row.length>62,name+' at '+x+', '+y);
+    for(const i of row){
+      const q=at(i,1);
+      assert.equal(q.organ,name);labels.add(q.part);
+      if(q.part==='Gastric pit')deepest=Math.max(deepest,(i-row[0])/(row.at(-1)-row[0]))}}
+  for(const l of ['Surface mucous cells','Gastric pit','Muscularis mucosae'])assert.ok(labels.has(l),name+' missing '+l);
+  const oxy=region==='body'||region==='fundus';
+  for(const l of ['Parietal cell','Chief cell'])assert.equal(labels.has(l),oxy,name+' '+l);
+  assert.equal(labels.has('Pyloric mucous cell'),region==='antrum');
+  assert.equal(labels.has('Cardiac mucous cell'),region==='cardia');
+  if(!oxy)assert.ok(labels.has('Gland lumen'));
+  const [lo,hi]=oxy?[0.16,0.31]:region==='antrum'?[0.43,0.68]:[0.2,0.42];
+  assert.ok(deepest>lo&&deepest<hi,name+' pit fraction '+deepest);
+  return Math.round(100*deepest)+'%'}
+for(const sex of [0,1]){
+  E.setSex(sex);E.setPlane(0);
+  for(const title of ['Gastric cardia','Gastric fundus','Gastric antrum']){
+    const s=tour.get(title),name=title.split(' ')[1];
+    for(const px of [0.25,1,4.9,5,14,39.9,40,64])assert.equal(E.identify(s.x*1000,s.y*1000,px).organ,'Stomach · '+name)}
+  const f=field('fundus',82,569.42,0,-1),b=field('body',113.3,612,1,0),
+    a=field('antrum',49,674,0,1),c=field('cardia',46.25,577.3,-1,0);
+  console.log(sex?'Male':'Female','deepest pit as share of mucosa, fundus',f,'body',b,'antrum',a,'cardia',c);
+  for(const [x,y] of [[79,663.45],[55,649.25]]){
+    const parts=new Set();
+    for(let i=-700;i<=700;i+=20)for(let j=-300;j<=300;j+=20)parts.add(E.identify(x*1000+i,y*1000+j,1).part);
+    for(const l of ['Parietal cell','Pyloric mucous cell'])assert.ok(parts.has(l),'mixed glands at '+x+', '+y)}
+  E.setPlane(1);
+  field('cardia',-21.2,579,1,0);field('cardia',-27.65,578,-1,0);field('body',-64,645,0,1)}
+console.log('Regional gastric mucosa passed in both anatomies and both abdominal sections.');

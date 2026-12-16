@@ -39,6 +39,8 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `venous.js` | Traces the openings of the pulmonary, caval, hepatic and adrenal veins through blood on the coronal slide. Follows blood through the open mitral and tricuspid valves. Checks the structures in front and the tour views in both sexes. |
 | `endocardium.js` | Follows the lining from blood to muscle in all four chambers and both atrioventricular openings. Checks the bends at the venous openings, the atrial tour view and the ventricular Purkinje fibres in both sexes. |
 | `urinary.js` | Traces both ureters from the renal pelves to the bladder and both bladder necks into the urethra. Checks the ureteric muscle layers, smooth trigone, lining around each opening, continuity of the wall above the prostate and tour stops. |
+| `gastric.js` | Measures pit depth relative to the mucosa in the cardia, fundus, body and antrum. Checks the cells on both curvatures and both sides of the sagittal cardia. |
+| `splenic.js` | Traces the splenic artery and vein to four hilar branches. Checks the sleeves of connective tissue and the portal confluence behind the pancreas. |
 | `hepatic.js` | Follows both hepatic ducts to their interlobular branches, checks both sides of the walls against the full outlines and verifies the lining, portal vessels and lobule tour. |
 | `bronchi.js` | Traces each airway from its parent in both coronal anatomies. Checks the lobes, nearby vessels and nodes, wall layers, alveolar openings and tour labels. |
 | `spermatic.js` | Checks the anterior rectal wall beside the seminal vesicle. Traces the efferent ductules, vasa and paired ejaculatory ducts and checks the linings, muscle layers, openings and tour stops. |

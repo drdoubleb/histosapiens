@@ -74,7 +74,7 @@ function vsEl(o,X,Y){return o.art?(o.elAt?o.elAt(X,Y):o.w>=800?1:0):0}   // how 
 //   A vessel does not look at what lies in front of it in the plane: an organ or another vessel that comes earlier in the list is simply drawn
 // over it, and it runs on behind. (One exception: o.over, below.)
 //   Where a vessel divides and trunk and branches are drawn as one outline (tree, with the body plan), they are one lumen and one wall.
-// o.tr = [x, y, R, ml, w, c, side]: beyond R mm from (x, y) on the side of the branches (by default above, 1 below, 2 towards lesser x),
+// o.tr = [x, y, R, ml, w, c, side]: beyond R mm from (x, y) on the side of the branches (by default above, 1 below, 2 towards lesser x, 3 greater),
 // the wall eases over ml um from the trunk's (o.w) to
 // the branches' (w um thick; c: how much a great vein's, as vjC), a great vein's bundles of muscle dropping out one by one as at a mouth.
 let vjF=1,vjW=0,vjE=-1,vjC=-1,vjN=0,vjR=0,vjRx=0,vjRy=0,vjTd=0,vjTx=0,vjTy=0,vjTm=0,vjTp=0,vjTo=0,vjTc=0,vgK=0,vgD=0,vgX=0,vgY=0,vjZ=null;
@@ -117,7 +117,7 @@ function vessel(x,y,px,d,o){
   vjW=w;vgK=0;vgD=d;vrN=0;if(vjF){vjF=0;vjE=-1;vjC=-1;vjN=0;vjZ=null;vjTp=0}
   if(vj&&g0>=vj.m&&X>=vj.x0&&Y>=vj.y0&&X<=vj.x1&&Y<=vj.y1){vjF=1;g0=vsJoin(X,Y,px,g0,o);if(g0!==g0)return false}
   if(o.tr&&g0>-60){const T=o.tr,ux=X-T[0],uy=Y-T[1],l=hyp(ux,uy),dw=(l-T[2])*1000;   // a branch of a vessel that divides (o.tr, above): the wall eases from the trunk's to the branch's
-    if(dw>0&&(T[6]===1?uy>0:T[6]===2?ux<0:uy<0)){const t=sstep(T[3],0,dw),cT=!o.art&&w>=600?1:0;vjW=mix(T[4],w,t);
+    if(dw>0&&(T[6]===1?uy>0:T[6]===2?ux<0:T[6]===3?ux>0:uy<0)){const t=sstep(T[3],0,dw),cT=!o.art&&w>=600?1:0;vjW=mix(T[4],w,t);
       if(T[5]!==cT){vjF=1;vjC=mix(T[5],cT,t);if(px<13&&dw<T[3]){vgOwn(o,X,Y);vjTd=dw;vjTx=ux/l;vjTy=uy/l;vjTm=T[3];vjTp=1;vjTo=T[5];vjTc=cT}}}}
   if(g0>vjW)return false;
   // o.over, the one place where a vessel keeps a wall of its own against something in front of it: a companion vessel that lies in front of this

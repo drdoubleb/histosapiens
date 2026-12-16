@@ -250,4 +250,13 @@ module.exports=[
       [0,1,10.25,904.486,'acinar fold'],[0,1,-4.96,912.97,'acinar neck'],[0,1,11.5,907.917,'long straight branch'],
       [1,1,-38.66,890.84,'superior ostium'],[1,1,-41.87,896.86,'middle ostium'],[1,1,-43.68,899.82,'inferior ostium'],
       [1,1,-38.59,896.743,'sagittal fork'],[1,1,-38.187,901.61,'sagittal acinar neck']]},
+  {name:'gastric',about:'cardia, oxyntic glands, transition on both curvatures and pyloric glands',tiles:2,
+    px:[0.15,0.5,1,1.5,2,4,4.9,5,5.9,6,8,13.9,14,16,25,32,39.9,40,64,128,512],
+    points:[...both(0,[[44.01,574.58,'gastroesophageal junction'],[46.25,577.3,'cardiac glands'],[82,569.42,'fundus'],[113.3,612,'body'],
+      [79,663.45,'greater curvature'],[55,649.25,'lesser curvature'],[44,672.45,'pit lip'],[44,673,'pit floor'],[49,674.116,'pyloric glands'],[44,673.3,'gland ends']]),
+      ...both(1,[[-21.2,579,'cardia, back wall'],[-27.65,578,'cardia, front wall'],[-64,645,'body']])]},
+  {name:'splenic',about:'coeliac origin, splenic vessels, both forks and entry into the spleen',tiles:2,
+    px:[0.15,0.5,1,2,4,5,6,7.9,8,11.9,12,12.9,13,16,32,64,119,120,256,512],
+    points:both(0,[[8,688,'coeliac trunk'],[72,675.9,'artery above adrenal'],[99,663.3,'paired vessels'],[115,640,'arterial fork'],
+      [115.5,651.8,'venous fork'],[122,619,'upper artery'],[125,632.28,'hilar trabecula'],[126,641,'upper vein'],[123,652.9,'lower vein'],[85,682.6,'vein beside tail']])},
 ];

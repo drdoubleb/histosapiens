@@ -303,8 +303,8 @@ function buildCoronal(){
     const pn=9,p0=atan2(cy-c[1],cx-c[0]),pc=[],ps=[],pj=[];for(let k=0;k<pn;k++){pc.push(cos(p0+k*TAU/pn));ps.push(sin(p0+k*TAU/pn));pj.push((h2(k,fl?1:0,128)-0.5)*0.34)}
     return add('Kidney',sh,0,kidney,{cx,cy,sx:c[0],sy:c[1],pn,p0,pc,ps,pj,sin:mkShape(ellP(c[0],c[1],9,19,rot),5),pel:mkShape(ellP(c[0],c[1],6,16,rot),2)})};
   const kR=kid(-79,752,false),kL=kid(80,740,true);
-  add('Spleen',SP([[124,588],[134,594],[140,620],[137,650],[128,668],[120,661],[123,638],[122,608]],2),0,spleen);
-  S.stomach=SP([[54,573],[82,569],[105,582],[113,610],[105,642],[85,665],[56,676],[31,673],[27,662],[41,654],[57,647],[69,632],[73,612],[65,596],[51,589],[45.7,577.3],[36.7,565.05],[27.7,552.8],[28.4,550],[31.3,550.2],[40.3,562.45],[49.3,574.7]],6,true);
+  const spl=add('Spleen',SP([[124,588],[134,594],[140,620],[137,650],[128,668],[120,661],[123,638],[122,608]],2),0,spleen);
+  S.stomach=SP([[54,573],[82,569],[105,582],[113,610],[105,642],[85,662],[56,672.7],[31,673],[27,662],[41,654],[57,647],[69,632],[73,612],[65,596],[51,589],[45.7,577.3],[36.7,565.05],[27.7,552.8],[28.4,550],[31.3,550.2],[40.3,562.45],[49.3,574.7]],6,true);
   duo.join=[S.stomach];   // the pylorus opens into the duodenum
   tubeOrg('Stomach',S.stomach,'gi',{join:[duo.sh],muc:mucStomach,tm:1000,tsm:900,tmp:2600,tad:300,fA:2200,fP:9000,cut:40,mH:0.21,mE:0.54,
     alt:(X,Y)=>sstep(1,3,(X-47.5)*-0.592+(Y-576)*-0.806),altMuc:mucEso,altName:'Esophagus'});
@@ -407,8 +407,28 @@ function buildCoronal(){
     pvL=cs('Left portal vein',[[-27.3,631.5],[-23.5,624.5],[-17.5,617],[-10.5,610.3],[-2.5,604.5]],[3.9,3.8,3.6,3.2,2.5],400,false);
   // Trunk and branches are one lumen in one wall, which eases from the trunk's to the branches' beyond the fork (tree): the outlines above only
   // say where each runs.
-  tree([haP,haR,haL],1.2,0.2,[-13,677],[-21,627,2.6,2500,450,0],(X,Y)=>Y<627?X<-21?'Right hepatic artery':'Left hepatic artery':haN(X,Y));
-  tree([pvT,pvR,pvL],2.4,0.3,[-25.5,676],[-27.3,631.5,6.6,3000,400,0],(X,Y)=>Y<631.5?X<-27.3?'Right portal vein':'Left portal vein':'Portal vein');   // (both start again behind the first part of the duodenum)
+  const hepatic=tree([haP,haR,haL],1.2,0.2,[-13,677],[-21,627,2.6,2500,450,0],(X,Y)=>Y<627?X<-21?'Right hepatic artery':'Left hepatic artery':haN(X,Y));
+  const portal=tree([pvT,pvR,pvL],2.4,0.3,[-25.5,676],[-27.3,631.5,6.6,3000,400,0],(X,Y)=>Y<631.5?X<-27.3?'Right portal vein':'Left portal vein':'Portal vein');   // (both start again behind the first part of the duodenum)
+  // The splenic artery winds along the upper border of the pancreas. The wider vein
+  // disappears behind its tail and joins the portal vein behind its neck. Two
+  // arterial branches and two venous tributaries are caught in the hilar trabeculae.
+  const splA=tree([
+    cs('Splenic artery',[[6,689],[14,685],[22,682.3],[32,685.1],[42,682.4],[51,681.2],[61,680.1],[72,675.9],[80,674.4],[88,671.5],[94,664.8],[101,659.1],[108,652.5],[112,644.6],[115,640]],
+      radS([2.25,2.1,1.8,1.55,1.6,1.55,1.45]),460,true),
+    cs('',[[115,640],[117.5,632],[119.7,624.8],[121.5,619.2],[125,616.8],[127.8,613.6]],radS([1.18,1,0.68,0.32])),
+    cs('',[[115,640],[118,637.6],[122.6,635.8],[125.6,632.7],[127.7,631]],radS([1.08,0.85,0.54,0.3]))],
+    0.92,0.31,[6,690],[115,640,2.2,3900,250,0],(X,Y)=>Y<637||X>118?'Splenic artery · hilar branch':'Splenic artery');
+  const splV=tree([
+    cs('Splenic vein',[[-4,705],[14,703.8],[34,701.3],[54,696.6],[63,687.2],[68,682.50],[71,681.1],[75,679.97],[77.6,679.9],[82,680.85],[88,679.25],[93,675.2],[99,666.6],[104,663.7],[109,660.5],[115.5,651.8]],
+      radS([4.6,4.1,3.6,2.7,1.65,1.75,1.91,2.14,2.14]),340,false),
+    cs('',[[115.5,651.8],[118.2,646.6],[122.4,642.6],[126,641],[129.6,637]],radS([1.85,1.4,0.92,0.48])),
+    cs('',[[115.5,651.8],[119.8,651.7],[123,652.9],[126,655.3],[128,658.4]],radS([1.52,1.3,0.8,0.46]))],
+    1.35,0.32,[-4,705],[115.5,651.8,3.7,1900,210,0,3],(X,Y)=>Y<648||X>119?'Splenic vein · hilar tributary':'Splenic vein');
+  // Outside the tapered walls at the hilum (µm). The splenic capsule follows
+  // the vessels inwards as connective tissue trabeculae.
+  spl.sheath=(x,y)=>{const X=x/1000,Y=y/1000;
+    if(X>132||Y<611||Y>661)return 1e9;
+    return mn(sdf(splA.sh,X,Y)*1000-250,sdf(splV.sh,X,Y)*1000-210)};
   // at the porta the hepatic ducts and vessels go into the liver wrapped in a sheath of connective tissue, which the hepatocytes end against
   add('Liver',S.liver,0,liver,{sheath:(x,y)=>{const X=x/1000,Y=y/1000;const gap=hepaticGap(X< -36?bileR:bileL,X,Y);
     if(Y>637||Y<598||X<-68||X>4)return gap;
@@ -530,7 +550,9 @@ function buildCoronal(){
   ORG.splice(ORG.indexOf(lra),1);ORG.splice(ORG.indexOf(lav)+1,0,lra);
   jn(ao,lra,[6,744,28,764],1600,3500,7.5);jn(ao,rra,[-12,742,9,762],1600,3500,7.5);jn(ivc,lrv,[-18,734,4,754],1600,3000,6);jn(ivc,rrv,[-34,748,-8,768],1600,3000,6);
   jn(lrv,lav,[32,735,48,749],900,1800,4);
-  for(const v of [ao,ivc,lra,rra,lrv,rrv,lav]){const gv=o=>!o.art&&o.w>=600;v.vjR=gv(v)||v.vj.some(J=>gv(J.o))?700:60}   // (vjR: how far from a line where its wall's pattern changes a vessel must know of it: a great vein's bundles of muscle are long)
+  jn(hepatic,splA,[2,682,16,696],420,1800,3.2);
+  jn(portal,splV,[-12,694,7,714],440,2200,3.6);
+  for(const v of [ao,ivc,lra,rra,lrv,rrv,lav,hepatic,portal,splA,splV]){const gv=o=>!o.art&&o.w>=600;v.vjR=gv(v)||v.vj.some(J=>gv(J.o))?700:60}   // (vjR: how far from a line where its wall's pattern changes a vessel must know of it: a great vein's bundles of muscle are long)
   kR.under=[urR,rra,rrv];kL.under=[urL,lra,lrv];
   // (hil: where a node's hilum is, mm, and the direction inwards from it: here the lower end of the short axis)
   both(s=>add('Axillary lymph node',EL(s*152,399,6.5,4.2,s*-0.5,3),0,lymphNode,{hil:[s*(152+4.2*sin(0.5)),399+4.2*cos(0.5),-s*sin(0.5),-cos(0.5)]}));
