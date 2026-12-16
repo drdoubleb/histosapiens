@@ -604,8 +604,11 @@ function buildSagittal(){
   // and beside the urethra, widening where the external sphincter begins at the apex.
   const cuff=(X,Y,r)=>sdf(blM,X,Y)<6.05+r||sdf(urM.sh,X,Y)<0.4+r+1.5*sstep(902,907,Y+r)
     ||Y>885&&Y<897&&X> -43&&X< -29&&sdf(ej,X,Y)<0.48+r;
-  const pr=add('Prostate',pro,0,prostate,{cx:-41.5,cy:895,cuff,sex:1});
+  const pr=add('Prostate',pro,0,prostate,{cx:-41.5,cy:895,cuff,ur:us,sex:1});
   blMo.prostate=urM.prostate=pr.sh;
+  urM.fn=(x,y,px,d,o)=>{
+    if(y>890000&&y<901000&&d> -0.4&&d<0.26&&prostaticDuct(x,y,px,pr))return;
+    return tube(x,y,px,d,o)};
   const blF=tubeOrg('Urinary bladder',blS,'uro',Object.assign({join:[urF],sex:0},blO));
   blMo.seed=blF.seed;
   // At the neck of the bladder the walls of bladder and urethra are drawn as one (see `mrg` in the tube): the folds die away, the layers ease from one to
