@@ -198,11 +198,12 @@ module.exports=[
       .concat([[1,0,-46.517,890.368,'female neck, anterior'],[1,0,-44.366,890.308,'female neck, posterior'],
         [1,0,-48.85,896,'bladder to urethral muscle'],[1,1,-36.831,879.618,'male neck, anterior'],
         [1,1,-34.514,878.785,'male neck, posterior'],[1,1,-34.9,884,'neck to prostate']])},
-  {name:'tubal',about:'uterine openings, isthmus, ampulla and free fimbriae',tiles:2,
+  {name:'tubal',about:'uterine openings, isthmus, ampulla, free folds and ovarian fimbriae',tiles:2,
     px:[0.25,1,2,4,8,8.74,8.75,8.76,16,24.99,25,25.01,29.99,30,30.01,64,128,251],
     points:[-1,1].flatMap(s=>[[8.56,828.32,'uterine ostium'],[16.5,824.18,'intramural part'],
       [20.85,819.41,'myometrium to isthmus'],[25.98,820.05,'ampullary folds'],
-      [40.51,832,'infundibulum'],[40.46,836.77,'fimbria'],[43.21,837.13,'peritoneal space']]
+      [40.51,832,'infundibulum'],[42.7,833.19,'ostium'],[41.77,837.1,'peritoneal space'],
+      [40.46,s>0?836.77:838.4,'folded fimbria'],[s>0?43.45:42.78,s>0?837.36:839.43,'ovarian fimbria']]
       .map(([x,y,n])=>[0,0,s*x,y,n]))},
   {name:'ejaculatory',about:'ampulla, seminal vesicle, ejaculatory duct and seminal colliculus',tiles:2,
     px:[0.11,0.25,1,1.5,4,5.99,6,6.01,8,16,19.99,20,20.01,32,59.99,60,60.01,64,128,251],

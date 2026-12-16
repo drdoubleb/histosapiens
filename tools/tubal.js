@@ -23,11 +23,45 @@ for(const side of [-1,1]){
   assert.equal(part(22,821.42),'Circular smooth muscle');
   assert.equal(part(22,821.95),'Longitudinal smooth muscle');
   assert.equal(part(22,822.4),'Serosa');
-  // A free finger carries epithelium and cilia round both sides.
-  for(const x of [40.16,44.59]){
-    const stack=new Set();
-    for(let y=835.4;y<837;y+=0.001)stack.add(part(x,y));
-    for(const p of ['Fimbria','Ciliated columnar epithelium','Cilia','Peritoneal cavity'])assert(stack.has(p),side+' '+x+' '+p)}
+  // Count separate folds on either side of the opening. Ignore tangencies
+  // and gaps between tufts of cilia by requiring a substantial stromal core.
+  const level=side>0?836.4:837.6;
+  for(const [lo,hi] of [[38000,41750],[41750,46000]]){
+    const parts=new Set();
+    let core=0,profiles=0;
+    for(let u=lo;u<=hi;u++){
+      const q=E.identify(side*u,level*1000,1);
+      parts.add(q.part);
+      if(q.organ!=='Fallopian tube'){
+        if(core>=60)profiles++;
+        core=0}
+      else if(q.part==='Fimbria'||q.part==='Ovarian fimbria')core++}
+    assert(profiles>=3,[side,lo,profiles].join(' '));
+    for(const p of ['Cilia','Ciliated columnar epithelium','Secretory cell','Fimbria','Peritoneal cavity'])
+      assert(parts.has(p),[side,lo,p].join(' '))}
+  assert.equal(part(41.8,side>0?837.28:839.26),'Peritoneal cavity');
+  // Find the ovarian surface independently of the shape used to draw the
+  // tube. Only one continuous band of stroma should meet the tunica.
+  const centre=side>0?43.45:42.75;
+  let joined=false,attachments=0;
+  for(let i=0;i<=320;i++){
+    const x=38.25+i*0.025;
+    let lo=836.8,hi=841.8;
+    for(let j=0;j<14;j++){
+      const mid=(lo+hi)/2;
+      if(at(side*x,mid,1).organ.startsWith('Ovary'))hi=mid;else lo=mid}
+    const surface=part(x,hi+0.005),above=at(side*x,lo-0.02,1);
+    assert(['Surface epithelium','Tunica albuginea'].includes(surface),[side,x,surface].join(' '));
+    const contact=surface==='Tunica albuginea';
+    if(contact&&!joined)attachments++;
+    joined=contact;
+    if(Math.abs(x-centre)<0.22){
+      assert(contact);
+      assert(['Ovarian fimbria','Capillary'].includes(above.part),[side,x,above.part].join(' '))}
+    if(Math.abs(x-centre)>0.5){
+      assert(!contact);
+      assert.notEqual(above.organ,'Fallopian tube')}}
+  assert.equal(attachments,1);
   assert.equal(at(42*side,840,1).organ,'Ovary')}
 for(const title of ['Uterotubal junction','Fimbriae']){
   const stop=stops().find(s=>s.t===title);
@@ -35,4 +69,4 @@ for(const title of ['Uterotubal junction','Fimbriae']){
   assert.equal(stop.sex,0);
   assert.equal(stop.pl|0,0);
   assert.equal(at(stop.x,stop.y,stop.w/1280).organ,'Fallopian tube')}
-console.log('tubal: both uterine openings, intramural passages, muscle layers, ampullae and free fimbriae passed');
+console.log('tubal: both uterine openings, intramural passages, muscle layers, ampullae, free folds and single ovarian attachments passed');
