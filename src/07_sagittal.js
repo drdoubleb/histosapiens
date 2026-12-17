@@ -66,7 +66,7 @@ function buildSagittal(){
   const rOlfQ={tm:250,tsm:OLTM-250,tmp:0,tad:0};   // (what the respiratory wall comes to where it meets the area: its own mucosa, over a submucosa that reaches the bone at the same depth)
   // The front of the nasal cavity is the vestibule, lined by skin with vibrissae and glands, which passes through a stretch of squamous epithelium into
   // the respiratory lining (see mucVest). Its wall eases from the skin's depth to the cavity's own.
-  const rVst=Object.assign({},rsN,{name:'Nasal vestibule',muc:mucVest,tm:2100,tsm:400,cut:1e9}),vst=(X,Y)=>X<-86.5;
+  const rVst=Object.assign({},rsN,{name:'Nasal vestibule',muc:mucVest,tm:2100,tsm:400,cut:1e9}),vst=(X,Y)=>X<-86.8||X<-86.2&&vestSide(X,Y);
   const rAd=Object.assign({},rsN,{name:'Pharyngeal tonsil',tm:110,tsm:2600,fA:800,fM:2.6,sub:tonsilSub,mH:0.3,mE:0.36});   // (no crypts: its surface is thrown into pleats)
   const ltCr={P:1900,D:1000,r:62,seed:641};   // the crypts of the lingual tonsil: one to each cluster of follicles
   const rLT=Object.assign({},rOral,{name:'Lingual tonsil',muc:mucSqA,tm:270,tsm:2400,sub:tonsilSub,crypt:ltCr});
@@ -124,6 +124,8 @@ function buildSagittal(){
   {const P=gut.sh.poly,C=gut.sh.cum,at=(X,Y)=>{for(let i=0;i<P.length/2;i++)if(P[i*2]===X&&P[i*2+1]===Y)return C[i];throw new Error('outline point')};
     const o0=(at(-14.5,175)-179.67980857756385)*1000;gut.sK=[at(-97,149)*1000,o0,at(-26.5,569)*1000,o0-6567.046822771886]}   // (and beyond the stomach, less the 6.6 mm its redrawn outline gave up)
   vsSh=gut.sh;gut.sh.hz=hairZones(gut.sh,(sx,X,Y)=>X<-91&&Y>128&&Y<153?7:0);   // the vibrissae
+  // The last basal cell on the roof and the floor, aligned to gaps between nuclei.
+  vsRoof=6.2*Math.round(sarc(vsSh,-86.48,131.822)*1000/6.2);vsFloor=6.2*Math.round(sarc(vsSh,-86.49,149.43)*1000/6.2);
   tgCV=sAlong(gut,cvX*1000,cvY*1000);tgTip=sAlong(gut,-84000,169500);
   olG=gut;olT0=sAlong(gut,(-54-0.943*7.4)*1000,(129.41+0.3335*7.4)*1000);olT1=sAlong(gut,(-54+0.943*7.4)*1000,(129.41-0.3335*7.4)*1000);
   // Larynx and trachea, cut in the midline. One outline carries every wall the airway shares with the pharynx: from the base of the tongue down into the
@@ -256,7 +258,6 @@ function buildSagittal(){
   // visual cortex, with the stripe of Gennari.
   const scl=[ST([[-41.5,68],[-40,54],[-21,43.5],[4,40.5],[25,44.5],[38,54]],0.35,4),ST([[-48,72],[-49,50],[-33,35.5],[-6,30],[20,33],[36,40],[41,24]],0.4,4),
     ST([[58,27],[52,45],[44,62]],0.45,4),ST([[42,63],[55,70],[78,82]],0.45,4)];
-  add('Cerebrum',cer,0,cerebrum,{sP:cer.L/Math.round(cer.L/13),cl:scl,calc:scl[3]});
 
   // ---- eye and orbit (projected from the orbit onto the midline) ----
   {const cx=-73,cy=118,R=12,p=[];for(let i=0;i<200;i++){const th=i/200*TAU-PI,at=abs(th),r=R+(at<0.72?1.3*Math.pow(cos(at/0.72*PI/2),2):0);p.push(cx-r*cos(th),cy+r*sin(th))}
@@ -272,7 +273,11 @@ function buildSagittal(){
     for(let th=0.42;th>-0.3;th-=0.07)p.push(P(th,elRs(th)));                                    // and up over the cornea
     NEW(add('Eyelid',mkShape(crSpline(p,true,0.25),7,0.1,true),6.2,eyelid,{cx,cy}));}
   NEW(add('Lacrimal gland',EL(-85.4,106.05,3,1.15,0.2,2),0,lacrimal,{muc:0,fat:0}));
-  add('Optic nerve',ST([[-61.2,118.5],[-50,117],[-41,114.5]],2.1,1.5),0,nerve,{hz:true,cv:mkCurve(crSpline([[-66,119.1],[-61.2,118.5],[-50,117],[-41,114.5],[-37,113.2]],false,0.5),3.5,0.25)});   // the course is run on a little past both ends
+  // Follow the projected nerve through the optic canal to the chiasm.
+  // The chiasm covers its posterior end and the globe covers the front.
+  const opAxis=[[-63,118],[-61,118],[-58,118],[-55,117.83],[-50,117],[-41,114.5],[-35,111.4],[-28,106.5],[-23.5,104],[-18,101.8]];
+  const opO=add('Optic nerve',ST(opAxis,2.4,1.5),0,opticNerve,{cv:mkCurve(crSpline([[-66,118],...opAxis,[-14,100.6]],false,0.35),3.5,0.18)});
+  add('Cerebrum',cer,0,cerebrum,{sP:cer.L/Math.round(cer.L/13),cl:scl,calc:scl[3]});
   add('Superior rectus muscle',ST([[-66,105.8],[-50,108.5],[-42,112]],1.4,1),0,hmus);
   const irO=add('Inferior rectus muscle',ST([[-66,130],[-52,125],[-42,117]],1.4,1),0,hmus);
   const orO=add('Orbit',SP([[-88,105],[-62,104],[-42,110],[-40,118],[-52,127],[-70,130.5],[-87,129.5],[-90,117]],2),0,(x,y,px)=>{fatLob(x,y,px)});
@@ -428,6 +433,7 @@ function buildSagittal(){
   add('Vertebral column',mkShape(strokeP(cc,47,2),2,1.5),0,spine,{cv,tab,sConus,sDura,
     cordR:s=>{if(s>=sConus)return 0;const r=4.4+1.2*(1-sstep(85+tab.c1,135+tab.c1,s))+0.8*sstep(sConus-95,sConus-60,s);return s>sConus-18?r*(sConus-s)/18:r}}); // cervical and lumbar enlargements ease in and out
   S.cavS=SP([[0,10],[-38,18],[-66,44],[-79,76],[-74,95],[-50,100],[-24,105],[-13,113],[-11,119],[-4,121],[2,117],[4,111],[4,126],[7.5,148],[8.8,155.5],[24.6,156],[36,157.5],[58,152.5],[76,122],[81,88],[73,46],[46,18]],9);
+  opO.skull=S.cavS;
   add('Skull',S.cavS,7.4,skullFn);
 
   // ---- thorax ----
@@ -461,11 +467,11 @@ function buildSagittal(){
   // in the angle between the artery and the aorta, cut across here; below that it leaves the plane in the root of the mesentery.
   const pan=add('Pancreas',EL(-35,634,6.5,10.5,0,2),0,pancreas);
   const sb={muc:mucSmall,tm:300,vil:680,fA:1700,fP:6500,cut:30,mH:0.175,mE:0.41};
-  const duo=tubeOrg('Duodenum',EL(-27.7,688,2.6,6.5,0,3.8,true),'gi',Object.assign({},sb,{fA:1200,tsm:450,sub:(x,y,px)=>brunner(x,y,px,0,0,()=>0.2)}));   // (by the third part few Brunner glands are left)
+  const duo=tubeOrg('Duodenum',EL(-27.7,688,2.6,6.5,0,3.8,true),'gi',Object.assign({},sb,{height:550,gob:0.09,fA:1200,tsm:450,sub:(x,y,px)=>brunner(x,y,px,0,0,()=>0.2)}));   // (by the third part few Brunner glands are left)
   const tco=tubeOrg('Transverse colon',EL(-64,676,10,7.5,0,4.5,true),'gi',{muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:2400,fP:14000,cut:26,mH:0.155,mE:0.33});
   const loops=[];   // each [centre and radii, organ]: their mesenteries are drawn with the cavity, below
   for(const l of [[-64,718,9.5,8],[-41,726,9,8.5],[-63,746,9.5,9],[-40,752,9.5,8.5],[-64,774,9.5,9],[-41,779,9,9],[-16,768,8.5,8.5],[-60,801,9.5,8.5],[-36,805,9.5,8.5],[-44,836,9,8.5,1],[-20,832,9,8,1]]){
-    const p=Object.assign({},sb);if(l[4])p.sex=1;loops.push([l,tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],0.2,3.5,true),'gi',p)])}
+    const k=sstep(718,836,l[1]),p=Object.assign({},sb,{height:640-200*k,gob:0.13+0.075*k});if(l[4])p.sex=1;loops.push([l,tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],0.2,3.5,true),'gi',p)])}
   {const aoD=ORG.find(o=>o.name==='Descending aorta');
    const cel=NEW(add('Coeliac trunk',ST([[-15,604],[-19.5,604.3],[-22.5,605.2]],[3,2.9,2.8],3,true),0.6,vessel,{w:600,art:true}));   // (it ends where it divides: the common hepatic and splenic arteries run out of the plane, to either side)
    const lga=NEW(add('Left gastric artery',ST([[-21,603],[-18.6,598],[-16.4,592],[-15.4,586],[-15.6,580.5]],[1,0.95,0.9,0.9,0.85],2.5,true),0.3,vessel,{w:300,art:true}));   // (up behind the stomach to the cardia, where it turns along the lesser curvature)
@@ -489,7 +495,7 @@ function buildSagittal(){
 
   // ---- pelvis ----
   const rRect={name:'Rectum',muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:1800,cut:26,mH:0.155,mE:0.33};
-  const rAnal={name:'Anal canal',muc:mucSquam,tm:600,tsm:500,tmp:2400,tad:200,cut:30,mH:0.21,mE:0.38,lace:'Internal anal sphincter'};
+  const rAnal={name:'Anal canal',muc:mucAnal,tm:600,tsm:500,tmp:2400,tad:200,cut:30,mH:0.21,mE:0.38,lace:'Internal anal sphincter'};
   const rcC=[[4,806],[8,825],[18,850],[22,875],[14,898],[5,910],[9,922],[14,933],[15.5,944]];
   const rcO={blend:7,ext:3.7,fA:1,fP:9000,tm:520,tsm:500,tmp:1300,tad:250,open:true,axial:true};
   const rcF=tubeOrg('Rectum',ST(rcC,[7,8.5,10,9,6,3,2.2,2,2],5,true),'gi',Object.assign({arcs:[{l0:0,r:rRect},{l0:111,r:rAnal}],cv:mkCurve(crSpline(rcC,false,1),16,0.5),sex:0},rcO));

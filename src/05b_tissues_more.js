@@ -399,7 +399,7 @@ function parotid(x,y,px,d,o){
   if(secDetail){
     profileUnit(x,y,406);
     const duct=h2(vI,vJ,407)<0.07&&cellInr(vI,vJ,36,0.85,406)>13;
-    acinarSection(x,y,px,vBS,406,duct,mf&&h2(vI,vJ,409)<mf);return;
+    acinarSection(x,y,px,vBS,406,duct,mf&&h2(vI,vJ,409)<mf,o);return;
   }
   // Low power shows the different stains of the ducts and acini without individual nuclei.
   voroB(x,y,36,0.85,406);const b=vB,r=vF,dh=h2(vI,vJ,407),inr=cellInr(vI,vJ,36,0.85,406);let E,H;

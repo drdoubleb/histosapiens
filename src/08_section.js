@@ -127,6 +127,35 @@ function contourRay(k,u,v,x,y){
   }
   return r;
 }
+// The last four entries of each fitted profile are an optional centroacinar
+// or myoepithelial nucleus. Fit it once to a gap in the secretory cell row.
+// Leave it out of narrow or tangential sections and all striated ducts.
+const PRLEN=154;
+function acinarCell(m,seed,id){
+  const p=profiles,k=(seed&15)*80,pan=seed===189,x=p[m+4],y=p[m+5];
+  p[m+150]=1e6;
+  if(p[m+6]<14||h2(id,0,1141)>(pan?0.33:0.84))return;
+  const j=hi(id,0,1142)&7;
+  for(let t=0;t<(pan?3:8);t++){
+    const face=k+6+3*((j+3*t)&7),a=sides[face],b=sides[face+1];
+    // A pale centroacinar cell beside the opening in the pancreas. A flat
+    // tangential nucleus immediately inside the basal lamina in other glands.
+    const r=pan?1.7+mn(3.1,0.13*p[m+6])*(0.04+1.34*h2(vI,vJ,712)):sides[face+2]-x*a-y*b-2.24;
+    const u=x+r*a,v=y+r*b;
+    let ok=true;
+    for(let z=m+24;z<p[m+7];z+=7){
+      const dx=u-p[z],dy=v-p[z+1];
+      // A flattened nucleus fits closer in the radial direction.
+      const normal=dx*a+dy*b,tangent=dy*a-dx*b;
+      if(pan?dx*dx+dy*dy<47:normal*normal+0.35*tangent*tangent<20){ok=false;break}}
+    if(!ok)continue;
+    for(let z=k+6;z<k+78;z+=3){
+      const clearance=pan?8.1:3.4+2.68*abs(sides[z]*b-sides[z+1]*a);
+      if((pan||z!==face)&&sides[z+2]-u*sides[z]-v*sides[z+1]<clearance){ok=false;break}}
+    if(!ok)continue;
+    p[m+150]=u;p[m+151]=v;p[m+152]=a;p[m+153]=b;return}
+}
+
 function fitProfile(m,seed,kind){
   // Per slot: seed, i, j, kind, offset x/y, mean radius, end of nuclei, 16 radii,
   // then up to 18 nuclei with x, y, axes, rotation and density.
@@ -184,13 +213,14 @@ function fitProfile(m,seed,kind){
     p[end++]=cos(ang);p[end++]=sin(ang);p[end++]=(1.25+0.62*h2(id,i,710))/sz;
   }
   p[m+7]=end;
+  if(kind===2||kind===3)acinarCell(m,seed,id);
 }
 function profileN(seed,kind,px){
   if(!profiles){
-    profiles=new Float32Array(128*152);profDir=new Float64Array(16);profTmp=new Float64Array(64);
+    profiles=new Float32Array(128*PRLEN);profDir=new Float64Array(16);profTmp=new Float64Array(64);
     for(let i=0;i<16;i++)profDir[i]=cos(TAU*i/16);
   }
-  const m=((vI+vJ*17)&127)*152,p=profiles;
+  const m=((vI+vJ*17)&127)*PRLEN,p=profiles;
   if(p[m]!==seed||p[m+1]!==vI||p[m+2]!==vJ||p[m+3]!==kind)fitProfile(m,seed,kind);
   const x=vDx-p[m+4],y=vDy-p[m+5];
   profX=x;profY=y;profR=hyp(x,y);profMean=p[m+6];
@@ -208,9 +238,25 @@ function profileN(seed,kind,px){
   return stain;
 }
 
+// Other lobular structures can cross the fitted unit. Test the added
+// cell at its centre, allowing for the local displacement of the section.
+function acinarRoom(seed,u,v,o){
+  const k=(seed&15)*80,x=sides[k+78]+u,y=sides[k+79]+v;
+  if(seed===189){
+    voroB(x,y,2600,0.85,180);if(vB<36)return false;
+    voro(x,y,1150,0.9,183);if(h2(vI,vJ,184)<0.6&&vF<55+80*h2(vI,vJ,185)+24)return false;
+    return sdf(o.sh,x/1000,y/1000)<-0.04;
+  }
+  voroB(x,y,2400,0.85,402);if(vB<34)return false;
+  if(o.fat!==0){
+    voroB(x,y,78,0.9,404);
+    if(vB<10||h2(vI,vJ,405)<(o.fat===undefined?0.2:o.fat)*1.2)return false}
+  return sdf(o.sh,x/1000,y/1000)<-0.07;
+}
+
 // The basal pole, secretory apex and lumen follow the same section as the nuclei. In a
 // tangential cut there need not be a visible opening. Preserve the paler mucous end pieces.
-function acinarSection(x,y,px,b,seed,duct,muc){
+function acinarSection(x,y,px,b,seed,duct,muc,o){
   const pan=seed===189;
   if(b<=0.65){oE+=0.42;oH+=0.078;return}
   // The opening of a secretory acinus is smaller than a sample here. Use its mean
@@ -239,6 +285,25 @@ function acinarSection(x,y,px,b,seed,duct,muc){
       const apical=1-basal;
       e=0.062+wall*((pan?0.512:0.47)+apical*(pan?0.51:0.26)+0.174*tint+0.196*grain+0.207*(f-0.5));
       h=wall*((pan?0.052:0.133)+basal*(pan?0.341:0.28))+mix(0.131,hn,w);
+    }
+    if(w){
+      const p=profiles,k=((vI+vJ*17)&127)*PRLEN+150,dx=vDx-p[k],dy=vDy-p[k+1];
+      if(dx*dx+dy*dy<45&&acinarRoom(seed,p[k],p[k+1],o)){
+        const a=p[k+2],c=p[k+3],r=dx*a+dy*c,s=dy*a-dx*c;
+        if(pan){
+          // Pale cytoplasm and an oval, paler nucleus facing a remaining slit of lumen.
+          const cell=aa((1-hyp(r/3.45,s/4.81))*3.45,px);
+          if(cell>0){
+            const z=nucl(r,s,1.98,2.94,1,0,px,1.08,0.61);
+            e=mix(e,0.215+0.072*grain,cell*w);
+            h=mix(h,0.048+z,cell*w);
+            if(cell*w>0.5)gLab='Centroacinar cell'}
+        }else{
+          const z=nucl(r,s,1.04,4.08,1,0,px,2.18,0.17);
+          e+=0.18*w*aa((1-hyp(r/1.47,s/5.9))*1.47,px);
+          h+=z*w;
+          if(nM*w>0.5)gLab='Myoepithelial cell'}
+      }
     }
   }
   oE+=e+0.136*margin;oH+=h+0.071*margin;
