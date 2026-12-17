@@ -2,7 +2,7 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files. The browser computes every pixel as you look at it. At 40× the coronal slide would be about 25 terapixels. The page is about 743 KB, or 288 KB compressed in transit.
+`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files. The browser computes every pixel as you look at it. At 40× the coronal slide would be about 25 terapixels. The page is about 795 KB, or 306 KB compressed in transit.
 
 This is a stylised teaching model. [Eight microscope comparisons](docs/refinements.md) show the ciliary body, eyelashes, retinal vessels, marrow, kidney, sweat duct and two bowel junctions. See the [illustrated guide to normal histology](docs/normal-histology.md) for ten before-and-after plates, exact field positions and the limits of the model. The [earlier review](docs/pre-pathology-review.md) also covers whole-body anatomy, zoom behaviour and navigation.
 
@@ -13,6 +13,8 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 | Action | Keyboard and mouse | Touch |
 | --- | --- | --- |
 | Pan, zoom | Drag, scroll; double-click to zoom in | Drag, pinch; double-tap to zoom in |
+| Search the slide | Press `/`, type, then use ↑ or ↓ and Enter. Escape clears the search. | Menu → Search the slide |
+| Turn slide labels on or off | Press `A` or use **Slide labels** | Tap **Labels** |
 | Next / previous tour stop | Right arrow, Page Down or space / Left arrow, Page Up | The ‹ › buttons |
 | Whole slide | `0` or Home | Pinch out |
 | Zoom in / out | `+` / `-` | |
@@ -24,6 +26,12 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 | Fullscreen | `F` | |
 
 The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 296 stops across the three slides. A stop that needs the other section or the other sex switches for you.
+
+**Search** includes the tour and 322 additional destinations. Try `kidney` to compare the whole organ with a glomerulus, `type 2 pneumocyte` for an individual cell, or `#12` for a numbered stop. Each result shows its section and any required anatomy. A tour result takes you to its numbered stop. An anatomy or histology result centres a specific landmark and briefly rings it. The search runs locally.
+
+**Slide labels** are off by default. After a pan or zoom, the viewer checks the tissue at points across the field. Look for organs at low power, regions such as the renal cortex at intermediate power, and individual profiles at high power. The viewer shows up to six labels, four at high power and three on a phone. It leaves space around each pointer and may show fewer labels in uniform tissue. The slide remains draggable through the labels. The existing `L` markers for spinal levels and lymph nodes work independently.
+
+[See the labelled fields and search results](docs/atlas/README.md) on desktop and phone. Search can take you to a specific example even when the live tissue name is broader. For instance, the neutrophil and eosinophil destinations both read **Leukocyte** on the slide.
 
 From **Fit**, an objective button or the first `+` starts near the middle of the section, on a pancreatic islet, myocardium or the pons. After you choose a field, these controls keep its centre. To zoom into a particular point on the overview, point there and scroll or double-click.
 
@@ -168,6 +176,8 @@ Not yet built: heart valves in the sagittal section.
 | --- | --- |
 | `index.html` | The built page. This is what GitHub Pages serves. |
 | `viewer.html` | The page template: interface, tile cache, workers, tour. |
+| `src/viewer/atlas.js` | Local search, keyboard controls and the optional field labels. |
+| `src/viewer/landmarks.json` | Additional anatomy and histology destinations checked by `node tools/landmarks.js`. |
 | `src/01_core.js` | Hashing, noise, Voronoi, nuclei, stain accumulators. |
 | `src/02_shapes.js` | Splines, polygons, signed-distance grids, a shape's mirror image, curve coordinates, outlines traced from a field. |
 | `src/02b_branches.js` | The common outline of branching lumens, the distance along each bank and the index of nearby edges. |

@@ -47,6 +47,8 @@ button:focus-visible{outline:2px solid var(--eosin);outline-offset:2px}
 </head>
 <body>
 <canvas id="view" aria-label="Virtual slide: human whole mount, H&E"></canvas>
+<div id="target" hidden></div>
+<svg id="annotations" width="100%" height="100%" role="img" aria-label="Slide labels" hidden></svg>
 <div id="lv"></div>
 
 <style>
@@ -95,6 +97,56 @@ body.bare #side{display:none} body.bare #hide{display:block}
   #side header{padding:10px 12px}
   .sw{margin-top:5px}
 }
+#target{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:1.5px solid #603972;box-shadow:0 0 0 1.5px #fffd,inset 0 0 0 1.5px #fffd;pointer-events:none}
+#annotations{position:fixed;inset:0;pointer-events:none;user-select:none}
+#annotations[hidden]{display:none}
+#annotations text{fill:#fffbff;font:500 13px var(--body)}
+#annotations rect{fill:rgba(37,30,47,.92);stroke:rgba(218,201,249,.48)}
+#annotations path,#annotations circle{stroke:#493257;stroke-width:1.4;fill:none}
+#annotations path.halo{stroke:rgba(255,250,255,.88);stroke-width:3.5}
+#annotations circle{stroke:white;fill:#603972}
+#labelToggle{display:flex;align-items:center;padding:7px 0;margin:4px 0 3px;gap:7px;font-size:13px;width:100%;text-align:left}
+#labelToggle::after{content:"";margin-left:auto;width:28px;height:16px;border-radius:10px;background:radial-gradient(circle at 8px,#eee9f6 5px,transparent 6px),#5f586b}
+#labelToggle[aria-pressed=true]::after{background:radial-gradient(circle at 20px,#231932 5px,transparent 6px),var(--haem)}
+#labelToggle svg,#finder svg{width:16px;height:16px;color:var(--dim);flex:none}
+#labelToggle[aria-pressed=true] svg{color:var(--eosin)}
+#side kbd{font:11px/16px var(--mono);min-width:16px;text-align:center;color:var(--dim);border:1px solid var(--line);border-radius:4px}
+#finder{display:flex;align-items:center;gap:7px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.18);padding:0 9px}
+#finder:focus-within{border-color:var(--haem);box-shadow:0 0 0 1px var(--haem)}
+#search{flex:1;min-width:0;background:none;padding:8px 0;outline:0;border:0;color:var(--ink);font:13px/1.4 var(--body)}
+#search::placeholder{color:#beb7c9}
+#clearSearch{line-height:1;padding:6px 9px;margin-right:-6px;font-size:18px;color:var(--dim)}
+#search:placeholder-shown ~ button,#search:not(:placeholder-shown) ~ kbd{display:none}
+#results{overflow-y:auto;flex:1;min-height:0;padding:4px 8px 10px;scroll-padding:4px}
+#results [role=option]{cursor:pointer;padding:8px;border-radius:7px;overflow-wrap:anywhere}
+#results [role=option]:hover{background:rgba(255,255,255,.07)}
+#results [aria-selected=true]{background:rgba(157,144,230,.2)}
+#results strong{font-size:14px;font-weight:500}
+#results small{display:block;color:#c3bcd0;font-size:12px;margin-top:2px}
+#results .region{font:11px/1.5 var(--body);letter-spacing:.015em;color:#c0b4ff}
+#results .empty{padding:10px;color:var(--dim);font-size:13px}
+#side.searching :is(#stops,#play,footer){display:none}
+#quickLabels{display:none;left:88px;top:16px;align-items:center;gap:6px;font-size:13px;padding:8px 12px}
+body.bare #quickLabels{display:flex}
+#quickLabels[aria-pressed=true]{border-color:var(--haem);background:#453963;color:white}
+@media(max-height:770px){#side footer{display:none}}
+@media(max-width:760px){
+  #quickLabels{left:80px;top:8px}
+  #quickLabels,#hide{min-height:42px}
+  #labelToggle{min-height:38px}
+  #search{font-size:16px}
+  #side kbd{display:none}
+  #side.searching{max-height:min(95%,var(--available,95vh))}
+  #side.compact.searching header :is(h1,#home,.sw,#labelToggle){display:none!important}
+  #side.compact.searching #finder{margin-right:32px}
+}
+@media(max-height:460px),(max-width:760px) and (max-height:660px){
+  #side header{padding:6px 12px}
+  #side h1,#home{display:none}
+  #plsw{margin-right:32px}
+  #labelToggle{min-height:28px;margin:0;padding:5px 0}
+  #tourhead{padding:4px 16px 2px}
+}
 </style>
 <aside id="side" class="panel">
   <header>
@@ -104,12 +156,20 @@ body.bare #side{display:none} body.bare #hide{display:block}
     <button id="close" title="Hide the panel (H)" aria-label="Hide the panel">×</button>
     <div id="plsw" class="sw" role="group" aria-label="Section plane"><button data-pl="0" aria-pressed="true" title="Coronal section (V)">Coronal</button><button data-pl="1" aria-pressed="false" title="Midsagittal section (V)">Sagittal</button><button data-pl="2" aria-pressed="false" title="Transverse · Brainstem and Cord (V)">Transverse</button></div>
     <div id="sexsw" class="sw" role="group" aria-label="Reproductive anatomy"><span>Anatomy</span><button data-sex="0" aria-pressed="true" title="Female anatomy (S)">Female</button><button data-sex="1" aria-pressed="false" title="Male anatomy (S)">Male</button></div>
+    <button id="labelToggle" aria-pressed="false" title="Toggle slide labels (A)"><svg viewBox="0 0 20 20" aria-hidden="true"><g id="tagIcon" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 3h8l8 8-7 7-9-9z"/><circle cx="6.5" cy="7" r="1.25"/></g></svg>Slide labels <kbd aria-hidden="true">A</kbd></button>
+    <div id="finder">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m12 12 6 6"/></svg>
+      <input id="search" role="combobox" aria-label="Search organs, tissues and cells" aria-controls="results" aria-autocomplete="list" aria-expanded="false" placeholder="Search the slide" autocomplete="off" autocapitalize="off" enterkeyhint="search" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd><button id="clearSearch" aria-label="Clear search">×</button>
+    </div>
   </header>
-  <div id="tourhead"><span>Tour</span><button id="play" aria-pressed="false" title="Fly through every stop (P)">Auto-play</button></div>
+  <div id="tourhead"><span id="listTitle" role="status">Tour</span><button id="play" aria-pressed="false" title="Fly through every stop (P)">Auto-play</button></div>
+  <div id="results" role="listbox" aria-label="Search results" hidden></div>
   <ol id="stops"></ol>
   <footer><b>No image files.</b> Organs are distance fields, tissues are nested cell tessellations and noise, and colour is Beer–Lambert absorbance of haematoxylin and eosin. A stylised teaching model, not a diagnostic reference. Created by Dr. double B, Claude, and ChatGPT.</footer>
 </aside>
 <button id="hide" class="panel" title="Show the tour panel (H)">Menu</button>
+<button id="quickLabels" class="panel" aria-pressed="false" title="Toggle slide labels (A)"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><use href="#tagIcon"/></svg>Labels</button>
 
 <style>
 #hud{right:16px;top:16px;padding:10px 14px;display:grid;grid-template-columns:auto auto;gap:2px 14px;font-size:12px}
@@ -245,6 +305,12 @@ function locateIn(E,st){
 }
 function answerQ(E,j){
   E.setPlane(j.plane);E.setSex(j.sex);
+  if(j.samples){
+    const samples=[];
+    for(let i=0;i<j.samples.length;i+=2){
+      const r=E.identify(j.samples[i],j.samples[i+1],j.px);
+      samples.push([r.organ,r.part])}
+    return {id:j.id,samples}}
   if(j.find)return {id:j.id,loc:locateIn(E,j)};
   if(j.w){const n=64,t=new Uint8ClampedArray(n*n*4),o=new Uint8ClampedArray(j.w*j.h*4);                // a small picture of a rectangle
     for(let ty=0;ty<j.h;ty+=n)for(let tx=0;tx<j.w;tx+=n){E.renderTile(j.x0+tx*j.px,j.y0+ty*j.px,j.px,n,t);
@@ -387,7 +453,7 @@ function draw(){
   for(const k of pins)if(!cache.has(k)&&!inflight.has(k))wanted.push(k);
   missing=0;for(const t of list)if(!cache.has(t[0]))missing++;
   pump();
-  hud();whereSoon();drawMini();
+  hud();whereSoon();drawMini();updateAnnotations();
 }
 let missing=0;
 function labelScale(){return Math.min(1,(SL.x1-SL.x0)/660)}
@@ -481,7 +547,7 @@ function zoomAt(f,px,py){const wx=view.x+(px-W/2)*view.s,wy=view.y+(py-H/2)*view
   zoomV=dt>180?Math.log2(f)*10:zoomV*0.6+0.4*Math.log2(f)/Math.max(8,dt)*1000;zoomT=now;zoomAtX=px;zoomAtY=py;
   view.fit=false;view.s*=f;clampView();
   view.x=wx-(px-W/2)*view.s;view.y=wy-(py-H/2)*view.s;clampView();dirty=true}
-function stopFlight(){goN++;if(atStop)dirty=true;atStop=false;if(flight){flight=null;dest=null}setPlay(false)}
+function stopFlight(){resetFocus();goN++;if(atStop)dirty=true;atStop=false;if(flight){flight=null;dest=null}setPlay(false)}
 // a smooth zoom-and-pan path (van Wijk and Nuij) between two views given as [x, y, width]; fn(0..1) gives the view along it, S its length
 function flightPlan(a,b){
   const rho=1.35,r2=rho*rho,r4=r2*r2,dx=b[0]-a[0],dy=b[1]-a[1],d2=dx*dx+dy*dy;let S,fn;
@@ -546,7 +612,7 @@ cv.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')hover=[e.client
     if(pinch>0&&d>0)zoomAt(pinch/d,m[0],m[1]);else{clampView();dirty=true}
     pinch=d;pmid=m}
   whereSoon()});
-const up=e=>{pts.delete(e.pointerId);if(!pts.size)cv.classList.remove('drag');pinch=0;pmid=null;
+const up=e=>{pts.delete(e.pointerId);if(labelsOn)dirty=true;if(!pts.size)cv.classList.remove('drag');pinch=0;pmid=null;
   if(tap&&tap.touch&&!tap.moved&&e.type==='pointerup'){const now=performance.now();
     if(now-tap.t<320){if(now-lastTap<360&&lastXY&&Math.hypot(e.clientX-lastXY[0],e.clientY-lastXY[1])<32){lastTap=0;zoomIn(e.clientX,e.clientY)}else{lastTap=now;lastXY=[e.clientX,e.clientY]}}}
   tap=null;if(e.pointerType==='touch'){hover=null;whereSoon()}};
@@ -933,7 +999,8 @@ function planNext(){
   for(let i=0;i<16;i++){const v=p.fn(ease((i+0.5)/16));views.push({x:v[0],y:v[1],s:v[2]/W})}
   nextUp={sex:st.sex!==undefined?st.sex:sex,pl,dest:{x:to[0],y:to[1],s:to[2]},views};dirty=true;
 }
-function go(i,done,auto){
+function go(i,done,auto,fromSearch=false){
+  resetFocus();if(!results.hidden)clearSearch();
   cur=(i+STOPS.length)%STOPS.length;atStop=false;const st=STOPS[cur],k=cur,g=++goN;
   STOPS.forEach((s,k)=>s.el.setAttribute('aria-current',k===cur?'true':'false'));
   $('count').textContent=(cur+1)+' / '+STOPS.length;
@@ -943,6 +1010,7 @@ function go(i,done,auto){
   const arrived=()=>{atStop=true;where(true);warmPlane(STOPS[(k+1)%STOPS.length].pl|0);planNext();if(done)done()};   // while this stop is on view, get the next one ready
   const fly=()=>{if(g!==goN)return;                                                             // something else has happened meanwhile
     if(st.home)home(arrived);else flyTo((st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,stopScale(st),arrived);
+    if(fromSearch)shortFlight();
     if(auto)titleT=setTimeout(()=>{if(playing&&cur===k)showTitle(k)},Math.max(0,(flight?flight.ms:0)-900))}  // during auto-play the title fades in as the flight settles
   if(st.find&&st.fx===undefined)locate(st).then(fly);else fly();
 }
@@ -957,9 +1025,11 @@ $('next').addEventListener('click',()=>{$('next').blur();setPlay(false);go(cur+1
 document.querySelectorAll('#sexsw button').forEach(b=>b.addEventListener('click',e=>{if(e.detail)b.blur();stopFlight();setMode(+b.dataset.sex,plane)}));
 document.querySelectorAll('#plsw button').forEach(b=>b.addEventListener('click',e=>{if(e.detail)b.blur();stopFlight();setMode(sex,+b.dataset.pl)}));
 addEventListener('keydown',e=>{
-  if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
+  if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||e.target===search)return;const k=e.key;
   if(k===' '&&e.target instanceof HTMLButtonElement)return;
-  if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();setPlay(false);go(cur+1)}
+  if(k==='/'){e.preventDefault();if(bare())togglePanel();search.focus();search.select()}
+  else if(k==='a'||k==='A'){if(!e.repeat)toggleLabels()}
+  else if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();setPlay(false);go(cur+1)}
   else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();previous()}
   else if(k==='0'||k==='Home'){stopFlight();home()}
   else if(k==='+'||k==='=')objective('+')
@@ -994,6 +1064,8 @@ function drawMini(){if(!mini||small())return;
   if(w<4){mctx.beginPath();mctx.arc(x+w/2,y+h/2,4,0,6.3);mctx.stroke()}else mctx.strokeRect(x,y,w,h)}
 mc.addEventListener('pointerdown',e=>{if(!mini)return;const r=mc.getBoundingClientRect();stopFlight();
   flyTo(mini.x0+(e.clientX-r.left)/r.width*mc.width*mini.px,mini.y0+(e.clientY-r.top)/r.height*mc.height*mini.px,view.s)});
+
+/*__ATLAS__*/
 
 // ---------- start ----------
 addEventListener('resize',()=>{resize();buildMini()});resize();total();

@@ -68,7 +68,12 @@ const slotted=slotify(src),engine=wrap(strip(slotted.code));
 new Function(engine);   // must parse
 fs.mkdirSync(path.join(here,'build'),{recursive:true});
 fs.writeFileSync(path.join(here,'build','engine.js'),engine+"if(typeof module!=='undefined')module.exports=HistoEngine;\n");
-const html=fs.readFileSync(path.join(here,'viewer.html'),'utf8').replace('/*__ENGINE__*/',()=>engine);
+// Search data and controls belong to the page only. Workers get the engine alone.
+const viewerFile=name=>fs.readFileSync(path.join(here,'src','viewer',name),'utf8');
+const landmarks=JSON.stringify(JSON.parse(viewerFile('landmarks.json'))).replace(/</g,'\\u003c');
+const atlas='const landmarks='+landmarks+';\n'+viewerFile('atlas.js');
+const html=fs.readFileSync(path.join(here,'viewer.html'),'utf8')
+  .replace('/*__ENGINE__*/',()=>engine).replace('/*__ATLAS__*/',()=>atlas);
 fs.writeFileSync(path.join(here,'index.html'),html);
 console.log('index.html',(html.length/1024).toFixed(0)+' KB','| engine',(engine.length/1024).toFixed(0)+' KB','|',slotted.names.length,'state variables in typed slots');
 
