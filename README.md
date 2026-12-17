@@ -2,7 +2,7 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files. The browser computes every pixel as you look at it. At 40× the coronal slide would be about 25 terapixels. The page is about 682 KB, or 263 KB compressed in transit.
+`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files. The browser computes every pixel as you look at it. At 40× the coronal slide would be about 25 terapixels. The page is about 683 KB, or 264 KB compressed in transit.
 
 It is a stylised teaching model, not a diagnostic reference.
 
@@ -23,7 +23,7 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 | Show or hide the panel | `H` | Menu |
 | Fullscreen | `F` | |
 
-The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 276 stops across the three slides; a stop that needs the other section or the other sex switches for you.
+The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 277 stops across the three slides. A stop that needs the other section or the other sex switches for you.
 
 **Explore the H&E.** The slide now uses the former Realistic rendering throughout. Zoom in at **Follicular epithelium** to see the irregular outlines of thyroid follicles. At the papillary microcarcinoma, look for variation in nuclear grooves and overlap. The final stop, **The nuclei**, takes you down to clumps of chromatin.
 
@@ -32,6 +32,8 @@ In **Hepatocytes**, follow a plate toward the central vein. Pale sinusoids separ
 Look along a **hepatic sinusoid** for slender purple endothelial nuclei that curve with its walls. Red cells in the channel can appear as discs with a lighter centre, oblique ovals or narrow curved profiles. Compare them with the closely packed cells at **Blood**. [See the changes to sinusoids and red cells](docs/sinusoids.webp).
 
 **Compare the skin.** At **Skin** on the thigh, trace the dark row of basal cells along the rete ridges. Notice how the ridges vary in depth and spacing. At **Eyelid skin** in the sagittal section, the epidermis is thin and the junction with the dermis is much flatter. The face and scalp have shallower ridges than much of the trunk.
+
+The **Melanocyte** stop centres on a round nucleus with a pale halo in the basal layer. Tissue processing can accentuate this clearing on H&E. Look for fine brown caps of transferred melanin on the surface-facing side of neighbouring keratinocyte nuclei. The slide shows more melanocytes on the head and fewer on the palms and soles, with stronger pigmentation in the areola. These differences are illustrative. [Compare the thigh, scalp, palm and areola](docs/melanocytes.webp).
 
 At **Skin of the palm** and **Skin of the heel**, find the pale stratum lucidum between the dark granular layer and the compact surface keratin. The heel has the thicker cap of keratin. Follow a dermal papilla towards the surface to see the flattened nuclei of a **Meissner corpuscle**. [Compare all four sites](docs/skin-sites.webp).
 

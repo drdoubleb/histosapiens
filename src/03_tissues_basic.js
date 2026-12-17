@@ -522,7 +522,7 @@ function hzW(tab,p){p-=0.5;const n=tab.length,i=mn(n-1,mx(0,floor(p))),f=c01(p-i
 // The junction runs from one dermal papilla to the next. Move their tips sideways, vary their
 // heights independently, and give the rete ridge between them its own depth and unequal shoulders.
 // Palm and sole keep a more regular spacing and the same papillary axes as the touch receptors.
-let skSC=0,skSlope=0,skRow=0,skTip=0,skAxis=0,skIndex=0;
+let skSC=0,skSlope=0,skRow=0,skSide=0,skCount=0,skTip=0,skAxis=0,skIndex=0;
 function skinNoise(q,row,seed){
   const k=floor(q),t=q-k;
   return mix(h2(k,row,seed),h2(k+1,row,seed),t*t*(3-2*t))
@@ -546,7 +546,9 @@ function skRete(s,base,amp,thick){
   skSlope=side*rise/run*6*v*(1-v)*(1+bow*(1-2*z));
   // Count whole basal cells along the shoulder, including its vertical rise.
   const length=hyp(run,rise);
-  skRow=(z*run*run+(depth-start)*rise)/(length*length)*Math.round(length/6.5);
+  skSide=side>0?h:~h;
+  skCount=Math.round(length/6.5);
+  skRow=(z*run*run+(depth-start)*rise)/(length*length)*skCount;
   if(thick){skTip=base+amp*tip*(axis>>>24)/255;skAxis=u*pitch;skIndex=k}
   return depth
 }
@@ -567,14 +569,46 @@ function skinProfile(s,Y,aw,lid,px,dep=1e9){
   if(aw>0){
     let thick=pad+deep*0.50;
     if(fine){
-      const slope=skSlope,row=skRow;
+      const slope=skSlope,row=skRow,side=skSide,count=skCount;
       thick=mix(thick,skRete(s,pad,deep,true),fine);
-      if(aw<1){skSlope=mix(slope,skSlope,aw);if(aw<0.5)skRow=row}
+      if(aw<1){skSlope=mix(slope,skSlope,aw);if(aw<0.5){skRow=row;skSide=side;skCount=count}}
     }
     ep=mix(ep,thick,aw)
   }
   skSlope=fine?skSlope*fine*skTk:0;
   return skSC+ep*skTk
+}
+// Along the basement membrane, r increases towards the surface, u runs across one cell.
+function skinBasal(x,y,px,s,dep,r,aw){
+  gLab='Stratum basale';oE+=0.55;oH+=0.2;
+  if(px>=5){oH+=0.46;oY+=(skPg-1)*0.285;return}
+  const q=skRow-r*abs(skSlope)/6.5,i=floor(q),u=(q-i-0.5)*6.5,f=speck(s/9,dep/12);
+  const w=det(px,1,4),cell=h2(i,skSide,215);
+  // One nucleus per place in the row. Keep clear of the turns at either end of a shoulder,
+  // and choose local minima so two melanocytes never sit side by side. Site differences
+  // are illustrative. The amount of pigment in the areola is independent of this count.
+  const mel=cell<0.14+0.07*sstep(255,170,y/1000)-0.055*aw&&i>0&&i<skCount-1&&
+    cell<h2(i-1,skSide,215)&&cell<h2(i+1,skSide,215);
+  const v=r-3.85-0.35*f,t=u+0.32*f;
+  if(mel){
+    const d=hyp(v/4,t/3.2),clear=w*(0.94-0.85*cell)*sstep(1.06,0.71,d);
+    if(px<=2.5&&d<0.94)gLab='Melanocyte';
+    oE-=0.39*clear;oH-=0.17*clear;
+    oH+=mix(0.46,nucl(v,t,2.36,2.2,1,0,px,1.95,0.42),det(px,1.5,5));
+    oY+=(skPg-1)*0.285*(1-clear);return
+  }
+  const b=2.1+0.24*f;
+  oH+=mix(0.46,nucl(v,t,3,b,1,0,px,2,0.3),det(px,1.5,5));
+  const pigment=vnoise(x/2.4,y/2.4,213);
+  oY+=0.55*sstep(0.5,0.85,pigment)*sstep(8.5,4.5,r)*det(px,1,5)*(1-0.76*w)+(skPg-1)*(0.16+0.25*pigment);
+  // Melanosomes transferred to keratinocytes collect over the superficial pole of the
+  // nucleus. Resolve the fine granules last, as the cap comes into focus.
+  if(w&&v>0.8&&nM<1){
+    const cap=(1-nM)*sstep(0.8,2.6,v)*sstep(1.5,1.07,hyp(v/3,t/b))*sstep(8.5,7.9,r)*sstep(3.25,2.8,abs(u));
+    const grain=px<1?det(px,0.27,1)*speck(x*1.8,y*1.8):0;
+    const brown=w*cap*(0.28+cell+0.31*(skPg-1))*sstep(0.24,0.83,pigment+0.95*grain);
+    oY+=1.2*brown;oH+=0.45*brown
+  }
 }
 function cornified(s,dep,aw,px){
   // Loose overlapping flakes in thin skin, more compact and laminated on the palm and sole.
@@ -615,12 +649,7 @@ function skin(x,y,px,dep,X,Y,acral,sh,lim,lid=false){ // acral: 0 for thin skin,
       const w=det(px,0.6,3),step=gran/Math.round(gran/5),row=floor(d/step),dx=s+4*row,k=floor(dx/12),f=h2(k,row,209)-0.5;
       oE+=0.51;oH+=mix(0.61,0.41+0.49*speck(x/1.4,y/1.4)+nucl(dx-(k+0.5)*12-3*f,d-(row+0.5)*step-f*0.6,3.8,1.2,1,0,px,1.4,0.35),w);return}
     const slope=skSlope,n=hyp(1,slope),r=(j-dep)/n;
-    if(r<8.5){gLab='Stratum basale';oE+=0.55;oH+=0.2;
-      if(px>=5){oH+=0.46;oY+=(skPg-1)*0.285;return}
-      const q=skRow-r*abs(slope)/6.5,f=speck(s/9,dep/12);
-      oH+=mix(0.46,nucl(r-4.3-0.55*f,(q-floor(q)-0.5)*6.5+0.5*f,3.1,2.1+0.24*f,1,0,px,2,0.3),det(px,1.5,5));
-      const pigment=vnoise(x/2.4,y/2.4,213);
-      oY+=0.55*sstep(0.5,0.85,pigment)*sstep(8.5,4.5,r)*det(px,1,5)+(skPg-1)*(0.16+0.25*pigment);return}
+    if(r<8.5)return skinBasal(x,y,px,s,dep,r,aw);
     gLab='Stratum spinosum';
     // Flatten towards the surface. Keep the cell lattice independent of the rete ridges below it.
     const w=det(px,2,7);
