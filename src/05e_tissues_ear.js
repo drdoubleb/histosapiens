@@ -13,10 +13,8 @@ function earCanal(x,y,px,d,o){ // lined by skin: thin and bound to the bone in i
   if(g>-gDb*1000||g>mix(280,1700,sstep(60,66,X)))return false;   // (nearer the outer surface than the canal: the skin there is the body's own, and the two meet at the lip)
   if(X>62&&g>300&&px<30){ // ceruminous glands in the dermis of the outer part: coils of wide tubules, each coil whole and clear of the epidermis and the cartilage
     voro(x,y,820,0.8,681);const cx=x-vDx,cy=y-vDy,cr=190,gc=sdf(o.sh,cx/1000,cy/1000)*1000;
-    if(h2(vI,vJ,682)<0.7&&vF<cr&&o.s*cx/1000>62.5&&gc>330+cr&&gc<mix(280,1700,sstep(60,66,o.s*cx/1000))-cr-30){gLab='Ceruminous gland';voroB(x,y,54,0.8,683);const b=vB;
-      if(b<1.5)oE+=0.4;else if(b>17){oE+=0.05;oY+=0.12}else{oE+=0.68;oH+=0.08+mix(0.25,ringN(atan2(vDy,vDx),vF,b,7,8.5,2.8,2.8,px,1.8,0.4,vI*31+vJ),det(px,1.5,5))}
-      return}}
-  skin(x,y,px,g,x/1000,y/1000,0,o.sh,mix(280,1700,sstep(60,66,X)));gOrg='External acoustic meatus';if(gLab==='Eccrine sweat gland')gLab='Ceruminous gland';
+    if(h2(vI,vJ,682)<0.7&&vF<cr&&o.s*cx/1000>62.5&&gc>330+cr&&gc<mix(280,1700,sstep(60,66,o.s*cx/1000))-cr-30){sweatSection(x,y,px,true,cx,cy,h2(vI,vJ,1143)*PI);return}}
+  skin(x,y,px,g,x/1000,y/1000,0,o.sh,mix(280,1700,sstep(60,66,X)));gOrg='External acoustic meatus';
 }
 function drum(x,y,px,d,o){ // tympanic membrane: skin without, mucosa within, and between them a sheet of radial and circular collagen
   const X=o.s*x/1000,Y=y/1000,n=drumSide(o,X,Y)*1000,t=((X-o.ax)*(o.bx-o.ax)+(Y-o.ay)*(o.by-o.ay))/o.L;

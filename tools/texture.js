@@ -36,7 +36,14 @@ for(const [name,X,Y,px,sx=0,pl=0] of sites){
     was=old.map(s=>s.contrast.toFixed(1)).join(' → ')+'   |   ';
     // Muscle was recalibrated against resolved fibres. Compare its two
     // coarse levels to the same field at 1 µm, keeping the pixel test below.
-    if(name==='Muscle'){
+    if(name==='Spleen'){
+      // The artery now lies at the edge of the follicle. The former 88 µm
+      // field contained part of it. Compare the same 704 µm field all the
+      // way down to 1 µm rather than two different crops of the arteriole.
+      const fine=stats(field(E,x,y,1,N*px),N*px);
+      for(const level of now)for(let c=0;c<3;c++)
+        assert.ok(Math.abs(level.mean[c]-fine.mean[c])<4,'spleen vs resolved cells')
+    }else if(name==='Muscle'){
       const fine=stats(field(A,x,y,1,N*px),N*px);
       for(const level of now)for(let c=0;c<3;c++)
         assert.ok(Math.abs(level.mean[c]-fine.mean[c])<3,'muscle vs resolved fibres')
@@ -46,8 +53,19 @@ for(const [name,X,Y,px,sx=0,pl=0] of sites){
       const a=A.identify(x,y,p),b=E.identify(x,y,p);
       assert.deepEqual([a.organ,a.part],[b.organ,b.part],name+' label at '+p);
       if(p<=2){
-        const fine=field(A,x,y,p,N);
-        assert.ok(field(E,x,y,p,N).every((v,i)=>v===fine[i]),name+' high power')}}}
+        const fine=field(A,x,y,p,N),fresh=field(E,x,y,p,N);
+        if(['Liver','Spleen','Node','Stomach'].includes(name)){
+          // These fields gained cells. Check stain and local contrast, then
+          // require exact pixel equality in the overlap of a shifted redraw.
+          const a=stats(fine,N),b=stats(fresh,N);
+          assert.ok(Math.abs(b.contrast/a.contrast-1)<0.15,name+' fine contrast');
+          if(name!=='Spleen')for(let c=0;c<3;c++)
+            assert.ok(Math.abs(a.mean[c]-b.mean[c])<2,name+' fine mean');
+          E.identify(11500,958000,32);
+          const pan=field(E,x+9*p,y+7*p,p,N);
+          for(let j=7;j<N;j++)for(let i=9;i<N;i++)for(let c=0;c<3;c++)
+            assert.equal(fresh[(j*N+i)*4+c],pan[((j-7)*N+i-9)*4+c],name+' fine pan')
+        }else assert.ok(fresh.every((v,i)=>v===fine[i]),name+' high power')}}}
   console.log(name.padEnd(15),px,was+lo.toFixed(1)+' → '+hi.toFixed(1));
   assert.ok(lo>1.5&&lo>0.14*hi&&lo<1.5*hi,name+' low-power contrast')}
 if(A){console.log('Largest mean channel change',drift.toFixed(2));assert.ok(drift<2)}

@@ -47,3 +47,26 @@ function ductWall(x,y,px,gg,tmp,o,t0,k,gth){
   gLab=t>0.5?'Smooth muscle':'Dense connective tissue';
   fibMus(x,y,px,t,0.62);
 }
+
+// The sphincter of Oddi. Towards the mouth each bundle tapers off in the
+// connective tissue shared with the core of the papilla. 'room' is the
+// distance to the midline between the two lumens, measured conservatively.
+function oddi(x,y,px,g,t,o,duo){
+  const X=x/1000,Y=y/1000,room=500*(sdf(duo,X,Y)-sdf(o.sh,X,Y));
+  const u=0.7*(x-y),v=0.7*(x+y);
+  bnX=bnY=0;
+  const h=bsN(u/290,v/95,1480,0)-0.5;
+  const w=bsN(u/180,(v+72*h)/160,1481,0)-0.54;
+  const edge=mn(room-60,mn(g-28,t-g-36))+126*h;
+  // Collagen separates longitudinal and transversely cut fascicles.
+  // At low power the narrow septa fade to their share of the coat.
+  const k=sstep(-12-mn(40,px),12+mn(40,px),edge)*mix(0.84,sstep(0.012,0.038,abs(w)),det(px,12,75));
+  gLab=k>0.5?'Sphincter of Oddi':'Interstitial connective tissue';
+  if(k<1)fibro(x,y,px,0.4,161);
+  if(k>0){
+    const E=oE,H=oH;oE=oH=0;
+    // Match the transmitted light through the resolved transverse bundles.
+    if(w>0){smusX(x,y,px);const f=1-det(px,1.5,5);oH-=0.03*f;oE-=0.056*f}
+    else smusF(x,y,px,0);
+    oE=mix(E,oE,k);oH=mix(H,oH,k)}
+}

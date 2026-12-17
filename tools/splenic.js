@@ -15,7 +15,7 @@ function trace(name,path){
   for(const px of [1,16,65])for(let i=0;i<p.length;i+=2){
     const x=p[i],y=p[i+1],q=at(x,y,px);
     assert.ok((q.organ.startsWith(name)||name==='Splenic artery'&&q.organ==='Coeliac trunk')&&
-      ['Blood','Leukocyte'].includes(q.part),[x,y,px,q.organ,q.part].join(' '))}}
+      ['Blood','Leukocyte','Monocyte','Basophil','Platelet'].includes(q.part),[x,y,px,q.organ,q.part].join(' '))}}
 for(const sex of [0,1]){
   E.setSex(sex);
   trace('Splenic artery',[[6,689],[14,685],[22,682.3],[32,685.1],[42,682.4],[51,681.2],[61,680.1],[72,675.9],[80,674.4],[88,671.5],[94,664.8],[101,659.1],[108,652.5],[112,644.6],[115,640]]);

@@ -155,11 +155,13 @@ function buildCoronal(){
   // The aorta leaves the left ventricle behind the trunk, and its arch ends behind the left main bronchus. Bronchi are drawn in front of vessels.
   // Valves, as in diastole: the cusps of the aortic and pulmonary valves meet across the root of each artery, and the leaflets of the mitral and
   // tricuspid valves hang open into the ventricles.
-  const leaf=(n,pts,R)=>NEW(add(n,ST(pts,R,1.5),0,(x,y,px)=>{gLab='Valve leaflet';fibro(x,y,px,0.8,631)}));
-  leaf('Aortic valve',[[31.6,435.3],[27.7,437.8],[21.1,437.8]],[0.4,0.32,0.3]);leaf('Aortic valve',[[18.97,449.15],[21.6,444.4],[21.1,437.8]],[0.4,0.32,0.3]);
-  leaf('Pulmonary valve',[[4.9,458],[0.8,455.1],[-2,448.8]],[0.4,0.32,0.3]);leaf('Pulmonary valve',[[-13.3,450.8],[-8.3,451.5],[-2,448.8]],[0.4,0.32,0.3]);
-  leaf('Tricuspid valve',[[-12.9,445.35],[-13.5,455],[-15.5,462]],[0.45,0.35,0.25]);leaf('Tricuspid valve',[[-24.88,446],[-21.5,454.5],[-19,462]],[0.45,0.35,0.25]);
-  leaf('Mitral valve',[[37.96,441],[40,451],[43,459]],[0.45,0.35,0.25]);leaf('Mitral valve',[[49.4,441],[49.5,449],[48,455]],[0.45,0.35,0.25]);
+  // Signed side of the inflow face looking from hinge to tip. On an AV valve
+  // this faces into the open orifice. On a semilunar cusp it faces the ventricle.
+  const leaf=(n,pts,R,inflow,av=false)=>NEW(add(n,ST(pts,R,1.5,true),0,valveLeaflet,{axis:valveAxis(pts),inflow,av}));
+  leaf('Aortic valve',[[31.6,435.3],[27.7,437.8],[21.1,437.8]],[0.4,0.32,0.3],1);leaf('Aortic valve',[[18.97,449.15],[21.6,444.4],[21.1,437.8]],[0.4,0.32,0.3],-1);
+  leaf('Pulmonary valve',[[4.9,458],[0.8,455.1],[-2,448.8]],[0.4,0.32,0.3],1);leaf('Pulmonary valve',[[-13.3,450.8],[-8.3,451.5],[-2,448.8]],[0.4,0.32,0.3],-1);
+  leaf('Tricuspid valve',[[-12.9,445.35],[-13.5,455],[-15.5,462]],[0.45,0.35,0.25],-1,true);leaf('Tricuspid valve',[[-24.88,446],[-21.5,454.5],[-19,462]],[0.45,0.35,0.25],1,true);
+  leaf('Mitral valve',[[37.96,441],[40,451],[43,459]],[0.45,0.35,0.25],1,true);leaf('Mitral valve',[[49.4,441],[49.5,449],[48,455]],[0.45,0.35,0.25],-1,true);
   const pt=V('Pulmonary trunk',[[-8,464],[-1,446],[7,426],[14,408],[18,396],[27,386],[39,382],[51,380],[62,383]],[9,10.5,10.5,10,8.5,6.5,5.5,5,4.5],1000,true,
     {nameAt:(X,Y)=>X>23&&Y<395?'Left pulmonary artery':'Pulmonary trunk'});
   const aoT=add('Aorta',ST([[32,448],[19,436],[8,414],[3,382],[9,356],[22,349],[32,360],[33,378]],[8.5,9.5,11,11.5,11.5,11.5,11.5,11],4,true),1.8,vessel,{w:1800,art:true});
@@ -277,14 +279,14 @@ function buildCoronal(){
   // The pancreas and duodenum lie in front of the kidneys and adrenals: the head of the pancreas in the curve of the duodenum, its tail towards the spleen.
   const pan=add('Pancreas',mkShape(strokeP([[-25.5,705],[-6,701],[22,699],[50,695],[76,690]],[13,11.5,10,9,8,5.5],0,true),2),0,pancreas);   // (the head is one rounded end: a short hooked first span made the outline fold into a slit)
   const duo=NEW(tubeOrg('Duodenum',ST([[35,667],[12,672],[-16,676],[-38,681],[-45,696],[-44,716],[-36,729],[-10,732],[10,729],[22,718],[25,711]],4.5,4,true),'gi',
-    {seed:941,muc:mucSmall,tm:300,tsm:900,vil:680,fA:1500,fP:6500,cut:30,mH:0.175,mE:0.41,sub:brunner,axial:true}));
+    {seed:941,muc:mucSmall,height:550,gob:0.09,tm:300,tsm:900,vil:680,fA:1500,fP:6500,cut:30,mH:0.175,mE:0.41,sub:brunner,axial:true}));
   {const b=bulge(duo.sh,5.5,-40.8,710.3,2.8,[4,6.5]);duo.pap=duo.sh;duo.papB=[-49000,700000,-32000,721000];duo.sh=b.sh;duo.sK=b.sK;duo.ext+=2.8}   // the major duodenal papilla, on the medial wall of the second part (the ampulla opens at its tip: below)
   // Brunner glands fill the submucosa of the first and second parts, thin out along the third and are gone by the fourth.
   {const dC=mkCurve(crSpline([[35,667],[12,672],[-16,676],[-38,681],[-45,696],[-44,716],[-36,729],[-10,732],[10,729],[22,718],[25,711]],false,0.5),10,0.25),at=(X,Y)=>{curveAt(dC,X,Y);return cvS},l0=at(-41,724),l1=at(8,730.5);
    duo.sub=(x,y,px)=>brunner(x,y,px,0,0,(u,v)=>curveAt(dC,u/1000,v/1000)===false?1:1-sstep(l0,l1,cvS))}
   // The fourth part of the duodenum rises to the duodenojejunal flexure, below the body of the pancreas, and turns sharply forward and down as the
   // jejunum, which leaves the plane of section. Its wall has no Brunner glands; its circular folds stand taller and closer.
-  const jP=[[24.2,714.5],[26,709.8],[30,708.6],[35,712],[38.6,719],[40.2,727.5],[40,735]],jM={muc:mucSmall,tm:300,tsm:400,tmp:700,tad:150,vil:680,fA:1700,cut:30,mH:0.175,mE:0.41};
+  const jP=[[24.2,714.5],[26,709.8],[30,708.6],[35,712],[38.6,719],[40.2,727.5],[40,735]],jM={muc:mucSmall,height:650,gob:0.13,tm:300,tsm:400,tmp:700,tad:150,vil:680,fA:1700,cut:30,mH:0.175,mE:0.41};
   const jej=NEW(tubeOrg('Jejunum',ST(jP,[4.5,4.5,4.4,4.3,4.1,3.6,2.8],6,true),'gi',Object.assign({seed:956,fP:5200,axial:true},jM,tipF('Jejunum',jP,jM))));
   obSet(jej,jP,4.5,0.6,14,22);
   // The right kidney sits lower than the left, under the liver. The upper poles lean towards the spine, with a
@@ -325,7 +327,9 @@ function buildCoronal(){
     paired:(X,Y,r)=>Y<906.9+r&&abs(X)<15+r&&sdf(paired,abs(X),Y)<0.46+0.52*sstep(900.66,898.84,Y)+r});
   S.scrot=mkShape(crSpline(mirrorHalf([[0,920],[9,921.5],[19,935],[24,956],[21,976],[11,986.5],[0,988.5]]),true,1),6,0.5,true);
   const maleOnly=l=>(l[0]===-16&&l[1]===830)||(l[0]===16&&l[1]===834)||(l[0]===-57&&l[1]===836)||(l[0]===-44&&l[1]===862);
-  for(const l of loops){const p={muc:mucSmall,tm:300,vil:680,fA:1700,fP:6500,cut:30,mH:0.175,mE:0.41};if(maleOnly(l))p.sex=1;tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],l[4],3.5,true),'gi',p)}
+  // A representative gradient through the free loops, from taller jejunal villi
+  // to shorter villi with more goblet cells in the distal ileum.
+  for(const l of loops){const k=sstep(764,860,l[1]),p={muc:mucSmall,height:640-200*k,gob:0.13+0.075*k,tm:300,vil:680,fA:1700,fP:6500,cut:30,mH:0.175,mE:0.41};if(maleOnly(l))p.sex=1;tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],l[4],3.5,true),'gi',p)}
   const colon={muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:2400,fP:14000,cut:26,mH:0.155,mE:0.33,axial:true};
   // The ascending colon ends below in the caecum, from whose inner side the appendix hangs: a narrow tube with a wall full of lymphoid follicles.
   const follSub=(x,y,px)=>{voroB(x,y,820,0.7,611);const r=vF,Lx=vDx,Ly=vDy,inr=cellInr(vI,vJ,820,0.7,611);tubeDepth(tbO,x-Lx,y-Ly,tbFA);   // lymphoid follicles in a submucosa: each as large as its own centre's place there allows
@@ -337,7 +341,7 @@ function buildCoronal(){
      sub:follSub}));
   // The ileum opens into the medial wall where the caecum becomes the ascending colon; its wall carries Peyer's patches.
   const ile=NEW(tubeOrg('Ileum',ST([[-91,814],[-100,809],[-108,805],[-114.5,803.5]],3.2,7.5,true),'gi',
-    {muc:mucSmall,tm:300,vil:680,tsm:750,tmp:600,tad:160,fA:450,fP:3000,cut:30,mH:0.175,mE:0.41,axial:true,seed:950,sub:follSub}));
+    {muc:mucSmall,height:410,gob:0.215,tm:300,vil:680,tsm:750,tmp:600,tad:160,fA:450,fP:3000,cut:30,mH:0.175,mE:0.41,axial:true,seed:950,sub:follSub}));
   const asc=tubeOrg('Ascending colon',ST([[-124,716],[-125,760],[-123,800],[-122,823]],[10,10,10.3,11.5],4.5,true,true),'gi',Object.assign({join:[apx.sh,ile.sh]},colon));
   apx.join=[asc.sh];ile.join=[asc.sh];apx.mrg=[asc];ile.mrg=[asc];asc.mrg=[apx,ile];apx.ext=ile.ext=asc.ext=asc.ext+0.45;   // (their walls are drawn as one: see `mrg` in the tube)
   {const f=asc.fn;asc.fn=(x,y,px,d,o)=>{const r=f(x,y,px,d,o);if(y>803000&&gOrg===o.name)gOrg='Caecum';return r}}   // below the ileocaecal level it is the caecum
@@ -374,7 +378,7 @@ function buildCoronal(){
   const BD={lum:bileLum,muc:mucBile,tm:110,tsm:0,tmp:430,tad:260,cut:25,mH:0.145,mE:0.337,sero:false,axial:true};   // (mH, mE: the lining and its lamina propria from far off, measured)
   const rRH=Object.assign({name:'Right hepatic duct',wf:bw(0.06,0.74)},BD),rCH=Object.assign({},rRH,{name:'Common hepatic duct'}),
     rCB=Object.assign({},BD,{name:'Common bile duct',tmp:480,wf:bw(0.14,0.72)}),rCP=Object.assign({},rCB,{name:'Common bile duct · in the pancreas',wf:bw(0.2,0.75)}),
-    rAm=Object.assign({},BD,{name:'Hepatopancreatic ampulla',tmp:650,lace:'Sphincter of Oddi'});
+    rAm=Object.assign({},BD,{name:'Hepatopancreatic ampulla',tmp:650,wf:(x,y,px,g,t,o)=>oddi(x,y,px,g,t,o,duo.sh)});
   const bdC=[[-44,621],[-39,625.5],[-34,630.5],[-33,642],[-33.5,656],[-33,670],[-32,686],[-31,697],[-33.5,702],[-37,704],[-39.3,705.4],[-40.3,706.8],[-40.9,708.2],[-41.7,709.4],[-42.8,710.2],[-43.8,710.6]],
     bdV=mkCurve(crSpline(bdC,false,0.5),5,0.25),bdAt=(X,Y)=>{curveAt(bdV,X,Y);return cvS},lAm=bdAt(-38.8,705);
   const cbd=NEW(tubeOrg('Common bile duct',ST(bdC,prof(bdC,(l,L)=>l<12?1.45+0.04*l:l<lAm-4?mn(1.9,1.9+0.002*(l-12)):l<lAm?mix(1.9,1.1,sstep(lAm-4,lAm,l)):mix(1.1,0.35,sstep(lAm,L,l))),4.5,true),'gi',Object.assign({},BD,

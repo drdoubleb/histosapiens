@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),{engine,BUILD,stops}=require('./lib.j
 const view=stops().find(s=>s.t==='Atrial endocardium');
 const la='Left atrium',ra='Right atrium',lv='Left ventricle',rv='Right ventricle';
 const at=(x,y,px)=>E.identify(x*1000,y*1000,px);
-const part=q=>q.part==='Leukocyte'?'Blood':q.part;
+const part=q=>['Leukocyte','Monocyte','Basophil','Platelet'].includes(q.part)?'Blood':q.part;
 
 // A point of the free surface in mm, a unit normal into the wall, and the range of
 // thicknesses in the model. Sample the ventricles between bands of conducting cells.

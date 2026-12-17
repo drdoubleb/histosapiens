@@ -1,10 +1,61 @@
 // ===== hollow organs: layered walls in boundary coordinates (t along the lumen, gm depth below the mucosal surface) =====
 function lamina(x,y,px){oE+=secDetail?0.3+0.166*speck(x*0.05-y*0.06,y*0.27+x*0.21)*secDetail:0.3;oH+=0.02;cellsN(x,y,px,9.6,0.42,2.4,1.95,0.2,132)}
+// Normal mucosal leukocytes share the space between the glands with stromal
+// cells. Decide which profile fits at the cell's centre. A plasma cell needs
+// enough room for its eccentric nucleus and a clear perinuclear hof.
+// The cytoplasmic eosin is added here. Blend the returned haematoxylin
+// with the background in the caller, using the same weight w.
+function plasmaCell(dx,dy,px,w,fit,a){
+  const k=5/mn(fit,5),u=(dx*cos(a)+dy*sin(a))*k,v=(dy*cos(a)-dx*sin(a))*k,q=hyp(u/5,v/4.2);
+  const c=aa((1-q)*4.2,px),hof=aa(1.75-hyp(u+2,v),px);
+  if(w>0.5&&c>0.5)gLab='Plasma cell';
+  oE+=w*c*(0.07-0.18*hof);
+  const n=nucl(u-1.75,v,2.65,2.55,1,0,px,1.68,0.35);
+  // Peripheral clumps of chromatin around an otherwise paler nucleus.
+  const rim=nM*sstep(1.05,2.1,hyp(u-1.75,v))*det(px,0.35,1.1);
+  return 0.25*c*(1-hof)+n+(rim>0?rim*(0.18+0.62*cos(6*atan2(v,u-1.75)+a)):0)}
+function mucosalCell(px,w,room,inr,gastric){
+  const dx=vDx,dy=vDy,r=vF,j=vJ,i=vI,h=h2(i,j,1101),z=h2(i,j,1102),fit=mn(room,inr);
+  if(fit>4.36&&h<(gastric?0.18:0.42))return plasmaCell(dx,dy,px,w,fit,z*TAU);
+  if(fit>=2.55&&h<(gastric?0.47:0.72)){
+    const rn=2.18+0.33*z,c=aa(mn(3.06,fit)-r,px);
+    if(w>0.5&&c>0.5)gLab='Lymphocyte';
+    oE-=0.065*c*w;
+    return nucl(dx,dy,rn,rn,1,0,px,2.55,0.08)}
+  if(fit<1.4)return 0;
+  return nucl(dx,dy,1.3,mn(2.55,fit),1,0,px,1.8,0.25)
+}
+// Match the rounded ends of the crypts used below. Between two adjacent
+// crypts either one can limit the size of a stromal cell.
+function cryptRoom(t,g,tm,colon){
+  if(colon){
+    const k=floor(t/78),h=h2(k,0,133),dx=t-(k+0.5)*78-(h-0.5)*10;
+    return mn(mn(g-21,tm-42-g),hyp(dx,mx(0,g-(tm-115.5-40*h)))-26.5)}
+  const c=Math.round(t/62);let f=mn(g-23,tm-38-g);
+  for(let k=c-1;k<=c+1;k++){
+    const a=k%3===0?-4:76+26*h2(k,2,135);
+    f=mn(f,hyp(t-k*62-(h2(k,1,135)-0.5)*7,mx(0,mx(a-g,g-tm+74.2)))-27.2)}
+  return f
+}
+function intestinalLamina(x,y,px,t,g,tm,colon,height,kv){
+  // Where the mucosa leaves the plane the glands have a second coordinate.
+  // Retain the original background in those tangential profiles.
+  if(obOn){lamina(x,y,px);return}
+  oE+=secDetail?0.3+0.166*speck(x*0.05-y*0.06,y*0.27+x*0.21)*secDetail:0.3;
+  const w=det(px,1.35,5.5);let n=0;
+  if(w){
+    voro(height?t+kv*1060:t,g,10.6,0.59,132);
+    if(vF<5+0.5*px&&h2(vI,vJ,133)<0.73){
+      const u=t-vDx,v=g-vDy;
+      const fit=height?mn(mn(8-v,abs(u)-3.3),27-hyp(u,mx(0,50-height-v))):cryptRoom(u,v,tm,colon);
+      if(fit>1.4)n=mucosalCell(px,w,fit,cellInr(vI,vJ,10.6,0.59,132),false)}}
+  oH+=0.02+mix(0.076,n,w)
+}
 // simple columnar epithelium: q along the surface, dl depth below it, te height, cw cell width, gob goblet fraction
 // (v: where the surface is seen en face or obliquely, a second coordinate across q: the cells then stand in staggered rows of it, as bricks)
 let bkC=0,bkU=0,bkV=0;
 function brick(q,v,cw){if(v){const r=Math.round(v/cw);q+=(r&1)*cw*0.5;const c=floor(q/cw);bkU=q-(c+0.5)*cw;bkV=v-r*cw;bkC=c+r*7919}else{const c=floor(q/cw);bkU=q-(c+0.5)*cw;bkV=0;bkC=c}}
-function colEpi(q,dl,te,px,cw,gob,sA,Ecyt,v){
+function colEpi(q,dl,te,px,cw,gob,sA,Ecyt,v,iel){
   if(!secDetail){oE+=Ecyt;oH+=0.07+0.18;return}   // the nuclear row blends into the epithelium at low power
   brick(q,v,cw);const c=bkC,f=bkV?hyp(bkU,bkV):bkU;let E=Ecyt,H=0.07;
   const h=h2(c,sA,132),z=h2(c,sA,134),isGob=gob>0&&h2(c,sA,131)<gob;
@@ -19,9 +70,16 @@ function colEpi(q,dl,te,px,cw,gob,sA,Ecyt,v){
       E=mix(E,0.077+0.064*a,m);H=mix(H,0.118+0.09*a,m);
     }
   }
-  const shift=isGob?3.2+1.2*z:4+2.3*h;
+  // A sparse population of round basal lymphocytes displaces the
+  // enterocyte nucleus towards the apex. Spare the goblet and Paneth cells.
+  const lymph=iel&&!isGob&&h2(c,sA,1103)<iel;
+  const shift=lymph?10.8+1.3*h:isGob?3.2+1.2*z:4+2.3*h;
   const dn=dl-te+shift,u=f+(z-0.5)*cw*0.17+dn*(h-0.5)*0.27;
   H+=mix(0.18,nucl(dn,u,isGob?2.8:3.65,cw*(0.266+0.076*h),1,0,px,1.87+0.27*z,0.31),det(px,1.5,5));
+  if(lymph&&px<5){
+    const m=det(px,1.5,5),base=dl-te+3.36,c=aa(3.04-hyp(base,f),px);
+    if(c>0.5&&m>0.5)gLab='Intraepithelial lymphocyte';
+    E-=0.18*m*c;H+=m*nucl(base,f,2.48,2.43,1,0,px,2.6,0.08)}
   oE+=E*(0.89+0.21*z)+0.21*line(dl,1.3,px);oH+=H;
 }
 // Where a tube leaves the plane of section (obOn: see obSet) its glands stand in staggered rows round the wall as well as along it, v (um) being
@@ -31,6 +89,17 @@ function colEpi(q,dl,te,px,cw,gob,sA,Ecyt,v){
 let obOn=0,obV=0,obV2=0,obDU=0,obVm=0,obT0=0;   // (obT0: place along the outline itself, um, for what lies under the glands: it runs on round the end without a break)
 function obRow(P){return obVm/(Math.round(obVm/P-0.5)+0.5)}   // (rows of about P um, spaced so that the last on each side lie half a row from where the two sides meet)
 const OBR=18.9;   // (radius at which the cells round a gland cut across are counted: rows of them then meet where its two halves do)
+// Count the epithelial cells around the blind end of each crypt at the
+// radius of its nuclear row. Both flanks then meet without stretched nuclei.
+// Close the other end too on a section that misses the opening.
+function cryptQ(g,dx,k,end,top){
+  const s=dx>0?1:-1,r=20;
+  if(g>=end)return atan2(dx,g-end)*r+k*977.3;
+  if(top<0)return s*(end-g+PI*r/2)+k*977.3;
+  const len=2*(end-top+PI*r);
+  const q=g>=top?s*(end-g+PI*r/2):s*len/2-atan2(dx,top-g)*r;
+  return 6.6*((q/len+0.5)*Math.round(len/6.6)+k*148)
+}
 function mucColon(t,gm,px,x,y,tm){
   if(secDetail)t+=secDetail*(2.9*speck(t/54,gm/42)+0.83*speck(t/11,gm/8));
   const P=78,rl=5.5;let k=floor(t/P),hk=h2(k,0,133),dx=t-(k+0.5)*P-(hk-0.5)*10,dv=0;
@@ -42,44 +111,110 @@ function mucColon(t,gm,px,x,y,tm){
   const Dc=tm-110-40*hk,cy=gm<-6?-6:gm>Dc-rl?Dc-rl:gm,dcap=hyp(obOn?hyp(dx,dv):dx,gm-cy)-rl,inCr=dcap<gm,dl=inCr?dcap:gm;
   if(dl<0){gLab=gm<0?'Lumen':'Crypt lumen';if(gm>0)oH+=0.04;return}
   if(dl<21){gLab=inCr?'Crypt of Lieberkühn':'Surface epithelium';
-    colEpi(inCr?gm+(dx>0?4000:0)+k*977.3:t,dl,21,px,6.6,inCr?0.55:0.22,inCr?k:7,0.55,obOn?inCr?OBR*atan2(dv,abs(dx)):obV:0);return}
+    colEpi(inCr?obOn?gm+(dx>0?4000:0)+k*977.3:cryptQ(gm,dx,k,Dc-rl,-6):t,dl,21,px,6.6,inCr?0.55:0.22,inCr?k:7,0.55,obOn?inCr?OBR*atan2(dv,abs(dx)):obV:0,inCr?0.018:0.033);return}
   if(gm>tm-42){gLab='Muscularis mucosae';smusL(obOn?obT0:t,gm,px);return}
-  gLab='Lamina propria';lamina(x,y,px);
+  gLab='Lamina propria';intestinalLamina(x,y,px,t,gm,tm,true,0);
+}
+// The surgical anal canal starts at the sling of puborectalis. Rectal
+// mucosa continues inside it. The last crypt on each wall ends before
+// a short zone of stratified columnar epithelium. The distal boundary
+// of this zone is the squamocolumnar junction, near the dentate line.
+// These positions along each outline (µm) fall between 78 µm crypt slots.
+function analDistance(t){
+  return t<150000?t-(gSex?119340:117000):(gSex?196560:181350)-t
+}
+function analSpan(t){return t<150000?6830:5990}
+// Columnar surface, cuboidal intermediate cells and a crowded basal row.
+// The epithelial thickness rises gently beyond the last rectal crypt.
+function analRows(t,g,px,j,duct){
+  gLab=duct?'Anal duct':'Anal transitional epithelium';
+  const w=det(px,1.5,5),b=j-g;
+  t+=1.62*speck(t/42,g/19);
+  if(g<13){
+    colEpi(t,g,13,px,7.4,0,1111,0.42);
+    return}
+  if(b<9){
+    const k=floor(t/6.2),u=t-6.2*(k+0.5),z=h2(k,3,1111);
+    oE+=0.48;oH+=0.18+mix(0.6,nucl(u,b-4.1-0.8*z,2.04+0.44*z,3.12,1,0,px,1.85+0.47*z,0.25),w);
+    return}
+  const n=j>39?3:j>33?2:1,step=(j-22)/n,r=floor((g-13)/step);
+  brick(t+4.5*(r&1),0,9);
+  const h=h2(bkC,r,1111),z=h2(bkC,r,1112),v=(g-13)/step-r-0.5+0.18*(h-0.5);
+  oE+=0.46-0.084*w*line(4.5-abs(bkU),0.52,px);
+  oH+=0.09+mix(0.37,nucl(bkU+(z-0.5)*1.36,v*step,2.56+0.61*h,mn(3.2,step*0.37),1,0,px,1.61+0.57*z,0.37),w)
+}
+// One duct is cut along its length, with neighbouring mucous tubules
+// in cross section. The lining turns in at the mouth of the anal crypt.
+function analGland(g,px,u){
+  if(g>265){
+    for(let i=0;i<3;i++){
+      const dx=u-(i===0?191:i===1?65:154),dy=g-(i===0?354:i===1?454:503);
+      const d=hyp(dx,dy)-(i===0?28:i===1?18:23);
+      if(d>=19)continue;
+      if(d<0){gLab='Anal gland lumen';oH+=0.04;return true}
+      gLab='Anal gland';
+      const q=(atan2(dx,dy)+PI)/TAU*7*(i===0?37:i===1?28:33);
+      colEpi(q,d,19,px,7,0,i,0.22);return true}}
+  const h=sstep(95,370,g),u0=u-89*h,d=hyp(u0,mx(0,g-371))-mix(30,13,h);
+  const k=mx(0,1-abs(d-g)/94),b=mn(g,d)-k*k*23.5;
+  if(b<0){gLab=g<=0?'Lumen':g<94?'Anal crypt':'Anal duct lumen';return true}
+  const j=mix(47,28,sstep(95,317,g));
+  if(b>=j)return false;
+  // Count cells along the bend at the mouth, then along the duct axis.
+  const dir=u<0?-1:1;
+  const q=g>=94?cryptQ(g,u0,0,371,-1):d>=94?analSurface(u):
+    dir*(371-94+10*PI+70*(PI/4+atan2(d-g,188-d-g)));
+  analRows(q,b,px,j,d<g);return true
+}
+function analSurface(u){return u+(u<0?-1:1)*(371-94+45*PI-124)}
+function mucAnal(t,gm,px,x,y,tm){
+  const s=analDistance(t),d=s-analSpan(t);
+  if(s<0){mucColon(t,gm,px,x,y,tm);return}
+  if(gm<0){gLab='Lumen';return}
+  if(d>=0){
+    esoK*=mix(0.18,1,sstep(0,1420,d));
+    mucSquam(t,gm,px,x,y,tm);return}
+  if(t<150000&&abs(d+410)<255&&analGland(gm,px,d+410))return;
+  const j=31+sstep(0,760,s)*(16+4*sin(t/74)*sstep(340,640,abs(d+410)));
+  if(gm<j){analRows(t<150000?analSurface(d+410):t,gm,px,j,false);return}
+  if(gm>tm-42*sstep(1180,0,s)){gLab='Muscularis mucosae';smusL(t,gm,px);return}
+  gLab='Lamina propria';lamina(x,y,px)
 }
 let tSc=1;   // above a folded surface: how far apart two points really are, for each micrometre between them along the surface they stand on
 let vilJ=1;   // how tall villi stand here, as a share of their full height: less than 1 towards a junction with another tube (jt in the tube)
-function mucSmall(t,gm,px,x,y,tm){
+function mucSmall(t,gm,px,x,y,tm,height,gob){
   const Pv=186,wv=50;let kv=floor(t/Pv),hv=h2(kv,0,134),dxv=(t-(kv+0.5)*Pv-(hv-0.5)*14)*tSc,dvv=0;
   if(obOn){ // (see mucColon) villi stand in staggered rows round the wall too; each is a leaf, broader round the wall than along it
     dvv=1e4;let best=-1e9;const Pr=obRow(220),kL=0.46;
     for(let sd=0;sd<2;sd++){if(sd&&obVm-obV>140)break;const vv=sd?obV2:obV,tt=sd?t+obDU:t,j0=Math.round(vv/Pr);
       for(let j=j0-1;j<=j0+1;j++){const dj=(vv-j*Pr)*kL;if(j<0||j*Pr>obVm||abs(dj)>60)continue;
-        const tj=tt-(j&1)*Pv*0.5,kj=floor(tj/Pv),hj=h2(kj,j+sd*977,134),dxj=(tj-(kj+0.5)*Pv-(hj-0.5)*14)*tSc,H=(480+170*hj)*vilJ,lo=wv-H,hi=lo>12?lo:12,cj=gm>hi?hi:gm<lo?lo:gm,dd=wv-hyp(hyp(dxj,dj),gm-cj);
+        const tj=tt-(j&1)*Pv*0.5,kj=floor(tj/Pv),hj=h2(kj,j+sd*977,134),dxj=(tj-(kj+0.5)*Pv-(hj-0.5)*14)*tSc,H=(0.74+0.26*hj)*height*vilJ,lo=wv-H,hi=lo>12?lo:12,cj=gm>hi?hi:gm<lo?lo:gm,dd=wv-hyp(hyp(dxj,dj),gm-cj);
         if(dd>best){best=dd;kv=kj+j*7919+sd*3571;hv=hj;dxv=dxj;dvv=dj}}}}
   // A villus is a rod with a rounded end. Towards a junction it is shorter (vilJ), and it is the rod that shortens: the end stays round. Shorter
   // than its own half-width, it is the top of that round end, a low mound. (Squeezing the whole villus instead would flatten its end square.)
-  const Hv=(480+170*hv)*vilJ,lo=wv-Hv,hi=lo>12?lo:12,cyv=gm>hi?hi:gm<lo?lo:gm,rv=obOn?hyp(dxv,dvv):dxv,dv=wv-hyp(rv,gm-cyv),di=gm>dv?gm:dv;
+  const Hv=(0.74+0.26*hv)*height*vilJ,lo=wv-Hv,hi=lo>12?lo:12,cyv=gm>hi?hi:gm<lo?lo:gm,rv=obOn?hyp(dxv,dvv):dxv,dv=wv-hyp(rv,gm-cyv),di=gm>dv?gm:dv;
   // Three crypts to each villus. The one under the gap between two villi opens into it; the two that lie under the villus itself are cut as closed
   // profiles in the lamina propria, as most crypts are in a real section, so no crypt runs up into the base of a villus.
   const Pc=Pv/3,Dc=tm-70,rl=4.2;
-  let dcap=1e9,kc=0,dxc=0,dvc=0; // nearest crypt, looking one slot either side so a crypt is never clipped at the edge of its slot
+  let dcap=1e9,kc=0,dxc=0,dvc=0,tc=0; // nearest crypt, looking one slot either side so a crypt is never clipped at the edge of its slot
   {const Pr=obOn?obRow(Pc*0.866):1;
    for(let sd=0;sd<(obOn?2:1);sd++){if(sd&&obVm-obV>40)break;const vv=obOn?sd?obV2:obV:0,tt=sd?t+obDU:t,j0=obOn?Math.round(vv/Pr):0;   // (in rows round the wall as well, where the tube leaves the plane)
     for(let j=j0-(obOn?1:0);j<=j0+(obOn?1:0);j++){const dj=vv-j*Pr;if(j<0||j*Pr>obVm&&obOn||abs(dj)>40)continue;
       const tj=tt-(j&1)*Pc*0.5,kc0=Math.round(tj/Pc),jj=j*7919+sd*3571;
-      for(let a=-1;a<=1;a++){const k=kc0+a,top=(jj?h2(k,jj,139)<0.33:((k%3)+3)%3===0)?-4:76+26*h2(k+jj,2,135),cy=gm<top?top:gm>Dc-rl?Dc-rl:gm,dx=tj-k*Pc-(h2(k+jj,1,135)-0.5)*7,dd=hyp(obOn?hyp(dx,dj):dx,gm-cy)-rl;if(dd<dcap){dcap=dd;kc=k+jj;dxc=dx;dvc=dj}}}}}
+      for(let a=-1;a<=1;a++){const k=kc0+a,top=(jj?h2(k,jj,139)<0.33:((k%3)+3)%3===0)?-4:76+26*h2(k+jj,2,135),cy=gm<top?top:gm>Dc-rl?Dc-rl:gm,dx=tj-k*Pc-(h2(k+jj,1,135)-0.5)*7,dd=hyp(obOn?hyp(dx,dj):dx,gm-cy)-rl;if(dd<dcap){dcap=dd;kc=k+jj;dxc=dx;dvc=dj;tc=top}}}}}
   const inCr=dcap<di,sm=mx(28-abs(dcap-di),0)/28,dl=mn(dcap,di)-sm*sm*7; // smooth union: the epithelium turns the corner into each crypt instead of meeting at a crease
   if(dl<0){gLab=inCr&&gm>0?'Crypt lumen':'Lumen';return}
   if(dl<23){
-    if(inCr){const q=gm+(dxc>0?4000:0)+kc*977.3,cw=6.6,vc=obOn?OBR*atan2(dvc,abs(dxc)):0;brick(q,vc,cw);
-      if(gm-bkU>Dc-48+18*(h2(bkC,kc,137)-0.5)){gLab='Paneth cell';colEpi(q,dl,23,px,cw,0,kc,0.9,vc);if(dl<13&&px<3)oR+=0.55*sstep(0.45,0.7,vnoise(x/1.2,y/1.2,136))*det(px,1,3);return} // Paneth or not is decided cell by cell
-      gLab='Crypt of Lieberkühn';colEpi(q,dl,23,px,cw,0.12,kc,0.55,vc);return}
+    if(inCr){const q=obOn?gm+(dxc>0?4000:0)+kc*977.3:cryptQ(gm,dxc,kc,Dc-rl,tc),cw=6.6,vc=obOn?OBR*atan2(dvc,abs(dxc)):0;brick(q,vc,cw);
+      if(gm-(obOn||dxc<0?bkU:-bkU)>Dc-48+18*(h2(bkC,kc,137)-0.5)){gLab='Paneth cell';colEpi(q,dl,23,px,cw,0,kc,0.9,vc);if(dl<13&&px<3)oR+=0.55*sstep(0.45,0.7,vnoise(x/1.2,y/1.2,136))*det(px,1,3);return} // Paneth or not is decided cell by cell
+      gLab='Crypt of Lieberkühn';colEpi(q,dl,23,px,cw,0.86*gob,kc,0.55,vc,0.026);return}
     gLab=gm<0?'Villus epithelium':'Surface epithelium';
-    const q=gm<0?(cyv===gm?gm+(dxv>0?5000:0):atan2(dxv,-(gm-cyv))*wv+9000)+kv*913.7:t;
-    colEpi(q,dl,23,px,6.4,0.14,kv+50,0.6,obOn?gm<0?30.6*atan2(dvv,abs(dxv)):obV:0);if(dl<1.7)oE+=0.3*det(px,0.5,2.5);return}
-  if(gm<8&&dv>23){gLab='Villus core';if(abs(rv)<3.2&&gm<-30&&gm>-(Hv-wv)){gLab='Lacteal';oE+=0.04;return}lamina(x,y,px);return}
+    // The same count of cells continues from one flank around the rounded tip to the other.
+    const q=gm<0?(gm>=lo?(dxv>0?1:-1)*(gm-lo+PI*36/2):atan2(dxv,lo-gm)*36)+kv*913.7:t;
+    colEpi(q,dl,23,px,6.4,gob,kv+50,0.6,obOn?gm<0?30.6*atan2(dvv,abs(dxv)):obV:0,0.082);if(dl<1.7)oE+=0.3*det(px,0.5,2.5);return}
+  if(gm<8&&dv>23){gLab='Villus core';if(abs(rv)<3.2&&Hv>wv+37&&hyp(rv,mx(0,mx(gm+33.2,lo+3.2-gm)))<3.2){gLab='Lacteal';oE+=0.04;return}intestinalLamina(x,y,px,dxv,gm,tm,false,Hv,kv);return}
   if(gm>tm-38){gLab='Muscularis mucosae';smusL(obOn?obT0:t,gm,px);return}
-  gLab='Lamina propria';lamina(x,y,px);
+  gLab='Lamina propria';intestinalLamina(x,y,px,t,gm,tm,false,0);
 }
 // Distance along the folded lining (µm). The cardia (-1) is a short cuff at
 // either lip of the oesophagus. In the coronal section the antrum (+1) comes
@@ -116,8 +251,9 @@ function fundicGlands(u,g,px,tm,k,h,probe){
     let n=0;
     if(w){voro(t,g,9,0.68,132);
       const U=u-vDx,G=g-vDy;
-      if(vF<2.5+px&&h2(vI,vJ,133)<0.58&&G<tm-47.5&&abs(U)<44.4&&fundicGlands(U,G,px,tm,k,h,true)>1.6)
-        n=nucl(vDx,vDy,1.35,2.25,1,0,px,1.85,0.2)}
+      if(vF<5+0.5*px&&h2(vI,vJ,133)<0.54&&G<tm-46.5&&abs(U)<44.4){
+        const room=mn(mn(46-abs(U),tm-45-G),fundicGlands(U,G,px,tm,k,h,true));
+        if(room>1.6)n=mucosalCell(px,w,room,cellInr(vI,vJ,9,0.68,132),true)}}
     oH+=mix(0.035,n,w);return}
   const lumen=mix(10,2.25*sstep(0.31,0.86,vnoise(t/46,g/67,146)),a);
   if(r<lumen){gLab=g<D?'Gastric pit':'Gland lumen';return}
@@ -168,8 +304,9 @@ function mucousGlands(u,g,px,tm,k,h,z,probe){
     // Test the centre of a stromal nucleus against the same curved wall.
     let n=0;
     if(w){voro(u+92*k,g,9.6,0.65,132);
-      if(vF<3+px&&h2(vI,vJ,133)<0.42&&abs(u-vDx)<43.5&&g-vDy<tm-47.5&&mucousGlands(u-vDx,g-vDy,px,tm,k,h,z,true)>2.5)
-        n=nucl(vDx,vDy,2.3,2,1,0,px,1.95,0.2)}
+      if(vF<5+0.5*px&&h2(vI,vJ,133)<0.47&&abs(u-vDx)<44.4&&g-vDy<tm-46.6){
+        const room=mn(mn(46-abs(u-vDx),tm-45-g+vDy),mucousGlands(u-vDx,g-vDy,px,tm,k,h,z,true));
+        if(room>1.6)n=mucosalCell(px,w,room,cellInr(vI,vJ,9.6,0.65,132),true)}}
     oH+=mix(0.072,n,w);return}
   gLab=a<0.5?'Surface mucous cells':pyl?'Pyloric mucous cell':'Cardiac mucous cell';
   // Nuclei follow the basement membrane, including the round ends. Start
@@ -254,15 +391,48 @@ function glands(x,y,px,thr){
 let rgQ=null;
 let arcD=1e9;   // in a tube with regions along it: mm along the wall to the nearest boundary between two regions
 let mcH=0,mcE=0;   // the far tone of the mucosa being drawn (a mucosa that keeps part of its surface plain from far off draws that part itself: see mucTongue)
-function submucosa(x,y,px){
+// A small submucosal ganglion lies in an otherwise unused vessel site.
+// The long axis runs along the wall. Its pale neuropil contains one to
+// three neurons with prominent nucleoli and small, dark supporting nuclei.
+function meissner(x,y,px,dx,dy,i,j){
+  const X=(x-dx)/1000,Y=(y-dy)/1000,sh=tbO.sh;
+  const nx=sdf(sh,X+0.03,Y)-sdf(sh,X-0.03,Y),ny=sdf(sh,X,Y+0.03)-sdf(sh,X,Y-0.03),l=hyp(nx,ny);
+  if(l<0.01)return false;
+  const u=(dx*ny-dy*nx)/l,v=(dx*nx+dy*ny)/l;
+  const n=1+floor(3*h2(i,j,1105)),a=14+10*n,b=14+2*h2(i,j,1106);
+  const d=(1-hyp(u/a,v/b))*b,w=aa(d,px)*det(px,3,10);
+  if(!w)return false;
+  const k=mx(0,mn(n-1,floor(u/20+n/2))),s=i*23+k;
+  const U=u-(k-(n-1)/2)*20,V=v-(h2(s,j,1107)-0.5)*3;
+  const r=hyp(U/8.9,V/7.9),m=aa((1-r)*7.9,px);
+  let E=0.27,H=0.037,label='Submucosal (Meissner) plexus';
+  if(m>0){
+    const f=hyp(U-1.5*(h2(s,j,1108)-0.5),V),c=aa(4.47-f,px);
+    const gran=px<2?0.11*speck(x*0.8,y*0.8)*secFibre:0;
+    E=mix(E,mix(0.52,0.2,c),m);
+    H=mix(H,mix(0.25+gran,0.1,c)+line(abs(f-4.2),0.29,px)*0.5+aa(1.06-f,px)*1.65,m);
+    if(m>0.5)label='Submucosal ganglion cell'}
+  if(r>1){
+    const z=floor(u/8),t=z*2+(v<0?1:0);
+    const cx=(z+0.5)*8,cy=10.6+h2(t,i,1109);
+    if(hyp(cx/a,cy/b)<0.86&&h2(t,j,1110)<0.66)
+      H+=nucl(u-cx,abs(v)-cy,2.4,1.35,1,0,px,1.95,0.2)}
+  if(w<1)fibro(x,y,px,0.4,161);
+  oE=mix(oE,E,w);oH=mix(oH,H,w);if(w>0.5)gLab=label;
+  return true
+}
+function submucosa(x,y,px,enteric){
   gLab='Submucosa';
   if(px<40){voro(x,y,520,0.9,158);const h=h2(vI,vJ,159),dx=vDx,dy=vDy,r=vF,vi=vI,vj=vJ;
     if(h<0.45){const R=mn(22+50*h2(vi,vj,160),cellInr(vi,vj,520,0.9,158)-6); // a vessel is whole or absent: it must fit inside its own patch and inside the submucosa
       if(R>12&&r<R){tubeDepth(tbO,x-dx,y-dy,tbFA);
-        if(tdGm>tbTm+R+6&&tdG<tbEnd-R-6){gLab=h<0.22?'Submucosal arteriole':'Submucosal venule';const w=det(px,16,40);   // (it fades into the stroma between 16 and 40 um a pixel)
+        if(tdGm>tbTm+R+6&&tdG<tbEnd-R-6&&tdO>R+6){gLab=h<0.22?'Submucosal arteriole':'Submucosal venule';const w=det(px,16,40);   // (it fades into the stroma between 16 and 40 um a pixel)
           if(w>=1){vesselRing(x,y,px,dx,dy,r,R,h<0.22?R*0.4:R*0.14+2,vi*5+vj);return}
           const e0=oE,h0=oH,r0=oR;fibro(x,y,px,0.4,161);const e1=oE,h1=oH;oE=e0;oH=h0;vesselRing(x,y,px,dx,dy,r,R,h<0.22?R*0.4:R*0.14+2,vi*5+vj);
-          oE=mix(e1,oE,w);oH=mix(h1,oH,w);oR=r0+(oR-r0)*w;return}}}}
+          oE=mix(e1,oE,w);oH=mix(h1,oH,w);oR=r0+(oR-r0)*w;return}}}
+    else if(enteric&&h<0.72&&px<10&&r<50&&cellInr(vi,vj,520,0.9,158)>52){
+      tubeDepth(tbO,x-dx,y-dy,tbFA);
+      if(tdG>tbTm+67&&tdGm>tbTm+81&&tdG<tbEnd-67&&tdJ>2500&&meissner(x,y,px,dx,dy,vi,vj))return}}
   fibro(x,y,px,0.4,161);
 }
 const DTE=0.45*(0.9785-0.0174*0.45),DTC=0.1444;   // the connective tissue between the bundles from far off: its tone (as fibro gives it), and its share of the coat (measured)
@@ -523,13 +693,16 @@ function tube(x,y,px,d,o){
         mE+=det(px,60,120)*(0.12*(1-k)*(D/tmM-pit)+0.145*lowGrain(x,y)+
           0.18*pit*det(px,34,61)*(0.37-sstep(29,5,u)))}
       oY+=mix(0.024,0.018,k)*(1-det(px,14,40))}
-    const gq=jt<1&&gm<0&&o.vil?gm/mx(jt,0.04):gm,c=cov?cov(sm,gq,x,y):gm<-vil?0:gm<0?0.45:1,bH=o.mB&&gm>=0?o.mB[0]:mH*c,bE=o.mB&&gm>=0?o.mB[1]:mE*c;   // (o.mB: the far tone of the band under the folds, where it differs from that of the folds themselves)   // (cov: a region's own account of how much of each level above its surface is tissue; villi shorten to nothing towards a junction, from far off as from near)
+    if(muc===mucAnal){
+      const a=analDistance(sm),v=sstep(-550,550,a),z=sstep(-170,1420,a-analSpan(sm));
+      mH=mix(mix(0.155,0.136,v),0.21,z);mE=mix(mix(0.33,0.31,v),0.38,z)}
+    const gq=jt<1&&gm<0&&o.vil?gm/mx(jt,0.04):gm,c=cov?cov(sm,gq,x,y):muc===mucSmall&&gm<0?0.5*sstep(o.height,0.68*o.height,-gq):gm<-vil?0:gm<0?0.45:1,bH=o.mB&&gm>=0?o.mB[0]:mH*c,bE=o.mB&&gm>=0?o.mB[1]:mE*c;   // (o.mB: the far tone of the band under the folds, where it differs from that of the folds themselves)   // (cov: a region's own account of how much of each level above its surface is tissue; villi shorten to nothing towards a junction, from far off as from near)
     if(px>=cut){gLab=c?ml||o.mucName||'Mucosa':'Lumen';if(!c&&ln)gOrg=ln;
-      if(muc===mucSqA&&arcD<2||esoK<1&&(muc===mucSquam||muc===mucEso||muc===mucSqA)){   // a squamous lining that is thinner here, or lies on the fibrous lamina of an airway:
+      if(muc===mucSqA&&arcD<2||esoK<1&&(muc===mucSquam||muc===mucAnal||muc===mucEso||muc===mucSqA)){   // a squamous lining that is thinner here, or lies on the fibrous lamina of an airway:
         const k=mn(1,330*esoK/tm),k1=mn(1,330/tm),w=muc===mucSqA?sstep(0,2,arcD):1,lH=mix(0.012,0.106,w),lE=mix(0.44,0.303,w);   // so much of the band is epithelium, and the rest is the lamina under it
         mH+=k*0.284+(1-k)*lH-k1*0.284-(1-k1)*0.106;mE+=k*0.416+(1-k)*lE-k1*0.416-(1-k1)*0.303}
       oH+=bH;oE+=bE;return}
-    mcH=mH;mcE=mE;if(muc===mucSmall){vilJ=jt<1?mx(jt,0):1;muc(sm,gm,px,x,y,tmM);vilJ=1}   // (villi shorten by their own rule, see mucSmall; other linings are squeezed towards the surface)
+    mcH=mH;mcE=mE;if(muc===mucSmall){vilJ=jt<1?mx(jt,0):1;muc(sm,gm,px,x,y,tmM,o.height,o.gob);vilJ=1}   // (villi shorten by their own rule, see mucSmall; other linings are squeezed towards the surface)
     else if(mj&&muc===mucUro)mucUro(sm,gq,px,x,y,tmM,o.lips,md);
     else if(muc===mucStomach)mucStomach(sm,gq,px,x,y,tmM,zone);
     else muc(sm,gq,px,x,y,tmM);
@@ -542,7 +715,7 @@ function tube(x,y,px,d,o){
       gLab='Submucosa';fibro(x,y,px,0.45+0.05*sstep(0,200,zs)*sstep(tsm,tsm-200,zs),162);return}
     tbO=o;tbFA=fA;tbFM=fm;tbTm=tm;tbEnd=tm+tsm;
     if(sub&&px<600&&sub(x,y,px,tbCr?gH-tmM:g-tm,tsm))return;   // (a hook may use its depth in the layer and the layer's thickness; where there are crypts, its depth below their lining)
-    submucosa(x,y,px);if(o.subName)gLab=gLab==='Submucosa'?o.subName:gLab==='Submucosal arteriole'?'Arteriole':'Venule';   // (o.subName: a tube with no submucosa, whose folds are filled by its lamina propria)
+    submucosa(x,y,px,!sub&&(muc===mucSmall||muc===mucColon||muc===mucStomach));if(o.subName)gLab=gLab==='Submucosa'?o.subName:gLab==='Submucosal arteriole'?'Arteriole':'Venule';   // (o.subName: a tube with no submucosa, whose folds are filled by its lamina propria)
     return}
   if(g<tm+tsm+tmp){gLab='Muscularis propria';
     const gg=g-tm-tsm,mid=tmp*0.55;

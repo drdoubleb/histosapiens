@@ -340,6 +340,7 @@ function ciliaryD(ax,rho,at,w,r){
 }
 function eye(x,y,px,d,o){
   const lx=x/1000-o.cx,ly=y/1000-o.cy,ax=-lx,r=hyp(lx,ly),tha=atan2(ly,ax),at=abs(tha),rho=abs(ly),um=-d*1000; // ax: mm anterior of the centre; um: depth below the outer surface
+  if(lx>10&&rho<1.42&&opticHead(x,y,px,um,o))return;
   // The outer coat: cornea in front and sclera behind. They meet at the limbus along a slanting line, the sclera overlapping the cornea on the outside;
   // at its inner side lie the trabecular meshwork and the canal of Schlemm, through which the aqueous drains, and behind them the scleral spur.
   const T=mix(560+110*sstep(0.35,0.62,at),800,sstep(0.6,0.78,at));
@@ -415,7 +416,6 @@ function eye(x,y,px,d,o){
     oE+=0.35;oY+=0.55;oK+=0.25*sstep(0.4,0.7,vnoise(x/6,y/6,560));return}
   const rf=mx(0.14,sstep(1.14,1.27,at));   // (the retina begins thin at the ora serrata, where the flat part of the ciliary body ends)
   if(um<chT+250*rf){gOrg='Eye · retina';const v=(chT+250*rf-um)/rf; // um from the inner surface, as it would be in the full thickness
-    if(at>PI-0.13){gOrg='Eye · optic disc';gLab='Optic nerve fibres';axons(x,y,px);return}
     if(v>235){gLab='Retinal pigment epithelium';oE+=0.45;oY+=0.9;oK+=0.5;return}
     // the layers share one eosin profile that eases from each into the next, and a nucleus is drawn only where it fits whole inside its own layer
     const t=atan2(ly,ax)*(r*1000-v); // distance along the retina, measured at its inner surface so the layers are not sheared
@@ -423,9 +423,10 @@ function eye(x,y,px,d,o){
     E=mix(E,0.36,sstep(22,26,v));E=mix(E,0.42*(1+0.1*(vnoise(x/3,y/3,563)-0.5)*det(px,0.6,3)),sstep(43,47,v));E=mix(E,0.25,sstep(83,87,v));
     E=mix(E,0.4,sstep(118,122,v));E=mix(E,0.25,sstep(133,137,v));E=mix(E,0.4*(1+0.25*sin(t*TAU/2.2)*det(px,0.5,1.6)),sstep(183,187,v));oE+=E;
     gLab=v>185?'Photoreceptor segments':v>135?'Outer nuclear layer':v>120?'Outer plexiform layer':v>85?'Inner nuclear layer':v>45?'Inner plexiform layer':v>24?'Ganglion cell layer':'Nerve fibre layer';
-    if(v>129&&v<191)cellsBand(t,v,px,5.6,0.95,2.3,2.2,0.05,561,135,185,0);
-    else if(v>79&&v<126)cellsBand(t,v,px,6.4,0.9,2.5,2,0.15,562,85,120,0);
-    else if(v>18&&v<51)cellsBand(t,v,px,17,0.6,4,1.2,0.9,564,24,45,0);
+    const end=at>2.9&&rho<1.42?opticEdge(1000*rho)+1:0; // keep whole nuclei at the disc margin
+    if(v>129&&v<191)cellsBand(t,v,px,5.6,0.95,2.3,2.2,0.05,561,mx(135,end),185,0);
+    else if(v>79&&v<126)cellsBand(t,v,px,6.4,0.9,2.5,2,0.15,562,mx(85,end),120,0);
+    else if(v>18&&v<51)cellsBand(t,v,px,17,0.6,4,1.2,0.9,564,mx(24,end),45,0);
     return}
   gOrg='Eye';gLab='Vitreous body';oE+=0.03+0.02*vnoise(x/900,y/900,566);
 }
