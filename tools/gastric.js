@@ -28,6 +28,22 @@ function glandRows(){
   assert.ok(nuclei>500&&lumens>50&&septa>100,'expected nuclei, lumens and septa across body glands')}
 glandRows();
 assert.deepEqual(bodyTile(),cold);
+// Follow the old diagonal seam across a cardiac fold (coordinates in µm).
+// Points a micron apart should differ only when they straddle a real
+// boundary such as the side of a gland. The old slope jump changed 64%.
+function cardiacFold(){
+  for(const px of [0.25,0.5,1,4]){
+    let changed=0,total=0;
+    const labels=new Set();
+    for(let x=46000;x<46600;x+=0.5){
+      const y=577541.5-0.533*(x-46350);
+      const a=E.identify(x,y-0.5,px).part,b=E.identify(x,y+0.5,px).part;
+      if(a!==b)changed++;
+      total++;labels.add(a)}
+    for(const part of ['Cardiac mucous cell','Gland lumen','Surface mucous cells'])
+      assert.ok(labels.has(part),'cardiac fold missing '+part);
+    assert.ok(changed<0.15*total,'abrupt gland displacement across cardiac fold at '+px+' µm/px')}
+}
 function field(region,x,y,dx,dy){
   const labels=new Set(),name='Stomach · '+region;
   let deepest=0;
@@ -52,7 +68,7 @@ function field(region,x,y,dx,dy){
   assert.ok(deepest>lo&&deepest<hi,name+' pit fraction '+deepest);
   return Math.round(100*deepest)+'%'}
 for(const sex of [0,1]){
-  E.setSex(sex);E.setPlane(0);
+  E.setSex(sex);E.setPlane(0);cardiacFold();
   for(const title of ['Gastric cardia','Gastric fundus','Gastric antrum']){
     const s=tour.get(title),name=title.split(' ')[1];
     for(const px of [0.25,1,4.9,5,14,39.9,40,64])assert.equal(E.identify(s.x*1000,s.y*1000,px).organ,'Stomach · '+name)}

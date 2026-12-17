@@ -434,6 +434,22 @@ function buildCoronal(){
     cs('',[[115.5,651.8],[118.2,646.6],[122.4,642.6],[126,641],[129.6,637]],radS([1.85,1.4,0.92,0.48])),
     cs('',[[115.5,651.8],[119.8,651.7],[123,652.9],[126,655.3],[128,658.4]],radS([1.52,1.3,0.8,0.46]))],
     1.35,0.32,[-4,705],[115.5,651.8,3.7,1900,210,0,3],(X,Y)=>Y<648||X>119?'Splenic vein · hilar tributary':'Splenic vein');
+  // Left gastric vessels in the lesser omentum. The artery rises from the coeliac
+  // trunk to the cardia, gives off an oesophageal branch and turns down the lesser
+  // curvature. Its short branches pass behind the gastric wall. The broader vein
+  // returns to the portal vein behind the first part of the duodenum.
+  const gasA=tree([
+    cs('Left gastric artery',[[3.45,688.7],[2.95,685.8],[3.3,682.7],[6,676],[11,665],[18,655],[24,644],[28,631],[29,617],[32,605],[37,595],[40,590]],
+      radS([1.2,1.05,0.96,0.9,0.82]),300,true),
+    cs('',[[40,590],[39.2,584],[37,579],[36.6,574],[38,569]],radS([0.74,0.62,0.48])),
+    cs('',[[40,590],[44.8,594],[51,597.5],[57,599.8],[61,604],[63.6,612],[63,621],[60,631],[54,638],[46,643],[43,650]],radS([0.8,0.75,0.66,0.6,0.44])),
+    cs('',[[44.8,594],[45.2,590.8],[46.8,587.3],[49,585]],radS([0.53,0.45,0.33])),
+    cs('',[[61,604],[63.3,602.9],[66,602.7],[69,601]],radS([0.48,0.4,0.32])),
+    cs('',[[63,621],[65.9,620],[68,620.5],[70,621]],radS([0.44,0.39,0.3])),
+    cs('',[[54,638],[56.5,639],[58,640.8],[61,642]],radS([0.39,0.34,0.29]))],
+    0.55,0.3,[3.3,689],[41,590,3.7,11000,170,0,3],(X,Y)=>Y<588&&X<42?'Left gastric artery · oesophageal branch':'Left gastric artery');
+  const gasV=vein('Left gastric vein',[[-16,679],[-8,667],[2,656],[13,645],[20,632],[22.5,620],[26,605],[30,598],[36,594.8],[43,598],[51,602],[56,606],[59,613],[58,624],[54,633],[47,639],[39,643],[34,651],[32,656]],
+    radS([1.7,1.6,1.52,1.42,1.2,1,0.78,0.5]),210,0.34);
   // Outside the tapered walls at the hilum (µm). The splenic capsule follows
   // the vessels inwards as connective tissue trabeculae.
   spl.sheath=(x,y)=>{const X=x/1000,Y=y/1000;
@@ -561,8 +577,10 @@ function buildCoronal(){
   jn(ao,lra,[6,744,28,764],1600,3500,7.5);jn(ao,rra,[-12,742,9,762],1600,3500,7.5);jn(ivc,lrv,[-18,734,4,754],1600,3000,6);jn(ivc,rrv,[-34,748,-8,768],1600,3000,6);
   jn(lrv,lav,[32,735,48,749],900,1800,4);
   jn(hepatic,splA,[2,682,16,696],420,1800,3.2);
+  jn(hepatic,gasA,[-1,682,7,692],340,1600,2.7);
+  jn(portal,gasV,[-23,665,-6,687],260,1500,2.5);
   jn(portal,splV,[-12,694,7,714],440,2200,3.6);
-  for(const v of [ao,ivc,lra,rra,lrv,rrv,lav,hepatic,portal,splA,splV]){const gv=o=>!o.art&&o.w>=600;v.vjR=gv(v)||v.vj.some(J=>gv(J.o))?700:60}   // (vjR: how far from a line where its wall's pattern changes a vessel must know of it: a great vein's bundles of muscle are long)
+  for(const v of [ao,ivc,lra,rra,lrv,rrv,lav,hepatic,portal,splA,splV,gasA,gasV]){const gv=o=>!o.art&&o.w>=600;v.vjR=gv(v)||v.vj.some(J=>gv(J.o))?700:60}   // (vjR: how far from a line where its wall's pattern changes a vessel must know of it: a great vein's bundles of muscle are long)
   kR.under=[urR,rra,rrv];kL.under=[urL,lra,lrv];
   // (hil: where a node's hilum is, mm, and the direction inwards from it: here the lower end of the short axis)
   both(s=>add('Axillary lymph node',EL(s*152,399,6.5,4.2,s*-0.5,3),0,lymphNode,{hil:[s*(152+4.2*sin(0.5)),399+4.2*cos(0.5),-s*sin(0.5),-cos(0.5)]}));

@@ -5,8 +5,8 @@ const fields=[
   [46056.25,477974.5,'Leukocyte'],[45932.711,478285.577,'Monocyte'],[45316.551,478527.718,'Basophil'],
   [45936.42,478274.58,'Platelet'],[45319.08,478538.24,'Platelet'],
   [142916.234,410359.808,'Osteoclast'],[142712.99,410375.47,'Osteoblasts'],[143142.41,410320.99,'Bone lining cells'],
-  [142771.21,409854.17,'Sinusoidal endothelium'],[143322.67,410201.72,'Marrow sinusoid'],
-  [143257.31,410115.5,'Erythroid precursor'],[143425.84,409903.43,'Myeloid precursor'],
+  [142773.743,409857.731,'Sinusoidal endothelium'],[143322.67,410201.72,'Marrow sinusoid'],
+  [143197.962,410132.706,'Erythroid precursor'],[143469.828,409917.98,'Myeloid precursor'],
   [142851.76,409762.21,'Megakaryocyte'],[142774.47,409510.06,'Osteocyte']];
 for(const sex of [0,1]){
   E.setSex(sex);E.setPlane(0);

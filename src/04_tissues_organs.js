@@ -495,6 +495,45 @@ function henleSection(x,y,px,b,t,deep){
       +nucl(b-4,t+56,4.47,1.63,0.48,0.88,px,1.75,0.26)}
   oE+=mix(0.332,mix(0.061,0.536+0.09*grain+0.24*thick+0.55*prox,cell),base)+0.19*basal;
   oH+=0.033*(1-base*(1-cell))+mix(0.086*base*cell,hn,det(px,1.65,5))}
+// Red cells in a long section. Stagger the sections within a vessel and
+// between vessels, with locally changing fullness and independently oblique
+// profiles. Map each small neighbourhood to the width at its own centre.
+// This keeps whole discs inside the moving endothelium even near a papilla.
+function vasaCells(u,dl,dr,k,pk,px){
+  // Reserve 5.5 µm of interstitium and up to 2.1 µm of wall on each side.
+  const span=dl+dr-15.2;
+  if(span<=0)return 0;
+  const across=(dl-dr)/span,phase=h2(k,pk,132),seed=k*317+pk;
+  // Include the full profile, antialiasing and up to 2.7 µm of axial jitter.
+  const limit=4.22+0.74*px,reach=limit+2.7;
+  const first=floor((u-reach)/8.44-phase)+1,last=floor((u+reach)/8.44-phase);
+  let m=0;
+  for(let i=first;i<=last;i++){
+    const cu=(i+phase)*8.44;
+    const half=(medEdge(k+1,cu,pk)-medEdge(k,cu,pk))*cu/116000-7.6;
+    if(half<1.5)continue;
+    const n=mx(1,floor((2*half+2.8*h2(i,seed,127))/8)),step=2*half/n;
+    const rad=mn(3.36,half*0.89),edge=half-rad*1.12;
+    const fill=0.52+0.46*h2(floor(i/5),seed,128);
+    for(let j=0;j<n;j++){
+      const h=hi(i,seed+j,123);
+      if((h>>>16)>=65536*fill)continue;
+      const dx=u-cu+5.4*((h&255)/256-0.5);
+      const cy=(j+0.5)*step-half+(step-3)*0.71*(((h>>>8)&255)/256-0.5);
+      const dy=across*half-mx(-edge,mn(edge,cy));
+      if(dx*dx+dy*dy>limit*limit)continue;
+      // In a tight lumen keep the long axis aligned with the vessel.
+      const turn=hi(i,seed+j,124);
+      const stain=rad<3.36?redCut(dx,dy,px,3.36,turn,rad/3.36):redFree(dx,dy,px,rad,turn);
+      // Resolve the front rim at a contact instead of fusing two profiles.
+      if(m&&stain){
+        const rim=line(abs(redSection.edge),0.27,px+0.17)*det(px,0.5,1.65);
+        m=(stain+m*(1-0.78*redSection.mask))*(1-0.43*rim);
+      }else m+=stain;
+    }
+  }
+  return m;
+}
 function medSection(x,y,px,u,v,sc,pk){
   if(pk===0&&u>51701){
     // Open a space at a shared interstitial boundary. Move the surrounding
@@ -517,16 +556,8 @@ function medSection(x,y,px,u,v,sc,pk){
   else if(d<im+w)gLab=ty<0.35?'Collecting duct':ty<0.6?'Thin limb of Henle':vessel?'Vasa recta':'Thick ascending limb';
   else if(vessel){
     gLab='Vasa recta';
-    // Keep whole discs inside the lumen, including at the narrow end of a pyramid.
-    if(px<5){
-      const i=floor(u/8.48),cu=(i+0.5)*8.48,across=(dl-dr)*0.5;
-      const half=(medEdge(k+1,cu,pk)-medEdge(k,cu,pk))*cu/116000-7.1;
-      const n=mx(1,floor(half/3.79)),step=mx(1,2*half)/n,j=floor((across+half)/step);
-      const z=hi(i,j+k*31+pk,123),dx=u-cu+1.26*((z&255)/256-0.5);
-      const dy=across+half-step*(j+0.5)+(step-6.49)*0.78*(((z>>>8)&255)/256-0.5);
-      const m=half>0&&j>=0&&j<n&&(z>>>16)<48800?redCut(dx,dy,px,mn(3.28,half),hi(i,j+k*31+pk,124),1):0;
-      oR+=mix(0.57,m*1.56,det(px,1.5,5));
-    }else oR+=0.57;
+    if(px<5)oR+=mix(0.57,1.56*vasaCells(u,dl,dr,k,pk,px),det(px,1.5,5));
+    else oR+=0.57;
   }
   let hn=0;
   if(px<5&&d>im-1.8&&d<im+w+1.8){

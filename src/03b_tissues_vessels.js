@@ -133,7 +133,7 @@ function vessel(x,y,px,d,o){
   const B=10+3*px,s=vsS(o,X,Y);cjV=0;vjDp=vjN?sstep(0,40,vjR):1;vgPX=X;vgPY=Y;vgP=o;vgS=s;
   if(vjN&&vjR<B){const Z=vjZ,sZ=vsS(Z,X,Y),wB=0.5*sstep(B,0,vjR),e0=oE,h0=oH,r0=oR;   // near the line where the pattern changes: both, each nucleus whole
     cgOn=1;vsGate(o,X,Y,s,vjR,vjRx,vjRy);nM=0;vsTex(x,y,px,o,s,g0,art,el,cv,ti,med,wE);const eA=oE-e0,hA=oH-h0,rA=oR-r0,lA=gLab,nA=nM>0;oE=e0;oH=h0;oR=r0;
-    vgP=Z;vgS=sZ;vsGate(Z,X,Y,sZ,-vjR,-vjRx,-vjRy);nM=0;vsTex(x,y,px,o,sZ,g0,art,el,cv,ti,med,wE);const nZ=nM>0;cgOn=0;
+    vgP=Z;vgS=sZ;vsGate(Z,X,Y,sZ,-vjR,-vjRx,-vjRy);nM=0;vsTex(x,y,px,Z,sZ,g0,art,el,cv,ti,med,wE);const nZ=nM>0;cgOn=0;
     oE=e0+mix(eA,oE-e0,wB);oR=r0+mix(rA,oR-r0,wB);oH=h0+(nA?(nZ?mx(hA,oH-h0):hA):nZ?oH-h0:mix(hA,oH-h0,wB));if(nA||!nZ)gLab=lA}
   else{if(vjN){vgR=vjR;vgRx=vjRx;vgRy=vjRy;vgL=1}vsTex(x,y,px,o,s,g0,art,el,cv,ti,med,wE);vgL=0}
 }

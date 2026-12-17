@@ -156,7 +156,7 @@ body.bare #quickLabels{display:flex}
     <button id="close" title="Hide the panel (H)" aria-label="Hide the panel">×</button>
     <div id="plsw" class="sw" role="group" aria-label="Section plane"><button data-pl="0" aria-pressed="true" title="Coronal section (V)">Coronal</button><button data-pl="1" aria-pressed="false" title="Midsagittal section (V)">Sagittal</button><button data-pl="2" aria-pressed="false" title="Transverse · Brainstem and Cord (V)">Transverse</button></div>
     <div id="sexsw" class="sw" role="group" aria-label="Reproductive anatomy"><span>Anatomy</span><button data-sex="0" aria-pressed="true" title="Female anatomy (S)">Female</button><button data-sex="1" aria-pressed="false" title="Male anatomy (S)">Male</button></div>
-    <button id="labelToggle" aria-pressed="false" title="Toggle slide labels (A)"><svg viewBox="0 0 20 20" aria-hidden="true"><g id="tagIcon" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 3h8l8 8-7 7-9-9z"/><circle cx="6.5" cy="7" r="1.25"/></g></svg>Slide labels <kbd aria-hidden="true">A</kbd></button>
+    <button id="labelToggle" aria-pressed="true" title="Toggle slide labels (A)"><svg viewBox="0 0 20 20" aria-hidden="true"><g id="tagIcon" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 3h8l8 8-7 7-9-9z"/><circle cx="6.5" cy="7" r="1.25"/></g></svg>Slide labels <kbd aria-hidden="true">A</kbd></button>
     <div id="finder">
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m12 12 6 6"/></svg>
       <input id="search" role="combobox" aria-label="Search organs, tissues and cells" aria-controls="results" aria-autocomplete="list" aria-expanded="false" placeholder="Search the slide" autocomplete="off" autocapitalize="off" enterkeyhint="search" spellcheck="false">
@@ -169,7 +169,7 @@ body.bare #quickLabels{display:flex}
   <footer><b>No image files.</b> Organs are distance fields, tissues are nested cell tessellations and noise, and colour is Beer–Lambert absorbance of haematoxylin and eosin. A stylised teaching model, not a diagnostic reference. Created by Dr. double B, Claude, and ChatGPT.</footer>
 </aside>
 <button id="hide" class="panel" title="Show the tour panel (H)">Menu</button>
-<button id="quickLabels" class="panel" aria-pressed="false" title="Toggle slide labels (A)"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><use href="#tagIcon"/></svg>Labels</button>
+<button id="quickLabels" class="panel" aria-pressed="true" title="Toggle slide labels (A)"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><use href="#tagIcon"/></svg>Labels</button>
 
 <style>
 #hud{right:16px;top:16px;padding:10px 14px;display:grid;grid-template-columns:auto auto;gap:2px 14px;font-size:12px}
@@ -309,7 +309,9 @@ function answerQ(E,j){
     const samples=[];
     for(let i=0;i<j.samples.length;i+=2){
       const r=E.identify(j.samples[i],j.samples[i+1],j.px);
-      samples.push([r.organ,r.part])}
+      // Blank glass and unstained fluid have green values of 246–248. Use
+      // the engine's stain at the point, without reading pixels off the canvas.
+      samples.push([r.organ,r.part,r.rgb[1]>=245])}
     return {id:j.id,samples}}
   if(j.find)return {id:j.id,loc:locateIn(E,j)};
   if(j.w){const n=64,t=new Uint8ClampedArray(n*n*4),o=new Uint8ClampedArray(j.w*j.h*4);                // a small picture of a rectangle
@@ -833,7 +835,7 @@ const STOPS=[
  {t:'Peripheral nerve',s:'Wavy myelinated axons',x:66,y:1090,w:420},
  {t:'Cortical bone',s:'Osteons in the femur',x:132,y:1050,w:700},
  {t:'Bone marrow',s:'Find the large, lobulated nucleus of a megakaryocyte. Islands of developing blood cells lie between fat cells and sinusoids.',x:143,y:410,w:150,find:'Megakaryocyte',r:0.5,step:9,px:2},
- {t:'Marrow maturation',s:'Erythroblasts become smaller and pinker as their nuclei condense. Compare round, indented, band-shaped and segmented nuclei in the granulocytic series.',x:143.141005,y:409.387198,w:92,h:80},
+ {t:'Marrow maturation',s:'Erythroblasts become smaller and pinker as their nuclei condense. Compare round, indented, band-shaped and segmented nuclei in the granulocytic series.',x:143.147129,y:409.405354,w:92,h:80},
  {t:'Trabecular surface',s:'A large osteoclast sits in a shallow hollow. Follow the bone surface to compare its lining with the cells of the marrow.',x:142.916234,y:410.359808,w:365,h:310},
  {t:'Hip joint',s:'The acetabulum cups the femoral head. Follow the neck out to the greater trochanter, where the gluteal tendons insert',x:106,y:915,w:131000},
  {t:'Acetabular labrum',s:'A wedge of fibrocartilage deepens the rim of the socket. The curved band beneath it is the hyaline cartilage of the femoral head',x:115,y:888.8,w:17800},

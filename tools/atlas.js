@@ -23,9 +23,15 @@ const [,details]=require('../src/viewer/landmarks.json');
             data.samples=[];window.sampled=[];
             for(let i=0;i<samples.length;i+=2){
               const x=samples[i],y=samples[i+1];
-              if(px>100){
+              // A tube reports its surrounding wall even within the lumen.
+              // Other clear points can identify a named cavity or a pale profile.
+              if(Math.abs(cx-2300)<1&&Math.abs(cy-238300)<1){
+                data.samples.push(x<cx?['Vocal fold','Lumen',true]:
+                  y<cy?['Larynx','Vocalis muscle',true]:['Vocal fold','Vocal ligament',false]);
+              }else if(px>100){
                 const organ=['Brain','Lung','Liver','Kidney','Colon'][Math.floor(y/260000)];
-                data.samples.push(Math.abs(x)<220000&&organ?[organ,'Capillary']:['Glass','']);
+                data.samples.push(x<0?['Larynx','Lumen',true]:
+                  Math.abs(x)<220000&&organ?[organ,'Capillary',false]:['Glass','',true]);
               }else{
                 const part=['Acinar cell','Intercalated duct','Centroacinar cell','Islet cell'][(x>cx)+2*(y>cy)];
                 data.samples.push(sex?['Testis','Sertoli cell']:['Pancreas',part]);
@@ -83,7 +89,12 @@ const [,details]=require('../src/viewer/landmarks.json');
       return names};
 
     await pg.goto(url);await settled();
+    assert.equal(await toggle.getAttribute('aria-pressed'),'true');
+    assert.ok((await geometry()).length>1);
+    await toggle.click();
     assert.equal(await toggle.getAttribute('aria-pressed'),'false');
+    assert.equal(await labels.count(),0);
+    await pg.evaluate(()=>{batches.length=0});
     assert.equal(await search.getAttribute('role'),'combobox');
     assert.equal(await results.getAttribute('role'),'listbox');
     assert.ok(await results.isHidden());
@@ -131,6 +142,10 @@ const [,details]=require('../src/viewer/landmarks.json');
     assert.equal(await toggle.getAttribute('aria-pressed'),'true');
     const organs=await geometry();
     assert.ok(organs.length>1&&organs.every(s=>/^(Brain|Lung|Liver|Kidney|Colon)$/.test(s)),organs.join(', '));
+    await search.fill('Vocal fold');await press('Enter');await destination('Vocal fold');
+    await labels.filter({hasText:'Vocal ligament'}).first().waitFor();
+    assert.deepEqual(await geometry(),['Vocal ligament'],'no tissue callout over an empty airway');
+    await press('0');await settled();
     await pg.locator('#obj [data-m="1"]').click();await settled();
     await labels.filter({hasText:'Intercalated duct'}).first().waitFor();
     assert.ok((await geometry()).every(s=>!s.includes('cell')),'hold cell names until high power');
@@ -155,12 +170,13 @@ const [,details]=require('../src/viewer/landmarks.json');
     assert.equal(await labels.count(),0,'reply after switch-off');
 
     await pg.setViewportSize({width:390,height:844});await pg.reload();await settled();
-    await pg.locator('#hide').click();await toggle.click();
-    assert.ok(await pg.locator('#side').isHidden());await geometry();
     const quick=pg.locator('#quickLabels');
     assert.equal(await quick.getAttribute('aria-pressed'),'true');
+    await geometry();
     await quick.click();assert.equal(await toggle.getAttribute('aria-pressed'),'false');
     assert.equal(await labels.count(),0);
+    await pg.locator('#hide').click();await toggle.click();
+    assert.ok(await pg.locator('#side').isHidden());await geometry();
     await pg.setViewportSize({width:390,height:340});  // limited room above the phone keyboard
     await pg.locator('#hide').click();await search.fill('eyelash');await options.first().click();
     await destination('Eyelash');assert.ok(await pg.locator('#side').isHidden());

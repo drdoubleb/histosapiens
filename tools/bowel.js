@@ -61,7 +61,7 @@ for(const sex of [0,1]){
   assert.ok(duodenum<ileum&&ileum<colon,'expected increasing goblet fraction towards colon');
   console.log(sex?'Male':'Female','epithelial area labelled goblet cell, duodenum / ileum / colon',...[duodenum,ileum,colon].map(p=>(100*p).toFixed(1)+'%'));
   E.setPlane(1);analCanal(sex);
-  profile(-64190,645579,lymph,'Lamina propria');
+  profile(-64244,645552,lymph,'Lamina propria');
   profile(-62334,682102,plasma,'Lamina propria');
   profile(-62994,684230,ganglion,'Submucosa');
   profile(-63007,684216,plexus,'Submucosa')}
