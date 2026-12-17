@@ -3,6 +3,7 @@
 // field width in µm, plane, sex (-1 for either), expected organ or part, and other names.
 // tools/landmarks.js checks these against the same engine used by the slide.
 const [organs,details]=landmarks;
+const folds=organs.filter(row=>row[1]==='Cerebral cortex');
 const search=$('search'),results=$('results'),panel=$('side');
 let index,matches=[],active=-1;
 
@@ -179,20 +180,31 @@ function updateAnnotations(){
 new MutationObserver(updateAnnotations).observe(titleEl,{attributes:true,attributeFilter:['class']});
 
 // Probe inside the glass, including tiny features which a regular grid can miss.
-// Landmark and tour coordinates are hints only. Every name comes from identify()
-// at the displayed tile resolution, including when panned well away from the tour.
+// Identify tissue at the displayed tile resolution. Only the mapped folds
+// also carry a regional name, checked against the tissue before placement.
 async function sampleField(generation){
   const s=view.s,px=P0/2**levelFor(s/dpr,0),points=[],samples=[];
   const left=Math.max(8,W/2+(SL.x0*1000-view.x)/s),right=Math.min(W-8,W/2+(SL.x1*1000-view.x)/s);
   const top=Math.max(8,H/2+((SL.y0+250*labelScale())*1000-view.y)/s),bottom=Math.min(H-8,H/2+(SL.y1*1000-view.y)/s);
   if(left>=right||top>=bottom)return;
-  function add(x,y,priority=0){
+  function add(x,y,priority=0,foldName){
     const u=W/2+(x-view.x)/s,v=H/2+(y-view.y)/s;
     if(u<left||u>right||v<top||v>bottom)return;
-    points.push({x:u,y:v,priority});samples.push(x,y)
+    // A search can put this landmark exactly at the centre. Sample once
+    // so that a generic organ pin cannot cover the named fold.
+    if(foldName&&points[0]?.priority===3&&Math.hypot(x-view.x,y-view.y)<0.01){
+      points[0].foldName=foldName;return
+    }
+    points.push({x:u,y:v,priority,foldName});samples.push(x,y)
   }
   add(view.x,view.y,view.fit?0:3);
-  for(const [, ,x,y,w,pl,sx] of s>35?organs:details){
+  // A fold is identifiable at its mapped point, not from the layer alone.
+  // Keep these pins off the whole mount and out of cellular fields.
+  if(s>=9&&s<=175)for(const [name,,x,y,,pl] of folds){
+    if(pl===plane)add(x*1000,y*1000,2,name)
+  }
+  for(const [,region,x,y,w,pl,sx] of s>35?organs:details){
+    if(region==='Cerebral cortex')continue;
     if(pl===plane&&(sx===-1||sx===sex)&&w>=s*8)add(x*1000,y*1000,2)
   }
   if(s<=100)for(const st of STOPS){
@@ -237,8 +249,12 @@ function candidates(points,tissues,s){
     const region=part&&!generic.test(part)&&!/(cell|cyte|blast|nucle(us|i)|capillary|leukocyte|macrophage|neuron)\b/i.test(part);
     const local=root===focus;
     const usePart=part&&(close||region&&(s<15||plane===2&&s<100)||local&&s<320&&largeRegion.test(part));
-    if(clear&&(!usePart||!namedSpace.test(part)))continue;
-    let name=usePart?part:overview?root:organ;
+    if(p.foldName){
+      // Only label the groove over CSF and the gyrus over cortex.
+      const groove=/sulcus|fissure/i.test(p.foldName);
+      if(organ!=='Cerebrum'||(groove?part!=='Subarachnoid space':clear||!/^Layer |^Stripe of Gennari/.test(part)))continue
+    }else if((clear||part==='Subarachnoid space')&&(!usePart||!namedSpace.test(part)))continue;
+    let name=p.foldName||(usePart?part:overview?root:organ);
     if(name.startsWith('Eye · '))name=name[6].toUpperCase()+name.slice(7);
     if(!name||name==='Glass'||overview&&!usePart&&generic.test(name))continue;
     let group=groups.get(name);
