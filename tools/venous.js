@@ -17,6 +17,24 @@ function lumen(x,y,u,v,...expected){
 
 for(const sex of [0,1]){
   E.setSex(sex);
+  // Walk through each attachment. A leaflet separated from its insertion
+  // by even a narrow band of blood can look closed at low power.
+  // One pulmonary cusp overlaps the tricuspid leaflet in this projection.
+  for(const [x,y,u,v,name] of [
+    [18.4,450,19.7,448.05,'Aortic'],[32,434.93,31.6,435.3,'Aortic'],
+    [5.6,458.43,4.9,458,'Pulmonary'],[-13.3,450,-13.3,450.8,'Pulmonary'],
+    [-25.8,446,-24.88,446,'Tricuspid'],[-12.9,444.6,-12.9,445.35,'Tricuspid'],
+    [37.25,441,37.96,441,'Mitral'],[50.12,441,49.4,441,'Mitral']]){
+    const valve=name+' valve';
+    assert.notEqual(at(x,y).organ,valve);
+    assert.equal(at(u,v).organ,valve);
+    for(let i=0;i<=270;i++){
+      const q=at(x+(u-x)*i/270,y+(v-y)*i/270);
+      assert.notEqual(q.part,'Blood','gap at '+name+' insertion near '+u+', '+v)}}
+  const wall=tour.get(ivc);
+  for(const [dx,part] of [[-0.4,'Blood'],[-0.2,'Tunica media'],[0,'Longitudinal smooth muscle'],[0.28,'Adventitia']]){
+    const q=at(wall.x+dx,wall.y,1);
+    assert.deepEqual([q.organ,q.part],[ivc,part],'caval wall at '+dx)}
   lumen(25,415,37,417,rs,la);
   lumen(26,424,34,425,ri,la);
   lumen(60,413.2,41,416,'Left superior pulmonary vein',la);

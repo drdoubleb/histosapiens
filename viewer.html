@@ -82,7 +82,7 @@ button:focus-visible{outline:2px solid var(--eosin);outline-offset:2px}
 #hide{position:fixed;left:16px;top:16px;padding:8px 13px;display:none;font-size:13px}
 body.bare #side{display:none} body.bare #hide{display:block}
 @media (max-width:760px){
-  #side{left:8px;right:8px;top:8px;bottom:auto;width:auto;max-height:76%}
+  #side{left:8px;right:8px;top:8px;bottom:auto;width:auto;max-height:76%;z-index:1}
   #side header{padding:12px 14px 10px}
   #side h1{font-size:23px}
   #side p,#side footer{display:none}
@@ -132,6 +132,7 @@ body.bare #where{left:16px;max-width:calc(100% - 180px)}
 #mini{right:16px;bottom:16px;padding:8px;line-height:0}
 #mini canvas{width:92px;height:258px;cursor:crosshair;border-radius:4px}
 #switching{left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 16px;pointer-events:none}
+@media (max-height:450px){#mini{display:none}}
 @media (max-width:760px){
   #hud,#mini,#obj{display:none}
   #where,body.bare #where{left:8px;right:8px;bottom:8px;margin:0;width:auto;max-width:none;padding:8px 10px;gap:6px 10px}
@@ -191,7 +192,7 @@ const SMIN=0.11;                                     // finest view, um per CSS 
 const small=()=>innerWidth<=760,bare=()=>document.body.classList.contains('bare');
 let SL=SLS[0],plane=0,sex=0;                         // sex: 0 female, 1 male
 let dpr=1,W=0,H=0;
-const view={x:0,y:(SL.y0+SL.y1)*500,s:2400};        // centre (um), um per CSS pixel
+const view={x:0,y:(SL.y0+SL.y1)*500,s:2400,fit:true}; // centre (um), um per CSS pixel
 let eng=null;
 if(small())document.body.classList.add('bare');
 
@@ -229,9 +230,17 @@ function locateIn(E,st){
   for(let ring=0;ring<=n;ring++)for(let j=-ring;j<=ring;j++)for(let i=-ring;i<=ring;i++){
     if(Math.max(Math.abs(i),Math.abs(j))!==ring)continue;
     const x=st.x*1000+i*st.step,y=st.y*1000+j*st.step;
-    if(hit(x,y)){let sx=0,sy=0,c=0;const q=st.step/2;
-      for(let b=-12;b<=12;b++)for(let a=-12;a<=12;a++)if(hit(x+a*q,y+b*q)){sx+=x+a*q;sy+=y+b*q;c++}
-      return [sx/c/1000,sy/c/1000]}}
+    if(hit(x,y)){let sx=0,sy=0;const q=st.step/2,hits=[];
+      for(let b=-12;b<=12;b++)for(let a=-12;a<=12;a++){
+        const u=x+a*q,v=y+b*q;if(hit(u,v)){hits.push([u,v]);sx+=u;sy+=v}}
+      // Two cells or opposite sides of a crypt can put the mean in the gap.
+      // In that case use the closest sampled hit, checking the fine view too.
+      const cx=sx/hits.length,cy=sy/hits.length,fine=(u,v)=>E.identify(u,v,0.5).part===st.find;
+      if(hit(cx,cy)&&fine(cx,cy))return [cx/1000,cy/1000];
+      let best=Infinity,bx=x,by=y;
+      for(const [u,v] of hits){const d=(u-cx)**2+(v-cy)**2;
+        if(d<best&&fine(u,v)){best=d;bx=u;by=v}}
+      return [bx/1000,by/1000]}}
   return [st.x,st.y];
 }
 function answerQ(E,j){
@@ -287,7 +296,14 @@ function setPins(){pins.length=0;for(let L=0;L<=2;L++){const tw=TILE*P0/Math.pow
 // ---------- drawing ----------
 let dirty=true,countDirty=false,flight=null,dest=null;
 // the level whose tile pixels are between about 0.66 and 1.32 screen pixels
-function levelFor(sd,bias){const e=Math.log2(P0/sd);return Math.max(0,Math.min(LMAX,Math.floor(e+0.6)-bias))}
+function levelFor(sd,bias){
+  const e=Math.log2(P0/sd),L=Math.max(0,Math.min(LMAX,Math.floor(e+0.6)-bias));
+  // On a large high-density display the finest candidate can require
+  // more visible tiles than fit in the plan. Choose one complete level
+  // instead of permanently leaving part of the field at fallback detail.
+  const span=TILE*P0/Math.pow(2,L)/sd;
+  if(L>0&&(Math.ceil(cv.width/span)+1)*(Math.ceil(cv.height/span)+1)>Math.round(MAXT*0.75))return L-1;
+  return L}
 function tilesFor(v,L,out,pri,pad,sx=sex,pl=plane){
   const sl=SLS[pl],sd=v.s/dpr,pxL=P0/Math.pow(2,L),tw=TILE*pxL,hw=cv.width/2*sd+pad*tw,hh=cv.height/2*sd+pad*tw;
   const x0=Math.max(v.x-hw,sl.x0*1000),x1=Math.min(v.x+hw,sl.x1*1000),y0=Math.max(v.y-hh,sl.y0*1000),y1=Math.min(v.y+hh,sl.y1*1000);
@@ -445,8 +461,8 @@ const QRP=new Path2D();for(let j=0;j<29;j++)for(let i=0;i<29;i++)if(QR[j]>>(28-i
 const ease=t=>t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 function flightView(f,now){const p=f.fn(ease(Math.max(0,Math.min(1,(now-f.t0)/f.ms))));return {x:p[0],y:p[1],s:p[2]/W}}
 function loop(now){
-  if(flight){const v=flightView(flight,now);view.x=v.x;view.y=v.y;view.s=v.s;dirty=true;
-    if(now-flight.t0>=flight.ms){const cb=flight.done;flight=null;dest=null;if(cb)cb()}}
+  if(flight){const v=flightView(flight,now);view.x=v.x;view.y=v.y;view.s=v.s;view.fit=false;dirty=true;
+    if(now-flight.t0>=flight.ms){const cb=flight.done;view.fit=dest.fit;flight=null;dest=null;if(cb)cb()}}
   if(dirty)draw();
   else if(countDirty)show('done',fmtPx(computed));
   countDirty=false;
@@ -457,12 +473,13 @@ function loop(now){
 function panelW(){return !small()&&!bare()?330:small()?16:40}
 function fitS(sl=SL){return Math.max((sl.x1-sl.x0)*1000/(W-panelW()),(sl.y1-sl.y0)*1000/(H-(small()?150:120)))}
 function homeView(sl=SL){const s=fitS(sl);return [(sl.x0+sl.x1)*500-(!small()&&!bare()?145*s:0),(sl.y0+sl.y1)*500+(small()?16:34)*s,s]}
+function fitNow(){const h=homeView();view.x=h[0];view.y=h[1];view.s=h[2];view.fit=true}
 function clampView(){const f=fitS()*1.6;if(view.s>f)view.s=f;if(view.s<SMIN)view.s=SMIN;
   view.x=Math.max(SL.x0*1000,Math.min(SL.x1*1000,view.x));view.y=Math.max(SL.y0*1000,Math.min(SL.y1*1000,view.y))}
 let zoomV=0,zoomT=0,zoomAtX=0,zoomAtY=0;   // how fast the view is being zoomed (levels per second, positive outwards) and about which point
 function zoomAt(f,px,py){const wx=view.x+(px-W/2)*view.s,wy=view.y+(py-H/2)*view.s,now=performance.now(),dt=now-zoomT;
   zoomV=dt>180?Math.log2(f)*10:zoomV*0.6+0.4*Math.log2(f)/Math.max(8,dt)*1000;zoomT=now;zoomAtX=px;zoomAtY=py;
-  view.s*=f;clampView();
+  view.fit=false;view.s*=f;clampView();
   view.x=wx-(px-W/2)*view.s;view.y=wy-(py-H/2)*view.s;clampView();dirty=true}
 function stopFlight(){goN++;if(atStop)dirty=true;atStop=false;if(flight){flight=null;dest=null}setPlay(false)}
 // a smooth zoom-and-pan path (van Wijk and Nuij) between two views given as [x, y, width]; fn(0..1) gives the view along it, S its length
@@ -473,16 +490,27 @@ function flightPlan(a,b){
     S=(r1-r0)/rho;fn=t=>{const q=t*S,c0=Math.cosh(r0),u=a[2]/(r2*d1)*(c0*Math.tanh(rho*q+r0)-Math.sinh(r0));return [a[0]+u*dx,a[1]+u*dy,a[2]*c0/Math.cosh(rho*q+r0)]}}
   return {fn,S};
 }
-function flyTo(x,y,s,done){ // um, um, um per CSS px
+function flyTo(x,y,s,done,fit=false){ // um, um, um per CSS px
   s=Math.max(SMIN,s);
   const p=flightPlan([view.x,view.y,view.s*W],[x,y,s*W]);
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
   flight={t0:performance.now(),ms:reduce?1:Math.max(700,Math.min(9500,Math.abs(p.S)*1250)),fn:p.fn,done};
-  dest={x,y,s};dirty=true;
+  dest={x,y,s,fit};dirty=true;
 }
-function home(done){const h=homeView();flyTo(h[0],h[1],h[2],done)}
+function home(done){const h=homeView();flyTo(h[0],h[1],h[2],done,true)}
+// Fit offsets the slide to clear the panel. The screen centre can be off the glass,
+// and even the slide centre can be empty. Start on tissue near the middle of each
+// section (pancreatic islet, myocardium, pons). Otherwise keep the chosen point,
+// including the intended destination of a flight or a rapid series of key presses.
+const focusFromFit=[[4000,710000],[-21000,450000],[66000,24000]];
+function objective(m){
+  const v=dest||view;stopFlight();
+  if(m==='fit'||m==='-'&&v.fit){home();return}
+  const s=m==='+'?v.s/2:m==='-'?Math.min(v.s*2,fitS()):10/+m;
+  const [x,y]=v.fit?focusFromFit[plane]:[v.x,v.y];
+  flyTo(x,y,s)}
 function resize(){nextUp=null;dpr=Math.min(small()?1.5:2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
-  const vt=cv.width*cv.height/(TILE*TILE);MAXT=Math.round(Math.max(small()?200:420,Math.min(small()?260:900,vt*6),vt*2.5));clampView();dirty=true;if(atStop)planNext()}
+  const vt=cv.width*cv.height/(TILE*TILE);MAXT=Math.round(Math.max(small()?200:420,Math.min(small()?260:900,vt*6),vt*2.5));if(view.fit)fitNow();else clampView();dirty=true;if(atStop)planNext()}
 // change the section plane and/or the anatomy; tiles are keyed by both, so those already computed stay available for switching back
 function setMode(nsex,npl){
   nsex=nsex?1:0;npl=npl===2?2:npl?1:0;if(nsex===sex&&npl===plane)return;
@@ -497,7 +525,7 @@ function setMode(nsex,npl){
   document.querySelectorAll('#sexsw button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sex===sex?'true':'false'));
   document.querySelectorAll('#plsw button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.pl===plane?'true':'false'));
   document.getElementById('sexsw').style.display=plane===2?'none':'';   // the transverse sections are the same in both
-  if(planeChanged){flight=null;dest=null;const h=homeView();view.x=h[0];view.y=h[1];view.s=h[2];total()}
+  if(planeChanged){flight=null;dest=null;fitNow();total()}
   where(true);buildMini();
   dirty=true;
 }
@@ -510,6 +538,7 @@ cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catc
   if(pts.size===2){const p=[...pts.values()];pinch=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);pmid=[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2]}});
 cv.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')hover=[e.clientX,e.clientY];const p=pts.get(e.pointerId);if(!p){whereSoon();return}
   if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>7)tap.moved=true;
+  view.fit=false;
   if(pts.size===1){view.x-=(e.clientX-p[0])*view.s;view.y-=(e.clientY-p[1])*view.s;clampView();dirty=true}
   p[0]=e.clientX;p[1]=e.clientY;
   if(pts.size===2){const q=[...pts.values()],d=Math.hypot(q[0][0]-q[1][0],q[0][1]-q[1][1]),m=[(q[0][0]+q[1][0])/2,(q[0][1]+q[1][1])/2];
@@ -557,8 +586,7 @@ function where(arrived=false){clearTimeout(whereT);whereT=0;
       const html=r.organ==='Glass'?'Glass':r.organ.replace(' · ','<i>›</i>')+(r.part&&r.part!==r.organ?'<i>›</i><em>'+r.part+'</em>':'');
       if(shown.crumb!==html){shown.crumb=html;$('crumb').innerHTML=html}})}
 }
-$('obj').addEventListener('click',e=>{const m=e.target.dataset&&e.target.dataset.m;if(!m)return;e.target.blur();stopFlight();
-  if(m==='fit')home();else flyTo(view.x,view.y,10/+m)});
+$('obj').addEventListener('click',e=>{const m=e.target.dataset&&e.target.dataset.m;if(!m)return;if(e.detail)e.target.blur();objective(m)});
 
 // ---------- tour ----------
 // x,y in mm; w = width of the field in um; find = tissue label to search for near (x,y); pl = section plane (0 coronal, 1 sagittal); sex = 0 female, 1 male
@@ -633,10 +661,10 @@ const STOPS=[
  {t:'Aorta',s:'An elastic artery: a pale intima, a thick media of elastic lamellae, and an adventitia that carries the wall\'s own vessels',x:18.25,y:650,w:3200},
  {t:'Elastic lamellae',s:'Wavy sheets of elastin; the smooth muscle between them is cut across',x:18,y:650,w:220},
  {t:'Vasa vasorum',s:'Vessels of the vessel, in the adventitia of the aorta',x:18.759,y:650.088,w:420},
- {t:'Inferior vena cava',s:'A great vein: a thin media, and an adventitia with bundles of smooth muscle that run the length of the vessel',x:-23.9,y:650,w:1500},
+ {t:'Inferior vena cava',s:'Look for the thin media and the longitudinal bundles of smooth muscle in the adventitia.',x:-4.25,y:650,w:1500},
  {t:'Femoral artery and vein',s:'Side by side in the thigh: the thick wall of the artery, the thin wall of the vein, and a valve in the vein',x:52.4,y:1004,w:20000},
  {t:'Muscular artery',s:'Femoral artery: a media of smooth muscle between an internal and an external elastic lamina, and an adventitia nearly as thick',x:61.25,y:960,w:900},
- {t:'Internal elastic lamina',s:'Thrown into scallops as the emptied artery drew in; the endothelium rides them',x:61.034,y:959.999,w:130},
+ {t:'Internal elastic lamina',s:'The elastic lamina forms scallops as the artery contracts. Follow the endothelium over them.',x:61.034,y:959.999,w:130},
  {t:'Valve of the femoral vein',s:'Two thin cusps spring from the wall and point towards the heart',x:46.748,y:1004.5,w:11000},
  {t:'Cusp of the valve',s:'A thin plate of collagen with endothelium on both faces',x:45.7,y:1007,w:200},
  {t:'Hepatic veins',s:'The right, middle and left hepatic veins drain into the inferior vena cava just below its opening in the diaphragm.',x:-34,y:570.2,w:144000,h:124000},
@@ -805,7 +833,7 @@ const STOPS=[
  {t:'Island of thymic tissue',s:'A dark rim of lymphocytes round a paler core of epithelial cells, where Hassall\'s corpuscles lie',x:-40.3,y:345.84,w:1100,pl:1},
  {t:'Hassall\'s corpuscle',s:'Shells of flattened epithelial cells round a keratinised centre; found only in the thymus',x:-39.85,y:342.13,w:200,pl:1},
  {t:'Atlas and dens',s:'The dens of C2 against the anterior arch of C1',x:7,y:167,w:44000,pl:1},
- {t:'Spinal cord',s:'Motor neurons in the grey matter',x:17.5,y:230,w:1400,pl:1,find:'Motor neuron',r:3,step:30,px:4},
+ {t:'Spinal cord',s:'Neurons in the central grey matter. Compare the motor neurons in the transverse section of the ventral horn.',x:17.5,y:230,w:1400,pl:1,find:'Neuron',r:3,step:30,px:4},
  {t:'Lumbar spine',s:'Vertebrae, discs, cauda equina',x:24,y:690,w:125000,pl:1},
  {t:'Intervertebral disc',s:'Annulus fibrosus around the nucleus pulposus',x:12,y:699.5,w:44000,pl:1},
  {t:'Superior mesenteric artery',s:'The left renal vein and the duodenum cross the midline between it and the aorta',x:-30,y:652,w:72000,pl:1},
@@ -820,7 +848,7 @@ const STOPS=[
  {t:'Nipple',s:'Pigmented, keratinised squamous epithelium over dense stroma with bundles of smooth muscle; the lactiferous ducts rise through it to open at the tip, each widened beneath into a sinus',x:-130,y:429,w:17000,pl:1,sex:0},
  {t:'Lactiferous duct',s:'Near its opening the duct is lined by squamous epithelium and plugged with keratin; deeper, by two layers of cuboidal cells',x:-133.6,y:427.4,w:2400,pl:1,sex:0},
  {t:'Areolar gland',s:'A gland of Montgomery: sebaceous lobes round a duct that opens on a small rise of the areola. No terminal hair here',x:-122.1,y:423.1,w:3000,pl:1,sex:0},
- {t:'Penis and scrotum',s:'The vas ascends from the epididymal tail and leaves this section in the spermatic cord',x:-76,y:948,w:112000,pl:1,sex:1},
+ {t:'Penis and scrotum',s:'Follow the urethra to its opening at the glans. The vas ascends from the epididymal tail and leaves this section in the spermatic cord.',x:-68,y:948,w:138000,pl:1,sex:1},
  {t:'Erectile tissue',s:'Vascular sinuses between trabeculae',x:-101.9,y:950,w:1500,pl:1,sex:1},
  {t:'Male bladder neck',s:'Smooth muscle surrounds the internal urethral opening just above the prostate',x:-37.45,y:881,w:29000,pl:1,sex:1},
  {t:'Male urethra',s:'Through the prostate, the sphincter and the bulb of the penis',x:-46,y:902,w:62000,pl:1,sex:1},
@@ -901,20 +929,22 @@ function go(i,done,auto){
 }
 function setPlay(on){playing=on;clearTimeout(playT);if(!on)hideTitle();$('play').setAttribute('aria-pressed',on?'true':'false');if(on)step()}
 function step(){if(!playing)return;go(cur+1,()=>{if(playing)playT=setTimeout(step,5200)},true)}
-function togglePanel(){document.body.classList.toggle('bare');dirty=true}
+function togglePanel(){document.body.classList.toggle('bare');if(view.fit)fitNow();dirty=true}
+function previous(){setPlay(false);go(cur<0?-1:cur-1)}
 $('play').addEventListener('click',()=>{$('play').blur();if(small())document.body.classList.add('bare');setPlay(!playing)});
 $('hide').addEventListener('click',togglePanel);$('close').addEventListener('click',togglePanel);
-$('prev').addEventListener('click',()=>{$('prev').blur();setPlay(false);go(cur-1)});
+$('prev').addEventListener('click',()=>{$('prev').blur();previous()});
 $('next').addEventListener('click',()=>{$('next').blur();setPlay(false);go(cur+1)});
-document.querySelectorAll('#sexsw button').forEach(b=>b.addEventListener('click',()=>{b.blur();stopFlight();setMode(+b.dataset.sex,plane)}));
-document.querySelectorAll('#plsw button').forEach(b=>b.addEventListener('click',()=>{b.blur();stopFlight();setMode(sex,+b.dataset.pl)}));
+document.querySelectorAll('#sexsw button').forEach(b=>b.addEventListener('click',e=>{if(e.detail)b.blur();stopFlight();setMode(+b.dataset.sex,plane)}));
+document.querySelectorAll('#plsw button').forEach(b=>b.addEventListener('click',e=>{if(e.detail)b.blur();stopFlight();setMode(sex,+b.dataset.pl)}));
 addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
+  if(k===' '&&e.target instanceof HTMLButtonElement)return;
   if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();setPlay(false);go(cur+1)}
-  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();setPlay(false);go(cur-1)}
+  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();previous()}
   else if(k==='0'||k==='Home'){stopFlight();home()}
-  else if(k==='+'||k==='='){stopFlight();flyTo(view.x,view.y,view.s/2)}
-  else if(k==='-'||k==='_'){stopFlight();flyTo(view.x,view.y,Math.min(view.s*2,fitS()))}
+  else if(k==='+'||k==='=')objective('+')
+  else if(k==='-'||k==='_')objective('-')
   else if(k==='p'||k==='P')setPlay(!playing)
   else if(k==='s'||k==='S'){if(plane<2){stopFlight();setMode(1-sex,plane)}}
   else if(k==='v'||k==='V'){stopFlight();setMode(sex,(plane+1)%3)}
@@ -947,7 +977,7 @@ mc.addEventListener('pointerdown',e=>{if(!mini)return;const r=mc.getBoundingClie
   flyTo(mini.x0+(e.clientX-r.left)/r.width*mc.width*mini.px,mini.y0+(e.clientY-r.top)/r.height*mc.height*mini.px,view.s)});
 
 // ---------- start ----------
-addEventListener('resize',()=>{resize();buildMini()});resize();{const h=homeView();view.x=h[0];view.y=h[1];view.s=h[2]}total();
+addEventListener('resize',()=>{resize();buildMini()});resize();total();
 startWorkers();
 // the three coarsest levels stay pinned so there is always something to show while finer tiles compute
 setPins();wanted=pins.slice();pump();requestAnimationFrame(loop);

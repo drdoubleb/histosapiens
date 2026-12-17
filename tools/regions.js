@@ -296,4 +296,9 @@ module.exports=[
     px:[0.1,0.27,0.5,0.99,1,1.5,2.5,2.51,3.99,4,4.99,5,16],
     points:[...both(0,[[170.8852,1060.2288,'thigh'],[-5.9592,0.0562,'scalp'],[328.3244,857.019,'palm'],[94.8439,1752.5794,'heel']]),
       ...both(1,[[-85.8774,110.571,'eyelid'],[-109.1731,134.8483,'nose']]),[1,0,-129.2635,437.982,'areola']]},
+  {name:'urethra',about:'prostatic apex to bulb, penile urethra, navicular fossa and meatus',tiles:1,
+    px:[0.25,1,1.5,2,4,4.99,5,5.01,7,8,16,19.99,20,20.01,24,32,64,251],
+    points:[[1,1,-48.675,905.805,'urothelium to columnar'],[1,1,-62.26,910,'bulb'],
+      [1,1,-70.28,912.47,'bulb to shaft'],[1,1,-93.02,975,'columnar to squamous'],
+      [1,1,-95.45,998.2,'anterior lip'],[1,1,-93.8,997.92,'posterior lip']]},
 ];

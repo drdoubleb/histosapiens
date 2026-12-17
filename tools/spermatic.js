@@ -85,7 +85,8 @@ function checkWall(E){
       const s=sarc(rect,l,y);
       if(last!==undefined)assert(s-last>0.004&&s-last<0.022,[l,y,depth,s-last].join(' '));
       last=s}}
-  const layers=['Serosa','Muscularis propria','Submucosa','Muscularis mucosae','Lamina propria','Crypt of Lieberkühn','Lumen'];
+  // Beside the seminal vesicle the rectum lies below the rectovesical reflection.
+  const layers=['Adventitia','Muscularis propria','Submucosa','Muscularis mucosae','Lamina propria','Crypt of Lieberkühn','Lumen'];
   for(const y of [876.39,877.68,879,880.02,881]){
     let n=0;
     for(let x=-17600;x<=-7500;x+=4){

@@ -156,10 +156,10 @@ function buildCoronal(){
   // Valves, as in diastole: the cusps of the aortic and pulmonary valves meet across the root of each artery, and the leaflets of the mitral and
   // tricuspid valves hang open into the ventricles.
   const leaf=(n,pts,R)=>NEW(add(n,ST(pts,R,1.5),0,(x,y,px)=>{gLab='Valve leaflet';fibro(x,y,px,0.8,631)}));
-  leaf('Aortic valve',[[31.6,435.3],[27.7,437.8],[21.1,437.8]],[0.4,0.32,0.3]);leaf('Aortic valve',[[19.4,448.5],[21.6,444.4],[21.1,437.8]],[0.4,0.32,0.3]);
+  leaf('Aortic valve',[[31.6,435.3],[27.7,437.8],[21.1,437.8]],[0.4,0.32,0.3]);leaf('Aortic valve',[[18.97,449.15],[21.6,444.4],[21.1,437.8]],[0.4,0.32,0.3]);
   leaf('Pulmonary valve',[[4.9,458],[0.8,455.1],[-2,448.8]],[0.4,0.32,0.3]);leaf('Pulmonary valve',[[-13.3,450.8],[-8.3,451.5],[-2,448.8]],[0.4,0.32,0.3]);
-  leaf('Tricuspid valve',[[-12.9,447],[-13.5,455],[-15.5,462]],[0.45,0.35,0.25]);leaf('Tricuspid valve',[[-24.5,446],[-21.5,454.5],[-19,462]],[0.45,0.35,0.25]);
-  leaf('Mitral valve',[[38.6,441],[40,451],[43,459]],[0.45,0.35,0.25]);leaf('Mitral valve',[[49.4,441],[49.5,449],[48,455]],[0.45,0.35,0.25]);
+  leaf('Tricuspid valve',[[-12.9,445.35],[-13.5,455],[-15.5,462]],[0.45,0.35,0.25]);leaf('Tricuspid valve',[[-24.88,446],[-21.5,454.5],[-19,462]],[0.45,0.35,0.25]);
+  leaf('Mitral valve',[[37.96,441],[40,451],[43,459]],[0.45,0.35,0.25]);leaf('Mitral valve',[[49.4,441],[49.5,449],[48,455]],[0.45,0.35,0.25]);
   const pt=V('Pulmonary trunk',[[-8,464],[-1,446],[7,426],[14,408],[18,396],[27,386],[39,382],[51,380],[62,383]],[9,10.5,10.5,10,8.5,6.5,5.5,5,4.5],1000,true,
     {nameAt:(X,Y)=>X>23&&Y<395?'Left pulmonary artery':'Pulmonary trunk'});
   const aoT=add('Aorta',ST([[32,448],[19,436],[8,414],[3,382],[9,356],[22,349],[32,360],[33,378]],[8.5,9.5,11,11.5,11.5,11.5,11.5,11],4,true),1.8,vessel,{w:1800,art:true});
@@ -306,6 +306,8 @@ function buildCoronal(){
   S.stomach=SP([[54,573],[82,569],[105,582],[113,610],[105,642],[85,662],[56,672.7],[31,673],[27,662],[41,654],[57,647],[69,632],[73,612],[65,596],[51,589],[45.7,577.3],[36.7,565.05],[27.7,552.8],[28.4,550],[31.3,550.2],[40.3,562.45],[49.3,574.7]],6,true);
   duo.join=[S.stomach];   // the pylorus opens into the duodenum
   tubeOrg('Stomach',S.stomach,'gi',{join:[duo.sh],muc:mucStomach,tm:1000,tsm:900,tmp:2600,tad:300,fA:2200,fP:9000,cut:40,mH:0.21,mE:0.54,
+    // The abdominal oesophagus has peritoneum on the patient's left. Its right side faces the lesser omentum.
+    seroAt:(X,Y,muc)=>muc===mucStomach||(X-47.5)*0.806>(Y-576)*0.592,
     alt:(X,Y)=>sstep(1,3,(X-47.5)*-0.592+(Y-576)*-0.806),altMuc:mucEso,altName:'Esophagus'});
   const loops=[[-36,772,10,9,0],[-6,766,11,9,0.5],[24,774,10,10,0],                    // (placed to leave the ureters a clear run down to the bladder)
     [-66,864,9.5,9,0],[-72,800,15,9,-0.25],[-30,802,10.5,9.5,0],[30,804,11,9,0.3],[60,826,10,9.5,0],[92,836,10,9,0],
@@ -362,7 +364,7 @@ function buildCoronal(){
   // and in, and its neck turns towards the porta hepatis. Only its free surface has a serosa; where it lies in the liver its outer coat is adventitia.
   S.liver=SP([[-134,574],[-100,561],[-52,552],[-6,553],[14,560],[24,571],[18,587],[5,606],[-30,629],[-70,661],[-105,691],[-128,701],[-137,672],[-139,622]],2);
   const gb=tubeOrg('Gallbladder',mkShape(strokeP([[-81,674],[-74.5,660],[-67,648],[-60,640],[-53.5,634.5]],[10.5,10,8,5,2.6],0,true),3,0,true),'gi',
-    {muc:mucGB,lum:bileLum,tm:230,tsm:0,tmp:450,tad:350,vil:820,cov:mfCovG,cut:25,mH:0.135,mE:0.322,mB:[0.109,0.305],lace:'Muscularis propria',bed:S.liver});   // (mB: the band under the folds is mostly lamina propria, paler than the folds; measured)
+    {muc:mucGB,lum:bileLum,tm:230,tsm:0,tmp:450,tad:350,vil:820,cov:mfCovG,cut:25,mH:0.135,mE:0.322,mB:[0.109,0.305],lace:'Muscularis propria',seroAt:(X,Y)=>sdf(S.liver,X,Y)>=0});   // (mB: the band under the folds is mostly lamina propria, paler than the folds; measured)
   // The right and left hepatic ducts leave the liver at the porta hepatis and join as the common hepatic duct. The cystic duct, from the neck of
   // the gallbladder, joins it to make the common bile duct, which runs down behind the first part of the duodenum and through the head of the
   // pancreas. There the pancreatic duct, which runs the length of the gland, comes to it, and the two pass together obliquely through the wall of

@@ -46,13 +46,15 @@ function graaf(x,y,px,r,dx,dy){ // antral follicle, 2.5 mm
 function luteum(x,y,px,r){
   if(r<650*(1+0.25*vnoise(x/400,y/400,384))){gLab='Central coagulum';fibro(x,y,px,0.3,385);oR+=0.12;return}
   gLab='Granulosa lutein cells';
-  if(px>40){oE+=0.52;oH+=0.2;return}
+  // Match the pale cytoplasm and sparse nuclei at 1 µm, including the
+  // contribution of the vascular septa once they can no longer be seen.
+  if(px>40){oE+=0.52;oH+=0.09;return}
   const sep=abs(vnoise(x/420,y/420,386)-0.5);
   if(sep<0.02){gLab='Vascular septum';fibro(x,y,px,0.5,387);if(px<6)oR+=rbcM(x,y,px,388,0.25);return}
   voroB(x,y,24,0.85,389);const w=det(px,3,12);
   if(vB<0.9&&px<5&&vnoise(x/30,y/30,390)>0.6){gLab='Capillary';oE+=0.2;oR+=rbcM(x,y,px,393,0.8)*1.2;return}
-  oE+=(0.56-0.12*line(vB,0.35,px)*w)*(1+0.22*(vnoise(x/2.2,y/2.2,394)-0.5)*det(px,0.6,3));
-  oH+=0.05+mix(0.16,nucl(vDx,vDy,3.6,3.5,1,0,px,1.45,0.8),w);
+  oE+=(0.52+0.04*w-0.12*line(vB,0.35,px)*w)*(1+0.22*(vnoise(x/2.2,y/2.2,394)-0.5)*det(px,0.6,3));
+  oH+=0.05+mix(0.04,nucl(vDx,vDy,3.6,3.5,1,0,px,1.45,0.8),w);
 }
 const OVV=[0.013,-0.012,0.03];   // what the medulla's vessels add to its colour from far off (haematoxylin, eosin, red: measured)
 function ovary(x,y,px,d,o){
