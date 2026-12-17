@@ -61,6 +61,8 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `urinary.js` | Traces both ureters from the renal pelves to the bladder and both bladder necks into the urethra. Checks the ureteric muscle layers, smooth trigone, lining around each opening, continuity of the wall above the prostate and tour stops. |
 | `gastric.js` | Measures relative pit depth in each region. Checks nuclear clearance across the body glands, low-power tiles on a fresh worker, both curvatures, the sagittal cardia and continuity across a cardiac fold. |
 | `gastric-vessels.js` | Traces the left gastric vessels to the coeliac trunk and portal vein, including the hidden confluence. Checks the open arterial lumen and wall at the gastric and splenic origins. |
+| `sulci.js` | Checks fold markers against the tissue, both banks of the insular, cingulate and calcarine sulci, the visual stripe, the callosal margin and medial temporal continuity. |
+| `hippocampus.js` | Follows the ventricular lining into the alveus and fimbria, checks the open sulcus, and traces the CA and dentate layers on both sides. |
 | `cortical.js` | Checks cortical neuron profiles, the orientation and nuclear contrast of a motor Betz cell, and appearance after a change of plane. |
 | `splenic.js` | Traces the splenic artery and vein to four hilar branches. Checks the sleeves of connective tissue and the portal confluence behind the pancreas. |
 | `hepatic.js` | Follows both hepatic ducts to their interlobular branches, checks both sides of the walls against the full outlines and verifies the lining, portal vessels and lobule tour. |

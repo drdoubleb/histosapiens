@@ -25,7 +25,11 @@ const [,details]=require('../src/viewer/landmarks.json');
               const x=samples[i],y=samples[i+1];
               // A tube reports its surrounding wall even within the lumen.
               // Other clear points can identify a named cavity or a pale profile.
-              if(Math.abs(cx-2300)<1&&Math.abs(cy-238300)<1){
+              if(plane===1&&Math.hypot(cx-7500,cy-19000)<0.01){
+                // Only the centre is CSF. The cingulate pin also expects
+                // a groove, but this sample deliberately falls on cortex.
+                data.samples.push(x===cx&&y===cy?['Cerebrum','Subarachnoid space',true]:['Cerebrum','Layer IV · internal granular',false]);
+              }else if(Math.abs(cx-2300)<1&&Math.abs(cy-238300)<1){
                 data.samples.push(x<cx?['Vocal fold','Lumen',true]:
                   y<cy?['Larynx','Vocalis muscle',true]:['Vocal fold','Vocal ligament',false]);
               }else if(px>100){
@@ -142,6 +146,14 @@ const [,details]=require('../src/viewer/landmarks.json');
     assert.equal(await toggle.getAttribute('aria-pressed'),'true');
     const organs=await geometry();
     assert.ok(organs.length>1&&organs.every(s=>/^(Brain|Lung|Liver|Kidney|Colon)$/.test(s)),organs.join(', '));
+    await search.fill('Central sulcus');await press('Enter');await settled();
+    await labels.filter({hasText:'Central sulcus'}).first().waitFor();
+    assert.equal(await labels.filter({hasText:/Cingulate sulcus|Marginal sulcus/}).count(),0);
+    assert.ok(await pg.evaluate(()=>{
+      const pin=document.querySelector('#annotations circle').getBoundingClientRect();
+      return document.querySelector('#annotations text').textContent==='Central sulcus'&&
+        Math.hypot(pin.left+pin.width/2-innerWidth/2,pin.top+pin.height/2-innerHeight/2)<0.1
+    }),'the named fold takes the centre pin after search');
     await search.fill('Vocal fold');await press('Enter');await destination('Vocal fold');
     await labels.filter({hasText:'Vocal ligament'}).first().waitFor();
     assert.deepEqual(await geometry(),['Vocal ligament'],'no tissue callout over an empty airway');

@@ -253,12 +253,42 @@ function buildSagittal(){
   NEW(add('Tentorium cerebelli',ST([[34,110.7],[46,111.4],[58,112.5],[68,114.6],[76.5,118.6]],[0.35,0.45,0.9,1.3,1.7],1.5),0,(x,y,px,d)=>{
     if(d<-0.42){gOrg='Straight sinus';if(d>-0.45){gLab='Endothelium';oE+=0.5;oH+=0.3;return}blood(x,y,px);return}
     gLab='Dura mater';fibro(x,y,px,0.85,584)}));
-  const cer=SP([[0,13],[-36,21],[-63,46],[-76,76],[-71,92],[-48,97],[-24,102],[-14,104],[-6,102],[4,104],[12,106],[22,112],[46,109],[68,113],[77,90],[70,48],[44,21]],20,true,0.7);
-  // Named sulci of the medial surface: callosal, cingulate with its marginal branch, parieto-occipital and calcarine. The cortex along the calcarine sulcus is
-  // visual cortex, with the stripe of Gennari.
-  const scl=[ST([[-41.5,68],[-40,54],[-21,43.5],[4,40.5],[25,44.5],[38,54]],0.35,4),ST([[-48,72],[-49,50],[-33,35.5],[-6,30],[20,33],[36,40],[41,24]],0.4,4),
-    ST([[58,27],[52,45],[44,62]],0.45,4),ST([[42,63],[55,70],[78,82]],0.45,4)];
-
+  const cer=crSpline([[0,13],[-36,21],[-63,46],[-76,76],[-71,92],[-48,97],[-24,102],[-14,104],[-6,102],[4,104],[12,106],[22,112],[46,109],[68,113],[77,90],[70,48],[44,21]],true,1.2);
+  // Medial surface. The callosal sulcus hugs the upper margin of the
+  // corpus callosum from the rostrum round the genu to the splenium.
+  const scl=[
+    sulcus([[-29,76],[-35,73.2],[-39.8,69.6],[-41.9,64.2],[-41.4,58.4],[-38.5,52.8],[-32.7,48.2],[-27.7,46],
+        [-22.3,44.3],[-15.3,42.8],[-5.5,41.4],[4.1,41],[12.2,41.5],[19.9,42.9],[27.2,45.4],[32.5,49.4],[37.3,54.3],[39,58.3],[37.3,61.6],[34.2,63]],0.72),
+    // Cingulate sulcus and ascending marginal branch, just behind the
+    // paracentral lobule. Its anterior edge is the short paracentral sulcus.
+    sulcus([[-34,84],[-43,80],[-50,71],[-51,62],[-47,50],[-38,41],[-26,35.5],[-17,32],[-8,32],[0,29.5],[10,31],[17,30],[19,24],[17,19],[20,10]],radS([0.31,0.56,0.42,0.56,0.4,1.1])),
+    // The parieto-occipital and calcarine sulci meet behind and below
+    // the splenium. The cuneus lies above their fork, the lingual gyrus below.
+    sulcus([[56,27],[53,40.5],[49,47.5],[50.5,55],[46,65.5]],radS([1.18,0.62,0.46,0.65])),
+    sulcus([[30,70.5],[38,67.5],[46,65.5],[55,70],[63,74],[71,73.5],[80,77]],radS([0.31,0.54,0.45,0.45,0.48,1])),
+    sulcus([[-8,32],[-11,26],[-9.5,21]],radS([0.53,0.31])),
+    sulcus([[5,10],[4,16],[7.5,19],[8,22]],radS([1.1,0.6,0.32])),   // medial end of the central sulcus
+    // Medial frontal and orbital folds, including a segment of paracingulate sulcus.
+    sulcus([[-61,65],[-58,53],[-54.5,47.5],[-47,42]],radS([0.25,0.48,0.33])),
+    sulcus([[-21,10],[-17.5,19],[-18.5,25]],radS([1.05,0.57,0.24])),
+    sulcus([[-33,16],[-32,25],[-26,28.2]],radS([1.22,0.55,0.35])),
+    sulcus([[-51,24],[-45,33],[-39,32],[-36,33]],radS([1,0.54,0.24])),
+    sulcus([[-66,41],[-59,44],[-54.5,47.5]],radS([0.94,0.42,0.31])),
+    sulcus([[-75,55],[-68,61],[-69,68],[-65,72],[-54,79.5]],radS([1.2,0.36,0.57,0.25])),
+    sulcus([[-79,76],[-70,78],[-65,85]],radS([0.95,0.52,0.34])),
+    sulcus([[-57,100],[-55,90],[-48,85],[-43,85]],radS([1.05,0.52,0.41,0.24])),
+    sulcus([[-42,100],[-37,93],[-29,91],[-25,85]],radS([1,0.39,0.52,0.23])),
+    // Subparietal sulcus below the precuneus, with its ascending branches.
+    sulcus([[17,30],[22,34],[29,34],[33,40],[40,44],[42,48.5]],radS([0.29,0.45,0.27])),
+    sulcus([[29,34],[30,29.5],[28.5,23.5]],radS([0.43,0.29])),
+    sulcus([[41,16],[39,27],[42,31.5],[40,36]],radS([1.16,0.62,0.3])),
+    // Occipital and basal folds.
+    sulcus([[69,42],[62,47],[60,54],[56,58]],radS([0.86,0.52,0.32])),
+    sulcus([[79,65],[70,62],[67.8,59],[62,58]],radS([1,0.54,0.28])),
+    sulcus([[32,83],[41,86],[51,84],[58,87],[66,85],[69,81]],radS([0.32,0.54,0.36,0.51,0.26])),
+    sulcus([[70,115],[65,102],[56,101],[47,96],[42,96.5]],radS([1.23,0.43,0.56,0.28])),
+    sulcus([[47,115],[43,107],[35,106],[33,99]],radS([1.17,0.52,0.29])),
+    sulcus([[73,105],[72,97],[67,94]],radS([1,0.5,0.28]))];
   // ---- eye and orbit (projected from the orbit onto the midline) ----
   {const cx=-73,cy=118,R=12,p=[];for(let i=0;i<200;i++){const th=i/200*TAU-PI,at=abs(th),r=R+(at<0.72?1.3*Math.pow(cos(at/0.72*PI/2),2):0);p.push(cx-r*cos(th),cy+r*sin(th))}
     add('Eye',mkShape(p,3,0.12),0,eye,{cx,cy,R});}
@@ -278,7 +308,7 @@ function buildSagittal(){
   // The chiasm covers its posterior end and the globe covers the front.
   const opAxis=[[-63,118],[-61,118],[-58,118],[-55,117.83],[-50,117],[-41,114.5],[-35,111.4],[-28,106.5],[-23.5,104],[-18,101.8]];
   const opO=add('Optic nerve',ST(opAxis,2.4,1.5),0,opticNerve,{cv:mkCurve(crSpline([[-66,118],...opAxis,[-14,100.6]],false,0.35),3.5,0.18)});
-  add('Cerebrum',cer,0,cerebrum,{sP:cer.L/Math.round(cer.L/13),cl:scl,calc:scl[3]});
+  add('Cerebrum',mkShape(cer,6,0.7),0,cerebrum,{pia:foldedPia(cer,scl),calc:scl[3]});
   add('Superior rectus muscle',ST([[-66,105.8],[-50,108.5],[-42,112]],1.4,1),0,hmus);
   const irO=add('Inferior rectus muscle',ST([[-66,130],[-52,125],[-42,117]],1.4,1),0,hmus);
   const orO=add('Orbit',SP([[-88,105],[-62,104],[-42,110],[-40,118],[-52,127],[-70,130.5],[-87,129.5],[-90,117]],2),0,(x,y,px)=>{fatLob(x,y,px)});

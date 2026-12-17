@@ -967,7 +967,7 @@ let cxNo=0;  // set by a caller to leave out the neuron of this lattice cell
 let ncX=0;
 let ncY=0;
 const CXN=['','Layer I · molecular','Layer II · external granular','Layer III · external pyramidal','Layer IV · internal granular','Layer V · internal pyramidal','Layer VI · multiform'];
-function cxReg(o,X,Y){const ax=abs(X);cxM=o.fiss?sstep(38,31,Y)*sstep(3,8,ax)*sstep(36,28,ax):0;cxV=o.calc?sstep(4.4,2.4,sdf(o.calc,X,Y)):0}
+function cxReg(o,X,Y){const ax=abs(X);cxM=o.motor?sstep(38,31,Y)*sstep(3,8,ax)*sstep(36,28,ax):0;cxV=o.calc?sstep(4.4,2.4,sdf(o.calc,X,Y)):0}
 // Is this point within reach of the neuron that its cell of the grey-matter lattice may hold? If so (ncX,ncY) is that neuron's centre. A boundary inside
 // grey matter is then decided at the centre for every pixel of the neuron, which keeps the neuron whole on one side of it.
 function nearCell(x,y,occ=0.62){voro(x,y,46,0.9,113);if(h2(vI,vJ,114)<occ&&vF<13){ncX=x-vDx;ncY=y-vDy;return true}return false}
@@ -1090,22 +1090,28 @@ function cortexG(x,y,px,dp){ // dp = um below the pia
 const CSE=0.071;   // the subarachnoid space from far off: the eosin that passes the light its wisps and the clear fluid between them do (measured)
 function csf(x,y,px){gLab='Subarachnoid space';
   if(px<60){const n=vnoise(x/90,y/90,144);oE+=mix(CSE,0.3*sstep(0.62,0.7,n),det(px,10,60))}else oE+=CSE}
-function smn(a,b){const m=a<b?a:b,k=mn(2.4,1.2*m);if(k<=0)return m;const h=mx(k-abs(a-b),0)/k;return m-h*h*k*0.25}   // a minimum that rounds the crease where its two arguments are equal
-function cerDepth(X,Y,o){ // mm below the nearest pia of the cerebrum (outer surface, fissure or sulcus); -1 in the cerebrospinal fluid
-  let dep=-sdf(o.sh,X,Y);
-  if(dep<0.45)return -1;
-  dep-=0.45;let dc=dep;
-  if(o.fiss&&Y<56){const f=abs(X)-0.5;if(f<0)return -1;dc=smn(dc,f)}
-  if(o.cl)for(let k=0;k<o.cl.length;k++){const c=o.cl[k];if(X<c.bx0-3||X>c.bx1+3||Y<c.by0-3||Y>c.by1+3)continue;   // named fissures, lined by cortex like any sulcus
-    const f=sdf(c,X,Y);if(f<0)return -1;dc=smn(dc,f)}
-  if(dep<o.sh.band-3.5){
-    const s=sarc(o.sh,X,Y),P=o.sP,k=floor(s/P),sj=(k+0.5)*P+(h2(k,0,111)-0.5)*P*0.45,dpS=6.5+9*h2(k,1,112),ds=abs(s-sj)*(1-dep/78);
-    const q=dep<dpS?ds-(0.16+0.75*(1-dep/dpS)*(1-dep/dpS)):hyp(ds,dep-dpS)-0.16;
-    if(q<0)return -1;
-    dc=smn(dc,q);
-  }else if(dc>3)dc=9;
-  return dc;
+// Merge the sulci with the outer surface once at plane set-up. A rounded
+// lip at each opening lets the pia, all six layers and the white core of a
+// gyrus turn together. Store only one depth grid for the folded surface.
+// Distances are negative in tissue, as for any other organ. The separate
+// outer outline still includes the CSF. The calcarine groove is also kept
+// by the sagittal section so that the visual stripe follows its banks.
+function sulcus(pts,R){return mkShape(strokeP(pts,R,0.55),6,0.16)}
+function foldedPia(outline,grooves){
+  const p=mkShape(outline,6,0.16),h=p.h;
+  for(let i=0;i<p.d.length;i++)p.d[i]+=0.45;
+  for(const c of grooves){
+    const x0=mx(0,floor((c.bx0-6-p.x0)/h)),x1=mn(p.nx-1,Math.ceil((c.bx1+6-p.x0)/h)),
+      y0=mx(0,floor((c.by0-6-p.y0)/h)),y1=mn(p.ny-1,Math.ceil((c.by1+6-p.y0)/h));
+    // Round the lips more than the deep junctions to preserve narrow cores.
+    for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){
+      const k=j*p.nx+i,a=p.d[k],b=-sdf(c,p.x0+i*h,p.y0+j*h),r=mx(1.35,mn(3.6,3.25+0.4*(a+b))),t=mx(0,r-abs(a-b));
+      p.d[k]=mx(a,b)+t*t/(4*r)
+    }
+  }
+  return p
 }
+function cerDepth(X,Y,o){return -sdf(o.pia,X,Y)}
 function cerebrum(x,y,px,d,o){
   const X=x/1000,Y=y/1000,dc=cerDepth(X,Y,o);
   if(dc<0){csf(x,y,px);return}
@@ -1254,37 +1260,61 @@ function deepGrey(x,y,px,d,o){
   if(fr>0){oE=e0+mix(oE-e0,WME,fr);oH=h0+mix(oH-h0,WMH,fr);if(fr>0.5)gLab='White matter'}
 }
 // Hippocampus, cut across: the pyramidal layer of Ammon's horn curls from the subiculum round the ventricular side and in to end (CA4) inside the dentate
-// gyrus, whose band of granule cells clasps that end. o.ca and o.dg are the two curves; o.sg is +1 or -1 (which side).
-function curveBand(c,X,Y){ // distance (um) from a curve, for points that lie beside it. Past either end the curve's two sides meet along a line where the
-  if(!curveAt(c,X,Y)||cvS<=0.04||cvS>=c.L-0.04)return 9e3;   // signed offset reads zero; a second reading a step away tells that line from the curve itself.
-  const n=abs(cvN),s=cvS;if(n<0.4){curveAt(c,X+0.07,Y+0.05);if(abs(abs(cvN)-n)>0.095){cvS=s;return 9e3}}
-  cvS=s;return n*1000;
+// gyrus, whose band of granule cells clasps that end. o.ca and o.dg are the two curves, shared by the two sides.
+function curveBand(c,X,Y){
+  if(!curveAt(c,X,Y)||cvN>=c.band){cvS=0;return 9e3}
+  return cvN*1000
 }
-// Half-width (um) of the pyramidal layer along Ammon's horn, and how closely its neurons are packed: CA1 broad, CA2 narrow and dense, CA3, then the loose
-// end, CA4. Each eases into the next, and the layer tapers away at both ends.
-function hipW(s){return (300-130*sstep(0.38,0.46,s)+80*sstep(0.5,0.6,s)+80*sstep(0.76,0.86,s))*sstep(0,0.08,s)*sstep(1,0.96,s)}
-function hipOcc(s){return 0.82+0.14*sstep(0.38,0.46,s)-0.1*sstep(0.5,0.6,s)-0.36*sstep(0.76,0.86,s)}
+// Both curves wind in the same direction. The inner side faces the
+// radiatum in Ammon's horn and the hilus in the dentate gyrus.
+// Called only within the distance grid, clear of the layer itself.
+function hipInner(c,X,Y){return c.inner[Math.round((Y-c.y0)/c.h)*c.nx+Math.round((X-c.x0)/c.h)]}
+// Broad subicular transition, CA1, narrow compact CA2, CA3 and the looser
+// pyramidal cells at the hilar end (CA4). Measure along the curved sheet.
+function hipW(s){return (455-150*sstep(0.1,0.23,s)-135*sstep(0.55,0.61,s)+80*sstep(0.64,0.71,s)+60*sstep(0.83,0.9,s))*sstep(0,0.05,s)*sstep(1,0.97,s)}
+function hipOcc(s){return sstep(0,0.21,s)*sstep(1,0.85,s)*(0.82+0.14*sstep(0.55,0.61,s)-0.1*sstep(0.64,0.71,s)-0.36*sstep(0.83,0.9,s))}
 const HDH=0.70,HDY=0.085;   // the granule cell band of the dentate gyrus once its nuclei cannot be told apart (measured)
 function hippocampus(x,y,px,d,o){
-  const X=x/1000,Y=y/1000,dep=-d*1000,u=o.sg*(X-o.cx);
-  const nA=curveBand(o.ca,X,Y),sA=cvS/o.ca.L,nD=curveBand(o.dg,X,Y),LD=o.dg.L,wA=hipW(sA),wD=85*sstep(0,0.45,cvS)*sstep(LD,LD-0.45,cvS);   // the granule layer narrows to a point at each end
-  const al=c01((320*sstep(-4.6,-2.6,u)-dep)/mx(px,1)+0.5);   // the alveus: white matter on every side but the medial one, where it thins away
+  const X=abs(x)/1000,Y=y/1000;
+  // Let the lining of the hippocampal sulcus meet that of the ambient
+  // cistern. Its mouth is open through the medial edge on either side.
+  if(X<26){const f=sdf(o.cleft,X,Y);
+    if(X<23.7){const m=-sdf(S.cortex.pia,x/1000,Y);if(m<0.012&&m<f)return false}
+    if(f<0){csf(x,y,px);gLab='Hippocampal sulcus';return}
+    if(f<0.012){gLab='Pia mater';oE+=0.5;oH+=0.25;return}}
+  // The alveus lies immediately beneath the ventricular lining and
+  // thickens towards the fimbria. It does not enclose the subiculum.
+  const al=c01(((0.32-0.14*sstep(26,33,X))*sstep(23.8,25,X)*sstep(101.87,100.95,Y)-sdf(o.horn,X,Y))*1000/mx(px,1)+0.5);
   if(al>=1){whiteM(x,y,px);gLab='Alveus';return}
-  if(px>40){const cD=line(nD,wD,px),cA=line(nA,wA,px),e0=oE,h0=oH;oE+=GME+0.06*cA;oH+=GMH+0.9*HDH*cD+0.17*cA;oY+=0.9*HDY*cD*(1-al);gLab=nD<wD?'Dentate gyrus':nA<wA?'Pyramidal layer':'Hippocampus';
+  const nA=curveBand(o.ca,X,Y),sA=cvS/o.ca.L,nD=curveBand(o.dg,X,Y),LD=o.dg.L,sD=cvS,wA=hipW(sA),wD=85*sstep(0,0.45,cvS)*sstep(LD,LD-0.45,cvS);   // the granule layer narrows to a point at each end
+  const sub=X<24.5&&Y>101.6;
+  if(px>40){const cD=line(nD,wD,px),cA=0.42*hipOcc(sA)*line(nA,wA*0.9,px),e0=oE,h0=oH;oE+=GME+0.22*cA;oH+=GMH+0.9*HDH*cD+0.59*cA;oY+=0.9*HDY*cD*(1-al);gLab=sub?'Subiculum':nD<wD?'Dentate gyrus':nA<wA?'Pyramidal layer':'Hippocampus';
     if(al>0){oE=e0+mix(oE-e0,WME,al);oH=h0+mix(oH-h0,WMH,al);if(al>0.5)gLab='Alveus'}return}
   if(al>0.5){whiteM(x,y,px);gLab='Alveus';return}
   // Granule cells of the dentate gyrus. Each nucleus is kept or dropped whole, by where its own centre lies, so the band has a cell-by-cell edge.
   {const wq=det(px,1.7,6.7),hM=HDH*sstep(wD+3,wD*0.8,nD);let hN=0;
-    if(wq>0&&nD<wD+9){voro(x,y,6.9,0.9,471);const hh=h2(vI,vJ,474),dx=vDx,dy=vDy,nC=curveBand(o.dg,(x-dx)/1000,(y-dy)/1000),wC=85*sstep(0,0.45,cvS)*sstep(LD,LD-0.45,cvS);
+    if(wq>0&&nD<wD+9){voro(x,y,6.9,0.9,471);const hh=h2(vI,vJ,474),dx=vDx,dy=vDy,nC=curveBand(o.dg,abs(x-dx)/1000,(y-dy)/1000),wC=85*sstep(0,0.45,cvS)*sstep(LD,LD-0.45,cvS);
       if(nC<wC*(0.84+0.3*hh)&&h2(vI,vJ,475)<0.95)hN=nucl(dx,dy,2.8,2.6,1,0,px,2.6,0.25)}
     const hg=mix(hM,hN,wq);if(hg>0.02||nD<wD*0.8){gLab='Dentate gyrus · granule cell layer';oE+=0.33;oH+=hg;oY+=HDY/HDH*hM*(1-wq);return}}
   // Pyramidal neurons, likewise whole, thinning out towards the edges of their layer; the layer has no tint of its own.
   const P=nA<wA?sstep(wA,wA*0.8,nA):0,cov=0.42*hipOcc(sA)*P,w=det(px,3,14);
-  if(w>0&&nA<wA+14){voro(x,y,22,0.85,472);const h=h2(vI,vJ,473),dx=vDx,dy=vDy,r=vF,nC=curveBand(o.ca,(x-dx)/1000,(y-dy)/1000),sC=cvS/o.ca.L,wC=hipW(sC);
-    if(nC<wC&&h2(vI,vJ,476)<hipOcc(sC)*sstep(wC,wC*0.8,nC)){const sz=7+3*h,th=atan2(dy,dx),c=aa(sz-r*(1+0.22*cos(3*th+h*20)),px);
-      if(c>0){gLab=(sC<0.42?'CA1':sC<0.55?'CA2':sC<0.81?'CA3':'CA4')+' · pyramidal neuron';
+  if(w>0&&nA<wA+14){voro(x,y,22,0.85,472);const h=h2(vI,vJ,473),dx=vDx,dy=vDy,r=vF,nC=curveBand(o.ca,abs(x-dx)/1000,(y-dy)/1000),sC=cvS/o.ca.L,wC=hipW(sC);
+    if(nC<wC&&h2(vI,vJ,476)<hipOcc(sC)*sstep(wC,wC*0.8,nC)){
+      // Apices point away from the alveus towards the radiatum. The
+      // tangent comes from the arc-length gradient at the soma centre.
+      const U=abs(x-dx)/1000,V=(y-dy)/1000,s=cvS;
+      curveAt(o.ca,U+0.04,V);const sx=cvS-s;
+      curveAt(o.ca,U,V+0.04);const sy=cvS-s;
+      const sz=7+3*h,th=atan2(dy,dx)-atan2(-sx,x>0?sy:-sy),c=aa(sz-r*(1-0.22*cos(3*th+1.6*(h-0.5))),px);
+      if(c>0){gLab=(sC<0.17?'Subiculum':sC<0.58?'CA1':sC<0.68?'CA2':sC<0.86?'CA3':'CA4')+' · pyramidal neuron';
         oE+=mix(GME+0.22*cov,0.34+0.28*c,w);oH+=mix(GMH+0.59*cov,0.1+0.3*c+nucl(dx,dy,4.3,4.1,1,0,px,1.25,1),w);return}}}
-  cortexG(x,y,px,100);oE+=(1-w)*0.22*cov;oH+=(1-w)*0.59*cov;gLab=nA<wA?'Stratum pyramidale':nD<420?'Dentate gyrus · molecular layer':'Stratum radiatum';
+  cortexG(x,y,px,100);oE+=(1-w)*0.22*cov;oH+=(1-w)*0.59*cov;
+  if(sub)gLab='Subiculum';
+  else if(nA<wA)gLab='Stratum pyramidale';
+  else if(nD<950&&sD>0.05&&sD<LD-0.05&&hipInner(o.dg,X,Y))gLab='Dentate gyrus · hilus';
+  else if(nD<420)gLab='Dentate gyrus · molecular layer';
+  else if(nA<1150&&sA>0.12&&sA<0.84)gLab=hipInner(o.ca,X,Y)?'Stratum radiatum':'Stratum oriens';
+  else gLab='Hippocampus';
 }
 const CPE=0.065,CPH=0.04,CPR=0.057;   // the plexus at low power: the mean colour of its fronds and the fluid between them
 // Choroid plexus: fronds with a fibrovascular core under a cuboidal epithelium, bathed in cerebrospinal fluid. It comes into focus by degrees. From far

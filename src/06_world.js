@@ -640,16 +640,39 @@ function buildCoronal(){
     NEW(add('Choroid plexus',EL(s*6.3,65.4,2.9,0.95,s*-0.3,2),0,choroid,{at:tela}));
     NEW(add('Tela choroidea',tela,0,(x,y,px)=>{gLab='Loose connective tissue';fibro(x,y,px,0.6,583)}))});
   both(s=>add('Lateral ventricle',SP(sgn([[0.5,60.6],[9,60.9],[17.8,60.6],[15.5,64],[8,66.2],[2.2,67],[0.6,66]],s),2),0.012,ventricle));
-  // Hippocampus, in the floor of the temporal horn, with the fimbria on its upper medial edge; choroid plexus in the ventricles.
-  const hpC=(pts,s)=>mkCurve(crSpline(pts.map(p=>[s*(27.5+p[0]),101.8+p[1]]),false,0.3),7,0.12);   // (the band reaches past the whole hippocampus, so every point in it reads a true distance)
+  // Coronal section through the body of the hippocampus. The temporal horn
+  // cups the superior and lateral surfaces. Share the geometry on the two
+  // sides, but keep the individual cells in slide coordinates.
+  const hpShape=p=>mkShape(crSpline(p,true,0.16),1,0.07),hpCurve=p=>{
+    // Keep unsigned distances, including at the ends of the two blades.
+    // Interpolating signed offsets past an end would add a false band.
+    const c=mkCurve(crSpline(p,false,0.1),1.6,0.045);
+    // Keep the side of the layer separately for the names of its banks.
+    c.inner=new Uint8Array(c.n.length);
+    for(let i=0;i<c.n.length;i++){c.inner[i]=c.n[i]>0?1:0;c.n[i]=abs(c.n[i])}
+    return c};
+  const horn=hpShape([[24.3,96.5],[26.7,95.64],[29.75,95.72],[32.59,96.85],[34.61,98.55],[34.57,101.02],[33.97,101.89],
+    [33.79,100.47],[33.22,99.48],[31.56,98.35],[29.47,97.35],[27.67,96.94],[24.65,97.24]]);
+  const fim=hpShape([[21.84,97.86],[22.75,97.16],[24.28,96.7],[24.72,97.1],[26.54,97.2],[25.53,97.58],
+    [23.81,98.32],[22.49,98.51]]);
+  const bodyHP=hpShape([[21.39,100.29],[22.21,98.47],[24.73,97.07],[27.62,96.65],[30.4,97.14],[33.6,99.02],
+    [34.03,100.55],[33.42,101.97],[31.87,103.04],[29.53,104.15],[26.9,104.87],[24.83,105.05],[23.21,105.64],
+    [20.63,106.08],[19.94,105.09],[20.85,103.19],[21.75,101.66]]);
+  // The subiculum continues into CA1 along the floor. CA2 turns the lateral
+  // corner. CA3 doubles back into the hilus between unequal dentate blades.
+  const ca=hpCurve([[20.65,104.98],[22.6,104.1],[24.41,103.7],[26.51,103.5],[28.19,103.03],[29.64,102.37],
+    [31.39,101.68],[32.14,100.88],[31.75,100.02],[29.99,98.98],[28.47,98.38],[27.13,98.26],[25.31,98.83],
+    [23.84,99.14],[23.38,99.75],[23.88,100.19],[25.15,99.94],[26.64,100.26],[27.5,100.2]]);
+  const dg=hpCurve([[22.16,99.59],[22.53,100.33],[23.14,100.98],[24.17,100.87],[24.98,100.76],[26.27,101.27],
+    [27.06,100.96],[27.92,101.09],[28.52,100.57],[28.63,99.72],[27.86,99.26],[26.99,99.41],[26.37,99.29]]);
+  const cleft=mkShape(strokeP([[21.28,101.68],[22.28,101.6],[23.34,101.75],[24.7,101.5],[25.92,101.88]],
+    [0.44,0.28,0.16,0.07,0.025],0.13),0.6,0.035);
   both(s=>{const tela=ST(sgn([[24.5,96.55],[25.7,96.4],[26.9,96.35]],s),0.07,1.5);   // in the temporal horn the fissure is at its medial end, above the fimbria
     NEW(add('Choroid plexus',EL(s*26.9,96.38,1.7,0.4,s*-0.03,2),0,choroid,{at:tela}));
     NEW(add('Tela choroidea',tela,0,(x,y,px)=>{gLab='Loose connective tissue';fibro(x,y,px,0.6,583)}))});
-  both(s=>NEW(add('Lateral ventricle',ST(sgn([[24.3,96.5],[28,96.2],[31.5,97.2],[33.8,100.3],[34,103.6]],s),0.5,2),0.012,ventricle,{lum:'Temporal horn'})));
-  both(s=>NEW(add('Fimbria',EL(s*23.1,97.9,1.2,0.8,s*0.5,2),0,wm('White matter'))));
-  both(s=>NEW(add('Hippocampus',EL(s*27.5,101.8,5.9,4.9,0,2),0,hippocampus,{cx:s*27.5,cy:101.8,sg:s,
-    ca:hpC([[-4.4,2.9],[-2.5,3.8],[0.8,3.9],[3.4,2.6],[4.3,0.2],[3.4,-2.2],[1,-3.3],[-1.6,-3.1],[-3.1,-1.9],[-2.7,-0.5],[-1.3,0.3],[-0.2,0.6]],s),
-    dg:hpC([[-3.7,0.5],[-3.1,1.8],[-1.2,2.5],[0.9,2.1],[2,0.6],[1.6,-0.9],[0.3,-1.6]],s)})));
+  both(s=>NEW(add('Lateral ventricle',s<0?mirS(horn):horn,0.012,ventricle,{lum:'Temporal horn'})));
+  both(s=>NEW(add('Fimbria',s<0?mirS(fim):fim,0,wm('White matter'))));
+  both(s=>NEW(add('Hippocampus',s<0?mirS(bodyHP):bodyHP,0,hippocampus,{ca,dg,horn,cleft})));
   NEW(add('Third ventricle',ST([[0,69.6],[0,88]],0.8,2),0.012,ventricle,{lum:'Third ventricle'}));
   // The thalamus in parts (u to the side and v downward along the axes of its oval): the internal medullary lamina wraps the mediodorsal nucleus and
   // forks round the anterior nucleus; the reticular nucleus is a shell on the lateral side, outside the external medullary lamina.
@@ -668,10 +691,64 @@ function buildCoronal(){
   both(s=>NEW(add('Globus pallidus',EL(s*26.8,79.5,3.1,6.6,s*0.22,2),0,deepGrey,{k:2,pt:gpPt})));
   both(s=>NEW(add('Putamen',EL(s*32.2,76.8,3.9,9.6,s*0.22,2),0,deepGrey,{k:1})));
   both(s=>NEW(add('Claustrum',ST(sgn([[37.6,67],[38.6,77],[37.4,87]],s),0.45,2),0,deepGrey,{k:3})));
-  S.cerebrum=SP(mirrorHalf([[0,13.3],[34.5,15.2],[54,33.8],[63.8,70],[62.6,100],[49,112.5],[28,109],[13,111.5],[0,113]]),20,true,0.7);
-  const cl=[];both(s=>{cl.push(ST(sgn([[45.2,66],[45.8,78],[44.8,89.5]],s),0.7,4),ST(sgn([[45.8,80],[55,79],[68,76.5]],s),[0.6,0.8,1.6],4),   // lateral (Sylvian) fissure over the insula
-    ST(sgn([[15.5,115],[17.5,108],[21.5,102]],s),[1.2,0.9,0.5],4))});                                                                        // the cistern between the peduncle and the temporal lobe
-  add('Cerebrum',S.cerebrum,0,cerebrum,{sP:S.cerebrum.L/Math.round(S.cerebrum.L/13),fiss:true,cl});
+  const cerebralOutline=crSpline(mirrorHalf([[0,13.3],[34.5,15.2],[54,33.8],[63.8,70],[62.6,100],[49,112.5],[28,109],[13,111.5],[0,113]]),true,1.2);
+  // Coronal section at the thalamus. The longitudinal fissure reaches the
+  // callosal body. The main sulci have counterparts across the midline,
+  // but the turns, secondary branches and depths differ on the two sides.
+  const cl=[sulcus([[0,10],[-0.4,18],[0.4,26],[0,33],[-0.5,40],[0.4,50],[0,55.5]],radS([1.8,0.65,1.15,0.72,0.48]))];
+  function bank(s){
+    const groove=(P,R=[1.4,0.5,0.32])=>cl.push(sulcus(sgn(P,s),radS(R)));
+    // Cingulate gyrus between the cingulate and callosal sulci.
+    groove([[0,55.5],[4.4,55.6],[8.2,55.75],[11.6,56.45]],[0.76,0.65,0.44]);
+    groove(s>0?[[0,38],[5,39.1],[10,37.5],[15.7,40.5],[16.5,45.2],[18.4,48.2]]:
+      [[0,39.4],[4,38.4],[8.1,40.7],[12.4,39.3],[15.6,35.4],[18.6,35.7]],[0.87,0.55,0.34]);
+    if(s>0)groove([[0,46],[3.7,47.5],[7.6,46.1]],[0.47,0.28]);
+    else groove([[8.1,40.7],[13,44.3],[14.1,49.6]],[0.61,0.31]);
+    // Opercula over the insula. The fissure turns up and down along
+    // the circular sulcus. A shallow groove cuts the insular convexity.
+    groove([[67,73-2*s],[60,73.6-1.2*s],[52.4,76.6],[48.9,78.9],[45.8,78.9]],[1.2,0.39,0.62,1.03]);
+    groove([[39.3,59.2],[44.6,62.6],[45.6,67],[45.6,72],[46.7,75.7],[45.8,78.9],[43.9,81.2],[44.6+s,85.4],[41.3,89.2]],
+      [0.32,0.71,0.67,0.78,0.4]);
+    groove([[46.2,77.8],[43.2,77.5],[42.25,78.6]],[0.45,0.22]);
+    // Ambient cistern, medial to the hippocampus, and collateral sulcus.
+    groove([[14,115],[16,109],[17.8,104.7],[19.2,102.9],[21.8,101.7]],[1.55,1.65,0.5]);
+    groove([[19.2,102.9],[19.3,100.4],[20.8,98.3],[22.4,96.55]],[1,1.25,0.84]);
+    groove(s>0?[[36,113],[35,109.4],[37.5,105],[38.8,101.2],[42,99.7]]:
+      [[35,113],[37.1,108],[37.5,103.6],[40.1,101.7]]);
+    if(s>0){
+      // Convexity, from the paracentral lobule to the frontal operculum.
+      groove([[6.3,11],[7.7,18],[6,22.8],[10.5,26.3],[15.3,27]]);
+      groove([[19,10],[20.3,16.6],[18.4,22],[21.5,28.4],[22.2,35.9]]);
+      groove([[29,10],[27,17],[29.2,23.3],[28.6,26.4]]);
+      groove([[37.7,12],[38.9,18.2],[41.8,23.8],[41.3,27.5],[37.4,29.2]]);
+      groove([[52.7,24],[48.4,31.6],[40.1,36.5],[35.7,41.3],[29,39.4]]);
+      groove([[48.4,31.6],[49.5,34.4],[49,36.6]],[0.57,0.24]);
+      groove([[60,37.5],[53,40.8],[51.3,45.8],[44,49.5],[37.5,48.4]]);
+      groove([[65,53.3],[59,53.9],[55.8,58.1],[49.3,55.4]]);
+      groove([[67,64.3],[60,64.5],[55.5,69.6],[52.1,70]]);
+      // Superior and inferior temporal sulci, then occipitotemporal.
+      groove([[68,83.5],[60,84.1],[55.4,86],[53,91.4],[46.7,94.1]]);
+      groove([[66,98.3],[60,96],[57,99.5],[51.5,100.6]]);
+      groove([[48.7,115],[49.9,110.4],[46.3,106.4],[46,103.6]]);
+      groove([[58,114],[55.6,108.6],[55.1,106]]);
+    }else{
+      groove([[1,26.4],[5,27.3],[9.6,31],[13,29.4]],[0.62,0.38,0.29]);
+      groove([[10,11],[10,17],[14.1,21.7],[19,21.9]]);
+      groove([[23.5,10],[24.2,17.4],[28.6,23.9],[27.2,28.1],[22.1,32.6]]);
+      groove([[33,12],[32.7,19.6],[37.4,23.4],[38.9,33.1],[36.2,37.1],[30.1,37.7]]);
+      groove([[48,20.2],[48.8,28.1],[45,32.1]]);
+      groove([[59.1,37.1],[54,38],[47,40.1],[43,46],[35.6,48.5]]);
+      groove([[62.7,50.4],[55.8,50.4],[52.3,54.6],[45.4,54.1]]);
+      groove([[66,62],[58.4,62.3],[54.9,67],[51.2,67.9]]);
+      groove([[67,83],[61,81.9],[55.7,84.8],[51.8,91.1],[47.1,94]]);
+      groove([[67,94],[61,95.6],[56,94.9],[53.2,99.8],[47.8,99.4]]);
+      groove([[55,116],[55.8,109],[52.4,107.5],[50.2,107.7]]);
+      groove([[44.2,115],[45.6,109.5],[43.3,107],[43.8,104]]);
+    }
+  }
+  bank(1);bank(-1);
+  S.cortex=add('Cerebrum',mkShape(cerebralOutline,6,0.7),0,cerebrum,{pia:foldedPia(cerebralOutline,cl),motor:true});
+  cl.length=0;   // Release the individual grids captured by bank once the merged surface is built.
   S.cav=SP(mirrorHalf([[0,12],[35,14],[55,33],[65,70],[64,104],[56,130],[38,142.5],[25,147.5],[17.5,153],[14,160],[9,164],[0,165]]),9);   // (the floor of the posterior fossa funnels down to the foramen magnum)
   // ---- ear ----
   // The section passes through the external acoustic meatus on each side. From without inwards: the auricle (a plate of elastic cartilage under thin
