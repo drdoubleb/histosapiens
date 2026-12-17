@@ -1,5 +1,7 @@
 # Histo sapiens before pathology
 
+> **Historical review of #118.** The [normal histology follow-up](normal-histology.md) shows subsequent corrections to the slide, including the optic disc, renal papilla, valve layers, epithelial junctions and cell types. The numbers and open findings below refer to the earlier build.
+
 **Start with a single reversible thyroid case.** The atlas already supports following an organ from the whole section to a specific cell. The main risk for pathology is a normal structure that could be mistaken for disease. Examples include an apparently obstructed duct, a clipped nucleus that resembles atypia and a label that implies too many white cells. This pass corrects examples in all three categories. It leaves the existing thyroid surprise in place.
 
 The comparison is against [6bdd11c](https://github.com/drdoubleb/histosapiens/commit/6bdd11cf12c5db0e61480826bab57f56c066f6ab). The review combined whole sections, selected fields at multiple powers, tracing surfaces and lumens, the tissue definitions and the built viewer. It covers both anatomies in the coronal and sagittal sections and the shared transverse slide. The images are rendered from the app. This is a sampled review of a teaching model. This review did not independently validate cell frequencies, dimensions or diagnoses against specimens.
