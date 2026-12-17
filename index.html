@@ -5692,7 +5692,7 @@ for(let i=0;i<2;i++){const b0=lo0-(i?0.86:0.42),ph=i?-0.02:0.07,c=cos(ph),sn=sin
 if(af>-Lo&&d<(px<12?0.111:0.077)){
 const t=mn(0,af),dr=abs(rf-0.00009*t*t);
 if(dr<r0+80){
-const radius=r0*sqrt(1+t/Lo),w=d<0?line(dr,radius,px)*det(px,36,56):+(dr<radius);
+const radius=r0*sqrt(1+t/Lo),w=d<0?line(dr,radius,px)*detL(px,16,56):+(dr<radius);
 if(w){gOrg='Eyelid';gLab='Eyelash';$N[4]+=0.5*w;$N[6]+=0.5*w;$N[3]+=w*(0.05+0.15*line(dr,radius*0.14,px));return}
 if(d>=0&&px<12)return lashRim(x,y,px,d*1000,o,th,af,rf,r0,up)}}
 if(d>=0&&follicleU(x,y,px,af,rf,d*1000,77,up?1500:1250,r0,true,sstep(36,56,px))===1){
@@ -6947,8 +6947,14 @@ const tm=mix(I.tm,C.tm,sstep(-0.82,0.82,z));
 g*=1000;
 if(g<tm){
 const j=sstep(0,-0.9,z),cut=o.cut;
-const cover=g>=0?1:small&&j>0?0.5*sstep(I.height,0.68*I.height,-g/j):0;
-const a=sstep(-0.3,0.3,z),H=mix(I.mH,C.mH,a)*cover,E=mix(I.mE,C.mE,a)*cover;
+let cover=g>=0?1:0;
+if(px>cut*0.35&&g<0&&small&&j>0){
+cover=0.5*sstep(I.height,0.68*I.height,-g/j);
+if(px<105){
+const k=floor(t/186),h=h2(k,0,134),u=t-(k+0.5)*186-(h-0.5)*14;
+const a=50-(0.74+0.26*h)*I.height*j;
+cover=mix(cover,aa(50-hyp(u,mx(0,a-g)),px),sstep(105,26,px))}}
+const a=sstep(-0.3,0.3,z),H=(mix(I.mH,C.mH,a)+(g>=0?0.012*w:0))*cover,E=(mix(I.mE,C.mE,a)+(g>=0?0.019*w:0))*cover;
 if(px>=cut){gLab=cover?'Mucosa':'Lumen';$N[3]+=H;$N[4]+=E}
 else{
 if(small){$N[196]=j;mucSmall(t,g,px,x,y,tm,I.height,I.gob,z> -0.12?l.ti:0);$N[196]=1}

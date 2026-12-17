@@ -80,8 +80,19 @@ function valveTissue(x,y,px,V){
   g*=1000;
   if(g<tm){
     const j=sstep(0,-0.9,z),cut=o.cut;
-    const cover=g>=0?1:small&&j>0?0.5*sstep(I.height,0.68*I.height,-g/j):0;
-    const a=sstep(-0.3,0.3,z),H=mix(I.mH,C.mH,a)*cover,E=mix(I.mE,C.mE,a)*cover;
+    // Even at 32 µm per pixel there are several pixels across each
+    // villus. Keep its silhouette after the individual cells disappear,
+    // then ease it into the mean coverage when the gaps close.
+    let cover=g>=0?1:0;
+    if(px>cut*0.35&&g<0&&small&&j>0){
+      cover=0.5*sstep(I.height,0.68*I.height,-g/j);
+      if(px<105){
+        const k=floor(t/186),h=h2(k,0,134),u=t-(k+0.5)*186-(h-0.5)*14;
+        const a=50-(0.74+0.26*h)*I.height*j;
+        cover=mix(cover,aa(50-hyp(u,mx(0,a-g)),px),sstep(105,26,px))}}
+    // Allow for stain in the crypts and ease back to the ordinary
+    // bowel tone at the two attachments.
+    const a=sstep(-0.3,0.3,z),H=(mix(I.mH,C.mH,a)+(g>=0?0.012*w:0))*cover,E=(mix(I.mE,C.mE,a)+(g>=0?0.019*w:0))*cover;
     if(px>=cut){gLab=cover?'Mucosa':'Lumen';oH+=H;oE+=E}
     else{
       if(small){vilJ=j;mucSmall(t,g,px,x,y,tm,I.height,I.gob,z> -0.12?l.ti:0);vilJ=1}

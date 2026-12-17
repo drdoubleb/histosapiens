@@ -40,7 +40,7 @@ Compare the two dark cell layers of the **Eccrine duct** with the paler secretor
 
 ## Gut
 
-**Ileocecal valve.** The upper lip projects farther into the caecum than the lower one. Follow the two tongues of circular muscle into the cores. On the ileal side the villi shorten towards each free edge. On the caecal side the lining has straight crypts. The lips stay apart so you can see the passage between them. The section shows a single open position.
+**Ileocecal valve.** The upper lip projects farther into the caecum than the lower one. Follow the two tongues of circular muscle into the cores. On the ileal side the villi shorten towards each free edge. On the caecal side the lining has straight crypts. The lips stay apart so you can see the passage between them. The blank upper-right panel shows the space that the new free edge occupies. It was entirely lumen in the earlier slide.
 
 ![Both lips and their muscle cores, with villi and crypts meeting around a free margin](refine-ileum.webp)
 
@@ -54,12 +54,12 @@ Centres are in millimetres. Widths are in micrometres. For example, after runnin
 
 | Field | Plane | x | y | Width |
 | --- | --- | ---: | ---: | ---: |
-| Iris root | Sagittal | −81.42 | 111.53 | 650 |
+| Iris root | Sagittal | −81.478 | 111.468 | 650 |
 | Ciliary process | Sagittal | −81.242 | 112.253 | 230 |
-| Lower zonule | Sagittal | −80.87 | 123.68 | 3150 |
+| Lower zonule | Sagittal | −80.875 | 123.612 | 3150 |
 | Upper lash | Sagittal | −86.746 | 112.739 | 350 |
 | Lower lash | Sagittal | −85.377 | 124.856 | 475 |
-| Central retinal vessels | Sagittal | −61.51 | 118 | 550 |
+| Central retinal vessels | Sagittal | −61.55 | 118 | 550 |
 | Erythroid and myeloid cells | Coronal | 143.141 | 409.387 | 80 |
 | Urinary pole | Coronal | −100.492 | 752.122 | 165 |
 | Long loop | Coronal | −81.860 | 751.467 | 275 |

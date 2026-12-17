@@ -32,4 +32,20 @@ for(const sex of [0,1]){
     for(let x=cx-205;x<=cx+205;x+=7)for(let y=cy-165;y<=cy+165;y+=7){
       const q=E.identify(x,y,1);
       assert.match(q.part,/^(Submucosa|Circular smooth muscle|Muscularis propria|Blood)/,'unexpected '+q.part+' at '+x+', '+y)}}
+
+
+// Even at low power, retain the position of the free villi. Sample the
+// same places as at high power, including the spaces between villi.
+const green=(x,y,p)=>E.identify(x,y,p).rgb[1],levels=[64,32,16,8,4,2,1];
+for(const cy of [800000,805000]){
+  const m=levels.map(()=>0);
+  let core=0,space=0,n=0,k=0;
+  for(let j=-395;j<400;j+=10)for(let i=-395;i<400;i+=10){
+    const x=-115000+i,y=cy+j;
+    levels.forEach((p,t)=>m[t]+=green(x,y,p)/6400);
+    if(cy===805000&&j<0){
+      if(E.identify(x,y,2).part==='Lumen'){space+=green(x,y,32);n++}
+      else{core+=green(x,y,32);k++}}}
+  if(cy===805000)assert(n>0&&k>0&&space/n>core/k+22,'villus contrast at 32 µm/px');
+  assert(m.slice(1).every((g,i)=>Math.abs(g-m[i])<4),'colour near '+cy+' '+m)}
 console.log('Ileocecal valve passed in both anatomies. Open lumen, paired muscle cores, villi confined to the ileal faces.');

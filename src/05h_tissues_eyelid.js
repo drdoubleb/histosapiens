@@ -53,7 +53,7 @@ function eyelid(x,y,px,d,o){
       if(af>-Lo&&d<(px<12?0.111:0.077)){
         const t=mn(0,af),dr=abs(rf-0.00009*t*t);
         if(dr<r0+80){
-          const radius=r0*sqrt(1+t/Lo),w=d<0?line(dr,radius,px)*det(px,36,56):+(dr<radius);
+          const radius=r0*sqrt(1+t/Lo),w=d<0?line(dr,radius,px)*detL(px,16,56):+(dr<radius);
           if(w){gOrg='Eyelid';gLab='Eyelash';oE+=0.5*w;oY+=0.5*w;oH+=w*(0.05+0.15*line(dr,radius*0.14,px));return}
           if(d>=0&&px<12)return lashRim(x,y,px,d*1000,o,th,af,rf,r0,up)}}
       if(d>=0&&follicleU(x,y,px,af,rf,d*1000,77,up?1500:1250,r0,true,sstep(36,56,px))===1){

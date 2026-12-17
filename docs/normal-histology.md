@@ -89,14 +89,14 @@ These are centre coordinates in millimetres. Use the tour names above in the bro
 | Field | Plane | x | y | Width in µm |
 | --- | --- | ---: | ---: | ---: |
 | Type II pneumocyte | Coronal | −90.295 | 430.0105 | 128 |
-| Glomerular capillary | Coronal | −100.460 | 752.144 | 100 |
+| Glomerular capillary | Coronal | −100.445 | 752.146 | 100 |
 | Juxtaglomerular cells | Coronal | −100.263 | 752.177 | 155 |
 | Papillary duct | Coronal | −74.63 | 751.43 | 460 |
 | Villus plasma cell | Coronal | 38.800 | 807.648 | 165 |
 | Intraepithelial lymphocyte | Coronal | 38.790 | 807.591 | 100 |
-| Goblet-rich ileum | Coronal | −100 | 812 | 1800 |
+| Goblet-rich ileum | Coronal | −99.944 | 812.036 | 1800 |
 | Submucosal ganglion | Coronal | −114.232 | 761.751 | 170 |
-| Sphincter of Oddi | Coronal | −42.55 | 708.52 | 1300 |
+| Sphincter of Oddi | Coronal | −42.505 | 708.541 | 1300 |
 | Anal crypt and duct | Sagittal, female | 7.2142 | 923.5782 | 970 |
 | Anal duct | Sagittal, male | −14.568 | 923.793 | 970 |
 | Monocyte and platelets | Coronal | 45.932711 | 478.285577 | 65 |
@@ -113,5 +113,5 @@ These are centre coordinates in millimetres. Use the tour names above in the bro
 | Ceruminous secretory cells | Coronal | 67.925 | 150.754 | 192 |
 | Eccrine duct | Coronal | 95.82228 | 1750.53365 | 200 |
 | Nasal vestibule | Sagittal | −86.5 | 131.798 | 240 |
-| Lamina cribrosa | Sagittal | −61.55 | 118.55 | 720 |
+| Lamina cribrosa | Sagittal | −61.531 | 118.543 | 720 |
 | Mitral leaflet | Coronal | 40 | 451 | 1450 |
