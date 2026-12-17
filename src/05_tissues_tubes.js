@@ -514,6 +514,14 @@ function tube(x,y,px,d,o){
       gOrg=k>0.15&&k<0.85?'Stomach · transition':zone< -0.5?'Stomach · cardia':zone>0.5?'Stomach · antrum':!gPl&&sm<54000?'Stomach · fundus':'Stomach · body';
       // Mean transmitted light of the whole lining, including open pits.
       mH=mix(0.156,zone>0?0.10:0.11,k);mE=mix(0.443,zone>0?0.187:0.207,k);
+      if(px>14&&px<120){
+        // Carry the positions of the pits into the pale surface band.
+        // Deeper, the paired glands are too fine to resolve.
+        const i=floor(sm/92),h=h2(i,0,137),u=abs(sm-(i+0.5)*92-(h-0.5)*12);
+        const D=mix(205+45*h,tmM*(zone>0?0.53+0.12*(h-0.5):0.25+0.09*h),k);
+        const pit=sstep(D+80,D-80,gm);
+        mE+=det(px,60,120)*(0.12*(1-k)*(D/tmM-pit)+0.145*lowGrain(x,y)+
+          0.18*pit*det(px,34,61)*(0.37-sstep(29,5,u)))}
       oY+=mix(0.024,0.018,k)*(1-det(px,14,40))}
     const gq=jt<1&&gm<0&&o.vil?gm/mx(jt,0.04):gm,c=cov?cov(sm,gq,x,y):gm<-vil?0:gm<0?0.45:1,bH=o.mB&&gm>=0?o.mB[0]:mH*c,bE=o.mB&&gm>=0?o.mB[1]:mE*c;   // (o.mB: the far tone of the band under the folds, where it differs from that of the folds themselves)   // (cov: a region's own account of how much of each level above its surface is tissue; villi shorten to nothing towards a junction, from far off as from near)
     if(px>=cut){gLab=c?ml||o.mucName||'Mucosa':'Lumen';if(!c&&ln)gOrg=ln;

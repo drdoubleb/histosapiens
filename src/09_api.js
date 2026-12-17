@@ -17,8 +17,17 @@ function near(sh,cx,cy,hw,hh,e,n){
   if(v<e||n===0||m<sh.band)return true;   // (within reach at the centre; or asked often enough; or small enough for the centre to have told)
   hw/=2;hh/=2;n--;
   return near(sh,cx-hw,cy-hh,hw,hh,e,n)||near(sh,cx+hw,cy-hh,hw,hh,e,n)||near(sh,cx-hw,cy+hh,hw,hh,e,n)||near(sh,cx+hw,cy+hh,hw,hh,e,n)}
+// Most tiles miss all the extra outlines. Use the same 1 mm margin as
+// sample. Where any could reach, keep the original order and app numbers.
+const tOutline=[],tApp=[];
+let tCount=0;
+function cullOutlines(L,apps,x0,y0,x1,y1){
+  if(L)for(let i=0;i<L.length;i++){const a=L[i];
+    if((a.sex===undefined||a.sex===gSex)&&x1>=a.x0-1&&x0<=a.x1+1&&y1>=a.y0-1&&y0<=a.y1+1){
+      tOutline[tCount]=a;tApp[tCount++]=apps?i+1:0}}}
 function cull(x0,y0,x1,y1,px){ // mm rect -> candidate organs (px: the pixel size the rect will be sampled at, if known)
   const P=plane(),L=P.ORG,cx=(x0+x1)/2,cy=(y0+y1)/2,hw=(x1-x0)/2,hh=(y1-y0)/2,R=1.415*hyp(hw,hh);tcN=0;
+  tCount=0;cullOutlines(P.more,false,x0,y0,x1,y1);cullOutlines(P.apps,true,x0,y0,x1,y1);
   for(let i=0;i<L.length;i++){const o=L[i];if(o.sex!==undefined&&o.sex!==gSex)continue;if(o.x1>=x0&&o.x0<=x1&&o.y1>=y0&&o.y0<=y1){
     if(!near(o.sh,cx,cy,hw,hh,o.ext,3))continue;   // nowhere in the rect near enough to draw
     if(o.tcl)o.tcl(o,cx,cy,R,px);   // (an organ that keeps lists of its own to cull for the rect)
@@ -52,11 +61,9 @@ function subOut(L,X,Y,dB){for(let i=0;i<L.length;i++){const a=L[i];if(X<a.x0||X>
 // One sample: the stain at a point, as a colour (cR, cG, cB), and its names (gOrg, gLab).
 function sample(x,y,px){
   gX=x;gY=y;gP=px;oH=0;oE=0;oR=0;oK=0;oY=0;gOrg='Glass';gLab='';
-  const P=PL[gPl],X=x/1000,Y=y/1000,e=px/2000,A=P.apps;let dB=sdf(P.body,X,Y),app=0;gWs=null;
-  if(P.more)for(let i=0;i<P.more.length;i++){const a=P.more[i];if((a.sex!==undefined&&a.sex!==gSex)||X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;   // a shape that is simply part of the body in one sex
-    const ds=sdf(a.sh,X,Y);if(ds<dB)dB=ds}
-  for(let i=0;i<A.length;i++){const a=A[i];if((a.sex!==undefined&&a.sex!==gSex)||X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
-    const ds=sdf(a.sh,X,Y);if(ds<dB){dB=ds;app=i+1}}
+  const P=PL[gPl],X=x/1000,Y=y/1000,e=px/2000;let dB=sdf(P.body,X,Y),app=0;gWs=null;
+  for(let i=0;i<tCount;i++){const a=tOutline[i];if(X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
+    const ds=sdf(a.sh,X,Y);if(ds<dB){dB=ds;app=tApp[i]}}
   if(dB>=e){cR=GL_R;cG=GL_G;cB=GL_B;return}
   tissueAt(x,y,px,dB<0?dB:0,app,P);
   if(oH<0)oH=0;if(oE<0)oE=0;
@@ -72,12 +79,10 @@ function sample(x,y,px){
 // either of the two is a change to both.
 function sampleS(x,y,px){
   gX=x;gY=y;gP=px;oH=0;oE=0;oR=0;oK=0;oY=0;gOrg='Glass';gLab='';
-  const P=PL[gPl],X=x/1000,Y=y/1000,e=px/2000,A=P.apps;let dB=sdf(P.body,X,Y),app=0;gWs=null;
+  const P=PL[gPl],X=x/1000,Y=y/1000,e=px/2000;let dB=sdf(P.body,X,Y),app=0;gWs=null;
   dB=subOut(P.tsub,X,Y,dB);
-  if(P.more)for(let i=0;i<P.more.length;i++){const a=P.more[i];if((a.sex!==undefined&&a.sex!==gSex)||X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;   // a shape that is simply part of the body in one sex
-    const ds=sdf(a.sh,X,Y);if(ds<dB)dB=ds}
-  for(let i=0;i<A.length;i++){const a=A[i];if((a.sex!==undefined&&a.sex!==gSex)||X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
-    const ds=sdf(a.sh,X,Y);if(ds<dB){dB=ds;app=i+1}}
+  for(let i=0;i<tCount;i++){const a=tOutline[i];if(X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
+    const ds=sdf(a.sh,X,Y);if(ds<dB){dB=ds;app=tApp[i]}}
   if(dB>=e){cR=GL_R;cG=GL_G;cB=GL_B;return}
   tissueAt(x,y,px,dB<0?dB:0,app,P);
   if(oH<0)oH=0;if(oE<0)oE=0;
@@ -89,7 +94,7 @@ function sampleS(x,y,px){
 }
 // render a square tile: world origin (um), pixel size (um), n pixels per side, RGBA out
 function renderTile(x0,y0,px,n,out){
-  sectionLevel(px);
+  sectionLevel(px>250?px*0.5:px);
   { // a tile that lies wholly off the tissue is plain glass: no need to visit its pixels
     const P=plane(),cx=(x0+n*px*0.5)/1000,cy=(y0+n*px*0.5)/1000,rad=n*px*0.7072/1000+P.body.h;let far=sdf(P.body,cx,cy)>rad;
     for(let i=0;far&&i<P.apps.length;i++){const a=P.apps[i];if(a.sex!==undefined&&a.sex!==gSex)continue;if(sdf(a.sh,cx,cy)<=rad+a.sh.h)far=false}

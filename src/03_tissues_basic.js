@@ -7,6 +7,7 @@ const FIBH=0.011;
 function fibFar(px,amt,L,Q,J){const d=det(px,4,20),j=Q-J*amt;return amt*(1-L+j)/(1-d*(L-d*j))}
 function fibro(x,y,px,amt,seed){ // irregular collagenous stroma, one continuous texture for the whole body
   let E=px>4?fibFar(px,amt,0.0288,0.0073,0.0174):amt,H=FIBH;
+  if(px>8&&px<390)E*=1+0.135*sstep(8,20,px)*lowGrain(x,y);
   if(px<20){const d=det(px,4,20),n=fibTex(x,y);
     E*=1+d*((n-0.5)*0.62+(vnoise(x/11,y/11,908)-0.5)*0.25);if(n<0.2)E*=1-d*0.55*sstep(0.2,0.1,n);
     if(px<5){voro(x,y,36,0.9,909);const w=det(px,2,5);
@@ -73,7 +74,7 @@ function fatZig(x,y){
 function fatLob(x,y,px,lim){ // lim: um to a surface that the fat cells beside it end at (a serous membrane), if there is one
   gLab='Adipose tissue';
   if(px>=250){oE+=FLE;oH+=FLH;return}
-  voroB(x,y,2300,0.85,13);let sb=vB,nx=vNx,ny=vNy;
+  unitBorder(x,y,2300,0.85,13);let sb=vB,nx=vNx,ny=vNy;
   if(px<48){if(sb<(px<16?150:112+0.5*px)){fatZig(x,y);sb=fzD;nx=fzNx;ny=fzNy}else sb=1e9}   // (the turning septum strays at most 94 um from the straight one, and no cell further than 135 um away is touched: measured)
   const L=lim===undefined?1e9:lim;
   if(px<16){if(sb<11){gLab='Fibrous septum';septum(x,y,px,sb,nx,ny,0.7,11);return}fat(x,y,px,sb-11<L?sb-11:L);return}
@@ -83,8 +84,9 @@ function fatLob(x,y,px,lim){ // lim: um to a surface that the fat cells beside i
   if(c>0){lobMix(c,0.7,FIBH,e0,h0);if(c>0.5)gLab='Fibrous septum'}
 }
 function smusL(u,v,px,lam){ // smooth muscle, cells running along u. lam: spacing of elastic lamellae in v, which the nuclei keep clear of; without it the cells undulate gently
-  if(!lam)v+=5*sin(u/41+2.2*vnoise(u/190,v/70,50));
+  if(px<12&&!lam)v+=5*sin(u/41+2.2*vnoise(u/190,v/70,50));
   let E=0.78,H=0.055;
+  if(px>4&&px<390)E+=0.083*sstep(4,8,px)*lowGrain(u*0.18,v);
   if(px<12){const d=det(px,3,12);E+=0.26*(vnoise(u/60,v/4.5,51)-0.5)*d;
     if(px<5){voro(u/7,v,7.5,0.9,52);const w=det(px,2,5);let h=0;
       if(h2(vI,vJ,53)<0.55&&(!cgOn||cgR>=cgA*vDx*7+cgB*vDy)){const vs=v-vDy;if(!lam||abs(vs/lam-floor(vs/lam)-0.5)*lam>3)h=nucl(vDx*7,vDy,8.5,1.45,1,0,px,1.75,0.3)}
@@ -93,6 +95,7 @@ function smusL(u,v,px,lam){ // smooth muscle, cells running along u. lam: spacin
 }
 function smusX(x,y,px){ // smooth muscle cut across
   let E=0.74,H=0.11;
+  if(px>4&&px<390)E+=0.083*sstep(4,8,px)*lowGrain(x,y);
   if(px<5){voroB(x,y,7.2,0.8,54);const w=det(px,1.5,5);E-=0.22*line(vB,0.4,px)*w;
     H=mix(H,h2(vI,vJ,55)<0.33?nucl(vDx,vDy,1.9,1.9,1,0,px,1.8,0.3):0,w)}
   oE+=E;oH+=H;
@@ -100,9 +103,10 @@ function smusX(x,y,px){ // smooth muscle cut across
 function muscle(x,y,px,cx,sx){ // skeletal muscle, fibres along (cx,sx)
   gLab='Skeletal muscle';
   const u=x*cx+y*sx;let v=-x*sx+y*cx,E=0.98,H=0.045;
-  if(px<400){voroB(u/5,v,1500,0.8,21);const p=line(vB,13,px)*det(px,80,400);
+  if(px<400){unitBorder(u/5,v,1500,0.8,21);const p=line(vB,13,px)*det(px,80,400);
     if(p>0.5&&px<30){gLab='Perimysium';fibro(x,y,px,0.5,22);return}
     E=mix(E,0.35,p)}
+  if(px>8&&px<390)E+=0.095*sstep(8,24,px)*lowGrain(u*0.16,v);
   if(px<25){const d=det(px,5,25);
     v+=44*(vnoise(u/700,v/260,23)-0.5);
     const W=54,k=floor(v/W),t=v-k*W,e0=(h2(k,0,24)-0.5)*W*0.36,e1=(h2(k+1,0,24)-0.5)*W*0.36;
@@ -145,6 +149,15 @@ function packedRed(x,y,px){
 const BLR=1,BLE=0.06;   // blood at low power: the amounts that give the mean colour of the packed red cells drawn at high power
 function blood(x,y,px){
   gLab='Blood';
+  if(px>2&&px<48){
+    // A trace of the same lattice as packedRed. Its empty sites are
+    // paler, then only the broad variation in cell density remains.
+    const w=sstep(2,4,px);
+    if(px<10){
+      const u=(0.8*x+0.6*y)/6.46,v=(0.8*y-0.6*x)/6.46,i=floor(u),j=floor(v);
+      const h=hi(i,j,41),dx=u-i-0.5,dy=v-j-0.5;
+      oR+=w*det(px,4,10)*((h>>>24)<233?0.035+0.45*(1/6-dx*dx-dy*dy):-0.32)}
+    if(px>4)oR+=0.13*lowGrain(x,y)*sstep(4,8,px)*det(px,8,48)}
   if(px>=4){oR+=BLR;oE+=BLE;return}
   const d=det(px,1.35,4);let r=packedRed(x,y,px),c=0;
   if(px<2.6){voro(x,y,58,0.9,43);const h=h2(vI,vJ,44);if(h<0.2){gLab='Leukocyte';c=leuko(vDx,vDy,vF,px,h/0.2)*det(px,1.5,2.6)}}
@@ -598,6 +611,7 @@ let fbC=1,fbS=0;
 function fibLp(s,g){return g+16*vnoise(s/130,g/70,911)+3.5*vnoise(s/24,g/24,912)}
 function fibroL(s,g,px,amt){ // collagen that runs parallel to a surface, in layer coordinates (s along it, g depth below it)
   let E=px>4?fibFar(px,amt,0.0112,0.0023,0.0083):amt,H=FIBH;
+  if(px>8&&px<390)E*=1+0.135*sstep(8,20,px)*lowGrain(s*0.22,g);
   if(px<20){const d=det(px,4,20),p=fibLp(s,g),wv=3*vnoise(s/70,g/70,904);
     const n=0.6*vnoise(p/5,wv,905)+0.4*vnoise(p/3.1+17.3,9.1-wv,906);
     E*=1+d*((n-0.5)*0.62+(vnoise(s/11,g/11,908)-0.5)*0.25);if(n<0.24)E*=1-d*0.55*sstep(0.24,0.14,n);
@@ -612,6 +626,7 @@ function fibroD(x,y,px,amt,o,dep){ // collagen of a capsule or fascia, parallel 
 }
 function smusF(x,y,px,cell){ // smooth muscle (or, with cell set, a cellular spindle-cell stroma) whose bundles follow the same directions as the collagen around it
   let E=cell?0.62:0.78,H=cell?0.085:0.05;   // (H: what the nuclei come to when they cannot be told apart)
+  if(px>4&&px<390)E+=0.083*sstep(4,8,px)*lowGrain(x,y);
   if(px<12){const d=det(px,3,12);E+=0.26*(fibTex(x,y)-0.5)*d;
     if(px<5){const w=det(px,2,5),sz=cell?13:19,oc=cell?0.6:0.5,a=cell?5.2:7.5;
       voro2(x,y,sz,0.9,52);const d2=vF2,bx=wDx,by=wDy,bi=wI,bj=wJ;let h=0;
@@ -660,6 +675,7 @@ function fibDir(x,y){ // unit vector (fbC,fbS) along the fibres at a point: the 
 function fibPw(x,y){return 10*vnoise(x/110,y/110,916)+3*vnoise(x/24,y/24,917)}
 function fibroP(x,y,px,amt,sh,dep){ // collagen parallel to a surface known only by its distance field: the fibres are level lines of depth, gently waved
   let E=px>4?fibFar(px,amt,0.0112,0.0023,0.0083):amt,H=FIBH;
+  if(px>8&&px<390)E*=1+0.135*sstep(8,20,px)*lowGrain(x,y);
   if(px<20){const d=det(px,4,20),p=dep+fibPw(x,y),wv=3*vnoise(x/70,y/70,904),n=0.6*vnoise(p/5,wv,905)+0.4*vnoise(p/3.1+17.3,9.1-wv,906);
     E*=1+d*((n-0.5)*0.62+(vnoise(x/11,y/11,908)-0.5)*0.25);if(n<0.24)E*=1-d*0.55*sstep(0.24,0.14,n);
     if(px<5){voro(x,y,36,0.9,909);const w=det(px,2,5);

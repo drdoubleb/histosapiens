@@ -101,7 +101,10 @@ function ductUnit(x,y,size,seed){
   const k=(seed&15)*80;
   if(!sides)sides=new Float64Array(16*80);
   if(sides[k+2]!==seed||sides[k+3]!==vI||sides[k+4]!==vJ)unitSides(k,vI,vJ,size,0.8,seed);
-  return cellInr(vI,vJ,size,0.8,seed)}
+  // The same eight neighbour distances as cellInr are already here.
+  let m=sides[k+8];
+  for(let p=k+11;p<k+30;p+=3)if(sides[p]<m)m=sides[p];
+  return m}
 function ductDepth(x,y,inr,seed){
   const k=(seed&15)*80,r=hyp(x,y),ov=mx(0,r-inr),soft=mn(seed===332?42:74,inr*0.6);
   let b=1e9;
@@ -111,12 +114,20 @@ function ductDepth(x,y,inr,seed){
     if(q<b+soft)b=sMin(b,q,soft)}
   return b-0.58*ov*ov/inr}
 function semRb(x,y){const inr=ductUnit(x,y,205,332);return ductDepth(vDx,vDy,inr,332)}
+// The mean light by distance from a profile's centre: pale in the middle
+// of a seminiferous tubule, darkest in the wall of the epididymal duct.
+// Keep only this broad variation as the actual profiles fade.
+function tubuleTint(x,y,px,size,seed,r){
+  if(px<=25||px>=240)return 0;
+  const q=(px>90?voro(x,y,size,0.8,seed):r)/size;
+  return det(px,90,240)*(seed===332?0.15*(0.19-sstep(0.45,0,q)):
+    0.098*(sstep(0.19,0.40,q)*sstep(0.65,0.44,q)-0.48))}
 function testis(x,y,px,d,o){
   const dep=-d*1000;
   if(dep<420){gLab='Tunica albuginea';fibroD(x,y,px,0.85,o,dep);return}
   gLab='Seminiferous tubules';
-  if(px>90){oE+=TSE;oH+=TSH;oY+=TSY;return}
-  const inr=ductUnit(x,y,205,332),X=vDx,Y=vDy,r=vF,wl=det(px,25,90);
+  if(px>90){oE+=TSE+tubuleTint(x,y,px,205,332,0);oH+=TSH;oY+=TSY;return}
+  const inr=ductUnit(x,y,205,332),X=vDx,Y=vDy,r=vF,wl=det(px,25,90)*det(px,25,160);
   const edge=dep<680||y<o.junction.head[1]*1000+4500;
   let rb=ductDepth(X,Y,inr,332);
   if(rb>0&&edge)rb=sMin(rb,profileRoom(o,x,y),42);
@@ -161,7 +172,7 @@ function testis(x,y,px,d,o){
     if(z<=0){
       const flat=1-det(px,2.5,9);
       Ys=0.022*flat;E-=flat*(0.028+0.016*(1-secDetail))}}
-  oE+=mix(TSE,E,wl);oH+=mix(TSH,H,wl);oY+=mix(TSY,Ys,wl);
+  oE+=mix(TSE+tubuleTint(x,y,px,205,332,r),E,wl);oH+=mix(TSH,H,wl);oY+=mix(TSY,Ys,wl);
 }
 function epidLevel(y,sag){return sag?sstep(938,960,y/1000):sstep(942,973,y/1000)}
 function epididymis(x,y,px,d,o){
@@ -173,8 +184,8 @@ function epididymis(x,y,px,d,o){
   const sag=o.junction.sag,cauda=epidLevel(y,sag);
   const farE=mix(0.321,0.385,cauda),farH=mix(0.112,0.159,cauda),farY=0.014+0.005*cauda;
   gLab='Epididymal duct';
-  if(px>90){oE+=farE;oH+=farH;oY+=farY;return}
-  const inr=ductUnit(x,y,330,341),X=vDx,Y=vDy,r=vF||1e-3,sd=vI*9+vJ,wl=det(px,25,90);
+  if(px>90){oE+=farE+tubuleTint(x,y,px,330,341,0);oH+=farH;oY+=farY;return}
+  const inr=ductUnit(x,y,330,341),X=vDx,Y=vDy,r=vF||1e-3,sd=vI*9+vJ,wl=det(px,25,90)*det(px,25,160);
   const tail=epidLevel(y-Y,sag);
   const muscle=10+21*tail,te=mn(58-31*tail,inr*0.47),fringe=mn(11-6*tail,te*0.22);
   const b=ductDepth(X,Y,inr,341),room=profileRoom(o,x,y);
@@ -203,7 +214,7 @@ function epididymis(x,y,px,d,o){
   else{
     gLab='Spermatozoa in the lumen';
     E=H=0;spermLumen(x,y,px,g-te,tail,wl)}
-  oE+=mix(farE,E,wl);oH+=mix(farH,H,wl);oY+=mix(farY,Ys,wl);
+  oE+=mix(farE+tubuleTint(x,y,px,330,341,r),E,wl);oH+=mix(farH,H,wl);oY+=mix(farY,Ys,wl);
 }
 // Apply the same outline at the centres of the basal and principal cells.
 function epidN(o,X,Y,inr,roomGap,muscle,height,px){

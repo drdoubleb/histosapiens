@@ -2,18 +2,32 @@
 // Anchor everything to section coordinates in um, including the grain. No tile-local filters or neighbouring pixels.
 let secTable=null,secTint=null,sides=null;
 let secDetail=0,secFibre=0,secGrain=0,secFade=0;
+let lowFine=0,lowMid=0,lowBroad=0;
 function sectionLevel(px){
+  // Each band stays put as the slide moves. Drop the finer scales as a
+  // pixel takes in more tissue. Only the weights depend on magnification.
+  lowFine=0.012*det(px,8,32)*sstep(2,6,px);
+  lowMid=0.0086*det(px,32,112)*sstep(8,22,px);
+  lowBroad=0.0047*det(px,96,390)*sstep(32,72,px);
   secDetail=det(px,2,16);
-  if(!secDetail)return;
-  secFibre=det(px,1,4);secGrain=det(px,0.25,0.75);secFade=detL(px,0.75,16);
-  if(!secTable){
-    secTable=new Int8Array(128*128);secTint=new Int8Array(256*256);sides=new Float64Array(16*80);
+  if(secDetail){secFibre=det(px,1,4);secGrain=det(px,0.25,0.75);secFade=detL(px,0.75,16)}
+  if(!secTint&&px<390){
+    secTable=new Int8Array(128*128);
+    secTint=new Int8Array(256*256);if(!sides)sides=new Float64Array(16*80);
     for(let i=0;i<16384;i++)secTable[i]=(hi(i,7,617)>>>24)-128;
     for(let j=0;j<256;j++)for(let i=0;i<256;i++){
       secTint[(j<<8)+i]=62*speck(i*0.5,j*0.5)+44*speck(i*0.125+43,j*0.125+36,31)+21*speck(i*0.03125+17,j*0.03125+79,7);
     }
   }
 }
+// Variation within unresolved tissue. Use the section coordinates or the
+// local axes of a bundle, never screen or tile coordinates.
+function lowGrain(u,v){
+  let t=0;
+  if(lowFine)t=lowFine*secTint[(floor(u*0.182+v*0.071)&255)+((floor(v*0.182-u*0.071)&255)<<8)];
+  if(lowMid)t+=lowMid*secTint[(floor(u*0.037-v*0.026)&255)+((floor(v*0.037+u*0.026)&255)<<8)];
+  if(lowBroad)t+=lowBroad*secTint[(floor(u*0.013+v*0.0037)&255)+((floor(v*0.013-u*0.0037)&255)<<8)];
+  return t}
 // One periodic field sampled at incommensurate scales and angles. Signed, range [-1,1].
 function speck(x,y,mask=127){
   const i=floor(x),j=floor(y),a=x-i,b=y-j,l=i&mask,r=(i+1)&mask,t=(j&mask)<<7,d=((j+1)&mask)<<7;
@@ -62,11 +76,11 @@ function unitSides(k,i,j,size,jit,seed){
   sides[k+78]=(i+0.5+(sx-0.5)*jit)*size;
   sides[k+79]=(j+0.5+(sy-0.5)*jit)*size;
 }
-// Leaves vB and its normal for the capillaries, and the rounded depth vBS for the lining.
-// Gentle deviations around the edge are in um. Their scale does not grow with the size of a follicle.
-function roundUnit(x,y,size,jit,seed,soft){
-  const d=mn(2.5,size*0.078)*secDetail;
-  voro(x+d*speck(x*0.082,y*0.082),y+d*speck(x*0.082+57,y*0.082+11),size,jit,seed);
+// A bundle or lobule spans many samples even at low power. Reuse
+// its sides as for a follicle, with no rounding or displacement.
+function unitBorder(x,y,size,jit,seed,soft=0){
+  voro(x,y,size,jit,seed);
+  if(!sides)sides=new Float64Array(16*80);
   const k=(seed&15)*80;
   if(sides[k]!==size||sides[k+1]!==jit||sides[k+2]!==seed||sides[k+3]!==vI||sides[k+4]!==vJ)unitSides(k,vI,vJ,size,jit,seed);
   let best=1e9,next=1e9,nn=k+6;
@@ -76,9 +90,15 @@ function roundUnit(x,y,size,jit,seed,soft){
     if(q<best){next=best;best=q;nn=p}else if(q<next)next=q;
   }
   vNx=sides[nn];vNy=sides[nn+1];vB=best;
+  if(!soft)return;
   const t=mx(0,soft-(next-best));
   vBS=best-0.25*t*t/soft*secDetail;
 }
+
+// Gentle deviations around the edge are in um. Their scale does not grow with the size of a follicle.
+function roundUnit(x,y,size,jit,seed,soft){
+  const d=mn(2.5,size*0.078)*secDetail;
+  unitBorder(x+d*speck(x*0.082,y*0.082),y+d*speck(x*0.082+57,y*0.082+11),size,jit,seed,soft)}
 
 // A second, broader bend shared by neighbours of a tubule or an acinus.
 function profileUnit(x,y,seed){

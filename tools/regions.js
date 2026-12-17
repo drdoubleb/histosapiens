@@ -282,4 +282,10 @@ module.exports=[
     points:[[0,1,11.485,957.958,'spermatocyte'],[0,1,11.52,957.973,'elongating spermatid'],[0,1,-11.5,958,'opposite testis'],
       [0,1,10.67,940.61,'entry'],[0,1,12.12,938.6,'principal cells'],[0,1,-16,974.65,'storage'],[0,1,13.65,975.74,'exit'],
       [1,1,-53,950,'tubules'],[1,1,-49,935,'head'],[1,1,-41.22,951,'body'],[1,1,-43.7,961,'tail']]},
+  {name:'low-power',about:'first texture in each field and the change to four samples per pixel',tiles:1,
+    px:[2,4,4.1,5,8,14,16,25,32,40,48,64,89.9,90.1,128,240,250,251,256,390,512,780],
+    points:[...both(0,[[70,480,'myocardium'],[46,478,'blood'],[70,1080,'muscle'],[-80,620,'liver'],[15.34,14.67,'motor cortex'],
+      [130,628,'spleen'],[152,399,'node'],[113,612,'gastric wall'],[70.3,679.8,'adrenal']]),
+      ...both(1,[[0,65,'brain'],[-104,425,'chest wall']]),...both(2,[[63.5,51,'cervical cord']]),
+      [0,1,11.5,958,'testis'],[0,1,12,938.6,'epididymis'],[1,1,-53,950,'testis'],[1,1,-49,935,'epididymis']]},
 ];
