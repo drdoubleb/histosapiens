@@ -10,12 +10,12 @@ for(const sex of [0,1]){
     for(const side of [-1,1]){
       assert.equal(at(-62.2,118+side*0.85,p).part,'Unmyelinated axons');
       assert.equal(at(-62.2,118+side*1.68,p).organ,'Eye · retina')}
-    // Follow the afferent pathway through the sclera, orbit and skull.
+    // Follow the axons above the central vessels, from the disc to the chiasm.
     const seen=new Set();
     for(let j=1;j<path.length;j++){
       const [x,y]=path[j-1],[u,v]=path[j],N=Math.ceil((u-x)*40);
       for(let i=0;i<=N;i++){
-        const a=x+(u-x)*i/N,b=y+(v-y)*i/N,q=at(a,b,p);
+        const a=x+(u-x)*i/N,b=y+(v-y)*i/N-0.62*Math.min(1,Math.max(0,(-a-20)/7)),q=at(a,b,p);
         seen.add(q.organ);
         assert(['Eye · optic disc','Optic nerve','Optic chiasm'].includes(q.organ),
           'Interruption at '+a+', '+b+' mm by '+q.organ+' / '+q.part);
@@ -33,6 +33,7 @@ for(const sex of [0,1]){
   assert(layers.filter(p=>p==='Pial septum').length>=8);
   let beams=0,pores=0;
   for(let i=-800;i<=800;i+=4){
+    if(Math.abs(i)<210)continue; // stay either side of the central vessel channel
     const q=at(-61.49-0.125*(i/1000)**2,118+i/1000);
     if(q.part==='Lamina cribrosa')beams++;
     else{assert.equal(q.part,'Unmyelinated axons');pores++}}
