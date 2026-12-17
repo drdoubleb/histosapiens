@@ -34,6 +34,22 @@ function contour(x,y){
   return Math.max(...capsule)-Math.min(...capsule)}
 for(const sex of [0,1]){
   E.setSex(sex);
+  // Two adjacent vasa recta in a long section. The red-cell area should
+  // remain similar without synchronised rows every 8.48 µm along the axis.
+  // Project the red pixels onto the vessel direction and measure how
+  // strongly their phases agree at the old spacing (1 for perfect rows).
+  const n=320,rgba=new Uint8ClampedArray(n*n*4);
+  E.renderTile(-75946,710795,0.5,n,rgba);
+  let red=0,s=0,c=0;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const j=4*(y*n+x);
+    if(rgba[j]-rgba[j+2]>55&&rgba[j+1]<175){
+      const a=(0.24*x+0.97*y)*0.5*2*Math.PI/8.48;
+      red++;s+=Math.sin(a);c+=Math.cos(a)
+    }
+  }
+  assert.ok(red>0.2*n*n&&red<0.29*n*n,'vasa recta filling');
+  assert.ok(Math.hypot(s,c)/red<0.17,'regular rows of red cells');
   assert.ok(contour(-104748,753626)>7);
   assert.ok(contour(-105180,751905)>13);
 

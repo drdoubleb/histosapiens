@@ -45,8 +45,8 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `marrow.js` | Checks blood, platelets, marrow, bone surfaces and the nuclei of an osteoclast. |
 | `optic.js` | Traces the disc through the lamina to the chiasm and checks the sheaths and colour over zoom. |
 | `papilla.js` | Traces the ampullary lips and sphincter, measures the lining around each turn and checks submucosal vessel clearance and colour over zoom. |
-| `maturation.js` | Measures erythroid nuclear area and stain and checks indented, band-shaped and segmented granulocytic nuclei. |
-| `nephron.js` | Checks corpuscle variation, patency of the urinary pole and both medullary hairpins, and the changes in lining. |
+| `maturation.js` | Measures erythroid nuclear area and stain and checks indented, band-shaped and segmented granulocytic nuclei. Tests the rendered precursor positions for regular rows. |
+| `nephron.js` | Checks corpuscle variation, patency of the urinary pole, medullary hairpins and changes in lining. Measures red cell filling and alignment in paired vasa recta. |
 | `sweat.js` | Follows the lumen through a heel duct to the pore and counts turns in the epidermis. |
 | `ileocecal.js` | Checks the passage into the caecum, the valve muscle cores and the transition around both lips. |
 | `retinal.js` | Follows the central retinal vessels through the optic nerve and disc and compares vessel walls. |
@@ -59,7 +59,8 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `urethra.js` | Follows the male urethral lumen to the surface, including the linings in the prostate, bulb, shaft, fossa and meatus. |
 | `endocardium.js` | Follows the lining from blood to muscle in all four chambers and both atrioventricular openings. Checks the bends at the venous openings, the atrial tour view and the ventricular Purkinje fibres in both sexes. |
 | `urinary.js` | Traces both ureters from the renal pelves to the bladder and both bladder necks into the urethra. Checks the ureteric muscle layers, smooth trigone, lining around each opening, continuity of the wall above the prostate and tour stops. |
-| `gastric.js` | Measures relative pit depth in each region. Checks nuclear clearance across the body glands, low-power tiles on a fresh worker, both curvatures and the sagittal cardia. |
+| `gastric.js` | Measures relative pit depth in each region. Checks nuclear clearance across the body glands, low-power tiles on a fresh worker, both curvatures, the sagittal cardia and continuity across a cardiac fold. |
+| `gastric-vessels.js` | Traces the left gastric vessels to the coeliac trunk and portal vein, including the hidden confluence. Checks the open arterial lumen and wall at the gastric and splenic origins. |
 | `cortical.js` | Checks cortical neuron profiles, the orientation and nuclear contrast of a motor Betz cell, and appearance after a change of plane. |
 | `splenic.js` | Traces the splenic artery and vein to four hilar branches. Checks the sleeves of connective tissue and the portal confluence behind the pancreas. |
 | `hepatic.js` | Follows both hepatic ducts to their interlobular branches, checks both sides of the walls against the full outlines and verifies the lining, portal vessels and lobule tour. |
@@ -77,7 +78,7 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `same.js plane sex x0 y0 x1 y1 [px[,px] [tiles]]` | Is a box exactly as it was? Every pixel of it in both builds at the pixel sizes given (default 100 µm), counted by level, then random tiles at 1, 4 and 16 µm per pixel. Ends `same` or `differs`. For a change that must leave a part of the body, or another plane, untouched. |
 | `noworker.js [throw\|dead]` | Opens the built page in a headless browser with web workers failing. The page must fall back to the main thread and fill the view. |
 | `landmarks.js` | Checks the coordinates and tissue names of the extra search results across all relevant sections and anatomies. |
-| `atlas.js` | Exercises search and slide labels with controlled worker replies. Checks keyboard and phone navigation, magnification, labelled points, overlap, stale answers and inactivity when switched off. |
+| `atlas.js` | Exercises search and slide labels with controlled worker replies. Checks the initial labels on desktop and phone, keyboard and touch navigation, magnification, empty lumens, overlap, stale answers and inactivity when switched off. |
 | `labels.js` | Delays label replies in the built viewer. Checks that a stationary view accepts its answer and that changing the tour stop or anatomy discards an obsolete reply. |
 | `viewer.js` | Checks Fit, objective and keyboard behaviour, small screens and high-density tile coverage. Delays distinctly coloured tiles to check switches in both directions, the overview, shared fields, background loading and the worker limit on a low-memory device. |
 

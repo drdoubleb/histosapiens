@@ -451,6 +451,7 @@ function detrusor(x,y,px,lab){ // interlacing bundles: some run in the plane and
   let c=DTC;if(px<300){const a=line(w2*890,31,px),b=line(abs(w-0.62)*1920,23,px);c=a+b-a*b}
   if(c>0){lobMix(c,DTE,FIBH,e0,h0);if(c>0.5)gLab='Interstitial connective tissue'}
 }
+function foldKnot(clearance,h,height){return mn(height,900*mx(0,clearance-1.15*h))}
 function tubeClr(o){ // for each position along a tube's wall: how far (mm) the lumen runs before another part of the wall is nearer. Folds are kept shorter than this,
   const sh=o.sh,L=sh.L,poly=sh.poly,cum=sh.cum,m=poly.length/2,n=Math.max(8,Math.ceil(L/0.4)),c=new Float32Array(n),tmax=mn(sh.band-0.3,4.5); // so they never cross the lumen's midline or pile up in a tight corner
   let k=0;
@@ -680,8 +681,16 @@ function tube(x,y,px,d,o){
   if(g<-vil-fA-40){gLab='Lumen';if(ln)gOrg=ln;if(o.lum)o.lum(x,y,px,g+vil+fA);return}   // (o.lum: what a lumen holds, told how far it is from the tips of the folds)
   const sRaw=obOn?obUu:fx&&o.fxV?fxT:sarc(o.sh,x/1000,y/1000)*1000,s=o.sK?sKs(o.sK,sRaw):sRaw;let gm=g,sm=s;   // (o.sK: beyond this point of the outline, distance along it is counted as it was before a stretch was added to it)
   if(mj&&g<tm+80&&muc!==mucUro){mrgFoot(o,mj,mR,x/1000,y/1000);sm=sarc(o.sh,mfX,mfY)*1000}   // round a shared corner the glands turn with the surface (see mrgFoot)
-  if(fA&&o.sh.poly){const cl=o.clr||(o.clr=tubeClr(o)),q=sRaw/(o.sh.L*1000)*cl.length-0.5,i0=floor(q),n=cl.length,c0=cl[(i0+n)%n],c1=cl[(i0+1+n)%n],lim=900*mx(0,mix(c0,c1,q-i0)-1.15*o.sh.h);   // also stay a grid cell short of the midline, where distance along the wall is blurred
-    if(lim<fA){fA=lim;fAd=lim>0?0.9*(c1-c0)*n/o.sh.L:0}}
+  if(fA&&o.sh.poly){const cl=o.clr||(o.clr=tubeClr(o)),q=sRaw/(o.sh.L*1000)*cl.length-0.5,i0=floor(q),n=cl.length,c0=cl[(i0+n)%n],c1=cl[(i0+1+n)%n],t=q-i0;
+    if(muc===mucStomach){
+      // A step in the slope of a ruga cuts every gland crossing it. Limit the
+      // height at each clearance sample first, then use a cubic B-spline for
+      // both the surface and its slope, including where the limit releases.
+      const h=o.sh.h,a=foldKnot(c0,h,fA),b=foldKnot(c1,h,fA),u=1-t,
+        l=(foldKnot(cl[(i0+n-1)%n],h,fA)-2*a+b)*u*u,r=(a-2*b+foldKnot(cl[(i0+2)%n],h,fA))*t*t;
+      fA=mix(a,b,t)+(u*l+t*r)/6;fAd=(b-a+(r-l)*0.5)*n/(1000*o.sh.L)}
+    else{const lim=900*mx(0,mix(c0,c1,t)-1.15*o.sh.h);   // also stay a grid cell short of the midline, where distance along the wall is blurred
+      if(lim<fA){fA=lim;fAd=lim>0?0.9*(c1-c0)*n/o.sh.L:0}}}
   if(fA){const u=s*fm/o.fP,ph=TAU*u+2.4*vn1pd(u*0.5,o.fN/2,o.seed),dph=(TAU+1.2*vnD)*fm/o.fP,sn=sin(ph);
     let f=fA*(0.5+0.5*sn),fd=fA*0.5*cos(ph)*dph+fAd*(0.5+0.5*sn),f2=-fA*0.5*sn*dph*dph;   // the fold's height here, its slope along the wall, and how fast that is changing
     if(o.fK){const k=o.fK,q=0.5+0.5*sn,cq=0.5*cos(ph),qk=q**k,q1=q**(k-1);f=fA*qk;fd=fA*k*q1*cq*dph+fAd*qk;f2=fA*k*((k-1)*q**(k-2)*cq*cq-q1*0.5*sn)*dph*dph}   // (o.fK: folds raised to this power, narrow valves with flat wall between them)

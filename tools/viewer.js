@@ -15,7 +15,8 @@ const assert=require('node:assert/strict'),path=require('node:path'),{browser,RO
           if(q.warm!==undefined){warms.push(q.warm);return}
           const reply=()=>{
             const data={id:q.id,key:q.key};
-            if(q.find)data.loc=[q.x,q.y];
+            if(q.samples)data.samples=Array(q.samples.length/2).fill(['Glass','',true]);
+            else if(q.find)data.loc=[q.x,q.y];
             else if(q.n||q.w){
               const pixels=new Uint32Array(q.n?q.n*q.n:q.w*q.h);
               pixels.fill(q.sex?0xffee4400:0xff0044ee);data.buf=pixels.buffer}

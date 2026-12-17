@@ -3,13 +3,13 @@ const assert=require('node:assert/strict'),{engine,BUILD}=require('./lib');
 const E=engine(BUILD),at=(x,y,px)=>E.identify(x,y,px);
 // One small coronal field, including the bodies of the cells, not just their nuclei.
 const cells=[
-  [143132.690,409377.957,'Early erythroid precursor'],
-  [143132.075,409371.120,'Erythroid precursor'],
-  [143141.523,409378.644,'Late erythroid precursor'],
-  [143141.005,409387.198,'Myeloid precursor'],
-  [143132.666,409394.392,'Granulocyte · indented nucleus'],
-  [143141.032,409395.196,'Granulocyte · band form'],
-  [143132.097,409403.071,'Segmented granulocyte']];
+  [143144.652,409383.525,'Early erythroid precursor'],
+  [143135.095,409382.982,'Erythroid precursor'],
+  [143138.657,409390.315,'Late erythroid precursor'],
+  [143155.574,409409.389,'Myeloid precursor'],
+  [143135.875,409403.603,'Granulocyte · indented nucleus'],
+  [143125.986,409380.244,'Granulocyte · band form'],
+  [143157.212,409386.877,'Segmented granulocyte']];
 for(const sex of [0,1]){
   E.setSex(sex);
   for(const [x,y,part] of cells){
@@ -53,4 +53,28 @@ assert.equal(components(segmented.mask,0),1);
 assert.equal(components(segmented.mask,3),3);
 for(const p of [round,indented,band])assert.equal(components(p.mask,3),1);
 assert.ok(round.dark>band.dark&&round.dark>segmented.dark);
-console.log('Marrow maturation passed in both anatomies. Erythroid nuclear area (µm²)',early.area.toFixed(1),'to',late.area.toFixed(1));
+
+// Test the section for rows. Measure centroids of dark precursor profiles
+// at least 8 µm² across a 230 µm field. For each possible row spacing, fold
+// each coordinate onto a circle. Aligned rows point the same way (mean
+// vector length near one). With no preferred phase they cancel.
+const side=460,profiles=new Uint8Array(side*side),centres=[];
+for(let j=1;j<side-1;j++)for(let i=1;i<side-1;i++){
+  const q=at(143025+i*0.5,409272+j*0.5,0.5);
+  if(q.rgb[0]<155&&/precursor|granulocyte/i.test(q.part))profiles[j*side+i]=1}
+for(let k=0;k<profiles.length;k++)if(profiles[k]){
+  const queue=[k];let sx=0,sy=0;profiles[k]=0;
+  for(const p of queue){
+    sx+=p%side;sy+=Math.floor(p/side);
+    for(const z of [p-1,p+1,p-side,p+side])if(profiles[z]){profiles[z]=0;queue.push(z)}}
+  if(queue.length>=32)centres.push([0.5*sx/queue.length,0.5*sy/queue.length])}
+assert.ok(centres.length>220,'too few precursor profiles');
+let peak=0;
+for(const axis of [0,1])for(let step=60;step<=102;step++){
+  let sx=0,sy=0;
+  for(const xy of centres){
+    const angle=2*Math.PI*xy[axis]/(step/10);
+    sx+=Math.cos(angle);sy+=Math.sin(angle)}
+  peak=Math.max(peak,Math.hypot(sx,sy)/centres.length)}
+assert.ok(peak<0.25,'precursor centres line up in rows, peak '+peak);
+console.log('Marrow maturation passed in both anatomies. Erythroid nuclear area (µm²)',early.area.toFixed(1),'to',late.area.toFixed(1),'peak alignment',peak.toFixed(3));

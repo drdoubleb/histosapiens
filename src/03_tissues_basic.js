@@ -243,8 +243,8 @@ function mwSet(red){const t=0.95*(1-0.62*red);mwRed=red;MWP=lut(MWTP,t);{const u
   const lc=exp(-(0.7*mwCH+0.85*mwCE+0.82*mwCR));mwPF=(exp(-(0.7*mwFH+0.85*mwFE+0.82*mwFR))-lc)/(exp(-0.85*MWXE)-lc)}
 // (what has been worked out for a patch, or for a cell, is kept: each is asked for by every pixel of it, and by its neighbours)
 const mwRI=new Int32Array(512),mwRJ=new Int32Array(512),mwRK=new Float64Array(512).fill(-1),mwRV=new Float64Array(512);
-const mwQI=new Int32Array(256),mwQJ=new Int32Array(256),mwQK=new Float64Array(256).fill(-1),mwQV=new Float64Array(256);
-const mwBI=new Int32Array(256),mwBJ=new Int32Array(256),mwBK=new Float64Array(256).fill(-1),mwBV=new Float64Array(256);
+const mwQI=new Int32Array(1024),mwQJ=new Int32Array(1024),mwQK=new Float64Array(1024).fill(-1),mwQV=new Float64Array(1024);
+const mwBI=new Int32Array(1024),mwBJ=new Int32Array(1024),mwBK=new Float64Array(1024).fill(-1),mwBV=new Float64Array(1024);
 function mwRad(i,j){ // the radius of the fat cell of patch (i,j), um (far below zero: the patch holds none)
   const k=(i&63)|((j&7)<<6);if(mwRK[k]===mwRed&&mwRI[k]===i&&mwRJ[k]===j)return mwRV[k];
   let R=78*MWQ*(0.78+0.44*h2(i,j,1100)),m=1e9;
@@ -278,7 +278,7 @@ const MGE=0.34,MGH=0.13;   // the loose ground of cellular marrow, between its c
 function mwNuc(h,n,fade,px,base,ar){if(px<=1.3||nM>=1||nM<=0)return h>n?h:n;const m=nM*fade*ar/(ar+px*px/12);return -Math.log((1-m)*exp(-0.7*h)+m*exp(-0.7*(h>base?h:base)))/0.7}
 // Granulocytic maturation. In a section a shallow indentation, a band and
 // linked lobes are useful landmarks. The nuclear outline stays within the
-// cell's own free circle, even as the fold turns relative to its neighbours.
+// nuclear envelope, even as the fold turns relative to its neighbours.
 function mwGranulocyte(dx,dy,r,a,stage,px,c,fade,h){
   const ca=cos(a),sa=sin(a);
   if(c>0.5&&px<2.5)gLab=stage>=0.61?'Granulocyte':'Myeloid precursor';
@@ -325,6 +325,28 @@ function mwChannel(x,y){
   mwTx=(0.8*gy+0.6*gx)/mx(1e-6,g);mwTy=(0.6*gy-0.8*gx)/mx(1e-6,g);
   return 122*abs(mix(mix(l,r,s),mix(d,q,s),t)-0.51)/mx(0.24,g)-8.5;
 }
+// Place a candidate anywhere in each small square. Of two candidates whose
+// nuclei would crowd one another, keep the earlier one in a random order. Only the
+// neighbours matter, since the exclusion distance is below the grid step. This
+// leaves irregular spacing and occasional small gaps, with room for both
+// rims of cytoplasm to extend beyond the midpoint and overlap in section.
+const MWS=6.8,mwSI=new Int32Array(1024).fill(-1e9),mwSJ=new Int32Array(1024),mwSR=new Float64Array(1024);
+// A tile can reach the same candidate from many pixels. Retain its size,
+// local sinus and lineage mix, each a function of its centre alone.
+const mwSD=new Float64Array(1024),mwSX=new Float64Array(1024),mwSY=new Float64Array(1024),mwMix=new Float64Array(1024);
+function mwSize(i,j,cx,cy,k){
+  if(mwSI[k]===i&&mwSJ[k]===j)return mwSR[k];
+  mwSI[k]=i;mwSJ[k]=j;
+  const rank=hi(i,j,1119),r=2.66+0.88*h2(i,j,1120);
+  for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){
+    if(hi(a,b,1119)>=rank)continue;
+    const h=hi(a,b,46),dx=(a+(h&65535)/65536)*MWS-cx,dy=(b+(h>>>16)/65536)*MWS-cy;
+    const limit=r+2.34+0.88*h2(a,b,1120);
+    if(dx*dx+dy*dy<limit*limit)return mwSR[k]=0}
+  mwSD[k]=mwChannel(cx,cy);mwSX[k]=mwTx;mwSY[k]=mwTy;
+  mwMix[k]=0.17+0.62*sstep(0.50,0.85,vnoise(cx/45,cy/45,1112));
+  return mwSR[k]=r
+}
 function marrow(x,y,px,red){
   gLab=red>0.5?'Haematopoietic marrow':'Fatty marrow';
   if(red!==mwRed)mwSet(red);
@@ -361,20 +383,6 @@ function marrow(x,y,px,red){
     // cellular marrow
     cE=MGE;cH=MGH;   // the loose ground between the cells
     if(px<7.5){
-      // Every cell is drawn whole. Its nucleus is no larger than fits inside its own patch of the tessellation, and its cytoplasm stops a hair short of the
-      // patch's edge, so two cells that crowd each other are flattened against one another, with a cleft between, and neither is sliced.
-      voroB(x,y,8.4,0.62,46);const sI=vI,sJ=vJ,t=h2(sI,sJ,47),t2=h2(sI,sJ,48),sDx=vDx,sDy=vDy,sF2=vF,sB=vB,inr=cellInr(sI,sJ,8.4,0.62,46);
-      // ...and only where the whole of it is clear of fat cells, of a megakaryocyte and of bone. The room it has is measured from its own centre, so the
-      // answer is the same for every pixel of the cell.
-      const cx=x-sDx,cy=y-sDy;let room=1e9,fade=1;
-      if(isFat||b<16){const k=(sI&15)|((sJ&15)<<4);if(mwQK[k]===mwRed&&mwQI[k]===sI&&mwQJ[k]===sJ)room=mwQV[k];else{room=fatRoom(cx,cy);mwQI[k]=sI;mwQJ[k]=sJ;mwQK[k]=mwRed;mwQV[k]=room}}
-      if(mk)room=mn(room,hyp(mDx-sDx,mDy-sDy)-20);
-      if(mwN<mwTh+0.05){const k=(sI&15)|((sJ&15)<<4);let d;                           // trabeculae and the osteoblasts along them (kept for the cell, like its room among the fat cells)
-        if(mwBK[k]===mwTh&&mwBI[k]===sI&&mwBJ[k]===sJ)d=mwBV[k];else{d=trabD(cx,cy,mwTh,trabN(cx,cy));mwBI[k]=sI;mwBJ[k]=sJ;mwBK[k]=mwTh;mwBV[k]=d}
-        room=mn(room,d-(d<17?liningWidth(cx,cy):0))}
-      if(ocNear)room=mn(room,ocClear(cx,cy));
-      if(mwDc<16){if(mwSh)room=mn(room,(-sdf(mwSh,cx/1000,cy/1000)-mwCt)*1000);     // the inner face of the cortex
-        else fade=sstep(1.5,8,mwDc)}                                                 // (where the bone's outline is not to hand, the cells fade out towards it)
       // Choose the lineage at the centre, so the sinus never cuts a
       // nucleus in two. A minority of the cords are rich in erythroblasts;
       // granulocytic profiles predominate elsewhere. Free red cells are in
@@ -383,35 +391,68 @@ function marrow(x,y,px,red){
       if(active){const d=mwChannel(x,y),w=aa(-d,px);
         cE=mix(cE,0.09,w)+0.17*line(abs(d),0.65,px);
         cH*=1-0.94*w;if(d<0&&px<4)gLab='Marrow sinusoid'}
-      const sd=active?mwChannel(cx,cy):1e9;
-      if(sd<2.4){
-        if(sd>=-2.4&&t<0.71&&room>4.2&&inr>2.8){
-          const rn=mn(inr-0.1,4.1),hn=nucl(sDx,sDy,rn,1.23,mwTx,mwTy,px,1.88,0.24);
-          cH+=hn*fade;if(nM>0.5&&px<2.5)gLab='Sinusoidal endothelium'}
-        else if(sd<-2.7&&t<0.83){
-          const r=mn(3.45,inr-0.12);
-          if(r>2.35&&room>r+0.4){cR=1.48*fade*redFree(sDx,sDy,px,r,hi(sI,sJ,49));cH*=1-redSection.mask*fade;
-            if(redSection.mask>0.5&&px<4)gLab='Marrow sinusoid'}}}
-      else if(t<0.13&&!active){const r=mn(3.3,inr-0.2);if(r>2.6&&room>r+0.4){cR=1.4*fade*redFree(sDx,sDy,px,r,hi(sI,sJ,49));cH*=1-redSection.mask*fade}}
-      else if(t<(active?0.17+0.62*sstep(0.50,0.85,vnoise(cx/45,cy/45,1112)):0.5)){
-        // Among the erythroblasts, larger open nuclei and basophilic rims
-        // give way to small pyknotic nuclei in haemoglobinised cytoplasm.
-        const early=active&&t2>0.74&&inr>3.2,late=active&&t2<0.32,
-          rn=early?mn(3.85,inr-0.38):late?mn(2.02,inr-0.76):mn(3.1,inr-0.55),
-          rc=rn+(early?1.47:late?1.62:1.1);
-        if(inr>2.55&&room>rc+0.3){
-          const c=aa(mn(rc-sF2,sB-0.3),px)*fade,dens=early?1.91:late?3.22:2.5,ves=early?0.49:0,
-            a=late?h2(sI,sJ,1118)*TAU:0,dx=late?0.46*cos(a):0,dy=late?0.46*sin(a):0,
-            n=nucl(sDx-dx,sDy-dy,rn,rn,1,0,px,dens,ves);
-          cE=mix(cE,early?0.31:late?0.61:0.46,c);
-          if(late)cR=0.1*c;
-          cH=mwNuc(mix(cH,early?0.59:late?0.09:0.36,c),fade*n,fade,px,dens*(1-0.42*ves),rn*rn);
-          if(c>0.5&&px<2.5)gLab=early&&px<1.5?'Early erythroid precursor':late&&px<1.5?'Late erythroid precursor':'Erythroid precursor'}}
-      else if(t<0.94){const r=mn(4,inr-0.55),rc=r+(active?2.04-0.68*t2:1.7);
-        if(r>2.2&&room>rc+0.3){
-          const c=aa(mn(rc-sF2,sB-0.3),px)*fade,a=(active?h2(sI,sJ,1118):t2)*TAU;
-          cE=mix(cE,active?0.60+0.18*speck(x*1.8,y*1.8)*det(px,0.35,1.5):0.62*(0.92+0.16*vnoise(x/1.4,y/1.4,49)*det(px,0.5,2)),c);
-          cH=mwGranulocyte(sDx,sDy,r,a,active?t2:0,px,c,fade,mix(cH,0.1,c))}}
+      // Draw full profiles, including rims from adjoining squares. The
+      // whole-cell clearance tests below use the very same centre at every
+      // pixel, including when it has come from a different tile.
+      let best=0;
+      const rough=px>=2?0:0.28*speck(x*0.4,y*0.4)*det(px,0.5,2);
+      const reach=6.33+px*0.55,x1=floor((x+reach)/MWS),y1=floor((y+reach)/MWS);
+      for(let sJ=floor((y-reach)/MWS);sJ<=y1;sJ++)for(let sI=floor((x-reach)/MWS);sI<=x1;sI++){
+        const h=hi(sI,sJ,46),cx=(sI+(h&65535)/65536)*MWS,cy=(sJ+(h>>>16)/65536)*MWS,
+          sDx=x-cx,sDy=y-cy,d2=sDx*sDx+sDy*sDy;
+        if(d2>reach*reach)continue;
+        const k=(sI&127)|((sJ&7)<<7),span=mwSize(sI,sJ,cx,cy,k);
+        if(!span)continue;
+        const t=h2(sI,sJ,47),t2=h2(sI,sJ,48);
+        let room=1e9,fade=1;
+        if(isFat||b<16){if(mwQK[k]===mwRed&&mwQI[k]===sI&&mwQJ[k]===sJ)room=mwQV[k];else{room=fatRoom(cx,cy);mwQI[k]=sI;mwQJ[k]=sJ;mwQK[k]=mwRed;mwQV[k]=room}}
+        if(mk)room=mn(room,hyp(mDx-sDx,mDy-sDy)-20);
+        if(mwN<mwTh+0.05){let d;                           // trabeculae and the osteoblasts along them (kept for the cell, like its room among the fat cells)
+          if(mwBK[k]===mwTh&&mwBI[k]===sI&&mwBJ[k]===sJ)d=mwBV[k];else{d=trabD(cx,cy,mwTh,trabN(cx,cy));mwBI[k]=sI;mwBJ[k]=sJ;mwBK[k]=mwTh;mwBV[k]=d}
+          room=mn(room,d-(d<17?liningWidth(cx,cy):0))}
+        if(ocNear)room=mn(room,ocClear(cx,cy));
+        if(mwDc<16){if(mwSh)room=mn(room,(-sdf(mwSh,cx/1000,cy/1000)-mwCt)*1000);     // the inner face of the cortex
+          else fade=sstep(1.5,8,mwDc)}                                                 // (where the bone's outline is not to hand, the cells fade out towards it)
+        const sd=active?mwSD[k]:1e9;
+        if(sd<2.4){
+          if(sd>=-2.4&&t<0.71&&room>4.2&&span>2.8){
+            const rn=span,hn=nucl(sDx,sDy,rn,1.23,mwSX[k],mwSY[k],px,1.88,0.24);
+            cH+=hn*fade;if(nM>0.5&&px<2.5&&nM+1>best){best=nM+1;gLab='Sinusoidal endothelium'}}
+          else if(sd<-2.7&&t<0.83){
+            const r=mn(3.45,span);
+            if(room>r+0.4){cR+=1.48*fade*redFree(sDx,sDy,px,r,hi(sI,sJ,49));cH*=1-redSection.mask*fade;
+              if(redSection.mask>0.5&&px<4&&redSection.mask>best){best=redSection.mask;gLab='Marrow sinusoid'}}}}
+        else if(t<0.13&&!active){const r=mn(3.3,span);if(room>r+0.4){cR+=1.4*fade*redFree(sDx,sDy,px,r,hi(sI,sJ,49));cH*=1-redSection.mask*fade}}
+        else if(t<0.94){
+          // A little ellipticity, a softly uneven edge and independently
+          // stained rims. Where two profiles meet, prefer the label of the
+          // nucleus under the pointer over the other cell's cytoplasm.
+          const tilt=hi(sI,sJ,1121),p=(tilt&65535)/327680-0.1,q=(tilt>>>16)/327680-0.1,
+            dist=sqrt(d2+(sDx*sDx-sDy*sDy)*p+2*sDx*sDy*q)+rough;
+          if(t<(active?mwMix[k]:0.5)){
+            // Among the erythroblasts, larger open nuclei and basophilic rims
+            // give way to small pyknotic nuclei in haemoglobinised cytoplasm.
+            const early=active&&t2>0.74&&span>2.85,late=active&&t2<0.32,
+              rn=early?span+0.05:late?1.93+0.15*(span-3):span-0.31,
+              rc=rn+(early?1.47:late?1.62:1.1);
+            if(room>rc+0.76&&dist<rc+0.5*px+0.12){
+              const c=aa(rc-dist,px+0.24)*fade,dens=early?1.91:late?3.22:2.5,ves=early?0.49:0,
+                a=late?h2(sI,sJ,1118)*TAU:0,dx=late?0.46*cos(a):0,dy=late?0.46*sin(a):0,
+                n=nucl(sDx-dx,sDy-dy,rn,rn,1,0,px,dens,ves);
+              cE+=((early?0.31:late?0.61:0.46)-MGE)*c;
+              if(late)cR+=0.1*c;
+              cH+=mwNuc(mix(MGH,early?0.59:late?0.09:0.36,c),fade*n,fade,px,dens*(1-0.42*ves),rn*rn)-MGH;
+              if(c>0.5&&px<2.5&&c+nM>best){
+                best=c+nM;gLab=early&&px<1.5?'Early erythroid precursor':late&&px<1.5?'Late erythroid precursor':'Erythroid precursor'}}}
+          else{const r=span,rc=r+(active?1.86-0.66*t2:1.7);
+            if(room>rc+0.76&&dist<rc+0.5*px+0.12){
+              const c=aa(rc-dist,px+0.24)*fade,a=(active?h2(sI,sJ,1118):t2)*TAU;
+              cE+=((active?0.60+0.18*speck(x*1.8,y*1.8)*det(px,0.35,1.5):0.62*(0.92+0.16*vnoise(x/1.4,y/1.4,49)*det(px,0.5,2)))-MGE)*c;
+              const old=gLab;
+              cH+=mwGranulocyte(sDx,sDy,r,a,active?t2:0,px,c,fade,mix(MGH,0.1,c))-MGH;
+              if(c>0.5&&px<2.5&&c+nM>best)best=c+nM;else gLab=old}}
+        }
+      }
       const w=det(px,2.5,7.5);cH=mix(MWH,cH,w);cR=mix(MWR,cR,w);cE=mix(MWE,cE,w);
     }else{cH=MWH;cR=MWR;cE=MWE}
   }

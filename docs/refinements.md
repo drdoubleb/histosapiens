@@ -20,7 +20,9 @@ The eye is projected into the sagittal section. The number of processes, fibres 
 
 ## Marrow maturation
 
-In the coronal tour, go from **Bone marrow** to **Marrow maturation**. Above the centre, look for a larger erythroblast with basophilic cytoplasm and a smaller one with a dense round nucleus and pink rim. Below the centre, compare an indented nucleus, a band and linked lobes. The labels describe representative appearances in H&E. The distribution of profiles is illustrative and should not be used for a differential count.
+In the coronal tour, go from **Bone marrow** to **Marrow maturation**. Look for a larger erythroblast with basophilic cytoplasm and a smaller one with a dense round nucleus and pink rim. Compare an indented nucleus, a band and linked lobes. The labels describe representative appearances in H&E. The distribution of profiles is illustrative and should not be used for a differential count.
+
+The plate below shows the earlier spacing. [Compare the current marrow field](slide-refinements/README.md#kidney-bone-marrow-and-stomach) to see the more irregular spacing and overlapping cytoplasm.
 
 ![Marrow cords with erythroid and granulocytic precursors at increasing magnification](refine-marrow.webp)
 

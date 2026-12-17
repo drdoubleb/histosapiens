@@ -1,6 +1,6 @@
 # Finding and labelling tissue
 
-Press **A** or turn on **Slide labels** in the menu. Press **/** to search. On a phone, tap **Labels** or open **Menu** to search. Everything shown here comes from the built viewer.
+Slide labels start on. Press **A** or use **Slide labels** in the menu to toggle them. Press **/** to search. On a phone, tap **Labels** or open **Menu** to search. Everything shown here comes from the built viewer.
 
 | Original whole mount | Whole mount with labels enabled |
 | --- | --- |
@@ -28,4 +28,4 @@ Try **type 2 pneumocyte**. Look for the plump cell where the thin alveolar walls
 
 ## Reading the pointers
 
-The viewer checks the tissue under each pin at the current resolution. It samples the field again after you move, including away from tour stops. A structure can go unlabelled if no point falls on it, the field is crowded or the model gives it a broader tissue name. For example, **Neutrophil** and **Eosinophil** lead to different cells and both return **Leukocyte** in the live readout.
+The viewer checks the tissue under each pin at the current resolution. Pointers for organs and cell layers skip empty lumens. A specifically named space, such as a gastric pit, can still have a pointer of its own. It samples the field again after you move, including away from tour stops. A structure can go unlabelled if no point falls on it, the field is crowded or the model gives it a broader tissue name. For example, **Neutrophil** and **Eosinophil** lead to different cells and both return **Leukocyte** in the live readout.

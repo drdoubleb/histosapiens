@@ -154,7 +154,7 @@ if(window.visualViewport){
 
 // ---------- on-slide labels ----------
 const annotations=$('annotations');
-let labelsOn=false,labelView='',labelTimer=0,labelGeneration=0;
+let labelsOn=$('labelToggle').getAttribute('aria-pressed')==='true',labelView='',labelTimer=0,labelGeneration=0;
 function toggleLabels(){
   labelsOn=!labelsOn;
   for(const id of ['labelToggle','quickLabels'])$(id).setAttribute('aria-pressed',String(labelsOn));
@@ -221,21 +221,26 @@ async function sampleField(generation){
 const largeRegion=/^(?:Renal (?:cortex|medulla|pelvis|papilla)|Minor calyx|Vitreous body|(?:Anterior|Posterior) chamber|Myocardium|White matter|Grey matter|Corpus callosum|Cerebellar cortex|Adrenal (?:cortex|medulla))\b/;
 const principal=/^(Cerebrum|Cerebellum|Brain|Heart|Liver|Kidney|Spleen|Stomach|(?:Left |Right )?lung|Uterus|Femur|Tibia|Humerus|Urinary bladder|Spinal cord|Eye|Pancreas|Pons|Medulla oblongata|Midbrain)$/i;
 const generic=/^(?:Glass|Background|Lumen|Blood|Stroma|Fat|Adipose tissue|Loose connective tissue|Connective tissue|Skeletal muscle|Body wall|Skin|Subcutis|Fascia|White matter|Grey matter)$/i;
+// A pin can name a space itself. Its surrounding organ, epithelium or cells
+// must be pinned to visible tissue instead, even at overview magnifications.
+const namedSpace=/\b(?:lumen|cavity|space|fissure|ventricle|chamber|alveoli|gastric pit|renal pelvis|calyx)\b/i;
 function candidates(points,tissues,s){
   const groups=new Map(),overview=s>100,close=s<=3;
   const focus=points[0]?.priority===3?tissues[0][0].split(' · ')[0]:'';
   for(let i=0;i<points.length;i++){
-    const [organ,part]=tissues[i],p=points[i];
-    if(!organ||organ==='Glass')continue;
+    const [organ,part,clear]=tissues[i],p=points[i];
+    // Reject a generic lumen before a fallback can rename it after its wall.
+    if(!organ||organ==='Glass'||part==='Lumen')continue;
     const root=organ.split(' · ')[0];
     // Between whole organs and cells, prefer named regions and layers. Do not call
     // out individual cells when their profiles are only a pixel or two across.
     const region=part&&!generic.test(part)&&!/(cell|cyte|blast|nucle(us|i)|capillary|leukocyte|macrophage|neuron)\b/i.test(part);
     const local=root===focus;
     const usePart=part&&(close||region&&(s<15||plane===2&&s<100)||local&&s<320&&largeRegion.test(part));
+    if(clear&&(!usePart||!namedSpace.test(part)))continue;
     let name=usePart?part:overview?root:organ;
     if(name.startsWith('Eye · '))name=name[6].toUpperCase()+name.slice(7);
-    if(!name||name==='Glass'||name==='Lumen'||overview&&!usePart&&generic.test(name))continue;
+    if(!name||name==='Glass'||overview&&!usePart&&generic.test(name))continue;
     let group=groups.get(name);
     if(!group){
       group={name,pts:[],x:0,y:0,best:0,local};groups.set(name,group)}
