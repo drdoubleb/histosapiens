@@ -414,8 +414,10 @@ function lung(x,y,px,d,o){
         const Rl=R*(0.58+0.07*sin(7*th+h*30));
         if(r<Rl){gLab='Bronchiole lumen';return}
         if(px>30){oE+=0.605;oH+=0.182;oY+=0.085;gLab='Bronchiole';return}
-        if(r<Rl+20){gLab='Bronchiolar epithelium';oE+=0.55;oH+=0.1;const n=Math.round(TAU*Rl/6.4);oH+=mix(0.6,ringN(th,r,r-Rl,12.5,n,3.6,2.1,px,1.9,0.3,sd),det(px,1.5,6));
-          if(r<Rl+2.2&&px<0.7)oE+=0.3*(0.5+0.5*sin(th*Rl/0.45));return}
+        // Count nuclei once around the mean nuclear radius. Recounting on
+        // every fold of the lumen split single nuclei into dark slivers.
+        if(r<Rl+20){gLab='Bronchiolar epithelium';oE+=0.55;oH+=0.1;const n=Math.round(TAU*(0.58*R+12.5)/6.4);oH+=mix(0.6,ringN(th,r,r-Rl,12.5,n,3.6,2.1,px,1.9,0.3,sd),det(px,1.5,6));
+          if(r<Rl+2.2&&px<0.7)oE+=0.3*(0.5+0.5*sin(th*Math.round(0.58*R/0.45)));return}
         if(r<R*0.84){gLab='Bronchiolar smooth muscle';smusL(th*r,r,px);return}
         gLab='Peribronchiolar adventitia';fibro(x,y,px,0.5,125);
         const k=sstep(0.6,0.75,vnoise(x/45,y/45,93));if(k>0)oK+=k*2.2*(0.35+0.65*sstep(0.35,0.6,vnoise(x/3.2,y/3.2,126)));
@@ -814,7 +816,7 @@ function cerebellum(x,y,px,d,o){
 function brainstemC(x,y,px){
   let qx=x,qy=y;if(px<14&&nearCell(x,y)){qx=ncX;qy=ncY}   // where a neuron lies, its centre stands in for the pixel
   const X=qx/1000,ax=abs(X),Y=qy/1000+1.2*(vnoise(qx/3000,qy/3000,490)-0.5)+0.9*(vnoise(qx/650,qy/650,498)-0.5);
-  const grey=n=>{cortexG(x,y,px,1200);if(gLab==='Cerebral cortex')gLab=n;else if(gLab==='Pyramidal neuron')gLab='Neuron'},white=n=>{whiteM(x,y,px);gLab=n};
+  const grey=(n,depth=1200)=>{cortexG(x,y,px,depth);if(gLab==='Cerebral cortex')gLab=n;else if(gLab==='Pyramidal neuron')gLab='Neuron'},white=n=>{whiteM(x,y,px);gLab=n};
   const tegm=()=>{const n=0.65*vnoise(qx/3200,qy/3200,155)+0.35*vnoise(qx/1100+9,qy/1100+4,159);if(n>0.58)grey('Reticular formation');else white('White matter')};
   if(Y<112){gOrg='Midbrain';if(hyp(ax-3.2,Y-104.6)<2.6){grey('Red nucleus');return}tegm();return}
   if(Y<138){gOrg='Pons';
@@ -828,7 +830,7 @@ function brainstemC(x,y,px){
       if(fc>0){const e0=oE,h0=oH;white('Pyramid');oE=e0+(oE-e0)*(1-fc);oH=h0+(oH-h0)*(1-fc);if(fc>0.5)gLab='Anterior median fissure';return}}
     if(ax<3.1){white('Pyramid');return}
     const ox=(ax-5.7)/2.1,oy=(Y-155)/5.6,th=atan2(oy,ox),q=hyp(ox,oy)/(1+0.2*sin(9*th)+0.08*sin(4*th+1));   // the olive: a folded ribbon, open towards the midline
-    if(q<1.12){gOrg='Inferior olive';if(q>0.82&&!(ox<0&&abs(oy)<0.3)){cortexG(x,y,px,600);gLab=gLab==='Cerebral cortex'?'Olivary nucleus':'Neuron';return}if(q<=0.82||ox<0){white('Olivary hilum');return}}
+    if(q<1.12){gOrg='Inferior olive';if(q>0.82&&!(ox<0&&abs(oy)<0.3)){grey('Olivary nucleus',600);return}if(q<=0.82||ox<0){white('Olivary hilum');return}}
     tegm();return}
   gOrg='Spinal cord';
   // (the section leaves the cord forwards: past the central canal and the grey matter, to end in the white matter either side of the anterior median fissure)
@@ -837,7 +839,7 @@ function brainstemC(x,y,px){
   else if(px<40){const w=0.012+0.035*sstep(188.5,193,Y),k=sstep(186,187.5,Y);   // (a narrow cleft lined by pia, opening towards the surface)
     if(ax<w*k){gLab='Anterior median fissure';oE+=0.06;return}
     if(ax<(w+0.009)*k){gOrg='Meninges';gLab='Pia mater';oE+=0.62;oH+=0.12;return}}
-  if(ax<(2.5+0.4*vnoise(qy/1500,3,493))*sstep(191,184,Y)){cortexG(x,y,px,1200);gLab=gLab==='Pyramidal neuron'||gLab==='Neuron'?'Motor neuron':gLab==='Cerebral cortex'?'Grey matter':gLab;return}
+  if(ax<(2.5+0.4*vnoise(qy/1500,3,493))*sstep(191,184,Y)){grey('Grey matter');return}
   white('White matter (funiculus)');
 }
 const SNO={k:4},SNK=0.028;   // (SNK: the neuromelanin of the substantia nigra from far off)

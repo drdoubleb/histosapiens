@@ -102,7 +102,10 @@ function smusX(x,y,px){ // smooth muscle cut across
 }
 function muscle(x,y,px,cx,sx){ // skeletal muscle, fibres along (cx,sx)
   gLab='Skeletal muscle';
-  const u=x*cx+y*sx;let v=-x*sx+y*cx,E=0.98,H=0.045;
+  // The few peripheral nuclei occupy much less of a fibre than the nuclear
+  // row of smooth muscle. Match the light through the resolved fibres as
+  // the striations, stain variation and pale endomysial lines disappear.
+  const u=x*cx+y*sx;let v=-x*sx+y*cx,E=0.89+0.09*det(px,2,13),H=0.007;
   if(px<400){unitBorder(u/5,v,1500,0.8,21);const p=line(vB,13,px)*det(px,80,400);
     if(p>0.5&&px<30){gLab='Perimysium';fibro(x,y,px,0.5,22);return}
     E=mix(E,0.35,p)}
@@ -160,7 +163,10 @@ function blood(x,y,px){
     if(px>4)oR+=0.13*lowGrain(x,y)*sstep(4,8,px)*det(px,8,48)}
   if(px>=4){oR+=BLR;oE+=BLE;return}
   const d=det(px,1.35,4);let r=packedRed(x,y,px),c=0;
-  if(px<2.6){voro(x,y,58,0.9,43);const h=h2(vI,vJ,44);if(h<0.2){gLab='Leukocyte';c=leuko(vDx,vDy,vF,px,h/0.2)*det(px,1.5,2.6)}}
+  if(px<2.6){voro(x,y,58,0.9,43);const h=h2(vI,vJ,44);if(h<0.2){
+    c=leuko(vDx,vDy,vF,px,h/0.2);
+    if(c>=0.5)gLab='Leukocyte';   // only the white cell itself, not the surrounding red cells
+    c*=det(px,1.5,2.6)}}
   // (a pixel that a red cell covers in part passes the light of both parts: its stain is the one that lets that much through, which is less than
   // the share of the cell's own; without this, blood darkens at the magnifications where most pixels lie across a cell's edge)
   r=r<0?0:r>1?1:r;oR+=mix(BLR,0.28-Math.log(1-0.71*r)/0.82,d)*(1-c);oE+=mix(BLE,0.16,d);oY+=0.044*r*d*(1-c);

@@ -24,11 +24,12 @@ node tools/check.js            # or --quick while working, --full when tones or 
 
 | Tool | What it does |
 | --- | --- |
-| `check.js` | Runs the checks below and prints a summary. Ends `check: passed` or `check: FAILED`. `--quick`: build check, fuzz, tour stops. `--full`: adds the zoom-level audit and set-up time. |
+| `check.js` | Runs the checks below and prints a summary. Ends `check: passed` or `check: FAILED`. `--quick`: build check, fuzz, tour stops. `--full`: adds browser checks for controls and labels, the zoom-level audit and set-up time. |
 | `ref.js [git-ref]` | Builds a reference engine from a commit (default `main`) into `build/ref/`. |
 | `node build.js --check` | Not in this folder, but the first check: the built engine (typed slots, comments stripped) must render exactly what the plain source does. |
 | `fuzz.js [n]` | Random samples around every tour stop at random magnifications. Every sample must have a colour. Catches NaN, exceptions and endless loops. |
 | `tiles.js` | Renders random tiles and compares their pixels with single samples at the same points; then samples points twice with another in between. A pixel must not depend on the tile it is drawn in, or on what was sampled before it. |
+| `lookup.js [--time]` | Compares the built organ index against a full search of the source organ list in both anatomies, including strip boundaries. With `--time` it also compares point lookup with the reference in four alternating rounds. |
 | `scan.js [pattern]` | Small tiles over the places in `regions.js` at many pixel sizes, chosen on both sides of the sizes where tissues change detail. Every tile must be whole; every sample must have a colour, an organ and a part name. `--list` shows the groups. |
 | `regions.js` | The places `scan.js` visits. Add a group when you add a tissue: a point on each part and each border. |
 | `profiles.js` | Measures how far lumens and nuclear rows drift from the centres of four crowded kidney profiles. Redraws eight fields across planes and zoom levels, including both sides of the 16 µm per pixel threshold, to check the profile cache. |
@@ -36,7 +37,10 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `ball.js` | Checks the shoulder and hip landmarks on both sides and in both sexes. Checks the muscle layers between the scapula and the first two ribs, and the clearance from the first three ribs to the lung, including the cortex, periosteum and visceral pleura. Measures femoral offset and neck–shaft angle. Traces the layers from head to socket and measures the fluid cleft every two degrees along the bearing surfaces. |
 | `forearm.js` | Checks both arms in both sexes. Measures the elbow carrying angle, the forearm axis above and below midshaft, the direction of the third metacarpal and the taper of the outline. Checks the hand tour targets, the thumb and the gaps between fingers. |
 | `renal.js` | Checks the tilt and relative heights of the kidneys, both capsules and the fat between them at each upper pole, the renal hila and the kidney and adrenal tour views in both sexes. |
-| `venous.js` | Traces the openings of the pulmonary, caval, hepatic and adrenal veins through blood on the coronal slide. Follows blood through the open mitral and tricuspid valves. Checks the structures in front and the tour views in both sexes. |
+| `venous.js` | Traces the openings of the pulmonary, caval, hepatic and adrenal veins through blood on the coronal slide. Follows blood through the open mitral and tricuspid valves, checks all eight leaflet attachments and verifies the caval wall at its tour stop. Checks the structures in front and the tour views in both sexes. |
+| `detail.js` | Checks white cell, capillary and pituicyte labels, the integrity of bronchiolar nuclear profiles and changes in mean colour during zoom in longitudinal muscle and corpus luteum. |
+| `coverings.js` | Checks serosa and adventitia on opposing surfaces of the esophagus, stomach, gallbladder and pelvic organs at four magnifications. |
+| `urethra.js` | Follows the male urethral lumen to the surface, including the linings in the prostate, bulb, shaft, fossa and meatus. |
 | `endocardium.js` | Follows the lining from blood to muscle in all four chambers and both atrioventricular openings. Checks the bends at the venous openings, the atrial tour view and the ventricular Purkinje fibres in both sexes. |
 | `urinary.js` | Traces both ureters from the renal pelves to the bladder and both bladder necks into the urethra. Checks the ureteric muscle layers, smooth trigone, lining around each opening, continuity of the wall above the prostate and tour stops. |
 | `gastric.js` | Measures relative pit depth in each region. Checks nuclear clearance across the body glands, low-power tiles on a fresh worker, both curvatures and the sagittal cardia. |
@@ -52,12 +56,12 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `tubal.js` | Traces both tubal lumina from the uterine cavity to the peritoneal space. Checks the muscle layers, folded fringe, ciliated and secretory cells and a single attachment to each ovary. |
 | `foot.js` | Checks both ankles and heels in both sexes. Measures separation of the shafts, cover over the fibula and the relative height of the malleoli. Follows the layers across the ankle and subtalar joints and checks the curvature of the posterior facet, tendon sheaths, nerve, origin of the plantar aponeurosis, heel pad and plantar skin. |
 | `skin.js` | Traces the epidermal layers at six sites in both sexes. Checks ridge variation on the trunk, heel landmarks, and the label, pale halo and neighbouring pigment cap at the Melanocyte stop. |
-| `stops.js` | Where each tour stop lands and how much of its view is empty. A stop marked `<<<` is centred on lumen or mostly empty: some are meant to be (a ventricle, an airway); compare the count with the reference. `FIND FAILED` means a stop's named structure was not found, and is an error. |
+| `stops.js` | Runs the viewer’s search and checks each named target at the search resolution and at 0.5 µm per pixel in the relevant anatomies. Reports the central label and share of lumen or glass. A stop marked `<<<` is centred on lumen or mostly empty: some are meant to be (a ventricle, an airway); compare the count with the reference. `FIND FAILED` means a stop's named structure was not found, and is an error. |
 | `diff.js [plane sex [step_mm]]` | Working build against the reference on a grid at 2, 33 and 260 µm per pixel, listed by organ. Shows exactly which organs a change touched, and separates a change of organ, of part name, and of colour only. |
 | `same.js plane sex x0 y0 x1 y1 [px[,px] [tiles]]` | Is a box exactly as it was? Every pixel of it in both builds at the pixel sizes given (default 100 µm), counted by level, then random tiles at 1, 4 and 16 µm per pixel. Ends `same` or `differs`. For a change that must leave a part of the body, or another plane, untouched. |
 | `noworker.js [throw\|dead]` | Opens the built page in a headless browser with web workers failing. The page must fall back to the main thread and fill the view. |
 | `labels.js` | Delays label replies in the built viewer. Checks that a stationary view accepts its answer and that changing the tour stop or anatomy discards an obsolete reply. |
-| `viewer.js` | Delays distinctly coloured tiles to check switches in both directions, the overview, shared fields, background loading and the worker limit on a low-memory device. |
+| `viewer.js` | Checks Fit, objective and keyboard behaviour, small screens and high-density tile coverage. Delays distinctly coloured tiles to check switches in both directions, the overview, shared fields, background loading and the worker limit on a low-memory device. |
 
 ## Looking
 

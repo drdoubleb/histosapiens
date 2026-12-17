@@ -136,15 +136,16 @@ function ringN(th,r,b,bm,n,a,bb,px,dens,ves,seed){
   }
   return nucl(rad,arc,a,bb,1,0,px,dens,ves);
 }
-// field of scattered round nuclei on a jittered grid
+// Field of scattered round nuclei on a jittered grid. Return coverage of
+// the better resolved nucleus for labels, including a possible second site.
 function cellsN(x,y,px,size,occ,r,dens,ves,seed){
   // Seen from far off, dark nuclei on a pale ground look paler than their stain spread evenly would: the mean is taken of the light that passes, not of the stain.
   const mean=-Math.log(1-mn(0.95,occ*PI*r*r/(size*size))*(1-exp(-0.66*dens*(1-0.5*ves)*0.9)))/0.66,w=det(px,r*0.6,r*2.4);
-  if(w<=0){oH+=mean;return}
-  voro2(x,y,size,0.9,seed);let h=0;
-  if(h2(vI,vJ,seed+1)<occ){const rr=r*(0.85+0.3*h2(vI,vJ,seed+2));h=nucl(vDx,vDy,rr,rr*0.88,1,0,px,dens,ves)}
-  if(vF2<r*1.2+px&&h2(wI,wJ,seed+1)<occ){const rr=r*(0.85+0.3*h2(wI,wJ,seed+2));h=mx(h,nucl(wDx,wDy,rr,rr*0.88,1,0,px,dens,ves))}
-  oH+=mix(mean,h,w);
+  if(w<=0){oH+=mean;return 0}
+  voro2(x,y,size,0.9,seed);let h=0,coverage=0;
+  if(h2(vI,vJ,seed+1)<occ){const rr=r*(0.85+0.3*h2(vI,vJ,seed+2));h=nucl(vDx,vDy,rr,rr*0.88,1,0,px,dens,ves);coverage=nM}
+  if(vF2<r*1.2+px&&h2(wI,wJ,seed+1)<occ){const rr=r*(0.85+0.3*h2(wI,wJ,seed+2));h=mx(h,nucl(wDx,wDy,rr,rr*0.88,1,0,px,dens,ves));coverage=mx(coverage,nM)}
+  oH+=mix(mean,h,w);return coverage;
 }
 // red cell coverage at a point (biconcave shading folded in)
 function rbcM(x,y,px,seed,occ){return rbcU(x,y,px,seed,occ,3.45,0.8,false,0,0,0,0)}

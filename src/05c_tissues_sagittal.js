@@ -27,7 +27,8 @@ function canal(x,y,px,s,n,o,cw){
   if(an<rc){gOrg='Spinal cord';
     if(an>rc-0.05){gLab='Pia mater';oE+=0.5;oH+=0.2;return}
     if(an<0.13){if(an<0.05){gLab='Central canal';return}gLab='Ependyma';oE+=0.5;oH+=0.1;cellsN(x,y,px,7,0.85,2.4,1.8,0.3,452);return}
-    if(an<rc*0.36){cortexG(x,y,px,1200);gLab=gLab==='Pyramidal neuron'||gLab==='Neuron'?'Motor neuron':gLab==='Cerebral cortex'?'Grey matter':gLab;return}
+    // Motor neurons are identified in the ventral horn on the transverse slide.
+    if(an<rc*0.36){cortexG(x,y,px,1200);if(gLab==='Cerebral cortex')gLab='Grey matter';else if(gLab==='Pyramidal neuron')gLab='Neuron';return}
     whiteM(x,y,px);gLab='White matter (funiculus)';return}
   if(an<fil){gLab='Filum terminale';fibro(x,y,px,0.8,454);return}
   if(s>o.sConus-8){ // the roots of the cauda equina leave the canal one after another: each strand runs to a level of its own and tapers out there
@@ -138,7 +139,7 @@ function neuroHyp(x,y,px){ // neural lobe and stalk: unmyelinated axons fanning 
   gLab='Pars nervosa';
   const dx=x-pitFX,dy=y-pitFY;oE+=0.36*(1+0.2*(vnoise(atan2(dx,dy)*420,hyp(dx,dy)/16,462)-0.5)*det(px,2,10));oH+=0.03;
   if(px<6){voro(x,y,150,0.9,464);if(h2(vI,vJ,465)<0.3&&vF<9){gLab='Herring body';oE+=0.45*aa(8-vF,px);return}}
-  cellsN(x,y,px,20,0.35,2.4,1.7,0.3,463);if(px<6&&nM>0.5)gLab='Pituicyte';
+  if(cellsN(x,y,px,20,0.35,2.4,1.7,0.3,463)>0.5)gLab='Pituicyte';
 }
 const PTE=0.66,PTH=0.27,PIE=0.55,PIH=0.38;   // what the cells of the pars distalis and of the pars intermedia come to, unresolved
 function pituitary(x,y,px,d,o){
@@ -428,7 +429,74 @@ function eye(x,y,px,d,o){
     return}
   gOrg='Eye';gLab='Vitreous body';oE+=0.03+0.02*vnoise(x/900,y/900,566);
 }
-function penisBody(x,y,px,a){ // inside the skin of the penis: coordinates along and across its axis. a.root: the part inside the body, where only the two corpora are drawn
+// From the apex of the prostate to the navicular fossa. The prostatic
+// urothelium gives way to a non-ciliated columnar lining. Nuclei at
+// different heights, with smaller darker cells along the basement membrane.
+function urethralColumn(t,g,px,x,y,te){
+  // Preserve the vascular lamina propria under the old 64 µm lining.
+  // Between that depth and the new basement membrane, continue its fibres.
+  if(g>=64){mucUro(t,g,px,x,y,260);return}
+  if(g>=te){gLab='Lamina propria';fibro(x,y,px,0.5,577);return}
+  gLab='Pseudostratified columnar epithelium';
+  const c=floor(t/6.25),u=t-(c+0.5)*6.25,h=h2(c,1,574),v=te-g,w=det(px,1.5,5);
+  let hn=0;
+  if(w){
+    const k=h2(c,2,574),f=u+0.82*(h-0.5);
+    const d=g-te*(0.245+0.23*k);
+    hn=nucl(f,d,2.01+0.37*h,3.65+0.74*k,1,0,px,1.75,0.44);
+    if(v<8&&h2(c,3,574)<0.86){
+      hn=nucl(f,v-3.9-1.4*(h-0.5),2.05,2.65,1,0,px,2,0.24);
+      if(nM>0.5)gLab='Basal cell'}
+    else if(v>=8&&h2(c,4,574)<0.63)hn=mx(hn,nucl(u,v-10.8-1.4*k,2.12,2.75,1,0,px,1.8,0.36))}
+  oE+=0.46+0.1*sstep(0,te,g)+w*(0.1*(h-0.5)-0.1*line(3.125-abs(u),0.35,px));
+  oH+=0.065+mix(0.2,hn,w);
+}
+function mucUrethra(t,g,px,x,y,tm){
+  if(g<0){gLab='Lumen';return}
+  // End on a whole umbrella cell on each side just below the apex.
+  // Arc lengths go up on one side of the wall and down on the other.
+  const z=mn(t-31350,107800-t);
+  if(z<0){mucUro(t,g,px,x,y,tm,null,0,0.85*sstep(0,-30,z));return}
+  urethralColumn(t,g,px,x,y,38+26*sstep(200,0,z));
+}
+// The longitudinal section of the bulb and the section along the shaft
+// overlap for 10 mm. Carry one count of cells along each wall, and one
+// depth, by the time the outline of the shaft takes over from the body.
+function urethralArc(s,side){return (side>0?58.2+s:80.65-s)*1000}
+function penileLining(x,y,px,t,g,widen){
+  if(g<0){gLab='Lumen';return}
+  if(px<20)urethralColumn(t,g,px,x,y,38);
+  // Mean light of lining and stroma. As the latter widens in the shaft,
+  // the nuclear row makes a smaller contribution to the whole band.
+  const w=det(px,7,20);
+  if(w<1){oE=mix(0.456,oE,w);oH=mix(0.05-0.016*widen,oH,w);oR*=w;if(px>=20)gLab='Mucosa'}
+}
+// At the meatus, depth is measured from both the lumen and the surface
+// of the glans. The two walls round a lip rather than cutting each other.
+function urethralMouth(x,y,px,a,t,g,ep,dep,side){
+  const z=dep-g,d=sMin(g,dep,680);
+  if(d<0){gLab='Lumen';return}
+  if(z<-490){skin(x,y,px,d,x/1000,y/1000,0,a.sh,600);return}
+  const q=t+side*g*sstep(2200,680,dep),k=sstep(670,-490,z);
+  let j=ep+0.15*(ep-38)*sin(q/63+2*vnoise(q/475,1,577));
+  if(k){
+    const s=sarc(a.sh,x/1000,y/1000)*1000;
+    j=mix(j,skinProfile(s,y/1000,0,false,px),k);
+    const sc=skSC*sstep(0,-490,z);
+    if(d<sc){gOrg='Skin';gLab='Stratum corneum';cornified(s,d,0,px);return}}
+  if(d<j){
+    // Let each layer settle to the mean light of the fine nuclei.
+    const w=det(px,1,5),basal=j-d<9;
+    if(w){sqJ=j;squamous(q,d,px);sqJ=0}
+    if(w<1){
+      if(!w)gLab='Stratified squamous epithelium';
+      oH=mix(basal?0.68:0.25,oH,w*w);
+      oE=mix(basal?0.43:mix(0.53,0.22,sstep(0.75,0.3,d/j)),oE,w);
+      oY+=(basal?0.03:0.014)*(1-w)}
+    return}
+  gLab='Lamina propria';fibro(x,y,px,mix(0.5,0.74,k),577);
+}
+function penisBody(x,y,px,a,dep=1e6){ // inside the skin of the penis: coordinates along and across its axis. a.root: the part inside the body, where only the two corpora are drawn
   gOrg='Penis';
   if(!curveAt(a.cv,x/1000,y/1000)){if(a.root)return false;gLab='Loose connective tissue';fibro(x,y,px,0.4,571);return}
   const c=a.cv,L=c.L;let s=cvS,n=cvN;
@@ -441,13 +509,21 @@ function penisBody(x,y,px,a){ // inside the skin of the penis: coordinates along
   if(qc<1){gOrg='Corpus cavernosum';if(qc>0.81){gLab='Tunica albuginea';fibro(x,y,px,0.9,573);return}cavernous(x,y,px,'Erectile tissue');return}
   // The corona: the hind edge of the glans slants from the back of the shaft, where it reaches furthest up, forward to the frenulum, and is rounded where
   // it meets the skin. glT is how far (mm) a point lies short of that edge.
-  const gq=mx(0,-n-4),glT=e+0.45*n-1-0.03*gq*gq,gu=c01((25-glT)/10),fl=gu*gu*(3-2*gu),ws=3.4+36*fl*fl,dsp=hyp(n-(5.6-4.1*sstep(21,5,e)),s<3.2?3.2-s:0);   // (at its root it rounds off into the bulb)
+  const gq=mx(0,-n-4),glT=e+0.45*n-1-0.03*gq*gq,gu=c01((25-glT)/10),fl=gu*gu*(3-2*gu),ws=3.4+36*fl*fl;
+  const axis=n-(5.6-4.1*sstep(21,5,e)),dsp=hyp(axis,s<3.2?3.2-s:0);   // (at its root it rounds off into the bulb)
   if(dsp<ws){const gl=e<19||dsp>3.4;gOrg=gl?'Glans penis':'Corpus spongiosum';
-    const lum=mix(0.45,0.62+0.22*sin(s*1.3),sstep(9,18,s))+0.25*sstep(14,6,e),ep=mix(0.07,0.3,sstep(13,9,e)),lp=mix(0.2,0.55,sstep(9,18,s));   // (the lumen is narrow where it runs on from the bulb)
-    if(dsp<lum+ep+lp&&!(a.root&&s<9.6)){gOrg='Penile urethra';   // (in the root the urethra is drawn with the rest of its course through the bulb)
-      if(dsp<lum){gLab='Lumen';return}
-      if(dsp<lum+ep){gLab=e<11?'Stratified squamous epithelium':'Urethral epithelium';oE+=0.48;oH+=0.08;cellsN(x,y,px,8.5,0.85,2.5,1.75,0.4,574);return}
-      gLab='Lamina propria';fibro(x,y,px,0.45,577);return}
+    // The navicular fossa widens in the glans, then narrows to the meatus.
+    const widen=sstep(9,18,s),lum=mix(mix(0.45,0.62+0.22*sin(s*1.3),widen),0.89,sstep(14,4,e))-0.27*sstep(-4,-12,e);
+    const g=(dsp-lum)*1000,sq=sstep(10,6,e),ep=38+207*sq;
+    if(sMin(g-ep-mix(222,550,widen),dep-1350,780)<0&&!(a.root&&s<8)){
+      gOrg='Penile urethra';
+      const side=axis<0?1:-1,t=urethralArc(s,side);
+      // Begin the squamous lining at a cell margin, 10 mm before the
+      // end of the curve. Start its own basal row exactly there.
+      const end=6.25*Math.round(urethralArc(L-10,side)/6.25);
+      if(side*(t-end)<0)penileLining(x,y,px,t,g,widen);
+      else urethralMouth(x,y,px,a,t-end,g,ep,dep,side);
+      return}
     if(ws<5.5?dsp>ws-0.4:(ws-dsp)/hyp(1,43*fl*gu*(1-gu))<0.3){gLab='Tunica albuginea';fibro(x,y,px,0.8,575);return}   // (round the corpus spongiosum, and along the corona)
     cavernous(x,y,px,gl?'Corpus spongiosum':'Erectile tissue');return}
   if(a.root&&!(s>0.5&&(qc<1.16||dsp<ws+0.85*sstep(0.5,3.5,s))))return false;   // in the root the fascia is only a thin sheath round each corpus
@@ -455,10 +531,19 @@ function penisBody(x,y,px,a){ // inside the skin of the penis: coordinates along
 }
 function penisWall(x,y,px,dS,a){
   let dep=-dS*1000;
-  if(dep<2600&&curveAt(a.cv,x/1000,y/1000)&&cvN<-7){ // the coronal sulcus: a groove in the skin on the back of the shaft, just behind the corona
+  const onAxis=dep<2600&&curveAt(a.cv,x/1000,y/1000);
+  if(onAxis&&cvN<-7){ // the coronal sulcus: a groove in the skin on the back of the shaft, just behind the corona
     const u=(a.cv.L-cvS-27.3)/0.85;dep-=1150*exp(-u*u)*sstep(-7,-10,cvN);
     if(dep<0){gOrg='Penis';gLab='Coronal sulcus';return}}
-  if(dep<950){skin(x,y,px,dep,x/1000,y/1000,false,a.sh,600);return}
+  // Only the tip needs the opening of the urethra through the surface.
+  if(y>993000&&abs(x+94500)<4000)return penisBody(x,y,px,a,dep);
+  // Dartos of the shaft tapers out at the corona. On the glans the
+  // connective tissue under the surface continues down to erectile tissue.
+  let dermis=950;
+  if(onAxis&&dep<1350&&y>950000){
+    const q=mx(0,-cvN-4),edge=a.cv.L-cvS+0.45*cvN-1-0.03*q*q;
+    dermis+=400*sstep(20,16,edge)}
+  if(dep<dermis){skin(x,y,px,dep,x/1000,y/1000,false,a.sh,600);return}
   if(dep<1350){gOrg='Penis';detrusor(x,y,px,'Dartos fascia');return}
   penisBody(x,y,px,a);
 }

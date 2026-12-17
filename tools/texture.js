@@ -34,7 +34,13 @@ for(const [name,X,Y,px,sx=0,pl=0] of sites){
   if(A){
     const old=pair(A);
     was=old.map(s=>s.contrast.toFixed(1)).join(' → ')+'   |   ';
-    for(let i=0;i<2;i++)for(let c=0;c<3;c++)
+    // Muscle was recalibrated against resolved fibres. Compare its two
+    // coarse levels to the same field at 1 µm, keeping the pixel test below.
+    if(name==='Muscle'){
+      const fine=stats(field(A,x,y,1,N*px),N*px);
+      for(const level of now)for(let c=0;c<3;c++)
+        assert.ok(Math.abs(level.mean[c]-fine.mean[c])<3,'muscle vs resolved fibres')
+    }else for(let i=0;i<2;i++)for(let c=0;c<3;c++)
       drift=Math.max(drift,Math.abs(now[i].mean[c]-old[i].mean[c]));
     for(const p of [px,px/2,2,1]){
       const a=A.identify(x,y,p),b=E.identify(x,y,p);

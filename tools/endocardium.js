@@ -10,7 +10,9 @@ const part=q=>q.part==='Leukocyte'?'Blood':q.part;
 const walls=[
   [0,la,39.5,413.001,0,-1,80,114],[0,ra,-33.998,426,-1,0,50,74],
   [0,lv,68.568,484.047,0.985,-0.175,51,53],[0,rv,2.451,479.591,0.999,0.037,51,53],
-  [0,lv,37.838,438.231,-0.999,0.048,51,53],[0,rv,-24.916,446.5,-0.973,0.23,51,53],
+  // Sample the free wall just above each leaflet insertion. At y 446.5
+  // the tricuspid leaflet now attaches to the wall (see venous.js).
+  [0,lv,37.838,438.231,-0.999,0.048,51,53],[0,rv,-25.271,445,-0.973,0.23,51,53],
   [1,la,-13.5,423,1,0,80,114],[1,lv,-20.963,474,0.997,-0.082,51,53],
   [1,rv,-43.462,458,0.996,0.089,51,53]];
 function wall(pl,organ,x,y,nx,ny,lo,hi){

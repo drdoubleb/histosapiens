@@ -112,6 +112,9 @@ function buildSagittal(){
     if((r===rPhar||r===rOral)&&X<-22&&Y>174){rgQ=rLT;return 0.5*sstep(174,177.5,Y)}
     return 0};
   const gut=tubeOrg('Digestive tract',mkShape(crSpline(tract,true,1),6.5,0.55,true,[-92.56,113.83994140625]),'gi',{regMix:tractMix,
+    // Only the anterior face of the short abdominal oesophagus carries peritoneum in this section.
+    // Between the hiatus and the cardia the two outer surfaces straddle x = -21.5 mm.
+    seroAt:(X,Y,muc)=>muc===mucStomach||Y>550&&X<-21.5,
     reg:(X,Y)=>Y>576?rSto:Y>267?rEso:naso(X,Y)?(X<-39?(vst(X,Y)?rVst:olf(X,Y)?rOlf:rNas):adW(X,Y)>0.5?rAd:rNph):X<-22&&Y>177.5?rLT:onTg(X,Y)?(cvD(X,Y)<2.4?rCV:rTg):X<-33&&Y>152?rOral:Y<165&&X>-37?rPhN:rPhar,   // (the oesophagus begins at the lower border of the cricoid)
     lumN:(X,Y)=>naso(X,Y)?(X<-88.4?'Nasal vestibule':X<-39?'Nasal cavity':'Nasopharynx'):Y<195&&Y>160&&X>-33?'Oropharynx':'',
     ext:4.8,fA:1,fP:7000,tm:600,tsm:500,tmp:0,tad:0});
@@ -572,8 +575,10 @@ function buildSagittal(){
   // the symphysis. Below the apex the urethra passes through its sphincter and the perineal membrane into the bulb of the penis, which hangs beneath
   // the membrane under the skin of the perineum and runs forward into the corpus spongiosum of the shaft.
   const blS=EL(-46,880,14,10,0,7,true),blM=EL(-44,869,15,10.5,0.25,7,true),uM={muc:mucUro,cut:20,mH:0.05,mE:0.48};
-  const rPro=Object.assign({name:'Prostatic urethra',tm:260,tsm:0,tmp:0,tad:0,lace:'Internal urethral sphincter'},uM),rSpo=Object.assign({name:'Spongy urethra',tm:260,tsm:0,tmp:0,tad:0},uM);
-  const rMem=Object.assign({name:'Membranous urethra',tm:260,tsm:0,tmp:1500,tad:0,wf:(x,y,px)=>{muscle(x,y,px,0.3,0.95);gLab='External urethral sphincter'}},uM);
+  const rPro=Object.assign({name:'Prostatic urethra',tm:260,tsm:0,tmp:0,tad:0,lace:'Internal urethral sphincter'},uM);
+  const rMem={name:'Membranous urethra',tm:260,tsm:0,tmp:1500,tad:0,muc:mucUrethra,cut:20,mH:0.05,mE:0.456,
+    wf:(x,y,px)=>{muscle(x,y,px,0.3,0.95);gLab='External urethral sphincter'}};
+  const rSpo=Object.assign({},rMem,{name:'Spongy urethra',tmp:0}); // the sphincter tapers out over the join
   // The shaft of the penis is a part joined to the outline, drawn along the course `pen`. Its root lies inside the body: there the corpus spongiosum runs on
   // from the bulb round the urethra, and the corpus cavernosum ends in a rounded tip under the pubic symphysis, where its two crura part to either side.
   const pen=[[-68,903],[-84,921],[-95,950],[-96,985]],penCv=mkCurve(crSpline(pen,false,1),20,0.5);
@@ -608,6 +613,14 @@ function buildSagittal(){
   blMo.prostate=urM.prostate=pr.sh;
   urM.fn=(x,y,px,d,o)=>{
     if(y>890000&&y<901000&&d> -0.4&&d<0.26&&prostaticDuct(x,y,px,pr))return;
+    // Match the depth and cell count of the shaft over the last few mm of bulb.
+    if(x< -66000&&curveAt(penCv,x/1000,y/1000)&&cvS>4){
+      if(cvS>=8)return false;
+      const w=sstep(4,7,cvS),g=mix(d,abs(cvN-5.6)-0.45,w)*1000;
+      if(g>=260)return false;
+      gOrg='Spongy urethra';
+      const t=mix(sarc(o.sh,x/1000,y/1000)*1000,urethralArc(cvS,cvN<5.6?1:-1),w);
+      penileLining(x,y,px,t,g,0);return}
     return tube(x,y,px,d,o)};
   const blF=tubeOrg('Urinary bladder',blS,'uro',Object.assign({join:[urF],sex:0},blO));
   blMo.seed=blF.seed;
@@ -668,6 +681,9 @@ function buildSagittal(){
      {sh:rcF.sh,T:2.57,sex:0,m:(X,Y)=>{curveAt(rcF.cv,X,Y);return cvS<0.05||cvN<0&&cvS<75.018?1:0},bx:[-10,794,16,878]},   // the rectum: its top, and its front down to the pouch
      {sh:blMo.sh,T:3,sex:1,m:(X,Y)=>{const a=ang(-44,869,X,Y);return a>=-2.4494&&a<=0?1:0},bx:[-64,850,-24,872]},   // the male bladder, from the front of its dome to the pouch
      {sh:rcMo.sh,T:2.57,sex:1,m:(X,Y)=>{curveAt(rcMo.cv,X,Y);return cvS<0.05||cvN<0&&cvS<66.591?1:0},bx:[-17,794,12,870]}];
+   // Follow the same reflection on the organ and on the fat facing it. Below the
+   // pouch and on the back of the rectum the connective tissue is adventitia.
+   for(const o of [utO,vgO,rcF,rcMo])o.seroAt=os.find(c=>c.sh===o.sh).m;
    // Each loop of small intestine is free in the cavity but for its mesenteric border, which faces the root of the mesentery or the way to it.
    loops.forEach(([l,o],i)=>{const cx=l[0],cy=l[1],ph=mesD[i]*PI/180,r=mx(l[2],l[3])+3;
      os.push({sh:o.sh,T:1.55,sex:o.sex,m:(X,Y)=>sstep(0.33,0.44,abs(wrapA(atan2(Y-cy,X-cx)-ph))),bx:[cx-r,cy-r,cx+r,cy+r]})});

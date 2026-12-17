@@ -1,6 +1,6 @@
 // The built viewer, with distinguishable tiles and control over when they arrive.
 // Run with CHROME=/path/to/chromium node tools/viewer.js after building.
-const assert=require('node:assert/strict'),path=require('node:path'),{browser,ROOT,stops}=require('./lib.js');
+const assert=require('node:assert/strict'),path=require('node:path'),{browser,ROOT,stops,engine}=require('./lib.js');
 (async()=>{
   const b=await browser();
   try{
@@ -49,6 +49,46 @@ const assert=require('node:assert/strict'),path=require('node:path'),{browser,RO
     await pg.waitForTimeout(350);
     assert.deepEqual(await pg.evaluate(()=>warms),[]);
 
+    // Fit can put the screen centre on the stage. Check each initial objective
+    // against the real tissue as well as the stub tiles that reach the screen.
+    const E=engine(),objective=m=>pg.locator('#obj [data-m="'+m+'"]').click();
+    const position=async()=>{
+      await pg.waitForFunction(()=>!histo.flying()&&!histo.pending());
+      return pg.evaluate(()=>histo.view())};
+    const checkField=async(pl,part)=>{
+      await objective(10);
+      const [x,y,s]=await position();
+      assert.ok(Math.abs(s-1)<1e-6);
+      assert.deepEqual(await centre(),pink);
+      E.setPlane(pl);
+      for(const sex of [0,1]){E.setSex(sex);assert.equal(E.identify(x,y,s).part,part)}
+      return [x,y]};
+    const first=await checkField(0,'Islet of Langerhans');
+    await pg.keyboard.press('ArrowLeft');
+    assert.equal(await pg.textContent('#count'),tour.length+' / '+tour.length);
+    await pg.keyboard.press('Space');
+    assert.equal(await pg.textContent('#count'),'1 / '+tour.length);
+    const fit=await position();
+    // Compound key presses before the next frame, including a change of direction.
+    await pg.evaluate(()=>{for(const key of ['+','=','-'])dispatchEvent(new KeyboardEvent('keydown',{key}))});
+    const close=(v,w)=>v.forEach((n,i)=>assert.ok(Math.abs(n-w[i])<1e-4,v+' vs '+w));
+    close(await position(),[...first,fit[2]/2]);
+    const sagittal=pg.locator('#plsw [data-pl="1"]');
+    await sagittal.focus();await pg.keyboard.press('Space');
+    assert.deepEqual(await pg.evaluate(()=>histo.mode()),[0,1]);
+    assert.ok(await sagittal.evaluate(b=>b===document.activeElement));
+    await checkField(1,'Myocardium');
+    await pg.keyboard.press('v');await checkField(2,'Transverse pontine fibres');
+    // Change objective mid-flight to a chosen point. It must stay the target.
+    const idx=tour.findIndex(s=>s.t==='Thyroid');
+    await pg.evaluate(i=>{
+      document.querySelectorAll('#stops button')[i].click();
+      document.querySelector('#obj [data-m="40"]').click()},idx);
+    close(await position(),[tour[idx].x*1000,tour[idx].y*1000,0.25]);
+    await pg.mouse.move(550,310);await pg.mouse.down();await pg.mouse.move(650,310);await pg.mouse.up();
+    await objective(20);
+    close(await position(),[tour[idx].x*1000-25,tour[idx].y*1000,0.5]);
+
     // Background arrivals must still advance the readout without repainting the tissue.
     await stop('Uterus');
     const [draws,done,queued]=await pg.evaluate(()=>[histo.drawn(),document.getElementById('done').textContent,histo.queued()]);
@@ -80,7 +120,25 @@ const assert=require('node:assert/strict'),path=require('node:path'),{browser,RO
     assert.equal(await pg.evaluate(()=>histo.pending()),0);
     assert.deepEqual(await centre(),pink);
     await release();await settled();
+    // The bottom bar must not cover the last tour button on a short screen.
+    for(const [width,height] of [[320,568],[720,360]]){
+      await pg.setViewportSize({width,height});
+      if(!await pg.isVisible('#side'))await pg.click('#hide');
+      await pg.locator('#stops button').last().click({timeout:3000});
+      assert.equal(await pg.textContent('#count'),tour.length+' / '+tour.length)}
+    // At 1.5 µm per CSS pixel on a 6K display, the finer candidate
+    // used to request 888 visible tiles for a plan with only 675 slots.
+    // Withhold tile replies to count the entire visible set.
+    const wide=await b.newPage({viewport:{width:3072,height:1920},deviceScaleFactor:2,reducedMotion:'reduce'});
+    await wide.addInitScript(()=>{window.Worker=class{postMessage(){}}});
+    await wide.route(url,r=>r.fulfill({path:path.join(ROOT,'index.html')}));
+    await wide.goto(url);
+    await wide.locator('#stops button').nth(tour.findIndex(s=>s.t==='Cortical layers')).evaluate(b=>b.click());
+    await wide.waitForFunction(()=>!histo.flying()&&histo.pending()>0);
+    const [need,limit]=await wide.evaluate(()=>[histo.pending(),Math.round(histo.room()[0]*0.75)]);
+    assert.ok(need<=limit,need+' visible tiles for '+limit+' slots');
+    await wide.close();
     assert.deepEqual(errors,[]);
-    console.log('Viewer passed for anatomy switches, late replies, shared tiles, background draws and low-memory workers');
+    console.log('Viewer passed for objectives, keyboard controls, anatomy switches, late replies, shared tiles, background draws and low-memory workers');
   }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

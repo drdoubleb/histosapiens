@@ -5,7 +5,16 @@ let gDb=0;   // mm from the surface of the body at the point being drawn (negati
 let gWs=null;   // where a part of the body is redrawn with an outline of its own (P.sub, below), that part: its wall draws the body wall there
 const GL_R=247,GL_G=246,GL_B=249;
 const tc=[];let tcN=0;
-function plane(){let P=PL[gPl];if(!P){P=PL[gPl]=BUILD[gPl]();P.tsub=null}return P}   // (tsub: see cull())
+// Each list covers a 32 mm strip and the next one. Thus a point probe or
+// small tile can straddle a strip boundary without merging lists. Preserve
+// drawing order, including both sexes. Wide overviews use the full list.
+function plane(){let P=PL[gPl];if(!P){
+  P=PL[gPl]=BUILD[gPl]();P.tsub=null;P.strips=new Map();
+  for(const o of P.ORG)for(let j=floor(o.y0/32)-1;j<=floor(o.y1/32);j++){
+    if(!P.strips.has(j))P.strips.set(j,[]);
+    P.strips.get(j).push(o)}
+  }return P}
+const emptyStrip=[];
 // May a shape come within e mm of any point of a rect (centre cx, cy; half its sides hw, hh)? A grid's distance changes by at most 1.415 times
 // the distance moved, so the rect is clear of the shape if the distance at its centre is more than e and 1.415 times its half-diagonal (and two
 // steps of the grid, as it always was). A grid knows distance only as far as its band, so of a rect that is large beside the band (a tile at low
@@ -26,7 +35,8 @@ function cullOutlines(L,apps,x0,y0,x1,y1){
     if((a.sex===undefined||a.sex===gSex)&&x1>=a.x0-1&&x0<=a.x1+1&&y1>=a.y0-1&&y0<=a.y1+1){
       tOutline[tCount]=a;tApp[tCount++]=apps?i+1:0}}}
 function cull(x0,y0,x1,y1,px){ // mm rect -> candidate organs (px: the pixel size the rect will be sampled at, if known)
-  const P=plane(),L=P.ORG,cx=(x0+x1)/2,cy=(y0+y1)/2,hw=(x1-x0)/2,hh=(y1-y0)/2,R=1.415*hyp(hw,hh);tcN=0;
+  const P=plane(),L=y1-y0<=32?(P.strips.get(floor(y0/32))||emptyStrip):P.ORG,
+    cx=(x0+x1)/2,cy=(y0+y1)/2,hw=(x1-x0)/2,hh=(y1-y0)/2,R=1.415*hyp(hw,hh);tcN=0;
   tCount=0;cullOutlines(P.more,false,x0,y0,x1,y1);cullOutlines(P.apps,true,x0,y0,x1,y1);
   for(let i=0;i<L.length;i++){const o=L[i];if(o.sex!==undefined&&o.sex!==gSex)continue;if(o.x1>=x0&&o.x0<=x1&&o.y1>=y0&&o.y0<=y1){
     if(!near(o.sh,cx,cy,hw,hh,o.ext,3))continue;   // nowhere in the rect near enough to draw

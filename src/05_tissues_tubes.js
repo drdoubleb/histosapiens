@@ -564,7 +564,9 @@ function tube(x,y,px,d,o){
   // The bladder's outer connective tissue thins away where the neck meets the prostate.
   // Here smooth muscle continues directly into the fibromuscular stroma.
   if(o.prostate&&tot-g>=tad*sstep(-0.7,0.3,sdf(o.prostate,x/1000,y/1000))){detrusor(x,y,px,lace);return}
-  const se=o.sero&&!(o.bed&&sdf(o.bed,x/1000,y/1000)<0);   // (o.bed: where the tube lies in this shape (the gallbladder in its bed in the liver) it has no serosa)
+  // Ask about a partial peritoneal covering only in the outer coat. The same answer
+  // governs its name and the thin layer of mesothelium along its free surface.
+  const se=o.sero&&(!o.seroAt||o.seroAt(x/1000,y/1000,muc)>0);
   gLab=se?'Serosa':'Adventitia';if(rg||o.advF)fibro(x,y,px,0.45,165);else fibroL(obOn?obT0:s,g,px,0.45);if(se&&tot-g<2.5)oH+=0.5;
 }
 // The ureter is cut lengthwise. Longitudinal bundles lie inside the circular coat, and in the
