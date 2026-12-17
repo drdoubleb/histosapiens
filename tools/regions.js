@@ -320,4 +320,12 @@ module.exports=[
       [-86.5,131.798,'vestibule roof'],[-86.5,149.455,'vestibule floor']]),[
         [1,0,7.277,923.282,'anal transitional epithelium'],[1,1,-14.661,923.585,'anal transitional epithelium (m)'],
         [1,0,7.229,923.626,'anal duct'],[1,1,-14.568,923.793,'anal duct (m)']])},
+  {name:'normal-refinements',about:'marrow precursors, renal poles and bends, sweat pore, ileocecal and ampullary lips, retinal vessels, ciliary folds and eyelashes',px:FINE,tiles:1,
+    points:both(0,[[143.141,409.387,'marrow maturation'],[-100.492,752.122,'urinary pole'],[-94.104,752.727,'proximal straight tubule'],
+      [-90.167,754.403,'short loop'],[-81.86,751.467,'long loop'],[95.741,1750.616,'secretory bend'],[95.8625,1751.1,'duct'],
+      [95.851,1752.6,'acrosyringium'],[95.8245,1753.092,'pore'],[-113.626,800.922,'upper lip muscle'],[-115.714,805.192,'lower lip villus'],
+      [-115.606,806.114,'caecal crypt'],[-43.235,709.791,'upper ampullary lip'],[-42.977,710.843,'lower ampullary lip']]).concat(both(1,[
+      [-61.55,117.89,'central retinal artery'],[-61.55,118.11,'central retinal vein'],[-61.86,118,'retinal branches'],
+      [-81.42,111.53,'iris root'],[-81.242,112.253,'ciliary process'],[-80.87,123.68,'lower zonule'],
+      [-86.746,112.739,'upper lashes'],[-85.377,124.856,'lower lashes']]))},
 ];

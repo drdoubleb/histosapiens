@@ -344,6 +344,11 @@ function buildCoronal(){
     {muc:mucSmall,height:410,gob:0.215,tm:300,vil:680,tsm:750,tmp:600,tad:160,fA:450,fP:3000,cut:30,mH:0.175,mE:0.41,axial:true,seed:950,sub:follSub}));
   const asc=tubeOrg('Ascending colon',ST([[-124,716],[-125,760],[-123,800],[-122,823]],[10,10,10.3,11.5],4.5,true,true),'gi',Object.assign({join:[apx.sh,ile.sh]},colon));
   apx.join=[asc.sh];ile.join=[asc.sh];apx.mrg=[asc];ile.mrg=[asc];asc.mrg=[apx,ile];apx.ext=ile.ext=asc.ext=asc.ext+0.45;   // (their walls are drawn as one: see `mrg` in the tube)
+  // Settle the broad folds before the bases of the lips. The ileal villi
+  // continue onto the valve and shorten only at its free margins.
+  ile.valve=asc.valve=ileocecalValve(ile,asc);
+  ile.mrg[0]=Object.assign(Object.create(asc),{j0:2850,j1:4310});
+  asc.mrg[1]=Object.assign(Object.create(ile),{j0:4050,j1:6700});
   {const f=asc.fn;asc.fn=(x,y,px,d,o)=>{const r=f(x,y,px,d,o);if(y>803000&&gOrg===o.name)gOrg='Caecum';return r}}   // below the ileocaecal level it is the caecum
   // Under the liver the ascending colon turns in, as the hepatic flexure, and under the spleen the descending colon does the same, as the splenic
   // flexure: from each the transverse colon runs forward, out of this plane, to hang in front of the stomach, duodenum and pancreas. Cut more and
@@ -391,7 +396,7 @@ function buildCoronal(){
   const pdu=NEW(tubeOrg('Pancreatic duct',ST(pdC,prof(pdC,(l,L)=>mn(0.5+0.004*l,0.85)-0.2*sstep(L-5,L,l)),3,true),'gi',Object.assign({},BD,{tm:90,tmp:300,tad:150,wf:bw(0.03,1),seed:954,lum:(x,y,px,g)=>bileLum(x,y,px,mx(g,sdf(cbd.sh,x/1000,y/1000)*1000-600))})));   // (pancreatic juice leaves nothing in the lumen: what bile there is comes from the bile duct, and fades out half a millimetre into this one)
   const amB=[-46,702,-37,716];   // (where the ampulla passes through the wall of the duodenum: there, and only there, the two lumens join)
   gb.join=[cyd.sh];cyd.join=[gb.sh,cbd.sh];lhd.join=[cbd.sh];pdu.join=[cbd.sh];cbd.join=[lhd.sh,cyd.sh,pdu.sh];duo.join=[S.stomach,{sh:cbd.sh,bx:amB},{sh:jej.sh,bx:[14,700,36,724]}];jej.join=[duo.sh];
-  gb.mrg=[cyd];cyd.mrg=[gb,cbd];lhd.mrg=[cbd];pdu.mrg=[Object.assign(Object.create(cbd),{yl:1})];cbd.mrg=[lhd,cyd,pdu,Object.assign(mb(duo,amB,false,120),{fill:1.05})];duo.mrg=[Object.assign(mb(cbd,amB,true,120),{ext:1.05,j0:700,j1:2200,mt:1200}),mb(jej,[14,700,36,724],false)];jej.mrg=[mb(duo,[14,700,36,724],false)];jej.mrgW=1;jej.ext=mx(jej.ext,2.45);   // (by the flexure the jejunum takes on the thicker wall of the duodenum: drawn as far as that goes)
+  gb.mrg=[cyd];cyd.mrg=[gb,cbd];lhd.mrg=[cbd];pdu.mrg=[Object.assign(Object.create(cbd),{yl:1})];cbd.mrg=[lhd,cyd,pdu,Object.assign(mb(duo,amB,false,120),{lip:1,fill:1.05})];duo.mrg=[Object.assign(mb(cbd,amB,true,120),{lip:1,ext:1.05,j0:700,j1:2200,mt:1200}),mb(jej,[14,700,36,724],false)];jej.mrg=[mb(duo,[14,700,36,724],false)];jej.mrgW=1;jej.ext=mx(jej.ext,2.45);   // (by the flexure the jejunum takes on the thicker wall of the duodenum: drawn as far as that goes)
   
   for(const o of [cyd,lhd,pdu])o.mrgW=1;cbd.mrgW=0;duo.mrgW=0;
   for(const o of [cbd,lhd,cyd,pdu])o.ext=1.45;   // (where two ducts meet, a thin one takes on the wall of the common bile duct, and the rounded corner carries the outer layers further out: each duct is drawn as far as they go)

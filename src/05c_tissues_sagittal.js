@@ -328,19 +328,39 @@ function airSinus(x,y,px,d){
 // The ciliary body, in the meridional plane (ax: mm in front of the centre of the eye; rho: mm from its axis; at: the angle from straight ahead; w: um inside
 // the inner surface of the sclera). A wedge on the sclera, thick in front, where its face looks into the angle of the anterior chamber, and thinning
 // backward to the flat part that ends at the retina; from its thick part the ciliary processes reach in towards the edge of the lens.
-// Returns um inside it (negative outside) and sets ciP (1 in a process) and ciA (um from its front face).
-let ciP=0,ciA=0;
+// Returns um inside it (negative outside) and sets ciP (1 in a process).
+let ciP=0,ciQ=0,ciW=0;
 const CIP=[8.2,0.06,1000,6.75,7.76,0.02,1350,7,7.32,-0.03,1450,7.4,6.9,-0.07,1300,7.9];   // each process: where it stands (ax), how it tilts, how long it is (um), and where its root lies in the body (rho)
 function ciliaryD(ax,rho,at,w,r){
   const H=at<0.8?720+160*sstep(0.66,0.74,at):at<0.97?mix(880,170,sstep(0.8,0.97,at)):mix(170,105,sstep(0.97,1.12,at));
-  ciA=(at-0.657)*r*1000;let dd=sMin(H-w,ciA,90);ciP=0;
+  const ciA=(at-0.657)*r*1000;let dd=sMin(H-w,ciA,90);ciP=ciW=0;
   if(rho<8.2&&ax>6.3&&ax<8.7){
-    for(let i=0;i<16;i+=4){const L=CIP[i+2],v=(CIP[i+3]-rho)*1000,u=(ax-CIP[i]-CIP[i+1]*v/1000)*1000+26*sin(v/95+i),c=ucap(u,v,150,88,L);if(c>-160){const m=sMax(dd,c,70);if(c>dd-30&&v>150)ciP=1;dd=m}}}
+    for(let i=0;i<16;i+=4){
+      const L=CIP[i+2],v=(CIP[i+3]-rho)*1000,u=(ax-CIP[i]-CIP[i+1]*v/1000)*1000+26*sin(v/95+i),c=ucap(u,v,150,88,L);
+      if(c<=-160)continue;
+      if(c>dd-70){
+        if(c>dd-30&&v>150)ciP=1;
+        // Count the cells down one flank, round the tip and up the other.
+        ciW=sstep(-14,65,c-dd);
+        ciQ=v>L?80*atan2(u,v-L):(u>0?1:-1)*(PI*40+L-v)}
+      dd=sMax(dd,c,70)}}
   return dd;
+}
+// Three fibres per process. Each starts inside the capsule near the equator
+// and ends just inside the fold, so both ends are hidden at every power.
+const ZON=[];
+for(let i=0;i<16;i+=4)for(let j=-1;j<=1;j++){
+  const v=CIP[i+2]-95+j*46,r=CIP[i+3]-v/1000,
+    a=CIP[i]+CIP[i+1]*v/1000-0.026*sin(v/95+i)+j*0.055,b=8.17-i*0.065+j*0.077;
+  ZON.push(b,(a-b)/(r-4.6),r)}
+function zonule(ax,rho,px){
+  for(let i=0;i<ZON.length;i+=3)
+    if(rho<ZON[i+2]&&abs(ax-ZON[i]-(rho-4.6)*ZON[i+1])*1000<1.3+px*0.5)return true;
+  return false;
 }
 function eye(x,y,px,d,o){
   const lx=x/1000-o.cx,ly=y/1000-o.cy,ax=-lx,r=hyp(lx,ly),tha=atan2(ly,ax),at=abs(tha),rho=abs(ly),um=-d*1000; // ax: mm anterior of the centre; um: depth below the outer surface
-  if(lx>10&&rho<1.42&&opticHead(x,y,px,um,o))return;
+  if(lx>10&&rho<2.55&&opticHead(x,y,px,um,o))return;
   // The outer coat: cornea in front and sclera behind. They meet at the limbus along a slanting line, the sclera overlapping the cornea on the outside;
   // at its inner side lie the trabecular meshwork and the canal of Schlemm, through which the aqueous drains, and behind them the scleral spur.
   const T=mix(560+110*sstep(0.35,0.62,at),800,sstep(0.6,0.78,at));
@@ -379,11 +399,22 @@ function eye(x,y,px,d,o){
     return}
   // iris: a thin diaphragm resting on the lens, thickest at the collarette, tapering to its root on the ciliary body and to a rounded pupillary margin
   const it=mn(1,mx(0,(rho-1.7)/4.9)),iT0=(0.27+0.27*Math.exp(-(it-0.28)*(it-0.28)/0.09))*(1+0.16*(vnoise(rho*5.5,ly>0?3:9,567)-0.5)),iMid=9.7-1.25*Math.pow(it,1.5)+iT0*0.5;
-  if(rho>1.7&&rho<6.62&&ax>7.9&&ax<10.5){
-    const cap=rho<1.98?sqrt(1-(1.98-rho)*(1.98-rho)/0.0784):1,half=iT0*cap*500,gm=(ax-iMid)*1000,gp=gm+half,ga=half-gm;   // um from the mid-plane, the back surface and the front surface
-    if(gp>0&&ga>0){gOrg='Eye · iris';
-      if(gp<46||rho<1.722){gLab='Iris pigment epithelium';oE+=0.4;oK+=1.3;oY+=0.6;return}                                 // it curls round the pupillary margin
-      if(gp<60&&it>0.16){gLab='Dilator pupillae';oE+=0.8;oH+=0.06;return}
+  // The anterior face of the wedge stops at the angle. Its folds extend
+  // well in front of that plane, as far inward as the posterior chamber.
+  const w=um-T;
+  let dc=at<1.14&&(at>0.64||rho>5.5&&ax>6.3&&ax<8.7)?ciliaryD(ax,rho,at,w,r):-1e9;
+  if(rho>1.7&&rho<6.95&&ax>7.9&&ax<10.5){
+    const cap=rho<1.98?sqrt(1-(1.98-rho)*(1.98-rho)/0.0784):1,half=iT0*cap*500,gm=(ax-iMid)*1000;let gp=gm+half,ga=half-gm;   // um from the mid-plane, the back surface and the front surface
+    // The iris is rooted in the stroma. Round both recesses, counting the
+    // pigment layer from the exposed back face only, never through the root.
+    const iris=mn(gp,ga)>dc;
+    if(rho>5.9&&dc>-140){
+      dc=sMax(dc,mn(gp,ga),130);
+      if(gm<0)gp=dc;else ga=dc}
+    if(iris&&gp>0&&ga>0){gOrg='Eye · iris';
+      const pigment=mix(46,30,sstep(6.28,6.47,rho));
+      if(gp<pigment||rho<1.722){gLab='Iris pigment epithelium';oE+=0.4;oK+=1.3-0.4*sstep(6.28,6.47,rho);oY+=0.6;return}                                 // it curls round the pupillary margin
+      if(gp<60&&it>0.16&&rho<6.25){gLab='Dilator pupillae';oE+=0.8;oH+=0.06;return}
       const sq=hyp((rho-2.35)/0.5,(gm+0.1*iT0*1000)/(0.2*iT0*1000));
       if(sq<1){gLab='Sphincter pupillae';smusF(x,y,px,0);return}
       gLab='Iris stroma';
@@ -394,21 +425,42 @@ function eye(x,y,px,d,o){
       oE+=0.3+0.2*bl+0.08*(vnoise(x/40,y/40,572)-0.5);oY+=(0.3+0.5*bl)*sstep(0.45,0.7,vnoise(x/14,y/14,555));
       cellsBand(ly*1000,gp,px,15,0.45+0.3*bl,2.3,1.8,0.3,556,62,half*2-3,0);return}}
   if(at<1.14){ // the ciliary body, then the chambers
-    const w=um-T,dc=at>0.64?ciliaryD(ax,rho,at,w,r):-1e9;
     if(dc>0){gOrg='Eye · ciliary body';
-      if(dc<30&&ciA>dc+2){ // two layers of epithelium on every surface that faces the aqueous or the vitreous: the inner one clear, the outer one pigmented
-        if(dc<15){gLab='Ciliary epithelium (non-pigmented)';oE+=0.45;oH+=0.1+mix(0.3,0.75*sstep(0.45,0.7,vnoise(x/3.6,y/3.6,734)),det(px,1,4));return}
-        gLab='Ciliary epithelium (pigmented)';oE+=0.45;oK+=0.9;oY+=0.5;return}
-      if(ciP||at>0.9||w>0.62*sstep(0.9,0.74,at)*(dc+w)){gLab=ciP?'Ciliary process':'Ciliary body · stroma';   // loose and full of wide capillaries (the muscle, against the sclera, tapers away backwards to a point)
-        if(px<10){voro(x,y,ciP?40:64,0.9,735);if(h2(vI,vJ,736)<(ciP?0.6:0.35)&&vF<(ciP?9:7)&&dc>38){gLab='Capillary';if(vF>(ciP?7.4:5.5)){oE+=0.3;oH+=0.5}else{oE+=0.06;oR+=rbcM(x,y,px,737,0.75)*1.3}return}}
+      if(dc<30&&ax<8.55){ // two layers of epithelium on every surface that faces the aqueous or the vitreous: the inner one clear, the outer one pigmented
+        const clear=dc<15;
+        gLab=clear?'Ciliary epithelium (non-pigmented)':'Ciliary epithelium (pigmented)';
+        oE+=0.45;
+        const mel=clear?sstep(8.32,8.43,ax)*sstep(6.26,6.47,rho):1;
+        oK+=0.9*mel;oY+=0.5*mel;
+        let h=0.22;
+        if(px<5){
+          const t=(ciW>0?ciQ:0)+(clear?0:4),k=Math.round(t/10),u=t-k*10;
+          const v=dc-(clear?6.6:23)+2.1*(h2(k,3,734)-0.5);
+          // At the bases the two sides of a valley meet. Keep the row
+          // here too, with irregular spacing on the flat part.
+          const dots=ciW<1?1.15*sstep(4.4,2.4,abs(dc-(clear?6.6:23)))*sstep(0.32,0.7,vnoise(x/5,y/5,734)):0;
+          h=mix(h,mix(dots,nucl(u,v,3.05,3.7,1,0,px,1.55,0.32),ciW),det(px,1,5));
+          oE+=ciW*0.1*line(5-abs(u),0.7,px)*det(px,1,4)}
+        oH+=0.08+h;return}
+      if(ciP||at>0.9||w>0.62*sstep(0.9,0.74,at)*(dc+w)){gLab=ciP?'Ciliary process':'Ciliary body · stroma';
+        // Test the centre of each capillary against the lining, so it is
+        // either entirely inside the fold or entirely absent.
+        if(px<10){
+          voro(x,y,42,0.55,735);
+          if(vF<9&&h2(vI,vJ,736)<0.6){
+            const a=ax+vDx/1000,b=abs(ly-vDy/1000),t=atan2(b,a),u=-sdf(o.sh,o.cx-a,o.cy-b)*1000-mix(560+110*sstep(0.35,0.62,t),800,sstep(0.6,0.78,t));
+            const z=ciliaryD(a,b,t,u,hyp(a,b));
+            if(z>44&&a<8.39&&t<1.138&&(ciP||t>0.9||u>0.62*sstep(0.9,0.74,t)*(z+u)+26)){
+              gLab='Capillary';if(vF>7.4){oE+=0.3;oH+=0.5}else{oE+=0.06;oR+=rbcM(x,y,px,737,0.75)*1.3}return}}}
         oE+=0.32+0.08*(vnoise(x/40,y/40,738)-0.5);oY+=0.3*sstep(0.5,0.75,vnoise(x/12,y/12,739));cellsN(x,y,px,13,0.4,2.3,1.9,0.25,740);return}
       gLab='Ciliary muscle';smusF(x,y,px,0);return}
     gOrg='Eye';
-    if(ax>7.25&&rho<7.6){
-      if(rho>4.5&&ax<8.45&&ax<(rho<6.62?iMid-iT0*0.5:8.45)&&px<12){ // the zonule: fine fibres from the ciliary body to the capsule of the lens, round its edge
-        const fan=1+0.95*(rho-4.6),q=(ax-7.8)/fan/0.075,f=abs(q-Math.round(q)),on=abs(q)<5.6&&h2(Math.round(q),o.cy>0?1:2,741)<0.8;
-        if(on&&f*0.075*fan*1000<1.3+px*0.5){gLab='Zonular fibres';oE+=0.5*det(px,2,12);return}}
-      gLab=ax>(rho>1.7?(rho<6.62?iMid:8.5):9.75)?'Anterior chamber (aqueous)':'Posterior chamber (aqueous)';oE+=0.015;return}
+    if(px<12&&rho>4.4&&rho<6.8&&ax>6.55&&ax<8.5&&zonule(ax,rho,px)){
+      gLab='Zonular fibres';oE+=0.5*det(px,2,12);return}
+    const z=ax-7.25+0.34*mx(0,rho-4.6);
+    if(z>0&&rho<7.6){
+      gLab=ax>(rho>1.7?iMid:9.75)?'Anterior chamber (aqueous)':'Posterior chamber (aqueous)';
+      oE+=mix(0.015,0.03+0.02*vnoise(x/900,y/900,566),sstep(0.8,0,z));return}
     gLab='Vitreous body';oE+=0.03+0.02*vnoise(x/900,y/900,566);return}
   const chT=905+95*sstep(1.14,1.22,at);   // (the choroid thickens from the thin stroma of the ciliary body that it continues)
   if(um<chT){gOrg='Eye · choroid';gLab='Choroid';

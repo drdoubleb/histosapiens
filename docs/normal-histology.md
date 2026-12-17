@@ -1,5 +1,7 @@
 # Normal histology at the microscope
 
+These plates record the changes in [#119](https://github.com/drdoubleb/histosapiens/pull/119). See [the follow-up guide](refinements.md) for the latest fields in the eye, kidney, marrow, heel and gut.
+
 Start with **Kidney → Glomerulus → Juxtaglomerular apparatus** in the tour. In the first field, locate cortex and medulla. In the second, follow the capillary loops around the mesangium. In the third, look for the crowded nuclei of the macula densa where the distal tubule meets the vascular pole. Return to **Renal papilla** to follow the other end of the collecting system.
 
 The plates compare the slide [after review #118](https://github.com/drdoubleb/histosapiens/commit/49d80d7) **above** with the revised field **below**. Each pair has the same centre, width and section. All images come from the renderer. The slide illustrates selected H&E appearances. The apparent abundance and spacing of individual cells are teaching choices and should not be used to establish reference counts.
@@ -26,7 +28,7 @@ At **Major duodenal papilla** follow the white lumen between the two lips. The c
 
 ![Ampullary outlet, muscle of Oddi, adjacent submucosa and lower lip](normal-papilla.webp)
 
-A few basal nuclei remain compressed at the sharp turn of the lining. The junction geometry and the ileocecal valve lips remain simplified.
+The subsequent [gut plates](refinements.md#gut) show how the columnar cells now turn around the lips and where the ileocecal lining changes.
 
 ### Distal transition
 
@@ -56,7 +58,7 @@ Compare **Pancreas** with **Centroacinar cell**. The pale cell by the acinar lum
 
 ![Centroacinar and myoepithelial cells, double-layered duct and ceruminous gland](normal-glands.webp)
 
-The slide shows sections through the coils. It does not trace the entire eccrine duct to the surface. Myoepithelial labels illustrate basal position and nuclear shape in the model. A single flattened nucleus on a real section is not proof of cell identity.
+Most coils appear in cross section. The [heel](refinements.md#heel) also shows one continuous duct to the surface. Myoepithelial labels illustrate basal position and nuclear shape in the model. A single flattened nucleus on a real section is not proof of cell identity.
 
 ## Alveoli and nasal vestibule
 
@@ -70,7 +72,7 @@ In the sagittal projection, go from **Retina** to **Optic disc**. The choroid en
 
 ![Open disc and lamina cribrosa, meningeal sheath and projected route to the optic chiasm](normal-optic.webp)
 
-The eye and nerve are projected onto this section. Following the nerve to the chiasm takes it across a narrow strip of orbital and skull-base tissue. It does not represent a true midline dissection. Central retinal vessels and individual fibre crossings are omitted.
+The eye and nerve are projected onto this section. Following the nerve to the chiasm takes it across a narrow strip of orbital and skull-base tissue. It does not represent a true midline dissection. The [later optic disc view](refinements.md#eye-and-lids) includes the central retinal vessels. Individual fibre crossings at the chiasm remain schematic.
 
 ## Valve leaflets
 
@@ -87,14 +89,14 @@ These are centre coordinates in millimetres. Use the tour names above in the bro
 | Field | Plane | x | y | Width in µm |
 | --- | --- | ---: | ---: | ---: |
 | Type II pneumocyte | Coronal | −90.295 | 430.0105 | 128 |
-| Glomerular capillary | Coronal | −100.460 | 752.144 | 100 |
+| Glomerular capillary | Coronal | −100.445 | 752.146 | 100 |
 | Juxtaglomerular cells | Coronal | −100.263 | 752.177 | 155 |
 | Papillary duct | Coronal | −74.63 | 751.43 | 460 |
 | Villus plasma cell | Coronal | 38.800 | 807.648 | 165 |
 | Intraepithelial lymphocyte | Coronal | 38.790 | 807.591 | 100 |
-| Goblet-rich ileum | Coronal | −100 | 812 | 1800 |
+| Goblet-rich ileum | Coronal | −99.944 | 812.036 | 1800 |
 | Submucosal ganglion | Coronal | −114.232 | 761.751 | 170 |
-| Sphincter of Oddi | Coronal | −42.55 | 708.52 | 1300 |
+| Sphincter of Oddi | Coronal | −42.505 | 708.541 | 1300 |
 | Anal crypt and duct | Sagittal, female | 7.2142 | 923.5782 | 970 |
 | Anal duct | Sagittal, male | −14.568 | 923.793 | 970 |
 | Monocyte and platelets | Coronal | 45.932711 | 478.285577 | 65 |
@@ -111,5 +113,5 @@ These are centre coordinates in millimetres. Use the tour names above in the bro
 | Ceruminous secretory cells | Coronal | 67.925 | 150.754 | 192 |
 | Eccrine duct | Coronal | 95.82228 | 1750.53365 | 200 |
 | Nasal vestibule | Sagittal | −86.5 | 131.798 | 240 |
-| Lamina cribrosa | Sagittal | −61.55 | 118.55 | 720 |
+| Lamina cribrosa | Sagittal | −61.531 | 118.543 | 720 |
 | Mitral leaflet | Coronal | 40 | 451 | 1450 |

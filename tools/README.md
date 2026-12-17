@@ -44,7 +44,14 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `immune.js` | Tests hepatic, splenic and nodal profiles, shifted tiles and red cell enrichment of splenic sinuses. |
 | `marrow.js` | Checks blood, platelets, marrow, bone surfaces and the nuclei of an osteoclast. |
 | `optic.js` | Traces the disc through the lamina to the chiasm and checks the sheaths and colour over zoom. |
-| `papilla.js` | Traces the ampullary lips and sphincter, tests submucosal vessel clearance and measures the largest colour step. |
+| `papilla.js` | Traces the ampullary lips and sphincter, measures the lining around each turn and checks submucosal vessel clearance and colour over zoom. |
+| `maturation.js` | Measures erythroid nuclear area and stain and checks indented, band-shaped and segmented granulocytic nuclei. |
+| `nephron.js` | Checks corpuscle variation, patency of the urinary pole and both medullary hairpins, and the changes in lining. |
+| `sweat.js` | Follows the lumen through a heel duct to the pore and counts turns in the epidermis. |
+| `ileocecal.js` | Checks the passage into the caecum, the valve muscle cores and the transition around both lips. |
+| `retinal.js` | Follows the central retinal vessels through the optic nerve and disc and compares vessel walls. |
+| `ciliary.js` | Checks the iris roots, both epithelial layers of every fold and contact of zonular fibres with folds and lens. |
+| `lashes.js` | Traces four shafts across the lid margins, including the lining of the follicle openings. |
 | `valves.js` | Checks layer order, endothelium and contrast in eight coronal leaflet profiles. |
 | `venous.js` | Traces the openings of the pulmonary, caval, hepatic and adrenal veins through blood on the coronal slide. Follows blood through the open mitral and tricuspid valves, checks all eight leaflet attachments and verifies the caval wall at its tour stop. Checks the structures in front and the tour views in both sexes. |
 | `detail.js` | Checks white cell, capillary and pituicyte labels, the integrity of bronchiolar nuclear profiles and changes in mean colour during zoom in longitudinal muscle and corpus luteum. |

@@ -10,6 +10,18 @@ for(const p of [0.5,1,4,8,16]){
       assert.equal(at(x,y,p),'Columnar epithelium',x+', '+y);
       while(at(x,y,p)==='Columnar epithelium')y+=d*2;
       assert.equal(at(x,y,p),'Lamina propria',x+', '+y)}}
+  // Follow the exposed turn at each lip, where the two walls used to
+  // form a pointed spur. Every radial cut crosses one epithelial band.
+  const ep=new Set(['Columnar epithelium','Surface epithelium','Goblet cell']);
+  for(const [x,y,start] of [[-43157,709693,1.48],[-42882,710886,2.98]]){
+    for(let i=0;i<=32;i++){
+      const a=start+1.5*i/32,part=r=>at(x+r*Math.cos(a),y+r*Math.sin(a),p);
+      let r=210;
+      while(r>0&&part(r)==='Lumen')r--;
+      const outer=r;
+      while(r>0&&ep.has(part(r)))r--;
+      assert.equal(part(r),'Lamina propria',[x,i,r,part(r)].join(' '));
+      assert(outer-r>=22&&outer-r<=33,[x,i,r,outer].join(' '))}}
   // A venule used to end in a straight cut against the sphincter.
   for(let x=-42610;x<=-42520;x+=3)for(let y=708470;y<=708570;y+=3)
     assert.notEqual(at(x,y,p),'Submucosal venule');

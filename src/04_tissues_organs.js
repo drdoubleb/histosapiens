@@ -200,28 +200,49 @@ function kjQ(o,x,y,dep){ // cortex-medulla junction: how far (um) a point lies o
   return 0.5*(q+col+sqrt((q-col)*(q-col)+6e5));
 }
 const RCE=0.735,RCH=0.09,RME=0.16,RMH=0.068,RMR=0.082;   // cortex and medulla from far off: the mean colour of their tubules at high power
+// Each section has its own obliquity and cuts a different group of lobules.
+// Cache the current corpuscle. Coordinates run from the centre towards the
+// vascular pole and across it, in µm. Compress the transverse axis in oblique cuts.
+const glLobes=new Float64Array(21);
+let glI=1e9,glJ=1e9,glC=0,glS=0,glFlat=1,glCount=0,glPitch=0;
+function glomShape(i,j,r,h){
+  if(i===glI&&j===glJ)return;
+  glI=i;glJ=j;glC=cos(h*50);glS=sin(h*50);
+  glFlat=1+0.24*h2(i,j,89);
+  glPitch=14.7+2.1*h2(i,j,87);
+  glCount=4+floor(h2(i,j,86)*4);
+  for(let a=0;a<glCount;a++){
+    const th=TAU*(a+0.42*(h2(i+a,j,131)-0.5))/glCount;
+    const size=r*(0.356+0.121*h2(i+a,j,132)+0.026*(6-glCount));
+    const d=r*(0.848+0.106*h2(i+a,j,133))-size;
+    glLobes[a*3]=cos(th)*d;glLobes[a*3+1]=sin(th)*d;glLobes[a*3+2]=size}}
+function tuftRim(dx,dy,r){
+  dy*=glFlat;
+  let d=hyp(dx,dy)-r*0.49;
+  for(let k=0;k<glCount*3;k+=3)
+    d=sMin(d,hyp(dx-glLobes[k],dy-glLobes[k+1])-glLobes[k+2],5.6);
+  return 3.8*speck(dx/13+glI,dy/13+glJ)-d}
 // Each capillary has an irregular lumen and a curved, eosinophilic wall. One axis
 // is normal to the wall where a nucleus projects from the endothelium. Some have
 // a larger, paler nucleus outside it. Short groups of mesangial cells occupy the
 // solid regions between the loops. The readout identifies the compartment on H&E.
-function tuftRim(dx,dy,r,i,j){
-  const len=hyp(dx,dy),k=4/mx(1,len);
-  return r*(0.875+0.115*speck(dx*k+i,dy*k+j))-len}
-function tuftLoops(x,y,px,dx,dy,r,i,j,pole,u,v){
+function tuftLoops(x,y,px,r,pole,u,v){
   const w=det(px,1.25,9);
   if(!w){oE+=0.395;oH+=0.15;oR+=0.038;return}
   // Warp the lattice gently so adjacent loops curve together. Keep each profile
   // within its own cell. Near Bowman's space, measure clearance at its centre.
   const tx=3.9*speck(x/25,y/26),ty=4.2*speck(x/26,y/25+42);
-  voro(x+tx,y+ty,15.7,0.54,85);
+  voro(x+tx,y+ty,glPitch,0.58,85);
   const a=vI,b=vJ,h=h2(a,b,86),f=h2(a,b,87),ang=h*TAU,c=cos(ang),s=sin(ang);
-  const X=vDx*c+vDy*s,Y=vDy*c-vDx*s,rr=hyp(dx-vDx,dy-vDy);
-  let room=cellInr(a,b,15.7,0.54,85)-0.22;
-  if(rr>r-24)room=mn(room,0.59*tuftRim(dx-vDx,dy-vDy,r,i,j)-0.4);
-  if(pole&&u>-40&&abs(v)<44){
-    const th=h2(i,j,81)*50,U=u-vDx*cos(th)-vDy*sin(th),V=v-vDy*cos(th)+vDx*sin(th);
-    room=mn(room,hyp(mn(U+12,0),abs(V)-13)-(V>0?13.2:10.4));
-    room=mn(room,hyp(mn(U+9,0),V)-8)}
+  const X=vDx*c+vDy*s,Y=vDy*c-vDx*s;
+  // Locate the centre in the same frame as the lobules, so a cleft
+  // cannot pass through the middle of a capillary or a mesangial nucleus.
+  const U=u-vDx*glC-vDy*glS,V=v-vDy*glC+vDx*glS;
+  let room=glPitch*cellInr(a,b,1,0.58,85)-0.22;
+  if(hyp(U,V*glFlat)>r*0.49-11)room=mn(room,tuftRim(U,V,r)*0.74-0.44);
+  if(pole&&U>r-40&&abs(V)<44){
+    room=mn(room,hyp(mn(U-r+12,0),abs(V)-13)-(V>0?13.2:10.4));
+    room=mn(room,hyp(mn(U-r+9,0),V)-8)}
   const mes=speck(a*0.65,b*0.65),z=h2(a,b,88);
   let E=0.46+0.09*mes,H=0.063,N=0,red=0;
   if(room>4.35&&mes+0.46*z>0.02){
@@ -289,35 +310,83 @@ function glomPole(x,y,px,u,v,seed){
     oH+=mix(0.18,n,w);
     return -1}
   return mn(d-24,r-R)}
+// At the other pole the parietal lining rises into the cuboidal proximal
+// epithelium. Join the two lumina separately from their outer margins.
+// The distal end of this short longitudinal cut turns out of the section.
+function urinaryPole(x,y,px,u,v,cap,seed){
+  const bend=(h2(seed,3,130)-0.5)*30;
+  v-=bend*sstep(0,61,u);
+  const len=46+7*h2(seed,7,131),d=hyp(mx(u-len,0),v),t=sstep(1,19,u);
+  const rad=20+5*t+1.56*speck(x/20,y/20);
+  const outside=sMin(cap,d-rad,10);
+  if(outside>0)return d-rad;
+  if(cap<-2.5||d>rad+8)return 1e6;
+  const rim=1.46*speck(x*0.135,y*0.135)+1.69*speck(x*0.68,y*0.68)*secFibre;
+  const apex=sMin(cap+2.5,d-11.4+t*(2.46+rim),13);
+  const brush=sstep(0,11,u),cell=aa(apex,px+0.7+2*brush);
+  const basal=line(abs(outside+0.64),0.55,px+0.63);
+  let hn=0;
+  if(px<5){
+    // Arc length around the turn keeps the last nuclei on the same row.
+    const arc=u<len?(v>0?u-len:PI*17+len-u):17*atan2(u-len,v);
+    const a=arc/11.4,k=floor(a),f=h2(k,seed,135);
+    const mid=(k+0.5)*11.4;
+    if(mid>7-len&&mid<PI*17+len-7)
+      hn=nucl(arc-mid,d-16.7-2*(f-0.5),3.33,2.95,1,0,px,1.79,0.39)}
+  oE+=0.036+(0.53+brush*(0.57+0.17*speck(x/8,y/8)))*cell+0.27*basal;
+  oE+=0.28*line(abs(apex+0.97),1.65,px+1.44)*secFibre*brush;
+  oH+=0.039*cell+mix(0.089*cell,hn,det(px,1.5,5));
+  gLab=u<14?'Urinary pole':'Proximal tubule';
+  return -1}
+// A fitted profile beside a corpuscle may lose part of its wall to either
+// pole. Keep a nucleus only if the whole nucleus fits at its own centre.
+function besideGlom(x,y,r,pole,urinary,seed){
+  const u=x*glC+y*glS,v=y*glC-x*glS;
+  if(hyp(u,v*glFlat)<r+12-secDetail*(4+3.8*speck(x*0.029+27,y*0.029)))return false;
+  if(urinary&&u<0){
+    const m=-u-r,b=(h2(seed,3,130)-0.5)*30*sstep(0,61,m);
+    if(hyp(mx(m-46-7*h2(seed,7,131),0),v-b)<31.5)return false}
+  if(pole&&u>0){
+    if(hyp(u-r-42,v+1)<28.6)return false;
+    const dx=u-r+12,dy=abs(v)-13,t=0.96*dx+0.28*dy;
+    if(hyp(dy*0.96-dx*0.28,t<0?t:t>24?t-24:0)<(v>0?17.1:14.3))return false}
+  return true}
 function renalCortex(x,y,px,o,dep,jz){ // jz: near the medulla; a tubule or glomerulus then belongs to the cortex only if its own centre does (returns false otherwise)
   gLab='Renal cortex';
   if(px>150){oE+=RCE;oH+=RCH;return}
   voro(x,y,650,0.85,80);
-  const gi=vI,gj=vJ,gh=h2(gi,gj,81),r=vF,gDx=vDx,gDy=vDy;
-  let R=0,pole=false,u=0,v=0,pb=1e6;
+  const gi=vI,gj=vJ,gh=h2(gi,gj,81),gDx=vDx,gDy=vDy;
+  let r=vF,R=0,pole=false,urinary=false,u=0,v=0,pb=1e6;
   if(gh<0.72){
     const reach=cellInr(gi,gj,650,0.85,80);
-    R=mn(86+24*h2(gi,gj,82),reach-14);
-    // Most cuts miss the vascular pole. Include it if the complete profile,
-    // including the tubule, fits within the cortex and clear of the capsule.
+    R=mn(86+24*h2(gi,gj,82)-20*sstep(0.35,0,h2(gi,gj,85)),reach-14);
     if(R<62||jz&&kjQ(o,x-gDx,y-gDy)<R+40||dep<400&&-sdf(o.sh,(x-gDx)/1000,(y-gDy)/1000)*1000<R+90)R=0;
-    if(R&&r<R+74&&px<22&&reach>R+76&&h2(gi,gj,84)<0.22&&
-      (dep>=540||-sdf(o.sh,(x-gDx)/1000,(y-gDy)/1000)*1000>R+200)&&
-      (dep<5900||kjQ(o,x-gDx,y-gDy)>R+190)){
-      pole=true;
-      const ang=gh*50,c=cos(ang),s=sin(ang);
-      u=gDx*c+gDy*s-R;v=gDy*c-gDx*s;
-      if(u>-28&&abs(v)<38){pb=glomPole(x,y,px,u,v,gi*5+gj);if(pb<0)return}
-    }}
+    if(R&&r<R+110){
+      glomShape(gi,gj,R,gh);
+      u=gDx*glC+gDy*glS;v=gDy*glC-gDx*glS;
+      r=hyp(u,v*glFlat);
+      // Most sections miss one or both poles. Keep either only if the
+      // entire tubule fits on the cortical side of the junction.
+      if(px<22&&reach>R+76){
+        const z=h2(gi,gj,84);
+        pole=z<0.22;
+        urinary=reach>R+89&&(z<0.055||z>0.79);
+        if((pole||urinary)&&(dep<540&&-sdf(o.sh,(x-gDx)/1000,(y-gDy)/1000)*1000<=R+200||
+            dep>=5900&&kjQ(o,x-gDx,y-gDy)<=R+190))pole=urinary=false;
+        if(pole&&u>R-28&&abs(v)<38){pb=glomPole(x,y,px,u-R,v,gi*5+gj);if(pb<0)return}
+      }}}
   const r0=R;
   if(secDetail&&R>0&&r<R+110)R-=secDetail*(4+3.8*speck(gDx*0.029+27,gDy*0.029));
+  if(urinary&&u<-r0+16&&abs(v)<47){
+    pb=urinaryPole(x,y,px,-u-r0,v,r-R-8,gi*5+gj);
+    if(pb<0)return}
   if(R>0&&r<R+8){const th=atan2(gDy,gDx);
     if(px>22){const c=aa(R-r,px),sp=line(abs(r-(R+3)),2.5,px);oE+=mix(RCE,0.37,c)*(1-0.8*sp);oH+=mix(RCH,0.148,c)*(1-sp);oR+=0.04*c;gLab='Glomerulus';return}
     if(r>R+5.5){gLab="Bowman's capsule";oE+=0.6;oH+=0.15;const n=16,t=(th/TAU+0.5)*n,k=floor(t),f=t-k-0.5;
       if(h2(k,gi*5+gj,83)<0.6)oH+=nucl(f*TAU/n*r,r-(R+6.8),4,1,1,0,px,1.9,0.2);return}
-    if(tuftRim(gDx,gDy,r0,gi,gj)<0){gLab='Urinary space';oE+=0.02;return}
+    if(tuftRim(u,v,r0)<0){gLab='Urinary space';oE+=0.02;return}
     gLab='Glomerular tuft';
-    tuftLoops(x,y,px,gDx,gDy,r0,gi,gj,pole,u,v);return}
+    tuftLoops(x,y,px,r0,pole,u,v);return}
   if(secDetail)profileUnit(x,y,90);else voroB(x,y,56,0.8,90);
   const b0=vB,ti=vI,tj=vJ,tdx=vDx,tdy=vDy,tt=h2(ti,tj,93),w=det(px,1.5,5);
   if(jz){
@@ -332,7 +401,9 @@ function renalCortex(x,y,px,o,dep,jz){ // jz: near the medulla; a tubule or glom
     if(b>0.82){
       const prox=tt<0.66;
       gLab=prox?'Proximal tubule':tt<0.9?'Distal tubule':'Collecting duct';
-      const hn=profileN(90,prox?0:1,px),f=h2(ti,tj,94);
+      const f=h2(ti,tj,94);
+      let hn=profileN(90,prox?0:1,px);
+      if(hn&&R&&(r<r0+23||pb<12)&&!besideGlom(gDx-profDx,gDy-profDy,r0,pole,urinary,gi*5+gj))hn=0;
       // Short cuts through the brush border can be nearly closed. Distal lumens are clearer.
       // Carry the shape of the section into the opening. Protect the wall by the capsule.
       const radius=(prox?0.188+0.268*f:0.403+0.195*f)*profMean+(profWall-profMean)*(prox?0.641:0.762);
@@ -387,7 +458,52 @@ function medEdge(k,u,pk){
 function medOffset(x,y,u,v,pk){
   v+=60*(vnoise(u/900,v/300+pk,98)-0.5);
   return v+8.1*speck(u*0.009,v*0.006+pk)+1.45*speck(x*0.068,y*0.068)}
+// Two sections parallel to the limbs of Henle in the central pyramid.
+// A long loop turns in the inner medulla and ascends some way as a thin
+// segment. On a short loop the thick epithelium begins before the turn.
+// s measures distance along the lumen, from the descending limb round
+// the bend into the ascending limb. b is across the two limbs, in µm.
+function henleSection(x,y,px,b,t,deep){
+  const r=hyp(mn(t,0),b)-17,d=abs(r);
+  const s=t<0?17*atan2(-t,b):b>0?-t:17*PI+t;
+  const prox=sstep(63970,64140,-s+(deep?51800:60400));
+  const thick=sstep(deep?5940:-92,deep?6050:-46,s),cuboid=thick+prox;
+  const side=r<0?1:-1;
+  const grain=speck(s*0.047,side*13);
+  const outer=10.42+4.86*cuboid+0.84*grain;
+  const base=aa(outer-d,px+0.71),basal=line(abs(d-outer),0.46,px+0.62);
+  const inner=outer-2.5-6.34*cuboid-prox*(1.4+1.66*speck(x*0.14,y*0.14)+1.4*secFibre*speck(x,y));
+  const cell=aa(d-inner,px+0.64+1.65*prox);
+  let hn=0;
+  if(d>outer)gLab='Medullary interstitium';
+  else if(t<0)gLab='Loop of Henle';
+  else if(prox>0.5)gLab='Proximal straight tubule';
+  else if(thick>0.5)gLab='Thick ascending limb';
+  else gLab=b>0?'Thin descending limb':'Thin ascending limb';
+  if(px<5){
+    // The inner row of a hairpin is much shorter than the outer row.
+    const arc=s-side*9*c01(s/(17*PI))*PI;
+    const a=arc/11.14+(side>0?0.37:0),i=floor(a),z=h2(i,side,134);
+    const along=(a-i-0.5+0.24*(z-0.5))*11.14;
+    // Decide whether a nucleus is present at its own position along the
+    // transition, even where the cells are changing height rapidly.
+    const mid=s-along,fill=sstep(deep?5940:-92,deep?6050:-46,mid)+sstep(63970,64140,(deep?51800:60400)-mid);
+    if(z<0.38+0.53*fill){
+      const across=d-outer+1.49+2.71*cuboid;
+      hn=nucl(along,across,4.18-1.21*cuboid,1.29+1.54*cuboid,1,0,px,1.82,0.22+0.2*cuboid)}
+    if(!base&&t<0)hn+=nucl(b+1,t+40,4.83,1.71,0.95,-0.31,px,1.68,0.29)
+      +nucl(b-4,t+56,4.47,1.63,0.48,0.88,px,1.75,0.26)}
+  oE+=mix(0.332,mix(0.061,0.536+0.09*grain+0.24*thick+0.55*prox,cell),base)+0.19*basal;
+  oH+=0.033*(1-base*(1-cell))+mix(0.086*base*cell,hn,det(px,1.65,5))}
 function medSection(x,y,px,u,v,sc,pk){
+  if(pk===0&&u>51701){
+    // Open a space at a shared interstitial boundary. Move the surrounding
+    // profiles with that boundary, including their wall nuclei and red cells.
+    const deep=v>0,t=u-(deep?51800:60400),k=deep?28:-30;
+    if(t>-99&&abs(v-34*k)<450){
+      const b=v-medEdge(k,u,0),space=33.4*sstep(-99,-12,t);
+      if(abs(b)*sc<space){henleSection(x,y,px,b*sc,t,deep);return}
+      v-=(b<0?-1:1)*space/sc*sstep(440,45,abs(b))}}
   let k=floor(v/34),left=medEdge(k,u,pk),right=medEdge(k+1,u,pk);
   if(v<left){right=left;k--;left=medEdge(k,u,pk)}
   else if(v>=right){left=right;k++;right=medEdge(k+1,u,pk)}

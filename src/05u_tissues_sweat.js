@@ -18,7 +18,9 @@ function sweatSection(x,y,px,ear,cx,cy,turn){
   const k=hi(vI,vJ,seed),duct=!ear&&h2(vI,vJ,1145)<0.29;
   const R=mn(cellInr(vI,vJ,size,0.39,seed)-1.1,(duct?14.8:ear?38:20.4)+(h2(k,0,1146)-0.5)*2.8);
   let e=-1,h=0;
-  if(R>(ear?26:duct?12.6:14.8)&&vF<R&&hyp(dx-vDx-cx,dy-vDy-cy)+R<lim-size*0.19){
+  // In the heel these two neighbouring cuts are joined by heelDuct.
+  const joined=!ear&&vJ===40708&&(vI===2227||vI===2228)&&abs(cx-95780)<1;
+  if(!joined&&R>(ear?26:duct?12.6:14.8)&&vF<R&&hyp(dx-vDx-cx,dy-vDy-cy)+R<lim-size*0.19){
     const ang=PI*h2(k,0,1147),a=cos(ang),b=sin(ang);
     const u=vDx*a+vDy*b,v=(vDy*a-vDx*b)*(1+0.26*h2(k,0,1148)),r=hyp(u,v),d=R-r;
     if(d>=0){
@@ -80,4 +82,86 @@ function sweatSection(x,y,px,ear,cx,cy,turn){
   }
   if(vis<0.5)gLab=name;
   oE+=mix(farE,e,vis);oH+=mix(farH,h,vis);
+}
+
+// One fortunate cut through the positive-x heel. Join two adjacent profiles
+// of the tour coil through a quarter turn, then follow the lumen along the
+// dermis and into the rete ridge. The intraepidermal spiral is projected
+// into the section so the small opening can be followed all the way out.
+// With clearance, test a nearby nuclear centre without drawing anything.
+function heelDuct(x,y,px,dep,j,sc,clearance=0){
+  const t=y-1750653,arc=37*PI/2;
+  let r,side,s,bend=arc,cap=null;
+  if(t<0){
+    const u=x-95741;
+    if(u<0){
+      // Round end where the secretory tubule leaves this section.
+      r=hyp(u,t+37);cap=atan2(t+37,-u);s=0;side=1;
+    }else{
+      const d=hyp(u,t)-37;
+      r=abs(d);side=d<0?-1:1;s=37*atan2(u,-t);bend=s;
+    }
+  }else{
+    // The broad bends die away where the duct enters the epidermis.
+    // Measure across the local normal so a tilted segment stays narrow.
+    // Leave the adjacent Pacinian corpuscle intact. The last turns
+    // vary in pitch, with the widest excursions in the cornified layer.
+    const q=c01(t/1768),a=sin(PI*q),p=c01(t/770),b=sin(PI*p);
+    const u=c01((t-1818)/128),h=t-1793;
+    const v=h*TAU/139+0.41*sin(h/104)+0.28*sin(h/56),dv=TAU/139+0.41/104*cos(h/104)+0.28/56*cos(h/56);
+    const amp=16.7+2.45*sin(t/51);
+    const roll=28*sin(t/104)+17*sin(t/63)+8*sin(t/37),turn=amp*u*u*(3-2*u);
+    const mid=95778+56*q*q*(3-2*q)+a*a*roll+90*b*b+turn*sin(v);
+    const z=x-mid;
+    if(abs(z)>46)return false;
+    const slope=(56*6*q*(1-q)+TAU*a*cos(PI*q)*roll)/1768
+      +a*a*(28/104*cos(t/104)+17/63*cos(t/63)+8/37*cos(t/37))
+      +90*TAU/770*b*cos(PI*p)+turn*dv*cos(v)
+      +(amp*6*u*(1-u)/128+2.45/51*cos(t/51)*u*u*(3-2*u))*sin(v);
+    const f=1+slope*slope;
+    r=abs(z)/sqrt(f);side=z<0?-1:1;s=arc+t+z*slope/f;
+  }
+  // One row of paler secretory cells gives way to two rows of dark
+  // cuboidal cells. In the viable epidermis the lining flattens, then
+  // the nuclei disappear. A keratin rim follows the channel to its lip.
+  const coil=sstep(24,9,s),epi=sstep(1768,1843,t),ker=sc?sstep(sc+35,sc+3,dep):0;
+  const lip=sstep(38,0,dep),fine=det(px,1.2,4),vis=det(px,10,28);
+  const lumen=3.22+1.87*coil+1.44*epi+0.85*ker+6.4*lip+0.35*sin(s/17)+0.21*sin(s/6);
+  const outer=lumen+11.4-0.9*epi-5*ker-1.6*lip;
+  if(clearance)return r<outer+clearance;
+  if(r>=outer+px*0.5)return false;
+  const wall=aa(outer-r,px)*vis,open=line(r,lumen,px);
+  const grain=fine?speck(x*0.49,y*0.49)*fine:0;
+  let stain=0;
+  if(fine&&ker<1&&r>lumen-1.5){
+    if(cap!==null){
+      stain=mx(ringN(cap,10,r,10,8,2.34,2.44,px,1.82,0.46,1160),
+        ringN(cap,15,r,15,4,0.94,3.88,px,2.18,0.16,1161));
+    }else{
+      // Extra arc length on the outside of the bend. Each side has
+      // its own phase and spacing along the basement membrane.
+      const row=side===1?1:3;
+      const inner=s+side*7.7*bend/37,base=s+side*11.8*bend/37;
+      const p=inner/6.61,k=floor(p),m=base/6.92,l=floor(m);
+      const a=(p-k-0.5+0.31*(h2(k,row,1162)-0.5))*6.61;
+      const b=(m-l-0.5+0.31*(h2(l,row,1163)-0.5))*6.92;
+      const c=r-lumen-3.12-1.97*coil+1.02*(h2(k,row,1164)-0.5);
+      const d=r-outer+2.95-1.33*coil+1.03*(h2(l,row,1165)-0.5);
+      stain=nucl(c,a,1.71+0.46*coil-0.38*epi,2.05+0.28*epi,1,0,px,2.05-0.25*coil,0.25);
+      if(l>=(side===1?3:2)||l===0)stain=mx(stain,nucl(d,b,1.75-0.83*coil-0.29*epi,2.09+0.89*coil,1,0,px,2.05,0.22));
+    }
+  }
+  const cut=line(r-lumen-0.71,0.81,px);
+  const e=0.742-0.249*coil-0.056*epi+0.15*grain+0.36*cut+0.16*line(outer-r-0.46,0.58,px)
+    +ker*(0.11+0.12*fine*cos((r-lumen)*3+0.16*s));
+  const h=(1-ker)*(0.17-0.11*coil-0.068*epi+mix(0.33-0.13*coil,stain,fine));
+  const E=dep<sc?0.56:dep<j?0.61:mix(0.46,0.71,sstep(50,260,dep-j));
+  const H=dep<sc?0:dep<j?0.25:FIBH;
+  oE+=mix(E,mix(e,0.031*(1-lip),open),wall);
+  oH+=mix(H,h*(1-open),wall);
+  if(r<lumen&&dep<35)gLab='Sweat pore';
+  else if(dep<j)gLab=r<lumen?'Acrosyringium · lumen':'Acrosyringium';
+  else if(coil>0.5)gLab='Eccrine sweat gland';
+  else gLab=r<lumen?'Eccrine duct · lumen':'Eccrine duct';
+  return true;
 }
