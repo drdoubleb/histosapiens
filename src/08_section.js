@@ -215,6 +215,8 @@ function fitProfile(m,seed,kind){
   p[m+7]=end;
   if(kind===2||kind===3)acinarCell(m,seed,id);
 }
+// For a cortical tubule, retain the offset from the nucleus providing the stain.
+let profDx=0,profDy=0;
 function profileN(seed,kind,px){
   if(!profiles){
     profiles=new Float32Array(128*PRLEN);profDir=new Float64Array(16);profTmp=new Float64Array(64);
@@ -233,7 +235,9 @@ function profileN(seed,kind,px){
   let stain=0;
   for(let u=m+24;u<end;u+=7){
     const dx=vDx-p[u],dy=vDy-p[u+1];
-    if(dx*dx+dy*dy<40)stain=mx(stain,nucl(dx,dy,p[u+2],p[u+3],p[u+4],p[u+5],px,p[u+6],kind<2?0.56:0.39));
+    if(dx*dx+dy*dy<40){
+      const n=nucl(dx,dy,p[u+2],p[u+3],p[u+4],p[u+5],px,p[u+6],kind<2?0.56:0.39);
+      if(n>stain){stain=n;if(seed===90){profDx=dx;profDy=dy}}}
   }
   return stain;
 }

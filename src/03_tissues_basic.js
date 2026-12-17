@@ -276,6 +276,43 @@ const MGE=0.34,MGH=0.13;   // the loose ground of cellular marrow, between its c
 // cytoplasm is too little, so there the two are added as light (base: the nucleus's own stain where it covers the pixel; ar: the product of its
 // half-axes, since a round edge softened over a pixel gains area, px*px/12 on that product, which is taken off again).
 function mwNuc(h,n,fade,px,base,ar){if(px<=1.3||nM>=1||nM<=0)return h>n?h:n;const m=nM*fade*ar/(ar+px*px/12);return -Math.log((1-m)*exp(-0.7*h)+m*exp(-0.7*(h>base?h:base)))/0.7}
+// Granulocytic maturation. In a section a shallow indentation, a band and
+// linked lobes are useful landmarks. The nuclear outline stays within the
+// cell's own free circle, even as the fold turns relative to its neighbours.
+function mwGranulocyte(dx,dy,r,a,stage,px,c,fade,h){
+  const ca=cos(a),sa=sin(a);
+  if(c>0.5&&px<2.5)gLab=stage>=0.61?'Granulocyte':'Myeloid precursor';
+  if(stage<0.31||px>=3.5){
+    const n=nucl(dx,dy,r,0.875*r,ca,sa,px,1.5,0.55);
+    return mwNuc(h,fade*n,fade,px,1.1535,0.875*r*r)}
+  const u=(dx*ca+dy*sa)/r,v=(dy*ca-dx*sa)/r,y=v-0.12+0.21*sa*u,
+    fine=det(px,0.9,3.5),visible=c>0.5&&px<1.5;
+  let d,b,stain;
+  if(stage<0.82){
+    // Distance to a half circle with rounded ends. As the chromatin
+    // condenses the centre of the fold opens into a horseshoe.
+    const k=(stage-0.31)/0.51,m=0.39+0.245*k;
+    d=y<0?abs(hyp(u,y)-m):hyp(abs(u)-m,y);
+    b=0.98-m;stain=1.75+0.46*k;
+    if(visible)gLab=k<0.59?'Granulocyte · indented nucleus':'Granulocyte · band form';
+  }else{
+    // A section may meet two or three lobes linked by finer strands.
+    if(stage<0.884){
+      const z=v-0.3*ca*u;
+      d=mn(hyp(abs(u)-0.50,z*0.81),hyp(mx(0,abs(u)-0.47),z-0.14)+0.34);
+    }else{
+      const t=(stage-0.942)*4.2;
+      d=mn(hyp((u-t)*0.91,v+0.49),hyp(abs(u)-0.51,(v-0.22-t*u)*(1.08+0.16*ca*u)));
+      if(v<0.19)d=mn(d,abs(hyp(u,v)-0.53)+0.34)}
+    b=0.425;stain=2.34;
+    if(visible)gLab='Segmented granulocyte'}
+  // Once the lobes are finer than a pixel, resolve the whole nucleus
+  // to one oval as in the rest of the cord, without switching positions.
+  const rad=mix(1,b,fine)*r,z=mix(hyp(u,v/0.875),d,fine)*r,
+    dens=mix(1.5,stain,fine),ves=mix(0.55,0.11,fine),
+    n=nucl(z,0,rad,rad,1,0,px,dens,ves);
+  return mwNuc(h,fade*n,fade,px,dens*(1-0.42*ves),(0.875-0.32*fine)*r*r);
+}
 const MWMH=0.25;   // what a fat cell's nucleus adds to its membrane, when it is too small to draw
 // Marrow sinusoids wind between cords of developing cells. Measure distance
 // from a gently curved zero contour by its local slope. The tangent also
@@ -339,8 +376,9 @@ function marrow(x,y,px,red){
       if(mwDc<16){if(mwSh)room=mn(room,(-sdf(mwSh,cx/1000,cy/1000)-mwCt)*1000);     // the inner face of the cortex
         else fade=sstep(1.5,8,mwDc)}                                                 // (where the bone's outline is not to hand, the cells fade out towards it)
       // Choose the lineage at the centre, so the sinus never cuts a
-      // nucleus in two. Nearby erythroblasts form small islands among the
-      // myeloid cells. The red cells concentrate in the thin-walled channels.
+      // nucleus in two. A minority of the cords are rich in erythroblasts;
+      // granulocytic profiles predominate elsewhere. Free red cells are in
+      // the thin-walled channels. These are profiles, not a differential.
       const active=red>0.3;
       if(active){const d=mwChannel(x,y),w=aa(-d,px);
         cE=mix(cE,0.09,w)+0.17*line(abs(d),0.65,px);
@@ -355,13 +393,25 @@ function marrow(x,y,px,red){
           if(r>2.35&&room>r+0.4){cR=1.48*fade*redFree(sDx,sDy,px,r,hi(sI,sJ,49));cH*=1-redSection.mask*fade;
             if(redSection.mask>0.5&&px<4)gLab='Marrow sinusoid'}}}
       else if(t<0.13&&!active){const r=mn(3.3,inr-0.2);if(r>2.6&&room>r+0.4){cR=1.4*fade*redFree(sDx,sDy,px,r,hi(sI,sJ,49));cH*=1-redSection.mask*fade}}
-      else if(t<(active?0.15+0.66*sstep(0.3,0.7,vnoise(cx/45,cy/45,1112)):0.5)){
-        const rn=mn(3.1,inr-0.55),rc=rn+1.1;                                           // erythroid: a small, dark, round nucleus in a thin rim of blue cytoplasm
-        if(rn>2&&room>rc+0.3){const c=aa(mn(rc-sF2,sB-0.3),px)*fade;cE=mix(cE,0.46,c);cH=mwNuc(mix(cH,0.36,c),fade*nucl(sDx,sDy,rn,rn,1,0,px,2.5,0),fade,px,2.5,rn*rn);
-          if(c>0.5&&px<2.5)gLab='Erythroid precursor'}}
-      else if(t<0.94){const f=mn(1,(inr-0.55)/4),rc=4*f+1.7;                                           // myeloid: a larger nucleus in pink, granular cytoplasm
-        if(f>0.55&&room>rc+0.3){const a=t2*TAU,c=aa(mn(rc-sF2,sB-0.3),px)*fade;cE=mix(cE,0.62*(0.92+0.16*vnoise(x/1.4,y/1.4,49)*det(px,0.5,2)),c);cH=mwNuc(mix(cH,0.1,c),fade*nucl(sDx,sDy,4*f,3.5*f,cos(a),sin(a),px,1.5,0.55),fade,px,1.1535,14*f*f);
-          if(c>0.5&&px<2.5)gLab='Myeloid precursor'}}
+      else if(t<(active?0.17+0.62*sstep(0.50,0.85,vnoise(cx/45,cy/45,1112)):0.5)){
+        // Among the erythroblasts, larger open nuclei and basophilic rims
+        // give way to small pyknotic nuclei in haemoglobinised cytoplasm.
+        const early=active&&t2>0.74&&inr>3.2,late=active&&t2<0.32,
+          rn=early?mn(3.85,inr-0.38):late?mn(2.02,inr-0.76):mn(3.1,inr-0.55),
+          rc=rn+(early?1.47:late?1.62:1.1);
+        if(inr>2.55&&room>rc+0.3){
+          const c=aa(mn(rc-sF2,sB-0.3),px)*fade,dens=early?1.91:late?3.22:2.5,ves=early?0.49:0,
+            a=late?h2(sI,sJ,1118)*TAU:0,dx=late?0.46*cos(a):0,dy=late?0.46*sin(a):0,
+            n=nucl(sDx-dx,sDy-dy,rn,rn,1,0,px,dens,ves);
+          cE=mix(cE,early?0.31:late?0.61:0.46,c);
+          if(late)cR=0.1*c;
+          cH=mwNuc(mix(cH,early?0.59:late?0.09:0.36,c),fade*n,fade,px,dens*(1-0.42*ves),rn*rn);
+          if(c>0.5&&px<2.5)gLab=early&&px<1.5?'Early erythroid precursor':late&&px<1.5?'Late erythroid precursor':'Erythroid precursor'}}
+      else if(t<0.94){const r=mn(4,inr-0.55),rc=r+(active?2.04-0.68*t2:1.7);
+        if(r>2.2&&room>rc+0.3){
+          const c=aa(mn(rc-sF2,sB-0.3),px)*fade,a=(active?h2(sI,sJ,1118):t2)*TAU;
+          cE=mix(cE,active?0.60+0.18*speck(x*1.8,y*1.8)*det(px,0.35,1.5):0.62*(0.92+0.16*vnoise(x/1.4,y/1.4,49)*det(px,0.5,2)),c);
+          cH=mwGranulocyte(sDx,sDy,r,a,active?t2:0,px,c,fade,mix(cH,0.1,c))}}
       const w=det(px,2.5,7.5);cH=mix(MWH,cH,w);cR=mix(MWR,cR,w);cE=mix(MWE,cE,w);
     }else{cH=MWH;cR=MWR;cE=MWE}
   }
@@ -762,6 +812,8 @@ function skin(x,y,px,dep,X,Y,acral,sh,lim,lid=false){ // acral: 0 for thin skin,
   if(far){const a=bandC(dep,0,sc,px),b=bandC(dep,sc,j,px),r=mx(0,1-a-b),
       da=mix(0.46,0.74,sstep(50-px*0.5,260+px*0.5,dep-j)),dE=da*(0.9785-0.0174*da);
     oE+=a*mix(0.27,0.54,aw)+b*(lid?0.51:0.53)+r*(dE+hf*(HFE-dE)+hg*(SGE-dE));oH+=b*(lid?0.42:mix(0.30,0.25,aw))+r*(FIBH+hf*(HFH-FIBH)+hg*(SGH-FIBH));oY+=r*hf*hfY+b*(skPg-1)*SKPY;gLab=dep<j?'Epidermis':'Dermis';return}
+  const heel=aw===1&&y>1750580&&x>95710&&x<95905&&px<28;
+  if(heel&&heelDuct(x,y,px,dep,j,sc))return;
   if(dep<sc){gLab='Stratum corneum';cornified(s,dep,aw,px);return}
   if(dep<j){
     const clear=11*sstep(0.65,1,aw),gran=mix(lid?3.6:5,15,aw),d=dep-sc-clear;
@@ -769,7 +821,9 @@ function skin(x,y,px,dep,X,Y,acral,sh,lim,lid=false){ // acral: 0 for thin skin,
     if(d<gran){gLab='Stratum granulosum';
       if(px>=3){oE+=0.51;oH+=0.61;return}
       const w=det(px,0.6,3),step=gran/Math.round(gran/5),row=floor(d/step),dx=s+4*row,k=floor(dx/12),f=h2(k,row,209)-0.5;
-      oE+=0.51;oH+=mix(0.61,0.41+0.49*speck(x/1.4,y/1.4)+nucl(dx-(k+0.5)*12-3*f,d-(row+0.5)*step-f*0.6,3.8,1.2,1,0,px,1.4,0.35),w);return}
+      const a=dx-(k+0.5)*12-3*f,b=d-(row+0.5)*step-f*0.6;
+      const nucleus=heel&&heelDuct(x+a,y+b,px,dep-b,j,sc,3.9)?0:nucl(a,b,3.8,1.2,1,0,px,1.4,0.35);
+      oE+=0.51;oH+=mix(0.61,0.41+0.49*speck(x/1.4,y/1.4)+nucleus,w);return}
     const slope=skSlope,n=hyp(1,slope),r=(j-dep)/n;
     if(r<8.5)return skinBasal(x,y,px,s,dep,r,aw);
     gLab='Stratum spinosum';
@@ -788,7 +842,10 @@ function skin(x,y,px,dep,X,Y,acral,sh,lim,lid=false){ // acral: 0 for thin skin,
         const vc=v-vDy,dc=(vc-48+hyp(vc,48))*0.5;
         if(dc>gran+2.6&&(j-dep>55||skinProfile(s-vDx,Y,aw,lid,px)-skSC-clear-dc>11.8*hyp(1,skSlope))){
           const a=mn(2.95,cellInr(vI,vJ,11.5,0.78,214)-0.24);
-          nucleus=nucl(vDx,vDy,a,0.96*a,1,0,px,1.65,0.52)
+          // Along this part of the sole both arc length and depth run
+          // opposite the image axes. Keep the whole nucleus off the duct.
+          if(!heel||!heelDuct(x+vDx,y+d-dc,px,dep+dc-d,j,sc,a+0.45))
+            nucleus=nucl(vDx,vDy,a,0.96*a,1,0,px,1.65,0.52)
         }
       }
       oH+=mix(0.15,nucleus,w)}
@@ -825,6 +882,8 @@ function skin(x,y,px,dep,X,Y,acral,sh,lim,lid=false){ // acral: 0 for thin skin,
       const cx=x-vDx,cy=y-vDy,turn=h2(vI,vJ,1143)*PI;
       if(swIn(sh||S.body,cx,cy,lim||3300)&&!(apZ&&apoEcc(cx,cy))&&!(npZ&&nipEcc(cx,cy))){sweatSection(x,y,px,false,cx,cy,turn);return}}}
   gLab=dd<140?'Papillary dermis':'Reticular dermis';fibro(x,y,px,mix(0.46,0.74,sstep(50,260,dd)),219);
+  // At these scales fibro has set the offsets to the fibroblast centre.
+  if(heel&&px<5&&oH>FIBH&&heelDuct(x-vDx,y-vDy,px,dep+vDy,j,sc,7))oH=FIBH;
 }
 // (a coil lies in the deep dermis, down to where the fat begins: skJz is set where that line is the body wall's own uneven one, as wallLayers draws it)
 const SWP=0.62;let skJz=0;
