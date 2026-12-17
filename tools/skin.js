@@ -1,5 +1,10 @@
 // Trace the visible layers in the built slide. Run node build.js, then node tools/skin.js.
-const assert=require('node:assert/strict'),{engine,BUILD}=require('./lib.js'),E=engine(BUILD);
+const assert=require('node:assert/strict'),{engine,BUILD,stops,fitHEY}=require('./lib.js'),E=engine(BUILD);
+// A melanocyte belongs to the basal row when tracing the layers.
+function layer(x,y,px){
+  const {part}=E.identify(x,y,px);
+  return part==='Melanocyte'?'Stratum basale':part
+}
 const sites=[ // plane, name, start (mm), inward direction, length (um), thick skin
   [0,'scalp',-6,-0.02,0,1,190],
   [0,'thigh',171.04,1060.2,-1,0,240],
@@ -14,7 +19,7 @@ function layers(pl,name,x,y,dx,dy,length,thick){
   if(thick)order.splice(1,0,'Stratum lucidum');
   let keratin=0,total=0;
   for(let d=0;d<length;d+=0.5){
-    const {part}=E.identify(x*1000+d*dx,y*1000+d*dy,0.5);
+    const part=layer(x*1000+d*dx,y*1000+d*dy,0.5);
     if(!labels.length&&part!=='Stratum corneum')continue;
     if(part!==labels.at(-1))labels.push(part);
     if(part==='Papillary dermis')break;
@@ -32,7 +37,7 @@ function ridges(){
   for(let y=595500;y<=599500;y+=5){
     let start,thickness=0;
     for(let x=-154400;x<-153800;x+=2){
-      const {part}=E.identify(x,y,1);
+      const part=layer(x,y,1);
       if(start===undefined){if(part==='Stratum corneum')start=x;continue}
       if(part==='Papillary dermis'){thickness=x-start;break}
       if(!part.startsWith('Stratum '))break
@@ -52,6 +57,19 @@ function ridges(){
   assert.ok(span(peaks)>30,'ridge depths along the trunk');
   console.log(peaks.length,'ridges, spacing',Math.min(...gaps),'to',Math.max(...gaps),'um')
 }
+function melanocyte(){
+  const stop=stops().find(s=>s.t==='Melanocyte');
+  E.setPlane(stop.pl||0);
+  const at=(dx,dy,px=0.16)=>E.identify(stop.x*1000+dx,stop.y*1000+dy,px);
+  for(const px of [0.12,0.5,1,2.5])assert.equal(at(0,0,px).part,'Melanocyte');
+  assert.equal(at(0,0,5).part,'Stratum basale');
+  assert.ok(at(2,2).rgb[1]>at(0,0).rgb[1]+50,'pale cytoplasm around the nucleus');
+  // At this stop the surface is down and to the right. Sample the two poles of
+  // the neighbouring keratinocyte and compare the brown pigment component.
+  const above=at(7.2,-2.2),below=at(2.4,-7);
+  for(const p of [above,below])assert.equal(p.part,'Stratum basale');
+  assert.ok(fitHEY(above.rgb).Y>fitHEY(below.rgb).Y+0.25,'supranuclear cap towards the surface')
+}
 for(const sex of [0,1]){
   E.setSex(sex);
   const m=Object.fromEntries(sites.map(site=>[site[1],layers(...site)]));
@@ -64,6 +82,6 @@ for(const sex of [0,1]){
   assert.equal(heel(1752536),'Meissner corpuscle');
   assert.equal(E.identify(92726,1750939,2).part,'Pacinian corpuscle');
   assert.equal(E.identify(95780,1750543,2).part,'Eccrine sweat gland');
-  ridges()
+  ridges();melanocyte()
 }
-console.log('Skin layers, ridge variation and heel landmarks passed in both sexes')
+console.log('Skin layers, ridge variation, heel landmarks and melanocytes passed in both sexes')

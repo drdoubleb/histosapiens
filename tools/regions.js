@@ -292,4 +292,8 @@ module.exports=[
       [130,628,'spleen'],[152,399,'node'],[113,612,'gastric wall'],[70.3,679.8,'adrenal']]),
       ...both(1,[[0,65,'brain'],[-104,425,'chest wall']]),...both(2,[[63.5,51,'cervical cord']]),
       [0,1,11.5,958,'testis'],[0,1,12,938.6,'epididymis'],[1,1,-53,950,'testis'],[1,1,-49,935,'epididymis']]},
+  {name:'melanocytes',about:'basal melanocytes and supranuclear melanin at thin, thick and pigmented sites',tiles:1,
+    px:[0.1,0.27,0.5,0.99,1,1.5,2.5,2.51,3.99,4,4.99,5,16],
+    points:[...both(0,[[170.8852,1060.2288,'thigh'],[-5.9592,0.0562,'scalp'],[328.3244,857.019,'palm'],[94.8439,1752.5794,'heel']]),
+      ...both(1,[[-85.8774,110.571,'eyelid'],[-109.1731,134.8483,'nose']]),[1,0,-129.2635,437.982,'areola']]},
 ];
