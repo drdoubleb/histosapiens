@@ -301,4 +301,23 @@ module.exports=[
     points:[[1,1,-48.675,905.805,'urothelium to columnar'],[1,1,-62.26,910,'bulb'],
       [1,1,-70.28,912.47,'bulb to shaft'],[1,1,-93.02,975,'columnar to squamous'],
       [1,1,-95.45,998.2,'anterior lip'],[1,1,-93.8,997.92,'posterior lip']]},
+  {name:'normal-cells',about:'glandular, mucosal, immune and blood cells, alveolar septa and the vascular pole',tiles:1,
+    px:[0.25,0.5,1,1.49,1.5,2,2.01,3.5,3.99,4,4.99,5,5.5,6,8,12,16,24,32],
+    points:both(0,[[-90.295,430.0105,'alveolar corner'],[45.932711,478.285577,'monocyte'],[45.316551,478.527718,'basophil'],
+      [143,410,'marrow'],[142.916234,410.359808,'osteoclast'],[142.713,410.37547,'osteoblasts'],
+      [-80.196,620.009,'hepatic sinusoid'],[130.116,628.03,'central arteriole'],[130.42,628,'red pulp'],
+      [151.688,399.48,'medullary sinus'],[151.927,399.238,'medullary cord'],[38.8,807.648,'villus'],
+      [-114.232,761.751,'submucosal plexus'],[113.6183,612.3987,'gastric body'],[-100,812,'ileum'],
+      [-100.241,752.173,'macula densa'],[-100.46,752.144,'capillary loops'],[19.233,701.27,'pancreas'],
+      [30.91,212.871,'submandibular'],[48.091,178.001,'parotid'],[95.82228,1750.53365,'eccrine duct'],
+      [67.925,150.754,'ceruminous']]).concat(both(1,[[-85.384,106.108,'lacrimal'],[-73.5,201.465,'sublingual'],
+      [-64.19,645.579,'gastric lamina propria'],[-62.994,684.23,'submucosal plexus']]))},
+  {name:'normal-transitions',about:'disc to nerve, nasal lining, valve layers and collecting duct to calyx',tiles:1,
+    px:[0.5,1,2,3.49,3.5,4,8,12,16,24,32,64,120,250,260],
+    points:both(0,[[40,451,'mitral'],[-13.5,455,'tricuspid'],[27.7,437.8,'aortic'],[0.8,455.1,'pulmonary'],
+      [-74.63,751.43,'right papilla'],[75.62,739.51,'left papilla'],[85,750,'medulla'],[-42.55,708.52,'sphincter'],[-42.6,710,'outlet']]).concat(both(1,[
+      [-61.55,118.55,'lamina cribrosa'],[-56.5,116.35,'optic sheath'],[-23.5,104,'optic canal'],
+      [-86.5,131.798,'vestibule roof'],[-86.5,149.455,'vestibule floor']]),[
+        [1,0,7.277,923.282,'anal transitional epithelium'],[1,1,-14.661,923.585,'anal transitional epithelium (m)'],
+        [1,0,7.229,923.626,'anal duct'],[1,1,-14.568,923.793,'anal duct (m)']])},
 ];

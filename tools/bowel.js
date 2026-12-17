@@ -1,0 +1,68 @@
+// Normal GI mucosa in the two abdominal sections. Sample tissue area in
+// the drawing, not cell counts or diagnostic limits.
+const assert=require('node:assert/strict'),{engine,BUILD,rng}=require('./lib');
+const E=engine(BUILD),iel='Intraepithelial lymphocyte',plasma='Plasma cell',lymph='Lymphocyte';
+const ganglion='Submucosal ganglion cell',plexus='Submucosal (Meissner) plexus';
+function field(organ,x,y){
+  const r=rng(71),counts={};
+  for(let n=0;n<24000;n++){
+    const q=E.identify(x+2000*(r()-0.5),y+2000*(r()-0.5),0.6);
+    if(q.organ===organ)counts[q.part]=(counts[q.part]||0)+1}
+  const epi=['Villus epithelium','Surface epithelium','Crypt of Lieberkühn',iel,'Goblet cell'].reduce((s,k)=>s+(counts[k]||0),0);
+  for(const part of [plasma,lymph,iel,'Goblet cell','Crypt lumen','Muscularis mucosae'])
+    assert.ok(counts[part]>0,organ+' missing '+part);
+  assert.ok(counts[iel]<0.025*epi,organ+' crowded with intraepithelial lymphocytes');
+  if(organ!=='Ascending colon'){
+    for(const part of ['Villus core','Lacteal','Paneth cell',organ==='Duodenum'?'Brunner glands':'Diffuse lymphoid tissue'])
+      assert.ok(counts[part]>0,organ+' missing '+part)}
+  return counts['Goblet cell']/epi
+}
+// Confirm these are stable cell profiles with the right tissue under them
+// when their individual detail fades. Positions are in micrometres.
+function profile(x,y,part,bed){
+  for(const px of [0.25,1]){
+    for(const [dx,dy] of [[0,0],[1,0],[0,1],[-1,0],[0,-1]])
+      assert.equal(E.identify(x+dx,y+dy,px).part,part,part+' at '+x+', '+y)}
+  assert.equal(E.identify(x,y,10).part,bed,part+' outside '+bed)
+}
+// Follow a real opening from the duct to the canal. Keep the separately
+// cut profiles of the gland distinct from the lumen of the duct.
+function analCanal(sex){
+  const at=(x,y)=>E.identify(x,y,1).part;
+  const [x,y]=sex?[-14568,923793]:[7229,923626];
+  assert.equal(at(x,y),'Anal duct lumen');
+  const queue=[[x,y]],visited=new Set(),parts=new Set();
+  for(let i=0;i<queue.length;i++){
+    const [a,b]=queue[i],k=a+100000*b;
+    if(visited.has(k))continue;
+    visited.add(k);
+    const p=at(a,b);parts.add(p);
+    if(p==='Anal duct lumen'||p==='Anal crypt')
+      queue.push([a-5,b],[a+5,b],[a,b-5],[a,b+5])}
+  for(const p of ['Lumen','Anal crypt','Anal duct'])assert.ok(parts.has(p),'expected anal duct to meet '+p);
+  assert.ok(!parts.has('Anal gland lumen'),'separate sections merged');
+  const gland=sex?[-14703,924084]:[7171,923791];
+  assert.equal(at(...gland),'Anal gland');
+  const transition=sex?[-14661,923585]:[7277,923282];
+  assert.equal(at(...transition),'Anal transitional epithelium')
+}
+for(const sex of [0,1]){
+  E.setSex(sex);E.setPlane(0);
+  profile(38800,807648,plasma,'Villus core');
+  profile(38821,807632,lymph,'Villus core');
+  profile(38790,807591,iel,'Villus epithelium');
+  profile(-115085,760677,lymph,'Lamina propria');
+  profile(-115460,759840,plasma,'Lamina propria');
+  profile(113618,612409,plasma,'Lamina propria');
+  profile(49139,673867,lymph,'Lamina propria');
+  profile(-114224,761770,plexus,'Submucosa');
+  profile(-114232,761734,ganglion,'Submucosa');
+  const duodenum=field('Duodenum',-48900,693000),ileum=field('Ileum',-100000,812000),colon=field('Ascending colon',-115300,760000);
+  assert.ok(duodenum<ileum&&ileum<colon,'expected increasing goblet fraction towards colon');
+  console.log(sex?'Male':'Female','epithelial area labelled goblet cell, duodenum / ileum / colon',...[duodenum,ileum,colon].map(p=>(100*p).toFixed(1)+'%'));
+  E.setPlane(1);analCanal(sex);
+  profile(-64190,645579,lymph,'Lamina propria');
+  profile(-62334,682102,plasma,'Lamina propria');
+  profile(-62994,684230,ganglion,'Submucosa');
+  profile(-63007,684216,plexus,'Submucosa')}
+console.log('Normal mucosal cells and submucosal ganglia passed in both anatomies and abdominal sections.');
