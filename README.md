@@ -2,9 +2,9 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files. The browser computes every pixel as you look at it. At 40× the coronal slide would be about 25 terapixels. The page is about 683 KB, or 264 KB compressed in transit.
+`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files. The browser computes every pixel as you look at it. At 40× the coronal slide would be about 25 terapixels. The page is about 688 KB, or 266 KB compressed in transit.
 
-It is a stylised teaching model, not a diagnostic reference.
+It is a stylised teaching model, not a diagnostic reference. The [review before adding pathology](docs/pre-pathology-review.md) shows the changes side by side and lists the limits of the normal sections.
 
 ## Using it
 
@@ -24,6 +24,8 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 | Fullscreen | `F` | |
 
 The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 277 stops across the three slides. A stop that needs the other section or the other sex switches for you.
+
+From **Fit**, an objective button or the first `+` starts near the middle of the section, on a pancreatic islet, myocardium or the pons. After you choose a field, these controls keep its centre. To zoom into a particular point on the overview, point there and scroll or double-click.
 
 **Explore the H&E.** The slide now uses the former Realistic rendering throughout. Zoom in at **Follicular epithelium** to see the irregular outlines of thyroid follicles. At the papillary microcarcinoma, look for variation in nuclear grooves and overlap. The final stop, **The nuclei**, takes you down to clumps of chromatin.
 
@@ -59,6 +61,8 @@ In the sagittal section, compare **Female bladder neck** and **Male bladder neck
 
 In the male coronal section, start at **Spermatogenesis**. Follow the cells from the basement membrane towards the lumen. Spermatogonia lie near the base, alongside the pale nuclei of Sertoli cells with their prominent nucleoli. Primary spermatocytes have larger nuclei with coarse clumps of chromatin. At **Spermiogenesis**, compare small round spermatids with groups of dark, elongating heads. Fine tufts of tails extend into the lumen. Different stages can appear side by side in a human tubule.
 
+At **Male urethra**, follow the urothelium through the prostate. A thinner, pseudostratified columnar lining continues through the membranous and spongy parts in this model. At **Penis and scrotum**, follow the lumen into the glans. Stratified squamous epithelium lines the fossa navicularis and turns onto the surface at the meatus. [Compare the linings](docs/review-urethra.webp).
+
 Follow the low cuboidal lining of the **Rete testis** into the **Efferent ductules**. Groups of tall ciliated cells alternate with shorter absorptive cells, giving the lumen its scalloped edge. The many profiles in the **Epididymis** are cuts through one coiled duct. Compare the head with **Sperm storage** in the tail at the same magnification. The principal cells and their stereocilia become shorter, the muscle coat thickens and the lumen holds more sperm. Routine H&E shows these regional differences but cannot tell you whether an individual sperm is motile. [Compare the germ cells and epididymal duct before and after](docs/spermatogenesis.webp).
 
 At **Tail of the epididymis**, a final coil turns into the **Vas deferens**. Look for the circular muscle between two longitudinal layers. [Compare the testis, epididymis and vas](docs/spermatic.webp).
@@ -77,6 +81,10 @@ At **Prostate**, follow the lining around a fold of a gland. The oval secretory 
 
 
 ## What is in it
+
+Some sections bend or project structures into view. Use the sagittal section to compare the heights of the left renal vein and the third part of the duodenum. Their order is reversed in the coronal drawing. Both ovaries show examples of a follicle and a corpus luteum alongside a proliferative endometrium. These illustrate different stages of the cycle.
+
+Follow the peritoneum at the rectouterine or rectovesical pouch. The anterior rectal wall changes from serosa to adventitia below the reflection. The back of the rectum has adventitia at the same level. In the upper abdomen, compare the exposed surface of the gallbladder with its liver bed and the covered and uncovered faces of the short abdominal esophagus.
 
 **Coronal section**
 
@@ -137,8 +145,8 @@ Not yet built: heart valves in the sagittal section.
 - **Stroma** has no preferred axis. Fibre direction is set on a coarse grid and turns smoothly between its nodes, each node carrying its own wavy fibre texture, so bundles sweep and interweave. A fibroblast or smooth-muscle nucleus lies along the fibre that passes through its own centre. Capsules, fascia and adventitia run parallel to their surface instead, and the muscle of an elastic artery waves with its lamellae.
 - **Colour** is Beer–Lambert absorbance. Tissue functions deposit haematoxylin and eosin (plus red cells, carbon and brown pigment), and the stain amounts are converted to RGB at the end.
 - **The viewer** requests 256-pixel tiles from web workers and caches them at power-of-two levels. While a tile loads, the viewer can draw a coarser tile with finer ones on top. Switching anatomy reuses tiles only where the whole tile is shared, including the transverse sections. For example, at the uterus a switch to male anatomy clears the old view and the overview while the new ones load. Only the pixel counter changes when background tiles arrive after the view is complete.
-- **Memory** depends largely on the section grids each worker has built. The coronal grids take about 119 MiB per worker and the sagittal grids another 57 MiB. The viewer leaves one processor free where possible and uses up to three workers on small screens or twelve on larger screens. When the browser reports device memory it also limits the count to one worker per GiB, with at least one worker. On small screens or devices reporting 4 GiB or less, hovering over a section never builds its grids. Elsewhere a sustained hover can prepare one copy in a free worker.
-- **Structure lookup.** A part of the body that has an outline of its own (the hand, with its fingers apart) is asked about only by the tiles that reach it. Tour stops that name a structure (a glomerulus, a megakaryocyte) search for its label near a starting point. The code printed on each slide's label is a working QR code for the page's own address, drawn from 29 numbers in the page.
+- **Memory** depends largely on the section grids each worker has built. The coronal grids take about 123 MiB per worker and the sagittal grids another 57 MiB. The viewer leaves one processor free where possible and uses up to three workers on small screens or twelve on larger screens. When the browser reports device memory it also limits the count to one worker per GiB, with at least one worker. On small screens or devices reporting 4 GiB or less, hovering over a section never builds its grids. Elsewhere a sustained hover can prepare one copy in a free worker.
+- **Structure lookup.** The renderer keeps a list of nearby organs for each 32 mm strip of the section. A part of the body that has an outline of its own (the hand, with its fingers apart) is asked about only by the tiles that reach it. Tour stops that name a structure (a glomerulus, a megakaryocyte) search for its label near a starting point. If the centre of the matches falls between cells, the viewer picks the nearest match that still carries the label at high power. The code printed on each slide's label is a working QR code for the page's own address, drawn from 29 numbers in the page.
 - **Microscopic detail** uses a small table of procedural noise anchored to the section in micrometres. For cortical tubules and the acini of the pancreas, salivary and lacrimal glands, the renderer samples each outline to find its centre, then spaces nuclei by distance along the inner contour. A small cache holds up to 128 of these profiles per worker, shared across planes. A separate 24 KiB cache keeps the positions and orientations of cells along hepatic sinusoids. Secretory acini use their average nuclear stain once the nuclei are too small to resolve. At 16 µm per pixel and coarser, the renderer skips the fine stain texture and uses simpler outlines for a faster overview.
 - **Tiles are computed ahead of need.** A flight asks first for its destination, then for where it will be a moment later. Zooming by wheel or pinch asks for where the view is heading. At rest, the viewer fills in every coarser level around the view (so zooming out always has something close to show), a rim for panning, and, at a tour stop, the next stop and a coarse cover of the flight to it. The cache keeps the planned tiles and discards tiles outside that plan first.
 
