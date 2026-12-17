@@ -1,6 +1,6 @@
 # Working on Histo sapiens
 
-Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 722 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
+Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 743 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
 
 The owner is a pathologist. He reads the slide, not the code, and the audience is other pathologists. What matters is that the histology is right at every magnification and that zooming is smooth.
 
@@ -91,7 +91,6 @@ Remove an item in the pull request that does it.
 - **Pathology that can be switched on and off** is the owner's next big step. The one lesion so far, a papillary microcarcinoma in the thyroid (`ptc()` in `src/04_tissues_organs.js`), is always on. Suggested pilot: a switch in the panel, off by default, and one lesion of each kind before building many: a mass that replaces tissue (the existing one), a diffuse change, a surface lesion along a tube, something that invades across layers.
 - **Left after the fix-up of pull requests #71 and #72**, each with a place (mm) and a width to view it at. Coronal unless marked.
   - Renal vessels in front of the spine (coronal): one longitudinal bundle of the vena cava still ends square at the right renal vein's mouth (-24.9, 753.2; 1.2 mm).
-  - At the duodenal papilla the columnar lining directly borders the rounded lumen, but a few basal nuclei are compressed at the sharp turn onto the lips.
   - In the sagittal nasopharynx inspect the squamous to respiratory junction for the straight boundary previously also seen in the nasal vestibule.
   - Still slower at 1 to 4 µm per pixel than before #71 and #72, mostly from tissue they added: hairline (76.3, 98) 15 to 20% at 1 µm (plain dermis where a follicle was), axilla (172.2, 398.3) 20 to 35% (the apocrine glands), breast (sagittal female -105, 428) and duodenum (-48, 693) 3 to 9% with the same work per sample. The wall joins of the fix-up cost about 25% at 1 µm at the papilla and 20% at the bladder fold by the neck (sagittal -51.4, 887.9).
 - **Left after the abdominal vessels went back to passing behind one another:**
