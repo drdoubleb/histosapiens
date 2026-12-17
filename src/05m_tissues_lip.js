@@ -22,14 +22,15 @@ function lipCover(a,d,px,x,y,k0,m){ // a: um along the surface; d: um below it
   // (for the last part of the way to the skin the epithelium already has the skin's own measures, ridge for ridge, so that the caller can fade one
   // into the other there without two outlines showing)
   const k=k0>=0.85?1:k0/0.85,sb=k>0?sarc(PL[gPl].body,x/1000,y/1000)*1000:0,red=(1-m)*(1-k),eK=mix(mix(0.8,1,sstep(1500,4300,-gDb*1000)),0.55,lpF);   // (towards a fornix the lining thins to the alveolar mucosa's)
-  const kr=mix(9*(1-sstep(0.1,0.55,m)),15,k);   // keratin: thin on the red margin, none on the lining
+  const sj=k>0?skinProfile(sb,y/1000,0,false,px):0,sc=k>0?skSC:0;
+  const kr=mix(9*(1-sstep(0.1,0.55,m)),sc,k);   // keratin: thin on the red margin, none on the lining
   // the base of the living layers, um below the keratin: the lining's (as squamous gives it), the red margin's, the skin's
-  const J=mix(mix(205+28*sin(TAU*a/230+3*vnoise(a/600,1,1101)),(330+60*sin(TAU*a/260+3*vnoise(a/700,1,391)))*eK,m),62*(1+0.5*sin(TAU*sb/105+4*vnoise(sb/900,3,211))),k);
+  const J=mix(mix(205+28*sin(TAU*a/230+3*vnoise(a/600,1,1101)),(330+60*sin(TAU*a/260+3*vnoise(a/700,1,391)))*eK,m),sj-sc,k);
   const g=d-kr;
   if(px>24){ // from far off: bands, each by the share of the pixel it covers; the papillae by their share of the epithelium
-    const A=bandC(d,0,kr,px),B=bandC(d,kr,kr+mix(mix(205,330*eK,m),62*1.3,k),px),r=mx(0,1-A-B),e0=oE,h0=oH,r0=oR;
+    const A=bandC(d,0,kr,px),B=bandC(d,kr,kr+mix(mix(205,330*eK,m),sj-sc,k),px),r=mx(0,1-A-B),e0=oE,h0=oH,r0=oR;
     lipBed(x,y,px,mx(0,g-J),m,lpW);
-    oE=e0+r*(oE-e0)+A*mix(0.82,0.45,k)+B*mix(mix(LPE[0],LPE[1],m),0.62,k);oH=h0+r*(oH-h0)+A*0.07+B*mix(mix(LPH[0],LPH[1],m),0.5,k);oR=r0+r*(oR-r0);
+    oE=e0+r*(oE-e0)+A*mix(0.82,0.27,k)+B*mix(mix(LPE[0],LPE[1],m),0.53,k);oH=h0+r*(oH-h0)+A*0.07*(1-k)+B*mix(mix(LPH[0],LPH[1],m),0.30,k);oR=r0+r*(oR-r0);
     gLab=d<kr+J?'Stratified squamous epithelium':'Lamina propria';return}
   if(g<0){gLab='Parakeratinised layer';oE+=0.82+0.1*sin(d*TAU/5.5)*det(px,1,3.5);oH+=0.07;return}
   let c=0,c2=0;

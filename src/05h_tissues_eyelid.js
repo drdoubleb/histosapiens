@@ -54,7 +54,7 @@ function eyelid(x,y,px,d,o){
     if(a>aF&&b<0.49)return false}   // (round the end of the sac, down to the sclera: the fat of the orbit)
   const A=a*1000,C=(b-1)*1000,dS=d*1000;   // um into the lid; um in front of the middle of the tarsal plate; um below the skin
   if(a<0.07&&b<1.08){gLab='Lid margin · epithelium';const k=esoK;esoK=0.2;if(!squamous(C,A,px)){oE+=0.5;oH+=0.3}esoK=k;gLab='Lid margin · epithelium';return}   // behind the openings of the glands the margin is lined like the conjunctiva, not like skin
-  if(dS<520&&(b>1.08||a>0.07)&&b>0.9){skin(x,y,px,dS,X,Y,0,o.sh,600);gOrg='Eyelid';return}
+  if(dS<520&&(b>1.08||a>0.07)&&b>0.9){skin(x,y,px,dS,X,Y,0,o.sh,600,true);gOrg='Eyelid';return}
   // the tarsal plate, and in it a Meibomian gland cut along its length: a central duct that opens at the margin, with sebaceous acini on short ducts down both sides of it
   const tt=sstep(aT,aT-1.5,a);
   if(a<aT&&abs(C)<500*tt){
