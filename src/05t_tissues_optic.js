@@ -10,6 +10,8 @@ function opticEdge(r){return 24+226*sstep(1420,895,r)}
 function opticCup(r){return 1250+130*sstep(1420,860,r)-365*sstep(735,155,r)}
 function opticHead(x,y,px,um,o){
   const s=x-(o.cx+o.R)*1000,n=o.cy*1000-y,r=abs(n),R=opticRadius(s);
+  if(retinalVessels(s,n,px,0))return true;
+  if(r>=1420)return false;
   const edge=opticEdge(r);
   if(r>=R&&um<1250-edge)return false;
   if(um>opticCup(r)){gLab='Vitreous body';oE+=0.03+0.02*vnoise(x/900,y/900,566);return true}
@@ -42,6 +44,7 @@ function opticCollagen(v,t,dn,n,px){
 }
 // Test the centre so a glial nucleus is included or excluded as a whole.
 function opticRoom(s,n){
+  if(retinalVessels(s,n,0,6))return false;
   const R=opticRadius(s),r=abs(n);
   if(s< -900){
     const u=12000-hyp(12000+s,n);
@@ -97,6 +100,7 @@ function opticBundle(s,n,px,R){
 function opticNerve(x,y,px,d,o){
   if(!curveAt(o.cv,x/1000,y/1000))return false;
   const s=cvS*1000-5000,n=cvN*1000,R=opticRadius(s),g=abs(n)-R;
+  if(retinalVessels(s,n,px,0))return;
   if(s>46800)return false; // the end of the nerve is contained in the chiasm
   if(g<0){
     if(s<44000)opticBundle(s,n,px,R);
@@ -115,4 +119,105 @@ function opticNerve(x,y,px,d,o){
   if(g<sac+24){gLab='Arachnoid mater';oE+=0.44;oH+=0.13;return}
   if(abs(n)>sac+24+R+352+505*sstep(550,-220,s))return false;
   gLab='Dura mater';fibroL(s,g,px,0.85);
+}
+
+// The central vessels reach the nerve through its inferior sheath and
+// share a passage through the lamina. This section follows one superior
+// arterial branch and one inferior venous tributary across the rim. Their
+// companions are only briefly in the plane at the disc.
+const retinalPaths=[];
+function retinalSetup(){
+  const path=(p,h)=>{
+    const c=mkCurve(crSpline(p,false,h*0.55),0.23,h);
+    // Exclude interpolation against the unmeasured edge of the grid,
+    // whose positive default offset would otherwise make a second axis.
+    for(let i=0;i<c.s.length;i++)if(c.n[i]===Math.fround(c.band))c.s[i]=-1e6;
+    return c};
+  for(let i=0;i<2;i++){
+    const d=i?-1:1,b=i?0:0.74;
+    const p=[[11.52+b,-2.55],[11.2+b,-1.65],[10.72+b,-0.91],[10.23+b,-0.50],
+      [9.53+b,i?-0.24:-0.06],[8.71+b,d*0.117],[7,d*0.126],[4.5,d*0.104],
+      [2,d*0.132],[0.75,d*0.115],[0,d*0.113],[-0.51,d*0.107],[-0.75,d*0.115],
+      [-0.858,d*0.149],[-0.929,d*0.24],[-0.986,d*0.34]];
+    // Distance from the inner surface, in mm. The nerve fibre layer
+    // thins to 24 µm as the disc gives way to the rest of the retina.
+    for(let j=4;j<=28;j++){
+      const r=j/10,u=12-opticCup(r*1000)/1000+0.013+0.098*sstep(1.39,0.65,r);
+      p.push([sqrt(u*u-r*r)-12,d*r])}
+    retinalPaths[i]=path(p,0.029);
+    retinalPaths[2+i]=path([[-0.86,d*0.035],[-0.86,d*0.15],[-0.86,d*0.245],
+      [-0.90,d*0.37],[-0.986,d*0.49],[-1.09,d*0.655],[-1.15,d*0.8]],0.012)}
+}
+
+// s and n in the nerve's own coordinates, so that the vessels agree
+// across the junction of the nerve and the globe. Positive pad tests the outer wall, negative pad the lumen.
+function retinalVessels(s,n,px,pad){
+  if(s>12300||s>0&&s<8500&&abs(n)>255||s< -1670||n< -2480||n>2480)return false;
+  const X=s/1000,Y=n/1000;
+  for(let i=0;i<2;i++){
+    if(s<0&&(i?n>0:n<0))continue;
+    if(!curveAt(retinalPaths[i],X,Y)||cvS<0||abs(cvN)>0.136)continue;
+    let t=cvS*1000,z=cvN*1000;
+    const r=i?-n:n,b=s< -710?sstep(200,1420,r):0;
+    let L=mix(i?67:53,i?7:6,b),W=mix(i?11:23,i?2.5:3.5,b);
+    // The obliquely cut ends taper away within the sheath and retina.
+    const k=s< -1000?mx(0,(r-2290)/115):mx(0,(-n-1980)/290);
+    if(k>1.1)continue;
+    let depth=(L+W)*k,g=hyp(z,depth)-L;
+    // A rounded ostium shared by the main lumen and the oblique side branch.
+    if(s< -720&&s> -1140&&r>80&&r<690){
+      if(curveAt(retinalPaths[i+2],X,Y)&&cvS>=0){
+        const l=i?34:28,w=i?6:11;
+        const off=mx(0,mx((r-388)/183,(165-r)/70));
+        const q=hyp(cvN*1000,(l+w)*off)-l;
+        const a=mx(0,1-abs(g-q)/35);
+        W=mix(W,w,sstep(-32,32,g-q));
+        if(q<g){t=cvS*1000;z=cvN*1000;L=l;depth=(l+w)*off;g=q}
+        g-=8.75*a*a}}
+    if(g>=(pad<0?pad:W+pad))continue;
+    if(pad)return true;
+    gOrg=i?'Central retinal vein':'Central retinal artery';
+    if(depth&&g<0)L=sqrt(mx(0,L*L-depth*depth));
+    retinalWall(t,z,g,L,W,px,i,s,n);
+    return true}
+  return false;
+}
+// One lattice of erythrocytes across a fork, so no red cell is cut
+// by switching from one branch's coordinates to the other's. Next to
+// the endothelium test each cell centre against the union of the lumens.
+function retinalRed(s,n,g,px,seed,c){
+  voro2(s,n,7.6,0.9,seed);
+  let red=0;
+  if(vF<5.8&&h2(vI,vJ,seed+1)<c&&(g< -11||retinalVessels(s-vDx,n-vDy,0,-3.7)))
+    red=redFree(vDx,vDy,px,3.17,hi(vI,vJ,seed+2));
+  if(vF2<5.8&&h2(wI,wJ,seed+1)<c&&(g< -11||retinalVessels(s-wDx,n-wDy,0,-3.7)))
+    red=mx(red,redFree(wDx,wDy,px,3.17,hi(wI,wJ,seed+2)));
+  return red;
+}
+// A single endothelial lining. Several layers of smooth muscle in the
+// artery and a thin collagenous wall in the wider companion vein.
+function retinalWall(t,z,g,L,W,px,vein,s,n){
+  const seed=vein?1521:1515,w=det(px,1.1,4.5);
+  if(g<0){
+    gLab='Blood';
+    // Match the light passing through the separate red cells. The
+    // narrowest profiles lose the strip next to either endothelial face.
+    const c=vein?0.91:0.8,d=det(px,0.7,3.6),mean=0.366*c*mx(0,1-3.8/mx(1,L));
+    const red=d?retinalRed(s,n,g,px,seed,c):0;
+    oE+=0.105;
+    oR+=0.085+mix(mean,-Math.log(1-0.71*red)/0.82,d*d);
+    return}
+  const a=mn(2.8,W),side=z>0?1:-1;
+  if(g<a){
+    gLab='Endothelium';oE+=0.47;oH+=0.055;
+    const k=Math.round(t/19);
+    oH+=mix(0.28,w?nucl(t-19*k+7*(h2(k,side,seed+3)-0.5),g-a/2,3.8,mn(1,a*0.42),1,0,px,1.85,0.15):0,w);
+    return}
+  if(vein||g>0.76*W){gLab='Adventitia';fibroL(t,g,px,vein?0.52:0.65);return}
+  gLab='Tunica media';
+  const rows=mx(1,Math.round((0.76*W-a)/5)),h=(0.76*W-a)/rows;
+  const j=floor((g-a)/h),q=g-a-(j+0.5)*h,k=Math.round((t+j*5)/9);
+  oE+=0.74+0.05*cos(q*TAU/h)*w;
+  const hh=w&&h2(k,side*(j+1),seed+4)<0.52?nucl(t+j*5-k*9,q,1.96,mn(1.8,h*0.4),1,0,px,1.75,0.28):0;
+  oH+=mix(0.13,hh,w);
 }

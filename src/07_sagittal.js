@@ -273,6 +273,7 @@ function buildSagittal(){
     for(let th=0.42;th>-0.3;th-=0.07)p.push(P(th,elRs(th)));                                    // and up over the cornea
     NEW(add('Eyelid',mkShape(crSpline(p,true,0.25),7,0.1,true),6.2,eyelid,{cx,cy}));}
   NEW(add('Lacrimal gland',EL(-85.4,106.05,3,1.15,0.2,2),0,lacrimal,{muc:0,fat:0}));
+  retinalSetup();
   // Follow the projected nerve through the optic canal to the chiasm.
   // The chiasm covers its posterior end and the globe covers the front.
   const opAxis=[[-63,118],[-61,118],[-58,118],[-55,117.83],[-50,117],[-41,114.5],[-35,111.4],[-28,106.5],[-23.5,104],[-18,101.8]];

@@ -22,6 +22,25 @@ function elOrb(x,y,px,din){ // the orbicularis oculi, din mm inside its layer: s
     gLab='Loose connective tissue';fibro(x,y,px,0.42,721);cellsN(x,y,px,16,0.3,2.3,1.9,0.2,722);return}
   gLab='Orbicularis oculi';oE+=0.6;oH+=0.048;   // (from far off: the mean of its bundles and of the tissue between them)
 }
+// Turn the lid epidermis down each side of a lash, keeping the cell rows
+// continuous. z measures outwards from the canal, dep inwards from the skin.
+function lashRim(x,y,px,dep,o,th,af,rf,r0,up){
+  const z=abs(rf)-r0-15,h=65-hyp(65-z,mx(0,65-dep));
+  gOrg='Eyelid';
+  if(h<0){gLab='Follicular canal';return}
+  // Project the arc of the bend onto the lid surface for skin(). Measure
+  // along the middle of the epithelium and use the real dermis beneath it.
+  const q=65-38*atan2(65-z,mx(0,65-dep))-mx(0,dep-65),u=(rf>0?1:-1)*(z-q)/1000;
+  const X=x/1000+u*cos(th),Y=y/1000-u*sin(th);
+  if(h<skinProfile(sarc(o.sh,X,Y)*1000,Y,0,true,px,h)){skin(x,y,px,h,X,Y,0,o.sh,600,true);gOrg='Eyelid'}
+  else{gLab='Papillary dermis';fibro(x,y,px,0.46,219)}
+  // The last few cell rows pass into the root sheath and its connective
+  // tissue coat (40 + 9 um). The deeper follicle is unchanged.
+  if(dep>77&&z<49){
+    const H=oH,E=oE,Y0=oY,t=sstep(77,111,dep),lab=gLab;
+    oH=oE=oY=0;follicleU(x,y,px,af,rf,dep,77,up?1500:1250,r0,true,0);
+    oH=mix(H,oH,t);oE=mix(E,oE,t);oY=mix(Y0,oY,t);if(t<0.5)gLab=lab}
+}
 function eyelid(x,y,px,d,o){
   const X=x/1000,Y=y/1000,lx=X-o.cx,ly=Y-o.cy,ax=-lx;if(ax<2.5&&d>=0)return false;
   const r=hyp(lx,ly),th=atan2(ly,ax),rs=elRs(th),b=r-rs,up=th<0,sg=up?-1:1,tm=up?ELU:ELL,a=(th-tm)*sg*(rs+1.3);   // b: mm outside the globe; a: mm into the lid from its margin, along it
@@ -29,8 +48,15 @@ function eyelid(x,y,px,d,o){
   // tarsal plate, with a sebaceous gland (of Zeis) beside it; the lash stands out from the margin into the air, curving away from the eye.
   if(px<56&&a<2.2&&a>-2.3&&b>0.9&&b<3.4){const lo0=up?2.5:2.3;
     for(let i=0;i<2;i++){const b0=lo0-(i?0.86:0.42),ph=i?-0.02:0.07,c=cos(ph),sn=sin(ph),af=(a*c+(b-b0)*sn)*1000,rf=((b-b0)*c-a*sn)*1000,r0=(up?34:30)-(i?3:0),Lo=up?2000:1500;
-      if(d<0){if(af<0&&af>-Lo&&abs(rf-0.00009*af*af)<r0*sqrt(1+af/Lo)){gOrg='Eyelid';gLab='Eyelash';oE+=0.5;oY+=0.5;oH+=0.05+0.15*line(abs(rf-0.00009*af*af),r0*0.14,px);return}}
-      else if(follicleU(x,y,px,af,rf,d*1000,77,up?1500:1250,r0,true,sstep(36,56,px))===1){
+      // The rounded margin lies 25 to 90 um beyond af=0. Carry the straight
+      // shaft through the whole opening and taper only the curved, free end.
+      if(af>-Lo&&d<(px<12?0.111:0.077)){
+        const t=mn(0,af),dr=abs(rf-0.00009*t*t);
+        if(dr<r0+80){
+          const radius=r0*sqrt(1+t/Lo),w=d<0?line(dr,radius,px)*det(px,36,56):+(dr<radius);
+          if(w){gOrg='Eyelid';gLab='Eyelash';oE+=0.5*w;oY+=0.5*w;oH+=w*(0.05+0.15*line(dr,radius*0.14,px));return}
+          if(d>=0&&px<12)return lashRim(x,y,px,d*1000,o,th,af,rf,r0,up)}}
+      if(d>=0&&follicleU(x,y,px,af,rf,d*1000,77,up?1500:1250,r0,true,sstep(36,56,px))===1){
         gOrg='Eyelid';gLab=gLab==='Hair shaft'?'Eyelash':gLab==='Sebaceous gland'||gLab==='Sebaceous duct'?'Gland of Zeis':gLab==='Hair follicle'?'Eyelash follicle':gLab;return}}}
   if(d<0){gOrg='Eye';gLab='Palpebral fissure';oK+=0.0035;oH+=0.008;return}   // (open to the air: the tint of the bare glass)
   if(b<0)return false;
