@@ -19,7 +19,7 @@ async function pool(jobs,n){const q=jobs.slice();await Promise.all(Array.from({l
     row('build --check',m?m[1]+' tiles compared, '+m[2]+' differ':'did not finish',r.code===0&&!!m&&m[2]==='0');if(r.code!==0||!m){summary();return}
   }
   const ref=hasRef(),jobs=[];
-  if(!quick)for(const name of ['detail','coverings','urethra','venous','alveoli','bowel','glands','glomeruli','immune','marrow','optic','papilla','valves','maturation','nephron','sweat','ileocecal','retinal','ciliary','lashes']){
+  if(!quick)for(const name of ['detail','coverings','urethra','venous','alveoli','bowel','glands','glomeruli','immune','marrow','optic','papilla','valves','maturation','nephron','sweat','ileocecal','retinal','ciliary','lashes','landmarks']){
     jobs.push(async()=>{const r=await run(name,[tool(name+'.js')]);row(name,r.last,r.code===0)})}
   jobs.push(async()=>{const r=await run('fuzz',[tool('fuzz.js')]),m=r.out.match(/samples (\d+) bad (\d+)/);row('fuzz',m?m[1]+' samples, '+m[2]+' bad':'did not finish',r.code===0&&!!m)});
   if(!quick)jobs.push(async()=>{const r=await run('tile test',[tool('tiles.js')]),m=r.out.match(/tiles: tiles (\d+) samples (\d+) mismatches (\d+) \| repeated samples (\d+) not repeatable (\d+)/);
@@ -32,7 +32,7 @@ async function pool(jobs,n){const q=jobs.slice();await Promise.all(Array.from({l
   if(ref&&!quick)jobs.push(async()=>{const r=await run('diff against the reference',[tool('diff.js')]);row('diff',r.last.replace(/^diff: /,'')+'   (read the list above)',r.code===0?undefined:false)});
   if(!quick)jobs.push(async()=>{const r=await run('page without workers',[tool('noworker.js'),'throw']);
     if(r.code===3)row('noworker','skipped: playwright is not installed');else{const m=r.out.match(/noworker: missing (\d+) errors (\d+)/);row('noworker',m?'missing '+m[1]+', page errors '+m[2]:'did not finish',r.code===0&&!!m)}});
-  if(full)for(const name of ['viewer','labels'])jobs.push(async()=>{
+  if(full)for(const name of ['viewer','labels','atlas'])jobs.push(async()=>{
     const r=await run(name,[tool(name+'.js')]);
     if(r.code===3)row(name,'skipped: playwright is not installed');else row(name,r.last,r.code===0)});
   if(full){for(const [pl,sx] of [[0,0],[0,1],[1,0],[1,1],[2,0]])jobs.push(async()=>{const r=await run('zoom-level audit, '+PLANES[pl]+(sx?' male':' female'),[tool('lod.js'),String(pl),String(sx),'12'].concat(ref?['--ref']:[]));
@@ -48,6 +48,6 @@ async function pool(jobs,n){const q=jobs.slice();await Promise.all(Array.from({l
     if(s)row('tour length',n+' stops; README says '+s[1],+s[1]===n)
   }
   summary()})();
-function summary(){const ORDER=['build','fuzz','tiles','scan','tour stops','detail','coverings','urethra','venous','alveoli','bowel','glands','glomeruli','immune','marrow','optic','papilla','valves','maturation','nephron','sweat','ileocecal','retinal','ciliary','lashes','diff','noworker','viewer','labels','lod','set-up','reference','page','tour length'],at=r=>ORDER.findIndex(k=>r[0].startsWith(k));
+function summary(){const ORDER=['build','fuzz','tiles','scan','tour stops','detail','coverings','urethra','venous','alveoli','bowel','glands','glomeruli','immune','marrow','optic','papilla','valves','maturation','nephron','sweat','ileocecal','retinal','ciliary','lashes','landmarks','diff','noworker','viewer','labels','atlas','lod','set-up','reference','page','tour length'],at=r=>ORDER.findIndex(k=>r[0].startsWith(k));
   rows.sort((a,b)=>at(a)-at(b)||(a[0]<b[0]?-1:1));console.log('\n=== summary');const w=Math.max(...rows.map(r=>r[0].length));
   for(const r of rows)console.log('  '+r[0].padEnd(w+2)+r[1]+(r[2]?'   '+r[2]:''));console.log(failed?'\ncheck: FAILED':'\ncheck: passed');process.exit(failed?1:0)}

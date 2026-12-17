@@ -1,0 +1,323 @@
+// ---------- slide search ----------
+// Two sets of additional destinations. Each row holds the name, region, x and y in mm,
+// field width in µm, plane, sex (-1 for either), expected organ or part, and other names.
+// tools/landmarks.js checks these against the same engine used by the slide.
+const [organs,details]=landmarks;
+const search=$('search'),results=$('results'),panel=$('side');
+let index,matches=[],active=-1;
+
+function fold(s){
+  return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/(?:œ|oe)(?=sophag|liac|dema)/g,'e').replace(/(?:æ|ae)(?=m|c|t)/g,'e')
+    .replace(/fibres?/g,'fiber').replace(/centre/g,'center').replace(/tumour/g,'tumor').replace(/grey/g,'gray').replace(/'s\b|’s\b/g,'')
+    .replace(/[^a-z0-9]+/g,' ').trim()
+}
+// The short tour captions often assume the reader knows the parent organ.
+const keywords={
+  'Whole mount':'whole body overview',
+  'Follicular epithelium':'thyroid follicle thyrocytes follicular cells',
+  'Purkinje cells':'cerebellum neuron brain',
+  'Cerebral cortex':'brain grey matter CNS', 'Cortical layers':'cerebral cortex brain',
+  'Organ of Corti':'ear cochlea hearing',
+  'Respiratory epithelium':'trachea cilia pseudostratified columnar',
+  'Alveolar septum':'lung alveoli gas exchange', 'Bronchial tree':'lungs airway',
+  'Myocardium':'heart muscle cardiomyocytes cardiac muscle',
+  'Muscular artery':'blood vessel tunica media', 'Femoral artery and vein':'blood vessels',
+  'Glomerulus':'kidney nephron renal corpuscle glomeruli',
+  'Kidney':'renal cortex renal pelvis renal medulla',
+  'Urinary pole':'kidney nephron glomerulus', 'Juxtaglomerular apparatus':'kidney nephron JGA',
+  'Loop of Henle':'kidney nephron renal medulla', 'Renal papilla':'kidney collecting ducts',
+  'Hepatocytes':'liver cells hepatic', 'Villus at high power':'small intestine enterocytes',
+  'Paneth cells':'small intestine crypts', 'Colon':'large intestine bowel',
+  'Oocyte':'ovary egg', 'Spermatogenesis':'testis testes', 'Spermiogenesis':'testis sperm',
+  'Retina':'eye rods cones', 'Lens':'eye', 'Cornea':'eye', 'Ciliary body':'eye',
+  'Optic disc':'eye retina blind spot', 'Eyelash':'eyelid hair follicle',
+  'Ventral horn':'spinal cord anterior horn grey matter', 'Spinal cord':'CNS',
+  "Hassall's corpuscle":'thymus', 'Hair bulb':'skin hair follicle',
+  'Gastroesophageal junction':'esophagus stomach GEJ'
+};
+function catalogue(){
+  const entries=[];
+  function add(t,s,pl,sx,aliases,stop,kind,row){
+    const section=['Coronal','Sagittal','Transverse'][pl]+(sx===-1?'':' · '+(sx?'Male':'Female'));
+    const name=fold(t),other=fold(aliases);
+    entries.push({t,s,section,pl,sx,stop,row,kind,name,other,words:fold([t,s,aliases,section,kind].join(' ')).split(' ')})
+  }
+  STOPS.forEach((st,i)=>add(st.t,st.s,st.pl|0,st.sex??-1,(st.find||'')+' '+(keywords[st.t]||''),i,'Tour '+(i+1)));
+  for(const set of [organs,details])for(const row of set){
+    const [t,s,x,y,w,pl,sx,part,aliases]=row;
+    add(t,s,pl,sx,part+' '+aliases,null,set===organs?'Anatomy':'Histology',row)
+  }
+  return entries
+}
+function findEntries(value){
+  if(!index)index=catalogue();
+  if(/^#?\d+$/.test(value))return index.filter(e=>e.stop!==null&&e.stop+1===Number(value.replace('#','')));
+  const q=fold(value);
+  if(!q)return [];
+  const terms=q.split(' ').map(w=>w.length>3?w.replace(/s$/,''):w),hits=[];
+  const has=(s,t)=>(' '+s).includes(' '+t);
+  for(const entry of index){
+    const {name,other,words,pl,sx,stop}=entry;
+    // Match whole words and prefixes, so "male" cannot match "female".
+    if(!terms.every(t=>words.some(w=>w.startsWith(t))))continue;
+    const whole=s=>(' '+s+' ').includes(' '+q+' ');
+    let score=name===q?100:whole(name)?85:whole(other)?70:name.startsWith(q)?65:
+      has(name,q)?60:terms.every(t=>has(name,t))?55:has(other,q)?45:0;
+    for(const term of terms)score+=has(name,term)?5:has(other,term)?3:0;
+    if(pl===plane)score+=2;
+    if(sx===-1||sx===sex)score++;
+    if(stop!==null)score+=0.5;
+    hits.push({entry,score})
+  }
+  return hits.sort((a,b)=>b.score-a.score).map(hit=>hit.entry)
+}
+function selectMatch(i){
+  if(active>=0)results.children[active].setAttribute('aria-selected','false');
+  active=i;
+  const el=results.children[i];
+  if(!el){search.removeAttribute('aria-activedescendant');return}
+  el.setAttribute('aria-selected','true');
+  search.setAttribute('aria-activedescendant',el.id);
+  el.scrollIntoView({block:'nearest'})
+}
+function listMatches(){
+  const query=search.value.trim();
+  matches=query?findEntries(query):[];
+  active=-1;results.replaceChildren();results.hidden=!query;
+  panel.classList.toggle('searching',!!query);
+  search.setAttribute('aria-expanded',String(!!query));
+  $('listTitle').textContent=query?matches.length+' result'+(matches.length===1?'':'s'):'Tour';
+  if(query&&!matches.length){
+    const tip=document.createElement('div');tip.className='empty';
+    tip.textContent='No matches. Try an organ, tissue or cell, such as kidney, aorta or goblet cell.';
+    results.appendChild(tip)
+  }
+  matches.forEach(({t,s,section,kind},i)=>{
+    const el=document.createElement('div');el.id='hit'+i;el.setAttribute('role','option');
+    el.setAttribute('aria-selected','false');
+    const name=document.createElement('strong'),region=document.createElement('small'),note=document.createElement('small');
+    name.textContent=t;region.className='region';
+    region.textContent=section+' · '+kind;
+    note.textContent=s;el.append(name,region,note);results.appendChild(el);
+    el.addEventListener('click',()=>visit(i))
+  });
+  results.scrollTop=0;selectMatch(matches.length?0:-1)
+}
+function clearSearch(){search.value='';listMatches()}
+function shortFlight(){if(flight)flight.ms=Math.min(flight.ms,1200)}
+// A fine ring makes even a single cell easy to find when annotations are off.
+// Wait for its field to arrive, then leave the centre unobstructed.
+let focusPending=false,focusTimer=0;
+function resetFocus(){
+  if(search.placeholder==='Search the slide')return;
+  focusPending=false;clearTimeout(focusTimer);$('target').hidden=true;
+  search.placeholder='Search the slide'
+}
+function markFocus(){
+  focusPending=false;$('target').hidden=false;
+  focusTimer=setTimeout(()=>{$('target').hidden=true},2200)
+}
+function visit(i){
+  const hit=matches[i];if(!hit)return;
+  stopFlight();hover=null;search.blur();clearSearch();
+  if(small())document.body.classList.add('bare');
+  if(hit.stop!==null){go(hit.stop,null,false,true);return}
+  // A free-standing landmark does not become a new stop in the numbered tour.
+  if(cur>=0)STOPS[cur].el.setAttribute('aria-current','false');
+  cur=-1;nextUp=null;$('count').textContent='–';
+  const [,,x,y,w,pl,sx]=hit.row;
+  setMode(sx===-1?sex:sx,pl);
+  search.placeholder=hit.t;
+  flyTo(x*1000,y*1000,stopScale({w}),()=>{where(true);focusPending=true});shortFlight()
+}
+search.addEventListener('focus',()=>setPlay(false));
+search.addEventListener('input',listMatches);
+search.addEventListener('keydown',e=>{
+  if(e.isComposing)return;
+  if(e.key==='Escape'){e.preventDefault();clearSearch();search.blur()}
+  else if(matches.length){
+    if(e.key==='Enter'){e.preventDefault();visit(active)}
+    else if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault();selectMatch((active+(e.key==='ArrowDown'?1:-1)+matches.length)%matches.length)}
+  }
+});
+$('clearSearch').addEventListener('click',()=>{clearSearch();search.focus()});
+// Keep results within reach when the on-screen keyboard shrinks the visual viewport.
+if(window.visualViewport){
+  const available=()=>{
+    panel.style.setProperty('--available',Math.max(0,visualViewport.height-18)+'px');
+    panel.classList.toggle('compact',visualViewport.height<500)
+  };
+  visualViewport.addEventListener('resize',available);available()
+}
+
+// ---------- on-slide labels ----------
+const annotations=$('annotations');
+let labelsOn=false,labelView='',labelTimer=0,labelGeneration=0;
+function toggleLabels(){
+  labelsOn=!labelsOn;
+  for(const id of ['labelToggle','quickLabels'])$(id).setAttribute('aria-pressed',String(labelsOn));
+  if(small()&&!bare())togglePanel();
+  updateAnnotations()
+}
+for(const id of ['labelToggle','quickLabels'])$(id).addEventListener('click',toggleLabels);
+function updateAnnotations(){
+  if(focusPending&&!missing)markFocus();
+  if(!labelsOn&&!labelView)return;
+  // Wait for a stationary field and its tiles. A new field invalidates both queued work
+  // and a worker reply already in transit, even on a round trip to the same position.
+  const ready=labelsOn&&!flight&&!pts.size&&!missing&&(!small()||bare())&&
+    !(lvOn&&atStop&&STOPS[cur].nodes);
+  const key=ready?[view.x,view.y,view.s,dpr,W,H,plane,sex,bare(),lvOn,titleEl.classList.contains('on')].join('/'):'';
+  if(key===labelView)return;
+  labelView=key;
+  const generation=++labelGeneration;
+  clearTimeout(labelTimer);annotations.setAttribute('hidden','');annotations.replaceChildren();
+  if(ready)labelTimer=setTimeout(()=>sampleField(generation),160)
+}
+new MutationObserver(updateAnnotations).observe(titleEl,{attributes:true,attributeFilter:['class']});
+
+// Probe inside the glass, including tiny features which a regular grid can miss.
+// Landmark and tour coordinates are hints only. Every name comes from identify()
+// at the displayed tile resolution, including when panned well away from the tour.
+async function sampleField(generation){
+  const s=view.s,px=P0/2**levelFor(s/dpr,0),points=[],samples=[];
+  const left=Math.max(8,W/2+(SL.x0*1000-view.x)/s),right=Math.min(W-8,W/2+(SL.x1*1000-view.x)/s);
+  const top=Math.max(8,H/2+((SL.y0+250*labelScale())*1000-view.y)/s),bottom=Math.min(H-8,H/2+(SL.y1*1000-view.y)/s);
+  if(left>=right||top>=bottom)return;
+  function add(x,y,priority=0){
+    const u=W/2+(x-view.x)/s,v=H/2+(y-view.y)/s;
+    if(u<left||u>right||v<top||v>bottom)return;
+    points.push({x:u,y:v,priority});samples.push(x,y)
+  }
+  add(view.x,view.y,view.fit?0:3);
+  for(const [, ,x,y,w,pl,sx] of s>35?organs:details){
+    if(pl===plane&&(sx===-1||sx===sex)&&w>=s*8)add(x*1000,y*1000,2)
+  }
+  if(s<=100)for(const st of STOPS){
+    if(!st.home&&(st.pl|0)===plane&&(st.sex===undefined||st.sex===sex)&&st.w>s*15)
+      add((st.fx??st.x)*1000,(st.fy??st.y)*1000,1)
+  }
+  const cols=small()?13:21,rows=small()?17:16;
+  for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){
+    const x=left+(j+(i%2?0.7:0.3))*(right-left)/cols,y=top+(i+0.5)*(bottom-top)/rows;
+    add(view.x+(x-W/2)*s,view.y+(y-H/2)*s)
+  }
+  if(!samples.length)return;
+  // No workers available? Yield between small batches on the main thread.
+  const tissues=[],step=workers.some(w=>!w.dead)?samples.length:64;
+  for(let i=0;i<samples.length;i+=step){
+    if(i)await new Promise(resolve=>setTimeout(resolve,0));
+    if(generation!==labelGeneration)return;
+    const reply=await ask({samples:step===samples.length?samples:samples.slice(i,i+step),px,sex,plane});
+    if(generation!==labelGeneration)return;
+    tissues.push(...reply.samples)
+  }
+  drawAnnotations(points,tissues,s)
+}
+
+// Some named regions span millimetres and are already clear in the organ view.
+const largeRegion=/^(?:Renal (?:cortex|medulla|pelvis|papilla)|Minor calyx|Vitreous body|(?:Anterior|Posterior) chamber|Myocardium|White matter|Grey matter|Corpus callosum|Cerebellar cortex|Adrenal (?:cortex|medulla))\b/;
+const principal=/^(Cerebrum|Cerebellum|Brain|Heart|Liver|Kidney|Spleen|Stomach|(?:Left |Right )?lung|Uterus|Femur|Tibia|Humerus|Urinary bladder|Spinal cord|Eye|Pancreas|Pons|Medulla oblongata|Midbrain)$/i;
+const generic=/^(?:Glass|Background|Lumen|Blood|Stroma|Fat|Adipose tissue|Loose connective tissue|Connective tissue|Skeletal muscle|Body wall|Skin|Subcutis|Fascia|White matter|Grey matter)$/i;
+function candidates(points,tissues,s){
+  const groups=new Map(),overview=s>100,close=s<=3;
+  const focus=points[0]?.priority===3?tissues[0][0].split(' · ')[0]:'';
+  for(let i=0;i<points.length;i++){
+    const [organ,part]=tissues[i],p=points[i];
+    if(!organ||organ==='Glass')continue;
+    const root=organ.split(' · ')[0];
+    // Between whole organs and cells, prefer named regions and layers. Do not call
+    // out individual cells when their profiles are only a pixel or two across.
+    const region=part&&!generic.test(part)&&!/(cell|cyte|blast|nucle(us|i)|capillary|leukocyte|macrophage|neuron)\b/i.test(part);
+    const local=root===focus;
+    const usePart=part&&(close||region&&(s<15||plane===2&&s<100)||local&&s<320&&largeRegion.test(part));
+    let name=usePart?part:overview?root:organ;
+    if(name.startsWith('Eye · '))name=name[6].toUpperCase()+name.slice(7);
+    if(!name||name==='Glass'||name==='Lumen'||overview&&!usePart&&generic.test(name))continue;
+    let group=groups.get(name);
+    if(!group){
+      group={name,pts:[],x:0,y:0,best:0,local};groups.set(name,group)}
+    group.pts.push(p);group.x+=p.x;group.y+=p.y;
+    group.best=Math.max(group.best,p.priority)
+  }
+  const rank=[];
+  for(const group of groups.values()){
+    const {name,pts,best}=group,n=pts.length;
+    if(overview&&!best&&n<2)continue;
+    // Choose a real point near the middle of the matches. The mean itself can
+    // lie in empty space, e.g. between two kidneys or in the lumen of a duct.
+    const cx=group.x/n,cy=group.y/n;
+    for(const p of pts)p.cost=p.priority===3?-Infinity:Math.hypot(p.x-cx,p.y-cy)-p.priority*80;
+    pts.sort((a,b)=>a.cost-b.cost);
+    const major=overview&&principal.test(name);
+    group.score=(best===3?30:best*2)+Math.log2(n+1)+(major?9:0)
+      +(overview&&/^(Cerebrum|Heart|Liver)$/.test(name)?5:0)+(group.local&&s>15?6:0)
+      +(close&&/cell|cyte|blast|neuron|nucle/i.test(name)?3:0)-(generic.test(name)?6:0);
+    rank.push(group)
+  }
+  return rank.sort((a,b)=>b.score-a.score)
+}
+
+function drawAnnotations(points,tissues,s){
+  const boxes=[],pins=[],names=[];
+  const mid=W/2+((SL.x0+SL.x1)*500-view.x)/s,slideTop=H/2+(SL.y0*1000-view.y)/s;
+  const k=labelScale()*1000/s;
+  boxes.push({left:mid-300*k,right:mid+300*k,top:slideTop+20*k,bottom:slideTop+245*k});
+  for(const el of document.querySelectorAll('#side,#hide,#quickLabels,#hud,#mini,#where,#title.on,#lv button:not([hidden])')){
+    const r=el.getBoundingClientRect();
+    if(!r.width||!r.height)continue;
+    // The pointer readout can grow and wrap after a new tissue name arrives.
+    if(el.id==='where')boxes.push({left:0,right:W,top:Math.min(r.top,H-(small()?92:96)),bottom:H});
+    else boxes.push(r)
+  }
+  const free=(l,t,r,b)=>l>6&&r<W-6&&t>6&&b<H-6&&
+    !boxes.some(o=>o.left<r+6&&o.right>l-6&&o.top<b+6&&o.bottom>t-6);
+  const limit=small()?3:s<=3?4:6;
+  let balance=0;
+  const svg=(tag,attrs)=>{
+    const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const k in attrs)el.setAttribute(k,attrs[k]);
+    annotations.appendChild(el);return el
+  };
+  function place(name,width,{x,y}){
+    if(!free(x-5,y-5,x+5,y+5)||pins.some(p=>Math.hypot(p.x-x,p.y-y)<(small()?42:55)))return false;
+    // Project outwards. Reserve the entire leader as well as its caption,
+    // so another callout cannot cross it or hide its point of origin.
+    const axis=view.fit?mid:W/2+(bare()?0:145);
+    const dir=view.fit&&balance&&Math.abs(x-axis)<15?-Math.sign(balance):x<axis?-1:1,up=y<H/2?-1:1;
+    for(const side of [dir,-dir])for(const slope of [up,-up,0]){
+      // On the whole mount, align captions just outside the glass when there is room.
+      let end=x+side*(small()?38:58);
+      if(view.fit&&!small()&&plane!==2){
+        const edge=mid+side*((SL.x1-SL.x0)*500/s+12);
+        if((edge-end)*side>0&&Math.abs(edge-x)<180&&edge>width+10&&edge<W-width-10)end=edge
+      }
+      const cy=Math.round(y+slope*(small()?31:42));
+      const left=Math.round(end-(side<0?width:0)),top=cy-13;
+      const box={left:Math.min(x-5,left),right:Math.max(x+5,left+width),top:Math.min(y-5,top),bottom:Math.max(y+5,top+26)};
+      if(!free(box.left,box.top,box.right,box.bottom))continue;
+      if(left<W/2+28&&left+width>W/2-28&&Math.abs(cy-H/2)<39)continue;
+      const d='M'+x+' '+y+' L'+(end-side*13)+' '+cy+' H'+end;
+      svg('path',{d,class:'halo'});svg('path',{d});
+      svg('circle',{cx:x,cy:y,r:s<=3?2.6:3.5});
+      svg('rect',{x:left,y:top,width,height:26,rx:7});
+      svg('text',{x:left+10,y:cy+4.5}).textContent=name;
+      boxes.push(box);pins.push({x,y});names.push(name);balance+=side;return true
+    }
+    return false
+  }
+  ctx.save();ctx.font='500 13px '+getComputedStyle(document.body).fontFamily;
+  for(const {name,pts} of candidates(points,tissues,s)){
+    // One lung is enough to orient a reader looking at the whole mount.
+    if(s>500&&/ lung$/.test(name)&&names.some(n=>/ lung$/.test(n)))continue;
+    // For paired structures, favour a pin on the less crowded side.
+    if(view.fit&&balance)pts.sort((a,b)=>Math.sign(balance)*(Math.sign(a.x-mid)-Math.sign(b.x-mid)));
+    const width=Math.ceil(ctx.measureText(name).width)+20;
+    for(const p of pts)if(place(name,width,p))break;
+    if(names.length===limit)break
+  }
+  ctx.restore();
+  annotations.setAttribute('aria-label',names.join(', '));annotations.toggleAttribute('hidden',!names.length)
+}

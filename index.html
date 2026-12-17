@@ -47,6 +47,8 @@ button:focus-visible{outline:2px solid var(--eosin);outline-offset:2px}
 </head>
 <body>
 <canvas id="view" aria-label="Virtual slide: human whole mount, H&E"></canvas>
+<div id="target" hidden></div>
+<svg id="annotations" width="100%" height="100%" role="img" aria-label="Slide labels" hidden></svg>
 <div id="lv"></div>
 
 <style>
@@ -95,6 +97,56 @@ body.bare #side{display:none} body.bare #hide{display:block}
   #side header{padding:10px 12px}
   .sw{margin-top:5px}
 }
+#target{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:1.5px solid #603972;box-shadow:0 0 0 1.5px #fffd,inset 0 0 0 1.5px #fffd;pointer-events:none}
+#annotations{position:fixed;inset:0;pointer-events:none;user-select:none}
+#annotations[hidden]{display:none}
+#annotations text{fill:#fffbff;font:500 13px var(--body)}
+#annotations rect{fill:rgba(37,30,47,.92);stroke:rgba(218,201,249,.48)}
+#annotations path,#annotations circle{stroke:#493257;stroke-width:1.4;fill:none}
+#annotations path.halo{stroke:rgba(255,250,255,.88);stroke-width:3.5}
+#annotations circle{stroke:white;fill:#603972}
+#labelToggle{display:flex;align-items:center;padding:7px 0;margin:4px 0 3px;gap:7px;font-size:13px;width:100%;text-align:left}
+#labelToggle::after{content:"";margin-left:auto;width:28px;height:16px;border-radius:10px;background:radial-gradient(circle at 8px,#eee9f6 5px,transparent 6px),#5f586b}
+#labelToggle[aria-pressed=true]::after{background:radial-gradient(circle at 20px,#231932 5px,transparent 6px),var(--haem)}
+#labelToggle svg,#finder svg{width:16px;height:16px;color:var(--dim);flex:none}
+#labelToggle[aria-pressed=true] svg{color:var(--eosin)}
+#side kbd{font:11px/16px var(--mono);min-width:16px;text-align:center;color:var(--dim);border:1px solid var(--line);border-radius:4px}
+#finder{display:flex;align-items:center;gap:7px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.18);padding:0 9px}
+#finder:focus-within{border-color:var(--haem);box-shadow:0 0 0 1px var(--haem)}
+#search{flex:1;min-width:0;background:none;padding:8px 0;outline:0;border:0;color:var(--ink);font:13px/1.4 var(--body)}
+#search::placeholder{color:#beb7c9}
+#clearSearch{line-height:1;padding:6px 9px;margin-right:-6px;font-size:18px;color:var(--dim)}
+#search:placeholder-shown ~ button,#search:not(:placeholder-shown) ~ kbd{display:none}
+#results{overflow-y:auto;flex:1;min-height:0;padding:4px 8px 10px;scroll-padding:4px}
+#results [role=option]{cursor:pointer;padding:8px;border-radius:7px;overflow-wrap:anywhere}
+#results [role=option]:hover{background:rgba(255,255,255,.07)}
+#results [aria-selected=true]{background:rgba(157,144,230,.2)}
+#results strong{font-size:14px;font-weight:500}
+#results small{display:block;color:#c3bcd0;font-size:12px;margin-top:2px}
+#results .region{font:11px/1.5 var(--body);letter-spacing:.015em;color:#c0b4ff}
+#results .empty{padding:10px;color:var(--dim);font-size:13px}
+#side.searching :is(#stops,#play,footer){display:none}
+#quickLabels{display:none;left:88px;top:16px;align-items:center;gap:6px;font-size:13px;padding:8px 12px}
+body.bare #quickLabels{display:flex}
+#quickLabels[aria-pressed=true]{border-color:var(--haem);background:#453963;color:white}
+@media(max-height:770px){#side footer{display:none}}
+@media(max-width:760px){
+  #quickLabels{left:80px;top:8px}
+  #quickLabels,#hide{min-height:42px}
+  #labelToggle{min-height:38px}
+  #search{font-size:16px}
+  #side kbd{display:none}
+  #side.searching{max-height:min(95%,var(--available,95vh))}
+  #side.compact.searching header :is(h1,#home,.sw,#labelToggle){display:none!important}
+  #side.compact.searching #finder{margin-right:32px}
+}
+@media(max-height:460px),(max-width:760px) and (max-height:660px){
+  #side header{padding:6px 12px}
+  #side h1,#home{display:none}
+  #plsw{margin-right:32px}
+  #labelToggle{min-height:28px;margin:0;padding:5px 0}
+  #tourhead{padding:4px 16px 2px}
+}
 </style>
 <aside id="side" class="panel">
   <header>
@@ -104,12 +156,20 @@ body.bare #side{display:none} body.bare #hide{display:block}
     <button id="close" title="Hide the panel (H)" aria-label="Hide the panel">×</button>
     <div id="plsw" class="sw" role="group" aria-label="Section plane"><button data-pl="0" aria-pressed="true" title="Coronal section (V)">Coronal</button><button data-pl="1" aria-pressed="false" title="Midsagittal section (V)">Sagittal</button><button data-pl="2" aria-pressed="false" title="Transverse · Brainstem and Cord (V)">Transverse</button></div>
     <div id="sexsw" class="sw" role="group" aria-label="Reproductive anatomy"><span>Anatomy</span><button data-sex="0" aria-pressed="true" title="Female anatomy (S)">Female</button><button data-sex="1" aria-pressed="false" title="Male anatomy (S)">Male</button></div>
+    <button id="labelToggle" aria-pressed="false" title="Toggle slide labels (A)"><svg viewBox="0 0 20 20" aria-hidden="true"><g id="tagIcon" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 3h8l8 8-7 7-9-9z"/><circle cx="6.5" cy="7" r="1.25"/></g></svg>Slide labels <kbd aria-hidden="true">A</kbd></button>
+    <div id="finder">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m12 12 6 6"/></svg>
+      <input id="search" role="combobox" aria-label="Search organs, tissues and cells" aria-controls="results" aria-autocomplete="list" aria-expanded="false" placeholder="Search the slide" autocomplete="off" autocapitalize="off" enterkeyhint="search" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd><button id="clearSearch" aria-label="Clear search">×</button>
+    </div>
   </header>
-  <div id="tourhead"><span>Tour</span><button id="play" aria-pressed="false" title="Fly through every stop (P)">Auto-play</button></div>
+  <div id="tourhead"><span id="listTitle" role="status">Tour</span><button id="play" aria-pressed="false" title="Fly through every stop (P)">Auto-play</button></div>
+  <div id="results" role="listbox" aria-label="Search results" hidden></div>
   <ol id="stops"></ol>
   <footer><b>No image files.</b> Organs are distance fields, tissues are nested cell tessellations and noise, and colour is Beer–Lambert absorbance of haematoxylin and eosin. A stylised teaching model, not a diagnostic reference. Created by Dr. double B, Claude, and ChatGPT.</footer>
 </aside>
 <button id="hide" class="panel" title="Show the tour panel (H)">Menu</button>
+<button id="quickLabels" class="panel" aria-pressed="false" title="Toggle slide labels (A)"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><use href="#tagIcon"/></svg>Labels</button>
 
 <style>
 #hud{right:16px;top:16px;padding:10px 14px;display:grid;grid-template-columns:auto auto;gap:2px 14px;font-size:12px}
@@ -10361,6 +10421,12 @@ function locateIn(E,st){
 }
 function answerQ(E,j){
   E.setPlane(j.plane);E.setSex(j.sex);
+  if(j.samples){
+    const samples=[];
+    for(let i=0;i<j.samples.length;i+=2){
+      const r=E.identify(j.samples[i],j.samples[i+1],j.px);
+      samples.push([r.organ,r.part])}
+    return {id:j.id,samples}}
   if(j.find)return {id:j.id,loc:locateIn(E,j)};
   if(j.w){const n=64,t=new Uint8ClampedArray(n*n*4),o=new Uint8ClampedArray(j.w*j.h*4);                // a small picture of a rectangle
     for(let ty=0;ty<j.h;ty+=n)for(let tx=0;tx<j.w;tx+=n){E.renderTile(j.x0+tx*j.px,j.y0+ty*j.px,j.px,n,t);
@@ -10503,7 +10569,7 @@ function draw(){
   for(const k of pins)if(!cache.has(k)&&!inflight.has(k))wanted.push(k);
   missing=0;for(const t of list)if(!cache.has(t[0]))missing++;
   pump();
-  hud();whereSoon();drawMini();
+  hud();whereSoon();drawMini();updateAnnotations();
 }
 let missing=0;
 function labelScale(){return Math.min(1,(SL.x1-SL.x0)/660)}
@@ -10597,7 +10663,7 @@ function zoomAt(f,px,py){const wx=view.x+(px-W/2)*view.s,wy=view.y+(py-H/2)*view
   zoomV=dt>180?Math.log2(f)*10:zoomV*0.6+0.4*Math.log2(f)/Math.max(8,dt)*1000;zoomT=now;zoomAtX=px;zoomAtY=py;
   view.fit=false;view.s*=f;clampView();
   view.x=wx-(px-W/2)*view.s;view.y=wy-(py-H/2)*view.s;clampView();dirty=true}
-function stopFlight(){goN++;if(atStop)dirty=true;atStop=false;if(flight){flight=null;dest=null}setPlay(false)}
+function stopFlight(){resetFocus();goN++;if(atStop)dirty=true;atStop=false;if(flight){flight=null;dest=null}setPlay(false)}
 // a smooth zoom-and-pan path (van Wijk and Nuij) between two views given as [x, y, width]; fn(0..1) gives the view along it, S its length
 function flightPlan(a,b){
   const rho=1.35,r2=rho*rho,r4=r2*r2,dx=b[0]-a[0],dy=b[1]-a[1],d2=dx*dx+dy*dy;let S,fn;
@@ -10662,7 +10728,7 @@ cv.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')hover=[e.client
     if(pinch>0&&d>0)zoomAt(pinch/d,m[0],m[1]);else{clampView();dirty=true}
     pinch=d;pmid=m}
   whereSoon()});
-const up=e=>{pts.delete(e.pointerId);if(!pts.size)cv.classList.remove('drag');pinch=0;pmid=null;
+const up=e=>{pts.delete(e.pointerId);if(labelsOn)dirty=true;if(!pts.size)cv.classList.remove('drag');pinch=0;pmid=null;
   if(tap&&tap.touch&&!tap.moved&&e.type==='pointerup'){const now=performance.now();
     if(now-tap.t<320){if(now-lastTap<360&&lastXY&&Math.hypot(e.clientX-lastXY[0],e.clientY-lastXY[1])<32){lastTap=0;zoomIn(e.clientX,e.clientY)}else{lastTap=now;lastXY=[e.clientX,e.clientY]}}}
   tap=null;if(e.pointerType==='touch'){hover=null;whereSoon()}};
@@ -11049,7 +11115,8 @@ function planNext(){
   for(let i=0;i<16;i++){const v=p.fn(ease((i+0.5)/16));views.push({x:v[0],y:v[1],s:v[2]/W})}
   nextUp={sex:st.sex!==undefined?st.sex:sex,pl,dest:{x:to[0],y:to[1],s:to[2]},views};dirty=true;
 }
-function go(i,done,auto){
+function go(i,done,auto,fromSearch=false){
+  resetFocus();if(!results.hidden)clearSearch();
   cur=(i+STOPS.length)%STOPS.length;atStop=false;const st=STOPS[cur],k=cur,g=++goN;
   STOPS.forEach((s,k)=>s.el.setAttribute('aria-current',k===cur?'true':'false'));
   $('count').textContent=(cur+1)+' / '+STOPS.length;
@@ -11059,6 +11126,7 @@ function go(i,done,auto){
   const arrived=()=>{atStop=true;where(true);warmPlane(STOPS[(k+1)%STOPS.length].pl|0);planNext();if(done)done()};   // while this stop is on view, get the next one ready
   const fly=()=>{if(g!==goN)return;                                                             // something else has happened meanwhile
     if(st.home)home(arrived);else flyTo((st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,stopScale(st),arrived);
+    if(fromSearch)shortFlight();
     if(auto)titleT=setTimeout(()=>{if(playing&&cur===k)showTitle(k)},Math.max(0,(flight?flight.ms:0)-900))}  // during auto-play the title fades in as the flight settles
   if(st.find&&st.fx===undefined)locate(st).then(fly);else fly();
 }
@@ -11073,9 +11141,11 @@ $('next').addEventListener('click',()=>{$('next').blur();setPlay(false);go(cur+1
 document.querySelectorAll('#sexsw button').forEach(b=>b.addEventListener('click',e=>{if(e.detail)b.blur();stopFlight();setMode(+b.dataset.sex,plane)}));
 document.querySelectorAll('#plsw button').forEach(b=>b.addEventListener('click',e=>{if(e.detail)b.blur();stopFlight();setMode(sex,+b.dataset.pl)}));
 addEventListener('keydown',e=>{
-  if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
+  if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||e.target===search)return;const k=e.key;
   if(k===' '&&e.target instanceof HTMLButtonElement)return;
-  if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();setPlay(false);go(cur+1)}
+  if(k==='/'){e.preventDefault();if(bare())togglePanel();search.focus();search.select()}
+  else if(k==='a'||k==='A'){if(!e.repeat)toggleLabels()}
+  else if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();setPlay(false);go(cur+1)}
   else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();previous()}
   else if(k==='0'||k==='Home'){stopFlight();home()}
   else if(k==='+'||k==='=')objective('+')
@@ -11110,6 +11180,332 @@ function drawMini(){if(!mini||small())return;
   if(w<4){mctx.beginPath();mctx.arc(x+w/2,y+h/2,4,0,6.3);mctx.stroke()}else mctx.strokeRect(x,y,w,h)}
 mc.addEventListener('pointerdown',e=>{if(!mini)return;const r=mc.getBoundingClientRect();stopFlight();
   flyTo(mini.x0+(e.clientX-r.left)/r.width*mc.width*mini.px,mini.y0+(e.clientY-r.top)/r.height*mc.height*mini.px,view.s)});
+
+const landmarks=[[["Skull","Head",-21.5,7.5,45000,0,-1,"Skull","cranium calvaria cranial bone"],["Dura mater","Head",-18.5,10.5,8000,0,-1,"Dura mater","meninges"],["Meninges","Head",-55.5,116.5,24000,0,-1,"Meninges","arachnoid pia subarachnoid"],["Cerebrum","Head",-16,45,198000,0,-1,"Cerebrum","brain cerebral hemispheres cortex"],["Cerebellum","Head",-17,126,153000,0,-1,"Cerebellum","brain hindbrain"],["Medulla oblongata","Head",-0.5,144.5,39000,0,-1,"Medulla oblongata","brainstem hindbrain"],["Lateral ventricle","Brain",-1.5,63.5,29000,0,-1,"Lateral ventricle","csf ventricular system cerebrospinal fluid"],["Caudate nucleus","Brain",-16.5,64.5,23000,0,-1,"Caudate nucleus","basal ganglia striatum"],["Internal capsule","Brain",-22.5,72.5,30000,0,-1,"Internal capsule","white matter"],["Third ventricle","Brain",-0.5,69.5,18000,0,-1,"Third ventricle","csf ventricular system"],["Hypothalamus","Brain",-2.5,93.5,37000,0,-1,"Hypothalamus","diencephalon"],["Cerebral peduncle","Brain",-10.5,107.5,29000,0,-1,"Cerebral peduncle","brainstem midbrain"],["Auricle","Ear",-81.5,133.5,33000,0,-1,"Auricle","pinna outer ear"],["External acoustic meatus","Ear",-64.5,146.5,42000,0,-1,"External acoustic meatus","ear canal auditory"],["Tympanic membrane","Ear",-53.62,149.5,11000,0,-1,"Tympanic membrane","eardrum middle ear"],["Malleus","Ear",-52.5,139.5,7000,0,-1,"Malleus","ossicle hammer middle ear"],["Incus","Ear",-50.5,139.5,7000,0,-1,"Incus","ossicle anvil middle ear"],["Stapes","Ear",-49.5,143.5,6000,0,-1,"Stapes","ossicle stirrup middle ear"],["Vertebral artery","Neck",-32.5,177.5,22000,0,-1,"Vertebral artery","cervical circulation"],["C1 (atlas)","Neck",-25.5,174.5,29000,0,-1,"C1 (atlas)","vertebra cervical spine"],["C2 (axis)","Neck",-18.5,185.5,32000,0,-1,"C2 (axis)","vertebra cervical spine"],["Thyroid cartilage","Neck",-17.5,223.5,32000,0,-1,"Thyroid cartilage","larynx"],["Common carotid artery","Neck",-40.5,238.5,31000,0,-1,"Common carotid artery","cervical vessel"],["Internal jugular vein","Neck",-52.5,277.5,36000,0,-1,"Internal jugular vein","cervical vessel"],["Thyroid","Neck",22.5,270.5,121000,0,-1,"Thyroid","gland endocrine"],["Trachea","Upper thorax",-9,309,89000,0,-1,"Trachea and bronchi","windpipe airway bronchi"],["Right lung","Thorax",-88.5,409.5,396000,0,-1,"Right lung","pulmonary lungs respiration chest"],["Left lung","Thorax",101.5,455.5,396000,0,-1,"Left lung","pulmonary lungs respiration chest"],["Superior vena cava","Thorax",-19.5,318.5,54000,0,-1,"Superior vena cava","svc venae cavae"],["Rib","Thorax",-146.5,487.5,33000,0,-1,"Rib","rib cage bone chest"],["Aorta","Thorax",2.5,380.5,92000,0,-1,"Aorta","thoracic artery"],["Right main bronchus","Thorax",-26.5,374.5,55000,0,-1,"Right main bronchus","primary airway bronchial tree"],["Left main bronchus","Thorax",34.5,383.5,55000,0,-1,"Left main bronchus","primary airway bronchial tree"],["Left pulmonary artery","Thorax",49.5,379.5,41000,0,-1,"Left pulmonary artery","pulmonary circulation"],["Pulmonary trunk","Thorax",3.5,434.5,67000,0,-1,"Pulmonary trunk","pulmonary artery circulation"],["Right pulmonary artery","Thorax",-35.5,401.5,41000,0,-1,"Right pulmonary artery","pulmonary circulation"],["Heart","Thorax",19,463,215000,0,-1,"Heart","cardiac myocardium chest"],["Axillary lymph node","Thorax",-153.5,398.5,30000,0,-1,"Axillary lymph node","axilla lymphatic"],["Diaphragm","Thorax",44.5,545.5,77000,0,-1,"Diaphragm","respiratory muscle"],["Right atrium","Heart",-22.5,431.5,70000,0,-1,"Right atrium","cardiac chamber"],["Left atrium","Heart",38.5,422.5,70000,0,-1,"Left atrium","cardiac chamber"],["Left ventricle","Heart",46.5,479.5,104000,0,-1,"Left ventricle","cardiac chamber"],["Right ventricle","Heart",-14.5,488.5,98000,0,-1,"Right ventricle","cardiac chamber"],["Aortic valve","Heart",31.5,435.5,21000,0,-1,"Aortic valve","semilunar"],["Mitral valve","Heart",38.5,441.5,29000,0,-1,"Mitral valve","bicuspid atrioventricular"],["Tricuspid valve","Heart",-12.5,445.5,29000,0,-1,"Tricuspid valve","atrioventricular"],["Pulmonary valve","Heart",-3.5,449.5,23000,0,-1,"Pulmonary valve","semilunar pulmonic"],["Abdominal aorta","Abdomen",9.5,615.5,58000,0,-1,"Abdominal aorta","artery"],["Mesentery","Abdomen",43.5,617.5,87000,0,-1,"Mesentery","mesenteric adipose fat"],["Liver","Abdomen",-63.8,606.2,237000,0,-1,"Liver","hepatic"],["Stomach","Abdomen",71.4,615.4,174000,0,-1,"Stomach","gastric"],["Spleen","Abdomen",132.5,630.5,120000,0,-1,"Spleen","splenic"],["Hepatic artery proper","Abdomen",-20.5,637.5,31000,0,-1,"Hepatic artery proper","liver blood supply"],["Gallbladder","Abdomen",-92.1,673.3,96000,0,-1,"Gallbladder","gall bladder biliary bile"],["Portal vein","Abdomen",-26.5,651.5,44000,0,-1,"Portal vein","hepatic liver"],["Adrenal gland","Abdomen",-62.5,684.5,44000,0,-1,"Adrenal gland","suprarenal endocrine"],["Descending colon","Abdomen",117.4,719.1,92000,0,-1,"Descending colon","large intestine bowel"],["Pancreas","Abdomen",21,702,158000,0,-1,"Pancreas","pancreatic endocrine exocrine"],["Coeliac trunk","Abdomen",4.5,687.5,42000,0,-1,"Coeliac trunk","celiac artery"],["Right kidney","Abdomen",-77.5,728.5,160000,0,-1,"Kidney","renal kidneys"],["Left kidney","Abdomen",82,738,160000,0,-1,"Kidney","renal kidneys"],["Pancreatic duct","Abdomen",41.5,697.5,19000,0,-1,"Pancreatic duct","wirsung pancreas"],["Jejunum","Abdomen",36.3,722.9,60000,0,-1,"Jejunum","small intestine bowel"],["Ascending colon","Abdomen",-115.1,726.5,92000,0,-1,"Ascending colon","large intestine bowel"],["Renal artery","Abdomen",20.5,753.5,39000,0,-1,"Renal artery","kidney"],["Renal vein","Abdomen",27.5,746.5,42000,0,-1,"Renal vein","kidney"],["Small intestine","Abdomen",18.4,804.1,254000,0,-1,"Small intestine","small bowel"],["Ileum","Abdomen",-97.4,814.7,50000,0,-1,"Ileum","small intestine bowel"],["Caecum","Abdomen",-132.7,825.7,64000,0,-1,"Caecum","cecum large intestine colon bowel blind pouch"],["Sigmoid colon","Abdomen",103.2,864.6,83000,0,-1,"Sigmoid colon","large intestine bowel"],["Common iliac artery","Pelvis",7.5,795.5,72000,0,-1,"Common iliac artery","aortic bifurcation"],["Ilium","Pelvis",-117.5,867.5,92000,0,-1,"Ilium","pelvic bone"],["Urinary bladder","Pelvis",-2.3,867.7,92000,0,-1,"Urinary bladder","urine"],["Ischium","Pelvis",-74.5,933.5,55000,0,-1,"Ischium","pelvic bone"],["Uterus","Pelvis",-4.2,839.8,95000,0,0,"Uterus","womb uterine"],["Ovary","Pelvis",37.3,842.3,39000,0,0,"Ovary","ovarian gonad"],["Corpus luteum","Ovary",45.5,843.5,17000,0,0,"Ovary · corpus luteum","ovarian ovary"],["Prostate","Pelvis",-12.5,906.5,68000,0,1,"Prostate","prostatic gland"],["Testis","Scrotum",-11.5,957.5,62000,0,1,"Testis","testicle testes gonad male"],["Clavicle","Shoulder",-58.5,298.5,100000,0,-1,"Clavicle","collarbone"],["Acromioclavicular joint","Shoulder",-155.5,308.5,31000,0,-1,"Acromioclavicular joint","ac joint clavicle"],["Supraspinatus","Shoulder",-139.5,325.5,77000,0,-1,"Supraspinatus","muscle rotator cuff"],["Deltoid","Shoulder",-227.5,420.5,84000,0,-1,"Deltoid","muscle upper arm"],["Scapula","Shoulder",-150.5,345.5,78000,0,-1,"Scapula","shoulder blade"],["Glenohumeral joint","Shoulder",-176.5,374.5,95000,0,-1,"Glenohumeral joint","shoulder joint"],["Humerus","Arm",-206,471,180000,0,-1,"Humerus","upper arm bone"],["Brachioradialis","Arm",-230.5,548.5,64000,0,-1,"Brachioradialis","muscle forearm elbow"],["Humeroradial joint","Arm",-238.5,607.5,41000,0,-1,"Humeroradial joint","elbow joint radius"],["Humeroulnar joint","Arm",-211.5,615.5,46000,0,-1,"Humeroulnar joint","elbow joint ulna"],["Radius","Arm",-253,701,115000,0,-1,"Radius","forearm bone"],["Ulna","Arm",-224,702,115000,0,-1,"Ulna","forearm bone"],["Radiocarpal joint","Wrist and hand",-283.5,806.5,66000,0,-1,"Radiocarpal joint","wrist joint"],["Scaphoid","Wrist and hand",-284.5,816.5,37000,0,-1,"Scaphoid","carpal bone"],["Thenar muscles","Wrist and hand",-308.5,840.5,30000,0,-1,"Thenar muscles","thumb"],["Metacarpophalangeal joint","Wrist and hand",-324.5,866.5,37000,0,-1,"Metacarpophalangeal joint","thumb mcp joint"],["Gluteus medius","Hip",158.5,843.5,75000,0,-1,"Gluteus medius","gluteal muscle"],["Acetabulum","Hip and thigh",-112.5,880.5,79000,0,-1,"Acetabulum","pelvis socket"],["Hip joint","Hip and thigh",-125.5,905.5,131000,0,-1,"Hip joint","femur pelvis acetabulum"],["Femoral head","Hip and thigh",-92.5,906.5,104000,0,-1,"Femoral head","femur hip ball"],["Femoral artery","Hip and thigh",-58.5,906.5,38000,0,-1,"Femoral artery","groin"],["Femoral vein","Hip and thigh",-48.5,906.5,38000,0,-1,"Femoral vein","groin"],["Femur","Hip and thigh",-119,1080,210000,0,-1,"Femur","thigh bone femoral"],["Skeletal muscle","Thigh",-96,1078,44000,0,-1,"Skeletal muscle","striated muscle fibres fibers"],["Sciatic nerve","Hip and thigh",-67.5,983.5,30000,0,-1,"Sciatic nerve","peripheral nerve"],["Knee joint","Leg",-99.5,1257.5,136000,0,-1,"Knee joint","knee tibiofemoral"],["Tibia","Leg",-93,1440,202000,0,-1,"Tibia","shin bone"],["Fibula","Leg",-121,1441,130000,0,-1,"Fibula","calf bone"],["Ankle joint","Ankle and foot",-108.5,1660.5,93000,0,-1,"Ankle joint","talocrural joint"],["Talus","Ankle and foot",-96.5,1678.5,64000,0,-1,"Talus","tarsal bone"],["Calcaneus","Ankle and foot",-97.5,1708.5,74000,0,-1,"Calcaneus","heel bone"],["Cerebrum","Brain",-15.4,49.2,218000,1,-1,"Cerebrum","brain cerebral hemispheres"],["Corpus callosum","Brain",32.55,56.15,111000,1,-1,"Corpus callosum","commissure white matter"],["Cerebral aqueduct","Brain",20.65,81.35,22000,1,-1,"Cerebral aqueduct","midbrain sylvius"],["Optic chiasm","Brain",-17.85,101.65,25000,1,-1,"Optic chiasm","visual pathway optic chiasma"],["Fourth ventricle","Brain",30.45,119.85,36000,1,-1,"Fourth ventricle","brainstem csf ventricular system"],["Cerebellum","Brain",51.45,131.75,75000,1,-1,"Cerebellum","brain hindbrain vermis"],["Optic nerve","Eye and orbit",-37.45,112.85,43000,1,-1,"Optic nerve","second cranial nerve cn ii"],["Eye","Head",-71.05,116.35,43000,1,-1,"Eye","eyeball globe"],["Sclera","Eye and orbit",-75.95,106.55,13000,1,-1,"Eye · sclera","outer coat"],["Choroid","Eye and orbit",-75.95,107.25,10000,1,-1,"Eye · choroid","uvea"],["Iris","Eye and orbit",-81.55,111.45,14000,1,-1,"Eye · iris","pupil uvea"],["Frontal sinus","Head and neck",-85.05,91.85,39000,1,-1,"Frontal sinus","paranasal"],["Sphenoid sinus","Head and neck",-21.35,118.45,34000,1,-1,"Sphenoid sinus","sphenoidal paranasal"],["Nasal cavity","Head and neck",-45.85,141.55,84000,1,-1,"Nasal cavity","nose"],["Nasopharynx","Head and neck",-27.65,145.05,51000,1,-1,"Nasopharynx","pharynx nasal throat"],["Hard palate","Head and neck",-71.75,153.45,46000,1,-1,"Hard palate","mouth oral cavity"],["Maxilla","Head and neck",-89.95,154.15,46000,1,-1,"Maxilla (alveolar process)","upper jaw"],["Tongue","Head and neck",-52.85,186.35,91000,1,-1,"Tongue","oral cavity mouth"],["Oropharynx","Head and neck",-22.05,173.75,55000,1,-1,"Oropharynx","pharynx oral throat"],["Mandible","Head and neck",-84.35,203.15,47000,1,-1,"Mandible","lower jaw"],["Esophagus","Thorax",-1.7,430,98000,1,-1,"Esophagus","oesophagus gullet"],["Spinal cord","Spine",19,228,108000,1,-1,"Spinal cord","cervical spinal canal"],["C5 vertebral body","Spine",0.35,244.45,79000,1,-1,"C5 vertebral body","cervical spine vertebra"],["T7 vertebral body","Spine",44.45,439.05,108000,1,-1,"T7 vertebral body","thoracic spine vertebra"],["L1 vertebral body","Spine",18.55,605.65,114000,1,-1,"L1 vertebral body","lumbar spine vertebra"],["L5–S1 intervertebral disc","Spine",28.35,782.75,74000,1,-1,"L5–S1 intervertebral disc","lumbosacral spine disk l5 s1"],["Sacrum","Spine",47.25,826.85,128000,1,-1,"S2 vertebral body","sacral spine s2 pelvic bone vertebrae"],["Coccyx","Spine",50.75,896.15,62000,1,-1,"Coccyx vertebral body","tailbone vertebra"],["Aortic arch","Thorax",10.85,387.25,109000,1,-1,"Aortic arch","aorta"],["Sternum","Thorax",-55.65,369.05,132000,1,-1,"Sternum","breastbone chest"],["Ascending aorta","Thorax",-40.95,392.15,68000,1,-1,"Ascending aorta","thoracic artery"],["Heart","Thorax",-41.4,459,193000,1,-1,"Heart","cardiac myocardium chest"],["Descending aorta","Thorax",16.45,426.45,127000,1,-1,"Descending aorta","thoracic artery"],["Breast","Thorax",-102,427.9,162000,1,0,"Breast","mammary gland"],["Liver","Abdomen",-56.35,548.95,131000,1,-1,"Liver","hepatic"],["Stomach","Abdomen",-73.2,600.7,139000,1,-1,"Stomach","gastric"],["Greater omentum","Abdomen",-76.65,654.65,65000,1,-1,"Greater omentum","peritoneum"],["Transverse colon","Abdomen",-62.4,668.6,59000,1,-1,"Transverse colon","large intestine bowel"],["Small intestine","Abdomen",-43,761,172000,1,-1,"Small intestine","small bowel"],["Urinary bladder","Pelvis",-55.4,872.6,86000,1,-1,"Urinary bladder","urine"],["Pubic symphysis","Pelvis",-71.05,884.95,59000,1,-1,"Pubic symphysis","pubis pelvic bone"],["Rectum","Pelvis",24,842,215000,1,-1,"Rectum","bowel large intestine"],["Cervix","Female pelvis",-8.75,873.05,57000,1,0,"Cervix","uterine neck uterus cervical"],["Vagina","Female pelvis",-8,892.7,96000,1,0,"Vagina","vaginal canal"],["Urethra","Female pelvis",-45.85,894.05,57000,1,0,"Urethra","urinary tract"],["Anal canal","Female pelvis",3.8,917.9,55000,1,0,"Anal canal","anus rectum"],["Anal canal","Male pelvis",-21.6,919.5,55000,1,1,"Anal canal","anus rectum"],["Corpus cavernosum","Male pelvis",-97.65,945.15,54000,1,1,"Corpus cavernosum","penis erectile tissue"],["Corpus spongiosum","Male pelvis",-68.25,908.05,53000,1,1,"Corpus spongiosum","penis erectile tissue"],["Glans penis","Male pelvis",-101.85,976.65,51000,1,1,"Glans penis","penile head"],["Red nucleus","Midbrain",24.8,23.2,14000,2,-1,"Midbrain · level of the superior colliculus","brainstem tegmentum"],["Superior colliculus","Midbrain",25,11.45,19000,2,-1,"Midbrain · level of the superior colliculus","brainstem tectum"],["Abducens nucleus","Pons",69.3,15.2,11000,2,-1,"Pons · level of the facial colliculus","brainstem cn vi"],["Facial nucleus","Pons",73,17.7,11000,2,-1,"Pons · level of the facial colliculus","brainstem cn vii"],["Medial lemniscus","Medulla oblongata",21.65,51.4,11000,2,-1,"Medulla oblongata · level of the olive","brainstem"],["Spinal nerve","Cervical spinal cord",42.125,47.125,14000,2,-1,"Spinal nerve","mixed nerve"],["Dorsal root","Cervical spinal cord",53.375,46.125,13000,2,-1,"Dorsal root","posterior sensory nerve"],["Ventral root","Cervical spinal cord",44.875,47.625,13000,2,-1,"Ventral root","anterior motor nerve"],["Dorsal horn","Cervical spinal cord",60,49.3,9000,2,-1,"Spinal cord · cervical enlargement","posterior grey gray matter sensory"],["Lateral horn","Thoracic spinal cord",22.85,71.45,8000,2,-1,"Spinal cord · thoracic","sympathetic grey gray matter"]],[["Erythrocyte","Blood · left ventricle",45.8167,478.1637,110,0,-1,"Blood","red blood cell RBC red cell"],["Neutrophil","Blood · left ventricle",45.745,477.8009,110,0,-1,"Leukocyte","granulocyte polymorphonuclear leukocyte leucocyte PMN WBC white blood cell"],["Eosinophil","Blood · left ventricle",45.7927,478.1553,110,0,-1,"Leukocyte","granulocyte leukocyte leucocyte WBC white blood cell"],["Basophil","Blood · left ventricle",45.3166,478.5277,110,0,-1,"Basophil","granulocyte leukocyte leucocyte WBC white blood cell"],["Monocyte","Blood · left ventricle",45.678,478.2968,110,0,-1,"Monocyte","leukocyte leucocyte WBC white blood cell"],["Circulating lymphocyte","Blood · left ventricle",45.7451,477.8732,110,0,-1,"Leukocyte","leukocyte leucocyte WBC white blood cell"],["Binucleate hepatocyte","Liver",-80.269,620.05,155,0,-1,"Hepatic parenchyma","binucleated liver cell"],["Platelet","Blood · left ventricle",45.9364,478.2746,95,0,-1,"Platelet","thrombocyte"],["Megakaryocyte","Bone marrow",142.8574,409.7767,240,0,-1,"Megakaryocyte","platelets"],["Early erythroid precursor","Bone marrow",143.1327,409.378,135,0,-1,"Early erythroid precursor","erythroblast erythropoiesis"],["Erythroid precursor","Bone marrow",143.1321,409.3711,135,0,-1,"Erythroid precursor","erythroblast erythropoiesis"],["Late erythroid precursor","Bone marrow",143.1415,409.3786,135,0,-1,"Late erythroid precursor","erythroblast erythropoiesis"],["Myeloid precursor","Bone marrow",143.141,409.3872,135,0,-1,"Myeloid precursor","granulopoiesis"],["Granulocyte · indented nucleus","Bone marrow",143.1327,409.3944,135,0,-1,"Granulocyte · indented nucleus","granulopoiesis"],["Granulocyte · band form","Bone marrow",143.141,409.3952,135,0,-1,"Granulocyte · band form","granulopoiesis band cell"],["Segmented granulocyte","Bone marrow",143.1321,409.4031,135,0,-1,"Segmented granulocyte","granulopoiesis"],["Sinusoidal endothelium","Bone marrow",143.0212,410.0589,145,0,-1,"Sinusoidal endothelium",""],["Osteocyte","Bone",142.7745,409.5101,185,0,-1,"Osteocyte","lacuna"],["Osteoclast","Bone",142.9162,410.3598,180,0,-1,"Osteoclast","bone resorption"],["Osteoblasts","Bone",142.713,410.3755,180,0,-1,"Osteoblasts","bone formation"],["Bone lining cells","Bone",143.1424,410.321,200,0,-1,"Bone lining cells","endosteal cells"],["Haversian canal","Bone",132.3024,1049.8929,410,0,-1,"Haversian canal","osteon central canal"],["Tingible body macrophage","Lymph node",155.3243,394.9794,150,0,-1,"Tingible body macrophage","germinal centre center"],["Sinus histiocyte","Lymph node",151.2278,399.6025,170,0,-1,"Sinus histiocyte","macrophage"],["Plasma cell","Lymph node",151.8892,399.3231,155,0,-1,"Plasma cell","plasmacyte medullary cord"],["Periarteriolar lymphoid sheath","Spleen",130.0909,627.99,415,0,-1,"Periarteriolar lymphoid sheath","PALS white pulp"],["Splenic cord","Spleen",130.4336,627.9282,180,0,-1,"Splenic cord","cords of Billroth red pulp"],["Splenic sinus","Spleen",130.5437,627.9888,180,0,-1,"Splenic sinus","sinusoid red pulp"],["Type I pneumocyte","Lung",-90.2512,429.9825,150,0,-1,"Type I pneumocyte","type 1 pneumocyte alveolar epithelial cell squamous"],["Type II pneumocyte","Lung",-90.2855,430.0237,150,0,-1,"Type II pneumocyte","type 2 pneumocyte alveolar epithelial cell surfactant"],["Alveolar capillary","Lung",-90.2677,429.9995,150,0,-1,"Alveolar capillary",""],["Alveolar macrophage","Lung",-90.3318,429.9474,160,0,-1,"Alveolar macrophage","dust cell"],["Club cell","Terminal bronchiole",-72.5235,503.7121,185,0,-1,"Club cell","Clara cell"],["Goblet cell","Trachea",8.5151,300.0329,155,0,-1,"Goblet cell","respiratory mucus"],["Cilia","Trachea",8.4966,299.9981,165,0,-1,"Cilia","respiratory epithelium"],["Probable Kupffer cell","Liver",-80.196,620.009,175,0,-1,"Probable Kupffer cell","macrophage"],["Hepatic sinusoid","Liver",-80.2146,619.9644,200,0,-1,"Hepatic sinusoid",""],["Portal venule","Liver",-79.2752,620.9755,435,0,-1,"Portal venule","portal triad vein"],["Hepatic arteriole","Liver",-79.4163,620.8051,405,0,-1,"Hepatic arteriole","portal triad artery"],["Central vein","Liver",-80.1009,619.5865,440,0,-1,"Central vein","lobule"],["Islet of Langerhans","Pancreas",75.2377,691.851,360,0,-1,"Islet of Langerhans","endocrine pancreas pancreatic islet"],["Pancreatic acinus","Pancreas",19.2827,701.2397,165,0,-1,"Pancreatic acinus","acinar cells exocrine pancreas"],["Cardiac mucous cell","Stomach",46.1765,577.6152,170,0,-1,"Cardiac mucous cell","cardia"],["Parietal cell","Stomach",113.51,612.0084,165,0,-1,"Parietal cell","oxyntic cell acid fundic gland"],["Chief cell","Stomach",113.734,611.6973,165,0,-1,"Chief cell","zymogenic peptic pepsinogen fundic gland"],["Mucous neck cell","Stomach",112.5876,612.7178,165,0,-1,"Mucous neck cell","fundic gland"],["Surface mucous cells","Stomach",112.7267,612.3335,185,0,-1,"Surface mucous cells","foveolar cells"],["Pyloric mucous cell","Stomach",48.2268,674.0332,185,0,-1,"Pyloric mucous cell","antrum"],["Gastric pit","Stomach",81.5962,570.1302,400,0,-1,"Gastric pit","foveola"],["Brunner glands","Duodenum",-49.7977,693.8989,420,0,-1,"Brunner glands","duodenal submucosa"],["Goblet cell","Small intestine",38.8201,807.569,155,0,-1,"Goblet cell","villus mucus"],["Enterocyte","Small intestine",38.8673,807.573,155,0,-1,"Villus epithelium","absorptive epithelial cell brush border"],["Lacteal","Small intestine",38.8657,807.6147,200,0,-1,"Lacteal","villus lymphatic"],["Intraepithelial lymphocyte","Small intestine",38.7917,807.593,130,0,-1,"Intraepithelial lymphocyte","IEL villus"],["Lymphocyte","Small intestine",38.8449,807.6372,135,0,-1,"Lymphocyte","lamina propria villus"],["Plasma cell","Small intestine",38.8059,807.6421,150,0,-1,"Plasma cell","plasmacyte villus"],["Paneth cell","Small intestine",39.4896,807.8882,155,0,-1,"Paneth cell","crypt base"],["Crypt of Lieberkühn","Small intestine",39.4031,807.915,400,0,-1,"Crypt of Lieberkühn","Lieberkuhn intestinal gland"],["Submucosal ganglion cell","Ascending colon",-114.2263,761.7592,170,0,-1,"Submucosal ganglion cell","Meissner plexus enteric nervous system"],["Myenteric (Auerbach) plexus","Caecum",-109.8383,810.4977,445,0,-1,"Myenteric (Auerbach) plexus","enteric nervous system"],["Juxtaglomerular cells","Kidney",-100.2754,752.1706,180,0,-1,"Juxtaglomerular cells","granular cells renin JG JGA"],["Macula densa","Kidney",-100.2463,752.1759,210,0,-1,"Macula densa","juxtaglomerular apparatus JGA"],["Extraglomerular mesangium","Kidney",-100.2582,752.1659,225,0,-1,"Extraglomerular mesangium","lacis mesangial cells JGA"],["Afferent arteriole","Kidney",-100.2808,752.1843,330,0,-1,"Afferent arteriole","glomerulus"],["Efferent arteriole","Kidney",-100.261,752.1483,330,0,-1,"Efferent arteriole","glomerulus"],["Mesangium","Kidney",-100.4441,752.1338,210,0,-1,"Mesangium","mesangial cells glomerulus"],["Bowman's capsule","Kidney",-100.4645,752.0791,340,0,-1,"Bowman's capsule","renal corpuscle glomerulus"],["Glomerular capillary","Kidney",-100.4289,752.0892,185,0,-1,"Glomerular capillary","glomerulus"],["Proximal tubule","Kidney",-100.5256,752.2153,285,0,-1,"Proximal tubule","proximal convoluted tubule PCT brush border"],["Distal tubule","Kidney",-100.5478,752.1642,285,0,-1,"Distal tubule","distal convoluted tubule DCT"],["Proximal straight tubule","Kidney",-94.1623,752.7331,250,0,-1,"Proximal straight tubule","pars recta"],["Thin descending limb","Kidney",-81.9489,751.4647,200,0,-1,"Thin descending limb","loop of Henle"],["Thin ascending limb","Kidney",-81.907,751.4929,200,0,-1,"Thin ascending limb","loop of Henle"],["Thick ascending limb","Kidney",-93.9989,752.7528,200,0,-1,"Thick ascending limb","loop of Henle TAL"],["Vasa recta","Kidney",-81.7217,751.4629,220,0,-1,"Vasa recta","medulla"],["Collecting duct","Kidney",-81.8141,751.5937,250,0,-1,"Collecting duct","medulla"],["Papillary duct","Kidney",-75.128,751.4757,385,0,-1,"Papillary duct","duct of Bellini"],["Umbrella cell","Ureter",-50.8886,805.0404,170,0,-1,"Umbrella cell","urothelium transitional epithelium"],["Membrana granulosa","Ovary",40.4442,845.1608,300,0,0,"Membrana granulosa","granulosa cells ovarian follicle"],["Cumulus oophorus","Ovary",40.3708,844.8744,405,0,0,"Cumulus oophorus","granulosa cells oocyte"],["Zona pellucida","Ovary",40.192,844.8659,235,0,0,"Zona pellucida","oocyte"],["Theca interna","Ovary",40.5008,845.1679,305,0,0,"Theca interna","thecal cells"],["Granulosa lutein cells","Ovary",46.1324,842.5441,210,0,0,"Granulosa lutein cells","corpus luteum"],["Endometrial gland","Uterus",4.1051,840.3022,410,0,0,"Endometrial gland","endometrium"],["Spiral arteriole","Uterus",3.9817,839.865,320,0,0,"Spiral arteriole","endometrium"],["Secretory cell","Fallopian tube",42.4285,836.2298,195,0,0,"Secretory cell","peg cell"],["Mammary acinus","Breast",-106.3294,432.2825,250,1,0,"Acinus","mammary gland"],["Sertoli cell","Testis",11.44,958.0623,170,0,1,"Sertoli cell","sustentacular cell seminiferous tubule"],["Leydig cell","Testis",11.4155,957.9864,185,0,1,"Leydig cell","interstitial cell testosterone"],["Peritubular myoid layer","Testis",11.4441,957.8431,225,0,1,"Peritubular myoid layer","myoid cells seminiferous tubule"],["Spermatogonium","Testis",11.5931,957.8932,170,0,1,"Spermatogonium","spermatogonia spermatogenesis"],["Primary spermatocyte","Testis",11.4505,958.0178,170,0,1,"Primary spermatocyte","spermatogenesis meiosis"],["Round spermatid","Testis",11.484,957.9983,145,0,1,"Round spermatid","spermiogenesis"],["Elongating spermatid","Testis",11.5013,958.0351,145,0,1,"Elongating spermatid","spermiogenesis"],["Principal cell","Epididymis",12.1082,938.5688,190,0,1,"Principal cell",""],["Basal cell","Epididymis",11.8942,938.7594,175,0,1,"Basal cell",""],["Stereocilia","Epididymis",11.9137,938.5325,235,0,1,"Stereocilia",""],["Spermatozoa in the lumen","Epididymis",15.9585,974.8776,185,0,1,"Spermatozoa in the lumen","sperm spermatozoon"],["Corpus amylaceum","Prostate",6.8027,904.5393,300,0,1,"Corpus amylaceum","corpora amylacea"],["Chief cells","Parathyroid gland",-13.0608,262.5237,180,0,-1,"Chief cells","principal cells parathormone PTH"],["Oxyphil cells","Parathyroid gland",-12.9223,262.395,180,0,-1,"Oxyphil cells",""],["Colloid","Thyroid",-21.9899,269.9614,300,0,-1,"Colloid","thyroid follicle"],["Acidophil","Anterior pituitary",-15.6413,111.6289,170,1,-1,"Acidophil","adenohypophysis"],["Basophil","Anterior pituitary",-15.5799,111.6323,170,1,-1,"Basophil","adenohypophysis"],["Chromophobe","Anterior pituitary",-15.6437,111.6934,170,1,-1,"Chromophobe","adenohypophysis"],["Pinealocytes","Pineal gland",24.052,76.4326,200,1,-1,"Pinealocytes",""],["Myoepithelial cell","Parotid gland",47.7938,178.1254,170,0,-1,"Myoepithelial cell","salivary gland"],["Striated duct","Parotid gland",48.0687,178.1805,210,0,-1,"Striated duct","salivary gland"],["Mucous acinus","Submandibular gland",31.0416,213.096,200,0,-1,"Mucous acinus","salivary gland"],["Eccrine sweat gland","Skin",95.7417,1750.5041,280,0,-1,"Eccrine sweat gland","secretory coil"],["Apocrine secretory cells","Skin",172.5859,398.5256,225,0,-1,"Apocrine secretory cells","axilla sweat gland"],["Odontoblast layer","Upper central incisor",-88.2745,159.9083,220,1,-1,"Odontoblast layer","dental pulp tooth"],["Epithelial rest of Malassez","Periodontium",-86.6277,159.0765,220,1,-1,"Epithelial rest of Malassez","periodontal ligament"],["Taste pore","Tongue",-40.2916,168.4379,185,1,-1,"Taste pore","gustatory taste bud"],["Von Ebner's gland","Tongue",-41.8639,170.4487,340,1,-1,"Von Ebner's gland","serous gland"],["Purkinje cell","Cerebellum",44.2783,123.8062,210,0,-1,"Purkinje cell","Purkinje neuron"],["Betz cell","Cerebrum",13.6973,15.2958,260,0,-1,"Betz cell","pyramidal neuron motor cortex"],["Pigmented neuron","Substantia nigra",5.0462,103.012,220,0,-1,"Pigmented neuron","neuromelanin"],["Motor neuron","Spinal cord",60.4148,51.9463,325,2,-1,"Motor neuron","ventral horn motoneuron"],["Ganglion cell","Dorsal root ganglion",69.0274,45.7752,240,2,-1,"Ganglion cell","pseudounipolar sensory neuron"],["Satellite cell","Dorsal root ganglion",68.9334,45.6789,170,2,-1,"Satellite cell","glial cell"],["Myelinated axons","Sciatic nerve",65.9694,1090.0866,200,0,-1,"Myelinated axons","myelin peripheral nerve"],["Receptor neurons","Olfactory epithelium",-53.1678,129.0676,170,1,-1,"Olfactory epithelium · receptor neurons","olfactory sensory neuron"],["Supporting cells","Olfactory epithelium",-53.1584,129.0928,170,1,-1,"Olfactory epithelium · supporting cells","sustentacular cells"],["Basal cells","Olfactory epithelium",-53.0989,129.0153,170,1,-1,"Olfactory epithelium · basal cells",""],["Inner hair cell","Cochlea",41.6495,152.8948,170,0,-1,"Inner hair cell","organ of Corti"],["Outer hair cell","Cochlea",41.6246,152.9647,170,0,-1,"Outer hair cell","organ of Corti"],["Deiters cell","Cochlea",41.5995,152.972,185,0,-1,"Deiters cell","outer phalangeal organ of Corti"],["Stereocilia","Cochlea",41.6479,152.9878,185,0,-1,"Stereocilia","organ of Corti hair cell"],["Spiral ganglion cell","Cochlea",43.3832,151.4699,250,0,-1,"Spiral ganglion cell","auditory neuron"],["Retinal pigment epithelium","Retina",-73.227,107.0126,225,1,-1,"Retinal pigment epithelium","RPE"],["Photoreceptor segments","Retina",-72.9673,107.0377,220,1,-1,"Photoreceptor segments","rods cones"],["Ganglion cell layer","Retina",-72.9969,107.2167,225,1,-1,"Ganglion cell layer",""],["Corneal endothelium","Eye",-85.7392,118.2136,245,1,-1,"Corneal endothelium",""],["Trabecular meshwork","Eye",-82.2088,111.2295,450,1,-1,"Trabecular meshwork","aqueous drainage"],["Schlemm's canal","Eye",-82.2768,111.12,440,1,-1,"Schlemm's canal","aqueous drainage"],["Ciliary epithelium (pigmented)","Eye",-79.7939,111.4634,300,1,-1,"Ciliary epithelium (pigmented)","ciliary process"],["Ciliary epithelium (non-pigmented)","Eye",-81.3425,111.5188,300,1,-1,"Ciliary epithelium (non-pigmented)","ciliary process"],["Lens epithelium","Eye",-81.0432,113.4534,290,1,-1,"Lens epithelium",""],["Gland of Zeis","Eye",-86.3555,112.3939,310,1,-1,"Gland of Zeis","eyelash sebaceous gland"],["Marrow sinusoid","Bone marrow",142.8726,410.5413,225,0,-1,"Marrow sinusoid",""],["Germinal centre","Lymph node",155.3094,394.9958,450,0,-1,"Germinal centre","germinal center lymphoid follicle"],["Cardiac Purkinje fibres","Heart",69.0112,485.8757,285,0,-1,"Purkinje fibres","Purkinje fibers conduction"],["Spongiosa","Heart",-11.5713,451.2466,400,0,-1,"Spongiosa","heart valve"],["Islet capillary","Pancreas",-27.5549,709.6357,210,0,-1,"Islet capillary","endocrine pancreas"],["Intralobular duct","Pancreas",19.1546,701.2069,180,0,-1,"Intralobular duct",""],["Corpus arenaceum (brain sand)","Pineal gland",24.6385,76.2039,350,1,-1,"Corpus arenaceum (brain sand)","corpora arenacea"],["Hair matrix","Skin",-5.2705,1.767,285,0,-1,"Hair matrix","follicle hair bulb"],["Dermal papilla","Skin",-5.1713,1.8177,295,0,-1,"Dermal papilla","follicle hair bulb"],["Arrector pili muscle","Skin",-5.7305,0.9152,440,0,-1,"Arrector pili muscle","piloerector"],["CA1 · pyramidal neuron","Hippocampus",30.7915,104.3609,230,0,-1,"CA1 · pyramidal neuron","hippocampus"],["Descemet's membrane","Eye",-85.7569,118.1093,245,1,-1,"Descemet's membrane","cornea"]]];
+// ---------- slide search ----------
+// Two sets of additional destinations. Each row holds the name, region, x and y in mm,
+// field width in µm, plane, sex (-1 for either), expected organ or part, and other names.
+// tools/landmarks.js checks these against the same engine used by the slide.
+const [organs,details]=landmarks;
+const search=$('search'),results=$('results'),panel=$('side');
+let index,matches=[],active=-1;
+
+function fold(s){
+  return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/(?:œ|oe)(?=sophag|liac|dema)/g,'e').replace(/(?:æ|ae)(?=m|c|t)/g,'e')
+    .replace(/fibres?/g,'fiber').replace(/centre/g,'center').replace(/tumour/g,'tumor').replace(/grey/g,'gray').replace(/'s\b|’s\b/g,'')
+    .replace(/[^a-z0-9]+/g,' ').trim()
+}
+// The short tour captions often assume the reader knows the parent organ.
+const keywords={
+  'Whole mount':'whole body overview',
+  'Follicular epithelium':'thyroid follicle thyrocytes follicular cells',
+  'Purkinje cells':'cerebellum neuron brain',
+  'Cerebral cortex':'brain grey matter CNS', 'Cortical layers':'cerebral cortex brain',
+  'Organ of Corti':'ear cochlea hearing',
+  'Respiratory epithelium':'trachea cilia pseudostratified columnar',
+  'Alveolar septum':'lung alveoli gas exchange', 'Bronchial tree':'lungs airway',
+  'Myocardium':'heart muscle cardiomyocytes cardiac muscle',
+  'Muscular artery':'blood vessel tunica media', 'Femoral artery and vein':'blood vessels',
+  'Glomerulus':'kidney nephron renal corpuscle glomeruli',
+  'Kidney':'renal cortex renal pelvis renal medulla',
+  'Urinary pole':'kidney nephron glomerulus', 'Juxtaglomerular apparatus':'kidney nephron JGA',
+  'Loop of Henle':'kidney nephron renal medulla', 'Renal papilla':'kidney collecting ducts',
+  'Hepatocytes':'liver cells hepatic', 'Villus at high power':'small intestine enterocytes',
+  'Paneth cells':'small intestine crypts', 'Colon':'large intestine bowel',
+  'Oocyte':'ovary egg', 'Spermatogenesis':'testis testes', 'Spermiogenesis':'testis sperm',
+  'Retina':'eye rods cones', 'Lens':'eye', 'Cornea':'eye', 'Ciliary body':'eye',
+  'Optic disc':'eye retina blind spot', 'Eyelash':'eyelid hair follicle',
+  'Ventral horn':'spinal cord anterior horn grey matter', 'Spinal cord':'CNS',
+  "Hassall's corpuscle":'thymus', 'Hair bulb':'skin hair follicle',
+  'Gastroesophageal junction':'esophagus stomach GEJ'
+};
+function catalogue(){
+  const entries=[];
+  function add(t,s,pl,sx,aliases,stop,kind,row){
+    const section=['Coronal','Sagittal','Transverse'][pl]+(sx===-1?'':' · '+(sx?'Male':'Female'));
+    const name=fold(t),other=fold(aliases);
+    entries.push({t,s,section,pl,sx,stop,row,kind,name,other,words:fold([t,s,aliases,section,kind].join(' ')).split(' ')})
+  }
+  STOPS.forEach((st,i)=>add(st.t,st.s,st.pl|0,st.sex??-1,(st.find||'')+' '+(keywords[st.t]||''),i,'Tour '+(i+1)));
+  for(const set of [organs,details])for(const row of set){
+    const [t,s,x,y,w,pl,sx,part,aliases]=row;
+    add(t,s,pl,sx,part+' '+aliases,null,set===organs?'Anatomy':'Histology',row)
+  }
+  return entries
+}
+function findEntries(value){
+  if(!index)index=catalogue();
+  if(/^#?\d+$/.test(value))return index.filter(e=>e.stop!==null&&e.stop+1===Number(value.replace('#','')));
+  const q=fold(value);
+  if(!q)return [];
+  const terms=q.split(' ').map(w=>w.length>3?w.replace(/s$/,''):w),hits=[];
+  const has=(s,t)=>(' '+s).includes(' '+t);
+  for(const entry of index){
+    const {name,other,words,pl,sx,stop}=entry;
+    // Match whole words and prefixes, so "male" cannot match "female".
+    if(!terms.every(t=>words.some(w=>w.startsWith(t))))continue;
+    const whole=s=>(' '+s+' ').includes(' '+q+' ');
+    let score=name===q?100:whole(name)?85:whole(other)?70:name.startsWith(q)?65:
+      has(name,q)?60:terms.every(t=>has(name,t))?55:has(other,q)?45:0;
+    for(const term of terms)score+=has(name,term)?5:has(other,term)?3:0;
+    if(pl===plane)score+=2;
+    if(sx===-1||sx===sex)score++;
+    if(stop!==null)score+=0.5;
+    hits.push({entry,score})
+  }
+  return hits.sort((a,b)=>b.score-a.score).map(hit=>hit.entry)
+}
+function selectMatch(i){
+  if(active>=0)results.children[active].setAttribute('aria-selected','false');
+  active=i;
+  const el=results.children[i];
+  if(!el){search.removeAttribute('aria-activedescendant');return}
+  el.setAttribute('aria-selected','true');
+  search.setAttribute('aria-activedescendant',el.id);
+  el.scrollIntoView({block:'nearest'})
+}
+function listMatches(){
+  const query=search.value.trim();
+  matches=query?findEntries(query):[];
+  active=-1;results.replaceChildren();results.hidden=!query;
+  panel.classList.toggle('searching',!!query);
+  search.setAttribute('aria-expanded',String(!!query));
+  $('listTitle').textContent=query?matches.length+' result'+(matches.length===1?'':'s'):'Tour';
+  if(query&&!matches.length){
+    const tip=document.createElement('div');tip.className='empty';
+    tip.textContent='No matches. Try an organ, tissue or cell, such as kidney, aorta or goblet cell.';
+    results.appendChild(tip)
+  }
+  matches.forEach(({t,s,section,kind},i)=>{
+    const el=document.createElement('div');el.id='hit'+i;el.setAttribute('role','option');
+    el.setAttribute('aria-selected','false');
+    const name=document.createElement('strong'),region=document.createElement('small'),note=document.createElement('small');
+    name.textContent=t;region.className='region';
+    region.textContent=section+' · '+kind;
+    note.textContent=s;el.append(name,region,note);results.appendChild(el);
+    el.addEventListener('click',()=>visit(i))
+  });
+  results.scrollTop=0;selectMatch(matches.length?0:-1)
+}
+function clearSearch(){search.value='';listMatches()}
+function shortFlight(){if(flight)flight.ms=Math.min(flight.ms,1200)}
+// A fine ring makes even a single cell easy to find when annotations are off.
+// Wait for its field to arrive, then leave the centre unobstructed.
+let focusPending=false,focusTimer=0;
+function resetFocus(){
+  if(search.placeholder==='Search the slide')return;
+  focusPending=false;clearTimeout(focusTimer);$('target').hidden=true;
+  search.placeholder='Search the slide'
+}
+function markFocus(){
+  focusPending=false;$('target').hidden=false;
+  focusTimer=setTimeout(()=>{$('target').hidden=true},2200)
+}
+function visit(i){
+  const hit=matches[i];if(!hit)return;
+  stopFlight();hover=null;search.blur();clearSearch();
+  if(small())document.body.classList.add('bare');
+  if(hit.stop!==null){go(hit.stop,null,false,true);return}
+  // A free-standing landmark does not become a new stop in the numbered tour.
+  if(cur>=0)STOPS[cur].el.setAttribute('aria-current','false');
+  cur=-1;nextUp=null;$('count').textContent='–';
+  const [,,x,y,w,pl,sx]=hit.row;
+  setMode(sx===-1?sex:sx,pl);
+  search.placeholder=hit.t;
+  flyTo(x*1000,y*1000,stopScale({w}),()=>{where(true);focusPending=true});shortFlight()
+}
+search.addEventListener('focus',()=>setPlay(false));
+search.addEventListener('input',listMatches);
+search.addEventListener('keydown',e=>{
+  if(e.isComposing)return;
+  if(e.key==='Escape'){e.preventDefault();clearSearch();search.blur()}
+  else if(matches.length){
+    if(e.key==='Enter'){e.preventDefault();visit(active)}
+    else if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault();selectMatch((active+(e.key==='ArrowDown'?1:-1)+matches.length)%matches.length)}
+  }
+});
+$('clearSearch').addEventListener('click',()=>{clearSearch();search.focus()});
+// Keep results within reach when the on-screen keyboard shrinks the visual viewport.
+if(window.visualViewport){
+  const available=()=>{
+    panel.style.setProperty('--available',Math.max(0,visualViewport.height-18)+'px');
+    panel.classList.toggle('compact',visualViewport.height<500)
+  };
+  visualViewport.addEventListener('resize',available);available()
+}
+
+// ---------- on-slide labels ----------
+const annotations=$('annotations');
+let labelsOn=false,labelView='',labelTimer=0,labelGeneration=0;
+function toggleLabels(){
+  labelsOn=!labelsOn;
+  for(const id of ['labelToggle','quickLabels'])$(id).setAttribute('aria-pressed',String(labelsOn));
+  if(small()&&!bare())togglePanel();
+  updateAnnotations()
+}
+for(const id of ['labelToggle','quickLabels'])$(id).addEventListener('click',toggleLabels);
+function updateAnnotations(){
+  if(focusPending&&!missing)markFocus();
+  if(!labelsOn&&!labelView)return;
+  // Wait for a stationary field and its tiles. A new field invalidates both queued work
+  // and a worker reply already in transit, even on a round trip to the same position.
+  const ready=labelsOn&&!flight&&!pts.size&&!missing&&(!small()||bare())&&
+    !(lvOn&&atStop&&STOPS[cur].nodes);
+  const key=ready?[view.x,view.y,view.s,dpr,W,H,plane,sex,bare(),lvOn,titleEl.classList.contains('on')].join('/'):'';
+  if(key===labelView)return;
+  labelView=key;
+  const generation=++labelGeneration;
+  clearTimeout(labelTimer);annotations.setAttribute('hidden','');annotations.replaceChildren();
+  if(ready)labelTimer=setTimeout(()=>sampleField(generation),160)
+}
+new MutationObserver(updateAnnotations).observe(titleEl,{attributes:true,attributeFilter:['class']});
+
+// Probe inside the glass, including tiny features which a regular grid can miss.
+// Landmark and tour coordinates are hints only. Every name comes from identify()
+// at the displayed tile resolution, including when panned well away from the tour.
+async function sampleField(generation){
+  const s=view.s,px=P0/2**levelFor(s/dpr,0),points=[],samples=[];
+  const left=Math.max(8,W/2+(SL.x0*1000-view.x)/s),right=Math.min(W-8,W/2+(SL.x1*1000-view.x)/s);
+  const top=Math.max(8,H/2+((SL.y0+250*labelScale())*1000-view.y)/s),bottom=Math.min(H-8,H/2+(SL.y1*1000-view.y)/s);
+  if(left>=right||top>=bottom)return;
+  function add(x,y,priority=0){
+    const u=W/2+(x-view.x)/s,v=H/2+(y-view.y)/s;
+    if(u<left||u>right||v<top||v>bottom)return;
+    points.push({x:u,y:v,priority});samples.push(x,y)
+  }
+  add(view.x,view.y,view.fit?0:3);
+  for(const [, ,x,y,w,pl,sx] of s>35?organs:details){
+    if(pl===plane&&(sx===-1||sx===sex)&&w>=s*8)add(x*1000,y*1000,2)
+  }
+  if(s<=100)for(const st of STOPS){
+    if(!st.home&&(st.pl|0)===plane&&(st.sex===undefined||st.sex===sex)&&st.w>s*15)
+      add((st.fx??st.x)*1000,(st.fy??st.y)*1000,1)
+  }
+  const cols=small()?13:21,rows=small()?17:16;
+  for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){
+    const x=left+(j+(i%2?0.7:0.3))*(right-left)/cols,y=top+(i+0.5)*(bottom-top)/rows;
+    add(view.x+(x-W/2)*s,view.y+(y-H/2)*s)
+  }
+  if(!samples.length)return;
+  // No workers available? Yield between small batches on the main thread.
+  const tissues=[],step=workers.some(w=>!w.dead)?samples.length:64;
+  for(let i=0;i<samples.length;i+=step){
+    if(i)await new Promise(resolve=>setTimeout(resolve,0));
+    if(generation!==labelGeneration)return;
+    const reply=await ask({samples:step===samples.length?samples:samples.slice(i,i+step),px,sex,plane});
+    if(generation!==labelGeneration)return;
+    tissues.push(...reply.samples)
+  }
+  drawAnnotations(points,tissues,s)
+}
+
+// Some named regions span millimetres and are already clear in the organ view.
+const largeRegion=/^(?:Renal (?:cortex|medulla|pelvis|papilla)|Minor calyx|Vitreous body|(?:Anterior|Posterior) chamber|Myocardium|White matter|Grey matter|Corpus callosum|Cerebellar cortex|Adrenal (?:cortex|medulla))\b/;
+const principal=/^(Cerebrum|Cerebellum|Brain|Heart|Liver|Kidney|Spleen|Stomach|(?:Left |Right )?lung|Uterus|Femur|Tibia|Humerus|Urinary bladder|Spinal cord|Eye|Pancreas|Pons|Medulla oblongata|Midbrain)$/i;
+const generic=/^(?:Glass|Background|Lumen|Blood|Stroma|Fat|Adipose tissue|Loose connective tissue|Connective tissue|Skeletal muscle|Body wall|Skin|Subcutis|Fascia|White matter|Grey matter)$/i;
+function candidates(points,tissues,s){
+  const groups=new Map(),overview=s>100,close=s<=3;
+  const focus=points[0]?.priority===3?tissues[0][0].split(' · ')[0]:'';
+  for(let i=0;i<points.length;i++){
+    const [organ,part]=tissues[i],p=points[i];
+    if(!organ||organ==='Glass')continue;
+    const root=organ.split(' · ')[0];
+    // Between whole organs and cells, prefer named regions and layers. Do not call
+    // out individual cells when their profiles are only a pixel or two across.
+    const region=part&&!generic.test(part)&&!/(cell|cyte|blast|nucle(us|i)|capillary|leukocyte|macrophage|neuron)\b/i.test(part);
+    const local=root===focus;
+    const usePart=part&&(close||region&&(s<15||plane===2&&s<100)||local&&s<320&&largeRegion.test(part));
+    let name=usePart?part:overview?root:organ;
+    if(name.startsWith('Eye · '))name=name[6].toUpperCase()+name.slice(7);
+    if(!name||name==='Glass'||name==='Lumen'||overview&&!usePart&&generic.test(name))continue;
+    let group=groups.get(name);
+    if(!group){
+      group={name,pts:[],x:0,y:0,best:0,local};groups.set(name,group)}
+    group.pts.push(p);group.x+=p.x;group.y+=p.y;
+    group.best=Math.max(group.best,p.priority)
+  }
+  const rank=[];
+  for(const group of groups.values()){
+    const {name,pts,best}=group,n=pts.length;
+    if(overview&&!best&&n<2)continue;
+    // Choose a real point near the middle of the matches. The mean itself can
+    // lie in empty space, e.g. between two kidneys or in the lumen of a duct.
+    const cx=group.x/n,cy=group.y/n;
+    for(const p of pts)p.cost=p.priority===3?-Infinity:Math.hypot(p.x-cx,p.y-cy)-p.priority*80;
+    pts.sort((a,b)=>a.cost-b.cost);
+    const major=overview&&principal.test(name);
+    group.score=(best===3?30:best*2)+Math.log2(n+1)+(major?9:0)
+      +(overview&&/^(Cerebrum|Heart|Liver)$/.test(name)?5:0)+(group.local&&s>15?6:0)
+      +(close&&/cell|cyte|blast|neuron|nucle/i.test(name)?3:0)-(generic.test(name)?6:0);
+    rank.push(group)
+  }
+  return rank.sort((a,b)=>b.score-a.score)
+}
+
+function drawAnnotations(points,tissues,s){
+  const boxes=[],pins=[],names=[];
+  const mid=W/2+((SL.x0+SL.x1)*500-view.x)/s,slideTop=H/2+(SL.y0*1000-view.y)/s;
+  const k=labelScale()*1000/s;
+  boxes.push({left:mid-300*k,right:mid+300*k,top:slideTop+20*k,bottom:slideTop+245*k});
+  for(const el of document.querySelectorAll('#side,#hide,#quickLabels,#hud,#mini,#where,#title.on,#lv button:not([hidden])')){
+    const r=el.getBoundingClientRect();
+    if(!r.width||!r.height)continue;
+    // The pointer readout can grow and wrap after a new tissue name arrives.
+    if(el.id==='where')boxes.push({left:0,right:W,top:Math.min(r.top,H-(small()?92:96)),bottom:H});
+    else boxes.push(r)
+  }
+  const free=(l,t,r,b)=>l>6&&r<W-6&&t>6&&b<H-6&&
+    !boxes.some(o=>o.left<r+6&&o.right>l-6&&o.top<b+6&&o.bottom>t-6);
+  const limit=small()?3:s<=3?4:6;
+  let balance=0;
+  const svg=(tag,attrs)=>{
+    const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const k in attrs)el.setAttribute(k,attrs[k]);
+    annotations.appendChild(el);return el
+  };
+  function place(name,width,{x,y}){
+    if(!free(x-5,y-5,x+5,y+5)||pins.some(p=>Math.hypot(p.x-x,p.y-y)<(small()?42:55)))return false;
+    // Project outwards. Reserve the entire leader as well as its caption,
+    // so another callout cannot cross it or hide its point of origin.
+    const axis=view.fit?mid:W/2+(bare()?0:145);
+    const dir=view.fit&&balance&&Math.abs(x-axis)<15?-Math.sign(balance):x<axis?-1:1,up=y<H/2?-1:1;
+    for(const side of [dir,-dir])for(const slope of [up,-up,0]){
+      // On the whole mount, align captions just outside the glass when there is room.
+      let end=x+side*(small()?38:58);
+      if(view.fit&&!small()&&plane!==2){
+        const edge=mid+side*((SL.x1-SL.x0)*500/s+12);
+        if((edge-end)*side>0&&Math.abs(edge-x)<180&&edge>width+10&&edge<W-width-10)end=edge
+      }
+      const cy=Math.round(y+slope*(small()?31:42));
+      const left=Math.round(end-(side<0?width:0)),top=cy-13;
+      const box={left:Math.min(x-5,left),right:Math.max(x+5,left+width),top:Math.min(y-5,top),bottom:Math.max(y+5,top+26)};
+      if(!free(box.left,box.top,box.right,box.bottom))continue;
+      if(left<W/2+28&&left+width>W/2-28&&Math.abs(cy-H/2)<39)continue;
+      const d='M'+x+' '+y+' L'+(end-side*13)+' '+cy+' H'+end;
+      svg('path',{d,class:'halo'});svg('path',{d});
+      svg('circle',{cx:x,cy:y,r:s<=3?2.6:3.5});
+      svg('rect',{x:left,y:top,width,height:26,rx:7});
+      svg('text',{x:left+10,y:cy+4.5}).textContent=name;
+      boxes.push(box);pins.push({x,y});names.push(name);balance+=side;return true
+    }
+    return false
+  }
+  ctx.save();ctx.font='500 13px '+getComputedStyle(document.body).fontFamily;
+  for(const {name,pts} of candidates(points,tissues,s)){
+    // One lung is enough to orient a reader looking at the whole mount.
+    if(s>500&&/ lung$/.test(name)&&names.some(n=>/ lung$/.test(n)))continue;
+    // For paired structures, favour a pin on the less crowded side.
+    if(view.fit&&balance)pts.sort((a,b)=>Math.sign(balance)*(Math.sign(a.x-mid)-Math.sign(b.x-mid)));
+    const width=Math.ceil(ctx.measureText(name).width)+20;
+    for(const p of pts)if(place(name,width,p))break;
+    if(names.length===limit)break
+  }
+  ctx.restore();
+  annotations.setAttribute('aria-label',names.join(', '));annotations.toggleAttribute('hidden',!names.length)
+}
+
 
 // ---------- start ----------
 addEventListener('resize',()=>{resize();buildMini()});resize();total();

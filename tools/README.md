@@ -1,6 +1,6 @@
 # Tools
 
-Most of the tools run in plain Node (tested with Node 22). The picture sheets (`sheet.js`, `ba.js`) need Python 3 with Pillow, and the browser tools (`noworker.js`, `labels.js`, `viewer.js`, `shot.js`) need the `playwright` package and Chrome or Chromium (`CHROME=path` picks one).
+Most of the tools run in plain Node (tested with Node 22). The picture sheets (`sheet.js`, `ba.js`) need Python 3 with Pillow, and the browser tools (`noworker.js`, `atlas.js`, `labels.js`, `viewer.js`, `shot.js`) need the `playwright` package and Chrome or Chromium (`CHROME=path` picks one).
 
 Run `node build.js` first: the tools read `build/engine.js`. Everything they write goes to `out/` or `build/`, both ignored by git.
 
@@ -76,6 +76,8 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `diff.js [plane sex [step_mm]]` | Working build against the reference on a grid at 2, 33 and 260 µm per pixel, listed by organ. Shows exactly which organs a change touched, and separates a change of organ, of part name, and of colour only. |
 | `same.js plane sex x0 y0 x1 y1 [px[,px] [tiles]]` | Is a box exactly as it was? Every pixel of it in both builds at the pixel sizes given (default 100 µm), counted by level, then random tiles at 1, 4 and 16 µm per pixel. Ends `same` or `differs`. For a change that must leave a part of the body, or another plane, untouched. |
 | `noworker.js [throw\|dead]` | Opens the built page in a headless browser with web workers failing. The page must fall back to the main thread and fill the view. |
+| `landmarks.js` | Checks the coordinates and tissue names of the extra search results across all relevant sections and anatomies. |
+| `atlas.js` | Exercises search and slide labels with controlled worker replies. Checks keyboard and phone navigation, magnification, labelled points, overlap, stale answers and inactivity when switched off. |
 | `labels.js` | Delays label replies in the built viewer. Checks that a stationary view accepts its answer and that changing the tour stop or anatomy discards an obsolete reply. |
 | `viewer.js` | Checks Fit, objective and keyboard behaviour, small screens and high-density tile coverage. Delays distinctly coloured tiles to check switches in both directions, the overview, shared fields, background loading and the worker limit on a low-memory device. |
 

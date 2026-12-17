@@ -32,5 +32,12 @@ const filled=pg=>pg.waitForFunction(()=>histo.tiles()>0&&!histo.flying()&&histo.
   await pg.evaluate(()=>document.querySelectorAll('#stops button')[4].click());await filled(pg);
   const m1=await pg.evaluate(()=>histo.pending());
   console.log('after a tour stop | place',await pg.textContent('#crumb'),'| missing',m1);
+  await pg.locator('#labelToggle').click();
+  await pg.waitForFunction(()=>document.querySelector('#annotations text'),null,{timeout:20000});
+  console.log('on-slide labels without workers',await pg.locator('#annotations text').allTextContents());
+  await pg.locator('#search').fill('type 2 pneumocyte');
+  await pg.keyboard.press('Enter');await filled(pg);
+  await pg.locator('#annotations text').filter({hasText:'Type II pneumocyte'}).waitFor({timeout:20000});
+  console.log('after a cell search',await pg.locator('#annotations text').allTextContents());
   if(errs.length)console.log('PAGE ERRORS',errs.slice(0,4));await b.close();
   console.log('noworker: missing',m0+m1,'errors',errs.length);if(m0+m1||errs.length)process.exit(1)})();
