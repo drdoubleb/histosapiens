@@ -67,6 +67,15 @@ const keywords={
   'Optic disc':'eye retina blind spot', 'Eyelash':'eyelid hair follicle',
   'Ventral horn':'spinal cord anterior horn grey matter', 'Spinal cord':'CNS',
   "Hassall's corpuscle":'thymus', 'Hair bulb':'skin hair follicle',
+  'Skin':'integument epidermis dermis keratinocyte thin skin',
+  'Scalp':'pilosebaceous unit terminal hair follicle',
+  'Sebaceous gland':'skin sebocyte holocrine secretion',
+  'Granular layer':'skin thick epidermis stratum granulosum lucidum',
+  'Eccrine gland in thin skin':'sweat duct merocrine acrosyringium',
+  'Apocrine duct':'skin sweat gland axilla axillary',
+  'Meissner corpuscle':'skin tactile mechanoreceptor light touch sensory receptor',
+  'Pacinian corpuscle':'skin lamellated corpuscle mechanoreceptor vibration pressure sensory receptor',
+  'Cutaneous nerve':'skin subcutaneous fat subcutis hypodermis',
   'Gastroesophageal junction':'esophagus stomach GEJ'
 };
 function catalogue(){

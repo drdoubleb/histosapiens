@@ -13,20 +13,20 @@ const sites=[ // plane, name, start (mm), inward direction, length (um), thick s
   [0,'heel',94.883,1753.12,0,-1,850,true],
   [1,'eyelid',-85.95,110.6,1,0,130]
 ];
-function layers(pl,name,x,y,dx,dy,length,thick){
+function layers([pl,name,x,y,dx,dy,length,thick],px=0.5){
   E.setPlane(pl);
   const labels=[],order=['Stratum corneum','Stratum granulosum','Stratum spinosum','Stratum basale','Papillary dermis'];
   if(thick)order.splice(1,0,'Stratum lucidum');
   let keratin=0,total=0;
   for(let d=0;d<length;d+=0.5){
-    const part=layer(x*1000+d*dx,y*1000+d*dy,0.5);
+    const part=layer(x*1000+d*dx,y*1000+d*dy,px);
     if(!labels.length&&part!=='Stratum corneum')continue;
     if(part!==labels.at(-1))labels.push(part);
     if(part==='Papillary dermis')break;
     if(part==='Stratum corneum')keratin+=0.5;
     total+=0.5
   }
-  assert.deepEqual(labels,order,name);
+  assert.deepEqual(labels,order,name+' at '+px+' um per pixel');
   return {keratin,total}
 }
 
@@ -70,9 +70,34 @@ function melanocyte(){
   for(const p of [above,below])assert.equal(p.part,'Stratum basale');
   assert.ok(fitHEY(above.rgb).Y>fitHEY(below.rgb).Y+0.25,'supranuclear cap towards the surface')
 }
+// Trace the granular layer along the heel. Count isolated dark profiles
+// at most 1 um across, much shorter than the flattened nuclear profiles.
+// The granules should blur into one band with the same mean colour.
+function keratohyalin(){
+  E.setPlane(0);
+  function strip(px){
+    const sum=[0,0,0];let n=0,tiny=0;
+    for(let y=1752722;y<=1752724;y+=0.5){
+      let run=0;
+      for(let x=94823;x<94943;x+=0.125){
+        const {organ,part,rgb}=E.identify(x,y,px);
+        assert.equal(organ,'Skin');assert.equal(part,'Stratum granulosum');
+        if(rgb[0]<105)run++;
+        else{if(run&&run<=8)tiny++;run=0}
+        for(let i=0;i<3;i++)sum[i]+=rgb[i];
+        n++
+      }
+    }
+    return {tiny,mean:sum.map(v=>v/n)}
+  }
+  const fine=strip(0.125),coarse=strip(3);
+  assert.ok(fine.tiny>80&&coarse.tiny===0,'resolved keratohyalin granules');
+  for(let i=0;i<3;i++)assert.ok(Math.abs(fine.mean[i]-coarse.mean[i])<4,'granular layer tone')
+}
 for(const sex of [0,1]){
   E.setSex(sex);
-  const m=Object.fromEntries(sites.map(site=>[site[1],layers(...site)]));
+  for(const site of sites)for(const px of [0.125,1,4,16])layers(site,px);
+  const m=Object.fromEntries(sites.map(site=>[site[1],layers(site)]));
   assert.ok(m.eyelid.total<m.thigh.total&&m.scalp.total<m.trunk.total);
   assert.ok(m.eyelid.keratin<m.thigh.keratin&&m.thigh.keratin<35);
   assert.ok(m.palm.keratin>100&&m.heel.keratin>m.palm.keratin+60);
@@ -82,6 +107,6 @@ for(const sex of [0,1]){
   assert.equal(heel(1752536),'Meissner corpuscle');
   assert.equal(E.identify(92726,1750939,2).part,'Pacinian corpuscle');
   assert.equal(E.identify(95780,1750543,2).part,'Eccrine sweat gland');
-  ridges();melanocyte()
+  ridges();melanocyte();keratohyalin()
 }
-console.log('Skin layers, ridge variation, heel landmarks and melanocytes passed in both sexes')
+console.log('Skin layers, ridge variation, heel landmarks, melanocytes and keratohyalin passed in both sexes')

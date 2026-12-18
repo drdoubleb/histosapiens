@@ -52,11 +52,11 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `papilla.js` | Traces the ampullary lips and sphincter, measures the lining around each turn and checks submucosal vessel clearance and colour over zoom. |
 | `maturation.js` | Measures erythroid nuclear area and stain and checks indented, band-shaped and segmented granulocytic nuclei. Tests the rendered precursor positions for regular rows. |
 | `nephron.js` | Checks corpuscle variation, patency of the urinary pole, medullary hairpins and changes in lining. Measures red cell filling and alignment in paired vasa recta. |
-| `sweat.js` | Follows the lumen through a heel duct to the pore and counts turns in the epidermis. |
+| `sweat.js` | Traces the heel and trunk ducts to the surface, counts turns and checks clear, dark and myoepithelial cells. |
 | `ileocecal.js` | Checks the passage into the caecum, the valve muscle cores and the transition around both lips. |
 | `retinal.js` | Follows the central retinal vessels through the optic nerve and disc and compares vessel walls. |
 | `ciliary.js` | Checks the iris roots, both epithelial layers of every fold and contact of zonular fibres with folds and lens. |
-| `lashes.js` | Traces four shafts across the lid margins, including the lining of the follicle openings. |
+| `lashes.js` | Traces four shafts across the lid margins, including the follicular openings, and checks the mean colour of the lid across zoom levels. |
 | `valves.js` | Checks layer order, endothelium and contrast in eight coronal leaflet profiles. |
 | `venous.js` | Traces the openings of the pulmonary, caval, hepatic and adrenal veins through blood on the coronal slide. Follows blood through the open mitral and tricuspid valves, checks all eight leaflet attachments and verifies the caval wall at its tour stop. Checks the structures in front and the tour views in both sexes. |
 | `detail.js` | Checks white cell, capillary and pituicyte labels, the integrity of bronchiolar nuclear profiles and changes in mean colour during zoom in longitudinal muscle and corpus luteum. |
@@ -105,7 +105,12 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `seminal.js` | Checks the folded seminal vesicle and both cell rows in the two sections, the bulbourethral duct through its opening and the margins of erectile sinuses. |
 | `tubal.js` | Traces both tubal lumina from the uterine cavity to the peritoneal space. Checks the muscle layers, folded fringe, ciliated and secretory cells and a single attachment to each ovary. |
 | `foot.js` | Checks both legs, ankles and heels in both sexes, including the interosseous membrane and perforating vessels. Measures separation of the shafts, cover over the fibula and the relative height of the malleoli. Follows the layers across the ankle and subtalar joints and checks the curvature of the posterior facet, tendon sheaths, nerve, origin of the plantar aponeurosis, heel pad and plantar skin. |
-| `skin.js` | Traces the epidermal layers at six sites in both sexes. Checks ridge variation on the trunk, heel landmarks, and the label, pale halo and neighbouring pigment cap at the Melanocyte stop. |
+| `skin.js` | Traces thin and thick skin at six sites, checks rete ridges, melanin caps and keratohyalin, and compares the granular layer across zoom levels. |
+| `hair.js` | Traces a scalp hair from the ostium through both sheaths to the bulb and compares an off-axis cut. |
+| `sebaceous.js` | Checks sebocyte maturation, ducts and specialised glands including the opening of a gland of Montgomery. |
+| `apocrine.js` | Traces a patent axillary lumen into a hair canal at four resolutions. Also checks the two limbs of a dermal capillary loop. |
+| `receptors.js` | Follows the entering fibre of a Meissner corpuscle and checks the core, lamellae and clearance of Pacinian corpuscles. |
+| `subcutis.js` | Checks septal vessels and a cutaneous nerve, the skin and fascia boundaries, and adipocyte membership at heel septa. |
 | `stops.js` | Runs the viewer’s search and checks each named target at the search resolution and at 0.5 µm per pixel in the relevant anatomies. Reports the central label and share of lumen or glass. A stop marked `<<<` is centred on lumen or mostly empty: some are meant to be (a ventricle, an airway); compare the count with the reference. `FIND FAILED` means a stop's named structure was not found, and is an error. |
 | `diff.js [plane sex [step_mm]]` | Working build against the reference on a grid at 2, 33 and 260 µm per pixel, listed by organ. Shows exactly which organs a change touched, and separates a change of organ, of part name, and of colour only. |
 | `same.js plane sex x0 y0 x1 y1 [px[,px] [tiles]]` | Is a box exactly as it was? Every pixel of it in both builds at the pixel sizes given (default 100 µm), counted by level, then random tiles at 1, 4 and 16 µm per pixel. Ends `same` or `differs`. For a change that must leave a part of the body, or another plane, untouched. |

@@ -108,12 +108,17 @@ function nipMgNear(s,m){const G=npO.mg;for(let k=0;k<G.length;k++)if(abs(s-G[k])
 function nipMg(x,y,px,s,dep){const G=npO.mg,sh=npO.sh;
   for(let k=0;k<G.length;k++){const ds=s-G[k];if(abs(ds)>560)continue;
     const R=400+50*h2(k,1,789),cd=1340,r=hyp(ds,dep-cd);
-    if(dep>j0(dep)&&dep<cd-R+60&&abs(ds)<27){gOrg='Areola';if(abs(ds)<7){gLab='Areolar gland · duct';oE+=0.05;return true}
+    // Let the two side branches cross the wall of the collecting duct.
+    const side=ds<0?-1:1,radius=150+30*h2(k,side+3,789),branch=abs(dep-390),offset=abs(ds);
+    if(branch<6&&offset>=7&&offset<58){gOrg='Areola';gLab='Sebaceous duct';sebOil(x,y,px);return true}
+    if(dep>95&&dep<cd-R+60&&offset<27){gOrg='Areola';if(abs(ds)<7){gLab='Areolar gland · duct';oE+=0.05;return true}
       gLab='Areolar gland · duct';oE+=NDE;const f=dep-6.5*Math.round(dep/6.5);oH+=0.05+mix(NDH-0.05,nucl(abs(ds)-13.5,f,2.9,2.4,1,0,px,1.8,0.4),det(px,1.5,5));return true}
-    if(dep<60&&abs(ds)<7){gOrg='Areola';gLab='Areolar gland · opening';oE+=0.04;return true}
-    {const side=ds<0?-1:1,di=ellIn(dep-470,abs(ds)-100,(150+30*h2(k,side+3,789)),60);   // a sebaceous gland on either side of the duct
-      if(di>0){gOrg='Areola';gLab='Sebaceous gland';sebAcinus(x,y,px,di);return true}
-      if(abs(dep-360)<11&&abs(ds)>20&&abs(ds)<60){gOrg='Areola';gLab='Sebaceous duct';oE+=abs(dep-360)<4?0.1:0.4;oH+=abs(dep-360)<4?0:0.1;return true}}
+    if(dep<=95&&offset<7+5*sstep(42,0,dep)){gOrg='Areola';gLab='Areolar gland · opening';oE+=0.04;return true}
+    const di=ellIn(dep-470,offset-100,radius,60);
+    if(di>0){
+      gOrg='Areola';gLab='Sebaceous gland';
+      sebAcinus(x,y,px,dep-470,offset-100,radius,60,mx(di,offset<100?12-branch:0),hyp(branch,mx(0,offset-85)),false);return true}
+    if(branch<13&&offset<70){gOrg='Areola';gLab='Sebaceous duct';sebWall(offset,dep-390,px,6,7);return true}
     if(r<R*1.25){ // the lobule: acini in loose stroma, each acinus whole
       const Ro=R*lobO(x,y);if(r>=Ro)continue;gOrg='Areola';
       if(px>16){const wl=det(px,16,40);if(wl<=0){gLab='Areolar (Montgomery) gland';oE+=ARE;oH+=ARH;return true}}
@@ -126,7 +131,6 @@ function nipMg(x,y,px,s,dep){const G=npO.mg,sh=npO.sh;
       if(px>16){const wl=det(px,16,40);oE=e0+mix(ARE,oE-e0,wl);oH=h0+mix(ARH,oH-h0,wl);if(wl<0.5)gLab='Areolar (Montgomery) gland'}
       return true}}
   return false}
-function j0(dep){return 95}
 // The skin of the nipple and the areola and what lies under it; false where the breast's own wall is to draw the point.
 function nipple(x,y,px,dep,a){
   const O=npO,X=x/1000,Y=y/1000,dx=X-O.ox,dy=Y-O.oy,u=dx*O.nx+dy*O.ny,v=dx*O.tx+dy*O.ty,av=abs(v);
