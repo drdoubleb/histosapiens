@@ -28,6 +28,10 @@ In the **coronal** forebrain look for the caudate along the lateral ventricle an
 
 ![Deep cerebral nuclei, the fourth ventricle narrowing at the obex, and the conus](deep.webp)
 
+Three junctions are easier to see at intermediate power. At left, the vestibulocochlear nerve (VIII) reaches the brainstem beside the facial nerve (VII). In the middle, the pontine fibres meet the white core of the cerebellum. At right, the ependymal lining follows the lumen as it narrows at the obex.
+
+![The eighth nerve at the brainstem, the junction between pons and cerebellum, and the obex](joins.webp)
+
 ## Transverse sections
 
 The transverse slide samples **three brainstem levels** and **four spinal cord levels**, with dorsal at the top. The cerebellar hemispheres and vermis are on the coronal and sagittal slides. Select a level name to see its position in the sagittal view. That view projects some nearby paired nuclei onto the midline for orientation. Use the transverse sections to judge their positions relative to one another.

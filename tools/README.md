@@ -64,7 +64,7 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `sulci.js` | Checks fold markers against the tissue, both banks of the insular, cingulate and calcarine sulci, the visual stripe, the callosal margin and medial temporal continuity. |
 | `diencephalon.js` | Checks the deep nuclei and ventricular lining, traces the lumen around the interthalamic adhesion and into the aqueduct. |
 | `cerebellum.js` | Checks layer order across folia in both planes, the Purkinje row, both dentate nuclei and the junction of pons and cerebellum. |
-| `brainstem.js` | Checks the motor nuclei, bilateral tracts and olivary folds, and follows the aqueduct into the fourth ventricle and the obex into the canal. |
+| `brainstem.js` | Checks the motor nuclei, bilateral tracts, roots of VII and VIII and olivary folds, and follows the aqueduct into the fourth ventricle and the obex into the canal. |
 | `cord.js` | Compares grey matter across four levels and follows the central canal, commissures, cervical roots, conus and cauda equina. |
 | `hippocampus.js` | Follows the ventricular lining into the alveus and fimbria, checks the open sulcus, traces the CA and dentate layers, and measures shape and alignment of identified pyramidal cells on both sides. |
 | `cortical.js` | Checks cortical neuron profiles, the orientation and nuclear contrast of a motor Betz cell, and appearance after a change of plane. |

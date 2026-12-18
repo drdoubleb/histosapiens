@@ -27,6 +27,21 @@ for(const sex of [0,1]){
     }
     assert.ok(parts.filter(p=>p==='Inferior olivary nucleus').length>=3,parts.join(', '));
   }
+  // Follow VII and VIII from the pontomedullary junction past the
+  // inferior cerebellar surface. Neither root should end in fluid.
+  E.setPlane(0);
+  for(const side of [-1,1])for(const px of [1,4,16,64]){
+    for(const [y,name] of [[136.5,'Facial nerve (CN VII)'],[138.2,'Vestibulocochlear nerve (CN VIII)']]){
+      let onRoot=false;
+      for(let i=0;i<=450;i++){
+        const x=11+i/50,q=E.identify(side*x*1000,(y+(x-10)*0.43)*1000,px);
+        if(q.organ===name)onRoot=true;
+        else assert(!onRoot&&['Pons','Medulla oblongata','Brainstem'].includes(q.organ),
+          [side,px,name,x,q.organ].join(' '));
+      }
+      assert(onRoot,name)
+    }
+  }
   E.setPlane(1);
   for(const [x,y,n] of [[18.2,88.6,'Oculomotor'],[23.8,121,'Abducens'],[19.5,139,'Hypoglossal']])
     assert.equal(at(x,y),n+' nucleus');
@@ -42,4 +57,4 @@ for(const sex of [0,1]){
     for(const s of [-1,1])assert.equal(at(x+0.058*s,y),'Ependyma')
   }
 }
-console.log('Three brainstem levels, bilateral tracts and motor nuclei, olivary folds and ventricular junctions passed.');
+console.log('Three brainstem levels, bilateral tracts and motor nuclei, olivary folds, roots of VII and VIII and ventricular junctions passed.');
