@@ -1,14 +1,48 @@
 // ===== tissues that first appear in the sagittal section: spine and cord, pituitary, eye, tongue, teeth, breast, penis, and others =====
-function annulus(s,n,px){ // fibrocartilage lamellae running along s (um)
-  gLab='Annulus fibrosus';
-  const k=n/170+0.35*sin(s/900),f=k-floor(k);let E=0.6+0.13*(f<0.5?1:-1)*det(px,20,120),H=0.06;
-  if(px<12){E*=1+0.26*(vnoise((f<0.5?s:s*0.4+n)/45,n/7,431)-0.5)*det(px,3,12);
-    voro(s/2.2,n,26,0.9,432);if(h2(vI,vJ,433)<0.35)H+=mix(0.03,nucl(vDx*2.2,vDy,3.2,1.6,1,0,px,1.8,0.3),det(px,2,6))}
-  oE+=E;oH+=H;
+// The matrix grades from dense wavy lamellae through the fibrocartilage of
+// the inner annulus into the pale hydrated nucleus. One set of cell sites
+// crosses all three. The spindle cells round up and acquire lacunae inward.
+// s and n in µm along and across the fibres, edge in mm to the disc margin.
+function discMatrix(s,n,px,inner,pulp,edge,bands){
+  const fib=1-pulp;
+  let E=mix(0.67-0.14*inner,0.2,pulp),H=mix(0.055+0.085*inner,0.17,pulp);
+  if(fib>0&&px<205){
+    const w=n+55*(vnoise(s/540,n/520,431)-0.5)+12*(vnoise(s/105,n/130,432)-0.5);
+    E+=fib*bands*(0.125-0.065*inner)*sin(w/65)*det(px,35,205);
+    if(px<16)E+=fib*det(px,3,16)*(0.24*(vnoise(s/50,w/6,433)-0.5)+0.16*(vnoise(s/11,w/4,430)-0.5))
+  }
+  if(pulp>0)E+=pulp*0.09*(vnoise(s/300,n/300,434)-0.5);
+  if(px<12&&edge>0.011){
+    voro(s,n,43,0.72,435);
+    if(vF<11&&h2(vI,vJ,436)<0.47-0.32*pulp){
+      const w=det(px,2,12)*sstep(0.011,0.037,edge),r=inner*(1-pulp*0.14),
+        q=hyp(vDx/8,vDy/(3+4*r)),lac=aa((1-q)*(3+4*r),px)*w*r;
+      E=mix(E,0.08,lac)+0.31*aa((0.7-q)*6,px)*lac;
+      H=mix(H,0.025,lac)+w*nucl(vDx,vDy,4.7-1.85*r,1.35+1.2*r,1,0,px,1.9,0.24)
+    }
+  }
+  // Match the mean light through the lamellae and lacunae as they fade.
+  const far=1-detL(px,0.7,16);
+  oE+=E-mix(0.045,0.011,pulp)*far;oH+=H+0.003*(1-inner)*far;
 }
-function nucleusPulp(x,y,px){
-  gLab='Nucleus pulposus';oE+=0.15+0.09*vnoise(x/300,y/300,434);oH+=0.17;
-  if(px<10){voro(x,y,95,0.9,435);if(h2(vI,vJ,436)<0.4&&vF<9){oE+=0.3*aa(8-vF,px);oH+=nucl(vDx,vDy,2.6,2.4,1,0,px,1.9,0.3)}}
+function intervertebral(b,A,t,h,px){ // mm from the posterior ligament, disc depth, fraction down the disc, its height
+  const u=b/A-0.47,v=t-0.5,r=hyp(u/0.27,v/0.43),inner=sstep(1.64,1.03,r),pulp=sstep(1.17,0.82,r);
+  gLab=pulp>0.5?'Nucleus pulposus':'Annulus fibrosus';
+  // Lamellae bow out midway between the endplates, more in the inner annulus.
+  const n=b-2.8*u*t*(1-t)*h*(1-1.6*abs(u));
+  discMatrix(t*h*1000,n*1000,px,inner,pulp,mn(mn(b,A-b),mn(t,1-t)*h),1)
+}
+// The pubic bones with their hyaline caps lie to either side of this
+// midline cut. It passes through the disc and its reinforcing ligaments.
+function pubicJoint(x,y,px,d,o){
+  const X=x/1000+71,Y=y/1000-885,s=Y*cos(0.2)-X*sin(0.2),n=X*cos(0.2)+Y*sin(0.2),
+    r=hyp(s/10.5,(n-0.35)/4.8);
+  if(r<1){
+    gLab='Fibrocartilaginous disc';
+    discMatrix(s*1000,n*1000,px,0.55+0.45*sstep(1,0.4,r),0,(1-r)*4.8,0);return
+  }
+  gLab=s<-9?'Superior pubic ligament':s>8?'Inferior pubic ligament':n<0?'Anterior pubic ligament':'Posterior pubic ligament';
+  fibroP(x,y,px,0.82,o.sh,-d*1000)
 }
 function muscleX(x,y,px){ // skeletal muscle cut across
   gLab='Skeletal muscle (cross-section)';let E=0.98,H=0.045;
@@ -61,48 +95,138 @@ function coccyx(x,y,px,sl,hv,n,cw){
   for(let k=0;k<3;k++){const u=(t-(k===0?0.34:k===1?0.6:0.82))*hv;hw*=1-0.14*exp(-u*u/1.7);if(abs(u)<0.3)jn=1}   // a slight waist, and a remnant of the disc, where two segments met
   const nc=-(cw+0.8+hw),rc=mn(1.5,hw),qx=abs(sl-hv/2)-(hv/2-rc),qy=abs(n-nc)-(hw-rc),dd=rc-hyp(mx(qx,0),mx(qy,0))-mn(mx(qx,qy),0);
   if(dd>0){gOrg='Coccyx vertebral body';if(jn&&dd>0.5){cartilage(x,y,px,300);gLab='Fused disc remnant';return}bone(x,y,px,dd,0.5,0.7);return}
-  const back=n>nc?1:0,W=back?1.2+8.2*Math.pow(1-c01(sl/12),1.3):mix(1.6,1.2,sstep(0,6,sl));   // behind, the ligaments of the sacrum run on and thin out; in front they are thin throughout
-  if(-dd<W){gOrg='Vertebral column';gLab=back?'Posterior sacrococcygeal ligament':'Anterior sacrococcygeal ligament';fibro(x,y,px,0.78,447);return}
+  const back=n>nc,W=back?1.2+(9+2*cw)*Math.pow(1-c01(sl/12),1.3):mix(1.6,1.2,sstep(0,6,sl));   // behind, the ligaments of the sacrum run on and thin out; in front they are thin throughout
+  if((sl<rc?abs(n-nc)-hw:-dd)<W){gOrg='Vertebral column';gLab=back?'Posterior sacrococcygeal ligament':'Anterior sacrococcygeal ligament';fibro(x,y,px,0.78,447);return}
   return false;
+}
+// Depth where two faces at distances a and b meet in a rounded corner.
+function spineCorner(a,b,r){
+  const u=r-a,v=r-b;
+  return r-hyp(mx(u,0),mx(v,0))-mn(mx(u,v),0)
+}
+// A thin bony plate remains between the hyaline endplate and the marrow.
+// The cartilage thins to nothing at the peripheral ring of cortical bone.
+function vertebralBone(x,y,px,dep,b,A,plate){
+  const cap=plate?0.58*sstep(1.8,3.6,mn(b,A-b)):0;
+  if(dep<cap){
+    // Sample parallel to the plate. Keep a lacuna, including a pair, only
+    // if the site has room on both sides of it in the thinning cartilage.
+    const u=1000*(plate+dep),v=1000*b;
+    if(px<30&&mn(dep,cap-dep)<0.04){
+      voro(u,v,36,0.85,58);
+      const centre=dep-vDx/1000,at=b-vDy/1000;
+      if(centre<0.017||centre>0.58*sstep(1.8,3.6,mn(at,A-at))-0.017){
+        oH+=0.46;oE+=0.2;gLab='Cartilaginous endplate';return
+      }
+    }
+    cartilage(u,v,px,300);gLab='Cartilaginous endplate';
+    const far=1-detL(px,0.7,16);oH-=0.021*far;oE-=0.026*far;return
+  }
+  bone(x,y,px,dep-0.8*cap,0.7,0.92)
+}
+function spineFront(x,y,px,T,iv,sl,b){
+  const v=T.v[iv],next=T.v[iv+1],hv=v.h,t=mx(0,(sl-hv)/v.hd),joint=v.name==='S5',
+    A=mix(v.A,next.A,v.fused&&!joint?sstep(0,hv+v.hd,sl):t);
+  gOrg='Vertebral column';
+  if(b<0||b>=A){
+    if(b>=A+1.6)return false;
+    gLab=joint?(b<0?'Posterior sacrococcygeal ligament':'Anterior sacrococcygeal ligament'):
+      b<0?'Posterior longitudinal ligament':'Anterior longitudinal ligament';
+    fibroL((v.s0+sl)*1000,(b<0?b:b-A)*1000,px,0.82);return
+  }
+  const rim=mn(b,A-b);
+  if(!v.fused){
+    if(sl>=hv){gOrg=v.disc;intervertebral(b,A,t,v.hd,px);return}
+    const face=mn(sl,hv-sl),dep=iv===1?-axisBone(sl,b,hv,A):spineCorner(face,rim,2.5);
+    if(dep>0){
+      gOrg=v.name+' vertebral body';
+      const plate=face<rim?(sl<hv/2?(iv===1?0:v.s0):v.s0+hv):0;
+      vertebralBone(x,y,px,dep,b,A,plate);return
+    }
+  }else{
+    // Continuous sacral cortex and trabeculae bridge S1 to S5. At each
+    // transverse ridge only a short, tapering trace of the disc remains.
+    if(joint&&sl>=hv){
+      gOrg='Sacrococcygeal joint';gLab='Fibrocartilaginous disc';
+      discMatrix(b*1000,(sl-hv)*1000,px,0.9,0,mn(rim,mn(t,1-t)*v.hd),0);return
+    }
+    const top=v.name==='S1',face=top?sl:joint?hv-sl:1e3,
+      dep=spineCorner(face,rim,2.5);
+    if(dep>0){
+      gOrg=v.name+' vertebral body';
+      if(!joint&&t>0){
+        // Leave a fine bony rim between the remnant and the marrow.
+        const q=abs(b-A/2)/A,gap=hyp((t-0.5)*v.hd,A*mx(0,q-0.30))-0.22+0.15*sstep(0.05,0.30,q);
+        if(gap<0){gLab='Fused disc remnant';discMatrix(b*1000,sl*1000,px,1,0,-gap,0);return}
+        if(gap<0.18){bone(x,y,px,0.58+gap,0.7,0.92);return}
+      }
+      vertebralBone(x,y,px,dep,b,A,top&&face<rim?v.s0:0);return
+    }
+  }
+  gLab=b<A/2?'Posterior longitudinal ligament':'Anterior longitudinal ligament';
+  fibroL((v.s0+sl)*1000,(b<A/2?b:b-A)*1000,px,0.8)
+}
+// The fused laminae form the roof of the sacral canal down to the
+// hiatus. The four low eminences behind it make one median crest.
+function sacralArch(x,y,px,T,iv,s,p){
+  const v=T.v[iv],start=s-v.s0,u=start/(v.h+v.hd),span=T.cs0-s,
+    first=v.name==='S1',last=v.name==='S4';
+  const ridge=8.5-2.8*sstep(0,1,abs(u-0.55)/0.42),
+    face=first?start-2:last?v.h-start-2:v.sp?100:-1,
+    edge=4.5+ridge*sstep(0,9,face),
+    dep=spineCorner(face,mn(p,edge-p),2);
+  if(dep>0){
+    gOrg=p<4.5?v.name+' lamina':'Median sacral crest';bone(x,y,px,dep,0.65,0.85);return
+  }
+  // Continue the posterior surface from the L5 tip onto the sacrum
+  // and over the hiatus into the posterior sacrococcygeal ligament.
+  const reach=14.3-4.9*sstep(32,1,span)+(first?17.5*sstep(17,-7,start):0);
+  if(p>=reach)return false;
+  gOrg='Vertebral column';
+  if(first&&face<0&&p<4.5){gLab='Ligamentum flavum';fibroL(s*1000,p*1000,px,0.72);oY+=0.08;return}
+  if(first&&start<9&&p>edge&&p<reach-1.3){gLab='Interspinous ligament';fibro(x,y,px,0.7,445);return}
+  gLab=span<23?'Posterior sacrococcygeal ligament':'Thoracolumbar fascia';
+  fibroL(s*1000,p*1000,px,0.78)
+}
+function spineBack(x,y,px,T,iv,s,p){
+  const v=T.v[iv],sl=s-v.s0;
+  if(v.fused)return sacralArch(x,y,px,T,iv,s,p);
+  const q=p-4.5,env=v.name==='L5'?8.5+17.5*sstep(17,-7,sl-v.h-v.hd):spLerp(T,iv,s,'spMax')*sstep(T.c1,T.c1+16,s);
+  if(q>=env+1.3)return false;
+  // Join the spinous process to its lamina, with a continuous cortical
+  // shell and marrow at the root. The thoracic tips hang over the next level.
+  let dep=spineCorner(mn(sl-v.h*0.12,v.h*0.9-sl),mn(p,-q),1.3),process=null;
+  for(let k=iv;k>=iv-1&&k>0;k--){
+    const c=T.v[k];if(q>c.sp||q< -3.5)continue;
+    const h=c.st*0.5*(1-0.3*mx(q,0)/c.sp),tip=mn(3,h*0.92),
+      ds=h-abs(s-c.s0-c.h*0.55-q*c.sl),
+      proc=mn(q+3,spineCorner(ds,c.sp-q,tip)),
+      smooth=mx(0,1-abs(dep-proc)/1.7);
+    if(proc>dep)process=c;
+    dep=mx(dep,proc)+0.425*smooth*smooth
+  }
+  if(dep>0){gOrg=process?process.name+' spinous process':v.name+' lamina';bone(x,y,px,dep,0.65,0.85);return}
+  gOrg='Vertebral column';
+  if(q<0){gLab='Ligamentum flavum';fibroL(s*1000,p*1000,px,0.72);oY+=0.08;return}
+  const nuchal=iv<6||(iv===6&&sl<v.h*0.55+q*v.sl);
+  if(q>=env||nuchal){
+    gLab=nuchal?'Nuchal ligament':'Supraspinous ligament';fibroL(s*1000,q*1000,px,0.85);return
+  }
+  gLab='Interspinous ligament';fibro(x,y,px,0.7,445)
 }
 function spine(x,y,px,d,o){
   if(!curveAt(o.cv,x/1000,y/1000))return false;
   const s=cvS,n=cvN,T=o.tab;
   if(s<=0.02||s>=o.cv.L-0.02)return false;
-  const iv=T.idx[(s*2)|0],v=T.v[iv],cw=spLerp(T,iv,s,'cw')*sstep(T.cs0+5,T.cs0-16,s); // the canal widens and narrows gradually, not vertebra by vertebra, and closes at the coccyx
+  // The half-millimetre bin can straddle an endplate. Resolve that last
+  // fraction before computing the relative height through the disc.
+  let iv=T.idx[(s*2)|0];if(iv+1<T.v.length&&s>=T.v[iv+1].s0)iv++;
+  const v=T.v[iv],cw=spLerp(T,iv,s,'cw')*sstep(T.cs0+5,T.cs0-16,s);
   if(abs(n)<cw){canal(x,y,px,s,n,o,cw);return}
-  const sl=s-v.s0,hv=v.h;
-  if(iv===T.v.length-1)return coccyx(x,y,px,sl,hv,n,cw);
-  if(iv===0)return n<0?atlasFront(x,y,px,sl,-n-cw,hv,T.v[1]):atlasBack(x,y,px,sl,n-cw,hv);
-  if(n<0){const a=-n-cw;
-    if(a<0.8){gOrg='Vertebral column';gLab='Posterior longitudinal ligament';fibro(x,y,px,0.8,441);return}
-    const A=sl<hv||!v.hd||iv+1>=T.v.length?v.A:mix(v.A,T.v[iv+1].A,(sl-hv)/v.hd),b=a-0.8; // a disc tapers from the depth of one body to the next
-    if(b<A){
-      if(sl<hv){const qx=abs(sl-hv/2)-(hv/2-2.5),qy=abs(b-A/2)-(A/2-2.5);let dd=hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-2.5;
-        if(iv===1)dd=axisBone(sl,b,hv,A);   // the dens is rooted in the body of C2, which has no endplate above
-        if(dd<0){gOrg=v.name+' vertebral body';
-          if(-dd<0.8&&qx>qy&&!v.fused&&!(iv===1&&sl<hv/2)){cartilage(x,y,px,300);gLab='Cartilaginous endplate';return}
-          bone(x,y,px,-dd,0.7,0.92);return}
-        gOrg='Vertebral column';gLab='Longitudinal ligament';fibro(x,y,px,0.75,442);return}
-      gOrg=v.disc;
-      if(v.fused){cartilage(x,y,px,300);gLab='Fused disc remnant';return}
-      const t=(sl-hv)/v.hd,fr=b/A;
-      if(hyp((fr-0.47)/0.27,(t-0.5)/0.43)>1)annulus(s*1000,n*1000,px);else nucleusPulp(x,y,px);
-      return}
-    if(b<A+1.6){gOrg='Vertebral column';gLab='Anterior longitudinal ligament';fibro(x,y,px,0.82,443);return}
-    return false}
-  const p=n-cw,lt=4.5*mix(1,0.3,sstep(T.cs0-20,T.cs0+2,s));   // the arches thin out towards the sacral hiatus
-  if(p<lt){
-    if(sl>hv*0.12&&sl<hv*0.9&&v.sp>0){gOrg=v.name+' lamina';bone(x,y,px,mn(p,lt-p)+0.05,0.6,0.85);return}
-    gOrg='Vertebral column';if(v.fused&&!v.sp){gLab='Posterior sacrococcygeal ligament';fibro(x,y,px,0.78,447);return}
-    gLab='Ligamentum flavum';fibro(x,y,px,0.72,444);oY+=0.08;return}
-  const q=p-lt,env=spLerp(T,iv,s,'spMax')*sstep(T.c1,T.c1+16,s); // how far back the ligaments between the spinous processes reach: smooth along the column, tapering towards the skull
-  for(let k=iv;k>=iv-1&&k>=0;k--){const c=T.v[k];if(q>=c.sp)continue;
-    const hs=c.st*0.5*(1-0.3*q/c.sp),ds=abs(s-c.s0-(c.h*0.55+q*c.sl)),dd=mn(hs-ds,c.sp-q);
-    if(dd>0){gOrg=c.name+' spinous process';bone(x,y,px,dd+0.05,0.7,0.8);return}}
-  if(q<env){gOrg='Vertebral column';gLab='Interspinous ligament';fibro(x,y,px,0.7,445);return}
-  if(q<env+1.3){gOrg='Vertebral column';gLab='Supraspinous ligament';fibro(x,y,px,0.85,446);return}
-  return false;
+  const sl=s-v.s0;
+  if(iv===T.v.length-1)return coccyx(x,y,px,sl,v.h,n,cw);
+  if(iv===0)return n<0?atlasFront(x,y,px,sl,-n-cw,v.h,T.v[1]):atlasBack(x,y,px,sl,n-cw,v.h);
+  return n<0?spineFront(x,y,px,T,iv,sl,-n-cw-0.8):spineBack(x,y,px,T,iv,s,n-cw)
 }
 // The level of the atlas, which has no body. In front of the canal the dens of C2 stands up from the body below, held against the anterior arch of the
 // atlas by the transverse ligament; behind the canal lies the posterior arch, with membranes above and below it in place of ligamenta flava.

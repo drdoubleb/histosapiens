@@ -275,7 +275,7 @@ function buildCoronal(){
   const lungR=SP([[-45,312],[-72,314],[-106,330],[-131,364],[-139,430],[-138,500],[-135,558],[-110,550],[-70,541],[-44,537],[-43,500],[-44,455],[-39,418],[-34,396],[-30,370],[-29,338]],2,true);
   add('Right lung',lungR,0.066,lung,
     lungProfiles(airR,[FIS([[-71,411],[-80,410],[-112,408],[-145,407]]),FIS([[-145,411],[-129,431],[-103,444],[-82,445],[-70,441]])],nodes.right,lungR,[rpa,rs,ri]));
-  addDiaphragm([[-137,566],[-100,556],[-55,547],[0,543.5],[40,545],[90,553],[137,566]],false);
+  addDiaphragm([[-137,566],[-100,556],[-55,547],[0,543.5],[40,545],[90,553],[137,566]],false,ivt);
 
   // ---- skeleton ----
   const B=(name,sh,ct,red)=>add(name,sh,0,(x,y,px,d)=>{bone(x,y,px,-d,ct,red,1,sh)});
@@ -310,29 +310,39 @@ function buildCoronal(){
   both(s=>addElbow(s,hum[s],fa[s].R,fa[s].U));   // the elbow (06c_elbow.js)
   both(s=>{for(const o of [hum[s],fa[s].R,fa[s].U])o.fn=limbShaft(o)});   // (once every end of each shaft is known)
   addBallJoints(false,hum,clav);   // shoulder and hip: see 06d_ball.js
+  both(s=>NEW(add('Muscle spindle',EL(s*141,1078,0.15,1.85,s*PI/18,0.35),0.12,muscleSpindle)));
+  upperArmProfiles();
   const femora={},legs={};
   // The knee, cut through both condyles of the femur. The upper femur leans out towards the hip, leaving the knee in place. Its end at the knee is an outline of its
   // own (the two condyles with the notch between them; the plateau of the tibia with its eminence), and shaft and end are drawn as one bone: depth
   // is reckoned inside the two together, so no line shows where they overlap. Round and between them, the joint (see kneeJoint).
+  const tf=upperFibula();
   both(s=>{
     const fm=leanSt([[96,896],[110,904],[128,920],[128,952],[120,1050],[108,1160],[101,1215],[100,1232]],[21,13,15,15,13.5,14.5,26,33],8,s,true,null,femurLean);
     const fc=SP(sgn([[79,1203],[73,1219],[68,1231],[65.8,1240],[66.2,1249],[66.9,1255.5],[69.5,1259.6],[74.5,1262.4],[81,1263.6],[87.5,1262.5],[91.8,1260],[94,1255.8],[95.3,1252],[97.2,1249.8],[99.5,1249],
       [101.8,1249.8],[103.7,1252],[105,1255.8],[107.2,1260],[111.5,1262.4],[118,1263.5],[124.5,1262.4],[129.5,1259.6],[132.1,1255.5],[132.9,1249],[133.4,1240],[132,1231],[128,1219],[122,1203],[110,1197],[99.5,1195],[89,1197]],s),8);
     const tb=mkShape(strokeP(sgn([[96,1298],[97.5,1378],[98,1458],[95,1540],[92,1622]],s),[29,17,13,13,17],0,true),7);   // (control points evenly spaced: a short last span made the outline fold on itself)
     const tp=SP(sgn([[65.6,1269.1],[72,1268.2],[80,1268.5],[88,1268.2],[92.6,1267.4],[94.8,1264.6],[96.4,1263.2],[98,1264.2],[99.4,1265.2],[100.8,1264.4],[102.3,1263.6],[104,1265],
-      [106.2,1268.2],[111,1269],[118.5,1268.65],[126,1269],[132.2,1269.8],[133.6,1272.5],[132.8,1280],[130,1288],[127,1296],[125.6,1306],[124,1318],[112,1324],[97,1326],[82,1324],[70,1318],[67.6,1306],[66.4,1296],[65.2,1286],[64.6,1276],[64.8,1272]],s),8);
-    const K={s,fm,fc,tb,tp};
+      [106.2,1268.2],[111,1269],[118.5,1268.65],[126,1269],[132.2,1269.8],[133.6,1272.5],[133.2,1279],[132,1284.4],[130.5,1286.5],[127,1290],[123.5,1293.5],[122.2,1296.5],[121.8,1305],[121.6,1315],[112,1324],[97,1326],[82,1324],[70,1318],[67.6,1306],[66.4,1296],[65.2,1286],[64.6,1276],[64.8,1272]],s),8);
+    const K={s,fm,fc,tb,tp,cap:s>0?tf.cap:mirS(tf.cap)};
     // inside the femur (mm): the shaft above the level where its end takes over, or the end; and the same for the tibia
-    K.dF=(X,Y)=>mx(mn(-sdf(fm,X,Y),1238-Y),-sdf(fc,X,Y));K.dT=(X,Y)=>mx(mn(-sdf(tb,X,Y),Y-1293),-sdf(tp,X,Y));
+    K.dF=(X,Y)=>mx(mn(-sdf(fm,X,Y),1238-Y),-sdf(fc,X,Y));
+    // Give the fibular head room below the lateral condyle, keeping the shaft in place distally.
+    K.dT=(X,Y)=>mx(mn(mn(-sdf(tb,X,Y),Y-1293),121.45-s*X),-sdf(tp,X,Y));
     const kb=(sh,ct,red,y0,y1,fem)=>(x,y,px,d)=>{const X=x/1000,Y=y/1000;let dep=-d,cw=0,np=0;
       if(fem?Y>1190:Y<1332){dep=fem?K.dF(X,Y):K.dT(X,Y);if(dep<=0)return false;   // (away from the knee the bone is its shaft alone)
-        if(dep<1.2){cw=kneeCart(K,X,Y,fem);np=fem?sstep(1241,1245,Y):sstep(1274,1270,Y)}}   // (cw: under articular cartilage; np: within the joint. Neither surface has a periosteum)
+        // Keep periosteum out from under the direct insertions and the joint surfaces.
+        if(dep<1.2){
+          if(!fem&&Y>1277){const c=sdf(K.cap,X,Y);cw=tfCover(c);
+            np=mx(sstep(0,-0.5,c),sstep(1294,1298,Y)*sstep(1315,1312,Y)*sstep(71,69,s*X))}
+          else{cw=kneeCart(K,X,Y,fem);np=fem?sstep(1225,1228,Y):sstep(1274,1270,Y)}}}
       const u=(Y-y0)/(y1-y0),m=sstep(0.1,0.3,u)*sstep(0.9,0.7,u);
       bone(x,y,px,dep+0.07*mx(cw,np),mix(mn(ct,1),ct,m),red,1-0.92*m,dep===-d?sh:null);if(cw>0.5&&gLab==='Cortical bone')gLab='Subchondral bone'};
     femora[s]=add('Femur',fm,0,kb(fm,5,0.3,875,1265,true));NEW(add('Femur',fc,0,kb(fc,5,0.3,875,1265,true)));
     const tib=add('Tibia',tb,0,kb(tb,4.5,0.1,1269,1639,false));NEW(add('Tibia',tp,0,kb(tp,4.5,0.1,1269,1639,false)));
     const fib=BL('Fibula',ST(sgn([[131,1304],[124,1450],[113,1612]],s),[6,5.5,7],4),2,0,1298,1619);   // before the knee, whose lateral ligament ends on its head
-    legs[s]={tib,fib};
+    addUpperFibula(K,fib,tf);
+    legs[s]={tib,fib,K};
     seedOff--;   // (the lens of cartilage that stood for the joint is gone)
     NEW(add('Knee joint',SP(sgn([[60,1234],[99.5,1232],[139,1234],[141.5,1263],[139,1302],[104,1305],[76,1318],[60,1316],[57.5,1272]],s),3),0,kneeJoint,{K}))});
   addBallJoints(true,femora);
@@ -741,6 +751,7 @@ function buildCoronal(){
   both(s=>add('Inguinal lymph node',EL(s*38,918,6,4,0,3),0,lymphNode,{hil:[s*38,922,0,-1]}));   // medial to the femoral vein
 
   both(s=>add('Sciatic nerve',ST(sgn([[68,965],[66,1090],[68,1195]],s),3.2,2),0,nerve));
+  addThighs(legs);
   // Broad upper pole below the ear, tapering to a narrower parotid tail.
   both(s=>add('Parotid gland',SP(sgn([[44.6,165.3],[48,163.1],[51.3,163.5],[54.8,167],[55.5,171.7],[54.9,174.5],[55.2,178],[53.7,182],[53.2,185.4],[49.8,190.3],[46.4,192.8],[43.3,191.3],[42.6,187],[40.9,182.8],[41.4,177.8],[41,173.2],[43.1,170.6]],s),2),0,parotid,{sal:1}));
   both(s=>NEW(add('Submandibular gland',SP(sgn([[26,207.8],[28.1,206.7],[30.2,204.8],[34.7,205.1],[36.9,207.2],[37.4,210.7],[36,214.3],[35.6,217.6],[33.3,219.3],[30.2,221.3],[26.9,220.4],[24.6,217],[24.1,212.9]],s),2),0,parotid,{sal:2,muc:0.3,fat:0.05})));   // a mixed gland: mostly serous acini, some mucous

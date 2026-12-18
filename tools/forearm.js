@@ -28,6 +28,36 @@ function section(at,y,x0,x1){
 for(const sex of [0,1])for(const side of [1,-1]){
   E.setSex(sex);
   const where='sex '+sex+', side '+side,at=(x,y,px=32)=>E.identify(side*x*1000,y*1000,px);
+  // The radial nerve pierces the septum between the two muscle profiles.
+  const membrane='Interosseous membrane of forearm',septum='Lateral intermuscular septum';
+  for(const [x,y,name,part] of [[232,483,'Triceps brachii'],[194,552,'Brachialis'],
+    [223,510,'Brachialis'],[230.51,510,septum],[220.7,493,'Radial nerve','Nerve fascicle'],
+    [222.27,495.72,'Radial collateral artery','Blood'],[238,700,membrane,'Central band']])
+    for(const px of [1,4,16]){
+      const q=at(x,y,px),msg=where+' at '+x+', '+y+', '+px+' µm/px';
+      assert.equal(q.organ,name,msg);
+      if(part)assert.equal(q.part,part,msg)}
+  // A millimetre-scale ridge on the way into the elbow shows up as a sudden
+  // change of slope on either side of a shaft, even with the right overall axis.
+  for(const [name,y0,y1] of [['Humerus',545,572],['Ulna',644,656],['Radius',648,662]]){
+    let a,b;
+    for(let y=y0;y<=y1;y++){
+      const c=section(at,y,190,252)[name];
+      if(a)for(const k of ['lo','hi'])assert.ok(Math.abs(c[k]-2*b[k]+a[k])<0.18,where+' '+name+' ridge at '+(y-1));
+      a=b;b=c}}
+  // The common flexor tendon stays inside the muscle, deep to the fascia.
+  for(let y=612;y<=630;y++){
+    const line=[];
+    for(let x=1870;x<1990;x++){
+      const n=at(x/10,y).organ;
+      if(n!==line[line.length-1])line.push(n)}
+    const i=line.indexOf('Common flexor tendon');
+    assert.ok(i>0&&line[i-1]==='Flexor muscles'&&line[i+1]==='Flexor muscles',where+' flexor tendon at '+y)}
+  // The central band runs down and medially, spanning the full space in its middle.
+  for(const y of [690,702,720]){
+    const {Ulna:u,Radius:r}=section(at,y,210,265);
+    assert.equal(at(u.hi+0.02,y).organ===membrane,y!==690,where+' ulnar insertion');
+    assert.equal(at(r.lo-0.02,y).organ===membrane,y!==720,where+' radial origin')}
   const shaft=(name,y0,y1,x0,x1)=>angle(section(at,y1,x0,x1)[name].mid-section(at,y0,x0,x1)[name].mid,y1-y0);
   const hum=shaft('Humerus',455,540,180,230),hand=shaft('Third metacarpal',854,875,240,310);
   const rows=[];

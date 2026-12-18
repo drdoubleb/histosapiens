@@ -26,15 +26,22 @@ function fissureNear(c,x,y){
 // Follow the muscle fibres up the dome to their insertion on the central
 // tendon. Vary that limit across the bundles. Continue the coordinates
 // past both round ends so the muscle does not fan out over either cap.
-function addDiaphragm(pts,sag){
+function addDiaphragm(pts,sag,cava){
   const p=crSpline(pts,false,1.2),n=p.length;
   const extend=(i,j)=>{
     const x=p[i]-p[j],y=p[i+1]-p[j+1],k=3/hyp(x,y);
     return [p[i]+k*x,p[i+1]+k*y]};
   const axis=mkCurve([...extend(0,2),...p,...extend(n-2,n-4)],3.5,0.45);
-  add('Diaphragm',ST(pts,2,2),0,(x,y,px,d)=>{
+  // The central tendon blends into the adventitia of the cava on either
+  // side of the caval opening. Keep the vein itself in front of the tendon.
+  add('Diaphragm',ST(pts,2,2),cava?1.35:0,(x,y,px,d)=>{
+    let cuff=0;
+    if(cava&&x> -29000&&x<0){
+      const r=1.35,h=mx(0,mn(r,r-sdf(cava.sh,x/1000,y/1000)+cava.w/1000));
+      cuff=r-sqrt(r*r-h*h)}
+    if(d>=cuff)return false;
     curveAt(axis,x/1000,y/1000);
-    const s=cvS*1000,g=cvN*1000,b=sag?abs(x+40000)-16000:abs(x)-48000;
+    const s=cvS*1000,g=cvN*1000/(1+0.5*cuff),b=sag?abs(x+40000)-16000:abs(x)-48000;
     if(b<2800*(vnoise(s/3300,g/370,307)-0.5)){
       gLab='Central tendon';fibroL(s,g,px,0.77)}
     else muscle(s,g,px,1,0)});

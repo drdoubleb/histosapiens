@@ -86,13 +86,20 @@ function footBone(x,y,px,d,o){
 // Each pair shares one grid. The tibiofibular syndesmosis bridges the space between the
 // shafts above the short synovial recess of the ankle. The two bones do not articulate here.
 function addFeet(legs){
+  const pair=(name,sh,ext,fn,extra)=>{for(const q of [sh,mirS(sh)])NEW(add(name,q,ext,fn,extra))};
+  // A perforating branch of the fibular artery and accompanying vein
+  // pass forwards through an opening just above the lateral malleolus.
+  pair('Perforating branch of fibular artery',EL(108.55,1621.2,0.69,0.74,0,0.54,true),0.18,vessel,{art:true,w:180,xs:true});
+  pair('Fibular vein · perforating branch',EL(108.88,1622.93,0.78,0.5,0.18,0.48,true),0.095,vessel,{art:false,w:95,xs:true});
+  pair('Interosseous membrane of leg',EL(108.73,1621.94,1.36,2.15,-0.17,0.4),0,(x,y,px)=>{
+    gLab='Perivascular connective tissue';fibro(x,y,px,0.48,817)});
   const H=footBones(),ankle=SP([[59,1644],[89,1639],[127,1644],[128,1688],[107,1690],[90,1681],[62,1687]],1,false,0.65),
     subtalar=SP([[63,1687],[89,1682],[115,1682],[116,1703],[94,1708],[65,1706]],1,false,0.65);
   // The medial process of the calcaneal tuberosity gives rise to the central band.
   const plantar=SP([[84.2,1730.4],[86,1729.6],[90.5,1731.4],[94.5,1730.7],[96.8,1730.6],
     [97.5,1731.65],[96.7,1733.15],[94.2,1734.85],[90.4,1735.8],[87.8,1735.6],[85.5,1734.25],[84.2,1732.5]],1,false,0.1);
-  const bands=[
-    ['Distal tibiofibular syndesmosis','A','F',[[105,1614],[111,1624],[113,1640],[114,1660.8],[110.6,1660],[108.4,1658.9],[105.3,1659],[103,1642]],0.78],
+  const tilt=0.78,bands=[
+    ['Distal tibiofibular syndesmosis','A','F',[[105,1614],[111,1624],[113,1640],[114,1660.8],[110.6,1660],[108.4,1658.9],[105.3,1659],[103,1642]],tilt],
     ['Deltoid ligament · deep tibiotalar part','A','T',[[68.5,1675],[70.2,1676.6],[72.2,1680],[75.1,1681.4],[74.2,1685.9],[70.8,1686.3],[68.3,1681.9],[67.5,1677.5]],1.04],
     ['Deltoid ligament · tibiocalcaneal part','A','C',[[64.6,1675],[67.7,1675.7],[68.9,1683.5],[69.5,1690],[71.7,1697],[68.7,1698.4],[66.9,1691.5],[66,1684.8]],1.42],
     ['Calcaneofibular ligament','F','C',[[116.8,1683.5],[120.5,1686.1],[118.2,1693],[115.8,1698.5],[113.6,1706.4],[110.4,1707.2],[111.2,1701.6],[113.9,1695.8],[116.2,1689.6]],1.9]
@@ -113,7 +120,7 @@ function addFeet(legs){
     joint('Ankle joint',ankle,[{sh:A,id:1},{sh:F,id:2},talus]);
     joint('Subtalar joint',subtalar,[talus,{sh:C,id:4}])
   }
-  const pair=(name,sh,ext,fn,extra)=>{for(const q of [sh,mirS(sh)])NEW(add(name,q,ext,fn,extra))};
+  addCrus(pair,tilt);
   // The flexor retinaculum roofs the tarsal tunnel. The tendon of flexor hallucis longus
   // passes deep to the vessels and nerve in the groove under the sustentaculum tali.
   // Count along the middle of the band and across it with a signed offset. Counting round
@@ -142,9 +149,66 @@ function addFeet(legs){
     pair('Tibial nerve',mkShape(ellP(X,Y,a,b,r-0.36),0.25,0.055),0,footNerve)}
   pair('Tibial nerve',EL(68.9,1704.42,2.93,2.08,-0.36,1),0,(x,y,px)=>{gLab='Epineurium';epiF(x,y,px)});
   pair('Abductor hallucis',SP([[66.9,1715.5],[70.6,1712],[77,1713.2],[80.7,1716.1],[81.4,1723],[83.7,1728.8],[80.9,1731.6],
-    [75.2,1731.2],[70.2,1728.2],[67.5,1723.3]],1,false,0.18),0,footMuscle);
+    [75.2,1731.2],[70.2,1728.2],[67.5,1723.3]],1,false,0.18),0,footMuscle,{heel:H.C});
+  // The lateral intrinsic muscle comes off the lateral calcaneal process,
+  // alongside the fat pad. It continues forwards out of the section.
+  pair('Abductor digiti minimi of foot',SP([[114,1716.5],[117.9,1715.7],[120.9,1717.6],[121.8,1722.8],
+    [120.1,1727.1],[116.1,1730.2],[111.4,1731.5],[107.4,1730.1],[109.8,1726.7],[112.2,1721.6]],1,false,0.15),0,footMuscle,{heel:H.C});
   pair('Hindfoot',SP([[43,1580],[91,1568],[144,1580],[144,1750],[97,1776],[44,1751]],1,false,1.7),0,footWall,{tcl:heelTile})
 }
+// A coronal section along the interosseous borders catches the membrane
+// face on, with its collagen passing down and laterally from the tibia.
+// Leave the proximal opening below the head of the fibula. Distally the
+// sheet continues into the interosseous ligament of the syndesmosis.
+function addCrus(pair,tilt){
+  const ca=cos(tilt),sa=sin(tilt);
+  const membrane=SP([[116,1338],[129,1342],[127,1380],[124,1450],[119,1510],[116,1575],[115,1624],
+    [103,1628],[102,1580],[105,1515],[107,1450],[110,1380]],1.5,false,0.65);
+  pair('Interosseous membrane of leg',membrane,0,(x,y,px)=>{
+    // Continue the same collagen texture across the join at the syndesmosis.
+    const c=x<0?-ca:ca;
+    gLab='Dense regular connective tissue';fibroL(x*c+y*sa,y*c-x*sa,px,mix(0.71,0.86,sstep(1570000,1610000,y)))
+  });
+  // The coronal plane just grazes the inner margin of soleus and the
+  // fibular muscles laterally. The long flexor and fibularis brevis are
+  // deeper and appear progressively further down their respective bones.
+  const medial=SP([[66,1344],[75,1339],[87,1345],[91,1410],[91,1490],[87,1570],[80,1627],
+    [64,1627],[60,1570],[60,1490],[60,1410]],1.6,false,1);
+  const fdl=SP([[84,1366],[80.2,1386],[78.4,1420],[77.1,1460],[76,1490],[74.4,1522],[70,1570],
+    [61,1615],[86,1618],[90,1560],[91,1480],[92,1410]],1.5,false,0.6);
+  const lateral=SP([[129,1338],[142,1346],[148,1390],[147,1430],[136,1488],[122,1518],
+    [121,1480],[126,1410]],1.4,false,0.6);
+  const brevis=SP([[129,1380],[132.7,1395],[133.7,1415],[134.1,1435],[135.7,1465],[134,1504],
+    [123,1505],[124,1460]],1.4,false,0.6);
+  pair('Soleus',medial,0,cruralMuscle,{inner:fdl,medial:true});
+  pair('Fibularis longus',lateral,0,cruralMuscle,{inner:brevis,medial:false})
+}
+function cruralMuscle(x,y,px,d,o){
+  const X=x/1000,Y=y/1000,U=abs(X);
+  // The muscles reach the crural fascia, preserving the overlying fat.
+  wallAt(x,y,X,Y);if(-gDb*1000<wSk+wFt+WFW)return false;
+  const medial=o.medial,sep=sdf(o.inner,U,Y),deep=sep<0;
+  if(deep)gOrg=medial?'Flexor digitorum longus':'Fibularis brevis';
+  // The tendon of the long flexor descends behind the medial malleolus
+  // and leaves this section before reappearing across the tarsal tunnel.
+  if(medial&&Y>1512){
+    const u=U-78.92+0.059*(Y-1540),r=hyp(u,0.064*mx(0,Y-1592));
+    // Widen the central tendon as the belly narrows around it. Where
+    // the tendon leaves the section it ends in a long, oblique profile.
+    const gap=r-1.32-6*sstep(1572,1525,Y);
+    if(gap>=0){gOrg=Y<1590?'Leg':'Ankle';fatLob(x,y,px,1000*gap);return}
+    if(r<1.55*sstep(1512,1570,Y)-0.13){
+      gOrg='Flexor digitorum longus tendon';gLab=gap>-0.04?'Epitenon':'Tendon';
+      fibroL(y,u*1000,px,0.86);return}
+    if(gap>-0.06){gLab='Epimysium';fibroL(y,gap*1000,px,0.74);return}}
+  if(abs(sep)<0.13){
+    gLab='Intermuscular fascia';fibroP(abs(x),y,px,0.71,o.inner,-sep*1000);return}
+  if(d> -0.10){gLab='Epimysium';fibroP(x,y,px,0.74,o.sh,-d*1000);return}
+  // Oblique fascicles on either side of the shared fascial plane.
+  const a=medial?(deep?-0.104:0.087):(deep?0.035:-0.145);
+  muscle(x,y,px,x>0?a:-a,sqrt(1-a*a))
+}
+
 // The three bones meet at the lateral shoulder of the talus. A single fold hangs from
 // the syndesmosis into the recess. Measure its lining from all three surfaces so it does
 // not fold back on itself where the nearest two bones change.
@@ -206,11 +270,15 @@ function footNerve(x,y,px,d){
 function footMuscle(x,y,px,d,o){
   voroB(x,y,1650,0.8,809,52);
   // Let each myofibre choose its fascicle at its centre, including the outermost row.
-  let rim=d;
-  if(px<25&&(vBS<110||d>-0.16)){
+  const h=sdf(o.heel,abs(x)/1000,y/1000);let rim=mx(d,-h);
+  if(px<25&&(vBS<110||rim>-0.16)){
     voro(x,y,52,0.8,477);const u=x-vDx,v=y-vDy;
-    rim=sdf(o.sh,u/1000,v/1000);voroB(u,v,1650,0.8,809,52)}
-  if(rim>-0.084){gLab='Epimysium';fibroP(x,y,px,0.76,o.sh,-d*1000);return}
+    rim=mx(sdf(o.sh,u/1000,v/1000),-sdf(o.heel,abs(u)/1000,v/1000));voroB(u,v,1650,0.8,809,52)}
+  if(rim>-0.084){
+    gLab='Epimysium';
+    if(h< -d)fibroP(abs(x),y,px,0.76,o.heel,-h*1000);
+    else fibroP(x,y,px,0.76,o.sh,-d*1000);
+    return}
   if(vBS<35){gLab='Perimysium';fibro(x,y,px,0.53,810);return}
   // The mean of these fibres cut across, measured at 1 µm/px. Bring down the
   // contrast of the resolved myofibre edges as they fall below a pixel.
@@ -232,11 +300,6 @@ function footWall(x,y,px){
 }
 function footDeep(x,y,px){
   const Y=y/1000;
-  if(Y<1628){
-    const u=abs(x)/1000,e=1610-0.45*(u-90)+8*(vnoise(u/2.3,0,811)-0.5);
-    if(Y<e){gOrg='Skeletal muscle';muscle(x,y,px,0,1);return}
-    if(Y<e+0.18){gOrg='Leg';gLab='Aponeurosis';fibro(x,y,px,0.79,811);return}
-  }
   gOrg=Y<1698?'Ankle':'Hindfoot';fatLob(x,y,px)
 }
 

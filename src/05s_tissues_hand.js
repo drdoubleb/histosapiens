@@ -68,7 +68,7 @@ function hJoint(x,y,px,d,o){
   // where a third bone is about as near, as where three meet, the space between them is closed on every side: there is no margin for a
   // capsule to close, and the line where it would lie is moved out of reach (smoothly, so that it bends away rather than stops)
   const hc=HJC+6*sstep(1.2,0.4,hjDC-dB)*sstep(o.rc1,o.rc0,hjDC);   // (and only where the third is near: o.rc1 to o.rc0, within the reach of every bone's distance)
-  if(S>hc+o.cT+(o.uni?0.5:0)){if(o.fill&&o.fill(X,Y)){gLab='Interosseous ligament';fibro(x,y,px,0.82,741);return}return false}
+  if(S>hc+o.cT+(o.uni?0.5:0)&&!(o.fill&&o.fill(X,Y)))return false;
   // a capsule of one thickness (o.uni, the elbow): cT is then twice its thickness in mm, not its width in units of S, which grows with distance as
   // fast as the two bones' distances together (see the synovial membrane below): where they part slowly, as in the lateral recess of the elbow,
   // the capsule would otherwise swell into a block
@@ -95,16 +95,17 @@ function hJoint(x,y,px,d,o){
         let along;
         if(o.arc)along=sarc(C.sh,X,Y);
         else{sdfD(C.sh,X,Y,dC);along=hArc(C,X-dC*sgX,Y-dC*sgY)}
-        artCart((along+C.id*100)*1000,mx(0,tC-dC)*1000,tC*1000,px,o.arc)
+        artCart((along+C.id*100)*1000,mx(0,tC-dC)*1000,tC*1000,px)
       }else{gLab='Synovial membrane';oE+=0.42;oH+=0.06}
       if(cov>0){oE=e0+(oE-e0)*(1-cov)+0.015*cov;oH=h0+(oH-h0)*(1-cov);if(cov>0.5)gLab='Joint cavity'}
       return}}
   const sI=hc-S;   // in from the capsule, in units of S (at the sides of a joint about twice the distance)
   if(sI<0){ // the capsule, or a collateral ligament
-    const db=mn(dA,dB),fq=o.fill?+o.fill(X,Y):0,side=fq>0?'Interosseous ligament':o.lig?o.lig(A,Bo):'',fw=fq>0?fq:1;
-    fLoc(o.fr,o.s,X,Y);const sa=(hU*sin(o.a)+hV*cos(o.a))*1000;   // (along the digit, the hand or the limb, in the joint's frame)
-    if(o.uni){gLab=side||'Joint capsule';fibro(x,y,px,0.82,752);return}   // (a capsule that runs every way round its joint, as at the elbow: dense collagen without one direction, and no step where the nearest pair of bones changes; its ligaments are organs of their own)
-    if(side)ligamentT(sa,-sI*500,px,db+0.42*(1-fw),side);else{gLab='Joint capsule';fibroL(sa+A.id*3e4,-sI*500,px,0.8)}   // (fw: where the ligaments within the carpus begin, their fibrocartilage at the bone comes in by degrees: see o.fill)
+    const side=o.lig?o.lig(A,Bo):'';
+    // Capsule fibres run in many directions. The pattern must not restart where the nearest pair of bones changes.
+    if(o.uni||!side){gLab=side||'Joint capsule';fibro(x,y,px,0.82,752);return}
+    fLoc(o.fr,o.s,X,Y);const sa=(hU*sin(o.a)+hV*cos(o.a))*1000;
+    ligamentT(sa,-sI*500,px,mn(dA,dB),side);
     return}
   // the synovial membrane on the inner face of the capsule, and the loose tissue under it. sI is in units of S, which grows with distance as fast
   // as the two bones' distances together (about twice as fast at the margin of a joint, where both bones lie on the same side; much more slowly
@@ -123,8 +124,13 @@ function hArc(C,X,Y){const L=C.e;let e=L[0];if(L.length>1){const A=C.ax;if((X-A[
 // A tendon in its sheath. Bundles of collagen along its course with rows of flat tenocytes, fascicles
 // parted by thin endotenon; outside it a cleft of synovial fluid, a lining of synovial cells, and the fibrous sheath (o.ext mm out).
 function hTendon(x,y,px,d,o){
-  if(d<0){gLab='Tendon';const s=sarc(o.sh,x/1000,y/1000)*1000,g=-d*1000;fibroL(s,g,px,0.9);
-    if(px<40){const q=g+40*vnoise(s/900,g/400,745),k=Math.round(q/330),e=abs(q-k*330);if(k>0&&h2(k,7,746)<0.7){const c=line(e,2.5,px)*det(px,12,40);oE-=0.45*c;oH-=0.004*c;if(c>0.5)gLab='Endotenon'}}
+  if(d<0){let s,g;
+    if(o.cv){if(!curveAt(o.cv,abs(x)/1000,y/1000))return false;
+      s=cvS*1000;g=cvN*1000}
+    else{s=sarc(o.sh,x/1000,y/1000)*1000;g=-d*1000}
+    gLab='Tendon';fibroL(s,g,px,0.9);
+    if(o.base){const db=sdf(o.base,x/1000,y/1000);if(db<0.42){enthesisT(s,g,px,db);return}}
+    if(px<40){const q=g+40*vnoise(s/900,g/400,745),k=Math.round(q/330),e=abs(q-k*330);if((o.cv||k>0)&&h2(k,7,746)<0.7){const c=line(e,2.5,px)*det(px,12,40);oE-=0.45*c;oH-=0.004*c;if(c>0.5)gLab='Endotenon'}}
     return}
   const g=d*1000;
   if(g<28){gLab='Tendon sheath';oE+=0.015;return}
@@ -146,7 +152,9 @@ function hEnd(u){return -33+5*vnoise(u/7,0.5,748)-11*sstep(12,18,u)-8*sstep(-20,
 function handWall(x,y,px,dB,a){
   const X=x/1000,Y=y/1000;hLoc(a.s,X,Y);
   const acral=sstep(37,67,hV),ft=mix(regionFat(X,Y),1900,sstep(-30,-6,hV))*(0.8+0.4*vnoise(x/30000,y/30000,201));
-  wallLayers(x,y,px,-dB*1000,X,Y,acral,a.sh,mix(2300,3300,acral),ft,handDeep,110*sstep(4,-8,hV));
+  // The cut passes from thick palmar skin onto the thinner sides of the fingers.
+  const sk=mix(2300,3300,acral)-550*sstep(70,89,hV);
+  wallLayers(x,y,px,-dB*1000,X,Y,acral,a.sh,sk,ft,handDeep,110*sstep(4,-8,hV));
 }
 function handDeep(x,y,px){
   const e=hEnd(hU);
