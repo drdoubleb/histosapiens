@@ -57,6 +57,13 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `detail.js` | Checks white cell, capillary and pituicyte labels, the integrity of bronchiolar nuclear profiles and changes in mean colour during zoom in longitudinal muscle and corpus luteum. |
 | `coverings.js` | Checks serosa and adventitia on opposing surfaces of the esophagus, stomach, gallbladder and pelvic organs at four magnifications. |
 | `urethra.js` | Follows the male urethral lumen to the surface, including the linings in the prostate, bulb, shaft, fossa and meatus. |
+| `conduction.js` | Walks the sinus node and nodal artery, follows the AV node into the His bundle, and checks myocardial nuclei, discs, capillaries and stain across six resolutions. |
+| `cardiac-valves.js` | Traces both sets of chordae into the papillary muscles. Checks the pulmonary hinge, sagittal mitral orifice, aortomitral curtain and the chamber names on the two faces of each outflow valve. |
+| `thoracic-vessels.js` | Tests the three arch openings, brachiocephalic venous confluence, caval and pulmonary venous connections, coronary walls and sagittal aorta. |
+| `thoracic-airway.js` | Checks tracheal basal and goblet cells and walks the folded bronchiolar wall from its cilia or club cells to the adventitia. |
+| `pulmonary.js` | Checks paired airways and arteries, the arterial lining and coat, septal capillaries and smooth muscle at alveolar openings. |
+| `chest-wall.js` | Crosses both pleural leaves, the lung fissures, intercostal layers and neurovascular bundle, sternal joints and diaphragm. |
+| `mediastinum.js` | Crosses the pericardium on both sides in both sections. Checks esophageal glands and the nuclei of the adult thymus. |
 | `endocardium.js` | Follows the lining from blood to muscle in all four chambers and both atrioventricular openings. Checks the bends at the venous openings, the atrial tour view and the ventricular Purkinje fibres in both sexes. |
 | `urinary.js` | Traces both ureters from the renal pelves to the bladder and both bladder necks into the urethra. Checks the ureteric muscle layers, smooth trigone, lining around each opening, continuity of the wall above the prostate and tour stops. |
 | `gastric.js` | Measures relative pit depth in each region. Checks nuclear clearance across the body glands, low-power tiles on a fresh worker, both curvatures, the sagittal cardia and continuity across a cardiac fold. |

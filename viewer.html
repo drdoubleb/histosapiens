@@ -572,7 +572,7 @@ function home(done){const h=homeView();flyTo(h[0],h[1],h[2],done,true)}
 // and even the slide centre can be empty. Start on tissue near the middle of each
 // section (pancreatic islet, myocardium, pons). Otherwise keep the chosen point,
 // including the intended destination of a flight or a rapid series of key presses.
-const focusFromFit=[[4000,710000],[-21000,450000],[66000,24000]];
+const focusFromFit=[[4000,710000],[-43000,482000],[66000,24000]];
 function objective(m){
   const v=dest||view;stopFlight();
   if(m==='fit'||m==='-'&&v.fit){home();return}
@@ -724,9 +724,12 @@ const STOPS=[
  {t:'Lung',s:'Alveoli and a bronchiole',x:-90,y:430,w:2600,find:'Bronchiole lumen',r:8,step:110,px:20},
  {t:'Alveolar septum',s:'At the corner, a rounded type II cell bulges into the air space. Trace the thin lining past red cells in the capillaries.',x:-90.295,y:430.0105,w:128,h:108},
  {t:'Pulmonary veins',s:'Two veins from each lung enter the left atrium. The right pair passes behind the superior vena cava and right atrium.',x:26,y:415,w:182000,h:88000},
+ {t:'Branches of the aortic arch',s:'Trace the brachiocephalic trunk, left common carotid and left subclavian arteries. The left brachiocephalic vein crosses towards the superior vena cava.',x:22,y:330,w:129000,h:79000},
  {t:'Venae cavae',s:'Both venae cavae open into the right atrium. The right ventricle hides most of the inferior vena cava in this view.',x:-30,y:441,w:78000,h:102000},
  {t:'Atrial endocardium',s:'Follow the flattened endothelial nuclei along the blood. Beneath them, collagen and strands of smooth muscle give way to looser tissue next to the myocardium.',x:35.52,y:413.535,w:620},
- {t:'Myocardium',s:'Intercalated discs, striations',x:70,y:480,w:240},
+ {t:'Sinoatrial node',s:'At the junction of the superior vena cava and right atrium, small pale myocytes weave through collagen around the sinus node artery.',x:-30.98,y:414.55,w:9700,h:8400},
+ {t:'Atrioventricular node',s:'This view brings the AV node into the cut above the septal tricuspid attachment. Follow its pale cords down into the fibrous tissue, where the bundle of His leaves the plane.',x:-12.13,y:436.69,w:13400,h:18300},
+ {t:'Myocardium',s:'Look for central nuclei, fine cross-striations and the darker steps of intercalated discs between neighbouring cells.',x:70,y:480,w:240},
  {t:'Heart valves',s:'The semilunar cusps are closed and the mitral and tricuspid leaflets open. Zoom into a leaflet to compare the collagenous fibrosa with the paler spongiosa.',x:12,y:449,w:66000},
  {t:'Purkinje fibres',s:'Under the endocardium of the left ventricle: large pale cells with their myofibrils at the rim, the conducting system of the heart',x:69.07,y:486,w:600},
  {t:'Coronary artery and vein',s:'The right coronary artery and a cardiac vein, cut across in the fat of the groove between atrium and ventricle',x:-35.25,y:448.14,w:13000},
@@ -923,6 +926,7 @@ const STOPS=[
  {t:'Thymus',s:'In the adult, a flat body of fat behind the sternum; islands of thymic tissue are all that is left of the organ',x:-46.068,y:366.134,w:26000,pl:1},
  {t:'Island of thymic tissue',s:'A dark rim of lymphocytes round a paler core of epithelial cells, where Hassall\'s corpuscles lie',x:-40.3,y:345.84,w:1100,pl:1},
  {t:'Hassall\'s corpuscle',s:'Shells of flattened epithelial cells round a keratinised centre; found only in the thymus',x:-39.85,y:342.13,w:200,pl:1},
+ {t:'Left ventricular outflow tract',s:'Follow the open mitral valve into the ventricle. The anterior leaflet separates the inlet from the outflow tract. A fibrous curtain connects it to the closed aortic valve.',x:-30,y:443,w:74000,h:87000,pl:1},
  {t:'Atlas and dens',s:'The dens of C2 against the anterior arch of C1',x:7,y:167,w:44000,pl:1},
  {t:'Spinal cord',s:'Neurons in the central grey matter. Compare the motor neurons in the transverse section of the ventral horn.',x:17.5,y:230,w:1400,pl:1,find:'Neuron',r:3,step:30,px:4},
  {t:'Lumbar spine',s:'Vertebrae, discs, cauda equina',x:24,y:690,w:125000,pl:1},

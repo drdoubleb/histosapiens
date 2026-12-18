@@ -51,6 +51,7 @@ function thCells(x,y,px,f,zc){ // the tissue of an island at a point f um inside
     if(!core){if(t<0.9){const r=nucFit(li,lj,6.6,0.9,993,2.8);H=nucl(ldx,ldy,r,r*0.94,1,0,px,2.1,0.15)}}   // lymphocytes, nucleus to nucleus
     else if(t<0.4){const r=nucFit(li,lj,6.6,0.9,993,2.7);H=nucl(ldx,ldy,r,r*0.94,1,0,px,2.1,0.15)}
     else if(t<0.58){const a=h2(li,lj,997)*PI,r=nucFit(li,lj,6.6,0.9,993,3.4);H=nucl(ldx,ldy,r,r*0.76,cos(a),sin(a),px,1.15,0.6)}}   // epithelial cells: larger, paler, oval nuclei
+  if(px<2&&H>0.4)gLab=core&&t>=0.4?'Thymic epithelial cell':'Thymocyte';
   oE+=E;oH+=H;
 }
 function thymus(x,y,px,d,o){

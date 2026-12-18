@@ -79,7 +79,7 @@ function buildSagittal(){
   const palY=X=>X<-47?152.5:152.5+0.5*(X+47);                // the level of the middle of the palate
   const naso=(X,Y)=>Y<157&&(X>-37||Y<palY(X));               // above the palate and behind it, down to where the lining becomes squamous
   const adW=(X,Y)=>mn(sstep(-34,-30,X),sstep(144,136,Y));    // how far into the pharyngeal tonsil (0.5 at its edge)
-  const rEso={name:'Esophagus',muc:mucEso,wf:esophagealWall,tm:600,tsm:500,tmp:1500,tad:250,fA:450,cut:30,mH:0.21,mE:0.38};
+  const rEso={name:'Esophagus',muc:mucEso,wf:esophagealWall,sub:esophagealGland,tm:600,tsm:500,tmp:1500,tad:250,fA:450,cut:30,mH:0.21,mE:0.38};
   const rSto={name:'Stomach',muc:mucStomach,tm:1000,tsm:900,tmp:2600,tad:300,fA:2200,cut:40,mH:0.21,mE:0.54};
   const tract=[[-84,164.5],[-76,160],[-62,156.5],[-46,157],[-38,161.5],[-33.5,168],[-31.5,173.5],                 // palate, uvula
     [-28.5,168],[-29.8,160.8],[-33.8,154.5],[-39.5,150.6],[-46,149.3],                                            // the upper side of the soft palate
@@ -145,8 +145,9 @@ function buildSagittal(){
   const airS=mkShape(crSpline(airO,true,0.4),4,0.25,true),at=(x,y)=>sarc(airS,x,y);   // (at: how far round the outline a point of the wall lies)
   const rs={muc:mucResp,cut:14,mH:0.09,mE:0.46,gl:true,sub:airSub};
   const sq={muc:mucSqA,cut:30,mH:0.21,mE:0.38,tmp:0,tad:0};
-  const rTrP=Object.assign({name:'Trachea',tm:250,tsm:700,tmp:600,tad:500,wf:(x,y,px)=>{smusX(x,y,px);gLab='Trachealis muscle'}},rs);
-  const rTrA=Object.assign({name:'Trachea',tm:250,tsm:1500,tmp:0,tad:500,ring:true},rs);
+  const trM={muc:mucTracheal,mH:0.072,mE:0.421};
+  const rTrP=Object.assign({name:'Trachea',tm:250,tsm:700,tmp:600,tad:500,wf:(x,y,px)=>{smusX(x,y,px);gLab='Trachealis muscle'}},rs,trM);
+  const rTrA=Object.assign({name:'Trachea',tm:250,tsm:1500,tmp:0,tad:500,ring:true},rs,trM);
   const rInf=Object.assign({name:'Larynx · infraglottic',tm:250,tsm:1100,tmp:0,tad:250},rs);
   const rCom=Object.assign({},sq,{name:'Larynx · anterior commissure',eK:0.42,eEnd:0.45,eTap:1,tm:150,tsm:700,tad:0,cut:14,mH:0.25,mE:0.4});
   const rVes=Object.assign({name:'Larynx · vestibule',tm:250,tsm:1100,tmp:0,tad:250},rs);
@@ -537,26 +538,45 @@ function buildSagittal(){
   add('Skull',S.cavS,7.4,skullFn);
 
   // ---- thorax ----
-  B('Manubrium',ST([[-40,320],[-52,358]],5.5,2),0.8,0.9);
-  B('Sternum',ST([[-55,366],[-66,420],[-72,468]],5,2),0.8,0.9);
-  C('Xiphoid process',EL(-74,482,2.4,8,0.1,1.5));
+  // The fibrocartilaginous joint at the sternal angle, and a cartilaginous
+  // xiphoid continuous with the body above and the sternal fibres below.
+  addSternalBone('Manubrium',ST([[-40,320],[-53.3,362]],5.5,2),-1);
+  addSternalBone('Sternum',ST([[-54.18,362],[-66,420],[-72,468]],5,2),1);
+  C('Xiphoid process',ST([[-73,472],[-74.3,483],[-73.5,492]],[2.25,2.35,1.15],2));
   // The thymus of an adult: a flat body of fat behind the manubrium and the upper sternum, in front of the aortic arch and the ascending aorta,
   // which run on behind it.
   const thy=NEW(add('Thymus',mkShape(crSpline([[-36.1,326.8],[-37.45,331],[-39.35,337],[-41.25,343],[-43.15,349],[-45.05,355],[-46.6,360],[-47.1,361],[-47.95,362],[-49.5,363],[-50.18,364],[-49.8,365.5],[-49.8,367.2],[-50.4,370],[-51.75,376],[-53.05,382],[-54,386.5],[-54.4,389.3],
     [-52.3,386.8],[-49.85,383.2],[-47.75,378.5],[-46.3,373.6],[-45.4,369],[-43.15,362.3],[-41.75,356.1],[-40.4,349.9],[-38.9,343.8],[-37.45,337.6],[-36,331.5]],true,0.3),4,0,true),0.35,thymus,{ax:1.88,w:350}));   // (w: the loose tissue round it, um)
-  const aoA=add('Ascending aorta',ST([[-37,436],[-41,398],[-41,372]],[9.5,10,9.5],3,true),1.8,vessel,{w:1800,art:true});
+  // The cut follows the left ventricular outflow tract. As in the coronal
+  // section the aortic cusps meet and the mitral leaflets hang open.
+  const ac1=cardiacLeaf('Aortic valve',[[-43.45,436.1],[-39.28,435.95],[-36,432.81]],[0.39,0.3,0.26],-1),
+    ac2=cardiacLeaf('Aortic valve',[[-28.54,436.1],[-32.72,435.95],[-36,432.81]],[0.39,0.3,0.26],1);
+  cardiacLeaf('Mitral valve',[[-25.88,437.9],[-26.15,445.3],[-27.28,451.97]],[0.46,0.32,0.19],1,true);
+  cardiacLeaf('Mitral valve',[[-15.81,438.3],[-17.44,443.7],[-20.93,448.4]],[0.42,0.31,0.2],-1,true);
+  const aoA=add('Ascending aorta',ST([[-36,434],[-41,398],[-41,372]],[7.66,10,9.5],3,true),1.8,vessel,{w:1800,art:true});
+  cardiacOutlet(aoA,ac1,ac2,'Left ventricle');
   // The arch runs back over the root of the lung to become the descending aorta. It passes to the left of the trachea and the oesophagus, which lie in the
   // midline and so are drawn in front of it.
   const dAo=(i)=>{const s0=vi('T5').s0,s1=vi('L4').s0+vi('L4').h,s=s0+(s1-s0)*i/11,c=tab.at(s),r=9.5-2*i/11;return [curvePt(cv,s,-(c.cw+0.8+c.A+1.6+2+r)),r]};
   const aoR=NEW(add('Aortic arch',ST([[-41,374],[-39.5,358],[-31,349],[-14,346],[-1,350],[7,361],dAo(0)[0]],9.5,3,true),1.8,vessel,{w:1800,art:true}));
-  add('Right ventricle',EL(-52,458,8.5,26,0.1,2,true),0.31,chamber,{pk:true});
-  add('Left ventricle',EL(-30,474,9,21,-0.1,2,true),0.31,chamber,{pk:true});
-  add('Left atrium',EL(-19,423,5.5,16,0,2,true),0.12,atrium,{left:true});
-  add('Heart',SP([[-58,392],[-36,381],[-16,388],[-11,412],[-11.5,455],[-18,498],[-42,512],[-63,504],[-69,470],[-67,425]],4),0,heart);
+  // Leave a muscular septum in front of the outflow tract.
+  const rvEdge=ellP(-52,458,8.5,26,0.1);
+  for(let i=0;i<rvEdge.length;i+=2)rvEdge[i]-=2.95*sstep(455,440,rvEdge[i+1])*sstep(-57,-45,rvEdge[i]);
+  add('Right ventricle',mkShape(rvEdge,2,0,true),0.31,chamber,{pk:true});
+  const lv=add('Left ventricle',EL(-30,474,9,21,-0.1,2,true),0.31,chamber,{pk:true});
+  const la=add('Left atrium',EL(-19,423,5.5,16,0,2,true),0.22,atrium,{left:true});
+  // A shared chamber below the two orifices, with the aortomitral curtain
+  // between them. Take both old end walls out of the new openings.
+  const baseLV=NEW(add('Left ventricle',SP([[-43.41,436.08],[-41,430.9],[-35,429.3],[-29.98,431.5],[-28.44,436.08],
+    [-27.33,437.9],[-25.92,437.96],[-23.12,432.51],[-19,429],[-15.84,432.02],[-15.8,438.24],[-17.3,446.19],[-21.61,458.5],
+    [-21.8,468.5],[-26.77,472],[-34.32,472],[-39,467],[-40.25,452.7]],2,true,0.13),0.22,inlet,{atr:la}));
+  baseLV.join=[lv.sh];lv.join=[baseLV.sh];la.ports=[baseLV];la.mouths=[];la.tcl=atriumTile;
+  NEW(add('Heart',SP([[-28.61,436.03],[-28.36,433.13],[-26.16,434.19],[-24.6,435.6],[-25.97,438.17],[-27.71,438.83]],1,true,0.1),0,mitralCurtain,{u:0.81,v:0.586}));
+  add('Heart',SP([[-51,392],[-36,381],[-16,388],[-11.9,412],[-12.2,455],[-18,498],[-42,510.7],[-61.5,502],[-65,470],[-60,425]],4,true),0.48,heart);
   {const pts=[],rad=[],s0=vi('T5').s0,s1=vi('L4').s0+vi('L4').h;
     for(let i=0;i<=11;i++){const s=s0+(s1-s0)*i/11,c=tab.at(s),r=9.5-2*i/11;pts.push(curvePt(cv,s,-(c.cw+0.8+c.A+1.6+2+r)));rad.push(r)}
-    const aoD=add('Descending aorta',ST(pts,rad,3,true),1.5,vessel,{w:1500,art:true});aoR.join=[aoA.sh,aoD.sh];aoA.join=[aoR.sh];aoD.join=[aoR.sh];}
-  add('Diaphragm',ST([[-73,494],[-56,512],[-30,516],[-14,528],[-6,548],[0,575],[4,600]],2,2),0,hmus);
+    const aoD=add('Descending aorta',ST(pts,rad,3,true),1.5,vessel,{w:1500,art:true});aoR.join=[aoA.sh,aoD.sh];aoA.join=[aoR.sh,baseLV.sh];aoD.join=[aoR.sh];}
+  addDiaphragm([[-73,494],[-56,512],[-30,516],[-14,528],[-6,548],[0,575],[4,600]],true);
 
   // ---- abdomen ----
   const liv=add('Liver',SP([[-72,504],[-52,522],[-32,525],[-27,542],[-36,566],[-58,580],[-78,572],[-84,540],[-80,512]],2),0,liver);

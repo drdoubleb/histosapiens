@@ -4,6 +4,11 @@
 // tools/landmarks.js checks these against the same engine used by the slide.
 const [organs,details]=landmarks;
 const folds=organs.filter(row=>row[1]==='Cerebral cortex');
+// A chord or nodal artery is much narrower than the field that shows
+// what it connects. Probe these pins across the usual change of scale.
+const smallCardiac=organs.filter(r=>r[0]==='Sinus node artery'||r[0]==='Bundle of His');
+const cardiacPart=/^(?:Papillary muscle|Chorda tendinea|Supraventricular crest|Aortomitral curtain|Central fibrous body)$/;
+const cardiacDetails=details.filter(r=>cardiacPart.test(r[7]));
 const search=$('search'),results=$('results'),panel=$('side');
 let index,matches=[],active=-1;
 
@@ -23,6 +28,9 @@ const keywords={
   'Pharyngeal tonsil':'adenoid adenoids nasopharynx Waldeyer ring', 'Lingual tonsil':'tongue base Waldeyer ring',
   'Respiratory epithelium':'trachea cilia pseudostratified columnar',
   'Alveolar septum':'lung alveoli gas exchange', 'Bronchial tree':'lungs airway',
+  'Sinoatrial node':'SA node sinus node pacemaker right atrium cardiac conduction heart',
+  'Atrioventricular node':'AV node AVN atrioventricular conduction compact node heart',
+  'Left ventricular outflow tract':'LVOT sagittal heart mitral valve aortic root aortomitral continuity',
   'Myocardium':'heart muscle cardiomyocytes cardiac muscle',
   'Muscular artery':'blood vessel tunica media', 'Femoral artery and vein':'blood vessels',
   'Glomerulus':'kidney nephron renal corpuscle glomeruli',
@@ -209,6 +217,9 @@ async function sampleField(generation){
     if(region==='Cerebral cortex')continue;
     if(pl===plane&&(sx===-1||sx===sex)&&w>=s*8)add(x*1000,y*1000,2)
   }
+  if(s>=3&&s<=100)for(const [,,x,y,w,pl] of s>35?cardiacDetails:smallCardiac){
+    if(pl===plane&&w>=s*8)add(x*1000,y*1000,2)
+  }
   if(s<=100)for(const st of STOPS){
     if(!st.home&&(st.pl|0)===plane&&(st.sex===undefined||st.sex===sex)&&st.w>s*15)
       add((st.fx??st.x)*1000,(st.fy??st.y)*1000,1)
@@ -250,7 +261,8 @@ function candidates(points,tissues,s){
     // out individual cells when their profiles are only a pixel or two across.
     const region=part&&!generic.test(part)&&!/(cell|cyte|blast|nucle(us|i)|capillary|leukocyte|macrophage|neuron)\b/i.test(part);
     const local=root===focus;
-    const usePart=part&&(close||region&&(s<15||plane===2&&s<100)||local&&s<320&&largeRegion.test(part));
+    const usePart=part&&!(part==='Blood'&&root==='Pulmonary artery')&&
+      (close||region&&(s<15||s<=100&&(plane===2||cardiacPart.test(part)))||local&&s<320&&largeRegion.test(part));
     if(p.foldName){
       // Only label the groove over CSF and the gyrus over cortex.
       const groove=/sulcus|fissure/i.test(p.foldName);
