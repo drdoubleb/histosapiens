@@ -97,14 +97,13 @@ function portalPair(b,X,Y,x,y,px){
   const r=1000*hyp(X-t.x,Y-t.y),a=1000*hyp(X-t.u,Y-t.v);
   if(r>47&&a>21)return false;
   gOrg='Liver';
-  if(r<=47){
-    gLab='Portal venule';
-    if(r<43){oE+=0.05;oR+=rbcM(x,y,px,68,0.3)*1.3}
-    else{oE+=0.5;oH+=0.26}
-  }else{
-    gLab='Hepatic arteriole';
-    if(a<12){oE+=0.06;oR+=1.3*redFree(x-1000*t.u,y-1000*t.v,px,3.2,925)}
-    else{oE+=0.9;oH+=0.1+mix(0.2,ringN(atan2(Y-t.v,X-t.u),a,21-a,4.5,7,1.5,4.2,px,1.8,0.3,925),det(px,1.5,5))}}
+  const h=hi(Math.round(1000*t.x),Math.round(1000*t.y),66);
+  if(r<=47)return portalVenule(x-1000*t.x,y-1000*t.y,px,r,47,h);
+  gLab='Hepatic arteriole';
+  if(a<11){lobularBlood(x-1000*t.u,y-1000*t.v,px,11,h+9,0.5);return}
+  const th=atan2(Y-t.v,X-t.u);
+  oE+=a<13.5?0.46:0.9;
+  oH+=0.08+mix(0.2,ringN(th,a,a,12.2,4,0.92,3.6,px,1.8,0.22,h)+ringN(th,a,a,17,7,1.5,4.2,px,1.8,0.3,h+1),det(px,1.5,5))
 }
 
 // The tall epithelium lowers to a single cuboidal row in the smaller

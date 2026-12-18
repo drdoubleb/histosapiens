@@ -38,7 +38,7 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `forearm.js` | Checks both arms in both sexes. Measures the elbow carrying angle, the forearm axis above and below midshaft, the direction of the third metacarpal and the taper of the outline. Checks the hand tour targets, the thumb and the gaps between fingers. |
 | `renal.js` | Checks the tilt and relative heights of the kidneys, both capsules and the fat between them at each upper pole, the renal hila and the kidney and adrenal tour views in both sexes. |
 | `alveoli.js` | Checks pneumocyte and capillary profiles, air fraction, colour and both nasal vestibule transitions. |
-| `bowel.js` | Checks mucosal cells, regional goblet density, submucosal ganglia and an anal duct opening into a crypt. |
+| `bowel.js` | Checks villus capillaries, lacteals, ileal domes, appendiceal follicles, regional goblet density, submucosal ganglia and an anal duct opening into a crypt. |
 | `glands.js` | Tests centroacinar and myoepithelial nuclei, eccrine duct rows and ceruminous glands. |
 | `glomeruli.js` | Checks loop lumens, mesangium, vascular pole, macula densa, papillary drainage and medullary colour. |
 | `immune.js` | Tests hepatic, splenic and nodal profiles, shifted tiles and red cell enrichment of splenic sinuses. |
@@ -66,7 +66,10 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `mediastinum.js` | Crosses the pericardium on both sides in both sections. Checks esophageal glands and the nuclei of the adult thymus. |
 | `endocardium.js` | Follows the lining from blood to muscle in all four chambers and both atrioventricular openings. Checks the bends at the venous openings, the atrial tour view and the ventricular Purkinje fibres in both sexes. |
 | `urinary.js` | Traces both ureters from the renal pelves to the bladder and both bladder necks into the urethra. Checks the ureteric muscle layers, smooth trigone, lining around each opening, continuity of the wall above the prostate and tour stops. |
-| `gastric.js` | Measures relative pit depth in each region. Checks nuclear clearance across the body glands, low-power tiles on a fresh worker, both curvatures, the sagittal cardia and continuity across a cardiac fold. |
+| `gastric.js` | Checks the gastroesophageal junction, open pylorus, pyloric sphincter and stomach muscle layers. Measures relative pit depth in each region. Checks nuclear clearance across the body glands, low-power tiles on a fresh worker, both curvatures, the sagittal cardia and continuity across a cardiac fold. |
+| `abdominal-vessels.js` | Checks the superior mesenteric vessels, the junction behind the pancreas, all three anterior visceral origins on the aorta and their walls. |
+| `colonic.js` | Checks haustral contours, taeniae, muscle and plexus positions, serosa and the mesenteric vessels beside the small bowel. |
+| `pancreatobiliary.js` | Follows the lumens to the ampulla. Checks the neck of the gallbladder, the duodenal lining, both sections of the pancreatic duct, endocrine cells, capillaries and islet zoom transitions. |
 | `gastric-vessels.js` | Traces the left gastric vessels to the coeliac trunk and portal vein, including the hidden confluence. Checks the open arterial lumen and wall at the gastric and splenic origins. |
 | `sulci.js` | Checks fold markers against the tissue, both banks of the insular, cingulate and calcarine sulci, the visual stripe, the callosal margin and medial temporal continuity. |
 | `diencephalon.js` | Checks the deep nuclei and ventricular lining, traces the lumen around the interthalamic adhesion and into the aqueduct. |
@@ -82,8 +85,8 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `sinonasal.js` | Samples sinus linings, turbinates, nasopharynx and tonsillar surfaces. |
 | `hippocampus.js` | Follows the ventricular lining into the alveus and fimbria, checks the open sulcus, traces the CA and dentate layers, and measures shape and alignment of identified pyramidal cells on both sides. Checks the distribution and zoom range of hilar mossy cells and interneurons. |
 | `cortical.js` | Checks cortical neuron profiles, the orientation and nuclear contrast of a motor Betz cell, and appearance after a change of plane. |
-| `splenic.js` | Traces the splenic artery and vein to four hilar branches. Checks the sleeves of connective tissue and the portal confluence behind the pancreas. |
-| `hepatic.js` | Follows both hepatic ducts to their interlobular branches, checks both sides of the walls against the full outlines and verifies the lining, portal vessels and lobule tour. |
+| `splenic.js` | Traces the splenic artery and vein to four hilar branches. Checks the sleeves of connective tissue and the portal confluence behind the pancreas. Checks white pulp clearance, red pulp cells and zoom transitions. |
+| `hepatic.js` | Follows both hepatic ducts to their interlobular branches, checks both sides of the walls against the full outlines and verifies the lining, portal vessels and lobule tour. Samples complete portal triads, central vein walls and the change to low power. |
 | `nodes.js` | Checks cervical and thoracic nodes around each capsule in both anatomies, including hilar vessels, adjacent landmarks and the position of each tour label. |
 | `bronchi.js` | Traces each airway from its parent in both coronal anatomies. Checks the lobes, nearby vessels and nodes, wall layers, alveolar openings and tour labels. |
 | `spermatic.js` | Checks the germ cell stages and compares the lining, stereocilia, muscle coat and sperm density in the epididymal head and tail. Traces the duct system in both sections and checks the rectal wall beside the seminal vesicle and the tour stops. |

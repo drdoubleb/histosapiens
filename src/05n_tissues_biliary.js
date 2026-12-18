@@ -70,3 +70,11 @@ function oddi(x,y,px,g,t,o,duo){
     else smusF(x,y,px,0);
     oE=mix(E,oE,k);oH=mix(H,oH,k)}
 }
+
+// The same columnar duct in longitudinal section and cut across at the
+// neck. Pancreatic juice leaves a clear lumen.
+function pancreaticDuct(sh,lum){
+  return NEW(tubeOrg('Pancreatic duct',sh,'gi',{muc:mucBile,lum,tm:90,tsm:0,tmp:300,tad:150,
+    cut:25,mH:0.145,mE:0.337,sero:false,axial:true,seed:954,
+    wf:(x,y,px,g,t,o,t0)=>ductWall(x,y,px,g,t,o,t0,0.03,1)}))
+}

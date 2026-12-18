@@ -35,7 +35,31 @@ for(const sex of [0,1]){
         assert.match(q.organ,/^Splenic |^Spleen/);
         parts.add(q.part)}
       for(const part of ['Blood','Tunica media','Adventitia','Hilar trabecula'])assert.ok(parts.has(part),[x,y,dir,part].join(' '))}}
+  // Trabeculae used to cut through follicles and even their germinal
+  // centres. Sample the medial margin too, where the capsule and
+  // branches from the hilum limit the room available to a follicle.
+  let white=0;
+  for(let i=0;i<180;i++)for(let j=0;j<160;j++){
+    const x=122+i/10,y=616+j/10;
+    if(at(x,y,16).organ!=='Spleen · white pulp')continue;
+    white++;
+    for(const [dx,dy] of [[0.02,0],[0,-0.02],[-0.02,0],[0,0.02]]){
+      const q=at(x+dx,y+dy,16);
+      assert.doesNotMatch(q.part,/trabecula|capsule/i,x+', '+y)
+    }
+  }
+  assert.ok(white>1000,'too little white pulp in splenic field');
+  for(const [x,y,part,region=part] of [
+    [125.75,628.025,'Germinal centre'],[125.75,627.95,'Mantle zone'],[125.75,627.85,'Marginal zone'],
+    [130.4308,627.9998,'Red pulp macrophage','Splenic cord'],
+    [130.4583,628.0256,'Splenic sinus endothelium','Splenic sinus']]){
+    for(const p of [0.25,0.5,1,2])assert.equal(at(x,y,p).part,part);
+    assert.equal(at(x,y,4).part,region)}
+  // Adjacent resolutions on either side of former hard cutoffs.
+  for(const [x,y,p] of [[125.75,623.1,120],[130.116,628.03,900]]){
+    const rgb=at(x,y,p).rgb;
+    assert.ok(at(x,y,p-1).rgb.every((c,i)=>Math.abs(c-rgb[i])<1))}
   for(const title of ['Splenic vessels','Splenic hilum']){
     const p=stops().find(s=>s.t===title);
     assert.match(at(p.x,p.y,65).organ,/^Splenic artery/)}}
-console.log('Splenic vessels passed in both anatomies at 1, 16 and 65 µm/px, including all four hilar branches.');
+console.log('Splenic vessels and hilar branches, follicle clearance and red pulp profiles passed in both anatomies.');

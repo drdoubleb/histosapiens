@@ -572,7 +572,7 @@ function home(done){const h=homeView();flyTo(h[0],h[1],h[2],done,true)}
 // and even the slide centre can be empty. Start on tissue near the middle of each
 // section (pancreatic islet, myocardium, pons). Otherwise keep the chosen point,
 // including the intended destination of a flight or a rapid series of key presses.
-const focusFromFit=[[4000,710000],[-43000,482000],[66000,24000]];
+const focusFromFit=[[3904,709997],[-43000,482000],[66000,24000]];
 function objective(m){
   const v=dest||view;stopFlight();
   if(m==='fit'||m==='-'&&v.fit){home();return}
@@ -747,6 +747,7 @@ const STOPS=[
  {t:'Cusp of the valve',s:'A thin plate of collagen with endothelium on both faces',x:45.7,y:1007,w:200},
  {t:'Hepatic veins',s:'The right, middle and left hepatic veins drain into the inferior vena cava just below its opening in the diaphragm.',x:-34,y:570.2,w:144000,h:124000},
  {t:'Liver lobule',s:'Central vein to portal tract',x:-80,y:620,w:2000},
+ {t:'Portal triad',s:'Compare the broad thin-walled venule, the small muscular arteriole and the cuboidal lining of the bile duct.',x:-79.414,y:620.786,w:205,h:175},
  {t:'Hepatocytes',s:'Trace a pale sinusoid between the plates. The plumper cell at the centre projects into the lumen, suggesting a Kupffer cell.',x:-80.196,y:620.009,w:150},
  {t:'Intrahepatic ducts',s:'Trace bile from both lobes toward the porta hepatis. The right anterior and posterior sectoral ducts meet on the left of the screen.',x:-66,y:616.4,w:157000,h:119000},
  {t:'Segmental bile duct',s:'Smaller tributaries enter a segmental duct. Follow the white lumen toward the right posterior sectoral duct.',x:-97,y:632,w:31000,h:29000},
@@ -761,22 +762,23 @@ const STOPS=[
  {t:'Major duodenal papilla',s:'The common bile duct and the pancreatic duct meet in the ampulla, ringed by the sphincter of Oddi, and open at the tip of the papilla',x:-40.8,y:710.8,w:12000},
  {t:'Ampullary opening',s:'Follow the columnar lining around the lips of the opening. The crypts begin farther along the duodenal surface.',x:-42.965,y:710.32,w:2510,h:2300},
  {t:'Duodenum',s:'Villi over Brunner glands',x:-48.9,y:693,w:2000},
- {t:'Duodenojejunal flexure',s:'The duodenum turns forward as the jejunum; its Brunner glands have thinned out on the way',x:30,y:719,w:30000},
+ {t:'Duodenojejunal flexure',s:'The duodenum turns forward as the jejunum; its Brunner glands have thinned out on the way',x:29,y:713,w:36000,h:31000},
  {t:'Gastroesophageal junction',s:'Squamous meets columnar',x:44.01,y:574.58,w:2600},
  {t:'Gastric cardia',s:'Just beyond the esophagus, a narrow band of coiled glands secretes mucus.',x:46.25,y:577.3,w:1800,h:1500},
  {t:'Gastric fundus',s:'Shallow pits lead to long glands. Look for pink parietal cells and the darker chief cells near the base.',x:82,y:569.42,w:1900,h:1750},
  {t:'Stomach',s:'In the body, follow a pit into two narrow glands. A parietal cell lies at the centre of this field.',x:113.3,y:612,w:1500,find:'Parietal cell',r:2,step:30,px:2},
  {t:'Gastric antrum',s:'Pits extend about halfway down the mucosa. Short, branching pyloric glands with pale mucous cells open into their bases.',x:49,y:674.116,w:1900,h:1750},
+ {t:'Pylorus',s:'Follow the thick circular muscle of the pyloric sphincter. Beyond it, duodenal villi and Brunner glands replace the deep gastric pits and mucous glands.',x:28,y:668.8,w:28000,h:22000},
  {t:'Splenic vessels',s:'Follow the winding splenic artery above the pancreas. The wider vein passes behind the pancreas on its way to the portal vein.',x:72,y:675.9,w:174000,h:166000},
  {t:'Splenic hilum',s:'The artery divides above the venous tributaries. Trabeculae carry the vessels into the spleen.',x:119,y:637,w:44000,h:53000},
  {t:'Spleen',s:'Find the eccentric arteriole and the dense sleeve of lymphocytes around it. Beyond the white pulp, red cells fill the sinuses.',x:130,y:628,w:1100},
- {t:'Splenic red pulp',s:'Follow the red cells along a sinus. Elongated nuclei mark its wall. The intervening cords contain a mixture of cells.',x:130.42,y:628,w:295,h:245},
+ {t:'Splenic red pulp',s:'Follow the red cells along a sinus. Elongated nuclei mark its wall. Look for larger, pale macrophages in the intervening cords.',x:130.42,y:628,w:295,h:245},
  {t:'Lymph node',s:'Capsule and subcapsular sinus, cortex with follicles, paracortex, and a medulla of cords and sinuses that reaches the hilum',x:152,y:399,w:16000},
  {t:'Lymphoid follicle',s:'A germinal centre with tingible body macrophages, inside its mantle of small lymphocytes',x:155.295,y:394.984,w:700},
  {t:'High endothelial venule',s:'In the paracortex: cuboidal endothelium, where lymphocytes leave the blood',x:152.642,y:395.2904,w:220},
  {t:'Medullary cords and sinuses',s:'Zoom into the pale sinuses to find large histiocytes. Scattered plasma cells lie in the darker cords.',x:151.688,y:399.48,w:965,h:820},
  {t:'Hilum of a lymph node',s:'Artery, vein and an efferent lymphatic vessel in connective tissue',x:153.85,y:402.3,w:1600},
- {t:'Pancreas',s:'An islet among acini',x:20,y:700,w:560,find:'Islet of Langerhans',r:2.5,step:45,px:8},
+ {t:'Pancreas',s:'A pale endocrine islet among darker pancreatic acini. Follow the small capillaries between the cords of islet cells.',x:20.401,y:701.827,w:510},
  {t:'Centroacinar cell',s:'A pale cell in the middle of a dark acinus marks the beginning of the duct system.',x:19.233,y:701.27,w:160,h:140},
  {t:'Kidney',s:'Right kidney with cortex, medulla and pelvis. A thin layer of fat separates the upper pole from the right adrenal gland.',x:-79,y:744,w:94000,h:142000},
  {t:'Glomerulus',s:'Follow the capillary loops around the mesangium. A clear urinary space separates the tuft from the capsule.',x:-100,y:752,w:420,find:'Glomerular tuft',r:1.5,step:35,px:4},
@@ -793,6 +795,7 @@ const STOPS=[
  {t:'Small intestine',s:'Villi and crypts',x:39.4,y:807.8,w:1500,find:'Crypt of Lieberkühn',r:2,step:30,px:3},
  {t:'Villus at high power',s:'Look for a plasma cell with an off-centre nucleus beside the pale lacteal. A few small lymphocytes sit among the enterocytes.',x:38.8,y:807.648,w:165,h:145},
  {t:'Paneth cells',s:'At the crypt base',x:39.49,y:807.81,w:210,find:'Paneth cell',r:0.4,step:5,px:1},
+ {t:"Peyer's patch",s:'Look for several lymphoid follicles together in the terminal ileum. The villi give way to a low dome over each follicle.',x:-98.0874,y:805.8908,w:9800},
  {t:'Colon',s:'Crypts full of goblet cells',x:-114.8,y:760,w:900,find:'Goblet cell',r:1.6,step:25,px:2},
  {t:'Ileocecal valve',s:'Follow the villi onto the inner faces of the two lips. Near the free edges, short villi give way to straight crypts. Circular muscle extends into each lip.',x:-112.7,y:803.65,w:14700,h:14800},
  {t:'Submucosal plexus',s:'Pale ganglion cells with prominent nucleoli lie among the small dark nuclei of supporting cells in the colon submucosa.',x:-114.232,y:761.751,w:170,h:160},
@@ -931,7 +934,9 @@ const STOPS=[
  {t:'Spinal cord',s:'Neurons in the central grey matter. Compare the motor neurons in the transverse section of the ventral horn.',x:17.5,y:230,w:1400,pl:1,find:'Neuron',r:3,step:30,px:4},
  {t:'Lumbar spine',s:'Vertebrae, discs, cauda equina',x:24,y:690,w:125000,pl:1},
  {t:'Intervertebral disc',s:'Annulus fibrosus around the nucleus pulposus',x:12,y:699.5,w:44000,pl:1},
+ {t:'Visceral branches of the aorta',s:'Trace the coeliac trunk and the superior and inferior mesenteric arteries from the front of the abdominal aorta.',x:-20,y:651,w:146000,h:139000,pl:1},
  {t:'Superior mesenteric artery',s:'The left renal vein and the duodenum cross the midline between it and the aorta',x:-30,y:652,w:72000,pl:1},
+ {t:'Transverse colon',s:'Three bands of longitudinal muscle thicken the outer coat. The mesocolon carries the middle colic vessels towards the bowel.',x:-64,y:685.7,w:50000,h:63000,pl:1},
  {t:'Rectum and anal canal',s:'Rectal crypts extend below the sling of puborectalis. A short transitional zone separates the rectal and squamous linings.',x:7,y:916,w:24500,h:25000,pl:1,sex:0},
  {t:'Anal transition zone',s:'Follow the duct of an anal gland to a crypt near the change from stratified columnar to squamous epithelium.',x:7.2142,y:923.5782,w:970,h:925,pl:1,sex:0},
  {t:'Female bladder neck',s:'The bladder narrows into the short urethra in front of the vagina. Follow the smooth muscle around the outlet',x:-46.85,y:891.5,w:29000,pl:1,sex:0},

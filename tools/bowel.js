@@ -46,8 +46,32 @@ function analCanal(sex){
   const transition=sex?[-14661,923585]:[7277,923282];
   assert.equal(at(...transition),'Anal transitional epithelium')
 }
+// Follow the lining through the lymphoid domes into the aggregated
+// follicles. The neighbouring crypts stay open and the villi stop at
+// the shoulders of the ileal domes. All distances here are µm.
+function gutFollicles(){
+  for(const [organ,x,y,a,b] of [
+    ['Ileum',-98087.4,805890.8,-98370.4,806418.7],
+    ['Appendix',-98870.2,845396,-98349.7,845113.9],
+    ['Appendix',-95879.5,845186.7,-96342.7,845407.3]]){
+    const at=(t,px)=>E.identify(x+t*(a-x),y+t*(b-y),px);
+    for(const px of [1,4]){
+      const seen=new Set();
+      for(let n=0;n<=600;n++){
+        const q=at(n/600,px);
+        assert.equal(q.organ,organ);
+        seen.add(q.part)}
+      for(const p of ['Germinal centre','Mantle zone','Subepithelial dome','Follicle-associated epithelium'])
+        assert.ok(seen.has(p),organ+' missing '+p);
+      for(const p of ['Lumen','Crypt lumen','Muscularis mucosae','Villus epithelium'])
+        assert.ok(!seen.has(p),organ+' dome crossed by '+p);
+      assert.equal(at(1.06,px).part,'Lumen')}
+    for(const px of [16,64,128])assert.equal(at(0,px).part,organ==='Ileum'?"Peyer's patch":'Lymphoid follicle')}
+  profile(38876,807590,'Villus capillary','Villus core');
+  assert.equal(E.identify(38865.7,807614.7,1).part,'Lacteal');
+}
 for(const sex of [0,1]){
-  E.setSex(sex);E.setPlane(0);
+  E.setSex(sex);E.setPlane(0);gutFollicles();
   profile(38800,807648,plasma,'Villus core');
   profile(38821,807632,lymph,'Villus core');
   profile(38790,807591,iel,'Villus epithelium');
