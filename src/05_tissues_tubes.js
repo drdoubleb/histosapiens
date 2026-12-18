@@ -765,6 +765,17 @@ function tube(x,y,px,d,o){
       jt*=sstep(70,330,abs(sm-o.sK[0]));
       sm=sKs(o.sK,sm)
     }}   // round a shared corner the glands turn with the surface (see mrgFoot)
+  // The transverse colon has its own closed, folded surface. Measure
+  // depth and crypt spacing from that surface, leaving the outer coats
+  // on the original ellipse. The midline test below can clip its crests.
+  if(muc===mucColon&&o.lining){
+    fA=0;
+    if(g<tm+100){
+      gm=1000*sdf(o.lining,x/1000,y/1000);
+      if(gm<0){gLab='Lumen';return}
+      if(gm<tm)sm=sarc(o.lining,x/1000,y/1000)*o.cryptScale
+    }
+  }
   if(fA&&o.sh.poly){const cl=o.clr||(o.clr=tubeClr(o)),q=sRaw/(o.sh.L*1000)*cl.length-0.5,i0=floor(q),n=cl.length,c0=cl[(i0+n)%n],c1=cl[(i0+1+n)%n],t=q-i0;
     if(muc===mucStomach){
       // A step in the slope of a ruga cuts every gland crossing it. Limit the
@@ -1026,5 +1037,6 @@ function tubeDepth(o,x,y,fA){ // depth of any point below the lumen surface of a
   // tdO: at least how far the point lies from the wall of a thin tube that runs through this one's (J.own: the ampulla through the papilla), which
   // holds what is nearer its lumen than this one's, as far as J.ext from it
   if(o.mrg)for(let i=0;i<o.mrg.length;i++){const J=o.mrg[i],X=x/1000,Y=y/1000;if(J.bx&&(X<J.bx[0]||Y<J.bx[1]||X>J.bx[2]||Y>J.bx[3]))continue;const gj=sdf(J.sh,X,Y)*1000;if(gj<(J.sh.band-0.1)*1000&&gj-g<tdJ)tdJ=gj-g;if(J.own){const e=mx(gj-J.ext*1000,(gj-g)/2);if(e<tdO)tdO=e}}
-  if(fA){const s0=sO>=0?sO:sarc(o.sh,x/1000,y/1000)*1000,s=o.sK?sKs(o.sK,s0):s0,u=s*tbFM/o.fP,ph=TAU*u+2.4*vn1p(u*0.5,o.fN/2,o.seed),q=0.5+0.5*sin(ph),k=o.fK||1,f=fA*q**k,fd=fA*k*q**(k-1)*0.5*cos(ph)*TAU*tbFM/o.fP;tdGm=(g+f)/sqrt(1+fd*fd)}
+  if(o.lining)tdGm=1000*sdf(o.lining,x/1000,y/1000);
+  else if(fA){const s0=sO>=0?sO:sarc(o.sh,x/1000,y/1000)*1000,s=o.sK?sKs(o.sK,s0):s0,u=s*tbFM/o.fP,ph=TAU*u+2.4*vn1p(u*0.5,o.fN/2,o.seed),q=0.5+0.5*sin(ph),k=o.fK||1,f=fA*q**k,fd=fA*k*q**(k-1)*0.5*cos(ph)*TAU*tbFM/o.fP;tdGm=(g+f)/sqrt(1+fd*fd)}
 }

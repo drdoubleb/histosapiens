@@ -78,7 +78,7 @@ function unitSides(k,i,j,size,jit,seed){
 }
 // A bundle or lobule spans many samples even at low power. Reuse
 // its sides as for a follicle, with no rounding or displacement.
-function unitBorder(x,y,size,jit,seed,soft=0){
+function unitBorder(x,y,size,jit,seed,soft=0,rounding=secDetail){
   voro(x,y,size,jit,seed);
   if(!sides)sides=new Float64Array(16*80);
   const k=(seed&15)*80;
@@ -92,7 +92,7 @@ function unitBorder(x,y,size,jit,seed,soft=0){
   vNx=sides[nn];vNy=sides[nn+1];vB=best;
   if(!soft)return;
   const t=mx(0,soft-(next-best));
-  vBS=best-0.25*t*t/soft*secDetail;
+  vBS=best-0.25*t*t/soft*rounding;
 }
 
 // Gentle deviations around the edge are in um. Their scale does not grow with the size of a follicle.

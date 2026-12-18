@@ -2,6 +2,34 @@
 // only the outer longitudinal coat gathers into the three taeniae.
 const assert=require('node:assert/strict'),{engine}=require('./lib'),E=engine();
 const hit=(x,y,px=1)=>E.identify(x*1000,y*1000,px);
+// Follow the entire mucosal surface, including the point where the
+// outline closes. A clipped fold can expose the lamina propria to the
+// lumen or leave a sharp notch even when the outer wall is intact.
+function lining(px){
+  const n=720,radii=[],faces=new Set(['Surface epithelium','Crypt of Lieberkühn',
+    'Crypt lumen','Goblet cell','Intraepithelial lymphocyte']);
+  let mouths=0;
+  for(let i=0;i<n;i++){
+    const a=2*Math.PI*i/n,c=10*Math.cos(a),s=7.5*Math.sin(a);
+    const ray=r=>hit(-64+r*c,676+r*s,px);
+    let lo=0.5,hi=1.06;
+    for(let j=0;j<15;j++){
+      const m=(lo+hi)/2;
+      if(ray(m).part==='Lumen')lo=m;else hi=m
+    }
+    radii.push(hi);
+    const q=ray(hi+0.001); // within 10 µm of the luminal surface
+    assert.equal(q.organ,'Transverse colon');
+    assert.ok(px>=26?q.part==='Mucosa':faces.has(q.part),'Exposed '+q.part+' at ray '+i);
+    if(q.part==='Crypt lumen')mouths++
+  }
+  if(px<26)assert.ok(mouths>50,'Open crypts around the lumen');
+  assert.ok(Math.min(...radii)<0.72&&Math.max(...radii)>0.97,'Preserve the folds');
+  // A point should be within 5 µm of the radial interpolation between
+  // its two neighbours half a degree away, even at the tip of a fold.
+  for(let i=0;i<n;i++)assert.ok(Math.abs(2*radii[i]-radii[(i+n-1)%n]-radii[(i+1)%n])<0.001,
+    'Notch in the transverse colon at ray '+i)
+}
 for(const sex of [0,1]){
   E.setSex(sex);
   E.setPlane(0);
@@ -27,6 +55,7 @@ for(const sex of [0,1]){
     assert.equal(hit(-113.22,749.38,1).part,'Myenteric (Auerbach) plexus');
   }
   E.setPlane(1);
+  for(const px of [1,4,16,32])lining(px);
   for(const px of [1,4,16]){
     // The small-bowel profiles turn with their mesenteric attachments.
     for(const [name,x,y] of [
@@ -56,4 +85,4 @@ for(const sex of [0,1]){
   assert.equal(hit(-64,686.4).part,'Peritoneal cavity');
   assert.equal(hit(-63.9,685.304,0.5).part,'Ganglion cell');
 }
-console.log('Haustral grooves, three taeniae, enteric plexuses and the free serosal surface passed in both anatomies.');
+console.log('Haustral grooves, continuous transverse colon lining, three taeniae, enteric plexuses and the free serosal surface passed in both anatomies.');

@@ -51,36 +51,55 @@ function fatIn(x,y,px,lab,rest){const e0=oE,h0=oH,r0=oR,k0=oK,y0=oY,cs=fat(x,y,p
 function lobMix(c,sE,sH,e0,h0){ // lay a septum of tone (sE,sH) over the share c of a pixel whose fat was added after (e0,h0)
   const fE=oE-e0,fH=oH-h0,D=0.85*(sE-fE)+0.7*(sH-fH),s=abs(D)<1e-4?c:-Math.log(1-c*(1-exp(-D)))/D;oE=e0+fE+s*(sE-fE);oH=h0+fH+s*(sH-fH)}
 const FLD=0.85*(0.7-FATE)+0.7*(FIBH-FATH),FLS=-Math.log(1-0.0244*(1-exp(-FLD)))/FLD,FLE=FATE+FLS*(0.7-FATE),FLH=FATH+FLS*(FIBH-FATH);   // fat with its septa, from far off
-// A septum does not cut through fat cells. Each cell belongs whole to the lobule its centre lies in, and the septum runs between the cells
-// of one lobule and those of the next, turning with their borders. fzD: the distance (um) from a point to the middle of the nearest border
-// between its own fat cell and a cell of another lobule (1e9 if there is none within 60 um); fzNx,fzNy: the normal of that border.
-// (From 48 um per pixel the turns are smaller than a pixel and the septum is the straight line they follow.)
-let fzD=0,fzNx=1,fzNy=0;
-const lbP=new Float64Array(18);let lbI=1e9,lbJ=1e9;   // the nine lobule centres round the last point asked about (points come in runs)
-function lobOf(x,y){ // the lobule a point lies in, as one number
-  const qx=x/2300,qy=y/2300,ix=floor(qx),iy=floor(qy);let best=1e9,b=0;
-  if(ix!==lbI||iy!==lbJ){lbI=ix;lbJ=iy;for(let j=-1,k=0;j<=1;j++)for(let i=-1;i<=1;i++,k+=2){const h=hi(ix+i,iy+j,13);lbP[k]=ix+i+0.5+((h&65535)/65536-0.5)*0.85;lbP[k+1]=iy+j+0.5+((h>>>16)/65536-0.5)*0.85}}
-  for(let k=0;k<18;k+=2){const cx=lbP[k]-qx,cy=lbP[k+1]-qy,d=cx*cx+cy*cy;if(d<best){best=d;b=k}}
-  return (ix+(b>>1)%3)*8191+iy+((b>>1)/3|0)}
-function fatZig(x,y){
-  const S=84,J=0.9,qx=x/S,qy=y/S,ix=floor(qx),iy=floor(qy);let best=1e9,bi=0,bj=0,bx=0,by=0,own=-1,m=1e9,se=0;fzD=1e9;
-  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const h=hi(ix+i,iy+j,11),cx=ix+i+0.5+((h&65535)/65536-0.5)*J-qx,cy=iy+j+0.5+((h>>>16)/65536-0.5)*J-qy,d=cx*cx+cy*cy;
-    if(d<best){best=d;bi=ix+i;bj=iy+j;bx=cx;by=cy}}
-  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){if(i===0&&j===0)continue;
-    const h=hi(bi+i,bj+j,11),cx=bi+i+0.5+((h&65535)/65536-0.5)*J-qx,cy=bj+j+0.5+((h>>>16)/65536-0.5)*J-qy,ex=cx-bx,ey=cy-by,l=sqrt(ex*ex+ey*ey),d=(cx*cx+cy*cy-best)/(2*l)*S;
-    if(d<60){if(own<0)own=lobOf((qx+bx)*S,(qy+by)*S);if(lobOf((qx+cx)*S,(qy+cy)*S)!==own){se+=exp(-d/7);if(d<m){m=d;fzNx=ex/l;fzNy=ey/l}}}}
-  if(se>0){fzD=-7*Math.log(se);if(fzD<0)fzD=0}   // (where the septum turns a corner of the cell, the corner is rounded)
+// Bend the whole lobule gently over several cells. The same course is used at every zoom and to
+// decide which fat cells belong to it. A slight rounding where two sides meet gives a wider junction.
+function fatLobule(x,y){
+  unitBorder(x+105*(vnoise(x/340,y/340,914)-0.5),y+105*(vnoise(x/340,y/340,915)-0.5),2300,0.85,13,72,1);
+  return vI*8191+vJ;
+}
+// Near a septum let only seeds on this side compete for each patch of fat. A centre in the
+// collagen drops out altogether, so there are no slivers of the same cell on opposite banks.
+// Cache the centres and their lobules across a tile, and the shortlist across a run of pixels.
+const flSites=new Float64Array(64*8*5).fill(NaN),flList=new Uint16Array(25);
+let flI=NaN,flJ=NaN,flOwn=NaN,flN=0;
+function fatBank(x,y,own,depth){
+  const ix=floor(x/84),iy=floor(y/84),a=flSites;
+  if(flI!==ix||flJ!==iy||flOwn!==own){
+    flI=ix;flJ=iy;flOwn=own;flN=0;
+    for(let j=iy-2;j<=iy+2;j++)for(let i=ix-2;i<=ix+2;i++){
+      const k=((j&7)*64+(i&63))*5;
+      if(a[k]!==i||a[k+1]!==j){
+        const h=hi(i,j,11);a[k]=i;a[k+1]=j;
+        const u=a[k+2]=(i+0.5+((h&65535)/65536-0.5)*0.9)*84,v=a[k+3]=(j+0.5+((h>>>16)/65536-0.5)*0.9)*84;
+        const b=fatLobule(u,v);a[k+4]=vBS>20?b:NaN;
+      }
+      if(a[k+4]===own)flList[flN++]=k;
+    }
+  }
+  if(!flN)return;
+  let best=1e9,m=0;
+  for(let n=0;n<flN;n++){const k=flList[n],u=x-a[k+2],v=y-a[k+3],d=u*u+v*v;if(d<best){best=d;m=k}}
+  fcPX=x;fcPY=y;fcS=5;fcI=a[m];fcJ=a[m+1];fcX=a[m+2];fcY=a[m+3];fcDx=x-fcX;fcDy=y-fcY;fcF=sqrt(best);
+  // Same soft minimum as fatSeed, now including the face against the septum.
+  const reach=(fcF+30)*(fcF+30);
+  let d=depth,sum=d<15?exp(-d/5)-0.049787:0;
+  for(let n=0;n<flN;n++){const k=flList[n];if(k===m)continue;
+    const u=x-a[k+2],v=y-a[k+3],r=u*u+v*v;if(r>=reach)continue;
+    const b=(r-best)/(2*hyp(u-fcDx,v-fcDy));
+    if(b<d)d=b;if(b<15)sum+=exp(-b/5)-0.049787;
+  }
+  fcB=d;fcD=sum>0?mn(d,-5*Math.log(sum*1.052396)):d;
 }
 function fatLob(x,y,px,lim){ // lim: um to a surface that the fat cells beside it end at (a serous membrane), if there is one
   gLab='Adipose tissue';
   if(px>=250){oE+=FLE;oH+=FLH;return}
-  unitBorder(x,y,2300,0.85,13);let sb=vB,nx=vNx,ny=vNy;
-  if(px<48){if(sb<(px<16?150:112+0.5*px)){fatZig(x,y);sb=fzD;nx=fzNx;ny=fzNy}else sb=1e9}   // (the turning septum strays at most 94 um from the straight one, and no cell further than 135 um away is touched: measured)
-  const L=lim===undefined?1e9:lim;
-  if(px<16){if(sb<11){gLab='Fibrous septum';septum(x,y,px,sb,nx,ny,0.7,11);return}fat(x,y,px,sb-11<L?sb-11:L);return}
-  const c=line(sb,px<48?11:14.3,px);   // (the straight line is 1.3 times shorter than the turning one, and wider by as much: the same share of the tissue)
-  if(c>=1){gLab='Fibrous septum';septum(x,y,px,sb,nx,ny,0.7,11);return}
-  const e0=oE,h0=oH;fat(x,y,px,sb-11<L?sb-11:L);
+  const own=fatLobule(x,y),sb=vBS,hw=13.5,c=px<16?+(sb<hw):line(sb,hw,px);
+  if(c>=1){gLab='Fibrous septum';septum(x,y,px,sb,vNx,vNy,0.7,hw,true);return}
+  // Outside this strip the ordinary cells already agree, including the 15 um of corner rounding.
+  const bank=px<30&&sb<155;
+  if(bank)fatBank(x,y,own,mx(0,sb-hw));
+  const e0=oE,h0=oH;fat(x,y,px,lim);
+  if(bank)fcS=0;   // the restricted set of centres is local to lobular fat
   if(c>0){lobMix(c,0.7,FIBH,e0,h0);if(c>0.5)gLab='Fibrous septum'}
 }
 function smusL(u,v,px,lam){ // smooth muscle, cells running along u. lam: spacing of elastic lamellae in v, which the nuclei keep clear of; without it the cells undulate gently
@@ -1053,12 +1072,17 @@ function fibroP(x,y,px,amt,sh,dep){ // collagen parallel to a surface known only
   }
   oE+=E;oH+=H;
 }
-function septum(x,y,px,b,nx,ny,amt,hw){ // a thin fibrous septum along a Voronoi border (this point is b from it, normal nx,ny; half-width hw): fibres and nuclei run along it
+function septum(x,y,px,b,nx,ny,amt,hw,lobular){ // a thin fibrous septum along a Voronoi border (this point is b from it, normal nx,ny; half-width hw): fibres and nuclei run along it
   let E=amt,H=FIBH;
   if(px<20){const d=det(px,4,20),sg=nx>0||nx===0&&ny>0?1:-1,t=sg*(y*nx-x*ny),n=vnoise(t/60,sg*b/4.5+3*vnoise(t/90,0.5,921),922);
     E*=1+d*((n-0.5)*0.6+(vnoise(x/11,y/11,908)-0.5)*0.2);
     if(px<5){voro(x,y,30,0.9,923);const w=det(px,2,5);let h=0;
-      if(h2(vI,vJ,924)<0.45&&abs(b+nx*vDx+ny*vDy)<hw-1.6)h=nucl(vDx,vDy,6,1.2,-ny,nx,px,1.9,0.15);
+      if(h2(vI,vJ,924)<0.45){
+        const dx=vDx,dy=vDy;
+        if(lobular){ // At a branching septum take one direction for the entire fibroblast nucleus.
+          if(vF<8.5){fatLobule(x-dx,y-dy);if(vBS<hw-3.5)h=nucl(dx,dy,6,1.2,-vNy,vNx,px,1.9,0.15)}
+        }else if(abs(b+nx*dx+ny*dy)<hw-1.6)h=nucl(dx,dy,6,1.2,-ny,nx,px,1.9,0.15);
+      }
       H=mix(H,h,w)}}
   oE+=E;oH+=H;
 }

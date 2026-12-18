@@ -68,7 +68,8 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `urinary.js` | Traces both ureters from the renal pelves to the bladder and both bladder necks into the urethra. Checks the ureteric muscle layers, smooth trigone, lining around each opening, continuity of the wall above the prostate and tour stops. |
 | `gastric.js` | Checks the gastroesophageal junction, open pylorus, pyloric sphincter and stomach muscle layers. Measures relative pit depth in each region. Checks nuclear clearance across the body glands, low-power tiles on a fresh worker, both curvatures, the sagittal cardia and continuity across a cardiac fold. |
 | `abdominal-vessels.js` | Checks the superior mesenteric vessels, the junction behind the pancreas, all three anterior visceral origins on the aorta and their walls. |
-| `colonic.js` | Checks haustral contours, taeniae, muscle and plexus positions, serosa and the mesenteric vessels beside the small bowel. |
+| `colonic.js` | Checks haustral contours, the entire transverse colon lining, taeniae, muscle and plexus positions, serosa and the mesenteric vessels beside the small bowel. |
+| `adipose.js` | Follows a septum beside the right adrenal gland across seven pixel sizes and checks that the adjoining cells stay in their own lobule. |
 | `pancreatobiliary.js` | Follows the lumens to the ampulla. Checks the neck of the gallbladder, the duodenal lining, both sections of the pancreatic duct, endocrine cells, capillaries and islet zoom transitions. |
 | `gastric-vessels.js` | Traces the left gastric vessels to the coeliac trunk and portal vein, including the hidden confluence. Checks the open arterial lumen and wall at the gastric and splenic origins. |
 | `sulci.js` | Checks fold markers against the tissue, both banks of the insular, cingulate and calcarine sulci, the visual stripe, the callosal margin and medial temporal continuity. |
