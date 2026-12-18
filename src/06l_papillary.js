@@ -9,15 +9,29 @@ const cardiacLeaf=(n,pts,R,inflow,av=false)=>NEW(add(n,ST(pts,R,1.5,true),0,valv
 function cardiacOutlet(v,left,right,name){
   const p=left.axis.pts.slice(2,-2),q=right.axis.pts;
   for(let i=q.length-6;i>=2;i-=2)p.push(q[i],q[i+1]);
-  const n=p.length,dx=p[n-2]-p[0],dy=p[n-1]-p[1],k=7/hyp(dx,dy);
-  p.push(p[n-2]+k*dx,p[n-1]+k*dy);
-  p.unshift(p[0]-k*dx,p[1]-k*dy);
-  v.root=mkCurve(p,26,0.27);v.ventricle=name;
-  const top=mn(p[1],p[n+3])-7;
+  const n=p.length,dx=p[n-2]-p[0],dy=p[n-1]-p[1],L=hyp(dx,dy),c=dx/L,s=dy/L;
+  p.push(p[n-2]+7*c,p[n-1]+7*s);
+  p.unshift(p[0]-7*c,p[1]-7*s);
+  // A cusp tip can be the closest point even far upstream, where the
+  // tangent of one leaflet alone gives the wrong side. Across each pair
+  // the midline is a single-valued height along the hinge-to-hinge axis.
+  const X=p[0],Y=p[1],step=(14+L)/512,h=new Float32Array(513);
+  let top=Y;
+  for(let i=0;i<p.length;i+=2){
+    top=mn(top,p[i+1]);
+    const x=p[i]-X,y=p[i+1]-Y;
+    p[i]=(c*x+s*y)/step;p[i+1]=c*y-s*x
+  }
+  for(let i=0,j=2;i<=512;i++){
+    while(j<p.length-2&&i>p[j])j+=2;
+    h[i]=mix(p[j-1],p[j+1],(i-p[j-2])/(p[j]-p[j-2]))
+  }
+  v.root={X,Y,c,s,step,h,top};v.ventricle=name;
   v.tcl=(o,X,Y,R)=>{o.fn=Y+R<top?vessel:outflowTract}
 }
 function outflowTract(x,y,px,d,o){
-  if(!curveAt(o.root,x/1000,y/1000)||cvN>=0)return vessel(x,y,px,d,o);
+  const a=o.root,X=x/1000-a.X,Y=y/1000-a.Y,u=(X*a.c+Y*a.s)/a.step,i=u|0;
+  if(y/1000<a.top||u<0||u>=512||Y*a.c-X*a.s<=mix(a.h[i],a.h[i+1],u-i))return vessel(x,y,px,d,o);
   gOrg=o.ventricle;
   if(d>0)return d<=0.052&&endocard(x,y,px,d*1000,o);
   blood(x,y,px)

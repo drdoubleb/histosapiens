@@ -69,4 +69,16 @@ for(const sex of [0,1]){
     assert.equal(E.identify(-26440,436750,px).part,'Aortomitral curtain')
   }
 }
+// Upstream of the pulmonary cusps, a tile that included the annulus
+// could once show myocardium where a closer view showed arterial wall.
+E.setPlane(0);
+const N=64,buf=new Uint8ClampedArray(4*N*N);
+for(const [x,y] of [[-7977.3,435005.5],[-8489.3,434493.5],[-8403.9,434660.9],[-8531.9,434660.9]]){
+  for(const px of [128,250]){
+    const point=E.identify(x,y,px);
+    assert.equal(point.organ,'Pulmonary trunk');
+    E.renderTile(x-32.5*px,y-2.5*px,px,N,buf);
+    for(let k=0;k<3;k++)assert.ok(Math.abs(buf[4*(2*N+32)+k]-point.rgb[k])<=0.51,'pulmonary wall '+x+', '+y);
+  }
+}
 console.log('Cardiac valves in both planes, papillary muscles and chordae, inlet and outflow labels passed.');
