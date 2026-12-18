@@ -802,12 +802,22 @@ function glandCell(x,y,thr){ // is (x,y) inside a rounded acinus of a gland lobu
   gaX=x-vDx;gaY=y-vDy;gaR=vF;gaDx=vDx;gaDy=vDy;gaI=vI;gaJ=vJ;
   return glandF(gaX,gaY)>=thr;
 }
-function glandDraw(x,y,px){
+// Scattered mucous lobules of the esophageal glands proper. Test each
+// acinus at its centre so it fits whole between muscularis mucosae and muscle.
+function esophagealGland(x,y,px){
+  if(!glandCell(x,y,0.69)||gaY<285000||gaY>564000)return false;
+  const depth=sdf(tbO.sh,gaX/1000,gaY/1000)*1000;
+  if(depth<tbTm+40||depth>tbEnd-40)return false;
+  glandDraw(x,y,px,true);
+  if(gLab==='Mucous gland')gLab='Esophageal gland';
+  return true
+}
+function glandDraw(x,y,px,mucous){
   const th=atan2(gaDy,gaDx),sd=gaI*5+gaJ,r=gaR,rim=0.25*sstep(3.2,1.3,gaRb)*det(px,0.6,3);
   if(r<2.5){gLab='Gland lumen';oE+=0.05;return}
   // (Once its nuclei are too small to draw, an acinus is the one tone that passes the light they and their cytoplasm did: measured.)
   const w=det(px,1.5,5);
-  if(!gaSer&&h2(gaI,gaJ,156)<0.25+0.6*vnoise(gaX/170,gaY/170,158)){gLab='Mucous gland';oE+=mix(0.156,0.14*(1+0.5*(vnoise(x/2.2,y/2.2,157)-0.5))+rim,w);oH+=0.1+mix(0.098,ringN(th,r,gaRb,2.6,7,1.3,3.2,px,1.9,0.2,sd),w)}
+  if(mucous||!gaSer&&h2(gaI,gaJ,156)<0.25+0.6*vnoise(gaX/170,gaY/170,158)){gLab='Mucous gland';oE+=mix(0.156,0.14*(1+0.5*(vnoise(x/2.2,y/2.2,157)-0.5))+rim,w);oH+=0.1+mix(0.098,ringN(th,r,gaRb,2.6,7,1.3,3.2,px,1.9,0.2,sd),w)}
   else{gLab='Serous gland';oE+=0.7;oH+=0.25+mix(0.135,ringN(th,r,gaRb,5,7,2.4,2.4,px,1.8,0.4,sd),w)}
 }
 function respCartD(s,zs,P,tsm){const kq=s/P,fs=(kq-floor(kq)-0.5)*P,hy=(tsm-420)/2,rr=380,qx=abs(fs)-(P*0.36-rr),qy=abs(zs-(210+hy))-(hy-rr);return hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-rr}

@@ -2332,7 +2332,7 @@ const m=aa(0.4+1.1*h2(k,fi*7+fj,117)-abs(q-k)*12,px)*sstep(0.42,0.54,vnoise(k*3.
 if(px<5&&b<6){const m=rbcOn(x,y,px,b,bnx,bny,1.25,113,0.5,2.5)*1.5;if(m>0){gLab='Capillary';oR+=m;E*=1-m*0.6;H*=1-m*0.6}}
 $N[4]+=mix(0.51+0.08*(vnoise(x/5000,y/5000,104)-0.5),E,wl);$N[3]+=mix(0.088,H,wl);
 }
-function septalDetail(x,y,px,e,h){
+function septalDetail(x,y,px,e,h,ductX,ductY){
 const w=det(px,2,6),k=(94&15)*80,sx=sides[k+78],sy=sides[k+79],dx=x-sx,dy=y-sy;
 let next=1e9,j=0;
 for(let p=k+6;p<k+78;p+=3){
@@ -2346,7 +2346,7 @@ const a=$N[10]-7.4,b=next-7.4,cx=$N[8]+(a*ay-b*$N[12])/cross,cy=$N[9]+(b*$N[11]-
 if(h2(floor((sx+cx)/2),floor((sy+cy)/2),963)<0.29&&hyp(dx-cx,dy-cy)<10){
 let fits=true;
 for(let p=k+6;p<k+78;p+=3)if(p!==j&&(sides[p]!==$N[11]||sides[p+1]!==$N[12])&&sides[p+2]-cx*sides[p]-cy*sides[p+1]<26){fits=false;break}
-if(fits){
+if(fits&&hyp(ductX+cx-dx,ductY+cy-dy)>253){
 const nx=($N[11]+ax)/l,ny=($N[12]+ay)/l,u=(dx-cx)*ny-(dy-cy)*nx,v=(dx-cx)*nx+(dy-cy)*ny;
 const m=aa((1-hyp(u/5.6,(v-1)/6.6))*5.6,px);
 if(m>0){
@@ -2361,7 +2361,7 @@ const t=y*nx-x*ny,i=floor(t/21),z=Math.round(x*nx+y*ny-d),seed=hi(i,z,964);
 const u=t-(i+0.5)*21+5*((seed&255)/255-0.5);
 let r=0;
 if(abs(d)<8&&abs(u)<9){
-let fits=true;
+let fits=hyp(ductX+u*ny-d*nx,ductY-u*nx-d*ny)>254;
 if(next<28){
 const cx=dx+u*ny-d*nx,cy=dy-u*nx-d*ny;
 for(let p=k+6;p<k+78;p+=3){
@@ -2387,38 +2387,47 @@ $N[4]+=e;$N[3]+=h;oR+=r;
 }
 function lung(x,y,px,d,o){
 const dep=-d*1000;
-if(dep<35){gLab='Visceral pleura';$N[4]+=0.62;$N[3]+=0.1;return}
+const X=x/1000,Y=y/1000;
+if(dep<0){
+gOrg='Pleura';
+if(dep>-16){gLab='Pleural cavity';return}
+pleuralLeaf(sarc(o.sh,X,Y)*1000,-dep-16,px,true,3193);return}
 if(o.fis)for(let k=0;k<o.fis.length;k++){const c=o.fis[k];
-if(curveAt(c,x/1000,y/1000)&&$N[41]>0&&$N[41]<c.L){const f=abs($N[42])*1000,w=mx(45,px*0.5);
-if(f<w+px){if(px<40){if(f<8){gLab='Fissure';return}if(f<43){gLab='Visceral pleura';$N[4]+=0.62;$N[3]+=0.1;return}}
+if(curveAt(c,X,Y)&&$N[41]>0&&$N[41]<c.L){const f=abs($N[42])*1000,w=mx(45,px*0.5);
+if(f<w+px&&fissureNear(c,X,Y)){
+if(px<40){
+if(f<8){gLab='Fissure';return}
+if(f<43){pleuralLeaf($N[41]*1000,f-8,px,false,$N[42]<0?5255:0);return}}
 else{const m=line(f,w,px);if(m>0.5)gLab='Visceral pleura';$N[4]+=0.6*m;$N[3]+=0.06*m}}}}
+if(dep<35){pleuralLeaf(sarc(o.sh,X,Y)*1000,dep,px,false,0);return}
 gLab='Alveoli';
 if(px<1500){voro(x,y,5200,0.85,91);const h=h2(vI,vJ,92);
 if(h<0.78&&!o.hidden[(vJ-55)*64+vI+32]){const R=190+430*h,r=$N[7],th=atan2($N[9],$N[8]),sd=vI*17+vJ;
-if(r<R){
-const Rl=R*(0.58+0.07*sin(7*th+h*30));
-if(r<Rl){gLab='Bronchiole lumen';return}
-if(px>30){$N[4]+=0.605;$N[3]+=0.182;$N[6]+=0.085;gLab='Bronchiole';return}
-if(r<Rl+20){gLab='Bronchiolar epithelium';$N[4]+=0.55;$N[3]+=0.1;const n=Math.round(TAU*(0.58*R+12.5)/6.4);$N[3]+=mix(0.6,ringN(th,r,r-Rl,12.5,n,3.6,2.1,px,1.9,0.3,sd),det(px,1.5,6));
-if(r<Rl+2.2&&px<0.7)$N[4]+=0.3*(0.5+0.5*sin(th*Math.round(0.58*R/0.45)));return}
-if(r<R*0.84){gLab='Bronchiolar smooth muscle';smusL(th*r,r,px);return}
-gLab='Peribronchiolar adventitia';fibro(x,y,px,0.5,125);
-const k=sstep(0.6,0.75,vnoise(x/45,y/45,93));if(k>0)$N[5]+=k*2.2*(0.35+0.65*sstep(0.35,0.6,vnoise(x/3.2,y/3.2,126)));
-return}
+if(r<R)return crossBronchiole(x,y,px,r,th,R,h,sd);
 const a2=h*70,Ra=R*0.55,ax=$N[8]-(R+Ra+6)*cos(a2),ay=$N[9]-(R+Ra+6)*sin(a2),ra=hyp(ax,ay);
-if(ra<Ra){gOrg='Pulmonary artery';if(ra<Ra*0.62){blood(x,y,px);return}
-if(ra<Ra*0.62+2){gLab='Endothelium';$N[4]+=0.4;$N[3]+=0.5;return}
-gLab='Arterial wall';smusL(atan2(ay,ax)*ra,ra,px);return}
+if(ra<Ra){
+gOrg='Pulmonary artery';
+const media=Ra*0.87,wall=Ra*0.12+2;
+if(ra>=media){gLab='Tunica adventitia';fibro(x,y,px,0.51,125);return}
+gLab=ra<media-wall+1.2?'Endothelium':'Tunica media';
+vesselRing(x,y,px,ax,ay,ra,media,wall,sd);return}
 }}
 let E=0.021,H=0.004,R=0;
 if(px<128){const wl=detL(px,10,128);
 const xa=x+34*(vnoise(x/95,y/95,131)-0.5),ya=y+34*(vnoise(x/95,y/95,132)-0.5);
-voro(xa,ya,820,0.8,95);const duct=$N[7]<240?1:0;
+voro(xa,ya,820,0.8,95);const rim=$N[7]-240,ductX=$N[8],ductY=$N[9];
 if($N[352])roundUnit(xa,ya,215,0.95,94,9);else voroB(xa,ya,215,0.95,94);
 const b=$N[352]?mx(0,$N[15]):$N[10];
-const open=duct&&b<22?0:1,m=line(b,$N[352]?2.6+1.45*$N[352]*speck(x*0.11,y*0.11):2.7,px)*open;let e=0.7*m,hh=0.02*m,rr=0;
+const half=$N[352]?2.6+1.45*$N[352]*speck(x*0.11,y*0.11):2.7;
+const m=px<6&&abs(rim)<12?mn(line(b,half,px),aa(sMin(half-b,rim,6),px)):line(b,half,px)*aa(rim,px);
+let e=0.7*m,hh=0.02*m,rr=0;
 if(m>0.5)gLab='Alveolar septum';
-if(px<6&&b<17&&open){septalDetail(xa,ya,px,e,hh);return}
+if(px<16&&abs(rim)<14&&b<14){
+const tip=aa(5.7-hyp(b,rim),px)*det(px,5,16);
+if(tip>0){
+if(tip>0.5)gLab='Smooth muscle at alveolar opening';
+e=mix(e,0.74,tip);hh=mix(hh,mix(0.11,nucl(b,rim,2,2,1,0,px,1.7,0.3),det(px,1.5,5)),tip)}}
+if(px<6&&b<17&&rim>0){septalDetail(xa,ya,px,e,hh,ductX,ductY);return}
 if(px<6&&b>=17){
 voro(x,y,170,0.9,128);
 if($N[7]<9&&h2(vI,vJ,129)<0.13){
@@ -2434,17 +2443,45 @@ const CME=0.9,CMH=0.03;
 function cardL(u,v,px){
 let E=CME,H=CMH;
 if(px>3&&px<390)E+=0.091*sstep(3,10,px)*lowGrain(u*0.21,v);
-if(px<10){const d=det(px,2.5,10);v+=1.35*speck(u*0.056,v*0.092);v+=26*(vnoise(u/260,v/140,131)-0.5)+7*sin(u/90+3*vnoise(u/400,v/60,142));
-const W=17.5,k=floor(v/W),t=v-k*W,e0=(h2(k,0,132)-0.5)*5,e1=(h2(k+1,0,132)-0.5)*5,dl=t-e0,dr=W+e1-t,de=dl<dr?dl:dr;
-const gap=line(de,0.7,px)*(0.4+0.6*sstep(0.35,0.6,vnoise(u/40,k,133)));
-E=mix(E,mix(0.97,0.2,gap),d);
-if(px<5){const w=det(px,2,5),Ls=64,q=u/Ls+h2(k,2,134),j=floor(q),f=(q-j-0.5)*Ls,mid=(dl-dr)*0.5;
-let hn=0;if(h2(j,k,135)<0.78){hn=nucl(f,mid,6.2,2.5,1,0,px,1.6,0.6);E=mix(E,0.6,sstep(13,7,abs(f))*sstep(4,2,abs(mid))*w)}
-H=mix(H,hn,w);
-if(px<1.4)E*=1+0.35*line(abs(abs(f)-Ls*0.5),0.45,px)*aa(de-1.5,px);
-if(px<0.9)E*=1+0.08*sin(u*TAU/2.2)*det(px,0.35,0.9);
-if(gap>0.4&&px<3)oR+=rbcM(u,v,px,136,0.25)*gap;
-}}
+if(px<10){
+const d=det(px,2.5,10);
+v+=1.1*speck(u*0.056,v*0.092)+26*(vnoise(u/260,v/140,131)-0.5)+7*sin(u/90+3*vnoise(u/400,v/60,142));
+const W=17.5;
+let k=floor(v/W),t=v-k*W,l=(h2(k,0,132)-0.5)*5,r=W+(h2(k+1,0,132)-0.5)*5;
+if(t<l){k--;t+=W;r=l+W;l=(h2(k,0,132)-0.5)*5}
+else if(t>r){k++;t-=W;l=r-W;r=W+(h2(k+1,0,132)-0.5)*5}
+const left=t-l<r-t,b=left?k:k+1,vb=left?t-l:t-r,de=abs(vb);
+const c=vnoise(u/49,b,133),cap=sstep(0.68,0.905,c);
+const gap=line(de,0.72+1.94*cap,px)*sstep(0.21,0.46,c);
+E=mix(E,mix(1.022,0.22,gap),d);
+if(px<5){
+const w=det(px,2,5),mid=t-(l+r)*0.5;
+const q=u+64*h2(k,2,134),j=floor(q/64+0.5),f=q-64*j;
+const end=21*(h2(j,k,139)-0.5)+3.3*(sstep(-0.55,0.55,mid+5*h2(j,k,140)-2.5)-0.5);
+const a=f<end?j-1:j,z=f+(a===j?-32:32)+14*(h2(a,k,141)-0.5);
+let n=0;
+if(abs(z)<13&&h2(a,k,135)<0.78){
+n=nucl(z,mid,6.2,2.5,1,0,px,1.6,0.6);
+if(n*w>0.6)gLab='Cardiomyocyte nucleus';
+E=mix(E,0.59,sstep(13,7,abs(z))*sstep(4,2,abs(mid))*w)
+}
+H=mix(H,n,w);
+if(px<1.7){
+const disc=line(abs(f-end),0.6,px)*aa(de-0.9,px)*(1-gap)*det(px,0.65,1.7);
+E+=0.37*disc;H+=0.24*disc;
+if(disc>0.45)gLab='Intercalated disc';
+if(px<0.9)E*=1+0.087*sin(u*TAU/2.18+6*h2(k,1,135))*det(px,0.35,0.9)
+}
+if(cap>0&&gap>0){
+const t=u/13+h2(b,1,136),i=floor(t),h=hi(i,b,136);
+const m=cap*gap*w;
+if(m>0.52)gLab='Myocardial capillary';
+if((h&255)<145)oR+=m*1.28*redCut((t-i-0.5)*13+((h>>>16&255)/255-0.5)*3,vb,px,3.95,h,0.56);
+const p=u/81+h2(b,2,136);
+H+=m*nucl((p-floor(p)-0.5)*81,vb-(b&1?1.99:-1.99),5.3,0.81,1,0,px,1.8,0.19)
+}
+}
+}
 $N[4]+=E;$N[3]+=H;
 }
 function cardX(x,y,px){
@@ -2454,7 +2491,7 @@ if(px<10){const d=det(px,2.5,10);
 roundUnit(x,y,17.5,0.8,137,2.7);
 const gap=line(mx(0,$N[15]),0.54+0.46*speck(x*0.18,y*0.18),px);
 E=mix(E,mix(0.91+0.15*h2(vI,vJ,135),0.19,gap),d);
-if(px<5){const w=det(px,2,5);let hn=0;if(h2(vI,vJ,138)<0.3){hn=nucl($N[8],$N[9],2.7,2.6,1,0,px,1.6,0.6);E=mix(E,0.65,sstep(5,3,$N[7])*w)}
+if(px<5){const w=det(px,2,5);let hn=0;if(h2(vI,vJ,138)<0.3){hn=nucl($N[8],$N[9],2.7,2.6,1,0,px,1.6,0.6);if(hn*w>0.6)gLab='Cardiomyocyte nucleus';E=mix(E,0.65,sstep(5,3,$N[7])*w)}
 H=mix(H,hn,w);E*=1+0.1*(vnoise(x/1.2,y/1.2,139)-0.5)*det(px,0.4,1.2)}}
 $N[4]+=E;$N[3]+=H;
 }
@@ -2466,13 +2503,28 @@ if(w<0.4)cardL(x*0.86+y*0.5,-x*0.5+y*0.86,px);
 else if(w<0.7)cardL(x*0.64-y*0.77,x*0.77+y*0.64,px);
 else cardX(x,y,px);
 }
+function pericardialWall(x,y,px,dep,o){
+const k=o.grv?sstep(433000,440000,y):sstep(396000,406000,y),vis=dep>=0;
+let g=dep;
+if(!vis){
+if(!k||-dep>k*(350+100*vnoise(x/4200,y/4200,1240)))return false;
+gOrg='Pericardium';g=-dep-34*k;
+if(g<0){gLab='Pericardial cavity';$N[4]+=0.014;return}}
+const s=sarc(o.sh,x/1000,y/1000)*1000;
+if(g<3&&px<3.5){
+gLab=vis?'Visceral mesothelium':'Parietal mesothelium';
+const u=s/23+(vis?0:0.45),i=floor(u),du=(u-i-0.5)*23+5*(h2(i,0,1241)-0.5);
+$N[4]+=0.42;$N[3]+=nucl(du,g-1.5,4.2,1,1,0,px,1.9,0.2);return}
+gLab=vis?'Epicardium':g<25?'Parietal pericardium':'Fibrous pericardium';
+fibroL(s,g,px,g<25?0.5:0.72)
+}
 function heart(x,y,px,d,o){
 const dep=-d*1000;
-if(dep<25){gLab='Epicardium';$N[4]+=0.55;$N[3]+=0.2;return}
+if(dep<25)return pericardialWall(x,y,px,dep,o)
 let ft=1400*(0.6+0.8*vnoise(x/9000,y/9000,141));
 if(o.grv&&dep<8000){const G=o.grv,X=x/1000,Y=y/1000;
 for(let i=0;i<G.length;i++){const g=G[i],r2=mx(0,(X-g[0])*(X-g[0])+(Y-g[1])*(Y-g[1])-dep*dep*1e-6)/(g[3]*g[3]);if(r2<6)ft+=g[2]*exp(-r2)}}
-if(dep<ft){gOrg='Epicardial fat';fatLob(x,y,px);return}
+if(dep<ft){gOrg='Epicardial fat';fatLob(x,y,px,dep-25);return}
 myocardium(x,y,px);
 }
 const PKF=[0.475,0.026,0.017];
@@ -3615,7 +3667,7 @@ p.push(2*p[n-2]-p[n-4],2*p[n-1]-p[n-3]);
 p.unshift(2*p[0]-p[2],2*p[1]-p[3]);
 return mkCurve(p,0.9,0.15)}
 function valveLeaflet(x,y,px,d,o){
-if(px<3.5&&d>-0.0024){gLab='Endothelium';vsEndothelium(1000*sarc(o.sh,x/1000,y/1000),-1000*d,px);return}
+if(valveSurface(o,x,y,px,d))return;
 curveAt(o.axis,x/1000,y/1000);
 const s=1000*$N[41],g=o.inflow*1000*$N[42],t=g/mx(60,abs(g)-d*1000);
 const z=t+0.15*(vnoise(s/330,g/120,631)-0.5),a=sstep(-0.16,0.08,z),b=sstep(0.34,0.60,z),
@@ -4281,11 +4333,19 @@ if($N[213]<1.3)return false;
 $N[210]=x-$N[8];$N[211]=y-$N[9];$N[212]=$N[7];$N[214]=$N[8];$N[215]=$N[9];gaI=vI;gaJ=vJ;
 return glandF($N[210],$N[211])>=thr;
 }
-function glandDraw(x,y,px){
+function esophagealGland(x,y,px){
+if(!glandCell(x,y,0.69)||$N[211]<285000||$N[211]>564000)return false;
+const depth=sdf(tbO.sh,$N[210]/1000,$N[211]/1000)*1000;
+if(depth<$N[223]+40||depth>$N[224]-40)return false;
+glandDraw(x,y,px,true);
+if(gLab==='Mucous gland')gLab='Esophageal gland';
+return true
+}
+function glandDraw(x,y,px,mucous){
 const th=atan2($N[215],$N[214]),sd=gaI*5+gaJ,r=$N[212],rim=0.25*sstep(3.2,1.3,$N[213])*det(px,0.6,3);
 if(r<2.5){gLab='Gland lumen';$N[4]+=0.05;return}
 const w=det(px,1.5,5);
-if(!gaSer&&h2(gaI,gaJ,156)<0.25+0.6*vnoise($N[210]/170,$N[211]/170,158)){gLab='Mucous gland';$N[4]+=mix(0.156,0.14*(1+0.5*(vnoise(x/2.2,y/2.2,157)-0.5))+rim,w);$N[3]+=0.1+mix(0.098,ringN(th,r,$N[213],2.6,7,1.3,3.2,px,1.9,0.2,sd),w)}
+if(mucous||!gaSer&&h2(gaI,gaJ,156)<0.25+0.6*vnoise($N[210]/170,$N[211]/170,158)){gLab='Mucous gland';$N[4]+=mix(0.156,0.14*(1+0.5*(vnoise(x/2.2,y/2.2,157)-0.5))+rim,w);$N[3]+=0.1+mix(0.098,ringN(th,r,$N[213],2.6,7,1.3,3.2,px,1.9,0.2,sd),w)}
 else{gLab='Serous gland';$N[4]+=0.7;$N[3]+=0.25+mix(0.135,ringN(th,r,$N[213],5,7,2.4,2.4,px,1.8,0.4,sd),w)}
 }
 function respCartD(s,zs,P,tsm){const kq=s/P,fs=(kq-floor(kq)-0.5)*P,hy=(tsm-420)/2,rr=380,qx=abs(fs)-(P*0.36-rr),qy=abs(zs-(210+hy))-(hy-rr);return hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-rr}
@@ -6556,6 +6616,7 @@ if(fc>0&&!($N[303]&&hyp(lx-$N[304],ly-$N[305])<$N[306]+3.6)){
 if(!core){if(t<0.9){const r=nucFit(li,lj,6.6,0.9,993,2.8);H=nucl(ldx,ldy,r,r*0.94,1,0,px,2.1,0.15)}}
 else if(t<0.4){const r=nucFit(li,lj,6.6,0.9,993,2.7);H=nucl(ldx,ldy,r,r*0.94,1,0,px,2.1,0.15)}
 else if(t<0.58){const a=h2(li,lj,997)*PI,r=nucFit(li,lj,6.6,0.9,993,3.4);H=nucl(ldx,ldy,r,r*0.76,cos(a),sin(a),px,1.15,0.6)}}
+if(px<2&&H>0.4)gLab=core&&t>=0.4?'Thymic epithelial cell':'Thymocyte';
 $N[4]+=E;$N[3]+=H;
 }
 function thymus(x,y,px,d,o){
@@ -7680,7 +7741,7 @@ if(d>-0.2){gLab='Perimysium';fibro(x,y,px,0.5,605);return}
 muscleX(x,y,px);if(abs(x)<5200){gOrg='Vocal fold';gLab='Vocalis muscle'}else gLab='Thyroarytenoid muscle';
 if(px<70){voroB(x,y,1700,0.75,606);const w=line($N[10],15,px)*det(px,24,70);if(w>0){if(w>0.5)gLab='Perimysium';$N[4]=mix($N[4],0.5,w);$N[3]=mix($N[3],0.05,w)}}})));
 both(s=>NEW(add('Larynx',SP(sgn([[8.2,228.8],[11,229.6],[14,230.7],[16.9,229.8],[17.1,232.6],[12.5,232.7],[8.6,233.6]],s),1),0,(x,y,px)=>{gLab='Loose connective tissue';fibro(x,y,px,0.42,613)})));
-const tr=tubeOrg('Trachea and bronchi',S.trachea,'resp',{muc:mucResp,tm:250,tsm:1500,tmp:0,tad:500,ext:2.5,cut:14,mH:0.09,mE:0.46,axial:true,sero:false,mrgR:0});
+const tr=tubeOrg('Trachea and bronchi',S.trachea,'resp',{muc:mucTracheal,tm:250,tsm:1500,tmp:0,tad:500,ext:2.5,cut:14,mH:0.072,mE:0.421,axial:true,sero:false,mrgR:0});
 lx.join=[S.trachea];tr.join=[lxS];lx.mrg=[tr];tr.mrg=[lx];
 tr.fn=proximalAirway;
 const airR=bronchialTree(true,tr),airL=bronchialTree(false,tr);
@@ -7690,18 +7751,26 @@ both(s=>add('Superior parathyroid gland',ptSh[s>0?0:1][0],0,parathyroid));
 both(s=>NEW(add('Inferior parathyroid gland',ptSh[s>0?0:1][1],0,parathyroid)));
 $N[349]-=4;
 for(const o of ORG)if(o.fn===vessel)o.ext=o.w/1000;
-const leaf=(n,pts,R,inflow,av=false)=>NEW(add(n,ST(pts,R,1.5,true),0,valveLeaflet,{axis:valveAxis(pts),inflow,av}));
-leaf('Aortic valve',[[31.6,435.3],[27.7,437.8],[21.1,437.8]],[0.4,0.32,0.3],1);leaf('Aortic valve',[[18.97,449.15],[21.6,444.4],[21.1,437.8]],[0.4,0.32,0.3],-1);
-leaf('Pulmonary valve',[[4.9,458],[0.8,455.1],[-2,448.8]],[0.4,0.32,0.3],1);leaf('Pulmonary valve',[[-13.3,450.8],[-8.3,451.5],[-2,448.8]],[0.4,0.32,0.3],-1);
-leaf('Tricuspid valve',[[-12.9,445.35],[-13.5,455],[-15.5,462]],[0.45,0.35,0.25],-1,true);leaf('Tricuspid valve',[[-24.88,446],[-21.5,454.5],[-19,462]],[0.45,0.35,0.25],1,true);
-leaf('Mitral valve',[[37.96,441],[40,451],[43,459]],[0.45,0.35,0.25],1,true);leaf('Mitral valve',[[49.4,441],[49.5,449],[48,455]],[0.45,0.35,0.25],-1,true);
+const ac1=cardiacLeaf('Aortic valve',[[31.6,435.3],[27.7,437.8],[21.1,437.8]],[0.4,0.32,0.3],1),
+ac2=cardiacLeaf('Aortic valve',[[18.97,449.15],[21.6,444.4],[21.1,437.8]],[0.4,0.32,0.3],-1);
+const pc1=cardiacLeaf('Pulmonary valve',[[4.9,458],[0.8,455.1],[-2,448.8]],[0.4,0.32,0.3],1),
+pc2=cardiacLeaf('Pulmonary valve',[[-11.4,450.8],[-8.3,451.5],[-2,448.8]],[0.4,0.32,0.3],-1);
+cardiacLeaf('Tricuspid valve',[[-12.9,445.35],[-13.5,455],[-15.5,462]],[0.45,0.35,0.25],-1,true);cardiacLeaf('Tricuspid valve',[[-24.88,446],[-21.5,454.5],[-19,462]],[0.45,0.35,0.25],1,true);
+cardiacLeaf('Mitral valve',[[37.96,441],[40,451],[43,459]],[0.45,0.35,0.25],1,true);cardiacLeaf('Mitral valve',[[49.4,441],[49.5,449],[48,455]],[0.45,0.35,0.25],-1,true);
 const pt=V('Pulmonary trunk',[[-8,464],[-1,446],[7,426],[14,408],[18,396],[27,386],[39,382],[51,380],[62,383]],[9,10.5,10.5,10,8.5,6.5,5.5,5,4.5],1000,true,
 {nameAt:(X,Y)=>X>23&&Y<395?'Left pulmonary artery':'Pulmonary trunk'});
 const aoT=add('Aorta',ST([[32,448],[19,436],[8,414],[3,382],[9,356],[22,349],[32,360],[33,378]],[8.5,9.5,11,11.5,11.5,11.5,11.5,11],4,true),1.8,vessel,{w:1800,art:true});
-const svc=V('Superior vena cava',[[-19.5,318],[-19.5,360],[-20,395],[-21,416]],6.2,600,false);
+cardiacOutlet(aoT,ac2,ac1,'Left ventricle');
+cardiacOutlet(pt,pc2,pc1,'Right ventricle');
+const superior=cs('Superior vena cava',[[-19.5,317],[-19.5,360],[-20,395],[-21,416]],6.2,600,false);
+const br=cs('Right brachiocephalic vein',[[-49.5,298],[-39,302],[-27,308],[-19.5,317]],5,600,false);
+const bl=cs('Left brachiocephalic vein',[[49.5,298],[36,302.7],[16,307.5],[-5,313.4],[-19.5,317]],5,600,false);
+const svc=tree([superior,br,bl],2,0.3,[-49.5,296],null,
+(X,Y)=>Y>=317&&X<=-13+0.8*(Y-317)?superior.name:X< -19.5-0.43*(317-Y)?br.name:bl.name);
 const rpa=V('Right pulmonary artery',[[18,397],[2,398],[-14,399],[-28,400],[-37,402],[-47,406]],[6.5,6,5.5,5.5,5,4.5],800,true);
 const vein=(n,pts,R,w,h=0.35)=>NEW(add(n,mkShape(strokeP(pts,R,0,true),2.6,h,true),w/1000,vessel,{w,art:false}));
 const cLV=add('Left ventricle',EL(46,478,20,37,-0.4,2,true),0.31,chamber,{pk:true}),cRV=add('Right ventricle',EL(-14,484,16,31,0.15,2,true),0.31,chamber,{pk:true});
+ventricularProfiles(cRV,cLV,pt);
 const cRA=add('Right atrium',EL(-22,426,12,15,0,2,true),0.22,atrium),cLA=add('Left atrium',EL(39.5,423,11.5,10,0,2,true),0.22,atrium,{left:true});
 const avR=NEW(add('Right ventricle',ST([[-21,437],[-16.5,456]],6,2,true),0.22,inlet)),avL=NEW(add('Left ventricle',ST([[43,431],[44,452]],5.5,2,true),0.22,inlet));
 avR.join=[cRV.sh];avL.join=[cLV.sh];cRV.join=[avR.sh];cLV.join=[avL.sh];
@@ -7715,6 +7784,9 @@ const lhv=cs('Left hepatic vein',[[14,584],[9,575],[1,568],[-7,563],[-15,561]],r
 const cava=tree([ivt,rhv,mhv,lhv],1.6,0.37,[-28,470],[-15,559,12.4,3000,400,0,1],
 (X,Y)=>Y<559?'Inferior vena cava':X<-25.2-mx(0,Y-571)*1.35?'Right hepatic vein':X>-4.8?'Left hepatic vein':Y>571.4?'Middle hepatic vein':'Inferior vena cava');
 cava.under=[{sh:SP([[-37,446],[-29,443.8],[-15,443.3],[2,467],[2,517],[-6,530],[-22,525],[-31,514],[-36,485]],1),ext:0}];
+cardiacConduction();
+NEW(add('Heart',SP([[31.19,435.31],[31.59,434.49],[34.32,436.28],[37.16,438.56],[38.25,440.53],[37.92,441.48],
+[35.64,440.12],[33.13,437.65]],1,true,0.1),0,mitralCurtain,{u:0.736,v:0.677}));
 NEW(add('Heart',cRA.sh,1.8,myocardium));
 const rs=vein('Right superior pulmonary vein',[[-56,418],[-44,415],[-30,411.2],[-18,409.7],[-6,409.8],[15,412],[35,417]],radS([3,3.2,3,2.9,3,3.2,3.3]),400);
 const ri=vein('Right inferior pulmonary vein',[[-56,433],[-43,428.5],[-30,423.9],[-15,421.7],[3,421],[18,422.1],[35,425.7]],radS([2.9,3,3.1,3.2]),400);
@@ -7724,20 +7796,27 @@ cLA.ports=[avL,rs,ri,ls,li];cRA.ports=[avR,svc,cava];
 for(const a of [cLA,cRA]){
 a.mouths=[];a.tcl=atriumTile;
 for(const v of a.ports){v.atr=a;v.fn=inlet;if(v.w)v.tcl=inletTile}}
-add('Heart',SP([[-6,392],[18,388],[42,398],[62,420],[77,455],[84,492],[80,520],[63,533],[30,537],[-5,534],[-29,521],[-39,492],[-38,452],[-30,416]],4),0,heart,{grv:[[-37.6,447.75,4800,5],[72.5,441.9,4800,5.5]]});
+add('Heart',SP([[-6,392],[18,388],[42,398],[62,420],[77,455],[84,492],[80,520],[63,533],[30,537],[-5,534],[-29,521],[-39,492],[-38,452],[-30,416]],4,true),0.48,heart,{grv:[[-37.6,447.75,4800,5],[72.5,441.9,4800,5.5]]});
 const nodes=thoracicNodes();
+const brachio=V('Brachiocephalic trunk',[[12.5,350],[11.4,338],[3,328],[-14,319],[-29,312],[-36,298]],[4.7,4.7,4.6,4.4,4.2,4.1],1100,true);
+const carotid=V('Left common carotid artery',[[22,347],[22,333],[24,319],[30,307],[38.7,297]],3.1,860,true);
+const subclavian=V('Left subclavian artery',[[31.8,355],[33,339],[36,323],[45,310],[61,298]],3.8,950,true);
 const FIS=pts=>mkCurve(crSpline(pts,false,0.5),1.5,0.25);
-add('Left lung',SP([[44,312],[72,314],[106,330],[131,364],[139,430],[138,500],[135,558],[112,551],[97,544],[93,515],[89,470],[76,428],[56,402],[49,380],[48,345]],2),0,lung,
-lungProfiles(airL,[FIS([[145,414],[136,434],[123,450],[111,456],[101,455]])],nodes.left));
-add('Right lung',SP([[-45,312],[-72,314],[-106,330],[-131,364],[-139,430],[-138,500],[-135,558],[-110,550],[-70,541],[-44,537],[-43,500],[-44,455],[-39,418],[-34,396],[-30,370],[-29,338]],2),0,lung,
-lungProfiles(airR,[FIS([[-71,411],[-80,410],[-112,408],[-145,407]]),FIS([[-145,411],[-129,431],[-103,444],[-82,445],[-70,441]])],nodes.right));
-add('Diaphragm',ST([[-137,566],[-100,556],[-55,547],[0,543.5],[40,545],[90,553],[137,566]],2,2),0,(x,y,px)=>{muscle(x,y,px,1,0)});
+const lungL=SP([[44,312],[72,314],[106,330],[131,364],[139,430],[138,500],[135,558],[112,551],[97,544],[93,515],[89,470],[76,428],[56,402],[49,380],[48,345]],2,true);
+add('Left lung',lungL,0.066,lung,
+lungProfiles(airL,[FIS([[145,414],[136,434],[123,450],[111,456],[101,455]])],nodes.left,lungL,[pt,ls,li]));
+const lungR=SP([[-45,312],[-72,314],[-106,330],[-131,364],[-139,430],[-138,500],[-135,558],[-110,550],[-70,541],[-44,537],[-43,500],[-44,455],[-39,418],[-34,396],[-30,370],[-29,338]],2,true);
+add('Right lung',lungR,0.066,lung,
+lungProfiles(airR,[FIS([[-71,411],[-80,410],[-112,408],[-145,407]]),FIS([[-145,411],[-129,431],[-103,444],[-82,445],[-70,441]])],nodes.right,lungR,[rpa,rs,ri]));
+addDiaphragm([[-137,566],[-100,556],[-55,547],[0,543.5],[40,545],[90,553],[137,566]],false);
 const B=(name,sh,ct,red)=>add(name,sh,0,(x,y,px,d)=>{bone(x,y,px,-d,ct,red,1,sh)});
 const BL=(name,sh,ct,red,y0,y1)=>add(name,sh,0,(x,y,px,d)=>{const u=(y/1000-y0)/(y1-y0),m=sstep(0.1,0.3,u)*sstep(0.9,0.7,u);bone(x,y,px,-d,mix(mn(ct,1),ct,m),red,1-0.92*m,sh)});
 const ribs=[[116,330,45],[137,358,15],[143,384,8],[146,410],[147,436],
 [147,462],[146.5,488],[145.5,514],[144,540],[143,566]];
 both(s=>{for(const [x,y,tilt=0] of ribs)B('Rib',EL(s*x,y,4.3,7.5,-s*tilt*PI/180,2),0.9,0.85)});
 const clav={};both(s=>clav[s]=B('Clavicle',ST(sgn([[30,297],[88,301],[150,312]],s),5.2,3),1.3,0.8));
+svc.under=[clav[-1],clav[1]];
+brachio.under=[clav[-1]];carotid.under=subclavian.under=[clav[1]];
 const leanSt=(pts,R,band,s,fine,R0,lean=armLean)=>{const P=strokeP(sgn(pts,s),R,0,fine),B=R0?strokeP(sgn(pts,s),R0,0,fine):P;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
 for(let i=0;i<B.length;i+=2){x0=mn(x0,B[i]);x1=mx(x1,B[i]);y0=mn(y0,B[i+1]);y1=mx(y1,B[i+1])}let h=mx(x1-x0,y1-y0)/220;h=h<0.1?0.1:h>2?2:h;const pad=band+2*h;
 for(let i=0;i<P.length;i+=2)P[i]+=s*lean(P[i+1]);
@@ -7980,6 +8059,9 @@ ivc.join=[cava.sh,ivL.sh,ivR.sh];for(const v of [ivL,ivR])v.join=[ivc.sh];
 const jn=(P,Q,bx,K,ml,wb)=>{(P.vj||(P.vj=[])).push({o:Q,bx,K,t:0,ml:0,gm:-K-10});Q.vj=[{o:P,bx,K,t:1,ml,gp:-K-10,wsh:widen(P.sh,wb,false)}];Q.uR=Q.w/1000;Q.reach=P.w+K/4;Q.ext=Q.reach/1000+0.02;
 P.reach=mx(P.reach||0,P.w+K/4);P.ext=P.reach/1000+0.02;for(const o of [P,Q]){const V=o.vj,f=(g,k)=>g(...V.map(k));V.m=f(Math.min,J=>J.gm===undefined?-1e9:J.gm);V.x0=f(Math.min,J=>J.bx[0]);V.y0=f(Math.min,J=>J.bx[1]);V.x1=f(Math.max,J=>J.bx[2]);V.y1=f(Math.max,J=>J.bx[3])}};
 ORG.splice(ORG.indexOf(lra),1);ORG.splice(ORG.indexOf(lav)+1,0,lra);
+jn(aoT,brachio,[1,330,19,355],1400,3100,6);
+jn(aoT,carotid,[17,329,27,352],1200,3000,6);
+jn(aoT,subclavian,[26,330,43,361],1300,3000,6);
 jn(ao,lra,[6,744,28,764],1600,3500,7.5);jn(ao,rra,[-12,742,9,762],1600,3500,7.5);jn(ivc,lrv,[-18,734,4,754],1600,3000,6);jn(ivc,rrv,[-34,748,-8,768],1600,3000,6);
 jn(lrv,lav,[32,735,48,749],900,1800,4);
 jn(hepatic,splA,[2,682,16,696],420,1800,3.2);
@@ -8201,10 +8283,11 @@ add('Skull',S.cav,7.4,skullFn);
 neckNodes(false);
 carotidSheaths();
 const cavFat=(x,y,px)=>{fatLob(x,y,px)};
-add('Mediastinum and pleural space',SP(mirrorHalf([[0,300],[46,307],[108,325],[134,362],[142,430],[141,500],[138,566],[60,551],[0,546]]),2),0,cavFat);
+addIntercostals(ribs);
+add('Mediastinal and extrapleural fat',SP(mirrorHalf([[0,300],[46,307],[108,325],[134,362],[141.5,384],[145,430],[144,500],[142,537],[138,566],[60,551],[0,546]]),2),0,cavFat);
 for(const sh of [kR.sh,kL.sh])add('Perirenal fat',sh,6,cavFat);
 for(const sh of [S.adR,S.adL])add('Perirenal fat',sh,2.5,cavFat);
-add('Mesentery',SP(mirrorHalf([[0,548],[60,551],[137,568],[142,620],[143,690],[147,760],[151,820],[140,872],[100,902],[50,914],[0,916]]),2),0,cavFat);
+add('Mesentery',SP(mirrorHalf([[0,545],[60,550],[137,568],[142,620],[143,690],[147,760],[151,820],[140,872],[100,902],[50,914],[0,916]]),2),0,cavFat);
 for(const e of earApps)e.sh.hk=1;
 both(s=>addArmWall(s));
 return finishPlane({name:'Coronal',body:S.body,ORG,wall:bodyWall,apps:[{sh:S.scrot,sex:1,wall:scrotalWall}].concat(earApps),sub:[handOutline(HND[1]),handOutline(HND[-1])]});
@@ -9559,6 +9642,29 @@ return name}
 function proximalAirway(x,y,px,d,o){
 if(abs(x)+y>=(x<0?392000:406000))return false;
 return tube(x,y,px,d,o)}
+function mucTracheal(t,g,px,x,y,tm,fraction=1){
+if(g>=46||g< -6.5)return mucResp(t,g,px,x,y,tm);
+const i=floor(t/8.5),u=t-(i+0.5)*8.5,goblet=h2(i,5,149)<0.17*fraction;
+if(g<1.6&&!(goblet&&abs(u)<2.6))return mucResp(t,g,px,x,y,tm);
+if(g<0){gLab='Lumen';return}
+if(goblet&&g<24&&abs(u)<3.75*sqrt(mx(0,1-((g-10)/14)**2))){
+gLab='Goblet cell';$N[4]+=0.06;$N[3]+=0.09;return}
+gLab='Respiratory epithelium';
+let n=0;
+if(px<6){
+if(g>35){
+const j=floor(t/9.2),a=t-(j+0.5)*9.2-3.3*(h2(j,0,936)-0.5);
+const b=g-41.2-3.1*(h2(j,1,936)-0.5);
+if(h2(j,2,936)<0.82){
+if(hyp(a/3.6,b/4.6)<1)gLab='Basal cell';
+n=nucl(a,b,2.6,2.85,1,0,px,2.12,0.22)}}
+else{
+const z=goblet?29:12+17*h2(i,1,937),lower=z<21.5&&g>z+5;
+const v=g-(lower?28+3*h2(i,2,937):z);
+const a=u-3*(h2(i,lower?3:4,937)-0.5),tilt=0.26*(h2(i,5,937)-0.5);
+if(goblet&&abs(a)<3.2)gLab='Goblet cell';
+n=nucl(a+v*tilt,v,2.25+0.54*h2(i,6,937),lower?3.55:4.45,1,0,px,1.85,0.35)}}
+$N[4]+=0.55;$N[3]+=0.06+mix(0.16,n,det(px,1.5,6))}
 function bronchialPlate(s,g,P,w,k,r){
 const i=floor(s/P),f=s-(i+0.5)*P,plate=k*sstep(0.52,1.25,r);
 const b=mix(540,plate*w*(0.145+0.105*h2(i,1,922)),k),rr=mn(b*0.88,mix(380,240,k));
@@ -9612,9 +9718,12 @@ const z=c.depth;
 if(z>mus+35&&z<end-35&&bronchialPlate(c.arc,z,P,w,k,r)>35){glandDraw(x,y,px);return}}
 gLab='Submucosa';fibro(x,y,px,0.49,162);return}
 if(g<tm){
-if(px>=14){gLab=g<0?'Lumen':'Mucosa';if(g>=0){$N[4]+=0.46;$N[3]+=0.09+0.1*k*sstep(3,0.78,r)}return}
+const E=g<0?0:0.421+0.029*k,H=g<0?0:0.072+0.062*k*sstep(3,0.78,r);
+if(px>=14){gLab=g<0?'Lumen':'Mucosa';$N[4]+=E;$N[3]+=H;return}
 const scale=1+0.84*sstep(1.1,0.52,r);
-mucResp(s,g*scale,px,x,y,tm*scale);return}
+mucTracheal(s,g*scale,px,x,y,tm*scale,sstep(0.52,1.45,r));
+const a=det(px,5,14);
+$N[4]=mix(E,$N[4],a);$N[3]=mix(H,$N[3],a);return}
 if(g<mus){gLab='Bronchial smooth muscle';airwayMuscle(x,y,px,g,tm,mus);return}
 gLab='Adventitia';fibro(x,y,px,0.45,165)}
 function bronchiole(x,y,px,g,s,r,w,pockets){
@@ -9656,20 +9765,51 @@ if(g<h+2){gLab='Basement membrane';$N[4]+=0.72;return}
 if(g<w*0.25){gLab='Lamina propria';airwayStroma(x,y,px,g,h+2,w*0.25,0.44);return}
 if(g<w*0.63){gLab='Bronchiolar smooth muscle';airwayMuscle(x,y,px,g,w*0.25,w*0.63);return}
 gLab='Peribronchiolar adventitia';airwayStroma(x,y,px,g,w*0.63,w,0.48)}
-function lungProfiles(air,fis,nodes){
+function crossBronchiole(x,y,px,r,th,R,h,sd){
+const wave=sin(7*th+h*30),g=r-R*(0.58+0.07*wave);
+if(g< -4){gLab='Bronchiole lumen';return}
+const a=detL(px,8,32);
+if(a>0)crossBronchioleWall(x,y,px,r,R,th,wave,g,sd);
+else gLab=g<0?'Bronchiole lumen':'Bronchiole';
+if(a<1){
+const m=g<0?0:1-a;
+$N[4]=a*$N[4]+m*0.473;$N[3]=a*$N[3]+m*0.169;$N[6]=a*$N[6]+m*0.086;$N[5]*=a}}
+function crossBronchioleWall(x,y,px,r,R,th,wave,g,sd){
+const tall=sstep(190,505,R),height=13+8*tall;
+if(g<height){
+const mid=height*0.59,n=Math.round(TAU*(0.58*R+mid)/6.7);
+const t=(th/TAU+0.5)*n,i=floor(t),u=t-i-0.5;
+const club=h2(i,sd,935)<0.6-0.42*tall;
+if(g<0&&(!club||g< -2.8*(1-4*u*u))){
+if(club)gLab='Bronchiole lumen';
+else{gLab='Cilia';$N[4]+=px<0.6?0.16+0.14*sin(TAU*7*t+sin(g)):0.17}
+return}
+gLab=club?'Club cell':'Bronchiolar epithelium';
+const a=det(px,1.5,6),H=a?ringN(th,r,g,mid,n,3.55,2.1,px,1.9,0.3,sd):0;
+$N[4]+=club?mix(0.369,0.41,a):mix(0.477,0.53,a);
+$N[3]+=mix(club?0.244:0.263,0.06+H,a);$N[6]+=(1-a)*0.018;return}
+if(g<height+2){gLab='Basement membrane';$N[4]+=0.72;return}
+if(r<R*(0.75+0.042*wave)){gLab='Lamina propria';fibro(x,y,px,0.44,151);return}
+if(r<R*0.85){gLab='Bronchiolar smooth muscle';smusL(th*R*0.8,r-0.021*R*wave,px);return}
+gLab='Peribronchiolar adventitia';fibro(x,y,px,0.5,125);
+const k=sstep(0.6,0.75,vnoise(x/45,y/45,93));if(k>0)$N[5]+=k*2.2*(0.35+0.65*sstep(0.35,0.6,vnoise(x/3.2,y/3.2,126)));}
+function lungProfiles(air,fis,nodes,outline,vessels){
 const hidden=new Uint8Array(64*56);
-function blocked(x,y,r){
+function blocked(x,y,r,i,j){
+if(sdf(outline,x,y)>-r-0.08||vessels.some(o=>sdf(o.sh,x,y)<o.ext+r+0.08))return true;
+voroB(x,y,5.2,0.85,91);
+if(vI!==i||vJ!==j||$N[10]<r+0.01)return true;
 const X=x*air.sign,d=sdf(air.sh,x,y);
 if(d<r+2.55){
 const f=branchEdge(air,X,y,floor((y-air.baseY)/air.step)*air.cols+floor(X/air.step));
 if(d<r+0.36||f<r+0.25+0.36*$N[43])return true}
-return nodes.some(o=>sdf(o.sh,x,y)<r+0.11)||fis.some(c=>curveAt(c,x,y)&&$N[41]>0&&$N[41]<c.L&&abs($N[42])<r+0.11)}
+return nodes.some(o=>sdf(o.sh,x,y)<r+0.11)||fis.some(c=>curveAt(c,x,y)&&abs($N[42])<r+0.11)}
 for(let j=55;j<111;j++)for(let i=-28;i<=27;i++){
 const h=h2(i,j,92);
 if(h>=0.78||i*air.sign<0)continue;
 const seed=hi(i,j,91),x=5.2*(i+0.5+((seed&65535)/65536-0.5)*0.85),y=5.2*(j+0.5+((seed>>>16)/65536-0.5)*0.85);
 const r=0.19+0.43*h,l=1.55*r+0.006;
-if(blocked(x,y,r)||blocked(x+l*cos(h*70),y+l*sin(h*70),0.55*r))hidden[(j-55)*64+i+32]=1}
+if(blocked(x,y,r,i,j)||blocked(x+l*cos(h*70),y+l*sin(h*70),0.55*r,i,j))hidden[(j-55)*64+i+32]=1}
 return {fis,hidden}}
 function hepaticPaths(right){
 const {paths,branch}=branchList(),seg='Segmental bile duct',fine='Intrahepatic bile duct';
@@ -10062,6 +10202,195 @@ $N[4]+=mix(E,0.16,sm);$N[3]+=H*(1-sm)
 }
 $N[4]=e0+mix(0.43,$N[4]-e0,w);$N[3]=h0+mix(0.15,$N[3]-h0,w);oR=r0+mix(0.055,oR-r0,w);
 }
+function pleuralLeaf(s,g,px,outer,shift){
+gLab=outer?'Parietal pleura':'Visceral pleura';
+if(px>=35){$N[4]+=0.61;$N[3]+=0.04;return}
+s+=shift;
+if(g>=3){fibroL(s,g,px,0.63);return}
+if(px<4)gLab='Mesothelium';
+let H=0.23;
+if(px<4){
+const i=floor(s/24),u=s-(i+0.5)*24-8*(h2(i,17,410)-0.5);
+H=mix(H,nucl(u,g-1.5,4.4,1.04,1,0,px,1.9,0.17),det(px,1,4))}
+$N[4]+=0.39;$N[3]+=H;
+}
+function fissureNear(c,x,y){
+const i=floor((x-c.x0)/c.h+0.5),j=floor((y-c.y0)/c.h+0.5);
+return abs(c.n[j*c.nx+i])<c.band-c.h;
+}
+function addDiaphragm(pts,sag){
+const p=crSpline(pts,false,1.2),n=p.length;
+const extend=(i,j)=>{
+const x=p[i]-p[j],y=p[i+1]-p[j+1],k=3/hyp(x,y);
+return [p[i]+k*x,p[i+1]+k*y]};
+const axis=mkCurve([...extend(0,2),...p,...extend(n-2,n-4)],3.5,0.45);
+add('Diaphragm',ST(pts,2,2),0,(x,y,px,d)=>{
+curveAt(axis,x/1000,y/1000);
+const s=$N[41]*1000,g=$N[42]*1000,b=sag?abs(x+40000)-16000:abs(x)-48000;
+if(b<2800*(vnoise(s/3300,g/370,307)-0.5)){
+gLab='Central tendon';fibroL(s,g,px,0.77)}
+else muscle(s,g,px,1,0)});
+}
+function addSternalBone(name,sh,side){
+add(name,sh,0,(x,y,px,d)=>{
+const z=side*((y-362000)*0.945-(x+53500)*0.327)/1000;
+if(z<0)return false;
+if(z<0.75){
+gOrg='Manubriosternal joint';gLab='Fibrocartilage';meniscusT(x,y,px,9);return}
+bone(x,y,px,mn(-d,z-0.75+0.07),0.8,0.9,1,sh)});
+}
+function addIntercostals(ribs){
+const pair=(name,sh,ext,fn,extra)=>{for(const q of [sh,mirS(sh)])NEW(add(name,q,ext,fn,extra))};
+pair('Intercostal vein',EL(145.55,444.15,0.79,0.47,0,0.7,true),0.1,vessel,{art:false,w:100,xs:true});
+pair('Intercostal artery',EL(145.55,445.58,0.49,0.49,0,0.7,true),0.16,vessel,{art:true,w:160,xs:true});
+for(const [x,y,a,b] of [[145.3,446.88,0.22,0.2],[145.78,446.88,0.19,0.2],[145.55,447.22,0.22,0.16]])
+pair('Intercostal nerve',mkShape(ellP(x,y,a,b,0),0.2,0.035),0,footNerve);
+pair('Intercostal nerve',EL(145.55,447,0.68,0.53,0,0.6),0,(x,y,px)=>{gLab='Epineurium';epiF(x,y,px)});
+const p=ribs.slice(2),axis=mkCurve(crSpline(p,false,1.2),5.5,0.8);
+pair('Intercostal muscles',ST(p,3.4,1),0,(x,y,px,d)=>{
+const Y=y/1000;
+curveAt(axis,abs(x)/1000,Y);
+const n=$N[42],z=(Y-445.38)/2.75,w=0.085+1.04*sqrt(mx(0,1-z*z));
+if(abs(n+1.45)<w-0.08&&w>0.1){
+gLab='Loose connective tissue';fibro(x,y,px,0.35,403);return}
+if(abs(n+1.45)<w||abs(n-0.72)<0.055||d>-0.045){
+gLab='Intermuscular fascia';fibroL($N[41]*1000,n*1000,px,0.63);return}
+const outer=n>0.72;
+gOrg=outer?'External intercostal muscle':n<-1.45?'Innermost intercostal muscle':'Internal intercostal muscle';
+muscle(x,n<-1.45?y+17000:y,px,(x>0)===outer?0.28:-0.28,0.96)});
+}
+function cardiacConduction(){
+const art=NEW(add('Sinus node artery',EL(-30.52,414.12,0.29,0.246,-0.58,1,true),0.085,vessel,{w:85,art:true,xs:true}));
+const sa=ST([[-28.22,411.63],[-29.42,412.76],[-30.52,414.12],[-32.21,416.25],[-33.58,418.7],[-34.48,421.44],[-34.84,423.44]],
+radS([0.26,0.67,0.82,0.68,0.51,0.32,0.11]),1,true,true);
+NEW(add('Sinoatrial node',sa,0,nodalTissue,{sinus:true,artery:art.sh}));
+const av=ST([[-10.56,433.19],[-11.15,434.9],[-12.13,436.69],[-12.87,438.15],[-12.66,439.34],[-12.46,440.19],[-12.56,441.42],[-12.72,442.63]],
+radS([0.25,0.63,0.89,0.71,0.48,0.42,0.36,0.23]),1,true,true);
+NEW(add('Atrioventricular node',av,0,nodalTissue));
+NEW(add('Heart',SP([[-13.63,439.12],[-12.75,439.47],[-11.52,438.85],[-11.83,440.27],[-12.23,442.2],[-12.84,445.18],[-13.33,442.81],[-13.62,441.32]],1,true,0.1),0,centralFibrousBody));
+}
+function mitralCurtain(x,y,px,d,o){
+gLab='Aortomitral curtain';fibroL(x*o.u+y*o.v,y*o.u-x*o.v,px,0.76)
+}
+function centralFibrousBody(x,y,px){
+gLab='Central fibrous body';fibroL(y,x,px,0.64)
+}
+function nodalTissue(x,y,px,d,o){
+const sa=o.sinus,his=sa?0:sstep(438930,439780,y);
+const rim=(1-his)*sstep(-205,-25,d*1000+75*(vnoise(x/115,y/120,1821)-0.5));
+if(his>0.5)gOrg='Bundle of His';
+gLab=his>0.5?'Penetrating AV bundle':rim>0.62?'Transitional tissue':sa?'Sinus node tissue':'Compact AV node';
+const mean=(sa?0.421:0.495)+0.14*rim-0.057*his,H=(sa?0.044:0.052)-0.012*his-0.009*rim;
+const cloud=vnoise(x/51,y/77,1822)-0.5;
+if(px>=7){$N[4]+=mean+0.117*cloud*det(px,24,85);$N[3]+=H;return}
+const w=det(px,1.9,7);
+const a=sa?0.54:0.31-0.24*his,fl=1-0.81*his;
+let u=y-a*(x+(sa?31000:12600))+fl*14*(vnoise(x/43,y/64,1823)-0.5);
+let v=x+a*(y-(sa?414000:439310))+(8+39*fl)*(vnoise(x/102,y/71,1824)-0.5)+6*(vnoise(x/26,y/23,1825)-0.5);
+const field=his===1?0:vnoise(x/86,y/54,1829)*(1-his),edge=abs(field-0.58);
+if(field>0.58){const t=u;u=0.43*u+0.903*v;v=0.43*v-0.903*t}
+const b=vnoise(u/74,v/19,1826),stroma=mx(sstep(0.36,0.2,b+0.11*rim+(sa?0:0.1)-0.06*his),sstep(0.04,0,edge));
+const k=floor(v/9),t=v-(k+0.5)*9,q=u/29+h2(k,0,1827),j=floor(q),f=(q-j-0.5)*29;
+const m=t+0.65*sin(u/16+k),h=hi(j,k,1828);
+const width=3.58+0.44*rim+0.45*his-0.55*stroma;
+const cell=aa(width-abs(m),px)*(1-stroma);
+const e=mix(0.38+0.21*speck(u/17,v/2.6),(sa?0.5:0.566)+0.18*rim-0.08*his+0.14*((h&255)/255-0.5),cell);
+let n=0;
+if((h>>>24)<(sa?123:171)-his*43){
+const z=f+((h>>>8&255)/255-0.5)*11;
+if(abs(z)<7){
+const stromal=vnoise((u-z)/74,(v-t)/19,1826)+0.11*rim+(sa?0:0.1)-0.06*his<0.275;
+if(edge>0.005){
+const clear=sa?mn(-d*1000,sdf(o.artery,x/1000,y/1000)*1000-85):-d*1000;
+n=sstep(0,6,clear)*sstep(0.005,0.048,edge)*nucl(z,m,stromal?5:3.64+1.14*his,stromal?1.05:2.21,1,0,px,1.68,stromal?0.12:0.5);
+if(w*n>0.52)gLab=stromal?'Fibroblast nucleus':his>0.5?'His bundle myocyte':'Nodal myocyte'
+}
+}
+}
+$N[4]+=mix(mean+0.117*cloud,e+0.13*cloud,w);$N[3]+=mix(H,n,w)
+}
+const cardiacLeaf=(n,pts,R,inflow,av=false)=>NEW(add(n,ST(pts,R,1.5,true),0,valveLeaflet,{axis:valveAxis(pts),inflow,av}));
+function cardiacOutlet(v,left,right,name){
+const p=left.axis.pts.slice(2,-2),q=right.axis.pts;
+for(let i=q.length-6;i>=2;i-=2)p.push(q[i],q[i+1]);
+const n=p.length,dx=p[n-2]-p[0],dy=p[n-1]-p[1],L=hyp(dx,dy),c=dx/L,s=dy/L;
+p.push(p[n-2]+7*c,p[n-1]+7*s);
+p.unshift(p[0]-7*c,p[1]-7*s);
+const X=p[0],Y=p[1],step=(14+L)/512,h=new Float32Array(513);
+let top=Y;
+for(let i=0;i<p.length;i+=2){
+top=mn(top,p[i+1]);
+const x=p[i]-X,y=p[i+1]-Y;
+p[i]=(c*x+s*y)/step;p[i+1]=c*y-s*x
+}
+for(let i=0,j=2;i<=512;i++){
+while(j<p.length-2&&i>p[j])j+=2;
+h[i]=mix(p[j-1],p[j+1],(i-p[j-2])/(p[j]-p[j-2]))
+}
+v.root={X,Y,c,s,step,h,top};v.ventricle=name;
+v.tcl=(o,X,Y,R)=>{o.fn=Y+R<top?vessel:outflowTract}
+}
+function outflowTract(x,y,px,d,o){
+const a=o.root,X=x/1000-a.X,Y=y/1000-a.Y,u=(X*a.c+Y*a.s)/a.step,i=u|0;
+if(y/1000<a.top||u<0||u>=512||Y*a.c-X*a.s<=mix(a.h[i],a.h[i+1],u-i))return vessel(x,y,px,d,o);
+gOrg=o.ventricle;
+if(d>0)return d<=0.052&&endocard(x,y,px,d*1000,o);
+blood(x,y,px)
+}
+function ventricularProfiles(rv,lv,pt){
+const start=ORG.length,leaflets=ORG.filter(o=>o.fn===valveLeaflet);
+function attach(a,b){(a.contacts||(a.contacts=[])).push(b.sh)}
+function seat(x,y,b){for(const a of leaflets)if(sdf(a.sh,x,y)<0)attach(a,b)}
+const crest=NEW(add('Right ventricle',ST([[-12.42,445.45],[-11.85,448],[-11.66,450.8],[-11.94,454.4]],
+[0.46,0.59,0.86,0.7],1,true,true),0,ventricularMuscle,{u:0,v:1}));
+seat(-11.4,450.8,crest);
+function profile(chamber,tip,side,head,base,r){
+const fork=[mix(tip[0],head[0],0.46),mix(tip[1],head[1],0.46)];
+function strand(a,b,radii){
+const dx=b[0]-a[0],dy=b[1]-a[1],L=hyp(dx,dy);
+return NEW(add(chamber.name,ST([a,b],radii,0.6,true),0,chorda,{u:dx/L,v:dy/L}))}
+const stem=strand(tip,head,radS([0.16,0.15,0.25,0.36]));
+const branch=strand(side,fork,radS([0.22,0.18,0.18]));
+seat(tip[0],tip[1],stem);seat(side[0],side[1],branch);
+attach(stem,branch);
+const dx=base[0]-head[0],dy=base[1]-head[1],L=hyp(dx,dy),u=dx/L,v=dy/L;
+const cap=[head[0]+u*(r-0.28),head[1]+v*(r-0.28)];
+const muscle=NEW(add(chamber.name,ST([cap,base],radS([r,1.55*r,2.35*r]),1,true,true),0,ventricularMuscle,{u,v,vent:chamber.sh,head}));
+attach(stem,muscle)}
+profile(rv,[-19,462],[-20.3,458],[-23,477],[-32,499],1.65);
+profile(rv,[-15.5,462],[-14.3,458],[-8,479],[0,501],1.25);
+profile(lv,[43,459],[41.4,455],[36.5,475],[35.5,501],2.2);
+profile(lv,[48,455],[49.2,451],[56,473],[70,501],2.4);
+ORG.splice(ORG.indexOf(pt),0,...ORG.splice(start))}
+function valveSurface(o,x,y,px,d){
+if(px>=3.5||d<=-0.0024||o.contacts&&inAny(o.contacts,x/1000,y/1000,0))return false;
+gLab='Endothelium';vsEndothelium(1000*sarc(o.sh,x/1000,y/1000),-1000*d,px);return true}
+function chorda(x,y,px,d,o){
+if(valveSurface(o,x,y,px,d))return;
+gLab='Chorda tendinea';
+fibroL(o.u*x+o.v*y,o.u*y-o.v*x,px,0.96)}
+function ventricularMuscle(x,y,px,d,o){
+const z=o.vent?sdf(o.vent,x/1000,y/1000):-2;
+if(z>=0.31)return false;
+if(d>-0.052&&z<0.052&&endocard(x,y,px,1000*mx(z,-d),o)!==false)return;
+const w=sstep(-1.4,0.31,z);
+cardL(o.u*x+o.v*y,o.u*y-o.v*x,px);
+if(o.head&&d> -0.85){
+const dx=x-o.head[0]*1000,dy=y-o.head[1]*1000,s=dx*o.u+dy*o.v,t=dy*o.u-dx*o.v;
+if(s<780&&abs(t)<820){
+const depth=640*sstep(820,0,abs(t))*(0.61+0.58*vnoise(t/45,s/230,1851));
+const f=sstep(depth+39,depth-32,s);
+if(f>0){
+const e=$N[4],h=$N[3],r=oR;$N[4]=$N[3]=oR=0;
+fibroL(s,t,px,0.85);$N[4]=mix(e,$N[4],f);$N[3]=mix(h,$N[3],f);oR=r*(1-f)
+}
+}
+}
+if(w>0){
+const e=$N[4],h=$N[3],r=oR;$N[4]=$N[3]=oR=0;
+myocardium(x,y,px);
+$N[4]=mix(e,$N[4],w);$N[3]=mix(h,$N[3],w);oR=mix(r,oR,w)}
+gLab=o.vent?'Papillary muscle':'Supraventricular crest'}
 function spineTable(L){
 const v=[];let s=0;
 const put=(name,h,hd,A,sp,sl,st,cw,fused)=>{v.push({name,s0:s,h,hd,A,sp,sl,st,cw,fused:!!fused});s+=h+hd};
@@ -10123,7 +10452,7 @@ const onTg=(X,Y)=>X>-84.3&&X<-34.5&&Y>tgMid(X),cvX=-39.15,cvY=168.05,cvD=(X,Y)=>
 const palY=X=>X<-47?152.5:152.5+0.5*(X+47);
 const naso=(X,Y)=>Y<157&&(X>-37||Y<palY(X));
 const adW=(X,Y)=>mn(sstep(-34,-30,X),sstep(144,136,Y));
-const rEso={name:'Esophagus',muc:mucEso,wf:esophagealWall,tm:600,tsm:500,tmp:1500,tad:250,fA:450,cut:30,mH:0.21,mE:0.38};
+const rEso={name:'Esophagus',muc:mucEso,wf:esophagealWall,sub:esophagealGland,tm:600,tsm:500,tmp:1500,tad:250,fA:450,cut:30,mH:0.21,mE:0.38};
 const rSto={name:'Stomach',muc:mucStomach,tm:1000,tsm:900,tmp:2600,tad:300,fA:2200,cut:40,mH:0.21,mE:0.54};
 const tract=[[-84,164.5],[-76,160],[-62,156.5],[-46,157],[-38,161.5],[-33.5,168],[-31.5,173.5],
 [-28.5,168],[-29.8,160.8],[-33.8,154.5],[-39.5,150.6],[-46,149.3],
@@ -10177,8 +10506,9 @@ const airO=[[-15.45,345],[-14.6,358],[-13.9,370],[-13.35,380],[-13,388],[-13.94,
 const airS=mkShape(crSpline(airO,true,0.4),4,0.25,true),at=(x,y)=>sarc(airS,x,y);
 const rs={muc:mucResp,cut:14,mH:0.09,mE:0.46,gl:true,sub:airSub};
 const sq={muc:mucSqA,cut:30,mH:0.21,mE:0.38,tmp:0,tad:0};
-const rTrP=Object.assign({name:'Trachea',tm:250,tsm:700,tmp:600,tad:500,wf:(x,y,px)=>{smusX(x,y,px);gLab='Trachealis muscle'}},rs);
-const rTrA=Object.assign({name:'Trachea',tm:250,tsm:1500,tmp:0,tad:500,ring:true},rs);
+const trM={muc:mucTracheal,mH:0.072,mE:0.421};
+const rTrP=Object.assign({name:'Trachea',tm:250,tsm:700,tmp:600,tad:500,wf:(x,y,px)=>{smusX(x,y,px);gLab='Trachealis muscle'}},rs,trM);
+const rTrA=Object.assign({name:'Trachea',tm:250,tsm:1500,tmp:0,tad:500,ring:true},rs,trM);
 const rInf=Object.assign({name:'Larynx · infraglottic',tm:250,tsm:1100,tmp:0,tad:250},rs);
 const rCom=Object.assign({},sq,{name:'Larynx · anterior commissure',eK:0.42,eEnd:0.45,eTap:1,tm:150,tsm:700,tad:0,cut:14,mH:0.25,mE:0.4});
 const rVes=Object.assign({name:'Larynx · vestibule',tm:250,tsm:1100,tmp:0,tad:250},rs);
@@ -10481,22 +10811,34 @@ cordR:s=>{if(s>=sConus)return 0;const r=4.4+1.2*(1-sstep(85+tab.c1,135+tab.c1,s)
 S.cavS=SP([[0,10],[-38,18],[-66,44],[-79,76],[-74,95],[-50,100],[-24,105],[-13,113],[-11,119],[-4,121],[2,117],[4,111],[4,126],[7.5,148],[8.8,155.5],[24.6,156],[36,157.5],[58,152.5],[76,122],[81,88],[73,46],[46,18]],9);
 opO.skull=S.cavS;
 add('Skull',S.cavS,7.4,skullFn);
-B('Manubrium',ST([[-40,320],[-52,358]],5.5,2),0.8,0.9);
-B('Sternum',ST([[-55,366],[-66,420],[-72,468]],5,2),0.8,0.9);
-C('Xiphoid process',EL(-74,482,2.4,8,0.1,1.5));
+addSternalBone('Manubrium',ST([[-40,320],[-53.3,362]],5.5,2),-1);
+addSternalBone('Sternum',ST([[-54.18,362],[-66,420],[-72,468]],5,2),1);
+C('Xiphoid process',ST([[-73,472],[-74.3,483],[-73.5,492]],[2.25,2.35,1.15],2));
 const thy=NEW(add('Thymus',mkShape(crSpline([[-36.1,326.8],[-37.45,331],[-39.35,337],[-41.25,343],[-43.15,349],[-45.05,355],[-46.6,360],[-47.1,361],[-47.95,362],[-49.5,363],[-50.18,364],[-49.8,365.5],[-49.8,367.2],[-50.4,370],[-51.75,376],[-53.05,382],[-54,386.5],[-54.4,389.3],
 [-52.3,386.8],[-49.85,383.2],[-47.75,378.5],[-46.3,373.6],[-45.4,369],[-43.15,362.3],[-41.75,356.1],[-40.4,349.9],[-38.9,343.8],[-37.45,337.6],[-36,331.5]],true,0.3),4,0,true),0.35,thymus,{ax:1.88,w:350}));
-const aoA=add('Ascending aorta',ST([[-37,436],[-41,398],[-41,372]],[9.5,10,9.5],3,true),1.8,vessel,{w:1800,art:true});
+const ac1=cardiacLeaf('Aortic valve',[[-43.45,436.1],[-39.28,435.95],[-36,432.81]],[0.39,0.3,0.26],-1),
+ac2=cardiacLeaf('Aortic valve',[[-28.54,436.1],[-32.72,435.95],[-36,432.81]],[0.39,0.3,0.26],1);
+cardiacLeaf('Mitral valve',[[-25.88,437.9],[-26.15,445.3],[-27.28,451.97]],[0.46,0.32,0.19],1,true);
+cardiacLeaf('Mitral valve',[[-15.81,438.3],[-17.44,443.7],[-20.93,448.4]],[0.42,0.31,0.2],-1,true);
+const aoA=add('Ascending aorta',ST([[-36,434],[-41,398],[-41,372]],[7.66,10,9.5],3,true),1.8,vessel,{w:1800,art:true});
+cardiacOutlet(aoA,ac1,ac2,'Left ventricle');
 const dAo=(i)=>{const s0=vi('T5').s0,s1=vi('L4').s0+vi('L4').h,s=s0+(s1-s0)*i/11,c=tab.at(s),r=9.5-2*i/11;return [curvePt(cv,s,-(c.cw+0.8+c.A+1.6+2+r)),r]};
 const aoR=NEW(add('Aortic arch',ST([[-41,374],[-39.5,358],[-31,349],[-14,346],[-1,350],[7,361],dAo(0)[0]],9.5,3,true),1.8,vessel,{w:1800,art:true}));
-add('Right ventricle',EL(-52,458,8.5,26,0.1,2,true),0.31,chamber,{pk:true});
-add('Left ventricle',EL(-30,474,9,21,-0.1,2,true),0.31,chamber,{pk:true});
-add('Left atrium',EL(-19,423,5.5,16,0,2,true),0.12,atrium,{left:true});
-add('Heart',SP([[-58,392],[-36,381],[-16,388],[-11,412],[-11.5,455],[-18,498],[-42,512],[-63,504],[-69,470],[-67,425]],4),0,heart);
+const rvEdge=ellP(-52,458,8.5,26,0.1);
+for(let i=0;i<rvEdge.length;i+=2)rvEdge[i]-=2.95*sstep(455,440,rvEdge[i+1])*sstep(-57,-45,rvEdge[i]);
+add('Right ventricle',mkShape(rvEdge,2,0,true),0.31,chamber,{pk:true});
+const lv=add('Left ventricle',EL(-30,474,9,21,-0.1,2,true),0.31,chamber,{pk:true});
+const la=add('Left atrium',EL(-19,423,5.5,16,0,2,true),0.22,atrium,{left:true});
+const baseLV=NEW(add('Left ventricle',SP([[-43.41,436.08],[-41,430.9],[-35,429.3],[-29.98,431.5],[-28.44,436.08],
+[-27.33,437.9],[-25.92,437.96],[-23.12,432.51],[-19,429],[-15.84,432.02],[-15.8,438.24],[-17.3,446.19],[-21.61,458.5],
+[-21.8,468.5],[-26.77,472],[-34.32,472],[-39,467],[-40.25,452.7]],2,true,0.13),0.22,inlet,{atr:la}));
+baseLV.join=[lv.sh];lv.join=[baseLV.sh];la.ports=[baseLV];la.mouths=[];la.tcl=atriumTile;
+NEW(add('Heart',SP([[-28.61,436.03],[-28.36,433.13],[-26.16,434.19],[-24.6,435.6],[-25.97,438.17],[-27.71,438.83]],1,true,0.1),0,mitralCurtain,{u:0.81,v:0.586}));
+add('Heart',SP([[-51,392],[-36,381],[-16,388],[-11.9,412],[-12.2,455],[-18,498],[-42,510.7],[-61.5,502],[-65,470],[-60,425]],4,true),0.48,heart);
 {const pts=[],rad=[],s0=vi('T5').s0,s1=vi('L4').s0+vi('L4').h;
 for(let i=0;i<=11;i++){const s=s0+(s1-s0)*i/11,c=tab.at(s),r=9.5-2*i/11;pts.push(curvePt(cv,s,-(c.cw+0.8+c.A+1.6+2+r)));rad.push(r)}
-const aoD=add('Descending aorta',ST(pts,rad,3,true),1.5,vessel,{w:1500,art:true});aoR.join=[aoA.sh,aoD.sh];aoA.join=[aoR.sh];aoD.join=[aoR.sh];}
-add('Diaphragm',ST([[-73,494],[-56,512],[-30,516],[-14,528],[-6,548],[0,575],[4,600]],2,2),0,hmus);
+const aoD=add('Descending aorta',ST(pts,rad,3,true),1.5,vessel,{w:1500,art:true});aoR.join=[aoA.sh,aoD.sh];aoA.join=[aoR.sh,baseLV.sh];aoD.join=[aoR.sh];}
+addDiaphragm([[-73,494],[-56,512],[-30,516],[-14,528],[-6,548],[0,575],[4,600]],true);
 const liv=add('Liver',SP([[-72,504],[-52,522],[-32,525],[-27,542],[-36,566],[-58,580],[-78,572],[-84,540],[-80,512]],2),0,liver);
 const pan=add('Pancreas',EL(-35,634,6.5,10.5,0,2),0,pancreas);
 const sb={muc:mucSmall,tm:300,vil:680,fA:1700,fP:6500,cut:30,mH:0.175,mE:0.41};
@@ -11535,7 +11877,7 @@ function home(done){const h=homeView();flyTo(h[0],h[1],h[2],done,true)}
 // and even the slide centre can be empty. Start on tissue near the middle of each
 // section (pancreatic islet, myocardium, pons). Otherwise keep the chosen point,
 // including the intended destination of a flight or a rapid series of key presses.
-const focusFromFit=[[4000,710000],[-21000,450000],[66000,24000]];
+const focusFromFit=[[4000,710000],[-43000,482000],[66000,24000]];
 function objective(m){
   const v=dest||view;stopFlight();
   if(m==='fit'||m==='-'&&v.fit){home();return}
@@ -11687,9 +12029,12 @@ const STOPS=[
  {t:'Lung',s:'Alveoli and a bronchiole',x:-90,y:430,w:2600,find:'Bronchiole lumen',r:8,step:110,px:20},
  {t:'Alveolar septum',s:'At the corner, a rounded type II cell bulges into the air space. Trace the thin lining past red cells in the capillaries.',x:-90.295,y:430.0105,w:128,h:108},
  {t:'Pulmonary veins',s:'Two veins from each lung enter the left atrium. The right pair passes behind the superior vena cava and right atrium.',x:26,y:415,w:182000,h:88000},
+ {t:'Branches of the aortic arch',s:'Trace the brachiocephalic trunk, left common carotid and left subclavian arteries. The left brachiocephalic vein crosses towards the superior vena cava.',x:22,y:330,w:129000,h:79000},
  {t:'Venae cavae',s:'Both venae cavae open into the right atrium. The right ventricle hides most of the inferior vena cava in this view.',x:-30,y:441,w:78000,h:102000},
  {t:'Atrial endocardium',s:'Follow the flattened endothelial nuclei along the blood. Beneath them, collagen and strands of smooth muscle give way to looser tissue next to the myocardium.',x:35.52,y:413.535,w:620},
- {t:'Myocardium',s:'Intercalated discs, striations',x:70,y:480,w:240},
+ {t:'Sinoatrial node',s:'At the junction of the superior vena cava and right atrium, small pale myocytes weave through collagen around the sinus node artery.',x:-30.98,y:414.55,w:9700,h:8400},
+ {t:'Atrioventricular node',s:'This view brings the AV node into the cut above the septal tricuspid attachment. Follow its pale cords down into the fibrous tissue, where the bundle of His leaves the plane.',x:-12.13,y:436.69,w:13400,h:18300},
+ {t:'Myocardium',s:'Look for central nuclei, fine cross-striations and the darker steps of intercalated discs between neighbouring cells.',x:70,y:480,w:240},
  {t:'Heart valves',s:'The semilunar cusps are closed and the mitral and tricuspid leaflets open. Zoom into a leaflet to compare the collagenous fibrosa with the paler spongiosa.',x:12,y:449,w:66000},
  {t:'Purkinje fibres',s:'Under the endocardium of the left ventricle: large pale cells with their myofibrils at the rim, the conducting system of the heart',x:69.07,y:486,w:600},
  {t:'Coronary artery and vein',s:'The right coronary artery and a cardiac vein, cut across in the fat of the groove between atrium and ventricle',x:-35.25,y:448.14,w:13000},
@@ -11886,6 +12231,7 @@ const STOPS=[
  {t:'Thymus',s:'In the adult, a flat body of fat behind the sternum; islands of thymic tissue are all that is left of the organ',x:-46.068,y:366.134,w:26000,pl:1},
  {t:'Island of thymic tissue',s:'A dark rim of lymphocytes round a paler core of epithelial cells, where Hassall\'s corpuscles lie',x:-40.3,y:345.84,w:1100,pl:1},
  {t:'Hassall\'s corpuscle',s:'Shells of flattened epithelial cells round a keratinised centre; found only in the thymus',x:-39.85,y:342.13,w:200,pl:1},
+ {t:'Left ventricular outflow tract',s:'Follow the open mitral valve into the ventricle. The anterior leaflet separates the inlet from the outflow tract. A fibrous curtain connects it to the closed aortic valve.',x:-30,y:443,w:74000,h:87000,pl:1},
  {t:'Atlas and dens',s:'The dens of C2 against the anterior arch of C1',x:7,y:167,w:44000,pl:1},
  {t:'Spinal cord',s:'Neurons in the central grey matter. Compare the motor neurons in the transverse section of the ventral horn.',x:17.5,y:230,w:1400,pl:1,find:'Neuron',r:3,step:30,px:4},
  {t:'Lumbar spine',s:'Vertebrae, discs, cauda equina',x:24,y:690,w:125000,pl:1},
@@ -12035,13 +12381,18 @@ function drawMini(){if(!mini||small())return;
 mc.addEventListener('pointerdown',e=>{if(!mini)return;const r=mc.getBoundingClientRect();stopFlight();
   flyTo(mini.x0+(e.clientX-r.left)/r.width*mc.width*mini.px,mini.y0+(e.clientY-r.top)/r.height*mc.height*mini.px,view.s)});
 
-const landmarks=[[["Skull","Head",-21.5,7.5,45000,0,-1,"Skull","cranium calvaria cranial bone"],["Dura mater","Head",-18.5,10.5,8000,0,-1,"Dura mater","meninges"],["Meninges","Head",-55.5,116.5,24000,0,-1,"Meninges","arachnoid pia subarachnoid"],["Cerebrum","Head",-16,45,198000,0,-1,"Cerebrum","brain cerebral hemispheres cortex"],["Longitudinal fissure","Cerebral cortex",0,33,93000,0,-1,"Cerebrum","interhemispheric fissure"],["Cingulate gyrus","Cerebral cortex",7,53.6,50000,0,-1,"Cerebrum","cingulum"],["Lateral sulcus","Cerebral cortex",52.4,76.6,42000,0,-1,"Cerebrum","sylvian fissure lateral fissure sylvius operculum"],["Insula","Cerebral cortex",43.7,72,45000,0,-1,"Cerebrum","insular cortex island of reil"],["Superior temporal gyrus","Cerebral cortex",57,76.8,39000,0,-1,"Cerebrum","temporal lobe"],["Superior temporal sulcus","Cerebral cortex",55.4,86,40000,0,-1,"Cerebrum","temporal lobe"],["Collateral sulcus","Cerebral cortex",37.5,105,43000,0,-1,"Cerebrum","temporal lobe"],["Parahippocampal gyrus","Cerebral cortex",26,107,34000,0,-1,"Cerebrum","medial temporal lobe hippocampus"],["Temporal horn","Lateral ventricle",29,96.4,23500,0,-1,"Lateral ventricle","inferior horn hippocampus"],["Fimbria","Hippocampus",23.5,97.9,13000,0,-1,"Fimbria","white matter fornix"],["Cerebellum","Head",-17,126,153000,0,-1,"Cerebellum","brain hindbrain"],["Dentate nucleus","Cerebellum",23.6,123.8,19000,0,-1,"Dentate nucleus","deep cerebellar nuclei dentatus"],["Arbor vitae","Cerebellum",25,126,42000,0,-1,"Cerebellum","white matter folia lobules"],["Medulla oblongata","Head",-0.5,144.5,39000,0,-1,"Medulla oblongata","brainstem hindbrain"],["Lateral ventricle","Brain",-1.5,63.5,29000,0,-1,"Lateral ventricle","csf ventricular system cerebrospinal fluid"],["Caudate nucleus","Brain",-16.5,64.5,23000,0,-1,"Caudate nucleus","basal ganglia striatum"],["Internal capsule","Brain",-22.5,72.5,30000,0,-1,"Internal capsule","white matter"],["Third ventricle","Brain",-0.5,69.5,18000,0,-1,"Third ventricle","csf ventricular system"],["Hypothalamus","Brain",-2.5,93.5,37000,0,-1,"Hypothalamus","diencephalon"],["Cerebral peduncle","Brain",-10.5,107.5,29000,0,-1,"Cerebral peduncle","brainstem midbrain"],["Auricle","Ear",-81.5,133.5,33000,0,-1,"Auricle","pinna outer ear"],["External acoustic meatus","Ear",-64.5,146.5,42000,0,-1,"External acoustic meatus","ear canal auditory"],["Tympanic membrane","Ear",-53.62,149.5,11000,0,-1,"Tympanic membrane","eardrum middle ear"],["Malleus","Ear",-52.5,139.5,7000,0,-1,"Malleus","ossicle hammer middle ear"],["Incus","Ear",-50.5,139.5,7000,0,-1,"Incus","ossicle anvil middle ear"],["Incudomalleolar joint","Ear",51.68,139.9,1900,0,-1,"Incudomalleolar joint","ossicles middle ear"],["Incudostapedial joint","Ear",50.14,143.55,1000,0,-1,"Incudostapedial joint","ossicles middle ear"],["Oval window","Ear",48.74,142.74,2400,0,-1,"Oval window","annular ligament stapes vestibule"],["Stapes","Ear",-49.5,143.5,6000,0,-1,"Stapes","ossicle stirrup middle ear"],["Vertebral artery","Neck",-32.5,177.5,22000,0,-1,"Vertebral artery","cervical circulation"],["C1 (atlas)","Neck",-25.5,174.5,29000,0,-1,"C1 (atlas)","vertebra cervical spine"],["C2 (axis)","Neck",-18.5,185.5,32000,0,-1,"C2 (axis)","vertebra cervical spine"],["Vestibular fold","Larynx",5,233,12200,0,-1,"Vestibular fold","false vocal cord glottis"],["Aryepiglottic fold","Larynx",12.6,225,18000,0,-1,"Aryepiglottic fold","piriform recess pyriform sinus"],["Laryngeal ventricle","Larynx",6,235.4,12000,0,-1,"Larynx · ventricle","larynx false vocal cord"],["Cricoid cartilage","Larynx",-36.8,262.2,30000,1,-1,"Cricoid cartilage","larynx ring hyaline cartilage"],["Cervical esophagus","Neck",-7.45,300,5600,1,-1,"Esophagus","cervical oesophagus upper striated muscle"],["Thyroid cartilage","Neck",-17.5,223.5,32000,0,-1,"Thyroid cartilage","larynx"],["Common carotid artery","Neck",-37.2,238.5,31000,0,-1,"Common carotid artery","cervical vessel"],["Internal carotid artery","Neck",41,213,27000,0,-1,"Internal carotid artery","ica cervical bulb sinus"],["External carotid artery","Neck",33.78,225.3,18000,0,-1,"External carotid artery","eca bifurcation"],["Vagus nerve","Neck",42.75,254,15500,0,-1,"Vagus nerve","cranial nerve x cn x carotid sheath"],["Carotid body","Neck",36,220.88,6200,0,-1,"Carotid body","glomus chemoreceptor paraganglion"],["Carotid sheath","Neck",41.18,240,24000,0,-1,"Carotid sheath","deep cervical fascia"],["Internal jugular vein","Neck",-47.9,277.5,36000,0,-1,"Internal jugular vein","cervical vessel"],["Thyroid","Neck",22.5,270.5,121000,0,-1,"Thyroid","gland endocrine"],["Trachea","Upper thorax",-9,309,89000,0,-1,"Trachea and bronchi","windpipe airway bronchi"],["Right lung","Thorax",-88.5,409.5,396000,0,-1,"Right lung","pulmonary lungs respiration chest"],["Left lung","Thorax",101.5,455.5,396000,0,-1,"Left lung","pulmonary lungs respiration chest"],["Superior vena cava","Thorax",-19.5,318.5,54000,0,-1,"Superior vena cava","svc venae cavae"],["Rib","Thorax",-146.5,487.5,33000,0,-1,"Rib","rib cage bone chest"],["Aorta","Thorax",2.5,380.5,92000,0,-1,"Aorta","thoracic artery"],["Right main bronchus","Thorax",-26.5,374.5,55000,0,-1,"Right main bronchus","primary airway bronchial tree"],["Left main bronchus","Thorax",34.5,383.5,55000,0,-1,"Left main bronchus","primary airway bronchial tree"],["Left pulmonary artery","Thorax",49.5,379.5,41000,0,-1,"Left pulmonary artery","pulmonary circulation"],["Pulmonary trunk","Thorax",3.5,434.5,67000,0,-1,"Pulmonary trunk","pulmonary artery circulation"],["Right pulmonary artery","Thorax",-35.5,401.5,41000,0,-1,"Right pulmonary artery","pulmonary circulation"],["Heart","Thorax",19,463,215000,0,-1,"Heart","cardiac myocardium chest"],["Axillary lymph node","Thorax",-153.5,398.5,30000,0,-1,"Axillary lymph node","axilla lymphatic"],["Diaphragm","Thorax",44.5,545.5,77000,0,-1,"Diaphragm","respiratory muscle"],["Right atrium","Heart",-22.5,431.5,70000,0,-1,"Right atrium","cardiac chamber"],["Left atrium","Heart",38.5,422.5,70000,0,-1,"Left atrium","cardiac chamber"],["Left ventricle","Heart",46.5,479.5,104000,0,-1,"Left ventricle","cardiac chamber"],["Right ventricle","Heart",-14.5,488.5,98000,0,-1,"Right ventricle","cardiac chamber"],["Aortic valve","Heart",31.5,435.5,21000,0,-1,"Aortic valve","semilunar"],["Mitral valve","Heart",38.5,441.5,29000,0,-1,"Mitral valve","bicuspid atrioventricular"],["Tricuspid valve","Heart",-12.5,445.5,29000,0,-1,"Tricuspid valve","atrioventricular"],["Pulmonary valve","Heart",-3.5,449.5,23000,0,-1,"Pulmonary valve","semilunar pulmonic"],["Abdominal aorta","Abdomen",9.5,615.5,58000,0,-1,"Abdominal aorta","artery"],["Mesentery","Abdomen",43.5,617.5,87000,0,-1,"Mesentery","mesenteric adipose fat"],["Liver","Abdomen",-63.8,606.2,237000,0,-1,"Liver","hepatic"],["Stomach","Abdomen",71.4,615.4,174000,0,-1,"Stomach","gastric"],["Spleen","Abdomen",132.5,630.5,120000,0,-1,"Spleen","splenic"],["Hepatic artery proper","Abdomen",-20.5,637.5,31000,0,-1,"Hepatic artery proper","liver blood supply"],["Gallbladder","Abdomen",-92.1,673.3,96000,0,-1,"Gallbladder","gall bladder biliary bile"],["Portal vein","Abdomen",-26.5,651.5,44000,0,-1,"Portal vein","hepatic liver"],["Adrenal gland","Abdomen",-62.5,684.5,44000,0,-1,"Adrenal gland","suprarenal endocrine"],["Descending colon","Abdomen",117.4,719.1,92000,0,-1,"Descending colon","large intestine bowel"],["Pancreas","Abdomen",21,702,158000,0,-1,"Pancreas","pancreatic endocrine exocrine"],["Left gastric artery","Lesser omentum",29,617,188000,0,-1,"Left gastric artery","stomach blood supply gastric vessels lesser curvature coeliac trunk celiac"],["Left gastric vein","Lesser omentum",22.5,620,84000,0,-1,"Left gastric vein","stomach gastric vessels lesser curvature portal tributary drainage coronary vein"],["Oesophageal branch of the left gastric artery","Gastric cardia",37,579,28000,0,-1,"Left gastric artery · oesophageal branch","oesophagus esophagus stomach blood supply"],["Coeliac trunk","Abdomen",4.5,687.5,42000,0,-1,"Coeliac trunk","celiac artery"],["Right kidney","Abdomen",-77.5,728.5,160000,0,-1,"Kidney","renal kidneys"],["Left kidney","Abdomen",82,738,160000,0,-1,"Kidney","renal kidneys"],["Pancreatic duct","Abdomen",41.5,697.5,19000,0,-1,"Pancreatic duct","wirsung pancreas"],["Jejunum","Abdomen",36.3,722.9,60000,0,-1,"Jejunum","small intestine bowel"],["Ascending colon","Abdomen",-115.1,726.5,92000,0,-1,"Ascending colon","large intestine bowel"],["Renal artery","Abdomen",20.5,753.5,39000,0,-1,"Renal artery","kidney"],["Renal vein","Abdomen",27.5,746.5,42000,0,-1,"Renal vein","kidney"],["Small intestine","Abdomen",18.4,804.1,254000,0,-1,"Small intestine","small bowel"],["Ileum","Abdomen",-97.4,814.7,50000,0,-1,"Ileum","small intestine bowel"],["Caecum","Abdomen",-132.7,825.7,64000,0,-1,"Caecum","cecum large intestine colon bowel blind pouch"],["Sigmoid colon","Abdomen",103.2,864.6,83000,0,-1,"Sigmoid colon","large intestine bowel"],["Common iliac artery","Pelvis",7.5,795.5,72000,0,-1,"Common iliac artery","aortic bifurcation"],["Ilium","Pelvis",-117.5,867.5,92000,0,-1,"Ilium","pelvic bone"],["Urinary bladder","Pelvis",-2.3,867.7,92000,0,-1,"Urinary bladder","urine"],["Ischium","Pelvis",-74.5,933.5,55000,0,-1,"Ischium","pelvic bone"],["Uterus","Pelvis",-4.2,839.8,95000,0,0,"Uterus","womb uterine"],["Ovary","Pelvis",37.3,842.3,39000,0,0,"Ovary","ovarian gonad"],["Corpus luteum","Ovary",45.5,843.5,17000,0,0,"Ovary · corpus luteum","ovarian ovary"],["Prostate","Pelvis",-12.5,906.5,68000,0,1,"Prostate","prostatic gland"],["Testis","Scrotum",-11.5,957.5,62000,0,1,"Testis","testicle testes gonad male"],["Clavicle","Shoulder",-58.5,298.5,100000,0,-1,"Clavicle","collarbone"],["Acromioclavicular joint","Shoulder",-155.5,308.5,31000,0,-1,"Acromioclavicular joint","ac joint clavicle"],["Supraspinatus","Shoulder",-139.5,325.5,77000,0,-1,"Supraspinatus","muscle rotator cuff"],["Deltoid","Shoulder",-227.5,420.5,84000,0,-1,"Deltoid","muscle upper arm"],["Scapula","Shoulder",-150.5,345.5,78000,0,-1,"Scapula","shoulder blade"],["Glenohumeral joint","Shoulder",-176.5,374.5,95000,0,-1,"Glenohumeral joint","shoulder joint"],["Humerus","Arm",-206,471,180000,0,-1,"Humerus","upper arm bone"],["Brachioradialis","Arm",-230.5,548.5,64000,0,-1,"Brachioradialis","muscle forearm elbow"],["Humeroradial joint","Arm",-238.5,607.5,41000,0,-1,"Humeroradial joint","elbow joint radius"],["Humeroulnar joint","Arm",-211.5,615.5,46000,0,-1,"Humeroulnar joint","elbow joint ulna"],["Radius","Arm",-253,701,115000,0,-1,"Radius","forearm bone"],["Ulna","Arm",-224,702,115000,0,-1,"Ulna","forearm bone"],["Radiocarpal joint","Wrist and hand",-283.5,806.5,66000,0,-1,"Radiocarpal joint","wrist joint"],["Scaphoid","Wrist and hand",-284.5,816.5,37000,0,-1,"Scaphoid","carpal bone"],["Thenar muscles","Wrist and hand",-308.5,840.5,30000,0,-1,"Thenar muscles","thumb"],["Metacarpophalangeal joint","Wrist and hand",-324.5,866.5,37000,0,-1,"Metacarpophalangeal joint","thumb mcp joint"],["Gluteus medius","Hip",158.5,843.5,75000,0,-1,"Gluteus medius","gluteal muscle"],["Acetabulum","Hip and thigh",-112.5,880.5,79000,0,-1,"Acetabulum","pelvis socket"],["Hip joint","Hip and thigh",-125.5,905.5,131000,0,-1,"Hip joint","femur pelvis acetabulum"],["Femoral head","Hip and thigh",-92.5,906.5,104000,0,-1,"Femoral head","femur hip ball"],["Femoral artery","Hip and thigh",-58.5,906.5,38000,0,-1,"Femoral artery","groin"],["Femoral vein","Hip and thigh",-48.5,906.5,38000,0,-1,"Femoral vein","groin"],["Femur","Hip and thigh",-119,1080,210000,0,-1,"Femur","thigh bone femoral"],["Skeletal muscle","Thigh",-96,1078,44000,0,-1,"Skeletal muscle","striated muscle fibres fibers"],["Sciatic nerve","Hip and thigh",-67.5,983.5,30000,0,-1,"Sciatic nerve","peripheral nerve"],["Knee joint","Leg",-99.5,1257.5,136000,0,-1,"Knee joint","knee tibiofemoral"],["Tibia","Leg",-93,1440,202000,0,-1,"Tibia","shin bone"],["Fibula","Leg",-121,1441,130000,0,-1,"Fibula","calf bone"],["Ankle joint","Ankle and foot",-108.5,1660.5,93000,0,-1,"Ankle joint","talocrural joint"],["Talus","Ankle and foot",-96.5,1678.5,64000,0,-1,"Talus","tarsal bone"],["Calcaneus","Ankle and foot",-97.5,1708.5,74000,0,-1,"Calcaneus","heel bone"],["Cerebrum","Brain",-15.4,49.2,218000,1,-1,"Cerebrum","brain cerebral hemispheres"],["Cingulate gyrus","Cerebral cortex",0,31,96000,1,-1,"Cerebrum","cingulum"],["Callosal sulcus","Cerebral cortex",4.1,40.55,104000,1,-1,"Cerebrum","corpus callosum"],["Cingulate sulcus","Cerebral cortex",0,29.5,113000,1,-1,"Cerebrum","cingulate gyrus"],["Paracentral lobule","Cerebral cortex",2.5,17.5,62000,1,-1,"Cerebrum","medial motor sensory cortex"],["Central sulcus","Cerebral cortex",7.5,19,57000,1,-1,"Cerebrum","rolandic fissure rolandic sulcus"],["Marginal sulcus","Cerebral cortex",19,24,57000,1,-1,"Cerebrum","marginal branch of cingulate sulcus"],["Precuneus","Cerebral cortex",32,29,68000,1,-1,"Cerebrum","medial parietal lobe"],["Parieto-occipital sulcus","Cerebral cortex",49,47.5,76000,1,-1,"Cerebrum","parietooccipital fissure"],["Cuneus","Cerebral cortex",55,67.8,61000,1,-1,"Cerebrum","occipital lobe"],["Calcarine sulcus","Cerebral cortex",55,70,68000,1,-1,"Cerebrum","occipital lobe visual cortex calcarine fissure"],["Lingual gyrus","Cerebral cortex",55,72.7,55000,1,-1,"Cerebrum","occipital lobe"],["Corpus callosum","Brain",32.55,56.15,111000,1,-1,"Corpus callosum","commissure white matter"],["Third ventricle","Brain",2,76,58000,1,-1,"Third ventricle","diencephalon csf"],["Interthalamic adhesion","Brain",4,70,35000,1,-1,"Thalamus","massa intermedia"],["Mammillary body","Hypothalamus",0.5,100.6,18000,1,-1,"Mammillary body","mammillary bodies"],["Fourth ventricle","Brainstem",28,118,49000,1,-1,"Fourth ventricle","csf obex medullary velum"],["Filum terminale","Spinal canal",38,690,11000,1,-1,"Spinal canal","cauda equina conus"],["Oculomotor nucleus (projected)","Midbrain",18.2,88.6,9500,1,-1,"Midbrain","brainstem cn iii beside midline"],["Abducens nucleus (projected)","Pons",23.8,121,9500,1,-1,"Pons","brainstem cn vi beside midline"],["Hypoglossal nucleus (projected)","Medulla",19.5,139,14500,1,-1,"Medulla oblongata","brainstem cn xii beside midline"],["Substantia nigra (projected)","Midbrain",12,93,12500,1,-1,"Substantia nigra","brainstem beside midline"],["Cerebral aqueduct","Brain",20.65,81.35,22000,1,-1,"Cerebral aqueduct","midbrain sylvius"],["Pituitary stalk","Pituitary",-12.3,105,19000,1,-1,"Pituitary stalk","infundibulum hypophysis"],["Posterior pituitary","Pituitary",-11.1,111.9,12500,1,-1,"Pituitary · posterior lobe","pars nervosa neurohypophysis"],["Optic chiasm","Brain",-17.85,101.65,25000,1,-1,"Optic chiasm","visual pathway optic chiasma"],["Fourth ventricle","Brain",30.45,119.85,36000,1,-1,"Fourth ventricle","brainstem csf ventricular system"],["Cerebellum","Brain",51.45,131.75,75000,1,-1,"Cerebellum","brain hindbrain vermis"],["Optic nerve","Eye and orbit",-37.45,112.85,43000,1,-1,"Optic nerve","second cranial nerve cn ii"],["Eye","Head",-71.05,116.35,43000,1,-1,"Eye","eyeball globe"],["Sclera","Eye and orbit",-75.95,106.55,13000,1,-1,"Eye · sclera","outer coat"],["Choroid","Eye and orbit",-75.95,107.25,10000,1,-1,"Eye · choroid","uvea"],["Superior rectus muscle","Eye and orbit",-70,105.4,21000,1,-1,"Superior rectus muscle","extraocular muscle"],["Inferior rectus muscle","Eye and orbit",-70,130.15,21000,1,-1,"Inferior rectus muscle","extraocular muscle"],["Iris","Eye and orbit",-81.55,111.45,14000,1,-1,"Eye · iris","pupil uvea"],["Frontal sinus","Head and neck",-85.05,91.85,39000,1,-1,"Frontal sinus","paranasal"],["Sphenoid sinus","Head and neck",-21.35,118.45,34000,1,-1,"Sphenoid sinus","sphenoidal paranasal"],["Superior turbinate","Nasal cavity",-49.4,131.7,22000,1,-1,"Superior turbinate","superior nasal concha olfactory"],["Middle turbinate","Nasal cavity",-62,136.3,35000,1,-1,"Middle turbinate","middle nasal concha"],["Inferior turbinate","Nasal cavity",-67,142.5,46000,1,-1,"Inferior turbinate","inferior nasal concha"],["Nasal cavity","Head and neck",-45.85,141.55,84000,1,-1,"Nasal cavity","nose"],["Nasopharynx","Head and neck",-27.65,145.05,51000,1,-1,"Nasopharynx","pharynx nasal throat"],["Hard palate","Head and neck",-71.75,153.45,46000,1,-1,"Hard palate","mouth oral cavity"],["Maxilla","Head and neck",-89.95,154.15,46000,1,-1,"Maxilla (alveolar process)","upper jaw"],["Tongue","Head and neck",-52.85,186.35,91000,1,-1,"Tongue","oral cavity mouth"],["Oropharynx","Head and neck",-22.05,173.75,55000,1,-1,"Oropharynx","pharynx oral throat"],["Mandible","Head and neck",-84.35,203.15,47000,1,-1,"Mandible","lower jaw"],["Esophagus","Thorax",-1.7,430,98000,1,-1,"Esophagus","oesophagus gullet"],["Spinal cord","Spine",19,228,108000,1,-1,"Spinal cord","cervical spinal canal"],["C5 vertebral body","Spine",0.35,244.45,79000,1,-1,"C5 vertebral body","cervical spine vertebra"],["T7 vertebral body","Spine",44.45,439.05,108000,1,-1,"T7 vertebral body","thoracic spine vertebra"],["L1 vertebral body","Spine",18.55,605.65,114000,1,-1,"L1 vertebral body","lumbar spine vertebra"],["L5–S1 intervertebral disc","Spine",28.35,782.75,74000,1,-1,"L5–S1 intervertebral disc","lumbosacral spine disk l5 s1"],["Sacrum","Spine",47.25,826.85,128000,1,-1,"S2 vertebral body","sacral spine s2 pelvic bone vertebrae"],["Coccyx","Spine",50.75,896.15,62000,1,-1,"Coccyx vertebral body","tailbone vertebra"],["Aortic arch","Thorax",10.85,387.25,109000,1,-1,"Aortic arch","aorta"],["Sternum","Thorax",-55.65,369.05,132000,1,-1,"Sternum","breastbone chest"],["Ascending aorta","Thorax",-40.95,392.15,68000,1,-1,"Ascending aorta","thoracic artery"],["Heart","Thorax",-41.4,459,193000,1,-1,"Heart","cardiac myocardium chest"],["Descending aorta","Thorax",16.45,426.45,127000,1,-1,"Descending aorta","thoracic artery"],["Breast","Thorax",-102,427.9,162000,1,0,"Breast","mammary gland"],["Liver","Abdomen",-56.35,548.95,131000,1,-1,"Liver","hepatic"],["Stomach","Abdomen",-73.2,600.7,139000,1,-1,"Stomach","gastric"],["Left gastric artery","Behind the stomach",-16.4,592,41000,1,-1,"Left gastric artery","gastric vessels stomach blood supply coeliac trunk celiac"],["Greater omentum","Abdomen",-76.65,654.65,65000,1,-1,"Greater omentum","peritoneum"],["Transverse colon","Abdomen",-62.4,668.6,59000,1,-1,"Transverse colon","large intestine bowel"],["Small intestine","Abdomen",-43,761,172000,1,-1,"Small intestine","small bowel"],["Urinary bladder","Pelvis",-55.4,872.6,86000,1,-1,"Urinary bladder","urine"],["Pubic symphysis","Pelvis",-71.05,884.95,59000,1,-1,"Pubic symphysis","pubis pelvic bone"],["Rectum","Pelvis",24,842,215000,1,-1,"Rectum","bowel large intestine"],["Cervix","Female pelvis",-8.75,873.05,57000,1,0,"Cervix","uterine neck uterus cervical"],["Vagina","Female pelvis",-8,892.7,96000,1,0,"Vagina","vaginal canal"],["Urethra","Female pelvis",-45.85,894.05,57000,1,0,"Urethra","urinary tract"],["Anal canal","Female pelvis",3.8,917.9,55000,1,0,"Anal canal","anus rectum"],["Anal canal","Male pelvis",-21.6,919.5,55000,1,1,"Anal canal","anus rectum"],["Corpus cavernosum","Male pelvis",-97.65,945.15,54000,1,1,"Corpus cavernosum","penis erectile tissue"],["Corpus spongiosum","Male pelvis",-68.25,908.05,53000,1,1,"Corpus spongiosum","penis erectile tissue"],["Glans penis","Male pelvis",-101.85,976.65,51000,1,1,"Glans penis","penile head"],["Red nucleus","Midbrain",24.8,23.2,14000,2,-1,"Midbrain · level of the superior colliculus","brainstem tegmentum"],["Genu of the facial nerve","Pons",69.5,13.58,11000,2,-1,"Pons · level of the facial colliculus","facial colliculus cn vii abducens"],["Medial lemniscus","Midbrain",29.8,21.9,13500,2,-1,"Midbrain · level of the superior colliculus","sensory tract"],["Medial longitudinal fasciculus","Medulla oblongata",22.19,47.88,8500,2,-1,"Medulla oblongata · level of the olive","mlf brainstem"],["Inferior olivary nucleus","Medulla oblongata",28.27,52.22,8600,2,-1,"Medulla oblongata · level of the olive","inferior olive hilum"],["Superior colliculus","Midbrain",25,11.45,19000,2,-1,"Midbrain · level of the superior colliculus","brainstem tectum"],["Abducens nucleus","Pons",69.3,15.2,11000,2,-1,"Pons · level of the facial colliculus","brainstem cn vi"],["Facial nucleus","Pons",73,17.7,11000,2,-1,"Pons · level of the facial colliculus","brainstem cn vii"],["Medial lemniscus","Medulla oblongata",21.65,51.4,11000,2,-1,"Medulla oblongata · level of the olive","brainstem"],["Spinal nerve","Cervical spinal cord",42.125,47.125,14000,2,-1,"Spinal nerve","mixed nerve"],["Dorsal root","Cervical spinal cord",53.375,46.125,13000,2,-1,"Dorsal root","posterior sensory nerve"],["Ventral root","Cervical spinal cord",44.875,47.625,13000,2,-1,"Ventral root","anterior motor nerve"],["Central canal","Cervical spinal cord",58.5,51,900,2,-1,"Spinal cord · cervical enlargement","ependymal cells ependyma"],["Grey commissure","Cervical spinal cord",58.98,51,4000,2,-1,"Spinal cord · cervical enlargement","central canal"],["Anterior white commissure","Cervical spinal cord",58.5,51.75,4400,2,-1,"Spinal cord · cervical enlargement","ventral white commissure"],["Substantia gelatinosa","Cervical spinal cord",61.1,47.55,5500,2,-1,"Spinal cord · cervical enlargement","dorsal horn lamina ii"],["Anterior median fissure","Cervical spinal cord",58.5,54,7200,2,-1,"Spinal cord · cervical enlargement","ventral pia mater"],["Gracile fasciculus","Cervical spinal cord",59,47.5,9400,2,-1,"Spinal cord · cervical enlargement","fasciculus gracilis dorsal column"],["Cuneate fasciculus","Cervical spinal cord",60.2,47.6,9600,2,-1,"Spinal cord · cervical enlargement","fasciculus cuneatus dorsal column"],["Lateral corticospinal tract","Cervical spinal cord",62.6,49.6,12000,2,-1,"Spinal cord · cervical enlargement","motor pathway pyramidal tract"],["Dorsal horn","Cervical spinal cord",60,49.3,9000,2,-1,"Spinal cord · cervical enlargement","posterior grey gray matter sensory"],["Lateral horn","Thoracic spinal cord",22.85,71.45,8000,2,-1,"Spinal cord · thoracic","sympathetic grey gray matter"]],[["Erythrocyte","Blood · left ventricle",45.8167,478.1637,110,0,-1,"Blood","red blood cell RBC red cell"],["Neutrophil","Blood · left ventricle",45.745,477.8009,110,0,-1,"Leukocyte","granulocyte polymorphonuclear leukocyte leucocyte PMN WBC white blood cell"],["Eosinophil","Blood · left ventricle",45.7927,478.1553,110,0,-1,"Leukocyte","granulocyte leukocyte leucocyte WBC white blood cell"],["Basophil","Blood · left ventricle",45.3166,478.5277,110,0,-1,"Basophil","granulocyte leukocyte leucocyte WBC white blood cell"],["Monocyte","Blood · left ventricle",45.678,478.2968,110,0,-1,"Monocyte","leukocyte leucocyte WBC white blood cell"],["Circulating lymphocyte","Blood · left ventricle",45.7451,477.8732,110,0,-1,"Leukocyte","leukocyte leucocyte WBC white blood cell"],["Binucleate hepatocyte","Liver",-80.269,620.05,155,0,-1,"Hepatic parenchyma","binucleated liver cell"],["Platelet","Blood · left ventricle",45.9364,478.2746,95,0,-1,"Platelet","thrombocyte"],["Megakaryocyte","Bone marrow",142.8574,409.7767,240,0,-1,"Megakaryocyte","platelets"],["Early erythroid precursor","Bone marrow",143.1447,409.3835,135,0,-1,"Early erythroid precursor","erythroblast erythropoiesis"],["Erythroid precursor","Bone marrow",143.1351,409.383,135,0,-1,"Erythroid precursor","erythroblast erythropoiesis"],["Late erythroid precursor","Bone marrow",143.1387,409.3903,135,0,-1,"Late erythroid precursor","erythroblast erythropoiesis"],["Myeloid precursor","Bone marrow",143.1471,409.4054,135,0,-1,"Myeloid precursor","granulopoiesis"],["Granulocyte · indented nucleus","Bone marrow",143.1359,409.4036,135,0,-1,"Granulocyte · indented nucleus","granulopoiesis"],["Granulocyte · band form","Bone marrow",143.126,409.3802,135,0,-1,"Granulocyte · band form","granulopoiesis band cell"],["Segmented granulocyte","Bone marrow",143.1572,409.3869,135,0,-1,"Segmented granulocyte","granulopoiesis"],["Sinusoidal endothelium","Bone marrow",143.0346,410.0348,145,0,-1,"Sinusoidal endothelium",""],["Osteocyte","Bone",142.7745,409.5101,185,0,-1,"Osteocyte","lacuna"],["Osteoclast","Bone",142.9162,410.3598,180,0,-1,"Osteoclast","bone resorption"],["Osteoblasts","Bone",142.713,410.3755,180,0,-1,"Osteoblasts","bone formation"],["Bone lining cells","Bone",143.1424,410.321,200,0,-1,"Bone lining cells","endosteal cells"],["Haversian canal","Bone",132.3024,1049.8929,410,0,-1,"Haversian canal","osteon central canal"],["Tingible body macrophage","Lymph node",155.3243,394.9794,150,0,-1,"Tingible body macrophage","germinal centre center"],["Sinus histiocyte","Lymph node",151.2278,399.6025,170,0,-1,"Sinus histiocyte","macrophage"],["Plasma cell","Lymph node",151.8892,399.3231,155,0,-1,"Plasma cell","plasmacyte medullary cord"],["Periarteriolar lymphoid sheath","Spleen",130.0909,627.99,415,0,-1,"Periarteriolar lymphoid sheath","PALS white pulp"],["Splenic cord","Spleen",130.4336,627.9282,180,0,-1,"Splenic cord","cords of Billroth red pulp"],["Splenic sinus","Spleen",130.5437,627.9888,180,0,-1,"Splenic sinus","sinusoid red pulp"],["Type I pneumocyte","Lung",-90.2512,429.9825,150,0,-1,"Type I pneumocyte","type 1 pneumocyte alveolar epithelial cell squamous"],["Type II pneumocyte","Lung",-90.2855,430.0237,150,0,-1,"Type II pneumocyte","type 2 pneumocyte alveolar epithelial cell surfactant"],["Alveolar capillary","Lung",-90.2677,429.9995,150,0,-1,"Alveolar capillary",""],["Alveolar macrophage","Lung",-90.3318,429.9474,160,0,-1,"Alveolar macrophage","dust cell"],["Club cell","Terminal bronchiole",-72.5235,503.7121,185,0,-1,"Club cell","Clara cell"],["Glomus cell","Carotid body",36.0076,220.8876,230,0,-1,"Glomus cell","type I chemoreceptor paraganglion"],["Sustentacular cell","Carotid body",36.0153,220.92225,160,0,-1,"Sustentacular cell","type II supporting cell paraganglion"],["Vocal ligament","Vocal fold",2.3,238.3,3400,0,-1,"Vocal ligament","larynx vocal cord"],["Reinke's space","Vocal fold",1.8,238.3,2700,0,-1,"Reinke's space","lamina propria vocal cord larynx"],["Trachealis muscle","Trachea",-16.92,300,3100,1,-1,"Trachealis muscle","posterior trachea smooth muscle"],["Elastic cartilage","Epiglottis",-23.89,200.2,445,1,-1,"Elastic cartilage","chondrocyte lacuna larynx"],["Goblet cell","Trachea",8.5151,300.0329,155,0,-1,"Goblet cell","respiratory mucus"],["Cilia","Trachea",8.4966,299.9981,165,0,-1,"Cilia","respiratory epithelium"],["Probable Kupffer cell","Liver",-80.196,620.009,175,0,-1,"Probable Kupffer cell","macrophage"],["Hepatic sinusoid","Liver",-80.2146,619.9644,200,0,-1,"Hepatic sinusoid",""],["Portal venule","Liver",-79.2752,620.9755,435,0,-1,"Portal venule","portal triad vein"],["Hepatic arteriole","Liver",-79.4163,620.8051,405,0,-1,"Hepatic arteriole","portal triad artery"],["Central vein","Liver",-80.1009,619.5865,440,0,-1,"Central vein","lobule"],["Islet of Langerhans","Pancreas",75.2377,691.851,360,0,-1,"Islet of Langerhans","endocrine pancreas pancreatic islet"],["Pancreatic acinus","Pancreas",19.2827,701.2397,165,0,-1,"Pancreatic acinus","acinar cells exocrine pancreas"],["Cardiac mucous cell","Stomach",46.1765,577.6152,170,0,-1,"Cardiac mucous cell","cardia"],["Parietal cell","Stomach",113.51,612.0084,165,0,-1,"Parietal cell","oxyntic cell acid fundic gland"],["Chief cell","Stomach",113.734,611.6973,165,0,-1,"Chief cell","zymogenic peptic pepsinogen fundic gland"],["Mucous neck cell","Stomach",112.5876,612.7178,165,0,-1,"Mucous neck cell","fundic gland"],["Surface mucous cells","Stomach",112.7267,612.3335,185,0,-1,"Surface mucous cells","foveolar cells"],["Pyloric mucous cell","Stomach",48.2268,674.0332,185,0,-1,"Pyloric mucous cell","antrum"],["Gastric pit","Stomach",81.5962,570.1302,400,0,-1,"Gastric pit","foveola"],["Brunner glands","Duodenum",-49.7977,693.8989,420,0,-1,"Brunner glands","duodenal submucosa"],["Goblet cell","Small intestine",38.8201,807.569,155,0,-1,"Goblet cell","villus mucus"],["Enterocyte","Small intestine",38.8673,807.573,155,0,-1,"Villus epithelium","absorptive epithelial cell brush border"],["Lacteal","Small intestine",38.8657,807.6147,200,0,-1,"Lacteal","villus lymphatic"],["Intraepithelial lymphocyte","Small intestine",38.7917,807.593,130,0,-1,"Intraepithelial lymphocyte","IEL villus"],["Lymphocyte","Small intestine",38.8449,807.6372,135,0,-1,"Lymphocyte","lamina propria villus"],["Plasma cell","Small intestine",38.8059,807.6421,150,0,-1,"Plasma cell","plasmacyte villus"],["Paneth cell","Small intestine",39.4896,807.8882,155,0,-1,"Paneth cell","crypt base"],["Crypt of Lieberkühn","Small intestine",39.4031,807.915,400,0,-1,"Crypt of Lieberkühn","Lieberkuhn intestinal gland"],["Submucosal ganglion cell","Ascending colon",-114.2263,761.7592,170,0,-1,"Submucosal ganglion cell","Meissner plexus enteric nervous system"],["Myenteric (Auerbach) plexus","Caecum",-109.8383,810.4977,445,0,-1,"Myenteric (Auerbach) plexus","enteric nervous system"],["Juxtaglomerular cells","Kidney",-100.2754,752.1706,180,0,-1,"Juxtaglomerular cells","granular cells renin JG JGA"],["Macula densa","Kidney",-100.2463,752.1759,210,0,-1,"Macula densa","juxtaglomerular apparatus JGA"],["Extraglomerular mesangium","Kidney",-100.2582,752.1659,225,0,-1,"Extraglomerular mesangium","lacis mesangial cells JGA"],["Afferent arteriole","Kidney",-100.2808,752.1843,330,0,-1,"Afferent arteriole","glomerulus"],["Efferent arteriole","Kidney",-100.261,752.1483,330,0,-1,"Efferent arteriole","glomerulus"],["Mesangium","Kidney",-100.4441,752.1338,210,0,-1,"Mesangium","mesangial cells glomerulus"],["Bowman's capsule","Kidney",-100.4645,752.0791,340,0,-1,"Bowman's capsule","renal corpuscle glomerulus"],["Glomerular capillary","Kidney",-100.4289,752.0892,185,0,-1,"Glomerular capillary","glomerulus"],["Proximal tubule","Kidney",-100.5256,752.2153,285,0,-1,"Proximal tubule","proximal convoluted tubule PCT brush border"],["Distal tubule","Kidney",-100.5478,752.1642,285,0,-1,"Distal tubule","distal convoluted tubule DCT"],["Proximal straight tubule","Kidney",-94.1623,752.7331,250,0,-1,"Proximal straight tubule","pars recta"],["Thin descending limb","Kidney",-81.9489,751.4647,200,0,-1,"Thin descending limb","loop of Henle"],["Thin ascending limb","Kidney",-81.907,751.4929,200,0,-1,"Thin ascending limb","loop of Henle"],["Thick ascending limb","Kidney",-93.9989,752.7528,200,0,-1,"Thick ascending limb","loop of Henle TAL"],["Vasa recta","Kidney",-81.7217,751.4629,220,0,-1,"Vasa recta","medulla"],["Collecting duct","Kidney",-81.8141,751.5937,250,0,-1,"Collecting duct","medulla"],["Papillary duct","Kidney",-75.128,751.4757,385,0,-1,"Papillary duct","duct of Bellini"],["Umbrella cell","Ureter",-50.8886,805.0404,170,0,-1,"Umbrella cell","urothelium transitional epithelium"],["Membrana granulosa","Ovary",40.4442,845.1608,300,0,0,"Membrana granulosa","granulosa cells ovarian follicle"],["Cumulus oophorus","Ovary",40.3708,844.8744,405,0,0,"Cumulus oophorus","granulosa cells oocyte"],["Zona pellucida","Ovary",40.192,844.8659,235,0,0,"Zona pellucida","oocyte"],["Theca interna","Ovary",40.5008,845.1679,305,0,0,"Theca interna","thecal cells"],["Granulosa lutein cells","Ovary",46.1324,842.5441,210,0,0,"Granulosa lutein cells","corpus luteum"],["Endometrial gland","Uterus",4.1051,840.3022,410,0,0,"Endometrial gland","endometrium"],["Spiral arteriole","Uterus",3.9817,839.865,320,0,0,"Spiral arteriole","endometrium"],["Secretory cell","Fallopian tube",42.4285,836.2298,195,0,0,"Secretory cell","peg cell"],["Mammary acinus","Breast",-106.3294,432.2825,250,1,0,"Acinus","mammary gland"],["Sertoli cell","Testis",11.44,958.0623,170,0,1,"Sertoli cell","sustentacular cell seminiferous tubule"],["Leydig cell","Testis",11.4155,957.9864,185,0,1,"Leydig cell","interstitial cell testosterone"],["Peritubular myoid layer","Testis",11.4441,957.8431,225,0,1,"Peritubular myoid layer","myoid cells seminiferous tubule"],["Spermatogonium","Testis",11.5931,957.8932,170,0,1,"Spermatogonium","spermatogonia spermatogenesis"],["Primary spermatocyte","Testis",11.4505,958.0178,170,0,1,"Primary spermatocyte","spermatogenesis meiosis"],["Round spermatid","Testis",11.484,957.9983,145,0,1,"Round spermatid","spermiogenesis"],["Elongating spermatid","Testis",11.5013,958.0351,145,0,1,"Elongating spermatid","spermiogenesis"],["Principal cell","Epididymis",12.1082,938.5688,190,0,1,"Principal cell",""],["Basal cell","Epididymis",11.8942,938.7594,175,0,1,"Basal cell",""],["Stereocilia","Epididymis",11.9137,938.5325,235,0,1,"Stereocilia",""],["Spermatozoa in the lumen","Epididymis",15.9585,974.8776,185,0,1,"Spermatozoa in the lumen","sperm spermatozoon"],["Corpus amylaceum","Prostate",6.8027,904.5393,300,0,1,"Corpus amylaceum","corpora amylacea"],["Chief cells","Parathyroid gland",-13.0608,262.5237,180,0,-1,"Chief cells","principal cells parathormone PTH"],["Oxyphil cells","Parathyroid gland",-12.9223,262.395,180,0,-1,"Oxyphil cells",""],["Colloid","Thyroid",-21.9899,269.9614,300,0,-1,"Colloid","thyroid follicle"],["Acidophil","Anterior pituitary",-15.6413,111.6289,170,1,-1,"Acidophil","adenohypophysis"],["Basophil","Anterior pituitary",-15.5799,111.6323,170,1,-1,"Basophil","adenohypophysis"],["Chromophobe","Anterior pituitary",-15.6437,111.6934,170,1,-1,"Chromophobe","adenohypophysis"],["Herring body","Posterior pituitary",-11.183,111.802,190,1,-1,"Herring body","neurohypophysis axon terminal"],["Pituicyte","Posterior pituitary",-11.098,111.906,180,1,-1,"Pituicyte","pars nervosa neurohypophysis"],["Colloid cyst","Pars intermedia",-12.651,111.802,480,1,-1,"Colloid cyst","pituitary Rathke cleft"],["Pinealocytes","Pineal gland",24.052,76.4326,200,1,-1,"Pinealocytes",""],["Myoepithelial cell","Parotid gland",47.7938,178.1254,170,0,-1,"Myoepithelial cell","salivary gland"],["Striated duct","Parotid gland",48.0687,178.1805,210,0,-1,"Striated duct","salivary gland"],["Intercalated duct","Parotid gland",47.81,178.186,170,0,-1,"Intercalated duct","salivary gland cuboidal duct"],["Serous demilune","Sublingual gland",-73.557,204.989,170,1,-1,"Serous demilune","mixed salivary gland crescent"],["Mucous acinus","Submandibular gland",31.0416,213.096,200,0,-1,"Mucous acinus","salivary gland"],["Eccrine sweat gland","Skin",95.7417,1750.5041,280,0,-1,"Eccrine sweat gland","secretory coil"],["Apocrine secretory cells","Skin",172.5859,398.5256,225,0,-1,"Apocrine secretory cells","axilla sweat gland"],["Odontoblast layer","Upper central incisor",-88.2745,159.9083,220,1,-1,"Odontoblast layer","dental pulp tooth"],["Epithelial rest of Malassez","Periodontium",-86.6277,159.0765,220,1,-1,"Epithelial rest of Malassez","periodontal ligament"],["Taste pore","Tongue",-40.2916,168.4379,185,1,-1,"Taste pore","gustatory taste bud"],["Duct of von Ebner's gland","Tongue",-40.7335,168.9384,700,1,-1,"Duct of von Ebner's gland","circumvallate papilla serous duct"],["Keratin layer","Hard palate",-64,156.75,520,1,-1,"Keratin layer","masticatory mucosa"],["Von Ebner's gland","Tongue",-41.8639,170.4487,340,1,-1,"Von Ebner's gland","serous gland"],["Purkinje cell","Cerebellum",44.1265,123.4095,225,0,-1,"Purkinje cell","Purkinje neuron"],["Betz cell","Cerebrum",13.6973,15.2958,260,0,-1,"Betz cell","pyramidal neuron motor cortex"],["Pigmented neuron","Substantia nigra",5.0462,103.012,220,0,-1,"Pigmented neuron","neuromelanin"],["Motor neuron","Spinal cord",60.4148,51.9463,325,2,-1,"Motor neuron","ventral horn motoneuron"],["Ganglion cell","Dorsal root ganglion",69.0274,45.7752,240,2,-1,"Ganglion cell","pseudounipolar sensory neuron"],["Satellite cell","Dorsal root ganglion",68.9334,45.6789,170,2,-1,"Satellite cell","glial cell"],["Myelinated axons","Sciatic nerve",65.9694,1090.0866,200,0,-1,"Myelinated axons","myelin peripheral nerve"],["Ciliated sinus lining","Sphenoid sinus",-21,115.075,265,1,-1,"Respiratory epithelium","paranasal respiratory mucosa epithelium"],["Olfactory mucosa","Superior turbinate",-49.4,130.26,560,1,-1,"Olfactory epithelium · receptor neurons","sensory epithelium nasal concha"],["Venous plexus","Inferior turbinate",-67,140.6,1800,1,-1,"Vascular sinus","venous sinuses nasal concha"],["Receptor neurons","Olfactory epithelium",-53.1678,129.0676,170,1,-1,"Olfactory epithelium · receptor neurons","olfactory sensory neuron"],["Supporting cells","Olfactory epithelium",-53.1584,129.0928,170,1,-1,"Olfactory epithelium · supporting cells","sustentacular cells"],["Basal cells","Olfactory epithelium",-53.0989,129.0153,170,1,-1,"Olfactory epithelium · basal cells",""],["Inner hair cell","Cochlea",41.6495,152.8948,170,0,-1,"Inner hair cell","organ of Corti"],["Outer hair cell","Cochlea",41.6246,152.9647,170,0,-1,"Outer hair cell","organ of Corti"],["Deiters cell","Cochlea",41.5995,152.972,185,0,-1,"Deiters cell","outer phalangeal organ of Corti"],["Stereocilia","Cochlea",41.6479,152.9878,185,0,-1,"Stereocilia","organ of Corti hair cell"],["Spiral ganglion cell","Cochlea",43.3832,151.4699,250,0,-1,"Spiral ganglion cell","auditory neuron"],["Retinal pigment epithelium","Retina",-73.227,107.0126,225,1,-1,"Retinal pigment epithelium","RPE"],["Photoreceptor segments","Retina",-72.9673,107.0377,220,1,-1,"Photoreceptor segments","rods cones"],["Ganglion cell layer","Retina",-72.9969,107.2167,225,1,-1,"Ganglion cell layer",""],["Meibomian duct","Eyelid",-85.691,113.06,960,1,-1,"Meibomian duct","tarsal gland orifice meibum"],["Sphincter pupillae","Iris",-82.825,115.65,1060,1,-1,"Sphincter pupillae","eye pupil constrictor"],["Dilator pupillae","Iris",-82.53,114.75,365,1,-1,"Dilator pupillae","eye pupil radial muscle"],["Corneal epithelium","Eye",-86.258,118,245,1,-1,"Corneal epithelium","cornea stratified squamous"],["Bowman's layer","Eye",-86.24,118,245,1,-1,"Bowman's layer","cornea anterior limiting membrane"],["Keratocyte","Eye",-86.065,118.016,230,1,-1,"Keratocyte","cornea corneal stroma"],["Corneal endothelium","Eye",-85.742,118,245,1,-1,"Corneal endothelium",""],["Trabecular meshwork","Eye",-82.2088,111.2295,450,1,-1,"Trabecular meshwork","aqueous drainage"],["Schlemm's canal","Eye",-82.2768,111.12,440,1,-1,"Schlemm's canal","aqueous drainage"],["Ciliary epithelium (pigmented)","Eye",-79.7939,111.4634,300,1,-1,"Ciliary epithelium (pigmented)","ciliary process"],["Ciliary epithelium (non-pigmented)","Eye",-81.3425,111.5188,300,1,-1,"Ciliary epithelium (non-pigmented)","ciliary process"],["Lens epithelium","Eye",-81.0432,113.4534,290,1,-1,"Lens epithelium",""],["Gland of Zeis","Eye",-86.3555,112.3939,310,1,-1,"Gland of Zeis","eyelash sebaceous gland"],["Marrow sinusoid","Bone marrow",142.8726,410.5413,225,0,-1,"Marrow sinusoid",""],["Germinal centre","Lymph node",155.3094,394.9958,450,0,-1,"Germinal centre","germinal center lymphoid follicle"],["Cardiac Purkinje fibres","Heart",69.0112,485.8757,285,0,-1,"Purkinje fibres","Purkinje fibers conduction"],["Spongiosa","Heart",-11.5713,451.2466,400,0,-1,"Spongiosa","heart valve"],["Islet capillary","Pancreas",-27.5549,709.6357,210,0,-1,"Islet capillary","endocrine pancreas"],["Intralobular duct","Pancreas",19.1546,701.2069,180,0,-1,"Intralobular duct",""],["Corpus arenaceum (brain sand)","Pineal gland",24.6385,76.2039,350,1,-1,"Corpus arenaceum (brain sand)","corpora arenacea"],["Hair matrix","Skin",-5.2705,1.767,285,0,-1,"Hair matrix","follicle hair bulb"],["Dermal papilla","Skin",-5.1713,1.8177,295,0,-1,"Dermal papilla","follicle hair bulb"],["Arrector pili muscle","Skin",-5.7305,0.9152,440,0,-1,"Arrector pili muscle","piloerector"],["Subiculum","Hippocampus",22.7,103,14500,0,-1,"Subiculum","parahippocampal gyrus"],["Alveus","Hippocampus",28,97.21,3000,0,-1,"Alveus","white matter temporal horn"],["Hippocampal sulcus","Hippocampus",23,101.7,8000,0,-1,"Hippocampal sulcus","hippocampal fissure"],["Dentate hilus","Hippocampus",26.7,99.7,3500,0,-1,"Dentate gyrus · hilus","dentate gyrus polymorphic layer hilar cells"],["Hilar mossy cell","Hippocampus",26.758,99.714,280,0,-1,"Hilar mossy cell","dentate gyrus hilus multipolar neuron"],["Hilar interneuron","Hippocampus",26.714,99.66,280,0,-1,"Hilar interneuron","dentate gyrus hilus inhibitory neuron"],["CA1 · pyramidal neuron","Hippocampus",29.6385,102.3725,230,0,-1,"CA1 · pyramidal neuron","hippocampus ammon horn"],["CA2 · pyramidal neuron","Hippocampus",29.7835,98.786,230,0,-1,"CA2 · pyramidal neuron","hippocampus ammon horn"],["CA3 · pyramidal neuron","Hippocampus",25.2915,98.8265,230,0,-1,"CA3 · pyramidal neuron","hippocampus ammon horn"],["CA4 · pyramidal neuron","Hippocampus",25.1545,99.937,230,0,-1,"CA4 · pyramidal neuron","hippocampus ammon horn"],["Descemet's membrane","Eye",-85.748,118.1093,245,1,-1,"Descemet's membrane","cornea"]]];
+const landmarks=[[["Skull","Head",-21.5,7.5,45000,0,-1,"Skull","cranium calvaria cranial bone"],["Dura mater","Head",-18.5,10.5,8000,0,-1,"Dura mater","meninges"],["Meninges","Head",-55.5,116.5,24000,0,-1,"Meninges","arachnoid pia subarachnoid"],["Cerebrum","Head",-16,45,198000,0,-1,"Cerebrum","brain cerebral hemispheres cortex"],["Longitudinal fissure","Cerebral cortex",0,33,93000,0,-1,"Cerebrum","interhemispheric fissure"],["Cingulate gyrus","Cerebral cortex",7,53.6,50000,0,-1,"Cerebrum","cingulum"],["Lateral sulcus","Cerebral cortex",52.4,76.6,42000,0,-1,"Cerebrum","sylvian fissure lateral fissure sylvius operculum"],["Insula","Cerebral cortex",43.7,72,45000,0,-1,"Cerebrum","insular cortex island of reil"],["Superior temporal gyrus","Cerebral cortex",57,76.8,39000,0,-1,"Cerebrum","temporal lobe"],["Superior temporal sulcus","Cerebral cortex",55.4,86,40000,0,-1,"Cerebrum","temporal lobe"],["Collateral sulcus","Cerebral cortex",37.5,105,43000,0,-1,"Cerebrum","temporal lobe"],["Parahippocampal gyrus","Cerebral cortex",26,107,34000,0,-1,"Cerebrum","medial temporal lobe hippocampus"],["Temporal horn","Lateral ventricle",29,96.4,23500,0,-1,"Lateral ventricle","inferior horn hippocampus"],["Fimbria","Hippocampus",23.5,97.9,13000,0,-1,"Fimbria","white matter fornix"],["Cerebellum","Head",-17,126,153000,0,-1,"Cerebellum","brain hindbrain"],["Dentate nucleus","Cerebellum",23.6,123.8,19000,0,-1,"Dentate nucleus","deep cerebellar nuclei dentatus"],["Arbor vitae","Cerebellum",25,126,42000,0,-1,"Cerebellum","white matter folia lobules"],["Medulla oblongata","Head",-0.5,144.5,39000,0,-1,"Medulla oblongata","brainstem hindbrain"],["Lateral ventricle","Brain",-1.5,63.5,29000,0,-1,"Lateral ventricle","csf ventricular system cerebrospinal fluid"],["Caudate nucleus","Brain",-16.5,64.5,23000,0,-1,"Caudate nucleus","basal ganglia striatum"],["Internal capsule","Brain",-22.5,72.5,30000,0,-1,"Internal capsule","white matter"],["Third ventricle","Brain",-0.5,69.5,18000,0,-1,"Third ventricle","csf ventricular system"],["Hypothalamus","Brain",-2.5,93.5,37000,0,-1,"Hypothalamus","diencephalon"],["Cerebral peduncle","Brain",-10.5,107.5,29000,0,-1,"Cerebral peduncle","brainstem midbrain"],["Auricle","Ear",-81.5,133.5,33000,0,-1,"Auricle","pinna outer ear"],["External acoustic meatus","Ear",-64.5,146.5,42000,0,-1,"External acoustic meatus","ear canal auditory"],["Tympanic membrane","Ear",-53.62,149.5,11000,0,-1,"Tympanic membrane","eardrum middle ear"],["Malleus","Ear",-52.5,139.5,7000,0,-1,"Malleus","ossicle hammer middle ear"],["Incus","Ear",-50.5,139.5,7000,0,-1,"Incus","ossicle anvil middle ear"],["Incudomalleolar joint","Ear",51.68,139.9,1900,0,-1,"Incudomalleolar joint","ossicles middle ear"],["Incudostapedial joint","Ear",50.14,143.55,1000,0,-1,"Incudostapedial joint","ossicles middle ear"],["Oval window","Ear",48.74,142.74,2400,0,-1,"Oval window","annular ligament stapes vestibule"],["Stapes","Ear",-49.5,143.5,6000,0,-1,"Stapes","ossicle stirrup middle ear"],["Vertebral artery","Neck",-32.5,177.5,22000,0,-1,"Vertebral artery","cervical circulation"],["C1 (atlas)","Neck",-25.5,174.5,29000,0,-1,"C1 (atlas)","vertebra cervical spine"],["C2 (axis)","Neck",-18.5,185.5,32000,0,-1,"C2 (axis)","vertebra cervical spine"],["Vestibular fold","Larynx",5,233,12200,0,-1,"Vestibular fold","false vocal cord glottis"],["Aryepiglottic fold","Larynx",12.6,225,18000,0,-1,"Aryepiglottic fold","piriform recess pyriform sinus"],["Laryngeal ventricle","Larynx",6,235.4,12000,0,-1,"Larynx · ventricle","larynx false vocal cord"],["Cricoid cartilage","Larynx",-36.8,262.2,30000,1,-1,"Cricoid cartilage","larynx ring hyaline cartilage"],["Cervical esophagus","Neck",-7.45,300,5600,1,-1,"Esophagus","cervical oesophagus upper striated muscle"],["Thyroid cartilage","Neck",-17.5,223.5,32000,0,-1,"Thyroid cartilage","larynx"],["Common carotid artery","Neck",-37.2,238.5,31000,0,-1,"Common carotid artery","cervical vessel"],["Internal carotid artery","Neck",41,213,27000,0,-1,"Internal carotid artery","ica cervical bulb sinus"],["External carotid artery","Neck",33.78,225.3,18000,0,-1,"External carotid artery","eca bifurcation"],["Vagus nerve","Neck",42.75,254,15500,0,-1,"Vagus nerve","cranial nerve x cn x carotid sheath"],["Carotid body","Neck",36,220.88,6200,0,-1,"Carotid body","glomus chemoreceptor paraganglion"],["Carotid sheath","Neck",41.18,240,24000,0,-1,"Carotid sheath","deep cervical fascia"],["Internal jugular vein","Neck",-47.9,277.5,36000,0,-1,"Internal jugular vein","cervical vessel"],["Thyroid","Neck",22.5,270.5,121000,0,-1,"Thyroid","gland endocrine"],["Trachea","Upper thorax",-9,309,89000,0,-1,"Trachea and bronchi","windpipe airway bronchi"],["Right lung","Thorax",-88.5,409.5,396000,0,-1,"Right lung","pulmonary lungs respiration chest"],["Left lung","Thorax",101.5,455.5,396000,0,-1,"Left lung","pulmonary lungs respiration chest"],["Superior vena cava","Thorax",-19.5,318.5,54000,0,-1,"Superior vena cava","svc venae cavae"],["Intercostal muscles","Chest wall",147,450,26000,0,-1,"Internal intercostal muscle","intercostal space external internal innermost ribs thorax"],["Intercostal vessels","Chest wall",145.55,445.58,8500,0,-1,"Intercostal artery","intercostal vein artery neurovascular bundle VAN ribs"],["Intercostal nerve","Chest wall",145.3,446.88,1800,0,-1,"Intercostal nerve","nerve fascicles thorax ribs VAN"],["Rib","Thorax",-146.5,487.5,33000,0,-1,"Rib","rib cage bone chest"],["Aorta","Thorax",2.5,380.5,92000,0,-1,"Aorta","thoracic artery"],["Right main bronchus","Thorax",-26.5,374.5,55000,0,-1,"Right main bronchus","primary airway bronchial tree"],["Left main bronchus","Thorax",34.5,383.5,55000,0,-1,"Left main bronchus","primary airway bronchial tree"],["Left pulmonary artery","Thorax",49.5,379.5,41000,0,-1,"Left pulmonary artery","pulmonary circulation"],["Pulmonary trunk","Thorax",3.5,434.5,67000,0,-1,"Pulmonary trunk","pulmonary artery circulation"],["Right pulmonary artery","Thorax",-35.5,401.5,41000,0,-1,"Right pulmonary artery","pulmonary circulation"],["Right brachiocephalic vein","Thorax",-29,307,54000,0,-1,"Right brachiocephalic vein","right innominate vein svc superior vena cava"],["Left brachiocephalic vein","Thorax",20,308,90000,0,-1,"Left brachiocephalic vein","left innominate vein svc superior vena cava"],["Aortic arch","Thorax",24,348,105000,0,-1,"Aorta","aorta branches"],["Brachiocephalic trunk","Thorax",13.7,337,52000,0,-1,"Brachiocephalic trunk","innominate artery brachiocephalic artery aortic arch"],["Left common carotid artery","Thorax",22,330,50000,0,-1,"Left common carotid artery","aortic arch"],["Left subclavian artery","Thorax",34,330,50000,0,-1,"Left subclavian artery","aortic arch"],["Right superior pulmonary vein","Thorax",-40,414,56000,0,-1,"Right superior pulmonary vein","right upper pulmonary veins left atrium"],["Right inferior pulmonary vein","Thorax",-39,426,56000,0,-1,"Right inferior pulmonary vein","right lower pulmonary veins left atrium"],["Left superior pulmonary vein","Thorax",60,413.2,56000,0,-1,"Left superior pulmonary vein","left upper pulmonary veins left atrium"],["Left inferior pulmonary vein","Thorax",63,427.8,56000,0,-1,"Left inferior pulmonary vein","left lower pulmonary veins left atrium"],["Right coronary artery","Heart",-34.66,446.56,10500,0,-1,"Right coronary artery","rca coronary vessels atrioventricular groove"],["Small cardiac vein","Heart",-35.93,449.96,10500,0,-1,"Small cardiac vein","coronary vessels atrioventricular groove"],["Circumflex artery","Heart",69.3,441,12500,0,-1,"Circumflex artery","lcx left coronary artery atrioventricular groove"],["Great cardiac vein","Heart",71.05,444.85,12500,0,-1,"Great cardiac vein","coronary vessels atrioventricular groove"],["Carina","Tracheal bifurcation",0,361.15,36500,0,-1,"Trachea and bronchi","main bronchi airway ridge"],["Small pulmonary artery","Lung",-84.25821,434.04541,1640,0,-1,"Pulmonary artery","bronchiole pulmonary circulation muscular artery"],["Manubrium","Thorax",-48,346,55000,1,-1,"Manubrium","sternum breastbone"],["Manubriosternal joint","Sternum",-53.5,362,15000,1,-1,"Manubriosternal joint","sternal angle angle of louis symphysis fibrocartilage"],["Xiphoid process","Sternum",-74,482,33000,1,-1,"Xiphoid process","xiphisternum cartilage"],["Pericardium","Thorax",82.95,480,4200,0,-1,"Pericardium","cardiac sac heart"],["Sinus node artery","Heart",-30.52,414.12,2200,0,-1,"Sinus node artery","sinoatrial SA nodal arterial supply"],["Bundle of His","Heart",-12.46,440.35,5600,0,-1,"Bundle of His","His bundle atrioventricular AV bundle penetrating cardiac conduction"],["Heart","Thorax",19,463,215000,0,-1,"Heart","cardiac myocardium chest"],["Axillary lymph node","Thorax",-153.5,398.5,30000,0,-1,"Axillary lymph node","axilla lymphatic"],["Diaphragm","Thorax",44.5,545.5,77000,0,-1,"Diaphragm","respiratory muscle"],["Right atrium","Heart",-22.5,431.5,70000,0,-1,"Right atrium","cardiac chamber"],["Left atrium","Heart",38.5,422.5,70000,0,-1,"Left atrium","cardiac chamber"],["Left ventricle","Heart",46.5,479.5,104000,0,-1,"Left ventricle","cardiac chamber"],["Right ventricle","Heart",-14.5,488.5,98000,0,-1,"Right ventricle","cardiac chamber"],["Aortic valve","Heart",31.5,435.5,21000,0,-1,"Aortic valve","semilunar"],["Mitral valve","Heart",38.5,441.5,29000,0,-1,"Mitral valve","bicuspid atrioventricular"],["Tricuspid valve","Heart",-12.5,445.5,29000,0,-1,"Tricuspid valve","atrioventricular"],["Pulmonary valve","Heart",-3.5,449.5,23000,0,-1,"Pulmonary valve","semilunar pulmonic"],["Abdominal aorta","Abdomen",9.5,615.5,58000,0,-1,"Abdominal aorta","artery"],["Mesentery","Abdomen",43.5,617.5,87000,0,-1,"Mesentery","mesenteric adipose fat"],["Liver","Abdomen",-63.8,606.2,237000,0,-1,"Liver","hepatic"],["Stomach","Abdomen",71.4,615.4,174000,0,-1,"Stomach","gastric"],["Spleen","Abdomen",132.5,630.5,120000,0,-1,"Spleen","splenic"],["Hepatic artery proper","Abdomen",-20.5,637.5,31000,0,-1,"Hepatic artery proper","liver blood supply"],["Gallbladder","Abdomen",-92.1,673.3,96000,0,-1,"Gallbladder","gall bladder biliary bile"],["Portal vein","Abdomen",-26.5,651.5,44000,0,-1,"Portal vein","hepatic liver"],["Adrenal gland","Abdomen",-62.5,684.5,44000,0,-1,"Adrenal gland","suprarenal endocrine"],["Descending colon","Abdomen",117.4,719.1,92000,0,-1,"Descending colon","large intestine bowel"],["Pancreas","Abdomen",21,702,158000,0,-1,"Pancreas","pancreatic endocrine exocrine"],["Left gastric artery","Lesser omentum",29,617,188000,0,-1,"Left gastric artery","stomach blood supply gastric vessels lesser curvature coeliac trunk celiac"],["Left gastric vein","Lesser omentum",22.5,620,84000,0,-1,"Left gastric vein","stomach gastric vessels lesser curvature portal tributary drainage coronary vein"],["Oesophageal branch of the left gastric artery","Gastric cardia",37,579,28000,0,-1,"Left gastric artery · oesophageal branch","oesophagus esophagus stomach blood supply"],["Coeliac trunk","Abdomen",4.5,687.5,42000,0,-1,"Coeliac trunk","celiac artery"],["Right kidney","Abdomen",-77.5,728.5,160000,0,-1,"Kidney","renal kidneys"],["Left kidney","Abdomen",82,738,160000,0,-1,"Kidney","renal kidneys"],["Pancreatic duct","Abdomen",41.5,697.5,19000,0,-1,"Pancreatic duct","wirsung pancreas"],["Jejunum","Abdomen",36.3,722.9,60000,0,-1,"Jejunum","small intestine bowel"],["Ascending colon","Abdomen",-115.1,726.5,92000,0,-1,"Ascending colon","large intestine bowel"],["Renal artery","Abdomen",20.5,753.5,39000,0,-1,"Renal artery","kidney"],["Renal vein","Abdomen",27.5,746.5,42000,0,-1,"Renal vein","kidney"],["Small intestine","Abdomen",18.4,804.1,254000,0,-1,"Small intestine","small bowel"],["Ileum","Abdomen",-97.4,814.7,50000,0,-1,"Ileum","small intestine bowel"],["Caecum","Abdomen",-132.7,825.7,64000,0,-1,"Caecum","cecum large intestine colon bowel blind pouch"],["Sigmoid colon","Abdomen",103.2,864.6,83000,0,-1,"Sigmoid colon","large intestine bowel"],["Common iliac artery","Pelvis",7.5,795.5,72000,0,-1,"Common iliac artery","aortic bifurcation"],["Ilium","Pelvis",-117.5,867.5,92000,0,-1,"Ilium","pelvic bone"],["Urinary bladder","Pelvis",-2.3,867.7,92000,0,-1,"Urinary bladder","urine"],["Ischium","Pelvis",-74.5,933.5,55000,0,-1,"Ischium","pelvic bone"],["Uterus","Pelvis",-4.2,839.8,95000,0,0,"Uterus","womb uterine"],["Ovary","Pelvis",37.3,842.3,39000,0,0,"Ovary","ovarian gonad"],["Corpus luteum","Ovary",45.5,843.5,17000,0,0,"Ovary · corpus luteum","ovarian ovary"],["Prostate","Pelvis",-12.5,906.5,68000,0,1,"Prostate","prostatic gland"],["Testis","Scrotum",-11.5,957.5,62000,0,1,"Testis","testicle testes gonad male"],["Clavicle","Shoulder",-58.5,298.5,100000,0,-1,"Clavicle","collarbone"],["Acromioclavicular joint","Shoulder",-155.5,308.5,31000,0,-1,"Acromioclavicular joint","ac joint clavicle"],["Supraspinatus","Shoulder",-139.5,325.5,77000,0,-1,"Supraspinatus","muscle rotator cuff"],["Deltoid","Shoulder",-227.5,420.5,84000,0,-1,"Deltoid","muscle upper arm"],["Scapula","Shoulder",-150.5,345.5,78000,0,-1,"Scapula","shoulder blade"],["Glenohumeral joint","Shoulder",-176.5,374.5,95000,0,-1,"Glenohumeral joint","shoulder joint"],["Humerus","Arm",-206,471,180000,0,-1,"Humerus","upper arm bone"],["Brachioradialis","Arm",-230.5,548.5,64000,0,-1,"Brachioradialis","muscle forearm elbow"],["Humeroradial joint","Arm",-238.5,607.5,41000,0,-1,"Humeroradial joint","elbow joint radius"],["Humeroulnar joint","Arm",-211.5,615.5,46000,0,-1,"Humeroulnar joint","elbow joint ulna"],["Radius","Arm",-253,701,115000,0,-1,"Radius","forearm bone"],["Ulna","Arm",-224,702,115000,0,-1,"Ulna","forearm bone"],["Radiocarpal joint","Wrist and hand",-283.5,806.5,66000,0,-1,"Radiocarpal joint","wrist joint"],["Scaphoid","Wrist and hand",-284.5,816.5,37000,0,-1,"Scaphoid","carpal bone"],["Thenar muscles","Wrist and hand",-308.5,840.5,30000,0,-1,"Thenar muscles","thumb"],["Metacarpophalangeal joint","Wrist and hand",-324.5,866.5,37000,0,-1,"Metacarpophalangeal joint","thumb mcp joint"],["Gluteus medius","Hip",158.5,843.5,75000,0,-1,"Gluteus medius","gluteal muscle"],["Acetabulum","Hip and thigh",-112.5,880.5,79000,0,-1,"Acetabulum","pelvis socket"],["Hip joint","Hip and thigh",-125.5,905.5,131000,0,-1,"Hip joint","femur pelvis acetabulum"],["Femoral head","Hip and thigh",-92.5,906.5,104000,0,-1,"Femoral head","femur hip ball"],["Femoral artery","Hip and thigh",-58.5,906.5,38000,0,-1,"Femoral artery","groin"],["Femoral vein","Hip and thigh",-48.5,906.5,38000,0,-1,"Femoral vein","groin"],["Femur","Hip and thigh",-119,1080,210000,0,-1,"Femur","thigh bone femoral"],["Skeletal muscle","Thigh",-96,1078,44000,0,-1,"Skeletal muscle","striated muscle fibres fibers"],["Sciatic nerve","Hip and thigh",-67.5,983.5,30000,0,-1,"Sciatic nerve","peripheral nerve"],["Knee joint","Leg",-99.5,1257.5,136000,0,-1,"Knee joint","knee tibiofemoral"],["Tibia","Leg",-93,1440,202000,0,-1,"Tibia","shin bone"],["Fibula","Leg",-121,1441,130000,0,-1,"Fibula","calf bone"],["Ankle joint","Ankle and foot",-108.5,1660.5,93000,0,-1,"Ankle joint","talocrural joint"],["Talus","Ankle and foot",-96.5,1678.5,64000,0,-1,"Talus","tarsal bone"],["Calcaneus","Ankle and foot",-97.5,1708.5,74000,0,-1,"Calcaneus","heel bone"],["Cerebrum","Brain",-15.4,49.2,218000,1,-1,"Cerebrum","brain cerebral hemispheres"],["Cingulate gyrus","Cerebral cortex",0,31,96000,1,-1,"Cerebrum","cingulum"],["Callosal sulcus","Cerebral cortex",4.1,40.55,104000,1,-1,"Cerebrum","corpus callosum"],["Cingulate sulcus","Cerebral cortex",0,29.5,113000,1,-1,"Cerebrum","cingulate gyrus"],["Paracentral lobule","Cerebral cortex",2.5,17.5,62000,1,-1,"Cerebrum","medial motor sensory cortex"],["Central sulcus","Cerebral cortex",7.5,19,57000,1,-1,"Cerebrum","rolandic fissure rolandic sulcus"],["Marginal sulcus","Cerebral cortex",19,24,57000,1,-1,"Cerebrum","marginal branch of cingulate sulcus"],["Precuneus","Cerebral cortex",32,29,68000,1,-1,"Cerebrum","medial parietal lobe"],["Parieto-occipital sulcus","Cerebral cortex",49,47.5,76000,1,-1,"Cerebrum","parietooccipital fissure"],["Cuneus","Cerebral cortex",55,67.8,61000,1,-1,"Cerebrum","occipital lobe"],["Calcarine sulcus","Cerebral cortex",55,70,68000,1,-1,"Cerebrum","occipital lobe visual cortex calcarine fissure"],["Lingual gyrus","Cerebral cortex",55,72.7,55000,1,-1,"Cerebrum","occipital lobe"],["Corpus callosum","Brain",32.55,56.15,111000,1,-1,"Corpus callosum","commissure white matter"],["Third ventricle","Brain",2,76,58000,1,-1,"Third ventricle","diencephalon csf"],["Interthalamic adhesion","Brain",4,70,35000,1,-1,"Thalamus","massa intermedia"],["Mammillary body","Hypothalamus",0.5,100.6,18000,1,-1,"Mammillary body","mammillary bodies"],["Fourth ventricle","Brainstem",28,118,49000,1,-1,"Fourth ventricle","csf obex medullary velum"],["Filum terminale","Spinal canal",38,690,11000,1,-1,"Spinal canal","cauda equina conus"],["Oculomotor nucleus (projected)","Midbrain",18.2,88.6,9500,1,-1,"Midbrain","brainstem cn iii beside midline"],["Abducens nucleus (projected)","Pons",23.8,121,9500,1,-1,"Pons","brainstem cn vi beside midline"],["Hypoglossal nucleus (projected)","Medulla",19.5,139,14500,1,-1,"Medulla oblongata","brainstem cn xii beside midline"],["Substantia nigra (projected)","Midbrain",12,93,12500,1,-1,"Substantia nigra","brainstem beside midline"],["Cerebral aqueduct","Brain",20.65,81.35,22000,1,-1,"Cerebral aqueduct","midbrain sylvius"],["Pituitary stalk","Pituitary",-12.3,105,19000,1,-1,"Pituitary stalk","infundibulum hypophysis"],["Posterior pituitary","Pituitary",-11.1,111.9,12500,1,-1,"Pituitary · posterior lobe","pars nervosa neurohypophysis"],["Optic chiasm","Brain",-17.85,101.65,25000,1,-1,"Optic chiasm","visual pathway optic chiasma"],["Fourth ventricle","Brain",30.45,119.85,36000,1,-1,"Fourth ventricle","brainstem csf ventricular system"],["Cerebellum","Brain",51.45,131.75,75000,1,-1,"Cerebellum","brain hindbrain vermis"],["Optic nerve","Eye and orbit",-37.45,112.85,43000,1,-1,"Optic nerve","second cranial nerve cn ii"],["Eye","Head",-71.05,116.35,43000,1,-1,"Eye","eyeball globe"],["Sclera","Eye and orbit",-75.95,106.55,13000,1,-1,"Eye · sclera","outer coat"],["Choroid","Eye and orbit",-75.95,107.25,10000,1,-1,"Eye · choroid","uvea"],["Superior rectus muscle","Eye and orbit",-70,105.4,21000,1,-1,"Superior rectus muscle","extraocular muscle"],["Inferior rectus muscle","Eye and orbit",-70,130.15,21000,1,-1,"Inferior rectus muscle","extraocular muscle"],["Iris","Eye and orbit",-81.55,111.45,14000,1,-1,"Eye · iris","pupil uvea"],["Frontal sinus","Head and neck",-85.05,91.85,39000,1,-1,"Frontal sinus","paranasal"],["Sphenoid sinus","Head and neck",-21.35,118.45,34000,1,-1,"Sphenoid sinus","sphenoidal paranasal"],["Superior turbinate","Nasal cavity",-49.4,131.7,22000,1,-1,"Superior turbinate","superior nasal concha olfactory"],["Middle turbinate","Nasal cavity",-62,136.3,35000,1,-1,"Middle turbinate","middle nasal concha"],["Inferior turbinate","Nasal cavity",-67,142.5,46000,1,-1,"Inferior turbinate","inferior nasal concha"],["Nasal cavity","Head and neck",-45.85,141.55,84000,1,-1,"Nasal cavity","nose"],["Nasopharynx","Head and neck",-27.65,145.05,51000,1,-1,"Nasopharynx","pharynx nasal throat"],["Hard palate","Head and neck",-71.75,153.45,46000,1,-1,"Hard palate","mouth oral cavity"],["Maxilla","Head and neck",-89.95,154.15,46000,1,-1,"Maxilla (alveolar process)","upper jaw"],["Tongue","Head and neck",-52.85,186.35,91000,1,-1,"Tongue","oral cavity mouth"],["Oropharynx","Head and neck",-22.05,173.75,55000,1,-1,"Oropharynx","pharynx oral throat"],["Mandible","Head and neck",-84.35,203.15,47000,1,-1,"Mandible","lower jaw"],["Esophagus","Thorax",-1.7,430,98000,1,-1,"Esophagus","oesophagus gullet"],["Spinal cord","Spine",19,228,108000,1,-1,"Spinal cord","cervical spinal canal"],["C5 vertebral body","Spine",0.35,244.45,79000,1,-1,"C5 vertebral body","cervical spine vertebra"],["T7 vertebral body","Spine",44.45,439.05,108000,1,-1,"T7 vertebral body","thoracic spine vertebra"],["L1 vertebral body","Spine",18.55,605.65,114000,1,-1,"L1 vertebral body","lumbar spine vertebra"],["L5–S1 intervertebral disc","Spine",28.35,782.75,74000,1,-1,"L5–S1 intervertebral disc","lumbosacral spine disk l5 s1"],["Sacrum","Spine",47.25,826.85,128000,1,-1,"S2 vertebral body","sacral spine s2 pelvic bone vertebrae"],["Coccyx","Spine",50.75,896.15,62000,1,-1,"Coccyx vertebral body","tailbone vertebra"],["Aortic arch","Thorax",10.85,387.25,109000,1,-1,"Aortic arch","aorta"],["Sternum","Thorax",-55.65,369.05,132000,1,-1,"Sternum","breastbone chest"],["Ascending aorta","Thorax",-40.95,392.15,68000,1,-1,"Ascending aorta","thoracic artery"],["Aortic valve","Heart",-39.28,435.95,25000,1,-1,"Aortic valve","semilunar aortic cusps"],["Mitral valve","Heart",-26.15,445.3,25000,1,-1,"Mitral valve","bicuspid atrioventricular"],["Heart","Thorax",-41.4,459,193000,1,-1,"Heart","cardiac myocardium chest"],["Descending aorta","Thorax",16.45,426.45,127000,1,-1,"Descending aorta","thoracic artery"],["Breast","Thorax",-102,427.9,162000,1,0,"Breast","mammary gland"],["Liver","Abdomen",-56.35,548.95,131000,1,-1,"Liver","hepatic"],["Stomach","Abdomen",-73.2,600.7,139000,1,-1,"Stomach","gastric"],["Left gastric artery","Behind the stomach",-16.4,592,41000,1,-1,"Left gastric artery","gastric vessels stomach blood supply coeliac trunk celiac"],["Greater omentum","Abdomen",-76.65,654.65,65000,1,-1,"Greater omentum","peritoneum"],["Transverse colon","Abdomen",-62.4,668.6,59000,1,-1,"Transverse colon","large intestine bowel"],["Small intestine","Abdomen",-43,761,172000,1,-1,"Small intestine","small bowel"],["Urinary bladder","Pelvis",-55.4,872.6,86000,1,-1,"Urinary bladder","urine"],["Pubic symphysis","Pelvis",-71.05,884.95,59000,1,-1,"Pubic symphysis","pubis pelvic bone"],["Rectum","Pelvis",24,842,215000,1,-1,"Rectum","bowel large intestine"],["Cervix","Female pelvis",-8.75,873.05,57000,1,0,"Cervix","uterine neck uterus cervical"],["Vagina","Female pelvis",-8,892.7,96000,1,0,"Vagina","vaginal canal"],["Urethra","Female pelvis",-45.85,894.05,57000,1,0,"Urethra","urinary tract"],["Anal canal","Female pelvis",3.8,917.9,55000,1,0,"Anal canal","anus rectum"],["Anal canal","Male pelvis",-21.6,919.5,55000,1,1,"Anal canal","anus rectum"],["Corpus cavernosum","Male pelvis",-97.65,945.15,54000,1,1,"Corpus cavernosum","penis erectile tissue"],["Corpus spongiosum","Male pelvis",-68.25,908.05,53000,1,1,"Corpus spongiosum","penis erectile tissue"],["Glans penis","Male pelvis",-101.85,976.65,51000,1,1,"Glans penis","penile head"],["Red nucleus","Midbrain",24.8,23.2,14000,2,-1,"Midbrain · level of the superior colliculus","brainstem tegmentum"],["Genu of the facial nerve","Pons",69.5,13.58,11000,2,-1,"Pons · level of the facial colliculus","facial colliculus cn vii abducens"],["Medial lemniscus","Midbrain",29.8,21.9,13500,2,-1,"Midbrain · level of the superior colliculus","sensory tract"],["Medial longitudinal fasciculus","Medulla oblongata",22.19,47.88,8500,2,-1,"Medulla oblongata · level of the olive","mlf brainstem"],["Inferior olivary nucleus","Medulla oblongata",28.27,52.22,8600,2,-1,"Medulla oblongata · level of the olive","inferior olive hilum"],["Superior colliculus","Midbrain",25,11.45,19000,2,-1,"Midbrain · level of the superior colliculus","brainstem tectum"],["Abducens nucleus","Pons",69.3,15.2,11000,2,-1,"Pons · level of the facial colliculus","brainstem cn vi"],["Facial nucleus","Pons",73,17.7,11000,2,-1,"Pons · level of the facial colliculus","brainstem cn vii"],["Medial lemniscus","Medulla oblongata",21.65,51.4,11000,2,-1,"Medulla oblongata · level of the olive","brainstem"],["Spinal nerve","Cervical spinal cord",42.125,47.125,14000,2,-1,"Spinal nerve","mixed nerve"],["Dorsal root","Cervical spinal cord",53.375,46.125,13000,2,-1,"Dorsal root","posterior sensory nerve"],["Ventral root","Cervical spinal cord",44.875,47.625,13000,2,-1,"Ventral root","anterior motor nerve"],["Central canal","Cervical spinal cord",58.5,51,900,2,-1,"Spinal cord · cervical enlargement","ependymal cells ependyma"],["Grey commissure","Cervical spinal cord",58.98,51,4000,2,-1,"Spinal cord · cervical enlargement","central canal"],["Anterior white commissure","Cervical spinal cord",58.5,51.75,4400,2,-1,"Spinal cord · cervical enlargement","ventral white commissure"],["Substantia gelatinosa","Cervical spinal cord",61.1,47.55,5500,2,-1,"Spinal cord · cervical enlargement","dorsal horn lamina ii"],["Anterior median fissure","Cervical spinal cord",58.5,54,7200,2,-1,"Spinal cord · cervical enlargement","ventral pia mater"],["Gracile fasciculus","Cervical spinal cord",59,47.5,9400,2,-1,"Spinal cord · cervical enlargement","fasciculus gracilis dorsal column"],["Cuneate fasciculus","Cervical spinal cord",60.2,47.6,9600,2,-1,"Spinal cord · cervical enlargement","fasciculus cuneatus dorsal column"],["Lateral corticospinal tract","Cervical spinal cord",62.6,49.6,12000,2,-1,"Spinal cord · cervical enlargement","motor pathway pyramidal tract"],["Dorsal horn","Cervical spinal cord",60,49.3,9000,2,-1,"Spinal cord · cervical enlargement","posterior grey gray matter sensory"],["Lateral horn","Thoracic spinal cord",22.85,71.45,8000,2,-1,"Spinal cord · thoracic","sympathetic grey gray matter"]],[["Erythrocyte","Blood · left ventricle",45.8167,478.1637,110,0,-1,"Blood","red blood cell RBC red cell"],["Neutrophil","Blood · left ventricle",45.745,477.8009,110,0,-1,"Leukocyte","granulocyte polymorphonuclear leukocyte leucocyte PMN WBC white blood cell"],["Eosinophil","Blood · left ventricle",45.7927,478.1553,110,0,-1,"Leukocyte","granulocyte leukocyte leucocyte WBC white blood cell"],["Basophil","Blood · left ventricle",45.3166,478.5277,110,0,-1,"Basophil","granulocyte leukocyte leucocyte WBC white blood cell"],["Monocyte","Blood · left ventricle",45.678,478.2968,110,0,-1,"Monocyte","leukocyte leucocyte WBC white blood cell"],["Circulating lymphocyte","Blood · left ventricle",45.7451,477.8732,110,0,-1,"Leukocyte","leukocyte leucocyte WBC white blood cell"],["Binucleate hepatocyte","Liver",-80.269,620.05,155,0,-1,"Hepatic parenchyma","binucleated liver cell"],["Platelet","Blood · left ventricle",45.9364,478.2746,95,0,-1,"Platelet","thrombocyte"],["Megakaryocyte","Bone marrow",142.8574,409.7767,240,0,-1,"Megakaryocyte","platelets"],["Early erythroid precursor","Bone marrow",143.1447,409.3835,135,0,-1,"Early erythroid precursor","erythroblast erythropoiesis"],["Erythroid precursor","Bone marrow",143.1351,409.383,135,0,-1,"Erythroid precursor","erythroblast erythropoiesis"],["Late erythroid precursor","Bone marrow",143.1387,409.3903,135,0,-1,"Late erythroid precursor","erythroblast erythropoiesis"],["Myeloid precursor","Bone marrow",143.1471,409.4054,135,0,-1,"Myeloid precursor","granulopoiesis"],["Granulocyte · indented nucleus","Bone marrow",143.1359,409.4036,135,0,-1,"Granulocyte · indented nucleus","granulopoiesis"],["Granulocyte · band form","Bone marrow",143.126,409.3802,135,0,-1,"Granulocyte · band form","granulopoiesis band cell"],["Segmented granulocyte","Bone marrow",143.1572,409.3869,135,0,-1,"Segmented granulocyte","granulopoiesis"],["Sinusoidal endothelium","Bone marrow",143.0346,410.0348,145,0,-1,"Sinusoidal endothelium",""],["Osteocyte","Bone",142.7745,409.5101,185,0,-1,"Osteocyte","lacuna"],["Osteoclast","Bone",142.9162,410.3598,180,0,-1,"Osteoclast","bone resorption"],["Osteoblasts","Bone",142.713,410.3755,180,0,-1,"Osteoblasts","bone formation"],["Bone lining cells","Bone",143.1424,410.321,200,0,-1,"Bone lining cells","endosteal cells"],["Haversian canal","Bone",132.3024,1049.8929,410,0,-1,"Haversian canal","osteon central canal"],["Tingible body macrophage","Lymph node",155.3243,394.9794,150,0,-1,"Tingible body macrophage","germinal centre center"],["Sinus histiocyte","Lymph node",151.2278,399.6025,170,0,-1,"Sinus histiocyte","macrophage"],["Plasma cell","Lymph node",151.8892,399.3231,155,0,-1,"Plasma cell","plasmacyte medullary cord"],["Periarteriolar lymphoid sheath","Spleen",130.0909,627.99,415,0,-1,"Periarteriolar lymphoid sheath","PALS white pulp"],["Splenic cord","Spleen",130.4336,627.9282,180,0,-1,"Splenic cord","cords of Billroth red pulp"],["Splenic sinus","Spleen",130.5437,627.9888,180,0,-1,"Splenic sinus","sinusoid red pulp"],["Type I pneumocyte","Lung",-90.2512,429.9825,150,0,-1,"Type I pneumocyte","type 1 pneumocyte alveolar epithelial cell squamous"],["Type II pneumocyte","Lung",-90.2855,430.0237,150,0,-1,"Type II pneumocyte","type 2 pneumocyte alveolar epithelial cell surfactant"],["Alveolar capillary","Lung",-90.2677,429.9995,150,0,-1,"Alveolar capillary",""],["Alveolar macrophage","Lung",-90.3318,429.9474,160,0,-1,"Alveolar macrophage","dust cell"],["Club cell","Terminal bronchiole",-72.5235,503.7121,185,0,-1,"Club cell","Clara cell"],["Glomus cell","Carotid body",36.0076,220.8876,230,0,-1,"Glomus cell","type I chemoreceptor paraganglion"],["Sustentacular cell","Carotid body",36.0153,220.92225,160,0,-1,"Sustentacular cell","type II supporting cell paraganglion"],["Vocal ligament","Vocal fold",2.3,238.3,3400,0,-1,"Vocal ligament","larynx vocal cord"],["Reinke's space","Vocal fold",1.8,238.3,2700,0,-1,"Reinke's space","lamina propria vocal cord larynx"],["Trachealis muscle","Trachea",-16.92,300,3100,1,-1,"Trachealis muscle","posterior trachea smooth muscle"],["Elastic cartilage","Epiglottis",-23.89,200.2,445,1,-1,"Elastic cartilage","chondrocyte lacuna larynx"],["Goblet cell","Trachea",8.5151,300.0329,155,0,-1,"Goblet cell","respiratory mucus"],["Cilia","Trachea",8.4966,299.9981,165,0,-1,"Cilia","respiratory epithelium"],["Probable Kupffer cell","Liver",-80.196,620.009,175,0,-1,"Probable Kupffer cell","macrophage"],["Hepatic sinusoid","Liver",-80.2146,619.9644,200,0,-1,"Hepatic sinusoid",""],["Portal venule","Liver",-79.2752,620.9755,435,0,-1,"Portal venule","portal triad vein"],["Hepatic arteriole","Liver",-79.4163,620.8051,405,0,-1,"Hepatic arteriole","portal triad artery"],["Central vein","Liver",-80.1009,619.5865,440,0,-1,"Central vein","lobule"],["Islet of Langerhans","Pancreas",75.2377,691.851,360,0,-1,"Islet of Langerhans","endocrine pancreas pancreatic islet"],["Pancreatic acinus","Pancreas",19.2827,701.2397,165,0,-1,"Pancreatic acinus","acinar cells exocrine pancreas"],["Cardiac mucous cell","Stomach",46.1765,577.6152,170,0,-1,"Cardiac mucous cell","cardia"],["Parietal cell","Stomach",113.51,612.0084,165,0,-1,"Parietal cell","oxyntic cell acid fundic gland"],["Chief cell","Stomach",113.734,611.6973,165,0,-1,"Chief cell","zymogenic peptic pepsinogen fundic gland"],["Mucous neck cell","Stomach",112.5876,612.7178,165,0,-1,"Mucous neck cell","fundic gland"],["Surface mucous cells","Stomach",112.7267,612.3335,185,0,-1,"Surface mucous cells","foveolar cells"],["Pyloric mucous cell","Stomach",48.2268,674.0332,185,0,-1,"Pyloric mucous cell","antrum"],["Gastric pit","Stomach",81.5962,570.1302,400,0,-1,"Gastric pit","foveola"],["Brunner glands","Duodenum",-49.7977,693.8989,420,0,-1,"Brunner glands","duodenal submucosa"],["Goblet cell","Small intestine",38.8201,807.569,155,0,-1,"Goblet cell","villus mucus"],["Enterocyte","Small intestine",38.8673,807.573,155,0,-1,"Villus epithelium","absorptive epithelial cell brush border"],["Lacteal","Small intestine",38.8657,807.6147,200,0,-1,"Lacteal","villus lymphatic"],["Intraepithelial lymphocyte","Small intestine",38.7917,807.593,130,0,-1,"Intraepithelial lymphocyte","IEL villus"],["Lymphocyte","Small intestine",38.8449,807.6372,135,0,-1,"Lymphocyte","lamina propria villus"],["Plasma cell","Small intestine",38.8059,807.6421,150,0,-1,"Plasma cell","plasmacyte villus"],["Paneth cell","Small intestine",39.4896,807.8882,155,0,-1,"Paneth cell","crypt base"],["Crypt of Lieberkühn","Small intestine",39.4031,807.915,400,0,-1,"Crypt of Lieberkühn","Lieberkuhn intestinal gland"],["Submucosal ganglion cell","Ascending colon",-114.2263,761.7592,170,0,-1,"Submucosal ganglion cell","Meissner plexus enteric nervous system"],["Myenteric (Auerbach) plexus","Caecum",-109.8383,810.4977,445,0,-1,"Myenteric (Auerbach) plexus","enteric nervous system"],["Juxtaglomerular cells","Kidney",-100.2754,752.1706,180,0,-1,"Juxtaglomerular cells","granular cells renin JG JGA"],["Macula densa","Kidney",-100.2463,752.1759,210,0,-1,"Macula densa","juxtaglomerular apparatus JGA"],["Extraglomerular mesangium","Kidney",-100.2582,752.1659,225,0,-1,"Extraglomerular mesangium","lacis mesangial cells JGA"],["Afferent arteriole","Kidney",-100.2808,752.1843,330,0,-1,"Afferent arteriole","glomerulus"],["Efferent arteriole","Kidney",-100.261,752.1483,330,0,-1,"Efferent arteriole","glomerulus"],["Mesangium","Kidney",-100.4441,752.1338,210,0,-1,"Mesangium","mesangial cells glomerulus"],["Bowman's capsule","Kidney",-100.4645,752.0791,340,0,-1,"Bowman's capsule","renal corpuscle glomerulus"],["Glomerular capillary","Kidney",-100.4289,752.0892,185,0,-1,"Glomerular capillary","glomerulus"],["Proximal tubule","Kidney",-100.5256,752.2153,285,0,-1,"Proximal tubule","proximal convoluted tubule PCT brush border"],["Distal tubule","Kidney",-100.5478,752.1642,285,0,-1,"Distal tubule","distal convoluted tubule DCT"],["Proximal straight tubule","Kidney",-94.1623,752.7331,250,0,-1,"Proximal straight tubule","pars recta"],["Thin descending limb","Kidney",-81.9489,751.4647,200,0,-1,"Thin descending limb","loop of Henle"],["Thin ascending limb","Kidney",-81.907,751.4929,200,0,-1,"Thin ascending limb","loop of Henle"],["Thick ascending limb","Kidney",-93.9989,752.7528,200,0,-1,"Thick ascending limb","loop of Henle TAL"],["Vasa recta","Kidney",-81.7217,751.4629,220,0,-1,"Vasa recta","medulla"],["Collecting duct","Kidney",-81.8141,751.5937,250,0,-1,"Collecting duct","medulla"],["Papillary duct","Kidney",-75.128,751.4757,385,0,-1,"Papillary duct","duct of Bellini"],["Umbrella cell","Ureter",-50.8886,805.0404,170,0,-1,"Umbrella cell","urothelium transitional epithelium"],["Membrana granulosa","Ovary",40.4442,845.1608,300,0,0,"Membrana granulosa","granulosa cells ovarian follicle"],["Cumulus oophorus","Ovary",40.3708,844.8744,405,0,0,"Cumulus oophorus","granulosa cells oocyte"],["Zona pellucida","Ovary",40.192,844.8659,235,0,0,"Zona pellucida","oocyte"],["Theca interna","Ovary",40.5008,845.1679,305,0,0,"Theca interna","thecal cells"],["Granulosa lutein cells","Ovary",46.1324,842.5441,210,0,0,"Granulosa lutein cells","corpus luteum"],["Endometrial gland","Uterus",4.1051,840.3022,410,0,0,"Endometrial gland","endometrium"],["Spiral arteriole","Uterus",3.9817,839.865,320,0,0,"Spiral arteriole","endometrium"],["Secretory cell","Fallopian tube",42.4285,836.2298,195,0,0,"Secretory cell","peg cell"],["Mammary acinus","Breast",-106.3294,432.2825,250,1,0,"Acinus","mammary gland"],["Sertoli cell","Testis",11.44,958.0623,170,0,1,"Sertoli cell","sustentacular cell seminiferous tubule"],["Leydig cell","Testis",11.4155,957.9864,185,0,1,"Leydig cell","interstitial cell testosterone"],["Peritubular myoid layer","Testis",11.4441,957.8431,225,0,1,"Peritubular myoid layer","myoid cells seminiferous tubule"],["Spermatogonium","Testis",11.5931,957.8932,170,0,1,"Spermatogonium","spermatogonia spermatogenesis"],["Primary spermatocyte","Testis",11.4505,958.0178,170,0,1,"Primary spermatocyte","spermatogenesis meiosis"],["Round spermatid","Testis",11.484,957.9983,145,0,1,"Round spermatid","spermiogenesis"],["Elongating spermatid","Testis",11.5013,958.0351,145,0,1,"Elongating spermatid","spermiogenesis"],["Principal cell","Epididymis",12.1082,938.5688,190,0,1,"Principal cell",""],["Basal cell","Epididymis",11.8942,938.7594,175,0,1,"Basal cell",""],["Stereocilia","Epididymis",11.9137,938.5325,235,0,1,"Stereocilia",""],["Spermatozoa in the lumen","Epididymis",15.9585,974.8776,185,0,1,"Spermatozoa in the lumen","sperm spermatozoon"],["Corpus amylaceum","Prostate",6.8027,904.5393,300,0,1,"Corpus amylaceum","corpora amylacea"],["Chief cells","Parathyroid gland",-13.0608,262.5237,180,0,-1,"Chief cells","principal cells parathormone PTH"],["Oxyphil cells","Parathyroid gland",-12.9223,262.395,180,0,-1,"Oxyphil cells",""],["Colloid","Thyroid",-21.9899,269.9614,300,0,-1,"Colloid","thyroid follicle"],["Acidophil","Anterior pituitary",-15.6413,111.6289,170,1,-1,"Acidophil","adenohypophysis"],["Basophil","Anterior pituitary",-15.5799,111.6323,170,1,-1,"Basophil","adenohypophysis"],["Chromophobe","Anterior pituitary",-15.6437,111.6934,170,1,-1,"Chromophobe","adenohypophysis"],["Herring body","Posterior pituitary",-11.183,111.802,190,1,-1,"Herring body","neurohypophysis axon terminal"],["Pituicyte","Posterior pituitary",-11.098,111.906,180,1,-1,"Pituicyte","pars nervosa neurohypophysis"],["Colloid cyst","Pars intermedia",-12.651,111.802,480,1,-1,"Colloid cyst","pituitary Rathke cleft"],["Pinealocytes","Pineal gland",24.052,76.4326,200,1,-1,"Pinealocytes",""],["Myoepithelial cell","Parotid gland",47.7938,178.1254,170,0,-1,"Myoepithelial cell","salivary gland"],["Striated duct","Parotid gland",48.0687,178.1805,210,0,-1,"Striated duct","salivary gland"],["Intercalated duct","Parotid gland",47.81,178.186,170,0,-1,"Intercalated duct","salivary gland cuboidal duct"],["Serous demilune","Sublingual gland",-73.557,204.989,170,1,-1,"Serous demilune","mixed salivary gland crescent"],["Mucous acinus","Submandibular gland",31.0416,213.096,200,0,-1,"Mucous acinus","salivary gland"],["Eccrine sweat gland","Skin",95.7417,1750.5041,280,0,-1,"Eccrine sweat gland","secretory coil"],["Apocrine secretory cells","Skin",172.5859,398.5256,225,0,-1,"Apocrine secretory cells","axilla sweat gland"],["Odontoblast layer","Upper central incisor",-88.2745,159.9083,220,1,-1,"Odontoblast layer","dental pulp tooth"],["Epithelial rest of Malassez","Periodontium",-86.6277,159.0765,220,1,-1,"Epithelial rest of Malassez","periodontal ligament"],["Taste pore","Tongue",-40.2916,168.4379,185,1,-1,"Taste pore","gustatory taste bud"],["Duct of von Ebner's gland","Tongue",-40.7335,168.9384,700,1,-1,"Duct of von Ebner's gland","circumvallate papilla serous duct"],["Keratin layer","Hard palate",-64,156.75,520,1,-1,"Keratin layer","masticatory mucosa"],["Von Ebner's gland","Tongue",-41.8639,170.4487,340,1,-1,"Von Ebner's gland","serous gland"],["Purkinje cell","Cerebellum",44.1265,123.4095,225,0,-1,"Purkinje cell","Purkinje neuron"],["Betz cell","Cerebrum",13.6973,15.2958,260,0,-1,"Betz cell","pyramidal neuron motor cortex"],["Pigmented neuron","Substantia nigra",5.0462,103.012,220,0,-1,"Pigmented neuron","neuromelanin"],["Motor neuron","Spinal cord",60.4148,51.9463,325,2,-1,"Motor neuron","ventral horn motoneuron"],["Ganglion cell","Dorsal root ganglion",69.0274,45.7752,240,2,-1,"Ganglion cell","pseudounipolar sensory neuron"],["Satellite cell","Dorsal root ganglion",68.9334,45.6789,170,2,-1,"Satellite cell","glial cell"],["Myelinated axons","Sciatic nerve",65.9694,1090.0866,200,0,-1,"Myelinated axons","myelin peripheral nerve"],["Ciliated sinus lining","Sphenoid sinus",-21,115.075,265,1,-1,"Respiratory epithelium","paranasal respiratory mucosa epithelium"],["Olfactory mucosa","Superior turbinate",-49.4,130.26,560,1,-1,"Olfactory epithelium · receptor neurons","sensory epithelium nasal concha"],["Venous plexus","Inferior turbinate",-67,140.6,1800,1,-1,"Vascular sinus","venous sinuses nasal concha"],["Receptor neurons","Olfactory epithelium",-53.1678,129.0676,170,1,-1,"Olfactory epithelium · receptor neurons","olfactory sensory neuron"],["Supporting cells","Olfactory epithelium",-53.1584,129.0928,170,1,-1,"Olfactory epithelium · supporting cells","sustentacular cells"],["Basal cells","Olfactory epithelium",-53.0989,129.0153,170,1,-1,"Olfactory epithelium · basal cells",""],["Inner hair cell","Cochlea",41.6495,152.8948,170,0,-1,"Inner hair cell","organ of Corti"],["Outer hair cell","Cochlea",41.6246,152.9647,170,0,-1,"Outer hair cell","organ of Corti"],["Deiters cell","Cochlea",41.5995,152.972,185,0,-1,"Deiters cell","outer phalangeal organ of Corti"],["Stereocilia","Cochlea",41.6479,152.9878,185,0,-1,"Stereocilia","organ of Corti hair cell"],["Spiral ganglion cell","Cochlea",43.3832,151.4699,250,0,-1,"Spiral ganglion cell","auditory neuron"],["Retinal pigment epithelium","Retina",-73.227,107.0126,225,1,-1,"Retinal pigment epithelium","RPE"],["Photoreceptor segments","Retina",-72.9673,107.0377,220,1,-1,"Photoreceptor segments","rods cones"],["Ganglion cell layer","Retina",-72.9969,107.2167,225,1,-1,"Ganglion cell layer",""],["Meibomian duct","Eyelid",-85.691,113.06,960,1,-1,"Meibomian duct","tarsal gland orifice meibum"],["Sphincter pupillae","Iris",-82.825,115.65,1060,1,-1,"Sphincter pupillae","eye pupil constrictor"],["Dilator pupillae","Iris",-82.53,114.75,365,1,-1,"Dilator pupillae","eye pupil radial muscle"],["Corneal epithelium","Eye",-86.258,118,245,1,-1,"Corneal epithelium","cornea stratified squamous"],["Bowman's layer","Eye",-86.24,118,245,1,-1,"Bowman's layer","cornea anterior limiting membrane"],["Keratocyte","Eye",-86.065,118.016,230,1,-1,"Keratocyte","cornea corneal stroma"],["Corneal endothelium","Eye",-85.742,118,245,1,-1,"Corneal endothelium",""],["Trabecular meshwork","Eye",-82.2088,111.2295,450,1,-1,"Trabecular meshwork","aqueous drainage"],["Schlemm's canal","Eye",-82.2768,111.12,440,1,-1,"Schlemm's canal","aqueous drainage"],["Ciliary epithelium (pigmented)","Eye",-79.7939,111.4634,300,1,-1,"Ciliary epithelium (pigmented)","ciliary process"],["Ciliary epithelium (non-pigmented)","Eye",-81.3425,111.5188,300,1,-1,"Ciliary epithelium (non-pigmented)","ciliary process"],["Lens epithelium","Eye",-81.0432,113.4534,290,1,-1,"Lens epithelium",""],["Gland of Zeis","Eye",-86.3555,112.3939,310,1,-1,"Gland of Zeis","eyelash sebaceous gland"],["Marrow sinusoid","Bone marrow",142.8726,410.5413,225,0,-1,"Marrow sinusoid",""],["Germinal centre","Lymph node",155.3094,394.9958,450,0,-1,"Germinal centre","germinal center lymphoid follicle"],["Cardiac Purkinje fibres","Heart",69.0112,485.8757,285,0,-1,"Purkinje fibres","Purkinje fibers conduction"],["Spongiosa","Heart",-10,451.46,400,0,-1,"Spongiosa","heart valve"],["Supraventricular crest","Right ventricle",-11.66,449,12000,0,-1,"Supraventricular crest","heart crista supraventricularis pulmonary tricuspid outflow"],["Chordae tendineae","Mitral valve",39.75,467,32000,0,-1,"Chorda tendinea","heart tendon chorda tendinea left ventricle"],["Chordae tendineae","Tricuspid valve",-21,469.5,32000,0,-1,"Chorda tendinea","heart tendon chorda tendinea right ventricle"],["Papillary muscle","Left ventricle",56,475,41000,0,-1,"Papillary muscle","heart mitral valve myocardium"],["Papillary muscle","Right ventricle",-24,479,41000,0,-1,"Papillary muscle","heart tricuspid valve myocardium"],["Club cell","Bronchiole in cross section",-84.24,434.575,180,0,-1,"Club cell","Clara cell small airway"],["Bronchiolar smooth muscle","Bronchiole in cross section",-84.156,434.548,850,0,-1,"Bronchiolar smooth muscle","lung airway"],["Basal cell","Trachea",8.541,300.002,150,0,-1,"Basal cell","respiratory epithelium airway"],["Capillary endothelium","Lung",-90.158,429.929,155,0,-1,"Capillary endothelium","alveolar septum endothelial cell gas exchange"],["Alveolar opening","Lung",-89.923,430.194,300,0,-1,"Smooth muscle at alveolar opening","alveolar duct smooth muscle septal tip"],["Central tendon","Diaphragm",10,543.5,55000,0,-1,"Central tendon","thorax respiratory muscle"],["Visceral pleura","Left lung",139.25,462,600,0,-1,"Visceral pleura","mesothelium lung surface"],["Pleural cavity","Thorax",139.279,462,420,0,-1,"Pleural cavity","pleural space fluid film"],["Parietal pleura","Thorax",139.31,462,600,0,-1,"Parietal pleura","mesothelium costal chest wall"],["Horizontal fissure","Right lung",-112,408,900,0,-1,"Fissure","interlobar minor fissure pleura"],["Oblique fissure","Right lung",-103,444,900,0,-1,"Fissure","interlobar major fissure pleura"],["Oblique fissure","Left lung",123,450,900,0,-1,"Fissure","interlobar major fissure pleura"],["Epicardium","Heart",82.724,480,640,0,-1,"Epicardium","visceral pericardium mesothelium"],["Pericardial cavity","Heart",82.755,480,510,0,-1,"Pericardial cavity","serous space pericardium"],["Parietal pericardium","Heart",82.786,480,620,0,-1,"Parietal pericardium","mesothelium serous pericardium"],["Fibrous pericardium","Heart",82.95,480,1150,0,-1,"Fibrous pericardium","dense collagen cardiac sac"],["Esophageal gland","Esophagus",-8.21,430.89,860,1,-1,"Esophageal gland","oesophageal submucosal mucous gland proper"],["Thymocyte","Thymus",-39.89,342.13,295,1,-1,"Thymocyte","T lymphocyte cortex"],["Thymic epithelial cell","Thymus",-39.896,342.146,295,1,-1,"Thymic epithelial cell","epithelioreticular cell medulla"],["Aortomitral curtain","Heart",35.04,437.99,11400,0,-1,"Aortomitral curtain","aortic mitral fibrous continuity"],["Aortomitral curtain","Heart",-26.44,436.75,8500,1,-1,"Aortomitral curtain","aortic mitral fibrous continuity"],["Central fibrous body","Heart",-13.18,440.6,3500,0,-1,"Central fibrous body","cardiac skeleton annulus"],["Nodal myocyte","AV node",-12.13705,436.69065,210,0,-1,"Nodal myocyte","atrioventricular node pacemaker cells heart conduction"],["Nodal myocyte","SA node",-32.2236,416.25565,220,0,-1,"Nodal myocyte","sinoatrial sinus node heart pacemaker cells conduction"],["His bundle myocyte","Heart",-12.4474,440.34335,200,0,-1,"His bundle myocyte","penetrating AV bundle conduction"],["Cardiomyocyte nucleus","Heart",70.0214,479.9829,160,0,-1,"Cardiomyocyte nucleus","cardiac muscle myocardium myocyte"],["Intercalated disc","Heart",69.98675,480.00985,162,0,-1,"Intercalated disc","cardiac muscle myocardium intercalated disk"],["Myocardial capillary","Heart",70.00215,479.98675,190,0,-1,"Myocardial capillary","endomysial capillaries heart"],["Islet capillary","Pancreas",-27.5549,709.6357,210,0,-1,"Islet capillary","endocrine pancreas"],["Intralobular duct","Pancreas",19.1546,701.2069,180,0,-1,"Intralobular duct",""],["Corpus arenaceum (brain sand)","Pineal gland",24.6385,76.2039,350,1,-1,"Corpus arenaceum (brain sand)","corpora arenacea"],["Hair matrix","Skin",-5.2705,1.767,285,0,-1,"Hair matrix","follicle hair bulb"],["Dermal papilla","Skin",-5.1713,1.8177,295,0,-1,"Dermal papilla","follicle hair bulb"],["Arrector pili muscle","Skin",-5.7305,0.9152,440,0,-1,"Arrector pili muscle","piloerector"],["Subiculum","Hippocampus",22.7,103,14500,0,-1,"Subiculum","parahippocampal gyrus"],["Alveus","Hippocampus",28,97.21,3000,0,-1,"Alveus","white matter temporal horn"],["Hippocampal sulcus","Hippocampus",23,101.7,8000,0,-1,"Hippocampal sulcus","hippocampal fissure"],["Dentate hilus","Hippocampus",26.7,99.7,3500,0,-1,"Dentate gyrus · hilus","dentate gyrus polymorphic layer hilar cells"],["Hilar mossy cell","Hippocampus",26.758,99.714,280,0,-1,"Hilar mossy cell","dentate gyrus hilus multipolar neuron"],["Hilar interneuron","Hippocampus",26.714,99.66,280,0,-1,"Hilar interneuron","dentate gyrus hilus inhibitory neuron"],["CA1 · pyramidal neuron","Hippocampus",29.6385,102.3725,230,0,-1,"CA1 · pyramidal neuron","hippocampus ammon horn"],["CA2 · pyramidal neuron","Hippocampus",29.7835,98.786,230,0,-1,"CA2 · pyramidal neuron","hippocampus ammon horn"],["CA3 · pyramidal neuron","Hippocampus",25.2915,98.8265,230,0,-1,"CA3 · pyramidal neuron","hippocampus ammon horn"],["CA4 · pyramidal neuron","Hippocampus",25.1545,99.937,230,0,-1,"CA4 · pyramidal neuron","hippocampus ammon horn"],["Descemet's membrane","Eye",-85.748,118.1093,245,1,-1,"Descemet's membrane","cornea"]]];
 // ---------- slide search ----------
 // Two sets of additional destinations. Each row holds the name, region, x and y in mm,
 // field width in µm, plane, sex (-1 for either), expected organ or part, and other names.
 // tools/landmarks.js checks these against the same engine used by the slide.
 const [organs,details]=landmarks;
 const folds=organs.filter(row=>row[1]==='Cerebral cortex');
+// A chord or nodal artery is much narrower than the field that shows
+// what it connects. Probe these pins across the usual change of scale.
+const smallCardiac=organs.filter(r=>r[0]==='Sinus node artery'||r[0]==='Bundle of His');
+const cardiacPart=/^(?:Papillary muscle|Chorda tendinea|Supraventricular crest|Aortomitral curtain|Central fibrous body)$/;
+const cardiacDetails=details.filter(r=>cardiacPart.test(r[7]));
 const search=$('search'),results=$('results'),panel=$('side');
 let index,matches=[],active=-1;
 
@@ -12061,6 +12412,9 @@ const keywords={
   'Pharyngeal tonsil':'adenoid adenoids nasopharynx Waldeyer ring', 'Lingual tonsil':'tongue base Waldeyer ring',
   'Respiratory epithelium':'trachea cilia pseudostratified columnar',
   'Alveolar septum':'lung alveoli gas exchange', 'Bronchial tree':'lungs airway',
+  'Sinoatrial node':'SA node sinus node pacemaker right atrium cardiac conduction heart',
+  'Atrioventricular node':'AV node AVN atrioventricular conduction compact node heart',
+  'Left ventricular outflow tract':'LVOT sagittal heart mitral valve aortic root aortomitral continuity',
   'Myocardium':'heart muscle cardiomyocytes cardiac muscle',
   'Muscular artery':'blood vessel tunica media', 'Femoral artery and vein':'blood vessels',
   'Glomerulus':'kidney nephron renal corpuscle glomeruli',
@@ -12247,6 +12601,9 @@ async function sampleField(generation){
     if(region==='Cerebral cortex')continue;
     if(pl===plane&&(sx===-1||sx===sex)&&w>=s*8)add(x*1000,y*1000,2)
   }
+  if(s>=3&&s<=100)for(const [,,x,y,w,pl] of s>35?cardiacDetails:smallCardiac){
+    if(pl===plane&&w>=s*8)add(x*1000,y*1000,2)
+  }
   if(s<=100)for(const st of STOPS){
     if(!st.home&&(st.pl|0)===plane&&(st.sex===undefined||st.sex===sex)&&st.w>s*15)
       add((st.fx??st.x)*1000,(st.fy??st.y)*1000,1)
@@ -12288,7 +12645,8 @@ function candidates(points,tissues,s){
     // out individual cells when their profiles are only a pixel or two across.
     const region=part&&!generic.test(part)&&!/(cell|cyte|blast|nucle(us|i)|capillary|leukocyte|macrophage|neuron)\b/i.test(part);
     const local=root===focus;
-    const usePart=part&&(close||region&&(s<15||plane===2&&s<100)||local&&s<320&&largeRegion.test(part));
+    const usePart=part&&!(part==='Blood'&&root==='Pulmonary artery')&&
+      (close||region&&(s<15||s<=100&&(plane===2||cardiacPart.test(part)))||local&&s<320&&largeRegion.test(part));
     if(p.foldName){
       // Only label the groove over CSF and the gyrus over cortex.
       const groove=/sulcus|fissure/i.test(p.foldName);

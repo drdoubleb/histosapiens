@@ -145,7 +145,7 @@ function buildCoronal(){
     muscleX(x,y,px);if(abs(x)<5200){gOrg='Vocal fold';gLab='Vocalis muscle'}else gLab='Thyroarytenoid muscle';
     if(px<70){voroB(x,y,1700,0.75,606);const w=line(vB,15,px)*det(px,24,70);if(w>0){if(w>0.5)gLab='Perimysium';oE=mix(oE,0.5,w);oH=mix(oH,0.05,w)}}})));   // fascicles
   both(s=>NEW(add('Larynx',SP(sgn([[8.2,228.8],[11,229.6],[14,230.7],[16.9,229.8],[17.1,232.6],[12.5,232.7],[8.6,233.6]],s),1),0,(x,y,px)=>{gLab='Loose connective tissue';fibro(x,y,px,0.42,613)})));   // (the paraglottic space, under the floor of the piriform recess)
-  const tr=tubeOrg('Trachea and bronchi',S.trachea,'resp',{muc:mucResp,tm:250,tsm:1500,tmp:0,tad:500,ext:2.5,cut:14,mH:0.09,mE:0.46,axial:true,sero:false,mrgR:0});
+  const tr=tubeOrg('Trachea and bronchi',S.trachea,'resp',{muc:mucTracheal,tm:250,tsm:1500,tmp:0,tad:500,ext:2.5,cut:14,mH:0.072,mE:0.421,axial:true,sero:false,mrgR:0});
   lx.join=[S.trachea];tr.join=[lxS];lx.mrg=[tr];tr.mrg=[lx];
   tr.fn=proximalAirway;
   const airR=bronchialTree(true,tr),airL=bronchialTree(false,tr);
@@ -164,20 +164,29 @@ function buildCoronal(){
   // The aorta leaves the left ventricle behind the trunk, and its arch ends behind the left main bronchus. Bronchi are drawn in front of vessels.
   // Valves, as in diastole: the cusps of the aortic and pulmonary valves meet across the root of each artery, and the leaflets of the mitral and
   // tricuspid valves hang open into the ventricles.
-  // Signed side of the inflow face looking from hinge to tip. On an AV valve
-  // this faces into the open orifice. On a semilunar cusp it faces the ventricle.
-  const leaf=(n,pts,R,inflow,av=false)=>NEW(add(n,ST(pts,R,1.5,true),0,valveLeaflet,{axis:valveAxis(pts),inflow,av}));
-  leaf('Aortic valve',[[31.6,435.3],[27.7,437.8],[21.1,437.8]],[0.4,0.32,0.3],1);leaf('Aortic valve',[[18.97,449.15],[21.6,444.4],[21.1,437.8]],[0.4,0.32,0.3],-1);
-  leaf('Pulmonary valve',[[4.9,458],[0.8,455.1],[-2,448.8]],[0.4,0.32,0.3],1);leaf('Pulmonary valve',[[-13.3,450.8],[-8.3,451.5],[-2,448.8]],[0.4,0.32,0.3],-1);
-  leaf('Tricuspid valve',[[-12.9,445.35],[-13.5,455],[-15.5,462]],[0.45,0.35,0.25],-1,true);leaf('Tricuspid valve',[[-24.88,446],[-21.5,454.5],[-19,462]],[0.45,0.35,0.25],1,true);
-  leaf('Mitral valve',[[37.96,441],[40,451],[43,459]],[0.45,0.35,0.25],1,true);leaf('Mitral valve',[[49.4,441],[49.5,449],[48,455]],[0.45,0.35,0.25],-1,true);
+  const ac1=cardiacLeaf('Aortic valve',[[31.6,435.3],[27.7,437.8],[21.1,437.8]],[0.4,0.32,0.3],1),
+    ac2=cardiacLeaf('Aortic valve',[[18.97,449.15],[21.6,444.4],[21.1,437.8]],[0.4,0.32,0.3],-1);
+  const pc1=cardiacLeaf('Pulmonary valve',[[4.9,458],[0.8,455.1],[-2,448.8]],[0.4,0.32,0.3],1),
+    pc2=cardiacLeaf('Pulmonary valve',[[-11.4,450.8],[-8.3,451.5],[-2,448.8]],[0.4,0.32,0.3],-1);
+  cardiacLeaf('Tricuspid valve',[[-12.9,445.35],[-13.5,455],[-15.5,462]],[0.45,0.35,0.25],-1,true);cardiacLeaf('Tricuspid valve',[[-24.88,446],[-21.5,454.5],[-19,462]],[0.45,0.35,0.25],1,true);
+  cardiacLeaf('Mitral valve',[[37.96,441],[40,451],[43,459]],[0.45,0.35,0.25],1,true);cardiacLeaf('Mitral valve',[[49.4,441],[49.5,449],[48,455]],[0.45,0.35,0.25],-1,true);
   const pt=V('Pulmonary trunk',[[-8,464],[-1,446],[7,426],[14,408],[18,396],[27,386],[39,382],[51,380],[62,383]],[9,10.5,10.5,10,8.5,6.5,5.5,5,4.5],1000,true,
     {nameAt:(X,Y)=>X>23&&Y<395?'Left pulmonary artery':'Pulmonary trunk'});
   const aoT=add('Aorta',ST([[32,448],[19,436],[8,414],[3,382],[9,356],[22,349],[32,360],[33,378]],[8.5,9.5,11,11.5,11.5,11.5,11.5,11],4,true),1.8,vessel,{w:1800,art:true});
-  const svc=V('Superior vena cava',[[-19.5,318],[-19.5,360],[-20,395],[-21,416]],6.2,600,false);
+  cardiacOutlet(aoT,ac2,ac1,'Left ventricle');
+  cardiacOutlet(pt,pc2,pc1,'Right ventricle');
+  // The brachiocephalic veins converge above the cava. Follow the longer
+  // left vein across the arch branches. The trachea projects in front of
+  // both in this section. Trace the whole confluence as one wall.
+  const superior=cs('Superior vena cava',[[-19.5,317],[-19.5,360],[-20,395],[-21,416]],6.2,600,false);
+  const br=cs('Right brachiocephalic vein',[[-49.5,298],[-39,302],[-27,308],[-19.5,317]],5,600,false);
+  const bl=cs('Left brachiocephalic vein',[[49.5,298],[36,302.7],[16,307.5],[-5,313.4],[-19.5,317]],5,600,false);
+  const svc=tree([superior,br,bl],2,0.3,[-49.5,296],null,
+    (X,Y)=>Y>=317&&X<=-13+0.8*(Y-317)?superior.name:X< -19.5-0.43*(317-Y)?br.name:bl.name);
   const rpa=V('Right pulmonary artery',[[18,397],[2,398],[-14,399],[-28,400],[-37,402],[-47,406]],[6.5,6,5.5,5.5,5,4.5],800,true);
   const vein=(n,pts,R,w,h=0.35)=>NEW(add(n,mkShape(strokeP(pts,R,0,true),2.6,h,true),w/1000,vessel,{w,art:false}));
   const cLV=add('Left ventricle',EL(46,478,20,37,-0.4,2,true),0.31,chamber,{pk:true}),cRV=add('Right ventricle',EL(-14,484,16,31,0.15,2,true),0.31,chamber,{pk:true});   // (pk: Purkinje fibres under the endocardium)
+  ventricularProfiles(cRV,cLV,pt);
   const cRA=add('Right atrium',EL(-22,426,12,15,0,2,true),0.22,atrium),cLA=add('Left atrium',EL(39.5,423,11.5,10,0,2,true),0.22,atrium,{left:true});
   const avR=NEW(add('Right ventricle',ST([[-21,437],[-16.5,456]],6,2,true),0.22,inlet)),avL=NEW(add('Left ventricle',ST([[43,431],[44,452]],5.5,2,true),0.22,inlet));   // the atrioventricular orifices
   avR.join=[cRV.sh];avL.join=[cLV.sh];cRV.join=[avR.sh];cLV.join=[avL.sh];
@@ -198,6 +207,9 @@ function buildCoronal(){
   const cava=tree([ivt,rhv,mhv,lhv],1.6,0.37,[-28,470],[-15,559,12.4,3000,400,0,1],
     (X,Y)=>Y<559?'Inferior vena cava':X<-25.2-mx(0,Y-571)*1.35?'Right hepatic vein':X>-4.8?'Left hepatic vein':Y>571.4?'Middle hepatic vein':'Inferior vena cava');
   cava.under=[{sh:SP([[-37,446],[-29,443.8],[-15,443.3],[2,467],[2,517],[-6,530],[-22,525],[-31,514],[-36,485]],1),ext:0}];
+  cardiacConduction();
+  NEW(add('Heart',SP([[31.19,435.31],[31.59,434.49],[34.32,436.28],[37.16,438.56],[38.25,440.53],[37.92,441.48],
+    [35.64,440.12],[33.13,437.65]],1,true,0.1),0,mitralCurtain,{u:0.736,v:0.677}));
   // Upper and lower pulmonary veins from each hilum, opening separately on the back of the left atrium.
   // Both right veins pass behind the great arteries. The upper crosses behind the superior vena cava and
   // the lower behind the right atrium, with a rim of the atrial wall left in front of it.
@@ -211,18 +223,27 @@ function buildCoronal(){
   for(const a of [cLA,cRA]){
     a.mouths=[];a.tcl=atriumTile;
     for(const v of a.ports){v.atr=a;v.fn=inlet;if(v.w)v.tcl=inletTile}}
-  add('Heart',SP([[-6,392],[18,388],[42,398],[62,420],[77,455],[84,492],[80,520],[63,533],[30,537],[-5,534],[-29,521],[-39,492],[-38,452],[-30,416]],4),0,heart,{grv:[[-37.6,447.75,4800,5],[72.5,441.9,4800,5.5]]});
+  add('Heart',SP([[-6,392],[18,388],[42,398],[62,420],[77,455],[84,492],[80,520],[63,533],[30,537],[-5,534],[-29,521],[-39,492],[-38,452],[-30,416]],4,true),0.48,heart,{grv:[[-37.6,447.75,4800,5],[72.5,441.9,4800,5.5]]});
   const nodes=thoracicNodes();
+
+  // From proximal to distal on the arch. Follow the brachiocephalic
+  // trunk towards the right sternoclavicular joint and the two left
+  // branches behind the crossing vein. The clavicles hide their ends.
+  const brachio=V('Brachiocephalic trunk',[[12.5,350],[11.4,338],[3,328],[-14,319],[-29,312],[-36,298]],[4.7,4.7,4.6,4.4,4.2,4.1],1100,true);
+  const carotid=V('Left common carotid artery',[[22,347],[22,333],[24,319],[30,307],[38.7,297]],3.1,860,true);
+  const subclavian=V('Left subclavian artery',[[31.8,355],[33,339],[36,323],[45,310],[61,298]],3.8,950,true);
 
   // ---- lungs, diaphragm ----
   // The cut follows the lobar bronchi through the roots. End the fissures
   // at those roots, leaving the bronchi on the medial side of the pleura.
   const FIS=pts=>mkCurve(crSpline(pts,false,0.5),1.5,0.25);
-  add('Left lung',SP([[44,312],[72,314],[106,330],[131,364],[139,430],[138,500],[135,558],[112,551],[97,544],[93,515],[89,470],[76,428],[56,402],[49,380],[48,345]],2),0,lung,
-    lungProfiles(airL,[FIS([[145,414],[136,434],[123,450],[111,456],[101,455]])],nodes.left));
-  add('Right lung',SP([[-45,312],[-72,314],[-106,330],[-131,364],[-139,430],[-138,500],[-135,558],[-110,550],[-70,541],[-44,537],[-43,500],[-44,455],[-39,418],[-34,396],[-30,370],[-29,338]],2),0,lung,
-    lungProfiles(airR,[FIS([[-71,411],[-80,410],[-112,408],[-145,407]]),FIS([[-145,411],[-129,431],[-103,444],[-82,445],[-70,441]])],nodes.right));
-  add('Diaphragm',ST([[-137,566],[-100,556],[-55,547],[0,543.5],[40,545],[90,553],[137,566]],2,2),0,(x,y,px)=>{muscle(x,y,px,1,0)});
+  const lungL=SP([[44,312],[72,314],[106,330],[131,364],[139,430],[138,500],[135,558],[112,551],[97,544],[93,515],[89,470],[76,428],[56,402],[49,380],[48,345]],2,true);
+  add('Left lung',lungL,0.066,lung,
+    lungProfiles(airL,[FIS([[145,414],[136,434],[123,450],[111,456],[101,455]])],nodes.left,lungL,[pt,ls,li]));
+  const lungR=SP([[-45,312],[-72,314],[-106,330],[-131,364],[-139,430],[-138,500],[-135,558],[-110,550],[-70,541],[-44,537],[-43,500],[-44,455],[-39,418],[-34,396],[-30,370],[-29,338]],2,true);
+  add('Right lung',lungR,0.066,lung,
+    lungProfiles(airR,[FIS([[-71,411],[-80,410],[-112,408],[-145,407]]),FIS([[-145,411],[-129,431],[-103,444],[-82,445],[-70,441]])],nodes.right,lungR,[rpa,rs,ri]));
+  addDiaphragm([[-137,566],[-100,556],[-55,547],[0,543.5],[40,545],[90,553],[137,566]],false);
 
   // ---- skeleton ----
   const B=(name,sh,ct,red)=>add(name,sh,0,(x,y,px,d)=>{bone(x,y,px,-d,ct,red,1,sh)});
@@ -234,6 +255,8 @@ function buildCoronal(){
     [147,462],[146.5,488],[145.5,514],[144,540],[143,566]];
   both(s=>{for(const [x,y,tilt=0] of ribs)B('Rib',EL(s*x,y,4.3,7.5,-s*tilt*PI/180,2),0.9,0.85)});
   const clav={};both(s=>clav[s]=B('Clavicle',ST(sgn([[30,297],[88,301],[150,312]],s),5.2,3),1.3,0.8));
+  svc.under=[clav[-1],clav[1]];
+  brachio.under=[clav[-1]];carotid.under=subclavian.under=[clav[1]];
   // (the shaft keeps its width to its lower end, where the end of its own takes over: it widened into a round end once, before the elbow had one)
   // Shift the points of each shaft by its lean at that level, on the original grid. Where the shift dies away
   // the bone is unchanged. armLean sets the carrying angle (06c_elbow.js) and femurLean the hip offset (06d_ball.js).
@@ -583,6 +606,9 @@ function buildCoronal(){
   // (The left renal artery was made before the aorta; in the list, put it after, as the right one is: inside the aorta, where a point could be
   // either's, the aorta, being looked at first, settles it without asking the branch. The left adrenal vein also crosses in front of this artery.)
   ORG.splice(ORG.indexOf(lra),1);ORG.splice(ORG.indexOf(lav)+1,0,lra);
+  jn(aoT,brachio,[1,330,19,355],1400,3100,6);
+  jn(aoT,carotid,[17,329,27,352],1200,3000,6);
+  jn(aoT,subclavian,[26,330,43,361],1300,3000,6);
   jn(ao,lra,[6,744,28,764],1600,3500,7.5);jn(ao,rra,[-12,742,9,762],1600,3500,7.5);jn(ivc,lrv,[-18,734,4,754],1600,3000,6);jn(ivc,rrv,[-34,748,-8,768],1600,3000,6);
   jn(lrv,lav,[32,735,48,749],900,1800,4);
   jn(hepatic,splA,[2,682,16,696],420,1800,3.2);
@@ -857,11 +883,12 @@ function buildCoronal(){
   carotidSheaths();
   // ---- body cavities (loose fat between organs) ----
   const cavFat=(x,y,px)=>{fatLob(x,y,px)};
-  add('Mediastinum and pleural space',SP(mirrorHalf([[0,300],[46,307],[108,325],[134,362],[142,430],[141,500],[138,566],[60,551],[0,546]]),2),0,cavFat);
+  addIntercostals(ribs);
+  add('Mediastinal and extrapleural fat',SP(mirrorHalf([[0,300],[46,307],[108,325],[134,362],[141.5,384],[145,430],[144,500],[142,537],[138,566],[60,551],[0,546]]),2),0,cavFat);
   // Reuse the four outlines to name the fat immediately around the kidneys and adrenals, behind the vessels and ureters.
   for(const sh of [kR.sh,kL.sh])add('Perirenal fat',sh,6,cavFat);
   for(const sh of [S.adR,S.adL])add('Perirenal fat',sh,2.5,cavFat);
-  add('Mesentery',SP(mirrorHalf([[0,548],[60,551],[137,568],[142,620],[143,690],[147,760],[151,820],[140,872],[100,902],[50,914],[0,916]]),2),0,cavFat);
+  add('Mesentery',SP(mirrorHalf([[0,545],[60,550],[137,568],[142,620],[143,690],[147,760],[151,820],[140,872],[100,902],[50,914],[0,916]]),2),0,cavFat);
   for(const e of earApps)e.sh.hk=1;
   both(s=>addArmWall(s));   // the wall of each arm where it leans (06c_elbow.js): last, so that it draws what nothing else has
   return finishPlane({name:'Coronal',body:S.body,ORG,wall:bodyWall,apps:[{sh:S.scrot,sex:1,wall:scrotalWall}].concat(earApps),sub:[handOutline(HND[1]),handOutline(HND[-1])]});

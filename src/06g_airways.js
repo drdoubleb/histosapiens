@@ -173,6 +173,33 @@ function proximalAirway(x,y,px,d,o){
   if(abs(x)+y>=(x<0?392000:406000))return false;
   return tube(x,y,px,d,o)}
 
+// Pseudostratified lining of the trachea and bronchi. A goblet replaces
+// the apical cell in its column, including the ciliary border. The smaller
+// basal cells touch the basement membrane but never reach the lumen.
+function mucTracheal(t,g,px,x,y,tm,fraction=1){
+  if(g>=46||g< -6.5)return mucResp(t,g,px,x,y,tm);
+  const i=floor(t/8.5),u=t-(i+0.5)*8.5,goblet=h2(i,5,149)<0.17*fraction;
+  if(g<1.6&&!(goblet&&abs(u)<2.6))return mucResp(t,g,px,x,y,tm);
+  if(g<0){gLab='Lumen';return}
+  if(goblet&&g<24&&abs(u)<3.75*sqrt(mx(0,1-((g-10)/14)**2))){
+    gLab='Goblet cell';oE+=0.06;oH+=0.09;return}
+  gLab='Respiratory epithelium';
+  let n=0;
+  if(px<6){
+    if(g>35){
+      const j=floor(t/9.2),a=t-(j+0.5)*9.2-3.3*(h2(j,0,936)-0.5);
+      const b=g-41.2-3.1*(h2(j,1,936)-0.5);
+      if(h2(j,2,936)<0.82){
+        if(hyp(a/3.6,b/4.6)<1)gLab='Basal cell';
+        n=nucl(a,b,2.6,2.85,1,0,px,2.12,0.22)}}
+    else{
+      const z=goblet?29:12+17*h2(i,1,937),lower=z<21.5&&g>z+5;
+      const v=g-(lower?28+3*h2(i,2,937):z);
+      const a=u-3*(h2(i,lower?3:4,937)-0.5),tilt=0.26*(h2(i,5,937)-0.5);
+      if(goblet&&abs(a)<3.2)gLab='Goblet cell';
+      n=nucl(a+v*tilt,v,2.25+0.54*h2(i,6,937),lower?3.55:4.45,1,0,px,1.85,0.35)}}
+  oE+=0.55;oH+=0.06+mix(0.16,n,det(px,1.5,6))}
+
 // The last rings break up into irregular plates outside the smooth muscle.
 // The muscle persists past the last cartilage and seromucous glands.
 function bronchialPlate(s,g,P,w,k,r){
@@ -235,10 +262,13 @@ function bronchialWall(x,y,px,d,o){
       if(z>mus+35&&z<end-35&&bronchialPlate(c.arc,z,P,w,k,r)>35){glandDraw(x,y,px);return}}
     gLab='Submucosa';fibro(x,y,px,0.49,162);return}
   if(g<tm){
-    if(px>=14){gLab=g<0?'Lumen':'Mucosa';if(g>=0){oE+=0.46;oH+=0.09+0.1*k*sstep(3,0.78,r)}return}
+    const E=g<0?0:0.421+0.029*k,H=g<0?0:0.072+0.062*k*sstep(3,0.78,r);
+    if(px>=14){gLab=g<0?'Lumen':'Mucosa';oE+=E;oH+=H;return}
     // The pseudostratified lining gets shorter before the change to a single layer.
     const scale=1+0.84*sstep(1.1,0.52,r);
-    mucResp(s,g*scale,px,x,y,tm*scale);return}
+    mucTracheal(s,g*scale,px,x,y,tm*scale,sstep(0.52,1.45,r));
+    const a=det(px,5,14);
+    oE=mix(E,oE,a);oH=mix(H,oH,a);return}
   if(g<mus){gLab='Bronchial smooth muscle';airwayMuscle(x,y,px,g,tm,mus);return}
   gLab='Adventitia';fibro(x,y,px,0.45,165)}
 
@@ -284,21 +314,60 @@ function bronchiole(x,y,px,g,s,r,w,pockets){
   if(g<w*0.63){gLab='Bronchiolar smooth muscle';airwayMuscle(x,y,px,g,w*0.25,w*0.63);return}
   gLab='Peribronchiolar adventitia';airwayStroma(x,y,px,g,w*0.63,w,0.48)}
 
+// Cross sections of conducting bronchioles. Keep a single cell count
+// around the mean circumference so folds neither add nor split nuclei.
+// The circular muscle follows the gentler contour outside the mucosa.
+function crossBronchiole(x,y,px,r,th,R,h,sd){
+  const wave=sin(7*th+h*30),g=r-R*(0.58+0.07*wave);
+  if(g< -4){gLab='Bronchiole lumen';return}
+  const a=detL(px,8,32);
+  if(a>0)crossBronchioleWall(x,y,px,r,R,th,wave,g,sd);
+  else gLab=g<0?'Bronchiole lumen':'Bronchiole';
+  if(a<1){
+    // Mean transmitted light of the wall, including adventitial pigment.
+    const m=g<0?0:1-a;
+    oE=a*oE+m*0.473;oH=a*oH+m*0.169;oY=a*oY+m*0.086;oK*=a}}
+function crossBronchioleWall(x,y,px,r,R,th,wave,g,sd){
+  const tall=sstep(190,505,R),height=13+8*tall;
+  if(g<height){
+    const mid=height*0.59,n=Math.round(TAU*(0.58*R+mid)/6.7);
+    const t=(th/TAU+0.5)*n,i=floor(t),u=t-i-0.5;
+    const club=h2(i,sd,935)<0.6-0.42*tall;
+    if(g<0&&(!club||g< -2.8*(1-4*u*u))){
+      if(club)gLab='Bronchiole lumen';
+      else{gLab='Cilia';oE+=px<0.6?0.16+0.14*sin(TAU*7*t+sin(g)):0.17}
+      return}
+    gLab=club?'Club cell':'Bronchiolar epithelium';
+    // Mean light of each lining, before the whole wall blends together.
+    const a=det(px,1.5,6),H=a?ringN(th,r,g,mid,n,3.55,2.1,px,1.9,0.3,sd):0;
+    oE+=club?mix(0.369,0.41,a):mix(0.477,0.53,a);
+    oH+=mix(club?0.244:0.263,0.06+H,a);oY+=(1-a)*0.018;return}
+  if(g<height+2){gLab='Basement membrane';oE+=0.72;return}
+  if(r<R*(0.75+0.042*wave)){gLab='Lamina propria';fibro(x,y,px,0.44,151);return}
+  if(r<R*0.85){gLab='Bronchiolar smooth muscle';smusL(th*R*0.8,r-0.021*R*wave,px);return}
+  gLab='Peribronchiolar adventitia';fibro(x,y,px,0.5,125);
+  const k=sstep(0.6,0.75,vnoise(x/45,y/45,93));if(k>0)oK+=k*2.2*(0.35+0.65*sstep(0.35,0.6,vnoise(x/3.2,y/3.2,126)));}
+
 // The smaller transverse profiles use the same fixed jittered grid as lung().
 // Keep or omit each bronchiole and its artery together. Testing the centres
-// once avoids slicing them off against a branch or a fissure at high power.
-function lungProfiles(air,fis,nodes){
+// once avoids slicing them off against the pleura, branches and hilar vessels.
+function lungProfiles(air,fis,nodes,outline,vessels){
   const hidden=new Uint8Array(64*56);
-  function blocked(x,y,r){
+  function blocked(x,y,r,i,j){
+    if(sdf(outline,x,y)>-r-0.08||vessels.some(o=>sdf(o.sh,x,y)<o.ext+r+0.08))return true;
+    // Both discs must fit in the same Voronoi cell. The displaced artery
+    // sometimes reaches its neighbour even when the airway has ample room.
+    voroB(x,y,5.2,0.85,91);
+    if(vI!==i||vJ!==j||vB<r+0.01)return true;
     const X=x*air.sign,d=sdf(air.sh,x,y);
     if(d<r+2.55){
       const f=branchEdge(air,X,y,floor((y-air.baseY)/air.step)*air.cols+floor(X/air.step));
       if(d<r+0.36||f<r+0.25+0.36*brR)return true}
-    return nodes.some(o=>sdf(o.sh,x,y)<r+0.11)||fis.some(c=>curveAt(c,x,y)&&cvS>0&&cvS<c.L&&abs(cvN)<r+0.11)}
+    return nodes.some(o=>sdf(o.sh,x,y)<r+0.11)||fis.some(c=>curveAt(c,x,y)&&abs(cvN)<r+0.11)}
   for(let j=55;j<111;j++)for(let i=-28;i<=27;i++){
     const h=h2(i,j,92);
     if(h>=0.78||i*air.sign<0)continue;
     const seed=hi(i,j,91),x=5.2*(i+0.5+((seed&65535)/65536-0.5)*0.85),y=5.2*(j+0.5+((seed>>>16)/65536-0.5)*0.85);
     const r=0.19+0.43*h,l=1.55*r+0.006;
-    if(blocked(x,y,r)||blocked(x+l*cos(h*70),y+l*sin(h*70),0.55*r))hidden[(j-55)*64+i+32]=1}
+    if(blocked(x,y,r,i,j)||blocked(x+l*cos(h*70),y+l*sin(h*70),0.55*r,i,j))hidden[(j-55)*64+i+32]=1}
   return {fis,hidden}}

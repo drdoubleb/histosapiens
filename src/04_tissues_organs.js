@@ -679,7 +679,7 @@ function thyroid(x,y,px,d,o){
 // A septum belongs to both its air spaces. Use a single tangent and origin whichever
 // space wins the distance test, so the two halves of a capillary meet at its middle.
 // The sides below are those of the roundUnit in lung, before its fine corrugations.
-function septalDetail(x,y,px,e,h){
+function septalDetail(x,y,px,e,h,ductX,ductY){
   const w=det(px,2,6),k=(94&15)*80,sx=sides[k+78],sy=sides[k+79],dx=x-sx,dy=y-sy;
   let next=1e9,j=0;
   for(let p=k+6;p<k+78;p+=3){
@@ -696,7 +696,7 @@ function septalDetail(x,y,px,e,h){
         // A short third edge can steal part of this corner. Leave those vertices bare.
         let fits=true;
         for(let p=k+6;p<k+78;p+=3)if(p!==j&&(sides[p]!==vNx||sides[p+1]!==vNy)&&sides[p+2]-cx*sides[p]-cy*sides[p+1]<26){fits=false;break}
-        if(fits){
+        if(fits&&hyp(ductX+cx-dx,ductY+cy-dy)>253){
           const nx=(vNx+ax)/l,ny=(vNy+ay)/l,u=(dx-cx)*ny-(dy-cy)*nx,v=(dx-cx)*nx+(dy-cy)*ny;
           const m=aa((1-hyp(u/5.6,(v-1)/6.6))*5.6,px);
           if(m>0){
@@ -711,8 +711,8 @@ function septalDetail(x,y,px,e,h){
   const u=t-(i+0.5)*21+5*((seed&255)/255-0.5);
   let r=0;
   if(abs(d)<8&&abs(u)<9){
-    // Test the ends of the whole profile against the edge, not just this pixel.
-    let fits=true;
+    // Leave the whole profile clear of the duct rim and both vertices.
+    let fits=hyp(ductX+u*ny-d*nx,ductY-u*nx-d*ny)>254;
     if(next<28){
       const cx=dx+u*ny-d*nx,cy=dy-u*nx-d*ny;
       for(let p=k+6;p<k+78;p+=3){
@@ -741,40 +741,53 @@ function septalDetail(x,y,px,e,h){
 }
 function lung(x,y,px,d,o){
   const dep=-d*1000;
-  if(dep<35){gLab='Visceral pleura';oE+=0.62;oH+=0.1;return}
-  if(o.fis)for(let k=0;k<o.fis.length;k++){const c=o.fis[k];   // a fissure: the visceral pleura of two lobes, face to face, with a slit between
-    if(curveAt(c,x/1000,y/1000)&&cvS>0&&cvS<c.L){const f=abs(cvN)*1000,w=mx(45,px*0.5);
-      if(f<w+px){if(px<40){if(f<8){gLab='Fissure';return}if(f<43){gLab='Visceral pleura';oE+=0.62;oH+=0.1;return}}
+  const X=x/1000,Y=y/1000;
+  // A narrow fluid film separates the two leaves. Only the visceral
+  // leaf turns into a fissure, so its mouth remains open to the film.
+  if(dep<0){
+    gOrg='Pleura';
+    if(dep>-16){gLab='Pleural cavity';return}
+    pleuralLeaf(sarc(o.sh,X,Y)*1000,-dep-16,px,true,3193);return}
+  if(o.fis)for(let k=0;k<o.fis.length;k++){const c=o.fis[k];
+    if(curveAt(c,X,Y)&&cvS>0&&cvS<c.L){const f=abs(cvN)*1000,w=mx(45,px*0.5);
+      if(f<w+px&&fissureNear(c,X,Y)){
+        if(px<40){
+          if(f<8){gLab='Fissure';return}
+          if(f<43){pleuralLeaf(cvS*1000,f-8,px,false,cvN<0?5255:0);return}}
         else{const m=line(f,w,px);if(m>0.5)gLab='Visceral pleura';oE+=0.6*m;oH+=0.06*m}}}}
+  if(dep<35){pleuralLeaf(sarc(o.sh,X,Y)*1000,dep,px,false,0);return}
   gLab='Alveoli';
   if(px<1500){voro(x,y,5200,0.85,91);const h=h2(vI,vJ,92);
     if(h<0.78&&!o.hidden[(vJ-55)*64+vI+32]){const R=190+430*h,r=vF,th=atan2(vDy,vDx),sd=vI*17+vJ;
-      if(r<R){
-        const Rl=R*(0.58+0.07*sin(7*th+h*30));
-        if(r<Rl){gLab='Bronchiole lumen';return}
-        if(px>30){oE+=0.605;oH+=0.182;oY+=0.085;gLab='Bronchiole';return}
-        // Count nuclei once around the mean nuclear radius. Recounting on
-        // every fold of the lumen split single nuclei into dark slivers.
-        if(r<Rl+20){gLab='Bronchiolar epithelium';oE+=0.55;oH+=0.1;const n=Math.round(TAU*(0.58*R+12.5)/6.4);oH+=mix(0.6,ringN(th,r,r-Rl,12.5,n,3.6,2.1,px,1.9,0.3,sd),det(px,1.5,6));
-          if(r<Rl+2.2&&px<0.7)oE+=0.3*(0.5+0.5*sin(th*Math.round(0.58*R/0.45)));return}
-        if(r<R*0.84){gLab='Bronchiolar smooth muscle';smusL(th*r,r,px);return}
-        gLab='Peribronchiolar adventitia';fibro(x,y,px,0.5,125);
-        const k=sstep(0.6,0.75,vnoise(x/45,y/45,93));if(k>0)oK+=k*2.2*(0.35+0.65*sstep(0.35,0.6,vnoise(x/3.2,y/3.2,126)));
-        return}
+      if(r<R)return crossBronchiole(x,y,px,r,th,R,h,sd);
       const a2=h*70,Ra=R*0.55,ax=vDx-(R+Ra+6)*cos(a2),ay=vDy-(R+Ra+6)*sin(a2),ra=hyp(ax,ay);
-      if(ra<Ra){gOrg='Pulmonary artery';if(ra<Ra*0.62){blood(x,y,px);return}
-        if(ra<Ra*0.62+2){gLab='Endothelium';oE+=0.4;oH+=0.5;return}
-        gLab='Arterial wall';smusL(atan2(ay,ax)*ra,ra,px);return}
+      if(ra<Ra){
+        // Small muscular pulmonary artery. A relatively wide lumen, thin
+        // concentric media and collagenous sleeve next to the bronchiole.
+        gOrg='Pulmonary artery';
+        const media=Ra*0.87,wall=Ra*0.12+2;
+        if(ra>=media){gLab='Tunica adventitia';fibro(x,y,px,0.51,125);return}
+        gLab=ra<media-wall+1.2?'Endothelium':'Tunica media';
+        vesselRing(x,y,px,ax,ay,ra,media,wall,sd);return}
     }}
   let E=0.021,H=0.004,R=0;   // from far off: the mean light of the thin septa over the air they enclose (measured), which is close to glass
   if(px<128){const wl=detL(px,10,128);
     const xa=x+34*(vnoise(x/95,y/95,131)-0.5),ya=y+34*(vnoise(x/95,y/95,132)-0.5);
-    voro(xa,ya,820,0.8,95);const duct=vF<240?1:0;
+    voro(xa,ya,820,0.8,95);const rim=vF-240,ductX=vDx,ductY=vDy;
     if(secDetail)roundUnit(xa,ya,215,0.95,94,9);else voroB(xa,ya,215,0.95,94);
     const b=secDetail?mx(0,vBS):vB;
-    const open=duct&&b<22?0:1,m=line(b,secDetail?2.6+1.45*secDetail*speck(x*0.11,y*0.11):2.7,px)*open;let e=0.7*m,hh=0.02*m,rr=0;
+    // Round the free septal ends where alveoli open into a duct. A
+    // small cuff of smooth muscle is cut across at the mouth.
+    const half=secDetail?2.6+1.45*secDetail*speck(x*0.11,y*0.11):2.7;
+    const m=px<6&&abs(rim)<12?mn(line(b,half,px),aa(sMin(half-b,rim,6),px)):line(b,half,px)*aa(rim,px);
+    let e=0.7*m,hh=0.02*m,rr=0;
     if(m>0.5)gLab='Alveolar septum';
-    if(px<6&&b<17&&open){septalDetail(xa,ya,px,e,hh);return}
+    if(px<16&&abs(rim)<14&&b<14){
+      const tip=aa(5.7-hyp(b,rim),px)*det(px,5,16);
+      if(tip>0){
+        if(tip>0.5)gLab='Smooth muscle at alveolar opening';
+        e=mix(e,0.74,tip);hh=mix(hh,mix(0.11,nucl(b,rim,2,2,1,0,px,1.7,0.3),det(px,1.5,5)),tip)}}
+    if(px<6&&b<17&&rim>0){septalDetail(xa,ya,px,e,hh,ductX,ductY);return}
     if(px<6&&b>=17){
       voro(x,y,170,0.9,128);
       if(vF<9&&h2(vI,vJ,129)<0.13){
@@ -791,17 +804,49 @@ const CME=0.9,CMH=0.03;   // heart muscle from far off: the mean colour of its f
 function cardL(u,v,px){
   let E=CME,H=CMH;
   if(px>3&&px<390)E+=0.091*sstep(3,10,px)*lowGrain(u*0.21,v);
-  if(px<10){const d=det(px,2.5,10);v+=1.35*speck(u*0.056,v*0.092);v+=26*(vnoise(u/260,v/140,131)-0.5)+7*sin(u/90+3*vnoise(u/400,v/60,142));
-    const W=17.5,k=floor(v/W),t=v-k*W,e0=(h2(k,0,132)-0.5)*5,e1=(h2(k+1,0,132)-0.5)*5,dl=t-e0,dr=W+e1-t,de=dl<dr?dl:dr;
-    const gap=line(de,0.7,px)*(0.4+0.6*sstep(0.35,0.6,vnoise(u/40,k,133)));
-    E=mix(E,mix(0.97,0.2,gap),d);
-    if(px<5){const w=det(px,2,5),Ls=64,q=u/Ls+h2(k,2,134),j=floor(q),f=(q-j-0.5)*Ls,mid=(dl-dr)*0.5;
-      let hn=0;if(h2(j,k,135)<0.78){hn=nucl(f,mid,6.2,2.5,1,0,px,1.6,0.6);E=mix(E,0.6,sstep(13,7,abs(f))*sstep(4,2,abs(mid))*w)}
-      H=mix(H,hn,w);
-      if(px<1.4)E*=1+0.35*line(abs(abs(f)-Ls*0.5),0.45,px)*aa(de-1.5,px);        // intercalated discs
-      if(px<0.9)E*=1+0.08*sin(u*TAU/2.2)*det(px,0.35,0.9);
-      if(gap>0.4&&px<3)oR+=rbcM(u,v,px,136,0.25)*gap;
-    }}
+  if(px<10){
+    const d=det(px,2.5,10);
+    v+=1.1*speck(u*0.056,v*0.092)+26*(vnoise(u/260,v/140,131)-0.5)+7*sin(u/90+3*vnoise(u/400,v/60,142));
+    // Locate the actual fibre after displacing the shared borders. The same
+    // capillary must be visible from both sides of the endomysial cleft.
+    const W=17.5;
+    let k=floor(v/W),t=v-k*W,l=(h2(k,0,132)-0.5)*5,r=W+(h2(k+1,0,132)-0.5)*5;
+    if(t<l){k--;t+=W;r=l+W;l=(h2(k,0,132)-0.5)*5}
+    else if(t>r){k++;t-=W;l=r-W;r=W+(h2(k+1,0,132)-0.5)*5}
+    const left=t-l<r-t,b=left?k:k+1,vb=left?t-l:t-r,de=abs(vb);
+    const c=vnoise(u/49,b,133),cap=sstep(0.68,0.905,c);
+    const gap=line(de,0.72+1.94*cap,px)*sstep(0.21,0.46,c);
+    E=mix(E,mix(1.022,0.22,gap),d);
+    if(px<5){
+      const w=det(px,2,5),mid=t-(l+r)*0.5;
+      // Stagger successive cell ends along each fibre. A short lateral step
+      // joins the transverse portions of each intercalated disc.
+      const q=u+64*h2(k,2,134),j=floor(q/64+0.5),f=q-64*j;
+      const end=21*(h2(j,k,139)-0.5)+3.3*(sstep(-0.55,0.55,mid+5*h2(j,k,140)-2.5)-0.5);
+      const a=f<end?j-1:j,z=f+(a===j?-32:32)+14*(h2(a,k,141)-0.5);
+      let n=0;
+      if(abs(z)<13&&h2(a,k,135)<0.78){
+        n=nucl(z,mid,6.2,2.5,1,0,px,1.6,0.6);
+        if(n*w>0.6)gLab='Cardiomyocyte nucleus';
+        E=mix(E,0.59,sstep(13,7,abs(z))*sstep(4,2,abs(mid))*w)
+      }
+      H=mix(H,n,w);
+      if(px<1.7){
+        const disc=line(abs(f-end),0.6,px)*aa(de-0.9,px)*(1-gap)*det(px,0.65,1.7);
+        E+=0.37*disc;H+=0.24*disc;
+        if(disc>0.45)gLab='Intercalated disc';
+        if(px<0.9)E*=1+0.087*sin(u*TAU/2.18+6*h2(k,1,135))*det(px,0.35,0.9)
+      }
+      if(cap>0&&gap>0){
+        const t=u/13+h2(b,1,136),i=floor(t),h=hi(i,b,136);
+        const m=cap*gap*w;
+        if(m>0.52)gLab='Myocardial capillary';
+        if((h&255)<145)oR+=m*1.28*redCut((t-i-0.5)*13+((h>>>16&255)/255-0.5)*3,vb,px,3.95,h,0.56);
+        const p=u/81+h2(b,2,136);
+        H+=m*nucl((p-floor(p)-0.5)*81,vb-(b&1?1.99:-1.99),5.3,0.81,1,0,px,1.8,0.19)
+      }
+    }
+  }
   oE+=E;oH+=H;
 }
 function cardX(x,y,px){
@@ -811,7 +856,7 @@ function cardX(x,y,px){
     roundUnit(x,y,17.5,0.8,137,2.7);
     const gap=line(mx(0,vBS),0.54+0.46*speck(x*0.18,y*0.18),px);
     E=mix(E,mix(0.91+0.15*h2(vI,vJ,135),0.19,gap),d);
-    if(px<5){const w=det(px,2,5);let hn=0;if(h2(vI,vJ,138)<0.3){hn=nucl(vDx,vDy,2.7,2.6,1,0,px,1.6,0.6);E=mix(E,0.65,sstep(5,3,vF)*w)}
+    if(px<5){const w=det(px,2,5);let hn=0;if(h2(vI,vJ,138)<0.3){hn=nucl(vDx,vDy,2.7,2.6,1,0,px,1.6,0.6);if(hn*w>0.6)gLab='Cardiomyocyte nucleus';E=mix(E,0.65,sstep(5,3,vF)*w)}
       H=mix(H,hn,w);E*=1+0.1*(vnoise(x/1.2,y/1.2,139)-0.5)*det(px,0.4,1.2)}}
   oE+=E;oH+=H;
 }
@@ -823,13 +868,30 @@ function myocardium(x,y,px){
   else if(w<0.7)cardL(x*0.64-y*0.77,x*0.77+y*0.64,px);
   else cardX(x,y,px);
 }
+// Free walls only. At the roots of the great vessels the sac tapers out of this
+// plane. A narrow potential space lies between two facing mesothelial sheets.
+function pericardialWall(x,y,px,dep,o){
+  const k=o.grv?sstep(433000,440000,y):sstep(396000,406000,y),vis=dep>=0;
+  let g=dep;
+  if(!vis){
+    if(!k||-dep>k*(350+100*vnoise(x/4200,y/4200,1240)))return false;
+    gOrg='Pericardium';g=-dep-34*k;
+    if(g<0){gLab='Pericardial cavity';oE+=0.014;return}}
+  const s=sarc(o.sh,x/1000,y/1000)*1000;
+  if(g<3&&px<3.5){
+    gLab=vis?'Visceral mesothelium':'Parietal mesothelium';
+    const u=s/23+(vis?0:0.45),i=floor(u),du=(u-i-0.5)*23+5*(h2(i,0,1241)-0.5);
+    oE+=0.42;oH+=nucl(du,g-1.5,4.2,1,1,0,px,1.9,0.2);return}
+  gLab=vis?'Epicardium':g<25?'Parietal pericardium':'Fibrous pericardium';
+  fibroL(s,g,px,g<25?0.5:0.72)
+}
 function heart(x,y,px,d,o){
   const dep=-d*1000;
-  if(dep<25){gLab='Epicardium';oE+=0.55;oH+=0.2;return}
+  if(dep<25)return pericardialWall(x,y,px,dep,o)
   let ft=1400*(0.6+0.8*vnoise(x/9000,y/9000,141));
   if(o.grv&&dep<8000){const G=o.grv,X=x/1000,Y=y/1000;   // o.grv: the grooves between atria and ventricles, where the fat under the epicardium is deep and the coronary vessels run in it. Each: a point of the surface (mm), how deep (um), how wide (mm)
     for(let i=0;i<G.length;i++){const g=G[i],r2=mx(0,(X-g[0])*(X-g[0])+(Y-g[1])*(Y-g[1])-dep*dep*1e-6)/(g[3]*g[3]);if(r2<6)ft+=g[2]*exp(-r2)}}   // (by how far to the side of that point: straight under it the fat is deepest)
-  if(dep<ft){gOrg='Epicardial fat';fatLob(x,y,px);return}
+  if(dep<ft){gOrg='Epicardial fat';fatLob(x,y,px,dep-25);return}
   myocardium(x,y,px);
 }
 // The lining of a ventricle (o.pk). Under the endothelium lies the endocardium proper, a layer of dense collagen and elastic fibres. Between it and the
@@ -2148,7 +2210,7 @@ function valveAxis(pts){
   return mkCurve(p,0.9,0.15)}
 function valveLeaflet(x,y,px,d,o){
   // A flattened endothelium covers both surfaces and turns over the free edge.
-  if(px<3.5&&d>-0.0024){gLab='Endothelium';vsEndothelium(1000*sarc(o.sh,x/1000,y/1000),-1000*d,px);return}
+  if(valveSurface(o,x,y,px,d))return;
   curveAt(o.axis,x/1000,y/1000);
   // From the collagen-rich fibrosa through looser ground substance to the
   // elastic inflow face. On the AV valves a thin ventricular layer also
