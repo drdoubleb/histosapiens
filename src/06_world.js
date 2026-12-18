@@ -600,7 +600,13 @@ function buildCoronal(){
   // The floor of the third ventricle: hypothalamus, with the mammillary bodies in front of the midbrain.
   both(s=>NEW(add('Mammillary body',EL(s*2.3,100.3,1.9,1.9,0,2),0,deepGrey,{k:3})));
   NEW(add('Hypothalamus',SP(mirrorHalf([[0,89.4],[3.2,88.4],[6.6,90.6],[8,96],[5.6,101.6],[0,102.6]]),2),0,deepGrey,{k:3}));
-  add('Brainstem',SP(mirrorHalf([[0,100],[9,104],[13,110],[15.5,118],[15.5,130],[13,138],[9.5,144],[8.8,152],[8.4,160],[8,168],[7.5,176],[6.9,183],[5.6,188.5],[3.2,192],[0,193.2]]),2),0,brainstem,{cor:true});
+  // Principal olive cut along its long axis, with unequal secondary folds.
+  const oliveC=mkShape(crSpline([[3.85,153.7],[4.6,152.8],[3.9,152.1],[4.3,151.4],[5.15,151.8],[5.25,151.1],[4.9,150.5],
+    [5.4,149.2],[6.18,149.7],[6.25,150.7],[7,150.26],[7.45,151.35],[6.49,152.13],[6.4,152.8],[7.46,152.37],
+    [7.88,153.37],[6.86,154.1],[7.65,154.65],[7.73,155.55],[6.69,155.85],[6.9,156.55],[7.55,157],
+    [7.02,157.64],[6.05,157.56],[6.45,158.49],[7.1,159.3],[6.1,159.58],[5.7,160.68],[4.97,160.1],[5.21,159.14],
+    [4.35,158.65],[4.8,157.57],[3.85,157.42],[3.89,156.68],[4.52,156.2],[3.85,155.94]],true,0.16),0.65,0.06);
+  const stemC=add('Brainstem',SP(mirrorHalf([[0,100],[9,104],[13,110],[15.5,118],[15.5,130],[13,138],[9.5,144],[8.8,152],[8.4,160],[8,168],[7.5,176],[6.9,183],[5.6,188.5],[3.2,192],[0,193.2]]),2),0,brainstem,{cor:true,olive:oliveC});
   // Below the foramen magnum the section follows the spinal cord down inside its dural sac, between the lateral masses of the atlas and the axis with
   // their joints, the vertebral artery climbing from one transverse process to the next. Then it comes forward: it leaves the cord and the canal, passes
   // through the body of the axis and the muscle and fascia in front of the spine, and so reaches the back wall of the pharynx, above the larynx.
@@ -629,17 +635,46 @@ function buildCoronal(){
   NEW(add('Pharynx',ST([[-17.8,218.6],[-18.65,214.2],[-18.2,210.1],[-15.2,206.6],[-10,205.2],[-5,204.9],[0,204.85],[5,204.9],[10,205.2],[15.2,206.6],[18.2,210.1],[18.65,214.2],[17.8,218.6]],0.55,1),0,
     (x,y,px)=>{if(abs(x)>14500)muscleX(x,y,px);else muscle(x,y,px,1,0);gLab='Pharyngeal constrictor'}));
   both(s=>{cBone('Hyoid bone',EL(s*21,212.3,1.5,2,0,1.5));band('Thyrohyoid membrane',sgn([[20.6,214.2],[19.4,216.8],[18.3,219.3]],s),0.35,0.78)});
-  both(s=>add('Cerebellum',EL(s*29,126,22,13.5,s*-0.15,2),0,cerebellum,{cx:s*8,cy:127,sg:s}));
+  // Hemispheres alongside the pons. Leave a white peduncular core
+  // continuous with the brainstem and a bed for the dentate ribbon.
+  const cp=crSpline([[12,117],[18,114.8],[27,111.8],[37.2,112.5],[45,114.6],[50,119.5],[50.3,126],[47.4,132],
+    [41,136.5],[33,139.2],[25,141],[19,140],[15.1,136.8],[11,132]],true,0.45);
+  const cb=cerebellarFolds(cp,[
+    [[17,112],[18,116],[17.8,119.6]],
+    [[24,110],[23,115.4],[21.1,118.2],[21,120.6]],
+    [[34,110],[33,114.4],[29.4,118.1],[27.1,120.5]],
+    [[44,112],[41,116],[38.8,118.4],[34.4,120],[31,122.2]],
+    [[52,118],[47,120.4],[41.6,121.7],[38.1,123.6]],
+    [[53,125],[46,125.9],[42.4,126.7],[36,126.4],[32.7,125.2]],
+    [[50,132],[44.8,131.6],[40.3,130.1],[37.5,130.2]],
+    [[40.5,139],[39,134.7],[35.5,132.3],[32.9,129],[31,129]],
+    [[32.4,142],[31.8,137],[29.7,135.2],[27.4,131.5]],
+    [[24.3,143],[24.3,137.3],[21.3,134],[20.5,131.1]],
+    [[15,140],[17.4,136.8],[16.8,133.3]]
+  ],false);
+  // Folded ribbon of the dentate nucleus, open medially towards its hilum.
+  const dent=mkShape(strokeP([[19.6,124.35],[20.4,123.3],[21.4,123.95],[22.3,123.2],[23.6,123.8],[24.7,123.1],
+    [25.8,123.6],[27.2,123.3],[27.9,124.2],[29.1,124.4],[28.95,125.3],[30,126.3],[29.15,127.1],[29,128.35],
+    [27.9,128.2],[26.6,129.1],[25.5,128.15],[24.3,129.3],[23.1,128.5],[21.8,129.2],[20.7,128.3],[19.4,128.65]],
+    0.34,0.13),0.55,0.045);
+  both(s=>NEW(add('Dentate nucleus',s<0?mirS(dent):dent,0,deepGrey,{k:3})));
+  stemC.cb=cb;
+  const cbSh=mkShape(cp,1,0.15);
+  both(s=>add('Cerebellum',s<0?mirS(cbSh):cbSh,0,cerebellum,cb));
   NEW(add('Corpus callosum',ST([[-26,61.5],[-14,58.8],[0,58.2],[14,58.8],[26,61.5]],2.1,3),0,wm('Commissural fibres')));
   NEW(add('Septum pellucidum',ST([[0,60],[0,66.2]],0.4,2),0,(x,y,px)=>{cortexG(x,y,px,100);gLab='Glial sheet'}));
   both(s=>NEW(add('Fornix',EL(s*1.8,67.9,1.5,1.6,0,2),0,wm('White matter'))));
-  both(s=>NEW(add('Caudate nucleus',EL(s*16.6,64.3,2.8,2.2,s*0.3,2),0,deepGrey,{k:1})));
   // Choroid plexus of the lateral ventricle: a tuft that hangs into the ventricle from the choroid fissure, the cleft between the fornix and the thalamus,
   // on a stalk of tela choroidea.
   both(s=>{const tela=ST(sgn([[3.5,67.3],[4.7,66.3],[6.3,65.5]],s),0.09,1.5);
     NEW(add('Choroid plexus',EL(s*6.3,65.4,2.9,0.95,s*-0.3,2),0,choroid,{at:tela}));
     NEW(add('Tela choroidea',tela,0,(x,y,px)=>{gLab='Loose connective tissue';fibro(x,y,px,0.6,583)}))});
-  both(s=>add('Lateral ventricle',SP(sgn([[0.5,60.6],[9,60.9],[17.8,60.6],[15.5,64],[8,66.2],[2.2,67],[0.6,66]],s),2),0.012,ventricle));
+  // The caudate bulges into the lateral angle. Draw the ependyma over its
+  // convexity, then the nucleus just beneath the lining.
+  both(s=>add('Lateral ventricle',mkShape(crSpline(sgn([[0.55,60.6],[6,60.7],[12,60.9],[17.6,61.3],
+    [18,61.7],[15.6,62.1],[14,63.2],[13,64.8],[10.2,65.6],[7.8,66.3],[2.2,67],[0.6,66]],s),true,0.3),2,0.1),0.012,ventricle));
+  both(s=>NEW(add('Caudate nucleus',SP(sgn([[13,63.7],[14.8,62],[18.2,61.6],[20.8,63.3],
+    [20,66.4],[17.5,68.2],[14.9,66.2],[12.6,65.2]],s),2),0,deepGrey,{k:1})));
   // Coronal section through the body of the hippocampus. The temporal horn
   // cups the superior and lateral surfaces. Share the geometry on the two
   // sides, but keep the individual cells in slide coordinates.
@@ -673,7 +708,7 @@ function buildCoronal(){
   both(s=>NEW(add('Lateral ventricle',s<0?mirS(horn):horn,0.012,ventricle,{lum:'Temporal horn'})));
   both(s=>NEW(add('Fimbria',s<0?mirS(fim):fim,0,wm('White matter'))));
   both(s=>NEW(add('Hippocampus',s<0?mirS(bodyHP):bodyHP,0,hippocampus,{ca,dg,horn,cleft})));
-  NEW(add('Third ventricle',ST([[0,69.6],[0,88]],0.8,2),0.012,ventricle,{lum:'Third ventricle'}));
+  NEW(add('Third ventricle',ST([[0,69.6],[0,74],[0,81],[0,88]],radS([0.92,0.62,0.87,0.55]),2),0.012,ventricle,{lum:'Third ventricle'}));
   // The thalamus in parts (u to the side and v downward along the axes of its oval): the internal medullary lamina wraps the mediodorsal nucleus and
   // forks round the anterior nucleus; the reticular nucleus is a shell on the lateral side, outside the external medullary lamina.
   const thalPt=(X,Y,dep)=>{const dx=abs(X)-10.5,dy=Y-76.5,u=dx*0.9928-dy*0.1197,v=dx*0.1197+dy*0.9928,qm=hyp((u+4.6)/3.6,(v-0.6)/4.7),qa=hyp((u+3)/2.2,(v+6.4)/1.7),lat=sstep(-2,0.5,u);
@@ -682,14 +717,19 @@ function buildCoronal(){
     dgL='Internal medullary lamina';dgW=mx(sstep(-0.08,0.06,tm)*sstep(0.5,0.34,tm)*sstep(-7.2,-5.6,u)*sstep(4.9,2.9,v),sstep(-0.08,0.06,ta)*sstep(0.38,0.24,ta));   // the lamina fades out below the mediodorsal nucleus
     if(we>dgW){dgW=we;dgL='External medullary lamina'}
     if(wt>dgW){dgW=wt;dgL='Mammillothalamic tract'}};
-  both(s=>NEW(add('Thalamus',EL(s*10.5,76.5,8.6,10.5,s*-0.12,2),0,deepGrey,{k:0,pt:thalPt})));
+  both(s=>NEW(add('Thalamus',SP(sgn([[0.45,71.4],[1.7,68.2],[6.5,66.1],[12.3,65.2],[16.6,68.4],
+    [19.6,74.2],[17.7,80.3],[14.2,85],[8.9,87.1],[4,85.9],[0.45,81.1]],s),2),0,deepGrey,{k:0,pt:thalPt})));
   both(s=>NEW(add('Internal capsule',ST(sgn([[23.5,63],[22,75],[17.5,89],[11,100.5]],s),[2.1,2,1.9,2.2],2),0,wm('Projection fibres'))));
   // The globus pallidus in its two segments: the medial medullary lamina runs down its length, the lateral one divides it from the putamen.
   const gpPt=(X,Y,dep)=>{const dx=abs(X)-26.8,dy=Y-79.5,u=dx*0.9759+dy*0.2182,v=dy*0.9759-dx*0.2182,m=u+0.55-0.35*v*v/43.6,wl=sstep(0.2,0.6,u)*sstep(0.42,0.3,dep);   // m: mm lateral to the medial lamina
     dgN=m>0?'External segment':'Internal segment';dgL='Medial medullary lamina';dgW=sstep(0.26,0.1,abs(m))*sstep(5.9,5.2,abs(v));
     if(wl>dgW){dgW=wl;dgL='Lateral medullary lamina'}};
-  both(s=>NEW(add('Globus pallidus',EL(s*26.8,79.5,3.1,6.6,s*0.22,2),0,deepGrey,{k:2,pt:gpPt})));
-  both(s=>NEW(add('Putamen',EL(s*32.2,76.8,3.9,9.6,s*0.22,2),0,deepGrey,{k:1})));
+  // Together the pallidum and putamen form a wedge with its apex at
+  // the internal capsule. The putamen cups the outer pallidal segment.
+  both(s=>NEW(add('Globus pallidus',SP(sgn([[23.3,78.6],[26,74.9],[29.1,71.7],[30.1,74.8],
+    [29.6,80.1],[28.4,83.9],[25.9,86.8],[22.1,84.1],[21.7,81.5]],s),2),0,deepGrey,{k:2,pt:gpPt})));
+  both(s=>NEW(add('Putamen',SP(sgn([[26,74.9],[29.2,69.2],[32.4,65.7],[34.6,65.8],[36.2,70.1],
+    [36,76.8],[34.3,82.3],[30.2,86.3],[26,87.4],[24.7,85.2]],s),2),0,deepGrey,{k:1})));
   both(s=>NEW(add('Claustrum',ST(sgn([[37.6,67],[38.6,77],[37.4,87]],s),0.45,2),0,deepGrey,{k:3})));
   const cerebralOutline=crSpline(mirrorHalf([[0,13.3],[34.5,15.2],[54,33.8],[63.8,70],[62.6,100],[49,112.5],[28,109],[13,111.5],[0,113]]),true,1.2);
   // Coronal section at the thalamus. The longitudinal fissure reaches the

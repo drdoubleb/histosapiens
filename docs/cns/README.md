@@ -1,0 +1,54 @@
+# Reading the central nervous system sections
+
+## Why some hippocampal neurons look triangular
+
+The main neurons in **CA1–CA3** are pyramidal cells. A section through the soma and the start of its apical dendrite can show a broad base narrowing to a point. An oblique section or a cut that misses the apex can look oval or nearly round. A single shape is a poor guide to cell identity. Look at the layer, its orientation and the surrounding cells.
+
+Search for **CA1** and **CA3**. In each field, the longer profiles tend to point towards stratum radiatum. Their orientation follows the bend of Ammon’s horn. Follow the pyramidal layer into the hilus of the dentate gyrus, where the orientation is less regular. The slide uses **CA4** for this hilar continuation of the pyramidal layer. The distinction from CA3 varies between atlases, and the slide does not distinguish all hilar cell types. The densely packed **dentate granule cells** are much smaller and rounder.
+
+Each column below shows the earlier slide above and the revised slide below, at the same field width. The third column shows a different population. In the substantia nigra, the brown pigment granules lie in the cytoplasm around the nucleus.
+
+![Comparison of pyramidal profiles in CA1 and CA3 and pigmented neurons of the substantia nigra](cells.webp)
+
+## Cerebellum and ventricular system
+
+In the **coronal** section, follow the white branches of the arbor vitae into the folia. The folded ribbon within the white core of each hemisphere is the **dentate nucleus** of the cerebellum. Its hilum faces medially. The similarly named dentate gyrus lies in the hippocampal formation.
+
+In the **sagittal** section, follow the large branches of the vermis into the finer folds. The third ventricle surrounds the interthalamic adhesion in this specimen. The adhesion varies in size and may be absent in humans.
+
+![Coronal cerebellar hemisphere, sagittal vermis and sagittal third ventricle](folds.webp)
+
+Search for **Purkinje cell**. From the fissure inwards, find the pia, pale molecular layer, single row of Purkinje cells, densely packed granule cells and white core. The narrow end of each pear-shaped soma faces the molecular layer. Only the start of a dendrite is shown where it falls in the section. The two Purkinje fields follow their respective search targets because the fold moved.
+
+In the middle column the large multipolar motor neurons of the ventral horn remain in place. Compare the smaller cells around them. At right, the central canal has a ring of ependymal cells. The teaching section shows a patent canal, which can narrow or close in adults.
+
+![Purkinje cells at the granular layer, cervical motor neurons and central canal lining](layers.webp)
+
+In the **coronal** forebrain look for the caudate along the lateral ventricle and the internal capsule between the thalamus and the lentiform nucleus. In the **sagittal** view, trace the third ventricle through the cerebral aqueduct to the fourth ventricle. At the obex it narrows into the central canal. Lower down, the cord tapers to the conus medullaris and the filum terminale continues between the descending roots.
+
+![Deep cerebral nuclei, the fourth ventricle narrowing at the obex, and the conus](deep.webp)
+
+## Transverse sections
+
+The transverse slide samples **three brainstem levels** and **four spinal cord levels**, with dorsal at the top. The cerebellar hemispheres and vermis are on the coronal and sagittal slides. Select a level name to see its position in the sagittal view. That view projects some nearby paired nuclei onto the midline for orientation. Use the transverse sections to judge their positions relative to one another.
+
+| Level | What to follow |
+| --- | --- |
+| Midbrain at the superior colliculus | Look for the oculomotor nuclei ventral to the aqueduct, the red nuclei, the substantia nigra and the cerebral crura. |
+| Pons at the facial colliculus | The facial nerve fibres loop around the abducens nucleus. The facial motor nucleus lies farther ventrolaterally. |
+| Medulla at the olive | Follow the folds of the inferior olivary nucleus to its medial hilum. Find the paired medial lemnisci dorsal to the pyramids. |
+
+![Transverse midbrain, pons and medulla with dorsal at the top](stem.webp)
+
+Compare the cervical and lumbar enlargements with the narrower thoracic horns and the high proportion of grey matter in the sacral section. In the **cervical cord**, the ventral root joins the dorsal root beyond the sensory ganglion. At the midline the anterior white commissure separates the anterior median fissure from the grey commissure. In the **sagittal** view, search for **Filum terminale** to see it among the roots of the cauda equina.
+
+![Cervical roots and commissures, lumbar grey matter and longitudinal cauda equina](cord.webp)
+
+These are schematic teaching sections. The lobules and short fissures are representative, some tips remain angular, and the meninges, nerve pathways and number of descending roots are simplified. All illustrations on this page are rendered from the procedural slide. The viewer generates the tissue without loading these files.
+
+## Anatomical comparisons
+
+- [Rosenblum et al., figure 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC11060218/figure/F1/) shows Nissl-stained human hippocampal sections and traced cell outlines in the subiculum, prosubiculum and CA1. Compare the shapes and orientations. The stain differs from H&E.
+- [Mertens et al., figure 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC11106460/figure/F1/) shows the human CA1 pyramidal layer and reconstructed dendrites, useful for understanding what a thin section can intersect.
+- [Neuropathology, neurocytology of neurons](https://neuropathology-web.org/chapter1/chapter1aNeurons.html) illustrates neuronal somata, nuclei and processes.
+- [University of British Columbia, brainstem](https://neuroanatomy.ca/regions/brainstem.html) provides sectional views for comparing nuclear and tract positions.

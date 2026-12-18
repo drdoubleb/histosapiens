@@ -21,19 +21,34 @@ function canal(x,y,px,s,n,o,cw){
   const rc=o.cordR(s),ft=1.1*sstep(3,17,s),dt=0.1+0.3*sstep(0,8,s);   // at the foramen magnum the dura lies on the bone, as it does in the skull; the epidural fat begins below
   if(n>0&&s<1.3&&an>rc){csf(x,y,px);return}   // behind, the rim of the foramen magnum lies a little lower than in front
   // The dural sac narrows to a point at S2. Below the cord the filum terminale runs down its middle and on beyond its tip, in the epidural fat.
-  const sac=(cw-ft)*sstep(o.sDura+1,o.sDura-26,s),fil=s>o.sConus+1?0.3*sstep(o.sConus+1,o.sConus+9,s):0;
+  const sac=(cw-ft)*sstep(o.sDura+1,o.sDura-26,s),fil=0.23*sstep(o.sConus-3,o.sConus-0.8,s);
   if(an>sac&&an>=fil){gLab='Epidural fat';fat(x,y,px);return}
   if(an>sac-dt&&an>=fil){gLab='Dura mater';fibro(x,y,px,0.85,451);return}
+  if(an>=fil&&an>sac-dt-0.025){gLab='Arachnoid mater';oE+=0.42;oH+=0.16;return}
   if(an<rc){gOrg='Spinal cord';
     if(an>rc-0.05){gLab='Pia mater';oE+=0.5;oH+=0.2;return}
-    if(an<0.13){if(an<0.05){gLab='Central canal';return}gLab='Ependyma';oE+=0.5;oH+=0.1;cellsN(x,y,px,7,0.85,2.4,1.8,0.3,452);return}
+    // The canal closes just before the end of the conus. Its ependyma
+    // continues around the tip, matching the transverse section.
+    if(an<0.066){
+      const dc=hyp(an,mx(0,s-o.sConus+1.6));
+      if(dc<0.05){gLab='Central canal';return}
+      if(dc<0.066){ependyma(x,y,px);return}}
     // Motor neurons are identified in the ventral horn on the transverse slide.
-    if(an<rc*0.36){cortexG(x,y,px,1200);if(gLab==='Cerebral cortex')gLab='Grey matter';else if(gLab==='Pyramidal neuron')gLab='Neuron';return}
+    if(an<rc*(0.15+0.21*sstep(36,0,s)+0.3*sstep(o.sConus-78,o.sConus-23,s))){cortexG(x,y,px,1200);if(gLab==='Cerebral cortex')gLab='Grey matter';else if(gLab==='Pyramidal neuron')gLab='Neuron';return}
     whiteM(x,y,px);gLab='White matter (funiculus)';return}
   if(an<fil){gLab='Filum terminale';fibro(x,y,px,0.8,454);return}
-  if(s>o.sConus-8){ // the roots of the cauda equina leave the canal one after another: each strand runs to a level of its own and tapers out there
-    const k=n*1000/560+3*vnoise(s/40,7,453),kk=floor(k),f=k-kk,se=mix(o.sConus+22,o.sDura-3,h2(kk,5,455));
-    if(abs(f-0.31)<0.25*sstep(se,se-9,s)){gOrg='Cauda equina';gLab='Nerve root';axons(s*1000,n*1000,px);return}}
+  if(s>o.sConus-28&&an>0.32){
+    // Bundles fan out alongside the conus, then leave the plane at
+    // different levels. Their width and meander vary independently.
+    const side=n>0?1:-1;
+    const u=(an-0.32)/0.74+sstep(0.32,1.9,an)*(0.45*sin(0.79*n+s/10)+0.55*(vnoise(n/2,s/13,457)-0.5));
+    const i=floor(u),j=(i+1)*side,centre=i+0.5+0.19*(h2(j,1,454)-0.5)+0.24*(vnoise(s/17,j,453)-0.5);
+    const start=o.sConus-28+10*h2(j,2,454);
+    const end=mix(o.sConus+28,o.sDura-4,c01(1-(i+h2(j,5,455))/9));
+    const r=(0.17+0.11*h2(j,3,454))*sstep(start,start+8,s)*sstep(end,end-10,s);
+    if(abs(u-centre)<r){gOrg='Cauda equina';gLab='Nerve root';
+      if(r-abs(u-centre)<0.021){gLab='Root sheath';oE+=0.62;oH+=0.14;return}
+      axons(s*1000,(u-centre)*740,px);return}}
   csf(x,y,px);
 }
 function spLerp(T,iv,s,key){ // a per-vertebra quantity read smoothly along the column: interpolated between the centres of neighbouring vertebrae

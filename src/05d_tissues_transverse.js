@@ -82,10 +82,17 @@ function tvEdge(x,y,px,d,dorsal){
 function midbrainK(qx,qy,o){
   const X=qx/1000,Y=qy/1000,u=X-o.cx,v=Y-o.cy,a=abs(u),w=1+0.14*(vnoise(qx/700,qy/700,521)-0.5);
   tvT=0.2+0.55*vnoise(qx/2400,qy/2400,155);tvM=0;tvK=2;tvLg='Reticular formation';tvLw='Tegmental fibres';
-  tvP(tvE(hyp(a-4.8,v-1.2)/(2.9*w),0.08),1,'Red nucleus',0);
-  const rc=hyp(a-9.5,v-16.5)-3*(w-1);
-  tvP(sstep(11.35,10.85,rc)*sstep(0.2,0.9,v)*sstep(2.1,2.9,a),1,'Substantia nigra',3);
-  tvP(sstep(9.55,9.05,rc)*sstep(2.2,2.8,v),0,'Crus cerebri',2);
+  tvP(tvE(hyp((a-4.8)/2.75,(v-1)/2.55)/w,0.08),1,'Red nucleus',4);
+  // More laterally the medial lemniscus swings up around the red
+  // nucleus. The pigmented band follows the dorsal edge of each crus.
+  const ml=segD(a+0.085*v*v,v,8.55,1.95,11.75,-2.1);
+  tvP(tvE(ml/(0.68*w),0.12),0,'Medial lemniscus',2);
+  const rc=v-6.4+0.33*(a-4)+0.026*(a-8)*(a-8)+2*(w-1),base=sstep(1.65,2.7,a);
+  tvP(base*sstep(-2,-1.45,rc),1,'Substantia nigra',3);
+  tvP(base*sstep(-0.24,0.28,rc),0,'Crus cerebri',2);
+  if(a<3.6&&v>-1){
+    const d=abs(a-1.35-0.51*v+0.07*v*v+0.75*(w-1));
+    tvP(sstep(0.23,0.11,d),0,'Oculomotor fascicles',1)}
   tvP(tvE(hyp((a-1.6)/1.15,(v+0.6)/0.6)/w,0.22),0,'Medial longitudinal fasciculus',2);
   const cT=sstep(-7.1,-7.7,v+0.22*a-3*(w-1));
   if(cT>0){tvP(cT,1,'Superior colliculus · cell layer',0);   // the tectum: layers of fibres between layers of cells
@@ -96,7 +103,8 @@ function midbrainK(qx,qy,o){
 }
 function midbrainT(x,y,px,d,o){
   if(tvEdge(x,y,px,d,false))return;
-  const rq=hyp(x/1000-o.cx,y/1000-o.cy+6.5),te=mx(0.016,mn(0.08,0.0015*px));
+  const v=y/1000-o.cy+6.5,a=abs(x/1000-o.cx);
+  const rq=hyp(a+0.26*abs(v),0.72*v),te=mx(0.016,mn(0.04,0.0015*px));
   if(rq<0.62+te){if(rq<0.62){gLab='Cerebral aqueduct';return}ependyma(x,y,px);return}
   tvBody(x,y,px,o,midbrainK);
 }
@@ -109,14 +117,17 @@ function ponsK(qx,qy,o){
   tvT=1-sstep(0,0.07,f)*sstep(k+0.035,k-0.035,f);tvM=0;tvK=1;tvLg='Pontine nuclei';tvLw='Transverse pontine fibres';
   if(a<12.5&&v>-3){voroB(qx,qy,1700,0.8,524);const ac=abs((qx-vDx)/1000-o.cx),vc=(qy-vDy)/1000-o.cy;   // a bundle is kept or left out as a whole
     if(h2(vI,vJ,525)<0.6*sstep(0.8,2.6,ac)*sstep(11.5,9,ac)*sstep(0,2,vc)*sstep(12.5,10.5,vc)){const R=cellInr(vI,vJ,1700,0.8,524)*0.8;tvP(sstep(R+70,R-70,vF),0,'Corticospinal fibres',2)}}
-  const B=-1.9+0.01*a*a+1.8*(vnoise(qx/2600,qy/2600,535)-0.5),cT=sstep(B+0.25,B-0.25,v);
+  const B=-1.35+0.01*a*a+1.1*(vnoise(qx/2600,qy/2600,535)-0.5),cT=sstep(B+0.25,B-0.25,v);
   if(cT>0){tvT=mix(tvT,0.2+0.55*vnoise(qx/2400,qy/2400,157),cT);if(cT>0.5){tvM=0;tvK=2;tvLg='Reticular formation';tvLw='Tegmental fibres'}
     tvP(tvE(hyp((a-4.4)/3,(v+2.55)/0.6)/w,0.2),0,'Medial lemniscus',2);
     tvP(tvE(hyp(a-7,v+4.3)/(1.2*w),0.12),1,'Facial nucleus',1);
     {const r=hyp(a-9.6,v+4.6)/w;tvP(sstep(1.75,1.5,r)*sstep(9.7,10.1,a),0,'Spinal trigeminal tract',2);tvP(sstep(1.12,0.9,r),1,'Spinal trigeminal nucleus',0)}
     tvP(tvE(hyp((a-8)/2.6,(v+7.2)/1.1)/w,0.15),1,'Vestibular nuclei',0);
-    {const r=hyp(a-3.3,v+6.8)/w;tvP(sstep(2.1,1.85,r)*sstep(-6.2,-6.9,v),0,'Genu of the facial nerve',1);tvP(sstep(1.47,1.25,r),1,'Abducens nucleus',1)}
+    {const r=hyp(a-3.3,v+6.8)/w;tvP(sstep(1.47,1.25,r),1,'Abducens nucleus',1)}
     tvP(tvE(hyp((a-0.9)/0.6,(v+7.7)/0.9)/w,0.2),0,'Medial longitudinal fasciculus',2)}
+  if(v<0&&a<13.5){
+    const f=sdf(o.seventh,a,v);
+    tvP(sstep(0.065,-0.065,f),0,v<-5.8?'Genu of the facial nerve':'Facial nerve fascicles',1)}
   tvP(sstep(0.96,1.05,hyp(a/15.8,(v-5)/11))*sstep(10.6,12,a)*sstep(8.6,7.4,v),0,'Middle cerebellar peduncle',1);
 }
 function ponsT(x,y,px,d,o){
@@ -136,49 +147,72 @@ function medullaK(qx,qy,o){
   {const r=hyp(a-4.3,v+4.4);tvP(sstep(1.15,0.9,r/w),1,'Solitary nucleus',0);tvP(sstep(0.5,0.36,r),0,'Solitary tract',2)}
   tvP(tvE(hyp(a-2.8,v+5.3)/(0.85*w),0.15),1,'Dorsal motor nucleus of the vagus',0);
   tvP(tvE(hyp((a-1)/0.9,(v+5.2)/1.1)/w,0.12),1,'Hypoglossal nucleus',1);
-  tvP(tvE(hyp(a/1.05,(v-0.4)/3.9)/w,0.12),0,v<-2.5?'Medial longitudinal fasciculus':'Medial lemniscus',2);
+  // The paired lemnisci ascend just dorsal to the pyramids, separated
+  // by a thin raphe. The longitudinal fasciculi are farther dorsal.
+  tvP(tvE(hyp((a-0.68)/0.63,(v-0.96)/3.19)/w,0.09),0,'Medial lemniscus',2);
+  tvP(tvE(hyp((a-0.69)/0.5,(v+3.12)/0.78)/w,0.16),0,'Medial longitudinal fasciculus',2);
   tvP(tvE(hyp(a-5.2,v+0.9)/(0.55*w),0.2),1,'Nucleus ambiguus',1);
-  {const sg=u<0?1.3:0,dx=a-5.4,dy=v-2.4,ox=(dx*0.82+dy*0.57)/2.6,oy=(dy*0.82-dx*0.57)/1.9,th=atan2(oy,ox),   // the olive: a crumpled ribbon, open towards the midline; its two sides fold differently
-      s1=sin(8*th+0.6+sg),c1=cos(8*th+0.6+sg),f=1+0.16*s1*(1.5-0.5*s1*s1)+0.05*sin(13*th+2.1-sg),df=1.92*c1*(1-s1*s1)+0.65*cos(13*th+2.1-sg),q=hyp(ox,oy)/f;
-    if(q<1.4){tvP(sstep(1.36,1.2,q),0,'Amiculum of the olive',0);tvP(sstep(0.92,0.86,q),0,'Hilum of the olive',0);
-      const hw=0.085*sqrt(1+df*df/(f*f));   // the ribbon keeps its thickness where it runs steeply in and out
-      tvP(sstep(hw+0.03,hw-0.015,abs(q-0.98))*(1-sstep(-0.1,-0.4,ox)*sstep(0.42,0.28,abs(oy))),1,'Inferior olivary nucleus',2)}}
+  // The folded olivary lamina surrounds the hilum on three sides.
+  // Displace the folds slightly between sides, leaving the medial mouth.
+  if(a>1.6&&v>-1.3&&v<6){
+    const d=sdf(o.olive,a+2.6*(w-1),v+0.16*(vnoise(qy/1200,qx/800,538)-0.5));
+    tvP(sstep(0.75,0.42,d),0,d<0?'Hilum of the olive':'Amiculum of the olive',0);
+    tvP(sstep(0.24,0.14,abs(d))*(1-sstep(3.5,3.2,a)*sstep(0.56,0.37,abs(v-2.3))),1,'Inferior olivary nucleus',2)}
   tvP(tvE(hyp((a-2.5)/2.4,(v-6)/2)/w,0.06),0,'Pyramid',2);
 }
 function medullaT(x,y,px,d,o){
   const v=y/1000-o.cy,a=abs(x/1000-o.cx);
-  if(a<0.13*sstep(4.2,5.2,v)&&px<120){gLab='Anterior median fissure';return}
+  if(a<0.13*sstep(4.2,5.2,v)){gLab='Anterior median fissure';return}
   if(tvEdge(x,y,px,d,v<-5&&a<6.5))return;
   tvBody(x,y,px,o,medullaK);
 }
-// Spinal cord: the butterfly of grey matter round the central canal, large motor neurons in the ventral horns, the small-celled substantia
-// gelatinosa capping each dorsal horn; the white matter is named by column and, where its place is constant, by tract. Each level has its own
-// outline and grey matter (mm from the central canal): dorsal horn (axis and radius) and its cap, ventral horn, commissure, start of the fissure.
+// Transverse spinal grey matter. Trace the medial edge up from the posterior
+// commissure, round the dorsal tip, then down to the motor pools and back.
+// The thoracic tracing includes the lateral horn. Coordinates are in mm.
 const CORD={
-  C:{rx:6.5,ry:4.6,dh:[0.9,-0.6,2.3,-3.3,0.5],cap:0.75,vh:[1.3,0.9,2.6,1.5,1.25],cm:[1.3,0.5],fs:1,cun:1},                       // cervical enlargement: wide, with broad ventral horns
-  T:{rx:5,ry:4,dh:[0.55,-0.5,1.35,-2.9,0.32],cap:0.5,vh:[0.75,0.8,1.1,1.7,0.62],cm:[0.9,0.4],fs:1.1,lat:[1.45,-0.05,0.42],cl:[0.62,-0.8,0.36]},   // thoracic: slender horns, a lateral horn, Clarke's column
-  L:{rx:5.9,ry:4.7,dh:[0.9,-0.6,1.9,-3.1,0.75],cap:0.95,vh:[1.3,1,2.4,1.9,1.55],cm:[1.2,0.55],fs:1.2},                         // lumbar enlargement: massive horns
-  S:{rx:3.9,ry:3.4,dh:[0.7,-0.5,1.25,-2,0.75],cap:0.85,vh:[0.9,0.8,1.5,1.4,1.15],cm:[1,0.6],fs:1.1}};                          // sacral: small, more grey than white
+  C:{rx:6.5,ry:4.6,tip:[2.7,-3.75],cap:0.68,cm:0.48,fs:1.12,cun:true,
+    grey:[[0,-0.42],[0.72,-0.72],[1.41,-2.15],[1.84,-3.21],[2.72,-3.79],[2.94,-3.07],[2.28,-2.16],[1.98,-1.24],
+      [2.09,-0.51],[2.88,-0.19],[2.71,0.17],[3.57,0.73],[3.98,1.61],[3.72,2.23],[3.02,2.92],[2.24,2.75],[1.57,2.12],[0.97,2.18],[0.83,1.37],[0.65,0.61],[0,0.45]]},
+  T:{rx:5,ry:4,tip:[1.74,-3.42],cap:0.48,cm:0.37,fs:1.12,
+    grey:[[0,-0.39],[0.31,-0.7],[0.59,-1.17],[0.94,-1.8],[1.16,-2.93],[1.76,-3.44],[1.95,-2.93],[1.48,-1.94],[1.16,-0.83],
+      [1.43,-0.44],[2.02,-0.14],[1.38,0.4],[1.86,1.45],[1.53,2.26],[0.98,2.43],[0.61,1.84],[0.54,0.67],[0,0.36]]},
+  L:{rx:5.9,ry:4.7,tip:[2.42,-3.92],cap:0.82,cm:0.55,fs:1.26,
+    grey:[[0,-0.54],[0.76,-0.91],[1.18,-1.98],[1.42,-3.37],[2.47,-3.91],[3.23,-3.29],[3.18,-2.41],[2.71,-1.37],
+      [2.48,-0.45],[3.38,0.28],[4.1,1.31],[3.96,2.47],[3.21,3.31],[2.35,3.39],[1.63,3.02],[0.78,3.08],[0.57,2.14],[0.49,0.87],[0,0.55]]},
+  S:{rx:3.9,ry:3.4,tip:[1.7,-2.75],cap:0.87,cm:0.61,fs:1.12,
+    grey:[[0,-0.62],[0.43,-1.11],[0.79,-2.41],[1.64,-2.76],[2.4,-2.09],[2.46,-1.25],[2.13,-0.32],[2.86,0.54],
+      [2.95,1.37],[2.38,2.18],[1.52,2.6],[0.66,2.42],[0.45,1.73],[0.38,0.84],[0,0.61]]}};
 function cordK(qx,qy,o){
-  const g=o.g,D=g.dh,V=g.vh,u=qx/1000-o.cx,v=qy/1000-o.cy,a=abs(u),w=0.2*(vnoise(qx/500,qy/500,531)-0.5),s=0.11,hx=D[0]+mx(0,D[1]-v)*(D[2]-D[0])/(D[1]-D[3]);   // hx: the axis of the dorsal horn
+  const g=o.g,u=qx/1000-o.cx,v=qy/1000-o.cy,a=abs(u),w=0.2*(vnoise(qx/500,qy/500,531)-0.5);
+  const hx=mix(0.16*g.rx,g.tip[0],c01(v/g.tip[1])),t=(a-g.tip[0])/g.cap;
   tvT=0;tvM=0;tvK=2;tvLg='Grey matter';
-  tvLw=v<D[1]+0.15&&a<hx?(g.cun&&a>=0.12+0.4*hx?'Cuneate fasciculus':'Gracile fasciculus'):v>g.cm[1]-0.05&&a<0.9&&v<g.fs+0.3?'Anterior white commissure':v>0.4&&a<V[2]-0.4+0.3*v?'Ventral funiculus':
-    v<0.2&&v>D[3]+0.1&&a>hx+0.7*g.rx/6.5&&hyp(a/g.rx,v/g.ry)<0.86?'Lateral corticospinal tract':'Lateral funiculus';   // the dorsal half of the lateral funiculus, within its rim
-  if(hyp(a-D[2]-0.15,v-D[3]+g.cap+0.15)<0.45)tvLw='Dorsolateral tract';
-  tvP(sstep(s,-s,hyp(mx(a-g.cm[0],0),v)-g.cm[1]+w),1,'Grey commissure',0);
-  tvP(sstep(s,-s,segD(a,v,D[0],D[1],D[2],D[3])-D[4]+w),1,'Dorsal horn',0);
-  tvP(sstep(g.cap+s,g.cap-s,hyp(a-D[2],v-D[3]-0.1)-w),1,'Substantia gelatinosa',2);
-  if(g.lat)tvP(sstep(s,-s,hyp(a-g.lat[0],v-g.lat[1])-g.lat[2]+w),1,'Lateral horn',0);     // preganglionic sympathetic neurons
-  tvP(sstep(s,-s,segD(a,v,V[0],V[1],V[2],V[3])-V[4]+w),1,'Ventral horn',1);
-  if(g.cl)tvP(sstep(s,-s,hyp(a-g.cl[0],v-g.cl[1])-g.cl[2]),1,'Dorsal nucleus of Clarke',4);
+  tvLw=v<-g.cm&&a<hx?(g.cun&&a>=0.12+0.4*hx?'Cuneate fasciculus':'Gracile fasciculus'):
+    v>g.cm-0.05&&a<0.94&&v<g.fs+0.15?'Anterior white commissure':
+    v>0.4&&a<0.24*g.rx+0.4*v?'Ventral funiculus':
+    v<0.2&&v>g.tip[1]+0.56&&a>hx+0.13*g.rx&&hyp(a/g.rx,v/g.ry)<0.86?'Lateral corticospinal tract':'Lateral funiculus';
+  if(hyp(a-g.tip[0]-0.16,v-g.tip[1]+0.13)<0.38)tvLw='Dorsolateral tract';
+  // A thin crescent of substantia gelatinosa caps the dorsal horn.
+  tvT=sstep(0.12,-0.12,sdf(o.grey,a,v)+w);
+  if(!tvT)return;
+  if(g===CORD.T&&hyp(a-0.62,v+0.8)<0.31){tvLg='Dorsal nucleus of Clarke';tvM=4}
+  else if(g===CORD.T&&a>1.24&&v<0.49&&v>-0.5)tvLg='Lateral horn';
+  else if(v<g.tip[1]+g.cap*(0.66+0.55*t*t)&&abs(t)<1.18){tvLg='Substantia gelatinosa';tvM=2}
+  else if(v<-g.cm)tvLg='Dorsal horn';
+  else if(v>g.cm){tvLg='Ventral horn';tvM=1}
+  else if(a<0.12*g.rx)tvLg='Grey commissure';
 }
 function cordT(x,y,px,d,o){
   const g=o.g,u=x/1000-o.cx,v=y/1000-o.cy,a=abs(u);
-  if(a<0.12*sstep(g.fs,g.fs+0.7,v)&&px<120){gLab='Anterior median fissure';return}
+  // The ventral fissure carries pia down both sides to its blind end,
+  // leaving the white commissure intact between the cleft and canal.
+  if(v>g.fs-0.14&&a<0.45){
+    const f=hyp(a,mn(v-g.fs,0))-0.09-0.16*sstep(g.ry-0.9,g.ry,v);
+    if(f<0){gLab='Anterior median fissure';return}
+    if(f<0.025){gLab='Pia mater';oE+=0.45;oH+=0.2;return}}
   if(tvEdge(x,y,px,d,false))return;
-  const rc=hyp(u,v),te=mx(0.016,mn(0.05,0.0015*px));
-  if(rc<0.09+te&&px<80){if(rc<0.09){gLab='Central canal';return}ependyma(x,y,px);return}
-  if(a<mx(0.007,0.0005*px)&&v<-g.cm[1]-0.1&&px<50){gLab='Posterior median septum';oE+=0.6;oH+=0.12;return}
+  const rc=hyp(u,v);
+  if(rc<0.066){if(rc<0.05){gLab='Central canal';return}ependyma(x,y,px);return}
+  if(a<mx(0.007,0.0005*px)&&v<-g.cm-0.1&&px<50){gLab='Posterior median septum';oE+=0.6;oH+=0.12;return}
   tvBody(x,y,px,o,cordK);
 }
 // The end of the cord lies in the dural sac among the roots of the cauda equina, which hang past it on their way down; each is cut across here.
@@ -188,11 +222,15 @@ function caudaT(x,y,px,d,o){
   if(dep<0.3+mx(0.02,mn(0.06,0.0012*px))){gLab='Arachnoid mater';oE+=0.42;oH+=0.16;return}
   voro(x,y,1300,0.75,556);const cx=(x-vDx)/1000,cy=(y-vDy)/1000,r=vF/1000,R=mn(cellInr(vI,vJ,1300,0.75,556)-60,330+300*h2(vI,vJ,558))/1000;
   if(h2(vI,vJ,557)<0.9&&R>0.28&&r<R&&-sdf(o.sh,cx,cy)>0.45+R&&hyp((cx-o.cx)/(o.g.rx+0.35+R),(cy-o.cy)/(o.g.ry+0.35+R))>1){   // a root is kept only if it clears both the cord and the arachnoid
-    if(R-r<0.022){gLab='Root sheath';oE+=0.62;oH+=0.14;return}
+    // Roots meet the section obliquely at slightly different angles.
+    const th=TAU*h2(vI,vJ,559),along=(vDx*cos(th)+vDy*sin(th))/1000;
+    const depth=R-sqrt(r*r+(0.08+0.55*h2(vI,vJ,560))*along*along);
+    if(depth<0){gLab='Subarachnoid space';return}
+    if(depth<0.022){gLab='Root sheath';oE+=0.62;oH+=0.14;return}
     whiteK(x,y,px,3);gLab='Nerve root fibres';return}
   gLab='Subarachnoid space';
 }
 function rootT(x,y,px,d,o){ // a spinal nerve root: myelinated fibres running along it, in a thin sheath
-  if(-d<0.045){gLab='Perineurium';fibro(x,y,px,0.7,533);return}
-  gLab='Myelinated nerve fibres';axons(x*o.ca+y*o.sa,y*o.ca-x*o.sa,px);
+  if(-d<0.045){gLab=o.name==='Spinal nerve'?'Perineurium':'Root sheath';fibro(x,y,px,0.7,533);return}
+  gLab='Myelinated nerve fibres';if(px<14&&curveAt(o.cv,x/1000,y/1000))axons(cvS*1000,cvN*1000,px);else axons(x,y,px);
 }

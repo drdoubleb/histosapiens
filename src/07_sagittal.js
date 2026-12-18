@@ -225,30 +225,76 @@ function buildSagittal(){
   seedOff--;   // (one organ that used to stand here, a slit of lateral ventricle, is gone: keep the seeds of the tubes that follow as they were)
   const wmS=n=>(x,y,px)=>{whiteM(x,y,px);gLab=n},gmS=n=>(x,y,px)=>{cortexG(x,y,px,1200);if(gLab==='Cerebral cortex')gLab=n;else if(gLab==='Pyramidal neuron')gLab='Neuron'};
   add('Corpus callosum',ST([[-28,74],[-38,67],[-36,55],[-20,47],[4,44],[24,48],[34,58]],[2.2,3.2,3.5,3,3,3.5,5],2),0,(x,y,px)=>{whiteM(x,y,px);oE+=0.2*(1+0.3*(vnoise(x/60,y/7,582)-0.5)*det(px,2,14));if(gLab==='White matter')gLab='Commissural fibres'});
-  NEW(add('Fornix',ST([[27,59.5],[18,56],[4,53.6],[-8,56],[-12,66],[-10,78],[-4,92],[0,99.5]],[1.5,1.3,1.2,1.2,1.1,1,1,1],2),0,wmS('White matter')));
   // The roof of the third ventricle, under the fornix: tela choroidea with the plexus hanging from it.
   const tela3=ST([[-5,58.8],[6,57],[17,59]],0.1,1.5);
-  NEW(add('Choroid plexus',ST([[-5,59.4],[6,57.6],[17,59.6]],0.7,2),0,choroid,{at:tela3}));
+  NEW(add('Choroid plexus',ST([[-5,59.45],[6,57.65],[17,59.65]],0.7,2),0,choroid,{at:tela3}));
   NEW(add('Tela choroidea',tela3,0,(x,y,px)=>{gLab='Loose connective tissue';fibro(x,y,px,0.6,583)}));
   NEW(add('Septum pellucidum',SP([[-33,62],[-28,53],[-16,49.5],[0,48],[5,52.5],[-8,54.8],[-13,64],[-14,73],[-25,73]],2),0,(x,y,px)=>{cortexG(x,y,px,100);gLab='Glial sheet'}));
   NEW(add('Anterior commissure',EL(-13.6,79,1.3,1.6,0,2),0,wmS('Commissural fibres')));
   NEW(add('Optic chiasm',EL(-17.6,101.6,2.6,1.4,-0.3,2),0,wmS('Optic nerve fibres')));
   NEW(add('Mammillary body',EL(0.5,100.6,2,2,0,2),0,deepGrey,{k:3}));
-  NEW(add('Third ventricle',ST([[-9.5,81],[-12.5,88],[-12.8,95.5],[-11.2,100.2]],[0.7,0.6,0.6,0.5],2),0.012,ventricle,{lum:'Third ventricle'}));
+  // At the midline the interthalamic adhesion bridges the third ventricle.
+  // Recesses point towards the chiasm, the infundibulum and the pineal.
+  const adhesion=gmS('Interthalamic adhesion');
+  add('Thalamus',SP([[0.8,68.7],[2.4,67.6],[4.2,66.8],[6.9,67.1],[8.4,68.6],[8.8,70.7],[7.5,71.7],[5.6,71.9],[3.4,72.6],[1.4,71.8]],2),0,
+    (x,y,px,d,o)=>{if(d>-0.012)return ventricle(x,y,px,d+0.012,o);adhesion(x,y,px)});
+  const aqueduct=ST([[21,81.5],[23,88],[24.5,95],[26,102.5]],0.5,2);
+  const third=mkShape(crSpline([[-9.8,62.7],[-6,59.5],[0,57.8],[6,57.25],[11.5,58.1],[17.1,59.6],[19,61.7],
+    [18,66.5],[18.9,69.9],[22.6,72.3],[21.6,72.6],[18.7,72.4],[18.5,74.1],[20.8,75.8],[20.1,76.7],[18.3,77.6],
+    [18.9,79.45],[20.75,80.15],[21.36,81.1],[21.48,81.53],[21.05,81.89],[20.59,81.66],[19.9,81.08],[16.4,80.6],[11,81.8],[5.2,84.8],
+    [-2.5,86.7],[-8.5,92.2],[-10.4,97.4],[-10.9,99.25],[-11.5,98.85],[-12.2,96.7],[-14.3,96.5],
+    [-16.2,98],[-15.7,96.3],[-12.8,90.4],[-11,83.6],[-9.1,76.4],[-10.3,68.3]],true,0.25),2,0.12);
+  NEW(add('Third ventricle',third,0.012,(x,y,px,d,o)=>{
+    if(y>80300&&sdf(aqueduct,x/1000,y/1000)<mx(0,d))return false;
+    ventricle(x,y,px,d,o)},{lum:'Third ventricle'}));
+  // The descending columns of the fornix turn out of the plane as they
+  // pass behind the anterior commissure on their way to the mammillary bodies.
+  NEW(add('Fornix',ST([[27,59.5],[18,56],[4,53.6],[-8,56],[-12,66],[-10.7,77],[-7.6,85],[-4,92],[0,99.5]],[1.5,1.3,1.2,1.2,1.1,1,1,1,1],2),0,wmS('White matter')));
   NEW(add('Hypothalamus',SP([[-15.5,80],[-4,80],[4.5,84],[5.5,94],[1,101.5],[-8,103],[-14.5,102.5],[-16.8,94],[-16.8,86]],2),0,deepGrey,{k:3}));
   NEW(add('Pineal gland',EL(24.5,76,3,2.2,0.4,2),0,pineal));
   NEW(add('Posterior commissure',EL(20.5,79.4,1,1.1,0,2),0,wmS('Commissural fibres')));
-  add('Thalamus',EL(4,70,13,9,0,2),0,deepGrey,{k:0});
-  NEW(add('Cerebral aqueduct',ST([[21,81.5],[23,88],[24.5,95],[26,102.5]],0.5,2),0.012,ventricle,{lum:'Cerebral aqueduct'}));
-  const tela4=ST([[35,122.5],[31.5,130.5],[26.8,139.2]],0.25,1.5);   // the tela choroidea in the lower roof of the fourth ventricle; the plexus hangs from it into the ventricle
-  NEW(add('Choroid plexus',ST([[31.9,127.2],[29.3,132.5],[27.4,136.4]],1.2,1.5),0,choroid,{at:tela4}));   // hangs into the ventricle from the tela choroidea, in the lower half of its roof
-  NEW(add('Superior medullary velum',ST([[27.5,101.5],[31,108.5],[35,117.5]],0.35,1.5),0,wmS('White matter')));
-  NEW(add('Inferior medullary velum',tela4,0,(x,y,px)=>{gLab='Tela choroidea';fibro(x,y,px,0.6,583)}));
-  add('Fourth ventricle',SP([[26.3,102],[30,109],[35.5,120],[31.5,130],[26.5,138.5],[23,138.5],[24.2,131],[25.6,123],[26,114]],2),0.012,ventricle,{lum:'Fourth ventricle'});
+  // The floor of the fourth ventricle narrows at the obex into the central
+  // canal. Keep both junctions open, with ependyma on the banks only.
+  const fourth=mkShape(crSpline([[25.9,102],[26.5,102.4],[30.5,109],[35.8,120],[31.5,130],[26.5,138.5],
+    [22.7,141.5],[19.3,144.1],[16.9,146.9],[16.25,148.6],[16.12,149.6],[15.88,149.6],[15.95,148.4],
+    [16.5,146.6],[18.3,143.5],[21,140],[22.7,136],[24.2,130],[25.2,123],[25.65,114],[25.6,105],[25.55,103]],true,0.25),0.5,0.11);
+  NEW(add('Cerebral aqueduct',aqueduct,0.012,(x,y,px,d,o)=>{
+    if(y>101000&&sdf(fourth,x/1000,y/1000)<d)return false;
+    ventricle(x,y,px,d,o)},{lum:'Cerebral aqueduct'}));
+  const tela4=ST([[35.85,120],[35.25,123.4],[31.62,130.15],[26.6,138.7]],0.42,1.5);
+  NEW(add('Choroid plexus',ST([[31.9,127.2],[29.3,132.5],[27.4,136.4]],1.2,1.5),0,choroid,{at:tela4}));
+  NEW(add('Superior medullary velum',ST([[26.75,102.3],[30.7,108.9],[34.3,115.5],[35.85,120]],0.49,1.5),0,(x,y,px)=>{
+    if(sdf(fourth,x/1000,y/1000)<0.016)return false;
+    whiteM(x,y,px);gLab='White matter'}));
+  NEW(add('Inferior medullary velum',tela4,0,(x,y,px)=>{
+    if(sdf(fourth,x/1000,y/1000)<0.016)return false;
+    gLab='Tela choroidea';fibro(x,y,px,0.6,583)}));
+  add('Fourth ventricle',fourth,0.016,(x,y,px,d,o)=>{
+    // The canal is narrower than the outline grid. Taper the terminal
+    // half-millimetre analytically to its 50 µm radius at the join.
+    if(y>149500)return false;
+    if(y>148500){
+      d=mx(d,(abs(x-16000)-50-290*sstep(149500,148500,y))/1000);
+      if(d>0.016)return false}
+    ventricle(x,y,px,d,o)},{lum:'Fourth ventricle'});
   add('Brainstem',SP([[8,80.5],[7,88],[6,97],[4.5,100.5],[0.5,104],[-1.5,111],[-1,119],[3,125.5],[8,129.5],[9.5,136],[10,142],[10.3,147],[10.4,151],[10.4,155],[10.4,159],[10.4,163],[21.6,163],[21.6,159],[21.6,155],[21.6,151],[21.7,147],[22,143],[22.5,140],[24,132],[25.5,124],[26,116],[26,108],[26.5,103],[30.5,97],[28.5,92.5],[30,87.5],[26,82.5],[16,80.5]],2),0,brainstem,{sag:true});
   // The vermis, cut in the midline: it lies on the two medullary vela in front, with the fastigium of the fourth ventricle between them, under the
   // tentorium above, and clear of the occipital bone behind and below, where the cisterna magna lies. Its folia fan out from the white core behind the fastigium.
-  add('Cerebellum',SP([[32.6,108.6],[35,113.5],[37.2,118.4],[37.8,120.7],[36.3,123.8],[33.8,129.8],[32,135.5],[31.8,142],[34.5,148.5],[41,152],[50,152],[58.5,148.5],[65.5,141.5],[71.5,133.5],[74.2,124.8],[72,119.6],[62,115.7],[52,114.3],[43,113.4],[37.5,112],[34.2,108.4]],3),0,cerebellum,{cx:41.5,cy:121.6,sg:1});
+  const vermis=crSpline([[32.6,108.6],[35,113.5],[37.2,118.4],[37.8,120.7],[36.3,123.8],[33.8,129.8],[32,135.5],[31.8,142],[34.5,148.5],[41,152],[50,152],[58.5,148.5],[65.5,141.5],[71.5,133.5],[74.2,124.8],[72,119.6],[62,115.7],[52,114.3],[43,113.4],[37.5,112],[34.2,108.4]],true,0.4);
+  add('Cerebellum',mkShape(vermis,1,0.15),0,cerebellum,cerebellarFolds(vermis,[
+    [[38,111],[39.7,114.7],[40.4,118.5]],
+    [[47,112],[46.5,115.9],[44.1,119.6],[43.9,122.6]],
+    [[55,112],[54.8,117.1],[52.2,119.1],[50.5,122.1]],
+    // Primary fissure, separating anterior from posterior lobe.
+    [[64,114],[62.8,118.8],[58.9,122.5],[55.5,124.7],[50.8,125.3],[47.4,126.8]],
+    [[73.6,119],[69,123],[65.8,126],[61.4,127.4],[57.3,129.1]],
+    [[75,129],[70,130.7],[66,132.9],[60.6,133.8],[56.5,133.4]],
+    [[68,142],[64.3,140.1],[58.8,139.1],[53.2,136.9],[50.3,133.7],[48.7,132.4]],
+    [[58,150],[55.2,145.7],[50,143.1],[47.7,139.3]],
+    [[45,154],[45.3,148.1],[42.7,142.6],[42.2,138.4],[42.9,133.8]],
+    [[31,146.4],[35.9,144.8],[37.7,141.7],[37.8,138]],
+    [[30,134.5],[34.5,134.9],[37.7,133.6],[39,130.4]]
+  ],true));
   // The tentorium, between the vermis and the occipital lobe: a sheet of dura cut across, with the straight sinus in it running back to the confluence.
   NEW(add('Tentorium cerebelli',ST([[34,110.7],[46,111.4],[58,112.5],[68,114.6],[76.5,118.6]],[0.35,0.45,0.9,1.3,1.7],1.5),0,(x,y,px,d)=>{
     if(d<-0.42){gOrg='Straight sinus';if(d>-0.45){gLab='Endothelium';oE+=0.5;oH+=0.3;return}blood(x,y,px);return}

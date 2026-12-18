@@ -336,4 +336,13 @@ module.exports=[
       [-61.55,117.89,'central retinal artery'],[-61.55,118.11,'central retinal vein'],[-61.86,118,'retinal branches'],
       [-81.42,111.53,'iris root'],[-81.242,112.253,'ciliary process'],[-80.87,123.68,'lower zonule'],
       [-86.746,112.739,'upper lashes'],[-85.377,124.856,'lower lashes']]))},
+  {name:'cns-details',about:'deep grey, cerebellar folds, ventricular openings, tracts, spinal roots and canal',
+    px:[0.3,1,4,7,12,14,16,32,40,64,128,256],tiles:1,
+    points:[...both(0,[[29.6385,102.3715,'CA1'],[-29.803,98.8055,'CA2'],[25.294,98.824,'CA3'],[25.1535,99.94,'hilar end'],
+      [5.0462,103.012,'pigmented neuron'],[14,63.2,'caudate'],[29.6,80.1,'pallidal edge'],[23.6,123.8,'dentate nucleus'],
+      [35.9325,120,'Purkinje cell'],[-44.23,123.48,'granular layer'],[5.7,155,'olive'],[0.058,170,'ependymal lining']]),
+      ...both(1,[[4,70,'adhesion'],[21,81.5,'aqueduct inlet'],[25.85,102.4,'aqueduct outlet'],[16,149.5,'obex'],
+      [57.885,128.091,'vermis'],[23.8,121,'abducens nucleus'],[43.61,624.9,'conus to filum'],[38.62,690,'cauda equina']]),
+      ...both(2,[[29.8,21.9,'lemniscus'],[69.5,13.58,'genu of VII'],[28.27,52.22,'olive'],[58.55,51,'cervical canal'],
+      [58.5,52.03,'fissure tip'],[61.44,46.94,'dorsal attachment'],[72.3,47.15,'ventral union'],[62.8,65.52,'root sheath']])]},
 ];
