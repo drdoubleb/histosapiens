@@ -119,6 +119,37 @@ function smusX(x,y,px){ // smooth muscle cut across
     H=mix(H,h2(vI,vJ,55)<0.33?nucl(vDx,vDy,1.9,1.9,1,0,px,1.8,0.3):0,w)}
   oE+=E;oH+=H;
 }
+// A longitudinal section of a muscle spindle in vastus lateralis. The
+// capsule narrows towards both poles. The contractile parts of the slender
+// intrafusal fibres continue past the expanded, nucleated equator.
+function muscleSpindle(x,y,px){
+  const X=abs(x)-141000,Y=y-1078000,s=Y*0.984808-X*0.173648,n=X*0.984808+Y*0.173648,
+    a=abs(s),t=a/1720;
+  if(t>=1)return false;
+  const r=(59+49*exp(-s*s/184000))*sqrt(1-t*t),b=r-abs(n);
+  if(b<=0)return false;
+  const w=det(px,2,9);
+  if(b<6){
+    gLab='Spindle capsule';
+    const q=s/72+(n<0?0.1:0.6),k=floor(q);
+    oE+=0.66+0.1*w*sin(2.8*b);oH+=0.08+nucl((q-k-0.5)*72,b-3,7,1.3,1,0,px,1.8,0.28)*w;
+    return}
+  const i=n< -0.23*r?-1:n>0.23*r?1:0,bag=i===0,
+    v=n-i*0.51*r-1.3*sin(s/50+i*2),eq=exp(-s*s/14200),
+    h=(bag?10+8*eq:6+1.5*eq)*sstep(13,41,r),g=h-abs(v);
+  if(g<0){gLab='Periaxial space';oE+=0.075;oH+=0.012;return}
+  gLab='Intrafusal muscle fibre';
+  oE+=0.8-0.38*eq+0.088*(1-eq)*det(px,0.35,0.9)*sin(s*TAU/2.28+i);
+  oH+=0.032;
+  if(a<98){
+    const row=bag?Math.round(v/8):0,q=s/(bag?10:15)+row*0.46+i*0.32,j=Math.round(q);
+    if(abs(row)<=1&&abs(j)<(bag?6:5)){
+      gLab=bag?'Nuclear bag fibre':'Nuclear chain fibre';
+      oH+=nucl((q-j)*(bag?10:15)+2.5*(h2(j,row+i,1426)-0.5),v-row*8-1.65*(h2(j,row+i,1422)-0.5),3.65,3.1,1,0,px,1.9,0.32)*w}}
+  else if(a<1440){
+    const q=s/139+i*0.39,k=floor(q);
+    oH+=nucl((q-k-0.5)*139,v-(h2(k,i,1423)<0.5?1:-1)*(h-2.1),6,1.35,1,0,px,1.8,0.28)*w}
+}
 function muscle(x,y,px,cx,sx){ // skeletal muscle, fibres along (cx,sx)
   gLab='Skeletal muscle';
   // The few peripheral nuclei occupy much less of a fibre than the nuclear
@@ -132,13 +163,33 @@ function muscle(x,y,px,cx,sx){ // skeletal muscle, fibres along (cx,sx)
   if(px<25){const d=det(px,5,25);
     v+=44*(vnoise(u/700,v/260,23)-0.5);
     const W=54,k=floor(v/W),t=v-k*W,e0=(h2(k,0,24)-0.5)*W*0.36,e1=(h2(k+1,0,24)-0.5)*W*0.36;
-    const dl=t-e0,dr=W+e1-t,de=dl<dr?dl:dr;
+    // The shared edge can lie on either side of the nominal grid line. Count
+    // fibres from that edge, including the strip that crosses the grid line.
+    const left=t-e0<W+e1-t,edge=left?k:k+1,n=left?t-e0:t-W-e1,i=n<0?edge-1:edge;
+    let de=abs(n);
+    const limb=gPl===0&&(gY>990000||abs(gX)>170000&&gY>320000);
+    if(limb&&px<8&&de<14&&h2(edge,4,1416)<0.35){
+      // An occasional endomysial capillary follows a fibre for part of its
+      // length. Widen the interval gradually, displacing both myonuclei.
+      const q=u/630+h2(edge,2,1417),j=floor(q),w=det(px,3,8),
+        r=(3.7+0.45*sin(u/29))*sstep(0.43,0.25,abs(q-j-0.5))*w;
+      if(de<r){
+        const z=u/12+h2(edge,1,1418),k=floor(z),c=u/100+h2(edge,3,1419);
+        gLab='Endomysial capillary';oE+=0.08+0.36*line(de-r+0.35,0.45,px);
+        const u0=(z-k-0.5)*12+2.7*(h2(k,edge,1424)-0.5);
+        if(abs(q-j-0.5-u0/630)<0.275&&h2(k,edge,1420)<0.6)
+          oR+=(1.22+0.32*h2(k,edge,1425))*aa((1-hyp(u0/4,n/2.5))*2.5,px)*w;
+        oH+=nucl((c-floor(c)-0.5)*100,n-(h2(floor(c),edge,1421)<0.5?1:-1)*(r-1.1),6,1,1,0,px,1.8,0.3)*sstep(1.9,3.5,r);
+        return}
+      de-=r}
     E=mix(E,0.18,line(de,0.9,px)*d);
-    E*=1+0.07*(h2(k,1,25)-0.5)*d;
-    if(px<6){const w=det(px,2.5,6),Ls=95,side=dl<dr?0:1,kk=dl<dr?k:k+1,q=u/Ls+h2(kk,2,26),j=floor(q);
-      let hn=0;if(h2(j,kk*2+side,27)<0.62){const u0=(q-j-0.5-(h2(j,kk,28)-0.5)*0.5)*Ls;hn=nucl(u0,de-2.6,7.5,1.5,1,0,px,1.8,0.25)}
+    const tint=h2(i,1,25)-0.5;
+    E*=1+0.07*tint*d;
+    if(px<6){const w=det(px,2.5,6),Ls=95,q=u/Ls+h2(edge,n<0?3:2,26),j=floor(q);
+      let hn=0;if(h2(j,edge*2+(n<0?1:0),27)<0.62){const u0=(q-j-0.5-(h2(j,edge,28)-0.5)*0.5)*Ls;hn=nucl(u0,de-2.6,7.5,1.5,1,0,px,1.8,0.25)}
+      if(limb&&px<1.5){if(hn>0.8)gLab='Peripheral myonucleus';else if(de<0.9)gLab='Endomysium'}
       H=mix(H,hn,w)}
-    if(px<0.9)E*=1+0.085*sin(u*TAU/2.3)*det(px,0.35,0.9)*aa(de-2,px);
+    if(px<0.9)E*=1+0.102*sin(u*TAU/2.3*(1+0.045*tint))*det(px,0.35,0.9)*aa(de-2,px);
   }
   oE+=E;oH+=H;
 }
@@ -214,15 +265,83 @@ function blood(x,y,px){
 // detail it stands for (measured): BMM, the matrix with its lacunae and osteocytes, once those can no longer be seen; BMF, the whole, canals
 // included, from far off.
 const BMM=[1.08,0.112],BMF=[1.0087,0.1099,0.0298];
-function boneM(x,y,px){
+// A long oblique cut through osteons in the coronal shafts. Each row gives
+// the lean in mm/mm and the levels where the shaft begins and ends (µm).
+// Integrate the lean and shortening over two rounded ramps. This carries
+// one field through both metaphyses without a seam or a change of scale
+// within a single canal. Cells keep their dimensions in slide coordinates.
+const boneAxes={Humerus:[0.042,397000,548000],Radius:[0.25,660000,756000],Ulna:[0.25,660000,756000],
+  Femur:[-0.13,1000000,1165000],Tibia:[-0.022,1350000,1550000],Fibula:[-0.058,1350000,1550000]};
+// A thin-walled vessel in loose tissue. Only admit red cells that fit inside
+// the lumen. In a long section distribute the flattened nuclei along its walls.
+function canalM(x,y,px,dx,dy,r,R,shear,rate,d){
+  const L=R*0.57,w=det(px,1.5,5);
+  let H=0.073,E=0.175,red=0.057;   // mean of the vessel and its surrounds once the cells are lost
+  if(w){
+    // Convert radial differences to distance across the wall. Near the
+    // ends of a long oval the apparent width would otherwise grow fivefold.
+    const slope=r>0?hyp(dx,dy*rate-shear*dx)/r:1,wall=(r-L)/slope,lining=(R-r)/slope;
+    E=mix(E,0.035+0.20*sstep(-0.6,1,wall)+0.25*sstep(2,0,abs(wall-1))+0.23*sstep(3,0,lining),w);
+    let h=0.055*sstep(-1,2,wall),z=0;
+    if(wall<0){
+      voro(x,y,8,0.58,1130);
+      if(hyp(dx-vDx+shear*vDy,dy-rate*vDy)<L-3.6&&h2(vI,vJ,1131)<0.84){
+        const a=mn(3.42,0.9*cellInr(vI,vJ,8,0.58,1130));
+        z=redFree(vDx,vDy,px,a,hi(vI,vJ,1132))}}
+    if(abs(wall-1.15)<3||lining<4){
+      // Count nuclei by approximate perimeter. The second harmonic
+      // puts more along the long sides and fewer at the ends.
+      const outer=lining<4,len=TAU*(outer?R:L)*sqrt(0.5+0.5*rate*rate)/rate,
+        n=mx(3,floor(len/(outer?54:39))),a=atan2(dy,dx),
+        t=((a+0.5*(1-rate)/(1+rate)*sin(2*a))/TAU+0.5)*n+(outer?0.47:0.13);
+      h+=nucl((t-floor(t)-0.5)*len/n,outer?lining-2.05:wall-1.15,4.7,1.08,1,0,px,1.8,0.18)}
+    H=mix(H,h,w);red=mix(red,z,w)}
+  gLab='Haversian canal';
+  oE+=mix(BMF[0],E,d);oH+=mix(BMF[1],H,d);oR+=mix(BMF[2],red,d);
+}
+function boneM(x,y,px,dep=1e3,ct=2e3,shp){
   if(px>=40){oE+=BMF[0];oH+=BMF[1];oR+=BMF[2];return}
-  voro(x,y,230,0.8,31);const r=vF,d=det(px,8,40),R=20+10*h2(vI,vJ,32);
-  if(r<R){gLab='Haversian canal';oE+=mix(BMF[0],0.12,d);oH+=mix(BMF[1],0.04,d);oR+=mix(BMF[2],px<6?rbcM(x,y,px,33,0.3):0.146,d);return}   // (0.146: its red cells, when they cannot be told apart)
-  const w=px<5?det(px,1.5,5):0;let E=mix(BMM[0],1.12,w),H=mix(BMM[1],0.1,w);
-  if(w>0){E*=1+0.07*sin(r*TAU/7.5)*w;
-    const ring=floor(r/24),rr=(ring+0.5)*24,n=Math.max(5,floor(TAU*rr/30)),th=atan2(vDy,vDx),t=(th/TAU+0.5)*n+h2(ring,vI,34),k=floor(t),f=t-k-0.5;
-    const arc=f*TAU/n*r,rad=r-rr,q=hyp(arc/5.2,rad/2);
-    if(h2(k,ring+vJ*7,35)<0.7){const c=aa((1-q)*2,px)*w;E=mix(E,0.1,c);H=mix(H,nucl(arc,rad,3.4,1.15,1,0,px,2,0.1),c)}}   // an osteocyte in its lacuna (the matrix round the lacuna keeps its stain)
+  let X=x,Y=y,rate=1,shear=0;
+  const axis=gPl===0&&boneAxes[gOrg];
+  if(axis){
+    const a=y-axis[1],b=y-axis[2],q=axis[0]*(x<0?-1:1),
+      k=mn(1,mx(0,0.5+mn(a,-b)/40000)),u=aRamp(a,20000)-aRamp(b,20000);
+    X-=q*u;Y-=0.82*u;rate=1-0.82*k;shear=q*k}
+  voro(X,Y,230,0.8,31);
+  const r=vF,d=det(px,8,40),R=r<30?mn(20+10*h2(vI,vJ,32),cellInr(vI,vJ,230,0.8,31)-3):0;
+  const edge=1000*mn(dep-0.07,ct-dep);
+  if(r<R){
+    // In an intact shell keep whole canals clear of the circumferential
+    // lamellae. Sample the axis, not the pixel, to accept a canal.
+    let keep=true;
+    if(shp&&edge<80+40/rate){
+      const t=vDy/rate,b=-sdf(shp,(x-vDx-shear*t)/1000,(y-t)/1000);
+      keep=mn(b-0.07,ct-b)>0.075}
+    if(keep){canalM(x,y,px,vDx,vDy,r,R,shear,rate,d);return}}
+  const w=det(px,1.5,5);let E=BMM[0],H=BMM[1];
+  if(w){
+    const rings=sin(r*TAU/7.5),layers=edge<83?mix(rings,sin(edge*TAU/7.5),sstep(83,33,edge)):rings;
+    E=mix(E,1.135+0.085*layers,w);
+    H=mix(H,0.095,w);
+    // Each lacuna belongs to its own site, keeping it whole across
+    // osteon boundaries. Turn the whole cell tangent to
+    // the lamella at its centre, including those between complete osteons.
+    voro(x,y,24,0.76,1133);
+    if(vF<7.5&&h2(vI,vJ,1134)<0.81){
+      const dx=vDx,dy=vDy,lim=mn(5.4,cellInr(vI,vJ,24,0.76,1133)-0.15);
+      voro(X-dx+shear*dy,Y-rate*dy,230,0.8,31);
+      let nx=vDx,ny=rate*vDy-shear*nx,room=vF>24+10*h2(vI,vJ,32);
+      if(shp&&edge<72){
+        const cx=(x-dx)/1000,cy=(y-dy)/1000,b=-sdf(shp,cx,cy);
+        if(mn(b-0.07,ct-b)<0.061){
+          sdfD(shp,cx,cy,-b);nx=sgX;ny=sgY;
+          room=b>0.073&&ct-b>0.006}}
+      if(lim>3.1&&room){
+        const len=hyp(nx,ny)||1,u=(dx*ny-dy*nx)/len,v=(dx*nx+dy*ny)/len,
+          c=aa((1-hyp(u/lim,v/1.95))*1.95,px)*w;
+        if(c>0){
+          E=mix(E,0.1,c);H=mix(H,nucl(u,v,lim*0.68,1.13,1,0,px,2,0.1),c);
+          if(px<1.5&&c>0.5&&nM>0.5)gLab='Osteocyte'}}}}
   oE+=mix(BMF[0],E,d);oH+=mix(BMF[1],H,d);oR+=BMF[2]*(1-d);
 }
 // What bone() tells marrow() about the bone round it: the bone's outline if it has one, the cortex's thickness (mm), the distance from the cortex at this pixel (um),
@@ -561,8 +680,30 @@ function osteoclast(x,y,px,a0,shp,ct,dep,red){
   oH+=0.09+m*mix(0.23,hn,w);return true;
 }
 function bone(x,y,px,dep,ct,red,tr,shp){ // tr: how much spongy bone the marrow space holds (1, or less in the shaft of a long bone); shp: the bone's outline, where it has one
-  if(dep<0.07){gLab='Periosteum';fibro(x,y,px,0.75,29);return}
-  if(dep<ct){gLab='Cortical bone';boneM(x,y,px);return}
+  if(dep<0.07){
+    gLab='Periosteum';
+    // A thin, more cellular inner layer on the deep side of the fibres.
+    const f=shp?sstep(0.048,0.061,dep):0,h0=oH;
+    fibro(x,y,px,0.75-0.17*f,29);
+    if(f){
+      let h=0;
+      if(px<5){
+        voro(x,y,14,0.65,1135);
+        if(vF<6&&h2(vI,vJ,1136)<0.75){
+          const cx=(x-vDx)/1000,cy=(y-vDy)/1000,b=-sdf(shp,cx,cy);
+          if(b>0.054&&b<0.067){
+            sdfD(shp,cx,cy,-b);const len=hyp(sgX,sgY)||1;
+            h=nucl(vDx,vDy,4.3,1.45,sgY/len,-sgX/len,px,1.88,0.2)}}}
+      oH=mix(oH,h0,f)+mix(0.063*f,h,det(px,1.5,5))}
+    return}
+  if(dep<ct){
+    // The endosteum lines the marrow cavity as well as the trabeculae.
+    // Give its flat cells the last 2.55 µm of the shell. Leave the roots
+    // of trabeculae continuous with the cortex.
+    if(shp&&px<4&&ct-dep<0.00255&&trabN(x,y)>0.07*(tr===undefined?1:tr)){
+      sdfD(shp,x/1000,y/1000,-dep);tbX=sgX;tbY=sgY;ocNear=0;
+      trabLine(x,y,px,1000*(ct-dep),2.55);return}
+    gLab='Cortical bone';boneM(x,y,px,dep,ct,shp);return}
   // Trabecular bone in marrow: the trabeculae are where the field n is under a threshold. sh is how much of this pixel's stain is bone's.
   // At high power a trabecula has a sharp edge. From lower power a pixel is wider than that edge, and then wider than the trabecula: it holds bone
   // and marrow in some proportion c. That is found by taking the field to change steadily across the pixel, by as much as it does from one side of

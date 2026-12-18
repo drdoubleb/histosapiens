@@ -73,13 +73,13 @@ const EAN=[[20,0.4],[22.3,1.4],[23.2,6],[23,11.5],[22,14.4],[20.2,15.4],[19.3,14
 const ELG=[['Radial collateral ligament',[[18.4,-11.4],[19.4,-7],[20.4,-2.5],[21.6,1.6],[22.3,4.6]],0.95,0.85],
   ['Ulnar collateral ligament',[[-27.6,-11.6],[-25.4,-7.6],[-23.6,-3],[-22.4,1.4],[-21.2,5],[-19.8,7.4]],1.15,1],
   ['Common extensor tendon',[[18.6,-13.6],[20.7,-9],[22.1,-2],[23.4,4],[23.25,10],[22.3,16],[21.4,22]],1.3,0.15],
-  ['Common flexor tendon',[[-30,-12.6],[-31.4,-7.5],[-31.8,0],[-31.2,7],[-30.2,13],[-28.8,18]],1.5,0.15]];   // (each begins inside its bone, and the radial collateral ligament ends inside the annular ligament: those are drawn first; the extensor tendon lies on the radial collateral ligament and then on the annular ligament, its deep edge under theirs, with nothing between)
+  ['Common flexor tendon',[[-28.2,-12.6],[-28.1,-7.5],[-28.3,0],[-28.2,7],[-27.8,13],[-27,18]],1.5,0.15]];   // (each begins inside its bone, and the radial collateral ligament ends inside the annular ligament: those are drawn first; the extensor tendon lies on the radial collateral ligament and then on the annular ligament, its deep edge under theirs, with nothing between)
 // The muscles beside the joint, each an outline (u, v) and the direction of its fibres (degrees towards u, from v): brachioradialis along the
 // lateral supracondylar ridge, arising from it (its outline reaches into the bone) and tapering to a point up the ridge, its lower edge lying
 // over the extensors' upper end, so that the two meet along one slanting line; the extensors lateral to the radial head and the supinator, which the common extensor tendon runs down into; the
 // flexors and pronator teres medial to the ulna, from the medial epicondyle, which the common flexor tendon runs into; the supinator round the
 // neck of the radius, against it laterally and between it and the ulna. Each gives way to the skin, fat and deep fascia over it (eMuscle).
-const EMU=[['Brachioradialis',[[4.6,-100],[5.2,-60],[7.6,-42],[11.6,-32],[15.4,-24],[17.6,-20.5],[22.5,-18],[28.5,-15.5],[30,-40],[27,-66],[18,-86],[9,-97]],4],
+const EMU=[['Brachioradialis',[[4.6,-100],[3.3,-60],[6.5,-42],[11.6,-32],[15.4,-24],[17.6,-20.5],[22.5,-18],[28.5,-15.5],[30,-40],[27,-66],[18,-86],[9,-97]],4],
   ['Extensor muscles',[[20.7,-9],[22.1,-2],[23.4,4],[23.25,10],[22.3,16],[21.4,22],[21.4,30],[22,45],[20,52],[15.2,60],[15,84],[23.5,114],[40,114],[40,30],[36,-2],[28.5,-18],[17,-22.4],[19.4,-12]],6],
   ['Flexor muscles',[[-24.2,-3],[-25.6,-7.2],[-27.4,-9.6],[-30.4,-9.8],[-33.2,-7.4],[-38,10],[-38,40],[-35,80],[-31,114],[-23,114],[-18,84],[-18.2,60],[-18.4,40],[-19,24],[-19.4,12],[-19.8,7.4],[-21.6,5],[-23,1.4]],-3],
   ['Supinator',[[20.6,10.5],[17.6,10.6],[15.4,10.2],[13.8,12.4],[13.4,17],[13.4,26],[14.6,40],[14.8,62],[24,62],[24,20],[22.9,13.5],[22.4,11.6]],-52],
@@ -132,19 +132,27 @@ function eFossa(x,y,px,d,o){const g=-d;   // (mm in from the wall of the fossa)
 let EG=null;
 const EBB=6.5;   // how far the elbow's bones measure distance, mm: past the capsule's outer edge (HJC + the capsule, about 5.6), so that edge follows them and not their grids' boxes
 function buildElbow(s,oHu,oR,oU){
-  const E={},cut=(sh,v0,v1)=>(X,Y)=>{fLoc(EF,s,X,Y);return mx(sdf(sh,X,Y),mx(v0-hV,hV-v1))};   // (a stretch of a shaft, v from v0 to v1)
+  const E={};
   const box=(P,e)=>{const q=ePts(s,P);let a=[1e9,1e9,-1e9,-1e9];for(const p of q){a=[mn(a[0],p[0]),mn(a[1],p[1]),mx(a[2],p[0]),mx(a[3],p[1])]}return {bx0:a[0]-e,by0:a[1]-e,bx1:a[2]+e,by1:a[3]+e}};
-  // the humerus keeps its outline; where it begins it is held within the shaft (its smooth union with the shaft would swell a little there)
-  const hS=cut(oHu.sh,-63,-46),hk=eSp(s,EHU);
-  E.H=boneOf((X,Y)=>{let f=sMin(hS(X,Y),hk.f(X,Y),4);fLoc(EF,s,X,Y);return mx(f,sdf(oHu.sh,X,Y)-8*sstep(-61,-50,hV))},box([[-26,-64],[22,-64],[-26,6],[22,6]],2),0.3,EBB);
-  // the radius gives way to the capitulum; the ulna to the trochlea and to the head of the radius (its radial notch)
-  const rS=cut(oR.sh,32,48),rk=eSp(s,ERA),uS=cut(oU.sh,24,40),uk=eSp(s,EUL);
-  E.R=boneOf((X,Y)=>{let f=sMin(rS(X,Y),rk.f(X,Y),4);fLoc(EF,s,X,Y);f=mx(f,sdf(oR.sh,X,Y)-8*sstep(49,38,hV));return sMax(f,2.0-sdf(E.H,X,Y),HKR)},box([[-2,-2],[20,-2],[-2,50],[20,50]],2),0.3,EBB);
-  E.U=boneOf((X,Y)=>{let f=sMin(uS(X,Y),uk.f(X,Y),4);fLoc(EF,s,X,Y);f=mx(f,sdf(oU.sh,X,Y)-8*sstep(41,30,hV));f=sMax(f,2.0-sdf(E.H,X,Y),HKR);return sMax(f,1.6-sdf(E.R,X,Y),HKR)},box([[-23,-4],[1,-4],[-23,42],[1,42]],2),0.3,EBB);
+  // Cross-fade outlines where each shaft becomes a metaphysis. A smooth union of nearly
+  // coincident outlines produces a false ridge of bone a millimetre high at either seam.
+  const hk=eSp(s,EHU);
+  E.H=boneOf((X,Y)=>{fLoc(EF,s,X,Y);return mx(-63-hV,mix(sdf(oHu.sh,X,Y),hk.f(X,Y),sstep(-59,-41,hV)))},
+    box([[-26,-64],[22,-64],[-26,6],[22,6]],2),0.3,EBB);
+  // The radius gives way to the capitulum and the ulna to the trochlea and radial head.
+  const rk=eSp(s,ERA),uk=eSp(s,EUL);
+  E.R=boneOf((X,Y)=>{fLoc(EF,s,X,Y);const f=mx(hV-51,mix(rk.f(X,Y),sdf(oR.sh,X,Y),sstep(31,38,hV)));
+    return sMax(f,2.0-sdf(E.H,X,Y),HKR)},box([[-2,-2],[20,-2],[-2,50],[20,50]],2),0.3,EBB);
+  E.U=boneOf((X,Y)=>{fLoc(EF,s,X,Y);const f=mx(hV-43,mix(uk.f(X,Y),sdf(oU.sh,X,Y),sstep(20,30,hV)));
+    return sMax(sMax(f,2.0-sdf(E.H,X,Y),HKR),1.6-sdf(E.R,X,Y),HKR)},box([[-23,-4],[1,-4],[-23,42],[1,42]],2),0.3,EBB);
   const ak=eSp(s,EAN);E.A=boneOf((X,Y)=>sMax(ak.f(X,Y),1.5-sdf(E.R,X,Y),HKR),ak,0.15,EBB);
   // the ligaments and the tendon, each with distance along it; the muscles
   E.lg=ELG.map(g=>axisShape(ePts(s,g[1]),t=>mix(g[2],g[3],t),2,0.12));   // (a band wider than the widest of them is half-wide: within it, distance along its outline is known at every point)
   E.mu=EMU.map(m=>{const P=eSp(s,m[1]);return mkShape(thin(traceF(P.f,P.bx0,P.by0,P.bx1,P.by1,0.3,true),0.005),1.5,0.35)});
+  // An oblique cut through the central band of the forearm interosseous membrane.
+  // In body coordinates after the lean, with both ends buried inside the shafts.
+  E.im=SP([[240,672],[237.5,676],[234.8,689.5],[232.5,700],[232,706],[238,732],[240,733],
+    [242.3,720],[244.8,708],[247,700],[243,677]],1.2,false,0.4);
   E.cp=ECP.map(c=>mkShape(crSpline(ePts(s,c[1]),true,0.5),1,0.2));
   E.fo=EFO.map(f=>mkShape(crSpline(ePts(s,f[1]),true,0.4),3,0.15));
   // the joint: what lies round its bones out to the capsule, near the joint only (v from -26 to 20: below that the radial tuberosity brings the
@@ -152,7 +160,7 @@ function buildElbow(s,oHu,oR,oU){
   const L=[E.H,E.U,E.R,E.A],b=box([[-27,-27],[25,-27],[-27,21],[25,21]],0);
   E.jS=mkShape(thin(traceF((X,Y)=>{let f=1e9;for(const q of L)f=mn(f,sdf(q,X,Y));fLoc(EF,s,X,Y);return mx(f-4,mx(-26-hV,hV-20))},b.bx0,b.by0,b.bx1,b.by1,0.25),0.004),HBB,0.25);
   return E}
-function mirE(E){const r={};for(const k of ['H','R','U','A','jS'])r[k]=mirS(E[k]);r.lg=E.lg.map(mirS);r.mu=E.mu.map(mirS);r.cp=E.cp.map(mirS);r.fo=E.fo.map(mirS);return r}
+function mirE(E){const r={};for(const k of ['H','R','U','A','jS','im'])r[k]=mirS(E[k]);r.lg=E.lg.map(mirS);r.mu=E.mu.map(mirS);r.cp=E.cp.map(mirS);r.fo=E.fo.map(mirS);return r}
 // The annular ligament: a ring round the head of the radius, so a coronal cut crosses its collagen: bundles cut across, parted by thin septa,
 // with the small round nuclei of fibroblasts among them.
 function annularT(x,y,px){gLab='Annular ligament';let E=0.84,H=0.05;
@@ -185,4 +193,34 @@ function addElbow(s,oHu,oR,oU){
   // (a muscle's fibres lean as the arm does at its middle: the direction laid out in the frame, sheared by the rate of the lean there)
   EMU.forEach((m,i)=>{const a=m[2]*PI/180,sh=E.mu[i],ym=(sh.by0+sh.by1)/2,dy=-sin(a)*EF.n+cos(a)*EF.c,dx=sin(a)*EF.c+cos(a)*EF.n+(armLean(ym+1)-armLean(ym-1))/2*dy,l=hyp(dx,dy);
     NEW(add(m[0],sh,0,eMuscle,{cx:s*dx/l,sx:dy/l}))});
+  // The main collagen bundles descend medially from the radius, at about 25 degrees
+  // to the shafts. The rest of the thin sheet leaves this plane among the deep muscles.
+  NEW(add('Interosseous membrane of forearm',E.im,0,(x,y,px)=>{
+    gLab='Central band';const u=abs(x);fibroL(0.98*y-0.2*u,0.98*u+0.2*y,px,0.84)},{}));
   return E}
+
+// Only the margins of the anterior and posterior compartments reach this plane.
+// Above brachioradialis, the lateral head of triceps appears below deltoid. A slip
+// of brachialis lies to either side of the lower humerus, its middle in front of it.
+function upperArmProfiles(){
+  const pair=(name,sh,ext,fn,extra)=>{for(const q of [sh,mirS(sh)])NEW(add(name,q,ext,fn,extra))};
+  // The radial nerve passes forwards through the lateral intermuscular septum
+  // with the radial collateral branch of the deep artery of the arm.
+  for(const [u,v,a,b] of [[-0.48,-1.03,0.46,0.39],[0.5,-0.95,0.36,0.52],[-0.98,-0.12,0.33,0.48],
+    [-0.05,-0.02,0.51,0.49],[0.97,-0.09,0.36,0.4],[-0.74,0.86,0.42,0.37],[0.21,1,0.45,0.55],[0.93,0.64,0.26,0.28]])
+    pair('Radial nerve',mkShape(ellP(220.7+u,493+v,a,b,0),0.22,0.04),0,footNerve);
+  pair('Radial nerve',EL(220.7,493,1.58,1.84,0,0.5),0,(x,y,px)=>{gLab='Epineurium';epiF(x,y,px)});
+  pair('Radial collateral artery',EL(222.27,495.72,0.59,0.59,0,0.65,true),0.18,vessel,{art:true,w:180,xs:true});
+  // The same oblique line sets both muscle borders. Follow its collagen from
+  // periosteum to fascia, with room for the two profiles at the crossing.
+  pair('Triceps brachii',SP([[211,424],[238,412],[249,445],[250,508],[244,556],[216,544],[211,489]],1.5,false,0.55),0,
+    (x,y,px)=>{
+      const X=x/1000,Y=y/1000;wallAt(x,y,X,Y);
+      if(-gDb*1000<wSk+wFt+WFW)return false;
+      const u=abs(X)-220.7,v=Y-493,t=0.5*u+0.866*v,n=0.866*u-0.5*v;
+      if(abs(n)<0.29+1.68*sstep(-6,-1.4,t)*sstep(8,2,t)){
+        gOrg='Lateral intermuscular septum';gLab='Dense connective tissue';fibroL(t*1000,n*1000,px,0.8);return}
+      if(n<0){gOrg='Brachialis';muscle(x,y,px,X>0?-0.125:0.125,0.992);return}
+      muscle(x,y,px,0,1)});
+  const medial=SP([[197,472],[194,476],[189,493],[187,537],[186,590],[194,602],[201,559],[200,491]],1.5,false,0.55);
+  for(const s of [1,-1])NEW(add('Brachialis',s>0?medial:mirS(medial),0,eMuscle,{cx:s*0.08,sx:0.997}))}

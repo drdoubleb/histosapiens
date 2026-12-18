@@ -129,7 +129,8 @@ function handOutline(H){
     ph.forEach((o,k)=>{const q=D[1][k],last=k===ph.length-1;Q.push([o.P0[0]+sin(g.a)*o.L*0.5,o.P0[1]+cos(g.a)*o.L*0.5]);R.push(q[2]+st(k+0.5));
       if(!last){Q.push(o.H);R.push(q[3]+st(k+1))}else{Q.push([g.tip[0]-sin(g.a)*q[3],g.tip[1]-cos(g.a)*q[3]]);R.push(q[3]+D[3][1])}});
     parts.push(mkShape(strokeP(hPts(s,Q),rAlong(Q,R),1,true),8,0.5));tips.push(hW(s,g.tip[0]+sin(g.a)*D[3][1],g.tip[1]+cos(g.a)*D[3][1]))});
-  const F=(X,Y)=>{let f=sdf(parts[0],X,Y);for(let i=1;i<parts.length;i++)f=sMin(f,sdf(parts[i],X,Y),6);return mx(f,HYT-4-Y)};
+  // Use narrower fillets between the fingers so the webs end near the bases of the proximal phalanges.
+  const F=(X,Y)=>{let f=sdf(parts[0],X,Y);for(let i=1;i<parts.length;i++)f=sMin(f,sdf(parts[i],X,Y),i<3?6:i<5?3.4:2.25);return mx(f,HYT-4-Y)};
   let x0=1e9,x1=-1e9,y1=0;for(const q of parts){x0=mn(x0,q.bx0);x1=mx(x1,q.bx1);y1=mx(y1,q.by1)}
   const T=thin(traceF(F,x0,HYT-8,x1,y1+2,0.25),0.006),m=T.length/2;
   const near=(x,y)=>{let k=0,q=1e9;for(let j=0;j<m;j++){const d=hyp(T[j*2]-x,T[j*2+1]-y);if(d<q){q=d;k=j}}return k};
@@ -159,7 +160,7 @@ const HCN=['Scaphoid','Lunate','Triquetrum','Trapezium','Trapezoid','Capitate','
 let HG=null;   // the right hand, once built
 function mirH(H){const B={};for(const k in H.B)B[k]=mirS(H.B[k]);
   return {B,s:-1,mc:H.mc.map(m=>Object.assign({},m,{sh:mirS(m.sh)})),dg:H.dg.map(g=>Object.assign({},g,{ph:g.ph.map(o=>Object.assign({},o,{sh:mirS(o.sh)}))})),
-    wS:mirS(H.wS),dj:H.dj.map(mirS),mu:H.mu.map(mirS),td:H.td.map(mirS),out:null}}
+    wS:mirS(H.wS),dj:H.dj.map(mirS),mu:H.mu.map(mirS),td:H.td.map(mirS),da:mirS(H.da),dn:mirS(H.dn),out:null}}
 // Where the bones of a joint list carry articular cartilage, the cartilage needs a coordinate along the surface for its rows and columns of cells:
 // distance along the outline, without a step anywhere it has cartilage. Each bone gets one centre, or one at each end for a long bone, and round
 // each centre a table of distance along the surface in 72 directions (from where a ray from the centre meets the surface). The seam where the
@@ -203,8 +204,13 @@ function addHand(s,oR,oU){
   const wb=bx(W),wS=H.wS||(H.wS=grow(W,4,wb[0],wb[1],wb[2],wb[3]));
   const grp=id=>id<3?'R':id===3?'T':id<7?'P':id<11?'D':'M';
   NEW(add('Wrist',wS,0,hJoint,{L:W,cT:1.8,s,fr:HF,bb:HBB,rc1:3.2,rc0:2.4,a:0,
-    fill:(X,Y)=>{if(sdf(wS,X,Y)>-3.3)return 0;hLoc(s,X,Y);return sstep(1,2.4,hV)*sstep(46,44.6,hV)},   // (how far within the carpus, 0 to 1: the ligaments between its bones begin by degrees, not along the level where the carpus is taken to start)
-    lig:(A,Bo)=>{const p=A.id<Bo.id?[A.id,Bo.id]:[Bo.id,A.id];return p[0]===1&&p[1]===4?'Radial collateral ligament':(p[0]===2||p[0]===3)&&p[1]===6?'Ulnar collateral ligament':''},
+    // Beyond the capsule the carpus is bound by fibrous tissue. The level limits its extent only.
+    fill:(X,Y)=>{if(sdf(wS,X,Y)>-3.3)return false;hLoc(s,X,Y);return hV>1&&hV<46},
+    lig:(A,Bo)=>{const i=mn(A.id,Bo.id),j=mx(A.id,Bo.id);
+      if(i===1&&j===4)return 'Radial collateral ligament';
+      if((i===2||i===3)&&j===6)return 'Ulnar collateral ligament';
+      // Only neighbours in a row of carpals or between the bases of metacarpals II to V.
+      return j===i+1&&(i===4||i===5||i>=7&&i<=9||i>=12)?'Interosseous ligament':''},
     tie:(A,Bo)=>(A.id===1&&Bo.id===3)||(A.id===3&&Bo.id===1),
     nm:(A,Bo)=>{const g=grp(A.id)+grp(Bo.id),h=g.split('').sort().join(''),th=A.id===11||Bo.id===11;
       return h==='RR'||h==='RT'?'Distal radioulnar joint':h==='PR'||h==='PT'?'Radiocarpal joint':h==='DP'?'Midcarpal joint':h==='DD'||h==='PP'?'Intercarpal joint':
@@ -215,6 +221,24 @@ function addHand(s,oR,oU){
     hEnds(L);
     NEW(add(f===0?'Thumb':HPN[0][f],H.dj[f],0,hJoint,{L,cT:1.6,s,fr:HF,bb:HBB,rc1:3.2,rc0:2.4,a:g.a,lig:()=>'Collateral ligament',
       nm:(A,Bo)=>{const k=mx(A.id,Bo.id)-21-f*4;return k===0?'Metacarpophalangeal joint':f===0?'Interphalangeal joint':k===1?'Proximal interphalangeal joint':'Distal interphalangeal joint'}}))});
+  // In this plane the intrinsic tendons approach the sides of the phalangeal bases, superficial to the collateral ligaments.
+  if(s>0)H.mt=HMT.map(([,,r,P])=>{
+    const q=hPts(1,P),sh=mkShape(strokeP(q,t=>r*(0.1+0.9*sstep(0,0.32,t)),0.5,true),0.65,0.12);
+    // Extend the fibre coordinates beyond the rounded ends so that the rows of tenocytes stay straight.
+    const past=(p,b)=>[p[0]+0.2*(p[0]-b[0]),p[1]+0.2*(p[1]-b[1])],n=q.length;
+    q.push(past(q[n-1],q[n-2]));q.unshift(past(q[0],q[1]));
+    return {sh,cv:mkCurve(crSpline(q,false,0.4),r+0.48,0.2)}});
+  HMT.forEach(([name,f],i)=>{const {sh,cv}=HG.mt[i];
+    NEW(add(name,s>0?sh:mirS(sh),0,hTendon,{cv,base:ph[f][0].sh}))});
+  // An oblique cut through a proper palmar digital bundle on the radial side of the middle finger.
+  // Only short lengths lie in plane. The arch and common trunks are palmar to the metacarpals.
+  const a=HRT+H.dg[2].a;
+  if(!H.da){
+    H.da=mkShape(ellP(...hW(1,12.1,112.8),0.44,3.4,-a),0.48,0.06,true);
+    H.dn=mkShape(ellP(...hW(1,13.7,110.75),0.76,4.05,-a),0.5,0.08)}
+  NEW(add('Proper palmar digital artery',H.da,0.15,vessel,{art:true,w:150,xs:true}));
+  const [x,y]=hW(s,13.7,110.75),dx=s*sin(a)*6,dy=cos(a)*6;
+  NEW(add('Proper palmar digital nerve',H.dn,0,nerve,{cv:mkCurve([x-dx,y-dy,x+dx,y+dy],1.2,0.2)}));
   // the muscles of the hand, and the tendon of extensor carpi ulnaris beside the head of the ulna
   if(!H.mu){const out=handOutline(H).sh,MU=HMU.map(m=>{const P=skSp(s,m[1]);return mkShape(thin(traceF(m[3]?(X,Y)=>sMax(P.f(X,Y),5.8+sdf(out,X,Y),1.5):P.f,P.bx0,P.by0,P.bx1,P.by1,0.25,true),0.004),1.5,0.3)});
     H.mu=MU;H.td=[axisShape(hPts(s,HECU),t=>mix(1.6,1.2,sstep(0.6,1,t)),2,0.12)]}   // (distance along the tendon's own line, the same at both sides of it; its band wider than it is half-wide)
@@ -224,11 +248,24 @@ function addHand(s,oR,oU){
 }
 // The muscles of the hand, each an outline (u, v) and the direction of its fibres (degrees towards the thumb); clip: kept as deep as the fat under the skin.
 const HMU=[['Thenar muscles',[[19.8,29.7],[25.3,42.3],[32.6,56.3],[39.2,68.5],[42.1,74.4],[47.2,68.5],[48.3,58],[41.3,44.1],[29.8,32.5],[22.3,26.1]],28,1],
-  ['Adductor pollicis',[[12,42],[15.6,62],[18.4,80],[24.5,79.5],[33,70],[27.4,52],[23.6,42.5],[17,40.5]],70,1],
-  ['Interosseous muscles',[[11.8,42.5],[14.6,57],[17.2,83],[11,85.5],[4.5,84.5],[3,59],[2,43.5],[6.5,41.5]],3,0],
-  ['Interosseous muscles',[[1.8,43],[3,59],[4,82],[-1.6,83],[-10.8,79.5],[-9.6,57],[-8.6,42.5],[-3.4,41.5]],-2,0],
-  ['Interosseous muscles',[[-8.6,42.5],[-9.8,57],[-11.4,76],[-17,76.5],[-24.6,72.5],[-21,57],[-16.4,41.5],[-12.4,40]],-12,0],
+  ['Adductor pollicis',[[12,42],[15.6,56],[20.8,65],[26,70],[31.4,74],[34,74],[31,64],[27.4,52],[23.6,42.5],[17,40.5]],55,1],
+  ['Interosseous muscles',[[18,57],[22,63],[30,74],[31,82],[29.5,89],[27.5,90],[22,84],[18,71]],17,0],
+  ['Interosseous muscles',[[11.8,42.5],[14.6,57],[16,74],[15,83],[13,88],[11,88],[7,81],[3,59],[2,43.5],[6.5,41.5]],3,0],
+  ['Interosseous muscles',[[1.8,43],[3,59],[1,76],[-1,83],[-3,87],[-5,86],[-8,81],[-10.8,71],[-8.6,42.5],[-3.4,41.5]],-2,0],
+  ['Interosseous muscles',[[-8.6,42.5],[-9.8,57],[-12,72],[-16,78],[-19.5,80],[-21,78],[-24.6,72.5],[-21,57],[-16.4,41.5],[-12.4,40]],-12,0],
   ['Hypothenar muscles',[[-16,26.8],[-18.5,44.7],[-23.3,64.2],[-27,81],[-30.7,85.2],[-34.5,78],[-34,62],[-28.6,45.2],[-24.5,31.5],[-20.4,25.8]],-14,1],
   ['Pronator quadratus',[[-17,-47],[-15.5,-30],[-14,-17],[-5,-15.5],[7,-17],[6,-30],[5,-47],[-6,-50]],94,0]];   // (between the shafts, transverse to the forearm)
 const HECU=[[-24.8,-40],[-24.4,-30],[-24.1,-20],[-24.2,-10],[-24,2],[-22.9,16],[-21.7,26],[-20.3,32],[-19.2,35]];
 
+
+// The slips caught in the section, from the muscle belly into the base of the proximal phalanx. The dorsal interossei
+// abduct from the middle digit: radial side of index, both sides of middle, ulnar side of ring. Their dorsal expansions,
+// the long digital extensors and the palmar flexors lie out of this plane.
+const HMT=[
+  ['Abductor pollicis brevis tendon',0,0.55,[[40.5,59],[44.4,64],[47.8,69],[48,72],[49.7,77],[51.5,81],[51.75,83.4],[50,86]]],
+  ['Adductor pollicis tendon',0,0.85,[[24,64],[29.5,69.5],[32.5,73],[35.3,77.8],[37.2,81],[38,83.5],[39.8,85.5]]],
+  ['Dorsal interosseous tendon',1,0.56,[[26,78],[28.4,85],[29.5,91],[30.7,96],[31.1,101],[31.1,105],[31.08,107.8],[29.7,110]]],
+  ['Dorsal interosseous tendon',2,0.9,[[12,76],[12.9,85],[13.1,94],[12.8,100],[12,105],[11.6,107.8],[10,110]]],
+  ['Dorsal interosseous tendon',2,0.88,[[-4,76],[-3.8,87],[-3.8,94],[-3.15,102],[-2,106.5],[0,109]]],
+  ['Dorsal interosseous tendon',3,0.77,[[-17.4,70],[-19.3,78],[-19.7,87],[-20.2,94],[-20.15,99],[-19.8,100.5],[-18,103]]],
+  ['Abductor digiti minimi tendon',4,0.48,[[-30,66],[-32.8,73],[-33.55,80],[-34.15,86],[-34.55,90],[-34.45,92],[-33,94]]]];

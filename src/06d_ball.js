@@ -147,7 +147,7 @@ function ballJoint(x,y,px,d,o){
   if(gh<0||gs<0||(gap<0.4&&th>0&&ts>0)){
     const head=gh<gs,t=head?th:ts,cov=line(abs(gh-gs)*500,gap*500,px);
     if(t>0&&(gh<0||gs<0||cov>0)){
-      artCart((a*BDG*(J.r+(head?0:J.gap))+(head?80:280))*1000,mx(0,head?-gh:-gs)*1000,t*1000,px,true);
+      artCart((a*BDG*(J.r+(head?0:J.gap))+(head?80:280))*1000,mx(0,head?-gh:-gs)*1000,t*1000,px);
       if(cov>0){oE=mix(oE,0.015,cov);oH*=1-cov;if(cov>0.5)gLab='Joint cavity'}
       return}}
   // Continue the cleft where a labrum takes over from the socket and beside the ligament, up to the bare fovea.

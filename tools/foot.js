@@ -1,8 +1,21 @@
-// Anatomy of the coronal ankle and heel. Run node build.js, then node tools/foot.js.
+// Anatomy of the coronal leg, ankle and heel. Run node build.js, then node tools/foot.js.
 // Sample the slide itself, so an overlying structure masking a landmark fails the test too.
 const assert=require('node:assert/strict'),{engine,BUILD}=require('./lib.js'),E=engine(BUILD,0,0);
+const membrane='Interosseous membrane of leg',syndesmosis='Distal tibiofibular syndesmosis';
+const artery='Perforating branch of fibular artery',vein='Fibular vein · perforating branch';
 const sites=[
-  [109,1647,'Distal tibiofibular syndesmosis','Ligament'],
+  [76,1425,'Soleus','Skeletal muscle'],
+  [78.2,1425,'Soleus','Intermuscular fascia'],
+  [81,1425,'Flexor digitorum longus','Skeletal muscle'],
+  [115,1425,membrane,'Dense regular connective tissue'],
+  [132,1425,'Fibularis brevis','Skeletal muscle'],
+  [133.9,1425,'Fibularis longus','Intermuscular fascia'],
+  [135.5,1425,'Fibularis longus','Skeletal muscle'],
+  [77.3,1560,'Flexor digitorum longus tendon','Tendon'],
+  [108.55,1621.2,artery,'Blood'],
+  [108.88,1622.93,vein,'Blood'],
+  [109.63,1621.94,membrane,'Perivascular connective tissue'],
+  [109,1647,syndesmosis,'Ligament'],
   [92,1664.83,'Ankle joint','Joint cavity'],
   [74.2,1672,'Ankle joint','Joint cavity'],
   [109.87,1672,'Ankle joint','Joint cavity'],
@@ -31,6 +44,7 @@ const sites=[
   [69.56,1704.35,'Tibial nerve','Perineurium'],
   [69.7,1704.35,'Tibial nerve','Epineurium'],
   [74.8,1724,'Abductor hallucis','Skeletal muscle (cross-section)'],
+  [117.3,1723,'Abductor digiti minimi of foot','Skeletal muscle (cross-section)'],
   [90,1733.22,'Calcaneus','Cortical bone'],
   [90,1733.29,'Plantar aponeurosis','Enthesis · calcified fibrocartilage'],
   [90,1733.5,'Plantar aponeurosis','Enthesis · fibrocartilage'],
@@ -47,12 +61,18 @@ const sites=[
 // overlying soft tissues, even where the two shafts come closest.
 function shafts(at,where){
   let space=Infinity,cover=Infinity;
-  for(let y=1510;y<=1661;y+=0.5){
+  // Follow the membrane down into the syndesmosis. Only the distal
+  // vascular opening interrupts it, before the synovial recess below.
+  for(let y=1345;y<=1661;y+=0.5){
     let tib=0,fib=Infinity,edge=0,skin=0;
-    for(let x=97;x<141;x+=0.25){
+    for(let x=97;x<154;x+=0.25){
       const q=at(x,y,20);
       if(q.organ==='Tibia')tib=x;
       if(q.organ==='Fibula'){fib=Math.min(x,fib);edge=x}
+      if(tib&&x>tib&&!edge&&y<1658){
+        const o=q.organ;
+        assert.ok(o===membrane||o===syndesmosis||y>=1619&&y<=1624&&(o===artery||o===vein),
+          where+' unexpected '+o+' between the shafts at '+x+', '+y)}
       if(q.organ==='Glass'){skin=x;break}
       assert.notEqual(q.part,'Articular cartilage',where+' between the shafts at '+y)}
     assert.ok(tib&&edge&&skin,where+' shafts at '+y);
@@ -124,6 +144,12 @@ for(const sex of [0,1])for(const side of [1,-1]){
       assert.notEqual(q.organ,'Skeletal muscle',where+' muscle under heel')}
     assert.ok(x===100?origin===0:origin>=15&&origin<=32,where+' plantar origin at '+x);
     assert.ok(sole-base>16&&sole-base<25&&septa>0,where+' heel at '+x)}
+  // The long flexor tendon must have room on both sides where the
+  // plane grazes it before it passes behind the medial malleolus.
+  for(let y=1575;y<1610;y++){
+    const x=78.92-0.059*(y-1540);
+    assert.equal(at(x,y,4).organ,'Flexor digitorum longus tendon',where);
+    for(const d of [-1.5,1.5])assert.equal(at(x+d,y,4).organ,y<1590?'Leg':'Ankle',where+' tendon at '+y)}
   // Surface receptors are placed by a hash of world coordinates. The tour
   // uses the positive-x heel, where the new skin landmarks must hold in both sexes.
   if(side===1)for(const [x,y,label] of [[94.883,1752.536,'Meissner corpuscle'],[92.726,1750.939,'Pacinian corpuscle'],[95.78,1750.543,'Eccrine sweat gland']]){
