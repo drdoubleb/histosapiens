@@ -100,7 +100,8 @@ function listMatches(){
     const name=document.createElement('strong'),region=document.createElement('small'),note=document.createElement('small');
     name.textContent=t;region.className='region';
     region.textContent=section+' · '+kind;
-    note.textContent=s;el.append(name,region,note);results.appendChild(el);
+    note.textContent=t.endsWith(' (projected)')?s+' · Shown from beside the midline. See the transverse section for its position.':s;
+    el.append(name,region,note);results.appendChild(el);
     el.addEventListener('click',()=>visit(i))
   });
   results.scrollTop=0;selectMatch(matches.length?0:-1)
@@ -240,7 +241,7 @@ function candidates(points,tissues,s){
   const groups=new Map(),overview=s>100,close=s<=3;
   const focus=points[0]?.priority===3?tissues[0][0].split(' · ')[0]:'';
   for(let i=0;i<points.length;i++){
-    const [organ,part,clear]=tissues[i],p=points[i];
+    const [organ,part,clear,projected]=tissues[i],p=points[i];
     // Reject a generic lumen before a fallback can rename it after its wall.
     if(!organ||organ==='Glass'||part==='Lumen')continue;
     const root=organ.split(' · ')[0];
@@ -254,12 +255,15 @@ function candidates(points,tissues,s){
       const groove=/sulcus|fissure/i.test(p.foldName);
       if(organ!=='Cerebrum'||(groove?part!=='Subarachnoid space':clear||!/^Layer |^Stripe of Gennari/.test(part)))continue
     }else if((clear||part==='Subarachnoid space')&&(!usePart||!namedSpace.test(part)))continue;
-    let name=p.foldName||(usePart?part:overview?root:organ);
+    // At regional scale the projected nucleus is the landmark. Keep
+    // close-up cell names, with context supplied by the pointer readout.
+    const pin=projected&&!overview&&(!close||part===projected);
+    let name=pin?projected:p.foldName||(usePart?part:overview?root:organ);
     if(name.startsWith('Eye · '))name=name[6].toUpperCase()+name.slice(7);
     if(!name||name==='Glass'||overview&&!usePart&&generic.test(name))continue;
     let group=groups.get(name);
     if(!group){
-      group={name,pts:[],x:0,y:0,best:0,local};groups.set(name,group)}
+      group={name,pts:[],x:0,y:0,best:0,local,projected:pin||projected===name};groups.set(name,group)}
     group.pts.push(p);group.x+=p.x;group.y+=p.y;
     group.best=Math.max(group.best,p.priority)
   }
@@ -297,12 +301,12 @@ function drawAnnotations(points,tissues,s){
     !boxes.some(o=>o.left<r+6&&o.right>l-6&&o.top<b+6&&o.bottom>t-6);
   const limit=small()?3:s<=3?4:6;
   let balance=0;
-  const svg=(tag,attrs)=>{
+  const svg=(tag,attrs,parent=annotations)=>{
     const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
     for(const k in attrs)el.setAttribute(k,attrs[k]);
-    annotations.appendChild(el);return el
+    parent.appendChild(el);return el
   };
-  function place(name,width,{x,y}){
+  function place(name,width,{x,y},projected){
     if(!free(x-5,y-5,x+5,y+5)||pins.some(p=>Math.hypot(p.x-x,p.y-y)<(small()?42:55)))return false;
     // Project outwards. Reserve the entire leader as well as its caption,
     // so another callout cannot cross it or hide its point of origin.
@@ -310,33 +314,37 @@ function drawAnnotations(points,tissues,s){
     const dir=view.fit&&balance&&Math.abs(x-axis)<15?-Math.sign(balance):x<axis?-1:1,up=y<H/2?-1:1;
     for(const side of [dir,-dir])for(const slope of [up,-up,0]){
       // On the whole mount, align captions just outside the glass when there is room.
-      let end=x+side*(small()?38:58);
+      let end=x+side*(small()?(projected?22:38):58);
       if(view.fit&&!small()&&plane!==2){
         const edge=mid+side*((SL.x1-SL.x0)*500/s+12);
         if((edge-end)*side>0&&Math.abs(edge-x)<180&&edge>width+10&&edge<W-width-10)end=edge
       }
       const cy=Math.round(y+slope*(small()?31:42));
-      const left=Math.round(end-(side<0?width:0)),top=cy-13;
-      const box={left:Math.min(x-5,left),right:Math.max(x+5,left+width),top:Math.min(y-5,top),bottom:Math.max(y+5,top+26)};
+      const height=projected?40:26,left=Math.round(end-(side<0?width:0)),top=cy-height/2;
+      const box={left:Math.min(x-5,left),right:Math.max(x+5,left+width),top:Math.min(y-5,top),bottom:Math.max(y+5,top+height)};
       if(!free(box.left,box.top,box.right,box.bottom))continue;
       if(left<W/2+28&&left+width>W/2-28&&Math.abs(cy-H/2)<39)continue;
       const d='M'+x+' '+y+' L'+(end-side*13)+' '+cy+' H'+end;
       svg('path',{d,class:'halo'});svg('path',{d});
       svg('circle',{cx:x,cy:y,r:s<=3?2.6:3.5});
-      svg('rect',{x:left,y:top,width,height:26,rx:7});
-      svg('text',{x:left+10,y:cy+4.5}).textContent=name;
+      svg('rect',{x:left,y:top,width,height,rx:7});
+      const text=svg('text',{x:left+10,y:top+17.5});text.textContent=name;
+      if(projected){
+        svg('tspan',{x:left+10,dy:14,'font-size':11,fill:'#d4cbff'},text).textContent=' Projected';
+        name+=' (projected)'
+      }
       boxes.push(box);pins.push({x,y});names.push(name);balance+=side;return true
     }
     return false
   }
   ctx.save();ctx.font='500 13px '+getComputedStyle(document.body).fontFamily;
-  for(const {name,pts} of candidates(points,tissues,s)){
+  for(const {name,pts,projected} of candidates(points,tissues,s)){
     // One lung is enough to orient a reader looking at the whole mount.
     if(s>500&&/ lung$/.test(name)&&names.some(n=>/ lung$/.test(n)))continue;
     // For paired structures, favour a pin on the less crowded side.
     if(view.fit&&balance)pts.sort((a,b)=>Math.sign(balance)*(Math.sign(a.x-mid)-Math.sign(b.x-mid)));
     const width=Math.ceil(ctx.measureText(name).width)+20;
-    for(const p of pts)if(place(name,width,p))break;
+    for(const p of pts)if(place(name,width,p,projected))break;
     if(names.length===limit)break
   }
   ctx.restore();

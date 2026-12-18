@@ -36,6 +36,13 @@ for(const sex of [0,1])for(const side of [-1,1]){
         p==='Dentate gyrus · granule cell layer'||p==='Dentate gyrus'?'DG':'';
       if(band!==rows.at(-1))rows.push(band)}
     assert.deepEqual(rows.filter(Boolean),['CA','DG','CA','DG','CA'])}
+  // Both kinds of modelled hilar neurons occupy the polymorphic layer.
+  // Their parent region should be recovered as the somata fade at low power.
+  const hilus=side>0?[[26758,99714],[26714,99660]]:[[26744,99752],[26778,99704]];
+  for(const [i,[x,y]] of hilus.entries()){
+    for(const p of [0.25,0.5,1,2,4])assert.equal(at(x,y,p).part,i?'Hilar interneuron':'Hilar mossy cell');
+    assert.equal(at(x,y,16).part,'Dentate gyrus · hilus')
+  }
   // At high power the same four fields contain identifiable cell bodies.
   const cells=side>0?[[29638.5,102372.5],[29783.5,98786],[25291.5,98826.5],[25154.5,99937]]:
     [[29643,102374],[29803,98805.5],[25299.5,98830],[25173.5,99961]];
@@ -75,4 +82,15 @@ for(const side of [-1,1]){
   checkProfiles(side*29638.5,102371.5,'CA1 · pyramidal neuron',side*-.4,-.92);
   checkProfiles(side*25294,98824,'CA3 · pyramidal neuron',side*.38,.92);
 }
-console.log('Hippocampal layers, open sulcus, ventricular floor and pyramidal profiles passed bilaterally.');
+// Check that mossy cells cover more of a field than scattered interneurons,
+// with neuropil remaining visible on each side of the section.
+for(const side of [-1,1]){
+  let large=0,small=0;
+  for(let x=26500;x<26900;x+=4)for(let y=99550;y<99850;y+=4){
+    const name=E.identify(side*x,y,1).part;
+    if(name==='Hilar mossy cell')large++;
+    if(name==='Hilar interneuron')small++;
+  }
+  assert(small>=20&&large>small&&large<1200,'unexpected hilar coverage '+[small,large])
+}
+console.log('Hippocampal layers, sulcus, ventricular floor, pyramidal and hilar profiles passed bilaterally.');
