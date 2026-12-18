@@ -4412,7 +4412,7 @@ ring=sstep(-4,0,u)*sstep(8,2,u);
 if(g0>=tm+tsm+R){
 fA=vil=0;
 if(ring>0.5&&g0<tm+tsm+0.65*tmp){
-gOrg=nm;gLab='Pyloric sphincter';smusX(x,y,px);return}}}
+gOrg=nm;gLab='Pyloric sphincter';smusX(x,y,px);foregutTone(px,true);return}}}
 if(gj>=lim)continue;
 if(J.fill&&g0<J.fill*1000&&sdf(J.pap||J.sh,X,Y)*1000<J.tm+J.tsm+J.tmp+J.tad)fl=J.fill*1000;
 const dl=gj-g0,far=sstep(lim,lim-600,gj);ck=mn(ck,sstep(400,1800,dl));
@@ -4557,7 +4557,8 @@ const ex=1.6*(h2(cc,7,164)-0.5),rn=hyp(dx-ex,dy);
 if(rn<1.3){gE=0.4;gH=0.3+1.4*det(px,2,6)}else if(rn<4.2){gE=0.16;gH=0.07+0.55*line(abs(rn-3.8),0.4,px)}else{gE=0.6;gH=0.28}}
 else{const h0=$N[3];cellsN(x,y,px,10,0.3,1.9,2,0.2,166);gH+=$N[3]-h0;$N[3]=h0}}}}
 if(ge<1){if(gastric||ring)gastricMuscle(x,y,px,gg,tmp,s,g,mid,ring,gastric);
-else if(o.alt&&muc===mucEso)esophagealWall(x,y,px,gg,tmp,o,tm+tsm,s);
+else if(o.alt&&muc===mucEso){esophagealWall(x,y,px,gg,tmp,o,tm+tsm,s);
+if(abs(gg-tmp*0.55)>=9)foregutTone(px,gg<tmp*0.55)}
 else if(wf)wf(x,y,px,gg,tmp,o,tm+tsm,s);else if((gg<mid)!==o.axial)smusL($N[193]?$N[197]:s,g,px);else smusX(x,y,px)}
 if(ge>0){$N[4]=mix($N[4],gE,ge);$N[3]=mix($N[3],gH,ge);if(ge>0.5)gLab=gl2}
 return}
@@ -4565,13 +4566,17 @@ if(o.prostate&&tot-g>=tad*sstep(-0.7,0.3,sdf(o.prostate,x/1000,y/1000))){detruso
 const se=o.sero&&(!o.seroAt||o.seroAt(x/1000,y/1000,muc)>0);
 gLab=se?'Serosa':'Adventitia';if(rg||o.advF)fibro(x,y,px,0.45,165);else fibroL($N[193]?$N[197]:s,g,px,0.45);if(se&&tot-g<2.5)$N[3]+=0.5;
 }
+function foregutTone(px,cross){
+const w=1-det(px,0.85,4.6);
+$N[3]-=w*(cross?0.045:0.007);$N[4]-=w*(cross?0.098:0.055)
+}
 function gastricMuscle(x,y,px,z,t,s,g,mid,ring,gastric){
-if(z>=mid){gLab='Longitudinal smooth muscle';smusL(s,g,px);return}
+if(z>=mid){gLab='Longitudinal smooth muscle';smusL(s,g,px);foregutTone(px,false);return}
 if(gastric&&z<t*0.32){
 const w=(1-sstep(0,0.85,gastricZone(s)))*sstep(0,7200,cardiaDepth(x,y));
 if(z<t*w*(0.22+0.15*(vnoise(s/960,g/250,1553)-0.5))){
-gLab='Oblique smooth muscle';smusL(0.866*s+0.5*g,0.866*g-0.5*s,px);return}}
-gLab=ring>0.5?'Pyloric sphincter':'Circular smooth muscle';smusX(x,y,px)
+gLab='Oblique smooth muscle';smusL(0.866*s+0.5*g,0.866*g-0.5*s,px);foregutTone(px,false);return}}
+gLab=ring>0.5?'Pyloric sphincter':'Circular smooth muscle';smusX(x,y,px);foregutTone(px,true)
 }
 function ureterMuscle(x,y,px,g,w,o,tm,s){
 if(y<883000){

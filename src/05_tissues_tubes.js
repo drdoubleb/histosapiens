@@ -693,7 +693,7 @@ function tube(x,y,px,d,o){
           // In the thickened ring the inner 65% of the muscle is
           // circular throughout, clear of the myenteric plexus.
           if(ring>0.5&&g0<tm+tsm+0.65*tmp){
-            gOrg=nm;gLab='Pyloric sphincter';smusX(x,y,px);return}}}
+            gOrg=nm;gLab='Pyloric sphincter';smusX(x,y,px);foregutTone(px,true);return}}}
       if(gj>=lim)continue;                                   // too far from the other tube for its distance to be known
       if(J.fill&&g0<J.fill*1000&&sdf(J.pap||J.sh,X,Y)*1000<J.tm+J.tsm+J.tmp+J.tad)fl=J.fill*1000;   // (J.fill: how far that thick tube gives way to this thin one inside its wall (its J.own, J.ext): so far, this one's outer coat runs on to meet it)
       const dl=gj-g0,far=sstep(lim,lim-600,gj);ck=mn(ck,sstep(400,1800,dl));
@@ -868,7 +868,8 @@ function tube(x,y,px,d,o){
             if(rn<1.3){gE=0.4;gH=0.3+1.4*det(px,2,6)}else if(rn<4.2){gE=0.16;gH=0.07+0.55*line(abs(rn-3.8),0.4,px)}else{gE=0.6;gH=0.28}}
           else{const h0=oH;cellsN(x,y,px,10,0.3,1.9,2,0.2,166);gH+=oH-h0;oH=h0}}}}
     if(ge<1){if(gastric||ring)gastricMuscle(x,y,px,gg,tmp,s,g,mid,ring,gastric);
-      else if(o.alt&&muc===mucEso)esophagealWall(x,y,px,gg,tmp,o,tm+tsm,s);
+      else if(o.alt&&muc===mucEso){esophagealWall(x,y,px,gg,tmp,o,tm+tsm,s);
+        if(abs(gg-tmp*0.55)>=9)foregutTone(px,gg<tmp*0.55)}
       else if(wf)wf(x,y,px,gg,tmp,o,tm+tsm,s);else if((gg<mid)!==o.axial)smusL(obOn?obT0:s,g,px);else smusX(x,y,px)}
     if(ge>0){oE=mix(oE,gE,ge);oH=mix(oH,gH,ge);if(ge>0.5)gLab=gl2}
     return}
@@ -880,16 +881,23 @@ function tube(x,y,px,d,o){
   const se=o.sero&&(!o.seroAt||o.seroAt(x/1000,y/1000,muc)>0);
   gLab=se?'Serosa':'Adventitia';if(rg||o.advF)fibro(x,y,px,0.45,165);else fibroL(obOn?obT0:s,g,px,0.45);if(se&&tot-g<2.5)oH+=0.5;
 }
+// Match the light through the resolved muscle as nuclei and cell
+// borders fade. The circular coat is cut across. In the body at
+// 0.5 µm its mean is RGB 233/137/181, against 235/130/175 lengthwise.
+function foregutTone(px,cross){
+  const w=1-det(px,0.85,4.6);
+  oH-=w*(cross?0.045:0.007);oE-=w*(cross?0.098:0.055)
+}
 // Inner oblique bundles are best developed in the proximal stomach and
 // thin out towards the pyloric part. The plexus remains between the
 // circular and longitudinal coats throughout, including at the pylorus.
 function gastricMuscle(x,y,px,z,t,s,g,mid,ring,gastric){
-  if(z>=mid){gLab='Longitudinal smooth muscle';smusL(s,g,px);return}
+  if(z>=mid){gLab='Longitudinal smooth muscle';smusL(s,g,px);foregutTone(px,false);return}
   if(gastric&&z<t*0.32){
     const w=(1-sstep(0,0.85,gastricZone(s)))*sstep(0,7200,cardiaDepth(x,y));
     if(z<t*w*(0.22+0.15*(vnoise(s/960,g/250,1553)-0.5))){
-      gLab='Oblique smooth muscle';smusL(0.866*s+0.5*g,0.866*g-0.5*s,px);return}}
-  gLab=ring>0.5?'Pyloric sphincter':'Circular smooth muscle';smusX(x,y,px)
+      gLab='Oblique smooth muscle';smusL(0.866*s+0.5*g,0.866*g-0.5*s,px);foregutTone(px,false);return}}
+  gLab=ring>0.5?'Pyloric sphincter':'Circular smooth muscle';smusX(x,y,px);foregutTone(px,true)
 }
 // The ureter is cut lengthwise. Longitudinal bundles lie inside the circular coat, and in the
 // lower third outside it too. As the ureter passes through the detrusor the circular coat

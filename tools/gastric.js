@@ -1,6 +1,6 @@
 // Sample the visible mucosa from the surface to the muscularis mucosae.
 // These are checks on the proportions in the drawing, not diagnostic cutoffs.
-const assert=require('node:assert/strict'),{engine,BUILD,stops}=require('./lib');
+const assert=require('node:assert/strict'),{engine,BUILD,stops,rng}=require('./lib');
 const E=engine(BUILD,0,0),tour=new Map(stops().map(s=>[s.t,s]));
 // A new worker can receive a low-power tile before it has ever needed
 // the fine-grain stain tables. Warming it up must not change that tile.
@@ -115,4 +115,18 @@ for(const sex of [0,1]){
   E.setPlane(1);zLine(true);
   coats([[-64000,648200,'Oblique'],[-64000,649150,'Circular'],[-64000,650100,'Longitudinal']]);
   field('cardia',-21.2,579,1,0);field('cardia',-27.65,578,-1,0);field('body',-64,645,0,1)}
+// The circular coat should keep its mean light as its nuclei fade.
+for(const [plane,x,y] of [[0,45,565],[0,25,550],[0,30.15,675.5],[1,-49,586]]){
+  E.setPlane(plane);
+  const random=rng(11),pts=Array.from({length:5400},()=>[1000*x+1600*(random()-0.5),1000*y+1600*(random()-0.5)]);
+  let last;
+  for(const px of [0.5,1,2,4,8,16]){
+    const mean=[0,0,0];
+    for(const [X,Y] of pts){
+      const {rgb}=E.identify(X,Y,px);
+      for(let k=0;k<3;k++)mean[k]+=rgb[k]/pts.length}
+    if(last)assert(Math.hypot(...mean.map((v,k)=>v-last[k]))<4,'muscle zoom step at '+[x,y,px]);
+    last=mean
+  }
+}
 console.log('Regional gastric mucosa passed in both anatomies and both abdominal sections.');
