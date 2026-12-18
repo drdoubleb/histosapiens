@@ -22,9 +22,9 @@ function neckNodes(sagittal){
     return}
   site('','periparotid',58.1,171,3.6,2.03,1.31,0.62);
   site('IB','submandibular',30.5,201.3,3.55,2.09,0.23,0.55);
-  site('II','upper jugular',44.2,204,5.28,2.96,1.68,0.72);
-  site('III','mid jugular',45.73,230,3.62,1.34,1.47,0.17);
-  site('IV','lower jugular',46.4,269,3.7,1.22,1.65,0);
+  site('II','upper jugular',51.9,204,5.28,2.5,1.68,0.54);
+  site('III','mid jugular',52.8,230,3.62,1.34,1.47,0.17);
+  site('IV','lower jugular',53.85,269,3.7,1.22,1.65,0);
   site('VB','supraclavicular',65,287.7,4.24,2.31,0.22,0);
   site('VI','paratracheal',13.04,297.52,2.75,1.56,1.22,0.21)}
 

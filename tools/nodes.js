@@ -5,8 +5,8 @@ const {API,ev}=require('./debug'),{sdf,plane}=ev('({sdf,plane})');
 const E=engine(),at=(x,y,px)=>E.identify(x*1000,y*1000,px);
 const tour=stops().filter(s=>s.nodes);
 const landmarks=[
-  [[48,178,'Parotid gland'],[31,213,'Submandibular gland'],[40,230,'Common carotid artery'],
-   [50,269,'Internal jugular vein'],[64,296,'Clavicle'],[20,284,'Thyroid'],
+  [[48,178,'Parotid gland'],[31,213,'Submandibular gland'],[37,230,'Common carotid artery'],
+   [47,269,'Internal jugular vein'],[64,296,'Clavicle'],[20,284,'Thyroid'],
    [0,331,'Trachea and bronchi'],[-16,330,'Superior vena cava'],[20,345,'Aorta'],[-4,375,'Aorta'],
    [-51,369,'Right upper lobar bronchus'],[-50,384,'Bronchus intermedius'],
    [-71,418,'Right middle lobar bronchus'],[-65,427,'Right lower lobar bronchus'],

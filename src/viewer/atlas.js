@@ -20,6 +20,7 @@ const keywords={
   'Purkinje cells':'cerebellum neuron brain',
   'Cerebral cortex':'brain grey matter CNS', 'Cortical layers':'cerebral cortex brain',
   'Organ of Corti':'ear cochlea hearing',
+  'Pharyngeal tonsil':'adenoid adenoids nasopharynx Waldeyer ring', 'Lingual tonsil':'tongue base Waldeyer ring',
   'Respiratory epithelium':'trachea cilia pseudostratified columnar',
   'Alveolar septum':'lung alveoli gas exchange', 'Bronchial tree':'lungs airway',
   'Myocardium':'heart muscle cardiomyocytes cardiac muscle',

@@ -1951,7 +1951,7 @@ function parathyroid(x,y,px,d,o){
 // stroma and the oxyphil cells of a nodule (a lattice of larger cells) are drawn over them, each whole; a chief cell beside one keeps its nucleus only
 // if the whole nucleus is clear of it.
 const PTCE=0.268,PTCH=0.242,PTCR=0.086,PTOE=0.866,PTOH=0.113,PTOR=0.03;   // chief cells with their capillaries, and oxyphil cells, before they can be told apart (measured from the cells)
-let ptNX=0,ptNY=0,ptNR=0,ptCI=1e9,ptCJ=1e9,ptCN=0;
+let ptNX=0,ptNY=0,ptNR=0,ptCI=1e9,ptCJ=1e9,ptCN=0,ptMode=-1;
 const ptKI=new Float64Array(8).fill(1e9),ptKJ=new Float64Array(8),ptKN=new Float64Array(8);
 function ptId(i,j,cx,cy){const k=(i*31+j)&7;if(ptKI[k]===i&&ptKJ[k]===j)return ptKN[k];voro(cx,cy,34,0.85,325);ptKI[k]=i;ptKJ[k]=j;return ptKN[k]=4194304+(((vI&2047)<<11)|(vJ&2047))}   // a chief cell's cord (remembered for the last few cells asked about)
 function ptFatId(i,j){return h2(i,j,316)<0.24?4194305+(((i&1023)<<10)|(j&1023)):4194304}                    // fat cells are each their own; all other cells of that lattice are one
@@ -1985,8 +1985,11 @@ function parathyroidD(x,y,px){
   if(w<=0){oE+=PTCE;oH+=PTCH;oR+=PTCR;return}
   cellsCl(x,y,8.6,0.8,327,1.15+0.5*px,ptId);
   const ci=vI,cj=vJ,dx=vDx,dy=vDy,bd=vB,r0=oR,sm=clSinus(x,y,px,1.1,0.45);
-  if(ci!==ptCI||cj!==ptCJ){ptCI=ci;ptCJ=cj;const sD=clD,sX=clNx,sY=clNy;   // (whether the cell keeps its nucleus is settled once, and kept while the samples stay in it)
-    const rn=mn(2.5,cellInr(ci,cj,8.6,0.8,327)-0.9);ptCN=rn>1.5&&(px>=3||ptRoom(x-dx,y-dy,rn,ptNR>0))?rn:0;clD=sD;clNx=sX;clNy=sY}   // (from a little further off a nucleus cut by a fat cell cannot be made out, and the question is not asked)
+  // A radius cached at low power may include a nucleus too close to a
+  // fat cell to draw at high power. Key the cache on the clearance test.
+  const mode=px>=3?0:ptNR>0?2:1;
+  if(ci!==ptCI||cj!==ptCJ||mode!==ptMode){ptCI=ci;ptCJ=cj;ptMode=mode;const sD=clD,sX=clNx,sY=clNy;   // (whether the cell keeps its nucleus is settled once, and kept while the samples stay in it)
+    const rn=mn(2.5,cellInr(ci,cj,8.6,0.8,327)-0.9);ptCN=rn>1.5&&(!mode||ptRoom(x-dx,y-dy,rn,mode===2))?rn:0;clD=sD;clNx=sX;clNy=sY}   // (from a little further off a nucleus cut by a fat cell cannot be made out, and the question is not asked)
   let E=0.27+0.09*h2(ci,cj,328)+0.14*line(bd,0.3,px)*det(px,0.7,2.5),H=0.07;
   if(ptCN>0)H+=nucl(dx,dy,ptCN,ptCN*0.93,1,0,px,1.9,0.3);
   if(sm>0){E=mix(E,0.2,sm);H=mix(H,0.01,sm);if(sm>0.5)gLab='Capillary'}

@@ -758,7 +758,7 @@ function tube(x,y,px,d,o){
     return}
   if(g<tm+tsm+tmp){gLab='Muscularis propria';
     const gg=g-tm-tsm,mid=tmp*0.55;
-    if(wf){wf(x,y,px,gg,tmp,o,tm+tsm,s);return}
+    if(wf&&wf!==esophagealWall){wf(x,y,px,gg,tmp,o,tm+tsm,s);return}
     if(lace){detrusor(x,y,px,lace);return}
     // Between the two coats, here and there, a ganglion of the myenteric plexus: a lens of pale neuropil with a few large neurons and small glial nuclei.
     let ge=0,gE=0,gH=0,gl2='';
@@ -770,7 +770,7 @@ function tube(x,y,px,d,o){
             const ex=1.6*(h2(cc,7,164)-0.5),rn=hyp(dx-ex,dy);
             if(rn<1.3){gE=0.4;gH=0.3+1.4*det(px,2,6)}else if(rn<4.2){gE=0.16;gH=0.07+0.55*line(abs(rn-3.8),0.4,px)}else{gE=0.6;gH=0.28}}
           else{const h0=oH;cellsN(x,y,px,10,0.3,1.9,2,0.2,166);gH+=oH-h0;oH=h0}}}}
-    if(ge<1){if((gg<mid)!==o.axial)smusL(obOn?obT0:s,g,px);else smusX(x,y,px)}
+    if(ge<1){if(wf)wf(x,y,px,gg,tmp,o,tm+tsm,s);else if((gg<mid)!==o.axial)smusL(obOn?obT0:s,g,px);else smusX(x,y,px)}
     if(ge>0){oE=mix(oE,gE,ge);oH=mix(oH,gH,ge);if(ge>0.5)gLab=gl2}
     return}
   // The bladder's outer connective tissue thins away where the neck meets the prostate.

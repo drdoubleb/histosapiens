@@ -119,3 +119,55 @@ function mucGing(t,gm,px,x,y,tm){
   if(gum>=1){fibro(x,y,px,0.66,1081);return}
   const e0=oE,h0=oH;lamina(x,y,px);if(gum>0){const e1=oE-e0,h1=oH-h0;oE=e0;oH=h0;fibro(x,y,px,0.66,1081);oE=e0+mix(e1,oE-e0,gum);oH=h0+mix(h1,oH-h0,gum)}
 }
+
+// At the front of the mouth the vestibular end of the oral cavity
+// overlaps the longer pharyngeal outline. Use their shared contour for
+// both basal and surface layers. The palate carries masticatory mucosa
+// anteriorly, losing its keratin as it gives way to the soft palate.
+function palateCover(x,y,px,d,o){
+  const X=x/1000,Y=y/1000,front=X< -82,roof=Y<166.6;
+  if(!roof&&X> -83.4||roof&&Y>165.5||!front&&Y>o.tgMid(X))return false;
+  const a=sdf(o.gut.sh,X,Y)*1000,b=front?sdf(o.oral2.sh,X,Y)*1000:1e4,
+    g=front?sMin(a,b,roof?700:350):a;
+  if(g< -180||g>(roof?1100:600))return false;
+  if(g>600){
+    // Keep vessels whole as the firm fibrous bed loosens posteriorly.
+    const k=sstep(-45,-48.5,X);
+    if(!front&&px<40){tbO=o.gut;tbFA=0;tbFM=1;tbTm=600;tbEnd=1100;
+      submucosa(x,y,px);if(gLab!=='Submucosa')return;oH=0;oE=0}
+    gLab=k>0.5?'Mucoperiosteum':'Submucosa';fibro(x,y,px,0.4+0.3*k,161);return
+  }
+  if(g<0){gLab='Lumen';return}
+  let t=sAlong(o.gut,x,y);
+  if(front){
+    // The two outlines count in opposite directions and have different
+    // origins. Measure across the turn before returning to the long outline.
+    if(roof){
+      if(t>50000)t=0;
+      const arc=2061-(x+84000)-0.088*(y-164200);
+      t=X< -84?mix(sAlong(o.oral2,x,y),arc,sstep(-85.4,-84,X)):sMax(arc,t,130)
+    }else{
+      const arc=tgTip-0.67*(x+84000)+0.74*(y-169390);
+      t=mix(arc,t,sstep(-83950,-83400,x))
+    }
+  }
+  if(!roof){
+    if(px>=30){gLab='Mucosa';oE+=0.38;oH+=0.21;return}
+    esoK=1;mucSquam(t,g,px,x,y,600);
+    if(px>10.5){const f=det(px,10.5,30);oE=mix(0.38,oE,f);oH=mix(0.21,oH,f);oR*=f}
+    return
+  }
+  const k=sstep(-45,-48.5,X),kr=k*(12+6*sstep(-85.4,-83,X));
+  const w=det(px,10.5,30);
+  if(w<=0){gLab='Mucosa';oE+=0.38+0.2*k;oH+=0.21-0.05*k;return}
+  if(g<kr){gLab='Keratin layer';oE+=0.83+0.09*sin(g*TAU/5.5)*det(px,1,3.5);oH+=0.04}
+  else{
+    esoK=1-0.15*k;sqG=1-0.62*k*sstep(-85.4,-83,X);
+    const ep=squamous(t,g-kr,px);sqG=1;esoK=1;
+    if(ep){if(g-kr<17*k)oH+=0.18*k}
+    else{gLab='Lamina propria';
+      if(k>=1)fibro(x,y,px,0.66,1081);
+      else{lamina(x,y,px);if(k>0){const e=oE,h=oH;oE=0;oH=0;fibro(x,y,px,0.66,1081);oE=mix(e,oE,k);oH=mix(h,oH,k)}}}
+  }
+  if(w<1){oE=mix(0.38+0.2*k,oE,w);oH=mix(0.21-0.05*k,oH,w);oR*=w}
+}

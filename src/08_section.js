@@ -113,7 +113,7 @@ function profileUnit(x,y,seed){
 // wall and a very long way from another. Fit the lumen and the nuclear row to the whole outline.
 // A small direct-mapped cache holds recent fits, in local microns, independent of zoom and tile.
 // Key: the lattice (seed fixes size and jitter), both indices and the kind of epithelium.
-// Kind 0 proximal, 1 distal/collecting, 2 serous, 3 mucous, 4 small duct.
+// Kind 0 proximal, 1 distal/collecting, 2 serous, 3 mucous, 4 small duct, 5 mucous with a serous cap.
 let profiles=null,profDir=null,profTmp=null;
 let profR=0,profWall=0,profMean=0,profX=0,profY=0;
 function contourRay(k,u,v,x,y){
@@ -169,7 +169,7 @@ function fitProfile(m,seed,kind){
   }
   const x=p[m+4]=sx*0.62/area,y=p[m+5]=sy*0.62/area;
   for(let j=0;j<16;j++)t[j]=contourRay(k,c[j],c[(j+12)&15],x,y);
-  const depth=kind===0?9.43:kind===1?7.48:kind===3?3.5:5.6;
+  const depth=kind===0?9.43:kind===1?7.48:kind===3||kind===5?3.5:5.6;
   let avg=0,len=0;
   for(let j=0;j<16;j++){
     const r=0.5*t[j]+0.25*(t[(j+15)&15]+t[(j+1)&15]);
@@ -185,6 +185,7 @@ function fitProfile(m,seed,kind){
     len+=hyp(t[16+j]-t[16+next],t[32+j]-t[32+next]);t[48+j]=len;
   }
   const id=hi(vI,vJ,seed+790),step=kind===0?16.9:kind===1?12.4:kind===4?9.8:13.3;
+  const cap=kind===5?hi(vI,vJ,1144)&15:0;
   const n=mn(18,mx(2,Math.round(len/step*(0.78+0.44*h2(id,0,703))))),phase=h2(id,0,704);
   let end=m+24,j=0;
   for(let i=0;i<n;i++){
@@ -192,10 +193,13 @@ function fitProfile(m,seed,kind){
     while(j<15&&t[48+j]<s)j++;
     const prev=j?t[47+j]:0,f=(s-prev)/(t[48+j]-prev),next=(j+1)&15;
     const dx=t[16+next]-t[16+j],dy=t[32+next]-t[32+j];
-    const turn=atan2(-dx,dy),off=(h2(id,i,706)-0.5)*(kind===0?5.5:kind===3?1.35:3.2);
+    // In a conventional fixed section some mucous end pieces show a
+    // peripheral crescent of serous cells with rounder nuclei.
+    const flat=kind===3||kind===5&&cos(TAU*(j+f-cap)/16)<0.74;
+    const turn=atan2(-dx,dy),off=(h2(id,i,706)-0.5)*(kind===0?5.5:flat?1.35:3.2);
     let nx=x+t[16+j]+f*dx+off*cos(turn),ny=y+t[32+j]+f*dy+off*sin(turn);
-    const ang=turn+(kind===3?0.3:1.5)*(h2(id,i,707)-0.5),sz=0.79+0.37*h2(id,i,708);
-    const a=(kind===3?1.26:kind===0?2.98:2.59)*sz,b=(kind===3?3.34:kind===0?3.21:2.94)*(0.89+0.21*h2(id,i,709));
+    const ang=turn+(flat?0.3:1.5)*(h2(id,i,707)-0.5),sz=0.79+0.37*h2(id,i,708);
+    const a=(flat?1.26:kind===0?2.98:2.59)*sz,b=(flat?3.34:kind===0?3.21:2.94)*(0.89+0.21*h2(id,i,709));
     // Round corners can cut across a chord. Move the centre in by the clearance it lacks.
     let near=1e9,second=1e9,face=k+6;
     for(let z=k+6;z<k+78;z+=3){
@@ -203,7 +207,7 @@ function fitProfile(m,seed,kind){
       if(d<near){second=near;near=d;face=z}else if(d<second)second=d;
     }
     const soft=seed===90?17:10,bend=mx(0,soft+near-second);
-    const inset=(kind===3?2.28:0.97+mx(a,b))-near+0.25*bend*bend/soft;
+    const inset=(flat?2.28:0.97+mx(a,b))-near+0.25*bend*bend/soft;
     if(inset>0){nx-=inset*sides[face];ny-=inset*sides[face+1]}
     // On a very tight curve leave out a tangential section or a crowded pair.
     let keep=true;
@@ -213,7 +217,7 @@ function fitProfile(m,seed,kind){
     p[end++]=cos(ang);p[end++]=sin(ang);p[end++]=(1.25+0.62*h2(id,i,710))/sz;
   }
   p[m+7]=end;
-  if(kind===2||kind===3)acinarCell(m,seed,id);
+  if(kind===2||kind===3||kind===5)acinarCell(m,seed,id);
 }
 // For a cortical tubule, retain the offset from the nucleus providing the stain.
 let profDx=0,profDy=0;
@@ -265,7 +269,7 @@ function acinarSection(x,y,px,b,seed,duct,muc,o){
   if(b<=0.65){oE+=0.42;oH+=0.078;return}
   // The opening of a secretory acinus is smaller than a sample here. Use its mean
   // contribution and leave the contour cache for ducts and finer scales.
-  const hn=px<4||duct?profileN(seed,duct?4:muc?3:2,px)*sstep(0.66,1.73,b):0;
+  const hn=px<4||duct?profileN(seed,duct?4:muc===2?5:muc?3:2,px)*sstep(0.66,1.73,b):0;
   const f=h2(vI,vJ,712),w=det(px,1.5,4),grain=speck(x*0.57,y*0.57)*secFibre;
   const margin=line(abs(b-0.94),0.45,px+0.66);
   let e,h;
@@ -275,6 +279,10 @@ function acinarSection(x,y,px,b,seed,duct,muc,o){
     const wall=aa(d,px+0.7);
     e=0.033+wall*((pan?0.47:0.81)+0.12*grain);
     h=wall*0.065+mix(0.135*wall,hn,w)*sstep(-1.2,0.5,d);
+    if(o.sal&&b<5&&px<1.25){
+      const n=Math.round(4.4*profMean);
+      e+=0.12*cos(n*atan2(profY,profX)+0.8*grain)*sstep(5,2,b)*det(px,0.35,1.25)
+    }
   }else{
     const wall=px>=4?0.987:aa(mx(profR-mn(3.1,0.13*profMean)*(0.04+1.34*f)+0.82*grain,5-b),px+1.23);
     const tint=speck(x*0.148+83,y*0.148);
@@ -284,6 +292,16 @@ function acinarSection(x,y,px,b,seed,duct,muc,o){
       // Keep the mean as pale as the low-power mucous lobule, including its darker margins.
       e=0.045+wall*(0.082+0.042*basal+0.059*tint+0.039*grain);
       h=0.018+0.033*basal+mix(0.072,hn,w);
+      if(muc===2){
+        let m=0;
+        if(w){
+          const a=hi(vI,vJ,1144)&15,c=(profX*profDir[a]+profY*profDir[(a+12)&15])/mx(1,profR);
+          m=sstep(0.49,0.7,c)*aa(mn(10,0.55*profMean)*(2*c-1)-b+0.8*grain,px+0.7);
+          if(m*w>0.5)gLab='Serous demilune'
+        }
+        e+=mix(0.066,m*(0.47+0.13*tint+0.1*grain),w);
+        h+=mix(0.044,m*(0.15+0.2*basal),w)
+      }
     }else{
       gLab=pan?'Pancreatic acinus':'Serous acinus';
       const apical=1-basal;

@@ -18,6 +18,34 @@ function mucEso(t,gm,px,x,y,tm){
   if(gm>tm-70){gLab='Muscularis mucosae';smusL(t,gm,px);return}
   gLab='Lamina propria';lamina(x,y,px);
 }
+// In a lengthwise section the inner circular fibres are cut across.
+// The cervical muscle coat is skeletal. The two kinds of bundle
+// intermingle through the middle third and only smooth muscle remains
+// below. The muscularis mucosae in mucEso remains smooth throughout.
+function esophagealWall(x,y,px,z,t,o,g0,s){
+  const inner=z<t*0.55,g=z+g0;
+  // A narrow connective plane carries the intermuscular plexus.
+  if(abs(z-t*0.55)<9){gLab='Connective tissue';fibro(x,y,px,0.47,1216);return}
+  let striated=y<365000;
+  if(y>=365000&&y<475000){
+    const q=(475000-y)/110000-0.7*vnoise(s/1750,g/290,1214)-0.3*vnoise(s/590,g/140,1215);
+    striated=q>0;
+    if(abs(q)<0.012){gLab='Connective tissue';fibro(x,y,px,0.47,1216);return}
+  }
+  if(striated){
+    if(inner){
+      muscleX(x,y,px);
+      // The peripheral nuclei and endomysium occupy only a small share
+      // of a cross-cut bundle. Match the transmitted light at 0.5 µm.
+      oE-=0.052*(1-det(px,0.5,5))+0.071*(1-det(px,5,23));
+      oH-=0.037*(1-det(px,2,6))
+    }else muscle(s,g,px,1,0);
+    if(gLab!=='Perimysium')gLab=inner?'Circular skeletal muscle':'Longitudinal skeletal muscle'
+  }else{
+    if(inner)smusX(x,y,px);else smusL(s,g,px);
+    gLab=inner?'Circular smooth muscle':'Longitudinal smooth muscle'
+  }
+}
 function mucEndo(t,gm,px,x,y,tm){ // proliferative-phase endometrium
   if(gm<0){gLab='Uterine cavity';return}
   t+=500*vnoise(x/900,y/900,360);
@@ -381,11 +409,21 @@ function scrotalWall(x,y,px,dS,a){
   if(dep<1800){detrusor(x,y,px,'Dartos muscle');return}
   gLab='Loose connective tissue';fibro(x,y,px,0.36,421);
 }
+// The smaller intercalated ducts have a narrow opening and a single row
+// of low cuboidal cells. Fit the whole profile inside the lobular unit.
+function salIntercalated(px,r){
+  const a=r-0.7,u=vF-a;
+  if(u>0){gLab='Intralobular stroma';oE+=0.39;oH+=0.065;return}
+  const w=det(px,1.3,4),wall=aa(u+6.4,px);
+  oE+=0.035+0.45*wall+0.2*line(u+0.62,0.56,px)*w;
+  oH+=0.057*wall+mix(0.21*wall,w?ringN(atan2(vDy,vDx),vF,-u,3.15,mx(5,Math.round(TAU*(a-3.15)/7)),1.94,2.2,px,1.76,0.36,vI*31+vJ):0,w);
+  gLab='Intercalated duct'
+}
 function parotid(x,y,px,d,o){
   const dep=-d*1000;
   if(dep<60){gLab='Capsule';fibroD(x,y,px,0.65,o,dep);return}
   if(px<400){voroB(x,y,2400,0.85,402);if(vB<24){gLab='Interlobular septum';if(px<60){fibro(x,y,px,0.5,403);return}oE+=0.4;return}}
-  gLab='Serous acini';
+  const group=o.sal===2?'Mixed acini':o.sal===3?'Predominantly mucous acini':'Serous acini';gLab=group;
   // o.muc: the share of acini that are mucous (none in the parotid); o.fat: the share of the lobule that is fat cells. E0,H0: what they come to from far off
   const mf=o.muc||0,ff=o.fat===undefined?0.2:o.fat,E0=(0.59-0.5*mf+0.13*mf*mf)*(1-1.12*ff),H0=(0.375-0.27*mf)*(1-1.2*ff);
   if(px>160){oE+=E0;oH+=H0;return}
@@ -396,18 +434,27 @@ function parotid(x,y,px,d,o){
     if(px<12){e+=0.55*line(rb-1.7,0.6,px);
       if(px<4){const ang=h2(vI,vJ,412)*TAU,da=abs(wrapA(atan2(vDy,vDx)-ang));h=1.9*aa((1-hyp((rb-3.4)/1.5,da*vF/6.5))*1.5,px)*det(px,2,4)}}
     oE+=mix(E0,e,wl);oH+=mix(H0,h,wl);return}
+  if(secDetail)profileUnit(x,y,406);else voroB(x,y,36,0.85,406);
+  // Intercalated ducts are most conspicuous in the parotid, striated
+  // ducts in the submandibular. Both are scant in the sublingual.
+  const dh=h2(vI,vJ,407),inr=dh<0.095?cellInr(vI,vJ,36,0.85,406):0;
+  const duct=dh<(o.sal===2?0.095:o.sal===3?0.015:0.07)&&inr>13;
+  const small=o.sal&&inr>=9.2&&inr<=13&&dh<(o.sal===1?0.061:o.sal===2?0.025:0.009);
+  const muc=mf&&h2(vI,vJ,409)<mf,cap=muc&&o.sal&&h2(vI,vJ,1143)<0.39;
   if(secDetail){
-    profileUnit(x,y,406);
-    const duct=h2(vI,vJ,407)<0.07&&cellInr(vI,vJ,36,0.85,406)>13;
-    acinarSection(x,y,px,vBS,406,duct,mf&&h2(vI,vJ,409)<mf,o);return;
+    if(small){salIntercalated(px,inr);return}
+    if(o.sal&&vBS<=0.65)gLab='Intralobular stroma'
+    acinarSection(x,y,px,vBS,406,duct,cap?2:muc,o);return
   }
   // Low power shows the different stains of the ducts and acini without individual nuclei.
-  voroB(x,y,36,0.85,406);const b=vB,r=vF,dh=h2(vI,vJ,407),inr=cellInr(vI,vJ,36,0.85,406);let E,H;
-  if(dh<0.07&&inr>13){gLab='Striated duct';const rl=inr*0.35;
+  const b=vB,r=vF;let E,H;
+  if(small){gLab='Intercalated duct';E=0.405;H=0.104}
+  else if(duct){gLab='Striated duct';const rl=inr*0.35;
     if(r<rl){E=0.03;H=0}else if(b>1){E=0.88;H=0.05+0.14}else{E=0.4;H=0.05}}
-  else if(b<0.8){E=0.35;H=0.05}
-  else if(mf&&h2(vI,vJ,409)<mf){gLab='Mucous acinus';E=0.17;H=0.05+0.05;if(r<1.8){E=0.05;H=0}}
+  else if(b<0.8){if(o.sal)gLab='Intralobular stroma';E=0.35;H=0.05}
+  else if(muc){gLab='Mucous acinus';E=cap?0.236:0.17;H=cap?0.144:0.1;if(r<1.8){E=0.05;H=0}}
   else{gLab='Serous acinus';E=0.62;H=0.3+0.13;if(r<1.8){E=0.1;H=0}}
+  if(o.sal&&px>=32)gLab=group;
   oE+=mix(E0,E,wl);oH+=mix(H0,H,wl);
 }
 function ganglion(x,y,px,d,o){ // autonomic ganglion: large neurons, each ringed by satellite cells, with bundles of nerve fibres between them

@@ -10,9 +10,9 @@ const OLGE=0.6,OLGH=0.3,OLNE=0.31,OLNH=0.065,OLSM=0.3,OLRM=0.385,OLBM=0.15;   //
 let olT0=0,olT1=0,olG=null;                 // where the area begins and ends along the tract's outline (um), and the tract itself: set when the world is built
 let olGt=0,olGa=0,olGz=0,olGd=0,olNt=0,olNw=0,olNs=0,olCI=1e9,olCJ=1e9,olCA=0;   // (olCA: what the lattice cell last looked at holds: a bundle of that half-length, a vein of that radius if negative, or nothing)
 function olU(X,Y){return (X+54)*0.943-(Y-129.41)*0.3335}   // mm along the roof from the middle of the area (the roof is nearly straight there)
-function olGland(j){ // the j-th gland along the surface: is it there; where its centre lies (olGt), its half-width (olGa), its top (olGz) and its depth (olGd)
+function olGland(j,t0,t1){ // the j-th gland along the surface: is it there; where its centre lies (olGt), its half-width (olGa), its top (olGz) and its depth (olGd)
   olGt=(j+0.5+0.38*(h2(j,0,730)-0.5))*OLGP;
-  const e=mn(olGt-olT0,olT1-olGt);if(e<300||h2(j,1,730)>0.82)return false;
+  const e=mn(olGt-t0,t1-olGt);if(e<300||h2(j,1,730)>0.82)return false;
   const k=sstep(300,900,e);   // (the glands are smaller towards the edge of the area)
   olGz=OLH+18+30*h2(j,4,730);olGa=(30+28*h2(j,2,730))*mix(0.7,1,k);olGd=mn((80+115*h2(j,3,730))*mix(0.6,1,k),300-olGz);return true}   // (none reaches as deep as the bundles that enter the bone begin)
 function olTrunk(i){ // the i-th bundle that enters the bone: where it meets the bone (olNt), its half-width (olNw) and its slope (olNs)
@@ -45,10 +45,14 @@ function olBand(t,gm,px,size,occ,r,dens,ves,seed,g0,g1,M){ // a band of crowded 
   cellsBand(t,gm,px,size,occ,r,dens,ves,seed,g0,g1,0);
   const w=det(px,r*0.6,r*2.4);if(w<1&&gm>g0&&gm<g1)oH+=(1-w)*(M-occ*PI*r*r/(size*size)*dens*(1-0.5*ves)*0.95)}
 function olStroma(t,gm,px,x,y,L0,tm){gLab='Lamina propria';fibro(x,y,px,0.45,151);cellsBand(t,gm,px,16,0.3,2.3,1.9,0.2,152,L0+4,tm,110)}
-function mucOlf(t,gm,px,x,y,tm){
+// A second, smaller patch faces the roof on the superior concha. It has the same glands
+// and small nerve bundles, but the trunks crossing the cribriform plate belong to the roof alone.
+const OLHALF=3000;
+function mucOlf(t,gm,px,x,y,tm,concha){
   if(gm<-6){gLab='Lumen';return}
-  const e=mn(t-olT0,olT1-t),k=sstep(0,600,e),He=mix(46,OLH,k),bm=mix(5,2.2,k),L0=He+bm;   // towards the edge of the area the epithelium comes down to the height of the respiratory epithelium it meets
-  const j=floor(t/OLGP),gl=olGland(j),dt=t-olGt;
+  const t0=concha?-OLHALF:olT0,t1=concha?OLHALF:olT1;
+  const e=mn(t-t0,t1-t),k=sstep(0,600,e),He=mix(46,OLH,k),bm=mix(5,2.2,k),L0=He+bm;   // towards the edge of the area the epithelium comes down to the height of the respiratory epithelium it meets
+  const j=floor(t/OLGP),gl=olGland(j,t0,t1),dt=t-olGt;
   if(gm<0){ // the cilia of the receptor cells lie flat on the surface in a layer of mucus, with the knobs they spring from at its base
     gLab='Olfactory cilia and mucus';oE+=0.13*sstep(-6,-4,gm)*(px<0.8?0.7+0.45*sin(gm*2.4+1.6*sin(t/4.2)):1);
     if(px<1.6){const c=floor(t/6.6),f=t-(c+0.5+0.5*(h2(c,0,738)-0.5))*6.6;
@@ -79,7 +83,7 @@ function mucOlf(t,gm,px,x,y,tm){
       if(m>0){const e0=oE,h0=oH;olStroma(t,gm,px,x,y,L0,tm);oE=e0+mix(oE-e0,OLGE,m);oH=h0+mix(oH-h0,OLGH,m);if(m>0.5)gLab='Olfactory (Bowman) gland';return}}
     else{voroB(t,gm,30,0.8,732);
       if(hyp((t-vDx-olGt)/olGa,(gm-vDy-cz)/hd)<1&&olAcinus(px))return}}
-  const i=floor(t/OLFP),tr=olTrunk(i),z0=tm-215;
+  const i=floor(t/OLFP),tr=!concha&&olTrunk(i),z0=tm-215;
   if(tr&&gm>z0-20){const w=olNw*Math.pow(sstep(z0-20,tm-70,gm),0.6),v=t-olNt-olNs*(gm-tm),d=(w-abs(v))/sqrt(1+olNs*olNs);   // it gathers to a point below and widens to the canal's width at the bone
     if(d>0){olNerve(gm,v,px,d,i*7+3);return}}
   // Elsewhere, on a lattice: a bundle cut slantwise, or a vein, or nothing. Each must clear the glands, the bundles that enter the bone, and both faces of the layer.
@@ -88,9 +92,9 @@ function mucOlf(t,gm,px,x,y,tm){
     const hh=h2(vI,vJ,746);
     if(hh<0.8){const hc=hi(vI,vJ,733),ct=(vI+0.5+((hc&65535)/65536-0.5)*0.75)*118,cg=(vJ+0.5+((hc>>>16)/65536-0.5)*0.75)*118,nv=hh<0.52,   // (the cell's own centre, the same whichever sample asks)
       A=mn(cellInr(vI,vJ,118,0.75,733)-5,nv?28+34*h2(vI,vJ,747):10+16*h2(vI,vJ,747));
-      let ok=A>(nv?20:8)&&mn(ct-olT0,olT1-ct)>260+A&&cg+A<tm-12&&cg-A>OLH+18;
-      if(ok){const jc=floor(ct/OLGP);for(let q=jc-1;q<=jc+1&&ok;q++)if(olGland(q)&&abs(ct-olGt)<olGa+A+8&&cg-A<olGz+olGd+8)ok=false}
-      if(ok&&cg+A>z0-45&&olTrunk(floor(ct/OLFP))&&abs(ct-olNt)<olNw+A+75)ok=false;
+      let ok=A>(nv?20:8)&&mn(ct-t0,t1-ct)>260+A&&cg+A<tm-12&&cg-A>OLH+18;
+      if(ok){const jc=floor(ct/OLGP);for(let q=jc-1;q<=jc+1&&ok;q++)if(olGland(q,t0,t1)&&abs(ct-olGt)<olGa+A+8&&cg-A<olGz+olGd+8)ok=false}
+      if(!concha&&ok&&cg+A>z0-45&&olTrunk(floor(ct/OLFP))&&abs(ct-olNt)<olNw+A+75)ok=false;
       if(ok)olCA=nv?A:-A}}
   if(olCA<0){const A=-olCA;if(vF<A){gLab='Venule';vesselRing(x,y,px,vDx,vDy,vF,A,A*0.14+2,vI*5+vJ);return}}
   else if(olCA>0){const A=olCA,ph=1.2*(h2(vI,vJ,748)-0.5),c=cos(ph),s=sin(ph),B=A*(0.5+0.4*h2(vI,vJ,749)),u=vDx*c+vDy*s,w=vDy*c-vDx*s,q=hyp(u/A,w/B);

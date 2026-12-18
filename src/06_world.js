@@ -115,6 +115,7 @@ function buildCoronal(){
   const rPhx={name:'Laryngopharynx',muc:mucSqA,eK:1,eEnd:0.24,eTap:2.5,tm:600,tsm:500,tmp:0,tad:0,cut:30,mH:0.21,mE:0.38};
   const rAe={name:'Aryepiglottic fold',muc:mucSqA,eK:0.6,eEnd:0.4,eTap:1,tm:300,tsm:1700,tmp:0,tad:300,cut:30,mH:0.21,mE:0.38,sub:airSub,gl:true};
   const rVe={name:'Larynx · vestibule',muc:mucResp,tm:250,tsm:2400,tmp:0,tad:400,cut:14,mH:0.09,mE:0.46,sub:airSub,gl:true};
+  const rVf=Object.assign({},rVe,{name:'Vestibular fold'});
   const rVn={name:'Larynx · ventricle',muc:mucResp,tm:250,tsm:900,tmp:0,tad:150,cut:14,mH:0.09,mE:0.46,sub:airSub,gl:true};
   const rIn={name:'Larynx · infraglottic',muc:mucResp,tm:250,tsm:1800,tmp:0,tad:400,cut:14,mH:0.09,mE:0.46,sub:airSub,gl:true};
   const rVo={name:'Vocal fold',muc:(t,gm,px,x,y)=>{if(gm<0){gLab='Lumen';return}if(!squamous(t,gm,px))reinke(x,y,px)},eK:0.42,eEnd:0.42,eTap:0.9,tm:150,tsm:1410,tmp:0,tad:0,cut:14,mH:0.25,mE:0.4,
@@ -125,8 +126,17 @@ function buildCoronal(){
   const lxS=mkShape(crSpline(mirrorHalf(lxH),true,0.35),7.5,0.2,true),lxAt=(x,y)=>{const a=sarc(lxS,x,y);return mn(a,lxS.L-a)};   // (lxAt: how far round the wall from the top a point lies)
   both(s=>NEW(add('Thyroid cartilage',ST(sgn([[18,220.5],[17.1,228],[16.9,236],[16.6,246.5]],s),1.3,2),0,(x,y,px,d)=>{cartilage(x,y,px,-d*1000)})));
   both(s=>NEW(add('Cricoid cartilage',EL(s*11.5,251.5,1.3,3.2,0,2),0,(x,y,px,d)=>{cartilage(x,y,px,-d*1000)})));
-  const lx=NEW(tubeOrg('Larynx',lxS,'gi',{arcs:[{l0:0,r:rPhx},{l0:lxAt(13.5,229.9),r:rAe},{l0:lxAt(8.72,218.5),r:rVe},{l0:lxAt(7.85,235.15),r:rVn},{l0:lxAt(5.1,236.5),r:rVo},{l0:lxAt(2.9,242.2),r:rIn}],
+  const lx=NEW(tubeOrg('Larynx',lxS,'gi',{arcs:[{l0:0,r:rPhx},{l0:lxAt(13.5,229.9),r:rAe},{l0:lxAt(8.72,218.5),r:rVe},{l0:lxAt(7.6,228.5),r:rVf},{l0:lxAt(7.85,235.15),r:rVn},{l0:lxAt(5.1,236.5),r:rVo},{l0:lxAt(2.9,242.2),r:rIn}],
     blend:1.2,wob:0.5,subW:true,ext:3.2,tm:250,tsm:1800,tmp:0,tad:400,sero:false,seed:946,advF:true,mrgR:0,lumN:(X,Y)=>Y<214?'Laryngopharynx':'Larynx'}));
+  // Near a fold the lumen used to inherit the name of its nearest wall,
+  // so the readout still called the open glottis a vocal fold.
+  lx.fn=(x,y,px,d,o)=>{
+    if(tube(x,y,px,d,o)===false)return false;
+    if(gLab!=='Lumen')return;
+    const a=abs(x);
+    gOrg=y<214000?'Laryngopharynx':a>10700&&y<230000?'Laryngopharynx · piriform recess':
+      y>234300&&y<236700&&a>3200?'Larynx · ventricle':y>236700&&y<240000?'Larynx · rima glottidis':'Larynx'
+  };
   // The thyroarytenoid muscle fills the fold from the floor of the ventricle down to the cricoid and out to the thyroid cartilage; the part of it beside
   // the ligament is the vocalis. Its fibres run from front to back, so here they are cut across. The wall of the larynx and the cartilages lie over its edges.
   both(s=>NEW(add('Larynx',SP(sgn([[16.2,231.9],[16.4,236],[16.2,240],[15.7,244],[14.6,246.9],[11.8,248.6],[9,248.2],[6.6,245.5],[4.4,241.8],[2.6,239.2],[2.2,237.8],[4.5,237.3],[7.5,237],
@@ -145,8 +155,7 @@ function buildCoronal(){
   both(s=>add('Thyroid',SP(sgn([[12.2,252],[19,245],[28,251],[32.5,270],[29,290],[20,299],[13,292],[12,272]],s),2),0,thyroid,{pt:ptSh[s>0?0:1]}));
   both(s=>add('Superior parathyroid gland',ptSh[s>0?0:1][0],0,parathyroid));
   both(s=>NEW(add('Inferior parathyroid gland',ptSh[s>0?0:1][1],0,parathyroid)));
-  both(s=>add('Common carotid artery',ST(sgn([[40,232],[41,262],[39,289]],s),3.3,3,true),0,vessel,{w:1000,art:true}));
-  both(s=>add('Internal jugular vein',ST(sgn([[52,236],[54,264],[51,289]],s),5.2,2,true),0,vessel,{w:450,art:false}));
+  seedOff-=4;   // register the two carotids and two jugulars behind the salivary glands and lymph nodes below
   for(const o of ORG)if(o.fn===vessel)o.ext=o.w/1000;
 
   // ---- heart and great vessels ----
@@ -587,8 +596,9 @@ function buildCoronal(){
   both(s=>add('Inguinal lymph node',EL(s*38,918,6,4,0,3),0,lymphNode,{hil:[s*38,922,0,-1]}));   // medial to the femoral vein
 
   both(s=>add('Sciatic nerve',ST(sgn([[68,965],[66,1090],[68,1195]],s),3.2,2),0,nerve));
-  both(s=>add('Parotid gland',EL(s*48,178,7,15,s*0.1,2),0,parotid));
-  both(s=>NEW(add('Submandibular gland',EL(s*31,213,6.5,8.5,s*0.3,2),0,parotid,{muc:0.3,fat:0.05})));   // a mixed gland: mostly serous acini, some mucous
+  // Broad upper pole below the ear, tapering to a narrower parotid tail.
+  both(s=>add('Parotid gland',SP(sgn([[44.6,165.3],[48,163.1],[51.3,163.5],[54.8,167],[55.5,171.7],[54.9,174.5],[55.2,178],[53.7,182],[53.2,185.4],[49.8,190.3],[46.4,192.8],[43.3,191.3],[42.6,187],[40.9,182.8],[41.4,177.8],[41,173.2],[43.1,170.6]],s),2),0,parotid,{sal:1}));
+  both(s=>NEW(add('Submandibular gland',SP(sgn([[26,207.8],[28.1,206.7],[30.2,204.8],[34.7,205.1],[36.9,207.2],[37.4,210.7],[36,214.3],[35.6,217.6],[33.3,219.3],[30.2,221.3],[26.9,220.4],[24.6,217],[24.1,212.9]],s),2),0,parotid,{sal:2,muc:0.3,fat:0.05})));   // a mixed gland: mostly serous acini, some mucous
   both(s=>NEW(add('Sympathetic ganglion',EL(s*30,236,2.4,6.5,s*0.1,2),0,ganglion)));   // superior cervical ganglion, behind the carotid sheath
   // ---- head ----
   // The cerebrum is cut through the thalamus. In the midline, from above: the corpus callosum, the septum pellucidum between the lateral ventricles, the
@@ -801,12 +811,16 @@ function buildCoronal(){
     const E={s,ax:55.3,ay:143.5,bx:53.15,by:151,L:hyp(53.15-55.3,151-143.5)},app0=2+earApps.length;   // (E: the line of the tympanic membrane; appendages are numbered from 1, after the scrotum)
     earApps.push({sh:ST(sgn([[74,137],[79.5,135.5],[84,130.5],[87,124],[88,117],[86,111.5],[83,110]],s),[3.4,2.6,2.3,2.2,2.2,2.4,2.2],3,true),wall:auricleWall},   // (the hair of the auricle is vellus: hk, set below)
       {sh:ST(sgn([[72.4,154.4],[76.3,157.3],[79.2,162.8],[78.3,167]],s),[2.7,2.9,3,2.4],3,true),wall:auricleWall,lob:true});
-    const elastic=(x,y,px,d)=>{cartilage(x,y,px,-d*1000);if(gLab==='Hyaline cartilage')gLab='Elastic cartilage'};
-    NEW(add('Auricle',ST(sgn([[76,137.3],[80,135],[84,130.3],[86.8,124],[87.7,117.5],[86.2,113]],s),0.5,1),0,elastic,{app:app0}));
-    const oss=(n,sh)=>NEW(add(n,sh,0,ossicle));
-    oss('Malleus',EL(s*52.6,139.7,1.15,1.45,0,1));oss('Malleus',ST(sgn([[52.9,141],[54.9,144.3],[54.7,145.4],[53.98,148.1]],s),0.33,1));
-    oss('Incus',EL(s*50.9,139.9,1,1.25,0,1));oss('Incus',ST(sgn([[50.8,141],[50.5,142.6],[50.35,143.5]],s),0.28,1));
-    oss('Stapes',ST(sgn([[50.3,143.55],[48.9,143.55]],s),0.2,1));oss('Stapes',ST(sgn([[48.74,142.9],[48.74,144.15]],s),0.12,1));   // (its footplate closes the oval window in the wall of the vestibule)
+    NEW(add('Auricle',ST(sgn([[76,137.3],[80,135],[84,130.3],[86.8,124],[87.7,117.5],[86.2,113]],s),0.5,1),0,elasticCartilage,{app:app0}));
+    const oss=(n,sh,ext=0)=>NEW(add(n,sh,ext,ossicle));
+    const mal=oss('Malleus',EL(s*52.6,139.7,1.15,1.45,0,1));
+    mal.continuation=oss('Malleus',ST(sgn([[52.9,141],[54.9,144.3],[54.7,145.4],[53.98,148.1]],s),0.33,1));
+    const inc=oss('Incus',EL(s*50.9,139.9,1,1.25,0,1));
+    inc.continuation=oss('Incus',ST(sgn([[50.8,141],[50.5,142.6],[50.42,143.24],[50.34,143.46],[50.23,143.53]],s),[0.28,0.27,0.25,0.21,0.19],1));
+    const st=oss('Stapes',ST(sgn([[50.03,143.55],[49.78,143.55],[49.4,143.55],[48.80,143.55]],s),[0.21,0.16,0.13,0.17],1));
+    st.continuation=oss('Stapes',ST(sgn([[48.74,142.9],[48.74,144.15]],s),0.12,1),0.08);
+    mal.partner=inc;mal.joint='Incudomalleolar joint';
+    inc.continuation.partner=st;inc.continuation.joint='Incudostapedial joint';
     NEW(add('Tympanic membrane',ST(sgn([[55.3,143.5],[53.15,151]],s),0.3,1),0,drum,E));
     NEW(add('Facial nerve (CN VII)',EL(s*48.75,141.25,0.55,0.5,0,1),0,(x,y,px,d)=>{if(-d<0.07){gLab='Epineurium';fibro(x,y,px,0.6,412);return}
       gLab='Nerve fibres, cut across';voroB(x,y,9.5,0.8,678);oE+=0.5-0.28*aa(3.4-vF,px)*det(px,1.5,6)+0.3*aa(1.2-vF,px)*det(px,1,4);oH+=0.05}));   // (in its canal above the oval window)
@@ -823,10 +837,10 @@ function buildCoronal(){
     {const A=NEW(add('Ampulla of a semicircular canal',mkShape(ellP(s*45.75,140.72,0.88,0.72,0),1,0.04),0,ampulla,{s,cx:45.75,cy:140.75,rx:0.73,ry:0.58})),a0=1.82,
         nx=-cos(a0)/A.rx,ny=-sin(a0)/A.ry,l=hyp(nx,ny);
       A.wx=A.cx+A.rx*cos(a0);A.wy=A.cy+A.ry*sin(a0);A.nx=nx/l;A.ny=ny/l;A.tx=-ny/l;A.ty=nx/l}   // (where the crista stands on its floor, and the directions up from the wall and along it)
-    NEW(add('Vestibule',mkShape(crSpline(sgn([[44.7,142.05],[46.5,141.92],[47.9,142.1],[48.62,142.95],[48.68,144.15],[48.15,145.05],[46.9,145.5],[45.3,145.55],[44.15,145.2],[43.6,144.4],[43.95,143.6],[43.8,142.8]],s),true,0.2),1,0.04),0,vestibule,
+    NEW(add('Vestibule',mkShape(crSpline(sgn([[44.7,142.05],[46.5,141.92],[47.9,142.1],[48.71,142.95],[48.71,144.15],[48.15,145.05],[46.9,145.5],[45.3,145.55],[44.15,145.2],[43.6,144.4],[43.95,143.6],[43.8,142.8]],s),true,0.2),1,0.04),0,vestibule,
       {s,sacs:[{nm:'utricle',cx:46,cy:143,rx:1.55,ry:0.7,a0:1.35,da:0.85,ct:110,R:1125},{nm:'saccule',cx:44.72,cy:144.62,rx:0.78,ry:0.74,a0:PI,da:0.95,ct:450,R:760}]}));
     NEW(add('Cochlea',EL(s*44.9,150.5,5.4,4.9,0,1),0,cochlea,{s,bx:41.8,by:149.6,ax:0.94,ay:0.342}));
-    const cavSh=SP(sgn([[51.4,137.4],[53.2,138],[54.6,140.2],[55.3,143.5],[53.15,151],[52.2,153.6],[50.6,154],[49.6,152],[49.5,148.5],[49.9,145.5],[49.05,144.35],[49.05,142.8],[49.8,141.6],[49.6,139],[50.2,137.6]],s),2),
+    const cavSh=SP(sgn([[51.4,137.4],[53.2,138],[54.6,140.2],[55.3,143.5],[53.15,151],[52.2,153.6],[50.6,154],[49.6,152],[49.5,148.5],[49.9,145.5],[48.795,144.18],[48.795,142.87],[49.8,141.6],[49.6,139],[50.2,137.6]],s),2),
       iamSh=ST(sgn([[27.5,146.6],[33.5,147.5],[41,148.3]],s),[2.1,1.9,1.7],2,true),canalSh=ST(sgn([[76.5,146.5],[70,146.1],[64,147.2],[58.5,147.6],[54.8,147.3]],s),[3.9,3.8,3.6,3.5,3.4],2.5,true);
     NEW(add('Tympanic cavity',cavSh,0.07,tympCavity,E));
     // Begin both roots inside the brainstem. Its outline clips them at
@@ -834,12 +848,13 @@ function buildCoronal(){
     for(const [n,r,R] of [['Vestibulocochlear nerve (CN VIII)',[[10,138.2],[13.2,139.6],[20,142.6],[27,145.6],[33,147.3],[39.2,148.5],[42.1,149.7],[44,150.4]],0.85],['Facial nerve (CN VII)',[[10,136.5],[13.4,137.9],[20,140.7],[27,143.9],[33,145.6],[40.6,146.6],[42.5,146.8]],0.5]])
       NEW(add(n,ST(sgn(r.slice(0,-1),s),R,1),0,(x,y,px,d,o)=>{gLab='Nerve fibres';if(curveAt(o.cv,x/1000,y/1000))axons(cvS*1000,cvN*1000,px);else axons(x,y,px)},{cv:mkCurve(crSpline(sgn(r,s),false,0.5),2,0.15)}));
     NEW(add('Internal acoustic meatus',iamSh,0,iam));
-    for(const c of [[[74.5,141.6],[70,141.3],[66.5,142.3]],[[74.5,151.5],[70,151.1],[66.5,152]]])NEW(add('Cartilage of the acoustic meatus',ST(sgn(c,s),0.5,1),0,elastic));
+    for(const c of [[[74.5,141.6],[70,141.3],[66.5,142.3]],[[74.5,151.5],[70,151.1],[66.5,152]]])NEW(add('Cartilage of the acoustic meatus',ST(sgn(c,s),0.5,1),0,elasticCartilage));
     NEW(add('External acoustic meatus',canalSh,1.75,earCanal,Object.assign({open:true,any:true},E)));
     NEW(add('External acoustic meatus',ST(sgn([[75,146.5],[70,146.1],[66.2,146.8]],s),[7,6.8,6.2],1),0,(x,y,px)=>{gLab='Fibrous tissue';fibro(x,y,px,0.6,679)}));
     NEW(add('Temporal bone',SP(sgn([[24,146],[30,141],[40,137],[50,131],[58,125],[64,118],[69.5,119],[71,128],[70.5,137],[67,141.5],[66,147],[66.5,152.5],[69,156],[68,162],[63.5,166.5],[59,166],[56.5,161],[52,158.5],[46,158.5],[40,157.5],[33,154.5],[27,151.5],[22.5,149.5]],s),2),0,temporalBone,{holes:[canalSh,cavSh,iamSh]}))});
   add('Skull',S.cav,7.4,skullFn);
   neckNodes(false);
+  carotidSheaths();
   // ---- body cavities (loose fat between organs) ----
   const cavFat=(x,y,px)=>{fatLob(x,y,px)};
   add('Mediastinum and pleural space',SP(mirrorHalf([[0,300],[46,307],[108,325],[134,362],[142,430],[141,500],[138,566],[60,551],[0,546]]),2),0,cavFat);
