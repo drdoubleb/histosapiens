@@ -80,6 +80,16 @@ At **Taenia coli**, compare the free band with the thin longitudinal muscle on e
 
 ![Free taenia, circular and longitudinal muscle, and a myenteric ganglion](taenia.webp)
 
+Return to **Transverse colon** and zoom in on the fold on the left of the screen. Follow the line of surface epithelium as it turns into each crypt. The narrow white spaces between the rows of goblet cells are the crypt lumens. Trace them down to their rounded ends.
+
+![Transverse colon, anterior fold and crypt openings before and after correcting the folded lining](colonic-lining.webp)
+
+## Follow a fibrous septum through fat
+
+In the coronal **Kidney** view, find the fat just below the right adrenal gland. Follow one of the pink bands to where it branches between lobules. Zoom in to see the long, narrow nuclei of fibroblasts in the collagen and the thin rims of the fat cells against it.
+
+![Fat beside the right adrenal gland, a branching septum and the adjoining fat cells](adipose-septa.webp)
+
 ## Limits of the sections
 
 The two abdominal sections combine structures at different depths. The sagittal section gives the more faithful vertical order of the left renal vein and the third part of the duodenum. The coronal projection reverses their order. Neither section traces every arterial arcade, venous tributary or loop of bowel. The transverse slide covers the brainstem and spinal cord. The colours, follicle counts and cell proportions are teaching examples.

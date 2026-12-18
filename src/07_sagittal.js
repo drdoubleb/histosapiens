@@ -597,6 +597,21 @@ function buildSagittal(){
     return 930+690*sstep(0.34,0.095,mn(abs(a+0.45),mn(abs(a+2.47),abs(a-1.57))))
   };
   const tco=tubeOrg('Transverse colon',EL(-64,676,10,7.5,0,4.5,true),'gi',{muc:mucColon,tm:520,tsm:500,tmp:1620,bands:colicCoat,tad:250,fA:2400,fP:14000,cut:26,mH:0.155,mE:0.33});
+  // Here the entire circumference is in the section. Trace the four
+  // folds once, inward along the normals of the ellipse. Even the tallest
+  // fold (2.4 mm) is well short of its tightest radius of curvature (5.625 mm).
+  {const {poly,cum}=tco.sh,n=poly.length,P=[];
+    for(let i=0;i<n;i+=2){
+      const j=(i+n-2)%n,k=(i+2)%n,dx=poly[k]-poly[j],dy=poly[k+1]-poly[j+1],
+        u=cum[i/2]*1000/tco.fP,ph=TAU*u+2.4*vn1p(u*0.5,tco.fN/2,tco.seed),
+        f=0.0005*tco.fA*(1+sin(ph))/hyp(dx,dy);
+      P.push([poly[i]-dy*f,poly[i+1]+dx*f])
+    }
+    tco.lining=mkShape(crSpline(P,true,0.03),0.85,0.1,true);
+    // Close the ring between crypts. Eleven crypts (78 µm apart)
+    // span the same distance as 130 surface cells (6.6 µm apart).
+    tco.cryptScale=858*Math.round(1000*tco.lining.L/858)/tco.lining.L
+  }
   const loops=[];   // each [[x,y,rx,ry,male only,tilt],organ]: their mesenteries are drawn with the cavity, below
   for(const l of [[-64,718,9.5,8],[-40.25,725,10.4,7.1,0,-0.48],[-63,746,9.5,9],[-40,751.5,9.6,9.7,0,0.64],[-64,774,9.5,9],[-40.5,778,9.75,7.35,0,-0.22],[-16,768,7.3,9.7,0,-0.42],[-60,801,9.5,8.5],[-36,805,9.5,8.5],[-44,836,9,8.5,1],[-20,832,9,8,1]]){
     const k=sstep(718,836,l[1]),p=Object.assign({},sb,{height:640-200*k,gob:0.13+0.075*k});if(l[4])p.sex=1;loops.push([l,tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],l[5]??0.2,3.5,true),'gi',p)])}
