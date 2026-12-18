@@ -60,12 +60,43 @@ function mfField(t,gm,M,gr){ // gr: how tall the folds stand here, 0 to 1
     if(D>mfB)mfF+=D-mfB}
   if(h>M.top-120)mfF=sMin(mfF,M.top-h,40);   // (nothing stands higher than the tube's code looks: a tip that would is rounded off under that level)
 }
-function mfCovG(t,gm){if(gm>=0)return 1;const u=(650+gm)/500;return u>=1?0.62:u>0?0.62*u*sqrt(u):0}   // from far off: how much of each level above the surface the folds fill (measured from the folds)
-function mucGB(t,gm,px,x,y,tm){
+// Lower whole folds by their feet around the outlet. Squeezing each tip
+// separately at the shared wall used to leave detached epithelial slivers.
+function gallFolds(sh){
+  const h=MFG.height=new Float32Array(100+Math.ceil(sh.L*1000/MFG.P)),mouth=sarc(sh,-51,635)*1000;
+  for(let k=0;k<h.length;k++)h[k]=sstep(4100,6400,abs((k-95.5)*MFG.P-mouth))
+}
+function mfCovG(t,gm){
+  if(gm>=0)return 1;
+  const h=MFG.height[floor(t/MFG.P)+96],u=(650+gm/mx(h,0.01))/500;
+  return h<0.12?0:u>=1?0.62:u>0?0.62*u*sqrt(u):0
+}   // from far off: how much of each level above the surface the folds fill (measured from the folds)
+function mucGB(t,gm,px,x,y,tm,sh){
   mfField(t,gm,MFG,1);
   if(mfF<0){gLab='Lumen';return}
   if(mfF<26){gLab='Tall columnar epithelium';colEpi(mfQ,mfF,26,px,5.8,0,5,0.5);if(mfF<1.5)oE+=0.25;return}
+  // Mucous glands are confined to the neck. Each pale acinus must fit
+  // between the epithelium and muscle in the deep lamina propria.
+  if(x> -66000&&x< -53900&&y<644000&&gm>30&&glandCell(x,y,0.65)&&gaX> -65900&&gaX< -54000&&gaY<643900){
+    const d=sdf(sh,gaX/1000,gaY/1000)*1000;
+    if(d>86&&d<tm-43){
+      glandDraw(x,y,px,true);
+      if(gLab==='Mucous gland')gLab='Gallbladder neck gland';
+      return
+    }
+  }
   gLab='Lamina propria';lamina(x,y,px);
+}
+function gallMuscle(x,y,px,g,t,o,t0){
+  // Bundles thin out in the collagen approaching the cystic duct.
+  const k=x< -56000?0:sstep(2.45,0.32,sdf(o.cystic,x/1000,y/1000)-sdf(o.sh,x/1000,y/1000));
+  if(k===1)return ductWall(x,y,px,g,t,o,t0,0.12,1);
+  detrusor(x,y,px,'Muscularis propria');
+  if(k>0){
+    const e=oE,h=oH,l=gLab;oE=oH=0;
+    ductWall(x,y,px,g,t,o,t0,0.12,1);
+    oE=mix(e,oE,k);oH=mix(h,oH,k);if(k<0.5)gLab=l
+  }
 }
 function mfGrowT(x,y){ // low in the isthmus and tall in the ampulla, falling away where the two lips spread into fimbriae
   if(abs(x)<23000)return (0.14+0.18*sstep(15000,23000,abs(x)))*sstep(9500,12000,abs(x));

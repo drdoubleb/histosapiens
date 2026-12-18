@@ -585,27 +585,46 @@ function buildSagittal(){
   // cardia, and the common hepatic and splenic arteries run out of the plane to either side. A centimetre lower the superior mesenteric artery leaves it and runs
   // down behind the neck of the pancreas, then in front of the left renal vein and the third part of the duodenum, each of which crosses the midline
   // in the angle between the artery and the aorta, cut across here; below that it leaves the plane in the root of the mesentery.
-  const pan=add('Pancreas',EL(-35,634,6.5,10.5,0,2),0,pancreas);
+  const mainDuct=pancreaticDuct(EL(-34,635,0.78,0.91,0.24,1.5,true));
+  const pan=add('Pancreas',EL(-35,634,6.5,10.5,0,2),0,pancreas,{main:mainDuct});
   const sb={muc:mucSmall,tm:300,vil:680,fA:1700,fP:6500,cut:30,mH:0.175,mE:0.41};
   const duo=tubeOrg('Duodenum',EL(-27.7,688,2.6,6.5,0,3.8,true),'gi',Object.assign({},sb,{height:550,gob:0.09,fA:1200,tsm:450,sub:(x,y,px)=>brunner(x,y,px,0,0,()=>0.2)}));   // (by the third part few Brunner glands are left)
-  const tco=tubeOrg('Transverse colon',EL(-64,676,10,7.5,0,4.5,true),'gi',{muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:2400,fP:14000,cut:26,mH:0.155,mE:0.33});
-  const loops=[];   // each [centre and radii, organ]: their mesenteries are drawn with the cavity, below
-  for(const l of [[-64,718,9.5,8],[-41,726,9,8.5],[-63,746,9.5,9],[-40,752,9.5,8.5],[-64,774,9.5,9],[-41,779,9,9],[-16,768,8.5,8.5],[-60,801,9.5,8.5],[-36,805,9.5,8.5],[-44,836,9,8.5,1],[-20,832,9,8,1]]){
-    const k=sstep(718,836,l[1]),p=Object.assign({},sb,{height:640-200*k,gob:0.13+0.075*k});if(l[4])p.sex=1;loops.push([l,tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],0.2,3.5,true),'gi',p)])}
+  // Three longitudinal bands on the transverse colon. The mesocolic
+  // band faces the mesocolon, the omental band the greater omentum and
+  // the free band the cavity below. Thin longitudinal fibres link them.
+  const colicCoat=(X,Y)=>{
+    const a=atan2(Y-676,X+64);
+    return 930+690*sstep(0.34,0.095,mn(abs(a+0.45),mn(abs(a+2.47),abs(a-1.57))))
+  };
+  const tco=tubeOrg('Transverse colon',EL(-64,676,10,7.5,0,4.5,true),'gi',{muc:mucColon,tm:520,tsm:500,tmp:1620,bands:colicCoat,tad:250,fA:2400,fP:14000,cut:26,mH:0.155,mE:0.33});
+  const loops=[];   // each [[x,y,rx,ry,male only,tilt],organ]: their mesenteries are drawn with the cavity, below
+  for(const l of [[-64,718,9.5,8],[-40.25,725,10.4,7.1,0,-0.48],[-63,746,9.5,9],[-40,751.5,9.6,9.7,0,0.64],[-64,774,9.5,9],[-40.5,778,9.75,7.35,0,-0.22],[-16,768,7.3,9.7,0,-0.42],[-60,801,9.5,8.5],[-36,805,9.5,8.5],[-44,836,9,8.5,1],[-20,832,9,8,1]]){
+    const k=sstep(718,836,l[1]),p=Object.assign({},sb,{height:640-200*k,gob:0.13+0.075*k});if(l[4])p.sex=1;loops.push([l,tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],l[5]??0.2,3.5,true),'gi',p)])}
   {const aoD=ORG.find(o=>o.name==='Descending aorta');
    const cel=NEW(add('Coeliac trunk',ST([[-15,604],[-19.5,604.3],[-22.5,605.2]],[3,2.9,2.8],3,true),0.6,vessel,{w:600,art:true}));   // (it ends where it divides: the common hepatic and splenic arteries run out of the plane, to either side)
    const lga=NEW(add('Left gastric artery',ST([[-21,603],[-18.6,598],[-16.4,592],[-15.4,586],[-15.6,580.5]],[1,0.95,0.9,0.9,0.85],2.5,true),0.3,vessel,{w:300,art:true}));   // (up behind the stomach to the cardia, where it turns along the lesser curvature)
    const sma=NEW(add('Superior mesenteric artery',ST([[-17,617],[-22,621],[-26,628],[-28.5,637],[-30.5,648],[-32.5,662],[-34.5,680],[-36,697],[-36.8,708]],[3.1,3.05,3,2.95,2.9,2.8,2.7,2.6,2.5],3,true),0.6,vessel,{w:600,art:true}));
    const spv=NEW(add('Splenic vein',EL(-30,624.5,2.2,3,0,2,true),0.35,vessel,{w:350,art:false,xs:true}));
    const lrv=NEW(add('Left renal vein',EL(-24,645,1.6,4,0,2,true),0.35,vessel,{w:350,art:false,xs:true}));
-   aoD.join.push(cel.sh,sma.sh);cel.join=[aoD.sh,lga.sh];sma.join=[aoD.sh];lga.join=[cel.sh]}
+   // The inferior mesenteric artery leaves the aorta at L3, caudal to
+   // the crossing of D3. Only its proximal course lies in this plane.
+   const ima=NEW(add('Inferior mesenteric artery',ST([[-22,699.4],[-25.7,700.2],[-28.45,702.7],[-29.8,706.3],[-30.3,710]],
+     [1.48,1.45,1.38,1.25,0.9],2.5,true,true),0.38,vessel,{w:380,art:true}));
+   // Carry the elastic aortic wall out onto each muscular branch at
+   // its mouth. All three use the same wider grid for that transition.
+   aoD.nameAt=(X,Y)=>Y<585?'Descending aorta':'Abdominal aorta';
+   const rim=widen(aoD.sh,7,false);
+   jn(aoD,cel,[-21,595,-8,614],1200,2350,rim);
+   jn(cel,lga,[-25,594,-16,605],490,1600,3);
+   jn(aoD,sma,[-26,609,-10,632],1350,3200,rim);
+   jn(aoD,ima,[-33,694,-18,709],830,2450,rim)}
 
   // The vessels of the folds. Each loop's artery and vein reach its mesenteric border through the mesentery (mesD: the way the border faces, degrees),
   // and are cut across beside it; near the root lie mesenteric lymph nodes. The middle colic artery and vein run forward in the transverse
   // mesocolon, and the right gastro-omental artery and vein along the greater curvature in the greater omentum.
   const mesD=[-15,-67,-50,-83,-65,-83,-109,-74,-88,-86,-100];
   {const mv=(nm,x,y,r,w,art,sex)=>{const o=NEW(add(nm,EL(x,y,r,r,0,1.2,true),w/1000,vessel,{w,art,xs:true}));if(sex!==undefined)o.sex=sex;return o};
-   loops.forEach(([l,o],i)=>{const ph=mesD[i]*PI/180,t=ph-0.2,re=1/hyp(cos(t)/l[2],sin(t)/l[3]),q=re+1.55+(i===6?1.1:2.3),px=-sin(ph),py=cos(ph),u=i===6?-2.4:0,cx=l[0]+q*cos(ph)+u*px,cy=l[1]+q*sin(ph)+u*py,sg=i%2||i===6?1:-1,j=i<4?'Jejunal':'Ileal';
+   loops.forEach(([l,o],i)=>{const ph=mesD[i]*PI/180,t=ph-(l[5]??0.2),re=1/hyp(cos(t)/l[2],sin(t)/l[3]),q=re+1.55+(i===6?1.1:2.3),px=-sin(ph),py=cos(ph),u=i===6?-2.4:0,cx=l[0]+q*cos(ph)+u*px,cy=l[1]+q*sin(ph)+u*py,sg=i%2||i===6?1:-1,j=i<4?'Jejunal':'Ileal';
      mv(j+' artery',cx+sg*0.75*px,cy+sg*0.75*py,0.22,120,true,o.sex);mv(j+' vein',cx-sg*0.75*px,cy-sg*0.75*py,0.35,60,false,o.sex)});
    mv('Jejunal artery',-44.3,703.4,0.55,230,true);mv('Jejunal vein',-41.6,705.2,0.85,110,false);
    mv('Middle colic artery',-49,661,0.45,200,true);mv('Middle colic vein',-46.5,663.5,0.7,100,false);
@@ -800,7 +819,7 @@ function buildSagittal(){
    const os=[
      {sh:liv.sh,T:0,m:(X,Y)=>sstep(-80,-78.5,X)*sstep(-43.5,-45.5,X)*sstep(562,567,Y),bx:[-82,562,-42,583]},   // the underside of the liver, up to the fissure the lesser omentum is attached in
      {sh:gS,T:4.8,m:(X,Y)=>{const a=sarc(gS,X,Y);return a>=784.13&&a<=839.02?1:a>=712.46&&a<=769.25?sstep(712.46,714.5,a):0},bx:[-82,575,-19,653]},   // the stomach: in front, between the two omenta; behind, the lesser sac
-     {sh:tco.sh,T:2.57,m:(X,Y)=>{const a=ang(-64,676,X,Y);return a>=0.6981&&a<=2.4435?1:0},bx:[-78,672,-50,690]},   // the transverse colon, below, between its mesocolon and the omentum
+     {sh:tco.sh,T:(X,Y)=>1.27+colicCoat(X,Y)/1000,m:(X,Y)=>{const a=ang(-64,676,X,Y);return a>=0.6981&&a<=2.4435?1:0},bx:[-78,672,-50,690]},   // the transverse colon, below, between its mesocolon and the omentum
      {sh:aoD.sh,T:1.5,m:(X,Y)=>sstep(713,718,Y)*sstep(749,744,Y),bx:[-27,710,-15,752]},   // the aorta, below the root of the mesentery
      {sh:utO.sh,T:utT,sex:0,m:(X,Y)=>{curveAt(utO.cv,X,Y);return cvN>0?sstep(20.8,23,cvS):1},bx:[-62,826,5,874]},   // the uterus, all but the front of the cervix
      {sh:vgO.sh,T:2.4,sex:0,m:(X,Y)=>X>2&&Y<876.5?1:0,bx:[1,868,8,878]},   // the posterior fornix of the vagina

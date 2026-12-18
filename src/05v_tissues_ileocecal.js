@@ -107,3 +107,64 @@ function valveTissue(x,y,px,V){
   else if(!small)gOrg=up?C.name:'Caecum';
   return true
 }
+
+// In the terminal ileum a Peyer's patch spans several follicles on one
+// side. In the appendix there are follicles in both walls. t and g are
+// distances along and below the lining (µm). Each field ends between crypts.
+function gutField(t,kind){
+  return kind===2?3906-abs(t-10788):6630-mn(abs(t-25350),abs(t-59670))
+}
+function gutRise(u){
+  const a=mx(0,1-(u/lwF0)**2);
+  return lwF1*a*a
+}
+function gutBorder(u,g,f){
+  // The subepithelial dome narrows into the lymphoid follicle. Evaluate
+  // this at each lymphocyte centre to keep it clear of the epithelium.
+  const e=lwF0-abs(u),d=g+gutRise(u)-26;
+  const wav=34*(vnoise(u/114,g/133,1959)-0.5),a=mn(e-39-mx(g,0)*0.55,lwT-g+27)+wav;
+  return mn(mn(e-6,d),mx(f+42,a)+mx(0,115-abs(f+42-a))**2/460)
+}
+function gutDome(t,g,px,kind){
+  // Leave ordinary villi (ileum) or groups of complete crypts (appendix)
+  // between successive domes. Spare the regular mucosa outside this field.
+  const ile=kind===2,P=ile?7*186:17*78,start=ile?6882:t<42000?18720:53040;
+  const i=floor((t-start)/P),seed=hi(i,start,1955);
+  const left=ile?31+(seed&1)*186:(1+seed%3)*78;
+  const right=ile?6*186-31:(13+(seed>>>4&3))*78;
+  const u=t-start-i*P-(left+right)/2;
+  lwF0=(right-left)/2;
+  if(abs(u)>lwF0)return false;
+  lwF1=ile?96+(seed>>>8&127):55+(seed>>>8&63);
+  lwT=ile?300:420;
+  // Keep the row in register with the ordinary surface cells at
+  // both shoulders, including the curve into the last open crypt.
+  const edge=lwF0-abs(u);
+  let z=g+gutRise(u);
+  if(ile&&edge<32&&z<32){
+    const k=Math.round((t-u+(u<0?-1:1)*(lwF0+31))/62);
+    const d=abs(t-k*62-(h2(k,1,135)-0.5)*7)-4.2;
+    z-=mx(0,28-abs(d-z))**2/112}
+  if(z<0){gLab='Lumen';return true}
+  if(z<(ile?23:21)){
+    gLab='Follicle-associated epithelium';
+    const q=ile||!secDetail?t:t+secDetail*(2.9*speck(t/54,g/42)+0.83*speck(t/11,g/8));
+    const cw=ile?6.4:6.6,near=lwF0-abs(u+(floor(q/cw)+0.5)*cw-t)<16;
+    colEpi(q,z,ile?23:21,px,cw,near?(ile?0.215:0.22):ile?0.035:0.09,ile?floor(t/186)+50:7,ile?0.6:0.55,0,near?(ile?0.082:0.033):0.15);
+    if(ile&&z<1.7)oE+=0.3*det(px,0.5,2.5);
+    return true}
+  const R=mn(lwF0*0.73,(ile?260:229)+(seed>>>16&127)),v=g-(ile?376:429)-(seed>>>24&127);
+  // A few bundles of muscularis mucosae run past the last crypt and
+  // taper among lymphocytes at the shoulder of the dome.
+  const mm=ile?38:42;
+  if(g>lwT-mm&&g<lwT&&edge<142&&abs(g-lwT+mm/2)<mm/2*sstep(142,8,edge)){
+    gLab='Muscularis mucosae';smusL(t,g,px);return true}
+  const f=R*lyO(t,g)-hyp(u,v),b=gutBorder(u,g,f);
+  if(b< -24&&g>=lwT)return false;
+  lwTon=2;lwRp=80;
+  const gc=(seed>>>25)%6?R*(0.27+0.27*h2(i,start,1956)):1e9;
+  lymphWall(t,g,px,f,gc,R,u,v,b);
+  if(px>=14&&b>0)gLab=ile?"Peyer's patch":f>0?'Lymphoid follicle':'Diffuse lymphoid tissue';
+  else if(gLab==='Diffuse lymphoid tissue'&&g<lwT)gLab='Subepithelial dome';
+  return true
+}

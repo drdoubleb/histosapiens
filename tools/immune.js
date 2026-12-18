@@ -29,7 +29,7 @@ for(let i=0;i<6000;i++){
   for(let j=0;j<powers.length;j++){
     const {part,rgb}=at(x,y,powers[j]);total[j]+=rgb[1]/6000;
     if(j===0){
-      const k=['Splenic cord','Splenic sinus'].indexOf(part);assert.ok(k>=0,part);
+      const k=part==='Red pulp macrophage'?0:part==='Splenic sinus endothelium'?1:['Splenic cord','Splenic sinus'].indexOf(part);assert.ok(k>=0,part);
       count[k]++;if(rgb[0]>rgb[2]+45&&rgb[1]<125)red[k]++}}}
 assert.ok(Math.min(...count)>1000);
 assert.ok(red[1]/count[1]>1.7*red[0]/count[0]);

@@ -7,8 +7,8 @@ const folds=organs.filter(row=>row[1]==='Cerebral cortex');
 // A chord or nodal artery is much narrower than the field that shows
 // what it connects. Probe these pins across the usual change of scale.
 const smallCardiac=organs.filter(r=>r[0]==='Sinus node artery'||r[0]==='Bundle of His');
-const cardiacPart=/^(?:Papillary muscle|Chorda tendinea|Supraventricular crest|Aortomitral curtain|Central fibrous body)$/;
-const cardiacDetails=details.filter(r=>cardiacPart.test(r[7]));
+const regionalPart=/^(?:Papillary muscle|Chorda tendinea|Supraventricular crest|Aortomitral curtain|Central fibrous body|Taenia coli|Pyloric sphincter|Peyer.s patch)$/;
+const regionalDetails=details.filter(r=>regionalPart.test(r[7]));
 const search=$('search'),results=$('results'),panel=$('side');
 let index,matches=[],active=-1;
 
@@ -37,6 +37,13 @@ const keywords={
   'Kidney':'renal cortex renal pelvis renal medulla',
   'Urinary pole':'kidney nephron glomerulus', 'Juxtaglomerular apparatus':'kidney nephron JGA',
   'Loop of Henle':'kidney nephron renal medulla', 'Renal papilla':'kidney collecting ducts',
+  'Portal triad':'liver hepatic portal tract venule arteriole bile duct',
+  'Pancreas':'endocrine islets of Langerhans acini exocrine',
+  'Pylorus':'pyloroduodenal junction pyloric canal gastric outlet sphincter',
+  "Peyer's patch":'Peyer patches aggregated lymphoid follicles GALT terminal ileum',
+  'Visceral branches of the aorta':'celiac trunk coeliac artery mesenteric arteries',
+  'Superior mesenteric artery':'SMA midgut origin',
+  'Transverse colon':'taeniae coli teniae mesocolon longitudinal muscle',
   'Hepatocytes':'liver cells hepatic', 'Villus at high power':'small intestine enterocytes',
   'Paneth cells':'small intestine crypts', 'Colon':'large intestine bowel',
   'Oocyte':'ovary egg', 'Spermatogenesis':'testis testes', 'Spermiogenesis':'testis sperm',
@@ -217,7 +224,7 @@ async function sampleField(generation){
     if(region==='Cerebral cortex')continue;
     if(pl===plane&&(sx===-1||sx===sex)&&w>=s*8)add(x*1000,y*1000,2)
   }
-  if(s>=3&&s<=100)for(const [,,x,y,w,pl] of s>35?cardiacDetails:smallCardiac){
+  if(s>=3&&s<=100)for(const [,,x,y,w,pl] of s>35?regionalDetails:smallCardiac){
     if(pl===plane&&w>=s*8)add(x*1000,y*1000,2)
   }
   if(s<=100)for(const st of STOPS){
@@ -262,7 +269,7 @@ function candidates(points,tissues,s){
     const region=part&&!generic.test(part)&&!/(cell|cyte|blast|nucle(us|i)|capillary|leukocyte|macrophage|neuron)\b/i.test(part);
     const local=root===focus;
     const usePart=part&&!(part==='Blood'&&root==='Pulmonary artery')&&
-      (close||region&&(s<15||s<=100&&(plane===2||cardiacPart.test(part)))||local&&s<320&&largeRegion.test(part));
+      (close||region&&(s<15||s<=100&&(plane===2||regionalPart.test(part)))||local&&s<320&&largeRegion.test(part));
     if(p.foldName){
       // Only label the groove over CSF and the gyrus over cortex.
       const groove=/sulcus|fissure/i.test(p.foldName);
@@ -293,6 +300,10 @@ function candidates(points,tissues,s){
     group.score=(best===3?30:best*2)+Math.log2(n+1)+(major?9:0)
       +(overview&&/^(Cerebrum|Heart|Liver)$/.test(name)?5:0)+(group.local&&s>15?6:0)
       +(close&&/cell|cyte|blast|neuron|nucle/i.test(name)?3:0)-(generic.test(name)?6:0);
+    // In a portal triad, prioritise the three profiles over the surrounding stroma.
+    if(close&&group.local&&focus==='Liver'&&best===2&&/^(Bile duct|Hepatic arteriole|Portal venule)$/.test(name))group.score+=6;
+    // At the sagittal aorta, make room for the short visceral origins.
+    if(plane===1&&s>35&&s<=380&&focus==='Abdominal aorta'&&/^(Coeliac trunk|Superior mesenteric artery|Inferior mesenteric artery)$/.test(name))group.score+=18;
     rank.push(group)
   }
   return rank.sort((a,b)=>b.score-a.score)
