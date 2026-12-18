@@ -46,79 +46,229 @@ function esophagealWall(x,y,px,z,t,o,g0,s){
     gLab=inner?'Circular smooth muscle':'Longitudinal smooth muscle'
   }
 }
-function mucEndo(t,gm,px,x,y,tm){ // proliferative-phase endometrium
-  if(gm<0){gLab='Uterine cavity';return}
-  t+=500*vnoise(x/900,y/900,360);
-  const P=210,k=floor(t/P),hk=h2(k,0,361),dx=t-(k+0.5)*P-(hk-0.5)*60+26*sin(gm/170+hk*9),Dg=tm-260,rl=13;
-  // Leave out whole glands round the two tubal openings. Their centres, allowing
-  // for the mean displacement above, are counted from the right cornu along
-  // the 62.84 mm coronal outline. The other cornu is 18 mm along it.
-  const centre=(k+0.5)*P-250,clear=gPl!==0||centre>1450&&centre<61300&&abs(centre-18000)>1850;
-  const cy=gm<-8?-8:gm>Dg-rl?Dg-rl:gm,dcap=hyp(dx,gm-cy)-rl,inG=clear&&dcap<gm,dl=inG?dcap:gm;
-  if(dl<0){gLab='Gland lumen';return}
-  if(dl<19){gLab=inG?'Endometrial gland':'Surface epithelium';colEpi(inG?gm+(dx>0?4000:0)+k*977.3:t,dl,19,px,5.6,0,k,0.5);return}
-  if(px<12){voro(x,y,340,0.9,363);if(h2(vI,vJ,364)<0.3&&vF<15){gLab='Spiral arteriole';if(vF<6)oR+=1.3*rbcM(x,y,px,365,0.8);else{oE+=0.8;oH+=0.25}return}}
-  gLab=gm>tm-750?'Stratum basalis':'Endometrial stroma';oE+=0.22;cellsN(x,y,px,8.2,gm>tm-750?0.88:0.76,2.5,1.75,0.3,362);
+// Distance along a gland at the level of the nuclear row. Follow it round
+// the blind end and down the other side, keeping the cells their own width.
+function uterineQ(g,dx,end,r,k){
+  return (g>=end?atan2(dx,g-end)*r:(dx>0?1:-1)*(end-g+PI*r/2))+k*977.3
 }
-function graaf(x,y,px,r,dx,dy){ // antral follicle, 2.5 mm
-  if(r>2390){gLab='Theca externa';fibro(x,y,px,0.62,379);return}
-  if(r>2290){gLab='Theca interna';oE+=0.5;cellsN(x,y,px,10,0.7,2.6,1.6,0.5,380);return}
+// At the internal os the loose cellular stroma blends into the more
+// fibrous cervical stroma. The two epithelial types remain distinct.
+function uterineStroma(x,y,px,basal,cervical){
+  const w=gPl?sstep(-1,1,cervical?-arcD:arcD):1;
+  gLab=cervical?'Cervical stroma':basal?'Stratum basalis':'Endometrial stroma';
+  if(w===0){fibro(x,y,px,0.62,523);return}
+  const h0=oH,e0=oE;
+  oE+=0.22;cellsN(x,y,px,8.2,basal?0.88:0.76,2.5,1.75,0.3,362);
+  if(w<1){
+    const h=oH,e=oE;oH=h0;oE=e0;fibro(x,y,px,0.62,523);
+    oH=mix(oH,h,w);oE=mix(oE,e,w)}
+}
+function endoGland(t,gm,px,x,y,tm,room){
+  // Around the narrow end of the cavity the glands fan out. Count them by
+  // angle around the rounded tip, then measure each width at its own depth.
+  // A distance along the polygon alone would give broad, folded lumens
+  // where the nearest point stays on one corner for a whole sector.
+  const mid=gPl?60470:40420;
+  let spread=1;
+  if(abs(t-mid)<3400){
+    const a=x+44000,b=y-846000,u=gPl?-0.957*a-0.29*b:y-847750,v=gPl?-0.29*a+0.957*b:-x,
+      r=gPl?900:1100,w=sstep(3400,2000,abs(t-mid));
+    t=mix(t,mid+(u>=0?r*atan2(v,u):(v<0?-1:1)*(PI*r/2-u)),w);
+    spread+=w*sstep(-320,320,u)*gm/r
+  }
+  const P=210,k=floor((t+170)/P),hk=h2(k,0,361),centre=(k+0.5)*P-170;
+  // No truncated glands at either cornu or on either side of the internal
+  // os. As in the cervix, these distances are measured along the lumen.
+  const clear=gPl?centre>21580&&centre<98200:centre>1450&&centre<61300&&abs(centre-18000)>1850;
+  const dx=(t-centre-(hk-0.5)*46)*spread+24*sin(gm/190+hk*9)+40*(vnoise(x/850,y/850,360)-0.5),
+    rl=11+5*hk,end=tm-170-370*h2(k,1,361)-rl,dcap=hyp(dx,mx(0,gm-end))-rl,
+    inG=clear&&dcap<gm,dl=inG?dcap:gm;
+  if(room)return dl-19;
+  if(dl<0){gLab='Gland lumen';return true}
+  if(dl<19){
+    gLab=inG?'Endometrial gland':'Surface epithelium';
+    // Closely packed, elongated nuclei at staggered heights in the
+    // proliferating glands. The surface keeps a single regular row.
+    if(!inG){colEpi(t,dl,19,px,5.6,0,0,0.5);return true}
+    const q=uterineQ(gm,dx,end,rl+12,k),c=floor(q/5.3),h=h2(c,k,359),f=q-(c+0.5)*5.3;
+    oE+=0.46+0.08*h+0.17*line(dl,1.3,px);
+    oH+=0.07+mix(0.20,nucl(dl-9-5.4*h,f,4.1,1.74,1,0,px,2,0.32),det(px,1.5,5));return true}
+  return false
+}
+function mucEndo(t,gm,px,x,y,tm,sh){ // proliferative-phase endometrium
+  if(gm<0){gLab='Uterine cavity';return}
+  if(endoGland(t,gm,px,x,y,tm,false))return;
+  if(px<16){
+    voro(x,y,340,0.9,363);
+    if(vF<15&&h2(vI,vJ,364)<0.3){
+      // Test the centre of the vessel so neither a gland nor the muscle
+      // coat takes a bite out of its wall.
+      const X=x-vDx,Y=y-vDy,G=1000*sdf(sh,X/1000,Y/1000);
+      if(G>40&&G<tm-60&&endoGland(1000*sarc(sh,X/1000,Y/1000),G,px,X,Y,tm,true)>24){
+        const w=det(px,4,16),h=oH,e=oE,r=oR;
+        vesselRing(x,y,px,vDx,vDy,vF,15,7,vI*5+vJ);
+        oH=mix(h+0.20,oH,w);oE=mix(e+0.22,oE,w);oR=mix(r,oR,w);
+        gLab='Spiral arteriole';return}}}
+  uterineStroma(x,y,px,gm>tm-750,false)
+}
+// The cumulus joins the membrana granulosa through a rounded shoulder.
+function granulosaEdge(r,ox,oy,ro){
+  const ca=ro-(218+44*(vn1p((atan2(oy,ox)/TAU+0.5)*6,6,391)-0.5)),cb=2170-r;
+  return sMin(ca,cb,70)
+}
+// At both edges of the granulosa layer, judge each nucleus by its centre.
+function granulosaN(dx,dy,u,v,i,j,sg,px,near){
+  if(h2(i,j,383)>=0.9)return 0;
+  const a=2.5*(0.85+0.3*h2(i,j,384));
+  if(near){
+    const x=dx-sg*u,y=dy-v,r=hyp(x,y),ro=hyp(x-1830,y-720);
+    if(ro<85+a||r>2290-a||granulosaEdge(r,x-1830,y-720,ro)>-a)return 0}
+  return nucl(u,v,a,a*0.88,1,0,px,1.9,0.25)
+}
+function graaf(x,y,px,r,dx,dy){ // antral follicle, radius 2.5 mm
+  if(r>2390){gLab='Theca externa';fibro(x,y,px,0.59+0.03*det(px,0.5,5),379);return}
+  if(r>2290){gLab='Theca interna';oE+=0.46+0.04*det(px,0.5,6);cellsN(x,y,px,10,0.7,2.6,1.6,0.5,380);return}
   const ox=dx-1830,oy=dy-720,ro=hyp(ox,oy);
-  if(ro<62){gLab='Oocyte';oE+=0.46*(1+0.12*(vnoise(x/2,y/2,381)-0.5)*det(px,0.6,3));oH+=nucl(ox-10,oy+7,13.5,13,1,0,px,0.62,1);return}
-  if(ro<73){gLab='Zona pellucida';oE+=1.0;return}
-  // the cumulus: an uneven mound of granulosa cells round the oocyte, joined to the wall of the follicle by a smooth shoulder
-  const ca=ro-(218+44*(vn1p((atan2(oy,ox)/TAU+0.5)*6,6,391)-0.5)),cb=2170-r,ch=c01(0.5+0.5*(cb-ca)/70);
-  if(mix(cb,ca,ch)-70*ch*(1-ch)<0){gLab=ro<280?'Cumulus oophorus':'Membrana granulosa';oE+=0.3;cellsN(x,y,px,7.6,0.9,2.5,1.9,0.25,382);return}
+  if(ro<62){
+    gLab='Oocyte';oE+=(0.435+0.025*det(px,0.5,6))*(1+0.12*(vnoise(x/2,y/2,381)-0.5)*det(px,0.6,3));
+    oH+=nucl(ox-10,oy+7,13.5,13,1,0,px,0.62,1);
+    if(px<6)oH+=1.72*aa(2.55-hyp(ox-7.5,oy+5),px)*det(px,2,6);
+    return}
+  if(ro<73){gLab='Zona pellucida';oE+=0.94+0.06*det(px,0.5,6);return}
+  if(ro<85){ // the innermost row of the cumulus is radially arranged
+    gLab='Corona radiata';oE+=0.332+0.038*det(px,0.5,6);
+    const w=det(px,1.5,5);
+    oH+=w?mix(0.286,ringN(atan2(oy,ox),ro,ro,79,74,3.65,2.04,px,1.85,0.32,384),w):0.286;
+    return}
+  const edge=granulosaEdge(r,ox,oy,ro);
+  if(edge<0){
+    gLab=ro<280?'Cumulus oophorus':'Membrana granulosa';
+    // From 6 µm/px the measured transmitted light of the nuclear field.
+    const w=det(px,1.5,6),fine=det(px,0.5,4);
+    oE+=0.27+0.03*fine;
+    if(!w){oH+=0.25;return}
+    const near=edge> -12||ro<97||r>2278,sg=x>0?1:-1;
+    voro2(x,y,7.6,0.9,382);
+    let h=granulosaN(dx,dy,vDx,vDy,vI,vJ,sg,px,near);
+    if(vF2<3+px)h=mx(h,granulosaN(dx,dy,wDx,wDy,wI,wJ,sg,px,near));
+    oH+=mix(0.25,h*(0.78+0.22*fine),w);return}
   gLab='Antrum (follicular fluid)';oE+=0.13+0.06*vnoise(x/70,y/70,383);
 }
-function luteum(x,y,px,r){
-  if(r<650*(1+0.25*vnoise(x/400,y/400,384))){gLab='Central coagulum';fibro(x,y,px,0.3,385);oR+=0.12;return}
-  gLab='Granulosa lutein cells';
-  // Match the pale cytoplasm and sparse nuclei at 1 µm, including the
-  // contribution of the vascular septa once they can no longer be seen.
-  if(px>40){oE+=0.52;oH+=0.09;return}
-  const sep=abs(vnoise(x/420,y/420,386)-0.5);
-  if(sep<0.02){gLab='Vascular septum';fibro(x,y,px,0.5,387);if(px<6)oR+=rbcM(x,y,px,388,0.25);return}
-  voroB(x,y,24,0.85,389);const w=det(px,3,12);
-  if(vB<0.9&&px<5&&vnoise(x/30,y/30,390)>0.6){gLab='Capillary';oE+=0.2;oR+=rbcM(x,y,px,393,0.8)*1.2;return}
-  oE+=(0.52+0.04*w-0.12*line(vB,0.35,px)*w)*(1+0.22*(vnoise(x/2.2,y/2.2,394)-0.5)*det(px,0.6,3));
-  oH+=0.05+mix(0.04,nucl(vDx,vDy,3.6,3.5,1,0,px,1.45,0.8),w);
+// Smaller, darker theca lutein cells cluster at the periphery and along
+// the vessels entering the folds. Keep distances to the nearest interface
+// for whole nuclei and capillaries, and the offset along each septum.
+let luteClear=0,luteOff=0;
+function luteRegion(x,y,r,angle,rim){
+  const inner=r-(720+100*sin(2*angle)+82*sin(5*angle+0.25)+244*(vnoise(x/235,y/235,384)-0.5));
+  if(inner<0)return 'Central coagulum';
+  const turn=angle/TAU+0.5,t=turn*11+0.22*sin(3*angle)+0.28*sin(2*angle+1)+0.33*(vnoise(x/510,y/510,386)-0.5),k=floor(t);
+  const depth=365+1410*h2((k+11)%11,0,387);
+  luteOff=(t-k-0.5)*TAU*r/11;
+  const branch=hyp(luteOff,mx(0,rim-depth)),gap=branch-(29+55*sstep(1300,0,rim));
+  if(gap<0)return branch<10?'Septal vessel':'Vascular septum';
+  const layer=sMin(gap,rim,175)-(210*vnoise(x/240,y/220,394)-40+58*sstep(300,0,gap))*sstep(1470,620,rim);
+  luteClear=mn(mn(rim,inner),mn(gap,abs(layer)));
+  return layer<0?'Theca lutein cells':'Granulosa lutein cells'
+}
+function luteum(x,y,px,r,angle,rim,dx,dy,sg){
+  const region=gLab=luteRegion(x,y,r,angle,rim);
+  if(region==='Central coagulum'){
+    fibro(x,y,px,0.34,385);const w=det(px,2,7),blood=0.27+0.92*vnoise(x/170,y/170,385);
+    oR+=blood*(w?mix(0.295,(0.92+0.24*det(px,0.5,2))*rbcM(x,y,px,1385,0.78),w):0.295);return}
+  if(region==='Vascular septum'){fibroL(r,luteOff,px,0.46+0.02*det(px,0.5,5));return}
+  if(region==='Septal vessel'){
+    const w=det(px,2,6);oE+=0.12;
+    oR+=w?mix(0.22,1.36*rbcOn(r,luteOff,px,luteOff,0,-1,6.4,388,0.92),w):0.22;
+    return}
+  const theca=region==='Theca lutein cells',size=theca?14.5:24,w=det(px,1.6,8);
+  const E=(theca?0.645:0.515)+0.042*(vnoise(x/124,y/124,1384)-0.5),H=theca?0.173:0.087;
+  if(!w){oE+=E;oH+=H;return}
+  unitBorder(x,y,size,0.72,389);
+  const i=vI,j=vJ,u=vDx,v=vDy,b=vB,f=vF;
+  let cap=!theca&&f<7.4&&h2(i,j,391)<0.22&&cellInr(i,j,size,0.72,389)>7.4,show=true;
+  if(f<8&&luteClear<48){
+    const cx=dx-sg*u,cy=dy-v,a=atan2(cy,cx),d=hyp(cx,cy),z=2650+185.5*sin(7*a)-d;
+    show=z>5&&luteRegion(x-u,y-v,d,a,z)===region&&luteClear>5;
+    cap=cap&&show&&luteClear>13}
+  // Cross sections of capillaries, with room for a red cell and a flattened endothelial nucleus.
+  if(cap){
+    const a=TAU*h2(i,j,392),c=cos(a),s=sin(a),p=u*c+v*s,q=v*c-u*s;
+    const d=hyp(p,q*1.18),R=6.1+1.3*h2(i,j,393);
+    if(d<R){
+      gLab='Capillary';
+      if(d<R-1.7){
+        oE+=mix(E,0.09,w);oH+=H*(1-w);
+        if(h2(i,j,394)<0.83)oR+=1.38*w*redFree(u,v,px,3.38,hi(i,j,395))}
+      else{
+        oE+=mix(E,0.55,w);
+        oH+=mix(H,h2(i,j,396)<0.58?nucl(p-R+0.95,q,0.9,2.65,1,0,px,1.86,0.22):0.05,w)}
+      return}}
+  const tone=0.89+0.22*h2(i,j,395),a=theca?2.85:3.75;
+  oE+=mix(E,((E+0.012+0.042*det(px,0.5,4))*tone-0.12*line(b,0.46,px))*(1+0.22*(vnoise(x/2.2,y/2.2,394)-0.5)*det(px,0.6,3)),w);
+  oH+=mix(H,(theca?0.085:0.05)+(show?nucl(u,v,a,a*0.96,1,0,px,1.29+0.26*det(px,0.5,4),theca?0.38:0.8):0),w);
+}
+// Flattened pregranulosa cells give way to one, then several, cuboidal rows.
+// A growing oocyte acquires a zona pellucida. Keep every profile inside its own patch.
+function corticalFollicle(x,y,px,o){
+  voro(x,y,150,0.9,373);const i=vI,j=vJ,h=h2(i,j,374);
+  if(h>=0.42)return false;
+  const R=h<0.3?17:h<0.39?34:62,r=vF;
+  if(r>=R||cellInr(i,j,150,0.9,373)<R+1)return false;
+  const dc=-sdf(o.sh,(x-vDx)/1000,(y-vDy)/1000)*1000;
+  if(dc<=95+R||dc>=1555-R)return false;
+  const rad=R===17?11:R===34?21:36;
+  if(r<rad){gLab='Oocyte';oE+=0.42;oH+=nucl(vDx-1.5,vDy+1,rad*0.47,rad*0.46,1,0,px,0.8,1);return true}
+  if(R>17&&r<rad+(R===34?3.5:6)){gLab='Zona pellucida';oE+=0.89;return true}
+  gLab=R===17?'Primordial follicle':R===34?'Primary follicle':'Preantral follicle';oE+=0.46;
+  const layer=R===17?14:R===34?29:r<52?47:57,n=Math.round(TAU*layer/(R===17?12:8.6));
+  oH+=0.06+mix(0.34,ringN(atan2(vDy,vDx),r,r,layer,n,R===17?1.3:2.7,R===17?3.35:2.55,px,1.8,0.3,i*7+j+layer),det(px,1.5,5));
+  return true
+}
+// A vessel must clear the antral follicle, the corpus luteum and its scar
+// by the full radius at its own centre. Include the slopes of the folded rims.
+function ovarianClear(x,y,R){
+  if(hyp(x+3.6,y-0.2)<2.5+R)return false;
+  if(hyp(x-3.4,y+0.5)<2.65+0.1855*sin(7*atan2(y+0.5,x-3.4))+1.2*R)return false;
+  return hyp(x-0.3,y-3.7)>1+0.2*sin(5*atan2(y-3.7,x-0.3))+1.65*R
 }
 const OVV=[0.013,-0.012,0.03];   // what the medulla's vessels add to its colour from far off (haematoxylin, eosin, red: measured)
 function ovary(x,y,px,d,o){
-  const dep=-d*1000;
-  if(dep<12){gLab='Surface epithelium';oE+=0.5;oH+=0.5;return}
-  if(dep<90){gLab='Tunica albuginea';fibroD(x,y,px,0.8,o,dep);return}
-  const lx=(x/1000-o.cx)*o.sg,ly=y/1000-o.cy;
+  const dep=-d*1000,lx=(x/1000-o.cx)*o.sg,ly=y/1000-o.cy;
+  if(dep<12){
+    gLab='Surface epithelium';oE+=0.46+0.04*det(px,0.5,6);
+    // A single low cuboidal row following the tilted ellipse, with a
+    // whole number of cells so the first and last meet at the pole.
+    const w=det(px,1.5,5);
+    if(w){const th=atan2(0.98007*ly+0.19867*lx,(0.98007*lx-0.19867*ly)*6.5/9.5);
+      oH+=mix(0.29,0.05+ringN(th,8000,dep,6.5,4600,3.02,3.28,px,1.83,0.3,368),w)}
+    else oH+=0.29;
+    return}
+  if(dep<90){gLab='Tunica albuginea';fibroD(x,y,px,0.76+0.04*det(px,0.5,8),o,dep);return}
   let dx=lx+3.6,dy=ly-0.2,r=hyp(dx,dy)*1000;
   if(r<2500){graaf(x,y,px,r,dx*1000,dy*1000);return}
   dx=lx-3.4;dy=ly+0.5;r=hyp(dx,dy)*1000;
-  if(r<2650*(1+0.07*sin(7*atan2(dy,dx)))){gOrg='Ovary · corpus luteum';luteum(x,y,px,r);return}
+  if(r<2836){
+    const a=atan2(dy,dx),rim=2650+185.5*sin(7*a)-r;
+    if(rim>0){gOrg='Ovary · corpus luteum';luteum(x,y,px,r,a,rim,dx*1000,dy*1000,o.sg);return}}
   dx=lx-0.3;dy=ly-3.7;r=hyp(dx,dy)*1000;
   if(r<1000*(1+0.2*sin(5*atan2(dy,dx)))){gLab='Corpus albicans';fibro(x,y,px,0.36,372);return}
-  // primordial and primary follicles of the cortex: each whole, by where its own centre lies
-  if(dep<1700&&px<30){voro(x,y,150,0.9,373);const h=h2(vI,vJ,374);
-    if(h<0.42){const R=h<0.3?17:34,rr=vF;
-      if(rr<R){const dc=-sdf(o.sh,(x-vDx)/1000,(y-vDy)/1000)*1000;
-        if(dc>95+R&&dc<1555-R){
-          if(rr<R*0.62){gLab='Oocyte';oE+=0.42;oH+=nucl(vDx-1.5,vDy+1,R*0.3,R*0.29,1,0,px,0.8,1);return}
-          gLab=h<0.3?'Primordial follicle':'Primary follicle';oE+=0.5;
-          oH+=0.06+mix(0.4,ringN(atan2(vDy,vDx),rr,rr,R*0.81,R<20?7:13,R<20?1.5:2.7,R<20?3.4:2.6,px,1.8,0.3,vI*7+vJ),det(px,1.5,5));return}}}}
+  if(dep<1700&&px<30&&corticalFollicle(x,y,px,o))return;
   // vessels of the medulla: whole or absent
   // (They do not vanish at one magnification: between 30 and 90 um a pixel each fades into the stroma, which takes up what they add to its colour.)
   const vw=det(px,30,90);
   if(dep>1800&&px<90){voro(x,y,380,0.9,376);const h=h2(vI,vJ,377),dx=vDx,dy=vDy,r=vF,vi=vI,vj=vJ;
     if(h<0.6){const R=mn(40+70*h2(vi,vj,378),cellInr(vi,vj,380,0.9,376)-8);
-      if(R>14&&r<R&&-sdf(o.sh,(x-dx)/1000,(y-dy)/1000)*1000>1800+R+12){gLab='Medullary vessel';
+      if(R>14&&r<R&&-sdf(o.sh,(x-dx)/1000,(y-dy)/1000)*1000>1800+R+12
+        &&ovarianClear(lx-o.sg*dx/1000,ly-dy/1000,R/1000)){gLab='Medullary vessel';
         if(vw>=1){vesselRing(x,y,px,dx,dy,r,R,R*0.36,vi*5+vj);return}
-        const e0=oE,h0=oH,r0=oR;fibro(x,y,px,0.5,396);const e1=oE+OVV[1]*(1-vw),h1=oH+OVV[0]*(1-vw),r1=r0+OVV[2]*(1-vw);oE=e0;oH=h0;vesselRing(x,y,px,dx,dy,r,R,R*0.36,vi*5+vj);
+        const e0=oE,h0=oH,r0=oR;fibro(x,y,px,0.475+0.025*det(px,0.5,6),396);const e1=oE+OVV[1]*(1-vw),h1=oH+OVV[0]*(1-vw),r1=r0+OVV[2]*(1-vw);oE=e0;oH=h0;vesselRing(x,y,px,dx,dy,r,R,R*0.36,vi*5+vj);
         oE=mix(e1,oE,vw);oH=mix(h1,oH,vw);oR=mix(r1,oR,vw);return}}}
   if(dep>1800&&vw<1){oH+=OVV[0]*(1-vw);oE+=OVV[1]*(1-vw);oR+=OVV[2]*(1-vw)}
   // stroma: cellular whorls in the cortex easing into the looser collagen of the medulla
   const w=sstep(1560,1800,dep);gLab=w<0.5?'Cortical stroma':'Ovarian medulla';
-  if(w<=0){smusF(x,y,px,1);return}
-  if(w>=1){fibro(x,y,px,0.5,396);return}
-  const e0=oE,h0=oH;smusF(x,y,px,1);const e1=oE-e0,h1=oH-h0;oE=e0;oH=h0;fibro(x,y,px,0.5,396);
+  if(w<=0){smusF(x,y,px,1);oE-=0.041*(1-det(px,0.5,5));return}
+  if(w>=1){fibro(x,y,px,0.475+0.025*det(px,0.5,6),396);return}
+  const e0=oE,h0=oH;smusF(x,y,px,1);const e1=oE-e0-0.041*(1-det(px,0.5,5)),h1=oH-h0;oE=e0;oH=h0;fibro(x,y,px,0.475+0.025*det(px,0.5,6),396);
   oE=e0+mix(e1,oE-e0,w);oH=h0+mix(h1,oH-h0,w);
 }
 // Area means from the fields of tubules, then the individual compartments.
@@ -153,6 +303,7 @@ function tubuleTint(x,y,px,size,seed,r){
   return det(px,90,240)*(seed===332?0.15*(0.19-sstep(0.45,0,q)):
     0.098*(sstep(0.19,0.40,q)*sstep(0.65,0.44,q)-0.48))}
 function testis(x,y,px,d,o){
+  if(d>=0)return testisSerosa(x,y,px,d*1000,o.junction);
   const dep=-d*1000;
   if(dep<420){gLab='Tunica albuginea';fibroD(x,y,px,0.85,o,dep);return}
   gLab='Seminiferous tubules';
@@ -165,7 +316,12 @@ function testis(x,y,px,d,o){
   if(rb<4){ // interstitium, with Leydig cells as whole polygonal cells in the gaps where three tubules meet
     gLab='Interstitium';E=0.28;H=0.03;
     if(px>=12){E=TIE;H=TIH}
-    if(rb>2.2){gLab='Peritubular myoid layer';E=0.585+0.035*secDetail;H=0.03}
+    if(rb>2.2){
+      gLab='Peritubular myoid layer';E=0.585+0.035*secDetail;
+      // Flattened myoid nuclei follow the basement membrane, including
+      // where a profile curves away from the testicular capsule.
+      H=0.16;
+      if(px<3)H=mix(H,ringN(atan2(Y,X),r,rb,3.1,Math.round(TAU*inr/36),0.56,4.7,px,1.87,0.16,vI+vJ*31),det(px,0.7,3))}
     else if(px<12){voroB(x,y,13.5,0.8,333);const lb=vB,lx=vDx,ly=vDy,li=vI,lj=vJ;
       if(vnoise((x-lx)/48,(y-ly)/48,334)>0.52&&semRb(x-lx,y-ly)<-0.8){gLab='Leydig cell';E=0.6+0.08*vnoise(x/1.7,y/1.7,338)*det(px,0.6,2)-0.16*line(lb,0.4,px)*det(px,0.8,3);H+=nucl(lx,ly,2.7,2.6,1,0,px,1.6,0.75)}
       if(px>2){const w=det(px,2,12);H=mix(TIH,H,w);E=mix(TIE,E,w)}}}
@@ -407,6 +563,14 @@ function scrotalWall(x,y,px,dS,a){
   if(dep<1150){skin(x,y,px,dep,x/1000,y/1000,false,a.sh,1150);return}
   gOrg='Scrotum';
   if(dep<1800){detrusor(x,y,px,'Dartos muscle');return}
+  // The dartos continues into the midline fibromuscular septum. The
+  // sagittal cut passes through a testis, to one side of that partition.
+  if(!gPl&&abs(x)<400){
+    const w=(48+210*sstep(955000,941000,y)+244*sstep(961000,976000,y))*sstep(924000,933000,y);
+    const u=x-w*(0.17*sin(y/1430)+0.09*sin(y/596));
+    if(abs(u)<w){
+      gLab='Scrotal septum';
+      fibMus(x,y,px,vnoise(u/175,y/580,1575)-0.45*sstep(0.6,1,abs(u)/w),0.63);return}}
   gLab='Loose connective tissue';fibro(x,y,px,0.36,421);
 }
 // The smaller intercalated ducts have a narrow opening and a single row

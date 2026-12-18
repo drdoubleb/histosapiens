@@ -40,8 +40,60 @@ function spermaticTract(sag,pro){
   const sh=mkShape(strokeP(course,0.18,0.32),2.45,0.32);
   const paired=sag?null:pelvicDucts(pro,sides);
   sides(m=>NEW(add('Ductus deferens',m(sh),1.36,vasDeferens,{sex:1,any:true,sag,cv,paired})));
-  sides(m=>add('Testis',m(test),0,testis,{sex:1,app,junction}));
+  const cx=sag?-55:10.55,cy=sag?931:932.2,cord=EL(cx,cy,3.12,3.12,0,0.4);
+  sides(m=>NEW(add('Spermatic cord',m(cord),0,spermaticCord,{sex:1,app,sag,cx,cy})));
+  junction.vas=sh;
+  sides(m=>add('Testis',m(test),0.072,testis,{sex:1,app,junction}));
   sides(m=>add('Epididymis',m(epi),0,epididymis,{sex:1,app,junction,cv}));return paired}
+
+// The vas runs in the section. The winding artery and pampiniform veins
+// beside it cross obliquely, with cremaster fascicles at the periphery.
+// Local centre, semiaxes, tilt and muscular wall (zero for a fascicle).
+const cordProfiles=[
+  [0,0,514,480,0.2,139],
+  [-1280,-80,980,440,-1.63,45],[826,-1050,788,550,0.79,55],[-640,-1520,653,452,0.17,49],
+  [1205,480,815,600,-0.69,66],[-217,1250,693,484,0.43,51],[865,1690,322,293,-0.5,36],
+  [-1840,1300,545,275,0.67,26],[-2210,220,721,229,-1.12,31],
+  [2150,810,977,247,-1.10,0],[2102,-880,655,294,1.22,0],[-575,2070,519,210,0.34,0]
+].map(([u,v,a,b,t,w])=>({u,v,a,f:sqrt(b/a),R:sqrt(a*b),c:cos(t),s:sin(t),w}));
+function spermaticCord(x,y,px,d,o){
+  const X=(o.sag?x:abs(x))-1000*o.cx,Y=y-1000*o.cy;
+  // A single gently varying field bends neighbouring veins round one
+  // another without letting their walls collide. Keep the artery rounder.
+  const a=o.sag?Y:X,b=o.sag?-X:Y,w=sstep(310,1200,hyp(a,b));
+  const A=a+w*(106*sin(Y/379+X/875)+49*sin(X/186));
+  const B=b+w*(104*sin(X/436-Y/675)+54*sin(Y/181));
+  for(let i=0;i<cordProfiles.length;i++){
+    const p=cordProfiles[i],u=A-p.u,v=B-p.v;
+    if(abs(u)>p.a||abs(v)>p.a)continue;
+    // Map the oblique section to a circle of equal area so the more
+    // elongated veins keep the same density of smooth muscle nuclei.
+    const dx=(u*p.c+v*p.s)*p.f,dy=(v*p.c-u*p.s)/p.f,r=hyp(dx,dy);
+    if(r>=p.R)continue;
+    if(r>p.R-18)fibro(x,y,px,0.56,0);
+    else if(p.w)vesselRing(x,y,px,dx,dy,r,p.R-18,p.w,1561+i);
+    else muscleX(x,y,px);
+    gLab=!p.w?'Cremaster muscle':i?'Pampiniform plexus':'Testicular artery';return}
+  return false}
+
+// Thin serous sac on the free surface. The leaves meet near the attached
+// border. Neither the slit nor its lining should cross the efferent ducts.
+function testisSerosa(x,y,px,q,j){
+  const X=j.sag?x/1000:abs(x)/1000,Y=y/1000;
+  let room=mn(sdf(j.epi,X,Y),sdf(j.neck,X,Y));
+  // In the coronal teaching plane the vas passes in front of the medial
+  // surface. Its culling stroke already accounts for 0.18 mm of its radius.
+  if(!j.sag)room=mn(room,sdf(j.vas,X,Y)-0.862);
+  const k=sstep(0.04,0.4,room);
+  if(q>=72*k)return false;
+  gOrg='Tunica vaginalis';
+  if(q>14*k&&q<42*k){gLab='Serous cavity';oE+=0.014;return}
+  // Elliptic angle wraps behind the epididymis, outside the sac.
+  const s=12400*atan2(Y-(j.sag?950:958),1.63*(X-(j.sag?-53:11.5)));
+  const outer=q>=42*k,g=outer?q-42*k:14*k-q;
+  pleuralLeaf(s,g,px,outer,outer?11:0);
+  gLab=g<3?(outer?'Parietal mesothelium':'Visceral mesothelium'):(outer?'Parietal layer':'Visceral layer')
+}
 
 // Trace a small network once, including the islands of stroma between
 // anastomosing channels. Local v runs from the head into the mediastinum.
@@ -88,7 +140,9 @@ function profileRoom(o,x,y){
       const A=X-j.head[0],B=Y-j.head[1],f=sdf(j.net[0],A*j.a+B*j.b,B*j.a-A*j.b);
       const q=o.cv?mn(f-0.077,mn(td-0.03,-sdf(j.epi,X,Y)-0.19)):mn(f-0.089,d+0.13);
       r=mn(r,mx(d,q))}}
-  if(o.cv&&Y>(j.sag?953:968)&&curveAt(o.cv,X,Y)){
+  // Outside the measured band the signed offset reads +band. Don't
+  // interpolate that value with a negative offset at the far edge.
+  if(o.cv&&Y>(j.sag?953:968)&&sdf(j.vas,X,Y)<1.65&&curveAt(o.cv,X,Y)){
     const c=o.cv,w=sstep(2.1,7.9,cvS);
     let n=abs(cvN);
     if(cvS<0.38){
@@ -213,7 +267,7 @@ function pelvicDucts(pro,sides){
   const sh=unite([stem,lateral],0.36,0.035,1.28,0.055,15.28,893.08);
   const sv=EL(18.23,896.46,6.51,2.6,-0.3,2);
   sides(m=>NEW(add('Ejaculatory duct',m(sh),1.06,coronalOutlet,{sex:1,pro,sv,duct:sh})));
-  sides(m=>NEW(add('Seminal vesicle',m(sv),0,seminalVesicle,{sex:1})));
+  sides(m=>NEW(add('Seminal vesicle',m(sv),0,seminalVesicle,{sex:1,duct:m(sh)})));
   return sh}
 // Continue the count of cells on the long shaft onto the confluence.
 // The offsets match the shaft's two counts just before the join. Put the
@@ -255,13 +309,12 @@ function coronalOutlet(x,y,px,d,o){
   else if(X>5.56)gOrg='Duct of seminal vesicle';
   const sv=X>10.6?sdf(o.sv,X,Y):2;
   let g=D,edge=1;
-  if(sv< -0.9){
-    if(D>10)return false;
-    gOrg='Seminal vesicle';seminalVesicle(x,y,px,sv,o,-D);return}
+  if(sv< -0.9)return false;
   if(sv<0.52){
     const floorSV=1000*(sv+0.9);
     if(D-floorSV>440)return false;
-    edge=sstep(435,-70,D-floorSV);g=sMin(D,floorSV,440)}
+    edge=sstep(435,-70,D-floorSV);g=sMin(D,floorSV,440);
+    if(D>floorSV&&g<60)return false}
   const end=sstep(898.54,900.7,Y)*sstep(6.53,5.1,X);
   const tm=100+40*amp+35*side,th=(256+225*amp+75*side)*(1-end),coat=100*(1-end);
   const total=tm+th+coat,outer=side?sMin(D-total,sv*1000,465):D-total;

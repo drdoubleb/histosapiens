@@ -380,11 +380,28 @@ function buildCoronal(){
   const K=[[0,-55],[15,-47],[25,-27],[23,-12],[18,0],[23,12],[25,27],[15,47],[0,55],[-16,48],[-27,27],[-30,0],[-27,-27],[-16,-48]];
   // The pelvis slopes medially down to the ureter, opposite to the long axis of the kidney.
   // Keep the sinus centred on the hilum where the renal vessels enter.
-  const kid=(cx,cy,fl)=>{const rot=fl?0.12:-0.12,sh=mkShape(crSpline(xform(K,cx,cy,-rot,fl),true,1.2),13),c=xform([[11,0]],cx,cy,rot,fl)[0];
+  const kid=(cx,cy,fl,right)=>{const rot=fl?0.12:-0.12,sh=mkShape(crSpline(xform(K,cx,cy,-rot,fl),true,1.2),13),c=xform([[11,0]],cx,cy,rot,fl)[0];
     // nine pyramids around the sinus, of somewhat unequal width, the first pointing straight away from the hilum
     const pn=9,p0=atan2(cy-c[1],cx-c[0]),pc=[],ps=[],pj=[];for(let k=0;k<pn;k++){pc.push(cos(p0+k*TAU/pn));ps.push(sin(p0+k*TAU/pn));pj.push((h2(k,fl?1:0,128)-0.5)*0.34)}
-    return add('Kidney',sh,0,kidney,{cx,cy,sx:c[0],sy:c[1],pn,p0,pc,ps,pj,sin:mkShape(ellP(c[0],c[1],9,19,rot),5),pel:mkShape(ellP(c[0],c[1],6,16,rot),2)})};
-  const kR=kid(-79,752,false),kL=kid(80,740,true);
+    // Trace the real lumen, including the minor calyx, once. Its arc
+    // runs all the way round the fornix and on into the ureteric lips.
+    const [sx,sy]=c,sinus=mkShape(ellP(sx,sy,9,19,rot),5);
+    let pel;
+    if(right){
+      pel=mirS(right.pel);
+      const dx=sx+right.sx,dy=sy-right.sy;
+      pel.ox+=dx;pel.x0+=dx;pel.bx0+=dx;pel.bx1+=dx;
+      pel.y0+=dy;pel.by0+=dy;pel.by1+=dy
+    }else{
+      const cup=(X,Y)=>{
+        const x=X-sx,y=Y-sy,u=x*pc[0]+y*ps[0],v=y*pc[0]-x*ps[0];
+        const wall=sMin(sdf(sinus,X,Y)+3.2,hyp(mx(-u,mx(u-7.8,0)),v)-2.95,1.72);
+        return -sMin(-wall,papillaDepth(u,v),0.65)};
+      const outline=thin(traceF(cup,sx-12,sy-17,sx+12,sy+17,0.035,true),0.00015);
+      pel=mkShape(outline,3.9,0.095,true)
+    }
+    return add('Kidney',sh,0,kidney,{cx,cy,sx,sy,pn,p0,pc,ps,pj,sin:sinus,pel})};
+  const kR=kid(-79,752,false),kL=kid(80,740,true,kR);
   const spl=add('Spleen',SP([[124,588],[134,594],[140,620],[137,650],[128,668],[120,661],[123,638],[122,608]],2),0,spleen);
   S.stomach=SP([[54,573],[82,569],[105,582],[113,610],[105,642],[85,662],[56,672.7],[31,673],[27,662],[41,654],[57,647],[69,632],[73,612],[65,596],[51,589],[45.7,577.3],[36.7,565.05],[27.7,552.8],[28.4,550],[31.3,550.2],[40.3,562.45],[49.3,574.7]],6,true);
   duo.join=[S.stomach];   // the pylorus opens into the duodenum
@@ -600,9 +617,24 @@ function buildCoronal(){
     bladder.mrg.push(Object.assign(mb(u,box,true,375),{j0:1300,j1:3100}));
     u.mrg=[Object.assign(mb(bladder,box,false,375),{tmp:u.tm+u.tmp+u.tad-bladder.tm,tad:0})];u.mrgW=1;
     uroLips(bladder,u,[[15*side,884.3],[11.5*side,888]]);
+    // Proximally, let folds rise only beyond the ureteropelvic junction.
+    // The two walls share one lining round both lips. The renal pelvis
+    // also draws this wall where it has not yielded to the ureter.
+    const pel=kidneyO.pel,limit=kidneyO.sy+22;
+    kidneyO.ureter=u;
+    const pelvis={sh:pel,tm:u.tm,tsm:0,tmp:u.tmp,tad:u.tad,bx:[-80,720,80,limit],j0:2000,j1:3100};
+    u.mrg.push(pelvis);
+    uroLips(pelvis,u,side<0?[[-65.78,766.63],[-63.48,763.98]]:[[64.75,752.5],[67.29,754.75]]);
+    kidneyO.lips=pelvis.lips;
+    u.fn=(x,y,px,d,o)=>{
+      if(y<limit*1000){
+        const dp=sdf(pel,x/1000,y/1000);
+        if(dp<1.5||dp-d<1.5)return pelvicWall(x,y,px,kidneyO,dp,d,false)}
+      return tube(x,y,px,d,o)};
     return u};
   const urR=ureter(-1,kR,[[66,763],[60,774],[54,792],[46,815],[35,838]],942);
   const urL=ureter(1,kL,[[67,752],[61,763],[55,782],[47,808],[36,834]],943);
+  ovarianLigaments();
   // The folds stop at the orifices. Between them the mucosa of the trigone is smooth.
   const trigone=Object.assign({},bladder,{fA:0,mucName:'Trigone'});
   const plain=Object.assign({},bladder,{mrg:null}),base=Object.assign({},trigone,{mrg:null});
@@ -645,6 +677,15 @@ function buildCoronal(){
   const iaE=(X,Y)=>sstep(862,822,Y);   // the common iliac artery is elastic like the aorta; by the external iliac the wall is muscular
   const iaL=V('Iliac artery',[[9,794],[27,821],[45,848],[55,876],[58,903],[57,960],[57,1040],[58,1108]],[5.8,5.2,4.6,4.2,4,3.8,3.4,2.6],800,true,{nameAt:iaN,elAt:iaE});
   const iaR=V('Iliac artery',[[6,794],[-13,820],[-36,845],[-52,874],[-58,903],[-57,960],[-57,1040],[-58,1108]],[5.8,5.2,4.6,4.2,4,3.8,3.4,2.6],800,true,{nameAt:iaN,elAt:iaE});
+  // The internal iliacs run down and medially into the pelvis behind
+  // the ureters. Their divisions leave this section. The external
+  // iliacs continue over the pelvic brim towards the femoral vessels.
+  const iiL=V('Internal iliac artery',[[44,846],[41.5,851],[37.4,857.5],[33.6,867],[32.5,877]],
+    [3.25,3.05,2.8,2.6,2.25],570,true,null,true);
+  const iiR=V('Internal iliac artery',[[-35,844],[-35.5,850],[-33.5,857],[-32.5,867],[-34,877]],
+    [3.25,3.05,2.8,2.6,2.25],570,true,null,true);
+  jn(iaL,iiL,[34,838,54,863],1050,2600,iaL.sh);
+  jn(iaR,iiR,[-48,836,-26,864],1050,2600,iaR.sh);
   const ao=add('Abdominal aorta',ST([[8,552],[9,650],[8,792]],8.5,3,true),1.5,vessel,{w:1500,art:true});
   const ivS=ST([[-15,548],[-14,650],[-13,792]],9.5,2,true);
   // The upper and abdominal cava overlap behind the liver. The right adrenal vein enters the cava in the
@@ -969,6 +1010,7 @@ function buildCoronal(){
   // The fold carrying the gastric vessels lies between the porta,
   // abdominal oesophagus, lesser curvature and proximal duodenum.
   NEW(add('Lesser omentum',SP([[-33,622],[8,590],[34,568],[46,580],[72,600],[75,639],[45,663],[-6,670],[-32,669]],1),0,cavFat));
+  coronalFloor();
   add('Mesentery',SP(mirrorHalf([[0,545],[60,550],[137,568],[142,620],[143,690],[147,760],[151,820],[140,872],[100,902],[50,914],[0,916]]),2),0,cavFat);
   for(const e of earApps)e.sh.hk=1;
   both(s=>addArmWall(s));   // the wall of each arm where it leans (06c_elbow.js): last, so that it draws what nothing else has

@@ -293,7 +293,16 @@ function cavernous(x,y,px,lab,margin){ // erectile tissue: blood sinuses between
   // blood: the tissue stays mottled, and any patch of it keeps its own colour, until the sinuses are smaller than a pixel.
   const C=full?CV1:CV0,w2=detL(px,110,300),fE=mix(CVE,C[0],w2),fH=mix(CVH,C[1],w2),fR=mix(CVR,C[2],w2);
   if(rb>tr){gLab='Vascular sinus';
-    if(rb<tr+2.2){oE+=mix(fE,0.45,wl);oH+=mix(fH,0.35,wl);oR+=fR*(1-wl);return}
+    if(rb<tr+2.2){
+      let h=0.35;
+      if(lab!=='Venous plexus'&&px<4){
+        // Flat endothelial nuclei follow each sinus. Use an integer count
+        // around the lumen so the row also closes at the angle wrap.
+        const n=mx(4,Math.round(TAU*inr/36)),q=(atan2(vDy,vDx)/TAU+0.5)*n,k=floor(q);
+        const s=(q-k-0.5+0.3*(h2(k,hi(vI,vJ,501),502)-0.5))*TAU*vF/n;
+        const w=det(px,1,4),z=nucl(rb-tr-1.1,s,0.94,4.1,1,0,px,1.95,0.26);
+        h=mix(h,0.065+z,w);if(nM*w>0.5)gLab='Sinusoidal endothelium'}
+      oE+=mix(fE,0.45,wl);oH+=mix(fH,h,wl);oR+=fR*(1-wl);return}
     // Oblique cuts cover less of a full sinus. Match their mean light at 4 µm/px to the unresolved blood at 8.
     const R=full?(px<5?rbcM(x,y,px,504,0.91)*1.4:0.52):0;
     oE+=mix(fE,0.04,wl);oR+=mix(fR,R,wl);oH+=mix(fH,0,wl);return}
@@ -301,28 +310,97 @@ function cavernous(x,y,px,lab,margin){ // erectile tissue: blood sinuses between
   const e0=oE,h0=oH,r0=oR;fibMus(x,y,px,1-vnoise(x/90,y/90,505),0.6);
   if(wl<1){oE=e0+mix(fE,oE-e0,wl);oH=h0+mix(fH,oH-h0,wl);oR=r0+mix(fR,oR-r0,wl)}   // the trabeculae come into view at the same rate as the sinuses between them
 }
-function seminalVesicle(x,y,px,d,o,opening){
+// The two faces of a fold share a narrow connective tissue core. Bend the
+// folds, round their bases and open some into neighbouring recesses. At
+// the outlet use the very same flared lumen as the duct through the coat.
+function seminalDepth(x,y,o){
+  const w=900+1000*sdf(o.sh,x/1000,y/1000),d=1000*sdf(o.duct,x/1000,y/1000);
+  const X=x+56*(vnoise(x/110,y/110,517)-0.5),Y=y+56*(vnoise(x/110,y/110,518)-0.5);
+  unitBorder(X,Y,250,0.9,512,67,1);
+  const fold=25-mix(vB,vBS,sstep(0,32,vB));
+  const recess=365*(0.73-vnoise((0.8*x+0.6*y)/170,(0.8*y-0.6*x)/170,519));
+  return sMax(sMin(sMin(fold,recess,31),d-425,120),sMin(w,d,440),44)}
+
+// Principal nuclei lie partway up the column, with flatter basal nuclei
+// below. Evaluate depth and normal once at each prospective centre, so a
+// bend or the change of nearest fold cannot slice a nucleus in two.
+const svN=new Float64Array(6*256);
+function seminalNuclei(x,y,px,o){
+  voro(x,y,7.1,0.43,513);
+  const i=vI,j=vJ,dx=vDx,dy=vDy,p=svN,k=((i&63)+64*(j&3))*6;
+  if(p[k]!==i||p[k+1]!==j){
+    const h=hi(i,j,513),X=(i+0.5+((h&65535)/65536-0.5)*0.43)*7.1,Y=(j+0.5+((h>>>16)/65536-0.5)*0.43)*7.1;
+    const d=seminalDepth(X,Y,o),a=seminalDepth(X+1,Y,o)-d,b=seminalDepth(X,Y+1,o)-d,l=hyp(a,b)||1;
+    p[k]=i;p[k+1]=j;p[k+2]=d;p[k+3]=a/l;p[k+4]=b/l;
+    p[k+5]=mn(cellInr(i,j,7.1,0.43,513),mn(d,18-d)/mx(1,l))}
+  const d=p[k+2],r=p[k+5];
+  if(r<1.65||d<5||d>12.3&&d<14)return 0;
+  const basal=d>=14;
+  const h=nucl(dx,dy,basal?1.6:mn(r,3.85),basal?mn(r,2.7):2.22,p[k+3],p[k+4],px,basal?2:1.8,basal?0.21:0.4);
+  if(nM>0.5)gLab=basal?'Basal cell':'Secretory columnar cell';
+  return h}
+function seminalVesicle(x,y,px,d,o){
   const dep=-d*1000;
-  if(dep<900){gLab='Muscular coat';if(dep<120)fibro(x,y,px,0.6,511);else smusF(x,y,px,0);return}
+  // The inner wall turns into the duct. Carry this side of its lining
+  // around the lip until the duct is closer than the vesicle floor.
+  if(dep<730||dep<840&&sMin(900-dep,1000*sdf(o.duct,x/1000,y/1000),440)>=60){
+    if(dep<120){gLab='Adventitia';fibro(x,y,px,0.6,511)}
+    else if(dep<390){gLab='Outer longitudinal smooth muscle';smusF(x,y,px,0)}
+    else{gLab='Circular smooth muscle';smusX(x,y,px);
+      const far=1-det(px,1.5,5);oH-=0.044*far;oE-=0.098*far}
+    return}
   gLab='Mucosal folds';
-  if(px>60){oE+=0.37;oH+=0.085;return}   // (the mean colour of the folds and the secretion between them)
-  const wl=det(px,20,60);voroB(x,y,230,0.95,512);const b=opening===undefined?vB:sMax(vB,opening,8);let E,H=0.02;
-  if(b<3){gLab='Lamina propria';E=0.35;H=0.05}
-  else if(b<15){gLab='Pseudostratified epithelium';E=0.52;H=0.08;
-    if(px<6){voro(x,y,6.5,0.9,513);if(h2(vI,vJ,514)<0.8)H+=nucl(vDx,vDy,2.4,2.2,1,0,px,1.8,0.4)*aa(b-4,px)}else H+=0.2;
-    oY+=0.25*sstep(0.6,0.8,vnoise(x/2.5,y/2.5,515))*det(px,1,4)}
-  else{gLab='Secretion in the lumen';E=0.25+0.2*vnoise(x/90,y/90,516)}
-  oE+=mix(0.37,E,wl);oH+=mix(0.085,H,wl);
+  if(px>60){oE+=0.37;oH+=0.085;return}
+  const wl=det(px,20,60),b=seminalDepth(x,y,o);
+  if(b>=18){gLab='Lamina propria';lamina(x,y,px)}
+  else if(b>0){
+    gLab='Pseudostratified columnar epithelium';
+    const w=det(px,1.5,5);
+    oH+=0.058+mix(0.216,w?seminalNuclei(x,y,px,o):0,w);
+    oE+=0.47+0.045*w;
+    if(w)oY+=0.25*sstep(0.6,0.8,vnoise(x/2.5,y/2.5,515))*w}
+  else{gLab='Secretion in the lumen';oE+=0.25+0.2*vnoise(x/90,y/90,516);oH+=0.02}
+  oE=mix(0.37,oE,wl);oH=mix(0.085,oH,wl)}
+// Flatten the basal ridges towards the junction, ending between two
+// basal nuclei. Both epithelia meet on the same basement membrane.
+function cervicalLip(e,a,depth,x,y,px){
+  const d=(e.aJ-a)*1000,f=sstep(0,480,d),limit=mix(24,430,f);
+  if(depth>=limit)return false;
+  if(px>=30){gLab='Ectocervix · mucosa';oH+=ECH;oE+=ECE;return true}
+  const end=e.tK+e.tD*e.aJ*1000,t=end-e.tD*d+(6.2*Math.round(end/6.2)-end)*sstep(100,0,d);
+  sqJ=mix(24,330+60*sin(TAU*t/260+3*vnoise(t/700,1,391)),f);
+  const ep=squamous(t,depth,px);
+  sqJ=0;
+  if(!ep){
+    // Blend the papillary connective tissue into the cervical stroma.
+    const k=f*sstep(0,65,limit-depth),h0=oH,b0=oE;
+    gLab='Lamina propria';lamina(x,y,px);
+    if(k<1){
+      const h=oH,b=oE;oH=h0;oE=b0;uterineStroma(x,y,px,false,true);
+      oH=mix(oH,h,k);oE=mix(oE,b,k);
+      if(k>0.5)gLab='Lamina propria'}}
+  gLab='Ectocervix · '+gLab.charAt(0).toLowerCase()+gLab.slice(1);return true
 }
+function cervicalArc(t,x,y){return t+150+120*(vnoise(x/700,y/700,521)-0.5)}
 function mucEndocx(t,gm,px,x,y,tm){ // endocervix: clefts lined by tall mucinous cells
-  if(gm<0){gLab='Endocervical canal';oE+=0.05;oH+=0.04;return}
-  t+=300*vnoise(x/700,y/700,521);
-  const P=330,k=floor(t/P),hk=h2(k,0,522),dx=t-(k+0.5)*P-(hk-0.5)*120+70*sin(gm/260+hk*9),Dg=tm*(0.45+0.5*hk),rl=20+16*hk;
-  const cy=gm<-8?-8:gm>Dg-rl?Dg-rl:gm,dcap=hyp(dx,gm-cy)-rl,inG=dcap<gm,dl=inG?dcap:gm;
+  if(gm<0){gLab='Endocervical canal';const f=sstep(-40,0,gm);oE+=0.05*f;oH+=0.04*f;return}
+  // The squamocolumnar junction lies 1.95 mm up each lip. Leave
+  // complete clefts between there and the internal os (21 mm up the
+  // canal), allowing for the difference in arc length on the two walls.
+  // Even at full excursion a cleft and both its walls fit in its pitch.
+  t=cervicalArc(t,x,y);
+  const P=330,k=floor(t/P),centre=(k+0.5)*P-150,hk=h2(k,0,522),
+    clear=centre>2210&&centre<21130||centre>98720&&centre<116880,
+    dx=t-(k+0.5)*P-(hk-0.5)*80+58*sin(gm/260+hk*9),rl=20+16*hk,
+    end=tm*(0.45+0.5*hk)-rl,dcap=hyp(dx,mx(0,gm-end))-rl,inG=clear&&dcap<gm,dl=inG?dcap:gm;
   if(dl<0){gLab='Endocervical gland';oE+=0.06;oH+=0.06;return}
-  if(dl<24){gLab='Mucinous columnar epithelium';const q=inG?gm+(dx>0?4000:0)+k*977.3:t,c=floor(q/6.4),f=q-(c+0.5)*6.4;
-    oE+=mix(0.45,0.1,sstep(17,12,dl));oH+=0.05+0.06*sstep(17,12,dl)+mix(0.4,nucl(dl-20.5,f,2.6,2.4,1,0,px,2,0.3),det(px,1.5,5));return}
-  gLab='Cervical stroma';fibro(x,y,px,0.62,523);
+  if(dl<24){
+    gLab='Mucinous columnar epithelium';
+    const q=inG?uterineQ(gm,dx,end,rl+20,k):t,c=floor(q/6.4),f=q-(c+0.5)*6.4,
+      h=h2(c,0,524),m=sstep(16+2*h,11+2*h,dl),far=0.59*sstep(15.5,19,dl);
+    oE+=mix(0.45,0.1,m);
+    oH+=0.05+0.06*m+mix(far,nucl(dl-20-h,f,2.6,2.4,1,0,px,2,0.3),det(px,1.5,5));return}
+  uterineStroma(x,y,px,false,true)
 }
 function brunner(x,y,px,_g,_t,k){ // mucous glands of the duodenal submucosa
   // k(x, y): where the glands thin out along the duodenum, how much of the submucosa they fill (1 to 0). They thin by lobules: each acinus is kept
@@ -592,6 +670,69 @@ function urethralColumn(t,g,px,x,y,te){
   oE+=0.46+0.1*sstep(0,te,g)+w*(0.1*(h-0.5)-0.1*line(3.125-abs(u),0.35,px));
   oH+=0.065+mix(0.2,hn,w);
 }
+// Female urethra. A short urothelial segment continues from the
+// bladder. A variable length of columnar lining gives way to stratified
+// squamous epithelium towards the vestibule. Count from either end of
+// the closed outline so both joins fall between cells on both walls.
+function femaleUrethralLining(t,g,px,x,y,tm){
+  if(g<0){gLab='Lumen';return}
+  const z=mn(t-11750,98400-t);
+  if(z<0){mucUro(t,g,px,x,y,tm,null,0,0.85*sstep(0,-45,z));return}
+  const d=mn(t-21400,88625-t);
+  if(d<0){urethralColumn(t,g,px,x,y,38+26*sstep(200,0,z));return}
+  sqJ=esoK*(38+(124+19*sin(TAU*t/270+2*vn1p(t/700,80,391)))*sstep(0,490,d));
+  const sq=squamous(t,g,px);sqJ=0;
+  if(!sq){gLab='Lamina propria';fibro(x,y,px,0.5,577)}
+  else{ // Compensate for the darkening as squamous nuclei are averaged.
+    const a=sstep(0.5,4,px)*det(px,4,8);oH-=0.052*a;oE-=0.038*a}
+}
+// Small thin-walled veins form the subepithelial plexus. Count along
+// the wall so an obliquely cut vein is long in the direction of the
+// urethra. Omit the profile altogether if its wall would be cut.
+function femaleUrethralPlexus(x,y,px,g,t){
+  if(y<897000||y>930000)return false;
+  gLab='Submucosa';
+  const w=detL(px,52,240);
+  if(w>0){
+    const s=1000*sarc(tbO.sh,x/1000,y/1000);
+    voro(s/1.55,g,225,0.68,584);
+    const i=vI,j=vJ,dx=vDx,dy=vDy,r=vF;
+    if(r<94&&h2(i,j,585)<0.83){
+      const R=mn(51+43*h2(i,j,586),cellInr(i,j,225,0.68,584)-5),
+        centre=mn(s-1.55*dx,110100-s+1.55*dx);
+      if(r<R&&g-dy>R+4&&g-dy<t-R-4&&centre>10500&&centre<43000){
+        // Let some profiles be partly collapsed and vary their inclination.
+        const k=0.62+0.38*h2(i,j,588),a=h2(i,j,589)-0.5,c=cos(a),sn=sin(a),
+          u=c*dx+sn*dy,v=(c*dy-sn*dx)/k;
+        const b=hyp(u,v);
+        if(b<R){vesselRing(x,y,px,u,v,b,R,4+R*0.055,i*5+j);gLab='Urethral venous plexus'}}}}
+  if(gLab==='Submucosa'&&w>0)fibro(x,y,px,0.4,161);
+  // The thin veins disappear into a slightly redder band when they
+  // cease to resolve. Fade this too at the scale of the entire wall.
+  if(w<1){const f=detL(px,280,600);
+    oE=mix(0.39-0.04*f,oE,w);oH=mix(FIBH+0.01*f,oH,w);oR=mix(0.09*f,oR,w)}
+  return true
+}
+// The circular striated fibres of both external sphincters are seen
+// in cross section in the sagittal plane. As in the esophagus, account
+// for the small area occupied by nuclei and endomysium as they fade.
+function externalUrethralSphincter(x,y,px){
+  muscleX(x,y,px);
+  oE-=0.052*(1-det(px,0.5,5))+0.071*(1-det(px,5,23));
+  oH-=0.037*(1-det(px,2,6));
+  gLab='External urethral sphincter'
+}
+// The striated rhabdosphincter wraps the mid-urethra, outside the
+// smooth muscle. Keep each fibre whole as the cuff thins at its ends.
+function femaleUrethralMuscle(x,y,px,g,w,o,tm,s){
+  if(y>897000&&y<925000&&g>0.32*w){
+    voro(x,y,52,0.8,477);
+    const X=x-vDx,Y=y-vDy,q=1000*sdf(o.sh,X/1000,Y/1000)-tm,
+      a=sstep(898000,904000,Y)*sstep(924000,917000,Y);
+    if(q<w-63&&q>w-63-a*(490+135*(vnoise(X/260,Y/260,587)-0.5))){
+      externalUrethralSphincter(x,y,px);return}}
+  detrusor(x,y,px,y<897000?'Urethral sphincter':'Smooth muscle')
+}
 function mucUrethra(t,g,px,x,y,tm){
   if(g<0){gLab='Lumen';return}
   // End on a whole umbrella cell on each side just below the apex.
@@ -647,7 +788,7 @@ function penisBody(x,y,px,a,dep=1e6){ // inside the skin of the penis: coordinat
   // The corpus cavernosum ends in a rounded tip buried in the glans. The corpus spongiosum flares out round it to become the glans, and the urethra
   // runs on through it, drifting towards the middle and widening into the fossa navicularis, where its lining turns squamous.
   const dc=abs(n+3.6),qc=s<7?hyp(dc/5.3,(7-s)/6.6):e>=20?dc/5.3:e>14?hyp(dc/5.3,(20-e)/6):9;   // (rounded at its root as at its tip)
-  if(qc<1){gOrg='Corpus cavernosum';if(qc>0.81){gLab='Tunica albuginea';fibro(x,y,px,0.9,573);return}cavernous(x,y,px,'Erectile tissue');return}
+  if(qc<1){gOrg='Corpus cavernosum';if(qc>0.81){gLab='Tunica albuginea';fibro(x,y,px,0.9,573);return}cavernous(x,y,px,'Erectile tissue',5300*(0.81-qc));return}
   // The corona: the hind edge of the glans slants from the back of the shaft, where it reaches furthest up, forward to the frenulum, and is rounded where
   // it meets the skin. glT is how far (mm) a point lies short of that edge.
   const gq=mx(0,-n-4),glT=e+0.45*n-1-0.03*gq*gq,gu=c01((25-glT)/10),fl=gu*gu*(3-2*gu),ws=3.4+36*fl*fl;
@@ -665,8 +806,9 @@ function penisBody(x,y,px,a,dep=1e6){ // inside the skin of the penis: coordinat
       if(side*(t-end)<0)penileLining(x,y,px,t,g,widen);
       else urethralMouth(x,y,px,a,t-end,g,ep,dep,side);
       return}
-    if(ws<5.5?dsp>ws-0.4:(ws-dsp)/hyp(1,43*fl*gu*(1-gu))<0.3){gLab='Tunica albuginea';fibro(x,y,px,0.8,575);return}   // (round the corpus spongiosum, and along the corona)
-    cavernous(x,y,px,gl?'Corpus spongiosum':'Erectile tissue');return}
+    const margin=ws<5.5?ws-dsp-0.4:(ws-dsp)/hyp(1,43*fl*gu*(1-gu))-0.3;
+    if(margin<0){gLab='Tunica albuginea';fibro(x,y,px,0.8,575);return}   // (round the corpus spongiosum, and along the corona)
+    cavernous(x,y,px,gl?'Corpus spongiosum':'Erectile tissue',mn(margin*1000,g-ep-mix(222,550,widen)));return}
   if(a.root&&!(s>0.5&&(qc<1.16||dsp<ws+0.85*sstep(0.5,3.5,s))))return false;   // in the root the fascia is only a thin sheath round each corpus
   gLab="Buck's fascia";fibro(x,y,px,0.5,576);
 }

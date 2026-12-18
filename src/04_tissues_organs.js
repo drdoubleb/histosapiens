@@ -706,35 +706,55 @@ function terminalDuct(x,y,px){
 // One pyramid per kidney is sectioned through its papilla and minor calyx.
 // Work in mm along that pyramid. Carve a recess from the pelvis, then let
 // the papilla project back into it, leaving a fornix around the tip.
-function papilla(x,y,px,o,u,v,ds){
-  const tip=hyp(mn(u-8.3,0),v)-1.72-0.4*sstep(8.3,10.9,u);
-  const cup=sMin(ds+3.2,hyp(mx(u-7.8,0),v)-2.95,1.72);
-  const edge=-sMin(-cup,tip,0.65);
+function papillaDepth(u,v){return hyp(mn(u-8.3,0),v)-1.72-0.4*sstep(8.3,10.9,u)}
+function papilla(x,y,px,o,u,v,edge){
   if(edge<0){gLab=u>5.68?'Minor calyx':'Renal pelvis';return true}
-  if(tip<0&&cup<0.65){
+  // Keep the single cell layer around the lip as it turns into the fornix.
+  if(papillaDepth(u,v)<0.024){
     pyramid(o,x,y);
     if(abs(v)<1.44&&u<10.2&&terminalDuct(x,y,px))return true;
     if(edge<0.014){
       gLab='Papillary epithelium';
-      const t=(u<8.3?atan2(v,8.3-u)*1720:(v<0?-1:1)*(PI*860+1000*(u-8.3)))/9;
+      const t=sarc(o.pel,x/1000,y/1000)*1000/9;
       oE+=0.48;oH+=0.046+mix(0.18,nucl((t-floor(t)-0.5)*9,edge*1000-9,2.72,3.27,1,0,px,1.8,0.38),det(px,1.6,6));
     }else{
       renalMedulla(x,y,px,o,true);
       if(gLab==='Renal medulla')gLab='Renal papilla'}
     return true}
-  if(edge<0.12){gLab='Urothelium';oE+=0.45;oH+=0.2;cellsN(x,y,px,9,0.8,2.6,1.7,0.4,78);return true}
-  if(edge<0.9){gLab='Calyceal wall';fibro(x,y,px,0.55,77);return true}
-  return false}
+  if(edge>=0.9)return false;
+  pelvicWall(x,y,px,o,edge,4,true);
+  return true}
+// Use the same two distances on both sides of the junction. The thinner
+// lining of the collecting system deepens towards the ureter. The loose
+// underlying tissue and thin muscle coat continue into its two layers.
+function pelvicWall(x,y,px,o,dp,du,calyx){
+  const diff=dp-du,ureter=diff>0;
+  gOrg=ureter||du< -o.ureter.jm?'Ureter':'Kidney';
+  const g=sMin(dp,du,1.5)*1000;
+  if(g<0){gLab=gOrg==='Ureter'?'Lumen':'Renal pelvis';return}
+  const k=sstep(-1.5,1.5,diff),coat=300+600*k;
+  if(g>=900+680*k){gOrg='Kidney';fatLob(x,y,px);return}
+  const sh=ureter?o.ureter.sh:o.pel;
+  if(g<380){
+    if(px>=20){gLab=ureter?'Mucosa':g<44?'Urothelium':calyx?'Calyceal wall':'Pelvic wall';oE+=0.48;oH+=0.05;return}
+    const scale=0.68+0.32*k;
+    mucUro(g<64?sarc(sh,x/1000,y/1000)*1000:0,g/scale,px,x,y,380,ureter?o.ureter.lips:o.lips,1000*abs(diff));
+    if(!ureter){
+      if(gLab==='Lumen')gLab=calyx?'Minor calyx':'Renal pelvis';
+      else if(gLab==='Lamina propria')gLab=calyx?'Calyceal wall':'Pelvic wall'}
+    const w=det(px,7,20);
+    if(w<1){oE=mix(0.48,oE,w);oH=mix(0.05,oH,w);oR*=w}
+  }else if(g<380+coat)ureterMuscle(x,y,px,g-380,coat,o.ureter,380,sarc(sh,x/1000,y/1000)*1000);
+  else{gLab='Adventitia';fibro(x,y,px,0.55,77)}
+}
 function kidney(x,y,px,d,o){
   const dep=-d*1000,X=x/1000,Y=y/1000,ds=sdf(o.sin,X,Y);
   if(ds<3){
     const a=X-o.sx,b=Y-o.sy,u=a*o.pc[0]+b*o.ps[0],v=b*o.pc[0]-a*o.ps[0];
-    if(u>4&&abs(v)<6&&papilla(x,y,px,o,u,v,ds))return}
-  if(ds<0){gLab='Renal sinus';
-    if(ds<-3.2){gLab='Renal pelvis';return}
-    if(ds<-3.08){gLab='Urothelium';oE+=0.45;oH+=0.2;cellsN(x,y,px,9,0.8,2.6,1.7,0.4,78);return}
-    if(ds<-2.3){gLab='Pelvic wall';fibro(x,y,px,0.55,77);return}
-    fatLob(x,y,px);return}
+    const dp=sdf(o.pel,X,Y);
+    if(u>4&&abs(v)<6){if(papilla(x,y,px,o,u,v,dp))return}
+    else if(dp<3.1&&(dp<0.9||b>7))return pelvicWall(x,y,px,o,dp,b>7?sdf(o.ureter.sh,X,Y):4,false);
+    if(ds<0){fatLob(x,y,px);return}}
   if(dep<60){gLab='Renal capsule';fibroD(x,y,px,0.75,o,dep);return}
   const q=kjQ(o,x,y,secDetail?dep:undefined); // > 0 on the cortical side of the junction
   if(q<-180||q<0&&px>40){renalMedulla(x,y,px,o,secDetail);return}

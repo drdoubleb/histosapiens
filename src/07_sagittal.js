@@ -37,13 +37,14 @@ function buildSagittal(){
   {const P=body.poly,C=body.cum,at=(X,Y)=>{for(let i=0;i<P.length/2;i++)if(P[i*2]===X&&P[i*2+1]===Y)return C[i];throw new Error('outline point')};
     body.sK=[at(-60,223.5),at(-48,290)-396.14815381523704]}
   // Where which hair grows: the scalp; the sebaceous follicles of the forehead and nose; in the male the beard (upper lip, chin, under the chin) and body
-  // hair down the chest and belly; coarse hair on the pubis in both, and on the outer lips of the vulva; body hair on the male perineum; vellus elsewhere.
+  // hair down the chest and belly; coarse hair on the pubis in both; no hair over the clitoral glans or vestibule; body hair on the male perineum; vellus elsewhere.
   body.hz=hairZones(body,(sx,X,Y)=>{
     if((Y<72||X>28&&Y<150)&&X>-78)return 3;
     if(X<-84&&Y>96&&Y<106.5)return 6;
     if(X<0&&Y<157)return 5;
     if(X<0&&Y<246)return sx?4:1;
     if(Y<300)return 1;
+    if(!sx&&Y>912&&X>-63&&X< -20)return 0;
     if(X<-55&&Y>848)return 4;
     if(Y>895&&X>-55&&X<65)return sx?2:X<-28?4:1;
     if(X<0&&Y<848)return sx?2:1;
@@ -668,14 +669,14 @@ function buildSagittal(){
     return -11.97-0.146*(Y-873.25)-0.065*t*t-X});
   // Around the anal canal the external sphincter; behind the anorectal junction the puborectalis sling, cut across; and from there the levator plate, on
   // which the rectum rests, running back to the coccyx.
-  const xm=(x,y,px)=>{muscleX(x,y,px)},lev=(x,y,px)=>{muscle(x,y,px,0.98,0.17)};
+  const xm=(x,y,px)=>{muscleX(x,y,px)};
   NEW(add('External anal sphincter',ST([[6.5,914],[9.5,922.5],[13,929.5]],[8.6,8.8,8],2),0,xm,{sex:0}));
   const easM=NEW(add('External anal sphincter',ST([[-20.5,914.5],[-14,921.5],[-7,930.5],[-4.5,934]],[8.6,8.8,8.6,7.6],2),0,xm,{sex:1}));
   NEW(add('Puborectalis',EL(15.5,908,3.4,6,-0.3,2),0,xm,{sex:0}));NEW(add('Puborectalis',EL(-10.5,909.5,3.4,6,-0.3,2),0,xm,{sex:1}));
-  NEW(add('Levator ani',ST([[19.5,906],[27,909],[34,913.5]],[1.8,1.6,1.2],2),0,lev,{sex:0}));NEW(add('Levator ani',ST([[-7,907],[8,903.5],[22,905.5],[34,913]],[1.9,1.8,1.6,1.2],2),0,lev,{sex:1}));
+  sagittalFloor();
   // Uterus and vagina. The uterine canal runs from the fundus down through the cervix, whose wall thins to a dome around the external os. That dome
   // stands in the vault of the vagina, which widens round it into the fornices; where the cervix faces the vagina it wears squamous epithelium.
-  const rCx={name:'Cervix',muc:mucEndocx,tm:2800,tsm:0,tmp:7000,tad:300,cut:30,mH:0.04,mE:0.48,wf:(x,y,px)=>{gLab='Cervical stroma';fibro(x,y,px,0.7,581)}};
+  const rCx={name:'Cervix',muc:mucEndocx,tm:2800,tsm:0,tmp:7000,tad:300,cut:30,mH:0.04,mE:0.48,wf:(x,y,px,g)=>{gLab='Cervical stroma';fibro(x,y,px,0.62+0.08*sstep(0,600,g),581)}};
   const rUt={name:'Uterus',muc:mucEndo,tm:3600,tsm:0,tmp:10500,tad:300,cut:30,mH:0.2,mE:0.23,lace:'Myometrium'};
   const utC=[[-8.1,883.5],[-8.5,881],[-9.6,874],[-11.5,864],[-25,852],[-44,846]],vgC=[[-24,945],[-21,925],[-14.5,900],[-10.9,888.6],[-7.9,879.1]];
   const vag=mkShape(strokeP(vgC,radS([1.4,1.4,1.4,1.4,1.4,1.4,1.4,1.4,1.6,3.6,8.8,11.9]),0.5,true),4,0.3,true);   // (the vault widens along a smooth curve and is closed by a true half circle: a dome with no corner in its outline)
@@ -709,9 +710,14 @@ function buildSagittal(){
           if(t>0.6&&t<40){const B=[a[0]+ux*t,a[1]+uy*t],th=Math.acos(-(ux*vx+uy*vy)/(hyp(ux,uy)*hyp(vx,vy))),tl=1.25/Math.tan(th/2)+0.03;
             while(iv>8&&hyp(P[iv-1][0]-B[0],P[iv-1][1]-B[1])<tl){P.splice(iv-1,1);iv--}   // (the arc starts where the dome's last point is: none of the dome lies inside it)
             P[iv]=B}}}
-      const sh=mkShape(flat(fillet(P,iv,1.25,14)),0.9,0.05,true),j=curvePt(cv,1.95,sg*(hit(1.95,sg,G,0,2.5)+0.02));
-      return {sh,aJ:sarc(sh,j[0],j[1])}})}
-  const vgO=tubeOrg('Vagina',vag,'gi',{muc:mucSquam,tm:700,tsm:300,tmp:1100,tad:300,cut:30,mH:0.19,mE:0.35,lace:'Vaginal smooth muscle',open:true,sex:0});
+      // End the columnar lining between two basal nuclei on each lip.
+      // The two canal walls run in opposite directions along the outline.
+      const sh=mkShape(flat(fillet(P,iv,1.25,14)),0.9,0.05,true);
+      const lip=l=>curvePt(cv,l,sg*(hit(l,sg,G,0,2.5)+0.02)),j=lip(1.95),q1=lip(1.96);
+      const col=p=>cervicalArc(sarc(utO.sh,p[0],p[1])*1000,p[0]*1000,p[1]*1000),t=col(j);
+      const aJ=sarc(sh,j[0],j[1])+(6.4*Math.round(t/6.4)-t)*0.01/(col(q1)-t);
+      return {sh,aJ}})}
+  const vgO=tubeOrg('Vagina',vag,'gi',{muc:mucSquam,tm:700,tsm:300,tmp:1100,tad:300,cut:30,mH:0.19,mE:0.35,fA:380,fP:4300,subName:'Lamina propria',lace:'Vaginal smooth muscle',open:true,sex:0});
   // The fornices. In front of the cervix and behind it the vault ends where the vagina's wall meets the cervix; that angle is rounded by an arc
   // of half a millimetre that touches both (see o.fx in tube). For each: the centre of the arc, where round it the vagina's wall is touched
   // (aV) and how far round from there the cervix is (sw, turning by sg), and the distance along the vagina's wall at the first (t0, counted on
@@ -728,6 +734,17 @@ function buildSagittal(){
       E.tD=dV;E.tK=t0+dV*r*abs(sw)*1000-dV*sarc(sh,q[0],q[1])*1000;
       return {cx,cy,r,aV,sg:sw<0?-1:1,sw:abs(sw),t0,dV,wt:1700}});   // (wt: the vagina's wall under its mucosa, um)
     utO.fx=F;vgO.fx=F;vgO.fxV=true;vgO.fxH=[mn(F[0].t0,F[1].t0),mx(F[0].t0,F[1].t0)]}   // (fxH: the stretch of the vagina's outline between the two, which lies inside the cervix and above it)
+  // Midline profile of the clitoris. The body turns down under the
+  // symphysis; the paired crura diverge out of this section. A fibrous
+  // tunic encloses the cavernous body and thins short of the glans.
+  const clit=mkShape(strokeP([[-56,906],[-62,905],[-65,908],[-63,913.5],[-58,919],[-55,923.5]],
+    [2.2,3.05,3,2.8,2.15,2.85],0.35),1,0.12,true);
+  NEW(add('Clitoris',clit,0,(x,y,px,d)=>{
+    const t=360*sstep(920500,917300,y),g=-1000*d;
+    if(g<t){gLab='Tunica albuginea';fibro(x,y,px,0.82,575);return}
+    cavernous(x,y,px,'Erectile tissue',g-t);
+    gLab=(y>920000?'Glans':'Corpus cavernosum')+' · '+gLab.toLowerCase()
+  },{sex:0}));
   // The urethra, drawn along its length. Male: from the neck of the bladder through the prostate, then the short membranous part inside its sphincter,
   // then the bulb of the penis, where it turns forward and up under the pubic symphysis to enter the shaft. Female: short and straight, down and
   // forward to open in front of the vagina.
@@ -737,7 +754,7 @@ function buildSagittal(){
   const blS=EL(-46,880,14,10,0,7,true),blM=EL(-44,869,15,10.5,0.25,7,true),uM={muc:mucUro,cut:20,mH:0.05,mE:0.48};
   const rPro=Object.assign({name:'Prostatic urethra',tm:260,tsm:0,tmp:0,tad:0,lace:'Internal urethral sphincter'},uM);
   const rMem={name:'Membranous urethra',tm:260,tsm:0,tmp:1500,tad:0,muc:mucUrethra,cut:20,mH:0.05,mE:0.456,
-    wf:(x,y,px)=>{muscle(x,y,px,0.3,0.95);gLab='External urethral sphincter'}};
+    wf:externalUrethralSphincter};
   const rSpo=Object.assign({},rMem,{name:'Spongy urethra',tmp:0}); // the sphincter tapers out over the join
   // The shaft of the penis is a part joined to the outline, drawn along the course `pen`. Its root lies inside the body: there the corpus spongiosum runs on
   // from the bulb round the urethra, and the corpus cavernosum ends in a rounded tip under the pubic symphysis, where its two crura part to either side.
@@ -747,21 +764,33 @@ function buildSagittal(){
   const sv=EL(-23.5,881,4.5,10.5,0.5,2),pro=EL(-41.5,895,10,12.5,0.55,2);
   const us=mkShape(strokeP(umC,[0.75,0.7,0.7,0.65,0.6,0.55,0.5,0.5],0.4),6.5,0.2,true);
   const ej=ejaculatoryTract(us,sv,pro);
+  const cowper=bulbourethral(us);
   const urM=NEW(tubeOrg('Urethra',us,'uro',{arcs:[{l0:0,r:rPro},{l0:31.5,r:rMem},{l0:40,r:rSpo}],cv:mkCurve(crSpline(umC,false,0.4),5,0.25),blend:2.5,wob:0.01,
     ext:1.8,tm:260,tsm:0,tmp:1500,tad:0,sero:false,join:[blM],seed:944,sex:1}));
   NEW(add('Perineal membrane',ST([[-62.5,906],[-41,916.1],[-22,925]],0.45,2),0,(x,y,px)=>{gLab='Dense connective tissue';fibro(x,y,px,0.85,576)},{sex:1}));
   const bulb=mkShape(strokeP([[-27,929.6],[-35,926.6],[-44,921.8],[-52,916.5],[-58.5,912.3],[-62.5,908.5]],[6.4,7.3,6.3,5,3.8,3],0.5),3,0.25);
   const inSpong=(x,y)=>curveAt(penCv,x/1000,y/1000)&&cvS>0.2&&abs(cvN-5.6)<3;   // inside the corpus spongiosum of the shaft, which the bulb opens into
-  NEW(add('Bulb of penis',bulb,0,(x,y,px,d)=>{if(d>-0.35&&!inSpong(x,y)){gLab='Tunica albuginea';fibro(x,y,px,0.8,575);return}cavernous(x,y,px,'Corpus spongiosum')},{sex:1,any:true}));
+  NEW(add('Bulb of penis',bulb,0,(x,y,px,d)=>{
+    const margin=d> -0.55&&inSpong(x,y)?1e6:-1000*d-350;
+    if(margin<0){gLab='Tunica albuginea';fibro(x,y,px,0.8,575);return}
+    // Keep the sinuses back from the urethra and the duct as well as the tunica.
+    const u=1000*sdf(us,x/1000,y/1000)-260;
+    const wall=x> -58000&&x< -45000?sMin(u,1000*sdf(cowper,x/1000,y/1000)-114,180):u;
+    cavernous(x,y,px,'Corpus spongiosum',mn(margin,wall))},{sex:1,any:true}));
   add('Root of penis',SP([[-76.35,895.85],[-60.29,910.12],[-72.11,923.42],[-88.17,909.15]],0.5),0,(x,y,px)=>penisBody(x,y,px,{cv:penCv,root:true}),{sex:1});
   const bsm=NEW(add('Bulbospongiosus muscle',bulb,1.8,(x,y,px)=>{muscleX(x,y,px)},{sex:1,any:true}));
-  const pbO=NEW(add('Perineal body',EL(-15.5,929.5,4.2,5.5,0.3,2),0,(x,y,px)=>{gLab='Fibromuscular stroma';fibMus(x,y,px,1.02-0.6*vnoise(x/150,y/150,577)-0.4*vnoise(x/61+7,y/61+3,578),0.7)},{sex:1}));
+  // The perineal body lies between the distal vagina (the bulb in
+  // the male) and the anterior fibres of the external anal sphincter.
+  const perineal=(x,y,px)=>{gLab='Fibromuscular stroma';fibMus(x,y,px,1.02-0.6*vnoise(x/150,y/150,577)-0.4*vnoise(x/61+7,y/61+3,578),0.7)};
+  NEW(add('Perineal body',SP([[-12.5,915],[-7,917.8],[-2,920],[5,928.8],[-4,931.9],[-12,932.5],[-17.8,929],[-16,920]],1),0,perineal,{sex:0}));
+  const pbO=NEW(add('Perineal body',EL(-15.5,929.5,4.2,5.5,0.3,2),0,perineal,{sex:1}));
   easM.under=[bsm,pbO];
-  const rUf={name:'Urethra',muc:mucUro,tm:300,tsm:450,tmp:1100,tad:200,cut:20,mH:0.05,mE:0.48,lace:'Urethral sphincter'},rUd=Object.assign({},rUf,{muc:mucSquam});
+  const rUf={name:'Urethra',muc:mucUro,tm:300,tsm:450,tmp:1100,tad:200,cut:20,mH:0.043,mE:0.449,wf:femaleUrethralMuscle,sub:femaleUrethralPlexus},
+    rUc=Object.assign({},rUf,{muc:femaleUrethralLining}),rUd=Object.assign({},rUc,{mH:0.16,mE:0.415});
   const ufC=[[-45.6,888],[-44.6,897],[-40.5,912],[-34,926],[-29.5,935],[-28,938.5]];
-  const urF=NEW(tubeOrg('Urethra',mkShape(strokeP(ufC,0.7,0.4),6.5,0.2,true),'uro',{arcs:[{l0:0,r:rUf},{l0:36,r:rUd}],cv:mkCurve(crSpline(ufC,false,0.4),5,0.25),blend:4,
+  const urF=NEW(tubeOrg('Urethra',mkShape(strokeP(ufC,0.7,0.4),6.5,0.2,true),'uro',{arcs:[{l0:0,r:rUf},{l0:8,r:rUc},{l0:21.3,r:rUd}],cv:mkCurve(crSpline(ufC,false,0.4),5,0.25),blend:4,
     ext:2.05,tm:300,tsm:450,tmp:1100,tad:200,sero:false,join:[blS],open:true,seed:945,sex:0}));
-  add('Seminal vesicle',sv,0,seminalVesicle,{sex:1});   // behind the base of the bladder, its lower end against the back of the prostate
+  add('Seminal vesicle',sv,0,seminalVesicle,{sex:1,duct:ej});   // behind the base of the bladder, its lower end against the back of the prostate
   const blO={muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.05,mE:0.48,sero:false,lace:'Detrusor muscle'};
   // Both halves of the shared neck must precede the prostate. Otherwise its base cuts between detrusor and sphincter.
   const blMo=NEW(tubeOrg('Urinary bladder',blM,'uro',Object.assign({join:[urM],sex:1},blO)));

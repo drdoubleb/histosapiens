@@ -80,17 +80,15 @@ function ejaculatory(x,y,px,d,o){
   if(vas)gOrg='Ampulla of ductus deferens';
   else if(X> -31.13)gOrg='Duct of seminal vesicle';
   const sv=X> -30.5?sdf(o.sv,X,Y):2;
-  if(sv< -0.9){
-    if(D>10)return false;
-    gOrg='Seminal vesicle';
-    seminalVesicle(x,y,px,sv,o,-D);return}
+  if(sv< -0.9)return false;
   // The duct flares into the folded cavity. Let its lamina propria thin
   // towards the last folds and the vesicle's muscle take over around it.
   let edge=1;
   if(sv<0.52){
     const floorSV=1000*(sv+0.9);
     if(D-floorSV>440)return false;
-    edge=sstep(435,-70,D-floorSV);g=sMin(D,floorSV,440)}
+    edge=sstep(435,-70,D-floorSV);g=sMin(D,floorSV,440);
+    if(D>floorSV&&g<60)return false}
   const end=sstep(-31.4,-33.2,X),tm=100+55*amp+35*branch;
   const muscle=(270+230*amp+100*branch)*(1-end),coat=100*(1-end);
   const total=tm+muscle+coat;
@@ -116,3 +114,41 @@ function ejaculatory(x,y,px,d,o){
   const z=(g-tm*edge)/muscle,far=1-det(px,1.5,5);
   if(z>0.25*amp&&z<0.72){gLab='Circular smooth muscle';smusX(x,y,px);oH-=0.044*far;oE-=0.098*far}
   else{gLab=z<0.25*amp?'Inner longitudinal smooth muscle':'Outer longitudinal smooth muscle';smusL(s,g,px);oH-=0.007*far;oE-=0.053*far}}
+
+// One bulbourethral gland in the sagittal cut. Its duct crosses the
+// perineal membrane and opens on the floor of the proximal spongy urethra.
+function bulbourethral(ur){
+  const path=[[-45.1,910.2],[-46,911],[-46.6,912.7],[-47.7,915.5],[-49.4,917.7],[-51.8,918.7],
+    [-54,918.1],[-56.1,916.4],[-56.7,915.1],[-56,914.3]];
+  const sh=mkShape(strokeP(path,0.11,0.085,true),0.4,0.035,true),urethra={sh:ur};
+  const duct=NEW(add('Bulbourethral duct',sh,0.33,cowperDuct,{sex:1,urethra}));
+  uroLips(urethra,duct,[[-56.62,914.87],[-56.34,915.09]],0.18);
+  const gland=SP([[-46.8,909],[-46.2,907.82],[-44.45,907.32],[-43.07,907.54],[-42.21,909.2],
+    [-42.42,910.2],[-42.82,911.75],[-44.25,912.38],[-45.79,912.02],[-46.93,910.79]],1,true,0.085);
+  // As in the palatine glands, pure mucous end pieces and small ducts.
+  NEW(add('Bulbourethral gland',gland,0,(x,y,px,d,o)=>{
+    parotid(x,y,px,d,o);
+    if(gLab==='Serous acini')gLab='Mucous acini';
+    if(gLab==='Striated duct')gLab='Intralobular duct'},{sex:1,muc:1,fat:0}));
+  return sh}
+function cowperDuct(x,y,px,d,o){
+  const X=x/1000,Y=y/1000,D=1000*d,U=X< -55?1000*sdf(o.urethra.sh,X,Y):2000;
+  if(D-U>=180||sMin(D-114,U-260,180)>=0)return false;
+  const ur=U<D,delta=abs(U-D);
+  if(ur)gOrg='Spongy urethra';
+  let g=sMin(D,U,180);
+  if(g<0){gLab='Lumen';return}
+  if(px>=20){gLab='Mucosa';oE+=0.456;oH+=ur?0.05:0.075;return}
+  if(g<45){
+    const side=ur?o.urethra:o;
+    let t=sarc(side.sh,X,Y)*1000;
+    if(delta<180){
+      // Turn the columnar lining round both lips. The two cell counts
+      // meet at a cell boundary, as at the opening of the ejaculatory duct.
+      const lip=side.lips[x+56576+0.67*(y-914815)<0?0:1];
+      g/=sqrt(mix(lip.m,1,delta*delta/32400));
+      t=mix(t,Math.round(lip.t/6.25)*6.25+delta*lip.k,sstep(160,20,delta))}
+    urethralColumn(t,g,px,x,y,22+16*sstep(-180,120,D-U))}
+  else if(ur)urethralColumn(0,g,px,x,y,38);
+  else{gLab='Lamina propria';fibro(x,y,px,0.5,577)}
+  const w=det(px,7,20);oE=mix(0.456,oE,w);oH=mix(ur?0.05:0.075,oH,w);oR*=w}
