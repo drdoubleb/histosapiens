@@ -86,7 +86,7 @@ for(const sex of [0,1]){
   console.log(sex?'Male':'Female','epithelial area labelled goblet cell, duodenum / ileum / colon',...[duodenum,ileum,colon].map(p=>(100*p).toFixed(1)+'%'));
   E.setPlane(1);analCanal(sex);
   profile(-64244,645552,lymph,'Lamina propria');
-  profile(-62334,682102,plasma,'Lamina propria');
+  profile(-62327,682128,plasma,'Lamina propria');
   profile(-62994,684230,ganglion,'Submucosa');
   profile(-63007,684216,plexus,'Submucosa')}
 console.log('Normal mucosal cells and submucosal ganglia passed in both anatomies and abdominal sections.');
