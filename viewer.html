@@ -180,6 +180,7 @@ body.bare #where{left:16px;max-width:calc(100% - 180px)}
 #crumb{font-weight:500;min-width:0}
 #crumb i{font-style:normal;color:var(--dim);margin:0 6px}
 #crumb em{font-style:normal;color:var(--eosin)}
+#crumb small{font-size:11px;color:#d4cbff;border:1px solid #786b9a;border-radius:4px;padding:1px 5px;margin-right:6px}
 #bar{display:flex;align-items:center;gap:8px}
 #bar div{height:6px;border:1.5px solid var(--ink);border-top:0;min-width:20px}
 #obj{display:flex;gap:2px}
@@ -197,6 +198,7 @@ body.bare #where{left:16px;max-width:calc(100% - 180px)}
   #hud,#mini,#obj{display:none}
   #where,body.bare #where{left:8px;right:8px;bottom:8px;margin:0;width:auto;max-width:none;padding:8px 10px;gap:6px 10px}
   #crumb{flex:1 1 100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #crumb:has(small){white-space:normal}
   #bar{margin-right:auto}
   #nav button{width:44px;height:36px;font-size:18px}
 }
@@ -311,14 +313,14 @@ function answerQ(E,j){
       const r=E.identify(j.samples[i],j.samples[i+1],j.px);
       // Blank glass and unstained fluid have green values of 246–248. Use
       // the engine's stain at the point, without reading pixels off the canvas.
-      samples.push([r.organ,r.part,r.rgb[1]>=245])}
+      samples.push([r.organ,r.part,r.rgb[1]>=245,r.projected])}
     return {id:j.id,samples}}
   if(j.find)return {id:j.id,loc:locateIn(E,j)};
   if(j.w){const n=64,t=new Uint8ClampedArray(n*n*4),o=new Uint8ClampedArray(j.w*j.h*4);                // a small picture of a rectangle
     for(let ty=0;ty<j.h;ty+=n)for(let tx=0;tx<j.w;tx+=n){E.renderTile(j.x0+tx*j.px,j.y0+ty*j.px,j.px,n,t);
       for(let b=0;b<n&&ty+b<j.h;b++)for(let a=0;a<n&&tx+a<j.w;a++){const s=(b*n+a)*4,d=((ty+b)*j.w+tx+a)*4;o[d]=t[s];o[d+1]=t[s+1];o[d+2]=t[s+2];o[d+3]=255}}
     return {id:j.id,buf:o.buffer}}
-  const r=E.identify(j.x,j.y,j.px);return {id:j.id,organ:r.organ,part:r.part};
+  const r=E.identify(j.x,j.y,j.px);return {id:j.id,organ:r.organ,part:r.part,projected:r.projected};
 }
 function workerMain(E){
   self.onmessage=function(e){const j=e.data;
@@ -651,7 +653,9 @@ function where(arrived=false){clearTimeout(whereT);whereT=0;
     whereBusy=true;
     ask(point).then(r=>{whereBusy=false;
       if(point!==lastPoint){lastPoint=null;where();return}   // one question at a time, then catch up to the latest position
-      const html=r.organ==='Glass'?'Glass':r.organ.replace(' · ','<i>›</i>')+(r.part&&r.part!==r.organ?'<i>›</i><em>'+r.part+'</em>':'');
+      const parent=r.projected||r.organ;
+      const cue=r.projected?'<small title="Shown from beside the midline. See the transverse section for its position.">Projected</small> ':'';
+      const html=parent==='Glass'?'Glass':cue+parent.replace(' · ','<i>›</i>')+(r.part&&r.part!==parent?'<i>›</i><em>'+r.part+'</em>':'');
       if(shown.crumb!==html){shown.crumb=html;$('crumb').innerHTML=html}})}
 }
 $('obj').addEventListener('click',e=>{const m=e.target.dataset&&e.target.dataset.m;if(!m)return;if(e.detail)e.target.blur();objective(m)});
@@ -665,7 +669,7 @@ const STOPS=[
  {t:'Parathyroid gland',s:'Beside the thyroid: chief cells in cords, nodules of oxyphil cells, fat cells in the stroma',x:-13,y:262.5,w:4500},
  {t:'Chief and oxyphil cells',s:'Small chief cells, a capillary between their cords; an oxyphil nodule of larger, eosinophilic cells',x:-13,y:262.5,w:300},
  {t:'Cerebellum',s:'Follow the branching white matter into the folia. A folded grey ribbon in the white core is the dentate nucleus.',x:29,y:126,w:48500},
- {t:'Purkinje cells',s:'The pear-shaped somata form a single row. Their narrow ends face the pale molecular layer.',x:36,y:120,w:210,find:'Purkinje cell',r:1.5,step:9,px:2},
+ {t:'Purkinje cells',s:'The pear-shaped somata form a single row. Their narrow ends face the pale molecular layer.',x:44.1265,y:123.4095,w:225,find:'Purkinje cell',r:1.5,step:9,px:2},
  {t:'Cerebral cortex',s:'The apices of pyramidal neurons point towards the pia. Look for small, dark glial nuclei between them.',x:40.5,y:24,w:420},
  {t:'Cortical layers',s:'Six layers from the pia to the white matter',x:43.7,y:72,w:3600},
  {t:'Motor cortex',s:'A giant Betz cell in layer V. Zoom in to see its pale nucleus, prominent nucleolus and clumps of Nissl substance.',x:13.752,y:15.364,w:600},
@@ -675,7 +679,7 @@ const STOPS=[
  {t:'Putamen',s:'Small neurons crossed by pencils of myelinated fibres',x:32.2,y:76.8,w:2400},
  {t:'Substantia nigra',s:'Neurons loaded with neuromelanin',x:5.2,y:103.2,w:380},
  {t:'Hippocampus',s:"Follow the pyramidal layer around Ammon’s horn. Search CA1 to compare tapered profiles with rounder cells cut away from the apex.",x:27.5,y:101.8,w:18500},
- {t:'Dentate gyrus',s:'Look for the narrow band of tightly packed granule cells along the lower blade.',x:26.27,y:101.27,w:620},
+ {t:'Dentate gyrus',s:'Look for the dense granule layer. Search for a hilar mossy cell to compare the larger, scattered neurons inside the blades. The cell types are modelled.',x:26.27,y:101.27,w:620},
  {t:'Choroid plexus',s:'Fronds of cuboidal epithelium over capillaries',x:6,y:65.1,w:900},
  {t:'Pons',s:'Transverse fibres, pontine nuclei, corticospinal bundles',x:0,y:124,w:36000},
  {t:'Inferior olive',s:'A folded ribbon of neurons beside the pyramid',x:5.7,y:155,w:9000},

@@ -15,6 +15,7 @@ for(const sex of [0,1]){
           assert.equal(hit,part,[cx,side*x,y,p,part].join(' '))
       }
     }
+    assert.equal(E.identify(21200,19500,p).projected,null);
     assert.equal(at(20,15.5,p),'Cerebral aqueduct');
     assert.equal(at(21.5,57,p),'Anterior median fissure');
   }
@@ -45,6 +46,16 @@ for(const sex of [0,1]){
   E.setPlane(1);
   for(const [x,y,n] of [[18.2,88.6,'Oculomotor'],[23.8,121,'Abducens'],[19.5,139,'Hypoglossal']])
     assert.equal(at(x,y),n+' nucleus');
+  // The sagittal slide projects paired nuclei onto the midline. Keep
+  // their names on cell probes without changing the cell's own name.
+  for(const [x,y,name] of [[18025,88465,'Oculomotor nucleus'],[23630,120840,'Abducens nucleus'],
+      [19325,138825,'Hypoglossal nucleus'],[11825,92930,'Substantia nigra']]){
+    const cell=E.identify(x,y,1);
+    assert.equal(cell.part,name==='Substantia nigra'?'Pigmented neuron':'Motor neuron');
+    assert.equal(cell.projected,name);
+    assert.equal(E.identify(x,y,32).projected,name);
+    assert.equal(E.identify(16000,152000,1).projected,null);
+  }
   // No blind cap at either the aqueduct or the obex.
   for(let y=101400;y<=103200;y+=4)
     assert.ok(['Cerebral aqueduct','Fourth ventricle'].includes(at(25.85,y/1000)),y+' aqueduct');

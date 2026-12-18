@@ -1,10 +1,12 @@
 # Reading the central nervous system sections
 
+The illustrations here show the first revision of the CNS sections. [See the latest comparisons of the dentate hilus, cerebellar folds and projected brainstem nuclei](refinements/README.md).
+
 ## Why some hippocampal neurons look triangular
 
 The main neurons in **CA1–CA3** are pyramidal cells. A section through the soma and the start of its apical dendrite can show a broad base narrowing to a point. An oblique section or a cut that misses the apex can look oval or nearly round. A single shape is a poor guide to cell identity. Look at the layer, its orientation and the surrounding cells.
 
-Search for **CA1** and **CA3**. In each field, the longer profiles tend to point towards stratum radiatum. Their orientation follows the bend of Ammon’s horn. Follow the pyramidal layer into the hilus of the dentate gyrus, where the orientation is less regular. The slide uses **CA4** for this hilar continuation of the pyramidal layer. The distinction from CA3 varies between atlases, and the slide does not distinguish all hilar cell types. The densely packed **dentate granule cells** are much smaller and rounder.
+Search for **CA1** and **CA3**. In each field, the longer profiles tend to point towards stratum radiatum. Their orientation follows the bend of Ammon’s horn. Follow the pyramidal layer into the hilus of the dentate gyrus, where the orientation is less regular. The slide uses **CA4** for this hilar continuation of the pyramidal layer. The distinction from CA3 varies between atlases. In the surrounding polymorphic layer, the slide also shows scattered mossy cells and interneurons. The densely packed **dentate granule cells** are much smaller and rounder.
 
 Each column below shows the earlier slide above and the revised slide below, at the same field width. The third column shows a different population. In the substantia nigra, the brown pigment granules lie in the cytoplasm around the nucleus.
 
@@ -34,7 +36,7 @@ Three junctions are easier to see at intermediate power. At left, the vestibuloc
 
 ## Transverse sections
 
-The transverse slide samples **three brainstem levels** and **four spinal cord levels**, with dorsal at the top. The cerebellar hemispheres and vermis are on the coronal and sagittal slides. Select a level name to see its position in the sagittal view. That view projects some nearby paired nuclei onto the midline for orientation. Use the transverse sections to judge their positions relative to one another.
+The transverse slide samples **three brainstem levels** and **four spinal cord levels**, with dorsal at the top. The cerebellar hemispheres and vermis are on the coronal and sagittal slides. Select a level name to see its position in the sagittal view. In that view, **Projected** marks nearby paired nuclei shown on the midline for orientation. The cue stays in the tissue readout when slide labels are hidden. Use the transverse sections to judge their positions relative to one another.
 
 | Level | What to follow |
 | --- | --- |
@@ -48,7 +50,7 @@ Compare the cervical and lumbar enlargements with the narrower thoracic horns an
 
 ![Cervical roots and commissures, lumbar grey matter and longitudinal cauda equina](cord.webp)
 
-These are schematic teaching sections. The lobules and short fissures are representative, some tips remain angular, and the meninges, nerve pathways and number of descending roots are simplified. All illustrations on this page are rendered from the procedural slide. The viewer generates the tissue without loading these files.
+These are schematic teaching sections. The lobules and short fissures are representative. The meninges, nerve pathways and number of descending roots are simplified. All illustrations on this page are rendered from the procedural slide. The viewer generates the tissue without loading these files.
 
 ## Anatomical comparisons
 

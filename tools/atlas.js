@@ -25,7 +25,9 @@ const [,details]=require('../src/viewer/landmarks.json');
               const x=samples[i],y=samples[i+1];
               // A tube reports its surrounding wall even within the lumen.
               // Other clear points can identify a named cavity or a pale profile.
-              if(plane===1&&Math.hypot(cx-7500,cy-19000)<0.01){
+              if(plane===1&&Math.hypot(cx-23800,cy-121000)<0.01){
+                data.samples.push(['Pons','Abducens nucleus',false,'Abducens nucleus']);
+              }else if(plane===1&&Math.hypot(cx-7500,cy-19000)<0.01){
                 // Only the centre is CSF. The cingulate pin also expects
                 // a groove, but this sample deliberately falls on cortex.
                 data.samples.push(x===cx&&y===cy?['Cerebrum','Subarachnoid space',true]:['Cerebrum','Layer IV · internal granular',false]);
@@ -45,6 +47,8 @@ const [,details]=require('../src/viewer/landmarks.json');
             if(hold){delayed.push({sex,plane,reply});return}
           }else if(q.find)data.loc=[q.x,q.y];
           else if(q.n||q.w)data.buf=new ArrayBuffer(4*(q.n?q.n*q.n:q.w*q.h));
+          else if(q.plane===1&&Math.hypot(q.x-23800,q.y-121000)<0.01)
+            Object.assign(data,{organ:'Pons',part:'Abducens nucleus',projected:'Abducens nucleus'});
           else data.organ='Glass';
           reply()}
       };
@@ -146,8 +150,15 @@ const [,details]=require('../src/viewer/landmarks.json');
     assert.equal(await toggle.getAttribute('aria-pressed'),'true');
     const organs=await geometry();
     assert.ok(organs.length>1&&organs.every(s=>/^(Brain|Lung|Liver|Kidney|Colon)$/.test(s)),organs.join(', '));
+    await search.fill('abducens nucleus');
+    assert.equal(await options.first().locator('strong').textContent(),'Abducens nucleus');
+    await search.fill('abducens projected');await press('Enter');await settled();
+    await labels.filter({hasText:'Abducens nucleus Projected'}).first().waitFor();
+    await pg.locator('#crumb small').waitFor();
+    assert.equal(await pg.locator('#crumb').textContent(),'Projected Abducens nucleus');
     await search.fill('Central sulcus');await press('Enter');await settled();
     await labels.filter({hasText:'Central sulcus'}).first().waitFor();
+    assert.equal(await pg.locator('#crumb small').count(),0);
     assert.equal(await labels.filter({hasText:/Cingulate sulcus|Marginal sulcus/}).count(),0);
     assert.ok(await pg.evaluate(()=>{
       const pin=document.querySelector('#annotations circle').getBoundingClientRect();
