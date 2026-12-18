@@ -168,7 +168,15 @@ function pituitary(x,y,px,d,o){
   gOrg=inter?'Pituitary · pars intermedia':'Pituitary · anterior lobe';
   // the mean of the cells from far off (more basophils towards the neural lobe), and of the sinusoids between them
   const ki=sstep(-750,-300,s),Em=mix(PTE,PIE,ki),Hm=mix(PTH,PIH,ki);
-  if(px>40){oE+=mix(Em,0.08,0.14);oH+=Hm*0.86;gLab=inter?'Pars intermedia':'Pars distalis';return}
+  // Fade the whole field, including cysts and sinusoids. Broadening
+  // every sinusoid in isolation made the lobe flash pale at 40 µm.
+  if(px<=10){pitCells(x,y,px,o,s,ki,Em,Hm,cell);return}
+  const e=oE,h=oH,w=detL(px,10,40);
+  if(w)pitCells(x,y,px,o,s,ki,Em,Hm,cell);
+  oE=e+mix(mix(Em,0.08,0.14),oE-e,w);oH=h+mix(Hm*0.86,oH-h,w);
+  if(px>=20)gLab=inter?'Pars intermedia':'Pars distalis'
+}
+function pitCells(x,y,px,o,s,ki,Em,Hm,cell){
   // colloid cysts of the pars intermedia: round and whole, each sized to fit inside the zone and its own neighbourhood
   let cyR=0,cyDx=0,cyDy=0;
   if(s>-560&&px<30){voroB(x,y,125,0.85,458);cell=false;
@@ -179,7 +187,7 @@ function pituitary(x,y,px,d,o){
         gLab='Colloid cyst';oE+=(0.5+0.4*hc)*aa(R-8-r+2.5*vnoise(x/9,y/9,457),px)+0.02;oH+=0.03;return}}}
   // sinusoids: sharp at high power; from further off their edge softens until they are a share of the mean, so they do not appear from one zoom level to the next
   const sn=abs(vnoise(x/46,y/46,466)-0.5),sw=mn(0.006*px,0.3),sc=cyR>0&&hyp(cyDx,cyDy)<cyR+3?0:px<2.5?(sn<0.035?1:0):sstep(0.035+sw,0.035-sw,sn);
-  if(sc>=1){gLab='Sinusoid';oE+=0.08;if(px<5)oR+=rbcM(x,y,px,467,0.5)*1.3;return}
+  if(sc>=1){gLab='Sinusoid';oE+=0.08;if(px<6)oR+=rbcM(x,y,px,467,0.5)*1.3*det(px,2,6);return}
   if(!cell)voroB(x,y,13.5,0.85,468);
   const t=h2(vI,vJ,469),reg=vnoise(x/420,y/420,470),w=det(px,2,8),pa=mix(0.3+0.3*reg,0.07,ki),pb=mix(0.15+0.2*(1-reg),0.6,ki);   // towards the neural lobe the cells are mostly basophils
   let E,H;if(t<pa){gLab='Acidophil';E=1.05;H=0.02}else if(t<pa+pb){gLab='Basophil';E=0.55;H=0.5}else{gLab='Chromophobe';E=0.3;H=0.05}
@@ -187,14 +195,15 @@ function pituitary(x,y,px,d,o){
   // a nucleus is drawn only if its cell is clear of the sinusoid and the cyst beside it
   const fits=px>=8||abs(vnoise((x-vDx)/46,(y-vDy)/46,466)-0.5)>0.05&&!(cyR>0&&hyp(cyDx-vDx,cyDy-vDy)<cyR+3.2);
   oE+=mix(mix(Em,E,det(px,6,40)),0.08,sc);oH+=mix(Hm,H+(fits?nucl(vDx,vDy,2.7,2.6,1,0,px,1.75,0.4):0),w)*(1-sc);
-  if(sc>0.5){gLab='Sinusoid';if(px<5)oR+=rbcM(x,y,px,467,0.5)*1.3*sc}
+  if(sc>0.5){gLab='Sinusoid';if(px<6)oR+=rbcM(x,y,px,467,0.5)*1.3*det(px,2,6)*sc}
 }
 const VEE=0.74,VEH=0.33;   // the glands of von Ebner from far off
 function veZ(x,y){const a=x/1000+40.5,b=y/1000-170.75;return hyp((a*0.894+b*0.447)/2.7,(b*0.894-a*0.447)/1.05)}   // under the circumvallate papilla: 1 at the edge of the zone that holds its glands
-function tongue(x,y,px){
+function tongue(x,y,px,d,o){
   // The serous glands of von Ebner: lobules among the muscle under the circumvallate papilla, into the trench of which their ducts open.
   const vz=veZ(x,y);let wv=0;
   if(vz<1.25){
+    if(px<20&&vz>0.5&&tgDuct(sAlong(o.gut,x,y)-tgCV,1000*sdf(o.gut.sh,x/1000,y/1000),px))return;
     if(px>=160)wv=0.7*sstep(1.15,0.85,vz);   // (from very far off: their share of the zone)
     else if(px>=12){if(glandF(x,y)>=0.36+0.5*sstep(0.75,1.2,vz)){gLab="Von Ebner's glands";oE+=VEE;oH+=VEH;return}}
     else if(glandCell(x,y,0.36)&&glandF(gaX,gaY)>=0.36+0.5*sstep(0.75,1.2,veZ(gaX,gaY))){gaSer=true;glandDraw(x,y,px);gaSer=false;if(gLab==='Serous gland')gLab="Von Ebner's gland";return}}
@@ -276,10 +285,10 @@ function breast(x,y,px){
 }
 const CVE=0.233,CVH=0.023,CVR=0.156;   // erectile tissue from far off: the stain that gives the mean colour of its sinuses, their blood and its trabeculae (measured)
 const CV0=[0.232,0.021,0.045],CV1=[0.243,0.025,0.291];   // one sinus with the trabeculae round it, as one tone: empty, and full of blood (measured)
-function cavernous(x,y,px,lab){ // erectile tissue: blood sinuses between trabeculae
+function cavernous(x,y,px,lab,margin){ // erectile tissue: blood sinuses between trabeculae
   gLab=lab;
   if(px>300){oE+=CVE;oH+=CVH;oR+=CVR;return}   // (the mean colour of the sinuses and trabeculae drawn at high power)
-  voroB(x,y,280,0.9,501);const inr=cellInr(vI,vJ,280,0.9,501),ov=mx(0,vF-inr),rb=vB-0.5*ov*ov/inr,wl=detL(px,20,90),tr=14+16*h2(vI,vJ,502),full=h2(vI,vJ,503)<0.45;
+  voroB(x,y,280,0.9,501);const inr=cellInr(vI,vJ,280,0.9,501),ov=mx(0,vF-inr),rad=vB-0.5*ov*ov/inr,rb=margin===undefined?rad:sMin(rad,margin,72),wl=detL(px,20,90),tr=14+16*h2(vI,vJ,502),full=h2(vI,vJ,503)<0.45;
   // Between the view that shows the trabeculae and the one too far to tell one sinus from the next, each sinus is one tone, redder if it holds
   // blood: the tissue stays mottled, and any patch of it keeps its own colour, until the sinuses are smaller than a pixel.
   const C=full?CV1:CV0,w2=detL(px,110,300),fE=mix(CVE,C[0],w2),fH=mix(CVH,C[1],w2),fR=mix(CVR,C[2],w2);
@@ -329,15 +338,54 @@ function brunner(x,y,px,_g,_t,k){ // mucous glands of the duodenal submucosa
   oE+=0.14*(1+0.5*(vnoise(x/2.2,y/2.2,532)-0.5));oH+=0.08+mix(0.09,ringN(th,r,b,2.6,7,1.3,3.2,px,1.9,0.2,sd),det(px,1.5,5));return true;
 }
 function brK(k){return k>=1?1:k<=0?0:sstep(0.18,0.82,k)}   // (the share of the layer the kept lobules fill, for a given k: measured)
-function turbinate(x,y,px,d,o){ // respiratory mucosa over a venous plexus and a thin bony core
-  const gm=-d*1000;
-  if(gm<300){if(px>=14){gLab='Respiratory mucosa';oH+=0.07;oE+=0.47;return}mucResp(sarc(o.sh,x/1000,y/1000)*1000,gm,px,x,y,300);return}
-  if(gm<1200){cavernous(x,y,px,'Venous plexus');return}
-  bone(x,y,px,(gm-1200)/1000+0.08,0.4,0.3);
+function turbinate(x,y,px,d,o){
+  const gm=-d*1000,sup=o.sensory,tm=sup?OLTM:300;
+  if(gm<tm){
+    if(gm<0&&px>=6)return false;
+    const t=px<14||sup?sarc(o.sh,x/1000,y/1000)*1000:0;
+    const u=sup?abs(t-o.sh.L*750)-OLHALF:1e9; // three quarters of the way around this ellipse is the middle of its upper face
+    if(u<0){
+      if(gm<-6)return false;
+      if(px>=14){gLab='Olfactory mucosa';oH+=0.1;oE+=0.43;return}
+      mucOlf(t-o.sh.L*750,gm,px,x,y,tm,true);return}
+    // Seromucous acini in the deep lamina propria. Judge a whole acinus by its centre;
+    // leave space at both faces and beside the sensory patch.
+    if(u>60&&gm>80&&px<55){
+      if(px>=12){if(gm>120&&gm<tm-40&&glands(x,y,px,0.59))return}
+      else if(glandCell(x,y,0.59)){
+        const z=-sdf(o.sh,gaX/1000,gaY/1000)*1000;
+        if(z>120&&z<tm-40&&(!sup||abs(sarc(o.sh,gaX/1000,gaY/1000)*1000-o.sh.L*750)>OLHALF+110)){glandDraw(x,y,px);return}}}
+    if(px>=14){gLab='Respiratory mucosa';oH+=0.07;oE+=0.45;return}
+    mucResp(t,gm,px,x,y,tm);return}
+  // Keep a wall around the sinuses where they abut the mucosa and bone.
+  if(gm<o.core){cavernous(x,y,px,'Venous plexus',mn(gm-tm,o.core-gm));return}
+  bone(x,y,px,(gm-o.core)/1000,sup?0.54:0.32,0.3);
 }
-function airSinus(x,y,px,d){
-  const g=d*1000;if(g<0){gLab='Air space';return}
-  if(g<30){gLab='Respiratory epithelium';oE+=0.55;oH+=0.5;return}
+function airSinus(x,y,px,d,o){
+  const g=d*1000;
+  if(g<0&&(g<-6.5||px>=6)){gLab='Air space';return}
+  // Lower than the nasal respiratory epithelium, with fewer goblet cells. Stagger the
+  // columnar nuclei above a discontinuous layer of smaller, darker basal cells.
+  if(g<30){
+    if(g<0){mucResp(sarc(o.sh,x/1000,y/1000)*1000,g,px,x,y,30);return}
+    gLab='Respiratory epithelium';
+    if(g<1.4){oE+=0.87;return}
+    if(px>=4){oE+=0.49;oH+=0.19;return}
+    // Integer number of cells on the closed perimeter, so neither row breaks at the origin.
+    const N=Math.round(o.sh.L*1000/7.7),p=sarc(o.sh,x/1000,y/1000)*N/o.sh.L;
+    const k=floor(p),f=(p-k-0.5)*7.7,w=det(px,0.9,4);
+    const gob=h2(k,0,533)<0.06;
+    const m=gob?aa(3.2*(1-hyp(f/3.2,(g-9.4)/7.6)),px)*w:0;
+    if(m>0.5)gLab='Goblet cell';
+    const z=gob?19.5:9.5+8*h2(k,1,533);
+    let h=nucl(f+1.6*(h2(k,2,533)-0.5),g-z,2.1,gob?2.5:3.8,1,0,px,1.85,0.35);
+    const b=floor(p+0.5),i=b===N?0:b;
+    if(g>21&&h2(i,3,533)<0.62)h+=nucl((p-b)*7.7,g-25-2*h2(i,4,533),2.4,2.1,1,0,px,2.05,0.18);
+    oE+=0.49+0.03*w-0.44*m;oH+=0.06+mix(0.13,h,w);return}
+  if(g<33){gLab='Basement membrane';oE+=0.78;return}
+  // The mucoperiosteum rests on a thin bony plate, even over a marrow space.
+  if(g>=155){gLab='Cortical bone';boneM(x,y,px);return}
+  if(g>=110){gLab='Periosteum';fibro(x,y,px,0.75,29);return}
   gLab='Lamina propria';fibro(x,y,px,0.45,533);
 }
 // The ciliary body, in the meridional plane (ax: mm in front of the centre of the eye; rho: mm from its axis; at: the angle from straight ahead; w: um inside
@@ -373,6 +421,16 @@ function zonule(ax,rho,px){
     if(rho<ZON[i+2]&&abs(ax-ZON[i]-(rho-4.6)*ZON[i+1])*1000<1.3+px*0.5)return true;
   return false;
 }
+// A single row of nuclei in layer coordinates. In the cornea these
+// flatten at both free surfaces and stand upright against Bowman's layer.
+function ocularRow(s,g,px,step,a,b,seed){
+  const w=det(px,1.3,4.5);
+  let h=0;
+  if(w>0){
+    const k=Math.round(s/step),du=s-step*k-(h2(k,1,seed)-0.5)*(step-2*a)*0.68;
+    h=nucl(du,g+(h2(k,2,seed)-0.5)*b*0.48,a,b,1,0,px,1.8,0.26)}
+  oH+=mix(PI*a/(step*3),h,w);
+}
 function eye(x,y,px,d,o){
   const lx=x/1000-o.cx,ly=y/1000-o.cy,ax=-lx,r=hyp(lx,ly),tha=atan2(ly,ax),at=abs(tha),rho=abs(ly),um=-d*1000; // ax: mm anterior of the centre; um: depth below the outer surface
   if(lx>10&&rho<2.55&&opticHead(x,y,px,um,o))return;
@@ -381,12 +439,18 @@ function eye(x,y,px,d,o){
   const T=mix(560+110*sstep(0.35,0.62,at),800,sstep(0.6,0.78,at));
   if(um<T){
     const lb=0.57+0.07*um/T,cw=sstep(lb+0.03,lb-0.03,at),sA=tha*(r*1000+um);   // cw: 1 in the cornea, 0 in the sclera
-    if(cw>0){const te=52*(1+0.45*sstep(0.48,0.6,at))*sstep(0.668,0.625,at);
-      if(um<te){gOrg='Eye · cornea';gLab=at>0.585?'Limbal epithelium':'Corneal epithelium';oE+=0.55;oH+=0.1;cellsBand(sA,um,px,8,0.85,2.5,1.8,0.3,551,1.5,te,0);return}
+    let te=0;
+    if(cw>0){te=52*(1+0.45*sstep(0.48,0.6,at))*sstep(0.668,0.625,at);
+      if(um<te){gOrg='Eye · cornea';gLab=at>0.585?'Limbal epithelium':'Corneal epithelium';oE+=0.55;oH+=0.1;
+        if(um>te-13)ocularRow(sA,te-um-6.5,px,8.6,2.5,3.9,555);
+        else if(um<6)ocularRow(sA,um-3,px,18,4.3,1.5,556);
+        else if(um<13)ocularRow(sA+7,um-9.5,px,14,3.6,1.9,557);
+        else cellsBand(sA,um,px,8,0.93,2.7,1.8,0.3,551,13,te-13,0);
+        return}
       if(um<te+12&&at<0.585){gOrg='Eye · cornea';gLab="Bowman's layer";oE+=0.7;return}
       if(at<0.6){
-        if(um>T-15){gOrg='Eye · cornea';gLab='Corneal endothelium';oE+=0.5;oH+=0.6;return}
-        if(um>T-27){gOrg='Eye · cornea';gLab="Descemet's membrane";oE+=0.85;return}}}
+        if(um>T-6){gOrg='Eye · cornea';gLab='Corneal endothelium';oE+=0.5;oH+=0.08;ocularRow(sA,T-um-3,px,19,4.1,1.6,558);return}
+        if(um>T-18){gOrg='Eye · cornea';gLab="Descemet's membrane";oE+=0.85;return}}}
     if(at>0.595&&at<0.685){gOrg='Eye · limbus';
       const da=(at-0.636)*r*1000,q=hyp(da/235,(um-(T-195))/30);
       if(q<1&&px<50){if(q>0.8){gLab="Schlemm's canal · endothelium";oE+=0.45;oH+=0.45}else{gLab="Schlemm's canal";oE+=0.02}return}
@@ -397,10 +461,13 @@ function eye(x,y,px,d,o){
       if(at>0.655&&um>T-170&&at<0.68){gLab='Scleral spur';fibro(x,y,px,0.92,554);return}}
     let cE=0,cH=0,sE=0,sH=0;
     if(cw>0){cE=0.5*(1+0.1*sin(um*TAU/7)*det(px,1,4));
-      if(px<6){voro(x*0.25,y,22,0.9,552);if(h2(vI,vJ,553)<0.3)cH=nucl(vDx*4,vDy,6,0.9,-sin(tha),cos(tha),px,1.8,0.2)}else cH=0.03}
+      // The flattened nuclei of keratocytes lie parallel to the stromal lamellae.
+      if(px<5){voro(sA*0.32,um,22,0.9,552);const depth=um-vDy;
+        if(depth>te+14&&depth<T-20&&h2(vI,vJ,553)<0.3)cH=nucl(vDx/0.32,vDy,6,1,1,0,px,1.8,0.2)}
+      cH=mix(0.005,cH,det(px,1,5))}
     if(cw<1){const e0=oE,h0=oH;fibro(x,y,px,0.88,554);sE=oE-e0;sH=oH-h0;oE=e0;oH=h0}
     oE+=mix(sE,cE,cw);oH+=mix(sH,cH,cw);
-    if(cw>0.5){gOrg='Eye · cornea';gLab='Corneal stroma'}else{gOrg='Eye · sclera';gLab='Sclera'}
+    if(cw>0.5){gOrg='Eye · cornea';gLab=cH>0.6?'Keratocyte':'Corneal stroma'}else{gOrg='Eye · sclera';gLab='Sclera'}
     return}
   // The lens: a capsule, thick in front; under it, in front and round the edge, one layer of epithelium; and the fibres. At the edge the epithelial
   // cells lengthen into fibres, and the nuclei of the youngest fibres trail inward and forward from there in an arc (the bow).
@@ -429,9 +496,11 @@ function eye(x,y,px,d,o){
     if(iris&&gp>0&&ga>0){gOrg='Eye · iris';
       const pigment=mix(46,30,sstep(6.28,6.47,rho));
       if(gp<pigment||rho<1.722){gLab='Iris pigment epithelium';oE+=0.4;oK+=1.3-0.4*sstep(6.28,6.47,rho);oY+=0.6;return}                                 // it curls round the pupillary margin
-      if(gp<60&&it>0.16&&rho<6.25){gLab='Dilator pupillae';oE+=0.8;oH+=0.06;return}
+      // The meridional cut runs along the radial dilator and across
+      // the circular sphincter at the pupillary margin.
+      if(gp<60&&it>0.16&&rho<6.25){gLab='Dilator pupillae';oE+=0.8;oH+=0.06;ocularRow(ly*1000,gp-53,px,41,7.5,1.65,575);return}
       const sq=hyp((rho-2.35)/0.5,(gm+0.1*iT0*1000)/(0.2*iT0*1000));
-      if(sq<1){gLab='Sphincter pupillae';smusF(x,y,px,0);return}
+      if(sq<1){gLab='Sphincter pupillae';smusX(x,y,px);return}
       gLab='Iris stroma';
       if(px<8){voro(x,y,95,0.85,568);const R=7+7*h2(vI,vJ,569),gc=gm+vDx;                                                  // small thick-walled vessels, each wholly inside the stroma
         if(h2(vI,vJ,570)<0.55&&half-gc>R+26&&gc+half>R+66&&vF<R&&hyp((rho-2.35)/0.5,(gc+0.1*iT0*1000)/(0.2*iT0*1000))>1.25){gLab='Iris vessel';
@@ -483,9 +552,13 @@ function eye(x,y,px,d,o){
     oE+=0.35;oY+=0.55;oK+=0.25*sstep(0.4,0.7,vnoise(x/6,y/6,560));return}
   const rf=mx(0.14,sstep(1.14,1.27,at));   // (the retina begins thin at the ora serrata, where the flat part of the ciliary body ends)
   if(um<chT+250*rf){gOrg='Eye · retina';const v=(chT+250*rf-um)/rf; // um from the inner surface, as it would be in the full thickness
-    if(v>235){gLab='Retinal pigment epithelium';oE+=0.45;oY+=0.9;oK+=0.5;return}
+    const t=tha*(r*1000-v*rf); // distance along the retina, measured at its inner surface so the layers are not sheared
+    if(v>235){gLab='Retinal pigment epithelium';
+      // Nuclei basal, most of the melanin apical against the photoreceptors.
+      const grain=px<4?(vnoise(t/2.5,v/2.5,576)-0.5)*det(px,0.5,4):0;
+      oE+=0.45;oY+=0.9;oK+=0.44+0.25*sstep(246,238,v)+0.5*grain;
+      ocularRow(t,v-244,px/rf,15,3.2,2.6,577);return}
     // the layers share one eosin profile that eases from each into the next, and a nucleus is drawn only where it fits whole inside its own layer
-    const t=atan2(ly,ax)*(r*1000-v); // distance along the retina, measured at its inner surface so the layers are not sheared
     let E=0.36*(1+0.2*(vnoise(t/30,v/4,565)-0.5)*det(px,1,6));
     E=mix(E,0.36,sstep(22,26,v));E=mix(E,0.42*(1+0.1*(vnoise(x/3,y/3,563)-0.5)*det(px,0.6,3)),sstep(43,47,v));E=mix(E,0.25,sstep(83,87,v));
     E=mix(E,0.4,sstep(118,122,v));E=mix(E,0.25,sstep(133,137,v));E=mix(E,0.4*(1+0.25*sin(t*TAU/2.2)*det(px,0.5,1.6)),sstep(183,187,v));oE+=E;

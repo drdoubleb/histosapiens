@@ -105,9 +105,7 @@ function mucTongue(t,gm,px,x,y,tm){
     if(eb<600&&px>24.5){const w=1-sstep(600,0,eb)*(1-det(px,24.5,70)),c=tgCov(t,gm);oH=mix(mcH*c,oH,w);oE=mix(mcE*c,oE,w);oY*=w}
     return}
   if(tgO<0){if(tgK===3&&h<30)gLab='Trench of the circumvallate papilla';else{gOrg='Oral cavity';gLab='Lumen'}return}
-  if(tgK===3&&h<-1120){ // a duct of the serous glands below, opening into the floor of the trench
-    const q=-1150-h,dd=abs(abs(tgU)-(948+0.3*q))/1.044;
-    if(dd<19){gLab="Duct of von Ebner's gland";if(dd<8.5){oE+=0.05;return}oE+=0.6;oH+=0.12;cellsN(x,y,px,7,0.85,2.3,1.9,0.25,661);return}}
+  if(px<20&&h<-1120&&tgDuct(t-tgCV,gm,px))return;
   if(tgV<0){gLab=tgK===1?'Filiform papilla · keratin':'Keratin layer';oE+=0.9+0.14*sin(tgO*TAU/6.5)*det(px,1,3.5);oH+=0.03;oY+=0.05;return}
   if(tgC<0){
     if(px<14){const th=tgO-tgC;
@@ -127,4 +125,21 @@ function mucTongue(t,gm,px,x,y,tm){
   const wd=sstep(110,330,tgC)*kz;
   if(wd<=0){lamina(x,y,px);return}
   const e0=oE,h0=oH;lamina(x,y,px);const e1=oE,h1=oH;oE=e0;oH=h0;fibro(x,y,px,0.66,656);oE=mix(e1,oE,wd);oH=mix(h1,oH,wd);
+}
+
+// Continue each serous duct through the lamina propria into its lobule.
+// The same coordinates serve on either side of the mucosa-muscle boundary.
+// The two terminal profiles narrow into acinar lumens in this plane.
+function tgDuct(u,g,px){
+  const end=u>0?2329:2461,q=g-1150;
+  if(g>end||abs(abs(u)-948-0.3*q)>60)return false;
+  const h=sstep(1150,end,g),z=sstep(end-180,end,g),
+    r=abs(abs(u)-948-0.3*q+(u>0?9.2:2)*h+14*sin(h*TAU*1.4)*4*h*(1-h))/1.044,
+    lumen=8.5-6*z,wall=lumen+10.5-6.5*z;
+  if(r>wall)return false;
+  gLab="Duct of von Ebner's gland";
+  if(r<lumen){oE+=0.05;return true}
+  const k=floor(q/7.6),a=q-(k+0.5)*7.6;
+  oE+=0.57;oH+=0.11+mix(0.34,nucl(a,r-mix(lumen,wall,0.57),2.45,2.35-z,1,0,px,1.72,0.28),det(px,1.5,5));
+  return true
 }

@@ -577,23 +577,42 @@ function bone(x,y,px,dep,ct,red,tr,shp){ // tr: how much spongy bone the marrow 
   marrow(x,y,px,red);
 }
 const CLE0=0.216,CLE1=0.208,CLH0=0.301,CLH1=0.123;   // what a chondrocyte and its nucleus come to, spread over their lacuna (E, H; under the perichondrium, and deep; measured)
-function cartilage(x,y,px,dep){ // dep = um below the perichondrium
-  gLab='Hyaline cartilage';
+// The pinna and epiglottis have closely spaced lacunae. On H&E the
+// branching fibres are faint against the interterritorial matrix.
+function elasticCartilage(x,y,px,d){cartilage(x,y,px,-d*1000,true)}
+function cartilage(x,y,px,dep,elastic){ // dep = um below the perichondrium
+  gLab=elastic?'Elastic cartilage':'Hyaline cartilage';
   let pw=0,pe=0,ph=0; // perichondrium: the surrounding collagen condenses and then merges into the matrix instead of stopping at a line
   if(dep<72){pw=1-sstep(30,72,dep);const e0=oE,h0=oH;fibro(x,y,px,mix(0.5,0.76,sstep(-5,26,dep)),57);pe=oE-e0;ph=oH-h0;oE=e0;oH=h0;
     if(pw>0.5)gLab='Perichondrium';if(pw>=1){oE+=pe;oH+=ph;return}}
   const zone=sstep(60,300,dep);let E=0.2+0.1*(1-zone),H=0.34+0.12*zone;
-  if(px<30){const d=det(px,6,30);voro(x,y,36,0.85,58);
-    const h=h2(vI,vJ,59),pair=h<0.42&&zone>0.4?1:0,a=h*17,ca=cos(a),sa=sin(a);
-    let dx=vDx*ca+vDy*sa,dy=vDy*ca-vDx*sa;if(pair)dx=abs(dx)-mix(4,6.5,zone);
-    const ra=mix(5,8.5,zone),rb=mix(2.6,7,zone),q=hyp(dx/ra,dy/rb);
+  if(elastic){
+    E+=0.13*zone;H-=0.09*zone;
+    if(px<5){
+      const a=abs(vnoise(x/17,y/17,93)-0.5),b=abs(vnoise(x/11,y/11,94)-0.5);
+      E+=0.17*(sstep(0.075,0.015,mn(a,b))-0.30)*zone*det(px,0.7,5)}}
+  if(px<30){const d=det(px,6,30);voro(x,y,elastic?30:36,elastic?0.67:0.85,58);
+    // In the denser elastic cartilage keep whole lacunae in the available
+    // space, and reserve isogenous pairs for sites that can hold both.
+    const room=elastic?cellInr(vI,vJ,30,0.67,58):20,
+      h=h2(vI,vJ,59),pair=zone>0.4&&(elastic?h<0.52&&room>11.5:h<0.42),
+      size=mn(1,room/(pair?15.3:8.8)),a=h*17,ca=cos(a),sa=sin(a);
+    let dx=vDx*ca+vDy*sa,dy=vDy*ca-vDx*sa;if(pair)dx=abs(dx)-size*mix(4,6.5,zone);
+    const ra=size*mix(5,8.5,zone),rb=size*mix(2.6,7,zone),q=hyp(dx/ra,dy/rb);
     H+=0.3*sstep(2.1,1,q)*d;                                   // territorial matrix
     const lac=aa((1-q)*rb,px)*d;
     if(lac>0){const wc=det(px,2.5,5);   // the cell in its lacuna: drawn to 5 um per pixel; as it fades the lacuna takes the tone its cell and nucleus come to (CLE, CLH)
       E=mix(E,mix(mix(CLE0,CLE1,zone),0.05,wc),lac);H=mix(H,mix(mix(CLH0,CLH1,zone),0.02,wc),lac);
       if(wc>0){const cq=hyp((dx+0.6)/(ra*0.62),dy/(rb*0.62));const cc=aa((1-cq)*rb*0.6,px);E+=0.45*cc*lac*wc;
+        if(elastic&&cc*lac*wc>0.5&&pw<0.5)gLab='Chondrocyte';
         H+=nucl(dx+0.6,dy,mn(2.4,ra*0.4),mn(2.2,rb*0.42),1,0,px,2,0.3)*lac*wc}}
   }
+  // Match the measured mean light through the closely spaced lacunae
+  // and cells as they fade.
+  if(elastic){
+    const w=1-det(px,0.5,4);
+    E-=zone*(0.037*w+0.036*(1-det(px,5,30)));
+    H-=zone*(0.009*w-0.021*(1-det(px,12,30)))}
   oE+=mix(E,pe,pw);oH+=mix(H,ph,pw);
 }
 function regionFat(X,Y){

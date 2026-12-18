@@ -66,6 +66,13 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `cerebellum.js` | Checks the rounded ends of fissures and the order of layers across folia in both planes, the Purkinje row, both dentate nuclei and the junction of pons and cerebellum. |
 | `brainstem.js` | Checks the motor nuclei, bilateral tracts, roots of VII and VIII and olivary folds, and follows the aqueduct into the fourth ventricle and the obex into the canal. Checks that projected sagittal nuclei retain their identity at high power and that nearby tracts and transverse sections stay unmarked. |
 | `cord.js` | Compares grey matter across four levels and follows the central canal, commissures, cervical roots, conus and cauda equina. |
+| `neck.js` | Follows the jugular walls and carotid branches in both anatomies. Checks the sheath, vagus, carotid body, its capsule and its colour through zoom. |
+| `ear.js` | Crosses the eardrum, ossicular joints and oval window. Checks the partition of cochlear turns and sensory rows on both sides. |
+| `eye.js` | Checks the rectus insertions, lid openings, iris muscles and corneal layers. |
+| `head-glands.js` | Checks salivary acini and ducts, parathyroid repeatability and pituitary tone. |
+| `larynx.js` | Checks the laryngeal folds, laryngeal cartilages, trachea and the change in esophageal muscle. |
+| `oral.js` | Follows the palatal and gingival lining, floor of the mouth and both von Ebner ducts. |
+| `sinonasal.js` | Samples sinus linings, turbinates, nasopharynx and tonsillar surfaces. |
 | `hippocampus.js` | Follows the ventricular lining into the alveus and fimbria, checks the open sulcus, traces the CA and dentate layers, and measures shape and alignment of identified pyramidal cells on both sides. Checks the distribution and zoom range of hilar mossy cells and interneurons. |
 | `cortical.js` | Checks cortical neuron profiles, the orientation and nuclear contrast of a motor Betz cell, and appearance after a change of plane. |
 | `splenic.js` | Traces the splenic artery and vein to four hilar branches. Checks the sleeves of connective tissue and the portal confluence behind the pancreas. |

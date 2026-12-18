@@ -57,7 +57,7 @@ function buildSagittal(){
   // palate: both are lined by respiratory epithelium, and in the roof and back wall of the nasopharynx lies the pharyngeal tonsil. From the level of
   // the palate down, and over the back of the soft palate towards the uvula, the lining is squamous. The back of the tongue carries the lingual tonsil.
   const rOral={name:'Oral cavity',muc:mucSquam,tm:600,tsm:500,tmp:0,tad:0,cut:30,mH:0.21,mE:0.38};
-  const rPhar=Object.assign({},rOral,{name:'Pharynx'}),rPhN=Object.assign({},rPhar,{muc:mucSqA});   // (rPhN: where it nears the respiratory lining above)
+  const rPhar=Object.assign({},rOral,{name:'Pharynx',wf:esophagealWall}),rPhN=Object.assign({},rPhar,{muc:mucSqA});   // (rPhN: where it nears the respiratory lining above)
   const rsN={muc:mucResp,tm:250,tsm:500,tmp:0,tad:0,cut:14,mH:0.09,mE:0.46};
   const rNas=Object.assign({name:'Nasal cavity'},rsN),rNph=Object.assign({},rsN,{name:'Nasopharynx',tsm:900,gl:true,sub:(x,y,px)=>px>=40&&glTh<1&&glands(x,y,px,glTh)});
   // In the roof of the nasal cavity, towards the back, the lining is olfactory: a taller epithelium on a lamina propria that runs down to the bone, with no
@@ -79,7 +79,7 @@ function buildSagittal(){
   const palY=X=>X<-47?152.5:152.5+0.5*(X+47);                // the level of the middle of the palate
   const naso=(X,Y)=>Y<157&&(X>-37||Y<palY(X));               // above the palate and behind it, down to where the lining becomes squamous
   const adW=(X,Y)=>mn(sstep(-34,-30,X),sstep(144,136,Y));    // how far into the pharyngeal tonsil (0.5 at its edge)
-  const rEso={name:'Esophagus',muc:mucEso,tm:600,tsm:500,tmp:1500,tad:250,fA:450,cut:30,mH:0.21,mE:0.38};
+  const rEso={name:'Esophagus',muc:mucEso,wf:esophagealWall,tm:600,tsm:500,tmp:1500,tad:250,fA:450,cut:30,mH:0.21,mE:0.38};
   const rSto={name:'Stomach',muc:mucStomach,tm:1000,tsm:900,tmp:2600,tad:300,fA:2200,cut:40,mH:0.21,mE:0.54};
   const tract=[[-84,164.5],[-76,160],[-62,156.5],[-46,157],[-38,161.5],[-33.5,168],[-31.5,173.5],                 // palate, uvula
     [-28.5,168],[-29.8,160.8],[-33.8,154.5],[-39.5,150.6],[-46,149.3],                                            // the upper side of the soft palate
@@ -168,11 +168,14 @@ function buildSagittal(){
   // The two lumens are one where they overlap, and each stretch of shared wall belongs to the nearer (see `mrg` in the tube): only in the neck, since
   // lower down trachea and oesophagus run side by side.
   gut.mrg=[air];air.mrg=[gut];gut.join=[airS];air.join=[gut.sh];gut.mrgR=air.mrgR=0;gut.mrgW=air.mrgW=0;gut.mrgB=air.mrgB=[-36000,180000,-8000,261000];
-  // The turbinates stand in the nasal cavity, which is part of the lumen above: they go first, to be drawn in it.
-  for(const g of [add('Inferior turbinate',EL(-67,142.5,15,2.4,0.03,2.5,true),0,turbinate),add('Middle turbinate',EL(-62,136.3,12,2,0.05,2.5,true),0,turbinate)]){ORG.splice(ORG.indexOf(g),1);ORG.unshift(g)}
+  // The conchae project from the lateral wall, one above another, with the shortest high and posterior.
+  // Like the orbit these are shown in section beside the midline. Leave room for cilia in the air between them.
+  const concha=(name,X,Y,A,B,angle,sensory=false)=>add(name,EL(X,Y,A,B,angle,2.5,true),0.0065,turbinate,{core:sensory?970:1200,sensory});
+  for(const g of [concha('Inferior turbinate',-67,142.5,15,2.4,0.03),concha('Middle turbinate',-62,136.3,12,2,0.05),
+    NEW(concha('Superior turbinate',-49.4,131.7,6.4,1.46,-0.15,true))]){ORG.splice(ORG.indexOf(g),1);ORG.unshift(g)}
   seedOff--;   // (the nasal cavity used to be a tube of its own here: keep the seeds of the tubes that follow as they were)
-  add('Frontal sinus',EL(-85,93,2.4,6.5,0.1,1),0.25,airSinus);
-  NEW(add('Sphenoid sinus',EL(-21,118.5,6,3.4,0.1,1),0.25,airSinus));
+  add('Frontal sinus',EL(-85,93,2.4,6.5,0.1,1,true),0.25,airSinus);
+  NEW(add('Sphenoid sinus',EL(-21,118.5,6,3.4,0.1,1,true),0.25,airSinus));
 
   // ---- teeth, larynx, neck ----
   // A tooth: its outline, its incisal edge, its apex, and how far from the edge its neck lies (mm). (The edge is ex,ey and not x0,y0: every organ is
@@ -195,7 +198,7 @@ function buildSagittal(){
   // angle, the arch of the cricoid, and the membranes between them, with the pad of fat that lies in front of the epiglottis. Behind: the tall lamina of the
   // cricoid, and above it the muscle that runs from one arytenoid to the other, here cut across.
   const lig=(n,pts,R,a)=>NEW(add('Larynx',ST(pts,R,1,true),0,(x,y,px,d,o)=>{gLab=n;fibroD(x,y,px,a||0.78,o,-d*1000)}));
-  add('Epiglottis',mkShape(strokeP(epiC,[0.55,0.8,0.95,1,1,0.95,0.75,0.5],0.5),1,0.12),0,(x,y,px,d)=>{cartilage(x,y,px,-d*1000);if(gLab==='Hyaline cartilage')gLab='Elastic cartilage'});
+  add('Epiglottis',mkShape(strokeP(epiC,[0.55,0.8,0.95,1,1,0.95,0.75,0.5],0.5),1,0.12),0,elasticCartilage);
   C('Thyroid cartilage',mkShape(strokeP([[-41.4,233.2],[-40.6,239],[-39.9,244.5],[-39.3,249.3]],[1.2,1.35,1.35,1.2],0.6),1,0.12));
   C('Cricoid cartilage',EL(-36.8,262.2,1.45,3.6,0,1));
   B('Hyoid bone',EL(-38,210.2,4,2.8,0,1.5),0.7,0.3);
@@ -355,8 +358,20 @@ function buildSagittal(){
   const opAxis=[[-63,118],[-61,118],[-58,118],[-55,117.83],[-50,117],[-41,114.5],[-35,111.4],[-28,106.5],[-23.5,104],[-18,101.8]];
   const opO=add('Optic nerve',ST(opAxis,2.4,1.5),0,opticNerve,{cv:mkCurve(crSpline([[-66,118],...opAxis,[-14,100.6]],false,0.35),3.5,0.18)});
   add('Cerebrum',mkShape(cer,6,0.7),0,cerebrum,{pia:foldedPia(cer,scl),calc:scl[3]});
-  add('Superior rectus muscle',ST([[-66,105.8],[-50,108.5],[-42,112]],1.4,1),0,hmus);
-  const irO=add('Inferior rectus muscle',ST([[-66,130],[-52,125],[-42,117]],1.4,1),0,hmus);
+  // The recti narrow to flat tendons and follow the globe past its equator to
+  // insert into the sclera. Carry the fibre coordinates beyond both end caps.
+  function rectus(name,path){
+    const [x,y]=path[0],[u,v]=path[1],[a,b]=path[path.length-2],[c,d]=path[path.length-1];
+    const axis=crSpline([[2*x-u,2*y-v],...path,[c+(c-a)*0.3,d+(d-b)*0.3]],false,0.4);
+    return add(name,ST(path,t=>0.2+1.2*sstep(0.14,0.31,t),1),0,(X,Y,px,d,o)=>{
+      curveAt(o.cv,X/1000,Y/1000);
+      const s=(cvS-o.start)*1000,g=cvN*1000;
+      if(s<5600+320*sin(g/75)){gLab='Rectus tendon';fibroL(s,g,px,0.77)}
+      else muscle(s,g,px,1,0)
+    },{cv:mkCurve(axis,2.3,0.2),start:hyp(x-u,y-v)})
+  }
+  rectus('Superior rectus muscle',[[-76.8,106.64],[-74.5,105.93],[-72,105.8],[-69,105.54],[-66,105.8],[-50,108.5],[-42,112]]);
+  const irO=rectus('Inferior rectus muscle',[[-77.6,129],[-75.4,129.91],[-73,130.16],[-69,130.1],[-66,130],[-52,125],[-42,117]]);
   const orO=add('Orbit',SP([[-88,105],[-62,104],[-42,110],[-40,118],[-52,127],[-70,130.5],[-87,129.5],[-90,117]],2),0,(x,y,px)=>{fatLob(x,y,px)});
   // The plate of bone between the olfactory mucosa and the orbit, which on this slide lies over it: its outline here is only a strip that holds it.
   NEW(add('Ethmoid bone',ST([[-65.7,132.2],[-54.4,128.2],[-43.1,124]],1.5,1.5),0,cribriform,{orb:orO.sh,rec:irO.sh}));
@@ -370,7 +385,7 @@ function buildSagittal(){
   const palG=(x,y,px,d,o)=>{if(-d<0.06){gLab='Connective tissue';fibro(x,y,px,0.5,631);return}parotid(x,y,px,d,o);if(gLab==='Serous acini')gLab='Mucous acini';else if(gLab==='Striated duct')gLab='Duct'};
   NEW(add('Palatine glands',ST([[-60,155.2],[-50,155.5],[-45,155.4],[-40.7,157],[-35.3,160.8],[-32,166.5],[-30.8,170.3]],[0.45,0.6,1.2,1.6,1.6,1.2,0.8],1.5),0,palG,{muc:1,fat:0.03}));
   NEW(add('Soft palate',ST([[-45.6,152.2],[-41.5,153],[-37.3,155.4]],0.42,1,true),0,(x,y,px,d,o)=>{gLab='Palatine aponeurosis';fibroD(x,y,px,0.8,o,-d*1000)}));
-  NEW(add('Hard palate',SP([[-83,158.4],[-76,155],[-62,154.1],[-48.5,154.2],[-47,157.2],[-62,156.6],[-76,160.1],[-83,163.5]],1.5),0,(x,y,px)=>{
+  NEW(add('Hard palate',SP([[-83,154.9],[-79,154],[-68,153.6],[-48.5,154.2],[-47,157.2],[-62,156.6],[-76,160.1],[-83,163.5]],1.5),0,(x,y,px)=>{
     if(x>-70000){gLab='Mucoperiosteum';fibro(x,y,px,0.7,632);return}
     fatSeed(x,y);if(vnoise(fcX/900,fcY/900,633)>0.6){gLab='Adipose tissue';fat(x,y,px)}else{gLab='Mucoperiosteum';fibro(x,y,px,0.7,632)}}));   // (the fatty zone of the front of the palate: whole fat cells only)
   NEW(add('Soft palate',SP([[-47.5,150.4],[-46,149.3],[-39.5,150.6],[-33.8,154.5],[-29.8,160.8],[-28.5,168],[-31.5,173.5],[-33.5,168],[-38,161.5],[-46,157],[-49.5,156.8],[-49.3,153.5]],1.5),0,(x,y,px)=>{
@@ -384,7 +399,7 @@ function buildSagittal(){
     mdA=crSpline([[-91,196],[-90.93,192.6],[-91,191.1],[-91.25,190],[-91.6,189],[-92,188],[-92.3,187.2],[-92.62,186.2],[-92.84,185.2],[-92.69,184.79],[-92.06,185.03],[-90.16,185.37],[-88.49,184.43],[-87.89,183.97],[-87.5,184.26],[-87.15,184.86],[-86.1,185.3],[-85,186]],false,0.15),
     mdI=(X,Y)=>{for(let i=0;i<mdO.length;i+=2)if(mdO[i]===X&&mdO[i+1]===Y)return i;return -1};
   tLo.bone=B('Mandible',mkShape(mdO.slice(mdI(-85,186),mdI(-91,196)).concat(mdA.slice(0,-2)),3,0.14078383838383826,false,[-94.28156767676768,182.19043232323233]),1.6,0.5).sh;
-  NEW(add('Sublingual gland',EL(-73.5,201.5,3.2,6.6,-0.2,2),0,parotid,{muc:0.85,fat:0.02}));   // in the floor of the mouth against the mandible, just beside the midline: almost all mucous acini
+  NEW(add('Sublingual gland',SP([[-76.8,198.3],[-76.1,195.9],[-74.6,194.9],[-72.8,196.5],[-72.2,198.4],[-70.8,200.3],[-69.9,204.1],[-71.5,207.6],[-73.6,207.5],[-74.7,205.5],[-76.3,203.4],[-76.2,201.1]],2),0,parotid,{sal:3,muc:0.85,fat:0.02}));   // in the floor of the mouth against the mandible, just beside the midline: almost all mucous acini
   // ---- the lips, the vestibule and the gums ----
   // The vestibule is the slit between the lips and the teeth: it opens between the lips (the oral fissure) and runs up in front of the upper incisor
   // and its gum to a fornix, and down likewise. Behind the teeth the mouth proper reaches their inner faces, the gum of the palate above and the
@@ -455,6 +470,14 @@ function buildSagittal(){
         if(X>-85.4){gvA=mx(gvA,3.3+0.6*(X+85.4));gvE=1}return rPalG}                                  //  and eases into the old mouth's further back)
       if(!gumAt(tLo,wL,X,Y,al=>1e9)){gvQ=1;gvS=0;gvJ=-1;gvT=9}return rGngO}}));   // (further down the gum eases into the mucosa of the floor of the mouth: gvA)
   vest.join=[oral2];gut.join=gut.join.concat([oral2]);
+  // The lining follows one surface over the union of the two lumens,
+  // including where the tongue turns down and the gingiva meets the palate.
+  const roof=NEW(add('Oral cavity',mkShape([-85.4,153,-45,153,-45,174,-85.4,174],1,0.14),0,palateCover,{gut,oral2,tgMid}));
+  ORG.splice(ORG.indexOf(roof),1);ORG.splice(ORG.indexOf(gut),0,roof);
+  // The fibrous bed between the nasal floor, the maxilla and the oral lining.
+  // Only spaces left between those structures need filling.
+  NEW(add('Hard palate',mkShape([-88,149.8,-47.3,149.6,-47.3,151,-74,155.5,-84,164.5,-85.6,164.1],1,0.17),0,
+    (x,y,px)=>{gLab='Mucoperiosteum';fibro(x,y,px,0.7,632)}));
   // Each lip's own outline, for distance along its cover: the surface as it is drawn (the skin, the rounded turn where the lips meet, the lip's side
   // of the vestibule), found by casting rays from a point inside the lip. It is counted in the vestibule's own measure, so that the cover runs on
   // into the rest of the lining without a break.
@@ -492,7 +515,7 @@ function buildSagittal(){
     muscleX(x,y,px);gLab='Orbicularis oris'};
     NEW(add('Upper lip',SP([[-96.1,158.6],[-97.7,161],[-98.9,164],[-98.75,167],[-97.6,169.6],[-96.6,171.5],[-95.3,172],[-94.2,170.6],[-93.9,168],[-93.9,160]],2.5),0,oo));
     NEW(add('Lower lip',SP([[-95.9,174.7],[-96.5,175.7],[-97,177.6],[-97.5,180],[-97.5,182],[-96.3,184.7],[-94.6,187],[-93.4,188.3],[-93,187],[-93.9,182],[-94,177.5],[-94.4,176.2],[-94.8,175.2],[-95.3,174.5]],2.5),0,oo))}
-  add('Tongue',SP([[-85,170],[-76,163.8],[-60,160.3],[-45,165.3],[-35,170.6],[-29.5,178],[-26.5,185],[-26.5,192.3],[-28,200.4],[-33,206.9],[-48,207.7],[-66,212],[-77,205],[-83,196],[-86,181]],2),0,tongue);
+  add('Tongue',SP([[-85,170],[-76,163.8],[-60,160.3],[-45,165.3],[-35,170.6],[-29.5,178],[-26.5,185],[-26.5,192.3],[-28,200.4],[-33,206.9],[-48,207.7],[-66,212],[-77,205],[-83,196],[-86,181]],2),0,tongue,{gut});
   B('Nasal bone',ST([[-88.5,109],[-96,125]],1.5,1.5),0.5,0.2);
   C('Septal cartilage',ST([[-98,129],[-108,143]],1.5,1));
   const frB=B('Frontal bone',SP([[-82,72],[-90,84],[-92.5,98],[-89,105],[-80,103],[-79,86]],3),1.6,0.6);

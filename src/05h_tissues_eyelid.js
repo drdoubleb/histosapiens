@@ -61,6 +61,11 @@ function eyelid(x,y,px,d,o){
   if(d<0){gOrg='Eye';gLab='Palpebral fissure';oK+=0.0035;oH+=0.008;return}   // (open to the air: the tint of the bare glass)
   if(b<0)return false;
   const aF=((up?ELFU:ELFL)-tm)*sg*13.3,aT=up?6.8:4,lo=0.3+elT(th);   // aF, aT: where the fornix lies, and how tall the tarsal plate is; lo: the lid's outer surface
+  // The main duct runs through the skin of the margin and flares at
+  // its orifice. Measure that flare from the actual rounded surface.
+  if(px<60&&a>-0.1&&a<0.15&&abs(b-1)<0.07){
+    const w=abs(b-1)*1000-24*sstep(0.09,0,d);
+    if(w<46){gOrg='Eyelid';meibDuct(x,y,px,w<26);return}}
   if(a<0){if(b<0.6){gOrg='Eye';gLab='Palpebral fissure';oK+=0.0035;oH+=0.008;return}}
   if(a<0||b>lo||a>aF+0.4){ // in front of the cleft: the skin of the side of the nose, and under it the orbicularis, as in the lids
     if(d<0.55){skin(x,y,px,d*1000,X,Y,0,o.sh,600);return}
@@ -80,15 +85,19 @@ function eyelid(x,y,px,d,o){
     if(a>aF&&b<0.49)return false}   // (round the end of the sac, down to the sclera: the fat of the orbit)
   const A=a*1000,C=(b-1)*1000,dS=d*1000;   // um into the lid; um in front of the middle of the tarsal plate; um below the skin
   if(a<0.07&&b<1.08){gLab='Lid margin · epithelium';const k=esoK;esoK=0.2;if(!squamous(C,A,px)){oE+=0.5;oH+=0.3}esoK=k;gLab='Lid margin · epithelium';return}   // behind the openings of the glands the margin is lined like the conjunctiva, not like skin
-  if(dS<520&&(b>1.08||a>0.07)&&b>0.9){skin(x,y,px,dS,X,Y,0,o.sh,600,true);gOrg='Eyelid';return}
+  if(dS<520&&b>1.08+0.24*sstep(0.07,0.17,a)){skin(x,y,px,dS,X,Y,0,o.sh,600,true);gOrg='Eyelid';return}
   // the tarsal plate, and in it a Meibomian gland cut along its length: a central duct that opens at the margin, with sebaceous acini on short ducts down both sides of it
   const tt=sstep(aT,aT-1.5,a);
   if(a<aT&&abs(C)<500*tt){
-    if(px<60){const aE=(aT-0.9)*1000;
-      if(A<aE&&abs(C)<46){gLab='Meibomian duct';if(abs(C)<26){oE+=0.1+0.1*vnoise(x/6,y/6,716);return}oE+=0.5;oH+=0.12;cellsN(x,y,px,6.5,0.85,2.3,1.9,0.25,717);return}
-      const k=mx(0,mn(floor((aE-500)/260),Math.round((A-300)/260))),sd=k*2+(C>0?1:0)+(up?0:400),Ak=300+k*260+70*(h2(sd,1,718)-0.5),Ck=(C>0?1:-1)*(170+30*h2(sd,2,718)),q=hyp((A-Ak)/122,(C-Ck)/104);
+    if(px<60){const last=floor((aT*1000-1400)/260);
+      const k=mx(0,mn(last,Math.round((A-300)/260))),sd=k*2+(C>0?1:0)+(up?0:400),Ak=300+k*260+70*(h2(sd,1,718)-0.5),Ck=(C>0?1:-1)*(170+30*h2(sd,2,718)),q=hyp((A-Ak)/122,(C-Ck)/104);
+      // The collecting duct ends blindly above the last pair of acini.
+      // The side branches open through both the duct wall and the acinar rim.
+      if(abs(C)<46){const w=hyp(C,mx(0,A-(400+260*last)));
+        if(w<46){meibDuct(x,y,px,w<26||abs(A-Ak)<9);return}}
+      if(abs(A-Ak)<9&&abs(C)<abs(Ck)-84){meibDuct(x,y,px,true);return}
       if(q<1){gLab='Meibomian gland';if(px>=12){oE+=SGE;oH+=SGH;return}sebAcinus(x,y,px,(1-q)*104);return}
-      if(abs(A-Ak)<22&&abs(C)<abs(Ck)){gLab='Meibomian duct';if(abs(A-Ak)<9){oE+=0.12;return}oE+=0.5;oH+=0.12;cellsN(x,y,px,6.5,0.85,2.3,1.9,0.25,717);return}}
+      if(abs(A-Ak)<22&&abs(C)<abs(Ck)){meibDuct(x,y,px,false);return}}
     gLab='Tarsal plate';if(px>=60){oE+=0.59;oH+=0.061;return}   // (from far off: the mean of the plate and of the gland in it)
     fibroL(A,C+2000,px,0.84);return}
   const tp=sstep(aF-0.05,aF-1.4,a);   // (what lies above the tarsal plate thins away to nothing just short of the fornix)
@@ -101,5 +110,10 @@ function eyelid(x,y,px,d,o){
   if(d>0.55&&d<1.5&&b>1.6&&a>0.25){elOrb(x,y,px,mn(mn(1.5-d,d-0.55),b-1.6));if(a<1.1&&gLab==='Orbicularis oculi')gLab='Orbicularis oculi (muscle of Riolan)';return}
   if(b>1.5&&d>1.5)return false;   // (above the reach of the skin and its muscle: the fat of the orbit)
   gLab='Loose connective tissue';fibro(x,y,px,0.42,721);cellsN(x,y,px,16,0.3,2.3,1.9,0.2,722);
+}
+function meibDuct(x,y,px,lumen){
+  gLab='Meibomian duct';
+  if(lumen){oE+=0.1+0.1*vnoise(x/6,y/6,716);return}
+  oE+=0.5;oH+=0.12;cellsN(x,y,px,6.5,0.85,2.3,1.9,0.25,717);
 }
 function lacrimal(x,y,px,d,o){parotid(x,y,px,d,o);if(gLab==='Striated duct')gLab='Duct';else if(gLab==='Serous acini')gLab='Serous acini (lacrimal)'}
