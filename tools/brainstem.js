@@ -1,0 +1,60 @@
+// At the same levels as the viewer links. Coordinates in mm, dorsal side up.
+const assert=require('node:assert/strict'),{engine}=require('./lib'),E=engine();
+const at=(x,y,p=16)=>E.identify(x*1000,y*1000,p).part;
+for(const sex of [0,1]){
+  E.setSex(sex);E.setPlane(2);
+  for(const p of [0.5,4,16,64]){
+    for(const [cx,x,y,part] of [
+      [20,1.2,19.5,'Oculomotor nucleus'],[20,4.8,23.2,'Red nucleus'],[20,9.8,21.9,'Medial lemniscus'],
+      [20,7,30,'Crus cerebri'],[66,3.3,15.2,'Abducens nucleus'],[66,3.5,13.58,'Genu of the facial nerve'],
+      [66,7,17.7,'Facial nucleus'],[21.5,0.68,51.4,'Medial lemniscus'],[21.5,5.4,53.4,'Hilum of the olive'],
+      [21.5,1,45.8,'Hypoglossal nucleus'],[21.5,0.69,47.88,'Medial longitudinal fasciculus']]){
+      for(const side of [-1,1]){
+        const hit=at(cx+side*x,y,p);
+        if(p>=14||!['Neuron','Nucleus','Motor neuron','Large neuron','Capillary','Nucleolus'].includes(hit))
+          assert.equal(hit,part,[cx,side*x,y,p,part].join(' '))
+      }
+    }
+    assert.equal(at(20,15.5,p),'Cerebral aqueduct');
+    assert.equal(at(21.5,57,p),'Anterior median fissure');
+  }
+  for(const side of [-1,1]){
+    // Traverse multiple folds along the long and short axes of the olive.
+    const parts=[];
+    for(let x=2.5;x<=8.9;x+=0.01){
+      const p=at(21.5+side*x,52.2);
+      if(parts.at(-1)!==p)parts.push(p)
+    }
+    assert.ok(parts.filter(p=>p==='Inferior olivary nucleus').length>=3,parts.join(', '));
+  }
+  // Follow VII and VIII from the pontomedullary junction past the
+  // inferior cerebellar surface. Neither root should end in fluid.
+  E.setPlane(0);
+  for(const side of [-1,1])for(const px of [1,4,16,64]){
+    for(const [y,name] of [[136.5,'Facial nerve (CN VII)'],[138.2,'Vestibulocochlear nerve (CN VIII)']]){
+      let onRoot=false;
+      for(let i=0;i<=450;i++){
+        const x=11+i/50,q=E.identify(side*x*1000,(y+(x-10)*0.43)*1000,px);
+        if(q.organ===name)onRoot=true;
+        else assert(!onRoot&&['Pons','Medulla oblongata','Brainstem'].includes(q.organ),
+          [side,px,name,x,q.organ].join(' '));
+      }
+      assert(onRoot,name)
+    }
+  }
+  E.setPlane(1);
+  for(const [x,y,n] of [[18.2,88.6,'Oculomotor'],[23.8,121,'Abducens'],[19.5,139,'Hypoglossal']])
+    assert.equal(at(x,y),n+' nucleus');
+  // No blind cap at either the aqueduct or the obex.
+  for(let y=101400;y<=103200;y+=4)
+    assert.ok(['Cerebral aqueduct','Fourth ventricle'].includes(at(25.85,y/1000)),y+' aqueduct');
+  for(let y=148600;y<=155100;y+=4)
+    assert.ok(['Fourth ventricle','Central canal'].includes(at(16,y/1000)),y+' obex');
+  for(const pl of [0,1]){
+    E.setPlane(pl);
+    const x=pl?16:0,y=pl?154.9:170;
+    assert.equal(at(x,y),'Central canal');
+    for(const s of [-1,1])assert.equal(at(x+0.058*s,y),'Ependyma')
+  }
+}
+console.log('Three brainstem levels, bilateral tracts and motor nuclei, olivary folds, roots of VII and VIII and ventricular junctions passed.');

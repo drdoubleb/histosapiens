@@ -14,7 +14,7 @@ const src=fs.readdirSync(path.join(here,'src')).filter(f=>f.endsWith('.js')).sor
 // A variable qualifies if it is declared at module level as `let name=<number>;`, is only ever given numbers, and its name is not also used for a
 // local variable, a parameter or inside a string. Anything the step gets wrong fails loudly: the built engine is parsed here, and
 // `node build.js --check` renders a few hundred tiles with and without the step and compares them.
-const WHOLE=['vI','vJ','wI','wJ','fcI','fcJ','gaI','gaJ','gSex','gPl','tcN','ftI','ftJ','gnT','cbSide'];   // whole-number bookkeeping: left as it is
+const WHOLE=['vI','vJ','wI','wJ','fcI','fcJ','gaI','gaJ','gSex','gPl','tcN','ftI','ftJ','gnT'];   // whole-number bookkeeping: left as it is
 function slotify(src){
   const n=src.length,lets=[],taken=new Set(),ids=t=>t.match(/[A-Za-z_$][\w$]*/g)||[];let strs='';
   // the end of a declaration list starting at `from`: its `;`, or the bracket that closes the enclosing group

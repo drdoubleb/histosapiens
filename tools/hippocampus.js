@@ -37,10 +37,42 @@ for(const sex of [0,1])for(const side of [-1,1]){
       if(band!==rows.at(-1))rows.push(band)}
     assert.deepEqual(rows.filter(Boolean),['CA','DG','CA','DG','CA'])}
   // At high power the same four fields contain identifiable cell bodies.
-  const cells=side>0?[[29638.5,102371.5],[29786.5,98786.5],[25294,98824],[25153.5,99940]]:
-    [[29640,102370],[29803.5,98803.5],[25300,98830],[25171,99961]];
+  const cells=side>0?[[29638.5,102372.5],[29783.5,98786],[25291.5,98826.5],[25154.5,99937]]:
+    [[29643,102374],[29803,98805.5],[25299.5,98830],[25173.5,99961]];
   for(const px of [0.25,0.5,1]){
     assert.equal(at(26270,101270,px).part,'Dentate gyrus · granule cell layer');
     cells.forEach(([x,y],i)=>assert.equal(at(x,y,px).part,'CA'+(i+1)+' · pyramidal neuron'))}
 }
-console.log('Hippocampal layers, open sulcus and ventricular floor passed bilaterally in both anatomies.');
+// Measure isolated somata on the slide, including the mirrored bank. In each
+// field the long axes mostly follow the local normal towards radiatum, but
+// sections across the soma should also yield some nearly circular profiles.
+function checkProfiles(x,y,field,dx,dy){
+  const N=310,mask=new Uint8Array(N*N);
+  for(let k=0;k<mask.length;k++)
+    mask[k]=E.identify(x+(k%N-N/2)*.5,y+((k/N|0)-N/2)*.5,.5).part===field;
+  let total=0,aligned=0,round=0;
+  for(let k=0;k<mask.length;k++)if(mask[k]){
+    const stack=[k];mask[k]=0;
+    let X=0,Y=0,XX=0,XY=0,YY=0,n=0,edge=false;
+    while(stack.length){
+      const u=stack.pop(),i=u%N,j=u/N|0;
+      if(!i||!j||i===N-1||j===N-1)edge=true;
+      n++;X+=i;Y+=j;XX+=i*i;XY+=i*j;YY+=j*j;
+      for(const v of [u+1,u-1,u+N,u-N])if(mask[v]){mask[v]=0;stack.push(v)}
+    }
+    if(edge||n<310||n>2000)continue;  // clipped, very small or confluent
+    X/=n;Y/=n;
+    const xx=XX/n-X*X,yy=YY/n-Y*Y,xy=XY/n-X*Y,r=Math.hypot(xx-yy,2*xy);
+    const ratio=Math.sqrt((xx+yy+r)/(xx+yy-r)),angle=Math.atan2(2*xy,xx-yy)/2;
+    total++;
+    if(ratio<1.25)round++;
+    if(ratio>1.35&&Math.abs(dx*Math.cos(angle)+dy*Math.sin(angle))>.85)aligned++;
+  }
+  assert(total>=10&&round>=1&&aligned>=total*.4,
+    field+' at '+x+','+y+' had '+round+' round and '+aligned+' elongated, aligned profiles of '+total);
+}
+for(const side of [-1,1]){
+  checkProfiles(side*29638.5,102371.5,'CA1 · pyramidal neuron',side*-.4,-.92);
+  checkProfiles(side*25294,98824,'CA3 · pyramidal neuron',side*.38,.92);
+}
+console.log('Hippocampal layers, open sulcus, ventricular floor and pyramidal profiles passed bilaterally.');
