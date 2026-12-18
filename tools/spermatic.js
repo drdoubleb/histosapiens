@@ -25,15 +25,17 @@ function maturation(E,pl,side){
       if(stages.includes(part)||part==='Tubule lumen')seen.add(part)}
     assert.deepEqual([...seen],[...stages,'Tubule lumen'],'germ cells from base to lumen')}
   function field(cx,cy,organ){
-    const counts=new Map();let dark=0;
+    const counts=new Map();let dark=0,myoid=0;
     for(let y=cy-360;y<cy+360;y+=7)for(let x=cx-360;x<cx+360;x+=7){
       const q=E.identify(x,y,0.3);
       if(q.organ!==organ)continue;
       counts.set(q.part,(counts.get(q.part)||0)+1);
+      if(q.part==='Peritubular myoid layer'&&q.rgb[0]<160)myoid++;
       if(q.part==='Spermatozoa in the lumen'&&q.rgb[0]<152)dark++}
     const n=part=>{assert(counts.has(part),[pl,cx,cy,part].join(' '));return counts.get(part)};
     if(organ==='Testis'){
       for(const part of ['Sertoli cell',...stages])n(part);
+      assert(myoid>0&&myoid<n('Peritubular myoid layer')/3,'scattered myoid nuclei along the tubule');
       return}
     return {lining:n('Pseudostratified epithelium')+n('Principal cell')+n('Basal cell'),fringe:n('Stereocilia'),
       muscle:n('Smooth muscle coat'),heads:dark/n('Spermatozoa in the lumen')}}
@@ -42,6 +44,26 @@ function maturation(E,pl,side){
   const tail=pl?field(-43700,961000,epi):field(side*16000,974650,epi);
   assert(head.lining>tail.lining&&head.fringe>tail.fringe,'taller lining and longer stereocilia in the head');
   assert(tail.muscle>head.muscle&&tail.heads>head.heads,'more muscle and denser luminal sperm in the tail')}
+
+function coverings(E,pl,side){
+  // From loose stroma towards the gonad, the two mesothelia must face
+  // one another across a single thin film, outside the fibrous capsule.
+  const [start,end,y]=pl?[-62650,-62550,950000]:[5500,5650,945000];
+  const [cx,cy]=pl?[-55000,931000]:[10550,932200];
+  for(const px of [0.25,1,4,16,64]){
+    const layers=[];
+    for(let x=start;x<=end;x++){
+      const {part}=E.identify(x*side,y,px);
+      if(layers.at(-1)!==part)layers.push(part)}
+    assert.deepEqual(layers,['Loose connective tissue','Parietal layer','Parietal mesothelium',
+      'Serous cavity','Visceral mesothelium','Visceral layer','Tunica albuginea']);
+    for(const [u,v,part] of [[0,0,'Testicular artery'],[-1210,10,'Pampiniform plexus'],
+        [1205,480,'Pampiniform plexus'],[-2210,220,'Pampiniform plexus'],[2150,810,'Cremaster muscle']]){
+      const q=E.identify(side*(cx+(pl?-v:u)),cy+(pl?u:v),px);
+      assert.deepEqual([q.organ,q.part],['Spermatic cord',part])}
+    if(!pl){
+      for(const Y of [937000,958000,978000])assert.equal(E.identify(0,Y,px).part,'Scrotal septum');
+      assert.equal(E.identify(2175*side,958000,px).part,'Tunica albuginea','closed reflection by vas')}}}
 
 function trace(E,side,path,expected){
   for(const px of [1,4,16,64]){
@@ -103,6 +125,7 @@ for(const pl of [0,1]){
   const [x0,y0,a]=pl?[-46.28,938.62,0.62]:[11.2,942.62,1],b=Math.sqrt(1-a*a);
   const paths=feeds.map(p=>crSpline(p.map(([u,v])=>[x0+a*u-b*v,y0+b*u+a*v]),false,0.012));
   for(const side of pl?[1]:[1,-1]){
+    coverings(E,pl,side);
     maturation(E,pl,side);
     for(const path of paths)trace(E,side,path,[rete,eff,epi]);
     checkBody(E,side,course,paths);
@@ -133,4 +156,4 @@ for(const pl of [0,1]){
       const q=E.identify(stop.x*1000,stop.y*1000,stop.w/width);
       assert.equal(q.organ,organ,name);
       if(part)assert.equal(q.part,part,name)}}}
-console.log('spermatic: passed rectal wall, germ cells, rete, efferent ductules, epididymal regions and continuity, vasa, paired outlets, linings, muscle and tour stops');
+console.log('spermatic: passed rectal wall, cord, coverings, germ cells, rete, efferent ductules, epididymal regions and continuity, vasa, paired outlets, linings, muscle and tour stops');

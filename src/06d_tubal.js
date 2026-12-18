@@ -171,7 +171,7 @@ function tubalFunnel(x,y,px,d,o){
     if(inside&&Y<833.09){tubalLining(x,y,px,s,z);return}
     if(z< -5){gLab='Lumen';return}
     if(z>22&&r>0.1){gLab='Lamina propria';lamina(x,y,px);return}}
-  if(z<22){fimbrialCells(lip,U,Y,z,px,inside);return}
+  if(z<22){tubalCells(sarc(lip,U,Y)*1000,z,px,inside,Y,0.24);return}
   // Keep each capillary clear of the lining. Its centre stays more than a
   // radius from its square's edges, so only this square needs testing.
   if(px<30){
@@ -197,11 +197,11 @@ function tubalFunnel(x,y,px,d,o){
     H=mix(H,n,det(px,1.5,5))}
   oH+=0.02+H;oE+=0.306;
   if(secDetail)oE+=0.024*det(px,2,6)+0.156*secDetail*(vnoise(x/7+y/48+1.6*vnoise(x/59,y/62,1003),y/32,1004)-0.5)}
-// Distal simple columnar lining, with secretory cells interspersed among
+// Simple columnar lining, with secretory cells interspersed among
 // ciliated cells. Each ciliary tuft belongs to its cell round the turn.
-function fimbrialCells(lip,U,Y,z,px,inside){
-  const q=sarc(lip,U,Y)*1000,k=floor(q/6.4),u=q-(k+0.5)*6.4;
-  const h=h2(k,0,995),secretory=h2(k,0,996)<0.24;
+function tubalCells(q,z,px,inside,Y,fraction){
+  const k=floor(q/6.4),u=q-(k+0.5)*6.4;
+  const h=h2(k,0,995),secretory=h2(k,0,996)<fraction;
   if(z<0&&!secretory){
     gLab='Cilia';
     const comb=px<0.6?1+0.45*sin(q*TAU/0.94+sin(z*0.66)):1;
@@ -214,3 +214,22 @@ function fimbrialCells(lip,U,Y,z,px,inside){
     const d=z-(secretory?15.5:13.2)+2*(h-0.5);
     H=mix(H,nucl(d,u,secretory?3.86:3.53,secretory?1.78:2.25,1,0,px,1.86,0.32),w)}
   oH+=0.07+H;oE+=(secretory?0.58:0.48)+w*((secretory?0.62:0.52)*0.2*(h-0.5)+0.04+0.18*line(abs(z),1,px))}
+
+// The proper ovarian ligament descends from just below each tube to the
+// medial pole of the ovary. The ureter crosses in front in this projection.
+function ovarianLigaments(){
+  const sh=ST([[21.1,824.45],[24.2,827.82],[26.65,833.55],[29.5,840.3],[34.6,846.05]],radS([1.85,1.18,1.02,1.1,1.48]),0.6);
+  for(const side of [1,-1])NEW(add('Ovarian ligament',side>0?sh:mirS(sh),0,ovarianLigament,{sex:0}))
+}
+function ovarianLigament(x,y,px,d){
+  // Smooth muscle fascicles along the cord, with intervening collagen.
+  const u=abs(x)-26500,v=y-833500,s=0.48*u+0.88*v,n=0.88*u-0.48*v-380*sin(v/3360+PI);
+  const a=vnoise(s/1830,n/245,1146)+0.13*(vnoise(s/360,n/90,1147)-0.5);
+  const w=sstep(0.37,0.54,a)*sstep(0.035,0.14,-d);
+  gLab=w<0.5?'Collagen bundles':'Smooth muscle';
+  if(!w){fibroL(s,n,px,0.58);return}
+  if(w===1){smusL(s,n,px);return}
+  fibroL(s,n,px,0.58);
+  const e=oE,h=oH;oE=oH=0;smusL(s,n,px);
+  oE=mix(e,oE,w);oH=mix(h,oH,w)
+}

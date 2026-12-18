@@ -30,6 +30,17 @@ function vsVasa(s,g,px,x,y,g0,g1,size,sd){ // the wall's own small vessels, in t
 function vsBundles(s,g,px,med,w,cav){ // bundles of smooth muscle running along the vessel, seen lengthwise, with collagen between them (cav: how many of them there are, 0 to 1): true if one is drawn here
   voroB(s/13,g,96,0.8,957);if(vB<=9)return false;const ds=vDx*13,dg=vDy,gc=g-dg,h=h2(vI,vJ,958);let c=cav;   // each is kept or dropped whole: by how many there are at its own centre, and only if all of it lies on its pattern's side
   if(vjTp){if(!cjV)vsJac(vgP,vgPX,vgPY,vgS);const dw=cjD?vjTd-(vjTx*cjGy-vjTy*cjGx)/cjD*ds-(cjSx*vjTy-cjSy*vjTx)/cjD*dg:vjTd;c=mix(vjTo,vjTc,vjTp*sstep(vjTm,0,dw))}
+  if(vjTp&&vgP.name==='Renal vein'){
+    // Where the caval muscle tapers into a renal vein, fit the bundle
+    // inside its own compartment. Test the reach of this bundle at the
+    // mouth. A fixed allowance of 640 µm clipped the shorter ones square.
+    const r=mn(42,cellInr(vI,vJ,96,0.8,957)-10),d=hyp(ds/10,dg);
+    const wall=vgP.w+(w-vgP.w)*c/cav,m=wall*(0.3-0.1*c);
+    if(d>=r||h>=0.8*c||gc<m+r+5||gc>m+0.64*c*(wall-m)-r-5||!vsWhole(ds,dg,10*r,r))return false;
+    const gate=cgOn,a=cgA,b=cgB,gap=cgR;
+    cgOn=1;cgA=-ds/(100*d||1);cgB=-dg/(d||1);cgR=r-d-2.3;
+    gLab='Longitudinal smooth muscle';smusL(s,g,px,0);
+    cgOn=gate;cgA=a;cgB=b;cgR=gap;return true}
   if(!(h<0.8*c&&gc>med+52&&gc<med+0.64*c*(w-med)-52)||!vsWhole(ds,dg,640,48))return false;
   gLab='Longitudinal smooth muscle';smusL(s,g,px,0);return true;
 }

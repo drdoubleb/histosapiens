@@ -134,7 +134,7 @@ function mfCovT(t,gm,x,y){if(gm>=0)return 1;const gr=mfGrowT(x,y);if(gr<0.05||-g
 function mucTubal(t,gm,px,x,y,tm){
   const gr=mfGrowT(x,y),M=tubalFolds[x>0?1:0];mfField(t,gm,M,gr);mfIsle(t,gm,gr,M);
   if(mfF<-5){gLab='Lumen';return}
-  if(mfF<0){gLab='Cilia';oE+=(px<3?0.18:0.1)*sstep(-5,-3.5,mfF);return}
-  if(mfF<22){gLab='Ciliated columnar epithelium';colEpi(mfQ,mfF,22,px,6,0,3,0.55);return}
+  // Ciliated cells predominate distally. Secretory cells are more numerous in the isthmus.
+  if(mfF<22){tubalCells(mfQ,mfF,px,true,y/1000,0.58-0.29*sstep(17000,35000,abs(x)));return}
   gLab='Lamina propria';lamina(x,y,px);
 }

@@ -412,11 +412,32 @@ function mucUro(t,gm,px,x,y,tm,lips,md,jit=0.85){
         jit*=sstep(5,27,abs(z))}
       break}}
   if(gm<64){
-    if(gm<13){const c=floor(t/25),f=t/25-c-0.5;
-      if(gm<2.6*(0.5-0.5*cos(TAU*f))){gLab='Lumen';return}
-      gLab='Umbrella cell';oE+=0.6-(abs(f)>0.47?0.2:0);oH+=0.05+mix(0.3,nucl(f*25,gm-7,5.2,3.1,1,0,px,1.5,0.7),det(px,1.5,6));return}
-    gLab='Urothelium';voroB(t,gm*0.82,9.8,jit,141);
-    oE+=0.42-0.22*line(vB,0.4,px)*det(px,1,4);oH+=0.06+(gm>53?0.1:0)+mix(0.35,nucl(vDx,vDy/0.82,2.4,3,1,0,px,1.75,0.5),det(px,1.5,6));return}
+    if(gm<13){
+      // Each superficial cell spans several smaller cells. Its free
+      // surface domes gently. A few of the broadest have two nuclei.
+      let c=floor(t/25),lo=c*25+4*jit*(h2(c,0,149)-0.5),hi0=(c+1)*25+4*jit*(h2(c+1,0,149)-0.5);
+      if(t<lo){hi0=lo;c--;lo=c*25+4*jit*(h2(c,0,149)-0.5)}
+      else if(t>=hi0){lo=hi0;c++;hi0=(c+1)*25+4*jit*(h2(c+1,0,149)-0.5)}
+      const width=hi0-lo,u=t-(lo+hi0)*0.5,f=u/width;
+      if(gm<1.3*(1-cos(TAU*f))){gLab='Lumen';return}
+      const h=h2(c,2,149),pair=width>24&&h2(c,1,149)<0.17,
+        a=pair?3.4:4.1+h,dy=gm-6.5-h;
+      gLab='Umbrella cell';oE+=0.6-(abs(f)>0.47?0.2:0);
+      oH+=0.05+mix(0.15,nucl(pair?abs(u)-5:u,dy,a,3.1,1,0,px,1.5,0.7),det(px,1.5,6));return}
+    // Five staggered rows fit between the umbrella cells and the
+    // basement membrane. Keep their centres clear of both boundaries.
+    gLab='Urothelium';
+    const z=(gm-13)*49/51,j=0.78*jit,w=det(px,1.5,6);
+    voroB(t+1.6*jit*sin(z*0.12+t*0.028),z,9.8,j,141);
+    const basal=vJ===4;
+    let n=0;
+    if(w&&vJ>=0&&vJ<5){
+      // Use the full jitter for the cached inradius, even at a lip
+      // where neighbouring centres are being pulled back into line.
+      const r=mn(2.75,mn(cellInr(vI,vJ,9.8,0.78*0.85,141)-0.2,mn(z-vDy,49-z+vDy)-0.12));
+      n=nucl(vDx,vDy,mn(r,basal?2:2.4),r,1,0,px,1.75,0.5)}
+    oE+=0.42-0.22*line(vB,0.4,px)*det(px,1,4);
+    oH+=0.06+(basal?0.1:0)+mix(0.19,n,w);return}
   gLab='Lamina propria';
   if(px<8){voro(x,y,110,0.9,142);if(h2(vI,vJ,143)<0.4&&vF<9){gLab='Capillary';if(vF>6.5){oE+=0.5;oH+=0.4}else oR+=rbcM(x,y,px,146,0.7)*1.3;return}}
   fibro(x,y,px,0.5,147);cellsN(x,y,px,22,0.2,2.3,1.9,0.2,148);
@@ -742,12 +763,18 @@ function tube(x,y,px,d,o){
       if(fxD<rch){tmp+=tad;tad=0}}
     else{
       if(sd>0&&cvS<13.6&&(cvS<1.4||g>0&&sd<0.7))return false;   // (outside both outlines: the vagina's)
-      if(g<=0&&sd<0.06&&sarc(e.sh,X,Y)<e.aJ)return false;   // (nor does the canal's own surface film lie on the squamous epithelium just inside the os)
+      if(g<=0&&sd<0.06){
+        const arc=sarc(e.sh,X,Y)-e.aJ;
+        if(arc<0)return false;
+        if(arc<0.16){ // the surface mucus film thins towards the squamous lining
+          const f=sstep(-40,0,g)*sstep(0,0.16,arc);
+          gLab='Endocervical canal';oE+=0.05*f;oH+=0.04*f;return}}
       if(g>0&&sd<=0&&sd>-0.43){const a=sarc(e.sh,X,Y);
-        if(a<e.aJ&&sdf(o.ecto,X,Y)<0.2){const f=sstep(e.aJ,e.aJ-0.4,a);   // (it thins towards its end)
-          if(-sd<0.43*mix(0.4,1,f)){if(px>=30){gLab='Ectocervix · mucosa';oH+=ECH;oE+=ECE;return}   // (from far off one band, like the vagina's: the tone its epithelium and the lamina under it come to)
-            esoK=mix(0.3,1,f);mucEso(e.tK+e.tD*a*1000,-sd*1000,px,x,y,1e9);esoK=1;gLab='Ectocervix · '+gLab.charAt(0).toLowerCase()+gLab.slice(1);return}}}}}
+        if(a<e.aJ&&sdf(o.ecto,X,Y)<0.2&&cervicalLip(e,a,-sd*1000,x,y,px))return}}}
   if(o.alt){const a=o.alt(x/1000,y/1000);if(a>0){fA*=1-0.78*a;if(a>=1){muc=o.altMuc;gOrg=o.altName}}}
+  // The transverse rugae of the vagina fade into the smooth vault and
+  // stop short of the introitus. Leave the fornix arcs undisturbed.
+  if(o.fxV)fA*=sstep(890000,896000,y)*sstep(930000,924000,y);
   if(g<-vil-fA-40){gLab='Lumen';if(ln)gOrg=ln;if(o.lum)o.lum(x,y,px,g+vil+fA);return}   // (o.lum: what a lumen holds, told how far it is from the tips of the folds)
   const sRaw=obOn?obUu:fx&&o.fxV?fxT:sarc(o.sh,x/1000,y/1000)*1000,s=o.sK?sKs(o.sK,sRaw):sRaw;let gm=g,sm=s;   // (o.sK: beyond this point of the outline, distance along it is counted as it was before a stretch was added to it)
   if(o.galt){
@@ -851,6 +878,7 @@ function tube(x,y,px,d,o){
       vilJ=jt<1?mx(jt,0):1;muc(sm,gm,px,x,y,tmM,o.height,o.gob);vilJ=1}   // (villi shorten by their own rule, see mucSmall; other linings are squeezed towards the surface)
     else if(mj&&muc===mucUro)mucUro(sm,gq,px,x,y,tmM,o.lips,md);
     else if(muc===mucStomach)mucStomach(sm,gq,px,x,y,tmM,zone,md);
+    else if(muc===mucEndo)mucEndo(sm,gq,px,x,y,tmM,o.sh);
     else muc(sm,gq,px,x,y,tmM);
     const w=det(px,cut*0.35,cut);if(w<1){oH=mix(bH,oH,w);oE=mix(bE,oE,w);oR*=w}
     return}

@@ -27,8 +27,33 @@ function pole(side,cy,x,y0){
   console.log(name,'upper and lower centres from midline',upper.toFixed(1),lower.toFixed(1),'mm, fat at x =',x,gap.toFixed(2),'mm');
   return layers[3].y}
 
+// Follow the normal into each lip of both ureteropelvic junctions.
+// A cut between two separately drawn tubes used to interrupt these layers.
+function junctions(){
+  for(const [x,y,nx,ny] of [
+    [-65.7666,766.6423,-0.324,0.946],[-63.4756,763.9666,0.999,-0.050],
+    [64.7505,752.4998,-1,-0.025],[67.2968,754.7494,0.461,0.888]]){
+    for(const px of [1,4,16]){
+      const part=(d,t=0)=>at(x+(nx*d-ny*t)/1000,y+(ny*d+nx*t)/1000,px).part;
+      for(const t of [-16,0,16]){
+        assert.match(part(-12,t),/^(Lumen|Renal pelvis)$/);
+        assert.equal(part(6,t),'Umbrella cell');
+        assert.equal(part(30,t),'Urothelium');
+        assert.match(part(85,t),/^(Lamina propria|Pelvic wall|Capillary)$/)}
+      assert.equal(part(590),'Longitudinal smooth muscle');
+      assert.equal(part(945),'Circular smooth muscle');
+      assert.equal(part(1300),'Adventitia')}}}
+
 for(const sex of [0,1]){
   E.setSex(sex);
+  junctions();
+  // A longitudinal bundle in the adventitia should taper at both ends
+  // where the right renal vein meets the cava.
+  const widths=[-25.14,-24.91,-24.69].map(x=>{
+    let n=0;
+    for(let y=753000;y<753360;y++)if(at(x,y/1000,1).part==='Longitudinal smooth muscle')n++;
+    return n});
+  assert.ok(widths[1]>45&&widths[0]>10&&widths[2]>10&&Math.max(widths[0],widths[2])<32,'venous bundle '+widths);
   const right=pole(-1,752,-70.15,694),left=pole(1,740,82,682);
   assert.ok(right>left,'right kidney should lie lower');
   for(const [x,y,organ,part] of [
