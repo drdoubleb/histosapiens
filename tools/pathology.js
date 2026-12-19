@@ -26,7 +26,11 @@ const markers={
 const findings=new Map([
   ['Adenomatous shoulder','residual adenoma'],['Well-formed invasive glands','well-formed glands'],
   ['Cribriform growth','cribriform growth'],['Invasive front','poorly differentiated nest'],
-  ['Tumor budding','tumour bud'],['Crowded tubules','oblique gland'],
+  ['Tumor budding','tumour bud'],['Nodal cribriform growth','cribriform growth'],
+  ['Second middle colic node','well-formed glands'],['Liver metastasis','central necrosis'],
+  ['Liver · gland-forming rim','well-formed glands'],['Liver · poorly differentiated nests','poorly differentiated nest'],
+  ['Brain · fused glands','cribriform growth'],['Stalk to head','fibrovascular stalk'],
+  ['Crowded tubules','oblique gland'],
   ['Low-grade dysplasia','dysplastic gland'],['Desmoplastic trichilemmoma','desmoplastic stroma'],
   ['Branching papillary cores','fibrovascular core'],['Capillary loop','capillary loop'],
   ['Hard palate papule','fibrous core']
@@ -92,6 +96,50 @@ for(const id of ['adenoma','colon','polyp'])for(const st of cases.find(c=>c.id==
   for(const other of id==='adenoma'?['colon','polyp','cowden']:['adenoma']){
     E.setPathology(other);
     assert.deepEqual(E.identify(...point),normal,other+' leaked into '+st.t)
+  }
+}
+// Compare viable tissue across the entire deposits, including the
+// amount of pale open space in the stain. Do not count central necrosis.
+E.setPlane(0);E.setPathology('colon');
+for(const sex of [0,1]){
+  E.setSex(sex);
+  function liverDeposit(x,y,width){
+    let viable=0,solid=0,open=0,fused=0;
+    for(let i=-40;i<40;i++)for(let j=-40;j<40;j++){
+      const {part,rgb}=E.identify(x+i*width/80,y+j*width/80,1);
+      if(!part.startsWith('Metastatic adenocarcinoma')||part.endsWith('central necrosis'))continue;
+      viable++;
+      if(part.endsWith('poorly differentiated nest'))solid++;
+      if(part.endsWith('cribriform growth'))fused++;
+      if(rgb[1]>233)open++
+    }
+    assert(viable>3000&&fused>0.05*viable,'viable rim with fused glands');
+    return {solid:solid/viable,open:open/viable}
+  }
+  const large=liverDeposit(-93000,578000,14000),small=liverDeposit(-118000,637000,12000);
+  assert(small.solid>large.solid+0.12&&large.open>small.open+0.04,'liver differentiation')
+}
+// Follow both sides of the pedunculated adenoma from normal stalk
+// crypts into dysplasia. Crypt pitch is 78 µm. A frozen wall projection
+// produced long, unbroken stain bands at the join instead of crypts.
+E.setPathology('adenoma'); E.setPlane(0);
+for(const sex of [0,1])for(const px of [0.5,3.11]){
+  E.setSex(sex);
+  for(const offset of [-690,-630,630,690]){
+    let gap=0,widest=0,head=false;
+    for(let x=121600;x<=122600;x+=2){
+      const v=x-119880,y=745250-0.081*v-81*Math.sin(v/530)+offset,
+        {part,rgb}=E.identify(x,y,px);
+      if(part.endsWith('stalk mucosa')){
+        assert(!head,'stalk mucosa reappeared in the head at '+x);
+        gap=rgb[1]>230?0:gap+2;
+        widest=Math.max(widest,gap)
+      }else{
+        assert(/^Tubular adenoma · (dysplastic gland|gland lumen|lamina propria)$/.test(part),'gap at stalk join '+x+' '+part);
+        head=true
+      }
+    }
+    assert(head&&widest>0&&widest<156,'crypt gap '+widest+' µm on stalk at offset '+offset)
   }
 }
 // A single PTEN component must leave all the other sites alone.
