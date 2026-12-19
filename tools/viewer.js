@@ -28,6 +28,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),{browser,RO
     const url='http://localhost/index.html',tour=stops();
     await pg.route(url,r=>r.fulfill({path:path.join(ROOT,'index.html')}));
     await pg.goto(url);
+    await pg.evaluate(()=>{const menu=document.getElementById('tourChoice');menu.value='extended';menu.dispatchEvent(new Event('change'))});
     const frames=()=>pg.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
     const settled=async()=>{
       await pg.waitForFunction(()=>histo.tiles()>0&&!histo.flying()&&!histo.pending()&&!histo.queued());
@@ -134,6 +135,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),{browser,RO
     await wide.addInitScript(()=>{window.Worker=class{postMessage(){}}});
     await wide.route(url,r=>r.fulfill({path:path.join(ROOT,'index.html')}));
     await wide.goto(url);
+    await wide.selectOption('#tourChoice','extended');
     await wide.locator('#stops button').nth(tour.findIndex(s=>s.t==='Cortical layers')).evaluate(b=>b.click());
     await wide.waitForFunction(()=>!histo.flying()&&histo.pending()>0);
     const [need,limit]=await wide.evaluate(()=>[histo.pending(),Math.round(histo.room()[0]*0.75)]);

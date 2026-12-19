@@ -1,6 +1,6 @@
 # Tools
 
-Most of the tools run in plain Node (tested with Node 22). The picture sheets (`sheet.js`, `ba.js`) need Python 3 with Pillow, and the browser tools (`noworker.js`, `atlas.js`, `labels.js`, `viewer.js`, `shot.js`) need the `playwright` package and Chrome or Chromium (`CHROME=path` picks one).
+Most of the tools run in plain Node (tested with Node 22). The picture sheets (`sheet.js`, `ba.js`) need Python 3 with Pillow, and the browser tools (`noworker.js`, `atlas.js`, `labels.js`, `viewer.js`, `cases.js`, `shot.js`) need the `playwright` package and Chrome or Chromium (`CHROME=path` picks one).
 
 Run `node build.js` first: the tools read `build/engine.js`. Everything they write goes to `out/` or `build/`, both ignored by git.
 
@@ -11,6 +11,8 @@ Common settings, as environment variables:
 | `PLANE` | 0 coronal (default), 1 sagittal, 2 the slide of transverse sections. For tools that do not take the plane as an argument. |
 | `SEX` | 0 female (default), 1 male. |
 | `BUILD` | Directory of the build under test. Default `build/`. `BUILD=build/ref/build` runs any tool on the reference build. |
+| `PATHOLOGY` | Optional case ID for rendering, probes and timing. Use `ptc`, `colon`, `aml`, `lupus`, `cowden` or an individual lesion ID from `src/08_pathology.js`. Leave unset for the regression suite. |
+| `CHECK_JOBS` | Maximum concurrent checks in `check.js` (default 2). |
 | `REF` | Directory of the build to compare against. Default `build/ref/build`, written by `ref.js`. |
 
 Coordinates are millimetres, y from 0 at the vertex. Coronal: x is 0 at the midline, the viewer's left negative. Sagittal: anterior is negative. Widths and pixel sizes are micrometres.
@@ -47,6 +49,8 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `glands.js` | Tests centroacinar and myoepithelial nuclei, eccrine duct rows and ceruminous glands. |
 | `glomeruli.js` | Checks loop lumens, mesangium, vascular pole, macula densa, papillary drainage and medullary colour. |
 | `mammary.js` | Traces the five ducts to separate lobules, tests three acinar branches on each and checks the two epithelial layers. |
+| `pathology.js` | Tests every finding at multiple powers in both anatomies, including switching off and back on, tile agreement and syndrome composition. |
+| `cases.js` | Tests all system tours, filtering, case navigation, real worker rendering, comparison in place and phone fallback. |
 | `thyroid.js` | Checks the follicular and capillary linings, capsule, papillary margins, vascular cores, redraws and mean colour. |
 | `endocrine.js` | Checks both adrenal glands, cortical zones, vein and pineal microanatomy including redraws at a shifted origin. |
 | `lymphoid.js` | Follows a secondary follicle from the capsule to the medulla and measures light and dark zone separation across magnifications. |

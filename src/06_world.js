@@ -596,6 +596,7 @@ function buildCoronal(){
   spl.sheath=(x,y)=>{const X=x/1000,Y=y/1000;
     if(X>132||Y<611||Y>661)return 1e9;
     return mn(sdf(splA.sh,X,Y)*1000-250,sdf(splV.sh,X,Y)*1000-210)};
+  colicSpread();
   // at the porta the hepatic ducts and vessels go into the liver wrapped in a sheath of connective tissue, which the hepatocytes end against
   add('Liver',S.liver,0,liver,{sheath:(x,y)=>{const X=x/1000,Y=y/1000;const gap=hepaticGap(X< -36?bileR:bileL,X,Y);
     if(Y>637||Y<598||X<-68||X>4)return gap;

@@ -10,7 +10,10 @@ const {browser,PAGE}=require('./lib.js');
   const pg=await cx.newPage(),errs=[];pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});pg.on('pageerror',e=>errs.push('PAGE ERROR '+e.message));
   await pg.goto(PAGE);await pg.waitForTimeout(3500);let n=0;
   for(const act of acts){const i=act.indexOf(':'),k=i<0?act:act.slice(0,i),v=i<0?'':act.slice(i+1);
-    if(k==='stop')await pg.evaluate(i=>document.querySelectorAll('#stops button')[i-1].click(),+v);
+    if(k==='stop')await pg.evaluate(i=>{
+      const menu=document.getElementById('tourChoice');
+      menu.value='extended';menu.dispatchEvent(new Event('change'));
+      document.querySelectorAll('#stops button')[i-1].click()},+v);
     else if(k==='wait')await pg.waitForTimeout(+v);else if(k==='key')await pg.keyboard.press(v);else if(k==='tap')await pg.tap(v);else if(k==='click')await pg.click(v);
     else if(k==='shot')await pg.screenshot({path:out.replace(/\.png$/,'_'+(n++)+'.png')})}
   await pg.screenshot({path:out});

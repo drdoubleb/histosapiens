@@ -457,13 +457,13 @@ module.exports=[
       [1,1,-86.134,597.5,'deep fascia']]},
   {name:'normal-histology',about:'ducts, endocrine interfaces, lymphoid compartments, nerves, vessels and serosa',tiles:1,
     px:[0.25,0.5,1,1.49,1.5,2,3.99,4,5,8,16,32,64],points:[
-      ...both(0,[[-22.081,269.94,'follicular wall'],[-24.5,279,'papillae'],[70.304,679.544,'spongiocyte'],
+      ...both(0,[[-22.081,269.94,'follicular wall'],[-24.5,279,'right thyroid lobe'],[70.304,679.544,'spongiocyte'],
         [70.302,680.55,'reticularis'],[72.2,680.91,'chromaffin cells'],[72.256,680.93,'adrenal vein'],
         [155.29,394.92,'light zone'],[155.29,395.03,'dark zone'],[151.662,399.548,'sinus lining'],
         [45.745,477.8009,'neutrophil'],[45.7927,478.1553,'eosinophil'],[143.3531,410.3576,'plasma cell'],
         [130,1055,'fatty marrow'],[-115.259,760.347,'lamina propria'],[53.6354,573.5266,'submucosal vessels'],
         [-63.3527,660.009,'mesothelium'],[69.036,1704.3555,'Schwann nucleus'],[66,1090,'sciatic nerve'],[30,236,'sympathetic ganglion']]),
       ...both(1,[[24.032,76.4366,'pineal septum'],[24.6385,76.2039,'brain sand'],[-34.96,580,'gastric serosa'],
-        [-74.5498,673.9866,'colonic lymphatic']]),...both(2,[[69.3,45.7,'dorsal root ganglion']]),
+        [-74.5498,673.9866,'colonic lymphatic'],[-52,664.2,'middle colic node'],[-43.8,655.9,'middle colic node']]),...both(2,[[69.3,45.7,'dorsal root ganglion']]),
       [1,0,-100.15,426.29,'terminal duct'],[1,0,-106.3285,432.2865,'mammary acinus'],[1,0,-109.3,439.3,'ducts behind nipple']]},
 ];

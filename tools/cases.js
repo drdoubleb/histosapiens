@@ -1,0 +1,62 @@
+// Test the viewer against the real worker and the synchronous fallback.
+// The engine itself is exercised across all cases by tools/pathology.js.
+const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/strict');
+(async()=>{
+  const b=await browser();
+  try{
+    const errors=[],pg=await b.newPage({viewport:{width:980,height:700},reducedMotion:'reduce'});
+    const url='http://localhost/index.html';
+    pg.on('pageerror',e=>errors.push(e.message));
+    await pg.route('**/*',r=>r.request().url()===url?r.fulfill({path:ROOT+'/index.html'}):r.abort());
+    await pg.addInitScript(()=>Object.defineProperty(navigator,'hardwareConcurrency',{value:3}));
+    const load=async()=>{await pg.goto(url);await pg.waitForFunction(()=>!!window.histo)};
+    const wait=async id=>{
+      // A click changes the selected case immediately. Wait until the next
+      // draw computes the missing tiles for that case, even on cache hits.
+      await pg.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+      await pg.waitForFunction(id=>histo.pathology()===id&&!histo.flying()&&!histo.pending()&&histo.tiles(),id,{timeout:120000})
+    };
+    const buttons=pg.locator('#stops button'),search=pg.locator('#search');
+    const visit=async q=>{await search.fill(q);await search.press('Enter')};
+    const field=()=>pg.evaluate(()=>{
+      const c=document.querySelector('#view');
+      return [...c.getContext('2d').getImageData(c.width/2-12,c.height/2-12,24,24).data]});
+    await load();
+    assert.equal(await buttons.count(),stops().filter(s=>s.basic).length);
+    assert.equal(await pg.evaluate(()=>histo.workers()),2);
+    for(const name of new Set(stops().map(s=>s.sys).filter(Boolean))){
+      await pg.selectOption('#tourChoice',name);
+      assert.deepEqual(await buttons.locator('.t').evaluateAll(es=>es.map(e=>e.firstChild.textContent)),
+        stops().filter(s=>s.sys===name).map(s=>s.t))
+    }
+    await pg.click('#pathways');await pg.selectOption('#systemChoice','Endocrine');
+    assert.deepEqual(await pg.locator('[data-case]').evaluateAll(es=>es.map(e=>e.dataset.case)),['ptc','nodules']);
+    await pg.click('[data-case="ptc"]');await wait('ptc');
+    const original=await field(),pos=await pg.evaluate(()=>histo.view());
+    await pg.waitForFunction(()=>document.getElementById('crumb').textContent.includes('papillary'));
+    await pg.click('#showNormal');await wait('');
+    assert.deepEqual(await pg.evaluate(()=>histo.view()),pos);
+    assert.notDeepEqual(await field(),original);
+    await pg.waitForFunction(()=>document.getElementById('crumb').textContent.includes('Colloid'));
+    await pg.click('#showCase');await wait('ptc');assert.deepEqual(await field(),original);
+    // Change case while work on other sections is still outstanding.
+    await visit('colon adenocarcinoma');await pg.keyboard.press('ArrowRight');
+    assert.equal(await pg.evaluate(()=>histo.pathology()),'colon');
+    await visit('systemic lupus');await visit('AML');
+    assert.equal(await pg.evaluate(()=>histo.pathology()),'aml');
+    await visit('Cowden');await wait('cowden');
+    assert.ok(await buttons.count()>=5);
+    await pg.click('#tours');await wait('');
+    assert.equal(await pg.inputValue('#tourChoice'),[...new Set(stops().map(s=>s.sys).filter(Boolean))].at(-1));
+    await pg.setViewportSize({width:360,height:640});
+    await pg.addInitScript(()=>{window.Worker=function(){throw Error('no workers')}});
+    await load();await pg.click('#hide');await pg.click('#pathways');
+    await pg.click('[data-case="lupus"]');await wait('lupus');
+    assert.equal(await pg.evaluate(()=>histo.workers()),0);
+    const diseased=await field();
+    await pg.click('#quickCase');await wait('');assert.notDeepEqual(await field(),diseased);
+    await pg.click('#next');await wait('lupus');
+    assert.deepEqual(errors,[]);
+    console.log('Tours, pathology navigation, worker tiles, labels and phone fallback passed.');
+  }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
