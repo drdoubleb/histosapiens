@@ -309,7 +309,7 @@ function toggleLabels(){
   clearInspection();
   for(const id of ['labelToggle','quickLabels'])$(id).setAttribute('aria-pressed',String(labelsOn));
   if(small()&&!bare())togglePanel();
-  updateAnnotations()
+  updateAnnotations();scheduleLink()
 }
 for(const id of ['labelToggle','quickLabels'])$(id).addEventListener('click',toggleLabels);
 function updateAnnotations(){
@@ -367,7 +367,7 @@ async function sampleField(generation){
     if(!st.home&&(st.pl|0)===plane&&(st.sex===undefined||st.sex===sex)&&st.w>s*15)
       add((st.fx??st.x)*1000,(st.fy??st.y)*1000,1)
   }
-  if(pathology)for(const st of cases.find(c=>c.id===pathology).stops){
+  if(pathology)for(const st of caseLinks.get(pathology).stops){
     if((st.pl|0)!==plane||st.sex!==undefined&&st.sex!==sex)continue;
     // At low power use the coordinates of the finding, even when the
     // affected cells are too small for the organ rendering to show them.

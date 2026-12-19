@@ -9,7 +9,7 @@ const current=engine(BUILD),rand=rng(7);
 let count=0;
 for(const [pl,[x0,y0,x1,y1]] of BOX.entries()){
   current.setPlane(pl);full.setPlane(pl);
-  ev('const P=plane(); P.strips={get:()=>P.ORG}');
+  ev('const P=plane(),normal=P.ORG.filter(o=>!o.path); P.normalIndex.strips={get:()=>normal}');
   for(const sx of [0,1]){
     current.setSex(sx);full.setSex(sx);
     for(let i=0;i<10000;i++){

@@ -1,0 +1,146 @@
+// Exercise public fragments through the built viewer, including a link copied
+// on a desktop and opened in a fresh phone session at a different resolution.
+const {browser,ROOT}=require('./lib.js'),assert=require('node:assert/strict');
+(async()=>{
+  const b=await browser();
+  try{
+    const errors=[],url='http://localhost/slide/?class=1';
+    async function page(mobile){
+      const pg=await b.newPage({viewport:mobile?{width:360,height:640}:{width:1000,height:720},
+        isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});
+      pg.on('pageerror',e=>errors.push(e.message));
+      await pg.route('**/*',r=>r.request().url()===url?r.fulfill({path:ROOT+'/index.html'}):r.abort());
+      await pg.addInitScript(phone=>{
+        Object.defineProperty(navigator,'hardwareConcurrency',{value:3});
+        Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{
+          if(window.denyCopy)throw Error('clipboard denied');
+          window.copied=text
+        }}});
+        // Desktop navigation must work even with the first tiles outstanding.
+        // The phone renders the copied link with the real slide workers.
+        if(!phone)window.Worker=class{postMessage(){}}
+      },mobile);
+      return pg
+    }
+    const desktop=await page(false);
+    const read=pg=>pg.evaluate(()=>histo.view());
+    const near=(actual,expected)=>expected.forEach((n,i)=>
+      assert.ok(Math.abs(actual[i]-n)<(i===2?0.0001:0.01),actual+' vs '+expected));
+    const at=async(pg,id,position)=>{
+      await pg.waitForFunction(id=>window.histo&&!histo.flying()&&histo.pathology()===id,id);
+      near(await read(pg),position)
+    };
+    const hash=async fragment=>{
+      await desktop.evaluate(s=>new Promise(resolve=>{
+        addEventListener('hashchange',()=>resolve(),{once:true});location.hash=s
+      }),fragment)
+    };
+    const updated=expected=>desktop.waitForFunction(fields=>{
+      const p=new URLSearchParams(location.hash.slice(1));
+      return Object.entries(fields).every(([k,v])=>typeof v==='number'?+p.get(k)===v:p.get(k)===v)
+    },expected);
+    const selected=pg=>pg.locator('#stops [aria-current="true"] .t').textContent();
+
+    await desktop.goto(url+'#case=gbm');
+    await at(desktop,'gbm',[-2000,58200]);
+    assert.equal(await selected(desktop),'Butterfly glioma');
+    // Hiding the sidebar changes the available width, not the user's intent.
+    await desktop.click('#close');
+    await desktop.click('#copyLink');
+    const overview=new URL(await desktop.evaluate(()=>window.copied));
+    assert.equal(overview.hash,'#case=gbm&finding=butterfly-glioma');
+    await desktop.click('#hide');
+    await hash('case=med&finding=homer-wright-rosette');
+    await at(desktop,'med',[42050,126070]);
+    assert.deepEqual(await desktop.evaluate(()=>histo.mode()),[0,1]);
+    assert.equal(await selected(desktop),'Homer Wright rosette');
+    await hash('case=cowden&finding=tongue-papules');
+    await at(desktop,'cowden',[-60000,160000]);
+    await hash('tour=extended&stop=one-more-thing');
+    await at(desktop,'ptc',[-24500,279000]);
+    await hash('tour=extended&stop=thyroid');
+    await at(desktop,'',[-22000,270000]);
+    assert.equal(await desktop.inputValue('#tourChoice'),'extended');
+    await desktop.click('#next');
+    await updated({tour:'extended',stop:'follicular-epithelium'});
+    assert.equal(await selected(desktop),'Follicular epithelium');
+    // With no reply to the find request yet, the old coordinates must
+    // never override the destination in a link copied during navigation.
+    await desktop.locator('#stops button').filter({hasText:'Purkinje cells'}).first().click();
+    await desktop.click('#copyLink');
+    const locating=new URL(await desktop.evaluate(()=>window.copied));
+    assert.equal(locating.hash,'#tour=extended&stop=purkinje-cells');
+
+    await hash('case=gbm&plane=coronal&x=-26.81&y=46.66&zoom=40');
+    await at(desktop,'gbm',[-26810,46660,0.25]);
+    await hash('case=gbm&finding=pseudopalisading');
+    await at(desktop,'gbm',[-26810,46660]);
+    assert.equal(await selected(desktop),'Pseudopalisading');
+    const desktopScale=(await read(desktop))[2];
+    await desktop.click('#sexsw [data-sex="1"]');
+    await desktop.click('#labelToggle');
+    await desktop.click('#showNormal');
+    await updated({case:'gbm',finding:'pseudopalisading',sex:'male',labels:'0',normal:'1'});
+    const length=await desktop.evaluate(()=>history.length);
+    await desktop.click('#obj [data-m="40"]');
+    await at(desktop,'',[-26810,46660,0.25]);
+    await desktop.mouse.move(500,360);await desktop.mouse.down();
+    await desktop.mouse.move(553,344);await desktop.mouse.up();
+    const position=[-26823.25,46664,0.25];
+    await at(desktop,'',position);
+    await updated({x:-26.82325,y:46.664,zoom:40});
+    assert.equal(await desktop.evaluate(()=>history.length),length);
+    await desktop.click('#copyLink');
+    const link=await desktop.evaluate(()=>window.copied);
+    assert.equal(link,desktop.url());
+    assert.ok(link.startsWith(url+'#'));
+    await hash('case=unknown&finding=%E0&x=NaN&y=1e999&zoom=-1');
+    assert.ok((await read(desktop)).every(Number.isFinite));
+    await hash('plane=transverse&x=66&y=24&zoom=10');
+    await at(desktop,'',[66000,24000,1]);
+    assert.equal((await desktop.evaluate(()=>histo.mode()))[1],2);
+    // A rejected clipboard write must leave a selectable link.
+    await desktop.evaluate(()=>window.denyCopy=true);
+    await desktop.click('#copyLink');
+    const input=desktop.locator('#linkText');
+    await input.waitFor();
+    assert.ok(await input.evaluate(el=>el.readOnly));
+    assert.equal(await input.inputValue(),desktop.url());
+    await desktop.click('#linkDialog button');
+    assert.ok(await input.isHidden());
+    await desktop.close();
+
+    const phone=await page(true);
+    await phone.goto(link);
+    await at(phone,'',position);
+    assert.equal(await selected(phone),'Pseudopalisading');
+    assert.deepEqual(await phone.evaluate(()=>histo.mode()),[1,0]);
+    assert.equal(await phone.getAttribute('#quickLabels','aria-pressed'),'false');
+    assert.equal(await phone.getAttribute('#showNormal','aria-pressed'),'true');
+    const field=async id=>{
+      // Allow a new draw to refresh the tile counters after a case switch.
+      await phone.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      await phone.waitForFunction(id=>histo.pathology()===id&&!histo.pending()&&histo.tiles(),id,{timeout:120000});
+      return phone.evaluate(()=>{
+        const c=document.querySelector('#view');
+        return [...c.getContext('2d').getImageData(c.width/2-12,c.height/2-12,24,24).data]})
+    };
+    const original=await field('');
+    await phone.tap('#quickCase');await at(phone,'gbm',position);
+    assert.notDeepEqual(await field('gbm'),original);
+    await phone.tap('#next');
+    await at(phone,'gbm',[-26321,46595]);
+    assert.equal(await selected(phone),'Microvascular proliferation');
+    // A named finding should reframe its subject on a narrow screen.
+    // The exact field above retained the desktop magnification.
+    await phone.tap('#prev');
+    await at(phone,'gbm',[-26810,46660]);
+    assert.ok((await read(phone))[2]>desktopScale);
+    await phone.tap('#copyLink');
+    const named=new URLSearchParams(new URL(await phone.evaluate(()=>window.copied)).hash.slice(1));
+    assert.equal(named.get('finding'),'pseudopalisading');
+    assert.ok(!named.has('x')&&!named.has('y')&&!named.has('zoom'));
+    assert.deepEqual(errors,[]);
+    console.log('Share links passed for cases, findings, tours, exact fields and mobile comparison.');
+  }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

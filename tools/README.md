@@ -27,7 +27,7 @@ node tools/check.js            # or --quick while working, --full when tones or 
 
 | Tool | What it does |
 | --- | --- |
-| `check.js` | Runs the checks below and prints a summary. Ends `check: passed` or `check: FAILED`. `--quick`: build check, fuzz, tour stops. `--full`: adds browser checks for controls and labels, the zoom-level audit and set-up time. |
+| `check.js` | Runs the checks below and prints a summary. Ends `check: passed` or `check: FAILED`. `--quick`: build check, fuzz, tour stops. `--full`: adds browser checks for controls, labels, case navigation and links, the zoom-level audit and set-up time. |
 | `ref.js [git-ref]` | Builds a reference engine from a commit (default `main`) into `build/ref/`. |
 | `node build.js --check` | Not in this folder, but the first check: the built engine (typed slots, comments stripped) must render exactly what the plain source does. |
 | `fuzz.js [n]` | Random samples around every tour stop at random magnifications. Every sample must have a colour. Catches NaN, exceptions and endless loops. |
@@ -51,6 +51,8 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `glomeruli.js` | Checks loop lumens, mesangium, vascular pole, macula densa, papillary drainage and medullary colour. |
 | `mammary.js` | Traces the five ducts to separate lobules, tests three acinar branches on each and checks the two epithelial layers. |
 | `pathology.js` | Tests every finding at multiple powers in each applicable anatomy, including switching off and back on, tile agreement, finding labels, differences in gland formation between hepatic deposits, crypt spacing at the stalk–head junction, independent selection of the carcinoma, adenomas and hamartomatous polyps and syndrome composition. Checks also cover callosal spread, nuclear contrast through successive zoom levels, pseudopalisading and vascular tufts, Homer Wright rosettes, growth along alveolar septa, follicular carcinoma invasion and bone deposits, multiple nuclei within a giant cell, the preserved joint surface, breast in situ and invasive patterns, the course of the renal vein tumor thrombus and eccentric coronary narrowing. |
+| `library-scale.js` | Adds 500 overlapping synthetic cases to a temporary coronal model. Counts outline checks on small and overview tiles and checks the ordering of combined lesions. |
+| `links.js` | Tests stable case, finding and tour URLs, exact views, navigation, history, comparison, clipboard fallback and reopening a desktop field on a phone. Requires Playwright. |
 | `cases.js` | Tests all system tours, filtering, case navigation, switching anatomy in the breast case, the **All cases** button on desktop and phone, real worker rendering, comparison in place and phone fallback. |
 | `thyroid.js` | Checks the follicular and capillary linings, capsule, papillary margins, vascular cores, redraws and mean colour. |
 | `endocrine.js` | Checks both adrenal glands, cortical zones, vein and pineal microanatomy including redraws at a shifted origin. |

@@ -6,6 +6,14 @@ Slide labels start on. Press **A** or use **Slide labels** in the menu to toggle
 | --- | --- |
 | ![Whole mount before the change](before.webp) | ![Six labelled organs and bones](overview.webp) |
 
+## Sharing a view
+
+Open the [Homer Wright rosette](https://www.drdoubleb.com/histosapiens/#case=med&finding=homer-wright-rosette). Select **Copy link** in the bottom bar, or tap the chain icon on a phone. The viewer fits the rosette to the recipient’s screen. Pan to the adjacent capillary or change magnification and copy again to share your own field. This second link preserves the centre of the slide view and the magnification.
+
+![The bottom bar before and after adding Copy link on a computer and the chain icon on a phone](share-view.webp)
+
+For a teaching exercise, open [normal tissue at the site of a glioblastoma pseudopalisade](https://www.drdoubleb.com/histosapiens/#case=gbm&finding=pseudopalisading&normal=1). Switch to **Pathology** to see which cells form the dark band at the edge of necrosis. The arrows continue through the same case.
+
 ## Labels during a tour
 
 Press **P** to start the tour. The title hides only the labels it covers. Compare the right lung, liver and heart as the title starts to fade in the middle column. In the earlier viewer (top row) they briefly disappeared. In the current viewer (bottom row) they stay in place, and the cerebrum label appears once the title clears.
