@@ -34,7 +34,7 @@ function listCases(){
     for(const c of rows){
       const button=document.createElement('button'),sub=document.createElement('small');
       button.dataset.case=c.id;button.textContent=c.name;
-      sub.textContent=[c.system,c.detail].filter(Boolean).join(' · ');
+      sub.textContent=[c.system,c.detail,c.sex===undefined?'':c.sex?'Male':'Female'].filter(Boolean).join(' · ');
       button.appendChild(sub);button.onclick=()=>openCase(c);root.appendChild(button)}
   }
 }
@@ -67,7 +67,9 @@ function openCase(c,index=0){
 function compare(show){
   const id=caseView?.id||tour[cur]?.path;
   if(!id||show===!!pathology)return;
-  stopFlight();setSlideCase(show?id:'');
+  stopFlight();
+  if(show&&caseView?.sex!==undefined)setMode(caseView.sex,plane);
+  setSlideCase(show?id:'');
   if(small()&&!bare())togglePanel()
 }
 function setSlideCase(id){

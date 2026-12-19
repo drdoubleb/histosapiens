@@ -1,0 +1,223 @@
+// A diffuse high-grade glioma in the right centrum semiovale. Distances
+// here are in micrometres. Beyond the crowded core the infiltrating cells
+// share a field with the normal neurons and glia, up to the pial surface.
+function gbmFront(x,y){
+  const a=x+27000,b=y-50000,u=0.84*a+0.54*b,v=0.84*b-0.54*a;
+  return 8100-hyp(0.91*u,1.14*v)-9800*sstep(54700,59300,y+(x+25000)*0.147)+5600*(vnoise(u/4100,v/3600,2901)-0.5)+
+    2400*(vnoise(u/2270,v/810,2902)-0.5)+750*(vnoise(x/610,y/348,2903)-0.5)
+}
+// Viable side positive. Smaller winding ribbons of necrosis in the
+// periphery merge with extensive geographic necrosis in the middle.
+function gbmGap(x,y){
+  const a=x+27000,b=y-50000,
+    u=0.94*a+0.34*b+540*(vnoise(x/821,y/517,2904)-0.5),
+    v=0.94*b-0.34*a+593*(vnoise(x/673,y/591,2905)-0.5),
+    centre=hyp(0.88*u,1.19*v)-2160+3130*(vnoise(u/1350,v/868,2906)-0.5),
+    ribbon=1180*(0.78-vnoise(u/1050,v/561,2907))+0.26*mx(0,hyp(u,v)-4650);
+  return sMin(centre,ribbon,277)+363*(vnoise(u/350,v/238,2908)-0.5)+45*(vnoise(x/70,y/95,2909)-0.5)
+}
+// Rotate and bend the cellularity field at several lengths so that
+// islands of dense tumor have neither a regular spacing nor shared axes.
+function gbmPatch(x,y){
+  const u=x*0.86-y*0.51+105*sin(y/171),v=y*0.86+x*0.51+95*sin(x/142);
+  return 0.50*vnoise(u/478,v/303,2910)+0.31*vnoise(x/141,y/193,2934)+0.19*vnoise(u/64,v/87,2935)
+}
+function gbmMass(x,y,px){
+  const front=gbmFront(x,y);
+  if(front< -4050)return false;
+  const dc=cerDepth(x/1000,y/1000,S.cortex);
+  if(dc<0.08)return false;
+  const load=sstep(-4050,1980,front)*sstep(0.08,2.7,dc);
+  if(load<0.001)return false;
+  const gap=gbmGap(x,y);
+  if(gap<0)return gbmNecrosis(x,y,px,gap);
+  // Variable thickness and cellularity along the same pseudopalisade.
+  const patch=gbmPatch(x,y),palisade=sstep(56+124*patch,24,gap);
+  let label=palisade>0.4?'Glioblastoma · pseudopalisading cells':'Glioblastoma · viable tumor';
+  let host=0;
+  if(load<1){
+    host=1-sstep(0.25,1,load);
+    cerebrum(x,y,px,0,S.cortex);
+    oE*=host;oH*=host;oR*=host;
+    if(load<0.68)label=load<0.07?gLab:'Glioblastoma · infiltrating edge'
+  }
+  gLab=label;
+  const w=det(px,6,28);
+  if(w&&load>0.62&&gap>35&&gbmVessels(x,y,px,false)<0){
+    if(w===1)return;
+    // At low power the capillaries blend into their surroundings.
+    const E=oE,H=oH,R=oR,Y=oY,part=gLab;
+    oE=oH=oR=oY=0;
+    gbmTissue(x,y,px,patch,palisade,load,host,gap);
+    oE=mix(oE,E,w);oH=mix(oH,H,w);oR=mix(oR,R,w);oY=mix(oY,Y,w);
+    gLab=w>0.5?part:label;
+    return
+  }
+  gbmTissue(x,y,px,patch,palisade,load,host,gap)
+}
+function gbmNecrosis(x,y,px,gap){
+  gLab='Glioblastoma · geographic necrosis';
+  const n=vnoise(x/185,y/137,2911),debris=0.1+0.5*sstep(-181,0,gap)+0.23*n;
+  const w=det(px,0.9,5);
+  let e=0.59+0.32*(n-0.5)+0.07*(vnoise(x/72,y/41,2912)-0.5),h=0;
+  if(w){
+    const g=speck(0.42*x,0.42*y),r=vnoise(x/12,y/9,2913);
+    e+=w*(0.24*g+0.31*(r-0.5)-0.22*sstep(0.72,0.97,r));
+    // Small, irregular fragments of karyorrhectic debris, most numerous
+    // just inside the dark rim. Farther in lie paler cell ghosts.
+    voro(x,y,7.7,0.97,2914);
+    const z=h2(vI,vJ,2915);
+    if(z<debris){
+      const a=1+1.42*h2(vI,vJ,2916),f=hyp(vDx,1.21*vDy);
+      h=(1.6-0.73*z)*aa(a-f+g,px)*(0.83+0.55*g)
+    }else e+=w*(0.082*line(abs(3-vF),0.6,px)-0.094*sstep(3.4,1.1,vF))
+  }
+  oH+=0.054+mix(0.124*debris,h,w)-0.041*w*(1-w);oE+=e-0.062*(1-w);oY+=0.009*(1-w)
+}
+function gbmTissue(x,y,px,patch,palisade,load,host,gap){
+  const w=det(px,1.5,7),crowd=mix(0.33+0.42*patch,0.985,palisade)*load;
+  let e=0.421-0.062*patch,h=0.038+0.05*patch;
+  if(w){
+    // Fine intersecting processes, rather than distinct cell membranes.
+    const a=vnoise(x/104,y/125,2917),u=0.86*x+0.52*y,v=0.86*y-0.52*x;
+    e+=det(px,0.69,3.4)*(0.16*speck(u/17,v/1.35+0.65*sin(u/16))+
+      0.17*speck(x/1.6+a*9,y/21)+0.098*speck(x/3,y/3));
+  }
+  // Ease into the pink bed of necrosis independently of the nuclei.
+  e+=0.124*sstep(34,0,gap);
+  e-=0.018*w*sstep(0.5,3,px)+(0.009-0.017*palisade)*(1-w);
+  oE+=e*(1-host);oH+=h*(1-host);
+  // Equivalent far stains fitted to the light transmitted at 0.25 µm.
+  const far=crowd*(0.376+0.038*palisade);
+  oH+=far*(1-w)*(1-0.45*w);oY+=0.049*crowd*(1-w);
+  if(!w)return;
+  // Look across lattice boundaries. Large, irregular nuclei can extend
+  // well beyond their nearest neighbour. Never clip the third one.
+  if(!gbmSites)gbmSites=new Float64Array(512*9);
+  const data=gbmSites,col=floor(x/10.6),row=floor(y/10.6);
+  let nuclear=0;
+  for(let j=row-1;j<=row+1;j++)for(let i=col-1;i<=col+1;i++){
+    const key=hi(i,j,2918),slot=(key&511)*9;
+    const cx=(i+0.5+0.81*((key&65535)/65536-0.5))*10.6,
+      cy=(j+0.5+0.81*((key>>>16)/65536-0.5))*10.6,dx=x-cx,dy=y-cy;
+    if(dx*dx+dy*dy>125)continue;
+    if(data[slot]!==i||data[slot+1]!==j)gbmSeed(cx,cy,i,j,data,slot);
+    const kind=data[slot+2];
+    if(!kind)continue;
+    const a=data[slot+3],b=data[slot+4],c=data[slot+5],s=data[slot+6],
+      q=data[slot+7],z=data[slot+8],u=dx*c+dy*s,v=dy*c-dx*s;
+    const bend=(q-0.5)*0.63*u*u/a,irregular=kind===2?0.315:0.087,
+      t=v+bend+irregular*b*sin(0.78*u+11*z);
+    const soma=sstep(1.59,0.72,hyp((u+1.55)/a,t/(b+0.58)))*sstep(125,85,dx*dx+dy*dy);
+    oE+=w*soma*(0.063+0.23*q);
+    if(kind===3)nuclear=mx(nuclear,gbmMitosis(u,v,px,z));
+    else{
+      nuclear=mx(nuclear,nucl(u,t,a,b*(1+irregular*sin(u+z)),1,0,px,1.39+q*1.1,(1-z)*0.913));
+      if(kind===2&&nM>0.5)gLab='Glioblastoma · pleomorphic glial cell'
+    }
+  }
+  oH+=nuclear*w*(1-0.169*sstep(0.3,1.65,px)*w)
+}
+// Site geometry is independent of the section scale and of neighbouring
+// pixels. Cache the last few rows on demand, keyed by both cell indices.
+let gbmSites=null;
+function gbmSeed(x,y,i,j,data,slot){
+  data[slot]=i;data[slot+1]=j;data[slot+2]=0;
+  const gap=gbmGap(x,y);
+  if(gap<10)return;
+  const patch=gbmPatch(x,y),pal=sstep(56+124*patch,24,gap),front=gbmFront(x,y),
+    dc=cerDepth(x/1000,y/1000,S.cortex);
+  const crowd=mix(0.33+0.42*patch,0.985,pal)*sstep(-4050,1980,front)*sstep(0.08,2.7,dc);
+  if(h2(i,j,2919)>crowd||front>1740&&gap>30&&gbmVessels(x,y,0,true)<8.6)return;
+  // At the infiltrating margin preserve the native neuronal somata.
+  if(dc<2.86&&crowd<0.54){
+    cxO=S.cortex;
+    if(!cxClear(x,y,3.2))return
+  }
+  const z=h2(i,j,2920),q=h2(i,j,2921),k=h2(i,j,2922);
+  let angle=PI*h2(i,j,2923);
+  // Elongated, closely packed nuclei fan away from necrosis.
+  if(z<pal)angle=atan2(gbmGap(x,y+9)-gap,gbmGap(x+9,y)-gap)+0.98*(k-0.5);
+  const large=q>0.952&&pal<0.35,a=mix(3.36+3.29*z+(large?1.91:0),5.2+1.8*q,pal);
+  data[slot+2]=k<0.0055&&pal<0.34?3:large?2:1;
+  data[slot+3]=a;data[slot+4]=mix(a*(0.46+0.29*k),2.63+q,pal);
+  data[slot+5]=cos(angle);data[slot+6]=sin(angle);data[slot+7]=q;data[slot+8]=z
+}
+function gbmMitosis(u,v,px,z){
+  // Chromosomes separate into two ragged groups without a nuclear rim.
+  const a=abs(u)-2.41-0.61*z,r=v+0.26*u;
+  if(hyp(u,v)<5.9)gLab='Glioblastoma · mitotic figure';
+  const n=speck(0.76*u+3*z,r*1.08),arm=hyp(a+0.065*r*r-0.76*n,0.42*r)-1.72;
+  return (2.93+0.65*n)*aa(-arm+1.27*n+0.23*sin(4.1*r-1.3*u),px)
+}
+
+// A tuft is a lobulated knot of capillary profiles. Each lumen has
+// its own endothelial lining, with additional layers in the shared wall.
+// Single vessels in the same lattice have only the first layer.
+const gbmLoops=new Float64Array(15);
+function gbmVessels(x,y,px,probe){
+  voro(x,y,168,0.67,2924);
+  if(vF>83)return 999;
+  const i=vI,j=vJ,dx=vDx,dy=vDy,key=hi(i,j,2925),kind=h2(i,j,2926);
+  if(kind<0.17)return 999;
+  const tuft=kind>0.834,scale=tuft?mn(1.1,(cellInr(i,j,168,0.67,2924)-1)/64):1;
+  if(vF>(tuft?64*scale:19)+15)return 999;
+  const cx=x-dx,cy=y-dy;
+  if(gbmFront(cx,cy)<2260||cerDepth(cx/1000,cy/1000,S.cortex)<2.87||
+    gbmGap(cx,cy)<(tuft?184:139))return 999;
+  const angle=h2(i,j,2927)*PI,c=cos(angle),s=sin(angle);
+  let u=dx*c+dy*s,v=(dy*c-dx*s)*1.15;
+  if(tuft){
+    u+=1.48*sin(v/7+0.6);v+=1.09*sin(u/9)
+  }
+  const core=tuft?(7+6*h2(i,j,2928))*scale:4+9*h2(i,j,2928);
+  let du=u,dv=v,r=core,dist=hyp(u,v)-r,outline=dist;
+  const count=tuft?3+key%3:0;
+  for(let k=0;k<count;k++){
+    const t=TAU*(k+0.35*h2(k,key,2929))/count;
+    const radius=scale*(3.8+6.4*h2(k,key,2931)),a=core+radius+scale*(11+3*h2(k,key,2930));
+    const b=u-a*cos(t),f=v-a*sin(t),d=hyp(b,f)-radius;
+    gbmLoops[3*k]=b;gbmLoops[3*k+1]=f;gbmLoops[3*k+2]=radius;
+    outline=sMin(outline,d,11*scale);
+    if(d<dist){dist=d;du=b;dv=f;r=radius}
+  }
+  const rim=tuft?14*scale:4;
+  if(probe||outline>=rim)return outline-rim;
+  gLab=tuft?'Glioblastoma · glomeruloid microvascular proliferation':'Glioblastoma · capillary';
+  const w=det(px,1.4,6);
+  if(dist<0){
+    // Place erythrocytes by their centres inside each lumen.
+    let red=0;
+    const seed=hi(floor(du-u+0.5),floor(dv-v+0.5),key);
+    if(r>6.4){
+      voro2(du,dv,6.9,0.62,seed);
+      if(hyp(du-vDx,dv-vDy)<r-3.3)red=redFree(vDx,vDy,px,3.18,hi(vI,vJ,seed));
+      if(hyp(du-wDx,dv-wDy)<r-3.3)red=mx(red,redFree(wDx,wDy,px,3.21,hi(wI,wJ,seed)))
+    }else red=redFree(du,dv,px,mn(3.1,r-0.6),seed);
+    oE+=0.073;oR+=mix(0.253,red*1.53,w);return -1
+  }
+  const t=atan2(dv,du);
+  const inner=ringN(t,dist+r,dist,2.43*scale,Math.round(TAU*(r+2.48*scale)/(9.65*scale)),
+    1.96*scale,3.92*scale,px,2.28,0.27,key);
+  let outer=0;
+  if(tuft){
+    // A second, more haphazard population fills the intervening septa.
+    voro2(u/scale,v/scale,7.3,0.87,2936);
+    for(let k=0;k<2;k++){
+      const a=k?wDx:vDx,b=k?wDy:vDy,ff=k?vF2:vF;
+      if(ff>5)continue;
+      const dx=a*scale,dy=b*scale;
+      let clear=hyp(u-dx,v-dy)-core,out=clear;
+      for(let m=0;m<3*count;m+=3){
+        const q=hyp(gbmLoops[m]-dx,gbmLoops[m+1]-dy)-gbmLoops[m+2];
+        out=sMin(out,q,11*scale);clear=mn(clear,q)
+      }
+      if(clear<6.42*scale||out>10.65*scale)continue;
+      const theta=PI*h2(k?wI:vI,k?wJ:vJ,2937);
+      outer=mx(outer,nucl(a,b,3.93,2.91,cos(theta),sin(theta),px/scale,1.97,0.45))
+    }
+  }
+  oH+=0.109+mix(0.387,mx(inner,outer)*(1-0.124*sstep(0.3,1.6,px)),w)-0.096*w*(1-w);
+  oE+=0.488-0.056*(1-w)+0.266*sstep(rim-2.15,rim-0.61,outline);
+  oY+=0.045*(1-w);return -1
+}

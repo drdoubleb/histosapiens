@@ -82,6 +82,101 @@ const pathologies=[
       {t:"An Auer rod",site:"Ventricular blood",x:45.806,y:477.831,w:95,pl:0,
         s:"In the left ventricular blood, find the red needle in the lower left of the central blast. Auer rods support myeloid differentiation."}
     ]},
+  {id:'gbm',name:'Glioblastoma',short:'Glioblastoma',type:'Tumors',system:'Nervous',
+    aliases:'GBM glioblastoma multiforme diffuse glioma high grade astrocytic brain cancer cerebrum cerebral hemisphere necrosis pseudopalisading microvascular proliferation',
+    summary:'This adult diffuse glioma shows necrosis and proliferating blood vessels. Molecular testing is needed to establish IDH status and the integrated diagnosis.',
+    stops:[
+      {t:"Right cerebral hemisphere",site:"Glioblastoma",x:-27,y:50,w:42800,pl:0,
+        s:"In the white matter of the right hemisphere, irregular pink areas of necrosis interrupt a darker mass. The tumor fades into the surrounding brain."},
+      {t:"Infiltrating cortex",site:"Infiltrating edge",x:-34.46,y:48.62,w:442,pl:0,
+        s:"Follow the tumor into the cerebral cortex. Irregular dark nuclei mingle with small round glial nuclei and surviving pyramidal neurons."},
+      {t:"Geographic necrosis",x:-26.84,y:46.55,w:1620,pl:0,
+        s:"Narrow, winding foci of necrosis lie near a larger zone of tissue death. Look for bands of crowded nuclei along their edges."},
+      {t:"Pseudopalisading",x:-26.81,y:46.66,w:380,pl:0,
+        s:"Elongated tumor nuclei line up along the edge of the pink necrotic focus. Small dark fragments of nuclei remain within the dead tissue."},
+      {t:"Microvascular proliferation",x:-26.321,y:46.595,w:176,pl:0,
+        s:"Several small channels share thick, cellular walls in this glomeruloid tuft. Red cells help identify the individual lumina."},
+      {t:"Pleomorphism and mitosis",x:-26.518,y:46.56,w:139,pl:0,
+        s:"Find the two groups of condensed chromosomes at the center. Nearby tumor nuclei vary in size, contour and staining intensity against a fine fibrillary background."}
+    ]},
+  {id:'gct',name:'Giant cell tumor of bone',short:'Giant cell tumor',type:'Tumors',system:'Musculoskeletal',
+    aliases:'GCT GCTB osteoclastoma giant cell tumour of bone distal femur knee epiphysis metaphysis osteoclast-like giant cells',
+    summary:'An eccentric tumor extends to the subchondral bone of the right distal femur. Compare the nuclei of the osteoclast-like giant cells with those of the surrounding stromal cells.',
+    stops:[
+      {t:"Right distal femur",site:"Giant cell tumor",x:-93,y:1244,w:87000,pl:0,
+        s:"A mass in the medial condyle extends from the epiphysis into the metaphysis. Follow it down to the thin plate of bone beneath the joint cartilage."},
+      {t:"Tumor and trabeculae",x:-81,y:1262.39,w:4800,pl:0,
+        s:"At the edge of the tumor, residual pink trabeculae project into the cellular tissue. The overlying articular cartilage is intact."},
+      {t:"Marrow replacement",x:-91.72,y:1254.83,w:1780,pl:0,
+        s:"The clear spaces on the left are marrow adipocytes. To the right, the tumor replaces the marrow and much of the trabecular bone."},
+      {t:"Giant cells throughout",x:-83,y:1244,w:825,pl:0,
+        s:"Look for large pink cells scattered evenly among the smaller mononuclear cells. They occur throughout the solid tumor, including areas well away from hemorrhage."},
+      {t:"Osteoclast-like giant cell",x:-82.975,y:1243.985,w:151,pl:0,
+        s:"Compare the many oval nuclei within one shared cytoplasm with those of nearby mononuclear cells. The stromal cells are neoplastic. Recruited monocyte precursors fuse to form the giant cells."},
+      {t:"Hemorrhage and hemosiderin",x:-83.52,y:1243.55,w:260,pl:0,
+        s:"Look for extravasated red cells and clumps of coarse golden-brown pigment. Hemosiderin records earlier bleeding."}
+    ]},
+  {id:'idc',name:'Invasive ductal carcinoma',short:'Breast carcinoma',type:'Tumors',system:'Breast',sex:0,
+    aliases:'IDC NST invasive breast carcinoma of no special type mammary ductal cancer breast cancer DCIS axillary lymph node metastasis calcification',
+    summary:'Compare invasive breast carcinoma of no special type with carcinoma confined to nearby ducts. Follow the invasive component to the right axilla.',
+    stops:[
+      {t:"Spiculated breast mass",site:"Right breast primary",x:-97,y:409.65,w:40100,pl:1,
+        s:"In this projection of the right breast, an irregular mass lies above the nipple. Follow the radiating projections of tumor and dense collagen into the surrounding fat."},
+      {t:"Invasion of breast fat",x:-104.25,y:409.92,w:1360,pl:1,
+        s:"Small groups of malignant cells infiltrate between clear adipocytes. The dense pink collagen around these nests is a stromal reaction called desmoplasia."},
+      {t:"Angular tubules and nests",x:-97.68,y:407.42,w:1120,pl:1,
+        s:"Some invasive cells form irregular tubules with open lumina. Others grow in solid nests and cords among the collagen bundles."},
+      {t:"Atypia and mitosis",x:-97.829,y:408.319,w:138,pl:1,
+        s:"Compare the sizes and shapes of the nuclei. Several have conspicuous nucleoli. Two dark groups of condensed chromosomes form a mitotic figure at the center."},
+      {t:"Ductal carcinoma in situ",site:"Adjacent DCIS",x:-91.16,y:405.52,w:2490,pl:1,
+        s:"The largest duct contains central necrosis and dark calcifications. Punched-out spaces give nearby ducts a cribriform pattern. Zoom in to see the flattened myoepithelial cells at their edges."},
+      {t:"Right axillary node",site:"Axillary metastasis",x:-151,y:398.4,w:17600,pl:0,
+        s:"Metastatic carcinoma replaces part of the draining axillary node on the same side. A rim of lymphoid tissue remains beneath the capsule."},
+      {t:"Nodal deposit",x:-150.034,y:396.25,w:1390,pl:0,
+        s:"Compare the small, dark lymphocytes above with the larger tumor cells below. The metastasis forms angular tubules and cohesive nests like those in the breast."}
+    ]},
+  {id:'rcc',name:'Clear cell renal cell carcinoma',short:'Clear cell RCC',type:'Tumors',system:'Urinary',
+    aliases:'RCC ccRCC renal cancer kidney cancer hypernephroma left renal vein venous invasion tumor thrombus tumour thrombus',
+    summary:'Trace a clear cell carcinoma of the left kidney through a hilar tributary into the renal vein. Compare the tumor in the vein with the primary mass.',
+    stops:[
+      {t:"Kidney and renal vein",x:59,y:722,w:79000,h:69500,pl:0,
+        s:"Follow the pale tumor from the upper pole down through the hilum, then toward the midline along the blood-filled left renal vein."},
+      {t:"Left upper pole",site:"Renal primary",x:69,y:713,w:44100,pl:0,
+        s:"A pale, lobulated mass replaces part of the upper pole. Small red pools of hemorrhage interrupt its nests of tumor cells."},
+      {t:"Renal pseudocapsule",x:71.35,y:700.67,w:1830,pl:0,
+        s:"Compare the closely packed tubules of the renal cortex above with the pale tumor below. A fibrous pseudocapsule separates the two."},
+      {t:"Nests and capillaries",x:70,y:713,w:1020,pl:0,
+        s:"A branching network of thin-walled capillaries outlines the nests. Red cells make the vessels particularly easy to follow."},
+      {t:"Clear cell morphology",x:70,y:713,w:188,pl:0,
+        s:"Look for distinct cell borders and round nuclei. The cytoplasm appears clear because routine processing removes much of its lipid and glycogen."},
+      {t:"Venous invasion at the hilum",site:"Hilar extension",x:61.2,y:735,w:39000,pl:0,
+        s:"Follow the continuous tongue of tumor down from the mass through a tributary. At the hilum it turns toward the midline within the left renal vein."},
+      {t:"Renal vein tumor thrombus",site:"Renal vein thrombus",x:36,y:746.6,w:21600,pl:0,
+        s:"Blood remains between the tumor and the vessel wall. The rounded tip stops within the renal vein, short of the inferior vena cava."},
+      {t:"Viable tumor in the vein",x:30.8,y:744.29,w:680,pl:0,
+        s:"The tumor inside the vein retains the clear cells and fine capillaries of the primary. A thin pink layer separates the nests from circulating blood."}
+    ]},
+  {id:'athero',name:'Atherosclerosis',short:'Atherosclerosis',type:'Conditions',system:'Cardiovascular',
+    aliases:'atheroma plaque coronary artery disease stenosis aorta carotid lipid cholesterol foam cells calcification',
+    summary:'Compare an early fatty streak with raised plaques in the coronary, carotid and abdominal aortic walls.',
+    stops:[
+      {t:"Circumflex · fatty streak",site:"Circumflex artery",x:67.951,y:441.4,w:6950,pl:0,
+        s:"A low mound of lipid-laden cells expands the intima. Most of the arterial lumen remains open."},
+      {t:"Foam cells",x:68.042,y:441.4,w:183,pl:0,
+        s:"Lipid removed in processing leaves many small pale vacuoles in the cytoplasm of each macrophage."},
+      {t:"Right coronary stenosis",site:"Right coronary artery",x:-34.92,y:446.56,w:5290,pl:0,
+        s:"An eccentric plaque occupies most of the original lumen. Trace the surviving channel of blood and the ring of smooth muscle outside the plaque."},
+      {t:"Fibrous cap",x:-34.703,y:446.56,w:778,pl:0,
+        s:"The cap of pink collagen and spindle cells separates circulating blood from the necrotic core."},
+      {t:"Cholesterol clefts",x:-35.428,y:446.56,w:502,pl:0,
+        s:"Narrow, angular spaces in granular debris mark dissolved cholesterol crystals. Notice how few intact cells remain here."},
+      {t:"Carotid bulb",site:"Carotid bifurcation",x:43.14,y:222.5,w:18100,pl:0,
+        s:"Follow the long axis of the internal carotid artery. A raised plaque narrows its lumen along the outer wall just beyond the bifurcation."},
+      {t:"Abdominal aortic plaque",site:"Infrarenal aorta",x:1.112,y:782.2,w:23500,pl:0,
+        s:"Just above the iliac bifurcation, dark mineral deposits interrupt the pale core of a large plaque."},
+      {t:"Dystrophic calcification",x:0.756,y:782.2,w:1740,pl:0,
+        s:"Confluent basophilic calcium deposits form an irregular plate within the damaged intima."}
+    ]},
   {id:'lupus',name:'Systemic lupus erythematosus',short:'Lupus',type:'Conditions',system:'Multisystem',
     aliases:'SLE lupus autoimmune nephritis Libman–Sacks mitral endocarditis interface dermatitis wire loops',
     summary:'This case combines glomerular injury, patchy inflammation of sun-exposed skin and vegetations on the mitral valve.',
@@ -153,6 +248,9 @@ const pathologies=[
     ]}
 ];
 const casesById=new Map(pathologies.map(c=>[c.id,c]));
+// Keep the anatomy requirement with the case, including when its
+// findings are reached through search or reused in a syndrome.
+for(const c of pathologies)if(c.sex!==undefined&&!c.members)for(const st of c.stops)st.sex=c.sex;
 for(const c of pathologies)if(c.members)c.stops=c.members.flatMap(id=>casesById.get(id).stops);
 let activeDisease=null;
 function setPathology(id){

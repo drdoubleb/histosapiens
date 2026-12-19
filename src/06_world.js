@@ -338,6 +338,7 @@ function buildCoronal(){
           else{cw=kneeCart(K,X,Y,fem);np=fem?sstep(1225,1228,Y):sstep(1274,1270,Y)}}}
       const u=(Y-y0)/(y1-y0),m=sstep(0.1,0.3,u)*sstep(0.9,0.7,u);
       bone(x,y,px,dep+0.07*mx(cw,np),mix(mn(ct,1),ct,m),red,1-0.92*m,dep===-d?sh:null);if(cw>0.5&&gLab==='Cortical bone')gLab='Subchondral bone'};
+    if(s<0)addGct(K);
     femora[s]=add('Femur',fm,0,kb(fm,5,0.3,875,1265,true));NEW(add('Femur',fc,0,kb(fc,5,0.3,875,1265,true)));
     const tib=add('Tibia',tb,0,kb(tb,4.5,0.1,1269,1639,false));NEW(add('Tibia',tp,0,kb(tp,4.5,0.1,1269,1639,false)));
     const fib=BL('Fibula',ST(sgn([[131,1304],[124,1450],[113,1612]],s),[6,5.5,7],4),2,0,1298,1619);   // before the knee, whose lateral ligament ends on its head
@@ -747,7 +748,9 @@ function buildCoronal(){
   smv.join=[portal.sh,splV.sh];portal.join=[smv.sh];splV.join=[smv.sh];
   const origin=[2,699,12,707];sma.join=[{sh:ao.sh,bx:origin}];ao.join.push({sh:sma.sh,bx:origin});
   kR.under=[urR,rra,rrv];kL.under=[urL,lra,lrv];
+  renalCarcinoma(kL,lrv);
   // (hil: where a node's hilum is, mm, and the direction inwards from it: here the lower end of the short axis)
+  idcAxilla();
   both(s=>add('Axillary lymph node',EL(s*152,399,6.5,4.2,s*-0.5,3),0,lymphNode,{hil:[s*(152+4.2*sin(0.5)),399+4.2*cos(0.5),-s*sin(0.5),-cos(0.5)]}));
   both(s=>add('Inguinal lymph node',EL(s*38,918,6,4,0,3),0,lymphNode,{hil:[s*38,922,0,-1]}));   // medial to the femoral vein
 
@@ -954,6 +957,8 @@ function buildCoronal(){
     }
   }
   bank(1);bank(-1);
+  // Only a culling envelope. Diffuse infiltration fades out well inside it.
+  NEW(add('Cerebrum',mkShape(ellP(-27,50,21,21,0),2,0.85),0,gbmMass,{path:'gbm'}));
   S.cortex=add('Cerebrum',mkShape(cerebralOutline,6,0.7),0,cerebrum,{pia:foldedPia(cerebralOutline,cl),motor:true});
   cl.length=0;   // Release the individual grids captured by bank once the merged surface is built.
   S.cav=SP(mirrorHalf([[0,12],[35,14],[55,33],[65,70],[64,104],[56,130],[38,142.5],[25,147.5],[17.5,153],[14,160],[9,164],[0,165]]),9);   // (the floor of the posterior fossa funnels down to the foramen magnum)
@@ -1026,6 +1031,7 @@ function buildCoronal(){
   add('Mesentery',SP(mirrorHalf([[0,545],[60,550],[137,568],[142,620],[143,690],[147,760],[151,820],[140,872],[100,902],[50,914],[0,916]]),2),0,cavFat);
   for(const e of earApps)e.sh.hk=1;
   both(s=>addArmWall(s));   // the wall of each arm where it leans (06c_elbow.js): last, so that it draws what nothing else has
+  atheromaSites();
   return finishPlane({name:'Coronal',body:S.body,ORG,wall:bodyWall,apps:[{sh:S.scrot,sex:1,wall:scrotalWall}].concat(earApps),sub:[handOutline(HND[1]),handOutline(HND[-1])]});
 }
 

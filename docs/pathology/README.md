@@ -58,6 +58,52 @@ At **Stalk to head**, follow each surface of the stalk as it curves into the hea
 
 Both polyps show low-grade dysplasia confined to the mucosa. The carcinoma case uses the same dysplastic epithelium at the shoulders of its ulcer. The cases are independent examples. Most adenomas never progress to carcinoma.
 
+## Glioblastoma
+
+At low power in the right cerebral hemisphere, follow the dark, cellular tumor into paler white matter. Individual tumor cells extend beyond the apparent border. Compare that edge with the crowded cells around the irregular pink zones of necrosis.
+
+The dark bands of elongated nuclei around necrosis are pseudopalisades. In another field, several small, blood-filled channels share a thick tuft of proliferating cells. This glomeruloid pattern illustrates microvascular proliferation.
+
+![Matched normal brain and glioblastoma, from the hemispheric lesion to the vascular tufts](gbm.webp)
+
+The slide illustrates the morphology of glioblastoma in an adult. H&E alone cannot establish IDH status or the integrated diagnosis. The model preserves the contours of the brain and ventricles and omits edema and mass effect.
+
+## Giant cell tumor of bone
+
+In the coronal section, find the medial condyle of the right femur. The eccentric lesion extends from the epiphysis into the metaphysis and approaches the articular surface. A thin shell of bone separates tumor from cartilage. Compare the last trabeculae along the margin with the network in normal marrow.
+
+![The distal femur, tumor edge, osteoclast-like giant cells and mononuclear cells compared with normal bone](gct.webp)
+
+At higher power, compare the oval nuclei in each large pink cell with the nuclei of the mononuclear cells around it. The mononuclear stromal cells are the neoplastic population. They recruit osteoclast-like giant cells, which are scattered throughout the solid tumor. Focal hemorrhage and golden-brown hemosiderin are easiest to see away from the bone interface.
+
+## Invasive ductal carcinoma of the breast
+
+The sagittal slide shows a breast in projection. In this case it represents the right breast. Select **Normal** to see where the mass has replaced ducts and fat. In **Pathology**, follow the spicules of collagen into the adipose tissue. Irregular tubules, cords and solid nests infiltrate a desmoplastic stroma. This is invasive breast carcinoma of no special type, often called invasive ductal carcinoma.
+
+![Invasive carcinoma in the breast, adjacent in situ disease and a matching deposit in an axillary node](idc.webp)
+
+In adjacent ductal carcinoma in situ, the outer myoepithelial layer remains visible. Compare cribriform spaces with the central necrosis in a distended duct. The coronal view then shows a deposit in the right axillary lymph node. Look for the same invasive patterns beside the residual lymphocytes. The two sections show the primary and deposit separately.
+
+This case opens on the female anatomy. Switching to the male anatomy shows normal tissue and keeps the findings available. Select **Pathology** to return to the illustrated anatomy.
+
+## Clear cell renal cell carcinoma
+
+In the left upper pole, a pale mass with foci of hemorrhage displaces the usual pattern of cortex and medulla. Look inside the fibrous pseudocapsule for nests of polygonal cells. The thin branching vessels between the nests contain red cells. At higher power, the pale cytoplasm and distinct cell borders are easier to see.
+
+![Clear cell carcinoma and a continuous tumor thrombus extending into the left renal vein](rcc.webp)
+
+Trace the tumor from the kidney into an upper-pole venous tributary and along the left renal vein. Blood remains visible around the free end. Zoom in there to identify the same clear cells and capillaries. This is a continuous intravascular extension of the primary. It ends short of the inferior vena cava. The tributary is drawn for this section of the case only.
+
+## Atherosclerosis
+
+Compare four sites on the coronal slide. The circumflex coronary artery has a shallow fatty streak with vacuolated foam cells just below the endothelium. An eccentric plaque in the right coronary artery leaves a narrow, off-center channel. Follow the collagen of the fibrous cap between the blood and the necrotic core. The sharp empty clefts in the core mark the sites of cholesterol crystals lost during processing.
+
+![Matched arterial sections of the circumflex and right coronary arteries, the carotid bulb and the abdominal aorta](athero.webp)
+
+The carotid bulb and infrarenal abdominal aorta show plaques along the length of the vessel. Look for irregular deposits of dark purple calcium in the aortic plaque. The fibrous caps are intact. This example illustrates plaque development without rupture or superimposed thrombosis.
+
+![Foam cells, fibrous cap, cholesterol clefts and dystrophic calcification at higher power](athero-detail.webp)
+
 ## Acute myeloid leukemia with RUNX1::RUNX1T1
 
 The selected example of t(8;21) AML has hypercellular marrow, particularly in the axial skeleton. Blasts have fine chromatin, nucleoli and a rim of granular cytoplasm. Some granulocytes still mature. Erythroid precursors and megakaryocytes are sparse. Compare vertebral and rib marrow, then look in the descending aorta and left ventricle. A fine red needle in the central blast in the last field is an Auer rod.
