@@ -37,6 +37,16 @@ field('Acinar neck',0,10.25,904.486);
 field('Coronal branch',0,7.45,905.574);
 field('Sagittal fork',1,-38.59,896.743);
 
+// At the edges of the sparse branch grid, distant extensions of a
+// curved duct once replaced normal tissue with rectangular lumen.
+for(const [pl,x,y,part] of [[0,10.44,907.675,'Fibromuscular stroma'],[0,10.6,907.67,'Corpus amylaceum'],
+    [1,-36.64,897.497,'Fibromuscular stroma'],[0,10,908.06,'Lumen'],[1,-38.61,896.623,'Lumen']]){
+  E.setPlane(pl);
+  for(const p of [1,4,16]){
+    const a=E.identify(x*1000,y*1000,p);
+    assert.equal(a.organ,part==='Lumen'?'Prostatic duct':'Prostate');
+    assert.equal(a.part,part,'duct boundary at '+x+', '+y+' ('+p+' µm/px)')}}
+
 // Pan away, visit other glands, then put the same fold on different tile boundaries.
 for(const [pl,x,y] of [[1,-41.948,886.46],[0,10.25,904.486],[1,-38.59,896.743]]){
   E.setPlane(pl);

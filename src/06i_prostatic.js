@@ -100,7 +100,10 @@ function prostaticDuct(x,y,px,o){
   if(!nearby)return false;
   for(const b of nearby){
     const f=ductDistance(b,X,Y);
-    if(f>0.27)continue;
+    // Outside the indexed band a distant edge can be the only one
+    // in a square and give a spurious negative distance. The deepest
+    // point of any of these lumina is less than 0.25 mm from its wall.
+    if(abs(f)>0.27)continue;
     let g=f*1000;
     const s=brS*1000,name=brName,mouth=abs(X-b.x)<0.66&&abs(Y-b.y)<0.66;
     let uro=0,u=1e4;

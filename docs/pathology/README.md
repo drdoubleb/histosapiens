@@ -56,6 +56,18 @@ The two liver close-ups are consecutive findings at the same magnification. In *
 
 In the brain, groups of fused glands lie beside irregular glands with dirty necrosis. Compare the epithelial bridges with those in the center of the primary. This case illustrates variation between deposits. Lesion size alone does not indicate differentiation. The model preserves neighboring organ positions and omits cerebral edema.
 
+## Pancreatic ductal adenocarcinoma
+
+Start with the [pancreatic head](https://www.drdoubleb.com/histosapiens/#case=pdac&finding=pancreatic-head) in the curve of the duodenum. In **Normal**, follow the common bile duct down through the pancreas. Switch to **Pathology**. The duct is wider above the mass and tapers to a point at the [obstruction](https://www.drdoubleb.com/histosapiens/#case=pdac&finding=biliary-obstruction). At the same level in the normal slide, the lumen is open. Obstruction at this site can cause jaundice.
+
+![Normal and involved pancreas, upstream dilatation, obstructed bile duct and patent pancreatic duct](pdac.webp)
+
+Trace the [narrower pancreatic duct](https://www.drdoubleb.com/histosapiens/#case=pdac&finding=pancreatic-duct) from the right to where it meets the short distal segment of the bile duct. A pancreatic head carcinoma can obstruct both ducts. In this example the mass lies above the main pancreatic duct and spares its opening.
+
+![Invasive margin, malignant glands, nuclear atypia and tumor around a pancreatic nerve](pdac-detail.webp)
+
+At the [infiltrating margin](https://www.drdoubleb.com/histosapiens/#case=pdac&finding=infiltrating-margin), islands of normal acini remain between tongues of dense collagen. Compare the size, angles and spacing of the malignant glands. In the [nerve](https://www.drdoubleb.com/histosapiens/#case=pdac&finding=inside-perineurium), follow the thin perineurium around both the myelinated axons and the invasive epithelium.
+
 ## Tubular adenoma
 
 Choose **Tubular adenoma** under **Digestive** to compare two conventional adenomas of the descending colon. Follow the vessels up the stalk of the first polyp into its lobulated head. At high power, the elongated nuclei sit at different heights but retain basal polarity. A few pale goblet cells remain. In the last field, compare the crowded glands of the broad-based polyp with the parallel crypts of the adjacent mucosa.
@@ -136,6 +148,26 @@ In adjacent ductal carcinoma in situ, the outer myoepithelial layer remains visi
 
 This case opens on the female anatomy. Switching to the male anatomy shows normal tissue and keeps the findings available. Select **Pathology** to return to the illustrated anatomy.
 
+## Prostate adenocarcinoma
+
+The [first field](https://www.drdoubleb.com/histosapiens/#case=pca&finding=peripheral-prostate) opens in the male coronal section. Compare the darker focus in the left peripheral zone with the more widely spaced benign glands nearby. At the edge, small glands with a single row of cells infiltrate between the larger folded acini.
+
+![Peripheral zone, infiltrating malignant acini, separate small glands and cribriform growth](prostate.webp)
+
+Pink fibromuscular stroma separates the individual well-formed glands of Gleason pattern 3. In the [cribriform areas](https://www.drdoubleb.com/histosapiens/#case=pca&finding=epithelial-bridges) of pattern 4, bridges of malignant cells separate multiple holes within one nest. These fields illustrate the two patterns. An overall Gleason score would require assessing their relative amounts across the tumor.
+
+![Luminal mucin, prominent nucleoli, epithelial bridges and malignant glands within a nerve sheath](prostate-detail.webp)
+
+Look for blue mucin in a gland lumen and a prominent nucleolus inside a pale nucleus. In [perineural invasion](https://www.drdoubleb.com/histosapiens/#case=pca&finding=perineural-invasion), several acini share the sheath of a nerve fascicle. The [before-and-after comparison of the normal prostate](prostate-ducts.webp) shows the correction of rectangular gaps that previously appeared beside some ducts in both sections.
+
+### Osteoblastic metastases
+
+![Osteoblastic deposits in the left iliac wing and rib with new woven bone, osteoblastic rimming and metastatic prostatic glands](prostate-bone.webp)
+
+Switch to **Normal** at the [iliac deposit](https://www.drdoubleb.com/histosapiens/#case=pca&finding=iliac-metastasis) to see the original trabeculae. Switch back and trace their lamellar cores through the new woven bone. Plump [osteoblasts](https://www.drdoubleb.com/histosapiens/#case=pca&finding=osteoblastic-rimming) line the pale seams of osteoid. Here the host makes bone in response to metastatic carcinoma. Compare the malignant cells laying down osteoid in [osteosarcoma](#osteosarcoma).
+
+The iliac deposit contains cribriform nests. In the more densely sclerotic [rib deposit](https://www.drdoubleb.com/histosapiens/#case=pca&finding=rib-acini), look for small, separate acini in the remaining marrow spaces. Both patterns can be traced back to the prostate.
+
 ## Clear cell renal cell carcinoma
 
 In the left upper pole, a pale mass with foci of hemorrhage displaces the usual pattern of cortex and medulla. Look inside the fibrous pseudocapsule for nests of polygonal cells. The thin branching vessels between the nests contain red cells. At higher power, the pale cytoplasm and distinct cell borders are easier to see.
@@ -173,6 +205,18 @@ At the [right axillary node](https://www.drdoubleb.com/histosapiens/#case=mel&fi
 The right lower lobe contains a rounded nodule with less pigment in its center. Follow the open air spaces to its outer rim. In the [cerebral deposit](https://www.drdoubleb.com/histosapiens/#case=mel&finding=brain-metastasis), switch to **Normal** to see the gray–white junction. Zoom in to distinguish pools of red cells from brown melanin within the tumor cells.
 
 ![Pulmonary nodule, adjacent alveoli, a cerebral metastasis and hemorrhage beside viable melanoma](melanoma-spread.webp)
+
+## Classic Hodgkin lymphoma
+
+Follow the enlarged nodes from the [left lower neck](https://www.drdoubleb.com/histosapiens/#case=chl&finding=lower-jugular-node) past the clavicle and into the mediastinum. The last node lies alongside the aortic arch. In **Normal**, identify the follicles in the cortex and the paler sinuses deeper in the node. In **Pathology**, broad [bands of collagen](https://www.drdoubleb.com/histosapiens/#case=chl&finding=collagen-bands) extend from the thickened capsule and divide the node into irregular cellular nodules. This is the nodular sclerosis subtype.
+
+![Lower jugular, supraclavicular and mediastinal nodes with broad collagen bands dividing the lymphoid tissue](hodgkin.webp)
+
+In the [mixed infiltrate](https://www.drdoubleb.com/histosapiens/#case=chl&finding=mixed-infiltrate), small lymphocytes, eosinophils, plasma cells and histiocytes greatly outnumber the tumor cells. Compare the nodules with the repeated neoplastic follicles of [follicular lymphoma](#follicular-lymphoma).
+
+![Mixed background, binucleate Reed–Sternberg cell, mononuclear Hodgkin cell and lacunar cell](hodgkin-cells.webp)
+
+Find the two large nuclei of the [Reed–Sternberg cell](https://www.drdoubleb.com/histosapiens/#case=chl&finding=reed-sternberg-cell), each with a pink nucleolus surrounded by a pale halo. The mononuclear Hodgkin cell has the same striking nucleolus. The clear space around the [lacunar cell](https://www.drdoubleb.com/histosapiens/#case=chl&finding=lacunar-cell) reflects retraction of its cytoplasm during fixation. The model shows H&E morphology alone. In practice the diagnosis requires correlation with an immunophenotype.
 
 ## Follicular lymphoma
 

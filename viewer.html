@@ -406,6 +406,9 @@ const pinned=k=>k.endsWith('/')&&k.charCodeAt(1)===47&&k.charCodeAt(0)<51;   // 
 // Share a tile only when its entire footprint is in a common region. Allow for the different
 // hair zones as well as the breast, bowel and pelvis. This applies to every fallback level too.
 function sharedTile(L,tx,ty,pl){
+  // The tile key also tells workers which anatomy to draw. A male-only
+  // lesion can affect an otherwise shared region, such as a rib.
+  if(pathology&&caseLinks.get(pathology)?.sex!==undefined)return false;
   if(pl===2)return true;
   const w=TILE*P0/Math.pow(2,L),top=ty*w,bottom=top+w;
   return bottom<=90000||pl===0&&(top>=1280000||
@@ -734,6 +737,7 @@ function setMode(nsex,npl){
   const st=tour[cur];
   if(st&&((st.pl|0)!==plane||st.sex!==undefined&&st.sex!==sex)){
     st.el.setAttribute('aria-current','false');$('count').textContent='–'}
+  else if(!planeChanged&&caseView&&st?.sex!==undefined&&guidedFrame?.st===st&&framed(st,view))markStop();
   // A manual anatomy change may leave the section on which this case
   // is illustrated. Keep its findings available and show normal tissue.
   if(pathology&&caseView?.sex!==undefined&&caseView.sex!==sex)setSlideCase('');

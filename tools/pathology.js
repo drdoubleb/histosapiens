@@ -21,11 +21,29 @@ for(const c of cases){
   // in individual cases and in the composed syndrome itineraries.
   const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
-  if(['aml','mel','osteo','fl'].includes(c.id))assert.deepEqual(sections,[0],c.id)
+  if(['aml','mel','osteo','fl','pca','pdac','chl'].includes(c.id))assert.deepEqual(sections,[0],c.id)
 }
 // Previously shared links should still reach the same tissue, even if
 // a finding has a new caption, position or place in its itinerary.
 for(const [id,finding,part] of [
+  ['pca','infiltrating-acini','small acinus'],
+  ['pca','blue-mucin','blue mucin'],
+  ['pca','nucleoli','prominent nucleolus'],
+  ['pca','epithelial-bridges','cribriform growth'],
+  ['pca','perineural-invasion','perineural invasion'],
+  ['pca','woven-bone','reactive woven bone'],
+  ['pca','osteoblastic-rimming','osteoblastic rimming'],
+  ['pca','cribriform-metastasis','cribriform growth'],
+  ['pca','rib-acini','acinar lumen'],
+  ['pdac','biliary-obstruction','desmoplasia'],
+  ['pdac','desmoplasia','desmoplasia'],
+  ['pdac','angulated-glands','malignant gland'],
+  ['pdac','nuclear-atypia','prominent nucleolus'],
+  ['pdac','inside-perineurium','perineural invasion'],
+  ['chl','collagen-bands','collagen band'],
+  ['chl','reed-sternberg-cell','Reed–Sternberg cell'],
+  ['chl','mononuclear-hodgkin-cell','mononuclear Hodgkin cell'],
+  ['chl','lacunar-cell','lacunar cell'],
   ['aml','vertebral-marrow','Myeloblast'],
   ['aml','circulating-blasts','Circulating myeloblast'],
   ['lupus','nose-basal-injury','Apoptotic keratinocyte'],
@@ -50,6 +68,7 @@ for(const s of tour){
 // A colour change by itself is not enough. At high power, each guided
 // field must land in the intended lesion, including sites in a syndrome.
 const markers={
+  pca:/prostatic adenocarcinoma/i,pdac:/Pancreatic ductal adenocarcinoma/,chl:/Hodgkin lymphoma/,
   mel:/melanoma/i,osteo:/Osteosarcoma/,
   ptc:/papillary (?:thyroid carcinoma|microcarcinoma)/i,
   colon:/adenocarcinoma/i,
@@ -66,6 +85,13 @@ const markers={
   trichilemmoma:/Trichilemmoma/,papilloma:/Oral papilloma/,polyp:/Hamartomatous polyp/,
   nodules:/Thyroid nodule/,lhermitte:/Dysplastic (?:folium|ganglion)/
 };
+// These fields frame structures adjacent to tumor. Their centers retain
+// the names of the duct lumen or nerve fibers, including in the case.
+const pdacAnatomy=new Map([
+  ['dilated-bile-duct','Common bile duct / Lumen'],
+  ['pancreatic-duct','Common bile duct · in the pancreas / Lumen'],
+  ['perineural-invasion','Pancreas / Endoneurium']
+]);
 // Check the specific architecture at the center of selected fields. An
 // undifferentiated patch labelled only by case would also pass markers.
 const findings=new Map([
@@ -128,7 +154,13 @@ for(const c of cases){
     for(const sex of st.sex===undefined?[0,1]:[st.sex]){
       E.setSex(sex);E.setPlane(st.pl);fields++;
       const x=st.x*1000,y=st.y*1000,tag=c.id+' / '+st.t+' / '+sex;
-      const marker=markers[member||c.id];
+      const target=c.id==='pdac'&&pdacAnatomy.get(st.id);
+      if(target){
+        E.setPathology(c.id);
+        const q=E.identify(x,y,0.25);
+        assert.equal(q.organ+' / '+q.part,target,tag)
+      }
+      const marker=!target&&markers[member||c.id];
       if(marker)for(const id of [c.id,'']){
         E.setPathology(id);
         const q=E.identify(x,y,0.25);
@@ -172,7 +204,7 @@ for(const c of cases){
 // Switch directly between independent cases in a single engine. Compare
 // with normal at the same points, including the breast and axillary node
 // after the other anatomy has been drawn.
-const independent=['osteo','fl','gbm','med','lung','ftc','gct','idc','rcc','athero'];
+const independent=['pca','pdac','chl','osteo','fl','gbm','med','lung','ftc','gct','idc','rcc','athero'];
 for(const id of independent)for(const st of cases.find(c=>c.id===id).stops){
   E.setPlane(st.pl);E.setSex(st.sex||0);
   const point=[st.x*1000,st.y*1000,0.5];
@@ -183,6 +215,59 @@ for(const id of independent)for(const st of cases.find(c=>c.id===id).stops){
     assert.deepEqual(E.identify(...point),normal,other+' leaked into '+st.t)
   }
   E.setPathology(id);assert.deepEqual(E.identify(...point),lesion,st.t+' on reactivation')
+}
+// Metastases add bone around existing trabeculae. Both preserve the
+// host cores, but the rib shows more sclerosis and smaller glands.
+E.setPlane(0);E.setSex(1);
+let iliacBone;
+for(const [cx,cy,w,pattern] of [[115800,867800,3200,'cribriform growth'],[145500,514000,2800,'small acinus']]){
+  const region=id=>{
+    E.setPathology(id);
+    const parts=[];
+    for(let i=-22;i<=22;i++)for(let j=-22;j<=22;j++)
+      parts.push(E.identify(cx+i*w/44,cy+j*w/44,1).part);
+    return parts
+  };
+  const normal=region(''),lesion=region('pca');
+  const count=part=>lesion.filter(p=>p==='Metastatic prostatic adenocarcinoma · '+part).length;
+  assert(normal.filter(p=>p==='Trabecular bone').length>300);
+  normal.forEach((p,i)=>{if(p==='Trabecular bone')assert.equal(lesion[i],p)});
+  assert(count(pattern)>20&&count('osteoblastic rimming')>20&&count('osteoid seam')>30,pattern);
+  const woven=count('reactive woven bone');
+  assert(woven>300,'reactive bone');
+  if(pattern==='cribriform growth')iliacBone=woven;
+  else assert(woven>iliacBone,'more sclerosis in the rib')
+}
+assert.equal(E.identify(142000,514000,1).part,'Cortical bone');
+for(const sex of [0,1]){
+  E.setSex(sex);
+  // Measure the open common bile duct above, through and below the mass.
+  const lumen=(id,y)=>{
+    E.setPathology(id);
+    let width=0;
+    for(let x=-38000;x< -26000;x+=100){
+      const q=E.identify(x,y,1);
+      if(q.organ.startsWith('Common bile duct')&&(q.part==='Lumen'||q.part==='Bile'))width+=100
+    }
+    return width
+  };
+  const upstream=lumen('',691000);
+  assert(upstream>3000&&lumen('pdac',691000)>2*upstream,'proximal dilatation');
+  assert(lumen('',699000)>3000&&lumen('pdac',699000)===0,'bile duct obstruction');
+  assert(lumen('',703000)>3000&&lumen('pdac',703000)===lumen('',703000),'patent distal duct');
+  E.setPathology('pdac');
+  const duct=E.identify(-29000,708100,1);
+  assert.equal(duct.organ,'Pancreatic duct');assert.equal(duct.part,'Lumen');
+  assert(E.identify(-21452,696524,1).part.endsWith('malignant gland'));
+  // Rare Hodgkin cells sit in a mixed inflammatory infiltrate.
+  E.setPathology('chl');
+  const parts=new Map();
+  for(let x=64630;x<64970;x+=6)for(let y=286690;y<287030;y+=6){
+    const part=E.identify(x,y,0.25).part;
+    parts.set(part,1+(parts.get(part)||0))
+  }
+  for(const cell of ['Eosinophil','Histiocyte','Plasma cell','Hodgkin lymphoma · Reed–Sternberg cell'])
+    assert(parts.get(cell)>10&&parts.get('Small lymphocyte')>3*parts.get(cell),cell)
 }
 // Neoplastic follicles extend deep into the node. Compare the same
 // field in the normal medulla. In the marrow, lymphoma grows along

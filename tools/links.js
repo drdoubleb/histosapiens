@@ -54,6 +54,18 @@ const {browser,ROOT}=require('./lib.js'),assert=require('node:assert/strict');
     await at(desktop,'med',[42050,126070]);
     assert.deepEqual(await desktop.evaluate(()=>histo.mode()),[0,1]);
     assert.equal(await selected(desktop),'Homer Wright rosette');
+    // The case determines the anatomy even for a named Normal link
+    // that omits the optional sex field.
+    await hash('case=pca&finding=peripheral-prostate&normal=1');
+    await at(desktop,'',[10250,909250]);
+    assert.deepEqual(await desktop.evaluate(()=>histo.mode()),[1,0]);
+    await desktop.click('#showCase');
+    await at(desktop,'pca',[10250,909250]);
+    await updated({case:'pca',finding:'peripheral-prostate',sex:'male'});
+    // A free view on the other anatomy still round-trips as shared.
+    await hash('case=pca&normal=1&plane=coronal&x=7&y=900&zoom=2');
+    await at(desktop,'',[7000,900000,5]);
+    assert.deepEqual(await desktop.evaluate(()=>histo.mode()),[0,0]);
     await hash('case=cowden&finding=tongue-papules');
     await at(desktop,'cowden',[-60000,160000]);
     await hash('tour=extended&stop=one-more-thing');
