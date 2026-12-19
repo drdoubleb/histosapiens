@@ -99,6 +99,29 @@ const [,details]=require('../src/viewer/landmarks.json');
     await pg.goto(url);await settled();
     assert.equal(await toggle.getAttribute('aria-pressed'),'true');
     assert.ok((await geometry()).length>1);
+    // Pausing dismisses the same title as the auto-play timer. Catch even
+    // a single blank frame before a fast worker could replace the labels.
+    await press('p');await pg.locator('#title.on').waitFor();await settled();
+    await labels.first().waitFor({state:'attached'});
+    const count=await pg.evaluate(()=>{
+      window.tourLabels=[...document.querySelectorAll('#annotations g')];
+      return batches.length
+    });
+    assert.ok(await pg.evaluate(()=>{
+      const title=document.getElementById('title').getBoundingClientRect();
+      const visible=tourLabels.filter(g=>getComputedStyle(g).visibility==='visible');
+      return visible.length>0&&visible.length<tourLabels.length&&visible.every(g=>{
+        const r=g.getBoundingClientRect();
+        return r.bottom<title.top||r.top>title.bottom||r.right<title.left||r.left>title.right
+      })
+    }),'the title masks only overlapping labels');
+    await press('p');await frames();
+    assert.ok(await pg.evaluate(()=>tourLabels.length&&tourLabels.every(g=>
+      g.isConnected&&g.getClientRects().length&&getComputedStyle(g).visibility==='visible')),
+      'the title must leave the current field and its labels in place');
+    await pg.waitForTimeout(250);
+    assert.equal(await pg.evaluate(()=>batches.length),count,'dismissing a title must not resample tissue');
+    await geometry();
     await toggle.click();
     assert.equal(await toggle.getAttribute('aria-pressed'),'false');
     assert.equal(await labels.count(),0);
