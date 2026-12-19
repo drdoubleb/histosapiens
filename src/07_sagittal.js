@@ -266,6 +266,7 @@ function buildSagittal(){
   NEW(add('Cerebral aqueduct',aqueduct,0.012,(x,y,px,d,o)=>{
     if(y>101000&&sdf(fourth,x/1000,y/1000)<d)return false;
     ventricle(x,y,px,d,o)},{lum:'Cerebral aqueduct'}));
+  const med=addMedulloblastoma();
   const tela4=ST([[35.85,120],[35.25,123.4],[31.62,130.15],[26.6,138.7]],0.42,1.5);
   NEW(add('Choroid plexus',ST([[31.9,127.2],[29.3,132.5],[27.4,136.4]],1.2,1.5),0,choroid,{at:tela4}));
   NEW(add('Superior medullary velum',ST([[26.75,102.3],[30.7,108.9],[34.3,115.5],[35.85,120]],0.49,1.5),0,(x,y,px)=>{
@@ -286,7 +287,7 @@ function buildSagittal(){
   // The vermis, cut in the midline: it lies on the two medullary vela in front, with the fastigium of the fourth ventricle between them, under the
   // tentorium above, and clear of the occipital bone behind and below, where the cisterna magna lies. Its folia fan out from the white core behind the fastigium.
   const vermis=crSpline([[32.6,108.6],[35,113.5],[37.2,118.4],[37.8,120.7],[36.3,123.8],[33.8,129.8],[32,135.5],[31.8,142],[34.5,148.5],[41,152],[50,152],[58.5,148.5],[65.5,141.5],[71.5,133.5],[74.2,124.8],[72,119.6],[62,115.7],[52,114.3],[43,113.4],[37.5,112],[34.2,108.4]],true,0.4);
-  add('Cerebellum',mkShape(vermis,1,0.15),0,cerebellum,cerebellarFolds(vermis,[
+  med.vermis=add('Cerebellum',mkShape(vermis,1,0.15),0,cerebellum,cerebellarFolds(vermis,[
     [[38,111],[39.7,114.7],[40.4,118.5]],
     [[47,112],[46.5,115.9],[44.1,119.6],[43.9,122.6]],
     [[55,112],[54.8,117.1],[52.2,119.1],[50.5,122.1]],

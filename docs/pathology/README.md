@@ -18,6 +18,18 @@ Start in the right thyroid lobe. The small primary has a fibrous rim. Zoom in to
 
 ![Original and revised papillae and matched central and lateral neck nodes](thyroid-before.webp)
 
+## Follicular thyroid carcinoma
+
+Start in the left thyroid lobe. A capsule of dense pink collagen surrounds a nodule of crowded small follicles. At high power, the lining cells can resemble those of a follicular adenoma. Follow the intact capsule down to **Capsular invasion**. A tongue of tumor crosses its full thickness and expands among the larger follicles outside.
+
+![Thyroid primary, microfollicles, fibrous capsule, full-thickness invasion and tumor within a vein](ftc.webp)
+
+On the opposite side of the nodule, a plug of tumor is attached to the wall of a capsular vein. Look for follicles within the plug, fibrin along its surface and blood in the remaining lumen.
+
+![Paired normal and involved right ilium and left femoral neck with follicular architecture in the deposits](ftc-bone.webp)
+
+The right iliac wing and left femoral neck contain two separate deposits. Compare **Normal** and **Pathology** to see which trabeculae and marrow spaces the tumor replaces. Look for the pink colloid that links these deposits to the thyroid. The bone lesions illustrate spread through the bloodstream. Compare the cervical nodal spread in the papillary carcinoma case.
+
 ## Colon adenocarcinoma
 
 In the sagittal section, an ulcerated transverse colon mass extends through the muscularis propria into mesocolic fat. Compare the two middle colic nodes with the normal slide. Each contains a partial deposit. The coronal section shows two hepatic metastases, the larger with central necrosis, and a focus at the cerebral grey–white junction. Portal drainage helps explain the common pattern of liver involvement. The brain deposit illustrates a less common presentation of advanced disease.
@@ -60,13 +72,39 @@ Both polyps show low-grade dysplasia confined to the mucosa. The carcinoma case 
 
 ## Glioblastoma
 
-At low power in the right cerebral hemisphere, follow the dark, cellular tumor into paler white matter. Individual tumor cells extend beyond the apparent border. Compare that edge with the crowded cells around the irregular pink zones of necrosis.
+In **Butterfly glioma**, follow the larger mass in the right cerebral hemisphere, on the left of the image, across the corpus callosum. The intervening tumor follows the white matter above the lateral ventricles to a smaller focus in the left hemisphere. This pattern of spread gives the tumor its butterfly shape. Other diseases can cross the corpus callosum too.
+
+![Both cerebral hemispheres and the infiltrated corpus callosum compared with normal white matter](gbm-callosum.webp)
+
+Return to the right hemisphere. At the infiltrating edge, individual tumor cells mingle with surviving neurons. Compare that edge with the crowded cells around the irregular pink zones of necrosis.
 
 The dark bands of elongated nuclei around necrosis are pseudopalisades. In another field, several small, blood-filled channels share a thick tuft of proliferating cells. This glomeruloid pattern illustrates microvascular proliferation.
 
 ![Matched normal brain and glioblastoma, from the hemispheric lesion to the vascular tufts](gbm.webp)
 
 The slide illustrates the morphology of glioblastoma in an adult. H&E alone cannot establish IDH status or the integrated diagnosis. The model preserves the contours of the brain and ventricles and omits edema and mass effect.
+
+### Following the nuclei through zoom levels
+
+Each column shows a closer view of the same region. The top row shows the previous rendering. In the lower row, small groups of nuclei become visible at intermediate power before their individual outlines and chromatin resolve.
+
+![Previous and revised glioblastoma detail at successive viewer resolutions](gbm-zoom.webp)
+
+## Medulloblastoma
+
+The sagittal section shows a dense tumor centered in the cerebellar vermis. Its anterior edge projects into the fourth ventricle. A narrow channel remains between the mass and the brainstem. Compare the opposite edge with the folded cortex of the remaining cerebellum. The model shows narrowing of the ventricle and omits secondary hydrocephalus.
+
+![Midline cerebellar mass, fourth ventricle, cerebellar margin, rosette and mitotic activity](med.webp)
+
+At higher power, look for tightly packed cells with very little visible cytoplasm, mitotic figures and small apoptotic bodies. In **Homer Wright rosette**, a ring of nuclei surrounds a solid core of pink fibrillary neuropil. Compare that core with the open lumen of the nearby capillary. This example shows classic histology. Molecular classification requires additional testing.
+
+## Lung adenocarcinoma
+
+The peripheral nodule in the right upper lobe has a dense center and a less distinct edge. At the edge, tumor cells line existing alveolar septa. The air spaces remain open. This growth pattern is called lepidic. Switch to **Normal** to follow the same septa without the neoplastic lining.
+
+![Lung adenocarcinoma from lepidic growth along existing alveoli to invasive glands and papillae](lung.webp)
+
+Toward the center, the normal alveolar framework gives way to irregular invasive glands in collagenous stroma. Compare the lumina of these acinar glands with the branching papillae. Each true papilla has a stromal core containing small blood vessels.
 
 ## Giant cell tumor of bone
 

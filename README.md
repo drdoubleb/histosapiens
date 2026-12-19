@@ -2,7 +2,7 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files. The browser computes every pixel as you look at it. At 40× the coronal slide would be about 25 terapixels. The page is about 1128 KB, or 430 KB compressed in transit.
+`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files. The browser computes every pixel as you look at it. At 40× the coronal slide would be about 25 terapixels. The page is about 1160 KB, or 442 KB compressed in transit.
 
 This is a stylised teaching model. [Explore the pathology cases and compare matched fields](docs/pathology/README.md). [Compare the breast, endocrine glands, immune cells, peripheral nerves and vessels](docs/histology-review/README.md) in nine before-and-after plates. [Compare the vocal fold, gastric vessels, glands, renal blood and marrow](docs/slide-refinements/README.md) at matched magnifications. [Eight microscope comparisons](docs/refinements.md) show the ciliary body, eyelashes, retinal vessels, marrow, kidney, sweat duct and two bowel junctions. See the [illustrated guide to normal histology](docs/normal-histology.md) for ten before-and-after plates, exact field positions and the limits of the model. The [earlier review](docs/pre-pathology-review.md) also covers whole-body anatomy, zoom behaviour and navigation.
 
@@ -37,10 +37,13 @@ Select **Normal** to compare the same coordinates and magnification, then **Path
 | Case | What to compare |
 | --- | --- |
 | Papillary thyroid carcinoma | Fibrovascular cores and nuclear features in the right lobe, then metastases in ipsilateral level VI and IV nodes. |
+| Follicular thyroid carcinoma | [Capsular and venous invasion](docs/pathology/ftc.webp) in a left thyroid nodule. Compare the microfollicles with those in [two bone metastases](docs/pathology/ftc-bone.webp). |
 | Colon adenocarcinoma | [Residual adenoma, invasive glands, cribriform growth and tumor buds](docs/pathology/colon-progression.webp) in the transverse colon. Compare [the two nodes, two liver deposits and brain metastasis](docs/pathology/colon-deposits.webp) for differences in gland formation. |
 | Tubular adenoma | [Two descending colon polyps](docs/pathology/adenoma.webp) with low-grade dysplasia. Trace the crypts [from the stalk to the head](docs/pathology/adenoma-stalk.webp) of one, then compare the broad base of the other. |
 | Acute myeloid leukemia with t(8;21) | Hypercellular vertebral and rib marrow, circulating blasts and an Auer rod. |
-| Glioblastoma | [Geographic necrosis, pseudopalisading and microvascular proliferation](docs/pathology/gbm.webp) in an infiltrating right cerebral tumor. |
+| Glioblastoma | Follow the tumor [across the corpus callosum](docs/pathology/gbm-callosum.webp) into the opposite hemisphere. Look for [pseudopalisading around necrosis and microvascular proliferation](docs/pathology/gbm.webp). |
+| Medulloblastoma | [A mass in the cerebellar vermis](docs/pathology/med.webp) projecting into the fourth ventricle. Compare a Homer Wright rosette with a nearby capillary. |
+| Lung adenocarcinoma | [A peripheral right upper lobe primary](docs/pathology/lung.webp) with lepidic growth at the edge, invasive acinar glands and papillae. |
 | Giant cell tumor of bone | [An eccentric distal femoral lesion](docs/pathology/gct.webp) extending toward the articular surface. Compare the nuclei in giant cells with those of the mononuclear stromal cells. |
 | Invasive ductal carcinoma | [A right breast primary, adjacent ductal carcinoma in situ and a matching axillary metastasis](docs/pathology/idc.webp). The case opens on the female anatomy. |
 | Clear cell renal cell carcinoma | [A left upper pole mass and tumor thrombus](docs/pathology/rcc.webp). Follow the same capillary-rich nests from the renal parenchyma into the renal vein. |
@@ -50,7 +53,7 @@ Select **Normal** to compare the same coordinates and magnification, then **Path
 
 [See the comparison plates and limitations of each teaching case.](docs/pathology/README.md)
 
-**Search** includes the extended tour, 674 additional destinations, and the pathology cases and findings. Try `GBM`, `GCTB`, `IDC`, `ccRCC`, `atherosclerosis`, `wire loops` or `Cowden` to open a case. Search for `kidney` to compare the whole organ with a glomerulus, `type 2 pneumocyte` for an individual cell, or `#12` for a numbered stop in the extended tour. Each result shows its section and any required anatomy. A tour result normally opens the extended tour. During a pathology case, looking up an organ keeps the case active and visits its usual location. Some normal structures may have been replaced. An anatomy or histology result centres a specific landmark and briefly rings it. The search runs locally.
+**Search** includes the extended tour, 674 additional destinations, and the pathology cases and findings. Try `butterfly glioma`, `Homer Wright rosette`, `lung adenocarcinoma`, `FTC`, `wire loops` or `Cowden` to open a case. Search for `kidney` to compare the whole organ with a glomerulus, `type 2 pneumocyte` for an individual cell, or `#12` for a numbered stop in the extended tour. Each result shows its section and any required anatomy. A tour result normally opens the extended tour. During a pathology case, looking up an organ keeps the case active and visits its usual location. Some normal structures may have been replaced. An anatomy or histology result centres a specific landmark and briefly rings it. The search runs locally.
 
 **Slide labels** are on by default. Press `A` or tap **Labels** to hide them. After a pan or zoom, the viewer checks the tissue at points across the field. Look for organs at low power, regions such as the renal cortex at intermediate power, and individual profiles at high power. The viewer shows up to six labels, four at high power and three on a phone. It leaves space around each pointer and may show fewer labels in uniform tissue. The slide remains draggable through the labels. The existing `L` markers for spinal levels and lymph nodes work independently.
 
@@ -326,9 +329,12 @@ A third slide carries transverse sections in rows from rostral to caudal, dorsal
 | `src/08b_breast.js` | Invasive breast carcinoma, adjacent in situ disease and axillary spread. |
 | `src/08c_colon.js` | Colon primary and five metastases with different proportions of open glands, cribriform growth and solid nests. |
 | `src/08d_adenomas.js` | Pedunculated and sessile tubular adenomas. The carcinoma uses the same dysplastic tubules at the edges of the ulcer. |
-| `src/08g_glioblastoma.js` | Diffuse infiltration, palisades around necrosis and proliferating vessels. |
+| `src/08f_follicular.js` | Follicular thyroid carcinoma, capsular invasion, venous tumor thrombus and skeletal deposits. |
+| `src/08g_glioblastoma.js` | Spread through the corpus callosum, palisades around necrosis, proliferating vessels and graded nuclear detail. |
 | `src/08h_hamartomas.js` | The five individual Cowden-associated lesions. |
 | `src/08l_lupus.js` | Lupus lesions in glomeruli, skin and heart. |
+| `src/08m_medulloblastoma.js` | Midline cerebellar tumor, fourth ventricular extension and Homer Wright rosettes. |
+| `src/08p_lung.js` | Lepidic, acinar and papillary patterns in lung adenocarcinoma. |
 | `src/08r_rcc.js` | Clear cell renal cell carcinoma, its venous tributary and contiguous tumor thrombus. |
 | `src/08t_gct.js` | Giant cell tumor of the distal femur, adjacent cancellous bone and foci of bleeding. |
 | `src/08v_atheroma.js` | Eccentric intimal lesions in coronary, carotid and aortic sections. |

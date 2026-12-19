@@ -38,7 +38,7 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
         stops().filter(s=>s.sys===name).map(s=>s.t))
     }
     await pg.click('#pathways');await pg.selectOption('#systemChoice','Endocrine');
-    assert.deepEqual(await pg.locator('[data-case]').evaluateAll(es=>es.map(e=>e.dataset.case)),['ptc','nodules']);
+    assert.deepEqual(await pg.locator('[data-case]').evaluateAll(es=>es.map(e=>e.dataset.case)),['ptc','ftc','nodules']);
     await pg.click('[data-case="ptc"]');await wait('ptc');
     const original=await field(),pos=await pg.evaluate(()=>histo.view());
     await pg.waitForFunction(()=>document.getElementById('crumb').textContent.includes('papillary'));
@@ -56,7 +56,8 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     await allCases(32);
     // Case search works even with a different system selected. A case
     // drawn on one anatomy must switch to it and return to it on comparison.
-    for(const [query,id] of [['GBM','gbm'],['GCTB','gct'],['atherosclerosis','athero'],['ccRCC','rcc']]){
+    for(const [query,id] of [['GBM','gbm'],['butterfly glioma','gbm'],['lung adenocarcinoma','lung'],
+        ['Homer Wright rosette','med'],['FTC','ftc'],['GCTB','gct'],['atherosclerosis','athero'],['ccRCC','rcc']]){
       await visit(query);
       assert.equal(await pg.evaluate(()=>histo.pathology()),id,query)
     }

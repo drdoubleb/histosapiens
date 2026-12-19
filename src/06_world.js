@@ -185,6 +185,7 @@ function buildCoronal(){
   // pole. Each lies half sunk in the surface of the lobe, inside the sheath of the gland but outside its capsule.
   const ptS=s=>EL(s*13,262.6,1.45,2.7,0,2),ptI=s=>EL(s*22.5,298.4,1.5,2.7,s*0.7,2),ptSh=[[ptS(1),ptI(1)],[ptS(-1),ptI(-1)]];
   both(s=>add('Thyroid',SP(sgn([[12.2,252],[19,245],[28,251],[32.5,270],[29,290],[20,299],[13,292],[12,272]],s),2),0,thyroid,{pt:ptSh[s>0?0:1]}));
+  addFtc(ORG.find(o=>o.fn===thyroid&&o.sh.bx0>0));
   both(s=>add('Superior parathyroid gland',ptSh[s>0?0:1][0],0,parathyroid));
   both(s=>NEW(add('Inferior parathyroid gland',ptSh[s>0?0:1][1],0,parathyroid)));
   seedOff-=4;   // register the two carotids and two jugulars behind the salivary glands and lymph nodes below
@@ -273,6 +274,7 @@ function buildCoronal(){
   add('Left lung',lungL,0.066,lung,
     lungProfiles(airL,[FIS([[145,414],[136,434],[123,450],[111,456],[101,455]])],nodes.left,lungL,[pt,ls,li]));
   const lungR=SP([[-45,312],[-72,314],[-106,330],[-131,364],[-139,430],[-138,500],[-135,558],[-110,550],[-70,541],[-44,537],[-43,500],[-44,455],[-39,418],[-34,396],[-30,370],[-29,338]],2,true);
+  NEW(add('Right lung',EL(-114,351.5,7.4,7.4,0,1),0,luMass,{path:'lung'}));
   add('Right lung',lungR,0.066,lung,
     lungProfiles(airR,[FIS([[-71,411],[-80,410],[-112,408],[-145,407]]),FIS([[-145,411],[-129,431],[-103,444],[-82,445],[-70,441]])],nodes.right,lungR,[rpa,rs,ri]));
   addDiaphragm([[-137,566],[-100,556],[-55,547],[0,543.5],[40,545],[90,553],[137,566]],false,ivt);
@@ -831,7 +833,9 @@ function buildCoronal(){
   stemC.cb=cb;
   const cbSh=mkShape(cp,1,0.15);
   both(s=>add('Cerebellum',s<0?mirS(cbSh):cbSh,0,cerebellum,cb));
-  NEW(add('Corpus callosum',ST([[-26,61.5],[-14,58.8],[0,58.2],[14,58.8],[26,61.5]],2.1,3),0,wm('Commissural fibres')));
+  S.callosum=ST([[-26,61.5],[-14,58.8],[0,58.2],[14,58.8],[26,61.5]],2.1,3);
+  NEW(add('Corpus callosum',S.callosum,0,gbmMass,{path:'gbm'}));
+  NEW(add('Corpus callosum',S.callosum,0,wm('Commissural fibres')));
   NEW(add('Septum pellucidum',ST([[0,60],[0,66.2]],0.4,2),0,(x,y,px)=>{cortexG(x,y,px,100);gLab='Glial sheet'}));
   both(s=>NEW(add('Fornix',EL(s*1.8,67.9,1.5,1.6,0,2),0,wm('White matter'))));
   // Choroid plexus of the lateral ventricle: a tuft that hangs into the ventricle from the choroid fissure, the cleft between the fornix and the thalamus,
@@ -958,7 +962,7 @@ function buildCoronal(){
   }
   bank(1);bank(-1);
   // Only a culling envelope. Diffuse infiltration fades out well inside it.
-  NEW(add('Cerebrum',mkShape(ellP(-27,50,21,21,0),2,0.85),0,gbmMass,{path:'gbm'}));
+  NEW(add('Cerebrum',mkShape(ellP(-2,51,48,24,0),2,0.85),0,gbmMass,{path:'gbm'}));
   S.cortex=add('Cerebrum',mkShape(cerebralOutline,6,0.7),0,cerebrum,{pia:foldedPia(cerebralOutline,cl),motor:true});
   cl.length=0;   // Release the individual grids captured by bank once the merged surface is built.
   S.cav=SP(mirrorHalf([[0,12],[35,14],[55,33],[65,70],[64,104],[56,130],[38,142.5],[25,147.5],[17.5,153],[14,160],[9,164],[0,165]]),9);   // (the floor of the posterior fossa funnels down to the foramen magnum)
