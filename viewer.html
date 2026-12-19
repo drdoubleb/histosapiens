@@ -30,7 +30,7 @@ if(/(^|\.)drdoubleb\.com$/.test(location.hostname)){
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 html,body{height:100%;margin:0}
 body{background:var(--stage);color:var(--ink);font:14px/1.45 var(--body);overflow:hidden;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
-#view{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none;-webkit-user-select:none;user-select:none}
 #view.drag{cursor:grabbing}
 #lv button{position:fixed;left:0;top:0;white-space:nowrap;font:500 11px/1 var(--body);padding:5px 8px;border-radius:99px}
 #lv button[hidden]{display:none}
@@ -46,9 +46,19 @@ button:focus-visible{outline:2px solid var(--eosin);outline-offset:2px}
 </style>
 </head>
 <body>
-<canvas id="view" aria-label="Virtual slide: human whole mount, H&E"></canvas>
+<canvas id="view" aria-label="Virtual slide: human whole mount, H&E" aria-description="Hover to identify tissue. Click or tap to pin a label. Drag to pan."></canvas>
 <div id="target" hidden></div>
 <svg id="annotations" width="100%" height="100%" role="img" aria-label="Slide labels" hidden></svg>
+<div id="inspect" hidden>
+  <svg width="1" height="1" aria-hidden="true">
+    <path id="leader"/><use href="#leader"/>
+    <circle r="6"/><circle r="6"/>
+  </svg>
+  <div id="inspectCard">
+    <div><div id="inspectOrgan"></div><strong id="inspectPart"></strong></div>
+    <button id="dismissInspect" aria-label="Dismiss pinned label" title="Dismiss (Esc)">×</button>
+  </div>
+</div>
 <div id="lv"></div>
 
 <style>
@@ -105,6 +115,24 @@ body.bare #side{display:none} body.bare #hide{display:block}
 #annotations path,#annotations circle{stroke:#493257;stroke-width:1.4;fill:none}
 #annotations path.halo{stroke:rgba(255,250,255,.88);stroke-width:3.5}
 #annotations circle{stroke:white;fill:#603972}
+#inspect{position:fixed;width:1px;height:1px;pointer-events:none;user-select:none}
+#inspect svg{display:block;overflow:visible;fill:none;stroke:#fff;stroke-width:4}
+#inspect use,#inspect circle+circle{stroke:#593365;stroke-width:1.8}
+#inspect.pinned use,#inspect.pinned circle+circle{stroke:#982650;stroke-width:2}
+#inspectCard{position:absolute;display:flex;align-items:center;gap:4px;width:max-content;max-width:min(270px,100vw - 24px);box-sizing:border-box;
+  padding:8px 12px;background:#251e31f7;border:1px solid #c1afe6;border-radius:9px;box-shadow:0 3px 12px #2c17342b;
+  font:500 14px/1.3 var(--body);color:white;overflow-wrap:anywhere}
+#inspectOrgan{color:#cfc4f7;font-size:12px}
+#inspectOrgan:not(:empty){margin-bottom:2px}
+#inspectPart{font-weight:600}
+#inspect.pinned #inspectCard{border-color:var(--eosin);padding-right:3px}
+#inspect.pinned #inspectOrgan{color:#ffa9c7}
+#dismissInspect{display:none;pointer-events:auto;flex:none;width:36px;height:36px;border-radius:6px;color:#eee6f7;font:20px/1 var(--body)}
+#dismissInspect:hover{background:#ffffff17}
+#inspect.pinned #dismissInspect{display:block}
+@media(pointer:coarse){#dismissInspect{width:44px;height:44px}#inspect.pinned #inspectCard{padding-block:4px}}
+@media(min-width:761px) and (max-width:860px){body:not(.bare) #inspectCard{max-width:calc(100vw - 570px)}}
+@media(max-height:450px){#inspect #inspectCard{font-size:13px;padding-block:4px}#inspectOrgan{font-size:11px}}
 #labelToggle{display:flex;align-items:center;padding:7px 0;margin:4px 0 3px;gap:7px;font-size:13px;width:100%;text-align:left}
 #labelToggle::after{content:"";margin-left:auto;width:28px;height:16px;border-radius:10px;background:radial-gradient(circle at 8px,#eee9f6 5px,transparent 6px),#5f586b}
 #labelToggle[aria-pressed=true]::after{background:radial-gradient(circle at 20px,#231932 5px,transparent 6px),var(--haem)}
@@ -561,6 +589,7 @@ function flightPlan(a,b){
   return {fn,S};
 }
 function flyTo(x,y,s,done,fit=false){ // um, um, um per CSS px
+  clearInspection();
   s=Math.max(SMIN,s);
   const p=flightPlan([view.x,view.y,view.s*W],[x,y,s*W]);
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -580,10 +609,12 @@ function objective(m){
   const [x,y]=v.fit?focusFromFit[plane]:[v.x,v.y];
   flyTo(x,y,s)}
 function resize(){nextUp=null;dpr=Math.min(small()?1.5:2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  pauseInspection();
   const vt=cv.width*cv.height/(TILE*TILE);MAXT=Math.round(Math.max(small()?200:420,Math.min(small()?260:900,vt*6),vt*2.5));if(view.fit)fitNow();else clampView();dirty=true;if(atStop)planNext()}
 // change the section plane and/or the anatomy; tiles are keyed by both, so those already computed stay available for switching back
 function setMode(nsex,npl){
   nsex=nsex?1:0;npl=npl===2?2:npl?1:0;if(nsex===sex&&npl===plane)return;
+  clearInspection();
   const planeChanged=npl!==plane;sex=nsex;plane=npl;SL=SLS[plane];warmPlane(plane);
   const note=$('switching');
   note.hidden=planeChanged;
@@ -603,11 +634,23 @@ function total(){$('tot').textContent=fmtPx((SL.x1-SL.x0)*4000*(SL.y1-SL.y0)*400
 
 // pointer: drag to pan, wheel or pinch to zoom, double-tap or double-click to zoom in
 const pts=new Map();let pinch=0,pmid=null,tap=null,lastTap=0,lastXY=null;
-cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(err){}pts.set(e.pointerId,[e.clientX,e.clientY]);stopFlight();cv.classList.add('drag');
-  tap=pts.size===1?{t:performance.now(),x:e.clientX,y:e.clientY,moved:false,touch:e.pointerType==='touch'}:null;
+cv.addEventListener('pointerdown',e=>{
+  if(e.button!==0)return;
+  pauseInspection();
+  try{cv.setPointerCapture(e.pointerId)}catch(err){}pts.set(e.pointerId,[e.clientX,e.clientY]);stopFlight();cv.classList.add('drag');
+  tap=pts.size===1?{t:performance.now(),x:e.clientX,y:e.clientY,touch:e.pointerType==='touch'}:null;
+  if(!tap||!tap.touch)lastTap=0;
   if(pts.size===2){const p=[...pts.values()];pinch=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);pmid=[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2]}});
-cv.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')hover=[e.clientX,e.clientY];const p=pts.get(e.pointerId);if(!p){whereSoon();return}
-  if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>7)tap.moved=true;
+const nearTap=e=>Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<=(tap.touch?7:3);
+cv.addEventListener('pointermove',e=>{
+  const p=pts.get(e.pointerId);
+  if(!p){
+    if(!pts.size&&!spot&&e.pointerType!=='touch'&&!e.buttons)previewAt(e.clientX,e.clientY);
+    return
+  }
+  // Let a fingertip settle without moving the tissue underneath it.
+  if(tap&&nearTap(e))return;
+  tap=null;lastTap=0;
   view.fit=false;
   if(pts.size===1){view.x-=(e.clientX-p[0])*view.s;view.y-=(e.clientY-p[1])*view.s;clampView();dirty=true}
   p[0]=e.clientX;p[1]=e.clientY;
@@ -616,18 +659,36 @@ cv.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')hover=[e.client
     if(pinch>0&&d>0)zoomAt(pinch/d,m[0],m[1]);else{clampView();dirty=true}
     pinch=d;pmid=m}
   whereSoon()});
-const up=e=>{pts.delete(e.pointerId);if(labelsOn)dirty=true;if(!pts.size)cv.classList.remove('drag');pinch=0;pmid=null;
-  if(tap&&tap.touch&&!tap.moved&&e.type==='pointerup'){const now=performance.now();
-    if(now-tap.t<320){if(now-lastTap<360&&lastXY&&Math.hypot(e.clientX-lastXY[0],e.clientY-lastXY[1])<32){lastTap=0;zoomIn(e.clientX,e.clientY)}else{lastTap=now;lastXY=[e.clientX,e.clientY]}}}
-  tap=null;if(e.pointerType==='touch'){hover=null;whereSoon()}};
-cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-cv.addEventListener('pointerleave',()=>{hover=null;whereSoon()});
-cv.addEventListener('wheel',e=>{e.preventDefault();stopFlight();const dz=e.deltaMode===1?e.deltaY*30:e.deltaY;zoomAt(Math.exp(Math.max(-120,Math.min(120,dz))*0.0022),e.clientX,e.clientY);whereSoon()},{passive:false});
+const up=e=>{
+  if(!pts.delete(e.pointerId))return;
+  if(labelsOn)dirty=true;if(!pts.size)cv.classList.remove('drag');pinch=0;pmid=null;
+  const now=performance.now(),x=e.clientX,y=e.clientY;
+  if(tap&&nearTap(e)&&e.type==='pointerup'&&(!tap.touch||now-tap.t<320)){
+    if(tap.touch&&lastTap&&now-lastTap<360&&Math.hypot(x-lastXY[0],y-lastXY[1])<32){
+      lastTap=0;zoomIn(x,y)
+    }else{
+      if(tap.touch){lastTap=now;lastXY=[x,y]}
+      pinAt(x,y)
+    }
+  }else{
+    lastTap=0;
+    if(!spot&&!pts.size&&e.pointerType==='mouse'&&e.type==='pointerup')hover=[x,y]
+  }
+  tap=null;whereSoon()
+};
+for(const type of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(type,up);
+cv.addEventListener('pointerleave',()=>{if(!spot){pauseInspection();whereSoon()}});
+cv.addEventListener('wheel',e=>{
+  e.preventDefault();stopFlight();
+  const dz=e.deltaMode===1?e.deltaY*30:e.deltaY;
+  zoomAt(Math.exp(Math.max(-120,Math.min(120,dz))*0.0022),e.clientX,e.clientY);
+  if(spot){pauseInspection();whereSoon()}else previewAt(e.clientX,e.clientY)
+},{passive:false});
 function zoomIn(px,py){stopFlight();flyTo(view.x+(px-W/2)*view.s,view.y+(py-H/2)*view.s,view.s/3)}
-cv.addEventListener('dblclick',e=>zoomIn(e.clientX,e.clientY));
+cv.addEventListener('dblclick',e=>{if(!e.sourceCapabilities?.firesTouchEvents)zoomIn(e.clientX,e.clientY)});
 
 // ---------- readouts ----------
-let hover=null,whereT=0;
+let hover=null,spot=null,whereT=0;
 function fmtLen(um){return um>=1e4?(um/1e4)+' cm':um>=1000?(um/1000)+' mm':um+' µm'}
 function fmtPx(n){return n>=1e12?(n/1e12).toFixed(1)+' terapixels':n>=1e9?(n/1e9).toFixed(2)+' gigapixels':n>=1e6?(n/1e6).toFixed(1)+' megapixels':n+' px'}
 const shown={};function show(id,v,prop){if(shown[id]!==v){shown[id]=v;if(prop)$(id).style[prop]=v;else $(id).textContent=v}}
@@ -640,23 +701,30 @@ function hud(){
 }
 function whereSoon(){if(!whereT)whereT=setTimeout(where,90)}
 let lastPoint=null,whereBusy=false;
-function where(arrived=false){clearTimeout(whereT);whereT=0;
-  const p=hover||[W/2,H/2],x=view.x+(p[0]-W/2)*view.s,y=view.y+(p[1]-H/2)*view.s,px=P0/Math.pow(2,levelFor(view.s/dpr,0));
-  // More tiles arriving at a stationary view must not invalidate a worker's answer about the same point.
-  if(lastPoint&&lastPoint.x===x&&lastPoint.y===y&&lastPoint.px===px&&lastPoint.sex===sex&&lastPoint.plane===plane)return;
-  const point=lastPoint={x,y,px,sex,plane};
-  if(x<SL.x0*1000||x>SL.x1*1000||y<SL.y0*1000||y>SL.y1*1000)show('crumb','Stage');
-  else if(y<(SL.y0+250*labelScale())*1000)show('crumb','Slide label');
-  else{
+function where(arrived=false){
+  clearTimeout(whereT);whereT=0;
+  const [x,y]=spot||(hover?slidePoint(...hover):[view.x,view.y]),px=P0/2**levelFor(view.s/dpr,0);
+  // The bottom bar and the callout share one sample. Recheck the live position
+  // on reply, even if a new pointer move is still waiting on the throttle.
+  if(!lastPoint||lastPoint.x!==x||lastPoint.y!==y||lastPoint.px!==px||lastPoint.sex!==sex||lastPoint.plane!==plane)
+    lastPoint={x,y,px,sex,plane};
+  const point=lastPoint;
+  if(x<SL.x0*1000||x>SL.x1*1000||y<SL.y0*1000||y>SL.y1*1000){spot=null;show('crumb','Stage');return}
+  if(y<(SL.y0+250*labelScale())*1000){spot=null;show('crumb','Slide label');return}
+  if(!point.reply){
     if(arrived)show('crumb','Locating…');
     if(whereBusy)return;
     whereBusy=true;
-    ask(point).then(r=>{whereBusy=false;
-      if(point!==lastPoint){lastPoint=null;where();return}   // one question at a time, then catch up to the latest position
-      const parent=r.projected||r.organ;
-      const cue=r.projected?'<small title="Shown from beside the midline. See the transverse section for its position.">Projected</small> ':'';
-      const html=parent==='Glass'?'Glass':cue+parent.replace(' · ','<i>›</i>')+(r.part&&r.part!==parent?'<i>›</i><em>'+r.part+'</em>':'');
-      if(shown.crumb!==html){shown.crumb=html;$('crumb').innerHTML=html}})}
+    ask(point).then(r=>{whereBusy=false;point.reply=r;where()});
+    return
+  }
+  const r=point.reply,parent=r.projected||r.organ;
+  if(!parent||parent==='Glass'){spot=null;show('crumb','Glass');return}
+  const part=r.part!==parent?r.part:'';
+  const cue=r.projected?'<small title="Shown from beside the midline. See the transverse section for its position.">Projected</small> ':'';
+  const html=cue+parent.replace(' · ','<i>›</i>')+(part?'<i>›</i><em>'+part+'</em>':'');
+  if(shown.crumb!==html){shown.crumb=html;$('crumb').innerHTML=html}
+  if((spot||previewReady)&&!pts.size&&!flight&&inspect.hidden)showInspection(parent,part,r.projected)
 }
 $('obj').addEventListener('click',e=>{const m=e.target.dataset&&e.target.dataset.m;if(!m)return;if(e.detail)e.target.blur();objective(m)});
 
@@ -1044,7 +1112,7 @@ function planNext(){
   nextUp={sex:st.sex!==undefined?st.sex:sex,pl,dest:{x:to[0],y:to[1],s:to[2]},views};dirty=true;
 }
 function go(i,done,auto,fromSearch=false){
-  resetFocus();if(!results.hidden)clearSearch();
+  clearInspection();resetFocus();if(!results.hidden)clearSearch();
   cur=(i+STOPS.length)%STOPS.length;atStop=false;const st=STOPS[cur],k=cur,g=++goN;
   STOPS.forEach((s,k)=>s.el.setAttribute('aria-current',k===cur?'true':'false'));
   $('count').textContent=(cur+1)+' / '+STOPS.length;
@@ -1060,7 +1128,7 @@ function go(i,done,auto,fromSearch=false){
 }
 function setPlay(on){playing=on;clearTimeout(playT);if(!on)hideTitle();$('play').setAttribute('aria-pressed',on?'true':'false');if(on)step()}
 function step(){if(!playing)return;go(cur+1,()=>{if(playing)playT=setTimeout(step,5200)},true)}
-function togglePanel(){document.body.classList.toggle('bare');if(view.fit)fitNow();dirty=true}
+function togglePanel(){pauseInspection();document.body.classList.toggle('bare');if(view.fit)fitNow();dirty=true}
 function previous(){setPlay(false);go(cur<0?-1:cur-1)}
 $('play').addEventListener('click',()=>{$('play').blur();if(small())document.body.classList.add('bare');setPlay(!playing)});
 $('hide').addEventListener('click',togglePanel);$('close').addEventListener('click',togglePanel);
@@ -1071,7 +1139,8 @@ document.querySelectorAll('#plsw button').forEach(b=>b.addEventListener('click',
 addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||e.target===search)return;const k=e.key;
   if(k===' '&&e.target instanceof HTMLButtonElement)return;
-  if(k==='/'){e.preventDefault();if(bare())togglePanel();search.focus();search.select()}
+  if(k==='Escape')clearInspection()
+  else if(k==='/'){e.preventDefault();if(bare())togglePanel();search.focus();search.select()}
   else if(k==='a'||k==='A'){if(!e.repeat)toggleLabels()}
   else if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();setPlay(false);go(cur+1)}
   else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();previous()}

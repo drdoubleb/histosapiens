@@ -163,7 +163,7 @@ function markFocus(){
 }
 function visit(i){
   const hit=matches[i];if(!hit)return;
-  stopFlight();hover=null;search.blur();clearSearch();
+  stopFlight();search.blur();clearSearch();
   if(small())document.body.classList.add('bare');
   if(hit.stop!==null){go(hit.stop,null,false,true);return}
   // A free-standing landmark does not become a new stop in the numbered tour.
@@ -174,7 +174,7 @@ function visit(i){
   search.placeholder=hit.t;
   flyTo(x*1000,y*1000,stopScale({w}),()=>{where(true);focusPending=true});shortFlight()
 }
-search.addEventListener('focus',()=>setPlay(false));
+search.addEventListener('focus',()=>{clearInspection();setPlay(false)});
 search.addEventListener('input',listMatches);
 search.addEventListener('keydown',e=>{
   if(e.isComposing)return;
@@ -195,11 +195,89 @@ if(window.visualViewport){
   visualViewport.addEventListener('resize',available);available()
 }
 
+// ---------- tissue at one point ----------
+// Hover follows the mouse in screen pixels. A pin stays on the same tissue
+// in slide coordinates while the user pans or changes scale.
+const inspect=$('inspect'),card=$('inspectCard');
+let previewTimer=0,previewReady=false;
+function slidePoint(x,y){return [view.x+(x-W/2)*view.s,view.y+(y-H/2)*view.s]}
+function pauseInspection(){
+  clearTimeout(previewTimer);previewReady=false;hover=null;
+  if(!inspect.hidden){inspect.hidden=true;maskAnnotations()}
+}
+function clearInspection(){spot=null;pauseInspection();whereSoon()}
+$('dismissInspect').addEventListener('click',clearInspection);
+function previewAt(x,y){
+  pauseInspection();hover=[x,y];whereSoon();
+  if(labelsOn)previewTimer=setTimeout(()=>{previewReady=true;where()},150)
+}
+function pinAt(x,y){
+  const p=slidePoint(x,y);
+  if(spot&&Math.hypot(p[0]-spot[0],p[1]-spot[1])<=5*view.s){clearInspection();return}
+  spot=p;where(true)
+}
+const overlaps=(a,b)=>a.left<b.right+5&&a.right>b.left-5&&a.top<b.bottom+5&&a.bottom>b.top-5;
+// Keep the other labels steady. Temporarily hide just the leaders and
+// captions that cover the selected point or its name.
+function maskAnnotations(){
+  let box;
+  if(!inspect.hidden){
+    const {left:x,top:y}=inspect.getBoundingClientRect(),r=card.getBoundingClientRect();
+    box={left:Math.min(r.left,x-6),right:Math.max(r.right,x+6),top:Math.min(r.top,y-6),bottom:Math.max(r.bottom,y+6)}
+  }
+  for(const g of annotations.children){
+    const hide=box&&(g.textContent===$('inspectPart').textContent||overlaps(box,g.getBoundingClientRect()));
+    g.style.visibility=hide?'hidden':''
+  }
+}
+const labelObstacles='#side,#hide,#quickLabels,#hud,#mini,#where,#title.on,#lv button:not([hidden])';
+function captionPosition(x,y,w,h){
+  const controls=[...document.querySelectorAll(labelObstacles)]
+    .map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height);
+  // Prefer a short leader above the point, clear of the fingertip. In a
+  // crowded field also try the edges of the surrounding controls.
+  const gap=spot?36:24;
+  const cols=[x-w/2,x+gap,x-w-gap],rows=[y-gap-h,y+gap,y-h/2,8,H-h-8];
+  for(const r of controls){
+    cols.push(r.right+8,r.left-w-8);
+    rows.push(r.bottom+8,r.top-h-8)
+  }
+  let best=Infinity,fit;
+  for(const t of rows)for(const l of cols){
+    const left=Math.max(8,Math.min(W-w-8,l)),top=Math.max(8,Math.min(H-h-8,t));
+    const dx=Math.abs(x-left-w/2),dy=Math.abs(y-top-h/2);
+    if(dx<w/2+12&&dy<h/2+12)continue;
+    const cost=dx+dy+(dy<h/2+gap?80:0)+(top>y?12:0);
+    if(cost<best&&!controls.some(r=>overlaps(r,{left,top,right:left+w,bottom:top+h}))){
+      best=cost;fit=[left-x,top-y]
+    }
+  }
+  return fit
+}
+function showInspection(parent,part,projected){
+  const [x,y]=spot?[W/2+(spot[0]-view.x)/view.s,H/2+(spot[1]-view.y)/view.s]:hover;
+  if(document.elementFromPoint(x,y)!==cv){clearInspection();return}
+  inspect.classList.toggle('pinned',!!spot);
+  card.setAttribute('aria-live',spot?'polite':'off');
+  $('inspectOrgan').textContent=[projected?'Projected':'',part?parent:''].filter(Boolean).join(' · ');
+  $('inspectPart').textContent=part||parent;
+  inspect.style.left=x+'px';inspect.style.top=y+'px';inspect.hidden=false;
+  const w=card.offsetWidth,h=card.offsetHeight;
+  const fit=captionPosition(x,y,w,h);
+  if(!fit){inspect.hidden=true;spot=null;return}
+  const [dx,dy]=fit,clamp=(v,limit)=>Math.max(8,Math.min(limit-8,v));
+  card.style.left=dx+'px';card.style.top=dy+'px';
+  const u=dx+clamp(-dx,w),v=dy+clamp(-dy,h),a=6/Math.hypot(u,v);
+  $('leader').setAttribute('d','M'+u*a+' '+v*a+' L'+u+' '+v);
+  maskAnnotations()
+}
+
 // ---------- on-slide labels ----------
 const annotations=$('annotations');
 let labelsOn=$('labelToggle').getAttribute('aria-pressed')==='true',labelView='',labelTimer=0,labelGeneration=0;
 function toggleLabels(){
   labelsOn=!labelsOn;
+  clearInspection();
   for(const id of ['labelToggle','quickLabels'])$(id).setAttribute('aria-pressed',String(labelsOn));
   if(small()&&!bare())togglePanel();
   updateAnnotations()
@@ -339,7 +417,7 @@ function drawAnnotations(points,tissues,s){
   const mid=W/2+((SL.x0+SL.x1)*500-view.x)/s,slideTop=H/2+(SL.y0*1000-view.y)/s;
   const k=labelScale()*1000/s;
   boxes.push({left:mid-300*k,right:mid+300*k,top:slideTop+20*k,bottom:slideTop+245*k});
-  for(const el of document.querySelectorAll('#side,#hide,#quickLabels,#hud,#mini,#where,#title.on,#lv button:not([hidden])')){
+  for(const el of document.querySelectorAll(labelObstacles)){
     const r=el.getBoundingClientRect();
     if(!r.width||!r.height)continue;
     // The pointer readout can grow and wrap after a new tissue name arrives.
@@ -374,10 +452,11 @@ function drawAnnotations(points,tissues,s){
       if(!free(box.left,box.top,box.right,box.bottom))continue;
       if(left<W/2+28&&left+width>W/2-28&&Math.abs(cy-H/2)<39)continue;
       const d='M'+x+' '+y+' L'+(end-side*13)+' '+cy+' H'+end;
-      svg('path',{d,class:'halo'});svg('path',{d});
-      svg('circle',{cx:x,cy:y,r:s<=3?2.6:3.5});
-      svg('rect',{x:left,y:top,width,height,rx:7});
-      const text=svg('text',{x:left+10,y:top+17.5});text.textContent=name;
+      const group=svg('g',{});
+      svg('path',{d,class:'halo'},group);svg('path',{d},group);
+      svg('circle',{cx:x,cy:y,r:s<=3?2.6:3.5},group);
+      svg('rect',{x:left,y:top,width,height,rx:7},group);
+      const text=svg('text',{x:left+10,y:top+17.5},group);text.textContent=name;
       if(projected){
         svg('tspan',{x:left+10,dy:14,'font-size':11,fill:'#d4cbff'},text).textContent=' Projected';
         name+=' (projected)'
@@ -397,5 +476,6 @@ function drawAnnotations(points,tissues,s){
     if(names.length===limit)break
   }
   ctx.restore();
-  annotations.setAttribute('aria-label',names.join(', '));annotations.toggleAttribute('hidden',!names.length)
+  annotations.setAttribute('aria-label',names.join(', '));annotations.toggleAttribute('hidden',!names.length);
+  if(!inspect.hidden)maskAnnotations()
 }

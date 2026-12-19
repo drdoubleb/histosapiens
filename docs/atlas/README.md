@@ -16,6 +16,24 @@ Type **kidney**. Choose **Kidney** for the whole organ, or **Glomerulus** to go 
 | --- | --- |
 | ![Renal cortex and medulla alongside neighbouring organs](kidney.webp) | ![Glomerular tuft, proximal and distal tubules and juxtaglomerular cells](glomerulus.webp) |
 
+## Identify a point
+
+At **Glomerulus**, find the little round tubule just to the right of the tuft. The closely packed nuclei on the side facing the vessels belong to the macula densa.
+
+Pause the mouse there. The ring marks the point you are reading. Click to keep the label in place while you move the mouse away. The name at the bottom stays with the pin. Nearby automatic labels that would cover it disappear until you move or dismiss it.
+
+| Earlier desktop view | Hover | Click |
+| --- | --- | --- |
+| ![Macula densa identified in the bottom bar](inspect-desktop-before.webp) | ![A ring and a label at the macula densa](inspect-hover.webp) | ![Pinned macula densa with a close button](inspect-click.webp) |
+
+On a phone, tap the same group of cells. Then tap the **urinary pole** at the opposite edge of the glomerulus, where the urinary space continues into the proximal tubule. Only one point is pinned at a time.
+
+| Earlier phone view | Tap the macula densa | Move the pin to the urinary pole |
+| --- | --- | --- |
+| ![The bottom bar reads the centre of the tuft](inspect-phone-before.webp) | ![The tapped point and the bottom bar both read Macula densa](inspect-tap.webp) | ![The label now points to the urinary pole](inspect-moved.webp) |
+
+The pin follows the tissue as you pan, scroll or pinch. Moving the point out of view or jumping to a different field clears it. To dismiss it yourself, use **×**, press **Escape** or select the same point again. For an uncluttered field, turn **Labels** off and click or tap to identify just one point.
+
 ## Single cells
 
 Try **type 2 pneumocyte**. Look for the plump cell where the thin alveolar walls meet. A small ring briefly marks the search destination. When the field has settled, the pointers name nearby profiles, including the flatter type I pneumocyte.
