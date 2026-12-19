@@ -7,7 +7,9 @@ const sma='Superior mesenteric artery',smv='Superior mesenteric vein',ima='Infer
 
 // Check the actual confluence behind the neck, where the interactive
 // slide correctly shows pancreatic tissue over all three venous lumens.
-const {org,sdf}=require('./debug').ev('({org:plane().ORG,sdf})');
+// The plaque has the same organ name and outline as the aorta. The
+// branch connections belong to the underlying vessel on the normal slide.
+const {org,sdf}=require('./debug').ev('({org:plane().ORG.filter(o=>!o.path),sdf})');
 for(const [a,b,x,y] of [[smv,'Portal vein',-4,705],[smv,'Splenic vein',-4,705],[sma,ao,8,704]]){
   const p=org.find(o=>o.name===a),q=org.find(o=>o.name===b);
   for(const [u,v] of [[p,q],[q,p]]){
