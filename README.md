@@ -2,7 +2,7 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files. The browser computes every pixel as you look at it. At 40× the coronal slide would be about 25 terapixels. The page is about 973 KB, or 374 KB compressed in transit.
+`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files. The browser computes every pixel as you look at it. At 40× the coronal slide would be about 25 terapixels. The page is about 980 KB, or 376 KB compressed in transit.
 
 This is a stylised teaching model. [Compare the vocal fold, gastric vessels, glands, renal blood and marrow](docs/slide-refinements/README.md) at matched magnifications. [Eight microscope comparisons](docs/refinements.md) show the ciliary body, eyelashes, retinal vessels, marrow, kidney, sweat duct and two bowel junctions. See the [illustrated guide to normal histology](docs/normal-histology.md) for ten before-and-after plates, exact field positions and the limits of the model. The [earlier review](docs/pre-pathology-review.md) also covers whole-body anatomy, zoom behaviour and navigation.
 
@@ -13,6 +13,7 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 | Action | Keyboard and mouse | Touch |
 | --- | --- | --- |
 | Pan, zoom | Drag, scroll; double-click to zoom in | Drag, pinch; double-tap to zoom in |
+| Identify tissue | Hover to preview. Click to pin. Press Escape or × to dismiss. | Tap to pin. Tap × to dismiss. |
 | Search the slide | Press `/`, type, then use ↑ or ↓ and Enter. Escape clears the search. | Menu → Search the slide |
 | Turn slide labels on or off | Press `A` or use **Slide labels** | Tap **Labels** |
 | Next / previous tour stop | Right arrow, Page Down or space / Left arrow, Page Up | The ‹ › buttons |
@@ -25,7 +26,9 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 | Show or hide the panel | `H` | Menu |
 | Fullscreen | `F` | |
 
-The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 334 stops across the three slides. A stop that needs the other section or the other sex switches for you.
+**Identify a point.** Pause the mouse over the slide to see the organ and tissue beside the pointer. Click or tap to pin the label. The open ring marks the sampled point and follows the tissue as you drag, scroll or pinch. Click or tap elsewhere to move it. Press Escape, select × or choose the same point again to clear it. You can still pin one label with automatic labels off.
+
+The bar at the bottom names the selected tissue, for example "Kidney › Proximal tubule". Without a pin it follows the mouse or reads the centre of the screen on a phone. The tour has 334 stops across the three slides. A stop that needs the other section or the other sex switches for you.
 
 **Search** includes the tour and 649 additional destinations. Try `kidney` to compare the whole organ with a glomerulus, `type 2 pneumocyte` for an individual cell, or `#12` for a numbered stop. Each result shows its section and any required anatomy. A tour result takes you to its numbered stop. An anatomy or histology result centres a specific landmark and briefly rings it. The search runs locally.
 
