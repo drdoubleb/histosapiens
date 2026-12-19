@@ -129,6 +129,7 @@ function palateCover(x,y,px,d,o){
   if(!roof&&X> -83.4||roof&&Y>165.5||!front&&Y>o.tgMid(X))return false;
   const a=sdf(o.gut.sh,X,Y)*1000,b=front?sdf(o.oral2.sh,X,Y)*1000:1e4,
     g=front?sMin(a,b,roof?700:350):a;
+  if(X> -73&&X< -66&&pathOn('papilloma')&&oralPapillomas(x,y,px,sAlong(o.gut,x,y),g,true))return;
   if(g< -180||g>(roof?1100:600))return false;
   if(g>600){
     // Keep vessels whole as the firm fibrous bed loosens posteriorly.
@@ -157,6 +158,9 @@ function palateCover(x,y,px,d,o){
     if(px>10.5){const f=det(px,10.5,30);oE=mix(0.38,oE,f);oH=mix(0.21,oH,f);oR*=f}
     return
   }
+  palateMucosa(x,y,px,t,g,X)
+}
+function palateMucosa(x,y,px,t,g,X){
   const k=sstep(-45,-48.5,X),kr=k*(12+6*sstep(-85.4,-83,X));
   const w=det(px,10.5,30);
   if(w<=0){gLab='Mucosa';oE+=0.38+0.2*k;oH+=0.21-0.05*k;return}

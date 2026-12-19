@@ -18,6 +18,14 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     };
     const buttons=pg.locator('#stops button'),search=pg.locator('#search');
     const visit=async q=>{await search.fill(q);await search.press('Enter')};
+    const allCases=async minHeight=>{
+      const back=pg.getByRole('button',{name:'All cases',exact:true});
+      const {width,height}=await back.boundingBox();
+      assert.ok(width>=100&&height>=minHeight,'All cases target');
+      await back.click();await pg.locator('#caseList').waitFor();
+      assert.equal(await pg.evaluate(()=>histo.pathology()),'');
+      assert.ok(await back.isHidden())
+    };
     const field=()=>pg.evaluate(()=>{
       const c=document.querySelector('#view');
       return [...c.getContext('2d').getImageData(c.width/2-12,c.height/2-12,24,24).data]});
@@ -39,6 +47,15 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     assert.notDeepEqual(await field(),original);
     await pg.waitForFunction(()=>document.getElementById('crumb').textContent.includes('Colloid'));
     await pg.click('#showCase');await wait('ptc');assert.deepEqual(await field(),original);
+    await allCases(32);
+    await pg.selectOption('#systemChoice','Digestive');
+    assert.deepEqual(await pg.locator('[data-case]').evaluateAll(es=>es.map(e=>e.dataset.case).sort()),['adenoma','colon','polyp']);
+    await pg.click('[data-case="adenoma"]');await wait('adenoma');
+    assert.ok(await buttons.count()>=3);
+    await pg.waitForFunction(()=>document.getElementById('crumb').textContent.includes('Tubular adenoma'));
+    await allCases(32);
+    await visit('tubular adenoma');
+    assert.equal(await pg.evaluate(()=>histo.pathology()),'adenoma');
     // Change case while work on other sections is still outstanding.
     await visit('colon adenocarcinoma');await pg.keyboard.press('ArrowRight');
     assert.equal(await pg.evaluate(()=>histo.pathology()),'colon');
@@ -56,6 +73,7 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     const diseased=await field();
     await pg.click('#quickCase');await wait('');assert.notDeepEqual(await field(),diseased);
     await pg.click('#next');await wait('lupus');
+    await pg.click('#hide');await allCases(42);
     assert.deepEqual(errors,[]);
     console.log('Tours, pathology navigation, worker tiles, labels and phone fallback passed.');
   }finally{await b.close()}

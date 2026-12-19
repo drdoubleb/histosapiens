@@ -867,7 +867,14 @@ function tube(x,y,px,d,o){
   if(o.fxV)fA*=sstep(890000,896000,y)*sstep(930000,924000,y);
   if(muc===mucTongue&&x> -65000&&x< -55000&&pathOn('papilloma')&&oralPapillomas(x,y,px,sAlong(o,x,y),g))return;
   const polyps=!gPl&&muc===mucColon&&x< -112000&&x> -123000&&y>752000&&y<766000&&pathOn('polyp');
-  if(g<-vil-fA-40&&!polyps){gLab='Lumen';if(ln)gOrg=ln;if(o.lum)o.lum(x,y,px,g+vil+fA);return}   // (o.lum: what a lumen holds, told how far it is from the tips of the folds)
+  const adenomas=!gPl&&muc===mucColon&&x>=119000&&pathOn('adenoma')&&
+    (x<=127000&&y>=741500&&y<=749000||x>129500&&x<136000&&y>754000&&y<761000);
+  // Beyond the stalk, the head uses its own surface. Deep in the
+  // lumen it needs neither the height nor the slope of a colonic fold.
+  if(adenomas&&x>123300&&x<=127000&&g< -fA-1500){
+    if(!colonicAdenomas(x,y,px,g,0))gLab='Lumen';
+    return}
+  if(g<-vil-fA-40&&!polyps&&!adenomas){gLab='Lumen';if(ln)gOrg=ln;if(o.lum)o.lum(x,y,px,g+vil+fA);return}   // (o.lum: what a lumen holds, told how far it is from the tips of the folds)
   const sRaw=obOn?obUu:fx&&o.fxV?fxT:sarc(o.sh,x/1000,y/1000)*1000,s=o.sK?sKs(o.sK,sRaw):sRaw;let gm=g,sm=s;   // (o.sK: beyond this point of the outline, distance along it is counted as it was before a stretch was added to it)
   if(o.galt){
     const b=gutField(s,o.galt);
@@ -917,6 +924,7 @@ function tube(x,y,px,d,o){
     const q=sqrt(1+fd*fd);gm=(g+f)/q;const dv=mn(2,mx(0.5,1+gm*f2/(q*q*q)));sm-=gm*fd/q/dv;
     if(gm<0)tSc=dv}   // (over the crest of a fold villi stand apart like the ribs of a fan; each keeps its own width: see mucSmall)
   if(polyps&&hamartomatousPolyp(x,y,px,gm,sm))return;
+  if(adenomas&&colonicAdenomas(x,y,px,gm,sm))return;
   if(gl&&g>52&&g<tm+tsm&&px<40&&respGland(x,y,px,o,tm,tsm,g,s,rg))return;   // (gl: a wall with glands, each acinus drawn whole or not at all)
   let tmM=tm,gH=gm;tbCr=null;
   if(cr){ // Crypts: narrow pits of the surface, each a tube with a rounded end. The depth of a point is then its distance from the surface or from the

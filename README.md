@@ -2,7 +2,7 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files. The browser computes every pixel as you look at it. At 40× the coronal slide would be about 25 terapixels. The page is about 1056 KB, or 403 KB compressed in transit.
+`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files. The browser computes every pixel as you look at it. At 40× the coronal slide would be about 25 terapixels. The page is about 1079 KB, or 412 KB compressed in transit.
 
 This is a stylised teaching model. [Explore the pathology cases and compare matched fields](docs/pathology/README.md). [Compare the breast, endocrine glands, immune cells, peripheral nerves and vessels](docs/histology-review/README.md) in nine before-and-after plates. [Compare the vocal fold, gastric vessels, glands, renal blood and marrow](docs/slide-refinements/README.md) at matched magnifications. [Eight microscope comparisons](docs/refinements.md) show the ciliary body, eyelashes, retinal vessels, marrow, kidney, sweat duct and two bowel junctions. See the [illustrated guide to normal histology](docs/normal-histology.md) for ten before-and-after plates, exact field positions and the limits of the model. The [earlier review](docs/pre-pathology-review.md) also covers whole-body anatomy, zoom behaviour and navigation.
 
@@ -32,15 +32,16 @@ The bar at the bottom names the selected tissue, for example "Kidney › Proxima
 
 **Pathology** opens a library of tumors, conditions, syndromes and individual lesions. The slide starts with normal tissue. Pick a case, then use its **Findings** list or the arrows to follow the changes between organs. At low power, rose labels mark representative sites. The overview map on larger screens marks them in gold. Each section shows only the sites present in that cut.
 
-Select **Normal** to compare the same coordinates and magnification, then **Pathology** to bring back the findings. With the panel hidden, use the button marked ⇄. Moving to another finding restores the case. **All cases** and **Tours** return to normal. One case is active at a time. The Cowden syndrome case brings together five lesions that are also available separately.
+Select **Normal** to compare the same coordinates and magnification, then **Pathology** to bring back the findings. With the panel hidden, use the button marked ⇄. Moving to another finding restores the case. **All cases** and **Tours** return to normal. One case is active at a time. The Cowden syndrome case brings together five lesion types that are also available separately.
 
 | Case | What to compare |
 | --- | --- |
 | Papillary thyroid carcinoma | Fibrovascular cores and nuclear features in the right lobe, then metastases in ipsilateral level VI and IV nodes. |
-| Colon adenocarcinoma | Invasion through the transverse colon wall, deposits in middle colic nodes and liver, and an uncommon brain metastasis. |
+| Colon adenocarcinoma | [Residual adenoma, invasive glands, cribriform growth and tumor buds](docs/pathology/colon-progression.webp) in the transverse colon. Compare the nodal, liver and brain metastases. |
+| Tubular adenoma | [Two descending colon polyps](docs/pathology/adenoma.webp) with low-grade dysplasia. One has a fibrovascular stalk and the other a broad base. |
 | Acute myeloid leukemia with t(8;21) | Hypercellular vertebral and rib marrow, circulating blasts and an Auer rod. |
 | Systemic lupus erythematosus | Proliferative glomerular lesions, interface dermatitis with [apoptotic keratinocytes](docs/pathology/lupus-basal.webp) and Libman–Sacks vegetations on the mitral valve. |
-| PTEN hamartoma tumor syndrome (Cowden syndrome) | Facial trichilemmomas, oral papillomas, hamartomatous polyps, thyroid nodules and dysplastic gangliocytoma of the cerebellum. |
+| PTEN hamartoma tumor syndrome (Cowden syndrome) | Two facial trichilemmomas, [tongue and hard palate papules](docs/pathology/cowden-oral.webp), hamartomatous polyps, thyroid nodules and dysplastic gangliocytoma of the cerebellum. |
 
 [See the comparison plates and limitations of each teaching case.](docs/pathology/README.md)
 
@@ -318,6 +319,7 @@ A third slide carries transverse sections in rows from rostral to caudal, dorsal
 | `src/08_pathology.js` | Case catalogue, syndrome membership and case selection. |
 | `src/08a_aml.js` | Myeloblasts and marrow composition. |
 | `src/08c_colon.js` | Colon primary and metastases, including the middle colic nodes. |
+| `src/08d_adenomas.js` | Pedunculated and sessile tubular adenomas. The carcinoma uses the same dysplastic tubules at the edges of the ulcer. |
 | `src/08h_hamartomas.js` | The five individual Cowden-associated lesions. |
 | `src/08l_lupus.js` | Lupus lesions in glomeruli, skin and heart. |
 | `src/08_section.js` | Low- and high-power stain texture, chromatin and rounded tissue profiles. |

@@ -161,7 +161,7 @@ body.bare #side{display:none} body.bare #hide{display:block}
 #sections{margin-bottom:10px;border-bottom:1px solid var(--line)}
 #sections button{flex:1;color:#beb7c9;padding:10px 4px 8px;font-weight:500;border-bottom:2px solid transparent}
 #sections button[aria-pressed=true]{color:var(--ink);border-color:var(--eosin)}
-#sections button:hover,#backCases:hover{color:var(--ink)}
+#sections button:hover{color:var(--ink)}
 #library select{font:500 13px/1.4 var(--body);width:100%;padding:7px 8px;cursor:pointer;border:1px solid #ffffff36;border-radius:7px;color:var(--ink);background:#322c3f}
 #library select:focus-visible{outline:2px solid var(--eosin);outline-offset:2px}
 #caseList{padding:0 8px 10px;overflow-y:auto;min-height:0;flex:1}
@@ -170,7 +170,8 @@ body.bare #side{display:none} body.bare #hide{display:block}
 #caseList button:hover{background:#ffffff10}
 #caseList button::after{content:"›";position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--dim)}
 #caseList small{display:block;font:400 12px/1.4 var(--body);color:#bbb4c9}
-#backCases{font-size:13px;color:#c4b8ff;padding:0 8px 5px 0}
+#backCases{display:inline-flex;align-items:center;gap:6px;padding:5px 13px 5px 8px;margin-bottom:8px;border:1px solid #9d90e65c;border-radius:7px;background:#9d90e61c;color:#d6ceff;font-size:16px;font-weight:600}
+#backCases:hover,#backCases:focus-visible{color:white;background:#9d90e638}
 #caseTitle{display:block;font-weight:600;line-height:1.25}
 #comparison{margin-top:8px;border-radius:8px;padding:3px;background:#15121b}
 #comparison button{font-size:13px;flex:1;padding:4px;border-radius:6px;color:var(--dim)}
@@ -185,6 +186,7 @@ body.bare #quickCase:not([hidden]){display:block}
 @media(max-width:760px){
   #quickCase{left:173px;top:8px;max-width:calc(100% - 181px);min-height:42px;padding:4px 8px;font-size:12px;line-height:1.2}
   #comparison button{min-height:34px}
+  #backCases{min-height:42px}
   #library select{font-size:16px}
 }
 @media(max-height:600px){
@@ -194,7 +196,7 @@ body.bare #quickCase:not([hidden]){display:block}
   #library select{padding:3px}
   #comparison{margin-top:3px}
   #comparison button{min-height:26px;padding:2px}
-  #backCases{padding:0 4px 2px 0}
+  #backCases{padding-block:2px;margin-bottom:4px}
 }
 @media(max-width:760px) and (min-height:541px){
   #side:has(#caseInfo:not([hidden])){max-height:calc(100% - 116px)}
@@ -253,7 +255,7 @@ body.bare #quickLabels{display:flex}
     </div>
     <select id="tourChoice" aria-label="Choose a tour"></select>
     <select id="systemChoice" aria-label="Filter pathology by system" hidden><option value="">All systems</option></select>
-    <button hidden id="backCases">‹ All cases</button>
+    <button hidden id="backCases"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11.5 3.5 6 9l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>All cases</button>
     <div hidden id="caseInfo">
       <strong id="caseTitle"></strong>
       <div id="comparison" role="group" aria-label="Compare the same field">
