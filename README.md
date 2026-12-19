@@ -39,7 +39,7 @@ Select **Normal** to compare the same coordinates and magnification, then **Path
 | Papillary thyroid carcinoma | Fibrovascular cores and nuclear features in the right lobe, then metastases in ipsilateral level VI and IV nodes. |
 | Colon adenocarcinoma | Invasion through the transverse colon wall, deposits in middle colic nodes and liver, and an uncommon brain metastasis. |
 | Acute myeloid leukemia with t(8;21) | Hypercellular vertebral and rib marrow, circulating blasts and an Auer rod. |
-| Systemic lupus erythematosus | Proliferative glomerular lesions, interface dermatitis and Libman–Sacks vegetations on the mitral valve. |
+| Systemic lupus erythematosus | Proliferative glomerular lesions, interface dermatitis with [apoptotic keratinocytes](docs/pathology/lupus-basal.webp) and Libman–Sacks vegetations on the mitral valve. |
 | PTEN hamartoma tumor syndrome (Cowden syndrome) | Facial trichilemmomas, oral papillomas, hamartomatous polyps, thyroid nodules and dysplastic gangliocytoma of the cerebellum. |
 
 [See the comparison plates and limitations of each teaching case.](docs/pathology/README.md)
