@@ -107,8 +107,18 @@ function pdacField(x,y,den,room){
     b=y+43*sin(a/83)+34*(vnoise(a/79,y/74,3707)-0.5);
   unitBorder(a*0.87,b*1.17,158,0.95,3708,39,1);
   const gap=44-31*den+39*(h2(vI,vJ,3710)-0.5),fold=vnoise(x/47,y/49,3711)-0.5;
-  pdacWall=15+14*h2(vI,vJ,3712)+9*fold;
-  return sMin(mn(vBS-3,0.84*vBS+0.16*(80-vF)+23*fold-gap),0.32*room,25)
+  // Dense collagen draws some profiles into sharp points. A fold on
+  // one side can indent both contours, deeper toward the lumen.
+  // Undo the quadratic rounding in unitBorder (156 = 4 × 39).
+  // Narrow the interval from 39 to as little as 9 µm according to
+  // the profile, keeping a smooth turn at the very tip.
+  const cut=sstep(0.12,0.71,h2(vI,vJ,3778)),tip=mx(0,sqrt(156*(vB-vBS))-30*cut),
+    rim=vB-0.25*tip*tip/(39-30*cut);
+  const u=h2(vI,vJ,3779)-0.5,v=h2(vI,vJ,3780)-0.5,k=mx(abs(u),abs(v))+0.03,
+    z=abs(vDx*u+vDy*v+7*fold),wedge=cut*mx(0,1-z/(26*k))*sstep(-25*k,35*k,vDy*u-vDx*v);
+  pdacWall=15+14*h2(vI,vJ,3712)+9*fold+6*wedge;
+  const radial=0.16-0.13*cut,e=rim+radial*(80-vF-rim)+23*fold-gap;
+  return sMin(mn(rim-3,e)-2*cut-14*wedge,0.32*room,25)
 }
 function pdacRoom(x,y,o,d){
   const X=x/1000,Y=y/1000;
@@ -184,12 +194,18 @@ function pdacNucleus(i,j,dx,dy,px,o){
   if(F[k]!==i||F[k+1]!==j){
     const h=hi(i,j,3721),x=9.2*(i+0.5+0.69*((h&65535)/65536-0.5)),
       y=9.2*(j+0.5+0.69*((h>>>16)/65536-0.5)),
-      e=pdacEdge(x,y,o),room=mn(e,pdacWall-e),t=h2(i,j,3722);
+      e=pdacEdge(x,y,o),wall=pdacWall,room=mn(e,wall-e),t=h2(i,j,3722);
     F[k]=i;F[k+1]=j;F[k+2]=0;
-    if(room>3.1&&(e<pdacWall*0.71||t>0.53)){
-      const r=3.55+3.25*h2(i,j,3723),w=cellInr(i,j,9.2,0.69,3721),
-        u=pdacEdge(x+1,y,o)-e,v=pdacEdge(x,y+1,o)-e,a=atan2(v,u)+2.21*(t-0.5);
-      F[k+2]=mn(0.9*room,mn(r,mx(3.35,1.42*w)));F[k+3]=cos(a);F[k+4]=sin(a);
+    if(room>3.1&&(e<wall*0.71||t>0.53)){
+      // A fold can put the luminal face at a different angle from the
+      // base. Orient the nucleus toward the nearer face and shorten
+      // it where the depth field steepens across a point.
+      const r=3.55+3.25*h2(i,j,3723),w=cellInr(i,j,9.2,0.69,3721),fit=!pdacWrap,
+        u=pdacEdge(x+1,y,o)-e,lu=u+wall-pdacWall,
+        v=pdacEdge(x,y+1,o)-e,lv=v+wall-pdacWall;
+      const base=fit?e/mx(1,hyp(u,v)):e,apex=fit?(wall-e)/mx(1,hyp(lu,lv)):wall-e,
+        a=(fit&&apex<base?atan2(lv,lu):atan2(v,u))+2.21*(t-0.5);
+      F[k+2]=mn(0.9*mn(base,apex),mn(r,mx(3.35,1.42*w)));F[k+3]=cos(a);F[k+4]=sin(a);
       F[k+5]=0.58+0.33*h2(i,j,3724)
     }
   }

@@ -564,6 +564,7 @@ function buildCoronal(){
   };
   ORG.splice(ORG.indexOf(pdu),1);ORG.splice(ORG.indexOf(pan),0,pdu);   // the pancreatic duct runs only in the pancreas: drawn just before it, so that nothing the pancreas covers shows round it
   pdacHead(pan,cbd);
+  serousCysts(pan);
   // The portal vein forms behind the neck of the pancreas and runs up and to the right, behind the first part of the duodenum and then in the free
   // edge of the lesser omentum, behind the bile duct and the hepatic artery, to the porta hepatis. There it divides into right and left branches,
   // which run into the liver with the ducts. The common hepatic artery leaves the coeliac trunk in front of the aorta and runs to the right above the
@@ -769,6 +770,7 @@ function buildCoronal(){
   const origin=[2,699,12,707];sma.join=[{sh:ao.sh,bx:origin}];ao.join.push({sh:sma.sh,bx:origin});
   kR.under=[urR,rra,rrv];kL.under=[urL,lra,lrv];
   renalCarcinoma(kL,lrv);
+  vhlKidneys(kR,kL);
   // (hil: where a node's hilum is, mm, and the direction inwards from it: here the lower end of the short axis)
   idcAxilla();
   flNodes();
@@ -853,6 +855,7 @@ function buildCoronal(){
     0.34,0.13),0.55,0.045);
   both(s=>NEW(add('Dentate nucleus',s<0?mirS(dent):dent,0,deepGrey,{k:3})));
   stemC.cb=cb;
+  addHaemangioblastoma(cb);
   const cbSh=mkShape(cp,1,0.15);
   both(s=>add('Cerebellum',s<0?mirS(cbSh):cbSh,0,cerebellum,cb));
   S.callosum=ST([[-26,61.5],[-14,58.8],[0,58.2],[14,58.8],[26,61.5]],2.1,3);
