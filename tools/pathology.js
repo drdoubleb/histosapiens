@@ -76,4 +76,28 @@ for(const id of syndrome.members){
   for(const other of syndrome.members)if(other!==id){
     E.setPathology(other);assert.deepEqual(E.identify(x*1000,y*1000,1),q,other+' leaked into '+id)}
 }
+// At high power the space between injured cells should have the pink
+// background of the basal row, without a pale rectangle around each cell.
+E.setPathology('lupus');
+for(const [pl,body,nucleus,vacuole,corners] of [
+  [1,[-98980.7,120892.3],[-98981.3,120892.3],[-98985.1,120899],[[-98981.7,120889.5],[-98981.7,120896.5]]],
+  [0,[271034,696025],[271033,696023],[271009,695987],[[271033,696019],[271039,696032]]]
+]){
+  E.setPlane(pl);
+  for(const sex of [0,1])for(const px of [0.075,0.125,0.25,0.5]){
+    E.setSex(sex);
+    const at=(p,part)=>{
+      const q=E.identify(...p,px);
+      assert.equal(q.part,part,p+' at '+px+' µm/px');
+      return q.rgb
+    };
+    const [red,green]=at(body,'Apoptotic keratinocyte');
+    assert.ok(red-green>120&&at(nucleus,'Apoptotic keratinocyte')[0]<140,'pink body and dense nucleus');
+    assert.ok(at(vacuole,'Basal vacuolar change')[1]>210,'clear vacuole');
+    for(const p of corners){
+      const g=at(p,'Stratum basale')[1];
+      assert.ok(g>100&&g<180,'basal cytoplasm at '+p)
+    }
+  }
+}
 console.log('Pathology passed for '+cases.length+' selections, '+fields+' fields and '+tiles+' tiles');

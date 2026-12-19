@@ -44,6 +44,12 @@ Compare glomeruli in either kidney. In most tufts, extra endocapillary and mesan
 
 On the anterior mitral leaflet, Libman–Sacks vegetations sit on both surfaces above areas of fibrinoid injury. The case supplies the clinical context. H&E alone cannot establish the composition of immune deposits or exclude infection.
 
+### Basal injury at high power
+
+In the lower row, compare the small, intensely pink keratinocytes and their dark, condensed nuclei with the pale, vacuolated cells beside them. The upper row shows an earlier rendering in which the pale rim extended into the space between cells.
+
+![Earlier and corrected views of basal injury on the nose at two magnifications and on the forearm](lupus-basal.webp)
+
 ## PTEN hamartoma tumor syndrome
 
 **Cowden syndrome** selects five lesions together. You can also find each under **Individual lesions**. A patient may have a different combination.

@@ -64,15 +64,18 @@ function lupusSkin(x,y,px,s,dep,j){
     const f=h2(k,skSide,1942);
     if(f>0.76*flare)return false;
     const a=det(px,1.2,5),v=r-4.1-0.42*speck(x/8,y/7);
-    const radius=hyp(u,v*0.84);
+    // Fade the injury back into basal cytoplasm around the cell, before
+    // reaching the edges of its 6.5 µm place in the row.
+    const radius=hyp(u,v*0.84),rim=sstep(3.25,2.68,radius);
+    gLab=!rim&&a?'Stratum basale':f<0.12?'Apoptotic keratinocyte':'Basal vacuolar change';
     if(f<0.12){
-      const body=aa(2.93-radius,px+0.52);
-      gLab='Apoptotic keratinocyte';
-      oE+=mix(0.86,0.18+1.26*body,a);oH+=mix(0.13,0.065+nucl(u+0.39,v,1.03,0.85,1,0,px,2.03,0.1),a)
+      const body=aa(2.65-radius,px+0.52);
+      oE+=mix(0.86,0.55+rim*(1.26*body-0.37),a);
+      oH+=mix(0.13,0.2+rim*(nucl(u+0.39,v,1.03,0.85,1,0,px,2.03,0.1)-0.135),a)
     }else{
       const clear=aa(3.2-radius,px+0.57);
-      gLab='Basal vacuolar change';
-      oE+=mix(0.23,0.49-0.42*clear,a);oH+=mix(0.12,0.14-0.11*clear+nucl(u,v-1.51,1.36,1.42,1,0,px,1.79,0.35),a)
+      oE+=mix(0.23,0.55-rim*(0.06+0.42*clear),a);
+      oH+=mix(0.12,0.2+rim*(nucl(u,v-1.51,1.36,1.42,1,0,px,1.79,0.35)-0.06-0.11*clear),a)
     }
     return true
   }
