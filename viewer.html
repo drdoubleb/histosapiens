@@ -701,6 +701,9 @@ function setMode(nsex,npl){
   const st=tour[cur];
   if(st&&((st.pl|0)!==plane||st.sex!==undefined&&st.sex!==sex)){
     st.el.setAttribute('aria-current','false');$('count').textContent='–'}
+  // A manual anatomy change may leave the section on which this case
+  // is illustrated. Keep its findings available and show normal tissue.
+  if(pathology&&caseView?.sex!==undefined&&caseView.sex!==sex)setSlideCase('');
   setPins();
   document.querySelectorAll('#sexsw button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sex===sex?'true':'false'));
   document.querySelectorAll('#plsw button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.pl===plane?'true':'false'));
@@ -1271,7 +1274,7 @@ function drawMini(){if(!mini||small())return;
   // Mark the sites in this section even when the lesion is subpixel here.
   if(pathology){
     mctx.lineWidth=1.5;mctx.strokeStyle='#3a2255';mctx.fillStyle='#f9bc5b';
-    for(const st of cases.find(c=>c.id===pathology).stops)if((st.pl|0)===plane){
+    for(const st of cases.find(c=>c.id===pathology).stops)if((st.pl|0)===plane&&(st.sex===undefined||st.sex===sex)){
       mctx.beginPath();mctx.arc((st.x*1000-mini.x0)/mini.px,(st.y*1000-mini.y0)/mini.px,2.7,0,2*Math.PI);
       mctx.fill();mctx.stroke()}
   }

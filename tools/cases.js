@@ -54,6 +54,23 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     assert.ok(await buttons.count()>=3);
     await pg.waitForFunction(()=>document.getElementById('crumb').textContent.includes('Tubular adenoma'));
     await allCases(32);
+    // Case search works even with a different system selected. A case
+    // drawn on one anatomy must switch to it and return to it on comparison.
+    for(const [query,id] of [['GBM','gbm'],['GCTB','gct'],['atherosclerosis','athero'],['ccRCC','rcc']]){
+      await visit(query);
+      assert.equal(await pg.evaluate(()=>histo.pathology()),id,query)
+    }
+    await pg.click('#sexsw [data-sex="1"]');
+    await visit('invasive ductal carcinoma');await wait('idc');
+    assert.deepEqual(await pg.evaluate(()=>histo.mode()),[0,1]);
+    const breast=await pg.evaluate(()=>histo.view()),mass=await field();
+    await pg.click('#sexsw [data-sex="1"]');await wait('');
+    assert.equal(await pg.getAttribute('#showNormal','aria-pressed'),'true');
+    assert.notDeepEqual(await field(),mass);
+    await pg.click('#showCase');await wait('idc');
+    assert.deepEqual(await pg.evaluate(()=>histo.mode()),[0,1]);
+    assert.deepEqual(await pg.evaluate(()=>histo.view()),breast);
+    assert.deepEqual(await field(),mass);
     await visit('tubular adenoma');
     assert.equal(await pg.evaluate(()=>histo.pathology()),'adenoma');
     // Change case while work on other sections is still outstanding.

@@ -11,7 +11,8 @@ Common settings, as environment variables:
 | `PLANE` | 0 coronal (default), 1 sagittal, 2 the slide of transverse sections. For tools that do not take the plane as an argument. |
 | `SEX` | 0 female (default), 1 male. |
 | `BUILD` | Directory of the build under test. Default `build/`. `BUILD=build/ref/build` runs any tool on the reference build. |
-| `PATHOLOGY` | Optional case ID for rendering, probes and timing. Use `ptc`, `colon`, `adenoma`, `aml`, `lupus`, `cowden` or an individual lesion ID from `src/08_pathology.js`. Leave unset for the regression suite. |
+| `PATHOLOGY` | Optional case ID for rendering, probes and timing. Use `ptc`, `colon`, `adenoma`, `aml`, `gbm`, `gct`, `idc`, `rcc`, `athero`, `lupus`, `cowden` or an individual lesion ID from `src/08_pathology.js`. Leave unset for the regression suite. |
+| `REF_PATHOLOGY` | Optional case to use in the reference engine instead of `PATHOLOGY`. For example, `REF_PATHOLOGY='' PATHOLOGY=gbm node tools/time.js 0 0 "Tumor -27 50"` compares the tumor with normal tissue in an older build. |
 | `CHECK_JOBS` | Maximum concurrent checks in `check.js` (default 2). |
 | `REF` | Directory of the build to compare against. Default `build/ref/build`, written by `ref.js`. |
 
@@ -49,8 +50,8 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `glands.js` | Tests centroacinar and myoepithelial nuclei, eccrine duct rows and ceruminous glands. |
 | `glomeruli.js` | Checks loop lumens, mesangium, vascular pole, macula densa, papillary drainage and medullary colour. |
 | `mammary.js` | Traces the five ducts to separate lobules, tests three acinar branches on each and checks the two epithelial layers. |
-| `pathology.js` | Tests every finding at multiple powers in both anatomies, including switching off and back on, tile agreement, finding labels, differences in gland formation between hepatic deposits, crypt spacing at the stalk–head junction, independent selection of the carcinoma, adenomas and hamartomatous polyps and syndrome composition. |
-| `cases.js` | Tests all system tours, filtering, case navigation, the **All cases** button on desktop and phone, real worker rendering, comparison in place and phone fallback. |
+| `pathology.js` | Tests every finding at multiple powers in each applicable anatomy, including switching off and back on, tile agreement, finding labels, differences in gland formation between hepatic deposits, crypt spacing at the stalk–head junction, independent selection of the carcinoma, adenomas and hamartomatous polyps and syndrome composition. Checks also cover pseudopalisading and vascular tufts, multiple nuclei within a giant cell, the preserved joint surface, breast in situ and invasive patterns, the course of the renal vein tumor thrombus and eccentric coronary narrowing. |
+| `cases.js` | Tests all system tours, filtering, case navigation, switching anatomy in the breast case, the **All cases** button on desktop and phone, real worker rendering, comparison in place and phone fallback. |
 | `thyroid.js` | Checks the follicular and capillary linings, capsule, papillary margins, vascular cores, redraws and mean colour. |
 | `endocrine.js` | Checks both adrenal glands, cortical zones, vein and pineal microanatomy including redraws at a shifted origin. |
 | `lymphoid.js` | Follows a secondary follicle from the capsule to the medulla and measures light and dark zone separation across magnifications. |
@@ -138,6 +139,7 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `render.js out.png cx cy width_um [W] [H]` | One view to a PNG. Prints the pixel size, microseconds per pixel and the label at the centre. |
 | `flag.js out.png cx cy width_um [organ] [W] [H]` | The same view with every sample of one organ painted green (by default the body wall's plain "Skeletal muscle"), and the share of the view it takes. Shows the strips of the wall's own tissue left between named muscles, tendons and ligaments laid into it. |
 | `sheet.js name "cx,cy,width;..." [cols] [size]` | Several views in one contact sheet, `out/name.png`. The same place at several widths is the quickest way to see a tissue across magnifications. |
+| `ba.js out.webp --case id [finding…]` | Compares normal and affected tissue at the same coordinates in the working build. Supply finding numbers starting at 1 or omit them for all findings. Each column uses the plane and anatomy of its finding. |
 | `ba.js out.png plane sex "name cx cy width [plane] [sex]" ...` | Before-and-after sheet: reference build above, working build below, each view named. Use underscores for spaces in a name. For pull requests. |
 | `truth.js out.png plane sex cx cy width_um [N]` | Three panels: reference, working, and the working build rendered eight times finer and averaged down. The third is what the first two should look like. Prints how far each is from it. |
 | `shot.js out.png W H [mobile] action ...` | Screenshot of the real page after actions (`stop:12 wait:6000 key:s click:#id shot`). For the interface, the tour and phone layout. |

@@ -92,7 +92,7 @@ function catalogue(){
   }
   for(const c of cases){
     const first=c.stops[0];
-    add(c.name,c.summary||c.detail||c.system,first.pl|0,-1,c.aliases,null,'Pathology',null,c,0);
+    add(c.name,c.summary||c.detail||c.system,first.pl|0,first.sex??-1,c.aliases,null,'Pathology',null,c,0);
     c.stops.forEach((st,i)=>add(st.t,st.s,st.pl|0,st.sex??-1,c.name+' '+c.short,null,c.short,null,c,i))
   }
   return entries
