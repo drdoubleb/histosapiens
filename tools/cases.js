@@ -49,20 +49,40 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     await pg.click('#showCase');await wait('ptc');assert.deepEqual(await field(),original);
     await allCases(32);
     await pg.selectOption('#systemChoice','Digestive');
-    assert.deepEqual(await pg.locator('[data-case]').evaluateAll(es=>es.map(e=>e.dataset.case).sort()),['adenoma','colon','polyp']);
+    assert.deepEqual(await pg.locator('[data-case]').evaluateAll(es=>es.map(e=>e.dataset.case).sort()),['adenoma','colon','pdac','polyp']);
     await pg.click('[data-case="adenoma"]');await wait('adenoma');
     assert.ok(await buttons.count()>=3);
     await pg.waitForFunction(()=>document.getElementById('crumb').textContent.includes('Tubular adenoma'));
     await allCases(32);
     // Case search works even with a different system selected. A case
     // drawn on one anatomy must switch to it and return to it on comparison.
-    for(const [query,id] of [['osteosarcoma','osteo'],['follicular lymphoma','fl'],
+    for(const [query,id] of [['pancreatic ductal adenocarcinoma','pdac'],['classic Hodgkin lymphoma','chl'],
+        ['osteosarcoma','osteo'],['follicular lymphoma','fl'],
         ['melanoma','mel'],['GBM','gbm'],['butterfly glioma','gbm'],['lung adenocarcinoma','lung'],
         ['Homer Wright rosette','med'],['FTC','ftc'],['GCTB','gct'],['atherosclerosis','athero'],['ccRCC','rcc']]){
       await visit(query);
       assert.equal(await pg.evaluate(()=>histo.pathology()),id,query)
     }
-    await pg.click('#sexsw [data-sex="1"]');
+    await visit('prostate adenocarcinoma');await wait('pca');
+    assert.deepEqual(await pg.evaluate(()=>histo.mode()),[1,0]);
+    const prostate=await pg.evaluate(()=>histo.view());
+    await pg.click('#sexsw [data-sex="0"]');
+    assert.equal(await pg.evaluate(()=>histo.pathology()),'');
+    assert.equal(await pg.locator('#stops [aria-current="true"]').count(),0);
+    await pg.click('#showCase');await wait('pca');
+    assert.deepEqual(await pg.evaluate(()=>histo.mode()),[1,0]);
+    assert.deepEqual(await pg.evaluate(()=>histo.view()),prostate);
+    assert.equal(await buttons.first().getAttribute('aria-current'),'true');
+    // Rib tiles usually share the same anatomy. A male-only metastasis
+    // must reach the actual pixels, even at high power in this region.
+    await buttons.filter({hasText:'Left rib metastasis'}).click();
+    await pg.click('#obj [data-m="20"]');await wait('pca');
+    const rib=await field();
+    await pg.click('#showNormal');await wait('');
+    assert.notDeepEqual(await field(),rib);
+    await pg.click('#sexsw [data-sex="0"]');
+    await pg.click('#showCase');
+    assert.equal(await pg.locator('#stops [aria-current="true"]').count(),0);
     await visit('invasive ductal carcinoma');await wait('idc');
     assert.deepEqual(await pg.evaluate(()=>histo.mode()),[0,1]);
     const breast=await pg.evaluate(()=>histo.view()),mass=await field();

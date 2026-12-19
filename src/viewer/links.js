@@ -100,7 +100,9 @@ function restoreLink(){
   const pl=PLN.indexOf((p.get('plane')||'').toUpperCase());
   const sx=p.get('sex')==='male'?1:0,required=st?.sex??c?.sex;
   const section=guided||pl<0?(st?.pl??c?.stops[0].pl??0):pl;
-  setMode(normal?sx:(required??sx),section);
+  // A named comparison uses the anatomy of its finding. An exact
+  // normal view can also have been shared after a manual anatomy change.
+  setMode(normal&&(!guided||p.has('sex'))?sx:(required??sx),section);
   cur=k;setSlideCase(normal?'':path);
   if(st)markStop();
   if(labelsOn!==(p.get('labels')!=='0'))toggleLabels();

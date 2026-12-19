@@ -186,6 +186,7 @@ function buildCoronal(){
   const ptS=s=>EL(s*13,262.6,1.45,2.7,0,2),ptI=s=>EL(s*22.5,298.4,1.5,2.7,s*0.7,2),ptSh=[[ptS(1),ptI(1)],[ptS(-1),ptI(-1)]];
   both(s=>add('Thyroid',SP(sgn([[12.2,252],[19,245],[28,251],[32.5,270],[29,290],[20,299],[13,292],[12,272]],s),2),0,thyroid,{pt:ptSh[s>0?0:1]}));
   addMelPrimary();
+  pcaDeposits();
   addFtc(ORG.find(o=>o.fn===thyroid&&o.sh.bx0>0));
   NEW(add('Ilium',EL(124,858,1.88,1.56,0.48,0.5),0.26,flMarrow,{path:'fl',red:0.85}));
   both(s=>add('Superior parathyroid gland',ptSh[s>0?0:1][0],0,parathyroid));
@@ -259,6 +260,7 @@ function buildCoronal(){
     a.mouths=[];a.tcl=atriumTile;
     for(const v of a.ports){v.atr=a;v.fn=inlet;if(v.w)v.tcl=inletTile}}
   add('Heart',SP([[-6,392],[18,388],[42,398],[62,420],[77,455],[84,492],[80,520],[63,533],[30,537],[-5,534],[-29,521],[-39,492],[-38,452],[-30,416]],4,true),0.48,heart,{grv:[[-37.6,447.75,4800,5],[72.5,441.9,4800,5.5]]});
+  chlNodes();
   const nodes=thoracicNodes();
 
   // From proximal to distal on the arch. Follow the brachiocephalic
@@ -437,7 +439,8 @@ function buildCoronal(){
   add('Ovary',rightOvary,0,ovary,{cx:-40,cy:846,sg:-1,sex:0});add('Ovary',leftOvary,0,ovary,{cx:42,cy:844,sg:1,sex:0});
   const prostateShape=EL(0,906.5,17,10.5,0,2);
   const paired=spermaticTract(false,prostateShape);
-  add('Prostate',prostateShape,0,prostate,{cx:0,cy:906.5,sex:1,
+  const pca=NEW(add('Prostate',EL(10.25,909.25,5.38,3.87,-0.35,1.26),0.8,pcaPrimary,{path:'pca',sex:1}));
+  pca.pcaHost=add('Prostate',prostateShape,0,prostate,{cx:0,cy:906.5,sex:1,
     paired:(X,Y,r)=>Y<906.9+r&&abs(X)<15+r&&sdf(paired,abs(X),Y)<0.46+0.52*sstep(900.66,898.84,Y)+r});
   S.scrot=mkShape(crSpline(mirrorHalf([[0,920],[9,921.5],[19,935],[24,956],[21,976],[11,986.5],[0,988.5]]),true,1),6,0.5,true);
   const maleOnly=l=>(l[0]===-16&&l[1]===830)||(l[0]===16&&l[1]===834)||(l[0]===-57&&l[1]===836)||(l[0]===-44&&l[1]===862);
@@ -560,6 +563,7 @@ function buildCoronal(){
     return mrgG(cbd,pdu,375,X,Y)>t+r
   };
   ORG.splice(ORG.indexOf(pdu),1);ORG.splice(ORG.indexOf(pan),0,pdu);   // the pancreatic duct runs only in the pancreas: drawn just before it, so that nothing the pancreas covers shows round it
+  pdacHead(pan,cbd);
   // The portal vein forms behind the neck of the pancreas and runs up and to the right, behind the first part of the duodenum and then in the free
   // edge of the lesser omentum, behind the bile duct and the hepatic artery, to the porta hepatis. There it divides into right and left branches,
   // which run into the liver with the ducts. The common hepatic artery leaves the coeliac trunk in front of the aorta and runs to the right above the
