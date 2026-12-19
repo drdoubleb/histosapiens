@@ -2,7 +2,7 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files. The browser computes every pixel as you look at it. At 40× the coronal slide would be about 25 terapixels. The page is about 1160 KB, or 442 KB compressed in transit.
+`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files. The browser computes every pixel as you look at it. At 40× the coronal slide would be about 25 terapixels. The page is about 1179 KB, or 448 KB compressed in transit.
 
 This is a stylised teaching model. [Explore the pathology cases and compare matched fields](docs/pathology/README.md). [Compare the breast, endocrine glands, immune cells, peripheral nerves and vessels](docs/histology-review/README.md) in nine before-and-after plates. [Compare the vocal fold, gastric vessels, glands, renal blood and marrow](docs/slide-refinements/README.md) at matched magnifications. [Eight microscope comparisons](docs/refinements.md) show the ciliary body, eyelashes, retinal vessels, marrow, kidney, sweat duct and two bowel junctions. See the [illustrated guide to normal histology](docs/normal-histology.md) for ten before-and-after plates, exact field positions and the limits of the model. The [earlier review](docs/pre-pathology-review.md) also covers whole-body anatomy, zoom behaviour and navigation.
 
@@ -14,6 +14,7 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 | --- | --- | --- |
 | Pan, zoom | Drag, scroll; double-click to zoom in | Drag, pinch; double-tap to zoom in |
 | Identify tissue | Hover to preview. Click to pin. Press Escape or × to dismiss. | Tap to pin. Tap × to dismiss. |
+| Share the current view | **Copy link** in the bottom bar | Tap the chain icon beside the tissue name |
 | Search the slide | Press `/`, type, then use ↑ or ↓ and Enter. Escape clears the search. | Menu → Search the slide |
 | Turn slide labels on or off | Press `A` or use **Slide labels** | Tap **Labels** |
 | Next / previous tour stop | Right arrow, Page Down or space / Left arrow, Page Up | The ‹ › buttons |
@@ -30,26 +31,30 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 
 The bar at the bottom names the selected tissue, for example "Kidney › Proximal tubule". Without a pin it follows the mouse or reads the centre of the screen on a phone. The **Basic tour** starts with 47 stops. Choose one of 13 system tours to study a particular part of the body. The extended tour has 337 stops across the three slides, including the original thyroid case at the end. Each tour has its own numbering, arrows and auto-play. A stop that needs another section or anatomy switches for you.
 
+**Sharing a view.** Choose **Copy link** or copy the address once the slide stops moving. A link to a guided finding, such as the [Homer Wright rosette](https://www.drdoubleb.com/histosapiens/#case=med&finding=homer-wright-rosette), frames the subject for the receiving screen. [Tour stops](https://www.drdoubleb.com/histosapiens/#tour=extended&stop=thyroid) work the same way. After you pan or zoom, the link keeps the centre and magnification, so a phone shows a smaller area around the same point. Use [this 40× field](https://www.drdoubleb.com/histosapiens/#case=gbm&finding=pseudopalisading&plane=coronal&x=-26.81&y=46.66&zoom=40) to see the difference.
+
+The link keeps the anatomy, section, label settings and **Normal** comparison. Try [the same finding in normal brain](https://www.drdoubleb.com/histosapiens/#case=gbm&finding=pseudopalisading&normal=1), then switch to **Pathology**. Playback stays paused. If the browser blocks clipboard access, the viewer selects the link for manual copying. **Copy link** in a downloaded file uses the public site address so your local file path stays private.
+
 **Pathology** opens a library of tumors, conditions, syndromes and individual lesions. The slide starts with normal tissue. Pick a case, then use its **Findings** list or the arrows to follow the changes between organs. At low power, rose labels mark representative sites. The overview map on larger screens marks them in gold. Each section shows only the sites present in that cut.
 
 Select **Normal** to compare the same coordinates and magnification, then **Pathology** to bring back the findings. With the panel hidden, use the button marked ⇄. Moving to another finding restores the case. **All cases** and **Tours** return to normal. One case is active at a time. The Cowden syndrome case brings together five lesion types that are also available separately.
 
-| Case | What to compare |
+| Open a case | What to compare |
 | --- | --- |
-| Papillary thyroid carcinoma | Fibrovascular cores and nuclear features in the right lobe, then metastases in ipsilateral level VI and IV nodes. |
-| Follicular thyroid carcinoma | [Capsular and venous invasion](docs/pathology/ftc.webp) in a left thyroid nodule. Compare the microfollicles with those in [two bone metastases](docs/pathology/ftc-bone.webp). |
-| Colon adenocarcinoma | [Residual adenoma, invasive glands, cribriform growth and tumor buds](docs/pathology/colon-progression.webp) in the transverse colon. Compare [the two nodes, two liver deposits and brain metastasis](docs/pathology/colon-deposits.webp) for differences in gland formation. |
-| Tubular adenoma | [Two descending colon polyps](docs/pathology/adenoma.webp) with low-grade dysplasia. Trace the crypts [from the stalk to the head](docs/pathology/adenoma-stalk.webp) of one, then compare the broad base of the other. |
-| Acute myeloid leukemia with t(8;21) | Hypercellular vertebral and rib marrow, circulating blasts and an Auer rod. |
-| Glioblastoma | Follow the tumor [across the corpus callosum](docs/pathology/gbm-callosum.webp) into the opposite hemisphere. Look for [pseudopalisading around necrosis and microvascular proliferation](docs/pathology/gbm.webp). |
-| Medulloblastoma | [A mass in the cerebellar vermis](docs/pathology/med.webp) projecting into the fourth ventricle. Compare a Homer Wright rosette with a nearby capillary. |
-| Lung adenocarcinoma | [A peripheral right upper lobe primary](docs/pathology/lung.webp) with lepidic growth at the edge, invasive acinar glands and papillae. |
-| Giant cell tumor of bone | [An eccentric distal femoral lesion](docs/pathology/gct.webp) extending toward the articular surface. Compare the nuclei in giant cells with those of the mononuclear stromal cells. |
-| Invasive ductal carcinoma | [A right breast primary, adjacent ductal carcinoma in situ and a matching axillary metastasis](docs/pathology/idc.webp). The case opens on the female anatomy. |
-| Clear cell renal cell carcinoma | [A left upper pole mass and tumor thrombus](docs/pathology/rcc.webp). Follow the same capillary-rich nests from the renal parenchyma into the renal vein. |
-| Atherosclerosis | [A fatty streak and more advanced plaques](docs/pathology/athero.webp) in two coronary arteries, the carotid bulb and the infrarenal aorta. |
-| Systemic lupus erythematosus | Proliferative glomerular lesions, interface dermatitis with [apoptotic keratinocytes](docs/pathology/lupus-basal.webp) and Libman–Sacks vegetations on the mitral valve. |
-| PTEN hamartoma tumor syndrome (Cowden syndrome) | Two facial trichilemmomas, [tongue and hard palate papules](docs/pathology/cowden-oral.webp), hamartomatous polyps, thyroid nodules and dysplastic gangliocytoma of the cerebellum. |
+| [Papillary thyroid carcinoma](https://www.drdoubleb.com/histosapiens/#case=ptc) | Fibrovascular cores and nuclear features in the right lobe, then metastases in ipsilateral level VI and IV nodes. |
+| [Follicular thyroid carcinoma](https://www.drdoubleb.com/histosapiens/#case=ftc) | [Capsular and venous invasion](docs/pathology/ftc.webp) in a left thyroid nodule. Compare the microfollicles with those in [two bone metastases](docs/pathology/ftc-bone.webp). |
+| [Colon adenocarcinoma](https://www.drdoubleb.com/histosapiens/#case=colon) | [Residual adenoma, invasive glands, cribriform growth and tumor buds](docs/pathology/colon-progression.webp) in the transverse colon. Compare [the two nodes, two liver deposits and brain metastasis](docs/pathology/colon-deposits.webp) for differences in gland formation. |
+| [Tubular adenoma](https://www.drdoubleb.com/histosapiens/#case=adenoma) | [Two descending colon polyps](docs/pathology/adenoma.webp) with low-grade dysplasia. Trace the crypts [from the stalk to the head](docs/pathology/adenoma-stalk.webp) of one, then compare the broad base of the other. |
+| [Acute myeloid leukemia with t(8;21)](https://www.drdoubleb.com/histosapiens/#case=aml) | Hypercellular vertebral and rib marrow, circulating blasts and an Auer rod. |
+| [Glioblastoma](https://www.drdoubleb.com/histosapiens/#case=gbm) | Follow the tumor [across the corpus callosum](docs/pathology/gbm-callosum.webp) into the opposite hemisphere. Look for [pseudopalisading around necrosis and microvascular proliferation](docs/pathology/gbm.webp). |
+| [Medulloblastoma](https://www.drdoubleb.com/histosapiens/#case=med) | [A mass in the cerebellar vermis](docs/pathology/med.webp) projecting into the fourth ventricle. Compare a Homer Wright rosette with a nearby capillary. |
+| [Lung adenocarcinoma](https://www.drdoubleb.com/histosapiens/#case=lung) | [A peripheral right upper lobe primary](docs/pathology/lung.webp) with lepidic growth at the edge, invasive acinar glands and papillae. |
+| [Giant cell tumor of bone](https://www.drdoubleb.com/histosapiens/#case=gct) | [An eccentric distal femoral lesion](docs/pathology/gct.webp) extending toward the articular surface. Compare the nuclei in giant cells with those of the mononuclear stromal cells. |
+| [Invasive ductal carcinoma](https://www.drdoubleb.com/histosapiens/#case=idc) | [A right breast primary, adjacent ductal carcinoma in situ and a matching axillary metastasis](docs/pathology/idc.webp). The case opens on the female anatomy. |
+| [Clear cell renal cell carcinoma](https://www.drdoubleb.com/histosapiens/#case=rcc) | [A left upper pole mass and tumor thrombus](docs/pathology/rcc.webp). Follow the same capillary-rich nests from the renal parenchyma into the renal vein. |
+| [Atherosclerosis](https://www.drdoubleb.com/histosapiens/#case=athero) | [A fatty streak and more advanced plaques](docs/pathology/athero.webp) in two coronary arteries, the carotid bulb and the infrarenal aorta. |
+| [Systemic lupus erythematosus](https://www.drdoubleb.com/histosapiens/#case=lupus) | Proliferative glomerular lesions, interface dermatitis with [apoptotic keratinocytes](docs/pathology/lupus-basal.webp) and Libman–Sacks vegetations on the mitral valve. |
+| [PTEN hamartoma tumor syndrome (Cowden syndrome)](https://www.drdoubleb.com/histosapiens/#case=cowden) | Two facial trichilemmomas, [tongue and hard palate papules](docs/pathology/cowden-oral.webp), hamartomatous polyps, thyroid nodules and dysplastic gangliocytoma of the cerebellum. |
 
 [See the comparison plates and limitations of each teaching case.](docs/pathology/README.md)
 
@@ -258,7 +263,8 @@ A third slide carries transverse sections in rows from rostral to caudal, dorsal
 - **Serous cavities are slits.** The peritoneal cavity of the sagittal section is not a space but a set of slits between folds of fat: between two folds, beside an organ (whose outer surface becomes serosa) and along the wall. Each region of fat between slits is an organ of its own, outlined through them, and each point finds its nearest slit. Beside it the fat cells end, moulded, against a thin layer of collagen under a mesothelium of flat cells with flat nuclei, and between the two mesothelia lies the gap. From far off a slit is a line of its mean tone, measured, its own width or half a pixel, whichever is wider, as the fissures of the lungs are.
 - **Stroma** has no preferred axis. Fibre direction is set on a coarse grid and turns smoothly between its nodes, each node carrying its own wavy fibre texture, so bundles sweep and interweave. A fibroblast or smooth-muscle nucleus lies along the fibre that passes through its own centre. Capsules, fascia and adventitia run parallel to their surface instead, and the muscle of an elastic artery waves with its lamellae.
 - **Colour** is Beer–Lambert absorbance. Tissue functions deposit haematoxylin and eosin (plus red cells, carbon and brown pigment), and the stain amounts are converted to RGB at the end.
-- **Pathology** uses the same tissue functions for drawing, labels and point inspection. The case may change a shared renderer such as blood or marrow, alter a lining or give a mass its own outline. A tumor can draw its own glands at several sites. Each tile and overview is keyed by case as well as plane and anatomy. The viewer can compare the same field without rebuilding the anatomy grids. Pathology tiles use the bounded cache, including coarse views.
+- **Pathology** uses the same tissue functions for drawing, labels and point inspection. The case may change a shared renderer such as blood or marrow, alter a lining or give a mass its own outline. A tumor can draw its own glands at several sites. Each tile and overview is keyed by case as well as plane and anatomy. The viewer can compare the same field without rebuilding the anatomy grids. Each plane keeps a normal organ index and one for the most recently drawn case. A tile checks only the applicable outlines, even with many cases in the same region. The plane still builds the base shapes when first used. Pathology tiles share a bounded cache, including coarse views. The viewer keeps up to twelve overview maps.
+- **Shared views** use URL fragments. The viewer resolves the section before requesting tiles, so opening a sagittal field can skip the large coronal grids. The one-file download includes the full catalogue. Rendering workers receive only the identifiers and syndrome membership from that catalogue.
 - **The viewer** requests 256-pixel tiles from web workers and caches them at power-of-two levels. While a tile loads, the viewer can draw a coarser tile with finer ones on top. Switching anatomy reuses tiles only where the whole tile is shared, including the transverse sections. For example, at the uterus a switch to male anatomy clears the old view and the overview while the new ones load. Only the pixel counter changes when background tiles arrive after the view is complete.
 - **Memory** depends largely on the section grids each worker has built. The coronal grids take about 128 MiB per worker and the sagittal grids another 57 MiB. The viewer leaves one processor free where possible and uses up to three workers on small screens or twelve on larger screens. When the browser reports device memory it also limits the count to one worker per GiB, with at least one worker. On small screens or devices reporting 4 GiB or less, hovering over a section never builds its grids. Elsewhere a sustained hover can prepare one copy in a free worker.
 - **Structure lookup.** The renderer keeps a list of nearby organs for each 32 mm strip of the section. A part of the body that has an outline of its own (the hand, with its fingers apart) is asked about only by the tiles that reach it. Tour stops that name a structure (a glomerulus, a megakaryocyte) search for its label near a starting point. If the centre of the matches falls between cells, the viewer picks the nearest match that still carries the label at high power. The code printed on each slide's label is a working QR code for the page's own address, drawn from 29 numbers in the page.
@@ -271,6 +277,7 @@ A third slide carries transverse sections in rows from rostral to caudal, dorsal
 | --- | --- |
 | `index.html` | The built page. This is what GitHub Pages serves. |
 | `viewer.html` | The page template: interface, tile cache, workers, tour. |
+| `src/viewer/links.js` | Share a case, finding, tour stop or exact field, and restore it from the address. |
 | `src/viewer/library.js` | Tour selection, pathology library, findings and comparison in place. |
 | `src/viewer/atlas.js` | Local search, keyboard controls and the optional field labels. |
 | `src/viewer/landmarks.json` | Additional anatomy and histology destinations checked by `node tools/landmarks.js`. |
@@ -324,7 +331,7 @@ A third slide carries transverse sections in rows from rostral to caudal, dorsal
 | `src/07_sagittal.js` | The midsagittal body plan. |
 | `src/07b_transverse.js` | The slide of transverse sections. |
 | `src/07c_duct.js` | Ampulla of the vas deferens, duct of the seminal vesicle, their common route to the seminal colliculus, and the bulbourethral gland and duct. |
-| `src/08_pathology.js` | Case catalogue, syndrome membership and case selection. |
+| `src/08_pathology.js` | Case catalogue, permanent finding IDs and syndrome membership. |
 | `src/08a_aml.js` | Myeloblasts and marrow composition. |
 | `src/08b_breast.js` | Invasive breast carcinoma, adjacent in situ disease and axillary spread. |
 | `src/08c_colon.js` | Colon primary and five metastases with different proportions of open glands, cribriform growth and solid nests. |
@@ -339,7 +346,7 @@ A third slide carries transverse sections in rows from rostral to caudal, dorsal
 | `src/08t_gct.js` | Giant cell tumor of the distal femur, adjacent cancellous bone and foci of bleeding. |
 | `src/08v_atheroma.js` | Eccentric intimal lesions in coronary, carotid and aortic sections. |
 | `src/08_section.js` | Low- and high-power stain texture, chromatin and rounded tissue profiles. |
-| `src/09_api.js` | Sampling, the tile renderer and the engine's interface. |
+| `src/09_api.js` | Case selection, spatial indexes, sampling, the tile renderer and the engine's interface. |
 | `build.js` | Concatenates `src/` into `viewer.html` and writes `index.html`. Also moves the engine's numeric working variables into a typed array, which makes it about 12% faster, and leaves the engine's comments out of the page, which makes it about 30% smaller. The commented source is in `src/`. |
 | `tools/` | Node scripts for rendering, measuring and checking without a browser. `tools/README.md` lists them. |
 | `CLAUDE.md` | Working notes for whoever changes the slide next, person or AI: the rules, the checks, and what was learned about keeping tone steady across magnifications. |
@@ -354,9 +361,13 @@ node build.js
 
 `node build.js --check` also renders over two thousand small tiles from the plain source and from the built engine and stops if any differ. Run it after adding or changing module-level variables in `src/`.
 
-To add a tissue: write a function `(x, y, px, d, organ)` that adds to the stain accumulators and sets a label, give it a shape in `src/06_world.js` or `src/07_sagittal.js` with `add(...)` or `tubeOrg(...)`, and optionally add a tour stop to `STOPS` in `viewer.html`. Give a stop a `sys` for its system and use `basic:true` for the introductory route.
+To add a tissue: write a function `(x, y, px, d, organ)` that adds to the stain accumulators and sets a label, give it a shape in `src/06_world.js` or `src/07_sagittal.js` with `add(...)` or `tubeOrg(...)`, and optionally add a tour stop to `STOPS` in `viewer.html`. Give a stop a permanent `id` and a `sys` for its system and use `basic:true` for the introductory route.
 
-**Adding a case.** Register an ID, name, short name, type, system, aliases and guided stops in `src/08_pathology.js`. A stop needs a title `t`, caption `s`, section `pl`, position `x,y` in mm and width `w` in µm. For a case illustrated on only one anatomy, put `sex:0` (female) or `sex:1` (male) on the case and on its registered outlines. The findings inherit the case setting. Give one stop per representative site a short `site` label for low power. Use `pathOn('id')` at the relevant tissue or register an outline with `{path:'id'}` to exclude it from normal tiles. A syndrome can list existing lesion IDs in `members`, in tour order. Their original drawing functions and stops are reused. Select a case with `E.setPathology('colon')` and reset with `E.setPathology('')`. The catalogue drives the menu, search, worker rendering and regression checks. Run `node tools/pathology.js` after building and inspect the joins and cell detail at more than one scale.
+**Adding a case.** Register an ID, name, short name, type, system, aliases and guided stops in `src/08_pathology.js`. A stop needs a permanent `id`, title `t`, caption `s`, section `pl`, position `x,y` in mm and width `w` in µm. For a case illustrated on only one anatomy, put `sex:0` (female) or `sex:1` (male) on the case and on its registered outlines. The findings inherit the case setting. Give one stop per representative site a short `site` label for low power. Use `pathOn('id')` at the relevant tissue or register an outline with `{path:'id'}` to exclude it from normal tiles. A syndrome can list existing lesion IDs in `members`, in tour order. Their original drawing functions and stops are reused. Select a case with `E.setPathology('colon')` and reset with `E.setPathology('')`. The catalogue drives the menu, search, worker rendering and regression checks. Run `node tools/pathology.js` after building and inspect the joins and cell detail at more than one scale.
+
+**Keeping links working.** Assign each new tour stop and pathology finding a short lowercase ID with words separated by hyphens. Keep the ID when changing the title, moving the subject or reordering stops. Tour stop IDs are unique across the extended tour. Finding IDs are unique within a case, including the combined list for a syndrome. Case IDs are also permanent. Run `node tools/pathology.js` and `node tools/links.js` to check them.
+
+The fragment starts with `case` and optionally `finding`, or `tour` and `stop`. A tour can be `basic`, `extended` or a system such as `nervous`. An exact field adds `plane`, `x` and `y` in mm and `zoom` in objective magnification. The viewer also understands `sex=male`, `labels=0`, `levels=0`, `normal=1` and `fit=1`. No server-side lookup is required.
 
 The tools render views straight to PNG, which is the quickest way to check a tissue at several magnifications:
 

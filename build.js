@@ -5,7 +5,11 @@
 // and writes index.html (the page GitHub Pages serves) plus build/engine.js (for the Node tools).
 const fs=require('fs'),path=require('path');
 const here=__dirname;
-const src=fs.readdirSync(path.join(here,'src')).filter(f=>f.endsWith('.js')).sort()
+// Keep the catalogue factory outside HistoEngine. The page and Node tools
+// use the complete list. Worker source includes only the rendering keys.
+const catalogueFile='08_pathology.js';
+const catalogue=fs.readFileSync(path.join(here,'src',catalogueFile),'utf8');
+const src=fs.readdirSync(path.join(here,'src')).filter(f=>f.endsWith('.js')&&f!==catalogueFile).sort()
   .map(f=>fs.readFileSync(path.join(here,'src',f),'utf8')).join('\n');
 
 // The engine keeps its working state (stain accumulators, the last Voronoi lookup, and so on) in module-level variables. In JavaScript every
@@ -63,7 +67,7 @@ function strip(code){
     out+=c;i++}
   return out.split('\n').map(l=>l.trim()).filter(l=>l).join('\n');
 }
-const wrap=body=>"function HistoEngine(){'use strict';\n"+body+"\nreturn API;}\n";
+const wrap=body=>strip(catalogue)+"\nfunction HistoEngine(){'use strict';\n"+body+"\nreturn API;}\n";
 const slotted=slotify(src),engine=wrap(strip(slotted.code));
 new Function(engine);   // must parse
 fs.mkdirSync(path.join(here,'build'),{recursive:true});
@@ -73,6 +77,7 @@ const viewerFile=name=>fs.readFileSync(path.join(here,'src','viewer',name),'utf8
 const landmarks=JSON.stringify(JSON.parse(viewerFile('landmarks.json'))).replace(/</g,'\\u003c');
 const atlas='const landmarks='+landmarks+';\n'+viewerFile('atlas.js');
 const html=fs.readFileSync(path.join(here,'viewer.html'),'utf8')
+  .replace('/*__LINKS__*/',()=>viewerFile('links.js'))
   .replace('/*__LIBRARY__*/',()=>viewerFile('library.js'))
   .replace('/*__ENGINE__*/',()=>engine).replace('/*__ATLAS__*/',()=>atlas);
 fs.writeFileSync(path.join(here,'index.html'),html);

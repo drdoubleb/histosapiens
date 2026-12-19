@@ -215,8 +215,18 @@ const [,details]=require('../src/viewer/landmarks.json');
     await pg.evaluate(()=>delayed.splice(0).forEach(d=>d.reply()));await frames();
     assert.equal(await labels.count(),0,'reply after switch-off');
 
+    // Reload now restores the settled link, including the last anatomy and
+    // label switch. Open the plain address for the fresh phone defaults.
+    await pg.waitForFunction(()=>{
+      const p=new URLSearchParams(location.hash.slice(1));
+      return p.get('sex')==='male'&&p.get('plane')==='sagittal'&&p.get('labels')==='0'
+    });
     await pg.setViewportSize({width:390,height:844});await pg.reload();await settled();
     const quick=pg.locator('#quickLabels');
+    assert.deepEqual(await pg.evaluate(()=>histo.mode()),[1,1]);
+    assert.equal(await quick.getAttribute('aria-pressed'),'false');
+    await pg.goto(url);await settled();
+    assert.deepEqual(await pg.evaluate(()=>histo.mode()),[0,0]);
     assert.equal(await quick.getAttribute('aria-pressed'),'true');
     await geometry();
     await quick.click();assert.equal(await toggle.getAttribute('aria-pressed'),'false');

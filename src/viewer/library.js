@@ -73,7 +73,7 @@ function compare(show){
   if(small()&&!bare())togglePanel()
 }
 function setSlideCase(id){
-  const c=caseView||cases.find(v=>v.id===tour[cur]?.path);
+  const c=caseView||caseLinks.get(tour[cur]?.path);
   $('caseInfo').hidden=$('quickCase').hidden=!c;
   if(c){
     $('caseTitle').textContent=c.name+(c.detail?' · '+c.detail:'');
@@ -84,7 +84,9 @@ function setSlideCase(id){
     $('quickCase').setAttribute('aria-label',$('quickCase').title)}
   if(pathology===id)return;
   pathology=id;wanted=[];nextUp=null;lastPoint=null;clearInspection();
-  setPins();buildMini();dirty=true;
+  setPins();dirty=true;
+  if(restoringLink)return;
+  buildMini();
   $('switching').textContent='Loading '+(id?'pathology':'normal tissue')+'…';
   $('switching').hidden=false;
   where(true)

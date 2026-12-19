@@ -1,8 +1,35 @@
 // All finding stops, both anatomies. Check the actual stain and labels, with
 // the same long-lived engine switching repeatedly between cases and normal.
 const assert=require('node:assert/strict'),{engine,stops}=require('./lib.js');
-const E=engine(),cases=E.pathologies,ids=new Set(cases.map(c=>c.id));
-assert.equal(ids.size,cases.length);
+const E=engine(),cases=E.pathologies;
+// Validate the public links after composing syndromes. Two members may
+// be unambiguous individually but collide in their shared findings list.
+function linkIds(rows,scope){
+  const seen=new Set();
+  for(const {id} of rows){
+    assert.match(id,/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/,scope+' invalid ID '+id);
+    assert(!seen.has(id),scope+' duplicate ID '+id);
+    seen.add(id)
+  }
+  return seen
+}
+linkIds(stops(),'tour');
+const ids=linkIds(cases,'cases');
+for(const c of cases)linkIds(c.stops,c.id);
+// Previously shared links should still reach the same tissue, even if
+// a finding has a new caption, position or place in its itinerary.
+for(const [id,finding,part] of [
+  ['gbm','pseudopalisading','pseudopalisading cells'],
+  ['med','homer-wright-rosette','Homer Wright rosette'],
+  ['cowden','capillary-loop','capillary loop'],
+  ['papilloma','capillary-loop','capillary loop']
+]){
+  const st=cases.find(c=>c.id===id)?.stops.find(s=>s.id===finding);
+  assert(st,id+' / '+finding);
+  E.setPathology(id);E.setPlane(st.pl);E.setSex(st.sex??0);
+  assert(E.identify(st.x*1000,st.y*1000,0.25).part.endsWith(part),id+' / '+finding)
+}
+E.setPathology('');
 assert.throws(()=>E.setPathology('unknown'),RangeError);
 const tour=stops(),basic=tour.filter(s=>s.basic);
 assert(basic.length>=40&&basic.length<=50);
@@ -61,7 +88,7 @@ const findings=new Map([
 const N=24;
 let fields=0,tiles=0;
 for(const c of cases){
-  assert(/^[a-z][a-z0-9-]*$/.test(c.id)&&c.name&&c.type&&c.system&&c.stops.length,c.id);
+  assert(c.name&&c.type&&c.system&&c.stops.length,c.id);
   for(const st of c.stops){
     assert(st.t&&st.s&&st.w>0&&Number.isFinite(st.x+st.y)&&[0,1,2].includes(st.pl),st.t);
     if(c.sex!==undefined){

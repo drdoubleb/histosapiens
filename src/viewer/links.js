@@ -1,0 +1,130 @@
+// Public links use the case and finding (or tour and stop) as their durable
+// address. A free view adds a centre in mm and an objective, never device
+// pixels. Keep the route when exploring so that Next and Normal still work.
+const caseLinks=new Map(cases.map(c=>[c.id,c]));
+const routeLinks=new Map();
+function routeKey(name){return name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}
+let restoringLink=false,linkTimer=0,noticeTimer=0;
+function notice(text){
+  clearTimeout(noticeTimer);$('linkMessage').textContent=text;
+  noticeTimer=setTimeout(()=>{$('linkMessage').textContent=''},2600)
+}
+// A stop is shareable even while a worker is locating it. Remember its
+// actual framing on arrival. Opening the panel or comparing normal tissue
+// must not turn a named stop into an exact field on a different screen.
+let guidedVisit=-1,guidedFrame=null;
+function rememberStop(){guidedFrame={st:tour[cur],...view}}
+function framed(st,v){
+  if(guidedVisit===goN)return true;
+  if(st.home)return v.fit;
+  const f=guidedFrame;
+  return f?.st===st&&f.x===v.x&&f.y===v.y&&f.s===v.s
+}
+function viewFragment(){
+  const p=new URLSearchParams(),v=dest||view,st=tour[cur];
+  const current=st&&(st.pl|0)===plane&&(st.sex===undefined||st.sex===sex);
+  if(caseView){
+    p.set('case',caseView.id);
+    if(current)p.set('finding',st.id)
+  }else if(!browsing&&(current||tourChoice.value!=='basic')){
+    p.set('tour',routeKey(tourChoice.value));
+    if(current)p.set('stop',st.id)
+  }
+  if((caseView||current&&st.path)&&!pathology)p.set('normal','1');
+  if(sex)p.set('sex','male');
+  if(!labelsOn)p.set('labels','0');
+  if(!lvOn)p.set('levels','0');
+  if(!current||!framed(st,v)){
+    if(plane||!v.fit||caseView||current)p.set('plane',PLN[plane].toLowerCase());
+    if(v.fit){
+      if(caseView||current)p.set('fit','1')
+    }else{
+      p.set('x',+((v.x/1000).toFixed(6)));
+      p.set('y',+((v.y/1000).toFixed(6)));
+      p.set('zoom',+((10/v.s).toPrecision(10)))
+    }
+  }
+  const query=p.toString();
+  return query?'#'+query:''
+}
+// One history entry per page visit, even over a long tour or a pinch.
+// Browsers may restrict replaceState for a local file or a sandboxed frame.
+function updateLink(){
+  const hash=viewFragment();
+  if(location.hash!==hash){
+    try{history.replaceState(history.state,'',location.href.split('#')[0]+hash)}catch{}
+  }
+  return hash
+}
+function scheduleLink(){
+  if(restoringLink)return;
+  clearTimeout(linkTimer);
+  linkTimer=setTimeout(()=>{if(!flight&&!pts.size)updateLink()},250)
+}
+function shareAddress(url,hash){
+  // Never put a private file path on the clipboard.
+  const base=url.protocol==='file:'?'https://www.drdoubleb.com/histosapiens/':url.href.split('#')[0];
+  return base+hash
+}
+$('copyLink').onclick=async()=>{
+  const url=shareAddress(location,updateLink());
+  try{
+    await navigator.clipboard.writeText(url);
+    notice('Link copied')
+  }catch{
+    const input=$('linkText');input.value=url;
+    $('linkDialog').showModal();input.focus();input.select()
+  }
+};
+
+// Resolve through the same catalogue and routes used by search. Hash values
+// can only select known entries. Apply the destination before requesting any
+// tiles, so a sagittal link need not initialize the entire coronal anatomy.
+function restoreLink(){
+  clearTimeout(linkTimer);
+  const p=new URLSearchParams(location.hash.slice(1)),c=caseLinks.get(p.get('case'));
+  const coords=['x','y','zoom'],hasField=coords.every(key=>p.get(key)?.trim());
+  const x=Number(p.get('x')),y=Number(p.get('y')),z=Number(p.get('zoom'));
+  const field=hasField&&[x,y,z].every(Number.isFinite)&&z>0;
+  const fit=p.get('fit')==='1',id=p.get(c?'finding':'stop');
+  restoringLink=true;
+  clearInspection();clearSearch();
+  if(small())document.body.classList.add('bare');
+  tourChoice.value=routeLinks.get(p.get('tour'))||(id&&!c?'extended':'basic');
+  selectRoute(false,c);
+  const i=id?tour.findIndex(st=>st.id===id):-1;
+  // A case by itself opens at the first finding. Exact coordinates can
+  // stand alone, or keep a selected finding as context for navigation.
+  const k=i<0&&c&&!field&&!fit?0:i,st=tour[k],guided=st&&!field&&!fit;
+  const path=c?.id||st?.path||'',normal=p.get('normal')==='1';
+  const pl=PLN.indexOf((p.get('plane')||'').toUpperCase());
+  const sx=p.get('sex')==='male'?1:0,required=st?.sex??c?.sex;
+  const section=guided||pl<0?(st?.pl??c?.stops[0].pl??0):pl;
+  setMode(normal?sx:(required??sx),section);
+  cur=k;setSlideCase(normal?'':path);
+  if(st)markStop();
+  if(labelsOn!==(p.get('labels')!=='0'))toggleLabels();
+  lvOn=p.get('levels')!=='0';
+  const generation=goN;
+  guidedFrame=null;
+  if(guided)guidedVisit=generation;
+  if(field){
+    Object.assign(view,{x:x*1000,y:y*1000,s:10/z,fit:false});clampView()
+  }else if(guided&&!st.home){
+    const center=()=>{
+      if(generation!==goN)return;
+      Object.assign(view,{x:(st.fx??st.x)*1000,y:(st.fy??st.y)*1000,s:Math.max(SMIN,stopScale(st)),fit:false});
+      rememberStop();dirty=true
+    };
+    center();
+    if(st.find&&st.fx===undefined)locate(st).then(center)
+  }else fitNow();
+  atStop=!!guided;
+  restoringLink=false;
+  if(!warmed.has(plane)){warmed.add(plane);setTimeout(locateAll,2500,plane)}
+  setPins();wanted=[];buildMini();where(true);dirty=true;
+  if(p.has('case')&&!c)notice('Unknown case. Showing normal tissue.');
+  else if(id&&i<0)notice(c?'Finding unavailable in this case.':'Tour stop unavailable.');
+  else if(!field&&coords.some(key=>p.has(key)))notice('Invalid view coordinates ignored.')
+}
+addEventListener('hashchange',restoreLink);
