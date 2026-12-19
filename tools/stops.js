@@ -6,7 +6,7 @@ const STOPS=(new Function('return ['+m+']'))();
 // Exercise the same search that runs inside the worker, including its last
 // centring step. A hit somewhere in the search box doesn't test that step.
 const locateIn=new Function('return '+s.match(/function locateIn\([\s\S]*?\n}/)[0])();
-STOPS.forEach((st,i)=>{E.setPlane(st.pl|0);E.setSex(st.sex!==undefined?st.sex:0);
+STOPS.forEach((st,i)=>{E.setPathology?.(st.path);E.setPlane(st.pl|0);E.setSex(st.sex!==undefined?st.sex:0);
   let x=st.x,y=st.y;
   if(st.find){
     [x,y]=locateIn(E,st);

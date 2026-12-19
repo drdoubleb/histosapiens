@@ -13,7 +13,9 @@ function neckNodes(sagittal){
       const pos=sagittal?'':side<0?'Right ':'Left ';
       const label=(level?'Level '+level+' · ':'')+pos+name+' node';
       const hil=nodeHilum(x,y,short,angle,side);
-      NEW(add(label,shape,rim,cervicalNode,{level,hil}))}
+      const ptcSite=side<0&&(level==='VI'||level==='IV')?
+        {x:-1000*x,y:1000*y,name:label+' · metastatic papillary thyroid carcinoma'}:null;
+      NEW(add(label,shape,rim,cervicalNode,{level,hil,ptcSite}))}
     register(1,sh);
     if(!sagittal)register(-1,mirS(sh))}
   if(sagittal){
@@ -32,7 +34,27 @@ function neckNodes(sagittal){
 // would otherwise show uninterrupted skeletal muscle up to the capsule.
 function cervicalNode(x,y,px,d,o){
   if(d>=0){gOrg='Perinodal fat';fatLob(x,y,px,d*1000);return}
+  // Ipsilateral paratracheal and lower jugular deposits. Preserve
+  // the capsule and enough lymphoid tissue to identify the host node.
+  if(o.ptcSite&&pathOn('ptc')&&d<-0.06){
+    const din=ptcNodeDepth(x,y,o,d);
+    if(din>0){
+      if(din<15&&px<6){
+        // Lymphocytes at the edge fade into the sclerotic stroma.
+        lymphNode(x,y,px,d,o);
+        const h=oH,e=oE,k=sstep(0,15,din);
+        oH=0;oE=0;ptc(x,y,px,din,o);oH=mix(h,oH,k);oE=mix(e,oE,k);return
+      }
+      ptc(x,y,px,din,o);return
+    }
+  }
   lymphNode(x,y,px,d,o)}
+function ptcNodeDepth(x,y,o,d){
+  const central=o.level==='VI',u=x-o.ptcSite.x,v=y-o.ptcSite.y;
+  const r=central?hyp(u+0.35*v+230,(v+610)*0.72):hyp(u-0.08*v-360,(v+1280)*0.58);
+  const depth=(central?1040:680)+250*(vnoise(x/410,y/410,301)-0.5)+95*(vnoise(x/150,y/150,313)-0.5)-r;
+  return mn(depth,-d*1000-60)
+}
 
 function thoracicNodes(){
   function site(station,name,x,y,long,short,angle,tissue=lymphNode){

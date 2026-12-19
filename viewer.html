@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Histo sapiens</title>
-<meta name="claude:search" content="A zoomable virtual slide of a whole human body in H&E, generated entirely by code with no image files. Choose a coronal or a midsagittal section and female or male anatomy, or a slide of transverse sections through the midbrain, pons, medulla and spinal cord, then pan and zoom from the full body down to organs, glands, cells and chromatin, or take a guided fly-through tour of tissues such as thyroid, liver, kidney, retina, spine and gut. Dark slide-viewer interface with scale bar, minimap and tissue labels; works on a phone. Also known as a procedural histology atlas or digital whole-mount human.">
+<meta name="claude:search" content="A zoomable virtual slide of a whole human body in H&E, generated entirely by code with no image files. Choose a coronal or a midsagittal section and female or male anatomy, or a slide of transverse sections through the midbrain, pons, medulla and spinal cord, then pan and zoom from the full body down to organs, glands, cells and chromatin, or explore pathology cases, compare normal tissue, and take a guided fly-through tour of tissues such as thyroid, liver, kidney, retina, spine and gut. Dark slide-viewer interface with scale bar, minimap and tissue labels; works on a phone. Also known as a procedural histology atlas or digital whole-mount human.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Google tag (gtag.js): the "drdoubleb.com – all sites" GA4 property. It loads only on drdoubleb.com hosts,
      so the github.io address, local copies and the page opened from disk send nothing. -->
@@ -68,7 +68,6 @@ button:focus-visible{outline:2px solid var(--eosin);outline-offset:2px}
 #home:hover,#home:focus-visible{color:var(--ink);text-decoration:underline}
 #side h1{font:500 italic 27px/1.05 var(--display);margin:0 0 6px;letter-spacing:.005em}
 #side h1 span{color:var(--eosin)}
-#side p{margin:0;color:var(--dim);font-size:12.5px;text-wrap:pretty}
 #close{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:7px;color:var(--dim);font-size:18px;line-height:1}
 #close:hover{background:rgba(255,255,255,.08);color:var(--ink)}
 .sw{display:flex;align-items:center;gap:4px;margin-top:9px;font-size:12px}
@@ -97,12 +96,13 @@ body.bare #side{display:none} body.bare #hide{display:block}
   #side{left:8px;right:8px;top:8px;bottom:auto;width:auto;max-height:76%;z-index:1}
   #side header{padding:12px 14px 10px}
   #side h1{font-size:23px}
-  #side p,#side footer{display:none}
+  #side footer{display:none}
   #stops button{padding:9px 8px}
+  #side:has(#caseInfo:not([hidden])) #stops .intro{font-size:12px}
   #hide{left:8px;top:8px}
 }
 @media (max-height:600px){
-  #side p,#side footer{display:none}
+  #side footer{display:none}
   #side{bottom:8px;max-height:none}
   #side header{padding:10px 12px}
   .sw{margin-top:5px}
@@ -115,6 +115,8 @@ body.bare #side{display:none} body.bare #hide{display:block}
 #annotations path,#annotations circle{stroke:#493257;stroke-width:1.4;fill:none}
 #annotations path.halo{stroke:rgba(255,250,255,.88);stroke-width:3.5}
 #annotations circle{stroke:white;fill:#603972}
+#annotations .finding rect{fill:#623149;stroke:#ffbbcc}
+#annotations .finding circle{fill:#ee6389;stroke:white}
 #inspect{position:fixed;width:1px;height:1px;pointer-events:none;user-select:none}
 #inspect svg{display:block;overflow:visible;fill:none;stroke:#fff;stroke-width:4}
 #inspect use,#inspect circle+circle{stroke:#593365;stroke-width:1.8}
@@ -153,7 +155,60 @@ body.bare #side{display:none} body.bare #hide{display:block}
 #results small{display:block;color:#c3bcd0;font-size:12px;margin-top:2px}
 #results .region{font:11px/1.5 var(--body);letter-spacing:.015em;color:#c0b4ff}
 #results .empty{padding:10px;color:var(--dim);font-size:13px}
-#side.searching :is(#stops,#play,footer){display:none}
+#side.searching :is(#stops,#play,#caseList,#library,footer),#side [hidden],#nav[hidden]{display:none}
+#library{padding:0 14px 4px}
+#sections,#comparison{display:flex;gap:4px}
+#sections{margin-bottom:10px;border-bottom:1px solid var(--line)}
+#sections button{flex:1;color:#beb7c9;padding:10px 4px 8px;font-weight:500;border-bottom:2px solid transparent}
+#sections button[aria-pressed=true]{color:var(--ink);border-color:var(--eosin)}
+#sections button:hover,#backCases:hover{color:var(--ink)}
+#library select{font:500 13px/1.4 var(--body);width:100%;padding:7px 8px;cursor:pointer;border:1px solid #ffffff36;border-radius:7px;color:var(--ink);background:#322c3f}
+#library select:focus-visible{outline:2px solid var(--eosin);outline-offset:2px}
+#caseList{padding:0 8px 10px;overflow-y:auto;min-height:0;flex:1}
+#caseList h2{margin:12px 8px 4px;font:500 11px var(--body);text-transform:uppercase;letter-spacing:.09em;color:#bcafff}
+#caseList button{display:block;position:relative;padding:8px 22px 8px 8px;text-align:left;border-radius:7px;width:100%;font-weight:500}
+#caseList button:hover{background:#ffffff10}
+#caseList button::after{content:"›";position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--dim)}
+#caseList small{display:block;font:400 12px/1.4 var(--body);color:#bbb4c9}
+#backCases{font-size:13px;color:#c4b8ff;padding:0 8px 5px 0}
+#caseTitle{display:block;font-weight:600;line-height:1.25}
+#comparison{margin-top:8px;border-radius:8px;padding:3px;background:#15121b}
+#comparison button{font-size:13px;flex:1;padding:4px;border-radius:6px;color:var(--dim)}
+#comparison button[aria-pressed=true]{background:#483952;color:#fff}
+#comparison #showCase[aria-pressed=true]{background:#773554}
+#comparison #showNormal[aria-pressed=true]{background:#4a4274}
+#stops .intro{padding:6px 8px 8px;color:#d0c9dc;font-size:12.5px;text-wrap:pretty}
+#stops .hd{color:#bcafff}
+#stops .s{color:#bbb4c9}
+#quickCase{display:none;top:16px;left:186px;max-width:calc(100% - 470px);padding:8px 12px;color:#ffb8cf;font-size:13px;text-align:left}
+body.bare #quickCase:not([hidden]){display:block}
+@media(max-width:760px){
+  #quickCase{left:173px;top:8px;max-width:calc(100% - 181px);min-height:42px;padding:4px 8px;font-size:12px;line-height:1.2}
+  #comparison button{min-height:34px}
+  #library select{font-size:16px}
+}
+@media(max-height:600px){
+  #library{padding-bottom:0}
+  #sections{margin-bottom:5px}
+  #sections button{padding:4px}
+  #library select{padding:3px}
+  #comparison{margin-top:3px}
+  #comparison button{min-height:26px;padding:2px}
+  #backCases{padding:0 4px 2px 0}
+}
+@media(max-width:760px) and (min-height:541px){
+  #side:has(#caseInfo:not([hidden])){max-height:calc(100% - 116px)}
+  #side:has(#caseInfo:not([hidden])) header :is(h1,#home){display:none}
+  #side:has(#caseInfo:not([hidden])) #plsw{margin:0 32px 0 0}
+}
+@media(max-height:540px){
+  #side{overflow-y:auto}
+  #side>*{flex-shrink:0}
+  #side #close{position:fixed;right:10px;top:8px;background:var(--panel)}
+  #caseList,#stops,#results{flex:none;overflow-y:visible}
+  #side.searching #results{max-height:50vh;overflow-y:auto}
+  #side header{padding-bottom:4px}
+}
 #quickLabels{display:none;left:88px;top:16px;align-items:center;gap:6px;font-size:13px;padding:8px 12px}
 body.bare #quickLabels{display:flex}
 #quickLabels[aria-pressed=true]{border-color:var(--haem);background:#453963;color:white}
@@ -180,24 +235,42 @@ body.bare #quickLabels{display:flex}
   <header>
     <a id="home" href="https://www.drdoubleb.com" title="Back to drdoubleb.com">← drdoubleb.com</a>
     <h1>Histo <span>sapiens</span></h1>
-    <p>A whole-mount H&amp;E human that was never cut, stained or scanned. Every pixel is computed at the moment you look at it.</p>
+
     <button id="close" title="Hide the panel (H)" aria-label="Hide the panel">×</button>
     <div id="plsw" class="sw" role="group" aria-label="Section plane"><button data-pl="0" aria-pressed="true" title="Coronal section (V)">Coronal</button><button data-pl="1" aria-pressed="false" title="Midsagittal section (V)">Sagittal</button><button data-pl="2" aria-pressed="false" title="Transverse · Brainstem and Cord (V)">Transverse</button></div>
     <div id="sexsw" class="sw" role="group" aria-label="Reproductive anatomy"><span>Anatomy</span><button data-sex="0" aria-pressed="true" title="Female anatomy (S)">Female</button><button data-sex="1" aria-pressed="false" title="Male anatomy (S)">Male</button></div>
     <button id="labelToggle" aria-pressed="true" title="Toggle slide labels (A)"><svg viewBox="0 0 20 20" aria-hidden="true"><g id="tagIcon" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 3h8l8 8-7 7-9-9z"/><circle cx="6.5" cy="7" r="1.25"/></g></svg>Slide labels <kbd aria-hidden="true">A</kbd></button>
     <div id="finder">
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m12 12 6 6"/></svg>
-      <input id="search" role="combobox" aria-label="Search organs, tissues and cells" aria-controls="results" aria-autocomplete="list" aria-expanded="false" placeholder="Search the slide" autocomplete="off" autocapitalize="off" enterkeyhint="search" spellcheck="false">
+      <input id="search" role="combobox" aria-label="Search organs, tissues, cells and pathology" aria-controls="results" aria-autocomplete="list" aria-expanded="false" placeholder="Search the slide" autocomplete="off" autocapitalize="off" enterkeyhint="search" spellcheck="false">
       <kbd aria-hidden="true">/</kbd><button id="clearSearch" aria-label="Clear search">×</button>
     </div>
   </header>
-  <div id="tourhead"><span id="listTitle" role="status">Tour</span><button id="play" aria-pressed="false" title="Fly through every stop (P)">Auto-play</button></div>
+  <div id="library">
+    <div id="sections" role="group" aria-label="Explore the slide">
+      <button id="tours" aria-pressed="true">Tours</button>
+      <button id="pathways" aria-pressed="false">Pathology</button>
+    </div>
+    <select id="tourChoice" aria-label="Choose a tour"></select>
+    <select id="systemChoice" aria-label="Filter pathology by system" hidden><option value="">All systems</option></select>
+    <button hidden id="backCases">‹ All cases</button>
+    <div hidden id="caseInfo">
+      <strong id="caseTitle"></strong>
+      <div id="comparison" role="group" aria-label="Compare the same field">
+        <button id="showCase" aria-pressed="true">Pathology</button>
+        <button id="showNormal" aria-pressed="false">Normal</button>
+      </div>
+    </div>
+  </div>
+  <div id="tourhead"><span id="listTitle" role="status">Tour</span><button id="play" aria-pressed="false" title="Play the selected tour or case (P)">Auto-play</button></div>
   <div id="results" role="listbox" aria-label="Search results" hidden></div>
+  <div id="caseList" hidden></div>
   <ol id="stops"></ol>
-  <footer><b>No image files.</b> Organs are distance fields, tissues are nested cell tessellations and noise, and colour is Beer–Lambert absorbance of haematoxylin and eosin. A stylised teaching model, not a diagnostic reference. Created by Dr. double B, Claude, and ChatGPT.</footer>
+  <footer><b>H&amp;E teaching model.</b> Every pixel is computed as you explore. Created by Dr. double B, Claude, and ChatGPT.</footer>
 </aside>
-<button id="hide" class="panel" title="Show the tour panel (H)">Menu</button>
+<button id="hide" class="panel" title="Show tours and pathology (H)">Menu</button>
 <button id="quickLabels" class="panel" aria-pressed="true" title="Toggle slide labels (A)"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><use href="#tagIcon"/></svg>Labels</button>
+<button class="panel" id="quickCase" hidden></button>
 
 <style>
 #hud{right:16px;top:16px;padding:10px 14px;display:grid;grid-template-columns:auto auto;gap:2px 14px;font-size:12px}
@@ -262,6 +335,7 @@ body.bare #title{left:270px}
 #title .s{font-size:14px;color:var(--dim)}
 @media (max-width:760px){
   #title,body.bare #title{left:8px;right:8px;top:12px;width:auto;max-width:none;padding:10px 16px 12px}
+  body:has(#quickCase:not([hidden])) #title{top:64px}
   #title .t{font-size:27px;margin:7px 0 3px}
 }
 </style>
@@ -283,14 +357,19 @@ const small=()=>innerWidth<=760,bare=()=>document.body.classList.contains('bare'
 let SL=SLS[0],plane=0,sex=0;                         // sex: 0 female, 1 male
 let dpr=1,W=0,H=0;
 const view={x:0,y:(SL.y0+SL.y1)*500,s:2400,fit:true}; // centre (um), um per CSS pixel
-let eng=null;
+// The engine exposes the case catalogue without setting up any anatomy.
+// Each worker, and the synchronous fallback, sets its own case for every job.
+const eng=HistoEngine(),cases=eng.pathologies;
+let pathology='';
 if(small())document.body.classList.add('bare');
 
 // ---------- tiles ----------
 // Tiles are kept in order of last use. When there are more than MAXT, the least recently used are discarded, but never one of the three coarsest
 // levels (always on hand as a last resort, and not counted) and never one the current plan asks for or the current picture is drawn from.
 const cache=new Map(),inflight=new Set();let computed=0,MAXT=420,nPin=0,keep=new Set();
-const pinned=k=>k.charCodeAt(1)===47&&k.charCodeAt(0)<51;   // levels 0 to 2
+// Keep only the normal overviews permanently. Other cases share the bounded
+// LRU cache. Their current coarse tiles still belong to the active plan.
+const pinned=k=>k.endsWith('/')&&k.charCodeAt(1)===47&&k.charCodeAt(0)<51;   // levels 0 to 2
 // Share a tile only when its entire footprint is in a common region. Allow for the different
 // hair zones as well as the breast, bowel and pelvis. This applies to every fallback level too.
 function sharedTile(L,tx,ty,pl){
@@ -298,7 +377,7 @@ function sharedTile(L,tx,ty,pl){
   const w=TILE*P0/Math.pow(2,L),top=ty*w,bottom=top+w;
   return bottom<=90000||pl===0&&(top>=1280000||
     top>=260000&&bottom<=740000&&tx*w>=-150000&&(tx+1)*w<=150000)}
-function tkey(L,tx,ty,sx=sex,pl=plane){return L+'/'+tx+'/'+ty+'/'+(sx&&!sharedTile(L,tx,ty,pl)?1:0)+'/'+pl}
+function tkey(L,tx,ty,sx=sex,pl=plane){return L+'/'+tx+'/'+ty+'/'+(sx&&!sharedTile(L,tx,ty,pl)?1:0)+'/'+pl+'/'+pathology}
 function put(key,bmp){inflight.delete(key);if(pinned(key)&&!cache.has(key))nPin++;cache.set(key,bmp);computed+=TILE*TILE;
   if(cache.size-nPin>MAXT)for(const [k,v] of cache){if(pinned(k)||keep.has(k))continue;cache.delete(k);if(v.close)v.close();if(cache.size-nPin<=MAXT-40)break}
   // Once the visible tiles are complete, a background tile changes just the pixel count.
@@ -308,7 +387,7 @@ function touch(key){const v=cache.get(key);if(v){cache.delete(key);cache.set(key
 // Workers do all the computing: tiles, and the questions the page asks (what is under the pointer, where a tour stop's subject is, the overview
 // picture). The page's own thread never builds the anatomy, so it never stalls; it only falls back to doing so where workers cannot be started.
 const workers=[],pins=[];let wanted=[],askN=0;const asks=new Map();
-function tileJob(key){const p=key.split('/'),L=+p[0],px=P0/Math.pow(2,L);return {key,x0:+p[1]*TILE*px,y0:+p[2]*TILE*px,px,n:TILE,sex:+p[3],plane:+p[4]}}
+function tileJob(key){const p=key.split('/'),L=+p[0],px=P0/Math.pow(2,L);return {key,x0:+p[1]*TILE*px,y0:+p[2]*TILE*px,px,n:TILE,sex:+p[3],plane:+p[4],path:p[5]}}
 function onTile(key,buf){   // the tile stays marked as in progress until its bitmap is in the cache, or a redraw in between would ask for it again
   const img=new ImageData(new Uint8ClampedArray(buf),TILE,TILE);
   if(window.createImageBitmap)createImageBitmap(img).then(b=>put(key,b),()=>fallbackPut(key,img));else fallbackPut(key,img);
@@ -334,7 +413,7 @@ function locateIn(E,st){
   return [st.x,st.y];
 }
 function answerQ(E,j){
-  E.setPlane(j.plane);E.setSex(j.sex);
+  E.setPlane(j.plane);E.setSex(j.sex);E.setPathology(j.path);
   if(j.samples){
     const samples=[];
     for(let i=0;i<j.samples.length;i+=2){
@@ -353,7 +432,7 @@ function answerQ(E,j){
 function workerMain(E){
   self.onmessage=function(e){const j=e.data;
     if(j.warm!==undefined){E.setPlane(j.warm);E.identify(0,0,1e5)}                 // build a section plane ahead of need
-    else if(j.key!==undefined){E.setPlane(j.plane);E.setSex(j.sex);const o=new Uint8ClampedArray(j.n*j.n*4);E.renderTile(j.x0,j.y0,j.px,j.n,o);self.postMessage({key:j.key,buf:o.buffer},[o.buffer])}
+    else if(j.key!==undefined){E.setPlane(j.plane);E.setSex(j.sex);E.setPathology(j.path);const o=new Uint8ClampedArray(j.n*j.n*4);E.renderTile(j.x0,j.y0,j.px,j.n,o);self.postMessage({key:j.key,buf:o.buffer},[o.buffer])}
     else{const r=answerQ(E,j);self.postMessage(r,r.buf?[r.buf]:[])}};
 }
 function startWorkers(){
@@ -372,9 +451,8 @@ function startWorkers(){
 }
 // a question goes to a worker that is free, or else waits behind the one tile a busy worker has in progress
 function sendAsk(a){a.w=workers.find(w=>!w.dead&&!w.busy)||workers.find(w=>!w.dead);
-  if(a.w)a.w.postMessage(a.msg);else{asks.delete(a.msg.id);needEngine();a.res(answerQ(eng,a.msg))}}
-function ask(msg){return new Promise(res=>{msg.id=++askN;const a={msg,res,w:null};asks.set(msg.id,a);sendAsk(a)})}
-function needEngine(){if(!eng)eng=HistoEngine()}   // only where workers cannot be used
+  if(a.w)a.w.postMessage(a.msg);else{asks.delete(a.msg.id);a.res(answerQ(eng,a.msg))}}
+function ask(msg){return new Promise(res=>{msg.id=++askN;msg.path??=pathology;const a={msg,res,w:null};asks.set(msg.id,a);sendAsk(a)})}
 const warmed=new Set([0]);
 function warmPlane(p){if(warmed.has(p))return;warmed.add(p);for(const w of workers)if(!w.dead)w.postMessage({warm:p});setTimeout(locateAll,1500,p)}
 let slowTimer=0;
@@ -385,9 +463,8 @@ function pump(){
       let key;while(wanted.length){const k=wanted.shift();if(!cache.has(k)&&!inflight.has(k)){key=k;break}}
       if(!key)break;inflight.add(key);w.busy=true;w.key=key;w.postMessage(tileJob(key))}
   }else if(!slowTimer){ // no workers: render on the main thread, one tile per tick
-    needEngine();
     slowTimer=setTimeout(()=>{slowTimer=0;let key;while(wanted.length){const k=wanted.shift();if(!cache.has(k)&&!inflight.has(k)){key=k;break}}
-      if(key){inflight.add(key);const j=tileJob(key),o=new Uint8ClampedArray(TILE*TILE*4);eng.setPlane(j.plane);eng.setSex(j.sex);eng.renderTile(j.x0,j.y0,j.px,TILE,o);onTile(key,o.buffer)}pump()},0)}
+      if(key){inflight.add(key);const j=tileJob(key),o=new Uint8ClampedArray(TILE*TILE*4);eng.setPlane(j.plane);eng.setSex(j.sex);eng.setPathology(j.path);eng.renderTile(j.x0,j.y0,j.px,TILE,o);onTile(key,o.buffer)}pump()},0)}
 }
 function setPins(){pins.length=0;for(let L=0;L<=2;L++){const tw=TILE*P0/Math.pow(2,L);for(let ty=Math.floor(SL.y0*1000/tw);ty*tw<SL.y1*1000;ty++)for(let tx=Math.floor(SL.x0*1000/tw);tx*tw<SL.x1*1000;tx++)pins.push(tkey(L,tx,ty))}}
 
@@ -447,7 +524,7 @@ function draw(){
   }
   ctx.restore();
   drawLabel(X,Y,sd);drawLevels(X,Y);
-  if(lvOn&&atStop&&STOPS[cur].nodes)drawNodeKeys(X,Y,STOPS[cur]);
+  if(lvOn&&atStop&&tour[cur].nodes)drawNodeKeys(X,Y,tour[cur]);
   // A cold switch can leave just the slide glass until the first matching tile arrives.
   const note=$('switching');
   if(!note.hidden&&(!list.length||used.size||list.some(t=>cache.has(t[0]))))note.hidden=true;
@@ -482,7 +559,7 @@ function draw(){
   for(const t of q){const k=t[0];if(used.has(k))continue;if(sel.length>=room)break;used.add(k);sel.push(k);if(!cache.has(k)&&!inflight.has(k))wanted.push(k)}
   for(let i=sel.length-1;i>=0;i--)touch(sel[i]);   // the most urgent end up the most recently used
   keep=used;
-  for(const k of pins)if(!cache.has(k)&&!inflight.has(k))wanted.push(k);
+  for(const k of pins)if(!used.has(k)){used.add(k);if(!cache.has(k)&&!inflight.has(k))wanted.push(k)}
   missing=0;for(const t of list)if(!cache.has(t[0]))missing++;
   pump();
   hud();whereSoon();drawMini();updateAnnotations();
@@ -506,7 +583,7 @@ function goLevel(i){const l=LEVELS[i],f=Math.min(W,H*1.25);stopFlight();
   if(plane===1){setMode(sex,2);flyTo(l.t[0]*1000,l.t[1]*1000,l.t[2]/f)}
   else{setMode(sex,1);flyTo((l.a[0]+l.a[2])*500,(l.a[1]+l.a[3])*500,90000/f)}}
 function drawLevels(X,Y){
-  const s=view.s,al=!lvOn||playing&&plane===1&&!(cur>=0&&STOPS[cur].lv)?0:plane===1?Math.max(0,Math.min(1,(s-9)/6,(700-s)/150)):plane===2?Math.max(0,Math.min(1,(s-5)/4)):0;   // shown over the range of magnifications where they help
+  const s=view.s,al=!lvOn||playing&&plane===1&&!(cur>=0&&tour[cur].lv)?0:plane===1?Math.max(0,Math.min(1,(s-9)/6,(700-s)/150)):plane===2?Math.max(0,Math.min(1,(s-5)/4)):0;   // shown over the range of magnifications where they help
   if(lvPl!==plane){lvPl=plane;for(let i=0;i<lvEl.length;i++){const b=lvEl[i],l=LEVELS[i];b.textContent=plane===1?l.n:l.k||l.n;b.setAttribute('aria-label',l.n);b.className=plane===1?'s':'t';b.title=plane===1?'Open this level on the transverse slide':'Show this level on the sagittal section'}}
   for(let i=0;i<LEVELS.length;i++){const l=LEVELS[i],b=lvEl[i];let px,py;
     if(al<=0){if(!b.hidden)b.hidden=true;continue}
@@ -619,7 +696,7 @@ function setMode(nsex,npl){
   const note=$('switching');
   note.hidden=planeChanged;
   if(!planeChanged)note.textContent=sex?'Loading male anatomy…':'Loading female anatomy…';
-  const st=STOPS[cur];
+  const st=tour[cur];
   if(st&&((st.pl|0)!==plane||st.sex!==undefined&&st.sex!==sex)){
     st.el.setAttribute('aria-current','false');$('count').textContent='–'}
   setPins();
@@ -706,8 +783,8 @@ function where(arrived=false){
   const [x,y]=spot||(hover?slidePoint(...hover):[view.x,view.y]),px=P0/2**levelFor(view.s/dpr,0);
   // The bottom bar and the callout share one sample. Recheck the live position
   // on reply, even if a new pointer move is still waiting on the throttle.
-  if(!lastPoint||lastPoint.x!==x||lastPoint.y!==y||lastPoint.px!==px||lastPoint.sex!==sex||lastPoint.plane!==plane)
-    lastPoint={x,y,px,sex,plane};
+  if(!lastPoint||lastPoint.x!==x||lastPoint.y!==y||lastPoint.px!==px||lastPoint.sex!==sex||lastPoint.plane!==plane||lastPoint.path!==pathology)
+    lastPoint={x,y,px,sex,plane,path:pathology};
   const point=lastPoint;
   if(x<SL.x0*1000||x>SL.x1*1000||y<SL.y0*1000||y>SL.y1*1000){spot=null;show('crumb','Stage');return}
   if(y<(SL.y0+250*labelScale())*1000){spot=null;show('crumb','Slide label');return}
@@ -730,370 +807,377 @@ $('obj').addEventListener('click',e=>{const m=e.target.dataset&&e.target.dataset
 
 // ---------- tour ----------
 // x,y in mm; w = width of the field in um; find = tissue label to search for near (x,y); pl = section plane (0 coronal, 1 sagittal); sex = 0 female, 1 male
+// master tour (indices also used by search and the Node tools)
 const STOPS=[
- {t:'Whole mount',s:'1.75 m of tissue on one slide',home:1},
- {t:'Thyroid',s:'Follicles and colloid',x:-22,y:270,w:2200},
- {t:'Follicular epithelium',s:'Compare the cuboidal lining with the flattened nuclei of the capillary endothelium. Small pale scallops indent the edge of the colloid.',x:-22.081,y:269.94,w:120},
- {t:'Parathyroid gland',s:'Beside the thyroid: chief cells in cords, nodules of oxyphil cells, fat cells in the stroma',x:-13,y:262.5,w:4500},
- {t:'Chief and oxyphil cells',s:'Small chief cells, a capillary between their cords; an oxyphil nodule of larger, eosinophilic cells',x:-13,y:262.5,w:300},
- {t:'Cerebellum',s:'Follow the branching white matter into the folia. A folded grey ribbon in the white core is the dentate nucleus.',x:29,y:126,w:48500},
- {t:'Purkinje cells',s:'The pear-shaped somata form a single row. Their narrow ends face the pale molecular layer.',x:44.1265,y:123.4095,w:225,find:'Purkinje cell',r:1.5,step:9,px:2},
- {t:'Cerebral cortex',s:'The apices of pyramidal neurons point towards the pia. Look for small, dark glial nuclei between them.',x:40.5,y:24,w:420},
- {t:'Cortical layers',s:'Six layers from the pia to the white matter',x:43.7,y:72,w:3600},
- {t:'Motor cortex',s:'A giant Betz cell in layer V. Zoom in to see its pale nucleus, prominent nucleolus and clumps of Nissl substance.',x:13.752,y:15.364,w:600},
- {t:'Deep nuclei of the cerebrum',s:'Thalamus, internal capsule, globus pallidus, putamen, insula',x:27,y:76,w:66000},
- {t:'Thalamus',s:'Anterior and mediodorsal nuclei, set apart by the internal medullary lamina',x:10.5,y:76.5,w:34000},
- {t:'Globus pallidus',s:'External and internal segments, divided by a lamina of fibres',x:26.6,y:79.5,w:22000},
- {t:'Putamen',s:'Small neurons crossed by pencils of myelinated fibres',x:32.2,y:76.8,w:2400},
- {t:'Substantia nigra',s:'Neurons loaded with neuromelanin',x:5.2,y:103.2,w:380},
- {t:'Hippocampus',s:"Follow the pyramidal layer around Ammon’s horn. Search CA1 to compare tapered profiles with rounder cells cut away from the apex.",x:27.5,y:101.8,w:18500},
- {t:'Dentate gyrus',s:'Look for the dense granule layer. Search for a hilar mossy cell to compare the larger, scattered neurons inside the blades. The cell types are modelled.',x:26.27,y:101.27,w:620},
- {t:'Choroid plexus',s:'Fronds of cuboidal epithelium over capillaries',x:6,y:65.1,w:900},
- {t:'Pons',s:'Transverse fibres, pontine nuclei, corticospinal bundles',x:0,y:124,w:36000},
- {t:'Inferior olive',s:'A folded ribbon of neurons beside the pyramid',x:5.7,y:155,w:9000},
- {t:'Craniocervical junction',s:'The cord in its dural sac between atlas and axis; vertebral arteries',x:0,y:178,w:76000},
- {t:'Ear',s:'Auricle, canal, drum, ossicles, cochlea, and the nerves to the brainstem',x:60,y:140,w:66000},
- {t:'Middle ear',s:'Malleus on the drum, incus, stapes in the oval window; vestibule beyond',x:51.5,y:145,w:13000},
- {t:'Cochlea',s:'Cut along the modiolus: three scalae in each turn, spiral ganglion',x:44.4,y:150.6,w:11000},
- {t:'Organ of Corti',s:'Hair cells on the basilar membrane, under the tectorial membrane',x:41.624,y:152.962,w:320},
- {t:'Utricle and saccule',s:'Two sacs of endolymph in the vestibule: the utricle above, its macula on its floor; the saccule below, its macula upright against the bone',x:46.1,y:143.7,w:6400},
- {t:'Macula of the utricle',s:'Two tiers of nuclei, hair cells above supporting cells; on them a jelly weighted with otoconia',x:46.3,y:143.67,w:900},
- {t:'Macula of the saccule',s:'Bound to the medial wall by a pad of loose tissue, through which the saccular nerve reaches it',x:43.97,y:144.62,w:800},
- {t:'Ampulla of a semicircular canal',s:'Across its floor a ridge, the crista; on the crista the cupula, a jelly that reaches the roof and is pushed over when the endolymph moves',x:45.75,y:140.75,w:2800},
- {t:'Crista ampullaris',s:'Hair cells on the crest, their bundles in the cupula; nerve fibres rise through the core',x:45.65,y:140.9,w:620},
- {t:'Vestibular ganglion',s:'Cell bodies of the vestibular nerve in the fundus of the internal meatus, each ringed by satellite cells',x:40.55,y:147.8,w:600},
- {t:'Parotid gland',s:'Serous acini, striated ducts, and fat cells among them',x:48,y:178,w:700},
- {t:'Submandibular gland',s:'Serous acini with paler mucous acini among them',x:31,y:213,w:420},
+ {t:'Whole mount',s:'1.75 m of tissue on one slide',home:1,basic:true},
+ {t:'Thyroid',s:'Follicles and colloid',x:-22,y:270,w:2200,sys:'Endocrine',basic:true},
+ {t:'Follicular epithelium',s:'Compare the cuboidal lining with the flattened nuclei of the capillary endothelium. Small pale scallops indent the edge of the colloid.',x:-22.081,y:269.94,w:120,sys:'Endocrine',basic:true},
+ {t:'Parathyroid gland',s:'Beside the thyroid: chief cells in cords, nodules of oxyphil cells, fat cells in the stroma',x:-13,y:262.5,w:4500,sys:'Endocrine'},
+ {t:'Chief and oxyphil cells',s:'Small chief cells, a capillary between their cords; an oxyphil nodule of larger, eosinophilic cells',x:-13,y:262.5,w:300,sys:'Endocrine'},
+ {t:'Cerebellum',s:'Follow the branching white matter into the folia. A folded grey ribbon in the white core is the dentate nucleus.',x:29,y:126,w:48500,sys:'Nervous',basic:true},
+ {t:'Purkinje cells',s:'The pear-shaped somata form a single row. Their narrow ends face the pale molecular layer.',x:44.1265,y:123.4095,w:225,find:'Purkinje cell',r:1.5,step:9,px:2,sys:'Nervous',basic:true},
+ {t:'Cerebral cortex',s:'The apices of pyramidal neurons point towards the pia. Look for small, dark glial nuclei between them.',x:40.5,y:24,w:420,sys:'Nervous'},
+ {t:'Cortical layers',s:'Six layers from the pia to the white matter',x:43.7,y:72,w:3600,sys:'Nervous'},
+ {t:'Motor cortex',s:'A giant Betz cell in layer V. Zoom in to see its pale nucleus, prominent nucleolus and clumps of Nissl substance.',x:13.752,y:15.364,w:600,sys:'Nervous'},
+ {t:'Deep nuclei of the cerebrum',s:'Thalamus, internal capsule, globus pallidus, putamen, insula',x:27,y:76,w:66000,sys:'Nervous'},
+ {t:'Thalamus',s:'Anterior and mediodorsal nuclei, set apart by the internal medullary lamina',x:10.5,y:76.5,w:34000,sys:'Nervous'},
+ {t:'Globus pallidus',s:'External and internal segments, divided by a lamina of fibres',x:26.6,y:79.5,w:22000,sys:'Nervous'},
+ {t:'Putamen',s:'Small neurons crossed by pencils of myelinated fibres',x:32.2,y:76.8,w:2400,sys:'Nervous'},
+ {t:'Substantia nigra',s:'Neurons loaded with neuromelanin',x:5.2,y:103.2,w:380,sys:'Nervous'},
+ {t:'Hippocampus',s:"Follow the pyramidal layer around Ammon’s horn. Search CA1 to compare tapered profiles with rounder cells cut away from the apex.",x:27.5,y:101.8,w:18500,sys:'Nervous',basic:true},
+ {t:'Dentate gyrus',s:'Look for the dense granule layer. Search for a hilar mossy cell to compare the larger, scattered neurons inside the blades. The cell types are modelled.',x:26.27,y:101.27,w:620,sys:'Nervous'},
+ {t:'Choroid plexus',s:'Fronds of cuboidal epithelium over capillaries',x:6,y:65.1,w:900,sys:'Nervous'},
+ {t:'Pons',s:'Transverse fibres, pontine nuclei, corticospinal bundles',x:0,y:124,w:36000,sys:'Nervous'},
+ {t:'Inferior olive',s:'A folded ribbon of neurons beside the pyramid',x:5.7,y:155,w:9000,sys:'Nervous'},
+ {t:'Craniocervical junction',s:'The cord in its dural sac between atlas and axis; vertebral arteries',x:0,y:178,w:76000,sys:'Nervous'},
+ {t:'Ear',s:'Auricle, canal, drum, ossicles, cochlea, and the nerves to the brainstem',x:60,y:140,w:66000,sys:'Special senses'},
+ {t:'Middle ear',s:'Malleus on the drum, incus, stapes in the oval window; vestibule beyond',x:51.5,y:145,w:13000,sys:'Special senses'},
+ {t:'Cochlea',s:'Cut along the modiolus: three scalae in each turn, spiral ganglion',x:44.4,y:150.6,w:11000,sys:'Special senses',basic:true},
+ {t:'Organ of Corti',s:'Hair cells on the basilar membrane, under the tectorial membrane',x:41.624,y:152.962,w:320,sys:'Special senses',basic:true},
+ {t:'Utricle and saccule',s:'Two sacs of endolymph in the vestibule: the utricle above, its macula on its floor; the saccule below, its macula upright against the bone',x:46.1,y:143.7,w:6400,sys:'Special senses'},
+ {t:'Macula of the utricle',s:'Two tiers of nuclei, hair cells above supporting cells; on them a jelly weighted with otoconia',x:46.3,y:143.67,w:900,sys:'Special senses'},
+ {t:'Macula of the saccule',s:'Bound to the medial wall by a pad of loose tissue, through which the saccular nerve reaches it',x:43.97,y:144.62,w:800,sys:'Special senses'},
+ {t:'Ampulla of a semicircular canal',s:'Across its floor a ridge, the crista; on the crista the cupula, a jelly that reaches the roof and is pushed over when the endolymph moves',x:45.75,y:140.75,w:2800,sys:'Special senses'},
+ {t:'Crista ampullaris',s:'Hair cells on the crest, their bundles in the cupula; nerve fibres rise through the core',x:45.65,y:140.9,w:620,sys:'Special senses'},
+ {t:'Vestibular ganglion',s:'Cell bodies of the vestibular nerve in the fundus of the internal meatus, each ringed by satellite cells',x:40.55,y:147.8,w:600,sys:'Special senses'},
+ {t:'Parotid gland',s:'Serous acini, striated ducts, and fat cells among them',x:48,y:178,w:700,sys:'Oral & dental'},
+ {t:'Submandibular gland',s:'Serous acini with paler mucous acini among them',x:31,y:213,w:420,sys:'Oral & dental'},
  {t:'Upper cervical nodes',s:'IB sits against the submandibular gland. Follow the jugular chain from II below the parotid to III beside the carotid.',x:51.9,y:204,w:61000,h:82000,
-  nodes:[['II',2.52],['Periparotid',-2.08,58.1,171],['IB',-3.4,30.5,201.3],['III',1.34,52.8,230]]},
+  nodes:[['II',2.52],['Periparotid',-2.08,58.1,171],['IB',-3.4,30.5,201.3],['III',1.34,52.8,230]],sys:'Blood & lymphoid'},
  {t:'Lower cervical nodes',s:'Follow III down to IV along the internal jugular vein. VB lies farther out above the clavicle. VI is medial, beside the thyroid.',x:53.85,y:269,w:96000,h:96000,
-  nodes:[['IV',1.22],['III',1.34,52.8,230],['VB',4,65,287.7],['VI',1.65,13.04,297.52]]},
- {t:'Carotid bifurcation',s:'The common carotid divides near the upper edge of the thyroid cartilage. Follow the wider internal branch towards the skull. The external branch passes behind the submandibular gland. Look for the small carotid body between them.',x:37.6,y:228.2,w:34000},
- {t:'Sympathetic ganglion',s:'Look for off-centre nuclei and scattered satellite cells. Compare the close cuffs around sensory neurons in the dorsal root ganglion.',x:30,y:236,w:420},
- {t:'Larynx',s:'Piriform recesses, vestibular folds, ventricles, vocal folds',x:0,y:233,w:64000},
- {t:'Vocal fold',s:"Squamous epithelium, Reinke's space, ligament, vocalis",x:2.3,y:238.3,w:3400},
- {t:'Trachea',s:'Cartilage ring, glands, cilia',x:8.9,y:300,w:2600},
- {t:'Respiratory epithelium',s:'Pseudostratified, ciliated',x:8.53,y:300,w:150},
- {t:'Bronchial tree',s:'Follow the main bronchi into three lobes on the right and two on the left. Selected branches stay in the plane of section.',x:0,y:420,w:310000,h:284000},
+  nodes:[['IV',1.22],['III',1.34,52.8,230],['VB',4,65,287.7],['VI',1.65,13.04,297.52]],sys:'Blood & lymphoid',basic:true},
+ {t:'Carotid bifurcation',s:'The common carotid divides near the upper edge of the thyroid cartilage. Follow the wider internal branch towards the skull. The external branch passes behind the submandibular gland. Look for the small carotid body between them.',x:37.6,y:228.2,w:34000,sys:'Cardiovascular'},
+ {t:'Sympathetic ganglion',s:'Look for off-centre nuclei and scattered satellite cells. Compare the close cuffs around sensory neurons in the dorsal root ganglion.',x:30,y:236,w:420,sys:'Nervous'},
+ {t:'Larynx',s:'Piriform recesses, vestibular folds, ventricles, vocal folds',x:0,y:233,w:64000,sys:'Respiratory'},
+ {t:'Vocal fold',s:"Squamous epithelium, Reinke's space, ligament, vocalis",x:2.3,y:238.3,w:3400,sys:'Respiratory'},
+ {t:'Trachea',s:'Cartilage ring, glands, cilia',x:8.9,y:300,w:2600,sys:'Respiratory',basic:true},
+ {t:'Respiratory epithelium',s:'Pseudostratified, ciliated',x:8.53,y:300,w:150,sys:'Respiratory'},
+ {t:'Bronchial tree',s:'Follow the main bronchi into three lobes on the right and two on the left. Selected branches stay in the plane of section.',x:0,y:420,w:310000,h:284000,sys:'Respiratory',basic:true},
  {t:'Paratracheal nodes',s:'Below cervical level VI, find IASLC stations 2R and 2L. On the patient’s right, 4R sits between trachea and superior vena cava. Station 6 lies beside the aortic arch.',x:-11.76,y:330,w:124000,h:84000,
-  nodes:[['4R',-0.84],['VI',-1.65,-13.04,297.52,-9],['VI',1.65,13.04,297.52,-9],['2R',-2.85,-15.8,307.4],['2L',2.7,15.4,319],['6',-2.5,39.6,339.5]]},
+  nodes:[['4R',-0.84],['VI',-1.65,-13.04,297.52,-9],['VI',1.65,13.04,297.52,-9],['2R',-2.85,-15.8,307.4],['2L',2.7,15.4,319],['6',-2.5,39.6,339.5]],sys:'Blood & lymphoid'},
  {t:'Subcarinal node',s:'Station 7 lies below the carina between the main bronchi. Only a narrow profile appears beside the ascending aorta in this section.',x:-11.44,y:375,w:77000,h:65000,
-  nodes:[['7',1.28]]},
+  nodes:[['7',1.28]],sys:'Blood & lymphoid'},
  {t:'Right hilar and interlobar nodes',s:'10R is at the hilum. Find 11Rs between the upper lobar bronchus and bronchus intermedius, then 11Ri between the middle and lower lobar bronchi.',x:-46.5,y:393,w:96000,h:91000,
-  nodes:[['10R',2.6],['11Rs',-3.32,-53,375.9],['11Ri',-3,-73,427.6]]},
+  nodes:[['10R',2.6],['11Rs',-3.32,-53,375.9],['11Ri',-3,-73,427.6]],sys:'Blood & lymphoid'},
  {t:'Left hilar and interlobar nodes',s:'From 10L at the hilum, follow the left main bronchus to 11L between the two lobar branches.',x:55.5,y:392.5,w:82000,h:73000,
-  nodes:[['10L',-2.6],['11L',2.23,75.85,395.62]]},
- {t:'Bronchus intermedius',s:'The right upper lobe branches off first. The airway continues to the middle and lower lobes.',x:-44,y:378.2,w:118000,h:136000},
- {t:'Segmental bronchus',s:'Look for separate cartilage plates and glands outside the smooth muscle, then zoom in on the ciliated lining.',x:-71,y:366.08,w:6300},
- {t:'Bronchiole',s:'In the right lower lobe the branches narrow. Smooth muscle continues after the last cartilage and glands.',x:-68.68,y:500,w:12600,h:9900},
- {t:'Terminal bronchiole',s:'A continuous low lining with ciliated cells and dome-shaped club cells. No alveoli open here.',x:-72.5,y:503.662,w:340},
- {t:'Respiratory bronchiole',s:'The first alveoli interrupt the cuboidal lining. Follow this fork down to the alveolar ducts.',x:-73.87,y:506.605,w:4900,h:3950},
- {t:'Alveolar duct',s:'Alveoli open along both sides. Small knobs of smooth muscle mark their rims.',x:-74.766,y:509.75,w:1320},
- {t:'Lung',s:'Alveoli and a bronchiole',x:-90,y:430,w:2600,find:'Bronchiole lumen',r:8,step:110,px:20},
- {t:'Alveolar septum',s:'At the corner, a rounded type II cell bulges into the air space. Trace the thin lining past red cells in the capillaries.',x:-90.295,y:430.0105,w:128,h:108},
- {t:'Pulmonary veins',s:'Two veins from each lung enter the left atrium. The right pair passes behind the superior vena cava and right atrium.',x:26,y:415,w:182000,h:88000},
- {t:'Branches of the aortic arch',s:'Trace the brachiocephalic trunk, left common carotid and left subclavian arteries. The left brachiocephalic vein crosses towards the superior vena cava.',x:22,y:330,w:129000,h:79000},
- {t:'Venae cavae',s:'Both venae cavae open into the right atrium. The right ventricle hides most of the inferior vena cava in this view.',x:-30,y:441,w:78000,h:102000},
- {t:'Atrial endocardium',s:'Follow the flattened endothelial nuclei along the blood. Beneath them, collagen and strands of smooth muscle give way to looser tissue next to the myocardium.',x:35.52,y:413.535,w:620},
- {t:'Sinoatrial node',s:'At the junction of the superior vena cava and right atrium, small pale myocytes weave through collagen around the sinus node artery.',x:-30.98,y:414.55,w:9700,h:8400},
- {t:'Atrioventricular node',s:'This view brings the AV node into the cut above the septal tricuspid attachment. Follow its pale cords down into the fibrous tissue, where the bundle of His leaves the plane.',x:-12.13,y:436.69,w:13400,h:18300},
- {t:'Myocardium',s:'Look for central nuclei, fine cross-striations and the darker steps of intercalated discs between neighbouring cells.',x:70,y:480,w:240},
- {t:'Heart valves',s:'The semilunar cusps are closed and the mitral and tricuspid leaflets open. Zoom into a leaflet to compare the collagenous fibrosa with the paler spongiosa.',x:12,y:449,w:66000},
- {t:'Purkinje fibres',s:'Under the endocardium of the left ventricle: large pale cells with their myofibrils at the rim, the conducting system of the heart',x:69.07,y:486,w:600},
- {t:'Coronary artery and vein',s:'The right coronary artery and a cardiac vein, cut across in the fat of the groove between atrium and ventricle',x:-35.25,y:448.14,w:13000},
- {t:'Wall of a coronary artery',s:'A muscular artery cut across: its smooth muscle is seen lengthwise, running round the lumen',x:-33,y:446.3,w:700},
- {t:'Blood',s:'Compare the segmented nucleus of the neutrophil above with the dense round nucleus of the lymphocyte below.',x:45.745,y:477.837,w:168,h:160},
- {t:'Monocyte and platelets',s:'Look for the folded nucleus and broad rim of grey-blue cytoplasm. The much smaller purple fragments between red cells are platelets.',x:45.932711,y:478.285577,w:65,h:54},
- {t:'Aorta',s:'An elastic artery: a pale intima, a thick media of elastic lamellae, and an adventitia that carries the wall\'s own vessels',x:18.25,y:650,w:3200},
- {t:'Elastic lamellae',s:'Wavy sheets of elastin; the smooth muscle between them is cut across',x:18,y:650,w:220},
- {t:'Vasa vasorum',s:'Vessels of the vessel, in the adventitia of the aorta',x:18.759,y:650.088,w:420},
- {t:'Inferior vena cava',s:'Look for the thin media and the longitudinal bundles of smooth muscle in the adventitia.',x:-4.25,y:650,w:1500},
- {t:'Femoral artery and vein',s:'Side by side in the thigh: the thick wall of the artery, the thin wall of the vein, and a valve in the vein',x:52.4,y:1004,w:20000},
- {t:'Muscular artery',s:'Femoral artery: a media of smooth muscle between an internal and an external elastic lamina, and an adventitia nearly as thick',x:61.25,y:960,w:900},
- {t:'Internal elastic lamina',s:'The elastic lamina forms scallops as the artery contracts. Follow the endothelium over them.',x:61.034,y:959.999,w:130},
- {t:'Valve of the femoral vein',s:'Two thin cusps spring from the wall and point towards the heart',x:46.748,y:1004.5,w:11000},
- {t:'Cusp of the valve',s:'A thin plate of collagen with endothelium on both faces',x:45.7,y:1007,w:200},
- {t:'Hepatic veins',s:'The right, middle and left hepatic veins drain into the inferior vena cava just below its opening in the diaphragm.',x:-34,y:570.2,w:144000,h:124000},
- {t:'Liver lobule',s:'Central vein to portal tract',x:-80,y:620,w:2000},
- {t:'Portal triad',s:'Compare the broad thin-walled venule, the small muscular arteriole and the cuboidal lining of the bile duct.',x:-79.414,y:620.786,w:205,h:175},
- {t:'Hepatocytes',s:'Trace a pale sinusoid between the plates. The plumper cell at the centre projects into the lumen, suggesting a Kupffer cell.',x:-80.196,y:620.009,w:150},
- {t:'Intrahepatic ducts',s:'Trace bile from both lobes toward the porta hepatis. The right anterior and posterior sectoral ducts meet on the left of the screen.',x:-66,y:616.4,w:157000,h:119000},
- {t:'Segmental bile duct',s:'Smaller tributaries enter a segmental duct. Follow the white lumen toward the right posterior sectoral duct.',x:-97,y:632,w:31000,h:29000},
- {t:'Septal bile duct',s:'The fibrous wall thins as the branches narrow. Follow the lower fork to the right.',x:-116,y:664,w:11800,h:8800},
- {t:'Interlobular bile duct',s:'A low cuboidal lining, a thin-walled portal venule and a smaller hepatic arteriole in one portal tract. The duct turns out of section here.',x:-109.44,y:669.25,w:690,h:550},
- {t:'Biliary tree',s:'The hepatic ducts leave the liver and join; the cystic duct comes in from the gallbladder in its bed; the common bile duct passes behind the duodenum and through the head of the pancreas to the papilla',x:-48,y:668,w:90000},
- {t:'Gallbladder',s:'Branching folds of mucosa under a tall columnar epithelium; no submucosa; a muscle coat of interlacing bundles',x:-63.5,y:657.8,w:5000},
- {t:'Fold of the gallbladder',s:'One row of tall columnar cells with basal nuclei, on a core of lamina propria',x:-63.62,y:657.07,w:600},
- {t:'Cystic duct',s:'Its mucosa is raised in spiral folds, the valves of Heister',x:-43.27,y:646.75,w:8000},
- {t:'Common bile duct',s:'Tall columnar lining on a thin lamina propria; a wall of dense collagen with a little smooth muscle and small peribiliary glands; no muscle coat',x:-35.4,y:667,w:2600},
- {t:'Porta hepatis',s:'The portal vein rises behind the bile duct and hepatic artery, and all three divide as they enter the liver',x:-28,y:642,w:44000},
- {t:'Major duodenal papilla',s:'The common bile duct and the pancreatic duct meet in the ampulla, ringed by the sphincter of Oddi, and open at the tip of the papilla',x:-40.8,y:710.8,w:12000},
- {t:'Ampullary opening',s:'Follow the columnar lining around the lips of the opening. The crypts begin farther along the duodenal surface.',x:-42.965,y:710.32,w:2510,h:2300},
- {t:'Duodenum',s:'Villi over Brunner glands',x:-48.9,y:693,w:2000},
- {t:'Duodenojejunal flexure',s:'The duodenum turns forward as the jejunum; its Brunner glands have thinned out on the way',x:29,y:713,w:36000,h:31000},
- {t:'Gastroesophageal junction',s:'Squamous meets columnar',x:44.01,y:574.58,w:2600},
- {t:'Gastric cardia',s:'Just beyond the esophagus, a narrow band of coiled glands secretes mucus.',x:46.25,y:577.3,w:1800,h:1500},
- {t:'Gastric fundus',s:'Shallow pits lead to long glands. Look for pink parietal cells and the darker chief cells near the base.',x:82,y:569.42,w:1900,h:1750},
- {t:'Stomach',s:'In the body, follow a pit into two narrow glands. A parietal cell lies at the centre of this field.',x:113.3,y:612,w:1500,find:'Parietal cell',r:2,step:30,px:2},
- {t:'Submucosal vessels',s:'Compare the muscular arteriole, the thinner venule and the pale lymphatic. Look for a small lymphocyte in the lymphatic lumen.',x:53.6354,y:573.5266,w:210,h:198},
- {t:'Gastric antrum',s:'Pits extend about halfway down the mucosa. Short, branching pyloric glands with pale mucous cells open into their bases.',x:49,y:674.116,w:1900,h:1750},
- {t:'Pylorus',s:'Follow the thick circular muscle of the pyloric sphincter. Beyond it, duodenal villi and Brunner glands replace the deep gastric pits and mucous glands.',x:28,y:668.8,w:28000,h:22000},
- {t:'Splenic vessels',s:'Follow the winding splenic artery above the pancreas. The wider vein passes behind the pancreas on its way to the portal vein.',x:72,y:675.9,w:174000,h:166000},
- {t:'Splenic hilum',s:'The artery divides above the venous tributaries. Trabeculae carry the vessels into the spleen.',x:119,y:637,w:44000,h:53000},
- {t:'Spleen',s:'Find the eccentric arteriole and the dense sleeve of lymphocytes around it. Beyond the white pulp, red cells fill the sinuses.',x:130,y:628,w:1100},
- {t:'Splenic red pulp',s:'Follow the red cells along a sinus. Elongated nuclei mark its wall. Look for larger, pale macrophages in the intervening cords.',x:130.42,y:628,w:295,h:245},
- {t:'Lymph node',s:'Capsule and subcapsular sinus, cortex with follicles, paracortex, and a medulla of cords and sinuses that reaches the hilum',x:152,y:399,w:16000},
- {t:'Lymphoid follicle',s:'Within the mantle of small lymphocytes, compare the light zone above with the dark zone below. Find a tingible body macrophage among the dividing cells.',x:155.295,y:394.984,w:700},
- {t:'High endothelial venule',s:'In the paracortex: cuboidal endothelium, where lymphocytes leave the blood',x:152.642,y:395.2904,w:220},
- {t:'Medullary cords and sinuses',s:'Zoom into the pale sinuses to find large histiocytes. Scattered plasma cells lie in the darker cords.',x:151.688,y:399.48,w:965,h:820},
- {t:'Hilum of a lymph node',s:'Artery, vein and an efferent lymphatic vessel in connective tissue',x:153.85,y:402.3,w:1600},
- {t:'Pancreas',s:'A pale endocrine islet among darker pancreatic acini. Follow the small capillaries between the cords of islet cells.',x:20.401,y:701.827,w:510},
- {t:'Centroacinar cell',s:'A pale cell in the middle of a dark acinus marks the beginning of the duct system.',x:19.233,y:701.27,w:160,h:140},
- {t:'Kidney',s:'Right kidney with cortex, medulla and pelvis. A thin layer of fat separates the upper pole from the right adrenal gland.',x:-79,y:744,w:94000,h:142000},
- {t:'Glomerulus',s:'Follow the capillary loops around the mesangium. A clear urinary space separates the tuft from the capsule.',x:-100,y:752,w:420,find:'Glomerular tuft',r:1.5,step:35,px:4},
- {t:'Juxtaglomerular apparatus',s:'The tightly packed nuclei of the macula densa face the vascular pole. Look for the arterioles beside the tuft.',x:-100.241,y:752.173,w:175,h:150},
- {t:'Urinary pole',s:'Follow the clear urinary space into the proximal tubule. Flat parietal cells give way to taller cells with a brush border.',x:-100.492,y:752.122,w:190,h:160},
- {t:'Loop of Henle',s:'The thin descending limb bends back into the thin ascending limb. Follow the flattened nuclei around the hairpin.',x:-81.86,y:751.467,w:295,h:200},
- {t:'Renal papilla',s:'Follow converging collecting ducts to the tip of the papilla, where they open into a minor calyx.',x:-74.63,y:751.43,w:9500,h:7900},
- {t:'Ureteropelvic junction',s:'Trace the thin urothelium of the renal pelvis around both lips and into the ureter. The muscle coat thickens downstream.',x:-64.56,y:765.29,w:8000},
- {t:'Right adrenal vein',s:'Follow the short vein from the right adrenal gland behind the duodenum and bile duct into the inferior vena cava.',x:-26,y:688.7,w:98000,h:54000},
- {t:'Left adrenal vein',s:'On the left the vein descends behind the pancreas and opens into the left renal vein.',x:49,y:715,w:92000,h:90000},
- {t:'Adrenal gland',s:'The crescent-shaped left adrenal gland behind the pancreas, with three cortical zones around a narrow medulla',x:72,y:680.8,w:30000},
- {t:'Adrenal cortex',s:'From the capsule to the medulla, the zona glomerulosa, pale fasciculata and darker reticularis',x:70.3,y:679.8,w:2600,h:2400},
- {t:'Zona fasciculata',s:'Cells foamy with lipid droplets, in cords with sinusoids between them',x:70.3,y:679.55,w:300},
- {t:'Zona reticularis',s:'Compare the narrow branching cords with the paler cells of the fasciculata. Small brown lipofuscin granules lie near some nuclei.',x:70.302,y:680.55,w:260},
- {t:'Adrenal medulla',s:'Nests of basophilic chromaffin cells among sinusoids and a thin-walled vein with a cushion of muscle',x:72.2,y:680.91,w:700},
- {t:'Small intestine',s:'Villi and crypts',x:39.4,y:807.8,w:1500,find:'Crypt of Lieberkühn',r:2,step:30,px:3},
- {t:'Villus at high power',s:'Look for a plasma cell with an off-centre nucleus beside the pale lacteal. A few small lymphocytes sit among the enterocytes.',x:38.8,y:807.648,w:165,h:145},
- {t:'Paneth cells',s:'At the crypt base',x:39.49,y:807.81,w:210,find:'Paneth cell',r:0.4,step:5,px:1},
- {t:"Peyer's patch",s:'Look for several lymphoid follicles together in the terminal ileum. The villi give way to a low dome over each follicle.',x:-98.0874,y:805.8908,w:9800},
- {t:'Colon',s:'Crypts full of goblet cells',x:-114.8,y:760,w:900,find:'Goblet cell',r:1.6,step:25,px:2},
- {t:'Ileocecal valve',s:'Follow the villi onto the inner faces of the two lips. Near the free edges, short villi give way to straight crypts. Circular muscle extends into each lip.',x:-112.7,y:803.65,w:14700,h:14800},
- {t:'Submucosal plexus',s:'Pale ganglion cells with prominent nucleoli lie among the small dark nuclei of supporting cells in the colon submucosa.',x:-114.232,y:761.751,w:170,h:160},
- {t:'Appendix',s:'Lymphoid follicles fill the wall',x:-97.2,y:845,w:7500},
- {t:'Ureter',s:'Cut along its length: urothelium on a folded lamina propria, and a muscle coat whose inner fibres run lengthwise',x:-48.74,y:804.398,w:5000},
- {t:'Urothelium of the ureter',s:'Several layers of cells under large umbrella cells',x:-50.99,y:805,w:260},
- {t:'Iliac bifurcation',s:'The internal iliac artery turns into the pelvis. The external iliac continues towards the thigh. The ureter crosses in front.',x:37,y:858,w:59500,h:67600},
- {t:'Ureteric openings',s:'Follow the two ureters into the bladder. Between their openings the trigone is smooth, even when the rest of the lining is folded',x:0,y:891.3,w:55000,h:56000},
- {t:'Intramural ureter',s:'The ureter runs obliquely through the detrusor. Its urothelium turns onto the bladder wall at the opening',x:-15.35,y:884.2,w:16500},
- {t:'Urinary bladder',s:'Broad umbrella cells face the lumen. A few have two nuclei. Look for smaller cells between them and the basal layer.',x:14.77,y:880,w:300,find:'Umbrella cell',r:1.5,step:10,px:1},
- {t:'Pelvic floor',s:'Follow the paired sheets of levator ani down from the fascia of obturator internus. The ischioanal fossae below them contain fat.',x:0,y:899,w:107000,h:62000},
- {t:'Uterus',s:'Endometrium and myometrium',x:0,y:838,w:56000,sex:0},
- {t:'Endometrium',s:'Proliferative glands and stroma',x:3.8,y:840,w:800,sex:0},
- {t:'Uterotubal junction',s:'Follow the narrow lumen from the uterine cavity through the myometrium into the isthmus',x:16.5,y:824.18,w:27500,sex:0},
- {t:'Ovary',s:'Follicle, corpus luteum, tube',x:42,y:841,w:25000,sex:0},
- {t:'Growing ovarian follicles',s:'Compare the flattened cells of a primordial follicle with a single cuboidal layer and then several layers of granulosa cells.',x:33.938,y:843.081,w:540,sex:0},
- {t:'Oocyte',s:'In the cumulus of an antral follicle',x:40.23,y:844.92,w:560,sex:0},
- {t:'Fallopian tube',s:'In the ampulla the mucosa is a maze of branching folds; pieces of fold cut across lie free in the lumen',x:38.089,y:823.728,w:4000,sex:0},
- {t:'Folds of the fallopian tube',s:'Ciliated and secretory cells share a columnar lining on delicate folds of lamina propria.',x:37.655,y:824.1,w:700,sex:0},
- {t:'Fimbriae',s:'Only the ovarian fimbria attaches to the ovary. Look for ciliated and secretory cells along the free folds',x:40.16,y:835.95,w:16100,sex:0},
- {t:'Testis',s:'Seminiferous tubules, Leydig cells',x:11.5,y:958,w:1800,sex:1},
- {t:'Spermatogenesis',s:'From the basement membrane towards the lumen, find spermatogonia, large primary spermatocytes with coarse chromatin, then small round spermatids',x:11.485,y:957.958,w:230,sex:1},
- {t:'Spermiogenesis',s:'Spermatid nuclei condense and elongate. Look for dark heads along the edge and fine tufts of tails in the lumen',x:11.52,y:957.973,w:128,sex:1},
- {t:'Rete testis',s:'Follow the channels in the mediastinum through the tunica albuginea to the head of the epididymis',x:11.09,y:943.8,w:8400,h:11200,sex:1},
- {t:'Efferent ductules',s:'Tall groups of ciliated cells alternate with shorter absorptive cells, giving the lumen a scalloped edge',x:11.36,y:942.03,w:860,sex:1},
- {t:'Epididymis',s:'In the head, tall principal cells bear long stereocilia. Look for small basal cells and a thin layer of smooth muscle',x:12,y:938.6,w:520,sex:1},
- {t:'Sperm storage',s:'Compare the tail at the same scale. The lining is lower, the muscle coat thicker and the sperm more densely packed',x:16,y:974.65,w:520,sex:1},
- {t:'Tail of the epididymis',s:'A final coil turns into the vas deferens. Follow the muscle coat as it thickens',x:12.66,y:975.14,w:12800,sex:1},
- {t:'Vas deferens',s:'Look for longitudinal muscle on either side of a thick circular layer',x:1.12,y:958.3,w:3200,sex:1},
- {t:'Spermatic cord',s:'Compare the muscular testicular artery with the thinner walls of the pampiniform veins beside the vas deferens.',x:10.55,y:932.2,w:12700,sex:1},
- {t:'Paired sperm ducts',s:'This teaching section follows both vasa from the epididymal tails around the bladder to the prostate',x:7.54,y:929.6,w:87000,h:110000,sex:1},
- {t:'Ejaculatory ducts',s:'On each side the vas joins the duct of the seminal vesicle. Find the two openings in the prostatic urethra',x:5.4,y:898.72,w:69400,h:35000,sex:1},
- {t:'Prostatic ducts',s:'Four gland ducts open separately into the prostatic urethra. The two longer ducts approaching from above are the ejaculatory ducts.',x:2.6,y:905.936,w:33500,h:21500,sex:1},
- {t:'Duct branches',s:'Follow the branches outward from the urethra to groups of secretory acini. Secretion travels in the opposite direction.',x:7.45,y:905.574,w:8900,h:6700,sex:1},
- {t:'Acinar fold',s:'At the neck of an acinus, find the taller secretory cells and the flatter basal nuclei next to the stroma.',x:10.25,y:904.486,w:567,h:432,sex:1},
- {t:'Prostate',s:'Glands in fibromuscular stroma',x:7,y:904,w:2400,sex:1},
- {t:'Skin',s:'Follow the row of basal cells along the uneven rete ridges of the thigh. The pale projections between the ridges are dermal papillae.',x:170.91,y:1060.2,w:620,h:620},
- {t:'Melanocyte',s:'Find the round nucleus with a pale halo in the basal layer. In nearby keratinocytes, transferred melanin forms brown caps on the side of the nucleus facing the skin surface.',x:170.8852,y:1060.2288,w:112,h:90},
- {t:'Scalp',s:'Hair follicles, sebaceous glands, arrector pili muscles. No two follicles are cut alike: some along the axis, some off it and without a shaft',x:-6,y:1.3,w:4200},
- {t:'Hair bulb',s:'Follow the capillary into the dermal papilla. The dark matrix cells round it give rise to the hair shaft and inner root sheath.',x:-5.19,y:1.79,w:480},
- {t:'Hair root sheaths',s:'From the pigmented shaft, look outwards through the pink inner sheath and the paler outer sheath to the thin sleeve of connective tissue.',x:-5.404,y:1,w:340,h:310},
- {t:'Sebaceous gland',s:'Follow small germinative cells at the edge towards large foamy sebocytes. The whole cell breaks down to release sebum.',x:-5.67,y:0.74,w:560},
- {t:'Sebaceous duct',s:'Follow the pale secretion from the lobules into the hair canal. Above the duct the upper follicle is lined by keratinising epithelium.',x:-5.639,y:0.514,w:375,h:365},
- {t:'Vellus hair',s:'Most of the skin bears this: short, fine, pale hairs in small follicles with small glands. Here on the side of the trunk',x:-153.7,y:597.5,w:2200},
- {t:'Edge of the scalp',s:'At the hairline the hairs do not stop at a line: over a few millimetres they stand further apart and grow finer, down to the vellus hair of the temple',x:76.3,y:98,w:13000},
- {t:'Axillary skin',s:'Coarse hairs, and deep to them, at the border of dermis and fat, the wide pale coils of apocrine sweat glands beside the small dark coils of eccrine glands',x:172.2,y:398.3,w:6500},
- {t:'Apocrine gland',s:'Apical snouts project into wide lumina. Flattened myoepithelial nuclei sit outside the secretory cells. Look for the narrower duct at lower left.',x:172.5,y:398.3,w:900},
- {t:'Apocrine duct',s:'Trace the duct from the wide coil at upper right into the hair canal at lower left. Two rows of dark cells line its narrow lumen.',x:171.53,y:398.92,w:2450,h:2010},
- {t:'Eccrine gland in thin skin',s:'The duct runs from the coil on the left directly to the surface on the right. Zoom in at the pore to see the short spiral in the epidermis.',x:156.6,y:695.876,w:2300,h:900},
- {t:'Skin of the palm',s:'Long rete ridges interlock with tall dermal papillae. A pale stratum lucidum separates the dark granular layer from the compact surface keratin.',x:328.36,y:857,w:1100,h:1200},
- {t:'Skin of the heel',s:'Compare the thick layer of compact keratin here with the thinner one on the palm. Look for a touch receptor in a papilla.',x:94.883,y:1752.67,w:1680,h:1000},
- {t:'Granular layer',s:'The flattened keratinocytes contain coarse purple keratohyalin granules. Below them in this view, a pale clear layer borders the thick surface keratin.',x:94.883,y:1752.723,w:160,h:138},
- {t:'Capillary loop',s:'Red cells pass in single file around the tip of a dermal papilla. The capillary stays on the dermal side of the basal layer.',x:94.4365,y:1752.59,w:247,h:228},
- {t:'Eccrine duct',s:'Compare the two dark cell layers around a narrow duct lumen with the paler secretory coil beside it.',x:95.82228,y:1750.53365,w:270,h:235},
- {t:'Eccrine secretory cells',s:'Compare pale clear cells with darker cells bordering the lumen. Look for the flattened nucleus of a myoepithelial cell against the outer edge.',x:95.8296,y:1750.57365,w:108,h:90},
- {t:'Sweat pore',s:'Follow the spiral through the thick epidermis of the heel to its opening. Trace the duct up the image to the deeper coil.',x:95.834,y:1752.78,w:1060,h:880},
- {t:'Meissner corpuscle',s:'Light touch. A fine nerve fibre enters the stack of flattened cells in this dermal papilla of the heel.',x:94.883,y:1752.51,w:315,h:300},
- {t:'Pacinian corpuscle',s:'Vibration. Follow the concentric lamellae inwards to the closely packed inner core around a single axon deep in the heel skin.',x:92.726,y:1750.939,w:1300},
- {t:'Cutaneous nerve',s:'A septum in the heel fat pad carries a nerve, an arteriole and a thin-walled venule. Compare the perineurium around the nerve with the smooth muscle around the arteriole.',x:94.698,y:1745.93,w:540,h:465},
- {t:'Peripheral nerve',s:'Follow the wavy myelinated axons lengthwise. The long dark nuclei belong to Schwann cells.',x:66,y:1090,w:420},
- {t:'Cortical bone',s:'Elongated osteons follow the shaft of the femur. Compare their canals with the round profiles in the rib.',x:132.092,y:1050.1994,w:1050},
- {t:'Osteon',s:'Concentric lamellae surround a Haversian canal in the rib. Look for the vessel inside the canal and osteocytes in lacunae between the lamellae.',x:142.068,y:410.063,w:364},
- {t:'Bone marrow',s:'Find the large, lobulated nucleus of a megakaryocyte. Islands of developing blood cells lie between fat cells and sinusoids.',x:143,y:410,w:150,find:'Megakaryocyte',r:0.5,step:9,px:2},
- {t:'Marrow maturation',s:'Erythroblasts become smaller and pinker as their nuclei condense. Compare round, indented, band-shaped and segmented nuclei in the granulocytic series.',x:143.147129,y:409.405354,w:92,h:80},
- {t:'Trabecular surface',s:'A large osteoclast sits in a shallow hollow. Follow the bone surface to compare its lining with the cells of the marrow.',x:142.916234,y:410.359808,w:365,h:310},
- {t:'Hip joint',s:'The acetabulum cups the femoral head. Follow the neck out to the greater trochanter, where the gluteal tendons insert',x:106,y:915,w:131000},
- {t:'Acetabular labrum',s:'A wedge of fibrocartilage deepens the rim of the socket. The curved band beneath it is the hyaline cartilage of the femoral head',x:115,y:888.8,w:17800},
- {t:'Ligament of the femoral head',s:'The ligament runs from the acetabular notch to the fovea, a hollow in the head where the cartilage stops',x:77.3,y:917,w:18200},
- {t:'Femoral head cartilage',s:'Below the columns of chondrocytes, a dark tidemark separates uncalcified from calcified cartilage. The subchondral plate lies beneath',x:98.7,y:886.85,w:850},
- {t:'Thigh muscles',s:'The two vasti flank the femur. Follow adductor magnus down the medial side to its tendon above the knee.',x:104,y:1085,w:171000},
- {t:'Skeletal muscle',s:'Look for fine cross striations and long nuclei just inside the edge of each fibre. A capillary runs in the endomysium.',x:141.94,y:1078,w:211},
- {t:'Muscle spindle',s:'Inside the capsule, compare the central cluster of nuclei in the bag fibre with the single rows in the chain fibres on either side.',x:141,y:1078,w:407},
- {t:'Knee joint',s:'Condyles of the femur on the plateau of the tibia: cartilage, menisci, cruciate and collateral ligaments',x:99.5,y:1262,w:76000},
- {t:'Articular cartilage',s:'No perichondrium: flat cells at the surface, columns below, a tidemark, calcified cartilage on the bone',x:81,y:1264.75,w:3400},
- {t:'Meniscus',s:'A wedge of fibrocartilage between the two cartilages, bound to the capsule at its rim',x:73,y:1265.3,w:9000},
- {t:'Cruciate ligaments',s:'Dense regular connective tissue, crossing in the notch between the condyles',x:99.5,y:1258,w:17000},
- {t:'Enthesis',s:'A ligament entering bone: fibrocartilage, a tidemark, calcified fibrocartilage',x:94.95,y:1253.15,w:900},
- {t:'Synovial membrane',s:'Villi in a recess of the joint: plump lining cells on loose, fatty tissue',x:65.47,y:1254.28,w:2600},
- {t:'Proximal tibiofibular joint',s:'The fibular head meets the tibia at a small oblique joint. The lateral collateral ligament attaches to the outer side of the head.',x:128,y:1289.725,w:35900},
- {t:'Shoulder joint',s:'The head of the humerus faces the shallow glenoid of the scapula. Above the joint, the supraspinatus tendon passes under the acromion',x:183,y:348,w:104000},
- {t:'Glenoid labrum',s:'The inferior rim of the glenoid, extended by a wedge of fibrocartilage. Below it the capsule folds into the axillary pouch',x:170.6,y:367,w:16700},
- {t:'Subacromial bursa',s:'Two thin synovial linings face each other across a cleft between the acromion and the supraspinatus tendon',x:186,y:323.33,w:2050},
- {t:'Supraspinatus insertion',s:'Parallel bundles of tendon pass through fibrocartilage and calcified fibrocartilage into the greater tubercle of the humerus',x:205,y:333.4,w:1490},
- {t:'Radial nerve',s:'The nerve crosses the lateral intermuscular septum of the arm beside the radial collateral artery. Look for the sheath around each fascicle.',x:-220.7,y:493,w:12700},
- {t:'Elbow',s:'The ends of the humerus (trochlea, capitulum and both epicondyles), the ulna under the trochlea and the head of the radius under the capitulum, held against the ulna by the annular ligament; the collateral ligaments at each side',x:221,y:610,w:60000},
- {t:'Common extensor origin',s:'The tendon of the extensor muscles where it arises from the lateral epicondyle: a fibrocartilaginous enthesis, the tendon running into bone through uncalcified and then calcified fibrocartilage',x:239.4,y:598.4,w:3000},
- {t:'Hand',s:'Cut in the plane of the palm: the carpal bones, metacarpals and phalanges, the small joints between them, and the muscles of the thumb, the little finger and the spaces between the metacarpals',x:291,y:889,w:150000,h:218000},
- {t:'Wrist',s:'The ends of the radius and ulna, the triangular fibrocartilage, the two rows of carpal bones, and the joints between them, with fat pads where three bones meet',x:264,y:809,w:63000},
- {t:'Triangular fibrocartilage',s:'A disc of fibrocartilage across the head of the ulna, running on from the cartilage of the radius; the lunate and triquetrum rest on it',x:252,y:801,w:15000},
- {t:'Intrinsic hand muscles',s:'Trace the dorsal interossei from the gaps between metacarpals into slender tendons at the bases of the proximal phalanges.',x:289,y:877,w:97200},
- {t:'Digital nerve and artery',s:'An oblique section catches a proper palmar digital nerve and artery on the thumb side of the middle finger.',x:296.63,y:906.95,w:12800},
- {t:'Finger joint',s:'An interphalangeal joint: cartilage on the head of one phalanx and the base of the next, the joint space between, and at each side the collateral ligament',x:318.2,y:937,w:16000},
- {t:'Leg muscles',s:'The interosseous membrane spans the tibia and fibula. Find soleus and the long toe flexor medially, and the two fibularis muscles laterally.',x:103,y:1425,w:116000},
- {t:'Foot and ankle',s:'This coronal cut passes through the heel. The talus sits between the tibia and fibula, above the calcaneus. The forefoot and toes lie in front of the cut',x:93,y:1693,w:161000},
- {t:'Ankle mortise',s:'The tibia forms the roof and the medial malleolus. The fibula reaches further down on the lateral side. Follow the cartilage round the dome of the talus',x:92,y:1665,w:73000},
- {t:'Subtalar joint',s:'The gently convex posterior facet of the calcaneus fits the hollow beneath the talus. A narrow cleft separates the two layers of hyaline cartilage',x:96,y:1691.7,w:5200},
- {t:'Tarsal tunnel',s:'Under the flexor retinaculum, find the posterior tibial artery between its two veins. The tibial nerve lies just below them, beside the tendon of flexor hallucis longus',x:65.92,y:1698.5,w:49000},
- {t:'Tibial nerve',s:'Pale rings of myelin surround axons cut across. Each fascicle has a rim of perineurium. The epineurium binds the fascicles together',x:69.05,y:1704.35,w:2100},
- {t:'Flexor hallucis longus',s:'The tendon that bends the great toe runs under a shelf of the calcaneus, the sustentaculum tali. A thin cleft separates the tendon from its synovial sheath',x:75.28,y:1701.59,w:4060},
- {t:'Heel fat pad',s:'Fibrous septa divide the fat into large chambers under the calcaneus and smaller ones next to the skin. Just above the deep chambers, the plantar aponeurosis arises from the medial calcaneal tubercle',x:95,y:1742,w:36800},
- {t:'Midsagittal section',s:'Head and trunk, cut in the midline',home:1,pl:1},
- {t:'Pituitary gland',s:'Acidophils, basophils, chromophobes',x:-15.5,y:111.8,w:520,pl:1},
- {t:'Midline of the brain',s:'Follow the third ventricle around the interthalamic adhesion and through the aqueduct to the fourth ventricle.',x:10,y:92,w:120000,pl:1},
- {t:'Pineal gland',s:'Trace the fine vascular septa between groups of pinealocytes. Look for the irregular layers of mineral in the brain sand.',x:24.5,y:76,w:1500,pl:1},
- {t:'Visual cortex',s:'The stripe of Gennari in layer IV',x:54.2,y:71.7,w:3600,pl:1},
- {t:'Cerebellar vermis',s:'Follow the white branches into the lobules and the finer folds along their edges.',x:53,y:132,w:54000,pl:1},
- {t:'Levels of the brainstem',s:'Each line opens a transverse section. Nearby paired nuclei are projected into this view.',x:16,y:116,w:92000,pl:1,lv:1},
- {t:'Eye',s:'Projected onto the midline from the orbit',x:-70,y:118,w:38000,pl:1},
- {t:'Retina',s:'Photoreceptors to nerve fibres, on the choroid',x:-73,y:107.1,w:560,pl:1},
- {t:'Optic disc',s:'Ganglion cell axons pass through the lamina cribrosa. Myelin begins behind it, where pial septa separate the bundles.',x:-61.55,y:118,w:5050,h:4450,pl:1},
- {t:'Central retinal vessels',s:'Compare the muscular artery above with the wider, thin-walled vein below. Follow them through the lamina cribrosa to the disc.',x:-61.55,y:118,w:1630,h:1380,pl:1},
- {t:'Cornea',s:'Epithelium, stroma, endothelium',x:-85.95,y:118,w:1300,pl:1},
- {t:'Angle of the anterior chamber',s:"Trabecular meshwork and the canal of Schlemm, where the aqueous drains; the limbus, where cornea turns to sclera",x:-82.1,y:111.1,w:1700,pl:1},
- {t:'Ciliary body',s:'Trace the two epithelial layers around the vascular processes. Fine zonular fibres reach the lens capsule below.',x:-80.87,y:111.81,w:4420,h:4150,pl:1},
- {t:'Lens',s:'Capsule, epithelium, and the bow of nuclei where its cells lengthen into fibres',x:-80.61,y:113.47,w:1500,pl:1},
- {t:'Eyelid',s:'Skin, orbicularis oculi, tarsal plate with a Meibomian gland, conjunctiva; lashes at the margin',x:-85,y:110.6,w:8500,pl:1},
- {t:'Eyelid skin',s:'Only a few layers of cells cover the shallow dermal papillae. Compare the fine surface keratin with the thick cap on the palm and heel.',x:-85.91,y:110.6,w:340,h:320,pl:1},
- {t:'Meibomian gland',s:'Sebaceous acini on a central duct, in the tarsal plate',x:-82.61,y:108.97,w:1600,pl:1},
- {t:'Eyelash',s:'Follow the shaft out through the lid margin. A sebaceous gland of Zeis opens into the follicle.',x:-86.41,y:112.23,w:2690,h:2530,pl:1},
- {t:'Conjunctiva',s:'The sac behind the lid turns back at the fornix onto the eye; goblet cells in its epithelium',x:-79.42,y:107.55,w:2400,pl:1},
- {t:'Lacrimal gland',s:'Serous acini, under the roof of the orbit',x:-85.4,y:106.05,w:1400,pl:1},
- {t:'Eyebrow',s:'Over the ridge of the frontal bone: thick hairs set at a slant, large sebaceous glands, and beneath them fat crossed by bundles of frontalis and orbicularis oculi',x:-94.3,y:101.3,w:9000,pl:1},
- {t:'Olfactory mucosa',s:'In the roof of the nasal cavity: a tall epithelium without goblet cells, over olfactory glands, nerve bundles and veins, down to the bone',x:-53.05,y:128.75,w:1500,pl:1},
- {t:'Olfactory epithelium',s:'Oval nuclei of supporting cells above, round nuclei of receptor neurons in rows, basal cells; ducts of the olfactory (Bowman) glands cross it',x:-53.05,y:129,w:240,pl:1},
- {t:'Cribriform plate',s:'Bundles of olfactory axons rise from the mucosa into canals of the bone',x:-52.3,y:128,w:3200,pl:1},
- {t:'Skin of the nose',s:'Sebaceous follicles: a tiny hair, and a gland many times its size',x:-108.7,y:134.85,w:2600,pl:1},
- {t:'Nasal vestibule',s:'Inside the nostril the lining is still skin, with stiff hairs (vibrissae), sebaceous and sweat glands; further back it thins, loses its keratin and becomes respiratory epithelium',x:-92.5,y:139.5,w:11000,pl:1},
- {t:'Incisors',s:'An upper and a lower central incisor, each in its socket. The enamel dissolved when the jaws were decalcified: a space marks it. Their crowns stand in the mouth, the lips in front of them',x:-91.3,y:170.2,w:44000,pl:1},
- {t:'Lips',s:'The red of each lip turns in where the two meet. Under the skin the orbicularis oris, cut across; then the labial glands and the lining of the vestibule, the slit between lip and teeth',x:-95.4,y:172.2,w:22000,pl:1},
- {t:'Red of the lip',s:'Thin keratin on a thick epithelium, and tall papillae standing up into it, each with a capillary loop: the blood shows through. Where the lips meet the papillae shorten and the lining of the mouth takes over, with no line between',x:-98.05,y:172.75,w:1500,pl:1},
- {t:'Labial glands',s:'Small mixed glands in the submucosa of the lip, between its muscle and its lining',x:-94.9,y:166.6,w:2400,pl:1},
- {t:'Beard',s:'Coarse hairs of the chin: thick shafts in deep follicles. In female anatomy the same skin bears vellus',x:-92.4,y:196,w:4400,pl:1,sex:1},
- {t:'Root of a tooth',s:'From the middle out: pulp, dentin, a thin coat of cementum, the periodontal ligament, the bone of the socket',x:-88.1,y:157.6,w:9000,pl:1},
- {t:'Pulp and odontoblasts',s:'Odontoblasts in a row on pale predentin, their processes in the tubules of the dentin; under them a zone with few cells, then one with many',x:-88.4,y:159.87,w:560,pl:1},
- {t:'Periodontal ligament',s:'Bundles of collagen slung from the alveolar bone down to the cementum, so the tooth hangs in its socket; vessels nearer the bone',x:-86.45,y:158.9,w:700,pl:1},
- {t:'Apex of the root',s:'The canal narrows and opens at the apical foramen. Thick cementum with cementocytes; the fibres of the ligament radiate from it',x:-86.05,y:152.25,w:1500,pl:1},
- {t:'Gum',s:'The free gum stands against the crown, a crevice (the sulcus) between them. Thin epithelium lines the sulcus; the outer face is thick and parakeratinised; fibres from the cementum fill the core',x:-93.05,y:163.05,w:2400,pl:1},
- {t:'Soft palate',s:'Mucous glands under the oral lining, muscle, respiratory epithelium above',x:-39.5,y:157,w:30000,pl:1},
- {t:'Pharyngeal tonsil',s:'Pleats of lymphoid tissue under respiratory epithelium; no crypts',x:-24.5,y:126.8,w:5200,pl:1},
- {t:'Tongue',s:'Muscle in three planes, lingual glands',x:-55,y:195,w:6000,pl:1},
- {t:'Filiform papillae',s:'Cones of epithelium on a connective tissue core, tipped with keratin and leaning back',x:-59.9,y:160.45,w:3600,pl:1},
- {t:'Fungiform papilla',s:'A mushroom among the filiform papillae: thin epithelium, vascular core, a taste bud on top',x:-61.1,y:159.75,w:1300,pl:1},
- {t:'Circumvallate papilla',s:'Sunk in a trench; taste buds in its walls, the serous glands of von Ebner beneath',x:-39.7,y:169,w:5200,pl:1},
- {t:'Taste buds',s:'Barrels of long pale cells in the wall of the trench, each opening by a pore',x:-40.191,y:168.204,w:520,pl:1},
- {t:'Lingual tonsil',s:'Crypts lined by squamous epithelium, lymphoid follicles around them',x:-27.4,y:185.5,w:5600,pl:1},
- {t:'Sublingual gland',s:'Almost all mucous acini',x:-73.5,y:205,w:420,pl:1},
+  nodes:[['10L',-2.6],['11L',2.23,75.85,395.62]],sys:'Blood & lymphoid'},
+ {t:'Bronchus intermedius',s:'The right upper lobe branches off first. The airway continues to the middle and lower lobes.',x:-44,y:378.2,w:118000,h:136000,sys:'Respiratory'},
+ {t:'Segmental bronchus',s:'Look for separate cartilage plates and glands outside the smooth muscle, then zoom in on the ciliated lining.',x:-71,y:366.08,w:6300,sys:'Respiratory'},
+ {t:'Bronchiole',s:'In the right lower lobe the branches narrow. Smooth muscle continues after the last cartilage and glands.',x:-68.68,y:500,w:12600,h:9900,sys:'Respiratory'},
+ {t:'Terminal bronchiole',s:'A continuous low lining with ciliated cells and dome-shaped club cells. No alveoli open here.',x:-72.5,y:503.662,w:340,sys:'Respiratory'},
+ {t:'Respiratory bronchiole',s:'The first alveoli interrupt the cuboidal lining. Follow this fork down to the alveolar ducts.',x:-73.87,y:506.605,w:4900,h:3950,sys:'Respiratory'},
+ {t:'Alveolar duct',s:'Alveoli open along both sides. Small knobs of smooth muscle mark their rims.',x:-74.766,y:509.75,w:1320,sys:'Respiratory'},
+ {t:'Lung',s:'Alveoli and a bronchiole',x:-90,y:430,w:2600,find:'Bronchiole lumen',r:8,step:110,px:20,sys:'Respiratory',basic:true},
+ {t:'Alveolar septum',s:'At the corner, a rounded type II cell bulges into the air space. Trace the thin lining past red cells in the capillaries.',x:-90.295,y:430.0105,w:128,h:108,sys:'Respiratory',basic:true},
+ {t:'Pulmonary veins',s:'Two veins from each lung enter the left atrium. The right pair passes behind the superior vena cava and right atrium.',x:26,y:415,w:182000,h:88000,sys:'Cardiovascular'},
+ {t:'Branches of the aortic arch',s:'Trace the brachiocephalic trunk, left common carotid and left subclavian arteries. The left brachiocephalic vein crosses towards the superior vena cava.',x:22,y:330,w:129000,h:79000,sys:'Cardiovascular'},
+ {t:'Venae cavae',s:'Both venae cavae open into the right atrium. The right ventricle hides most of the inferior vena cava in this view.',x:-30,y:441,w:78000,h:102000,sys:'Cardiovascular'},
+ {t:'Atrial endocardium',s:'Follow the flattened endothelial nuclei along the blood. Beneath them, collagen and strands of smooth muscle give way to looser tissue next to the myocardium.',x:35.52,y:413.535,w:620,sys:'Cardiovascular'},
+ {t:'Sinoatrial node',s:'At the junction of the superior vena cava and right atrium, small pale myocytes weave through collagen around the sinus node artery.',x:-30.98,y:414.55,w:9700,h:8400,sys:'Cardiovascular'},
+ {t:'Atrioventricular node',s:'This view brings the AV node into the cut above the septal tricuspid attachment. Follow its pale cords down into the fibrous tissue, where the bundle of His leaves the plane.',x:-12.13,y:436.69,w:13400,h:18300,sys:'Cardiovascular'},
+ {t:'Myocardium',s:'Look for central nuclei, fine cross-striations and the darker steps of intercalated discs between neighbouring cells.',x:70,y:480,w:240,sys:'Cardiovascular',basic:true},
+ {t:'Heart valves',s:'The semilunar cusps are closed and the mitral and tricuspid leaflets open. Zoom into a leaflet to compare the collagenous fibrosa with the paler spongiosa.',x:12,y:449,w:66000,sys:'Cardiovascular',basic:true},
+ {t:'Purkinje fibres',s:'Under the endocardium of the left ventricle: large pale cells with their myofibrils at the rim, the conducting system of the heart',x:69.07,y:486,w:600,sys:'Cardiovascular'},
+ {t:'Coronary artery and vein',s:'The right coronary artery and a cardiac vein, cut across in the fat of the groove between atrium and ventricle',x:-35.25,y:448.14,w:13000,sys:'Cardiovascular'},
+ {t:'Wall of a coronary artery',s:'A muscular artery cut across: its smooth muscle is seen lengthwise, running round the lumen',x:-33,y:446.3,w:700,sys:'Cardiovascular'},
+ {t:'Blood',s:'Compare the segmented nucleus of the neutrophil above with the dense round nucleus of the lymphocyte below.',x:45.745,y:477.837,w:168,h:160,sys:'Blood & lymphoid',basic:true},
+ {t:'Monocyte and platelets',s:'Look for the folded nucleus and broad rim of grey-blue cytoplasm. The much smaller purple fragments between red cells are platelets.',x:45.932711,y:478.285577,w:65,h:54,sys:'Blood & lymphoid'},
+ {t:'Aorta',s:'An elastic artery: a pale intima, a thick media of elastic lamellae, and an adventitia that carries the wall\'s own vessels',x:18.25,y:650,w:3200,sys:'Cardiovascular'},
+ {t:'Elastic lamellae',s:'Wavy sheets of elastin; the smooth muscle between them is cut across',x:18,y:650,w:220,sys:'Cardiovascular'},
+ {t:'Vasa vasorum',s:'Vessels of the vessel, in the adventitia of the aorta',x:18.759,y:650.088,w:420,sys:'Cardiovascular'},
+ {t:'Inferior vena cava',s:'Look for the thin media and the longitudinal bundles of smooth muscle in the adventitia.',x:-4.25,y:650,w:1500,sys:'Cardiovascular'},
+ {t:'Femoral artery and vein',s:'Side by side in the thigh: the thick wall of the artery, the thin wall of the vein, and a valve in the vein',x:52.4,y:1004,w:20000,sys:'Cardiovascular'},
+ {t:'Muscular artery',s:'Femoral artery: a media of smooth muscle between an internal and an external elastic lamina, and an adventitia nearly as thick',x:61.25,y:960,w:900,sys:'Cardiovascular'},
+ {t:'Internal elastic lamina',s:'The elastic lamina forms scallops as the artery contracts. Follow the endothelium over them.',x:61.034,y:959.999,w:130,sys:'Cardiovascular'},
+ {t:'Valve of the femoral vein',s:'Two thin cusps spring from the wall and point towards the heart',x:46.748,y:1004.5,w:11000,sys:'Cardiovascular'},
+ {t:'Cusp of the valve',s:'A thin plate of collagen with endothelium on both faces',x:45.7,y:1007,w:200,sys:'Cardiovascular'},
+ {t:'Hepatic veins',s:'The right, middle and left hepatic veins drain into the inferior vena cava just below its opening in the diaphragm.',x:-34,y:570.2,w:144000,h:124000,sys:'Cardiovascular'},
+ {t:'Liver lobule',s:'Central vein to portal tract',x:-80,y:620,w:2000,sys:'Digestive',basic:true},
+ {t:'Portal triad',s:'Compare the broad thin-walled venule, the small muscular arteriole and the cuboidal lining of the bile duct.',x:-79.414,y:620.786,w:205,h:175,sys:'Digestive',basic:true},
+ {t:'Hepatocytes',s:'Trace a pale sinusoid between the plates. The plumper cell at the centre projects into the lumen, suggesting a Kupffer cell.',x:-80.196,y:620.009,w:150,sys:'Digestive'},
+ {t:'Intrahepatic ducts',s:'Trace bile from both lobes toward the porta hepatis. The right anterior and posterior sectoral ducts meet on the left of the screen.',x:-66,y:616.4,w:157000,h:119000,sys:'Digestive'},
+ {t:'Segmental bile duct',s:'Smaller tributaries enter a segmental duct. Follow the white lumen toward the right posterior sectoral duct.',x:-97,y:632,w:31000,h:29000,sys:'Digestive'},
+ {t:'Septal bile duct',s:'The fibrous wall thins as the branches narrow. Follow the lower fork to the right.',x:-116,y:664,w:11800,h:8800,sys:'Digestive'},
+ {t:'Interlobular bile duct',s:'A low cuboidal lining, a thin-walled portal venule and a smaller hepatic arteriole in one portal tract. The duct turns out of section here.',x:-109.44,y:669.25,w:690,h:550,sys:'Digestive'},
+ {t:'Biliary tree',s:'The hepatic ducts leave the liver and join; the cystic duct comes in from the gallbladder in its bed; the common bile duct passes behind the duodenum and through the head of the pancreas to the papilla',x:-48,y:668,w:90000,sys:'Digestive'},
+ {t:'Gallbladder',s:'Branching folds of mucosa under a tall columnar epithelium; no submucosa; a muscle coat of interlacing bundles',x:-63.5,y:657.8,w:5000,sys:'Digestive'},
+ {t:'Fold of the gallbladder',s:'One row of tall columnar cells with basal nuclei, on a core of lamina propria',x:-63.62,y:657.07,w:600,sys:'Digestive'},
+ {t:'Cystic duct',s:'Its mucosa is raised in spiral folds, the valves of Heister',x:-43.27,y:646.75,w:8000,sys:'Digestive'},
+ {t:'Common bile duct',s:'Tall columnar lining on a thin lamina propria; a wall of dense collagen with a little smooth muscle and small peribiliary glands; no muscle coat',x:-35.4,y:667,w:2600,sys:'Digestive'},
+ {t:'Porta hepatis',s:'The portal vein rises behind the bile duct and hepatic artery, and all three divide as they enter the liver',x:-28,y:642,w:44000,sys:'Digestive'},
+ {t:'Major duodenal papilla',s:'The common bile duct and the pancreatic duct meet in the ampulla, ringed by the sphincter of Oddi, and open at the tip of the papilla',x:-40.8,y:710.8,w:12000,sys:'Digestive'},
+ {t:'Ampullary opening',s:'Follow the columnar lining around the lips of the opening. The crypts begin farther along the duodenal surface.',x:-42.965,y:710.32,w:2510,h:2300,sys:'Digestive'},
+ {t:'Duodenum',s:'Villi over Brunner glands',x:-48.9,y:693,w:2000,sys:'Digestive'},
+ {t:'Duodenojejunal flexure',s:'The duodenum turns forward as the jejunum; its Brunner glands have thinned out on the way',x:29,y:713,w:36000,h:31000,sys:'Digestive'},
+ {t:'Gastroesophageal junction',s:'Squamous meets columnar',x:44.01,y:574.58,w:2600,sys:'Digestive',basic:true},
+ {t:'Gastric cardia',s:'Just beyond the esophagus, a narrow band of coiled glands secretes mucus.',x:46.25,y:577.3,w:1800,h:1500,sys:'Digestive'},
+ {t:'Gastric fundus',s:'Shallow pits lead to long glands. Look for pink parietal cells and the darker chief cells near the base.',x:82,y:569.42,w:1900,h:1750,sys:'Digestive'},
+ {t:'Stomach',s:'In the body, follow a pit into two narrow glands. A parietal cell lies at the centre of this field.',x:113.3,y:612,w:1500,find:'Parietal cell',r:2,step:30,px:2,sys:'Digestive',basic:true},
+ {t:'Submucosal vessels',s:'Compare the muscular arteriole, the thinner venule and the pale lymphatic. Look for a small lymphocyte in the lymphatic lumen.',x:53.6354,y:573.5266,w:210,h:198,sys:'Digestive'},
+ {t:'Gastric antrum',s:'Pits extend about halfway down the mucosa. Short, branching pyloric glands with pale mucous cells open into their bases.',x:49,y:674.116,w:1900,h:1750,sys:'Digestive'},
+ {t:'Pylorus',s:'Follow the thick circular muscle of the pyloric sphincter. Beyond it, duodenal villi and Brunner glands replace the deep gastric pits and mucous glands.',x:28,y:668.8,w:28000,h:22000,sys:'Digestive'},
+ {t:'Splenic vessels',s:'Follow the winding splenic artery above the pancreas. The wider vein passes behind the pancreas on its way to the portal vein.',x:72,y:675.9,w:174000,h:166000,sys:'Cardiovascular'},
+ {t:'Splenic hilum',s:'The artery divides above the venous tributaries. Trabeculae carry the vessels into the spleen.',x:119,y:637,w:44000,h:53000,sys:'Blood & lymphoid'},
+ {t:'Spleen',s:'Find the eccentric arteriole and the dense sleeve of lymphocytes around it. Beyond the white pulp, red cells fill the sinuses.',x:130,y:628,w:1100,sys:'Blood & lymphoid'},
+ {t:'Splenic red pulp',s:'Follow the red cells along a sinus. Elongated nuclei mark its wall. Look for larger, pale macrophages in the intervening cords.',x:130.42,y:628,w:295,h:245,sys:'Blood & lymphoid'},
+ {t:'Lymph node',s:'Capsule and subcapsular sinus, cortex with follicles, paracortex, and a medulla of cords and sinuses that reaches the hilum',x:152,y:399,w:16000,sys:'Blood & lymphoid',basic:true},
+ {t:'Lymphoid follicle',s:'Within the mantle of small lymphocytes, compare the light zone above with the dark zone below. Find a tingible body macrophage among the dividing cells.',x:155.295,y:394.984,w:700,sys:'Blood & lymphoid',basic:true},
+ {t:'High endothelial venule',s:'In the paracortex: cuboidal endothelium, where lymphocytes leave the blood',x:152.642,y:395.2904,w:220,sys:'Blood & lymphoid'},
+ {t:'Medullary cords and sinuses',s:'Zoom into the pale sinuses to find large histiocytes. Scattered plasma cells lie in the darker cords.',x:151.688,y:399.48,w:965,h:820,sys:'Blood & lymphoid'},
+ {t:'Hilum of a lymph node',s:'Artery, vein and an efferent lymphatic vessel in connective tissue',x:153.85,y:402.3,w:1600,sys:'Blood & lymphoid'},
+ {t:'Pancreas',s:'A pale endocrine islet among darker pancreatic acini. Follow the small capillaries between the cords of islet cells.',x:20.401,y:701.827,w:510,sys:'Digestive',basic:true},
+ {t:'Centroacinar cell',s:'A pale cell in the middle of a dark acinus marks the beginning of the duct system.',x:19.233,y:701.27,w:160,h:140,sys:'Digestive'},
+ {t:'Kidney',s:'Right kidney with cortex, medulla and pelvis. A thin layer of fat separates the upper pole from the right adrenal gland.',x:-79,y:744,w:94000,h:142000,sys:'Urinary',basic:true},
+ {t:'Glomerulus',s:'Follow the capillary loops around the mesangium. A clear urinary space separates the tuft from the capsule.',x:-100,y:752,w:420,find:'Glomerular tuft',r:1.5,step:35,px:4,sys:'Urinary',basic:true},
+ {t:'Juxtaglomerular apparatus',s:'The tightly packed nuclei of the macula densa face the vascular pole. Look for the arterioles beside the tuft.',x:-100.241,y:752.173,w:175,h:150,sys:'Urinary'},
+ {t:'Urinary pole',s:'Follow the clear urinary space into the proximal tubule. Flat parietal cells give way to taller cells with a brush border.',x:-100.492,y:752.122,w:190,h:160,sys:'Urinary'},
+ {t:'Loop of Henle',s:'The thin descending limb bends back into the thin ascending limb. Follow the flattened nuclei around the hairpin.',x:-81.86,y:751.467,w:295,h:200,sys:'Urinary'},
+ {t:'Renal papilla',s:'Follow converging collecting ducts to the tip of the papilla, where they open into a minor calyx.',x:-74.63,y:751.43,w:9500,h:7900,sys:'Urinary'},
+ {t:'Ureteropelvic junction',s:'Trace the thin urothelium of the renal pelvis around both lips and into the ureter. The muscle coat thickens downstream.',x:-64.56,y:765.29,w:8000,sys:'Urinary'},
+ {t:'Right adrenal vein',s:'Follow the short vein from the right adrenal gland behind the duodenum and bile duct into the inferior vena cava.',x:-26,y:688.7,w:98000,h:54000,sys:'Endocrine'},
+ {t:'Left adrenal vein',s:'On the left the vein descends behind the pancreas and opens into the left renal vein.',x:49,y:715,w:92000,h:90000,sys:'Endocrine'},
+ {t:'Adrenal gland',s:'The crescent-shaped left adrenal gland behind the pancreas, with three cortical zones around a narrow medulla',x:72,y:680.8,w:30000,sys:'Endocrine'},
+ {t:'Adrenal cortex',s:'From the capsule to the medulla, the zona glomerulosa, pale fasciculata and darker reticularis',x:70.3,y:679.8,w:2600,h:2400,sys:'Endocrine'},
+ {t:'Zona fasciculata',s:'Cells foamy with lipid droplets, in cords with sinusoids between them',x:70.3,y:679.55,w:300,sys:'Endocrine'},
+ {t:'Zona reticularis',s:'Compare the narrow branching cords with the paler cells of the fasciculata. Small brown lipofuscin granules lie near some nuclei.',x:70.302,y:680.55,w:260,sys:'Endocrine'},
+ {t:'Adrenal medulla',s:'Nests of basophilic chromaffin cells among sinusoids and a thin-walled vein with a cushion of muscle',x:72.2,y:680.91,w:700,sys:'Endocrine'},
+ {t:'Small intestine',s:'Villi and crypts',x:39.4,y:807.8,w:1500,find:'Crypt of Lieberkühn',r:2,step:30,px:3,sys:'Digestive',basic:true},
+ {t:'Villus at high power',s:'Look for a plasma cell with an off-centre nucleus beside the pale lacteal. A few small lymphocytes sit among the enterocytes.',x:38.8,y:807.648,w:165,h:145,sys:'Digestive'},
+ {t:'Paneth cells',s:'At the crypt base',x:39.49,y:807.81,w:210,find:'Paneth cell',r:0.4,step:5,px:1,sys:'Digestive'},
+ {t:"Peyer's patch",s:'Look for several lymphoid follicles together in the terminal ileum. The villi give way to a low dome over each follicle.',x:-98.0874,y:805.8908,w:9800,sys:'Digestive'},
+ {t:'Colon',s:'Crypts full of goblet cells',x:-114.8,y:760,w:900,find:'Goblet cell',r:1.6,step:25,px:2,sys:'Digestive',basic:true},
+ {t:'Ileocecal valve',s:'Follow the villi onto the inner faces of the two lips. Near the free edges, short villi give way to straight crypts. Circular muscle extends into each lip.',x:-112.7,y:803.65,w:14700,h:14800,sys:'Digestive'},
+ {t:'Submucosal plexus',s:'Pale ganglion cells with prominent nucleoli lie among the small dark nuclei of supporting cells in the colon submucosa.',x:-114.232,y:761.751,w:170,h:160,sys:'Digestive'},
+ {t:'Appendix',s:'Lymphoid follicles fill the wall',x:-97.2,y:845,w:7500,sys:'Digestive'},
+ {t:'Ureter',s:'Cut along its length: urothelium on a folded lamina propria, and a muscle coat whose inner fibres run lengthwise',x:-48.74,y:804.398,w:5000,sys:'Urinary'},
+ {t:'Urothelium of the ureter',s:'Several layers of cells under large umbrella cells',x:-50.99,y:805,w:260,sys:'Urinary'},
+ {t:'Iliac bifurcation',s:'The internal iliac artery turns into the pelvis. The external iliac continues towards the thigh. The ureter crosses in front.',x:37,y:858,w:59500,h:67600,sys:'Cardiovascular'},
+ {t:'Ureteric openings',s:'Follow the two ureters into the bladder. Between their openings the trigone is smooth, even when the rest of the lining is folded',x:0,y:891.3,w:55000,h:56000,sys:'Urinary'},
+ {t:'Intramural ureter',s:'The ureter runs obliquely through the detrusor. Its urothelium turns onto the bladder wall at the opening',x:-15.35,y:884.2,w:16500,sys:'Urinary'},
+ {t:'Urinary bladder',s:'Broad umbrella cells face the lumen. A few have two nuclei. Look for smaller cells between them and the basal layer.',x:14.77,y:880,w:300,find:'Umbrella cell',r:1.5,step:10,px:1,sys:'Urinary'},
+ {t:'Pelvic floor',s:'Follow the paired sheets of levator ani down from the fascia of obturator internus. The ischioanal fossae below them contain fat.',x:0,y:899,w:107000,h:62000,sys:'Musculoskeletal'},
+ {t:'Uterus',s:'Endometrium and myometrium',x:0,y:838,w:56000,sex:0,sys:'Female reproductive'},
+ {t:'Endometrium',s:'Proliferative glands and stroma',x:3.8,y:840,w:800,sex:0,sys:'Female reproductive'},
+ {t:'Uterotubal junction',s:'Follow the narrow lumen from the uterine cavity through the myometrium into the isthmus',x:16.5,y:824.18,w:27500,sex:0,sys:'Female reproductive'},
+ {t:'Ovary',s:'Follicle, corpus luteum, tube',x:42,y:841,w:25000,sex:0,sys:'Female reproductive',basic:true},
+ {t:'Growing ovarian follicles',s:'Compare the flattened cells of a primordial follicle with a single cuboidal layer and then several layers of granulosa cells.',x:33.938,y:843.081,w:540,sex:0,sys:'Female reproductive'},
+ {t:'Oocyte',s:'In the cumulus of an antral follicle',x:40.23,y:844.92,w:560,sex:0,sys:'Female reproductive'},
+ {t:'Fallopian tube',s:'In the ampulla the mucosa is a maze of branching folds; pieces of fold cut across lie free in the lumen',x:38.089,y:823.728,w:4000,sex:0,sys:'Female reproductive'},
+ {t:'Folds of the fallopian tube',s:'Ciliated and secretory cells share a columnar lining on delicate folds of lamina propria.',x:37.655,y:824.1,w:700,sex:0,sys:'Female reproductive'},
+ {t:'Fimbriae',s:'Only the ovarian fimbria attaches to the ovary. Look for ciliated and secretory cells along the free folds',x:40.16,y:835.95,w:16100,sex:0,sys:'Female reproductive'},
+ {t:'Testis',s:'Seminiferous tubules, Leydig cells',x:11.5,y:958,w:1800,sex:1,sys:'Male reproductive'},
+ {t:'Spermatogenesis',s:'From the basement membrane towards the lumen, find spermatogonia, large primary spermatocytes with coarse chromatin, then small round spermatids',x:11.485,y:957.958,w:230,sex:1,sys:'Male reproductive',basic:true},
+ {t:'Spermiogenesis',s:'Spermatid nuclei condense and elongate. Look for dark heads along the edge and fine tufts of tails in the lumen',x:11.52,y:957.973,w:128,sex:1,sys:'Male reproductive'},
+ {t:'Rete testis',s:'Follow the channels in the mediastinum through the tunica albuginea to the head of the epididymis',x:11.09,y:943.8,w:8400,h:11200,sex:1,sys:'Male reproductive'},
+ {t:'Efferent ductules',s:'Tall groups of ciliated cells alternate with shorter absorptive cells, giving the lumen a scalloped edge',x:11.36,y:942.03,w:860,sex:1,sys:'Male reproductive'},
+ {t:'Epididymis',s:'In the head, tall principal cells bear long stereocilia. Look for small basal cells and a thin layer of smooth muscle',x:12,y:938.6,w:520,sex:1,sys:'Male reproductive'},
+ {t:'Sperm storage',s:'Compare the tail at the same scale. The lining is lower, the muscle coat thicker and the sperm more densely packed',x:16,y:974.65,w:520,sex:1,sys:'Male reproductive'},
+ {t:'Tail of the epididymis',s:'A final coil turns into the vas deferens. Follow the muscle coat as it thickens',x:12.66,y:975.14,w:12800,sex:1,sys:'Male reproductive'},
+ {t:'Vas deferens',s:'Look for longitudinal muscle on either side of a thick circular layer',x:1.12,y:958.3,w:3200,sex:1,sys:'Male reproductive'},
+ {t:'Spermatic cord',s:'Compare the muscular testicular artery with the thinner walls of the pampiniform veins beside the vas deferens.',x:10.55,y:932.2,w:12700,sex:1,sys:'Male reproductive'},
+ {t:'Paired sperm ducts',s:'This teaching section follows both vasa from the epididymal tails around the bladder to the prostate',x:7.54,y:929.6,w:87000,h:110000,sex:1,sys:'Male reproductive'},
+ {t:'Ejaculatory ducts',s:'On each side the vas joins the duct of the seminal vesicle. Find the two openings in the prostatic urethra',x:5.4,y:898.72,w:69400,h:35000,sex:1,sys:'Male reproductive'},
+ {t:'Prostatic ducts',s:'Four gland ducts open separately into the prostatic urethra. The two longer ducts approaching from above are the ejaculatory ducts.',x:2.6,y:905.936,w:33500,h:21500,sex:1,sys:'Male reproductive'},
+ {t:'Duct branches',s:'Follow the branches outward from the urethra to groups of secretory acini. Secretion travels in the opposite direction.',x:7.45,y:905.574,w:8900,h:6700,sex:1,sys:'Male reproductive'},
+ {t:'Acinar fold',s:'At the neck of an acinus, find the taller secretory cells and the flatter basal nuclei next to the stroma.',x:10.25,y:904.486,w:567,h:432,sex:1,sys:'Male reproductive'},
+ {t:'Prostate',s:'Glands in fibromuscular stroma',x:7,y:904,w:2400,sex:1,sys:'Male reproductive'},
+ {t:'Skin',s:'Follow the row of basal cells along the uneven rete ridges of the thigh. The pale projections between the ridges are dermal papillae.',x:170.91,y:1060.2,w:620,h:620,sys:'Skin & appendages',basic:true},
+ {t:'Melanocyte',s:'Find the round nucleus with a pale halo in the basal layer. In nearby keratinocytes, transferred melanin forms brown caps on the side of the nucleus facing the skin surface.',x:170.8852,y:1060.2288,w:112,h:90,sys:'Skin & appendages'},
+ {t:'Scalp',s:'Hair follicles, sebaceous glands, arrector pili muscles. No two follicles are cut alike: some along the axis, some off it and without a shaft',x:-6,y:1.3,w:4200,sys:'Skin & appendages',basic:true},
+ {t:'Hair bulb',s:'Follow the capillary into the dermal papilla. The dark matrix cells round it give rise to the hair shaft and inner root sheath.',x:-5.19,y:1.79,w:480,sys:'Skin & appendages'},
+ {t:'Hair root sheaths',s:'From the pigmented shaft, look outwards through the pink inner sheath and the paler outer sheath to the thin sleeve of connective tissue.',x:-5.404,y:1,w:340,h:310,sys:'Skin & appendages'},
+ {t:'Sebaceous gland',s:'Follow small germinative cells at the edge towards large foamy sebocytes. The whole cell breaks down to release sebum.',x:-5.67,y:0.74,w:560,sys:'Skin & appendages'},
+ {t:'Sebaceous duct',s:'Follow the pale secretion from the lobules into the hair canal. Above the duct the upper follicle is lined by keratinising epithelium.',x:-5.639,y:0.514,w:375,h:365,sys:'Skin & appendages'},
+ {t:'Vellus hair',s:'Most of the skin bears this: short, fine, pale hairs in small follicles with small glands. Here on the side of the trunk',x:-153.7,y:597.5,w:2200,sys:'Skin & appendages'},
+ {t:'Edge of the scalp',s:'At the hairline the hairs do not stop at a line: over a few millimetres they stand further apart and grow finer, down to the vellus hair of the temple',x:76.3,y:98,w:13000,sys:'Skin & appendages'},
+ {t:'Axillary skin',s:'Coarse hairs, and deep to them, at the border of dermis and fat, the wide pale coils of apocrine sweat glands beside the small dark coils of eccrine glands',x:172.2,y:398.3,w:6500,sys:'Skin & appendages'},
+ {t:'Apocrine gland',s:'Apical snouts project into wide lumina. Flattened myoepithelial nuclei sit outside the secretory cells. Look for the narrower duct at lower left.',x:172.5,y:398.3,w:900,sys:'Skin & appendages'},
+ {t:'Apocrine duct',s:'Trace the duct from the wide coil at upper right into the hair canal at lower left. Two rows of dark cells line its narrow lumen.',x:171.53,y:398.92,w:2450,h:2010,sys:'Skin & appendages'},
+ {t:'Eccrine gland in thin skin',s:'The duct runs from the coil on the left directly to the surface on the right. Zoom in at the pore to see the short spiral in the epidermis.',x:156.6,y:695.876,w:2300,h:900,sys:'Skin & appendages'},
+ {t:'Skin of the palm',s:'Long rete ridges interlock with tall dermal papillae. A pale stratum lucidum separates the dark granular layer from the compact surface keratin.',x:328.36,y:857,w:1100,h:1200,sys:'Skin & appendages'},
+ {t:'Skin of the heel',s:'Compare the thick layer of compact keratin here with the thinner one on the palm. Look for a touch receptor in a papilla.',x:94.883,y:1752.67,w:1680,h:1000,sys:'Skin & appendages'},
+ {t:'Granular layer',s:'The flattened keratinocytes contain coarse purple keratohyalin granules. Below them in this view, a pale clear layer borders the thick surface keratin.',x:94.883,y:1752.723,w:160,h:138,sys:'Skin & appendages'},
+ {t:'Capillary loop',s:'Red cells pass in single file around the tip of a dermal papilla. The capillary stays on the dermal side of the basal layer.',x:94.4365,y:1752.59,w:247,h:228,sys:'Skin & appendages'},
+ {t:'Eccrine duct',s:'Compare the two dark cell layers around a narrow duct lumen with the paler secretory coil beside it.',x:95.82228,y:1750.53365,w:270,h:235,sys:'Skin & appendages'},
+ {t:'Eccrine secretory cells',s:'Compare pale clear cells with darker cells bordering the lumen. Look for the flattened nucleus of a myoepithelial cell against the outer edge.',x:95.8296,y:1750.57365,w:108,h:90,sys:'Skin & appendages'},
+ {t:'Sweat pore',s:'Follow the spiral through the thick epidermis of the heel to its opening. Trace the duct up the image to the deeper coil.',x:95.834,y:1752.78,w:1060,h:880,sys:'Skin & appendages'},
+ {t:'Meissner corpuscle',s:'Light touch. A fine nerve fibre enters the stack of flattened cells in this dermal papilla of the heel.',x:94.883,y:1752.51,w:315,h:300,sys:'Skin & appendages'},
+ {t:'Pacinian corpuscle',s:'Vibration. Follow the concentric lamellae inwards to the closely packed inner core around a single axon deep in the heel skin.',x:92.726,y:1750.939,w:1300,sys:'Skin & appendages',basic:true},
+ {t:'Cutaneous nerve',s:'A septum in the heel fat pad carries a nerve, an arteriole and a thin-walled venule. Compare the perineurium around the nerve with the smooth muscle around the arteriole.',x:94.698,y:1745.93,w:540,h:465,sys:'Nervous'},
+ {t:'Peripheral nerve',s:'Follow the wavy myelinated axons lengthwise. The long dark nuclei belong to Schwann cells.',x:66,y:1090,w:420,sys:'Nervous'},
+ {t:'Cortical bone',s:'Elongated osteons follow the shaft of the femur. Compare their canals with the round profiles in the rib.',x:132.092,y:1050.1994,w:1050,sys:'Musculoskeletal'},
+ {t:'Osteon',s:'Concentric lamellae surround a Haversian canal in the rib. Look for the vessel inside the canal and osteocytes in lacunae between the lamellae.',x:142.068,y:410.063,w:364,sys:'Musculoskeletal',basic:true},
+ {t:'Bone marrow',s:'Find the large, lobulated nucleus of a megakaryocyte. Islands of developing blood cells lie between fat cells and sinusoids.',x:143,y:410,w:150,find:'Megakaryocyte',r:0.5,step:9,px:2,sys:'Blood & lymphoid',basic:true},
+ {t:'Marrow maturation',s:'Erythroblasts become smaller and pinker as their nuclei condense. Compare round, indented, band-shaped and segmented nuclei in the granulocytic series.',x:143.147129,y:409.405354,w:92,h:80,sys:'Blood & lymphoid'},
+ {t:'Trabecular surface',s:'A large osteoclast sits in a shallow hollow. Follow the bone surface to compare its lining with the cells of the marrow.',x:142.916234,y:410.359808,w:365,h:310,sys:'Musculoskeletal'},
+ {t:'Hip joint',s:'The acetabulum cups the femoral head. Follow the neck out to the greater trochanter, where the gluteal tendons insert',x:106,y:915,w:131000,sys:'Musculoskeletal'},
+ {t:'Acetabular labrum',s:'A wedge of fibrocartilage deepens the rim of the socket. The curved band beneath it is the hyaline cartilage of the femoral head',x:115,y:888.8,w:17800,sys:'Musculoskeletal'},
+ {t:'Ligament of the femoral head',s:'The ligament runs from the acetabular notch to the fovea, a hollow in the head where the cartilage stops',x:77.3,y:917,w:18200,sys:'Musculoskeletal'},
+ {t:'Femoral head cartilage',s:'Below the columns of chondrocytes, a dark tidemark separates uncalcified from calcified cartilage. The subchondral plate lies beneath',x:98.7,y:886.85,w:850,sys:'Musculoskeletal'},
+ {t:'Thigh muscles',s:'The two vasti flank the femur. Follow adductor magnus down the medial side to its tendon above the knee.',x:104,y:1085,w:171000,sys:'Musculoskeletal'},
+ {t:'Skeletal muscle',s:'Look for fine cross striations and long nuclei just inside the edge of each fibre. A capillary runs in the endomysium.',x:141.94,y:1078,w:211,sys:'Musculoskeletal',basic:true},
+ {t:'Muscle spindle',s:'Inside the capsule, compare the central cluster of nuclei in the bag fibre with the single rows in the chain fibres on either side.',x:141,y:1078,w:407,sys:'Musculoskeletal'},
+ {t:'Knee joint',s:'Condyles of the femur on the plateau of the tibia: cartilage, menisci, cruciate and collateral ligaments',x:99.5,y:1262,w:76000,sys:'Musculoskeletal',basic:true},
+ {t:'Articular cartilage',s:'No perichondrium: flat cells at the surface, columns below, a tidemark, calcified cartilage on the bone',x:81,y:1264.75,w:3400,sys:'Musculoskeletal'},
+ {t:'Meniscus',s:'A wedge of fibrocartilage between the two cartilages, bound to the capsule at its rim',x:73,y:1265.3,w:9000,sys:'Musculoskeletal'},
+ {t:'Cruciate ligaments',s:'Dense regular connective tissue, crossing in the notch between the condyles',x:99.5,y:1258,w:17000,sys:'Musculoskeletal'},
+ {t:'Enthesis',s:'A ligament entering bone: fibrocartilage, a tidemark, calcified fibrocartilage',x:94.95,y:1253.15,w:900,sys:'Musculoskeletal'},
+ {t:'Synovial membrane',s:'Villi in a recess of the joint: plump lining cells on loose, fatty tissue',x:65.47,y:1254.28,w:2600,sys:'Musculoskeletal'},
+ {t:'Proximal tibiofibular joint',s:'The fibular head meets the tibia at a small oblique joint. The lateral collateral ligament attaches to the outer side of the head.',x:128,y:1289.725,w:35900,sys:'Musculoskeletal'},
+ {t:'Shoulder joint',s:'The head of the humerus faces the shallow glenoid of the scapula. Above the joint, the supraspinatus tendon passes under the acromion',x:183,y:348,w:104000,sys:'Musculoskeletal'},
+ {t:'Glenoid labrum',s:'The inferior rim of the glenoid, extended by a wedge of fibrocartilage. Below it the capsule folds into the axillary pouch',x:170.6,y:367,w:16700,sys:'Musculoskeletal'},
+ {t:'Subacromial bursa',s:'Two thin synovial linings face each other across a cleft between the acromion and the supraspinatus tendon',x:186,y:323.33,w:2050,sys:'Musculoskeletal'},
+ {t:'Supraspinatus insertion',s:'Parallel bundles of tendon pass through fibrocartilage and calcified fibrocartilage into the greater tubercle of the humerus',x:205,y:333.4,w:1490,sys:'Musculoskeletal'},
+ {t:'Radial nerve',s:'The nerve crosses the lateral intermuscular septum of the arm beside the radial collateral artery. Look for the sheath around each fascicle.',x:-220.7,y:493,w:12700,sys:'Nervous'},
+ {t:'Elbow',s:'The ends of the humerus (trochlea, capitulum and both epicondyles), the ulna under the trochlea and the head of the radius under the capitulum, held against the ulna by the annular ligament; the collateral ligaments at each side',x:221,y:610,w:60000,sys:'Musculoskeletal'},
+ {t:'Common extensor origin',s:'The tendon of the extensor muscles where it arises from the lateral epicondyle: a fibrocartilaginous enthesis, the tendon running into bone through uncalcified and then calcified fibrocartilage',x:239.4,y:598.4,w:3000,sys:'Musculoskeletal'},
+ {t:'Hand',s:'Cut in the plane of the palm: the carpal bones, metacarpals and phalanges, the small joints between them, and the muscles of the thumb, the little finger and the spaces between the metacarpals',x:291,y:889,w:150000,h:218000,sys:'Musculoskeletal',basic:true},
+ {t:'Wrist',s:'The ends of the radius and ulna, the triangular fibrocartilage, the two rows of carpal bones, and the joints between them, with fat pads where three bones meet',x:264,y:809,w:63000,sys:'Musculoskeletal'},
+ {t:'Triangular fibrocartilage',s:'A disc of fibrocartilage across the head of the ulna, running on from the cartilage of the radius; the lunate and triquetrum rest on it',x:252,y:801,w:15000,sys:'Musculoskeletal'},
+ {t:'Intrinsic hand muscles',s:'Trace the dorsal interossei from the gaps between metacarpals into slender tendons at the bases of the proximal phalanges.',x:289,y:877,w:97200,sys:'Musculoskeletal'},
+ {t:'Digital nerve and artery',s:'An oblique section catches a proper palmar digital nerve and artery on the thumb side of the middle finger.',x:296.63,y:906.95,w:12800,sys:'Nervous'},
+ {t:'Finger joint',s:'An interphalangeal joint: cartilage on the head of one phalanx and the base of the next, the joint space between, and at each side the collateral ligament',x:318.2,y:937,w:16000,sys:'Musculoskeletal'},
+ {t:'Leg muscles',s:'The interosseous membrane spans the tibia and fibula. Find soleus and the long toe flexor medially, and the two fibularis muscles laterally.',x:103,y:1425,w:116000,sys:'Musculoskeletal'},
+ {t:'Foot and ankle',s:'This coronal cut passes through the heel. The talus sits between the tibia and fibula, above the calcaneus. The forefoot and toes lie in front of the cut',x:93,y:1693,w:161000,sys:'Musculoskeletal'},
+ {t:'Ankle mortise',s:'The tibia forms the roof and the medial malleolus. The fibula reaches further down on the lateral side. Follow the cartilage round the dome of the talus',x:92,y:1665,w:73000,sys:'Musculoskeletal'},
+ {t:'Subtalar joint',s:'The gently convex posterior facet of the calcaneus fits the hollow beneath the talus. A narrow cleft separates the two layers of hyaline cartilage',x:96,y:1691.7,w:5200,sys:'Musculoskeletal'},
+ {t:'Tarsal tunnel',s:'Under the flexor retinaculum, find the posterior tibial artery between its two veins. The tibial nerve lies just below them, beside the tendon of flexor hallucis longus',x:65.92,y:1698.5,w:49000,sys:'Musculoskeletal'},
+ {t:'Tibial nerve',s:'Pale rings of myelin surround axons cut across. Each fascicle has a rim of perineurium. The epineurium binds the fascicles together',x:69.05,y:1704.35,w:2100,sys:'Nervous'},
+ {t:'Flexor hallucis longus',s:'The tendon that bends the great toe runs under a shelf of the calcaneus, the sustentaculum tali. A thin cleft separates the tendon from its synovial sheath',x:75.28,y:1701.59,w:4060,sys:'Musculoskeletal'},
+ {t:'Heel fat pad',s:'Fibrous septa divide the fat into large chambers under the calcaneus and smaller ones next to the skin. Just above the deep chambers, the plantar aponeurosis arises from the medial calcaneal tubercle',x:95,y:1742,w:36800,sys:'Musculoskeletal'},
+ {t:'Midsagittal section',s:'Head and trunk, cut in the midline',home:1,pl:1,basic:true},
+ {t:'Pituitary gland',s:'Acidophils, basophils, chromophobes',x:-15.5,y:111.8,w:520,pl:1,sys:'Endocrine'},
+ {t:'Midline of the brain',s:'Follow the third ventricle around the interthalamic adhesion and through the aqueduct to the fourth ventricle.',x:10,y:92,w:120000,pl:1,sys:'Nervous'},
+ {t:'Pineal gland',s:'Trace the fine vascular septa between groups of pinealocytes. Look for the irregular layers of mineral in the brain sand.',x:24.5,y:76,w:1500,pl:1,sys:'Endocrine'},
+ {t:'Visual cortex',s:'The stripe of Gennari in layer IV',x:54.2,y:71.7,w:3600,pl:1,sys:'Nervous'},
+ {t:'Cerebellar vermis',s:'Follow the white branches into the lobules and the finer folds along their edges.',x:53,y:132,w:54000,pl:1,sys:'Nervous'},
+ {t:'Levels of the brainstem',s:'Each line opens a transverse section. Nearby paired nuclei are projected into this view.',x:16,y:116,w:92000,pl:1,lv:1,sys:'Nervous'},
+ {t:'Eye',s:'Projected onto the midline from the orbit',x:-70,y:118,w:38000,pl:1,sys:'Special senses',basic:true},
+ {t:'Retina',s:'Photoreceptors to nerve fibres, on the choroid',x:-73,y:107.1,w:560,pl:1,sys:'Special senses',basic:true},
+ {t:'Optic disc',s:'Ganglion cell axons pass through the lamina cribrosa. Myelin begins behind it, where pial septa separate the bundles.',x:-61.55,y:118,w:5050,h:4450,pl:1,sys:'Special senses'},
+ {t:'Central retinal vessels',s:'Compare the muscular artery above with the wider, thin-walled vein below. Follow them through the lamina cribrosa to the disc.',x:-61.55,y:118,w:1630,h:1380,pl:1,sys:'Special senses'},
+ {t:'Cornea',s:'Epithelium, stroma, endothelium',x:-85.95,y:118,w:1300,pl:1,sys:'Special senses'},
+ {t:'Angle of the anterior chamber',s:"Trabecular meshwork and the canal of Schlemm, where the aqueous drains; the limbus, where cornea turns to sclera",x:-82.1,y:111.1,w:1700,pl:1,sys:'Special senses'},
+ {t:'Ciliary body',s:'Trace the two epithelial layers around the vascular processes. Fine zonular fibres reach the lens capsule below.',x:-80.87,y:111.81,w:4420,h:4150,pl:1,sys:'Special senses'},
+ {t:'Lens',s:'Capsule, epithelium, and the bow of nuclei where its cells lengthen into fibres',x:-80.61,y:113.47,w:1500,pl:1,sys:'Special senses'},
+ {t:'Eyelid',s:'Skin, orbicularis oculi, tarsal plate with a Meibomian gland, conjunctiva; lashes at the margin',x:-85,y:110.6,w:8500,pl:1,sys:'Special senses'},
+ {t:'Eyelid skin',s:'Only a few layers of cells cover the shallow dermal papillae. Compare the fine surface keratin with the thick cap on the palm and heel.',x:-85.91,y:110.6,w:340,h:320,pl:1,sys:'Special senses'},
+ {t:'Meibomian gland',s:'Sebaceous acini on a central duct, in the tarsal plate',x:-82.61,y:108.97,w:1600,pl:1,sys:'Special senses'},
+ {t:'Eyelash',s:'Follow the shaft out through the lid margin. A sebaceous gland of Zeis opens into the follicle.',x:-86.41,y:112.23,w:2690,h:2530,pl:1,sys:'Special senses'},
+ {t:'Conjunctiva',s:'The sac behind the lid turns back at the fornix onto the eye; goblet cells in its epithelium',x:-79.42,y:107.55,w:2400,pl:1,sys:'Special senses'},
+ {t:'Lacrimal gland',s:'Serous acini, under the roof of the orbit',x:-85.4,y:106.05,w:1400,pl:1,sys:'Special senses'},
+ {t:'Eyebrow',s:'Over the ridge of the frontal bone: thick hairs set at a slant, large sebaceous glands, and beneath them fat crossed by bundles of frontalis and orbicularis oculi',x:-94.3,y:101.3,w:9000,pl:1,sys:'Skin & appendages'},
+ {t:'Olfactory mucosa',s:'In the roof of the nasal cavity: a tall epithelium without goblet cells, over olfactory glands, nerve bundles and veins, down to the bone',x:-53.05,y:128.75,w:1500,pl:1,sys:'Special senses'},
+ {t:'Olfactory epithelium',s:'Oval nuclei of supporting cells above, round nuclei of receptor neurons in rows, basal cells; ducts of the olfactory (Bowman) glands cross it',x:-53.05,y:129,w:240,pl:1,sys:'Special senses'},
+ {t:'Cribriform plate',s:'Bundles of olfactory axons rise from the mucosa into canals of the bone',x:-52.3,y:128,w:3200,pl:1,sys:'Special senses'},
+ {t:'Skin of the nose',s:'Sebaceous follicles: a tiny hair, and a gland many times its size',x:-108.7,y:134.85,w:2600,pl:1,sys:'Skin & appendages'},
+ {t:'Nasal vestibule',s:'Inside the nostril the lining is still skin, with stiff hairs (vibrissae), sebaceous and sweat glands; further back it thins, loses its keratin and becomes respiratory epithelium',x:-92.5,y:139.5,w:11000,pl:1,sys:'Respiratory'},
+ {t:'Incisors',s:'An upper and a lower central incisor, each in its socket. The enamel dissolved when the jaws were decalcified: a space marks it. Their crowns stand in the mouth, the lips in front of them',x:-91.3,y:170.2,w:44000,pl:1,sys:'Oral & dental',basic:true},
+ {t:'Lips',s:'The red of each lip turns in where the two meet. Under the skin the orbicularis oris, cut across; then the labial glands and the lining of the vestibule, the slit between lip and teeth',x:-95.4,y:172.2,w:22000,pl:1,sys:'Oral & dental'},
+ {t:'Red of the lip',s:'Thin keratin on a thick epithelium, and tall papillae standing up into it, each with a capillary loop: the blood shows through. Where the lips meet the papillae shorten and the lining of the mouth takes over, with no line between',x:-98.05,y:172.75,w:1500,pl:1,sys:'Oral & dental'},
+ {t:'Labial glands',s:'Small mixed glands in the submucosa of the lip, between its muscle and its lining',x:-94.9,y:166.6,w:2400,pl:1,sys:'Oral & dental'},
+ {t:'Beard',s:'Coarse hairs of the chin: thick shafts in deep follicles. In female anatomy the same skin bears vellus',x:-92.4,y:196,w:4400,pl:1,sex:1,sys:'Skin & appendages'},
+ {t:'Root of a tooth',s:'From the middle out: pulp, dentin, a thin coat of cementum, the periodontal ligament, the bone of the socket',x:-88.1,y:157.6,w:9000,pl:1,sys:'Oral & dental'},
+ {t:'Pulp and odontoblasts',s:'Odontoblasts in a row on pale predentin, their processes in the tubules of the dentin; under them a zone with few cells, then one with many',x:-88.4,y:159.87,w:560,pl:1,sys:'Oral & dental'},
+ {t:'Periodontal ligament',s:'Bundles of collagen slung from the alveolar bone down to the cementum, so the tooth hangs in its socket; vessels nearer the bone',x:-86.45,y:158.9,w:700,pl:1,sys:'Oral & dental'},
+ {t:'Apex of the root',s:'The canal narrows and opens at the apical foramen. Thick cementum with cementocytes; the fibres of the ligament radiate from it',x:-86.05,y:152.25,w:1500,pl:1,sys:'Oral & dental'},
+ {t:'Gum',s:'The free gum stands against the crown, a crevice (the sulcus) between them. Thin epithelium lines the sulcus; the outer face is thick and parakeratinised; fibres from the cementum fill the core',x:-93.05,y:163.05,w:2400,pl:1,sys:'Oral & dental'},
+ {t:'Soft palate',s:'Mucous glands under the oral lining, muscle, respiratory epithelium above',x:-39.5,y:157,w:30000,pl:1,sys:'Oral & dental'},
+ {t:'Pharyngeal tonsil',s:'Pleats of lymphoid tissue under respiratory epithelium; no crypts',x:-24.5,y:126.8,w:5200,pl:1,sys:'Blood & lymphoid'},
+ {t:'Tongue',s:'Muscle in three planes, lingual glands',x:-55,y:195,w:6000,pl:1,sys:'Oral & dental'},
+ {t:'Filiform papillae',s:'Cones of epithelium on a connective tissue core, tipped with keratin and leaning back',x:-59.9,y:160.45,w:3600,pl:1,sys:'Oral & dental'},
+ {t:'Fungiform papilla',s:'A mushroom among the filiform papillae: thin epithelium, vascular core, a taste bud on top',x:-61.1,y:159.75,w:1300,pl:1,sys:'Oral & dental'},
+ {t:'Circumvallate papilla',s:'Sunk in a trench; taste buds in its walls, the serous glands of von Ebner beneath',x:-39.7,y:169,w:5200,pl:1,sys:'Oral & dental'},
+ {t:'Taste buds',s:'Barrels of long pale cells in the wall of the trench, each opening by a pore',x:-40.191,y:168.204,w:520,pl:1,sys:'Oral & dental',basic:true},
+ {t:'Lingual tonsil',s:'Crypts lined by squamous epithelium, lymphoid follicles around them',x:-27.4,y:185.5,w:5600,pl:1,sys:'Blood & lymphoid'},
+ {t:'Sublingual gland',s:'Almost all mucous acini',x:-73.5,y:205,w:420,pl:1,sys:'Oral & dental'},
  {t:'Midline neck nodes',s:'The submental node (IA) lies under the floor of the mouth. The Delphian node (VI) is in front of the larynx.',x:-65,y:215,w:78000,h:84000,pl:1,
-  nodes:[['IA',-3.45],['VI',1.5,-43.5,247]]},
- {t:'Larynx in the midline',s:'Epiglottis, thyroid and cricoid cartilages; the folds lie beyond the plane',x:-27,y:228,w:110000,pl:1},
- {t:'Epiglottis',s:'Elastic cartilage under squamous epithelium',x:-23.9,y:200.2,w:3600,pl:1},
- {t:'Trachea and esophagus',s:'Cartilage rings in front, a squamous tube behind',x:-20,y:300,w:44000,pl:1},
- {t:'Thymus',s:'In the adult, a flat body of fat behind the sternum; islands of thymic tissue are all that is left of the organ',x:-46.068,y:366.134,w:26000,pl:1},
- {t:'Island of thymic tissue',s:'A dark rim of lymphocytes round a paler core of epithelial cells, where Hassall\'s corpuscles lie',x:-40.3,y:345.84,w:1100,pl:1},
- {t:'Hassall\'s corpuscle',s:'Shells of flattened epithelial cells round a keratinised centre; found only in the thymus',x:-39.85,y:342.13,w:200,pl:1},
- {t:'Left ventricular outflow tract',s:'Follow the open mitral valve into the ventricle. The anterior leaflet separates the inlet from the outflow tract. A fibrous curtain connects it to the closed aortic valve.',x:-30,y:443,w:74000,h:87000,pl:1},
- {t:'Atlas and dens',s:'The dens of C2 against the anterior arch of C1',x:7,y:167,w:44000,pl:1},
- {t:'Spinal cord',s:'Neurons in the central grey matter. Compare the motor neurons in the transverse section of the ventral horn.',x:17.5,y:230,w:1400,pl:1,find:'Neuron',r:3,step:30,px:4},
- {t:'Lumbar spine',s:'Vertebrae, discs, cauda equina',x:24,y:690,w:125000,pl:1},
- {t:'Intervertebral disc',s:'Annulus fibrosus around the nucleus pulposus',x:12,y:699.5,w:44000,pl:1},
- {t:'Fused sacrum',s:'Below the last lumbar disc, short remnants of the former discs end within continuous bone. The fused spinous processes form the median sacral crest.',x:47,y:843,w:136000,pl:1},
- {t:'Pubic symphysis',s:'A fibrocartilaginous disc lies between the pubic bones. The superior and inferior pubic ligaments cap its ends in this midline section.',x:-71,y:885,w:39500,pl:1},
- {t:'Visceral branches of the aorta',s:'Trace the coeliac trunk and the superior and inferior mesenteric arteries from the front of the abdominal aorta.',x:-20,y:651,w:146000,h:139000,pl:1},
- {t:'Superior mesenteric artery',s:'The left renal vein and the duodenum cross the midline between it and the aorta',x:-30,y:652,w:72000,pl:1},
- {t:'Transverse colon',s:'Three bands of longitudinal muscle thicken the outer coat. The mesocolon carries the middle colic vessels towards the bowel.',x:-64,y:685.7,w:50000,h:63000,pl:1},
- {t:'Rectum and anal canal',s:'Rectal crypts extend below the sling of puborectalis. A short transitional zone separates the rectal and squamous linings.',x:7,y:916,w:24500,h:25000,pl:1,sex:0},
- {t:'Anal transition zone',s:'Follow the duct of an anal gland to a crypt near the change from stratified columnar to squamous epithelium.',x:7.2142,y:923.5782,w:970,h:925,pl:1,sex:0},
- {t:'Female bladder neck',s:'The bladder narrows into the short urethra in front of the vagina. Follow the smooth muscle around the outlet',x:-46.85,y:891.5,w:29000,pl:1,sex:0},
- {t:'Female urethra',s:'At mid-urethra, look for the venous plexus beneath the lining and striated muscle in the external sphincter.',x:-42.73,y:909.167,w:7700,pl:1,sex:0},
- {t:'Uterus, cervix, vagina',s:'One lumen, three mucosae',x:-28,y:874,w:105000,pl:1,sex:0},
- {t:'Endocervix',s:'Mucinous glands near the external os',x:-9.54,y:880.19,w:3600,pl:1,sex:0},
- {t:'External os',s:'Each lip of the cervix is rounded and covered by the squamous epithelium of the ectocervix, which ends just inside the os where the mucinous lining of the canal begins',x:-9.25,y:882.75,w:5600,pl:1,sex:0},
- {t:'Cervical squamocolumnar junction',s:'Follow the single layer of mucinous cells to where it meets the stratified squamous covering of the cervical lip.',x:-9.04,y:881.69,w:1450,pl:1,sex:0},
- {t:'Posterior fornix',s:'Behind the cervix the vault of the vagina ends in a rounded recess, where the squamous epithelium of the vagina turns onto the cervix without a break; the muscle of the vaginal wall runs into the stroma of the cervix above it',x:1.35,y:872.35,w:5200,pl:1,sex:0},
- {t:'Female perineum',s:'The clitoris lies beneath the pubic symphysis. Behind the distal vagina, the fibromuscular perineal body meets the external anal sphincter.',x:-32,y:916,w:119000,h:69300,pl:1,sex:0},
- {t:'Breast',s:'A projection from beside the midline. Follow the fan of five ducts from the nipple into the lobules.',x:-104,y:425,w:72000,pl:1,sex:0},
- {t:'Breast lobule',s:'Compare the loose stroma around the acini with the denser collagen and fat between lobules.',x:-106.37,y:432.21,w:1250,pl:1,sex:0},
- {t:'Terminal duct–lobular unit',s:'Follow the small branches from the terminal duct into acini. Zoom in to compare the round luminal nuclei with the flatter myoepithelial nuclei outside them.',x:-100.15,y:426.29,w:1050,h:900,pl:1,sex:0},
- {t:'Nipple',s:'Pigmented, keratinised squamous epithelium over dense stroma with bundles of smooth muscle; the lactiferous ducts rise through it to open at the tip, each widened beneath into a sinus',x:-130,y:429,w:17000,pl:1,sex:0},
- {t:'Lactiferous duct',s:'Near its opening the duct is lined by squamous epithelium and plugged with keratin; deeper, by two layers of cuboidal cells',x:-133.6,y:427.4,w:2400,pl:1,sex:0},
- {t:'Areolar gland',s:'A gland of Montgomery: sebaceous lobes round a duct that opens on a small rise of the areola. No terminal hair here',x:-122.1,y:423.1,w:3000,pl:1,sex:0},
- {t:'Penis and scrotum',s:'Follow the urethra to its opening at the glans. The vas ascends from the epididymal tail and leaves this section in the spermatic cord.',x:-68,y:948,w:138000,pl:1,sex:1},
- {t:'Erectile tissue',s:'Vascular sinuses between trabeculae',x:-101.9,y:950,w:1500,pl:1,sex:1},
- {t:'Male bladder neck',s:'Smooth muscle surrounds the internal urethral opening just above the prostate',x:-37.45,y:881,w:29000,pl:1,sex:1},
- {t:'Male urethra',s:'Through the prostate, the sphincter and the bulb of the penis',x:-46,y:902,w:62000,pl:1,sex:1},
- {t:'Bulbourethral gland',s:'One of the paired Cowper glands lies beside the membranous urethra. Follow its duct through the perineal membrane to the spongy urethra.',x:-44.8,y:909.8,w:27000,pl:1,sex:1},
- {t:'Seminal vesicle',s:'Branching folds of pseudostratified epithelium enclose pockets of secretion.',x:-23.5,y:881,w:2800,pl:1,sex:1},
- {t:'Ejaculatory duct',s:'On one side, the ampulla of the vas deferens joins the duct of the seminal vesicle',x:-35.6,y:892.35,w:24400,pl:1,sex:1},
- {t:'Prostatic sinuses',s:'Three prostatic ducts enter the urethra above and below the seminal colliculus. The ejaculatory duct opens separately on the ridge.',x:-38.59,y:896.743,w:18100,h:17300,pl:1,sex:1},
- {t:'Seminal colliculus',s:'The ejaculatory duct opens on this low ridge in the posterior wall of the prostatic urethra',x:-40.7,y:894.95,w:5300,pl:1,sex:1},
- {t:'Brainstem and cord, cut across',s:'Midbrain, pons, medulla and four levels of the cord on one slide',home:1,pl:2},
- {t:'Midbrain',s:'Aqueduct, red nucleus, substantia nigra, crus cerebri',x:20,y:21.5,w:46000,pl:2},
- {t:'Oculomotor nucleus',s:'Motor neurons under the aqueduct',x:21.2,y:19.5,w:1700,pl:2},
- {t:'Pons, cut across',s:'Tegmentum above, base below, peduncles at the sides',x:66,y:24,w:52000,pl:2},
- {t:'Base of the pons',s:'Transverse fibres between islands of pontine nuclei',x:66,y:30,w:5200,pl:2},
- {t:'Medulla at the olive',s:'Pyramid, olive, and the nuclei under the fourth ventricle',x:21.5,y:51.5,w:27000,pl:2},
- {t:'Olive, cut across',s:'A crumpled bag of neurons, open at its hilum',x:26.9,y:53.4,w:7000,pl:2},
- {t:'Hypoglossal nucleus',s:'Motor neurons beside the midline',x:22.5,y:45.8,w:1600,pl:2},
- {t:'Cervical spinal cord',s:'Sensory cell bodies sit in the dorsal root ganglia. Follow the ventral roots to the mixed nerves.',x:58.5,y:50,w:44000,pl:2},
- {t:'Ventral horn',s:'Large multipolar cells with pale nuclei and prominent nucleoli',x:60.4,y:52.2,w:1500,pl:2,find:'Motor neuron',r:1.2,step:25,px:3},
- {t:'White matter, cut across',s:'Each fibre a ring of myelin round its axon',x:63.5,y:51,w:300,pl:2},
- {t:'Dorsal root ganglion',s:'Large sensory neurons with central nuclei and close rings of satellite cells flank a bundle of nerve fibres.',x:69.3,y:45.7,w:760,pl:2},
- {t:'Thoracic cord',s:'Slender horns, and a lateral horn for the sympathetic outflow',x:21.4,y:71.5,w:15000,pl:2},
- {t:'Dorsal nucleus of Clarke',s:'Large neurons at the base of the dorsal horn',x:22,y:70.7,w:800,pl:2,find:'Large neuron',r:0.5,step:20,px:3},
- {t:'Lumbar enlargement',s:'Massive ventral horns for the muscles of the leg',x:41.3,y:71.5,w:17000,pl:2},
- {t:'Sacral cord in its dural sac',s:'More grey than white, among the roots of the cauda equina',x:64.4,y:71.5,w:23000,pl:2},
- {t:'Cauda equina',s:'A nerve root cut across, in its sheath',x:62.8,y:66,w:1700,pl:2},
- {t:'One more thing',s:'Right thyroid lobe. Sign it out.',x:-24.5,y:279,w:3400},
- {t:'The nuclei',s:'Clear, crowded, grooved',x:-24.5,y:279,w:95,find:'Optically clear, overlapping nuclei',r:0.6,step:7,px:1}
+  nodes:[['IA',-3.45],['VI',1.5,-43.5,247]],sys:'Blood & lymphoid'},
+ {t:'Larynx in the midline',s:'Epiglottis, thyroid and cricoid cartilages; the folds lie beyond the plane',x:-27,y:228,w:110000,pl:1,sys:'Respiratory'},
+ {t:'Epiglottis',s:'Elastic cartilage under squamous epithelium',x:-23.9,y:200.2,w:3600,pl:1,sys:'Respiratory'},
+ {t:'Trachea and esophagus',s:'Cartilage rings in front, a squamous tube behind',x:-20,y:300,w:44000,pl:1,sys:'Respiratory'},
+ {t:'Thymus',s:'In the adult, a flat body of fat behind the sternum; islands of thymic tissue are all that is left of the organ',x:-46.068,y:366.134,w:26000,pl:1,sys:'Blood & lymphoid'},
+ {t:'Island of thymic tissue',s:'A dark rim of lymphocytes round a paler core of epithelial cells, where Hassall\'s corpuscles lie',x:-40.3,y:345.84,w:1100,pl:1,sys:'Blood & lymphoid'},
+ {t:'Hassall\'s corpuscle',s:'Shells of flattened epithelial cells round a keratinised centre; found only in the thymus',x:-39.85,y:342.13,w:200,pl:1,sys:'Blood & lymphoid'},
+ {t:'Left ventricular outflow tract',s:'Follow the open mitral valve into the ventricle. The anterior leaflet separates the inlet from the outflow tract. A fibrous curtain connects it to the closed aortic valve.',x:-30,y:443,w:74000,h:87000,pl:1,sys:'Cardiovascular'},
+ {t:'Atlas and dens',s:'The dens of C2 against the anterior arch of C1',x:7,y:167,w:44000,pl:1,sys:'Musculoskeletal'},
+ {t:'Spinal cord',s:'Neurons in the central grey matter. Compare the motor neurons in the transverse section of the ventral horn.',x:17.5,y:230,w:1400,pl:1,find:'Neuron',r:3,step:30,px:4,sys:'Nervous'},
+ {t:'Lumbar spine',s:'Vertebrae, discs, cauda equina',x:24,y:690,w:125000,pl:1,sys:'Musculoskeletal'},
+ {t:'Intervertebral disc',s:'Annulus fibrosus around the nucleus pulposus',x:12,y:699.5,w:44000,pl:1,sys:'Musculoskeletal'},
+ {t:'Fused sacrum',s:'Below the last lumbar disc, short remnants of the former discs end within continuous bone. The fused spinous processes form the median sacral crest.',x:47,y:843,w:136000,pl:1,sys:'Musculoskeletal'},
+ {t:'Pubic symphysis',s:'A fibrocartilaginous disc lies between the pubic bones. The superior and inferior pubic ligaments cap its ends in this midline section.',x:-71,y:885,w:39500,pl:1,sys:'Musculoskeletal'},
+ {t:'Visceral branches of the aorta',s:'Trace the coeliac trunk and the superior and inferior mesenteric arteries from the front of the abdominal aorta.',x:-20,y:651,w:146000,h:139000,pl:1,sys:'Cardiovascular'},
+ {t:'Superior mesenteric artery',s:'The left renal vein and the duodenum cross the midline between it and the aorta',x:-30,y:652,w:72000,pl:1,sys:'Cardiovascular'},
+ {t:'Transverse colon',s:'Three bands of longitudinal muscle thicken the outer coat. The mesocolon carries the middle colic vessels towards the bowel.',x:-64,y:685.7,w:50000,h:63000,pl:1,sys:'Digestive'},
+ {t:'Rectum and anal canal',s:'Rectal crypts extend below the sling of puborectalis. A short transitional zone separates the rectal and squamous linings.',x:7,y:916,w:24500,h:25000,pl:1,sex:0,sys:'Digestive'},
+ {t:'Anal transition zone',s:'Follow the duct of an anal gland to a crypt near the change from stratified columnar to squamous epithelium.',x:7.2142,y:923.5782,w:970,h:925,pl:1,sex:0,sys:'Digestive'},
+ {t:'Female bladder neck',s:'The bladder narrows into the short urethra in front of the vagina. Follow the smooth muscle around the outlet',x:-46.85,y:891.5,w:29000,pl:1,sex:0,sys:'Urinary'},
+ {t:'Female urethra',s:'At mid-urethra, look for the venous plexus beneath the lining and striated muscle in the external sphincter.',x:-42.73,y:909.167,w:7700,pl:1,sex:0,sys:'Urinary'},
+ {t:'Uterus, cervix, vagina',s:'One lumen, three mucosae',x:-28,y:874,w:105000,pl:1,sex:0,sys:'Female reproductive'},
+ {t:'Endocervix',s:'Mucinous glands near the external os',x:-9.54,y:880.19,w:3600,pl:1,sex:0,sys:'Female reproductive'},
+ {t:'External os',s:'Each lip of the cervix is rounded and covered by the squamous epithelium of the ectocervix, which ends just inside the os where the mucinous lining of the canal begins',x:-9.25,y:882.75,w:5600,pl:1,sex:0,sys:'Female reproductive'},
+ {t:'Cervical squamocolumnar junction',s:'Follow the single layer of mucinous cells to where it meets the stratified squamous covering of the cervical lip.',x:-9.04,y:881.69,w:1450,pl:1,sex:0,sys:'Female reproductive',basic:true},
+ {t:'Posterior fornix',s:'Behind the cervix the vault of the vagina ends in a rounded recess, where the squamous epithelium of the vagina turns onto the cervix without a break; the muscle of the vaginal wall runs into the stroma of the cervix above it',x:1.35,y:872.35,w:5200,pl:1,sex:0,sys:'Female reproductive'},
+ {t:'Female perineum',s:'The clitoris lies beneath the pubic symphysis. Behind the distal vagina, the fibromuscular perineal body meets the external anal sphincter.',x:-32,y:916,w:119000,h:69300,pl:1,sex:0,sys:'Female reproductive'},
+ {t:'Breast',s:'A projection from beside the midline. Follow the fan of five ducts from the nipple into the lobules.',x:-104,y:425,w:72000,pl:1,sex:0,sys:'Female reproductive'},
+ {t:'Breast lobule',s:'Compare the loose stroma around the acini with the denser collagen and fat between lobules.',x:-106.37,y:432.21,w:1250,pl:1,sex:0,sys:'Female reproductive'},
+ {t:'Terminal duct–lobular unit',s:'Follow the small branches from the terminal duct into acini. Zoom in to compare the round luminal nuclei with the flatter myoepithelial nuclei outside them.',x:-100.15,y:426.29,w:1050,h:900,pl:1,sex:0,sys:'Female reproductive',basic:true},
+ {t:'Nipple',s:'Pigmented, keratinised squamous epithelium over dense stroma with bundles of smooth muscle; the lactiferous ducts rise through it to open at the tip, each widened beneath into a sinus',x:-130,y:429,w:17000,pl:1,sex:0,sys:'Female reproductive'},
+ {t:'Lactiferous duct',s:'Near its opening the duct is lined by squamous epithelium and plugged with keratin; deeper, by two layers of cuboidal cells',x:-133.6,y:427.4,w:2400,pl:1,sex:0,sys:'Female reproductive'},
+ {t:'Areolar gland',s:'A gland of Montgomery: sebaceous lobes round a duct that opens on a small rise of the areola. No terminal hair here',x:-122.1,y:423.1,w:3000,pl:1,sex:0,sys:'Female reproductive'},
+ {t:'Penis and scrotum',s:'Follow the urethra to its opening at the glans. The vas ascends from the epididymal tail and leaves this section in the spermatic cord.',x:-68,y:948,w:138000,pl:1,sex:1,sys:'Male reproductive'},
+ {t:'Erectile tissue',s:'Vascular sinuses between trabeculae',x:-101.9,y:950,w:1500,pl:1,sex:1,sys:'Male reproductive'},
+ {t:'Male bladder neck',s:'Smooth muscle surrounds the internal urethral opening just above the prostate',x:-37.45,y:881,w:29000,pl:1,sex:1,sys:'Urinary'},
+ {t:'Male urethra',s:'Through the prostate, the sphincter and the bulb of the penis',x:-46,y:902,w:62000,pl:1,sex:1,sys:'Urinary'},
+ {t:'Bulbourethral gland',s:'One of the paired Cowper glands lies beside the membranous urethra. Follow its duct through the perineal membrane to the spongy urethra.',x:-44.8,y:909.8,w:27000,pl:1,sex:1,sys:'Male reproductive'},
+ {t:'Seminal vesicle',s:'Branching folds of pseudostratified epithelium enclose pockets of secretion.',x:-23.5,y:881,w:2800,pl:1,sex:1,sys:'Male reproductive'},
+ {t:'Ejaculatory duct',s:'On one side, the ampulla of the vas deferens joins the duct of the seminal vesicle',x:-35.6,y:892.35,w:24400,pl:1,sex:1,sys:'Male reproductive'},
+ {t:'Prostatic sinuses',s:'Three prostatic ducts enter the urethra above and below the seminal colliculus. The ejaculatory duct opens separately on the ridge.',x:-38.59,y:896.743,w:18100,h:17300,pl:1,sex:1,sys:'Male reproductive'},
+ {t:'Seminal colliculus',s:'The ejaculatory duct opens on this low ridge in the posterior wall of the prostatic urethra',x:-40.7,y:894.95,w:5300,pl:1,sex:1,sys:'Male reproductive'},
+ {t:'Brainstem and cord, cut across',s:'Midbrain, pons, medulla and four levels of the cord on one slide',home:1,pl:2,basic:true},
+ {t:'Midbrain',s:'Aqueduct, red nucleus, substantia nigra, crus cerebri',x:20,y:21.5,w:46000,pl:2,sys:'Nervous'},
+ {t:'Oculomotor nucleus',s:'Motor neurons under the aqueduct',x:21.2,y:19.5,w:1700,pl:2,sys:'Nervous'},
+ {t:'Pons, cut across',s:'Tegmentum above, base below, peduncles at the sides',x:66,y:24,w:52000,pl:2,sys:'Nervous'},
+ {t:'Base of the pons',s:'Transverse fibres between islands of pontine nuclei',x:66,y:30,w:5200,pl:2,sys:'Nervous'},
+ {t:'Medulla at the olive',s:'Pyramid, olive, and the nuclei under the fourth ventricle',x:21.5,y:51.5,w:27000,pl:2,sys:'Nervous'},
+ {t:'Olive, cut across',s:'A crumpled bag of neurons, open at its hilum',x:26.9,y:53.4,w:7000,pl:2,sys:'Nervous'},
+ {t:'Hypoglossal nucleus',s:'Motor neurons beside the midline',x:22.5,y:45.8,w:1600,pl:2,sys:'Nervous'},
+ {t:'Cervical spinal cord',s:'Sensory cell bodies sit in the dorsal root ganglia. Follow the ventral roots to the mixed nerves.',x:58.5,y:50,w:44000,pl:2,sys:'Nervous',basic:true},
+ {t:'Ventral horn',s:'Large multipolar cells with pale nuclei and prominent nucleoli',x:60.4,y:52.2,w:1500,pl:2,find:'Motor neuron',r:1.2,step:25,px:3,sys:'Nervous'},
+ {t:'White matter, cut across',s:'Each fibre a ring of myelin round its axon',x:63.5,y:51,w:300,pl:2,sys:'Nervous'},
+ {t:'Dorsal root ganglion',s:'Large sensory neurons with central nuclei and close rings of satellite cells flank a bundle of nerve fibres.',x:69.3,y:45.7,w:760,pl:2,sys:'Nervous',basic:true},
+ {t:'Thoracic cord',s:'Slender horns, and a lateral horn for the sympathetic outflow',x:21.4,y:71.5,w:15000,pl:2,sys:'Nervous'},
+ {t:'Dorsal nucleus of Clarke',s:'Large neurons at the base of the dorsal horn',x:22,y:70.7,w:800,pl:2,find:'Large neuron',r:0.5,step:20,px:3,sys:'Nervous'},
+ {t:'Lumbar enlargement',s:'Massive ventral horns for the muscles of the leg',x:41.3,y:71.5,w:17000,pl:2,sys:'Nervous'},
+ {t:'Sacral cord in its dural sac',s:'More grey than white, among the roots of the cauda equina',x:64.4,y:71.5,w:23000,pl:2,sys:'Nervous'},
+ {t:'Cauda equina',s:'A nerve root cut across, in its sheath',x:62.8,y:66,w:1700,pl:2,sys:'Nervous'},
+ {t:'One more thing',s:'Right thyroid lobe. Sign it out.',x:-24.5,y:279,w:3400,sys:'Endocrine',path:'ptc'},
+ {t:'The nuclei',s:'Clear, crowded, grooved',x:-24.5,y:279,w:95,find:'Optically clear, overlapping nuclei',r:0.6,step:7,px:1,sys:'Endocrine',path:'ptc'}
 ];
 let cur=-1,playing=false,playT=0,titleT=0,titleT2=0;
 const ol=$('stops');
-STOPS.forEach((st,i)=>{
-  const pl=st.pl|0,prev=i?STOPS[i-1].pl|0:-1;
-  if(pl!==prev){const h=document.createElement('li');h.className='hd';h.textContent=pl?PLT[pl]:i?'Back to the coronal section':'Coronal section';ol.appendChild(h)}
+let tour=[],caseView=null,browsing=false;
+function renderStops(){
+  ol.replaceChildren();ol.scrollTop=0;
+  if(caseView?.summary){
+    const intro=document.createElement('li');intro.className='intro';intro.textContent=caseView.summary;ol.appendChild(intro)}
+  tour.forEach((st,i)=>{
+  const pl=st.pl|0,prev=i?tour[i-1].pl|0:-1;
+  if(pl!==prev){const h=document.createElement('li');h.className='hd';h.textContent=pl?PLT[pl]:i&&!caseView?'Back to the coronal section':'Coronal section';ol.appendChild(h)}
   const li=document.createElement('li'),b=document.createElement('button');
   b.innerHTML='<span class="n">'+String(i+1).padStart(2,'0')+'</span><span class="t">'+st.t+(st.sex!==undefined?'<span class="sx">'+(st.sex?'male':'female')+'</span>':'')+'</span><span class="s">'+st.s+'</span>';
   b.addEventListener('click',()=>{setPlay(false);b.blur();if(small())document.body.classList.add('bare');go(i)});li.appendChild(b);ol.appendChild(li);st.el=b});
+}
 // where a stop's subject is (mm). The answer is worked out once; stops on a section plane are looked up ahead of time once that plane is ready.
 function locate(st){
   if(!st.find)return Promise.resolve();
-  if(!st.loc)st.loc=ask({find:st.find,x:st.x,y:st.y,r:st.r,step:st.step,px:st.px,sex:st.sex!==undefined?st.sex:sex,plane:st.pl|0}).then(r=>{st.fx=r.loc[0];st.fy=r.loc[1]});
+  if(!st.loc)st.loc=ask({path:st.path||'',find:st.find,x:st.x,y:st.y,r:st.r,step:st.step,px:st.px,sex:st.sex!==undefined?st.sex:sex,plane:st.pl|0}).then(r=>{st.fx=r.loc[0];st.fy=r.loc[1]});
   return st.loc;
 }
 function locateAll(p){for(const st of STOPS)if(st.find&&(st.pl|0)===p)locate(st)}
 const titleEl=$('title');
 function hideTitle(){clearTimeout(titleT);clearTimeout(titleT2);titleEl.classList.remove('on')}
-function showTitle(i){const st=STOPS[i],k=titleEl.children;
+function showTitle(i){const st=tour[i],k=titleEl.children;
   k[0].textContent=String(i+1).padStart(2,'0')+' · '+PLT[st.pl|0];k[1].textContent=st.t;k[2].textContent=st.s;
   titleEl.classList.add('on');clearTimeout(titleT2);titleT2=setTimeout(()=>titleEl.classList.remove('on'),3400)}
 // The stop after the current one: where it is, and sixteen views along the flight to it. Its tiles are computed while the current stop is on view.
@@ -1106,8 +1190,9 @@ function stopScale(st){
   return Math.max(st.w/(W-2*side),st.h/Math.max(H-200,H/2))}
 function planNext(){
   nextUp=null;if(cur<0)return;
-  const k=cur,st=STOPS[(cur+1)%STOPS.length],pl=st.pl|0;
-  if(st.find&&st.fx===undefined){locate(st).then(()=>{if(cur===k&&atStop)planNext()});return}
+  const k=cur,st=tour[(cur+1)%tour.length],pl=st.pl|0;
+  if((st.path||'')!==pathology)return;
+  if(st.find&&st.fx===undefined){locate(st).then(()=>{if(cur===k&&atStop&&tour[(cur+1)%tour.length]===st)planNext()});return}
   const sl=SLS[pl],from=pl!==plane?homeView(sl):[view.x,view.y,view.s];        // changing section starts from that section's overview
   const to=st.home?homeView(sl):[(st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,Math.max(SMIN,stopScale(st))];
   const p=flightPlan([from[0],from[1],from[2]*W],[to[0],to[1],to[2]*W]),views=[];
@@ -1115,21 +1200,25 @@ function planNext(){
   nextUp={sex:st.sex!==undefined?st.sex:sex,pl,dest:{x:to[0],y:to[1],s:to[2]},views};dirty=true;
 }
 function go(i,done,auto,fromSearch=false){
+  if(!tour.length)return;
   clearInspection();resetFocus();if(!results.hidden)clearSearch();
-  cur=(i+STOPS.length)%STOPS.length;atStop=false;const st=STOPS[cur],k=cur,g=++goN;
-  STOPS.forEach((s,k)=>s.el.setAttribute('aria-current',k===cur?'true':'false'));
-  $('count').textContent=(cur+1)+' / '+STOPS.length;
-  if(!bare())st.el.scrollIntoView({block:'nearest'});
+  cur=(i+tour.length)%tour.length;atStop=false;const st=tour[cur],k=cur,g=++goN;
+  setSlideCase(st.path||'');
+  tour.forEach((s,k)=>s.el.setAttribute('aria-current',k===cur?'true':'false'));
+  $('count').textContent=(cur+1)+' / '+tour.length;
+  if(!bare()){
+    if(caseView&&!cur){ol.scrollTop=0;$('side').scrollTop=0}
+    else st.el.scrollIntoView({block:caseView?'center':'nearest'})}
   setMode(st.sex!==undefined?st.sex:sex,st.pl|0);
   hideTitle();
-  const arrived=()=>{atStop=true;where(true);warmPlane(STOPS[(k+1)%STOPS.length].pl|0);planNext();if(done)done()};   // while this stop is on view, get the next one ready
+  const arrived=()=>{atStop=true;where(true);if(caseView&&!auto&&bare())showTitle(k);warmPlane(tour[(k+1)%tour.length].pl|0);planNext();if(done)done()};   // while this stop is on view, get the next one ready
   const fly=()=>{if(g!==goN)return;                                                             // something else has happened meanwhile
     if(st.home)home(arrived);else flyTo((st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,stopScale(st),arrived);
-    if(fromSearch)shortFlight();
+    if(fromSearch||caseView&&!auto)shortFlight();
     if(auto)titleT=setTimeout(()=>{if(playing&&cur===k)showTitle(k)},Math.max(0,(flight?flight.ms:0)-900))}  // during auto-play the title fades in as the flight settles
   if(st.find&&st.fx===undefined)locate(st).then(fly);else fly();
 }
-function setPlay(on){playing=on;clearTimeout(playT);if(!on)hideTitle();$('play').setAttribute('aria-pressed',on?'true':'false');if(on)step()}
+function setPlay(on){if(on&&!tour.length)return;playing=on;clearTimeout(playT);if(!on)hideTitle();$('play').setAttribute('aria-pressed',on?'true':'false');if(on)step()}
 function step(){if(!playing)return;go(cur+1,()=>{if(playing)playT=setTimeout(step,5200)},true)}
 function togglePanel(){pauseInspection();document.body.classList.toggle('bare');if(view.fit)fitNow();dirty=true}
 function previous(){setPlay(false);go(cur<0?-1:cur-1)}
@@ -1140,7 +1229,7 @@ $('next').addEventListener('click',()=>{$('next').blur();setPlay(false);go(cur+1
 document.querySelectorAll('#sexsw button').forEach(b=>b.addEventListener('click',e=>{if(e.detail)b.blur();stopFlight();setMode(+b.dataset.sex,plane)}));
 document.querySelectorAll('#plsw button').forEach(b=>b.addEventListener('click',e=>{if(e.detail)b.blur();stopFlight();setMode(sex,+b.dataset.pl)}));
 addEventListener('keydown',e=>{
-  if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||e.target===search)return;const k=e.key;
+  if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||e.target===search||e.target instanceof HTMLSelectElement)return;const k=e.key;
   if(k===' '&&e.target instanceof HTMLButtonElement)return;
   if(k==='Escape')clearInspection()
   else if(k==='/'){e.preventDefault();if(bare())togglePanel();search.focus();search.select()}
@@ -1161,7 +1250,8 @@ addEventListener('keydown',e=>{
 // ---------- minimap ----------
 const mc=$('minic'),mctx=mc.getContext('2d');let mini=null,miniView=null;
 const minis={},MSZ=[[92,258],[92,258],[110,130]];   // the overview takes the shape of the slide
-function buildMini(){const m=sex*3+plane,sl=SL;mini=minis[m]||null;miniView=null;
+const miniKey=()=>sex*3+plane+'/'+pathology;
+function buildMini(){const m=miniKey(),sl=SL;mini=minis[m]||null;miniView=null;
   if(small())return;
   if(mc.width!==MSZ[plane][0]||mc.height!==MSZ[plane][1]){mc.width=MSZ[plane][0];mc.height=MSZ[plane][1];mc.style.width=mc.width+'px';mc.style.height=mc.height+'px'}
   if(mini){drawMini();return}
@@ -1171,19 +1261,28 @@ function buildMini(){const m=sex*3+plane,sl=SL;mini=minis[m]||null;miniView=null
   const w=MSZ[plane][0],h=MSZ[plane][1],px=Math.max((sl.x1-sl.x0)*1000/w,(sl.y1-sl.y0)*1000/h),x0=(sl.x0+sl.x1)*500-w*px/2,y0=sl.y0*1000;
   ask({w,h,x0,y0,px,sex,plane}).then(r=>{const img=new ImageData(new Uint8ClampedArray(r.buf),w,h),d=img.data;
     for(let j=0;j<h;j++)if(y0+j*px>sl.y1*1000)for(let i=0;i<w;i++){const k=(j*w+i)*4;d[k]=20;d[k+1]=18;d[k+2]=25}
-    minis[m]={img,px,x0,y0};if(m===sex*3+plane){mini=minis[m];drawMini()}})}
+    minis[m]={img,px,x0,y0};if(m===miniKey()){mini=minis[m];drawMini()}})}
 function drawMini(){if(!mini||small())return;
   if(miniView&&miniView.x===view.x&&miniView.y===view.y&&miniView.s===view.s)return;
   miniView={...view};$('mini').hidden=false;mctx.putImageData(mini.img,0,0);
   const x=(view.x-W/2*view.s-mini.x0)/mini.px,y=(view.y-H/2*view.s-mini.y0)/mini.px,w=W*view.s/mini.px,h=H*view.s/mini.px;
+  // Mark the sites in this section even when the lesion is subpixel here.
+  if(pathology){
+    mctx.lineWidth=1.5;mctx.strokeStyle='#3a2255';mctx.fillStyle='#f9bc5b';
+    for(const st of cases.find(c=>c.id===pathology).stops)if((st.pl|0)===plane){
+      mctx.beginPath();mctx.arc((st.x*1000-mini.x0)/mini.px,(st.y*1000-mini.y0)/mini.px,2.7,0,2*Math.PI);
+      mctx.fill();mctx.stroke()}
+  }
   mctx.strokeStyle='#e0356f';mctx.lineWidth=1.5;
   if(w<4){mctx.beginPath();mctx.arc(x+w/2,y+h/2,4,0,6.3);mctx.stroke()}else mctx.strokeRect(x,y,w,h)}
 mc.addEventListener('pointerdown',e=>{if(!mini)return;const r=mc.getBoundingClientRect();stopFlight();
   flyTo(mini.x0+(e.clientX-r.left)/r.width*mc.width*mini.px,mini.y0+(e.clientY-r.top)/r.height*mc.height*mini.px,view.s)});
 
+/*__LIBRARY__*/
 /*__ATLAS__*/
 
 // ---------- start ----------
+initLibrary();
 addEventListener('resize',()=>{resize();buildMini()});resize();total();
 startWorkers();
 // the three coarsest levels stay pinned so there is always something to show while finer tiles compute
@@ -1198,7 +1297,7 @@ document.querySelectorAll('#plsw button').forEach(b=>{
     timer=setTimeout(()=>{const w=workers.find(w=>!w.dead&&!w.busy);
       if(w&&!warmed.has(p)){w.postMessage({warm:p});previewed=true}},250)});
   b.addEventListener('pointerleave',()=>clearTimeout(timer))});
-window.histo={workers:()=>workers.filter(w=>!w.dead).length,tiles:()=>cache.size,kept:()=>keep.size,room:()=>[MAXT,nPin],view:()=>[view.x,view.y,view.s],drawn:()=>draws,mode:()=>[sex,plane],pending:()=>missing,queued:()=>wanted.length+inflight.size,flying:()=>!!flight};
+window.histo={workers:()=>workers.filter(w=>!w.dead).length,tiles:()=>cache.size,kept:()=>keep.size,room:()=>[MAXT,nPin],view:()=>[view.x,view.y,view.s],drawn:()=>draws,mode:()=>[sex,plane],pathology:()=>pathology,pending:()=>missing,queued:()=>wanted.length+inflight.size,flying:()=>!!flight};
 })();
 </script>
 </body>

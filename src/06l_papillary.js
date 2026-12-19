@@ -1,6 +1,10 @@
 // Signed side of the inflow face looking from hinge to tip. On an AV valve
 // this faces into the open orifice. On a semilunar cusp it faces the ventricle.
-const cardiacLeaf=(n,pts,R,inflow,av=false)=>NEW(add(n,ST(pts,R,1.5,true),0,valveLeaflet,{axis:valveAxis(pts),inflow,av}));
+function cardiacLeaf(n,pts,R,inflow,av=false){
+  // Only the anterior mitral leaflet needs room for vegetations.
+  const anterior=n==='Mitral valve'&&inflow===1;
+  return NEW(add(n,ST(pts,R,1.5,true),anterior?1.22:0,valveLeaflet,
+    {axis:valveAxis(pts),inflow,av,tip:anterior?lupusAxis(pts):null}))}
 
 // The shape of each outflow tract continues below its cusps into the
 // ventricle. Reuse their exact midlines to decide which side owns the

@@ -328,7 +328,10 @@ function tuftRim(dx,dy,r){
 // solid regions between the loops. The readout identifies the compartment on H&E.
 function tuftLoops(x,y,px,r,pole,u,v){
   const w=det(px,1.25,9);
-  if(!w){oE+=0.395;oH+=0.15;oR+=0.038;return}
+  const nephritis=pathOn('lupus')&&h2(glI,glJ,1931)<0.84;
+  if(!w){
+    if(nephritis)return lupusTuft(x,y,px,w);
+    oE+=0.395;oH+=0.15;oR+=0.038;return}
   // Warp the lattice gently so adjacent loops curve together. Keep each profile
   // within its own cell. Near Bowman's space, measure clearance at its centre.
   const tx=3.9*speck(x/25,y/26),ty=4.2*speck(x/26,y/25+42);
@@ -344,6 +347,7 @@ function tuftLoops(x,y,px,r,pole,u,v){
     room=mn(room,hyp(mn(U-r+12,0),abs(V)-13)-(V>0?13.2:10.4));
     room=mn(room,hyp(mn(U-r+9,0),V)-8)}
   const mes=speck(a*0.65,b*0.65),z=h2(a,b,88);
+  if(nephritis)return lupusTuft(x,y,px,w,X,Y,room,a,b,mes,f,z);
   let E=0.46+0.09*mes,H=0.063,N=0,red=0;
   if(room>4.35&&mes+0.46*z>0.02){
     const A=mn(room,5.5+2.46*f)-0.62,B=A*(0.62+0.35*z);
@@ -481,7 +485,12 @@ function renalCortex(x,y,px,o,dep,jz){ // jz: near the medulla; a tubule or glom
     pb=urinaryPole(x,y,px,-u-r0,v,r-R-8,gi*5+gj);
     if(pb<0)return}
   if(R>0&&r<R+8){const th=atan2(gDy,gDx);
-    if(px>22){const c=aa(R-r,px),sp=line(abs(r-(R+3)),2.5,px);oE+=mix(RCE,0.37,c)*(1-0.8*sp);oH+=mix(RCH,0.148,c)*(1-sp);oR+=0.04*c;gLab='Glomerulus';return}
+    if(px>22){
+      const c=aa(R-r,px),sp=line(abs(r-(R+3)),2.5,px);
+      const sle=pathOn('lupus')&&h2(gi,gj,1931)<0.84;
+      oE+=mix(RCE,sle?0.35:0.37,c)*(1-0.8*sp);oH+=mix(RCH,sle?0.18:0.148,c)*(1-sp);
+      if(sle)oY+=0.015*c;else oR+=0.04*c;
+      gLab=sle?'Proliferative lupus nephritis':'Glomerulus';return}
     if(r>R+5.5){gLab="Bowman's capsule";oE+=0.6;oH+=0.15;const n=16,t=(th/TAU+0.5)*n,k=floor(t),f=t-k-0.5;
       if(h2(k,gi*5+gj,83)<0.6)oH+=nucl(f*TAU/n*r,r-(R+6.8),4,1,1,0,px,1.9,0.2);return}
     if(tuftRim(u,v,r0)<0){gLab='Urinary space';oE+=0.02;return}
@@ -765,7 +774,17 @@ function thyroid(x,y,px,d,o){
   if(o.pt)for(let i=0;i<o.pt.length;i++){const dq=sdf(o.pt[i],x/1000,y/1000)*1000;if(dq<dep){dep=dq;cs=o.pt[i]}}   // a parathyroid gland lies in a hollow of the lobe's surface, capsule against capsule
   if(dep<0)return false;
   if(dep<70){gLab='Thyroid capsule';fibroD(x,y,px,0.7,cs,dep);return}
-  {const lr=hyp(x+24500,y-279000),lim=1300+500*vnoise(x/900,y/900,301)+160*vnoise(x/260,y/260,313);if(lr<lim){ptc(x,y,px,lim-lr);return}}
+  // Keep complete follicles along the sclerotic margin just as at the capsule.
+  const beside=pathOn('ptc')&&abs(x+24500)<2600&&abs(y-279000)<2600;
+  if(beside){
+    const gap=ptcGap(x,y);
+    if(gap<0){ptc(x,y,px,-gap);return}
+    dep=mn(dep,70+gap)
+  }
+  const nodular=pathOn('nodules');
+  if(nodular){const gap=noduleGap(x,y);
+    if(gap<0){thyroidNodules(x,y,px,gap);return}
+    dep=mn(dep,70+gap)}
   gLab='Thyroid follicles';
   let sB=1e9,snx=0,sny=0;
   if(px<40){if(secDetail)roundUnit(x,y,4200,0.8,102,1);else voroB(x,y,4200,0.8,102);sB=vB;snx=vNx;sny=vNy;if(vB<14){gLab='Interlobular septum';septum(x,y,px,vB,vNx,vNy,0.65,14);return}}
@@ -780,7 +799,9 @@ function thyroid(x,y,px,d,o){
   if(dep<500){
     const u=(x-vDx)/1000,v=(y-vDy)/1000;
     inr=mn(inr,-1000*sdf(o.sh,u,v)-70);
+    if(beside)inr=mn(inr,ptcGap(x-vDx,y-vDy));
     if(o.pt)for(const gland of o.pt)inr=mn(inr,1000*sdf(gland,u,v)-70);
+    if(nodular)inr=mn(inr,noduleGap(x-vDx,y-vDy));
     const t=mx(0,32-abs(b-dep+70));
     b=mn(b,dep-70)-t*t/128;
   }
@@ -1474,6 +1495,10 @@ function cerebellum(x,y,px,d,o){
   if(um> -30&&um<42&&d< -0.08)um=mix(um,cblPia(x,y,o.pia),sstep(-0.08,-0.24,d));
   if(um<0){gLab='Fissure';return}
   if(um<12){gLab='Pia mater';oE+=0.45;oH+=0.2;return}
+  if(!gPl&&x>28000&&pathOn('lhermitte')&&dysplasticFolia(x,y,px,um,o))return;
+  cerebellarLayers(x,y,px,um,o)
+}
+function cerebellarLayers(x,y,px,um,o){
   if(um>640){whiteM(x,y,px);return}
   gLab=um<303?'Molecular layer':um<612?'Granular layer':'White matter';
   let E=mix(0.4*(1+0.1*(vnoise(x/3,y/3,148)-0.5)*det(px,0.6,3)),0.26,sstep(297,311,um)),H=0;
@@ -2358,7 +2383,11 @@ function papN(dx,dy,i,j,px){
   if(!m)return 0;
   const rim=sstep(0.67,0.95,q+0.071*t);
   let f=0.22+0.16*z+0.14*t+0.13*speck(gX*1.82,gY*1.82)+rim*(0.57+0.71*z);
-  if(z>0.61){
+  // Occasional intranuclear cytoplasmic pseudoinclusion with a thin chromatin rim.
+  if(z>0.986){
+    const r=hyp(4*(u-0.16),3*(v+0.08)),k=det(px,0.4,1.8);
+    f=mix(f,0.05,aa(1.27-r,px)*k)+0.93*line(abs(r-1.34),0.2,px)*k
+  }else if(z>0.61){
     const groove=abs(v+0.15*u*u+(h-0.5)*0.39+0.052*t);
     f+=0.99*line(groove*3,0.21,px)*sstep(0.83,0.45,abs(u+0.14))*det(px,0.33,1.3);
   }
@@ -2367,68 +2396,103 @@ function papN(dx,dy,i,j,px){
 // Decide on a nucleus at its centre, set back from the vascular core. Cache the decision
 // by lattice site so a magnified nucleus takes just one extra papillary distance test.
 function papDepth(x,y){
-  const wx=x+44*(vnoise(x/170,y/170,305)-0.5),wy=y+44*(vnoise(x/170,y/170,306)-0.5),k=1/64,e=2.5;
-  // Most of the time the sample and both finite differences lie in
-  // one noise square. Share the four corner values in that case.
-  const u=wx*k,v=wy*k,i=floor(u),j=floor(v),fx=u-i,fy=v-j,tx=fx+e*k,ty=fy+e*k;
+  const u=(x+56*(vnoise(x/175,y/175,305)-0.5))/85,v=(y+56*(vnoise(x/175,y/175,306)-0.5))/85;
+  const i=floor(u),j=floor(v),fx=u-i,fy=v-j;
   const a=h2(i,j,307),b=h2(i+1,j,307),c=h2(i,j+1,307),d=h2(i+1,j+1,307);
   const sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy),D=a-b-c+d,n=a+(b-a)*sx+(c-a)*sy+D*sx*sy-0.5;
-  const gx=(tx>1?vnoise(u+e*k,v,307)-0.5-n:(b-a+D*sy)*(tx*tx*(3-2*tx)-sx))/e;
-  const gy=(ty>1?vnoise(u,v+e*k,307)-0.5-n:(c-a+D*sx)*(ty*ty*(3-2*ty)-sy))/e;
-  return abs(n)/(hyp(gx,gy)+1e-5);
+  // Estimate distance to the capillary from the local slope. A little
+  // of the average slope keeps the core broad around a stationary point.
+  const gx=(b-a+D*sy)*6*fx*(1-fx),gy=(c-a+D*sx)*6*fy*(1-fy);
+  return abs(n)*85/sqrt(0.7*(gx*gx+gy*gy)+0.108);
 }
-function papCore(x,y){return 5+4*vnoise(x/130,y/130,308)}
+function papCore(x,y){return 11+14*vnoise(x/150,y/150,308)}
 const papSites=new Int32Array(256),papKeep=new Uint8Array(256);
-function papFits(i,j,cx,cy){
+function papFits(i,j,cx,cy,node,base){
   const slot=(i+31*j)&255,key=(i<<16)|(j&65535);
   if(papSites[slot]!==key){
-    const d=papDepth(cx,cy)-papCore(cx,cy);
+    // The sample lies within 6 µm of this centre. Even at the steepest
+    // margin (slope < 4), a rim over 50 µm away cannot reach the cell.
+    let d=papDepth(cx,cy)-papCore(cx,cy);
+    if(base<50)d=mn(d,ptcBase(cx,cy,node));
     papSites[slot]=key;
     papKeep[slot]=d>4.35&&d<13.1?1:0;
   }
   return papKeep[slot];
 }
-function ptc(x,y,px,din){ // an incidental papillary microcarcinoma; din = um inside its edge
-  gOrg='Thyroid · papillary microcarcinoma';
-  if(din<170){gLab='Sclerotic stroma';fibro(x,y,px,0.9,302);return}
-  if(px>40){gLab='Papillary carcinoma';oE+=0.189;oH+=0.14;oY+=0.027;return}   // (the mean colour of its papillae and the spaces between them)
+function ptcGap(x,y){
+  return hyp(x+24500,y-279000)-1300-500*vnoise(x/900,y/900,301)-160*vnoise(x/260,y/260,313)
+}
+// Where the papillae spring from the fibrous rim, their epithelium
+// turns onto it. Measure that boundary at each cell's own centre too.
+function ptcBase(x,y,node){
+  return node?ptcNodeDepth(x,y,node,sdf(node.sh,x/1000,y/1000))-45:-ptcGap(x,y)-170
+}
+// Papillary microcarcinoma and its smaller lymph node deposits. The
+// primary has a much thicker rim of sclerosis. din = µm inside the edge.
+function ptc(x,y,px,din,node){
+  gOrg=node?node.ptcSite.name:'Thyroid · papillary microcarcinoma';
+  const base=din-(node?45:170);
+  if(base<0){gLab='Sclerotic stroma';fibro(x,y,px,0.9,302);return}
+  // Resolve the fronds into the mean light of the whole field as a
+  // pixel grows wider than a core. Blend with the local compartments
+  // below to retain some texture through intermediate powers.
+  const detail=detL(px,8,64);
+  if(!detail){gLab='Papillary carcinoma';oE+=0.234;oH+=0.114;oY+=0.023;return}
+  ptcFronds(x,y,px,base,node);
+  if(detail<1){
+    const loss=detail*(1-detail);
+    oE=mix(0.234,oE,detail)-0.058*loss;
+    oH=mix(0.114,oH,detail)-0.012*loss;
+    oY=mix(0.023,oY,detail)
+  }
+}
+function ptcFronds(x,y,px,base,node){
   voro(x,y,330,0.9,303);
-  if(h2(vI,vJ,304)<0.3&&vF<17){gLab='Psammoma body';oH+=1.05+0.5*sin(vF*TAU/4.2)*det(px,0.8,3);oE+=0.25;return}
-  const dc=papDepth(x,y),core=papCore(x,y),d=dc-core;
+  if(vF<17&&h2(vI,vJ,304)<0.3&&ptcBase(x-vDx,y-vDy,node)>68){gLab='Psammoma body';oH+=1.05+0.5*sin(vF*TAU/4.2)*det(px,0.8,3);oE+=0.25;return}
+  const dc=papDepth(x,y),core=papCore(x,y),d=mn(base,dc-core);
   let top=0,second=0,cell=0;
   const w=det(px,1,4);
-  if(w&&dc>3.7){
+  if(w&&dc>6){
     // Visit every centre that can contribute. The nearest two alone can trim
     // a third overlapping rim. Let a little cytoplasm follow the free edge.
     const size=5.05,ix=floor(x/size),iy=floor(y/size);
     for(let j=iy-1;j<=iy+1;j++)for(let i=ix-1;i<=ix+1;i++){
       const h=hi(i,j,311),cx=(i+0.5+((h&65535)/65536-0.5)*0.69)*size,cy=(j+0.5+((h>>>16)/65536-0.5)*0.69)*size;
       const dx=x-cx,dy=y-cy,r2=dx*dx+dy*dy;
-      if(r2>33||!papFits(i,j,cx,cy))continue;
+      if(r2>33||!papFits(i,j,cx,cy,node,base))continue;
       const nu=papN(dx,dy,i,j,px);
       second=mx(second,mn(top,nu));top=mx(top,nu);
       cell=mx(cell,aa(5.02-sqrt(r2),px));
     }
   }
-  if(dc<core&&top===0){gLab='Fibrovascular core';oE+=0.5;if(px<5){
-      const m=aa(3.4-dc,px+2.6);oE+=0.22*(fibTex(x,y)-0.5)*secFibre-0.24*m;
-      if(m>0)oR+=rbcM(x,y,px,309,0.5)*m*1.2;
-    }
-    // Keep stromal nuclei whole as well. A site needs headroom
-    // on the core side of the same papillary boundary.
-    if(px<5){
+  if(d<0&&top===0){
+    gLab='Fibrovascular core';
+    const fine=det(px,1.5,5);
+    oE+=mix(0.44,0.5,fine);oH+=0.026*(1-fine);oY+=0.026*(1-fine);
+    if(fine){
+      const m=aa(4.3-dc,px+1.2)*fine;
+      oE+=0.38*(fibTex(x,y)-0.5)*secFibre-0.31*m;
+      if(m>0)oR+=rbcM(x,y,px,309,0.5)*m*1.2*sstep(0,8,base);
+      // Keep stromal nuclei whole as well. A site needs headroom
+      // on the core side of the same papillary boundary.
       voro(x,y,16,0.86,310);
-      if(vF<4&&h2(vI,vJ,311)<0.44&&papDepth(x-vDx,y-vDy)<core-2.8)
-        oH+=nucl(vDx,vDy,2.2,1.8,1,0,px,1.9,0.2)*det(px,1.5,5);
+      if(vF<5&&h2(vI,vJ,311)<0.65){
+        const cx=x-vDx,cy=y-vDy,depth=papDepth(cx,cy);
+        if(depth>4&&depth<papCore(cx,cy)-4&&(base>=50||ptcBase(cx,cy,node)>6)){
+          fibDir(cx,cy);
+          oH+=nucl(vDx,vDy,4,1.45,fbC,fbS,px,1.84,0.24)*fine
+        }
+      }
     }
-    oH+=0.02*(1-det(px,1.5,5));return}
+    return
+  }
   if(d<14.5||cell>0){
     const cov=d<14.5?1:cell*w;
     gLab=cov>0.5?'Optically clear, overlapping nuclei':'Papillary carcinoma';
-    oE+=0.03+0.47*cov-0.14*w*c01((top+second)*3);
-    oH+=0.06*cov+mix(0.44*cov,top+0.31*second,w)-0.15*w*(1-w)*cov;return;
+    oE+=0.03+mix(0.38,0.47,w)*cov-0.14*w*c01((top+second)*3);
+    oH+=0.06*cov+mix(0.395*cov,top+0.31*second,w)-0.13*w*(1-w)*cov;return;
   }
-  gLab='Papillary carcinoma';oE+=0.03;
+  gLab='Papillary carcinoma';oE+=0.03+0.015*(1-w);oH+=0.018*(1-w);
 }
 function parathyroid(x,y,px,d,o){
   const dep=-d*1000;
@@ -2723,6 +2787,8 @@ function valveAxis(pts){
   p.unshift(2*p[0]-p[2],2*p[1]-p[3]);
   return mkCurve(p,0.9,0.15)}
 function valveLeaflet(x,y,px,d,o){
+  if(o.ext&&pathOn('lupus')&&px<390&&lupusValve(x,y,px,d*1000,o))return;
+  if(d>=0)return false;
   // A flattened endothelium covers both surfaces and turns over the free edge.
   if(valveSurface(o,x,y,px,d))return;
   curveAt(o.axis,x/1000,y/1000);

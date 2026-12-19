@@ -11,6 +11,7 @@ const REF=process.env.REF?path.resolve(process.env.REF):path.join(ROOT,'build','
 function engine(dir,plane,sex){const f=path.resolve(dir||BUILD,'engine.js');
   if(!fs.existsSync(f)){console.error('no engine at '+f+(dir===REF?' : run `node tools/ref.js` first':' : run `node build.js` first'));process.exit(2)}
   const E=require(f)();
+  if(process.env.PATHOLOGY&&E.setPathology)E.setPathology(process.env.PATHOLOGY);
   E.setSex(sex|0);E.setPlane(plane|0);return E}
 const hasRef=()=>fs.existsSync(path.join(REF,'engine.js'));
 

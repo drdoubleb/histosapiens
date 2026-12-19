@@ -39,6 +39,7 @@ function cull(x0,y0,x1,y1,px){ // mm rect -> candidate organs (px: the pixel siz
     cx=(x0+x1)/2,cy=(y0+y1)/2,hw=(x1-x0)/2,hh=(y1-y0)/2,R=1.415*hyp(hw,hh);tcN=0;
   tCount=0;cullOutlines(P.more,false,x0,y0,x1,y1);cullOutlines(P.apps,true,x0,y0,x1,y1);
   for(let i=0;i<L.length;i++){const o=L[i];if(o.sex!==undefined&&o.sex!==gSex)continue;if(o.x1>=x0&&o.x0<=x1&&o.y1>=y0&&o.y0<=y1){
+    if(o.path&&!pathOn(o.path))continue;   // a lesion with its own outline
     if(!near(o.sh,cx,cy,hw,hh,o.ext,3))continue;   // nowhere in the rect near enough to draw
     if(o.tcl)o.tcl(o,cx,cy,R,px);   // (an organ that keeps lists of its own to cull for the rect)
     tc[tcN++]=o}}
@@ -121,7 +122,7 @@ function renderTile(x0,y0,px,n,out){
     out[k+3]=255;k+=4}
 }
 function identify(x,y,px){bsProjection=null;sectionLevel(px);cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1,px);(plane().tsub?sampleS:sample)(x,y,px);return {organ:gOrg,part:gLab,projected:bsProjection,rgb:[cR,cG,cB]}}
-const API={renderTile,identify,
+const API={renderTile,identify,setPathology,pathologies,
   setSex:function(v){gSex=v?1:0},
   setPlane:function(v){gPl=v===1?1:v===2?2:0},
   planes:['Coronal','Sagittal','Transverse']};

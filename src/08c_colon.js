@@ -1,0 +1,143 @@
+// Cross section of the transverse colon in the sagittal plane. The projecting
+// shoulders surround an ulcer. Irregular tongues extend through the taenia
+// into fat towards two nodes on the middle colic vessels.
+function colicTumour(){
+  const margin=[[-61.8,669.8],[-60.1,669],[-58.6,669.2],[-56.8,669.7],
+    [-55.6,669.2],[-54.5,669.7],[-53.4,668.2],[-52.8,668.6],[-52.9,669.6],[-51.6,668.6],
+    [-51,669.2],[-51.4,670.5],[-50.1,670.1],[-49.6,670.6],[-50.8,671.8],
+    [-49.9,672.1],[-49.6,673.3],[-51.4,673.7],[-50.9,675.7],[-52.5,675.3],[-53.1,677.6],[-54.4,677.9],[-55.3,679.3],
+    [-57.7,679.7],[-59,680.5],[-61,679.5],[-61.6,677.5],[-60.9,676.3],
+    [-59.6,676],[-58.3,675.2],[-58.2,674.1],[-59.1,673.6],[-61.5,673.9],
+    [-63.2,673],[-63.7,671.7]];
+  NEW(add('Transverse colon',mkShape(crSpline(margin,true,0.25),1.1,0.06),0.65,crcMass,
+    {path:'colon',primary:true,rough:430}));
+  // Hilum towards the mesenteric root, afferent lymphatics from the bowel.
+  function node(x,y,a,b,ang,tx,ty,u,v){
+    const name='Middle colic lymph node',s=sin(ang),c=cos(ang);
+    NEW(add(name,EL(tx,ty,u,v,ang,0.65),0.31,crcMass,{path:'colon',rough:90}));
+    NEW(add(name,EL(x,y,a,b,ang,1.7),0,lymphNode,{hil:[x+b*s,y-b*c,-s,c]}))}
+  node(-52,664.2,3.12,2.42,0.67,-52.47,664.87,2.28,1.30);
+  node(-43.8,655.9,2.48,1.91,0.85,-44.5,656.47,1.32,0.73)
+}
+// Two rounded deposits in the right hepatic lobe and a less common one
+// straddling the grey–white junction in a cerebral gyrus.
+function colicSpread(){
+  NEW(add('Liver',EL(-93,578,7,6.2,-0.39,1.2),0.66,crcMass,{path:'colon',rough:490,centre:true}));
+  NEW(add('Liver',EL(-118,637,5.63,4.85,0.34,1),0.52,crcMass,{path:'colon',rough:320}));
+  NEW(add('Cerebrum',EL(40.2,43.6,2.85,2.55,0.4,0.8),0.38,crcMass,{path:'colon',rough:140}))
+}
+function crcEdge(x,y,d,o){
+  return -d*1000+o.rough*(vnoise(x/550,y/550,2001)+0.46*vnoise(x/165,y/165,2002)-0.73)
+}
+function crcMass(x,y,px,d,o){
+  const depth=d< -0.8?800:crcEdge(x,y,d,o);
+  if(depth<0)return false;
+  if(o.primary&&depth<235&&x< -57800&&y>673050&&y<676350&&
+     depth<155+143*(vnoise(x/113,y/113,2003)-0.5)){
+    crcDebris(x,y,px);
+    gLab='Adenocarcinoma · ulcer slough';return}
+  if(o.centre&&hyp(x+92700,y-578500)<1900+1450*(vnoise(x/1640,y/1640,2005)-0.5)+380*(vnoise(x/350,y/350,2006)-0.5)){
+    crcDebris(x,y,px);
+    gLab='Metastatic adenocarcinoma · central necrosis';return}
+  const label=o.primary?'Invasive adenocarcinoma':'Metastatic adenocarcinoma';
+  const crowd=crcCrowd(x,y);
+  const detail=det(px,12,95);
+  if(detail){
+    crcGland(x,y,px,o,depth,label,crowd);
+    if(detail===1)return
+  }
+  if(!detail)gLab=label;
+  // Far stain fitted to the mean transmitted light of the glands and stroma.
+  oH=mix(0.259+0.13*(crowd-0.5),oH,detail)-0.05*detail*(1-detail);
+  oE=mix(0.349-0.11*(crowd-0.5),oE,detail);
+  oY=mix(0.022,oY,detail)
+}
+// Dirty necrosis in dilated lumina. Fibrinous pink debris, clumps of
+// karyorrhectic dust and occasional outlines of larger dying cells.
+function crcDebris(x,y,px){
+  const z=sstep(0.5,2.9,px);
+  let H=0.185-0.032*z,E=0.421-0.038*z;
+  if(px<12){
+    const w=det(px,1,12);
+    voro(x,y,10,0.97,2010);
+    E+=w*(0.27*(h2(vI,vJ,2011)-0.5)+0.38*(vnoise(x/3,y/3,2012)-0.5)+
+      0.19*(vnoise(x/12,y/12,2040)-0.5));
+    H+=w*0.18*(vnoise(x/8,y/8,2013)-0.5);
+    if(px<3){
+      const t=det(px,0.5,3);
+      voro(x,y,4.6,0.92,2014);
+      const h=h2(vI,vJ,2015),r=0.65+1.83*h*h;
+      H+=t*((h2(vI,vJ,2016)<0.51?nucl(vDx,vDy,r,r*0.72,1,0,px,1.87,0.2):0)-0.123)
+    }
+  }
+  oH+=H;oE+=E;oY+=0.011*z
+}
+// Two reversible shears bend and elongate neighbouring glands together.
+// At the advancing edge keep a gland only where its own centre lies in
+// the lesion. Leave a cuff of reactive stroma between it and the host.
+function crcShear(z,k){return 48*sin(z/116+k)+24*(vnoise(z/89,1,k)-0.5)}
+function crcCrowd(x,y){return vnoise(x/460,y/460,2007)}
+function crcField(x,y,crowd){
+  const u=x+crcShear(y,2017),v=y+crcShear(u,2018);
+  unitBorder(u,v,142,0.93,2019,43,1);
+  const gap=mx(0.5,3.2+14*h2(vI,vJ,2020)-36*(crowd-0.5));
+  return mn(vBS,0.64*vBS+0.36*(68-vF))-gap
+}
+function crcGland(x,y,px,o,depth,label,crowd){
+  let basal=crcField(x,y,crowd);
+  if(basal>0&&depth<410){
+    const k=(2019&15)*80,a=sides[k+78],b=sides[k+79]-crcShear(a,2018),c=a-crcShear(b,2017);
+    if(crcEdge(c,b,sdf(o.sh,c/1000,b/1000),o)<125)basal=-1}
+  if(basal<=0){
+    const z=1-det(px,0.7,3.8);
+    fibro(x,y,px,(0.41+0.17*(1-crowd))*(1-0.038*z),2021);
+    cellsN(x,y,px,10.5,0.33,2.8,2.08,0.23,2022);
+    oH*=1-0.23*z;oY+=0.008*z;
+    gLab=label+' · desmoplasia';return}
+  const thickness=crcLining(x,y);
+  if(basal>thickness){
+    if(h2(vI,vJ,2025)<0.54){
+      gLab=label+' · dirty necrosis';crcDebris(x,y,px)
+    }else{
+      gLab=label+' · gland lumen';oE+=0.041;oH+=0.025}
+    return}
+  gLab=label+' · malignant glands';
+  let H=0.596,E=0.288;
+  if(px<4){
+    const t=det(px,1.1,4),h=crcCells(x,y,px);
+    H=H*(1-t)*(1-0.35*t)+(0.087+h*(1-0.11*sstep(0.5,1.5,px)))*t;
+    E=mix(E,0.38+0.11*(vnoise(x/6,y/6,2027)-0.5)-0.12*mn(1,h),t)
+  }
+  oY+=0.034*(1-det(px,1,4));oH+=H;oE+=E
+}
+
+function crcLining(x,y){return 19+13*h2(vI,vJ,2023)+7*(vnoise(x/32,y/32,2024)-0.5)}
+// Disordered pseudostratification. Keep a nucleus centred within the
+// lining and aim its long axis approximately perpendicular to the basal
+// surface. Cache the fit at the cell's own centre (independent of zoom).
+let crcFits=null;
+function crcNucleus(px,i,j,dx,dy){
+  const F=crcFits;
+  const k=((i+j*29)&255)*8;
+  if(F[k]!==i||F[k+1]!==j){
+    F[k]=i;F[k+1]=j;F[k+2]=0;
+    const h=hi(i,j,2026),a=8.1*(i+0.5+0.79*((h&65535)/65536-0.5)),
+      b=8.1*(j+0.5+0.79*((h>>>16)/65536-0.5)),c=crcCrowd(a,b),d=crcField(a,b,c);
+    if(d<3.6)return 0;
+    const l=crcLining(a,b);
+    if(d>l-4)return 0;
+    const gx=crcField(a+1,b,c)-d,gy=crcField(a,b+1,c)-d,
+      angle=atan2(gy,gx)+0.82*(h2(i,j,2030)-0.5),
+      length=mn(4.8+1.8*h2(i,j,2031),mn(d,l-d)/(hyp(gx,gy)+0.03));
+    F[k+2]=mx(2.6,length);F[k+3]=2.5+0.96*h2(i,j,2032);
+    F[k+4]=cos(angle);F[k+5]=sin(angle);
+    F[k+6]=1.65+0.98*h2(i,j,2033);F[k+7]=0.27+0.54*h2(i,j,2034)
+  }
+  return F[k+2]?nucl(dx,dy,F[k+2],F[k+3],F[k+4],F[k+5],px,F[k+6],F[k+7]):0
+}
+function crcCells(x,y,px){
+  if(!crcFits)crcFits=new Float64Array(256*8).fill(NaN);
+  voro2(x,y,8.1,0.79,2026);
+  const h=crcNucleus(px,vI,vJ,vDx,vDy);
+  return vF2<6.8+px?mx(h,crcNucleus(px,wI,wJ,wDx,wDy)):h
+}

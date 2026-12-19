@@ -73,6 +73,7 @@ const viewerFile=name=>fs.readFileSync(path.join(here,'src','viewer',name),'utf8
 const landmarks=JSON.stringify(JSON.parse(viewerFile('landmarks.json'))).replace(/</g,'\\u003c');
 const atlas='const landmarks='+landmarks+';\n'+viewerFile('atlas.js');
 const html=fs.readFileSync(path.join(here,'viewer.html'),'utf8')
+  .replace('/*__LIBRARY__*/',()=>viewerFile('library.js'))
   .replace('/*__ENGINE__*/',()=>engine).replace('/*__ATLAS__*/',()=>atlas);
 fs.writeFileSync(path.join(here,'index.html'),html);
 console.log('index.html',(html.length/1024).toFixed(0)+' KB','| engine',(engine.length/1024).toFixed(0)+' KB','|',slotted.names.length,'state variables in typed slots');
@@ -83,7 +84,8 @@ if(process.argv.includes('--check')){ // the built engine (typed slots, comments
   const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
   const m=fs.readFileSync(path.join(here,'viewer.html'),'utf8').match(/STOPS=\[([\s\S]*?)\n\];/);
   const stops=(new Function('return ['+m[1]+']'))().filter(s=>!s.home);
-  for(const st of stops){for(const E of [A,B]){E.setPlane(st.pl|0);E.setSex(st.sex!==undefined?st.sex:0)}
+  for(const c of A.pathologies)for(const st of c.stops)stops.push({...st,path:c.id});
+  for(const st of stops){for(const E of [A,B]){E.setPathology(st.path);E.setPlane(st.pl|0);E.setSex(st.sex!==undefined?st.sex:0)}
     for(let k=0;k<6;k++){const px=k<3?st.w/900*Math.pow(2,k-1):Math.pow(2,rnd()*9-2),x=st.x*1000+(rnd()-0.5)*st.w,y=st.y*1000+(rnd()-0.5)*st.w;
       A.renderTile(x,y,px,n,a);B.renderTile(x,y,px,n,b);tiles++;
       let same=true;for(let i=0;i<a.length;i++)if(a[i]!==b[i]){same=false;break}

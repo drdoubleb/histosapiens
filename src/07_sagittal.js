@@ -597,6 +597,7 @@ function buildSagittal(){
     const a=atan2(Y-676,X+64);
     return 930+690*sstep(0.34,0.095,mn(abs(a+0.45),mn(abs(a+2.47),abs(a-1.57))))
   };
+  colicTumour();
   const tco=tubeOrg('Transverse colon',EL(-64,676,10,7.5,0,4.5,true),'gi',{muc:mucColon,tm:520,tsm:500,tmp:1620,bands:colicCoat,tad:250,fA:2400,fP:14000,cut:26,mH:0.155,mE:0.33});
   // Here the entire circumference is in the section. Trace the four
   // folds once, inward along the normals of the ellipse. Even the tallest

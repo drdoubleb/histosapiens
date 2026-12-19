@@ -80,15 +80,20 @@ const keywords={
 };
 function catalogue(){
   const entries=[];
-  function add(t,s,pl,sx,aliases,stop,kind,row){
+  function add(t,s,pl,sx,aliases,stop,kind,row,disease,site){
     const section=['Coronal','Sagittal','Transverse'][pl]+(sx===-1?'':' · '+(sx?'Male':'Female'));
     const name=fold(t),other=fold(aliases);
-    entries.push({t,s,section,pl,sx,stop,row,kind,name,other,words:fold([t,s,aliases,section,kind].join(' ')).split(' ')})
+    entries.push({t,s,section,pl,sx,stop,row,disease,site,kind,name,other,words:fold([t,s,aliases,section,kind].join(' ')).split(' ')})
   }
   STOPS.forEach((st,i)=>add(st.t,st.s,st.pl|0,st.sex??-1,(st.find||'')+' '+(keywords[st.t]||''),i,'Tour '+(i+1)));
   for(const set of [organs,details])for(const row of set){
     const [t,s,x,y,w,pl,sx,part,aliases]=row;
     add(t,s,pl,sx,part+' '+aliases,null,set===organs?'Anatomy':'Histology',row)
+  }
+  for(const c of cases){
+    const first=c.stops[0];
+    add(c.name,c.summary||c.detail||c.system,first.pl|0,-1,c.aliases,null,'Pathology',null,c,0);
+    c.stops.forEach((st,i)=>add(st.t,st.s,st.pl|0,st.sex??-1,c.name+' '+c.short,null,c.short,null,c,i))
   }
   return entries
 }
@@ -110,6 +115,10 @@ function findEntries(value){
     if(pl===plane)score+=2;
     if(sx===-1||sx===sex)score++;
     if(stop!==null)score+=0.5;
+    if(entry.kind==='Pathology')score+=4;
+    // Rank a named syndrome ahead of its components, but prefer the
+    // standalone lesion when the same finding appears on both routes.
+    if(entry.disease?.members)score+=entry.kind==='Pathology'?3:-0.5;
     hits.push({entry,score})
   }
   return hits.sort((a,b)=>b.score-a.score).map(hit=>hit.entry)
@@ -129,7 +138,8 @@ function listMatches(){
   active=-1;results.replaceChildren();results.hidden=!query;
   panel.classList.toggle('searching',!!query);
   search.setAttribute('aria-expanded',String(!!query));
-  $('listTitle').textContent=query?matches.length+' result'+(matches.length===1?'':'s'):'Tour';
+  $('tourhead').hidden=!query&&browsing;
+  $('listTitle').textContent=query?matches.length+' result'+(matches.length===1?'':'s'):caseView?'Findings':'Tour';
   if(query&&!matches.length){
     const tip=document.createElement('div');tip.className='empty';
     tip.textContent='No matches. Try an organ, tissue or cell, such as kidney, aorta or goblet cell.';
@@ -165,11 +175,23 @@ function visit(i){
   const hit=matches[i];if(!hit)return;
   stopFlight();search.blur();clearSearch();
   if(small())document.body.classList.add('bare');
-  if(hit.stop!==null){go(hit.stop,null,false,true);return}
+  if(hit.disease){openCase(hit.disease,hit.site);return}
+  let target=hit.row;
+  if(hit.stop!==null){
+    const st=STOPS[hit.stop];
+    if(!caseView||st.path||st.home){
+      tourChoice.value='extended';selectRoute(false);
+      go(hit.stop,null,false,true);return}
+    // Looking up an organ during a case keeps the disease active.
+    // A normal cell may have been replaced, so use its usual location.
+    target=[st.t,st.s,st.fx??st.x,st.fy??st.y,st.w,st.pl|0,st.sex??-1]
+  }
+  if(browsing)selectRoute(false);
   // A free-standing landmark does not become a new stop in the numbered tour.
-  if(cur>=0)STOPS[cur].el.setAttribute('aria-current','false');
+  if(cur>=0)tour[cur].el.setAttribute('aria-current','false');
   cur=-1;nextUp=null;$('count').textContent='–';
-  const [,,x,y,w,pl,sx]=hit.row;
+  if(!caseView)setSlideCase('');
+  const [,,x,y,w,pl,sx]=target;
   setMode(sx===-1?sex:sx,pl);
   search.placeholder=hit.t;
   flyTo(x*1000,y*1000,stopScale({w}),()=>{where(true);focusPending=true});shortFlight()
@@ -230,7 +252,7 @@ function maskAnnotations(){
     g.style.visibility=hide?'hidden':''
   }
 }
-const labelObstacles='#side,#hide,#quickLabels,#hud,#mini,#where,#title.on,#lv button:not([hidden])';
+const labelObstacles='#side,#hide,#quickLabels,#quickCase,#hud,#mini,#where,#title.on,#lv button:not([hidden])';
 function captionPosition(x,y,w,h){
   const controls=[...document.querySelectorAll(labelObstacles)]
     .map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height);
@@ -289,8 +311,8 @@ function updateAnnotations(){
   // Wait for a stationary field and its tiles. A new field invalidates both queued work
   // and a worker reply already in transit, even on a round trip to the same position.
   const ready=labelsOn&&!flight&&!pts.size&&!missing&&(!small()||bare())&&
-    !(lvOn&&atStop&&STOPS[cur].nodes);
-  const key=ready?[view.x,view.y,view.s,dpr,W,H,plane,sex,bare(),lvOn,titleEl.classList.contains('on')].join('/'):'';
+    !(lvOn&&atStop&&tour[cur].nodes);
+  const key=ready?[view.x,view.y,view.s,dpr,W,H,plane,sex,pathology,bare(),lvOn,titleEl.classList.contains('on')].join('/'):'';
   if(key===labelView)return;
   labelView=key;
   const generation=++labelGeneration;
@@ -307,7 +329,7 @@ async function sampleField(generation){
   const left=Math.max(8,W/2+(SL.x0*1000-view.x)/s),right=Math.min(W-8,W/2+(SL.x1*1000-view.x)/s);
   const top=Math.max(8,H/2+((SL.y0+250*labelScale())*1000-view.y)/s),bottom=Math.min(H-8,H/2+(SL.y1*1000-view.y)/s);
   if(left>=right||top>=bottom)return;
-  function add(x,y,priority=0,foldName){
+  function add(x,y,priority=0,foldName,finding){
     const u=W/2+(x-view.x)/s,v=H/2+(y-view.y)/s;
     if(u<left||u>right||v<top||v>bottom)return;
     // A search can put this landmark exactly at the centre. Sample once
@@ -315,7 +337,7 @@ async function sampleField(generation){
     if(foldName&&points[0]?.priority===3&&Math.hypot(x-view.x,y-view.y)<0.01){
       points[0].foldName=foldName;return
     }
-    points.push({x:u,y:v,priority,foldName});samples.push(x,y)
+    points.push({x:u,y:v,priority,foldName,finding});samples.push(x,y)
   }
   add(view.x,view.y,view.fit?0:3);
   // A fold is identifiable at its mapped point, not from the layer alone.
@@ -333,6 +355,13 @@ async function sampleField(generation){
   if(s<=100)for(const st of STOPS){
     if(!st.home&&(st.pl|0)===plane&&(st.sex===undefined||st.sex===sex)&&st.w>s*15)
       add((st.fx??st.x)*1000,(st.fy??st.y)*1000,1)
+  }
+  if(pathology)for(const st of cases.find(c=>c.id===pathology).stops){
+    if((st.pl|0)!==plane||st.sex!==undefined&&st.sex!==sex)continue;
+    // At low power use the coordinates of the finding, even when the
+    // affected cells are too small for the organ rendering to show them.
+    if(s>=15&&st.site)add(st.x*1000,st.y*1000,4,null,st.site);
+    else if(st.w>s*4)add(st.x*1000,st.y*1000,2)
   }
   const cols=small()?13:21,rows=small()?17:16;
   for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){
@@ -365,6 +394,10 @@ function candidates(points,tissues,s){
   for(let i=0;i<points.length;i++){
     const [organ,part,clear,projected]=tissues[i],p=points[i];
     // Reject a generic lumen before a fallback can rename it after its wall.
+    if(p.finding){
+      groups.set(p.finding,{name:p.finding,pts:[p],x:p.x,y:p.y,best:4,local:true,finding:true});
+      continue
+    }
     if(!organ||organ==='Glass'||part==='Lumen')continue;
     const root=organ.split(' · ')[0];
     // Between whole organs and cells, prefer named regions and layers. Do not call
@@ -385,6 +418,7 @@ function candidates(points,tissues,s){
     if(name.startsWith('Eye · '))name=name[6].toUpperCase()+name.slice(7);
     if(!name||name==='Glass'||overview&&!usePart&&generic.test(name))continue;
     let group=groups.get(name);
+    if(group?.finding)continue;
     if(!group){
       group={name,pts:[],x:0,y:0,best:0,local,projected:pin||projected===name};groups.set(name,group)}
     group.pts.push(p);group.x+=p.x;group.y+=p.y;
@@ -400,7 +434,7 @@ function candidates(points,tissues,s){
     for(const p of pts)p.cost=p.priority===3?-Infinity:Math.hypot(p.x-cx,p.y-cy)-p.priority*80;
     pts.sort((a,b)=>a.cost-b.cost);
     const major=overview&&principal.test(name);
-    group.score=(best===3?30:best*2)+Math.log2(n+1)+(major?9:0)
+    group.score=(group.finding?55:best===3?30:best*2)+Math.log2(n+1)+(major?9:0)
       +(overview&&/^(Cerebrum|Heart|Liver)$/.test(name)?5:0)+(group.local&&s>15?6:0)
       +(close&&/cell|cyte|blast|neuron|nucle/i.test(name)?3:0)-(generic.test(name)?6:0);
     // In a portal triad, prioritise the three profiles over the surrounding stroma.
@@ -433,7 +467,7 @@ function drawAnnotations(points,tissues,s){
     for(const k in attrs)el.setAttribute(k,attrs[k]);
     parent.appendChild(el);return el
   };
-  function place(name,width,{x,y},projected){
+  function place(name,width,{x,y},projected,finding){
     if(!free(x-5,y-5,x+5,y+5)||pins.some(p=>Math.hypot(p.x-x,p.y-y)<(small()?42:55)))return false;
     // Project outwards. Reserve the entire leader as well as its caption,
     // so another callout cannot cross it or hide its point of origin.
@@ -452,7 +486,7 @@ function drawAnnotations(points,tissues,s){
       if(!free(box.left,box.top,box.right,box.bottom))continue;
       if(left<W/2+28&&left+width>W/2-28&&Math.abs(cy-H/2)<39)continue;
       const d='M'+x+' '+y+' L'+(end-side*13)+' '+cy+' H'+end;
-      const group=svg('g',{});
+      const group=svg('g',finding?{class:'finding'}:{});
       svg('path',{d,class:'halo'},group);svg('path',{d},group);
       svg('circle',{cx:x,cy:y,r:s<=3?2.6:3.5},group);
       svg('rect',{x:left,y:top,width,height,rx:7},group);
@@ -466,13 +500,13 @@ function drawAnnotations(points,tissues,s){
     return false
   }
   ctx.save();ctx.font='500 13px '+getComputedStyle(document.body).fontFamily;
-  for(const {name,pts,projected} of candidates(points,tissues,s)){
+  for(const {name,pts,projected,finding} of candidates(points,tissues,s)){
     // One lung is enough to orient a reader looking at the whole mount.
     if(s>500&&/ lung$/.test(name)&&names.some(n=>/ lung$/.test(n)))continue;
     // For paired structures, favour a pin on the less crowded side.
     if(view.fit&&balance)pts.sort((a,b)=>Math.sign(balance)*(Math.sign(a.x-mid)-Math.sign(b.x-mid)));
     const width=Math.ceil(ctx.measureText(name).width)+20;
-    for(const p of pts)if(place(name,width,p,projected))break;
+    for(const p of pts)if(place(name,width,p,projected,finding))break;
     if(names.length===limit)break
   }
   ctx.restore();

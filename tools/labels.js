@@ -25,6 +25,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),{browser,RO
     const url='http://localhost/index.html';
     await pg.route(url,r=>r.fulfill({path:path.join(ROOT,'index.html')}));
     await pg.goto(url);
+    await pg.evaluate(()=>{const menu=document.getElementById('tourChoice');menu.value='extended';menu.dispatchEvent(new Event('change'))});
     const tour=stops(),stop=async title=>{
       const index=tour.findIndex(s=>s.t===title);
       assert.ok(index>=0,title);

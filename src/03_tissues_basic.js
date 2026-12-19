@@ -227,15 +227,16 @@ function leuko(dx,dy,r,px,t){ // white cell; returns coverage
 }
 // Closely packed cells flatten where they touch. Use the two deepest profiles at
 // a contact, and leave a thin pale seam that fades as the cells become unresolved.
-function packedRed(x,y,px){
+function packedRed(x,y,px,occ,aml){
   const u=(0.8*x+0.6*y)/6.46,v=(0.8*y-0.6*x)/6.46,lim=4.48+0.88*px;
   const range=mn(1,lim/6.46-0.175),i1=floor(u+range),j1=floor(v+range);
   let m=0,first=-1e9,second=-1e9;
   for(let j=floor(v-range);j<=j1;j++)for(let i=floor(u-range);i<=i1;i++){
     const h=hi(i,j,41);
-    if((h>>>24)>=233)continue;
+    if((h>>>24)>=occ)continue;
     const dx=(i+0.5+((h&4095)/4096-0.5)*0.65-u)*6.46,dy=(j+0.5+(((h>>>12)&4095)/4096-0.5)*0.65-v)*6.46;
     if(dx*dx+dy*dy>lim*lim)continue;
+    if(aml&&amlCrowded(x,y,dx,dy))continue;
     const z=redFree(dx,dy,px,3.65,hi(i,j,43)),d=redSection.edge;
     if(d>first){second=first;first=d;m=z}
     else if(d>second)second=d;
@@ -244,6 +245,7 @@ function packedRed(x,y,px){
 }
 const BLR=1,BLE=0.06;   // blood at low power: the amounts that give the mean colour of the packed red cells drawn at high power
 function blood(x,y,px){
+  const aml=pathOn('aml'),occ=aml?168:233;
   gLab='Blood';
   if(px>2&&px<48){
     // A trace of the same lattice as packedRed. Its empty sites are
@@ -252,27 +254,42 @@ function blood(x,y,px){
     if(px<10){
       const u=(0.8*x+0.6*y)/6.46,v=(0.8*y-0.6*x)/6.46,i=floor(u),j=floor(v);
       const h=hi(i,j,41),dx=u-i-0.5,dy=v-j-0.5;
-      oR+=w*det(px,4,10)*((h>>>24)<233?0.035+0.45*(1/6-dx*dx-dy*dy):-0.32)}
+      oR+=w*det(px,4,10)*(((h>>>24)<occ?0.035+0.45*(1/6-dx*dx-dy*dy):-0.32)+(aml?0.109:0))}
     if(px>4)oR+=0.13*lowGrain(x,y)*sstep(4,8,px)*det(px,8,48)}
-  if(px>=4){oR+=BLR;oE+=BLE;return}
-  const d=det(px,1.35,4);let r=packedRed(x,y,px),c=0;
-  if(px<2.6){voro(x,y,58,0.9,43);const h=h2(vI,vJ,44);if(h<0.2){
-    c=leuko(vDx,vDy,vF,px,h/0.2);
-    c*=det(px,1.5,2.6)}
+  const farR=aml?0.699:BLR,farE=aml?0.08:BLE,d=det(px,1.35,4);
+  if(aml){
+    oH+=0.051*(1-det(px,1.5,2.6));
+    // Large white cells yield to the mean stain earlier than the red
+    // cells. Count the red light they displace until both have faded.
+    oR-=0.049*sstep(0.5,2.5,px)*det(px,2.5,4)}
+  if(px>=4){oR+=farR;oE+=farE;return}
+  let r=packedRed(x,y,px,occ,aml),c=0;
+  if(px<2.6){
+    // A wider minimum separation keeps even the largest blasts whole.
+    const step=aml?AML_STEP:58,jit=aml?AML_JITTER:0.9;
+    voro(x,y,step,jit,43);
+    const h=h2(vI,vJ,44);
+    if(aml&&h>=0.12&&h<0.76){
+      c=amlBlast(vDx,vDy,amlBloodRadius(vI,vJ),px,vI,vJ,det(px,1.5,2.6));
+      if(c){oH+=amlH;oE+=amlE-0.16*c;
+        if(c>0.5)gLab=amlRod>0.45?'Auer rod':'Circulating myeloblast'}}
+    else if(h<(aml?0.12:0.2)){
+      c=leuko(vDx,vDy,vF,px,h/(aml?0.12:0.2));
+      c*=det(px,1.5,2.6)}
     // Occasional platelets in vacant red-cell sites. A pale rim surrounds
     // granular purple cytoplasm, without a nucleus. Clear the leukocytes.
     if(px<1&&c===0){
       const u=(0.8*x+0.6*y)/6.46,v=(0.8*y-0.6*x)/6.46,i=floor(u),j=floor(v),z=hi(i,j,41);
-      if((z>>>24)>=246){
+      if((z>>>24)>=(aml?255:246)){
         const dx=(u-i-0.5)*6.46-((z&255)/255-0.5),dy=(v-j-0.5)*6.46-(((z>>>8)&255)/255-0.5);
         const a=(z>>>16)&63,C=redAngles[a+32],S=redAngles[a],q=hyp((dx*C+dy*S)/1.46,(dx*S-dy*C)/1.03),p=aa(1-q,px);
-        if(p>0){voro(x-0.8*dx+0.6*dy,y-0.6*dx-0.8*dy,58,0.9,43);
-          if(vF>10||h2(vI,vJ,44)>=0.2){
+        if(p>0){voro(x-0.8*dx+0.6*dy,y-0.6*dx-0.8*dy,step,jit,43);
+          if(vF>(aml?11:10)||h2(vI,vJ,44)>=(aml?0.76:0.2)){
             c=p*det(px,0.45,1);oH+=c*(0.18+(0.96+0.47*speck(x*2,y*2))*sstep(1,0.32,q));oE+=0.2*c;
             if(c>0.5)gLab='Platelet'}}}}}
   // (a pixel that a red cell covers in part passes the light of both parts: its stain is the one that lets that much through, which is less than
   // the share of the cell's own; without this, blood darkens at the magnifications where most pixels lie across a cell's edge)
-  r=r<0?0:r>1?1:r;oR+=mix(BLR,0.28-Math.log(1-0.71*r)/0.82,d)*(1-c);oE+=mix(BLE,0.16,d);oY+=0.044*r*d*(1-c);
+  r=r<0?0:r>1?1:r;oR+=mix(farR,0.28-Math.log(1-0.71*r)/0.82,d)*(1-c);oE+=mix(farE,0.16,d);oY+=0.044*r*d*(1-c);
 }
 // bone: dep = mm below the bone surface; ct = cortical thickness mm; red = fraction of haematopoietic marrow
 // Lamellar bone matrix with osteocytes, in osteons round Haversian canals. Two flat tones, each the stain that lets through the mean light of the
@@ -385,7 +402,12 @@ function lut(T,v){if(v<=T[0])return T[1];for(let i=0;i<T.length-2;i+=2)if(v<=T[i
 const MWF=[0.047,0.0074,0.0074,0.0548,0.02,0.0154,0.0615,0.0352,0.0254,0.0686,0.0512,0.0357,0.0754,0.0693,0.047,0.0841,0.0871,0.0575,0.0936,0.1055,0.0676,0.1057,0.1274,0.0789,0.1182,0.15,0.0901,0.1329,0.1734,0.1004,0.1493,0.1973,0.1098];
 let mwFE=0,mwFH=0,mwFR=0,mwCE=0,mwCH=0,mwCR=0,mwPF=0,mwL=40,mwG=1;
 const MWXE=0.048;   // a fat cell and its membrane, as one tone
-function mwSet(red){const t=0.95*(1-0.62*red);mwRed=red;MWP=lut(MWTP,t);{const u=lut(MWTU,t);MWC=1.3+2.7*u;MWQ=u<1?0.6:0.6+0.4*(u-1)}mwL=31+24*mx(0,red-0.3);mwG=mn(1,0.3+6*red);
+function mwSet(red){
+  // Changing the cell spacing invalidates the site and trabecular caches.
+  if((red>1)!==(mwRed>1)){mwSI.fill(-1e9);mwBK.fill(-1)}
+  mwRed=red;
+  if(red>1){amlSet(red-2);return}
+  const t=0.95*(1-0.62*red);MWP=lut(MWTP,t);{const u=lut(MWTU,t);MWC=1.3+2.7*u;MWQ=u<1?0.6:0.6+0.4*(u-1)}mwL=31+24*mx(0,red-0.3);mwG=mn(1,0.3+6*red);
   const u=mn(9.999,mx(0,red*10)),k=floor(u)*3,f=u-floor(u);mwFE=mix(MWF[k],MWF[k+3],f);mwFH=mix(MWF[k+1],MWF[k+4],f);mwFR=mix(MWF[k+2],MWF[k+5],f);
   mwCE=0.319;mwCH=0.245+0.088*red;mwCR=0.078+0.043*red;
   // In red marrow the added light of sinus lumens displaces some of the
@@ -486,21 +508,23 @@ const MWS=6.8,mwSI=new Int32Array(1024).fill(-1e9),mwSJ=new Int32Array(1024),mwS
 // A tile can reach the same candidate from many pixels. Retain its size,
 // local sinus and lineage mix, each a function of its centre alone.
 const mwSD=new Float64Array(1024),mwSX=new Float64Array(1024),mwSY=new Float64Array(1024),mwMix=new Float64Array(1024);
-function mwSize(i,j,cx,cy,k){
+function mwOffset(f,step){return step===MWS?f:0.22+0.56*f}
+function mwSize(i,j,cx,cy,k,step){
   if(mwSI[k]===i&&mwSJ[k]===j)return mwSR[k];
   mwSI[k]=i;mwSJ[k]=j;
   const rank=hi(i,j,1119),r=2.66+0.88*h2(i,j,1120);
   for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){
     if(hi(a,b,1119)>=rank)continue;
-    const h=hi(a,b,46),dx=(a+(h&65535)/65536)*MWS-cx,dy=(b+(h>>>16)/65536)*MWS-cy;
-    const limit=r+2.34+0.88*h2(a,b,1120);
+    const h=hi(a,b,46),dx=(a+mwOffset((h&65535)/65536,step))*step-cx,dy=(b+mwOffset((h>>>16)/65536,step))*step-cy;
+    const limit=(r+2.34+0.88*h2(a,b,1120))*(step===MWS?1:1.24);
     if(dx*dx+dy*dy<limit*limit)return mwSR[k]=0}
   mwSD[k]=mwChannel(cx,cy);mwSX[k]=mwTx;mwSY[k]=mwTy;
   mwMix[k]=0.17+0.62*sstep(0.50,0.85,vnoise(cx/45,cy/45,1112));
   return mwSR[k]=r
 }
 function marrow(x,y,px,red){
-  gLab=red>0.5?'Haematopoietic marrow':'Fatty marrow';
+  const aml=red>1;
+  gLab=aml?'Leukemic marrow':red>0.5?'Haematopoietic marrow':'Fatty marrow';
   if(red!==mwRed)mwSet(red);
   const fE=mwFE,fH=mwFH,fR=mwFR,MWE=mwCE,MWH=mwCH,MWR=mwCR;
   if(px>900){oE+=fE;oH+=fH;oR+=fR;return}
@@ -523,7 +547,7 @@ function marrow(x,y,px,red){
   // A megakaryocyte is whole wherever its own centre lies in cellular marrow, clear of bone: the fat cells around it give way, and no other cell overlaps it.
   let mk=false,mDx=0,mDy=0;
   if(px<8){voro(x,y,200,0.9,38);const hm=h2(vI,vJ,39);
-    if(hm<0.9&&vF<34&&cellInr(vI,vJ,200,0.9,38)>23){mDx=vDx;mDy=vDy;const r=vF,cx=x-mDx,cy=y-mDy;
+    if(hm<(aml?0.12:0.9)&&vF<34&&cellInr(vI,vJ,200,0.9,38)>23){mDx=vDx;mDy=vDy;const r=vF,cx=x-mDx,cy=y-mDy;
       if(fatRoom(cx,cy)>3&&trabN(cx,cy)>0.15){mk=true;
         if(r<21){gLab='Megakaryocyte';const c=aa(19-r,px);
           const a=hm*90,d1=hyp(mDx-5*cos(a),mDy-5*sin(a)),d2=hyp(mDx+4*cos(a+1),mDy+4*sin(a+1)),d3=hyp(mDx-3*cos(a+2.4),mDy+5*sin(a+2.4)),d4=hyp(mDx+1,mDy-1);
@@ -548,12 +572,12 @@ function marrow(x,y,px,red){
       // pixel, including when it has come from a different tile.
       let best=0;
       const rough=px>=2?0:0.28*speck(x*0.4,y*0.4)*det(px,0.5,2);
-      const reach=6.33+px*0.55,x1=floor((x+reach)/MWS),y1=floor((y+reach)/MWS);
-      for(let sJ=floor((y-reach)/MWS);sJ<=y1;sJ++)for(let sI=floor((x-reach)/MWS);sI<=x1;sI++){
-        const h=hi(sI,sJ,46),cx=(sI+(h&65535)/65536)*MWS,cy=(sJ+(h>>>16)/65536)*MWS,
+      const step=aml?9.9:MWS,reach=(aml?8.1:6.33)+px*0.55,x1=floor((x+reach)/step),y1=floor((y+reach)/step);
+      for(let sJ=floor((y-reach)/step);sJ<=y1;sJ++)for(let sI=floor((x-reach)/step);sI<=x1;sI++){
+        const h=hi(sI,sJ,46),cx=(sI+mwOffset((h&65535)/65536,step))*step,cy=(sJ+mwOffset((h>>>16)/65536,step))*step,
           sDx=x-cx,sDy=y-cy,d2=sDx*sDx+sDy*sDy;
         if(d2>reach*reach)continue;
-        const k=(sI&127)|((sJ&7)<<7),span=mwSize(sI,sJ,cx,cy,k);
+        const k=(sI&127)|((sJ&7)<<7),span=mwSize(sI,sJ,cx,cy,k,step);
         if(!span)continue;
         const t=h2(sI,sJ,47),t2=h2(sI,sJ,48);
         let room=1e9,fade=1;
@@ -575,13 +599,20 @@ function marrow(x,y,px,red){
             if(room>r+0.4){cR+=1.48*fade*redFree(sDx,sDy,px,r,hi(sI,sJ,49));cH*=1-redSection.mask*fade;
               if(redSection.mask>0.5&&px<4&&redSection.mask>best){best=redSection.mask;gLab='Marrow sinusoid'}}}}
         else if(t<0.13&&!active){const r=mn(3.3,span);if(room>r+0.4){cR+=1.4*fade*redFree(sDx,sDy,px,r,hi(sI,sJ,49));cH*=1-redSection.mask*fade}}
+        else if(aml&&t<0.69){
+          const r=1.35*span;
+          if(room>1.67*r+0.3&&sd>r){
+            const c=amlBlast(sDx,sDy,r,px,sI,sJ,fade);
+            if(c){
+              cH+=amlH-MGH*c;cE+=amlE-MGE*c;
+              if(c>0.5&&px<2.5&&c+nM>best){best=c+nM;gLab=amlRod>0.45?'Auer rod':'Myeloblast'}}}}
         else if(t<0.94){
           // A little ellipticity, a softly uneven edge and independently
           // stained rims. Where two profiles meet, prefer the label of the
           // nucleus under the pointer over the other cell's cytoplasm.
           const tilt=hi(sI,sJ,1121),p=(tilt&65535)/327680-0.1,q=(tilt>>>16)/327680-0.1,
             dist=sqrt(d2+(sDx*sDx-sDy*sDy)*p+2*sDx*sDy*q)+rough;
-          if(t<(active?mwMix[k]:0.5)){
+          if(t<(aml?0.706+0.074*mwMix[k]:active?mwMix[k]:0.5)){
             // Among the erythroblasts, larger open nuclei and basophilic rims
             // give way to small pyknotic nuclei in haemoglobinised cytoplasm.
             const early=active&&t2>0.74&&span>2.85,late=active&&t2<0.32,
@@ -620,7 +651,10 @@ function marrow(x,y,px,red){
             cH+=nucl(sDx,sDy,rn,rn,1,0,px,2.47,0.09)*fade+0.11*c;
             if(c>0.5&&px<2.5&&c+nM>best){best=c+nM;gLab='Small lymphocyte'}}}
       }
-      const w=det(px,2.5,7.5);cH=mix(MWH,cH,w);cR=mix(MWR,cR,w);cE=mix(MWE,cE,w);
+      // Account for the light transmitted by fine chromatin once the
+      // nucleus is represented by its mean stain.
+      if(aml)cH*=1-0.061*sstep(1,1.5,px);
+      const w=aml?det(px,1,6):det(px,2.5,7.5);cH=mix(MWH,cH,w);cR=mix(MWR,cR,w);cE=mix(MWE,cE,w);
     }else{cH=MWH;cR=MWR;cE=MWE}
   }
   // The pixel's share of fat cell (ci), of its membrane (which carries the nucleus once that cannot be seen) and of cellular marrow. Light adds, stain
@@ -743,6 +777,9 @@ function bone(x,y,px,dep,ct,red,tr,shp){ // tr: how much spongy bone the marrow 
   // takes the share ob of the pixel that it covers and the tone its cells average to (OBE, OBH; measured), so the bone does not lose it.
   const k=tr===undefined?1:tr,n=trabN(x,y),a0=0.07*k;let sh,c=0,ob=0,dB=1e9;   // (dB: um outside the nearest trabecula, where that is near enough to matter)
   ocNear=0;
+  // Use a distinct key for the AML variant of each marrow mix so
+  // the same choice applies to the lining cells and marrow spaces.
+  if(pathOn('aml'))red+=2;
   if(px<5&&k===1&&abs(n-a0)<0.085&&osteoclast(x,y,px,a0,shp,ct,dep,red))return;
   if(px<=7.5){sh=c=sstep(a0,(0.07-mx(0.0012,0.0016*px))*k,n);   // (the edge of a trabecula is sharp at high power)
     if(n>a0-0.012&&n<a0+0.03){dB=trabD(x,y,a0,n);if(px>=4)ob=bandC(dB,0,liningWidth(x,y),px)}}   // (0.03: the field never changes fast enough for the row to reach further)
@@ -754,7 +791,7 @@ function bone(x,y,px,dep,ct,red,tr,shp){ // tr: how much spongy bone the marrow 
       ob=(mx(0,mn(n+do_,a0+wb)-mx(n-do_,a0))+mx(0,mn(n+do_,-a0)-mx(n-do_,-a0-wb)))*f/(2*do_);ob=mix(0.0098,ob>1-c?1-c:ob,far)}
     // Light adds, stain does not: a pixel half bone and half marrow lets through the mean of their light, which is more than a pixel of half their
     // stain would. The share of stain that gives that light, in green, where the two differ most (D: how much more of it bone absorbs than marrow):
-    const D=0.911-0.255*red-0.05*red*red;sh=c<=0?0:c>=1?1:-Math.log(1-c*(1-exp(-D)))/D}
+    const D=red>1?0.78-0.31*sqrt(red-2):0.911-0.255*red-0.05*red*red;sh=c<=0?0:c>=1?1:-Math.log(1-c*(1-exp(-D)))/D}
   if(sh>=0.999){gLab='Trabecular bone';trabMatrix(x,y,px,n,a0);return}
   mwSh=shp||null;mwCt=ct;mwDc=(dep-ct)*1000;mwN=n;mwTh=a0;
   if(sh>0.001||ob>0.001){const e0=oE,h0=oH,r0=oR;marrow(x,y,px,red);let me=oE-e0,mh=oH-h0,mr=oR-r0,lab=gLab;
@@ -1198,6 +1235,7 @@ function skin(x,y,px,dep,X,Y,acral,sh,lim,lid=false){ // acral: 0 for thin skin,
   gOrg='Skin';
   const aw=+acral,far=px>mix(24,35,aw),surface=dep<490+620*aw+px*0.5;acral=aw>0.5;
   const s=(aw<0.02&&dep<2400)||(surface&&px<160)?sarc(sh||S.body,X,Y)*1000:0;
+  if(gPl===1&&x< -105000&&y>131000&&y<140000&&pathOn('trichilemmoma')&&trichilemmoma(x,y,px,s,dep))return;
   const j=surface?skinProfile(s,Y,aw,lid,px,dep):0,sc=surface?skSC:0;
   let hf=0,hg=0,hfY=HFY;   // (from very far off the follicles and their glands are not drawn one by one: hf and hg are their shares of the dermis, mixed into its colour)
   if(aw<0.02&&dep<2400){ // hair: of the kind that grows here (an outline with regions has a list of them, sh.hz; any other has one kind, sh.hk, or body hair)
@@ -1212,6 +1250,7 @@ function skin(x,y,px,dep,X,Y,acral,sh,lim,lid=false){ // acral: 0 for thin skin,
         if(kb&&kb!==kind&&kb!==ka&&hairUnit(x,y,px,s,dep,j,L1,kb,fd,tab,dR))return}}
     if(kind&&mn(HKHL[kind],(lim||1e9)-110)>=HKLM[kind]&&dep<hl){hf=fd*mix(HKHF[kn],HKHF[kind],tw);hg=fd*mix(HKHG[kn],HKHG[kind],tw)}}
   if(skHk&&skHk(x,y,px,dep))return;   // (something of the caller's own in the dermis, which gives way to the hairs: the smooth muscle of the nipple and areola)
+  if(pathOn('lupus')&&px<130&&dep<485&&aw===0&&lupusSkin(x,y,px,s,dep,j))return;
   // From far off the ridges have faded to their mean depth. Mix the layers by the share of the pixel each covers.
   if(far){
     if(acral&&dep>1350&&px<768&&pacinian(x,y,px,sh||S.body))return;
