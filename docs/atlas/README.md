@@ -6,6 +6,12 @@ Slide labels start on. Press **A** or use **Slide labels** in the menu to toggle
 | --- | --- |
 | ![Whole mount before the change](before.webp) | ![Six labelled organs and bones](overview.webp) |
 
+## Labels during a tour
+
+Press **P** to start the tour. The title hides only the labels it covers. Compare the right lung, liver and heart as the title starts to fade in the middle column. In the earlier viewer (top row) they briefly disappeared. In the current viewer (bottom row) they stay in place, and the cerebrum label appears once the title clears.
+
+![The whole mount before, during and after the title fades, with the old viewer above and the current viewer below](tour-fade.webp)
+
 ## From kidney to glomerulus
 
 Type **kidney**. Choose **Kidney** for the whole organ, or **Glomerulus** to go straight to a tuft. The result tells you which section will open. Use the arrow keys and Enter, or tap the result.

@@ -15938,16 +15938,23 @@ function pinAt(x,y){
   spot=p;where(true)
 }
 const overlaps=(a,b)=>a.left<b.right+5&&a.right>b.left-5&&a.top<b.bottom+5&&a.bottom>b.top-5;
-// Keep the other labels steady. Temporarily hide just the leaders and
-// captions that cover the selected point or its name.
+// Keep the layout steady. The inspection card and tour title only mask
+// overlapping labels, even while the title is fading out.
 function maskAnnotations(){
-  let box;
+  if(!annotations.childElementCount)return;
+  let box,title;
   if(!inspect.hidden){
     const {left:x,top:y}=inspect.getBoundingClientRect(),r=card.getBoundingClientRect();
     box={left:Math.min(r.left,x-6),right:Math.max(r.right,x+6),top:Math.min(r.top,y-6),bottom:Math.max(r.bottom,y+6)}
   }
+  if(titleEl.classList.contains('on')||+getComputedStyle(titleEl).opacity){
+    // Cover the full 10 px of travel, independent of the current transform.
+    const {offsetLeft:x,offsetTop:y,offsetWidth:w,offsetHeight:h}=titleEl;
+    title={left:x,right:x+w,top:y-10,bottom:y+h}
+  }
   for(const g of annotations.children){
-    const hide=box&&(g.textContent===$('inspectPart').textContent||overlaps(box,g.getBoundingClientRect()));
+    const r=(box||title)&&g.getBoundingClientRect();
+    const hide=title&&overlaps(title,r)||box&&(g.textContent===$('inspectPart').textContent||overlaps(box,r));
     g.style.visibility=hide?'hidden':''
   }
 }
@@ -16011,14 +16018,18 @@ function updateAnnotations(){
   // and a worker reply already in transit, even on a round trip to the same position.
   const ready=labelsOn&&!flight&&!pts.size&&!missing&&(!small()||bare())&&
     !(lvOn&&atStop&&tour[cur].nodes);
-  const key=ready?[view.x,view.y,view.s,dpr,W,H,plane,sex,pathology,bare(),lvOn,titleEl.classList.contains('on')].join('/'):'';
+  const key=ready?[view.x,view.y,view.s,dpr,W,H,plane,sex,pathology,bare(),lvOn].join('/'):'';
   if(key===labelView)return;
   labelView=key;
   const generation=++labelGeneration;
   clearTimeout(labelTimer);annotations.setAttribute('hidden','');annotations.replaceChildren();
   if(ready)labelTimer=setTimeout(()=>sampleField(generation),160)
 }
-new MutationObserver(updateAnnotations).observe(titleEl,{attributes:true,attributeFilter:['class']});
+// With reduced motion the class change is the entire transition.
+new MutationObserver(maskAnnotations).observe(titleEl,{attributes:true,attributeFilter:['class']});
+for(const event of ['transitionend','transitioncancel'])titleEl.addEventListener(event,e=>{
+  if(e.propertyName==='opacity')maskAnnotations()
+});
 
 // Probe inside the glass, including tiny features which a regular grid can miss.
 // Identify tissue at the displayed tile resolution. Only the mapped folds
@@ -16151,6 +16162,7 @@ function drawAnnotations(points,tissues,s){
   const k=labelScale()*1000/s;
   boxes.push({left:mid-300*k,right:mid+300*k,top:slideTop+20*k,bottom:slideTop+245*k});
   for(const el of document.querySelectorAll(labelObstacles)){
+    if(el===titleEl)continue;
     const r=el.getBoundingClientRect();
     if(!r.width||!r.height)continue;
     // The pointer readout can grow and wrap after a new tissue name arrives.
@@ -16210,7 +16222,7 @@ function drawAnnotations(points,tissues,s){
   }
   ctx.restore();
   annotations.setAttribute('aria-label',names.join(', '));annotations.toggleAttribute('hidden',!names.length);
-  if(!inspect.hidden)maskAnnotations()
+  maskAnnotations()
 }
 
 
