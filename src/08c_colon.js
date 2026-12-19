@@ -9,7 +9,7 @@ function colicTumour(){
     [-57.7,679.7],[-59,680.5],[-61,679.5],[-61.6,677.5],[-60.9,676.3],
     [-59.6,676],[-58.3,675.2],[-58.2,674.1],[-59.1,673.6],[-61.5,673.9],
     [-63.2,673],[-63.7,671.7]];
-  NEW(add('Transverse colon',mkShape(crSpline(margin,true,0.25),1.1,0.06),0.65,crcMass,
+  NEW(add('Transverse colon',mkShape(crSpline(margin,true,0.25),1.1,0.06,true),0.65,crcMass,
     {path:'colon',primary:true,rough:430}));
   // Hilum towards the mesenteric root, afferent lymphatics from the bowel.
   function node(x,y,a,b,ang,tx,ty,u,v){
@@ -26,12 +26,25 @@ function colicSpread(){
   NEW(add('Liver',EL(-118,637,5.63,4.85,0.34,1),0.52,crcMass,{path:'colon',rough:320}));
   NEW(add('Cerebrum',EL(40.2,43.6,2.85,2.55,0.4,0.8),0.38,crcMass,{path:'colon',rough:140}))
 }
-function crcEdge(x,y,d,o){
-  return -d*1000+o.rough*(vnoise(x/550,y/550,2001)+0.46*vnoise(x/165,y/165,2002)-0.73)
+// Lengths along the mass, in mm from the first vertex above. The two
+// raised lips face the lumen on either side of the ulcer. The surviving
+// mucosa follows the surface and the glands open along it.
+function crcLip(t){return (t>36.7&&t<42.55)||(t>50.28&&t<54.68)}
+function crcArc(x,y,d,o){return o.primary&&x< -56800&&d> -0.9?sarc(o.sh,x/1000,y/1000):0}
+function crcEdge(x,y,d,o,t){
+  let rough=o.rough;
+  if(t){
+    const lip=mx(sstep(36,36.7,t)*sstep(43,42.55,t),sstep(49.8,50.28,t)*sstep(55.25,54.68,t));
+    rough-=385*lip
+  }
+  return -d*1000+rough*(vnoise(x/550,y/550,2001)+0.46*vnoise(x/165,y/165,2002)-0.73)
 }
 function crcMass(x,y,px,d,o){
-  const depth=d< -0.8?800:crcEdge(x,y,d,o);
+  const t=crcArc(x,y,d,o),depth=d< -0.8?800:crcEdge(x,y,d,o,t);
   if(depth<0)return false;
+  if(depth<440&&crcLip(t)){
+    adenomaGlands(x,y,px,depth,1000*t,440);
+    gLab='Adenocarcinoma · residual adenoma';return}
   if(o.primary&&depth<235&&x< -57800&&y>673050&&y<676350&&
      depth<155+143*(vnoise(x/113,y/113,2003)-0.5)){
     crcDebris(x,y,px);
@@ -48,8 +61,11 @@ function crcMass(x,y,px,d,o){
   }
   if(!detail)gLab=label;
   // Far stain fitted to the mean transmitted light of the glands and stroma.
-  oH=mix(0.259+0.13*(crowd-0.5),oH,detail)-0.05*detail*(1-detail);
-  oE=mix(0.349-0.11*(crowd-0.5),oE,detail);
+  const early=o.primary?crcEarly(x):0,central=o.primary?crcCentral(x,y):0,deep=o.primary?crcDeep(x):0;
+  const H=0.259+0.13*(crowd-0.5)-0.062*early+0.185*central-0.088*deep,
+    E=0.349-0.11*(crowd-0.5)-0.01*early-0.047*central+0.071*deep;
+  oH=mix(H,oH,detail)-0.05*detail*(1-detail);
+  oE=mix(E,oE,detail);
   oY=mix(0.022,oY,detail)
 }
 // Dirty necrosis in dilated lumina. Fibrinous pink debris, clumps of
@@ -83,51 +99,75 @@ function crcField(x,y,crowd){
   const gap=mx(0.5,3.2+14*h2(vI,vJ,2020)-36*(crowd-0.5));
   return mn(vBS,0.64*vBS+0.36*(68-vF))-gap
 }
+// Three overlapping zones. Their probabilities vary in the tissue, but
+// each gland's centre decides its pattern for the entire profile.
+function crcEarly(x){return sstep(-57900,-60600,x)}
+function crcCentral(x,y){
+  return sstep(-59700,-57000,x)*sstep(-52500,-55000,x)*
+    (1-sstep(750,2800,abs(y-675500)))}
+function crcDeep(x){return sstep(-55200,-51600,x)}
+function crcStroma(x,y,px,crowd,label){
+  const z=1-det(px,0.7,3.8);
+  fibro(x,y,px,(0.41+0.17*(1-crowd))*(1-0.038*z),2021);
+  cellsN(x,y,px,10.5,0.33,2.8,2.08,0.23,2022);
+  oH*=1-0.23*z;oY+=0.008*z;
+  gLab=label+' · desmoplasia'
+}
 function crcGland(x,y,px,o,depth,label,crowd){
-  let basal=crcField(x,y,crowd);
-  if(basal>0&&depth<410){
+  const basal=crcField(x,y,crowd);
+  let early=false;
+  if(o.primary||basal>0&&depth<410){
     const k=(2019&15)*80,a=sides[k+78],b=sides[k+79]-crcShear(a,2018),c=a-crcShear(b,2017);
-    if(crcEdge(c,b,sdf(o.sh,c/1000,b/1000),o)<125)basal=-1}
-  if(basal<=0){
-    const z=1-det(px,0.7,3.8);
-    fibro(x,y,px,(0.41+0.17*(1-crowd))*(1-0.038*z),2021);
-    cellsN(x,y,px,10.5,0.33,2.8,2.08,0.23,2022);
-    oH*=1-0.23*z;oY+=0.008*z;
-    gLab=label+' · desmoplasia';return}
-  const thickness=crcLining(x,y);
+    if(depth<410||o.primary&&c< -56800&&depth<740){
+      const d=sdf(o.sh,c/1000,b/1000),t=crcArc(c,b,d,o),e=crcEdge(c,b,d,o,t);
+      if(e<125||crcLip(t)&&e<535)
+        return crcStroma(x,y,px,crowd,label)
+    }
+    if(o.primary){
+      const q=h2(vI,vJ,2100);
+      if(q<crcDeep(c))return crcFront(x,y,px,crowd,label,basal,c,b);
+      if(q<crcCentral(c,b))return crcCribriform(x,y,px,crowd,label);
+      early=q<crcEarly(c)
+    }
+  }
+  if(basal<=0)return crcStroma(x,y,px,crowd,label);
+  const thickness=crcLining(x,y,early);
   if(basal>thickness){
-    if(h2(vI,vJ,2025)<0.54){
+    if(h2(vI,vJ,2025)<(early?0.11:0.54)){
       gLab=label+' · dirty necrosis';crcDebris(x,y,px)
     }else{
       gLab=label+' · gland lumen';oE+=0.041;oH+=0.025}
     return}
-  gLab=label+' · malignant glands';
+  gLab=early?'Adenocarcinoma · well-formed glands':label+' · malignant glands';
   let H=0.596,E=0.288;
   if(px<4){
-    const t=det(px,1.1,4),h=crcCells(x,y,px);
+    const t=det(px,1.1,4),h=crcCells(x,y,px,early);
     H=H*(1-t)*(1-0.35*t)+(0.087+h*(1-0.11*sstep(0.5,1.5,px)))*t;
     E=mix(E,0.38+0.11*(vnoise(x/6,y/6,2027)-0.5)-0.12*mn(1,h),t)
   }
   oY+=0.034*(1-det(px,1,4));oH+=H;oE+=E
 }
 
-function crcLining(x,y){return 19+13*h2(vI,vJ,2023)+7*(vnoise(x/32,y/32,2024)-0.5)}
+function crcLining(x,y,early){
+  if(early)return 18+4*h2(vI,vJ,2023);
+  return 19+13*h2(vI,vJ,2023)+7*(vnoise(x/32,y/32,2024)-0.5)
+}
 // Disordered pseudostratification. Keep a nucleus centred within the
 // lining and aim its long axis approximately perpendicular to the basal
 // surface. Cache the fit at the cell's own centre (independent of zoom).
 let crcFits=null;
-function crcNucleus(px,i,j,dx,dy){
+function crcNucleus(px,i,j,dx,dy,early){
   const F=crcFits;
-  const k=((i+j*29)&255)*8;
+  const k=(((i+j*29)&255)+(early?256:0))*8;
   if(F[k]!==i||F[k+1]!==j){
     F[k]=i;F[k+1]=j;F[k+2]=0;
     const h=hi(i,j,2026),a=8.1*(i+0.5+0.79*((h&65535)/65536-0.5)),
       b=8.1*(j+0.5+0.79*((h>>>16)/65536-0.5)),c=crcCrowd(a,b),d=crcField(a,b,c);
     if(d<3.6)return 0;
-    const l=crcLining(a,b);
+    const l=crcLining(a,b,early);
     if(d>l-4)return 0;
     const gx=crcField(a+1,b,c)-d,gy=crcField(a,b+1,c)-d,
-      angle=atan2(gy,gx)+0.82*(h2(i,j,2030)-0.5),
+      angle=atan2(gy,gx)+(early?0.38:0.82)*(h2(i,j,2030)-0.5),
       length=mn(4.8+1.8*h2(i,j,2031),mn(d,l-d)/(hyp(gx,gy)+0.03));
     F[k+2]=mx(2.6,length);F[k+3]=2.5+0.96*h2(i,j,2032);
     F[k+4]=cos(angle);F[k+5]=sin(angle);
@@ -135,9 +175,101 @@ function crcNucleus(px,i,j,dx,dy){
   }
   return F[k+2]?nucl(dx,dy,F[k+2],F[k+3],F[k+4],F[k+5],px,F[k+6],F[k+7]):0
 }
-function crcCells(x,y,px){
-  if(!crcFits)crcFits=new Float64Array(256*8).fill(NaN);
+function crcCells(x,y,px,early){
+  if(!crcFits)crcFits=new Float64Array(512*8).fill(NaN);
   voro2(x,y,8.1,0.79,2026);
-  const h=crcNucleus(px,vI,vJ,vDx,vDy);
-  return vF2<6.8+px?mx(h,crcNucleus(px,wI,wJ,wDx,wDy)):h
+  const h=crcNucleus(px,vI,vJ,vDx,vDy,early);
+  return vF2<6.8+px?mx(h,crcNucleus(px,wI,wJ,wDx,wDy,early)):h
+}
+
+// Loss of polarity. The deep solid nests and central epithelial bridges
+// have rounded pleomorphic nuclei, some vesicular with a nucleolus.
+// Fit at the centre of each candidate cell. Leave a rim of cytoplasm
+// against the stroma and especially around punched-out gland lumina.
+let crcSolidFits=null;
+function crcSolidNucleus(i,j,dx,dy,px,sieve){
+  const F=crcSolidFits,k=((i+29*j)&255)*4;
+  if(F[k]!==i||F[k+1]!==j||F[k+2]!==sieve){
+    const h=hi(i,j,2101),x=9.35*(i+0.5+0.84*((h&65535)/65536-0.5)),
+      y=9.35*(j+0.5+0.84*((h>>>16)/65536-0.5)),b=crcField(x,y,crcCrowd(x,y));
+    F[k]=i;F[k+1]=j;F[k+2]=sieve;
+    if(sieve){
+      const e=crcBridge(x,y);
+      F[k+3]=e>5.2&&crcLumen(x,y,e)< -7.8
+    }else F[k+3]=crcNest(x,y,b)>5.3
+  }
+  return F[k+3]?crcAtypia(i,j,dx,dy,px):0
+}
+function crcAnaplasia(x,y,px,sieve){
+  let H=0.565,E=0.304;
+  const w=det(px,1.1,4);
+  if(w){
+    if(!crcSolidFits)crcSolidFits=new Float64Array(256*4).fill(NaN);
+    voro2(x,y,9.35,0.84,2101);
+    const second=vF2<6+px,n=crcSolidNucleus(vI,vJ,vDx,vDy,px,sieve),
+      h=second?mx(n,crcSolidNucleus(wI,wJ,wDx,wDy,px,sieve)):n;
+    H=mix(H,0.102+h*(1-0.11*sstep(0.5,1.5,px)),w)-0.15*w*(1-w);
+    E=mix(E,0.377+0.18*(vnoise(x/5,y/5,2102)-0.5)-0.082*mn(1,h),w)
+  }
+  oH+=H;oE+=E;oY+=0.03*(1-w)
+}
+function crcAtypia(i,j,dx,dy,px){
+  const a=h2(i,j,2103)*PI,z=h2(i,j,2104);
+  return nucl(dx,dy,4.5+1.52*z,3.25+0.98*z,cos(a),sin(a),px,1.9+0.68*h2(i,j,2105),0.32+0.62*z)
+}
+// Confluent glands. Where the intervening stroma disappears, epithelial
+// bridges separate several punched-out lumina within a single contour.
+function crcBridge(x,y){
+  return vBS-6+24*sstep(0.54,0.95,crcCentral(x,y))*sstep(0.3,0.75,vnoise(x/160,y/160,2106))
+}
+function crcLumen(x,y,edge){
+  voro(x+11*sin(y/21)+19*sin(x/58),y+11*sin(x/27)+20*sin(y/77),61,0.92,2107);
+  const r=mn(cellInr(vI,vJ,61,0.92,2107)-3,
+    6+17*h2(vI,vJ,2108)+10*(vnoise(x/16,y/16,2115)-0.5));
+  return sMin(r-vF,edge-18,10)
+}
+function crcCribriform(x,y,px,crowd,label){
+  const edge=crcBridge(x,y);
+  if(edge<=0)return crcStroma(x,y,px,crowd,label);
+  const lumen=crcLumen(x,y,edge);
+  if(lumen>0){
+    const t=h2(vI,vJ,2109);
+    if(t<0.31){crcDebris(x,y,px);gLab=label+' · dirty necrosis'}
+    else{
+      oH+=0.026;
+      oE+=t<0.75?0.146+0.179*vnoise(x/11,y/11,2116):0.039;
+      gLab=label+' · cribriform lumen'
+    }
+    return
+  }
+  gLab=label+' · cribriform growth';
+  crcAnaplasia(x,y,px,1)
+}
+// A bud is one cell or a cluster of up to four, separate from formed
+// glands. Count individual cells, so even the smallest have cytoplasm.
+function crcBud(x,y,px,cx,cy,id){
+  const count=1+floor(4*h2(id,0,2110)),angle=TAU*h2(id,0,2111),
+    r=count===1?0:count===2?5.3:count===3?6:7;
+  let best=1e3,dx=0,dy=0,idx=0;
+  for(let i=0;i<count;i++){
+    const a=angle+TAU*i/count,
+      u=x-cx-r*cos(a),v=y-cy-r*sin(a),d=u*u+v*v;
+    if(d<best){dx=u;dy=v;idx=i;best=d}
+  }
+  if(best>54)return false;
+  gLab='Invasive adenocarcinoma · tumour bud';
+  const w=det(px,1,4);
+  oH+=mix(0.442,w?0.084+crcAtypia(id,idx,dx,dy,px):0,w);
+  oE+=0.34;
+  return true
+}
+function crcNest(x,y,basal){return mn(vBS-8,basal-10+37*(vnoise(x/40,y/40,2114)-0.5))}
+function crcFront(x,y,px,crowd,label,basal,cx,cy){
+  if(h2(vI,vJ,2112)<0.42){
+    if(crcBud(x,y,px,cx,cy,hi(vI,vJ,2113)))return
+  }else if(crcNest(x,y,basal)>0){
+    gLab=label+' · poorly differentiated nest';
+    crcAnaplasia(x,y,px,0);return
+  }
+  crcStroma(x,y,px,crowd,label)
 }

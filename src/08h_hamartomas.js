@@ -109,88 +109,312 @@ function dysplasticCortex(x,y,px,um,o){
   oE=E;oH=H
 }
 
-// Lobules of clear outer-root-sheath cells descend from the epidermis.
-// These replace three neighbouring sebaceous units on the bridge of
-// the nose. One smaller papule lies farther down the same surface.
-const trichNests=[[-472,410,281],[-242,726,192],[42,645,293],[362,423,241],
-                  [526,704,161],[151,962,151],[-590,574,143]];
+// Two different lobular profiles on the nasal slope. Coordinates in µm
+// along the epidermis and inwards, following the lean of the follicles.
+// Construct each local distance and arc-length grid only when visited.
+const trichOutlines=[
+  [[-920,-125],[-937,42],[-853,90],[-795,223],[-862,357],[-816,505],
+   [-687,579],[-718,684],[-667,751],[-572,729],[-551,648],[-602,568],
+   [-538,503],[-538,386],[-458,301],[-395,359],[-422,516],[-381,633],
+   [-461,767],[-411,905],[-276,968],[-143,858],[-159,708],[-217,587],
+   [-172,468],[-96,503],[-114,689],[-12,811],[-80,970],[18,1107],
+   [163,1103],[257,990],[222,875],[139,785],[230,678],[192,526],
+   [254,393],[342,449],[288,641],[375,738],[380,805],[295,876],[325,969],
+   [418,961],[493,837],[573,779],[551,677],[582,576],[493,382],[562,277],
+   [636,347],[588,505],[647,632],[798,601],[843,459],[767,253],
+   [819,128],[914,55],[916,-125],[42,-193]],
+  [[-506,-97],[-518,54],[-431,115],[-457,292],[-353,371],[-308,496],
+   [-223,537],[-117,499],[-82,592],[39,685],[158,619],[165,484],
+   [301,422],[273,257],[338,213],[340,136],[405,47],[394,-97],[-70,-147]]
+];
+const trichShapes=[];
+function trichTop(u,d,i,inside){
+  const flank=sstep(39,162,inside);
+  const q=i?u+148+0.27*d:u+81-0.14*d+24*sin(d/69);
+  const k=11+flank*(24+44*vnoise(u/124,d/130,1677)+10*sin(u/23));
+  const funnel=ucap(q,d,i?75:121,i?36:75,i?130:252);
+  return sMax(k-d,funnel,55)
+}
+function trichStroma(a,b,gap,top){
+  const pocket=mn(mn(229-hyp(a+51,1.08*(b-344)),gap-30),-top-28);
+  if(pocket<0)return pocket;
+  // A meandering network of thin cords with a few thicker junctions.
+  const n=vnoise((a+26*sin(b/36))/75,(b+12*sin(a/43))/94,1678);
+  return sMin(pocket,111*abs(n-0.51)-10.1,13)
+}
+function trichWhorl(a,b,r){
+  const t=atan2(b*1.085,a);
+  return hyp(a,b*1.085)-r-4*sin(3*t)-1.9*cos(5*t)
+}
+function trichRim(a,b){return 4.3+8.3*vnoise(a/92,b/75,1672)}
 function trichilemmoma(x,y,px,s,d){
-  const small=s>201600,scale=small?0.46:1,u=(s-(small?202750:199825)-0.23*d)/scale,v=d/scale;
-  if(abs(u)>(small?900:1040)||v>1200)return false;
-  // Merge the necks of the lobules, leaving rounded clefts between their bases.
-  let b=ucap(u,v-15,785,617,258),best=b,arc=u;
-  for(const q of trichNests){
-    const a=u-q[0],c=v-q[1],r=q[2],gap=r-hyp(a,c);
-    b=sMax(b,gap,87);
-    if(gap>best){best=gap;arc=atan2(a,c)*r}
+  const i=s>201600?1:0,u=s-(i?202750:199825)-0.23*d;
+  if(u<(i?-556:-989)||u>(i?429:982)||d>(i?809:1190))return false;
+  const sh=trichShapes[i]||(trichShapes[i]=mkShape(crSpline(trichOutlines[i],true,8),119,8,true));
+  const a=u+31*(vnoise(u/96,d/93,1670)-0.5),b=d+25*(vnoise(u/83,d/79,1671)-0.5);
+  const inside=-sdf(sh,a,b);
+  if(inside<0){
+    // Remove the entire old pilosebaceous units, including their bulbs.
+    if(d<133||d>790&&inside< -72)return false;
+    gLab='Reticular dermis';
+    if(d>193&&inside> -104){
+      voro(u,d,77,0.87,1679);
+      if(vF<9&&h2(vI,vJ,1673)<0.45&&sdf(sh,a-vDx,b-vDy)>14){
+        gLab='Capillary';
+        if(vF>5.7){oE+=0.43;oH+=0.089+nucl(vDx-7.1,vDy,1.28,4,1,0,px,1.76,0.23)}
+        else{oE+=0.075;oR+=1.28*rbcM(x,y,px,1672,0.58)}
+        return true
+      }
+    }
+    fibro(x,y,px,mix(0.72,0.49,sstep(-99,-23,inside)),1671);
+    return true
   }
-  b=b*scale+9*(vnoise(x/79,y/79,1670)-0.5);
-  if(b<0){
-    if(d<165||v>900)return false;
-    gLab='Reticular dermis';fibro(x,y,px,0.72,1671);return true}
-  const k=21+(55+17*sin(u/43))*sstep(756,384,abs(u))+143*sstep(159,31,abs(u+78));
-  if(d<k*scale){
-    gLab='Trichilemmoma · surface keratin';
-    oE+=0.66+det(px,0.6,3)*0.17*sin((d-k*scale)*1.7);oH+=0.032;return true}
-  const gap=b-(6+6*vnoise(x/95,y/95,1672));
-  if(gap<0){gLab='Trichilemmoma · thick basement membrane';oE+=1.13;oH+=0.08;return true}
-  if(gap<11){
+
+  // A keratin plug extends down a funnel in the dominant lesion.
+  // The smaller one has a shallower, eccentric infolding.
+  const top=trichTop(a,b,i,inside);
+  if(top>0){
+    gLab=d>83?'Trichilemmoma · keratin plug':'Trichilemmoma · surface keratin';
+    const w=det(px,0.8,5);
+    const layer=top+3*vnoise(u/12,d/15,1680)+4*sin(u/27+d/24);
+    oE+=0.59+w*(0.06+0.12*sin(layer*1.5)+0.11*sin(layer*0.64)-0.31*line(abs(sin(layer*0.29)),0.12,px*0.16));
+    oH+=0.027;return true
+  }
+
+  // The pink basement membrane varies in thickness. The long axes
+  // of the basal nuclei follow its normal around the lobule tips.
+  const gap=inside-trichRim(a,b);
+  if(gap<0){
+    gLab='Trichilemmoma · thick basement membrane';
+    oE+=1.023+det(px,0.7,4)*(0.067+0.14*sin(1.55*inside));oH+=0.052;return true
+  }
+  if(gap<12){
     gLab='Trichilemmoma · peripheral palisade';
-    const t=arc*scale/6.44,k=floor(t);
-    oH+=0.19+mix(0.63,nucl(gap-4.82-1.1*h2(k,9,1673),(t-k-0.5)*6.44,3.71,2.32,1,0,px,2.02,0.32),det(px,1,5));
-    oE+=0.47;return true}
-  const clear=sstep(12,75,gap)*sstep(0,141,v-k),w=det(px,1.3,6);
-  gLab=clear>0.5?'Trichilemmoma · clear cells':'Trichilemmoma · squamoid cells';
-  let H=mix(0.32,0.185,clear),E=mix(0.432,0.115,clear);
-  if(w>0){
-    unitBorder(x,y,14.1,0.75,1674);
-    const n=mn(3.24+0.73*h2(vI,vJ,1675),cellInr(vI,vJ,14.1,0.75,1674)-0.39);
-    H=mix(H,mix(0.17,0.047,clear)+nucl(vDx,vDy,n,n*0.9,1,0,px,1.89,0.46),w);
-    E+=w*(mix(0.098,0.035,clear)+0.07*(h2(vI,vJ,1676)-0.5)-0.042+line(vB,0.58,px)*mix(-0.05,0.26,clear))
+    const t=sarc(sh,a,b)/6.84,j=floor(t),z=h2(j,i,1673);
+    const h=nucl(gap-5.9+1.1*(z-0.5),(t-j-0.5)*6.84,3.7+0.59*z,2.32,1,0,px,2.06,0.32);
+    const w=det(px,1,5);
+    oH+=0.166+mix(0.401,h,w)-0.14*w*(1-w);
+    oE+=mix(0.38,0.446,w);oY+=0.037*(1-w);return true
   }
-  oH+=H;oE+=E;return true
+
+  // Desmoplastic variant in the smaller papule only. Short strands and
+  // islands of bland epithelial cells remain in a hyalinised centre.
+  let strand=1;
+  if(i){
+    const stroma=trichStroma(a,b,gap,top);
+    if(stroma>0){
+      gLab='Trichilemmoma · desmoplastic stroma';
+      fibro(x,y,px,0.81,1674);
+      oE+=0.21*sstep(8,1,stroma);
+      oE=mix(0.91,oE,0.6);return true
+    }
+    strand=sstep(161,237,hyp(a+51,b-344));
+  }else{
+    // Small round foci of abrupt keratinisation within the larger lobules.
+    if(trichKeratin(a+672,b-383,56,px)||trichKeratin(a-63,b-952,45,px))return true
+  }
+  const z=vnoise(u/126,d/115,1677);
+  const clear=sstep(14,69,gap)*sstep(9,139,-top)*sstep(0.06,0.49,z)*mix(0.18,1,strand);
+  gLab=strand<0.7?'Trichilemmoma · epithelial strands':clear>0.5?'Trichilemmoma · clear cells':'Trichilemmoma · squamoid cells';
+  trichCells(a,b,px,clear,strand,sh,i);
+  return true
+}
+function trichCells(x,y,px,clear,strand,sh,i){
+  const w=det(px,1.15,6),e=mix(0.423,0.105,clear),h=mix(0.312,0.158,clear);
+  oY+=0.014*(1-w);
+  if(!w){oE+=e;oH+=h;return}
+  // Clear cells retain a thin pink rim and a little granular cytoplasm
+  // near the nucleus. Irregular cell borders surround small bland nuclei.
+  const size=i?11.3:14.75;
+  unitBorder(x,y,size,0.74,1674,2.4,1);
+  const z=h2(vI,vJ,1675),angle=PI*h2(vI,vJ,1676),grain=speck(x*0.88,y*0.88);
+  const r=mn((i?2.83:3.05)+0.84*z,cellInr(vI,vJ,size,0.74,1674)-0.43);
+  const pale=c01(clear+0.29*(z-0.5)),rim=line(vBS,0.59,px);
+  // Fit a whole nucleus between the basal row and the nearest
+  // focus of sclerosis or keratin, even where a lobule bends sharply.
+  let nucleus=0;
+  if(r>1.38&&vF<r+px){
+    const a=x-vDx,b=y-vDy,inside=-sdf(sh,a,b),gap=inside-trichRim(a,b);
+    const top=trichTop(a,b,i,inside);
+    if(gap>16.5&&top< -7&&(i?trichStroma(a,b,gap,top)< -3.9:
+        trichWhorl(a+672,b-383,56)>37&&trichWhorl(a-63,b-952,45)>37))
+      nucleus=nucl(vDx,vDy,r,r*0.85,cos(angle),sin(angle),px,1.91,0.43)
+  }
+  const ring=sstep(r+2.7,r,vF)*(1-sstep(0.2,0.75,nucleus));
+  const E=mix(0.46,0.058,pale)+mix(-0.11,0.29,pale)*rim+0.048*grain+0.09*ring;
+  const H=mix(0.185,0.034,pale)+(0.13+0.13*(1-strand))*line(vBS,0.24,px)+nucleus;
+  oH+=mix(h+(i?0.023:0.011),H,w)-0.07*w*(1-w);oE+=mix(e,E,w)
+}
+function trichKeratin(u,d,r,px){
+  if(abs(u)>r+41||abs(d)>r+41)return false;
+  const rad=hyp(u,d*1.085),t=atan2(d*1.085,u),depth=trichWhorl(u,d,r);
+  if(depth>32)return false;
+  if(depth<0){
+    gLab='Trichilemmoma · compact keratin';
+    oE+=0.89+det(px,0.8,4)*(0.06+0.16*cos(depth*1.4)*sstep(8,20,rad));oH+=0.03;return true
+  }
+  // Progressively flattened squamous cells wind around compact keratin.
+  gLab='Trichilemmoma · squamous whorl';
+  const row=floor(depth/8),arc=mx(8,Math.round(TAU*(r+8*row+4)/12));
+  const w=det(px,1,5),n=ringN(t+0.12*row,rad,depth,4+8*row,arc,1.54+row*0.39,3.72,px,1.84,0.44,row);
+  oH+=0.106+mix(0.218,n,w);oE+=0.60-0.072*row+0.044*w;return true
 }
 
-// Confluent broad-based papules amid the filiform papillae. The tangent
-// coordinate follows the dorsal tongue. The epithelial covering turns
-// over lobulated stromal cores, with vessels in their papillary tips.
-const oralPapules=[[-1410,357,305,658],[-840,433,423,791],[-113,528,457,895],
-                   [526,364,302,699],[1134,395,358,842],[1752,350,259,602]];
-function oralPapillomas(x,y,px,t,g){
-  const u=t-tgCV-22280,h=-g;
-  // Carry each end through the gap between two leaning papillae
-  // (slots 46 through 56 in tgField) to avoid cutting either one.
-  const a=mx(h,0),edge=u+0.25*a+0.0003*a*a;
-  if(edge< -2040||edge>2800||h>1470||g>500)return false;
-  let outer=g,core=g-0.55*(330+60*sin(TAU*t/260+3*vnoise(t/700,1,391)));
-  for(const p of oralPapules){
-    const a=u-p[0],b=p[3],r=p[2];
-    outer=sMax(outer,ucap(a,h+128,p[1],r,b+128),103);
-    for(let i=-1;i<=1;i++){
-      const v=a-i*r*0.51,w=b-(i?95:0)+19*sin(p[0]+i);
-      core=sMax(core,ucap(v,h+123,r*0.267,r*0.19,w+123),116)
+// Two patterns of oral papillomatosis, both measured along the host
+// mucosa. Locations in these local grids are micrometres along the
+// surface and height above it. Make a site's grids only on visiting it.
+// Use the arc length of the epithelial junction for the basal row.
+let dorsalPapules=null,palatalPapule=null;
+function papuleContour(P,core){
+  const q=crSpline(P,false,core?10:16);
+  q.push(P[P.length-1][0],-780,P[0][0],-780);
+  return mkShape(q,core?84:140,core?11:17,core)
+}
+function dorsalPapuleShape(){
+  // Confluent lobules on broad bases, one bifid and one with a deep
+  // cleft at its side. The papillae under a common cap branch at
+  // different heights. A few lie nearly parallel to the surface.
+  const surface=papuleContour([[-2320,0],[-1960,0],[-1860,34],[-1800,155],[-1740,358],[-1640,432],
+    [-1485,471],[-1320,394],[-1260,346],[-1215,420],[-1240,580],[-1298,827],[-1221,1021],
+    [-1050,1148],[-868,1163],[-752,1126],[-674,1165],[-553,1282],[-366,1319],[-206,1245],
+    [-119,1107],[-110,912],[-150,725],[-153,551],[-101,494],[-60,577],[43,710],
+    [204,762],[398,714],[530,592],[561,401],[563,212],[624,130],[698,184],[749,418],
+    [742,692],[659,963],[719,1202],[843,1287],[978,1261],[1075,1331],[1181,1492],
+    [1373,1515],[1595,1431],[1687,1269],[1680,1134],[1775,996],[1770,837],
+    [1685,668],[1738,588],[1844,613],[1977,718],[2140,691],[2267,567],[2300,366],
+    [2400,151],[2524,38],[2660,0],[2970,0]],false);
+  const core=papuleContour([[-2310,-189],[-2070,-168],[-1927,-201],[-1774,-154],[-1639,182],
+    [-1554,246],[-1519,148],[-1490,72],[-1442,86],[-1375,155],[-1334,98],[-1314,-21],
+    [-1190,-133],[-1106,-77],[-1113,159],[-1024,444],[-1054,737],[-994,922],[-915,968],
+    [-882,849],[-907,625],[-826,571],[-790,681],[-719,761],[-696,939],[-628,950],
+    [-558,735],[-489,726],[-509,962],[-462,1085],[-397,1114],[-372,977],[-299,916],
+    [-303,809],[-415,552],[-453,346],[-368,173],[-391,-66],[-282,-130],[-182,-87],
+    [-75,153],[36,209],[80,451],[196,558],[254,510],[223,353],[292,268],[409,174],
+    [380,-17],[395,-170],[514,-247],[742,-204],[884,-126],[962,97],[941,381],
+    [966,646],[896,966],[929,1066],[1015,1063],[1082,946],[1174,1039],[1210,1204],
+    [1277,1275],[1360,1258],[1381,1167],[1299,944],[1325,876],[1453,936],[1505,873],
+    [1391,681],[1312,564],[1304,342],[1384,107],[1452,-53],[1556,-137],[1680,-112],
+    [1777,75],[1981,231],[2011,380],[2072,475],[2130,449],[2100,237],[2141,126],
+    [2255,57],[2417,-218],[2598,-184],[2920,-159]],true);
+  return {surface,core,loops:[[-921,945],[-424,1072],[170,500],[937,1015],[1300,1238],[2065,430]]}
+}
+function palatalPapuleShape(){
+  // The palatal focus is low and sessile, with a dense central stalk
+  // and long, uneven rete ridges beneath a thicker keratin layer.
+  const surface=papuleContour([[-2530,0],[-2050,0],[-1720,93],[-1454,341],[-1320,422],
+    [-1202,435],[-1102,569],[-863,787],[-610,885],[-360,851],[-189,893],
+    [133,888],[426,727],[627,732],[790,604],[1017,557],[1199,491],
+    [1451,264],[1700,145],[1958,5],[2510,0]],false);
+  const core=papuleContour([[-2510,-305],[-1950,-257],[-1814,-282],[-1711,-195],[-1609,-237],
+    [-1485,-97],[-1375,2],[-1296,-113],[-1186,-91],[-1147,82],[-984,294],[-848,434],
+    [-828,216],[-782,113],[-710,127],[-681,393],[-558,578],[-498,496],[-530,322],
+    [-462,254],[-405,308],[-329,525],[-234,567],[-203,447],[-121,347],[-32,511],
+    [92,533],[147,431],[109,201],[175,92],[256,167],[316,447],[404,438],
+    [505,257],[556,44],[620,18],[742,255],[859,232],[848,79],[943,63],
+    [1140,185],[1230,117],[1219,-104],[1290,-154],[1402,-54],[1577,-128],
+    [1710,-299],[1844,-236],[1990,-329],[2110,-265],[2361,-306]],true);
+  return {surface,core,loops:[[-903,377],[-566,524],[-251,508],[350,385]]}
+}
+// Same epithelial maturation at both sites. On the palate more cells
+// retain small dark nuclei in the thickened surface keratin.
+function oralPapuleEpithelium(x,y,px,t,h,shape,d,b,ker,palate){
+  const w=det(px,1.4,6),z=d-ker;
+  if(z<0){
+    gLab='Oral papilloma · keratin';
+    const lam=det(px,0.65,3),q=z+1.3*sin(t/19)+0.94*sin(h/14);
+    oE+=mix(0.748,0.805,w)+lam*(0.112*sin(q*1.37)+0.062*speck(x/2,y/2));
+    oH+=mix(palate?0.089:0.066,0.051,w);
+    if(w&&d>2&&z< -2){
+      voro(t,h,12,0.84,1681);
+      if(h2(vI,vJ,1682)<(palate?0.58:0.19)){
+        const dx=sdf(shape.surface,t+5,h)-sdf(shape.surface,t-5,h),
+          dy=sdf(shape.surface,t,h+5)-sdf(shape.surface,t,h-5),r=hyp(dx,dy)||1;
+        const n=nucl(vDx,vDy,3.91,0.94,dy/r,-dx/r,px,1.67,0.2);
+        oH+=w*n;if(n*w>0.56)gLab='Oral papilloma · parakeratosis'
+      }
+    }
+    return}
+  if(b<9.6){
+    gLab='Oral papilloma · basal layer';
+    const q=sarc(shape.core,t,h)/6.48,k=floor(q),a=h2(k,9,1683),
+      v=b-4.44-0.85*a,u=(q-k-0.5)*6.48+1.1*(h2(k,8,1684)-0.5);
+    oE+=mix(0.448,0.512,w);oH+=0.153+mix(0.435,nucl(u,v,2.21+0.22*a,3.24+0.37*a,1,0,px,1.96,0.33),w);
+    return}
+  gLab='Oral papilloma · squamous epithelium';
+  const sup=sstep(72,0,z),deep=sstep(71,12,b),gran=sstep(16,4,z)*(palate?0.7:0.43);
+  oH+=0.068+0.08*deep+0.174*gran;
+  oE+=(palate?0.57:0.51)-0.104*sup+0.082*gran;
+  if(!w){oH+=0.132+0.05*deep;return}
+  voro3(x,y,12.7,0.77,1685);
+  const gap=(vF2-vF)*0.5,a=h2(vI,vJ,1686);
+  oE+=w*(0.107+0.052*(a-0.5)-0.236*line(gap,0.43,px));
+  let n=0;
+  if(vF<4.1+px/2){
+    // Test the centre at the basal and surface boundaries.
+    const tx=t+(palate?-1:1)*vDx,hy=h+(palate?-1:1)*vDy;
+    if((b>20||sdf(shape.core,tx,hy)>13.2)&&(z>11||-sdf(shape.surface,tx,hy)>ker+3.6)){
+      const r=mn(3.21+0.44*a,cellInr(vI,vJ,12.7,0.77,1685)-0.23);
+      let ca=1,sa=0;
+      if(sup>0){
+        const dx=sdf(shape.surface,t+5,h)-sdf(shape.surface,t-5,h),
+          dy=sdf(shape.surface,t,h+5)-sdf(shape.surface,t,h-5),m=hyp(dx,dy)||1;
+        ca=dy/m;sa=-dx/m}
+      n=nucl(vDx,vDy,r,(0.88-0.57*sup)*r,ca,sa,px,1.78+sup*0.37,0.5-0.27*sup)
     }
   }
-  if(outer<0){gOrg='Oral cavity';gLab='Lumen';return true}
-  const j=12+4*sin(t/24);
-  if(outer<j){gLab='Oral papilloma · keratin';oE+=0.76;oH+=0.037;return true}
-  if(core<0){
-    tgV=outer-j;tgC=core;
-    tgEpi(x,y,px,0.27);
-    const w=det(px,1.5,7);
-    oH=mix(core> -9?0.581:0.218,oH,w);oE=mix(core> -9?0.445:0.422,oE,w);
-    gLab=core> -9?'Oral papilloma · basal layer':'Oral papilloma · squamous epithelium';
-    return true}
-  if(core>16&&px<9&&g<125){
-    voro(x,y,63,0.9,1681);
-    if(vF<7.4&&h2(vI,vJ,1682)<0.55){
-      gLab='Oral papilloma · capillary';
-      if(vF>5.8){oE+=0.45;oH+=0.56}else{oE+=0.09;oR+=1.39*rbcM(x,y,px,1683,0.67)}
-      return true}}
-  gLab='Oral papilloma · fibrovascular core';
-  const wd=sstep(157,430,g);
-  fibro(x,y,px,mix(0.43,0.66,wd),1684);
-  cellsN(x,y,px,13,0.5*(1-wd),2.34,1.9,0.2,1685);
+  if(gran>0&&px<2.1)oH+=gran*det(px,0.4,2.1)*(1.17*sstep(0.27,0.7,speck(x*1.4,y*1.37))-0.104);
+  oH+=mix(0.132+0.05*deep,n,w)
+}
+function oralPapuleCore(x,y,px,t,h,shape,b,palate){
+  // A few capillary loops are cut in their long axis. Whole transverse
+  // profiles, including their endothelium, fit within the papillae.
+  if(px<9&&h>0){
+    for(const tip of shape.loops){
+      if(abs(t-tip[0])<28&&abs(h-tip[1])<162&&papillaryLoop(t-tip[0],tip[1]-h,px,tip[0])){
+        gLab='Oral papilloma · capillary loop';return}}
+    voro(t,h,77,0.82,1687);
+    const R=5.7+8.7*h2(vI,vJ,1688);
+    if(vF<R&&h-vDy>R&&h2(vI,vJ,1689)<0.51&&-sdf(shape.core,t-vDx,h-vDy)>R+3&&
+        !shape.loops.some(p=>abs(t-vDx-p[0])<R+21&&abs(h-vDy-p[1]+88)<R+78)){
+      const sd=hi(vI,vJ,1690);
+      vesselRing(x,y,px,vDx,vDy,vF,R,2.48,sd);
+      gLab='Oral papilloma · small vessel';return}
+  }
+  gLab=palate?'Oral papilloma · fibrous core':'Oral papilloma · fibrovascular core';
+  const loose=sstep(-420,-63,h)*(palate?0.37:1)*(0.76+0.24*sstep(70,8,b));
+  fibro(x,y,px,0.66-0.287*loose,1684);
+  oE-=0.023*(1-det(px,2,9));
+  if(loose>0&&b>3)cellsN(x,y,px,13,0.47*loose,2.38,1.93,0.23,1685)
+}
+function oralPapillomas(x,y,px,t,g,palate=false){
+  const u=palate?t-16082:t-tgCV-22280,h=-g;
+  // Carry the edges through gaps between the residual leaning
+  // papillae (slots 46 through 56 in tgField). The palate is flat.
+  const a=mx(h,0),edge=palate?u:u+0.25*a+0.0003*a*a;
+  if(g>500||h>1680||(palate?abs(edge)>2190:edge< -2040||edge>2800))return false;
+  const shape=palate?(palatalPapule||(palatalPapule=palatalPapuleShape())):
+                     (dorsalPapules||(dorsalPapules=dorsalPapuleShape()));
+  const fade=palate?sstep(2170,1590,abs(u)):sstep(-2030,-1760,u)*sstep(2780,2360,u),
+    s=u+fade*(95*(vnoise(u/430,h/380,1691)-0.5)+21*(vnoise(u/131,h/116,1692)-0.5)),
+    v=h+fade*(65*(vnoise(u/330,h/254,1693)-0.5)+16*(vnoise(u/112,h/110,1694)-0.5)),
+    d=-sdf(shape.surface,s,v);
+  if(d<0){gOrg='Oral cavity';gLab='Lumen';return true}
+  const J=(330+60*sin(TAU*t/260+3*vnoise(t/700,1,391)))*(palate?0.85:0.55)+(palate?18:0),
+    b=mix(g-J,-sdf(shape.core,s,v),fade),
+    ker=mix(palate?18:12,(palate?39:13)+(palate?25:16)*vnoise(s/181,v/126,1695),fade);
+  if(b<0)oralPapuleEpithelium(x,y,px,s,v,shape,d,-b,ker,palate);
+  else oralPapuleCore(x,y,px,s,v,shape,b,palate);
+  // Match the native mucosa where the epithelial junction rejoins
+  // it, and carry the normal collagen pattern through the deep base.
+  const w=sstep(500,325,g)*(palate?sstep(2190,1940,abs(u)):sstep(-2040,-1900,u)*sstep(2800,2630,u));
+  if(w<1&&g>=0){
+    const e=oE,l=oH,r=oR,lab=gLab;
+    oE=oH=oR=0;
+    if(palate)palateMucosa(x,y,px,t,g,x/1000);
+    else mucTongue(t,g,px,x,y,700);
+    oE=mix(oE,e,w);oH=mix(oH,l,w);oR=mix(oR,r,w);oY*=1-w;
+    if(w>=0.5)gLab=lab
+  }
   return true
 }
 

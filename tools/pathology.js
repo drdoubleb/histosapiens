@@ -15,11 +15,22 @@ for(const s of tour){
 const markers={
   ptc:/papillary (?:thyroid carcinoma|microcarcinoma)/i,
   colon:/adenocarcinoma/i,
+  adenoma:/Tubular adenoma/i,
   aml:/myeloblast|Auer rod/i,
   lupus:/lupus nephritis|Wire loop|Interface dermatitis|Apoptotic keratinocyte|Libman–Sacks vegetation/,
   trichilemmoma:/Trichilemmoma/,papilloma:/Oral papilloma/,polyp:/Hamartomatous polyp/,
   nodules:/Thyroid nodule/,lhermitte:/Dysplastic (?:folium|ganglion)/
 };
+// Check the specific architecture at the center of selected fields. An
+// undifferentiated patch labelled only by case would also pass markers.
+const findings=new Map([
+  ['Adenomatous shoulder','residual adenoma'],['Well-formed invasive glands','well-formed glands'],
+  ['Cribriform growth','cribriform growth'],['Invasive front','poorly differentiated nest'],
+  ['Tumor budding','tumour bud'],['Crowded tubules','oblique gland'],
+  ['Low-grade dysplasia','dysplastic gland'],['Desmoplastic trichilemmoma','desmoplastic stroma'],
+  ['Branching papillary cores','fibrovascular core'],['Capillary loop','capillary loop'],
+  ['Hard palate papule','fibrous core']
+]);
 const N=24;
 let fields=0,tiles=0;
 for(const c of cases){
@@ -36,6 +47,10 @@ for(const c of cases){
         E.setPathology(id);
         const q=E.identify(x,y,0.25);
         assert.equal(marker.test(q.organ+' '+q.part),!!id,tag+' '+q.organ+' / '+q.part)
+      }
+      if(findings.has(st.t)){
+        E.setPathology(c.id);
+        assert.ok(E.identify(x,y,0.25).part.endsWith(findings.get(st.t)),tag)
       }
       const render=(px,id)=>{
         E.setPathology(id);
@@ -66,6 +81,17 @@ for(const c of cases){
       }
       assert(different,tag+' has no tissue change')
     }
+  }
+}
+// The two adenomas have their own case. Neither the carcinoma nor the
+// unrelated juvenile-type polyps should activate them or vice versa.
+for(const id of ['adenoma','colon','polyp'])for(const st of cases.find(c=>c.id===id).stops){
+  E.setPlane(st.pl);
+  const point=[st.x*1000,st.y*1000,0.5];
+  E.setPathology('');const normal=E.identify(...point);
+  for(const other of id==='adenoma'?['colon','polyp','cowden']:['adenoma']){
+    E.setPathology(other);
+    assert.deepEqual(E.identify(...point),normal,other+' leaked into '+st.t)
   }
 }
 // A single PTEN component must leave all the other sites alone.

@@ -1,10 +1,10 @@
-# Five pathology cases
+# Pathology cases
 
-Choose **Pathology** in the left panel, or use **Menu** on a phone. Choose a case, then move through **Findings** with the arrows. The selected case stays active while you explore other fields. Press **0** to see where its findings lie on the current section. The rose labels mark representative sites. Nearby labels can overlap at this scale, so the viewer shows as many as will fit.
+Choose **Pathology** in the left panel, or use **Menu** on a phone. Choose a case, then move through **Findings** with the arrows. The selected case stays active while you explore other fields. Use **All cases** to return to the library and restore normal tissue. Press **0** to see where its findings lie on the current section. The rose labels mark representative sites. Nearby labels can overlap at this scale, so the viewer shows as many as will fit.
 
 ![The colon case in the coronal section with the hepatic and cerebral deposits marked](overview.jpg)
 
-Each comparison below uses the same plane, coordinates and scale in both rows. The upper row shows normal tissue unless marked *before*. Switch between **Normal** and **Pathology** to repeat the comparison anywhere on the slide. On a phone, the ⇄ button at the top does the same.
+In each two-row comparison, both rows use the same plane, coordinates and scale. The upper row shows normal tissue unless marked *before*. Switch between **Normal** and **Pathology** to repeat the comparison anywhere on the slide. On a phone, the ⇄ button at the top does the same.
 
 These are illustrative H&E sections. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
 
@@ -24,9 +24,25 @@ In the sagittal section, an ulcerated transverse colon mass extends through the 
 
 ![Transverse colon, middle colic node, hepatic and cerebral deposits in matched normal and tumor fields](colon.webp)
 
-At **Invasive glands**, look for crowded elongated nuclei, a desmoplastic response and granular debris with nuclear fragments in gland lumina. Zoom into the viable rim of the liver deposit to compare the glands. Tissue at the margin can end abruptly. The model does not displace neighboring organs or simulate cerebral edema.
+### From the ulcer edge to the invasive front
+
+Start at **Adenomatous shoulder**. The dysplastic tubules open onto the surface. Beneath them, separate glands still have distinct lumina but now lie at irregular angles in reactive stroma. At **Invasive glands**, look for granular debris and nuclear fragments in the lumina, the “dirty necrosis” of colorectal adenocarcinoma.
 
 ![Irregular invasive glands and luminal debris in the primary tumor, 610 micrometres wide](glands.webp)
+
+Near the center of the mass, bridges of malignant epithelium separate punched-out lumina. At the deep edge, small solid nests and scattered buds infiltrate fibrous stroma. The last field centers on four cells. A tumor bud consists of a single cell or a cluster of up to four cells. These fields illustrate variation within one tumor. The degree of differentiation need not follow this pattern with depth.
+
+![Earlier primary above and revised primary below at the same five sites, from residual adenoma through a four-cell tumor bud](colon-progression.webp)
+
+Compare these fields with the gland-forming rim of the larger liver deposit. Tissue at a metastatic margin can end abruptly. The model preserves neighboring organ positions and omits cerebral edema.
+
+## Tubular adenoma
+
+Choose **Tubular adenoma** under **Digestive** to compare two conventional adenomas of the descending colon. Follow the vessels up the stalk of the first polyp into its lobulated head. At high power, the elongated nuclei sit at different heights but retain basal polarity. A few pale goblet cells remain. In the last field, compare the crowded glands of the broad-based polyp with the parallel crypts of the adjacent mucosa.
+
+![Stalked adenoma, oblique profiles of crowded tubules, low-grade dysplasia and a sessile adenoma](adenoma.webp)
+
+[Compare the stalk insertion and sessile margin with the normal bowel wall.](adenoma-before.webp) Both polyps show low-grade dysplasia confined to the mucosa. The carcinoma case uses the same dysplastic epithelium at the shoulders of its ulcer. The cases are independent examples. Most adenomas never progress to carcinoma.
 
 ## Acute myeloid leukemia with RUNX1::RUNX1T1
 
@@ -40,6 +56,8 @@ These are sections through blood-filled spaces. They illustrate a case with circ
 
 Compare glomeruli in either kidney. In most tufts, extra endocapillary and mesangial cells crowd the loops. Bulky subendothelial deposits form pink wire loops and some lumina contain hyaline pseudothrombi. On the forearm, follow the lymphocytes at the epidermal junction and around small vessels. The **Nose** finding shows basal vacuolization and a dying keratinocyte.
 
+The two skin fields sample patchy inflammation on both forearms and the bridge of the nose. [Cutaneous lupus](https://dermnetnz.org/topics/cutaneous-lupus-erythematosus) can be localized or widespread. A classic malar eruption involves the cheeks and often the nasal bridge, usually sparing the nasolabial folds. These sections show selected sun-exposed sites and do not map a complete facial eruption.
+
 ![Proliferative nephritis, wire loops, interface dermatitis and vegetations on the mitral valve](lupus.webp)
 
 On the anterior mitral leaflet, Libman–Sacks vegetations sit on both surfaces above areas of fibrinoid injury. The case supplies the clinical context. H&E alone cannot establish the composition of immune deposits or exclude infection.
@@ -52,11 +70,23 @@ In the lower row, compare the small, intensely pink keratinocytes and their dark
 
 ## PTEN hamartoma tumor syndrome
 
-**Cowden syndrome** selects five lesions together. You can also find each under **Individual lesions**. A patient may have a different combination.
+**Cowden syndrome** selects five lesion types together. You can also find each under **Individual lesions**. A patient may have a different combination.
 
-The sagittal section shows facial trichilemmomas with pale lobules, peripheral palisading and a thick basement membrane. Oral papules give the tongue a cobblestone surface. The coronal section shows two juvenile-type hamartomatous polyps of the ascending colon. Look for cystically dilated glands in expanded, inflamed lamina propria. The last normal field is empty because the polyp projects into the lumen. PTEN-associated polyps vary in histologic type.
+The sagittal section shows two facial trichilemmomas and papules on the tongue and hard palate. The coronal section shows two juvenile-type hamartomatous polyps of the ascending colon. Compare their cystically dilated glands and expanded, inflamed lamina propria with the crowded tubules of **Tubular adenoma**. The last normal field is empty because the polyp projects into the lumen. PTEN-associated polyps vary in histologic type.
 
 ![Facial trichilemmoma, cobblestone oral mucosa, stalk of a colonic polyp and dilated glands](cowden-surface.webp)
+
+### Facial trichilemmomas and oral papillomatosis
+
+In the larger nasal lesion, follow the epidermis around the keratin plug and into the lobules. Look for polygonal clear cells, squamous whorls and a palisade of darker cells against a thick pink basement membrane. In the smaller lesion, bland epithelial strands traverse dense stroma. This illustrates the [desmoplastic variant of trichilemmoma](https://dermnetnz.org/topics/trichilemmoma-pathology). The variant itself is not specific to Cowden syndrome.
+
+![Earlier views above and revised views below, showing the two nasal lesions, tongue and hard palate](cowden-detail.webp)
+
+On the dorsal tongue, papules merge into a cobblestone surface. Follow the branching fibrovascular cores to a capillary loop with red cells near the tip. Compare this with the low, broad papule on the hard palate. Here irregular rete ridges extend into a fibrous core and a few nuclei persist in the thicker surface keratin.
+
+![Branching cores and a capillary loop in the tongue, then the palatal papule and its rete ridges](cowden-oral.webp)
+
+### Thyroid and cerebellum
 
 The thyroid contains four nodules. Compare the cuboidal epithelium of the crowded small follicles with the flattened lining of the large colloid-rich follicles. In the left cerebellar hemisphere, dysplastic gangliocytoma (Lhermitte–Duclos disease) expands the granular layer inwards. Large neurons replace the usual small granule cells and the single Purkinje row disappears. The nose, thyroid and cerebellum retain their outer contours.
 
