@@ -1,5 +1,5 @@
 // Coronal stomach. Run node tools/gastric-vessels.js after node build.js.
-const assert=require('node:assert/strict'),{engine}=require('./lib'),E=engine();
+const assert=require('node:assert/strict'),{blood,engine}=require('./lib'),E=engine();
 const {org,crSpline,sdf}=require('./debug').ev('({org:plane().ORG,crSpline,sdf})');
 const artery='Left gastric artery',vein='Left gastric vein';
 const at=(x,y,px)=>E.identify(x*1000,y*1000,px);
@@ -27,7 +27,7 @@ for(const sex of [0,1]){
     for(let i=0;i<=400;i++){
       const q=at(3.45-i*0.00125,688.7-i*0.01,px);
       assert.ok(q.organ===artery||q.organ==='Coeliac trunk',q.organ);
-      assert.ok(['Blood','Leukocyte','Platelet','Monocyte','Basophil'].includes(q.part),q.part)}
+      assert.ok(blood.has(q.part),q.part)}
     for(const [x,y,name] of [[29,617,artery],[22.5,620,vein]])for(const side of [-1,1]){
       const seen=new Set();
       for(let i=0;i<=200;i++){

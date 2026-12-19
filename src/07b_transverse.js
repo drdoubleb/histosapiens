@@ -16,19 +16,27 @@ function buildTransverse(){
     [5.15,3.43],[4.94,4.13],[4.16,4.01],[4.25,3.42],[3.56,3.35],[3.04,2.81]],true,0.11),0.8,0.05);
   // Cervical cord with its roots: the dorsal root swells into its ganglion; the ventral root joins beyond it to form the spinal nerve.
   const cx=58.5,cy=51;
-  function rt(n,s,P,R){
+  function rt(n,s,P,R,course){
     const pts=P.map(([u,v])=>[cx+s*u,cy+v]),sh=mkShape(strokeP(pts,R,0.25),1,0.06);
     // Extend the fibre coordinate past the cut ends to keep the axons running through them.
     const end=(a,b)=>[2*a[0]-b[0],2*a[1]-b[1]];
-    const cv=mkCurve(crSpline([end(pts[0],pts[1]),...pts,end(pts[pts.length-1],pts[pts.length-2])],false,0.14),1.5,0.08);
-    more.push({sh});add(n,sh,0,rootT,{cv,open:true})}
+    const cv=course||mkCurve(crSpline([end(pts[0],pts[1]),...pts,end(pts[pts.length-1],pts[pts.length-2])],false,0.14),1.5,0.08);
+    more.push({sh});add(n,sh,0,rootT,{cv,open:true});return sh}
   function cordAt(name,x,y,g){
     const sh=EL(x,y,g.rx,g.ry,0,3),grey=mkShape(crSpline(mirrorHalf(g.grey),true,0.12),0.5,0.06);
     more.push({sh});return add(name,sh,0,cordT,{cx:x,cy:y,g,grey,open:true})}
   cordAt('Spinal cord · cervical enlargement',cx,cy,CORD.C);
-  both(s=>{const g=EL(cx+s*10.8,cy-5.3,2.7,1.75,s*-0.12,2);more.push({sh:g});add('Dorsal root ganglion',g,0,ganglion,{drg:1,open:true});
-    rt('Spinal nerve',s,[[12.6,-5],[14.6,-4.5],[16.5,-3.72],[18,-3.2]],[0.7,0.86,0.95,0.9]);
-    rt('Dorsal root',s,[[2.6,-3.75],[3.84,-4.63],[5.6,-5],[7.1,-5.27],[8.6,-5.4]],[0.28,0.42,0.54,0.6]);
+  both(s=>{
+    // One fibre coordinate from the dorsal root through its ganglion
+    // to the mixed nerve. The capsule opens over both connected ends.
+    const dorsal=[[2.6,-3.75],[3.84,-4.63],[5.6,-5],[7.1,-5.27],[8.6,-5.4]],
+      spinal=[[12.6,-5],[14.6,-4.5],[16.5,-3.72],[18,-3.2]],
+      path=[[1.36,-2.87],...dorsal,[10.4,-5.88],...spinal,[19.5,-2.68]],
+      cv=mkCurve(crSpline(path.map(([u,v])=>[cx+s*u,cy+v]),false,0.14),2.7,0.08);
+    const g=EL(cx+s*10.8,cy-5.3,2.7,1.75,s*-0.12,2);more.push({sh:g});
+    const dr=add('Dorsal root ganglion',g,0,ganglion,{drg:1,open:true,cv});
+    dr.roots=[rt('Spinal nerve',s,spinal,[0.7,0.86,0.95,0.9],cv),
+      rt('Dorsal root',s,dorsal,[0.28,0.42,0.54,0.6],cv)];
     rt('Ventral root',s,[[3.1,3.45],[5.3,3.46],[7.4,2.88],[10.5,0.4],[13.35,-2.84],[14.68,-4.17]],[0.3,0.48,0.54,0.52])});
   // Third row: the cord at three lower levels. The sacral cord is shown as it lies, in the dural sac among the roots of the cauda equina.
   cordAt('Spinal cord · thoracic',21.4,71.5,CORD.T);cordAt('Spinal cord · lumbar enlargement',41.3,71.5,CORD.L);

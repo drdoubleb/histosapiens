@@ -8,7 +8,7 @@ const part=(x,y,px=1)=>E.identify(x,y,px).part;
 for(const sex of [0,1]){
   E.setSex(sex);E.setPlane(0);
   assert.equal(part(46038.31,477962.61),'Blood');
-  assert.equal(part(46056.25,477974.5),'Leukocyte');
+  assert.equal(part(46056.25,477974.5),'Circulating lymphocyte');
   assert.equal(part(7774,154976),'Capillary');
   E.setPlane(1);
   // An empty site must not inherit the last sampled nucleus, even when

@@ -197,9 +197,16 @@ function muscle(x,y,px,cx,sx){ // skeletal muscle, fibres along (cx,sx)
 function leuko(dx,dy,r,px,t){ // white cell; returns coverage
   const kind=t<0.6?0:t<0.875?1:t<0.945?3:t<0.992?2:4,R=kind===1?4.4:kind===3?7.8:6.3,c=aa(R-r,px);if(c<=0)return 0;
   const a=t*40,ca=cos(a),sa=sin(a),u=dx*ca+dy*sa,v=dy*ca-dx*sa;let h=0,e=0.28,rr=0;
-  if(kind===0){const d1=hyp(u-2.3,v-0.9),d2=hyp(u+2.2,v-1),d3=hyp(u,v+2.2),dm=mn(d1,mn(d2,d3));h=2.3*aa(2.05-dm,px);
-    h=mx(h,1.6*aa(0.5-abs(v-0.9+(u*u)*0.0),px)*aa(2.2-abs(u),px));}
-  else if(kind===1){h=2.4*aa(3.5-r,px);e=0.2}
+  if(kind===0){
+    // Three uneven lobes joined by thin strands on the outside of the fold.
+    // At low power the strands and fine neutrophilic granules fade together.
+    const f=det(px,0.42,1.65),z=v-0.16*sa*u,
+      d=mn(hyp((u-0.55*ca)*0.86,z+2.36),hyp((abs(u)-2.65)*1.04,(z-1+0.13*ca*u)*0.9)),
+      bridge=abs(hyp(u,z-0.26)-2.62);
+    h=nucl(d,0,1.96,1.96,1,0,px,2.36,0.12);
+    if(z<0.74)h=mx(h,1.8*aa(0.29-bridge,px)*f);
+    e=0.32+0.15*f*speck(gX*1.5,gY*1.5)}
+  else if(kind===1){h=nucl(u-0.32,v,3.48,3.34,1,0,px,2.56,0.08);e=0.19}
   else if(kind===3){ // monocyte: folded, indented nucleus and a wide rim of grey-blue cytoplasm
     const bend=sstep(0,4.5,abs(u)),z=v+1.25-2.6*bend;
     h=mx(0.23+0.09*speck(gX,gY),nucl(u,z,5.25,2.28+1.04*bend,1,0,px,1.72,0.59));
@@ -208,8 +215,14 @@ function leuko(dx,dy,r,px,t){ // white cell; returns coverage
     voro(gX,gY,1.17,0.9,1109);
     const grain=det(px,0.35,1.8)*aa(0.24+0.38*h2(vI,vJ,1110)-vF,px);
     h=1.55*aa(2.3-hyp(abs(u)-2.05,v+0.4*u),px)+1.69*grain;e=0.27}
-  else{const d1=hyp(u-2.4,v),d2=hyp(u+2.4,v);h=2.2*aa(2.2-mn(d1,d2),px);rr=0.75*(0.5+vnoise(gX*1.4,gY*1.4,45));e=0.5}
-  if(c>=0.5)gLab=kind===3?'Monocyte':kind===4?'Basophil':'Leukocyte';
+  else{ // A bilobed nucleus with coarse, intensely eosinophilic granules.
+    h=nucl(abs(u)-2.54,v-0.17*sa*u,1.87,2.42,1,0,px,2.21,0.14);
+    if(abs(u)<2)h=mx(h,1.68*aa(0.29-abs(v-0.43+0.14*u*u),px));
+    voro(gX,gY,1.4,0.82,1141);
+    const grain=aa(0.37+0.28*h2(vI,vJ,1142)-vF,px);
+    rr=mix(0.65,0.18+1.12*grain,det(px,0.38,1.6));e=0.48}
+  if(c>=0.5)gLab=kind===3?'Monocyte':kind===4?'Basophil':px>=1.5?'Leukocyte':
+    kind===0?'Neutrophil':kind===1?'Circulating lymphocyte':'Eosinophil';
   oH+=h*c;oE+=e*c;oR+=rr*c*(1-c01(h));return c;
 }
 // Closely packed cells flatten where they touch. Use the two deepest profiles at
@@ -591,6 +604,21 @@ function marrow(x,y,px,red){
               cH+=mwGranulocyte(sDx,sDy,r,a,active?t2:0,px,c,fade,mix(MGH,0.1,c))-MGH;
               if(c>0.5&&px<2.5&&c+nM>best)best=c+nM;else gLab=old}}
         }
+        // A few mature lymphocytes and occasional plasma cells between
+        // precursors. Leave the sinus and the adipocyte rims clear, just as
+        // for erythroblasts. The plasma cell's hof displaces stromal eosin.
+        else if(active&&sd>4&&room>4.6&&d2<49){
+          const old=gLab;
+          if(t>0.987&&sd>5&&room>5.6&&span>3.12){
+            const e=oE;gLab='';
+            cH+=fade*plasmaCell(sDx,sDy,px,1,4.82,t2*TAU);
+            cE+=(oE-e)*fade;oE=e;
+            if(gLab==='Plasma cell'&&px<2.5&&1+nM>best)best=1+nM;else gLab=old
+          }else{
+            const rn=span*0.89,c=aa(rn+0.6-sqrt(d2),px)*fade;
+            cE-=0.13*c;
+            cH+=nucl(sDx,sDy,rn,rn,1,0,px,2.47,0.09)*fade+0.11*c;
+            if(c>0.5&&px<2.5&&c+nM>best){best=c+nM;gLab='Small lymphocyte'}}}
       }
       const w=det(px,2.5,7.5);cH=mix(MWH,cH,w);cR=mix(MWR,cR,w);cE=mix(MWE,cE,w);
     }else{cH=MWH;cR=MWR;cE=MWE}

@@ -232,8 +232,8 @@ function cochlea(x,y,px,d,o){
     const b=root-0.48-core;
     if(a>0.48&&b>0.05&&a-0.48<b+0.1){
       const f=(a-0.48)/b,h=v+0.04+0.3*f;
-      if(abs(h)<0.075*(1-0.35*f)){gLab='Cochlear nerve';axons(a*1000,h*1000,px);return}}}
-  if(q>-0.6&&q<4.05&&abs(p)<core){gLab='Cochlear nerve';axons(q*1000,p*1000,px);return}
+      if(abs(h)<0.075*(1-0.35*f)){axons(a*1000,h*1000,px);gLab='Cochlear nerve';return}}}
+  if(q>-0.6&&q<4.05&&abs(p)<core){axons(q*1000,p*1000,px);gLab='Cochlear nerve';return}
   return false;   // (the bone of the modiolus and of the otic capsule is the temporal bone's)
 }
 function cochDuct(x,y,px,P,Q,r){ // one cut of the cochlear canal (um): P towards the outer wall, Q towards the apex

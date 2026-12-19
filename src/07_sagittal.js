@@ -894,7 +894,7 @@ function buildSagittal(){
 
   // The breast, with the nipple standing on its outline and the areola round it. Its hair is vellus; on the areola and the nipple only the tiny hairs
   // of the sebaceous glands, and none where an areolar gland opens. The areolar glands stand two to each side of the nipple in this plane.
-  npO=nipBuild(crSpline([[-66,372],[-88,380],[-112,402],[-126,430],[-130,444],[-123,458],[-104,470],[-84,474],[-76,440],[-70,400]],true,1.2),-126,431,brDuctAt);
+  npO=nipBuild(crSpline([[-66,372],[-88,380],[-112,402],[-126,430],[-130,444],[-123,458],[-104,470],[-84,474],[-76,440],[-70,400]],true,1.2),-126,431);
   const brS=mkShape(npO.poly,6,0.3,true);npO.sh=brS;
   {const O=npO,sAt=v=>{let a=8,b=-8;for(let k=0;k<40;k++){const m=(a+b)/2;if(sdf(brS,O.ox+O.nx*m+O.tx*v,O.oy+O.ny*m+O.ty*v)>0)a=m;else b=m}return sarc(brS,O.ox+O.nx*a+O.tx*v,O.oy+O.ny*a+O.ty*v)*1000};
     O.mg=[-(NPW+10.3),-(NPW+4.2),NPW+5.1,NPW+11].map(sAt);

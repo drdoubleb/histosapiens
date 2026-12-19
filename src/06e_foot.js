@@ -263,9 +263,12 @@ function footBundles(x,y,px,d,plantar){
       H=mix(H,h,det(px,1.5,6))}}
   oE+=mix(E,0.43,c);oH+=mix(H,FIBH,c)
 }
-function footNerve(x,y,px,d){
-  if(d>-0.036){gLab='Perineurium';oE+=0.77+0.12*sin(-d*1300)*det(px,1,4);oH+=0.13;return}
-  gLab='Nerve fascicle';whiteK(x,y,px,3)
+function footNerve(x,y,px,d,o){
+  if(d>-0.036){
+    const sh=o.sh,dx=x-500*(sh.bx0+sh.bx1),dy=y-500*(sh.by0+sh.by1);
+    perineurium(px,-d*1000,36,atan2(dy,dx),250*(sh.bx1-sh.bx0+sh.by1-sh.by0));return}
+  gLab='Nerve fascicle';peripheralSeed(x,y,px);
+  peripheralX(px,px<7&&d>-0.06?-1000*sdf(o.sh,(x-vDx)/1000,(y-vDy)/1000)-36:24)
 }
 function footMuscle(x,y,px,d,o){
   voroB(x,y,1650,0.8,809,52);
@@ -345,7 +348,7 @@ function heelBundle(x,y,px){
   const r=hyp(u,v*1.12);
   if(r>57)return;
   const w=det(px,10,44),E=oE,H=oH;oE=0;oH=0;
-  if(r<51){whiteK(x,y,px,3);gLab='Cutaneous nerve'}
+  if(r<51){peripheralSeed(x,y,px);peripheralX(px,px<7?51-hyp(u-vDx,1.12*(v-vDy)):0);gLab='Cutaneous nerve'}
   else{
     gLab='Perineurium';
     oE=0.78+0.12*cos(2*r)*det(px,1,4);

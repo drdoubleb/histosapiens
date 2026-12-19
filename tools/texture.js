@@ -36,13 +36,14 @@ for(const [name,X,Y,px,sx=0,pl=0] of sites){
     was=old.map(s=>s.contrast.toFixed(1)).join(' → ')+'   |   ';
     // Muscle was recalibrated against resolved fibres. Compare its two
     // coarse levels to the same field at 1 µm, keeping the pixel test below.
-    if(name==='Spleen'){
-      // The artery now lies at the edge of the follicle. The former 88 µm
-      // field contained part of it. Compare the same 704 µm field all the
-      // way down to 1 µm rather than two different crops of the arteriole.
+    const remodelled=name==='Node'||name==='Adrenal';
+    if(name==='Spleen'||remodelled){
+      // A sinus, cord or arteriole can occupy a different part of the
+      // crop after a change in geometry. Hold the physical field fixed.
+      // Check each scale against the stain of the resolved tissue.
       const fine=stats(field(E,x,y,1,N*px),N*px);
       for(const level of now)for(let c=0;c<3;c++)
-        assert.ok(Math.abs(level.mean[c]-fine.mean[c])<4,'spleen vs resolved cells')
+        assert.ok(Math.abs(level.mean[c]-fine.mean[c])<4,name+' vs resolved cells '+level.mean+' / '+fine.mean)
     }else if(name==='Muscle'){
       const fine=stats(field(A,x,y,1,N*px),N*px);
       for(const level of now)for(let c=0;c<3;c++)
@@ -51,16 +52,24 @@ for(const [name,X,Y,px,sx=0,pl=0] of sites){
       drift=Math.max(drift,Math.abs(now[i].mean[c]-old[i].mean[c]));
     for(const p of [px,px/2,2,1]){
       const a=A.identify(x,y,p),b=E.identify(x,y,p);
-      assert.deepEqual([a.organ,a.part],[b.organ,b.part],name+' label at '+p);
+      // The rounded medullary cords now leave a sinus under the centre.
+      if(name==='Node')assert.deepEqual([b.organ,b.part],['Axillary lymph node','Medullary sinus']);
+      else assert.deepEqual([a.organ,a.part],[b.organ,b.part],name+' label at '+p);
       if(p<=2){
         const fine=field(A,x,y,p,N),fresh=field(E,x,y,p,N);
-        if(['Liver','Spleen','Node','Stomach'].includes(name)){
+        if(remodelled||['Liver','Spleen','Stomach','Blood'].includes(name)){
           // These fields gained cells. Check stain and local contrast, then
           // require exact pixel equality in the overlap of a shifted redraw.
           const a=stats(fine,N),b=stats(fresh,N);
-          assert.ok(Math.abs(b.contrast/a.contrast-1)<0.15,name+' fine contrast');
-          if(name!=='Spleen')for(let c=0;c<3;c++)
-            assert.ok(Math.abs(a.mean[c]-b.mean[c])<2,name+' fine mean');
+          if(remodelled){
+            // The new central sinus is much paler than the old solid cord,
+            // but fine cells must still be distinct from its background.
+            const range=name==='Node'?[8,20]:[14,23];
+            assert.ok(b.contrast>range[0]&&b.contrast<range[1],name+' fine contrast '+b.contrast)
+          }else{
+            assert.ok(Math.abs(b.contrast/a.contrast-1)<0.15,name+' fine contrast');
+            if(name!=='Spleen')for(let c=0;c<3;c++)
+              assert.ok(Math.abs(a.mean[c]-b.mean[c])<2,name+' fine mean')}
           E.identify(11500,958000,32);
           const pan=field(E,x+9*p,y+7*p,p,N);
           for(let j=7;j<N;j++)for(let i=9;i<N;i++)for(let c=0;c<3;c++)

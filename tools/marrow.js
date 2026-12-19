@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),{engine,BUILD,rng}=require('./lib');
 const E=engine(BUILD),at=(x,y,px=0.4)=>E.identify(x,y,px);
 const fields=[
-  [46056.25,477974.5,'Leukocyte'],[45932.711,478285.577,'Monocyte'],[45316.551,478527.718,'Basophil'],
+  [46056.25,477974.5,'Circulating lymphocyte'],[45932.711,478285.577,'Monocyte'],[45316.551,478527.718,'Basophil'],
   [45936.42,478274.58,'Platelet'],[45319.08,478538.24,'Platelet'],
   [142916.234,410359.808,'Osteoclast'],[142712.99,410375.47,'Osteoblasts'],[143142.41,410320.99,'Bone lining cells'],
   [142773.743,409857.731,'Sinusoidal endothelium'],[143322.67,410201.72,'Marrow sinusoid'],

@@ -1,6 +1,6 @@
 // Small pulmonary arteries, intact transverse pairs and alveolar mouths.
 // Run after node build.js.
-const assert=require('node:assert/strict'),{engine}=require('./lib');
+const assert=require('node:assert/strict'),{blood,engine}=require('./lib');
 const E=engine();
 for(const px of [1,4,16]){
   // A complete cross-section next to a bronchiole. Follow the same four
@@ -10,7 +10,7 @@ for(const px of [1,4,16]){
     for(const [r,part] of [[90,'Blood'],[137,'Endothelium'],[150,'Tunica media'],[173,'Tunica adventitia']]){
       const p=E.identify(-84258.21+r*Math.cos(a),434045.41+r*Math.sin(a),px);
       assert.equal(p.organ,'Pulmonary artery');
-      if(part==='Blood')assert(['Blood','Leukocyte'].includes(p.part),p.part);
+      if(part==='Blood')assert(blood.has(p.part),p.part);
       else assert.equal(p.part,part)
     }
   }

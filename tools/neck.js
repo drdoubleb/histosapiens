@@ -1,8 +1,8 @@
 // Sample the visible vessels and their neighbours on both sides of the neck.
 // A centre line alone misses a vein whose outer wall runs into the skin.
-const assert=require('node:assert/strict'),E=require('./lib').engine();
+const assert=require('node:assert/strict'),{blood,engine}=require('./lib'),E=engine();
 const vein='Internal jugular vein',cca='Common carotid artery',ica='Internal carotid artery',eca='External carotid artery';
-const luminal=p=>['Blood','Leukocyte','Monocyte','Basophil','Platelet'].includes(p);
+const luminal=p=>blood.has(p);
 for(const sex of [0,1])for(const side of [-1,1]){
   E.setSex(sex);
   const at=(x,y,px)=>E.identify(side*x*1000,y*1000,px);
