@@ -2,7 +2,7 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files. The browser computes every pixel as you look at it. At 40× the coronal slide would be about 25 terapixels. The page is about 952 KB, or 365 KB compressed in transit.
+`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files. The browser computes every pixel as you look at it. At 40× the coronal slide would be about 25 terapixels. The page is about 973 KB, or 374 KB compressed in transit.
 
 This is a stylised teaching model. [Compare the vocal fold, gastric vessels, glands, renal blood and marrow](docs/slide-refinements/README.md) at matched magnifications. [Eight microscope comparisons](docs/refinements.md) show the ciliary body, eyelashes, retinal vessels, marrow, kidney, sweat duct and two bowel junctions. See the [illustrated guide to normal histology](docs/normal-histology.md) for ten before-and-after plates, exact field positions and the limits of the model. The [earlier review](docs/pre-pathology-review.md) also covers whole-body anatomy, zoom behaviour and navigation.
 
@@ -25,9 +25,9 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 | Show or hide the panel | `H` | Menu |
 | Fullscreen | `F` | |
 
-The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 326 stops across the three slides. A stop that needs the other section or the other sex switches for you.
+The bar at the bottom names the tissue under the cursor (on a phone, at the centre of the screen), for example "Kidney › Proximal tubule". The tour has 334 stops across the three slides. A stop that needs the other section or the other sex switches for you.
 
-**Search** includes the tour and 624 additional destinations. Try `kidney` to compare the whole organ with a glomerulus, `type 2 pneumocyte` for an individual cell, or `#12` for a numbered stop. Each result shows its section and any required anatomy. A tour result takes you to its numbered stop. An anatomy or histology result centres a specific landmark and briefly rings it. The search runs locally.
+**Search** includes the tour and 649 additional destinations. Try `kidney` to compare the whole organ with a glomerulus, `type 2 pneumocyte` for an individual cell, or `#12` for a numbered stop. Each result shows its section and any required anatomy. A tour result takes you to its numbered stop. An anatomy or histology result centres a specific landmark and briefly rings it. The search runs locally.
 
 **Slide labels** are on by default. Press `A` or tap **Labels** to hide them. After a pan or zoom, the viewer checks the tissue at points across the field. Look for organs at low power, regions such as the renal cortex at intermediate power, and individual profiles at high power. The viewer shows up to six labels, four at high power and three on a phone. It leaves space around each pointer and may show fewer labels in uniform tissue. The slide remains draggable through the labels. The existing `L` markers for spinal levels and lymph nodes work independently.
 
@@ -58,6 +58,12 @@ The **Centroacinar cell** marks the beginning of the pancreatic duct system. Loo
 The **Melanocyte** stop centres on a round nucleus with a pale halo in the basal layer. Tissue processing can accentuate this clearing on H&E. Look for fine brown caps of transferred melanin on the surface-facing side of neighbouring keratinocyte nuclei. The slide shows more melanocytes on the head and fewer on the palms and soles, with stronger pigmentation in the areola. These differences are illustrative. [Compare the thigh, scalp, palm and areola](docs/melanocytes.webp).
 
 At **Skin of the palm** and **Skin of the heel**, find the pale stratum lucidum between the dark granular layer and the compact surface keratin. The heel has the thicker cap of keratin. Follow a dermal papilla towards the surface to see the flattened nuclei of a **Meissner corpuscle**. [Compare all four sites](docs/skin-sites.webp).
+
+[Compare the skin and subcutaneous tissue at matched magnifications](docs/skin/README.md). At **Hair bulb**, a capillary loops into the dermal papilla. Trace the shaft through the **Hair root sheaths** towards the skin. In **Sebaceous gland**, look for small dark germinative cells at the edge and larger foamy sebocytes towards the duct. As the sebocytes break down they release their contents into the hair canal.
+
+In **Apocrine duct**, follow the narrow duct from a wide axillary coil into a hair follicle. Compare **Eccrine gland in thin skin**, which opens directly at the surface, with the longer epidermal spiral at **Sweat pore** on the heel. At **Eccrine secretory cells**, the contrast between clear and dark cells is exaggerated for teaching.
+
+At **Capillary loop**, follow the red cells between two rete ridges. At **Meissner corpuscle**, a sensory fibre enters a stack of flattened cells. Deeper in the heel, the **Pacinian corpuscle** has concentric lamellae around an axon cut across. In the fat beneath the dermis, **Cutaneous nerve** shows a nerve, arteriole and venule together in a fibrous septum.
 
 **Find a lymph node.** Start at **Upper cervical nodes** and **Lower cervical nodes** in the coronal section. Look for a node beside the parotid and another beside the submandibular gland (IB). Follow the jugular chain from II to IV. Above the clavicle, compare the lateral node (VB) with the central node (VI) by the lower pole of the thyroid. At **Midline neck nodes** in the sagittal section, find the submental node (IA) and the prelaryngeal or Delphian node (VI). [Compare the neck sections](docs/nodes-neck.webp).
 
@@ -245,15 +251,17 @@ A third slide carries transverse sections in rows from rostral to caudal, dorsal
 | `src/05l_tissues_tooth.js` | A tooth in its socket: pulp and odontoblasts, dentin, cementum, periodontal ligament, alveolar bone; the gum. |
 | `src/05m_tissues_lip.js` | The cover of the lips: skin, red margin and lining as one epithelium on one bed. |
 | `src/05n_tissues_biliary.js` | The bile ducts and the pancreatic duct: columnar lining, a wall of collagen with smooth muscle and peribiliary glands. |
-| `src/05r_tissues_apocrine.js` | Apocrine sweat glands of the axilla. |
+| `src/05r_tissues_apocrine.js` | Axillary apocrine coils, the transition to a two-layered duct and the opening into a follicle. |
 | `src/05s_tissues_hand.js` | The hand: its bones, the small synovial joints between them (worked out from the distance to the two nearest bones), tendons in their sheaths, muscles, and the soft tissue under the hand's own outline. |
 | `src/05o_tissues_brow.js` | The eyebrow: the ridge, its fat and muscle bundles. |
 | `src/05p_tissues_vestibule.js` | The nasal vestibule: skin with vibrissae passing into respiratory mucosa. |
 | `src/05q_tissues_nipple.js` | Nipple and areola: lactiferous ducts and sinuses, smooth muscle, areolar glands. |
 | `src/05d_tissues_transverse.js` | Brainstem and cord cut across: nuclei and tracts with soft edges, motor neurons, fibres cut across, nerve roots. |
 | `src/05t_tissues_optic.js` | Optic disc, lamina cribrosa, bundles, pial septa and meningeal coverings of the nerve. |
-| `src/05u_tissues_sweat.js` | Eccrine coils, ducts and a heel pore, ceruminous glands and their myoepithelial cells. |
+| `src/05u_tissues_sweat.js` | Eccrine coils and ducts opening on the trunk and heel, ceruminous glands and myoepithelial cells. |
 | `src/05v_tissues_ileocecal.js` | Ileocecal valve lips, epithelial transition and muscle cores. |
+| `src/05x_tissues_sebaceous.js` | Sebocyte maturation, ducts and lobules shared by ordinary and specialised glands. |
+| `src/05x_tissues_touch.js` | Meissner and Pacinian corpuscles in the glabrous skin of the hands and feet. |
 | `src/06_world.js` | The coronal body plan and the organ registry. |
 | `src/06b_hand.js` | The distal forearm and hand. The wrist and palm follow the forearm axis. A single outline tapers from the muscle bellies to the wrist and follows the palm and each digit. The two hands share the same grids by reflection. |
 | `src/06c_elbow.js` | The elbow's geometry: the ends of the humerus, radius and ulna, each shaped to fit the others at the joint, the ligaments, the tendons of origin and the muscles beside the joint; the left elbow is the right read from the other side. Also the arms' width and the carrying angle: the body's outline made wider along each arm, and the elbow moved towards the trunk. The shafts lean outwards from the elbow through the distal forearm. The skin pattern stays in place beyond the arms. |

@@ -5,11 +5,6 @@
 const ELU=-0.36,ELL=0.5,ELFU=-1.05,ELFL=0.95;   // the angles of the upper and lower lid margins, and of the two fornices
 function elRs(a){a=abs(a);return 12+(a<0.72?1.3*Math.pow(cos(a/0.72*PI/2),2):0)}   // the surface of the globe: mm from its centre (as in the eye's own outline)
 function elT(th){return th<0?2.2+0.8*sstep(-0.36,-0.9,th):2+0.7*sstep(0.5,0.9,th)}   // the thickness of a lid, mm
-function sebAcinus(x,y,px,din){ // a sebaceous acinus, din um inside its edge: flat dark cells at the rim, cells that swell and fill with lipid within
-  if(din<9){oE+=0.5;oH+=0.12;cellsN(x,y,px,7,0.8,2.3,1.9,0.2,236);return}
-  voroB(x,y,25,0.85,237);const rp=sstep(9,50,din);
-  oE+=mix(0.3,0.11,rp)+0.07*vnoise(x/2.6,y/2.6,238)+0.3*line(vB,0.5,px)*det(px,1,5);oH+=0.02+nucl(vDx,vDy,2.5,2.5,1,0,px,1.7,0.25);
-}
 function conjEpi(q,dep,te,px,gob){ // conjunctival epithelium, te um tall: columnar cells with goblet cells among them, on a row of small basal cells
   gLab='Conjunctival epithelium';
   if(dep>te-7){oE+=0.5;oH+=0.2+mix(0.3,nucl(dep-(te-3.5),q-6*Math.round(q/6),2.4,2,1,0,px,1.9,0.3),det(px,1.2,4));return}
@@ -46,17 +41,19 @@ function eyelid(x,y,px,d,o){
   const r=hyp(lx,ly),th=atan2(ly,ax),rs=elRs(th),b=r-rs,up=th<0,sg=up?-1:1,tm=up?ELU:ELL,a=(th-tm)*sg*(rs+1.3);   // b: mm outside the globe; a: mm into the lid from its margin, along it
   // The eyelashes: two to each lid in this plane. Each follicle opens at the front of the margin and runs up inside the lid, between the muscle and the
   // tarsal plate, with a sebaceous gland (of Zeis) beside it; the lash stands out from the margin into the air, curving away from the eye.
-  if(px<56&&a<2.2&&a>-2.3&&b>0.9&&b<3.4){const lo0=up?2.5:2.3;
+  // The embedded follicle is several times wider than the free shaft. Let its pigment
+  // and root sheaths fade over several levels, even after the free tip disappears.
+  if(px<384&&a<2.2&&a>-2.3&&b>0.9&&b<3.4){const lo0=up?2.5:2.3;
     for(let i=0;i<2;i++){const b0=lo0-(i?0.86:0.42),ph=i?-0.02:0.07,c=cos(ph),sn=sin(ph),af=(a*c+(b-b0)*sn)*1000,rf=((b-b0)*c-a*sn)*1000,r0=(up?34:30)-(i?3:0),Lo=up?2000:1500;
       // The rounded margin lies 25 to 90 um beyond af=0. Carry the straight
       // shaft through the whole opening and taper only the curved, free end.
-      if(af>-Lo&&d<(px<12?0.111:0.077)){
+      if(px<56&&af>-Lo&&d<(px<12?0.111:0.077)){
         const t=mn(0,af),dr=abs(rf-0.00009*t*t);
         if(dr<r0+80){
           const radius=r0*sqrt(1+t/Lo),w=d<0?line(dr,radius,px)*detL(px,16,56):+(dr<radius);
           if(w){gOrg='Eyelid';gLab='Eyelash';oE+=0.5*w;oY+=0.5*w;oH+=w*(0.05+0.15*line(dr,radius*0.14,px));return}
           if(d>=0&&px<12)return lashRim(x,y,px,d*1000,o,th,af,rf,r0,up)}}
-      if(d>=0&&follicleU(x,y,px,af,rf,d*1000,77,up?1500:1250,r0,true,sstep(36,56,px))===1){
+      if(d>=0&&follicleU(x,y,px,af,rf,d*1000,77,up?1500:1250,r0,true,1-detL(px,16,384))===1){
         gOrg='Eyelid';gLab=gLab==='Hair shaft'?'Eyelash':gLab==='Sebaceous gland'||gLab==='Sebaceous duct'?'Gland of Zeis':gLab==='Hair follicle'?'Eyelash follicle':gLab;return}}}
   if(d<0){gOrg='Eye';gLab='Palpebral fissure';oK+=0.0035;oH+=0.008;return}   // (open to the air: the tint of the bare glass)
   if(b<0)return false;
@@ -90,13 +87,17 @@ function eyelid(x,y,px,d,o){
   const tt=sstep(aT,aT-1.5,a);
   if(a<aT&&abs(C)<500*tt){
     if(px<60){const last=floor((aT*1000-1400)/260);
-      const k=mx(0,mn(last,Math.round((A-300)/260))),sd=k*2+(C>0?1:0)+(up?0:400),Ak=300+k*260+70*(h2(sd,1,718)-0.5),Ck=(C>0?1:-1)*(170+30*h2(sd,2,718)),q=hyp((A-Ak)/122,(C-Ck)/104);
+      // Keep each 244 um acinus whole in the 260 um interval that owns it.
+      const k=mx(0,mn(last,Math.round((A-300)/260))),sd=k*2+(C>0?1:0)+(up?0:400),Ak=300+k*260+15*(h2(sd,1,718)-0.5),Ck=(C>0?1:-1)*(170+30*h2(sd,2,718)),q=hyp((A-Ak)/122,(C-Ck)/104);
       // The collecting duct ends blindly above the last pair of acini.
       // The side branches open through both the duct wall and the acinar rim.
       if(abs(C)<46){const w=hyp(C,mx(0,A-(400+260*last)));
         if(w<46){meibDuct(x,y,px,w<26||abs(A-Ak)<9);return}}
       if(abs(A-Ak)<9&&abs(C)<abs(Ck)-84){meibDuct(x,y,px,true);return}
-      if(q<1){gLab='Meibomian gland';if(px>=12){oE+=SGE;oH+=SGH;return}sebAcinus(x,y,px,(1-q)*104);return}
+      if(q<1){
+        gLab='Meibomian gland';
+        const u=A-Ak,v=abs(C)-abs(Ck),neck=v<0?abs(u):200;
+        sebAcinus(x,y,px,u,v,122,104,mx((1-q)*104,16-neck),hyp(u,mx(0,v)),false);return}
       if(abs(A-Ak)<22&&abs(C)<abs(Ck)){meibDuct(x,y,px,false);return}}
     gLab='Tarsal plate';if(px>=60){oE+=0.59;oH+=0.061;return}   // (from far off: the mean of the plate and of the gland in it)
     fibroL(A,C+2000,px,0.84);return}

@@ -62,8 +62,8 @@ function fatLobule(x,y){
 // Cache the centres and their lobules across a tile, and the shortlist across a run of pixels.
 const flSites=new Float64Array(64*8*5).fill(NaN),flList=new Uint16Array(25);
 let flI=NaN,flJ=NaN,flOwn=NaN,flN=0;
-function fatBank(x,y,own,depth){
-  const ix=floor(x/84),iy=floor(y/84),a=flSites;
+function fatBank(x,y,own,depth,heel){
+  const ix=floor(x/84),iy=floor(y/84),a=heel?heelSites:flSites;
   if(flI!==ix||flJ!==iy||flOwn!==own){
     flI=ix;flJ=iy;flOwn=own;flN=0;
     for(let j=iy-2;j<=iy+2;j++)for(let i=ix-2;i<=ix+2;i++){
@@ -71,7 +71,8 @@ function fatBank(x,y,own,depth){
       if(a[k]!==i||a[k+1]!==j){
         const h=hi(i,j,11);a[k]=i;a[k+1]=j;
         const u=a[k+2]=(i+0.5+((h&65535)/65536-0.5)*0.9)*84,v=a[k+3]=(j+0.5+((h>>>16)/65536-0.5)*0.9)*84;
-        const b=fatLobule(u,v);a[k+4]=vBS>20?b:NaN;
+        if(heel)a[k+4]=heelChamber(u,v,-sdf(S.body,u/1000,v/1000)*1000)>7?heelOwn:NaN;
+        else{const b=fatLobule(u,v);a[k+4]=vBS>20?b:NaN}
       }
       if(a[k+4]===own)flList[flN++]=k;
     }
@@ -789,9 +790,11 @@ function regionFat(X,Y){
 // upper part, and the arrector pili muscle running from below the gland up to the papillary dermis, on the side to which the hair leans.
 // s: um along the skin; lim: how much depth there is to hold a follicle; scalp: long, close-set terminal hairs rather than sparse fine ones.
 const HT=0.32,HC=0.9524,HS=0.3048;   // tangent, cosine and sine of the lean
-const HFE=0.464,HFH=0.145,HFY=0.151,HFS=0.27,HFB=0.03,HGS=0.043,HGB=0.004;   // (HFS, HFB: the follicles' share of the dermis they reach into, on the scalp and elsewhere; HGS, HGB: the glands')
+// Mean light of the scalp follicles at 0.5 um per pixel, over the first 12 mm left of the vertex.
+const HFE=0.412,HFH=0.209,HFY=0.121,HFS=0.27,HFB=0.03,HGS=0.043,HGB=0.004;   // (HFS, HFB: the follicles' share of the dermis they reach into, on the scalp and elsewhere; HGS, HGB: the glands')
 const HKHL=[0,620,1225,1925,1875,820,1750,1300],HKHF=[0,0.04,HFB,HFS,0.17,0.1,0.2,0.16],HKHG=[0,0.001,HGB,HGS,0.04,0.14,0.05,0.035],HKFY=[0,HFY*0.1,HFY*0.4,HFY,HFY*1.1,HFY*0.1,HFY,HFY*1.1];
-const PCE=0.2,PCH=0.105,SGE=0.295,SGH=0.1,DRE=0.74*(0.9785-0.0174*0.74);   // (DRE: the reticular dermis from far off, as fibro gives it)   // a Pacinian corpuscle from far off   // a follicle from far off: the mean of its shaft, sheaths and bulb
+const SGE=0.248,SGH=0.18,DRE=0.74*(0.9785-0.0174*0.74);   // Low-power sebaceous lobules and reticular dermis.
+const hairDermisE=DRE-0.74*0.047;   // The thin-skin dermis at the end of the follicle fade in skin().
 function ellIn(u,v,ru,rv){ // roughly how far inside an ellipse a point is, in um (negative outside)
   const e=hyp(u/ru,v/rv);return e<1e-6?mn(ru,rv):(1-e)*e/hyp(u/(ru*ru),v/(rv*rv));
 }
@@ -818,43 +821,163 @@ let fuP=0.3,fuG=1,fuA=0.5,fuB=0.5,fuZ=0,fuK=-1;   // (fuK: its kind, if the call
 // of its own kind's full measures (1) towards those of the kind that grows beyond the edge (fuN), and hkv a measure eased between the two.
 let fuW=1,fuN=1;
 function hkv(A){return fuW>=1?A[fuK]:mix(A[fuN],A[fuK],fuW)}
+// h runs upwards from the foot of the bulb, in units scaled to the kind of hair.
+// The vascular papilla has a narrow stalk and a rounded tip. A grazing section
+// can go through the matrix but miss the papilla altogether.
+function bulbRadius(h,r){
+  const q=mx(0,(97-h)/117);
+  return r*(1+0.5*sstep(240,97,h))*sqrt(mx(0,1-q*q))
+}
+function hairPapilla(h,r){
+  if(h>=140)return 0;
+  const q=mx(0,(h-82)/58);
+  return r*(0.17+0.29*sstep(1,82,h))*sqrt(1-q*q)
+}
+function matrixTop(r){return 165+62*sstep(1.3,0,r)}
+function hairBulb(a,rho,px,h,r,S,R,scalp){
+  const pap=r<hairPapilla(h,R),w=det(px,1,5);
+  gLab=pap?'Dermal papilla':'Hair matrix';
+  // A loop with a few erythrocytes. Carry their positions by arc length
+  // around the turn. Its two sides run a little apart towards the top.
+  const loop=pap&&R>45&&fuZ<4;
+  if(loop){
+    const t=rho-1.2*sin(a/9),u=abs(t)-R*(0.074+0.075*sstep(12,86,h)),v=mx(0,h-93)*S;
+    const z=v?hyp(t,v)-R*0.149:u,q=abs(z);
+    if(q<4.5){
+      const a0=v?R*0.149*atan2(t,v):(t<0?-1:1)*(R*0.149*PI/2+(93-h)*S);
+      const k=Math.round(a0/9),b=h2(k,Math.round(a+h*S),232);
+      if(q>3.6){oE+=0.59;oH+=0.27}
+      else{
+        const m=aa(3.26-hyp(z,a0-9*k+2.35*(b-0.32)),px);
+        oE+=0.12;oR+=mix(0.29,b<0.61?m*(0.79+0.35*sstep(0,2.6,q)):0,w)}
+      return
+    }
+  }
+  // Assess the clearance of each nucleus at its own centre, including in
+  // oblique sections through the shoulders of the papilla and base of the bulb.
+  let nuc=0;
+  if(w){
+    const pitch=pap?11.2:6.55,seed=pap?232:233;
+    voro(a,rho,pitch,0.52,seed);
+    const ch=h+vDx/S,cr=hyp(rho-vDy,fuZ),p=hairPapilla(ch,R),z=h2(vI,vJ,seed+1);
+    if(pap){
+      if(z<0.7&&cr<p-3&&ch> -15&&ch<135&&(!loop||ch>110||abs(abs(rho-vDy)-R*(0.074+0.075*sstep(12,86,ch)))>7.8&&ch<85))
+        nuc=nucl(vDx,vDy,3.2,1.7,1,0,px,1.85,0.35)
+    }else if((!p||cr>p+2.5)&&cr<bulbRadius(ch,R)-2.7&&ch<matrixTop(cr/R)-3.7&&ch> -15){
+      const b=mn(2.3+0.4*z,cellInr(vI,vJ,pitch,0.52,seed)-0.09);
+      nuc=nucl(vDx,vDy,b,b*0.92,1,0,px,2.1,0.21)
+    }
+  }
+  if(pap){oE+=0.31+w*0.13*speck(a/14,rho/4);oH+=0.04+mix(0.065,nuc,w);return}
+  // Pigment and cells of the upper matrix pass into the root.
+  const tip=sstep(120,224,h)*sstep(1,0.26,r/R),pig=(fuK<0?(scalp?1:0.4):hkv(HKM))*sstep(8,99,h)*sstep(1.1,0.36,r/R);
+  const grain=px<2.1?det(px,0.44,2.1)*sstep(0.61,0.91,vnoise(a/1.35,rho/1.1,240)):0;
+  oE+=0.43+0.07*tip-0.039*(1-w);oH+=0.13+mix(0.445,nuc,w)*(1-tip*0.63)+pig*grain;
+  oY+=pig*(0.19+0.23*tip+1.35*grain+0.13*(1-w))
+}
+// A basal row faces the glassy membrane. The polyhedral cells on its inner
+// side have pale cytoplasm. In the infundibulum, keratin and a granular
+// layer continue down from the epidermis to the sebaceous opening.
+function hairWall(a,rho,px,d,z,upper,k){
+  const w=det(px,1.3,5);
+  gLab=upper?'Infundibulum':'Outer root sheath';
+  if(upper&&z<k){
+    oE+=0.27+(w?0.27*speck(a/19,z/1.7)*w:0);return
+  }
+  if(upper&&z<k+4&&d>8){
+    oE+=0.5;oH+=0.51+w*0.59*speck(a/1.9,z/1.3);return
+  }
+  if(d<8){
+    let n=0;
+    if(w){
+      const q=a/7.6+(rho<0?0.3:0),j=floor(q),b=h2(j,rho<0?1:0,245)-0.5;
+      n=nucl(7.6*(q-j-0.5)+1.4*b,d-4.1-b,2.35,3.07,1,0,px,1.88,0.35)
+    }
+    oE+=0.42;oH+=0.13+mix(0.41,n,w);return
+  }
+  let n=0,e=upper?0.49:0.29;
+  if(w){
+    voro3(a,rho,11,0.68,246);
+    const side=rho<0?-1:1;
+    if(d+side*vDy>10.9&&z-side*vDy>(upper?k+6.85:2.85)){
+      const b=mn(2.85,cellInr(vI,vJ,11,0.68,246)-0.2);
+      n=nucl(vDx,vDy,b,b*0.92,1,0,px,1.58,0.46)
+    }
+    e+=w*(0.16*line((vF2-vF)*0.5,0.43,px)+0.08*speck(a/5,rho/4)-0.02)
+  }
+  oE+=e-(upper?0.045:0.02)*(1-w);oH+=(upper?0.11:0.049)+mix(upper?0.1:0.115,n,w)
+}
+function hairShaft(px,a,rho,r,rs0,scalp,dep){
+  gLab='Hair shaft';
+  const w=det(px,0.6,4),pig=fuK<0?(scalp?0.5:0.22):hkv(HKY);
+  // The medulla of a coarse hair is discontinuous. Longitudinal streaks
+  // of melanin lie within the cortex, beneath its cuticle.
+  const med=rs0>24?line(r,rs0*(0.1+0.05*vnoise(a/37,0,237)),px)*sstep(0.17,0.48,vnoise(a/89,rs0,243)):0;
+  const edge=line(rs0-r,1.8,px),streak=w?0.29*w*speck(a/42,rho/1.7):0;
+  // Match the free lash through the rounded lid margin.
+  const t=fuK<0?sstep(111,210,dep):1;
+  oE+=0.5+t*(-0.019*(1-w)+0.17*edge-0.14*med+0.32*streak);
+  oH+=t<1?mix(0.05+0.15*line(r,rs0*0.14,px),0.054+0.23*med+0.052*edge,t):0.054+0.23*med+0.052*edge;
+  oY+=pig*(1+t*(streak*2.6-0.26*med))
+}
 function follicleU(x,y,px,a,rho,dep,j,L,rs0,scalp,fd){
   const S=fuK<0?1:hkv(HKS),IR=fuK<0?15:hkv(HKI),ar=abs(rho),T0=(fuK<0?(scalp?40:26):hkv(HKT))+mx(0,110*S-a)*0.45,ro0=rs0+IR+T0;
-  if(!(a>-40&&a<L+25&&ar<ro0+215))return 0;
-  // the bulb: over its last quarter of a millimetre the follicle swells and closes round below, and the outer root sheath thins to a layer or two
-  const tb=(a-(L-240*S))/(260*S),qb=mx(0,(tb-0.55)/0.45);let ro=tb>0?ro0*(1+0.5*sstep(0,0.55,tb))*sqrt(mx(0,1-qb*qb)):ro0;
-  let ri=ro-mix(T0,9,sstep(L-420*S,L-190*S,a)),rs=ri*rs0/(rs0+IR),pk=1;
-  if(fuZ>0){const z=fuZ*fuZ,r=ro;ro=sqrt(mx(0,ro*ro-z));ri=sqrt(mx(0,ri*ri-z));rs=sqrt(mx(0,rs*rs-z));pk=r>0?ro/r:0}
-  // the sebaceous gland, on the side to which the hair leans: lobes that cluster round the top of a short duct
-  const gP=fuP*L,G=(fuK<0?(scalp?1:0.72):hkv(HKG))*fuG,da=a-gP-20,dr=rho+ro0+25,d1=G>0?ellIn(da-(175+50*(fuA-0.5))*G,dr+50*G,(165-40*(fuA-0.5))*G,(62+16*(fuB-0.5))*G):-1,
-        d2=G>0&&fuB>=0.2?ellIn(da-(95+70*(fuB-0.5))*G,dr+(120-30*(fuA-0.5))*G,(105+30*(fuA-0.5))*G,50*G):-1;
+  if(!(a>-85&&a<L+25&&ar<ro0+215))return 0;
+  // Measure the cross section of each concentric cylinder independently.
+  // As the outer sheath thins into the bulb the hair keeps its own calibre.
+  const h=(L-a)/S,ro3=h<240?bulbRadius(h,ro0):ro0,ri3=mx(0,ro3-mix(T0,9,sstep(360,185,h))),z2=fuZ*fuZ;
+  const ro=fuZ?sqrt(mx(0,ro3*ro3-z2)):ro3,ri=fuZ?sqrt(mx(0,ri3*ri3-z2)):ri3,rs=fuZ?sqrt(mx(0,rs0*rs0-z2)):rs0;
+  const gP=fuP*L;
+  if(rho<0&&ar>=ri&&fuG&&a>gP-65&&a<gP+645&&dep>j&&
+    sebFollicle(x,y,px,a-gP,ar,ro0,ri,L-gP,(fuK<0?(scalp?1:0.72):hkv(HKG))*fuG,fd,scalp))return 1;
   if(px>=12){ // from far off: a dark column with a pale gland beside it
-    const hf=fuK<0?(scalp?HFS:HFB):hkv(HKHF),hg=fuK<0?(scalp?HGS:HGB):hkv(HKHG),fy=fuK<0?(scalp?HFY:HFY*0.4):hkv(HKFY),bE=DRE+fd*(hf*(HFE-DRE)+hg*(SGE-DRE)),bH=FIBH+fd*(hf*(HFH-FIBH)+hg*(SGH-FIBH)),bY=fd*hf*fy;   // the dermis round it at this distance
-    if(dep>j&&a<L&&ar<ro+9&&ro>0){gLab='Hair follicle';oE+=mix(HFE,bE,fd);oH+=mix(HFH,bH,fd);oY+=mix(fy,bY,fd);return 1}
-    if(dep>j&&(d1>0||d2>0)){gLab='Sebaceous gland';oE+=mix(SGE,bE,fd);oH+=mix(SGH,bH,fd);oY+=bY*fd;return 1}
+    const hf=fuK<0?(scalp?HFS:HFB):hkv(HKHF),hg=fuK<0?(scalp?HGS:HGB):hkv(HKHG),fy=fuK<0?(scalp?HFY:HFY*0.4):hkv(HKFY),bE=hairDermisE+fd*(hf*(HFE-hairDermisE)+hg*(SGE-hairDermisE)),bH=FIBH+fd*(hf*(HFH-FIBH)+hg*(SGH-FIBH)),bY=fd*hf*fy;   // the dermis round it at this distance
+    if(dep>j&&a<L&&ar<ro+9&&ro>0){gLab='Hair follicle';
+      // In a fine facial or vellus hair the cellular sheaths dominate the shaft.
+      const fine=sstep(16,6,rs0);
+      oE+=mix(HFE+0.054*fine,bE,fd);oH+=mix(HFH+0.023*fine,bH,fd);oY+=mix(fy,bY,fd);return 1}
     return 2}
-  const d3=G>0?ellIn(da-10*G,dr+52*G,48*G,40*G):-1,dm=mx(d1,mx(d2,d3)),dn=d1+d2+d3-dm-mn(d1,mn(d2,d3));   // dm: um inside the nearest lobe; dn: inside the next one
-  if(G>0&&dep>j+20&&rho<0&&da<40&&da>-110&&dm<6){ // its duct, up into the follicular canal
-    const ax=gP+20+12*G,ay=-(ro0+25+28*G),bx=gP-34,by=-(ri-2),ex=bx-ax,ey=by-ay,t=c01(((a-ax)*ex+(rho-ay)*ey)/(ex*ex+ey*ey)),dd=hyp(a-ax-t*ex,rho-ay-t*ey);
-    const dk=fuK===1?0.55:1;if(dd<24*dk&&ar>ri-3){gLab='Sebaceous duct';if(dd>12*dk){oE+=0.36;oH+=0.07;cellsN(x,y,px,7.5,0.8,2.6,2,0.25,242)}else oE+=0.1+0.12*vnoise(x/5,y/5,239);return 1}}
-  if(tb>0){
-    if(tb<1&&ar<ro+9&&ro>0){
-      const u=(L+20*S-a)/(150*S),pr=u>0&&u<1?pk*ro0*(0.14*(1-u)+0.42*sin(PI*Math.pow(u,1.3))):0;
-      if(ar<pr){gLab='Dermal papilla';oE+=0.3;oH+=0.03;cellsN(x,y,px,11,0.45,2.2,1.9,0.2,232);if(px<3){voro(x,y,46,0.8,240);if(vF<5.5){if(vF>4)oE+=0.3;else oR+=rbcM(x,y,px,241,0.8)*1.2}}return 1}
-      if(ar>ro){gLab='Connective tissue sheath';oE+=0.72;oH+=0.06;return 1}
-      if(a>L-170*S-70*S*mx(0,1-ar*ar/(ri*ri))){gLab='Hair matrix';oE+=0.45;oH+=0.1;oY+=0.2*sstep(L-30*S,L-130*S,a)*sstep(ri,0.3*ri,ar)*(fuK<0?(scalp?1:0.4):hkv(HKM));cellsN(x,y,px,6.4,0.92,2.5,2.1,0.1,233);return 1}}
-    else if(tb>=1)return 2}
-  if(a>=0||ar<rs+4){
-    if(ar<rs){if(a<gP&&ar>rs-3.5&&dep<j)return 2;gLab='Hair shaft';oE+=0.5;oY+=fuK<0?(scalp?0.5:0.22):hkv(HKY);oH+=0.05+0.15*line(ar,rs*0.14,px);return 1}
-    if(dep<j){if(ar<rs+4&&ri>0){gLab='Follicular canal';return 1}return 2}   // (through the epidermis: only the canal and the shaft in it)
-    if(ar<ri){if(a<gP){gLab='Follicular canal';oE+=0.08*sstep(0.6,0.9,vnoise(x/5,y/9,234));return 1}
-      gLab='Inner root sheath';oE+=0.78;oH+=0.04+0.5*sstep(0.62,0.9,vnoise(x/2.2,y/2.2,235))*det(px,0.8,3);return 1}
-    if(ar<ro){gLab=a<110*S?'Infundibulum':'Outer root sheath';oE+=0.33;const m=(ri+ro)/2;oH+=0.06+nucl(a-9.5*Math.round(a/9.5),ar-m+(ro-ri)*0.22*(Math.round(a/9.5)&1?1:-1),2.8,3.6,0,1,px,1.6,0.35);return 1}
-    if(ar<ro+9&&ro>0){gLab='Connective tissue sheath';oE+=0.72;oH+=0.05;return 1}}
-  if(dep>j+20&&rho<0&&dm>0){gLab='Sebaceous gland';
-    if(dm<9||dn>0&&dm-dn<3.2){oE+=0.5;oH+=0.12;cellsN(x,y,px,7,0.8,2.3,1.9,0.2,236);return 1}   // the dark, flat cells at the edge of each lobe
-    voroB(x,y,25,0.85,237);const rp=sstep(9,55,dn>0?mn(dm,dm-dn+5):dm);   // the cells swell and fill with lipid on their way in from the edge
-    oE+=mix(0.3,0.11,rp)+0.07*vnoise(x/2.6,y/2.6,238)+0.3*line(vB,0.5,px)*det(px,1,5);oH+=0.02+nucl(vDx,vDy,2.5,2.5,1,0,px,1.7,0.25);return 1}
+  if(h<=-20)return 2;
+  if(ar<ro+9&&ro>0){
+    const r=fuZ?hyp(rho,fuZ):ar;
+    if(h<230&&(r<hairPapilla(h,ro0)||ar<ro&&h<matrixTop(r/ro0))){
+      hairBulb(a,rho,px,h,r,S,ro0,scalp);return 1
+    }
+    if(ar<rs){hairShaft(px,a+L,rho,r,rs0,scalp,dep);return 1}
+    // The inner sheath breaks up just below the level of the duct.
+    const upper=a<gP||ar<ri&&a<gP+32*S&&a<gP+S*(19*sstep(ri3,rs0,r)+9*vnoise(rho/5,L,238));
+    let z=r-ri3,d=ro3-r,k=0,along=a+L;
+    if(upper){
+      // Round the free rim into the follicular canal, and the basal surface
+      // into the dermis. The lid has already turned the epidermis round its lashes.
+      k=mn(6,(ro3-ri3)*0.15);
+      if(fuK>=0&&dep<j+32){
+        if(dep<j&&z>dep+24)return 2;
+        const v=mx(0,1-abs(dep-z)/24),b=mx(0,1-abs(j-dep-d)/28);
+        // Include the outward run in the basal row as it turns onto the surface.
+        along-=0.53*mx(0,28+j-dep-d);
+        k=mix(k,skSC,sstep(24,-10,dep-z));
+        z=mn(dep,z)-6*v*v;d=mx(j-dep,d)+7*b*b
+      }
+      if(z<0){gLab='Follicular canal';oE+=0.08*sstep(0.6,0.9,vnoise(x/5,y/9,234));return 1}
+    }
+    if(dep<j&&d<=j-dep)return 2;
+    if(ar<ri){
+      // Below the duct the inner root sheath has a narrow outer eosinophilic
+      // layer. Trichohyalin granules lie in the deeper part of the sheath.
+      gLab='Inner root sheath';
+      const q=(r-rs0)/(ri3-rs0),w=det(px,0.6,3),f=sstep(620,235,h);
+      const grain=w?0.79*w*sstep(0.51,0.86,vnoise(a/2.4,rho/1.8,235)):0;
+      oE+=0.69-0.04*(1-w)+0.18*sstep(0.58,0.77,q)+0.12*line(q*IR,1.8,px);
+      oH+=0.053+(0.19+0.81*f)*(grain+0.16*(1-w));return 1
+    }
+    if(d>=0){hairWall(d<8?along:a+L,rho,px,d,z,upper,k);return 1}
+    if(dep<j)return 2;
+    gLab='Connective tissue sheath';
+    const w=det(px,1,5),q=(a+L)/31,b=floor(q);
+    oE+=0.67+0.35*line(-d-1,1.2,px)+w*0.14*speck(a/35,d/2);
+    oH+=0.03+mix(0.065,nucl((q-b-0.5)*31+8*(h2(b,rho<0?0:1,247)-0.5),d+5.4,5.1,1.09,1,0,px,1.89,0.32),w);return 1
+  }
   return 0;
 }
 // The follicle of slot k of a kind's row, if the slot holds one: where along the skin it opens (hsK), its length (hsL), the cosine and sine of its
@@ -887,16 +1010,25 @@ function hairUnit(x,y,px,s,dep,j,lim,kind,fd,tab,dR){ // fd: how far the follicl
   for(let k=k0-1;k<=k0+1;k++){
     if(!hairSlot(k,kind,lim,tab,dR))continue;
     const L=hsL,hc=hsC,hs=hsS,sk=hsK,rs0=hsR,tw=hsW,kn=hsN,ds=s-sk,a=ds*hs+dep*hc,rho=ds*hc-dep*hs,ar=abs(rho);let f=0;   // a: um down the follicle from its opening; rho: um to one side of its axis
-    if(a>-40&&a<L+25&&ar<rs0+340){const hz=h2(k,5,sd),hg=h2(k,6,sd);   // (only near the follicle are its own measures worked out)
+    if(a>-85&&a<L+25&&ar<rs0+340){const hz=h2(k,5,sd),hg=h2(k,6,sd);   // (only near the follicle are its own measures worked out)
       fuP=0.25+0.13*h2(k,7,sd);fuG=hg<0.14?0:0.72+0.5*h2(k,8,sd);fuA=h2(k,9,sd);fuB=h2(k,10,sd);
       fuZ=hz<0.5?0:(rs0+HKI[kind])*(hz<0.82?mix(0.35,1,(hz-0.5)/0.32):mix(1,1.9,(hz-0.82)/0.18));   // half are cut along the axis; a third off it, through the shaft's edge or the canal; the rest through the outer sheath alone
       fuK=kind;fuW=tw;fuN=kn;f=follicleU(x,y,px,a,rho,dep,j,L,rs0,scalp,fd);fuK=-1;fuW=1;fuP=0.3;fuG=1;fuA=0.5;fuB=0.5;fuZ=0}
-    if(f===1)return true;if(f===2||!HKA[tw<0.5?kn:kind])continue;
+    if(f===1)return true;if(f===2||px>=12||!HKA[tw<0.5?kn:kind])continue;
     // arrector pili: from the follicle below the gland up to the papillary dermis
-    const ab=0.68*L,rm=rs0+mix(HKI[kn],HKI[kind],tw)+mix(HKT[kn],HKT[kind],tw),bx=sk+ab*hs-rm*hc,by=ab*hc+rm*hs,ty=150;
-    if(px<12&&dep>ty&&dep<by&&s<bx+30){
-      const tx=bx-(scalp?0.8:0.9)*(by-150),ex=tx-bx,ey=ty-by,el=hyp(ex,ey),u=((s-bx)*ex+(dep-by)*ey)/el,v=((s-bx)*ey-(dep-by)*ex)/el;
-      if(u>0&&u<el&&abs(v)<mix(24,11,u/el)&&ar>=rm+9){gLab='Arrector pili muscle';smusL(u,v,px);oE+=0.05;oH+=0.035;return true}}}
+    // End against the sectioned sheath. Some glancing cuts miss the muscle,
+    // just as they miss the shaft. Turn the superficial end clear of the
+    // next follicle in the crowded scalp.
+    const ab=0.68*L,rm=rs0+mix(HKI[kn],HKI[kind],tw)+mix(HKT[kn],HKT[kind],tw),ty=150;
+    if(dep>ty&&dep<ab*hc+rm*hs&&s<sk+ab*hs-rm*hc+48){
+      const hz=h2(k,5,sd);if(hz>=0.82)continue;
+      const dz=hz<0.5?0:(rs0+HKI[kind])*mix(0.35,1,(hz-0.5)/0.32);
+      const b=sqrt(mx(0,rm*rm-dz*dz)),bx=sk+ab*hs-b*hc,by=ab*hc+b*hs;
+      const tx=bx-(kind===6?1.39:scalp?0.8:0.9)*(by-ty),ex=tx-bx,ey=ty-by,el=hyp(ex,ey);
+      const t=(dep-by)/ey,off=mx(0,sk-P*0.4-tx)*t*t*t;
+      const u=((s-bx-off)*ex+(dep-by)*ey)/el,v=((s-bx-off)*ey-(dep-by)*ex)/el;
+      if(u>0&&u<el&&abs(v)<mix(24,11,u/el)*sqrt(mn(1,(el-u)/54))&&ar>=b+9){
+        gLab='Arrector pili muscle';smusL(u,v,px);oE+=0.05;oH+=0.035;return true}}}
   return false;
 }
 // The kinds of hair along an outline, a quarter of a millimetre at a time, for female and male anatomy: at(sex,X,Y) names the kind at a place.
@@ -972,8 +1104,12 @@ function skinProfile(s,Y,aw,lid,px,dep=1e9){
 }
 // Along the basement membrane, r increases towards the surface, u runs across one cell.
 function skinBasal(x,y,px,s,dep,r,aw){
-  gLab='Stratum basale';oE+=0.55;oH+=0.2;
-  if(px>=5){oH+=0.46;oY+=(skPg-1)*0.285;return}
+  gLab='Stratum basale';
+  // The pale halos and dark caps average to less H and E and a little more
+  // brown than the stain of a solid row of keratinocytes. Measured on trunk and sole.
+  if(px>=5){oH+=0.567;oE+=0.457;oY+=0.085+(skPg-1)*0.285;return}
+  const blur=1-det(px,0.3,2.4),flat=1-det(px,1,5);
+  oE+=0.55-0.093*flat;oH+=0.2-0.093*blur-0.018*(blur-flat*flat);oY+=0.085*flat*flat;
   const q=skRow-r*abs(skSlope)/6.5,i=floor(q),u=(q-i-0.5)*6.5,f=speck(s/9,dep/12);
   const w=det(px,1,4),cell=h2(i,skSide,215);
   // One nucleus per place in the row. Keep clear of the turns at either end of a shoulder,
@@ -1004,11 +1140,31 @@ function skinBasal(x,y,px,s,dep,r,aw){
 }
 function cornified(s,dep,aw,px){
   // Loose overlapping flakes in thin skin, more compact and laminated on the palm and sole.
-  const w=det(px,0.65,6),e=mix(0.28,0.56,aw);
-  if(w){const t=dep+mix(2.7,6,aw)*speck(s/34,dep/29)+1.7*speck(s/11,dep/6);
-    const lam=speck(s/24,t/mix(1.6,3.1,aw));
-    oE+=mix(e,mix(0.035+0.62*sstep(-0.28,0.34,lam),0.58+0.24*lam+0.09*speck(s/54,dep/13),aw),w)}
-  else oE+=e;
+  const w=det(px,0.65,6),e=mix(0.285,0.55,aw);
+  if(!w){oE+=e;return}
+  const t=dep+mix(2.7,6,aw)*speck(s/34,dep/29)+1.7*speck(s/11,dep/6);
+  const lam=speck(s/24,t/mix(1.6,3.1,aw));
+  // The two sides of a cleft separate and rejoin. Keep the staggered
+  // outlines faint in glabrous skin, where the lamellae lie closely packed.
+  const cleft=abs(speck(s/17,t/2.5))+0.24*lam,edge=sstep(0.28,0.08,cleft);
+  oE+=mix(e,mix(0.07+0.46*edge+0.31*sstep(0.03,0.48,lam),0.545+0.2*lam+0.10*edge,aw),w);
+}
+// A narrow ascending limb turns into a slightly wider descending one. Measure
+// around the bend, so the red cells follow it in single file.
+function papillaryLoop(u,v,px,k){
+  const z=v-39-17*h2(k,0,221);
+  if(z< -16||z>105)return false;
+  const x=u+2.2*sin(z/29+k),a=9+0.035*mx(z,0),r=z<0?hyp(x,z):abs(x),d=r-a;
+  const w=4.9+0.75*x/mx(10,r);
+  if(abs(d)>w)return false;
+  const t=z<0?a*atan2(x,-z):(x<0?-1:1)*(z+9*PI/2),f=det(px,2,8)*sstep(105,74,z);
+  gLab=f>0.5?'Capillary loop':'Papillary dermis';
+  const q=t/9,i=Math.round(q),h=h2(i,k,219),p=abs(t)-42-26*h2(k,t<0?2:3,218);
+  const n=nucl(d-(t<0?-1:1)*(w-1.3),p,1.23,4,1,0,px,1.9,0.16);
+  const wall=abs(d)>w-1.03||n>0.05;
+  oE+=mix(0.48,wall?0.45:0.065,f);oH+=mix(FIBH,wall?0.08+n:0,f);
+  if(!wall&&h<0.72)oR+=1.25*f*aa(mn(3.35,w-1.2)-hyp(d,(q-i+0.24*(h-0.4))*8.2),px);
+  return true
 }
 function skin(x,y,px,dep,X,Y,acral,sh,lim,lid=false){ // acral: 0 for thin skin, 1 for the thick skin of palm and sole, or a value between where one eases into the other; lim: the depth there is for hair follicles
   gOrg='Skin';
@@ -1029,81 +1185,113 @@ function skin(x,y,px,dep,X,Y,acral,sh,lim,lid=false){ // acral: 0 for thin skin,
     if(kind&&mn(HKHL[kind],(lim||1e9)-110)>=HKLM[kind]&&dep<hl){hf=fd*mix(HKHF[kn],HKHF[kind],tw);hg=fd*mix(HKHG[kn],HKHG[kind],tw)}}
   if(skHk&&skHk(x,y,px,dep))return;   // (something of the caller's own in the dermis, which gives way to the hairs: the smooth muscle of the nipple and areola)
   // From far off the ridges have faded to their mean depth. Mix the layers by the share of the pixel each covers.
-  if(far){const a=bandC(dep,0,sc,px),b=bandC(dep,sc,j,px),r=mx(0,1-a-b),
-      da=mix(0.46,0.74,sstep(50-px*0.5,260+px*0.5,dep-j)),dE=da*(0.9785-0.0174*da);
-    oE+=a*mix(0.27,0.54,aw)+b*(lid?0.51:0.53)+r*(dE+hf*(HFE-dE)+hg*(SGE-dE));oH+=b*(lid?0.42:mix(0.30,0.25,aw))+r*(FIBH+hf*(HFH-FIBH)+hg*(SGH-FIBH));oY+=r*hf*hfY+b*(skPg-1)*SKPY;gLab=dep<j?'Epidermis':'Dermis';return}
-  const heel=aw===1&&y>1750580&&x>95710&&x<95905&&px<28;
-  if(heel&&heelDuct(x,y,px,dep,j,sc))return;
+  if(far){
+    if(acral&&dep>1350&&px<768&&pacinian(x,y,px,sh||S.body))return;
+    const a=bandC(dep,0,sc,px),b=bandC(dep,sc,j,px),r=mx(0,1-a-b),
+      da=mix(0.46,0.74,sstep(50-px*0.5,260+px*0.5,dep-j)),dE=da*(0.9785-0.0174*da-0.047*(1-aw));
+    oE+=a*mix(0.27,0.54,aw)+b*(lid?0.51:mix(0.51,0.53,aw))+r*(dE+hf*(HFE-dE)+hg*(SGE-dE));oH+=b*(lid?0.42:mix(0.273,0.25,aw))+r*(FIBH+hf*(HFH-FIBH)+hg*(SGH-FIBH));oY+=r*hf*hfY+b*(skPg-1)*SKPY;gLab=dep<j?'Epidermis':'Dermis';return}
+  const trunk=y>695754&&y<695950&&x>155780&&x<157400;
+  const outlet=trunk||aw===1&&y>1750580&&x>95710&&x<95905&&px<28;
+  if(outlet&&sweatDuct(x,y,px,dep,j,sc,trunk))return;
   if(dep<sc){gLab='Stratum corneum';cornified(s,dep,aw,px);return}
   if(dep<j){
     const clear=11*sstep(0.65,1,aw),gran=mix(lid?3.6:5,15,aw),d=dep-sc-clear;
-    if(d<0){gLab='Stratum lucidum';oE+=0.35+(px<4?0.1*speck(s/13,dep/2)*det(px,1,4):0);return}
+    if(d<0){gLab='Stratum lucidum';oE+=0.325+(px<4?(0.025+0.1*speck(s/13,dep/2))*det(px,1,4):0);return}
     if(d<gran){gLab='Stratum granulosum';
-      if(px>=3){oE+=0.51;oH+=0.61;return}
+      if(px>=3){oE+=0.45;oH+=0.599;oY+=0.018;return}
       const w=det(px,0.6,3),step=gran/Math.round(gran/5),row=floor(d/step),dx=s+4*row,k=floor(dx/12),f=h2(k,row,209)-0.5;
       const a=dx-(k+0.5)*12-3*f,b=d-(row+0.5)*step-f*0.6;
-      const nucleus=heel&&heelDuct(x+a,y+b,px,dep-b,j,sc,3.9)?0:nucl(a,b,3.8,1.2,1,0,px,1.4,0.35);
-      oE+=0.51;oH+=mix(0.61,0.41+0.49*speck(x/1.4,y/1.4)+nucleus,w);return}
+      const nucleus=outlet&&sweatDuct(x+(trunk?b:a),y+(trunk?-a:b),px,dep-b,j,sc,trunk,3.9)?0:nucl(a,b,3.8,1.2,1,0,px,1.4,0.35);
+      // Coarse basophilic keratohyalin granules in the cytoplasm, outside
+      // the flattened nuclei. Some cells have lost most of the nuclear stain
+      // in the last row before the clear or cornified layer.
+      const detail=det(px,0.25,1.4),fade=row===0&&h2(k,row,212)<0.35?0.28:1;
+      const grain=detail?sstep(0.18,0.64,speck(1.64*x,1.64*y)+0.34*speck(1.9*y,2.1*x))*sstep(0,0.4,mn(d,gran-d)):0;
+      const kh=mix(0.146,1.38*grain,detail)*(1-(nucleus?nM*fade:0));
+      oE+=0.45+0.07*w;oH+=mix(0.599,0.29+kh+nucleus*fade,w);oY+=0.018*(1-detail);return}
     const slope=skSlope,n=hyp(1,slope),r=(j-dep)/n;
+    if(r<8.5&&outlet&&px<5&&sweatBasal(x,y,px,dep,j,sc,trunk,r,slope,n))return;
     if(r<8.5)return skinBasal(x,y,px,s,dep,r,aw);
     gLab='Stratum spinosum';
     // Flatten towards the surface. Keep the cell lattice independent of the rete ridges below it.
     const w=det(px,2,7);
-    oE+=mix(0.59,0.66,w);oH+=0.12;
+    const nuclei=lid?0.077:mix(0.104,0.126,aw);
+    // Match mean transmitted light as the nuclei soften, then disappear.
+    const softened=w*(1-det(px,0.4,1.9));
+    oE+=mix(0.56,0.66,w)-0.022*softened;oH+=0.12-0.025*softened;oY+=0.012*(1-w);
     if(w){
       const u=1/(1+d/24);
       const v=d+24*(1-u);
       // The two closest cell centres suffice for the pale line between spinous cells.
       voro3(s,v,11.5,0.78,214);
-      oE-=0.25*line((vF2-vF)*0.5,0.37,px)*w;
+      const gap=(vF2-vF)*0.5;
+      let edge=0.25*line(gap,0.37,px);
+      // At high power narrow bridges cross the pale spaces between
+      // neighbouring keratinocytes. Measure along the common border
+      // from its midpoint, with the same phase from either cell.
+      if(px<1&&gap<0.6+px*0.5){
+        const len=hyp(vDx-wDx,vDy-wDy),z=abs(vDx*wDy-vDy*wDx)/len;
+        const t=0.76*z+0.45*speck(x*0.77,y*0.77),jitter=speck(y/3,x/3);
+        const bridge=sstep(0.25,0.02,abs(t-Math.round(t)));
+        const width=0.46+0.14*jitter-0.13*bridge;
+        edge=mix(edge,(0.28-0.24*bridge)*line(gap*(vF2+vF)/len,width,px),det(px,0.25,1))
+      }
+      oE-=edge*w;
       let nucleus=0;
       if(vF<3+px*0.5){
         // Check the centre against both edges, even where the ridge turns sharply.
         const vc=v-vDy,dc=(vc-48+hyp(vc,48))*0.5;
         if(dc>gran+2.6&&(j-dep>55||skinProfile(s-vDx,Y,aw,lid,px)-skSC-clear-dc>11.8*hyp(1,skSlope))){
-          const a=mn(2.95,cellInr(vI,vJ,11.5,0.78,214)-0.24);
-          // Along this part of the sole both arc length and depth run
-          // opposite the image axes. Keep the whole nucleus off the duct.
-          if(!heel||!heelDuct(x+vDx,y+d-dc,px,dep+dc-d,j,sc,a+0.45))
-            nucleus=nucl(vDx,vDy,a,0.96*a,1,0,px,1.65,0.52)
+          const h=h2(vI,vJ,216),a=mn(2.65+0.35*h,cellInr(vI,vJ,11.5,0.78,214)-0.24);
+          const upper=sstep(35,0,dc-gran);
+          // On the sole, arc length and depth run opposite x and y.
+          // On the trunk they run along y and against x respectively.
+          if(!outlet||!sweatDuct(x+(trunk?d-dc:vDx),y+(trunk?-vDx:d-dc),px,dep+dc-d,j,sc,trunk,a+0.45))
+            nucleus=nucl(vDx,vDy,a,(0.98-0.22*upper)*a,1,0,px,1.65,0.4+0.35*h-0.1*upper)
         }
       }
-      oH+=mix(0.15,nucleus,w)}
-    else oH+=0.15;
+      oH+=nucleus*w+nuclei*(1-w)*(1-0.5*w)}
+    else oH+=nuclei;
     if(skPg>1)oY+=(skPg-1)*0.1*sstep(22,8.5,r);return}
   const dd=dep-j;
-  if(aw===1&&surface&&px<12){ // Meissner corpuscles in some of the dermal papillae
-    const da=skAxis,dv=dep-(sc+skTip+77);
-    if(abs(da)<21&&h2(skIndex,7,224)<0.3){
-      const rad=hyp(da/21,dv/58);
-      if(rad<1){gLab='Meissner corpuscle';
-        const v=dv-0.14*da,k=Math.round(v/11),b=det(px,1,5);
-        oE+=0.34+0.18*sstep(0.86,1,rad)+0.14*speck(da/18,v/4)*b;
-        oH+=0.04+(abs(k)<5?nucl(da-11*(h2(k,skIndex,224)-0.5),v-k*11,6,1.6,1,0,px,1.6,0.3)*b:0);return}}
+  // In thick skin the papillary axis comes from the same rete profile as the basal layer.
+  if(aw===1&&surface&&px<12&&abs(skAxis)<22&&meissnerCorpuscle(skAxis,dep-sc-skTip,px,skIndex))return;
+  if(acral&&dep>1350&&pacinian(x,y,px,sh||S.body))return;
+  if(dd<180&&px<8){
+    // Selected longitudinal loops between the rete ridges. Leave the papillae
+    // which contain tactile corpuscles free for the entering nerve fibre.
+    if(aw===1&&abs(skAxis)<27&&h2(skIndex,7,224)>=0.3&&h2(skIndex,1,219)<0.55){
+      if(papillaryLoop(skAxis,dep-sc-skTip,px,skIndex))return
+    }else{
+      // Elsewhere a section catches small vessels transversely. Check the whole
+      // profile against the wavy basement membrane at its own centre.
+      voro(s,dep,75,0.9,221);
+      if(vF<6&&h2(vI,vJ,222)<0.35){
+        const cd=dep-vDy-skinProfile(s-vDx,Y,aw,lid,px);
+        if(cd<110&&cd>10*hyp(1,skSlope)){
+          gLab='Capillary';
+          const a=h2(vI,vJ,216)*TAU,c=cos(a),t=sin(a),u=vDx*c+vDy*t,v=vDy*c-vDx*t;
+          if(vF>4.1||u>3.2){oE+=0.44;oH+=0.11+nucl(u-4.5,v,1.06,3.15,1,0,px,1.87,0.2)}
+          else{oE+=0.075;if(h2(vI,vJ,215)<0.74)oR+=1.26*aa(3.26-hyp(v,u+0.6),px)}
+          return
+        }
+      }
+    }
   }
-  if(acral&&dep>1350){ // Pacinian corpuscles deep in the dermis: an oval of thin lamellae, wider apart toward the outside, round a nerve ending
-    voro(x,y,2300,0.6,225);
-    if(vF<410&&h2(vI,vJ,226)<0.45){const cd=-sdf(sh||S.body,(x-vDx)/1000,(y-vDy)/1000)*1000;
-      if(cd>1800&&cd<(lim||3300)-470){
-        const th=PI*h2(vI,vJ,228),c=cos(th),sn=sin(th),u=vDx*c+vDy*sn,v=vDy*c-vDx*sn,r0=hyp(u/400,v/255),r=r0*(1+0.05*(vnoise(x/90,y/90,229)-0.5));
-        if(r<1){gLab='Pacinian corpuscle';const w=det(px,2,9);
-          if(w<=0){const f=sstep(35,20,px);oE+=mix(DRE,PCE,f);oH+=mix(FIBH,PCH,f);return}   // (it fades into the dermis between 20 and 35 um a pixel)
-          const R=hyp(u,v)/mx(r0,1e-3),rum=r*R;
-          if(rum<21){oE+=mix(PCE,0.5+0.2*line(rum-7*Math.round(rum/7),1.2,px)+0.25*aa(3.5-rum,px),w);oH+=mix(PCH,0.03,w);return}   // the inner core, and the axon in it
-          const q=26*Math.pow(r,0.6),m=q-floor(q)-0.5,d=m*R*Math.pow(r,0.4)/15.6;   // d: um from the nearest lamella
-          oE+=mix(PCE,0.12+0.5*line(d,1.5,px)+0.3*sstep(0.955,0.985,r),w);
-          oH+=mix(PCH,0.02+0.5*aa(1.4-abs(d),px)*sstep(0.56,0.76,vnoise(x/9,y/9,227)),w);return}}}}
-  if(dd<180&&px<8){voro(s,dep,75,0.9,221);
-    if(vF<6&&h2(vI,vJ,222)<0.35){ // keep the whole capillary on the dermal side of the ridge
-      const cd=dep-vDy-skinProfile(s-vDx,Y,aw,lid,px);
-      if(cd<110&&cd>8*hyp(1,skSlope)){gLab='Capillary';if(vF>4.2){oE+=0.3;oH+=0.5}else oR+=rbcM(x,y,px,223,0.8)*1.4;return}}}
   if(dep>1150&&px<30){voro(x,y,1700,0.9,217);   // (a coil is whole or absent: it is drawn only if all of it lies in the deep dermis)
     if(h2(vI,vJ,218)<SWP&&vF<125){
       const cx=x-vDx,cy=y-vDy,turn=h2(vI,vJ,1143)*PI;
       if(swIn(sh||S.body,cx,cy,lim||3300)&&!(apZ&&apoEcc(cx,cy))&&!(npZ&&nipEcc(cx,cy))){sweatSection(x,y,px,false,cx,cy,turn);return}}}
-  gLab=dd<140?'Papillary dermis':'Reticular dermis';fibro(x,y,px,mix(0.46,0.74,sstep(50,260,dd)),219);
+  gLab=dd<140?'Papillary dermis':'Reticular dermis';
+  // As the fibres disappear, ease into the measured mean of the dermal field.
+  const tone=px>4?1-0.047*(1-aw)*sstep(4,22,px):1;
+  fibro(x,y,px,tone*mix(0.46,0.74,sstep(50,260,dd)),219);
   // At these scales fibro has set the offsets to the fibroblast centre.
-  if(heel&&px<5&&oH>FIBH&&heelDuct(x-vDx,y-vDy,px,dep+vDy,j,sc,7))oH=FIBH;
+  if(dd<65&&skJz&&px<5&&oH>FIBH){
+    const cx=(x-vDx)/1000,cy=(y-vDy)/1000,b=sh||S.body,cd=skDp?skDp(cx,cy):-sdf(b,cx,cy)*1000;
+    if(cd-skinProfile(sarc(b,cx,cy)*1000,cy,aw,lid,px)<8*hyp(1,skSlope))oH=FIBH
+  }
+  if(outlet&&px<5&&oH>FIBH&&sweatDuct(x-vDx,y-vDy,px,dep+(trunk?vDx:vDy),j,sc,trunk,7))oH=FIBH;
 }
 // (a coil lies in the deep dermis, down to where the fat begins: skJz is set where that line is the body wall's own uneven one, as wallLayers draws it)
 const SWP=0.62;let skJz=0;
@@ -1122,11 +1310,46 @@ function bodyWall(x,y,px,dB){
   if(apoZone(X,Y)){const dep=-dB*1000;if(dep<3500&&apoGland(x,y,px,dep,X,Y))return;apZ=1}
   wallLayers(x,y,px,-dB*1000,X,Y,acral,S.body,sk,ft);apZ=0;
 }
+// Two examples where the section catches both an arteriole and its accompanying
+// venule in the wider fork of a septum. A round muscular wall and a thinner,
+// partially flattened venous profile. Both fade back to their bed at low power.
+function septalPair(x,y,px,u,v,scale){
+  const vein=v>0,dx=(u+(vein?7:0))*(vein?0.75:1),dy=(v+(vein?-20:17))*(vein?1.5:1),
+    r=hyp(dx,dy),R=vein?16.5:17;
+  if(r>=R)return;
+  const w=det(px,5*scale,22*scale),E=oE,H=oH;
+  oE=0;oH=0;vesselRing(x,y,px,dx*scale,dy*scale,r*scale,R*scale,(vein?3.1:7)*scale,vein?817:818);
+  gLab=w>0.5?(vein?'Venule':'Arteriole'):'Fibrous septum';
+  oE=mix(E,oE,w);oH=mix(H,oH,w);oR*=w
+}
+// At the dermal and fascial margins classify the same fat cell the septum
+// actually leaves here. A centre lost in the collagen cannot own a second
+// patch of adipose tissue on either bank.
+function wallCell(x,y,px,sh,sk,ft){
+  const own=fatLobule(x,y),b=vBS,bank=b>13.5&&b<155;
+  if(bank)fatBank(x,y,own,b-13.5);
+  if(!bank||!flN)fatSeed(x,y);
+  const ds=-sdf(sh,fcX/1000,fcY/1000)*1000;
+  const inside=ds>=sk+260*(vnoise(fcX/900,fcY/900,203)-0.5)&&ds<sk+ft;
+  // Away from the septal wall itself the cell is ready to draw. Reuse
+  // its rounded outline instead of searching for the same neighbours twice.
+  if(inside&&b>13.5+(px<16?0:px*0.5)){
+    gOrg='Subcutis';gLab='Adipose tissue';fat(x,y,px)
+  }else if(inside)wallLobule(x,y,px);
+  if(bank)fcS=0;
+  return inside
+}
+function wallLobule(x,y,px){
+  gOrg='Subcutis';fatLob(x,y,px);
+  if(gLab==='Fibrous septum'&&px<22){
+    if(abs(y-598176)<40&&abs(x+148304)<40)septalPair(x,y,px,x+148304,y-598176,1);
+    if(abs(y-594768)<40&&abs(x+89880)<40)septalPair(x,y,px,x+89880,y-594768,1)}
+}
 function wallLayers(x,y,px,dep,X,Y,acral,sh,sk,ft,deep,fw){ // dermis | subcutis | fascia (fw um thick, if given) | muscle (or what deep draws); at both edges of the subcutis each fat cell is kept or dropped whole
   const jz=sk+260*(vnoise(x/900,y/900,203)-0.5);
-  let fatH=dep>=jz&&dep<sk+ft;
-  if(px<30&&(abs(dep-jz)<75||abs(dep-sk-ft)<75)){fatSeed(x,y);const ds=-sdf(sh,fcX/1000,fcY/1000)*1000;fatH=ds>=sk+260*(vnoise(fcX/900,fcY/900,203)-0.5)&&ds<sk+ft}
-  if(fatH){gOrg='Subcutis';fatLob(x,y,px);return}
+  if(px<30&&(abs(dep-jz)<150||abs(dep-sk-ft)<150)){
+    if(wallCell(x,y,px,sh,sk,ft))return
+  }else if(dep>=jz&&dep<sk+ft){wallLobule(x,y,px);return}
   if(dep<sk+ft*0.5){skJz=1;skin(x,y,px,dep,X,Y,acral,sh,sk);skJz=0;return}
   if(dep<sk+ft+(fw===undefined?WFW:fw)){gOrg='Deep fascia';gLab='Dense connective tissue';fibroD(x,y,px,0.85,sh,dep);return}
   if(deep){deep(x,y,px);return}

@@ -290,12 +290,11 @@ function footMuscle(x,y,px,d,o){
 function footWall(x,y,px){
   const X=x/1000,Y=y/1000;if(Y<1590)return false;
   const dep=-gDb*1000;
-  if(Y>1718&&dep>3520){heelPad(x,y,px,dep);return}
+  if(Y>1718&&dep>3600){heelPad(x,y,px,dep);return}
   const acral=wallAt(x,y,X,Y);
-  if(Y>1718&&dep>wSk-220){
-    let z=dep,u=x,v=y;
-    if(px<30&&dep<wSk+220){fatSeed(x,y);u=fcX;v=fcY;z=-sdf(S.body,u/1000,v/1000)*1000}
-    if(z>=wSk+260*(vnoise(u/900,v/900,203)-0.5)){heelPad(x,y,px,dep);return}}
+  if(Y>1718&&dep>wSk-300){
+    if(heelPad(x,y,px,dep,wSk)!==false)return;
+    skJz=1;skin(x,y,px,dep,X,Y,acral,S.body,wSk);skJz=0;return}
   wallLayers(x,y,px,dep,X,Y,acral,S.body,wSk,wFt,footDeep,110*sstep(1672,1630,Y))
 }
 function footDeep(x,y,px){
@@ -312,28 +311,66 @@ function heelTile(o,X,Y,R,px){
   o.fn=footWall;
   if(!px||R>0.6||Y-R<=1718)return;
   const dep=-sdf(S.body,X,Y);
-  if(dep-R<3.52||abs(dep-6.8)<R+0.52)return;
+  if(dep-R<3.6||abs(dep-6.8)<R+0.6)return;
   const small=dep<6.8,x=X*1000;
   voroB(x+440*(vnoise(x/4000,Y/3.6,813)-0.5),Y*(small?1000:530),small?1450:4100,0.76,small?814:815);
   // The map to the chamber grid adds at most 0.25 R to a displacement R.
   // Beyond three times the rounding radius all the smoothing terms are zero.
-  if(vB>1250*R+(small?190:450))o.fn=small?heelSmall:heelLarge
+  if(vB>1250*R+(small?225:450))o.fn=small?heelSmall:heelLarge
 }
 function heelSmall(x,y,px){gOrg='Heel fat pad';gLab='Superficial fat chambers';fat(x,y,px)}
 function heelLarge(x,y,px){gOrg='Heel fat pad';gLab='Deep fat chambers';fat(x,y,px)}
-function heelPad(x,y,px,dep){
-  const w=sstep(1718000,1738000,y);
-  const mid=dep-6800-460*(vnoise(x/3200,y/3400,812)-0.5),small=mid<0;
-  const f=small?1:0.53;
+// Use the same bank selection as ordinary lobular fat. The separate cache
+// and disjoint chamber numbers keep the heel's centres out of the ordinary
+// lobules even when a tile crosses the edge of the pad.
+const heelSites=new Float64Array(64*8*5).fill(NaN);
+let heelOwn=0,heelSheet=0,heelHalf=0,heelGap=0;
+function heelChamber(x,y,dep){
+  const w=sstep(1718000,1738000,y),
+    mid=dep-6800-460*(vnoise(x/3200,y/3400,812)-0.5),small=mid<0,f=small?1:0.53;
   voroB(x+440*(vnoise(x/4000,y/3600,813)-0.5),y*f,small?1450:4100,0.76,small?814:815,w*(small?51:127));
-  const n=hyp(vNx,vNy*f),gap=vBS/n,hw=w*(small?39:115),sheet=abs(mid)-w*170;
-  const q=mn(sheet,gap-hw);
+  const n=hyp(vNx,vNy*f);
+  vNx/=n;vNy*=f/n;
+  heelOwn=(small?10000000:20000000)+vI*8191+vJ;
+  heelGap=vBS/n;heelHalf=w*(small?39:115);heelSheet=abs(mid)-w*170;
+  // Ease the two shoulders of the septum into the sheet.
+  const edge=heelGap-heelHalf,t=mx(0,36-abs(edge-heelSheet));
+  return mn(edge,heelSheet)-t*t/144
+}
+// A small cutaneous nerve crossing a stout septum in the heel, with a
+// cellular perineurial cuff around the pale rings of the myelinated fibres.
+function heelBundle(x,y,px){
+  const u=x-94698,v=y-1746000;
+  if(v<-56){septalPair(x,y,px,(u+13)/2,(v+125)/2,2);return}
+  const r=hyp(u,v*1.12);
+  if(r>57)return;
+  const w=det(px,10,44),E=oE,H=oH;oE=0;oH=0;
+  if(r<51){whiteK(x,y,px,3);gLab='Cutaneous nerve'}
+  else{
+    gLab='Perineurium';
+    oE=0.78+0.12*cos(2*r)*det(px,1,4);
+    oH=0.06+mix(0.1,ringN(atan2(v*1.12,u),r,r,54,15,1.1,6,px,1.8,0.22,819),det(px,1.5,4))}
+  oE=mix(E,oE,w);oH=mix(H,oH,w);if(w<0.5)gLab='Fibrous septum'
+}
+function heelPad(x,y,px,dep,skinDepth){
+  const q=heelChamber(x,y,dep),own=heelOwn,small=own<15000000,
+    sheet=heelSheet<heelGap-heelHalf,gap=heelGap,hw=heelHalf,nx=vNx,ny=vNy,
+    bank=px<30&&q>0&&q<170;
+  if(bank)fatBank(x,y,own,q,true);
+  if(skinDepth){
+    let u=x,v=y,z=dep;
+    if(px<30){
+      if(!bank||!flN)fatSeed(x,y);
+      u=fcX;v=fcY;z=-sdf(S.body,u/1000,v/1000)*1000}
+    if(z<skinDepth+260*(vnoise(u/900,v/900,203)-0.5)){if(bank)fcS=0;return false}}
   gOrg='Heel fat pad';gLab=small?'Superficial fat chambers':'Deep fat chambers';
   const c=aa(-q,px);
   if(c>=1||c>=0.5&&px<16){
-    if(sheet<gap-hw){gLab='Fibrous layer';fibroD(x,y,px,0.81,S.body,dep)}
-    else{gLab='Fibrous septum';septum(x,y,px,gap,vNx/n,vNy*f/n,0.78,hw)}
+    if(sheet){gLab='Fibrous layer';fibroD(x,y,px,0.81,S.body,dep)}
+    else{
+      gLab='Fibrous septum';septum(x,y,px,gap,nx,ny,0.78,hw);
+      if(abs(y-1745930)<132&&abs(x-94698)<80&&px<44)heelBundle(x,y,px)}
     return}
-  fat(x,y,px,q);
-  if(c>0&&px>=16){lobMix(c,0.78,FIBH,0,0);if(c>=0.5)gLab=sheet<gap-hw?'Fibrous layer':'Fibrous septum'}
+  fat(x,y,px,q);if(bank)fcS=0;
+  if(c>0&&px>=16){lobMix(c,0.78,FIBH,0,0);if(c>=0.5)gLab=sheet?'Fibrous layer':'Fibrous septum'}
 }

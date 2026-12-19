@@ -41,4 +41,21 @@ for(const sex of [0,1]){
     }
   }
 }
+// The free shafts fade before the embedded follicles. Check the mean
+// colour at the lid margin on either side of the old 56 um cut-off.
+const field=[];
+for(let j=-795;j<800;j+=20)for(let i=-795;i<800;i+=20){
+  const x=-86355.5+i,y=112393.9+j;
+  if(E.identify(x,y,1).organ==='Eyelid')field.push([x,y])
+}
+let last;
+for(const px of [16,32,48,55.99,56,64,128,256,384]){
+  const mean=[0,0,0];
+  for(const [x,y] of field){
+    const {rgb}=E.identify(x,y,px);
+    for(let i=0;i<3;i++)mean[i]+=rgb[i]/field.length
+  }
+  if(last)assert(mean.every((c,i)=>Math.abs(c-last[i])<4),'lid margin tone at '+px);
+  last=mean
+}
 console.log('lashes: four shafts continuous through the upper and lower lid margins, both sexes');
