@@ -2113,6 +2113,18 @@ function lymphNode(x,y,px,d,o){
 // ----- exocrine/endocrine -----
 const PNE=0.69,PNH=0.3;   // the exocrine pancreas from far off: the mean colour of its acini
 function pancreas(x,y,px,d,o){
+  // The main duct is drawn first. Let the common bile duct draw as
+  // far as its actual adventitia here: rounding the two lips carries
+  // it beyond the thickness of the straight wall at their union.
+  let nearDuct=false;
+  if(o.bile){
+    const db=sdf(o.bile.sh,x/1000,y/1000);
+    if(db<o.bile.ext&&tube(x,y,px,db,o.bile)!==false)return;
+    // Allow 0.1 mm beyond either wall for the whole acinus. The
+    // thinner duct only shares this coat within 2.5 mm of the join.
+    const rim=o.bile.ext+0.1;
+    nearDuct=db<rim||db<3.4&&sdf(o.main.sh,x/1000,y/1000)<rim
+  }
   const dep=-d*1000;
   if(dep<30){gLab='Capsule';fibroD(x,y,px,0.6,o,dep);return}
   let sb=1e9,snx=0,sny=0;
@@ -2128,13 +2140,21 @@ function pancreas(x,y,px,d,o){
     const cx=(x-Ix)/1000,cy=(y-Iy)/1000;
     if(sb<rI+Ri+50){voroB(x-Ix,y-Iy,2600,0.85,180);isl=vB>Ri+50}
     if(dep<400&&-1000*sdf(o.sh,cx,cy)<Ri+70||sdf(o.main.sh,cx,cy)<0.56+Ri/1000||
-       o.under&&sdf(o.under[0].sh,cx,cy)<0.87+Ri/1000)isl=false
+       o.bile&&!o.ductRoom(cx,cy,Ri+10))isl=false
   }
   const rEdge=isl?isletEdge(Ix,Iy,Ri):Ri;
   if(isl&&rI<rEdge){islet(x,y,px,Ix,Iy,Ri);return}
   const wl=det(px,40,180);
+  if(secDetail)profileUnit(x,y,189);else voroB(x,y,36,0.85,189);
+  // Continue the fibres of the adventitia into the spaces left by
+  // acini whose centres lie less than one acinar width from the wall.
+  if(nearDuct){
+    const k=(189&15)*80,cx=secDetail?sides[k+78]:x-vDx,cy=secDetail?sides[k+79]:y-vDy;
+    if(!o.ductRoom(cx/1000,cy/1000,38)){
+      const X=x/1000,Y=y/1000,wall=sdf(o.main.sh,X,Y)<sdf(o.bile.sh,X,Y)?o.main:o.bile;
+      gLab='Periductal connective tissue';
+      fibroL(sarc(wall.sh,X,Y)*1000,mrgG(o.main,o.bile,375,X,Y),px,0.45);return}}
   if(secDetail){
-    profileUnit(x,y,189);
     let depth=mn(vBS,sb-26);
     if(isl&&rI<Ri+60)depth=mn(depth,rI-rEdge-1);
     if(dep<75)depth=mn(depth,dep-30);
@@ -2149,7 +2169,6 @@ function pancreas(x,y,px,d,o){
     acinarSection(x,y,px,depth,189,duct,false,o);return;
   }
   // At low power retain the ducts and acinar outlines with their average nuclear stain.
-  voroB(x,y,36,0.85,189);
   const b0=vB,r=vF,ai=vI,aj=vJ,adx=vDx,ady=vDy,dh=h2(ai,aj,190),inr0=cellInr(ai,aj,36,0.85,189);
   let b=mn(b0,sb-26),inr=mn(inr0,sb+snx*adx+sny*ady-26),E,H;
   if(isl&&rI<Ri+60){b=mn(b,rI-rEdge-1);inr=mn(inr,hyp(Ix-adx,Iy-ady)-Ri-1)}
