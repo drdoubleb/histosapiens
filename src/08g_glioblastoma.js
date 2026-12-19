@@ -1,19 +1,49 @@
-// A diffuse high-grade glioma in the right centrum semiovale. Distances
-// here are in micrometres. Beyond the crowded core the infiltrating cells
-// share a field with the normal neurons and glia, up to the pial surface.
+// The dominant right hemispheric mass reaches the opposite centrum
+// semiovale through the body of the corpus callosum. Distances in µm.
+// The field used for the far stain also selects individual cell centres.
 function gbmFront(x,y){
-  const a=x+27000,b=y-50000,u=0.84*a+0.54*b,v=0.84*b-0.54*a;
-  return 8100-hyp(0.91*u,1.14*v)-9800*sstep(54700,59300,y+(x+25000)*0.147)+5600*(vnoise(u/4100,v/3600,2901)-0.5)+
-    2400*(vnoise(u/2270,v/810,2902)-0.5)+750*(vnoise(x/610,y/348,2903)-0.5)
+  const r=abs(x);
+  // Omit the distant focus only where its field has fallen below
+  // the threshold for even isolated tumor cells.
+  let front=-1e5;
+  if(x< -9000){
+    const a=x+27000,b=y-50000,u=0.84*a+0.54*b,v=0.84*b-0.54*a;
+    front=8100-hyp(0.91*u,1.14*v)-9800*sstep(54700,59300,y+(x+25000)*0.147)+5600*(vnoise(u/4100,v/3600,2901)-0.5)+
+      2400*(vnoise(u/2270,v/810,2902)-0.5)+750*(vnoise(x/610,y/348,2903)-0.5)
+  }else if(x>9000){
+    const a=x-24900,b=y-51000,u=0.78*a-0.63*b,v=0.78*b+0.63*a;
+    front=5530-hyp(0.81*u,1.15*v)-7800*sstep(55600,60000,y-0.13*a)+3980*(vnoise(u/3800,v/2760,2937)-0.5)+
+      2050*(vnoise(u/1630,v/720,2938)-0.5)+660*(vnoise(x/423,y/680,2939)-0.5)
+  }
+  if(r>28000||y<42000)return front;
+  // Follow the callosal arch above both lateral ventricles. Narrow
+  // centrally, the fibres fan superiorly as they reach each hemisphere.
+  const fan=sstep(10100,20700,r),axis=58200+0.00000243*x*x-9310*sstep(11800,29500,r),
+    d=y-axis+475*(vnoise(x/3100,y/1370,2940)-0.5),end=mx(0,r-21500),
+    bridge=1520+3250*(vnoise(x/4220,d/930,2941)-0.5)+1640*(vnoise(x/1310,y/481,2942)-0.5)-
+      mix(0.00087+0.00133*vnoise(x/2810,d/2440,2945),d<0?0.000146:0.00028,fan)*d*d-0.00031*end*end;
+  return -sMin(-front,-bridge,1850)
+}
+// The folded cortical surface lies very close to this white tract.
+// Allow dense tumor in its interior while sparing both margins.
+function gbmDepth(x,y){
+  const dc=cerDepth(x/1000,y/1000,S.cortex);
+  if(abs(x)>17400||y<53000)return dc;
+  // The fibres spread above the ventricle as they turn laterally.
+  const w=sstep(17400,13300,abs(x))*sstep(53000,56000,y);
+  return mx(dc*(1-w),-2.43*sdf(S.callosum,x/1000,y/1000))
 }
 // Viable side positive. Smaller winding ribbons of necrosis in the
 // periphery merge with extensive geographic necrosis in the middle.
 function gbmGap(x,y){
-  const a=x+27000,b=y-50000,
-    u=0.94*a+0.34*b+540*(vnoise(x/821,y/517,2904)-0.5),
-    v=0.94*b-0.34*a+593*(vnoise(x/673,y/591,2905)-0.5),
-    centre=hyp(0.88*u,1.19*v)-2160+3130*(vnoise(u/1350,v/868,2906)-0.5),
-    ribbon=1180*(0.78-vnoise(u/1050,v/561,2907))+0.26*mx(0,hyp(u,v)-4650);
+  // No necrosis in the intervening tract. The smaller left focus
+  // has its own orientation and pattern of necrosis.
+  if(abs(x)<15000)return 1000;
+  const left=x>0,a=left?1.56*(x-24900):x+27000,b=left?1.56*(y-51000):y-50000,
+    u=(left?0.82*a-0.57*b:0.94*a+0.34*b)+540*(vnoise(x/821,y/517,2904)-0.5),
+    v=(left?0.82*b+0.57*a:0.94*b-0.34*a)+593*(vnoise(x/673,y/591,2905)-0.5),
+    centre=hyp(0.88*u,1.19*v)-2160+3130*(vnoise(u/1350,v/868,left?2943:2906)-0.5),
+    ribbon=1180*(0.78-vnoise(u/1050,v/561,left?2944:2907))+0.26*mx(0,hyp(u,v)-4650);
   return sMin(centre,ribbon,277)+363*(vnoise(u/350,v/238,2908)-0.5)+45*(vnoise(x/70,y/95,2909)-0.5)
 }
 // Rotate and bend the cellularity field at several lengths so that
@@ -22,10 +52,10 @@ function gbmPatch(x,y){
   const u=x*0.86-y*0.51+105*sin(y/171),v=y*0.86+x*0.51+95*sin(x/142);
   return 0.50*vnoise(u/478,v/303,2910)+0.31*vnoise(x/141,y/193,2934)+0.19*vnoise(u/64,v/87,2935)
 }
-function gbmMass(x,y,px){
+function gbmMass(x,y,px,d,o){
   const front=gbmFront(x,y);
   if(front< -4050)return false;
-  const dc=cerDepth(x/1000,y/1000,S.cortex);
+  const dc=gbmDepth(x,y);
   if(dc<0.08)return false;
   const load=sstep(-4050,1980,front)*sstep(0.08,2.7,dc);
   if(load<0.001)return false;
@@ -37,7 +67,8 @@ function gbmMass(x,y,px){
   let host=0;
   if(load<1){
     host=1-sstep(0.25,1,load);
-    cerebrum(x,y,px,0,S.cortex);
+    if(o.sh===S.callosum){whiteM(x,y,px);gLab='Commissural fibres'}
+    else cerebrum(x,y,px,0,S.cortex);
     oE*=host;oH*=host;oR*=host;
     if(load<0.68)label=load<0.07?gLab:'Glioblastoma · infiltrating edge'
   }
@@ -60,6 +91,7 @@ function gbmNecrosis(x,y,px,gap){
   const n=vnoise(x/185,y/137,2911),debris=0.1+0.5*sstep(-181,0,gap)+0.23*n;
   const w=det(px,0.9,5);
   let e=0.59+0.32*(n-0.5)+0.07*(vnoise(x/72,y/41,2912)-0.5),h=0;
+  if(px>2&&px<128)e+=0.09*sstep(2,6,px)*detL(px,16,128)*lowGrain(x,y);
   if(w){
     const g=speck(0.42*x,0.42*y),r=vnoise(x/12,y/9,2913);
     e+=w*(0.24*g+0.31*(r-0.5)-0.22*sstep(0.72,0.97,r));
@@ -74,10 +106,20 @@ function gbmNecrosis(x,y,px,gap){
   }
   oH+=0.054+mix(0.124*debris,h,w)-0.041*w*(1-w);oE+=e-0.062*(1-w);oY+=0.009*(1-w)
 }
+// Share the long axis and area estimate between resolved and blurred
+// profiles. The largest nuclei occur away from pseudopalisades.
+function gbmLong(z,q,pal){
+  return mix(3.36+3.29*z+(q>0.952&&pal<0.35?1.91:0),5.2+1.8*q,pal)
+}
+function gbmShort(a,q,k,pal){return mix(a*(0.46+0.29*k),2.63+q,pal)}
 function gbmTissue(x,y,px,patch,palisade,load,host,gap){
-  const w=det(px,1.5,7),crowd=mix(0.33+0.42*patch,0.985,palisade)*load;
+  // The viewer halves the sample spacing at each step. Introduce nuclei
+  // by octave, with a faint contribution at 8 µm, before sharpening their
+  // boundaries. Keep larger-scale variation in the unresolved cell field.
+  const w=detL(px,1.5,16),crowd=mix(0.33+0.42*patch,0.985,palisade)*load;
   let e=0.421-0.062*patch,h=0.038+0.05*patch;
-  if(w){
+  if(px>4&&px<128)h+=0.136*sstep(4,14,px)*detL(px,16,128)*lowGrain(x,y);
+  if(px<3.4){
     // Fine intersecting processes, rather than distinct cell membranes.
     const a=vnoise(x/104,y/125,2917),u=0.86*x+0.52*y,v=0.86*y-0.52*x;
     e+=det(px,0.69,3.4)*(0.16*speck(u/17,v/1.35+0.65*sin(u/16))+
@@ -93,14 +135,27 @@ function gbmTissue(x,y,px,patch,palisade,load,host,gap){
   if(!w)return;
   // Look across lattice boundaries. Large, irregular nuclei can extend
   // well beyond their nearest neighbour. Never clip the third one.
-  if(!gbmSites)gbmSites=new Float64Array(512*9);
+  // Before a nucleus is resolved, distribute its stain over a soft
+  // footprint at the same centre. Estimate its size and occupancy from
+  // the local cell density without constructing the subcellular detail.
+  const fine=det(px,4,8);
+  if(fine&&!gbmSites)gbmSites=new Float64Array(512*9);
   const data=gbmSites,col=floor(x/10.6),row=floor(y/10.6);
-  let nuclear=0;
+  let nuclear=0,soft=0;
   for(let j=row-1;j<=row+1;j++)for(let i=col-1;i<=col+1;i++){
     const key=hi(i,j,2918),slot=(key&511)*9;
     const cx=(i+0.5+0.81*((key&65535)/65536-0.5))*10.6,
       cy=(j+0.5+0.81*((key>>>16)/65536-0.5))*10.6,dx=x-cx,dy=y-cy;
-    if(dx*dx+dy*dy>125)continue;
+    const d2=dx*dx+dy*dy;
+    if(d2>125)continue;
+    if(fine<1&&gap>7&&h2(i,j,2919)<crowd){
+      const q=h2(i,j,2921),z=h2(i,j,2920),
+        a=gbmLong(z,q,palisade),
+        area=a*gbmShort(a,q,h2(i,j,2922),palisade),
+        r2=mn(125,0.54*px*px+2*area),m=mx(0,1-d2/r2);
+      soft+=m*m*3*area/r2*(0.78+0.56*q+0.31*z)
+    }
+    if(!fine)continue;
     if(data[slot]!==i||data[slot+1]!==j)gbmSeed(cx,cy,i,j,data,slot);
     const kind=data[slot+2];
     if(!kind)continue;
@@ -108,15 +163,16 @@ function gbmTissue(x,y,px,patch,palisade,load,host,gap){
       q=data[slot+7],z=data[slot+8],u=dx*c+dy*s,v=dy*c-dx*s;
     const bend=(q-0.5)*0.63*u*u/a,irregular=kind===2?0.315:0.087,
       t=v+bend+irregular*b*sin(0.78*u+11*z);
-    const soma=sstep(1.59,0.72,hyp((u+1.55)/a,t/(b+0.58)))*sstep(125,85,dx*dx+dy*dy);
-    oE+=w*soma*(0.063+0.23*q);
+    const soma=sstep(1.59,0.72,hyp((u+1.55)/a,t/(b+0.58)))*sstep(125,85,d2);
+    oE+=w*fine*soma*(0.063+0.23*q);
     if(kind===3)nuclear=mx(nuclear,gbmMitosis(u,v,px,z));
     else{
       nuclear=mx(nuclear,nucl(u,t,a,b*(1+irregular*sin(u+z)),1,0,px,1.39+q*1.1,(1-z)*0.913));
       if(kind===2&&nM>0.5)gLab='Glioblastoma · pleomorphic glial cell'
     }
   }
-  oH+=nuclear*w*(1-0.169*sstep(0.3,1.65,px)*w)
+  oE+=0.18*soft*w*(1-fine);
+  oH+=mix(soft,nuclear,fine)*w*(1-0.169*sstep(0.3,1.65,px)*w)
 }
 // Site geometry is independent of the section scale and of neighbouring
 // pixels. Cache the last few rows on demand, keyed by both cell indices.
@@ -126,11 +182,11 @@ function gbmSeed(x,y,i,j,data,slot){
   const gap=gbmGap(x,y);
   if(gap<10)return;
   const patch=gbmPatch(x,y),pal=sstep(56+124*patch,24,gap),front=gbmFront(x,y),
-    dc=cerDepth(x/1000,y/1000,S.cortex);
+    dc=gbmDepth(x,y);
   const crowd=mix(0.33+0.42*patch,0.985,pal)*sstep(-4050,1980,front)*sstep(0.08,2.7,dc);
   if(h2(i,j,2919)>crowd||front>1740&&gap>30&&gbmVessels(x,y,0,true)<8.6)return;
   // At the infiltrating margin preserve the native neuronal somata.
-  if(dc<2.86&&crowd<0.54){
+  if(dc<2.86&&crowd<0.54&&(y<56000||sdf(S.callosum,x/1000,y/1000)>=0)){
     cxO=S.cortex;
     if(!cxClear(x,y,3.2))return
   }
@@ -138,9 +194,9 @@ function gbmSeed(x,y,i,j,data,slot){
   let angle=PI*h2(i,j,2923);
   // Elongated, closely packed nuclei fan away from necrosis.
   if(z<pal)angle=atan2(gbmGap(x,y+9)-gap,gbmGap(x+9,y)-gap)+0.98*(k-0.5);
-  const large=q>0.952&&pal<0.35,a=mix(3.36+3.29*z+(large?1.91:0),5.2+1.8*q,pal);
+  const large=q>0.952&&pal<0.35,a=gbmLong(z,q,pal);
   data[slot+2]=k<0.0055&&pal<0.34?3:large?2:1;
-  data[slot+3]=a;data[slot+4]=mix(a*(0.46+0.29*k),2.63+q,pal);
+  data[slot+3]=a;data[slot+4]=gbmShort(a,q,k,pal);
   data[slot+5]=cos(angle);data[slot+6]=sin(angle);data[slot+7]=q;data[slot+8]=z
 }
 function gbmMitosis(u,v,px,z){
@@ -163,7 +219,7 @@ function gbmVessels(x,y,px,probe){
   const tuft=kind>0.834,scale=tuft?mn(1.1,(cellInr(i,j,168,0.67,2924)-1)/64):1;
   if(vF>(tuft?64*scale:19)+15)return 999;
   const cx=x-dx,cy=y-dy;
-  if(gbmFront(cx,cy)<2260||cerDepth(cx/1000,cy/1000,S.cortex)<2.87||
+  if(gbmFront(cx,cy)<2260||gbmDepth(cx,cy)<2.87||
     gbmGap(cx,cy)<(tuft?184:139))return 999;
   const angle=h2(i,j,2927)*PI,c=cos(angle),s=sin(angle);
   let u=dx*c+dy*s,v=(dy*c-dx*s)*1.15;

@@ -16,7 +16,8 @@ const markers={
   ptc:/papillary (?:thyroid carcinoma|microcarcinoma)/i,
   colon:/adenocarcinoma/i,
   adenoma:/Tubular adenoma/i,
-  gbm:/Glioblastoma/,
+  gbm:/Glioblastoma/,med:/Medulloblastoma/,
+  ftc:/follicular thyroid carcinoma/i,lung:/Lung adenocarcinoma/,
   gct:/Giant cell tumor/,
   idc:/Invasive ductal carcinoma|Ductal carcinoma in situ|Metastatic breast carcinoma/,
   rcc:/Clear cell (?:RCC|renal cell carcinoma)/i,
@@ -39,6 +40,15 @@ const findings=new Map([
   ['Low-grade dysplasia','dysplastic gland'],['Desmoplastic trichilemmoma','desmoplastic stroma'],
   ['Branching papillary cores','fibrovascular core'],['Capillary loop','capillary loop'],
   ['Hard palate papule','fibrous core'],
+  ['Right upper lobe nodule','desmoplasia'],['Lepidic growth','lepidic growth'],
+  ['Tumor on an alveolar septum','lepidic growth'],['Invasion into lung','desmoplasia'],
+  ['Acinar growth','acinar growth'],['Atypia in an acinus','acinar growth'],
+  ['Papillary growth','papillary growth'],['Fibrovascular core','fibrovascular core'],
+  ['Microfollicles','colloid'],['Follicular cells','follicular cells'],
+  ['Angioinvasion','tumor thrombus · colloid'],['Tumor thrombus','endothelium over tumor thrombus'],
+  ['Cerebellar margin','cerebellar margin'],['Sheets of small blue cells','small blue cells'],
+  ['Homer Wright rosette','Homer Wright rosette'],['Mitotic activity','mitotic figure'],
+  ['Apoptotic bodies','apoptosis'],['Intact tumor capsule','fibrous capsule'],
   ['Infiltrating cortex','infiltrating edge'],['Geographic necrosis','geographic necrosis'],
   ['Pseudopalisading','pseudopalisading cells'],['Microvascular proliferation','glomeruloid microvascular proliferation'],
   ['Pleomorphism and mitosis','mitotic figure'],['Osteoclast-like giant cell','osteoclast-like giant cell'],
@@ -114,7 +124,7 @@ for(const c of cases){
 // Switch directly between independent cases in a single engine. Compare
 // with normal at the same points, including the breast and axillary node
 // after the other anatomy has been drawn.
-const independent=['gbm','gct','idc','rcc','athero'];
+const independent=['gbm','med','lung','ftc','gct','idc','rcc','athero'];
 for(const id of independent)for(const st of cases.find(c=>c.id===id).stops){
   E.setPlane(st.pl);E.setSex(st.sex||0);
   const point=[st.x*1000,st.y*1000,0.5];
@@ -142,6 +152,161 @@ for(const sex of [0,1]){
   assert(rim>700&&core>700&&dense/rim>0.19+debris/core,'glioblastoma pseudopalisading');
   assert(red>75,'red cells within the vascular tuft')
 }
+// Trace a continuous path through the callosal white matter between both
+// foci. The callosal sulcus, ventricles and septum must remain unchanged.
+E.setPlane(0);
+for(const sex of [0,1]){
+  E.setSex(sex);
+  const path=[[-27,50],[-22,54],[-18,56.5],[-14,58.5],[0,58.2],[14,58.5],[18,56.5],[22,54],[24.9,51]],
+    spared=[[0,55.5],[-10,56],[10,56],[-12,61.4],[12,61.4],[0,60.4],[0,60.1],[-14.1,49.6],[18.4,48.2]];
+  for(const px of [0.5,4,16,64]){
+    E.setPathology('');
+    const normal=spared.map(([x,y])=>E.identify(x*1000,y*1000,px));
+    E.setPathology('gbm');
+    for(let k=1;k<path.length;k++)for(let j=0;j<=40;j++){
+      const [a,b]=path[k-1],[c,d]=path[k],x=a+(c-a)*j/40,y=b+(d-b)*j/40;
+      const q=E.identify(x*1000,y*1000,px);
+      assert.match(q.part,/^Glioblastoma/,'interrupted callosal spread at '+x+', '+y);
+      if(Math.abs(x)<=14)assert.equal(q.organ,'Corpus callosum')
+    }
+    spared.forEach(([x,y],i)=>assert.deepEqual(E.identify(x*1000,y*1000,px),normal[i]));
+  }
+}
+
+// Zooming in used to introduce all the glioma nuclei in one step. A
+// mean stain check missed it. Compare texture in the same viable 320 µm
+// field and check that soft nuclear groups sharpen at the same sites.
+{
+  E.setSex(0);E.setPlane(0);E.setPathology('gbm');
+  function patch(px){
+    const n=320/px,rgb=new Uint8ClampedArray(4*n*n);
+    E.renderTile(-24465,46340,px,n,rgb);
+    const red=Array.from({length:n*n},(_,i)=>rgb[4*i]);
+    const mean=red.reduce((v,r)=>v+r,0)/red.length;
+    const d=red.map(r=>r-mean),sd=Math.sqrt(d.reduce((v,r)=>v+r*r,0)/red.length);
+    return {n,d,mean,sd}
+  }
+  const [low,mid,high]=[16,8,4].map(patch);
+  assert(low.sd>3&&mid.sd>low.sd+4&&mid.sd>0.34*high.sd&&mid.sd<0.72*high.sd,'progressive glioma texture');
+  assert(Math.abs(low.mean-mid.mean)<6&&Math.abs(mid.mean-high.mean)<5,'glioma tone');
+  let xy=0,xx=0,yy=0;
+  for(let k=0;k<mid.d.length;k++){
+    const i=2*(Math.floor(k/mid.n)*high.n+k%mid.n);
+    const a=mid.d[k],b=high.d[i]+high.d[i+1]+high.d[i+high.n]+high.d[i+high.n+1];
+    xy+=a*b;xx+=a*a;yy+=b*b
+  }
+  assert(xy/Math.sqrt(xx*yy)>0.75,'nuclei shift during zoom')
+}
+
+// Verify narrowing of the fourth ventricle and preservation of native
+// granule cells at the opposite margin. Coordinates in micrometres.
+E.setPlane(1);
+for(const sex of [0,1]){
+  E.setSex(sex);
+  const medAt=(x,y,p=0.25)=>E.identify(x,y,p).part;
+  E.setPathology('med');
+  for(const p of [0.25,1,4,16,64]){
+    assert.equal(medAt(25500,127000,p),'Fourth ventricle');
+    assert.equal(medAt(26720,127000,p),'Medulloblastoma · small blue cells');
+    assert.equal(medAt(53470,126000,p),'Medulloblastoma · cerebellar margin');
+    assert.equal(medAt(53780,126000,p),'Granular layer')
+  }
+  for(const p of [0.25,0.5,1,2]){
+    assert.equal(medAt(42050,126070,p),'Medulloblastoma · Homer Wright rosette');
+    assert.equal(medAt(41979,126091,p),'Medulloblastoma · capillary');
+    assert.equal(medAt(41907,126294,p),'Medulloblastoma · mitotic figure');
+    assert.equal(medAt(41944,126296,p),'Medulloblastoma · mitotic figure');
+    assert.equal(medAt(41896,126078,p),'Medulloblastoma · apoptosis')
+  }
+  // Sample outward from the neuropil core into its palisade of nuclei.
+  let dark=0;
+  for(let i=0;i<32;i++){
+    const theta=i*Math.PI/16;
+    for(let r=10;r<=17;r++){
+      if(E.identify(42050+r*Math.cos(theta),126070+r*Math.sin(theta),0.25).rgb[0]<130){dark++;break}
+    }
+  }
+  assert(dark>=22);
+  assert(E.identify(42050,126070,0.25).rgb[0]>202);
+  E.setPathology('');
+  assert.equal(medAt(26720,127000),'Fourth ventricle');
+  assert.equal(medAt(53470,126000),'Granular layer');
+  assert.equal(medAt(42050,126070),'White matter')
+}
+
+// Lepidic cells mantle the original septum. Invasive glands and papillae
+// have different topologies when traced across a single profile.
+for(const sex of [0,1]){
+  E.setSex(sex);E.setPlane(0);
+  const intact=[[-114102,346984],[-118533,349070],[-118293,349070],[-118405,348620],
+    [-118280,348620],[-118260,348620],[-125381,351500],[-125398,351500]];
+  for(const px of [0.25,1,4,16]){
+    const sample=()=>intact.slice(px>10?1:0).map(([x,y])=>E.identify(x,y,px));
+    E.setPathology('');const normal=sample();
+    E.setPathology('lung');assert.deepEqual(sample(),normal)
+  }
+  const trace=(x,y,dx,dy,n)=>{
+    const parts=[];
+    for(let i=0;i<n;i++){
+      const part=E.identify(x+i*dx,y+i*dy,0.25).part.replace('Lung adenocarcinoma · ','');
+      if(part!==parts[parts.length-1])parts.push(part)
+    }
+    return parts.join('/')
+  };
+  assert.match(trace(-114102,346965,0,1,47),/Alveoli\/lepidic growth\/.*Alveolar septum\/.*lepidic growth\/Alveoli/);
+  assert.match(trace(-112260,350444,2,0,320),/desmoplasia\/acinar growth\/gland lumen\/acinar growth\/desmoplasia/);
+  assert.match(trace(-115710,351061,2,0,90),/papillary space\/papillary growth\/fibrovascular core\/papillary growth\/papillary space/)
+}
+E.setPathology('');
+
+// Follicular thyroid carcinoma. Verify the unbroken tongues through
+// the nodule capsule and into a vein, with fibrin and endothelium on
+// the plug. The two deposits must actually replace trabecular bone.
+E.setPlane(0);E.setPathology('ftc');
+assert(E.identify(15200,270314,512).rgb.every(Number.isFinite));
+for(const sex of [0,1]){
+  E.setSex(sex);
+  const controls=[[-24500,279000],[13000,262600],[-124000,849000],[116000,911000]],
+    sample=([x,y])=>E.identify(x,y,0.5);
+  E.setPathology('');
+  const normal=controls.map(sample);
+  E.setPathology('ftc');
+  assert.deepEqual(controls.map(sample),normal);
+  for(const px of [0.25,1,4,16]){
+    const part=(x,y)=>E.identify(x,y,px).part;
+    assert(part(21965.5,270012).endsWith(' · colloid'));
+    assert(part(21988,270011.5).endsWith(' · follicular cells'));
+    assert(part(28940,267000).endsWith('fibrous capsule'));
+    for(let x=28100;x<=30950;x+=8){
+      const p=part(x,269977);
+      assert(p.startsWith('Follicular thyroid carcinoma')&&!/fibrous capsule|compressed stroma/.test(p));
+      if(x>=29200)assert(p.includes('capsular invasion'))
+    }
+    assert(part(14968,270100).endsWith('capsular vein wall'));
+    assert(part(15007,270100).endsWith('capsular vein lumen'));
+    assert(part(15230,270053).endsWith('tumor thrombus · colloid'));
+    for(let x=15230;x<=15750;x+=5)assert(!/capsule|vein wall|vein lumen/.test(part(x,270100)));
+    assert(part(15206,270290).endsWith('endothelium over tumor thrombus'));
+    assert(part(15200,270314).endsWith(' · fibrin'))
+  }
+  for(const [x,y,site] of [[-124000,858000,'Ilium'],[116000,924000,'Femoral neck']]){
+    const field=()=>{
+      const out=[];
+      for(let i=-20;i<=20;i++)for(let j=-20;j<=20;j++)out.push(E.identify(x+i*100,y+j*100,1));
+      return out
+    };
+    E.setPathology('');const before=field();
+    assert(before.filter(q=>q.part==='Trabecular bone').length>70);
+    E.setPathology('ftc');const after=field();
+    assert(after.every(q=>q.organ===site&&q.part.startsWith('Metastatic follicular thyroid carcinoma')));
+    assert(after.filter(q=>q.part.endsWith(' · colloid')&&q.rgb[1]<180).length>45);
+    assert(after.filter(q=>q.part.endsWith(' · follicular cells')&&q.rgb[0]<150).length>60);
+    E.setPathology('');assert.deepEqual(field(),before);
+    E.setPathology('ftc');assert.deepEqual(field(),after)
+  }
+}
+E.setPathology('');
+
 // Giant cell tumor occupies one distal femur. Preserve the articular
 // surface. Separate blue nuclear profiles share a single pink cytoplasm.
 E.setPlane(0);

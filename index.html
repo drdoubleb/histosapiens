@@ -345,7 +345,7 @@ body.bare #title{left:270px}
 
 <script>
 function HistoEngine(){'use strict';
-const $N=new Float64Array(404);
+const $N=new Float64Array(411);
 const PI=Math.PI,TAU=PI*2,abs=Math.abs,sqrt=Math.sqrt,floor=Math.floor,sin=Math.sin,cos=Math.cos,atan2=Math.atan2,exp=Math.exp;
 function mn(a,b){return a<b?a:b}
 function mx(a,b){return a>b?a:b}
@@ -5294,8 +5294,8 @@ fAd=fA*jd;fA*=jt;if(o.valve)jt=1;vil*=jt;if(fl)tad=mx(tad,fl-tm-tsm-tmp)}
 if(muc===mucColon&&o.bands&&g>tm+tsm)tmp=o.bands(x/1000,y/1000);
 const tot=tm+tsm+tmp+tad;
 if(g>tot||o.taper&&tot<80)return false;
-if(o.open&&g>0&&$N[402]>-4.5){
-const dS=-$N[402]*1000,k=700,h=c01(0.5+0.5*(dS-g)/k),dep=mix(dS,g,h)-k*h*(1-h);
+if(o.open&&g>0&&$N[409]>-4.5){
+const dS=-$N[409]*1000,k=700,h=c01(0.5+0.5*(dS-g)/k),dep=mix(dS,g,h)-k*h*(1-h);
 if(dep<0){gOrg=o.reg&&o.reg(x/1000,y/1000).lumName||nm;gLab='Lumen';return}
 if(o.openBare)g=dep;
 else{
@@ -7372,7 +7372,7 @@ function earCanal(x,y,px,d,o){
 const X=o.s*x/1000,Y=y/1000;if(drumSide(o,X,Y)<0.04)return false;
 const g=d*1000;gOrg='External acoustic meatus';
 if(g<0){gLab='Lumen';$N[5]+=0.0035;$N[3]+=0.008;return}
-if(g>-$N[402]*1000||g>mix(280,1700,sstep(60,66,X)))return false;
+if(g>-$N[409]*1000||g>mix(280,1700,sstep(60,66,X)))return false;
 if(X>62&&g>300&&px<30){
 voro(x,y,820,0.8,681);const cx=x-$N[8],cy=y-$N[9],cr=190,gc=sdf(o.sh,cx/1000,cy/1000)*1000;
 if(h2(vI,vJ,682)<0.7&&$N[7]<cr&&o.s*cx/1000>62.5&&gc>330+cr&&gc<mix(280,1700,sstep(60,66,o.s*cx/1000))-cr-30){sweatSection(x,y,px,true,cx,cy,h2(vI,vJ,1143)*PI);return}}
@@ -7901,7 +7901,7 @@ if(dl<1.1){ligamentT(sl*1000+2e5,$N[272]*1000+5000,px,Y<1246?dF:Y>1278?sdf(K.hea
 underLCL=xl<$N[271]&&sl>0.5&&sl<KLCLL-0.5;
 if(xl>$N[271]&&Y<1285.5&&dl<1.1+3*sstep(1248,1253,Y)){
 wallAt(x,y,X,Y);
-if(-$N[402]*1000<$N[99]+$N[100]+WFW+iliotibialWidth(Y))return false;
+if(-$N[409]*1000<$N[99]+$N[100]+WFW+iliotibialWidth(Y))return false;
 gLab='Loose connective tissue';fibro(x,y,px,0.51,709);return}}
 const dc=plDist(med?KMCL:KCAP,xl,Y),sc=$N[270],Lc=med?KMCLL:KCAPL,hw=med?1.05:0.7*sstep(0,5,sc)*sstep(Lc,Lc-5,sc),inside=(med?xl>$N[271]:xl<$N[271])&&sc>0.3&&sc<Lc-0.3;
 if(dc<hw||med&&inside&&dc<hw+sstep(1296,1299,Y)){
@@ -8504,7 +8504,7 @@ $N[324]=0;
 let lpT=2100;$N[325]=0;
 const LPP=118;
 const LPE=[0.5,0.45],LPH=[0.34,0.31];
-function lipM(x,y){return sstep(1000,2400,-$N[402]*1000+350*(vnoise(x/900,y/900,171)-0.5))}
+function lipM(x,y){return sstep(1000,2400,-$N[409]*1000+350*(vnoise(x/900,y/900,171)-0.5))}
 function lipBed(x,y,px,dd,m,w){
 if(dd<110&&px<8){voro(x,y,75,0.9,221);
 if(h2(vI,vJ,222)<0.35*(1-0.7*m)&&$N[7]<6){gLab='Capillary';if($N[7]>4.2){$N[4]+=0.3;$N[3]+=0.5}else oR+=rbcM(x,y,px,223,0.8)*1.4;return}}
@@ -8513,7 +8513,7 @@ fibro(x,y,px,mix(mix(0.46,0.74,sstep(50,260,dd)),mix(0.4,0.74,w),m),219);
 if(q>0){$N[4]=e0+mix($N[4]-e0,0.3,q);$N[3]=h0+mix($N[3]-h0,0.02,q);cellsN(x,y,px,9.6,0.42*q,2.4,1.95,0.2,132)}
 }
 function lipCover(a,d,px,x,y,k0,m){
-const k=k0>=0.85?1:k0/0.85,sb=k>0?sarc(PL[gPl].body,x/1000,y/1000)*1000:0,red=(1-m)*(1-k),eK=mix(mix(0.8,1,sstep(1500,4300,-$N[402]*1000)),0.55,$N[324]);
+const k=k0>=0.85?1:k0/0.85,sb=k>0?sarc(PL[gPl].body,x/1000,y/1000)*1000:0,red=(1-m)*(1-k),eK=mix(mix(0.8,1,sstep(1500,4300,-$N[409]*1000)),0.55,$N[324]);
 const sj=k>0?skinProfile(sb,y/1000,0,false,px):0,sc=k>0?$N[90]:0;
 const kr=mix(9*(1-sstep(0.1,0.55,m)),sc,k);
 const J=mix(mix(205+28*sin(TAU*a/230+3*vnoise(a/600,1,1101)),(330+60*sin(TAU*a/260+3*vnoise(a/700,1,391)))*eK,m),sj-sc,k);
@@ -9811,6 +9811,7 @@ tr.fn=proximalAirway;
 const airR=bronchialTree(true,tr),airL=bronchialTree(false,tr);
 const ptS=s=>EL(s*13,262.6,1.45,2.7,0,2),ptI=s=>EL(s*22.5,298.4,1.5,2.7,s*0.7,2),ptSh=[[ptS(1),ptI(1)],[ptS(-1),ptI(-1)]];
 both(s=>add('Thyroid',SP(sgn([[12.2,252],[19,245],[28,251],[32.5,270],[29,290],[20,299],[13,292],[12,272]],s),2),0,thyroid,{pt:ptSh[s>0?0:1]}));
+addFtc(ORG.find(o=>o.fn===thyroid&&o.sh.bx0>0));
 both(s=>add('Superior parathyroid gland',ptSh[s>0?0:1][0],0,parathyroid));
 both(s=>NEW(add('Inferior parathyroid gland',ptSh[s>0?0:1][1],0,parathyroid)));
 $N[364]-=4;
@@ -9870,6 +9871,7 @@ const lungL=SP([[44,312],[72,314],[106,330],[131,364],[139,430],[138,500],[135,5
 add('Left lung',lungL,0.066,lung,
 lungProfiles(airL,[FIS([[145,414],[136,434],[123,450],[111,456],[101,455]])],nodes.left,lungL,[pt,ls,li]));
 const lungR=SP([[-45,312],[-72,314],[-106,330],[-131,364],[-139,430],[-138,500],[-135,558],[-110,550],[-70,541],[-44,537],[-43,500],[-44,455],[-39,418],[-34,396],[-30,370],[-29,338]],2,true);
+NEW(add('Right lung',EL(-114,351.5,7.4,7.4,0,1),0,luMass,{path:'lung'}));
 add('Right lung',lungR,0.066,lung,
 lungProfiles(airR,[FIS([[-71,411],[-80,410],[-112,408],[-145,407]]),FIS([[-145,411],[-129,431],[-103,444],[-82,445],[-70,441]])],nodes.right,lungR,[rpa,rs,ri]));
 addDiaphragm([[-137,566],[-100,556],[-55,547],[0,543.5],[40,545],[90,553],[137,566]],false,ivt);
@@ -10279,7 +10281,9 @@ both(s=>NEW(add('Dentate nucleus',s<0?mirS(dent):dent,0,deepGrey,{k:3})));
 stemC.cb=cb;
 const cbSh=mkShape(cp,1,0.15);
 both(s=>add('Cerebellum',s<0?mirS(cbSh):cbSh,0,cerebellum,cb));
-NEW(add('Corpus callosum',ST([[-26,61.5],[-14,58.8],[0,58.2],[14,58.8],[26,61.5]],2.1,3),0,wm('Commissural fibres')));
+S.callosum=ST([[-26,61.5],[-14,58.8],[0,58.2],[14,58.8],[26,61.5]],2.1,3);
+NEW(add('Corpus callosum',S.callosum,0,gbmMass,{path:'gbm'}));
+NEW(add('Corpus callosum',S.callosum,0,wm('Commissural fibres')));
 NEW(add('Septum pellucidum',ST([[0,60],[0,66.2]],0.4,2),0,(x,y,px)=>{cortexG(x,y,px,100);gLab='Glial sheet'}));
 both(s=>NEW(add('Fornix',EL(s*1.8,67.9,1.5,1.6,0,2),0,wm('White matter'))));
 both(s=>{const tela=ST(sgn([[3.5,67.3],[4.7,66.3],[6.3,65.5]],s),0.09,1.5);
@@ -10379,7 +10383,7 @@ groove([[44.2,115],[45.6,109.5],[43.3,107],[43.8,104]]);
 }
 }
 bank(1);bank(-1);
-NEW(add('Cerebrum',mkShape(ellP(-27,50,21,21,0),2,0.85),0,gbmMass,{path:'gbm'}));
+NEW(add('Cerebrum',mkShape(ellP(-2,51,48,24,0),2,0.85),0,gbmMass,{path:'gbm'}));
 S.cortex=add('Cerebrum',mkShape(cerebralOutline,6,0.7),0,cerebrum,{pia:foldedPia(cerebralOutline,cl),motor:true});
 cl.length=0;
 S.cav=SP(mirrorHalf([[0,12],[35,14],[55,33],[65,70],[64,104],[56,130],[38,142.5],[25,147.5],[17.5,153],[14,160],[9,164],[0,165]]),9);
@@ -10672,7 +10676,7 @@ function armLeanO(y){return y<=ALY0||y>=ALY1?0:aLn(ALO,y)}
 const ALT=new Float32Array(ALY1-ALY0+2);for(let i=0;i<ALT.length;i++)ALT[i]=armLeanO(ALY0+i);
 function armAx(ax,Y){const q=Y-ALY0,i=q|0;return ax-ALT[i]-(ALT[i+1]-ALT[i])*(q-i)}
 function armWallAt(x,y,X,Y){$N[99]=2300;$N[100]=regionFat(armAx(abs(X),Y),Y)*(0.8+0.4*vnoise(x/30000,y/30000,201))}
-function armWall(x,y,px,d,o){const X=x/1000,Y=y/1000;armWallAt(x,y,X,Y);wallLayers(x,y,px,-$N[402]*1000,X,Y,0,S.body,$N[99],$N[100])}
+function armWall(x,y,px,d,o){const X=x/1000,Y=y/1000;armWallAt(x,y,X,Y);wallLayers(x,y,px,-$N[409]*1000,X,Y,0,S.body,$N[99],$N[100])}
 let AWS=null;
 const AWX=205;
 function addArmWall(s){const sh=s>0?(AWS=mkShape([166,ALY0+0.5,AWX,ALY0+0.5,AWX,ALY1-0.5,166,ALY1-0.5],3,2)):mirS(AWS);NEW(add('Arm',sh,0,armWall,{open:true}))}
@@ -10750,7 +10754,7 @@ function annularT(x,y,px){gLab='Annular ligament';let E=0.84,H=0.05;
 if(px<30){const d=det(px,6,30);voroB(x,y,70,0.8,753);E*=1-0.28*line($N[10],1.4,px)*d;E*=1+0.12*(vnoise(x/4,y/4,754)-0.5)*det(px,1,5);
 if(px<8){voro(x,y,16,0.9,755);if(h2(vI,vJ,756)<0.35)H+=nucl($N[8],$N[9],1.5,1.3,1,0,px,2,0.3)*det(px,2.5,8)}}
 $N[4]+=E;$N[3]+=H}
-function eMuscle(x,y,px,d,o){const X=x/1000,Y=y/1000,dep=-$N[402]*1000;armWallAt(x,y,X,Y);if(dep<$N[99]+$N[100]+WFW)return false;hMuscle(x,y,px,d,o)}
+function eMuscle(x,y,px,d,o){const X=x/1000,Y=y/1000,dep=-$N[409]*1000;armWallAt(x,y,X,Y);if(dep<$N[99]+$N[100]+WFW)return false;hMuscle(x,y,px,d,o)}
 function addElbow(s,oHu,oR,oU){
 const E=s>0?(EG=buildElbow(s,oHu,oR,oU)):mirE(EG),nb=[E.H,E.U,E.R,E.A];
 const end=(o,sh,sg,vc,ct,red,hol)=>{const q={sh,fr:EF,s,sg,vc,nb:nb.filter(z=>z!==sh),hol:hol||null};o.E.push(q);o.sh2=o.sh;o.ct0=1;
@@ -10783,7 +10787,7 @@ pair('Radial collateral artery',EL(222.27,495.72,0.59,0.59,0,0.65,true),0.18,ves
 pair('Triceps brachii',SP([[211,424],[238,412],[249,445],[250,508],[244,556],[216,544],[211,489]],1.5,false,0.55),0,
 (x,y,px)=>{
 const X=x/1000,Y=y/1000;wallAt(x,y,X,Y);
-if(-$N[402]*1000<$N[99]+$N[100]+WFW)return false;
+if(-$N[409]*1000<$N[99]+$N[100]+WFW)return false;
 const u=abs(X)-220.7,v=Y-493,t=0.5*u+0.866*v,n=0.866*u-0.5*v;
 if(abs(n)<0.29+1.68*sstep(-6,-1.4,t)*sstep(8,2,t)){
 gOrg='Lateral intermuscular septum';gLab='Dense connective tissue';fibroL(t*1000,n*1000,px,0.8);return}
@@ -10966,7 +10970,7 @@ function ballMuscle(x,y,px,d,o){
 const X=x/1000,Y=y/1000,edge=o.end&&Y>o.end&&abs(X)>(o.J.hip?156:214);
 if(!edge&&d>=0)return false;
 wallAt(x,y,X,Y);
-if(-$N[402]*1000<$N[99]+$N[100]+WFW)return false;
+if(-$N[409]*1000<$N[99]+$N[100]+WFW)return false;
 if(edge&&abs(d)<7.9){
 voroB(y/5,-x,1500,0.8,21);
 const cx=X+$N[9]/1000,cy=Y-$N[8]/200;
@@ -11380,7 +11384,7 @@ pair('Fibularis longus',lateral,0,cruralMuscle,{inner:brevis,medial:false})
 }
 function cruralMuscle(x,y,px,d,o){
 const X=x/1000,Y=y/1000,U=abs(X);
-wallAt(x,y,X,Y);if(-$N[402]*1000<$N[99]+$N[100]+WFW)return false;
+wallAt(x,y,X,Y);if(-$N[409]*1000<$N[99]+$N[100]+WFW)return false;
 const medial=o.medial,sep=sdf(o.inner,U,Y),deep=sep<0;
 if(deep)gOrg=medial?'Flexor digitorum longus':'Fibularis brevis';
 if(medial&&Y>1512){
@@ -11468,7 +11472,7 @@ $N[4]-=0.071*(1-det(px,5,25));$N[3]-=0.036*(1-det(px,2.5,6))
 }
 function footWall(x,y,px){
 const X=x/1000,Y=y/1000;if(Y<1590)return false;
-const dep=-$N[402]*1000;
+const dep=-$N[409]*1000;
 if(Y>1718&&dep>3600){heelPad(x,y,px,dep);return}
 const acral=wallAt(x,y,X,Y);
 if(Y>1718&&dep>$N[99]-300){
@@ -12809,7 +12813,7 @@ const band=ST([[169,902],[170,962],[161,1070],[150,1166],[141,1228],[138,1270]],
 for(const s of [1,-1])NEW(add('Iliotibial tract',s>0?band:mirS(band),0,(x,y,px)=>{
 const Y=y/1000;
 wallAt(x,y,x/1000,Y);
-const b=-$N[402]*1000-$N[99]-$N[100]-WFW;
+const b=-$N[409]*1000-$N[99]-$N[100]-WFW;
 if(b<0||b>=iliotibialWidth(Y))return false;
 gLab='Fascia lata';fibroL(y,b,px,0.85)}));
 belly('Adductor magnus',[[71,942],[79,945],[95,963],[101,986],[95,1025],[86,1067],[78,1124],[70,1172],[65,1192],
@@ -13028,6 +13032,7 @@ const fourth=mkShape(crSpline([[25.9,102],[26.5,102.4],[30.5,109],[35.8,120],[31
 NEW(add('Cerebral aqueduct',aqueduct,0.012,(x,y,px,d,o)=>{
 if(y>101000&&sdf(fourth,x/1000,y/1000)<d)return false;
 ventricle(x,y,px,d,o)},{lum:'Cerebral aqueduct'}));
+const med=addMedulloblastoma();
 const tela4=ST([[35.85,120],[35.25,123.4],[31.62,130.15],[26.6,138.7]],0.42,1.5);
 NEW(add('Choroid plexus',ST([[31.9,127.2],[29.3,132.5],[27.4,136.4]],1.2,1.5),0,choroid,{at:tela4}));
 NEW(add('Superior medullary velum',ST([[26.75,102.3],[30.7,108.9],[34.3,115.5],[35.85,120]],0.49,1.5),0,(x,y,px)=>{
@@ -13044,7 +13049,7 @@ if(d>0.016)return false}
 ventricle(x,y,px,d,o)},{lum:'Fourth ventricle'});
 add('Brainstem',SP([[8,80.5],[7,88],[6,97],[4.5,100.5],[0.5,104],[-1.5,111],[-1,119],[3,125.5],[8,129.5],[9.5,136],[10,142],[10.3,147],[10.4,151],[10.4,155],[10.4,159],[10.4,163],[21.6,163],[21.6,159],[21.6,155],[21.6,151],[21.7,147],[22,143],[22.5,140],[24,132],[25.5,124],[26,116],[26,108],[26.5,103],[30.5,97],[28.5,92.5],[30,87.5],[26,82.5],[16,80.5]],2),0,brainstem,{sag:true});
 const vermis=crSpline([[32.6,108.6],[35,113.5],[37.2,118.4],[37.8,120.7],[36.3,123.8],[33.8,129.8],[32,135.5],[31.8,142],[34.5,148.5],[41,152],[50,152],[58.5,148.5],[65.5,141.5],[71.5,133.5],[74.2,124.8],[72,119.6],[62,115.7],[52,114.3],[43,113.4],[37.5,112],[34.2,108.4]],true,0.4);
-add('Cerebellum',mkShape(vermis,1,0.15),0,cerebellum,cerebellarFolds(vermis,[
+med.vermis=add('Cerebellum',mkShape(vermis,1,0.15),0,cerebellum,cerebellarFolds(vermis,[
 [[38,111],[39.7,114.7],[40.4,118.5]],
 [[47,112],[46.5,115.9],[44.1,119.6],[43.9,122.6]],
 [[55,112],[54.8,117.1],[52.2,119.1],[50.5,122.1]],
@@ -13206,7 +13211,7 @@ sh.lpS=(v[1]-u[1])*(v[0]-u[0])>0?1:-1;sh.lpC=((u[1]-sh.lpS*u[0])+(v[1]-sh.lpS*v[
 const lipSh=[lipOut(-97.4,171.4,231.2,20,[[-94.6,170.6],[-97,168.3],[-99.4,166.2]]),lipOut(-97,175.9,113.7,338.5,[[-94.2,176.3],[-96.3,178.6],[-97.9,180.6]])];
 const lipA=(i,X,Y,t)=>X<-94.9?lipSh[i].lpS*sarc(lipSh[i],X,Y)*1000+lipSh[i].lpC:t;
 {const bd=[[-103.6,167.2,-0.0939,0.9956],[-103.4,179.9,-0.0286,-0.9996]],kAt=(b,X,Y)=>sstep(0.75,0.05,(X-b[0])*b[2]+(Y-b[1])*b[3]);
-const vm=(x,y,px,d,o)=>{const dep=-$N[402]*1000;if(dep>2300)return false;
+const vm=(x,y,px,d,o)=>{const dep=-$N[409]*1000;if(dep>2300)return false;
 const X=x/1000,Y=y/1000,b=bd[o.lw],k=mx(kAt(b,X,Y),sstep(-0.3,-0.03,d)*sstep(600,300,dep));gOrg=o.name;
 if(k>=1){skin(x,y,px,dep,X,Y,0,PL[1].body,600);gOrg=o.name;return}
 if(dep>1000&&px<30){voro(x,y,1700,0.9,217);if(h2(vI,vJ,218)<SWP&&$N[7]<125+px&&kAt(b,(x-$N[8])/1000,(y-$N[9])/1000)>0.5){skin(x,y,px,dep,X,Y,0,PL[1].body,600);gOrg=o.name;return}}
@@ -13217,7 +13222,7 @@ lipCover(a,dep,px,x,y,k,0);if(dep>650&&gLab==='Lamina propria')gLab='Dense conne
 NEW(add('Upper lip',SP([[-103.6,167.2],[-100.8,173.5],[-95.9,173.5],[-96.3,171.6],[-97.2,169.6],[-98.3,167.7]],2.5),0,vm,{open:true,lw:0}));
 NEW(add('Lower lip',SP([[-100.8,173.5],[-103.4,179.9],[-96.4,179.7],[-95.8,177.2],[-95.6,175],[-95.8,173.5]],2.5),0,vm,{open:true,lw:1}))}
 {const oo=(x,y,px,d,o)=>{if(d*1000+mix(270,400*vnoise(x/380,y/380,1093)+140*vnoise(x/110,y/110,1094),det(px,90,300))>-30){
-const dep=-$N[402]*1000;if(dep<2300||sdf(vest.sh,x/1000,y/1000)*1000>dep)return false;
+const dep=-$N[409]*1000;if(dep<2300||sdf(vest.sh,x/1000,y/1000)*1000>dep)return false;
 lipBed(x,y,px,1e3,0,0);gLab='Dense connective tissue';gOrg=o.name;return}
 muscleX(x,y,px);gLab='Orbicularis oris'};
 NEW(add('Upper lip',SP([[-96.1,158.6],[-97.7,161],[-98.9,164],[-98.75,167],[-97.6,169.6],[-96.6,171.5],[-95.3,172],[-94.2,170.6],[-93.9,168],[-93.9,160]],2.5),0,oo));
@@ -13691,6 +13696,33 @@ s:"Papillae replace part of a right paratracheal node. Compare their pale spaces
 {t:"Level IV · lateral neck",site:"Level IV metastasis",x:-53.59,y:267.72,w:5300,pl:0,
 s:"The same tumour appears in a right lower jugular node. This case illustrates lymphatic spread to both central and lateral compartments."}
 ]},
+{id:'ftc',name:'Follicular thyroid carcinoma',short:'Follicular carcinoma',type:'Tumors',system:'Endocrine',
+aliases:'FTC follicular thyroid cancer angioinvasive capsular invasion vascular invasion bone metastases hematogenous spread femur ilium',
+summary:'Trace the capsule of a left thyroid nodule. Look for tumor crossing the capsule and entering a vein, then compare the primary with two bone metastases.',
+stops:[
+{t:"Left thyroid lobe",site:"Thyroid primary",x:21.9655,y:270.012,w:35800,h:30500,pl:0,
+s:"A fibrous capsule surrounds most of this nodule. Compare its dark, closely packed follicles with the larger pink follicles of the surrounding thyroid."},
+{t:"Microfollicles",x:21.9655,y:270.012,w:720,pl:0,
+s:"Many small follicles lie back to back. Some enclose just a drop of pink colloid. Others appear solid in this section."},
+{t:"Follicular cells",x:21.988,y:270.0115,w:152,pl:0,
+s:"Round to oval nuclei with fine, evenly distributed chromatin line the follicles. A follicular adenoma can look similar at this power. The distinction depends on finding invasion."},
+{t:"Intact tumor capsule",x:28.94,y:267,w:1970,pl:0,
+s:"A broad band of collagen separates the tumor on the left from the normal follicles on the right. Follow it down to the next field."},
+{t:"Capsular invasion",x:29.259,y:269.977,w:5090,pl:0,
+s:"A narrow tongue of tumor crosses the full thickness of the capsule. Its rounded end expands among the larger follicles of the adjacent thyroid."},
+{t:"Angioinvasion",x:15.23,y:270.053,w:1980,pl:0,
+s:"On the opposite side of the nodule, tumor enters a vein within the capsule. Trace the attachment to the vessel wall and the crescent of blood around the plug."},
+{t:"Tumor thrombus",x:15.206,y:270.29,w:393,pl:0,
+s:"Small follicles persist inside the vein. A thin endothelial covering and adherent pink fibrin help distinguish a true tumor thrombus from displaced tissue."},
+{t:"Right iliac wing",site:"Iliac metastasis",x:-124,y:858,w:22300,pl:0,
+s:"Tumor replaces the marrow and much of the trabecular bone. Compare the same field on the normal slide to see the extent of bone loss."},
+{t:"Follicles in bone",x:-124.0105,y:857.975,w:1040,pl:0,
+s:"Many follicles in this deposit contain more colloid than those in the thyroid primary. Their cuboidal lining remains recognizable."},
+{t:"Left femoral neck",site:"Femoral metastasis",x:116.1345,y:924.277,w:40900,pl:0,
+s:"A second deposit occupies the femoral neck. Bone and lung are common sites of distant spread through the bloodstream in follicular thyroid carcinoma."},
+{t:"Two sizes of follicle",x:116.1345,y:924.277,w:1040,pl:0,
+s:"Large colloid-filled follicles lie above a darker group of microfollicles. Both patterns occur in the thyroid primary. Compare this field with the iliac deposit at the same power."}
+]},
 {id:'colon',name:'Colon adenocarcinoma',short:'Colon cancer',type:'Tumors',system:'Digestive',
 aliases:'colorectal cancer carcinoma CRC liver hepatic brain cerebral lymph node metastases tumour tumor budding',
 summary:'Trace the change from dysplastic tubules at the surface to small infiltrating nests at the deep edge. Compare the primary with its metastases.',
@@ -13757,9 +13789,17 @@ s:"The same large blasts circulate among red cells in the descending aorta. In t
 s:"In the left ventricular blood, find the red needle in the lower left of the central blast. Auer rods support myeloid differentiation."}
 ]},
 {id:'gbm',name:'Glioblastoma',short:'Glioblastoma',type:'Tumors',system:'Nervous',
-aliases:'GBM glioblastoma multiforme diffuse glioma high grade astrocytic brain cancer cerebrum cerebral hemisphere necrosis pseudopalisading microvascular proliferation',
-summary:'This adult diffuse glioma shows necrosis and proliferating blood vessels. Molecular testing is needed to establish IDH status and the integrated diagnosis.',
+aliases:'GBM glioblastoma multiforme diffuse glioma high grade astrocytic brain cancer cerebrum cerebral hemisphere butterfly glioma corpus callosum necrosis pseudopalisading microvascular proliferation',
+summary:'This adult diffuse glioma crosses the corpus callosum and shows necrosis and microvascular proliferation. Molecular testing is needed to establish IDH status and the integrated diagnosis.',
 stops:[
+{t:"Butterfly glioma",x:-2,y:58.2,w:96200,h:62500,pl:0,
+s:"Trace the dark tumor from the right hemisphere, on your left, through the corpus callosum to a smaller mass in the opposite hemisphere."},
+{t:"Crossing the corpus callosum",site:"Callosal spread",x:0,y:58.2,w:20500,pl:0,
+s:"The tumor follows the commissural white matter beneath the interhemispheric fissure and above the lateral ventricles."},
+{t:"Infiltrated callosal fibres",x:0,y:56.85,w:440,pl:0,
+s:"At the upper margin of the tumor, compare the irregular dark tumor nuclei with the small round nuclei and pale halos of residual oligodendrocytes."},
+{t:"Left cerebral hemisphere",site:"Left white matter",x:24.9,y:51,w:21900,pl:0,
+s:"In the smaller mass, a pink focus of necrosis interrupts the densely cellular tumor. Follow the infiltrating edge into the white matter."},
 {t:"Right cerebral hemisphere",site:"Glioblastoma",x:-27,y:50,w:42800,pl:0,
 s:"In the white matter of the right hemisphere, irregular pink areas of necrosis interrupt a darker mass. The tumor fades into the surrounding brain."},
 {t:"Infiltrating cortex",site:"Infiltrating edge",x:-34.46,y:48.62,w:442,pl:0,
@@ -13772,6 +13812,46 @@ s:"Elongated tumor nuclei line up along the edge of the pink necrotic focus. Sma
 s:"Several small channels share thick, cellular walls in this glomeruloid tuft. Red cells help identify the individual lumina."},
 {t:"Pleomorphism and mitosis",x:-26.518,y:46.56,w:139,pl:0,
 s:"Find the two groups of condensed chromosomes at the center. Nearby tumor nuclei vary in size, contour and staining intensity against a fine fibrillary background."}
+]},
+{id:'med',name:'Medulloblastoma',short:'Medulloblastoma',type:'Tumors',system:'Nervous',detail:'Classic histology',
+aliases:'embryonal brain tumor posterior fossa cerebellum cerebellar vermis fourth ventricle small round blue cells Homer Wright rosettes neuropil',
+summary:'This midline cerebellar tumor shows classic medulloblastoma histology. Assigning a molecular group requires additional testing.',
+stops:[
+{t:"Cerebellar vermis",site:"Medulloblastoma",x:39.5,y:126.8,w:65400,pl:1,
+s:"A dark mass replaces the center of the vermis. Follow the preserved folds of cerebellar cortex around its posterior edge on the right."},
+{t:"Fourth ventricular extension",x:26.72,y:127,w:12100,pl:1,
+s:"The mass projects into the fourth ventricle. Only a narrow channel remains between the tumor and the brainstem on the left. Further narrowing could obstruct cerebrospinal fluid flow."},
+{t:"Cerebellar margin",x:53.47,y:126,w:1590,pl:1,
+s:"Tumor on the left meets a surviving cerebellar fold. Compare the crowded tumor nuclei with the smaller, rounder nuclei of the granular layer on the right."},
+{t:"Sheets of small blue cells",x:41.86,y:126.04,w:520,pl:1,
+s:"Closely packed cells have dark oval to angular nuclei and very little visible cytoplasm. Look for small rings of nuclei in the sheet."},
+{t:"Homer Wright rosette",x:42.05,y:126.07,w:202,pl:1,
+s:"Tumor cells surround a pink fibrillary core of neuropil. Compare this solid center with the lumen of the capillary to the lower left, which contains a red cell."},
+{t:"Mitotic activity",x:41.907,y:126.294,w:105,pl:1,
+s:"Two groups of condensed chromosomes are separating at the center. Look for a second mitotic figure to the right."},
+{t:"Apoptotic bodies",x:41.896,y:126.078,w:92,pl:1,
+s:"Three dense fragments of a nucleus lie in a small rim of pink cytoplasm at the center. Apoptosis and frequent mitoses reflect rapid cell turnover."}
+]},
+{id:'lung',name:'Lung adenocarcinoma',short:'Lung cancer',type:'Tumors',system:'Respiratory',
+aliases:'primary lung cancer invasive pulmonary adenocarcinoma NSCLC non-small cell acinar papillary lepidic',
+summary:'Follow a peripheral right upper lobe adenocarcinoma from growth along preserved air spaces to invasive glands and papillae.',
+stops:[
+{t:"Right upper lobe nodule",site:"Lung primary",x:-114,y:351.5,w:19800,pl:0,
+s:"A dense center fades into the surrounding lung. Follow the air spaces at the edge of the nodule."},
+{t:"Lepidic growth",x:-114.1,y:347.004,w:1420,pl:0,
+s:"Trace a thin septum from the top of the field into the thicker purple lining below. Tumor cells spread along existing alveolar walls and leave the air spaces open."},
+{t:"Tumor on an alveolar septum",x:-114.102,y:347,w:320,pl:0,
+s:"Plump cells with enlarged nuclei wrap around the free end of an alveolar wall. The thin pink septum runs between the two rows of cells."},
+{t:"Invasion into lung",x:-111.25,y:349.59,w:1560,pl:0,
+s:"The open alveolar network gives way to irregular glands in dense pink stroma. This fibrous reaction to invasion is called desmoplasia."},
+{t:"Acinar growth",x:-111.95,y:350.402,w:750,pl:0,
+s:"Each invasive gland surrounds a small lumen. Compare the shapes of the glands and the uneven spacing between them."},
+{t:"Atypia in an acinus",x:-112.961,y:350.932,w:125,pl:0,
+s:"The tumor nuclei vary in size and overlap in places. Look for dark nucleoli and compare the small round lymphocytes in the adjacent stroma."},
+{t:"Papillary growth",x:-115.57,y:351.06,w:754,pl:0,
+s:"In another part of the nodule, tumor cells cover branching projections into open spaces. Follow the pink tissue down the middle of each projection."},
+{t:"Fibrovascular core",x:-115.574,y:351.061,w:193,pl:0,
+s:"Red cells mark a capillary in the connective tissue core of a papilla. Compare this broad branching core with the delicate septum at the lepidic edge."}
 ]},
 {id:'gct',name:'Giant cell tumor of bone',short:'Giant cell tumor',type:'Tumors',system:'Musculoskeletal',
 aliases:'GCT GCTB osteoclastoma giant cell tumour of bone distal femur knee epiphysis metaphysis osteoclast-like giant cells',
@@ -14925,27 +15005,315 @@ gLab='Tubular adenoma · oblique gland';adenomaCells(arc,d,px,i+73*j)
 $N[3]=mix(0.246,$N[3],w);$N[4]=mix(0.267,$N[4],w);$N[6]=mix(0.031,$N[6],w);
 return true
 }
+function addFtc(lobe){
+const sh=SP([[15.64,263.58],[18,259.8],[21.37,258.34],[25.1,259.41],[28.17,263.83],
+[29.28,269.9],[28.7,275.62],[26.7,279.52],[23,281.62],[19.5,281.21],[16.67,278.36],
+[14.91,273.55],[14.76,269.9]],3,false,0.23);
+NEW(add('Thyroid',sh,2.6,ftcPrimary,{path:'ftc',lobe,tcl:ftcPrepare,pitch:50}));
+ORG.splice(ORG.indexOf(lobe),0,ORG.pop());
+NEW(add('Ilium',SP([[-128.8,856.1],[-127.86,853.52],[-125.32,852.5],[-122.8,853.33],
+[-120.4,855.76],[-119.08,858.65],[-119.4,862.3],[-121.6,863.6],[-124.12,863.02],
+[-126.67,861.52],[-128.84,858.57]],1.55,false,0.19),0.4,ftcBone,{path:'ftc',pitch:68,red:0.85}));
+NEW(add('Femoral neck',SP([[108.47,919.15],[111.2,915.8],[115.18,915.24],[119.38,917.87],
+[122.02,920.03],[124.81,924.44],[124.63,929.23],[121.29,932.65],[117,932.34],
+[114.5,930.7],[110.4,929.24],[108.57,925.53],[107.48,922.34]],1.55,false,0.22),
+0.4,ftcBone,{path:'ftc',pitch:43,red:0.3}))
+}
+function ftcPrepare(o){
+if(o.tip)return;
+const tongue=crSpline([[28.15,269.37],[28.92,269.51],[29.52,269.46],[29.9,269.04],
+[30.59,268.99],[31.14,269.51],[31.14,270.05],[31.31,270.5],[30.93,271.09],
+[30.23,271.22],[29.75,270.98],[29.45,270.53],[28.86,270.42],[28.19,270.7]],true,0.12);
+o.tip=mkShape(tongue,0.87,0.046);
+const rim=o.cover=mkShape(tongue,0.87,0.046);
+for(let j=0;j<rim.ny;j++)for(let i=0;i<rim.nx;i++){
+const k=i+j*rim.nx,x=rim.x0+i*rim.h,y=rim.y0+j*rim.h;
+rim.d[k]=sMin(rim.d[k],sdf(o.sh,x,y),0.35)
+}
+o.gland={sh:o.lobe.sh,pt:o.lobe.pt.concat([o.sh,rim])};
+o.plug=mkShape(crSpline([[15.85,269.963],[15.55,270.008],[15.405,269.971],
+[15.32,269.872],[15.188,269.888],[15.082,270.023],[15.093,270.198],[15.17,270.279],
+[15.316,270.291],[15.419,270.222],[15.584,270.219],[15.84,270.315]],true,0.019),0.33,0.008,true)
+}
+const FTC='Follicular thyroid carcinoma',FTCM='Metastatic follicular thyroid carcinoma';
+function ftcRim(x,y){
+return 356+202*vnoise(x/1690,y/1590,3141)+86*vnoise(x/472,y/455,3142)+
+396*bump(y,270100,2100)*bump(x,15250,2390)
+}
+function ftcDepth(x,y,o,d){
+let dep=-1000*d-ftcRim(x,y);
+if(x>27800&&abs(y-270000)<1800)dep=sMax(dep,-1000*sdf(o.tip,x/1000,y/1000),210);
+if(x<16200&&abs(y-270100)<850)dep=sMax(dep,-1000*sdf(o.plug,x/1000,y/1000),65);
+return dep
+}
+function ftcVein(x,y){
+const dy=(y-270100)*0.534;
+return 263-hyp(x-15240-0.056*dy,dy)+10*sin(dy/71)+5*sin(dy/34)
+}
+function ftcLumen(x,y,px,o,wall,dep){
+const r=263-wall;
+if(wall<1.2){
+vesselRing(x,y,px,x-15240,(y-270100)*0.534,r,297,34,3143);
+gLab=FTC+' · capsular vein wall';return
+}
+const fibrin=bump(y,270320,158)*bump(x,15200,291)*
+(47+21*vnoise(x/24,y/24,3145)+9*vnoise(x/7,y/7,3146));
+if(dep> -3.2){
+const s=sarc(o.plug,x/1000,y/1000)*1000,k=floor(s/24),u=s-k*24-8-8*h2(k,0,3147);
+$N[3]=0.042+mix(0.16,nucl(u,dep+1.65,4.83,1.15,1,0,px,1.94,0.28),det(px,1.5,5));
+$N[4]=0.49;gLab=FTC+' · endothelium over tumor thrombus';return
+}
+let red=0;
+const detail=det(px,1.25,5),trapped=dep+3.2+fibrin>0;
+if(detail){
+voro(0.8*x+0.6*y,0.8*y-0.6*x,6.9,0.56,3148);
+const dx=0.8*$N[8]-0.6*$N[9],dy=0.6*$N[8]+0.8*$N[9],u=x-dx,v=y-dy,
+h=hi(vI,vJ,3149),a=mn(3.49,cellInr(vI,vJ,6.9,0.56,3148));
+if((h&255)<210&&ftcVein(u,v)>a+1.9&&sdf(o.plug,u/1000,v/1000)*1000>a+3.7)
+red=redFree(dx,dy,px,a,h)
+}
+if(trapped){
+$N[4]=1.02+(detail?0.41*detail*speck(x/6,y/1.9):0);$N[3]=0.049;
+oR=mix(0.15,red,detail);$N[4]*=1-0.49*red*detail;
+gLab=FTC+' · fibrin'
+}else{
+$N[4]=0.09;oR=mix(0.36,red*2.38,detail)-0.22*detail*(1-detail);
+gLab=FTC+' · capsular vein lumen'
+}
+}
+function ftcPrimary(x,y,px,d,o){
+const near=x>27800&&abs(y-270000)<1800,tip=near?sdf(o.cover,x/1000,y/1000):1,
+gap=mn(d,tip);
+if(gap>=0.07){
+if(gap>=0.5)return false;
+return thyroid(x,y,px,sdf(o.gland.sh,x/1000,y/1000),o.gland)
+}
+const dep=ftcDepth(x,y,o,d),vein=x<16200&&abs(y-270100)<850;
+if(dep<=0){
+if(vein){
+const wall=ftcVein(x,y);
+if(wall> -34)return ftcLumen(x,y,px,o,wall,dep)
+}
+const sheath=tip<d?o.cover:o.sh;
+fibroD(x,y,px,0.59+0.24*vnoise(x/163,y/212,3150),sheath,-1000*gap);
+gLab=tip<d?FTC+' · compressed stroma':FTC+' · fibrous capsule';
+return
+}
+const label=near&&d> -0.39?FTC+' · capsular invasion':
+vein&&x<15550?FTC+' · tumor thrombus':FTC;
+ftcFollicles(x,y,px,o,label,dep)
+}
+function ftcPlate(y,o,z){
+return 0.07*(o.red===0.3?1-0.92*sstep(914000,992000,y):1)*sstep(950,115,z)
+}
+function ftcFront(x,y,d){
+return -1000*d+314*(vnoise(x/645,y/649,3151)-0.5)+118*(vnoise(x/202,y/194,3152)-0.5)
+}
+function ftcCord(x,y,o,keep){
+if($N[57]!==o.red)mwSet(o.red);
+const a=floor(x/MWS),b=floor(y/MWS);
+let best=5.7*5.7;
+for(let i=a-1;i<=a+1;i++)for(let j=b-1;j<=b+1;j++){
+const h=hi(i,j,46),u=(i+(h&65535)/65536)*MWS,v=(j+(h>>>16)/65536)*MWS,
+dx=x-u,dy=y-v,dd=dx*dx+dy*dy;
+if(dd>=best||!mwSize(i,j,u,v,(i&127)|((j&7)<<7),MWS)||fatRoom(u,v)<4.1)continue;
+best=dd;
+voro(u,v,78,0.9,36);
+const X=u-$N[8],Y=v-$N[9];
+keep=ftcFront(X,Y,sdf(o.sh,X/1000,Y/1000))>0
+}
+return keep
+}
+function ftcBoneRoom(x,y,o,z){
+if(z>1100)return z;
+const a=ftcPlate(y,o,z),n=trabN(x,y);
+if(n<a)return z<=115?-1:-2;
+let room=z;
+if(z<155){
+voroB(x,y,78,0.9,36);
+const u=x-$N[8],v=y-$N[9],b=$N[10],keep=ftcFront(u,v,sdf(o.sh,u/1000,v/1000))>0;
+if(!(b<6?ftcCord(x,y,o,keep):keep))return -1;
+room=mx(b,z-91)
+}
+return mn(room,n>0.21||!a?1e3:mx(0,trabD(x,y,a,n)))
+}
+function ftcBone(x,y,px,d,o){
+const z=d< -1.18?1500:ftcFront(x,y,d),
+room=ftcBoneRoom(x,y,o,z);
+if(room===-1)return false;
+if(room===-2){
+$N[70]=0;gLab='Trabecular bone';trabMatrix(x,y,px,trabN(x,y),ftcPlate(y,o,z));return
+}
+ftcFollicles(x,y,px,o,FTCM,room)
+}
+const FTCSEED=3154,FTCSLOT=332;
+let ftcCache=null;
+function ftcZone(x,y,o){
+const z=0.69*vnoise(x/1427,y/1487,3168)+0.31*vnoise(x/512,y/474,3169);
+return o.red?z:mix(0.45,z,sstep(16500,18600,x)*sstep(28000,26400,x))
+}
+function ftcLimit(u,v,o,wide){
+const x=0.8*u-0.6*v,y=0.6*u+0.8*v,d=sdf(o.sh,x/1000,y/1000);
+const z0=ftcZone(x,y,o),a=wide?z0-0.637:mn(0.637-z0,z0-(o.red?0.188:0.122)),
+band=a*965;
+if(!o.red)return mn(band,ftcDepth(x,y,o,d)*0.86);
+const z=ftcFront(x,y,d);
+if(z>1150)return band;
+if(z<85)return -1;
+const gap=trabN(x,y)-ftcPlate(y,o,z);
+if(gap<0)return -1;
+const slope=hyp(trabA(x+3,y)-trabA(x-3,y),trabA(x,y+3)-trabA(x,y-3))/6+0.00024,
+radius=2*gap/(slope+sqrt(slope*slope+0.000055*gap));
+return mn(band,mn(radius-3,z-80))
+}
+function ftcFit(p,m,i,j,pitch,limit,wall){
+const k=(FTCSEED&15)*80,id=hi(i,j,3155);
+let cx=0,cy=0,area=0;
+for(let z=0;z<8;z++){
+const a=z*PI/4,c=cos(a),s=sin(a),r=mn(limit,contourRay(k,c,s,0,0));
+cx+=c*r*r*r;cy+=s*r*r*r;area+=r*r
+}
+cx*=0.595/area;cy*=0.595/area;
+const rad=mn(limit-hyp(cx,cy),pitch*0.545),n=mn(46,mx(4,Math.round(TAU*(rad-8)/(pitch>75?9.12:7.87)))),
+shift=h2(i,j,3157);
+let end=m+6;
+for(let z=0;z<n;z++){
+const a=TAU*(z+shift+0.18*(h2(z,id,3158)-0.5))/n,c=cos(a),s=sin(a),
+aim=2.6+mn(6.2,wall*0.47)+1.65*(h2(z,id,3159)-0.5);
+let r=mn(limit-hyp(cx,cy),contourRay(k,c,s,cx,cy))-aim;
+if(r<0)continue;
+let acceptable=false;
+for(let step=0;step<2;step++){
+const u=cx+r*c,v=cy+r*s;
+let b=1e9,b2=1e9;
+for(let h=k+6;h<k+78;h+=3){
+const q=sides[h+2]-u*sides[h]-v*sides[h+1];
+if(q<b){b2=b;b=q}else if(q<b2)b2=q
+}
+const w=mx(0,0.36*pitch+b-b2),d=sMin(b-w*w/(1.44*pitch),limit-hyp(u,v),6);
+if(d>6.55&&d<wall-1.42){acceptable=true;break}
+r+=d-aim
+}
+if(!acceptable)continue;
+const x=cx+r*c,y=cy+r*s;
+let clear=true;
+for(let h=m+6;h<end;h+=7)if(hyp(x-p[h],y-p[h+1])<6.28)clear=false;
+if(!clear)continue;
+const turn=a+1.4*(h2(z,id,3160)-0.5),q=h2(z,id,3161);
+p[end++]=x;p[end++]=y;p[end++]=cos(turn);p[end++]=sin(turn);
+p[end++]=3.37+0.52*q;p[end++]=2.86+0.61*h2(z,id,3162);p[end++]=2.21-0.42*q
+}
+p[m+5]=end
+}
+function ftcStroma(x,y,px,b,t,branch,detail){
+const z=floor(t/8.91),id=hi(z,0,3163),open=sstep(5,1.2,branch),clear=sstep(3,2,b);
+let red=0;
+if(detail&&open&&b<3&&(id&255)<139)
+red=redCut(t-8.91*(z+0.5),b,px,3.18,id,0.74);
+const n=floor(t/37),a=t-37*(n+0.5);
+$N[3]=0.045+mix(0.069,open*nucl(a,b-1.86,3.85,0.67,1,0,px,1.88,0.26),detail)*(1-clear*0.6);
+$N[4]=mix(0.46,0.106,open*clear)+0.14*detail*speck(x/4,y/6);
+oR=mix(0.34*clear,1.92*red,detail)*open
+}
+function ftcFollicles(x,y,px,o,label,room){
+const zone=ftcZone(x,y,o),wide=zone>0.637;
+if(zone<(o.red?0.188:0.122)){
+blood(x,y,px);gLab=label+' · hemorrhage';return
+}
+const pitch=o.pitch*(wide?2:1),fine=detL(px,1.35,6),edge=detL(px,pitch*0.085,pitch*0.79),
+field=vnoise(x/772,y/611,3164),large=o.pitch===68,small=o.pitch===43,
+group=sstep(0.605,0.674,zone),
+grain=px>8&&px<200?lowGrain(x,y)*sstep(8,22,px)*sstep(200,43,px):0,
+H=mix(large?0.206:small?0.264:0.247,large?0.078:small?0.126:0.11,group)+0.044*(field-0.5)+0.084*grain,
+E=mix(large?0.431:small?0.392:0.403,0.472,group)+0.069*(field-0.5)+0.061*grain,
+Y=mix(large?0.024:small?0.04:0.033,large?0.009:small?0.016:0.013,group);
+gLab=wide?label+' · larger follicles':label;
+if(!edge){$N[3]=H;$N[4]=E;$N[6]=Y;return}
+const u=0.8*x+0.6*y+2.3*sin(y/23+x/42),v=0.8*y-0.6*x+2.3*sin(x/21-y/43);
+unitBorder(u,v,pitch,0.78,FTCSEED,0.36*pitch,1);
+const i=vI,j=vJ,dx=$N[8],dy=$N[9],r=$N[7],border=$N[10],b=$N[15],t=abs(u*$N[12]-v*$N[11]),
+m=((i+j*23)&63)*FTCSLOT,k=(FTCSEED&15)*80;
+if(!ftcCache)ftcCache=new Float64Array(64*FTCSLOT);
+const p=ftcCache;
+if(p[m]!==i||p[m+1]!==j||p[m+2]!==pitch){
+const w=h2(i,j,3156);
+p[m]=i;p[m+1]=j;p[m+2]=pitch;
+p[m+3]=ftcLimit(sides[k+78],sides[k+79],o,wide);
+p[m+4]=wide?9.42+1.73*w:10.51+3.33*w+4.12*w*w;
+p[m+5]=0
+}
+const limit=p[m+3],wall=p[m+4],d=sMin(b,limit-r,6)-2.55;
+if(d<0||limit<13){
+if(room>9&&border<3.2&&limit>r+3){
+ftcStroma(x,y,px,border,t,border-b,fine);
+gLab=label+' · capillary'
+}else{
+fibro(x,y,px,0.49,3165);gLab=label+' · stroma'
+}
+}else if(d<wall){
+let stain=0;
+if(fine){
+if(!p[m+5])ftcFit(p,m,i,j,pitch,limit,wall);
+for(let z=m+6;z<p[m+5];z+=7){
+const a=dx-p[z],c=dy-p[z+1];
+if(a*a+c*c<36)stain=mx(stain,nucl(a,c,p[z+4],p[z+5],p[z+2],p[z+3],px,p[z+6],0.43))
+}
+}
+const texture=fine?speck(x/1.85,y/1.98):0;
+$N[4]=0.416+0.09*field+0.1*fine*texture+0.11*line(wall-d,0.65,px)-0.15*fine*mn(1,stain);
+$N[3]=0.153+mix(wide?0.339:0.265,stain*(1-0.128*sstep(0.39,1.58,px)),fine)-0.11*fine*(1-fine);
+gLab=label+' · follicular cells'
+}else{
+const density=h2(i,j,3166),gap=h2(i,j,3167),lumen=d-wall,
+fill=aa(lumen-(gap>0.58?0.76+2.54*density:0),px);
+$N[4]=(0.42+0.47*density+0.09*field)*fill;
+$N[3]=0.038*fill;gLab=label+' · colloid'
+}
+$N[3]=mix(H,$N[3],edge);$N[4]=mix(E,$N[4]*(1-0.087*sstep(0.7,5,px)),edge);oR*=edge;
+$N[6]=Y*(1-edge)+0.012*edge*(1-fine)
+}
 function gbmFront(x,y){
+const r=abs(x);
+let front=-1e5;
+if(x< -9000){
 const a=x+27000,b=y-50000,u=0.84*a+0.54*b,v=0.84*b-0.54*a;
-return 8100-hyp(0.91*u,1.14*v)-9800*sstep(54700,59300,y+(x+25000)*0.147)+5600*(vnoise(u/4100,v/3600,2901)-0.5)+
+front=8100-hyp(0.91*u,1.14*v)-9800*sstep(54700,59300,y+(x+25000)*0.147)+5600*(vnoise(u/4100,v/3600,2901)-0.5)+
 2400*(vnoise(u/2270,v/810,2902)-0.5)+750*(vnoise(x/610,y/348,2903)-0.5)
+}else if(x>9000){
+const a=x-24900,b=y-51000,u=0.78*a-0.63*b,v=0.78*b+0.63*a;
+front=5530-hyp(0.81*u,1.15*v)-7800*sstep(55600,60000,y-0.13*a)+3980*(vnoise(u/3800,v/2760,2937)-0.5)+
+2050*(vnoise(u/1630,v/720,2938)-0.5)+660*(vnoise(x/423,y/680,2939)-0.5)
+}
+if(r>28000||y<42000)return front;
+const fan=sstep(10100,20700,r),axis=58200+0.00000243*x*x-9310*sstep(11800,29500,r),
+d=y-axis+475*(vnoise(x/3100,y/1370,2940)-0.5),end=mx(0,r-21500),
+bridge=1520+3250*(vnoise(x/4220,d/930,2941)-0.5)+1640*(vnoise(x/1310,y/481,2942)-0.5)-
+mix(0.00087+0.00133*vnoise(x/2810,d/2440,2945),d<0?0.000146:0.00028,fan)*d*d-0.00031*end*end;
+return -sMin(-front,-bridge,1850)
+}
+function gbmDepth(x,y){
+const dc=cerDepth(x/1000,y/1000,S.cortex);
+if(abs(x)>17400||y<53000)return dc;
+const w=sstep(17400,13300,abs(x))*sstep(53000,56000,y);
+return mx(dc*(1-w),-2.43*sdf(S.callosum,x/1000,y/1000))
 }
 function gbmGap(x,y){
-const a=x+27000,b=y-50000,
-u=0.94*a+0.34*b+540*(vnoise(x/821,y/517,2904)-0.5),
-v=0.94*b-0.34*a+593*(vnoise(x/673,y/591,2905)-0.5),
-centre=hyp(0.88*u,1.19*v)-2160+3130*(vnoise(u/1350,v/868,2906)-0.5),
-ribbon=1180*(0.78-vnoise(u/1050,v/561,2907))+0.26*mx(0,hyp(u,v)-4650);
+if(abs(x)<15000)return 1000;
+const left=x>0,a=left?1.56*(x-24900):x+27000,b=left?1.56*(y-51000):y-50000,
+u=(left?0.82*a-0.57*b:0.94*a+0.34*b)+540*(vnoise(x/821,y/517,2904)-0.5),
+v=(left?0.82*b+0.57*a:0.94*b-0.34*a)+593*(vnoise(x/673,y/591,2905)-0.5),
+centre=hyp(0.88*u,1.19*v)-2160+3130*(vnoise(u/1350,v/868,left?2943:2906)-0.5),
+ribbon=1180*(0.78-vnoise(u/1050,v/561,left?2944:2907))+0.26*mx(0,hyp(u,v)-4650);
 return sMin(centre,ribbon,277)+363*(vnoise(u/350,v/238,2908)-0.5)+45*(vnoise(x/70,y/95,2909)-0.5)
 }
 function gbmPatch(x,y){
 const u=x*0.86-y*0.51+105*sin(y/171),v=y*0.86+x*0.51+95*sin(x/142);
 return 0.50*vnoise(u/478,v/303,2910)+0.31*vnoise(x/141,y/193,2934)+0.19*vnoise(u/64,v/87,2935)
 }
-function gbmMass(x,y,px){
+function gbmMass(x,y,px,d,o){
 const front=gbmFront(x,y);
 if(front< -4050)return false;
-const dc=cerDepth(x/1000,y/1000,S.cortex);
+const dc=gbmDepth(x,y);
 if(dc<0.08)return false;
 const load=sstep(-4050,1980,front)*sstep(0.08,2.7,dc);
 if(load<0.001)return false;
@@ -14956,7 +15324,8 @@ let label=palisade>0.4?'Glioblastoma · pseudopalisading cells':'Glioblastoma ·
 let host=0;
 if(load<1){
 host=1-sstep(0.25,1,load);
-cerebrum(x,y,px,0,S.cortex);
+if(o.sh===S.callosum){whiteM(x,y,px);gLab='Commissural fibres'}
+else cerebrum(x,y,px,0,S.cortex);
 $N[4]*=host;$N[3]*=host;oR*=host;
 if(load<0.68)label=load<0.07?gLab:'Glioblastoma · infiltrating edge'
 }
@@ -14978,6 +15347,7 @@ gLab='Glioblastoma · geographic necrosis';
 const n=vnoise(x/185,y/137,2911),debris=0.1+0.5*sstep(-181,0,gap)+0.23*n;
 const w=det(px,0.9,5);
 let e=0.59+0.32*(n-0.5)+0.07*(vnoise(x/72,y/41,2912)-0.5),h=0;
+if(px>2&&px<128)e+=0.09*sstep(2,6,px)*detL(px,16,128)*lowGrain(x,y);
 if(w){
 const g=speck(0.42*x,0.42*y),r=vnoise(x/12,y/9,2913);
 e+=w*(0.24*g+0.31*(r-0.5)-0.22*sstep(0.72,0.97,r));
@@ -14990,10 +15360,15 @@ h=(1.6-0.73*z)*aa(a-f+g,px)*(0.83+0.55*g)
 }
 $N[3]+=0.054+mix(0.124*debris,h,w)-0.041*w*(1-w);$N[4]+=e-0.062*(1-w);$N[6]+=0.009*(1-w)
 }
+function gbmLong(z,q,pal){
+return mix(3.36+3.29*z+(q>0.952&&pal<0.35?1.91:0),5.2+1.8*q,pal)
+}
+function gbmShort(a,q,k,pal){return mix(a*(0.46+0.29*k),2.63+q,pal)}
 function gbmTissue(x,y,px,patch,palisade,load,host,gap){
-const w=det(px,1.5,7),crowd=mix(0.33+0.42*patch,0.985,palisade)*load;
+const w=detL(px,1.5,16),crowd=mix(0.33+0.42*patch,0.985,palisade)*load;
 let e=0.421-0.062*patch,h=0.038+0.05*patch;
-if(w){
+if(px>4&&px<128)h+=0.136*sstep(4,14,px)*detL(px,16,128)*lowGrain(x,y);
+if(px<3.4){
 const a=vnoise(x/104,y/125,2917),u=0.86*x+0.52*y,v=0.86*y-0.52*x;
 e+=det(px,0.69,3.4)*(0.16*speck(u/17,v/1.35+0.65*sin(u/16))+
 0.17*speck(x/1.6+a*9,y/21)+0.098*speck(x/3,y/3));
@@ -15004,14 +15379,24 @@ $N[4]+=e*(1-host);$N[3]+=h*(1-host);
 const far=crowd*(0.376+0.038*palisade);
 $N[3]+=far*(1-w)*(1-0.45*w);$N[6]+=0.049*crowd*(1-w);
 if(!w)return;
-if(!gbmSites)gbmSites=new Float64Array(512*9);
+const fine=det(px,4,8);
+if(fine&&!gbmSites)gbmSites=new Float64Array(512*9);
 const data=gbmSites,col=floor(x/10.6),row=floor(y/10.6);
-let nuclear=0;
+let nuclear=0,soft=0;
 for(let j=row-1;j<=row+1;j++)for(let i=col-1;i<=col+1;i++){
 const key=hi(i,j,2918),slot=(key&511)*9;
 const cx=(i+0.5+0.81*((key&65535)/65536-0.5))*10.6,
 cy=(j+0.5+0.81*((key>>>16)/65536-0.5))*10.6,dx=x-cx,dy=y-cy;
-if(dx*dx+dy*dy>125)continue;
+const d2=dx*dx+dy*dy;
+if(d2>125)continue;
+if(fine<1&&gap>7&&h2(i,j,2919)<crowd){
+const q=h2(i,j,2921),z=h2(i,j,2920),
+a=gbmLong(z,q,palisade),
+area=a*gbmShort(a,q,h2(i,j,2922),palisade),
+r2=mn(125,0.54*px*px+2*area),m=mx(0,1-d2/r2);
+soft+=m*m*3*area/r2*(0.78+0.56*q+0.31*z)
+}
+if(!fine)continue;
 if(data[slot]!==i||data[slot+1]!==j)gbmSeed(cx,cy,i,j,data,slot);
 const kind=data[slot+2];
 if(!kind)continue;
@@ -15019,15 +15404,16 @@ const a=data[slot+3],b=data[slot+4],c=data[slot+5],s=data[slot+6],
 q=data[slot+7],z=data[slot+8],u=dx*c+dy*s,v=dy*c-dx*s;
 const bend=(q-0.5)*0.63*u*u/a,irregular=kind===2?0.315:0.087,
 t=v+bend+irregular*b*sin(0.78*u+11*z);
-const soma=sstep(1.59,0.72,hyp((u+1.55)/a,t/(b+0.58)))*sstep(125,85,dx*dx+dy*dy);
-$N[4]+=w*soma*(0.063+0.23*q);
+const soma=sstep(1.59,0.72,hyp((u+1.55)/a,t/(b+0.58)))*sstep(125,85,d2);
+$N[4]+=w*fine*soma*(0.063+0.23*q);
 if(kind===3)nuclear=mx(nuclear,gbmMitosis(u,v,px,z));
 else{
 nuclear=mx(nuclear,nucl(u,t,a,b*(1+irregular*sin(u+z)),1,0,px,1.39+q*1.1,(1-z)*0.913));
 if(kind===2&&$N[22]>0.5)gLab='Glioblastoma · pleomorphic glial cell'
 }
 }
-$N[3]+=nuclear*w*(1-0.169*sstep(0.3,1.65,px)*w)
+$N[4]+=0.18*soft*w*(1-fine);
+$N[3]+=mix(soft,nuclear,fine)*w*(1-0.169*sstep(0.3,1.65,px)*w)
 }
 let gbmSites=null;
 function gbmSeed(x,y,i,j,data,slot){
@@ -15035,19 +15421,19 @@ data[slot]=i;data[slot+1]=j;data[slot+2]=0;
 const gap=gbmGap(x,y);
 if(gap<10)return;
 const patch=gbmPatch(x,y),pal=sstep(56+124*patch,24,gap),front=gbmFront(x,y),
-dc=cerDepth(x/1000,y/1000,S.cortex);
+dc=gbmDepth(x,y);
 const crowd=mix(0.33+0.42*patch,0.985,pal)*sstep(-4050,1980,front)*sstep(0.08,2.7,dc);
 if(h2(i,j,2919)>crowd||front>1740&&gap>30&&gbmVessels(x,y,0,true)<8.6)return;
-if(dc<2.86&&crowd<0.54){
+if(dc<2.86&&crowd<0.54&&(y<56000||sdf(S.callosum,x/1000,y/1000)>=0)){
 cxO=S.cortex;
 if(!cxClear(x,y,3.2))return
 }
 const z=h2(i,j,2920),q=h2(i,j,2921),k=h2(i,j,2922);
 let angle=PI*h2(i,j,2923);
 if(z<pal)angle=atan2(gbmGap(x,y+9)-gap,gbmGap(x+9,y)-gap)+0.98*(k-0.5);
-const large=q>0.952&&pal<0.35,a=mix(3.36+3.29*z+(large?1.91:0),5.2+1.8*q,pal);
+const large=q>0.952&&pal<0.35,a=gbmLong(z,q,pal);
 data[slot+2]=k<0.0055&&pal<0.34?3:large?2:1;
-data[slot+3]=a;data[slot+4]=mix(a*(0.46+0.29*k),2.63+q,pal);
+data[slot+3]=a;data[slot+4]=gbmShort(a,q,k,pal);
 data[slot+5]=cos(angle);data[slot+6]=sin(angle);data[slot+7]=q;data[slot+8]=z
 }
 function gbmMitosis(u,v,px,z){
@@ -15065,7 +15451,7 @@ if(kind<0.17)return 999;
 const tuft=kind>0.834,scale=tuft?mn(1.1,(cellInr(i,j,168,0.67,2924)-1)/64):1;
 if($N[7]>(tuft?64*scale:19)+15)return 999;
 const cx=x-dx,cy=y-dy;
-if(gbmFront(cx,cy)<2260||cerDepth(cx/1000,cy/1000,S.cortex)<2.87||
+if(gbmFront(cx,cy)<2260||gbmDepth(cx,cy)<2.87||
 gbmGap(cx,cy)<(tuft?184:139))return 999;
 const angle=h2(i,j,2927)*PI,c=cos(angle),s=sin(angle);
 let u=dx*c+dy*s,v=(dy*c-dx*s)*1.15;
@@ -15668,6 +16054,352 @@ oR+=red*mix(0.21,w?1.31*rbcM(x,y,px,1952,0.64):0,w);
 cellsN(x,y,px,14,0.29,2.56,2.07,0.23,1953);
 return true
 }
+function addMedulloblastoma(){
+const outline=[[27.35,121.2],[29.5,118.9],[34.1,118.7],[38.9,116.9],[42,117.25],
+[45.6,116.9],[49.1,118.6],[50.3,121.3],[52.7,123.6],[53.4,126.9],[52.6,129.6],
+[50.6,131.2],[49.1,134.6],[45.6,136.2],[41.8,135.8],[38.3,136.3],[34.5,135],
+[32.65,132.8],[28.45,131.6],[26.1,128.6],[26.7,124.8]];
+return NEW(add('Cerebellum',mkShape(crSpline(outline,true,0.45),0.95,0.16),0.44,medMass,{path:'med'}))
+}
+function medDepth(x,y,d){
+if(d< -0.67)return 1000;
+const rough=0.31+0.69*sstep(30700,38300,x);
+return -1000*d+rough*(562*(vnoise(x/1050,y/870,3160)-0.5)+184*(vnoise(x/341,y/170,3161)-0.5)
++48*(vnoise(x/75,y/43,3162)-0.5))
+}
+function medLoad(x,y,depth,o){
+if(depth>154)return 1;
+if(depth<=0)return 0;
+const d=sdf(o.vermis.sh,x/1000,y/1000);
+return d>=0?1:1-sstep(0,70,cblUm(x,y,o.vermis))*sstep(154,0,depth)
+}
+function medDensity(x,y){
+const u=0.8*x-0.6*y,v=0.6*x+0.8*y;
+return mn(1,0.61+0.34*vnoise(u/1160,v/690,3163)+0.17*vnoise(x/278,y/450,3164)+0.15*vnoise(v/94,u/52,3165))
+}
+function medMass(x,y,px,d,o){
+const depth=medDepth(x,y,d);
+if(depth<=0)return false;
+const load=medLoad(x,y,depth,o),label=load<0.92?'Medulloblastoma · cerebellar margin':'Medulloblastoma · small blue cells';
+let hostH=0,hostE=0,hostY=0;
+if(load<1){
+cerebellum(x,y,px,sdf(o.vermis.sh,x/1000,y/1000),o.vermis);
+hostH=$N[3]*(1-load);hostE=$N[4]*(1-load);hostY=$N[6]*(1-load);
+$N[3]=$N[4]=$N[6]=0
+}
+gLab=label;
+const crowd=medDensity(x,y),w=det(px,1.4,6.2),unit=det(px,3,12);
+let fx=0,fy=0,clear=0,centre=0,neuropil=0,ring=0,stretch=0,cs=1,sn=0;
+if(unit){
+const u=0.96*x-0.28*y,v=0.28*x+0.96*y,i=floor(u/136),j=floor(v/136),h=hi(i,j,3166),
+a=u-(i+0.25)*136-(h&65535)*68/65536,b=v-(j+0.25)*136-(h>>>16)*68/65536,
+f=hyp(a,b),key=hi(i,j,3167);
+if(f<34&&key%10<8){
+fx=a*0.96+b*0.28;fy=b*0.96-a*0.28;
+const cx=x-fx,cy=y-fy;
+if(d< -0.72||medDepth(cx,cy,sdf(o.sh,cx/1000,cy/1000))>243){
+const z=h2(i,j,3168);
+if(key%10<2){
+const radius=10.4+5.1*z;
+clear=radius+6.75;
+centre=neuropil=sstep(radius-0.45,radius-4.3,f)*unit;
+if(f<radius+3.6)gLab='Medulloblastoma · Homer Wright rosette';
+if(w&&abs(f-radius)<8)ring=medRosette(fx,fy,f,radius,key,px)
+}else{
+const r=3.41+3.99*z,theta=PI*h2(i,j,3179);
+stretch=1+0.41*h2(i,j,3180);cs=cos(theta);sn=sin(theta);
+const dx=fx*cs+fy*sn,dy=fy*cs-fx*sn,dist=hyp(dx/stretch,dy);
+clear=r+6.8;
+if(dist<r+3.5){
+medVessel(dx,dy,dist,r,key,px,stretch);
+if(unit===1)return;
+$N[3]*=unit;$N[4]*=unit;oR*=unit;$N[6]*=unit;centre=unit
+}
+}
+}
+}
+}
+const detail=det(px,0.48,2.9),q=1-centre;
+const E=0.33+0.13*(1-crowd)-0.022*sstep(0.48,1.72,px)-0.113*w*(1-w);
+$N[4]+=hostE+load*(E*q+0.41*neuropil);
+$N[3]+=hostH+load*q*(0.068+(0.89*crowd-0.094)*(1-w)*(1-0.08*w));
+$N[6]+=hostY+load*(0.073*crowd*q*(1-w)+0.016*sstep(0.7,1.4,px)*w);
+if(px>4&&px<390)$N[3]+=0.18*load*q*sstep(4,8,px)*lowGrain(x,y);
+if(px>4&&px<16){
+const mid=sstep(4,8,px)*sstep(16,8,px);
+$N[3]+=0.24*mid*load*q*(medClusters(x,y,crowd)-crowd+0.02)
+}
+if(detail){
+const u=x*0.6+y*0.8,v=y*0.6-x*0.8;
+$N[4]+=detail*load*(1+centre)*(0.135*speck(u/10,v*1.21+0.8*sin(u/5))+
+0.111*speck(x*1.18,y/9+0.66*sin(x/8))+0.09*speck(x/2,y/2))
+}
+if(!w)return;
+const nuclear=medCells(x,y,px,o,fx,fy,clear,cs,sn,stretch,w,d);
+$N[3]+=mx(ring,nuclear)*w*(1-0.169*sstep(0.2,1.47,px)*w)
+}
+function medRosette(x,y,f,r,key,px){
+const n=Math.round(TAU*r/5.69),t=(atan2(y,x)/TAU+0.5)*n+0.5;
+let h=0;
+for(let a=floor(t)-1;a<=floor(t)+1;a++){
+const j=(a+n)%n,z=h2(j,key,3169),b=h2(j,key,3170),
+angle=(t-a-0.33*(z-0.5))*TAU/n,dx=f*cos(angle)-r-1.86*(b-0.5),dy=f*sin(angle)+0.3*dx*(z-0.5);
+h=mx(h,medNuc(dx,dy,px,3.73+z,2.42+0.58*b,z,b))
+}
+return h
+}
+function medVessel(x,y,f,r,key,px,stretch){
+gLab='Medulloblastoma · capillary';
+const w=det(px,1.25,5.6);
+if(f<r){
+let red=0;
+if(w){
+if(r*stretch<6.8)red=redFree(x,y,px,mn(3.1,r-0.29),key);
+else{
+red=redFree(x<0?x+3.3:x-3.3,y,px,3.09,key+(x<0?1:0))
+}
+}
+$N[4]+=0.079;oR+=mix(0.41,1.66*red,w)
+}else{
+$N[4]+=0.61;$N[3]+=0.11+mix(0.31,ringN(atan2(y,x/stretch),f,f-r,1.77,Math.round(TAU*(r+1.77)/14),1.32,3.92,px,2,0.42,key),w)
+}
+}
+function medClusters(x,y,crowd){
+const u=(x+8.6*vnoise(y/41,1,3172))/7.4,v=(y+7.6*vnoise(u*7.4/37,2,3171))/7.4,row=floor(v);
+let sum=0;
+for(let j=row-1;j<=row+1;j++){
+const shift=0.5*(j&1),col=floor(u-shift);
+for(let i=col-1;i<=col+1;i++){
+const key=hi(i,j,3173),a=i+0.5+shift+0.71*((key&65535)/65536-0.5)-u,
+b=j+0.5+0.71*((key>>>16)/65536-0.5)-v,t=1-a*a-b*b;
+if(t>0&&h2(i,j,3174)<crowd)sum+=t*t
+}
+}
+return sum*3/PI
+}
+let medSites=null;
+function medSeed(i,j,k,shift,o,d){
+const key=hi(i,j,3173),u=(i+0.5+shift+0.71*((key&65535)/65536-0.5))*7.4,
+v=(j+0.5+0.71*((key>>>16)/65536-0.5))*7.4;
+const p=medSites,y=v-7.6*vnoise(u/37,2,3171),x=u-8.6*vnoise(y/41,1,3172);
+p[k]=i;p[k+1]=j;p[k+2]=0;p[k+3]=x;p[k+4]=y;
+const depth=d< -0.61?1000:medDepth(x,y,sdf(o.sh,x/1000,y/1000)),occ=h2(i,j,3174);
+if(depth<11||(occ>0.61||depth<154)&&occ>medDensity(x,y)*medLoad(x,y,depth,o))return;
+const kind=h2(i,j,3175),a=PI*h2(i,j,3176);
+p[k+2]=kind<0.004?3:kind<0.021?2:1;
+p[k+5]=cos(a);p[k+6]=sin(a);p[k+7]=h2(i,j,3177);p[k+8]=h2(i,j,3178)
+}
+function medCells(x,y,px,o,fx,fy,clear,cs,sn,stretch,w,d){
+if(!medSites)medSites=new Float64Array(256*9);
+const p=medSites,u=x+8.6*vnoise(y/41,1,3172),v=y+7.6*vnoise(u/37,2,3171),row=floor(v/7.4);
+const bend=0.22*speck(x*0.55,y*0.55);
+let h=0,e=0;
+for(let j=row-1;j<=row+1;j++){
+const shift=0.5*(j&1),col=floor(u/7.4-shift);
+for(let i=col-1;i<=col+1;i++){
+const k=((i+37*j)&255)*9;
+if(p[k]!==i||p[k+1]!==j)medSeed(i,j,k,shift,o,d);
+const kind=p[k+2];
+if(!kind)continue;
+const a=x-p[k+3],b=y-p[k+4];
+if(a*a+b*b>54)continue;
+if(clear){
+const tx=fx-a,ty=fy-b;
+if((stretch?hyp((tx*cs+ty*sn)/stretch,ty*cs-tx*sn):hyp(tx,ty))<clear)continue
+}
+const dx=a*p[k+5]+b*p[k+6],dy=b*p[k+5]-a*p[k+6],z=p[k+7],q=p[k+8];
+if(kind===1){
+const r=3.52+1.49*z,s=2.49+0.97*q;
+h=mx(h,medNuc(dx,dy+bend,px,r,s,z,q));
+e=mx(e,(0.079+0.078*z)*sstep(1.53,0.84,hyp((dx+0.63)/r,dy/s)))
+}else if(kind===2){
+const f=hyp(dx,dy);
+if(f<3.13)gLab='Medulloblastoma · apoptosis';
+e=mx(e,0.56*sstep(3.62,2.79,f));
+const d=mn(hyp(dx+1.18-0.9*z,dy-0.16)-0.97-0.74*z,
+mn(hyp(dx-0.82,dy+1.22)-0.57-0.52*q,hyp(dx-0.96,dy-1.42)-0.89+1.16*z));
+h=mx(h,aa(-d,px)*3.16)
+}else{
+const f=hyp(dx,dy);
+if(f<4.46)gLab='Medulloblastoma · mitotic figure';
+e=mx(e,0.217*sstep(5.4,4.4,f));
+const t=dy+0.14*dx,n=speck(0.66*dx+q,0.99*t);
+const d=hyp(abs(dx)-2.13+0.079*t*t-0.4*n,0.38*t)-1.27;
+h=mx(h,aa(-d+1.17*n+0.29*sin(4.71*t-dx),px)*(3.22+0.75*n))
+}
+}
+}
+$N[4]+=e*w;return h
+}
+function medNuc(x,y,px,a,b,z,q){
+const v=y+(z-0.5)*0.56*x*x/a;
+return nucl(x,v,a,b*(1+0.16*x/a),1,0,px,1.97+0.76*q,0.18+0.36*z)
+}
+$N[393]=0;$N[394]=0;$N[395]=0;$N[396]=0;
+function luZone(x,y){
+const u=x+114000,v=y-351500,r=hyp(u,1.06*v);
+$N[393]=5350-r+1950*(vnoise(x/1374,y/1251,3501)-0.5)+
+682*(vnoise(x/398,y/470,3502)-0.5)+271*(vnoise(x/161,y/149,3503)-0.5);
+if($N[393]<0)return;
+$N[394]=$N[393]-1660+1080*(vnoise(x/727,y/658,3504)-0.5)+
+254*(vnoise(x/194,y/156,3537)-0.5);
+if(r>2900){
+voro(x,y,5200,0.85,91);
+const h=h2(vI,vJ,92);
+if(h<0.78){
+const R=190+430*h,L=1.55*R+6,
+gap=mn($N[7]-R,hyp($N[8]-L*cos(70*h),$N[9]-L*sin(70*h))-0.55*R);
+$N[393]=mn($N[393],gap-60);
+$N[394]=mn($N[394],gap-330)
+}
+}
+$N[395]=mn($N[394]-254,1050-hyp(u+1450,(v+460)*0.86)+553*(vnoise(x/450,y/520,3505)-0.5));
+$N[396]=c01(0.59+0.97*(vnoise(x/622,y/710,3506)-0.5)+
+0.47*(vnoise(x/220,y/311,3507)-0.5)-0.61*sstep(1390,190,hyp(u-340,v-80)))
+}
+$N[397]=0;$N[398]=0;$N[399]=0;
+function luBranches(x,y){
+const a=x+28*sin(y/81)+27*(vnoise(x/65,y/61,3509)-0.5),
+b=y+33*sin(a/87)+29*(vnoise(x/82,y/59,3510)-0.5),
+tip=95+37*vnoise(a/152,b/188,3511)-voro(a,b,302,0.92,3512);
+unitBorder(a,b,159,0.94,3513,35,1);
+$N[399]=hyp($N[10],mx(0,tip+3));
+return hyp(mx(0,$N[15]),mx(0,tip))-10.5-8*vnoise(x/66,y/52,3514)-4*sstep(-28,0,tip)
+}
+function luField(x,y){
+$N[398]=0;$N[397]=0;
+if($N[393]<=0)return -999;
+let space=-999;
+if($N[394]<100){
+const a=x+34*(vnoise(x/95,y/95,131)-0.5),b=y+34*(vnoise(x/95,y/95,132)-0.5);
+const rim=voro(a,b,820,0.8,95)-240;
+unitBorder(a+2.5*speck(a*0.082,b*0.082),b+2.5*speck(a*0.082+57,b*0.082+11),215,0.95,94,9,1);
+space=sMin(hyp(mx(0,$N[15]),mn(0,rim))-4.45,-0.68*$N[394],27);
+if(space>=0||$N[394]< -42){
+$N[398]=1;
+$N[397]=(13.2+5.6*(vnoise(x/24,y/18,3508)-0.5))*sstep(0,209,$N[393]);
+return space
+}
+}
+if($N[395]> -100&&$N[394]>100){
+space=sMin(luBranches(x,y),0.66*$N[395],34);
+if(space>=0||$N[395]> -42){
+$N[398]=2;
+$N[397]=18.4+10*(vnoise(x/25,y/18,3515)-0.5);
+return space
+}
+}
+const a=x+33*sin(y/84)+23*(vnoise(x/63,y/72,3516)-0.5),
+b=y+35*sin(a/91)+26*(vnoise(x/64,y/53,3517)-0.5);
+unitBorder(a*0.91,b*1.13,133,0.92,3518,46,1);
+const gap=32-32*$N[396]+22*(h2(vI,vJ,3519)-0.5),
+basal=mn($N[15]-2.3,0.73*$N[15]+0.27*(68-$N[7])-gap+17*(vnoise(x/41,y/28,3520)-0.5));
+$N[397]=15+13*h2(vI,vJ,3521)+6*(vnoise(x/28,y/26,3522)-0.5);
+return sMin(basal,-space-13,16)
+}
+const luLabel='Lung adenocarcinoma';
+function luMass(x,y,px){
+luZone(x,y);
+if($N[393]<=0)return false;
+const w=detL(px,10,112),den=$N[396],pap=sstep(-60,60,$N[395]),invasive=sstep(-12,24,$N[394]),
+edge=sstep(0,209,$N[393]),pattern=mix(edge,0,invasive);
+if(w){
+const e=luField(x,y),form=$N[398];
+if(e<0){
+if(form===1){
+if(w===1)return false;
+gLab='Alveolar septum';$N[4]=0.32
+}else if(form===2&&$N[395]>0)luCore(x,y,px);
+else luScar(x,y,px,den)
+}else if(e>$N[397]){
+if(form===1)gLab='Alveoli';
+else if(form===2)gLab=luLabel+' · papillary space';
+else{
+gLab=luLabel+' · gland lumen';
+$N[4]=0.025+0.22*sstep(0.62,0.86,h2(vI,vJ,3523));$N[3]=0.009
+}
+}else{
+gLab=luLabel+(form===1?' · lepidic growth':form===2?' · papillary growth':' · acinar growth');
+luCells(x,y,px,form)
+}
+if(w===1)return
+}else gLab=luLabel+(invasive<0.5?' · lepidic growth':pap>0.5?' · papillary growth':'');
+const H=mix(0.004,0.144+0.075*(den-0.5),invasive)+0.042*pattern,
+E=mix(0.021,0.374-0.273*(den-0.5),invasive)+0.04*pattern;
+$N[3]=mix(mix(H,0.088,pap),$N[3],w)-0.018*w*(1-w);
+$N[4]=mix(mix(E,0.15,pap),$N[4],w)-0.053*w*(1-w);
+$N[6]=mix(0.018*invasive+0.01*pattern,$N[6],w);oR*=w
+}
+function luCore(x,y,px){
+gLab=luLabel+' · fibrovascular core';
+const w=det(px,1.5,7),lumen=line($N[399],4.15,px);
+fibro(x,y,px,0.423,3525);
+$N[4]=mix(0.30,mix($N[4],0.075,lumen),w);$N[3]=0.01*(1-w);oR=0.046*(1-w);
+if(!w)return;
+voro(x,y,7.1,0.46,3524);
+if($N[7]<3.7+px*0.5){
+const dx=$N[8],dy=$N[9],h=hi(vI,vJ,3525);
+luBranches(x-dx,y-dy);
+if($N[399]<1.72)oR+=w*1.51*redFree(dx,dy,px,2.98,h);
+else if($N[399]>4.8&&$N[399]<6.7&&(h&3)===1)
+$N[3]+=w*nucl(dx,dy,3.74,1.15,$N[12],-$N[11],px,1.84,0.38)
+}
+}
+function luClear(x,y,r){
+luZone(x,y);
+return luField(x,y)< -r&&$N[398]===0
+}
+function luScar(x,y,px,den){
+gLab=luLabel+' · desmoplasia';
+const cuff=sstep(0.42,0.87,vnoise(x/138,y/172,3526));
+fibro(x,y,px,0.655-0.16*den-0.13*cuff,3527);
+if(px<5&&$N[3]>0.018&&!luClear(x-$N[8],y-$N[9],9))$N[3]=0;
+const w=det(px,1.2,5.1),occ=0.19+0.49*cuff;
+let h=0;
+if(w){
+voro(x,y,10.4,0.79,3528);
+if($N[7]<3.1+px/2&&h2(vI,vJ,3529)<occ){
+const dx=$N[8],dy=$N[9],r=mn(cellInr(vI,vJ,10.4,0.79,3528),2.35+0.69*h2(vI,vJ,3538));
+if(luClear(x-dx,y-dy,3.5))h=nucl(dx,dy,r,0.9*r,1,0,px,2.19,0.17)
+}
+}
+$N[3]+=mix(0.135*occ,h*(1-0.14*sstep(0.5,2,px)),w);
+$N[4]*=1-0.038*sstep(1,5,px);
+$N[6]+=0.008*(1-w)
+}
+let luFits=null;
+function luNucleus(i,j,dx,dy,px,form){
+const F=luFits,k=((i+29*j)&255)*7;
+if(F[k]!==i||F[k+1]!==j){
+const h=hi(i,j,3530),x=9.3*(i+0.5+0.73*((h&65535)/65536-0.5)),
+y=9.3*(j+0.5+0.73*((h>>>16)/65536-0.5));
+luZone(x,y);
+const e=luField(x,y),room=mn(e,$N[397]-e),r=4.7+1.58*h2(i,j,3531),a=PI*h2(i,j,3532);
+F[k]=i;F[k+1]=j;F[k+2]=$N[398];
+F[k+3]=room<3.2?0:mn(room*0.91,mn(r,mx(3.2,1.17*cellInr(i,j,9.3,0.73,3530))));
+F[k+4]=cos(a);F[k+5]=sin(a);F[k+6]=0.64+0.32*h2(i,j,3533)
+}
+const r=F[k+3];if(!r||F[k+2]!==form)return 0;
+const u=dx*F[k+4]+dy*F[k+5],v=dy*F[k+4]-dx*F[k+5],
+p=h2(i,j,3534),q=h2(i,j,3535),
+n=nucl(u,v+(q-0.5)*0.079*(u*u-6),r,r*F[k+6],1,0,px,1.97+0.54*q,0.37+0.61*p);
+if(n>0&&r>4&&p>0.47&&px<1.35)
+return n+1.54*aa(0.94+0.31*q-hyp(u-1.32,v+0.46),px)*det(px,0.55,1.35);
+return n
+}
+function luCells(x,y,px,form){
+const w=det(px,1.1,4.4);
+let H=form===1?0.265:form===2?0.325:0.35,E=0.30;
+if(w){
+if(!luFits)luFits=new Float64Array(256*7).fill(NaN);
+voro2(x,y,9.3,0.73,3530);
+const second=$N[16]<6.5+px,n=luNucleus(vI,vJ,$N[8],$N[9],px,form),
+h=second?mx(n,luNucleus(wI,wJ,$N[37],$N[38],px,form)):n;
+H=mix(H,0.084+h*(1-0.17*sstep(0.5,1.5,px)),w)-0.14*w*(1-w);
+E=mix(E,0.36+0.22*(vnoise(x/7,y/7,3536)-0.5)-0.11*mn(1,h),w)
+}
+$N[3]+=H;$N[4]+=E;$N[6]+=0.023*(1-w)
+}
 function renalCarcinoma(kid,vein){
 const field=mkShape([51,697,89,697,89,729,64,750,24,752,24,741,49,739],2,1);
 NEW(add('Kidney',field,0,rccField,{path:'rcc',tcl:rccPrepare,vein,kid}));
@@ -15842,7 +16574,7 @@ function gctBlood(x,y){
 const a=0.8*x-0.6*y,b=0.6*x+0.8*y;
 return 0.46*vnoise(a/2220,b/1730,2372)+0.33*vnoise(x/515,y/390,2373)+0.21*vnoise(a/111,b/87,2374)
 }
-let gctShapes=null,gctSites=null;$N[393]=0;
+let gctShapes=null,gctSites=null;$N[400]=0;
 function gctShape(i,j,k,o){
 const p=gctShapes,h=hi(i,j,2377),
 x=(i+0.5+((h&65535)/65536-0.5)*0.87)*85,
@@ -15860,9 +16592,9 @@ const i=vI,j=vJ,dx=$N[8],dy=$N[9],f=$N[7],room=0.5*($N[16]-f);
 if(!gctShapes)gctShapes=new Float64Array(64*6);
 const p=gctShapes,k=((i+j*13)&63)*6;
 if(p[k]!==i||p[k+1]!==j)gctShape(i,j,k,o);
-$N[393]=p[k+2];
+$N[400]=p[k+2];
 if(f>56||p[k+3]<0)return -30;
-const c=p[k+4],s=p[k+5],elong=1.04+0.23*$N[393],
+const c=p[k+4],s=p[k+5],elong=1.04+0.23*$N[400],
 d=p[k+3]-hyp((dx*c+dy*s)/elong,(dy*c-dx*s)*elong);
 return sMin(d,room-4,12)+4.8*(vnoise(x/15,y/15,2382)-0.5)+1.36*(vnoise(x/4.5,y/4.5,2383)-0.5)
 }
@@ -15934,7 +16666,7 @@ $N[70]=0;gLab='Trabecular bone';trabMatrix(x,y,px,trabN(x,y),0.07*sstep(640,85,g
 const blood=gctBlood(x,y),bleed=sstep(0.658,0.742,blood),iron=sstep(0.544,0.664,blood)*(1-bleed),
 crowd=vnoise(x/630,y/630,2393),
 detail=det(px,1.2,8),large=det(px,12,62),giant=large?gctGiant(x,y,o):-30,
-profile=aa(giant,px+0.3),m=mix(0.26*(1-bleed),profile,large),t=large?$N[393]:0.5;
+profile=aa(giant,px+0.3),m=mix(0.26*(1-bleed),profile,large),t=large?$N[400]:0.5;
 gLab=profile>0.5?'Giant cell tumor · osteoclast-like giant cell':
 bleed>0.5?'Giant cell tumor · hemorrhage':'Giant cell tumor · mononuclear stromal cells';
 const H=mix(0.062+(0.09+0.125*crowd)*(1-bleed),0.245,m),
@@ -15958,63 +16690,63 @@ if(profile)ORG.splice(i,0,{name:o.name,sh:o.sh,ext:0.0024,fn:athPlaque,
 path:'athero',nameAt:o.nameAt,xs:o.xs,profile})
 }
 }
-$N[394]=0;$N[395]=0;$N[396]=0;$N[397]=0;$N[398]=0;$N[399]=0;
+$N[401]=0;$N[402]=0;$N[403]=0;$N[404]=0;$N[405]=0;$N[406]=0;
 function fattyStreak(x,y,base){
 if(x>69300||base>320)return false;
 const a=atan2(y-441000,69300-x),
 h=bump(a,0.1,1.36)*(207+41*sin(7*a)+26*sin(15*a));
 if(h<0.01||h<base)return false;
-$N[394]=h-base;$N[395]=1520*a;
-$N[396]=sin(a);$N[397]=cos(a);
-$N[398]=$N[399]=-500;
+$N[401]=h-base;$N[402]=1520*a;
+$N[403]=sin(a);$N[404]=cos(a);
+$N[405]=$N[406]=-500;
 return true
 }
 function coronaryPlaque(x,y,base){
 const u=x+34660,v=y-446560,p=(u-557+0.17*(v+125))*1.18,q=(v+125)*0.836,
 a=atan2(q,p),z=hyp(p,q)-636+29*sin(3*a)+17*cos(5*a-0.6);
 if(z<0)return false;
-$N[394]=z;$N[395]=(a/TAU+0.5)*156*26;
-$N[396]=-q*0.836-p*0.2;$N[397]=p*1.18;
+$N[401]=z;$N[402]=(a/TAU+0.5)*156*26;
+$N[403]=-q*0.836-p*0.2;$N[404]=p*1.18;
 const cap=296+48*sin(3*a+1.4);
-$N[398]=sMin(sMin(z-cap,base-185,235),172-u+0.15*v,271);
-$N[399]=mx(149-hyp((u+613)*0.7,v-786+(u+613)*0.52),78-hyp(u+296,v-954));
+$N[405]=sMin(sMin(z-cap,base-185,235),172-u+0.15*v,271);
+$N[406]=mx(149-hyp((u+613)*0.7,v-786+(u+613)*0.52),78-hyp(u+296,v-954));
 return true
 }
 function carotidPlaque(x,y,base){
 if(x<39800||y<217000||y>229000)return false;
 const t=y-222600,h=bump(t,0,5180)*(1260+98*sin(t/476)+64*cos(t/244));
 if(h<base||h<0.01)return false;
-$N[394]=h-base;$N[395]=y;$N[396]=0.12+0.46*sin(t/1660);$N[397]=1;
-$N[398]=sMin($N[394]-191-66*sin(t/440),base-180,356);
-$N[399]=-500;
+$N[401]=h-base;$N[402]=y;$N[403]=0.12+0.46*sin(t/1660);$N[404]=1;
+$N[405]=sMin($N[401]-191-66*sin(t/440),base-180,356);
+$N[406]=-500;
 return true
 }
 function aorticPlaque(x,y,base){
 if(x>3600||y<776500||y>790000)return false;
 const t=y-783200,h=bump(t,0,6280)*(2180+152*sin(t/602)+109*cos(t/356));
 if(h<base||h<0.01)return false;
-$N[394]=h-base;$N[395]=y;$N[396]=-0.42*sin(t/1810);$N[397]=1;
-$N[398]=sMin($N[394]-450-80*sin(t/335),base-282,355);
+$N[401]=h-base;$N[402]=y;$N[403]=-0.42*sin(t/1810);$N[404]=1;
+$N[405]=sMin($N[401]-450-80*sin(t/335),base-282,355);
 const bar=333-hyp(base-661-80*sin(t/316),t/7.6);
-$N[399]=mx(bar,mx(185-hyp(base-1194,(t+931)/2.48),227-hyp(base-1131,(t-953)/2)));
+$N[406]=mx(bar,mx(185-hyp(base-1194,(t+931)/2.48),227-hyp(base-1131,(t-953)/2)));
 return true
 }
 function athProfile(x,y,base,o){
 if(!o.profile(x,y,base))return false;
 if(o.profile!==fattyStreak){
 const broad=vnoise(x/246,y/269,2701)-0.5,fine=vnoise(x/65,y/68,2702)-0.5;
-$N[398]+=171*broad+63*fine;
-if($N[399]> -150){
-$N[399]=mn($N[399],$N[394]-90)+167*broad+104*fine+40*(vnoise(x/17,y/19,2703)-0.5);
-$N[399]=mn($N[399],base-35)
+$N[405]+=171*broad+63*fine;
+if($N[406]> -150){
+$N[406]=mn($N[406],$N[401]-90)+167*broad+104*fine+40*(vnoise(x/17,y/19,2703)-0.5);
+$N[406]=mn($N[406],base-35)
 }
 }
 return true
 }
 function athFoam(x,y,base,early){
-const w=sstep(5,32,$N[394])*sstep(2,27,base);
+const w=sstep(5,32,$N[401])*sstep(2,27,base);
 if(early)return w*(0.81+0.22*vnoise(x/66,y/92,2700));
-return w*sstep(-150,-27,$N[398])*sstep(0.31,0.66,vnoise(x/214,y/179,2704))
+return w*sstep(-150,-27,$N[405])*sstep(0.31,0.66,vnoise(x/214,y/179,2704))
 }
 function athPlaque(x,y,px,d,o){
 const base=-d*1000;
@@ -16024,13 +16756,13 @@ if(o.xs&&base<4&&px<4){
 const s=vsS(o,x/1000,y/1000);
 if(3.2*(1+sin(s/2.1+1.6*vnoise(s/37,0.5,953)))*det(px,2,4)-base>=2.4)return false
 }
-if($N[394]<2.4&&px<3.5){gLab='Atheroma · endothelium';vsEndothelium($N[395],$N[394],px);return}
-if($N[399]>0){athCalcium(x,y,px,$N[399]);return}
-if($N[398]>0){athNecrosis(x,y,px,mn($N[398],-$N[399]));return}
-const early=o.profile===fattyStreak,t=athFoam(x,y,base,early),cap=$N[394]<base;
+if($N[401]<2.4&&px<3.5){gLab='Atheroma · endothelium';vsEndothelium($N[402],$N[401],px);return}
+if($N[406]>0){athCalcium(x,y,px,$N[406]);return}
+if($N[405]>0){athNecrosis(x,y,px,mn($N[405],-$N[406]));return}
+const early=o.profile===fattyStreak,t=athFoam(x,y,base,early),cap=$N[401]<base;
 gLab=early?'Atherosclerosis · fatty streak':t>0.24?'Atheroma · inflamed shoulder':
 cap?'Atheroma · fibrous cap':'Atheroma · fibrous intima';
-const z=sMin($N[394],base,72),detail=detL(px,2,15),
+const z=sMin($N[401],base,72),detail=detL(px,2,15),
 H=0.054+0.071*t,E=0.526-0.302*t+0.049*(vnoise(x/183,y/147,2705)-0.5);
 if(detail){
 const p=z+13*vnoise(x/77,y/87,2706)+4*vnoise(x/23,y/21,2707);
@@ -16044,7 +16776,7 @@ function athCell(x,y,px,o,early){
 unitBorder(x,y,19.8,0.62,2712,7,1);
 const i=vI,j=vJ,dx=$N[8],dy=$N[9],edge=$N[15],
 u=x-dx,v=y-dy,base=-sdf(o.sh,u/1000,v/1000)*1000;
-if(base<8||!athProfile(u,v,base,o)||$N[394]<11||$N[398]> -11||$N[399]> -11)return;
+if(base<8||!athProfile(u,v,base,o)||$N[401]<11||$N[405]> -11||$N[406]> -11)return;
 const occ=h2(i,j,2713),t=athFoam(u,v,base,early),fine=det(px,1.1,5.6),
 rad=cellInr(i,j,19.8,0.62,2712),
 attenuation=1-0.132*sstep(0.35,1.4,px);
@@ -16064,12 +16796,12 @@ const h=nucl(dx,dy,3.27,3.1,1,0,px,2.42,0.1);
 $N[3]+=mix(0.082,h*attenuation,fine);
 if(fine*h>0.4)gLab='Atheroma · lymphocyte'
 }else if(occ<t+(1-t)*0.49){
-if(o.xs&&base<$N[394]){
+if(o.xs&&base<$N[401]){
 sdfD(o.sh,u/1000,v/1000,-base/1000);
-$N[396]=-sgY;$N[397]=$N[39]
+$N[403]=-sgY;$N[404]=$N[39]
 }
-const l=hyp($N[396],$N[397])||1,b=(h2(i,j,2711)-0.5)*0.74,c=cos(b),s=sin(b),
-tx=(c*$N[396]-s*$N[397])/l,ty=(s*$N[396]+c*$N[397])/l;
+const l=hyp($N[403],$N[404])||1,b=(h2(i,j,2711)-0.5)*0.74,c=cos(b),s=sin(b),
+tx=(c*$N[403]-s*$N[404])/l,ty=(s*$N[403]+c*$N[404])/l;
 $N[3]+=mix(0.079,attenuation*nucl(dx,dy,mn(7.82,rad),1.36+0.48*occ,tx,ty,px,1.93,0.32),fine)
 }
 }
@@ -16135,8 +16867,8 @@ H*=1-split;E*=1-split
 $N[3]+=H;$N[4]+=E
 }
 const BUILD=[buildCoronal,buildSagittal,buildTransverse];
-let gPl=0,cR=0;$N[400]=0;$N[401]=0;
-$N[402]=0;
+let gPl=0,cR=0;$N[407]=0;$N[408]=0;
+$N[409]=0;
 let gWs=null;
 const GL_R=247,GL_G=246,GL_B=249;
 const tc=[];let tcN=0;
@@ -16154,15 +16886,15 @@ if(v<e||n===0||m<sh.band)return true;
 hw/=2;hh/=2;n--;
 return near(sh,cx-hw,cy-hh,hw,hh,e,n)||near(sh,cx+hw,cy-hh,hw,hh,e,n)||near(sh,cx-hw,cy+hh,hw,hh,e,n)||near(sh,cx+hw,cy+hh,hw,hh,e,n)}
 const tOutline=[],tApp=[];
-$N[403]=0;
+$N[410]=0;
 function cullOutlines(L,apps,x0,y0,x1,y1){
 if(L)for(let i=0;i<L.length;i++){const a=L[i];
 if((a.sex===undefined||a.sex===gSex)&&x1>=a.x0-1&&x0<=a.x1+1&&y1>=a.y0-1&&y0<=a.y1+1){
-tOutline[$N[403]]=a;tApp[$N[403]++]=apps?i+1:0}}}
+tOutline[$N[410]]=a;tApp[$N[410]++]=apps?i+1:0}}}
 function cull(x0,y0,x1,y1,px){
 const P=plane(),L=y1-y0<=32?(P.strips.get(floor(y0/32))||emptyStrip):P.ORG,
 cx=(x0+x1)/2,cy=(y0+y1)/2,hw=(x1-x0)/2,hh=(y1-y0)/2,R=1.415*hyp(hw,hh);tcN=0;
-$N[403]=0;cullOutlines(P.more,false,x0,y0,x1,y1);cullOutlines(P.apps,true,x0,y0,x1,y1);
+$N[410]=0;cullOutlines(P.more,false,x0,y0,x1,y1);cullOutlines(P.apps,true,x0,y0,x1,y1);
 for(let i=0;i<L.length;i++){const o=L[i];if(o.sex!==undefined&&o.sex!==gSex)continue;if(o.x1>=x0&&o.x0<=x1&&o.y1>=y0&&o.y0<=y1){
 if(o.path&&!pathOn(o.path))continue;
 if(!near(o.sh,cx,cy,hw,hh,o.ext,3))continue;
@@ -16173,7 +16905,7 @@ P.tsub=null;const SB=P.sub;if(SB)for(let i=0;i<SB.length;i++){const a=SB[i];if(a
 function inAny(L,X,Y,d){const t=d<0?d:0;for(let k=0;k<L.length;k++){const j=L[k];if(j.sex!==undefined&&j.sex!==gSex||j.bx&&(X<j.bx[0]||Y<j.bx[1]||X>j.bx[2]||Y>j.bx[3]))continue;if(sdf(j.sh||j,X,Y)<t)return true}return false}
 function claims(u,X,Y){if(u.sex!==undefined&&u.sex!==gSex)return false;const d=sdf(u.sh,X,Y);return d<(u.uR||u.ext)&&!(u.join&&d>-(u.jm||0)&&inAny(u.join,X,Y,d))}
 function tissueAt(x,y,px,dB,app,P){
-const X=x/1000,Y=y/1000,deep=dB<-1.2;$N[402]=dB;
+const X=x/1000,Y=y/1000,deep=dB<-1.2;$N[409]=dB;
 for(let i=0;i<tcN;i++){const o=tc[i];if(((o.app|0)!==app&&!o.any)||(!deep&&!o.open))continue;
 const d=sdf(o.sh,X,Y);if(d<o.ext){
 if(o.join&&d>-(o.jm||0)&&inAny(o.join,X,Y,d))continue;
@@ -16186,31 +16918,31 @@ const ds=sdf(a.sh,X,Y);gWs=a;return w>=1?ds:dB+(ds-dB)*w}return dB}
 function sample(x,y,px){
 $N[1]=x;$N[2]=y;gP=px;$N[3]=0;$N[4]=0;oR=0;$N[5]=0;$N[6]=0;gOrg='Glass';gLab='';
 const P=PL[gPl],X=x/1000,Y=y/1000,e=px/2000;let dB=sdf(P.body,X,Y),app=0;gWs=null;
-for(let i=0;i<$N[403];i++){const a=tOutline[i];if(X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
+for(let i=0;i<$N[410];i++){const a=tOutline[i];if(X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
 const ds=sdf(a.sh,X,Y);if(ds<dB){dB=ds;app=tApp[i]}}
-if(dB>=e){cR=GL_R;$N[400]=GL_G;$N[401]=GL_B;return}
+if(dB>=e){cR=GL_R;$N[407]=GL_G;$N[408]=GL_B;return}
 tissueAt(x,y,px,dB<0?dB:0,app,P);
 if($N[3]<0)$N[3]=0;if($N[4]<0)$N[4]=0;
 if(secDetail)sectionStain(x,y);
 cR=250*exp(-(0.65*$N[3]+0.045*$N[4]+0.06*oR+$N[5]+0.10*$N[6]));
-$N[400]=248*exp(-(0.70*$N[3]+0.85*$N[4]+0.82*oR+$N[5]+0.35*$N[6]));
-$N[401]=250*exp(-(0.29*$N[3]+0.47*$N[4]+0.70*oR+$N[5]+0.85*$N[6]));
-if(dB>-e){const c=0.5-dB/(2*e);cR=GL_R+(cR-GL_R)*c;$N[400]=GL_G+($N[400]-GL_G)*c;$N[401]=GL_B+($N[401]-GL_B)*c}
+$N[407]=248*exp(-(0.70*$N[3]+0.85*$N[4]+0.82*oR+$N[5]+0.35*$N[6]));
+$N[408]=250*exp(-(0.29*$N[3]+0.47*$N[4]+0.70*oR+$N[5]+0.85*$N[6]));
+if(dB>-e){const c=0.5-dB/(2*e);cR=GL_R+(cR-GL_R)*c;$N[407]=GL_G+($N[407]-GL_G)*c;$N[408]=GL_B+($N[408]-GL_B)*c}
 }
 function sampleS(x,y,px){
 $N[1]=x;$N[2]=y;gP=px;$N[3]=0;$N[4]=0;oR=0;$N[5]=0;$N[6]=0;gOrg='Glass';gLab='';
 const P=PL[gPl],X=x/1000,Y=y/1000,e=px/2000;let dB=sdf(P.body,X,Y),app=0;gWs=null;
 dB=subOut(P.tsub,X,Y,dB);
-for(let i=0;i<$N[403];i++){const a=tOutline[i];if(X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
+for(let i=0;i<$N[410];i++){const a=tOutline[i];if(X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
 const ds=sdf(a.sh,X,Y);if(ds<dB){dB=ds;app=tApp[i]}}
-if(dB>=e){cR=GL_R;$N[400]=GL_G;$N[401]=GL_B;return}
+if(dB>=e){cR=GL_R;$N[407]=GL_G;$N[408]=GL_B;return}
 tissueAt(x,y,px,dB<0?dB:0,app,P);
 if($N[3]<0)$N[3]=0;if($N[4]<0)$N[4]=0;
 if(secDetail)sectionStain(x,y);
 cR=250*exp(-(0.65*$N[3]+0.045*$N[4]+0.06*oR+$N[5]+0.10*$N[6]));
-$N[400]=248*exp(-(0.70*$N[3]+0.85*$N[4]+0.82*oR+$N[5]+0.35*$N[6]));
-$N[401]=250*exp(-(0.29*$N[3]+0.47*$N[4]+0.70*oR+$N[5]+0.85*$N[6]));
-if(dB>-e){const c=0.5-dB/(2*e);cR=GL_R+(cR-GL_R)*c;$N[400]=GL_G+($N[400]-GL_G)*c;$N[401]=GL_B+($N[401]-GL_B)*c}
+$N[407]=248*exp(-(0.70*$N[3]+0.85*$N[4]+0.82*oR+$N[5]+0.35*$N[6]));
+$N[408]=250*exp(-(0.29*$N[3]+0.47*$N[4]+0.70*oR+$N[5]+0.85*$N[6]));
+if(dB>-e){const c=0.5-dB/(2*e);cR=GL_R+(cR-GL_R)*c;$N[407]=GL_G+($N[407]-GL_G)*c;$N[408]=GL_B+($N[408]-GL_B)*c}
 }
 function renderTile(x0,y0,px,n,out){
 sectionLevel(px>250?px*0.5:px);
@@ -16224,12 +16956,12 @@ if(far){for(let k=0,e=n*n*4;k<e;k+=4){out[k]=GL_R;out[k+1]=GL_G;out[k+2]=GL_B;ou
 const m=px*0.5;cull((x0-m)/1000,(y0-m)/1000,(x0+n*px+m)/1000,(y0+n*px+m)/1000,px);
 const ss=px>250?2:1,smp=plane().tsub?sampleS:sample;let k=0;
 for(let j=0;j<n;j++)for(let i=0;i<n;i++){
-if(ss===1){smp(x0+(i+0.5)*px,y0+(j+0.5)*px,px);out[k]=cR;out[k+1]=$N[400];out[k+2]=$N[401]}
-else{let r=0,g=0,b=0;const q=px/ss;for(let b2=0;b2<ss;b2++)for(let a=0;a<ss;a++){smp(x0+i*px+(a+0.5)*q,y0+j*px+(b2+0.5)*q,q);r+=cR;g+=$N[400];b+=$N[401]}
+if(ss===1){smp(x0+(i+0.5)*px,y0+(j+0.5)*px,px);out[k]=cR;out[k+1]=$N[407];out[k+2]=$N[408]}
+else{let r=0,g=0,b=0;const q=px/ss;for(let b2=0;b2<ss;b2++)for(let a=0;a<ss;a++){smp(x0+i*px+(a+0.5)*q,y0+j*px+(b2+0.5)*q,q);r+=cR;g+=$N[407];b+=$N[408]}
 out[k]=r/(ss*ss);out[k+1]=g/(ss*ss);out[k+2]=b/(ss*ss)}
 out[k+3]=255;k+=4}
 }
-function identify(x,y,px){bsProjection=null;sectionLevel(px);cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1,px);(plane().tsub?sampleS:sample)(x,y,px);return {organ:gOrg,part:gLab,projected:bsProjection,rgb:[cR,$N[400],$N[401]]}}
+function identify(x,y,px){bsProjection=null;sectionLevel(px);cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1,px);(plane().tsub?sampleS:sample)(x,y,px);return {organ:gOrg,part:gLab,projected:bsProjection,rgb:[cR,$N[407],$N[408]]}}
 const API={renderTile,identify,setPathology,pathologies,
 setSex:function(v){gSex=v?1:0},
 setPlane:function(v){gPl=v===1?1:v===2?2:0},
