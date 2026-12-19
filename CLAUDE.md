@@ -1,6 +1,6 @@
 # Working on Histo sapiens
 
-Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 980 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
+Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 1001 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
 
 The owner is a pathologist. He reads the slide, not the code, and the audience is other pathologists. What matters is that the histology is right at every magnification and that zooming is smooth.
 
@@ -94,7 +94,7 @@ Remove an item in the pull request that does it.
   - Still slower at 1 to 4 µm per pixel than before #71 and #72, mostly from tissue they added: hairline (76.3, 98) 15 to 20% at 1 µm (plain dermis where a follicle was), axilla (172.2, 398.3) 20 to 35% (the apocrine glands), breast (sagittal female -105, 428) and duodenum (-48, 693) 3 to 9% with the same work per sample. The wall joins of the fix-up cost about 25% at 1 µm at the papilla and 20% at the bladder fold by the neck (sagittal -51.4, 887.9).
 - **Left after the abdominal vessels went back to passing behind one another:**
   - Where the left renal vein's mouth on the vena cava lies in front of the right renal artery's mouth on the aorta, a tab of aortic wall shows below the vein (-1.5, 749.5; 5 mm). It is what the overlap gives.
-  - Four of the five lactiferous ducts end blind in the stroma behind the nipple (sagittal, female: -109.3, 439.3; 0.7 mm) because no duct of the breast lies near enough to end in. The lining turns the closed end, but a duct that ran on into a lobule would be truer.
+  - Each of the five projected lactiferous ducts now reaches a distinct lobule. Their tips share a rotated or reflected branching outline. After changing the lobule lattice, check all five connections with `node tools/mammary.js`.
 - The "Still not right" lists of pull requests #71 and #72 (nipple duct openings, hair shafts that end at the surface, slit lines at low power, and others).
 - **Left after the hand and wrist** (coronal; the left hand mirrors the right, so each place has its twin at -x):
   - The lunate and trapezoid meet another bone within 3 mm all the way round. The seam of the coordinate along their surface (`hEnds` in `src/06b_hand.js`) falls in cartilage at (258.05, 804.15) and (277.51, 831.29). The trapezoid may show cells changing direction along a line there. The capitate now closes at (267.54, 832.19), in a gap of 3.46 mm beyond the cartilage.

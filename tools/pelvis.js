@@ -1,6 +1,5 @@
 // Pelvic sidewalls, diaphragm, posterior attachments and iliac bifurcations.
-const assert=require('node:assert/strict'),{engine}=require('./lib'),E=engine();
-const blood=new Set(['Blood','Leukocyte','Monocyte','Basophil','Platelet']);
+const assert=require('node:assert/strict'),{blood,engine}=require('./lib'),E=engine();
 for(const sex of [0,1]){
   E.setSex(sex);E.setPlane(0);
   for(const px of [1,4,16,65]){

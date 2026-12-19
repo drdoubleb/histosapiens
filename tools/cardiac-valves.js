@@ -1,6 +1,6 @@
 // Run after node build.js. Check the insertions as well as the individual
 // layers of the valve leaflets (tools/valves.js).
-const assert=require('node:assert/strict'),{engine}=require('./lib'),E=engine();
+const assert=require('node:assert/strict'),{blood,engine}=require('./lib'),E=engine();
 for(const sex of [0,1]){
   E.setSex(sex);
   for(const px of [1,4,16]){
@@ -55,7 +55,7 @@ for(const sex of [0,1]){
     for(let j=0;j<=800;j++){
       const y=423+0.06*j,x=-19-Math.max(0,y-431)*0.278;
       const q=E.identify(x*1000,y*1000,px);
-      assert.ok(['Blood','Leukocyte','Monocyte','Basophil','Platelet'].includes(q.part),q.part+' at '+x+', '+y);
+      assert.ok(blood.has(q.part),q.part+' at '+x+', '+y);
       if(seen.at(-1)!==q.organ)seen.push(q.organ)
     }
     assert.deepEqual(seen,['Left atrium','Left ventricle']);

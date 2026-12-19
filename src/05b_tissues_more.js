@@ -621,55 +621,141 @@ function parotid(x,y,px,d,o){
   if(o.sal&&px>=32)gLab=group;
   oE+=mix(E0,E,wl);oH+=mix(H0,H,wl);
 }
-function ganglion(x,y,px,d,o){ // autonomic ganglion: large neurons, each ringed by satellite cells, with bundles of nerve fibres between them
-  const dep=-d*1000;
-  if(dep<45){gLab='Capsule';fibroD(x,y,px,0.7,o,dep);return}
-  // At low power the ganglion is drawn as the mean of what it holds, about a third cells and the rest fibres, so that its colour does not change
-  // as the cells come into view.
-  const wl=detL(px,14,64);let fe=0,fh=0;
-  if(wl<1){const e0=oE,h0=oH;fibro(x,y,px,0.5,436);fe=0.64*(oE-e0)+0.205;fh=0.64*(oH-h0)+0.12;oE=e0;oH=h0;
-    if(wl<=0){oE+=fe;oH+=fh;gLab='Ganglion cells';return}}
-  const L=o.drg?86:58,rn0=o.drg?7.4:5.6;   // a dorsal root ganglion has larger cells, with central nuclei
-  voroB(x,y,L,0.8,431);const r=vF,dx=vDx,dy=vDy,h=h2(vI,vJ,432),inr=cellInr(vI,vJ,L,0.8,431),sd=vI*13+vJ,th=atan2(dy,dx),R=mn(inr-3.5,o.drg?24+16*h2(vI,vJ,433):15+9*h2(vI,vJ,433)),ec=o.drg?0:0.3;
-  if(h<0.84&&R>11&&r<R+3){let E,H;
-    if(r<R){gLab='Ganglion cell';
-      const ex=R*ec*cos(h*40),ey=R*ec*sin(h*40),rn=hyp(dx-ex,dy-ey);   // the nucleus lies a little off centre
-      if(rn<(o.drg?1.9:1.5)){gLab='Nucleolus';E=0.4;H=0.3+1.4*det(px,2,6)}
-      else if(rn<rn0){gLab='Nucleus';E=0.16;H=0.07+0.55*line(abs(rn-rn0+0.4),0.4,px)}
-      else{E=0.62;H=0.3+0.26*sstep(0.45,0.7,vnoise(x/2.2,y/2.2,434))*det(px,0.8,4);   // Nissl substance
-        if(hyp(dx+ex*1.7,dy+ey*1.7)<R*0.3)oY+=0.5*sstep(0.4,0.7,vnoise(x/1.5,y/1.5,435))*det(px,1,5)}}   // lipofuscin, on the far side from the nucleus
-    else{gLab='Satellite cell';E=0.42;H=0.08+mix(0.3,ringN(th,r,-r,-(R+1.5),mx(6,Math.round(TAU*R/11)),1.2,3,px,1.8,0.3,sd),det(px,1.5,5))}
-    oE+=mix(fe,E,wl);oH+=mix(fh,H,wl);return}
-  gLab='Nerve fibres';const e0=oE,h0=oH;fibro(x,y,px,0.5,436);if(wl<1){oE=e0+mix(fe,oE-e0,wl);oH=h0+mix(fh,oH-h0,wl)}
+// The dorsal root's central bundles continue through the ganglion. The
+// probability of a neuronal profile rises away from their axis.
+function drgDensity(o,x,y){
+  if(!curveAt(o.cv,x/1000,y/1000))return 1;
+  return sstep(0.25,0.61,abs(cvN)+0.15*(vnoise(x/370,y/230,438)-0.5))
 }
-function axons(al,ac,px){ // myelinated fibres running along `al`
-  let E=0.4,H=0.018;   // from far off: the stain that lets through the light the fibres and their sparse nuclei do
-  if(px<14){const dd=det(px,3,14);
-    const v=ac+7*sin(al/21+2.5*vnoise(al/160,ac/160,416))+16*sin(al/95),cw=7.5,kk=floor(v/cw),tt=v-kk*cw;
-    E=mix(E,0.26+0.55*line(abs(tt-cw*0.5),0.75,px)+0.28*line(mn(tt,cw-tt),0.5,px),dd);
-    if(px<6){gLab='Myelinated axons';const q=al/60+h2(kk,0,417),j=floor(q);
-      H=mix(H,h2(j,kk,418)<0.3?nucl((q-j-0.5)*60,tt-cw*0.5+2.3,5.5,1.4,1,0,px,1.8,0.3):0,det(px,2,6))}}
-  oE+=E;oH+=H;
+function ganglion(x,y,px,d,o){
+  const dep=-d*1000,dr=o.drg;
+  if(dep<45&&!(dr&&inAny(o.roots,x/1000,y/1000,-0.045))){gLab='Capsule';fibroD(x,y,px,0.7,o,dep);return}
+  const wl=detL(px,14,64);
+  let fe=0,fh=0;
+  if(wl<1){
+    if(dr){const pop=drgDensity(o,x,y);fe=0.373+0.034*pop;fh=0.014+0.093*pop}
+    else{fe=0.464;fh=0.078}
+    if(wl<=0){oE+=fe;oH+=fh;gLab=dr&&fh<0.05?'Nerve fibres':'Ganglion cells';return}}
+  const L=dr?86:58,rn0=dr?7.4:5.6;
+  voro(x,y,L,0.8,431);
+  const r=vF,dx=vDx,dy=vDy,h=h2(vI,vJ,432),inr=cellInr(vI,vJ,L,0.8,431),sd=vI*13+vJ;
+  const R=mn(inr-3.5,dr?24+16*h2(vI,vJ,433):17+10*h2(vI,vJ,433)),sx=x-dx,sy=y-dy;
+  // Test the full cell and its satellites against the capsule before
+  // drawing any of it. Sympathetic somata are less round and the glia
+  // leave intervals around them. The sensory soma has a close cuff.
+  if(h<0.84&&R>11&&r<R+3&&(dep>135||-sdf(o.sh,sx/1000,sy/1000)*1000>R+48)&&
+    (!dr||h<0.84*drgDensity(o,sx,sy))){
+    const th=atan2(dy,dx),rad=dr?R:R*(0.89+0.065*cos(3*th+h*24)+0.04*sin(4*th-h*13));
+    const n=mx(5,Math.round(TAU*(dr?R:R*0.89)/11)),k=floor((th/TAU+0.5)*n);
+    if(r<rad||r<rad+3&&(dr||h2(k,sd,437)<0.6)){
+      let E,H;
+      if(r<rad){
+        const ec=dr?0:R*(0.16+0.17*h2(vI,vJ,439)),ex=ec*cos(h*40),ey=ec*sin(h*40),rn=hyp(dx-ex,dy-ey);
+        gLab='Ganglion cell';
+        if(rn<(dr?1.9:1.5)){gLab='Nucleolus';E=0.4;H=0.3+1.4*det(px,2,6)}
+        else if(rn<rn0){gLab='Nucleus';E=0.16;H=0.07+0.55*line(abs(rn-rn0+0.4),0.4,px)}
+        else{E=0.62;H=0.3+0.26*sstep(0.45,0.7,vnoise(x/2.2,y/2.2,434))*det(px,0.8,4);
+          // A variable amount of lipofuscin beside the nucleus.
+          if(hyp(dx+0.5*R*cos(h*40),dy+0.5*R*sin(h*40))<R*0.26)oY+=0.46*h*sstep(0.4,0.7,vnoise(x/1.5,y/1.5,435))*det(px,1,5)}
+      }else{gLab='Satellite cell';E=0.42;H=0.08+mix(0.3,ringN(th,r,-r,-(rad+1.5),n,1.16,3,px,1.8,0.3,sd),det(px,1.5,5))}
+      oE+=mix(fe,E,wl);oH+=mix(fh,H,wl);return}}
+  gLab='Nerve fibres';const e0=oE,h0=oH;
+  if(dr){
+    if(px<10&&curveAt(o.cv,x/1000,y/1000))axons(cvS*1000,cvN*1000,px);
+    else axons(x,y,px)
+  }else fibro(x,y,px,0.5,436);
+  if(wl<1){oE=e0+mix(fe,oE-e0,wl);oH=h0+mix(fh,oH-h0,wl)}
+}
+// Longitudinal fibres share the broad waves of their bundle. Smaller
+// waves vary across the fascicle. An axon fades as it leaves the cut,
+// while the elongated Schwann nucleus sits to one side of the axis.
+function axons(al,ac,px){
+  let E=0.373,H=0.014;
+  if(px<10){
+    const v=ac+7*sin(al/21+2.5*vnoise(al/160,ac/160,416))+16*sin(al/95)+6*vnoise(al/54,ac/21,419);
+    const cell=floor(v/7.5+0.5),base=cell*7.5+(h2(cell,0,420)-0.5)*3.6;
+    const k=v<base?cell-1:cell,lo=v<base?k*7.5+(h2(k,0,420)-0.5)*3.6:base;
+    const hiB=v<base?base:(k+1)*7.5+(h2(k+1,0,420)-0.5)*3.6;
+    const t=v-0.5*(lo+hiB),a=(hiB-lo)*0.5,depth=vnoise(al/36,k,421);
+    E=mix(E,0.24+0.10*depth+(0.02+0.68*depth)*line(abs(t),a*0.22,px)+0.26*line(a-abs(t),0.54,px),det(px,1.5,10));
+    if(px<6){
+      gLab='Myelinated axons';
+      const q=al/60+h2(k,0,417),j=floor(q),h=h2(j,k,418);
+      let z=0;
+      if(h<0.3){
+        z=nucl((q-j-0.5)*60,t+(h<0.15?1:-1)*(a-1.5),4.8+1.8*h2(j,k,422),mn(1.36,a*0.53),1,0,px,1.8,0.3);
+        if(px<2&&nM>0.5)gLab='Schwann cell nucleus'}
+      H=mix(H,z,det(px,2,6))}}
+  oE+=E;oH+=H
+}
+// Cut across, each myelinated fibre fits inside the nearest endoneurial
+// interval. Only a minority of sections catch a Schwann nucleus. It
+// curves around the outer rim and never occupies the axon's centre.
+// The caller checks clearance at the fibre's centre. Do this after
+// measuring the sheath, as that can itself need the Voronoi state.
+function peripheralSeed(x,y,px){
+  if(px<7)voro(x,y,12.6,0.63,549)
+}
+function peripheralX(px,room){
+  let E=0.49,H=0.014;
+  if(px<7){
+    const fit=cellInr(vI,vJ,12.6,0.63,549),h=h2(vI,vJ,550),r=vF;
+    const hasN=fit>4&&h2(vI,vJ,551)<0.25;
+    const R=fit*(0.71+0.24*h),a=mn(R*(0.35+0.24*h),hasN?fit-2.65:R),w=det(px,1.3,7);
+    let e=0.58,hx=0;
+    if(room>fit){
+      e-=0.3*aa(R-r,px);e+=0.49*aa(a-r,px);
+      if(px<1)gLab=r<a?'Axon':r<R?'Myelin sheath':'Endoneurium';
+      if(hasN){
+        const arc=wrapA(atan2(vDy,vDx)-TAU*h2(vI,vJ,552))*(fit-1.36);
+        hx=nucl(arc,r-fit+1.36,2.45,1.24,1,0,px,2,0.23);
+        if(px<1&&nM>0.5)gLab='Schwann cell nucleus'}
+    }else if(px<1)gLab='Endoneurium';
+    E=mix(E,e,w);H=mix(H,hx,det(px,1.7,5))}
+  oE+=E;oH+=H
+}
+// Flattened nuclei in staggered lamellae. For a closed fascicle keep
+// the angular count integral so the ends of every layer meet.
+function perineurium(px,b,width,s,r,side){
+  gLab='Perineurium';
+  const step=width/Math.round(width/5.5),i=floor(b/step),z=b-(i+0.5)*step;
+  let h=0;
+  if(px<5){
+    if(r)h=ringN(wrapA(s+TAU*h2(i,0,441)),r,z,0,Math.round(TAU*r/(48+28*h2(i,0,442))),0.95,6,px,1.8,0.25,i);
+    else{
+      const period=48+28*h2(i,side,441),f=s/period+h2(i,side,442),k=floor(f);
+      h=nucl((f-k-0.5+0.48*(h2(k,i,443)-0.5))*period,z,6,0.95,1,0,px,1.8,0.25)}}
+  oE+=0.78+0.13*cos(TAU*z/step)*det(px,1,4);
+  oH+=0.06+mix(0.05,h,det(px,1.5,5))
 }
 function epiF(x,y,px){fibro(x,y,px,0.6,412)}   // the collagen of a nerve's sheath
 function nerve(x,y,px,d,o){
   const dep=-d*1000,hz=o&&o.hz;let al=hz?x:y,ac=hz?y:x;
   if(o&&o.cv&&curveAt(o.cv,x/1000,y/1000)){al=cvS*1000;ac=cvN*1000}   // a nerve with a drawn course: fascicles and axons follow it
-  if(dep<330&&px<30){fatSeed(x,y,10);if(vnoise(fcX/260,fcY/260,411)>0.55&&-sdf(o.sh,fcX/1000,fcY/1000)*1000<255){gLab='Epineurium';fatIn(x,y,px,'Epineurium',epiF);return}}   // (fat cells in the sheath: whole, rounded, a few together)
+  if(dep<260&&px<30){
+    fatSeed(x,y,10);
+    if(vnoise(fcX/260,fcY/260,411)>0.55&&-sdf(o.sh,fcX/1000,fcY/1000)*1000<255){
+      // Mould the outer adipocytes up to the nerve edge and the inner
+      // ones against the continuous outermost perineurial lamella.
+      const lim=mn(dep,260-dep),t=mx(0,19-abs(fcD-lim));
+      fcD=mn(fcD,lim)-t*t/76;
+      gLab='Epineurium';fatIn(x,y,px,'Epineurium',epiF);fcS=0;return}}
   if(dep<260){gLab='Epineurium';const e0=oE,h0=oH;fibro(x,y,px,0.6,412);
     if(px>=30){const w=0.03+0.3*c01((px-30)/60),c=0.87*sstep(0.55-w,0.55+w,vnoise(x/260,y/260,411));   // (0.87: the fat cells are rounded, with the sheath between them)   // its islands of fat, a few pixels across from here on: by the share of the pixel they cover
       if(c>0){const f0=oE,g0=oH;fat(x,y,px);const fE=oE-f0,fH=oH-g0;oE=f0;oH=g0;lobMix(c,fE,fH,e0,h0)}}
     return}
+  if(dep<286){perineurium(px,dep-260,26,al,0,2);return}
   // Fascicles side by side, each in its own perineurium, with a strip of epineurium between each two. de: the distance to the middle of the nearest strip.
-  const xf=ac+120*(vnoise(al/2600,ac/900,413)-0.5),W=1150,k=floor(xf/W),t=xf-k*W,de=mn(abs(t-(h2(k,0,414)-0.5)*300),abs(W+(h2(k+1,0,414)-0.5)*300-t));
+  const xf=ac+120*(vnoise(al/2600,ac/900,413)-0.5),W=1150,k=floor(xf/W+0.5);
+  const offset=xf-k*W-(h2(k,0,414)-0.5)*300,de=abs(offset);
   gLab='Nerve fascicle';
   if(px>10){const cA=line(de,70,px);   // the strip and the two sheaths are a few pixels wide at most: by the share of the pixel each covers
-    if(cA>0){const cE=line(de,44,px),e0=oE,h0=oH;fibro(x,y,px,0.55,415);const w=cE/cA,sE=mix(0.8,oE-e0,w),sH=mix(0.14,oH-h0,w);oE=e0;oH=h0;
+    if(cA>0){const cE=line(de,44,px),e0=oE,h0=oH;fibro(x,y,px,0.55,415);const w=cE/cA,sE=mix(0.78,oE-e0,w),sH=mix(0.11,oH-h0,w);oE=e0;oH=h0;
       if(cE>=cA-cE&&cE>=1-cA)gLab='Interfascicular epineurium';else if(cA-cE>=1-cA)gLab='Perineurium';
       if(cA>=1){oE+=sE;oH+=sH;return}
       axons(al,ac,px);lobMix(cA,sE,sH,e0,h0);return}
     axons(al,ac,px);return}
-  if(de<70){if(de<44){gLab='Interfascicular epineurium';fibro(x,y,px,0.55,415);return}gLab='Perineurium';oE+=0.8*(1+0.2*sin(de*1.6)*det(px,0.8,3));oH+=0.14;return}
+  if(de<70){if(de<44){gLab='Interfascicular epineurium';fibro(x,y,px,0.55,415);return}perineurium(px,de-44,26,al,0,offset<0?1:-1);return}
   axons(al,ac,px);
 }
 let gnT=0;

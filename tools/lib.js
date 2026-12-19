@@ -59,4 +59,6 @@ async function browser(){let pw;try{pw=require('playwright')}catch(e){console.er
   const exe=process.env.CHROME||(fs.existsSync('/usr/bin/google-chrome')?'/usr/bin/google-chrome':undefined);
   return pw.chromium.launch({executablePath:exe,args:['--no-sandbox']})}
 
-module.exports={ROOT,BUILD,REF,engine,hasRef,BOX,PLANES,stops,places,rng,png,raster,writePng,fitHE,fitHEY,PAGE,browser};
+// A vessel lumen may resolve to a particular cell when inspected at high power.
+const blood=new Set(['Blood','Leukocyte','Monocyte','Basophil','Platelet','Neutrophil','Circulating lymphocyte','Eosinophil']);
+module.exports={blood,ROOT,BUILD,REF,engine,hasRef,BOX,PLANES,stops,places,rng,png,raster,writePng,fitHE,fitHEY,PAGE,browser};

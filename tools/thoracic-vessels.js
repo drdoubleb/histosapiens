@@ -1,7 +1,6 @@
 // Thoracic great vessels and coronary profiles. Run node tools/thoracic-vessels.js after node build.js.
-const assert=require('node:assert/strict'),{engine}=require('./lib'),E=engine();
+const assert=require('node:assert/strict'),{blood,engine}=require('./lib'),E=engine();
 const at=(x,y,px)=>E.identify(x*1000,y*1000,px);
-const blood=new Set(['Blood','Leukocyte','Monocyte','Basophil','Platelet']);
 const svc='Superior vena cava',aorta='Aorta';
 
 // A single wall crossing the mouth can disappear at low power. Trace the

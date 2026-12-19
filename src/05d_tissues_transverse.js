@@ -5,7 +5,7 @@
 // interlock in strands at high power and blend at low power.
 let tvT=0;
 let tvM=0;        // grey: 0 ordinary, 1 motor (large multipolar neurons), 2 small-celled, 3 pigmented, 4 large neurons that are not motor
-let tvK=0;        // white: 0 as elsewhere, 1 fibres running across the section, 2 fibres cut across (3: the thicker fibres of a nerve root)
+let tvK=0;        // white: 0 as elsewhere, 1 fibres running across the section, 2 fibres cut across
 let tvLg=null;
 let tvLw=null;
 let mnR=0;
@@ -15,13 +15,13 @@ let mnDy=0;
 function tvP(c,grey,lab,kind){if(c<=0)return;if(c>1)c=1;if(grey){tvT+=(1-tvT)*c;if(c>0.5){tvLg=lab;tvM=kind|0}}else{tvT*=1-c;if(c>0.5){tvLw=lab;tvK=kind|0}}}
 function tvE(q,e){return sstep(1+e,1-e,q)}   // cover of a region whose edge lies at q = 1
 function segD(px_,py_,ax,ay,bx,by){const vx=bx-ax,vy=by-ay,t=mx(0,mn(1,((px_-ax)*vx+(py_-ay)*vy)/(vx*vx+vy*vy)));return hyp(px_-ax-t*vx,py_-ay-t*vy)}
-const WKE=[0,0,0.508,0.508];   // white matter cut across, from far off (measured)
+const WKE=[0,0,0.508];   // white matter cut across, from far off (measured)
 function whiteK(x,y,px,k){
   if(!k){whiteM(x,y,px);return}
   let E=k===1?WME:WKE[k],H=WMH;   // (fibres cut across come to a paler tone than fibres cut along: each is a pale ring of myelin)
   if(px<12){const d=det(px,2.5,12);
     if(k===1)E=mix(WME,0.56,det(px,1.5,5))*(1+0.3*(vnoise(x/46,y/4.6+1.2*vnoise(x/260,y/260,547),548)-0.5)*d);
-    else if(px<5){const z=k===3?1.25:1;voroB(x,y,12.5*z,0.9,549);const h=h2(vI,vJ,550);E=mix(E,vF<(0.9+1.6*h)*z?0.8:vB<0.55*z||vF>(3.6+3.8*h)*z?0.64:0.36,det(px,1.2,5))}   // each fibre a pale ring of myelin round the dot of its axon; thick and thin fibres side by side
+    else if(px<5){voroB(x,y,12.5,0.9,549);const h=h2(vI,vJ,550);E=mix(E,vF<0.9+1.6*h?0.8:vB<0.55||vF>3.6+3.8*h?0.64:0.36,det(px,1.2,5))}   // each fibre a pale ring of myelin round the dot of its axon; thick and thin fibres side by side
     else E*=1+0.2*(vnoise(x/9,y/9,551)-0.5)*d;
     voro(x,y,17,0.9,117);
     if(h2(vI,vJ,118)<0.4){E=mix(E,0.22,sstep(4.6,3,vF)*det(px,1.5,5));H=mix(H,nucl(vDx,vDy,2.3,2.2,1,0,px,2.1,0.1),det(px,2,6))}else H*=1-det(px,2,6)}
@@ -223,11 +223,16 @@ function caudaT(x,y,px,d,o){
   voro(x,y,1300,0.75,556);const cx=(x-vDx)/1000,cy=(y-vDy)/1000,r=vF/1000,R=mn(cellInr(vI,vJ,1300,0.75,556)-60,330+300*h2(vI,vJ,558))/1000;
   if(h2(vI,vJ,557)<0.9&&R>0.28&&r<R&&-sdf(o.sh,cx,cy)>0.45+R&&hyp((cx-o.cx)/(o.g.rx+0.35+R),(cy-o.cy)/(o.g.ry+0.35+R))>1){   // a root is kept only if it clears both the cord and the arachnoid
     // Roots meet the section obliquely at slightly different angles.
-    const th=TAU*h2(vI,vJ,559),along=(vDx*cos(th)+vDy*sin(th))/1000;
-    const depth=R-sqrt(r*r+(0.08+0.55*h2(vI,vJ,560))*along*along);
+    const th=TAU*h2(vI,vJ,559),c=cos(th),s=sin(th),tilt=0.08+0.55*h2(vI,vJ,560);
+    const along=(vDx*c+vDy*s)/1000,depth=R-sqrt(r*r+tilt*along*along);
     if(depth<0){gLab='Subarachnoid space';return}
     if(depth<0.022){gLab='Root sheath';oE+=0.62;oH+=0.14;return}
-    whiteK(x,y,px,3);gLab='Nerve root fibres';return}
+    gLab='Nerve root fibres';peripheralSeed(x,y,px);
+    if(px<7){
+      const u=x-cx*1000-vDx,v=y-cy*1000-vDy,a=u*c+v*s;
+      peripheralX(px,(1000*R-22-sqrt(u*u+v*v+tilt*a*a))/sqrt(1+tilt))
+    }else peripheralX(px,0);
+    return}
   gLab='Subarachnoid space';
 }
 function rootT(x,y,px,d,o){ // a spinal nerve root: myelinated fibres running along it, in a thin sheath

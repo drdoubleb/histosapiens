@@ -46,6 +46,13 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `bowel.js` | Checks villus capillaries, lacteals, ileal domes, appendiceal follicles, regional goblet density, submucosal ganglia and an anal duct opening into a crypt. |
 | `glands.js` | Tests centroacinar and myoepithelial nuclei, eccrine duct rows and ceruminous glands. |
 | `glomeruli.js` | Checks loop lumens, mesangium, vascular pole, macula densa, papillary drainage and medullary colour. |
+| `mammary.js` | Traces the five ducts to separate lobules, tests three acinar branches on each and checks the two epithelial layers. |
+| `thyroid.js` | Checks the follicular and capillary linings, capsule, papillary margins, vascular cores, redraws and mean colour. |
+| `endocrine.js` | Checks both adrenal glands, cortical zones, vein and pineal microanatomy including redraws at a shifted origin. |
+| `lymphoid.js` | Follows a secondary follicle from the capsule to the medulla and measures light and dark zone separation across magnifications. |
+| `stroma.js` | Tests a mesothelial row, fibroblasts, leukocyte labels and the relative abundance of precursors in rib and femoral marrow. |
+| `peripheral.js` | Checks both sensory fibre paths, satellite cell coverage, lamellar sheaths, Schwann cell nuclei, axons and myelin. |
+| `microvessels.js` | Compares red cells, wall geometry, separation and labelling of submucosal arterioles, venules and lymphatics. |
 | `immune.js` | Tests hepatic, splenic and nodal profiles, shifted tiles and red cell enrichment of splenic sinuses. |
 | `marrow.js` | Checks blood, platelets, marrow, bone surfaces and the nuclei of an osteoclast. |
 | `optic.js` | Traces the disc through the lamina to the chiasm and checks the sheaths and colour over zoom. |

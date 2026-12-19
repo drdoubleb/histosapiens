@@ -1,9 +1,9 @@
 // Walk from blood through the chamber linings. Run node tools/endocardium.js after node build.js.
-const assert=require('node:assert/strict'),{engine,BUILD,stops}=require('./lib.js'),E=engine(BUILD);
+const assert=require('node:assert/strict'),{blood,engine,BUILD,stops}=require('./lib.js'),E=engine(BUILD);
 const view=stops().find(s=>s.t==='Atrial endocardium');
 const la='Left atrium',ra='Right atrium',lv='Left ventricle',rv='Right ventricle';
 const at=(x,y,px)=>E.identify(x*1000,y*1000,px);
-const part=q=>['Leukocyte','Monocyte','Basophil','Platelet'].includes(q.part)?'Blood':
+const part=q=>blood.has(q.part)?'Blood':
   ['Cardiomyocyte nucleus','Intercalated disc','Myocardial capillary'].includes(q.part)?'Myocardium':q.part;
 
 // A point of the free surface in mm, a unit normal into the wall, and the range of

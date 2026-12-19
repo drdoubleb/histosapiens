@@ -22,6 +22,16 @@ function mucosalCell(px,w,room,inr,gastric){
     if(w>0.5&&c>0.5)gLab='Lymphocyte';
     oE-=0.065*c*w;
     return nucl(dx,dy,rn,rn,1,0,px,2.55,0.08)}
+  // An occasional section through a resident intestinal eosinophil.
+  // Keep both lobes and the coarse eosinophilic granules clear of glands.
+  if(!gastric&&fit>4.36&&h>0.956){
+    const a=z*TAU,u=dx*cos(a)+dy*sin(a),v=dy*cos(a)-dx*sin(a);
+    const m=aa(mn(fit,5)-r,px),n=mx(nucl(u-1.78,v+0.42,1.54,1.91,1,0,px,2.36,0.2),
+      nucl(u+1.63,v-0.53,1.41,1.76,1,0,px,2.36,0.2));
+    const grain=speck(gX*1.63,gY*1.63)*det(px,0.45,1.43);
+    if(w>0.5&&m>0.5)gLab='Eosinophil';
+    oE+=w*m*(0.45+grain*0.38);oR+=w*m*(0.69+grain*0.83)*(1-c01(n));
+    return n}
   if(fit<1.4)return 0;
   return nucl(dx,dy,1.3,mn(2.55,fit),1,0,px,1.8,0.25)
 }
@@ -493,12 +503,92 @@ function meissner(x,y,px,dx,dy,i,j){
   oE=mix(oE,E,w);oH=mix(oH,H,w);if(w>0.5)gLab=label;
   return true
 }
+// A thin wall follows the folds of the lumen. Return depth inside the
+// profile, also used at each red cell's centre so the lining spares it.
+function gutVenDepth(u,v,a,b,phase){
+  const t=u/a;
+  return (b-hyp(t*b,v+0.115*b*(1-t*t)*sin(4*t+phase)))*(1+t*t*(a/b-1))
+}
+function gutVenule(u,v,a,b,px,sd,lymph){
+  const phase=TAU*h2(sd,0,2111),d=gutVenDepth(u,v,a,b,phase);
+  if(!px)return d> -7;
+  if(d<=0)return false;
+  gLab=lymph?'Submucosal lymphatic':'Submucosal venule';
+  const wall=lymph?2.9:mn(6.5,3.7+0.07*b),w=det(px,1.5,5);
+  if(d<wall){
+    // Adjust angular spacing for the short arcs at the ends of an ellipse.
+    const t=u/a,r=(a+b)/2,q=atan2(v/b+0.115*(1-t*t)*sin(4*t+phase),t);
+    const th=q+0.5*(b-a)/(a+b)*sin(2*q);
+    // A single endothelial layer on the lymphatic. A few peripheral
+    // spindle cells outside the venous lining.
+    const outer=d<wall-2.9;
+    const h=outer?ringN(th,r,d,(wall-2.9)/2,Math.round(TAU*r/31),mn(0.91,(wall-2.9)*0.31),4.4,px,1.75,0.26,sd+2):
+      ringN(th,r,d,wall-1.45,Math.round(TAU*r/(lymph?29:21)),0.86,4.05,px,1.87,0.21,sd);
+    oE+=lymph?0.26:outer?0.64:0.45;
+    oH+=0.026+mix(outer?0.08:lymph?0.13:0.19,h,w);
+    return true}
+  oE+=0.048;
+  if(lymph){
+    if(b>8&&h2(sd,0,2112)<0.46)oH+=nucl(u+a*(h2(sd,0,2117)-0.5)*0.76,v,2.48,2.25,1,0,px,2.45,0.1)*w;
+  }else{
+    const occ=0.41+0.52*h2(sd,0,2113);
+    let red=0;
+    if(w){
+      voro2(u,v,7.36,0.57,sd);
+      if(vF<5&&h2(vI,vJ,sd+1)<occ&&gutVenDepth(u-vDx,v-vDy,a,b,phase)>wall+4)
+        red=redFree(vDx,vDy,px,3.37,hi(vI,vJ,sd+2));
+      if(vF2<5&&h2(wI,wJ,sd+1)<occ&&gutVenDepth(u-wDx,v-wDy,a,b,phase)>wall+4)
+        red=mx(red,redFree(wDx,wDy,px,3.37,hi(wI,wJ,sd+2)))}
+    // Partial red cell profiles transmit more light than their mean stain.
+    oR+=mix(0.39*occ*sstep(0,6,d-wall),1.36*red,w*w)}
+  return true
+}
+// In some of the wider stretches of gut submucosa the section catches
+// neighbouring profiles together. Keep each group inside one clear patch
+// and use the same geometry (px=0) to exclude stromal nuclei.
+function gutProfiles(x,y,px,dx,dy,R,i,j,h){
+  const sd=hi(i,j,2110),c=redAngles[(sd&63)+32],s=redAngles[sd&63];
+  const both=h<0.11&&R>52,u=dx*c+dy*s,v=(dy*c-dx*s)*(sd&64?1:-1);
+  if(h<0.22){
+    const a=both?u+0.45*R:u,b=both?v+0.17*R:v,r=hyp(a,b);
+    const A=both?R*(0.27+0.07*h2(sd,0,2114)):mn(49,0.84*R);
+    if(r<A+(px?0:7)){
+      if(!px)return true;
+      // One or two layers of smooth muscle. Let the thin peripheral
+      // plasma rim survive until the whole profile fades.
+      const wall=mn(14,2+0.27*A),lumen=A-wall-1.2;
+      gLab='Submucosal arteriole';
+      if(r<lumen){
+        const red=oR;
+        lobularBlood(a,b,px,lumen,sd+13,0.91);
+        if(px>1.5)oR=mix(red+0.31*sstep(0,6,lumen-r),oR,det(px,1.5,4))}
+      else vesselRing(x,y,px,a,b,r,A,wall,sd);
+      return true}
+    if(!both)return false;
+    if(gutVenule(u+0.08*R,v-0.55*R,0.49*R,(0.12+0.066*h2(sd,0,2115))*R,px,sd+3,true))return true}
+  const a=both?0.42*R:0.84*R;
+  return gutVenule(both?u-0.405*R:u,both?v+0.13*R:v,a,(0.59+0.29*h2(sd,0,2116))*a,px,sd,false)
+}
 function submucosa(x,y,px,enteric){
   gLab='Submucosa';
   if(px<40){voro(x,y,520,0.9,158);const h=h2(vI,vJ,159),dx=vDx,dy=vDy,r=vF,vi=vI,vj=vJ;
     if(h<0.45){const R=mn(22+50*h2(vi,vj,160),cellInr(vi,vj,520,0.9,158)-6); // a vessel is whole or absent: it must fit inside its own patch and inside the submucosa
-      if(R>12&&r<R){tubeDepth(tbO,x-dx,y-dy,tbFA);
-        if(tdGm>tbTm+R+6&&tdG<tbEnd-R-6&&tdO>R+6&&(!tbO.galt||gutField(sAlong(tbO,x-dx,y-dy),tbO.galt)<-R-10)){gLab=h<0.22?'Submucosal arteriole':'Submucosal venule';const w=det(px,16,40);   // (it fades into the stroma between 16 and 40 um a pixel)
+      const profiles=enteric&&R>20;
+      if(R>12&&(r<R||profiles&&px<5&&r<R+7)){tubeDepth(tbO,x-dx,y-dy,tbFA);
+        if(tdGm>tbTm+R+6&&tdG<tbEnd-R-6&&tdO>R+6&&(!tbO.galt||gutField(sAlong(tbO,x-dx,y-dy),tbO.galt)<-R-10)){
+          const w=det(px,16,40);
+          if(profiles){
+            const H=oH,E=oE,F=oR;
+            if(!gutProfiles(x,y,px,dx,dy,R,vi,vj,h)){
+              fibro(x,y,px,0.4,161);
+              if(px<5&&oH>H+FIBH&&gutProfiles(x,y,0,dx-vDx,dy-vDy,R,vi,vj,h))oH=H+FIBH;
+              return}
+            if(w<1){
+              const e=oE,z=oH;oE=E;oH=H;
+              fibro(x,y,px,0.4,161);oE=mix(oE,e,w);oH=mix(oH,z,w);oR=mix(F,oR,w);
+              if(w<0.5)gLab='Submucosa'}
+            return}
+          gLab=h<0.22?'Submucosal arteriole':'Submucosal venule';
           if(w>=1){vesselRing(x,y,px,dx,dy,r,R,h<0.22?R*0.4:R*0.14+2,vi*5+vj);return}
           const e0=oE,h0=oH,r0=oR;fibro(x,y,px,0.4,161);const e1=oE,h1=oH;oE=e0;oH=h0;vesselRing(x,y,px,dx,dy,r,R,h<0.22?R*0.4:R*0.14+2,vi*5+vj);
           oE=mix(e1,oE,w);oH=mix(h1,oH,w);oR=r0+(oR-r0)*w;return}}}
@@ -918,7 +1008,25 @@ function tube(x,y,px,d,o){
   // Ask about a partial peritoneal covering only in the outer coat. The same answer
   // governs its name and the thin layer of mesothelium along its free surface.
   const se=o.sero&&(!o.seroAt||o.seroAt(x/1000,y/1000,muc)>0);
-  gLab=se?'Serosa':'Adventitia';if(rg||o.advF)fibro(x,y,px,0.45,165);else fibroL(obOn?obT0:s,g,px,0.45);if(se&&tot-g<2.5)oH+=0.5;
+  const along=obOn?obT0:s;
+  if(se&&tot-g<2.5){serosalFace(along,tot-g,px);return}
+  gLab=se?'Serosa':'Adventitia';
+  if(rg||o.advF)fibro(x,y,px,0.45,165);
+  else{
+    // Keep the parallel fibroblasts below the mesothelial row.
+    if(se&&tot-g<15&&px<5){cgOn=1;cgA=0;cgB=-1;cgR=tot-g-5.8}
+    const h=oH;fibroL(along,g,px,0.45);cgOn=0;
+    if(se&&px<1.5&&oH-h>0.96)gLab='Fibroblast nucleus'}
+}
+// A single row of flat cells on a free peritoneal surface. g measures
+// inward from the surface, in µm. Keep the same coat at scanning power.
+function serosalFace(s,g,px){
+  let h=0.23;
+  gLab=px<4?'Mesothelium':'Serosa';
+  if(px<4){
+    const i=floor(s/24),u=s-(i+0.5)*24-9*(h2(i,0,1143)-0.5);
+    h=mix(h,0.05+nucl(u,g-1.25,4+1.3*h2(i,1,1143),0.92,1,0,px,1.98,0.18),det(px,1,4))}
+  oH+=h;oE+=0.39;
 }
 // Match the light through the resolved muscle as nuclei and cell
 // borders fade. The circular coat is cut across. In the body at

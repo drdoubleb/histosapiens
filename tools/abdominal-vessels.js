@@ -1,8 +1,7 @@
 // Mesenteric vessels and the transition from aorta to muscular arteries.
 // Run node tools/abdominal-vessels.js after node build.js.
-const assert=require('node:assert/strict'),{engine}=require('./lib'),E=engine();
+const assert=require('node:assert/strict'),{blood,engine}=require('./lib'),E=engine();
 const at=(x,y,px)=>E.identify(x*1000,y*1000,px);
-const blood=new Set(['Blood','Leukocyte','Monocyte','Basophil','Platelet']);
 const sma='Superior mesenteric artery',smv='Superior mesenteric vein',ima='Inferior mesenteric artery',
   cel='Coeliac trunk',ao='Abdominal aorta',gas='Left gastric artery';
 

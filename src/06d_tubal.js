@@ -135,7 +135,8 @@ function tubalIsthmus(x,y,px,d,o){
   if(outer>=0)return false;
   if(outer>=-mix(300,200,sstep(-900,900,1000*(u-14.4)-(g-tot)))){
     if(g-tot>1000*(u-14.4)+1050)return false;
-    gLab='Serosa';fibroL(s,g,px,0.45);if(outer>-2.5)oH+=0.5;return}
+    if(outer>-2.5){serosalFace(s,-outer,px);return}
+    gLab='Serosa';fibroL(s,g,px,0.45);return}
   if(g>=tm+thick*free&&u<14.1)return false;
   if(g>=tm+thick){gOrg='Uterus';detrusor(x,y,px,'Myometrium');return}
   tubalMuscle(x,y,px,g-tm,thick,o,tm,s)}
@@ -160,12 +161,14 @@ function tubalFunnel(x,y,px,d,o){
     if(q>38+245*sstep(834.32,833.45,Y))return false;
     if(Y<835.1&&inside){gLab='Lumen';return}
     gOrg='Peritoneum';gLab='Peritoneal cavity';
-    if(q>=0){gLab=q<2.5?'Mesothelium':'Serosa';fibroL(sarc(o.space,U,Y)*1000,q,px,0.41);if(q<2.5)oH+=0.5}
+    if(q>=0){const s=sarc(o.space,U,Y)*1000;
+      if(q<2.5)serosalFace(s,q,px);else{gLab='Serosa';fibroL(s,q,px,0.41)}}
     return}
   const r=sstep(834.35,832.7,Y);
   if(r>0){
     const s=sarc(o.a,X,Y)*1000;
-    if(!inside&&z<200*r){if(z<0)return false;gLab='Serosa';fibroL(s,1110-z,px,0.45);if(z<2.5)oH+=0.5;return}
+    if(!inside&&z<200*r){if(z<0)return false;
+      if(z<2.5)serosalFace(s,z,px);else{gLab='Serosa';fibroL(s,1110-z,px,0.45)}return}
     if(z>150*r&&offset> -295*r&&offset<355*r){
       tubalMuscle(x,y,px,offset+295*r,650*r,o,260,s);return}
     if(inside&&Y<833.09){tubalLining(x,y,px,s,z);return}
