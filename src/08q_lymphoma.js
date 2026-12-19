@@ -1,0 +1,192 @@
+// Classic follicular lymphoma. Compare the enlarged nodes with their
+// native profiles in the same section. Each replaces the entire node.
+function flNodes(){
+  function node(name,x,y,a,b,angle,pitch,rim=0){
+    NEW(add(name,EL(x,y,a,b,angle,1),rim,flNode,{path:'fl',pitch,hil:nodeHilum(x,y,b,angle)}))
+  }
+  node('Level II · Left upper jugular node',52.17,204,8.13,3.37,1.58,507,0.24);
+  node('Level VB · Right supraclavicular node',-65,287.7,7.6,4.09,-0.22,471);
+  // Expand cranially in axillary fat. As in the normal section,
+  // the inferior tip of this node lies just behind a rib.
+  NEW(add('Axillary lymph node',SP([[145.74,400.76],[146.34,397.38],[148.31,393.89],
+    [151.24,391.38],[154.36,390.68],[157.16,391.96],[158.49,394.71],
+    [158.39,397.91],[156.88,400.95],[153.84,403.35],[150.22,404.24],
+    [147.64,403.71],[146.25,402.44]],1,false,0.1),0,flNode,
+    {path:'fl',pitch:582,hil:[156.88,400.95,-0.78,-0.626]}));
+  node('Inguinal lymph node',34.82,917.9,9.28,6.61,0.032,620);
+}
+
+// Adjacent follicles press on one another. The same field extends
+// right through the former medulla. There is no light or dark pole.
+// A narrow band of small lymphocytes separates most pairs. Some merge.
+function flField(x,y,o,space){
+  const u=x+129*(vnoise(x/507,y/495,3340)-0.5),v=y+146*(vnoise(x/474,y/498,3341)-0.5);
+  unitBorder(0.8*u+0.6*v,0.8*v-0.6*u,o.pitch,0.8,3342,0.43*o.pitch,1);
+  const r=o.pitch*(0.365+0.31*h2(vI,vJ,3343)),
+    gap=74*vnoise(x/308,y/320,3344)-18+26*(vnoise(x/90,y/91,3345)-0.5);
+  return sMin(sMin(vBS-gap,r-vF,95),space-43,89)
+}
+function flHilum(x,y,o){
+  const q=hyp(x-o.hil[0]*1000,y-o.hil[1]*1000);
+  return q-750+(q<1100?163*(vnoise(x/250,y/211,3360)-0.5):0)
+}
+function flRoom(x,y,o){
+  return mn(-1000*sdf(o.sh,x/1000,y/1000)-58,flHilum(x,y,o))
+}
+const FL='Follicular lymphoma · ';
+
+// On both sides of a follicle's margin decide the phenotype at each
+// cell's own centre. Keep the larger, pale nuclei on a separate, sparse
+// lattice, making room for each whole profile among the small cells.
+function flSmall(x,y,dx,dy,i,j,px,o,d,room,bx,by,br){
+  if(br&&hyp(bx-dx,by-dy)<br+3.06)return 0;
+  const t=h2(i,j,3347);
+  if(t>0.98)return 0;
+  const cx=x-dx,cy=y-dy;
+  if(o.pitch?room<18&&flRoom(cx,cy,o)<3.18:!flBoneFits(i,j,o))return 0;
+  const f=abs(d)<46?flField(cx,cy,o,flRoom(cx,cy,o)):d,
+    inter=f<31*(h2(i,j,3348)-0.5),z=h2(i,j,3349);
+  if(inter){
+    const r=nucFit(i,j,6.62,0.79,3346,2.74+0.29*z);
+    return nucl(dx,dy,r,r*0.95,1,0,px,2.12+0.39*z,0.095)
+  }
+  if(o.pitch&&t>0.914)return 0;
+  // A narrow, often oblique indentation in one side of the nucleus.
+  // Vary the depth and the orientation of the cleft with the section.
+  const h=hi(i,j,3350),a=h&63,sign=h&64?1:-1,c=sign*redAngles[a+32],s=sign*redAngles[a],
+    r=nucFit(i,j,6.62,0.79,3346,2.98+0.43*z),u=c*dx+s*dy,v=c*dy-s*dx,
+    cut=abs(u+((h&1024)?-0.19:0.3)*v-0.06*r),
+    dent=r*(0.1+0.96*t)*sstep(r*((h&512)?0.55:0.35),0,cut)*sstep(0,0.81*r,v),
+    n=nucl(u,v+dent,r,r*(0.77+0.17*h2(i,j,3351)),1,0,px,(o.pitch?1.68:1.91)+0.42*z,0.38);
+  if(nM>0.5&&px<1.6)gLab=FL+'centrocyte';
+  return n
+}
+function flBlast(dx,dy,i,j,r,px){
+  const a=h2(i,j,3353)*TAU,c=cos(a),s=sin(a),u=dx*c+dy*s,v=dy*c-dx*s;
+  let h=nucl(u,v,r,r*0.92,1,0,px,1.66,0.69);
+  // Two or three small marginal nucleoli against open chromatin.
+  if(h>0&&px<2.4){
+    const nu=mn(mn(hyp(u-0.63*r,v+0.11*r),hyp(u+0.44*r,v-0.42*r)),
+      h2(i,j,3354)<0.58?hyp(u+0.22*r,v+0.56*r):10);
+    h+=1.54*aa(0.68-nu,px)*nM*det(px,0.55,2.4);
+    if(nM>0.5)gLab=FL+'centroblast'
+  }
+  return h
+}
+
+function flCells(x,y,px,o,d,room){
+  const nodal=!!o.pitch,w=det(px,1.18,6.5),inside=sstep(-25,25,d);
+  gLab=nodal?d>0?FL+'neoplastic follicle':FL+'interfollicular lymphocytes':FL+'paratrabecular infiltrate';
+  const h0=nodal?mix(0.529,0.362,inside):0.397,e0=nodal?mix(0.202,0.244,inside):0.243;
+  oY+=(1-w)*(nodal?mix(0.064,0.032,inside):0.038);
+  if(px>2)oH+=0.53*h0*lowGrain(x,y);
+  let hn=0;
+  if(w){
+    let bx=0,by=0,br=0;
+    if(nodal){
+      voro(0.8*x+0.6*y,0.8*y-0.6*x,80,0.62,3352);
+      if(vF<14.7&&h2(vI,vJ,3355)<0.52){
+        const i=vI,j=vJ,r=vF,u=0.8*vDx-0.6*vDy,v=0.8*vDy+0.6*vDx,
+          sp=flRoom(x-u,y-v,o),f=flField(x-u,y-v,o,sp);
+        if(f>9&&sp>9){
+          bx=u;by=v;br=4.71+1.12*h2(i,j,3356);
+          hn=flBlast(u,v,i,j,br,px)
+        }else if(f< -12&&sp>18&&h2(i,j,3357)<0.68){
+          bx=u;by=v;br=7.45;
+          if(r<br){
+            const wv=det(px,2,6.5);
+            vesselRing(x,y,px,u,v,r,br,2.8,i+17*j);
+            gLab=FL+'interfollicular vessel';
+            oE=mix(e0,oE,wv);oH=mix(h0,oH,wv);oR*=wv;return
+          }
+        }
+      }
+    }
+    voro2(x,y,6.62,0.79,3346);
+    const u=wDx,v=wDy,i=wI,j=wJ,f=vF2;
+    hn=mx(hn,flSmall(x,y,vDx,vDy,vI,vJ,px,o,d,room,bx,by,br));
+    if(f<4.8)hn=mx(hn,flSmall(x,y,u,v,i,j,px,o,d,room,bx,by,br))
+  }
+  oH+=mix(h0,hn*(1-0.14*sstep(0.42,1.3,px)-0.08*sstep(1.3,3.8,px)),w);
+  oE+=mix(e0,0.258+0.034*inside,w)
+}
+
+function flNode(x,y,px,d,o){
+  if(d>=0){gOrg='Perinodal fat';fatLob(x,y,px,d*1000);return}
+  const dep=-1000*d;
+  if(dep<58){gLab='Capsule';fibroD(x,y,px,0.75,o,dep);return}
+  const q=flHilum(x,y,o);
+  if(q<0){lnHilum(x,y,px,q+750,o);return}
+  const room=mn(dep-58,q);
+  flCells(x,y,px,o,flField(x,y,o,room),room)
+}
+
+// A focal infiltrate along the trabeculae of the left iliac wing.
+// As the distance from bone increases it breaks into irregular tongues
+// with preserved haematopoietic marrow and fat between them.
+function flFront(x,y,d,n=trabN(x,y)){
+  const a=vnoise(x/453,y/417,3358),b=vnoise(x/206,y/235,3359);
+  return mn(-1000*d+184*(b-0.5),1000*(0.171+0.14*(a-0.5)+0.07*(b-0.5)-n))+
+    27*(vnoise(x/36,y/47,3361)-0.5)
+}
+// Keep the trabeculae and their lining. At the outer edge, decide
+// separately for each adipocyte, megakaryocyte and marrow precursor.
+// Lymphoma cells can insinuate themselves between residual adipocytes.
+function flBoneRoom(x,y,o,d=sdf(o.sh,x/1000,y/1000)){
+  const n=trabN(x,y);
+  if(n<0.07)return -1;
+  let room=n<0.12?trabD(x,y,0.07,n)-liningWidth(x,y):1e3;
+  if(room<0)return -1;
+  const z=flFront(x,y,d,n);
+  if(z< -230)return -1;
+  if(mwRed!==o.red)mwSet(o.red);
+  if(n>0.09){
+    voro(x,y,200,0.9,38);
+    if(vF<26&&h2(vI,vJ,39)<0.9&&cellInr(vI,vJ,200,0.9,38)>23){
+      const u=x-vDx,v=y-vDy;
+      if(trabN(u,v)>0.15&&fatRoom(u,v)>3){
+        if(flFront(u,v,sdf(o.sh,u/1000,v/1000))>0)return room;
+        room=mn(room,vF-21);
+        if(room<0)return -1
+      }
+    }
+  }
+  voro(x,y,78,0.9,36);
+  if(h2(vI,vJ,37)<MWP){
+    const u=x-vDx,v=y-vDy,b=vF-mwRad(vI,vJ)-1.2;
+    if(b<8){
+      if(flFront(u,v,sdf(o.sh,u/1000,v/1000))<0){
+        if(b<0)return -1;
+        room=mn(room,b)
+      }else if(b<0)return mn(room,mx(z,-b))
+    }
+  }
+  if(abs(z)<26)return marrowCordSide(x,y,o,z>0,flFront,false)?mn(room,mx(z*0.58-2,0)):-1;
+  return z>0?room:-1
+}
+// At an irregular edge the field can be nearly level. Check that
+// the entire nucleus fits instead of treating its value as a distance.
+// Cache only this geometry, independent of magnification and anatomy.
+let flMarrowSites=null;
+function flBoneFits(i,j,o){
+  if(!flMarrowSites)flMarrowSites=new Float64Array(256*3);
+  const p=flMarrowSites,k=((i+19*j)&255)*3;
+  if(p[k]!==i||p[k+1]!==j){
+    const h=hi(i,j,3346),u=(i+0.5+((h&65535)/65536-0.5)*0.79)*6.62,
+      v=(j+0.5+((h>>>16)/65536-0.5)*0.79)*6.62,b=flBoneRoom(u,v,o);
+    p[k]=i;p[k+1]=j;
+    p[k+2]=b>4||b>=0&&flBoneRoom(u-3.3,v,o)>=0&&flBoneRoom(u+3.3,v,o)>=0&&
+      flBoneRoom(u,v-3.3,o)>=0&&flBoneRoom(u,v+3.3,o)>=0?1:0
+  }
+  return p[k+2]
+}
+function flMarrow(x,y,px,d,o){
+  const room=flBoneRoom(x,y,o,d);
+  if(room<0)return false;
+  if(px<5){
+    ocNear=0;
+    if(trabN(x,y)<0.155&&osteoclast(x,y,px,0.07,null,1.5,4,0.85))return;
+    if(ocNear&&ocClear(x,y)<3.6)return false
+  }
+  flCells(x,y,px,o,200,room)
+}

@@ -10,16 +10,16 @@ function addGct(K){
   NEW(add('Femur',sh,0.36,gctMass,{path:'gct',K}))
 }
 
-// Marrow gives way at the scale of whole fat cells. The last trabeculae
+// Both femoral tumors share this margin. Marrow gives way at the scale of whole fat cells. The last trabeculae
 // use exactly the field of the neighbouring femur, tapering out towards
 // the interior.
-function gctDepth(x,y,d){
+function femurDepth(x,y,d){
   return -1000*d+330*(vnoise(x/660,y/660,2370)-0.5)+100*(vnoise(x/175,y/175,2371)-0.5)
 }
 // In a marrow cord a precursor can straddle the border between two
 // fat-cell sites. Use the precursor's own site to decide which side
 // draws the whole nucleus, just within reach of that border.
-function gctCord(x,y,o,keep){
+function femurCord(x,y,o,keep){
   if(mwRed!==0.3)mwSet(0.3);
   let best=5.7*5.7,X=x,Y=y;
   const a=floor(x/MWS),b=floor(y/MWS);
@@ -32,24 +32,27 @@ function gctCord(x,y,o,keep){
   if(X===x&&Y===y)return keep;
   voro(X,Y,78,0.9,36);
   X-=vDx;Y-=vDy;
-  return gctDepth(X,Y,sdf(o.sh,X/1000,Y/1000))>0
+  return femurDepth(X,Y,sdf(o.sh,X/1000,Y/1000))>0
 }
 // Negative values identify native tissue (-1) or the tapering end
 // of a trabecula (-2). Otherwise give the room for a cell, in um.
 function gctRoom(x,y,o,d){
-  const z=gctDepth(x,y,d);
+  const z=femurDepth(x,y,d);
   if(z>640)return z;
   const cortex=o.K.dF(x/1000,y/1000)<0.93;
   if(cortex&&z<=0)return -1;
+  return femurMargin(x,y,o,z,cortex,0.07)
+}
+function femurMargin(x,y,o,z,cortex,thickness){
   let room=z;
   if(!cortex&&z<165){
     voroB(x,y,78,0.9,36);
-    const u=x-vDx,v=y-vDy,b=vB,keep=gctDepth(u,v,sdf(o.sh,u/1000,v/1000))>0;
-    if(!(b<6?gctCord(x,y,o,keep):keep))return -1;
+    const u=x-vDx,v=y-vDy,b=vB,keep=femurDepth(u,v,sdf(o.sh,u/1000,v/1000))>0;
+    if(!(b<6?femurCord(x,y,o,keep):keep))return -1;
     room=mx(0,mx(b-2,z-95))
   }
-  const n=trabN(x,y),a=0.07*sstep(640,85,z);
-  if(n<a)return a===0.07?-1:-2;
+  const n=trabN(x,y),a=thickness*sstep(640,85,z);
+  if(n<a)return a===thickness?-1:-2;
   return mn(room,n>0.16?1e3:trabD(x,y,a,n))
 }
 
@@ -158,7 +161,7 @@ function gctMass(x,y,px,d,o){
   const edge=d> -1.07,room=edge?gctRoom(x,y,o,d):1e3;
   if(room<0){
     if(room===-1)return false;
-    ocNear=0;gLab='Trabecular bone';trabMatrix(x,y,px,trabN(x,y),0.07*sstep(640,85,gctDepth(x,y,d)));return
+    ocNear=0;gLab='Trabecular bone';trabMatrix(x,y,px,trabN(x,y),0.07*sstep(640,85,femurDepth(x,y,d)));return
   }
   const blood=gctBlood(x,y),bleed=sstep(0.658,0.742,blood),iron=sstep(0.544,0.664,blood)*(1-bleed),
     crowd=vnoise(x/630,y/630,2393),

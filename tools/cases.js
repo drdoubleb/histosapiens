@@ -56,7 +56,8 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     await allCases(32);
     // Case search works even with a different system selected. A case
     // drawn on one anatomy must switch to it and return to it on comparison.
-    for(const [query,id] of [['GBM','gbm'],['butterfly glioma','gbm'],['lung adenocarcinoma','lung'],
+    for(const [query,id] of [['osteosarcoma','osteo'],['follicular lymphoma','fl'],
+        ['melanoma','mel'],['GBM','gbm'],['butterfly glioma','gbm'],['lung adenocarcinoma','lung'],
         ['Homer Wright rosette','med'],['FTC','ftc'],['GCTB','gct'],['atherosclerosis','athero'],['ccRCC','rcc']]){
       await visit(query);
       assert.equal(await pg.evaluate(()=>histo.pathology()),id,query)
@@ -79,6 +80,20 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     assert.equal(await pg.evaluate(()=>histo.pathology()),'colon');
     await visit('systemic lupus');await visit('AML');
     assert.equal(await pg.evaluate(()=>histo.pathology()),'aml');
+    // The two ventricular stops frame a single blast. Advance through
+    // the actual tour controls, preserving section and anatomy.
+    let blood;
+    for(let i=0;i<4;i++){
+      if(i)await pg.click('#next');
+      await wait('aml');
+      assert.deepEqual(await pg.evaluate(()=>histo.mode()),[0,0]);
+      const view=await pg.evaluate(()=>histo.view());
+      if(i===2)blood=view;
+      if(i===3){
+        assert.ok(Math.hypot(view[0]-blood[0],view[1]-blood[1])<0.001);
+        assert.ok(view[2]<blood[2])
+      }
+    }
     await visit('Cowden');await wait('cowden');
     assert.ok(await buttons.count()>=5);
     await pg.click('#tours');await wait('');

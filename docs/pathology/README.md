@@ -114,6 +114,18 @@ In the coronal section, find the medial condyle of the right femur. The eccentri
 
 At higher power, compare the oval nuclei in each large pink cell with the nuclei of the mononuclear cells around it. The mononuclear stromal cells are the neoplastic population. They recruit osteoclast-like giant cells, which are scattered throughout the solid tumor. Focal hemorrhage and golden-brown hemosiderin are easiest to see away from the bone interface.
 
+## Osteosarcoma
+
+In the [left distal femur](https://www.drdoubleb.com/histosapiens/#case=osteo), look just above the knee. The mass fills the metaphysis and breaks through the lateral cortex into vastus lateralis. Follow the two ends of the interrupted cortex in **Cortical breakthrough**, then switch to **Normal** to see the missing bone. The articular surfaces are preserved.
+
+![Distal femoral osteosarcoma, a break in the cortex, extension into muscle and permeation of marrow](osteosarcoma.webp)
+
+At the marrow margin, a smooth native trabecula tapers among the tumor cells. Compare it with the fine branching strands of [osteoid laid down by malignant cells](https://www.drdoubleb.com/histosapiens/#case=osteo&finding=lace-like-osteoid). This direct production of osteoid is the key finding. Some areas have little matrix, while others contain broad patches of purple mineralization.
+
+![Osteoid production, mineralization, pleomorphic osteoblasts and a tripolar mitotic figure](osteoid.webp)
+
+In **Tripolar mitosis**, three groups of chromosomes are separating in one cell. This high-grade osteoblastic example illustrates local extension. The separate giant cell tumor case shows an eccentric lesion closer to the joint in the opposite femur.
+
 ## Invasive ductal carcinoma of the breast
 
 The sagittal slide shows a breast in projection. In this case it represents the right breast. Select **Normal** to see where the mass has replaced ducts and fat. In **Pathology**, follow the spicules of collagen into the adipose tissue. Irregular tubules, cords and solid nests infiltrate a desmoplastic stroma. This is invasive breast carcinoma of no special type, often called invasive ductal carcinoma.
@@ -142,11 +154,43 @@ The carotid bulb and infrarenal abdominal aorta show plaques along the length of
 
 ![Foam cells, fibrous cap, cholesterol clefts and dystrophic calcification at higher power](athero-detail.webp)
 
+## Cutaneous melanoma
+
+Start on the [lateral right upper arm](https://www.drdoubleb.com/histosapiens/#case=mel). The skin surface is on the left. Uneven nests merge along the epidermal junction, extending beyond the deeper nodule. In **Pagetoid spread**, find individual large, pale melanocytes high among the keratinocytes.
+
+![Superficial spreading melanoma with junctional nests, pagetoid spread and dermal invasion](melanoma.webp)
+
+Follow the nodule into the reticular dermis. At the deep edge, tumor cells retain large nuclei and conspicuous nucleoli. Look for smaller lymphocytes and pigment-laden macrophages in the collagen beside the tumor. This model omits follicles in the involved strip and illustrates invasion without assigning a Breslow thickness or stage.
+
+![Variable pigment, a dermal mitotic figure and large atypical cells at the invasive front](melanoma-invasion.webp)
+
+### Regional and distant spread
+
+At the [right axillary node](https://www.drdoubleb.com/histosapiens/#case=mel&finding=right-axillary-node), look just inside the capsule. A pigmented crescent occupies part of the subcapsular sinus and underlying cortex. Compare the large melanocytes with small islands of lymphocytes between them. Most of the medullary sinuses and the opposite cortex remain visible.
+
+![A partly involved axillary node with pigment in the cytoplasm of metastatic melanoma cells](melanoma-node.webp)
+
+The right lower lobe contains a rounded nodule with less pigment in its center. Follow the open air spaces to its outer rim. In the [cerebral deposit](https://www.drdoubleb.com/histosapiens/#case=mel&finding=brain-metastasis), switch to **Normal** to see the gray–white junction. Zoom in to distinguish pools of red cells from brown melanin within the tumor cells.
+
+![Pulmonary nodule, adjacent alveoli, a cerebral metastasis and hemorrhage beside viable melanoma](melanoma-spread.webp)
+
+## Follicular lymphoma
+
+In the [left upper jugular node](https://www.drdoubleb.com/histosapiens/#case=fl), compare the position of the follicles with **Normal**. In the enlarged node, closely packed follicles extend deep into the medulla. Mantle zones are attenuated, and the follicles lack the light and dark poles of reactive germinal centers. The same pattern appears above and below the diaphragm.
+
+![Follicular lymphoma in the upper jugular, supraclavicular, axillary and inguinal nodes](lymphoma.webp)
+
+In the left axilla, look for small centrocytes with cleft nuclei and scattered larger centroblasts with open chromatin and peripheral nucleoli. In the [left iliac marrow](https://www.drdoubleb.com/histosapiens/#case=fl&finding=paratrabecular-infiltrate), the lymphoma forms bands against the remaining bone. Follow one of these dark bands along the pink trabecula. Other areas retain fat and hematopoietic cells.
+
+![Centrocytes and a centroblast in the axillary node, with paratrabecular deposits in iliac marrow](lymphoma-cells.webp)
+
+This example illustrates a classic pattern. H&E alone does not establish a B-cell immunophenotype or a specific genetic rearrangement. The case does not assign a grade.
+
 ## Acute myeloid leukemia with RUNX1::RUNX1T1
 
-The selected example of t(8;21) AML has hypercellular marrow, particularly in the axial skeleton. Blasts have fine chromatin, nucleoli and a rim of granular cytoplasm. Some granulocytes still mature. Erythroid precursors and megakaryocytes are sparse. Compare vertebral and rib marrow, then look in the descending aorta and left ventricle. A fine red needle in the central blast in the last field is an Auer rod.
+The selected example of t(8;21) AML has hypercellular marrow, particularly in the axial skeleton. Blasts have fine chromatin, nucleoli and a rim of granular cytoplasm. Some granulocytes still mature. Erythroid precursors and megakaryocytes are sparse. The [four findings](https://www.drdoubleb.com/histosapiens/#case=aml) stay in the coronal section. Compare C2 and rib marrow, then find the blasts among the red cells in the left ventricle. Keep your eye on the central blast as the last step magnifies it. The fine red needle in its cytoplasm is an Auer rod.
 
-![Normal and leukemic marrow, circulating blasts in the aorta and an Auer rod in ventricular blood](aml.webp)
+![Normal and leukemic marrow in C2 and a rib, circulating blasts and an Auer rod in ventricular blood](aml.webp)
 
 These are sections through blood-filled spaces. They illustrate a case with circulating blasts and reduced red cells and platelets. They cannot supply a differential count. The fusion is a genetic finding and requires testing. Tiny capillaries drawn as isolated red cells retain their usual appearance.
 
@@ -156,7 +200,7 @@ Compare glomeruli in either kidney. In most tufts, extra endocapillary and mesan
 
 The two skin fields sample patchy inflammation on both forearms and the bridge of the nose. [Cutaneous lupus](https://dermnetnz.org/topics/cutaneous-lupus-erythematosus) can be localized or widespread. A classic malar eruption involves the cheeks and often the nasal bridge, usually sparing the nasolabial folds. These sections show selected sun-exposed sites and do not map a complete facial eruption.
 
-![Proliferative nephritis, wire loops, interface dermatitis and vegetations on the mitral valve](lupus.webp)
+![Proliferative nephritis, wire loops, mitral vegetations, forearm interface dermatitis and nasal basal injury](lupus.webp)
 
 On the anterior mitral leaflet, Libman–Sacks vegetations sit on both surfaces above areas of fibrinoid injury. The case supplies the clinical context. H&E alone cannot establish the composition of immune deposits or exclude infection.
 

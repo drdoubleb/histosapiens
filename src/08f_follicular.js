@@ -122,7 +122,7 @@ function ftcFront(x,y,d){
 }
 // A marrow precursor may straddle two adipocyte sites. As at the
 // edge of the giant cell tumor, test its own center near the join.
-function ftcCord(x,y,o,keep){
+function marrowCordSide(x,y,o,keep,front,byPatch){
   if(mwRed!==o.red)mwSet(o.red);
   const a=floor(x/MWS),b=floor(y/MWS);
   let best=5.7*5.7;
@@ -131,9 +131,11 @@ function ftcCord(x,y,o,keep){
       dx=x-u,dy=y-v,dd=dx*dx+dy*dy;
     if(dd>=best||!mwSize(i,j,u,v,(i&127)|((j&7)<<7),MWS)||fatRoom(u,v)<4.1)continue;
     best=dd;
-    voro(u,v,78,0.9,36);
-    const X=u-vDx,Y=v-vDy;
-    keep=ftcFront(X,Y,sdf(o.sh,X/1000,Y/1000))>0
+    // In carcinoma the entire patch changes. Paratrabecular lymphoma
+    // can surround a residual adipocyte, so use the precursor itself.
+    if(byPatch)voro(u,v,78,0.9,36);
+    const X=byPatch?u-vDx:u,Y=byPatch?v-vDy:v;
+    keep=front(X,Y,sdf(o.sh,X/1000,Y/1000))>0
   }
   return keep
 }
@@ -146,7 +148,7 @@ function ftcBoneRoom(x,y,o,z){
     // Give each entire marrow adipocyte and its rim to one side.
     voroB(x,y,78,0.9,36);
     const u=x-vDx,v=y-vDy,b=vB,keep=ftcFront(u,v,sdf(o.sh,u/1000,v/1000))>0;
-    if(!(b<6?ftcCord(x,y,o,keep):keep))return -1;
+    if(!(b<6?marrowCordSide(x,y,o,keep,ftcFront,true):keep))return -1;
     room=mx(b,z-91)
   }
   return mn(room,n>0.21||!a?1e3:mx(0,trabD(x,y,a,n)))

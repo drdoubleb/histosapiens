@@ -185,7 +185,9 @@ function buildCoronal(){
   // pole. Each lies half sunk in the surface of the lobe, inside the sheath of the gland but outside its capsule.
   const ptS=s=>EL(s*13,262.6,1.45,2.7,0,2),ptI=s=>EL(s*22.5,298.4,1.5,2.7,s*0.7,2),ptSh=[[ptS(1),ptI(1)],[ptS(-1),ptI(-1)]];
   both(s=>add('Thyroid',SP(sgn([[12.2,252],[19,245],[28,251],[32.5,270],[29,290],[20,299],[13,292],[12,272]],s),2),0,thyroid,{pt:ptSh[s>0?0:1]}));
+  addMelPrimary();
   addFtc(ORG.find(o=>o.fn===thyroid&&o.sh.bx0>0));
+  NEW(add('Ilium',EL(124,858,1.88,1.56,0.48,0.5),0.26,flMarrow,{path:'fl',red:0.85}));
   both(s=>add('Superior parathyroid gland',ptSh[s>0?0:1][0],0,parathyroid));
   both(s=>NEW(add('Inferior parathyroid gland',ptSh[s>0?0:1][1],0,parathyroid)));
   seedOff-=4;   // register the two carotids and two jugulars behind the salivary glands and lymph nodes below
@@ -274,6 +276,7 @@ function buildCoronal(){
   add('Left lung',lungL,0.066,lung,
     lungProfiles(airL,[FIS([[145,414],[136,434],[123,450],[111,456],[101,455]])],nodes.left,lungL,[pt,ls,li]));
   const lungR=SP([[-45,312],[-72,314],[-106,330],[-131,364],[-139,430],[-138,500],[-135,558],[-110,550],[-70,541],[-44,537],[-43,500],[-44,455],[-39,418],[-34,396],[-30,370],[-29,338]],2,true);
+  NEW(add('Right lung',EL(-106.3,493.5,3.26,3.01,-0.45,0.6),0.32,melLung,{path:'mel'}));
   NEW(add('Right lung',EL(-114,351.5,7.4,7.4,0,1),0,luMass,{path:'lung'}));
   add('Right lung',lungR,0.066,lung,
     lungProfiles(airR,[FIS([[-71,411],[-80,410],[-112,408],[-145,407]]),FIS([[-145,411],[-129,431],[-103,444],[-82,445],[-70,441]])],nodes.right,lungR,[rpa,rs,ri]));
@@ -340,7 +343,7 @@ function buildCoronal(){
           else{cw=kneeCart(K,X,Y,fem);np=fem?sstep(1225,1228,Y):sstep(1274,1270,Y)}}}
       const u=(Y-y0)/(y1-y0),m=sstep(0.1,0.3,u)*sstep(0.9,0.7,u);
       bone(x,y,px,dep+0.07*mx(cw,np),mix(mn(ct,1),ct,m),red,1-0.92*m,dep===-d?sh:null);if(cw>0.5&&gLab==='Cortical bone')gLab='Subchondral bone'};
-    if(s<0)addGct(K);
+    if(s<0)addGct(K);else addOsteo(K);
     femora[s]=add('Femur',fm,0,kb(fm,5,0.3,875,1265,true));NEW(add('Femur',fc,0,kb(fc,5,0.3,875,1265,true)));
     const tib=add('Tibia',tb,0,kb(tb,4.5,0.1,1269,1639,false));NEW(add('Tibia',tp,0,kb(tp,4.5,0.1,1269,1639,false)));
     const fib=BL('Fibula',ST(sgn([[131,1304],[124,1450],[113,1612]],s),[6,5.5,7],4),2,0,1298,1619);   // before the knee, whose lateral ligament ends on its head
@@ -527,11 +530,11 @@ function buildCoronal(){
   // bile duct and the other the thicker ampullary wall. Continue both
   // thicknesses and the last sphincter bundles across the shared lip.
   const jAm=pdu.mrg[0],wall=pdu.wf;
-  pdu.reg=(X,Y)=>{
+  const ductCoat=(X,Y)=>{
     const d=X< -30?bdAt(X,Y)-lAm:-3;
-    jAm.tmp=mix(rCP.tmp,rAm.tmp,d<0?0.5*sstep(-2,0,d):1-0.5*sstep(2,0,d));
-    return pdu
+    return mix(rCP.tmp,rAm.tmp,d<0?0.5*sstep(-2,0,d):1-0.5*sstep(2,0,d))
   };
+  pdu.reg=(X,Y)=>{jAm.tmp=ductCoat(X,Y);return pdu};
   pdu.wf=(x,y,px,g,t,o,t0)=>{
     const X=x/1000,Y=y/1000,k=X< -35?sstep(0,0.6,bdAt(X,Y)-lAm)*sstep(1.7,0.18,sdf(cbd.sh,X,Y)-sdf(o.sh,X,Y)):0;
     if(k===1)return oddi(x,y,px,g,t,o,duo.sh);
@@ -544,7 +547,18 @@ function buildCoronal(){
   };
   for(const o of [cyd,lhd,pdu])o.mrgW=1;cbd.mrgW=0;duo.mrgW=0;
   for(const o of [cbd,lhd,cyd,pdu])o.ext=1.45;   // (where two ducts meet, a thin one takes on the wall of the common bile duct, and the rounded corner carries the outer layers further out: each duct is drawn as far as they go)
-  pan.under=[cbd];cbd.uR=0.86;   // (the pancreas gives way to the common bile duct as far as its wall reaches there)
+  pan.bile=cbd;
+  // Keep whole islets and acini off the shared adventitia. Use the
+  // same rounded corner and coat thickness as the two tubes. Beyond
+  // the lip the pancreatic duct resumes its own wall.
+  pan.ductRoom=(X,Y,r)=>{
+    const a=sdf(cbd.sh,X,Y);
+    if(a>3.4)return true;   // 2.5 mm blend plus room for the thin wall and an islet
+    const gap=a-sdf(pdu.sh,X,Y);
+    if(gap>=2.5)return true;
+    const t=mix(pdu.tm+pdu.tmp+pdu.tad,rCP.tm+ductCoat(X,Y)+rCP.tad,sstep(2.5,0,gap));
+    return mrgG(cbd,pdu,375,X,Y)>t+r
+  };
   ORG.splice(ORG.indexOf(pdu),1);ORG.splice(ORG.indexOf(pan),0,pdu);   // the pancreatic duct runs only in the pancreas: drawn just before it, so that nothing the pancreas covers shows round it
   // The portal vein forms behind the neck of the pancreas and runs up and to the right, behind the first part of the duodenum and then in the free
   // edge of the lesser omentum, behind the bile duct and the hepatic artery, to the porta hepatis. There it divides into right and left branches,
@@ -753,7 +767,11 @@ function buildCoronal(){
   renalCarcinoma(kL,lrv);
   // (hil: where a node's hilum is, mm, and the direction inwards from it: here the lower end of the short axis)
   idcAxilla();
-  both(s=>add('Axillary lymph node',EL(s*152,399,6.5,4.2,s*-0.5,3),0,lymphNode,{hil:[s*(152+4.2*sin(0.5)),399+4.2*cos(0.5),-s*sin(0.5),-cos(0.5)]}));
+  flNodes();
+  both(s=>{
+    const ax=EL(s*152,399,6.5,4.2,s*-0.5,3);
+    if(s<0)NEW(add('Axillary lymph node',ax,0,melNode,{path:'mel'}));
+    add('Axillary lymph node',ax,0,lymphNode,{hil:[s*(152+4.2*sin(0.5)),399+4.2*cos(0.5),-s*sin(0.5),-cos(0.5)]})});
   both(s=>add('Inguinal lymph node',EL(s*38,918,6,4,0,3),0,lymphNode,{hil:[s*38,922,0,-1]}));   // medial to the femoral vein
 
   both(s=>add('Sciatic nerve',ST(sgn([[68,965],[66,1090],[68,1195]],s),3.2,2),0,nerve));
@@ -963,6 +981,7 @@ function buildCoronal(){
   bank(1);bank(-1);
   // Only a culling envelope. Diffuse infiltration fades out well inside it.
   NEW(add('Cerebrum',mkShape(ellP(-2,51,48,24,0),2,0.85),0,gbmMass,{path:'gbm'}));
+  NEW(add('Cerebrum',EL(-48.7,44.5,2.39,2.17,0.58,0.6),0.32,melBrain,{path:'mel'}));
   S.cortex=add('Cerebrum',mkShape(cerebralOutline,6,0.7),0,cerebrum,{pia:foldedPia(cerebralOutline,cl),motor:true});
   cl.length=0;   // Release the individual grids captured by bank once the merged surface is built.
   S.cav=SP(mirrorHalf([[0,12],[35,14],[55,33],[65,70],[64,104],[56,130],[38,142.5],[25,147.5],[17.5,153],[14,160],[9,164],[0,165]]),9);   // (the floor of the posterior fossa funnels down to the foramen magnum)

@@ -27,7 +27,22 @@ for(const sex of [0,1]){
     // Outer coat and muscle used to stop abruptly at these joins.
     assert.equal(at(-50.86,637.3,p).part,'Adventitia');
     assert.equal(at(-38.28,707.95,p).part,'Adventitia');
-    assert.equal(at(-38.42,707.34,p).part,'Sphincter of Oddi')
+    assert.equal(at(-38.42,707.34,p).part,'Sphincter of Oddi');
+    // Across the rounded lip between the two ducts the old fixed
+    // clearance let a wedge of acini split the wall and its outer coat.
+    for(const y of [705.78,705.8]){
+      const layers=[];
+      for(let x=-36.18;x< -33.25;x+=0.01){
+        const {organ,part}=at(x,y,p);
+        const layer=organ==='Pancreas'?organ:part==='Smooth muscle'||part==='Dense connective tissue'?'Wall':part;
+        if(layer!==layers.at(-1))layers.push(layer)
+      }
+      assert.deepEqual(layers,['Lumen','Columnar epithelium','Lamina propria',
+        'Wall','Adventitia','Pancreas'])
+    }
+    assert.equal(at(-33.83,705.78,p).part,'Adventitia');
+    // On the straight wall the same clearance exposed a sliver of fat.
+    assert.equal(at(-32.416,704.7,p).part,'Periductal connective tissue')
   }
   E.setPlane(1);
   for(const p of [1,4,16]){

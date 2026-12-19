@@ -15,10 +15,20 @@ function linkIds(rows,scope){
 }
 linkIds(stops(),'tour');
 const ids=linkIds(cases,'cases');
-for(const c of cases)linkIds(c.stops,c.id);
+for(const c of cases){
+  linkIds(c.stops,c.id);
+  // Switching section resets the camera to a whole slide. Catch detours
+  // in individual cases and in the composed syndrome itineraries.
+  const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
+  assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
+  if(['aml','mel','osteo','fl'].includes(c.id))assert.deepEqual(sections,[0],c.id)
+}
 // Previously shared links should still reach the same tissue, even if
 // a finding has a new caption, position or place in its itinerary.
 for(const [id,finding,part] of [
+  ['aml','vertebral-marrow','Myeloblast'],
+  ['aml','circulating-blasts','Circulating myeloblast'],
+  ['lupus','nose-basal-injury','Apoptotic keratinocyte'],
   ['gbm','pseudopalisading','pseudopalisading cells'],
   ['med','homer-wright-rosette','Homer Wright rosette'],
   ['cowden','capillary-loop','capillary loop'],
@@ -40,6 +50,7 @@ for(const s of tour){
 // A colour change by itself is not enough. At high power, each guided
 // field must land in the intended lesion, including sites in a syndrome.
 const markers={
+  mel:/melanoma/i,osteo:/Osteosarcoma/,
   ptc:/papillary (?:thyroid carcinoma|microcarcinoma)/i,
   colon:/adenocarcinoma/i,
   adenoma:/Tubular adenoma/i,
@@ -49,6 +60,7 @@ const markers={
   idc:/Invasive ductal carcinoma|Ductal carcinoma in situ|Metastatic breast carcinoma/,
   rcc:/Clear cell (?:RCC|renal cell carcinoma)/i,
   athero:/Atheroma|Atherosclerosis/,
+  fl:/Follicular lymphoma/,
   aml:/myeloblast|Auer rod/i,
   lupus:/lupus nephritis|Wire loop|Interface dermatitis|Apoptotic keratinocyte|Libman–Sacks vegetation/,
   trichilemmoma:/Trichilemmoma/,papilloma:/Oral papilloma/,polyp:/Hamartomatous polyp/,
@@ -57,6 +69,13 @@ const markers={
 // Check the specific architecture at the center of selected fields. An
 // undifferentiated patch labelled only by case would also pass markers.
 const findings=new Map([
+  ['Junctional nests','junctional nest'],['Pagetoid spread','pagetoid spread'],
+  ['Dermal invasion','dermal invasion'],['Variable melanin','melanin'],
+  ['Dermal mitosis','mitotic figure'],['Deep invasive edge','dermal invasion'],
+  ['Lack of maturation','prominent nucleolus'],
+  ['Back-to-back follicles','neoplastic follicle'],['Centrocytes','centrocyte'],
+  ['A centroblast','centroblast'],['Iliac marrow','paratrabecular infiltrate'],
+  ['Paratrabecular infiltrate','centrocyte'],
   ['Adenomatous shoulder','residual adenoma'],['Well-formed invasive glands','well-formed glands'],
   ['Cribriform growth','cribriform growth'],['Invasive front','poorly differentiated nest'],
   ['Tumor budding','tumour bud'],['Nodal cribriform growth','cribriform growth'],
@@ -79,6 +98,8 @@ const findings=new Map([
   ['Infiltrating cortex','infiltrating edge'],['Geographic necrosis','geographic necrosis'],
   ['Pseudopalisading','pseudopalisading cells'],['Microvascular proliferation','glomeruloid microvascular proliferation'],
   ['Pleomorphism and mitosis','mitotic figure'],['Osteoclast-like giant cell','osteoclast-like giant cell'],
+  ['Matrix mineralization','mineralized matrix'],['Lace-like osteoid','malignant osteoid'],
+  ['Pleomorphic osteoblasts','pleomorphic tumor cell'],['Tripolar mitosis','atypical mitosis'],
   ['Hemorrhage and hemosiderin','hemorrhage'],['Angular tubules and nests','angular tubule'],
   ['Atypia and mitosis','mitotic figure'],['Renal pseudocapsule','fibrous pseudocapsule'],
   ['Viable tumor in the vein','tumor thrombus'],
@@ -151,7 +172,7 @@ for(const c of cases){
 // Switch directly between independent cases in a single engine. Compare
 // with normal at the same points, including the breast and axillary node
 // after the other anatomy has been drawn.
-const independent=['gbm','med','lung','ftc','gct','idc','rcc','athero'];
+const independent=['osteo','fl','gbm','med','lung','ftc','gct','idc','rcc','athero'];
 for(const id of independent)for(const st of cases.find(c=>c.id===id).stops){
   E.setPlane(st.pl);E.setSex(st.sex||0);
   const point=[st.x*1000,st.y*1000,0.5];
@@ -162,6 +183,29 @@ for(const id of independent)for(const st of cases.find(c=>c.id===id).stops){
     assert.deepEqual(E.identify(...point),normal,other+' leaked into '+st.t)
   }
   E.setPathology(id);assert.deepEqual(E.identify(...point),lesion,st.t+' on reactivation')
+}
+// Neoplastic follicles extend deep into the node. Compare the same
+// field in the normal medulla. In the marrow, lymphoma grows along
+// intact bone without replacing the entire intertrabecular space.
+E.setPlane(0);
+for(const sex of [0,1]){
+  E.setSex(sex);
+  E.setPathology('fl');
+  const at=(x,y)=>E.identify(x,y,8).part;
+  let follicles=0,between=0;
+  for(let y=203100;y<204900;y+=42)for(let x=51300;x<53000;x+=42){
+    const part=at(x,y);
+    if(part.endsWith('neoplastic follicle'))follicles++;
+    if(part.endsWith('interfollicular lymphocytes'))between++
+  }
+  assert(follicles>760&&between>180,'crowded deep follicles');
+  for(const id of ['fl','']){
+    E.setPathology(id);
+    assert.equal(at(123700,858050),'Trabecular bone');
+    assert.equal(at(123700,857960).includes('paratrabecular'),!!id);
+    assert.equal(at(123700,857860),'Haematopoietic marrow')
+  }
+  assert.match(at(52170,204000),/^Medullary /)
 }
 // The dark rim of a necrotic focus must contain more intact nuclei than
 // its centre. Sample the actual stain on each side in the same field.
@@ -333,6 +377,30 @@ for(const sex of [0,1]){
   }
 }
 E.setPathology('');
+
+// Follow the left osteosarcoma continuously from the marrow through
+// the former cortex into muscle. Spare the opposite leg and the joint.
+E.setPlane(0);
+for(const sex of [0,1]){
+  E.setSex(sex);E.setPathology('');
+  const at=(x,y)=>E.identify(x,y,0.25),
+    outside=()=>[at(-129000,1198000),at(118000,1263200),at(118000,1264700)],normal=outside();
+  assert.equal(at(129000,1198000).part,'Cortical bone');
+  assert.equal(at(134000,1198000).organ,'Vastus lateralis');
+  E.setPathology('osteo');
+  assert.deepEqual(outside(),normal);
+  for(let x=118000;x<=135000;x+=200)assert.match(at(x,1198000).part,/^Osteosarcoma/);
+  const pink=at(110163,1207978).rgb,mineral=at(110921,1206930).rgb;
+  assert(pink[0]>pink[2]+40&&mineral[0]<mineral[2]&&mineral[0]<pink[0]-60);
+  // Three groups of dark chromosomes around a pale center.
+  assert(at(110192,1207984).rgb[0]>160);
+  for(const [dx,dy] of [[0,-5],[-4,3],[4,3]]){
+    let dark=0;
+    for(let u=-1;u<=1;u+=0.5)for(let v=-1;v<=1;v+=0.5)
+      if(at(110192+dx+u,1207984+dy+v).rgb[0]<85)dark++;
+    assert(dark>=5,'tripolar figure at '+dx+','+dy)
+  }
+}
 
 // Giant cell tumor occupies one distal femur. Preserve the articular
 // surface. Separate blue nuclear profiles share a single pink cytoplasm.
@@ -527,5 +595,50 @@ for(const [pl,body,nucleus,vacuole,corners] of [
       assert.ok(g>100&&g<180,'basal cytoplasm at '+p)
     }
   }
+}
+// Compare the regional node with the distant deposits. Require true
+// subcapsular involvement with preserved capsule and a spared opposite
+// node. At both distant sites the margin must end in the expected host.
+for(const sex of [0,1]){
+  E.setPlane(0);E.setSex(sex);
+  function sample(id,x,y,px=0.25){
+    E.setPathology(id);
+    return E.identify(x*1000,y*1000,px)
+  }
+  for(const [x,y] of [[-150.8,394.942],[-153,400],[151,398],[-106.3,489.8],[-45.9,44.5]])
+    assert.deepEqual(sample('mel',x,y),sample('',x,y));
+  assert.equal(sample('mel',-150.8,394.942).part,'Capsule');
+  assert.equal(sample('',-150.8,394.998,4).part,'Subcapsular sinus');
+  assert.match(sample('mel',-150.8,394.998,4).part,/melanoma/i);
+  for(const [x,y,organ] of [[-150.9,397.02,'Axillary lymph node'],[-106.3,493.5,'Right lung'],[-48.7,44.5,'Cerebrum']]){
+    assert.equal(sample('',x,y).organ,organ);
+    for(const px of [0.25,2,8,16,64]){
+      const q=sample('mel',x,y,px);
+      assert.equal(q.organ,organ);assert.match(q.part,/melanoma/i)
+    }
+  }
+  assert.equal(sample('mel',-48.7,44.5).part,'Melanoma · hemorrhage');
+  assert.equal(sample('mel',-150.8,395.09).part,'Melanoma · melanin');
+}
+// Both the breast primary and melanoma drain into the same node.
+// Switch directly between them, as in a long-lived worker.
+E.setSex(0);
+const nodeAt=id=>{
+  E.setPathology(id);
+  return E.identify(-150034,396250,0.25)
+};
+const deposit=nodeAt('mel');
+assert.match(deposit.part,/melanoma/i);
+assert.match(nodeAt('idc').part,/Metastatic breast carcinoma/);
+assert.deepEqual(nodeAt('mel'),deposit);
+// Preserving the cell centre as pigment fades prevents a transient
+// dark band between resolved nuclei and the far tone.
+let previous;
+for(const px of [2,4,6,8,10,16]){
+  let red=0;
+  for(let j=0;j<64;j++)for(let i=0;i<64;i++)
+    red+=E.identify(-150884+i*2.625,395006+j*2.625,px).rgb[0]/4096;
+  if(previous)assert(Math.abs(red-previous)<4,'nodal melanin tone at '+px);
+  previous=red
 }
 console.log('Pathology passed for '+cases.length+' selections, '+fields+' fields and '+tiles+' tiles');
