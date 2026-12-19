@@ -49,7 +49,7 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `glands.js` | Tests centroacinar and myoepithelial nuclei, eccrine duct rows and ceruminous glands. |
 | `glomeruli.js` | Checks loop lumens, mesangium, vascular pole, macula densa, papillary drainage and medullary colour. |
 | `mammary.js` | Traces the five ducts to separate lobules, tests three acinar branches on each and checks the two epithelial layers. |
-| `pathology.js` | Tests every finding at multiple powers in both anatomies, including switching off and back on, tile agreement, finding labels, independent selection of the carcinoma, adenomas and hamartomatous polyps and syndrome composition. |
+| `pathology.js` | Tests every finding at multiple powers in both anatomies, including switching off and back on, tile agreement, finding labels, differences in gland formation between hepatic deposits, crypt spacing at the stalk–head junction, independent selection of the carcinoma, adenomas and hamartomatous polyps and syndrome composition. |
 | `cases.js` | Tests all system tours, filtering, case navigation, the **All cases** button on desktop and phone, real worker rendering, comparison in place and phone fallback. |
 | `thyroid.js` | Checks the follicular and capillary linings, capsule, papillary margins, vascular cores, redraws and mean colour. |
 | `endocrine.js` | Checks both adrenal glands, cortical zones, vein and pineal microanatomy including redraws at a shifted origin. |

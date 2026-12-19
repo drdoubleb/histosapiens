@@ -2,7 +2,7 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files. The browser computes every pixel as you look at it. At 40× the coronal slide would be about 25 terapixels. The page is about 1079 KB, or 412 KB compressed in transit.
+`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files. The browser computes every pixel as you look at it. At 40× the coronal slide would be about 25 terapixels. The page is about 1082 KB, or 413 KB compressed in transit.
 
 This is a stylised teaching model. [Explore the pathology cases and compare matched fields](docs/pathology/README.md). [Compare the breast, endocrine glands, immune cells, peripheral nerves and vessels](docs/histology-review/README.md) in nine before-and-after plates. [Compare the vocal fold, gastric vessels, glands, renal blood and marrow](docs/slide-refinements/README.md) at matched magnifications. [Eight microscope comparisons](docs/refinements.md) show the ciliary body, eyelashes, retinal vessels, marrow, kidney, sweat duct and two bowel junctions. See the [illustrated guide to normal histology](docs/normal-histology.md) for ten before-and-after plates, exact field positions and the limits of the model. The [earlier review](docs/pre-pathology-review.md) also covers whole-body anatomy, zoom behaviour and navigation.
 
@@ -37,8 +37,8 @@ Select **Normal** to compare the same coordinates and magnification, then **Path
 | Case | What to compare |
 | --- | --- |
 | Papillary thyroid carcinoma | Fibrovascular cores and nuclear features in the right lobe, then metastases in ipsilateral level VI and IV nodes. |
-| Colon adenocarcinoma | [Residual adenoma, invasive glands, cribriform growth and tumor buds](docs/pathology/colon-progression.webp) in the transverse colon. Compare the nodal, liver and brain metastases. |
-| Tubular adenoma | [Two descending colon polyps](docs/pathology/adenoma.webp) with low-grade dysplasia. One has a fibrovascular stalk and the other a broad base. |
+| Colon adenocarcinoma | [Residual adenoma, invasive glands, cribriform growth and tumor buds](docs/pathology/colon-progression.webp) in the transverse colon. Compare [the two nodes, two liver deposits and brain metastasis](docs/pathology/colon-deposits.webp) for differences in gland formation. |
+| Tubular adenoma | [Two descending colon polyps](docs/pathology/adenoma.webp) with low-grade dysplasia. Trace the crypts [from the stalk to the head](docs/pathology/adenoma-stalk.webp) of one, then compare the broad base of the other. |
 | Acute myeloid leukemia with t(8;21) | Hypercellular vertebral and rib marrow, circulating blasts and an Auer rod. |
 | Systemic lupus erythematosus | Proliferative glomerular lesions, interface dermatitis with [apoptotic keratinocytes](docs/pathology/lupus-basal.webp) and Libman–Sacks vegetations on the mitral valve. |
 | PTEN hamartoma tumor syndrome (Cowden syndrome) | Two facial trichilemmomas, [tongue and hard palate papules](docs/pathology/cowden-oral.webp), hamartomatous polyps, thyroid nodules and dysplastic gangliocytoma of the cerebellum. |
@@ -318,7 +318,7 @@ A third slide carries transverse sections in rows from rostral to caudal, dorsal
 | `src/07c_duct.js` | Ampulla of the vas deferens, duct of the seminal vesicle, their common route to the seminal colliculus, and the bulbourethral gland and duct. |
 | `src/08_pathology.js` | Case catalogue, syndrome membership and case selection. |
 | `src/08a_aml.js` | Myeloblasts and marrow composition. |
-| `src/08c_colon.js` | Colon primary and metastases, including the middle colic nodes. |
+| `src/08c_colon.js` | Colon primary and five metastases with different proportions of open glands, cribriform growth and solid nests. |
 | `src/08d_adenomas.js` | Pedunculated and sessile tubular adenomas. The carcinoma uses the same dysplastic tubules at the edges of the ulcer. |
 | `src/08h_hamartomas.js` | The five individual Cowden-associated lesions. |
 | `src/08l_lupus.js` | Lupus lesions in glomeruli, skin and heart. |

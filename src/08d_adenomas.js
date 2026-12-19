@@ -18,7 +18,7 @@ function adenomaCells(t,d,px,seed){
 
 // Position each stromal nucleus in the same coordinates as the glands.
 // A whole nucleus is admitted only if its own centre clears the lining.
-function adenomaLamina(x,y,px,q,d,tm){
+function adenomaLamina(x,y,px,q,d,tm,edge){
   gLab='Tubular adenoma · lamina propria';
   const w=det(px,1,5);
   let h=0;
@@ -27,7 +27,10 @@ function adenomaLamina(x,y,px,q,d,tm){
     if(vF<3+px&&h2(vI,vJ,2077)<0.67){
       const dx=vDx,dy=vDy,a=q-dx,b=d-dy;
       let space;
-      if(tm)space=adenomaTube(a,b,tm)-26;
+      if(tm){
+        space=adenomaTube(a,b,tm)-26;
+        if(edge)space=mn(space,abs(edge)-abs(a))
+      }
       else{
         unitBorder(a,b,116,0.56,2075,38,1);
         space=mx(5.6-vBS,vF-62)
@@ -54,21 +57,24 @@ function adenomaTube(q,depth,thickness){
 // t and depth are in µm along the exposed surface and perpendicular
 // to it. Pairs of tubes occasionally share an opening and then fork.
 // Use the same lining on a remnant beside an invasive carcinoma.
-function adenomaGlands(x,y,px,depth,t,thickness=550){
+function adenomaGlands(x,y,px,depth,t,thickness=550,warp=1,edge=0){
   const detail=detL(px,8,58);
   gLab='Tubular adenoma · low-grade dysplasia';
   if(detail){
-    const q=t+23*sin(depth/96+t/246)+11*sin(depth/65-t/184)+
-        18*(vnoise(t/186,depth/91,2067)-0.5)+1.52*secDetail*speck(t/34,depth/32),
-      crypt=adenomaTube(q,depth,thickness),d=sMin(crypt,depth,11);
+    let q=t+23*sin(depth/96+t/246)+11*sin(depth/65-t/184)+
+        18*(vnoise(t/186,depth/91,2067)-0.5)+1.52*secDetail*speck(t/34,depth/32);
+    if(warp<1)q=mix(t,q,warp);
+    const crypt=adenomaTube(q,depth,thickness),d=sMin(crypt,depth,11);
     if(d<0){
       gLab='Tubular adenoma · gland lumen';oH+=0.026;oE+=0.029
     }else if(d<26){
       const surface=depth<crypt;
       gLab=surface?'Tubular adenoma · dysplastic surface':'Tubular adenoma · dysplastic gland';
-      const arc=surface?q:cryptQ(depth,adenomaOffset,adenomaIndex,adenomaEnd,-6);
+      // Align a cell boundary with the change in surface epithelium.
+      let arc=surface?q:cryptQ(depth,adenomaOffset,adenomaIndex,adenomaEnd,-6);
+      if(surface&&edge)arc+=(4.93*Math.round(edge/4.93)-edge)*sstep(35,0,abs(q-edge));
       adenomaCells(arc,d,px,surface?509:adenomaIndex)
-    }else adenomaLamina(x,y,px,q,depth,thickness)
+    }else adenomaLamina(x,y,px,q,depth,thickness,edge)
   }
   if(detail<1){
     oH=mix(0.224,oH,detail);oE=mix(0.218,oE,detail);oY=mix(0.031,oY,detail)
@@ -114,20 +120,35 @@ function colonicAdenomas(x,y,px,g,t){
   // stalk. Count them from a gap in the neighbouring ranks of crypts.
   const wall=g> -fillet?hyp(g+fillet,union+fillet)-fillet:union;
   if(wall<0)return false;
-  const theta=atan2(u+410,b),tm=adenomaTaper(theta);
+  // The difference of the two local depths measures travel round each
+  // shoulder. Meet between complete crypts (pitch 78 µm) and tube pairs
+  // (178 µm), so the turn can't slice a gland or stall its cell rows.
+  const theta=atan2(u+410,b),tm=adenomaTaper(theta),turn=h-stalk,side=s<0?-1:1;
   if(h>=stalk&&wall<tm){
-    const tHead=2220*theta+0.206*wall*sin(3*theta+0.22);
-    adenomaGlands(x,y,px,wall,tHead,tm);
+    let tHead=2220*theta+0.206*wall*sin(3*theta+0.22),length=tm,warp=1,edge=0;
+    if(v<3700){
+      // Ease the first few glands into the deeper, wavier rows. Keep
+      // the original clearance for tangential profiles under the rim.
+      warp=sstep(0,1060,turn);
+      edge=side*(s<0?37:33)*178;
+      tHead=mix(tHead,edge-side*0.97*turn,1-warp);
+      length=sMin(tm,410+0.30*turn,114)
+    }
+    adenomaGlands(x,y,px,wall,tHead,length,warp,edge);
     return true
   }
   if(h<stalk&&wall<478){
-    // Non-dysplastic mucosa continues onto the stalk.
+    // Follow the stalk itself once clear of the root. Projection onto
+    // the folded bowel surface is no longer unique this far out.
     const arc=g> -fillet?(fillet+104)*atan2(union+fillet,g+fillet):
         (fillet+104)*PI/2-g-fillet,
-      q=55146+(s<0?-1:1)*(780+fillet-arc),mt=mix(520,346,sstep(0,490,arc));
+      length=mix(arc-780-fillet,v-660,sstep(420,1160,v)),
+      end=55146-side*(s<0?20:23)*78,edge=6.6*Math.round(end/6.6),
+      q=mix(55146-side*length,end-side*0.89*turn,sstep(-1100,0,turn)),
+      mt=mix(520,346,sstep(0,490,arc));
     if(wall<mt-42){
       if(px>=32){oE+=0.335;oH+=0.16}
-      else mucColon(q,wall,px,x,y,mt);
+      else mucColon(q+(edge-end)*sstep(35,0,abs(q-end)),wall,px,x,y,mt,edge);
       gLab='Tubular adenoma · stalk mucosa';
       return true
     }

@@ -13704,11 +13704,23 @@ s:"At this deep edge, fewer tumor cells form recognizable glands. Small nests an
 {t:"Tumor budding",x:-51.218,y:671.491,w:182,pl:1,
 s:"Look for a cluster of four malignant cells near the center. A tumor bud is an isolated cell or a cluster of up to four cells at the invasive front."},
 {t:"Middle colic nodes",site:"Nodal metastasis",x:-52.45,y:664.9,w:8500,pl:1,
-s:"Glands replace part of a draining lymph node. A second, smaller deposit lies farther along the middle colic vessels toward the mesenteric root."},
-{t:"Liver metastasis",site:"Liver metastasis",x:-93,y:578,w:22200,pl:0,
-s:"Portal venous drainage makes the liver a common site of spread. A rim of malignant glands surrounds central necrosis in this larger of two deposits."},
+s:"Metastatic carcinoma replaces part of a draining lymph node. The darker rim of residual lymphoid tissue helps outline the deposit."},
+{t:"Nodal cribriform growth",x:-51.16,y:665.857,w:1250,pl:1,
+s:"Separate glands give way to fused groups with small punched-out spaces. Compare these with the cribriform areas of the primary."},
+{t:"Second middle colic node",site:"Second nodal metastasis",x:-44.5,y:656.47,w:4250,pl:1,
+s:"Farther along the middle colic vessels, this smaller deposit has more well-formed, open glands. Zoom in to compare them with the first node."},
+{t:"Liver metastasis",site:"Larger liver metastasis",x:-93,y:578,w:22200,pl:0,
+s:"Portal drainage helps explain the frequency of liver spread. A rim of viable tumor with many open glands surrounds central necrosis in this larger deposit."},
+{t:"Second liver metastasis",site:"Smaller liver metastasis",x:-118,y:637,w:16500,pl:0,
+s:"The smaller deposit is more poorly differentiated. Dark solid areas alternate with cribriform growth and scattered glands. The next two fields compare the deposits at the same power."},
+{t:"Liver · gland-forming rim",x:-96.169,y:579.865,w:1250,pl:0,
+s:"In the larger deposit, elongated nuclei line well-formed glands. Some lumina are open and others contain granular debris and nuclear fragments."},
+{t:"Liver · poorly differentiated nests",x:-114.93,y:636.208,w:1250,pl:0,
+s:"In the smaller deposit, fibrous stroma separates solid nests. Look for rounded, disordered nuclei and few recognizable lumina. Compare with the invasive front of the primary."},
 {t:"Brain metastasis",site:"Brain metastasis",x:40.2,y:43.6,w:11300,pl:0,
-s:"A rounded deposit straddles the cerebral grey–white junction. Compare its glands with the colonic primary. Brain involvement is uncommon in colorectal cancer."}
+s:"A rounded deposit straddles the cerebral grey–white junction. Brain involvement is uncommon in colorectal cancer."},
+{t:"Brain · fused glands",x:41.415,y:43.473,w:1250,pl:0,
+s:"Look for irregular glands containing dirty necrosis beside cribriform sheets. Both patterns recur in the primary and in the other deposits."}
 ]},
 {id:'adenoma',name:'Tubular adenoma',short:'Adenoma',type:'Tumors',system:'Digestive',detail:'Colon',
 aliases:'tubular adenomas colonic adenomatous polyps colorectal low grade dysplasia benign neoplasm',
@@ -13716,6 +13728,8 @@ summary:'Two adenomas in the descending colon show low-grade dysplasia. Compare 
 stops:[
 {t:"Pedunculated adenoma",site:"Pedunculated adenoma",x:124,y:745,w:10500,pl:0,
 s:"Follow the stalk from the polyp head to the colonic mucosa. The dysplastic glands stay within the mucosa."},
+{t:"Stalk to head",x:122.35,y:745.19,w:3850,pl:0,
+s:"Follow the short, evenly spaced crypts on both sides of the stalk. Where the head flares outward, the lining changes to crowded dysplastic tubules."},
 {t:"Crowded tubules",x:124.41,y:744.7,w:850,pl:0,
 s:"In the head, a cut across the tubules shows round and oval gland profiles. Only narrow strips of lamina propria separate them."},
 {t:"Low-grade dysplasia",x:126.38,y:744.7,w:240,pl:0,
@@ -14146,17 +14160,17 @@ const margin=[[-61.8,669.8],[-60.1,669],[-58.6,669.2],[-56.8,669.7],
 [-63.2,673],[-63.7,671.7]];
 NEW(add('Transverse colon',mkShape(crSpline(margin,true,0.25),1.1,0.06,true),0.65,crcMass,
 {path:'colon',primary:true,rough:430}));
-function node(x,y,a,b,ang,tx,ty,u,v){
+function node(x,y,a,b,ang,tx,ty,u,v,pattern){
 const name='Middle colic lymph node',s=sin(ang),c=cos(ang);
-NEW(add(name,EL(tx,ty,u,v,ang,0.65),0.31,crcMass,{path:'colon',rough:90}));
+NEW(add(name,EL(tx,ty,u,v,ang,0.65),0.31,crcMass,{path:'colon',rough:90,pattern}));
 NEW(add(name,EL(x,y,a,b,ang,1.7),0,lymphNode,{hil:[x+b*s,y-b*c,-s,c]}))}
-node(-52,664.2,3.12,2.42,0.67,-52.47,664.87,2.28,1.30);
-node(-43.8,655.9,2.48,1.91,0.85,-44.5,656.47,1.32,0.73)
+node(-52,664.2,3.12,2.42,0.67,-52.47,664.87,2.28,1.30,0.51);
+node(-43.8,655.9,2.48,1.91,0.85,-44.5,656.47,1.32,0.73,0.37)
 }
 function colicSpread(){
-NEW(add('Liver',EL(-93,578,7,6.2,-0.39,1.2),0.66,crcMass,{path:'colon',rough:490,centre:true}));
-NEW(add('Liver',EL(-118,637,5.63,4.85,0.34,1),0.52,crcMass,{path:'colon',rough:320}));
-NEW(add('Cerebrum',EL(40.2,43.6,2.85,2.55,0.4,0.8),0.38,crcMass,{path:'colon',rough:140}))
+NEW(add('Liver',EL(-93,578,7,6.2,-0.39,1.2),0.66,crcMass,{path:'colon',rough:490,centre:true,pattern:0.33}));
+NEW(add('Liver',EL(-118,637,5.63,4.85,0.34,1),0.52,crcMass,{path:'colon',rough:320,pattern:0.77}));
+NEW(add('Cerebrum',EL(40.2,43.6,2.85,2.55,0.4,0.8),0.38,crcMass,{path:'colon',rough:140,pattern:0.44}))
 }
 function crcLip(t){return (t>36.7&&t<42.55)||(t>50.28&&t<54.68)}
 function crcArc(x,y,d,o){return o.primary&&x< -56800&&d> -0.9?sarc(o.sh,x/1000,y/1000):0}
@@ -14189,9 +14203,17 @@ crcGland(x,y,px,o,depth,label,crowd);
 if(detail===1)return
 }
 if(!detail)gLab=label;
-const early=o.primary?crcEarly(x):0,central=o.primary?crcCentral(x,y):0,deep=o.primary?crcDeep(x):0;
-const H=0.259+0.13*(crowd-0.5)-0.062*early+0.185*central-0.088*deep,
-E=0.349-0.11*(crowd-0.5)-0.01*early-0.047*central+0.071*deep;
+let H=0.259+0.13*(crowd-0.5),E=0.349-0.11*(crowd-0.5);
+if(o.primary){
+const early=crcEarly(x),central=crcCentral(x,y),deep=crcDeep(x);
+H=H-0.062*early+0.185*central-0.088*deep;
+E=E-0.01*early-0.047*central+0.071*deep
+}else{
+const p=crcPattern(x,y,o),glands=sstep(0.37,0.11,p),solid=sstep(0.62,0.88,p),
+fused=sstep(0.38,0.66,p)-solid;
+H=H-0.053*glands+0.154*fused+0.088*solid;
+E=E-0.026*(glands+fused)+0.021*solid
+}
 $N[3]=mix(H,$N[3],detail)-0.05*detail*(1-detail);
 $N[4]=mix(E,$N[4],detail);
 $N[6]=mix(0.022,$N[6],detail)
@@ -14227,6 +14249,9 @@ function crcCentral(x,y){
 return sstep(-59700,-57000,x)*sstep(-52500,-55000,x)*
 (1-sstep(750,2800,abs(y-675500)))}
 function crcDeep(x){return sstep(-55200,-51600,x)}
+function crcPattern(x,y,o){
+return o.pattern+0.94*(vnoise(x/880,y/880,2117)-0.5)+0.38*(vnoise(x/375,y/375,2118)-0.5)
+}
 function crcStroma(x,y,px,crowd,label){
 const z=1-det(px,0.7,3.8);
 fibro(x,y,px,(0.41+0.17*(1-crowd))*(1-0.038*z),2021);
@@ -14235,10 +14260,10 @@ $N[3]*=1-0.23*z;$N[6]+=0.008*z;
 gLab=label+' · desmoplasia'
 }
 function crcGland(x,y,px,o,depth,label,crowd){
-const basal=crcField(x,y,crowd);
+const basal=crcField(x,y,crowd),k=(2019&15)*80;
 let early=false;
-if(o.primary||basal>0&&depth<410){
-const k=(2019&15)*80,a=sides[k+78],b=sides[k+79]-crcShear(a,2018),c=a-crcShear(b,2017);
+if(o.primary||depth<410){
+const a=sides[k+78],b=sides[k+79]-crcShear(a,2018),c=a-crcShear(b,2017);
 if(depth<410||o.primary&&c< -56800&&depth<740){
 const d=sdf(o.sh,c/1000,b/1000),t=crcArc(c,b,d,o),e=crcEdge(c,b,d,o,t);
 if(e<125||crcLip(t)&&e<535)
@@ -14251,6 +14276,16 @@ if(q<crcCentral(c,b))return crcCribriform(x,y,px,crowd,label);
 early=q<crcEarly(c)
 }
 }
+if(!o.primary){
+const p=crcPattern(sides[k+78],sides[k+79],o)+0.26*(h2(vI,vJ,2100)-0.5);
+if(p>0.75){
+if(crcNest(x,y,basal,true)<=0)return crcStroma(x,y,px,crowd,label);
+gLab=label+' · poorly differentiated nest';
+return crcAnaplasia(x,y,px,0,true)
+}
+if(p>0.53)return crcCribriform(x,y,px,crowd,label,true);
+early=p<0.24
+}
 if(basal<=0)return crcStroma(x,y,px,crowd,label);
 const thickness=crcLining(x,y,early);
 if(basal>thickness){
@@ -14259,7 +14294,7 @@ gLab=label+' · dirty necrosis';crcDebris(x,y,px)
 }else{
 gLab=label+' · gland lumen';$N[4]+=0.041;$N[3]+=0.025}
 return}
-gLab=early?'Adenocarcinoma · well-formed glands':label+' · malignant glands';
+gLab=early?(o.primary?'Adenocarcinoma':label)+' · well-formed glands':label+' · malignant glands';
 let H=0.596,E=0.288;
 if(px<4){
 const t=det(px,1.1,4),h=crcCells(x,y,px,early);
@@ -14299,27 +14334,27 @@ const h=crcNucleus(px,vI,vJ,$N[8],$N[9],early);
 return $N[16]<6.8+px?mx(h,crcNucleus(px,wI,wJ,$N[37],$N[38],early)):h
 }
 let crcSolidFits=null;
-function crcSolidNucleus(i,j,dx,dy,px,sieve){
-const F=crcSolidFits,k=((i+29*j)&255)*4;
-if(F[k]!==i||F[k+1]!==j||F[k+2]!==sieve){
+function crcSolidNucleus(i,j,dx,dy,px,sieve,met){
+const F=crcSolidFits,k=((i+29*j)&255)*4,form=sieve+2*met;
+if(F[k]!==i||F[k+1]!==j||F[k+2]!==form){
 const h=hi(i,j,2101),x=9.35*(i+0.5+0.84*((h&65535)/65536-0.5)),
 y=9.35*(j+0.5+0.84*((h>>>16)/65536-0.5)),b=crcField(x,y,crcCrowd(x,y));
-F[k]=i;F[k+1]=j;F[k+2]=sieve;
+F[k]=i;F[k+1]=j;F[k+2]=form;
 if(sieve){
-const e=crcBridge(x,y);
+const e=crcBridge(x,y,met);
 F[k+3]=e>5.2&&crcLumen(x,y,e)< -7.8
-}else F[k+3]=crcNest(x,y,b)>5.3
+}else F[k+3]=crcNest(x,y,b,met)>5.3
 }
 return F[k+3]?crcAtypia(i,j,dx,dy,px):0
 }
-function crcAnaplasia(x,y,px,sieve){
-let H=0.565,E=0.304;
+function crcAnaplasia(x,y,px,sieve,met=false){
+let H=met&&!sieve?0.601:0.565,E=0.304;
 const w=det(px,1.1,4);
 if(w){
 if(!crcSolidFits)crcSolidFits=new Float64Array(256*4).fill(NaN);
 voro2(x,y,9.35,0.84,2101);
-const second=$N[16]<6+px,n=crcSolidNucleus(vI,vJ,$N[8],$N[9],px,sieve),
-h=second?mx(n,crcSolidNucleus(wI,wJ,$N[37],$N[38],px,sieve)):n;
+const second=$N[16]<6+px,n=crcSolidNucleus(vI,vJ,$N[8],$N[9],px,sieve,met),
+h=second?mx(n,crcSolidNucleus(wI,wJ,$N[37],$N[38],px,sieve,met)):n;
 H=mix(H,0.102+h*(1-0.11*sstep(0.5,1.5,px)),w)-0.15*w*(1-w);
 E=mix(E,0.377+0.18*(vnoise(x/5,y/5,2102)-0.5)-0.082*mn(1,h),w)
 }
@@ -14329,8 +14364,8 @@ function crcAtypia(i,j,dx,dy,px){
 const a=h2(i,j,2103)*PI,z=h2(i,j,2104);
 return nucl(dx,dy,4.5+1.52*z,3.25+0.98*z,cos(a),sin(a),px,1.9+0.68*h2(i,j,2105),0.32+0.62*z)
 }
-function crcBridge(x,y){
-return $N[15]-6+24*sstep(0.54,0.95,crcCentral(x,y))*sstep(0.3,0.75,vnoise(x/160,y/160,2106))
+function crcBridge(x,y,met){
+return $N[15]-6+(met?20:24*sstep(0.54,0.95,crcCentral(x,y)))*sstep(0.3,0.75,vnoise(x/160,y/160,2106))
 }
 function crcLumen(x,y,edge){
 voro(x+11*sin(y/21)+19*sin(x/58),y+11*sin(x/27)+20*sin(y/77),61,0.92,2107);
@@ -14338,8 +14373,8 @@ const r=mn(cellInr(vI,vJ,61,0.92,2107)-3,
 6+17*h2(vI,vJ,2108)+10*(vnoise(x/16,y/16,2115)-0.5));
 return sMin(r-$N[7],edge-18,10)
 }
-function crcCribriform(x,y,px,crowd,label){
-const edge=crcBridge(x,y);
+function crcCribriform(x,y,px,crowd,label,met=false){
+const edge=crcBridge(x,y,met);
 if(edge<=0)return crcStroma(x,y,px,crowd,label);
 const lumen=crcLumen(x,y,edge);
 if(lumen>0){
@@ -14353,7 +14388,7 @@ gLab=label+' · cribriform lumen'
 return
 }
 gLab=label+' · cribriform growth';
-crcAnaplasia(x,y,px,1)
+crcAnaplasia(x,y,px,1,met)
 }
 function crcBud(x,y,px,cx,cy,id){
 const count=1+floor(4*h2(id,0,2110)),angle=TAU*h2(id,0,2111),
@@ -14371,7 +14406,12 @@ $N[3]+=mix(0.442,w?0.084+crcAtypia(id,idx,dx,dy,px):0,w);
 $N[4]+=0.34;
 return true
 }
-function crcNest(x,y,basal){return mn($N[15]-8,basal-10+37*(vnoise(x/40,y/40,2114)-0.5))}
+function crcNest(x,y,basal,met=false){
+const z=vnoise(x/40,y/40,2114)-0.5;
+if(!met)return mn($N[15]-8,basal-10+37*z);
+const growth=vnoise(x/210,y/210,2119)-0.5;
+return mn($N[15]-5+9*z+12*growth,basal+2+46*z+17*growth+19*(h2(vI,vJ,2120)-0.5))
+}
 function crcFront(x,y,px,crowd,label,basal,cx,cy){
 if(h2(vI,vJ,2112)<0.42){
 if(crcBud(x,y,px,cx,cy,hi(vI,vJ,2113)))return
@@ -14395,7 +14435,7 @@ H=mix(H,0.081+n*(1-0.11*sstep(0.33,1.2,px))-0.048*muc,fine)-0.105*fine*(1-fine)
 }
 $N[4]+=E;$N[3]+=H;$N[6]+=0.038*(1-fine)
 }
-function adenomaLamina(x,y,px,q,d,tm){
+function adenomaLamina(x,y,px,q,d,tm,edge){
 gLab='Tubular adenoma · lamina propria';
 const w=det(px,1,5);
 let h=0;
@@ -14404,7 +14444,10 @@ voro(q,d,9.3,0.74,2066);
 if($N[7]<3+px&&h2(vI,vJ,2077)<0.67){
 const dx=$N[8],dy=$N[9],a=q-dx,b=d-dy;
 let space;
-if(tm)space=adenomaTube(a,b,tm)-26;
+if(tm){
+space=adenomaTube(a,b,tm)-26;
+if(edge)space=mn(space,abs(edge)-abs(a))
+}
 else{
 unitBorder(a,b,116,0.56,2075,38,1);
 space=mx(5.6-$N[15],$N[7]-62)
@@ -14426,21 +14469,23 @@ r=9.4+6.7*z+1.99*sin(depth/63+4*z),crypt=hyp(dx,mx(0,depth-end))-r;
 $N[387]=dx;$N[388]=end;$N[389]=k;
 return crypt
 }
-function adenomaGlands(x,y,px,depth,t,thickness=550){
+function adenomaGlands(x,y,px,depth,t,thickness=550,warp=1,edge=0){
 const detail=detL(px,8,58);
 gLab='Tubular adenoma · low-grade dysplasia';
 if(detail){
-const q=t+23*sin(depth/96+t/246)+11*sin(depth/65-t/184)+
-18*(vnoise(t/186,depth/91,2067)-0.5)+1.52*secDetail*speck(t/34,depth/32),
-crypt=adenomaTube(q,depth,thickness),d=sMin(crypt,depth,11);
+let q=t+23*sin(depth/96+t/246)+11*sin(depth/65-t/184)+
+18*(vnoise(t/186,depth/91,2067)-0.5)+1.52*secDetail*speck(t/34,depth/32);
+if(warp<1)q=mix(t,q,warp);
+const crypt=adenomaTube(q,depth,thickness),d=sMin(crypt,depth,11);
 if(d<0){
 gLab='Tubular adenoma · gland lumen';$N[3]+=0.026;$N[4]+=0.029
 }else if(d<26){
 const surface=depth<crypt;
 gLab=surface?'Tubular adenoma · dysplastic surface':'Tubular adenoma · dysplastic gland';
-const arc=surface?q:cryptQ(depth,$N[387],$N[389],$N[388],-6);
+let arc=surface?q:cryptQ(depth,$N[387],$N[389],$N[388],-6);
+if(surface&&edge)arc+=(4.93*Math.round(edge/4.93)-edge)*sstep(35,0,abs(q-edge));
 adenomaCells(arc,d,px,surface?509:$N[389])
-}else adenomaLamina(x,y,px,q,depth,thickness)
+}else adenomaLamina(x,y,px,q,depth,thickness,edge)
 }
 if(detail<1){
 $N[3]=mix(0.224,$N[3],detail);$N[4]=mix(0.218,$N[4],detail);$N[6]=mix(0.031,$N[6],detail)
@@ -14476,19 +14521,28 @@ const union=sMax(h,stalk,370);
 if(union< -fillet)return false;
 const wall=g> -fillet?hyp(g+fillet,union+fillet)-fillet:union;
 if(wall<0)return false;
-const theta=atan2(u+410,b),tm=adenomaTaper(theta);
+const theta=atan2(u+410,b),tm=adenomaTaper(theta),turn=h-stalk,side=s<0?-1:1;
 if(h>=stalk&&wall<tm){
-const tHead=2220*theta+0.206*wall*sin(3*theta+0.22);
-adenomaGlands(x,y,px,wall,tHead,tm);
+let tHead=2220*theta+0.206*wall*sin(3*theta+0.22),length=tm,warp=1,edge=0;
+if(v<3700){
+warp=sstep(0,1060,turn);
+edge=side*(s<0?37:33)*178;
+tHead=mix(tHead,edge-side*0.97*turn,1-warp);
+length=sMin(tm,410+0.30*turn,114)
+}
+adenomaGlands(x,y,px,wall,tHead,length,warp,edge);
 return true
 }
 if(h<stalk&&wall<478){
 const arc=g> -fillet?(fillet+104)*atan2(union+fillet,g+fillet):
 (fillet+104)*PI/2-g-fillet,
-q=55146+(s<0?-1:1)*(780+fillet-arc),mt=mix(520,346,sstep(0,490,arc));
+length=mix(arc-780-fillet,v-660,sstep(420,1160,v)),
+end=55146-side*(s<0?20:23)*78,edge=6.6*Math.round(end/6.6),
+q=mix(55146-side*length,end-side*0.89*turn,sstep(-1100,0,turn)),
+mt=mix(520,346,sstep(0,490,arc));
 if(wall<mt-42){
 if(px>=32){$N[4]+=0.335;$N[3]+=0.16}
-else mucColon(q,wall,px,x,y,mt);
+else mucColon(q+(edge-end)*sstep(35,0,abs(q-end)),wall,px,x,y,mt,edge);
 gLab='Tubular adenoma · stalk mucosa';
 return true
 }

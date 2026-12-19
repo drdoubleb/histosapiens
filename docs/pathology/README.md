@@ -34,7 +34,15 @@ Near the center of the mass, bridges of malignant epithelium separate punched-ou
 
 ![Earlier primary above and revised primary below at the same five sites, from residual adenoma through a four-cell tumor bud](colon-progression.webp)
 
-Compare these fields with the gland-forming rim of the larger liver deposit. Tissue at a metastatic margin can end abruptly. The model preserves neighboring organ positions and omits cerebral edema.
+### Compare the five metastases
+
+The larger middle colic nodal deposit contains separate glands and cribriform groups. In **Second middle colic node**, many glands have a single, well-defined lumen. Compare the dark lymphocytes at the edge of each deposit with the elongated nuclei lining the malignant glands.
+
+The two liver close-ups are consecutive findings at the same magnification. In **Liver · gland-forming rim**, look for open lumina and intraluminal debris around the larger deposit’s necrotic center. Advance once to **Liver · poorly differentiated nests**. The smaller deposit contains many solid nests with rounded, disordered nuclei. Look near the edges of this field for small punched-out spaces. Other parts of the same nodule still form glands.
+
+![Earlier uniform gland pattern above and revised deposits below. Both nodes, both liver lesions and the brain lesion are shown at the same scale.](colon-deposits.webp)
+
+In the brain, groups of fused glands lie beside irregular glands with dirty necrosis. Compare the epithelial bridges with those in the center of the primary. This case illustrates variation between deposits. Lesion size alone does not indicate differentiation. The model preserves neighboring organ positions and omits cerebral edema.
 
 ## Tubular adenoma
 
@@ -42,7 +50,13 @@ Choose **Tubular adenoma** under **Digestive** to compare two conventional adeno
 
 ![Stalked adenoma, oblique profiles of crowded tubules, low-grade dysplasia and a sessile adenoma](adenoma.webp)
 
-[Compare the stalk insertion and sessile margin with the normal bowel wall.](adenoma-before.webp) Both polyps show low-grade dysplasia confined to the mucosa. The carcinoma case uses the same dysplastic epithelium at the shoulders of its ulcer. The cases are independent examples. Most adenomas never progress to carcinoma.
+[Compare the stalk insertion and sessile margin with the normal bowel wall.](adenoma-before.webp)
+
+At **Stalk to head**, follow each surface of the stalk as it curves into the head. The regularly spaced crypts with pale goblet cells give way to longer dysplastic tubules. The lower row shows the corrected junction on both sides. The streaks in the upper row came from measuring crypt positions against a distant fold in the bowel wall.
+
+![Stalk and head with close-ups of the upper and lower junctions before and after the correction](adenoma-stalk.webp)
+
+Both polyps show low-grade dysplasia confined to the mucosa. The carcinoma case uses the same dysplastic epithelium at the shoulders of its ulcer. The cases are independent examples. Most adenomas never progress to carcinoma.
 
 ## Acute myeloid leukemia with RUNX1::RUNX1T1
 

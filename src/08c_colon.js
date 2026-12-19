@@ -12,19 +12,19 @@ function colicTumour(){
   NEW(add('Transverse colon',mkShape(crSpline(margin,true,0.25),1.1,0.06,true),0.65,crcMass,
     {path:'colon',primary:true,rough:430}));
   // Hilum towards the mesenteric root, afferent lymphatics from the bowel.
-  function node(x,y,a,b,ang,tx,ty,u,v){
+  function node(x,y,a,b,ang,tx,ty,u,v,pattern){
     const name='Middle colic lymph node',s=sin(ang),c=cos(ang);
-    NEW(add(name,EL(tx,ty,u,v,ang,0.65),0.31,crcMass,{path:'colon',rough:90}));
+    NEW(add(name,EL(tx,ty,u,v,ang,0.65),0.31,crcMass,{path:'colon',rough:90,pattern}));
     NEW(add(name,EL(x,y,a,b,ang,1.7),0,lymphNode,{hil:[x+b*s,y-b*c,-s,c]}))}
-  node(-52,664.2,3.12,2.42,0.67,-52.47,664.87,2.28,1.30);
-  node(-43.8,655.9,2.48,1.91,0.85,-44.5,656.47,1.32,0.73)
+  node(-52,664.2,3.12,2.42,0.67,-52.47,664.87,2.28,1.30,0.51);
+  node(-43.8,655.9,2.48,1.91,0.85,-44.5,656.47,1.32,0.73,0.37)
 }
 // Two rounded deposits in the right hepatic lobe and a less common one
 // straddling the grey–white junction in a cerebral gyrus.
 function colicSpread(){
-  NEW(add('Liver',EL(-93,578,7,6.2,-0.39,1.2),0.66,crcMass,{path:'colon',rough:490,centre:true}));
-  NEW(add('Liver',EL(-118,637,5.63,4.85,0.34,1),0.52,crcMass,{path:'colon',rough:320}));
-  NEW(add('Cerebrum',EL(40.2,43.6,2.85,2.55,0.4,0.8),0.38,crcMass,{path:'colon',rough:140}))
+  NEW(add('Liver',EL(-93,578,7,6.2,-0.39,1.2),0.66,crcMass,{path:'colon',rough:490,centre:true,pattern:0.33}));
+  NEW(add('Liver',EL(-118,637,5.63,4.85,0.34,1),0.52,crcMass,{path:'colon',rough:320,pattern:0.77}));
+  NEW(add('Cerebrum',EL(40.2,43.6,2.85,2.55,0.4,0.8),0.38,crcMass,{path:'colon',rough:140,pattern:0.44}))
 }
 // Lengths along the mass, in mm from the first vertex above. The two
 // raised lips face the lumen on either side of the ulcer. The surviving
@@ -61,9 +61,17 @@ function crcMass(x,y,px,d,o){
   }
   if(!detail)gLab=label;
   // Far stain fitted to the mean transmitted light of the glands and stroma.
-  const early=o.primary?crcEarly(x):0,central=o.primary?crcCentral(x,y):0,deep=o.primary?crcDeep(x):0;
-  const H=0.259+0.13*(crowd-0.5)-0.062*early+0.185*central-0.088*deep,
-    E=0.349-0.11*(crowd-0.5)-0.01*early-0.047*central+0.071*deep;
+  let H=0.259+0.13*(crowd-0.5),E=0.349-0.11*(crowd-0.5);
+  if(o.primary){
+    const early=crcEarly(x),central=crcCentral(x,y),deep=crcDeep(x);
+    H=H-0.062*early+0.185*central-0.088*deep;
+    E=E-0.01*early-0.047*central+0.071*deep
+  }else{
+    const p=crcPattern(x,y,o),glands=sstep(0.37,0.11,p),solid=sstep(0.62,0.88,p),
+      fused=sstep(0.38,0.66,p)-solid;
+    H=H-0.053*glands+0.154*fused+0.088*solid;
+    E=E-0.026*(glands+fused)+0.021*solid
+  }
   oH=mix(H,oH,detail)-0.05*detail*(1-detail);
   oE=mix(E,oE,detail);
   oY=mix(0.022,oY,detail)
@@ -106,6 +114,12 @@ function crcCentral(x,y){
   return sstep(-59700,-57000,x)*sstep(-52500,-55000,x)*
     (1-sstep(750,2800,abs(y-675500)))}
 function crcDeep(x){return sstep(-55200,-51600,x)}
+// Each deposit has its own balance of gland formation and solid growth.
+// Vary it over patches several glands across, with the same field at
+// low power. A higher value favors less differentiated areas.
+function crcPattern(x,y,o){
+  return o.pattern+0.94*(vnoise(x/880,y/880,2117)-0.5)+0.38*(vnoise(x/375,y/375,2118)-0.5)
+}
 function crcStroma(x,y,px,crowd,label){
   const z=1-det(px,0.7,3.8);
   fibro(x,y,px,(0.41+0.17*(1-crowd))*(1-0.038*z),2021);
@@ -114,10 +128,10 @@ function crcStroma(x,y,px,crowd,label){
   gLab=label+' · desmoplasia'
 }
 function crcGland(x,y,px,o,depth,label,crowd){
-  const basal=crcField(x,y,crowd);
+  const basal=crcField(x,y,crowd),k=(2019&15)*80;
   let early=false;
-  if(o.primary||basal>0&&depth<410){
-    const k=(2019&15)*80,a=sides[k+78],b=sides[k+79]-crcShear(a,2018),c=a-crcShear(b,2017);
+  if(o.primary||depth<410){
+    const a=sides[k+78],b=sides[k+79]-crcShear(a,2018),c=a-crcShear(b,2017);
     if(depth<410||o.primary&&c< -56800&&depth<740){
       const d=sdf(o.sh,c/1000,b/1000),t=crcArc(c,b,d,o),e=crcEdge(c,b,d,o,t);
       if(e<125||crcLip(t)&&e<535)
@@ -130,6 +144,18 @@ function crcGland(x,y,px,o,depth,label,crowd){
       early=q<crcEarly(c)
     }
   }
+  if(!o.primary){
+    // Choose once per whole profile in the sheared gland field. A
+    // solid area still forms cohesive nests, without the primary's buds.
+    const p=crcPattern(sides[k+78],sides[k+79],o)+0.26*(h2(vI,vJ,2100)-0.5);
+    if(p>0.75){
+      if(crcNest(x,y,basal,true)<=0)return crcStroma(x,y,px,crowd,label);
+      gLab=label+' · poorly differentiated nest';
+      return crcAnaplasia(x,y,px,0,true)
+    }
+    if(p>0.53)return crcCribriform(x,y,px,crowd,label,true);
+    early=p<0.24
+  }
   if(basal<=0)return crcStroma(x,y,px,crowd,label);
   const thickness=crcLining(x,y,early);
   if(basal>thickness){
@@ -138,7 +164,7 @@ function crcGland(x,y,px,o,depth,label,crowd){
     }else{
       gLab=label+' · gland lumen';oE+=0.041;oH+=0.025}
     return}
-  gLab=early?'Adenocarcinoma · well-formed glands':label+' · malignant glands';
+  gLab=early?(o.primary?'Adenocarcinoma':label)+' · well-formed glands':label+' · malignant glands';
   let H=0.596,E=0.288;
   if(px<4){
     const t=det(px,1.1,4),h=crcCells(x,y,px,early);
@@ -187,27 +213,28 @@ function crcCells(x,y,px,early){
 // Fit at the centre of each candidate cell. Leave a rim of cytoplasm
 // against the stroma and especially around punched-out gland lumina.
 let crcSolidFits=null;
-function crcSolidNucleus(i,j,dx,dy,px,sieve){
-  const F=crcSolidFits,k=((i+29*j)&255)*4;
-  if(F[k]!==i||F[k+1]!==j||F[k+2]!==sieve){
+function crcSolidNucleus(i,j,dx,dy,px,sieve,met){
+  // Cache separately for solid and cribriform profiles at each site.
+  const F=crcSolidFits,k=((i+29*j)&255)*4,form=sieve+2*met;
+  if(F[k]!==i||F[k+1]!==j||F[k+2]!==form){
     const h=hi(i,j,2101),x=9.35*(i+0.5+0.84*((h&65535)/65536-0.5)),
       y=9.35*(j+0.5+0.84*((h>>>16)/65536-0.5)),b=crcField(x,y,crcCrowd(x,y));
-    F[k]=i;F[k+1]=j;F[k+2]=sieve;
+    F[k]=i;F[k+1]=j;F[k+2]=form;
     if(sieve){
-      const e=crcBridge(x,y);
+      const e=crcBridge(x,y,met);
       F[k+3]=e>5.2&&crcLumen(x,y,e)< -7.8
-    }else F[k+3]=crcNest(x,y,b)>5.3
+    }else F[k+3]=crcNest(x,y,b,met)>5.3
   }
   return F[k+3]?crcAtypia(i,j,dx,dy,px):0
 }
-function crcAnaplasia(x,y,px,sieve){
-  let H=0.565,E=0.304;
+function crcAnaplasia(x,y,px,sieve,met=false){
+  let H=met&&!sieve?0.601:0.565,E=0.304;
   const w=det(px,1.1,4);
   if(w){
     if(!crcSolidFits)crcSolidFits=new Float64Array(256*4).fill(NaN);
     voro2(x,y,9.35,0.84,2101);
-    const second=vF2<6+px,n=crcSolidNucleus(vI,vJ,vDx,vDy,px,sieve),
-      h=second?mx(n,crcSolidNucleus(wI,wJ,wDx,wDy,px,sieve)):n;
+    const second=vF2<6+px,n=crcSolidNucleus(vI,vJ,vDx,vDy,px,sieve,met),
+      h=second?mx(n,crcSolidNucleus(wI,wJ,wDx,wDy,px,sieve,met)):n;
     H=mix(H,0.102+h*(1-0.11*sstep(0.5,1.5,px)),w)-0.15*w*(1-w);
     E=mix(E,0.377+0.18*(vnoise(x/5,y/5,2102)-0.5)-0.082*mn(1,h),w)
   }
@@ -219,8 +246,8 @@ function crcAtypia(i,j,dx,dy,px){
 }
 // Confluent glands. Where the intervening stroma disappears, epithelial
 // bridges separate several punched-out lumina within a single contour.
-function crcBridge(x,y){
-  return vBS-6+24*sstep(0.54,0.95,crcCentral(x,y))*sstep(0.3,0.75,vnoise(x/160,y/160,2106))
+function crcBridge(x,y,met){
+  return vBS-6+(met?20:24*sstep(0.54,0.95,crcCentral(x,y)))*sstep(0.3,0.75,vnoise(x/160,y/160,2106))
 }
 function crcLumen(x,y,edge){
   voro(x+11*sin(y/21)+19*sin(x/58),y+11*sin(x/27)+20*sin(y/77),61,0.92,2107);
@@ -228,8 +255,8 @@ function crcLumen(x,y,edge){
     6+17*h2(vI,vJ,2108)+10*(vnoise(x/16,y/16,2115)-0.5));
   return sMin(r-vF,edge-18,10)
 }
-function crcCribriform(x,y,px,crowd,label){
-  const edge=crcBridge(x,y);
+function crcCribriform(x,y,px,crowd,label,met=false){
+  const edge=crcBridge(x,y,met);
   if(edge<=0)return crcStroma(x,y,px,crowd,label);
   const lumen=crcLumen(x,y,edge);
   if(lumen>0){
@@ -243,7 +270,7 @@ function crcCribriform(x,y,px,crowd,label){
     return
   }
   gLab=label+' · cribriform growth';
-  crcAnaplasia(x,y,px,1)
+  crcAnaplasia(x,y,px,1,met)
 }
 // A bud is one cell or a cluster of up to four, separate from formed
 // glands. Count individual cells, so even the smallest have cytoplasm.
@@ -263,7 +290,14 @@ function crcBud(x,y,px,cx,cy,id){
   oE+=0.34;
   return true
 }
-function crcNest(x,y,basal){return mn(vBS-8,basal-10+37*(vnoise(x/40,y/40,2114)-0.5))}
+function crcNest(x,y,basal,met=false){
+  const z=vnoise(x/40,y/40,2114)-0.5;
+  if(!met)return mn(vBS-8,basal-10+37*z);
+  // Broader, cohesive islands. Vary the width of the septa and leave
+  // narrow cords where stroma indents a cluster of solid nests.
+  const growth=vnoise(x/210,y/210,2119)-0.5;
+  return mn(vBS-5+9*z+12*growth,basal+2+46*z+17*growth+19*(h2(vI,vJ,2120)-0.5))
+}
 function crcFront(x,y,px,crowd,label,basal,cx,cy){
   if(h2(vI,vJ,2112)<0.42){
     if(crcBud(x,y,px,cx,cy,hi(vI,vJ,2113)))return
