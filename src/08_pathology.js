@@ -328,7 +328,7 @@ const pathologies=[
       {id:'epithelial-bridges',t:"Epithelial bridges",x:10.34,y:909.34,w:216,pl:0,
         s:"Follow the bridges of tumor cells between the round spaces. There is no intervening pink stroma within this cribriform gland."},
       {id:'perineural-invasion',t:"Perineural invasion",x:12.98,y:908.722,w:500,pl:0,
-        s:"Small malignant acini curve around the right side of a nerve fascicle. Follow the thin outer sheath as it wraps around both the nerve fibers and the invasive glands."},
+        s:"Compressed malignant glands hug the nerve fascicle beneath its thin outer sheath. Follow their narrow lumina around the right side of the nerve."},
       {id:'iliac-metastasis',t:"Left iliac wing metastasis",site:"Iliac metastasis",x:115.8,y:867.8,w:21700,pl:0,
         s:"A dense pink focus interrupts the fatty marrow. Switch to Normal to see how much new bone has formed around the original trabeculae."},
       {id:'woven-bone',t:"Reactive woven bone",x:116,y:867.53,w:1440,pl:0,
@@ -438,6 +438,95 @@ const pathologies=[
     aliases:'Cowden syndrome PHTS PTEN hamartoma cancer predisposition',
     summary:'This example of Cowden syndrome combines five lesions. Each can occur separately. The combination illustrates a variable inherited predisposition.',
     members:['trichilemmoma','papilloma','polyp','nodules','lhermitte']},
+  {id:'vhl',name:'Von Hippel–Lindau syndrome',short:'VHL',detail:'VHL',type:'Syndromes',system:'Multisystem',
+    aliases:'VHL von Hippel Lindau disease inherited clear cell RCC cysts hemangioblastoma pancreas kidney cerebellum',
+    summary:'This example of von Hippel–Lindau disease brings together bilateral clear cell renal tumors, kidney and pancreatic cysts, a serous cystadenoma and a cerebellar hemangioblastoma. The combination varies between patients.',
+    members:['renal-vhl','serous-cystadenoma','hemangioblastoma']},
+  {id:'fap',name:'Familial adenomatous polyposis',short:'FAP',detail:'FAP',type:'Syndromes',system:'Multisystem',
+    aliases:'FAP APC colorectal cancer colon polyps inherited duodenum retina pigmented ocular fundus lesions CHRPE',
+    summary:'Classic FAP is caused by a germline pathogenic variant in APC. This example shows more than a hundred colorectal adenomas, two duodenal adenomas, a colon cancer and several pigmented lesions of the retina.',
+    members:['adenoma','duodenal-adenoma'],
+    stops:[
+      {id:'ascending-polyposis',t:"Ascending colon · polyposis",site:"Ascending adenomas",x:-132.607,y:744.8485,w:52000,h:45500,pl:0,
+        s:"Follow both sides of the lumen. Small elevations alternate with larger polyps, separated by strips of normal mucosa. Classic FAP can produce hundreds to thousands of colorectal adenomas."},
+      {id:'minute-adenoma',t:"A minute adenoma",x:-132.95247,y:727.43565,w:2210,pl:0,
+        s:"This small mound spans only a few crypts. Even here the glands are darker and less regular than those on either side."},
+      {id:'dysplastic-transition',t:"Edge of the adenoma",x:-133.283,y:727.237,w:625,pl:0,
+        s:"Compare the pale goblet cells in the upper left with the darker, crowded epithelium toward the lower right. The change extends to the surface."},
+      {id:'pseudostratification',t:"Nuclear pseudostratification",x:-132.95247,y:727.43565,w:174,pl:0,
+        s:"The elongated nuclei sit at different heights, giving the impression of several layers. They still point toward the gland lumen, a feature of low-grade dysplasia."},
+      {id:'rounded-adenoma',t:"A larger adenoma",x:-133.75615,y:751.418,w:6750,pl:0,
+        s:"Glands fan out over the rounded surface. Deeper in the head, the section cuts across the tubules and they appear as crowded rings."},
+      {id:'adenoma-base',t:"Intact muscularis mucosae",x:-134.79,y:751.437,w:1650,pl:0,
+        s:"Trace the thin pink muscle band beneath the glands. The adenoma stays above this boundary, leaving the looser submucosa on the left free of dysplastic glands."},
+      'adenoma',
+      {id:'sigmoid-polyposis',t:"Sigmoid colon · polyposis",site:"Sigmoid adenomas",x:109.13486,y:838.162,w:24300,h:25400,pl:0,
+        s:"The polyps continue around the bend of the sigmoid colon. Compare their number and distribution with the two isolated lesions in the tubular adenoma case."},
+      'duodenal-adenoma',
+      {from:'colon',findings:['transverse-colon-primary','adenomatous-shoulder','invasive-glands','invasive-front']},
+      {id:'pigmented-fundus-lesions',t:"Pigmented fundus lesions",site:"Retinal lesions",x:-72.3,y:107.04,w:4680,pl:1,
+        s:"Look along the outer edge of the retina for separate patches of dark pigment. In FAP these lesions are often multiple and bilateral. This section shows one eye."},
+      {id:'retinal-pigment-epithelium',t:"Retinal pigment epithelium",x:-72.62,y:107.039,w:312,pl:1,
+        s:"The enlarged pigment epithelial cells contain coarse melanin granules. Some form a second layer. Compare the length of the adjacent photoreceptor segments with Normal."}
+    ]},
+  {id:'serous-cystadenoma',name:'Pancreatic serous cystadenoma',short:'Serous cystadenoma',type:'Individual lesions',system:'Digestive',
+    aliases:'serous cystic neoplasm microcystic adenoma honeycomb pancreatic cysts VHL von Hippel Lindau',
+    stops:[
+      {id:'pancreatic-honeycomb',t:"Pancreatic honeycomb",site:"Serous cystadenoma",x:17.03,y:694.28,w:19600,pl:0,
+        s:"Small cysts form a lobulated serous cystadenoma above the main pancreatic duct. Switch to Normal to see the acini and islets usually found here."},
+      {id:'stellate-scar',t:"Stellate scar",x:17.113,y:694.011,w:5450,pl:0,
+        s:"Follow the bands of pink collagen as they radiate from the center into the septa. Several small blood vessels run through this fibrous scar."},
+      {id:'pancreatic-microcysts',t:"Microcysts",x:21.276,y:694.989,w:1840,pl:0,
+        s:"Each space would contain clear, watery fluid. The delicate septum between adjacent cysts is just wide enough in places to carry a single capillary."},
+      {id:'clear-cuboidal-lining',t:"Clear cuboidal cells",x:21.276,y:695.009,w:216,pl:0,
+        s:"A single layer of bland cuboidal cells lines each cyst. Their glycogen-rich cytoplasm appears clear. Look for a row of red cells in the capillary between the two linings."},
+      {id:'simple-pancreatic-cysts',t:"Simple pancreatic cysts",site:"Pancreatic cysts",x:46.33,y:691.58,w:13800,pl:0,
+        s:"Two simple cysts toward the tail have a flattened lining and no internal septa. In von Hippel–Lindau disease, they can occur alongside a serous cystadenoma."}
+    ]},
+  {id:'hemangioblastoma',name:'Cerebellar hemangioblastoma',short:'Hemangioblastoma',type:'Individual lesions',system:'Nervous',
+    aliases:'haemangioblastoma CNS cerebellum posterior fossa VHL von Hippel-Lindau capillaries mural nodule',
+    summary:'A cyst with a vascular mural nodule is a classic presentation of cerebellar hemangioblastoma. It can occur sporadically or with von Hippel–Lindau disease.',
+    stops:[
+      {id:'cerebellar-cyst',t:"Cerebellar cyst",site:"Cerebellar cyst",x:-38,y:126,w:26100,pl:0,
+        s:"A pale cavity displaces the folds of the right cerebellar hemisphere. Switch to Normal to trace the course of the fissures through this region."},
+      {id:'gliotic-wall',t:"Gliotic cyst wall",x:-43.38,y:129,w:1190,pl:0,
+        s:"Away from the nodule, the wall consists of reactive brain tissue. Look for a band of crowded glial nuclei along the cavity, without an epithelial lining."},
+      {id:'mural-nodule',t:"Mural nodule",site:"Hemangioblastoma",x:-42,y:125,w:8400,pl:0,
+        s:"The solid tumor projects into the cyst from its lateral wall. The pinker areas contain particularly numerous blood vessels."},
+      {id:'capillary-network',t:"Capillary network",x:-42.008,y:124.995,w:940,pl:0,
+        s:"Trace the branching red channels around small groups of pale stromal cells. The vessels narrow to fine slits in places."},
+      {id:'capillary-endothelium',t:"Capillary endothelium",x:-42.003,y:124.997,w:183,pl:0,
+        s:"Look for the thin, flattened endothelial nuclei along the channels. Red cells pass in single file through some of the narrowest branches."},
+      {id:'vacuolated-stromal-cells',t:"Vacuolated stromal cells",x:-41.13,y:124.7,w:175,pl:0,
+        s:"The larger cells between the capillaries are the neoplastic cells. Lipid lost during processing leaves clear vacuoles that give their cytoplasm a foamy appearance."}
+    ]},
+  {id:'renal-vhl',name:'Multifocal clear cell renal cell carcinoma',short:'Multifocal renal tumors',type:'Individual lesions',system:'Urinary',
+    aliases:'VHL von Hippel Lindau kidney neoplasms cysts bilateral multifocal renal masses clear cell RCC ccRCC',
+    stops:[
+      {id:'right-renal-masses',t:"Right renal masses",site:"Right renal tumors",x:-77.5,y:710.5,w:54000,h:52000,pl:0,
+        s:"A pale lobulated tumor occupies the upper pole of the right kidney. Zoom out to find a smaller solid nodule near the lower pole."},
+      {id:'renal-tumor-margin',t:"Compressed renal cortex",x:-77.5,y:702.093,w:2360,pl:0,
+        s:"A band of fibrous tissue separates the nodule from the surrounding cortex. Compare the pale nests with the tightly packed pink tubules outside the tumor."},
+      {id:'renal-clear-cells',t:"Clear cells and capillaries",x:-77.5,y:710.5,w:306,pl:0,
+        s:"Thin branching capillaries containing red cells outline nests of tumor cells. Distinct cell membranes enclose abundant clear cytoplasm."},
+      {id:'renal-cysts',t:"Renal cysts",site:"Renal cysts",x:-100.6,y:747.1,w:80000,h:113000,pl:0,
+        s:"Follow the outer edge of the right kidney from one solid tumor to the other. Several thin-walled cysts lie between them."},
+      {id:'renal-cyst-lining',t:"Renal cyst lining",x:-100.6,y:742.1985,w:236,pl:0,
+        s:"A single row of bland, low cuboidal to flattened cells rests on a thin fibrous wall. The pale space below the lining is the cyst lumen."},
+      {id:'left-renal-masses',t:"Left renal masses",site:"Left renal tumors",x:99.2,y:764,w:97000,h:149000,pl:0,
+        s:"Two more solid tumors lie among cysts in the left kidney. Multiple clear cell renal cell carcinomas in both kidneys are characteristic of von Hippel–Lindau disease."}
+    ]},
+  {id:'duodenal-adenoma',name:'Duodenal adenomas',short:'Duodenal adenomas',type:'Individual lesions',system:'Digestive',
+    aliases:'FAP familial adenomatous polyposis intestinal tubular duodenum small bowel',
+    summary:'Two low-grade intestinal-type adenomas on the outer wall of the descending duodenum illustrate a common site of upper GI involvement in familial adenomatous polyposis.',
+    stops:[
+      {id:'duodenal-adenomas',t:"Duodenal adenomas",site:"Duodenal adenomas",x:-49.4,y:698.762,w:16000,h:18600,pl:0,
+        s:"Find the smaller adenoma at the center and the larger one farther down the same wall. Both lie away from the opening of the bile duct."},
+      {id:'duodenal-fronds',t:"Broadened fronds",x:-49.4,y:705.2,w:5460,h:5760,pl:0,
+        s:"Compare the broad, irregular tips of the larger adenoma with the slender villi on either side. Crowded tubular glands extend down to a thin pink band of muscularis mucosae."},
+      {id:'duodenal-dysplasia',t:"Duodenal dysplasia",x:-49.66,y:704.988,w:392,pl:0,
+        s:"Elongated dark nuclei occupy different heights in the lining of these tubules. Their basal orientation is largely preserved, as in a low-grade adenoma of the colon."}
+    ]},
   {id:'trichilemmoma',name:'Trichilemmoma',short:'Trichilemmoma',type:'Individual lesions',system:'Skin',
     aliases:'hair follicle outer root sheath facial skin papule Cowden PTEN',
     stops:[
@@ -493,6 +582,13 @@ const casesById=new Map(pathologies.map(c=>[c.id,c]));
 // Keep the anatomy requirement with the case, including when its
 // findings are reached through search or reused in a syndrome.
 for(const c of pathologies)if(c.sex!==undefined&&!c.members)for(const st of c.stops)st.sex=c.sex;
-for(const c of pathologies)if(c.members)c.stops=c.members.flatMap(id=>casesById.get(id).stops);
+// Members switch on the tissues. A syndrome can also interleave its own
+// findings with whole member tours or named stops from a shared lesion.
+for(const c of pathologies)if(c.members)c.stops=(c.stops||c.members).flatMap(st=>{
+  if(typeof st==='string')return casesById.get(st).stops;
+  if(!st.from)return st;
+  const src=casesById.get(st.from).stops;
+  return st.findings.map(id=>src.find(s=>s.id===id))
+});
 return casesById
 }

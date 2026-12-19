@@ -27,21 +27,25 @@ function rccPrepare(o){
 function rccRim(x,y,cover){
   return mix(166+109*vnoise(x/1620,y/1450,2631),12+36*vnoise(x/440,y/340,2632),cover)
 }
-function rccFits(sh,x,y,r){
-  return -1000*sdf(sh,x/1000,y/1000)>r+rccRim(x,y,sstep(723800,727400,y))
+function rccFits(o,x,y,r){
+  return -1000*sdf(o.tumour,x/1000,y/1000)>r+rccRim(x,y,o.vein?sstep(723800,727400,y):0)
+}
+// Carry a cortical margin around whole glomeruli in both the sporadic
+// and familial cases. The fibrous wall follows the displaced edge.
+function renalContour(x,y,D,o){
+  voro(x,y,650,0.85,80);
+  if(vF<156&&h2(vI,vJ,81)<0.72){
+    const r=mn(86+24*h2(vI,vJ,82),cellInr(vI,vJ,650,0.85,80)-14)+16,
+      outside=sdf(o.tumour,(x-vDx)/1000,(y-vDy)/1000)>0;
+    D=outside?sMin(D,vF-r,23):sMax(D,r-vF,23)
+  }
+  return D
 }
 function rccField(x,y,px,d,o){
   const X=x/1000,Y=y/1000,depth=-1000*sdf(o.tumour,X,Y);
-  // Carry the pseudocapsule around a whole cortical corpuscle. Tubule
-  // lumens close against it as they do at the native renal capsule.
   let D=depth;
   if(y<724000&&abs(D)<175&&sdf(o.kid.sin,X,Y)>1&&kjQ(o.kid,x,y)>180){
-    voro(x,y,650,0.85,80);
-    if(vF<156&&h2(vI,vJ,81)<0.72){
-      const r=mn(86+24*h2(vI,vJ,82),cellInr(vI,vJ,650,0.85,80)-14)+16,
-        outside=sdf(o.tumour,(x-vDx)/1000,(y-vDy)/1000)>0;
-      D=outside?sMin(D,vF-r,23):sMax(D,r-vF,23)
-    }
+    D=renalContour(x,y,D,o);
     if(D<=0)return renalCortex(x,y,px,o.kid,60-D,false)
   }
   if(D<=0){
@@ -50,10 +54,13 @@ function rccField(x,y,px,d,o){
     if(vessel(x,y,px,sdf(o.main.sh,X,Y),o.main)===false)return vessel(x,y,px,b,o.branch);
     return
   }
-  // One continuous plug of viable tumour, with the same capillary bed
-  // and nested architecture as the primary. Its surface narrows from a
-  // fibrous pseudocapsule in the kidney to a thin intravascular cuff.
-  const vein=y>726000,cover=sstep(723800,727400,y),
+  rccTumour(x,y,px,o,depth,D)
+}
+
+// Every renal nodule has the same nested architecture and capillary bed.
+// Only the mass entering the vein narrows to a thin intravascular cuff.
+function rccTumour(x,y,px,o,depth,D){
+  const vein=o.vein&&y>726000,cover=o.vein?sstep(723800,727400,y):0,
     rim=rccRim(x,y,cover);
   if(vein)gOrg='Renal vein';
   if(depth<rim){
@@ -76,7 +83,7 @@ function rccField(x,y,px,d,o){
     gLab=vein?'Clear cell RCC · tumor thrombus':'Clear cell RCC · fibrous septum';
     return
   }
-  rccNests(x,y,px,pink,band,label,depth-rim<24?o.tumour:null)
+  rccNests(x,y,px,pink,band,label,depth-rim<24?o:null)
 }
 
 function rccSeptum(x,y,lobule){

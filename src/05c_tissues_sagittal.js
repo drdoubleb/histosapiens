@@ -788,6 +788,7 @@ function eye(x,y,px,d,o){
   const rf=mx(0.14,sstep(1.14,1.27,at));   // (the retina begins thin at the ora serrata, where the flat part of the ciliary body ends)
   if(um<chT+250*rf){gOrg='Eye · retina';const v=(chT+250*rf-um)/rf; // um from the inner surface, as it would be in the full thickness
     const t=tha*(r*1000-v*rf); // distance along the retina, measured at its inner surface so the layers are not sheared
+    if(v>186&&pathOn('fap')&&fapFundus(t,v,px))return;
     if(v>235){gLab='Retinal pigment epithelium';
       // Nuclei basal, most of the melanin apical against the photoreceptors.
       const grain=px<4?(vnoise(t/2.5,v/2.5,576)-0.5)*det(px,0.5,4):0;

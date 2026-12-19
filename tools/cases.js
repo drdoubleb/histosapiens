@@ -49,7 +49,7 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     await pg.click('#showCase');await wait('ptc');assert.deepEqual(await field(),original);
     await allCases(32);
     await pg.selectOption('#systemChoice','Digestive');
-    assert.deepEqual(await pg.locator('[data-case]').evaluateAll(es=>es.map(e=>e.dataset.case).sort()),['adenoma','colon','pdac','polyp']);
+    assert.deepEqual(await pg.locator('[data-case]').evaluateAll(es=>es.map(e=>e.dataset.case).sort()),['adenoma','colon','duodenal-adenoma','pdac','polyp','serous-cystadenoma']);
     await pg.click('[data-case="adenoma"]');await wait('adenoma');
     assert.ok(await buttons.count()>=3);
     await pg.waitForFunction(()=>document.getElementById('crumb').textContent.includes('Tubular adenoma'));
@@ -113,6 +113,12 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
         assert.ok(Math.hypot(view[0]-blood[0],view[1]-blood[1])<0.001);
         assert.ok(view[2]<blood[2])
       }
+    }
+    for(const id of ['vhl','fap']){
+      await visit(id.toUpperCase());await wait(id);
+      const first=await field();
+      await pg.click('#showNormal');await wait('');assert.notDeepEqual(await field(),first);
+      await pg.click('#showCase');await wait(id);assert.deepEqual(await field(),first)
     }
     await visit('Cowden');await wait('cowden');
     assert.ok(await buttons.count()>=5);

@@ -150,29 +150,94 @@ function pcaSpace(x,y,grade,o){
   }
   return r
 }
-// A small nerve seen in cross-section. Glands track partway round
-// the fascicle inside an expanded sleeve of perineurium.
-function pcaNerve(x,y,px){
-  const a0=x-12900,b0=y-908700,u=a0*1.07+0.19*b0+3.4*sin(b0/24),
-    v=b0*0.92-0.11*a0+4.2*sin(a0/37),r=hyp(u,v),t=atan2(v,u),
-    outer=77+61*sstep(2.16,1.09,abs(t));
-  if(r>outer+11)return false;
-  if(r>outer)perineurium(px,r-outer,11,t,109,0);
-  else if(r<77){
+// A crescent of compressed malignant glands inside the sheath. The
+// intervening septa taper out where adjacent acini run into each other.
+// t is the angle about the fascicle and b the distance from its rim.
+function pcaSleeve(t){
+  return sstep(-2.45,-1.94,t)*sstep(1.91,1.5,t)*(42+6*sin(3*t+0.7)+5*sin(6*t-0.3)+3*sin(11*t))
+}
+function pcaAlong(t,y){
+  return 96*t+5*sin(3*t)-3*sin(6*t+0.7)+0.18*y
+}
+function pcaArc(t,b,h){
+  const y=b-0.5*h,u=pcaAlong(t,y),
+    i=floor(u/57),s=u-57*(i+0.5),j=s<0?i:i+1,
+    cleft=j%3?8*sstep(-4,4,j&1?y:-y):0;
+  const bound=sMin(b-1.5-sin(10*t),h-b-2.5+sin(14*t),10);
+  return sMin(bound,26.5-abs(s)+cleft,15)
+}
+function pcaLumen(t,b,h){
+  const y=b-0.5*h,u=pcaAlong(t,y),
+    i=floor(u/57),s=u-57*(i+0.5),r=3.4+3.6*h2(i,0,3540),a=9+10*h2(i,0,3541);
+  return hyp(s*r/a,y-1.7*sin(8*t)-1.2*cos(11*t))-mn(r,h*0.5-12)
+}
+// Distances in the section of the nerve, relative to the fascicle centre.
+function pcaU(x,y){return x*1.07+0.19*y+3.4*sin(y/24)}
+function pcaV(x,y){return y*0.92-0.11*x+4.2*sin(x/37)}
+function pcaBin(x,y){return floor(x/13)+32*floor(y/13)+528}
+function pcaInside(x,y,outer){
+  const u=pcaU(x,y),v=pcaV(x,y),
+    t=atan2(v,u),b=hyp(u,v)-77,h=pcaSleeve(t);
+  if(outer)return b-h-11;
+  if(b<1||b>h-1)return -1;
+  return mn(pcaArc(t,b,h),pcaLumen(t,b,h))
+}
+// Pack whole nuclei once in slide coordinates. Try the larger ones
+// first, then fit a few smaller ones into the narrowest stretches.
+// Check both the gland edge and the lumen around the entire nucleus.
+function pcaRows(){
+  const bins=[];
+  for(let i=0;i<4096;i++){
+    const a=4.2*h2(i,0,3542)-2.37,d=79+h2(i,1,3542)*pcaSleeve(a),
+      u=d*cos(a),v=d*sin(a),x=0.92*u-0.19*v,y=1.07*v+0.11*u,
+      r=i<1900?4.4:i<3000?3.9:3.35,k=pcaBin(x,y);
+    let ok=true;
+    for(let j=k-32;j<=k+32&&ok;j+=32)for(let l=j-1;l<=j+1;l++)for(let p=bins[l];p;p=p.next)
+      if(hyp(p.x-x,p.y-y)<p.r+r+0.47)ok=false;
+    if(!ok||pcaInside(x,y)<2.5)continue;
+    for(let j=0;j<16;j++){
+      const t=TAU*((j*5)&15)/16;
+      if(pcaInside(x+(r+0.42)*cos(t),y+(r+0.42)*sin(t))<=0){ok=false;break}
+    }
+    if(ok){
+      const t=PI*h2(i,1,3543);
+      bins[k]={i,x,y,r,c:cos(t),s:sin(t),next:bins[k]}
+    }
+  }
+  return bins
+}
+function pcaCrescent(x,y,px,t,b,h,o){
+  if(pcaArc(t,b,h)<0){
+    oE+=0.61+0.16*(vnoise(x/24,y/16,3534)-0.5);oH+=0.035;gLab='Perineural connective tissue';return
+  }
+  if(pcaLumen(t,b,h)<0){oE+=0.063;gLab=PCA+'acinar lumen';return}
+  const w=det(px,1.2,5);
+  let n=0,border=0;
+  if(w){
+    const bins=o.pcaRows||(o.pcaRows=pcaRows()),a=x-12900,d=y-908700,k=pcaBin(a,d);
+    let first=1e3,second=1e3;
+    for(let j=k-32;j<=k+32;j+=32)for(let l=j-1;l<=j+1;l++)for(let p=bins[l];p;p=p.next){
+      const u=a-p.x,v=d-p.y,q=hyp(u,v);
+      if(q<first){second=first;first=q}else if(q<second)second=q;
+      if(q<6.5)n=mx(n,pcaNucleus(u,v,p.i,0,p.r,p.c,p.s,px))
+    }
+    border=line((second-first)*0.5,0.23,px)
+  }
+  oH+=mix(0.515,0.207-0.058*border+n*(1-0.19*sstep(0.6,1.75,px)),w);
+  oE+=mix(0.161,0.245+0.09*(vnoise(x/6,y/6,3544)-0.5)-0.081*mn(n,1)-0.081*border,w);
+  oY+=0.024*(1-w);
+  gLab=PCA+'perineural invasion'
+}
+function pcaNerve(x,y,px,o){
+  const a0=x-12900,b0=y-908700,u=pcaU(a0,b0),v=pcaV(a0,b0),r=hyp(u,v),t=atan2(v,u),
+    h=pcaSleeve(t),b=r-77;
+  if(b>h+11)return false;
+  if(b>h)perineurium(px,b-h,11,t,109,0);
+  else if(b<0){
     peripheralSeed(u,v,px);
     peripheralX(px,px<7?77-hyp(u-vDx,v-vDy):0);
     gLab=PCA+'nerve fascicle'
-  }else{
-    for(let k=0;k<6;k++){
-      const a=(k-2.5)*0.455,R=105+6*sin(k*2.8),
-        dx=u-R*cos(a),dy=v-R*sin(a),q=atan2(dy,dx),
-        b=21.5+1.45*sin(k),d=pcaRadius(q,b,3535+k)-hyp(dx,dy);
-      if(d<=0)continue;
-      pcaAcinus(dx,dy,b,q,d,k+3535,px);
-      gLab=PCA+'perineural invasion';return true
-    }
-    oE+=0.39+0.19*(vnoise(x/24,y/16,3534)-0.5);oH+=0.033;gLab='Perineural connective tissue'
-  }
+  }else pcaCrescent(x,y,px,t,b,h,o);
   return true
 }
 // Do not leave parts of a spindle behind where an acinus replaces it.
@@ -181,7 +246,8 @@ function pcaSpindle(x,y,dx,dy,px,o,mus){
   const u=x-dx,v=y-dy;
   fibDir(u,v);
   const n=nucl(dx,dy,mus?7.5:6.5,mus?1.4:1.25,fbC,fbS,px,mus?1.75:1.9,mus?0.3:0.15);
-  return n&&pcaGland(u,v,-9,1,pcaPattern(u,v)>0?1:0,o)?0:n
+  if(!n||abs(u-12900)<172&&abs(v-908700)<172&&pcaInside(u-12900,v-908700,true)<10)return 0;
+  return pcaGland(u,v,-9,1,pcaPattern(u,v)>0?1:0,o)?0:n
 }
 function pcaStroma(x,y,px,o){
   const t=prostateStroma(x,y,px),z=sstep(0.44,0.56,t),w=det(px,2,5);
@@ -203,7 +269,7 @@ function pcaPrimary(x,y,px,d,o){
   const depth=d< -0.643&&px<=16?0:pcaEdge(x,y,o,d);
   if(depth< -150||sdf(o.pcaHost.sh,x/1000,y/1000)>-0.15)return false;
   const grade=pcaPattern(x,y)>0?1:0,w=detL(px,16,86);
-  if(!w||!(abs(x-12900)<172&&abs(y-908700)<172&&pcaNerve(x,y,px))&&!pcaGland(x,y,px,1000,grade,o)){
+  if(!w||!(abs(x-12900)<172&&abs(y-908700)<172&&pcaNerve(x,y,px,o))&&!pcaGland(x,y,px,1000,grade,o)){
     if(w&&depth>=0)voro(x,y,430,0.85,351);
     const keep=depth<0||w&&pcaKeep(x-vDx,y-vDy,vI,vJ,o);
     // An intact native gland will check the ducts in prostate().

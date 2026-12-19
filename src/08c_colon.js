@@ -9,8 +9,10 @@ function colicTumour(){
     [-57.7,679.7],[-59,680.5],[-61,679.5],[-61.6,677.5],[-60.9,676.3],
     [-59.6,676],[-58.3,675.2],[-58.2,674.1],[-59.1,673.6],[-61.5,673.9],
     [-63.2,673],[-63.7,671.7]];
-  NEW(add('Transverse colon',mkShape(crSpline(margin,true,0.25),1.1,0.06,true),0.65,crcMass,
-    {path:'colon',primary:true,rough:430}));
+  // FAP shares the primary, without the deposits of the metastatic case.
+  const mass=mkShape(crSpline(margin,true,0.25),1.1,0.06,true);
+  for(const path of ['colon','fap'])NEW(add('Transverse colon',mass,0.65,crcMass,
+    {path,primary:true,rough:430}));
   // Hilum towards the mesenteric root, afferent lymphatics from the bowel.
   function node(x,y,a,b,ang,tx,ty,u,v,pattern){
     const name='Middle colic lymph node',s=sin(ang),c=cos(ang);

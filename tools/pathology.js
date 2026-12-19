@@ -21,11 +21,26 @@ for(const c of cases){
   // in individual cases and in the composed syndrome itineraries.
   const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
-  if(['aml','mel','osteo','fl','pca','pdac','chl'].includes(c.id))assert.deepEqual(sections,[0],c.id)
+  if(['aml','mel','osteo','fl','pca','pdac','chl','vhl'].includes(c.id))assert.deepEqual(sections,[0],c.id);
+  if(c.id==='fap')assert.deepEqual(sections,[0,1],c.id)
 }
 // Previously shared links should still reach the same tissue, even if
 // a finding has a new caption, position or place in its itinerary.
 for(const [id,finding,part] of [
+  ['vhl','renal-cyst-lining','epithelial lining'],
+  ['vhl','renal-clear-cells','capillary'],
+  ['vhl','pancreatic-honeycomb','central scar'],
+  ['vhl','clear-cuboidal-lining','clear cuboidal lining'],
+  ['vhl','simple-pancreatic-cysts','lumen'],
+  ['vhl','cerebellar-cyst','cyst'],
+  ['vhl','capillary-endothelium','endothelium'],
+  ['vhl','vacuolated-stromal-cells','stromal cell'],
+  ['fap','ascending-polyposis','dysplastic gland'],
+  ['fap','rounded-adenoma','oblique gland'],
+  ['fap','sigmoid-polyposis','dysplastic gland'],
+  ['fap','duodenal-dysplasia','dysplastic tubule'],
+  ['fap','adenomatous-shoulder','residual adenoma'],
+  ['fap','retinal-pigment-epithelium','RPE hyperplasia'],
   ['pca','infiltrating-acini','small acinus'],
   ['pca','blue-mucin','blue mucin'],
   ['pca','nucleoli','prominent nucleolus'],
@@ -68,6 +83,11 @@ for(const s of tour){
 // A colour change by itself is not enough. At high power, each guided
 // field must land in the intended lesion, including sites in a syndrome.
 const markers={
+  'renal-vhl':/Clear cell (?:RCC|renal cell carcinoma)|Renal cyst/,
+  'serous-cystadenoma':/Serous cystadenoma|Simple pancreatic cyst/,
+  hemangioblastoma:/Hemangioblastoma/,
+  'duodenal-adenoma':/Duodenal adenoma/,
+  fap:/Tubular adenoma|Pigmented fundus lesion/,
   pca:/prostatic adenocarcinoma/i,pdac:/Pancreatic ductal adenocarcinoma/,chl:/Hodgkin lymphoma/,
   mel:/melanoma/i,osteo:/Osteosarcoma/,
   ptc:/papillary (?:thyroid carcinoma|microcarcinoma)/i,
@@ -149,8 +169,10 @@ for(const c of cases){
         E.setPathology(c.id);assert.deepEqual(E.identify(x,y,px),normal,st.t)
       }
     }
-    const member=c.members?.find(id=>cases.find(v=>v.id===id).stops.includes(st));
-    if(c.members)assert(member,st.t);
+    // Also compare a shared primary when the syndrome takes only
+    // selected fields from a case with distant metastases.
+    const member=c.members&&cases.find(v=>!v.members&&v.stops.includes(st))?.id;
+    if(c.members&&!member)assert(markers[c.id],st.t);
     for(const sex of st.sex===undefined?[0,1]:[st.sex]){
       E.setSex(sex);E.setPlane(st.pl);fields++;
       const x=st.x*1000,y=st.y*1000,tag=c.id+' / '+st.t+' / '+sex;
@@ -215,6 +237,24 @@ for(const id of independent)for(const st of cases.find(c=>c.id===id).stops){
     assert.deepEqual(E.identify(...point),normal,other+' leaked into '+st.t)
   }
   E.setPathology(id);assert.deepEqual(E.identify(...point),lesion,st.t+' on reactivation')
+}
+// The prostate glands abut the fascicle under a single sheath. A
+// transect through a compressed gland still crosses a narrow lumen.
+E.setPlane(0);E.setSex(1);E.setPathology('pca');
+for(const [x,suffix] of [[12970,'nerve fascicle'],[12979,'perineural invasion'],
+  [12988,'acinar lumen'],[12998,'perineural invasion'],[13012,'Perineurium']])
+  assert(E.identify(x,908689,0.25).part.endsWith(suffix),'perineural profile at '+x);
+// The left face of this pancreatic lumen angles sharply toward the right.
+for(const sex of [0,1]){
+  E.setSex(sex);E.setPlane(0);E.setPathology('pdac');
+  const span=y=>{
+    const lumen=[];
+    for(let x=-21645;x<=-21535;x+=2)
+      if(/luminal mucin|gland lumen/.test(E.identify(x,y,1).part))lumen.push(x);
+    return [lumen[0],lumen.at(-1)]
+  };
+  const [a,b]=span(696524),[c,d]=span(696562);
+  assert(c-a>20&&Math.abs(d-b)<9,'pancreatic gland taper')
 }
 // Metastases add bone around existing trabeculae. Both preserve the
 // host cores, but the rib shows more sclerosis and smaller glands.
@@ -649,9 +689,51 @@ for(const sex of [0,1])for(const px of [0.5,3.11]){
     assert(head&&widest>0&&widest<156,'crypt gap '+widest+' µm on stalk at offset '+offset)
   }
 }
-// A single PTEN component must leave all the other sites alone.
-const syndrome=cases.find(c=>c.id==='cowden');
-for(const id of syndrome.members){
+// Sample the field of polyps beyond the tour, on both walls in each
+// segment. The standalone pair must leave these sites unaffected.
+E.setPlane(0);
+for(const sx of [0,1])for(const [x,y] of [
+  [-130994,729716],[-134238,766703],[-114415,788224],[-115325,749837],
+  [117107,710420],[120618,772704],[132769,784630],[133812,720511],
+  [105803,844678],[107858,861812],[131692,825624]
+]){
+  E.setSex(sx);E.setPathology('fap');
+  assert.match(E.identify(x,y,1).part,/^Tubular adenoma/);
+  E.setPathology('');const normal=E.identify(x,y,1);
+  E.setPathology('adenoma');assert.deepEqual(E.identify(x,y,1),normal)
+}
+// The pigment should retain its mean stain as individual granules fade.
+// Sample just the altered epithelium, excluding the choroid and retina
+// on either side, whose cells resolve at different magnifications.
+E.setPlane(1);E.setPathology('fap');
+let stain;
+for(const px of [0.5,1,2,3,4,8]){
+  const sum=[0,0,0];let n=0;
+  for(let x=-72770;x<-72470;x+=2)for(let y=106995;y<107080;y+=2){
+    const q=E.identify(x,y,px);
+    if(!q.part.startsWith('Pigmented fundus lesion'))continue;
+    q.rgb.forEach((v,i)=>sum[i]+=v);n++
+  }
+  assert(n>2500);
+  const mean=sum.map(v=>v/n);
+  if(stain)mean.forEach((v,i)=>assert(Math.abs(v-stain[i])<4,'pigment at '+px));
+  stain=mean
+}
+// Syndromes share individual lesions, without inheriting unrelated
+// disease at other sites, including thrombus and distant deposits.
+for(const [id,other,excluded] of [
+  ['fap','colon',['middle-colic-nodes','second-middle-colic-node','liver-metastasis','second-liver-metastasis','brain-metastasis']],
+  ['vhl','rcc',['renal-vein-thrombus','viable-tumor-in-vein']],
+  ['vhl','pdac',['biliary-obstruction','angulated-glands']]
+])for(const sx of [0,1])for(const key of excluded){
+  const {x,y,pl}=cases.find(c=>c.id===other).stops.find(s=>s.id===key);
+  E.setSex(sx);E.setPlane(pl);
+  const at=c=>{E.setPathology(c);return E.identify(x*1000,y*1000,1)};
+  const normal=at('');
+  assert.notDeepEqual(at(other),normal,key);
+  assert.deepEqual(at(id),normal,key+' leaked into '+id)
+}
+for(const syndrome of cases.filter(c=>c.members))for(const id of syndrome.members){
   const {x,y,pl}=cases.find(c=>c.id===id).stops[0];E.setPlane(pl);
   E.setPathology('');const q=E.identify(x*1000,y*1000,1);
   for(const other of syndrome.members)if(other!==id){

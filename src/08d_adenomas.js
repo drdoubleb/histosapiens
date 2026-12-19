@@ -18,7 +18,7 @@ function adenomaCells(t,d,px,seed){
 
 // Position each stromal nucleus in the same coordinates as the glands.
 // A whole nucleus is admitted only if its own centre clears the lining.
-function adenomaLamina(x,y,px,q,d,tm,edge){
+function adenomaLamina(x,y,px,q,d,tm,edge,field){
   gLab='Tubular adenoma · lamina propria';
   const w=det(px,1,5);
   let h=0;
@@ -33,7 +33,7 @@ function adenomaLamina(x,y,px,q,d,tm,edge){
       }
       else{
         unitBorder(a,b,116,0.56,2075,38,1);
-        space=mx(5.6-vBS,vF-62)
+        space=field?fapLaminaSpace(a,b,field):mx(5.6-vBS,vF-62)
       }
       if(space>2.66)h=nucl(dx,dy,2.51,2.24,1,0,px,2.16,0.21)
     }
@@ -169,16 +169,18 @@ function colonicAdenomas(x,y,px,g,t){
 // Profiles deeper in the head are cut across and obliquely. Check
 // the centre before admitting a gland, leaving its entire rim inside.
 function adenomaProfiles(x,y,px){
-
   const v=y+54*sin(x/165),u=0.72*x+94*sin(v/197);
   unitBorder(u,v,116,0.56,2075,38,1);
   const cx=(u-vDx-94*sin((v-vDy)/197))/0.72,cy=v-vDy-54*sin(cx/165),
     margin=adenomaHead(cy-744840,cx-124280);
   if(margin<adenomaTaper(atan2(cy-744840,cx-124280))+74||
     (cx<124000&&hyp(mx(0,cx-122470)/1530,(cy-744920)/622)<1))return false;
+  return adenomaOblique(x,y,px,u,v)
+}
+function adenomaOblique(x,y,px,u,v,field){
   const i=vI,j=vJ,r=cellInr(i,j,116,0.56,2075),w=detL(px,7,86),
     basal=mn(vBS-5.6,62-vF),d=24+2.7*h2(i,j,2076)-basal;
-  if(basal<0)adenomaLamina(x,y,px,u,v,0);
+  if(basal<0)adenomaLamina(x,y,px,u,v,0,0,field);
   else if(d<0){gLab='Tubular adenoma · gland lumen';oE+=0.04;oH+=0.03}
   else{
     const arc=4.93*Math.round(TAU*(r-13)/4.93)*(0.5+atan2(vDy,vDx)/TAU);

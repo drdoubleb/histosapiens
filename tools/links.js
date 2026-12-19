@@ -66,6 +66,13 @@ const {browser,ROOT}=require('./lib.js'),assert=require('node:assert/strict');
     await hash('case=pca&normal=1&plane=coronal&x=7&y=900&zoom=2');
     await at(desktop,'',[7000,900000,5]);
     assert.deepEqual(await desktop.evaluate(()=>histo.mode()),[0,0]);
+    // Shared stops keep the syndrome and the intended anatomy active.
+    await hash('case=vhl&finding=capillary-endothelium');
+    await at(desktop,'vhl',[-42003,124997]);
+    await hash('case=fap&finding=transverse-colon-primary');
+    await at(desktop,'fap',[-57000,673000]);
+    await hash('case=colon&finding=transverse-colon-primary');
+    await at(desktop,'colon',[-57000,673000]);
     await hash('case=cowden&finding=tongue-papules');
     await at(desktop,'cowden',[-60000,160000]);
     await hash('tour=extended&stop=one-more-thing');

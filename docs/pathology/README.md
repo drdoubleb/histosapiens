@@ -66,7 +66,7 @@ Trace the [narrower pancreatic duct](https://www.drdoubleb.com/histosapiens/#cas
 
 ![Invasive margin, malignant glands, nuclear atypia and tumor around a pancreatic nerve](pdac-detail.webp)
 
-At the [infiltrating margin](https://www.drdoubleb.com/histosapiens/#case=pdac&finding=infiltrating-margin), islands of normal acini remain between tongues of dense collagen. Compare the size, angles and spacing of the malignant glands. In the [nerve](https://www.drdoubleb.com/histosapiens/#case=pdac&finding=inside-perineurium), follow the thin perineurium around both the myelinated axons and the invasive epithelium.
+At the [infiltrating margin](https://www.drdoubleb.com/histosapiens/#case=pdac&finding=infiltrating-margin), islands of normal acini remain between tongues of dense collagen. In [Angulated glands](https://www.drdoubleb.com/histosapiens/#case=pdac&finding=angulated-glands), look for lumina that narrow to a point or fold inward along one side. Rounder profiles persist nearby. [Compare the same glands before and after the change.](pdac-glands.webp) In the [nerve](https://www.drdoubleb.com/histosapiens/#case=pdac&finding=inside-perineurium), follow the thin perineurium around both the myelinated axons and the invasive epithelium.
 
 ## Tubular adenoma
 
@@ -158,7 +158,7 @@ Pink fibromuscular stroma separates the individual well-formed glands of Gleason
 
 ![Luminal mucin, prominent nucleoli, epithelial bridges and malignant glands within a nerve sheath](prostate-detail.webp)
 
-Look for blue mucin in a gland lumen and a prominent nucleolus inside a pale nucleus. In [perineural invasion](https://www.drdoubleb.com/histosapiens/#case=pca&finding=perineural-invasion), several acini share the sheath of a nerve fascicle. The [before-and-after comparison of the normal prostate](prostate-ducts.webp) shows the correction of rectangular gaps that previously appeared beside some ducts in both sections.
+Look for blue mucin in a gland lumen and a prominent nucleolus inside a pale nucleus. In [perineural invasion](https://www.drdoubleb.com/histosapiens/#case=pca&finding=perineural-invasion), compressed malignant glands form a crescent against the right side of the fascicle. Follow the [narrow gland lumina](prostate-nerve.webp) between the pink nerve fibers and the thin outer sheath. The [before-and-after comparison of the normal prostate](prostate-ducts.webp) shows the correction of rectangular gaps that previously appeared beside some ducts in both sections.
 
 ### Osteoblastic metastases
 
@@ -253,6 +253,56 @@ On the anterior mitral leaflet, Libman–Sacks vegetations sit on both surfaces 
 In the lower row, compare the small, intensely pink keratinocytes and their dark, condensed nuclei with the pale, vacuolated cells beside them. The upper row shows an earlier rendering in which the pale rim extended into the space between cells.
 
 ![Earlier and corrected views of basal injury on the nose at two magnifications and on the forearm](lupus-basal.webp)
+
+## Von Hippel–Lindau syndrome
+
+[Open the VHL case](https://www.drdoubleb.com/histosapiens/#case=vhl) to follow 17 findings in the coronal section. A germline pathogenic variant in *VHL* predisposes to tumors and cysts in several organs. This example shows one combination. Each of the three organ groups can also be selected under **Individual lesions**.
+
+### Kidneys
+
+![Bilateral renal tumors, the compressed cortical margin, clear cells and a flattened cyst lining](vhl-kidneys.webp)
+
+In the [renal case](https://www.drdoubleb.com/histosapiens/#case=renal-vhl), each kidney contains two solid tumors and four simple cysts. Thin fibrous rims separate the nodules from the adjacent parenchyma. At [high power](https://www.drdoubleb.com/histosapiens/#case=vhl&finding=renal-clear-cells), follow the delicate capillaries between nests of clear cells. Compare the attenuated lining of a simple cyst with the multiple layers of tumor cells in a solid nodule. All four tumors remain in the kidney. The separate [clear cell carcinoma case](https://www.drdoubleb.com/histosapiens/#case=rcc&finding=renal-vein-thrombus) illustrates venous extension.
+
+### Pancreas
+
+![A microcystic serous cystadenoma with a central scar, thin septa and clear cuboidal lining, beside simple pancreatic cysts](vhl-pancreas.webp)
+
+A [serous cystadenoma](https://www.drdoubleb.com/histosapiens/#case=serous-cystadenoma) forms a honeycomb in the pancreatic body. Trace the bands of collagen out from the stellate scar. At [higher power](https://www.drdoubleb.com/histosapiens/#case=vhl&finding=clear-cuboidal-lining), look for a single capillary between two rows of bland, clear cuboidal cells. The two simple cysts toward the tail lack internal septa. The main pancreatic duct remains open.
+
+### Cerebellum
+
+![Cyst, reactive gliosis and a mural nodule with numerous capillaries and vacuolated stromal cells](vhl-cerebellum.webp)
+
+The [cerebellar hemangioblastoma](https://www.drdoubleb.com/histosapiens/#case=hemangioblastoma) displaces the folia of the right hemisphere. The cyst wall shows reactive gliosis away from the mural nodule. Inside the nodule, identify a [capillary lined by flat endothelial cells](https://www.drdoubleb.com/histosapiens/#case=vhl&finding=capillary-endothelium). The larger [vacuolated stromal cells](https://www.drdoubleb.com/histosapiens/#case=vhl&finding=vacuolated-stromal-cells) between vessels are the neoplastic population. Compare their foamy cytoplasm with that of the clear cells in the kidney.
+
+## Familial adenomatous polyposis
+
+[Open the FAP case](https://www.drdoubleb.com/histosapiens/#case=fap) to follow 21 findings. Classic FAP is an inherited predisposition to polyposis caused by a germline pathogenic variant in *APC*. The first 15 fields stay in the coronal section. The transverse colon and eye are in the sagittal section.
+
+### Colonic polyposis
+
+![Ascending colon with multiple elevations, a minute adenoma, pseudostratified nuclei, a larger adenoma and the sigmoid](fap-colon.webp)
+
+This section contains 148 adenomas distributed along the ascending, descending and sigmoid colon. Compare the [minute adenoma](https://www.drdoubleb.com/histosapiens/#case=fap&finding=minute-adenoma), only a few crypts wide, with the larger rounded heads. The crowded dark glands are confined to the mucosa. The same [pedunculated and sessile adenomas](https://www.drdoubleb.com/histosapiens/#case=adenoma) can be examined on their own in the descending colon.
+
+### Duodenal adenomas
+
+![Two duodenal adenomas on the same wall, broad fronds and low-grade dysplasia](fap-duodenum.webp)
+
+Two [nonampullary adenomas](https://www.drdoubleb.com/histosapiens/#case=duodenal-adenoma) interrupt the villi on the lateral wall of the descending duodenum. In the larger lesion, follow the valleys between broad fronds down into crowded tubular glands. Look for the same elongated, pseudostratified nuclei seen in the colon.
+
+### Colorectal carcinoma
+
+![Transverse colon mass, residual adenoma, invasive glands and the deep edge](fap-carcinoma.webp)
+
+At the [shoulder of the ulcer](https://www.drdoubleb.com/histosapiens/#case=fap&finding=adenomatous-shoulder), compare residual dysplastic glands at the surface with infiltrating glands in fibrous stroma. At the deep edge, small nests extend into fat. This example shows invasive cancer without visible deposits. For the same primary with nodal, hepatic and cerebral spread, open [colon adenocarcinoma](https://www.drdoubleb.com/histosapiens/#case=colon).
+
+### Pigmented ocular fundus lesions
+
+![Two separate dark patches of retinal pigment epithelium and focal doubling of the cell layer](fap-retina.webp)
+
+Follow the [outer edge of the retina](https://www.drdoubleb.com/histosapiens/#case=fap&finding=pigmented-fundus-lesions) to find two dark patches. A third lies along the inferior wall. Enlarged pigment epithelial cells contain coarse melanin granules, with focal hyperplasia and shortened photoreceptor segments. Switch to **Normal** to compare the single row of smaller cells. FAP-associated lesions are often multiple and bilateral. This slide projects one eye onto the midline.
 
 ## PTEN hamartoma tumor syndrome
 
