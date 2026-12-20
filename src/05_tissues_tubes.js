@@ -842,6 +842,11 @@ function tube(x,y,px,d,o){
       if(dl<1500){const RJ=J.r===undefined?R:J.r,h=1-dl/1500;g-=(h*h*RJ+(J.lip?papillaLip(dl,g0):0))*far*fo;if(RJ&&dl<md){md=dl;mj=J;mR=RJ}}}   // (J.r: the rounding of this one corner, if not the tube's own)
     fAd=fA*jd;fA*=jt;if(o.valve)jt=1;vil*=jt;if(fl)tad=mx(tad,fl-tm-tsm-tmp)}
   if(muc===mucColon&&o.bands&&g>tm+tsm)tmp=o.bands(x/1000,y/1000);
+  const crohn=activeDisease&&pathOn('crohn')&&!gPl&&
+    (nm==='Descending colon'||nm==='Ascending colon'||nm==='Ileum'),
+    uc=activeDisease&&pathOn('uc')&&(gPl?o.name==='Rectum':nm==='Descending colon'||nm==='Sigmoid colon'),
+    lift=crohn?ibdSwelling(nm,y):0;
+  if(lift){g+=lift;tsm+=lift}
   const tot=tm+tsm+tmp+tad;
   if(g>tot||o.taper&&tot<80)return false;   // (where a tapering wall has thinned to nothing, the lumen belongs to whatever it opens into)
   if(o.open&&g>0&&gDb>-4.5){ // An opening on the skin. Depth is reckoned from whichever is nearer, the lumen or the outside, through a rounded corner:
@@ -941,6 +946,13 @@ function tube(x,y,px,d,o){
     const q=sqrt(1+fd*fd);gm=(g+f)/q;const dv=mn(2,mx(0.5,1+gm*f2/(q*q*q)));sm-=gm*fd/q/dv;
     if(gm<0)tSc=dv}   // (over the crest of a fold villi stand apart like the ribs of a fan; each keeps its own width: see mucSmall)
   if(nm==='Duodenum'&&!gPl&&sm>99000&&sm<109000&&pathOn('duodenal-adenoma')&&duoTubules(x,y,px,gm,sm,sRaw))return;
+  if(uc||crohn){
+    if(nm==='Descending colon'&&
+        (uc?ibdSurface(x,y,px,sm,gm):ibdFissure(x,y,px,s,g,sm,gm))||
+      gm<tm&&g<tm+tsm*0.6&&(muc!==mucAnal||analDistance(sm)<0)&&
+        ibdMucosa(x,y,px,o,nm,sm,gm,tm,uc)){
+      ibdLabel(uc?IBD_UC:IBD_CD);return}
+  }
   if(polyps&&hamartomatousPolyp(x,y,px,gm,sm))return;
   if(adenomas&&colonicAdenomas(x,y,px,gm,sm))return;
   if(polyposis&&fapPolyps(x,y,px,gm,sm,o))return;
@@ -1010,7 +1022,9 @@ function tube(x,y,px,d,o){
       gLab='Submucosa';fibro(x,y,px,0.45+0.05*sstep(0,200,zs)*sstep(tsm,tsm-200,zs),162);return}
     tbO=o;tbFA=fA;tbFM=fm;tbTm=tm;tbEnd=tm+tsm;
     if(sub&&px<600&&sub(x,y,px,tbCr?gH-tmM:g-tm,tsm))return;   // (a hook may use its depth in the layer and the layer's thickness; where there are crypts, its depth below their lining)
-    submucosa(x,y,px,!sub&&(muc===mucSmall||muc===mucColon||muc===mucStomach));if(o.subName)gLab=gLab==='Submucosa'?o.subName:gLab==='Submucosal arteriole'?'Arteriole':'Venule';   // (o.subName: a tube with no submucosa, whose folds are filled by its lamina propria)
+    submucosa(x,y,px,!sub&&(muc===mucSmall||muc===mucColon||muc===mucStomach));
+    if(crohn)ibdDeep(x,y,px,nm,s,g,tot,lift);
+    if(o.subName)gLab=gLab==='Submucosa'?o.subName:gLab==='Submucosal arteriole'?'Arteriole':'Venule';   // (o.subName: a tube with no submucosa, whose folds are filled by its lamina propria)
     return}
   if(g<tm+tsm+tmp){gLab='Muscularis propria';
     const gg=g-tm-tsm,gastric=muc===mucStomach,mid=o.bands?790:tmp*mix(gastric?0.55+0.13*sstep(0,7200,cardiaDepth(x,y)):0.55,0.8,ring);
@@ -1032,6 +1046,7 @@ function tube(x,y,px,d,o){
         if(abs(gg-tmp*0.55)>=9)foregutTone(px,gg<tmp*0.55)}
       else if(wf)wf(x,y,px,gg,tmp,o,tm+tsm,s);else if((gg<mid)!==o.axial)smusL(obOn?obT0:s,g,px);else smusX(x,y,px)}
     if(ge>0){oE=mix(oE,gE,ge);oH=mix(oH,gH,ge);if(ge>0.5)gLab=gl2}
+    if(crohn)ibdDeep(x,y,px,nm,s,g,tot,lift);
     return}
   // The bladder's outer connective tissue thins away where the neck meets the prostate.
   // Here smooth muscle continues directly into the fibromuscular stroma.
@@ -1048,6 +1063,7 @@ function tube(x,y,px,d,o){
     if(se&&tot-g<15&&px<5){cgOn=1;cgA=0;cgB=-1;cgR=tot-g-5.8}
     const h=oH;fibroL(along,g,px,0.45);cgOn=0;
     if(se&&px<1.5&&oH-h>0.96)gLab='Fibroblast nucleus'}
+  if(crohn)ibdDeep(x,y,px,nm,s,g,tot,lift)
 }
 // A single row of flat cells on a free peritoneal surface. g measures
 // inward from the surface, in µm. Keep the same coat at scanning power.

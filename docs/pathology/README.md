@@ -68,6 +68,41 @@ Trace the [narrower pancreatic duct](https://www.drdoubleb.com/histosapiens/#cas
 
 At the [infiltrating margin](https://www.drdoubleb.com/histosapiens/#case=pdac&finding=infiltrating-margin), islands of normal acini remain between tongues of dense collagen. In [Angulated glands](https://www.drdoubleb.com/histosapiens/#case=pdac&finding=angulated-glands), look for lumina that narrow to a point or fold inward along one side. Rounder profiles persist nearby. [Compare the same glands before and after the change.](pdac-glands.webp) In the [nerve](https://www.drdoubleb.com/histosapiens/#case=pdac&finding=inside-perineurium), follow the thin perineurium around both the myelinated axons and the invasive epithelium.
 
+## Ulcerative colitis and Crohn’s disease
+
+[Start at the ulcer in the descending colon](https://www.drdoubleb.com/histosapiens/#case=uc&finding=ulcer-depth). Keep the lumen on the right and find the thick pink band of muscle on the left. Switch between **UC**, **Crohn’s** and **Normal** without moving the slide. How far into the wall does the defect reach? Where else do you see inflammation?
+
+![UC above Crohn’s in the same four fields showing ulcer depth, the next segment of descending colon, terminal ileum and rectum](ibd.webp)
+
+| Field | Left-sided ulcerative colitis in this example | Ileocolonic Crohn’s disease in this example |
+| --- | --- | --- |
+| [Ulcer depth](https://www.drdoubleb.com/histosapiens/#case=crohn&finding=ulcer-depth) | A broad ulcer reaches superficial submucosa. The underlying muscle is intact. | A narrow fissure cuts into the muscle. Lymphoid aggregates extend toward the serosa. |
+| [Farther down the colon](https://www.drdoubleb.com/histosapiens/#case=uc&finding=interval) | Branching and shortening persist away from the ulcer. | The spacing and depth of the crypts match Normal. |
+| [Terminal ileum](https://www.drdoubleb.com/histosapiens/#case=crohn&finding=terminal-ileum) | Long villi with slender cores | Short, broad villi with increased inflammatory cells |
+| [Rectum](https://www.drdoubleb.com/histosapiens/#case=uc&finding=rectum) | Chronic active colitis extends to the rectum. | This case spares the rectum. |
+
+### Chronicity and activity
+
+In UC, follow the [island of surviving mucosa](https://www.drdoubleb.com/histosapiens/#case=uc&finding=mucosal-island) between two defects. Find the openings of the glands and follow each to its base. Some fork, others end early. Compare their goblet cells with the pale mucin-filled cells in Normal. Look for [plasma cells](https://www.drdoubleb.com/histosapiens/#case=uc&finding=basal-plasmacytosis) between the crypt bases and muscularis mucosae. The altered architecture and basal plasmacytosis are evidence of chronic inflammation.
+
+![Normal descending colon above UC, with an island of mucosa, distorted crypts, basal plasma cells and neutrophils in the epithelium](uc.webp)
+
+[Cryptitis](https://www.drdoubleb.com/histosapiens/#case=uc&finding=cryptitis) is easiest to recognize by finding a segmented neutrophil within the epithelium. When neutrophils collect in the lumen they form a crypt abscess. Both findings indicate activity. Compare the [same gland in both examples](https://www.drdoubleb.com/histosapiens/#case=crohn&finding=crypt-abscess), then return to the whole wall. Which view best separates the two cases?
+
+![UC above Crohn’s showing the extent of colitis, granulation tissue at the ulcer bed, gland injury and a crypt abscess in both cases](ibd-activity.webp)
+
+### Beyond the mucosa
+
+In Crohn’s disease, look for [lymphoid aggregates in the muscle](https://www.drdoubleb.com/histosapiens/#case=crohn&finding=mural-aggregates) away from the fissure. Collagen expands the submucosa. A small [non-necrotizing granuloma](https://www.drdoubleb.com/histosapiens/#case=crohn&finding=granuloma) contains epithelioid histiocytes and a multinucleated giant cell. Its location well away from ruptured crypts matters because leaked mucin can also provoke a granulomatous reaction.
+
+![Normal bowel wall above Crohn’s disease, with deep lymphoid aggregates, submucosal fibrosis, a granuloma and a multinucleated giant cell](crohn-wall.webp)
+
+[Move to the right colon](https://www.drdoubleb.com/histosapiens/#case=crohn&finding=right-colon) and find a second involved segment. Follow the terminal ileum to the [aphthous ulcer](https://www.drdoubleb.com/histosapiens/#case=crohn&finding=aphtha). Switch to Normal to identify the dome of the Peyer’s patch. The follicle underneath is a normal part of the ileum.
+
+![Normal tissue above Crohn’s disease showing the ascending colon, blunted ileal villi, an aphthous ulcer and its exudate](crohn-ileum.webp)
+
+These are two representative patterns. Treated UC can become patchy, Crohn’s can involve the rectum, and many Crohn’s biopsies have no granulomas. Routine mucosal biopsies seldom show the full wall seen here. Diagnosis draws on the distribution of disease, clinical and endoscopic findings and exclusion of infections.
+
 ## Celiac disease
 
 [Start on a duodenal fold](https://www.drdoubleb.com/histosapiens/#case=celiac&finding=duodenal-folds). The large fold remains, but its fine fringe of villi has shortened. Choose **Normal** and compare the height of a villus with the depth of a crypt. In the case, the crypts grow longer as the villi become broad and low. Farther down the wall the surface is nearly flat. The pale Brunner glands beneath the mucosa help orient the section.

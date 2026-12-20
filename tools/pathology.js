@@ -36,7 +36,7 @@ for(const c of cases){
   const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
   if(['celiac','alzheimers','oa','pv','et','pre-pmf','pmf','cml','mfs','lgfms','reactive','tb','giardia','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al'].includes(c.id))assert.deepEqual(sections,[0],c.id);
-  if(c.id==='fap'||c.id==='hgsc')assert.deepEqual(sections,[0,1],c.id)
+  if(['fap','hgsc','uc','crohn'].includes(c.id))assert.deepEqual(sections,[0,1],c.id)
 }
 // Previously shared links should still reach the same tissue, even if
 // a finding has a new caption, position or place in its itinerary.
@@ -316,6 +316,7 @@ for(const s of tour){
 const markers={
   hgsc:/(?:High-grade serous carcinoma|Metastatic serous carcinoma|STIC) · /,
   pv:/PV · /,et:/ET · /,'pre-pmf':/Pre-PMF · /,pmf:/PMF · /,cml:/CML · /,
+  uc:/UC · /,crohn:/Crohn’s · /,
   celiac:/Celiac disease · /,alzheimers:/Alzheimer · /,oa:/Osteoarthritis · /,
   mfs:/Myxofibrosarcoma · /,lgfms:/LGFMS · /,
   reactive:/Reactive node · /,tb:/Tuberculosis · /,giardia:/Giardia · /,
@@ -427,11 +428,15 @@ for(const c of cases){
         const q=E.identify(x,y,0.25);
         assert.equal(q.organ+' / '+q.part,target,tag)
       }
+      // These comparison stops intentionally show uninvolved bowel.
+      // Confirm normal tissue throughout each field at the finer scales.
+      const spared=c.id==='uc'&&st.id==='terminal-ileum'||
+        c.id==='crohn'&&(st.id==='interval'||st.id==='rectum');
       const marker=!target&&markers[member||c.id];
       if(marker)for(const id of [c.id,'']){
         E.setPathology(id);
         const q=E.identify(x,y,0.25);
-        assert.equal(marker.test(q.organ+' '+q.part),!!id,tag+' '+q.organ+' / '+q.part)
+        assert.equal(marker.test(q.organ+' '+q.part),!!id&&!spared,tag+' '+q.organ+' / '+q.part)
       }
       if(findings.has(st.t)){
         E.setPathology(c.id);
@@ -459,6 +464,7 @@ for(const c of cases){
         const mixed=c===combined&&['fractured-cast','cast-reaction','collecting-duct'].includes(st.id);
         if(member&&(!mixed||px<=2))assert.deepEqual(tissue,render(px,member),tag+' differs alone');
         const normal=render(px,'');
+        if(spared&&px<=32)assert.deepEqual(tissue,normal,tag+' should be spared');
         if(!different){
           different=normal.some((v,i)=>v!==tissue[i]);
           if(different){
@@ -467,7 +473,7 @@ for(const c of cases){
           }
         }
       }
-      assert(different,tag+' has no tissue change')
+      if(!spared)assert(different,tag+' has no tissue change')
     }
   }
 }

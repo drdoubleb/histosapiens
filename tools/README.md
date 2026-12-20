@@ -11,7 +11,7 @@ Common settings, as environment variables:
 | `PLANE` | 0 coronal (default), 1 sagittal, 2 the slide of transverse sections. For tools that do not take the plane as an argument. |
 | `SEX` | 0 female (default), 1 male. |
 | `BUILD` | Directory of the build under test. Default `build/`. `BUILD=build/ref/build` runs any tool on the reference build. |
-| `PATHOLOGY` | Optional case ID for rendering, probes and timing. Use `ptc`, `ftc`, `colon`, `pdac`, `adenoma`, `pv`, `et`, `pre-pmf`, `pmf`, `cml`, `aml`, `chl`, `fl`, `reactive`, `tb`, `giardia`, `celiac`, `alzheimers`, `oa`, `hgsc`, `mfs`, `lgfms`, `osteo`, `mel`, `gbm`, `med`, `lung`, `uip`, `nsip`, `gct`, `idc`, `pca`, `rcc`, `athero`, `amyloid`, `myeloma`, `myeloma-al`, `lupus`, `cowden`, `vhl`, `fap`, `renal-vhl`, `serous-cystadenoma`, `hemangioblastoma`, `duodenal-adenoma` or another individual lesion ID from `src/08_pathology.js`. Use `SEX=1` for prostate cancer when rendering a field. Leave both unset for the regression suite. |
+| `PATHOLOGY` | Optional case ID for rendering, probes and timing. Use `ptc`, `ftc`, `colon`, `pdac`, `adenoma`, `pv`, `et`, `pre-pmf`, `pmf`, `cml`, `aml`, `chl`, `fl`, `reactive`, `tb`, `giardia`, `uc`, `crohn`, `celiac`, `alzheimers`, `oa`, `hgsc`, `mfs`, `lgfms`, `osteo`, `mel`, `gbm`, `med`, `lung`, `uip`, `nsip`, `gct`, `idc`, `pca`, `rcc`, `athero`, `amyloid`, `myeloma`, `myeloma-al`, `lupus`, `cowden`, `vhl`, `fap`, `renal-vhl`, `serous-cystadenoma`, `hemangioblastoma`, `duodenal-adenoma` or another individual lesion ID from `src/08_pathology.js`. Use `SEX=1` for prostate cancer when rendering a field. Leave both unset for the regression suite. |
 | `STAIN`, `REF_STAIN` | Optional `cd61`, `reticulin`, `cd20`, `cd3`, `cd10`, `bcl2`, `ki67`, `cd30`, `cd15`, `pax5`, `p53`, `muc4`, `abeta`, `ptau`, `afb`, `giemsa`, `congo`, `polarized`, `cd138`, `kappa` or `lambda` on the working and reference engines. H&E is the default. For example, `PATHOLOGY=amyloid STAIN=polarized node tools/render.js out/heart.png 73.2015 485.9685 290`. Use `REF_STAIN=''` for an older reference without stain support. |
 | `REF_PATHOLOGY` | Optional case to use in the reference engine instead of `PATHOLOGY`. For example, `REF_PATHOLOGY='' PATHOLOGY=gbm node tools/time.js 0 0 "Tumor -27 50"` compares the tumor with normal tissue in an older build. |
 | `CHECK_JOBS` | Maximum concurrent checks in `check.js` (default 2). |
@@ -64,6 +64,7 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `mpn-blood.js` | Samples circulating red cells, platelets and leukocytes in the five MPN cases, tests CD61 and compares adjacent zoom levels. |
 | `mpn-fibrosis.js` | Measures the angle between spindle nuclei and adjacent collagen in rendered overt PMF marrow and checks that shifted tiles agree. |
 | `mpn-spleen.js` | Checks the enlarged splenic outline and adjacent organs, lineage mix in the red pulp and the size of CD61-positive cells in PMF and CML. |
+| `ibd.js` | Compares the depth and distribution of bowel injury, crypt activity, granulomas and spared fields in UC and Crohn’s disease. |
 | `celiac.js` | Compares villi, crypts and intraepithelial lymphocytes with normal duodenum and checks CD3 localization. |
 | `alzheimers.js` | Checks temporal horns, CA1 and CA3 survival, dentate preservation and complementary plaque and tangle staining. |
 | `oa.js` | Checks the medial knee, spared structures, surface damage, bone changes and shifted tiles. |
@@ -162,6 +163,7 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `ba.js out.webp --stains chl 6 7 8 --modes=he,cd30,cd15,pax5,cd20` | Compares three Hodgkin cell profiles. Use `STAIN=bcl2` with `--group reactive 1 3` for a four-way node comparison. |
 | `ba.js out.webp --stains hgsc 3 10 17` | Compares H&E with p53 in the fimbria, ovarian tumor and omentum. |
 | `ba.js out.webp --compare mfs 1` | Shows both tumors in the same view of the left thigh. Use `--stains lgfms 7 8 9` for MUC4 in the deep tumor. |
+| `ba.js out.webp --compare uc 3 2 12 13` | Compares UC and Crohn’s in the descending colon, terminal ileum and rectum. |
 | `ba.js out.webp --stains celiac 6 7 8` | Compares the lamina propria and surface epithelium in H&E and CD3. |
 | `ba.js out.webp --stains alzheimers 5 6 9 10 11` | Shows tangles, threads and plaques in H&E, amyloid-β and phospho-tau. |
 | `ba.js out.webp --case oa 1 2 3 4 5 6` | Shows the joint and cartilage against Normal. Use `--case oa 7 8 9 10 11` for the bone. |
