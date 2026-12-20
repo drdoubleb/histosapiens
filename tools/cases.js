@@ -59,7 +59,7 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     for(const [query,id] of [['pancreatic ductal adenocarcinoma','pdac'],['classic Hodgkin lymphoma','chl'],
         ['multiple myeloma','myeloma'],['myeloma with AL amyloidosis','myeloma-al'],
         ['ovarian cancer','hgsc'],['myxofibrosarcoma','mfs'],['low-grade fibromyxoid sarcoma','lgfms'],
-        ['Polycythaemia','pv'],['Essential thrombocythemia','et'],['PMF','pmf'],['BCR::ABL1','cml'],
+        ['Polycythaemia','pv'],['Essential thrombocythemia','et'],['prefibrotic PMF','pre-pmf'],['prePMF','pre-pmf'],['PMF','pmf'],['BCR::ABL1','cml'],
         ['celiac disease','celiac'],['Alzheimer disease','alzheimers'],['DJD','oa'],
         ['Giardia','giardia'],['tuberculosis','tb'],['reactive node','reactive'],
         ['IPF','uip'],['UIP','uip'],['NSIP','nsip'],['osteosarcoma','osteo'],['follicular lymphoma','fl'],
@@ -70,7 +70,7 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     }
     // An abbreviation should open the disease overview even if the
     // same letters occur in a more specific finding.
-    for(const id of ['pv','et','pmf','cml']){
+    for(const id of ['pv','et','pre-pmf','pmf','cml']){
       await visit(id.toUpperCase());
       assert.equal(await pg.evaluate(()=>histo.pathology()),id);
       assert.equal(await pg.locator('#stops [aria-current=true] .t').innerText(),'C2 marrow')

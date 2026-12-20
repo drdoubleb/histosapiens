@@ -115,7 +115,8 @@ function findEntries(value){
     if(pl===plane)score+=2;
     if(sx===-1||sx===sex)score++;
     if(stop!==null)score+=0.5;
-    if(entry.kind==='Pathology')score+=4;
+    // An exact abbreviation (PMF) outranks one inside a longer alias (pre-PMF).
+    if(entry.kind==='Pathology')score+=fold(entry.disease.short||'')===q?8:4;
     // Rank a named syndrome ahead of its components, but prefer the
     // standalone lesion when the same finding appears on both routes.
     if(entry.disease?.members)score+=entry.kind==='Pathology'?3:-0.5;

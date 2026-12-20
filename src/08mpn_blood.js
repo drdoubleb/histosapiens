@@ -1,12 +1,13 @@
-// Blood in the four MPNs. These are proportions of cut profiles, not
+// Blood in the MPNs. These are proportions of cut profiles, not
 // laboratory counts. A platelet occupies a vacant red-cell site. Keep
 // the same red-cell geometry as in ordinary blood, with less space
-// between cells in PV and wider variation in size and shape in PMF.
+// between cells in PV and wider variation in size and shape in overt PMF.
 const mpnBloodMix={
-  pv: {step:5.64,red:236,pl:255,wbc:0.18,r:1.061,h:0.021,e:0.055,dab:0.014},
-  et: {step:6.23,red:205,pl:253,wbc:0.095,r:0.883,h:0.035,e:0.071,dab:0.043},
-  pmf:{step:6.82,red:168,pl:175,wbc:0.21,r:0.702,h:0.021,e:0.079,dab:0.011},
-  cml:{step:6.46,red:189,pl:205,wbc:0.81,r:0.741,h:0.043,e:0.095,dab:0.01}
+  pv: {step:5.64,red:236,pl:255,large:0,wbc:0.18,r:1.061,h:0.021,e:0.055,dab:0.014},
+  et: {step:6.23,red:205,pl:253,large:47,wbc:0.095,r:0.883,h:0.035,e:0.071,dab:0.043},
+  'pre-pmf':{step:6.23,red:200,pl:242,large:43,wbc:0.18,r:0.868,h:0.036,e:0.073,dab:0.036},
+  pmf:{step:6.82,red:168,pl:175,large:88,wbc:0.21,r:0.702,h:0.021,e:0.079,dab:0.011},
+  cml:{step:6.46,red:189,pl:205,large:0,wbc:0.81,r:0.741,h:0.043,e:0.095,dab:0.01}
 };
 
 // A dacrocyte has a rounded pole and a tapered tail. The central pallor
@@ -35,7 +36,10 @@ function mpnCirculating(x,y,px,m){
   if(!young&&!normo){
     // Retain the ordinary mature cell shapes. In CML, increase basophils
     // with their coarse purple granules and the bilobed eosinophils.
-    const t=cml?(z<0.548?0.996:z<0.598?0.967:z<0.64?0.71:q*0.6):q,
+    // Pre-PMF shares ET’s platelet lattice. Additional white cells in
+    // this thrombocytotic example are mature neutrophils.
+    const extra=m===mpnBloodMix['pre-pmf']&&(k>>>24)>=256*mpnBloodMix.et.wbc,
+      t=cml?(z<0.548?0.996:z<0.598?0.967:z<0.64?0.71:q*0.6):extra?q*0.6:q,
       cover=leuko(u,v,r,px,t);
     if(cover>=0.5)gLab=mpnLabel+gLab.toLowerCase();
     return cover
@@ -63,7 +67,7 @@ function mpnCirculating(x,y,px,m){
 }
 
 function mpnBlood(x,y,px){
-  const m=mpnBloodMix[mpnMode],pmf=m===mpnBloodMix.pmf,et=m===mpnBloodMix.et,
+  const m=mpnBloodMix[mpnMode],pmf=m===mpnBloodMix.pmf,
     step=m.step,u=(0.8*x+0.6*y)/step,v=(0.8*y-0.6*x)/step;
   gLab=mpnLabel+'blood';
   if(stainMode==='cd61')oMarker+=m.dab*sstep(0.8,2.9,px);
@@ -84,7 +88,7 @@ function mpnBlood(x,y,px){
     if(dx*dx+dy*dy>lim*lim||mpnCirculating(x+0.8*dx-0.6*dy,y+0.6*dx+0.8*dy,0,m))continue;
     const k=hi(i,j,43);
     if(plt){
-      const large=(et||pmf)&&(k&255)<(et?47:88),a=(k>>>16)&63,c=redAngles[a+32],s=redAngles[a],
+      const large=(k&255)<m.large,a=(k>>>16)&63,c=redAngles[a+32],s=redAngles[a],
         size=(large?2.59:1.07)+(large?0.89:0.54)*((k>>>8)&255)/255,
         d=size-hyp(dx*c+dy*s,(dy*c-dx*s)*1.24);
       if(d>-px*0.5){

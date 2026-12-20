@@ -11,7 +11,7 @@ Common settings, as environment variables:
 | `PLANE` | 0 coronal (default), 1 sagittal, 2 the slide of transverse sections. For tools that do not take the plane as an argument. |
 | `SEX` | 0 female (default), 1 male. |
 | `BUILD` | Directory of the build under test. Default `build/`. `BUILD=build/ref/build` runs any tool on the reference build. |
-| `PATHOLOGY` | Optional case ID for rendering, probes and timing. Use `ptc`, `ftc`, `colon`, `pdac`, `adenoma`, `pv`, `et`, `pmf`, `cml`, `aml`, `chl`, `fl`, `reactive`, `tb`, `giardia`, `celiac`, `alzheimers`, `oa`, `hgsc`, `mfs`, `lgfms`, `osteo`, `mel`, `gbm`, `med`, `lung`, `uip`, `nsip`, `gct`, `idc`, `pca`, `rcc`, `athero`, `amyloid`, `myeloma`, `myeloma-al`, `lupus`, `cowden`, `vhl`, `fap`, `renal-vhl`, `serous-cystadenoma`, `hemangioblastoma`, `duodenal-adenoma` or another individual lesion ID from `src/08_pathology.js`. Use `SEX=1` for prostate cancer when rendering a field. Leave both unset for the regression suite. |
+| `PATHOLOGY` | Optional case ID for rendering, probes and timing. Use `ptc`, `ftc`, `colon`, `pdac`, `adenoma`, `pv`, `et`, `pre-pmf`, `pmf`, `cml`, `aml`, `chl`, `fl`, `reactive`, `tb`, `giardia`, `celiac`, `alzheimers`, `oa`, `hgsc`, `mfs`, `lgfms`, `osteo`, `mel`, `gbm`, `med`, `lung`, `uip`, `nsip`, `gct`, `idc`, `pca`, `rcc`, `athero`, `amyloid`, `myeloma`, `myeloma-al`, `lupus`, `cowden`, `vhl`, `fap`, `renal-vhl`, `serous-cystadenoma`, `hemangioblastoma`, `duodenal-adenoma` or another individual lesion ID from `src/08_pathology.js`. Use `SEX=1` for prostate cancer when rendering a field. Leave both unset for the regression suite. |
 | `STAIN`, `REF_STAIN` | Optional `cd61`, `reticulin`, `cd20`, `cd3`, `cd10`, `bcl2`, `ki67`, `cd30`, `cd15`, `pax5`, `p53`, `muc4`, `abeta`, `ptau`, `afb`, `giemsa`, `congo`, `polarized`, `cd138`, `kappa` or `lambda` on the working and reference engines. H&E is the default. For example, `PATHOLOGY=amyloid STAIN=polarized node tools/render.js out/heart.png 73.2015 485.9685 290`. Use `REF_STAIN=''` for an older reference without stain support. |
 | `REF_PATHOLOGY` | Optional case to use in the reference engine instead of `PATHOLOGY`. For example, `REF_PATHOLOGY='' PATHOLOGY=gbm node tools/time.js 0 0 "Tumor -27 50"` compares the tumor with normal tissue in an older build. |
 | `CHECK_JOBS` | Maximum concurrent checks in `check.js` (default 2). |
@@ -60,8 +60,9 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `stic.js` | Checks the right fimbrial lesion, intact stroma, mitotic figure and p53 contrast with adjacent epithelium. |
 | `mfs.js` | Checks superficial extension, cellularity, vessels, atypical cells and absence of MUC4 staining in myxofibrosarcoma. |
 | `lgfms.js` | Checks the intramuscular tumor, whorls, capillary arcades, collagen rosettes and the distribution of MUC4. |
-| `mpn.js` | Checks shared positions in PV, ET, PMF and CML, the distribution of precursors, bone and fat, megakaryocyte size, CD61, silver-positive fibers and return to earlier cases. |
-| `mpn-blood.js` | Samples circulating red cells, platelets and leukocytes in the four cases, tests CD61 and compares adjacent zoom levels. |
+| `mpn.js` | Checks shared positions in PV, ET, pre-PMF, overt PMF and CML, the distribution of precursors, bone and fat, megakaryocyte size and clustering, CD61, silver-positive fibers and return to earlier cases. |
+| `mpn-blood.js` | Samples circulating red cells, platelets and leukocytes in the five MPN cases, tests CD61 and compares adjacent zoom levels. |
+| `mpn-fibrosis.js` | Measures the angle between spindle nuclei and adjacent collagen in rendered overt PMF marrow and checks that shifted tiles agree. |
 | `mpn-spleen.js` | Checks the enlarged splenic outline and adjacent organs, lineage mix in the red pulp and the size of CD61-positive cells in PMF and CML. |
 | `celiac.js` | Compares villi, crypts and intraepithelial lymphocytes with normal duodenum and checks CD3 localization. |
 | `alzheimers.js` | Checks temporal horns, CA1 and CA3 survival, dentate preservation and complementary plaque and tangle staining. |
@@ -166,7 +167,7 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `ba.js out.webp --case oa 1 2 3 4 5 6` | Shows the joint and cartilage against Normal. Use `--case oa 7 8 9 10 11` for the bone. |
 | `ba.js out.webp --stains tb 5 6 7` | Shows the granuloma in H&E and AFB. Use `--stains giardia 2 3 4 5` for H&E and Giemsa in duodenum. |
 | `ba.js out.webp --stains amyloid [finding…]` | Shows each selected field in H&E, Congo red and polarized Congo red in three rows. For example, use `--stains amyloid 6 9 10 11` for the kidney plate. |
-| `ba.js out.webp --group et 3 4` | Compares the same marrow fields in Normal, PV, ET, PMF and CML. Use `STAIN=cd61` to see megakaryocytes or `STAIN=reticulin` to compare fibrosis. |
+| `ba.js out.webp --group et 3 4` | Compares the same marrow fields in Normal, PV, ET, pre-PMF, overt PMF and CML. Use `STAIN=cd61` to see megakaryocytes or `STAIN=reticulin` to compare fibrosis. |
 | `ba.js out.webp --group myeloma-al 1 13` | Compares matched kidney and marrow fields in Normal, AL, Myeloma and Both. Use `STAIN=lambda` to compare a single marker across the group. |
 | `ba.js out.webp --stains myeloma 1 2 4` | Uses the stain catalogue to label H&E, CD138, kappa and lambda. To select specific rows, use e.g. `--stains myeloma-al 1 2 3 --modes=he,congo,polarized,lambda`. |
 | `ba.js out.webp --compare uip [finding…]` | Puts UIP above NSIP in matching fields. Use one-based numbers from the first case, or omit them to draw all matched pairs. Either case can come first. |
