@@ -1,6 +1,6 @@
 // Exercise public fragments through the built viewer, including a link copied
 // on a desktop and opened in a fresh phone session at a different resolution.
-const {browser,ROOT}=require('./lib.js'),assert=require('node:assert/strict');
+const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/strict');
 (async()=>{
   const b=await browser();
   try{
@@ -66,9 +66,43 @@ const {browser,ROOT}=require('./lib.js'),assert=require('node:assert/strict');
     await hash('case=pca&normal=1&plane=coronal&x=7&y=900&zoom=2');
     await at(desktop,'',[7000,900000,5]);
     assert.deepEqual(await desktop.evaluate(()=>histo.mode()),[0,0]);
+    // Paired diseases share the frame and a finding ID, but use the
+    // active case's caption, itinerary and public link.
+    const cases=engine().pathologies,uip=cases.find(c=>c.id==='uip'),nsip=cases.find(c=>c.id==='nsip');
+    const paired=nsip.stops.filter(s=>uip.stops.some(t=>s.id===t.id));
+    const frame=s=>[s.pl,s.x,s.y,s.w,s.h];
+    for(const s of paired)assert.deepEqual(frame(s),frame(uip.stops.find(t=>s.id===t.id)),s.id);
+    const base=paired[1]||paired[0];
+    assert.ok(base,'missing paired lung finding');
+    await hash('case=uip&finding='+base.id+'&sex=male');
+    const lung=await read(desktop);
+    assert.deepEqual(await desktop.locator('#comparison button:visible').allTextContents(),['UIP','NSIP','Normal']);
+    await desktop.click('#showOther');
+    await at(desktop,'nsip',lung);
+    assert.equal(await selected(desktop),base.t);
+    assert.equal(await desktop.getAttribute('#showOther','aria-pressed'),'true');
+    await updated({case:'nsip',finding:base.id,sex:'male'});
+    assert.ok(!desktop.url().includes('zoom='));
+    await desktop.click('#showNormal');await at(desktop,'',lung);
+    await desktop.click('#showCase');await at(desktop,'uip',lung);
+    await updated({case:'uip',finding:base.id,sex:'male'});
+    // A manual zoom survives the switch, as does its exact-field link.
+    await hash('case=nsip&finding='+base.id+'&plane=coronal&x=-131&y=515&zoom=20&sex=male');
+    await desktop.click('#showCase');
+    await at(desktop,'uip',[-131000,515000,0.5]);
+    await updated({case:'uip',finding:base.id,x:-131,y:515,zoom:20,sex:'male'});
+    const single=uip.stops.find(s=>!nsip.stops.some(t=>s.id===t.id));
+    assert.ok(single,'missing UIP-specific finding');
+    await hash('case=uip&finding='+single.id);
+    const exact=await read(desktop);
+    await desktop.click('#showOther');await at(desktop,'nsip',exact);
+    await updated({case:'nsip',x:+single.x.toFixed(6),y:+single.y.toFixed(6)});
+    assert.ok(!desktop.url().includes('finding='));
+    assert.equal(await desktop.locator('#stops [aria-current="true"]').count(),0);
     // Shared stops keep the syndrome and the intended anatomy active.
     await hash('case=vhl&finding=capillary-endothelium');
     await at(desktop,'vhl',[-42003,124997]);
+    assert.deepEqual(await desktop.locator('#comparison button:visible').allTextContents(),['Pathology','Normal']);
     await hash('case=fap&finding=transverse-colon-primary');
     await at(desktop,'fap',[-57000,673000]);
     await hash('case=colon&finding=transverse-colon-primary');
@@ -159,6 +193,15 @@ const {browser,ROOT}=require('./lib.js'),assert=require('node:assert/strict');
     const named=new URLSearchParams(new URL(await phone.evaluate(()=>window.copied)).hash.slice(1));
     assert.equal(named.get('finding'),'pseudopalisading');
     assert.ok(!named.has('x')&&!named.has('y')&&!named.has('zoom'));
+    // The phone closes the panel after switching. Quick comparison
+    // should toggle the new case against normal at the current scale.
+    await phone.goto(url+'#case=uip&finding='+base.id);
+    await at(phone,'uip',[base.x*1000,base.y*1000]);
+    const chest=await read(phone);
+    await phone.tap('#hide');await phone.tap('#showOther');
+    await at(phone,'nsip',chest);
+    await phone.tap('#quickCase');await at(phone,'',chest);
+    await phone.tap('#quickCase');await at(phone,'nsip',chest);
     assert.deepEqual(errors,[]);
     console.log('Share links passed for cases, findings, tours, exact fields and mobile comparison.');
   }finally{await b.close()}
