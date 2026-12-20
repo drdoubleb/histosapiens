@@ -2,16 +2,20 @@
 //   node tools/ba.js out.png plane sex "name cx_mm cy_mm width_um [plane] [sex]" ...
 //   node tools/ba.js out.webp --case gbm 1 2 3 4    (one-based findings, default all)
 //   node tools/ba.js out.webp --compare uip 1 3 4 8   (shared fields in two related cases)
+//   node tools/ba.js out.webp --stains amyloid 2 3 4   (same section in three stains)
 // A sheet can mix planes. Needs Python 3 with Pillow. The first form needs a reference build.
 const {engine,BUILD,REF,raster,writePng,ROOT,PLANES}=require('./lib.js'),{execFileSync}=require('child_process'),path=require('path'),fs=require('fs');
 const [out,pl0,sx0,...views]=process.argv.slice(2);
-const S=400,compare=pl0==='--compare',paired=compare||pl0==='--case',A=engine(BUILD),B=paired?A:engine(REF);
+const S=400,compare=pl0==='--compare',stains=pl0==='--stains',paired=stains||compare||pl0==='--case',A=engine(BUILD),B=paired?A:engine(REF);
 let labels=['Normal','Case'],other;
 const fields=[];
 if(paired){
   const c=A.pathologies.find(c=>c.id===sx0);
   if(!c)throw Error('Unknown case '+sx0);
-  if(compare){
+  if(stains){
+    if(!c.stains)throw Error('No special stains for '+sx0);
+    labels=['H&E','Congo red','Polarized']
+  }else if(compare){
     other=A.pathologies.find(o=>o.id===c.compareWith||o.compareWith===c.id);
     if(!other)throw Error('No paired case for '+sx0);
     labels=[c.short,other.short]
@@ -30,14 +34,15 @@ if(paired){
   fields.push({t:name.replace(/_/g,' '),x:+x,y:+y,w:+w,pl:+pl,sex:+sex})
 }
 if(!fields.length)throw Error('Supply views or --case followed by a case ID');
-const tmp=path.join(ROOT,'out','_ba'+(paired?'_'+sx0:'')+(compare?'_pair':''));
+const tmp=path.join(ROOT,'out','_ba'+(paired?'_'+sx0:'')+(compare?'_pair':stains?'_stains':''));
 fs.mkdirSync(tmp,{recursive:true});
 const names=fields.map(({t,x,y,w,pl,sex=0},i)=>{
-  for(const [E,suffix] of [[B,'b'],[A,'a']]){
+  for(const [row,E] of (stains?[A,A,A]:[B,A]).entries()){
     E.setPlane(pl);E.setSex(sex);
-    if(compare)E.setPathology(suffix==='a'?other.id:sx0);
-    else if(paired)E.setPathology(suffix==='a'?sx0:'');
-    writePng(path.join(tmp,i+'_'+suffix+'.png'),S,S,raster(E,x,y,w,S))
+    if(stains){E.setPathology(sx0);E.setStain(['','congo','polarized'][row])}
+    else if(compare)E.setPathology(row?other.id:sx0);
+    else if(paired)E.setPathology(row?sx0:'');
+    writePng(path.join(tmp,i+'_'+row+'.png'),S,S,raster(E,x,y,w,S))
   }
   const scale=(w>=1000?(w/1000)+' mm':w+' µm')+' wide';
   return paired?[t,PLANES[pl]+'  ·  '+scale]:[t+'  ·  '+scale,'before above, after below']
@@ -46,14 +51,15 @@ execFileSync('python3',['-c',`
 import sys
 from PIL import Image,ImageDraw,ImageFont
 tmp,out,S,paired=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4])
-above,below=sys.argv[5:7]
-names=sys.argv[7:]
+rows=int(sys.argv[5])
+labels=sys.argv[6:6+rows]
+names=sys.argv[6+rows:]
 def font(sz,bold=False):
     try: return ImageFont.truetype('DejaVuSans-Bold.ttf' if bold else 'DejaVuSans.ttf',sz)
     except OSError: return ImageFont.load_default()
 F=font(14)
 top=60 if paired else 44
-im=Image.new('RGB',(len(names)//2*(S+10)-10,2*S+10+top),'white')
+im=Image.new('RGB',(len(names)//2*(S+10)-10,rows*(S+10)-10+top),'white')
 d=ImageDraw.Draw(im)
 for i,(title,sub) in enumerate(zip(names[::2],names[1::2])):
     x=i*(S+10)
@@ -64,11 +70,14 @@ for i,(title,sub) in enumerate(zip(names[::2],names[1::2])):
             T=font(sz,True)
     d.text((x+4,6 if paired else 3),title,fill=(48,34,56),font=T)
     d.text((x+4,32 if paired else 22),sub.capitalize() if paired else sub,fill=(99,88,112),font=F)
-    for suffix,y,label,col in [('b',top,above,'#443957'),('a',top+S+10,below,'#7c3154')]:
+    for suffix,label in enumerate(labels):
+        y=top+suffix*(S+10)
+        col=['#443957','#7c3154','#25544a'][suffix]
         im.paste(Image.open('%s/%d_%s.png'%(tmp,i,suffix)),(x,y))
         if paired:
-            d.rectangle((x+8,y+8,x+86,y+34),fill=col)
-            d.text((x+47,y+21),label,anchor='mm',fill='white',font=font(14,True))
+            width=max(78,int(d.textlength(label,font=font(14,True)))+20)
+            d.rectangle((x+8,y+8,x+8+width,y+34),fill=col)
+            d.text((x+8+width//2,y+21),label,anchor='mm',fill='white',font=font(14,True))
 im.save(out,quality=91)
-`,tmp,out,String(S),String(+paired),...labels,...names.flat()]);
+`,tmp,out,String(S),String(+paired),String(labels.length),...labels,...names.flat()]);
 console.log('wrote',out,'('+fields.length+' views)');

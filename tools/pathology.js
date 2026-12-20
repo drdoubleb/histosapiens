@@ -31,12 +31,24 @@ for(const c of cases){
   // in individual cases and in the composed syndrome itineraries.
   const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
-  if(['aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip'].includes(c.id))assert.deepEqual(sections,[0],c.id);
+  if(['aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(c.id==='fap')assert.deepEqual(sections,[0,1],c.id)
 }
 // Previously shared links should still reach the same tissue, even if
 // a finding has a new caption, position or place in its itinerary.
 for(const [id,finding,part] of [
+  ['amyloid','interstitial-deposits','interstitial deposit'],
+  ['amyloid','pericapillary-deposits','pericapillary deposit'],
+  ['amyloid','pericellular-deposits','pericellular deposit'],
+  ['amyloid','confluent-deposits','confluent deposits'],
+  ['amyloid','mesangium','mesangial deposit'],
+  ['amyloid','capillary-walls','capillary wall deposit'],
+  ['amyloid','arterioles','arteriolar wall deposit'],
+  ['amyloid','advanced-glomerulus','confluent deposits'],
+  ['amyloid','space-of-disse','perisinusoidal deposit'],
+  ['amyloid','portal-tract','hepatic arteriole'],
+  ['amyloid','fat-pad','septal deposit'],
+  ['amyloid','adipocytes','pericellular deposit'],
   ['uip','architecture','honeycomb space'],
   ['uip','bronchiolar-metaplasia','bronchiolar metaplasia'],
   ['uip','fibrosis','fibroblastic focus'],
@@ -91,6 +103,71 @@ for(const [id,finding,part] of [
 }
 E.setPathology('');
 assert.throws(()=>E.setPathology('unknown'),RangeError);
+// A stain is an alternate view of the same deposits. Each guided centre
+// is extracellular and positive. At the identical location in the control,
+// even blood and muscle must stay dark under crossed polarizers.
+assert.throws(()=>E.setStain('unknown'),RangeError);
+const amyloid=cases.find(c=>c.id==='amyloid');
+assert(amyloid.stains);
+E.setPlane(0);
+for(const sex of [0,1])for(const s of amyloid.stops){
+  const x=s.x*1000,y=s.y*1000;
+  E.setSex(sex);E.setPathology('amyloid');
+  const base=E.identify(x,y,0.25);
+  for(const stain of ['congo','polarized']){
+    E.setStain(stain);
+    const {organ,part,rgb:[r,g,b]}=E.identify(x,y,0.25);
+    assert.equal(organ,base.organ);assert.equal(part,base.part);
+    assert(stain==='congo'?r-g>85&&r-b>90:g>65&&g>r&&g>b,s.id+' '+stain);
+    E.setPathology('');
+    if(stain==='polarized')assert(Math.max(...E.identify(x,y,0.25).rgb)<=40,s.id);
+    E.setPathology('amyloid');
+    // Check a shifted crop after changing stain and pathology. This also
+    // exercises the low-power averaging used by the overview.
+    for(const px of [0.25,1,4,16,128,500]){
+      const full=new Uint8ClampedArray(16*16*4),crop=new Uint8ClampedArray(8*8*4);
+      E.renderTile(x-8*px,y-8*px,px,16,full);
+      E.setStain();E.setPathology('');E.identify(x,y,1);
+      E.setStain(stain);E.setPathology('amyloid');
+      E.renderTile(x-5*px,y-4*px,px,8,crop);
+      for(let j=0;j<8;j++)assert.deepEqual(crop.subarray(32*j,32*j+32),
+        full.subarray(64*(j+4)+12,64*(j+4)+44),s.id+' '+stain+' at '+px)
+    }
+  }
+  E.setStain();assert.deepEqual(E.identify(x,y,0.25),base,s.id)
+}
+E.setPathology('');
+for(const mode of ['polarized','congo','']){
+  E.setStain(mode);
+  const rgba=new Uint8ClampedArray(4),glass=mode==='polarized'?[7,9,13]:[247,246,249];
+  E.renderTile(-500000,-500000,1,1,rgba);
+  assert.deepEqual(Array.from(rgba),[...glass,255]);
+  assert.deepEqual(E.identify(-500000,-500000,1).rgb,glass)
+}
+// Compare an early tuft to a heavily infiltrated one and check that
+// interstitial deposits leave myocardial nuclei and sinusoids visible.
+function amyloidField(id,x,y,step=2){
+  E.setPathology(id);
+  const counts=new Map();
+  for(let j=-32;j<32;j++)for(let i=-32;i<32;i++){
+    const {part}=E.identify(x+step*i,y+step*j,0.5);
+    counts.set(part,(counts.get(part)||0)+1)
+  }
+  return label=>counts.get(label)||0
+}
+const muscle=amyloidField('',75675.5,499873.8),infiltrated=amyloidField('amyloid',75675.5,499873.8);
+assert(infiltrated('Amyloid · interstitial deposit')>200);
+assert.equal(infiltrated('Cardiomyocyte nucleus'),muscle('Cardiomyocyte nucleus'));
+assert(infiltrated('Myocardial capillary')>0&&infiltrated('Myocardial capillary')<muscle('Myocardial capillary'));
+const early=amyloidField('amyloid',-102129,748011),late=amyloidField('amyloid',97079,753450);
+assert(early('Amyloid · mesangial deposit')>200&&late('Amyloid · confluent deposits')>1000);
+assert(early('Glomerular capillary')>late('Glomerular capillary')*1.5);
+const plates=amyloidField('amyloid',-109170,628617);
+assert(plates('Amyloid · perisinusoidal deposit')>800);
+assert.equal(plates('Hepatic sinusoid'),amyloidField('',-109170,628617)('Hepatic sinusoid'));
+const pad=amyloidField('amyloid',153156,727376,4);
+assert(pad('Amyloid · pericellular deposit')>100&&pad('Amyloid · septal deposit')>100);
+E.setPathology('');
 const tour=stops(),basic=tour.filter(s=>s.basic);
 assert(basic.length>=40&&basic.length<=50);
 for(const s of tour){
@@ -100,7 +177,7 @@ for(const s of tour){
 // A colour change by itself is not enough. At high power, each guided
 // field must land in the intended lesion, including sites in a syndrome.
 const markers={
-  uip:/UIP · /,nsip:/NSIP · /,
+  amyloid:/Amyloid · /,uip:/UIP · /,nsip:/NSIP · /,
   'renal-vhl':/Clear cell (?:RCC|renal cell carcinoma)|Renal cyst/,
   'serous-cystadenoma':/Serous cystadenoma|Simple pancreatic cyst/,
   hemangioblastoma:/Hemangioblastoma/,
@@ -306,6 +383,11 @@ for(const [x,y] of [[-131000,515000],[129700,539000]]){
   assert(n('Alveoli')>4500&&n('NSIP · fibrotic septum')>1000&&n('NSIP · interstitial lymphocyte')>70);
   assert.equal(n('UIP · honeycomb space'),0)
 }
+// A deeper focus without moving the residual air space or its lining.
+E.setPathology('uip');
+for(const [y,label] of [[537868,'residual air space'],[537873,'reactive type II pneumocytes'],
+  [538003,'fibroblastic focus'],[538030,'dense fibrosis']])
+  assert.equal(E.identify(-90739,y,0.25).part,'UIP · '+label);
 const bud=lungField('uip',-90739,537919,5),wall=lungField('uip',-128300,511673,2);
 for(const label of ['myofibroblast','reactive type II pneumocytes','fibroblastic focus','dense fibrosis'])
   assert(bud('UIP · '+label)>90,label);

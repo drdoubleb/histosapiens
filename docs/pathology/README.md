@@ -6,7 +6,7 @@ Choose **Pathology** in the left panel, or use **Menu** on a phone. Choose a cas
 
 In each two-row comparison, both rows use the same plane, coordinates and scale. The upper row shows normal tissue unless marked *before* or **UIP**. Switch between **Normal** and **Pathology** to repeat the comparison anywhere on the slide. On a phone, the ⇄ button at the top does the same.
 
-These are illustrative H&E sections. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
+These are illustrative sections shown in H&E by default. [Systemic AL amyloidosis](#systemic-al-amyloidosis) also has Congo red and polarized views. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
 
 ## Papillary thyroid carcinoma
 
@@ -136,6 +136,8 @@ In [honeycombing](https://www.drdoubleb.com/histosapiens/#case=uip&finding=archi
 
 - **Spatial heterogeneity** is easiest to see [where a scar ends](https://www.drdoubleb.com/histosapiens/#case=uip&finding=scar-edge). Follow the abrupt change from dense fibrosis to nearly normal lung.
 - **Temporal heterogeneity** is visible at higher power in the [same field](https://www.drdoubleb.com/histosapiens/#case=uip&finding=fibrosis). A pale convex focus of myofibroblasts lies between a layer of reactive pneumocytes and older, less cellular collagen.
+
+[Compare the earlier and revised focus](uip-depth.webp). At the center of the guided field the pale zone is now about 142 µm deep, up from 96 µm. Trace its lower edge into the scar. The air-space contour and the layer of reactive pneumocytes stay in the same place.
 
 UIP is a pattern of injury with several possible causes. This case illustrates idiopathic pulmonary fibrosis (IPF). In practice the diagnosis requires clinical and imaging correlation and exclusion of other causes, including exposures and connective tissue disease.
 
@@ -270,6 +272,36 @@ The selected example of t(8;21) AML has hypercellular marrow, particularly in th
 ![Normal and leukemic marrow in C2 and a rib, circulating blasts and an Auer rod in ventricular blood](aml.webp)
 
 These are sections through blood-filled spaces. They illustrate a case with circulating blasts and reduced red cells and platelets. They cannot supply a differential count. The fusion is a genetic finding and requires testing. Tiny capillaries drawn as isolated red cells retain their usual appearance.
+
+## Systemic AL amyloidosis
+
+[Open the case](https://www.drdoubleb.com/histosapiens/#case=amyloid). All 15 findings are in one coronal section. Begin with **H&E** and decide which material is outside the cells. Select **Congo red** to find salmon-red deposits. Choose **Polarized** to examine the same Congo red section under simulated crossed polarizers. Toggle **Normal** at any step to keep the same field and stain.
+
+[See the stain controls in the viewer](amyloid-viewer.jpg). On a phone, the three stain buttons stay at the top when the menu closes. **Copy link** remembers the view, including the stain and the Normal comparison.
+
+![Normal tissue above AL amyloid in myocardium, glomerulus, liver and abdominal fat](amyloid.webp)
+
+### Heart
+
+Find a [longitudinal bundle](https://www.drdoubleb.com/histosapiens/#case=amyloid&finding=interstitial-deposits). The pale ribbons between muscle fibers can be subtle on H&E. Follow one beside the capillary. Under crossed polarizers the deposit lights up and the red cells in the lumen stay dark. In [cross section](https://www.drdoubleb.com/histosapiens/#case=amyloid&finding=pericellular-deposits&stain=polarized), individual myocytes sit inside irregular cuffs. Where cuffs merge, only small islands of muscle remain. Widespread infiltration can reduce ventricular compliance.
+
+![Longitudinal fibers, a capillary, myocytes in cross section and confluent deposits, shown in H&E, Congo red and polarized light](amyloid-heart.webp)
+
+### Kidneys
+
+Compare a [partly involved tuft](https://www.drdoubleb.com/histosapiens/#case=amyloid&finding=mesangium&stain=congo) with [a heavily involved tuft in the opposite kidney](https://www.drdoubleb.com/histosapiens/#case=amyloid&finding=advanced-glomerulus&stain=congo). Amyloid expands the mesangium and thickens capillary walls. Look for narrowing and loss of loops as deposits coalesce. Involvement of the filtration barrier helps explain heavy proteinuria. At the [vascular pole](https://www.drdoubleb.com/histosapiens/#case=amyloid&finding=arterioles&stain=polarized), trace the deposits into the walls of the two arterioles.
+
+![Mesangial, capillary wall and arteriolar deposits and advanced replacement of a glomerulus, with the same fields in all three views](amyloid-kidney.webp)
+
+### Liver and abdominal fat
+
+In the [space of Disse](https://www.drdoubleb.com/histosapiens/#case=amyloid&finding=space-of-disse&stain=congo), deposits run between the sinusoidal lining and hepatocytes. The plates become narrow but red cells still mark open sinusoids. In the portal tract, compare the small artery with the nearby bile duct and portal venule. In [subcutaneous fat](https://www.drdoubleb.com/histosapiens/#case=amyloid&finding=fat-pad), follow an involved septum into patchy rings around individual adipocytes. Abdominal fat is an accessible sampling site. A negative sample cannot exclude systemic amyloidosis.
+
+![Hepatic plates, portal tract, fat septum and adipocytes, shown in H&E, Congo red and polarized light](amyloid-liver-fat.webp)
+
+**What the stains establish.** The case assumes that separate protein typing has established immunoglobulin light chain (AL) amyloidosis. Transthyretin (ATTR) and other amyloid types can also stain with Congo red and show apple-green birefringence. Identifying the precursor requires typing, for example by mass spectrometry of the deposits.
+
+**Limits of the model.** The polarized view uses a fixed pattern of local orientations to show variation from dim areas to bright green and yellow-green. Real colors also depend on section thickness, staining and optics. This model reserves the bright signal for amyloid and omits other sources of birefringence such as collagen. The fields illustrate selected organ manifestations. They do not simulate the underlying plasma cell clone.
 
 ## Systemic lupus erythematosus
 

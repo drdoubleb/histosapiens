@@ -1373,6 +1373,7 @@ function wallAt(x,y,X,Y){const acral=mx(sstep(1690,1720,Y),abs(X)>236&&Y<990?sst
 function bodyWall(x,y,px,dB){
   if(gWs){gWs.wall(x,y,px,dB,gWs);return}   // a part of the body redrawn with an outline of its own
   const X=x/1000,Y=y/1000,acral=wallAt(x,y,X,Y),sk=wSk,ft=wFt;
+  if(pathOn('amyloid')&&amyloidFat(x,y,px,-dB*1000-sk,ft))return;
   // the armpit: apocrine glands, each with its duct, among the coarse hairs and the eccrine glands
   if(apoZone(X,Y)){const dep=-dB*1000;if(dep<3500&&apoGland(x,y,px,dep,X,Y))return;apZ=1}
   wallLayers(x,y,px,-dB*1000,X,Y,acral,S.body,sk,ft);apZ=0;

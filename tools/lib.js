@@ -15,6 +15,8 @@ function engine(dir,plane,sex){const f=path.resolve(dir||BUILD,'engine.js');
   // an explicit REF_PATHOLOGY='' without silencing misspelled IDs.
   const id=dir===REF?process.env.REF_PATHOLOGY??process.env.PATHOLOGY:process.env.PATHOLOGY;
   if(id&&E.setPathology)E.setPathology(id);
+  const stain=dir===REF?process.env.REF_STAIN??process.env.STAIN:process.env.STAIN;
+  if(stain)E.setStain(stain);
   E.setSex(sex|0);E.setPlane(plane|0);return E}
 const hasRef=()=>fs.existsSync(path.join(REF,'engine.js'));
 

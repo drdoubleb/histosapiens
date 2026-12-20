@@ -99,6 +99,13 @@ function uipDome(u){
   const a=mx(0,1-u*u/(uipRadius*uipRadius));
   return a*a*(uipPeak+11*sin(u/63)+6*cos(u/38))
 }
+// Extend the young matrix into the underlying scar. Give its deep
+// border a shallower curve than the surface, with the same two ends.
+// The air space and its lining depend only on the original dome.
+function uipRoot(u){
+  const a=mx(0,1-u*u/(uipRadius*uipRadius));
+  return 0.5*uipPeak*a*(0.4+0.6*a)
+}
 // A convex subepithelial cap of loose, pale matrix with stacked
 // myofibroblasts. Count the epithelial cells along the curved surface.
 function uipBud(x,y,px,d){
@@ -110,7 +117,7 @@ function uipBud(x,y,px,d){
     oH+=mix(0.372,0.098+nucl(t+(a-0.5)*2,v,3.86,3.38,1,0,px,1.79,0.75),k);
     return
   }
-  const top=d-12,fade=sstep(0,28,h)*sstep(h+10,h-15,top);
+  const depth=h+uipRoot(u),fade=sstep(0,28,depth)*sstep(depth+10,depth-15,d-12);
   gLab=UIP+'fibroblastic focus';
   if(fade<1){
     fibro(x,y,px,0.61,4150);
@@ -123,10 +130,10 @@ function uipBud(x,y,px,d){
   const i=vI,j=vJ;
   let n=0;
   if(k&&vF<5.5){
-    // Keep the entire spindle below the lining. Test its centre in
+    // Keep each spindle between lining and scar. Test its centre in
     // the same curved coordinates used for the rows of spindle cells.
     const du=vDx/0.57,U=u-du,H=uipDome(U),V=v-vDy,
-      W=V-3.5*sin(U/31+V/53),clear=mn(W+0.44*H-12,12+0.56*H-W);
+      W=V-3.5*sin(U/31+V/53),clear=mn(W+0.44*H-12,12+uipRoot(U)+0.56*H-W);
     if(clear>5){
       const a=0.53*(h2(i,j,4125)-0.5),r=mn(5.23+2.63*h2(i,j,4126),1.49*cellInr(i,j,12.6,0.66,4124));
       n=nucl(du,vDy,r,1.65+0.53*h2(i,j,4127),cos(a),sin(a),px,1.99,0.43);
@@ -162,7 +169,7 @@ function uipLung(x,y,px,o){
     if(w)space=mix(space,-uipV-uipHeight,w);
     if(space>0){
       gLab=UIP+'residual air space'
-    }else if(w===1&&abs(uipU)<uipRadius+12&&-space<mn(181,uipHeight+45)){
+    }else if(w===1&&abs(uipU)<uipRadius+12&&uipV<45+uipRoot(uipU)){
       uipBud(x,y,px,-space)
     }else{
       gLab=UIP+'fibrotic septum';

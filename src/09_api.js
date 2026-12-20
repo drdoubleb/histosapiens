@@ -14,7 +14,7 @@ const BUILD=[buildCoronal,buildSagittal,buildTransverse];
 let gPl=0,cR=0,cG=0,cB=0;
 let gDb=0;   // mm from the surface of the body at the point being drawn (negative inside)
 let gWs=null;   // where a part of the body is redrawn with an outline of its own (P.sub, below), that part: its wall draws the body wall there
-const GL_R=247,GL_G=246,GL_B=249;
+let GL_R=247,GL_G=246,GL_B=249;
 const tc=[];let tcN=0;
 // Each list covers a 32 mm strip and the next one. Thus a point probe or
 // small tile can straddle a strip boundary without merging lists. Wide
@@ -108,7 +108,7 @@ function subOut(L,X,Y,dB){for(let i=0;i<L.length;i++){const a=L[i];if(X<a.x0||X>
   const ds=sdf(a.sh,X,Y);gWs=a;return w>=1?ds:dB+(ds-dB)*w}return dB}
 // One sample: the stain at a point, as a colour (cR, cG, cB), and its names (gOrg, gLab).
 function sample(x,y,px){
-  gX=x;gY=y;gP=px;oH=0;oE=0;oR=0;oK=0;oY=0;gOrg='Glass';gLab='';
+  gX=x;gY=y;gP=px;oH=0;oE=0;oR=0;oK=0;oY=0;oAmy=0;gOrg='Glass';gLab='';
   const P=PL[gPl],X=x/1000,Y=y/1000,e=px/2000;let dB=sdf(P.body,X,Y),app=0;gWs=null;
   for(let i=0;i<tCount;i++){const a=tOutline[i];if(X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
     const ds=sdf(a.sh,X,Y);if(ds<dB){dB=ds;app=tApp[i]}}
@@ -116,9 +116,12 @@ function sample(x,y,px){
   tissueAt(x,y,px,dB<0?dB:0,app,P);
   if(oH<0)oH=0;if(oE<0)oE=0;
   if(secDetail)sectionStain(x,y);
-  cR=250*exp(-(0.65*oH+0.045*oE+0.06*oR+oK+0.10*oY));
-  cG=248*exp(-(0.70*oH+0.85*oE+0.82*oR+oK+0.35*oY));
-  cB=250*exp(-(0.29*oH+0.47*oE+0.70*oR+oK+0.85*oY));
+  if(stainMode)congoColor(x,y,px);
+  else{
+    cR=250*exp(-(0.65*oH+0.045*oE+0.06*oR+oK+0.10*oY));
+    cG=248*exp(-(0.70*oH+0.85*oE+0.82*oR+oK+0.35*oY));
+    cB=250*exp(-(0.29*oH+0.47*oE+0.70*oR+oK+0.85*oY));
+  }
   if(dB>-e){const c=0.5-dB/(2*e);cR=GL_R+(cR-GL_R)*c;cG=GL_G+(cG-GL_G)*c;cB=GL_B+(cB-GL_B)*c}
 }
 // The same for a tile that reaches a part of the body redrawn with an outline of its own (P.tsub): sample(), line for line, but for the one that
@@ -126,7 +129,7 @@ function sample(x,y,px){
 // compiled into sample() but called, sample by sample, and the hand, which is those tiles, drew 2 to 4% more slowly than before. A change to
 // either of the two is a change to both.
 function sampleS(x,y,px){
-  gX=x;gY=y;gP=px;oH=0;oE=0;oR=0;oK=0;oY=0;gOrg='Glass';gLab='';
+  gX=x;gY=y;gP=px;oH=0;oE=0;oR=0;oK=0;oY=0;oAmy=0;gOrg='Glass';gLab='';
   const P=PL[gPl],X=x/1000,Y=y/1000,e=px/2000;let dB=sdf(P.body,X,Y),app=0;gWs=null;
   dB=subOut(P.tsub,X,Y,dB);
   for(let i=0;i<tCount;i++){const a=tOutline[i];if(X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
@@ -135,9 +138,12 @@ function sampleS(x,y,px){
   tissueAt(x,y,px,dB<0?dB:0,app,P);
   if(oH<0)oH=0;if(oE<0)oE=0;
   if(secDetail)sectionStain(x,y);
-  cR=250*exp(-(0.65*oH+0.045*oE+0.06*oR+oK+0.10*oY));
-  cG=248*exp(-(0.70*oH+0.85*oE+0.82*oR+oK+0.35*oY));
-  cB=250*exp(-(0.29*oH+0.47*oE+0.70*oR+oK+0.85*oY));
+  if(stainMode)congoColor(x,y,px);
+  else{
+    cR=250*exp(-(0.65*oH+0.045*oE+0.06*oR+oK+0.10*oY));
+    cG=248*exp(-(0.70*oH+0.85*oE+0.82*oR+oK+0.35*oY));
+    cB=250*exp(-(0.29*oH+0.47*oE+0.70*oR+oK+0.85*oY));
+  }
   if(dB>-e){const c=0.5-dB/(2*e);cR=GL_R+(cR-GL_R)*c;cG=GL_G+(cG-GL_G)*c;cB=GL_B+(cB-GL_B)*c}
 }
 // render a square tile: world origin (um), pixel size (um), n pixels per side, RGBA out
@@ -159,7 +165,7 @@ function renderTile(x0,y0,px,n,out){
     out[k+3]=255;k+=4}
 }
 function identify(x,y,px){bsProjection=null;sectionLevel(px);cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1,px);(plane().tsub?sampleS:sample)(x,y,px);return {organ:gOrg,part:gLab,projected:bsProjection,rgb:[cR,cG,cB]}}
-const API={renderTile,identify,setPathology,pathologies,
+const API={renderTile,identify,setPathology,setStain,pathologies,
   setSex:function(v){gSex=v?1:0},
   setPlane:function(v){gPl=v===1?1:v===2?2:0},
   planes:['Coronal','Sagittal','Transverse']};
