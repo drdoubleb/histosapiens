@@ -27,11 +27,15 @@ linkIds(stops(),'tour');
 const ids=linkIds(cases,'cases');
 for(const c of cases){
   linkIds(c.stops,c.id);
+  if(c.stains){
+    assert.equal(new Set(c.stains).size,c.stains.length);
+    for(const id of c.stains)assert(E.stains.get(id)?.scope,c.id+' / '+id)
+  }
   // Switching section resets the camera to a whole slide. Catch detours
   // in individual cases and in the composed syndrome itineraries.
   const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
-  if(['aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al'].includes(c.id))assert.deepEqual(sections,[0],c.id);
+  if(['reactive','tb','giardia','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(c.id==='fap')assert.deepEqual(sections,[0,1],c.id)
 }
 // Previously shared links should still reach the same tissue, even if
@@ -113,7 +117,8 @@ for(const [id,finding,part] of [
 }
 E.setPathology('');
 assert.throws(()=>E.setPathology('unknown'),RangeError);
-// Staining must preserve labels, tissue geometry and crop continuity.
+// The underlying tissue stays in place. Only AFB resolves a bacillus
+// that cannot be identified among the necrotic debris on H&E.
 // The original amyloid fields all point directly into extracellular deposits.
 assert.throws(()=>E.setStain('unknown'),RangeError);
 const amyloid=cases.find(c=>c.id==='amyloid');
@@ -121,12 +126,16 @@ assert(amyloid.stains);
 E.setPlane(0);
 for(const c of cases.filter(c=>c.stains))for(const sex of [0,1])for(const s of c.stops){
   const x=s.x*1000,y=s.y*1000;
-  E.setSex(sex);E.setPathology(c.id);
+  E.setPlane(s.pl);E.setSex(sex);E.setPathology(c.id);
   const base=E.identify(x,y,0.25);
   for(const stain of c.stains){
     E.setStain(stain);
     const {organ,part,rgb:[r,g,b]}=E.identify(x,y,0.25);
-    assert.equal(organ,base.organ);assert.equal(part,base.part);
+    assert.equal(organ,base.organ);
+    if(stain==='afb'&&s.id==='acid-fast-bacilli'){
+      assert.equal(base.part,'Tuberculosis · caseous necrosis');
+      assert.equal(part,'Acid-fast bacillus')
+    }else assert.equal(part,base.part);
     if(c===amyloid&&!['renal-comparison','marrow-clone','plasma-cell'].includes(s.id)&&
        (stain==='congo'||stain==='polarized'))assert(stain==='congo'?r-g>85&&r-b>90:g>65&&g>r&&g>b,s.id+' '+stain);
     E.setPathology('');
@@ -147,7 +156,7 @@ for(const c of cases.filter(c=>c.stains))for(const sex of [0,1])for(const s of c
   E.setStain();assert.deepEqual(E.identify(x,y,0.25),base,s.id)
 }
 E.setPathology('');
-for(const mode of [...amyloid.stains,'']){
+for(const mode of E.stains.keys()){
   E.setStain(mode);
   const rgba=new Uint8ClampedArray(4),glass=mode==='polarized'?[7,9,13]:[247,246,249];
   E.renderTile(-500000,-500000,1,1,rgba);
@@ -305,6 +314,7 @@ for(const s of tour){
 // A colour change by itself is not enough. At high power, each guided
 // field must land in the intended lesion, including sites in a syndrome.
 const markers={
+  reactive:/Reactive node · /,tb:/Tuberculosis · /,giardia:/Giardia · /,
   amyloid:/(?:Amyloid|AL) · /,myeloma:/Myeloma · /,'myeloma-al':/(?:Myeloma|Amyloid) · /,
   uip:/UIP · /,nsip:/NSIP · /,
   'renal-vhl':/Clear cell (?:RCC|renal cell carcinoma)|Renal cyst/,
@@ -457,7 +467,16 @@ for(const c of cases){
 // Switch directly between independent cases in a single engine. Compare
 // with normal at the same points, including the breast and axillary node
 // after the other anatomy has been drawn.
-const independent=['pca','pdac','chl','osteo','fl','gbm','med','lung','ftc','gct','idc','rcc','athero'];
+// Two matched findings should stay in register even when the field is
+// reached via another case. The fourth view is the native, smaller node.
+const nodes=cases.filter(c=>c.compareGroup==='nodes');
+assert.deepEqual(nodes.map(c=>c.id),['chl','fl','reactive']);
+for(const id of ['supraclavicular-node','follicle-comparison']){
+  const positions=nodes.map(c=>{const {x,y,w,h,pl}=c.stops.find(s=>s.id===id);return [x,y,w,h,pl]});
+  for(const pos of positions)assert.deepEqual(pos,positions[0],id);
+  for(const c of nodes)assert.deepEqual(c.stains,nodes[0].stains)
+}
+const independent=['tb','giardia','pca','pdac','chl','osteo','fl','gbm','med','lung','ftc','gct','idc','rcc','athero'];
 for(const id of independent)for(const st of cases.find(c=>c.id===id).stops){
   E.setPlane(st.pl);E.setSex(st.sex||0);
   const point=[st.x*1000,st.y*1000,0.5];
@@ -465,7 +484,15 @@ for(const id of independent)for(const st of cases.find(c=>c.id===id).stops){
   E.setPathology(id);const lesion=E.identify(...point);
   for(const other of independent)if(other!==id){
     E.setPathology(other);
-    assert.deepEqual(E.identify(...point),normal,other+' leaked into '+st.t)
+    const q=E.identify(...point);
+    // Both lymphomas affect the same node. Check the newly selected
+    // case and make sure the old label is gone.
+    if((id==='fl'&&other==='chl'||id==='chl'&&other==='fl')&&
+       lesion.organ==='Level VB · Left supraclavicular node'){
+      assert.equal(q.organ,lesion.organ);
+      assert.notDeepEqual(q,normal,other+' missing from shared node');
+      assert(!markers[id].test(q.part),id+' persisted in '+other)
+    }else assert.deepEqual(q,normal,other+' leaked into '+st.t)
   }
   E.setPathology(id);assert.deepEqual(E.identify(...point),lesion,st.t+' on reactivation')
 }

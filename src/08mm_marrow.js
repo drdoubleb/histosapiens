@@ -5,8 +5,8 @@ function mmMark(edge,c,n,hof,px,kappa,w,i,j){
   if(stainMode==='cd138'){
     const affinity=h2(i,j,4916),rim=aa(0.54+0.51*affinity-edge,px+0.72),
       base=(0.54+0.26*affinity)*(1-0.19*hof);
-    oDAB=mx(oDAB,cyt*mix(base,0.89+0.11*affinity,rim))
-  }else if(stainMode===(kappa?'kappa':'lambda'))oDAB=mx(oDAB,cyt*(1-0.71*hof))
+    oMarker=mx(oMarker,cyt*mix(base,0.89+0.11*affinity,rim))
+  }else if(stainMode===(kappa?'kappa':'lambda'))oMarker=mx(oMarker,cyt*(1-0.71*hof))
 }
 // The plane of section can miss the Golgi region. When visible it
 // curves around one side of the nucleus, fading into the cytoplasm.
@@ -141,7 +141,7 @@ function mmPlasmaField(x,y,px,room=1e9,cord=false,lesion,mmMeg=false,mmMDx=0,mmM
     E=mix(E,e,w);H=mix(H,h,w);R=mix(R,r,w)
   }
   if(immuneStain&&w<1){
-    oDAB+=mmMeanDAB(cord)*(1-w)
+    oMarker+=mmMeanDAB(cord)*(1-w)
   }
   oE+=E;oH+=H;oR+=R
 }

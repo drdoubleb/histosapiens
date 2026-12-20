@@ -1,16 +1,16 @@
-// One DAB coverage value per sample, regardless of the size of the panel.
-// Tissue renderers contribute only for the selected marker.
-let oDAB=0;
 function immuneColor(x,y,px){
   // The clone secretes lambda. Some AL deposits retain weak, uneven
   // immunoreactivity in this example. The casts are much more avid.
-  let m=oDAB;
+  let m=oMarker;
   if(oAmy&&stainMode==='lambda'){
     m+=oAmy*(0.30+detL(px,4,48)*0.35*(vnoise(x/43,y/37,4830)-0.5))
   }
   // Blue nuclear counterstain with a faint warm background. Mix the
   // transmitted light from DAB-positive and negative fractions at edges.
-  const h=oH*0.86,e=oE+0.68*oR;
+  // Strong nuclear DAB obscures part of the blue counterstain.
+  // Leave the nuclear contrast intact where the marker is absent.
+  const h=oH*(nuclearStain?0.86*(1-0.78*mn(1,m)):0.86),
+    e=oE+0.68*oR;
   cR=250*exp(-0.82*h-0.075*e-oK-0.1*oY);
   cG=248*exp(-0.62*h-0.081*e-oK-0.31*oY);
   cB=248*exp(-0.34*h-0.105*e-oK-0.77*oY);

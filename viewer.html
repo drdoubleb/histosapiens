@@ -182,6 +182,7 @@ body.bare #side{display:none} body.bare #hide{display:block}
 .stains{grid-template-columns:auto 1fr 1fr;gap:2px;padding:3px;border-radius:8px;background:#15121b}
 #stains:not([hidden]){display:grid;margin-top:6px}
 .stains.pairs{grid-template-columns:1fr 1fr}
+.stains.expanded{grid-template-columns:repeat(3,1fr)}
 .stainScope{grid-column:1/-1;color:#d0c9dc;font-size:11.5px;line-height:1.35;padding:4px 6px;text-wrap:pretty}
 .stainScope a{color:#cebeff;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 .stainScope a:hover{color:white}
@@ -189,7 +190,9 @@ body.bare #side{display:none} body.bare #hide{display:block}
 .stains button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--eosin)}
 .stains [data-stain=congo]::before{background:#ff8463}
 .stains [data-stain=polarized]::before{background:#b5dc69}
-.stains [data-stain=cd138]::before{background:#c38c60}
+.stains .immunostain::before{background:#c38c60}
+.stains [data-stain=afb]::before{background:#ff4264}
+.stains [data-stain=giemsa]::before{background:#8883ed}
 .stains button:has(span)::before{display:none}
 .stains span{color:#efbb8a;font:600 14px/1 var(--body)}
 .stains button:hover{color:white;background:#ffffff14}
@@ -221,6 +224,23 @@ body.bare #quickCase:not([hidden]){display:block}
   #side:has(#caseInfo:not([hidden])){max-height:calc(100% - 116px)}
   #side:has(#caseInfo:not([hidden])) header :is(h1,#home){display:none}
   #side:has(#caseInfo:not([hidden])) #plsw{margin:0 32px 0 0}
+}
+/* Reserve space for the findings below larger panels on short screens.
+   A phone menu can temporarily cover the navigation bar. */
+@media(min-height:541px) and (max-height:745px),
+       (min-height:541px) and (max-width:760px) and (max-height:785px){
+  #side:has(#stains.expanded:not([hidden])) header{padding:6px 12px}
+  #side:has(#stains.expanded:not([hidden])) :is(h1,#home){display:none}
+  #side:has(#stains.expanded:not([hidden])) .sw{margin-top:5px}
+  #side:has(#stains.expanded:not([hidden])) #plsw{margin-right:32px}
+  #side:has(#stains.expanded:not([hidden])) #labelToggle{min-height:28px;margin:0;padding:5px 0}
+  #side:has(#stains.expanded:not([hidden])) #sections{margin-bottom:5px}
+  #side:has(#stains.expanded:not([hidden])) #sections button{padding:4px}
+  #side:has(#stains.expanded:not([hidden])) #tourhead{padding:4px 16px 2px}
+}
+@media(max-width:760px) and (min-height:541px) and (max-height:735px){
+  #side:has(#stains.expanded:not([hidden])):not(.searching){max-height:none;bottom:8px}
+  #side:has(#stains.expanded:not([hidden])) #stains button{min-height:28px;padding:3px}
 }
 @media(max-height:540px){
   #side{overflow-y:auto}
@@ -394,6 +414,8 @@ body.bare #title{left:270px}
   body:has(#quickCase:not([hidden])) #title{top:64px}
   body.bare:has(#quickStains:not([hidden])) #title{top:140px}
   body.bare:has(#quickStains:not([hidden]) .stainScope:not([hidden])) #title{top:188px}
+  body.bare:has(#quickStains.expanded:not([hidden])) #title{top:176px}
+  body.bare:has(#quickStains.expanded:not([hidden]) .stainScope:not([hidden])) #title{top:220px}
   #title .t{font-size:27px;margin:7px 0 3px}
 }
 </style>
@@ -418,7 +440,7 @@ const view={x:0,y:(SL.y0+SL.y1)*500,s:2400,fit:true}; // centre (um), um per CSS
 // The engine exposes the case catalogue without setting up any anatomy.
 // Each worker, and the synchronous fallback, sets its own case for every job.
 const eng=HistoEngine(),cases=eng.pathologies;
-let pathology='',stain='';
+let pathology='',stain='',labelStain='';
 if(small())document.body.classList.add('bare');
 
 // ---------- tiles ----------
@@ -475,9 +497,9 @@ function locateIn(E,st){
 }
 function answerQ(E,j){
   E.setPlane(j.plane);E.setSex(j.sex);E.setPathology(j.path);
-  // Keep the navigator and label probes in H&E. The stained slide has
-  // the same anatomy, even where crossed polarizers extinguish the light.
-  E.setStain('');
+  // Use H&E for the navigator and for labels unless the stain reveals
+  // an otherwise invisible structure, such as an acid-fast bacillus.
+  E.setStain(j.stain||'');
   if(j.samples){
     const samples=[];
     for(let i=0;i<j.samples.length;i+=2){
@@ -856,8 +878,8 @@ function where(arrived=false){
   const [x,y]=spot||(hover?slidePoint(...hover):[view.x,view.y]),px=P0/2**levelFor(view.s/dpr,0);
   // The bottom bar and the callout share one sample. Recheck the live position
   // on reply, even if a new pointer move is still waiting on the throttle.
-  if(!lastPoint||lastPoint.x!==x||lastPoint.y!==y||lastPoint.px!==px||lastPoint.sex!==sex||lastPoint.plane!==plane||lastPoint.path!==pathology)
-    lastPoint={x,y,px,sex,plane,path:pathology};
+  if(!lastPoint||lastPoint.x!==x||lastPoint.y!==y||lastPoint.px!==px||lastPoint.sex!==sex||lastPoint.plane!==plane||lastPoint.path!==pathology||lastPoint.stain!==labelStain)
+    lastPoint={x,y,px,sex,plane,path:pathology,stain:labelStain};
   const point=lastPoint;
   if(x<SL.x0*1000||x>SL.x1*1000||y<SL.y0*1000||y>SL.y1*1000){spot=null;show('crumb','Stage');return}
   if(y<(SL.y0+250*labelScale())*1000){spot=null;show('crumb','Slide label');return}
@@ -1299,7 +1321,11 @@ function go(i,done,auto,fromSearch=false){
 }
 function setPlay(on){if(on&&!tour.length)return;playing=on;clearTimeout(playT);if(!on)hideTitle();$('play').setAttribute('aria-pressed',on?'true':'false');if(on)step()}
 function step(){if(!playing)return;go(cur+1,()=>{if(playing)playT=setTimeout(step,5200)},true)}
-function togglePanel(){pauseInspection();document.body.classList.toggle('bare');if(view.fit)fitNow();dirty=true}
+function togglePanel(){
+  pauseInspection();document.body.classList.toggle('bare');
+  if(!bare()&&caseView&&cur>0&&$('stains').classList.contains('expanded'))markStop();
+  if(view.fit)fitNow();dirty=true
+}
 function previous(){setPlay(false);go(cur<0?-1:cur-1)}
 $('play').addEventListener('click',()=>{$('play').blur();if(small())document.body.classList.add('bare');setPlay(!playing)});
 $('hide').addEventListener('click',togglePanel);$('close').addEventListener('click',togglePanel);

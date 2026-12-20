@@ -4,9 +4,9 @@ Choose **Pathology** in the left panel, or use **Menu** on a phone. Choose a cas
 
 ![The colon case in the coronal section with the hepatic and cerebral deposits marked](overview.jpg)
 
-In each two-row comparison, both rows use the same plane, coordinates and scale. The upper row shows normal tissue unless marked *before* or **UIP**. Switch between **Normal** and **Pathology** to repeat the comparison anywhere on the slide. On a phone, the ⇄ button at the top does the same.
+In each two-row comparison, both rows use the same plane, coordinates and scale. The row labels identify the tissue or stain. For example, the AFB plate has H&E above and the same field in AFB below. Switch between **Normal** and **Pathology** or the case name to repeat the comparison anywhere on the slide. On a phone, the ⇄ button at the top does the same.
 
-These are illustrative sections shown in H&E by default. [The three plasma cell cases](#multiple-myeloma-and-al-amyloidosis) also have simulated immunostains. Both cases with AL amyloidosis include Congo red and polarized views. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
+These are illustrative sections shown in H&E by default. The [lymph node](#reactive-follicular-hyperplasia) and [plasma cell](#multiple-myeloma-and-al-amyloidosis) cases include simulated immunostains. Both cases with AL amyloidosis include Congo red and polarized views. There are special stains for [tuberculosis](#pulmonary-tuberculosis) and [giardiasis](#giardiasis). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
 
 ## Papillary thyroid carcinoma
 
@@ -68,6 +68,14 @@ Trace the [narrower pancreatic duct](https://www.drdoubleb.com/histosapiens/#cas
 
 At the [infiltrating margin](https://www.drdoubleb.com/histosapiens/#case=pdac&finding=infiltrating-margin), islands of normal acini remain between tongues of dense collagen. In [Angulated glands](https://www.drdoubleb.com/histosapiens/#case=pdac&finding=angulated-glands), look for lumina that narrow to a point or fold inward along one side. Rounder profiles persist nearby. [Compare the same glands before and after the change.](pdac-glands.webp) In the [nerve](https://www.drdoubleb.com/histosapiens/#case=pdac&finding=inside-perineurium), follow the thin perineurium around both the myelinated axons and the invasive epithelium.
 
+## Giardiasis
+
+[Start at the duodenal villi](https://www.drdoubleb.com/histosapiens/#case=giardia&finding=duodenal-villi). The villi are well preserved in this example. Compare with [normal duodenum](giardia-normal.webp). Follow the brush border to find clusters of tiny, pale organisms along its luminal surface. Some trophozoites are free between villi. They remain outside the enterocytes.
+
+![Duodenal trophozoites between villi, against the brush border, in face view and in oblique section. H&E above and Giemsa below.](giardia.webp)
+
+Choose [Giemsa](https://www.drdoubleb.com/histosapiens/#case=giardia&finding=paired-nuclei&stain=giemsa) to bring out the blue cytoplasm. Look for two nuclei near the broad end of the pear-shaped profile, each with a dark central dot. In the [oblique profile](https://www.drdoubleb.com/histosapiens/#case=giardia&finding=oblique-profile&stain=giemsa), only one nucleus is in view. A [side view](https://www.drdoubleb.com/histosapiens/#case=giardia&finding=lateral-profile&stain=giemsa) shows the concave surface facing the brush border.
+
 ## Tubular adenoma
 
 Choose **Tubular adenoma** under **Digestive** to compare two conventional adenomas of the descending colon. Follow the vessels up the stalk of the first polyp into its lobulated head. At high power, the elongated nuclei sit at different heights but retain basal polarity. A few pale goblet cells remain. In the last field, compare the crowded glands of the broad-based polyp with the parallel crypts of the adjacent mucosa.
@@ -117,6 +125,16 @@ The peripheral nodule in the right upper lobe has a dense center and a less dist
 ![Lung adenocarcinoma from lepidic growth along existing alveoli to invasive glands and papillae](lung.webp)
 
 Toward the center, the normal alveolar framework gives way to irregular invasive glands in collagenous stroma. Compare the lumina of these acinar glands with the branching papillae. Each true papilla has a stromal core containing small blood vessels.
+
+## Pulmonary tuberculosis
+
+Start with the [right upper lobe](https://www.drdoubleb.com/histosapiens/#case=tb&finding=upper-lobe-cluster). Compare the small satellite granuloma with the confluent nodules nearby. Where the alveoli have disappeared, a rim of epithelioid histiocytes surrounds pink, granular caseous necrosis. A darker cuff of small lymphocytes lies farther out.
+
+![Normal lung above and the same sites with pulmonary tuberculosis below, from the cluster of nodules to an individual giant cell](tb.webp)
+
+At the [Langhans giant cell](https://www.drdoubleb.com/histosapiens/#case=tb&finding=langhans-giant-cell), trace the arc of nuclei near the edge of the cell. This arrangement occurs in several granulomatous diseases. Choose **AFB** and advance to [Acid-fast bacilli](https://www.drdoubleb.com/histosapiens/#case=tb&finding=acid-fast-bacilli&stain=afb). The simulated Ziehl–Neelsen stain reveals [a few slender red rods against the blue debris](tb-viewer.jpg). At the center, the label changes from caseous necrosis to acid-fast bacillus. Most fields in this example have none. Acid-fast staining alone cannot identify the species.
+
+![Epithelioid histiocytes, a Langhans giant cell and the adjacent edge of the necrosis in H&E and AFB](tb-afb.webp)
 
 ## UIP and fibrotic NSIP
 
@@ -241,9 +259,25 @@ The right lower lobe contains a rounded nodule with less pigment in its center. 
 
 ![Pulmonary nodule, adjacent alveoli, a cerebral metastasis and hemorrhage beside viable melanoma](melanoma-spread.webp)
 
+## Reactive follicular hyperplasia
+
+Open the [left supraclavicular node](https://www.drdoubleb.com/histosapiens/#case=reactive&finding=supraclavicular-node). Switch between **Reactive**, **Normal**, **FL** (follicular lymphoma) and **cHL** (classic Hodgkin lymphoma). The viewer keeps your position, magnification and stain. On a phone, open **Menu** to see all four choices.
+
+The [reactive node is larger than normal](reactive-normal.webp). Enlarged follicles expand the cortex, but medullary cords and sinuses are still visible. In [B and T cell compartments](https://www.drdoubleb.com/histosapiens/#case=reactive&finding=b-and-t-zones&stain=cd20), **CD20** outlines B cells in follicles, while **CD3** highlights T cells in the intervening paracortex. Look for the [tingible body macrophage](https://www.drdoubleb.com/histosapiens/#case=reactive&finding=tingible-body-macrophage) containing dark fragments of engulfed nuclei.
+
+![Architecture of the reactive node, cortical follicles and a tingible body macrophage in H&E, CD20 and CD3](reactive-node.webp)
+
+### Compare one follicle
+
+1. In the [reactive germinal center](https://www.drdoubleb.com/histosapiens/#case=reactive&finding=follicle-comparison&stain=cd10), **CD10** highlights the B cells. Switch to **FL**. CD10 also stains the neoplastic follicle.
+2. Switch to [BCL2](https://www.drdoubleb.com/histosapiens/#case=fl&finding=follicle-comparison&stain=bcl2), then back to **Reactive**. Here the lymphoma cells express BCL2. In the reactive node, the positive mantle and paracortex frame a pale center. Zoom in to find scattered BCL2-positive T cells within the center.
+3. Select [Ki-67](https://www.drdoubleb.com/histosapiens/#case=reactive&finding=follicle-comparison&stain=ki67). Cycling nuclei concentrate in the dark zone at the top of the reactive germinal center. Positive nuclei are sparser and lack that polarization in this example of FL.
+
+![The same field in Normal, Reactive, FL and cHL, with rows for H&E, CD10, BCL2 and Ki-67](node-comparison.webp)
+
 ## Classic Hodgkin lymphoma
 
-Follow the enlarged nodes from the [left lower neck](https://www.drdoubleb.com/histosapiens/#case=chl&finding=lower-jugular-node) past the clavicle and into the mediastinum. The last node lies alongside the aortic arch. In **Normal**, identify the follicles in the cortex and the paler sinuses deeper in the node. In **Pathology**, broad [bands of collagen](https://www.drdoubleb.com/histosapiens/#case=chl&finding=collagen-bands) extend from the thickened capsule and divide the node into irregular cellular nodules. This is the nodular sclerosis subtype.
+Follow the enlarged nodes from the [left lower neck](https://www.drdoubleb.com/histosapiens/#case=chl&finding=lower-jugular-node) past the clavicle and into the mediastinum. The last node lies alongside the aortic arch. In **Normal**, identify the follicles in the cortex and the paler sinuses deeper in the node. In **cHL**, broad [bands of collagen](https://www.drdoubleb.com/histosapiens/#case=chl&finding=collagen-bands) extend from the thickened capsule and divide the node into irregular cellular nodules. This is the nodular sclerosis subtype.
 
 ![Lower jugular, supraclavicular and mediastinal nodes with broad collagen bands dividing the lymphoid tissue](hodgkin.webp)
 
@@ -251,11 +285,17 @@ In the [mixed infiltrate](https://www.drdoubleb.com/histosapiens/#case=chl&findi
 
 ![Mixed background, binucleate Reed–Sternberg cell, mononuclear Hodgkin cell and lacunar cell](hodgkin-cells.webp)
 
-Find the two large nuclei of the [Reed–Sternberg cell](https://www.drdoubleb.com/histosapiens/#case=chl&finding=reed-sternberg-cell), each with a pink nucleolus surrounded by a pale halo. The mononuclear Hodgkin cell has the same striking nucleolus. The clear space around the [lacunar cell](https://www.drdoubleb.com/histosapiens/#case=chl&finding=lacunar-cell) reflects retraction of its cytoplasm during fixation. The model shows H&E morphology alone. In practice the diagnosis requires correlation with an immunophenotype.
+Find the two large nuclei of the [Reed–Sternberg cell](https://www.drdoubleb.com/histosapiens/#case=chl&finding=reed-sternberg-cell), each with a pink nucleolus surrounded by a pale halo. The mononuclear Hodgkin cell has the same striking nucleolus. The clear space around the [lacunar cell](https://www.drdoubleb.com/histosapiens/#case=chl&finding=lacunar-cell) reflects retraction of its cytoplasm during fixation. Use the [stain controls](hodgkin-viewer.jpg) to compare these cells with the surrounding lymphocytes.
+
+[CD30](https://www.drdoubleb.com/histosapiens/#case=chl&finding=reed-sternberg-cell&stain=cd30) outlines the membrane and highlights the Golgi region. Compare the weak nuclear **PAX5** signal with the stronger staining of small B cells. Here the tumor cells lack **CD20**. **CD15** stains the illustrated Reed–Sternberg and lacunar cells but spares the [mononuclear cell](https://www.drdoubleb.com/histosapiens/#case=chl&finding=mononuclear-hodgkin-cell&stain=cd15). Nearby eosinophils provide a positive control.
+
+![A reactive immunoblast and three Hodgkin tumor cell profiles, compared in H&E, CD30, CD15, PAX5 and CD20](hodgkin-markers.webp)
+
+The first column shows a [reactive B immunoblast](https://www.drdoubleb.com/histosapiens/#case=reactive&finding=immunoblast&stain=cd30). It too expresses CD30, but retains strong PAX5 and CD20. The [adjacent neutrophil](https://www.drdoubleb.com/histosapiens/#case=reactive&finding=granulocyte&stain=cd15) stains with CD15. In practice, marker expression varies and interpretation depends on the architecture, cell morphology and panel together.
 
 ## Follicular lymphoma
 
-In the [left upper jugular node](https://www.drdoubleb.com/histosapiens/#case=fl), compare the position of the follicles with **Normal**. In the enlarged node, closely packed follicles extend deep into the medulla. Mantle zones are attenuated, and the follicles lack the light and dark poles of reactive germinal centers. The same pattern appears above and below the diaphragm.
+In the [left upper jugular node](https://www.drdoubleb.com/histosapiens/#case=fl), compare the position of the follicles with **Normal**. In the enlarged node, closely packed follicles extend deep into the medulla. Mantle zones are attenuated, and the follicles lack the light and dark poles of reactive germinal centers. The same pattern appears in five nodes above and below the diaphragm, including the [left supraclavicular node](https://www.drdoubleb.com/histosapiens/#case=fl&finding=supraclavicular-node) shared with the other two cases.
 
 ![Follicular lymphoma in the upper jugular, supraclavicular, axillary and inguinal nodes](lymphoma.webp)
 
@@ -263,7 +303,9 @@ In the left axilla, look for small centrocytes with cleft nuclei and scattered l
 
 ![Centrocytes and a centroblast in the axillary node, with paratrabecular deposits in iliac marrow](lymphoma-cells.webp)
 
-This example illustrates a classic pattern. H&E alone does not establish a B-cell immunophenotype or a specific genetic rearrangement. The case does not assign a grade.
+Switch between **CD20** and **CD3** to separate neoplastic B cells from accompanying T cells. Compare [CD10 and BCL2 in the node](#compare-one-follicle) with [CD20 along an iliac trabecula](https://www.drdoubleb.com/histosapiens/#case=fl&finding=paratrabecular-infiltrate&stain=cd20). In this example, CD10 staining is weaker in marrow. The panel illustrates one pattern of expression. It cannot establish a specific genetic rearrangement or grade.
+
+![Follicles, centrocytes and paratrabecular lymphoma in H&E, CD20, CD3, CD10 and BCL2](fl-markers.webp)
 
 ## Acute myeloid leukemia with RUNX1::RUNX1T1
 

@@ -93,6 +93,34 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     assert.equal(await desktop.evaluate(()=>histo.stain()),'');
     await hash(fieldLink+'&stain=unknown');
     assert.equal(await desktop.evaluate(()=>histo.stain()),'');
+    // Compare a single node on a stable link. Changing cases should keep
+    // the stain selected and preserve both the field and the guided stop.
+    for(const finding of ['supraclavicular-node','follicle-comparison']){
+      await hash('case=reactive&finding='+finding+'&stain=bcl2');
+      const frame=await read(desktop);
+      assert.deepEqual(await desktop.locator('#comparison button:visible').allTextContents(),['cHL','FL','Reactive','Normal']);
+      for(const id of ['fl','chl','reactive']){
+        const c=cases.find(c=>c.id===id);
+        await desktop.click('[data-compare='+id+']');
+        await at(desktop,id,frame);
+        assert.equal(await selected(desktop),c.stops.find(s=>s.id===finding).t);
+        await updated({case:id,finding,stain:'bcl2',x:null});
+        assert.equal(await desktop.locator('#stains button:visible').count(),9)
+      }
+      await desktop.click('#showNormal');await at(desktop,'',frame);
+      await updated({case:'reactive',stain:'bcl2',normal:'1',finding});
+    }
+    for(const [id,finding,stain] of [['tb','acid-fast-bacilli','afb'],['giardia','paired-nuclei','giemsa']]){
+      await hash('case='+id+'&finding='+finding);
+      const frame=await read(desktop);
+      await desktop.click('#stains [data-stain='+stain+']');
+      await at(desktop,id,frame);
+      await updated({case:id,stain,finding});
+      await desktop.click('#showNormal');await at(desktop,'',frame);
+      await updated({case:id,stain,finding,normal:'1'});
+      await hash('case='+id+'&stain=cd20');
+      assert.equal(await desktop.evaluate(()=>histo.stain()),'')
+    }
     // Match the same renal and marrow fields across all three diagnoses.
     const mm=cases.find(c=>c.id==='myeloma'),both=cases.find(c=>c.id==='myeloma-al');
     for(const finding of ['marrow-clone','renal-comparison']){
@@ -297,6 +325,27 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await at(phone,mm.id,[1000*example.x,1000*example.y,10/example.zoom]);
     await phone.tap('#quickStains [data-stain=""]');
     assert.ok(await phone.locator('#quickStains .stainScope').isHidden());
+    // AFB reveals a rod at the center of this field. Stationary probes
+    // and slide labels must refresh when only the stain changes.
+    await phone.goto(url+'#case=tb&finding=acid-fast-bacilli&stain=afb');
+    await field('tb');
+    const namesRod=()=>document.getElementById('crumb').textContent.includes('Acid-fast bacillus');
+    await phone.waitForFunction(namesRod);
+    await phone.waitForFunction(()=>document.getElementById('annotations').textContent.includes('Acid-fast bacillus'));
+    await phone.tap('#quickStains [data-stain=""]');
+    await phone.waitForFunction(()=>document.getElementById('crumb').textContent.includes('caseous necrosis'));
+    await phone.tap('#quickStains [data-stain=afb]');
+    await phone.waitForFunction(namesRod);
+    await phone.goto(url+'#case=chl&finding=follicle-comparison&stain=pax5');
+    await at(phone,'chl',[67771,289423]);
+    const lymph=await read(phone);
+    assert.equal(await phone.locator('#quickStains button:visible').count(),9);
+    await phone.tap('#quickStains [data-stain=ki67]');
+    await phone.tap('#hide');
+    assert.ok(await phone.locator('#stops').evaluate(el=>el.clientHeight>=90));
+    await phone.tap('[data-compare=reactive]');
+    await at(phone,'reactive',lymph);
+    assert.equal(await phone.evaluate(()=>histo.stain()),'ki67');
     assert.deepEqual(errors,[]);
     console.log('Share links passed for cases, findings, tours, exact fields and mobile comparison.');
   }finally{await b.close()}

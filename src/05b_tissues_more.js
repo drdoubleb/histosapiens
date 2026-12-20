@@ -10,7 +10,7 @@ function sqCD138(f,b,px,w,basal){
   const load=sstep(0,0.33,f)*(0.93-0.5*sstep(0.75,1,f)),
     rim=line(b,0.60+0.17*speck(gX/2,gY/2),px+0.44),
     grain=0.8+0.2*vnoise(gX/28,gY/28,4961);
-  oDAB=det(px,15,30)*load*grain*mix(basal?0.224:0.267,(0.091+0.909*rim)*(1-nM),w)
+  oMarker=det(px,15,30)*load*grain*mix(basal?0.224:0.267,(0.091+0.909*rim)*(1-nM),w)
 }
 function squamous(t,gm,px){ // stratified squamous epithelium, non-keratinised, down to its basal layer: false below it
   const j=sqJ>0?sqJ:(330+60*sin(TAU*t/260+3*vnoise(t/700,1,391)))*esoK;

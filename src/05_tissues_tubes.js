@@ -253,7 +253,11 @@ function mucSmall(t,gm,px,x,y,tm,height,gob,edge){
       for(let a=-1;a<=1;a++){const k=kc0+a;if(edge&&(k*Pc-edge)*(t-edge)<0)continue;   // no crypt beyond the free margin of a lip
         const top=(jj?h2(k,jj,139)<0.33:((k%3)+3)%3===0)?-4:76+26*h2(k+jj,2,135),cy=gm<top?top:gm>Dc-rl?Dc-rl:gm,dx=tj-k*Pc-(h2(k+jj,1,135)-0.5)*7,dd=hyp(obOn?hyp(dx,dj):dx,gm-cy)-rl;if(dd<dcap){dcap=dd;kc=k+jj;dxc=dx;dvc=dj;tc=top}}}}}
   const inCr=dcap<di,sm=mx(28-abs(dcap-di),0)/28,dl=mn(dcap,di)-sm*sm*7; // smooth union: the epithelium turns the corner into each crypt instead of meeting at a crease
-  if(dl<0){gLab=inCr&&gm>0?'Crypt lumen':'Lumen';return}
+  if(dl<0){
+    gLab=inCr&&gm>0?'Crypt lumen':'Lumen';
+    if(px<9&&gm< -25&&gOrg==='Duodenum'&&!gPl&&pathOn('giardia'))giardiaVillus(kv,dxv,gm-lo,-dv,lo,px);
+    return
+  }
   if(dl<23){
     if(inCr){const q=obOn?gm+(dxc>0?4000:0)+kc*977.3:cryptQ(gm,dxc,kc,Dc-rl,tc),cw=6.6,vc=obOn?OBR*atan2(dvc,abs(dxc)):0;brick(q,vc,cw);
       if(gm-(obOn||dxc<0?bkU:-bkU)>Dc-48+18*(h2(bkC,kc,137)-0.5)){gLab='Paneth cell';colEpi(q,dl,23,px,cw,0,kc,0.9,vc);if(dl<13&&px<3)oR+=0.55*sstep(0.45,0.7,vnoise(x/1.2,y/1.2,136))*det(px,1,3);return} // Paneth or not is decided cell by cell

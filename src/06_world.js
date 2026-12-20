@@ -260,6 +260,7 @@ function buildCoronal(){
     a.mouths=[];a.tcl=atriumTile;
     for(const v of a.ports){v.atr=a;v.fn=inlet;if(v.w)v.tcl=inletTile}}
   add('Heart',SP([[-6,392],[18,388],[42,398],[62,420],[77,455],[84,492],[80,520],[63,533],[30,537],[-5,534],[-29,521],[-39,492],[-38,452],[-30,416]],4,true),0.48,heart,{grv:[[-37.6,447.75,4800,5],[72.5,441.9,4800,5.5]]});
+  reactiveNodes(true);
   chlNodes();
   const nodes=thoracicNodes();
 
@@ -279,6 +280,7 @@ function buildCoronal(){
     lungProfiles(airL,[FIS([[145,414],[136,434],[123,450],[111,456],[101,455]])],nodes.left,lungL,[pt,ls,li]));
   const lungR=SP([[-45,312],[-72,314],[-106,330],[-131,364],[-139,430],[-138,500],[-135,558],[-110,550],[-70,541],[-44,537],[-43,500],[-44,455],[-39,418],[-34,396],[-30,370],[-29,338]],2,true);
   NEW(add('Right lung',EL(-106.3,493.5,3.26,3.01,-0.45,0.6),0.32,melLung,{path:'mel'}));
+  NEW(add('Right lung',EL(-95.1,331.95,3.75,3.75,0,0.75),0,tbLung,{path:'tb'}));
   NEW(add('Right lung',EL(-114,351.5,7.4,7.4,0,1),0,luMass,{path:'lung'}));
   add('Right lung',lungR,0.066,lung,
     lungProfiles(airR,[FIS([[-71,411],[-80,410],[-112,408],[-145,407]]),FIS([[-145,411],[-129,431],[-103,444],[-82,445],[-70,441]])],nodes.right,lungR,[rpa,rs,ri]));
@@ -773,6 +775,7 @@ function buildCoronal(){
   vhlKidneys(kR,kL);
   // (hil: where a node's hilum is, mm, and the direction inwards from it: here the lower end of the short axis)
   idcAxilla();
+  reactiveNodes(false);
   flNodes();
   both(s=>{
     const ax=EL(s*152,399,6.5,4.2,s*-0.5,3);

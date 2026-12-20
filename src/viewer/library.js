@@ -120,11 +120,13 @@ function showStains(panel,c,id,value){
   const note=panel.querySelector('.stainScope');
   if(panel.modes!==modes){
     panel.modes=modes;
-    panel.classList.toggle('pairs',modes.length===3);
+    panel.classList.toggle('pairs',modes.length===1||modes.length===3);
+    panel.classList.toggle('expanded',modes.length>5);
     panel.replaceChildren(note);
     for(const key of ['',...modes]){
-      const {name,label,title,symbol}=eng.stains.get(key),b=document.createElement('button');
+      const {name,label,title,symbol,ihc}=eng.stains.get(key),b=document.createElement('button');
       b.dataset.stain=key;b.title=title;
+      if(ihc)b.className='immunostain';
       if(label)b.setAttribute('aria-label',name);
       if(symbol){
         const el=document.createElement('span');
@@ -177,11 +179,14 @@ function setSlideCase(id,value=stain){
     $('quickCase').setAttribute('aria-label',$('quickCase').title)}
   const different=pathology!==id;
   if(!different&&stain===value)return;
-  const method=eng.stains.get(value).name;
+  const {name:method,reveals}=eng.stains.get(value);
   cv.setAttribute('aria-label','Virtual slide: human whole mount, '+method);
   $('model').textContent=value?'Simulated '+method+'.':'H&E teaching model.';
   stain=value;pathology=id;wanted=[];nextUp=null;
+  const probe=reveals?value:'';
   if(different){lastPoint=null;clearInspection()}
+  else if(labelStain!==probe)pauseInspection();
+  labelStain=probe;
   setPins();dirty=true;
   if(restoringLink)return;
   if(different)buildMini();

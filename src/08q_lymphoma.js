@@ -35,10 +35,48 @@ function flRoom(x,y,o){
 }
 const FL='Follicular lymphoma · ';
 
+// A cell keeps the same phenotype in each stain. Small background T cells
+// are common between follicles and scattered among the neoplastic B cells.
+// The clone shows attenuated CD10 in the paratrabecular aggregates.
+function flMark(dx,dy,r,i,j,px,kind,border=0){
+  const mode=stainMode,bcell=kind!=='T',tumor=bcell&&kind!=='B',
+    blast=kind==='centroblast',marrow=kind==='marrow';
+  if(nuclearStain){
+    // No proliferative pole in a neoplastic follicle. Larger centroblasts
+    // cycle more often than the small cleaved cells.
+    const cycling=blast?0.8:marrow?0.06:tumor?0.135:0.032;
+    if(mode==='pax5'?bcell:h2(i,j,3363)<cycling)
+      oMarker=mx(oMarker,nM*(0.9+0.1*h2(i,j,3364)));
+    return
+  }
+  const positive=mode==='cd3'?!bcell:mode==='cd20'?bcell:mode==='cd10'?tumor:mode==='bcl2';
+  if(!positive||nM===1&&px<=1.3)return;
+  // A thin rim for surface antigens. In crowded areas the rim flattens
+  // against neighbouring cells. BCL2 fills the intervening cytoplasm.
+  const a=h2(i,j,3365),offset=h2(i,j,3366)-0.5,
+    outer=r+(blast?1.97:1.26)+0.39*a-hyp(dx+0.84*offset,(dy-0.5*offset)*(1.05+0.16*offset)),
+    edge=(blast?outer:sMin(outer,border+0.22,1.48))+0.42*secFibre*speck(gX*0.57,gY*0.57),
+    strength=mode==='cd10'?(marrow?0.26+0.39*a:0.72+0.25*a):0.84+0.16*a,
+    rim=mode==='bcl2'?1:0.4+0.6*aa(0.81-edge,px+0.35);
+  oMarker=mx(oMarker,strength*aa(edge,px+0.18)*rim)
+}
+// Average signal where the individual profiles no longer resolve.
+function flMean(nodal,f){
+  switch(stainMode){
+    case 'cd20':return nodal?mix(0.056,0.303,f):0.31;
+    case 'cd10':return nodal?0.28*f:0.154;
+    case 'cd3':return nodal?mix(0.282,0.029,f):0.018;
+    case 'bcl2':return nodal?mix(0.402,0.418,f):0.394;
+    case 'ki67':return nodal?mix(0.01,0.045,f):0.019;
+    case 'pax5':return nodal?mix(0.053,0.266,f):0.265;
+    default:return 0
+  }
+}
+
 // On both sides of a follicle's margin decide the phenotype at each
 // cell's own centre. Keep the larger, pale nuclei on a separate, sparse
 // lattice, making room for each whole profile among the small cells.
-function flSmall(x,y,dx,dy,i,j,px,o,d,room,bx,by,br){
+function flSmall(x,y,dx,dy,i,j,px,o,d,room,bx,by,br,border){
   if(br&&hyp(bx-dx,by-dy)<br+3.06)return 0;
   const t=h2(i,j,3347);
   if(t>0.98)return 0;
@@ -47,8 +85,9 @@ function flSmall(x,y,dx,dy,i,j,px,o,d,room,bx,by,br){
   const f=abs(d)<46?flField(cx,cy,o,flRoom(cx,cy,o)):d,
     inter=f<31*(h2(i,j,3348)-0.5),z=h2(i,j,3349);
   if(inter){
-    const r=nucFit(i,j,6.62,0.79,3346,2.74+0.29*z);
-    return nucl(dx,dy,r,r*0.95,1,0,px,2.12+0.39*z,0.095)
+    const r=nucFit(i,j,6.62,0.79,3346,2.74+0.29*z),n=nucl(dx,dy,r,r*0.95,1,0,px,2.12+0.39*z,0.095);
+    if(nodeStain)flMark(dx,dy,r,i,j,px,t<0.185?'B':'T',border);
+    return n
   }
   if(o.pitch&&t>0.914)return 0;
   // A narrow, often oblique indentation in one side of the nucleus.
@@ -58,12 +97,16 @@ function flSmall(x,y,dx,dy,i,j,px,o,d,room,bx,by,br){
     cut=abs(u+((h&1024)?-0.19:0.3)*v-0.06*r),
     dent=r*(0.1+0.96*t)*sstep(r*((h&512)?0.55:0.35),0,cut)*sstep(0,0.81*r,v),
     n=nucl(u,v+dent,r,r*(0.77+0.17*h2(i,j,3351)),1,0,px,(o.pitch?1.68:1.91)+0.42*z,0.38);
-  if(nM>0.5&&px<1.6)gLab=FL+'centrocyte';
+  // The least indented profiles include scattered small lymphocytes.
+  const tumor=t>(o.pitch?0.086:0.05);
+  if(nodeStain)flMark(u,v,r,i,j,px,!tumor?'T':o.pitch?'centrocyte':'marrow',border);
+  if(nM>0.5&&px<1.6)gLab=tumor?FL+'centrocyte':FL+'small lymphocyte';
   return n
 }
 function flBlast(dx,dy,i,j,r,px){
   const a=h2(i,j,3353)*TAU,c=cos(a),s=sin(a),u=dx*c+dy*s,v=dy*c-dx*s;
   let h=nucl(u,v,r,r*0.92,1,0,px,1.66,0.69);
+  if(nodeStain)flMark(u,v,r,i,j,px,'centroblast');
   // Two or three small marginal nucleoli against open chromatin.
   if(h>0&&px<2.4){
     const nu=mn(mn(hyp(u-0.63*r,v+0.11*r),hyp(u+0.44*r,v-0.42*r)),
@@ -97,17 +140,35 @@ function flCells(x,y,px,o,d,room){
             const wv=det(px,2,6.5);
             vesselRing(x,y,px,u,v,r,br,2.8,i+17*j);
             gLab=FL+'interfollicular vessel';
-            oE=mix(e0,oE,wv);oH=mix(h0,oH,wv);oR*=wv;return
+            oE=mix(e0,oE,wv);oH=mix(h0,oH,wv);oR*=wv;
+            if(nodeStain)oMarker=flMean(true,inside)*(1-wv);
+            return
           }
         }
       }
     }
     voro2(x,y,6.62,0.79,3346);
-    const u=wDx,v=wDy,i=wI,j=wJ,f=vF2;
-    hn=mx(hn,flSmall(x,y,vDx,vDy,vI,vJ,px,o,d,room,bx,by,br));
-    if(f<4.8)hn=mx(hn,flSmall(x,y,u,v,i,j,px,o,d,room,bx,by,br))
+    const u=wDx,v=wDy,i=wI,j=wJ,f=vF2,border=0.5*(f-vF);
+    hn=mx(hn,flSmall(x,y,vDx,vDy,vI,vJ,px,o,d,room,bx,by,br,border));
+    if(f<4.8)hn=mx(hn,flSmall(x,y,u,v,i,j,px,o,d,room,bx,by,br,-border))
   }
   oH+=mix(h0,hn*(1-0.14*sstep(0.42,1.3,px)-0.08*sstep(1.3,3.8,px)),w);
+  if(nodeStain){
+    // Neighbouring rims may abut a second nucleus. Spare the nuclei,
+    // preserving some cytoplasm in a pixel that covers part of each.
+    const wd=detL(px,0.54,5.85);
+    if(!nuclearStain&&oMarker){
+      const cyt=1-sstep(0.09+0.2*(1-wd),1.1+0.4*(1-wd),hn);
+      oMarker=mn(1,oMarker*cyt*(1+0.22*sstep(0.25,1.48,px)))
+    }
+    if(wd<1){
+      const mean=flMean(nodal,inside);
+      oMarker=mix(mean,oMarker,wd);
+      // Where the marker and haematoxylin label the same nuclei,
+      // match the mean transmitted light of their resolved profiles.
+      if(nuclearStain)oH*=1-(1-wd)*((1.94+2.54*wd)*mean+0.024)
+    }
+  }
   oE+=mix(e0,0.258+0.034*inside,w)
 }
 

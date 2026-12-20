@@ -67,7 +67,7 @@ function mmCast(x,y,px,b,i,j){
       }
     }
   }
-  if(stainMode==='lambda')oDAB=cast;
+  if(stainMode==='lambda')oMarker=cast;
   mmProfile.e=E;mmProfile.h=H;return mmProfile
 }
 
@@ -87,6 +87,6 @@ function mmDuctCast(x,y,px,u,k,pk,dl,dr,open){
   if(!mass)return;
   oE+=mass*(1.17+0.46*q+0.21*rough);
   oH+=mass*(0.08+0.09*q);
-  if(stainMode==='lambda')oDAB=0.95*mass*detL(px,1.5,16);
+  if(stainMode==='lambda')oMarker=0.95*mass*detL(px,1.5,16);
   if(mass>0.44)gLab='Myeloma · collecting duct cast'
 }
