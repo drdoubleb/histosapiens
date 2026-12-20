@@ -142,7 +142,7 @@ const [,details]=require('../src/viewer/landmarks.json');
     await search.fill('#'+(tour.findIndex(s=>s.t==='Eyelash')+1));
     assert.match(await options.first().textContent(),/Eyelash/);
     await pg.locator('#clearSearch').click();assert.ok(await results.isHidden());
-    for(const [query,title] of [['RBC','Erythrocyte'],['oesophagus','Esophagus'],['kidney glomerulus','Glomerulus'],['crypt of lieberkuhn','Crypt of Lieberkühn']]){
+    for(const [query,title] of [['RBC','Erythrocyte'],['oesophagus','Esophagus'],['kidney glomerulus','Glomerulus'],['Congo red','Systemic AL amyloidosis'],['crypt of lieberkuhn','Crypt of Lieberkühn']]){
       await search.fill(query);
       assert.equal(await options.first().locator('strong').textContent(),title);
     }

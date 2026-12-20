@@ -73,7 +73,13 @@ function portal(x,y,px,dep,margin,o){
       if(s<6){oE+=0.05;if((h&7)!==0)oR+=mix(0.21,1.32*redFree(a-t.s,b-t.c,px,3.25,h),w);return}
       const th=atan2(b,a);
       oE+=s<8.5?0.46:0.89;
-      oH+=0.065+mix(0.2,ringN(th,s,s,7.2,3,0.92,3.2,px,1.8,0.22,h+5)+ringN(th,s,s,10.95,5,1.18,4.1,px,1.82,0.28,h+7),w);return
+      oH+=0.065+mix(0.2,ringN(th,s,s,7.2,3,0.92,3.2,px,1.8,0.22,h+5)+ringN(th,s,s,10.95,5,1.18,4.1,px,1.82,0.28,h+7),w);
+      if(pathOn('amyloid')&&s>8&&h2(h,1,4730)<0.69){
+        const m=aa(s-8.45-1.4*vnoise(x/9,y/9,4731),px+0.65);
+        amyloidDeposit(x,y,px,m);
+        if(m>0.5)gLab='Amyloid · hepatic arteriole'
+      }
+      return
     }
   }
   fibro(x,y,px,0.72,69);
@@ -229,7 +235,11 @@ function liver(x,y,px,d,o){
   if(sh<0){gLab='Portal connective tissue';fibro(x,y,px,0.72,69);cellsN(x,y,px,11,0.14,2.3,2.1,0,70);return}
   gLab='Hepatic parenchyma';
   let E=0.8,H=0.18;
-  if(px>=500){oE+=E*(0.96+0.08*vnoise(x/9000,y/9000,61));oH+=H;return}
+  if(px>=500){
+    oE+=E*(0.96+0.08*vnoise(x/9000,y/9000,61));oH+=H;
+    if(pathOn('amyloid'))amyLiver(x,y,px,0.7,0);
+    return
+  }
   voro3(x,y,1150,0.55,63);
   const r=vF||1e-3,q=vF3-vF,lx=vDx,ly=vDy,cv=34+26*h2(vI,vJ,64),z=2*r/(r+vF2),sep=vF2-r,wx=wDx,wy=wDy;
   // A longitudinal portal tract can run through an existing vascular
@@ -274,9 +284,12 @@ function liver(x,y,px,d,o){
     if(gap>0.5)gLab='Hepatic sinusoid';
     ec=mix(ec,0.135,gap);hc=mix(hc,0.024,gap);
     if(px<4&&depth<7&&cf>4)hc+=sinusCells(x,y,px,gap);
-    oE+=mix(E,ec,w);oH+=mix(H,hc,w);return;
+    oE+=mix(E,ec,w);oH+=mix(H,hc,w);
+    if(pathOn('amyloid'))amyLiver(x,y,px,z,w,depth,room,cf,hb,hn,hc);
+    return;
   }
   oE+=E;oH+=H;
+  if(pathOn('amyloid'))amyLiver(x,y,px,z,0)
 }
 // Renal pyramids. Around the sinus the medulla is divided into wedges, and the tubules of each run towards its papilla. They converge on a point
 // set well behind the papilla, so that they narrow only gently on the way. Sets pyU (um along the tubules), pyV (um across them), pyS (how much
@@ -329,8 +342,10 @@ function tuftRim(dx,dy,r){
 function tuftLoops(x,y,px,r,pole,u,v){
   const w=det(px,1.25,9);
   const nephritis=pathOn('lupus')&&h2(glI,glJ,1931)<0.84;
+  const amy=pathOn('amyloid');
   if(!w){
     if(nephritis)return lupusTuft(x,y,px,w);
+    if(amy)return amyKidneyTuft(x,y,px,w);
     oE+=0.395;oH+=0.15;oR+=0.038;return}
   // Warp the lattice gently so adjacent loops curve together. Keep each profile
   // within its own cell. Near Bowman's space, measure clearance at its centre.
@@ -340,7 +355,14 @@ function tuftLoops(x,y,px,r,pole,u,v){
   const X=vDx*c+vDy*s,Y=vDy*c-vDx*s;
   // Locate the centre in the same frame as the lobules, so a cleft
   // cannot pass through the middle of a capillary or a mesangial nucleus.
-  const U=u-vDx*glC-vDy*glS,V=v-vDy*glC+vDx*glS;
+  let dx=vDx,dy=vDy;
+  if(amy){
+    // Anchor each loop in tissue coordinates. A moving estimate of the
+    // centre would split cells at the margin of a deposit.
+    const cx=x+tx-vDx,cy=y+ty-vDy;
+    dx=x-cx+3.9*speck(cx/25,cy/26);dy=y-cy+4.2*speck(cx/26,cy/25+42)
+  }
+  const U=u-dx*glC-dy*glS,V=v-dy*glC+dx*glS;
   let room=glPitch*cellInr(a,b,1,0.58,85)-0.22;
   if(hyp(U,V*glFlat)>r*0.49-11)room=mn(room,tuftRim(U,V,r)*0.74-0.44);
   if(pole&&U>r-40&&abs(V)<44){
@@ -348,6 +370,8 @@ function tuftLoops(x,y,px,r,pole,u,v){
     room=mn(room,hyp(mn(U-r+9,0),V)-8)}
   const mes=speck(a*0.65,b*0.65),z=h2(a,b,88);
   if(nephritis)return lupusTuft(x,y,px,w,X,Y,room,a,b,mes,f,z);
+  if(amy)return amyKidneyTuft(x,y,px,w,X,Y,room,a,b,mes,f,z,
+    amyKidneyField(x,y,r,u,v),amyKidneyField(x-dx,y-dy,r,U,V));
   let E=0.46+0.09*mes,H=0.063,N=0,red=0;
   if(room>4.35&&mes+0.46*z>0.02){
     const A=mn(room,5.5+2.46*f)-0.62,B=A*(0.62+0.35*z);
@@ -405,6 +429,12 @@ function glomPole(x,y,px,u,v,seed){
     oE+=0.05+(0.56+0.16*w*speck(x,y))*wall;
     oH+=0.055*wall+mix((gran?0.25:0.14)*wall,hn,w);
     if(gran&&r>rad&&px<4)gLab='Juxtaglomerular cells';
+    if(pathOn('amyloid')){
+      const q=amyKidneyGrade(glI,glJ),d=rad+(R-rad)*mx(0,0.58-0.55*q+0.31*sin(2*TAU*arc/len+seed));
+      const deposit=aa(r-d,px)*(1-c01(1.54*hn*w));
+      if(deposit>0.45)gLab='Amyloid · arteriolar wall deposit';
+      amyloidDeposit(x,y,px,deposit)
+    }
     return -1}
   if(hyp((u-5)*0.48,v)<11){
     gLab='Extraglomerular mesangium';oE+=0.43;oH+=0.045;
@@ -490,7 +520,12 @@ function renalCortex(x,y,px,o,dep,jz){ // jz: near the medulla; a tubule or glom
       const sle=pathOn('lupus')&&h2(gi,gj,1931)<0.84;
       oE+=mix(RCE,sle?0.35:0.37,c)*(1-0.8*sp);oH+=mix(RCH,sle?0.18:0.148,c)*(1-sp);
       if(sle)oY+=0.015*c;else oR+=0.04*c;
-      gLab=sle?'Proliferative lupus nephritis':'Glomerulus';return}
+      gLab=sle?'Proliferative lupus nephritis':'Glomerulus';
+      if(pathOn('amyloid')){
+        gLab='Amyloid · glomerular deposits';
+        amyloidDeposit(x,y,px,c*(0.03+0.55*amyKidneyGrade(gi,gj)))
+      }
+      return}
     if(r>R+5.5){gLab="Bowman's capsule";oE+=0.6;oH+=0.15;const n=16,t=(th/TAU+0.5)*n,k=floor(t),f=t-k-0.5;
       if(h2(k,gi*5+gj,83)<0.6)oH+=nucl(f*TAU/n*r,r-(R+6.8),4,1,1,0,px,1.9,0.2);return}
     if(tuftRim(u,v,r0)<0){gLab='Urinary space';oE+=0.02;return}
@@ -999,8 +1034,8 @@ function normalAlveoli(x,y,px){
   oE+=E;oH+=H;oR+=R;
 }
 const CME=0.9,CMH=0.03;   // heart muscle from far off: the mean colour of its fibres, the clefts between them and their nuclei
-function cardL(u,v,px){
-  let E=CME,H=CMH;
+function cardL(u,v,px,grade){
+  let E=CME,H=CMH,deposit=0,cap=0;
   if(px>3&&px<390)E+=0.091*sstep(3,10,px)*lowGrain(u*0.21,v);
   if(px<10){
     const d=det(px,2.5,10);
@@ -1012,9 +1047,10 @@ function cardL(u,v,px){
     if(t<l){k--;t+=W;r=l+W;l=(h2(k,0,132)-0.5)*5}
     else if(t>r){k++;t-=W;l=r-W;r=W+(h2(k+1,0,132)-0.5)*5}
     const left=t-l<r-t,b=left?k:k+1,vb=left?t-l:t-r,de=abs(vb);
-    const c=vnoise(u/49,b,133),cap=sstep(0.68,0.905,c);
+    const c=vnoise(u/49,b,133);cap=sstep(0.68,0.905,c);
     const gap=line(de,0.72+1.94*cap,px)*sstep(0.21,0.46,c);
     E=mix(E,mix(1.022,0.22,gap),d);
+    if(grade)deposit=amyRibbon(u,b,de,(r-l)*0.5,cap,px,grade);
     if(px<5){
       const w=det(px,2,5),mid=t-(l+r)*0.5;
       // Stagger successive cell ends along each fibre. A short lateral step
@@ -1041,30 +1077,34 @@ function cardL(u,v,px){
         if(m>0.52)gLab='Myocardial capillary';
         if((h&255)<145)oR+=m*1.28*redCut((t-i-0.5)*13+((h>>>16&255)/255-0.5)*3,vb,px,3.95,h,0.56);
         const p=u/81+h2(b,2,136);
-        H+=m*nucl((p-floor(p)-0.5)*81,vb-(b&1?1.99:-1.99),5.3,0.81,1,0,px,1.8,0.19)
+        H+=m*nucl((p-floor(p)-0.5)*81,vb-(b&1?1.99:-1.99)*(grade?1-0.56*grade:1),5.3,0.81,1,0,px,1.8,0.19)
       }
     }
   }
   oE+=E;oH+=H;
+  if(grade)amyHeart(px,grade,deposit,false,cap)
 }
-function cardX(x,y,px){
-  let E=CME,H=CMH;
+function cardX(x,y,px,grade){
+  let E=CME,H=CMH,deposit=0;
   if(px>3&&px<390)E+=0.079*sstep(3,10,px)*lowGrain(x,y);
   if(px<10){const d=det(px,2.5,10);
     roundUnit(x,y,17.5,0.8,137,2.7);
+    if(grade)deposit=amyCuff(px,grade);
     const gap=line(mx(0,vBS),0.54+0.46*speck(x*0.18,y*0.18),px);
     E=mix(E,mix(0.91+0.15*h2(vI,vJ,135),0.19,gap),d);
     if(px<5){const w=det(px,2,5);let hn=0;if(h2(vI,vJ,138)<0.3){hn=nucl(vDx,vDy,2.7,2.6,1,0,px,1.6,0.6);if(hn*w>0.6)gLab='Cardiomyocyte nucleus';E=mix(E,0.65,sstep(5,3,vF)*w)}
       H=mix(H,hn,w);E*=1+0.1*(vnoise(x/1.2,y/1.2,139)-0.5)*det(px,0.4,1.2)}}
   oE+=E;oH+=H;
+  if(grade)amyHeart(px,grade,deposit,true)
 }
 function myocardium(x,y,px){
   gLab='Myocardium';
   const w=vnoise(x/2600,y/2600,101);
   if(px<40&&(abs(w-0.4)<0.0022||abs(w-0.7)<0.0022)){gLab='Perimysial septum';fibro(x,y,px,0.45,140);return}
-  if(w<0.4)cardL(x*0.86+y*0.5,-x*0.5+y*0.86,px);
-  else if(w<0.7)cardL(x*0.64-y*0.77,x*0.77+y*0.64,px);
-  else cardX(x,y,px);
+  const grade=pathOn('amyloid')&&gOrg==='Heart'?amyHeartGrade(x,y):0;
+  if(w<0.4)cardL(x*0.86+y*0.5,-x*0.5+y*0.86,px,grade);
+  else if(w<0.7)cardL(x*0.64-y*0.77,x*0.77+y*0.64,px,grade);
+  else cardX(x,y,px,grade);
 }
 // Free walls only. At the roots of the great vessels the sac tapers out of this
 // plane. A narrow potential space lies between two facing mesothelial sheets.

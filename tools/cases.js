@@ -133,6 +133,12 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     await pg.click('#quickCase');await wait('');assert.notDeepEqual(await field(),diseased);
     await pg.click('#next');await wait('lupus');
     await pg.click('#hide');await allCases(42);
+    await pg.click('[data-case="amyloid"]');await wait('amyloid');
+    const he=await field();
+    await pg.click('#quickStains [data-stain=polarized]');await wait('amyloid');
+    assert.notDeepEqual(await field(),he);
+    await pg.click('#quickCase');await wait('');
+    assert.equal(await pg.evaluate(()=>histo.stain()),'polarized');
     assert.deepEqual(errors,[]);
     console.log('Tours, pathology navigation, worker tiles, labels and phone fallback passed.');
   }finally{await b.close()}

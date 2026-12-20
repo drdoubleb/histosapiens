@@ -31,6 +31,7 @@ function viewFragment(){
     if(current)p.set('stop',st.id)
   }
   if((caseView||current&&st.path)&&!pathology)p.set('normal','1');
+  if(stain)p.set('stain',stain);
   if(sex)p.set('sex','male');
   if(!labelsOn)p.set('labels','0');
   if(!lvOn)p.set('levels','0');
@@ -103,7 +104,7 @@ function restoreLink(){
   // A named comparison uses the anatomy of its finding. An exact
   // normal view can also have been shared after a manual anatomy change.
   setMode(normal&&(!guided||p.has('sex'))?sx:(required??sx),section);
-  cur=k;setSlideCase(normal?'':path);
+  cur=k;setSlideCase(normal?'':path,p.get('stain'));
   if(st)markStop();
   if(labelsOn!==(p.get('labels')!=='0'))toggleLabels();
   lvOn=p.get('levels')!=='0';

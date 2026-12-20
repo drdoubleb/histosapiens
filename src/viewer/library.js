@@ -27,6 +27,16 @@ function initLibrary(){
   $('showCase').onclick=()=>compare(true,comparisonPairs.get(caseView)?.[0]);
   $('showOther').onclick=()=>compare(true,comparisonPairs.get(caseView)?.[1]);
   $('quickCase').onclick=()=>compare(!pathology);
+  // The same three controls remain within reach when the panel is hidden.
+  const quick=$('stains').cloneNode(true);
+  quick.id='quickStains';quick.classList.add('panel');
+  $('quickCase').after(quick);
+  for(const button of document.querySelectorAll('.stains button'))button.onclick=()=>{
+    const value=button.dataset.stain;
+    if(value===stain)return;
+    stopFlight();setSlideCase(pathology,value);
+    if(small()&&!bare())togglePanel()
+  };
   selectRoute(false)
 }
 
@@ -87,9 +97,13 @@ function compare(show,c=caseView){
   setSlideCase(id);
   if(small()&&!bare())togglePanel()
 }
-function setSlideCase(id){
+function setSlideCase(id,value=stain){
   const c=caseView||caseLinks.get(tour[cur]?.path);
   $('caseInfo').hidden=$('quickCase').hidden=!c;
+  $('stains').hidden=$('quickStains').hidden=!c?.stains;
+  if(!c?.stains||value!=='congo'&&value!=='polarized')value='';
+  if(c?.stains)for(const b of document.querySelectorAll('.stains button'))
+    b.setAttribute('aria-pressed',String(b.dataset.stain===value));
   if(c){
     $('caseTitle').textContent=c.name+(c.detail?' · '+c.detail:'');
     const [first,other]=comparisonPairs.get(caseView)||[];
@@ -102,12 +116,17 @@ function setSlideCase(id){
     $('quickCase').textContent=id?c.short+' ⇄':'Normal ⇄';
     $('quickCase').title=id?'Compare with normal tissue':'Show '+c.name;
     $('quickCase').setAttribute('aria-label',$('quickCase').title)}
-  if(pathology===id)return;
-  pathology=id;wanted=[];nextUp=null;lastPoint=null;clearInspection();
+  const different=pathology!==id;
+  if(!different&&stain===value)return;
+  const method=value==='polarized'?'polarized Congo red':value?'Congo red':'H&E';
+  cv.setAttribute('aria-label','Virtual slide: human whole mount, '+method);
+  $('model').textContent=value?'Simulated '+method+'.':'H&E teaching model.';
+  stain=value;pathology=id;wanted=[];nextUp=null;
+  if(different){lastPoint=null;clearInspection()}
   setPins();dirty=true;
   if(restoringLink)return;
-  buildMini();
-  $('switching').textContent='Loading '+(id?'pathology':'normal tissue')+'…';
+  if(different)buildMini();
+  $('switching').textContent='Loading '+(!different?method:id?'pathology':'normal tissue')+'…';
   $('switching').hidden=false;
   where(true)
 }

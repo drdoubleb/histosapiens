@@ -69,6 +69,33 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     // Paired diseases share the frame and a finding ID, but use the
     // active case's caption, itinerary and public link.
     const cases=engine().pathologies,uip=cases.find(c=>c.id==='uip'),nsip=cases.find(c=>c.id==='nsip');
+    // A named field can open on the control tissue. Changing stain and
+    // toggling pathology are independent, and both keep the same frame.
+    const amy=cases.find(c=>c.id==='amyloid'),focus=amy.stops.find(s=>!s.pl&&s.w<500)||amy.stops[0];
+    const fieldLink='case=amyloid&finding='+focus.id;
+    await hash(fieldLink+'&normal=1&stain=polarized');
+    await at(desktop,'',[focus.x*1000,focus.y*1000]);
+    const normal=await read(desktop);
+    assert.equal(await desktop.getAttribute('#stains [data-stain=polarized]','aria-pressed'),'true');
+    await desktop.click('#showCase');await at(desktop,'amyloid',normal);
+    await updated({case:'amyloid',finding:focus.id,normal:null,stain:'polarized'});
+    await desktop.click('#stains [data-stain=congo]');await at(desktop,'amyloid',normal);
+    await desktop.click('#copyLink');
+    const stained=new URL(await desktop.evaluate(()=>window.copied));
+    assert.equal(stained.hash,'#'+fieldLink+'&stain=congo');
+    await desktop.click('#next');
+    await updated({case:'amyloid',finding:amy.stops[(amy.stops.indexOf(focus)+1)%amy.stops.length].id,stain:'congo'});
+    await hash(fieldLink+'&plane=coronal&x=34&y=410&zoom=20&stain=congo');
+    await desktop.click('#stains [data-stain=polarized]');
+    await at(desktop,'amyloid',[34000,410000,0.5]);
+    await updated({case:'amyloid',stain:'polarized',x:34,y:410,zoom:20});
+    await desktop.click('#showNormal');await desktop.click('#backCases');
+    assert.equal(await desktop.evaluate(()=>histo.stain()),'');
+    await hash(fieldLink+'&stain=unknown');
+    assert.equal(await desktop.evaluate(()=>histo.stain()),'');
+    await hash('case=uip&stain=congo');
+    assert.equal(await desktop.evaluate(()=>histo.stain()),'');
+    assert.ok(await desktop.locator('#stains').isHidden());
     const paired=nsip.stops.filter(s=>uip.stops.some(t=>s.id===t.id));
     const frame=s=>[s.pl,s.x,s.y,s.w,s.h];
     for(const s of paired)assert.deepEqual(frame(s),frame(uip.stops.find(t=>s.id===t.id)),s.id);
@@ -202,6 +229,16 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await at(phone,'nsip',chest);
     await phone.tap('#quickCase');await at(phone,'',chest);
     await phone.tap('#quickCase');await at(phone,'nsip',chest);
+    // Verify the rendered field changes with the stain on real workers.
+    // Returning to a cached view must recover precisely the same pixels.
+    await phone.goto(stained.href);
+    await at(phone,'amyloid',[focus.x*1000,focus.y*1000]);
+    const amyFrame=await read(phone),red=await field('amyloid');
+    await phone.tap('#quickStains [data-stain=polarized]');
+    await at(phone,'amyloid',amyFrame);
+    assert.notDeepEqual(await field('amyloid'),red);
+    await phone.tap('#quickStains [data-stain=congo]');
+    assert.deepEqual(await field('amyloid'),red);
     assert.deepEqual(errors,[]);
     console.log('Share links passed for cases, findings, tours, exact fields and mobile comparison.');
   }finally{await b.close()}
