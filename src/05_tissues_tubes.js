@@ -2,15 +2,23 @@
 function lamina(x,y,px){oE+=secDetail?0.3+0.166*speck(x*0.05-y*0.06,y*0.27+x*0.21)*secDetail:0.3;oH+=0.02;cellsN(x,y,px,9.6,0.42,2.4,1.95,0.2,132)}
 // Normal mucosal leukocytes share the space between the glands with stromal
 // cells. Decide which profile fits at the cell's centre. A plasma cell needs
-// enough room for its eccentric nucleus and a clear perinuclear hof.
+// enough room for its eccentric nucleus and perinuclear cytoplasm.
 // The cytoplasmic eosin is added here. Blend the returned haematoxylin
 // with the background in the caller, using the same weight w.
-function plasmaCell(dx,dy,px,w,fit,a){
+function plasmaCell(dx,dy,px,w,fit,a,marrowFade,i,j){
   const k=5/mn(fit,5),u=(dx*cos(a)+dy*sin(a))*k,v=(dy*cos(a)-dx*sin(a))*k,q=hyp(u/5,v/4.2);
-  const c=aa((1-q)*4.2,px),hof=aa(1.75-hyp(u+2,v),px);
+  const c=aa((1-q)*4.2,px);
+  // Outside marrow the fixed orientation is a stable seed for the profile.
+  if(c&&i===undefined){i=floor(a*100000);j=0}
+  const hof=c?mmHof(u,v,2.42,0.77,px,i,j):0;
   if(w>0.5&&c>0.5)gLab='Plasma cell';
   oE+=w*c*(0.07-0.18*hof);
   const n=nucl(u-1.75,v,2.65,2.55,1,0,px,1.68,0.35);
+  // Marrow, lymph nodes and mucosa share these profiles. Each background
+  // cell has one stable light chain and keeps it across views and stains.
+  if(immuneStain&&c){
+    mmMark((1-q)*4.2,c,nM,hof,px,h2(i,j,4937)<0.61,(marrowFade??w)*det(px,2.5,7.5),i,j)
+  }
   // Peripheral clumps of chromatin around an otherwise paler nucleus.
   const rim=nM*sstep(1.05,2.1,hyp(u-1.75,v))*det(px,0.35,1.1);
   return 0.25*c*(1-hof)+n+(rim>0?rim*(0.18+0.62*cos(6*atan2(v,u-1.75)+a)):0)}

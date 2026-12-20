@@ -530,7 +530,7 @@ function marrow(x,y,px,red){
     key=mm?4+red:red;
   gLab=mm?'Myeloma · infiltrated marrow':aml?'Leukemic marrow':red>0.5?'Haematopoietic marrow':'Fatty marrow';
   if(key!==mwRed)mwSet(key);
-  if(mm&&immuneStain&&px>48){oCD138=0.197*(1-mwPF);oLambda=0.35*(1-mwPF);oKappa=0.0045*(1-mwPF)}
+  if(mm&&immuneStain&&px>48)oDAB=mmMeanDAB(true)*(1-mwPF);
   const fE=mwFE,fH=mwFH,fR=mwFR,MWE=mwCE,MWH=mwCH,MWR=mwCR;
   if(px>900){oE+=fE;oH+=fH;oR+=fR;return}
   if(px>48){
@@ -564,7 +564,7 @@ function marrow(x,y,px,red){
     const e=oE,h=oH,r=oR,room=(isFat||b<19)?0:1e9;
     mmPlasmaField(x,y,px,room,true,null,mk,mDx,mDy);
     cE=oE-e;cH=oH-h;cR=oR-r;oE=e;oH=h;oR=r;
-    if(immuneStain){oCD138*=1-co;oKappa*=1-co;oLambda*=1-co}
+    if(immuneStain)oDAB*=1-co;
   }else if(co<1){
     // cellular marrow
     cE=MGE;cH=MGH;   // the loose ground between the cells
@@ -617,7 +617,7 @@ function marrow(x,y,px,red){
               cH+=amlH-MGH*c;cE+=amlE-MGE*c;
               if(c>0.5&&px<2.5&&c+nM>best){best=c+nM;gLab=amlRod>0.45?'Auer rod':'Myeloblast'}}}}
         else if(al&&sd>4.8&&room>5.82&&t<0.94&&alClone(sI,sJ,cx,cy)){
-          const c=alProfile(sDx,sDy,px,t2*TAU,span,fade);
+          const c=alProfile(sDx,sDy,px,t2*TAU,span,fade,sI,sJ);
           if(c){
             cE+=mmE-MGE*c;cH+=mmH-MGH*c;
             if(c>0.5&&px<2.5&&c+nM>best){best=c+nM;gLab='AL · plasma cell'}
@@ -659,8 +659,7 @@ function marrow(x,y,px,red){
           const old=gLab;
           if(t>0.987&&sd>5&&room>5.6&&span>3.12){
             const e=oE;gLab='';
-            cH+=fade*plasmaCell(sDx,sDy,px,1,4.82,t2*TAU);
-            if(immuneStain)mmBackground(sDx,sDy,px,t2*TAU,sI,sJ,fade);
+            cH+=fade*plasmaCell(sDx,sDy,px,1,4.82,t2*TAU,fade,sI,sJ);
             cE+=(oE-e)*fade;oE=e;
             if(gLab==='Plasma cell'&&px<2.5&&1+nM>best)best=1+nM;else gLab=old
           }else{

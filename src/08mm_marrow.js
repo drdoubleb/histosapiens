@@ -1,16 +1,24 @@
 // Plasma cells in marrow. Track the membrane and cytoplasm of each
 // profile separately. Occasional normal plasma cells remain polytypic.
-function mmMark(edge,c,n,hof,px,kappa,w){
-  const rim=aa(1.06-edge,px);
-  oCD138=mx(oCD138,w*c*(0.19+0.81*rim));
-  const ig=w*c*(1-n)*(1-0.71*hof);
-  if(kappa)oKappa=mx(oKappa,ig);else oLambda=mx(oLambda,ig)
+function mmMark(edge,c,n,hof,px,kappa,w,i,j){
+  const cyt=w*c*(1-n);
+  if(stainMode==='cd138'){
+    const affinity=h2(i,j,4916),rim=aa(0.54+0.51*affinity-edge,px+0.72),
+      base=(0.54+0.26*affinity)*(1-0.19*hof);
+    oDAB=mx(oDAB,cyt*mix(base,0.89+0.11*affinity,rim))
+  }else if(stainMode===(kappa?'kappa':'lambda'))oDAB=mx(oDAB,cyt*(1-0.71*hof))
 }
-// The normal profile has the same orientation and scale as plasmaCell().
-function mmBackground(dx,dy,px,a,i,j,fade){
-  const u=(dx*cos(a)+dy*sin(a))*5/4.82,v=(dy*cos(a)-dx*sin(a))*5/4.82,
-    d=(1-hyp(u/5,v/4.2))*4.2;
-  mmMark(d,aa(d,px),nM,aa(1.75-hyp(u+2,v),px),px,h2(i,j,4937)<0.61,fade*det(px,2.5,7.5))
+// The plane of section can miss the Golgi region. When visible it
+// curves around one side of the nucleus, fading into the cytoplasm.
+function mmHof(u,v,off,scale,px,i,j){
+  const depth=h2(i,j,4914);
+  if(depth<0.19)return 0;
+  const size=h2(i,j,4913),tilt=h2(i,j,4915)-0.5,
+    y=v/scale-2.31*tilt,
+    x=u/scale+off+0.46*(size-0.5)-y*(0.11*y+0.64*tilt),
+    d=hyp(x,y*(0.68+0.42*size)),
+    r=2.45+1.14*size+0.12*px;
+  return (0.46+0.39*depth)*sstep(0.19,0.98,depth)*sstep(r,0.36,d)
 }
 // A small clone intermingled with precursors in otherwise cellular cords.
 // Decide at the candidate's centre to maintain each cell as one profile.
@@ -27,17 +35,23 @@ function mmClock(u,v,r,a,px){
   return n
 }
 let mmE=0,mmH=0;
-function alProfile(dx,dy,px,a,span,fade){
+function alProfile(dx,dy,px,a,span,fade,i,j){
   const u=dx*cos(a)+dy*sin(a),v=dy*cos(a)-dx*sin(a),r=span+2.17,
     d=r-hyp(u,v*1.13),c=aa(d,px)*fade;
   if(c>0){
-    const hof=aa(1.89-hyp(u+1.81,v),px+0.29),
+    const hof=mmHof(u,v,2.27,0.79,px,i,j),
       n=mmClock(u-1.92,v,r*0.533,a,px);
     mmE=c*(0.24-0.14*hof);
     mmH=mwNuc(c*(0.45-0.368*hof),fade*n,fade,px,1.438,r*r*0.27);
-    if(immuneStain)mmMark(d,c,nM,hof,px,false,det(px,2.5,7.5))
+    if(immuneStain)mmMark(d,c,nM,hof,px,false,det(px,2.5,7.5),i,j)
   }
   return c
+}
+// Average coverage when the cells are too small to resolve.
+function mmMeanDAB(cord){
+  if(stainMode==='cd138')return cord?0.249:0.338;
+  if(stainMode==='lambda')return cord?0.35:0.449;
+  return stainMode==='kappa'?0.0045:0
 }
 // The diffuse infiltrate leaves some of the intertrabecular fat intact.
 // Reserve a distinct key for this set of adipocyte radii and clearances.
@@ -112,22 +126,22 @@ function mmPlasmaField(x,y,px,room=1e9,cord=false,lesion,mmMeg=false,mmMDx=0,mmM
         edge=sMin(vBS-0.18,mn(room,8.11+1.07*t)-hyp(u,v*1.08),1.72)+0.21*speck(x*0.7,y*0.7),
         c=aa(edge,px+0.27);
       if(c>0){
-        const hof=aa(2.33-hyp(u+(off<2?2.53:1.98),v*0.89),px+0.82),
+        const hof=mmHof(u,v,off<2?2.78:2.25,1,px,i,j),
           n=rr>1.63?mmClock(u-off,pair?abs(v)-d:v,rr,a,px):0,
           cover=rr>1.63?nM:0;
         e=mix(e,0.2+0.109*t-0.155*hof,c);
         h=mix(h,0.405+0.177*t-0.399*hof,c);
         if(n)h=mwNuc(h,n,1,px,1.438,rr*rr*0.95);
         const bg=h2(i,j,4911)<0.019;
-        if(immuneStain)mmMark(edge,c,cover,hof,px,bg&&h2(i,j,4912)<0.61,w);
+        if(immuneStain)mmMark(edge,c,cover,hof,px,bg&&h2(i,j,4912)<0.61,w,i,j);
         if(c>0.5&&px<3)gLab=bg?'Plasma cell':pair?'Myeloma · binucleate plasma cell':
-          hof>0.65&&cover<0.5?'Myeloma · perinuclear hof':cover>0.65?'Myeloma · eccentric nucleus':'Myeloma · plasma cell'
+          hof>0.54&&cover<0.5?'Myeloma · perinuclear hof':cover>0.65?'Myeloma · eccentric nucleus':'Myeloma · plasma cell'
       }
     }
     E=mix(E,e,w);H=mix(H,h,w);R=mix(R,r,w)
   }
   if(immuneStain&&w<1){
-    oCD138+=(cord?0.197:0.22)*(1-w);oLambda+=(cord?0.35:0.407)*(1-w);oKappa+=0.0045*(1-w)
+    oDAB+=mmMeanDAB(cord)*(1-w)
   }
   oE+=E;oH+=H;oR+=R
 }

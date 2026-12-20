@@ -2,7 +2,6 @@
 // Per-system routes reuse those stops. Each case supplies a route of its own.
 const tourChoice=$('tourChoice'),systemChoice=$('systemChoice');
 const comparisonGroups=new Map(),comparisonButtons=[$('showCase'),$('showOther')];
-const stainNames={'':'H&E',congo:'Congo red',polarized:'Polarized Congo red',cd138:'CD138',kappa:'Kappa',lambda:'Lambda'};
 const routes=new Map([['basic',STOPS.filter(s=>s.basic)],['extended',STOPS]]);
 const systemNames=rows=>[...new Set(rows.filter(Boolean))].sort();
 function initLibrary(){
@@ -43,7 +42,9 @@ function initLibrary(){
   const quick=$('stains').cloneNode(true);
   quick.id='quickStains';quick.classList.add('panel');
   $('quickCase').after(quick);
-  for(const button of document.querySelectorAll('.stains button'))button.onclick=()=>{
+  for(const panel of [$('stains'),quick])panel.onclick=e=>{
+    const button=e.target.closest('button[data-stain]');
+    if(!button)return;
     const value=button.dataset.stain;
     if(value===stain)return;
     stopFlight();setSlideCase(pathology,value);
@@ -110,16 +111,54 @@ function compare(show,c=caseView){
   setSlideCase(id);
   if(small()&&!bare())togglePanel()
 }
+// Build just the active case's panel, even with a large stain catalogue.
+// Keep the modeled targets visible on both desktop and touch screens.
+function showStains(panel,c,id,value){
+  const modes=c?.stains;
+  panel.hidden=!modes;
+  if(!modes)return;
+  const note=panel.querySelector('.stainScope');
+  if(panel.modes!==modes){
+    panel.modes=modes;
+    panel.classList.toggle('pairs',modes.length===3);
+    panel.replaceChildren(note);
+    for(const key of ['',...modes]){
+      const {name,label,title,symbol}=eng.stains.get(key),b=document.createElement('button');
+      b.dataset.stain=key;b.title=title;
+      if(label)b.setAttribute('aria-label',name);
+      if(symbol){
+        const el=document.createElement('span');
+        el.setAttribute('aria-hidden','true');el.textContent=symbol;b.append(el)
+      }
+      b.append(label||name);note.before(b)
+    }
+  }
+  for(const b of panel.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.stain===value));
+  const {scope,example}=eng.stains.get(value);
+  note.hidden=!scope;note.textContent=scope||'';
+  if(example){
+    // An optional control is an exact view, separate from the disease tour.
+    // Save the current field first so Back returns to it.
+    const a=document.createElement('a'),{label,x,y,zoom}=example;
+    const href=()=>{
+      const p=new URLSearchParams({case:c.id,stain:value,x,y,zoom});
+      if(!id)p.set('normal','1');
+      if(sex)p.set('sex','male');
+      if(!labelsOn)p.set('labels','0');
+      if(!lvOn)p.set('levels','0');
+      return '#'+p
+    };
+    a.textContent='View '+label;a.href=href();
+    a.onclick=()=>{stopFlight();updateLink();a.href=href()};
+    note.append(' ',a)
+  }
+}
 function setSlideCase(id,value=stain){
   const c=caseView||caseLinks.get(tour[cur]?.path);
   $('caseInfo').hidden=$('quickCase').hidden=!c;
-  $('stains').hidden=$('quickStains').hidden=!c?.stains;
   if(!c?.stains?.includes(value))value='';
-  if(c?.stains)for(const b of document.querySelectorAll('.stains button')){
-    const key=b.dataset.stain;
-    b.hidden=!!key&&!c.stains.includes(key);
-    b.setAttribute('aria-pressed',String(key===value))
-  }
+  showStains($('stains'),c,id,value);
+  showStains($('quickStains'),c,id,value);
   if(c){
     $('caseTitle').textContent=c.name+(c.detail?' · '+c.detail:'');
     const choices=comparisonGroups.get(c)||[c];
@@ -138,7 +177,7 @@ function setSlideCase(id,value=stain){
     $('quickCase').setAttribute('aria-label',$('quickCase').title)}
   const different=pathology!==id;
   if(!different&&stain===value)return;
-  const method=stainNames[value];
+  const method=eng.stains.get(value).name;
   cv.setAttribute('aria-label','Virtual slide: human whole mount, '+method);
   $('model').textContent=value?'Simulated '+method+'.':'H&E teaching model.';
   stain=value;pathology=id;wanted=[];nextUp=null;

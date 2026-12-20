@@ -1,10 +1,10 @@
-// Each tissue supplies fractional marker coverage from the same profiles
-// used in H&E. These are targeted teaching stains for the plasma cell cases.
-let oCD138=0,oKappa=0,oLambda=0;
+// One DAB coverage value per sample, regardless of the size of the panel.
+// Tissue renderers contribute only for the selected marker.
+let oDAB=0;
 function immuneColor(x,y,px){
   // The clone secretes lambda. Some AL deposits retain weak, uneven
   // immunoreactivity in this example. The casts are much more avid.
-  let m=stainMode==='cd138'?oCD138:stainMode==='kappa'?oKappa:oLambda;
+  let m=oDAB;
   if(oAmy&&stainMode==='lambda'){
     m+=oAmy*(0.30+detL(px,4,48)*0.35*(vnoise(x/43,y/37,4830)-0.5))
   }

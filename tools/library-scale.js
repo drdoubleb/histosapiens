@@ -33,4 +33,13 @@ for(const id of ['','lung','trial-499','pair','gbm','trial-1','']){
     assert.equal(visits,10*members.length,'inactive outlines visited for '+(id||'normal'))
   }
 }
-console.log('Library scale passed with '+count+' extra focal cases, no inactive bounds read for either strip or overview tiles.');
+// Selecting a stain should never ask the other markers how they stain a cell.
+let reads=0;
+for(let i=0;i<count;i++)E.stains.set('trial-'+i,{get ihc(){reads++;return true}});
+E.setPlane(0);E.setPathology('myeloma');
+const tile=new Uint8ClampedArray(64*64*4);
+for(const mode of ['cd138','lambda','trial-499','kappa','']){
+  E.setStain(mode);E.renderTile(944,198640,1,64,tile)
+}
+assert.equal(reads,1,'inactive marker definitions visited');
+console.log('Library scale passed with '+count+' extra focal cases and stains. No inactive bounds or marker definitions read.');
