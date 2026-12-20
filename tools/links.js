@@ -118,6 +118,7 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
       await updated({case:id,finding:'thigh-overview',stain:'muc4'})
     }
     for(const [id,finding,stain] of [
+      ['celiac','cd3','cd3'],['alzheimers','neuritic-plaque','abeta'],['alzheimers','tangle','ptau'],
       ['hgsc','stic-transition','p53'],['hgsc','omental-p53','p53'],
       ['lgfms','rosette-cuff','muc4'],['tb','acid-fast-bacilli','afb'],['giardia','paired-nuclei','giemsa']]){
       await hash('case='+id+'&finding='+finding);

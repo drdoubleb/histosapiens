@@ -1299,6 +1299,7 @@ function cxSite(i,j){
   cxReg(cxO,X,Y);
   const ly=cxLay(1000*cerDepth(X,Y,cxO));
   if(h2(i,j,114)>=cxOc)return a;
+  if(cxO.ad&&adLost(i,j,X,Y,ly))return a;
   const room=cellInr(i,j,46,0.9,113)-0.6;
   if(room<4.3)return a;
   const z=h2(i,j,115),b=h2(i,j,123),t=h2(i,j,124),f=h2(i,j,125);
@@ -1370,7 +1371,7 @@ function gmSite(i,j,big,ca){
 // A smooth union rounds the origins of the few proximal processes in the cut.
 function cxJoin(a,b){const h=mx(0,0.25-abs(a-b));return mx(a,b)+h*h}
 let cxE=0,cxH=0,cxBody=0;
-function cxSoma(a,px,E){
+function cxSoma(a,px,E,ad=false){
   const r=a.r,u=(vDy*a.x-vDx*a.y)/r,v=(vDx*a.x+vDy*a.y)/r,
     j=a.lean,k=a.tint,grain=det(px,0.5,2.5),b=a.cut,
     end=(v>0?a.reach:a.base)-vF,
@@ -1419,7 +1420,9 @@ function cxSoma(a,px,E){
     const dot=b<(a.pyr?0.24:0.62)&&!a.betz?0:aa(n*(0.16+0.11*b)-hyp(x+0.63*n*j,y+0.63*n*(k-0.5)),px);
     e=mix(e,0.29,m);
     h=mix(h,0.15+0.38*sstep(4.6,2.5,n)+0.3*sstep(0.75,1,q/n)+0.14*nissl+1.8*dot,m)}
-  cxE=mix(E,e,c);cxH=h*c;cxBody=c*(1-m)}
+  cxE=mix(E,e,c);cxH=h*c;cxBody=c*(1-m);
+  if(ad&&a.pyr)adTangle(a,u,v,px,c,E)
+}
 function gmClear(x,y,r,dp,big,ca){
   if(ca&&ca.dg){voro(x,y,48,0.93,731);const a=hilSite(vI,vJ,ca);return !a.reach||vF>mx(a.base,a.reach)+r}
   if(ca)voro(x,y,22,0.85,472);
@@ -1453,7 +1456,7 @@ function cortexG(x,y,px,dp,ca=null){ // dp = um below the pia
   if(px<14){const w=det(px,3,14);E*=1+0.16*(vnoise(x/2.6,y/2.6,119)-0.5)*det(px,0.6,3);let hn=0;
     if(dp>(cxL?200:230)&&!cxNo){voro(x,y,46,0.9,113);const h=h2(vI,vJ,114);
       if(cxL){const a=cxSite(vI,vJ);
-        if(vF<a.reach){cxE=E;cxH=0;cxSoma(a,px,E);E=cxE;hn=cxH}}
+        if(vF<a.reach){cxE=E;cxH=0;cxSoma(a,px,E,cxO.ad);E=cxE;hn=cxH}}
       else if(h<occ&&vF<13){const a=gmSite(vI,vJ,big,null);
         if(vF<a.reach){cxE=E;cxH=0;cxSoma(a,px,E);E=cxE;hn=cxH}}}
     voro(x,y,24,0.9,116);const g=h2(vI,vJ,120);
@@ -1491,7 +1494,10 @@ function foldedPia(outline,grooves){
   }
   return p
 }
-function cerDepth(X,Y,o){return -sdf(o.pia,X,Y)}
+function cerDepth(X,Y,o){
+  const d=-sdf(o.pia,X,Y);
+  return o.ad?adDepth(X,Y,d):d
+}
 function cerebrum(x,y,px,d,o){
   const X=x/1000,Y=y/1000,dc=cerDepth(X,Y,o);
   if(dc<0){csf(x,y,px);return}
@@ -1815,9 +1821,9 @@ function hippocampus(x,y,px,d,o){
   const al=c01(((0.32-0.14*sstep(26,33,X))*sstep(23.8,25,X)*sstep(101.87,100.95,Y)-sdf(o.horn,X,Y))*1000/mx(px,1)+0.5);
   if(al>=1){whiteM(x,y,px);gLab='Alveus';return}
   const nA=curveBand(o.ca,X,Y),sA=cvS/o.ca.L,nD=curveBand(o.dg,X,Y),LD=o.dg.L,sD=cvS,wA=hipW(sA),wD=85*sstep(0,0.45,cvS)*sstep(LD,LD-0.45,cvS);   // the granule layer narrows to a point at each end
-  const sub=X<24.5&&Y>101.6,hil=nD<950&&sD>0.05&&sD<LD-0.05&&hipInner(o.dg,X,Y),
+  const keep=o.ad?adSurvival(sA):1,sub=X<24.5&&Y>101.6,hil=nD<950&&sD>0.05&&sD<LD-0.05&&hipInner(o.dg,X,Y),
     load=hil?hilusLoad(nD,sD,LD,nA-wA):0;
-  if(px>40){const cD=line(nD,wD,px),cA=0.42*hipOcc(sA)*line(nA,wA*0.9,px),e0=oE,h0=oH;oE+=GME+HPE*cA+HIE*load;
+  if(px>40){const cD=line(nD,wD,px),cA=0.42*hipOcc(sA)*keep*line(nA,wA*0.9,px),e0=oE,h0=oH;oE+=GME+HPE*cA+HIE*load;
     if(hil&&px<120)oE+=0.067*lowGrain(x,y)*det(px,40,120);
     oH+=GMH+0.9*HDH*cD+HPH*cA+HIH*load;oY+=0.9*HDY*cD*(1-al);gLab=sub?'Subiculum':nD<wD?'Dentate gyrus':nA<wA?'Pyramidal layer':'Hippocampus';
     if(al>0){oE=e0+mix(oE-e0,WME,al);oH=h0+mix(oH-h0,WMH,al);if(al>0.5)gLab='Alveus'}return}
@@ -1828,14 +1834,14 @@ function hippocampus(x,y,px,d,o){
       if(nC<wC*(0.84+0.3*hh)&&h2(vI,vJ,475)<0.95)hN=nucl(dx,dy,2.8,2.6,1,0,px,2.6,0.25)}
     const hg=mix(hM,hN,wq);if(hg>0.02||nD<wD*0.8){gLab='Dentate gyrus · granule cell layer';oE+=0.33;oH+=hg;oY+=HDY/HDH*hM*(1-wq);return}}
   // Pyramidal neurons, likewise whole, thinning out towards the edges of their layer; the layer has no tint of its own.
-  const P=nA<wA?sstep(wA,wA*0.8,nA):0,cov=0.42*hipOcc(sA)*P,w=det(px,3,14);
+  const P=nA<wA?sstep(wA,wA*0.8,nA):0,cov=0.42*hipOcc(sA)*keep*P,w=det(px,3,14);
   if(w>0&&nA<wA+21){
     voro2(x,y,22,0.85,472);
     const a=gmSite(vI,vJ,1,o.ca);
-    if(vF<a.reach){
-      cxE=GME;cxH=0;cxBody=0;cxSoma(a,px,GME);
+    if(vF<a.reach&&(!o.ad||adSurvives(a))){
+      cxE=GME;cxH=0;cxBody=0;cxSoma(a,px,GME,o.ad);
       if(cxH>0||cxBody>0){
-        gLab=a.field+' · pyramidal neuron';
+        if(!o.ad||gLab!==adNFT)gLab=a.field+' · pyramidal neuron';
         oE+=mix(GME+HPE*cov,cxE,w);oH+=mix(GMH+HPH*cov,GMH+cxH,w);return
       }
     }

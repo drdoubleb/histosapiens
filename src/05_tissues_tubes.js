@@ -29,7 +29,9 @@ function mucosalCell(px,w,room,inr,gastric){
     const rn=2.18+0.33*z,c=aa(mn(3.06,fit)-r,px);
     if(w>0.5&&c>0.5)gLab='Lymphocyte';
     oE-=0.065*c*w;
-    return nucl(dx,dy,rn,rn,1,0,px,2.55,0.08)}
+    const n=nucl(dx,dy,rn,rn,1,0,px,2.55,0.08);
+    if(stainMode==='cd3'&&gOrg==='Duodenum'&&z<0.78)gutCD3(r,mn(fit,3.62),px,w);
+    return n}
   // An occasional section through a resident intestinal eosinophil.
   // Keep both lobes and the coarse eosinophilic granules clear of glands.
   if(!gastric&&fit>4.36&&h>0.956){
@@ -128,7 +130,8 @@ function colEpi(q,dl,te,px,cw,gob,sA,Ecyt,v,iel){
   if(lymph&&px<5){
     const m=det(px,1.5,5),base=dl-te+3.36,c=aa(3.04-hyp(base,f),px);
     if(c>0.5&&m>0.5)gLab='Intraepithelial lymphocyte';
-    E-=0.18*m*c;H+=m*nucl(base,f,2.48,2.43,1,0,px,2.6,0.08)}
+    E-=0.18*m*c;H+=m*nucl(base,f,2.48,2.43,1,0,px,2.6,0.08);
+    if(stainMode==='cd3'&&gOrg==='Duodenum')gutCD3(hyp(base,f),3.14,px,m)}
   oE+=E*(0.89+0.21*z)+0.21*line(dl,1.3,px);oH+=H;
 }
 // Where a tube leaves the plane of section (obOn: see obSet) its glands stand in staggered rows round the wall as well as along it, v (um) being
@@ -953,6 +956,7 @@ function tube(x,y,px,d,o){
         if(cyD<g+120){const dp=det(px,60,170),q=sstep(110,430,g);let h=mx(0,1-abs(g-cyD)/90);gH=mn(g,cyD)-h*h*22;tmM=tm*mix(1,0.62,q);
           if(dp>0){const dd=cyD+cyR*(1-dp);h=mx(0,1-abs(g-dd)/90);gm=mn(g,dd)-h*h*22;if(dd<g)sm=cyT;esoK*=mix(1,0.5,q)}}}}}
   if(gm<tmM&&g<tm+tsm*0.6){
+    if(nm==='Duodenum'&&!gPl&&pathOn('celiac')&&celiacMucosa(sm,gm,px,o.gob))return;
     let zone=0;
     if(muc===mucStomach&&gm>=0){
       zone=gastricZone(sm);
