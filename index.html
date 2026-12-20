@@ -6828,12 +6828,22 @@ const X=x/1000,Y=y/1000,L=o.sh.L*1000,s1=$N[193]?sarc(o.sh,X,Y)*1000:sRaw;let a=
 const rel=sstep(2.6,1.5,hyp(a,b)/250);f*=rel;fd*=rel;f2*=rel}
 const q=sqrt(1+fd*fd);gm=(g+f)/q;const dv=mn(2,mx(0.5,1+gm*f2/(q*q*q)));sm-=gm*fd/q/dv;
 if(gm<0)$N[198]=dv}
+let rectEdge=0;
+if(nm==='Rectum'&&gm>=0&&gm<=tm-42){
+const L=o.sh.L*1000,span=4*156;
+if(sm<span+78||sm>=L){
+const v=sm>=L?sm-L:sm,end=Math.round(L/156)*156+span,
+lo=uc?span:Math.round(span/6.6)*6.6,hi=uc?end:Math.round(end/6.6)*6.6;
+if(v<lo){sm=L+v+(hi-L-lo)*sstep(0,lo,v);rectEdge=hi}
+else{sm=v;rectEdge=lo}
+}
+}
 if(nm==='Duodenum'&&!gPl&&sm>99000&&sm<109000&&pathOn('duodenal-adenoma')&&duoTubules(x,y,px,gm,sm,sRaw))return;
 if(uc||crohn){
 if(nm==='Descending colon'&&
 (uc?ibdSurface(x,y,px,sm,gm):ibdFissure(x,y,px,s,g,sm,gm))||
 gm<tm&&g<tm+tsm*0.6&&(muc!==mucAnal||analDistance(sm)<0)&&
-ibdMucosa(x,y,px,o,nm,sm,gm,tm,uc)){
+ibdMucosa(x,y,px,o,nm,sm,gm,tm,uc,rectEdge)){
 ibdLabel(uc?IBD_UC:IBD_CD);return}
 }
 if(polyps&&hamartomatousPolyp(x,y,px,gm,sm))return;
@@ -6883,6 +6893,7 @@ $N[199]=jt<1?mx(jt,0):1;muc(sm,gm,px,x,y,tmM,o.height,o.gob);$N[199]=1}
 else if(mj&&muc===mucUro)mucUro(sm,gq,px,x,y,tmM,o.lips,md);
 else if(muc===mucStomach)mucStomach(sm,gq,px,x,y,tmM,zone,md);
 else if(muc===mucEndo)mucEndo(sm,gq,px,x,y,tmM,o.sh);
+else if(rectEdge)mucColon(sm,gq,px,x,y,tmM,rectEdge);
 else muc(sm,gq,px,x,y,tmM);
 const w=det(px,cut*0.35,cut);if(w<1){$N[3]=mix(bH,$N[3],w);$N[4]=mix(bE,$N[4],w);oR*=w}
 return}
@@ -18173,7 +18184,7 @@ branch=89-38*b-hyp(u+57-559*b,z-1610-354*b+51*sin(PI*b)),
 d=mx(tip,branch)+74*(vnoise(s/120,g/164,8735)-0.5);
 return ibdUlcer(x,y,px,d,164*sstep(0,185,gm),false,t,gm,45+42*sstep(1250,0,g))
 }
-function ibdMucosa(x,y,px,o,nm,t,z,tm,uc){
+function ibdMucosa(x,y,px,o,nm,t,z,tm,uc,edge){
 if(nm==='Ileum')return z<tm&&ibdIleum(x,y,px,t,z,o);
 if(z<0)return false;
 const k=ibdActivity(nm,t,uc);
@@ -18192,7 +18203,7 @@ $N[3]=mix(0.235,$N[3],w);$N[4]=mix(0.34,$N[4],w);oR*=w
 }
 return true
 }
-return ibdCrypts(t,z*520/tm,px,k,uc)
+return ibdCrypts(t,z*520/tm,px,k,uc,edge)
 }
 function ibdSwelling(nm,y){
 if(nm==='Descending colon')return 1150*sstep(11400,3400,abs(y-752000));
@@ -18316,7 +18327,7 @@ d=mn(d,ibdWall(u-side*156,g,pair+side,k+side,b,uc,true))
 }
 return mn(478-g,0.81*(d-21))
 }
-function ibdCrypts(t,g,px,activity,uc){
+function ibdCrypts(t,g,px,activity,uc,edge){
 if(g<0||g>478||activity<0.06)return false;
 const detail=detL(px,9,42),a=activity;
 if(detail){
@@ -18348,8 +18359,10 @@ if(w){
 voro(0.8*t-0.6*g,0.6*t+0.8*g,8.46,0.61,8634);
 const x=t-0.8*$N[8]-0.6*$N[9],j=floor(x/156),z=j===pair?a:ibdActivity(gOrg,x,uc);
 if($N[7]<5+px*0.5&&h2(vI,vJ,8635)<0.69+0.31*z){
-const b=g+0.6*$N[8]-0.8*$N[9],room=ibdRoom(x,b,uc,j,z),
-fit=mn(cellInr(vI,vJ,8.46,0.61,8634),room),pick=h2(vI,vJ,8636);
+const b=g+0.6*$N[8]-0.8*$N[9];
+let room=ibdRoom(x,b,uc,j,z);
+if(edge)room=mn(room,t<edge?edge-x:x-edge);
+const fit=mn(cellInr(vI,vJ,8.46,0.61,8634),room),pick=h2(vI,vJ,8636);
 if(fit>2.94&&pick<z*(0.19+0.67*sstep(312,431,b))){
 n=plasmaCell($N[8],$N[9],px,w,fit,h2(vI,vJ,8637)*TAU);
 if(gLab==='Plasma cell'&&b>398)gLab='Basal plasma cell'

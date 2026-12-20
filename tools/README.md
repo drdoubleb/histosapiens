@@ -64,7 +64,7 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `mpn-blood.js` | Samples circulating red cells, platelets and leukocytes in the five MPN cases, tests CD61 and compares adjacent zoom levels. |
 | `mpn-fibrosis.js` | Measures the angle between spindle nuclei and adjacent collagen in rendered overt PMF marrow and checks that shifted tiles agree. |
 | `mpn-spleen.js` | Checks the enlarged splenic outline and adjacent organs, lineage mix in the red pulp and the size of CD61-positive cells in PMF and CML. |
-| `ibd.js` | Compares the depth and distribution of bowel injury, crypt activity, granulomas and spared fields in UC and Crohn’s disease. |
+| `ibd.js` | Compares the depth and distribution of bowel injury, crypt activity, continuity across the upper rectal fold, granulomas and spared fields in UC and Crohn’s disease. |
 | `celiac.js` | Compares villi, crypts and intraepithelial lymphocytes with normal duodenum and checks CD3 localization. |
 | `alzheimers.js` | Checks temporal horns, CA1 and CA3 survival, dentate preservation and complementary plaque and tangle staining. |
 | `oa.js` | Checks the medial knee, spared structures, surface damage, bone changes and shifted tiles. |

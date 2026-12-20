@@ -78,7 +78,7 @@ function ibdRoom(t,g,uc,pair,a){
   }
   return mn(478-g,0.81*(d-21))
 }
-function ibdCrypts(t,g,px,activity,uc){
+function ibdCrypts(t,g,px,activity,uc,edge){
   if(g<0||g>478||activity<0.06)return false;
   const detail=detL(px,9,42),a=activity;
   if(detail){
@@ -112,8 +112,10 @@ function ibdCrypts(t,g,px,activity,uc){
         voro(0.8*t-0.6*g,0.6*t+0.8*g,8.46,0.61,8634);
         const x=t-0.8*vDx-0.6*vDy,j=floor(x/156),z=j===pair?a:ibdActivity(gOrg,x,uc);
         if(vF<5+px*0.5&&h2(vI,vJ,8635)<0.69+0.31*z){
-          const b=g+0.6*vDx-0.8*vDy,room=ibdRoom(x,b,uc,j,z),
-            fit=mn(cellInr(vI,vJ,8.46,0.61,8634),room),pick=h2(vI,vJ,8636);
+          const b=g+0.6*vDx-0.8*vDy;
+          let room=ibdRoom(x,b,uc,j,z);
+          if(edge)room=mn(room,t<edge?edge-x:x-edge);   // keep whole cells on each side of the rectal join
+          const fit=mn(cellInr(vI,vJ,8.46,0.61,8634),room),pick=h2(vI,vJ,8636);
           if(fit>2.94&&pick<z*(0.19+0.67*sstep(312,431,b))){
             n=plasmaCell(vDx,vDy,px,w,fit,h2(vI,vJ,8637)*TAU);
             if(gLab==='Plasma cell'&&b>398)gLab='Basal plasma cell'

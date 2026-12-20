@@ -121,7 +121,7 @@ function ibdFissure(x,y,px,s,g,t,gm){
     d=mx(tip,branch)+74*(vnoise(s/120,g/164,8735)-0.5);
   return ibdUlcer(x,y,px,d,164*sstep(0,185,gm),false,t,gm,45+42*sstep(1250,0,g))
 }
-function ibdMucosa(x,y,px,o,nm,t,z,tm,uc){
+function ibdMucosa(x,y,px,o,nm,t,z,tm,uc,edge){
   if(nm==='Ileum')return z<tm&&ibdIleum(x,y,px,t,z,o);
   if(z<0)return false;
   const k=ibdActivity(nm,t,uc);
@@ -142,7 +142,7 @@ function ibdMucosa(x,y,px,o,nm,t,z,tm,uc){
     }
     return true
   }
-  return ibdCrypts(t,z*520/tm,px,k,uc)
+  return ibdCrypts(t,z*520/tm,px,k,uc,edge)
 }
 
 // Distinct segments expand inward. Leave the serosal outline and the

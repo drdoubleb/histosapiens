@@ -52,6 +52,24 @@ for(const sex of [0,1]){
       assert.deepEqual(tile,ref,'spared field '+[id,sex,x,y,px])
     }
   }
+  // At the upper rectal fold the outline wraps from its full length
+  // back to zero. Probe across that line and across the intercrypt gap
+  // where the local spacing returns to normal. One micron apart, only
+  // occasional pairs should straddle the edge of a crypt lumen.
+  E.setPlane(1);
+  const lines=sex?[[-1465,807621.32,-0.0816],[-1180,808328.5,-0.208]]:
+    [[-1465,807311.62,-0.0364],[-1290,807967.46,-0.199]];
+  for(const id of ['uc','','crohn']){
+    E.setPathology(id);
+    for(const [x,y,slope] of lines){
+      let jumps=0;
+      for(let i=-125;i<=125;i++){
+        const at=d=>E.identify(x+i,y+i*slope+d,0.25).part.endsWith('Crypt lumen');
+        if(at(-0.5)!==at(0.5))jumps++
+      }
+      assert(jumps<12,[id||'normal',sex,y,jumps,'abrupt lumen changes at rectal fold'].join(' '))
+    }
+  }
   E.setPlane(0)
 }
 console.log('IBD matched views, mucosal activity, depth of ulceration, granuloma, ileitis and spared bowel passed')

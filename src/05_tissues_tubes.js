@@ -945,12 +945,26 @@ function tube(x,y,px,d,o){
     // that surface, found to first order from the slope (and steadied by the curvature where the fold bends sharply).
     const q=sqrt(1+fd*fd);gm=(g+f)/q;const dv=mn(2,mx(0.5,1+gm*f2/(q*q*q)));sm-=gm*fd/q/dv;
     if(gm<0)tSc=dv}   // (over the crest of a fold villi stand apart like the ribs of a fan; each keeps its own width: see mucSmall)
+  // The rectal outline closes in a fold. Its wall coordinate wraps
+  // before the foot of a tilted crypt does. Continue counting through
+  // the turn, then fit four whole pairs to a gap between glands. Normal
+  // surface cells also need a whole 6.6 µm pitch on each side of the gap.
+  let rectEdge=0;
+  if(nm==='Rectum'&&gm>=0&&gm<=tm-42){
+    const L=o.sh.L*1000,span=4*156;
+    if(sm<span+78||sm>=L){   // include one more crypt for cell clearance on the far side
+      const v=sm>=L?sm-L:sm,end=Math.round(L/156)*156+span,
+        lo=uc?span:Math.round(span/6.6)*6.6,hi=uc?end:Math.round(end/6.6)*6.6;
+      if(v<lo){sm=L+v+(hi-L-lo)*sstep(0,lo,v);rectEdge=hi}
+      else{sm=v;rectEdge=lo}
+    }
+  }
   if(nm==='Duodenum'&&!gPl&&sm>99000&&sm<109000&&pathOn('duodenal-adenoma')&&duoTubules(x,y,px,gm,sm,sRaw))return;
   if(uc||crohn){
     if(nm==='Descending colon'&&
         (uc?ibdSurface(x,y,px,sm,gm):ibdFissure(x,y,px,s,g,sm,gm))||
       gm<tm&&g<tm+tsm*0.6&&(muc!==mucAnal||analDistance(sm)<0)&&
-        ibdMucosa(x,y,px,o,nm,sm,gm,tm,uc)){
+        ibdMucosa(x,y,px,o,nm,sm,gm,tm,uc,rectEdge)){
       ibdLabel(uc?IBD_UC:IBD_CD);return}
   }
   if(polyps&&hamartomatousPolyp(x,y,px,gm,sm))return;
@@ -1012,6 +1026,7 @@ function tube(x,y,px,d,o){
     else if(mj&&muc===mucUro)mucUro(sm,gq,px,x,y,tmM,o.lips,md);
     else if(muc===mucStomach)mucStomach(sm,gq,px,x,y,tmM,zone,md);
     else if(muc===mucEndo)mucEndo(sm,gq,px,x,y,tmM,o.sh);
+    else if(rectEdge)mucColon(sm,gq,px,x,y,tmM,rectEdge);
     else muc(sm,gq,px,x,y,tmM);
     const w=det(px,cut*0.35,cut);if(w<1){oH=mix(bH,oH,w);oE=mix(bE,oE,w);oR*=w}
     return}
