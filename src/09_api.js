@@ -5,7 +5,19 @@ let activeDisease=null;
 function setPathology(id){
   if(id&&!casesById.has(id))throw new RangeError('Unknown pathology '+id);
   activeDisease=id?casesById.get(id):null;
-  setMpn(id)
+  setMpn(id);
+  if(PL[0])coronalOutlines(PL[0])
+}
+// The forearm ridge changes the silhouette. Select it once per
+// case change whether the case or the section is selected first.
+function coronalOutlines(P){
+  if(pathOn('porokeratosis')){
+    if(!P.plaque){
+      P.normalSub=P.sub;
+      P.plaque=P.sub.concat(PORO_RIM)
+    }
+    P.sub=P.plaque
+  }else if(P.normalSub)P.sub=P.normalSub
 }
 function pathOn(id){
   return activeDisease!==null&&(activeDisease.id===id||!!activeDisease.members&&activeDisease.members.includes(id))}
@@ -33,6 +45,7 @@ function stripIndex(all){
 // switching cases does not have to inspect every other case's outlines.
 function plane(){let P=PL[gPl];if(!P){
   P=PL[gPl]=BUILD[gPl]();P.tsub=null;
+  if(!gPl)coronalOutlines(P);
   const normal=[],lesions=new Map();P.lesions=lesions;
   P.ORG.forEach((o,i)=>{
     if(!o.path){normal.push(o);return}
@@ -105,7 +118,11 @@ function tissueAt(x,y,px,dB,app,P){
 // from where its weight w rises above zero, distance is measured from its outline instead, the two eased together while the weight is below 1.
 // (Asked only for a tile that reaches one of them (P.tsub, set in cull()), by sampleS(): sample(), which draws every other tile of the slide, does
 // not know of them.)
-function subOut(L,X,Y,dB){for(let i=0;i<L.length;i++){const a=L[i];if(X<a.x0||X>a.x1||Y<a.y0||Y>a.y1)continue;const w=a.w(X,Y);if(w<=0)continue;
+function subOut(L,X,Y,dB){for(let i=0;i<L.length;i++){const a=L[i];if(X<a.x0||X>a.x1||Y<a.y0||Y>a.y1)continue;
+  // Relief follows the original surface. A null result leaves this
+  // location to the normal anatomy, including points deep to the lesion.
+  if(a.relief){const d=a.relief(X,Y,dB);if(d===null)continue;gWs=a;return d}
+  const w=a.w(X,Y);if(w<=0)continue;
   const ds=sdf(a.sh,X,Y);gWs=a;return w>=1?ds:dB+(ds-dB)*w}return dB}
 // One sample: the stain at a point, as a colour (cR, cG, cB), and its names (gOrg, gLab).
 function sample(x,y,px){
@@ -154,7 +171,8 @@ function renderTile(x0,y0,px,n,out){
     const P=plane(),cx=(x0+n*px*0.5)/1000,cy=(y0+n*px*0.5)/1000,rad=n*px*0.7072/1000+P.body.h;let far=sdf(P.body,cx,cy)>rad;
     for(let i=0;far&&i<P.apps.length;i++){const a=P.apps[i];if(a.sex!==undefined&&a.sex!==gSex)continue;if(sdf(a.sh,cx,cy)<=rad+a.sh.h)far=false}
     if(P.more)for(let i=0;far&&i<P.more.length;i++){const a=P.more[i];if(a.sex!==undefined&&a.sex!==gSex)continue;if(sdf(a.sh,cx,cy)<=rad+a.sh.h)far=false}
-    if(P.sub)for(let i=0;far&&i<P.sub.length;i++){const a=P.sub[i];if(sdf(a.sh,cx,cy)<=rad+a.sh.h)far=false}
+    if(P.sub)for(let i=0;far&&i<P.sub.length;i++){const a=P.sub[i];
+      if(a.sh?sdf(a.sh,cx,cy)<=rad+a.sh.h:cx+rad>=a.x0&&cx-rad<=a.x1&&cy+rad>=a.y0&&cy-rad<=a.y1)far=false}
     if(far){for(let k=0,e=n*n*4;k<e;k+=4){out[k]=GL_R;out[k+1]=GL_G;out[k+2]=GL_B;out[k+3]=255}return}
   }
   const m=px*0.5;cull((x0-m)/1000,(y0-m)/1000,(x0+n*px+m)/1000,(y0+n*px+m)/1000,px);

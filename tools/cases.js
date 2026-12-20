@@ -60,6 +60,8 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
         ['multiple myeloma','myeloma'],['myeloma with AL amyloidosis','myeloma-al'],
         ['ovarian cancer','hgsc'],['myxofibrosarcoma','mfs'],['low-grade fibromyxoid sarcoma','lgfms'],
         ['Polycythaemia','pv'],['Essential thrombocythemia','et'],['prefibrotic PMF','pre-pmf'],['prePMF','pre-pmf'],['PMF','pmf'],['BCR::ABL1','cml'],
+        ['porokeratosis','porokeratosis'],['cornoid lamella','porokeratosis'],
+        ['lichen sclerosus','lichen-sclerosus'],['alopecia areata','alopecia'],
         ['UC','uc'],['ulcerative colitis','uc'],["Crohn's",'crohn'],['Crohns','crohn'],
         ['celiac disease','celiac'],['Alzheimer disease','alzheimers'],['DJD','oa'],
         ['Giardia','giardia'],['tuberculosis','tb'],['reactive node','reactive'],

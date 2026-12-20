@@ -354,6 +354,34 @@ The carotid bulb and infrarenal abdominal aorta show plaques along the length of
 
 ![Foam cells, fibrous cap, cholesterol clefts and dystrophic calcification at higher power](athero-detail.webp)
 
+## Skin
+
+Choose **Pathology → Skin**. Each of these three H&E cases has eight findings. Switch to **Normal** to compare the same location at the same magnification. The coronal cases work in either anatomy. The vulvar case opens the female sagittal section.
+
+### Porokeratosis of Mibelli
+
+Why sample the raised edge of an annular plaque? Start at the [thin center](https://www.drdoubleb.com/histosapiens/#case=porokeratosis&finding=thin-center) on the left forearm. The epidermis is attenuated, but the diagnostic column is missing. Go to the [upper rim](https://www.drdoubleb.com/histosapiens/#case=porokeratosis&finding=cornoid-lamella) and trace a column of parakeratosis into a shallow epidermal depression. Dark, flattened nuclei persist among the scales.
+
+Look for a gap in the granular layer at the base of the column. Several keratinocytes beneath it are vacuolated or prematurely keratinized. The [other edge](https://www.drdoubleb.com/histosapiens/#case=porokeratosis&finding=opposite-rim) has a shorter column. Both mark crossings of the same rim. A cornoid lamella can occur in other lesions, so its location and the clinical pattern matter.
+
+![Normal forearm above porokeratosis. The rim, parakeratotic nuclei, loss of the granular layer and a dyskeratotic keratinocyte.](porokeratosis.webp)
+
+### Lichen sclerosus
+
+At [low power](https://www.drdoubleb.com/histosapiens/#case=lichen-sclerosus&finding=sclerosis), find the free surface at the bottom of the field. Compact keratin covers a thin epidermis with shallow rete ridges. A broad zone of pale, homogenized collagen separates the epithelial junction from the band of lymphocytes. Compare the texture of the deeper dermis.
+
+At [higher power](https://www.drdoubleb.com/histosapiens/#case=lichen-sclerosus&finding=basal-injury), find vacuoles in the basal layer and a shrunken, intensely pink keratinocyte. A few dilated capillaries remain in the pale zone. Deeper down, lymphocytes also surround small vessels. The [perianal skin](https://www.drdoubleb.com/histosapiens/#case=lichen-sclerosus&finding=perianal) shows the same pattern. This example illustrates established disease, where the sclerosis is easy to see.
+
+![Normal vulvar skin above lichen sclerosus. Superficial sclerosis, basal injury, a dilated capillary and a deeper lymphocytic cuff.](lichen-sclerosus.webp)
+
+### Alopecia areata
+
+First compare the depth of neighboring follicles in the [scalp patch](https://www.drdoubleb.com/histosapiens/#case=alopecia&finding=scalp-patch). At the [growing hair bulb](https://www.drdoubleb.com/histosapiens/#case=alopecia&finding=anagen-bulb), a cuff of small lymphocytes gives the “swarm of bees” appearance. A few lymphocytes enter the matrix. Trace the coarse brown pigment cast into the forming hair shaft.
+
+Compare this active focus with a [short, fine follicle](https://www.drdoubleb.com/histosapiens/#case=alopecia&finding=miniaturization) nearby. A delicate connective tissue strand, the follicular streamer, extends below its bulb. The upper follicle and its sebaceous gland persist. This is a nonscarring pattern. In a longstanding patch, the conspicuous peribulbar infiltrate shown here may be sparse or absent.
+
+![Normal scalp above alopecia areata. Inflammation around and within a hair bulb, a pigment cast and an adjacent miniaturized follicle.](alopecia.webp)
+
 ## Cutaneous melanoma
 
 Start on the [lateral right upper arm](https://www.drdoubleb.com/histosapiens/#case=mel). The skin surface is on the left. Uneven nests merge along the epidermal junction, extending beyond the deeper nodule. In **Pagetoid spread**, find individual large, pale melanocytes high among the keratinocytes.

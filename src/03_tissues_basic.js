@@ -1121,17 +1121,20 @@ function hairUnit(x,y,px,s,dep,j,lim,kind,fd,tab,dR){ // fd: how far the follicl
   const P=HKP[kind],sd=HKSD[kind],scalp=kind>=3&&kind!==5,sp=s-dep*HKTN[kind],k0=floor(sp/P);
   for(let k=k0-1;k<=k0+1;k++){
     if(!hairSlot(k,kind,lim,tab,dR))continue;
-    const L=hsL,hc=hsC,hs=hsS,sk=hsK,rs0=hsR,tw=hsW,kn=hsN,ds=s-sk,a=ds*hs+dep*hc,rho=ds*hc-dep*hs,ar=abs(rho);let f=0;   // a: um down the follicle from its opening; rho: um to one side of its axis
-    if(a>-85&&a<L+25&&ar<rs0+340){const hz=h2(k,5,sd),hg=h2(k,6,sd);   // (only near the follicle are its own measures worked out)
+    const patch=kind===3&&!gPl&&k>=12632&&k<=12655&&pathOn('alopecia'),fine=patch&&areataFine(k);
+    const L=fine?hsL*0.66:hsL,hc=hsC,hs=hsS,sk=hsK,rs0=fine?hsR*0.3:hsR,tw=hsW,kn=hsN,ds=s-sk,a=ds*hs+dep*hc,rho=ds*hc-dep*hs,ar=abs(rho);let f=0;   // a: um down the follicle from its opening; rho: um to one side of its axis
+    if(a>-85&&a<hsL+(patch?164:25)&&ar<rs0+340){const hz=h2(k,5,sd),hg=h2(k,6,sd);   // (only near the follicle are its own measures worked out)
       fuP=0.25+0.13*h2(k,7,sd);fuG=hg<0.14?0:0.72+0.5*h2(k,8,sd);fuA=h2(k,9,sd);fuB=h2(k,10,sd);
       fuZ=hz<0.5?0:(rs0+HKI[kind])*(hz<0.82?mix(0.35,1,(hz-0.5)/0.32):mix(1,1.9,(hz-0.82)/0.18));   // half are cut along the axis; a third off it, through the shaft's edge or the canal; the rest through the outer sheath alone
-      fuK=kind;fuW=tw;fuN=kn;f=follicleU(x,y,px,a,rho,dep,j,L,rs0,scalp,fd);fuK=-1;fuW=1;fuP=0.3;fuG=1;fuA=0.5;fuB=0.5;fuZ=0}
+      fuK=kind;fuW=tw;fuN=kn;
+      f=patch?areataUnit(x,y,px,a,rho,dep,j,L,rs0,fd,k,fine):follicleU(x,y,px,a,rho,dep,j,L,rs0,scalp,fd);
+      fuK=-1;fuW=1;fuP=0.3;fuG=1;fuA=0.5;fuB=0.5;fuZ=0}
     if(f===1)return true;if(f===2||px>=12||!HKA[tw<0.5?kn:kind])continue;
     // arrector pili: from the follicle below the gland up to the papillary dermis
     // End against the sectioned sheath. Some glancing cuts miss the muscle,
     // just as they miss the shaft. Turn the superficial end clear of the
     // next follicle in the crowded scalp.
-    const ab=0.68*L,rm=rs0+mix(HKI[kn],HKI[kind],tw)+mix(HKT[kn],HKT[kind],tw),ty=150;
+    const ab=(fine?0.76:0.68)*L,rm=fine?rs0+55:rs0+mix(HKI[kn],HKI[kind],tw)+mix(HKT[kn],HKT[kind],tw),ty=150;
     if(dep>ty&&dep<ab*hc+rm*hs&&s<sk+ab*hs-rm*hc+48){
       const hz=h2(k,5,sd);if(hz>=0.82)continue;
       const dz=hz<0.5?0:(rs0+HKI[kind])*mix(0.35,1,(hz-0.5)/0.32);
@@ -1190,13 +1193,19 @@ function skRete(s,base,amp,thick){
 }
 // Depths in um. The same profile serves the hair canals and the transitions to lip and nasal lining.
 // Two fixed sets of ridges overlap at the edge of glabrous skin so none slide along the outline.
-function skinProfile(s,Y,aw,lid,px,dep=1e9){
+function skinProfile(s,Y,aw,lid,px,dep=1e9,ls=0){
   const face=sstep(255,170,Y),sole=Y>1500;
   const fine=det(px,10,mix(24,35,aw)),macro=det(px,45,160);
   const local=macro?(skinNoise(s/410,2,213)-0.5)*macro:0;
   const ripple=fine?fine*(skinNoise(s/68,1,208)-0.5):0;
   skSC=mix(lid?7:16-5*face,sole?310:165,aw)*(1+0.18*local+mix(0.42,0.06,aw)*ripple);
-  const base=(lid?24:35-6*face)*(1+0.42*local+0.22*ripple),amp=lid?15:72-28*face;
+  let base=(lid?24:35-6*face)*(1+0.42*local+0.22*ripple),amp=lid?15:72-28*face;
+  if(ls){
+    // Keep the native papillae and fit the basal cells to their shorter
+    // shoulders as the rete flattens under a thicker cornified layer.
+    skSC+=ls*(18+22*skinNoise(s/250,0,9201));
+    base=mix(base,21+5*local,ls);amp*=1-0.87*ls
+  }
   const pad=sole?122:98,deep=sole?216:190;
   // Above the papillae the thick keratin and upper living layers need no ridge calculation.
   if(aw===1&&fine===1&&dep<skSC+pad-55){skSlope=0;return skSC+pad}
@@ -1283,7 +1292,8 @@ function skin(x,y,px,dep,X,Y,acral,sh,lim,lid=false){ // acral: 0 for thin skin,
   const aw=+acral,far=px>mix(24,35,aw),surface=dep<490+620*aw+px*0.5;acral=aw>0.5;
   const s=(aw<0.02&&dep<2400)||(surface&&px<160)?sarc(sh||S.body,X,Y)*1000:0;
   if(gPl===1&&x< -105000&&y>131000&&y<140000&&pathOn('trichilemmoma')&&trichilemmoma(x,y,px,s,dep))return;
-  const j=surface?skinProfile(s,Y,aw,lid,px,dep):0,sc=surface?skSC:0;
+  const ls=gPl===1&&!gSex&&y>921000&&dep<595&&pathOn('lichen-sclerosus')?lsExtent(s):0;
+  const j=surface||ls?skinProfile(s,Y,aw,lid,px,dep,ls):0,sc=surface||ls?skSC:0;
   let hf=0,hg=0,hfY=HFY;   // (from very far off the follicles and their glands are not drawn one by one: hf and hg are their shares of the dermis, mixed into its colour)
   if(aw<0.02&&dep<2400){ // hair: of the kind that grows here (an outline with regions has a list of them, sh.hz; any other has one kind, sh.hk, or body hair)
     const sh0=sh||S.body,dR=sarcR*1000-s,tab=sh0.hz?sh0.hz[gSex]:null,q=(sarcR*4)|0,kind=tab?tab[mn(tab.length-1,q)]:sh0.hk===undefined?2:sh0.hk;
@@ -1297,17 +1307,18 @@ function skin(x,y,px,dep,X,Y,acral,sh,lim,lid=false){ // acral: 0 for thin skin,
         if(kb&&kb!==kind&&kb!==ka&&hairUnit(x,y,px,s,dep,j,L1,kb,fd,tab,dR))return}}
     if(kind&&mn(HKHL[kind],(lim||1e9)-110)>=HKLM[kind]&&dep<hl){hf=fd*mix(HKHF[kn],HKHF[kind],tw);hg=fd*mix(HKHG[kn],HKHG[kind],tw)}}
   if(skHk&&skHk(x,y,px,dep))return;   // (something of the caller's own in the dermis, which gives way to the hairs: the smooth muscle of the nipple and areola)
+  if(ls&&dep>=j&&lsDermis(x,y,px,s,dep,j,ls))return;
   if(pathOn('lupus')&&px<130&&dep<485&&aw===0&&lupusSkin(x,y,px,s,dep,j))return;
   // From far off the ridges have faded to their mean depth. Mix the layers by the share of the pixel each covers.
   if(far){
     if(acral&&dep>1350&&px<768&&pacinian(x,y,px,sh||S.body))return;
     const a=bandC(dep,0,sc,px),b=bandC(dep,sc,j,px),r=mx(0,1-a-b),
       da=mix(0.46,0.74,sstep(50-px*0.5,260+px*0.5,dep-j)),dE=da*(0.9785-0.0174*da-0.047*(1-aw));
-    oE+=a*mix(0.27,0.54,aw)+b*(lid?0.51:mix(0.51,0.53,aw))+r*(dE+hf*(HFE-dE)+hg*(SGE-dE));oH+=b*(lid?0.42:mix(0.273,0.25,aw))+r*(FIBH+hf*(HFH-FIBH)+hg*(SGH-FIBH));oY+=r*hf*hfY+b*(skPg-1)*SKPY;gLab=dep<j?'Epidermis':'Dermis';return}
+    oE+=a*mix(0.27,0.54,aw||ls)+b*(lid?0.51:mix(0.51,0.53,aw))+r*(dE+hf*(HFE-dE)+hg*(SGE-dE));oH+=b*(lid?0.42:mix(0.273,0.25,aw))+r*(FIBH+hf*(HFH-FIBH)+hg*(SGH-FIBH));oY+=r*hf*hfY+b*(skPg-1)*SKPY;gLab=dep<j?'Epidermis':'Dermis';return}
   const trunk=y>695754&&y<695950&&x>155780&&x<157400;
   const outlet=trunk||aw===1&&y>1750580&&x>95710&&x<95905&&px<28;
   if(outlet&&sweatDuct(x,y,px,dep,j,sc,trunk))return;
-  if(dep<sc){gLab='Stratum corneum';cornified(s,dep,aw,px);return}
+  if(dep<sc){gLab=ls>0.45?LS_PREFIX+'compact hyperkeratosis':'Stratum corneum';cornified(s,dep,aw||ls,px);return}
   if(dep<j){
     const clear=11*sstep(0.65,1,aw),gran=mix(lid?3.6:5,15,aw),d=dep-sc-clear;
     if(d<0){gLab='Stratum lucidum';oE+=0.325+(px<4?(0.025+0.1*speck(s/13,dep/2))*det(px,1,4):0);return}
@@ -1325,8 +1336,11 @@ function skin(x,y,px,dep,X,Y,acral,sh,lim,lid=false){ // acral: 0 for thin skin,
       oE+=0.45+0.07*w;oH+=mix(0.599,0.29+kh+nucleus*fade,w);oY+=0.018*(1-detail);return}
     const slope=skSlope,n=hyp(1,slope),r=(j-dep)/n;
     if(r<8.5&&outlet&&px<5&&sweatBasal(x,y,px,dep,j,sc,trunk,r,slope,n))return;
-    if(r<8.5)return skinBasal(x,y,px,s,dep,r,aw);
-    gLab='Stratum spinosum';
+    if(r<8.5){
+      if(ls&&lsBasal(x,y,px,s,r,ls))return;
+      return skinBasal(x,y,px,s,dep,r,aw)
+    }
+    gLab=ls>0.65?LS_PREFIX+'thin epidermis':'Stratum spinosum';
     // Flatten towards the surface. Keep the cell lattice independent of the rete ridges below it.
     const w=det(px,2,7);
     const nuclei=lid?0.077:mix(0.104,0.126,aw);
@@ -1355,7 +1369,7 @@ function skin(x,y,px,dep,X,Y,acral,sh,lim,lid=false){ // acral: 0 for thin skin,
       if(vF<3+px*0.5){
         // Check the centre against both edges, even where the ridge turns sharply.
         const vc=v-vDy,dc=(vc-48+hyp(vc,48))*0.5;
-        if(dc>gran+2.6&&(j-dep>55||skinProfile(s-vDx,Y,aw,lid,px)-skSC-clear-dc>11.8*hyp(1,skSlope))){
+        if(dc>gran+2.6&&(j-dep>55||skinProfile(s-vDx,Y,aw,lid,px,1e9,ls)-skSC-clear-dc>11.8*hyp(1,skSlope))){
           const h=h2(vI,vJ,216),a=mn(2.65+0.35*h,cellInr(vI,vJ,11.5,0.78,214)-0.24);
           const upper=sstep(35,0,dc-gran);
           // On the sole, arc length and depth run opposite x and y.

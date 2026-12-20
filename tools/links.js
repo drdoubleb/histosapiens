@@ -188,6 +188,15 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await hash('case=uip&stain=congo');
     assert.equal(await desktop.evaluate(()=>histo.stain()),'');
     assert.ok(await desktop.locator('#stains').isHidden());
+    // The vulvar finding selects the female sagittal slide even when a
+    // shared URL requests male anatomy. Normal keeps that exact field.
+    await hash('case=lichen-sclerosus&finding=basal-injury&sex=male');
+    const basal=cases.find(c=>c.id==='lichen-sclerosus').stops.find(s=>s.id==='basal-injury');
+    await at(desktop,'lichen-sclerosus',[basal.x*1000,basal.y*1000]);
+    assert.deepEqual(await desktop.evaluate(()=>histo.mode()),[0,1]);
+    const vulva=await read(desktop);
+    await desktop.click('#showNormal');await at(desktop,'',vulva);
+    await desktop.click('#showCase');await at(desktop,'lichen-sclerosus',vulva);
     // Both diseased and spared bowel are linked teaching sites.
     for(const finding of ['ulcer-depth','crypt-abscess','rectum']){
       await hash('case=uc&finding='+finding);
