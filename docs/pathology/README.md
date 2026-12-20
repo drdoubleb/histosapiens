@@ -298,7 +298,7 @@ In **Both**, find the dense pink cast at center and the large glomerular tuft ju
 
 ### Finding the clone
 
-[Open the marrow in CD138](https://www.drdoubleb.com/histosapiens/#case=myeloma&finding=marrow-clone&stain=cd138). CD138 outlines plasma cell membranes, including those of normal plasma cells. Compare **Kappa** and **Lambda** in the cytoplasm. In myeloma, sheets of lambda-positive cells surround occasional residual kappa-positive cells. Choose **Normal** to look for both light chains in separate cells. Switch back to **H&E** and look for eccentric nuclei, peripheral clumps of chromatin and a pale perinuclear hof.
+[Open the marrow in CD138](https://www.drdoubleb.com/histosapiens/#case=myeloma&finding=marrow-clone&stain=cd138). CD138 highlights the membranes of normal and neoplastic plasma cells, with variable staining of the cytoplasm. The nuclei retain their blue counterstain. Compare **Kappa** and **Lambda** in the cytoplasm. In myeloma, sheets of lambda-positive cells surround occasional residual kappa-positive cells. Choose **Normal** to look for both light chains in separate cells. Switch back to **H&E** and look for eccentric nuclei and peripheral clumps of chromatin. Follow the [perinuclear hof](https://www.drdoubleb.com/histosapiens/#case=myeloma&finding=perinuclear-hof) beside the nucleus at the center. The Golgi region can appear pale in one profile and be hard to see in its neighbor.
 
 ![Myeloma marrow, plasma cells and a binucleate cell in H&E, CD138, kappa and lambda](myeloma-stains.webp)
 
@@ -308,7 +308,17 @@ Select [AL at the same location](https://www.drdoubleb.com/histosapiens/#case=am
 
 #### How to read the immunostains
 
-These are targeted simulations with brown chromogen and blue counterstain. CD138 marks plasma cells here. The model omits staining in epithelia and other tissues. The light chain views model selected plasma cells, casts and deposits. Staining intensity is illustrative. Light chain restriction supports clonality. A diagnosis of myeloma also requires clinical and laboratory assessment. The myeloma examples include destructive bone lesions.
+**CD138 also stains many epithelial tissues.** Select **View esophagus** in the [CD138 controls](cd138-viewer.jpg) to examine the [squamous lining](https://www.drdoubleb.com/histosapiens/#case=myeloma&stain=cd138&x=37.202&y=565.999&zoom=32). Follow the brown borders of the intermediate cells and compare them with the paler flattened surface cells. Use Back to return to the exact field you left. This example is available in all three cases and in their Normal comparisons.
+
+![CD138 in the esophagus, oral cavity and pharynx. The upper row shows the previous model and the lower row shows the added epithelial staining.](cd138-epithelium.webp)
+
+**Normal plasma cells** also take up CD138. Look for isolated brown cells in a lymph node medullary cord and between intestinal glands. Compare Kappa and Lambda in these sites to see separate populations of positive cells.
+
+![Normal marrow, a lymph node and intestinal mucosa in CD138, before above and after below.](cd138-normal.webp)
+
+**Limits of the simulation.** The text below the stain buttons identifies the modeled targets. Outside them, a lack of brown staining cannot be interpreted as a negative result. The light chain views cover selected plasma cells, casts and deposits. Staining intensity is illustrative. Light chain restriction supports clonality. A diagnosis of myeloma also requires clinical and laboratory assessment. The myeloma examples include destructive bone lesions.
+
+Compare the earlier and current marrow fields in [H&E](myeloma-hofs.webp) and [CD138](myeloma-cd138.webp), as well as [H&E in normal tissues](plasma-hofs.webp).
 
 ### Bone, blood and collecting ducts
 

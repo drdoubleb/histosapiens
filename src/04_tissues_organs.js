@@ -596,7 +596,8 @@ function renalCortex(x,y,px,o,dep,jz){ // jz: near the medulla; a tubule or glom
   else{gLab=tt<0.9?'Distal tubule':'Collecting duct';const rl=inr*0.55*wob;
     if(pathOn('myeloma')&&mmHasCast(ti,tj,tt)){
       const cast=aa(mn(0.74*inr*wob-rr,b-5),px);
-      E=0.6+0.56*cast;H=0.11+0.054*cast;oLambda=0.68*cast*wl;
+      E=0.6+0.56*cast;H=0.11+0.054*cast;
+      if(stainMode==='lambda')oDAB=0.68*cast*wl;
       if(cast>0.47)gLab='Myeloma · fractured cast'
     }else if(rr<rl)E=0.02;else{E=0.6;H=0.04+0.08}}
   oE+=mix(RCE,E,wl);oH+=mix(RCH,H,wl);

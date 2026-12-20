@@ -2,15 +2,33 @@
 let esoK=1;   // how thick the squamous epithelium is, as a share of its full thickness (it thins towards an opening on the skin)
 let sqJ=0,sqG=1;   // for a caller with an epithelium of its own measures (see lipCover): its line for the base, um below the surface (0: the usual one), and how pale its upper cells are (1: as usual, 0: not at all)
 const SQH=0.204,SQE=0.045;   // once its cells are too small to draw: the haematoxylin their nuclei come to, and the eosin their pale borders take away (measured)
+// Syndecan-1 in selected squamous linings of the upper digestive tract.
+// Use the cell borders already drawn in H&E. The intermediate layers
+// stain most strongly, with less labeling as cells mature and flatten.
+function sqCD138(f,b,px,w,basal){
+  if(px>=30||(gOrg!=='Esophagus'&&gOrg!=='Pharynx'&&gOrg!=='Oral cavity'))return;
+  const load=sstep(0,0.33,f)*(0.93-0.5*sstep(0.75,1,f)),
+    rim=line(b,0.60+0.17*speck(gX/2,gY/2),px+0.44),
+    grain=0.8+0.2*vnoise(gX/28,gY/28,4961);
+  oDAB=det(px,15,30)*load*grain*mix(basal?0.224:0.267,(0.091+0.909*rim)*(1-nM),w)
+}
 function squamous(t,gm,px){ // stratified squamous epithelium, non-keratinised, down to its basal layer: false below it
   const j=sqJ>0?sqJ:(330+60*sin(TAU*t/260+3*vnoise(t/700,1,391)))*esoK;
   if(gm>=j)return false;
   const f=gm/j;
-  if(j-gm<9){gLab='Basal layer';oE+=0.5;oH+=0.25;const k=floor(t/6.2),ff=t-(k+0.5)*6.2;oH+=mix(0.8,nucl((j-gm)-4.5,ff,3.4,2.1,1,0,px,2,0.3),det(px,1.5,5));return true}
+  if(j-gm<9){
+    gLab='Basal layer';oE+=0.5;oH+=0.25;
+    const k=floor(t/6.2),ff=t-(k+0.5)*6.2,w=det(px,1.5,5);
+    oH+=mix(0.8,nucl((j-gm)-4.5,ff,3.4,2.1,1,0,px,2,0.3),w);
+    if(stainMode==='cd138')sqCD138(f,3.1-abs(ff),px,w,true);
+    return true
+  }
   gLab='Stratified squamous epithelium';
   const fl=1+2.2*(1-f)*(1-f),v=gm+2.2*j*(1-(1-f)*(1-f)*(1-f))/3,w=det(px,2,7);
   voroB(t,v,12.5,0.85,392);
-  oE+=mix(0.62,sqG<1?mix(0.62,0.3,sqG):0.3,sstep(0.75,0.3,f))-0.2*line(vB,0.45,px)*w-SQE*(1-w);oH+=0.08+mix(SQH,nucl(vDx,vDy/fl,3,2.5/sqrt(fl),1,0,px,1.7,0.5),w);return true;
+  oE+=mix(0.62,sqG<1?mix(0.62,0.3,sqG):0.3,sstep(0.75,0.3,f))-0.2*line(vB,0.45,px)*w-SQE*(1-w);oH+=0.08+mix(SQH,nucl(vDx,vDy/fl,3,2.5/sqrt(fl),1,0,px,1.7,0.5),w);
+  if(stainMode==='cd138')sqCD138(f,vB,px,w,false);
+  return true;
 }
 function mucEso(t,gm,px,x,y,tm){
   if(gm<0){gLab='Lumen';return}

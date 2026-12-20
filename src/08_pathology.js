@@ -1,3 +1,22 @@
+// Page and tools use the whole catalogue. A rendering worker only needs
+// the IDs and which modes use the immunostain counterstain.
+function stainLibrary(){
+  return new Map([
+    ['',{name:'H&E',title:'Hematoxylin and eosin'}],
+    ['congo',{name:'Congo red',title:'Congo red in brightfield',
+      scope:'Only amyloid deposits take up Congo red in this model.'}],
+    ['polarized',{name:'Polarized Congo red',label:'Polarized',title:'Congo red under crossed polarizers',
+      scope:'Only amyloid birefringence is modeled.'}],
+    ['cd138',{ihc:true,name:'CD138',title:'CD138 (syndecan-1)',
+      scope:'Modeled only in plasma cells and selected squamous linings.',
+      example:{label:'esophagus',x:37.202,y:565.999,zoom:32}}],
+    ['kappa',{ihc:true,name:'Kappa',symbol:'κ',title:'Kappa light chain',
+      scope:'Modeled only in plasma cells, casts and AL deposits.'}],
+    ['lambda',{ihc:true,name:'Lambda',symbol:'λ',title:'Lambda light chain',
+      scope:'Modeled only in plasma cells, casts and AL deposits.'}]
+  ])
+}
+
 // One selection per engine. A composite case enables its constituent lesions
 // in the same section. The anatomy grids are shared with the normal slide.
 // Finding coordinates are in mm, field widths in um, as in the main tour.
@@ -511,7 +530,7 @@ const pathologies=[
       {id:'marrow-clone',t:"Small marrow clone",site:"Marrow clone",x:0.97475,y:198.67425,w:435,pl:0,
         s:"Use CD138 to find plasma cells among the blood cell precursors. Compare Kappa and Lambda, then select Normal. Even a small clone can produce enough misfolded light chain to damage several organs."},
       {id:'plasma-cell',t:"Source of the light chains",x:0.97475,y:198.67425,w:118,pl:0,
-        s:"The plasma cell at center has an eccentric nucleus. Compare its membrane on CD138 with its brown cytoplasm on Lambda. Select Myeloma to see a much denser infiltrate in the same field."}
+        s:"The plasma cell at center has an eccentric nucleus. CD138 stains its membrane and cytoplasm. Compare the cytoplasmic signal on Lambda. Select Myeloma to see a much denser infiltrate in the same field."}
     ]},
   {id:'myeloma',name:'Multiple myeloma',short:'Myeloma',type:'Tumors',system:'Blood & marrow',
     compareGroup:'plasma',compareLabel:'Myeloma',stains:['cd138','kappa','lambda'],
@@ -521,9 +540,9 @@ const pathologies=[
       {id:'marrow-clone',t:"Marrow replacement",site:"Marrow infiltrate",x:0.97475,y:198.67425,w:435,pl:0,
         s:"Sheets of plasma cells crowd out marrow fat and blood cell precursors. CD138 highlights plasma cells, including normal ones. Compare Kappa with Lambda to see the strong excess of lambda-positive cells."},
       {id:'plasma-cell',t:"Plasma cell morphology",x:0.97475,y:198.67425,w:118,pl:0,
-        s:"Find the coarse clumps of chromatin along the edge of the eccentric nucleus. The pale zone beside it is the perinuclear hof. Look just below and to the left for a cell with two nuclei."},
+        s:"Find the coarse clumps of chromatin along the edge of the eccentric nucleus. Some cells have a pale perinuclear hof. Look just below and to the left of center for a cell with two nuclei."},
       {id:'perinuclear-hof',t:"Perinuclear hof",x:0.97275,y:198.67625,w:55,pl:0,
-        s:"The pale Golgi region interrupts the basophilic cytoplasm. Switch between CD138 and Lambda to compare the cell membrane with the light chain in the cytoplasm."},
+        s:"Compare the pale Golgi region beside this nucleus with nearby cells where it is hard to see. CD138 stains the membrane and, to varying degrees, the cytoplasm. Lambda highlights cytoplasmic light chain."},
       {id:'binucleate-cell',t:"Binucleate plasma cell",x:0.96675,y:198.68525,w:81,pl:0,
         s:"Two nuclei share one rim of cytoplasm. Follow the outline on CD138. Binucleation can also occur in reactive plasma cells."},
       {id:'skull-lesions',t:"Punched-out skull lesions",site:"Calvarial lesions",x:18.2,y:7.43,w:45100,pl:0,

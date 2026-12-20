@@ -67,7 +67,8 @@ function mmCast(x,y,px,b,i,j){
       }
     }
   }
-  oLambda=cast;mmProfile.e=E;mmProfile.h=H;return mmProfile
+  if(stainMode==='lambda')oDAB=cast;
+  mmProfile.e=E;mmProfile.h=H;return mmProfile
 }
 
 // Long sections in the medulla. Choose short stretches of a collecting
@@ -86,6 +87,6 @@ function mmDuctCast(x,y,px,u,k,pk,dl,dr,open){
   if(!mass)return;
   oE+=mass*(1.17+0.46*q+0.21*rough);
   oH+=mass*(0.08+0.09*q);
-  oLambda=0.95*mass*detL(px,1.5,16);
+  if(stainMode==='lambda')oDAB=0.95*mass*detL(px,1.5,16);
   if(mass>0.44)gLab='Myeloma · collecting duct cast'
 }

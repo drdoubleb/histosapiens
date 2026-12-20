@@ -189,6 +189,54 @@ for(const id of ['marrow-clone','plasma-cell','renal-comparison']){
   }
 }
 function dab([r,g,b]){return r>b+25&&r>g+15}
+// A plasma cell may show cytoplasmic CD138 as well as stronger membrane
+// staining. Compare three points on the same profile, including its nucleus.
+for(const sex of [0,1]){
+  E.setSex(sex);E.setPlane(0);
+  for(const [id,points] of [
+    ['myeloma',[[974.75,198681.25],[978.25,198675],[975.25,198677.25]]],
+    ['amyloid',[[975.5,198678.75],[972.5,198676.25],[972,198675.5]]],
+    ['',[[912.25,198698],[908,198698.25],[908,198702.5]]]
+  ]){
+    E.setPathology(id);E.setStain('cd138');
+    const [rim,cytoplasm,nucleus]=points.map(([x,y])=>{
+      const [r,,b]=E.identify(x,y,0.25).rgb;return r-b
+    });
+    assert(rim>cytoplasm+10&&cytoplasm>15&&nucleus< -40,id+' CD138 localization')
+  }
+  E.setPathology('myeloma');E.setStain();
+  let hof=0;
+  for(let j=0;j<192;j+=2)for(let i=0;i<192;i+=2)
+    if(E.identify(879+i,198579+j,0.25).part==='Myeloma · perinuclear hof')hof++;
+  // A few conspicuous Golgi regions in this field, including the guided one.
+  assert(hof>10&&hof<140,'prominent hof area '+hof);
+  for(const id of ['','myeloma','amyloid','myeloma-al']){
+    E.setPathology(id);E.setPlane(0);
+    for(const [x,y,chain] of [[151889.2,399323.1,'lambda'],[151927,399238,'kappa'],[38804,807638,'lambda']]){
+      for(const stain of ['cd138','kappa','lambda']){
+        E.setStain(stain);
+        const q=E.identify(x,y,0.25);
+        assert.equal(q.part,'Plasma cell');
+        assert.equal(dab(q.rgb),stain==='cd138'||stain===chain,stain+' '+q.organ)
+      }
+    }
+    // Esophageal, oral and pharyngeal membranes are CD138-positive controls
+    // even with an empty case ID. A nearby epithelial nucleus stays blue.
+    const {x,y}=E.stains.get('cd138').example;
+    for(const [pl,u,v] of [[0,x*1000,y*1000],[0,44010,574496],[1,-85909,172999],[1,-14329,185004]]){
+      E.setPlane(pl);
+      for(const stain of ['cd138','kappa','lambda']){
+        E.setStain(stain);
+        const q=E.identify(u,v,0.25);
+        assert.equal(dab(q.rgb),stain==='cd138',q.organ+' '+stain)
+      }
+    }
+    E.setPlane(0);E.setStain('cd138');
+    const [r,,b]=E.identify(43940,574453,0.25).rgb;
+    assert(b>r+30)
+  }
+  E.setStain();E.setPathology('')
+}
 for(const sex of [0,1]){
   E.setSex(sex);
   const {x,y,w}=combined.stops[0];

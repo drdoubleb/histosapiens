@@ -120,6 +120,17 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await at(desktop,'myeloma',normal);
     await updated({case:'myeloma',finding:null,x:focus.x,y:focus.y,stain:null});
     assert.equal(await desktop.evaluate(()=>histo.stain()),'');
+    // The optional epithelial control preserves the comparison and stain.
+    // It has an exact link and Back returns to the original named field.
+    await hash('case=myeloma&finding=plasma-cell&stain=cd138&sex=male&normal=1');
+    const marrow=await read(desktop),example=engine().stains.get('cd138').example;
+    assert.match(await desktop.innerText('#stains .stainScope'),/squamous/);
+    await desktop.click('#stains .stainScope a');
+    await updated({finding:null,case:'myeloma',x:example.x,y:example.y,stain:'cd138',normal:'1',sex:'male'});
+    await at(desktop,'',[1000*example.x,1000*example.y,10/example.zoom]);
+    await desktop.goBack();
+    await updated({finding:'plasma-cell',stain:'cd138',normal:'1'});
+    await at(desktop,'',marrow);
     await hash('case=uip&stain=congo');
     assert.equal(await desktop.evaluate(()=>histo.stain()),'');
     assert.ok(await desktop.locator('#stains').isHidden());
@@ -281,6 +292,11 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     assert.equal(await phone.locator('#quickStains button:visible').count(),4);
     await phone.tap('#quickStains [data-stain=cd138]');
     assert.equal(await phone.evaluate(()=>histo.stain()),'cd138');
+    assert.ok(await phone.locator('#quickStains .stainScope a').isVisible());
+    await phone.tap('#quickStains .stainScope a');
+    await at(phone,mm.id,[1000*example.x,1000*example.y,10/example.zoom]);
+    await phone.tap('#quickStains [data-stain=""]');
+    assert.ok(await phone.locator('#quickStains .stainScope').isHidden());
     assert.deepEqual(errors,[]);
     console.log('Share links passed for cases, findings, tours, exact fields and mobile comparison.');
   }finally{await b.close()}

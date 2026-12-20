@@ -181,8 +181,10 @@ body.bare #side{display:none} body.bare #hide{display:block}
 #comparison #showNormal[aria-pressed=true]{background:#4a4274}
 .stains{grid-template-columns:auto 1fr 1fr;gap:2px;padding:3px;border-radius:8px;background:#15121b}
 #stains:not([hidden]){display:grid;margin-top:6px}
-.stains:has([data-stain=congo][hidden]){grid-template-columns:1fr 1fr}
-.stains button[hidden]{display:none}
+.stains.pairs{grid-template-columns:1fr 1fr}
+.stainScope{grid-column:1/-1;color:#d0c9dc;font-size:11.5px;line-height:1.35;padding:4px 6px;text-wrap:pretty}
+.stainScope a{color:#cebeff;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.stainScope a:hover{color:white}
 .stains button{display:flex;align-items:center;justify-content:center;gap:5px;flex:auto;padding:5px 3px;font-size:12px;color:#c9c2d5;border-radius:6px;white-space:nowrap}
 .stains button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--eosin)}
 .stains [data-stain=congo]::before{background:#ff8463}
@@ -281,12 +283,7 @@ body.bare #quickLabels{display:flex}
         <button id="showNormal" aria-pressed="false">Normal</button>
       </div>
       <div id="stains" class="stains" role="group" aria-label="Stain and illumination" hidden>
-        <button data-stain="" title="Hematoxylin and eosin">H&amp;E</button>
-        <button data-stain="congo" title="Congo red in brightfield">Congo red</button>
-        <button data-stain="polarized" title="Congo red under crossed polarizers" aria-label="Polarized Congo red">Polarized</button>
-        <button data-stain="cd138" title="CD138 immunostain. Only plasma cell staining is modeled.">CD138</button>
-        <button data-stain="kappa" title="Kappa light chain. The model shows light chain staining only in plasma cells, casts and deposits."><span aria-hidden="true">κ</span>Kappa</button>
-        <button data-stain="lambda" title="Lambda light chain. The model shows light chain staining only in plasma cells, casts and deposits."><span aria-hidden="true">λ</span>Lambda</button>
+        <small class="stainScope" role="status" hidden></small>
       </div>
     </div>
   </div>
@@ -396,6 +393,7 @@ body.bare #title{left:270px}
   #title,body.bare #title{left:8px;right:8px;top:12px;width:auto;max-width:none;padding:10px 16px 12px}
   body:has(#quickCase:not([hidden])) #title{top:64px}
   body.bare:has(#quickStains:not([hidden])) #title{top:140px}
+  body.bare:has(#quickStains:not([hidden]) .stainScope:not([hidden])) #title{top:188px}
   #title .t{font-size:27px;margin:7px 0 3px}
 }
 </style>
@@ -507,7 +505,9 @@ function startWorkers(){
   const hc=navigator.hardwareConcurrency||4,n=Math.max(1,Math.min(small()?3:12,hc-1,Math.floor(navigator.deviceMemory||12)));
   try{
     const keys=cases.map(({id,members})=>[id,{id,members}]);
+    const modes=Array.from(eng.stains,([id,{ihc}])=>[id,{ihc}]);
     const src='const pathologyLibrary=()=>new Map('+JSON.stringify(keys)+');'+
+      'const stainLibrary=()=>new Map('+JSON.stringify(modes)+');'+
       HistoEngine.toString()+';'+locateIn.toString()+';'+answerQ.toString()+';('+workerMain.toString()+')(HistoEngine());';
     const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
     for(let i=0;i<n;i++){const w=new Worker(url);w.busy=false;
@@ -693,7 +693,7 @@ function drawLabel(X,Y,sd){
   ctx.fillStyle='#2b2438';ctx.textBaseline='alphabetic';
   ctx.font='600 44px "IBM Plex Mono",Menlo,monospace';ctx.fillText('FABLE-26-000'+(plane+1),-272,88);
   ctx.font='500 27px "IBM Plex Mono",Menlo,monospace';
-  ctx.fillText(PLSUB[plane],-272,134);ctx.fillText(PLN[plane]+' · '+stainNames[stain]+' · 4 µm',-272,170,405);
+  ctx.fillText(PLSUB[plane],-272,134);ctx.fillText(PLN[plane]+' · '+eng.stains.get(stain).name+' · 4 µm',-272,170,405);
   ctx.fillStyle='#8a8198';ctx.font='400 21px "IBM Plex Mono",Menlo,monospace';ctx.fillText('blocks 0 · knives 0 · scanner none',-272,208);
   ctx.fillStyle='#2b2438';ctx.translate(148.2,38.4);ctx.fill(QRP);   // four modules of clear card on every side
   ctx.restore();

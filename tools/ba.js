@@ -18,10 +18,10 @@ if(paired){
   if(!c)throw Error('Unknown case '+sx0);
   if(stains){
     if(!c.stains)throw Error('No special stains for '+sx0);
-    const names={he:'H&E',congo:'Congo red',polarized:'Polarized',cd138:'CD138',kappa:'Kappa',lambda:'Lambda'};
     const keys=modes?modes.slice(8).split(','):c.stains.includes('congo')?['he','congo','polarized']:['he',...c.stains];
-    if(keys.some(k=>!names[k]||k!=='he'&&!c.stains.includes(k)))throw Error('Unsupported stain for '+sx0);
-    labels=keys.map(k=>names[k]);stainIds=keys.map(k=>k==='he'?'':k)
+    if(keys.some(k=>k!=='he'&&!c.stains.includes(k)))throw Error('Unsupported stain for '+sx0);
+    stainIds=keys.map(k=>k==='he'?'':k);
+    labels=stainIds.map(k=>{const s=A.stains.get(k);return s.label||s.name})
   }else if(group){
     if(!c.compareGroup)throw Error('No comparison group for '+sx0);
     const members=A.pathologies.filter(v=>v.compareGroup===c.compareGroup);
