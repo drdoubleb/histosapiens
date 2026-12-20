@@ -1,6 +1,6 @@
 # Working on Histo sapiens
 
-Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 1469 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
+Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 1495 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
 
 The owner is a pathologist. He reads the slide, not the code, and the audience is other pathologists. What matters is that the histology is right at every magnification and that zooming is smooth.
 

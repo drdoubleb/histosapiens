@@ -141,6 +141,7 @@ function gutDome(t,g,px,kind){
   // both shoulders, including the curve into the last open crypt.
   const edge=lwF0-abs(u);
   let z=g+gutRise(u);
+  if(ile&&i===2&&pathOn('crohn')&&ibdAphtha(t,g,px,u,z)){ibdLabel(IBD_CD);return true}
   if(ile&&edge<32&&z<32){
     const k=Math.round((t-u+(u<0?-1:1)*(lwF0+31))/62);
     const d=abs(t-k*62-(h2(k,1,135)-0.5)*7)-4.2;

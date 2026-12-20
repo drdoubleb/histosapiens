@@ -188,6 +188,17 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await hash('case=uip&stain=congo');
     assert.equal(await desktop.evaluate(()=>histo.stain()),'');
     assert.ok(await desktop.locator('#stains').isHidden());
+    // Both diseased and spared bowel are linked teaching sites.
+    for(const finding of ['ulcer-depth','crypt-abscess','rectum']){
+      await hash('case=uc&finding='+finding);
+      const bowel=await read(desktop);
+      assert.deepEqual(await desktop.locator('#comparison button:visible').allTextContents(),['UC','Crohn’s','Normal']);
+      await desktop.click('#showOther');await at(desktop,'crohn',bowel);
+      await updated({case:'crohn',finding});
+      await desktop.click('#showNormal');await at(desktop,'',bowel);
+      await desktop.click('#showCase');await at(desktop,'uc',bowel);
+      await updated({case:'uc',finding})
+    }
     const paired=nsip.stops.filter(s=>uip.stops.some(t=>s.id===t.id));
     const frame=s=>[s.pl,s.x,s.y,s.w,s.h];
     for(const s of paired)assert.deepEqual(frame(s),frame(uip.stops.find(t=>s.id===t.id)),s.id);
