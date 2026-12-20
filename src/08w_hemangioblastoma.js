@@ -51,7 +51,8 @@ function hbPrepare(o){
       t-=l
     }
   }
-  o.pk=new Float32Array(pk)
+  o.pk=new Float32Array(pk);
+  o.hbN=new Float64Array(128*3);o.hbR=new Float64Array(256*5)
 }
 
 function hbRich(x,y){
@@ -89,66 +90,107 @@ function hbField(x,y,px,d,o){
   if(w)hbTissue(x,y,px,rich,cell,depth,o);
   // Area means of the more cellular and the more vascular regions.
   const v=rich*rich;
-  oH=mix(0.173-0.073*rich,oH,w)-0.01*sstep(0.32,1.25,px)*cell;
-  oE=mix(0.239+0.092*v,oE,w)-0.021*sstep(0.52,2.3,px)*w;
-  oR*=w;oY+=(0.017+0.074*v)*(1-w)
+  oH=mix(0.205-0.067*rich,oH,w)-0.025*sstep(0.31,1.65,px)*cell;
+  oE=mix(0.186+0.057*v,oE,w)-0.021*sstep(0.52,2.3,px)*w;
+  oR*=w;oY+=(0.022+0.036*v)*(1-w)
 }
 
-// Variable-calibre, branching capillaries. At the narrowest points
-// some of the walls meet. Red cells align along each short segment.
+// The section weaves in and out of the capillary plexus. Two sets
+// of twisting channels join at forks and cut off in blind profiles,
+// leaving broad, confluent areas of neoplastic stroma between them.
 function hbBed(x,y,rich){
-  const a=x+9.7*sin(y/31)+6.9*sin((x-y)/36),b=y+13.4*sin(x/44)+3.95*sin((x+y)/19);
-  unitBorder(a,0.91*b,43,0.89,3945,7.2,1);
-  const width=-3.64+5.17*rich+4.7*vnoise(x/91,y/64,3946)+2.6*vnoise(x/29,y/34,3947);
-  return vBS-mx(0.06,width)
+  // Align a capillary and its lining with the existing paired findings.
+  x-=106;y-=10;
+  const a=0.94*x+0.34*y+3.6*sin((x+y)/20),b=0.94*y-0.34*x+5*sin(x/23),
+    u=58*(vnoise(a/37,b/33,3945)-0.5)+7*(vnoise(a/16,b/11,3957)-0.5),
+    v=48*(vnoise((a+b)/42,(b-a)/45,3956)-0.5),
+    w=-5.7+5.5*rich+8.4*vnoise(a/54,b/43,3946)+2.6*vnoise(a/23,b/31,3947);
+  return sMin(abs(u)-w,abs(v)+11-6.5*rich-9.4*vnoise(a/76,b/49,3958),3.1)
+}
+// Fit each blood cell in the tangent direction of its own channel.
+// The two caches hold only slide coordinates, independent of pixel size.
+function hbRed(x,y,px,b,o){
+  voro(x,y,6.44,0.45,3947);
+  if(vF>4.15)return 0;
+  const u=vDx,v=vDy,i=vI,j=vJ,key=hi(i,j,3948);
+  if((key>>>24)<17)return 0;
+  const F=o.hbR,k=((i+j*17)&255)*5;
+  if(F[k]!==i||F[k+1]!==j){
+    const h=hi(i,j,3947),cx=6.44*(i+0.5+0.45*((h&65535)/65536-0.5)),
+      cy=6.44*(j+0.5+0.45*((h>>>16)/65536-0.5)),
+      z=hbRich(cx,cy),room=-hbBed(cx,cy,z);
+    F[k]=i;F[k+1]=j;F[k+2]=0;
+    if(room>0.96&&hbInside(cx,cy,o)>7.7){
+      const gx=hbBed(cx+2,cy,z)-hbBed(cx-2,cy,z),
+        gy=hbBed(cx,cy+2,z)-hbBed(cx,cy-2,z),d=hyp(gx,gy);
+      F[k+2]=mn(3.15,room*0.85/mx(0.92,d/4));
+      F[k+3]=d?gx/d:1;F[k+4]=d?gy/d:0
+    }
+  }
+  if(F[k+2]<0.89)return 0;
+  const r=mn(3.47,cellInr(i,j,6.44,0.45,3947)+0.15),c=F[k+3],s=F[k+4];
+  return redCut(v*c-u*s,v*s+u*c,px,r,key,mn(0.97,F[k+2]/r))*sstep(0,0.89,-b)
 }
 function hbTissue(x,y,px,rich,cell,depth,o){
   const b=mx(hbBed(x,y,rich),4.6-depth);
   if(b<0){
     gLab=HBL+'capillary';
-    let red=0;
-    if(cell){
-      voro(x,y,6.44,0.45,3947);
-      const u=vDx,v=vDy,i=vI,j=vJ,key=hi(i,j,3948),r=mn(3.53,cellInr(i,j,6.44,0.45,3947)+0.37);
-      if(vF<4.3&&(key>>>24)>23){
-        const room=-hbBed(x-u,y-v,hbRich(x-u,y-v));
-        if(room>1.37&&(depth>13||hbInside(x-u,y-v,o)>7.6)){
-          red=redCut(v*vNx-u*vNy,v*vNy+u*vNx,px,r,key,mn(0.97,room/r*0.83));
-          if(red>0.44)gLab=HBL+'red blood cell'
-        }
-      }
-    }
+    const red=cell?hbRed(x,y,px,b,o):0;
+    if(red>0.44)gLab=HBL+'red blood cell';
     oE=0.087;oH=0.009;oR=mix(0.336,2.48*red*(1-0.22*sstep(0.3,1.7,px)),cell)
   }else if(b<2.73){
+    // Bend each endothelial nucleus with its own stretch of wall.
     gLab=HBL+'capillary wall';
     let n=0;
     if(cell){
-      const a=7*(atan2(vDy,vDx)/TAU+0.5),i=floor(a);
-      if(h2(i+vI,vJ,3949)<0.38&&depth>4)
-        n=nucl((a-i-0.5)*vF*TAU/7,b-1.38,4.67,1.24,1,0,px,2.12,0.3)*sstep(6,10,vF)*sstep(4,11,depth);
+      voro(x,y,12,0.69,3949);
+      const r=mn(5.46,cellInr(vI,vJ,12,0.69,3949)-0.19);
+      if(vF<r+px&&depth>4)
+        n=nucl(vF,b-1.38,r,1.21,1,0,px,2.12,0.3)*sstep(4,11,depth);
       if(n>0.8)gLab=HBL+'endothelium'
     }
-    oH=mix(0.13,0.026+n,cell);oE=0.53
-  }else hbStroma(x,y,px,cell,b,depth,o)
+    oH=mix(0.13,0.026+n,cell);oE=0.386
+  }else hbStroma(x,y,px,cell,b,o)
 }
 
 function hbInside(x,y,o){
   return -1000*mx(sdf(o.nodule,x/1000,y/1000),sdf(o.sh,x/1000,y/1000))
 }
+// Some apparent sheets of clear cells are only a nucleus thick.
+// Check the projected footprint before drawing any of that nucleus.
+function hbNucleus(i,j,dx,dy,r,px,o,u,t){
+  const F=o.hbN,k=((i+j*19)&127)*3,a=PI*u,c=cos(a),s=sin(a),ratio=0.68+0.31*u;
+  if(F[k]!==i||F[k+1]!==j){
+    const h=hi(i,j,3950),v=15.4*(i+0.5+0.755*((h&65535)/65536-0.5)),
+      w=15.4*(j+0.5+0.755*((h>>>16)/65536-0.5)),
+      x=0.8*v-0.6*w,y=0.6*v+0.8*w;
+    F[k]=i;F[k+1]=j;F[k+2]=0;
+    if(hbBed(x,y,hbRich(x,y))>2.73+0.65*r&&hbInside(x,y,o)>8){
+      const ca=0.8*c-0.6*s,sa=0.6*c+0.8*s;
+      // Start with eight directions and halve the angular step
+      // near a channel, twice where it could graze the nucleus.
+      let fit=true,steps=8;
+      for(let p=0;p<steps;p++){
+        const z=p<16?p*PI*0.75+(p>=8?PI/8:0):(p+0.5)*PI/8,U=r*cos(z),V=r*ratio*sin(z),
+          nx=x+U*ca-V*sa,ny=y+U*sa+V*ca;
+        const d=hbBed(nx,ny,hbRich(nx,ny));
+        if(d<3.65){fit=false;break}
+        if(d<6.75)steps=32;else if(d<9.9&&steps===8)steps=16
+      }
+      if(fit)F[k+2]=r
+    }
+  }
+  return F[k+2]?nucl(dx,dy,r,r*ratio,c,s,px,1.86+0.54*u,0.4+0.45*t):0
+}
 // Lipid removed during processing leaves tiny clear vacuoles, often
 // several within one stromal cell, beside an eccentric plump nucleus.
-function hbStroma(x,y,px,cell,b,depth,o){
+function hbStroma(x,y,px,cell,b,o){
   gLab=HBL+'stromal cell';
-  oH=0.181;oE=0.191;
+  oH=0.21;oE=0.147;
   if(!cell)return;
-  unitBorder(0.8*x+0.6*y,0.8*y-0.6*x,15.4,0.63,3950);
-  const i=vI,j=vJ,dx=vDx,dy=vDy,u=h2(i,j,3951),t=h2(i,j,3952),r=mn(4.18+2.39*t,cellInr(i,j,15.4,0.63,3950)-0.25),
-    f=vF,e=vB,cx=x-0.8*dx+0.6*dy,cy=y-0.6*dx-0.8*dy;
-  let n=0;
-  if(f<r+px&&(depth>16||hbInside(cx,cy,o)>8)&&hbBed(cx,cy,hbRich(cx,cy))>2.73+0.96*r){
-    const a=PI*u;
-    n=nucl(dx,dy,r,r*(0.68+0.31*u),cos(a),sin(a),px,1.86+0.54*u,0.4+0.45*t)
-  }
+  unitBorder(0.8*x+0.6*y,0.8*y-0.6*x,15.4,0.755,3950);
+  const i=vI,j=vJ,dx=vDx,dy=vDy,u=h2(i,j,3951),t=h2(i,j,3952),r=mn(3.85+2.8*t,cellInr(i,j,15.4,0.755,3950)-0.25),
+    f=vF,e=vB,n=f<r+px?hbNucleus(i,j,dx,dy,r,px,o,u,t):0;
   let vac=0;
   if(u>0.13&&e>0.2&&f>r-0.7){
     voro(x,y,5.12,0.54,3953);
@@ -156,6 +198,6 @@ function hbStroma(x,y,px,cell,b,depth,o){
     vac=aa(rad-vF,px)*sstep(0,1.59,mn(e,mn(f-r,b-2.73)));
     if(vac>0.66)gLab=HBL+'lipid vacuole'
   }
-  oE=mix(oE,mix(0.106+0.228*t+0.167*speck(x/2.4,y/2.1)+0.124*line(e,0.39,px),0.014,vac),cell);
+  oE=mix(oE,mix(0.114+0.205*t+0.167*speck(x/2.4,y/2.1)+0.049*line(e,0.23,px),0.014,vac),cell);
   oH=mix(oH,0.052+0.047*t+n,cell)
 }

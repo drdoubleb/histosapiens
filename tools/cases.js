@@ -57,7 +57,7 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     // Case search works even with a different system selected. A case
     // drawn on one anatomy must switch to it and return to it on comparison.
     for(const [query,id] of [['pancreatic ductal adenocarcinoma','pdac'],['classic Hodgkin lymphoma','chl'],
-        ['osteosarcoma','osteo'],['follicular lymphoma','fl'],
+        ['IPF','uip'],['UIP','uip'],['NSIP','nsip'],['osteosarcoma','osteo'],['follicular lymphoma','fl'],
         ['melanoma','mel'],['GBM','gbm'],['butterfly glioma','gbm'],['lung adenocarcinoma','lung'],
         ['Homer Wright rosette','med'],['FTC','ftc'],['GCTB','gct'],['atherosclerosis','athero'],['ccRCC','rcc']]){
       await visit(query);

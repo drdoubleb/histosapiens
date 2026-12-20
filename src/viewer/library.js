@@ -1,6 +1,7 @@
 // The original tour remains the canonical numbering for # searches.
 // Per-system routes reuse those stops. Each case supplies a route of its own.
 const tourChoice=$('tourChoice'),systemChoice=$('systemChoice');
+const comparisonPairs=new Map();
 const routes=new Map([['basic',STOPS.filter(s=>s.basic)],['extended',STOPS]]);
 const systemNames=rows=>[...new Set(rows.filter(Boolean))].sort();
 function initLibrary(){
@@ -17,8 +18,14 @@ function initLibrary(){
   tourChoice.onchange=()=>selectRoute(false);
   systemChoice.onchange=listCases;
   $('backCases').onclick=()=>{selectRoute(true);systemChoice.focus()};
+  // Keep the same left-to-right order whichever case is active.
+  for(const c of cases)if(c.compareWith){
+    const pair=[c,caseLinks.get(c.compareWith)];
+    for(const member of pair)comparisonPairs.set(member,pair)
+  }
   $('showNormal').onclick=()=>compare(false);
-  $('showCase').onclick=()=>compare(true);
+  $('showCase').onclick=()=>compare(true,comparisonPairs.get(caseView)?.[0]);
+  $('showOther').onclick=()=>compare(true,comparisonPairs.get(caseView)?.[1]);
   $('quickCase').onclick=()=>compare(!pathology);
   selectRoute(false)
 }
@@ -62,14 +69,22 @@ function openCase(c,index=0){
   if(!bare()&&document.activeElement===document.body)$('backCases').focus({preventScroll:true})
 }
 
-// Comparing keeps the same field, plane, sex and case itinerary.
-// A new stop always opens on the tissue described by its caption.
-function compare(show){
-  const id=caseView?.id||tour[cur]?.path;
-  if(!id||show===!!pathology)return;
-  stopFlight();
-  if(show&&caseView?.sex!==undefined)setMode(caseView.sex,plane);
-  setSlideCase(show?id:'');
+// Change the tissue without moving the camera. A pair shares finding
+// IDs at matched fields. A one-sided finding becomes an exact view.
+function compare(show,c=caseView){
+  const id=show?c?.id||tour[cur]?.path:'';
+  if(id===undefined||pathology===id)return;
+  if(c!==caseView){
+    const old=tour[cur];
+    selectRoute(false,c);
+    cur=tour.findIndex(st=>st.id===old?.id&&st.pl===plane);
+    if(cur>=0){
+      markStop();
+      if(framed(old,view))rememberStop()
+    }
+  }else stopFlight();
+  if(show&&c?.sex!==undefined)setMode(c.sex,plane);
+  setSlideCase(id);
   if(small()&&!bare())togglePanel()
 }
 function setSlideCase(id){
@@ -77,7 +92,12 @@ function setSlideCase(id){
   $('caseInfo').hidden=$('quickCase').hidden=!c;
   if(c){
     $('caseTitle').textContent=c.name+(c.detail?' · '+c.detail:'');
-    $('showCase').setAttribute('aria-pressed',String(!!id));
+    const [first,other]=comparisonPairs.get(caseView)||[];
+    $('showCase').textContent=first?.short||'Pathology';
+    $('showCase').setAttribute('aria-pressed',String(id===(first||c).id));
+    $('showOther').hidden=!other;
+    $('showOther').textContent=other?.short||'';
+    $('showOther').setAttribute('aria-pressed',String(id===other?.id));
     $('showNormal').setAttribute('aria-pressed',String(!id));
     $('quickCase').textContent=id?c.short+' ⇄':'Normal ⇄';
     $('quickCase').title=id?'Compare with normal tissue':'Show '+c.name;

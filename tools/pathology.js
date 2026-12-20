@@ -2,6 +2,16 @@
 // the same long-lived engine switching repeatedly between cases and normal.
 const assert=require('node:assert/strict'),{engine,stops}=require('./lib.js');
 const E=engine(),cases=E.pathologies;
+// A worker opening a direct UIP link can receive the overview before
+// its first fine tile. The low-power stain must not require fine grain.
+E.setPathology('uip');
+const coarse=new Uint8ClampedArray(64*64*4);
+E.renderTile(-145000,492000,1000,64,coarse);
+E.identify(-90739,537919,0.25);
+const warm=new Uint8ClampedArray(coarse.length);
+E.renderTile(-145000,492000,1000,64,warm);
+assert.deepEqual(coarse,warm,'UIP overview must be independent of zoom history');
+E.setPathology('');
 // Validate the public links after composing syndromes. Two members may
 // be unambiguous individually but collide in their shared findings list.
 function linkIds(rows,scope){
@@ -21,12 +31,19 @@ for(const c of cases){
   // in individual cases and in the composed syndrome itineraries.
   const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
-  if(['aml','mel','osteo','fl','pca','pdac','chl','vhl'].includes(c.id))assert.deepEqual(sections,[0],c.id);
+  if(['aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(c.id==='fap')assert.deepEqual(sections,[0,1],c.id)
 }
 // Previously shared links should still reach the same tissue, even if
 // a finding has a new caption, position or place in its itinerary.
 for(const [id,finding,part] of [
+  ['uip','architecture','honeycomb space'],
+  ['uip','bronchiolar-metaplasia','bronchiolar metaplasia'],
+  ['uip','fibrosis','fibroblastic focus'],
+  ['uip','myofibroblasts','myofibroblast'],
+  ['nsip','thickened-septa','fibrotic septum'],
+  ['nsip','interstitial-inflammation','interstitial plasma cell'],
+  ['nsip','type-ii-pneumocytes','reactive type II pneumocyte'],
   ['vhl','renal-cyst-lining','epithelial lining'],
   ['vhl','renal-clear-cells','capillary'],
   ['vhl','pancreatic-honeycomb','central scar'],
@@ -83,6 +100,7 @@ for(const s of tour){
 // A colour change by itself is not enough. At high power, each guided
 // field must land in the intended lesion, including sites in a syndrome.
 const markers={
+  uip:/UIP · /,nsip:/NSIP · /,
   'renal-vhl':/Clear cell (?:RCC|renal cell carcinoma)|Renal cyst/,
   'serous-cystadenoma':/Serous cystadenoma|Simple pancreatic cyst/,
   hemangioblastoma:/Hemangioblastoma/,
@@ -175,7 +193,10 @@ for(const c of cases){
     if(c.members&&!member)assert(markers[c.id],st.t);
     for(const sex of st.sex===undefined?[0,1]:[st.sex]){
       E.setSex(sex);E.setPlane(st.pl);fields++;
-      const x=st.x*1000,y=st.y*1000,tag=c.id+' / '+st.t+' / '+sex;
+      // The bilateral overview is centred on the mediastinum. Test
+      // the right base inside that frame, then both bases below.
+      const chest=st.id==='distribution'&&(c.id==='uip'||c.id==='nsip');
+      const x=chest?-77000:st.x*1000,y=chest?539000:st.y*1000,tag=c.id+' / '+st.t+' / '+sex;
       const target=c.id==='pdac'&&pdacAnatomy.get(st.id);
       if(target){
         E.setPathology(c.id);
@@ -237,6 +258,73 @@ for(const id of independent)for(const st of cases.find(c=>c.id===id).stops){
     assert.deepEqual(E.identify(...point),normal,other+' leaked into '+st.t)
   }
   E.setPathology(id);assert.deepEqual(E.identify(...point),lesion,st.t+' on reactivation')
+}
+// A row of duodenal nuclei used to change phase partway across the
+// epithelial thickness. Adjacent subpixel probes caught eight steps
+// of over 80 red levels in this field, even within a single tubule.
+E.setPlane(0);E.setSex(1);E.setPathology('fap');
+for(const x of [-49790,-49760,-49700,-49670,-49610,-49530]){
+  let prev;
+  for(let y=704978;y<=705003;y+=1/32){
+    const p=E.identify(x,y,0.25);
+    if(prev&&prev.part===p.part)assert(Math.abs(prev.rgb[0]-p.rgb[0])<80,'torn duodenal row at '+x+', '+y);
+    prev=p
+  }
+}
+// In the stromal field, broad sheets should run across several cells
+// without a capillary in between. Retain a richer vascular field too.
+E.setPathology('vhl');
+function stromalRows(x,y){
+  let rows=0,red=0;
+  for(let j=-96;j<96;j+=2){
+    let run=0;
+    for(let i=-96;i<96;i+=2){
+      const {part}=E.identify(x+i,y+j,1);
+      run=/ · (stromal cell|lipid vacuole)$/.test(part)?run+1:0;
+      if(run===45)rows++;
+      if(part.endsWith(' · red blood cell'))red++
+    }
+  }
+  return {rows,red}
+}
+const sheet=stromalRows(-41130,124700);
+assert(sheet.rows>30&&sheet.red>50&&stromalRows(-42003,124997).red>500);
+// In the same two lower-lobe fields UIP destroys alveoli, whereas
+// fibrotic NSIP widens the walls of a still-recognizable network.
+function lungField(id,x,y,step){
+  E.setPathology(id);
+  const parts=new Map();
+  for(let j=-48;j<48;j++)for(let i=-48;i<48;i++){
+    const {part}=E.identify(x+i*step,y+j*step,1);
+    parts.set(part,(parts.get(part)||0)+1)
+  }
+  return label=>parts.get(label)||0
+}
+for(const [x,y] of [[-131000,515000],[129700,539000]]){
+  const u=lungField('uip',x,y,250),n=lungField('nsip',x,y,250);
+  assert(u('Alveoli')>900&&u('UIP · honeycomb space')>850&&u('UIP · dense fibrosis')>1000);
+  assert(n('Alveoli')>4500&&n('NSIP · fibrotic septum')>1000&&n('NSIP · interstitial lymphocyte')>70);
+  assert.equal(n('UIP · honeycomb space'),0)
+}
+const bud=lungField('uip',-90739,537919,5),wall=lungField('uip',-128300,511673,2);
+for(const label of ['myofibroblast','reactive type II pneumocytes','fibroblastic focus','dense fibrosis'])
+  assert(bud('UIP · '+label)>90,label);
+for(const label of ['bronchiolar metaplasia','cilia','alveolar macrophage','lymphocyte','luminal mucus'])
+  assert(wall('UIP · '+label)>100,label);
+// The apices and the narrow spared NSIP rim retain the actual normal
+// tissue. Neither case may replace a native bronchiole or artery.
+for(const [x,y,step,ids,airway] of [
+  [-107000,344000,10,['uip','nsip']],[-137500,520000,10,['nsip']],[-118000,513000,172,['uip','nsip'],true]
+]){
+  let tested=0;
+  for(let i=-24;i<24;i++)for(let j=-24;j<24;j++){
+    const pt=[x+step*i,y+step*j,1];
+    E.setPathology('');const p=E.identify(...pt);
+    if(airway&&!/Bronchiole|Pulmonary artery/.test(p.organ))continue;
+    for(const id of ids){E.setPathology(id);assert.deepEqual(E.identify(...pt),p,id+' at '+pt)}
+    tested++
+  }
+  assert(tested>100)
 }
 // The prostate glands abut the fascicle under a single sheath. A
 // transect through a compressed gland still crosses a narrow lumen.

@@ -4,7 +4,7 @@ Choose **Pathology** in the left panel, or use **Menu** on a phone. Choose a cas
 
 ![The colon case in the coronal section with the hepatic and cerebral deposits marked](overview.jpg)
 
-In each two-row comparison, both rows use the same plane, coordinates and scale. The upper row shows normal tissue unless marked *before*. Switch between **Normal** and **Pathology** to repeat the comparison anywhere on the slide. On a phone, the ⇄ button at the top does the same.
+In each two-row comparison, both rows use the same plane, coordinates and scale. The upper row shows normal tissue unless marked *before* or **UIP**. Switch between **Normal** and **Pathology** to repeat the comparison anywhere on the slide. On a phone, the ⇄ button at the top does the same.
 
 These are illustrative H&E sections. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
 
@@ -117,6 +117,39 @@ The peripheral nodule in the right upper lobe has a dense center and a less dist
 ![Lung adenocarcinoma from lepidic growth along existing alveoli to invasive glands and papillae](lung.webp)
 
 Toward the center, the normal alveolar framework gives way to irregular invasive glands in collagenous stroma. Compare the lumina of these acinar glands with the branching papillae. Each true papilla has a stromal core containing small blood vessels.
+
+## UIP and fibrotic NSIP
+
+Open [usual interstitial pneumonia (UIP)](https://www.drdoubleb.com/histosapiens/#case=uip) or [fibrotic nonspecific interstitial pneumonia (NSIP)](https://www.drdoubleb.com/histosapiens/#case=nsip). The coronal section includes both lungs. Use **UIP**, **NSIP** and **Normal** to compare the same tissue at the same power. The first plate puts UIP above NSIP.
+
+![Four matched views of UIP above fibrotic NSIP, from the distribution in both lungs to the edge of a scar](lung-patterns.webp)
+
+Start low. Both patterns favor the bases in these examples. On the [right side at the pleural edge](https://www.drdoubleb.com/histosapiens/#case=uip&finding=pleural-edge), look for a thin pleural line between chest wall fat and lung. In UIP, dense collagen reaches the pleura. In NSIP, a sliver of thin-walled alveoli remains between the pleura and the widened septa. Relative subpleural sparing is a useful clue when present.
+
+### UIP in idiopathic pulmonary fibrosis
+
+![Normal lung above UIP at the right base, including clusters of cysts and a ciliated lining with mucus and macrophages](uip-honeycomb.webp)
+
+In [honeycombing](https://www.drdoubleb.com/histosapiens/#case=uip&finding=architecture), clusters of enlarged spaces replace the normal alveolar network. Trace one wall down to its [bronchiolar lining](https://www.drdoubleb.com/histosapiens/#case=uip&finding=bronchiolar-metaplasia). Look for cilia, goblet cells, luminal mucus and macrophages. A small bronchiole and its companion artery nearby give a sense of scale.
+
+![Normal lung above the abrupt transition to scar, a pale fibroblastic focus on older collagen, and its spindle cells](uip-fibrosis.webp)
+
+- **Spatial heterogeneity** is easiest to see [where a scar ends](https://www.drdoubleb.com/histosapiens/#case=uip&finding=scar-edge). Follow the abrupt change from dense fibrosis to nearly normal lung.
+- **Temporal heterogeneity** is visible at higher power in the [same field](https://www.drdoubleb.com/histosapiens/#case=uip&finding=fibrosis). A pale convex focus of myofibroblasts lies between a layer of reactive pneumocytes and older, less cellular collagen.
+
+UIP is a pattern of injury with several possible causes. This case illustrates idiopathic pulmonary fibrosis (IPF). In practice the diagnosis requires clinical and imaging correlation and exclusion of other causes, including exposures and connective tissue disease.
+
+### Fibrotic NSIP
+
+![Normal lung above NSIP with relative subpleural sparing and thickened septa around open alveoli and ducts](nsip-lung.webp)
+
+Switch to [NSIP at the same scar margin](https://www.drdoubleb.com/histosapiens/#case=nsip&finding=scar-edge). Trace the connected mesh of thickened walls across the field. Alveoli still open into ducts. The degree of fibrosis varies somewhat, but adjacent septa show a similar stage of injury.
+
+![Normal and fibrotic alveolar walls with interstitial inflammation, reactive type II pneumocytes and relatively uniform collagen](nsip-septa.webp)
+
+At [high power](https://www.drdoubleb.com/histosapiens/#case=nsip&finding=interstitial-inflammation) distinguish the small dark lymphocytes and occasional plasma cell in the interstitium from the plump type II pneumocytes facing the air space. Compare their nuclei with the elongated nuclei of spindle cells deeper in the septum.
+
+This example illustrates the fibrotic form of NSIP with mild chronic inflammation. A more cellular pattern also occurs. NSIP can accompany connective tissue disease, drug injury and other conditions or be idiopathic. These two teaching cases deliberately show characteristic patterns. Real specimens can overlap, and a single high-power field can be misleading.
 
 ## Giant cell tumor of bone
 
@@ -274,7 +307,9 @@ A [serous cystadenoma](https://www.drdoubleb.com/histosapiens/#case=serous-cysta
 
 ![Cyst, reactive gliosis and a mural nodule with numerous capillaries and vacuolated stromal cells](vhl-cerebellum.webp)
 
-The [cerebellar hemangioblastoma](https://www.drdoubleb.com/histosapiens/#case=hemangioblastoma) displaces the folia of the right hemisphere. The cyst wall shows reactive gliosis away from the mural nodule. Inside the nodule, identify a [capillary lined by flat endothelial cells](https://www.drdoubleb.com/histosapiens/#case=vhl&finding=capillary-endothelium). The larger [vacuolated stromal cells](https://www.drdoubleb.com/histosapiens/#case=vhl&finding=vacuolated-stromal-cells) between vessels are the neoplastic population. Compare their foamy cytoplasm with that of the clear cells in the kidney.
+The [cerebellar hemangioblastoma](https://www.drdoubleb.com/histosapiens/#case=hemangioblastoma) displaces the folia of the right hemisphere. The cyst wall shows reactive gliosis away from the mural nodule. Inside the nodule, identify a [capillary lined by flat endothelial cells](https://www.drdoubleb.com/histosapiens/#case=vhl&finding=capillary-endothelium). The larger [vacuolated stromal cells](https://www.drdoubleb.com/histosapiens/#case=vhl&finding=vacuolated-stromal-cells) between vessels are the neoplastic population. Trace the capillaries into the more cellular area. Some vessels narrow or leave the plane of section, and the foamy cells form broad sheets. Compare their cytoplasm with that of the clear cells in the kidney.
+
+[Compare the capillary network and the confluent stromal cells before and after revision.](hemangioblastoma-detail.webp)
 
 ## Familial adenomatous polyposis
 
@@ -290,7 +325,7 @@ This section contains 148 adenomas distributed along the ascending, descending a
 
 ![Two duodenal adenomas on the same wall, broad fronds and low-grade dysplasia](fap-duodenum.webp)
 
-Two [nonampullary adenomas](https://www.drdoubleb.com/histosapiens/#case=duodenal-adenoma) interrupt the villi on the lateral wall of the descending duodenum. In the larger lesion, follow the valleys between broad fronds down into crowded tubular glands. Look for the same elongated, pseudostratified nuclei seen in the colon.
+Two [nonampullary adenomas](https://www.drdoubleb.com/histosapiens/#case=duodenal-adenoma) interrupt the villi on the lateral wall of the descending duodenum. In the larger lesion, follow the valleys between broad fronds down into crowded tubular glands. At [Duodenal dysplasia](https://www.drdoubleb.com/histosapiens/#case=fap&finding=duodenal-dysplasia), look for the same elongated, pseudostratified nuclei seen in the colon. [Compare the continuous epithelial rows with the previous rendering.](duodenal-detail.webp)
 
 ### Colorectal carcinoma
 

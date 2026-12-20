@@ -964,6 +964,10 @@ function lung(x,y,px,d,o){
         gLab=ra<media-wall+1.2?'Endothelium':'Tunica media';
         vesselRing(x,y,px,ax,ay,ra,media,wall,sd);return}
     }}
+  if(activeDisease&&(pathOn('uip')&&uipLung(x,y,px,o)||pathOn('nsip')&&nsipLung(x,y,px,dep,o.sh)))return;
+  normalAlveoli(x,y,px)
+}
+function normalAlveoli(x,y,px){
   let E=0.021,H=0.004,R=0;   // from far off: the mean light of the thin septa over the air they enclose (measured), which is close to glass
   if(px<128){const wl=detL(px,10,128);
     const xa=x+34*(vnoise(x/95,y/95,131)-0.5),ya=y+34*(vnoise(x/95,y/95,132)-0.5);

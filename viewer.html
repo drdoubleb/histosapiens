@@ -175,8 +175,7 @@ body.bare #side{display:none} body.bare #hide{display:block}
 #caseTitle{display:block;font-weight:600;line-height:1.25}
 #comparison{margin-top:8px;border-radius:8px;padding:3px;background:#15121b}
 #comparison button{font-size:13px;flex:1;padding:4px;border-radius:6px;color:var(--dim)}
-#comparison button[aria-pressed=true]{background:#483952;color:#fff}
-#comparison #showCase[aria-pressed=true]{background:#773554}
+#comparison button[aria-pressed=true]{background:#773554;color:#fff}
 #comparison #showNormal[aria-pressed=true]{background:#4a4274}
 #stops .intro{padding:6px 8px 8px;color:#d0c9dc;font-size:12.5px;text-wrap:pretty}
 #stops .hd{color:#bcafff}
@@ -260,6 +259,7 @@ body.bare #quickLabels{display:flex}
       <strong id="caseTitle"></strong>
       <div id="comparison" role="group" aria-label="Compare the same field">
         <button id="showCase" aria-pressed="true">Pathology</button>
+        <button id="showOther" hidden aria-pressed="false"></button>
         <button id="showNormal" aria-pressed="false">Normal</button>
       </div>
     </div>

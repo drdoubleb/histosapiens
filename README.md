@@ -2,7 +2,7 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files. The browser computes every pixel as you look at it. At 40× the coronal slide would be about 25 terapixels. The page is about 1279 KB, or 484 KB compressed in transit.
+`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. There are no image files. The browser computes every pixel as you look at it. At 40× the coronal slide would be about 25 terapixels. The page is about 1304 KB, or 493 KB compressed in transit.
 
 This is a stylised teaching model. [Explore the pathology cases and compare matched fields](docs/pathology/README.md). [Compare the breast, endocrine glands, immune cells, peripheral nerves and vessels](docs/histology-review/README.md) in nine before-and-after plates. [Compare the vocal fold, gastric vessels, glands, renal blood and marrow](docs/slide-refinements/README.md) at matched magnifications. [Eight microscope comparisons](docs/refinements.md) show the ciliary body, eyelashes, retinal vessels, marrow, kidney, sweat duct and two bowel junctions. See the [illustrated guide to normal histology](docs/normal-histology.md) for ten before-and-after plates, exact field positions and the limits of the model. The [earlier review](docs/pre-pathology-review.md) also covers whole-body anatomy, zoom behaviour and navigation.
 
@@ -39,6 +39,8 @@ The link keeps the anatomy, section, label settings and **Normal** comparison. T
 
 Select **Normal** to compare the same coordinates and magnification, then **Pathology** to bring back the findings. With the panel hidden, use the button marked ⇄. Moving to another finding restores the case. **All cases** and **Tours** return to normal. One case is active at a time. Under **Syndromes**, choose Cowden syndrome, von Hippel–Lindau syndrome (VHL) or familial adenomatous polyposis (FAP) to see related findings in several organs. Many component lesions are also available individually.
 
+For [interstitial lung disease](docs/pathology/README.md#uip-and-fibrotic-nsip), choose **UIP**, **NSIP** or **Normal** to compare the same field without moving the slide. Eight findings have matching views in both cases. Try [the margin of a scar](https://www.drdoubleb.com/histosapiens/#case=uip&finding=fibrosis), then switch to NSIP to see what happens to the alveolar walls at this site. On a phone, open **Menu** for all three choices.
+
 | Open a case | What to compare |
 | --- | --- |
 | [Papillary thyroid carcinoma](https://www.drdoubleb.com/histosapiens/#case=ptc) | Fibrovascular cores and nuclear features in the right lobe, then metastases in ipsilateral level VI and IV nodes. |
@@ -52,6 +54,8 @@ Select **Normal** to compare the same coordinates and magnification, then **Path
 | [Glioblastoma](https://www.drdoubleb.com/histosapiens/#case=gbm) | Follow the tumor [across the corpus callosum](docs/pathology/gbm-callosum.webp) into the opposite hemisphere. Look for [pseudopalisading around necrosis and microvascular proliferation](docs/pathology/gbm.webp). |
 | [Medulloblastoma](https://www.drdoubleb.com/histosapiens/#case=med) | [A mass in the cerebellar vermis](docs/pathology/med.webp) projecting into the fourth ventricle. Compare a Homer Wright rosette with a nearby capillary. |
 | [Lung adenocarcinoma](https://www.drdoubleb.com/histosapiens/#case=lung) | [A peripheral right upper lobe primary](docs/pathology/lung.webp) with lepidic growth at the edge, invasive acinar glands and papillae. |
+| [Usual interstitial pneumonia in idiopathic pulmonary fibrosis (UIP/IPF)](https://www.drdoubleb.com/histosapiens/#case=uip) | [Patchy subpleural fibrosis and honeycomb spaces with a bronchiolar lining](docs/pathology/uip-honeycomb.webp). Find a [pale fibroblastic focus against older scar](docs/pathology/uip-fibrosis.webp). |
+| [Fibrotic nonspecific interstitial pneumonia (NSIP)](https://www.drdoubleb.com/histosapiens/#case=nsip) | [Preserved architecture with relative subpleural sparing](docs/pathology/nsip-lung.webp) and [thickened septa with interstitial lymphocytes and plasma cells](docs/pathology/nsip-septa.webp). [Compare four matched fields with UIP.](docs/pathology/lung-patterns.webp) |
 | [Giant cell tumor of bone](https://www.drdoubleb.com/histosapiens/#case=gct) | [An eccentric distal femoral lesion](docs/pathology/gct.webp) extending toward the articular surface. Compare the nuclei in giant cells with those of the mononuclear stromal cells. |
 | [Osteosarcoma](https://www.drdoubleb.com/histosapiens/#case=osteo) | [Cortical breakthrough in the left distal femur](docs/pathology/osteosarcoma.webp), extension into vastus lateralis and [lace-like osteoid between malignant cells](docs/pathology/osteoid.webp). |
 | [Invasive ductal carcinoma](https://www.drdoubleb.com/histosapiens/#case=idc) | [A right breast primary, adjacent ductal carcinoma in situ and a matching axillary metastasis](docs/pathology/idc.webp). The case opens on the female anatomy. |
@@ -66,7 +70,7 @@ Select **Normal** to compare the same coordinates and magnification, then **Path
 
 [See the comparison plates and limitations of each teaching case.](docs/pathology/README.md)
 
-**Search** includes the extended tour, 674 additional destinations, and the pathology cases and findings. Try `VHL`, `FAP`, `osteosarcoma`, `follicular lymphoma`, `melanoma`, `butterfly glioma`, `Homer Wright rosette`, `lung adenocarcinoma`, `FTC`, `wire loops` or `Cowden` to open a case. Search for `kidney` to compare the whole organ with a glomerulus, `type 2 pneumocyte` for an individual cell, or `#12` for a numbered stop in the extended tour. Each result shows its section and any required anatomy. A tour result normally opens the extended tour. During a pathology case, looking up an organ keeps the case active and visits its usual location. Some normal structures may have been replaced. An anatomy or histology result centres a specific landmark and briefly rings it. The search runs locally.
+**Search** includes the extended tour, 674 additional destinations, and the pathology cases and findings. Try `UIP`, `IPF`, `NSIP`, `VHL`, `FAP`, `osteosarcoma`, `follicular lymphoma`, `melanoma`, `butterfly glioma`, `Homer Wright rosette`, `lung adenocarcinoma`, `FTC`, `wire loops` or `Cowden` to open a case. Search for `kidney` to compare the whole organ with a glomerulus, `type 2 pneumocyte` for an individual cell, or `#12` for a numbered stop in the extended tour. Each result shows its section and any required anatomy. A tour result normally opens the extended tour. During a pathology case, looking up an organ keeps the case active and visits its usual location. Some normal structures may have been replaced. An anatomy or histology result centres a specific landmark and briefly rings it. The search runs locally.
 
 **Slide labels** are on by default. Press `A` or tap **Labels** to hide them. After a pan or zoom, the viewer checks the tissue at points across the field. Look for organs at low power, regions such as the renal cortex at intermediate power, and individual profiles at high power. The viewer shows up to six labels, four at high power and three on a phone. It leaves space around each pointer and may show fewer labels in uniform tissue. The slide remains draggable through the labels. The existing `L` markers for spinal levels and lymph nodes work independently.
 
@@ -341,12 +345,12 @@ A third slide carries transverse sections in rows from rostral to caudal, dorsal
 | `src/07_sagittal.js` | The midsagittal body plan. |
 | `src/07b_transverse.js` | The slide of transverse sections. |
 | `src/07c_duct.js` | Ampulla of the vas deferens, duct of the seminal vesicle, their common route to the seminal colliculus, and the bulbourethral gland and duct. |
-| `src/08_pathology.js` | Case catalogue, permanent finding IDs and syndrome membership. |
+| `src/08_pathology.js` | Case catalogue, permanent finding IDs, paired comparisons and syndrome membership. |
 | `src/08a_aml.js` | Myeloblasts and marrow composition. |
 | `src/08b_breast.js` | Invasive breast carcinoma, adjacent in situ disease and axillary spread. |
 | `src/08c_colon.js` | Colon primary and five metastases with different proportions of open glands, cribriform growth and solid nests. |
 | `src/08d_adenomas.js` | Pedunculated and sessile tubular adenomas. The carcinoma uses the same dysplastic tubules at the edges of the ulcer. |
-| `src/08e_duodenal.js` | Duodenal adenomas with broad dysplastic fronds and crowded tubules. |
+| `src/08e_duodenal.js` | Broad dysplastic fronds and crowded tubules. Each gland wall keeps one cell count through the full thickness of its lining. |
 | `src/08f_follicular.js` | Follicular thyroid carcinoma, capsular invasion, venous tumor thrombus and skeletal deposits. |
 | `src/08g_glioblastoma.js` | Spread through the corpus callosum, palisades around necrosis, proliferating vessels and graded nuclear detail. |
 | `src/08h_hamartomas.js` | The five individual Cowden-associated lesions. |
@@ -356,6 +360,7 @@ A third slide carries transverse sections in rows from rostral to caudal, dorsal
 | `src/08l_lupus.js` | Lupus lesions in glomeruli, skin and heart. |
 | `src/08m_medulloblastoma.js` | Midline cerebellar tumor, fourth ventricular extension and Homer Wright rosettes. |
 | `src/08n_hodgkin.js` | Nodular sclerosis, inflammatory cells and three forms of Hodgkin tumor cell. |
+| `src/08nsip.js` | Fibrotic NSIP expands the original alveolar walls around open ducts. A thin rim of lung beneath the pleura retains normal septa. |
 | `src/08o_osteosarcoma.js` | Osteoblastic osteosarcoma, malignant osteoid, mineralization and cortical breakthrough. |
 | `src/08p_lung.js` | Lepidic, acinar and papillary patterns in lung adenocarcinoma. |
 | `src/08q_lymphoma.js` | Follicular lymphoma in four lymph node groups and the iliac marrow. |
@@ -363,8 +368,10 @@ A third slide carries transverse sections in rows from rostral to caudal, dorsal
 | `src/08s_prostate_cancer.js` | Prostatic acinar adenocarcinoma and the malignant glands shared with its metastases. |
 | `src/08t_gct.js` | Giant cell tumor of the distal femur, adjacent cancellous bone and foci of bleeding. |
 | `src/08u_prostate_bone.js` | Reactive woven bone, osteoblasts and metastatic glands in the ilium and rib. |
+| `src/08uip.js` | Patchy bilateral scars follow the lung margins and lobular boundaries. A small grid built on demand maps the scar edges where fibroblastic foci form. |
+| `src/08uip_honey.js` | Honeycomb cysts fitted around existing bronchioles and vessels, with ciliated cells, goblet cells, mucus and macrophages. |
 | `src/08v_atheroma.js` | Eccentric intimal lesions in coronary, carotid and aortic sections. |
-| `src/08w_hemangioblastoma.js` | A cerebellar cyst with a reactive wall, capillaries and vacuolated stromal cells in the mural nodule. |
+| `src/08w_hemangioblastoma.js` | A cerebellar cyst with a reactive wall, branching capillaries and sheets of vacuolated stromal cells in the mural nodule. |
 | `src/08x_vhl_renal.js` | Four localized clear cell renal tumors and eight simple cysts in both kidneys. |
 | `src/08y_serous.js` | Pancreatic microcysts with clear cuboidal epithelium around a stellate scar, plus two simple cysts. |
 | `src/08z_fundus.js` | Focal thickening and hyperpigmentation of the retinal pigment epithelium in FAP. |
@@ -389,6 +396,8 @@ To add a tissue: write a function `(x, y, px, d, organ)` that adds to the stain 
 
 **Adding a case.** Register an ID, name, short name, type, system, aliases and guided stops in `src/08_pathology.js`. A stop needs a permanent `id`, title `t`, caption `s`, section `pl`, position `x,y` in mm and width `w` in µm. Keep findings on one section when possible so the viewer can fly between them. If the case needs several sections, group the stops by section, including in a syndrome. For a case illustrated on only one anatomy, put `sex:0` (female) or `sex:1` (male) on the case and on its registered outlines. The findings inherit the case setting. Give one stop per representative site a short `site` label for low power. Use `pathOn('id')` at the relevant tissue or register an outline with `{path:'id'}` to exclude it from normal tiles. Select a case with `E.setPathology('colon')` and reset with `E.setPathology('')`. The catalogue drives the menu, search, worker rendering and regression checks. Run `node tools/pathology.js` after building and inspect the joins and cell detail at more than one scale.
 
+**Pairing cases.** Set `compareWith` on the first case to the ID of the second. Both use their short names on the comparison buttons, in the same order. Give matched findings the same ID, plane, anatomy, position and field dimensions. Each has its own title and caption. When a finding belongs to only one case, switching to the other preserves the exact view and drops the unmatched finding ID from the link.
+
 **Combining lesions.** List case IDs in a syndrome’s `members` to activate their tissues. By default the syndrome follows every member’s findings in order, as in VHL. An explicit `stops` list can mix new findings, member IDs for whole tours and selected findings such as `{from:'colon',findings:['adenomatous-shoulder','invasive-front']}`. Selecting findings only reuses their descriptions and coordinates. FAP registers the transverse colon primary under its own ID so that the distant deposits remain confined to the metastatic case.
 
 **Keeping links working.** Assign each new tour stop and pathology finding a short lowercase ID with words separated by hyphens. Keep the ID when changing the title, moving the subject or reordering stops. Tour stop IDs are unique across the extended tour. Finding IDs are unique within a case, including the combined list for a syndrome. Case IDs are also permanent. Run `node tools/pathology.js` and `node tools/links.js` to check them.
@@ -406,6 +415,7 @@ PLANE=2 node tools/render.js out/olive.png 26.9 53.4 7000     # transverse slide
 node tools/probe.js 0 840 25 840 500 20                       # labels along a line
 node tools/find.js "Glomerular tuft" -100 752 1.5 35 4        # locate a structure
 node tools/sheet.js kidney "-79,730,120000;-100,730,600"      # contact sheet (needs Python with Pillow)
+node tools/ba.js out/lungs.webp --compare uip 1 3 4 8         # UIP above NSIP at matched fields
 node tools/ba.js out/brain.webp --case gbm 1 2 3             # normal and case at three guided findings
 node tools/stops.js                                           # where each tour stop lands, and how much of the view is empty
 ```

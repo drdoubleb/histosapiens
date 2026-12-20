@@ -370,4 +370,4 @@ function lungProfiles(air,fis,nodes,outline,vessels){
     const seed=hi(i,j,91),x=5.2*(i+0.5+((seed&65535)/65536-0.5)*0.85),y=5.2*(j+0.5+((seed>>>16)/65536-0.5)*0.85);
     const r=0.19+0.43*h,l=1.55*r+0.006;
     if(blocked(x,y,r,i,j)||blocked(x+l*cos(h*70),y+l*sin(h*70),0.55*r,i,j))hidden[(j-55)*64+i+32]=1}
-  return {fis,hidden}}
+  return {fis,hidden,air}}
