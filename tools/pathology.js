@@ -35,7 +35,7 @@ for(const c of cases){
   // in individual cases and in the composed syndrome itineraries.
   const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
-  if(['celiac','alzheimers','oa','mfs','lgfms','reactive','tb','giardia','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al'].includes(c.id))assert.deepEqual(sections,[0],c.id);
+  if(['celiac','alzheimers','oa','pv','et','pmf','cml','mfs','lgfms','reactive','tb','giardia','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(c.id==='fap'||c.id==='hgsc')assert.deepEqual(sections,[0,1],c.id)
 }
 // Previously shared links should still reach the same tissue, even if
@@ -315,6 +315,7 @@ for(const s of tour){
 // field must land in the intended lesion, including sites in a syndrome.
 const markers={
   hgsc:/(?:High-grade serous carcinoma|Metastatic serous carcinoma|STIC) · /,
+  pv:/PV · /,et:/ET · /,pmf:/PMF · /,cml:/CML · /,
   celiac:/Celiac disease · /,alzheimers:/Alzheimer · /,oa:/Osteoarthritis · /,
   mfs:/Myxofibrosarcoma · /,lgfms:/LGFMS · /,
   reactive:/Reactive node · /,tb:/Tuberculosis · /,giardia:/Giardia · /,

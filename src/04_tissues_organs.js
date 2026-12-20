@@ -1953,7 +1953,7 @@ function spSpace(X,Y,r){
   return true
 }
 function spSize(i,j,o){
-  const k=((i&31)+((j&3)<<5))*3,C=spSizes;
+  const k=((i&31)+((j&3)<<5))*3,C=o.sizes||spSizes;
   if(C[k]===i&&C[k+1]===j)return C[k+2];
   const h=hi(i,j,164),x=(i+0.5+((h&65535)/65536-0.5)*0.85)*1350,y=(j+0.5+((h>>>16)/65536-0.5)*0.85)*1350;
   const d=mn(-1000*sdf(o.sh,x/1000,y/1000)-110,o.sheath?o.sheath(x,y)-165:1e9);
@@ -2015,6 +2015,10 @@ function spleen(x,y,px,d,o){
     return}
   const wp=sstep(-75,5,f),g2=sstep(gc-15,gc+15,f);
   const channel=f<0&&px<24?(sstep(-3,3,7.4-abs(spFlow(x,y)))-0.32)*det(px,6,24)*(1-wp):0;
+  if(o.emh&&f< -50){
+    if(f> -120){LY.Lx=Lx;LY.Ly=Ly;LY.R=R;LY.ax=ax;LY.ay=ay;LY.sleeve=sleeve}
+    mpnSplenicPulp(x,y,px,o,channel,f,trv,dep,sh);return
+  }
   // Mean transmitted light measured over each compartment. The dense
   // mantle in particular needs all three stains to retain its blue.
   const u=wp*wp,w=det(px,1.5,5),E=0.24+0.05*g2;

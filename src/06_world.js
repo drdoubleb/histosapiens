@@ -424,6 +424,7 @@ function buildCoronal(){
     }
     return add('Kidney',sh,0,kidney,{cx,cy,sx,sy,pn,p0,pc,ps,pj,sin:sinus,pel})};
   const kR=kid(-79,752,false),kL=kid(80,740,true,kR);
+  addMpnSpleen((x,y)=>mpnSplenicSheath(x,y,splA,splV));
   const spl=add('Spleen',SP([[124,588],[134,594],[140,620],[137,650],[128,668],[120,661],[123,638],[122,608]],2),0,spleen);
   S.stomach=SP([[54,573],[82,569],[105,582],[113,610],[105,642],[85,662],[56,672.7],[31,673],[27,662],[41,654],[57,647],[69,632],[73,612],[65,596],[51,589],[45.7,577.3],[36.7,565.05],[27.7,552.8],[28.4,550],[31.3,550.2],[40.3,562.45],[49.3,574.7]],6,true);
   duo.join=[S.stomach];   // the pylorus opens into the duodenum

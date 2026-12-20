@@ -53,6 +53,7 @@ function vsValve(x,y,px,o){ // a valve of a vein: a cusp from each wall, thin, p
       d=abs(q-Q)/sqrt(1+sl*sl);
     if(t<=1&&d<th+2*px){const c=aa(th-d,px);if(c<=0)continue;
       const e0=oE,h0=oH,r0=oR;blood(x,y,px);const be=oE-e0,bh=oH-h0,br=oR-r0;oE=e0;oH=h0;oR=r0;
+      if(stainMode==='cd61')oMarker*=1-c;
       const ed=th-d;gLab='Valve cusp';
       if(ed<2.2&&px<3.5){oE+=0.45;const k=floor(a/24),f=a-(k+0.5)*24;if(h2(k,q>Q?3:5,959+i)<0.65)oH+=nucl(f,ed-1.1,5.2,1.05,1,0,px,1.9,0.2)}   // endothelium on both faces
       else fibroL(a,q-Q,px,0.6);   // a core of collagen that runs the length of the cusp
