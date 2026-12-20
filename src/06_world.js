@@ -349,6 +349,7 @@ function buildCoronal(){
       const u=(Y-y0)/(y1-y0),m=sstep(0.1,0.3,u)*sstep(0.9,0.7,u);
       bone(x,y,px,dep+0.07*mx(cw,np),mix(mn(ct,1),ct,m),red,1-0.92*m,dep===-d?sh:null);if(cw>0.5&&gLab==='Cortical bone')gLab='Subchondral bone'};
     if(s<0)addGct(K);else addOsteo(K);
+    if(s>0)addOA(K);
     femora[s]=add('Femur',fm,0,kb(fm,5,0.3,875,1265,true));NEW(add('Femur',fc,0,kb(fc,5,0.3,875,1265,true)));
     const tib=add('Tibia',tb,0,kb(tb,4.5,0.1,1269,1639,false));NEW(add('Tibia',tp,0,kb(tp,4.5,0.1,1269,1639,false)));
     const fib=BL('Fibula',ST(sgn([[131,1304],[124,1450],[113,1612]],s),[6,5.5,7],4),2,0,1298,1619);   // before the knee, whose lateral ligament ends on its head
@@ -911,8 +912,11 @@ function buildCoronal(){
   both(s=>{const tela=ST(sgn([[24.5,96.55],[25.7,96.4],[26.9,96.35]],s),0.07,1.5);   // in the temporal horn the fissure is at its medial end, above the fimbria
     NEW(add('Choroid plexus',EL(s*26.9,96.38,1.7,0.4,s*-0.03,2),0,choroid,{at:tela}));
     NEW(add('Tela choroidea',tela,0,(x,y,px)=>{gLab='Loose connective tissue';fibro(x,y,px,0.6,583)}))});
+  const wide=adTemporalHorns(hpShape);
   both(s=>NEW(add('Lateral ventricle',s<0?mirS(horn):horn,0.012,ventricle,{lum:'Temporal horn'})));
   both(s=>NEW(add('Fimbria',s<0?mirS(fim):fim,0,wm('White matter'))));
+  both(s=>NEW(add('Hippocampus',s<0?mirS(bodyHP):bodyHP,0,adHippocampus,
+    {ca,dg,horn:wide,cleft,path:'alzheimers',ad:true})));
   both(s=>NEW(add('Hippocampus',s<0?mirS(bodyHP):bodyHP,0,hippocampus,{ca,dg,horn,cleft})));
   NEW(add('Third ventricle',ST([[0,69.6],[0,74],[0,81],[0,88]],radS([0.92,0.62,0.87,0.55]),2),0.012,ventricle,{lum:'Third ventricle'}));
   // The thalamus in parts (u to the side and v downward along the axes of its oval): the internal medullary lamina wraps the mediodorsal nucleus and
@@ -996,7 +1000,9 @@ function buildCoronal(){
   // Only a culling envelope. Diffuse infiltration fades out well inside it.
   NEW(add('Cerebrum',mkShape(ellP(-2,51,48,24,0),2,0.85),0,gbmMass,{path:'gbm'}));
   NEW(add('Cerebrum',EL(-48.7,44.5,2.39,2.17,0.58,0.6),0.32,melBrain,{path:'mel'}));
-  S.cortex=add('Cerebrum',mkShape(cerebralOutline,6,0.7),0,cerebrum,{pia:foldedPia(cerebralOutline,cl),motor:true});
+  const cerebral=mkShape(cerebralOutline,6,0.7),pia=foldedPia(cerebralOutline,cl);
+  NEW(add('Cerebrum',cerebral,0,adCerebrum,{pia,motor:true,path:'alzheimers',ad:true}));
+  S.cortex=add('Cerebrum',cerebral,0,cerebrum,{pia,motor:true});
   cl.length=0;   // Release the individual grids captured by bank once the merged surface is built.
   S.cav=SP(mirrorHalf([[0,12],[35,14],[55,33],[65,70],[64,104],[56,130],[38,142.5],[25,147.5],[17.5,153],[14,160],[9,164],[0,165]]),9);   // (the floor of the posterior fossa funnels down to the foramen magnum)
   // ---- ear ----

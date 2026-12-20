@@ -6,7 +6,7 @@ Choose **Pathology** in the left panel, or use **Menu** on a phone. Choose a cas
 
 In each two-row comparison, both rows use the same plane, coordinates and scale. The row labels identify the tissue or stain. For example, the AFB plate has H&E above and the same field in AFB below. Switch between **Normal** and **Pathology** or the case name to repeat the comparison anywhere on the slide. On a phone, the ⇄ button at the top does the same.
 
-These are illustrative sections shown in H&E by default. The [lymph node](#reactive-follicular-hyperplasia), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. Both cases with AL amyloidosis include Congo red and polarized views. There are special stains for [tuberculosis](#pulmonary-tuberculosis) and [giardiasis](#giardiasis). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
+These are illustrative sections shown in H&E by default. The [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [lymph node](#reactive-follicular-hyperplasia), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. Both cases with AL amyloidosis include Congo red and polarized views. There are special stains for [tuberculosis](#pulmonary-tuberculosis) and [giardiasis](#giardiasis). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
 
 ## Papillary thyroid carcinoma
 
@@ -68,6 +68,16 @@ Trace the [narrower pancreatic duct](https://www.drdoubleb.com/histosapiens/#cas
 
 At the [infiltrating margin](https://www.drdoubleb.com/histosapiens/#case=pdac&finding=infiltrating-margin), islands of normal acini remain between tongues of dense collagen. In [Angulated glands](https://www.drdoubleb.com/histosapiens/#case=pdac&finding=angulated-glands), look for lumina that narrow to a point or fold inward along one side. Rounder profiles persist nearby. [Compare the same glands before and after the change.](pdac-glands.webp) In the [nerve](https://www.drdoubleb.com/histosapiens/#case=pdac&finding=inside-perineurium), follow the thin perineurium around both the myelinated axons and the invasive epithelium.
 
+## Celiac disease
+
+[Start on a duodenal fold](https://www.drdoubleb.com/histosapiens/#case=celiac&finding=duodenal-folds). The large fold remains, but its fine fringe of villi has shortened. Choose **Normal** and compare the height of a villus with the depth of a crypt. In the case, the crypts grow longer as the villi become broad and low. Farther down the wall the surface is nearly flat. The pale Brunner glands beneath the mucosa help orient the section.
+
+![Matched normal and celiac duodenum showing shortened villi, long crypts and a mitotic figure](celiac.webp)
+
+[At the tip of a villus](https://www.drdoubleb.com/histosapiens/#case=celiac&finding=tip-lymphocytes), look for small round lymphocytes interspersed among taller epithelial cells. Select [CD3](https://www.drdoubleb.com/histosapiens/#case=celiac&finding=cd3&stain=cd3) and follow the brown outlines of T cells along the epithelial row. Separate these cells from those in the lamina propria beneath it. Some intraepithelial T cells are normal. The increase here accompanies crypt hyperplasia and villous injury. Interpretation also depends on gluten exposure, serology and clinical context.
+
+![H&E and CD3 in the inflamed lamina propria and at two villus tips](celiac-cd3.webp)
+
 ## Giardiasis
 
 [Start at the duodenal villi](https://www.drdoubleb.com/histosapiens/#case=giardia&finding=duodenal-villi). The villi are well preserved in this example. Compare with [normal duodenum](giardia-normal.webp). Follow the brush border to find clusters of tiny, pale organisms along its luminal surface. Some trophozoites are free between villi. They remain outside the enterocytes.
@@ -89,6 +99,16 @@ At **Stalk to head**, follow each surface of the stalk as it curves into the hea
 ![Stalk and head with close-ups of the upper and lower junctions before and after the correction](adenoma-stalk.webp)
 
 Both polyps show low-grade dysplasia confined to the mucosa. The carcinoma case uses the same dysplastic epithelium at the shoulders of its ulcer. The cases are independent examples. Most adenomas never progress to carcinoma.
+
+## Alzheimer’s disease
+
+[Compare the temporal lobe with Normal](https://www.drdoubleb.com/histosapiens/#case=alzheimers&finding=temporal-atrophy). Wider sulci separate the shrunken gyri. The temporal horn has enlarged above the hippocampus. [Trace the pyramidal layer](https://www.drdoubleb.com/histosapiens/#case=alzheimers&finding=ca1-loss) around the dark arc of the dentate gyrus. The loss of pyramidal neurons is especially conspicuous in CA1. Many more remain in CA3.
+
+![Matched sections showing temporal atrophy, an enlarged temporal horn, hippocampal neuronal loss, a tangle and a wider sulcus](alzheimers.webp)
+
+[Select phospho-tau in CA1](https://www.drdoubleb.com/histosapiens/#case=alzheimers&finding=tangle&stain=ptau). A flame-shaped bundle fills the neuron and tapers toward the apical dendrite. Zoom out to see fine threads in the neuropil. In the temporal cortex, [amyloid-β reveals diffuse deposits](https://www.drdoubleb.com/histosapiens/#case=alzheimers&finding=diffuse-plaque&stain=abeta) that are hard to see in H&E. At the [nearby neuritic plaque](https://www.drdoubleb.com/histosapiens/#case=alzheimers&finding=neuritic-plaque&stain=abeta), compare the two stains without moving the slide. Amyloid-β marks the dense extracellular center. Phospho-tau marks swollen neurites around it.
+
+![H&E, amyloid-β and phospho-tau at a tangle, neuropil threads, cortical deposits, a diffuse plaque and a neuritic plaque](alzheimers-stains.webp)
 
 ## Glioblastoma
 
@@ -170,6 +190,16 @@ Switch to [NSIP at the same scar margin](https://www.drdoubleb.com/histosapiens/
 At [high power](https://www.drdoubleb.com/histosapiens/#case=nsip&finding=interstitial-inflammation) distinguish the small dark lymphocytes and occasional plasma cell in the interstitium from the plump type II pneumocytes facing the air space. Compare their nuclei with the elongated nuclei of spindle cells deeper in the septum.
 
 This example illustrates the fibrotic form of NSIP with mild chronic inflammation. A more cellular pattern also occurs. NSIP can accompany connective tissue disease, drug injury and other conditions or be idiopathic. These two teaching cases deliberately show characteristic patterns. Real specimens can overlap, and a single high-power field can be misleading.
+
+## Osteoarthritis
+
+[Compare the compartments of the left knee](https://www.drdoubleb.com/histosapiens/#case=oa&finding=medial-compartment). Broad bands of cartilage remain laterally. Medially, follow the tibial surface from fraying and deep fissures toward a region of complete cartilage loss. In the remaining cartilage, look for [chondrocyte clusters](https://www.drdoubleb.com/histosapiens/#case=oa&finding=clusters) and a duplicated tidemark at the boundary with calcified cartilage. Where bare bone meets bare bone, the polished surfaces illustrate eburnation.
+
+![Normal and osteoarthritic knee showing joint space loss, fissures, fibrillation, chondrocyte clusters, duplicated tidemark and eburnation](oa.webp)
+
+[Follow the thickened bone plate](https://www.drdoubleb.com/histosapiens/#case=oa&finding=sclerosis) into the underlying trabeculae. A subchondral cyst, also called a geode, has a fibrous wall and no epithelial lining. At the [medial margin](https://www.drdoubleb.com/histosapiens/#case=oa&finding=osteophyte), follow the marrow spaces of the tibia into an osteophyte beneath its cartilage cap.
+
+![Subchondral sclerosis, a tibial geode and its wall, a marginal osteophyte and its cap compared with the normal joint](oa-bone.webp)
 
 ## Giant cell tumor of bone
 
