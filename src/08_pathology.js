@@ -471,9 +471,10 @@ const pathologies=[
       {id:'left-base',t:"Left lower lobe",site:"Left basal fibrosis",x:129.7,y:539,w:41500,pl:0,
         s:"The opposite base shows similar fibrosis with preserved architecture. There is no honeycombing in this example of fibrotic NSIP."}
     ]},
-  {id:'amyloid',name:'Systemic AL amyloidosis',short:'AL amyloidosis',type:'Conditions',system:'Multisystem',stains:true,
+  {id:'amyloid',name:'Systemic AL amyloidosis',short:'AL amyloidosis',type:'Conditions',system:'Multisystem',
+    compareGroup:'plasma',compareLabel:'AL',stains:['congo','polarized','cd138','kappa','lambda'],
     aliases:'amyloid amyloidosis cardiac heart restrictive cardiomyopathy renal kidney proteinuria liver hepatic fat pad biopsy light chain Congo red polarized polarised apple green birefringence',
-    summary:'In this case, protein typing has identified immunoglobulin light chain (AL) amyloid. Switch stains to follow the same deposits. Congo red can reveal amyloid but cannot tell which protein formed it.',
+    summary:'Here a small marrow plasma cell clone produces lambda light chains. Congo red reveals amyloid. Separate protein typing identified immunoglobulin light chain (AL) amyloid. Compare with Myeloma or select Both.',
     stops:[
       {id:'myocardium',t:"Myocardial infiltration",site:"Cardiac amyloid",x:23,y:476,w:157000,pl:0,
         s:"Start with the ventricular walls and septum. Switch to Congo red to see how widely the deposits extend. Infiltration can stiffen the heart and impair filling."},
@@ -487,6 +488,8 @@ const pathologies=[
         s:"The thin cuffs merge into broad pools. Look for small, compressed islands of surviving muscle within the deposits."},
       {id:'mesangium',t:"Mesangial expansion",site:"Renal amyloid",x:-102.129,y:748.011,w:340,pl:0,
         s:"In this glomerulus, pale material with few nuclei expands the mesangium. Many capillary loops at the edge are still open."},
+      {id:'renal-comparison',t:"Amyloid in the glomerulus",x:-100.541,y:752.176,w:675,pl:0,
+        s:"Look to the right of center for a glomerulus with expanded pink stalks. Congo red highlights amyloid in the tuft. Choose Both to add light chain casts in the surrounding tubules."},
       {id:'glomerular-loops',t:"Glomerular capillary loops",x:-100.377,y:752.145,w:310,pl:0,
         s:"Follow the deposits from the central stalks of this tuft into the capillary walls. Involvement of the filtration barrier can cause heavy proteinuria."},
       {id:'capillary-walls',t:"Capillary wall deposits",x:-100.399,y:752.137,w:95,pl:0,
@@ -504,7 +507,62 @@ const pathologies=[
       {id:'fat-pad',t:"Abdominal fat pad",site:"Abdominal fat",x:153.168,y:727.376,w:1820,pl:0,
         s:"The abdominal fat pad is an accessible site to sample for systemic amyloid. Follow the deposits along an oblique fibrous septum and into the surrounding lobule."},
       {id:'adipocytes',t:"Around individual fat cells",x:153.156,y:727.376,w:403,pl:0,
-        s:"Switch between Congo red and Polarized to see the patchy rings around adipocytes. A negative fat pad sample does not exclude systemic amyloidosis."}
+        s:"Switch between Congo red and Polarized to see the patchy rings around adipocytes. A negative fat pad sample does not exclude systemic amyloidosis."},
+      {id:'marrow-clone',t:"Small marrow clone",site:"Marrow clone",x:0.97475,y:198.67425,w:435,pl:0,
+        s:"Use CD138 to find plasma cells among the blood cell precursors. Compare Kappa and Lambda, then select Normal. Even a small clone can produce enough misfolded light chain to damage several organs."},
+      {id:'plasma-cell',t:"Source of the light chains",x:0.97475,y:198.67425,w:118,pl:0,
+        s:"The plasma cell at center has an eccentric nucleus. Compare its membrane on CD138 with its brown cytoplasm on Lambda. Select Myeloma to see a much denser infiltrate in the same field."}
+    ]},
+  {id:'myeloma',name:'Multiple myeloma',short:'Myeloma',type:'Tumors',system:'Blood & marrow',
+    compareGroup:'plasma',compareLabel:'Myeloma',stains:['cd138','kappa','lambda'],
+    aliases:'MM plasma cell myeloma plasmacytosis M protein CD138 kappa lambda light chain restriction myeloma kidney cast nephropathy rouleaux osteolytic lesions punched out',
+    summary:'A plasma cell neoplasm produces a monoclonal immunoglobulin and excess free lambda chains. Follow the infiltrate from marrow to eroded bone, then look for the effects of these proteins in blood and kidney.',
+    stops:[
+      {id:'marrow-clone',t:"Marrow replacement",site:"Marrow infiltrate",x:0.97475,y:198.67425,w:435,pl:0,
+        s:"Sheets of plasma cells crowd out marrow fat and blood cell precursors. CD138 highlights plasma cells, including normal ones. Compare Kappa with Lambda to see the strong excess of lambda-positive cells."},
+      {id:'plasma-cell',t:"Plasma cell morphology",x:0.97475,y:198.67425,w:118,pl:0,
+        s:"Find the coarse clumps of chromatin along the edge of the eccentric nucleus. The pale zone beside it is the perinuclear hof. Look just below and to the left for a cell with two nuclei."},
+      {id:'perinuclear-hof',t:"Perinuclear hof",x:0.97275,y:198.67625,w:55,pl:0,
+        s:"The pale Golgi region interrupts the basophilic cytoplasm. Switch between CD138 and Lambda to compare the cell membrane with the light chain in the cytoplasm."},
+      {id:'binucleate-cell',t:"Binucleate plasma cell",x:0.96675,y:198.68525,w:81,pl:0,
+        s:"Two nuclei share one rim of cytoplasm. Follow the outline on CD138. Binucleation can also occur in reactive plasma cells."},
+      {id:'skull-lesions',t:"Punched-out skull lesions",site:"Calvarial lesions",x:18.2,y:7.43,w:45100,pl:0,
+        s:"Three sharply defined lesions interrupt the trabecular pattern of the skull. Compare with Normal to see the missing bone. There is little new bone at the edges."},
+      {id:'diploe',t:"Loss of trabeculae",x:18.2,y:7.43,w:10500,pl:0,
+        s:"Plasma cells fill the central lesion. The bony struts of the diploë have disappeared, and both compact tables are thin."},
+      {id:'osteoclast',t:"Osteoclastic resorption",x:17.432,y:4.821,w:168,pl:0,
+        s:"A large multinucleated osteoclast sits in a scalloped bay in the outer table. Increased resorption and reduced bone formation contribute to the lytic lesions."},
+      {id:'rib-lesion',t:"Rib involvement",site:"Rib lesion",x:145.78,y:514.13,w:18700,pl:0,
+        s:"Compare the bone surrounding this focus with a nearby rib. Loss of supporting trabeculae and thinning of the cortex can predispose to fracture."},
+      {id:'rouleaux',t:"Rouleaux",site:"Venous blood",x:-14.994,y:548.0235,w:110,pl:0,
+        s:"Follow the curved stacks of red cells among the separate erythrocytes. Increased plasma proteins favor rouleaux. This finding is nonspecific and is usually assessed on a blood smear."},
+      {id:'renal-comparison',t:"Cast nephropathy",site:"Myeloma kidney",x:-100.541,y:752.176,w:675,pl:0,
+        s:"Look for dense pink casts in distal tubules. The glomerulus to the right is spared. Choose Both to add glomerular amyloid while keeping the casts in view."},
+      {id:'fractured-cast',t:"Fractured light chain cast",x:-100.541,y:752.176,w:145,pl:0,
+        s:"Sharp clefts divide the dense cast into angular fragments. Filtered free light chains bind uromodulin and precipitate. Compare the strong Lambda staining of the cast with Kappa."},
+      {id:'cast-reaction',t:"Giant cell reaction",x:-100.547,y:752.165,w:90,pl:0,
+        s:"Several nuclei lie in a single cell against the cast. A foreign body giant cell reaction is a useful clue to light chain cast nephropathy."},
+      {id:'collecting-duct',t:"Medullary cast",x:-93.779,y:752.792,w:360,pl:0,
+        s:"Follow the longer cast along a collecting duct in the medulla. Compare its transverse fractures with the red cells in an adjacent vessel."},
+      {id:'iliac-lesion',t:"Iliac bone lesion",site:"Iliac lesion",x:-116,y:867.5,w:23800,pl:0,
+        s:"A large focus replaces cancellous bone in the right ilium. Switch to AL to compare the preserved bone in a patient with a much smaller plasma cell clone."}
+    ]},
+  {id:'myeloma-al',name:'Multiple myeloma with AL amyloidosis',short:'Myeloma + AL',type:'Conditions',system:'Multisystem',
+    compareGroup:'plasma',compareLabel:'Both',stains:['congo','polarized','cd138','kappa','lambda'],
+    aliases:'myeloma and amyloid combined kidney lesions coexisting cast nephropathy AL amyloidosis',
+    members:['myeloma','amyloid'],
+    summary:'In this patient, the same lambda-producing myeloma causes two forms of kidney injury. Select AL or Myeloma to isolate each pattern. Separate protein typing confirmed AL amyloid.',
+    stops:[
+      {id:'renal-comparison',t:"Two lesions in one field",site:"Two renal lesions",x:-100.541,y:752.176,w:675,pl:0,
+        s:"Compare the fractured tubular cast at center with the glomerulus to its right. On Congo red, amyloid outlines the tuft. Under Polarized the deposits light up while the casts stay dark. Lambda highlights the casts."},
+      {id:'glomerular-loops',t:"Glomerular amyloid",x:-100.377,y:752.145,w:310,pl:0,
+        s:"Extracellular deposits expand the mesangium and extend into capillary walls. The light chain signal here is faint and variable. Congo red shows the distribution of amyloid, but cannot type it."},
+      {from:'myeloma',findings:['fractured-cast','cast-reaction','collecting-duct']},
+      {from:'amyloid',findings:['fat-pad','adipocytes','space-of-disse','myocardium','interstitial-deposits','pericapillary-deposits']},
+      {from:'myeloma',findings:['rouleaux']},
+      {id:'marrow-clone',t:"The underlying myeloma",site:"Marrow infiltrate",x:0.97475,y:198.67425,w:435,pl:0,
+        s:"CD138 outlines sheets of plasma cells. Compare Kappa with Lambda to see the same restriction as in the casts. Select AL to see how a much smaller clone can also cause systemic amyloidosis."},
+      {from:'myeloma',findings:['plasma-cell','skull-lesions','osteoclast']}
     ]},
   {id:'lupus',name:'Systemic lupus erythematosus',short:'Lupus',type:'Conditions',system:'Multisystem',
     aliases:'SLE lupus autoimmune nephritis Libman–Sacks mitral endocarditis interface dermatitis wire loops',
@@ -669,7 +727,7 @@ const casesById=new Map(pathologies.map(c=>[c.id,c]));
 // Keep the anatomy requirement with the case, including when its
 // findings are reached through search or reused in a syndrome.
 for(const c of pathologies)if(c.sex!==undefined&&!c.members)for(const st of c.stops)st.sex=c.sex;
-// Members switch on the tissues. A syndrome can also interleave its own
+// Members switch on the tissues. A composite case can interleave its own
 // findings with whole member tours or named stops from a shared lesion.
 for(const c of pathologies)if(c.members)c.stops=(c.stops||c.members).flatMap(st=>{
   if(typeof st==='string')return casesById.get(st).stops;

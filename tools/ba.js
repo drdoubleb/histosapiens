@@ -3,18 +3,29 @@
 //   node tools/ba.js out.webp --case gbm 1 2 3 4    (one-based findings, default all)
 //   node tools/ba.js out.webp --compare uip 1 3 4 8   (shared fields in two related cases)
 //   node tools/ba.js out.webp --stains amyloid 2 3 4   (same section in three stains)
+//   node tools/ba.js out.webp --stains myeloma 1 2     (H&E and the three immunostains)
+//   node tools/ba.js out.webp --stains myeloma-al 1 --modes=he,congo,polarized,lambda
+//   node tools/ba.js out.webp --group myeloma-al 1     (normal and all three plasma cell cases)
 // A sheet can mix planes. Needs Python 3 with Pillow. The first form needs a reference build.
 const {engine,BUILD,REF,raster,writePng,ROOT,PLANES}=require('./lib.js'),{execFileSync}=require('child_process'),path=require('path'),fs=require('fs');
-const [out,pl0,sx0,...views]=process.argv.slice(2);
-const S=400,compare=pl0==='--compare',stains=pl0==='--stains',paired=stains||compare||pl0==='--case',A=engine(BUILD),B=paired?A:engine(REF);
-let labels=['Normal','Case'],other;
+const [out,pl0,sx0,...args]=process.argv.slice(2);
+const modes=args.find(v=>v.startsWith('--modes=')),views=args.filter(v=>v!==modes);
+const S=400,compare=pl0==='--compare',stains=pl0==='--stains',group=pl0==='--group',paired=group||stains||compare||pl0==='--case',A=engine(BUILD),B=paired?A:engine(REF);
+let labels=['Normal','Case'],other,stainIds,groupIds;
 const fields=[];
 if(paired){
   const c=A.pathologies.find(c=>c.id===sx0);
   if(!c)throw Error('Unknown case '+sx0);
   if(stains){
     if(!c.stains)throw Error('No special stains for '+sx0);
-    labels=['H&E','Congo red','Polarized']
+    const names={he:'H&E',congo:'Congo red',polarized:'Polarized',cd138:'CD138',kappa:'Kappa',lambda:'Lambda'};
+    const keys=modes?modes.slice(8).split(','):c.stains.includes('congo')?['he','congo','polarized']:['he',...c.stains];
+    if(keys.some(k=>!names[k]||k!=='he'&&!c.stains.includes(k)))throw Error('Unsupported stain for '+sx0);
+    labels=keys.map(k=>names[k]);stainIds=keys.map(k=>k==='he'?'':k)
+  }else if(group){
+    if(!c.compareGroup)throw Error('No comparison group for '+sx0);
+    const members=A.pathologies.filter(v=>v.compareGroup===c.compareGroup);
+    labels=['Normal',...members.map(v=>v.compareLabel)];groupIds=['',...members.map(v=>v.id)]
   }else if(compare){
     other=A.pathologies.find(o=>o.id===c.compareWith||o.compareWith===c.id);
     if(!other)throw Error('No paired case for '+sx0);
@@ -34,12 +45,14 @@ if(paired){
   fields.push({t:name.replace(/_/g,' '),x:+x,y:+y,w:+w,pl:+pl,sex:+sex})
 }
 if(!fields.length)throw Error('Supply views or --case followed by a case ID');
-const tmp=path.join(ROOT,'out','_ba'+(paired?'_'+sx0:'')+(compare?'_pair':stains?'_stains':''));
+const tmp=path.join(ROOT,'out','_ba'+(paired?'_'+sx0:'')+(compare?'_pair':stains?'_stains':group?'_group':''));
 fs.mkdirSync(tmp,{recursive:true});
 const names=fields.map(({t,x,y,w,pl,sex=0},i)=>{
-  for(const [row,E] of (stains?[A,A,A]:[B,A]).entries()){
+  for(let row=0;row<labels.length;row++){
+    const E=row?A:B;
     E.setPlane(pl);E.setSex(sex);
-    if(stains){E.setPathology(sx0);E.setStain(['','congo','polarized'][row])}
+    if(stains){E.setPathology(sx0);E.setStain(stainIds[row])}
+    else if(group)E.setPathology(groupIds[row]);
     else if(compare)E.setPathology(row?other.id:sx0);
     else if(paired)E.setPathology(row?sx0:'');
     writePng(path.join(tmp,i+'_'+row+'.png'),S,S,raster(E,x,y,w,S))
@@ -72,7 +85,7 @@ for i,(title,sub) in enumerate(zip(names[::2],names[1::2])):
     d.text((x+4,32 if paired else 22),sub.capitalize() if paired else sub,fill=(99,88,112),font=F)
     for suffix,label in enumerate(labels):
         y=top+suffix*(S+10)
-        col=['#443957','#7c3154','#25544a'][suffix]
+        col=['#443957','#7c3154','#25544a','#755023'][suffix%4]
         im.paste(Image.open('%s/%d_%s.png'%(tmp,i,suffix)),(x,y))
         if paired:
             width=max(78,int(d.textlength(label,font=font(14,True)))+20)

@@ -1,7 +1,8 @@
 // The original tour remains the canonical numbering for # searches.
 // Per-system routes reuse those stops. Each case supplies a route of its own.
 const tourChoice=$('tourChoice'),systemChoice=$('systemChoice');
-const comparisonPairs=new Map();
+const comparisonGroups=new Map(),comparisonButtons=[$('showCase'),$('showOther')];
+const stainNames={'':'H&E',congo:'Congo red',polarized:'Polarized Congo red',cd138:'CD138',kappa:'Kappa',lambda:'Lambda'};
 const routes=new Map([['basic',STOPS.filter(s=>s.basic)],['extended',STOPS]]);
 const systemNames=rows=>[...new Set(rows.filter(Boolean))].sort();
 function initLibrary(){
@@ -18,16 +19,27 @@ function initLibrary(){
   tourChoice.onchange=()=>selectRoute(false);
   systemChoice.onchange=listCases;
   $('backCases').onclick=()=>{selectRoute(true);systemChoice.focus()};
-  // Keep the same left-to-right order whichever case is active.
-  for(const c of cases)if(c.compareWith){
-    const pair=[c,caseLinks.get(c.compareWith)];
-    for(const member of pair)comparisonPairs.set(member,pair)
+  // Keep buttons in catalogue order, independent of the active case.
+  const groups=new Map();
+  for(const c of cases){
+    if(c.compareWith){
+      const pair=[c,caseLinks.get(c.compareWith)];
+      for(const member of pair)comparisonGroups.set(member,pair)
+    }
+    if(c.compareGroup){
+      if(!groups.has(c.compareGroup))groups.set(c.compareGroup,[]);
+      const group=groups.get(c.compareGroup);
+      group.push(c);comparisonGroups.set(c,group);
+      if(group.length>comparisonButtons.length){
+        const button=document.createElement('button');
+        $('showNormal').before(button);comparisonButtons.push(button)
+      }
+    }
   }
   $('showNormal').onclick=()=>compare(false);
-  $('showCase').onclick=()=>compare(true,comparisonPairs.get(caseView)?.[0]);
-  $('showOther').onclick=()=>compare(true,comparisonPairs.get(caseView)?.[1]);
+  comparisonButtons.forEach((b,i)=>b.onclick=()=>compare(true,comparisonGroups.get(caseView)?.[i]));
   $('quickCase').onclick=()=>compare(!pathology);
-  // The same three controls remain within reach when the panel is hidden.
+  // Duplicate the available stains for the collapsed panel.
   const quick=$('stains').cloneNode(true);
   quick.id='quickStains';quick.classList.add('panel');
   $('quickCase').after(quick);
@@ -79,7 +91,7 @@ function openCase(c,index=0){
   if(!bare()&&document.activeElement===document.body)$('backCases').focus({preventScroll:true})
 }
 
-// Change the tissue without moving the camera. A pair shares finding
+// Change the tissue without moving the camera. Related cases share finding
 // IDs at matched fields. A one-sided finding becomes an exact view.
 function compare(show,c=caseView){
   const id=show?c?.id||tour[cur]?.path:'';
@@ -90,7 +102,8 @@ function compare(show,c=caseView){
     cur=tour.findIndex(st=>st.id===old?.id&&st.pl===plane);
     if(cur>=0){
       markStop();
-      if(framed(old,view))rememberStop()
+      const next=tour[cur];
+      if(framed(old,view)&&old.x===next.x&&old.y===next.y&&old.w===next.w&&old.h===next.h)rememberStop()
     }
   }else stopFlight();
   if(show&&c?.sex!==undefined)setMode(c.sex,plane);
@@ -101,24 +114,31 @@ function setSlideCase(id,value=stain){
   const c=caseView||caseLinks.get(tour[cur]?.path);
   $('caseInfo').hidden=$('quickCase').hidden=!c;
   $('stains').hidden=$('quickStains').hidden=!c?.stains;
-  if(!c?.stains||value!=='congo'&&value!=='polarized')value='';
-  if(c?.stains)for(const b of document.querySelectorAll('.stains button'))
-    b.setAttribute('aria-pressed',String(b.dataset.stain===value));
+  if(!c?.stains?.includes(value))value='';
+  if(c?.stains)for(const b of document.querySelectorAll('.stains button')){
+    const key=b.dataset.stain;
+    b.hidden=!!key&&!c.stains.includes(key);
+    b.setAttribute('aria-pressed',String(key===value))
+  }
   if(c){
     $('caseTitle').textContent=c.name+(c.detail?' · '+c.detail:'');
-    const [first,other]=comparisonPairs.get(caseView)||[];
-    $('showCase').textContent=first?.short||'Pathology';
-    $('showCase').setAttribute('aria-pressed',String(id===(first||c).id));
-    $('showOther').hidden=!other;
-    $('showOther').textContent=other?.short||'';
-    $('showOther').setAttribute('aria-pressed',String(id===other?.id));
+    const choices=comparisonGroups.get(c)||[c];
+    $('comparison').classList.toggle('multi',choices.length>2);
+    comparisonButtons.forEach((b,i)=>{
+      const item=choices[i];
+      b.hidden=!item;
+      b.dataset.compare=item?.id||'';
+      b.textContent=!item?'':choices.length===1?'Pathology':item.compareLabel||item.short;
+      b.title=item?.name||'';
+      b.setAttribute('aria-pressed',String(id===item?.id))
+    });
     $('showNormal').setAttribute('aria-pressed',String(!id));
     $('quickCase').textContent=id?c.short+' ⇄':'Normal ⇄';
     $('quickCase').title=id?'Compare with normal tissue':'Show '+c.name;
     $('quickCase').setAttribute('aria-label',$('quickCase').title)}
   const different=pathology!==id;
   if(!different&&stain===value)return;
-  const method=value==='polarized'?'polarized Congo red':value?'Congo red':'H&E';
+  const method=stainNames[value];
   cv.setAttribute('aria-label','Virtual slide: human whole mount, '+method);
   $('model').textContent=value?'Simulated '+method+'.':'H&E teaching model.';
   stain=value;pathology=id;wanted=[];nextUp=null;

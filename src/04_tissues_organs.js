@@ -542,7 +542,10 @@ function renalCortex(x,y,px,o,dep,jz){ // jz: near the medulla; a tubule or glom
     if(R>0&&r<R+110)b=mn(b,r-R-8);
     if(dep<140)b=mn(b,dep-60);
     let e=0.376,h=0.047;
-    if(b>0.82){
+    if(b>0.82&&tt>=0.66&&pathOn('myeloma')&&mmHasCast(ti,tj,tt)){
+      gLab=tt<0.9?'Distal tubule':'Collecting duct';
+      const cast=mmCast(x,y,px,b,ti,tj);e=cast.e;h=cast.h
+    }else if(b>0.82){
       const prox=tt<0.66;
       gLab=prox?'Proximal tubule':tt<0.9?'Distal tubule':'Collecting duct';
       const f=h2(ti,tj,94);
@@ -591,7 +594,11 @@ function renalCortex(x,y,px,o,dep,jz){ // jz: near the medulla; a tubule or glom
     if(rr<rl){E=0.55*sstep(rl-5,rl,rr)*(0.55+0.5*vnoise(x/1.3,y/1.3,96))}
     else{E=1;H=0.03+0.05}}
   else{gLab=tt<0.9?'Distal tubule':'Collecting duct';const rl=inr*0.55*wob;
-    if(rr<rl)E=0.02;else{E=0.6;H=0.04+0.08}}
+    if(pathOn('myeloma')&&mmHasCast(ti,tj,tt)){
+      const cast=aa(mn(0.74*inr*wob-rr,b-5),px);
+      E=0.6+0.56*cast;H=0.11+0.054*cast;oLambda=0.68*cast*wl;
+      if(cast>0.47)gLab='Myeloma · fractured cast'
+    }else if(rr<rl)E=0.02;else{E=0.6;H=0.04+0.08}}
   oE+=mix(RCE,E,wl);oH+=mix(RCH,H,wl);
 }
 // Long sections share the same moving boundary with the next tubule. Select the strip
@@ -715,6 +722,7 @@ function medSection(x,y,px,u,v,sc,pk){
   }
   oE+=mix(0.332,mix(0.068,e+0.149*t,cell),base)+0.112*line(abs(d-im),0.48,px+0.74);
   oH+=0.03*(1-base*(1-cell))+mix((narrow?0.07:0.092)*base*cell,hn,det(px,1.75,5));
+  if(ty<0.35&&cell<1&&pathOn('myeloma'))mmDuctCast(x,y,px,u,k,pk,dl,dr,base*(1-cell));
 }
 function renalMedulla(x,y,px,o,prepared){
   gLab='Renal medulla';
