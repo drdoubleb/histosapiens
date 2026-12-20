@@ -597,7 +597,7 @@ function renalCortex(x,y,px,o,dep,jz){ // jz: near the medulla; a tubule or glom
     if(pathOn('myeloma')&&mmHasCast(ti,tj,tt)){
       const cast=aa(mn(0.74*inr*wob-rr,b-5),px);
       E=0.6+0.56*cast;H=0.11+0.054*cast;
-      if(stainMode==='lambda')oDAB=0.68*cast*wl;
+      if(stainMode==='lambda')oMarker=0.68*cast*wl;
       if(cast>0.47)gLab='Myeloma · fractured cast'
     }else if(rr<rl)E=0.02;else{E=0.6;H=0.04+0.08}}
   oE+=mix(RCE,E,wl);oH+=mix(RCH,H,wl);
@@ -2053,23 +2053,24 @@ function lnCord(x,y){ // um inside a medullary cord (negative: in a sinus)
 const lnF={i:0,j:0,o:null,r:0,depth:0};
 function lnRadius(i,j,o){
   if(lnF.i===i&&lnF.j===j&&lnF.o===o)return lnF.r;
-  const seed=hi(i,j,173),x=(i+0.5+((seed&65535)/65536-0.5)*0.8)*820,y=(j+0.5+((seed>>>16)/65536-0.5)*0.8)*820;
+  const seed=hi(i,j,173),pitch=o.reactive?938:820,jit=o.reactive?0.59:0.8,limit=o.reactive?2250:1390,
+    x=(i+0.5+((seed&65535)/65536-0.5)*jit)*pitch,y=(j+0.5+((seed>>>16)/65536-0.5)*jit)*pitch;
   lnF.i=i;lnF.j=j;lnF.o=o;
   const dep=lnF.depth=-sdf(o.sh,x/1000,y/1000)*1000;
-  let room=mn(dep-119,1390-dep);
+  let room=mn(dep-119,limit-dep);
   if(o.hil){
     const q=hyp(x-o.hil[0]*1000,y-o.hil[1]*1000);
     // Bound the extra depth across the whole follicle, including
     // the steeper part of the slope (at most 1.36 um per um).
-    if(q<3390)room=mn(room,(1390-dep-lnHil(q))/2.36)}
-  const r=mn(306,0.78*mn(room,cellInr(i,j,820,0.8,173)));
+    if(q<(o.reactive?3540:3390))room=mn(room,(limit-dep-lnHil(q))/2.36)}
+  const r=mn(o.reactive?424:306,0.78*mn(room,cellInr(i,j,pitch,jit,173)));
   return lnF.r=r>95?r:0}
 function lnPara(cx,cy,m,o){ // is this point in the paracortex, with m um to spare from the follicles, the sinus under the capsule, the medulla and the hilum
   const ds=-sdf(o.sh,cx/1000,cy/1000)*1000;let dh=ds;
   if(o.hil){const q=hyp(cx-o.hil[0]*1000,cy-o.hil[1]*1000);if(q<760+m)return false;dh+=lnHil(q)}
-  if(ds<100+m||dh+180*(vnoise(cx/300,cy/300,179)-0.5)>1460-m)return false;
-  voro(cx,cy,820,0.8,173);
-  if(h2(vI,vJ,174)<0.8){const R=lnRadius(vI,vJ,o);if(R&&R*lyO(cx,cy)-vF>-m-12)return false}
+  if(ds<100+m||dh+180*(vnoise(cx/300,cy/300,179)-0.5)>(o.reactive?2320:1460)-m)return false;
+  voro(cx,cy,o.reactive?938:820,o.reactive?0.59:0.8,173);
+  if(o.reactive||h2(vI,vJ,174)<0.8){const R=lnRadius(vI,vJ,o);if(R&&R*lyO(cx,cy)-vF>-m-12)return false}
   return true}
 function lnHEV(x,y,px,o){ // a high endothelial venule: cuboidal endothelium whose plump nuclei bulge into a small lumen. True where the point is in one
   LY.hOn=false;
@@ -2107,7 +2108,7 @@ function lnResident(x,y,px,o){
   if(o.hil){const q=hyp(cx-o.hil[0]*1000,cy-o.hil[1]*1000);if(q<765)return 0;dh+=lnHil(q)}
   if(ds<56)return 0;
   if(ds>77){
-    if(dh+180*(vnoise(cx/300,cy/300,179)-0.5)<1530)return 0;
+    if(dh+180*(vnoise(cx/300,cy/300,179)-0.5)<(o.reactive?2390:1530))return 0;
     const cd=lnCord(cx,cy);
     if(cd>14){
       LY.mOn=true;LY.mX=u;LY.mY=v;LY.mR=7.65;
@@ -2128,15 +2129,18 @@ function lymphNode(x,y,px,d,o){
   let dh=dep;LY.hil=o.hil||null;
   if(o.hil){const q=hyp(x-o.hil[0]*1000,y-o.hil[1]*1000);if(q<750){lnHilum(x,y,px,q,o);return}dh+=lnHil(q)}
   let f=-1e9,gc=1e9,Lx=0,Ly=0,R=0,pole=0;
-  if(dh<1440){
-    voro(x,y,820,0.8,173);const h=h2(vI,vJ,174);
-    if(h<0.8&&(R=lnRadius(vI,vJ,o))>0){
+  // In reactive nodes secondary follicles expand across a wider cortex.
+  // The medullary cords and open sinuses still lead into the hilum.
+  const offset=o.reactive?860:0;
+  if(dh<1440+offset){
+    voro(x,y,o.reactive?938:820,o.reactive?0.59:0.8,173);const h=h2(vI,vJ,174);
+    if((o.reactive||h<0.8)&&(R=lnRadius(vI,vJ,o))>0){
       Lx=vDx;Ly=vDy;f=R*lyO(x,y)-vF;
-      if(h<0.5&&R>122){
+      if(h<(o.reactive?0.96:0.5)&&R>122){
         // The light pole faces the capsule, with a cap of mantle cells.
         // Project onto local depth, also in mirrored and oblique sections.
-        pole=(dep-lnF.depth)/R;gc=R*(0.45-0.19*pole)}}}
-  const med=sstep(1470,1530,dh+180*(vnoise(x/300,y/300,179)-0.5)),cd=med>0?lnCord(x,y):0;
+        pole=(dep-lnF.depth)/R;gc=R*((o.reactive?0.254:0.45)-0.19*pole)}}}
+  const med=sstep(1470+offset,1530+offset,dh+180*(vnoise(x/300,y/300,179)-0.5)),cd=med>0?lnCord(x,y):0;
   // From far off the cords are no longer told from the sinuses: the medulla takes the share of each.
   const em=mx(5,0.5*px),sin=mx(mix(1-sstep(-em,em,cd),0.62,sstep(160,420,px))*med,1-sstep(84,94,dep));   // (the edge of a cord is as soft as the scale makes it)
   const wp=sstep(-25,15,f),g2=sstep(gc-15,gc+15,f),dark=sstep(-0.21,0.29,pole);
@@ -2149,19 +2153,36 @@ function lymphNode(x,y,px,d,o){
   gLab=dep<88?'Subcapsular sinus':med>0.5?(cd<0?'Medullary sinus':'Medullary cord'):f>gc?'Germinal centre':f>0?(gc<1e8?'Mantle zone':'Lymphoid follicle'):'Paracortex';
   if(f>gc&&abs(pole)>0.14)gLab=pole<0?'Germinal centre · light zone':'Germinal centre · dark zone';
   if(px>4)oH+=0.4*mH*sstep(4,8,px)*lowGrain(x,y);
-  if(px>=6){oE+=e;oH+=mH;return}
+  LY.rx=!!o.reactive;
+  const mean=nodeStain&&w<1?lnMeanDAB(wp,g2,dark,sin,med):0;
+  // The positive fraction already obscures most nuclear blue at high
+  // power. Correct for the same lost counterstain in unresolved tissue.
+  const meanH=mean&&nuclearStain?
+    mH-mean*(0.75-0.22*g2):mH;
+  if(px>=6){oMarker=mean;oE+=e;oH+=meanH;return}
   LY.depth=R?lnF.depth:0;LY.f=f;LY.near=R>0&&f>-150&&(f<70||abs(f-gc)<50);LY.Lx=Lx;LY.Ly=Ly;LY.R=R;LY.gc=gc;LY.sh=o.sh;LY.hOn=false;LY.cd=cd;
-  if(med<0.5&&f<-10&&dep>100&&lnHEV(x,y,px,o))return;
-  if(!w){oE+=e;oH+=mH;return}
+  if(med<0.5&&f<-10&&dep>100&&lnHEV(x,y,px,o)){oMarker=mean*(1-w);return}
+  if(!w){oMarker=mean;oE+=e;oH+=meanH;return}
   const hm=lyMacro(x,y,px,f,o);
-  const resident=dep<100||med>0?lnResident(x,y,px,o):0;
+  const resident=dep<100||med>0?lnResident(x,y,px,o):
+    o.reactive&&f<0&&!LY.mOn?lnActivated(x,y,px,o,w):0;
   voro2(x,y,6.6,0.9,169);const d2=vF2,bx=wDx,by=wDy,bi=wI,bj=wJ;
   let H=lnAt(x,y,vDx,vDy,vI,vJ,px);
   if(d2<3.7){const h=lnAt(x,y,bx,by,bi,bj,px);if(h>H)H=h}
   // A partially covered nucleus attenuates the light disproportionately
   // at intermediate powers. Taper this correction in the paler centres.
   const tint=1-(0.08*sstep(0.4,1.2,px)+0.09*sstep(1,2,px))*(1-0.56*g2);
-  oE+=e;oH+=mix(mH,(H+hm+resident)*tint,w);
+  if(nodeStain){
+    // Partially resolved nuclear stain and hematoxylin represent the
+    // same profile. Avoid counting both at full strength in edge pixels.
+    if(nuclearStain){
+      const edge=sstep(0.32,1.87,px)*(stainMode==='pax5'?1:0.72);
+      H*=1-0.30*edge*wp;
+      oMarker*=1-0.12*edge
+    }
+    oMarker=mix(mean,oMarker,w)
+  }
+  oE+=e;oH+=mix(meanH,(H+hm+resident)*tint,w);
 }
 // ----- exocrine/endocrine -----
 const PNE=0.69,PNH=0.3;   // the exocrine pancreas from far off: the mean colour of its acini
@@ -2623,18 +2644,25 @@ function parathyroidD(x,y,px){
 // ----- lymphoid tissue -----
 // One lattice of cells for the whole organ. Each cell takes its kind (red cell, small lymphocyte, centroblast, sinus cell) from the fields
 // at its own centre, so follicles, marginal zones, sinuses and trabeculae have ragged cell-by-cell edges and no cell is cut by an outline.
-const LY={depth:0,f:0,near:false,Lx:0,Ly:0,R:0,gc:1e9,ax:1e9,ay:1e9,sleeve:0,tr:false,cap:false,sh:null,mR:10.5,mOn:false,mX:0,mY:0,hil:null,hOn:false,hX:0,hY:0,hR:0,cd:0};
+const LY={rx:false,depth:0,f:0,near:false,Lx:0,Ly:0,R:0,gc:1e9,ax:1e9,ay:1e9,sleeve:0,tr:false,cap:false,sh:null,mR:10.5,mOn:false,mX:0,mY:0,hil:null,hOn:false,hX:0,hY:0,hR:0,cd:0};
 let lyR=0;
 function lyO(x,y){return 0.74+0.36*vnoise(x/260,y/260,166)+0.16*vnoise(x/90,y/90,167)} // irregular outline of a follicle, as a multiple of its nominal radius
-function lyCell(dx,dy,i,j,fs,gc,px,rp,dark=-1){ // fs: um inside the follicle outline at this cell's centre; gc: depth at which the germinal centre starts; rp: red pulp (1) or paracortex (0) outside
+// Only lymph nodes supply a polar axis (-1 for cells outside a secondary follicle).
+function lyCell(dx,dy,i,j,fs,gc,px,rp,dark){ // fs: um inside the follicle outline at this cell's centre; gc: depth at which the germinal centre starts; rp: red pulp (1) or paracortex (0) outside
   const t=h2(i,j,170),fz=fs+14*(h2(i,j,171)-0.5);lyR=0;
   if(fz<=0){
     if(rp)return spRed(dx,dy,i,j,px,sstep(-75,5,fz),t);
-    if(t>0.86)return 0;const r=nucFit(i,j,6.6,rp?0.63:0.9,rp?393:169,2.8);return nucl(dx,dy,r,r*0.94,1,0,px,2.1,0.15)}   // lymphocytes lie nucleus to nucleus
+    if(t>0.86)return 0;
+    const r=nucFit(i,j,6.6,0.9,169,2.8),h=nucl(dx,dy,r,r*0.94,1,0,px,2.1,0.15);
+    if(nodeStain&&dark!==undefined)lnMark(dx,dy,i,j,px,0,0,r);
+    return h}   // lymphocytes lie nucleus to nucleus
   if(fz>gc){
     if(dark>=0)return lnGC(dx,dy,i,j,px,t,dark);
     if(t>0.84)return 0;const r=nucFit(i,j,6.6,rp?0.63:0.9,rp?393:169,3);return nucl(dx,dy,r,r*0.92,1,0,px,1.35,0.6)}
-  if(t>0.95)return 0;const r=nucFit(i,j,6.6,rp?0.63:0.9,rp?393:169,2.8);return nucl(dx,dy,r,r*0.95,1,0,px,2.3,0.05);
+  if(t>0.95)return 0;
+  const r=nucFit(i,j,6.6,rp?0.63:0.9,rp?393:169,2.8),h=nucl(dx,dy,r,r*0.95,1,0,px,2.3,0.05);
+  if(nodeStain&&dark!==undefined)lnMark(dx,dy,i,j,px,1,0,r);
+  return h
 }
 // A spectrum across the germinal centre. More large open nuclei with
 // marginal nucleoli at the deep pole, smaller cleaved ones near the cap.
@@ -2645,18 +2673,21 @@ function lnGC(dx,dy,i,j,px,t,dark){
   if((seed>>>24)<46+158*dark){
     const r=nucFit(i,j,6.6,0.9,169,3.55);
     let h=nucl(u,v,r,r*0.94,1,0,px,1.63,0.69);
+    if(nodeStain)lnMark(u,v,i,j,px,2,dark,r);
     if(h>0&&px<1.5)h+=nM*det(px,0.55,1.5)*(1.12*aa(0.58-hyp(u-0.52*r,v+0.18*r),px)+
       (seed&256?0.92*aa(0.48-hyp(u+0.43*r,v-0.32*r),px):0));
     return h}
   const r=nucFit(i,j,6.6,0.9,169,2.66),dent=seed&128?mx(0,1-abs(u/r)*2.45)*sstep(0,r,v):0;
-  return nucl(u,v+1.45*dent,r,r*0.89,1,0,px,1.68,0.47)
+  const h=nucl(u,v+1.45*dent,r,r*0.89,1,0,px,1.68,0.47);
+  if(nodeStain)lnMark(u,v,i,j,px,2,dark,r);
+  return h
 }
 function lyMacro(x,y,px,f,node){ // a pale tingible body macrophage, with fragments of ingested nuclei
   LY.mOn=false;LY.mR=10.5;if(f<LY.gc-25)return 0;
   voro(x,y,85,0.9,157);
   if(vF>15||h2(vI,vJ,158)>=0.5||cellInr(vI,vJ,85,0.9,157)<15)return 0;
   const dx=vDx,dy=vDy,X=x-dx,Y=y-dy;
-  const gc=node?0.45*LY.R+0.19*(LY.depth+sdf(node.sh,X/1000,Y/1000)*1000):LY.gc;
+  const gc=node?(node.reactive?0.254:0.45)*LY.R+0.19*(LY.depth+sdf(node.sh,X/1000,Y/1000)*1000):LY.gc;
   if(LY.R*lyO(X,Y)-hyp(LY.Lx-dx,LY.Ly-dy)<gc+18)return 0;
   LY.mOn=true;LY.mX=dx;LY.mY=dy;
   if(vF>11)return 0;
@@ -2695,7 +2726,7 @@ function lnAt(x,y,dx,dy,i,j,px){ // one cell of a lymph node
       sdfD(LY.sh,sx/1000,sy/1000,-ds/1000);
       return lnLining(dx,dy,px,sgX,sgY)}
     return t<0.07?nucl(dx,dy,2.6,2.3,1,0,px,1.6,0.5):0}
-  if(dh+180*(vnoise(sx/300,sy/300,179)-0.5)>1500){                                               // medulla: cords and sinuses
+  if(dh+180*(vnoise(sx/300,sy/300,179)-0.5)>(LY.rx?2360:1500)){                                               // medulla: cords and sinuses
     // Cord or sinus is settled once for each cell, at its own centre, and kept while the samples stay near it. From a little further off, where a
     // cell is no more than a pixel or two, the sample's own place decides instead.
     let cv=LY.cd;
@@ -2705,12 +2736,16 @@ function lnAt(x,y,dx,dy,i,j,px){ // one cell of a lymph node
     if(cv<0){
       if(cv>-8&&t<0.33&&px<3.5)return lnLining(dx,dy,px,lnCord(sx+3,sy)-cv,lnCord(sx,sy+3)-cv);
       return t<0.07?nucl(dx,dy,2.7,2.4,1,0,px,1.6,0.5):0}
-    if(t>0.86)return 0;const r=nucFit(i,j,6.6,0.9,169,2.8);return nucl(dx,dy,r,r*0.94,1,0,px,2.1,0.2)}
+    if(t>0.86)return 0;
+    const r=nucFit(i,j,6.6,0.9,169,2.8),h=nucl(dx,dy,r,r*0.94,1,0,px,2.1,0.2);
+    if(nodeStain)lnMark(dx,dy,i,j,px,3,0,r);
+    return h}
   const fs=LY.near?LY.R*lyO(sx,sy)-hyp(LY.Lx-dx,LY.Ly-dy):LY.f;
-  if(LY.gc<1e8&&fs>0){
+  let gc=LY.gc,dark=-1;
+  if(gc<1e8&&fs>0){
     const p=(ds-LY.depth)/LY.R;
-    return lyCell(dx,dy,i,j,fs,LY.R*(0.45-0.19*p),px,0,sstep(-0.21,0.29,p))}
-  return lyCell(dx,dy,i,j,fs,LY.gc,px,0);
+    gc=LY.R*((LY.rx?0.254:0.45)-0.19*p);dark=sstep(-0.21,0.29,p)}
+  return lyCell(dx,dy,i,j,fs,gc,px,0,dark);
 }
 // The major fissures separate lobules. Along the walls and the convex
 // surface shorter cuts approach the white stalk from opposite sides.

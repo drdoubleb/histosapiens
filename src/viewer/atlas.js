@@ -319,7 +319,7 @@ function updateAnnotations(){
   // and a worker reply already in transit, even on a round trip to the same position.
   const ready=labelsOn&&!flight&&!pts.size&&!missing&&(!small()||bare())&&
     !(lvOn&&atStop&&tour[cur].nodes);
-  const key=ready?[view.x,view.y,view.s,dpr,W,H,plane,sex,pathology,bare(),lvOn].join('/'):'';
+  const key=ready?[view.x,view.y,view.s,dpr,W,H,plane,sex,pathology,labelStain,bare(),lvOn].join('/'):'';
   if(key===labelView)return;
   labelView=key;
   const generation=++labelGeneration;
@@ -385,7 +385,7 @@ async function sampleField(generation){
   for(let i=0;i<samples.length;i+=step){
     if(i)await new Promise(resolve=>setTimeout(resolve,0));
     if(generation!==labelGeneration)return;
-    const reply=await ask({samples:step===samples.length?samples:samples.slice(i,i+step),px,sex,plane});
+    const reply=await ask({samples:step===samples.length?samples:samples.slice(i,i+step),px,sex,plane,stain:labelStain});
     if(generation!==labelGeneration)return;
     tissues.push(...reply.samples)
   }

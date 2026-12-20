@@ -13,17 +13,25 @@ function amyloidDeposit(x,y,px,m){
 // A teaching approximation of Congo red with a hematoxylin counterstain
 // and the same section under crossed polars. Only explicit amyloid deposits
 // bind the dye. Red cells, muscle and collagen keep their own appearance.
+// Immunostains and organism stains share the coverage of the active
+// marker. Only the selected stain uses it, even in a long panel.
+let oMarker=0;
 const stains=stainLibrary();
-let stainMode='',immuneStain=false;
+let stainMode='',immuneStain=false,nodeStain=false,nuclearStain=false;
 function setStain(id=''){
   const mode=stains.get(id);
   if(!mode)throw new RangeError('Unknown stain '+id);
-  stainMode=id;immuneStain=!!mode.ihc;
+  const {ihc}=mode;
+  stainMode=id;immuneStain=!!ihc;
+  nodeStain=ihc==='node';
+  nuclearStain=id==='pax5'||id==='ki67';
   const dark=id==='polarized';
   GL_R=dark?7:247;GL_G=dark?9:246;GL_B=dark?13:249
 }
 function specialColor(x,y,px){
   if(immuneStain)return immuneColor(x,y,px);
+  if(stainMode==='afb')return tbColor();
+  if(stainMode==='giemsa')return giemsaColor();
   const m=oAmy,h=mx(0,oH-0.035*m),e=mx(0,oE-0.445*m);
   if(stainMode==='congo'){
     // Nuclear blue on a warm, lightly counterstained background. Average

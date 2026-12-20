@@ -530,7 +530,7 @@ function marrow(x,y,px,red){
     key=mm?4+red:red;
   gLab=mm?'Myeloma · infiltrated marrow':aml?'Leukemic marrow':red>0.5?'Haematopoietic marrow':'Fatty marrow';
   if(key!==mwRed)mwSet(key);
-  if(mm&&immuneStain&&px>48)oDAB=mmMeanDAB(true)*(1-mwPF);
+  if(mm&&immuneStain&&px>48)oMarker=mmMeanDAB(true)*(1-mwPF);
   const fE=mwFE,fH=mwFH,fR=mwFR,MWE=mwCE,MWH=mwCH,MWR=mwCR;
   if(px>900){oE+=fE;oH+=fH;oR+=fR;return}
   if(px>48){
@@ -564,7 +564,7 @@ function marrow(x,y,px,red){
     const e=oE,h=oH,r=oR,room=(isFat||b<19)?0:1e9;
     mmPlasmaField(x,y,px,room,true,null,mk,mDx,mDy);
     cE=oE-e;cH=oH-h;cR=oR-r;oE=e;oH=h;oR=r;
-    if(immuneStain)oDAB*=1-co;
+    if(immuneStain)oMarker*=1-co;
   }else if(co<1){
     // cellular marrow
     cE=MGE;cH=MGH;   // the loose ground between the cells

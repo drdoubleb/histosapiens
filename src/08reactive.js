@@ -1,0 +1,89 @@
+// Moderately enlarged profiles at the stations used for comparison with
+// lymphoma. A deeper distance grid is needed to keep the medulla intact.
+function reactiveNodes(thorax){
+  function node(name,x,y,a,b,angle,rim=0){
+    const sh=mkShape(ellP(x,y,a,b,angle),2.8,0.18);
+    NEW(add(name,sh,rim,reactiveNode,{path:'reactive',reactive:true,hil:nodeHilum(x,y,b,angle)}))
+  }
+  if(thorax){
+    node('Level IV · Left lower jugular node',54.7,269,6.6,2.6,1.56);
+    node('Level VB · Left supraclavicular node',64.48,287.36,6.38,3.3,0.21);
+    node('Station 2L · Upper paratracheal node',15.2,319.9,6.15,3.23,1.58);
+    node('Station 6 · Para-aortic node',40,338.85,5.51,2.86,0.98)
+  }else{
+    node('Level II · Left upper jugular node',52.1,204,7.1,3.14,1.61,0.24);
+    node('Level VB · Right supraclavicular node',-65,287.7,6.45,3.61,-0.22);
+    node('Axillary lymph node',152.11,398.7,7.8,5.15,-0.5);
+    node('Inguinal lymph node',36.84,917.9,7.52,5.03,0.032)
+  }
+}
+function reactiveNode(x,y,px,d,o){
+  if(d>=0){gOrg='Perinodal fat';fatLob(x,y,px,d*1000);return}
+  lymphNode(x,y,px,d,o);
+  gLab='Reactive node · '+gLab
+}
+
+// Nodal controls use the very same occupied profiles and nuclear masks
+// as H&E. Zone 0 paracortex, 1 follicle or mantle, 2 germinal centre,
+// 3 medullary cord. Some T cells accompany the B cells within centres.
+function lnMark(dx,dy,i,j,px,zone,dark,r){
+  const b=h2(i,j,5001)<(zone===0?0.12:zone===1?0.94:zone===2?0.84+0.12*dark:0.35);
+  if(stainMode==='pax5'){
+    if(b)oMarker=mx(oMarker,nM*0.985);
+    return
+  }
+  if(stainMode==='ki67'){
+    const cycling=zone===2&&b?0.43+0.54*dark:zone===1?0.012:0.035;
+    if(h2(i,j,5002)<cycling)oMarker=mx(oMarker,nM);
+    return
+  }
+  if(stainMode==='cd20'?b:stainMode==='cd3'?!b:stainMode==='cd10'?zone===2&&b:
+      stainMode==='bcl2'?zone!==2||!b:false){
+    const d=r+0.86-hyp(dx,dy*1.04),cell=aa(d,px+0.33);
+    // BCL2 is cytoplasmic. The other three markers accent the rim.
+    const membrane=stainMode==='bcl2'?0.85:0.46+0.54*aa(0.84-d,px+0.38);
+    oMarker=mx(oMarker,cell*membrane*(1-nM)*(1+(stainMode==='cd20'?0.27:0.18)*sstep(0.5,2,px)))
+  }
+}
+// At low power preserve the distribution of positive cells. In particular
+// Ki-67 follows the two poles, and BCL2-positive T cells interrupt a pale GC.
+function lnMeanDAB(f,g,dark,sinus,med){
+  let t=0;
+  if(stainMode==='cd20')t=mix(mix(mix(0.046,0.32,f),0.214+0.097*dark,g),0.125,med);
+  if(stainMode==='cd3')t=mix(mix(mix(0.289,0.022,f),0.039-0.026*dark,g),0.215,med);
+  if(stainMode==='pax5')t=mix(mix(mix(0.043,0.286,f),0.156+0.208*dark,g),0.11,med);
+  if(stainMode==='cd10')t=g*(0.214+0.097*dark);
+  if(stainMode==='bcl2')t=mix(mix(mix(0.304,0.326,f),0.037-0.025*dark,g),0.302,med);
+  if(stainMode==='ki67')t=mix(0.012,0.068+0.289*dark,g);
+  if(stainMode==='cd30'&&LY.rx)t=0.006*(1-f)*(1-med);
+  return t*(1-sinus)
+}
+// In a reactive paracortex make room for occasional activated B cells
+// and a few granulocytes. A CD30-positive immunoblast has a single
+// vesicular nucleus, a nucleolus and perinuclear Golgi staining.
+function lnActivated(x,y,px,o,w){
+  voro(x,y,72,0.52,5003);
+  if(vF>16)return 0;
+  const dx=vDx,dy=vDy,i=vI,j=vJ,q=h2(i,j,5004);
+  if(q>0.57||LY.hOn&&hyp(LY.hX-dx,LY.hY-dy)<LY.hR+12||!lnPara(x-dx,y-dy,15,o))return 0;
+  const pmn=q<0.096,r=pmn?5.7:7.2+1.68*h2(i,j,5005),a=TAU*h2(i,j,5006),c=cos(a),s=sin(a),
+    u=dx*c+dy*s,v=dy*c-dx*s,d=r-hyp(u,v*1.063)+0.54*speck(x/4,y/4),m=aa(d,px);
+  LY.mOn=true;LY.mX=dx;LY.mY=dy;LY.mR=r+2.45;
+  if(!m)return 0;
+  if(m>0.5&&px<=2)gLab=pmn?'Neutrophil':'Immunoblast';
+  if(pmn){
+    let h=0,n=0;
+    for(let k=0;k<3;k++){
+      const th=2.11*k;
+      h=mx(h,nucl(u-2.31*cos(th),v-2.31*sin(th),1.79,1.56,1,0,px,2.1,0.21));n=mx(n,nM)
+    }
+    oE+=0.086*w*m;
+    if(stainMode==='cd15')oMarker=m*(1-n)*0.94;
+    return h
+  }
+  const h=nucl(u+1.1,v,0.64*r,0.598*r,1,0,px,1.49,0.88),n=nM;
+  if(stainMode==='cd30')oMarker=m*(1-n)*mx(0.13+0.82*aa(0.93-d,px+0.34),aa(1.52-hyp(u-r*0.678,v),px));
+  if(stainMode==='cd20')oMarker=m*(1-n)*(0.38+0.52*aa(0.97-d,px+0.41));
+  if(nuclearStain)oMarker=n;
+  return h+0.23*m*(1-n)+n*1.62*aa(1.04-hyp(u+1.73,v+1.1),px)
+}

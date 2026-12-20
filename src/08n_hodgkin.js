@@ -2,11 +2,13 @@
 // on the left, from the deep cervical chain to the mediastinum.
 function chlNodes(){
   function node(name,x,y,a,b,angle,pitch){
-    NEW(add(name,mkShape(ellP(x,y,a,b,angle),0.9,0.1),0,chlNode,
+    return NEW(add(name,mkShape(ellP(x,y,a,b,angle),0.9,0.1),0,chlNode,
       {path:'chl',pitch,hil:nodeHilum(x,y,b,angle)}))
   }
   node('Level IV · Left lower jugular node',55.69,269,8.08,3.36,1.48,1742);
-  node('Level VB · Left supraclavicular node',64.65,286.8,9.38,5.37,0.21,2131);
+  // Reuse the very same outline and hilum for the side-by-side FL example.
+  const shared=node('Level VB · Left supraclavicular node',64.65,286.8,9.38,5.37,0.21,2131);
+  NEW(add(shared.name,shared.sh,0,flNode,{path:'fl',pitch:588,hil:shared.hil}));
   node('Station 2L · Upper paratracheal node',15,320.75,7.54,3.81,1.84,1558);
   // The node curves around the subclavian artery alongside the arch.
   NEW(add('Station 6 · Para-aortic node',SP([[38.64,334.2],[39.25,331.71],[41.6,331.27],[43.87,332.36],
@@ -36,6 +38,9 @@ function chlNucleus(u,v,a,b,px,z,lac){
   h=mix(h,0.66*h+0.65*rim*nM,f);
   h*=1-0.64*aa(radius+0.62-d,px)*f;
   oE+=n*(lac?0.65:0.98);oR+=0.27*n;
+  // The large nucleolus is paler than the surrounding nuclear stain.
+  if(stainMode==='pax5')oMarker=(nM-0.81*n)*(0.49+0.12*z);
+  else if(stainMode==='ki67')oMarker=0.98*nM-0.22*n;
   return h+0.53*n
 }
 
@@ -45,7 +50,8 @@ function chlLarge(x,y,px,dx,dy,i,j,r){
   const a=TAU*h2(i,j,3806),c=cos(a),s=sin(a),z=h2(i,j,3807),k=h2(i,j,3808),
     lac=k<0.56,mono=k>0.84,u=(dx*c+dy*s)*16/r,v=(dy*c-dx*s)*16/r,
     edge=hyp(u,v*(1.04+0.18*z))+1.52*(vnoise(x/7,y/7,3809)-0.5),
-    m=aa(15.1-edge,px),gap=lac?aa(edge-12.2-0.09*u-3.16*(vnoise(x/4,y/4,3810)-0.5),px):0;
+    m=aa(15.1-edge,px),margin=lac?edge-12.2-0.09*u-3.16*(vnoise(x/4,y/4,3810)-0.5):edge-15.1,
+    gap=lac?aa(margin,px):0;
   if(!m)return;
   if(m>0.5)gLab=CHL+(lac?'lacunar cell':mono?'mononuclear Hodgkin cell':'Reed–Sternberg cell');
   oE=mix(oE,lac?0.227-0.212*gap:0.45,m);
@@ -62,6 +68,18 @@ function chlLarge(x,y,px,dx,dy,i,j,r){
       const tilt=v+sign*(z-0.5)*2.84,p=abs(u)-5.15+0.39*sin(0.51*tilt);
       oH+=chlNucleus(p,tilt,4.63,6.02+sign*(z-0.5),px,sign<0?z:1-z,false)
     }
+  }
+  if(stainMode==='ki67'&&h2(i,j,3830)>0.91)oMarker=0;
+  if(stainMode==='cd30'||(stainMode==='cd15'&&h2(i,j,3838)<0.77)){
+    // The rim follows the contracted cytoplasm in a lacunar cell. Place
+    // the Golgi crescent beside the single nucleus or between the two lobes.
+    const cd30=stainMode==='cd30',gu=mono?v:u+3.1*(z-0.5),
+      gv=(mono?u-8.43:v-(lac?5.2:5.83))+(mono?-0.079:0.074)*gu*gu,
+      grain=speck(x,y),golgi=aa(2.33+0.69*grain-hyp(0.59*gu,gv),px+0.65),
+      rim=aa((cd30?1.28:1.04)+0.58*speck(x/2,y/2)+margin,px+0.51),
+      strength=cd30?0.98:0.59+0.21*z+0.15*grain,
+      cyto=(cd30?0.24:0.11)*(0.75+0.58*z+0.28*grain);
+    oMarker=m*(1-gap)*(1-nM)*mix(cyto,strength,mx(rim,golgi))
   }
 }
 
@@ -112,7 +130,22 @@ function chlDensity(x,y){
 function chlSmall(dx,dy,i,j,px,o){
   const r=chlRadius(i,j,0,o);
   if(!r)return 0;
-  const h=nucl(dx,dy,r,r*(0.83+0.16*h2(i,j,3811)),1,0,px,2.18+0.49*h2(i,j,3814),0.14);
+  const b=0.83+0.16*h2(i,j,3811),
+    h=nucl(dx,dy,r,r*b,1,0,px,2.18+0.49*h2(i,j,3814),0.14);
+  if(nodeStain){
+    // Most small lymphocytes are T cells. Keep the small B cells in
+    // register between CD20 and PAX5 as an internal intensity control.
+    const isB=h2(i,j,3831)<0.22;
+    if(stainMode==='pax5'?isB:stainMode==='ki67'&&h2(i,j,3832)<0.046){
+      oMarker=mx(oMarker,nM*(0.94+0.06*h2(i,j,3833)))
+    }else if(stainMode===(isB?'cd20':'cd3')){
+      const rim=aa(r+0.87-hyp(dx,dy/b),px+0.35);
+      oMarker=mx(oMarker,rim*(0.83+0.16*h2(i,j,3834)))
+    }else if(stainMode==='bcl2'){
+      const cyto=aa(r+1.01-hyp(dx,dy/b),px+0.52);
+      oMarker=mx(oMarker,cyto*(0.55+0.37*h2(i,j,3835)+0.14*speck(gX,gY)))
+    }
+  }
   if(nM>0.5&&px<1.65)gLab='Small lymphocyte';
   return h
 }
@@ -131,7 +164,13 @@ function chlInfiltrate(x,y,px,o){
     const u=0.6*vDx-0.8*vDy,v=0.8*vDx+0.6*vDy,i=vI,j=vJ,d=vF,rad=chlRadius(i,j,1,o);
     if(d<rad){
       const a=TAU*h2(i,j,3820);
-      if(rad===6.3){oE=0;leuko(u,v,d,px,0.945+0.046*h2(i,j,3822));oR*=0.84;return}
+      if(rad===6.3){
+        oE=0;
+        const c=leuko(u,v,d,px,0.945+0.046*h2(i,j,3822));
+        // Granular CD15 in admixed eosinophils, sparing the nuclear lobes.
+        if(stainMode==='cd15')oMarker=c*(1-c01(oH))*(0.32+0.53*c01(oR));
+        oR*=0.84;return
+      }
       if(rad===5){oH=plasmaCell(u,v,px,1,5,a);return}
       if(rad===7.2){
         const b=u*cos(a)+v*sin(a),c=v*cos(a)-u*sin(a);
@@ -145,9 +184,39 @@ function chlInfiltrate(x,y,px,o){
   const u=wDx,v=wDy,i=wI,j=wJ,f=vF2;
   let hn=chlSmall(vDx,vDy,vI,vJ,px,o);
   if(f<4.9)hn=mx(hn,chlSmall(u,v,i,j,px,o));
+  // Keep membrane or cytoplasmic signal off either adjacent nucleus.
+  if(stainMode==='cd20'||stainMode==='cd3'||stainMode==='bcl2')oMarker*=1-c01(hn*(0.79-0.23*sstep(0.48,1.4,px)));
   oH+=hn*(1-0.15*sstep(0.44,1.3,px)-0.08*sstep(1.3,3.7,px))
 }
 
+// Average DAB coverage in the mixed infiltrate as cells become unresolved.
+function chlMeanMarker(x,y,px,o,density){
+  switch(stainMode){
+    case 'cd20':return 0.036*density;
+    case 'cd3':return 0.145*density;
+    case 'pax5':return 0.033*density;
+    case 'bcl2':return 0.169*density;
+    case 'ki67':case 'cd15':case 'cd30':break;
+    default:return 0
+  }
+  // Large positive cells remain visible after individual lymphocytes
+  // disappear. Spread their signal into neighboring pixels as power falls.
+  const cd15=stainMode==='cd15',ki=stainMode==='ki67',
+    base=cd15?0.014:ki?0.012*density:0,
+    mean=cd15?0.006:ki?0.008:0.011,w=det(px,14,40);
+  if(!w)return base+mean;
+  voro(x,y,89,0.56,3815);
+  const i=vI,j=vJ,d=vF;
+  let signal=0;
+  if(d<15+px*0.5&&(!cd15||h2(i,j,3838)<0.77)&&(!ki||h2(i,j,3830)<=0.91)){
+    const r=chlRadius(i,j,2,o);
+    if(r){
+      const radius=r*(h2(i,j,3808)<0.56?0.58:0.76);
+      signal=aa(radius-d,px)*(ki?0.35:cd15?0.33:0.48)
+    }
+  }
+  return base+mix(mean,signal,w)
+}
 function chlNode(x,y,px,d,o){
   const depth=-1000*d,q=hyp(x-o.hil[0]*1000,y-o.hil[1]*1000);
   if(q<750){lnHilum(x,y,px,q,o);return}
@@ -162,6 +231,7 @@ function chlNode(x,y,px,d,o){
     w=det(px,1.24,6.8);
   oH=0;oE=0;gLab=CHL+'cellular nodule';
   if(w)chlInfiltrate(x,y,px,o);
+  if(nodeStain)oMarker=k*(w===1?oMarker:mix(chlMeanMarker(x,y,px,o,density),oMarker,w));
   if(k<0.5)gLab=base;
   const h0=0.39*density,e0=0.261;
   oH=mix(bh,mix(h0,oH,w)+0.088*lowGrain(x,y),k);
