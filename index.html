@@ -626,11 +626,11 @@ s:"The vertebral marrow retains much of its normal fat. Look for scattered large
 {id:'cords',t:"Cellular cords",x:1.9687,y:198.8585,w:217,pl:0,
 s:"Fat cells separate narrow cords of developing blood cells. Compare with PV and CML. Neither the red cell precursors nor the granulocytes show marked expansion here."},
 {id:'clusters',t:"Megakaryocyte groups",x:1.8841,y:197.9752,w:350,pl:0,
-s:"Large mature megakaryocytes form loose groups with other marrow cells between them. Compare their spacing with the crowded atypical cells in PMF."},
+s:"Large mature megakaryocytes form loose groups with other marrow cells between them. Compare their spacing with the crowded atypical cells in pre-PMF."},
 {id:'megakaryocyte',t:"Megakaryocyte",x:0.9373,y:198.2669,w:156,pl:0,
 s:"Trace the long, branching lobes of the nucleus. Thin connections join them in an antler-like pattern. CD61 stains the abundant cytoplasm and spares the nucleus."},
 {id:'giant-cells',t:"Giant forms",x:2.2981,y:199.0649,w:380,pl:0,
-s:"Find several oversized cells in the marrow spaces. Compare the mature, deeply lobulated nuclei with the small, sparsely lobulated forms in CML."},
+s:"Find several oversized cells in the marrow spaces. Switch to Pre-PMF to see a dense cluster at the same site. Compare the deeply lobulated nuclei in ET with the smaller, dark, irregular forms in that group."},
 {id:'reticulin',t:"Marrow fibers",x:1.9393,y:198.0335,w:515,pl:0,
 s:"Reticulin brings out a delicate scaffold around the vessels. There is no dense mesh between them in this example. Compare the same area with overt PMF."},
 {id:'rib-marrow',t:"Rib marrow",site:"Rib marrow",x:144.36,y:409.899,w:1990,pl:0,
@@ -642,8 +642,35 @@ s:"On H&E, look for small pale discs with purple granules and much larger forms 
 {id:'large-platelet',t:"Large platelet",x:45.8686,y:477.7427,w:72,pl:0,
 s:"The central platelet approaches a red cell in size. CD61 labels large and small platelets alike. The segmented neutrophil at upper right stays blue."}
 ]},
-{id:'pmf',name:'Primary myelofibrosis',short:'PMF',type:'Tumors',system:'Blood & marrow',compareGroup:'mpn',compareLabel:'PMF',stains:['cd61','reticulin'],
-aliases:'MPN myeloproliferative neoplasm PMF myelofibrosis myelosclerosis fibrosis dacrocytes splenomegaly extramedullary hematopoiesis MPL',
+{id:'pre-pmf',name:'Prefibrotic primary myelofibrosis',short:'Pre-PMF',type:'Tumors',system:'Blood & marrow',compareGroup:'mpn',compareLabel:'Pre-PMF',stains:['cd61','reticulin'],
+aliases:'MPN myeloproliferative neoplasm pre-PMF prePMF early PMF prefibrotic PMF pre-fibrotic myelofibrosis thrombocytosis granulocytic proliferation CALR MF-1',
+summary:'This patient has thrombocytosis and persistent leukocytosis. Testing shows a CALR mutation, as in the ET case. Compare the megakaryocytes and the marrow between them.',
+stops:[
+{id:'marrow',t:"C2 marrow",site:"Vertebral marrow",x:1,y:198.5,w:4020,pl:0,
+s:"Crowded cellular cords leave less space for fat than in ET. The pink trabeculae retain their usual thickness. Switch to overt PMF to see how much bone has formed there."},
+{id:'cords',t:"Cellular cords",x:1.9687,y:198.8585,w:217,pl:0,
+s:"Granulocyte precursors fill the space between sinusoids. Look for indented and band-shaped nuclei. The small, dark erythroid precursors are relatively sparse."},
+{id:'clusters',t:"Megakaryocyte groups",x:1.8841,y:197.9752,w:350,pl:0,
+s:"Follow the group beside the sinusoid. Several megakaryocytes touch one another. Use CD61 to see their cytoplasm, then switch to ET and look for marrow cells between the larger forms."},
+{id:'megakaryocyte',t:"Megakaryocyte",x:0.9373,y:198.2669,w:156,pl:0,
+s:"On H&E the central nucleus has broad, dark folds and a deep indentation. Compare the long, thin branches in ET and the similar bulbous folds in overt PMF."},
+{id:'giant-cells',t:"Dense cluster",x:2.2981,y:199.0649,w:380,pl:0,
+s:"Trace the cluster above and below the center. More than six megakaryocytes lie close together, with little intervening marrow. The smallest cells have a thin rim of cytoplasm."},
+{id:'spindle-cells',t:"Cellular background",x:1.4827,y:197.9635,w:159,pl:0,
+s:"Atypical megakaryocytes sit among maturing blood cells. Switch to overt PMF to see spindle cells and thick collagen bundles in the same field."},
+{id:'reticulin',t:"Marrow fibers",x:1.9393,y:198.0335,w:515,pl:0,
+s:"Select reticulin. Fine fibers cross in a loose network, especially around vessels. This example illustrates mild fibrosis (MF-1). Compare with the dense mesh in overt PMF."},
+{id:'rib-marrow',t:"Rib marrow",site:"Rib marrow",x:144.36,y:409.899,w:1990,pl:0,
+s:"The rib shows the same increase in cellularity. Use CD61 to find clusters of megakaryocytes in a second bone. Compare their spacing and size with ET."},
+{id:'blood',t:"Thrombocytosis",site:"Ventricular blood",x:45.806,y:477.831,w:360,pl:0,
+s:"Switch to CD61. The numerous platelets resemble those in ET. Return to H&E and compare the number of mature neutrophils in the two fields."},
+{id:'neutrophilia',t:"Neutrophilia",x:45.8852,y:477.7619,w:113,pl:0,
+s:"The central neutrophil has a segmented nucleus. At this same point in overt PMF, a nucleated red cell lies near an immature granulocyte."},
+{id:'large-platelet',t:"Large platelet",x:45.8686,y:477.7427,w:72,pl:0,
+s:"The granular platelet at the center approaches a red cell in size. Large platelets occur in both pre-PMF and ET. Compare the marrow clusters to help distinguish the two."}
+]},
+{id:'pmf',name:'Primary myelofibrosis',detail:'Overt phase',short:'PMF',type:'Tumors',system:'Blood & marrow',compareGroup:'mpn',compareLabel:'Overt PMF',stains:['cd61','reticulin'],
+aliases:'MPN myeloproliferative neoplasm PMF overt PMF fibrotic PMF myelofibrosis myelosclerosis fibrosis dacrocytes splenomegaly extramedullary hematopoiesis MPL',
 summary:'This example shows overt fibrotic PMF with anemia and an enlarged spleen. Testing detected an MPL mutation. Follow blood cell production from scarred marrow into splenic red pulp.',
 stops:[
 {id:'marrow',t:"C2 marrow",site:"Vertebral marrow",x:1,y:198.5,w:4020,pl:0,
@@ -653,9 +680,11 @@ s:"Wavy collagen bundles and thin spindle cells replace much of the cellular mar
 {id:'clusters',t:"Megakaryocyte groups",x:1.8841,y:197.9752,w:350,pl:0,
 s:"Switch to CD61 and look for tightly packed megakaryocytes. Compare these clusters with the looser groups in ET, then return to H&E to examine the nuclei."},
 {id:'megakaryocyte',t:"Megakaryocyte",x:0.9373,y:198.2669,w:156,pl:0,
-s:"The dark, bulbous nuclear folds crowd together, giving the nucleus a cloud-like outline. Compare the slender branches in ET at this same point."},
-{id:'spindle-cells',t:"Collagen fibrosis",x:1.4853,y:197.9668,w:159,pl:0,
-s:"Look for the slender dark nuclei of spindle cells aligned with the pink collagen bundles. Scattered round hematopoietic cells remain between them."},
+s:"The dark, bulbous nuclear folds crowd together, giving the nucleus a cloud-like outline. The atypical folds are also present in pre-PMF. In ET, slender branches extend across the cell."},
+{id:'giant-cells',t:"Dense cluster",x:2.2981,y:199.0649,w:380,pl:0,
+s:"Use CD61 to pick out the small and large megakaryocytes packed along the sinusoid. Switch to Pre-PMF and compare the cells around the cluster."},
+{id:'spindle-cells',t:"Collagen fibrosis",x:1.4827,y:197.9635,w:159,pl:0,
+s:"Follow the slender spindle nuclei along the curves of the pink collagen bundles. Round hematopoietic cells remain between them. Switch to Pre-PMF to see cellular marrow at this site."},
 {id:'reticulin',t:"Marrow fibers",x:1.9393,y:198.0335,w:515,pl:0,
 s:"Switch to reticulin. A dense network of intersecting black fibers extends well beyond the sinusoids. Compare the sparse fine fibers at this site in ET or Normal."},
 {id:'rib-marrow',t:"Rib marrow",site:"Rib marrow",x:144.36,y:409.899,w:1990,pl:0,
@@ -2480,7 +2509,7 @@ const a=hm*90,d1=hyp(mDx-5*cos(a),mDy-5*sin(a)),d2=hyp(mDx+4*cos(a+1),mDy+4*sin(
 const dm=mn(mn(d1,d2),mn(d3,d4));
 if(stainMode==='cd61')$N[391]=c*0.86*aa(dm-5.2,px);
 $N[4]+=mix(mix(MGE,0.03,ci),0.62*(0.94+0.12*vnoise(x/2.2,y/2.2,41))+0.3*line(19-r,0.5,px),c);$N[3]+=c*2.1*aa(5.2-dm,px)*(0.75+0.5*vnoise(x*0.9,y*0.9,40))+MGH*(1-ci)*(1-c);return}}}}
-let E=0.03,H=0,R=0,cE=0,cH=0,cR=0;
+let E=0.03,H=0,R=0,cE=0,cH=0,cR=0,sinus=0;
 if(ci>0&&px<4){const ang=h2(fI,fJ,12)*TAU,da=abs(wrapA(atan2(fDy,fDx)-ang));H=1.9*aa((1-hyp((sF-1)/1.5,da*fF/6.5))*1.5,px)*det(px,2,4)}
 if(mm&&co<1){
 const e=$N[4],h=$N[3],r=oR,room=(isFat||b<19)?0:1e9;
@@ -2491,7 +2520,7 @@ if(immuneStain)$N[391]*=1-co;
 cE=MGE;cH=MGH;
 if(px<7.5){
 const active=red>0.3;
-if(active){const d=mwChannel(x,y),w=aa(-d,px);
+if(active){const d=mwChannel(x,y),w=aa(-d,px);sinus=w;
 cE=mix(cE,0.09,w)+0.17*line(abs(d),0.65,px);
 cH*=1-0.94*w;if(d<0&&px<4)gLab='Marrow sinusoid'}
 let best=0;
@@ -2587,7 +2616,7 @@ if(mpn)cH*=1-0.074*sstep(0.35,2.5,px);
 const w=aml?det(px,1,6):det(px,2.5,7.5);cH=mix(MWH,cH,w);cR=mix(MWR,cR,w);cE=mix(MWE,cE,w);
 }else{cH=MWH;cR=MWR;cE=MWE}
 if(mpn&&mpnMode==='pmf'){
-const f=mpnCollagen(x,y,px);
+const f=mpnCollagen(x,y,px)*(1-sinus*det(px,3,7.5));
 cE+=f;cH+=0.11*f+mpnSpindles(x,y,px,group)
 }
 }
@@ -19269,10 +19298,11 @@ $N[463]*=1-m*(1-exp(-2.27*d))
 }
 }
 const mpnBloodMix={
-pv: {step:5.64,red:236,pl:255,wbc:0.18,r:1.061,h:0.021,e:0.055,dab:0.014},
-et: {step:6.23,red:205,pl:253,wbc:0.095,r:0.883,h:0.035,e:0.071,dab:0.043},
-pmf:{step:6.82,red:168,pl:175,wbc:0.21,r:0.702,h:0.021,e:0.079,dab:0.011},
-cml:{step:6.46,red:189,pl:205,wbc:0.81,r:0.741,h:0.043,e:0.095,dab:0.01}
+pv: {step:5.64,red:236,pl:255,large:0,wbc:0.18,r:1.061,h:0.021,e:0.055,dab:0.014},
+et: {step:6.23,red:205,pl:253,large:47,wbc:0.095,r:0.883,h:0.035,e:0.071,dab:0.043},
+'pre-pmf':{step:6.23,red:200,pl:242,large:43,wbc:0.18,r:0.868,h:0.036,e:0.073,dab:0.036},
+pmf:{step:6.82,red:168,pl:175,large:88,wbc:0.21,r:0.702,h:0.021,e:0.079,dab:0.011},
+cml:{step:6.46,red:189,pl:205,large:0,wbc:0.81,r:0.741,h:0.043,e:0.095,dab:0.01}
 };
 function mpnTear(dx,dy,px,k){
 const a=(k>>>15)&63,c=redAngles[a+32],s=redAngles[a],dir=k&1?1:-1,
@@ -19292,7 +19322,8 @@ normo=pmf&&z<0.16,young=cml?z<0.46:pmf&&z>=0.16&&z<0.48;
 if(!px)return dx*dx+dy*dy<(normo?42:young?85:67)?1:0;
 const r=hyp(dx,dy),q=h2(i,j,8342),a=q*TAU,u=dx*cos(a)+dy*sin(a),v=dy*cos(a)-dx*sin(a);
 if(!young&&!normo){
-const t=cml?(z<0.548?0.996:z<0.598?0.967:z<0.64?0.71:q*0.6):q,
+const extra=m===mpnBloodMix['pre-pmf']&&(k>>>24)>=256*mpnBloodMix.et.wbc,
+t=cml?(z<0.548?0.996:z<0.598?0.967:z<0.64?0.71:q*0.6):extra?q*0.6:q,
 cover=leuko(u,v,r,px,t);
 if(cover>=0.5)gLab=mpnLabel+gLab.toLowerCase();
 return cover
@@ -19318,7 +19349,7 @@ if(cover>=0.5)gLab=mpnLabel+(early?'myelocyte':band?'band neutrophil':'metamyelo
 return cover
 }
 function mpnBlood(x,y,px){
-const m=mpnBloodMix[mpnMode],pmf=m===mpnBloodMix.pmf,et=m===mpnBloodMix.et,
+const m=mpnBloodMix[mpnMode],pmf=m===mpnBloodMix.pmf,
 step=m.step,u=(0.8*x+0.6*y)/step,v=(0.8*y-0.6*x)/step;
 gLab=mpnLabel+'blood';
 if(stainMode==='cd61')$N[391]+=m.dab*sstep(0.8,2.9,px);
@@ -19339,7 +19370,7 @@ dx=(i+0.5+((h&4095)/4096-0.5)*b-u)*step,dy=(j+0.5+(((h>>>12)&4095)/4096-0.5)*b-v
 if(dx*dx+dy*dy>lim*lim||mpnCirculating(x+0.8*dx-0.6*dy,y+0.6*dx+0.8*dy,0,m))continue;
 const k=hi(i,j,43);
 if(plt){
-const large=(et||pmf)&&(k&255)<(et?47:88),a=(k>>>16)&63,c=redAngles[a+32],s=redAngles[a],
+const large=(k&255)<m.large,a=(k>>>16)&63,c=redAngles[a+32],s=redAngles[a],
 size=(large?2.59:1.07)+(large?0.89:0.54)*((k>>>8)&255)/255,
 d=size-hyp(dx*c+dy*s,(dy*c-dx*s)*1.24);
 if(d>-px*0.5){
@@ -19372,6 +19403,7 @@ let mpnMode='',mpnLabel='',mpnTissue='',mpnCell='';$N[424]=0;
 const mpnTypes=new Map([
 ['pv',[6,'panmyelosis','mature megakaryocyte']],
 ['et',[8,'megakaryocytic proliferation','large hyperlobulated megakaryocyte']],
+['pre-pmf',[14,'hypercellular marrow','atypical megakaryocyte']],
 ['pmf',[10,'fibrotic marrow','atypical megakaryocyte']],
 ['cml',[12,'granulocytic hyperplasia','dwarf megakaryocyte']]
 ]);
@@ -19379,13 +19411,13 @@ function setMpn(id){
 const t=mpnTypes.get(id);
 mpnMode=t?id:'';
 $N[424]=t?t[0]:0;
-mpnLabel=t?id.toUpperCase()+' · ':'';
+mpnLabel=t?(id==='pre-pmf'?'Pre-PMF':id.toUpperCase())+' · ':'';
 mpnTissue=t?mpnLabel+t[1]:'';
 mpnCell=t?mpnLabel+t[2]:''
 }
 function mpnSet(red){
 const pv=mpnMode==='pv',et=mpnMode==='et',pmf=mpnMode==='pmf',
-t=et?0.95*(1-0.66*red):0.59-(pv?0.49:pmf?0.46:0.583)*sqrt(red),u=lut(MWTU,t);
+t=et?0.95*(1-0.66*red):0.59-(pv?0.49:pmf?0.46:mpnMode==='pre-pmf'?0.473:0.583)*sqrt(red),u=lut(MWTU,t);
 $N[54]=t<0.208?0.5*t/0.208:lut(MWTP,t);
 $N[56]=1.3+2.7*u;$N[55]=u<1?0.6:0.6+0.4*(u-1);
 $N[65]=46;mwG=1;$N[64]=t;
@@ -19395,7 +19427,7 @@ w=-Math.log(1-(1-t)*(1-exp(-D)))/D;
 $N[58]=mix(MWXE,$N[61],w);$N[59]=w*$N[62];$N[60]=w*$N[63]
 }
 function mpnErythroid(t){
-return mpnMode==='pv'?0.218+0.82*t:mpnMode==='cml'?0.18*t:mpnMode==='pmf'?0.78*t:t
+return mpnMode==='pv'?0.218+0.82*t:mpnMode==='cml'?0.18*t:mpnMode==='pre-pmf'?0.48*t:mpnMode==='pmf'?0.78*t:t
 }
 const mpnGroups=new Array(128);
 function mpnCluster(x,y){
@@ -19404,21 +19436,21 @@ let a=mpnGroups[k];
 if(!a)mpnGroups[k]=a={cells:[]};
 if(a.i!==i||a.j!==j||a.key!==$N[57]||a.shell!==mwSh||a.ct!==$N[50]||a.level!==$N[53]){
 a.i=i;a.j=j;a.key=$N[57];a.shell=mwSh;a.ct=$N[50];a.level=$N[53];a.n=0;
-const pmf=mpnMode==='pmf',et=mpnMode==='et',pv=mpnMode==='pv',
+const pre=mpnMode==='pre-pmf',pmf=mpnMode==='pmf',et=mpnMode==='et',pv=mpnMode==='pv',
 X=(i+0.23+0.54*h2(i,j,8500))*step,Y=(j+0.23+0.54*h2(i,j,8501))*step,
-z=h2(i,j,8502),count=pmf?2+floor(z*7):et?2+floor(z*3):pv?2+floor(z*4):3+floor(z*5);
-for(let m=0;m<12&&a.n<count;m++){
-const t=h2(i,j,8510+m),r=pmf?14+12*t:et?26+14*t:pv?13+16*t:9+5*t;
+z=h2(i,j,8502),count=pre?1+floor(z*z*12):pmf?2+floor(z*7):et?2+floor(z*3):pv?2+floor(z*4):3+floor(z*5);
+for(let m=0;m<(pre?29:12)&&a.n<count;m++){
+const t=h2(i,j,8510+m),r=pre?11+19*t:pmf?14+12*t:et?26+14*t:pv?13+16*t:9+5*t;
 let cx=X,cy=Y;
 if(m){
 const u=a.n?a.cells[floor(h2(i,j,8530+m)*a.n)]:null,
 angle=h2(i,j,8550+m)*TAU,gap=h2(i,j,8570+m),
-reach=u?(r+u.r)*(pmf?0.965:1.06)+(pmf?2*gap:et?14+19*gap:pv?9+25*gap:13+75*gap):35+75*gap;
+reach=u?(r+u.r)*(pre?0.92:pmf?0.965:1.06)+(pre?1.5*gap:pmf?2*gap:et?14+19*gap:pv?9+25*gap:13+75*gap):35+75*gap;
 cx=(u?u.x:X)+reach*cos(angle);cy=(u?u.y:Y)+reach*sin(angle)
 }
 const room=r*1.08+15;
 if(abs(cx-(i+0.5)*step)>step/2-room||abs(cy-(j+0.5)*step)>step/2-room||
-mpnClear(a,cx,cy)<r*(pmf?0.855:1.04)||trabD(cx,cy,$N[53],trabN(cx,cy))<room||
+mpnClear(a,cx,cy)<r*(pre?0.76:pmf?0.855:1.04)||trabD(cx,cy,$N[53],trabN(cx,cy))<room||
 (mwSh&&(-sdf(mwSh,cx/1000,cy/1000)-$N[50])*1000<room)||fatRoom(cx,cy)<4)continue;
 const c=a.cells[a.n]||(a.cells[a.n]={});
 c.x=cx;c.y=cy;c.r=r;c.seed=hi(i,j,8590+m);a.n++
@@ -19459,39 +19491,49 @@ if(q>0.5)gLab=mpnCell
 function mpnScar(x,y){
 return sstep(0.23,0.78,vnoise(x/109,y/145,8603))
 }
-function mpnReplaced(i,j,x,y){
-return h2(i,j,8604)<0.3+0.65*mpnScar(x,y)
+function mpnPhase(x,y){
+return y+0.46*x+93*vnoise(x/95,y/132,8605)+4.4*vnoise(x/19,y/14,8606)
 }
 function mpnCollagen(x,y,px){
 const w=detL(px,2,46);
 if(!w)return 0;
-const scar=mpnScar(x,y),u=y+0.46*x+93*vnoise(x/95,y/132,8605),
-fiber=det(px,0.35,4)*sin(u*1.21+6*vnoise(x/19,y/14,8606));
-return w*((0.10+0.23*scar)*(1+0.4*fiber+0.23*sin(u*0.36))-0.20)
+const scar=mpnScar(x,y),u=mpnPhase(x,y),
+fiber=det(px,0.35,4)*sin(u*1.21)*(0.56+0.82*vnoise(x/31,y/23,8617));
+return w*((0.10+0.23*scar)*(1+0.38*fiber+0.22*sin(u*0.36))-0.20)
+}
+function mpnSpindleSite(x,y,reach){
+if(voro(x,y,23,0.84,8611)>reach)return false;
+const u=x-$N[8],v=y-$N[9];
+return mpnScar(u,v)>0.47&&mwChannel(u,v)>7&&cellInr(vI,vJ,23,0.84,8611)>5.9
+}
+function mpnReplaced(i,j,x,y){
+return h2(i,j,8604)<0.3+0.65*mpnScar(x,y)||mpnSpindleSite(x,y,9.5)
 }
 function mpnSpindles(x,y,px,group){
-if(px>5)return 0;
-voro(x,y,23,0.58,8611);
-const dx=$N[8],dy=$N[9],a=0.46+h2(vI,vJ,8612)-0.5,u=x-dx,v=y-dy;
-if($N[7]>7||abs(dy+a*dx)>1.6+0.5*px||mpnScar(u,v)<0.47||mwChannel(u,v)<5||
-group&&mpnClear(group,u,v)<7||fatRoom(u,v)<5)return 0;
-const q=nucl(dx,dy,5.71,1.04,cos(a),-sin(a),px,1.88,0.27);
+if(px>=5||!mpnSpindleSite(x,y,6.8))return 0;
+const dx=$N[8],dy=$N[9],u=x-dx,v=y-dy,
+gx=mpnPhase(u+2,v)-mpnPhase(u-2,v),gy=mpnPhase(u,v+2)-mpnPhase(u,v-2),g=hyp(gx,gy);
+if(g<1.1)return 0;
+const along=(dx*gy-dy*gx)/g,across=mix((dx*gx+dy*gy)/g,4*(mpnPhase(x,y)-mpnPhase(u,v))/g,0.72);
+if(abs(across)>1.25+0.5*px||group&&mpnClear(group,u,v)<6.5||fatRoom(u,v)<6||
+trabD(u,v,$N[53],trabN(u,v))<6+liningWidth(u,v)||mwSh&&(-sdf(mwSh,u/1000,v/1000)-$N[50])*1000<6)return 0;
+const q=nucl(along,across,4.7+0.97*h2(vI,vJ,8612),0.93+0.3*h2(vI,vJ,8618),1,0,px,1.88,0.27);
 if($N[22]>0.5&&px<2)gLab='Spindle cell';
 return det(px,1.25,5)*q
 }
 function mpnSilverMean(active){
-return active&&mpnMode==='pmf'?0.123:active&&mpnMode==='cml'?0.024:0.012
+return active&&mpnMode==='pmf'?0.123:active&&mpnMode==='pre-pmf'?0.034:active&&mpnMode==='cml'?0.024:0.012
 }
 function mpnFibers(x,y,px,active,h){
-const pmf=active&&mpnMode==='pmf',mean=mpnSilverMean(active),
+const pmf=active&&mpnMode==='pmf',pre=active&&mpnMode==='pre-pmf',mean=mpnSilverMean(active),
 w=det(px,0.68,6);
 if(!w)return mean;
 const d=mwChannel(x,y),u=x+13*vnoise(x/22,y/14,8607)+2.3*vnoise(x/6,y/6,8614),
 v=y+17*vnoise(x/22,y/25,8608)+2.1*vnoise(x/7,y/6,8615);
 voroB(u,v,24,0.9,8609,1.6);
-const mesh=pmf?0.68+0.32*mpnScar(x,y):active&&mpnMode==='cml'?0.57:0.46,
-keep=pmf||h2(vI+$N[13],vJ+$N[14],8616)<(mesh-0.25);
-let q=mx(keep?line($N[10],pmf?0.54:0.26,px+0.12)*mesh:0,line(abs(d),pmf?0.58:0.25,px+0.12));
+const mesh=pre?0.78+0.16*sstep(67,0,abs(d)):pmf?0.68+0.32*mpnScar(x,y):active&&mpnMode==='cml'?0.57:0.46,
+keep=pmf||h2(vI+$N[13],vJ+$N[14],8616)<mesh-0.25;
+let q=mx(keep?line($N[10],pmf?0.54:pre?0.34:0.26,px+0.12)*mesh:0,line(abs(d),pmf?0.58:pre?0.36:0.25,px+0.12));
 if(pmf){
 voroB(u+v*0.31,v-u*0.29,14,0.86,8610,0.66);
 q=mx(q,mesh*line($N[10],0.31,px+0.12))
@@ -19516,14 +19558,21 @@ const mpnFolds=[
 40,-21,12,5, 21,-44,11,8, -9,-38,15,9, -37,-33,11,10],
 [-29,20,33,0, -35,-20,26,0, 3,-39,26,1, 34,-14,27,2, 8,3,29,1, 24,36,22,4],
 [-39,-13,27,0, -16,-33,32,0, 29,-31,23,1, 34,14,32,2, 5,42,23,3, -31,26,28,4, -2,14,25,5],
-[-43,4,23,0, -23,-32,29,0, 17,-15,34,1, 43,4,23,2, 23,36,25,3, -22,28,31,2]
+[-43,4,23,0, -23,-32,29,0, 17,-15,34,1, 43,4,23,2, 23,36,25,3, -22,28,31,2],
+[-29,-16,35,0, 6,-33,29,0, 35,-19,23,1, 37,17,28,2, 3,30,21,3, -45,23,18,0],
+[-26,22,29,0, -31,-12,30,0, 4,-32,34,1, 29,-3,29,2, -3,1,34,1, 15,31,24,4],
+[-31,18,29,0, -39,-18,27,0, -19,-38,24,1, 19,-24,32,2, 42,3,26,3, 32,30,20,4, -5,37,22,0],
+[-24,0,35,0, -41,-28,20,0, 0,-38,27,0, 35,-29,21,2, -29,30,24,0, 7,35,28,4, 37,12,31,5],
+[-16,24,40,0, -34,-9,26,0, -17,-38,24,1, 25,22,31,0, 38,-13,23,3],
+[16,-9,36,0, 34,22,28,0, 17,-43,19,0, -18,-32,26,2, -38,4,28,3, -26,32,22,4]
 ];
 function mpnFold(u,v,seed,mode){
 const z=h2(seed,1,8470);
 if(mode==='cml')return z<0.45?0.57-hyp(u+0.1,v*1.18):
 mx(0.37-hyp(u+0.24,v+0.07),0.31-hyp(u-0.23,v-0.04));
-const et=mode==='et',pm=mode==='pmf',p=mpnFolds[(et?3:pm?6:0)+floor(3*z)],
-neck=et?0.068:pm?0.16:0.107;
+const et=mode==='et',pre=mode==='pre-pmf',pm=mode==='pmf',
+p=mpnFolds[(et?3:pre?9:pm?6:0)+floor((pre?6:3)*z)],
+neck=et?0.068:pre?0.137:pm?0.16:0.107;
 let d=-1;
 for(let j=0;j<p.length;j+=4){
 const i=p[j]*0.01,k=p[j+1]*0.01,dx=u-i,dy=v-k,r=p[j+2]*(0.0087+0.0026*h2(seed,j,8471));
@@ -19546,13 +19595,15 @@ k=h2(seed,1,8473),detail=det(px,0.4,2.1),rough=vnoise(x*0.28,y*0.28,8474)-0.5,
 edge=r*(0.95-hyp(u,v*(1+0.13*k))+0.154*(vnoise(u*2.6,v*2.6,seed)-0.5))+0.078*r*rough*detail,
 c=aa(edge,px+0.16);
 if(!c)return 0;
-const pm=mode==='pmf',et=mode==='et',m=h2(seed,1,8475),n=h2(seed,2,8475),
-h=(vnoise(u*1.65,v*1.65,seed+13)-0.5)*(pm?0.37:0.29),
-j=(vnoise(u*1.65,v*1.65,seed+29)-0.5)*(pm?0.37:0.29),
-q=mpnFold((u+h+0.18*(m-0.5))*(k<0.5?-1:1),v+j+0.12*(n-0.5),seed,mode),
+const pre=mode==='pre-pmf',pm=pre||mode==='pmf',et=mode==='et',m=h2(seed,1,8475),n=h2(seed,2,8475),
+distort=pre?0.25:pm?0.37:0.29,
+h=(vnoise(u*1.65,v*1.65,seed+13)-0.5)*distort,
+j=(vnoise(u*1.65,v*1.65,seed+29)-0.5)*distort,
+scale=pre?0.85+0.19*sstep(12,27,r):1,
+q=mpnFold((u+h+0.18*(m-0.5))*(k<0.5?-1:1)*scale,(v+j+0.12*(n-0.5))*scale,seed,mode),
 d=mn(r*q+detail*0.55*rough,edge-0.065*r),mask=aa(d,px+0.17),rim=line(edge,0.73,px+0.2),
 gran=detail?speck(x*1.84,y*1.84)*detail:0,grain=rough*det(px,0.8,5),
-dens=(pm?2.67:2.06)+0.51*(m-0.5),ves=pm?0.12:0.36,base=dens*(0.95-0.42*ves);
+dens=pre?2.18+0.79*m:(pm?2.67:2.06)+0.51*(m-0.5),ves=pre?0.14+0.14*n:pm?0.12:0.36,base=dens*(0.95-0.42*ves);
 let hn=base;
 if(mask&&px<1.3)hn=chromatin(u,v,1-d/3.6,dens,ves,base,px);
 const dark=0.66*base,coverage=mask>0&&mask<1?-Math.log(1-mask*(1-exp(-dark)))/dark:mask;
@@ -24075,7 +24126,8 @@ function findEntries(value){
     if(pl===plane)score+=2;
     if(sx===-1||sx===sex)score++;
     if(stop!==null)score+=0.5;
-    if(entry.kind==='Pathology')score+=4;
+    // An exact abbreviation (PMF) outranks one inside a longer alias (pre-PMF).
+    if(entry.kind==='Pathology')score+=fold(entry.disease.short||'')===q?8:4;
     // Rank a named syndrome ahead of its components, but prefer the
     // standalone lesion when the same finding appears on both routes.
     if(entry.disease?.members)score+=entry.kind==='Pathology'?3:-0.5;

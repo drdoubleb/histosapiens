@@ -389,17 +389,17 @@ Switch between **CD20** and **CD3** to separate neoplastic B cells from accompan
 
 ## Myeloproliferative neoplasms
 
-[Start in the body of C2](https://www.drdoubleb.com/histosapiens/#case=pv&finding=marrow). Switch between **PV**, **ET**, **PMF**, **CML** and **Normal**. First compare how much fat remains between the trabeculae. Next look at which cells fill the spaces. Each case also visits a rib so you can check the pattern in a second bone.
+[Start in the body of C2](https://www.drdoubleb.com/histosapiens/#case=pv&finding=marrow). Switch between **PV**, **ET**, **Pre-PMF**, **Overt PMF**, **CML** and **Normal**. First compare how much fat remains between the trabeculae. Next look at which cells fill the spaces. Each case also visits a rib so you can check the pattern in a second bone.
 
-![Matched H&E views of C2, cellular cords, groups of megakaryocytes, single megakaryocytes and rib marrow in Normal, PV, ET, PMF and CML](mpn.webp)
+![Matched H&E views of C2, cellular cords, groups of megakaryocytes, single megakaryocytes and rib marrow in Normal, PV, ET, pre-PMF, overt PMF and CML](mpn.webp)
 
 [Compare a single megakaryocyte](https://www.drdoubleb.com/histosapiens/#case=et&finding=megakaryocyte) at the same point in each case. Trace the nucleus in H&E. Switch to [CD61](https://www.drdoubleb.com/histosapiens/#case=pmf&finding=clusters&stain=cd61) and zoom out to compare cell size and clustering. The brown reaction highlights megakaryocyte cytoplasm and circulating platelets. Normal marrow contains positive cells too.
 
 ![CD61 highlights the distribution and size of megakaryocytes and labels platelets in ventricular blood](mpn-cd61.webp)
 
-[Select reticulin in PMF](https://www.drdoubleb.com/histosapiens/#case=pmf&finding=reticulin&stain=reticulin) and follow the black fibers away from the sinusoids. How often do they cross? Switch back to Normal to see the fine scaffold around the vessels. This silver stain models marrow fibers only.
+[Select reticulin in overt PMF](https://www.drdoubleb.com/histosapiens/#case=pmf&finding=reticulin&stain=reticulin) and follow the black fibers away from the sinusoids. How often do they cross? Switch back to Normal to see the fine scaffold around the vessels. This silver stain models marrow fibers only.
 
-![Reticulin at low and higher power in the same five sections, with extensive intersecting fibers in primary myelofibrosis](mpn-reticulin.webp)
+![Reticulin at low and higher power in the same six views, with extensive intersecting fibers in overt primary myelofibrosis](mpn-reticulin.webp)
 
 The molecular findings in the case histories are supplied test results. Diagnosis requires correlation with blood counts, clinical findings and laboratory studies. The circulating cells here are illustrative profiles in a section of ventricular blood. Use a peripheral blood smear for clinical assessment of cell shape and a differential count.
 
@@ -415,11 +415,36 @@ The molecular findings in the case histories are supplied test results. Diagnosi
 
 ![Essential thrombocythemia compared with normal tissue, including giant megakaryocytes and numerous platelets of varying sizes](et.webp)
 
+### Prefibrotic primary myelofibrosis
+
+[Start with the dense cluster](https://www.drdoubleb.com/histosapiens/#case=pre-pmf&finding=giant-cells) and switch between **ET**, **Pre-PMF** and **Overt PMF**. All three views keep the same magnification. Trace the edge of each cell with [CD61](https://www.drdoubleb.com/histosapiens/#case=pre-pmf&finding=giant-cells&stain=cd61), then return to H&E to examine the nuclei.
+
+| Feature | ET | Prefibrotic PMF | Overt PMF |
+|---|---|---|---|
+| Megakaryocytes | Large, mature cells with long, branching nuclear lobes | Marked size variation, with bulbous, deeply indented or compact nuclei | Similar atypia with dark, crowded nuclear folds |
+| Spacing | Loose groups with intervening marrow cells | Large, dense groups of adjacent cells | Dense clusters persist in residual cellular areas |
+| Surrounding marrow | Much of the usual fat and lineage balance remains | Increased granulopoiesis with relatively fewer erythroid precursors | Collagen bundles, spindle cells and thickened trabeculae |
+| Reticulin in these examples | Fine fibers around sinusoids | Loose network with some intersections, especially near vessels | Dense, extensively intersecting fibers |
+
+![ET, pre-PMF and overt PMF in matched fields showing megakaryocyte groups, one nucleus at high power, cell spacing on H&E and CD61, and the surrounding marrow](pre-pmf.webp)
+
+In the [single-cell view](https://www.drdoubleb.com/histosapiens/#case=pre-pmf&finding=megakaryocyte), look for the deep cleft in the central nucleus. Compare it with the long, thin nuclear bridges in ET. Zoom out to see how often granulocytes separate neighboring megakaryocytes. Dense clusters with more than six closely apposed cells favor pre-PMF over ET, particularly in a hypercellular marrow with increased granulopoiesis.
+
+How can a prefibrotic marrow have visible fibers? Pre-PMF permits an essentially normal reticulin scaffold (MF-0) or a mild increase (MF-1). [This example shows MF-1](https://www.drdoubleb.com/histosapiens/#case=pre-pmf&finding=reticulin&stain=reticulin). In the [background marrow on H&E](https://www.drdoubleb.com/histosapiens/#case=pre-pmf&finding=spindle-cells), maturing cells remain where overt PMF has bundles of collagen.
+
+The ET and pre-PMF examples both have thrombocytosis and a CALR mutation. The [large platelet](https://www.drdoubleb.com/histosapiens/#case=pre-pmf&finding=large-platelet&stain=cd61) is visible in both. This pre-PMF case also has persistent leukocytosis with increased mature neutrophils. The resemblance in blood is a reason to examine the architecture and cell populations in the marrow.
+
+![Normal tissue above pre-PMF, with granulocyte-rich marrow, thrombocytosis, a segmented neutrophil and a large platelet](pre-pmf-blood.webp)
+
 ### Primary myelofibrosis
 
 This example shows **overt fibrotic disease**. Dark bulbous nuclei fill the tightly clustered megakaryocytes. [Spindle cells lie along bundles of collagen](https://www.drdoubleb.com/histosapiens/#case=pmf&finding=spindle-cells). Look for [teardrop cells](https://www.drdoubleb.com/histosapiens/#case=pmf&finding=teardrop-cell), nucleated red cells and immature granulocytes in the circulation. The mixture of erythroid and myeloid precursors in blood is called leukoerythroblastosis.
 
 ![Fibrotic marrow, circulating precursors and a pair of teardrop cells in PMF](pmf.webp)
+
+[Follow the collagen bundles](https://www.drdoubleb.com/histosapiens/#case=pmf&finding=spindle-cells). Spindle nuclei lie parallel to nearby fibers and turn with the bundles. The thin-walled sinusoids remain open. The plate below compares the earlier and revised rendering of the same fibrotic fields.
+
+![Overt PMF before and after aligning spindle nuclei with the curves of the collagen and clearing sinusoidal lumens](pmf-fibrosis.webp)
 
 [Compare the outline of the spleen with Normal](https://www.drdoubleb.com/histosapiens/#case=pmf&finding=splenomegaly). The enlarged organ supports blood formation outside the marrow. Find erythroid precursors and maturing granulocytes in the cords between sinuses. [CD61 helps locate splenic megakaryocytes](https://www.drdoubleb.com/histosapiens/#case=pmf&finding=splenic-megakaryocyte&stain=cd61).
 

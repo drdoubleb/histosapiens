@@ -566,7 +566,7 @@ function marrow(x,y,px,red){
           const dm=mn(mn(d1,d2),mn(d3,d4));
           if(stainMode==='cd61')oMarker=c*0.86*aa(dm-5.2,px);
           oE+=mix(mix(MGE,0.03,ci),0.62*(0.94+0.12*vnoise(x/2.2,y/2.2,41))+0.3*line(19-r,0.5,px),c);oH+=c*2.1*aa(5.2-dm,px)*(0.75+0.5*vnoise(x*0.9,y*0.9,40))+MGH*(1-ci)*(1-c);return}}}}
-  let E=0.03,H=0,R=0,cE=0,cH=0,cR=0;
+  let E=0.03,H=0,R=0,cE=0,cH=0,cR=0,sinus=0;
   if(ci>0&&px<4){const ang=h2(fI,fJ,12)*TAU,da=abs(wrapA(atan2(fDy,fDx)-ang));H=1.9*aa((1-hyp((sF-1)/1.5,da*fF/6.5))*1.5,px)*det(px,2,4)}   // the fat cell's own nucleus, flattened against its rim
   if(mm&&co<1){
     const e=oE,h=oH,r=oR,room=(isFat||b<19)?0:1e9;
@@ -582,7 +582,7 @@ function marrow(x,y,px,red){
       // granulocytic profiles predominate elsewhere. Free red cells are in
       // the thin-walled channels. These are profiles, not a differential.
       const active=red>0.3;
-      if(active){const d=mwChannel(x,y),w=aa(-d,px);
+      if(active){const d=mwChannel(x,y),w=aa(-d,px);sinus=w;
         cE=mix(cE,0.09,w)+0.17*line(abs(d),0.65,px);
         cH*=1-0.94*w;if(d<0&&px<4)gLab='Marrow sinusoid'}
       // Draw full profiles, including rims from adjoining squares. The
@@ -691,7 +691,7 @@ function marrow(x,y,px,red){
       const w=aml?det(px,1,6):det(px,2.5,7.5);cH=mix(MWH,cH,w);cR=mix(MWR,cR,w);cE=mix(MWE,cE,w);
     }else{cH=MWH;cR=MWR;cE=MWE}
     if(mpn&&mpnMode==='pmf'){
-      const f=mpnCollagen(x,y,px);
+      const f=mpnCollagen(x,y,px)*(1-sinus*det(px,3,7.5));
       cE+=f;cH+=0.11*f+mpnSpindles(x,y,px,group)
     }
   }

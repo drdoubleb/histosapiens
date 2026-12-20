@@ -9,7 +9,7 @@ for(const sex of [0,1]){
   for(let x=108000;x<144000;x+=1000)for(let y=562000;y<686000;y+=1000)map.push([x,y,at(x,y,31).organ]);
   const normal=map.filter(q=>q[2].startsWith('Spleen')).length;
   const tile=raster(E,129.26,625.3968,2610,96);
-  for(const id of ['pmf','pv','cml','et','']){
+  for(const id of ['pmf','pv','cml','pre-pmf','et','']){
     E.setPathology(id);
     const expanded=id==='pmf'||id==='cml';
     let area=0;
