@@ -110,7 +110,16 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
       await desktop.click('#showNormal');await at(desktop,'',frame);
       await updated({case:'reactive',stain:'bcl2',normal:'1',finding});
     }
-    for(const [id,finding,stain] of [['tb','acid-fast-bacilli','afb'],['giardia','paired-nuclei','giemsa']]){
+    await hash('case=mfs&finding=thigh-overview&stain=muc4');
+    const thigh=await read(desktop);
+    for(const id of ['lgfms','mfs']){
+      await desktop.click('[data-compare='+id+']');
+      await at(desktop,id,thigh);
+      await updated({case:id,finding:'thigh-overview',stain:'muc4'})
+    }
+    for(const [id,finding,stain] of [
+      ['hgsc','stic-transition','p53'],['hgsc','omental-p53','p53'],
+      ['lgfms','rosette-cuff','muc4'],['tb','acid-fast-bacilli','afb'],['giardia','paired-nuclei','giemsa']]){
       await hash('case='+id+'&finding='+finding);
       const frame=await read(desktop);
       await desktop.click('#stains [data-stain='+stain+']');

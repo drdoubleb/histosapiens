@@ -154,6 +154,9 @@ function tubalFunnel(x,y,px,d,o){
 
   const axis=left?39.96-0.47*sstep(832.4,834.5,Y):43.28+0.64*sstep(832.25,834.5,Y);
   const offset=1000*mix(a-0.555,(U-axis)*(left?-1:1),k),inside=offset<0;
+  // The lesion follows a short arc of one free edge of the right fimbria.
+  if(X<0&&left&&Y>835.1&&Y<836.44&&z<22&&z> -26&&pathOn('hgsc')&&
+      stic(sarc(lip,U,Y)*1000-10400,z,px))return;
   if(z<-5&&(!inside||Y>834.35)){
     // The peritoneal cleft is open to the ostium. Where the ovary faces
     // the fringe its own epithelium forms the opposite surface.
@@ -215,7 +218,10 @@ function tubalCells(q,z,px,inside,Y,fraction){
   const w=det(px,1.5,6);let H=secretory?0.134:0.166;
   if(px<6){
     const d=z-(secretory?15.5:13.2)+2*(h-0.5);
-    H=mix(H,nucl(d,u,secretory?3.86:3.53,secretory?1.78:2.25,1,0,px,1.86,0.32),w)}
+    H=mix(H,nucl(d,u,secretory?3.86:3.53,secretory?1.78:2.25,1,0,px,1.86,0.32),w);
+    // Scattered faint p53-positive nuclei in uninvolved tubal epithelium.
+    if(stainMode==='p53'&&h2(k,0,7532)<(secretory?0.23:0.055))
+      oMarker=nM*(0.48+0.23*h)*w}
   oH+=0.07+H;oE+=(secretory?0.58:0.48)+w*((secretory?0.62:0.52)*0.2*(h-0.5)+0.04+0.18*line(abs(z),1,px))}
 
 // The proper ovarian ligament descends from just below each tube to the

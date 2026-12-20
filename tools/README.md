@@ -11,8 +11,8 @@ Common settings, as environment variables:
 | `PLANE` | 0 coronal (default), 1 sagittal, 2 the slide of transverse sections. For tools that do not take the plane as an argument. |
 | `SEX` | 0 female (default), 1 male. |
 | `BUILD` | Directory of the build under test. Default `build/`. `BUILD=build/ref/build` runs any tool on the reference build. |
-| `PATHOLOGY` | Optional case ID for rendering, probes and timing. Use `ptc`, `ftc`, `colon`, `pdac`, `adenoma`, `aml`, `chl`, `fl`, `reactive`, `tb`, `giardia`, `osteo`, `mel`, `gbm`, `med`, `lung`, `uip`, `nsip`, `gct`, `idc`, `pca`, `rcc`, `athero`, `amyloid`, `myeloma`, `myeloma-al`, `lupus`, `cowden`, `vhl`, `fap`, `renal-vhl`, `serous-cystadenoma`, `hemangioblastoma`, `duodenal-adenoma` or another individual lesion ID from `src/08_pathology.js`. Use `SEX=1` for prostate cancer when rendering a field. Leave both unset for the regression suite. |
-| `STAIN`, `REF_STAIN` | Optional `cd20`, `cd3`, `cd10`, `bcl2`, `ki67`, `cd30`, `cd15`, `pax5`, `afb`, `giemsa`, `congo`, `polarized`, `cd138`, `kappa` or `lambda` on the working and reference engines. H&E is the default. For example, `PATHOLOGY=amyloid STAIN=polarized node tools/render.js out/heart.png 73.2015 485.9685 290`. Use `REF_STAIN=''` for an older reference without stain support. |
+| `PATHOLOGY` | Optional case ID for rendering, probes and timing. Use `ptc`, `ftc`, `colon`, `pdac`, `adenoma`, `aml`, `chl`, `fl`, `reactive`, `tb`, `giardia`, `hgsc`, `mfs`, `lgfms`, `osteo`, `mel`, `gbm`, `med`, `lung`, `uip`, `nsip`, `gct`, `idc`, `pca`, `rcc`, `athero`, `amyloid`, `myeloma`, `myeloma-al`, `lupus`, `cowden`, `vhl`, `fap`, `renal-vhl`, `serous-cystadenoma`, `hemangioblastoma`, `duodenal-adenoma` or another individual lesion ID from `src/08_pathology.js`. Use `SEX=1` for prostate cancer when rendering a field. Leave both unset for the regression suite. |
+| `STAIN`, `REF_STAIN` | Optional `cd20`, `cd3`, `cd10`, `bcl2`, `ki67`, `cd30`, `cd15`, `pax5`, `p53`, `muc4`, `afb`, `giemsa`, `congo`, `polarized`, `cd138`, `kappa` or `lambda` on the working and reference engines. H&E is the default. For example, `PATHOLOGY=amyloid STAIN=polarized node tools/render.js out/heart.png 73.2015 485.9685 290`. Use `REF_STAIN=''` for an older reference without stain support. |
 | `REF_PATHOLOGY` | Optional case to use in the reference engine instead of `PATHOLOGY`. For example, `REF_PATHOLOGY='' PATHOLOGY=gbm node tools/time.js 0 0 "Tumor -27 50"` compares the tumor with normal tissue in an older build. |
 | `CHECK_JOBS` | Maximum concurrent checks in `check.js` (default 2). |
 | `REF` | Directory of the build to compare against. Default `build/ref/build`, written by `ref.js`. |
@@ -56,6 +56,10 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `fl-stains.js` | Checks the follicular lymphoma panel in nodes and paratrabecular aggregates for both anatomies. |
 | `chl-stains.js` | Checks Reed–Sternberg, mononuclear and lacunar cells against background controls and shifted tile crops. |
 | `tb.js` | Checks pulmonary granulomas, specific cell profiles, residual lung and localized AFB signal. |
+| `hgsc.js` | Checks ovarian and peritoneal disease, preservation of the hepatic capsule and liver, architecture and nuclear p53 at each site. |
+| `stic.js` | Checks the right fimbrial lesion, intact stroma, mitotic figure and p53 contrast with adjacent epithelium. |
+| `mfs.js` | Checks superficial extension, cellularity, vessels, atypical cells and absence of MUC4 staining in myxofibrosarcoma. |
+| `lgfms.js` | Checks the intramuscular tumor, whorls, capillary arcades, collagen rosettes and the distribution of MUC4. |
 | `giardia.js` | Checks trophozoite profiles, paired nuclei, preserved villi and tile alignment across H&E and Giemsa. |
 | `library-scale.js` | Adds 500 overlapping synthetic cases to a temporary coronal model. Counts outline checks on small and overview tiles and checks the ordering of combined lesions. Adds 500 synthetic stains and checks that drawing a tile skips inactive entries. |
 | `links.js` | Tests stain links, scope notes, the CD138 esophageal control and Back on desktop and mobile, Normal comparison with the same stain, stable case, finding and tour URLs, exact views, navigation, history, male and female anatomy in normal comparisons, clipboard fallback and reopening a desktop field on a phone. Checks the same field across UIP, NSIP and normal lung, including a finding unique to UIP. Requires Playwright. |
@@ -149,6 +153,8 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `sheet.js name "cx,cy,width;..." [cols] [size]` | Several views in one contact sheet, `out/name.png`. The same place at several widths is the quickest way to see a tissue across magnifications. |
 | `ba.js out.webp --case id [finding…]` | Compares normal and affected tissue at the same coordinates in the working build. Supply finding numbers starting at 1 or omit them for all findings. Each column uses the plane and anatomy of its finding. |
 | `ba.js out.webp --stains chl 6 7 8 --modes=he,cd30,cd15,pax5,cd20` | Compares three Hodgkin cell profiles. Use `STAIN=bcl2` with `--group reactive 1 3` for a four-way node comparison. |
+| `ba.js out.webp --stains hgsc 3 10 17` | Compares H&E with p53 in the fimbria, ovarian tumor and omentum. |
+| `ba.js out.webp --compare mfs 1` | Shows both tumors in the same view of the left thigh. Use `--stains lgfms 7 8 9` for MUC4 in the deep tumor. |
 | `ba.js out.webp --stains tb 5 6 7` | Shows the granuloma in H&E and AFB. Use `--stains giardia 2 3 4 5` for H&E and Giemsa in duodenum. |
 | `ba.js out.webp --stains amyloid [finding…]` | Shows each selected field in H&E, Congo red and polarized Congo red in three rows. For example, use `--stains amyloid 6 9 10 11` for the kidney plate. |
 | `ba.js out.webp --group myeloma-al 1 13` | Compares matched kidney and marrow fields in Normal, AL, Myeloma and Both. Use `STAIN=lambda` to compare a single marker across the group. |
