@@ -6,7 +6,7 @@ Choose **Pathology** in the left panel, or use **Menu** on a phone. Choose a cas
 
 In each two-row comparison, both rows use the same plane, coordinates and scale. The row labels identify the tissue or stain. For example, the AFB plate has H&E above and the same field in AFB below. Switch between **Normal** and **Pathology** or the case name to repeat the comparison anywhere on the slide. On a phone, the ⇄ button at the top does the same.
 
-These are illustrative sections shown in H&E by default. The [lymph node](#reactive-follicular-hyperplasia) and [plasma cell](#multiple-myeloma-and-al-amyloidosis) cases include simulated immunostains. Both cases with AL amyloidosis include Congo red and polarized views. There are special stains for [tuberculosis](#pulmonary-tuberculosis) and [giardiasis](#giardiasis). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
+These are illustrative sections shown in H&E by default. The [lymph node](#reactive-follicular-hyperplasia), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. Both cases with AL amyloidosis include Congo red and polarized views. There are special stains for [tuberculosis](#pulmonary-tuberculosis) and [giardiasis](#giardiasis). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
 
 ## Papillary thyroid carcinoma
 
@@ -190,6 +190,56 @@ At the marrow margin, a smooth native trabecula tapers among the tumor cells. Co
 ![Osteoid production, mineralization, pleomorphic osteoblasts and a tripolar mitotic figure](osteoid.webp)
 
 In **Tripolar mitosis**, three groups of chromosomes are separating in one cell. This high-grade osteoblastic example illustrates local extension. The separate giant cell tumor case shows an eccentric lesion closer to the joint in the opposite femur.
+
+## Sarcomas of the left thigh
+
+[Open both locations in the same frame](https://www.drdoubleb.com/histosapiens/#case=mfs&finding=thigh-overview). Choose **MFS**, **LGFMS** or **Normal**. Find the fascia between the fat and the pink muscle on the lateral side of the thigh. Which side of the fascia contains each tumor? Each selection shows a separate case.
+
+![Superficial myxofibrosarcoma and a deeper low-grade fibromyxoid sarcoma in the same view of the left thigh](thigh-sarcomas.webp)
+
+The switch keeps the camera still, even at high power. To move from one tumor to the other, choose **Left thigh** in the findings list, switch cases, then choose a detail in the new list.
+
+### Myxofibrosarcoma
+
+Follow the [thin tail](https://www.drdoubleb.com/histosapiens/#case=mfs&finding=fascial-tail) down the fascia beyond the main nodules. Where it tapers into normal fat, tumor cells surround small groups of adipocytes. Such extensions can make the true margin difficult to see.
+
+![Normal fat and the nodules, fascial extension, trapped fat, pale myxoid matrix and curving vessels of myxofibrosarcoma](mfs.webp)
+
+In the [pale matrix](https://www.drdoubleb.com/histosapiens/#case=mfs&finding=curvilinear-vessels), follow a curving vessel to find a cuff of dark, atypical cells. The [pseudolipoblast](https://www.drdoubleb.com/histosapiens/#case=mfs&finding=pseudolipoblast) contains mucin vacuoles. Compare the folded nuclei in the more cellular nodule with the slender nuclei in the low-grade fibromyxoid sarcoma. MUC4 is negative in this example.
+
+![A vacuolated pseudolipoblast and a cellular nodule with marked nuclear pleomorphism in H&E and MUC4](mfs-muc4.webp)
+
+### Low-grade fibromyxoid sarcoma
+
+Compare the [alternating fibrous and myxoid zones](https://www.drdoubleb.com/histosapiens/#case=lgfms&finding=alternating-zones) deep in vastus lateralis. Trace a pink whorl to its edge. The stroma changes abruptly, while the spindle cells retain their bland appearance. Slender branching capillaries form arcades in the myxoid areas.
+
+![Muscle beside the tumor, alternating zones, whorled spindle cells, a stromal transition and capillary arcades](lgfms.webp)
+
+Find the [giant collagen rosettes](https://www.drdoubleb.com/histosapiens/#case=lgfms&finding=collagen-rosettes), a feature of some tumors. Select [MUC4](https://www.drdoubleb.com/histosapiens/#case=lgfms&finding=rosette-cuff&stain=muc4). The tumor cytoplasm stains brown around the pale collagen center and between the blue nuclei of spindle cells elsewhere. MUC4 supports the diagnosis in this setting. Other tumors can express it too.
+
+![Diffuse MUC4 staining in spindle cells and the cuff around a collagen rosette with a pale center](lgfms-muc4.webp)
+
+## High-grade serous ovarian carcinoma
+
+[Start at the right ovary](https://www.drdoubleb.com/histosapiens/#case=hgsc&finding=right-ovary). A solid and cystic mass has replaced much of the ovary. Look for residual cortex with follicles at the edge. Trace the branching papillae into a cyst, then compare their slender vascular cores with the narrow slits in a solid sheet of tumor. At high power, look for irregular nuclei, prominent nucleoli and [an atypical mitosis](https://www.drdoubleb.com/histosapiens/#case=hgsc&finding=atypical-mitosis).
+
+![Normal tissue and the ovarian mass, invaded cortex, branching papillae, slit-like spaces and atypical division](hgsc.webp)
+
+### The fimbrial precursor
+
+Many high-grade serous carcinomas arise in the distal fallopian tube, even when the largest mass is ovarian. Find the [abrupt change in the right fimbria](https://www.drdoubleb.com/histosapiens/#case=hgsc&finding=stic-transition). The cilia disappear, the nuclei pile up and the underlying stroma remains intact. This small focus illustrates serous tubal intraepithelial carcinoma (STIC).
+
+Select **p53**. Compare the scattered weakly stained nuclei of adjacent tubal epithelium with strong, diffuse nuclear staining in the STIC, ovarian mass and omental implant. This case illustrates overexpression. Complete absence of tumor staining with an intact internal control is another abnormal pattern.
+
+![H&E and p53 at the fimbrial transition and a mitosis, in the ovarian papillae and pleomorphic cells, and in an omental implant](hgsc-p53.webp)
+
+### Peritoneal spread
+
+[Look at the opposite ovary](https://www.drdoubleb.com/histosapiens/#case=hgsc&finding=left-ovary), then follow the deposits to the upper abdomen. At the [liver surface](https://www.drdoubleb.com/histosapiens/#case=hgsc&finding=hepatic-capsule), Glisson’s capsule separates tumor from the hepatocytes. The implant sits on the liver. Compare it with a [colonic metastasis growing in liver tissue](https://www.drdoubleb.com/histosapiens/#case=colon&finding=liver-metastasis).
+
+In the sagittal section, confluent deposits form an [omental cake](https://www.drdoubleb.com/histosapiens/#case=hgsc&finding=omental-cake). Follow the edge between fat cells, then compare [p53 in the implant](https://www.drdoubleb.com/histosapiens/#case=hgsc&finding=omental-p53&stain=p53) with the ovarian mass. The last stop shows two smaller deposits in the pouch of Douglas.
+
+![Contralateral ovarian involvement, intact liver capsule, omental cake, residual fat and deposits in the pelvic cul-de-sac](hgsc-spread.webp)
 
 ## Invasive ductal carcinoma of the breast
 

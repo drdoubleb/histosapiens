@@ -24,7 +24,7 @@ function setStain(id=''){
   const {ihc}=mode;
   stainMode=id;immuneStain=!!ihc;
   nodeStain=ihc==='node';
-  nuclearStain=id==='pax5'||id==='ki67';
+  nuclearStain=id==='pax5'||id==='ki67'||id==='p53';
   const dark=id==='polarized';
   GL_R=dark?7:247;GL_G=dark?9:246;GL_B=dark?13:249
 }

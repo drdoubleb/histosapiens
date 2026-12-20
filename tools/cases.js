@@ -58,6 +58,7 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     // drawn on one anatomy must switch to it and return to it on comparison.
     for(const [query,id] of [['pancreatic ductal adenocarcinoma','pdac'],['classic Hodgkin lymphoma','chl'],
         ['multiple myeloma','myeloma'],['myeloma with AL amyloidosis','myeloma-al'],
+        ['ovarian cancer','hgsc'],['myxofibrosarcoma','mfs'],['low-grade fibromyxoid sarcoma','lgfms'],
         ['Giardia','giardia'],['tuberculosis','tb'],['reactive node','reactive'],
         ['IPF','uip'],['UIP','uip'],['NSIP','nsip'],['osteosarcoma','osteo'],['follicular lymphoma','fl'],
         ['melanoma','mel'],['GBM','gbm'],['butterfly glioma','gbm'],['lung adenocarcinoma','lung'],

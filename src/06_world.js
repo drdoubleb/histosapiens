@@ -319,6 +319,7 @@ function buildCoronal(){
   both(s=>addElbow(s,hum[s],fa[s].R,fa[s].U));   // the elbow (06c_elbow.js)
   both(s=>{for(const o of [hum[s],fa[s].R,fa[s].U])o.fn=limbShaft(o)});   // (once every end of each shaft is known)
   addBallJoints(false,hum,clav);   // shoulder and hip: see 06d_ball.js
+  addLGFMS();
   both(s=>NEW(add('Muscle spindle',EL(s*141,1078,0.15,1.85,s*PI/18,0.35),0.12,muscleSpindle)));
   upperArmProfiles();
   const femora={},legs={};
@@ -438,6 +439,7 @@ function buildCoronal(){
   const adnexa=tubalEnds(fundus,rightOvary,leftOvary);
   tubeOrg('Uterus',fundus,'gi',{muc:mucEndo,tm:3600,tsm:0,tmp:10500,tad:300,cut:30,mH:0.2,mE:0.23,lace:'Myometrium',sex:0});
   both(s=>tubeOrg('Fallopian tube',adnexa[s],'gi',{fn:tubalAmpulla,muc:mucTubal,wf:tubalMuscle,tm:260,tsm:0,tmp:650,tad:200,vil:1050,cov:mfCovT,cut:25,mH:0.14,mE:0.32,axial:true,sex:0}));
+  hgOvaries();
   add('Ovary',rightOvary,0,ovary,{cx:-40,cy:846,sg:-1,sex:0});add('Ovary',leftOvary,0,ovary,{cx:42,cy:844,sg:1,sex:0});
   const prostateShape=EL(0,906.5,17,10.5,0,2);
   const paired=spermaticTract(false,prostateShape);
@@ -626,6 +628,7 @@ function buildCoronal(){
     if(Y>637||Y<598||X<-68||X>4)return gap;
     const q=mn(mn(sdf(cbd.sh,X,Y),sdf(lhd.sh,X,Y))*1000-1500,mn(mn(sdf(pvR.sh,X,Y),sdf(pvL.sh,X,Y)),sdf(pvT.sh,X,Y))*1000-1100,mn(sdf(haR.sh,X,Y),sdf(haL.sh,X,Y))*1000-1000);
     return mn(gap,q-400*(vnoise(x/600,y/600,955)-0.5))}});
+  hgHepatic(S.liver);
   // The ureters pass over the iliac vessels, descend on either side of the bladder and
   // turn medially through the detrusor. Each opens separately at one corner of the trigone.
   bladder.mrg=[];bladder.mrgW=0;
@@ -784,6 +787,7 @@ function buildCoronal(){
   both(s=>add('Inguinal lymph node',EL(s*38,918,6,4,0,3),0,lymphNode,{hil:[s*38,922,0,-1]}));   // medial to the femoral vein
 
   both(s=>add('Sciatic nerve',ST(sgn([[68,965],[66,1090],[68,1195]],s),3.2,2),0,nerve));
+  mfsThigh();
   addThighs(legs);
   // Broad upper pole below the ear, tapering to a narrower parotid tail.
   both(s=>add('Parotid gland',SP(sgn([[44.6,165.3],[48,163.1],[51.3,163.5],[54.8,167],[55.5,171.7],[54.9,174.5],[55.2,178],[53.7,182],[53.2,185.4],[49.8,190.3],[46.4,192.8],[43.3,191.3],[42.6,187],[40.9,182.8],[41.4,177.8],[41,173.2],[43.1,170.6]],s),2),0,parotid,{sal:1}));

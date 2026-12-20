@@ -35,8 +35,8 @@ for(const c of cases){
   // in individual cases and in the composed syndrome itineraries.
   const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
-  if(['reactive','tb','giardia','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al'].includes(c.id))assert.deepEqual(sections,[0],c.id);
-  if(c.id==='fap')assert.deepEqual(sections,[0,1],c.id)
+  if(['mfs','lgfms','reactive','tb','giardia','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al'].includes(c.id))assert.deepEqual(sections,[0],c.id);
+  if(c.id==='fap'||c.id==='hgsc')assert.deepEqual(sections,[0,1],c.id)
 }
 // Previously shared links should still reach the same tissue, even if
 // a finding has a new caption, position or place in its itinerary.
@@ -314,6 +314,8 @@ for(const s of tour){
 // A colour change by itself is not enough. At high power, each guided
 // field must land in the intended lesion, including sites in a syndrome.
 const markers={
+  hgsc:/(?:High-grade serous carcinoma|Metastatic serous carcinoma|STIC) · /,
+  mfs:/Myxofibrosarcoma · /,lgfms:/LGFMS · /,
   reactive:/Reactive node · /,tb:/Tuberculosis · /,giardia:/Giardia · /,
   amyloid:/(?:Amyloid|AL) · /,myeloma:/Myeloma · /,'myeloma-al':/(?:Myeloma|Amyloid) · /,
   uip:/UIP · /,nsip:/NSIP · /,
@@ -413,7 +415,10 @@ for(const c of cases){
       // the right base inside that frame, then both bases below.
       const chest=st.id==='distribution'&&(c.id==='uip'||c.id==='nsip');
       const tuft=c===amyloid&&st.id==='renal-comparison';
-      const x=chest?-77000:tuft?-100377:st.x*1000,y=chest?539000:tuft?752145:st.y*1000,tag=c.id+' / '+st.t+' / '+sex;
+      // The two sarcomas share a camera but occupy separate compartments.
+      const thigh=st.id==='thigh-overview',superficial=c.id==='mfs';
+      const x=thigh?(superficial?164500:145000):chest?-77000:tuft?-100377:st.x*1000,
+        y=thigh?(superficial?1070000:1080000):chest?539000:tuft?752145:st.y*1000,tag=c.id+' / '+st.t+' / '+sex;
       const target=c.id==='pdac'&&pdacAnatomy.get(st.id);
       if(target){
         E.setPathology(c.id);
@@ -476,8 +481,9 @@ for(const id of ['supraclavicular-node','follicle-comparison']){
   for(const pos of positions)assert.deepEqual(pos,positions[0],id);
   for(const c of nodes)assert.deepEqual(c.stains,nodes[0].stains)
 }
-const independent=['tb','giardia','pca','pdac','chl','osteo','fl','gbm','med','lung','ftc','gct','idc','rcc','athero'];
+const independent=['hgsc','mfs','lgfms','tb','giardia','pca','pdac','chl','osteo','fl','gbm','med','lung','ftc','gct','idc','rcc','athero'];
 for(const id of independent)for(const st of cases.find(c=>c.id===id).stops){
+  if(st.id==='thigh-overview')continue; // either mass can extend across the center
   E.setPlane(st.pl);E.setSex(st.sex||0);
   const point=[st.x*1000,st.y*1000,0.5];
   E.setPathology('');const normal=E.identify(...point);
