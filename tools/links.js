@@ -110,6 +110,14 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
       await desktop.click('#showNormal');await at(desktop,'',frame);
       await updated({case:'reactive',stain:'bcl2',normal:'1',finding});
     }
+    await hash('case=pv&finding=megakaryocyte&stain=cd61');
+    const marrowFrame=await read(desktop);
+    assert.deepEqual(await desktop.locator('#comparison button:visible').allTextContents(),['PV','ET','PMF','CML','Normal']);
+    for(const id of ['et','pmf','cml','pv']){
+      await desktop.click('[data-compare='+id+']');
+      await at(desktop,id,marrowFrame);
+      await updated({case:id,finding:'megakaryocyte',stain:'cd61',x:null})
+    }
     await hash('case=mfs&finding=thigh-overview&stain=muc4');
     const thigh=await read(desktop);
     for(const id of ['lgfms','mfs']){
@@ -118,6 +126,7 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
       await updated({case:id,finding:'thigh-overview',stain:'muc4'})
     }
     for(const [id,finding,stain] of [
+      ['pmf','reticulin','reticulin'],['et','large-platelet','cd61'],
       ['celiac','cd3','cd3'],['alzheimers','neuritic-plaque','abeta'],['alzheimers','tangle','ptau'],
       ['hgsc','stic-transition','p53'],['hgsc','omental-p53','p53'],
       ['lgfms','rosette-cuff','muc4'],['tb','acid-fast-bacilli','afb'],['giardia','paired-nuclei','giemsa']]){

@@ -6,7 +6,7 @@ Choose **Pathology** in the left panel, or use **Menu** on a phone. Choose a cas
 
 In each two-row comparison, both rows use the same plane, coordinates and scale. The row labels identify the tissue or stain. For example, the AFB plate has H&E above and the same field in AFB below. Switch between **Normal** and **Pathology** or the case name to repeat the comparison anywhere on the slide. On a phone, the ⇄ button at the top does the same.
 
-These are illustrative sections shown in H&E by default. The [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [lymph node](#reactive-follicular-hyperplasia), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. Both cases with AL amyloidosis include Congo red and polarized views. There are special stains for [tuberculosis](#pulmonary-tuberculosis) and [giardiasis](#giardiasis). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
+These are illustrative sections shown in H&E by default. The [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [lymph node](#reactive-follicular-hyperplasia), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. Both cases with AL amyloidosis include Congo red and polarized views. There are special stains for [tuberculosis](#pulmonary-tuberculosis) and [giardiasis](#giardiasis). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
 
 ## Papillary thyroid carcinoma
 
@@ -386,6 +386,54 @@ In the left axilla, look for small centrocytes with cleft nuclei and scattered l
 Switch between **CD20** and **CD3** to separate neoplastic B cells from accompanying T cells. Compare [CD10 and BCL2 in the node](#compare-one-follicle) with [CD20 along an iliac trabecula](https://www.drdoubleb.com/histosapiens/#case=fl&finding=paratrabecular-infiltrate&stain=cd20). In this example, CD10 staining is weaker in marrow. The panel illustrates one pattern of expression. It cannot establish a specific genetic rearrangement or grade.
 
 ![Follicles, centrocytes and paratrabecular lymphoma in H&E, CD20, CD3, CD10 and BCL2](fl-markers.webp)
+
+## Myeloproliferative neoplasms
+
+[Start in the body of C2](https://www.drdoubleb.com/histosapiens/#case=pv&finding=marrow). Switch between **PV**, **ET**, **PMF**, **CML** and **Normal**. First compare how much fat remains between the trabeculae. Next look at which cells fill the spaces. Each case also visits a rib so you can check the pattern in a second bone.
+
+![Matched H&E views of C2, cellular cords, groups of megakaryocytes, single megakaryocytes and rib marrow in Normal, PV, ET, PMF and CML](mpn.webp)
+
+[Compare a single megakaryocyte](https://www.drdoubleb.com/histosapiens/#case=et&finding=megakaryocyte) at the same point in each case. Trace the nucleus in H&E. Switch to [CD61](https://www.drdoubleb.com/histosapiens/#case=pmf&finding=clusters&stain=cd61) and zoom out to compare cell size and clustering. The brown reaction highlights megakaryocyte cytoplasm and circulating platelets. Normal marrow contains positive cells too.
+
+![CD61 highlights the distribution and size of megakaryocytes and labels platelets in ventricular blood](mpn-cd61.webp)
+
+[Select reticulin in PMF](https://www.drdoubleb.com/histosapiens/#case=pmf&finding=reticulin&stain=reticulin) and follow the black fibers away from the sinusoids. How often do they cross? Switch back to Normal to see the fine scaffold around the vessels. This silver stain models marrow fibers only.
+
+![Reticulin at low and higher power in the same five sections, with extensive intersecting fibers in primary myelofibrosis](mpn-reticulin.webp)
+
+The molecular findings in the case histories are supplied test results. Diagnosis requires correlation with blood counts, clinical findings and laboratory studies. The circulating cells here are illustrative profiles in a section of ventricular blood. Use a peripheral blood smear for clinical assessment of cell shape and a differential count.
+
+### Polycythemia vera
+
+[Compare the erythroid precursors](https://www.drdoubleb.com/histosapiens/#case=pv&finding=erythroid-island) with ET. Small dark nuclei cluster around larger, earlier forms in a space occupied by a fat cell in Normal. Granulocytes also proliferate and mature megakaryocytes vary in size. Expansion of all three lineages is called panmyelosis. The [ventricular blood](https://www.drdoubleb.com/histosapiens/#case=pv&finding=blood) illustrates the high red cell fraction.
+
+![Polycythemia vera compared with normal tissue in marrow and blood, including an erythroid island and crowded red cells](pv.webp)
+
+### Essential thrombocythemia
+
+[Find the giant megakaryocytes](https://www.drdoubleb.com/histosapiens/#case=et&finding=giant-cells). The long branches of each nucleus join by narrow bridges. Much of the usual marrow fat remains. In the [blood field with a large platelet](https://www.drdoubleb.com/histosapiens/#case=et&finding=large-platelet&stain=cd61), compare its size with a red cell and check which cells label with CD61.
+
+![Essential thrombocythemia compared with normal tissue, including giant megakaryocytes and numerous platelets of varying sizes](et.webp)
+
+### Primary myelofibrosis
+
+This example shows **overt fibrotic disease**. Dark bulbous nuclei fill the tightly clustered megakaryocytes. [Spindle cells lie along bundles of collagen](https://www.drdoubleb.com/histosapiens/#case=pmf&finding=spindle-cells). Look for [teardrop cells](https://www.drdoubleb.com/histosapiens/#case=pmf&finding=teardrop-cell), nucleated red cells and immature granulocytes in the circulation. The mixture of erythroid and myeloid precursors in blood is called leukoerythroblastosis.
+
+![Fibrotic marrow, circulating precursors and a pair of teardrop cells in PMF](pmf.webp)
+
+[Compare the outline of the spleen with Normal](https://www.drdoubleb.com/histosapiens/#case=pmf&finding=splenomegaly). The enlarged organ supports blood formation outside the marrow. Find erythroid precursors and maturing granulocytes in the cords between sinuses. [CD61 helps locate splenic megakaryocytes](https://www.drdoubleb.com/histosapiens/#case=pmf&finding=splenic-megakaryocyte&stain=cd61).
+
+![Splenomegaly and all three hematopoietic lineages in the red pulp in PMF](pmf-spleen.webp)
+
+### Chronic myeloid leukemia
+
+In this **chronic-phase** example, granulocytes at many stages of maturation replace most of the marrow fat. [Small megakaryocytes](https://www.drdoubleb.com/histosapiens/#case=cml&finding=megakaryocyte) have few nuclear lobes. In blood, look for a myelocyte and a [basophil with coarse purple granules](https://www.drdoubleb.com/histosapiens/#case=cml&finding=basophil).
+
+![Eosinophilic maturation in marrow, granulocytosis, a myelocyte and a basophil in CML](cml.webp)
+
+[Switch between CML and PMF in splenic red pulp](https://www.drdoubleb.com/histosapiens/#case=cml&finding=splenic-precursors). Granulocytes predominate in CML. A small megakaryocyte can be difficult to distinguish from its neighbors until you turn on CD61.
+
+![Splenomegaly with myeloid expansion and a small megakaryocyte in CML](cml-spleen.webp)
 
 ## Acute myeloid leukemia with RUNX1::RUNX1T1
 

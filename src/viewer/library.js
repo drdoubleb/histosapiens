@@ -121,7 +121,7 @@ function showStains(panel,c,id,value){
   if(panel.modes!==modes){
     panel.modes=modes;
     panel.classList.toggle('pairs',modes.length===1||modes.length===3);
-    panel.classList.toggle('expanded',modes.length>5);
+    panel.classList.toggle('expanded',modes.length>5||comparisonGroups.get(c)?.length>3);
     panel.replaceChildren(note);
     for(const key of ['',...modes]){
       const {name,label,title,symbol,ihc}=eng.stains.get(key),b=document.createElement('button');

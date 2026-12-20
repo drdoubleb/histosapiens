@@ -3,9 +3,10 @@
 const casesById=pathologyLibrary(),pathologies=[...casesById.values()];
 let activeDisease=null;
 function setPathology(id){
-  if(!id){activeDisease=null;return}
-  if(!casesById.has(id))throw new RangeError('Unknown pathology '+id);
-  activeDisease=casesById.get(id)}
+  if(id&&!casesById.has(id))throw new RangeError('Unknown pathology '+id);
+  activeDisease=id?casesById.get(id):null;
+  setMpn(id)
+}
 function pathOn(id){
   return activeDisease!==null&&(activeDisease.id===id||!!activeDisease.members&&activeDisease.members.includes(id))}
 

@@ -59,6 +59,7 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     for(const [query,id] of [['pancreatic ductal adenocarcinoma','pdac'],['classic Hodgkin lymphoma','chl'],
         ['multiple myeloma','myeloma'],['myeloma with AL amyloidosis','myeloma-al'],
         ['ovarian cancer','hgsc'],['myxofibrosarcoma','mfs'],['low-grade fibromyxoid sarcoma','lgfms'],
+        ['Polycythaemia','pv'],['Essential thrombocythemia','et'],['PMF','pmf'],['BCR::ABL1','cml'],
         ['celiac disease','celiac'],['Alzheimer disease','alzheimers'],['DJD','oa'],
         ['Giardia','giardia'],['tuberculosis','tb'],['reactive node','reactive'],
         ['IPF','uip'],['UIP','uip'],['NSIP','nsip'],['osteosarcoma','osteo'],['follicular lymphoma','fl'],
@@ -66,6 +67,13 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
         ['Homer Wright rosette','med'],['FTC','ftc'],['GCTB','gct'],['atherosclerosis','athero'],['ccRCC','rcc']]){
       await visit(query);
       assert.equal(await pg.evaluate(()=>histo.pathology()),id,query)
+    }
+    // An abbreviation should open the disease overview even if the
+    // same letters occur in a more specific finding.
+    for(const id of ['pv','et','pmf','cml']){
+      await visit(id.toUpperCase());
+      assert.equal(await pg.evaluate(()=>histo.pathology()),id);
+      assert.equal(await pg.locator('#stops [aria-current=true] .t').innerText(),'C2 marrow')
     }
     await visit('prostate adenocarcinoma');await wait('pca');
     assert.deepEqual(await pg.evaluate(()=>histo.mode()),[1,0]);
