@@ -58,26 +58,7 @@ function lupusSkin(x,y,px,s,dep,j){
   if(d<0){
     const r=-d/hyp(1,skSlope);
     if(r>=8.5||px>=24)return false;
-    // Along the normal basal row, keep some cells, give others a clear
-    // vacuole or shrink an apoptotic keratinocyte into a colloid body.
-    const q=skRow-r*abs(skSlope)/6.5,k=floor(q),u=(q-k-0.5)*6.5;
-    const f=h2(k,skSide,1942);
-    if(f>0.76*flare)return false;
-    const a=det(px,1.2,5),v=r-4.1-0.42*speck(x/8,y/7);
-    // Fade the injury back into basal cytoplasm around the cell, before
-    // reaching the edges of its 6.5 µm place in the row.
-    const radius=hyp(u,v*0.84),rim=sstep(3.25,2.68,radius);
-    gLab=!rim&&a?'Stratum basale':f<0.12?'Apoptotic keratinocyte':'Basal vacuolar change';
-    if(f<0.12){
-      const body=aa(2.65-radius,px+0.52);
-      oE+=mix(0.86,0.55+rim*(1.26*body-0.37),a);
-      oH+=mix(0.13,0.2+rim*(nucl(u+0.39,v,1.03,0.85,1,0,px,2.03,0.1)-0.135),a)
-    }else{
-      const clear=aa(3.2-radius,px+0.57);
-      oE+=mix(0.23,0.55-rim*(0.06+0.42*clear),a);
-      oH+=mix(0.12,0.2+rim*(nucl(u,v-1.51,1.36,1.42,1,0,px,1.79,0.35)-0.06-0.11*clear),a)
-    }
-    return true
+    return interfaceCell(x,y,px,r,flare)
   }
   // Small vessels with lymphocytic cuffs. Space them in two rows, with
   // the upper row deep enough to clear even the tips of the rete ridges.
@@ -149,5 +130,29 @@ function lupusValve(x,y,px,d,o){
   const red=band*(0.62+0.67*grain);
   oR+=red*mix(0.21,w?1.31*rbcM(x,y,px,1952,0.64):0,w);
   cellsN(x,y,px,14,0.29,2.56,2.07,0.23,1953);
+  return true
+}
+
+// Basal injury shared by lupus and lichen sclerosus.
+function interfaceCell(x,y,px,r,flare){
+  // Along the normal basal row, keep some cells, give others a clear
+  // vacuole or shrink an apoptotic keratinocyte into a colloid body.
+  const q=skRow-r*abs(skSlope)/6.5,k=floor(q),u=(q-k-0.5)*6.5;
+  const f=h2(k,skSide,1942);
+  if(f>0.76*flare)return false;
+  const a=det(px,1.2,5),v=r-4.1-0.42*speck(x/8,y/7);
+  // Fade the injury back into basal cytoplasm around the cell, before
+  // reaching the edges of its 6.5 µm place in the row.
+  const radius=hyp(u,v*0.84),rim=sstep(3.25,2.68,radius);
+  gLab=!rim&&a?'Stratum basale':f<0.12?'Apoptotic keratinocyte':'Basal vacuolar change';
+  if(f<0.12){
+    const body=aa(2.65-radius,px+0.52);
+    oE+=mix(0.86,0.55+rim*(1.26*body-0.37),a);
+    oH+=mix(0.13,0.2+rim*(nucl(u+0.39,v,1.03,0.85,1,0,px,2.03,0.1)-0.135),a)
+  }else{
+    const clear=aa(3.2-radius,px+0.57);
+    oE+=mix(0.23,0.55-rim*(0.06+0.42*clear),a);
+    oH+=mix(0.12,0.2+rim*(nucl(u,v-1.51,1.36,1.42,1,0,px,1.79,0.35)-0.06-0.11*clear),a)
+  }
   return true
 }
