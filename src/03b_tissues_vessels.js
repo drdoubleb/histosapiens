@@ -136,7 +136,7 @@ function vessel(x,y,px,d,o){
   if(o.over){const ga=w-sdf(o.over.sh,X,Y)*1000+o.over.w;if(ga>g0&&ga>-50){g0=ga;if(g0>vjW)return false}}
   gOrg=o.nameAt?o.nameAt(X,Y):o.name;   // a long vessel changes its name along its course
   if(g0<0&&o.valves&&vsValve(x,y,px,o))return;
-  if(g0<-9||(px>=13&&g0<0)){blood(x,y,px);return}
+  if(g0<-9||(px>=13&&g0<0)){blood(x,y,px,px<4&&!o.art&&pathOn('myeloma')?o:null);return}
   const wE=vjW,art=o.art,el=art?(vjE>=0?vjE:o.elAt?o.elAt(X,Y):w>=800?1:0):0,cv=vjC>=0?vjC:!art&&w>=600?1:0;   // (cv: how much the wall is a great vein's, 0 to 1)
   const ti=art?mix(6.2,mn(130,mx(40,0.07*wE)),el):cv>=1?9:cv<=0?5:mix(5,9,cv),med=wE*(art?mix(0.55,0.72,el):cv>=1?0.2:cv<=0?0.3:mix(0.3,0.2,cv));
   if(px>=13){vsFar(g0,o,art,el,cv,ti,med);oE+=vfE;oH+=vfH;return}   // from far off: each layer as its mean

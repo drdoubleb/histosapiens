@@ -71,13 +71,13 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     const cases=engine().pathologies,uip=cases.find(c=>c.id==='uip'),nsip=cases.find(c=>c.id==='nsip');
     // A named field can open on the control tissue. Changing stain and
     // toggling pathology are independent, and both keep the same frame.
-    const amy=cases.find(c=>c.id==='amyloid'),focus=amy.stops.find(s=>!s.pl&&s.w<500)||amy.stops[0];
+    const amy=cases.find(c=>c.id==='amyloid'),focus=amy.stops.find(s=>s.id==='interstitial-deposits');
     const fieldLink='case=amyloid&finding='+focus.id;
     await hash(fieldLink+'&normal=1&stain=polarized');
     await at(desktop,'',[focus.x*1000,focus.y*1000]);
     const normal=await read(desktop);
     assert.equal(await desktop.getAttribute('#stains [data-stain=polarized]','aria-pressed'),'true');
-    await desktop.click('#showCase');await at(desktop,'amyloid',normal);
+    await desktop.click('[data-compare=amyloid]');await at(desktop,'amyloid',normal);
     await updated({case:'amyloid',finding:focus.id,normal:null,stain:'polarized'});
     await desktop.click('#stains [data-stain=congo]');await at(desktop,'amyloid',normal);
     await desktop.click('#copyLink');
@@ -92,6 +92,33 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await desktop.click('#showNormal');await desktop.click('#backCases');
     assert.equal(await desktop.evaluate(()=>histo.stain()),'');
     await hash(fieldLink+'&stain=unknown');
+    assert.equal(await desktop.evaluate(()=>histo.stain()),'');
+    // Match the same renal and marrow fields across all three diagnoses.
+    const mm=cases.find(c=>c.id==='myeloma'),both=cases.find(c=>c.id==='myeloma-al');
+    for(const finding of ['marrow-clone','renal-comparison']){
+      await hash('case=myeloma-al&finding='+finding+'&stain=lambda');
+      const position=await read(desktop);
+      assert.deepEqual(await desktop.locator('#comparison button:visible').allTextContents(),['AL','Myeloma','Both','Normal']);
+      for(const c of [mm,amy,both]){
+        const stop=c.stops.find(s=>s.id===finding);
+        await desktop.click('[data-compare="'+c.id+'"]');
+        await at(desktop,c.id,position);
+        near(position,[stop.x*1000,stop.y*1000]);
+        assert.equal(await selected(desktop),stop.t);
+        await updated({case:c.id,finding,stain:'lambda',x:null});
+        assert.equal(await desktop.locator('#stains button:visible').count(),c===mm?4:6)
+      }
+    }
+    await desktop.click('#stains [data-stain=kappa]');
+    await desktop.click('#showNormal');
+    await desktop.click('#copyLink');
+    const kidney=new URL(await desktop.evaluate(()=>window.copied));
+    await updated({case:'myeloma-al',finding:'renal-comparison',normal:'1',stain:'kappa'});
+    // Myeloma alone has neither this finding nor the amyloid stain.
+    await hash(fieldLink+'&stain=polarized');
+    await desktop.click('[data-compare=myeloma]');
+    await at(desktop,'myeloma',normal);
+    await updated({case:'myeloma',finding:null,x:focus.x,y:focus.y,stain:null});
     assert.equal(await desktop.evaluate(()=>histo.stain()),'');
     await hash('case=uip&stain=congo');
     assert.equal(await desktop.evaluate(()=>histo.stain()),'');
@@ -239,6 +266,21 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     assert.notDeepEqual(await field('amyloid'),red);
     await phone.tap('#quickStains [data-stain=congo]');
     assert.deepEqual(await field('amyloid'),red);
+    await phone.tap('#quickStains [data-stain=kappa]');
+    const kappa=await field('amyloid');
+    await phone.tap('#quickStains [data-stain=lambda]');
+    assert.notDeepEqual(await field('amyloid'),kappa);
+    await phone.goto(kidney.href);
+    const renal=both.stops.find(s=>s.id==='renal-comparison');
+    await at(phone,'',[renal.x*1000,renal.y*1000]);
+    const renalFrame=await read(phone);
+    assert.equal(await phone.getAttribute('#quickStains [data-stain=kappa]','aria-pressed'),'true');
+    await phone.tap('#quickCase');await at(phone,both.id,renalFrame);
+    await phone.tap('#hide');await phone.tap('[data-compare=myeloma]');
+    await at(phone,mm.id,renalFrame);
+    assert.equal(await phone.locator('#quickStains button:visible').count(),4);
+    await phone.tap('#quickStains [data-stain=cd138]');
+    assert.equal(await phone.evaluate(()=>histo.stain()),'cd138');
     assert.deepEqual(errors,[]);
     console.log('Share links passed for cases, findings, tours, exact fields and mobile comparison.');
   }finally{await b.close()}

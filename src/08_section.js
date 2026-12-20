@@ -11,6 +11,7 @@ function sectionLevel(px){
   lowBroad=0.0047*det(px,96,390)*sstep(32,72,px);
   secDetail=det(px,2,16);
   if(secDetail){secFibre=det(px,1,4);secGrain=det(px,0.25,0.75);secFade=detL(px,0.75,16)}
+  else secFibre=secGrain=secFade=0;   // Never inherit a finer tile's brush border at the urinary pole.
   if(!secTint&&px<390){
     secTable=new Int8Array(128*128);
     secTint=new Int8Array(256*256);if(!sides)sides=new Float64Array(16*80);

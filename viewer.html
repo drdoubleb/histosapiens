@@ -175,18 +175,25 @@ body.bare #side{display:none} body.bare #hide{display:block}
 #caseTitle{display:block;font-weight:600;line-height:1.25}
 #comparison{margin-top:8px;border-radius:8px;padding:3px;background:#15121b}
 #comparison button{font-size:13px;flex:1;padding:4px;border-radius:6px;color:var(--dim)}
+#comparison.multi{gap:2px}
+#comparison.multi button{font-size:12px;flex:auto;padding-inline:3px}
 #comparison button[aria-pressed=true]{background:#773554;color:#fff}
 #comparison #showNormal[aria-pressed=true]{background:#4a4274}
-.stains{gap:2px;padding:3px;border-radius:8px;background:#15121b}
-#stains:not([hidden]){display:flex;margin-top:6px}
+.stains{grid-template-columns:auto 1fr 1fr;gap:2px;padding:3px;border-radius:8px;background:#15121b}
+#stains:not([hidden]){display:grid;margin-top:6px}
+.stains:has([data-stain=congo][hidden]){grid-template-columns:1fr 1fr}
+.stains button[hidden]{display:none}
 .stains button{display:flex;align-items:center;justify-content:center;gap:5px;flex:auto;padding:5px 3px;font-size:12px;color:#c9c2d5;border-radius:6px;white-space:nowrap}
 .stains button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--eosin)}
 .stains [data-stain=congo]::before{background:#ff8463}
 .stains [data-stain=polarized]::before{background:#b5dc69}
+.stains [data-stain=cd138]::before{background:#c38c60}
+.stains button:has(span)::before{display:none}
+.stains span{color:#efbb8a;font:600 14px/1 var(--body)}
 .stains button:hover{color:white;background:#ffffff14}
 .stains button[aria-pressed=true]{background:#49405c;color:white;font-weight:600}
 #quickStains{display:none;top:64px;left:16px;width:240px;background:var(--panel)}
-body.bare #quickStains:not([hidden]){display:flex}
+body.bare #quickStains:not([hidden]){display:grid}
 #stops .intro{padding:6px 8px 8px;color:#d0c9dc;font-size:12.5px;text-wrap:pretty}
 #stops .hd{color:#bcafff}
 #stops .s{color:#bbb4c9}
@@ -277,6 +284,9 @@ body.bare #quickLabels{display:flex}
         <button data-stain="" title="Hematoxylin and eosin">H&amp;E</button>
         <button data-stain="congo" title="Congo red in brightfield">Congo red</button>
         <button data-stain="polarized" title="Congo red under crossed polarizers" aria-label="Polarized Congo red">Polarized</button>
+        <button data-stain="cd138" title="CD138 immunostain. Only plasma cell staining is modeled.">CD138</button>
+        <button data-stain="kappa" title="Kappa light chain. The model shows light chain staining only in plasma cells, casts and deposits."><span aria-hidden="true">κ</span>Kappa</button>
+        <button data-stain="lambda" title="Lambda light chain. The model shows light chain staining only in plasma cells, casts and deposits."><span aria-hidden="true">λ</span>Lambda</button>
       </div>
     </div>
   </div>
@@ -385,7 +395,7 @@ body.bare #title{left:270px}
 @media (max-width:760px){
   #title,body.bare #title{left:8px;right:8px;top:12px;width:auto;max-width:none;padding:10px 16px 12px}
   body:has(#quickCase:not([hidden])) #title{top:64px}
-  body.bare:has(#quickStains:not([hidden])) #title{top:104px}
+  body.bare:has(#quickStains:not([hidden])) #title{top:140px}
   #title .t{font-size:27px;margin:7px 0 3px}
 }
 </style>
@@ -683,7 +693,7 @@ function drawLabel(X,Y,sd){
   ctx.fillStyle='#2b2438';ctx.textBaseline='alphabetic';
   ctx.font='600 44px "IBM Plex Mono",Menlo,monospace';ctx.fillText('FABLE-26-000'+(plane+1),-272,88);
   ctx.font='500 27px "IBM Plex Mono",Menlo,monospace';
-  ctx.fillText(PLSUB[plane],-272,134);ctx.fillText(PLN[plane]+' · '+(stain?'Congo red':'H&E')+' · 4 µm',-272,170,405);
+  ctx.fillText(PLSUB[plane],-272,134);ctx.fillText(PLN[plane]+' · '+stainNames[stain]+' · 4 µm',-272,170,405);
   ctx.fillStyle='#8a8198';ctx.font='400 21px "IBM Plex Mono",Menlo,monospace';ctx.fillText('blocks 0 · knives 0 · scanner none',-272,208);
   ctx.fillStyle='#2b2438';ctx.translate(148.2,38.4);ctx.fill(QRP);   // four modules of clear card on every side
   ctx.restore();

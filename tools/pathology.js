@@ -31,12 +31,22 @@ for(const c of cases){
   // in individual cases and in the composed syndrome itineraries.
   const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
-  if(['aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid'].includes(c.id))assert.deepEqual(sections,[0],c.id);
+  if(['aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(c.id==='fap')assert.deepEqual(sections,[0,1],c.id)
 }
 // Previously shared links should still reach the same tissue, even if
 // a finding has a new caption, position or place in its itinerary.
 for(const [id,finding,part] of [
+  ['amyloid','marrow-clone','AL · plasma cell'],
+  ['myeloma','marrow-clone','Myeloma · plasma cell'],
+  ['myeloma','perinuclear-hof','perinuclear hof'],
+  ['myeloma','binucleate-cell','binucleate plasma cell'],
+  ['myeloma','osteoclast','osteoclast'],
+  ['myeloma','rouleaux','rouleaux'],
+  ['myeloma','cast-reaction','multinucleated giant cell'],
+  ['myeloma','collecting-duct','collecting duct cast'],
+  ['myeloma-al','renal-comparison','fractured cast'],
+  ['myeloma-al','glomerular-loops','mesangial deposit'],
   ['amyloid','interstitial-deposits','interstitial deposit'],
   ['amyloid','pericapillary-deposits','pericapillary deposit'],
   ['amyloid','pericellular-deposits','pericellular deposit'],
@@ -103,32 +113,32 @@ for(const [id,finding,part] of [
 }
 E.setPathology('');
 assert.throws(()=>E.setPathology('unknown'),RangeError);
-// A stain is an alternate view of the same deposits. Each guided centre
-// is extracellular and positive. At the identical location in the control,
-// even blood and muscle must stay dark under crossed polarizers.
+// Staining must preserve labels, tissue geometry and crop continuity.
+// The original amyloid fields all point directly into extracellular deposits.
 assert.throws(()=>E.setStain('unknown'),RangeError);
 const amyloid=cases.find(c=>c.id==='amyloid');
 assert(amyloid.stains);
 E.setPlane(0);
-for(const sex of [0,1])for(const s of amyloid.stops){
+for(const c of cases.filter(c=>c.stains))for(const sex of [0,1])for(const s of c.stops){
   const x=s.x*1000,y=s.y*1000;
-  E.setSex(sex);E.setPathology('amyloid');
+  E.setSex(sex);E.setPathology(c.id);
   const base=E.identify(x,y,0.25);
-  for(const stain of ['congo','polarized']){
+  for(const stain of c.stains){
     E.setStain(stain);
     const {organ,part,rgb:[r,g,b]}=E.identify(x,y,0.25);
     assert.equal(organ,base.organ);assert.equal(part,base.part);
-    assert(stain==='congo'?r-g>85&&r-b>90:g>65&&g>r&&g>b,s.id+' '+stain);
+    if(c===amyloid&&!['renal-comparison','marrow-clone','plasma-cell'].includes(s.id)&&
+       (stain==='congo'||stain==='polarized'))assert(stain==='congo'?r-g>85&&r-b>90:g>65&&g>r&&g>b,s.id+' '+stain);
     E.setPathology('');
     if(stain==='polarized')assert(Math.max(...E.identify(x,y,0.25).rgb)<=40,s.id);
-    E.setPathology('amyloid');
+    E.setPathology(c.id);
     // Check a shifted crop after changing stain and pathology. This also
     // exercises the low-power averaging used by the overview.
     for(const px of [0.25,1,4,16,128,500]){
       const full=new Uint8ClampedArray(16*16*4),crop=new Uint8ClampedArray(8*8*4);
       E.renderTile(x-8*px,y-8*px,px,16,full);
       E.setStain();E.setPathology('');E.identify(x,y,1);
-      E.setStain(stain);E.setPathology('amyloid');
+      E.setStain(stain);E.setPathology(c.id);
       E.renderTile(x-5*px,y-4*px,px,8,crop);
       for(let j=0;j<8;j++)assert.deepEqual(crop.subarray(32*j,32*j+32),
         full.subarray(64*(j+4)+12,64*(j+4)+44),s.id+' '+stain+' at '+px)
@@ -137,7 +147,7 @@ for(const sex of [0,1])for(const s of amyloid.stops){
   E.setStain();assert.deepEqual(E.identify(x,y,0.25),base,s.id)
 }
 E.setPathology('');
-for(const mode of ['polarized','congo','']){
+for(const mode of [...amyloid.stains,'']){
   E.setStain(mode);
   const rgba=new Uint8ClampedArray(4),glass=mode==='polarized'?[7,9,13]:[247,246,249];
   E.renderTile(-500000,-500000,1,1,rgba);
@@ -167,6 +177,76 @@ assert(plates('Amyloid · perisinusoidal deposit')>800);
 assert.equal(plates('Hepatic sinusoid'),amyloidField('',-109170,628617)('Hepatic sinusoid'));
 const pad=amyloidField('amyloid',153156,727376,4);
 assert(pad('Amyloid · pericellular deposit')>100&&pad('Amyloid · septal deposit')>100);
+// The two lesions must coexist in one field at diagnostic power. Check the
+// glomerulus and cast independently so neither can overwrite its neighbour.
+const combined=cases.find(c=>c.id==='myeloma-al');
+assert.equal(combined.stops[0].id,'renal-comparison');
+for(const id of ['marrow-clone','plasma-cell','renal-comparison']){
+  const {x,y,w,pl}=combined.stops.find(s=>s.id===id);
+  for(const c of [amyloid,cases.find(c=>c.id==='myeloma')]){
+    const s=c.stops.find(s=>s.id===id);
+    assert.deepEqual([s.x,s.y,s.w,s.pl],[x,y,w,pl],id)
+  }
+}
+function dab([r,g,b]){return r>b+25&&r>g+15}
+for(const sex of [0,1]){
+  E.setSex(sex);
+  const {x,y,w}=combined.stops[0];
+  for(const [X,Y,source,part] of [[-100541,752176,'myeloma','fractured cast'],
+     [-100547,752165,'myeloma','multinucleated giant cell'],[-100377,752145,'amyloid','mesangial deposit']]){
+    assert(Math.hypot(X-x*1000,Y-y*1000)<w*0.3);
+    for(const px of [0.25,1,2])for(const stain of ['',...combined.stains]){
+      E.setStain(stain);
+      const at=id=>{E.setPathology(id);return E.identify(X,Y,px)};
+      const q=at(combined.id);
+      assert(q.part.endsWith(part),part);
+      assert.deepEqual(q,at(source));
+      assert.deepEqual(at(source==='amyloid'?'myeloma':'amyloid'),at(''));
+      if(stain==='lambda'&&part!=='mesangial deposit')assert.equal(dab(q.rgb),part==='fractured cast');
+      if(stain==='kappa'||stain==='cd138')assert(!dab(q.rgb));
+      if(stain==='polarized')assert.equal(q.rgb[1]>60,source==='amyloid')
+    }
+  }
+  // Marker-positive areas, not counts of cells. Normal plasma cells of
+  // both light chains, a small lambda clone, then sheets of myeloma.
+  const {x:cx,y:cy}=combined.stops.find(s=>s.id==='marrow-clone');
+  function profile(id){
+    E.setPathology(id);
+    const counts=[],n=208,seen=new Uint8Array(n*n);
+    for(const mode of ['cd138','kappa','lambda']){
+      const rgba=new Uint8ClampedArray(4*n*n);
+      E.setStain(mode);E.renderTile(cx*1000-n,cy*1000-n,2,n,rgba);
+      let area=0;
+      for(let i=0;i<n*n;i++)if(dab(rgba.subarray(i*4,i*4+3))){
+        area++;
+        if(mode==='kappa')seen[i]=1;
+        if(mode==='lambda')assert(!seen[i],'light chains overlap')
+      }
+      counts.push(area)
+    }
+    return counts
+  }
+  const normal=profile(''),al=profile('amyloid'),mm=profile('myeloma');
+  assert(normal.every(n=>n>0),'polytypic controls '+normal);
+  assert(al[0]>normal[0]*2&&mm[0]>al[0]*4);
+  assert(al[1]>0&&al[2]>al[1]*4&&mm[1]>0&&mm[2]>mm[1]*10);
+  assert.deepEqual(profile(combined.id),mm);
+  E.setStain();
+  function skull(id){
+    E.setPathology(id);
+    let cortex=0,trabeculae=0;
+    for(let y=4400;y<10400;y+=100)for(let x=14200;x<22200;x+=100){
+      const {part}=E.identify(x,y,2);
+      if(part==='Cortical bone')cortex++;
+      if(part==='Trabecular bone')trabeculae++
+    }
+    return [cortex,trabeculae]
+  }
+  const control=skull(''),lytic=skull('myeloma');
+  assert(lytic[0]<0.75*control[0]&&lytic[1]<0.5*control[1]);
+  assert.deepEqual(skull('amyloid'),control);
+  assert.deepEqual(skull(combined.id),lytic)
+}
 E.setPathology('');
 const tour=stops(),basic=tour.filter(s=>s.basic);
 assert(basic.length>=40&&basic.length<=50);
@@ -177,7 +257,8 @@ for(const s of tour){
 // A colour change by itself is not enough. At high power, each guided
 // field must land in the intended lesion, including sites in a syndrome.
 const markers={
-  amyloid:/Amyloid · /,uip:/UIP · /,nsip:/NSIP · /,
+  amyloid:/(?:Amyloid|AL) · /,myeloma:/Myeloma · /,'myeloma-al':/(?:Myeloma|Amyloid) · /,
+  uip:/UIP · /,nsip:/NSIP · /,
   'renal-vhl':/Clear cell (?:RCC|renal cell carcinoma)|Renal cyst/,
   'serous-cystadenoma':/Serous cystadenoma|Simple pancreatic cyst/,
   hemangioblastoma:/Hemangioblastoma/,
@@ -273,7 +354,8 @@ for(const c of cases){
       // The bilateral overview is centred on the mediastinum. Test
       // the right base inside that frame, then both bases below.
       const chest=st.id==='distribution'&&(c.id==='uip'||c.id==='nsip');
-      const x=chest?-77000:st.x*1000,y=chest?539000:st.y*1000,tag=c.id+' / '+st.t+' / '+sex;
+      const tuft=c===amyloid&&st.id==='renal-comparison';
+      const x=chest?-77000:tuft?-100377:st.x*1000,y=chest?539000:tuft?752145:st.y*1000,tag=c.id+' / '+st.t+' / '+sex;
       const target=c.id==='pdac'&&pdacAnatomy.get(st.id);
       if(target){
         E.setPathology(c.id);
@@ -307,7 +389,10 @@ for(const c of cases){
           assert.equal(tissue[k+3],255);
           q.rgb.forEach((v,ch)=>assert(Math.abs(v-tissue[k+ch])<0.51,tag+' at '+px+' µm/px'))
         }
-        if(member)assert.deepEqual(tissue,render(px,member),tag+' differs alone');
+        // A shared cast can have amyloid in the adjacent glomerulus.
+        // At high power the cast itself must still match the isolated case.
+        const mixed=c===combined&&['fractured-cast','cast-reaction','collecting-duct'].includes(st.id);
+        if(member&&(!mixed||px<=2))assert.deepEqual(tissue,render(px,member),tag+' differs alone');
         const normal=render(px,'');
         if(!different){
           different=normal.some((v,i)=>v!==tissue[i]);
@@ -904,7 +989,9 @@ for(const [id,other,excluded] of [
   assert.deepEqual(at(id),normal,key+' leaked into '+id)
 }
 for(const syndrome of cases.filter(c=>c.members))for(const id of syndrome.members){
-  const {x,y,pl}=cases.find(c=>c.id===id).stops[0];E.setPlane(pl);
+  const fields=cases.find(c=>c.id===id).stops;
+  // Both plasma cell disorders involve marrow. Use a lytic lesion for isolation.
+  const {x,y,pl}=id==='myeloma'?fields.find(s=>s.id==='osteoclast'):fields[0];E.setPlane(pl);
   E.setPathology('');const q=E.identify(x*1000,y*1000,1);
   for(const other of syndrome.members)if(other!==id){
     E.setPathology(other);assert.deepEqual(E.identify(x*1000,y*1000,1),q,other+' leaked into '+id)}

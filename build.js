@@ -90,7 +90,7 @@ if(process.argv.includes('--check')){ // the built engine (typed slots, comments
   const m=fs.readFileSync(path.join(here,'viewer.html'),'utf8').match(/STOPS=\[([\s\S]*?)\n\];/);
   const stops=(new Function('return ['+m[1]+']'))().filter(s=>!s.home);
   for(const c of A.pathologies)for(const st of c.stops)
-    for(const stain of c.stains?['','congo','polarized']:[''])stops.push({...st,path:c.id,stain});
+    for(const stain of ['',...(c.stains||[])])stops.push({...st,path:c.id,stain});
   for(const st of stops){for(const E of [A,B]){E.setPathology(st.path);E.setStain(st.stain);E.setPlane(st.pl|0);E.setSex(st.sex!==undefined?st.sex:0)}
     for(let k=0;k<6;k++){const px=k<3?st.w/900*Math.pow(2,k-1):Math.pow(2,rnd()*9-2),x=st.x*1000+(rnd()-0.5)*st.w,y=st.y*1000+(rnd()-0.5)*st.w;
       A.renderTile(x,y,px,n,a);B.renderTile(x,y,px,n,b);tiles++;

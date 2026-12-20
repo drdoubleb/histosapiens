@@ -6,7 +6,7 @@ Choose **Pathology** in the left panel, or use **Menu** on a phone. Choose a cas
 
 In each two-row comparison, both rows use the same plane, coordinates and scale. The upper row shows normal tissue unless marked *before* or **UIP**. Switch between **Normal** and **Pathology** to repeat the comparison anywhere on the slide. On a phone, the ⇄ button at the top does the same.
 
-These are illustrative sections shown in H&E by default. [Systemic AL amyloidosis](#systemic-al-amyloidosis) also has Congo red and polarized views. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
+These are illustrative sections shown in H&E by default. [The three plasma cell cases](#multiple-myeloma-and-al-amyloidosis) also have simulated immunostains. Both cases with AL amyloidosis include Congo red and polarized views. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
 
 ## Papillary thyroid carcinoma
 
@@ -273,11 +273,58 @@ The selected example of t(8;21) AML has hypercellular marrow, particularly in th
 
 These are sections through blood-filled spaces. They illustrate a case with circulating blasts and reduced red cells and platelets. They cannot supply a differential count. The fusion is a genetic finding and requires testing. Tiny capillaries drawn as isolated red cells retain their usual appearance.
 
+## Multiple myeloma and AL amyloidosis
+
+[Start with both lesions in the kidney](https://www.drdoubleb.com/histosapiens/#case=myeloma-al&finding=renal-comparison). Use the [four buttons above **Findings**](myeloma-viewer.jpg) to change the tissue under the same field. Open **Menu** on a phone to see all four. The three cases illustrate different presentations of a lambda-producing plasma cell clone. Each represents a different patient.
+
+| Selection | In the marrow | In this kidney field |
+| --- | --- | --- |
+| **Normal** | Scattered plasma cells of both light chains | Open tubules and a normal glomerular tuft |
+| [**AL**](https://www.drdoubleb.com/histosapiens/#case=amyloid&finding=renal-comparison) | A small clone among other marrow cells | Amyloid expands the mesangium and capillary walls |
+| [**Myeloma**](https://www.drdoubleb.com/histosapiens/#case=myeloma&finding=renal-comparison) | Sheets of plasma cells | Fractured casts in distal nephron segments, with a preserved tuft |
+| [**Both**](https://www.drdoubleb.com/histosapiens/#case=myeloma-al&finding=renal-comparison) | The same dense infiltrate | Cast nephropathy beside glomerular amyloid |
+
+![A kidney field on the left and a vertebral marrow field on the right, shown in Normal, AL, Myeloma and Both](plasma-cases.webp)
+
+### Two renal lesions in one field
+
+In **Both**, find the dense pink cast at center and the large glomerular tuft just to its right. One precursor protein can injure two compartments in different ways.
+
+1. Switch to [Congo red](https://www.drdoubleb.com/histosapiens/#case=myeloma-al&finding=renal-comparison&stain=congo), then **Polarized**. The extracellular deposits in the glomerulus show apple-green birefringence. The casts remain dark. Glomerular involvement can cause heavy proteinuria.
+2. Choose [Lambda](https://www.drdoubleb.com/histosapiens/#case=myeloma-al&finding=renal-comparison&stain=lambda), then **Kappa**. The casts stain strongly for lambda. Here the glomerular deposits show only weak, variable lambda staining. The case assumes separate typing of the deposits.
+3. Return to **H&E** and zoom into the [fractured cast](https://www.drdoubleb.com/histosapiens/#case=myeloma-al&finding=fractured-cast). Free light chains filtered into the tubules precipitate with uromodulin. Casts can obstruct the tubules and provoke a giant cell reaction, causing acute kidney injury.
+
+![The combined kidney field, glomerulus and cast in H&E, Congo red, polarized Congo red and lambda](myeloma-kidney.webp)
+
+### Finding the clone
+
+[Open the marrow in CD138](https://www.drdoubleb.com/histosapiens/#case=myeloma&finding=marrow-clone&stain=cd138). CD138 outlines plasma cell membranes, including those of normal plasma cells. Compare **Kappa** and **Lambda** in the cytoplasm. In myeloma, sheets of lambda-positive cells surround occasional residual kappa-positive cells. Choose **Normal** to look for both light chains in separate cells. Switch back to **H&E** and look for eccentric nuclei, peripheral clumps of chromatin and a pale perinuclear hof.
+
+![Myeloma marrow, plasma cells and a binucleate cell in H&E, CD138, kappa and lambda](myeloma-stains.webp)
+
+Select [AL at the same location](https://www.drdoubleb.com/histosapiens/#case=amyloid&finding=marrow-clone&stain=lambda). Normal blood cell production and fat are largely preserved. A small plasma cell clone can produce enough amyloidogenic light chain to cause extensive organ disease without overt myeloma.
+
+![Small plasma cell groups in AL marrow, shown in H&E, CD138, kappa and lambda](al-clone.webp)
+
+#### How to read the immunostains
+
+These are targeted simulations with brown chromogen and blue counterstain. CD138 marks plasma cells here. The model omits staining in epithelia and other tissues. The light chain views model selected plasma cells, casts and deposits. Staining intensity is illustrative. Light chain restriction supports clonality. A diagnosis of myeloma also requires clinical and laboratory assessment. The myeloma examples include destructive bone lesions.
+
+### Bone, blood and collecting ducts
+
+In [the skull](https://www.drdoubleb.com/histosapiens/#case=myeloma&finding=skull-lesions), three lytic foci interrupt the diploë. Compare with **Normal** to find the missing trabeculae. Follow the edge of the largest focus to an [osteoclast in a resorption bay](https://www.drdoubleb.com/histosapiens/#case=myeloma&finding=osteoclast). Other foci involve a rib and the right ilium.
+
+![Normal bone above myeloma involving the skull and ilium, including an osteoclast at the eroded surface](myeloma-bone.webp)
+
+In [venous blood](https://www.drdoubleb.com/histosapiens/#case=myeloma&finding=rouleaux), increased plasma proteins favor stacks of red cells. Rouleaux are a nonspecific clue usually sought on a blood smear. In the kidney, compare the giant cell against a cortical cast with the longer cast in a medullary collecting duct.
+
+![Normal tissue above rouleaux, a giant cell against a cast and a longitudinally sectioned collecting duct cast](myeloma-blood.webp)
+
 ## Systemic AL amyloidosis
 
-[Open the case](https://www.drdoubleb.com/histosapiens/#case=amyloid). All 15 findings are in one coronal section. Begin with **H&E** and decide which material is outside the cells. Select **Congo red** to find salmon-red deposits. Choose **Polarized** to examine the same Congo red section under simulated crossed polarizers. Toggle **Normal** at any step to keep the same field and stain.
+[Open the case](https://www.drdoubleb.com/histosapiens/#case=amyloid). All 18 findings are in one coronal section. Begin with **H&E** and decide which material is outside the cells. Select **Congo red** to find salmon-red deposits. Choose **Polarized** to examine the same Congo red section under simulated crossed polarizers. Toggle **Normal** at any step to keep the same field and stain.
 
-[See the stain controls in the viewer](amyloid-viewer.jpg). On a phone, the three stain buttons stay at the top when the menu closes. **Copy link** remembers the view, including the stain and the Normal comparison.
+[See the stain controls in the viewer](amyloid-viewer.jpg). On a phone, the stain buttons stay at the top when the menu closes. **Copy link** remembers the view, including the stain and the Normal comparison.
 
 ![Normal tissue above AL amyloid in myocardium, glomerulus, liver and abdominal fat](amyloid.webp)
 
@@ -301,7 +348,7 @@ In the [space of Disse](https://www.drdoubleb.com/histosapiens/#case=amyloid&fin
 
 **What the stains establish.** The case assumes that separate protein typing has established immunoglobulin light chain (AL) amyloidosis. Transthyretin (ATTR) and other amyloid types can also stain with Congo red and show apple-green birefringence. Identifying the precursor requires typing, for example by mass spectrometry of the deposits.
 
-**Limits of the model.** The polarized view uses a fixed pattern of local orientations to show variation from dim areas to bright green and yellow-green. Real colors also depend on section thickness, staining and optics. This model reserves the bright signal for amyloid and omits other sources of birefringence such as collagen. The fields illustrate selected organ manifestations. They do not simulate the underlying plasma cell clone.
+**Limits of the model.** The polarized view uses a fixed pattern of local orientations to show variation from dim areas to bright green and yellow-green. Real colors also depend on section thickness, staining and optics. This model reserves the bright signal for amyloid and omits other sources of birefringence such as collagen. The last two findings show the small marrow clone. Compare with [overt myeloma in the same field](https://www.drdoubleb.com/histosapiens/#case=myeloma&finding=marrow-clone).
 
 ## Systemic lupus erythematosus
 

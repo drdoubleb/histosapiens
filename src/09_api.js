@@ -108,7 +108,7 @@ function subOut(L,X,Y,dB){for(let i=0;i<L.length;i++){const a=L[i];if(X<a.x0||X>
   const ds=sdf(a.sh,X,Y);gWs=a;return w>=1?ds:dB+(ds-dB)*w}return dB}
 // One sample: the stain at a point, as a colour (cR, cG, cB), and its names (gOrg, gLab).
 function sample(x,y,px){
-  gX=x;gY=y;gP=px;oH=0;oE=0;oR=0;oK=0;oY=0;oAmy=0;gOrg='Glass';gLab='';
+  gX=x;gY=y;gP=px;oH=0;oE=0;oR=0;oK=0;oY=0;oAmy=0;oCD138=0;oKappa=0;oLambda=0;gOrg='Glass';gLab='';
   const P=PL[gPl],X=x/1000,Y=y/1000,e=px/2000;let dB=sdf(P.body,X,Y),app=0;gWs=null;
   for(let i=0;i<tCount;i++){const a=tOutline[i];if(X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
     const ds=sdf(a.sh,X,Y);if(ds<dB){dB=ds;app=tApp[i]}}
@@ -116,7 +116,8 @@ function sample(x,y,px){
   tissueAt(x,y,px,dB<0?dB:0,app,P);
   if(oH<0)oH=0;if(oE<0)oE=0;
   if(secDetail)sectionStain(x,y);
-  if(stainMode)congoColor(x,y,px);
+  if(immuneStain)immuneColor(x,y,px);
+  else if(stainMode)congoColor(x,y,px);
   else{
     cR=250*exp(-(0.65*oH+0.045*oE+0.06*oR+oK+0.10*oY));
     cG=248*exp(-(0.70*oH+0.85*oE+0.82*oR+oK+0.35*oY));
@@ -129,7 +130,7 @@ function sample(x,y,px){
 // compiled into sample() but called, sample by sample, and the hand, which is those tiles, drew 2 to 4% more slowly than before. A change to
 // either of the two is a change to both.
 function sampleS(x,y,px){
-  gX=x;gY=y;gP=px;oH=0;oE=0;oR=0;oK=0;oY=0;oAmy=0;gOrg='Glass';gLab='';
+  gX=x;gY=y;gP=px;oH=0;oE=0;oR=0;oK=0;oY=0;oAmy=0;oCD138=0;oKappa=0;oLambda=0;gOrg='Glass';gLab='';
   const P=PL[gPl],X=x/1000,Y=y/1000,e=px/2000;let dB=sdf(P.body,X,Y),app=0;gWs=null;
   dB=subOut(P.tsub,X,Y,dB);
   for(let i=0;i<tCount;i++){const a=tOutline[i];if(X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
@@ -138,7 +139,8 @@ function sampleS(x,y,px){
   tissueAt(x,y,px,dB<0?dB:0,app,P);
   if(oH<0)oH=0;if(oE<0)oE=0;
   if(secDetail)sectionStain(x,y);
-  if(stainMode)congoColor(x,y,px);
+  if(immuneStain)immuneColor(x,y,px);
+  else if(stainMode)congoColor(x,y,px);
   else{
     cR=250*exp(-(0.65*oH+0.045*oE+0.06*oR+oK+0.10*oY));
     cG=248*exp(-(0.70*oH+0.85*oE+0.82*oR+oK+0.35*oY));

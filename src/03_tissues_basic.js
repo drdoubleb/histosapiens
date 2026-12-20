@@ -227,7 +227,7 @@ function leuko(dx,dy,r,px,t){ // white cell; returns coverage
 }
 // Closely packed cells flatten where they touch. Use the two deepest profiles at
 // a contact, and leave a thin pale seam that fades as the cells become unresolved.
-function packedRed(x,y,px,occ,aml){
+function packedRed(x,y,px,occ,aml,mm){
   const u=(0.8*x+0.6*y)/6.46,v=(0.8*y-0.6*x)/6.46,lim=4.48+0.88*px;
   const range=mn(1,lim/6.46-0.175),i1=floor(u+range),j1=floor(v+range);
   let m=0,first=-1e9,second=-1e9;
@@ -237,6 +237,7 @@ function packedRed(x,y,px,occ,aml){
     const dx=(i+0.5+((h&4095)/4096-0.5)*0.65-u)*6.46,dy=(j+0.5+(((h>>>12)&4095)/4096-0.5)*0.65-v)*6.46;
     if(dx*dx+dy*dy>lim*lim)continue;
     if(aml&&amlCrowded(x,y,dx,dy))continue;
+    if(mm&&mmCoins(x+0.8*dx-0.6*dy,y+0.6*dx+0.8*dy,0,mm))continue;
     const z=redFree(dx,dy,px,3.65,hi(i,j,43)),d=redSection.edge;
     if(d>first){second=first;first=d;m=z}
     else if(d>second)second=d;
@@ -244,7 +245,7 @@ function packedRed(x,y,px,occ,aml){
   return second>-0.45?m*(1-0.37*sstep(0.66,0,first-second)*det(px,0.4,1.6)):m;
 }
 const BLR=1,BLE=0.06;   // blood at low power: the amounts that give the mean colour of the packed red cells drawn at high power
-function blood(x,y,px){
+function blood(x,y,px,mm){
   const aml=pathOn('aml'),occ=aml?168:233;
   gLab='Blood';
   if(px>2&&px<48){
@@ -263,7 +264,8 @@ function blood(x,y,px){
     // cells. Count the red light they displace until both have faded.
     oR-=0.049*sstep(0.5,2.5,px)*det(px,2.5,4)}
   if(px>=4){oR+=farR;oE+=farE;return}
-  let r=packedRed(x,y,px,occ,aml),c=0;
+  let r=packedRed(x,y,px,occ,aml,mm),c=0;
+  if(mm)r=mx(r,mmCoins(x,y,px,mm));
   if(px<2.6){
     // A wider minimum separation keeps even the largest blasts whole.
     const step=aml?AML_STEP:58,jit=aml?AML_JITTER:0.9;
@@ -284,7 +286,7 @@ function blood(x,y,px){
         const dx=(u-i-0.5)*6.46-((z&255)/255-0.5),dy=(v-j-0.5)*6.46-(((z>>>8)&255)/255-0.5);
         const a=(z>>>16)&63,C=redAngles[a+32],S=redAngles[a],q=hyp((dx*C+dy*S)/1.46,(dx*S-dy*C)/1.03),p=aa(1-q,px);
         if(p>0){voro(x-0.8*dx+0.6*dy,y-0.6*dx-0.8*dy,step,jit,43);
-          if(vF>(aml?11:10)||h2(vI,vJ,44)>=(aml?0.76:0.2)){
+          if((vF>(aml?11:10)||h2(vI,vJ,44)>=(aml?0.76:0.2))&&(!mm||!mmCoins(x-0.8*dx+0.6*dy,y-0.6*dx-0.8*dy,0,mm))){
             c=p*det(px,0.45,1);oH+=c*(0.18+(0.96+0.47*speck(x*2,y*2))*sstep(1,0.32,q));oE+=0.2*c;
             if(c>0.5)gLab='Platelet'}}}}}
   // (a pixel that a red cell covers in part passes the light of both parts: its stain is the one that lets that much through, which is less than
@@ -406,6 +408,7 @@ function mwSet(red){
   // Changing the cell spacing invalidates the site and trabecular caches.
   if((red>1)!==(mwRed>1)){mwSI.fill(-1e9);mwBK.fill(-1)}
   mwRed=red;
+  if(red>4){mmSet(red-4);return}
   if(red>1){amlSet(red-2);return}
   const t=0.95*(1-0.62*red);MWP=lut(MWTP,t);{const u=lut(MWTU,t);MWC=1.3+2.7*u;MWQ=u<1?0.6:0.6+0.4*(u-1)}mwL=31+24*mx(0,red-0.3);mwG=mn(1,0.3+6*red);
   const u=mn(9.999,mx(0,red*10)),k=floor(u)*3,f=u-floor(u);mwFE=mix(MWF[k],MWF[k+3],f);mwFH=mix(MWF[k+1],MWF[k+4],f);mwFR=mix(MWF[k+2],MWF[k+5],f);
@@ -523,9 +526,11 @@ function mwSize(i,j,cx,cy,k,step){
   return mwSR[k]=r
 }
 function marrow(x,y,px,red){
-  const aml=red>1;
-  gLab=aml?'Leukemic marrow':red>0.5?'Haematopoietic marrow':'Fatty marrow';
-  if(red!==mwRed)mwSet(red);
+  const aml=red>1,mm=!aml&&red>0.3&&pathOn('myeloma'),al=!mm&&red>0.3&&pathOn('amyloid'),
+    key=mm?4+red:red;
+  gLab=mm?'Myeloma · infiltrated marrow':aml?'Leukemic marrow':red>0.5?'Haematopoietic marrow':'Fatty marrow';
+  if(key!==mwRed)mwSet(key);
+  if(mm&&immuneStain&&px>48){oCD138=0.197*(1-mwPF);oLambda=0.35*(1-mwPF);oKappa=0.0045*(1-mwPF)}
   const fE=mwFE,fH=mwFH,fR=mwFR,MWE=mwCE,MWH=mwCH,MWR=mwCR;
   if(px>900){oE+=fE;oH+=fH;oR+=fR;return}
   if(px>48){
@@ -547,7 +552,7 @@ function marrow(x,y,px,red){
   // A megakaryocyte is whole wherever its own centre lies in cellular marrow, clear of bone: the fat cells around it give way, and no other cell overlaps it.
   let mk=false,mDx=0,mDy=0;
   if(px<8){voro(x,y,200,0.9,38);const hm=h2(vI,vJ,39);
-    if(hm<(aml?0.12:0.9)&&vF<34&&cellInr(vI,vJ,200,0.9,38)>23){mDx=vDx;mDy=vDy;const r=vF,cx=x-mDx,cy=y-mDy;
+    if(hm<(aml||mm?0.12:0.9)&&vF<34&&cellInr(vI,vJ,200,0.9,38)>23){mDx=vDx;mDy=vDy;const r=vF,cx=x-mDx,cy=y-mDy;
       if(fatRoom(cx,cy)>3&&trabN(cx,cy)>0.15){mk=true;
         if(r<21){gLab='Megakaryocyte';const c=aa(19-r,px);
           const a=hm*90,d1=hyp(mDx-5*cos(a),mDy-5*sin(a)),d2=hyp(mDx+4*cos(a+1),mDy+4*sin(a+1)),d3=hyp(mDx-3*cos(a+2.4),mDy+5*sin(a+2.4)),d4=hyp(mDx+1,mDy-1);
@@ -555,7 +560,12 @@ function marrow(x,y,px,red){
           oE+=mix(mix(MGE,0.03,ci),0.62*(0.94+0.12*vnoise(x/2.2,y/2.2,41))+0.3*line(19-r,0.5,px),c);oH+=c*2.1*aa(5.2-dm,px)*(0.75+0.5*vnoise(x*0.9,y*0.9,40))+MGH*(1-ci)*(1-c);return}}}}
   let E=0.03,H=0,R=0,cE=0,cH=0,cR=0;
   if(ci>0&&px<4){const ang=h2(fI,fJ,12)*TAU,da=abs(wrapA(atan2(fDy,fDx)-ang));H=1.9*aa((1-hyp((sF-1)/1.5,da*fF/6.5))*1.5,px)*det(px,2,4)}   // the fat cell's own nucleus, flattened against its rim
-  if(co<1){
+  if(mm&&co<1){
+    const e=oE,h=oH,r=oR,room=(isFat||b<19)?0:1e9;
+    mmPlasmaField(x,y,px,room,true,null,mk,mDx,mDy);
+    cE=oE-e;cH=oH-h;cR=oR-r;oE=e;oH=h;oR=r;
+    if(immuneStain){oCD138*=1-co;oKappa*=1-co;oLambda*=1-co}
+  }else if(co<1){
     // cellular marrow
     cE=MGE;cH=MGH;   // the loose ground between the cells
     if(px<7.5){
@@ -606,6 +616,13 @@ function marrow(x,y,px,red){
             if(c){
               cH+=amlH-MGH*c;cE+=amlE-MGE*c;
               if(c>0.5&&px<2.5&&c+nM>best){best=c+nM;gLab=amlRod>0.45?'Auer rod':'Myeloblast'}}}}
+        else if(al&&sd>4.8&&room>5.82&&t<0.94&&alClone(sI,sJ,cx,cy)){
+          const c=alProfile(sDx,sDy,px,t2*TAU,span,fade);
+          if(c){
+            cE+=mmE-MGE*c;cH+=mmH-MGH*c;
+            if(c>0.5&&px<2.5&&c+nM>best){best=c+nM;gLab='AL · plasma cell'}
+          }
+        }
         else if(t<0.94){
           // A little ellipticity, a softly uneven edge and independently
           // stained rims. Where two profiles meet, prefer the label of the
@@ -643,6 +660,7 @@ function marrow(x,y,px,red){
           if(t>0.987&&sd>5&&room>5.6&&span>3.12){
             const e=oE;gLab='';
             cH+=fade*plasmaCell(sDx,sDy,px,1,4.82,t2*TAU);
+            if(immuneStain)mmBackground(sDx,sDy,px,t2*TAU,sI,sJ,fade);
             cE+=(oE-e)*fade;oE=e;
             if(gLab==='Plasma cell'&&px<2.5&&1+nM>best)best=1+nM;else gLab=old
           }else{
@@ -759,6 +777,7 @@ function bone(x,y,px,dep,ct,red,tr,shp){ // tr: how much spongy bone the marrow 
             h=nucl(vDx,vDy,4.3,1.45,sgY/len,-sgX/len,px,1.88,0.2)}}}
       oH=mix(oH,h0,f)+mix(0.063*f,h,det(px,1.5,5))}
     return}
+  if(pathOn('myeloma')&&gPl===0&&mmLysis(x,y,px,dep,ct,shp))return;
   if(dep<ct){
     // The endosteum lines the marrow cavity as well as the trabeculae.
     // Give its flat cells the last 2.55 µm of the shell. Leave the roots
