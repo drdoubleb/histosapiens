@@ -40,7 +40,18 @@ function plateRelief(s){
   return 120*(vnoise(s/491,1,1816)-0.5)+42*(vnoise(s/90,1,1817)-0.5)
 }
 function attachment(s){
-  return pathOn('accreta')||pathOn('increta')||pathOn('percreta')?sstep(5200,2350,abs(s)):0
+  if(pathOn('placenta')||s< -16600||s>21000)return 0;
+  // A broad area of absent decidua. At either end, short runs of
+  // residual decidua alternate with more superficial attachment.
+  if(s>=-10800&&s<=15300){
+    // In the adherent section a little decidua survives at two septal
+    // roots. The corresponding sites lie within the deeper lobules.
+    if(pathOn('accreta'))return 1-0.32*bump(s,-6710,1390)-0.54*bump(s,5430,1030)
+      -0.23*bump(s,-3170,590)-0.37*bump(s,10800,815);
+    return 1
+  }
+  const u=s+1190*(vnoise(s/1290,0,1918)-0.5)+390*(vnoise(s/470,0,1919)-0.5);
+  return sstep(-15700,-11600,u)*sstep(20100,16100,u)
 }
 function gravidWall(x,y,px,d,o){
   const X=x/1000,Y=y/1000;
@@ -68,12 +79,15 @@ function gravidWall(x,y,px,d,o){
     }
   }
   const through=pathOn('percreta'),deep=through||pathOn('increta');
-  if(z>=wall&&!(through&&z<10400&&Y>811&&Y<821&&X< -73))return false;
+  if(z>=wall&&!(through&&z<11400&&Y>808&&Y<825&&X< -73))return false;
   const s=1000*(sarc(o.sh,X,Y)-o.bed);
-  if(deep&&z>230&&z<(through?10400:5890)&&abs(s)<2950&&(z>1450||abs(s)<1755)){
+  // End between anchoring villi at either shoulder of the intramural bed.
+  const within=s> -9945&&s<13455;
+  if(deep&&within&&z>230&&z<(through?11400:6740)){
     if(intramuralVilli(x,y,px,s,z,o,through))return
   }
   if(z>=wall)return false;
+  if(through&&z>4200&&z<8115&&s> -13000&&s<16000&&bedVessel(x,y,px,s,z,o))return;
   if(z>wall-185&&Y<851){
     const dep=wall-z;
     if(dep<2.5)serosalFace(s,dep,px);
@@ -135,7 +149,7 @@ function gravidWall(x,y,px,d,o){
   }
   gOrg='Placenta';
   const gap=g-coat;
-  if(px<62&&(!deep||abs(s)>=1755)&&h<1050&&gap>0&&limit===1&&septum<10){
+  if(px<62&&(!deep||!within)&&h<1050&&gap>0&&limit===1&&septum<10){
     if(placentalFoot(x,y,px,s,h,gap,focus,o)&&px>12)unresolvedVilli(x,y,detL(px,12,62));
     return
   }
@@ -154,8 +168,12 @@ function maternalVessel(x,y,px,spacing,o,basal){
   const u=(x-vDx)/1000,v=(y-vDy)/1000,z=1000*sdf(o.sh,u,v);
   if(deep){
     if(z<1660||z>7600||y-vDy>849000)return false
-    if((pathOn('increta')||pathOn('percreta'))&&abs(v-815)<5&&
-       villousExtent(1000*(sarc(o.sh,u,v)-o.bed),z,pathOn('percreta'))> -2*R-80)return false
+    const through=pathOn('percreta');
+    if((through||pathOn('increta'))&&abs(v-817)<20&&u< -64){
+      const s=1000*(sarc(o.sh,u,v)-o.bed);
+      if(villousExtent(s,z,through)> -2*R-80)return false;
+      if(through&&z>3870&&s> -13400&&s<16400&&bedVesselGap(s,z)<1.9*R+90)return false
+    }
   }else{
     if(z<120||v>849&&u> -35)return false;
     const s=1000*(sarc(o.sh,u,v)-o.bed),muscle=muscleBoundary(s),

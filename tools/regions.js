@@ -470,7 +470,10 @@ module.exports=[
     px:[0.25,1,1.8,4,5.3,5.4,6,6.2,8,11.9,12,16,28.9,29,61.9,62,128,512],tiles:1,
     points:[[-12.1,863.18,'internal os'],[-8,834,'free membranes'],[-51.5,783.45,'umbilical vein'],
       [-59.12332,777.13515,'cord insertion'],[-58.21366,792.97506,'amnion'],[-58.75566,792.97732,'chorionic artery'],
-      [-66.255,783.34,'stem villus'],[-66.958,783.012,'trophoblast'],[-73.295,801.36,'basal plate'],
-      [-73.85,801.42,'decidua'],[-71.90662,814.22147,'attachment'],[-78,791,'myometrium'],
+      [-66.255,783.34,'stem villus'],[-66.958,783.012,'trophoblast'],[-74.5,789.3,'basal plate'],
+      [-74.93248,789.10651,'decidua'],[-71.90662,814.22147,'attachment'],[-78,791,'myometrium'],
+      [-73.8215,805.15385,'upper attachment'],[-67.51769,828.15503,'lower attachment'],
+      [-76.05707,806.32264,'upper muscle'],[-71.69081,825.45995,'lower muscle'],
+      [-79.05329,808.28267,'upper vessels'],[-75.47864,823.81056,'lower vessels'],
       [-75.11219,815.00531,'deep muscle'],[-79.00172,815.93787,'serosa'],[-79.29132,816.01646,'outside uterus']].map(p=>[1,0,...p])})),
 ];

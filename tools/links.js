@@ -224,18 +224,32 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await desktop.click('#sexsw [data-sex="0"]');
     assert.equal(await desktop.textContent('#showNormal'),'Normal placenta');
     await desktop.click('#showCase');await at(desktop,'accreta',placentalFrame);
-    // The depth comparison keeps its named finding and updates the caption.
-    await hash('case=accreta&finding=wall-depth');
-    const wall=await read(desktop);
-    // The projecting villi are left of centre. Keep their outer edge
-    // beside the comparison panel even when the panel stays open.
-    const room=await desktop.evaluate(()=>innerWidth/2-document.getElementById('side').getBoundingClientRect().right);
-    assert(wall[0]-room*wall[2]<-80500,'comparison panel hides the outermost villi');
-    for(const id of ['increta','percreta','accreta']){
-      await desktop.click('[data-compare='+id+']');await at(desktop,id,wall);
-      await updated({case:id,finding:'wall-depth',x:null});
-      const finding=cases.find(c=>c.id===id).stops.find(s=>s.id==='wall-depth');
-      assert.equal(await desktop.textContent('#stops [aria-current="true"] .s'),finding.s)
+    // At low power, frame both ends of the lesion with intact wall,
+    // fat and placenta. The closer view straddles the upper transition.
+    const regions={
+      'wall-depth':[-84000,798000,-59000,834000],
+      'placental-bed':[-78000,798000,-69000,806500]
+    };
+    const visibleBed=async(pg,id,finding)=>{
+      const stop=accreta.stops.find(s=>s.id===finding);
+      await at(pg,id,[stop.x*1000,stop.y*1000]);
+      // Each corner must land on the slide, clear of the viewer panels.
+      assert(await pg.evaluate(([left,top,right,bottom])=>{
+        const [x,y,scale]=histo.view();
+        return [left,right].every(u=>[top,bottom].every(v=>
+          document.elementFromPoint(innerWidth/2+(u-x)/scale,innerHeight/2+(v-y)/scale)?.id==='view'))
+      },regions[finding]),finding+' clipped or obscured');
+      return read(pg)
+    };
+    for(const finding of Object.keys(regions)){
+      await hash('case=accreta&finding='+finding);
+      const frame=await visibleBed(desktop,'accreta',finding);
+      for(const id of ['increta','percreta','accreta']){
+        await desktop.click('[data-compare='+id+']');await at(desktop,id,frame);
+        await updated({case:id,finding,x:null});
+        const stop=cases.find(c=>c.id===id).stops.find(s=>s.id===finding);
+        assert.equal(await desktop.textContent('#stops [aria-current="true"] .s'),stop.s)
+      }
     }
     // An exact field shared on the normal side retains the last comparison.
     const outerWall=[-79000,815860,0.5];
@@ -408,6 +422,13 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     assert.deepEqual(await field(''),decidua);
     await phone.tap('#hide');await phone.tap('#backCases');
     assert.notDeepEqual(await field(''),decidua);
+    for(const finding of Object.keys(regions)){
+      await phone.goto(url+'#case=increta&finding='+finding);
+      const frame=await visibleBed(phone,'increta',finding);
+      await phone.tap('#hide');await phone.tap('[data-compare=percreta]');
+      await at(phone,'percreta',frame);
+      await phone.tap('#quickCase');await at(phone,'',frame);
+    }
     await phone.goto(exactBed.href);
     await at(phone,'',outerWall);
     const serosa=await field('');
