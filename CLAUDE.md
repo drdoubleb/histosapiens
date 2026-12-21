@@ -1,6 +1,6 @@
 # Working on Histo sapiens
 
-Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 1582 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
+Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 1585 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
 
 The owner is a pathologist. He reads the slide, not the code, and the audience is other pathologists. What matters is that the histology is right at every magnification and that zooming is smooth.
 
@@ -40,7 +40,7 @@ The checks prove that every pixel has a colour and a name. They do not look at t
 - **Say what it cost, at the top**, in the order the owner cares about it:
   1. **Drawing, everywhere else: nothing.** A new piece must cost no time outside its own box. `time.js tour` has to come out level; a few per cent that keeps its sign over the rounds is a cost, and it compounds over every piece to come. The hand, as first built, asked every sample on the slide whether it lay in the hand, and made the whole body 2% slower.
   2. **Drawing, in the piece itself: no heavier than the thyroid.** Time its heaviest tiles beside `"thyroid 20 270"`, the heaviest ordinary tile of the coronal slide (about 4 ms a 64-pixel tile here). A tile that takes longer wants a reason.
-  3. **Memory: say it.** Every worker keeps its own copy of each plane it has drawn (up to three workers on both phones and desktops). Use `node tools/memory.js` on Linux for the browser footprint, including workers, tiles and rendering overhead. This is what will limit the slide on a phone, not the size of the page.
+  3. **Memory: say it.** Every worker keeps its own copy of each plane it has drawn (up to three workers by default, up to six with High performance on desktop). Use `node tools/memory.js` on Linux for the browser footprint, including workers, tiles and rendering overhead. This is what will limit the slide on a phone, not the size of the page.
   4. **Set-up time and page bytes: say them.** The owner would rather have the anatomy than a small page, and set-up counts once.
   The hand and wrist is the yardstick for a new piece of anatomy: 22 KB of page, about 0.2 s of set-up and 6.6 MB of memory for the pair. Ask before polishing a piece that will cost much more than that in any of the three, or that breaks 1 or 2.
 - **One component to a pull request** when the work is new anatomy. Four rounds in one pull request cannot be reviewed well.
