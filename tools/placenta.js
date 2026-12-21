@@ -32,7 +32,7 @@ for(const id of [...ids,c.normalCase]){
   select(id);
   for(const px of [4096,1024,512]){
     // Include the fibrin at the tip of the extrauterine projection.
-    for(const [cx,cy] of [[x,y],[-80305,816200]]){
+    for(const [cx,cy] of [[x,y],[-80673,816343]]){
       const u=cx-16.5*px,v=cy-16.5*px;
       overview.push({id,px,u,v,a:tile(u,v,px)})
     }
@@ -60,12 +60,17 @@ assert(decidua>400,'thin or absent decidua in normal implantation');
 
 // Find both sides of the normal wall independently on every row. Keep
 // the actual tissue, including the fat on the far side of the serosa.
-const wall=[];
-for(let v=y-4500;v<=y+4500;v+=75){
+const wall=[],edges=[];
+for(let v=y-11700;v<=y+16800;v+=150){
+  const centre=x+0.25*(v-y);
   let inner,outer;
-  for(let u=x+2000;u>=x-11000;u-=75){
+  for(let u=centre+2600;u>=centre-11000;u-=100){
     const p=at(u,v);
-    if(p.part==='Myometrium')inner??=u;
+    if(inner===undefined&&p.part==='Myometrium'){
+      inner=u;
+      while(at(inner+1,v).part==='Myometrium')inner++;
+      edges.push([inner,v])
+    }
     if(p.part==='Serosa')outer??=u;
     if(inner!==undefined)wall.push({u,v,p,depth:inner-u})
   }
@@ -103,12 +108,17 @@ for(let u=-67000;u<-66500;u+=5)for(let v=783200;v<783700;v+=5)villi.add(at(u,v).
 for(const name of ['Syncytiotrophoblast','Villous cytotrophoblast','Fetal capillary · red blood cell',
   'Intervillous space · maternal red blood cell'])assert(villi.has(name),name);
 // Distant villi, an uninvolved basal plate and the dome of the bladder.
-const remote=[[-67000,783200,1],[-73295,801360,4],[-45100,865000,128]];
+const remote=[[-67000,783200,1],[-74500,789300,4],[-45100,865000,128]];
 const controls=remote.map(args=>tile(...args));
 
 select(c.id);
 assert.match(at(x,y).part,/Accreta.*[Aa]nchoring villus/);
 assert.match(at(edge+1,y).part,/Accreta/);
+// The scan runs from superior to inferior. Count distinct rows with
+// villi directly against muscle, allowing spared patches.
+const span=rows=>rows.at(-1)-rows[0],contacts=[];
+for(const [u,v] of edges)if(/^Accreta · Anchoring villus/.test(at(u+1,v).part))contacts.push(v);
+assert(contacts.length>=10&&span(contacts)>16000,'accreta confined to a narrow focus');
 for(const {u,v,p} of wall)assert.deepEqual(at(u,v),p,'accreta displaced the wall at '+u+','+v);
 const focus=tile(x,y,32);
 assert.notDeepEqual(focus,normal);
@@ -122,12 +132,24 @@ assert.deepEqual(tile(x-18,y-16,0.5),contact);
 // Increta reaches deep muscle and leaves a covering of intact uterine
 // wall. Only percreta crosses the serosa and reaches the outer fat.
 const sites=[[x-100,y-80],[-67000,783200]];
+// Measure vessel area in a fixed strip of outer muscle on either side
+// of the breach. Both the sampled points and denominator stay fixed.
+const flanks=wall.filter(({v,depth})=>depth>=5800&&depth<=7100&&
+  Math.abs(v-y-1600)>4000&&Math.abs(v-y-1600)<11500);
+const vessel=p=>p.part==='Myometrial artery'||p.part==='Myometrial vein';
+const baseline=flanks.filter(({p})=>vessel(p)).length;
 for(const id of ['increta','percreta']){
   select(id);
+  const vascular=flanks.filter(({u,v})=>vessel(at(u,v))).length;
+  if(id==='percreta')assert(vascular>2*baseline&&vascular>0.06*flanks.length,'missing enlarged vessels beside breach');
+  else assert.equal(vascular,baseline,'outer vascular changes in increta');
+  const cores=[],residual=new Set(),breach=[];
   let deep,surface,outside,maxDepth=1500;
   for(const {u,v,p,depth} of wall){
     const q=at(u,v);
-    if(id==='increta'&&depth>6000)assert.deepEqual(q,p,'increta disturbed the outermost wall');
+    if(id==='increta'&&depth>6300)assert.deepEqual(q,p,'increta disturbed the outermost wall');
+    const mid=depth>1500&&depth<4400;
+    if(mid&&q.part==='Myometrium')residual.add(v);
     // Count fetal capillaries and stromal cores, so extending the
     // intervillous space or fibrin alone cannot satisfy these checks.
     if(!q.part.toLowerCase().startsWith(id+' · '))continue;
@@ -135,13 +157,16 @@ for(const id of ['increta','percreta']){
       deep=[u,v];maxDepth=depth
     }
     if(!q.part.endsWith('villus · stroma'))continue;
-    if(p.part==='Serosa')surface??=[u,v];
+    if(mid&&p.part==='Myometrium')cores.push(v);
+    if(p.part==='Serosa'){surface??=[u,v];breach.push(v)}
     if(p.organ==='Mesentery')outside??=[u,v]
   }
+  const mixed=[...new Set(cores)].filter(v=>residual.has(v));
+  assert(mixed.length>=12&&span(mixed)>12000,id+' needs villi between residual bundles across the placental bed');
   assert(deep,id+' missing fetal capillaries in deep muscle');
   sites.push(deep);
   if(id==='percreta'){
-    assert(surface&&outside,'percreta must extend through and beyond serosa');
+    assert(surface&&outside&&span(breach)>3500,'percreta must cross a broad stretch of serosa and reach the fat');
     sites.push(surface,outside)
   }
 }
@@ -174,4 +199,4 @@ for(const [pl,sx,u,v] of [[0,0,0,838000],[1,1,-64000,774000],[1,1,x,y],[2,0,2700
 for(const [id,a] of [[c.normalCase,normal],[c.id,focus],['',resting]]){
   select(id);assert.deepEqual(tile(x,y,32),a)
 }
-console.log('Placenta passed: cord, cavity, villi, decidua and matched surface, intramuscular and transserosal attachment.');
+console.log('Placenta passed: cord, cavity, villi, decidua, breadth and depth of attachment, serosa and myometrial vessels.');

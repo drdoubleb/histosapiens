@@ -298,21 +298,25 @@ Start with a [stem villus](https://www.drdoubleb.com/histosapiens/#case=accreta&
 
 At the [intact basal plate](https://www.drdoubleb.com/histosapiens/#case=accreta&finding=anchoring-villus), an anchoring villus meets a trophoblast column and a band of fibrinoid. Decidua basalis separates the villi from the myometrium. This part of the placental bed is the same in all four views.
 
-![Normal implantation above and focal accreta below, from the loss of the decidual band to direct contact between an anchoring villus and smooth muscle](accreta.webp)
+![Normal implantation above and accreta below. Two separate sites show anchoring villi directly against smooth muscle.](accreta.webp)
 
-Move down the wall to the [focus of accreta](https://www.drdoubleb.com/histosapiens/#case=accreta&finding=placental-bed). Switch between **Normal placenta** and **Accreta**. The decidua disappears over a short stretch. At [direct attachment](https://www.drdoubleb.com/histosapiens/#case=accreta&finding=direct-attachment), villous trophoblast abuts myometrium. The villi remain on the surface of the muscle.
+Follow the [anterior wall](https://www.drdoubleb.com/histosapiens/#case=accreta&finding=wall-depth) from top to bottom. In **Normal placenta**, a pale band of decidua separates the villi on the right from the pink muscle on the left. Switch to **Accreta**. The band [thins and disappears](https://www.drdoubleb.com/histosapiens/#case=accreta&finding=placental-bed) over a broad area. Look for small remnants near the bases of the septa. The underlying muscle keeps its full thickness.
+
+At [direct attachment](https://www.drdoubleb.com/histosapiens/#case=accreta&finding=direct-attachment), villous trophoblast abuts the muscle surface. Find the same relationship [about 9 mm lower down](https://www.drdoubleb.com/histosapiens/#case=accreta&finding=lower-bed). Both sites show how far the abnormal attachment extends along the wall.
 
 ## Placenta increta and percreta
 
-Open [Depth of implantation](https://www.drdoubleb.com/histosapiens/#case=increta&finding=wall-depth). The placenta is on the right and the fat outside the uterus is on the left. Switch among **Normal placenta**, **Accreta**, **Increta** and **Percreta** without moving the field. These are four alternative sections at the same site.
+Open [Depth of implantation](https://www.drdoubleb.com/histosapiens/#case=increta&finding=wall-depth). The placenta is on the right and the fat outside the uterus is on the left. Switch among **Normal placenta**, **Accreta**, **Increta** and **Percreta** without moving the field. Each view models a different pattern at the same site. The dimensions illustrate how extent along the bed and depth into the wall can vary independently.
 
 ![Matched sections in normal implantation, accreta, increta and percreta. Villi lie within the muscle in the last two rows and cross the serosa only in the last row.](placenta-spectrum.webp)
 
-In [increta](https://www.drdoubleb.com/histosapiens/#case=increta&finding=intramural-villi), look for islands of smooth muscle among the villi. At higher power, compare a [muscle bundle cut across its short axis](https://www.drdoubleb.com/histosapiens/#case=increta&finding=muscle-bundle) with the stem villus below it. The villus has a trophoblast rim, stromal core and fetal vessels. Follow the villi to their [deepest margin](https://www.drdoubleb.com/histosapiens/#case=increta&finding=deep-margin), then step back to find the [intact outer muscle and serosa](https://www.drdoubleb.com/histosapiens/#case=increta&finding=outer-wall).
+In [increta](https://www.drdoubleb.com/histosapiens/#case=increta&finding=intramural-villi), groups of villi merge at different depths. Look for islands of smooth muscle among them. At higher power, compare a [muscle bundle cut across its short axis](https://www.drdoubleb.com/histosapiens/#case=increta&finding=muscle-bundle) with the stem villus below it. The villus has a trophoblast rim, stromal core and fetal vessels. Follow one group to its [deep margin](https://www.drdoubleb.com/histosapiens/#case=increta&finding=deep-margin), then step back to find the [intact outer muscle and serosa](https://www.drdoubleb.com/histosapiens/#case=increta&finding=outer-wall).
 
-![The outer wall, edge of the interrupted serosa and fibrin-covered villi in adjacent fat in percreta, with normal tissue above each field](percreta.webp)
+![The outer wall, dilated maternal vessels, edge of the interrupted serosa and villi beside fat in percreta, with normal tissue above each field](percreta.webp)
 
-In [percreta](https://www.drdoubleb.com/histosapiens/#case=percreta&finding=serosal-surface), villi extend through the full thickness of the myometrium. Trace the [upper end of the interrupted serosa](https://www.drdoubleb.com/histosapiens/#case=percreta&finding=serosal-edge) and follow the villi [beyond the uterus](https://www.drdoubleb.com/histosapiens/#case=percreta&finding=beyond-serosa). Switch to **Normal placenta** here to see fat throughout the field. This focus lies above the bladder, which remains uninvolved.
+In [percreta](https://www.drdoubleb.com/histosapiens/#case=percreta&finding=serosal-surface), villi extend through the full thickness of the myometrium near the center. Above and below, the villi end within the wall. Find the [enlarged maternal vessels](https://www.drdoubleb.com/histosapiens/#case=percreta&finding=wall-vessels) in the remaining muscle and compare them with the small vessels inside the villi.
+
+Trace the [upper end of the interrupted serosa](https://www.drdoubleb.com/histosapiens/#case=percreta&finding=serosal-edge) and follow the villi [beyond the uterus](https://www.drdoubleb.com/histosapiens/#case=percreta&finding=beyond-serosa). Switch to **Normal placenta** here to see fat throughout the field. The affected bed lies above the bladder, which remains uninvolved.
 
 Use **All cases** or **Tours** to return to the nonpregnant slide.
 
