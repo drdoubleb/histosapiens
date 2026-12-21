@@ -121,7 +121,10 @@ function showStains(panel,c,id,value){
   if(panel.modes!==modes){
     panel.modes=modes;
     panel.classList.toggle('pairs',modes.length===1||modes.length===3);
-    panel.classList.toggle('expanded',modes.length>5||comparisonGroups.get(c)?.length>3);
+    // A matched normal reference takes a second row above the stains
+    // in the sidebar. Reserve room for the findings on short screens.
+    const matched=panel.id==='stains'&&!!c.normalCase;
+    panel.classList.toggle('expanded',matched||modes.length>5||comparisonGroups.get(c)?.length>3);
     panel.replaceChildren(note);
     for(const key of ['',...modes]){
       const {name,label,title,symbol,ihc}=eng.stains.get(key),b=document.createElement('button');

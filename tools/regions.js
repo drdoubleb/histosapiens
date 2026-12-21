@@ -476,4 +476,10 @@ module.exports=[
       [-76.05707,806.32264,'upper muscle'],[-71.69081,825.45995,'lower muscle'],
       [-79.05329,808.28267,'upper vessels'],[-75.47864,823.81056,'lower vessels'],
       [-75.11219,815.00531,'deep muscle'],[-79.00172,815.93787,'serosa'],[-79.29132,816.01646,'outside uterus']].map(p=>[1,0,...p])})),
+  ...['complete-mole','partial-mole'].map(path=>({name:path,path,about:'hydatidiform mole, villi, maternal interface and uterine cavity',
+    px:[0.25,1,1.25,2,4,5.2,5.3,5.9,6,8,15.9,16,32,62,128,454,455,512],tiles:1,
+    points:[[-12.1,863.18,'internal os'],[-34,809,'uterine cavity'],[-51.56651,783.4567,'cord comparison'],
+      [-74.93248,789.10651,'decidua'],[-74.754,782.827,'basal plate'],[-70.357,781.734,'cistern'],[-69.941,784.685,'trophoblast'],
+      ...(path==='partial-mole'?[[-65.092,782.033,'pseudoinclusion'],[-65.572,785.829,'nucleated fetal red cell']]:
+        [[-66.366,783.134,'karyorrhexis'],[-7.7,834,'posterior decidua']])].map(p=>[1,0,...p])})),
 ];

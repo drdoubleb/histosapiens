@@ -15,6 +15,8 @@ function stainLibrary(){
       scope:'Plaques in the affected cerebral cortex and hippocampus in this section.'}],
     ['ptau',{ihc:true,name:'Phospho-tau',title:'Phosphorylated tau',
       scope:'Tangles, neuropil threads and dystrophic neurites in the affected cortex and hippocampus.'}],
+    ['p57',{ihc:true,name:'p57',title:'p57 · nuclear expression',
+      scope:'Check decidua first, then villous cytotrophoblast and stromal nuclei.'}],
     ['p53',{ihc:true,name:'p53',title:'p53 · nuclear expression',
       scope:'Tubo-ovarian carcinoma, its implants and tubal epithelium. This case shows an overexpression pattern.'}],
     ['muc4',{ihc:true,name:'MUC4',title:'MUC4 · cytoplasmic expression',
@@ -127,6 +129,42 @@ function placentalCases(){
       normalCase:'placenta',normalLabel:'Normal placenta',compareGroup:'pas',compareLabel:short,
       aliases:'placenta accreta spectrum PAS placental pathology pregnancy pregnant uterus gravid '+(deeper?'myometrial invasion uterine serosa':'normal placenta decidua chorionic villi umbilical cord'),
       summary,stops:deeper?[wall,...bed,...depth,...normal]:[...normal,...bed,wall,...depth]}
+  })
+}
+
+// Both sections are oriented like the normal placental comparison.
+// Shared finding IDs let the reader change cases at the same location.
+function molarCases(){
+  return ['complete-mole','partial-mole'].map((id,i)=>{
+    const kind=i?'Partial':'Complete';
+    return {id,short:kind+' mole',name:kind+' hydatidiform mole',type:'Conditions',system:'Female reproductive',sex:0,
+      normalCase:'placenta',normalLabel:'Normal placenta',compareGroup:'moles',compareLabel:kind,stains:['p57'],
+      aliases:'molar pregnancy gestational trophoblastic disease GTD placenta gravid uterus hydropic chorionic villi cisterns p57 '+(i?'partial mole PHM triploidy scalloping pseudoinclusions':'complete mole CHM androgenetic'),
+      summary:i?'Compare two populations of villi. Look for irregular outlines, focal trophoblast proliferation and nucleated fetal red cells. Check p57 alongside the complete mole.':
+        'Follow diffuse villous swelling from the uterine cavity to individual cisterns. Compare the proliferating trophoblast and villous p57 expression with a partial mole.',
+      stops:[
+        {id:'gravid-uterus',t:'Gravid uterus',x:-32,y:809,w:186000,h:175000,pl:1,
+          s:i?'An amniotic cavity and a short segment of cord remain in this example. Look for large pale villi in the disc at left. Switch to Complete to see the extent of the change.':
+            'Swollen villi fill the uterine cavity. There is no amniotic sac or cord. Follow the inner edge of the muscular wall to see that the villi stay inside the cavity.'},
+        {id:'villous-pattern',t:i?'Two villous populations':'Diffuse villous swelling',site:'Chorionic villi',x:-66.5,y:783,w:13100,h:8700,pl:1,
+          s:i?'Large pale villi with deeply indented borders lie among groups of much smaller villi. Switch to Complete and compare the distribution of swelling.':
+            'Scan across the field. Most villi are enlarged, with round or lobulated outlines and conspicuous dark rims. Compare the size range in Partial and Normal placenta.'},
+        {id:'cisterns',t:'Stromal cisterns',x:-70.357,y:781.734,w:3650,h:2850,pl:1,
+          s:'Look for empty spaces opening up within the edematous villous stroma. Unlike blood vessels these cavities have no endothelial lining.'},
+        {id:'villous-contour',t:i?'Trophoblastic pseudoinclusion':'Villous outline',x:-65.092,y:782.033,w:910,pl:1,
+          s:i?'Follow the folded surface into a deep cleft. A fold cut across can leave an apparent island of trophoblast inside the villus.':'Follow the thick, irregular bands of trophoblast on either side of the maternal blood. In Partial, look for a ring of trophoblast within the villus.'},
+        {id:'trophoblast',t:'Villous trophoblast',x:-69.941,y:784.685,w:455,pl:1,
+          s:i?'Look for a small tuft of proliferating trophoblast. The covering thins again along most of the surface.':
+            'Dark multinucleated syncytiotrophoblast overlies pale individual cytotrophoblasts. Compare the thickness of this mantle with Partial.'},
+        {id:'villous-stroma',t:i?'Fetal capillary':'Avascular stroma',x:-65.59826,y:785.82529,w:226,pl:1,
+          s:i?'Find a nucleated red cell inside a fetal capillary in the smaller villus. Maternal red cells lie outside the villus.':
+            'Scattered stromal cells lie in loose edematous tissue. Look for the absence of patent fetal vessels in these villi.'},
+        {id:'p57-control',t:'p57 control',site:'p57',x:-74.754,y:782.827,w:430,pl:1,
+          s:'Select p57. Brown nuclei in maternal decidua provide an internal positive control in both cases. Check these cells before assessing nuclear staining in the villi.'},
+        {id:'p57-villus',t:'Villous p57',x:-69.94,y:784.68,w:247,pl:1,
+          s:i?'Select p57. Cytotrophoblast and stromal nuclei stain brown here and in Normal placenta. Genotyping can distinguish a partial mole from a nonmolar gestation.':
+            'Select p57. Cytotrophoblast and villous stromal nuclei remain blue in this typical complete mole. Compare Partial. Syncytiotrophoblast is negative in both.'}
+      ]}
   })
 }
 
@@ -642,6 +680,7 @@ const pathologies=[
         s:"Compare the small, dark lymphocytes above with the larger tumor cells below. The metastasis forms angular tubules and cohesive nests like those in the breast."}
     ]},
   ...placentalCases(),
+  ...molarCases(),
   {id:'hgsc',name:'High-grade serous ovarian carcinoma',short:'Serous carcinoma',type:'Tumors',system:'Female reproductive',sex:0,stains:['p53'],
     aliases:'HGSC HGSOC high grade serous tubo-ovarian ovarian cancer fallopian tube fimbria STIC p53 omental cake peritoneal implants carcinomatosis',
     summary:'Follow a high-grade serous carcinoma from the right adnexa to the opposite ovary, liver surface, omentum and rectouterine pouch. Compare p53 in each site.',
