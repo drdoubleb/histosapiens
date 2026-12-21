@@ -136,8 +136,17 @@ body.bare #side{display:none} body.bare #hide{display:block}
 @media(min-width:761px) and (max-width:860px){body:not(.bare) #inspectCard{max-width:calc(100vw - 570px)}}
 @media(max-height:450px){#inspect #inspectCard{font-size:13px;padding-block:4px}#inspectOrgan{font-size:11px}}
 #labelToggle{display:flex;align-items:center;padding:7px 0;margin:4px 0 3px;gap:7px;font-size:13px;width:100%;text-align:left}
-#labelToggle::after{content:"";margin-left:auto;width:28px;height:16px;border-radius:10px;background:radial-gradient(circle at 8px,#eee9f6 5px,transparent 6px),#5f586b}
-#labelToggle[aria-pressed=true]::after{background:radial-gradient(circle at 20px,#231932 5px,transparent 6px),var(--haem)}
+#labelToggle::after,#performance::after{content:"";margin-left:auto;width:28px;height:16px;border-radius:10px;background:radial-gradient(circle at 8px,#eee9f6 5px,transparent 6px),#5f586b}
+#labelToggle[aria-pressed=true]::after,#performance[aria-checked=true]::after{background:radial-gradient(circle at 20px,#231932 5px,transparent 6px),var(--haem)}
+#performance{flex:none;display:grid;grid-template-columns:16px 1fr 28px;align-items:center;gap:3px 7px;
+  padding:10px 16px;border-top:1px solid var(--line);text-align:left;font-size:13px;outline-offset:-3px}
+#performance:hover{background:#ffffff09}
+#performance::after{grid-area:1/3}
+#performance svg{color:var(--dim)}
+#performance[aria-checked=true] svg{color:var(--eosin)}
+#performanceHint{grid-column:1/-1;color:var(--dim);font-size:11.5px}
+@media(max-height:680px){#performance{padding-block:5px}}
+@media(max-width:760px){#performance{display:none}}
 #labelToggle svg,#finder svg{width:16px;height:16px;color:var(--dim);flex:none}
 #labelToggle[aria-pressed=true] svg{color:var(--eosin)}
 #side kbd{font:11px/16px var(--mono);min-width:16px;text-align:center;color:var(--dim);border:1px solid var(--line);border-radius:4px}
@@ -229,7 +238,7 @@ body.bare #quickCase:not([hidden]){display:block}
   #backCases{min-height:42px}
   #library select{font-size:16px}
 }
-@media(max-height:600px){
+@media(max-height:600px),(min-width:761px) and (max-height:660px){
   #library{padding-bottom:0}
   #sections{margin-bottom:5px}
   #sections button{padding:4px}
@@ -240,6 +249,9 @@ body.bare #quickCase:not([hidden]){display:block}
 }
 @media(max-width:760px) and (min-height:541px){
   #side:has(#caseInfo:not([hidden])){max-height:calc(100% - 116px)}
+}
+@media(max-width:760px) and (min-height:541px),
+       (min-width:761px) and (max-height:745px){
   #side:has(#caseInfo:not([hidden])) header :is(h1,#home){display:none}
   #side:has(#caseInfo:not([hidden])) #plsw{margin:0 32px 0 0}
 }
@@ -261,6 +273,9 @@ body.bare #quickCase:not([hidden]){display:block}
   #side:has(#stains.expanded:not([hidden])) #stains button{min-height:28px;padding:3px}
 }
 @media(max-height:540px){
+  /* With a single scrolling panel, keep the switch above the long list. */
+  #side header{order:-2}
+  #performance{order:-1}
   #side{overflow-y:auto}
   #side>*{flex-shrink:0}
   #side #close{position:fixed;right:10px;top:8px;background:var(--panel)}
@@ -271,7 +286,12 @@ body.bare #quickCase:not([hidden]){display:block}
 #quickLabels{display:none;left:88px;top:16px;align-items:center;gap:6px;font-size:13px;padding:8px 12px}
 body.bare #quickLabels{display:flex}
 #quickLabels[aria-pressed=true]{border-color:var(--haem);background:#453963;color:white}
-@media(max-height:770px){#side footer{display:none}}
+/* Keep findings reachable even with a long stain note and the desktop switch. */
+@media(min-width:761px) and (min-height:541px){
+  #side:has(#caseInfo:not([hidden])){overflow-y:auto}
+  #side:has(#caseInfo:not([hidden])) #stops{min-height:72px}
+}
+@media(max-height:830px){#side footer{display:none}}
 @media(max-width:760px){
   #quickLabels{left:80px;top:8px}
   #quickLabels,#hide{min-height:42px}
@@ -329,6 +349,12 @@ body.bare #quickLabels{display:flex}
   <div id="results" role="listbox" aria-label="Search results" hidden></div>
   <div id="caseList" hidden></div>
   <ol id="stops"></ol>
+  <button id="performance" role="switch" aria-checked="false" aria-label="High performance" aria-describedby="performanceHint"
+    title="Use up to six workers and a larger tile cache. Uses more memory and resets on reload.">
+    <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 15a8 8 0 1 1 14 0M10 12l4-5"/><circle cx="10" cy="12" r="1"/></svg>
+    <span>High performance</span>
+    <small id="performanceHint" role="status">Uses more memory · Resets on reload</small>
+  </button>
   <footer><b id="model">H&amp;E teaching model.</b> Every pixel is computed as you explore. Created by Dr. double B, Claude, and ChatGPT.</footer>
 </aside>
 <button id="hide" class="panel" title="Show tours and pathology (H)">Menu</button>
@@ -25098,9 +25124,13 @@ let pathology='',renderPath='',stain='',labelStain='';
 if(small())document.body.classList.add('bare');
 
 // ---------- tiles ----------
-// Tiles are kept in order of last use. When there are more than MAXT, the least recently used are discarded, but never one of the three coarsest
+// Tiles are kept in order of last use. When over budget, the least recently used are discarded, but never one of the three coarsest
 // levels (always on hand as a last resort, and not counted) and never one the current plan asks for or the current picture is drawn from.
 const cache=new Map(),inflight=new Set(),seenTiles=new WeakSet();let computed=0,MAXT=0,nPin=0,keep=new Set();
+// High performance keeps more history. MAXT still controls visible
+// resolution and speculative work in both modes.
+let highPerformance=false;
+const cacheLimit=()=>highPerformance?Math.max(600,MAXT):MAXT;
 // Keep only the normal overviews permanently. Other cases share the bounded
 // LRU cache. Their current coarse tiles still belong to the active plan.
 const pinned=k=>k.endsWith('/')&&k.charCodeAt(1)===47&&k.charCodeAt(0)<51;   // levels 0 to 2
@@ -25116,12 +25146,13 @@ function sharedTile(L,tx,ty,pl){
     top>=260000&&bottom<=740000&&tx*w>=-150000&&(tx+1)*w<=150000)}
 function tkey(L,tx,ty,sx=sex,pl=plane,mode=stain){return L+'/'+tx+'/'+ty+'/'+(sx&&!sharedTile(L,tx,ty,pl)?1:0)+'/'+pl+'/'+renderPath+(mode?'/'+mode:'')}
 function trimCache(){
-  if(cache.size-nPin<=MAXT)return;
+  const limit=cacheLimit();
+  if(cache.size-nPin<=limit)return;
   // Drop unused prefetches first, preserving fields the reader has seen
   // for a return visit. Both passes follow the same least-recently-used order.
-  for(let pass=0;pass<2&&cache.size-nPin>MAXT;pass++)for(const [k,v] of cache){
+  for(let pass=0;pass<2&&cache.size-nPin>limit;pass++)for(const [k,v] of cache){
     if(pinned(k)||keep.has(k)||!pass&&seenTiles.has(v))continue;
-    cache.delete(k);if(v.close)v.close();if(cache.size-nPin<=MAXT-40)return
+    cache.delete(k);if(v.close)v.close();if(cache.size-nPin<=limit-40)return
   }
 }
 function put(key,bmp){inflight.delete(key);if(pinned(key)&&!cache.has(key))nPin++;cache.set(key,bmp);computed+=TILE*TILE;
@@ -25180,15 +25211,31 @@ function answerQ(E,j){
 }
 function workerMain(E){
   self.onmessage=function(e){const j=e.data;
-    if(j.warm!==undefined){E.setPlane(j.warm);E.identify(0,0,1e5)}                 // build a section plane ahead of need
+    if(j.warm!==undefined){E.setPlane(j.warm);E.identify(0,0,1e5);if(j.prepare)self.postMessage({ready:true})}
     else if(j.key!==undefined){E.setPlane(j.plane);E.setSex(j.sex);E.setPathology(j.path);E.setStain(j.stain);const o=new Uint8ClampedArray(j.n*j.n*4);E.renderTile(j.x0,j.y0,j.px,j.n,o);self.postMessage({key:j.key,buf:o.buffer},[o.buffer])}
     else{const r=answerQ(E,j);self.postMessage(r,r.buf?[r.buf]:[])}};
 }
-function startWorkers(){
+function performanceHint(){
+  const count=workers.length;
+  $('performanceHint').textContent=!highPerformance?'Uses more memory · Resets on reload':
+    workers.some(w=>w.preparing)?'Preparing the current section…':
+    (count?count+(count===1?' worker':' workers'):'Main thread')+' · '+Math.round(cacheLimit()/4)+' MiB cache'
+}
+// Remove workers from the pool before reassigning their questions. The
+// next draw requests any interrupted tiles still needed at the current view.
+function retireWorker(w){
+  w.dead=true;w.terminate();
+  if(w.key)inflight.delete(w.key);
+  for(const a of asks.values())if(a.w===w)sendAsk(a);
+  dirty=true
+}
+function configureWorkers(){
   // Each worker builds its own anatomy (about 152 MiB of coronal grids
   // before JS and rendering overhead). deviceMemory estimates installed,
   // not available, RAM. Bound the copies even on a many-core desktop.
-  const hc=navigator.hardwareConcurrency||4,n=Math.max(1,Math.min(3,hc-1,Math.floor(navigator.deviceMemory||3)));
+  const hc=navigator.hardwareConcurrency||4,limit=highPerformance?6:3;
+  const n=Math.max(1,Math.min(limit,hc-1,Math.floor(navigator.deviceMemory||limit)));
+  if(n<=workers.length){workers.splice(n).forEach(retireWorker);return}
   let url;
   try{
     const keys=cases.map(({id,members,normalCase})=>[id,{id,members,normalCase}]);
@@ -25197,25 +25244,42 @@ function startWorkers(){
       'const stainLibrary=()=>new Map('+JSON.stringify(modes)+');'+
       HistoEngine.toString()+';'+locateIn.toString()+';'+answerQ.toString()+';('+workerMain.toString()+')(HistoEngine());';
     url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
-    for(let i=0;i<n;i++){const w=new Worker(url);w.busy=false;
-      w.onmessage=e=>{const d=e.data;
+    for(let i=workers.length;i<n;i++){
+      const w=new Worker(url);
+      w.busy=w.preparing=highPerformance;
+      w.onmessage=e=>{if(w.dead)return;const d=e.data;
+        if(d.ready){w.busy=w.preparing=false;performanceHint();pump();return}
         if(d.key!==undefined){w.busy=false;w.key=null;onTile(d.key,d.buf);pump()}
-        else{const a=asks.get(d.id);if(a){asks.delete(d.id);a.res(d)}}};
-      w.onerror=()=>{w.dead=true;w.terminate();if(w.key)inflight.delete(w.key);for(const a of asks.values())if(a.w===w)sendAsk(a);dirty=true};workers.push(w)}   // its work goes to the others, or to the page itself
+        else{const a=asks.get(d.id);if(a?.w===w){asks.delete(d.id);a.res(d)}}};
+      w.onerror=()=>{
+        if(w.dead)return;
+        workers.splice(workers.indexOf(w),1);retireWorker(w);performanceHint()
+      };
+      workers.push(w);
+      if(w.preparing)w.postMessage({warm:plane,prepare:true})
+    }
   }catch(err){ /* Keep any workers already started. Fall back only if none survived. */ }
   finally{if(url)URL.revokeObjectURL(url)}
 }
 // a question goes to a worker that is free, or else waits behind the one tile a busy worker has in progress
-function sendAsk(a){a.w=workers.find(w=>!w.dead&&!w.busy)||workers.find(w=>!w.dead);
+function sendAsk(a){a.w=workers.find(w=>!w.busy)||workers[0];
   if(a.w)a.w.postMessage(a.msg);else{asks.delete(a.msg.id);a.res(answerQ(eng,a.msg))}}
 function ask(msg){return new Promise(res=>{msg.id=++askN;msg.path??=renderPath;const a={msg,res,w:null};asks.set(msg.id,a);sendAsk(a)})}
 const warmed=new Set();
-function warmPlane(p){if(warmed.has(p))return;warmed.add(p);for(const w of workers)if(!w.dead)w.postMessage({warm:p});setTimeout(locateAll,1500,p)}
+function warmPlane(p){if(warmed.has(p))return;warmed.add(p);for(const w of workers)w.postMessage({warm:p});setTimeout(locateAll,1500,p)}
 let slowTimer=0;
+function setPerformance(on){
+  highPerformance=on;
+  $('performance').setAttribute('aria-checked',String(on));
+  configureWorkers();
+  if(workers.length&&slowTimer){clearTimeout(slowTimer);slowTimer=0}
+  performanceHint();trimCache();dirty=true
+}
+$('performance').onclick=()=>setPerformance(!highPerformance&&!small());
 function pump(){
   if(!wanted.length)return;
-  if(workers.some(w=>!w.dead)){
-    for(const w of workers){if(w.busy||w.dead)continue;
+  if(workers.length){
+    for(const w of workers){if(w.busy)continue;
       let key;while(wanted.length){const k=wanted.shift();if(!cache.has(k)&&!inflight.has(k)){key=k;break}}
       if(!key)break;inflight.add(key);w.busy=true;w.key=key;w.postMessage(tileJob(key))}
   }else if(!slowTimer){ // no workers: render on the main thread, one tile per tick
@@ -25449,6 +25513,7 @@ function resize(){nextUp=null;dpr=Math.min(small()?1.5:2,window.devicePixelRatio
   // the actual canvas so the plan can still cover a high-density screen.
   const vt=cv.width*cv.height/(TILE*TILE);
   MAXT=Math.round(Math.max(small()?200:240,Math.min(small()?260:900,vt*(small()?6:4.5)),vt*2.5));
+  if(highPerformance){if(small())setPerformance(false);else performanceHint()}
   if(view.fit)fitNow();else clampView();dirty=true;if(atStop)planNext()}
 // change the section plane and/or the anatomy; tiles are keyed by both, so those already computed stay available for switching back
 function setMode(nsex,npl){
@@ -27005,7 +27070,7 @@ addEventListener('hashchange',restoreLink);
 initLibrary();
 for(const name of routes.keys())routeLinks.set(routeKey(name),name);
 addEventListener('resize',()=>{closeQuickChoices();resize();buildMini()});resize();total();
-startWorkers();
+configureWorkers();
 if(location.hash)restoreLink();
 // the three coarsest levels stay pinned so there is always something to show while finer tiles compute
 setPins();wanted=pins.slice();pump();requestAnimationFrame(loop);
@@ -27016,10 +27081,10 @@ document.querySelectorAll('#plsw button').forEach(b=>{
   const p=+b.dataset.pl;let timer=0,previewed=false;
   b.addEventListener('pointerenter',e=>{
     if(e.pointerType!=='mouse'||small()||navigator.deviceMemory<=4||warmed.has(p)||previewed)return;
-    timer=setTimeout(()=>{const w=workers.find(w=>!w.dead&&!w.busy);
+    timer=setTimeout(()=>{const w=workers.find(w=>!w.busy);
       if(w&&!warmed.has(p)){w.postMessage({warm:p});previewed=true}},250)});
   b.addEventListener('pointerleave',()=>clearTimeout(timer))});
-window.histo={workers:()=>workers.filter(w=>!w.dead).length,tiles:()=>cache.size,kept:()=>keep.size,room:()=>[MAXT,nPin],view:()=>[view.x,view.y,view.s],drawn:()=>draws,mode:()=>[sex,plane],pathology:()=>pathology,stain:()=>stain,pending:()=>missing,queued:()=>wanted.length+inflight.size,flying:()=>!!flight};
+window.histo={workers:()=>workers.length,tiles:()=>cache.size,kept:()=>keep.size,room:()=>[cacheLimit(),nPin],view:()=>[view.x,view.y,view.s],drawn:()=>draws,mode:()=>[sex,plane],pathology:()=>pathology,stain:()=>stain,pending:()=>missing,queued:()=>wanted.length+inflight.size,flying:()=>!!flight};
 })();
 </script>
 </body>

@@ -1,6 +1,6 @@
 # Tools
 
-Most of the tools run in plain Node (tested with Node 22). The picture sheets (`sheet.js`, `ba.js`) need Python 3 with Pillow, and the browser tools (`noworker.js`, `atlas.js`, `labels.js`, `viewer.js`, `cases.js`, `links.js`, `memory.js`, `shot.js`) need the `playwright` package and Chrome or Chromium (`CHROME=path` picks one).
+Most of the tools run in plain Node (tested with Node 22). The picture sheets (`sheet.js`, `ba.js`) need Python 3 with Pillow, and the browser tools (`noworker.js`, `atlas.js`, `labels.js`, `viewer.js`, `cases.js`, `links.js`, `memory.js`, `tests/performance.js`, `shot.js`) need the `playwright` package and Chrome or Chromium (`CHROME=path` picks one).
 
 Run `node build.js` first: the tools read `build/engine.js`. Everything they write goes to `out/` or `build/`, both ignored by git.
 
@@ -37,6 +37,7 @@ After a successful run, `build/checks.json` stores the deterministic engine resu
 | Tool | What it does |
 | --- | --- |
 | `check.js` | Runs the requested checks and prints a summary. Ends `check: passed` or `check: FAILED`. |
+| `tests/performance.js` | Run separately with `CHROME=/usr/bin/chromium node tools/tests/performance.js` after building the page. Uses controlled worker replies to check the High performance switch during a stain change, tile retries and eviction, field preservation, processor and memory limits, reload and narrow screens. |
 | `tests/check-cache.js` | Verifies reuse and invalidation with a temporary miniature build, including a changed viewer, a changed engine and a damaged cache. |
 | `ref.js [git-ref]` | Builds a reference engine from a commit (default `main`) into `build/ref/`. |
 | `node build.js --check` | Not in this folder, but the first check: the built engine (typed slots, comments stripped) must render exactly what the plain source does. |
