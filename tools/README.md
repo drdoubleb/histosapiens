@@ -64,7 +64,7 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `mpn-blood.js` | Samples circulating red cells, platelets and leukocytes in the five MPN cases, tests CD61 and compares adjacent zoom levels. |
 | `mpn-fibrosis.js` | Measures the angle between spindle nuclei and adjacent collagen in rendered overt PMF marrow and checks that shifted tiles agree. |
 | `mpn-spleen.js` | Checks the enlarged splenic outline and adjacent organs, lineage mix in the red pulp and the size of CD61-positive cells in PMF and CML. |
-| `derm.js` | Checks both raised edges of the forearm plaque, scalp follicle changes, the order of layers at both sites of lichen sclerosus, spared tissue and restoration of normal skin. |
+| `derm.js` | Checks the number and staining of retained nuclei in both cornoid lamellae, scalp follicle changes, the thickness and order of layers at both sites of lichen sclerosus, spared tissue and restoration of normal skin. |
 | `ibd.js` | Compares the depth and distribution of bowel injury, crypt activity, continuity across the upper rectal fold, granulomas and spared fields in UC and Crohn’s disease. |
 | `celiac.js` | Compares villi, crypts and intraepithelial lymphocytes with normal duodenum and checks CD3 localization. |
 | `alzheimers.js` | Checks temporal horns, CA1 and CA3 survival, dentate preservation and complementary plaque and tangle staining. |
@@ -139,7 +139,7 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `tubal.js` | Traces both tubal lumina from the uterine cavity to the peritoneal space. Checks the muscle layers, folded fringe, ciliated and secretory cells and a single attachment to each ovary. |
 | `foot.js` | Checks both legs, ankles and heels in both sexes, including the interosseous membrane and perforating vessels. Measures separation of the shafts, cover over the fibula and the relative height of the malleoli. Follows the layers across the ankle and subtalar joints and checks the curvature of the posterior facet, tendon sheaths, nerve, origin of the plantar aponeurosis, heel pad and plantar skin. |
 | `skin.js` | Traces thin and thick skin at six sites, checks rete ridges, melanin caps and keratohyalin, and compares the granular layer across zoom levels. |
-| `hair.js` | Traces a scalp hair from the ostium through both sheaths to the bulb and compares an off-axis cut. |
+| `hair.js` | Traces a scalp hair from the ostium through both sheaths to the bulb and compares an off-axis cut. Checks that individual nuclei remain distinct in a tangential section of the outer root sheath in Normal and alopecia areata. |
 | `sebaceous.js` | Checks sebocyte maturation, ducts and specialised glands including the opening of a gland of Montgomery. |
 | `apocrine.js` | Traces a patent axillary lumen into a hair canal at four resolutions. Also checks the two limbs of a dermal capillary loop. |
 | `receptors.js` | Follows the entering fibre of a Meissner corpuscle and checks the core, lamellae and clearance of Pacinian corpuscles. |

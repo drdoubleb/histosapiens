@@ -39,6 +39,17 @@ for(const sex of [0,1]){
   for(const [key,part] of [['thin-center','Attenuated epidermis'],['retained-nuclei','Retained nucleus'],
     ['granular-layer','Loss of granular layer'],['dyskeratosis','Dyskeratotic keratinocyte']])
     assert.equal(finding(pk,key),part);
+  // Parakeratosis is visible in both columns, but only as occasional
+  // faint remnants among the stacked layers of keratin.
+  for(const [x,y] of [[268705,679521],[270154,689491]]){
+    let area=0,nuclei=0,red=0;
+    for(let dx=-66;dx<=66;dx+=2)for(let dy=-54;dy<=54;dy+=2){
+      const q=point(x+dx,y+dy);
+      if(q.part.endsWith('Cornoid lamella'))area++;
+      if(q.part.endsWith('Retained nucleus')){area++;nuclei++;red+=q.rgb[0]}
+    }
+    assert.ok(nuclei>5&&nuclei<0.04*area&&red/nuclei>155,'sparse pale nuclei at '+x)
+  }
   spared(pk,-268626,679500);
   e.setPathology(aa);
   for(const [key,part] of [['peribulbar-lymphocytes','Peribulbar lymphocyte'],['matrix-infiltration','Intrabulbar lymphocyte'],
@@ -54,7 +65,15 @@ for(const sex of [0,1]){
   // homogenized zone, with normal reticular dermis deeper still.
   for(const [x,y] of [[-51000,929890],[6600,940855]]){
     const layers=[];
-    for(let d=1;d<730;d+=2)layers.push(point(x,y-d).part);
+    let keratin=0,green=0;
+    for(let d=1;d<730;d+=2){
+      const q=point(x,y-d);
+      layers.push(q.part);
+      if(q.part.endsWith('compact hyperkeratosis')){keratin+=2;green+=q.rgb[1]}
+    }
+    const viable=2*layers.findIndex(s=>s.endsWith('subepithelial edema'))-keratin;
+    assert.ok(keratin>45&&green*2/keratin<155,'thick pink keratin at '+x);
+    assert.ok(viable>=32&&viable<=54,'attenuated living epidermis at '+x);
     let k=-1;
     for(const part of ['compact hyperkeratosis','thin epidermis','subepithelial edema',
       'homogenized collagen','lymphocytic band','Reticular dermis']){

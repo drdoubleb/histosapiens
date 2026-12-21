@@ -987,10 +987,29 @@ function hairBulb(a,rho,px,h,r,S,R,scalp){
   oE+=0.43+0.07*tip-0.039*(1-w);oH+=0.13+mix(0.445,nuc,w)*(1-tip*0.63)+pig*grain;
   oY+=pig*(0.19+0.23*tip+1.35*grain+0.13*(1-w))
 }
+// A grazing cut sees the basal sheet face on. Space cells in the section
+// plane across its full width. Radial depth alone stretches a single
+// nucleus across the axis when the shaft lies outside the section.
+function grazingBasal(a,rho,px,R,ro,w){
+  let n=0,edge=0;
+  if(w){
+    voro3(a,rho,7.65,0.62,9240);
+    const u=abs(rho-vDy),inner=R-8,
+      gap=fuZ>inner?ro-u:mn(ro-u,u-sqrt(inner*inner-fuZ*fuZ));
+    if(gap>1.9){
+      const f=h2(vI,vJ,9241),b=mn(2.62+0.48*f,mn(gap,cellInr(vI,vJ,7.65,0.62,9240))-0.13),
+        t=0.86*(h2(vI,vJ,9242)-0.5);
+      n=nucl(vDx,vDy,b*(0.8+0.15*f),b,cos(t),sin(t),px,1.95,0.26)
+    }
+    edge=0.12*line((vF2-vF)*0.5,0.38,px)+0.067*speck(a/6,rho/4)-0.018
+  }
+  // Keep the mean transmitted light as neighbouring nuclei blur together.
+  oE+=0.42+w*edge;oH+=0.13+mix(0.32,n*(1-0.18*sstep(0.3,2.1,px)),w)
+}
 // A basal row faces the glassy membrane. The polyhedral cells on its inner
 // side have pale cytoplasm. In the infundibulum, keratin and a granular
 // layer continue down from the epidermis to the sebaceous opening.
-function hairWall(a,rho,px,d,z,upper,k){
+function hairWall(a,rho,px,d,z,upper,k,R,ro){
   const w=det(px,1.3,5);
   gLab=upper?'Infundibulum':'Outer root sheath';
   if(upper&&z<k){
@@ -1000,6 +1019,7 @@ function hairWall(a,rho,px,d,z,upper,k){
     oE+=0.5;oH+=0.51+w*0.59*speck(a/1.9,z/1.3);return
   }
   if(d<8){
+    if(fuZ>0.74*R)return grazingBasal(a,rho,px,R,ro,w);
     let n=0;
     if(w){
       const q=a/7.6+(rho<0?0.3:0),j=floor(q),b=h2(j,rho<0?1:0,245)-0.5;
@@ -1083,7 +1103,7 @@ function follicleU(x,y,px,a,rho,dep,j,L,rs0,scalp,fd){
       oE+=0.69-0.04*(1-w)+0.18*sstep(0.58,0.77,q)+0.12*line(q*IR,1.8,px);
       oH+=0.053+(0.19+0.81*f)*(grain+0.16*(1-w));return 1
     }
-    if(d>=0){hairWall(d<8?along:a+L,rho,px,d,z,upper,k);return 1}
+    if(d>=0){hairWall(d<8?along:a+L,rho,px,d,z,upper,k,ro3,ro);return 1}
     if(dep<j)return 2;
     gLab='Connective tissue sheath';
     const w=det(px,1,5),q=(a+L)/31,b=floor(q);
@@ -1203,8 +1223,8 @@ function skinProfile(s,Y,aw,lid,px,dep=1e9,ls=0){
   if(ls){
     // Keep the native papillae and fit the basal cells to their shorter
     // shoulders as the rete flattens under a thicker cornified layer.
-    skSC+=ls*(18+22*skinNoise(s/250,0,9201));
-    base=mix(base,21+5*local,ls);amp*=1-0.87*ls
+    skSC+=ls*(34+20*skinNoise(s/250,0,9201)-4*ripple);
+    base=mix(base,34+8*local+4*ripple,ls);amp*=1-0.78*ls
   }
   const pad=sole?122:98,deep=sole?216:190;
   // Above the papillae the thick keratin and upper living layers need no ridge calculation.
@@ -1292,7 +1312,7 @@ function skin(x,y,px,dep,X,Y,acral,sh,lim,lid=false){ // acral: 0 for thin skin,
   const aw=+acral,far=px>mix(24,35,aw),surface=dep<490+620*aw+px*0.5;acral=aw>0.5;
   const s=(aw<0.02&&dep<2400)||(surface&&px<160)?sarc(sh||S.body,X,Y)*1000:0;
   if(gPl===1&&x< -105000&&y>131000&&y<140000&&pathOn('trichilemmoma')&&trichilemmoma(x,y,px,s,dep))return;
-  const ls=gPl===1&&!gSex&&y>921000&&dep<595&&pathOn('lichen-sclerosus')?lsExtent(s):0;
+  const ls=gPl===1&&!gSex&&y>921000&&dep<680&&pathOn('lichen-sclerosus')?lsExtent(s):0;
   const j=surface||ls?skinProfile(s,Y,aw,lid,px,dep,ls):0,sc=surface||ls?skSC:0;
   let hf=0,hg=0,hfY=HFY;   // (from very far off the follicles and their glands are not drawn one by one: hf and hg are their shares of the dermis, mixed into its colour)
   if(aw<0.02&&dep<2400){ // hair: of the kind that grows here (an outline with regions has a list of them, sh.hz; any other has one kind, sh.hk, or body hair)
@@ -1314,11 +1334,11 @@ function skin(x,y,px,dep,X,Y,acral,sh,lim,lid=false){ // acral: 0 for thin skin,
     if(acral&&dep>1350&&px<768&&pacinian(x,y,px,sh||S.body))return;
     const a=bandC(dep,0,sc,px),b=bandC(dep,sc,j,px),r=mx(0,1-a-b),
       da=mix(0.46,0.74,sstep(50-px*0.5,260+px*0.5,dep-j)),dE=da*(0.9785-0.0174*da-0.047*(1-aw));
-    oE+=a*mix(0.27,0.54,aw||ls)+b*(lid?0.51:mix(0.51,0.53,aw))+r*(dE+hf*(HFE-dE)+hg*(SGE-dE));oH+=b*(lid?0.42:mix(0.273,0.25,aw))+r*(FIBH+hf*(HFH-FIBH)+hg*(SGH-FIBH));oY+=r*hf*hfY+b*(skPg-1)*SKPY;gLab=dep<j?'Epidermis':'Dermis';return}
+    oE+=a*(ls?mix(0.27,0.78,ls):mix(0.27,0.54,aw))+b*(lid?0.51:mix(0.51,0.53,aw))+r*(dE+hf*(HFE-dE)+hg*(SGE-dE));oH+=b*(lid?0.42:mix(0.273,0.25,aw))+r*(FIBH+hf*(HFH-FIBH)+hg*(SGH-FIBH));oY+=r*hf*hfY+b*(skPg-1)*SKPY;gLab=dep<j?'Epidermis':'Dermis';return}
   const trunk=y>695754&&y<695950&&x>155780&&x<157400;
   const outlet=trunk||aw===1&&y>1750580&&x>95710&&x<95905&&px<28;
   if(outlet&&sweatDuct(x,y,px,dep,j,sc,trunk))return;
-  if(dep<sc){gLab=ls>0.45?LS_PREFIX+'compact hyperkeratosis':'Stratum corneum';cornified(s,dep,aw||ls,px);return}
+  if(dep<sc){gLab=ls>0.45?LS_PREFIX+'compact hyperkeratosis':'Stratum corneum';if(ls)lsKeratin(s,dep,px,ls);else cornified(s,dep,aw,px);return}
   if(dep<j){
     const clear=11*sstep(0.65,1,aw),gran=mix(lid?3.6:5,15,aw),d=dep-sc-clear;
     if(d<0){gLab='Stratum lucidum';oE+=0.325+(px<4?(0.025+0.1*speck(s/13,dep/2))*det(px,1,4):0);return}
