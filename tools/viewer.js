@@ -132,15 +132,49 @@ const assert=require('node:assert/strict'),path=require('node:path'),{browser,RO
     // used to request 888 visible tiles for a plan with only 675 slots.
     // Withhold tile replies to count the entire visible set.
     const wide=await b.newPage({viewport:{width:3072,height:1920},deviceScaleFactor:2,reducedMotion:'reduce'});
-    await wide.addInitScript(()=>{window.Worker=class{postMessage(){}}});
+    await wide.addInitScript(()=>{
+      Object.defineProperties(navigator,{hardwareConcurrency:{value:16},deviceMemory:{value:8}});
+      window.pool=[];
+      window.Worker=class{
+        constructor(){pool.push(this)}
+        postMessage(){}
+        terminate(){this.stopped=true}
+      }
+    });
     await wide.route(url,r=>r.fulfill({path:path.join(ROOT,'index.html')}));
     await wide.goto(url);
+    assert.equal(await wide.evaluate(()=>histo.workers()),3);
     await wide.selectOption('#tourChoice','extended');
     await wide.locator('#stops button').nth(tour.findIndex(s=>s.t==='Cortical layers')).evaluate(b=>b.click());
     await wide.waitForFunction(()=>!histo.flying()&&histo.pending()>0);
     const [need,limit]=await wide.evaluate(()=>[histo.pending(),Math.round(histo.room()[0]*0.75)]);
     assert.ok(need<=limit,need+' visible tiles for '+limit+' slots');
+    // A failed worker releases its engine. The others stay available.
+    assert.deepEqual(await wide.evaluate(()=>{
+      pool[0].onerror();
+      return [pool[0].stopped,histo.workers()]
+    }),[true,2]);
+    await wide.setViewportSize({width:960,height:540});
+    await wide.waitForFunction(()=>histo.room()[0]===240);
     await wide.close();
+    // A missing memory hint must not enable a worker per CPU. A later
+    // constructor failure must not strand the workers that did start.
+    const laptop=await b.newPage();
+    await laptop.addInitScript(()=>{
+      Object.defineProperties(navigator,{hardwareConcurrency:{value:32},deviceMemory:{value:undefined}});
+      window.started=0;
+      window.Worker=class{
+        constructor(){if(++started===3&&location.hash==='#limited')throw Error('worker limit')}
+        postMessage(){}
+      }
+    });
+    await laptop.route(url,r=>r.fulfill({path:path.join(ROOT,'index.html')}));
+    await laptop.goto(url);
+    assert.equal(await laptop.evaluate(()=>histo.workers()),3);
+    await laptop.goto(url+'#limited');
+    await laptop.reload();
+    assert.equal(await laptop.evaluate(()=>histo.workers()),2);
+    await laptop.close();
     assert.deepEqual(errors,[]);
     console.log('Viewer passed for objectives, keyboard controls, anatomy switches, late replies, shared tiles, background draws and low-memory workers');
   }finally{await b.close()}

@@ -1,6 +1,6 @@
 # Tools
 
-Most of the tools run in plain Node (tested with Node 22). The picture sheets (`sheet.js`, `ba.js`) need Python 3 with Pillow, and the browser tools (`noworker.js`, `atlas.js`, `labels.js`, `viewer.js`, `cases.js`, `shot.js`) need the `playwright` package and Chrome or Chromium (`CHROME=path` picks one).
+Most of the tools run in plain Node (tested with Node 22). The picture sheets (`sheet.js`, `ba.js`) need Python 3 with Pillow, and the browser tools (`noworker.js`, `atlas.js`, `labels.js`, `viewer.js`, `cases.js`, `links.js`, `memory.js`, `shot.js`) need the `playwright` package and Chrome or Chromium (`CHROME=path` picks one).
 
 Run `node build.js` first: the tools read `build/engine.js`. Everything they write goes to `out/` or `build/`, both ignored by git.
 
@@ -23,12 +23,21 @@ Coordinates are millimetres, y from 0 at the vertex. Coronal: x is 0 at the midl
 
 ```
 git fetch origin main && node tools/ref.js FETCH_HEAD
-node tools/check.js            # or --quick while working, --full when tones or level of detail changed
+node tools/check.js            # choose one mode below for the change
 ```
+
+Use `--quick` while working for the build, fuzz and tour stop checks. Before a pull request, choose one of these runs.
+
+- `node tools/check.js` checks rendering, anatomy, pathology, tour stops, the reference comparison, the page without workers, file size and tour length.
+- `node tools/check.js --viewer` adds the browser tests for viewer controls, labels, search, cases and links. Use it for viewer changes.
+- `node tools/check.js --full` reruns everything from scratch, including the browser tests, zoom audits and set-up measurements. Use it after changes to tone or level of detail.
+
+After a successful run, `build/checks.json` stores the deterministic engine results. Reuse requires matching engine sources, built engine, build script, tour data, landmarks, tool scripts and Node runtime. A new test still runs if a previous `--quick` run did not cover it. Build, reference, anatomy, stain and Node option overrides disable reuse. The runner reports every reused check. It always rebuilds the page, checks where stops land and runs the selected browser tests when Playwright is installed. Outside `--full`, a byte-for-byte match of the working and reference engines avoids repeating the same stop check and comparing identical engines point by point.
 
 | Tool | What it does |
 | --- | --- |
-| `check.js` | Runs the checks below and prints a summary. Ends `check: passed` or `check: FAILED`. `--quick`: build check, fuzz, tour stops. `--full`: adds browser checks for controls, labels, case navigation and links, the zoom-level audit and set-up time. |
+| `check.js` | Runs the requested checks and prints a summary. Ends `check: passed` or `check: FAILED`. |
+| `tests/check-cache.js` | Verifies reuse and invalidation with a temporary miniature build, including a changed viewer, a changed engine and a damaged cache. |
 | `ref.js [git-ref]` | Builds a reference engine from a commit (default `main`) into `build/ref/`. |
 | `node build.js --check` | Not in this folder, but the first check: the built engine (typed slots, comments stripped) must render exactly what the plain source does. |
 | `fuzz.js [n]` | Random samples around every tour stop at random magnifications. Every sample must have a colour. Catches NaN, exceptions and endless loops. |
@@ -153,7 +162,7 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `landmarks.js` | Checks the coordinates and tissue names of the extra search results across all relevant sections and anatomies. |
 | `atlas.js` | Exercises search and slide labels with controlled worker replies. Checks the initial labels on desktop and phone, keyboard and touch navigation, magnification, empty lumens, overlap, projected nuclei, stale answers and inactivity when switched off. |
 | `labels.js` | Delays point lookups in the built viewer. Checks hover, click and touch selection, dismissal, pin tracking during a pan, zoom gestures and stale replies after tour or anatomy changes. |
-| `viewer.js` | Checks Fit, objective and keyboard behaviour, small screens and high-density tile coverage. Delays distinctly coloured tiles to check switches in both directions, the overview, shared fields, background loading and the worker limit on a low-memory device. |
+| `viewer.js` | Checks Fit, objective and keyboard behaviour, small screens and high-density tile coverage. Delays distinctly coloured tiles to check switches in both directions, the overview, shared fields, background loading, worker limits with low or unknown memory and recovery after a worker fails. |
 
 ## Looking
 
@@ -193,6 +202,8 @@ node tools/check.js            # or --quick while working, --full when tones or 
 | `debug.js "expression"` | Evaluates an expression inside the engine built from plain source: shapes, organ lists, anything the interface does not expose. Also usable as a module: `const {API,ev}=require('./tools/debug.js')`. |
 
 ## Measuring tone and speed
+
+For a memory comparison on Linux, run `CHROME=/usr/bin/chromium node tools/memory.js build/ref/index.html` and then `CHROME=/usr/bin/chromium node tools/memory.js`. Each run opens a dedicated browser, loads the default coronal slide and zooms in three times. It reports renderer and whole-browser proportional memory in MiB using `/proc`, including peaks sampled every half second. Set `WIDTH`, `HEIGHT`, `DPR`, `CORES` and `GIB` to model a particular viewport, pixel ratio, core count and device memory hint. Use `GIB=0` for a browser without that hint. The hint does not limit the RAM available to Chromium.
 
 | Tool | What it does |
 | --- | --- |

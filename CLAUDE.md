@@ -1,6 +1,6 @@
 # Working on Histo sapiens
 
-Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 1517 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
+Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 1582 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
 
 The owner is a pathologist. He reads the slide, not the code, and the audience is other pathologists. What matters is that the histology is right at every magnification and that zooming is smooth.
 
@@ -19,10 +19,13 @@ The owner is a pathologist. He reads the slide, not the code, and the audience i
 git fetch origin main && node tools/ref.js FETCH_HEAD   # a reference build of main, to compare with
 node build.js                                           # after every edit
 node tools/render.js out/x.png cx_mm cy_mm width_um     # look at it (PLANE=1 sagittal, 2 transverse; SEX=1 male)
-node tools/check.js --quick                             # while working: half a minute
-node tools/check.js                                     # before a pull request: about four minutes
-node tools/check.js --full                              # when tones or level of detail changed: about six
+node tools/check.js --quick                             # while working
+node tools/check.js                                     # before a pull request, choose one of these three runs
+node tools/check.js --viewer                            # include browser tests for viewer changes
+node tools/check.js --full                              # fresh run with zoom and setup audits for tone or detail changes
 ```
+
+The default, viewer and full runs each include the standard checks. Pick the most thorough one needed for the change. The runner prints which deterministic checks it reused for identical inputs. Browser checks always use a fresh build. See `tools/README.md` for cache details.
 
 `check.js` must end with `check: passed`. Put its summary in the pull request. Read the `diff` list every time: a change meant for one organ should list that organ and its neighbours and nothing else, and `organ changed` should be 0 unless anatomy was moved on purpose.
 
@@ -37,7 +40,7 @@ The checks prove that every pixel has a colour and a name. They do not look at t
 - **Say what it cost, at the top**, in the order the owner cares about it:
   1. **Drawing, everywhere else: nothing.** A new piece must cost no time outside its own box. `time.js tour` has to come out level; a few per cent that keeps its sign over the rounds is a cost, and it compounds over every piece to come. The hand, as first built, asked every sample on the slide whether it lay in the hand, and made the whole body 2% slower.
   2. **Drawing, in the piece itself: no heavier than the thyroid.** Time its heaviest tiles beside `"thyroid 20 270"`, the heaviest ordinary tile of the coronal slide (about 4 ms a 64-pixel tile here). A tile that takes longer wants a reason.
-  3. **Memory: say it.** Every worker keeps its own copy of each plane it has drawn (three workers on a phone, up to twelve on a desktop), so a megabyte in `time.js setup` is three megabytes on a phone. This is what will limit the slide on a phone, not the size of the page.
+  3. **Memory: say it.** Every worker keeps its own copy of each plane it has drawn (up to three workers on both phones and desktops). Use `node tools/memory.js` on Linux for the browser footprint, including workers, tiles and rendering overhead. This is what will limit the slide on a phone, not the size of the page.
   4. **Set-up time and page bytes: say them.** The owner would rather have the anatomy than a small page, and set-up counts once.
   The hand and wrist is the yardstick for a new piece of anatomy: 22 KB of page, about 0.2 s of set-up and 6.6 MB of memory for the pair. Ask before polishing a piece that will cost much more than that in any of the three, or that breaks 1 or 2.
 - **One component to a pull request** when the work is new anatomy. Four rounds in one pull request cannot be reviewed well.
@@ -133,7 +136,7 @@ Remove an item in the pull request that does it.
 - **Where the cost of the slide could still come down** (estimates, none tried; memory first, since it is what a phone runs out of):
   - Every paired organ of the coronal plan (`both(...)` in `src/06_world.js`) builds a grid for each side. Reading the left through the right (`mirS`) would save roughly 100 ms of set-up and 8 MB or more a worker. It is not free of risk as it was for the hand: the two sides' grids are not exact mirror images of each other today, so the left side's outlines would move by a fraction of a grid step. It needs the owner's eye on a before-and-after sheet.
   - The outlines the hand traces at set-up (`traceF`: about 70 ms) could be worked out by `build.js` and stored in the page, for about 26 KB. Half of what `traceF` costs for the hand's outline and the wrist is the search for a place to start, which a starting point given by the caller would save without storing anything.
-  - Nobody has yet tried the page on a phone since the hand went in. A ceiling for memory should come from that.
+  - Compare memory on a busy laptop and a phone as well as a large desktop. The browser’s memory hint is an estimate of installed RAM and cannot show how much is free.
   - The engine's budget for compiling one function into another costs the whole slide about 5%, at every magnification: run with it lifted (`node --max-inlined-bytecode-size-cumulative=3000`, which a web page cannot ask for) ten places drew 5% faster at each of the four pixel sizes, the scalp 15% at 1 µm per pixel. To have that in a browser the build would have to write the small helpers (`sstep`, `det`, `h2`, `hi`, `vnoise`) into the tissues that call them, or the heaviest tissues call fewer. Writing `tissueAt()` into `sample()` by hand was tried and gained nothing.
   - About a fifth of tiles at 1 to 4 µm per pixel, and a third at 65, still carry a candidate that never draws: `cull()` allows two steps of an organ's grid as a margin, which for the coarse ones (lungs, mediastinum, mesentery) is 4 mm, and the deltoid and gluteus medius reach 7.9 mm beyond their outlines for their edges.
 - The far epidermis uses the mean depth of the rete ridges and separate tones for keratin and living layers. On the trunk, `node tools/farfine.js 0 0 32 -154.2 596 -153.88 599 3 0.5` measures the far label "Epidermis" within two levels of the fine view in each channel. The scalp is less exact in blue where hair crosses the band.
