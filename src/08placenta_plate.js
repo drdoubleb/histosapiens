@@ -24,7 +24,10 @@ function placentalSurface(x,y,px,s,g,f){
   if(d<0)return false;
   const cord=g<0;
   gOrg=cord?'Umbilical cord':'Placenta';
-  if(d<136&&placentalAmnion(t,d,px))return true;
+  if(d<136&&placentalAmnion(t,d,px)){
+    if(!f&&pathOn('chorioamnionitis'))maternalChorio(x,y,px,d);
+    return true
+  }
   // The vessel functions return clearance on their outer side, so
   // nuclei in the connective tissue can stay clear of the muscle.
   let room=d-127;
@@ -36,7 +39,9 @@ function placentalSurface(x,y,px,s,g,f){
   if(cord||f>0.5&&a<7100&&g<610){
     const w=mix(sstep(-310,610,g),1,sstep(4900,7100,a));
     gLab=cord?"Wharton's jelly":'Chorionic plate';
-    placentalJelly(x,y,px,w,room);return true
+    placentalJelly(x,y,px,w,room);
+    if(g< -2600&&pathOn('chorioamnionitis'))inflamedCord(x,y,px,u,g,1e6);
+    return true
   }
   if(f>0.6&&a>13700){
     const gap=placentalBranches(x,y,px,s,g,thick);
@@ -73,11 +78,14 @@ function placentalSurface(x,y,px,s,g,f){
         }
       }
       oH+=mix(0.151*(1-fibrin)*(1-9.4/layer),nucleus,w);
+      if(!f&&pathOn('chorioamnionitis'))maternalChorio(x,y,px,d);
       return true
     }
   }
   gLab=f<0.5?'Chorionic connective tissue':'Chorionic plate';
-  placentalJelly(x,y,px,1,room);return true
+  placentalJelly(x,y,px,1,room);
+  if(!f&&pathOn('chorioamnionitis'))maternalChorio(x,y,px,d);
+  return true
 }
 
 function placentalAmnion(t,d,px){
@@ -148,7 +156,9 @@ function placentalTrunks(x,y,px,u,g){
       R=1520+84*sin(g/1246),gap=r-R;
     if(gap>=0)return gap;
     const t=z?atan2(z,-v)*1520-2210:v<0?g:1520*PI-4420-g;
-    cordVesselWall(x,y,px,t,gap,305+42*sin(t/735),false,false);return gap
+    const depth=cordVesselWall(x,y,px,t,gap,305+42*sin(t/735),false,false);
+    if(g< -2600&&depth>0&&pathOn('chorioamnionitis'))inflamedCord(x,y,px,u,g,depth);
+    return gap
   }
   let t,b;
   const end=2450*PI/2;
@@ -169,7 +179,8 @@ function placentalTrunks(x,y,px,u,g){
   const arc=tail?(side<0?10100:11900)+atan2(tail,-b)*339:
     b<0?t-end+5410:2*(side<0?10100:11900)+339*PI-(t-end+5410),
     wall=mix(614,121,p)+mix(43,11,p)*sin(arc/206+side);
-  cordVesselWall(x,y,px,arc+side*6929,gap,wall,true,a>4900);
+  const depth=cordVesselWall(x,y,px,arc+side*6929,gap,wall,true,a>4900);
+  if(g< -2600&&u>0&&depth>0&&pathOn('chorioamnionitis'))inflamedCord(x,y,px,u,g,depth);
   return gap
 }
 
@@ -192,7 +203,8 @@ function cordVesselWall(x,y,px,t,gap,wall,artery,branch){
   else fibroL(t,gap,px,0.51);
   if(room<5)oH=mix(hn,oH,sstep(0,5,room));
   if(artery&&b<k)oE-=0.18*sstep(k,0,b);
-  oE-=0.022*(1-det(px,0.5,5))
+  oE-=0.022*(1-det(px,0.5,5));
+  return h-2.4
 }
 
 // Obliquely and transversely cut fetal vessels farther out on the disc.

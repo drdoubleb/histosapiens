@@ -10,7 +10,7 @@ Each finding opens in H&E or the stain that shows its teaching point. You can sw
 
 ![Phone views of the villous p57 finding before and after automatic stain selection, the diagnosis menu and the partial mole at the same magnification](guided-stains.jpg)
 
-The [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [lymph node](#reactive-follicular-hyperplasia), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [hydatidiform mole](#hydatidiform-moles) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. Both cases with AL amyloidosis include Congo red and polarized views. There are special stains for [tuberculosis](#pulmonary-tuberculosis) and [giardiasis](#giardiasis). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
+The [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [lymph node](#reactive-follicular-hyperplasia), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [hydatidiform mole](#hydatidiform-moles), [intermediate trophoblast](#intermediate-trophoblast) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. Both cases with AL amyloidosis include Congo red and polarized views. There are special stains for [tuberculosis](#pulmonary-tuberculosis) and [giardiasis](#giardiasis). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
 
 ## Papillary thyroid carcinoma
 
@@ -341,6 +341,40 @@ The [basal plate control](https://www.drdoubleb.com/histosapiens/#case=complete-
 ![Nuclear p57 in the decidua on the left of each first-column field. In the second column, villous cytotrophoblast and stroma retain staining in the normal placenta and partial mole and lose it in the complete mole.](moles-p57.webp)
 
 The gene encoding p57 is normally expressed from the maternal allele. A typical androgenetic complete mole lacks a maternal genome, so the villous nuclei remain blue. A typical partial mole is diandric triploid, with one maternal and two paternal chromosome sets. **Retained p57 alone cannot distinguish a partial mole from a nonmolar gestation.** [Molecular genotyping](https://pmc.ncbi.nlm.nih.gov/articles/PMC4562215/) can establish parental origin in an equivocal case. The model shows the typical staining patterns.
+
+## Acute chorioamnionitis with funisitis
+
+Start with the [free membranes](https://www.drdoubleb.com/histosapiens/#case=chorioamnionitis&finding=free-membranes) along the posterior wall of the gravid uterus. The amniotic cavity is on the left. Follow the dark nuclei from the chorion into the amniotic connective tissue. At [high power](https://www.drdoubleb.com/histosapiens/#case=chorioamnionitis&finding=neutrophils), several small dark lobes can belong to one neutrophil. **Normal placenta** keeps the same section and magnification.
+
+![Normal and inflamed free membranes, from the reflected membranes to individual maternal neutrophils in the amnion](chorioamnionitis.webp)
+
+Now move to the [umbilical cord](https://www.drdoubleb.com/histosapiens/#case=chorioamnionitis&finding=cord). The wide vein and the lower artery contain neutrophils **in their walls**. Follow the infiltrate into [Wharton's jelly](https://www.drdoubleb.com/histosapiens/#case=chorioamnionitis&finding=funisitis). The upper artery is spared in this example.
+
+![Normal cord and funisitis in matched fields showing the vein, an involved artery and infiltration of Wharton's jelly](funisitis.webp)
+
+The membranes illustrate the **maternal inflammatory response** and the cord the **fetal inflammatory response**. The labels assign cell origin from these anatomic compartments. H&E alone cannot distinguish sterile inflammation from infection or identify a causative organism.
+
+## Intermediate trophoblast
+
+Compare three separate specimens in the same region of the lower uterine corpus after pregnancy. Select **EPS**, **PSTT** or **ETT** without moving the field. **Normal** shows the resting uterus for orientation. These are alternative diagnoses in a teaching comparison. The model keeps the resting gland shapes in EPS to show architectural preservation. It simplifies the secretory changes that can accompany pregnancy.
+
+- **[Exaggerated placental site (EPS)](https://www.drdoubleb.com/histosapiens/#case=eps&finding=lining)** is a benign implantation-site reaction. Look for preserved glands, decidual cells and smooth muscle between groups of intermediate trophoblast. Multinucleated cells can be prominent. The cells extend into superficial muscle and remodeled vessel walls without forming a destructive mass.
+- **[Placental site trophoblastic tumor (PSTT)](https://www.drdoubleb.com/histosapiens/#case=pstt&finding=edge)** also shows implantation-site differentiation. Follow confluent sheets of large, predominantly mononuclear cells into irregular tongues between muscle bundles. At the [maternal vessel](https://www.drdoubleb.com/histosapiens/#case=pstt&finding=vessel), compare wall replacement and fibrinoid with EPS. Vessel involvement by itself cannot separate them.
+- **[Epithelioid trophoblastic tumor (ETT)](https://www.drdoubleb.com/histosapiens/#case=ett&finding=lining)** has chorionic-type intermediate trophoblast. Follow the relatively circumscribed border, then look for cohesive nests of smaller cells, geographic necrosis and eosinophilic hyaline material that can resemble keratin.
+
+![Resting uterus, EPS, PSTT and ETT in four matched fields from the wall to a vessel](trophoblast.webp)
+
+The final three findings open in the indicated stain. The panel below shows the same [high-power field](https://www.drdoubleb.com/histosapiens/#case=eps&finding=cytology) across all four preparations.
+
+![H&E, hPL, p63 and Ki-67 in matched fields of EPS, PSTT and ETT](trophoblast-stains.webp)
+
+| Simulated stain | EPS | PSTT | ETT |
+| --- | --- | --- | --- |
+| [Human placental lactogen (hPL)](https://www.drdoubleb.com/histosapiens/#case=pstt&finding=hpl) | Diffuse cytoplasmic | Diffuse cytoplasmic | Focal cytoplasmic |
+| [p63](https://www.drdoubleb.com/histosapiens/#case=ett&finding=p63) | Negative | Negative | Strong nuclear |
+| [Ki-67](https://www.drdoubleb.com/histosapiens/#case=eps&finding=ki67) | Essentially absent in trophoblast | Scattered positive tumor nuclei | A subset of tumor nuclei |
+
+These are representative patterns with overlap in practice. Read the architecture and cytology first. For example, p63 also labels squamous carcinoma, a mimic of ETT. Clinical history and additional studies may be needed. The simulation illustrates selected targets and is unsuitable for measuring a clinical proliferation index.
 
 ## High-grade serous ovarian carcinoma
 

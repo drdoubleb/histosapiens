@@ -906,6 +906,7 @@ function buildSagittal(){
     O.mg=[-(NPW+10.3),-(NPW+4.2),NPW+5.1,NPW+11].map(sAt);
     brS.hz=hairZones(brS,(sx,X,Y)=>{const dx=X-O.ox,dy=Y-O.oy;return abs(dx*O.tx+dy*O.ty)<NPW+NPA&&dx*O.nx+dy*O.ny>-6?(nipMgNear(sarc(brS,X,Y)*1000,750)?0:5):1})}
   // ---- parts joined to the outline ----
+  addTrophoblastSites(ORG,utO);
   return finishPlane({name:'Sagittal',body,ORG,gravid:{displaced,uterus:utO},wall:sagWall,apps:[
     {sh:brS,sex:0,wall:breastWall},
     {sh:mkShape(strokeP(pen,[12,12.5,13,13.5],1),6,0.5,true),sex:1,wall:penisWall,cv:penCv},

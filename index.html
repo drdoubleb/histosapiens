@@ -482,6 +482,10 @@ scope:'Only marrow fibers are modeled. Compare their density and intersections w
 scope:'Plaques in the affected cerebral cortex and hippocampus in this section.'}],
 ['ptau',{ihc:true,name:'Phospho-tau',title:'Phosphorylated tau',
 scope:'Tangles, neuropil threads and dystrophic neurites in the affected cortex and hippocampus.'}],
+['hpl',{ihc:true,name:'hPL',title:'hPL · human placental lactogen',
+scope:'Cytoplasmic staining in the three uterine trophoblast examples.'}],
+['p63',{ihc:true,name:'p63',title:'p63 · nuclear expression',
+scope:'Nuclear staining in the three uterine trophoblast examples.'}],
 ['p57',{ihc:true,name:'p57',title:'p57 · nuclear expression',
 scope:'Check decidua first, then villous cytotrophoblast and stromal nuclei.'}],
 ['p53',{ihc:true,name:'p53',title:'p53 · nuclear expression',
@@ -497,7 +501,7 @@ scope:'Germinal center cells and selected lymphoma cells only.'}],
 ['bcl2',{ihc:'node',name:'BCL2',title:'BCL2 · cytoplasmic expression',
 scope:'Lymphoid cells in nodes and follicular lymphoma in marrow.'}],
 ['ki67',{ihc:'node',name:'Ki-67',title:'Ki-67 · proliferation',
-scope:'Cycling nuclei in nodes and follicular lymphoma in marrow.'}],
+scope:'Cycling nuclei in nodes, marrow lymphoma and uterine trophoblast.'}],
 ['cd30',{ihc:'node',name:'CD30',title:'CD30 · activated cells and Hodgkin cells',
 scope:'Hodgkin cells and selected activated lymphocytes in nodes.'}],
 ['cd15',{ihc:'node',name:'CD15',title:'CD15 · Hodgkin cells and granulocytes',
@@ -625,6 +629,92 @@ s:'Brown p57 staining in maternal decidual nuclei provides an internal positive 
 {id:'p57-villus',stain:'p57',t:'Villous p57',x:-69.94,y:784.68,w:247,pl:1,
 s:i?'With p57, cytotrophoblast and stromal nuclei stain brown here and in Normal placenta. Genotyping can distinguish a partial mole from a nonmolar gestation.':
 'With p57, cytotrophoblast and villous stromal nuclei remain blue in this typical complete mole. Compare Partial. Syncytiotrophoblast is negative in both.'}
+]}
+})
+}
+function chorioamnionitisCase(){
+return {id:'chorioamnionitis',name:'Acute chorioamnionitis with funisitis',short:'Chorioamnionitis',
+compareLabel:'Inflamed',type:'Conditions',system:'Female reproductive',sex:0,
+normalCase:'placenta',normalLabel:'Normal placenta',
+aliases:'acute chorioamnionitis amnionitis funisitis chorionitis placental inflammation umbilical cord phlebitis arteritis neutrophils maternal fetal inflammatory response fetal membranes',
+summary:"Inspect the free membranes for a maternal response, then follow the fetal response from the umbilical vessels into Wharton's jelly. H&E alone cannot establish a microbial cause.",
+stops:[
+{id:'free-membranes',t:'Maternal response',x:-8.095,y:834,w:2600,pl:1,
+s:'Find the free membranes along the posterior wall. The amniotic cavity is on the left. Compare the band of dark nuclei with Normal placenta.'},
+{id:'amnion',t:'Acute chorioamnionitis',x:-8.11,y:834,w:550,pl:1,
+s:'Maternal neutrophils have crossed the chorion and reached the amnion. Look beneath the single layer of amniotic epithelium.'},
+{id:'neutrophils',t:'Neutrophils',x:-8.10809,y:833.99923,w:157,pl:1,
+s:'Look for dark, segmented nuclei in the connective tissue. Contrast their lobes with the longer, paler stromal nuclei.'},
+{id:'cord',t:'Fetal response',x:-51.57,y:783.46,w:14500,h:13000,pl:1,
+s:"Two thick-walled arteries flank the wide vein in this lengthwise section of cord. The inflammatory cells in the cord come from the fetal circulation."},
+{id:'phlebitis',t:'Umbilical phlebitis',x:-51,y:784.8,w:1150,pl:1,
+s:'Trace the neutrophils through the wall of the vein. Cells in the vessel wall establish phlebitis. Circulating neutrophils alone would be insufficient.'},
+{id:'arteritis',t:'Umbilical arteritis',x:-51,y:785.9,w:1560,pl:1,
+s:'Follow the neutrophils between smooth muscle bundles of the lower artery. Return to the cord overview to compare the spared upper artery.'},
+{id:'funisitis',t:"Wharton's jelly",x:-51,y:785.08,w:350,pl:1,
+s:"Neutrophils extend beyond the vessel wall into pale Wharton's jelly. This is acute funisitis. Compare the sparse stellate cells in the normal cord."}
+]}
+}
+function intermediateTrophoblastCases(){
+return ['eps','pstt','ett'].map((id,i)=>{
+const eps=i===0,ett=i===2,short=id.toUpperCase();
+const cells={x:-21.765,y:846.98,pl:1};
+return {id,short,name:['Exaggerated placental site','Placental site trophoblastic tumor','Epithelioid trophoblastic tumor'][i],
+type:eps?'Conditions':'Tumors',system:'Female reproductive',sex:0,compareGroup:'trophoblast',compareLabel:short,
+aliases:short+' gestational trophoblastic disease GTD uterus intermediate trophoblast hPL human placental lactogen p63 Ki-67 '+
+['exaggerated implantation site reaction benign','placental site trophoblastic tumour implantation site neoplasia GTN','epithelioid trophoblastic tumour chorionic type neoplasia GTN'][i],
+stains:['hpl','p63','ki67'],
+summary:[
+'This benign reaction follows a recent pregnancy. Compare the implantation site with a placental site trophoblastic tumor (PSTT) and an epithelioid trophoblastic tumor (ETT).',
+'Compare this implantation-site tumor with exaggerated placental site (EPS) and epithelioid trophoblastic tumor (ETT). Start with the growth pattern, then compare the same cells across stains.',
+'This tumor resembles chorionic-type intermediate trophoblast. Compare placental site trophoblastic tumor (PSTT) and exaggerated placental site (EPS). These are separate specimens.'
+][i],
+stops:[
+{id:'uterine-wall',t:'Uterine wall',site:'Uterus',x:-19.5,y:849.6,w:37400,h:32900,pl:1,
+s:[
+'Follow the anterior lining into the inner muscle. The wall retains its architecture without a discrete mass. Normal shows the resting uterus for orientation.',
+'A broad proliferation extends from the lining into the anterior myometrium. Compare the permeative edge with the rounder nodule in ETT. Normal shows the resting uterus.',
+'A rounded nodule occupies the anterior wall of the lower uterine corpus. Find the pale areas within it. Compare the less distinct margins of PSTT. Normal shows the resting uterus.'
+][i]},
+{id:'architecture',t:['Preserved architecture','Infiltrative growth','Nests and necrosis'][i],x:-19.5,y:849.6,w:9900,h:8200,pl:1,
+s:[
+'Implantation-site trophoblast is conspicuous in decidua and superficial myometrium. Glands and muscle bundles remain recognizable between the cells.',
+'Confluent sheets give way to cords of tumor cells that separate the smooth muscle bundles. Compare the much more open pattern in EPS.',
+'Rounded nests surround irregular islands of pale geographic necrosis. Dense pink hyaline material can resemble keratin. Look for the rims of viable cells.'
+][i]},
+{id:'lining',t:['Preserved glands','Confluent sheets','Geographic necrosis'][i],x:-21.7032,y:849.6343,w:1160,pl:1,
+s:[
+'Trace the narrow glands across the decidua. Clusters of implantation-site trophoblast occupy the spaces between them. The gland profiles remain intact.',
+'Sheets of intermediate trophoblast replace the glandular tissue here. Look for islands of pink fibrinoid. Switch to EPS to see the preserved glands.',
+'Trace the irregular border between pale necrotic tissue and viable nests. Look for nuclear debris and dense pink hyaline material along the rim.'
+][i]},
+{id:'edge',t:['Beyond the reaction','Dissecting the muscle','Nodular border'][i],x:-16.9885,y:845.8335,w:7200,h:6800,pl:1,
+s:[
+'Beyond the superficial reaction the myometrium remains intact. Follow the uninterrupted fascicles and compare PSTT.',
+'Irregular columns and smaller groups of tumor cells extend between pink muscle bundles. Switch to ETT and follow the contour of the nodule.',
+'Trace the relatively sharp boundary between cohesive tumor nests and the surrounding muscle. Compare the irregular tongues of PSTT.'
+][i]},
+{id:'vessel',t:ett?'Vessel in a nest':'Vessel wall',x:-19.26,y:849.38,w:1370,pl:1,
+s:[
+'Trophoblast and fibrinoid enter a remodeled maternal vessel wall. Vessel involvement can occur in a benign implantation site. Check the surrounding architecture and Ki-67.',
+'Large mononuclear cells replace much of this vessel wall with a cuff of fibrinoid. Follow the tumor into adjacent muscle. Compare EPS at the same location.',
+'A small vessel lies within a viable nest. Compare the larger vessels with mural implantation-site trophoblast in PSTT and EPS.'
+][i]},
+{id:'cytology',t:['Multinucleated cells','Implantation-site cells','Epithelioid cells'][i],...cells,w:266,
+s:[
+'Look for abundant pink cytoplasm with several nuclei in one cell. Even striking nuclear variation can occur in this benign reaction.',
+'Most cells have a single enlarged, irregular nucleus with conspicuous nucleoli and abundant cytoplasm. Compare the multinucleated forms in EPS.',
+'Relatively uniform polygonal cells have distinct outlines and pale to eosinophilic cytoplasm. Compare their size and cohesion with PSTT.'
+][i]},
+{id:'hpl',stain:'hpl',t:'Placental lactogen',...cells,w:775,
+s:ett?'Only scattered cells show brown cytoplasmic human placental lactogen (hPL) in this example. Compare the extensive staining in PSTT.':
+'Human placental lactogen (hPL) stains the cytoplasm of implantation-site trophoblast strongly in both EPS and PSTT. Compare the focal reaction in ETT.'},
+{id:'p63',stain:'p63',t:'Nuclear p63',...cells,w:568,
+s:ett?'Brown nuclear p63 supports chorionic-type differentiation here. Squamous carcinoma can also express p63, so this stain alone cannot establish ETT.':
+'The implantation-site trophoblast nuclei remain blue. Select ETT to see nuclear p63 staining in chorionic-type intermediate trophoblast.'},
+{id:'ki67',stain:'ki67',t:'Proliferation',...cells,w:472,
+s:eps?'The implantation-site cells are essentially Ki-67 negative despite their size and nuclear variation. Compare the cycling nuclei in PSTT.':
+'Brown Ki-67 labels a subset of tumor nuclei. Compare the nearly absent labeling in EPS. Interpret proliferation with the growth pattern and the other stains.'}
 ]}
 })
 }
@@ -1134,6 +1224,8 @@ s:"Compare the small, dark lymphocytes above with the larger tumor cells below. 
 ]},
 ...placentalCases(),
 ...molarCases(),
+chorioamnionitisCase(),
+...intermediateTrophoblastCases(),
 {id:'hgsc',name:'High-grade serous ovarian carcinoma',short:'Serous carcinoma',type:'Tumors',system:'Female reproductive',sex:0,stains:['p53'],
 aliases:'HGSC HGSOC high grade serous tubo-ovarian ovarian cancer fallopian tube fimbria STIC p53 omental cake peritoneal implants carcinomatosis',
 summary:'Follow a high-grade serous carcinoma from the right adnexa to the opposite ovary, liver surface, omentum and rectouterine pouch. Compare p53 in each site.',
@@ -15299,6 +15391,7 @@ const brS=mkShape(npO.poly,6,0.3,true);npO.sh=brS;
 {const O=npO,sAt=v=>{let a=8,b=-8;for(let k=0;k<40;k++){const m=(a+b)/2;if(sdf(brS,O.ox+O.nx*m+O.tx*v,O.oy+O.ny*m+O.ty*v)>0)a=m;else b=m}return sarc(brS,O.ox+O.nx*a+O.tx*v,O.oy+O.ny*a+O.ty*v)*1000};
 O.mg=[-(NPW+10.3),-(NPW+4.2),NPW+5.1,NPW+11].map(sAt);
 brS.hz=hairZones(brS,(sx,X,Y)=>{const dx=X-O.ox,dy=Y-O.oy;return abs(dx*O.tx+dy*O.ty)<NPW+NPA&&dx*O.nx+dy*O.ny>-6?(nipMgNear(sarc(brS,X,Y)*1000,750)?0:5):1})}
+addTrophoblastSites(ORG,utO);
 return finishPlane({name:'Sagittal',body,ORG,gravid:{displaced,uterus:utO},wall:sagWall,apps:[
 {sh:brS,sex:0,wall:breastWall},
 {sh:mkShape(strokeP(pen,[12,12.5,13,13.5],1),6,0.5,true),sex:1,wall:penisWall,cv:penCv},
@@ -16082,7 +16175,7 @@ if(!mode)throw new RangeError('Unknown stain '+id);
 const {ihc}=mode;
 stainMode=id;immuneStain=!!ihc;
 nodeStain=ihc==='node';
-nuclearStain=id==='pax5'||id==='ki67'||id==='p53'||id==='p57';
+nuclearStain=id==='pax5'||id==='ki67'||id==='p53'||id==='p57'||id==='p63';
 const dark=id==='polarized';
 $N[474]=dark?7:247;$N[475]=dark?9:246;$N[476]=dark?13:249
 }
@@ -17597,7 +17690,7 @@ if(dc<0.08)return false;
 const load=sstep(-4050,1980,front)*sstep(0.08,2.7,dc);
 if(load<0.001)return false;
 const gap=gbmGap(x,y);
-if(gap<0)return gbmNecrosis(x,y,px,gap);
+if(gap<0)return geographicNecrosis(x,y,px,gap,'Glioblastoma · geographic necrosis');
 const patch=gbmPatch(x,y),palisade=sstep(56+124*patch,24,gap);
 let label=palisade>0.4?'Glioblastoma · pseudopalisading cells':'Glioblastoma · viable tumor';
 let host=0;
@@ -17621,8 +17714,8 @@ return
 }
 gbmTissue(x,y,px,patch,palisade,load,host,gap)
 }
-function gbmNecrosis(x,y,px,gap){
-gLab='Glioblastoma · geographic necrosis';
+function geographicNecrosis(x,y,px,gap,label){
+gLab=label;
 const n=vnoise(x/185,y/137,2911),debris=0.1+0.5*sstep(-181,0,gap)+0.23*n;
 const w=det(px,0.9,5);
 let e=0.59+0.32*(n-0.5)+0.07*(vnoise(x/72,y/41,2912)-0.5),h=0;
@@ -22248,6 +22341,57 @@ $N[3]=0.065;$N[4]=0.74+0.26*speck(x/8,y/8);oR=0;gLab='Fibrinoid'
 gLab=(through?'Percreta · ':'Increta · ')+gLab;
 return true
 }
+function placentalActivity(x,y){
+const a=0.16+0.47*vnoise(x/892,y/386,9488)+0.49*vnoise(x/161,y/107,9489);
+return c01(a*(0.12+1.32*vnoise(x/54,y/36,9481)))
+}
+function placentalPmn(x,y,px,front,fetal){
+const w=det(px,1.25,5.6),h=$N[3],e=$N[4];
+if(w<1){
+const q=front*placentalActivity(x,y)*(1-w);
+$N[3]+=q*(0.196-0.075*e-0.47*h);
+$N[4]+=q*(0.109-0.471*e);
+$N[6]+=q*0.032
+}
+if(!w)return;
+voro(x,y,11.7,0.72,9482);
+if($N[7]>6.8+px*0.5)return;
+const i=vI,j=vJ,dx=$N[8],dy=$N[9];
+if(h2(i,j,9483)>=placentalActivity(x-dx,y-dy))return;
+const a=TAU*h2(i,j,9485),c=cos(a),s=sin(a),z=h2(i,j,9484),
+k=mx(1.02+0.25*z,4.89/mx(2.96,cellInr(i,j,11.7,0.72,9482))),
+u=(c*dx+s*dy)*k,v=(c*dy-s*dx)*k*(1.01+0.39*h2(i,j,9486)),
+m=aa(6.24-hyp(u,v)+0.59*speck(x/4,y/4),px*k)*w*front;
+if(!m)return;
+const t=h2(i,j,9487),off=t>0.84?0:t<0.25?-0.19:0.97,
+skew=v-off-0.21*s*u;
+let d=hyp((abs(u)-2.52)*(1.04+0.09*c),skew*(0.84+0.16*z));
+if(t>=0.25)d=mn(d,hyp((u-0.54*c)*0.89,(t>0.84?abs(v):-v)-2.48));
+const strand=abs(hyp(u,v-0.14)-2.54),
+lobe=nucl(d,0,1.93,1.93,1,0,px*k,2.49-0.23*z,0.12),
+thin=v<off+0.18?1.68*aa(0.27-strand,px*k)*det(px,0.4,1.46):0;
+$N[3]+=m*(mx(lobe,thin)*(1-0.24*sstep(0.55,1.9,px))-h);
+$N[4]+=m*(0.31+0.16*det(px,0.43,1.6)*speck(x*1.5,y*1.5)-e);
+if(m>0.4&&px<2)gLab=fetal?'Fetal neutrophil':'Maternal neutrophil'
+}
+function maternalChorio(x,y,px,d){
+if(x< -23200||y<776000||y>852000||d<20)return;
+const spread=sstep(-23200,-12000,x)*sstep(776000,816000,y)*sstep(852000,844000,y),
+front=spread*sstep(20,67,d)*sstep(250,207,d);
+if(front>0.18)gLab='Acute chorioamnionitis · '+gLab;
+placentalPmn(x,y,px,front,false)
+}
+function inflamedCord(x,y,px,u,g,depth){
+if(u< -1880||u>4740)return;
+const gap=abs(u-115*sin(g/955))-1520-84*sin(g/1246),
+vein=sstep(590,35,gap)*(u<0?sstep(-1880,-1540,u):1),
+artery=sstep(1640,2100,u)*sstep(4680,3870,u)*sstep(-2900,-6800,g)*sstep(-13300,-10400,g),
+front=mx(vein,artery)*sstep(-2600,-5040,g)*sstep(0,12,depth);
+if(!front)return;
+if(front>0.18)gLab='Funisitis · '+(gLab==='Umbilical vein'?'Umbilical phlebitis':
+gLab==='Umbilical artery'?'Umbilical arteritis':"Wharton's jelly");
+placentalPmn(x,y,px,front,true)
+}
 function placentalSurface(x,y,px,s,g,f){
 const thick=250+900*f;
 if(g>=thick||g< -14000||g<0&&(abs(s)>7100||f<=0.5))return false;
@@ -22267,7 +22411,10 @@ if(g< -13300&&g+14000<0.041*(u+5800)+120*sstep(4740,5130,a))return false
 if(d<0)return false;
 const cord=g<0;
 gOrg=cord?'Umbilical cord':'Placenta';
-if(d<136&&placentalAmnion(t,d,px))return true;
+if(d<136&&placentalAmnion(t,d,px)){
+if(!f&&pathOn('chorioamnionitis'))maternalChorio(x,y,px,d);
+return true
+}
 let room=d-127;
 if(f>0.5&&a<13700){
 const gap=placentalTrunks(x,y,px,u,g);
@@ -22277,7 +22424,9 @@ room=mn(room,gap)
 if(cord||f>0.5&&a<7100&&g<610){
 const w=mix(sstep(-310,610,g),1,sstep(4900,7100,a));
 gLab=cord?"Wharton's jelly":'Chorionic plate';
-placentalJelly(x,y,px,w,room);return true
+placentalJelly(x,y,px,w,room);
+if(g< -2600&&pathOn('chorioamnionitis'))inflamedCord(x,y,px,u,g,1e6);
+return true
 }
 if(f>0.6&&a>13700){
 const gap=placentalBranches(x,y,px,s,g,thick);
@@ -22309,11 +22458,14 @@ nucleus=nucl($N[8],$N[9],r,0.88*r,1,0,px,1.8,0.45)
 }
 }
 $N[3]+=mix(0.151*(1-fibrin)*(1-9.4/layer),nucleus,w);
+if(!f&&pathOn('chorioamnionitis'))maternalChorio(x,y,px,d);
 return true
 }
 }
 gLab=f<0.5?'Chorionic connective tissue':'Chorionic plate';
-placentalJelly(x,y,px,1,room);return true
+placentalJelly(x,y,px,1,room);
+if(!f&&pathOn('chorioamnionitis'))maternalChorio(x,y,px,d);
+return true
 }
 function placentalAmnion(t,d,px){
 const z=13+3*vnoise(t/84,0,9120);
@@ -22374,7 +22526,9 @@ const v=u-115*sin(g/955),z=mx(0,(g+2210)*0.54),r=hyp(v,z),
 R=1520+84*sin(g/1246),gap=r-R;
 if(gap>=0)return gap;
 const t=z?atan2(z,-v)*1520-2210:v<0?g:1520*PI-4420-g;
-cordVesselWall(x,y,px,t,gap,305+42*sin(t/735),false,false);return gap
+const depth=cordVesselWall(x,y,px,t,gap,305+42*sin(t/735),false,false);
+if(g< -2600&&depth>0&&pathOn('chorioamnionitis'))inflamedCord(x,y,px,u,g,depth);
+return gap
 }
 let t,b;
 const end=2450*PI/2;
@@ -22395,7 +22549,8 @@ if(gap>=0)return gap;
 const arc=tail?(side<0?10100:11900)+atan2(tail,-b)*339:
 b<0?t-end+5410:2*(side<0?10100:11900)+339*PI-(t-end+5410),
 wall=mix(614,121,p)+mix(43,11,p)*sin(arc/206+side);
-cordVesselWall(x,y,px,arc+side*6929,gap,wall,true,a>4900);
+const depth=cordVesselWall(x,y,px,arc+side*6929,gap,wall,true,a>4900);
+if(g< -2600&&u>0&&depth>0&&pathOn('chorioamnionitis'))inflamedCord(x,y,px,u,g,depth);
 return gap
 }
 function cordVesselWall(x,y,px,t,gap,wall,artery,branch){
@@ -22415,7 +22570,8 @@ else if(artery||vnoise(t/243,dep/48,9166)<0.65)vsMus(t,gap,px,0,0.41,0);
 else fibroL(t,gap,px,0.51);
 if(room<5)$N[3]=mix(hn,$N[3],sstep(0,5,room));
 if(artery&&b<k)$N[4]-=0.18*sstep(k,0,b);
-$N[4]-=0.022*(1-det(px,0.5,5))
+$N[4]-=0.022*(1-det(px,0.5,5));
+return h-2.4
 }
 function placentalBranches(x,y,px,s,g,thick){
 const j=floor((abs(s)-13700)/2680),i=s<0?-1:1,
@@ -22558,7 +22714,7 @@ $N[4]+=0.019+0.024*dense;
 oR+=mix(0.008+0.17*dense,1.93*red,w)
 }
 let vilNuclei=null;
-function villusBank(surface){return surface===villusDepth?0:surface.invasive?(pathOn('percreta')?4:3):pathOn('placenta')?1:2}
+function villusBank(surface){return surface===villusDepth?0:surface.invasive?(pathOn('percreta')?4:3):(pathOn('placenta')||pathOn('chorioamnionitis'))?1:2}
 function villusMantle(x,y,px,depth,surface,cap){
 const thick=7.6+4.3*speck(x/24,y/22),w=det(px,1.14,5.38);
 let hn=0,pale=0,cn=0,marker=0;
@@ -23825,6 +23981,208 @@ const h=$N[3]+0.31*$N[4]+0.16*oR,m=$N[391];
 cR=mix(241*exp(-0.93*h-$N[5]-0.19*$N[6]),196,m);
 $N[471]=mix(247*exp(-0.55*h-$N[5]-0.33*$N[6]),11,m);
 $N[472]=mix(252*exp(-0.29*h-$N[5]-0.76*$N[6]),71,m)
+}
+function addTrophoblastSites(list,uterus){
+const at=list.indexOf(uterus);
+for(const path of ['eps','pstt','ett'])list.splice(at,0,
+{name:'Uterus',path,sex:0,sh:uterus.sh,ext:12.9,uterus,fn:trophoblastSite})
+}
+function trophoblastSite(x,y,px,d,o){
+const a=x+19450,b=y-849600,u=-0.837*a-0.547*b,z=d*1000;
+if(z<24||abs(u)>14400||!curveAt(o.uterus.cv,x/1000,y/1000)||$N[42]>=0)return false;
+const kind=o.path;
+if(kind==='ett'){
+const q=hyp(0.69*u,z-5520),margin=4930-q+590*(vnoise(x/1380,y/1670,9720)-0.5)
++186*(vnoise(x/321,y/242,9721)-0.5)+61*(vnoise(x/88,y/54,9722)-0.5);
+if(margin<0)return false;
+ettNodule(x,y,px,margin);return
+}
+const eps=kind==='eps',height=eps?2950:5320,
+edge=height-hyp(u*(eps?0.288:0.45),z-(eps?3070:5520))
++920*(vnoise(x/1475,y/1272,9723)-0.5)+370*(vnoise(x/392,y/655,9724)-0.5);
+if(edge< -1340)return false;
+if(implantationVessels(x,y,px,kind))return;
+const along=0.79*x+0.61*y,across=0.61*x-0.79*y,
+wave=across+160*vnoise(x/757,y/726,9725)+39*vnoise(x/114,y/160,9726),
+bundle=vnoise(along/647,wave/199,9727)-0.5,
+cord=vnoise(along/173,wave/58,9728)-0.5,
+small=vnoise(x/31,y/34,9729)-0.5,
+front=edge+1290*bundle+561*cord+114*small;
+if(front<0)return false;
+if(eps){
+if(z<3600&&px<30){
+tube(x,y,px,d,o.uterus);
+if(gLab!=='Endometrial stroma'&&gLab!=='Stratum basalis')return;
+$N[4]=$N[3]=0
+}
+const groups=54*bundle+87*cord+61*small+19*vnoise(x/252,y/203,9730)
+-20-16*sstep(3300,5840,z)-19*sstep(680,0,front);
+if(groups>0){trophoblastCells(x,y,px,kind,mn(front,groups*1.65));return}
+if(z>=3600)return false;
+gLab='EPS · decidua';
+placentalCells(x,y,px,false,-groups*2);
+if(px>=30){
+$N[3]+=0.036;$N[4]-=0.045
+}
+return
+}
+const confluent=sstep(80,3060,front),
+seam=116*bundle+91*cord+32*small+13+90*confluent
+-72*sstep(4700,8200,z)*sstep(0.27,0.75,vnoise(x/1350,y/921,9736));
+if(seam<0)return false;
+const room=mn(front,1.6*seam);
+if(vnoise(x/405,y/327,9731)+0.26*cord>0.836){
+trophoblastFibrin(x,y,px,false);return
+}
+trophoblastCells(x,y,px,kind,room)
+}
+const SITE_ARTERIES=[
+[-19260,849380,224,0.76,0.65],[-21830,848260,158,0.61,-0.33],
+[-16080,851780,138,0.52,0.8],[-23620,848140,104,0.84,0.5],
+[-19300,850680,94,0.65,-0.92],[-17540,850135,89,0.79,0.34],
+[-14250,853880,133,0.72,-0.64],[-24980,847140,162,0.66,0.24]
+];
+function implantationVessels(x,y,px,kind){
+for(const row of SITE_ARTERIES){
+const cx=row[0],cy=row[1],r=row[2],dy=y-cy,dx=x-cx;
+if(abs(dx)>r*4||abs(dy)>r*4)continue;
+const f=row[3],s=row[4];
+const c=sqrt(1-s*s),a=f*(c*dx+s*dy),b=c*dy-s*dx,
+R=hyp(a,b),th=atan2(b,a),t=r*th,
+h=R-r*(0.93+0.099*sin(3*th)+0.055*sin(7*th+cx)),
+outside=1.69*r-R+24*sin(th*5)+33*(vnoise(x/82,y/88,9734)-0.5);
+if(outside<=0)continue;
+if(h<0){
+blood(x,y,px);if(gLab==='Blood')gLab='Maternal blood';return true
+}
+if(h<2.4){vsEndothelium(t,h,px);gLab='Maternal endothelium';return true}
+const eps=kind==='eps',q=vnoise(x/73,y/69,9732),
+muscle=0.46*sin(3*th+cy)+0.34*cos(4*th+cx)+0.71*(q-0.5);
+if(muscle>(eps?0.18:0.59)&&outside<r*(0.19+0.46*muscle)){
+smusL(t,h,px);gLab='Maternal artery · residual media';return true
+}
+const gap=0.42*sin(4*th+cx)+q+0.39*(vnoise(x/32,y/34,9733)-0.5)
++0.47*(0.56-h/r)-(eps?0.53:0.32);
+if(gap>0){
+trophoblastCells(x,y,px,kind,mn(gap*60,mn(h-2.4,outside)));
+gLab=eps?'EPS · mural trophoblast':'PSTT · mural trophoblast'
+}else{
+trophoblastFibrin(x,y,px,false);
+if(eps)gLab='EPS · fibrinoid'
+}
+return true
+}
+return false
+}
+function trophoblastFibrin(x,y,px,hyaline){
+gLab=hyaline?'ETT · hyaline material':'PSTT · fibrinoid';
+const fine=detL(px,1,13),v=vnoise(x/60,y/46,9737);
+$N[4]+=(hyaline?0.82:0.95)+0.25*(v-0.5)+fine*(0.24*(fibTex(x,y)-0.5)+0.093*speck(x/4,y/4));
+$N[3]+=0.033+0.02*v
+}
+function ettNodule(x,y,px,margin){
+const a=x+19260,b=y-849380,
+t=x+174*(vnoise(x/519,y/372,9740)-0.5)+28*(vnoise(x/64,y/71,9741)-0.5),
+u=y+139*(vnoise(x/289,y/432,9742)-0.5)+32*(vnoise(x/78,y/65,9743)-0.5);
+voroB(t,u,535,0.94,9744,39);
+const anchor=hyp(a*0.79,b),fine=vnoise(t/69,u/87,9745)-0.5,
+marginGap=margin-57-64*fine,
+vessel=h2(vI,vJ,9752)<0.38&&hyp(t-$N[8]+19260,u-$N[9]-849380)>430,
+central=!vessel||anchor<$N[7],
+radius=central?anchor:$N[7],vein=central?64:12+26*h2(vI,vJ,9747);
+if(marginGap>0&&radius<vein){
+vesselRing(x,y,px,central?0.79*a:$N[8],central?b:$N[9],radius,vein,vein*0.18,9748);
+gLab=radius>0.82*vein?'ETT · small vessel':'Blood in tumor vessel';return
+}
+const coarse=vnoise(t/1190,u/875,9749),mid=vnoise(t/354,u/241,9750),
+dead=mn(marginGap-172,mn(radius-123-58*fine,835*(coarse-0.59)+333*(mid-0.5)+67*fine));
+if(dead>0){
+geographicNecrosis(x,y,px,-dead,'ETT · geographic necrosis');return
+}
+const gap=$N[15]-12+124*(vnoise(x/633,y/412,9753)-0.5)+27*fine,
+edge=mn(marginGap,mx(gap,216-anchor));
+if(edge<0){
+gLab='ETT · fibrous stroma';fibro(x,y,px,0.51,9746);return
+}
+const rim=mn(edge-11-24*fine,-dead-13-20*fine),
+hyaline=mn(rim,136*(0.792-vnoise(t/119,u/96,9751))-35*fine);
+if(hyaline<0){trophoblastFibrin(x,y,px,true);return}
+trophoblastCells(x,y,px,'ett',mn(hyaline,radius-vein))
+}
+function trophoblastCells(x,y,px,kind,room){
+const eps=kind==='eps',ett=kind==='ett',hpl=stainMode==='hpl',
+p63=stainMode==='p63'&&ett,ki=stainMode==='ki67'&&!eps,
+w=det(px,1.23,ett?5:7),detail=detL(px,2,ett?9:13),
+field=vnoise(x/217,y/180,9900)-0.5;
+gLab=eps?'EPS · implantation-site trophoblast':ett?'ETT · chorionic-type trophoblast':'PSTT · implantation-site trophoblast';
+const H=hpl?(eps?0.242:ett?0.264:0.293):p63?0.155:ki?(ett?0.245:0.221):eps?0.207:ett?0.281:0.249,
+E=(eps?0.488:ett?0.3:0.424)+0.158*field,
+M=hpl?(eps?0.722:ett?0.065:0.683):p63?0.171:ki?(ett?0.057:0.041):0;
+$N[3]=H;$N[4]=E;$N[391]=M;
+if(!M)$N[6]+=0.019*(1-w);
+if(!detail)return;
+const size=eps?27:ett?15.6:22.7,seed=eps?9901:ett?9902:9903,
+a=x+24*vnoise(x/87,y/71,9904)+1.23*speck(x/14,y/14),
+b=y+27*vnoise(x/81,y/92,9905)+1.36*speck(y/15,x/15+31);
+unitBorder(0.8*a-0.6*b,0.6*a+0.8*b,size,0.67,seed,0.305*size,1);
+const i=vI,j=vJ,q=h2(i,j,9906),z=h2(i,j,9907),t=h2(i,j,9908),
+border=mn(room,$N[15]),cleft=sstep(0.74,-0.49,border),rim=line(abs(border-0.92),0.52,px),
+grain=speck(x/4.7,y/5.1),pale=ett?sstep(0.12,0.87,q):q;
+let e=(eps?0.69:ett?0.547:0.625)-(ett?0.367:0.228)*pale+0.158*field
++0.12*grain+0.119*rim;
+e=mix(e,0.126,0.77*cleft);
+$N[4]=mix(E,e,detail);
+if(!w)return;
+const reach=cellInr(i,j,size,0.67,seed)-0.74,
+multi=!ett&&reach>7.55&&z<(eps?0.49:0.067),
+cycling=h2(i,j,9909),mitosis=!eps&&!multi&&cycling<(ett?0.006:0.004),
+pos=p63?h2(i,j,9910)<0.944:ki&&cycling<(ett?0.204:0.147);
+let nucleus=0,cover=0,nucleolus=0;
+if(t>0.09&&room>0.25){
+const angle=TAU*h2(i,j,9911),c=cos(angle),s=sin(angle),
+u=$N[8]*c+$N[9]*s,v=$N[9]*c-$N[8]*s;
+if(multi){
+const n=reach>10.7&&q<0.45?4:reach>8.65&&q<0.78?3:2,
+f=mn(1,reach/(n===4?10.8:n===3?9.32:8.15));
+if(w>0.36)gLab=eps?'EPS · multinucleated trophoblast':'PSTT · multinucleated trophoblast';
+for(let k=0;k<n;k++){
+const r=h2(i+k,j,9912),h=h2(i,j+k,9913),a=k*TAU/n+0.39*(r-0.5),
+d=(n===4?6.35:n===3?5.11:4.09)*f,
+du=u-d*cos(a),dv=v-d*sin(a)-1.4*(h-0.5),
+ink=nucl(du,dv,(3.63+0.48*r)*f,(3.12+0.64*h)*f,cos(a),sin(a),px,2.25+0.61*h,0.25+0.31*r);
+nucleus=mx(nucleus,ink);cover=mx(cover,$N[22])
+}
+}else{
+const r=mn(reach,ett?4.37+0.85*t:eps?4.78+2.42*t:5.08+4.22*t*t),
+l=r*(ett?0.86+0.13*z:0.68+0.31*q);
+if(mitosis&&r>3.65){
+cover=aa(1.1+0.57*speck(u,1.3*v)+0.39*sin(5*v)-hyp(abs(u)-0.47*r+0.058*v*v,0.31*v),px);
+nucleus=3.55*cover;
+if(cover*w>0.42)gLab=ett?'ETT · mitotic figure':'PSTT · mitotic figure'
+}else{
+const shift=0.84*(reach-r)*(1-q),dx=u-shift+0.26*(z-0.5)*v,
+dy=v+(ett?0.11:0.39)*sin(u*0.71+7*q),
+density=ett?2.03+0.25*q:eps?2.19+0.68*q:2.09+0.61*z;
+nucleus=nucl(dx,dy,r,l,1,0,px,density,ett?0.54:eps?0.3+0.31*z:0.44+0.41*q);
+cover=$N[22];
+if(cover&&px<1.7&&r>3.62&&!eps&&(!ett||q>0.59)){
+const d=hyp(dx-0.48*r*(z-0.5),dy+0.76*l*(t-0.5));
+nucleolus=det(px,0.57,1.7)*cover*aa((ett?0.69:1.08)+0.43*q-d,px);
+nucleus+=1.48*nucleolus;
+if(!ett&&nucleolus>0.48)gLab='PSTT · prominent nucleolus'
+}
+}
+}
+}
+const edge=sstep(0.25,4.9,room),m=cover*edge;
+$N[3]=mix(H,0.059+0.043*(1-q)+nucleus*edge*(1-0.196*sstep(0.56,1.55,px)),w)
+-(p63?0.21:hpl&&!ett?0:ki?0.12:0.064)*w*(1-w);
+$N[4]+=w*(0.72*nucleolus*edge-0.216*m);
+if(hpl){
+const positive=!ett||h2(i,j,9914)<0.092,
+cyt=positive?(1-m)*(1-0.69*cleft)*(0.76+0.2*z+0.081*grain)*(ett?0.68:1):0;
+$N[391]=mix(M,cyt,w)+(ett?0:0.103)*w*(1-w)
+}else if(p63||ki)$N[391]=mix(M,pos?m*(0.87+0.12*q):0,w)*(1-(p63?0.22:0)*w*(1-w))
 }
 function pcaDeposits(){
 NEW(add('Ilium',EL(116,867.5,7.65,4.8,-0.68,1.5),0.32,pcaBone,
@@ -26302,7 +26660,7 @@ function showStains(panel,c,id,value){
     // A matched normal reference takes a second row above the stains
     // in the sidebar. Reserve room for the findings on short screens.
     const matched=panel.id==='stains'&&!!c.normalCase;
-    panel.classList.toggle('expanded',matched||modes.length>5||comparisonGroups.get(c)?.length>3);
+    panel.classList.toggle('expanded',matched||modes.length>5||comparisonGroups.get(c)?.length>=3);
     panel.replaceChildren(note);
     for(const key of ['',...modes]){
       const {name,label,title,symbol,ihc}=eng.stains.get(key),b=document.createElement('button');
