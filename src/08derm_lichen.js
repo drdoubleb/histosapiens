@@ -5,6 +5,24 @@ const LS_PREFIX='Lichen sclerosus · ';
 function lsExtent(s){
   return mx(sstep(9600,6790,abs(s-1061300)),sstep(3990,2360,abs(s-1120950)))
 }
+// Compact orthokeratosis. Long anucleate plates lie parallel to the
+// surface with fine eosinophilic edges and occasional intervening clefts.
+function lsKeratin(s,dep,px,k){
+  if(k<1)cornified(s,dep,0,px);
+  const w=det(px,0.58,4.5);
+  let e=0.79;
+  if(w){
+    const z=dep+1.3*speck(s/87,dep/33)+0.45*speck(s/24,dep/11),
+      i=floor(z/3.45),t=z-i*3.45,
+      pitch=42+19*h2(i,0,9230),q=s/pitch+h2(i,0,9231),cell=floor(q),
+      flake=h2(i,cell,9232),open=skinNoise(s/42,i,9233),
+      bevel=sstep(0,0.16,mn(q-cell,cell+1-q)),
+      cleft=sstep(0.53,0.94,open)*sstep(1.2,0,t),
+      edge=line(t-2.92,0.29,px);
+    e+=w*(0.19*(flake-0.5)*bevel+0.11*speck(s/39,z/6)+0.18*edge-0.65*cleft-0.09*sstep(0.64,0,t))
+  }
+  oE=mix(oE,e,k)
+}
 function lsBasal(x,y,px,s,r,k){
   const injury=k*sstep(0.18,0.75,skinNoise(s/152,1,9202));
   if(!injury||px>=24||!interfaceCell(x,y,px,r,injury))return false;
@@ -15,7 +33,7 @@ function lsBasal(x,y,px,s,r,k){
 // At the edge of a plaque the sclerosis is less developed and lymphocytes
 // lie closer to the basal cells. Both boundaries undulate independently.
 function lsFront(s,k){
-  return 95+k*(86+94*skinNoise(s/631,1,9203)+52*skinNoise(s/206,3,9204)+17*skinNoise(s/63,2,9205))
+  return 95+k*(161+94*skinNoise(s/631,1,9203)+52*skinNoise(s/206,3,9204)+17*skinNoise(s/63,2,9205))
 }
 function lsDermis(x,y,px,s,dep,j,k){
   const d=dep-j,front=lsFront(s,k),v=dep-front,
@@ -44,9 +62,9 @@ function lsDermis(x,y,px,s,dep,j,k){
   }
   // Thin-walled vessels in two planes: ectatic capillaries high in the
   // pale zone and cuffed venules along its deep border.
-  const superficial=dep<195,step=superficial?271:338,i=Math.round(s/step),
+  const superficial=dep<243,step=superficial?271:338,i=Math.round(s/step),
     along=(i+0.30*(h2(i,0,9211)-0.5))*step,
-    extent=lsExtent(along),level=superficial?138+36*h2(i,0,9212):mx(284,lsFront(along,extent)+25+34*h2(i,1,9212)),
+    extent=lsExtent(along),level=superficial?182+36*h2(i,0,9212):mx(334,lsFront(along,extent)+25+34*h2(i,1,9212)),
     u=(s-along)*0.75,b=dep-level,r=hyp(u,b),a=8+9*h2(i,superficial,9213),
     vessel=h2(i,superficial,9214)<(superficial?0.48:0.69)&&(!superficial||extent>0.72&&lsFront(along,extent)-level>96);
   if(vessel&&r<a){

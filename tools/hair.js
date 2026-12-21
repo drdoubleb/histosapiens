@@ -27,6 +27,23 @@ for(const sex of [0,1]){
     assert.deepEqual(trace(-4023,-3867,1000,px),[coat,outer,coat]);
     assert.deepEqual(trace(-3826,-3582,1818,px),[coat,matrix,coat])
   }
+  // The cut just grazes the basal sheet here. Scan perpendicular to
+  // the shaft for the old artefact of nuclei stretched across the chord.
+  for(const id of ['','alopecia']){
+    E.setPathology(id);
+    let longest=0,dark=0;
+    for(let a=-60;a<=60;a++){
+      let run=0;
+      for(let r=-21;r<=21;r+=0.5){
+        const p=E.identify(-1452+0.941*r+0.341*a,1175-0.341*r+0.941*a,0.25);
+        assert.equal(p.part,outer);
+        if(p.rgb[0]<127){run+=0.5;dark++;longest=Math.max(longest,run)}
+        else run=0
+      }
+    }
+    assert.ok(dark>1500&&longest<8,'individual nuclei in the tangential outer sheath')
+  }
+  E.setPathology('');
   // Test the vascular loop and the gain in nuclear density in matrix.
   let red=0,dark=0;
   for(let y=1785;y<=1825;y++)for(let x=-5215;x<=-5160;x++){

@@ -360,7 +360,7 @@ Choose **Pathology → Skin**. Each of these three H&E cases has eight findings.
 
 ### Porokeratosis of Mibelli
 
-Why sample the raised edge of an annular plaque? Start at the [thin center](https://www.drdoubleb.com/histosapiens/#case=porokeratosis&finding=thin-center) on the left forearm. The epidermis is attenuated, but the diagnostic column is missing. Go to the [upper rim](https://www.drdoubleb.com/histosapiens/#case=porokeratosis&finding=cornoid-lamella) and trace a column of parakeratosis into a shallow epidermal depression. Dark, flattened nuclei persist among the scales.
+Why sample the raised edge of an annular plaque? Start at the [thin center](https://www.drdoubleb.com/histosapiens/#case=porokeratosis&finding=thin-center) on the left forearm. The epidermis is attenuated, but the diagnostic column is missing. Go to the [upper rim](https://www.drdoubleb.com/histosapiens/#case=porokeratosis&finding=cornoid-lamella) and trace a column of parakeratosis into a shallow epidermal depression. At [higher power](https://www.drdoubleb.com/histosapiens/#case=porokeratosis&finding=retained-nuclei), look for faint, flattened nuclear remnants among the stacked pink scales. They are easier to see near the base than at the tip.
 
 Look for a gap in the granular layer at the base of the column. Several keratinocytes beneath it are vacuolated or prematurely keratinized. The [other edge](https://www.drdoubleb.com/histosapiens/#case=porokeratosis&finding=opposite-rim) has a shorter column. Both mark crossings of the same rim. A cornoid lamella can occur in other lesions, so its location and the clinical pattern matter.
 
@@ -368,7 +368,7 @@ Look for a gap in the granular layer at the base of the column. Several keratino
 
 ### Lichen sclerosus
 
-At [low power](https://www.drdoubleb.com/histosapiens/#case=lichen-sclerosus&finding=sclerosis), find the free surface at the bottom of the field. Compact keratin covers a thin epidermis with shallow rete ridges. A broad zone of pale, homogenized collagen separates the epithelial junction from the band of lymphocytes. Compare the texture of the deeper dermis.
+At [low power](https://www.drdoubleb.com/histosapiens/#case=lichen-sclerosus&finding=sclerosis), find the free surface at the bottom of the field. Flat, compact layers of pink keratin cover a [thin living epidermis](https://www.drdoubleb.com/histosapiens/#case=lichen-sclerosus&finding=epidermis) with shallow rete ridges. A broad zone of pale, homogenized collagen separates the epithelial junction from the band of lymphocytes. Compare the texture of the deeper dermis.
 
 At [higher power](https://www.drdoubleb.com/histosapiens/#case=lichen-sclerosus&finding=basal-injury), find vacuoles in the basal layer and a shrunken, intensely pink keratinocyte. A few dilated capillaries remain in the pale zone. Deeper down, lymphocytes also surround small vessels. The [perianal skin](https://www.drdoubleb.com/histosapiens/#case=lichen-sclerosus&finding=perianal) shows the same pattern. This example illustrates established disease, where the sclerosis is easy to see.
 
@@ -379,6 +379,8 @@ At [higher power](https://www.drdoubleb.com/histosapiens/#case=lichen-sclerosus&
 First compare the depth of neighboring follicles in the [scalp patch](https://www.drdoubleb.com/histosapiens/#case=alopecia&finding=scalp-patch). At the [growing hair bulb](https://www.drdoubleb.com/histosapiens/#case=alopecia&finding=anagen-bulb), a cuff of small lymphocytes gives the “swarm of bees” appearance. A few lymphocytes enter the matrix. Trace the coarse brown pigment cast into the forming hair shaft.
 
 Compare this active focus with a [short, fine follicle](https://www.drdoubleb.com/histosapiens/#case=alopecia&finding=miniaturization) nearby. A delicate connective tissue strand, the follicular streamer, extends below its bulb. The upper follicle and its sebaceous gland persist. This is a nonscarring pattern. In a longstanding patch, the conspicuous peribulbar infiltrate shown here may be sparse or absent.
+
+Try a [tangential cut through a nearby follicle](https://www.drdoubleb.com/histosapiens/#case=alopecia&plane=coronal&x=-1.428&y=1.242&zoom=24). The section grazes the basal cells of the outer root sheath and misses the hair shaft. Switch to Normal to see why a missing shaft alone does not establish hair loss.
 
 ![Normal scalp above alopecia areata. Inflammation around and within a hair bulb, a pigment cast and an adjacent miniaturized follicle.](alopecia.webp)
 

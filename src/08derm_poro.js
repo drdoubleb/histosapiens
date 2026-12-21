@@ -25,30 +25,36 @@ const PORO_RIM={x0:267,x1:272,y0:678,y1:691,wall:poroWall,
   }}
 function poroLayer(u,d){return d+0.005*u*u+2.4*sin(d/23+u/29)+1.26*speck(u/22,d/14)}
 function poroColumn(u,d,px,top){
-  // Undulating stacked scales with flattened, retained nuclei. Each
-  // scale has its own length, cleft and phase within the column.
   gLab='Porokeratosis · Cornoid lamella';
-  const w=det(px,1.3,6.4);
-  oH=0.202;oE=0.622;
+  const w=det(px,0.95,5.2);
+  oH=0.042;oE=0.668;
   if(!w)return;
-  const z=poroLayer(u,d),
-    k=floor(z/4.6),v=z-(k+0.5)*4.6,step=13+3*h2(k,top,9201),
-    a=u+step*h2(k,top,9202),i=floor(a/step),dx=a-(i+0.5)*step,h=h2(i,k,9203),
-    n=0.5+0.5*speck(u/6,d/4),lineE=line(v-2.2,0.46,px)*sstep(0.1,0.8,n),
-    gap=sstep(1.8,2.3,abs(v))*sstep(0.34,0.93,h2(i,k,9204));
-  oH=mix(oH,0.051+0.028*n,w);oE=mix(oE,0.58+0.12*h+0.1*n-0.19*lineE-0.41*gap,w);
-  if(h>0.12){
+  // Follow the same gently bowed layers through both the compact
+  // eosinophilic keratin and the thin clefts between adjacent scales.
+  const z=poroLayer(u,d),q=z/4.6,k=floor(q),v=z-(k+0.5)*4.6,
+    edge=Math.round(q),split=sstep(0.19,0.89,vnoise(u/17,edge,9204)),
+    fold=0.54*speck(u/12,z/6)+0.33*speck(u/29,z/8),
+    cleft=line((q-edge)*4.6+fold,0.13+0.52*split,px+0.34),
+    lam=0.735+0.13*speck(u/21,z/4.4)+0.165*speck(u/12,(z+fold)/1.4);
+  oE=mix(oE,lam-(0.14+0.34*split)*cleft,w);
+  oH=mix(oH,0.036+0.016*speck(u/19,z/2.2),w);
+  // Most scales have lost their nuclei. Scattered flattened remnants
+  // fade at different rates, particularly towards the projecting tip.
+  const step=13+3*h2(k,top,9201),a=u+step*h2(k,top,9202),
+    i=floor(a/step),h=h2(i,k,9203),fade=sstep(0,-24,k);
+  if(h>0.74+0.15*fade){
     // Test the centre of a nucleus against both flanks and the curved
     // base, so the parakeratotic nuclei finish clear of the notch.
-    const uc=u-dx,z0=(k+0.5)*4.6;
+    const dx=a-(i+0.5)*step,uc=u-dx,z0=(k+0.5)*4.6;
     let dc=z0-0.005*uc*uc;
     for(let j=0;j<2;j++)dc+=z0-poroLayer(uc,dc);
     const tc=uc-poroCore(0,dc,top);
     if(poroMargin(uc,dc,top)<5||dc>10+42*sstep(81,6,abs(tc)+4))return;
-    const b=v+0.36*sin(k+dx/5),m=nucl(dx,b,3.1+0.86*h,0.92+0.31*h,1,0,px,2.14,0.18);
-    // Match transmitted light as subpixel nuclei blur into the scales.
-    oH+=m*w*(1-0.20*sstep(0.25,2,px)-0.20*sstep(1.5,4,px));
-    if(m>0.7)gLab='Porokeratosis · Retained nucleus'
+    const b=v+0.21*sin(k+dx/5),t=h2(i,k,9205),
+      dens=(0.225+0.66*t*t)*(1-0.25*fade),
+      m=nucl(dx,b,2.75+1.67*h2(i,k,9206),0.49+0.24*t,1,0,px,dens,0.33);
+    oH+=m*w;
+    if(m>0.145&&px<2)gLab='Porokeratosis · Retained nucleus'
   }
 }
 function poroInjury(s,d,px){
