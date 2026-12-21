@@ -25100,7 +25100,7 @@ if(small())document.body.classList.add('bare');
 // ---------- tiles ----------
 // Tiles are kept in order of last use. When there are more than MAXT, the least recently used are discarded, but never one of the three coarsest
 // levels (always on hand as a last resort, and not counted) and never one the current plan asks for or the current picture is drawn from.
-const cache=new Map(),inflight=new Set();let computed=0,MAXT=420,nPin=0,keep=new Set();
+const cache=new Map(),inflight=new Set(),seenTiles=new WeakSet();let computed=0,MAXT=0,nPin=0,keep=new Set();
 // Keep only the normal overviews permanently. Other cases share the bounded
 // LRU cache. Their current coarse tiles still belong to the active plan.
 const pinned=k=>k.endsWith('/')&&k.charCodeAt(1)===47&&k.charCodeAt(0)<51;   // levels 0 to 2
@@ -25115,8 +25115,17 @@ function sharedTile(L,tx,ty,pl){
   return bottom<=90000||pl===0&&(top>=1280000||
     top>=260000&&bottom<=740000&&tx*w>=-150000&&(tx+1)*w<=150000)}
 function tkey(L,tx,ty,sx=sex,pl=plane,mode=stain){return L+'/'+tx+'/'+ty+'/'+(sx&&!sharedTile(L,tx,ty,pl)?1:0)+'/'+pl+'/'+renderPath+(mode?'/'+mode:'')}
+function trimCache(){
+  if(cache.size-nPin<=MAXT)return;
+  // Drop unused prefetches first, preserving fields the reader has seen
+  // for a return visit. Both passes follow the same least-recently-used order.
+  for(let pass=0;pass<2&&cache.size-nPin>MAXT;pass++)for(const [k,v] of cache){
+    if(pinned(k)||keep.has(k)||!pass&&seenTiles.has(v))continue;
+    cache.delete(k);if(v.close)v.close();if(cache.size-nPin<=MAXT-40)return
+  }
+}
 function put(key,bmp){inflight.delete(key);if(pinned(key)&&!cache.has(key))nPin++;cache.set(key,bmp);computed+=TILE*TILE;
-  if(cache.size-nPin>MAXT)for(const [k,v] of cache){if(pinned(k)||keep.has(k))continue;cache.delete(k);if(v.close)v.close();if(cache.size-nPin<=MAXT-40)break}
+  trimCache();
   // Once the visible tiles are complete, a background tile changes just the pixel count.
   if(missing||flight)dirty=true;else countDirty=true}
 function touch(key){const v=cache.get(key);if(v){cache.delete(key);cache.set(key,v)}return v}
@@ -25176,22 +25185,25 @@ function workerMain(E){
     else{const r=answerQ(E,j);self.postMessage(r,r.buf?[r.buf]:[])}};
 }
 function startWorkers(){
-  // A worker holding both large planes uses about 176 MiB in grids alone.
-  // Budget one per reported GiB. Browsers without a memory hint keep the existing limits.
-  const hc=navigator.hardwareConcurrency||4,n=Math.max(1,Math.min(small()?3:12,hc-1,Math.floor(navigator.deviceMemory||12)));
+  // Each worker builds its own anatomy (about 152 MiB of coronal grids
+  // before JS and rendering overhead). deviceMemory estimates installed,
+  // not available, RAM. Bound the copies even on a many-core desktop.
+  const hc=navigator.hardwareConcurrency||4,n=Math.max(1,Math.min(3,hc-1,Math.floor(navigator.deviceMemory||3)));
+  let url;
   try{
     const keys=cases.map(({id,members,normalCase})=>[id,{id,members,normalCase}]);
     const modes=Array.from(eng.stains,([id,{ihc}])=>[id,{ihc}]);
     const src='const pathologyLibrary=()=>new Map('+JSON.stringify(keys)+');'+
       'const stainLibrary=()=>new Map('+JSON.stringify(modes)+');'+
       HistoEngine.toString()+';'+locateIn.toString()+';'+answerQ.toString()+';('+workerMain.toString()+')(HistoEngine());';
-    const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+    url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
     for(let i=0;i<n;i++){const w=new Worker(url);w.busy=false;
       w.onmessage=e=>{const d=e.data;
         if(d.key!==undefined){w.busy=false;w.key=null;onTile(d.key,d.buf);pump()}
         else{const a=asks.get(d.id);if(a){asks.delete(d.id);a.res(d)}}};
-      w.onerror=()=>{w.dead=true;if(w.key)inflight.delete(w.key);for(const a of asks.values())if(a.w===w)sendAsk(a);dirty=true};workers.push(w)}   // its work goes to the others, or to the page itself
-  }catch(err){workers.length=0}
+      w.onerror=()=>{w.dead=true;w.terminate();if(w.key)inflight.delete(w.key);for(const a of asks.values())if(a.w===w)sendAsk(a);dirty=true};workers.push(w)}   // its work goes to the others, or to the page itself
+  }catch(err){ /* Keep any workers already started. Fall back only if none survived. */ }
+  finally{if(url)URL.revokeObjectURL(url)}
 }
 // a question goes to a worker that is free, or else waits behind the one tile a busy worker has in progress
 function sendAsk(a){a.w=workers.find(w=>!w.dead&&!w.busy)||workers.find(w=>!w.dead);
@@ -25255,7 +25267,7 @@ function draw(){
   for(const t of list){
     const tx=t[2],ty=t[3],dx0=Math.round(tx*ts+ox),dy0=Math.round(ty*ts+oy),dx1=Math.round((tx+1)*ts+ox),dy1=Math.round((ty+1)*ts+oy);
     const bmp=touch(t[0]);
-    if(bmp){ctx.drawImage(bmp,dx0,dy0,dx1-dx0,dy1-dy0);continue}
+    if(bmp){if(!flight)seenTiles.add(bmp);ctx.drawImage(bmp,dx0,dy0,dx1-dx0,dy1-dy0);continue}
     // not computed yet: the nearest coarser tile goes underneath...
     let near=99;
     for(let a=1;a<=L;a++){const f=Math.pow(2,a),ax=Math.floor(tx/f),ay=Math.floor(ty/f),anc=use(tkey(L-a,ax,ay));
@@ -25291,7 +25303,7 @@ function draw(){
       // always something no more than 4x enlarged to show (2x where there are workers enough); and a rim just outside the view for panning
       for(let k=2;L-k>=3;k++)tilesFor(scaled(view,Math.pow(2,k-2)),L-k,q,1e5+k*100,0);
       tilesFor(view,L,q,2e5,0.6);
-      if(workers.length>=4)for(let k=2;k<=3&&L-k>=3;k++)tilesFor(scaled(view,Math.pow(2,k-1)),L-k,q,3e5+k*100,0);
+      if(!small()&&workers.length>=3)for(let k=2;k<=3&&L-k>=3;k++)tilesFor(scaled(view,Math.pow(2,k-1)),L-k,q,3e5+k*100,0);
     }
     if(atStop&&nextUp){ // resting at a tour stop: the next stop, and a coarse cover of the flight to it
       const n=nextUp,Ld=levelFor(n.dest.s/dpr,0),base=playing?1e5:4e5;cover(n.dest,Ld,q,base,n.sex,n.pl,n.stain);tilesFor(n.dest,Ld,q,base+1e4,0,n.sex,n.pl,n.stain);
@@ -25305,6 +25317,7 @@ function draw(){
   for(let i=sel.length-1;i>=0;i--)touch(sel[i]);   // the most urgent end up the most recently used
   keep=used;
   for(const k of pins)if(!used.has(k)){used.add(k);if(!cache.has(k)&&!inflight.has(k))wanted.push(k)}
+  trimCache(); // A smaller window may need no new tiles to trigger eviction.
   missing=0;for(const t of list)if(!cache.has(t[0]))missing++;
   pump();
   hud();whereSoon();drawMini();updateAnnotations();
@@ -25432,7 +25445,11 @@ function objective(m){
   flyTo(x,y,s)}
 function resize(){nextUp=null;dpr=Math.min(small()?1.5:2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
   pauseInspection();
-  const vt=cv.width*cv.height/(TILE*TILE);MAXT=Math.round(Math.max(small()?200:420,Math.min(small()?260:900,vt*6),vt*2.5));if(view.fit)fitNow();else clampView();dirty=true;if(atStop)planNext()}
+  // 256 KiB per tile. Allow 60 MiB on an ordinary desktop, growing with
+  // the actual canvas so the plan can still cover a high-density screen.
+  const vt=cv.width*cv.height/(TILE*TILE);
+  MAXT=Math.round(Math.max(small()?200:240,Math.min(small()?260:900,vt*(small()?6:4.5)),vt*2.5));
+  if(view.fit)fitNow();else clampView();dirty=true;if(atStop)planNext()}
 // change the section plane and/or the anatomy; tiles are keyed by both, so those already computed stay available for switching back
 function setMode(nsex,npl){
   nsex=nsex?1:0;npl=npl===2?2:npl?1:0;if(nsex===sex&&npl===plane)return;
