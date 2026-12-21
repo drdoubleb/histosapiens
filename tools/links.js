@@ -201,9 +201,9 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     // of its own in the address or the catalogue.
     const accreta=cases.find(c=>c.id==='accreta'),attachment=accreta.stops.find(s=>s.id==='direct-attachment');
     const bed=[attachment.x*1000,attachment.y*1000];
-    const placentalControls=async pg=>{
+    const placentalControls=async(pg,labels=['Accreta','Increta','Percreta'])=>{
       const buttons=pg.locator('#comparison button:visible');
-      assert.deepEqual(await buttons.allTextContents(),['Accreta','Increta','Percreta','Normal placenta']);
+      assert.deepEqual(await buttons.allTextContents(),[...labels,'Normal placenta']);
       assert(await buttons.evaluateAll(rows=>rows.every(el=>{
         const r=el.getBoundingClientRect(),range=document.createRange();
         range.selectNodeContents(el);
@@ -230,15 +230,15 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
       'wall-depth':[-84000,798000,-59000,834000],
       'placental-bed':[-78000,798000,-69000,806500]
     };
-    const visibleBed=async(pg,id,finding)=>{
-      const stop=accreta.stops.find(s=>s.id===finding);
+    const visibleBed=async(pg,id,finding,region=regions[finding])=>{
+      const stop=cases.find(c=>c.id===id).stops.find(s=>s.id===finding);
       await at(pg,id,[stop.x*1000,stop.y*1000]);
       // Each corner must land on the slide, clear of the viewer panels.
       assert(await pg.evaluate(([left,top,right,bottom])=>{
         const [x,y,scale]=histo.view();
         return [left,right].every(u=>[top,bottom].every(v=>
           document.elementFromPoint(innerWidth/2+(u-x)/scale,innerHeight/2+(v-y)/scale)?.id==='view'))
-      },regions[finding]),finding+' clipped or obscured');
+      },region),finding+' clipped or obscured');
       return read(pg)
     };
     for(const finding of Object.keys(regions)){
@@ -258,6 +258,34 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await desktop.click('#showNormal');await desktop.click('#copyLink');
     const exactBed=new URL(await desktop.evaluate(()=>window.copied));
     assert.equal(exactBed.hash,'#case=percreta&normal=1&plane=sagittal&x=-79&y=815.86&zoom=20');
+    // A short diagnosis should find the case before its individual findings.
+    const moles=['Complete','Partial'],decidualControl=[-74844,782760,-74650,782910];
+    for(const kind of moles){
+      await desktop.fill('#search',kind+' mole');
+      assert.equal(await desktop.textContent('#results [aria-selected=true] strong'),kind+' hydatidiform mole')
+    }
+    await desktop.press('#search','Enter');
+    await updated({case:'partial-mole',stain:null});
+    await placentalControls(desktop,moles);
+    assert.deepEqual(await desktop.locator('#stains button:visible').allTextContents(),['H&E','p57']);
+    // Compare the same fields on H&E and p57, then share the stained
+    // normal placenta with the partial mole selected for comparison.
+    for(const finding of ['villous-pattern','p57-control','p57-villus']){
+      await hash('case=complete-mole&finding='+finding);
+      const frame=await read(desktop),stain=finding==='villous-pattern'?null:'p57';
+      if(stain)await desktop.click('#stains [data-stain=p57]');
+      // Keep the positive decidua at left clear of the open sidebar.
+      if(finding==='p57-control')await visibleBed(desktop,'complete-mole',finding,decidualControl);
+      await desktop.click('[data-compare=partial-mole]');await at(desktop,'partial-mole',frame);
+      await updated({case:'partial-mole',finding,stain,x:null});
+      await desktop.click('#showNormal');await at(desktop,'',frame);
+      await updated({case:'partial-mole',finding,stain,normal:'1',x:null})
+    }
+    await desktop.click('#copyLink');
+    const molar=new URL(await desktop.evaluate(()=>window.copied));
+    assert.equal(molar.hash,'#case=partial-mole&finding=p57-villus&normal=1&stain=p57');
+    await desktop.click('#backCases');
+    assert.equal(await desktop.evaluate(()=>histo.stain()),'');
     // Both diseased and spared bowel are linked teaching sites.
     for(const finding of ['ulcer-depth','crypt-abscess','rectum']){
       await hash('case=uc&finding='+finding);
@@ -370,13 +398,14 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     assert.deepEqual(await phone.evaluate(()=>histo.mode()),[1,0]);
     assert.equal(await phone.getAttribute('#quickLabels','aria-pressed'),'false');
     assert.equal(await phone.getAttribute('#showNormal','aria-pressed'),'true');
-    const field=async id=>{
+    const field=async(id,radius=12)=>{
       // Allow a new draw to refresh the tile counters after a case switch.
       await phone.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
       await phone.waitForFunction(id=>histo.pathology()===id&&!histo.pending()&&histo.tiles(),id,{timeout:120000});
-      return phone.evaluate(()=>{
+      return phone.evaluate(r=>{
         const c=document.querySelector('#view');
-        return [...c.getContext('2d').getImageData(c.width/2-12,c.height/2-12,24,24).data]})
+        return [...c.getContext('2d').getImageData(c.width/2-r,c.height/2-r,2*r,2*r).data]
+      },radius)
     };
     const original=await field('');
     await phone.tap('#quickCase');await at(phone,'gbm',position);
@@ -436,6 +465,32 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     assert.notDeepEqual(await field('percreta'),serosa);
     await phone.tap('#hide');await phone.tap('[data-compare=increta]');
     await at(phone,'increta',outerWall);assert.deepEqual(await field('increta'),serosa);
+    // Reopen the stained normal and compare both moles at the same villus.
+    await phone.goto(molar.href);
+    const villus=cases.find(c=>c.id==='partial-mole').stops.find(s=>s.id==='p57-villus');
+    await at(phone,'',[villus.x*1000,villus.y*1000]);
+    // The central syncytial knot is negative in both specimens.
+    // Include the adjacent cytotrophoblast nuclei when testing p57.
+    const villousField=id=>field(id,48);
+    const villusFrame=await read(phone),reference=await villousField('');
+    assert.equal(await phone.getAttribute('#quickStains [data-stain=p57]','aria-pressed'),'true');
+    await phone.tap('#quickCase');await at(phone,'partial-mole',villusFrame);
+    const partial=await villousField('partial-mole');
+    await phone.tap('#hide');await placentalControls(phone,moles);
+    assert.ok(await phone.locator('#stops').evaluate(el=>el.clientHeight>=90));
+    await phone.tap('[data-compare=complete-mole]');await at(phone,'complete-mole',villusFrame);
+    assert.equal(await phone.evaluate(()=>histo.stain()),'p57');
+    const complete=await villousField('complete-mole');
+    assert.notDeepEqual(complete,partial);
+    await phone.tap('#quickStains [data-stain=""]');await at(phone,'complete-mole',villusFrame);
+    assert.notDeepEqual(await villousField('complete-mole'),complete);
+    await phone.tap('#quickStains [data-stain=p57]');
+    await phone.tap('#quickCase');await at(phone,'',villusFrame);
+    assert.deepEqual(await villousField(''),reference);
+    await phone.tap('#hide');await phone.fill('#search','partial mole p57 control');
+    await phone.press('#search','Enter');
+    await visibleBed(phone,'partial-mole','p57-control',decidualControl);
+    assert.equal(await phone.evaluate(()=>histo.stain()),'p57');
     // Verify the rendered field changes with the stain on real workers.
     // Returning to a cached view must recover precisely the same pixels.
     await phone.goto(stained.href);

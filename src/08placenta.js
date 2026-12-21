@@ -40,7 +40,7 @@ function plateRelief(s){
   return 120*(vnoise(s/491,1,1816)-0.5)+42*(vnoise(s/90,1,1817)-0.5)
 }
 function attachment(s){
-  if(pathOn('placenta')||s< -16600||s>21000)return 0;
+  if(s< -16600||s>21000||!(pathOn('accreta')||pathOn('increta')||pathOn('percreta')))return 0;
   // A broad area of absent decidua. At either end, short runs of
   // residual decidua alternate with more superficial attachment.
   if(s>=-10800&&s<=15300){
@@ -108,11 +108,14 @@ function gravidWall(x,y,px,d,o){
     }
     detrusor(x,y,px,'Myometrium');return
   }
-  // At the internal os the membranes bridge the top of the canal. Ignore
-  // sub-nanometre roundoff where the wall and sac contours coincide.
-  const inner=ca?z:mx(z,1000*sdf(o.am,X,Y)),g=250-sMin(-inner,-os,510),
+  // The complete mole fills the cavity, including the space occupied
+  // by amnion and cord in the other specimens. Retain the same maternal
+  // implantation site, septa and smooth junction at the internal os.
+  // Ignore sub-nanometre roundoff where wall and sac contours coincide.
+  const complete=pathOn('complete-mole'),
+    inner=ca?z:mx(z,1000*sdf(o.am,X,Y)),g=250-sMin(-inner,-os,510),
     disc=sstep(0.001,1650,inner-z),coat=250+900*disc;
-  if(g<coat){
+  if(!complete&&g<coat){
     if(g>-14100){
       // Use the width across the os and the distance up each lip
       // for the epithelial row where the sac turns over the cervix.
@@ -125,6 +128,12 @@ function gravidWall(x,y,px,d,o){
     gOrg='Gravid uterus';gLab='Amniotic cavity';return
   }
   if(!disc){
+    // Off the disc the decidua meets the outer edge of the membranes.
+    // In the complete mole use this edge to keep the villi above the
+    // closed, mucus-filled canal, even around the curve of either lip.
+    if(complete&&g<250){
+      gOrg='Placenta';molarVilli(x,y,px,250-g,false);return
+    }
     if(os> -600&&os> -150-410*vnoise(x/258,y/283,1854)){
       const save=arcD;arcD=-os/1000;uterineStroma(x,y,px,false,true);arcD=save;return
     }
@@ -149,6 +158,10 @@ function gravidWall(x,y,px,d,o){
   }
   gOrg='Placenta';
   const gap=g-coat;
+  // In the partial mole the chorionic plate also limits each villus.
+  if(complete||pathOn('partial-mole')){
+    molarVilli(x,y,px,complete?h:mn(gap,h),!complete);return
+  }
   if(px<62&&(!deep||!within)&&h<1050&&gap>0&&limit===1&&septum<10){
     if(placentalFoot(x,y,px,s,h,gap,focus,o)&&px>12)unresolvedVilli(x,y,detL(px,12,62));
     return
@@ -194,7 +207,9 @@ function decidualCells(x,y,px,h,thick,basal,o){
 // columns have more crowded, darker nuclei and smaller cell bodies.
 function placentalCells(x,y,px,column,room){
   const detail=detL(px,2,12),w=det(px,1.6,5.5),q=vnoise(x/113,y/103,1831)-0.5;
-  let H=column?0.29:0.098,E=column?0.49:0.36;
+  let H=column?0.29:0.098,E=column?0.49:0.36,marker=0;
+  // Nuclear DAB obscures much of the blue counterstain at low power.
+  if(stainMode==='p57')H=column?0.063:0.043;
   if(detail){
     const size=column?14:21;
     voroB(x+17*vnoise(x/107,y/93,1874),y+18*vnoise(y/110,x/116,1873),size,0.88,1832,1.52);
@@ -207,11 +222,14 @@ function placentalCells(x,y,px,column,room){
       if(vF<8&&room>0.4&&h2(vI,vJ,1846)<0.86){
         const a=lymph?b:b*(1.05+0.19*r);
         n=nucl(vDx,vDy,a,b,cos(ang),sin(ang),px,lymph?2.85:column?2.27:1.78,lymph?0.12:0.61);
+        if(stainMode==='p57'&&!lymph)marker=nM*(0.85+0.14*r)*sstep(0.4,3.2,room);
         if(n>0&&!lymph)n+=0.85*aa(0.93-hyp(vDx-b*0.38,vDy+b*0.19),px)
       }
       H=mix(H,0.025+n*sstep(0.4,3.2,room),w)
     }
   }
+  // Internal nuclear controls in decidua and implantation-site trophoblast.
+  if(stainMode==='p57')oMarker=mix(column?0.174:0.09,marker,w);
   oH+=H;oE+=E+0.11*q
 }
 

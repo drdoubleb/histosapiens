@@ -93,7 +93,7 @@ function villusBank(surface){return surface===villusDepth?0:surface.invasive?(pa
 // long axis with the surface, even on a small projecting bud.
 function villusMantle(x,y,px,depth,surface,cap){
   const thick=7.6+4.3*speck(x/24,y/22),w=det(px,1.14,5.38);
-  let hn=0,pale=0,cn=0;
+  let hn=0,pale=0,cn=0,marker=0;
   if(w){
     voro2(x,y,5.97,0.68,8168);
     if(!vilNuclei)vilNuclei=new Float64Array(5*128*6).fill(NaN);
@@ -128,6 +128,7 @@ function villusMantle(x,y,px,depth,surface,cap){
         const cell=aa((1-hyp((dx*c+dy*s)/5.71,(dy*c-dx*s)/4.79))*4.79,px+0.5);
         if(cell*(1-cap)>pale)pale=cell*(1-cap);
         const n=nucl(dx,dy,3.04+0.83*q,2.42+0.6*z,c,s,px,1.53+0.42*z,0.76);
+        if(stainMode==='p57')marker=mx(marker,nM*(0.85+0.14*q)*(1-cap));
         cn=mx(cn,n*(1-cap))
       }else{
         const n=nucl(dx,dy,2.49+1.03*q,1.72+0.78*z,c,s,px,2.02+0.51*z,0.14+0.29*q);
@@ -142,6 +143,10 @@ function villusMantle(x,y,px,depth,surface,cap){
     oH=mix(oH,stain,m);oE=mix(oE,pink,m);oR*=1-m;
     if(m>0.5)gLab=pale*w>0.5&&cn>=hn?'Villous cytotrophoblast':'Syncytiotrophoblast'
   }
+  // In normal villi p57 labels the individual cytotrophoblast nuclei
+  // beneath the negative syncytium. Retain their mean as they resolve.
+  if(stainMode==='p57')oMarker=mix(oMarker,cn>=hn?marker*w:0,m)
+    +(1-w)*0.19*line(abs(depth-10.7),2,px);
   oE+=0.24*lip+0.094*line(abs(depth-thick-0.9),0.4,px+0.45)
 }
 
@@ -198,6 +203,7 @@ function villusStroma(x,y,px,depth,stem,surface){
         if(rad>2.25){
           hn=nucl(u+0.32*speck(x/3,y/3),v+(big?0.65-0.1*u*u:0.042*u*u),rad,
             rad*(big?0.78:0.32+0.37*q),1,0,px,big?1.54:1.72+0.47*z,big?0.77:0.23+0.25*q);
+          if(stainMode==='p57'&&!big)oMarker=nM*(0.85+0.14*z);
           cell=big?-aa(mn(space,6.4)-hyp(u,v),px):aa(mn(space,4.7)-hyp(u,v*1.67),px);
           if(cell< -0.5)gLab='Villous stroma · Hofbauer cell'
         }
@@ -247,6 +253,7 @@ function villusVessel(x,y,px,surface,large){
   oE=mix(oE,mix(large?0.64:0.55,0.054,space)+0.14*rim,body);
   oH=mix(oH,0.062-0.055*space+mix(0.066,nucleus,w),body);
   oR=mix(oR,space*mix((large?0.46:0.49)*sstep(0.06,0.11,z),1.99*red,w),body);
+  if(stainMode==='p57')oMarker*=1-body;
   if(body>0.5)gLab=large?'Stem villus · fetal vessel':'Fetal capillary';
   if(space*red*w>0.42)gLab=large?'Fetal vessel · red blood cell':'Fetal capillary · red blood cell';
   if(nucleus*w>0.53&&r<1.72)gLab='Fetal endothelium';
@@ -261,6 +268,7 @@ function placentalVillus(x,y,px,depth,stem,surface,cap=0){
     villusStroma(x,y,px,depth,stem,surface);
     if(depth>4.1)villusVessel(x,y,px,surface,false)
   }
+  if(stainMode==='p57')oMarker=mix(0.058,oMarker,det(px,1,6.2));
   if(w<1){
     oE=mix(stem?0.351:0.23,oE,w);oH=mix(0.133,oH,w);oR=mix(0.054,oR,w)
   }
@@ -304,6 +312,7 @@ function placentalVilli(x,y,px,clearance=1e6,surface=null){
 }
 function unresolvedVilli(x,y,detail){
   const variation=(vnoise(x/526,y/491,8151)-0.5)*0.073+lowGrain(x,y)*0.037;
+  if(stainMode==='p57')oMarker=mix(0.032,oMarker,detail);
   oE=mix(0.109+variation,oE,detail);oH=mix(0.113+0.46*variation,oH,detail);oR=mix(0.109,oR,detail);
   if(!detail)gLab='Chorionic villi'
 }

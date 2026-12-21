@@ -6,7 +6,7 @@ Choose **Pathology** in the left panel, or use **Menu** on a phone. Choose a cas
 
 In each two-row comparison, both rows use the same plane, coordinates and scale. The row labels identify the tissue or stain. For example, the AFB plate has H&E above and the same field in AFB below. Switch between **Normal** and **Pathology** or the case name to repeat the comparison anywhere on the slide. On a phone, the ⇄ button at the top does the same.
 
-These are illustrative sections shown in H&E by default. The [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [lymph node](#reactive-follicular-hyperplasia), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. Both cases with AL amyloidosis include Congo red and polarized views. There are special stains for [tuberculosis](#pulmonary-tuberculosis) and [giardiasis](#giardiasis). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
+These are illustrative sections shown in H&E by default. The [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [lymph node](#reactive-follicular-hyperplasia), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [hydatidiform mole](#hydatidiform-moles) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. Both cases with AL amyloidosis include Congo red and polarized views. There are special stains for [tuberculosis](#pulmonary-tuberculosis) and [giardiasis](#giardiasis). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
 
 ## Papillary thyroid carcinoma
 
@@ -319,6 +319,24 @@ In [percreta](https://www.drdoubleb.com/histosapiens/#case=percreta&finding=sero
 Trace the [upper end of the interrupted serosa](https://www.drdoubleb.com/histosapiens/#case=percreta&finding=serosal-edge) and follow the villi [beyond the uterus](https://www.drdoubleb.com/histosapiens/#case=percreta&finding=beyond-serosa). Switch to **Normal placenta** here to see fat throughout the field. The affected bed lies above the bladder, which remains uninvolved.
 
 Use **All cases** or **Tours** to return to the nonpregnant slide.
+
+## Hydatidiform moles
+
+Open the [gravid uterus](https://www.drdoubleb.com/histosapiens/#case=complete-mole&finding=gravid-uterus). In **Complete**, swollen villi fill the uterine cavity. The decidua and myometrium remain intact. Switch to **Partial** to find a residual sac, membranes and a short segment of cord. The three examples share the same uterine outline and viewing scale for comparison. They illustrate established patterns of disease. Early moles can be much less conspicuous. The slide omits the fetus throughout.
+
+![Normal placenta, complete mole and partial mole at the same scale. The columns show the gravid uterus, the villous population and stromal cisterns.](moles.webp)
+
+At [low power](https://www.drdoubleb.com/histosapiens/#case=complete-mole&finding=villous-pattern), scan several fields before zooming in. In **Complete**, enlargement affects villi broadly. The largest villi have pale, loose stroma around [empty cisterns](https://www.drdoubleb.com/histosapiens/#case=complete-mole&finding=cisterns). These spaces lack an endothelial lining. Follow the thick, irregular proliferation of trophoblast around the villi. The red cells between them are maternal.
+
+Switch to [Partial](https://www.drdoubleb.com/histosapiens/#case=partial-mole&finding=villous-pattern). Smaller, denser villi lie among large hydropic villi with scalloped borders. Trace a deep indentation, then find a [trophoblastic pseudoinclusion](https://www.drdoubleb.com/histosapiens/#case=partial-mole&finding=villous-contour). A fold cut across looks like a ring within the villus. Proliferation is more focal. In a [small villus](https://www.drdoubleb.com/histosapiens/#case=partial-mole&finding=villous-stroma), look for a dark nucleus within the red cytoplasm of a fetal erythrocyte. Compare the loose avascular stroma and small nuclear fragments at the same location in **Complete**.
+
+![Matched H&E fields. The partial mole in the bottom row shows a pseudoinclusion, a focal tuft of trophoblast and a small villus containing fetal capillaries.](moles-villi.webp)
+
+Select **p57** at the [basal plate](https://www.drdoubleb.com/histosapiens/#case=complete-mole&finding=p57-control&stain=p57). The brown decidual nuclei on the left serve as an internal positive control. Move to [villous p57](https://www.drdoubleb.com/histosapiens/#case=complete-mole&finding=p57-villus&stain=p57) and compare cytotrophoblast and stromal nuclei across the three sections. Ignore the syncytiotrophoblast when scoring this stain. It remains negative in all three.
+
+![Nuclear p57 in the decidua on the left of each first-column field. In the second column, villous cytotrophoblast and stroma retain staining in the normal placenta and partial mole and lose it in the complete mole.](moles-p57.webp)
+
+The gene encoding p57 is normally expressed from the maternal allele. A typical androgenetic complete mole lacks a maternal genome, so the villous nuclei remain blue. A typical partial mole is diandric triploid, with one maternal and two paternal chromosome sets. **Retained p57 alone cannot distinguish a partial mole from a nonmolar gestation.** [Molecular genotyping](https://pmc.ncbi.nlm.nih.gov/articles/PMC4562215/) can establish parental origin in an equivocal case. The model shows the typical staining patterns.
 
 ## High-grade serous ovarian carcinoma
 
