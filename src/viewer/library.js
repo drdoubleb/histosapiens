@@ -157,6 +157,10 @@ function showStains(panel,c,id,value){
 }
 function setSlideCase(id,value=stain){
   const c=caseView||caseLinks.get(tour[cur]?.path);
+  // A matched normal specimen belongs to the same anatomy and section
+  // as the case. Leaving the library restores the ordinary slide.
+  const matched=c?.normalCase&&(c.sex===undefined||c.sex===sex)&&c.stops.some(st=>(st.pl|0)===plane);
+  const path=id||(matched?c.normalCase:''),normal=matched?c.normalLabel:'Normal';
   $('caseInfo').hidden=$('quickCase').hidden=!c;
   if(!c?.stains?.includes(value))value='';
   showStains($('stains'),c,id,value);
@@ -169,20 +173,21 @@ function setSlideCase(id,value=stain){
       const item=choices[i];
       b.hidden=!item;
       b.dataset.compare=item?.id||'';
-      b.textContent=!item?'':choices.length===1?'Pathology':item.compareLabel||item.short;
+      b.textContent=!item?'':choices.length===1&&!c.normalCase?'Pathology':item.compareLabel||item.short;
       b.title=item?.name||'';
       b.setAttribute('aria-pressed',String(id===item?.id))
     });
+    $('showNormal').textContent=normal;
     $('showNormal').setAttribute('aria-pressed',String(!id));
-    $('quickCase').textContent=id?c.short+' ⇄':'Normal ⇄';
-    $('quickCase').title=id?'Compare with normal tissue':'Show '+c.name;
+    $('quickCase').textContent=(id?c.short:normal)+' ⇄';
+    $('quickCase').title=id?'Compare with '+(matched?normal.toLowerCase():'normal tissue'):'Show '+c.name;
     $('quickCase').setAttribute('aria-label',$('quickCase').title)}
-  const different=pathology!==id;
+  const different=renderPath!==path;
   if(!different&&stain===value)return;
   const {name:method,reveals}=eng.stains.get(value);
   cv.setAttribute('aria-label','Virtual slide: human whole mount, '+method);
   $('model').textContent=value?'Simulated '+method+'.':'H&E teaching model.';
-  stain=value;pathology=id;wanted=[];nextUp=null;
+  stain=value;pathology=id;renderPath=path;wanted=[];nextUp=null;
   const probe=reveals?value:'';
   if(different){lastPoint=null;clearInspection()}
   else if(labelStain!==probe)pauseInspection();

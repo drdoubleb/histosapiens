@@ -1,0 +1,212 @@
+// A midgestation sagittal section. Both views use the same two contours.
+// The distance between them is the thickness of the anterior placental disc.
+// Keep the grids out of ordinary slide setup, even on the sagittal slide.
+function gravidIndex(P){
+  const a=P.gravid;
+  if(a.index)return a.index;
+  const back=[[-10.3,866],[-10.6,864],[-11.2,859],[-9.2,850],[-8,833],[-11,814],
+    [-15,794],[-16.5,773],[-21,758],[-30,749],[-42,745]],
+    lower=[[-48,850],[-33,854],[-22,857],[-16,860.5],[-12.45,864],[-11.8,866],[-11,866.9]],
+    wall=[[-54,744.5],[-64,749],[-71,758],[-74,771],[-74.6,787],[-73,804],[-69,821],[-61,839]],
+    sac=[[-53,745.3],[-59.6,750],[-61.5,758],[-60,771],[-58.6,787],[-58.2,803],[-56,821],[-54,839]];
+  const sh=mkShape(crSpline(back.concat(wall,lower),true,0.45),18,0.4,true),
+    am=mkShape(crSpline(back.concat(sac,lower),true,0.45),18,0.4,true,[sh.x0,sh.y0]);
+  const o={name:'Gravid uterus',sex:0,fn:gravidWall,sh,am,ext:14.9,
+    bed:sarc(sh,-71,814),cord:sarc(am,-59,784),native:a.uterus};
+  // Check fetal vessel fit at its centre, even near a bent attachment.
+  o.anchor=(x,y)=>{
+    const u=x/1000,v=y/1000,s=1000*(sarc(sh,u,v)-o.bed),z=1000*sdf(sh,u,v);
+    return anchorDepth(x,y,s,mix(plateRelief(s),muscleBoundary(s),attachment(s))-z)
+  };
+  finishPlane({ORG:[o],apps:[]});
+  // Keep the native endocervical glands and cervicovaginal junction.
+  // The displaced loops are still present if a worker selects male anatomy.
+  const list=P.normalIndex.all.map(u=>a.displaced.has(u)?{...u,sex:1}:u);
+  list.splice(list.indexOf(a.uterus),0,o);
+  return a.index=stripIndex(list)
+}
+function muscleBoundary(s){
+  return 1060+230*(vnoise(s/1260,1,1810)-0.5)+95*(vnoise(s/238,1,1811)-0.5)
+    +29*(vnoise(s/55,1,1812)-0.5)
+}
+function plateRelief(s){
+  return 120*(vnoise(s/491,1,1816)-0.5)+42*(vnoise(s/90,1,1817)-0.5)
+}
+function attachment(s){
+  return pathOn('accreta')?sstep(5200,2350,abs(s)):0
+}
+function gravidWall(x,y,px,d,o){
+  const X=x/1000,Y=y/1000;
+  // Follow the existing curved canal over the last few mm and hand
+  // back to its own glands and stroma exactly at the internal os.
+  let ca=0,z=d*1000,wall=8300,os=-1e5;
+  if(Y>844&&X>-35){
+    const dc=sdf(o.native.sh,X,Y);
+    if(dc<13.5&&curveAt(o.native.cv,X,Y)){
+      if(dc<4)os=1000*(21-cvS)-310*sqrt(mx(0,-dc*(1.6+dc)));
+      if(cvS<21&&(os>=0||dc>=4)){
+        // The membranes bulge slightly over the upper end of the
+        // closed, mucus-filled canal. Keep its own gland openings.
+        if(dc>=0||cvS<8)return false;
+        const depth=sstep(8,14,cvS)*sstep(0,-0.09,dc),
+          strand=cvN+0.12*sin(cvS*1.7)+0.07*vnoise(cvN*5,cvS*3,1850);
+        gOrg='Cervix';gLab='Endocervical mucus';
+        oE+=depth*(0.091+0.124*vnoise(strand*19,cvS*2,1851));
+        oH+=depth*(0.051+0.064*vnoise(strand*33,cvS*3,1852));return
+      }
+      const k=sstep(13.5,6,dc);
+      ca=sstep(29,21,cvS)*k;
+      z=mix(z,1000*dc,ca);
+      wall=mix(wall,12250,ca)
+    }
+  }
+  if(z>=wall)return false;
+  const s=1000*(sarc(o.sh,X,Y)-o.bed);
+  if(z>wall-185&&Y<851){
+    const dep=wall-z;
+    if(dep<2.5)serosalFace(s,dep,px);
+    else{fibroL(s,dep,px,0.63);gLab='Serosa'}
+    return
+  }
+  // A slightly undulating deciduomuscular junction. Myometrium and the
+  // entire outer contour are identical in normal implantation and accreta.
+  const muscle=mix(muscleBoundary(s),3200,ca);
+  if(z>=muscle){
+    if(ca>0.45+0.43*(vnoise(x/640,y/640,169)-0.5)){
+      gLab='Cervical stroma';fibro(x,y,px,0.7,581);return
+    }
+    if(z-muscle>205&&wall-z>205&&maternalVessel(x,y,px,1250,o))return;
+    // A band cut along the long axis of the bundles next to the placental bed.
+    if(z-muscle<445+380*(vnoise(x/470,y/451,1877)-0.5)){
+      gLab='Myometrium';smusF(x,y,px,0);return
+    }
+    detrusor(x,y,px,'Myometrium');return
+  }
+  // At the internal os the membranes bridge the top of the canal. Ignore
+  // sub-nanometre roundoff where the wall and sac contours coincide.
+  const inner=ca?z:mx(z,1000*sdf(o.am,X,Y)),g=250-sMin(-inner,-os,510),
+    disc=sstep(0.001,1650,inner-z),coat=250+900*disc;
+  if(g<coat){
+    if(g>-14100){
+      // Use the width across the os and the distance up each lip
+      // for the epithelial row where the sac turns over the cervix.
+      const t=os> -6400?1000*cvN+(cvN>0?1:-1)*mx(0,-os-260):1000*(sarc(o.am,X,Y)-o.cord);
+      if(placentalSurface(x,y,px,t,g,disc)!==false){
+        if(!disc)gOrg='Fetal membranes';
+        return
+      }
+    }
+    gOrg='Gravid uterus';gLab='Amniotic cavity';return
+  }
+  if(!disc){
+    if(os> -600&&os> -150-410*vnoise(x/258,y/283,1854)){
+      const save=arcD;arcD=-os/1000;uterineStroma(x,y,px,false,true);arcD=save;return
+    }
+    decidualCells(x,y,px,z,muscle,false,o);return
+  }
+  // Maternal edge of the villous tissue. A few incomplete septa rise
+  // from the basal plate between neighbouring groups of villous trees.
+  const focus=attachment(s);
+  let septum=0;
+  if(z>-5000){
+    const i=Math.round((s+6750)/11400),p=s+6750-i*11400+(h2(i,1,1813)-0.5)*2600;
+    const t=p+z*(h2(i,2,1813)-0.5)*0.55+90*(vnoise(z/540,i,1815)-0.5);
+    septum=(1900+2700*h2(i,3,1813))*bump(t,0,440+380*h2(i,4,1813))
+  }
+  const limit=mn(1,(inner-z)/6000),ridge=plateRelief(s);
+  const base=mix(limit*(ridge-septum),muscle,focus),h=base-z;
+  if(h<=0){
+    if(h>-disc*(1-focus)*(47+73*vnoise(s/168,3,1819))){
+      gOrg='Placenta';gLab='Basal plate · fibrinoid';fibro(x,y,px,0.89,1820);oE+=0.12;return
+    }
+    decidualCells(x,y,px,-h,muscle-base,true,o);return
+  }
+  gOrg='Placenta';
+  const gap=g-coat;
+  if(px<62&&h<1050&&gap>0&&limit===1&&septum<10){
+    if(placentalFoot(x,y,px,s,h,gap,focus,o)&&px>12)unresolvedVilli(x,y,detL(px,12,62));
+    return
+  }
+  placentalVilli(x,y,px,mn(gap,h))
+}
+
+// Maternal vessels in the decidua and among bundles of smooth muscle.
+function maternalVessel(x,y,px,spacing,o,basal){
+  if(px>spacing*0.32)return false;
+  const deep=spacing>500;
+  voro(x,y,spacing,0.64,deep?1825:1826);
+  const q=h2(vI,vJ,1827),R=spacing*(0.055+0.112*q);
+  if(vF>R||h2(vI,vJ,1828)>(deep?0.59:0.43))return false;
+  // Test clearance once per vessel centre. A threshold on the sample
+  // itself would leave half a vascular profile along the muscle edge.
+  const u=(x-vDx)/1000,v=(y-vDy)/1000,z=1000*sdf(o.sh,u,v);
+  if(deep){
+    if(z<1660||z>7600||y-vDy>849000)return false
+  }else{
+    if(z<120||v>849&&u> -35)return false;
+    const s=1000*(sarc(o.sh,u,v)-o.bed),muscle=muscleBoundary(s),
+      base=basal?mix(plateRelief(s),muscle,attachment(s))+120:0;
+    if(z<base+1.6*R+25||z>muscle-1.6*R-25)return false
+  }
+  const artery=h2(vI,vJ,1829)<0.35;
+  vesselRing(x,y,px,vDx,vDy,vF,R,deep&&artery?R*0.32:3+0.065*R,hi(vI,vJ,1830));
+  gLab=deep?(artery?'Myometrial artery':'Myometrial vein'):'Decidual vessel';
+  return true
+}
+function decidualCells(x,y,px,h,thick,basal,o){
+  if(maternalVessel(x,y,px,390,o,basal))return;
+  gLab=basal?'Decidua basalis':'Decidua parietalis';
+  placentalCells(x,y,px,false,mn(h,thick-h))
+}
+// Large pale polygonal decidual cells with vesicular nuclei. Trophoblast
+// columns have more crowded, darker nuclei and smaller cell bodies.
+function placentalCells(x,y,px,column,room){
+  const detail=detL(px,2,12),w=det(px,1.6,5.5),q=vnoise(x/113,y/103,1831)-0.5;
+  let H=column?0.29:0.098,E=column?0.49:0.36;
+  if(detail){
+    const size=column?14:21;
+    voroB(x+17*vnoise(x/107,y/93,1874),y+18*vnoise(y/110,x/116,1873),size,0.88,1832,1.52);
+    const r=h2(vI,vJ,1833),t=h2(vI,vJ,1834),ang=TAU*t,
+      cleft=sstep(1.4,-0.5,vBS),rim=line(abs(vBS-1),0.61,px);
+    E+=detail*(0.19*(r-0.5)-0.14*cleft+0.125*rim+0.095*speck(x/6,y/7));
+    if(w){
+      const lymph=!column&&t<0.046,b=lymph?3.45:mn(cellInr(vI,vJ,size,0.88,1832),3.36+1.41*t);
+      let n=0;
+      if(vF<8&&room>0.4&&h2(vI,vJ,1846)<0.86){
+        const a=lymph?b:b*(1.05+0.19*r);
+        n=nucl(vDx,vDy,a,b,cos(ang),sin(ang),px,lymph?2.85:column?2.27:1.78,lymph?0.12:0.61);
+        if(n>0&&!lymph)n+=0.85*aa(0.93-hyp(vDx-b*0.38,vDy+b*0.19),px)
+      }
+      H=mix(H,0.025+n*sstep(0.4,3.2,room),w)
+    }
+  }
+  oH+=H;oE+=E+0.11*q
+}
+
+// Anchoring villi are cut lengthwise. Their rounded ends follow the
+// decidual surface, or the muscle itself where the decidua is deficient.
+// h is height above that surface. No part of a villus enters the muscle.
+function anchorDepth(x,y,s,h){
+  const i=Math.round(s/1170),r=h2(i,0,1821),width=i?105+107*r:183,
+    u=s-1170*i-(i?280*(h2(i,1,1821)-0.5):0),
+    v=h/(i?0.64+0.55*h2(i,2,1821):1),tilt=0.38*(h2(i,3,1821)-0.5),
+    t=u+v*tilt+38*sin(v/91+i*3.2);
+  // A flared foot, a thinner stem, and two obliquely cut branches.
+  const stem=width*(0.91-0.42*sstep(33,197,v))-hyp(t,mx(0,v-355)),
+    lobes=sMin(hyp(t-102,v-298)-96,hyp(t+78,v-406)-85,42),
+    tip=sMin(-stem,lobes,67),
+    edge=tip+33*(vnoise(x/66,y/55,1823)-0.5)+8*(vnoise(x/19,y/21,1824)-0.5);
+  return sMin(-edge,h,76)
+}
+function placentalFoot(x,y,px,s,h,gap,focus,o){
+  const depth=anchorDepth(x,y,s,h);
+  if(depth<=0){placentalVilli(x,y,px,mn(gap,mn(-depth,h)));return}
+  const contact=focus===1;
+  if(!contact&&h<65*(1-focus)+5){
+    gLab='Anchoring villus · trophoblast column';
+    placentalCells(x,y,px,true,h);return true
+  }
+  placentalVillus(x,y,px,depth,true,o.anchor);
+  gLab=(contact?'Accreta · ':'')+'Anchoring villus'+(px<6?' · '+(gLab.endsWith('Hofbauer cell')?'Hofbauer cell':gLab.replace('Stem villus · ','').toLowerCase()):'');
+  return true
+}

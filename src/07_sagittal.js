@@ -615,7 +615,7 @@ function buildSagittal(){
     // span the same distance as 130 surface cells (6.6 µm apart).
     tco.cryptScale=858*Math.round(1000*tco.lining.L/858)/tco.lining.L
   }
-  const loops=[];   // each [[x,y,rx,ry,male only,tilt],organ]: their mesenteries are drawn with the cavity, below
+  const loops=[],displaced=new Set();   // each [[x,y,rx,ry,male only,tilt],organ]: their mesenteries are drawn with the cavity, below
   for(const l of [[-64,718,9.5,8],[-40.25,725,10.4,7.1,0,-0.48],[-63,746,9.5,9],[-40,751.5,9.6,9.7,0,0.64],[-64,774,9.5,9],[-40.5,778,9.75,7.35,0,-0.22],[-16,768,7.3,9.7,0,-0.42],[-60,801,9.5,8.5],[-36,805,9.5,8.5],[-44,836,9,8.5,1],[-20,832,9,8,1]]){
     const k=sstep(718,836,l[1]),p=Object.assign({},sb,{height:640-200*k,gob:0.13+0.075*k});if(l[4])p.sex=1;loops.push([l,tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],l[5]??0.2,3.5,true),'gi',p)])}
   {const aoD=ORG.find(o=>o.name==='Descending aorta');
@@ -643,12 +643,14 @@ function buildSagittal(){
   const mesD=[-15,-67,-50,-83,-65,-83,-109,-74,-88,-86,-100];
   {const mv=(nm,x,y,r,w,art,sex)=>{const o=NEW(add(nm,EL(x,y,r,r,0,1.2,true),w/1000,vessel,{w,art,xs:true}));if(sex!==undefined)o.sex=sex;return o};
    loops.forEach(([l,o],i)=>{const ph=mesD[i]*PI/180,t=ph-(l[5]??0.2),re=1/hyp(cos(t)/l[2],sin(t)/l[3]),q=re+1.55+(i===6?1.1:2.3),px=-sin(ph),py=cos(ph),u=i===6?-2.4:0,cx=l[0]+q*cos(ph)+u*px,cy=l[1]+q*sin(ph)+u*py,sg=i%2||i===6?1:-1,j=i<4?'Jejunal':'Ileal';
-     mv(j+' artery',cx+sg*0.75*px,cy+sg*0.75*py,0.22,120,true,o.sex);mv(j+' vein',cx-sg*0.75*px,cy-sg*0.75*py,0.35,60,false,o.sex)});
+     const art=mv(j+' artery',cx+sg*0.75*px,cy+sg*0.75*py,0.22,120,true,o.sex),vein=mv(j+' vein',cx-sg*0.75*px,cy-sg*0.75*py,0.35,60,false,o.sex);
+     // In a gravid pelvis these loops, including their pedicles, pass out of this section.
+     if(!o.sex&&l[1]>740){displaced.add(o);displaced.add(art);displaced.add(vein)}});
    mv('Jejunal artery',-44.3,703.4,0.55,230,true);mv('Jejunal vein',-41.6,705.2,0.85,110,false);
    mv('Middle colic artery',-49,661,0.45,200,true);mv('Middle colic vein',-46.5,663.5,0.7,100,false);
    mv('Right gastro-omental artery',-66,658.5,0.5,220,true);mv('Right gastro-omental vein',-69.5,659,0.8,100,false);
    const ln=(x,y,rx,ry,a)=>NEW(add('Mesenteric lymph node',EL(x,y,rx,ry,a,2),0,lymphNode,{hil:[x-ry*sin(a),y+ry*cos(a),sin(a),-cos(a)]}));   // (the hilum faces the root)
-   ln(-50.5,699.5,3.2,2.2,-1.3);ln(-50,790,2.5,1.8,-1.9)}
+   ln(-50.5,699.5,3.2,2.2,-1.3);displaced.add(ln(-50,790,2.5,1.8,-1.9))}
 
   // ---- pelvis ----
   const rRect={name:'Rectum',muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:1800,cut:26,mH:0.155,mE:0.33};
@@ -904,7 +906,7 @@ function buildSagittal(){
     O.mg=[-(NPW+10.3),-(NPW+4.2),NPW+5.1,NPW+11].map(sAt);
     brS.hz=hairZones(brS,(sx,X,Y)=>{const dx=X-O.ox,dy=Y-O.oy;return abs(dx*O.tx+dy*O.ty)<NPW+NPA&&dx*O.nx+dy*O.ny>-6?(nipMgNear(sarc(brS,X,Y)*1000,750)?0:5):1})}
   // ---- parts joined to the outline ----
-  return finishPlane({name:'Sagittal',body,ORG,wall:sagWall,apps:[
+  return finishPlane({name:'Sagittal',body,ORG,gravid:{displaced,uterus:utO},wall:sagWall,apps:[
     {sh:brS,sex:0,wall:breastWall},
     {sh:mkShape(strokeP(pen,[12,12.5,13,13.5],1),6,0.5,true),sex:1,wall:penisWall,cv:penCv},
     {sh:SP([[-58,915],[-45,917],[-35,935],[-34,960],[-43,978],[-57,981],[-69,967],[-71,941],[-66,923]],6,true,0.5),sex:1,wall:scrotalWall}],

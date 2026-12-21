@@ -440,7 +440,9 @@ const view={x:0,y:(SL.y0+SL.y1)*500,s:2400,fit:true}; // centre (um), um per CSS
 // The engine exposes the case catalogue without setting up any anatomy.
 // Each worker, and the synchronous fallback, sets its own case for every job.
 const eng=HistoEngine(),cases=eng.pathologies;
-let pathology='',stain='',labelStain='';
+// Normal comparisons have no active pathology or lesion markers. Their
+// rendered anatomy can still differ from the unselected slide (pregnancy).
+let pathology='',renderPath='',stain='',labelStain='';
 if(small())document.body.classList.add('bare');
 
 // ---------- tiles ----------
@@ -455,12 +457,12 @@ const pinned=k=>k.endsWith('/')&&k.charCodeAt(1)===47&&k.charCodeAt(0)<51;   // 
 function sharedTile(L,tx,ty,pl){
   // The tile key also tells workers which anatomy to draw. A male-only
   // lesion can affect an otherwise shared region, such as a rib.
-  if(pathology&&caseLinks.get(pathology)?.sex!==undefined)return false;
+  if(renderPath&&(caseView||caseLinks.get(pathology))?.sex!==undefined)return false;
   if(pl===2)return true;
   const w=TILE*P0/Math.pow(2,L),top=ty*w,bottom=top+w;
   return bottom<=90000||pl===0&&(top>=1280000||
     top>=260000&&bottom<=740000&&tx*w>=-150000&&(tx+1)*w<=150000)}
-function tkey(L,tx,ty,sx=sex,pl=plane){return L+'/'+tx+'/'+ty+'/'+(sx&&!sharedTile(L,tx,ty,pl)?1:0)+'/'+pl+'/'+pathology+(stain?'/'+stain:'')}
+function tkey(L,tx,ty,sx=sex,pl=plane){return L+'/'+tx+'/'+ty+'/'+(sx&&!sharedTile(L,tx,ty,pl)?1:0)+'/'+pl+'/'+renderPath+(stain?'/'+stain:'')}
 function put(key,bmp){inflight.delete(key);if(pinned(key)&&!cache.has(key))nPin++;cache.set(key,bmp);computed+=TILE*TILE;
   if(cache.size-nPin>MAXT)for(const [k,v] of cache){if(pinned(k)||keep.has(k))continue;cache.delete(k);if(v.close)v.close();if(cache.size-nPin<=MAXT-40)break}
   // Once the visible tiles are complete, a background tile changes just the pixel count.
@@ -526,7 +528,7 @@ function startWorkers(){
   // Budget one per reported GiB. Browsers without a memory hint keep the existing limits.
   const hc=navigator.hardwareConcurrency||4,n=Math.max(1,Math.min(small()?3:12,hc-1,Math.floor(navigator.deviceMemory||12)));
   try{
-    const keys=cases.map(({id,members})=>[id,{id,members}]);
+    const keys=cases.map(({id,members,normalCase})=>[id,{id,members,normalCase}]);
     const modes=Array.from(eng.stains,([id,{ihc}])=>[id,{ihc}]);
     const src='const pathologyLibrary=()=>new Map('+JSON.stringify(keys)+');'+
       'const stainLibrary=()=>new Map('+JSON.stringify(modes)+');'+
@@ -542,7 +544,7 @@ function startWorkers(){
 // a question goes to a worker that is free, or else waits behind the one tile a busy worker has in progress
 function sendAsk(a){a.w=workers.find(w=>!w.dead&&!w.busy)||workers.find(w=>!w.dead);
   if(a.w)a.w.postMessage(a.msg);else{asks.delete(a.msg.id);a.res(answerQ(eng,a.msg))}}
-function ask(msg){return new Promise(res=>{msg.id=++askN;msg.path??=pathology;const a={msg,res,w:null};asks.set(msg.id,a);sendAsk(a)})}
+function ask(msg){return new Promise(res=>{msg.id=++askN;msg.path??=renderPath;const a={msg,res,w:null};asks.set(msg.id,a);sendAsk(a)})}
 const warmed=new Set();
 function warmPlane(p){if(warmed.has(p))return;warmed.add(p);for(const w of workers)if(!w.dead)w.postMessage({warm:p});setTimeout(locateAll,1500,p)}
 let slowTimer=0;
@@ -794,6 +796,7 @@ function setMode(nsex,npl){
   // A manual anatomy change may leave the section on which this case
   // is illustrated. Keep its findings available and show normal tissue.
   if(pathology&&caseView?.sex!==undefined&&caseView.sex!==sex)setSlideCase('');
+  else if(caseView?.normalCase&&!restoringLink)setSlideCase(pathology);
   setPins();
   document.querySelectorAll('#sexsw button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sex===sex?'true':'false'));
   document.querySelectorAll('#plsw button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.pl===plane?'true':'false'));
@@ -878,8 +881,8 @@ function where(arrived=false){
   const [x,y]=spot||(hover?slidePoint(...hover):[view.x,view.y]),px=P0/2**levelFor(view.s/dpr,0);
   // The bottom bar and the callout share one sample. Recheck the live position
   // on reply, even if a new pointer move is still waiting on the throttle.
-  if(!lastPoint||lastPoint.x!==x||lastPoint.y!==y||lastPoint.px!==px||lastPoint.sex!==sex||lastPoint.plane!==plane||lastPoint.path!==pathology||lastPoint.stain!==labelStain)
-    lastPoint={x,y,px,sex,plane,path:pathology,stain:labelStain};
+  if(!lastPoint||lastPoint.x!==x||lastPoint.y!==y||lastPoint.px!==px||lastPoint.sex!==sex||lastPoint.plane!==plane||lastPoint.path!==renderPath||lastPoint.stain!==labelStain)
+    lastPoint={x,y,px,sex,plane,path:renderPath,stain:labelStain};
   const point=lastPoint;
   if(x<SL.x0*1000||x>SL.x1*1000||y<SL.y0*1000||y>SL.y1*1000){spot=null;show('crumb','Stage');return}
   if(y<(SL.y0+250*labelScale())*1000){spot=null;show('crumb','Slide label');return}
@@ -1356,7 +1359,7 @@ addEventListener('keydown',e=>{
 const mc=$('minic'),mctx=mc.getContext('2d');let mini=null,miniView=null;
 // Bound the number of thumbnails kept when browsing a large case library.
 const minis=new Map(),pendingMinis=new Set(),MSZ=[[92,258],[92,258],[110,130]];
-const miniKey=()=>sex*3+plane+'/'+pathology;
+const miniKey=()=>sex*3+plane+'/'+renderPath;
 function buildMini(){const m=miniKey(),sl=SL;mini=minis.get(m)||null;miniView=null;
   if(small())return;
   if(mc.width!==MSZ[plane][0]||mc.height!==MSZ[plane][1]){mc.width=MSZ[plane][0];mc.height=MSZ[plane][1];mc.style.width=mc.width+'px';mc.style.height=mc.height+'px'}

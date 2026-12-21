@@ -197,6 +197,23 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     const vulva=await read(desktop);
     await desktop.click('#showNormal');await at(desktop,'',vulva);
     await desktop.click('#showCase');await at(desktop,'lichen-sclerosus',vulva);
+    // The normal placenta is a reference for the case, not a disease
+    // of its own in the address or the catalogue.
+    const accreta=cases.find(c=>c.id==='accreta'),attachment=accreta.stops.find(s=>s.id==='direct-attachment');
+    const bed=[attachment.x*1000,attachment.y*1000];
+    await hash('case=accreta&finding=direct-attachment');
+    await at(desktop,'accreta',bed);
+    const placentalFrame=await read(desktop);
+    assert.equal(await desktop.textContent('#showNormal'),'Normal placenta');
+    await desktop.click('#showNormal');await at(desktop,'',placentalFrame);
+    await desktop.click('#copyLink');
+    const placenta=new URL(await desktop.evaluate(()=>window.copied));
+    assert.equal(placenta.hash,'#case=accreta&finding=direct-attachment&normal=1');
+    await desktop.click('#sexsw [data-sex="1"]');
+    assert.equal(await desktop.textContent('#showNormal'),'Normal');
+    await desktop.click('#sexsw [data-sex="0"]');
+    assert.equal(await desktop.textContent('#showNormal'),'Normal placenta');
+    await desktop.click('#showCase');await at(desktop,'accreta',placentalFrame);
     // Both diseased and spared bowel are linked teaching sites.
     for(const finding of ['ulcer-depth','crypt-abscess','rectum']){
       await hash('case=uc&finding='+finding);
@@ -341,6 +358,20 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await at(phone,'nsip',chest);
     await phone.tap('#quickCase');await at(phone,'',chest);
     await phone.tap('#quickCase');await at(phone,'nsip',chest);
+    // A normal reference and the unselected slide both have no pathology.
+    // Check the actual worker tiles and probes, including after leaving.
+    await phone.goto(placenta.href);
+    await at(phone,'',bed);
+    assert.deepEqual(await phone.evaluate(()=>histo.mode()),[0,1]);
+    const placentalView=await read(phone),decidua=await field('');
+    await phone.waitForFunction(()=>document.getElementById('crumb').textContent.includes('Decidua basalis'));
+    await phone.tap('#quickCase');await at(phone,'accreta',placentalView);
+    assert.notDeepEqual(await field('accreta'),decidua);
+    await phone.waitForFunction(()=>document.getElementById('crumb').textContent.includes('Accreta'));
+    await phone.tap('#quickCase');await at(phone,'',placentalView);
+    assert.deepEqual(await field(''),decidua);
+    await phone.tap('#hide');await phone.tap('#backCases');
+    assert.notDeepEqual(await field(''),decidua);
     // Verify the rendered field changes with the stain on real workers.
     // Returning to a cached view must recover precisely the same pixels.
     await phone.goto(stained.href);

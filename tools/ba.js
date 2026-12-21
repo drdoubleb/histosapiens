@@ -1,6 +1,7 @@
 // Before-and-after sheet, or matched normal tissue and case from the same build.
 //   node tools/ba.js out.png plane sex "name cx_mm cy_mm width_um [plane] [sex]" ...
 //   node tools/ba.js out.webp --case gbm 1 2 3 4    (one-based findings, default all)
+//   node tools/ba.js out.webp --normal accreta 1 3 4 6    (matched normal findings alone)
 //   node tools/ba.js out.webp --compare uip 1 3 4 8   (shared fields in two related cases)
 //   node tools/ba.js out.webp --stains amyloid 2 3 4   (same section in three stains)
 //   node tools/ba.js out.webp --stains myeloma 1 2     (H&E and the three immunostains)
@@ -10,13 +11,15 @@
 const {engine,BUILD,REF,raster,writePng,ROOT,PLANES}=require('./lib.js'),{execFileSync}=require('child_process'),path=require('path'),fs=require('fs');
 const [out,pl0,sx0,...args]=process.argv.slice(2);
 const modes=args.find(v=>v.startsWith('--modes=')),views=args.filter(v=>v!==modes);
-const S=400,compare=pl0==='--compare',stains=pl0==='--stains',group=pl0==='--group',paired=group||stains||compare||pl0==='--case',A=engine(BUILD),B=paired?A:engine(REF);
-let labels=['Normal','Case'],other,stainIds,groupIds;
+const S=400,compare=pl0==='--compare',stains=pl0==='--stains',group=pl0==='--group',reference=pl0==='--normal',paired=reference||group||stains||compare||pl0==='--case',A=engine(BUILD),B=paired?A:engine(REF);
+let labels=['Normal','Case'],other,stainIds,groupIds,normal='';
 const fields=[];
 if(paired){
   const c=A.pathologies.find(c=>c.id===sx0);
   if(!c)throw Error('Unknown case '+sx0);
-  if(stains){
+  if(c.normalCase){normal=c.normalCase;labels=[c.normalLabel,c.short]}
+  if(reference)labels=[labels[0]];
+  else if(stains){
     if(!c.stains)throw Error('No special stains for '+sx0);
     const keys=modes?modes.slice(8).split(','):c.stains.includes('congo')?['he','congo','polarized']:['he',...c.stains];
     if(keys.some(k=>k!=='he'&&!c.stains.includes(k)))throw Error('Unsupported stain for '+sx0);
@@ -25,7 +28,7 @@ if(paired){
   }else if(group){
     if(!c.compareGroup)throw Error('No comparison group for '+sx0);
     const members=A.pathologies.filter(v=>v.compareGroup===c.compareGroup);
-    labels=['Normal',...members.map(v=>v.compareLabel)];groupIds=['',...members.map(v=>v.id)]
+    labels=[labels[0],...members.map(v=>v.compareLabel)];groupIds=[normal,...members.map(v=>v.id)]
   }else if(compare){
     other=A.pathologies.find(o=>o.id===c.compareWith||o.compareWith===c.id);
     if(!other)throw Error('No paired case for '+sx0);
@@ -45,7 +48,7 @@ if(paired){
   fields.push({t:name.replace(/_/g,' '),x:+x,y:+y,w:+w,pl:+pl,sex:+sex})
 }
 if(!fields.length)throw Error('Supply views or --case followed by a case ID');
-const tmp=path.join(ROOT,'out','_ba'+(paired?'_'+sx0:'')+(compare?'_pair':stains?'_stains':group?'_group':''));
+const tmp=path.join(ROOT,'out','_ba'+(paired?'_'+sx0:'')+(reference?'_normal':compare?'_pair':stains?'_stains':group?'_group':''));
 fs.mkdirSync(tmp,{recursive:true});
 const names=fields.map(({t,x,y,w,pl,sex=0},i)=>{
   for(let row=0;row<labels.length;row++){
@@ -54,7 +57,7 @@ const names=fields.map(({t,x,y,w,pl,sex=0},i)=>{
     if(stains){E.setPathology(sx0);E.setStain(stainIds[row])}
     else if(group)E.setPathology(groupIds[row]);
     else if(compare)E.setPathology(row?other.id:sx0);
-    else if(paired)E.setPathology(row?sx0:'');
+    else if(paired)E.setPathology(row?sx0:normal);
     writePng(path.join(tmp,i+'_'+row+'.png'),S,S,raster(E,x,y,w,S))
   }
   const scale=(w>=1000?(w/1000)+' mm':w+' µm')+' wide';

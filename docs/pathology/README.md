@@ -284,6 +284,24 @@ Find the [giant collagen rosettes](https://www.drdoubleb.com/histosapiens/#case=
 
 ![Diffuse MUC4 staining in spindle cells and the cuff around a collagen rosette with a pale center](lgfms-muc4.webp)
 
+## Placenta accreta
+
+Open the [gravid uterus](https://www.drdoubleb.com/histosapiens/#case=accreta&finding=gravid-uterus&normal=1) in the female sagittal section. The placenta lies on the anterior wall, to the left. [Compare the pelvic sections](gravid-uterus.webp). The enlarged uterus extends above the bladder and narrows into the cervix. This schematic midgestation section shows a short segment of cord and omits the fetus.
+
+![Gravid pelvis, anterior placental disc, three cord vessels, chorionic plate and free membranes](placenta.webp)
+
+At the [cord insertion](https://www.drdoubleb.com/histosapiens/#case=accreta&finding=cord-insertion), find two muscular arteries and a larger vein in Wharton's jelly. Follow the amnion over the chorionic plate, then compare the [free membranes](https://www.drdoubleb.com/histosapiens/#case=accreta&finding=fetal-membranes) on the opposite wall. Here the amniotic cavity is on the left and the large cells of decidua parietalis on the right.
+
+![Stem villus, two trophoblast layers, a Hofbauer cell, intact decidua basalis and an anchoring villus](placenta-villi.webp)
+
+Start with a [stem villus](https://www.drdoubleb.com/histosapiens/#case=accreta&finding=chorionic-villi) and trace a smaller branch. Fetal red cells lie in capillaries in the core. Maternal red cells lie outside the villus in the intervillous space. At [higher power](https://www.drdoubleb.com/histosapiens/#case=accreta&finding=villous-trophoblast), look for the continuous syncytiotrophoblast and the paler individual cytotrophoblasts beneath it. The [Hofbauer cell](https://www.drdoubleb.com/histosapiens/#case=accreta&finding=hofbauer-cell) in the stroma is a fetal macrophage.
+
+At the [intact basal plate](https://www.drdoubleb.com/histosapiens/#case=accreta&finding=anchoring-villus), an anchoring villus meets a trophoblast column and a band of fibrinoid. Decidua basalis separates the villi from the myometrium. This part of the placental bed is the same in both views.
+
+![Normal implantation above and focal accreta below, from the loss of the decidual band to direct contact between an anchoring villus and smooth muscle](accreta.webp)
+
+Move down the wall to the [focus of accreta](https://www.drdoubleb.com/histosapiens/#case=accreta&finding=placental-bed). Switch between **Normal placenta** and **Accreta**. The decidua disappears over a short stretch. At [direct attachment](https://www.drdoubleb.com/histosapiens/#case=accreta&finding=direct-attachment), villous trophoblast abuts myometrium. The villi remain on the surface of the muscle. Use **All cases** or **Tours** to return to the nonpregnant slide.
+
 ## High-grade serous ovarian carcinoma
 
 [Start at the right ovary](https://www.drdoubleb.com/histosapiens/#case=hgsc&finding=right-ovary). A solid and cystic mass has replaced much of the ovary. Look for residual cortex with follicles at the edge. Trace the branching papillae into a cyst, then compare their slender vascular cores with the narrow slits in a solid sheet of tumor. At high power, look for irregular nuclei, prominent nucleoli and [an atypical mitosis](https://www.drdoubleb.com/histosapiens/#case=hgsc&finding=atypical-mitosis).
