@@ -320,7 +320,7 @@ function updateAnnotations(){
   // and a worker reply already in transit, even on a round trip to the same position.
   const ready=labelsOn&&!flight&&!pts.size&&!missing&&(!small()||bare())&&
     !(lvOn&&atStop&&tour[cur].nodes);
-  const key=ready?[view.x,view.y,view.s,dpr,W,H,plane,sex,pathology,labelStain,bare(),lvOn].join('/'):'';
+  const key=ready?[view.x,view.y,view.s,dpr,W,H,plane,sex,renderPath,labelStain,bare(),lvOn].join('/'):'';
   if(key===labelView)return;
   labelView=key;
   const generation=++labelGeneration;
@@ -368,11 +368,12 @@ async function sampleField(generation){
     if(!st.home&&(st.pl|0)===plane&&(st.sex===undefined||st.sex===sex)&&st.w>s*15)
       add((st.fx??st.x)*1000,(st.fy??st.y)*1000,1)
   }
-  if(pathology)for(const st of caseLinks.get(pathology).stops){
+  const specimen=pathology?caseLinks.get(pathology):renderPath?caseView:null;
+  if(specimen)for(const st of specimen.stops){
     if((st.pl|0)!==plane||st.sex!==undefined&&st.sex!==sex)continue;
     // At low power use the coordinates of the finding, even when the
     // affected cells are too small for the organ rendering to show them.
-    if(s>=15&&st.site)add(st.x*1000,st.y*1000,4,null,st.site);
+    if(pathology&&s>=15&&st.site)add(st.x*1000,st.y*1000,4,null,st.site);
     else if(st.w>s*4)add(st.x*1000,st.y*1000,2)
   }
   const cols=small()?13:21,rows=small()?17:16;
@@ -395,7 +396,7 @@ async function sampleField(generation){
 
 // Some named regions span millimetres and are already clear in the organ view.
 const largeRegion=/^(?:Renal (?:cortex|medulla|pelvis|papilla)|Minor calyx|Vitreous body|(?:Anterior|Posterior) chamber|Myocardium|White matter|Grey matter|Corpus callosum|Cerebellar cortex|Adrenal (?:cortex|medulla))\b/;
-const principal=/^(Cerebrum|Cerebellum|Brain|Heart|Liver|Kidney|Spleen|Stomach|(?:Left |Right )?lung|Uterus|Femur|Tibia|Humerus|Urinary bladder|Spinal cord|Eye|Pancreas|Pons|Medulla oblongata|Midbrain)$/i;
+const principal=/^(Cerebrum|Cerebellum|Brain|Heart|Liver|Kidney|Spleen|Stomach|(?:Left |Right )?lung|Uterus|Placenta|Femur|Tibia|Humerus|Urinary bladder|Spinal cord|Eye|Pancreas|Pons|Medulla oblongata|Midbrain)$/i;
 const generic=/^(?:Glass|Background|Lumen|Blood|Stroma|Fat|Adipose tissue|Loose connective tissue|Connective tissue|Skeletal muscle|Body wall|Skin|Subcutis|Fascia|White matter|Grey matter)$/i;
 // A pin can name a space itself. Its surrounding organ, epithelium or cells
 // must be pinned to visible tissue instead, even at overview magnifications.

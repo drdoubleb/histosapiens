@@ -1,6 +1,9 @@
 // The viewer owns the full catalogue. Rendering workers need only the IDs
 // and syndrome membership to select the same tissues.
 const casesById=pathologyLibrary(),pathologies=[...casesById.values()];
+// A case may have a different normal reference from the resting slide.
+// Workers can draw it by ID, but it is not a disease in the library.
+for(const c of pathologies)if(c.normalCase)casesById.set(c.normalCase,{id:c.normalCase});
 let activeDisease=null;
 function setPathology(id){
   if(id&&!casesById.has(id))throw new RangeError('Unknown pathology '+id);
@@ -55,6 +58,10 @@ function plane(){let P=PL[gPl];if(!P){
   }return P}
 function caseIndex(P,c){
   if(P.indexedCase===c)return P.caseIndex;
+  if(P.gravid&&(c.normalCase==='placenta'||c.id==='placenta')){
+    P.indexedCase=c;
+    return P.caseIndex=gravidIndex(P)
+  }
   let extra=P.lesions.get(c.id)||[];
   // A syndrome can combine lesions from anywhere in the drawing order.
   if(c.members)extra=[...new Set([c.id,...c.members])].flatMap(id=>P.lesions.get(id)||[]).sort((a,b)=>a.i-b.i);
