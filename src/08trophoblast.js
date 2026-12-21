@@ -1,10 +1,10 @@
-// Three independent examples in the lower corpus after pregnancy. Borrow
+// Five independent examples in the lower corpus after pregnancy. Borrow
 // the uterine contour and keep the opposite wall and serosa fixed.
 // Insert only after the ordinary organs have their seeds. The resting
 // uterus and other slides never visit a lesion or allocate a new grid.
 function addTrophoblastSites(list,uterus){
   const at=list.indexOf(uterus);
-  for(const path of ['eps','pstt','ett'])list.splice(at,0,
+  for(const path of ['eps','pstt','ett','psn','choriocarcinoma'])list.splice(at,0,
     {name:'Uterus',path,sex:0,sh:uterus.sh,ext:12.9,uterus,fn:trophoblastSite})
 }
 
@@ -26,14 +26,16 @@ function siteRadius(g,h,j,p){
 // Return the clearance for the neighbouring cells. At <=0 the epithelium
 // or lumen has already been drawn.
 function siteGland(x,y,px,t,g,tm,kind,probe){
-  const eps=kind==='eps',ett=kind==='ett',s=t-35500,
-    w=sstep(ett?8600:11100,ett?5000:6000,abs(s)),
-    bow=ett?0.16*s*sstep(8000,2150,abs(s))*sstep(0,2430,g):0,
+  const eps=kind==='eps',ett=kind==='ett',psn=kind==='psn',s=t-35500,
+    outer=psn?3180:ett?8600:11100,inner=psn?1680:ett?5000:6000,
+    w=sstep(outer,inner,abs(s)),
+    bow=ett?0.16*s*sstep(8000,2150,abs(s))*sstep(0,2430,g):
+      psn?0.42*s*sstep(3040,1570,abs(s))*sstep(1520,0,abs(g-1550)):0,
     bend=(ett?163:198)*(vnoise(t/830,g/436,9760)-0.5)
       +(ett?46:81)*(vnoise(t/380,g/198,9761)-0.5),
     u=t-bow+w*bend,k=floor((u+170)/210),centre=(k+0.5)*210-170,
     hk=h2(k,0,361),v=h2(k,1,361),p=h2(k,0,9762),j=h2(k,1,9762),
-    dist=abs(centre-35500),a=sstep(ett?8600:11100,ett?5000:6000,dist),
+    dist=abs(centre-35500),a=sstep(outer,inner,dist),
     r=11+5*hk,base=tm-170-370*v-r;
   let lo=0,hi=base,rad=r;
   if(eps){
@@ -56,6 +58,23 @@ function siteGland(x,y,px,t,g,tm,kind,probe){
     hi=mix(base,mn(base,mx(0,roof-204)*(0.53+0.3*j)),a);
     if(p<0.32*sstep(4700,900,dist))hi=-1000;
     rad*=1-a*(0.33+0.34*p)
+  }else if(psn){
+    // Glands curve around the nodule. A section through its centre can
+    // catch both an opening above it and a short profile at the base.
+    // Reserve the entire scalloped border, including the epithelium on
+    // each blind end, before drawing either segment.
+    if(dist<1300){
+      const half=sqrt(985*985-(0.61*dist-108)**2);
+      if(g<1550)hi=1550-half-92-181*j;
+      else lo=1550+half+108+165*p
+    }
+    rad*=1-0.22*a
+  }else if(kind==='choriocarcinoma'){
+    // No residual gland mouths in the ulcer. A few displaced, shortened
+    // profiles survive at its lips before the intact rows resume.
+    const pressure=sstep(10700,3250,dist);
+    hi=dist<3690||p<pressure*0.74?-1000:base*(1-pressure*(0.54+0.32*v));
+    rad*=1-pressure*(0.33+0.38*j)
   }else{
     // PSTT leaves scattered compressed glands, sometimes entirely
     // enclosed by tumor. Confluent sheets efface the intervening rows.
@@ -70,7 +89,7 @@ function siteGland(x,y,px,t,g,tm,kind,probe){
   const jitter=-(hk-0.5)*46+24*sin(g/190+hk*9)+40*(vnoise(x/850,y/850,360)-0.5),
     dx=u-centre+(1-0.69*a)*jitter,
     dz=mx(lo-g,g-hi),dl=hyp(dx,mx(0,dz))-rad,
-    thick=19-(eps?0:7*a),room=mn(dl-thick,g-19);
+    thick=19-(eps?0:psn?3*a:7*a),room=mn(dl-thick,g-19);
   if(room>0||probe)return room;
   if(dl<0){
     gLab='Gland lumen';
@@ -109,22 +128,48 @@ function siteArteriole(x,y,px,sh,tm){
   gLab='Spiral arteriole';return true
 }
 
+// A shallow ulcer in a raised, hemorrhagic mass. Lift the shoulders into
+// the canal, with clot exposed in the eroded centre. Taper the clot to
+// the surviving epithelium at each lip, well clear of the next gland.
+function choriocarcinomaLift(s){
+  const d=abs(s);
+  return sstep(7900,2400,d)*(373-282*sstep(2700,500,d)
+    +92*(vnoise(s/418,0,9970)-0.5)+37*(vnoise(s/90,0,9971)-0.5))
+}
 function trophoblastSite(x,y,px,d,o){
   // u along the anterior wall, z depth from the resting surface. Project
   // raised mucosa back to the near wall before measuring arc length. The
   // distance field in the middle of the canal belongs to both walls.
   const a=x+19450,b=y-849600,u=-0.837*a-0.547*b,z=d*1000,
-    kind=o.path,ett=kind==='ett';
-  if(z<(ett?-645:0)||abs(u)>14400||!curveAt(o.uterus.cv,x/1000,y/1000)||cvN>=0)return false;
+    kind=o.path,ett=kind==='ett',psn=kind==='psn',cc=kind==='choriocarcinoma';
+  if(z<(ett||cc?-645:0)||psn&&(z>=3600||abs(u)>4270)||abs(u)>14400||!curveAt(o.uterus.cv,x/1000,y/1000)||cvN>=0)return false;
   const tm=3600-400*sstep(7,0,cvS-21);
   let t=0,g=z,lining=false;
   if(z<tm){
     if(cvS<=21)return false;
     const h=mx(-z,0);
     t=1000*sarc(o.sh,(x+0.547*h)/1000,(y-0.837*h)/1000);
-    lining=abs(t-35500)<(ett?8850:11400);
-    if(ett)g+=siteLift(t-35500);
-    if(!lining||g<0)return false
+    const s=t-35500;
+    lining=abs(s)<(psn?3320:ett?8850:11400);
+    if(!lining)return false;
+    if(ett)g+=siteLift(s);
+    if(cc)g+=choriocarcinomaLift(s);
+    if(g<0)return false;
+    if(cc){
+      const lip=3180-abs(s)+66*(vnoise(x/67,y/75,9972)-0.5);
+      if(lip>0&&g<19+sstep(0,265,lip)*(35+138*vnoise(x/157,y/248,9973))){
+        if(vnoise(x/133,y/96,9974)+0.22*(vnoise(x/35,y/23,9975)-0.5)>0.74){
+          trophoblastFibrin(x,y,px,false);gLab='Choriocarcinoma · surface fibrin'
+        }else{
+          blood(x,y,px);gLab='Choriocarcinoma · surface clot'
+        }
+        return
+      }
+    }
+    if(psn){
+      const margin=psnMargin(x,y,t,z);
+      if(margin>=0){placentalSiteNodule(x,y,px,margin);return}
+    }
   }
   if(ett){
     const push=sstep(3250,540,z),q=hyp(0.69*mix(u,t-35500,push),z-5520),
@@ -137,14 +182,16 @@ function trophoblastSite(x,y,px,d,o){
     }
     if(!lining)return false
   }
-  if(!ett&&z>2600&&z<5300&&implantationVessels(x,y,px,kind))return;
+  const implantation=kind==='eps'||kind==='pstt';
+  if(implantation&&z>2600&&z<5300&&implantationVessels(x,y,px,kind))return;
   let clearance=1e5;
   if(lining&&px<30){
     clearance=siteGland(x,y,px,t,g,tm,kind,false);
     if(clearance<=0)return;
     if(kind==='eps'&&px<16&&siteArteriole(x,y,px,o.sh,tm))return
   }
-  if(!ett&&implantationBed(x,y,px,kind,z,tm,u,clearance))return;
+  if(cc&&choriocarcinoma(x,y,px,u,z,tm,clearance))return;
+  if(implantation&&implantationBed(x,y,px,kind,z,tm,u,clearance))return;
   // Even in gaps between cords, use the same displaced endometrium.
   // Falling through to the resting slide here would resurrect cut glands.
   if(!lining)return false;

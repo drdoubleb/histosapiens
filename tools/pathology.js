@@ -432,10 +432,11 @@ for(const c of cases){
         const q=E.identify(x,y,0.25);
         assert.equal(q.organ+' / '+q.part,target,tag)
       }
-      // These comparison stops intentionally show uninvolved bowel.
+      // These comparison stops show uninvolved bowel or deep muscle.
       // Confirm normal tissue throughout each field at the finer scales.
       const spared=c.id==='uc'&&st.id==='terminal-ileum'||
-        c.id==='crohn'&&(st.id==='interval'||st.id==='rectum');
+        c.id==='crohn'&&(st.id==='interval'||st.id==='rectum')||
+        c.id==='psn'&&st.id==='edge';
       const marker=!target&&markers[member||c.id];
       if(marker)for(const id of [c.id,'']){
         E.setPathology(id);
@@ -468,7 +469,7 @@ for(const c of cases){
         const mixed=c===combined&&['fractured-cast','cast-reaction','collecting-duct'].includes(st.id);
         if(member&&(!mixed||px<=2))assert.deepEqual(tissue,render(px,member),tag+' differs alone');
         const normal=render(px,'');
-        if(spared&&px<=32)assert.deepEqual(tissue,normal,tag+' should be spared');
+        if(spared&&(px<=32||c.id==='psn'))assert.deepEqual(tissue,normal,tag+' should be spared');
         if(!different){
           different=normal.some((v,i)=>v!==tissue[i]);
           if(different){

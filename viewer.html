@@ -186,6 +186,7 @@ body.bare #side{display:none} body.bare #hide{display:block}
 #comparison button{font-size:13px;flex:1;padding:4px;border-radius:6px;color:var(--dim)}
 #comparison.multi{gap:2px}
 #comparison.multi button{font-size:12px;flex:auto;padding-inline:3px}
+#comparison:has([data-compare=choriocarcinoma]){display:grid;grid-template-columns:repeat(3,1fr)}
 #comparison.matched{flex-wrap:wrap}
 #comparison.matched button{font-size:13px;flex:1}
 #comparison.matched #showNormal{flex-basis:100%}
@@ -195,6 +196,8 @@ body.bare #side{display:none} body.bare #hide{display:block}
 #stains:not([hidden]){display:grid;margin-top:6px}
 .stains.pairs{grid-template-columns:1fr 1fr}
 .stains.expanded:not(.pairs){grid-template-columns:repeat(3,1fr)}
+/* Keep H&E next to both rows of the four-marker trophoblast panel. */
+.stains:has([data-stain=hcg]) [data-stain=""]{grid-row:span 2}
 .stainScope{grid-column:1/-1;color:#d0c9dc;font-size:11.5px;line-height:1.35;padding:4px 6px;text-wrap:pretty}
 .stainScope a{color:#cebeff;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 .stainScope a:hover{color:white}
@@ -1405,7 +1408,8 @@ function markStop(){
   $('count').textContent=(cur+1)+' / '+tour.length;
   if(!bare()){
     if(caseView&&!cur){ol.scrollTop=0;$('side').scrollTop=0}
-    else st.el.scrollIntoView({block:caseView?'center':'nearest'})}
+    // On short screens a finding can be taller than the list. Keep its title visible.
+    else st.el.scrollIntoView({block:!caseView?'nearest':st.el.offsetHeight>ol.clientHeight?'start':'center'})}
 }
 function go(i,done,auto,fromSearch=false){
   if(!tour.length)return;

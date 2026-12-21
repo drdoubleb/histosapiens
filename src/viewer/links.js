@@ -63,7 +63,10 @@ function updateLink(){
 function scheduleLink(){
   if(restoringLink)return;
   clearTimeout(linkTimer);
-  linkTimer=setTimeout(()=>{if(!flight&&!pts.size)updateLink()},250)
+  // A new fragment is visible before its hashchange event runs. A pending
+  // write from the last stain or view must leave that navigation alone.
+  const from=location.hash;
+  linkTimer=setTimeout(()=>{if(!flight&&!pts.size&&location.hash===from)updateLink()},250)
 }
 function shareAddress(url,hash){
   // Never put a private file path on the clipboard.
