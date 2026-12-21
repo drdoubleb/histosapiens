@@ -23,6 +23,7 @@ function framed(st,v){
 function viewFragment(){
   const p=new URLSearchParams(),v=dest||view,st=tour[cur];
   const current=st&&(st.pl|0)===plane&&(st.sex===undefined||st.sex===sex);
+  const guided=current&&framed(st,v);
   if(caseView){
     p.set('case',caseView.id);
     if(current)p.set('finding',st.id)
@@ -31,11 +32,13 @@ function viewFragment(){
     if(current)p.set('stop',st.id)
   }
   if((caseView||current&&st.path)&&!pathology)p.set('normal','1');
+  // An explicit H&E choice must survive reopening a stain-led finding.
   if(stain)p.set('stain',stain);
+  else if(guided&&st.stain)p.set('stain','he');
   if(sex)p.set('sex','male');
   if(!labelsOn)p.set('labels','0');
   if(!lvOn)p.set('levels','0');
-  if(!current||!framed(st,v)){
+  if(!guided){
     if(plane||!v.fit||caseView||current)p.set('plane',PLN[plane].toLowerCase());
     if(v.fit){
       if(caseView||current)p.set('fit','1')
@@ -104,7 +107,10 @@ function restoreLink(){
   // A named comparison uses the anatomy of its finding. An exact
   // normal view can also have been shared after a manual anatomy change.
   setMode(normal&&(!guided||p.has('sex'))?sx:(required??sx),section);
-  cur=k;setSlideCase(normal?'':path,p.get('stain'));
+  // A named finding supplies its stain only when the link leaves it
+  // unspecified. Exact fields, including those kept for Next, stand alone.
+  const mode=p.get('stain')??(guided?st.stain:'');
+  cur=k;setSlideCase(normal?'':path,mode==='he'?'':mode||'');
   if(st)markStop();
   if(labelsOn!==(p.get('labels')!=='0'))toggleLabels();
   lvOn=p.get('levels')!=='0';

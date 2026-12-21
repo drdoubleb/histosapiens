@@ -77,15 +77,17 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await at(desktop,'',[focus.x*1000,focus.y*1000]);
     const normal=await read(desktop);
     assert.equal(await desktop.getAttribute('#stains [data-stain=polarized]','aria-pressed'),'true');
-    await desktop.click('[data-compare=amyloid]');await at(desktop,'amyloid',normal);
+    await desktop.click('#comparison [data-compare=amyloid]');await at(desktop,'amyloid',normal);
     await updated({case:'amyloid',finding:focus.id,normal:null,stain:'polarized'});
     await desktop.click('#stains [data-stain=congo]');await at(desktop,'amyloid',normal);
     await desktop.click('#copyLink');
     const stained=new URL(await desktop.evaluate(()=>window.copied));
     assert.equal(stained.hash,'#'+fieldLink+'&stain=congo');
     await desktop.click('#next');
-    await updated({case:'amyloid',finding:amy.stops[(amy.stops.indexOf(focus)+1)%amy.stops.length].id,stain:'congo'});
-    await hash(fieldLink+'&plane=coronal&x=34&y=410&zoom=20&stain=congo');
+    await updated({case:'amyloid',finding:'pericapillary-deposits',stain:'polarized'});
+    // A finding retained for navigation does not recolour a free view.
+    await hash(fieldLink+'&plane=coronal&x=34&y=410&zoom=20');
+    assert.equal(await desktop.evaluate(()=>histo.stain()),'');
     await desktop.click('#stains [data-stain=polarized]');
     await at(desktop,'amyloid',[34000,410000,0.5]);
     await updated({case:'amyloid',stain:'polarized',x:34,y:410,zoom:20});
@@ -101,7 +103,7 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
       assert.deepEqual(await desktop.locator('#comparison button:visible').allTextContents(),['cHL','FL','Reactive','Normal']);
       for(const id of ['fl','chl','reactive']){
         const c=cases.find(c=>c.id===id);
-        await desktop.click('[data-compare='+id+']');
+        await desktop.click('#comparison [data-compare='+id+']');
         await at(desktop,id,frame);
         assert.equal(await selected(desktop),c.stops.find(s=>s.id===finding).t);
         await updated({case:id,finding,stain:'bcl2',x:null});
@@ -114,37 +116,39 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     const marrowFrame=await read(desktop);
     assert.deepEqual(await desktop.locator('#comparison button:visible').allTextContents(),['PV','ET','Pre-PMF','Overt PMF','CML','Normal']);
     for(const id of ['et','pre-pmf','pmf','cml','pv']){
-      await desktop.click('[data-compare='+id+']');
+      await desktop.click('#comparison [data-compare='+id+']');
       await at(desktop,id,marrowFrame);
       await updated({case:id,finding:'megakaryocyte',stain:'cd61',x:null})
     }
     await hash('case=pre-pmf&finding=giant-cells&stain=cd61');
     const cluster=await read(desktop);
     for(const id of ['et','pmf','pre-pmf']){
-      await desktop.click('[data-compare='+id+']');
+      await desktop.click('#comparison [data-compare='+id+']');
       await at(desktop,id,cluster);
       await updated({case:id,finding:'giant-cells',stain:'cd61',x:null})
     }
     await hash('case=mfs&finding=thigh-overview&stain=muc4');
     const thigh=await read(desktop);
     for(const id of ['lgfms','mfs']){
-      await desktop.click('[data-compare='+id+']');
+      await desktop.click('#comparison [data-compare='+id+']');
       await at(desktop,id,thigh);
       await updated({case:id,finding:'thigh-overview',stain:'muc4'})
     }
+    // A named finding opens with its teaching stain, including on a shared link.
     for(const [id,finding,stain] of [
+      ['fl','follicle-comparison','bcl2'],['chl','follicle-comparison','cd30'],
       ['pre-pmf','reticulin','reticulin'],['pmf','reticulin','reticulin'],['et','large-platelet','cd61'],
       ['celiac','cd3','cd3'],['alzheimers','neuritic-plaque','abeta'],['alzheimers','tangle','ptau'],
       ['hgsc','stic-transition','p53'],['hgsc','omental-p53','p53'],
       ['lgfms','rosette-cuff','muc4'],['tb','acid-fast-bacilli','afb'],['giardia','paired-nuclei','giemsa']]){
       await hash('case='+id+'&finding='+finding);
       const frame=await read(desktop);
-      await desktop.click('#stains [data-stain='+stain+']');
+      assert.equal(await desktop.evaluate(()=>histo.stain()),stain,id+' / '+finding);
+      assert.equal(await desktop.getAttribute('#stains [data-stain='+stain+']','aria-pressed'),'true');
       await at(desktop,id,frame);
-      await updated({case:id,stain,finding});
       await desktop.click('#showNormal');await at(desktop,'',frame);
       await updated({case:id,stain,finding,normal:'1'});
-      await hash('case='+id+'&stain=cd20');
+      await hash('case='+id+'&stain=p57');
       assert.equal(await desktop.evaluate(()=>histo.stain()),'')
     }
     // Match the same renal and marrow fields across all three diagnoses.
@@ -155,7 +159,7 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
       assert.deepEqual(await desktop.locator('#comparison button:visible').allTextContents(),['AL','Myeloma','Both','Normal']);
       for(const c of [mm,amy,both]){
         const stop=c.stops.find(s=>s.id===finding);
-        await desktop.click('[data-compare="'+c.id+'"]');
+        await desktop.click('#comparison [data-compare="'+c.id+'"]');
         await at(desktop,c.id,position);
         near(position,[stop.x*1000,stop.y*1000]);
         assert.equal(await selected(desktop),stop.t);
@@ -170,7 +174,7 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await updated({case:'myeloma-al',finding:'renal-comparison',normal:'1',stain:'kappa'});
     // Myeloma alone has neither this finding nor the amyloid stain.
     await hash(fieldLink+'&stain=polarized');
-    await desktop.click('[data-compare=myeloma]');
+    await desktop.click('#comparison [data-compare=myeloma]');
     await at(desktop,'myeloma',normal);
     await updated({case:'myeloma',finding:null,x:focus.x,y:focus.y,stain:null});
     assert.equal(await desktop.evaluate(()=>histo.stain()),'');
@@ -245,7 +249,7 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
       await hash('case=accreta&finding='+finding);
       const frame=await visibleBed(desktop,'accreta',finding);
       for(const id of ['increta','percreta','accreta']){
-        await desktop.click('[data-compare='+id+']');await at(desktop,id,frame);
+        await desktop.click('#comparison [data-compare='+id+']');await at(desktop,id,frame);
         await updated({case:id,finding,x:null});
         const stop=cases.find(c=>c.id===id).stops.find(s=>s.id===finding);
         assert.equal(await desktop.textContent('#stops [aria-current="true"] .s'),stop.s)
@@ -254,7 +258,7 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     // An exact field shared on the normal side retains the last comparison.
     const outerWall=[-79000,815860,0.5];
     await hash('case=increta&plane=sagittal&x=-79&y=815.86&zoom=20');
-    await desktop.click('[data-compare=percreta]');await at(desktop,'percreta',outerWall);
+    await desktop.click('#comparison [data-compare=percreta]');await at(desktop,'percreta',outerWall);
     await desktop.click('#showNormal');await desktop.click('#copyLink');
     const exactBed=new URL(await desktop.evaluate(()=>window.copied));
     assert.equal(exactBed.hash,'#case=percreta&normal=1&plane=sagittal&x=-79&y=815.86&zoom=20');
@@ -273,10 +277,10 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     for(const finding of ['villous-pattern','p57-control','p57-villus']){
       await hash('case=complete-mole&finding='+finding);
       const frame=await read(desktop),stain=finding==='villous-pattern'?null:'p57';
-      if(stain)await desktop.click('#stains [data-stain=p57]');
+      assert.equal(await desktop.evaluate(()=>histo.stain()),stain||'');
       // Keep the positive decidua at left clear of the open sidebar.
       if(finding==='p57-control')await visibleBed(desktop,'complete-mole',finding,decidualControl);
-      await desktop.click('[data-compare=partial-mole]');await at(desktop,'partial-mole',frame);
+      await desktop.click('#comparison [data-compare=partial-mole]');await at(desktop,'partial-mole',frame);
       await updated({case:'partial-mole',finding,stain,x:null});
       await desktop.click('#showNormal');await at(desktop,'',frame);
       await updated({case:'partial-mole',finding,stain,normal:'1',x:null})
@@ -284,6 +288,24 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await desktop.click('#copyLink');
     const molar=new URL(await desktop.evaluate(()=>window.copied));
     assert.equal(molar.hash,'#case=partial-mole&finding=p57-villus&normal=1&stain=p57');
+    // An explicit H&E choice on an immunostain stop survives a comparison
+    // and Copy link. Moving to the next finding resumes the guide.
+    await hash('case=complete-mole&finding=p57-control');
+    await desktop.click('#stains [data-stain=""]');
+    await desktop.click('#comparison [data-compare=partial-mole]');
+    await desktop.click('#copyLink');
+    const manual=new URL(await desktop.evaluate(()=>window.copied));
+    assert.equal(manual.hash,'#case=partial-mole&finding=p57-control&stain=he');
+    await desktop.click('#next');
+    await updated({finding:'p57-villus',stain:'p57'});
+    await hash(manual.hash);
+    assert.equal(await desktop.evaluate(()=>histo.stain()),'');
+    await desktop.keyboard.press('ArrowLeft');
+    await updated({finding:'villous-stroma',stain:null});
+    await desktop.keyboard.press('ArrowRight');
+    await updated({finding:'p57-control',stain:'p57'});
+    await desktop.keyboard.press('ArrowLeft');
+    await updated({finding:'villous-stroma',stain:null});
     await desktop.click('#backCases');
     assert.equal(await desktop.evaluate(()=>histo.stain()),'');
     // Both diseased and spared bowel are linked teaching sites.
@@ -408,6 +430,7 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
       },radius)
     };
     const original=await field('');
+    assert.equal(await phone.getAttribute('#quickCase','aria-expanded'),null);
     await phone.tap('#quickCase');await at(phone,'gbm',position);
     assert.notDeepEqual(await field('gbm'),original);
     await phone.tap('#next');
@@ -422,15 +445,36 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     const named=new URLSearchParams(new URL(await phone.evaluate(()=>window.copied)).hash.slice(1));
     assert.equal(named.get('finding'),'pseudopalisading');
     assert.ok(!named.has('x')&&!named.has('y')&&!named.has('zoom'));
-    // The phone closes the panel after switching. Quick comparison
-    // should toggle the new case against normal at the current scale.
+    // A two-way comparison above needed only one tap. Matched diagnoses
+    // should instead offer the whole group and its normal reference.
+    const choices=phone.locator('#quickChoices');
+    const openChoices=async()=>{
+      const current=await phone.evaluate(()=>histo.pathology());
+      await phone.tap('#quickCase');
+      await choices.waitFor();
+      assert.equal(await phone.getAttribute('#quickCase','aria-expanded'),'true');
+      assert.equal(await choices.locator('[aria-pressed=true]').getAttribute('data-compare'),current)
+    };
+    const choose=async(id,position)=>{
+      await openChoices();
+      await choices.locator('[data-compare="'+id+'"]').tap();
+      assert.ok(await choices.isHidden());
+      await at(phone,id,position)
+    };
     await phone.goto(url+'#case=uip&finding='+base.id);
     await at(phone,'uip',[base.x*1000,base.y*1000]);
     const chest=await read(phone);
     await phone.tap('#hide');await phone.tap('#showOther');
     await at(phone,'nsip',chest);
-    await phone.tap('#quickCase');await at(phone,'',chest);
-    await phone.tap('#quickCase');await at(phone,'nsip',chest);
+    await openChoices();
+    await phone.keyboard.press('Escape');
+    assert.ok(await choices.isHidden());
+    await openChoices();
+    await phone.touchscreen.tap(20,480);
+    assert.ok(await choices.isHidden());
+    await at(phone,'nsip',chest);
+    await choose('',chest);
+    await choose('nsip',chest);
     // A normal reference and the unselected slide both have no pathology.
     // Check the actual worker tiles and probes, including after leaving.
     await phone.goto(placenta.href);
@@ -438,32 +482,32 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     assert.deepEqual(await phone.evaluate(()=>histo.mode()),[0,1]);
     const placentalView=await read(phone),decidua=await field('');
     await phone.waitForFunction(()=>document.getElementById('crumb').textContent.includes('Decidua basalis'));
-    await phone.tap('#quickCase');await at(phone,'accreta',placentalView);
+    await choose('accreta',placentalView);
     const contact=await field('accreta');
     assert.notDeepEqual(contact,decidua);
     await phone.waitForFunction(()=>document.getElementById('crumb').textContent.includes('Accreta'));
-    await phone.tap('#quickCase');await at(phone,'',placentalView);
+    await choose('',placentalView);
     assert.deepEqual(await field(''),decidua);
     await phone.tap('#hide');await placentalControls(phone);
-    await phone.tap('[data-compare=increta]');await at(phone,'increta',placentalView);
+    await phone.tap('#comparison [data-compare=increta]');await at(phone,'increta',placentalView);
     assert.notDeepEqual(await field('increta'),contact);
-    await phone.tap('#quickCase');await at(phone,'',placentalView);
+    await choose('',placentalView);
     assert.deepEqual(await field(''),decidua);
     await phone.tap('#hide');await phone.tap('#backCases');
     assert.notDeepEqual(await field(''),decidua);
     for(const finding of Object.keys(regions)){
       await phone.goto(url+'#case=increta&finding='+finding);
       const frame=await visibleBed(phone,'increta',finding);
-      await phone.tap('#hide');await phone.tap('[data-compare=percreta]');
+      await phone.tap('#hide');await phone.tap('#comparison [data-compare=percreta]');
       await at(phone,'percreta',frame);
-      await phone.tap('#quickCase');await at(phone,'',frame);
+      await choose('',frame);
     }
     await phone.goto(exactBed.href);
     await at(phone,'',outerWall);
     const serosa=await field('');
-    await phone.tap('#quickCase');await at(phone,'percreta',outerWall);
+    await choose('percreta',outerWall);
     assert.notDeepEqual(await field('percreta'),serosa);
-    await phone.tap('#hide');await phone.tap('[data-compare=increta]');
+    await phone.tap('#hide');await phone.tap('#comparison [data-compare=increta]');
     await at(phone,'increta',outerWall);assert.deepEqual(await field('increta'),serosa);
     // Reopen the stained normal and compare both moles at the same villus.
     await phone.goto(molar.href);
@@ -474,18 +518,23 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     const villousField=id=>field(id,48);
     const villusFrame=await read(phone),reference=await villousField('');
     assert.equal(await phone.getAttribute('#quickStains [data-stain=p57]','aria-pressed'),'true');
-    await phone.tap('#quickCase');await at(phone,'partial-mole',villusFrame);
+    await openChoices();
+    assert.deepEqual(await choices.locator('[data-compare]').evaluateAll(rows=>rows.map(b=>b.dataset.compare)),
+      ['complete-mole','partial-mole','']);
+    await choices.locator('[data-compare=partial-mole]').tap();
+    await at(phone,'partial-mole',villusFrame);
     const partial=await villousField('partial-mole');
     await phone.tap('#hide');await placentalControls(phone,moles);
     assert.ok(await phone.locator('#stops').evaluate(el=>el.clientHeight>=90));
-    await phone.tap('[data-compare=complete-mole]');await at(phone,'complete-mole',villusFrame);
+    await phone.tap('#close');
+    await choose('complete-mole',villusFrame);
     assert.equal(await phone.evaluate(()=>histo.stain()),'p57');
     const complete=await villousField('complete-mole');
     assert.notDeepEqual(complete,partial);
     await phone.tap('#quickStains [data-stain=""]');await at(phone,'complete-mole',villusFrame);
     assert.notDeepEqual(await villousField('complete-mole'),complete);
     await phone.tap('#quickStains [data-stain=p57]');
-    await phone.tap('#quickCase');await at(phone,'',villusFrame);
+    await choose('',villusFrame);
     assert.deepEqual(await villousField(''),reference);
     await phone.tap('#hide');await phone.fill('#search','partial mole p57 control');
     await phone.press('#search','Enter');
@@ -510,8 +559,9 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await at(phone,'',[renal.x*1000,renal.y*1000]);
     const renalFrame=await read(phone);
     assert.equal(await phone.getAttribute('#quickStains [data-stain=kappa]','aria-pressed'),'true');
-    await phone.tap('#quickCase');await at(phone,both.id,renalFrame);
-    await phone.tap('#hide');await phone.tap('[data-compare=myeloma]');
+    await choose(both.id,renalFrame);
+    assert.equal(await phone.evaluate(()=>histo.stain()),'kappa');
+    await phone.tap('#hide');await phone.tap('#comparison [data-compare=myeloma]');
     await at(phone,mm.id,renalFrame);
     assert.equal(await phone.locator('#quickStains button:visible').count(),4);
     await phone.tap('#quickStains [data-stain=cd138]');
@@ -523,7 +573,7 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     assert.ok(await phone.locator('#quickStains .stainScope').isHidden());
     // AFB reveals a rod at the center of this field. Stationary probes
     // and slide labels must refresh when only the stain changes.
-    await phone.goto(url+'#case=tb&finding=acid-fast-bacilli&stain=afb');
+    await phone.goto(url+'#case=tb&finding=acid-fast-bacilli');
     await field('tb');
     const namesRod=()=>document.getElementById('crumb').textContent.includes('Acid-fast bacillus');
     await phone.waitForFunction(namesRod);
@@ -539,9 +589,20 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await phone.tap('#quickStains [data-stain=ki67]');
     await phone.tap('#hide');
     assert.ok(await phone.locator('#stops').evaluate(el=>el.clientHeight>=90));
-    await phone.tap('[data-compare=reactive]');
-    await at(phone,'reactive',lymph);
+    await phone.tap('#close');
+    await choose('fl',lymph);
     assert.equal(await phone.evaluate(()=>histo.stain()),'ki67');
+    // The longest comparison list must still fit a narrow screen.
+    await phone.goto(url+'#case=pv&finding=megakaryocyte');
+    await at(phone,'pv',marrowFrame.slice(0,2));
+    await openChoices();
+    const buttons=choices.locator('[data-compare]');
+    assert.deepEqual(await buttons.evaluateAll(rows=>rows.map(b=>b.dataset.compare)),
+      ['pv','et','pre-pmf','pmf','cml','']);
+    assert.ok(await buttons.evaluateAll(rows=>rows.every(button=>{
+      const r=button.getBoundingClientRect();
+      return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight
+    })));
     assert.deepEqual(errors,[]);
     console.log('Share links passed for cases, findings, tours, exact fields and mobile comparison.');
   }finally{await b.close()}
