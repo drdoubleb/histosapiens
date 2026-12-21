@@ -1,10 +1,20 @@
 // Run after node build.js. A single worker switches between ordinary
-// anatomy, matched normal implantation and focal placenta accreta.
+// anatomy, matched normal implantation and the three depths of attachment.
 const assert=require('node:assert/strict'),{engine}=require('./lib'),E=engine();
-const c=E.pathologies.find(v=>v.id==='accreta'),st=c.stops.find(v=>v.id==='direct-attachment');
-assert.equal(c.normalCase,'placenta');
+const pas=E.pathologies.filter(v=>v.compareGroup==='pas'),c=pas[0],ids=pas.map(v=>v.id);
+assert.deepEqual(ids,['accreta','increta','percreta']);
+const st=c.stops.find(v=>v.id==='direct-attachment');
+function field(item,key){
+  const {x,y,w,h}=item.stops.find(s=>s.id===key);
+  return [x,y,w,h]
+}
+for(const item of pas){
+  assert.equal(item.normalCase,'placenta');
+  assert(item.stops.every(t=>t.pl===1&&t.sex===0));
+  for(const {id:key} of c.stops)
+    assert.deepEqual(field(item,key),field(c,key),item.id+' / '+key+' moved')
+}
 assert(!E.pathologies.some(v=>v.id===c.normalCase),'reference listed as a disease');
-assert(c.stops.every(t=>t.pl===1&&t.sex===0));
 const x=st.x*1000,y=st.y*1000,at=(u,v)=>E.identify(u,v,0.25);
 const N=32;
 function tile(u,v,px=1){
@@ -18,11 +28,14 @@ function select(id,pl=1,sex=0){
 // Opening a direct link to the gravid overview can request a coarse
 // tile before a single fine pixel has initialized the stain textures.
 const overview=[];
-for(const id of [c.id,c.normalCase]){
+for(const id of [...ids,c.normalCase]){
   select(id);
   for(const px of [4096,1024,512]){
-    const u=x-16.5*px,v=y-16.5*px;
-    overview.push({id,px,u,v,a:tile(u,v,px)})
+    // Include the fibrin at the tip of the extrauterine projection.
+    for(const [cx,cy] of [[x,y],[-80305,816200]]){
+      const u=cx-16.5*px,v=cy-16.5*px;
+      overview.push({id,px,u,v,a:tile(u,v,px)})
+    }
   }
 }
 for(const {id,px,u,v,a} of overview){
@@ -44,12 +57,20 @@ assert(edge>x-900,'no muscle at the attachment');
 let decidua=0;
 for(let u=edge+1;u<edge+1500;u+=5)if(at(u,y).part==='Decidua basalis')decidua+=5;
 assert(decidua>400,'thin or absent decidua in normal implantation');
+
+// Find both sides of the normal wall independently on every row. Keep
+// the actual tissue, including the fat on the far side of the serosa.
 const wall=[];
-for(let v=y-4500;v<=y+4500;v+=100)for(let u=x-9000;u<=x+2200;u+=100){
-  const p=at(u,v);
-  if(p.part==='Myometrium'||p.part==='Serosa')wall.push([u,v,p])
+for(let v=y-4500;v<=y+4500;v+=75){
+  let inner,outer;
+  for(let u=x+2000;u>=x-11000;u-=75){
+    const p=at(u,v);
+    if(p.part==='Myometrium')inner??=u;
+    if(p.part==='Serosa')outer??=u;
+    if(inner!==undefined)wall.push({u,v,p,depth:inner-u})
+  }
+  assert(inner-outer>6000,'missing normal wall at '+v)
 }
-assert(wall.length>1000);
 
 // A section through the cord crosses two arteries around one vein,
 // surrounded by jelly and continuous with the plate at its insertion.
@@ -81,13 +102,14 @@ const villi=new Set();
 for(let u=-67000;u<-66500;u+=5)for(let v=783200;v<783700;v+=5)villi.add(at(u,v).part);
 for(const name of ['Syncytiotrophoblast','Villous cytotrophoblast','Fetal capillary · red blood cell',
   'Intervillous space · maternal red blood cell'])assert(villi.has(name),name);
-const free=tile(-67000,783200);
+// Distant villi, an uninvolved basal plate and the dome of the bladder.
+const remote=[[-67000,783200,1],[-73295,801360,4],[-45100,865000,128]];
+const controls=remote.map(args=>tile(...args));
 
 select(c.id);
 assert.match(at(x,y).part,/Accreta.*[Aa]nchoring villus/);
 assert.match(at(edge+1,y).part,/Accreta/);
-for(const [u,v,p] of wall)assert.deepEqual(at(u,v),p,'muscle or serosa displaced at '+u+','+v);
-assert.deepEqual(tile(-67000,783200),free,'distant villi changed');
+for(const {u,v,p} of wall)assert.deepEqual(at(u,v),p,'accreta displaced the wall at '+u+','+v);
 const focus=tile(x,y,32);
 assert.notDeepEqual(focus,normal);
 // A switch at high power must also refresh the fitted vessels and nuclei.
@@ -96,21 +118,60 @@ select(c.normalCase);
 assert.notDeepEqual(tile(x-18,y-16,0.5),contact);
 select(c.id);
 assert.deepEqual(tile(x-18,y-16,0.5),contact);
-// Reproduce the overlapping rectangle of two tiles at different origins.
-for(const [u,v] of [[x-100,y-80],[-67000,783200]])for(const px of [0.5,4,16]){
-  const a=tile(u,v,px),b=tile(u+5*px,v+7*px,px);
-  for(let j=0;j<N-7;j++){
-    const start=4*((j+7)*N+5),other=4*j*N,len=4*(N-5);
-    assert.deepEqual(a.subarray(start,start+len),b.subarray(other,other+len))
+
+// Increta reaches deep muscle and leaves a covering of intact uterine
+// wall. Only percreta crosses the serosa and reaches the outer fat.
+const sites=[[x-100,y-80],[-67000,783200]];
+for(const id of ['increta','percreta']){
+  select(id);
+  let deep,surface,outside,maxDepth=1500;
+  for(const {u,v,p,depth} of wall){
+    const q=at(u,v);
+    if(id==='increta'&&depth>6000)assert.deepEqual(q,p,'increta disturbed the outermost wall');
+    // Count fetal capillaries and stromal cores, so extending the
+    // intervillous space or fibrin alone cannot satisfy these checks.
+    if(!q.part.toLowerCase().startsWith(id+' · '))continue;
+    if(p.part==='Myometrium'&&depth>maxDepth&&q.part.includes('Fetal capillary')){
+      deep=[u,v];maxDepth=depth
+    }
+    if(!q.part.endsWith('villus · stroma'))continue;
+    if(p.part==='Serosa')surface??=[u,v];
+    if(p.organ==='Mesentery')outside??=[u,v]
+  }
+  assert(deep,id+' missing fetal capillaries in deep muscle');
+  sites.push(deep);
+  if(id==='percreta'){
+    assert(surface&&outside,'percreta must extend through and beyond serosa');
+    sites.push(surface,outside)
+  }
+}
+// Sample the same fields at high power in both switching orders. A
+// previous case must not affect the fitted fetal vessels or nuclei.
+const saved=new Map();
+for(const id of [c.normalCase,...ids]){
+  select(id);
+  remote.forEach((args,i)=>assert.deepEqual(tile(...args),controls[i],id+' changed distant tissue'));
+  saved.set(id,sites.map(([u,v])=>tile(u-8,v-8,0.5)))
+}
+for(const id of ['increta','percreta',c.id,c.normalCase]){
+  select(id);
+  sites.forEach(([u,v],i)=>assert.deepEqual(tile(u-8,v-8,0.5),saved.get(id)[i],id+' depends on previous view'));
+  // Reproduce the overlapping rectangle of two tiles at different origins.
+  for(const [u,v] of sites)for(const px of [0.5,4,16]){
+    const a=tile(u,v,px),b=tile(u+5*px,v+7*px,px);
+    for(let j=0;j<N-7;j++){
+      const start=4*((j+7)*N+5),other=4*j*N,len=4*(N-5);
+      assert.deepEqual(a.subarray(start,start+len),b.subarray(other,other+len))
+    }
   }
 }
 // The altered anatomy is specific to the sagittal female pelvis. Include
 // a field occupied by a displaced bowel loop in the ordinary slide.
 for(const [pl,sx,u,v] of [[0,0,0,838000],[1,1,-64000,774000],[1,1,x,y],[2,0,27000,53000]]){
   select('',pl,sx);const a=tile(u,v,32);
-  for(const id of [c.id,c.normalCase]){E.setPathology(id);assert.deepEqual(tile(u,v,32),a)}
+  for(const id of [...ids,c.normalCase]){E.setPathology(id);assert.deepEqual(tile(u,v,32),a)}
 }
 for(const [id,a] of [[c.normalCase,normal],[c.id,focus],['',resting]]){
   select(id);assert.deepEqual(tile(x,y,32),a)
 }
-console.log('Placenta passed: cord, cavity, villi, decidua, direct attachment and preserved muscle across cases.');
+console.log('Placenta passed: cord, cavity, villi, decidua and matched surface, intramuscular and transserosal attachment.');

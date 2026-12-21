@@ -296,11 +296,25 @@ At the [cord insertion](https://www.drdoubleb.com/histosapiens/#case=accreta&fin
 
 Start with a [stem villus](https://www.drdoubleb.com/histosapiens/#case=accreta&finding=chorionic-villi) and trace a smaller branch. Fetal red cells lie in capillaries in the core. Maternal red cells lie outside the villus in the intervillous space. At [higher power](https://www.drdoubleb.com/histosapiens/#case=accreta&finding=villous-trophoblast), look for the continuous syncytiotrophoblast and the paler individual cytotrophoblasts beneath it. The [Hofbauer cell](https://www.drdoubleb.com/histosapiens/#case=accreta&finding=hofbauer-cell) in the stroma is a fetal macrophage.
 
-At the [intact basal plate](https://www.drdoubleb.com/histosapiens/#case=accreta&finding=anchoring-villus), an anchoring villus meets a trophoblast column and a band of fibrinoid. Decidua basalis separates the villi from the myometrium. This part of the placental bed is the same in both views.
+At the [intact basal plate](https://www.drdoubleb.com/histosapiens/#case=accreta&finding=anchoring-villus), an anchoring villus meets a trophoblast column and a band of fibrinoid. Decidua basalis separates the villi from the myometrium. This part of the placental bed is the same in all four views.
 
 ![Normal implantation above and focal accreta below, from the loss of the decidual band to direct contact between an anchoring villus and smooth muscle](accreta.webp)
 
-Move down the wall to the [focus of accreta](https://www.drdoubleb.com/histosapiens/#case=accreta&finding=placental-bed). Switch between **Normal placenta** and **Accreta**. The decidua disappears over a short stretch. At [direct attachment](https://www.drdoubleb.com/histosapiens/#case=accreta&finding=direct-attachment), villous trophoblast abuts myometrium. The villi remain on the surface of the muscle. Use **All cases** or **Tours** to return to the nonpregnant slide.
+Move down the wall to the [focus of accreta](https://www.drdoubleb.com/histosapiens/#case=accreta&finding=placental-bed). Switch between **Normal placenta** and **Accreta**. The decidua disappears over a short stretch. At [direct attachment](https://www.drdoubleb.com/histosapiens/#case=accreta&finding=direct-attachment), villous trophoblast abuts myometrium. The villi remain on the surface of the muscle.
+
+## Placenta increta and percreta
+
+Open [Depth of implantation](https://www.drdoubleb.com/histosapiens/#case=increta&finding=wall-depth). The placenta is on the right and the fat outside the uterus is on the left. Switch among **Normal placenta**, **Accreta**, **Increta** and **Percreta** without moving the field. These are four alternative sections at the same site.
+
+![Matched sections in normal implantation, accreta, increta and percreta. Villi lie within the muscle in the last two rows and cross the serosa only in the last row.](placenta-spectrum.webp)
+
+In [increta](https://www.drdoubleb.com/histosapiens/#case=increta&finding=intramural-villi), look for islands of smooth muscle among the villi. At higher power, compare a [muscle bundle cut across its short axis](https://www.drdoubleb.com/histosapiens/#case=increta&finding=muscle-bundle) with the stem villus below it. The villus has a trophoblast rim, stromal core and fetal vessels. Follow the villi to their [deepest margin](https://www.drdoubleb.com/histosapiens/#case=increta&finding=deep-margin), then step back to find the [intact outer muscle and serosa](https://www.drdoubleb.com/histosapiens/#case=increta&finding=outer-wall).
+
+![The outer wall, edge of the interrupted serosa and fibrin-covered villi in adjacent fat in percreta, with normal tissue above each field](percreta.webp)
+
+In [percreta](https://www.drdoubleb.com/histosapiens/#case=percreta&finding=serosal-surface), villi extend through the full thickness of the myometrium. Trace the [upper end of the interrupted serosa](https://www.drdoubleb.com/histosapiens/#case=percreta&finding=serosal-edge) and follow the villi [beyond the uterus](https://www.drdoubleb.com/histosapiens/#case=percreta&finding=beyond-serosa). Switch to **Normal placenta** here to see fat throughout the field. This focus lies above the bladder, which remains uninvolved.
+
+Use **All cases** or **Tours** to return to the nonpregnant slide.
 
 ## High-grade serous ovarian carcinoma
 

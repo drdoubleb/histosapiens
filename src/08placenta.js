@@ -1,4 +1,4 @@
-// A midgestation sagittal section. Both views use the same two contours.
+// A midgestation sagittal section. All views use the same two contours.
 // The distance between them is the thickness of the anterior placental disc.
 // Keep the grids out of ordinary slide setup, even on the sagittal slide.
 function gravidIndex(P){
@@ -18,6 +18,13 @@ function gravidIndex(P){
     const u=x/1000,v=y/1000,s=1000*(sarc(sh,u,v)-o.bed),z=1000*sdf(sh,u,v);
     return anchorDepth(x,y,s,mix(plateRelief(s),muscleBoundary(s),attachment(s))-z)
   };
+  // Fit vessels and trophoblast nuclei to the actual villous contour,
+  // including the border that follows the bundles of myometrium.
+  o.invading=(x,y)=>{
+    const u=x/1000,v=y/1000,s=1000*(sarc(sh,u,v)-o.bed),z=1000*sdf(sh,u,v);
+    return sMin(villusDepth(x,y),invasiveMargin(x,y,s,z,deepBed(s,z,pathOn('percreta'))),34)
+  };
+  o.invading.invasive=true;
   finishPlane({ORG:[o],apps:[]});
   // Keep the native endocervical glands and cervicovaginal junction.
   // The displaced loops are still present if a worker selects male anatomy.
@@ -33,7 +40,7 @@ function plateRelief(s){
   return 120*(vnoise(s/491,1,1816)-0.5)+42*(vnoise(s/90,1,1817)-0.5)
 }
 function attachment(s){
-  return pathOn('accreta')?sstep(5200,2350,abs(s)):0
+  return pathOn('accreta')||pathOn('increta')||pathOn('percreta')?sstep(5200,2350,abs(s)):0
 }
 function gravidWall(x,y,px,d,o){
   const X=x/1000,Y=y/1000;
@@ -60,8 +67,13 @@ function gravidWall(x,y,px,d,o){
       wall=mix(wall,12250,ca)
     }
   }
-  if(z>=wall)return false;
+  const through=pathOn('percreta'),deep=through||pathOn('increta');
+  if(z>=wall&&!(through&&z<10400&&Y>811&&Y<821&&X< -73))return false;
   const s=1000*(sarc(o.sh,X,Y)-o.bed);
+  if(deep&&z>230&&z<(through?10400:5890)&&abs(s)<2950&&(z>1450||abs(s)<1755)){
+    if(intramuralVilli(x,y,px,s,z,o,through))return
+  }
+  if(z>=wall)return false;
   if(z>wall-185&&Y<851){
     const dep=wall-z;
     if(dep<2.5)serosalFace(s,dep,px);
@@ -123,7 +135,7 @@ function gravidWall(x,y,px,d,o){
   }
   gOrg='Placenta';
   const gap=g-coat;
-  if(px<62&&h<1050&&gap>0&&limit===1&&septum<10){
+  if(px<62&&(!deep||abs(s)>=1755)&&h<1050&&gap>0&&limit===1&&septum<10){
     if(placentalFoot(x,y,px,s,h,gap,focus,o)&&px>12)unresolvedVilli(x,y,detL(px,12,62));
     return
   }
@@ -142,6 +154,8 @@ function maternalVessel(x,y,px,spacing,o,basal){
   const u=(x-vDx)/1000,v=(y-vDy)/1000,z=1000*sdf(o.sh,u,v);
   if(deep){
     if(z<1660||z>7600||y-vDy>849000)return false
+    if((pathOn('increta')||pathOn('percreta'))&&abs(v-815)<5&&
+       villousExtent(1000*(sarc(o.sh,u,v)-o.bed),z,pathOn('percreta'))> -2*R-80)return false
   }else{
     if(z<120||v>849&&u> -35)return false;
     const s=1000*(sarc(o.sh,u,v)-o.bed),muscle=muscleBoundary(s),
@@ -185,7 +199,7 @@ function placentalCells(x,y,px,column,room){
 
 // Anchoring villi are cut lengthwise. Their rounded ends follow the
 // decidual surface, or the muscle itself where the decidua is deficient.
-// h is height above that surface. No part of a villus enters the muscle.
+// h is height above that surface. Deeper villi use intramuralVilli.
 function anchorDepth(x,y,s,h){
   const i=Math.round(s/1170),r=h2(i,0,1821),width=i?105+107*r:183,
     u=s-1170*i-(i?280*(h2(i,1,1821)-0.5):0),
@@ -207,6 +221,6 @@ function placentalFoot(x,y,px,s,h,gap,focus,o){
     placentalCells(x,y,px,true,h);return true
   }
   placentalVillus(x,y,px,depth,true,o.anchor);
-  gLab=(contact?'Accreta · ':'')+'Anchoring villus'+(px<6?' · '+(gLab.endsWith('Hofbauer cell')?'Hofbauer cell':gLab.replace('Stem villus · ','').toLowerCase()):'');
+  gLab=(contact?(pathOn('increta')?'Increta · ':pathOn('percreta')?'Percreta · ':'Accreta · '):'')+'Anchoring villus'+(px<6?' · '+(gLab.endsWith('Hofbauer cell')?'Hofbauer cell':gLab.replace('Stem villus · ','').toLowerCase()):'');
   return true
 }

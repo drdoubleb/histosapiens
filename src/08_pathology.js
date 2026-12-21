@@ -49,6 +49,83 @@ function stainLibrary(){
   ])
 }
 
+// All four placental views share the same specimen and slide coordinates.
+// Keep the original accreta itinerary and its published finding IDs.
+function placentalCases(){
+  const normal=[
+      {id:'gravid-uterus',t:'Gravid uterus',x:-32,y:809,w:186000,h:175000,pl:1,
+        s:"The placenta lines the anterior wall of the enlarged uterus, on the left. Follow the amniotic cavity down to the cervix. The bladder lies in front of the cervix and the rectum behind it."},
+      {id:'placental-disc',t:'Placental disc',site:'Placenta',x:-66.5,y:783,w:32000,pl:1,
+        s:"The maternal basal plate lies against the uterine wall on the left. Short septa project into the villous tissue. The fetal chorionic plate faces the cavity on the right, where the cord inserts."},
+      {id:'cord-insertion',t:'Umbilical cord insertion',x:-51.56651,y:783.4567,w:21600,pl:1,
+        s:"Two thick-walled arteries flank a wide vein in this lengthwise section of a short segment of cord. Pale Wharton's jelly surrounds all three vessels. Follow them back toward the chorionic plate."},
+      {id:'chorionic-plate',t:'Chorionic plate',x:-58.75566,y:792.97732,w:2020,pl:1,
+        s:"A fetal vessel runs through the connective tissue of the chorionic plate. Villi lie to the left. The thin amnion covers the surface on the right."},
+      {id:'amnion',t:'Amnion',x:-58.21366,y:792.97506,w:290,pl:1,
+        s:"A single row of cuboidal cells faces the amniotic cavity. Look beneath the epithelium for a compact pink band of collagen and scattered spindle cells deeper in the stroma."},
+      {id:'fetal-membranes',t:'Free membranes',x:-8,y:834,w:650,pl:1,
+        s:"Across the cavity on the posterior wall, the fluid is now on the left. Trace the layers from amnion through smooth chorion and its small trophoblasts to the larger polygonal cells of decidua parietalis."},
+      {id:'chorionic-villi',t:'Chorionic villi',x:-66.255,y:783.34,w:1080,pl:1,
+        s:"A branching stem villus carries larger fetal vessels near the center. Smaller villi contain capillaries. The red cells scattered in the intervillous space belong to the mother."},
+      {id:'villous-trophoblast',t:'Villous trophoblast',x:-66.958,y:783.012,w:208,pl:1,
+        s:"Dark nuclei cluster in the continuous outer syncytiotrophoblast. Look for paler individual cytotrophoblasts just beneath it. Compare red cells in the fetal capillaries with those outside the villus."},
+      {id:'hofbauer-cell',t:'Hofbauer cell',x:-66.375,y:783.025,w:180,pl:1,
+        s:"The large pale cell near the center of the villous stroma is a fetal macrophage. Compare its plump nucleus with the thin nuclei of endothelial cells around the nearby capillaries."},
+      {id:'decidua-basalis',t:'Decidua basalis',x:-73.84772,y:801.42417,w:2860,pl:1,
+        s:"Here the placental bed is intact in all four views. A broad band of pale decidua separates the myometrial bundles on the left from the bright pink fibrinoid and villi on the right."},
+      {id:'anchoring-villus',t:'Anchoring villus',x:-73.295,y:801.36,w:530,pl:1,
+        s:"Follow the vessels of the anchoring villus toward the left. A column of closely packed trophoblasts meets the fibrinoid of the basal plate. Large decidual cells lie beyond it."},
+  ];
+  return ['accreta','increta','percreta'].map((id,i)=>{
+    const short=['Accreta','Increta','Percreta'][i],deeper=i>0,through=i===2;
+    const summary=[
+      'Explore a midgestation placenta from cord to uterine wall. Compare normal implantation with focal attachment at the muscle surface.',
+      'Trace villi between bundles of myometrium and find the intact muscle and serosa beyond them.',
+      'Follow villi through the full thickness of the uterine wall and beyond the interrupted serosa.'
+    ][i]+' The fetus is omitted.';
+    const wall={id:'wall-depth',t:'Depth of implantation',site:deeper?short:undefined,x:-75.8,y:815,w:12200,h:8700,pl:1,
+      s:[
+        'Trace the pink wall from the placenta on the right to the fat on the left. The villi meet its inner surface. Switch to Increta and Percreta to compare how far the villi extend at this site.',
+        'Follow the pale villous profiles from right to left between the pink muscle bundles. A broad band of myometrium still separates the deepest villi from the thin serosa beside the fat.',
+        'Follow the villi from the placenta on the right through the entire thickness of the muscle. They interrupt the thin pink serosa and project into the fat on the left. The bladder lies well below this field.'
+      ][i]};
+    const bed=[
+      {id:'placental-bed',t:'Focal loss of decidua',site:deeper?undefined:short,x:-71.55,y:814.18,w:13800,pl:1,
+        s:"The pale decidual band narrows and disappears over a short stretch of the anterior wall. Switch to Normal placenta to trace the uninterrupted band at this exact site."},
+      {id:'absent-decidua',t:'Placental bed',x:-71.39,y:814.22,w:2780,pl:1,
+        s:deeper?"The villous tissue continues across the usual inner border of the myometrium. Select Accreta to locate that border, then Normal placenta to find the intervening decidua.":"Compare the distance from the villi to the pink bundles of myometrium. In accreta the villi reach the muscle surface. Switch views and watch the decidua return while the muscle stays in place."},
+      {id:'direct-attachment',t:deeper?'Inner margin of the wall':'Direct attachment',x:-71.90662,y:814.22147,w:540,pl:1,
+        s:deeper?"Small villi and intervillous space occupy the site where an anchoring villus touches muscle in accreta. Compare all four views here, then follow the villi deeper into the wall.":"An anchoring villus lies directly against the myometrium without intervening decidua. Switch to Normal placenta to see the large decidual cells that ordinarily occupy this field."},
+      {id:'muscle-interface',t:deeper?'Superficial villi':'Villus against muscle',x:-71.93,y:814.243,w:188,pl:1,
+        s:deeper?"The dark trophoblast rim and soft stromal core identify a villus. Increta and percreta look alike here. To distinguish them, find the outer limit of the villi at lower power.":"Follow the dark trophoblast nuclei along the edge of the villus. Elongated smooth muscle nuclei lie just to their left. The villus stays on the muscle surface without penetrating it."}
+    ];
+    const depth=[
+      {id:'intramural-villi',t:'Mid myometrium',x:-74.41,y:814.83,w:3830,pl:1,
+        s:deeper?"Trace the narrow pink muscle bundles between groups of villi. Some bundles appear isolated where the section cuts across them. Switch to Accreta to see the uninterrupted muscle here.":"The myometrial bundles run in several directions. They are intact throughout this field. Compare this level in Increta to see villi between the bundles."},
+      {id:'muscle-bundle',t:'Muscle in cross section',x:-74.62661,y:814.88518,w:880,pl:1,
+        s:deeper?"A pink bundle cut across its short axis lies among the villi. Its muscle nuclei look round. Look below it for a stem villus with a dark rim of trophoblast and vessels full of fetal red cells.":"The central pink bundle belongs to the continuous uterine wall. In Increta and Percreta, villi surround much of the same bundle."},
+      {id:'deep-margin',t:'Deep myometrium',x:-75.9,y:815.17,w:1200,pl:1,
+        s:[
+          'Long smooth muscle nuclei follow the direction of their bundles. Compare Increta and Percreta here to see where the two profiles diverge.',
+          'On the left, elongated muscle nuclei curve around the edge of the villous tissue. The villi end here. Switch to Percreta and follow them farther toward the serosa.',
+          'The villi extend past the point where they end in increta. Trace them toward the left, then step back to check how much wall remains.'
+        ][i]},
+      {id:'outer-wall',t:'Outer uterine wall',x:-77.8,y:815.64,w:6100,h:3800,pl:1,
+        s:through?"Villi replace a stretch of the outer muscle and its serosal covering. Trace the thin surface layer down from the top left to the break.":"Follow the continuous muscle out to the thin serosa on the left. In Percreta the villi cross this part of the wall."},
+      {id:'serosal-surface',t:'Serosal surface',x:-79.04,y:815.95,w:3240,h:2900,pl:1,
+        s:through?"Find the two ends of the interrupted serosa where muscle meets fat. A group of villi projects through the gap, with a rim of bright pink fibrin along its outer edge.":"The pink serosal band runs between the muscle on the right and fat on the left. Follow it from top to bottom and compare its continuity with Percreta."},
+      {id:'serosal-edge',t:'Edge of the serosa',x:-79.14,y:815.24,w:680,pl:1,
+        s:through?"The serosa descends from the top of the field and ends beside the villi. Look for dark trophoblast nuclei and small fetal capillaries just below it.":"The serosa continues past the edge of this field. Compare the same spot in Percreta to see the upper end of the break."}
+    ];
+    if(through)depth.push({id:'beyond-serosa',t:'Villi beyond the uterus',x:-80.18,y:816.2,w:580,pl:1,
+      s:"A thin layer of fibrin separates the outermost villi from pale fat cells. Switch to Normal placenta to confirm that this field is outside the uterine wall."});
+    return {id,short,name:'Placenta '+id,type:'Conditions',system:'Female reproductive',sex:0,
+      normalCase:'placenta',normalLabel:'Normal placenta',compareGroup:'pas',compareLabel:short,
+      aliases:'placenta accreta spectrum PAS placental pathology pregnancy pregnant uterus gravid '+(deeper?'myometrial invasion uterine serosa':'normal placenta decidua chorionic villi umbilical cord'),
+      summary,stops:deeper?[wall,...bed,...depth,...normal]:[...normal,...bed,wall,...depth]}
+  })
+}
+
 // One selection per engine. A composite case enables its constituent lesions
 // in the same section. The anatomy grids are shared with the normal slide.
 // Finding coordinates are in mm, field widths in um, as in the main tour.
@@ -560,42 +637,7 @@ const pathologies=[
       {id:'nodal-deposit',t:"Nodal deposit",x:-150.034,y:396.25,w:1390,pl:0,
         s:"Compare the small, dark lymphocytes above with the larger tumor cells below. The metastasis forms angular tubules and cohesive nests like those in the breast."}
     ]},
-  {id:'accreta',name:'Placenta accreta',short:'Accreta',type:'Conditions',system:'Female reproductive',sex:0,
-    normalCase:'placenta',normalLabel:'Normal placenta',
-    aliases:'normal placenta placental pathology pregnancy pregnant uterus gravid decidua chorionic villi umbilical cord placenta accreta spectrum PAS',
-    summary:'Explore a midgestation placenta from cord to uterine wall. Compare normal implantation with a focus of placenta accreta in the same gravid uterus. The fetus is omitted.',
-    stops:[
-      {id:'gravid-uterus',t:'Gravid uterus',x:-32,y:809,w:186000,h:175000,pl:1,
-        s:"The placenta lines the anterior wall of the enlarged uterus, on the left. Follow the amniotic cavity down to the cervix. The bladder lies in front of the cervix and the rectum behind it."},
-      {id:'placental-disc',t:'Placental disc',site:'Placenta',x:-66.5,y:783,w:32000,pl:1,
-        s:"The maternal basal plate lies against the uterine wall on the left. Short septa project into the villous tissue. The fetal chorionic plate faces the cavity on the right, where the cord inserts."},
-      {id:'cord-insertion',t:'Umbilical cord insertion',x:-51.56651,y:783.4567,w:21600,pl:1,
-        s:"Two thick-walled arteries flank a wide vein in this lengthwise section of a short segment of cord. Pale Wharton's jelly surrounds all three vessels. Follow them back toward the chorionic plate."},
-      {id:'chorionic-plate',t:'Chorionic plate',x:-58.75566,y:792.97732,w:2020,pl:1,
-        s:"A fetal vessel runs through the connective tissue of the chorionic plate. Villi lie to the left. The thin amnion covers the surface on the right."},
-      {id:'amnion',t:'Amnion',x:-58.21366,y:792.97506,w:290,pl:1,
-        s:"A single row of cuboidal cells faces the amniotic cavity. Look beneath the epithelium for a compact pink band of collagen and scattered spindle cells deeper in the stroma."},
-      {id:'fetal-membranes',t:'Free membranes',x:-8,y:834,w:650,pl:1,
-        s:"Across the cavity on the posterior wall, the fluid is now on the left. Trace the layers from amnion through smooth chorion and its small trophoblasts to the larger polygonal cells of decidua parietalis."},
-      {id:'chorionic-villi',t:'Chorionic villi',x:-66.255,y:783.34,w:1080,pl:1,
-        s:"A branching stem villus carries larger fetal vessels near the center. Smaller villi contain capillaries. The red cells scattered in the intervillous space belong to the mother."},
-      {id:'villous-trophoblast',t:'Villous trophoblast',x:-66.958,y:783.012,w:208,pl:1,
-        s:"Dark nuclei cluster in the continuous outer syncytiotrophoblast. Look for paler individual cytotrophoblasts just beneath it. Compare red cells in the fetal capillaries with those outside the villus."},
-      {id:'hofbauer-cell',t:'Hofbauer cell',x:-66.375,y:783.025,w:180,pl:1,
-        s:"The large pale cell near the center of the villous stroma is a fetal macrophage. Compare its plump nucleus with the thin nuclei of endothelial cells around the nearby capillaries."},
-      {id:'decidua-basalis',t:'Decidua basalis',x:-73.84772,y:801.42417,w:2860,pl:1,
-        s:"Here the placental bed is intact in both views. A broad band of pale decidua separates the myometrial bundles on the left from the bright pink fibrinoid and villi on the right."},
-      {id:'anchoring-villus',t:'Anchoring villus',x:-73.295,y:801.36,w:530,pl:1,
-        s:"Follow the vessels of the anchoring villus toward the left. A column of closely packed trophoblasts meets the fibrinoid of the basal plate. Large decidual cells lie beyond it."},
-      {id:'placental-bed',t:'Focal loss of decidua',site:'Accreta',x:-71.55,y:814.18,w:13800,pl:1,
-        s:"Farther down the same wall, the pale decidual band narrows and disappears over a short stretch. Switch to Normal placenta to trace the uninterrupted band at this exact site."},
-      {id:'absent-decidua',t:'Placental bed',x:-71.39,y:814.22,w:2780,pl:1,
-        s:"Compare the distance from the villi to the pink bundles of myometrium. In accreta the villi reach the muscle surface. Switch views and watch the decidua return while the muscle stays in place."},
-      {id:'direct-attachment',t:'Direct attachment',x:-71.90662,y:814.22147,w:540,pl:1,
-        s:"An anchoring villus lies directly against the myometrium without intervening decidua. Switch to Normal placenta to see the large decidual cells that ordinarily occupy this field."},
-      {id:'muscle-interface',t:'Villus against muscle',x:-71.93,y:814.243,w:188,pl:1,
-        s:"Follow the dark trophoblast nuclei along the edge of the villus. Elongated smooth muscle nuclei lie just to their left. The villus stays on the muscle surface without penetrating it."}
-    ]},
+  ...placentalCases(),
   {id:'hgsc',name:'High-grade serous ovarian carcinoma',short:'Serous carcinoma',type:'Tumors',system:'Female reproductive',sex:0,stains:['p53'],
     aliases:'HGSC HGSOC high grade serous tubo-ovarian ovarian cancer fallopian tube fimbria STIC p53 omental cake peritoneal implants carcinomatosis',
     summary:'Follow a high-grade serous carcinoma from the right adnexa to the opposite ovary, liver surface, omentum and rectouterine pouch. Compare p53 in each site.',

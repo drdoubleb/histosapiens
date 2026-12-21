@@ -201,10 +201,20 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     // of its own in the address or the catalogue.
     const accreta=cases.find(c=>c.id==='accreta'),attachment=accreta.stops.find(s=>s.id==='direct-attachment');
     const bed=[attachment.x*1000,attachment.y*1000];
+    const placentalControls=async pg=>{
+      const buttons=pg.locator('#comparison button:visible');
+      assert.deepEqual(await buttons.allTextContents(),['Accreta','Increta','Percreta','Normal placenta']);
+      assert(await buttons.evaluateAll(rows=>rows.every(el=>{
+        const r=el.getBoundingClientRect(),range=document.createRange();
+        range.selectNodeContents(el);
+        return range.getClientRects().length===1&&el.scrollWidth<=el.clientWidth&&
+          r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight
+      })),'placenta comparison controls clipped or wrapped')
+    };
     await hash('case=accreta&finding=direct-attachment');
     await at(desktop,'accreta',bed);
     const placentalFrame=await read(desktop);
-    assert.equal(await desktop.textContent('#showNormal'),'Normal placenta');
+    await placentalControls(desktop);
     await desktop.click('#showNormal');await at(desktop,'',placentalFrame);
     await desktop.click('#copyLink');
     const placenta=new URL(await desktop.evaluate(()=>window.copied));
@@ -214,6 +224,26 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await desktop.click('#sexsw [data-sex="0"]');
     assert.equal(await desktop.textContent('#showNormal'),'Normal placenta');
     await desktop.click('#showCase');await at(desktop,'accreta',placentalFrame);
+    // The depth comparison keeps its named finding and updates the caption.
+    await hash('case=accreta&finding=wall-depth');
+    const wall=await read(desktop);
+    // The projecting villi are left of centre. Keep their outer edge
+    // beside the comparison panel even when the panel stays open.
+    const room=await desktop.evaluate(()=>innerWidth/2-document.getElementById('side').getBoundingClientRect().right);
+    assert(wall[0]-room*wall[2]<-80500,'comparison panel hides the outermost villi');
+    for(const id of ['increta','percreta','accreta']){
+      await desktop.click('[data-compare='+id+']');await at(desktop,id,wall);
+      await updated({case:id,finding:'wall-depth',x:null});
+      const finding=cases.find(c=>c.id===id).stops.find(s=>s.id==='wall-depth');
+      assert.equal(await desktop.textContent('#stops [aria-current="true"] .s'),finding.s)
+    }
+    // An exact field shared on the normal side retains the last comparison.
+    const outerWall=[-79000,815860,0.5];
+    await hash('case=increta&plane=sagittal&x=-79&y=815.86&zoom=20');
+    await desktop.click('[data-compare=percreta]');await at(desktop,'percreta',outerWall);
+    await desktop.click('#showNormal');await desktop.click('#copyLink');
+    const exactBed=new URL(await desktop.evaluate(()=>window.copied));
+    assert.equal(exactBed.hash,'#case=percreta&normal=1&plane=sagittal&x=-79&y=815.86&zoom=20');
     // Both diseased and spared bowel are linked teaching sites.
     for(const finding of ['ulcer-depth','crypt-abscess','rectum']){
       await hash('case=uc&finding='+finding);
@@ -366,12 +396,25 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     const placentalView=await read(phone),decidua=await field('');
     await phone.waitForFunction(()=>document.getElementById('crumb').textContent.includes('Decidua basalis'));
     await phone.tap('#quickCase');await at(phone,'accreta',placentalView);
-    assert.notDeepEqual(await field('accreta'),decidua);
+    const contact=await field('accreta');
+    assert.notDeepEqual(contact,decidua);
     await phone.waitForFunction(()=>document.getElementById('crumb').textContent.includes('Accreta'));
+    await phone.tap('#quickCase');await at(phone,'',placentalView);
+    assert.deepEqual(await field(''),decidua);
+    await phone.tap('#hide');await placentalControls(phone);
+    await phone.tap('[data-compare=increta]');await at(phone,'increta',placentalView);
+    assert.notDeepEqual(await field('increta'),contact);
     await phone.tap('#quickCase');await at(phone,'',placentalView);
     assert.deepEqual(await field(''),decidua);
     await phone.tap('#hide');await phone.tap('#backCases');
     assert.notDeepEqual(await field(''),decidua);
+    await phone.goto(exactBed.href);
+    await at(phone,'',outerWall);
+    const serosa=await field('');
+    await phone.tap('#quickCase');await at(phone,'percreta',outerWall);
+    assert.notDeepEqual(await field('percreta'),serosa);
+    await phone.tap('#hide');await phone.tap('[data-compare=increta]');
+    await at(phone,'increta',outerWall);assert.deepEqual(await field('increta'),serosa);
     // Verify the rendered field changes with the stain on real workers.
     // Returning to a cached view must recover precisely the same pixels.
     await phone.goto(stained.href);
