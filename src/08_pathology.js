@@ -15,6 +15,10 @@ function stainLibrary(){
       scope:'Plaques in the affected cerebral cortex and hippocampus in this section.'}],
     ['ptau',{ihc:true,name:'Phospho-tau',title:'Phosphorylated tau',
       scope:'Tangles, neuropil threads and dystrophic neurites in the affected cortex and hippocampus.'}],
+    ['hpl',{ihc:true,name:'hPL',title:'hPL · human placental lactogen',
+      scope:'Cytoplasmic staining in the three uterine trophoblast examples.'}],
+    ['p63',{ihc:true,name:'p63',title:'p63 · nuclear expression',
+      scope:'Nuclear staining in the three uterine trophoblast examples.'}],
     ['p57',{ihc:true,name:'p57',title:'p57 · nuclear expression',
       scope:'Check decidua first, then villous cytotrophoblast and stromal nuclei.'}],
     ['p53',{ihc:true,name:'p53',title:'p53 · nuclear expression',
@@ -30,7 +34,7 @@ function stainLibrary(){
     ['bcl2',{ihc:'node',name:'BCL2',title:'BCL2 · cytoplasmic expression',
       scope:'Lymphoid cells in nodes and follicular lymphoma in marrow.'}],
     ['ki67',{ihc:'node',name:'Ki-67',title:'Ki-67 · proliferation',
-      scope:'Cycling nuclei in nodes and follicular lymphoma in marrow.'}],
+      scope:'Cycling nuclei in nodes, marrow lymphoma and uterine trophoblast.'}],
     ['cd30',{ihc:'node',name:'CD30',title:'CD30 · activated cells and Hodgkin cells',
       scope:'Hodgkin cells and selected activated lymphocytes in nodes.'}],
     ['cd15',{ihc:'node',name:'CD15',title:'CD15 · Hodgkin cells and granulocytes',
@@ -164,6 +168,109 @@ function molarCases(){
         {id:'p57-villus',stain:'p57',t:'Villous p57',x:-69.94,y:784.68,w:247,pl:1,
           s:i?'With p57, cytotrophoblast and stromal nuclei stain brown here and in Normal placenta. Genotyping can distinguish a partial mole from a nonmolar gestation.':
             'With p57, cytotrophoblast and villous stromal nuclei remain blue in this typical complete mole. Compare Partial. Syncytiotrophoblast is negative in both.'}
+      ]}
+  })
+}
+
+// The maternal and fetal responses are read in separate compartments.
+function chorioamnionitisCase(){
+  return {id:'chorioamnionitis',name:'Acute chorioamnionitis with funisitis',short:'Chorioamnionitis',
+    compareLabel:'Inflamed',type:'Conditions',system:'Female reproductive',sex:0,
+    normalCase:'placenta',normalLabel:'Normal placenta',
+    aliases:'acute chorioamnionitis amnionitis funisitis chorionitis placental inflammation umbilical cord phlebitis arteritis neutrophils maternal fetal inflammatory response fetal membranes',
+    summary:"Inspect the free membranes for a maternal response, then follow the fetal response from the umbilical vessels into Wharton's jelly. H&E alone cannot establish a microbial cause.",
+    stops:[
+      {id:'free-membranes',t:'Maternal response',x:-8.095,y:834,w:2600,pl:1,
+        s:'Find the free membranes along the posterior wall. The amniotic cavity is on the left. Compare the band of dark nuclei with Normal placenta.'},
+      {id:'amnion',t:'Acute chorioamnionitis',x:-8.11,y:834,w:550,pl:1,
+        s:'Maternal neutrophils have crossed the chorion and reached the amnion. Look beneath the single layer of amniotic epithelium.'},
+      {id:'neutrophils',t:'Neutrophils',x:-8.10809,y:833.99923,w:157,pl:1,
+        s:'Look for dark, segmented nuclei in the connective tissue. Contrast their lobes with the longer, paler stromal nuclei.'},
+      {id:'cord',t:'Fetal response',x:-51.57,y:783.46,w:14500,h:13000,pl:1,
+        s:"Two thick-walled arteries flank the wide vein in this lengthwise section of cord. The inflammatory cells in the cord come from the fetal circulation."},
+      {id:'phlebitis',t:'Umbilical phlebitis',x:-51,y:784.8,w:1150,pl:1,
+        s:'Trace the neutrophils through the wall of the vein. Cells in the vessel wall establish phlebitis. Circulating neutrophils alone would be insufficient.'},
+      {id:'arteritis',t:'Umbilical arteritis',x:-51,y:785.9,w:1560,pl:1,
+        s:'Follow the neutrophils between smooth muscle bundles of the lower artery. Return to the cord overview to compare the spared upper artery.'},
+      {id:'funisitis',t:"Wharton's jelly",x:-51,y:785.08,w:350,pl:1,
+        s:"Neutrophils extend beyond the vessel wall into pale Wharton's jelly. This is acute funisitis. Compare the sparse stellate cells in the normal cord."}
+    ]}
+}
+
+// Three different specimens, aligned on the anterior wall of the lower
+// uterine corpus. Keep the coordinates and the stain on each comparison.
+function intermediateTrophoblastCases(){
+  return ['eps','pstt','ett'].map((id,i)=>{
+    const eps=i===0,ett=i===2,short=id.toUpperCase();
+    const cells={x:-21.765,y:846.98,pl:1};
+    return {id,short,name:['Exaggerated placental site','Placental site trophoblastic tumor','Epithelioid trophoblastic tumor'][i],
+      type:eps?'Conditions':'Tumors',system:'Female reproductive',sex:0,compareGroup:'trophoblast',compareLabel:short,
+      aliases:short+' gestational trophoblastic disease GTD uterus intermediate trophoblast hPL human placental lactogen p63 Ki-67 '+
+        ['exaggerated implantation site reaction benign','placental site trophoblastic tumour implantation site neoplasia GTN','epithelioid trophoblastic tumour chorionic type neoplasia GTN'][i],
+      stains:['hpl','p63','ki67'],
+      summary:[
+        'This benign reaction follows a recent pregnancy. Compare the implantation site with a placental site trophoblastic tumor (PSTT) and an epithelioid trophoblastic tumor (ETT).',
+        'Compare this implantation-site tumor with exaggerated placental site (EPS) and epithelioid trophoblastic tumor (ETT). Start with the growth pattern, then compare the same cells across stains.',
+        'This tumor resembles chorionic-type intermediate trophoblast. Compare placental site trophoblastic tumor (PSTT) and exaggerated placental site (EPS). These are separate specimens.'
+      ][i],
+      stops:[
+        {id:'uterine-wall',t:'Uterine wall',site:'Uterus',x:-19.5,y:849.6,w:37400,h:32900,pl:1,
+          s:[
+            'Follow the anterior lining into the inner muscle. The wall retains its architecture without a discrete mass. Normal shows the resting uterus for orientation.',
+            'A broad proliferation extends from the lining into the anterior myometrium. Compare the permeative edge with the rounder nodule in ETT. Normal shows the resting uterus.',
+            'A rounded nodule occupies the anterior wall of the lower uterine corpus. Find the pale areas within it. Compare the less distinct margins of PSTT. Normal shows the resting uterus.'
+          ][i]},
+        {id:'architecture',t:['Preserved architecture','Infiltrative growth','Nests and necrosis'][i],x:-19.5,y:849.6,w:9900,h:8200,pl:1,
+          s:[
+            'Implantation-site trophoblast is conspicuous in decidua and superficial myometrium. Glands and muscle bundles remain recognizable between the cells.',
+            'Confluent sheets give way to cords of tumor cells that separate the smooth muscle bundles. Compare the much more open pattern in EPS.',
+            'Rounded nests surround irregular islands of pale geographic necrosis. Dense pink hyaline material can resemble keratin. Look for the rims of viable cells.'
+          ][i]},
+        {id:'surface',t:['Implantation bed','Gland loss','Displaced lining'][i],x:-21.5,y:852.2,w:11100,h:7520,pl:1,
+          s:[
+            'Follow the glands from the cavity into decidua. They vary in caliber and course, but the implantation site forms no discrete mass. Switch to the tumors at this same level.',
+            'Most glands disappear into sheets of tumor. Look for a few narrow profiles in residual islands of stroma and among the tumor cells. Compare the gland-rich decidua in EPS.',
+            'The nodule bows the lining into the cavity. Glands shorten over its crown and fan out at its shoulders. Switch to Normal to trace the original contour of both walls.'
+          ][i]},
+        {id:'glands',t:['Glands in decidua','Entrapped gland','Cohesive nests'][i],x:-20.472,y:852.61,w:972,pl:1,
+          s:[
+            'Follow the intact epithelium past groups of large trophoblastic cells. The winding glands and pale luminal secretion reflect recent pregnancy and are not specific to EPS.',
+            'Trace the compressed gland to its rounded end. Some stroma clings to it, but the tumor also comes right up to the gland. Compare the much broader glands in EPS.',
+            'At this depth the nodule has replaced the glands. Look at the pink material between nests of viable tumor cells. The residual lining lies closer to the cavity.'
+          ][i]},
+        {id:'lining',t:['Preserved glands','Confluent sheets','Geographic necrosis'][i],x:-21.7062,y:849.6253,w:1160,pl:1,
+          s:[
+            'The plane of section catches the coiled glands at different angles. Follow the epithelium around each profile. Decidua and implantation-site trophoblast lie between them.',
+            'Sheets of intermediate trophoblast replace the glandular tissue here. Look for islands of pink fibrinoid. Switch to EPS to see the preserved glands.',
+            'Trace the irregular border between pale necrotic tissue and viable nests. Look for nuclear debris and dense pink hyaline material along the rim.'
+          ][i]},
+        {id:'edge',t:['Beyond the reaction','Dissecting the muscle','Nodular border'][i],x:-16.9885,y:845.8335,w:7200,h:6800,pl:1,
+          s:[
+            'Beyond the superficial reaction the myometrium remains intact. Follow the uninterrupted fascicles and compare PSTT.',
+            'Irregular columns and smaller groups of tumor cells extend between pink muscle bundles. Switch to ETT and follow the contour of the nodule.',
+            'Follow the smooth muscle bundles curving around the nodule. Compare this pushing border with the irregular tongues of PSTT.'
+          ][i]},
+        {id:'vessel',t:ett?'Vessel in a nest':'Vessel wall',x:-19.26,y:849.38,w:1370,pl:1,
+          s:[
+            'Trophoblast and fibrinoid enter a remodeled maternal vessel wall. Vessel involvement can occur in a benign implantation site. Check the surrounding architecture and Ki-67.',
+            'Large mononuclear cells replace much of this vessel wall with a cuff of fibrinoid. Follow the tumor into adjacent muscle. Compare EPS at the same location.',
+            'A small vessel lies within a viable nest. Compare the larger vessels with mural implantation-site trophoblast in PSTT and EPS.'
+          ][i]},
+        {id:'cytology',t:['Multinucleated cells','Implantation-site cells','Epithelioid cells'][i],...cells,w:266,
+          s:[
+            'Look for abundant pink cytoplasm with several nuclei in one cell. Even striking nuclear variation can occur in this benign reaction.',
+            'Most cells have a single enlarged, irregular nucleus with conspicuous nucleoli and abundant cytoplasm. Compare the multinucleated forms in EPS.',
+            'Relatively uniform polygonal cells have distinct outlines and pale to eosinophilic cytoplasm. Compare their size and cohesion with PSTT.'
+          ][i]},
+        {id:'hpl',stain:'hpl',t:'Placental lactogen',...cells,w:775,
+          s:ett?'Only scattered cells show brown cytoplasmic human placental lactogen (hPL) in this example. Compare the extensive staining in PSTT.':
+            'Human placental lactogen (hPL) stains the cytoplasm of implantation-site trophoblast strongly in both EPS and PSTT. Compare the focal reaction in ETT.'},
+        {id:'p63',stain:'p63',t:'Nuclear p63',...cells,w:568,
+          s:ett?'Brown nuclear p63 supports chorionic-type differentiation here. Squamous carcinoma can also express p63, so this stain alone cannot establish ETT.':
+            'The implantation-site trophoblast nuclei remain blue. Select ETT to see nuclear p63 staining in chorionic-type intermediate trophoblast.'},
+        {id:'ki67',stain:'ki67',t:'Proliferation',...cells,w:472,
+          s:eps?'The implantation-site cells are essentially Ki-67 negative despite their size and nuclear variation. Compare the cycling nuclei in PSTT.':
+            'Brown Ki-67 labels a subset of tumor nuclei. Compare the nearly absent labeling in EPS. Interpret proliferation with the growth pattern and the other stains.'}
       ]}
   })
 }
@@ -683,6 +790,8 @@ const pathologies=[
     ]},
   ...placentalCases(),
   ...molarCases(),
+  chorioamnionitisCase(),
+  ...intermediateTrophoblastCases(),
   {id:'hgsc',name:'High-grade serous ovarian carcinoma',short:'Serous carcinoma',type:'Tumors',system:'Female reproductive',sex:0,stains:['p53'],
     aliases:'HGSC HGSOC high grade serous tubo-ovarian ovarian cancer fallopian tube fimbria STIC p53 omental cake peritoneal implants carcinomatosis',
     summary:'Follow a high-grade serous carcinoma from the right adnexa to the opposite ovary, liver surface, omentum and rectouterine pouch. Compare p53 in each site.',

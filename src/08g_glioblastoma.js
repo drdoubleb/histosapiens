@@ -60,7 +60,7 @@ function gbmMass(x,y,px,d,o){
   const load=sstep(-4050,1980,front)*sstep(0.08,2.7,dc);
   if(load<0.001)return false;
   const gap=gbmGap(x,y);
-  if(gap<0)return gbmNecrosis(x,y,px,gap);
+  if(gap<0)return geographicNecrosis(x,y,px,gap,'Glioblastoma · geographic necrosis');
   // Variable thickness and cellularity along the same pseudopalisade.
   const patch=gbmPatch(x,y),palisade=sstep(56+124*patch,24,gap);
   let label=palisade>0.4?'Glioblastoma · pseudopalisading cells':'Glioblastoma · viable tumor';
@@ -86,8 +86,8 @@ function gbmMass(x,y,px,d,o){
   }
   gbmTissue(x,y,px,patch,palisade,load,host,gap)
 }
-function gbmNecrosis(x,y,px,gap){
-  gLab='Glioblastoma · geographic necrosis';
+function geographicNecrosis(x,y,px,gap,label){
+  gLab=label;
   const n=vnoise(x/185,y/137,2911),debris=0.1+0.5*sstep(-181,0,gap)+0.23*n;
   const w=det(px,0.9,5);
   let e=0.59+0.32*(n-0.5)+0.07*(vnoise(x/72,y/41,2912)-0.5),h=0;

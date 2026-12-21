@@ -85,7 +85,7 @@ function placentalBlood(x,y,px,free=false){
 // share the same base in all three lesions. Keep the two deeper
 // surfaces separate, including when returning to a previously drawn tile.
 let vilNuclei=null;
-function villusBank(surface){return surface===villusDepth?0:surface.invasive?(pathOn('percreta')?4:3):pathOn('placenta')?1:2}
+function villusBank(surface){return surface===villusDepth?0:surface.invasive?(pathOn('percreta')?4:3):(pathOn('placenta')||pathOn('chorioamnionitis'))?1:2}
 
 // At the margin a single eosinophilic syncytium contains irregularly
 // spaced groups of dark nuclei. Separate pale cytotrophoblasts interrupt
