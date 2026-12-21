@@ -466,10 +466,11 @@ module.exports=[
       ...both(1,[[24.032,76.4366,'pineal septum'],[24.6385,76.2039,'brain sand'],[-34.96,580,'gastric serosa'],
         [-74.5498,673.9866,'colonic lymphatic'],[-52,664.2,'middle colic node'],[-43.8,655.9,'middle colic node']]),...both(2,[[69.3,45.7,'dorsal root ganglion']]),
       [1,0,-100.15,426.29,'terminal duct'],[1,0,-106.3285,432.2865,'mammary acinus'],[1,0,-109.3,439.3,'ducts behind nipple']]},
-  ...['placenta','accreta'].map(path=>({name:path,path,about:'gravid uterus, fetal membranes, cord, villi and placental bed',
+  ...['placenta','accreta','increta','percreta'].map(path=>({name:path,path,about:'gravid uterus, fetal membranes, cord, villi, placental bed and serosa',
     px:[0.25,1,1.8,4,5.3,5.4,6,6.2,8,11.9,12,16,28.9,29,61.9,62,128,512],tiles:1,
     points:[[-12.1,863.18,'internal os'],[-8,834,'free membranes'],[-51.5,783.45,'umbilical vein'],
       [-59.12332,777.13515,'cord insertion'],[-58.21366,792.97506,'amnion'],[-58.75566,792.97732,'chorionic artery'],
       [-66.255,783.34,'stem villus'],[-66.958,783.012,'trophoblast'],[-73.295,801.36,'basal plate'],
-      [-73.85,801.42,'decidua'],[-71.90662,814.22147,'attachment'],[-78,791,'myometrium']].map(p=>[1,0,...p])})),
+      [-73.85,801.42,'decidua'],[-71.90662,814.22147,'attachment'],[-78,791,'myometrium'],
+      [-75.11219,815.00531,'deep muscle'],[-79.00172,815.93787,'serosa'],[-79.29132,816.01646,'outside uterus']].map(p=>[1,0,...p])})),
 ];

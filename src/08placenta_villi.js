@@ -81,10 +81,11 @@ function placentalBlood(x,y,px,free=false){
 
 // Neighbouring samples often belong to the same nucleus or vessel.
 // Keep the depth, orientation and vessel fit at each lattice centre.
-// Free villi have the same contours in both sections. Anchoring villi
-// need a separate set of records for each of the two placental beds.
+// Free villi have the same contours in all sections. Anchoring villi
+// share the same base in all three lesions. Keep the two deeper
+// surfaces separate, including when returning to a previously drawn tile.
 let vilNuclei=null;
-function villusBank(surface){return surface===villusDepth?0:pathOn('accreta')?2:1}
+function villusBank(surface){return surface===villusDepth?0:surface.invasive?(pathOn('percreta')?4:3):pathOn('placenta')?1:2}
 
 // At the margin a single eosinophilic syncytium contains irregularly
 // spaced groups of dark nuclei. Separate pale cytotrophoblasts interrupt
@@ -95,7 +96,7 @@ function villusMantle(x,y,px,depth,surface,cap){
   let hn=0,pale=0,cn=0;
   if(w){
     voro2(x,y,5.97,0.68,8168);
-    if(!vilNuclei)vilNuclei=new Float64Array(3*128*6).fill(NaN);
+    if(!vilNuclei)vilNuclei=new Float64Array(5*128*6).fill(NaN);
     const a=vilNuclei,bank=128*villusBank(surface);
     for(let j=0;j<2;j++){
       const dx=j?wDx:vDx,dy=j?wDy:vDy;
@@ -152,7 +153,7 @@ function vilFit(x,y,surface,large){
   voro(x,y,pitch,jit,seed);
   const i=vI,j=vJ,z=h2(i,j,seed+1);
   if(vF>(large?53:17)||(!large&&z>0.64))return -1;
-  if(!vilFits)vilFits=new Float64Array(3*128*11).fill(NaN);
+  if(!vilFits)vilFits=new Float64Array(5*128*11).fill(NaN);
   const f=vilFits,k=(128*villusBank(surface)+((i+j*17)&63)+(large?64:0))*11;
   if(f[k]===i&&f[k+1]===j)return f[k+4]?k:-1;
   f[k]=i;f[k+1]=j;f[k+4]=0;
@@ -279,15 +280,15 @@ function placentalVillus(x,y,px,depth,stem,surface,cap=0){
   if(fog){oH*=1-0.112*fog;oE*=1-0.063*fog}
 }
 
-function placentalVilli(x,y,px,clearance=1e6){
+function placentalVilli(x,y,px,clearance=1e6,surface=null){
   const detail=detL(px,8,62);
   if(detail){
     // Mold the free surface round the plate or an adjacent anchoring
     // villus. The intervillous space persists between the two surfaces.
     const raw=villusDepth(x,y),stem=vilStem>0,
-      gap=clearance<272?clearance-8-21*vnoise(x/46,y/43,8194):1e6,
+      gap=surface?clearance:clearance<272?clearance-8-21*vnoise(x/46,y/43,8194):1e6,
       depth=gap<raw+34?sMin(raw,gap,34):raw;
-    if(depth>0)placentalVillus(x,y,px,depth,stem,villusDepth,sstep(0,3.8,raw-depth));
+    if(depth>0)placentalVillus(x,y,px,depth,stem,surface||villusDepth,surface?0:sstep(0,3.8,raw-depth));
     else{
       placentalBlood(x,y,px,raw<=0);
       if(gap<raw+34)oR*=sstep(0,3.95,-depth)

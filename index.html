@@ -177,6 +177,9 @@ body.bare #side{display:none} body.bare #hide{display:block}
 #comparison button{font-size:13px;flex:1;padding:4px;border-radius:6px;color:var(--dim)}
 #comparison.multi{gap:2px}
 #comparison.multi button{font-size:12px;flex:auto;padding-inline:3px}
+#comparison.matched{flex-wrap:wrap}
+#comparison.matched button{font-size:13px;flex:1}
+#comparison.matched #showNormal{flex-basis:100%}
 #comparison button[aria-pressed=true]{background:#773554;color:#fff}
 #comparison #showNormal[aria-pressed=true]{background:#4a4274}
 .stains{grid-template-columns:auto 1fr 1fr;gap:2px;padding:3px;border-radius:8px;background:#15121b}
@@ -469,6 +472,80 @@ scope:'Modeled only in plasma cells, casts and AL deposits.'}],
 ['lambda',{ihc:true,name:'Lambda',symbol:'λ',title:'Lambda light chain',
 scope:'Modeled only in plasma cells, casts and AL deposits.'}]
 ])
+}
+function placentalCases(){
+const normal=[
+{id:'gravid-uterus',t:'Gravid uterus',x:-32,y:809,w:186000,h:175000,pl:1,
+s:"The placenta lines the anterior wall of the enlarged uterus, on the left. Follow the amniotic cavity down to the cervix. The bladder lies in front of the cervix and the rectum behind it."},
+{id:'placental-disc',t:'Placental disc',site:'Placenta',x:-66.5,y:783,w:32000,pl:1,
+s:"The maternal basal plate lies against the uterine wall on the left. Short septa project into the villous tissue. The fetal chorionic plate faces the cavity on the right, where the cord inserts."},
+{id:'cord-insertion',t:'Umbilical cord insertion',x:-51.56651,y:783.4567,w:21600,pl:1,
+s:"Two thick-walled arteries flank a wide vein in this lengthwise section of a short segment of cord. Pale Wharton's jelly surrounds all three vessels. Follow them back toward the chorionic plate."},
+{id:'chorionic-plate',t:'Chorionic plate',x:-58.75566,y:792.97732,w:2020,pl:1,
+s:"A fetal vessel runs through the connective tissue of the chorionic plate. Villi lie to the left. The thin amnion covers the surface on the right."},
+{id:'amnion',t:'Amnion',x:-58.21366,y:792.97506,w:290,pl:1,
+s:"A single row of cuboidal cells faces the amniotic cavity. Look beneath the epithelium for a compact pink band of collagen and scattered spindle cells deeper in the stroma."},
+{id:'fetal-membranes',t:'Free membranes',x:-8,y:834,w:650,pl:1,
+s:"Across the cavity on the posterior wall, the fluid is now on the left. Trace the layers from amnion through smooth chorion and its small trophoblasts to the larger polygonal cells of decidua parietalis."},
+{id:'chorionic-villi',t:'Chorionic villi',x:-66.255,y:783.34,w:1080,pl:1,
+s:"A branching stem villus carries larger fetal vessels near the center. Smaller villi contain capillaries. The red cells scattered in the intervillous space belong to the mother."},
+{id:'villous-trophoblast',t:'Villous trophoblast',x:-66.958,y:783.012,w:208,pl:1,
+s:"Dark nuclei cluster in the continuous outer syncytiotrophoblast. Look for paler individual cytotrophoblasts just beneath it. Compare red cells in the fetal capillaries with those outside the villus."},
+{id:'hofbauer-cell',t:'Hofbauer cell',x:-66.375,y:783.025,w:180,pl:1,
+s:"The large pale cell near the center of the villous stroma is a fetal macrophage. Compare its plump nucleus with the thin nuclei of endothelial cells around the nearby capillaries."},
+{id:'decidua-basalis',t:'Decidua basalis',x:-73.84772,y:801.42417,w:2860,pl:1,
+s:"Here the placental bed is intact in all four views. A broad band of pale decidua separates the myometrial bundles on the left from the bright pink fibrinoid and villi on the right."},
+{id:'anchoring-villus',t:'Anchoring villus',x:-73.295,y:801.36,w:530,pl:1,
+s:"Follow the vessels of the anchoring villus toward the left. A column of closely packed trophoblasts meets the fibrinoid of the basal plate. Large decidual cells lie beyond it."},
+];
+return ['accreta','increta','percreta'].map((id,i)=>{
+const short=['Accreta','Increta','Percreta'][i],deeper=i>0,through=i===2;
+const summary=[
+'Explore a midgestation placenta from cord to uterine wall. Compare normal implantation with focal attachment at the muscle surface.',
+'Trace villi between bundles of myometrium and find the intact muscle and serosa beyond them.',
+'Follow villi through the full thickness of the uterine wall and beyond the interrupted serosa.'
+][i]+' The fetus is omitted.';
+const wall={id:'wall-depth',t:'Depth of implantation',site:deeper?short:undefined,x:-75.8,y:815,w:12200,h:8700,pl:1,
+s:[
+'Trace the pink wall from the placenta on the right to the fat on the left. The villi meet its inner surface. Switch to Increta and Percreta to compare how far the villi extend at this site.',
+'Follow the pale villous profiles from right to left between the pink muscle bundles. A broad band of myometrium still separates the deepest villi from the thin serosa beside the fat.',
+'Follow the villi from the placenta on the right through the entire thickness of the muscle. They interrupt the thin pink serosa and project into the fat on the left. The bladder lies well below this field.'
+][i]};
+const bed=[
+{id:'placental-bed',t:'Focal loss of decidua',site:deeper?undefined:short,x:-71.55,y:814.18,w:13800,pl:1,
+s:"The pale decidual band narrows and disappears over a short stretch of the anterior wall. Switch to Normal placenta to trace the uninterrupted band at this exact site."},
+{id:'absent-decidua',t:'Placental bed',x:-71.39,y:814.22,w:2780,pl:1,
+s:deeper?"The villous tissue continues across the usual inner border of the myometrium. Select Accreta to locate that border, then Normal placenta to find the intervening decidua.":"Compare the distance from the villi to the pink bundles of myometrium. In accreta the villi reach the muscle surface. Switch views and watch the decidua return while the muscle stays in place."},
+{id:'direct-attachment',t:deeper?'Inner margin of the wall':'Direct attachment',x:-71.90662,y:814.22147,w:540,pl:1,
+s:deeper?"Small villi and intervillous space occupy the site where an anchoring villus touches muscle in accreta. Compare all four views here, then follow the villi deeper into the wall.":"An anchoring villus lies directly against the myometrium without intervening decidua. Switch to Normal placenta to see the large decidual cells that ordinarily occupy this field."},
+{id:'muscle-interface',t:deeper?'Superficial villi':'Villus against muscle',x:-71.93,y:814.243,w:188,pl:1,
+s:deeper?"The dark trophoblast rim and soft stromal core identify a villus. Increta and percreta look alike here. To distinguish them, find the outer limit of the villi at lower power.":"Follow the dark trophoblast nuclei along the edge of the villus. Elongated smooth muscle nuclei lie just to their left. The villus stays on the muscle surface without penetrating it."}
+];
+const depth=[
+{id:'intramural-villi',t:'Mid myometrium',x:-74.41,y:814.83,w:3830,pl:1,
+s:deeper?"Trace the narrow pink muscle bundles between groups of villi. Some bundles appear isolated where the section cuts across them. Switch to Accreta to see the uninterrupted muscle here.":"The myometrial bundles run in several directions. They are intact throughout this field. Compare this level in Increta to see villi between the bundles."},
+{id:'muscle-bundle',t:'Muscle in cross section',x:-74.62661,y:814.88518,w:880,pl:1,
+s:deeper?"A pink bundle cut across its short axis lies among the villi. Its muscle nuclei look round. Look below it for a stem villus with a dark rim of trophoblast and vessels full of fetal red cells.":"The central pink bundle belongs to the continuous uterine wall. In Increta and Percreta, villi surround much of the same bundle."},
+{id:'deep-margin',t:'Deep myometrium',x:-75.9,y:815.17,w:1200,pl:1,
+s:[
+'Long smooth muscle nuclei follow the direction of their bundles. Compare Increta and Percreta here to see where the two profiles diverge.',
+'On the left, elongated muscle nuclei curve around the edge of the villous tissue. The villi end here. Switch to Percreta and follow them farther toward the serosa.',
+'The villi extend past the point where they end in increta. Trace them toward the left, then step back to check how much wall remains.'
+][i]},
+{id:'outer-wall',t:'Outer uterine wall',x:-77.8,y:815.64,w:6100,h:3800,pl:1,
+s:through?"Villi replace a stretch of the outer muscle and its serosal covering. Trace the thin surface layer down from the top left to the break.":"Follow the continuous muscle out to the thin serosa on the left. In Percreta the villi cross this part of the wall."},
+{id:'serosal-surface',t:'Serosal surface',x:-79.04,y:815.95,w:3240,h:2900,pl:1,
+s:through?"Find the two ends of the interrupted serosa where muscle meets fat. A group of villi projects through the gap, with a rim of bright pink fibrin along its outer edge.":"The pink serosal band runs between the muscle on the right and fat on the left. Follow it from top to bottom and compare its continuity with Percreta."},
+{id:'serosal-edge',t:'Edge of the serosa',x:-79.14,y:815.24,w:680,pl:1,
+s:through?"The serosa descends from the top of the field and ends beside the villi. Look for dark trophoblast nuclei and small fetal capillaries just below it.":"The serosa continues past the edge of this field. Compare the same spot in Percreta to see the upper end of the break."}
+];
+if(through)depth.push({id:'beyond-serosa',t:'Villi beyond the uterus',x:-80.18,y:816.2,w:580,pl:1,
+s:"A thin layer of fibrin separates the outermost villi from pale fat cells. Switch to Normal placenta to confirm that this field is outside the uterine wall."});
+return {id,short,name:'Placenta '+id,type:'Conditions',system:'Female reproductive',sex:0,
+normalCase:'placenta',normalLabel:'Normal placenta',compareGroup:'pas',compareLabel:short,
+aliases:'placenta accreta spectrum PAS placental pathology pregnancy pregnant uterus gravid '+(deeper?'myometrial invasion uterine serosa':'normal placenta decidua chorionic villi umbilical cord'),
+summary,stops:deeper?[wall,...bed,...depth,...normal]:[...normal,...bed,wall,...depth]}
+})
 }
 function pathologyLibrary(){
 const nodePanel=['cd20','cd3','cd10','bcl2','ki67','cd30','cd15','pax5'];
@@ -974,42 +1051,7 @@ s:"Metastatic carcinoma replaces part of the draining axillary node on the same 
 {id:'nodal-deposit',t:"Nodal deposit",x:-150.034,y:396.25,w:1390,pl:0,
 s:"Compare the small, dark lymphocytes above with the larger tumor cells below. The metastasis forms angular tubules and cohesive nests like those in the breast."}
 ]},
-{id:'accreta',name:'Placenta accreta',short:'Accreta',type:'Conditions',system:'Female reproductive',sex:0,
-normalCase:'placenta',normalLabel:'Normal placenta',
-aliases:'normal placenta placental pathology pregnancy pregnant uterus gravid decidua chorionic villi umbilical cord placenta accreta spectrum PAS',
-summary:'Explore a midgestation placenta from cord to uterine wall. Compare normal implantation with a focus of placenta accreta in the same gravid uterus. The fetus is omitted.',
-stops:[
-{id:'gravid-uterus',t:'Gravid uterus',x:-32,y:809,w:186000,h:175000,pl:1,
-s:"The placenta lines the anterior wall of the enlarged uterus, on the left. Follow the amniotic cavity down to the cervix. The bladder lies in front of the cervix and the rectum behind it."},
-{id:'placental-disc',t:'Placental disc',site:'Placenta',x:-66.5,y:783,w:32000,pl:1,
-s:"The maternal basal plate lies against the uterine wall on the left. Short septa project into the villous tissue. The fetal chorionic plate faces the cavity on the right, where the cord inserts."},
-{id:'cord-insertion',t:'Umbilical cord insertion',x:-51.56651,y:783.4567,w:21600,pl:1,
-s:"Two thick-walled arteries flank a wide vein in this lengthwise section of a short segment of cord. Pale Wharton's jelly surrounds all three vessels. Follow them back toward the chorionic plate."},
-{id:'chorionic-plate',t:'Chorionic plate',x:-58.75566,y:792.97732,w:2020,pl:1,
-s:"A fetal vessel runs through the connective tissue of the chorionic plate. Villi lie to the left. The thin amnion covers the surface on the right."},
-{id:'amnion',t:'Amnion',x:-58.21366,y:792.97506,w:290,pl:1,
-s:"A single row of cuboidal cells faces the amniotic cavity. Look beneath the epithelium for a compact pink band of collagen and scattered spindle cells deeper in the stroma."},
-{id:'fetal-membranes',t:'Free membranes',x:-8,y:834,w:650,pl:1,
-s:"Across the cavity on the posterior wall, the fluid is now on the left. Trace the layers from amnion through smooth chorion and its small trophoblasts to the larger polygonal cells of decidua parietalis."},
-{id:'chorionic-villi',t:'Chorionic villi',x:-66.255,y:783.34,w:1080,pl:1,
-s:"A branching stem villus carries larger fetal vessels near the center. Smaller villi contain capillaries. The red cells scattered in the intervillous space belong to the mother."},
-{id:'villous-trophoblast',t:'Villous trophoblast',x:-66.958,y:783.012,w:208,pl:1,
-s:"Dark nuclei cluster in the continuous outer syncytiotrophoblast. Look for paler individual cytotrophoblasts just beneath it. Compare red cells in the fetal capillaries with those outside the villus."},
-{id:'hofbauer-cell',t:'Hofbauer cell',x:-66.375,y:783.025,w:180,pl:1,
-s:"The large pale cell near the center of the villous stroma is a fetal macrophage. Compare its plump nucleus with the thin nuclei of endothelial cells around the nearby capillaries."},
-{id:'decidua-basalis',t:'Decidua basalis',x:-73.84772,y:801.42417,w:2860,pl:1,
-s:"Here the placental bed is intact in both views. A broad band of pale decidua separates the myometrial bundles on the left from the bright pink fibrinoid and villi on the right."},
-{id:'anchoring-villus',t:'Anchoring villus',x:-73.295,y:801.36,w:530,pl:1,
-s:"Follow the vessels of the anchoring villus toward the left. A column of closely packed trophoblasts meets the fibrinoid of the basal plate. Large decidual cells lie beyond it."},
-{id:'placental-bed',t:'Focal loss of decidua',site:'Accreta',x:-71.55,y:814.18,w:13800,pl:1,
-s:"Farther down the same wall, the pale decidual band narrows and disappears over a short stretch. Switch to Normal placenta to trace the uninterrupted band at this exact site."},
-{id:'absent-decidua',t:'Placental bed',x:-71.39,y:814.22,w:2780,pl:1,
-s:"Compare the distance from the villi to the pink bundles of myometrium. In accreta the villi reach the muscle surface. Switch views and watch the decidua return while the muscle stays in place."},
-{id:'direct-attachment',t:'Direct attachment',x:-71.90662,y:814.22147,w:540,pl:1,
-s:"An anchoring villus lies directly against the myometrium without intervening decidua. Switch to Normal placenta to see the large decidual cells that ordinarily occupy this field."},
-{id:'muscle-interface',t:'Villus against muscle',x:-71.93,y:814.243,w:188,pl:1,
-s:"Follow the dark trophoblast nuclei along the edge of the villus. Elongated smooth muscle nuclei lie just to their left. The villus stays on the muscle surface without penetrating it."}
-]},
+...placentalCases(),
 {id:'hgsc',name:'High-grade serous ovarian carcinoma',short:'Serous carcinoma',type:'Tumors',system:'Female reproductive',sex:0,stains:['p53'],
 aliases:'HGSC HGSOC high grade serous tubo-ovarian ovarian cancer fallopian tube fimbria STIC p53 omental cake peritoneal implants carcinomatosis',
 summary:'Follow a high-grade serous carcinoma from the right adnexa to the opposite ovary, liver surface, omentum and rectouterine pouch. Compare p53 in each site.',
@@ -21530,6 +21572,11 @@ o.anchor=(x,y)=>{
 const u=x/1000,v=y/1000,s=1000*(sarc(sh,u,v)-o.bed),z=1000*sdf(sh,u,v);
 return anchorDepth(x,y,s,mix(plateRelief(s),muscleBoundary(s),attachment(s))-z)
 };
+o.invading=(x,y)=>{
+const u=x/1000,v=y/1000,s=1000*(sarc(sh,u,v)-o.bed),z=1000*sdf(sh,u,v);
+return sMin(villusDepth(x,y),invasiveMargin(x,y,s,z,deepBed(s,z,pathOn('percreta'))),34)
+};
+o.invading.invasive=true;
 finishPlane({ORG:[o],apps:[]});
 const list=P.normalIndex.all.map(u=>a.displaced.has(u)?{...u,sex:1}:u);
 list.splice(list.indexOf(a.uterus),0,o);
@@ -21543,7 +21590,7 @@ function plateRelief(s){
 return 120*(vnoise(s/491,1,1816)-0.5)+42*(vnoise(s/90,1,1817)-0.5)
 }
 function attachment(s){
-return pathOn('accreta')?sstep(5200,2350,abs(s)):0
+return pathOn('accreta')||pathOn('increta')||pathOn('percreta')?sstep(5200,2350,abs(s)):0
 }
 function gravidWall(x,y,px,d,o){
 const X=x/1000,Y=y/1000;
@@ -21566,8 +21613,13 @@ z=mix(z,1000*dc,ca);
 wall=mix(wall,12250,ca)
 }
 }
-if(z>=wall)return false;
+const through=pathOn('percreta'),deep=through||pathOn('increta');
+if(z>=wall&&!(through&&z<10400&&Y>811&&Y<821&&X< -73))return false;
 const s=1000*(sarc(o.sh,X,Y)-o.bed);
+if(deep&&z>230&&z<(through?10400:5890)&&abs(s)<2950&&(z>1450||abs(s)<1755)){
+if(intramuralVilli(x,y,px,s,z,o,through))return
+}
+if(z>=wall)return false;
 if(z>wall-185&&Y<851){
 const dep=wall-z;
 if(dep<2.5)serosalFace(s,dep,px);
@@ -21620,7 +21672,7 @@ decidualCells(x,y,px,-h,muscle-base,true,o);return
 }
 gOrg='Placenta';
 const gap=g-coat;
-if(px<62&&h<1050&&gap>0&&limit===1&&septum<10){
+if(px<62&&(!deep||abs(s)>=1755)&&h<1050&&gap>0&&limit===1&&septum<10){
 if(placentalFoot(x,y,px,s,h,gap,focus,o)&&px>12)unresolvedVilli(x,y,detL(px,12,62));
 return
 }
@@ -21635,6 +21687,8 @@ if($N[7]>R||h2(vI,vJ,1828)>(deep?0.59:0.43))return false;
 const u=(x-$N[8])/1000,v=(y-$N[9])/1000,z=1000*sdf(o.sh,u,v);
 if(deep){
 if(z<1660||z>7600||y-$N[9]>849000)return false
+if((pathOn('increta')||pathOn('percreta'))&&abs(v-815)<5&&
+villousExtent(1000*(sarc(o.sh,u,v)-o.bed),z,pathOn('percreta'))> -2*R-80)return false
 }else{
 if(z<120||v>849&&u> -35)return false;
 const s=1000*(sarc(o.sh,u,v)-o.bed),muscle=muscleBoundary(s),
@@ -21693,7 +21747,66 @@ gLab='Anchoring villus · trophoblast column';
 placentalCells(x,y,px,true,h);return true
 }
 placentalVillus(x,y,px,depth,true,o.anchor);
-gLab=(contact?'Accreta · ':'')+'Anchoring villus'+(px<6?' · '+(gLab.endsWith('Hofbauer cell')?'Hofbauer cell':gLab.replace('Stem villus · ','').toLowerCase()):'');
+gLab=(contact?(pathOn('increta')?'Increta · ':pathOn('percreta')?'Percreta · ':'Accreta · '):'')+'Anchoring villus'+(px<6?' · '+(gLab.endsWith('Hofbauer cell')?'Hofbauer cell':gLab.replace('Stem villus · ','').toLowerCase()):'');
+return true
+}
+function placentalBay(s,z,a,b,c,d,r,t){
+const u=c-a,v=d-b,k=c01(((s-a)*u+(z-b)*v)/(u*u+v*v));
+return mix(r,t,k)-hyp(s-a-k*u,z-b-k*v)
+}
+function villousExtent(s,z,through){
+const u=s+145*sin(z/582+0.37)+330*(vnoise(s/814,z/655,1878)-0.5),
+v=z+270*(vnoise(s/711,z/896,1879)-0.5);
+let h=-1e4;
+if(z<5950){
+h=placentalBay(u,v,0,930,-150,4510,1330,610);
+h=-sMin(-h,-placentalBay(u,v,410,1410,1550,3310,660,398),380);
+h=-sMin(-h,-placentalBay(u,v,-710,1370,-1720,2770,570,304),310);
+h=-sMin(-h,-placentalBay(u,v,220,3060,885,4180,480,332),260);
+h=-sMin(-h,-placentalBay(u,v,-640,3460,-1340,4060,365,178),230)
+}
+if(through&&z>3100){
+h=-sMin(-h,-placentalBay(u,v,15,4260,480,6570,658,516),330);
+h=-sMin(-h,-placentalBay(u,v,460,6500,-32,8800,589,736),250);
+h=-sMin(-h,-placentalBay(u,v,150,5360,-985,6890,406,238),310);
+h=-sMin(-h,-placentalBay(u,v,350,6920,1370,7540,394,210),330);
+h=-sMin(-h,-placentalBay(u,v,-400,8810,-1120,8910,535,352),240)
+}
+if(z<5400){
+h=sMin(h,-placentalBay(u,v,-1010,2000,155,2650,118,167),160);
+h=sMin(h,-placentalBay(u,v,1100,2410,490,2880,150,114),160);
+h=sMin(h,-placentalBay(u,v,-484,3910,60,3630,86,123),135)
+}
+if(through&&z>5000)h=sMin(h,-placentalBay(u,v,120,5950,820,6390,85,135),120);
+return h+184*(vnoise(s/262,z/246,1880)-0.5)+72*(vnoise(s/94,z/84,1881)-0.5)
++23*(vnoise(s/31,z/24,1882)-0.5)
+}
+function deepBed(s,z,through){
+const extent=villousExtent(s,z,through);
+return z>1600?extent:-sMin(z-muscleBoundary(s),-extent,245)
+}
+function invasiveMargin(x,y,s,z,depth){
+if(z>8160)return depth-sstep(8160,8530,z)*(39+51*vnoise(s/158,z/195,1883));
+if(z<1500&&abs(s)>1430)
+return depth-sstep(1430,1730,abs(s))*sstep(1500,1200,z)*(8+21*vnoise(x/46,y/43,8194));
+return depth
+}
+function intramuralVilli(x,y,px,s,z,o,through){
+const depth=deepBed(s,z,through);
+if(depth<=0)return false;
+gOrg='Placenta';
+const margin=invasiveMargin(x,y,s,z,depth);
+if(z>8160&&margin<=0){
+gLab='Percreta · surface fibrin';
+$N[4]=0.83+0.17*vnoise(s/86,z/46,1885)+(px<32?0.12*speck(x/8,y/8):0);$N[3]=0.06;oR=0;
+return true
+}
+placentalVilli(x,y,px,margin,margin<290?o.invading:null);
+if(z<8160&&px<47&&margin>=0&&margin<21&&gLab.startsWith('Intervillous')&&
+margin<21*vnoise(s/142,z/116,1886)&&!(z<1500&&abs(s)>1430)){
+$N[3]=0.065;$N[4]=0.74+0.26*speck(x/8,y/8);oR=0;gLab='Fibrinoid'
+}
+gLab=(through?'Percreta · ':'Increta · ')+gLab;
 return true
 }
 function placentalSurface(x,y,px,s,g,f){
@@ -21947,13 +22060,13 @@ $N[4]+=0.019+0.024*dense;
 oR+=mix(0.008+0.17*dense,1.93*red,w)
 }
 let vilNuclei=null;
-function villusBank(surface){return surface===villusDepth?0:pathOn('accreta')?2:1}
+function villusBank(surface){return surface===villusDepth?0:surface.invasive?(pathOn('percreta')?4:3):pathOn('placenta')?1:2}
 function villusMantle(x,y,px,depth,surface,cap){
 const thick=7.6+4.3*speck(x/24,y/22),w=det(px,1.14,5.38);
 let hn=0,pale=0,cn=0;
 if(w){
 voro2(x,y,5.97,0.68,8168);
-if(!vilNuclei)vilNuclei=new Float64Array(3*128*6).fill(NaN);
+if(!vilNuclei)vilNuclei=new Float64Array(5*128*6).fill(NaN);
 const a=vilNuclei,bank=128*villusBank(surface);
 for(let j=0;j<2;j++){
 const dx=j?$N[37]:$N[8],dy=j?$N[38]:$N[9];
@@ -22005,7 +22118,7 @@ const pitch=large?97:21.6,seed=large?8178:8183,jit=large?0.62:0.59;
 voro(x,y,pitch,jit,seed);
 const i=vI,j=vJ,z=h2(i,j,seed+1);
 if($N[7]>(large?53:17)||(!large&&z>0.64))return -1;
-if(!vilFits)vilFits=new Float64Array(3*128*11).fill(NaN);
+if(!vilFits)vilFits=new Float64Array(5*128*11).fill(NaN);
 const f=vilFits,k=(128*villusBank(surface)+((i+j*17)&63)+(large?64:0))*11;
 if(f[k]===i&&f[k+1]===j)return f[k+4]?k:-1;
 f[k]=i;f[k+1]=j;f[k+4]=0;
@@ -22119,13 +22232,13 @@ if(depth<18+px*0.5)villusMantle(x,y,px,depth,surface,cap)
 const fog=sstep(0.34,1.66,px)*det(px,2.6,6);
 if(fog){$N[3]*=1-0.112*fog;$N[4]*=1-0.063*fog}
 }
-function placentalVilli(x,y,px,clearance=1e6){
+function placentalVilli(x,y,px,clearance=1e6,surface=null){
 const detail=detL(px,8,62);
 if(detail){
 const raw=villusDepth(x,y),stem=$N[439]>0,
-gap=clearance<272?clearance-8-21*vnoise(x/46,y/43,8194):1e6,
+gap=surface?clearance:clearance<272?clearance-8-21*vnoise(x/46,y/43,8194):1e6,
 depth=gap<raw+34?sMin(raw,gap,34):raw;
-if(depth>0)placentalVillus(x,y,px,depth,stem,villusDepth,sstep(0,3.8,raw-depth));
+if(depth>0)placentalVillus(x,y,px,depth,stem,surface||villusDepth,surface?0:sstep(0,3.8,raw-depth));
 else{
 placentalBlood(x,y,px,raw<=0);
 if(gap<raw+34)oR*=sstep(0,3.95,-depth)
@@ -25386,7 +25499,7 @@ function setPlay(on){if(on&&!tour.length)return;playing=on;clearTimeout(playT);i
 function step(){if(!playing)return;go(cur+1,()=>{if(playing)playT=setTimeout(step,5200)},true)}
 function togglePanel(){
   pauseInspection();document.body.classList.toggle('bare');
-  if(!bare()&&caseView&&cur>0&&$('stains').classList.contains('expanded'))markStop();
+  if(!bare()&&caseView&&cur>0&&(caseView.normalCase?ol.scrollHeight>ol.clientHeight:$('stains').classList.contains('expanded')))markStop();
   if(view.fit)fitNow();dirty=true
 }
 function previous(){setPlay(false);go(cur<0?-1:cur-1)}
@@ -25621,6 +25734,7 @@ function setSlideCase(id,value=stain){
     $('caseTitle').textContent=c.name+(c.detail?' · '+c.detail:'');
     const choices=comparisonGroups.get(c)||[c];
     $('comparison').classList.toggle('multi',choices.length>2);
+    $('comparison').classList.toggle('matched',!!c.normalCase&&choices.length>1);
     comparisonButtons.forEach((b,i)=>{
       const item=choices[i];
       b.hidden=!item;

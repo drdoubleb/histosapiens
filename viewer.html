@@ -177,6 +177,9 @@ body.bare #side{display:none} body.bare #hide{display:block}
 #comparison button{font-size:13px;flex:1;padding:4px;border-radius:6px;color:var(--dim)}
 #comparison.multi{gap:2px}
 #comparison.multi button{font-size:12px;flex:auto;padding-inline:3px}
+#comparison.matched{flex-wrap:wrap}
+#comparison.matched button{font-size:13px;flex:1}
+#comparison.matched #showNormal{flex-basis:100%}
 #comparison button[aria-pressed=true]{background:#773554;color:#fff}
 #comparison #showNormal[aria-pressed=true]{background:#4a4274}
 .stains{grid-template-columns:auto 1fr 1fr;gap:2px;padding:3px;border-radius:8px;background:#15121b}
@@ -1326,7 +1329,7 @@ function setPlay(on){if(on&&!tour.length)return;playing=on;clearTimeout(playT);i
 function step(){if(!playing)return;go(cur+1,()=>{if(playing)playT=setTimeout(step,5200)},true)}
 function togglePanel(){
   pauseInspection();document.body.classList.toggle('bare');
-  if(!bare()&&caseView&&cur>0&&$('stains').classList.contains('expanded'))markStop();
+  if(!bare()&&caseView&&cur>0&&(caseView.normalCase?ol.scrollHeight>ol.clientHeight:$('stains').classList.contains('expanded')))markStop();
   if(view.fit)fitNow();dirty=true
 }
 function previous(){setPlay(false);go(cur<0?-1:cur-1)}
