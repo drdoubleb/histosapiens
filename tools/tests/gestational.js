@@ -30,19 +30,25 @@ const {browser,ROOT}=require('../lib.js'),assert=require('node:assert/strict');
     await desktop.click('#showNormal');await field(desktop,'','',membranes);
     assert.equal(await desktop.evaluate(()=>window.overview),'placenta');
     await desktop.click('#showCase');await field(desktop,chorio,'',membranes);
-    for(const [query,id] of [['ETT','ett'],['PSTT','pstt'],['funisitis',chorio],['EPS','eps']]){
+    for(const [query,id] of [['ETT','ett'],['PSTT','pstt'],['funisitis',chorio],
+      ['PSN','psn'],['choriocarcinoma','choriocarcinoma'],['EPS','eps']]){
       await desktop.fill('#search',query);
       assert.match(await desktop.textContent('#results [aria-selected=true] .region'),/Pathology/,query);
       await desktop.press('#search','Enter');
       await field(desktop,id)
     }
-    assert.deepEqual(await desktop.locator('#comparison button:visible').allTextContents(),
-      ['EPS','PSTT','ETT','Normal']);
-    for(const marker of ['hpl','ki67','p63']){
+    const buttons=desktop.locator('#comparison button:visible');
+    assert.deepEqual(await buttons.allTextContents(),['EPS','PSTT','ETT','PSN','Choriocarcinoma','Normal']);
+    assert.ok(await buttons.evaluateAll(bs=>{
+      const panel=bs[0].parentElement;
+      return panel.scrollWidth<=panel.clientWidth&&bs.every(b=>b.scrollWidth<=b.clientWidth)&&
+        bs[0].offsetTop===bs[2].offsetTop&&bs[3].offsetTop===bs[5].offsetTop&&bs[2].offsetTop<bs[3].offsetTop
+    }),'all six choices fit in two rows');
+    for(const marker of ['hpl','ki67','hcg','p63']){
       await desktop.goto(url+'#case=eps&finding='+marker);
       await desktop.waitForFunction(m=>histo.stain()===m,marker);
       const frame=await field(desktop,'eps',marker);
-      for(const id of ['pstt','ett','']){
+      for(const id of ['pstt','psn','choriocarcinoma','ett','']){
         await desktop.click(id?'#comparison [data-compare='+id+']':'#showNormal');
         await field(desktop,id,marker,frame)
       }
@@ -57,10 +63,10 @@ const {browser,ROOT}=require('../lib.js'),assert=require('node:assert/strict');
     const phone=await open(true,manual),frame=await field(phone,'');
     assert.equal(await phone.getAttribute('#quickStains [data-stain=""]','aria-pressed'),'true');
     let marker='';
-    for(const id of ['ett','eps','pstt','','ett']){
+    for(const id of ['ett','eps','pstt','psn','choriocarcinoma','','ett']){
       await phone.tap('#quickCase');
       assert.deepEqual(await phone.locator('#quickChoices button').evaluateAll(bs=>bs.map(b=>b.dataset.compare)),
-        ['eps','pstt','ett','']);
+        ['eps','pstt','ett','psn','choriocarcinoma','']);
       await phone.tap('#quickChoices [data-compare="'+id+'"]');
       await field(phone,id,marker,frame);
       if(!marker){await phone.tap('#quickStains [data-stain=p63]');marker='p63'}
@@ -75,6 +81,24 @@ const {browser,ROOT}=require('../lib.js'),assert=require('node:assert/strict');
       const middle=(current.top+current.bottom)/2;
       return el.clientHeight>=90&&list.top<=middle&&middle<=list.bottom
     }),'selected finding must be readable on a short phone screen');
+    await phone.tap('#close');
+    await phone.setViewportSize({width:320,height:568});
+    await phone.goto(url+'#case=choriocarcinoma&finding=hcg');
+    const hcg=await field(phone,'choriocarcinoma','hcg');
+    assert.equal(await phone.getAttribute('#quickStains [data-stain=hcg]','aria-pressed'),'true');
+    assert.ok(await phone.locator('#quickCase').evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return el.scrollWidth<=el.clientWidth&&r.right<=innerWidth&&r.bottom<=document.querySelector('#quickStains').getBoundingClientRect().top
+    }),'the full diagnosis fits beside the phone controls');
+    await phone.tap('#hide');
+    assert.ok(await phone.locator('#stops').evaluate(el=>{
+      const list=el.getBoundingClientRect(),title=el.querySelector('[aria-current=true] .t').getBoundingClientRect();
+      return list.top-1<=title.top&&title.bottom<=list.bottom
+    }),'a long finding opens at its title');
+    await phone.tap('#close');
+    await phone.tap('#quickCase');
+    await phone.tap('#quickChoices [data-compare=psn]');
+    await field(phone,'psn','hcg',hcg);
     assert.deepEqual(errors,[]);
     console.log('Gestational case search, normal placenta, matched fields, stains, links and phone comparisons passed.')
   }finally{await b.close()}

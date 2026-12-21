@@ -2,7 +2,7 @@
 // chorionic-type cells of ETT are smaller, more uniform and closely packed.
 // Warp the entire cell lattice, including the nuclei and their stain masks.
 function trophoblastCells(x,y,px,kind,room){
-  const eps=kind==='eps',ett=kind==='ett',hpl=stainMode==='hpl',
+  const eps=kind==='eps',ett=kind==='ett',hpl=stainMode==='hpl',hcg=stainMode==='hcg'&&!eps,
     p63=stainMode==='p63'&&ett,ki=stainMode==='ki67'&&!eps,
     w=det(px,1.23,ett?5:7),detail=detL(px,2,ett?9:13),
     field=vnoise(x/217,y/180,9900)-0.5;
@@ -11,7 +11,7 @@ function trophoblastCells(x,y,px,kind,room){
   // Cytoplasmic DAB leaves dark nuclei. Nuclear DAB masks the counterstain.
   const H=hpl?(eps?0.242:ett?0.264:0.293):p63?0.155:ki?(ett?0.245:0.221):eps?0.207:ett?0.281:0.249,
     E=(eps?0.488:ett?0.3:0.424)+0.158*field,
-    M=hpl?(eps?0.722:ett?0.065:0.683):p63?0.171:ki?(ett?0.057:0.041):0;
+    M=hpl?(eps?0.722:ett?0.065:0.683):hcg?(ett?0.029:0.006):p63?0.171:ki?(ett?0.057:0.041):0;
   oH=H;oE=E;oMarker=M;
   if(!M)oY+=0.019*(1-w);
   if(!detail)return;
@@ -77,7 +77,12 @@ function trophoblastCells(x,y,px,kind,room){
   oH=mix(H,0.059+0.043*(1-q)+nucleus*edge*(1-0.196*sstep(0.56,1.55,px)),w)
     -(p63?0.21:hpl&&!ett?0:ki?0.12:0.064)*w*(1-w);
   oE+=w*(0.72*nucleolus*edge-0.216*m);
-  if(hpl){
+  if(hcg){
+    // Scattered positive cells in ETT and rare multinucleated cells
+    // in PSTT. The same cell boundaries spare the nuclei in both stains.
+    const positive=h2(i,j,9915)<(ett?0.064:multi?0.29:0);
+    oMarker=mix(M,positive?(1-m)*(1-0.69*cleft)*(0.51+0.14*z+0.055*grain):0,w)
+  }else if(hpl){
     const positive=!ett||h2(i,j,9914)<0.092,
       cyt=positive?(1-m)*(1-0.69*cleft)*(0.76+0.2*z+0.081*grain)*(ett?0.68:1):0;
     oMarker=mix(M,cyt,w)+(ett?0:0.103)*w*(1-w)

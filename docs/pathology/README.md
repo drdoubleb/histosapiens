@@ -10,7 +10,7 @@ Each finding opens in H&E or the stain that shows its teaching point. You can sw
 
 ![Phone views of the villous p57 finding before and after automatic stain selection, the diagnosis menu and the partial mole at the same magnification](guided-stains.jpg)
 
-The [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [lymph node](#reactive-follicular-hyperplasia), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [hydatidiform mole](#hydatidiform-moles), [intermediate trophoblast](#intermediate-trophoblast) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. Both cases with AL amyloidosis include Congo red and polarized views. There are special stains for [tuberculosis](#pulmonary-tuberculosis) and [giardiasis](#giardiasis). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
+The [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [lymph node](#reactive-follicular-hyperplasia), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [hydatidiform mole](#hydatidiform-moles), [uterine trophoblast](#uterine-trophoblast) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. Both cases with AL amyloidosis include Congo red and polarized views. There are special stains for [tuberculosis](#pulmonary-tuberculosis) and [giardiasis](#giardiasis). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
 
 ## Papillary thyroid carcinoma
 
@@ -354,29 +354,36 @@ Now move to the [umbilical cord](https://www.drdoubleb.com/histosapiens/#case=ch
 
 The membranes illustrate the **maternal inflammatory response** and the cord the **fetal inflammatory response**. The labels assign cell origin from these anatomic compartments. H&E alone cannot distinguish sterile inflammation from infection or identify a causative organism.
 
-## Intermediate trophoblast
+<a id="intermediate-trophoblast"></a>
 
-Compare three separate specimens from the lower uterine corpus after pregnancy. Select **EPS**, **PSTT** or **ETT** to keep the same position, magnification and stain. **Normal** shows a resting uterus for orientation. Begin at the [cavity surface](https://www.drdoubleb.com/histosapiens/#case=ett&finding=surface), then compare the [gland profiles](https://www.drdoubleb.com/histosapiens/#case=pstt&finding=glands) and follow the lesion into muscle.
+## Uterine trophoblast
+
+Compare five separate specimens in the same part of the lower uterine corpus. Select **EPS**, **PSTT**, **ETT**, **PSN** or **Choriocarcinoma** to keep the same position, magnification and stain. **Normal** shows a resting uterus for orientation. Begin at the [cavity surface](https://www.drdoubleb.com/histosapiens/#case=ett&finding=surface), then follow the [glands](https://www.drdoubleb.com/histosapiens/#case=pstt&finding=glands) and compare how far each lesion extends into the wall.
 
 - **[Exaggerated placental site (EPS)](https://www.drdoubleb.com/histosapiens/#case=eps&finding=lining)** is a benign implantation-site reaction. Large, sometimes multinucleated trophoblasts surround glands, enter remodeled vessel walls and extend between superficial muscle bundles. The basic architecture remains recognizable. The coiled glands with pale secretion illustrate a gestational background and can occur without EPS.
 - **[Placental site trophoblastic tumor (PSTT)](https://www.drdoubleb.com/histosapiens/#case=pstt&finding=edge)** also shows implantation-site differentiation. Confluent sheets replace much of the endometrium. Trace a surviving gland to its compressed, rounded end. Irregular tongues of predominantly mononuclear cells separate muscle bundles. Compare [vessel wall replacement and fibrinoid](https://www.drdoubleb.com/histosapiens/#case=pstt&finding=vessel) with EPS. Vessel involvement alone cannot separate them.
 - **[Epithelioid trophoblastic tumor (ETT)](https://www.drdoubleb.com/histosapiens/#case=ett&finding=lining)** forms a relatively circumscribed nodule of chorionic-type intermediate trophoblast. In this example the nodule raises the cavity surface, shortens the overlying glands and displaces adjacent muscle. The covering epithelium is intact. In the endocervix, ETT can also replace surface epithelium. Look inside the nodule for cohesive nests, geographic necrosis and eosinophilic hyaline material that can resemble keratin.
+- **[Placental site nodule (PSN)](https://www.drdoubleb.com/histosapiens/#case=psn&finding=endometrium)** is a small, benign remnant of chorionic-type intermediate trophoblast. Trace the scalloped edge and the endometrial glands curving around it. At higher power, sparse cells with occasional degenerative atypia lie in dense hyaline material. The myometrium is intact. Compare the much larger cellular nests, geographic necrosis and proliferating nuclei of ETT. This example shows a typical nodule. [Atypical placental site nodules](https://pmc.ncbi.nlm.nih.gov/articles/PMC12777547/) require separate assessment.
+- **[Gestational choriocarcinoma](https://www.drdoubleb.com/histosapiens/#case=choriocarcinoma&finding=architecture)** erodes the lining and invades muscle. Look for [tumor crossing a vessel wall](https://www.drdoubleb.com/histosapiens/#case=choriocarcinoma&finding=vessel). The viable cells border extensive hemorrhage and necrosis. Dark multinucleated syncytiotrophoblast wraps paler mononuclear cytotrophoblast, with intermediate cells also present. The tumor lacks chorionic villi. Compare the villous architecture of the [hydatidiform moles](#hydatidiform-moles).
 
-![The same cavity surface, gland profiles, muscle margin and vessel in the resting uterus, EPS, PSTT and ETT](trophoblast.webp)
+![Cavity surface, endometrium, muscle and vessels in Normal, EPS, PSTT, ETT, PSN and choriocarcinoma](trophoblast.webp)
 
-For the growth patterns, see the [review of intermediate trophoblastic lesions](https://pubmed.ncbi.nlm.nih.gov/15184992/) and [original ETT series](https://pubmed.ncbi.nlm.nih.gov/9808132/). The [gestational glands](https://pmc.ncbi.nlm.nih.gov/articles/PMC493283/) are simplified. Gland shape and the degree of surface displacement vary between specimens.
+[View the PSN beside normal endometrium](psn.webp) · [View choriocarcinoma beside the normal uterine wall](choriocarcinoma.webp)
 
-The final three findings open in the indicated stain. The panel below shows the same [high-power field](https://www.drdoubleb.com/histosapiens/#case=eps&finding=cytology) across all four preparations.
+For the growth patterns, see the [review of intermediate trophoblastic lesions](https://pubmed.ncbi.nlm.nih.gov/15184992/), [original ETT series](https://pubmed.ncbi.nlm.nih.gov/9808132/) and [FIGO update on gestational trophoblastic disease](https://pmc.ncbi.nlm.nih.gov/articles/PMC12411817/). The [gestational glands](https://pmc.ncbi.nlm.nih.gov/articles/PMC493283/) are simplified. Gland shape and the degree of surface displacement vary between specimens.
 
-![H&E, hPL, p63 and Ki-67 in matched fields of EPS, PSTT and ETT](trophoblast-stains.webp)
+The final four findings select their stains automatically. At the [same endometrial field](https://www.drdoubleb.com/histosapiens/#case=psn&finding=cytology), compare the density of p63-positive cells in PSN and ETT. In choriocarcinoma, switch between Ki-67 and β-hCG to see which cells proliferate and which produce hormone.
 
-| Simulated stain | EPS | PSTT | ETT |
-| --- | --- | --- | --- |
-| [Human placental lactogen (hPL)](https://www.drdoubleb.com/histosapiens/#case=pstt&finding=hpl) | Diffuse cytoplasmic | Diffuse cytoplasmic | Focal cytoplasmic |
-| [p63](https://www.drdoubleb.com/histosapiens/#case=ett&finding=p63) | Negative | Negative | Strong nuclear |
-| [Ki-67](https://www.drdoubleb.com/histosapiens/#case=eps&finding=ki67) | Essentially absent in trophoblast | Scattered positive tumor nuclei | A subset of tumor nuclei |
+![H&E, hPL, p63, Ki-67 and β-hCG in matched fields of EPS, PSTT, ETT, PSN and choriocarcinoma](trophoblast-stains.webp)
 
-These are representative patterns with overlap in practice. Read the architecture and cytology first. For example, p63 also labels squamous carcinoma, a mimic of ETT. Clinical history and additional studies may be needed. The simulation illustrates selected targets and is unsuitable for measuring a clinical proliferation index.
+| Simulated stain | EPS | PSTT | ETT | Typical PSN | Choriocarcinoma |
+| --- | --- | --- | --- | --- | --- |
+| [hPL](https://www.drdoubleb.com/histosapiens/#case=pstt&finding=hpl) | Diffuse cytoplasmic | Diffuse cytoplasmic | Focal | Weak, focal | Patchy |
+| [p63](https://www.drdoubleb.com/histosapiens/#case=ett&finding=p63) | Negative | Negative | Strong nuclear | Nuclear in the sparse viable cells | Occasional mononuclear cells |
+| [Ki-67](https://www.drdoubleb.com/histosapiens/#case=eps&finding=ki67) | Essentially absent in trophoblast | Scattered positive nuclei | A subset of tumor nuclei | Very few positive nuclei | Numerous positive mononuclear cells |
+| [β-hCG](https://www.drdoubleb.com/histosapiens/#case=choriocarcinoma&finding=hcg) | Negative here | Rare positive cells | Focal | Negative here | Strong cytoplasmic staining in syncytiotrophoblast |
+
+These examples illustrate [trophoblast differentiation](https://pmc.ncbi.nlm.nih.gov/articles/PMC4352309/), [PSN immunoreactivity](https://pubmed.ncbi.nlm.nih.gov/7523321/), [p63 expression](https://pubmed.ncbi.nlm.nih.gov/15316317/) and [proliferation](https://pubmed.ncbi.nlm.nih.gov/9445130/). Patterns overlap in practice. For example, squamous carcinoma can also express p63 and mimic ETT. The simulated stains illustrate selected tissue targets. They cannot establish gestational origin, quantify serum hCG or provide a clinical proliferation index.
 
 ## High-grade serous ovarian carcinoma
 

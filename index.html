@@ -186,6 +186,7 @@ body.bare #side{display:none} body.bare #hide{display:block}
 #comparison button{font-size:13px;flex:1;padding:4px;border-radius:6px;color:var(--dim)}
 #comparison.multi{gap:2px}
 #comparison.multi button{font-size:12px;flex:auto;padding-inline:3px}
+#comparison:has([data-compare=choriocarcinoma]){display:grid;grid-template-columns:repeat(3,1fr)}
 #comparison.matched{flex-wrap:wrap}
 #comparison.matched button{font-size:13px;flex:1}
 #comparison.matched #showNormal{flex-basis:100%}
@@ -195,6 +196,8 @@ body.bare #side{display:none} body.bare #hide{display:block}
 #stains:not([hidden]){display:grid;margin-top:6px}
 .stains.pairs{grid-template-columns:1fr 1fr}
 .stains.expanded:not(.pairs){grid-template-columns:repeat(3,1fr)}
+/* Keep H&E next to both rows of the four-marker trophoblast panel. */
+.stains:has([data-stain=hcg]) [data-stain=""]{grid-row:span 2}
 .stainScope{grid-column:1/-1;color:#d0c9dc;font-size:11.5px;line-height:1.35;padding:4px 6px;text-wrap:pretty}
 .stainScope a{color:#cebeff;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 .stainScope a:hover{color:white}
@@ -483,9 +486,11 @@ scope:'Plaques in the affected cerebral cortex and hippocampus in this section.'
 ['ptau',{ihc:true,name:'Phospho-tau',title:'Phosphorylated tau',
 scope:'Tangles, neuropil threads and dystrophic neurites in the affected cortex and hippocampus.'}],
 ['hpl',{ihc:true,name:'hPL',title:'hPL · human placental lactogen',
-scope:'Cytoplasmic staining in the three uterine trophoblast examples.'}],
+scope:'Cytoplasmic staining in the uterine trophoblast examples.'}],
 ['p63',{ihc:true,name:'p63',title:'p63 · nuclear expression',
-scope:'Nuclear staining in the three uterine trophoblast examples.'}],
+scope:'Nuclear staining in the uterine trophoblast examples.'}],
+['hcg',{ihc:true,name:'β-hCG',title:'β-hCG · human chorionic gonadotropin',
+scope:'Cytoplasmic staining of selected trophoblast populations in these tissue sections.'}],
 ['p57',{ihc:true,name:'p57',title:'p57 · nuclear expression',
 scope:'Check decidua first, then villous cytotrophoblast and stromal nuclei.'}],
 ['p53',{ihc:true,name:'p53',title:'p53 · nuclear expression',
@@ -655,78 +660,129 @@ s:'Follow the neutrophils between smooth muscle bundles of the lower artery. Ret
 s:"Neutrophils extend beyond the vessel wall into pale Wharton's jelly. This is acute funisitis. Compare the sparse stellate cells in the normal cord."}
 ]}
 }
-function intermediateTrophoblastCases(){
-return ['eps','pstt','ett'].map((id,i)=>{
-const eps=i===0,ett=i===2,short=id.toUpperCase();
-const cells={x:-21.765,y:846.98,pl:1};
-return {id,short,name:['Exaggerated placental site','Placental site trophoblastic tumor','Epithelioid trophoblastic tumor'][i],
-type:eps?'Conditions':'Tumors',system:'Female reproductive',sex:0,compareGroup:'trophoblast',compareLabel:short,
-aliases:short+' gestational trophoblastic disease GTD uterus intermediate trophoblast hPL human placental lactogen p63 Ki-67 '+
-['exaggerated implantation site reaction benign','placental site trophoblastic tumour implantation site neoplasia GTN','epithelioid trophoblastic tumour chorionic type neoplasia GTN'][i],
-stains:['hpl','p63','ki67'],
+function uterineTrophoblastCases(){
+return ['eps','pstt','ett','psn','choriocarcinoma'].map((id,i)=>{
+const short=i===4?'Choriocarcinoma':id.toUpperCase();
+const cells={x:-21.396,y:851.106,pl:1};
+return {id,short,name:['Exaggerated placental site','Placental site trophoblastic tumor','Epithelioid trophoblastic tumor','Placental site nodule','Gestational choriocarcinoma'][i],
+type:i===0||i===3?'Conditions':'Tumors',system:'Female reproductive',sex:0,compareGroup:'trophoblast',compareLabel:short,
+aliases:short+' gestational trophoblastic disease GTD uterus trophoblast hPL human placental lactogen p63 Ki-67 β-hCG beta hCG human chorionic gonadotropin '+
+['intermediate trophoblast exaggerated implantation site reaction benign','intermediate trophoblast placental site trophoblastic tumour implantation site neoplasia GTN',
+'intermediate trophoblast epithelioid trophoblastic tumour chorionic type neoplasia GTN','intermediate trophoblast placental site plaque typical nodule benign remnant',
+'gestational choriocarcinoma chorio carcinoma GTN gestational trophoblastic neoplasia cytotrophoblast syncytiotrophoblast'][i],
+stains:['hpl','p63','ki67','hcg'],
 summary:[
 'This benign reaction follows a recent pregnancy. Compare the implantation site with a placental site trophoblastic tumor (PSTT) and an epithelioid trophoblastic tumor (ETT).',
 'Compare this implantation-site tumor with exaggerated placental site (EPS) and epithelioid trophoblastic tumor (ETT). Start with the growth pattern, then compare the same cells across stains.',
-'This tumor resembles chorionic-type intermediate trophoblast. Compare placental site trophoblastic tumor (PSTT) and exaggerated placental site (EPS). These are separate specimens.'
+'This tumor resembles chorionic-type intermediate trophoblast. Compare it with the much smaller placental site nodule (PSN). Both can show nuclear p63.',
+'This typical placental site nodule (PSN) is a benign remnant of chorionic-type intermediate trophoblast. Compare its size, cellularity and proliferation with epithelioid trophoblastic tumor (ETT).',
+'A gestational choriocarcinoma invades the uterine wall. Look for viable trophoblast along the edges of blood and necrosis. Compare its mixed cell populations with the intermediate trophoblast lesions.'
 ][i],
 stops:[
 {id:'uterine-wall',t:'Uterine wall',site:'Uterus',x:-19.5,y:849.6,w:37400,h:32900,pl:1,
 s:[
 'Follow the anterior lining into the inner muscle. The wall retains its architecture without a discrete mass. Normal shows the resting uterus for orientation.',
 'A broad proliferation extends from the lining into the anterior myometrium. Compare the permeative edge with the rounder nodule in ETT. Normal shows the resting uterus.',
-'A rounded nodule occupies the anterior wall of the lower uterine corpus. Find the pale areas within it. Compare the less distinct margins of PSTT. Normal shows the resting uterus.'
+'A rounded nodule occupies the anterior wall of the lower uterine corpus. Find the pale areas within it. Compare the less distinct margins of PSTT. Normal shows the resting uterus.',
+'The uterus retains its contour. The small pale focus in the anterior endometrium is easy to overlook at this power. Compare the mass formed by ETT.',
+'A hemorrhagic mass extends from the cavity into the anterior wall. Compare the largely solid growth of PSTT and the circumscribed nodule of ETT.'
 ][i]},
-{id:'architecture',t:['Preserved architecture','Infiltrative growth','Nests and necrosis'][i],x:-19.5,y:849.6,w:9900,h:8200,pl:1,
+{id:'architecture',t:['Preserved architecture','Infiltrative growth','Nests and necrosis','Small superficial focus','Hemorrhagic mass'][i],x:-19.5,y:849.6,w:9900,h:8200,pl:1,
 s:[
 'Implantation-site trophoblast is conspicuous in decidua and superficial myometrium. Glands and muscle bundles remain recognizable between the cells.',
 'Confluent sheets give way to cords of tumor cells that separate the smooth muscle bundles. Compare the much more open pattern in EPS.',
-'Rounded nests surround irregular islands of pale geographic necrosis. Dense pink hyaline material can resemble keratin. Look for the rims of viable cells.'
+'Rounded nests surround irregular islands of pale geographic necrosis. Dense pink hyaline material can resemble keratin. Look for the rims of viable cells.',
+'Find the tiny pink nodule in the lining. The muscle beneath it remains intact. Switch to ETT and compare the scale of the two lesions.',
+'Red pools of blood alternate with pale necrosis. Darker bands of viable tumor remain between them. Look for the ragged edge where tumor enters muscle.'
 ][i]},
-{id:'surface',t:['Implantation bed','Gland loss','Displaced lining'][i],x:-21.5,y:852.2,w:11100,h:7520,pl:1,
+{id:'surface',t:['Implantation bed','Gland loss','Displaced lining','Intact lining','Surface erosion'][i],x:-21.5,y:852.2,w:11100,h:7520,pl:1,
 s:[
 'Follow the glands from the cavity into decidua. They vary in caliber and course, but the implantation site forms no discrete mass. Switch to the tumors at this same level.',
 'Most glands disappear into sheets of tumor. Look for a few narrow profiles in residual islands of stroma and among the tumor cells. Compare the gland-rich decidua in EPS.',
-'The nodule bows the lining into the cavity. Glands shorten over its crown and fan out at its shoulders. Switch to Normal to trace the original contour of both walls.'
+'The nodule bows the lining into the cavity. Glands shorten over its crown and fan out at its shoulders. Switch to Normal to trace the original contour of both walls.',
+'The surface is intact over a small, well-defined focus. Compare the much greater displacement of the lining over ETT.',
+'Follow the surface until the gland openings give way to blood and fibrin. The tumor has eroded the lining here. Compare the intact covering over ETT.'
 ][i]},
-{id:'glands',t:['Glands in decidua','Entrapped gland','Cohesive nests'][i],x:-20.472,y:852.61,w:972,pl:1,
+{id:'endometrium',t:['Decidual reaction','Endometrial replacement','Viable nests','Hyalinized nodule','Viable borders'][i],x:-20.84,y:851.71,w:3780,h:3280,pl:1,
+s:[
+'Large cells lie among coiled glands throughout the decidua. Compare this distributed reaction with the sharply localized placental site nodule.',
+'Sheets of tumor occupy much of this field. Look for the few remaining glands and islands of endometrial stroma.',
+'Look for groups of viable cells around islands of necrosis. Compare the proportion of cells to pink extracellular material in PSN.',
+'The entire nodule fits in this field. Follow its scalloped edge and the glands bending around it. Sparse cells lie in abundant pink hyaline material.',
+'Find the viable cells at the edges of hemorrhage and necrosis. Unlike a molar gestation, this tumor contains no chorionic villi.'
+][i]},
+{id:'glands',t:['Glands in decidua','Entrapped gland','Cohesive nests','Scalloped edge','Hemorrhage'][i],x:-20.472,y:852.61,w:972,pl:1,
 s:[
 'Follow the intact epithelium past groups of large trophoblastic cells. The winding glands and pale luminal secretion reflect recent pregnancy and are not specific to EPS.',
 'Trace the compressed gland to its rounded end. Some stroma clings to it, but the tumor also comes right up to the gland. Compare the much broader glands in EPS.',
-'At this depth the nodule has replaced the glands. Look at the pink material between nests of viable tumor cells. The residual lining lies closer to the cavity.'
+'At this depth the nodule has replaced the glands. Look at the pink material between nests of viable tumor cells. The residual lining lies closer to the cavity.',
+'Follow the edge of the nodule. Small groups of cells lie in dense pink material next to the remaining endometrium. Compare the more cellular nests of ETT.',
+'This pool contains extravasated red cells. Trace its irregular edge to find viable tumor. Switch to PSTT to see a residual gland at this location.'
 ][i]},
-{id:'lining',t:['Preserved glands','Confluent sheets','Geographic necrosis'][i],x:-21.7062,y:849.6253,w:1160,pl:1,
+{id:'lining',t:['Preserved glands','Confluent sheets','Geographic necrosis','Deep endometrium','Tumor necrosis'][i],x:-21.7062,y:849.6253,w:1160,pl:1,
 s:[
 'The plane of section catches the coiled glands at different angles. Follow the epithelium around each profile. Decidua and implantation-site trophoblast lie between them.',
 'Sheets of intermediate trophoblast replace the glandular tissue here. Look for islands of pink fibrinoid. Switch to EPS to see the preserved glands.',
-'Trace the irregular border between pale necrotic tissue and viable nests. Look for nuclear debris and dense pink hyaline material along the rim.'
+'Trace the irregular border between pale necrotic tissue and viable nests. Look for nuclear debris and dense pink hyaline material along the rim.',
+'Here the section has passed beyond the nodule. The deeper glands and intervening stroma remain recognizable. Compare their loss in the malignant tumors.',
+'Nuclear debris and ghost outlines mark dead tumor. Look for surviving cells at its margin. Compare the distribution of necrosis in ETT.'
 ][i]},
-{id:'edge',t:['Beyond the reaction','Dissecting the muscle','Nodular border'][i],x:-16.9885,y:845.8335,w:7200,h:6800,pl:1,
+{id:'edge',t:['Beyond the reaction','Dissecting the muscle','Nodular border','Spared muscle','Myometrial invasion'][i],x:-16.9885,y:845.8335,w:7200,h:6800,pl:1,
 s:[
 'Beyond the superficial reaction the myometrium remains intact. Follow the uninterrupted fascicles and compare PSTT.',
 'Irregular columns and smaller groups of tumor cells extend between pink muscle bundles. Switch to ETT and follow the contour of the nodule.',
-'Follow the smooth muscle bundles curving around the nodule. Compare this pushing border with the irregular tongues of PSTT.'
+'Follow the smooth muscle bundles curving around the nodule. Compare this pushing border with the irregular tongues of PSTT.',
+'This muscle lies well beyond the small endometrial nodule. Compare the infiltrative fronts of PSTT and choriocarcinoma in this field.',
+'Irregular groups of tumor cells extend into the myometrium among residual muscle bundles. Look for intervening hemorrhage.'
 ][i]},
-{id:'vessel',t:ett?'Vessel in a nest':'Vessel wall',x:-19.26,y:849.38,w:1370,pl:1,
+{id:'vessel',t:['Vessel wall','Vessel wall','Vessel in a nest','Uninvolved wall','Vascular invasion'][i],x:-19.26,y:849.38,w:1370,pl:1,
 s:[
 'Trophoblast and fibrinoid enter a remodeled maternal vessel wall. Vessel involvement can occur in a benign implantation site. Check the surrounding architecture and Ki-67.',
 'Large mononuclear cells replace much of this vessel wall with a cuff of fibrinoid. Follow the tumor into adjacent muscle. Compare EPS at the same location.',
-'A small vessel lies within a viable nest. Compare the larger vessels with mural implantation-site trophoblast in PSTT and EPS.'
+'A small vessel lies within a viable nest. Compare the larger vessels with mural implantation-site trophoblast in PSTT and EPS.',
+'The nodule is confined to the lining. Compare the intact muscle here with the remodeled vessels of EPS and the vascular invasion in choriocarcinoma.',
+'Tumor disrupts a vessel wall beside the blood. Trace the residual smooth muscle and compare the orderly remodeling in EPS.'
 ][i]},
-{id:'cytology',t:['Multinucleated cells','Implantation-site cells','Epithelioid cells'][i],...cells,w:266,
+{id:'cytology',t:['Multinucleated cells','Implantation-site cells','Epithelioid cells','Scattered trophoblast','Biphasic growth'][i],...cells,w:312,
 s:[
 'Look for abundant pink cytoplasm with several nuclei in one cell. Even striking nuclear variation can occur in this benign reaction.',
 'Most cells have a single enlarged, irregular nucleus with conspicuous nucleoli and abundant cytoplasm. Compare the multinucleated forms in EPS.',
-'Relatively uniform polygonal cells have distinct outlines and pale to eosinophilic cytoplasm. Compare their size and cohesion with PSTT.'
+'Relatively uniform polygonal cells have distinct outlines and pale to eosinophilic cytoplasm. Compare their size and cohesion with PSTT.',
+'Scattered chorionic-type intermediate cells have variable amounts of pale or pink cytoplasm. Some degenerating cells have large, dark nuclei. Compare the crowded nests of ETT.',
+'Paler mononuclear cytotrophoblast lies against dark, multinucleated syncytiotrophoblast. Intermediate cells also occur. Trace the shared rim of cytoplasm around clusters of nuclei.'
 ][i]},
 {id:'hpl',stain:'hpl',t:'Placental lactogen',...cells,w:775,
-s:ett?'Only scattered cells show brown cytoplasmic human placental lactogen (hPL) in this example. Compare the extensive staining in PSTT.':
-'Human placental lactogen (hPL) stains the cytoplasm of implantation-site trophoblast strongly in both EPS and PSTT. Compare the focal reaction in ETT.'},
+s:[
+'Human placental lactogen (hPL) strongly labels the cytoplasm of implantation-site trophoblast. Compare PSTT, which shares this pattern.',
+'Extensive cytoplasmic hPL supports implantation-site differentiation. Compare EPS and check proliferation before interpreting the large cells.',
+'Only scattered cells show brown cytoplasmic hPL here. Compare the extensive staining in PSTT.',
+'Look for weak, focal cytoplasmic hPL in the sparse cells. Compare the much stronger reaction in EPS.',
+'Some cells show focal hPL staining. Compare the strong, widespread reaction in PSTT and the distribution of β-hCG in this tumor.'
+][i]},
 {id:'p63',stain:'p63',t:'Nuclear p63',...cells,w:568,
-s:ett?'Brown nuclear p63 supports chorionic-type differentiation here. Squamous carcinoma can also express p63, so this stain alone cannot establish ETT.':
-'The implantation-site trophoblast nuclei remain blue. Select ETT to see nuclear p63 staining in chorionic-type intermediate trophoblast.'},
+s:[
+'Implantation-site trophoblast nuclei remain blue. Switch to PSN or ETT for nuclear p63 in chorionic-type cells.',
+'These tumor nuclei lack p63. Compare ETT and PSN, which both show positive nuclei.',
+'Brown nuclei support chorionic-type differentiation. PSN and squamous carcinoma can also express p63. Use the growth pattern and the rest of the panel.',
+'Nuclei of chorionic-type intermediate cells stain brown. ETT shares this marker. Compare the cellularity, necrosis and Ki-67 staining in the two lesions.',
+'Most nuclei are blue. Occasional mononuclear cells can express p63. Compare the extensive nuclear reaction in ETT.'
+][i]},
 {id:'ki67',stain:'ki67',t:'Proliferation',...cells,w:472,
-s:eps?'The implantation-site cells are essentially Ki-67 negative despite their size and nuclear variation. Compare the cycling nuclei in PSTT.':
-'Brown Ki-67 labels a subset of tumor nuclei. Compare the nearly absent labeling in EPS. Interpret proliferation with the growth pattern and the other stains.'}
+s:[
+'The implantation-site cells are essentially Ki-67 negative despite their size and nuclear variation. Compare the cycling nuclei in PSTT.',
+'A subset of tumor nuclei stains brown. Compare the nearly absent labeling in EPS and the numerous cycling cells in choriocarcinoma.',
+'A subset of tumor nuclei stains brown. Compare the sparse labeling in a typical PSN.',
+'Very few trophoblast nuclei label in this typical nodule. An unusually cellular or proliferative lesion warrants closer assessment for atypical features.',
+'Many mononuclear tumor cells have brown nuclei. Compare them with the adjacent multinucleated syncytiotrophoblast, which shows little proliferative activity.'
+][i]},
+{id:'hcg',stain:'hcg',t:'β-hCG',...cells,w:568,
+s:[
+'Implantation-site trophoblast shows no appreciable β-hCG here. Compare the abundant hPL in the same cells.',
+'Rare cells can express β-hCG in PSTT. Compare the much stronger staining of syncytiotrophoblast in choriocarcinoma.',
+'Scattered tumor cells show focal cytoplasmic β-hCG. Compare the strong syncytial pattern in choriocarcinoma.',
+'This nodule shows no appreciable β-hCG staining. Switch to choriocarcinoma to identify the cells that produce it in abundance.',
+'The brown cytoplasm highlights syncytiotrophoblast. Compare the Ki-67 stain to see how proliferation and hormone production are distributed between different cell populations.'
+][i]}
 ]}
 })
 }
@@ -1237,7 +1293,7 @@ s:"Compare the small, dark lymphocytes above with the larger tumor cells below. 
 ...placentalCases(),
 ...molarCases(),
 chorioamnionitisCase(),
-...intermediateTrophoblastCases(),
+...uterineTrophoblastCases(),
 {id:'hgsc',name:'High-grade serous ovarian carcinoma',short:'Serous carcinoma',type:'Tumors',system:'Female reproductive',sex:0,stains:['p53'],
 aliases:'HGSC HGSOC high grade serous tubo-ovarian ovarian cancer fallopian tube fimbria STIC p53 omental cake peritoneal implants carcinomatosis',
 summary:'Follow a high-grade serous carcinoma from the right adnexa to the opposite ovary, liver surface, omentum and rectouterine pouch. Compare p53 in each site.',
@@ -23996,7 +24052,7 @@ $N[472]=mix(252*exp(-0.29*h-$N[5]-0.76*$N[6]),71,m)
 }
 function addTrophoblastSites(list,uterus){
 const at=list.indexOf(uterus);
-for(const path of ['eps','pstt','ett'])list.splice(at,0,
+for(const path of ['eps','pstt','ett','psn','choriocarcinoma'])list.splice(at,0,
 {name:'Uterus',path,sex:0,sh:uterus.sh,ext:12.9,uterus,fn:trophoblastSite})
 }
 function siteLift(s){
@@ -24006,14 +24062,16 @@ function siteRadius(g,h,j,p){
 return 7+19*p+12*sin(g/106+h*7)+5*sin(g/37+j*6)
 }
 function siteGland(x,y,px,t,g,tm,kind,probe){
-const eps=kind==='eps',ett=kind==='ett',s=t-35500,
-w=sstep(ett?8600:11100,ett?5000:6000,abs(s)),
-bow=ett?0.16*s*sstep(8000,2150,abs(s))*sstep(0,2430,g):0,
+const eps=kind==='eps',ett=kind==='ett',psn=kind==='psn',s=t-35500,
+outer=psn?3180:ett?8600:11100,inner=psn?1680:ett?5000:6000,
+w=sstep(outer,inner,abs(s)),
+bow=ett?0.16*s*sstep(8000,2150,abs(s))*sstep(0,2430,g):
+psn?0.42*s*sstep(3040,1570,abs(s))*sstep(1520,0,abs(g-1550)):0,
 bend=(ett?163:198)*(vnoise(t/830,g/436,9760)-0.5)
 +(ett?46:81)*(vnoise(t/380,g/198,9761)-0.5),
 u=t-bow+w*bend,k=floor((u+170)/210),centre=(k+0.5)*210-170,
 hk=h2(k,0,361),v=h2(k,1,361),p=h2(k,0,9762),j=h2(k,1,9762),
-dist=abs(centre-35500),a=sstep(ett?8600:11100,ett?5000:6000,dist),
+dist=abs(centre-35500),a=sstep(outer,inner,dist),
 r=11+5*hk,base=tm-170-370*v-r;
 let lo=0,hi=base,rad=r;
 if(eps){
@@ -24031,6 +24089,17 @@ const roof=5520-sqrt(mx(0,5360*5360-0.69*0.69*dist*dist))+siteLift(dist);
 hi=mix(base,mn(base,mx(0,roof-204)*(0.53+0.3*j)),a);
 if(p<0.32*sstep(4700,900,dist))hi=-1000;
 rad*=1-a*(0.33+0.34*p)
+}else if(psn){
+if(dist<1300){
+const half=sqrt(985*985-(0.61*dist-108)**2);
+if(g<1550)hi=1550-half-92-181*j;
+else lo=1550+half+108+165*p
+}
+rad*=1-0.22*a
+}else if(kind==='choriocarcinoma'){
+const pressure=sstep(10700,3250,dist);
+hi=dist<3690||p<pressure*0.74?-1000:base*(1-pressure*(0.54+0.32*v));
+rad*=1-pressure*(0.33+0.38*j)
 }else{
 const pressure=sstep(10900,1600,dist);
 hi=base*(1-pressure*(0.38+0.5*v));
@@ -24041,7 +24110,7 @@ rad*=1-pressure*(0.44+0.28*j)
 const jitter=-(hk-0.5)*46+24*sin(g/190+hk*9)+40*(vnoise(x/850,y/850,360)-0.5),
 dx=u-centre+(1-0.69*a)*jitter,
 dz=mx(lo-g,g-hi),dl=hyp(dx,mx(0,dz))-rad,
-thick=19-(eps?0:7*a),room=mn(dl-thick,g-19);
+thick=19-(eps?0:psn?3*a:7*a),room=mn(dl-thick,g-19);
 if(room>0||probe)return room;
 if(dl<0){
 gLab='Gland lumen';
@@ -24073,19 +24142,42 @@ const w=det(px,4,16);
 $N[3]=mix(0.14,$N[3],w);$N[4]=mix(0.36,$N[4],w);oR*=w;
 gLab='Spiral arteriole';return true
 }
+function choriocarcinomaLift(s){
+const d=abs(s);
+return sstep(7900,2400,d)*(373-282*sstep(2700,500,d)
++92*(vnoise(s/418,0,9970)-0.5)+37*(vnoise(s/90,0,9971)-0.5))
+}
 function trophoblastSite(x,y,px,d,o){
 const a=x+19450,b=y-849600,u=-0.837*a-0.547*b,z=d*1000,
-kind=o.path,ett=kind==='ett';
-if(z<(ett?-645:0)||abs(u)>14400||!curveAt(o.uterus.cv,x/1000,y/1000)||$N[42]>=0)return false;
+kind=o.path,ett=kind==='ett',psn=kind==='psn',cc=kind==='choriocarcinoma';
+if(z<(ett||cc?-645:0)||psn&&(z>=3600||abs(u)>4270)||abs(u)>14400||!curveAt(o.uterus.cv,x/1000,y/1000)||$N[42]>=0)return false;
 const tm=3600-400*sstep(7,0,$N[41]-21);
 let t=0,g=z,lining=false;
 if(z<tm){
 if($N[41]<=21)return false;
 const h=mx(-z,0);
 t=1000*sarc(o.sh,(x+0.547*h)/1000,(y-0.837*h)/1000);
-lining=abs(t-35500)<(ett?8850:11400);
-if(ett)g+=siteLift(t-35500);
-if(!lining||g<0)return false
+const s=t-35500;
+lining=abs(s)<(psn?3320:ett?8850:11400);
+if(!lining)return false;
+if(ett)g+=siteLift(s);
+if(cc)g+=choriocarcinomaLift(s);
+if(g<0)return false;
+if(cc){
+const lip=3180-abs(s)+66*(vnoise(x/67,y/75,9972)-0.5);
+if(lip>0&&g<19+sstep(0,265,lip)*(35+138*vnoise(x/157,y/248,9973))){
+if(vnoise(x/133,y/96,9974)+0.22*(vnoise(x/35,y/23,9975)-0.5)>0.74){
+trophoblastFibrin(x,y,px,false);gLab='Choriocarcinoma · surface fibrin'
+}else{
+blood(x,y,px);gLab='Choriocarcinoma · surface clot'
+}
+return
+}
+}
+if(psn){
+const margin=psnMargin(x,y,t,z);
+if(margin>=0){placentalSiteNodule(x,y,px,margin);return}
+}
 }
 if(ett){
 const push=sstep(3250,540,z),q=hyp(0.69*mix(u,t-35500,push),z-5520),
@@ -24097,14 +24189,16 @@ smusL(5520*atan2(0.69*u,z-5520),q,px);gLab='Myometrium';return
 }
 if(!lining)return false
 }
-if(!ett&&z>2600&&z<5300&&implantationVessels(x,y,px,kind))return;
+const implantation=kind==='eps'||kind==='pstt';
+if(implantation&&z>2600&&z<5300&&implantationVessels(x,y,px,kind))return;
 let clearance=1e5;
 if(lining&&px<30){
 clearance=siteGland(x,y,px,t,g,tm,kind,false);
 if(clearance<=0)return;
 if(kind==='eps'&&px<16&&siteArteriole(x,y,px,o.sh,tm))return
 }
-if(!ett&&implantationBed(x,y,px,kind,z,tm,u,clearance))return;
+if(cc&&choriocarcinoma(x,y,px,u,z,tm,clearance))return;
+if(implantation&&implantationBed(x,y,px,kind,z,tm,u,clearance))return;
 if(!lining)return false;
 if(px>=30){gLab='Mucosa';$N[3]+=0.2;$N[4]+=0.23;return}
 const saved=$N[200];
@@ -24219,14 +24313,14 @@ if(hyaline<0){trophoblastFibrin(x,y,px,true);return}
 trophoblastCells(x,y,px,'ett',mn(hyaline,radius-vein))
 }
 function trophoblastCells(x,y,px,kind,room){
-const eps=kind==='eps',ett=kind==='ett',hpl=stainMode==='hpl',
+const eps=kind==='eps',ett=kind==='ett',hpl=stainMode==='hpl',hcg=stainMode==='hcg'&&!eps,
 p63=stainMode==='p63'&&ett,ki=stainMode==='ki67'&&!eps,
 w=det(px,1.23,ett?5:7),detail=detL(px,2,ett?9:13),
 field=vnoise(x/217,y/180,9900)-0.5;
 gLab=eps?'EPS · implantation-site trophoblast':ett?'ETT · chorionic-type trophoblast':'PSTT · implantation-site trophoblast';
 const H=hpl?(eps?0.242:ett?0.264:0.293):p63?0.155:ki?(ett?0.245:0.221):eps?0.207:ett?0.281:0.249,
 E=(eps?0.488:ett?0.3:0.424)+0.158*field,
-M=hpl?(eps?0.722:ett?0.065:0.683):p63?0.171:ki?(ett?0.057:0.041):0;
+M=hpl?(eps?0.722:ett?0.065:0.683):hcg?(ett?0.029:0.006):p63?0.171:ki?(ett?0.057:0.041):0;
 $N[3]=H;$N[4]=E;$N[391]=M;
 if(!M)$N[6]+=0.019*(1-w);
 if(!detail)return;
@@ -24287,11 +24381,200 @@ const edge=sstep(0.25,4.9,room),m=cover*edge;
 $N[3]=mix(H,0.059+0.043*(1-q)+nucleus*edge*(1-0.196*sstep(0.56,1.55,px)),w)
 -(p63?0.21:hpl&&!ett?0:ki?0.12:0.064)*w*(1-w);
 $N[4]+=w*(0.72*nucleolus*edge-0.216*m);
-if(hpl){
+if(hcg){
+const positive=h2(i,j,9915)<(ett?0.064:multi?0.29:0);
+$N[391]=mix(M,positive?(1-m)*(1-0.69*cleft)*(0.51+0.14*z+0.055*grain):0,w)
+}else if(hpl){
 const positive=!ett||h2(i,j,9914)<0.092,
 cyt=positive?(1-m)*(1-0.69*cleft)*(0.76+0.2*z+0.081*grain)*(ett?0.68:1):0;
 $N[391]=mix(M,cyt,w)+(ett?0:0.103)*w*(1-w)
 }else if(p63||ki)$N[391]=mix(M,pos?m*(0.87+0.12*q):0,w)*(1-(p63?0.22:0)*w*(1-w))
+}
+function choriocarcinoma(x,y,px,u,z,tm,clearance){
+const d=5470-hyp(0.603*u,z-4710);
+if(d< -2180)return false;
+const a=x+21396,b=y-851106,
+drift=vnoise(x/1380,y/1490,10010)-0.5,
+fingers=vnoise((0.83*x+0.55*y)/631,(0.55*x-0.83*y)/209,10011)-0.5,
+fine=vnoise(x/85,y/74,10012)-0.5,
+rough=d+1830*drift+1050*fingers+210*fine,
+gap=clearance-mx(0,31+88*fine+53*drift)*sstep(0,165,z),
+front=mn(gap,mx(rough,3500-abs(u)-mx(0,z-2650)));
+if(front<=0)return false;
+const artery=SITE_ARTERIES[0],dx=x-artery[0],dy=y-artery[1];
+let tongue=0;
+if(abs(dx)<850&&abs(dy)<640){
+const jag=48*(vnoise(x/62,y/75,10024)-0.5);
+tongue=mx(0,jag+mx(106-hyp((dx-40)*0.79,dy+13),
+mn(dx-32,89+0.22*mn(280,dx)-hyp(mx(0,dx-597),dy-21-36*sin(dx/51)))));
+if(chorioArtery(x,y,px,dx,dy,jag,tongue,artery))return true
+}
+const t=x+172*vnoise(x/369,y/311,10013)+29*vnoise(x/61,y/66,10014),
+v=y+137*vnoise(x/301,y/378,10015)+26*vnoise(y/55,x/71,10016),
+patch=vnoise(t/375,v/307,10017)-0.5,
+coarse=vnoise(t/1650,v/1180,10018)-0.5,
+loss=mn(front-112,2710*coarse+808*patch+152*fine+370*sstep(510,3490,d)
+-263+183*sstep(tm+480,tm-1460,z)-1800*sstep(1010,305,hyp(a,b)));
+if(loss>0&&!tongue){
+const debris=1270*(vnoise(t/875,v/682,10019)-0.5)+515*patch+136*fine;
+if(debris>0){
+geographicNecrosis(x,y,px,-mn(debris,loss),'Choriocarcinoma · necrosis');
+oR+=0.24*sstep(264,0,debris);
+}else chorioBlood(x,y,px);
+return true
+}
+unitBorder(0.84*t+0.46*v,0.77*v-0.52*t,176,0.89,10021,39,1);
+const facing=$N[15]+102*(vnoise(x/273,y/218,10022)-0.5)+22*fine-11,
+cord=mn(-loss,mn(facing,front));
+if(cord<0&&!tongue){
+if(front<150&&z>tm-640)return false;
+chorioBlood(x,y,px);return true
+}
+chorioCells(x,y,px,mx(cord,tongue));
+return true
+}
+function chorioBlood(x,y,px){
+blood(x,y,px);
+const f=vnoise(x/237,y/158,10023);
+oR*=0.66+0.44*f;$N[4]+=0.13*(1-f);
+if(gLab==='Blood')gLab='Choriocarcinoma · hemorrhage'
+}
+function chorioArtery(x,y,px,dx,dy,jag,tip,artery){
+const r=artery[2],s=artery[4],c=sqrt(1-s*s),a=artery[3]*(c*dx+s*dy),b=c*dy-s*dx,
+th=atan2(b,a),h=hyp(a,b)-r*(0.93+0.099*sin(3*th)+0.055*sin(7*th+artery[0])),
+wall=115-h+21*sin(th*5)+jag;
+if(wall<=0)return false;
+if(tip>0){
+chorioCells(x,y,px,tip);
+if(h>0&&h<89)gLab='Choriocarcinoma · vascular invasion'
+}else if(h<0){
+blood(x,y,px);if(gLab==='Blood')gLab='Maternal blood'
+}else if(h<2.4){
+vsEndothelium(th*r,h,px);gLab='Maternal endothelium'
+}else{
+smusL(th*r,h,px);gLab='Maternal artery · residual media'
+}
+return true
+}
+function chorioCells(x,y,px,room){
+const patch=vnoise(x/71,y/87,10025),fold=vnoise(x/32,y/37,10026),
+rim=16+31*(patch-0.5)+17*(fold-0.5)-room,
+sync=rim>0,hcg=stainMode==='hcg',hpl=stainMode==='hpl',
+p63=stainMode==='p63',ki=stainMode==='ki67',
+w=det(px,1.1,sync?5.3:6),detail=detL(px,2,11),
+bound=mn(room,abs(rim)),edge=sstep(0,3.7,bound),
+reactive=hpl&&sync&&vnoise(x/91,y/68,10027)>0.69;
+const diffuse=px>3&&px<96?0.103*sstep(3,10,px)*detL(px,16,96)*lowGrain(x,y):0,
+H=(sync?(hcg?0.55:0.434):ki?0.235:0.38)+diffuse,
+E=sync?0.714:0.333,M=sync?(hcg?0.761:reactive?0.51:0):ki?0.195:p63?0.011:hpl?0.026:0;
+gLab=sync?'Choriocarcinoma · syncytiotrophoblast':'Choriocarcinoma · cytotrophoblast';
+$N[3]=H;$N[4]=E+0.102*(patch-0.5);$N[391]=M;
+if(!detail)return;
+const tx=x+12*vnoise(x/57,y/48,10028)+0.62*speck(x/9,y/9),
+ty=y+13*vnoise(x/53,y/61,10029)+0.69*speck(y/8,x/8),
+size=sync?10.2:17.9,seed=sync?10030:10031;
+if(sync)voro(tx,ty,size,0.63,seed);
+else unitBorder(0.81*tx-0.587*ty,0.587*tx+0.81*ty,size,0.63,seed,4.43,1);
+const i=vI,j=vJ,q=h2(i,j,10032),t=h2(i,j,10033),cycle=h2(i,j,10034),
+intermediate=!sync&&t<0.21,
+grain=speck(x/4.1,y/4.1),
+border=sync?bound:mn(bound,$N[15]),
+inter=sstep(0.8,-0.55,border),
+cyt=sync?0.779+0.19*(fold-0.5):intermediate?0.568+0.12*q:0.207+0.219*q;
+if(intermediate)gLab='Choriocarcinoma · intermediate trophoblast';
+$N[4]+=detail*(cyt-E+0.14*grain+0.13*line(abs(border-0.93),0.49,px)-0.189*inter);
+if(!w)return;
+const reach=cellInr(i,j,size,0.63,seed),
+ang=PI*h2(i,j,10035),co=cos(ang),si=sin(ang),
+u=$N[8]*co+$N[9]*si,v=$N[9]*co-$N[8]*si;
+let n=0,m=0,dot=0;
+if(t<(sync?0.87:0.96)&&bound>0){
+const r=mn(reach,sync?3.58+2.03*q:5.3+3.7*t),b=r*(sync?0.66+0.22*q:0.77+0.19*q);
+if(!sync&&cycle<0.033&&r>4){
+const f=abs(v),a=q<0.33?mx(u,0.866*f-0.5*u):abs(u),
+d=q<0.33&&a>u?abs(0.5*f+0.866*u):f;
+m=aa(1.29+0.85*speck(u,v)+0.36*sin(4*d)-hyp(a-r*0.53+0.071*d*d,0.33*d),px);
+n=3.47*m;if(m*w>0.44)gLab='Choriocarcinoma · mitotic figure'
+}else{
+n=nucl(u+0.32*v*(q-0.5),v+0.39*sin(u*0.87+6*q),r,b,1,0,px,
+sync?2.81+0.63*t:2.09+0.51*q,sync?0.18:0.62+0.17*q);
+m=$N[22];
+if(!sync&&m&&px<1.72&&r>3.9){
+dot=m*det(px,0.52,1.72)*aa(0.83+0.55*t-hyp(u-0.33*r*(q-0.5),v+0.27*b),px);
+n+=1.61*dot
+}
+}
+}
+m*=edge;
+$N[3]=mix(H,0.072+0.054*q+n*edge*(1-0.18*sstep(0.59,1.79,px)),w)-(ki?0.18:0.074)*w*(1-w);
+$N[4]+=w*(0.78*dot*edge-0.23*m);
+if(!sync&&(p63||ki)){
+const positive=ki?cycle<0.78:!intermediate&&h2(i,j,10036)<0.067;
+$N[391]=mix(M,positive?0.96*m:0,w)
+}else if(hpl||hcg){
+const signal=sync?(hcg?0.949:reactive?0.68:0):hpl&&intermediate&&h2(i,j,10037)<0.23?0.59:0;
+$N[391]=mix(M,signal*(1-m)*(0.95+0.098*grain)*(1-0.5*inter),w)
+}
+}
+function psnMargin(x,y,t,g){
+const q=hyp(0.61*(t-35500),g-1550);
+if(q>=985)return -1;
+return 875-q+154*(vnoise(x/418,y/356,9930)-0.5)
++49*(vnoise(x/142,y/137,9931)-0.5)+12*(vnoise(x/41,y/56,9932)-0.5)
+}
+function placentalSiteNodule(x,y,px,margin){
+const p63=stainMode==='p63',hpl=stainMode==='hpl',ki=stainMode==='ki67',
+a=0.837*x+0.547*y-4.5,b=0.837*y-0.547*x-38,
+u=a+44*vnoise(x/203,y/257,9933)+12*vnoise(x/65,y/88,9943),
+v=b+79*vnoise(x/296,y/318,9934)+21*vnoise(x/94,y/96,9935)+11*vnoise(x/66,y/76,9944),
+outer=sstep(610,295,margin),rim=sstep(61,18,margin),
+patch=vnoise(u/172,v/104,9936),cord=vnoise(u/182,v/49,9937),
+field=0.63*cord+0.37*patch,band=sstep(0.34,0.77,field),
+density=(0.067+0.67*band*band)*(0.36+0.64*outer)*(1-0.96*rim),
+lymph=rim*sstep(0.32,0.73,patch),
+fine=detL(px,2,13),w=det(px,1.3,6.3),
+pink=0.707+0.13*(patch-0.5)+0.137*(vnoise(x/73,y/61,9938)-0.5),
+H=0.037+(p63?0.075:0.171)*density+0.17*lymph,
+E=0.949*pink-0.373*density-0.14*lymph,
+M=(p63?0.112:hpl?0.04:ki?0.0027:0)*density;
+gLab=density>0.28?'PSN · chorionic-type trophoblast':'PSN · hyaline material';
+$N[3]=H;$N[4]=E;$N[391]=M;
+if(!fine)return;
+const hyaline=pink+0.12*speck(x/6,y/6)+0.09*(vnoise(u/48,v/6,9939)-0.5);
+let e=hyaline,h=0.037,dab=0;
+if(fine>0.45)gLab='PSN · hyaline material';
+if(margin<54){
+voro(x,y,10.2,0.54,9940);
+if($N[7]<4.2&&margin>0.65&&h2(vI,vJ,9941)<0.84*sstep(0.31,0.78,vnoise((x-$N[8])/86,(y-$N[9])/96,9953))){
+h+=nucl($N[8],$N[9],3.18,3.09,1,0,px,2.75,0.07)*sstep(0.65,3.5,mn(margin,54-margin));
+e=0.189;
+if(w>0.5)gLab='PSN · lymphocyte'
+}
+}else{
+const size=19.6,jit=0.65,seed=9942;
+unitBorder(u,v,size,jit,seed,6.3,1);
+const i=vI,j=vJ,r=h2(i,j,9945),s=h2(i,j,9946),
+cluster=0.63*vnoise((u-$N[8])/182,(v-$N[9])/49,9937)+0.37*vnoise((u-$N[8])/172,(v-$N[9])/104,9936),
+f=sstep(0.34,0.77,cluster),
+core=sstep(576,250,hyp(0.61*(u-$N[8]-448466),v-$N[9]-724298)),
+inside=mn(margin-54,mn($N[15]-0.41,9.5+4*r-hyp(0.92*$N[8],1.18*$N[9])));
+if(inside>0&&h2(i,j,9947)<(0.084+0.85*f*f)*(1-0.64*core)){
+const old=h2(i,j,9948)<0.13+0.32*core,
+angle=TAU*h2(i,j,9949),R=mn(cellInr(i,j,size,jit,seed)-1.15,(old?3.1:4.26)+1.62*s),
+ink=nucl($N[8],$N[9],R,R*(old?0.69:0.85),cos(angle),sin(angle),px,old?3.16:2.36,old?0.03:0.42),
+m=$N[22],edge=sstep(0,1.55,inside);
+h=0.051+ink*edge;
+e=mix(0.135,(old?0.6:0.48)-0.26*r+0.12*speck(x/4,y/4)-0.184*m,edge);
+if(fine>0.45)gLab=old?'PSN · degenerating trophoblast':'PSN · chorionic-type trophoblast';
+if(!old){
+if(p63&&h2(i,j,9950)<0.92||ki&&h2(i,j,9951)<0.022)dab=0.929*m*edge;
+if(hpl&&h2(i,j,9952)<0.13)dab=(1-m)*edge*(0.39+0.17*s)
+}
+}
+}
+$N[4]=mix(E,e,fine);
+$N[3]=mix(H,h,w);
+$N[391]=mix(M,dab,w)
 }
 function pcaDeposits(){
 NEW(add('Ilium',EL(116,867.5,7.65,4.8,-0.68,1.5),0.32,pcaBone,
@@ -26505,7 +26788,8 @@ function markStop(){
   $('count').textContent=(cur+1)+' / '+tour.length;
   if(!bare()){
     if(caseView&&!cur){ol.scrollTop=0;$('side').scrollTop=0}
-    else st.el.scrollIntoView({block:caseView?'center':'nearest'})}
+    // On short screens a finding can be taller than the list. Keep its title visible.
+    else st.el.scrollIntoView({block:!caseView?'nearest':st.el.offsetHeight>ol.clientHeight?'start':'center'})}
 }
 function go(i,done,auto,fromSearch=false){
   if(!tour.length)return;
