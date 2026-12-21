@@ -226,9 +226,21 @@ function intermediateTrophoblastCases(){
             'Confluent sheets give way to cords of tumor cells that separate the smooth muscle bundles. Compare the much more open pattern in EPS.',
             'Rounded nests surround irregular islands of pale geographic necrosis. Dense pink hyaline material can resemble keratin. Look for the rims of viable cells.'
           ][i]},
-        {id:'lining',t:['Preserved glands','Confluent sheets','Geographic necrosis'][i],x:-21.7032,y:849.6343,w:1160,pl:1,
+        {id:'surface',t:['Implantation bed','Gland loss','Displaced lining'][i],x:-21.5,y:852.2,w:11100,h:7520,pl:1,
           s:[
-            'Trace the narrow glands across the decidua. Clusters of implantation-site trophoblast occupy the spaces between them. The gland profiles remain intact.',
+            'Follow the glands from the cavity into decidua. They vary in caliber and course, but the implantation site forms no discrete mass. Switch to the tumors at this same level.',
+            'Most glands disappear into sheets of tumor. Look for a few narrow profiles in residual islands of stroma and among the tumor cells. Compare the gland-rich decidua in EPS.',
+            'The nodule bows the lining into the cavity. Glands shorten over its crown and fan out at its shoulders. Switch to Normal to trace the original contour of both walls.'
+          ][i]},
+        {id:'glands',t:['Glands in decidua','Entrapped gland','Cohesive nests'][i],x:-20.472,y:852.61,w:972,pl:1,
+          s:[
+            'Follow the intact epithelium past groups of large trophoblastic cells. The winding glands and pale luminal secretion reflect recent pregnancy and are not specific to EPS.',
+            'Trace the compressed gland to its rounded end. Some stroma clings to it, but the tumor also comes right up to the gland. Compare the much broader glands in EPS.',
+            'At this depth the nodule has replaced the glands. Look at the pink material between nests of viable tumor cells. The residual lining lies closer to the cavity.'
+          ][i]},
+        {id:'lining',t:['Preserved glands','Confluent sheets','Geographic necrosis'][i],x:-21.7062,y:849.6253,w:1160,pl:1,
+          s:[
+            'The plane of section catches the coiled glands at different angles. Follow the epithelium around each profile. Decidua and implantation-site trophoblast lie between them.',
             'Sheets of intermediate trophoblast replace the glandular tissue here. Look for islands of pink fibrinoid. Switch to EPS to see the preserved glands.',
             'Trace the irregular border between pale necrotic tissue and viable nests. Look for nuclear debris and dense pink hyaline material along the rim.'
           ][i]},
@@ -236,7 +248,7 @@ function intermediateTrophoblastCases(){
           s:[
             'Beyond the superficial reaction the myometrium remains intact. Follow the uninterrupted fascicles and compare PSTT.',
             'Irregular columns and smaller groups of tumor cells extend between pink muscle bundles. Switch to ETT and follow the contour of the nodule.',
-            'Trace the relatively sharp boundary between cohesive tumor nests and the surrounding muscle. Compare the irregular tongues of PSTT.'
+            'Follow the smooth muscle bundles curving around the nodule. Compare this pushing border with the irregular tongues of PSTT.'
           ][i]},
         {id:'vessel',t:ett?'Vessel in a nest':'Vessel wall',x:-19.26,y:849.38,w:1370,pl:1,
           s:[

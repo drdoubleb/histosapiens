@@ -105,6 +105,64 @@ for(const c of group){
   assert.equal(E.identify(x*1000,y*1000,0.25).part,expected[c.id])
 }
 
+// Sample the anterior lining in micrometres along and perpendicular to
+// the wall at the crown of the nodule. Count separate lumen crossings on
+// each transect, so simply widening a straight gland cannot mimic coiling.
+const lining=(t,d)=>E.identify(-21800+0.837*t+0.547*d,852930+0.547*t-0.837*d,3);
+function glands(id){
+  E.setPathology(id);
+  let area=0,coils=0,rims=0;
+  for(let t=-6000;t<=6000;t+=110){
+    let inside=false,crossings=0;
+    for(let d=120;d<=3300;d+=70){
+      const part=lining(t,d).part,lumen=part==='Gland lumen';
+      if(lumen||part==='Endometrial gland')area++;
+      if(lumen){
+        if(!inside)crossings++;
+        // Follow each sampled lumen in tumor to its epithelial rim.
+        // Only its mouth may open directly into the uterine cavity.
+        if(id==='pstt'||id==='ett')for(const [dt,dd] of [[1,0],[-1,0],[0,1],[0,-1]]){
+          for(let r=3;r<=900;r+=3){
+            const next=lining(t+r*dt,d+r*dd).part;
+            if(next==='Gland lumen')continue;
+            if(next==='Endometrial gland')rims++;
+            else assert(next==='Surface epithelium'||next==='Uterine cavity',
+              id+' gland lumen abuts '+next+' near '+[t,d]);
+            break
+          }
+        }
+      }
+      inside=lumen
+    }
+    if(crossings>=3)coils++
+  }
+  return {area,coils,rims}
+}
+const normalGlands=glands(''),eps=glands('eps'),pstt=glands('pstt'),ett=glands('ett');
+assert(eps.area>normalGlands.area*0.5&&eps.coils>10&&eps.coils>2*normalGlands.coils,'EPS coiled glands');
+assert(pstt.area<eps.area/3&&pstt.rims>25,'PSTT should retain only scattered intact glands');
+assert(ett.area<eps.area/3&&ett.rims>5,'ETT should compress the overlying glands');
+assert.deepEqual(glands(''),normalGlands,'glands after returning to normal');
+
+// Locate both walls independently from inside the canal. Its narrowing
+// should peak over the crown and fade towards both shoulders.
+for(const t of [-5000,-900,0,900,5000]){
+  const boundary=direction=>{
+    for(let d=-900;d>-3000&&d<400;d+=direction*8){
+      const {part}=lining(t,d);
+      if(part!=='Lumen'&&part!=='Uterine cavity')return d
+    }
+    assert.fail('missing uterine wall at '+t)
+  };
+  E.setPathology('');
+  const front=boundary(1),back=boundary(-1),posterior=lining(t,back-100);
+  E.setPathology('ett');
+  const lift=front-boundary(1);
+  assert(Math.abs(t)<1000?lift>520&&lift<730:lift>=0&&lift<250,'ETT displacement at '+t);
+  assert.equal(boundary(-1),back,'ETT shifted opposite wall');
+  assert.deepEqual(lining(t,back-100),posterior,'ETT changed opposite lining')
+}
+
 // Estimate nuclear and cytoplasmic localization by measuring brown signal
 // over H&E chromatin and over the rest of the cell separately. These are
 // pixel fractions in a teaching field, not clinical labeling indices.
@@ -143,4 +201,4 @@ for(const mode of markers){
   for(let i=group.length-1;i>=0;i--)assert.deepEqual(capture(group[i].id),snapshots[i],mode+' after comparison');
   assert.deepEqual(capture(''),normal,mode+' after reset')
 }
-console.log('Gestational cases passed. Maternal and fetal inflammation, uterine architecture, hPL, p63 and Ki-67.');
+console.log('Gestational cases passed. Maternal and fetal inflammation, uterine architecture and lining, hPL, p63 and Ki-67.');

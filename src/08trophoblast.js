@@ -1,5 +1,5 @@
 // Three independent examples in the lower corpus after pregnancy. Borrow
-// the uterine contour, including the same undisturbed canal and serosa.
+// the uterine contour and keep the opposite wall and serosa fixed.
 // Insert only after the ordinary organs have their seeds. The resting
 // uterus and other slides never visit a lesion or allocate a new grid.
 function addTrophoblastSites(list,uterus){
@@ -8,65 +8,188 @@ function addTrophoblastSites(list,uterus){
     {name:'Uterus',path,sex:0,sh:uterus.sh,ext:12.9,uterus,fn:trophoblastSite})
 }
 
-function trophoblastSite(x,y,px,d,o){
-  // u along the anterior wall, z depth from the endometrial surface.
-  const a=x+19450,b=y-849600,u=-0.837*a-0.547*b,z=d*1000;
-  if(z<24||abs(u)>14400||!curveAt(o.uterus.cv,x/1000,y/1000)||cvN>=0)return false;
-  const kind=o.path;
-  if(kind==='ett'){
-    const q=hyp(0.69*u,z-5520),margin=4930-q+590*(vnoise(x/1380,y/1670,9720)-0.5)
-      +186*(vnoise(x/321,y/242,9721)-0.5)+61*(vnoise(x/88,y/54,9722)-0.5);
-    if(margin<0)return false;
-    ettNodule(x,y,px,margin);return
+// The lining is displaced most over the crown of the nodule. Both the
+// epithelial openings and the gland bases use this same raised surface.
+function siteLift(s){
+  return 640*sstep(4780,240,abs(s))
+}
+
+// The end of a coiled tube is rounded in section. Hold its radius fixed
+// as the nuclear row turns the corner.
+function siteRadius(g,h,j,p){
+  return 7+19*p+12*sin(g/106+h*7)+5*sin(g/37+j*6)
+}
+
+// Follow whole gland profiles. Measure along the same arc as endoGland,
+// but bend the rows together before picking a gland. Its extent, loss or
+// entrapment belongs to the gland, never to a pixel of the tumor front.
+// Return the clearance for the neighbouring cells. At <=0 the epithelium
+// or lumen has already been drawn.
+function siteGland(x,y,px,t,g,tm,kind,probe){
+  const eps=kind==='eps',ett=kind==='ett',s=t-35500,
+    w=sstep(ett?8600:11100,ett?5000:6000,abs(s)),
+    bow=ett?0.16*s*sstep(8000,2150,abs(s))*sstep(0,2430,g):0,
+    bend=(ett?163:198)*(vnoise(t/830,g/436,9760)-0.5)
+      +(ett?46:81)*(vnoise(t/380,g/198,9761)-0.5),
+    u=t-bow+w*bend,k=floor((u+170)/210),centre=(k+0.5)*210-170,
+    hk=h2(k,0,361),v=h2(k,1,361),p=h2(k,0,9762),j=h2(k,1,9762),
+    dist=abs(centre-35500),a=sstep(ett?8600:11100,ett?5000:6000,dist),
+    r=11+5*hk,base=tm-170-370*v-r;
+  let lo=0,hi=base,rad=r;
+  if(eps){
+    // A coiled secretory gland may pass out of the plane several times.
+    // The short, sometimes nearly transverse profiles have two rounded ends.
+    // Shorten the bases locally around the large remodeled arteries.
+    const space=mn(abs(centre-34921),mn(abs(centre-39486),abs(centre-40941)));
+    const end=base-a*(176*j+663*sstep(601,172,space));
+    if(a>0.45&&p<0.83){
+      const span=435+666*j,i=floor(g/span),h=h2(k,i,9763);
+      lo=i?span*i+83+h*0.43*span:0;
+      hi=mn(end,span*(i+1)-85-0.23*span*h2(k,i,9764));
+      if(hi<lo)hi=-1000
+    }else hi=end;
+    rad+=a*siteRadius(mn(hi,mx(lo,g)),hk,j,p)
+  }else if(ett){
+    // The roof of the nodule in this gland's slot. Glands splay out
+    // towards its shoulders, and the shortest sit over its crown.
+    const roof=5520-sqrt(mx(0,5360*5360-0.69*0.69*dist*dist))+siteLift(dist);
+    hi=mix(base,mn(base,mx(0,roof-204)*(0.53+0.3*j)),a);
+    if(p<0.32*sstep(4700,900,dist))hi=-1000;
+    rad*=1-a*(0.33+0.34*p)
+  }else{
+    // PSTT leaves scattered compressed glands, sometimes entirely
+    // enclosed by tumor. Confluent sheets efface the intervening rows.
+    const pressure=sstep(10900,1600,dist);
+    hi=base*(1-pressure*(0.38+0.5*v));
+    if(p<0.59*pressure)hi=-1000;
+    else if(j<0.52*pressure)lo=hi*(0.36+0.52*hk);
+    rad*=1-pressure*(0.44+0.28*j)
   }
+  // Reserve the width of the broadest secretory profile on both sides
+  // of each slot. Neighbours never meet in a cut through a lumen.
+  const jitter=-(hk-0.5)*46+24*sin(g/190+hk*9)+40*(vnoise(x/850,y/850,360)-0.5),
+    dx=u-centre+(1-0.69*a)*jitter,
+    dz=mx(lo-g,g-hi),dl=hyp(dx,mx(0,dz))-rad,
+    thick=19-(eps?0:7*a),room=mn(dl-thick,g-19);
+  if(room>0||probe)return room;
+  if(dl<0){
+    gLab='Gland lumen';
+    if(eps){
+      const fill=a*sstep(18,210,g)*sstep(0.19,0.63,vnoise(x/80,y/86,9765));
+      oE+=fill*(0.12+0.09*secDetail*speck(x/5,y/5));oH+=0.018*fill
+    }
+  }else if(g-19<dl-thick){
+    gLab='Surface epithelium';colEpi(t,g,19,px,5.6,0,0,0.5)
+  }else{
+    gLab='Endometrial gland';
+    // Fit an integral number of cells between the two poles. Otherwise
+    // one row of nuclei would be sliced where the two arcs meet.
+    const cw=eps?7.5:6.3,
+      lower=(eps?r+a*siteRadius(hi,hk,j,p):rad)+0.64*thick,
+      upper=(eps?r+a*siteRadius(lo,hk,j,p):rad)+0.64*thick,
+      length=hi-lo+PI*0.5*(lower+upper),
+      q=lo>0&&g<lo?(dx<0?-length:length)-uterineQ(-g,dx,-lo,upper,0):uterineQ(g,dx,hi,lower,0);
+    colEpi(q*Math.round(length/cw)*cw/length,dl,thick,px,cw,0,k,eps?0.36:0.45);
+    if(eps&&dl<9)oE-=a*0.142*sstep(9,3,dl)
+  }
+  return room
+}
+
+// Preserve native spiral arterioles in the decidua wherever there is
+// still space. Check the vessel centre against the bent gland, as in
+// mucEndo, so a change in the gland course cannot slice the vessel.
+function siteArteriole(x,y,px,sh,tm){
+  voro(x,y,340,0.9,363);
+  if(vF>=15||h2(vI,vJ,364)>=0.3)return false;
+  const X=x-vDx,Y=y-vDy,g=1000*sdf(sh,X/1000,Y/1000);
+  if(g<=40||g>2680||siteGland(X,Y,px,1000*sarc(sh,X/1000,Y/1000),g,tm,'eps',true)<46)return false;
+  vesselRing(x,y,px,vDx,vDy,vF,15,7,vI*5+vJ);
+  const w=det(px,4,16);
+  oH=mix(0.14,oH,w);oE=mix(0.36,oE,w);oR*=w;
+  gLab='Spiral arteriole';return true
+}
+
+function trophoblastSite(x,y,px,d,o){
+  // u along the anterior wall, z depth from the resting surface. Project
+  // raised mucosa back to the near wall before measuring arc length. The
+  // distance field in the middle of the canal belongs to both walls.
+  const a=x+19450,b=y-849600,u=-0.837*a-0.547*b,z=d*1000,
+    kind=o.path,ett=kind==='ett';
+  if(z<(ett?-645:0)||abs(u)>14400||!curveAt(o.uterus.cv,x/1000,y/1000)||cvN>=0)return false;
+  const tm=3600-400*sstep(7,0,cvS-21);
+  let t=0,g=z,lining=false;
+  if(z<tm){
+    if(cvS<=21)return false;
+    const h=mx(-z,0);
+    t=1000*sarc(o.sh,(x+0.547*h)/1000,(y-0.837*h)/1000);
+    lining=abs(t-35500)<(ett?8850:11400);
+    if(ett)g+=siteLift(t-35500);
+    if(!lining||g<0)return false
+  }
+  if(ett){
+    const push=sstep(3250,540,z),q=hyp(0.69*mix(u,t-35500,push),z-5520),
+      margin=4930+430*push-q+(1-0.72*push)*(590*(vnoise(x/1380,y/1670,9720)-0.5)
+        +186*(vnoise(x/321,y/242,9721)-0.5)+61*(vnoise(x/88,y/54,9722)-0.5));
+    if(margin>=0){ettNodule(x,y,px,margin);return}
+    // Muscle bundles are swept tangentially around the pushing margin.
+    if(z>=tm&&margin> -155-248*vnoise(x/520,y/570,9766)){
+      smusL(5520*atan2(0.69*u,z-5520),q,px);gLab='Myometrium';return
+    }
+    if(!lining)return false
+  }
+  if(!ett&&z>2600&&z<5300&&implantationVessels(x,y,px,kind))return;
+  let clearance=1e5;
+  if(lining&&px<30){
+    clearance=siteGland(x,y,px,t,g,tm,kind,false);
+    if(clearance<=0)return;
+    if(kind==='eps'&&px<16&&siteArteriole(x,y,px,o.sh,tm))return
+  }
+  if(!ett&&implantationBed(x,y,px,kind,z,tm,u,clearance))return;
+  // Even in gaps between cords, use the same displaced endometrium.
+  // Falling through to the resting slide here would resurrect cut glands.
+  if(!lining)return false;
+  if(px>=30){gLab='Mucosa';oH+=0.2;oE+=0.23;return}
+  const saved=arcD;
+  arcD=cvS-21;
+  uterineStroma(x,y,px,z>tm-750,false);
+  arcD=saved
+}
+
+function implantationBed(x,y,px,kind,z,tm,u,clearance){
   const eps=kind==='eps',height=eps?2950:5320,
     edge=height-hyp(u*(eps?0.288:0.45),z-(eps?3070:5520))
        +920*(vnoise(x/1475,y/1272,9723)-0.5)+370*(vnoise(x/392,y/655,9724)-0.5);
   if(edge< -1340)return false;
-
-  // The vascular reaction is visible in both implantation-site examples.
-  // Leave the host around the artery intact between permeating cords.
-  if(implantationVessels(x,y,px,kind))return;
-  // Broad sheets in PSTT break into tongues between fascicles at the
-  // advancing front. In EPS keep those same bundles, and the glands
-  // between decidual cells, throughout the bed.
   const along=0.79*x+0.61*y,across=0.61*x-0.79*y,
     wave=across+160*vnoise(x/757,y/726,9725)+39*vnoise(x/114,y/160,9726),
     bundle=vnoise(along/647,wave/199,9727)-0.5,
     cord=vnoise(along/173,wave/58,9728)-0.5,
     small=vnoise(x/31,y/34,9729)-0.5,
     front=edge+1290*bundle+561*cord+114*small;
-  if(front<0)return false;
+  if(front<0||z<24)return false;
   if(eps){
-    // Retain the gland epithelium, openings and spiral arterioles of
-    // this very section. Only the intervening stroma is decidualized.
-    if(z<3600&&px<30){
-      tube(x,y,px,d,o.uterus);
-      if(gLab!=='Endometrial stroma'&&gLab!=='Stratum basalis')return;
-      oE=oH=0
-    }
     const groups=54*bundle+87*cord+61*small+19*vnoise(x/252,y/203,9730)
         -20-16*sstep(3300,5840,z)-19*sstep(680,0,front);
-    if(groups>0){trophoblastCells(x,y,px,kind,mn(front,groups*1.65));return}
-    if(z>=3600)return false;
+    if(groups>0){trophoblastCells(x,y,px,kind,mn(clearance,mn(front,groups*1.65)));return true}
+    if(z>=tm)return false;
     gLab='EPS · decidua';
-    placentalCells(x,y,px,false,-groups*2);
-    if(px>=30){
-      // A few narrow glands persist between decidual cells.
-      oH+=0.036;oE-=0.045
-    }
-    return
+    placentalCells(x,y,px,false,mn(clearance,-groups*2));
+    if(px>=30){oH+=0.016;oE-=0.059}
+    return true
   }
   const confluent=sstep(80,3060,front),
     seam=116*bundle+91*cord+32*small+13+90*confluent
         -72*sstep(4700,8200,z)*sstep(0.27,0.75,vnoise(x/1350,y/921,9736));
-  if(seam<0)return false;
-  const room=mn(front,1.6*seam);
+  // In places a thin, irregular cuff of endometrial stroma survives
+  // around a trapped gland. Elsewhere cells come up to its basal surface.
+  const gap=clearance<90?clearance-mx(0,97*(vnoise(x/170,y/148,9767)-0.41)-23*confluent+26*cord):clearance;
+  if(seam<0||gap<0)return false;
+  const room=mn(gap,mn(front,1.6*seam));
   // Thin intercellular deposits become coarser next to maternal vessels.
   if(vnoise(x/405,y/327,9731)+0.26*cord>0.836){
-    trophoblastFibrin(x,y,px,false);return
+    trophoblastFibrin(x,y,px,false);return true
   }
-  trophoblastCells(x,y,px,kind,room)
+  trophoblastCells(x,y,px,kind,room);return true
 }
 
 // Maternal channels cut at different angles. Each wall is mapped from a
