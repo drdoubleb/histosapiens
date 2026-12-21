@@ -99,6 +99,24 @@ const {browser,ROOT}=require('../lib.js'),assert=require('node:assert/strict');
     await phone.tap('#quickCase');
     await phone.tap('#quickChoices [data-compare=psn]');
     await field(phone,'psn','hcg',hcg);
+    // Run the old stain's delayed write after navigation starts, before
+    // the browser delivers hashchange. It must leave the new link intact.
+    const next='#case=choriocarcinoma&finding=ki67';
+    assert.equal(await phone.evaluate(hash=>{
+      const timer=window.setTimeout;
+      let save;
+      try{
+        window.setTimeout=(fn,ms,...args)=>{
+          if(ms===250){save=fn;return 0}
+          return timer(fn,ms,...args)
+        };
+        document.querySelector('#quickStains [data-stain=""]').click()
+      }finally{window.setTimeout=timer}
+      location.hash=hash;
+      save();
+      return location.hash
+    },next),next);
+    await field(phone,'choriocarcinoma','ki67');
     assert.deepEqual(errors,[]);
     console.log('Gestational case search, normal placenta, matched fields, stains, links and phone comparisons passed.')
   }finally{await b.close()}
