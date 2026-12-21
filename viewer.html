@@ -207,6 +207,21 @@ body.bare #quickStains:not([hidden]){display:grid}
 #stops .s{color:#bbb4c9}
 #quickCase{display:none;top:16px;left:186px;max-width:calc(100% - 470px);padding:8px 12px;color:#ffb8cf;font-size:13px;text-align:left}
 body.bare #quickCase:not([hidden]){display:block}
+#quickCase[aria-expanded]{padding-right:27px;border-color:#be648968;background:#5f2b46f5;color:#ffdae7}
+#quickCase[aria-expanded]::after{content:"";position:absolute;right:11px;top:calc(50% - 5px);width:6px;height:6px;
+  border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
+#quickCase[aria-expanded=true]::after{transform:translateY(4px) rotate(225deg)}
+#quickCase[aria-expanded=true]~#quickStains{visibility:hidden}
+#quickChoices{z-index:2;background:#211c2af7;box-shadow:0 6px 24px #110c1b4d;box-sizing:border-box;padding:5px;
+  width:min(282px,100% - 16px);overflow-y:auto;overscroll-behavior:contain}
+#quickChoices button{display:flex;align-items:center;text-align:left;justify-content:space-between;gap:8px;
+  width:100%;min-height:44px;padding:8px 11px;border-radius:6px;font-size:14px;line-height:1.3}
+#quickChoices button:last-child{color:#d6ceff;background:#ffffff0a;margin-top:4px}
+#quickChoices button:hover{background:#ffffff12}
+#quickChoices button[aria-pressed=true]{background:#773554;color:white;font-weight:600}
+#quickChoices button:last-child[aria-pressed=true]{background:#4a4274}
+#quickChoices button[aria-pressed=true]::after{content:"";flex:none;width:6px;height:11px;margin:0 4px 3px;
+  border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
 @media(max-width:760px){
   #quickCase{left:173px;top:8px;max-width:calc(100% - 181px);min-height:42px;padding:4px 8px;font-size:12px;line-height:1.2}
   #quickStains{top:56px;left:8px;width:min(296px,100% - 24px)}
@@ -319,6 +334,7 @@ body.bare #quickLabels{display:flex}
 <button id="hide" class="panel" title="Show tours and pathology (H)">Menu</button>
 <button id="quickLabels" class="panel" aria-pressed="true" title="Toggle slide labels (A)"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><use href="#tagIcon"/></svg>Labels</button>
 <button class="panel" id="quickCase" hidden></button>
+<div class="panel" id="quickChoices" role="group" aria-label="Compare the same field" hidden></div>
 
 <style>
 #hud{right:16px;top:16px;padding:10px 14px;display:grid;grid-template-columns:auto auto;gap:2px 14px;font-size:12px}
@@ -465,7 +481,7 @@ function sharedTile(L,tx,ty,pl){
   const w=TILE*P0/Math.pow(2,L),top=ty*w,bottom=top+w;
   return bottom<=90000||pl===0&&(top>=1280000||
     top>=260000&&bottom<=740000&&tx*w>=-150000&&(tx+1)*w<=150000)}
-function tkey(L,tx,ty,sx=sex,pl=plane){return L+'/'+tx+'/'+ty+'/'+(sx&&!sharedTile(L,tx,ty,pl)?1:0)+'/'+pl+'/'+renderPath+(stain?'/'+stain:'')}
+function tkey(L,tx,ty,sx=sex,pl=plane,mode=stain){return L+'/'+tx+'/'+ty+'/'+(sx&&!sharedTile(L,tx,ty,pl)?1:0)+'/'+pl+'/'+renderPath+(mode?'/'+mode:'')}
 function put(key,bmp){inflight.delete(key);if(pinned(key)&&!cache.has(key))nPin++;cache.set(key,bmp);computed+=TILE*TILE;
   if(cache.size-nPin>MAXT)for(const [k,v] of cache){if(pinned(k)||keep.has(k))continue;cache.delete(k);if(v.close)v.close();if(cache.size-nPin<=MAXT-40)break}
   // Once the visible tiles are complete, a background tile changes just the pixel count.
@@ -574,14 +590,14 @@ function levelFor(sd,bias){
   const span=TILE*P0/Math.pow(2,L)/sd;
   if(L>0&&(Math.ceil(cv.width/span)+1)*(Math.ceil(cv.height/span)+1)>Math.round(MAXT*0.75))return L-1;
   return L}
-function tilesFor(v,L,out,pri,pad,sx=sex,pl=plane){
+function tilesFor(v,L,out,pri,pad,sx=sex,pl=plane,mode=stain){
   const sl=SLS[pl],sd=v.s/dpr,pxL=P0/Math.pow(2,L),tw=TILE*pxL,hw=cv.width/2*sd+pad*tw,hh=cv.height/2*sd+pad*tw;
   const x0=Math.max(v.x-hw,sl.x0*1000),x1=Math.min(v.x+hw,sl.x1*1000),y0=Math.max(v.y-hh,sl.y0*1000),y1=Math.min(v.y+hh,sl.y1*1000);
   for(let ty=Math.floor(y0/tw);ty*tw<y1;ty++)for(let tx=Math.floor(x0/tw);tx*tw<x1;tx++){
-    const dx=(tx+0.5)*tw-v.x,dy=(ty+0.5)*tw-v.y;out.push([tkey(L,tx,ty,sx,pl),pri+Math.sqrt(dx*dx+dy*dy)/tw,tx,ty])}
+    const dx=(tx+0.5)*tw-v.x,dy=(ty+0.5)*tw-v.y;out.push([tkey(L,tx,ty,sx,pl,mode),pri+Math.sqrt(dx*dx+dy*dy)/tw,tx,ty])}
 }
 // a view's coarse cover: tiles two levels down, a sixteenth of the work, shown enlarged until the real ones arrive (levels 0-2 are always there)
-function cover(v,L,out,pri,sx,pl){if(L>=5)tilesFor(v,L-2,out,pri,0,sx,pl)}
+function cover(v,L,out,pri,sx,pl,mode){if(L>=5)tilesFor(v,L-2,out,pri,0,sx,pl,mode)}
 const scaled=(v,f)=>({x:v.x,y:v.y,s:v.s*f});
 let draws=0;
 function draw(){
@@ -645,8 +661,8 @@ function draw(){
       if(workers.length>=4)for(let k=2;k<=3&&L-k>=3;k++)tilesFor(scaled(view,Math.pow(2,k-1)),L-k,q,3e5+k*100,0);
     }
     if(atStop&&nextUp){ // resting at a tour stop: the next stop, and a coarse cover of the flight to it
-      const n=nextUp,Ld=levelFor(n.dest.s/dpr,0),base=playing?1e5:4e5;cover(n.dest,Ld,q,base,n.sex,n.pl);tilesFor(n.dest,Ld,q,base+1e4,0,n.sex,n.pl);
-      for(let i=0;i<n.views.length;i++){const v=n.views[i],Lv=levelFor(v.s/dpr,2);if(Lv>=3)tilesFor(v,Lv,q,base+2e4+i*100,0,n.sex,n.pl)}}
+      const n=nextUp,Ld=levelFor(n.dest.s/dpr,0),base=playing?1e5:4e5;cover(n.dest,Ld,q,base,n.sex,n.pl,n.stain);tilesFor(n.dest,Ld,q,base+1e4,0,n.sex,n.pl,n.stain);
+      for(let i=0;i<n.views.length;i++){const v=n.views[i],Lv=levelFor(v.s/dpr,2);if(Lv>=3)tilesFor(v,Lv,q,base+2e4+i*100,0,n.sex,n.pl,n.stain)}}
   }
   q.sort((a,b)=>a[1]-b[1]);
   // The plan is cut at three quarters of the cache, which leaves the rest for tiles that may be wanted again (the coarse levels that successive
@@ -1299,7 +1315,7 @@ function planNext(){
   const to=st.home?homeView(sl):[(st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,Math.max(SMIN,stopScale(st))];
   const p=flightPlan([from[0],from[1],from[2]*W],[to[0],to[1],to[2]*W]),views=[];
   for(let i=0;i<16;i++){const v=p.fn(ease((i+0.5)/16));views.push({x:v[0],y:v[1],s:v[2]/W})}
-  nextUp={sex:st.sex!==undefined?st.sex:sex,pl,dest:{x:to[0],y:to[1],s:to[2]},views};dirty=true;
+  nextUp={sex:st.sex!==undefined?st.sex:sex,pl,stain:st.stain||'',dest:{x:to[0],y:to[1],s:to[2]},views};dirty=true;
 }
 function markStop(){
   const st=tour[cur];
@@ -1314,7 +1330,9 @@ function go(i,done,auto,fromSearch=false){
   clearInspection();resetFocus();if(!results.hidden)clearSearch();
   const k=(i+tour.length)%tour.length,st=tour[k],g=++goN;
   atStop=false;cur=k;guidedVisit=g;guidedFrame=null;
-  setSlideCase(st.path||'');
+  // Only arriving at a new finding selects its teaching stain.
+  // Comparing tissue or moving around that field keeps the manual choice.
+  setSlideCase(st.path||'',st.stain||'');
   markStop();
   setMode(st.sex!==undefined?st.sex:sex,st.pl|0);
   hideTitle();
@@ -1328,7 +1346,7 @@ function go(i,done,auto,fromSearch=false){
 function setPlay(on){if(on&&!tour.length)return;playing=on;clearTimeout(playT);if(!on)hideTitle();$('play').setAttribute('aria-pressed',on?'true':'false');if(on)step()}
 function step(){if(!playing)return;go(cur+1,()=>{if(playing)playT=setTimeout(step,5200)},true)}
 function togglePanel(){
-  pauseInspection();document.body.classList.toggle('bare');
+  closeQuickChoices();pauseInspection();document.body.classList.toggle('bare');
   if(!bare()&&caseView&&cur>0&&(caseView.normalCase?ol.scrollHeight>ol.clientHeight:$('stains').classList.contains('expanded')))markStop();
   if(view.fit)fitNow();dirty=true
 }
@@ -1341,6 +1359,7 @@ document.querySelectorAll('#sexsw button').forEach(b=>b.addEventListener('click'
 document.querySelectorAll('#plsw button').forEach(b=>b.addEventListener('click',e=>{if(e.detail)b.blur();stopFlight();setMode(sex,+b.dataset.pl)}));
 addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||e.target===search||e.target instanceof HTMLSelectElement||$('linkDialog').open)return;const k=e.key;
+  if(!quickChoices.hidden&&choiceKey(e))return;
   if(k===' '&&e.target instanceof HTMLButtonElement)return;
   if(k==='Escape')clearInspection()
   else if(k==='/'){e.preventDefault();if(bare())togglePanel();search.focus();search.select()}
@@ -1400,7 +1419,7 @@ mc.addEventListener('pointerdown',e=>{if(!mini)return;const r=mc.getBoundingClie
 // ---------- start ----------
 initLibrary();
 for(const name of routes.keys())routeLinks.set(routeKey(name),name);
-addEventListener('resize',()=>{resize();buildMini()});resize();total();
+addEventListener('resize',()=>{closeQuickChoices();resize();buildMini()});resize();total();
 startWorkers();
 if(location.hash)restoreLink();
 // the three coarsest levels stay pinned so there is always something to show while finer tiles compute

@@ -4,9 +4,13 @@ Choose **Pathology** in the left panel, or use **Menu** on a phone. Choose a cas
 
 ![The colon case in the coronal section with the hepatic and cerebral deposits marked](overview.jpg)
 
-In each two-row comparison, both rows use the same plane, coordinates and scale. The row labels identify the tissue or stain. For example, the AFB plate has H&E above and the same field in AFB below. Switch between **Normal** and **Pathology** or the case name to repeat the comparison anywhere on the slide. On a phone, the ⇄ button at the top does the same.
+In each two-row comparison, both rows use the same plane, coordinates and scale. The row labels identify the tissue or stain. For example, the AFB plate has H&E above and the same field in AFB below. Switch between **Normal** and **Pathology** or the case name to repeat the comparison anywhere on the slide. On a phone or with the side panel closed, tap the diagnosis at the top to see all matched cases and the normal comparison. For a single diagnosis, ⇄ switches directly between the case and normal tissue.
 
-These are illustrative sections shown in H&E by default. The [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [lymph node](#reactive-follicular-hyperplasia), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [hydatidiform mole](#hydatidiform-moles) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. Both cases with AL amyloidosis include Congo red and polarized views. There are special stains for [tuberculosis](#pulmonary-tuberculosis) and [giardiasis](#giardiasis). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
+Each finding opens in H&E or the stain that shows its teaching point. You can switch stains at any time. Comparing diagnoses keeps the field and stain fixed unless the new case lacks that stain, in which case it opens in H&E. Moving to the next or previous finding selects its recommended stain. A shared link can specify a different stain, including H&E.
+
+![Phone views of the villous p57 finding before and after automatic stain selection, the diagnosis menu and the partial mole at the same magnification](guided-stains.jpg)
+
+The [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [lymph node](#reactive-follicular-hyperplasia), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [hydatidiform mole](#hydatidiform-moles) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. Both cases with AL amyloidosis include Congo red and polarized views. There are special stains for [tuberculosis](#pulmonary-tuberculosis) and [giardiasis](#giardiasis). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
 
 ## Papillary thyroid carcinoma
 
@@ -187,7 +191,7 @@ Start with the [right upper lobe](https://www.drdoubleb.com/histosapiens/#case=t
 
 ![Normal lung above and the same sites with pulmonary tuberculosis below, from the cluster of nodules to an individual giant cell](tb.webp)
 
-At the [Langhans giant cell](https://www.drdoubleb.com/histosapiens/#case=tb&finding=langhans-giant-cell), trace the arc of nuclei near the edge of the cell. This arrangement occurs in several granulomatous diseases. Choose **AFB** and advance to [Acid-fast bacilli](https://www.drdoubleb.com/histosapiens/#case=tb&finding=acid-fast-bacilli&stain=afb). The simulated Ziehl–Neelsen stain reveals [a few slender red rods against the blue debris](tb-viewer.jpg). At the center, the label changes from caseous necrosis to acid-fast bacillus. Most fields in this example have none. Acid-fast staining alone cannot identify the species.
+At the [Langhans giant cell](https://www.drdoubleb.com/histosapiens/#case=tb&finding=langhans-giant-cell), trace the arc of nuclei near the edge of the cell. This arrangement occurs in several granulomatous diseases. Advance to [Acid-fast bacilli](https://www.drdoubleb.com/histosapiens/#case=tb&finding=acid-fast-bacilli). The viewer selects **AFB**. The simulated Ziehl–Neelsen stain reveals [a few slender red rods against the blue debris](tb-viewer.jpg). At the center, the label changes from caseous necrosis to acid-fast bacillus. Most fields in this example have none. Acid-fast staining alone cannot identify the species.
 
 ![Epithelioid histiocytes, a Langhans giant cell and the adjacent edge of the necrosis in H&E and AFB](tb-afb.webp)
 
@@ -332,7 +336,7 @@ Switch to [Partial](https://www.drdoubleb.com/histosapiens/#case=partial-mole&fi
 
 ![Matched H&E fields. The partial mole in the bottom row shows a pseudoinclusion, a focal tuft of trophoblast and a small villus containing fetal capillaries.](moles-villi.webp)
 
-Select **p57** at the [basal plate](https://www.drdoubleb.com/histosapiens/#case=complete-mole&finding=p57-control&stain=p57). The brown decidual nuclei on the left serve as an internal positive control. Move to [villous p57](https://www.drdoubleb.com/histosapiens/#case=complete-mole&finding=p57-villus&stain=p57) and compare cytotrophoblast and stromal nuclei across the three sections. Ignore the syncytiotrophoblast when scoring this stain. It remains negative in all three.
+The [basal plate control](https://www.drdoubleb.com/histosapiens/#case=complete-mole&finding=p57-control) opens in **p57**. The brown decidual nuclei on the left serve as an internal positive control. Move to [villous p57](https://www.drdoubleb.com/histosapiens/#case=complete-mole&finding=p57-villus&stain=p57) and compare cytotrophoblast and stromal nuclei across the three sections. Ignore the syncytiotrophoblast when scoring this stain. It remains negative in all three.
 
 ![Nuclear p57 in the decidua on the left of each first-column field. In the second column, villous cytotrophoblast and stroma retain staining in the normal placenta and partial mole and lose it in the complete mole.](moles-p57.webp)
 
@@ -346,7 +350,7 @@ The gene encoding p57 is normally expressed from the maternal allele. A typical 
 
 ### The fimbrial precursor
 
-Many high-grade serous carcinomas arise in the distal fallopian tube, even when the largest mass is ovarian. Find the [abrupt change in the right fimbria](https://www.drdoubleb.com/histosapiens/#case=hgsc&finding=stic-transition). The cilia disappear, the nuclei pile up and the underlying stroma remains intact. This small focus illustrates serous tubal intraepithelial carcinoma (STIC).
+Many high-grade serous carcinomas arise in the distal fallopian tube, even when the largest mass is ovarian. Find the [abrupt change in the right fimbria](https://www.drdoubleb.com/histosapiens/#case=hgsc&finding=stic-transition&stain=he). The cilia disappear, the nuclei pile up and the underlying stroma remains intact. This small focus illustrates serous tubal intraepithelial carcinoma (STIC).
 
 Select **p53**. Compare the scattered weakly stained nuclei of adjacent tubal epithelium with strong, diffuse nuclear staining in the STIC, ovarian mass and omental implant. This case illustrates overexpression. Complete absence of tumor staining with an intact internal control is another abnormal pattern.
 
@@ -460,7 +464,7 @@ The right lower lobe contains a rounded nodule with less pigment in its center. 
 
 ## Reactive follicular hyperplasia
 
-Open the [left supraclavicular node](https://www.drdoubleb.com/histosapiens/#case=reactive&finding=supraclavicular-node). Switch between **Reactive**, **Normal**, **FL** (follicular lymphoma) and **cHL** (classic Hodgkin lymphoma). The viewer keeps your position, magnification and stain. On a phone, open **Menu** to see all four choices.
+Open the [left supraclavicular node](https://www.drdoubleb.com/histosapiens/#case=reactive&finding=supraclavicular-node). Switch between **Reactive**, **Normal**, **FL** (follicular lymphoma) and **cHL** (classic Hodgkin lymphoma). The viewer keeps your position, magnification and stain. On a phone, tap the diagnosis at the top to see all four choices.
 
 The [reactive node is larger than normal](reactive-normal.webp). Enlarged follicles expand the cortex, but medullary cords and sinuses are still visible. In [B and T cell compartments](https://www.drdoubleb.com/histosapiens/#case=reactive&finding=b-and-t-zones&stain=cd20), **CD20** outlines B cells in follicles, while **CD3** highlights T cells in the intervening paracortex. Look for the [tingible body macrophage](https://www.drdoubleb.com/histosapiens/#case=reactive&finding=tingible-body-macrophage) containing dark fragments of engulfed nuclei.
 
@@ -480,11 +484,11 @@ Follow the enlarged nodes from the [left lower neck](https://www.drdoubleb.com/h
 
 ![Lower jugular, supraclavicular and mediastinal nodes with broad collagen bands dividing the lymphoid tissue](hodgkin.webp)
 
-In the [mixed infiltrate](https://www.drdoubleb.com/histosapiens/#case=chl&finding=mixed-infiltrate), small lymphocytes, eosinophils, plasma cells and histiocytes greatly outnumber the tumor cells. Compare the nodules with the repeated neoplastic follicles of [follicular lymphoma](#follicular-lymphoma).
+In the [mixed infiltrate](https://www.drdoubleb.com/histosapiens/#case=chl&finding=mixed-infiltrate&stain=he), small lymphocytes, eosinophils, plasma cells and histiocytes greatly outnumber the tumor cells. Compare the nodules with the repeated neoplastic follicles of [follicular lymphoma](#follicular-lymphoma).
 
 ![Mixed background, binucleate Reed–Sternberg cell, mononuclear Hodgkin cell and lacunar cell](hodgkin-cells.webp)
 
-Find the two large nuclei of the [Reed–Sternberg cell](https://www.drdoubleb.com/histosapiens/#case=chl&finding=reed-sternberg-cell), each with a pink nucleolus surrounded by a pale halo. The mononuclear Hodgkin cell has the same striking nucleolus. The clear space around the [lacunar cell](https://www.drdoubleb.com/histosapiens/#case=chl&finding=lacunar-cell) reflects retraction of its cytoplasm during fixation. Use the [stain controls](hodgkin-viewer.jpg) to compare these cells with the surrounding lymphocytes.
+Find the two large nuclei of the [Reed–Sternberg cell](https://www.drdoubleb.com/histosapiens/#case=chl&finding=reed-sternberg-cell&stain=he), each with a pink nucleolus surrounded by a pale halo. The mononuclear Hodgkin cell has the same striking nucleolus. The clear space around the [lacunar cell](https://www.drdoubleb.com/histosapiens/#case=chl&finding=lacunar-cell&stain=he) reflects retraction of its cytoplasm during fixation. Use the [stain controls](hodgkin-viewer.jpg) to compare these cells with the surrounding lymphocytes.
 
 [CD30](https://www.drdoubleb.com/histosapiens/#case=chl&finding=reed-sternberg-cell&stain=cd30) outlines the membrane and highlights the Golgi region. Compare the weak nuclear **PAX5** signal with the stronger staining of small B cells. Here the tumor cells lack **CD20**. **CD15** stains the illustrated Reed–Sternberg and lacunar cells but spares the [mononuclear cell](https://www.drdoubleb.com/histosapiens/#case=chl&finding=mononuclear-hodgkin-cell&stain=cd15). Nearby eosinophils provide a positive control.
 
@@ -498,7 +502,7 @@ In the [left upper jugular node](https://www.drdoubleb.com/histosapiens/#case=fl
 
 ![Follicular lymphoma in the upper jugular, supraclavicular, axillary and inguinal nodes](lymphoma.webp)
 
-In the left axilla, look for small centrocytes with cleft nuclei and scattered larger centroblasts with open chromatin and peripheral nucleoli. In the [left iliac marrow](https://www.drdoubleb.com/histosapiens/#case=fl&finding=paratrabecular-infiltrate), the lymphoma forms bands against the remaining bone. Follow one of these dark bands along the pink trabecula. Other areas retain fat and hematopoietic cells.
+In the left axilla, look for small centrocytes with cleft nuclei and scattered larger centroblasts with open chromatin and peripheral nucleoli. In the [left iliac marrow](https://www.drdoubleb.com/histosapiens/#case=fl&finding=paratrabecular-infiltrate&stain=he), the lymphoma forms bands against the remaining bone. Follow one of these dark bands along the pink trabecula. Other areas retain fat and hematopoietic cells.
 
 ![Centrocytes and a centroblast in the axillary node, with paratrabecular deposits in iliac marrow](lymphoma-cells.webp)
 
@@ -571,7 +575,7 @@ This example shows **overt fibrotic disease**. Dark bulbous nuclei fill the tigh
 
 ### Chronic myeloid leukemia
 
-In this **chronic-phase** example, granulocytes at many stages of maturation replace most of the marrow fat. [Small megakaryocytes](https://www.drdoubleb.com/histosapiens/#case=cml&finding=megakaryocyte) have few nuclear lobes. In blood, look for a myelocyte and a [basophil with coarse purple granules](https://www.drdoubleb.com/histosapiens/#case=cml&finding=basophil).
+In this **chronic-phase** example, granulocytes at many stages of maturation replace most of the marrow fat. [Small megakaryocytes](https://www.drdoubleb.com/histosapiens/#case=cml&finding=megakaryocyte&stain=he) have few nuclear lobes. In blood, look for a myelocyte and a [basophil with coarse purple granules](https://www.drdoubleb.com/histosapiens/#case=cml&finding=basophil).
 
 ![Eosinophilic maturation in marrow, granulocytosis, a myelocyte and a basophil in CML](cml.webp)
 
@@ -589,14 +593,14 @@ These are sections through blood-filled spaces. They illustrate a case with circ
 
 ## Multiple myeloma and AL amyloidosis
 
-[Start with both lesions in the kidney](https://www.drdoubleb.com/histosapiens/#case=myeloma-al&finding=renal-comparison). Use the [four buttons above **Findings**](myeloma-viewer.jpg) to change the tissue under the same field. Open **Menu** on a phone to see all four. The three cases illustrate different presentations of a lambda-producing plasma cell clone. Each represents a different patient.
+[Start with both lesions in the kidney](https://www.drdoubleb.com/histosapiens/#case=myeloma-al&finding=renal-comparison&stain=he). Use the [four buttons above **Findings**](myeloma-viewer.jpg) to change the tissue under the same field. On a phone, tap the diagnosis at the top to see all four. The three cases illustrate different presentations of a lambda-producing plasma cell clone. Each represents a different patient.
 
 | Selection | In the marrow | In this kidney field |
 | --- | --- | --- |
 | **Normal** | Scattered plasma cells of both light chains | Open tubules and a normal glomerular tuft |
-| [**AL**](https://www.drdoubleb.com/histosapiens/#case=amyloid&finding=renal-comparison) | A small clone among other marrow cells | Amyloid expands the mesangium and capillary walls |
+| [**AL**](https://www.drdoubleb.com/histosapiens/#case=amyloid&finding=renal-comparison&stain=he) | A small clone among other marrow cells | Amyloid expands the mesangium and capillary walls |
 | [**Myeloma**](https://www.drdoubleb.com/histosapiens/#case=myeloma&finding=renal-comparison) | Sheets of plasma cells | Fractured casts in distal nephron segments, with a preserved tuft |
-| [**Both**](https://www.drdoubleb.com/histosapiens/#case=myeloma-al&finding=renal-comparison) | The same dense infiltrate | Cast nephropathy beside glomerular amyloid |
+| [**Both**](https://www.drdoubleb.com/histosapiens/#case=myeloma-al&finding=renal-comparison&stain=he) | The same dense infiltrate | Cast nephropathy beside glomerular amyloid |
 
 ![A kidney field on the left and a vertebral marrow field on the right, shown in Normal, AL, Myeloma and Both](plasma-cases.webp)
 
@@ -606,7 +610,7 @@ In **Both**, find the dense pink cast at center and the large glomerular tuft ju
 
 1. Switch to [Congo red](https://www.drdoubleb.com/histosapiens/#case=myeloma-al&finding=renal-comparison&stain=congo), then **Polarized**. The extracellular deposits in the glomerulus show apple-green birefringence. The casts remain dark. Glomerular involvement can cause heavy proteinuria.
 2. Choose [Lambda](https://www.drdoubleb.com/histosapiens/#case=myeloma-al&finding=renal-comparison&stain=lambda), then **Kappa**. The casts stain strongly for lambda. Here the glomerular deposits show only weak, variable lambda staining. The case assumes separate typing of the deposits.
-3. Return to **H&E** and zoom into the [fractured cast](https://www.drdoubleb.com/histosapiens/#case=myeloma-al&finding=fractured-cast). Free light chains filtered into the tubules precipitate with uromodulin. Casts can obstruct the tubules and provoke a giant cell reaction, causing acute kidney injury.
+3. Return to **H&E** and zoom into the [fractured cast](https://www.drdoubleb.com/histosapiens/#case=myeloma-al&finding=fractured-cast&stain=he). Free light chains filtered into the tubules precipitate with uromodulin. Casts can obstruct the tubules and provoke a giant cell reaction, causing acute kidney injury.
 
 ![The combined kidney field, glomerulus and cast in H&E, Congo red, polarized Congo red and lambda](myeloma-kidney.webp)
 
@@ -646,7 +650,7 @@ In [venous blood](https://www.drdoubleb.com/histosapiens/#case=myeloma&finding=r
 
 ## Systemic AL amyloidosis
 
-[Open the case](https://www.drdoubleb.com/histosapiens/#case=amyloid). All 18 findings are in one coronal section. Begin with **H&E** and decide which material is outside the cells. Select **Congo red** to find salmon-red deposits. Choose **Polarized** to examine the same Congo red section under simulated crossed polarizers. Toggle **Normal** at any step to keep the same field and stain.
+[Open the case](https://www.drdoubleb.com/histosapiens/#case=amyloid&stain=he). All 18 findings are in one coronal section. Begin with **H&E** and decide which material is outside the cells. Select **Congo red** to find salmon-red deposits. Choose **Polarized** to examine the same Congo red section under simulated crossed polarizers. Choose **Normal** at any step to compare the same field and stain.
 
 [See the stain controls in the viewer](amyloid-viewer.jpg). On a phone, the stain buttons stay at the top when the menu closes. **Copy link** remembers the view, including the stain and the Normal comparison.
 
@@ -654,7 +658,7 @@ In [venous blood](https://www.drdoubleb.com/histosapiens/#case=myeloma&finding=r
 
 ### Heart
 
-Find a [longitudinal bundle](https://www.drdoubleb.com/histosapiens/#case=amyloid&finding=interstitial-deposits). The pale ribbons between muscle fibers can be subtle on H&E. Follow one beside the capillary. Under crossed polarizers the deposit lights up and the red cells in the lumen stay dark. In [cross section](https://www.drdoubleb.com/histosapiens/#case=amyloid&finding=pericellular-deposits&stain=polarized), individual myocytes sit inside irregular cuffs. Where cuffs merge, only small islands of muscle remain. Widespread infiltration can reduce ventricular compliance.
+Find a [longitudinal bundle](https://www.drdoubleb.com/histosapiens/#case=amyloid&finding=interstitial-deposits&stain=he). The pale ribbons between muscle fibers can be subtle on H&E. Follow one beside the capillary. Under crossed polarizers the deposit lights up and the red cells in the lumen stay dark. In [cross section](https://www.drdoubleb.com/histosapiens/#case=amyloid&finding=pericellular-deposits&stain=polarized), individual myocytes sit inside irregular cuffs. Where cuffs merge, only small islands of muscle remain. Widespread infiltration can reduce ventricular compliance.
 
 ![Longitudinal fibers, a capillary, myocytes in cross section and confluent deposits, shown in H&E, Congo red and polarized light](amyloid-heart.webp)
 

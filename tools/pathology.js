@@ -27,6 +27,8 @@ linkIds(stops(),'tour');
 const ids=linkIds(cases,'cases');
 for(const c of cases){
   linkIds(c.stops,c.id);
+  for(const st of c.stops)if(st.stain!==undefined)
+    assert(c.stains?.includes(st.stain),c.id+' / '+st.id+' unsupported teaching stain '+st.stain);
   if(c.stains){
     assert.equal(new Set(c.stains).size,c.stains.length);
     for(const id of c.stains)assert(E.stains.get(id)?.scope,c.id+' / '+id)

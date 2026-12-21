@@ -1,6 +1,7 @@
 // The original tour remains the canonical numbering for # searches.
 // Per-system routes reuse those stops. Each case supplies a route of its own.
 const tourChoice=$('tourChoice'),systemChoice=$('systemChoice');
+const quickCase=$('quickCase'),quickChoices=$('quickChoices');
 const comparisonGroups=new Map(),comparisonButtons=[$('showCase'),$('showOther')];
 const routes=new Map([['basic',STOPS.filter(s=>s.basic)],['extended',STOPS]]);
 const systemNames=rows=>[...new Set(rows.filter(Boolean))].sort();
@@ -37,11 +38,14 @@ function initLibrary(){
   }
   $('showNormal').onclick=()=>compare(false);
   comparisonButtons.forEach((b,i)=>b.onclick=()=>compare(true,comparisonGroups.get(caseView)?.[i]));
-  $('quickCase').onclick=()=>compare(!pathology);
+  quickCase.onclick=toggleQuickChoices;
+  for(const event of ['pointerdown','focusin'])addEventListener(event,e=>{
+    if(!quickChoices.hidden&&!quickCase.contains(e.target)&&!quickChoices.contains(e.target))closeQuickChoices()
+  });
   // Duplicate the available stains for the collapsed panel.
   const quick=$('stains').cloneNode(true);
   quick.id='quickStains';quick.classList.add('panel');
-  $('quickCase').after(quick);
+  quickChoices.after(quick);
   for(const panel of [$('stains'),quick])panel.onclick=e=>{
     const button=e.target.closest('button[data-stain]');
     if(!button)return;
@@ -111,6 +115,51 @@ function compare(show,c=caseView){
   setSlideCase(id);
   if(small()&&!bare())togglePanel()
 }
+// In the collapsed view keep a one-tap toggle for a single diagnosis.
+// Larger comparisons use the sidebar's catalogue order and compare()
+// so that changing tissue never starts a new tour or reframes the field.
+function closeQuickChoices(){
+  if(quickChoices.hidden)return;
+  quickChoices.hidden=true;
+  quickChoices.replaceChildren();
+  quickCase.setAttribute('aria-expanded','false')
+}
+function toggleQuickChoices(){
+  const choices=comparisonGroups.get(caseView);
+  if(!choices||choices.length<2)return compare(!pathology);
+  if(!quickChoices.hidden)return closeQuickChoices();
+  stopFlight();
+  for(const c of [...choices,null]){
+    const b=document.createElement('button');
+    b.dataset.compare=c?.id||'';
+    b.textContent=c?c.name+(c.detail?' · '+c.detail:''):$('showNormal').textContent;
+    b.setAttribute('aria-pressed',String(pathology===b.dataset.compare));
+    b.onclick=()=>{
+      closeQuickChoices();
+      compare(!!c,c||caseView);
+      quickCase.focus({preventScroll:true})
+    };
+    quickChoices.append(b)
+  }
+  quickCase.setAttribute('aria-expanded','true');
+  quickChoices.hidden=false;
+  const r=quickCase.getBoundingClientRect(),top=r.bottom+6;
+  quickChoices.style.top=top+'px';
+  quickChoices.style.left=Math.min(r.left,innerWidth-quickChoices.offsetWidth-8)+'px';
+  quickChoices.style.maxHeight=Math.max(44,innerHeight-top-8)+'px';
+  quickChoices.querySelector('[aria-pressed=true]').focus()
+}
+function choiceKey(e){
+  const {key}=e,buttons=quickChoices.children;
+  if(key==='Escape'){
+    closeQuickChoices();quickCase.focus({preventScroll:true})
+  }else if(['ArrowDown','ArrowUp','Home','End'].includes(key)){
+    const i=Array.prototype.indexOf.call(buttons,document.activeElement),n=buttons.length;
+    buttons[key==='Home'?0:key==='End'?n-1:(i+n+(key==='ArrowDown'?1:-1))%n].focus()
+  }else return false;
+  e.preventDefault();return true
+}
+
 // Build just the active case's panel, even with a large stain catalogue.
 // Keep the modeled targets visible on both desktop and touch screens.
 function showStains(panel,c,id,value){
@@ -164,7 +213,8 @@ function setSlideCase(id,value=stain){
   // as the case. Leaving the library restores the ordinary slide.
   const matched=c?.normalCase&&(c.sex===undefined||c.sex===sex)&&c.stops.some(st=>(st.pl|0)===plane);
   const path=id||(matched?c.normalCase:''),normal=matched?c.normalLabel:'Normal';
-  $('caseInfo').hidden=$('quickCase').hidden=!c;
+  closeQuickChoices();
+  $('caseInfo').hidden=quickCase.hidden=!c;
   if(!c?.stains?.includes(value))value='';
   showStains($('stains'),c,id,value);
   showStains($('quickStains'),c,id,value);
@@ -183,9 +233,20 @@ function setSlideCase(id,value=stain){
     });
     $('showNormal').textContent=normal;
     $('showNormal').setAttribute('aria-pressed',String(!id));
-    $('quickCase').textContent=(id?c.short:normal)+' ⇄';
-    $('quickCase').title=id?'Compare with '+(matched?normal.toLowerCase():'normal tissue'):'Show '+c.name;
-    $('quickCase').setAttribute('aria-label',$('quickCase').title)}
+    const current=id?c.short:normal;
+    if(choices.length>1){
+      quickCase.setAttribute('aria-controls',quickChoices.id);
+      quickCase.setAttribute('aria-expanded','false');
+      quickCase.textContent=current;
+      quickCase.title='Compare diagnoses, currently '+current
+    }else{
+      quickCase.removeAttribute('aria-controls');
+      quickCase.removeAttribute('aria-expanded');
+      quickCase.textContent=current+' ⇄';
+      quickCase.title=id?'Compare with '+(matched?normal.toLowerCase():'normal tissue'):'Show '+c.name
+    }
+    quickCase.setAttribute('aria-label',quickCase.title)
+  }
   const different=renderPath!==path;
   if(!different&&stain===value)return;
   const {name:method,reveals}=eng.stains.get(value);

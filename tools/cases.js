@@ -9,7 +9,7 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     pg.on('pageerror',e=>errors.push(e.message));
     await pg.route('**/*',r=>r.request().url()===url?r.fulfill({path:ROOT+'/index.html'}):r.abort());
     await pg.addInitScript(()=>Object.defineProperty(navigator,'hardwareConcurrency',{value:3}));
-    const load=async()=>{await pg.goto(url);await pg.waitForFunction(()=>!!window.histo)};
+    const load=async()=>{await pg.goto(url,{timeout:120000});await pg.waitForFunction(()=>!!window.histo)};
     const wait=async id=>{
       // A click changes the selected case immediately. Wait until the next
       // draw computes the missing tiles for that case, even on cache hits.
@@ -78,6 +78,18 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
       assert.equal(await pg.evaluate(()=>histo.pathology()),id);
       assert.equal(await pg.locator('#stops [aria-current=true] .t').innerText(),'C2 marrow')
     }
+    // Search goes straight to the teaching stain. Step back to H&E,
+    // then let auto-play choose the stain at the next finding.
+    const selectedStain=()=>pg.evaluate(()=>histo.stain());
+    await visit('Neurofibrillary tangle');
+    assert.equal(await selectedStain(),'ptau');
+    await visit('Acid-fast bacilli');
+    assert.equal(await selectedStain(),'afb');
+    await pg.click('#prev');
+    assert.equal(await selectedStain(),'');
+    await pg.click('#play');
+    assert.equal(await selectedStain(),'afb');
+    await pg.click('#play');
     await visit('prostate adenocarcinoma');await wait('pca');
     assert.deepEqual(await pg.evaluate(()=>histo.mode()),[1,0]);
     const prostate=await pg.evaluate(()=>histo.view());
@@ -149,18 +161,24 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     await pg.click('#next');await wait('lupus');
     await pg.click('#hide');await allCases(42);
     await pg.click('[data-case="amyloid"]');await wait('amyloid');
-    const he=await field();
+    assert.equal(await selectedStain(),'congo');
+    const congo=await field();
     await pg.click('#quickStains [data-stain=polarized]');await wait('amyloid');
-    assert.notDeepEqual(await field(),he);
-    await pg.click('#quickCase');await wait('');
-    assert.equal(await pg.evaluate(()=>histo.stain()),'polarized');
+    assert.notDeepEqual(await field(),congo);
+    const compare=async id=>{
+      await pg.click('#quickCase');
+      await pg.click('#quickChoices [data-compare="'+id+'"]');
+      await wait(id)
+    };
+    await compare('');
+    assert.equal(await selectedStain(),'polarized');
     // Keep the stain independent of the control tissue with no workers too.
     for(const stain of ['cd138','kappa','lambda']){
       await pg.click('#quickStains [data-stain='+stain+']');await wait('');
-      assert.equal(await pg.evaluate(()=>histo.stain()),stain)
+      assert.equal(await selectedStain(),stain)
     }
-    await pg.click('#quickCase');await wait('amyloid');
-    assert.equal(await pg.evaluate(()=>histo.stain()),'lambda');
+    await compare('amyloid');
+    assert.equal(await selectedStain(),'lambda');
     assert.deepEqual(errors,[]);
     console.log('Tours, pathology navigation, worker tiles, labels and phone fallback passed.');
   }finally{await b.close()}
