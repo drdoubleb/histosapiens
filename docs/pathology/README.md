@@ -875,7 +875,7 @@ At low power, follow the [plexiform neurofibroma](https://www.drdoubleb.com/hist
 
 ## NF2-related schwannomatosis
 
-[Follow the two vestibular schwannomas](https://www.drdoubleb.com/histosapiens/#case=nf2) along the eighth cranial nerves. The first 13 fields are coronal. The final five take you to a transverse section through the cervical spinal cord. Bilateral vestibular schwannomas are a hallmark of [NF2-related schwannomatosis](https://www.ncbi.nlm.nih.gov/books/NBK1201/), formerly called neurofibromatosis type 2. The smaller left tumor lies within the internal acoustic meatus. The right tumor extends into the cerebellopontine angle. Switch to **Normal** to separate the course of the facial nerve above from that of the vestibulocochlear nerve below.
+[Follow the two vestibular schwannomas](https://www.drdoubleb.com/histosapiens/#case=nf2) along the eighth cranial nerves. The first 15 fields are coronal. The final five take you to a transverse section through the cervical spinal cord. Bilateral vestibular schwannomas are a hallmark of [NF2-related schwannomatosis](https://www.ncbi.nlm.nih.gov/books/NBK1201/), formerly called neurofibromatosis type 2. The smaller left tumor lies within the internal acoustic meatus. The right tumor extends into the cerebellopontine angle. Switch to **Normal** to separate the course of the facial nerve above from that of the vestibulocochlear nerve below.
 
 ![Right vestibular schwannoma, paired nuclear palisades of a Verocay body, a laminated psammoma body in a meningioma and a perivascular pseudorosette in an ependymoma](nf2.webp)
 
@@ -883,11 +883,17 @@ In the [schwannoma](https://www.drdoubleb.com/histosapiens/#case=vestibular-schw
 
 ### Meningioma and the cranial arachnoid
 
+Start at the [broad dural attachment](https://www.drdoubleb.com/histosapiens/#case=meningioma&finding=dural-mass). Follow the pink band to the right of the mass and switch to **Normal**. The [thickened dura](https://www.drdoubleb.com/histosapiens/#case=nf2&finding=dural-tail) tapers back to its usual thickness. At higher power, look for [congested vessels](https://www.drdoubleb.com/histosapiens/#case=meningioma&finding=dural-vessels) among the collagen bundles. The red cells help distinguish these vascular spaces from the pale centers of the whorls in the tumor.
+
+![Normal dura above, meningioma with a tapering dural tail and congested vessels below](dural-tail.webp)
+
+The **dural tail sign** describes tapering enhancement of adjacent dura on contrast MRI. This H&E example illustrates one possible correlate, [reactive vascular congestion](https://pubmed.ncbi.nlm.nih.gov/11465757/). Some tails also contain [tumor cells](https://pubmed.ncbi.nlm.nih.gov/25238986/). The sign [occurs with several lesions and cannot establish invasion](https://pubmed.ncbi.nlm.nih.gov/18294796/).
+
 At the [edge of the attachment](https://www.drdoubleb.com/histosapiens/#case=nf2&finding=arachnoid-attachment), trace the arachnoid from the small projection on the left onto the free surface of the mass. The tumor has a broad base against the dura. At the [dural interface](https://www.drdoubleb.com/histosapiens/#case=nf2&finding=dural-interface), small groups of cells lie among bundles of collagen, as in [histologic sections of the attachment](https://pubmed.ncbi.nlm.nih.gov/18095114/). Switch to **Normal** to see the thin membrane and the plumper cells over the tip of a villus. Meningothelial cells, classically the arachnoid cap cells, are a proposed cell of origin for meningiomas. The comparison illustrates the resemblance between the cells. It cannot identify the site of origin of an individual tumor.
 
 ![Normal arachnoid and cap cells above, meningioma attachment, whorl and calcification below](meningioma.webp)
 
-Follow the oval nuclei around a [loose whorl](https://www.drdoubleb.com/histosapiens/#case=meningioma&finding=meningothelial-whorls) and out into the surrounding sheet of cells. In some whorls a laminated calcification, or [psammoma body](https://www.drdoubleb.com/histosapiens/#case=meningioma&finding=psammoma-body), occupies the center. The tumor displaces the cortex. A cleft of cerebrospinal fluid separates it from the pia.
+Follow the uneven arcs of oval nuclei around a [pale-centered whorl](https://www.drdoubleb.com/histosapiens/#case=meningioma&finding=meningothelial-whorls) and out into the surrounding sheet of cells. In some whorls a laminated calcification, or [psammoma body](https://www.drdoubleb.com/histosapiens/#case=meningioma&finding=psammoma-body), occupies the center. The tumor displaces the cortex. A cleft of cerebrospinal fluid separates it from the pia.
 
 On the normal slide, search for **Arachnoid mater** or **Arachnoid cap cells**. The [cranial views](arachnoid.webp) show the membrane and villi added to the coronal and sagittal sections. The small projections are schematic. The slide does not trace their drainage into the dural venous sinuses.
 

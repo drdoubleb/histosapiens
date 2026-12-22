@@ -375,6 +375,10 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await hash('case=nf1&finding=iris-nodules');
     await at(desktop,'nf1',[-83010,114550]);
     assert.equal((await desktop.evaluate(()=>histo.mode()))[1],1);
+    await hash('case=nf2&finding=dural-tail');
+    await at(desktop,'nf2',[36850,14880]);
+    await hash('case=meningioma&finding=dural-vessels');
+    await at(desktop,'meningioma',[37034,14955.32]);
     await hash('case=nf2&finding=true-rosette');
     await at(desktop,'nf2',[58574.8,49318.7]);
     assert.equal((await desktop.evaluate(()=>histo.mode()))[1],2);

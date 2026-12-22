@@ -73,7 +73,7 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
         ['von Recklinghausen','nf1'],['cafe au lait','cafe-au-lait'],['Lisch nodules','lisch'],
         ['plexiform neurofibroma','plexiform-neurofibroma'],['cutaneous neurofibroma','cutaneous-neurofibroma'],
         ['neurofibromatosis type 2','nf2'],['NF2-related schwannomatosis','nf2'],['merlin','nf2'],
-        ['vestibular schwannoma','vestibular-schwannoma'],['meningioma','meningioma'],['ependymoma','ependymoma'],
+        ['vestibular schwannoma','vestibular-schwannoma'],['meningioma','meningioma'],['dural tail','meningioma'],['ependymoma','ependymoma'],
         ['Giardia','giardia'],['tuberculosis','tb'],['reactive node','reactive'],
         ['IPF','uip'],['UIP','uip'],['NSIP','nsip'],['osteosarcoma','osteo'],['follicular lymphoma','fl'],
         ['melanoma','mel'],['GBM','gbm'],['butterfly glioma','gbm'],['lung adenocarcinoma','lung'],

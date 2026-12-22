@@ -2064,16 +2064,20 @@ s:"The nodule sits on the front of the vascular stroma. The continuous dark band
 s:"Melanin granules partly obscure some nuclei. In the less pigmented cells, look for small, uniform oval nuclei among the stromal fibers."}
 ]},
 {id:'meningioma',name:'Meningioma',short:'Meningioma',type:'Tumors',system:'Nervous',
-aliases:'dura mater arachnoid cap cells meningothelial whorls psammoma bodies intranuclear pseudoinclusions NF2 schwannomatosis',
+aliases:'dura mater dural tail sign MRI vascular congestion arachnoid cap cells meningothelial whorls psammoma bodies intranuclear pseudoinclusions NF2 schwannomatosis',
 summary:'Meningiomas are thought to arise from meningothelial cells, often called arachnoid cap cells. Follow the tumor from its attachment to the dura into loose whorls, some with calcified centers.',
 stops:[
-{id:'dural-mass',t:"Dural attachment",site:"Left convexity",x:26,y:15,w:31200,h:18800,pl:0,
+{id:'dural-mass',t:"Dural attachment",site:"Left convexity",x:26,y:15,w:37000,h:20000,pl:0,
 s:"A rounded mass has a broad base against the dura beneath the skull. Toggle Normal to see how the underlying cerebral cortex has been displaced."},
+{id:'dural-tail',t:"Dural tail",x:36.85,y:14.88,w:13800,h:7800,pl:0,
+s:"Follow the thickened pink dura as it tapers to the right beyond the tumor. Switch to Normal to compare its thickness. On contrast MRI, tapering enhancement here is called the dural tail sign. Other lesions can also produce it."},
+{id:'dural-vessels',t:"Vascular congestion",x:37.034,y:14.95532,w:460,pl:0,
+s:"Red cells fill dilated vessels between collagen bundles. This part of the tail shows a reactive change. A dural tail can also contain tumor cells. Enhancement alone cannot establish invasion."},
 {id:'arachnoid-attachment',t:"Arachnoid at the margin",x:17.22,y:11.452,w:1670,pl:0,
 s:"Start on the left at the small projection into the dura. Trace the thin arachnoid layer to the right as it curves along the free surface of the tumor."},
 {id:'dural-interface',t:"Tumor and dural collagen",x:22.26,y:11.48,w:520,pl:0,
 s:"Small groups of tumor cells extend between pink collagen bundles. Switch to Normal to see a villus in the same field. The oval cap cells at its tip resemble the tumor cells."},
-{id:'meningothelial-whorls',t:"Meningothelial whorls",x:25.1035,y:14.2344,w:382,pl:0,
+{id:'meningothelial-whorls',t:"Meningothelial whorls",x:25.1035,y:14.2344,w:320,pl:0,
 s:"Follow the oval nuclei as they curl around a pale center. At the edge of the whorl the cells merge into sheets with indistinct borders."},
 {id:'psammoma-body',t:"Psammoma body",x:25.2842,y:15.7475,w:202,pl:0,
 s:"Concentric layers of blue-purple mineral occupy the center of this whorl. The surrounding nuclei follow the curve of the calcification."},
@@ -22229,14 +22233,19 @@ const v=y+(z-0.5)*0.56*x*x/a;
 return nucl(x,v,a,b*(1+0.16*x/a),1,0,px,1.97+0.76*q,0.18+0.36*z)
 }
 function addMeningioma(){
-const sh=mkShape([14,9,38,9,38,36,14,36],1,0.5);
+const sh=mkShape([14,9,44,9,44,36,14,36],1,0.5);
 NEW(add('Meninges',sh,0,meningioma,{path:'meningioma',tcl:duraDeep}))
 }
+function duralTailHeight(X){
+if(X<=31.5||X>=42.5)return 0;
+return 1370*sstep(31.5,34.45,X)*sstep(42.5,33.2,X)
+}
+function meningiomaSurface(X){return meningiomaHeight(X)+duralTailHeight(X)}
 function meningiomaHeight(X){
 const u=(X-26)/9;
 if(abs(u)>=1)return 0;
 return (6390+435*vnoise(X/2.3,4,8900)+83*(vnoise(X/0.29,1,8901)-0.5))*
-Math.pow(1-u*u,0.62)*sstep(0,1.7,9-abs(X-26))
+Math.pow(1-u*u,0.62)*sstep(0,X>26?3.15:1.7,9-abs(X-26))
 }
 function meningiomaBase(x,z){
 const reach=sstep(0,910,9000-abs(x-26000));
@@ -22245,29 +22254,53 @@ const ridge=z+33*(vnoise(x/260,5,8930)-0.5)+11*(vnoise(x/75,2,8931)-0.5);
 return z+reach*(24+139*vnoise(x/322,2,8932)+95*(vnoise(x/116,ridge/39,8933)-0.5)+
 64*(vnoise(x/76,ridge/22,8934)-0.5)-93*sstep(0.57,0.83,vnoise(x/217,ridge/46,8935)))
 }
+function duralTail(x,y,px,depth){
+gOrg='Dura mater';gLab='Dural tail · thickened dura';
+const dist=voro(x,y,163,0.84,8952),i=vI,j=vJ;
+if(dist<63&&h2(i,j,8953)<0.56){
+const dx=$N[8],dy=$N[9],X=(x-dx)/1000,Y=(y-dy)/1000,
+h=duralTailHeight(X),Z=250-1000*sdf(S.cav,X,Y),
+R=mn(cellInr(i,j,163,0.84,8952),17+46*h2(i,j,8954));
+if(R>15&&Z>R&&Z<h-1.6*R-250*sstep(35.4,34.5,X)){
+const a=0.42+0.92*(h2(i,j,8955)-0.5),c=cos(a),s=sin(a),
+u=dx*c+dy*s,v=(dy*c-dx*s)*(1.2+1.14*h2(i,j,8956)),r=hyp(u,v);
+if(r<R){
+vesselRing(x,y,px,u,v,r,R,4.2,hi(i,j,8957));
+gLab='Dural tail · congested vessel';return
+}
+}
+}
+fibro(x,y,px,0.8-0.092*sstep(0,320,depth),301)
+}
 function meningioma(x,y,px,d,o){
-const X=x/1000,Y=y/1000,edge=9-abs(X-26);
-if(edge<=0)return false;
-const D=sdf(S.cav,X,Y),z=250-1000*D;
-if(z< -250)return false;
-const h=meningiomaHeight(X),gap=z-h;
+const X=x/1000,Y=y/1000;
+if(X<=17||X>=42.5)return false;
+const depth=250-1000*sdf(S.cav,X,Y);
+if(depth< -250)return false;
+const tail=duralTailHeight(X),z=depth-tail,h=meningiomaHeight(X),gap=z-h;
 if(gap>=0){
 if(gap<350){
-const slope=(meningiomaHeight(X+0.01)-meningiomaHeight(X-0.01))/20,
+const slope=(meningiomaSurface(X+0.01)-meningiomaSurface(X-0.01))/20,
 scale=hyp(1,slope),s=sarc(S.cav,X,Y)*1000;
 if(arachnoidSheet(x,y,px,s,gap/scale,0))return
 }
-const E=sdf(o.deep,X,Y),shift=mx(0,h/1000-0.79)*sstep(17,h/1000-0.25,-E);
+const total=(h+tail)/1000;
+if(total>0.79){
+const E=sdf(o.deep,X,Y),shift=(total-0.79)*sstep(17,total-0.25,-E);
 if(shift>0.0001)return displacedCortex(x,y,px,o,X,Y,E,shift);
+}
 if(z<130){gOrg='Meninges';csf(x,y,px);return}
 return false
 }
 const base=meningiomaBase(x,z),load=sstep(-39,46,base)*sstep(0,47,h);
-if(!load&&z< -arachnoidRise(x,y))return false;
-const near=gap> -160,scale=near?hyp(1,(meningiomaHeight(X+0.01)-meningiomaHeight(X-0.01))/20):1,
+if(!load&&z<0){
+if(tail&&depth>=0)return duralTail(x,y,px,depth);
+if(depth< -arachnoidRise(x,y))return false
+}
+const near=gap> -160,scale=near?hyp(1,(meningiomaSurface(X+0.01)-meningiomaSurface(X-0.01))/20):1,
 rim=-gap/scale;
 if(load<1){
-fibro(x,y,px,0.8,301);
+fibro(x,y,px,0.8-0.092*sstep(0,320,mn(tail,depth)),301);
 if(load<0.025){gOrg='Dura mater';gLab='Dense connective tissue';return}
 }
 const room=mn(rim,base);
@@ -22283,8 +22316,8 @@ function meningiomaCells(x,y,px,room,z,rim){
 const dist=voro(x,y,184,0.78,8901),i=vI,j=vJ,dx=$N[8],dy=$N[9],k=hi(i,j,8902),
 tilt=0.82*(h2(i,j,8903)-0.5),stretch=0.96+0.37*h2(i,j,8904),
 u=dx+dy*tilt,v=dy*stretch,r=hyp(u,v),
-size=mn(42+59*h2(i,j,8937),0.77*cellInr(i,j,184,0.78,8901)),
-X=(x-dx)/1000,Z=room>340?500:250-1000*sdf(S.cav,X,(y-dy)/1000),
+size=mn(42+59*h2(i,j,8937),0.89*cellInr(i,j,184,0.78,8901)),
+X=(x-dx)/1000,Z=room>340?500:250-1000*sdf(S.cav,X,(y-dy)/1000)-duralTailHeight(X),
 clear=room>340?500:mn(Z,meningiomaHeight(X)-Z),
 wh=(k&15)<10&&size>24&&clear>48,
 ps=(k&15)<3&&size>36?11+12*h2(i,j,8904):0,
@@ -22301,39 +22334,45 @@ gLab='Meningioma · capillary';
 if(dist<8){oR+=rbcM(x,y,px,8906,0.65);return}
 $N[4]+=0.65;$N[3]+=mix(0.28,ringN(atan2(dy,dx),dist,dist,9.5,3,1.25,3.4,px,1.7,0.3,k),f);return
 }
-const spiral=wh?sstep(size*1.18,size*0.45,r+19*(grain-0.5))*sstep(0,65,room):0,
+const spiral=wh?sstep(size*1.08,size*0.64,r+19*(grain-0.5))*sstep(0,65,room):0,
 crowd=sstep(0.2,0.76,0.52*p+0.48*grain),margin=sstep(29,0,rim);
 gLab=margin>0.62?'Meningioma · fibrous margin':z<37?'Meningioma · dural attachment':
 spiral>0.49?'Meningioma · whorl':'Meningioma · meningothelial cells';
+const core=wh&&!ps?4.1+5.7*h2(i,j,8954):0;
+if(core&&r<core+6)$N[4]-=0.061*sstep(core+6,core-2,r+2*(grain-0.5));
 let n=0;
 if(f){
 voro(x,y,10.65,0.73,8907);
 const a=dx-$N[8],b=dy-$N[9],U=a+b*tilt,V=b*stretch,rad=hyp(U,V),
-viable=(!ps||!wh||rad>ps+4.9)&&(!cap||hyp(a,b)>15);
+viable=(!core||rad>core+2.4)&&(!ps||!wh||rad>ps+4.9)&&(!cap||hyp(a,b)>15);
 if(viable){
-const X=(x-$N[8])/1000,Y=(y-$N[9])/1000,Z=rim>60&&z>90?z:250-1000*sdf(S.cav,X,Y),
-side=rim>60?100:meningiomaHeight(X)-Z,
-keep=sstep(6,38,side)*(0.7+0.29*sstep(0.2,0.76,
-0.52*vnoise(X*1000/123,Y*1000/123,8905)+0.48*vnoise(X*1000/48,Y*1000/56,8936)));
+const X=(x-$N[8])/1000,Y=(y-$N[9])/1000,Z=rim>75&&z>90?z:250-1000*sdf(S.cav,X,Y)-duralTailHeight(X),
+side=rim>75?100:meningiomaHeight(X)-Z,
+patch=vnoise(X*1000/123,Y*1000/123,8905),local=vnoise(X*1000/48,Y*1000/56,8936),
+turn=wh?sstep(size*1.08,size*0.66,rad+12*(local-0.5))*sstep(0,63,mn(Z,side)):0,
+keep=sstep(6,38,side)*(0.7+0.14*turn+0.29*sstep(0.2,0.76,0.52*patch+0.48*local));
 if(side>5&&h2(vI,vJ,8938)<keep){
-const turn=wh?sstep(size*1.15,size*0.49,rad+18*(grain-0.5))*sstep(0,63,room):0,
-dir=3.8*p+2.6*grain,theta=atan2(V,U)+PI/2+0.22+0.73*(grain-0.5),
+const dir=3.8*patch+2.6*local,theta=atan2(U,-V*stretch-U*tilt)+0.145+0.39*(local-0.5),
 field=dir+turn*0.5*wrapA(2*(theta-dir)),
-t=mix(field,0.25*(p-0.5),sstep(46,-59,Z))+(1.48-1.13*turn)*(h2(vI,vJ,8908)-0.5),
-c=cos(t),s=sin(t),fit=mn(4.28+0.53*turn,cellInr(vI,vJ,10.65,0.73,8907)),
-width=fit*(0.71+0.11*h2(vI,vJ,8939)-0.22*turn);
-n=nucl($N[8],$N[9],fit,width,c,s,px,1.48+0.26*(h2(vI,vJ,8947)-0.5),0.68);
+t=mix(field,0.25*(patch-0.5),sstep(46,-59,Z))+(1.48-1.13*turn)*(h2(vI,vJ,8908)-0.5),
+c=cos(t),s=sin(t),limit=cellInr(vI,vJ,10.65,0.73,8907),
+fit=mn(4.28+1.42*turn,limit*(1-0.073*turn)),
+width=fit*(0.71+0.11*h2(vI,vJ,8939)-0.225*turn),
+phase=turn?0.62*(rad-core-ps)+atan2(V,U)+4.3*local:0,
+tug=turn?turn*mn(1.76,0.27*limit)*sin(phase)*(s*U-c*(U*tilt+V*stretch)<0?-1:1):0,
+nx=$N[8]+s*tug,ny=$N[9]-c*tug;
+n=nucl(nx,ny,fit,width,c,s,px,1.48+0.21*turn+0.26*(h2(vI,vJ,8947)-0.5),0.68);
 if(n&&px<1.6&&width>2.18&&h2(vI,vJ,8909)<0.006){
-const hole=aa(1.57-hyp($N[8]-0.75*c,$N[9]-0.75*s),px)*det(px,0.55,1.6);
+const hole=aa(1.57-hyp(nx-0.75*c,ny-0.75*s),px)*det(px,0.55,1.6);
 n*=1-hole;$N[4]+=0.25*hole;gLab='Meningioma · intranuclear pseudoinclusion'
 }
 }
 }
 }
-const fibre=f?0.105*speck(x/12,y/12)+spiral*0.085*speck((r+12*grain)/4,x/48):0,
+const fibre=f?0.105*speck(x/12,y/12)+spiral*0.139*speck((r+8*grain)/3.7,x/48):0,
 blur=1-det(px,0.35,1.95);
 $N[4]+=0.47+0.14*(p-0.5)+f*fibre-0.018*blur+0.16*margin;
-$N[3]+=0.092+mix((0.136+0.051*crowd-0.042*spiral)*(1-margin),n-0.045*blur,f)
+$N[3]+=0.092+mix((0.136+0.051*crowd-0.013*spiral)*(1-margin),n-0.045*blur,f)
 }
 function mfsThigh(){
 NEW(add('Subcutis',ST([[165.3,1051],[164,1070],[162.5,1091]],5.7,1),0,mfsTumor,{path:'mfs'}))

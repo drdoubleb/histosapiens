@@ -15,9 +15,9 @@ const overview=()=>{
   E.setPathology('');
   const strand=E.identify(17000,11478,512);
   E.setPathology('nf2');
-  const body=E.identify(25284.2,15747.5,512);
+  const body=E.identify(25284.2,15747.5,512),vessel=E.identify(37034,14955,512);
   E.setPathology('dicer1');
-  return [strand,body,E.identify(-51000,834200,512)]
+  return [strand,body,vessel,E.identify(-51000,834200,512)]
 };
 const first=overview();
 assert.equal(first[0].part,'Arachnoid trabecula');
@@ -151,7 +151,27 @@ for(const sex of [0,1]){
   const villus=at(16635,11317);
   assert.equal(villus.part,'Arachnoid cap cells');
   assert.equal(at(22260,11463).part,'Arachnoid cap cells');
-  E.setPathology('nf2');
+  const distal=at(42500,17654);
+  assert.equal(distal.part,'Arachnoid mater');
+  assert.equal(at(37034,14955).part,'Subarachnoid space');
+  // The reactive extension narrows beneath intact outer dura. Follow it
+  // to the normal arachnoid without encountering a second tumor focus.
+  for(const id of ['meningioma','nf2']){
+    E.setPathology(id);
+    let width=Infinity;
+    for(const [x,y] of [[35000,13740],[36850,14496],[39000,15530],[41000,16664]]){
+      let d=0;
+      while(d<1600&&at(x,y+d).part.startsWith('Dural tail · '))d+=4;
+      assert(d>0&&d<width,id+' taper at '+x);
+      assert.equal(at(x,y+d).part,'Arachnoid mater');
+      width=d
+    }
+    assert.deepEqual(at(42500,17654),distal);
+    assert.deepEqual(layers(36950,14955,1,0,168,0.5),
+      ['thickened dura','congested vessel','thickened dura']);
+    const [red,green]=at(37034,14955).rgb;
+    assert(red-green>100,'erythrocytes in the distended vessel')
+  }
   assert.deepEqual(at(16635,11317),villus);
   assert.equal(at(22260,11480).part,'Meningioma · dural attachment');
   // The arachnoid turns onto the free side. No second band of dura
@@ -161,6 +181,7 @@ for(const sex of [0,1]){
       'Arachnoid mater','Arachnoid trabecula','Subarachnoid space']);
   assert.deepEqual([at(-32000,145400),at(35000,145700)],facial);
   for(const [x,y] of [[-32000,146400],[35000,147200]])assert.match(at(x,y).part,/Vestibular schwannoma/);
+  assert.deepEqual(layers(25103.5,14234.4,1,0,100,0.25),['whorl','meningothelial cells']);
   assert.deepEqual(layers(25284.2,15747.5,1,0,95,0.25),['psammoma body','whorl','meningothelial cells']);
   E.setPlane(2);
   assert.deepEqual(layers(57665.3,49718.1,1,0,67,0.25),['central vessel','perivascular pseudorosette','tumor cells']);
