@@ -1,10 +1,11 @@
 // Builds the single-file page.
 //   node build.js            build index.html and build/engine.js
 //   node build.js --check    also verify that the built engine renders exactly what the plain source does
+//   node build.js --compare  only verify that, writing nothing (tools/check.js runs it beside the other checks)
 // Concatenates src/*.js (in filename order) into one engine function, injects it into viewer.html,
 // and writes index.html (the page GitHub Pages serves) plus build/engine.js (for the Node tools).
 const fs=require('fs'),path=require('path');
-const here=__dirname;
+const here=__dirname,compare=process.argv.includes('--compare');
 // Keep the catalogue factory outside HistoEngine. The page and Node tools
 // use the complete list. Worker source includes only the rendering keys.
 const catalogueFile='08_pathology.js';
@@ -71,7 +72,7 @@ const wrap=body=>strip(catalogue)+"\nfunction HistoEngine(){'use strict';\n"+bod
 const slotted=slotify(src),engine=wrap(strip(slotted.code));
 new Function(engine);   // must parse
 fs.mkdirSync(path.join(here,'build'),{recursive:true});
-fs.writeFileSync(path.join(here,'build','engine.js'),engine+"if(typeof module!=='undefined')module.exports=HistoEngine;\n");
+if(!compare)fs.writeFileSync(path.join(here,'build','engine.js'),engine+"if(typeof module!=='undefined')module.exports=HistoEngine;\n");
 // Search data and controls belong to the page only. Workers get the engine alone.
 const viewerFile=name=>fs.readFileSync(path.join(here,'src','viewer',name),'utf8');
 const landmarks=JSON.stringify(JSON.parse(viewerFile('landmarks.json'))).replace(/</g,'\\u003c');
@@ -80,10 +81,10 @@ const html=fs.readFileSync(path.join(here,'viewer.html'),'utf8')
   .replace('/*__LINKS__*/',()=>viewerFile('links.js'))
   .replace('/*__LIBRARY__*/',()=>viewerFile('library.js'))
   .replace('/*__ENGINE__*/',()=>engine).replace('/*__ATLAS__*/',()=>atlas);
-fs.writeFileSync(path.join(here,'index.html'),html);
+if(!compare)fs.writeFileSync(path.join(here,'index.html'),html);
 console.log('index.html',(html.length/1024).toFixed(0)+' KB','| engine',(engine.length/1024).toFixed(0)+' KB','|',slotted.names.length,'state variables in typed slots');
 
-if(process.argv.includes('--check')){ // the built engine (typed slots, comments stripped) must render exactly what the plain source renders
+if(compare||process.argv.includes('--check')){ // the built engine (typed slots, comments stripped) must render exactly what the plain source renders
   const A=(new Function(wrap(src)+'return HistoEngine()'))(),B=(new Function(engine+'return HistoEngine()'))();
   const n=48,a=new Uint8ClampedArray(n*n*4),b=new Uint8ClampedArray(n*n*4);let tiles=0,bad=0,seed=7;
   const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};

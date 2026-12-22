@@ -1,14 +1,16 @@
 // Render small tiles over the places in tools/regions.js at many magnifications. Every tile must render whole, and every sample in it
 // must have a colour, an organ and (unless it is bare glass) a part.
 //   node tools/scan.js [group-name-pattern]      ends "scan: tiles N bad 0"; exits 1 otherwise
+//   node tools/scan.js --part 1/8                every eighth group, starting with the first: check.js runs the eight parts side by side
 //   node tools/scan.js --list                    the groups
 // The whole set takes several minutes; a pattern (a regular expression on the group name, e.g. "eye|teeth") runs part of it.
 const {engine,BUILD,rng}=require('./lib.js'),GROUPS=require('./regions.js');
-const arg=process.argv[2];
+const args=process.argv.slice(2),at=args.indexOf('--part'),[part,parts]=at<0?[1,1]:args.splice(at,2)[1].split('/').map(Number),arg=args[0];
+if(!(part>=1&&part<=parts))throw Error('--part takes a number and a total, for example 1/8');
 if(arg==='--list'){for(const g of GROUPS)console.log(g.name.padEnd(28),String((g.areas||[]).length+(g.points||[]).length).padStart(3),'places ',g.about);process.exit(0)}
 const re=new RegExp(arg||'.'),E=engine(BUILD),N=64,out=new Uint8ClampedArray(N*N*4),SAMPLES=120;
 let tiles=0,bad=0;const t0=Date.now();
-GROUPS.forEach((g,gi)=>{if(!re.test(g.name))return;const rnd=rng(1000+gi),n0=tiles,b0=bad;
+GROUPS.forEach((g,gi)=>{if(!re.test(g.name)||gi%parts!==part-1)return;const rnd=rng(1000+gi),n0=tiles,b0=bad;
   if(g.path)E.setPathology(g.path);
   // A group can have both, e.g. the whole axilla and individual structures in its glands.
   // Visit areas first so that adding points leaves the original scattered samples in place.

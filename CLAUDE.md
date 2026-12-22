@@ -22,10 +22,10 @@ node tools/render.js out/x.png cx_mm cy_mm width_um     # look at it (PLANE=1 sa
 node tools/check.js --quick                             # while working
 node tools/check.js                                     # before a pull request, choose one of these three runs
 node tools/check.js --viewer                            # include browser tests for viewer changes
-node tools/check.js --full                              # fresh run with zoom and setup audits for tone or detail changes
+node tools/check.js --full                              # include zoom and setup audits too for tone or detail changes
 ```
 
-The default, viewer and full runs each include the standard checks. Pick the most thorough one needed for the change. The runner prints which deterministic checks it reused for identical inputs. Browser checks always use a fresh build. See `tools/README.md` for cache details.
+The default, viewer and full runs each include the standard checks. Pick the one the change needs. The runner checks the README's numbers, the tour and case stops and the random samples first, and ends there if one fails. It keeps every check that passes, so after a correction run the same command again: only what the correction could affect is run. An edit to `src/` affects every engine check, so make those edits first. `--fresh` ignores kept results. Browser checks always use a fresh build. See `tools/README.md` for details. A new test goes in the list `TESTS` in `tools/check.js`.
 
 `check.js` must end with `check: passed`. Put its summary in the pull request. Read the `diff` list every time: a change meant for one organ should list that organ and its neighbours and nothing else, and `organ changed` should be 0 unless anatomy was moved on purpose.
 
