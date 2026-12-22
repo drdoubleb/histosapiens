@@ -41,6 +41,9 @@ const {browser,ROOT}=require('../lib.js'),assert=require('node:assert/strict'),p
     };
     await settled();await mode(false);
     assert.equal(await toggle.getAttribute('role'),'switch');
+    assert.equal(await toggle.getAttribute('aria-describedby'),'performanceHint');
+    assert.match(await toggle.getAttribute('title'),/memory/i);
+    assert.ok(await pg.locator('#performanceHint').isHidden());
     const he=await field();
     // Change back before the new workers finish loading the section.
     const preparing=await toggle.evaluate(el=>{
@@ -50,6 +53,8 @@ const {browser,ROOT}=require('../lib.js'),assert=require('node:assert/strict'),p
     assert.match(preparing,/Preparing/);await mode(false);
     await toggle.click();await mode(true);
     await pg.waitForFunction(()=>document.getElementById('performanceHint').textContent==='6 workers · 150 MiB cache');
+    assert.match(await toggle.getAttribute('title'),/6 workers · 150 MiB cache/);
+    assert.ok(await pg.locator('#performanceHint').isHidden());
     assert.deepEqual(await field(),he);
     // Both sets of workers have unfinished p57 tiles when switching back.
     await pg.evaluate(()=>{mock.hold=true});

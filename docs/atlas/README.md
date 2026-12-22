@@ -1,6 +1,6 @@
 # Finding and labelling tissue
 
-Slide labels start on. Press **A** or use **Slide labels** in the menu to toggle them. Press **/** to search. On a phone, tap **Labels** or open **Menu** to search. Everything shown here comes from the built viewer.
+Slide labels start on. Press **A** or use **Labels** beside the anatomy switch to toggle them. Click the magnifier or press **/** to search. On a phone, open **Menu** for both controls. Everything shown here comes from the built viewer.
 
 | Original whole mount | Whole mount with labels enabled |
 | --- | --- |

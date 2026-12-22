@@ -116,7 +116,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),{browser,RO
     const fits=()=>pg.evaluate(()=>{
       const a=document.getElementById('inspectCard').getBoundingClientRect();
       return a.left>=0&&a.right<=innerWidth&&a.top>=0&&a.bottom<=innerHeight&&
-        ['hide','quickLabels','where'].every(id=>{
+        ['hide','quickCase','quickStain','where'].every(id=>{
           const b=document.getElementById(id).getBoundingClientRect();
           return a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom
         })

@@ -34,6 +34,7 @@ const filled=pg=>pg.waitForFunction(()=>histo.tiles()>0&&!histo.flying()&&histo.
   console.log('after a tour stop | place',await pg.textContent('#crumb'),'| missing',m1);
   await pg.waitForFunction(()=>document.querySelector('#annotations text'),null,{timeout:20000});
   console.log('on-slide labels without workers',await pg.locator('#annotations text').allTextContents());
+  await pg.locator('#searchToggle').click();
   await pg.locator('#search').fill('type 2 pneumocyte');
   await pg.keyboard.press('Enter');await filled(pg);
   await pg.locator('#annotations text').filter({hasText:'Type II pneumocyte'}).waitFor({timeout:20000});

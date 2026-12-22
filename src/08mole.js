@@ -106,11 +106,13 @@ function moleCoreDepth(x,y,partial,clearance=1e6){
   return core
 }
 
-function molarVilli(x,y,px,clearance,partial){
+function molarVilli(x,y,px,clearance,partial,clot=false){
   const fine=detL(px,62,455);
   if(fine){
     const core=moleCoreDepth(x,y,partial,clearance),edge=molEdge,small=partial&&molRadius<180;
-    if(edge<=0){
+    if(edge<=0&&clot){
+      blood(x,y,px);gLab='Hemorrhage'
+    }else if(edge<=0){
       placentalBlood(x,y,px);
       // placentalBlood leaves the offset of this red cell in vDx/vDy.
       // Exclude cells centred inside a villus, even on a steep rim.

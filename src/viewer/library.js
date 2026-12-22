@@ -2,6 +2,8 @@
 // Per-system routes reuse those stops. Each case supplies a route of its own.
 const tourChoice=$('tourChoice'),systemChoice=$('systemChoice');
 const quickCase=$('quickCase'),quickChoices=$('quickChoices');
+const quickStain=$('quickStain'),quickStains=$('stains').cloneNode(true);
+let quickMenu=null;
 const comparisonGroups=new Map(),comparisonButtons=[$('showCase'),$('showOther')];
 const routes=new Map([['basic',STOPS.filter(s=>s.basic)],['extended',STOPS]]);
 const systemNames=rows=>[...new Set(rows.filter(Boolean))].sort();
@@ -38,16 +40,19 @@ function initLibrary(){
   }
   $('showNormal').onclick=()=>compare(false);
   comparisonButtons.forEach((b,i)=>b.onclick=()=>compare(true,comparisonGroups.get(caseView)?.[i]));
-  quickCase.onclick=toggleQuickChoices;
+  quickCase.onclick=()=>toggleQuickChoices(quickCase);
+  quickStain.onclick=()=>toggleQuickChoices(quickStain);
   for(const event of ['pointerdown','focusin'])addEventListener(event,e=>{
-    if(!quickChoices.hidden&&!quickCase.contains(e.target)&&!quickChoices.contains(e.target))closeQuickChoices()
+    if(quickMenu&&!quickMenu.trigger.contains(e.target)&&!quickMenu.panel.contains(e.target))closeQuickChoices()
   });
-  // Duplicate the available stains for the collapsed panel.
-  const quick=$('stains').cloneNode(true);
-  quick.id='quickStains';quick.classList.add('panel');
-  quickChoices.after(quick);
-  for(const panel of [$('stains'),quick])panel.onclick=e=>{
+  // The collapsed desktop palette doubles as the phone's stain menu.
+  quickStains.id='quickStains';quickStains.classList.add('panel');
+  quickChoices.after(quickStains);
+  for(const panel of [$('stains'),quickStains])panel.onclick=e=>{
     const button=e.target.closest('button[data-stain]');
+    if(quickMenu?.panel===panel&&(button||e.target.closest('a'))){
+      closeQuickChoices();quickStain.focus({preventScroll:true})
+    }
     if(!button)return;
     const value=button.dataset.stain;
     if(value===stain)return;
@@ -119,16 +124,14 @@ function compare(show,c=caseView){
 // Larger comparisons use the sidebar's catalogue order and compare()
 // so that changing tissue never starts a new tour or reframes the field.
 function closeQuickChoices(){
-  if(quickChoices.hidden)return;
-  quickChoices.hidden=true;
-  quickChoices.replaceChildren();
-  quickCase.setAttribute('aria-expanded','false')
+  if(!quickMenu)return;
+  const {trigger,panel}=quickMenu;
+  quickMenu=null;
+  trigger.setAttribute('aria-expanded','false');
+  panel.removeAttribute('style');
+  if(panel===quickChoices){panel.hidden=true;panel.replaceChildren()}
 }
-function toggleQuickChoices(){
-  const choices=comparisonGroups.get(caseView);
-  if(!choices||choices.length<2)return compare(!pathology);
-  if(!quickChoices.hidden)return closeQuickChoices();
-  stopFlight();
+function buildQuickChoices(choices){
   for(const c of [...choices,null]){
     const b=document.createElement('button');
     b.dataset.compare=c?.id||'';
@@ -141,21 +144,34 @@ function toggleQuickChoices(){
     };
     quickChoices.append(b)
   }
-  quickCase.setAttribute('aria-expanded','true');
   quickChoices.hidden=false;
-  const r=quickCase.getBoundingClientRect(),top=r.bottom+6;
-  quickChoices.style.top=top+'px';
-  quickChoices.style.left=Math.min(r.left,innerWidth-quickChoices.offsetWidth-8)+'px';
-  quickChoices.style.maxHeight=Math.max(44,innerHeight-top-8)+'px';
-  quickChoices.querySelector('[aria-pressed=true]').focus()
+}
+function toggleQuickChoices(trigger){
+  if(quickMenu?.trigger===trigger)return closeQuickChoices();
+  closeQuickChoices();
+  const panel=trigger===quickCase?quickChoices:quickStains;
+  if(panel===quickChoices){
+    const choices=comparisonGroups.get(caseView);
+    if(!choices||choices.length<2)return compare(!pathology);
+    buildQuickChoices(choices)
+  }
+  stopFlight();
+  quickMenu={trigger,panel};
+  trigger.setAttribute('aria-expanded','true');
+  const r=trigger.getBoundingClientRect(),top=r.bottom+6;
+  panel.style.top=top+'px';
+  panel.style.left=Math.min(r.left,innerWidth-panel.offsetWidth-8)+'px';
+  panel.style.maxHeight=Math.max(44,innerHeight-top-8)+'px';
+  panel.querySelector('[aria-pressed=true]').focus()
 }
 function choiceKey(e){
-  const {key}=e,buttons=quickChoices.children;
+  const {key}=e,{trigger,panel}=quickMenu;
   if(key==='Escape'){
-    closeQuickChoices();quickCase.focus({preventScroll:true})
-  }else if(['ArrowDown','ArrowUp','Home','End'].includes(key)){
-    const i=Array.prototype.indexOf.call(buttons,document.activeElement),n=buttons.length;
-    buttons[key==='Home'?0:key==='End'?n-1:(i+n+(key==='ArrowDown'?1:-1))%n].focus()
+    closeQuickChoices();trigger.focus({preventScroll:true})
+  }else if(['ArrowDown','ArrowUp','ArrowLeft','ArrowRight','Home','End'].includes(key)){
+    const buttons=Array.from(panel.querySelectorAll('button')),i=buttons.indexOf(document.activeElement),n=buttons.length;
+    const step=key==='ArrowDown'||key==='ArrowRight'?1:-1;
+    buttons[key==='Home'?0:key==='End'?n-1:(i+n+step)%n].focus()
   }else return false;
   e.preventDefault();return true
 }
@@ -217,7 +233,13 @@ function setSlideCase(id,value=stain){
   $('caseInfo').hidden=quickCase.hidden=!c;
   if(!c?.stains?.includes(value))value='';
   showStains($('stains'),c,id,value);
-  showStains($('quickStains'),c,id,value);
+  showStains(quickStains,c,id,value);
+  quickStain.hidden=quickStains.hidden;
+  if(!quickStain.hidden){
+    const {label,name}=eng.stains.get(value);
+    quickStain.textContent=label||name;
+    quickStain.setAttribute('aria-label','Choose stain, currently '+name)
+  }
   if(c){
     $('caseTitle').textContent=c.name+(c.detail?' · '+c.detail:'');
     const choices=comparisonGroups.get(c)||[c];

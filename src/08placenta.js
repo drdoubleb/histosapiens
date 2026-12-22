@@ -96,8 +96,10 @@ function gravidWall(x,y,px,d,o){
   }
   // A slightly undulating deciduomuscular junction. Myometrium and the
   // entire outer contour are identical in normal implantation and accreta.
-  const muscle=mix(muscleBoundary(s),3200,ca);
+  const muscle=mix(muscleBoundary(s),3200,ca),invasive=pathOn('invasive-mole'),
+    breach=invasive&&s> -6600&&s<13300&&z<7300&&z> -5500?molarBreach(s,z):-1e5;
   if(z>=muscle){
+    if(breach>0){invadingMole(x,y,px,breach,z);return}
     if(ca>0.45+0.43*(vnoise(x/640,y/640,169)-0.5)){
       gLab='Cervical stroma';fibro(x,y,px,0.7,581);return
     }
@@ -112,7 +114,7 @@ function gravidWall(x,y,px,d,o){
   // by amnion and cord in the other specimens. Retain the same maternal
   // implantation site, septa and smooth junction at the internal os.
   // Ignore sub-nanometre roundoff where wall and sac contours coincide.
-  const complete=pathOn('complete-mole'),
+  const complete=invasive||pathOn('complete-mole'),
     inner=ca?z:mx(z,1000*sdf(o.am,X,Y)),g=250-sMin(-inner,-os,510),
     disc=sstep(0.001,1650,inner-z),coat=250+900*disc;
   if(!complete&&g<coat){
@@ -150,6 +152,12 @@ function gravidWall(x,y,px,d,o){
   }
   const limit=mn(1,(inner-z)/6000),ridge=plateRelief(s);
   const base=mix(limit*(ridge-septum),muscle,focus),h=base-z;
+  // Round the breach into the undisturbed basal plate, including the
+  // septal roots. Do not draw a second surface through the invasive focus.
+  if(breach> -280&&breach>h-280){
+    const room=-sMin(-h,-breach,280);
+    if(room>0){invadingMole(x,y,px,room,z);return}
+  }
   if(h<=0){
     if(h>-disc*(1-focus)*(47+73*vnoise(s/168,3,1819))){
       gOrg='Placenta';gLab='Basal plate · fibrinoid';fibro(x,y,px,0.89,1820);oE+=0.12;return
@@ -181,6 +189,8 @@ function maternalVessel(x,y,px,spacing,o,basal){
   const u=(x-vDx)/1000,v=(y-vDy)/1000,z=1000*sdf(o.sh,u,v);
   if(deep){
     if(z<1660||z>7600||y-vDy>849000)return false
+    if(pathOn('invasive-mole')&&abs(v-817)<19&&u< -62&&
+      molarBreach(1000*(sarc(o.sh,u,v)-o.bed),z)> -2*R-120)return false;
     const through=pathOn('percreta');
     if((through||pathOn('increta'))&&abs(v-817)<20&&u< -64){
       const s=1000*(sarc(o.sh,u,v)-o.bed);
@@ -191,6 +201,7 @@ function maternalVessel(x,y,px,spacing,o,basal){
     if(z<120||v>849&&u> -35)return false;
     const s=1000*(sarc(o.sh,u,v)-o.bed),muscle=muscleBoundary(s),
       base=basal?mix(plateRelief(s),muscle,attachment(s))+120:0;
+    if(pathOn('invasive-mole')&&s> -6700&&s<13500&&molarBreach(s,z)> -2*R-160)return false;
     if(z<base+1.6*R+25||z>muscle-1.6*R-25)return false
   }
   const artery=h2(vI,vJ,1829)<0.35;
