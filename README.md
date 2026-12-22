@@ -539,14 +539,14 @@ node tools/ba.js out/brain.webp --case gbm 1 2 3             # normal and case a
 node tools/stops.js                                           # where each tour stop lands, and how much of the view is empty
 ```
 
-The [pre-merge checks](tools/README.md#before-a-pull-request) cover the build, random samples, anatomy, pathology, the tour, comparison with the last merged version and rendering with workers switched off. For viewer changes, include the browser tests with `--viewer`. Use `--full` for a fresh run including zoom and setup audits.
+The [pre-merge checks](tools/README.md#before-a-pull-request) cover the build, random samples, anatomy, pathology, the tour, comparison with the last merged version and rendering with workers switched off. For viewer changes, include the browser tests with `--viewer`. Use `--full` to include zoom and setup audits as well.
 
 ```
 git fetch origin main && node tools/ref.js FETCH_HEAD
 node tools/check.js           # ends "check: passed"
 ```
 
-The runner always rebuilds the page. It can reuse passing engine checks on this machine when their inputs match. The selected browser tests run against the current page every time.
+The runner always rebuilds the page. It checks the tour, the cases and the numbers in this file first and stops there if one is wrong. It keeps every engine check that passes and runs it again only when something it reads has changed (`--fresh` runs them all). The selected browser tests run against the current page every time.
 
 Coordinates are in millimetres with y running from 0 at the vertex. In the coronal section x is 0 at the midline with the viewer's left negative; in the sagittal section anterior is negative. The transverse slide has its own coordinates: each section is mounted dorsal side up around its own centre.
 
