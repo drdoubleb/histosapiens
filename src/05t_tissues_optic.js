@@ -97,6 +97,9 @@ function opticBundle(s,n,px,R){
   opticFibres(s,n,px,m);
 }
 
+// The outer face of the dural sheath, um from the middle of the nerve. In the optic canal this is the wall of the bone.
+function opticSac(s){return 36+(350-220*sstep(20000,29000,s))*sstep(-145,390,s)}
+function opticSheath(s){return opticSac(s)+24+opticRadius(s)+352+505*sstep(550,-220,s)}
 function opticNerve(x,y,px,d,o){
   if(!curveAt(o.cv,x/1000,y/1000))return false;
   const s=cvS*1000-5000,n=cvN*1000,R=opticRadius(s),g=abs(n)-R;
@@ -114,7 +117,7 @@ function opticNerve(x,y,px,d,o){
   if(x> -36000&&sdf(o.skull,x/1000,y/1000)<0.25)return false;
   // The subarachnoid space narrows in the optic canal. At the other end it
   // closes just before the dural sleeve merges into the sclera.
-  const sac=36+(350-220*sstep(20000,29000,s))*sstep(-145,390,s);
+  const sac=opticSac(s);
   if(g<sac){csf(x,y,px);return}
   if(g<sac+24){gLab='Arachnoid mater';oE+=0.44;oH+=0.13;return}
   if(abs(n)>sac+24+R+352+505*sstep(550,-220,s))return false;

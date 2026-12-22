@@ -72,7 +72,7 @@ In the sagittal projection, go from **Retina** to **Optic disc**. The choroid en
 
 ![Open disc and lamina cribrosa, meningeal sheath and projected route to the optic chiasm](normal-optic.webp)
 
-The eye and nerve are projected onto this section. Following the nerve to the chiasm takes it across a narrow strip of orbital and skull-base tissue. It does not represent a true midline dissection. The [later optic disc view](refinements.md#eye-and-lids) includes the central retinal vessels. Individual fibre crossings at the chiasm remain schematic.
+The eye and nerve are projected onto this section. The nerve runs from the orbit through the optic canal, between the back of the orbital roof and the body of the sphenoid, to the chiasm. In a true midline section the nerve, the canal and the orbit would lie to one side of the cut. The [later optic disc view](refinements.md#eye-and-lids) includes the central retinal vessels. Individual fibre crossings at the chiasm remain schematic.
 
 ## Valve leaflets
 

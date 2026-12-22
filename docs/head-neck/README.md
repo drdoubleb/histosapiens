@@ -52,6 +52,12 @@ In the sagittal section, follow the frontal bone from the forehead down behind t
 
 ![Frontal bone, inner table behind the frontal sinus and roof of the orbit, before and after the bone was drawn as one](frontal-bone.webp)
 
+Search for **Sphenoid bone**. Follow its cortex from the apex of the orbit along the optic canal, over the top and round the pituitary. **Dorsum sellae** shows the thin wall of bone behind the gland. From there the clivus runs down in front of the pons, with dura and the cistern between. The lower surface of the bone lies on the lining of the nasopharynx. At **Common tendinous ring**, both recti arise by tendon from the bone around the canal.
+
+![Sphenoid bone, apex of the orbit, and dorsum sellae with the clivus, before and after the bone was drawn as one](sphenoid.webp)
+
+The orbit, optic canal and sella appear together here because the eye and nerve are projected onto the section. The dorsum sellae is one thin profile and the posterior clinoid processes are omitted. The dura covers the back of the pituitary and its floor, but the diaphragma sellae and the cavernous sinus are not drawn.
+
 The sensory patch is representative. The [distribution of mature olfactory neurons in humans](https://pubmed.ncbi.nlm.nih.gov/34538025/) varies across the mucosa.
 
 ## Mouth, tongue and teeth

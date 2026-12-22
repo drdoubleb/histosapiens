@@ -221,7 +221,7 @@ function buildSagittal(){
     [-17,203.66],[-20,202.66],[-25.6,204.53],[-29.6,204.73],[-31.6,206.49],[-34.2,207.15],[-36.3,208.12],[-39.5,208.86],[-42.2,209.9],[-42.6,219.78]],1),0,loose));
   NEW(add('Trachea',ST([[-17.55,267],[-16.35,292.38],[-14.95,321.62],[-13.2,345],[-11.9,365],[-10.9,382]],0.55,1),0,loose));
   // ---- brain ----
-  add('Pituitary gland',EL(-13.5,111.8,5,3.6,0,2),0,pituitary,{cx:-13.5,cy:111.8});   // in its sella in the sphenoid, in front of the brainstem
+  const pitO=add('Pituitary gland',EL(-13.5,111.8,5,3.6,0,2),0,pituitary,{cx:-13.5,cy:111.8});   // in its sella in the sphenoid, in front of the brainstem
   pitFX=-10300;pitFY=97500;
   add('Pituitary stalk',ST([[-13.2,108.4],[-11,100.5]],0.8,1),0,(x,y,px)=>{neuroHyp(x,y,px);if(gLab==='Pars nervosa')gLab='Infundibulum'});
   // Midline structures. Under the corpus callosum the septum pellucidum, seen flat, down to the fornix, which arches back over the thalamus and forward and
@@ -283,7 +283,7 @@ function buildSagittal(){
       d=mx(d,(abs(x-16000)-50-290*sstep(149500,148500,y))/1000);
       if(d>0.016)return false}
     ventricle(x,y,px,d,o)},{lum:'Fourth ventricle'});
-  add('Brainstem',SP([[8,80.5],[7,88],[6,97],[4.5,100.5],[0.5,104],[-1.5,111],[-1,119],[3,125.5],[8,129.5],[9.5,136],[10,142],[10.3,147],[10.4,151],[10.4,155],[10.4,159],[10.4,163],[21.6,163],[21.6,159],[21.6,155],[21.6,151],[21.7,147],[22,143],[22.5,140],[24,132],[25.5,124],[26,116],[26,108],[26.5,103],[30.5,97],[28.5,92.5],[30,87.5],[26,82.5],[16,80.5]],2),0,brainstem,{sag:true});
+  const bsO=add('Brainstem',SP([[8,80.5],[7,88],[6,97],[4.5,100.5],[0.5,104],[-1.5,111],[-1,119],[3,125.5],[8,129.5],[9.5,136],[10,142],[10.3,147],[10.4,151],[10.4,155],[10.4,159],[10.4,163],[21.6,163],[21.6,159],[21.6,155],[21.6,151],[21.7,147],[22,143],[22.5,140],[24,132],[25.5,124],[26,116],[26,108],[26.5,103],[30.5,97],[28.5,92.5],[30,87.5],[26,82.5],[16,80.5]],2),0,brainstem,{sag:true});
   // The vermis, cut in the midline: it lies on the two medullary vela in front, with the fastigium of the fourth ventricle between them, under the
   // tentorium above, and clear of the occipital bone behind and below, where the cisterna magna lies. Its folia fan out from the white core behind the fastigium.
   const vermis=crSpline([[32.6,108.6],[35,113.5],[37.2,118.4],[37.8,120.7],[36.3,123.8],[33.8,129.8],[32,135.5],[31.8,142],[34.5,148.5],[41,152],[50,152],[58.5,148.5],[65.5,141.5],[71.5,133.5],[74.2,124.8],[72,119.6],[62,115.7],[52,114.3],[43,113.4],[37.5,112],[34.2,108.4]],true,0.4);
@@ -369,18 +369,25 @@ function buildSagittal(){
   function rectus(name,path){
     const [x,y]=path[0],[u,v]=path[1],[a,b]=path[path.length-2],[c,d]=path[path.length-1];
     const axis=crSpline([[2*x-u,2*y-v],...path,[c+(c-a)*0.3,d+(d-b)*0.3]],false,0.4);
+    const cv=mkCurve(axis,2.3,0.2),start=hyp(x-u,y-v);curveAt(cv,c,d);
     return add(name,ST(path,t=>0.2+1.2*sstep(0.14,0.31,t),1),0,(X,Y,px,d,o)=>{
       curveAt(o.cv,X/1000,Y/1000);
-      const s=(cvS-o.start)*1000,g=cvN*1000;
-      if(s<5600+320*sin(g/75)){gLab='Rectus tendon';fibroL(s,g,px,0.77)}
+      const s=(cvS-o.start)*1000,g=cvN*1000,u=320*sin(g/75);
+      if(s<5600+u||s>o.back+u){gLab='Rectus tendon';fibroL(s,g,px,0.77)}
       else muscle(s,g,px,1,0)
-    },{cv:mkCurve(axis,2.3,0.2),start:hyp(x-u,y-v)})
+    },{cv,start,back:(cvS-start)*1000-900})
   }
-  rectus('Superior rectus muscle',[[-76.8,106.64],[-74.5,105.93],[-72,105.8],[-69,105.54],[-66,105.8],[-50,108.5],[-42,112]]);
+  const srO=rectus('Superior rectus muscle',[[-76.8,106.64],[-74.5,105.93],[-72,105.8],[-69,105.54],[-66,105.8],[-50,108.5],[-42,112]]);
   const irO=rectus('Inferior rectus muscle',[[-77.6,129],[-75.4,129.91],[-73,130.16],[-69,130.1],[-66,130],[-52,125],[-42,117]]);
+  // At the apex both recti arise from the common tendinous ring, which is fixed to the bone round the mouth of the optic canal. Its fibres run on from the muscles' own.
+  const ring=(r,P,R)=>NEW(add('Common tendinous ring',ST(P,R,1),0,(X,Y,px,d,o)=>{
+    if(!curveAt(o.mus.cv,X/1000,Y/1000)||sdf(orO.sh,X/1000,Y/1000)>0)return false;
+    gLab='Tendon of origin';fibroL((cvS-o.mus.start)*1000,cvN*1000,px,0.77)},{mus:r}));
+  ring(srO,[[-42.6,111.75],[-41,112.45],[-39.4,113.2]],[1.4,1.3,1.2]);
+  ring(irO,[[-42.8,117.6],[-41,116.2],[-39.4,115]],[1.4,1.4,1.4]);
   const orO=add('Orbit',SP([[-88,105],[-62,104],[-42,110],[-40,118],[-52,127],[-70,130.5],[-87,129.5],[-90,117]],2),0,(x,y,px)=>{fatLob(x,y,px)});
   // The plate of bone between the olfactory mucosa and the orbit, which on this slide lies over it: its outline here is only a strip that holds it.
-  NEW(add('Ethmoid bone',ST([[-65.7,132.2],[-54.4,128.2],[-43.1,124]],1.5,1.5),0,cribriform,{orb:orO.sh,rec:irO.sh}));
+  const ethO=NEW(add('Ethmoid bone',ST([[-65.7,132.2],[-54.4,128.2],[-43.1,124]],1.5,1.5),0,cribriform,{orb:orO.sh,rec:irO.sh}));
 
   // ---- tongue and facial skeleton ----
   // (the jaws hold the roots of the incisors: each rises on both sides of its tooth to a crest a millimetre and a half short of the neck)
@@ -528,17 +535,33 @@ function buildSagittal(){
   S.cavS=SP([[0,10],[-38,18],[-66,44],[-79,76],[-74,95],[-50,100],[-24,105],[-13,113],[-11,119],[-4,121],[2,117],[4,111],[4,126],[7.5,148],[8.8,155.5],[24.6,156],[36,157.5],[58,152.5],[76,122],[81,88],[73,46],[46,18]],9,true);
   // The lower forehead, the walls of the frontal sinus and the roof of the orbit are one bone. Its outline is traced round all three: the shell
   // of the skull (1.2 to 7.4 mm outside the cranial cavity), the bone that stands forward of it round the sinus, and what fills the angle between
-  // the two above the orbit. It stops at the dura behind and at the orbit below, with a rounded upper rim to the orbit. It runs on past the levels where frontalBone hands over to the skull.
+  // the two above the orbit. It stops at the dura behind and at the orbit below, with a rounded upper rim to the orbit. Above the forehead it runs on past
+  // the level where frontalBone hands over to the skull. Behind the orbit it is the roof of the optic canal, and ends where the nerve enters the cranial cavity.
   // (The join of the first two is rounded over 1.6 mm and no more: q goes no further than the band of S.cavS, 9 mm, which is 1.6 beyond 7.4.)
-  const frS=skPoly(crSpline([[-82,72],[-90,84],[-92.5,98],[-89,105],[-80,103],[-79,86]],true,0.4)),frF=skPoly([-84,92,-84,105.5,-66,105.5,-66,96]),
-    frB={sh:mkShape(thin(traceF((X,Y)=>{const q=sdf(S.cavS,X,Y);return mx(mx(1.2-q,sMax(sMin(sMin(q-7.4,frS.f(X,Y),1.6),frF.f(X,Y),1),-sdf(orO.sh,X,Y),X<-80?0.8:0.001)),mx(55-Y,X+36))},-93.5,54,-35,110,0.2),0.004),3,0.2)};
-  add('Frontal bone',frB.sh,0.25,frontalBone,{orb:orO.sh});
+  // canal: how far a point lies within the optic nerve and its sheath (mm), whose outer face is the wall of the canal.
+  const canal=(X,Y)=>{if(!curveAt(opO.cv,X,Y))return -3;const n=abs(cvN);return n>3.4?-3:opticSheath(cvS*1000-5000)/1000-0.02-n};
+  const frS=skPoly(crSpline([[-82,72],[-90,84],[-92.5,98],[-89,105],[-80,103],[-79,86]],true,0.4)),frF=skPoly([-84,92,-84,105.5,-66,105.5,-66,96]),frA=skPoly([-54,104,-54,109,-46,113,-38,114,-29,107,-32,104]),
+    frB={sh:mkShape(thin(traceF((X,Y)=>{const q=sdf(S.cavS,X,Y);return mx(mx(1.2-q,sMax(mn(sMin(sMin(q-7.4,frS.f(X,Y),1.6),frF.f(X,Y),1),frA.f(X,Y)),-sdf(orO.sh,X,Y),X<-80?0.8:0.001)),mx(55-Y,canal(X,Y)))},-93.5,54,-26,114,0.2),0.004),3,0.2)};
+  add('Frontal bone',frB.sh,0.25,frontalBone,{orb:orO.sh,nv:opO.cv});
   // The ridge of the eyebrow: the skin stands out over the upper rim of the orbit, by 3.4 mm at most, rising and falling with no crease at either end.
   {const P=[],Q=[];for(let Y=92.9;Y<=109.11;Y+=0.3){let a=-101,b=-86;for(let k=0;k<40;k++){const m=(a+b)/2;if(sdf(body,m,Y)>0)a=m;else b=m}
       const e=0.3,gx=sdf(body,a+e,Y)-sdf(body,a-e,Y),gy=sdf(body,a,Y+e)-sdf(body,a,Y-e),gl=hyp(gx,gy)||1,h=3.4*Math.pow(0.5+0.5*cos(PI*c01(abs(Y-101)/8)),1.3)-0.25;
       P.push([a+gx/gl*h,Y+gy/gl*h]);Q.push([a-gx/gl*3,Y-gy/gl*3])}
     bwO={sh:mkShape(flat(P.concat(Q.reverse())),6,0.2),bone:frB.sh}}
-  NEW(B('Sphenoid bone',EL(-19,117.8,10,6.5,0.15,3),1.2,0.5));   // its body holds the sphenoid sinus and, on top, the sella with the pituitary
+  // The body of the sphenoid, from the orbital apex and the optic canal back to the clivus. It holds the sphenoid sinus and, on top, the sella with the
+  // pituitary, whose back wall is the dorsum sellae. Its outline is traced like the frontal bone's: the shell of the skull, the body below it (spB) and
+  // the dorsum (spD), less the canal of the nerve, the orbit, the ethmoid, the pituitary with its dura, and the lining of the nose and nasopharynx
+  // (lining: how far a point lies within that lining, from the thickness it is drawn with). The clivus keeps clear of the pons, with its dura and the
+  // cistern between, and runs on down past the level where sphenoidBone hands over to the skull.
+  {const all=r=>r.tm+r.tsm+r.tmp+r.tad,lining=(X,Y)=>{const g=sdf(gut.sh,X,Y);if(g>4)return -3;const r=gut.reg(X,Y),w=gut.regMix(X,Y,r);return (w>0?mix(all(r),all(rgQ),w):all(r))/1000-0.03-g};
+    const spB=skPoly(crSpline([[-54,122],[-46,112],[-30,105],[-18,106],[-8,113],[-4,121],[-4.5,127.2],[-9,128.1],[-13,128.8],[-18,130.3],[-24,131],[-40,127],[-52,130]],true,0.5)),
+      spD=skPoly(crSpline([[-11,113],[-8.9,110],[-7.1,109.3],[-5.7,110.3],[-5,113],[-3.9,117],[-1.9,121.5],[-1,125],[-10,125],[-16,121],[-16.5,115],[-14,112.5]],true,0.4));
+    const sph=mkShape(thin(traceF((X,Y)=>{const q=sdf(S.cavS,X,Y);
+      let f=sMin(mx(1.2-q,sMin(q-7.4,spB.f(X,Y),1.6)),spD.f(X,Y),1);
+      f=sMax(f,0.5-sdf(pitO.sh,X,Y),0.5);f=sMax(f,canal(X,Y),0.4);
+      f=sMax(f,lining(X,Y),1.8);const p=sdf(bsO.sh,X,Y);if(p<1.98)f=mx(f,1.8-p);
+      return mx(mx(f,-sdf(orO.sh,X,Y)-0.02),mx(ethmoidIn(X,Y,ethO)/1000-0.02,Y-142))},-56,103,12,143,0.2),0.004),3,0.2,true);
+    NEW(add('Sphenoid bone',sph,2.5,sphenoidBone,{pit:pitO.sh,nv:opO.cv,arc:sarc(S.cavS,-20.2,107.6)-sarc(sph,-20.2,107.6)}))}
 
   // ---- vertebral column, spinal cord ----
   const cc=[[16,155],[16,172],[16,200],[18,240],[24,285],[40,340],[58,400],[64,460],[60,520],[50,580],[42,640],[38,700],[42,750],[52,790],[64,825],[68,860],[60,890],[48,908],[40,916]];
