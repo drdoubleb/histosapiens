@@ -602,6 +602,7 @@ function frontalBone(x,y,px,d,o){
   const X=x/1000,Y=y/1000;
   if(Y<61.081)return false;   // (a level at which no canal or cell lies across the change of depth)
   if(d>0){
+    if(X>-47)gOrg='Sphenoid bone';
     if(X>-48&&X< -36&&d<0.1&&sdf(S.cavS,X,Y)>1.25){gLab='Periosteum';fibro(x,y,px,0.75,29);return}   // (a hairline between the outlines of bone and orbit)
     if(X>-40){
       // Where the roof of the optic canal thins to an edge, the dura of the cranial floor turns round it into the sheath of the nerve.
@@ -615,7 +616,45 @@ function frontalBone(x,y,px,d,o){
   let dep=-d;
   if(w<1){const q=sdf(S.cavS,X,Y);dep=mix(mn(q-1.2,7.4-q),dep,w)}
   if(dep<=0)return false;
+  if(X>-49&&X< -37){
+    // Behind the suture the roof of the orbit is the lesser wing of the sphenoid. Its edge interlocks with the frontal bone's. Each has a thin cortex there.
+    const u=X+47.1+0.24*(Y-104.5)+0.17*sin(Y*4.3)+0.24*(vnoise(Y*2.3,0,1660)-0.5),g=(abs(u)-0.1)*0.94;
+    if(u>0)gOrg='Sphenoid bone';
+    if(g<=0){gLab='Sphenofrontal suture';fibroL(u*1000,y,px,0.62);return}
+    if(g<1.2)dep=sMin(dep,g*2.2,0.3)}
   bone(x,y,px,dep,1.6,0.8,1,o.sh)
+}
+// The diaphragma sellae: a shelf of dura from the rim of the sella to the top of the dorsum, over the pituitary, open round the stalk. o.top is its upper
+// surface. The arachnoid of the cranial floor runs on over it and over the gland in the opening, from which the tissue under the line is nothing.
+function diaphragmaSellae(x,y,px,d,o){
+  const X=x/1000,Y=y/1000;if(!curveAt(o.top,X,Y))return false;
+  // At either end it eases over to the dura of the bone.
+  const w=mn(sstep(-18.7,-18,X),sstep(-8.4,-9.1,X)),s=(cvS+o.arc)*1000,n=w<1?mix(sdf(o.bone,X,Y)-0.95,cvN,w):cvN;
+  if(n>0)return arachnoidSheet(x,y,px,s,n*1000,0)?undefined:false;
+  gLab='Dense connective tissue';fibro(x,y,px,0.8,301)
+}
+// A venous channel between the layers of the dura: endothelium and blood.
+function duralChannel(x,y,px,d,o){
+  const g=-d*1000;
+  if(g>3.2){blood(x,y,px);return}
+  gLab='Endothelium';oE+=0.47;oH+=0.055;
+  if(px<5){const L=o.sh.L*1000,N=Math.round(L/21),p=sarc(o.sh,x/1000,y/1000)*N/o.sh.L,k=floor(p);if(h2(k,N,1661)<0.75)oH+=nucl((p-k-0.5)*L/N,g-1.7,5.2,1.35,1,0,px,1.8,0.2)*det(px,1.5,5)}else oH+=0.2
+}
+// The prevertebral muscles, from the clivus down the front of the spine, and the retropharyngeal space in front of them. The fibres of a muscle that is
+// attached to the clivus pass over into short tendons, some earlier than others.
+function prevertebral(x,y,px,d,o){
+  const X=x/1000,Y=y/1000;
+  if(Y<158&&o.bone){
+    const b=Y<137?sdf(o.bone,X,Y):sdf(S.cavS,X,Y)-7.4;
+    if(b<2){const v=x*o.sx-y*o.cx,t=0.35+0.95*vnoise(v/240,0,1662)+0.3*det(px,3,12)*(vnoise(v/9,0,1663)-0.5);   // (the fibres and septa pass into the tendon in fingers)
+      if(b<t){gLab='Tendon';fibroL(x*o.cx+y*o.sx,v,px,0.86);return}}}
+  muscle(x,y,px,o.cx,o.sx)
+}
+function retropharyngeal(x,y,px,d,o){
+  const X=x/1000,Y=y/1000;let m=1e9;
+  for(const q of o.mus)m=mn(m,sdf(q,X,Y));
+  if(m<0.15){gLab='Prevertebral fascia';fibroL(y,x,px,0.72);return}
+  gLab='Loose connective tissue';fibro(x,y,px,0.36,613)
 }
 // The body of the sphenoid. Over the clivus it eases to the depth by which the rest of the skull is drawn. On its cranial side it carries its own
 // dura and arachnoid, because the sella and the dorsum stand away from the outline of the cranial cavity (S.cavS) that the skull goes by.

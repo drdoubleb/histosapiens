@@ -43,7 +43,7 @@ for(const sex of [0,1]){
       if(k!==seen[seen.length-1])seen.push(k)}
     return seen.join(' ').replace(/cortex( marrow cortex)+/,'cortex marrow cortex')};
   for(const [a,b] of [[[-84500,64000],[-73000,68000]],[[-88000,74000],[-73000,76000]],[[-91500,82000],[-72000,82000]],[[-93500,96000],[-71000,94000]],
-    [[-80000,107000],[-70000,94000]],[[-74000,107000],[-68000,94000]],[[-66000,107000],[-63000,95000]],[[-56000,109000],[-54000,97000]],[[-48000,112000],[-46000,99000]]]){
+    [[-80000,107000],[-70000,94000]],[[-74000,107000],[-68000,94000]],[[-66000,107000],[-63000,95000]],[[-56000,109000],[-54000,97000]],[[-50400,111000],[-48900,99500]],[[-44800,112000],[-42800,100500]]]){
     const s=walk(...a,...b);
     assert(/(outside|muscle) periosteum cortex marrow cortex (periosteum )?dura brain$/.test(s),'frontal bone from '+a+': '+s)}
   // So is the body of the sphenoid. Bone lies between the pituitary and the cistern in front of the pons, all round the optic canal, and down to the
@@ -59,6 +59,32 @@ for(const sex of [0,1]){
     ['optic canal',[-38.5,105.5],[-32.5,117],/^marrow cortex periosteum nerve periosteum cortex marrow$/],
     ['apex of the orbit',[-45,119.5],[-37,120.5],/^outside periosteum cortex marrow$/]]){
     const s=walk(...a.concat(b).map(v=>v*1000));assert(want.test(s),name+': '+s)}
+  // The orbital roof is two bones. The suture between them runs from the dura to the orbit, with cortex on either side of it.
+  for(let y=102600;y<=107200;y+=200){
+    const seen=[];let w=0;
+    for(let x=-49500;x<-44500;x+=12){const p=at(x,y,2);if(p.part==='Sphenofrontal suture'){w+=12;if(seen[seen.length-1]!=='suture')seen.push('suture')}
+      else if(/Cortical bone|Periosteum/.test(p.part)&&seen[seen.length-1]!==p.organ)seen.push(p.organ)}
+    if(y>102900&&y<106600)assert.deepEqual(seen,['Frontal bone','suture','Sphenoid bone'],'suture at '+y);
+    assert(w>=150&&w<=520,'width of the suture '+w)}
+  // The diaphragma sellae: a shelf of dura from either rim, with the arachnoid on it, open round the stalk. The gland lies under both.
+  const over=x=>{const o=[];for(let y=107600;y<110600;y+=5){const p=at(x,y,1),k=/^Pituitary (gland|· )/.test(p.organ)?'gland':p.organ==='Pituitary stalk'?'stalk':p.organ==='Diaphragma sellae'?'shelf':/intercavernous/.test(p.organ)?'sinus':
+    p.part==='Arachnoid mater'?'arachnoid':p.organ==='Meninges'?'csf':p.organ;if(o[o.length-1]!==k)o.push(k)}return o.join(' ')};
+  for(const x of [-16800,-16000,-10900,-10300])assert.match(over(x),/^csf arachnoid (csf arachnoid )*shelf gland/,'diaphragma at '+x+': '+over(x));
+  for(const x of [-17500,-9520])assert.match(over(x),/^csf arachnoid (csf arachnoid )*shelf sinus shelf gland/,'intercavernous sinus at '+x+': '+over(x));
+  for(const x of [-14500,-12000])assert.match(over(x),/^csf arachnoid (csf arachnoid )*(shelf )?gland/,'opening at '+x+': '+over(x));
+  assert.match(over(-13400),/stalk/);
+  let open=0;for(let x=-17000;x<-10500;x+=20){let n=0;for(let y=107900;y<109200;y+=8)if(at(x,y,1).organ==='Diaphragma sellae')n+=8;if(n<40)open+=20}
+  assert(open>2500&&open<6000,'opening of the diaphragma '+open);
+  // Channels of the basilar plexus lie within the dura of the clivus.
+  for(const [x,y] of [[-3000,118000],[20,123800],[3850,131000]]){
+    const o=[];for(let u=-900;u<900;u+=10){const p=at(x+u,y,1),k=p.organ==='Basilar venous plexus'?'channel':p.organ==='Dura mater'?'dura':/bone/.test(p.organ)?'bone':'inner';if(o[o.length-1]!==k)o.push(k)}
+    assert.equal(o.join(' '),'bone dura channel dura inner','basilar plexus at '+y)}
+  // The prevertebral muscles fill the space between the pharynx and the spine, down to the fat of the mediastinum, and none of it is left to the wall.
+  for(const [x,y,name] of [[-10500,140000,'Longus capitis'],[-3500,146000,'Rectus capitis anterior'],[-12300,182000,'Longus capitis'],[-10600,182000,'Longus colli'],[-8500,250000,'Longus colli'],[-4500,296000,'Longus colli']]){
+    assert.equal(at(x,y,4).organ,name);assert.match(at(x,y,4).part,/Skeletal muscle|Perimysium/)}
+  for(const x of [-12800,-10500,-8000]){let y=127000;while(/^Sphenoid/.test(at(x,y,2).organ))y+=10;   // (from bone straight into tendon)
+    const p=at(x,y+60,2);assert.equal(p.organ+' '+p.part,'Longus capitis Tendon')}
+  for(let y=127500;y<316000;y+=830)for(let x=y<250000?-17000:-15000;x<4000;x+=190)assert.notEqual(at(x,y,4).organ,'Skeletal muscle','unnamed muscle at '+x+', '+y);
   // None of the body wall is left between bone, orbit and nasal lining.
   for(let x=-54000;x<-20000;x+=190)for(let y=109000;y<124000;y+=190){const p=at(x,y,4);
     assert(p.organ!=='Skeletal muscle'&&p.organ!=='Skull',p.organ+' at '+x+', '+y)}
@@ -70,4 +96,4 @@ for(const sex of [0,1]){
 const names=new Set();
 for(let x=-67500;x<-66500;x+=8)for(let y=140210;y<140386;y+=7)names.add(at(x,y).part);
 for(const name of ['Serous gland','Mucous gland','Gland lumen'])assert(names.has(name),name);
-console.log('Sinus walls, frontal bone, sphenoid, conchae, airway and tonsil linings passed');
+console.log('Sinus walls, frontal bone, sphenoid, sella, prevertebral muscles, conchae, airway and tonsil linings passed');
