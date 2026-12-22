@@ -106,6 +106,12 @@ function mucOlf(t,gm,px,x,y,tm,concha){
 // slide is drawn above it, and thins to nothing a few millimetres beyond each end of the olfactory area. The nerve bundles that rise from the mucosa enter
 // canals in it; a canal leaves the plane of the section before it reaches the upper face, so each ends blind here, and others are met only as holes
 // cut across.
+// How far a point lies within the plate (um): the depth cribriform works out, for the bone behind it to give way to.
+function ethmoidIn(X,Y,o){
+  const au=abs(olU(X,Y));if(au>12.2)return -3000;
+  const g=sdf(olG.sh,X,Y)*1000,g0=au<9?mix(750,OLTM,sstep(9,7.4,au)):750+200*sstep(-43,-39,X);
+  return mn(g-g0,mn(g0+1500*sstep(12.2,8.2,au)-g,mn(sdf(o.orb,X,Y),sdf(o.rec,X,Y))*1000))
+}
 function cribriform(x,y,px,d,o){
   if(activeDisease&&!ngIn&&pathOn('naegleria'))return ngCrib(x,y,px,d,o);
   const X=x/1000,Y=y/1000,au=abs(olU(X,Y));if(au>12.2)return false;

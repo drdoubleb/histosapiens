@@ -142,7 +142,7 @@ Each engine check that passes is kept in `build/checks.json`, even if another fa
 | `head-glands.js` | Checks salivary acini and ducts, parathyroid repeatability and pituitary tone. |
 | `larynx.js` | Checks the laryngeal folds, laryngeal cartilages, trachea and the change in esophageal muscle. |
 | `oral.js` | Follows the palatal and gingival lining, floor of the mouth and both von Ebner ducts. |
-| `sinonasal.js` | Samples sinus linings, turbinates, nasopharynx and tonsillar surfaces. Follows the tables and marrow of the frontal bone from the forehead to the back of the orbital roof. |
+| `sinonasal.js` | Samples sinus linings, turbinates, nasopharynx and tonsillar surfaces. Follows the tables and marrow of the frontal bone from the forehead to the back of the orbital roof, and the layers of the sphenoid across the sella, dorsum sellae, clivus, optic canal, apex of the orbit and roof of the nasopharynx. Checks that no plain muscle is left between them. |
 | `hippocampus.js` | Follows the ventricular lining into the alveus and fimbria, checks the open sulcus, traces the CA and dentate layers, and measures shape and alignment of identified pyramidal cells on both sides. Checks the distribution and zoom range of hilar mossy cells and interneurons. |
 | `cortical.js` | Checks cortical neuron profiles, the orientation and nuclear contrast of a motor Betz cell, and appearance after a change of plane. |
 | `splenic.js` | Traces the splenic artery and vein to four hilar branches. Checks the sleeves of connective tissue and the portal confluence behind the pancreas. Checks white pulp clearance, red pulp cells and zoom transitions. |

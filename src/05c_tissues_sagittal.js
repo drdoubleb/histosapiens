@@ -600,16 +600,45 @@ function turbinate(x,y,px,d,o){
 // them run on without a break. Over the last few millimetres at either end it eases to the depth by which the rest of the skull is drawn.
 function frontalBone(x,y,px,d,o){
   const X=x/1000,Y=y/1000;
-  if(Y<61.081||X>-42.3)return false;   // (levels at which no canal or cell lies across the change of depth)
+  if(Y<61.081)return false;   // (a level at which no canal or cell lies across the change of depth)
   if(d>0){
+    if(X>-48&&X< -36&&d<0.1&&sdf(S.cavS,X,Y)>1.25){gLab='Periosteum';fibro(x,y,px,0.75,29);return}   // (a hairline between the outlines of bone and orbit)
+    if(X>-40){
+      // Where the roof of the optic canal thins to an edge, the dura of the cranial floor turns round it into the sheath of the nerve.
+      if(d>2.4)return false;
+      const q=sdf(S.cavS,X,Y);if(q<=1.2||q>=7.4||!curveAt(o.nv,X,Y)||cvN<0)return false;
+      gOrg='Dura mater';gLab='Dense connective tissue';fibro(x,y,px,0.8,301);return}
     // Under the rounded upper rim the fat of the orbit fills the angle.
-    if(X< -88.8||X> -80||sdf(o.orb,X,Y)>0.25)return false;
+    if(d>0.25||X< -88.8||X> -80||sdf(o.orb,X,Y)>0.25)return false;
     gOrg='Orbit';fatLob(x,y,px);return}
-  const w=mn(sstep(61.081,65,Y),sstep(-42.3,-46.3,X));
+  const w=sstep(61.081,65,Y);
   let dep=-d;
   if(w<1){const q=sdf(S.cavS,X,Y);dep=mix(mn(q-1.2,7.4-q),dep,w)}
   if(dep<=0)return false;
   bone(x,y,px,dep,1.6,0.8,1,o.sh)
+}
+// The body of the sphenoid. Over the clivus it eases to the depth by which the rest of the skull is drawn. On its cranial side it carries its own
+// dura and arachnoid, because the sella and the dorsum stand away from the outline of the cranial cavity (S.cavS) that the skull goes by.
+function sphenoidBone(x,y,px,d,o){
+  const X=x/1000,Y=y/1000;
+  if(Y>134)return false;
+  if(d>0){
+    // In front the bone thins to an edge between the orbit and the ethmoid. The suture runs on past it.
+    if(X< -43?d<0.6&&Y>120:X< -36&&d<0.1){gLab='Periosteum';fibro(x,y,px,0.75,29);return}
+    const q=sdf(S.cavS,X,Y),gd=sdf(o.pit,X,Y);
+    if(q>=1.25&&gd>1.2&&X<(Y<126?-6:0)&&!(q<7.4&&X>-36&&curveAt(o.nv,X,Y)&&abs(cvN)<3))return false;
+    // In front of the sella the membranes go by the skull's outline. They ease over to the bone's own where the sella leaves it.
+    const w=sstep(-21,-19.5,X),e=w<1?mix(1.2-q,d,w):d;
+    if(e<1.4&&gd>0.02){
+      const z=1000*(e-0.95);
+      if(z>=0&&arachnoidSheet(x,y,px,1000*(w<1?mix(sarc(S.cavS,X,Y),o.arc+sarc(o.sh,X,Y),w):o.arc+sarc(o.sh,X,Y)),z,0))return}
+    if(e<0.95){gOrg='Dura mater';gLab='Dense connective tissue';fibro(x,y,px,0.8,301);return}
+    if(q<0.125)return false;
+    gOrg='Meninges';csf(x,y,px);return}
+  const w=sstep(134,129,Y);let dep=-d;
+  if(w<1){const q=sdf(S.cavS,X,Y);dep=mix(mn(q-1.2,7.4-q),dep,w)}
+  if(dep<=0)return false;
+  bone(x,y,px,dep,1.6-0.4*w,0.8-0.3*w,1,o.sh)
 }
 function airSinus(x,y,px,d,o){
   const g=d*1000;
