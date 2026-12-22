@@ -561,7 +561,19 @@ function buildSagittal(){
       f=sMax(f,0.5-sdf(pitO.sh,X,Y),0.5);f=sMax(f,canal(X,Y),0.4);
       f=sMax(f,lining(X,Y),1.8);const p=sdf(bsO.sh,X,Y);if(p<1.98)f=mx(f,1.8-p);
       return mx(mx(f,-sdf(orO.sh,X,Y)-0.02),mx(ethmoidIn(X,Y,ethO)/1000-0.02,Y-142))},-56,103,12,143,0.2),0.004),3,0.2,true);
-    NEW(add('Sphenoid bone',sph,2.5,sphenoidBone,{pit:pitO.sh,nv:opO.cv,arc:sarc(S.cavS,-20.2,107.6)-sarc(sph,-20.2,107.6)}))}
+    const arc=sarc(S.cavS,-20.2,107.6)-sarc(sph,-20.2,107.6),mk=(P,b,h)=>mkShape(crSpline(P,true,0.1),b,h);
+    // Venous channels between the layers of the dura. In front of the gland and behind it lie the intercavernous sinuses, which join the two
+    // cavernous sinuses (those lie to either side of this section). On the clivus are channels of the basilar plexus.
+    for(const [n,q] of [['Anterior intercavernous sinus',ellP(-17.5,108.93,0.5,0.19,0.33)],['Posterior intercavernous sinus',ellP(-9.52,109.07,0.35,0.13,-0.4)],
+      ...[[[-3.57,116.3],[-3,118],[-2.28,119.6]],[[-1,122.4],[0.02,123.8],[0.95,124.9]],[[3.55,128.8],[3.85,131],[4.12,133]]].map(c=>['Basilar venous plexus',strokeP(c,[0.09,0.22,0.09],0.1)])])
+      NEW(add(n,mkShape(q,0.5,0.06,true),0,duralChannel));
+    // (the upper surface of the diaphragma: from the dura of the rim, over the gland, to the dura of the dorsum)
+    const top=crSpline([[-19.1,107.7],[-18.55,108.07],[-18.05,108.34],[-17.4,108.52],[-16.7,108.54],[-16.1,108.49],[-15.6,108.45],[-15.1,108.365],[-14.4,108.215],[-13.5,108.17],[-12.6,108.215],[-11.9,108.36],
+      [-11.4,108.46],[-10.9,108.56],[-10.2,108.7],[-9.6,108.78],[-9.1,108.79],[-8.7,108.7],[-8.3,108.53]],false,0.05);
+    NEW(add('Diaphragma sellae',mk([[-18.65,107.86],[-18.05,108.2],[-17.4,108.38],[-16.7,108.4],[-16,108.35],[-15.1,108.23],[-14.4,108.08],[-13.5,108.03],[-12.6,108.08],[-11.9,108.22],[-10.9,108.42],[-10.2,108.56],[-9.6,108.64],[-9.1,108.65],[-8.5,108.48],
+      [-8.45,108.75],[-9,109.4],[-9.6,109.9],[-10.6,109.5],[-12,109],[-13.5,108.7],[-15,108.9],[-16.4,109.5],[-17.5,110],[-18.1,109.5],[-18.6,108.5]],0.6,0.08),0,diaphragmaSellae,
+      {top:mkCurve(top,1.8,0.06),bone:sph,arc:arc+sarc(sph,-18.55,108.07)-hyp(0.55,0.37)}));
+    NEW(add('Sphenoid bone',sph,2.5,sphenoidBone,{pit:pitO.sh,nv:opO.cv,arc}));S.sph=sph}
 
   // ---- vertebral column, spinal cord ----
   const cc=[[16,155],[16,172],[16,200],[18,240],[24,285],[40,340],[58,400],[64,460],[60,520],[50,580],[42,640],[38,700],[42,750],[52,790],[64,825],[68,860],[60,890],[48,908],[40,916]];
@@ -942,6 +954,19 @@ function buildSagittal(){
     brS.hz=hairZones(brS,(sx,X,Y)=>{const dx=X-O.ox,dy=Y-O.oy;return abs(dx*O.tx+dy*O.ty)<NPW+NPA&&dx*O.nx+dy*O.ny>-6?(nipMgNear(sarc(brS,X,Y)*1000,750)?0:5):1})}
   // ---- parts joined to the outline ----
   addTrophoblastSites(ORG,utO);
+  // In front of the spine. Longus capitis and, behind it, rectus capitis anterior are attached to the clivus; longus colli begins on the tubercle of the
+  // atlas. Longus capitis ends where it leaves the section for the transverse processes. They stand last, so that all else is drawn over their edges.
+  {const mk=(P,b,h)=>mkShape(crSpline(P,true,0.5),b,h),
+     lc=mk([[-15.5,127.6],[-15.15,130.6],[-14.3,133.4],[-13.65,136],[-13.4,139],[-13.85,142.5],[-13.65,147],[-13.4,153],[-13.15,160],[-13.05,166],[-12.95,172],[-12.85,180],[-12.85,190],[-12.9,200],[-12.75,208],[-12.55,214],[-12.4,217],
+       [-12.32,213],[-12,206],[-11.75,198],[-11.55,188],[-11.5,180],[-11.75,174],[-12.15,168.5],[-12.15,165],[-11.75,161.5],[-10.9,157],[-9.4,150],[-7.7,142],[-6.2,134],[-5.3,127.6]],1,0.2),
+     ra=mk([[-4.95,127.6],[-5.85,134],[-7.35,142],[-9.05,150],[-10.1,156],[-10.4,160.5],[-8,161.5],[-4,160],[1.5,158.5],[2,150],[0.8,142],[-0.6,135],[-1.6,127.6]],1,0.2),
+     co=mk([[-11.95,168.6],[-11.5,172.5],[-11.22,176],[-11.2,182],[-11.27,188],[-11.45,198],[-11.72,206],[-12.05,214],[-12.25,218.5],[-12.1,224],[-11.85,231],[-11.35,238],[-10.6,244],[-9.95,250],[-9.55,256],[-9.2,261],[-8.3,266],[-7.4,272],[-6.75,277],[-6.5,283],[-6.15,290],[-5.7,297],[-5.2,303],[-4.6,308],[-2,313],[2.8,317],
+       [3.2,314],[2,309],[0.5,303],[-1,297],[-2.8,288],[-4.3,281],[-6,270],[-7,260],[-7.5,250],[-8.4,240],[-8.9,228],[-9,215],[-9.1,200],[-9.4,185],[-9.3,174],[-10.2,169.4]],1,0.2);
+   NEW(add('Longus capitis',lc,0,prevertebral,{bone:S.sph,cx:0,sx:1}));
+   NEW(add('Rectus capitis anterior',ra,0,prevertebral,{bone:S.sph,cx:-0.27,sx:0.963}));
+   NEW(add('Longus colli',co,0,prevertebral,{bone:null,cx:0.05,sx:0.9987}));
+   NEW(add('Retropharyngeal space',mk([[-17.4,127.6],[-15.6,133],[-14.7,137],[-15,142],[-14.6,153],[-14.2,165],[-14,185],[-14,205],[-13.4,220],[-12.7,235],[-11.6,245],[-10.7,255],[-10.3,261],[-8.7,270],[-7.8,280],[-7.2,290],[-6.4,303],[-5.6,312],[3,318.5],
+     [4,316],[2,306],[-1.5,288],[-5,270],[-7,250],[-8.4,230],[-9,205],[-9,175],[-8,163],[-3,160],[3,158],[1.6,145],[-0.5,133],[-1,127.6]],0.6,0.25),0,retropharyngeal,{mus:[lc,ra,co]}))}
   return finishPlane({name:'Sagittal',body,ORG,gravid:{displaced,uterus:utO},wall:sagWall,apps:[
     {sh:brS,sex:0,wall:breastWall},
     {sh:mkShape(strokeP(pen,[12,12.5,13,13.5],1),6,0.5,true),sex:1,wall:penisWall,cv:penCv},

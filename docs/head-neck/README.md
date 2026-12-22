@@ -24,7 +24,13 @@ Trace the **Tympanic membrane** from the keratinised skin of the external canal 
 
 At the **Oval window**, the annular ligament suspends the footplate. One crus of the stapes is in this cut. In **Cochlea**, look for bone separating the five profiles of the turns. Trace the radial fibres from each profile towards the spiral ganglion. In the **Organ of Corti**, find one inner and three outer hair cell rows and compare the two membrane attachments.
 
-![Footplate of the stapes, cochlear turns and organ of Corti](inner.webp)
+Follow the partition outwards from the modiolus. The two thin plates of the bony spiral lamina end short of the basilar membrane. The soft tissue between them, sometimes called the bridge, carries the nerve fibres to the habenula and supports the spiral limbus. The lip of the limbus overhangs the **inner spiral sulcus**. The basilar membrane is a thin sheet with flat cells and a small vessel on its tympanic side.
+
+![Footplate of the stapes and cochlear turns](inner.webp)
+
+![Basal and apical turns of the cochlea and the organ of Corti in each, before and after they were redrawn](cochlea.webp)
+
+The widths follow [Raufer and colleagues](https://pmc.ncbi.nlm.nih.gov/articles/PMC6628837/) and their [table of 21 human cochleas](https://par.nsf.gov/servlets/purl/10186520). The basilar membrane measures 0.25 mm in the lowest profile and 0.42 mm in the highest, and the bridge is about as wide. [Liu and colleagues](https://pmc.ncbi.nlm.nih.gov/articles/PMC4412841/) found a similar increase. The proportions of the cells within the organ of Corti are the same in all turns apart from their height. The modiolus is drawn as compact bone, although it is porous in life.
 
 For comparison, [Rohani and colleagues](https://pubmed.ncbi.nlm.nih.gov/31989597/) imaged the human incudostapedial joint at high resolution. The drawing simplifies the shape of the joint surfaces and the cochlear spiral.
 
@@ -52,11 +58,19 @@ In the sagittal section, follow the frontal bone from the forehead down behind t
 
 ![Frontal bone, inner table behind the frontal sinus and roof of the orbit, before and after the bone was drawn as one](frontal-bone.webp)
 
-Search for **Sphenoid bone**. Follow its cortex from the apex of the orbit along the optic canal, over the top and round the pituitary. **Dorsum sellae** shows the thin wall of bone behind the gland. From there the clivus runs down in front of the pons, with dura and the cistern between. The lower surface of the bone lies on the lining of the nasopharynx. At **Common tendinous ring**, both recti arise by tendon from the bone around the canal.
+Search for **Sphenoid bone**. Follow its cortex from the apex of the orbit along the optic canal, over the top and round the pituitary. **Dorsum sellae** shows the thin wall of bone behind the gland. From there the clivus runs down in front of the pons, with dura and the cistern between. The lower surface of the bone lies on the lining of the nasopharynx. In the roof of the orbit **Sphenofrontal suture** separates the lesser wing from the frontal bone. At **Common tendinous ring**, both recti arise by tendon from the bone around the canal.
 
 ![Sphenoid bone, apex of the orbit, and dorsum sellae with the clivus, before and after the bone was drawn as one](sphenoid.webp)
 
-The orbit, optic canal and sella appear together here because the eye and nerve are projected onto the section. The dorsum sellae is one thin profile and the posterior clinoid processes are omitted. The dura covers the back of the pituitary and its floor, but the diaphragma sellae and the cavernous sinus are not drawn.
+The orbit, optic canal and sella appear together here because the eye and nerve are projected onto the section. The dorsum sellae is one thin profile.
+
+At **Diaphragma sellae** a shelf of dura runs from each rim of the sella over the pituitary and thins to the edge of the opening round the stalk. The opening measures about 4 mm from front to back. An **intercavernous sinus** lies in the dura at each rim. On the clivus look for channels of the **basilar venous plexus** between the layers of the dura.
+
+![Diaphragma sellae with the intercavernous sinuses, the sphenofrontal suture and the muscles below the clivus, before and after](sella.webp)
+
+The cavernous sinuses and the posterior clinoid processes lie to either side of this section. The ophthalmic artery runs below and lateral to the nerve. The sphenoid and the occipital bone are fused in the adult, so the clivus shows no suture between them.
+
+Below the clivus follow **Longus capitis** from its short tendons down in front of the atlas. **Rectus capitis anterior** lies behind it. **Longus colli** starts on the tubercle of the atlas and continues to the fat of the mediastinum. All three lie a little to the side of the midline and are projected onto this section.
 
 The sensory patch is representative. The [distribution of mature olfactory neurons in humans](https://pubmed.ncbi.nlm.nih.gov/34538025/) varies across the mucosa.
 
