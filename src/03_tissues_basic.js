@@ -1400,6 +1400,7 @@ function skin(x,y,px,dep,X,Y,acral,sh,lim,lid=false){ // acral: 0 for thin skin,
       }
       oH+=nucleus*w+nuclei*(1-w)*(1-0.5*w)}
     else oH+=nuclei;
+    if(immuneStain)epidermalLangerhans(s,dep,px,j,d-gran);
     if(skPg>1)oY+=(skPg-1)*0.1*sstep(22,8.5,r);return}
   const dd=dep-j;
   // In thick skin the papillary axis comes from the same rete profile as the basal layer.

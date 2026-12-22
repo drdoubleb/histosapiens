@@ -2131,7 +2131,9 @@ function lnResident(x,y,px,o){
   if(m<=0)return 0;
   if(m>0.5&&px<=2)gLab='Sinus histiocyte';
   oE+=m*(0.24+0.18*grain)*det(px,1.5,5);
-  return nucl(b+1.24,c-bend*b*(b+3.1),3.63,2.95-4.4*bend,1,0,px,1.49,0.65)+m*(0.078+0.39*mx(0,grain-0.32));
+  const n=nucl(b+1.24,c-bend*b*(b+3.1),3.63,2.95-4.4*bend,1,0,px,1.49,0.65);
+  if(immuneStain&&stainMode==='cd163')oMarker=m*(1-nM)*(0.62+0.24*grain)*det(px,1.5,5);
+  return n+m*(0.078+0.39*mx(0,grain-0.32));
 }
 function lymphNode(x,y,px,d,o){
   const dep=-d*1000;
