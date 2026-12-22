@@ -36,10 +36,13 @@ function bccNests(shallow){
 function bccSkin(x,y,px,d,o){
   const dep=-1000*gDb,shallow=y>81000;
   if(dep>(shallow?390:1450))return false;
-  const s=1000*sarc(PL[1].body,x/1000,y/1000),u=s-(shallow?143770:136910);
+  const s=1000*sarc(PL[1].body,x/1000,y/1000),origin=shallow?143770:136910,u=s-origin;
   if(abs(u)>(shallow?630:915))return false;
-  const base=skinProfile(s,y/1000,0,false,px,dep);
-  if(dep<base)return false;
+  // A connected nest replaces the basal row up to the spinous cells.
+  // Measure its 8.5 µm thickness normal to the rete ridge, as in skin().
+  const base=skinProfile(s,y/1000,0,false,px,dep),n=hyp(1,skSlope),
+    roof=(dep-base)/n+8.5;
+  if(roof<=0)return false;
   // A small common distortion keeps facing margins in register. Build
   // the distance and arc length grids only when a lesion comes into view.
   const list=shallow?(o.buds||(o.buds=bccNests(true))):(o.lobes||(o.lobes=bccNests(false))),
@@ -47,7 +50,16 @@ function bccSkin(x,y,px,d,o){
   const sh=bccNearest(list,a,b);
   if(!sh)return false;
   const r=sdf(sh,a,b);
-  if(r<0)bccNest(a,b,px,sh,-r,dep-base);
+  let tumor=r<0;
+  // End the native row between cells at each shoulder. Use the same
+  // position along the row as skinBasal, projected onto the local slope.
+  if(dep<base&&abs(r)<8&&px<5){
+    const t=8.5-roof,q=skRow-t*abs(skSlope)/6.5,
+      along=(q-floor(q)-0.5)*(skSlope<0?-6.5:6.5),up=t-3.85;
+    tumor=sdf(sh,a-(along+up*skSlope)/n,b+(up-along*skSlope)/n)<2.6
+  }
+  if(tumor)bccNest(a,b,px,sh,-r,roof,origin);
+  else if(dep<base)return false; // native basal cells between attachments
   else bccStroma(x,y,px,a,b,r,dep-base,list)
 }
 function bccNearest(list,a,b){
@@ -63,23 +75,30 @@ function bccNearest(list,a,b){
 // At the rim the long axes of the nuclei are perpendicular to the edge.
 // Wrap a whole number of cells round each nest. Inside, nuclear orientation
 // varies from cell to cell and the cytoplasm is scant.
-function bccNest(a,b,px,sh,r,roof){
+function bccNest(a,b,px,sh,r,roof,origin){
   const rim=r<10.6,w=det(px,1,6);
-  gLab=rim?'Basal cell carcinoma · peripheral palisading':'Basal cell carcinoma · basaloid nest';
+  gLab=rim&&roof>8.5?'Basal cell carcinoma · peripheral palisading':'Basal cell carcinoma · basaloid nest';
   const tint=vnoise(a/91,b/89,9343)-0.5;
   // Mean transmitted light of the rim and the centre at 0.25 µm per pixel.
   let H=(rim?0.836:0.651)+0.13*tint,E=rim?0.227:0.247;
   if(w){
     let h=0;
     if(rim){
-      const t=sarc(sh,a,b)*Math.round(sh.L/5.55)/sh.L,k=floor(t),z=h2(k,0,9344);
-      h=nucl(r-5.45+1.5*(z-0.5),(t-k-0.5)*5.55+0.5*(h2(k,1,9344)-0.5),
-        4.03+0.56*z,2.08+0.26*z,1,0,px,2.15,0.21)
+      const count=Math.round(sh.L/5.55),t=sarc(sh,a,b)*count/sh.L,k=floor(t),z=h2(k,0,9344),
+        depth=5.45-1.5*(z-0.5),along=k+0.5-0.5*(h2(k,1,9344)-0.5)/5.55;
+      let room=true;
+      if(roof<14){
+        const [u,v]=curvePt({pts:sh.poly,cum:sh.cum},along*sh.L/count,depth);
+        room=bccClearance(u,v,origin)>4.6
+      }
+      if(room)h=nucl(r-depth,(t-along)*5.55,4.03+0.56*z,2.08+0.26*z,1,0,px,2.15,0.21)
     }else{
-      // Check the centre even when it lies across a bend in the basal row.
-      voro(a+3.9*sin(b/23),b+3.1*sin(a/20),7.4,0.53,9345);
+      // Check the nuclear centre against the sloping spinous layer and
+      // the palisade, including the inside of a bend in the nest.
+      const x=a+3.9*sin(b/23),y=b+3.1*sin(a/20);
+      voro(x,y,7.4,0.53,9345);
       const z=h2(vI,vJ,9346),rad=mn(3.32+z,cellInr(vI,vJ,7.4,0.53,9345));
-      if(vF<rad+px&&roof-vDy>rad&&
+      if(vF<rad+px&&(roof>14||bccClearance(x-vDx,y-vDy,origin,true)>rad+0.4)&&
           (r>21||sdf(sh,a-vDx,b-vDy)<-10.6-rad)){
         const angle=PI*h2(vI,vJ,9347);
         h=nucl(vDx,vDy,rad,rad*(0.72+0.21*z),cos(angle),sin(angle),px,1.9+0.5*z,0.17+0.35*z)
@@ -90,6 +109,22 @@ function bccNest(a,b,px,sh,r,roof){
     E=mix(E,0.325+0.064*grain-0.148*mn(1,h),w)
   }
   oH=H;oE=E;oY=(rim?0.051:0.036)*(1-w)
+}
+// Undo the two small coordinate displacements at the centre of a nucleus
+// before testing it against the spinous layer. Only needed at the neck.
+function bccClearance(x,y,origin,inner=false){
+  let a=x,b=y;
+  if(inner)for(let i=0;i<3;i++){
+    a=x-3.9*sin(b/23);b=y-3.1*sin(a/20)
+  }
+  let u=a,v=b;
+  for(let i=0;i<3;i++){
+    u=a-19*(vnoise(u/73,v/64,9341)-0.5);
+    v=b-16*(vnoise(u/56,v/76,9342)-0.5)
+  }
+  // Both sites lie in the facial region (Y < 170 mm), where the
+  // profile is independent of Y and constant below 10 µm per pixel.
+  return (v-skinProfile(u+origin,0,0,false,1))/hyp(1,skSlope)+8.5
 }
 function bccGap(a,b,roof){return mx(0,46*vnoise(a/167,b/123,9348)-13)*sstep(6,49,roof)}
 function bccStroma(x,y,px,a,b,r,roof,list){

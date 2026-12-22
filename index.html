@@ -1785,13 +1785,13 @@ stops:[
 {id:'nodular-bcc',t:"Nodular basal cell carcinoma",site:"Nodular BCC",x:-93.35,y:78,w:3090,pl:1,
 s:"Dark, rounded nests extend into the dermis between two hair follicles. Follow the largest lobule back to the epidermis on the left."},
 {id:'epidermal-connection',t:"Epidermal connection",x:-93.8,y:77.73,w:438,pl:1,
-s:"The basal layer of the epidermis merges with a broad nest of tumor. Compare the scant cytoplasm of the basaloid cells with the pink cytoplasm of the overlying keratinocytes."},
+s:"Trace the basal row from either side to where it gives way to the tumor. At the attachment, basaloid cells lie directly beneath the pink spinous keratinocytes."},
 {id:'peripheral-palisading',t:"Peripheral palisading",x:-93.14,y:77.819,w:182,pl:1,
 s:"At the edge of the nest, elongated nuclei line up perpendicular to its contour. Farther inside, the nuclei point in different directions. Small round lymphocytes lie in the stroma on the right."},
 {id:'retraction-cleft',t:"Retraction clefts",x:-93.28,y:78.046,w:243,pl:1,
 s:"Clear spaces separate the outermost tumor cells from the pale, mucinous stroma. Follow a cleft as it narrows and the stroma comes back into contact with the palisade."},
 {id:'superficial-bcc',t:"Superficial basal cell carcinoma",site:"Superficial BCC",x:-95.05,y:84.55,w:1750,h:1650,pl:1,
-s:"Farther down the forehead, four small buds hang from the base of the epidermis. Unlike the nodular tumor, this second lesion leaves the deeper dermis free of tumor."}
+s:"Farther down the forehead, four small buds hang from the epidermis. Zoom in to follow the normal basal row between the buds. Each bud interrupts the row at its attachment and spares the deeper dermis."}
 ]},
 {id:'mel',name:'Cutaneous melanoma',short:'Melanoma',type:'Tumors',system:'Skin',detail:'Superficial spreading',
 aliases:'invasive malignant superficial spreading melanoma SSM skin cancer atypical melanocytes pagetoid junctional nests melanin axillary lymph node lung brain metastases hemorrhage',
@@ -16905,16 +16905,24 @@ return outlines.map(p=>mkShape(crSpline(p,true,9),117,6,true))
 function bccSkin(x,y,px,d,o){
 const dep=-1000*$N[514],shallow=y>81000;
 if(dep>(shallow?390:1450))return false;
-const s=1000*sarc(PL[1].body,x/1000,y/1000),u=s-(shallow?143770:136910);
+const s=1000*sarc(PL[1].body,x/1000,y/1000),origin=shallow?143770:136910,u=s-origin;
 if(abs(u)>(shallow?630:915))return false;
-const base=skinProfile(s,y/1000,0,false,px,dep);
-if(dep<base)return false;
+const base=skinProfile(s,y/1000,0,false,px,dep),n=hyp(1,$N[91]),
+roof=(dep-base)/n+8.5;
+if(roof<=0)return false;
 const list=shallow?(o.buds||(o.buds=bccNests(true))):(o.lobes||(o.lobes=bccNests(false))),
 a=u+19*(vnoise(u/73,dep/64,9341)-0.5),b=dep+16*(vnoise(u/56,dep/76,9342)-0.5);
 const sh=bccNearest(list,a,b);
 if(!sh)return false;
 const r=sdf(sh,a,b);
-if(r<0)bccNest(a,b,px,sh,-r,dep-base);
+let tumor=r<0;
+if(dep<base&&abs(r)<8&&px<5){
+const t=8.5-roof,q=$N[92]-t*abs($N[91])/6.5,
+along=(q-floor(q)-0.5)*($N[91]<0?-6.5:6.5),up=t-3.85;
+tumor=sdf(sh,a-(along+up*$N[91])/n,b+(up-along*$N[91])/n)<2.6
+}
+if(tumor)bccNest(a,b,px,sh,-r,roof,origin);
+else if(dep<base)return false;
 else bccStroma(x,y,px,a,b,r,dep-base,list)
 }
 function bccNearest(list,a,b){
@@ -16927,21 +16935,27 @@ if(f<near){near=f;sh=q;if(f<0)break}
 }
 return sh
 }
-function bccNest(a,b,px,sh,r,roof){
+function bccNest(a,b,px,sh,r,roof,origin){
 const rim=r<10.6,w=det(px,1,6);
-gLab=rim?'Basal cell carcinoma · peripheral palisading':'Basal cell carcinoma · basaloid nest';
+gLab=rim&&roof>8.5?'Basal cell carcinoma · peripheral palisading':'Basal cell carcinoma · basaloid nest';
 const tint=vnoise(a/91,b/89,9343)-0.5;
 let H=(rim?0.836:0.651)+0.13*tint,E=rim?0.227:0.247;
 if(w){
 let h=0;
 if(rim){
-const t=sarc(sh,a,b)*Math.round(sh.L/5.55)/sh.L,k=floor(t),z=h2(k,0,9344);
-h=nucl(r-5.45+1.5*(z-0.5),(t-k-0.5)*5.55+0.5*(h2(k,1,9344)-0.5),
-4.03+0.56*z,2.08+0.26*z,1,0,px,2.15,0.21)
+const count=Math.round(sh.L/5.55),t=sarc(sh,a,b)*count/sh.L,k=floor(t),z=h2(k,0,9344),
+depth=5.45-1.5*(z-0.5),along=k+0.5-0.5*(h2(k,1,9344)-0.5)/5.55;
+let room=true;
+if(roof<14){
+const [u,v]=curvePt({pts:sh.poly,cum:sh.cum},along*sh.L/count,depth);
+room=bccClearance(u,v,origin)>4.6
+}
+if(room)h=nucl(r-depth,(t-along)*5.55,4.03+0.56*z,2.08+0.26*z,1,0,px,2.15,0.21)
 }else{
-voro(a+3.9*sin(b/23),b+3.1*sin(a/20),7.4,0.53,9345);
+const x=a+3.9*sin(b/23),y=b+3.1*sin(a/20);
+voro(x,y,7.4,0.53,9345);
 const z=h2(vI,vJ,9346),rad=mn(3.32+z,cellInr(vI,vJ,7.4,0.53,9345));
-if($N[7]<rad+px&&roof-$N[9]>rad&&
+if($N[7]<rad+px&&(roof>14||bccClearance(x-$N[8],y-$N[9],origin,true)>rad+0.4)&&
 (r>21||sdf(sh,a-$N[8],b-$N[9])<-10.6-rad)){
 const angle=PI*h2(vI,vJ,9347);
 h=nucl($N[8],$N[9],rad,rad*(0.72+0.21*z),cos(angle),sin(angle),px,1.9+0.5*z,0.17+0.35*z)
@@ -16952,6 +16966,18 @@ H=mix(H,0.235+0.13*tint+0.083*grain+h,w)-0.16*bias-0.049*w*sstep(0.35,1.2,px);
 E=mix(E,0.325+0.064*grain-0.148*mn(1,h),w)
 }
 $N[3]=H;$N[4]=E;$N[6]=(rim?0.051:0.036)*(1-w)
+}
+function bccClearance(x,y,origin,inner=false){
+let a=x,b=y;
+if(inner)for(let i=0;i<3;i++){
+a=x-3.9*sin(b/23);b=y-3.1*sin(a/20)
+}
+let u=a,v=b;
+for(let i=0;i<3;i++){
+u=a-19*(vnoise(u/73,v/64,9341)-0.5);
+v=b-16*(vnoise(u/56,v/76,9342)-0.5)
+}
+return (v-skinProfile(u+origin,0,0,false,1))/hyp(1,$N[91])+8.5
 }
 function bccGap(a,b,roof){return mx(0,46*vnoise(a/167,b/123,9348)-13)*sstep(6,49,roof)}
 function bccStroma(x,y,px,a,b,r,roof,list){

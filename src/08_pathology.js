@@ -1325,13 +1325,13 @@ const pathologies=[
       {id:'nodular-bcc',t:"Nodular basal cell carcinoma",site:"Nodular BCC",x:-93.35,y:78,w:3090,pl:1,
         s:"Dark, rounded nests extend into the dermis between two hair follicles. Follow the largest lobule back to the epidermis on the left."},
       {id:'epidermal-connection',t:"Epidermal connection",x:-93.8,y:77.73,w:438,pl:1,
-        s:"The basal layer of the epidermis merges with a broad nest of tumor. Compare the scant cytoplasm of the basaloid cells with the pink cytoplasm of the overlying keratinocytes."},
+        s:"Trace the basal row from either side to where it gives way to the tumor. At the attachment, basaloid cells lie directly beneath the pink spinous keratinocytes."},
       {id:'peripheral-palisading',t:"Peripheral palisading",x:-93.14,y:77.819,w:182,pl:1,
         s:"At the edge of the nest, elongated nuclei line up perpendicular to its contour. Farther inside, the nuclei point in different directions. Small round lymphocytes lie in the stroma on the right."},
       {id:'retraction-cleft',t:"Retraction clefts",x:-93.28,y:78.046,w:243,pl:1,
         s:"Clear spaces separate the outermost tumor cells from the pale, mucinous stroma. Follow a cleft as it narrows and the stroma comes back into contact with the palisade."},
       {id:'superficial-bcc',t:"Superficial basal cell carcinoma",site:"Superficial BCC",x:-95.05,y:84.55,w:1750,h:1650,pl:1,
-        s:"Farther down the forehead, four small buds hang from the base of the epidermis. Unlike the nodular tumor, this second lesion leaves the deeper dermis free of tumor."}
+        s:"Farther down the forehead, four small buds hang from the epidermis. Zoom in to follow the normal basal row between the buds. Each bud interrupts the row at its attachment and spares the deeper dermis."}
     ]},
   {id:'mel',name:'Cutaneous melanoma',short:'Melanoma',type:'Tumors',system:'Skin',detail:'Superficial spreading',
     aliases:'invasive malignant superficial spreading melanoma SSM skin cancer atypical melanocytes pagetoid junctional nests melanin axillary lymph node lung brain metastases hemorrhage',

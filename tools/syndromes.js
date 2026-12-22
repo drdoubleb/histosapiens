@@ -33,10 +33,36 @@ assert(outsideSilver>0.05*between&&outsideSilver<0.25*between,'fine reticulin me
 
 E.setStain('');
 E.setPlane(1);
-assert.deepEqual(layers(-93840,77730,2,0,362,6),
-  ['Stratum spinosum','Stratum basale','basaloid nest','peripheral palisading','retraction cleft','mucinous stroma'],
-  'BCC connects to the epidermis and clefts outside the palisade');
 assert.deepEqual(layers(-82360,212805,0,1,121,1),
   ['lumen','corrugated parakeratin','squamous lining','palisaded basal cells','fibrous wall'],
   'odontogenic keratocyst from lumen to wall');
+
+// Two connections on the nodular carcinoma and four superficial buds.
+// Across each neck, the tumor replaces the basal row. Between and beyond
+// the necks, the basal cells should look exactly as they do on Normal.
+const necks=[[-93819,77730],[-93946,78310],
+  [-95142,84170],[-95171,84430],[-95204,84700],[-95274,84920]];
+const sides=[[-93782,77550],[-93884,78000],[-93984,78470],
+  [-95132,84060],[-95168,84290],[-95208,84590],[-95248,84810],[-95288,85050]];
+for(const sex of [0,1]){
+  E.setSex(sex);
+  E.setPathology('');
+  const sample=([x,y])=>E.identify(x,y,0.5),normal=sides.map(sample),basal=necks.map(sample);
+  for(const q of [...normal,...basal])assert.equal(q.part,'Stratum basale');
+  for(const id of ['bcc','gorlin']){
+    E.setPathology(id);
+    assert.deepEqual(sides.map(sample),normal,id+' preserved basal cells');
+    necks.forEach((p,i)=>{
+      const q=sample(p);
+      assert.equal(q.part,'Basal cell carcinoma · basaloid nest',id+' attachment at '+p);
+      assert.notDeepEqual(q.rgb,basal[i].rgb,id+' replaces the basal cell at '+p)
+    });
+    for(const [x,y] of necks)for(const dy of [-12,0,12])for(const px of [0.5,4])
+      assert.deepEqual(layers(x-14,y+dy,1,0,36,px),['Stratum spinosum','basaloid nest'],
+        id+' epidermal connection '+[x,y+dy]+' at '+px+' µm/px');
+    assert.deepEqual(layers(-93840,77730,2,0,362,6),
+      ['Stratum spinosum','basaloid nest','peripheral palisading','retraction cleft','mucinous stroma'],
+      id+' cleft outside the palisade at the epidermal connection finding')
+  }
+}
 console.log('Li-Fraumeni and Gorlin syndrome checks passed for adrenal invasion, reticulin, BCC and jaw cyst layers.');

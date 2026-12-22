@@ -517,11 +517,13 @@ Try a [tangential cut through a nearby follicle](https://www.drdoubleb.com/histo
 
 ## Basal cell carcinoma
 
-[Open the forehead](https://www.drdoubleb.com/histosapiens/#case=bcc) in the sagittal section. Two hair follicles bracket the nodular tumor. Follow a broad nest of basaloid cells up to its connection with the epidermis. At the edge of a nest, the long axes of the nuclei line up perpendicular to the contour. A clear cleft separates parts of this palisade from the pale mucinous stroma.
+[Open the forehead](https://www.drdoubleb.com/histosapiens/#case=bcc) in the sagittal section. Two hair follicles bracket the nodular tumor. At the [epidermal connection](https://www.drdoubleb.com/histosapiens/#case=bcc&finding=epidermal-connection), choose **Normal** and trace the single row of basal cells. Switch back to **Pathology**. Where the nest attaches, basaloid tumor cells replace that row and meet the pink spinous keratinocytes. Along the edge facing the stroma, the long axes of the nuclei line up perpendicular to the contour. A clear cleft separates parts of this palisade from the pale mucinous stroma.
 
-![Deep nodular growth, peripheral palisading, retraction clefts and superficial buds on the forehead](bcc.webp)
+![Deep nodular growth, epidermal attachment, peripheral palisading, retraction clefts and superficial buds on the forehead](bcc.webp)
 
-Move down the forehead to the [superficial basal cell carcinoma](https://www.drdoubleb.com/histosapiens/#case=bcc&finding=superficial-bcc). Four separate buds attach to the epidermis. Compare how much uninvolved dermis remains beneath the two [growth patterns](https://dermnetnz.org/topics/basal-cell-carcinoma-pathology).
+Move down the forehead to the [superficial basal cell carcinoma](https://www.drdoubleb.com/histosapiens/#case=bcc&finding=superficial-bcc). Zoom in on the four buds. The normal basal row resumes between them. Compare how much uninvolved dermis remains beneath the two [growth patterns](https://dermnetnz.org/topics/basal-cell-carcinoma-pathology).
+
+[Compare the original and revised attachments at high power.](bcc-before.webp) The top row shows the original model, which incorrectly carried the normal basal row across each attachment. The bottom row shows the correction.
 
 ## Odontogenic keratocyst
 
