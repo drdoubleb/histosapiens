@@ -69,6 +69,7 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
         ['medulloblastoma','med'],['TP53','lfs'],['Li-Fraumeni','lfs'],['NBCCS','gorlin'],
         ['nevoid basal cell carcinoma syndrome','gorlin'],['PTCH1','gorlin'],['SUFU','gorlin'],
         ['DICER1 syndrome','dicer1'],['PPB','ppb'],['cystic nephroma','cystic-nephroma'],
+        ['Sertoli-Leydig','slct'],['SLCT','slct'],
         ['von Recklinghausen','nf1'],['cafe au lait','cafe-au-lait'],['Lisch nodules','lisch'],
         ['plexiform neurofibroma','plexiform-neurofibroma'],['cutaneous neurofibroma','cutaneous-neurofibroma'],
         ['neurofibromatosis type 2','nf2'],['NF2-related schwannomatosis','nf2'],['merlin','nf2'],

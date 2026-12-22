@@ -369,6 +369,9 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await at(desktop,'gorlin',[-93140,77819]);
     await hash('case=dicer1&finding=nephroma-hobnails');
     await at(desktop,'dicer1',[90816.57,770439.66]);
+    await hash('case=dicer1&finding=slct-goblet-cells&sex=male');
+    await at(desktop,'dicer1',[-52026.31,834885.27]);
+    assert.deepEqual(await desktop.evaluate(()=>histo.mode()),[0,0]);
     await hash('case=nf1&finding=iris-nodules');
     await at(desktop,'nf1',[-83010,114550]);
     assert.equal((await desktop.evaluate(()=>histo.mode()))[1],1);

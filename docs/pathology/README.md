@@ -847,13 +847,21 @@ Start with [adrenocortical carcinoma](#adrenocortical-carcinoma), a particularly
 
 ## DICER1 syndrome
 
-[Compare cysts in the lung and kidney](https://www.drdoubleb.com/histosapiens/#case=dicer1). Both tumors occur in young children with [*DICER1*-related tumor predisposition](https://www.ncbi.nlm.nih.gov/books/NBK196157/). In each organ, look for clues in the thin walls between cysts. These 12 fields bring together findings that can occur in different people and at different ages. The body plan is the same one used for the adult tours.
+[Compare cysts in the lung and kidney](https://www.drdoubleb.com/histosapiens/#case=dicer1). Both tumors occur in young children with [*DICER1*-related tumor predisposition](https://www.ncbi.nlm.nih.gov/books/NBK196157/). In each organ, look for clues in the thin walls between cysts. These 19 fields bring together findings that can occur in different people and at different ages. The body plan is the same one used for the adult tours.
 
 ![Cysts in the right lung, primitive cells beneath the respiratory lining, cysts in the left kidney and hobnail cells lining a renal cyst](dicer1.webp)
 
 In [type I pleuropulmonary blastoma](https://www.drdoubleb.com/histosapiens/#case=ppb), the respiratory epithelium looks bland. Just beneath it, [primitive mesenchymal cells](https://www.drdoubleb.com/histosapiens/#case=ppb&finding=ppb-cambium) form a dark band. Follow the septum to see how easily a small sample could miss these patches.
 
-In [pediatric cystic nephroma](https://www.drdoubleb.com/histosapiens/#case=cystic-nephroma), the septa contain delicate collagen and small vessels. Some lining cells bulge into the lumen like hobnails. The nuclei remain bland and the lining is one cell thick. Finish in the [multinodular thyroid](https://www.drdoubleb.com/histosapiens/#case=nodules), where crowded small follicles lie beside large follicles full of colloid.
+In [pediatric cystic nephroma](https://www.drdoubleb.com/histosapiens/#case=cystic-nephroma), the septa contain delicate collagen and small vessels. Some lining cells bulge into the lumen like hobnails. The nuclei remain bland and the lining is one cell thick. Continue to the [multinodular thyroid](https://www.drdoubleb.com/histosapiens/#case=nodules), where crowded small follicles lie beside large follicles full of colloid.
+
+### Ovarian Sertoli–Leydig cell tumor
+
+The last seven fields take you to the [right ovary](https://www.drdoubleb.com/histosapiens/#case=dicer1&finding=right-ovarian-mass). You can also open the [ovarian tumor alone](https://www.drdoubleb.com/histosapiens/#case=slct). At the medial edge of the mass, trace the fibrous capsule past the residual ovarian tissue and an antral follicle. In the lobules, [Sertoli cells](https://www.drdoubleb.com/histosapiens/#case=slct&finding=sertoli-cords) form solid cords and small tubules. Look between them for nests of larger, polygonal [Leydig cells](https://www.drdoubleb.com/histosapiens/#case=slct&finding=leydig-cells) with granular pink cytoplasm.
+
+![The ovarian mass, Sertoli cords and tubules, a Leydig cell nest, intestinal-type glands and goblet cells](slct.webp)
+
+In one small area, [much larger glands](https://www.drdoubleb.com/histosapiens/#case=dicer1&finding=heterologous-glands) have a tall columnar lining. Follow the basal nuclei and the pale cups of mucin in the [goblet cells](https://www.drdoubleb.com/histosapiens/#case=dicer1&finding=slct-goblet-cells). This intestinal-type epithelium is a **heterologous element**. Compare the [histologic examples in Figure 5](https://pmc.ncbi.nlm.nih.gov/articles/PMC4394981/). The slide shows a moderately differentiated tumor. An [international registry study](https://pmc.ncbi.nlm.nih.gov/articles/PMC5716477/) describes the association with *DICER1*. A tumor’s appearance alone cannot establish a germline variant.
 
 ## Neurofibromatosis type 1
 
@@ -867,13 +875,29 @@ At low power, follow the [plexiform neurofibroma](https://www.drdoubleb.com/hist
 
 ## NF2-related schwannomatosis
 
-[Follow the two vestibular schwannomas](https://www.drdoubleb.com/histosapiens/#case=nf2) along the eighth cranial nerves. The first 11 fields are coronal. The final four take you to a transverse section through the cervical spinal cord. Bilateral vestibular schwannomas are a hallmark of [NF2-related schwannomatosis](https://www.ncbi.nlm.nih.gov/books/NBK1201/), formerly called neurofibromatosis type 2. The smaller left tumor lies within the internal acoustic meatus. The right tumor extends into the cerebellopontine angle. Switch to **Normal** to separate the course of the facial nerve above from that of the vestibulocochlear nerve below.
+[Follow the two vestibular schwannomas](https://www.drdoubleb.com/histosapiens/#case=nf2) along the eighth cranial nerves. The first 13 fields are coronal. The final five take you to a transverse section through the cervical spinal cord. Bilateral vestibular schwannomas are a hallmark of [NF2-related schwannomatosis](https://www.ncbi.nlm.nih.gov/books/NBK1201/), formerly called neurofibromatosis type 2. The smaller left tumor lies within the internal acoustic meatus. The right tumor extends into the cerebellopontine angle. Switch to **Normal** to separate the course of the facial nerve above from that of the vestibulocochlear nerve below.
 
 ![Right vestibular schwannoma, paired nuclear palisades of a Verocay body, a laminated psammoma body in a meningioma and a perivascular pseudorosette in an ependymoma](nf2.webp)
 
 In the [schwannoma](https://www.drdoubleb.com/histosapiens/#case=vestibular-schwannoma), compare the tightly packed spindle cells of Antoni A tissue with the small clear spaces in loose Antoni B tissue. In a [Verocay body](https://www.drdoubleb.com/histosapiens/#case=vestibular-schwannoma&finding=verocay-body), two rows of nuclei face each other across a pink band of cell processes.
 
-Look at the center of each whorl in the [meningioma](https://www.drdoubleb.com/histosapiens/#case=meningioma&finding=psammoma-body). Some contain a laminated calcification called a psammoma body. In the transverse section of the cervical cord, find the ependymoma. A vessel occupies the center of a [perivascular pseudorosette](https://www.drdoubleb.com/histosapiens/#case=ependymoma&finding=perivascular-pseudorosette). Compare it with a [true ependymal rosette](https://www.drdoubleb.com/histosapiens/#case=ependymoma&finding=true-rosette), where the tumor cells form a small lumen.
+### Meningioma and the cranial arachnoid
+
+At the [edge of the attachment](https://www.drdoubleb.com/histosapiens/#case=nf2&finding=arachnoid-attachment), trace the arachnoid from the small projection on the left onto the free surface of the mass. The tumor has a broad base against the dura. At the [dural interface](https://www.drdoubleb.com/histosapiens/#case=nf2&finding=dural-interface), small groups of cells lie among bundles of collagen, as in [histologic sections of the attachment](https://pubmed.ncbi.nlm.nih.gov/18095114/). Switch to **Normal** to see the thin membrane and the plumper cells over the tip of a villus. Meningothelial cells, classically the arachnoid cap cells, are a proposed cell of origin for meningiomas. The comparison illustrates the resemblance between the cells. It cannot identify the site of origin of an individual tumor.
+
+![Normal arachnoid and cap cells above, meningioma attachment, whorl and calcification below](meningioma.webp)
+
+Follow the oval nuclei around a [loose whorl](https://www.drdoubleb.com/histosapiens/#case=meningioma&finding=meningothelial-whorls) and out into the surrounding sheet of cells. In some whorls a laminated calcification, or [psammoma body](https://www.drdoubleb.com/histosapiens/#case=meningioma&finding=psammoma-body), occupies the center. The tumor displaces the cortex. A cleft of cerebrospinal fluid separates it from the pia.
+
+On the normal slide, search for **Arachnoid mater** or **Arachnoid cap cells**. The [cranial views](arachnoid.webp) show the membrane and villi added to the coronal and sagittal sections. The small projections are schematic. The slide does not trace their drainage into the dural venous sinuses.
+
+### Spinal ependymoma
+
+In the [transverse section](https://www.drdoubleb.com/histosapiens/#case=nf2&finding=cervical-cord), switch between **Normal** and **Pathology**. The tumor replaces the central canal, spreads the gray horns apart and expands the cervical cord between its roots. The ventral fissure and a thin anterior white commissure remain visible. At the [margin](https://www.drdoubleb.com/histosapiens/#case=nf2&finding=ependymoma-margin), follow the band of reactive astrocytes from tightly packed tumor cells on the right into the displaced cord on the left.
+
+![Normal cervical cord above, ependymoma with displaced horns, reactive gliosis, a pseudorosette and a true rosette below](ependymoma.webp)
+
+A vessel occupies the center of a [perivascular pseudorosette](https://www.drdoubleb.com/histosapiens/#case=ependymoma&finding=perivascular-pseudorosette). Compare it with a [true ependymal rosette](https://www.drdoubleb.com/histosapiens/#case=ependymoma&finding=true-rosette), where the tumor cells form a small lumen.
 
 ## Von Hippel–Lindau syndrome
 

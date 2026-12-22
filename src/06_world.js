@@ -449,6 +449,7 @@ function buildCoronal(){
   tubeOrg('Uterus',fundus,'gi',{muc:mucEndo,tm:3600,tsm:0,tmp:10500,tad:300,cut:30,mH:0.2,mE:0.23,lace:'Myometrium',sex:0});
   both(s=>tubeOrg('Fallopian tube',adnexa[s],'gi',{fn:tubalAmpulla,muc:mucTubal,wf:tubalMuscle,tm:260,tsm:0,tmp:650,tad:200,vil:1050,cov:mfCovT,cut:25,mH:0.14,mE:0.32,axial:true,sex:0}));
   hgOvaries();
+  addSLCT(rightOvary);
   add('Ovary',rightOvary,0,ovary,{cx:-40,cy:846,sg:-1,sex:0});add('Ovary',leftOvary,0,ovary,{cx:42,cy:844,sg:1,sex:0});
   const prostateShape=EL(0,906.5,17,10.5,0,2);
   const paired=spermaticTract(false,prostateShape);
@@ -1021,7 +1022,7 @@ function buildCoronal(){
   NEW(add('Cerebrum',cerebral,0,adCerebrum,{pia,motor:true,path:'alzheimers',ad:true}));
   S.cortex=add('Cerebrum',cerebral,0,cerebrum,{pia,motor:true});
   cl.length=0;   // Release the individual grids captured by bank once the merged surface is built.
-  S.cavPts=mirrorHalf([[0,12],[35,14],[55,33],[65,70],[64,104],[56,130],[38,142.5],[25,147.5],[17.5,153],[14,160],[9,164],[0,165]]);S.cav=SP(S.cavPts,9);   // (the floor of the posterior fossa funnels down to the foramen magnum)
+  S.cavPts=mirrorHalf([[0,12],[35,14],[55,33],[65,70],[64,104],[56,130],[38,142.5],[25,147.5],[17.5,153],[14,160],[9,164],[0,165]]);S.cav=SP(S.cavPts,9,true);   // (the floor of the posterior fossa funnels down to the foramen magnum)
   // ---- ear ----
   // The section passes through the external acoustic meatus on each side. From without inwards: the auricle (a plate of elastic cartilage under thin
   // skin, and below the canal the fatty lobule); the canal, its outer part walled by cartilage and its inner part by bone; the tympanic membrane with the
@@ -1099,7 +1100,8 @@ function buildCoronal(){
   return finishPlane({name:'Coronal',body:S.body,ORG,wall:bodyWall,apps:[{sh:S.scrot,sex:1,wall:scrotalWall}].concat(earApps),sub:[handOutline(HND[1]),handOutline(HND[-1])]});
 }
 
-function skullFn(x,y,px,d){
+function skullFn(x,y,px,d,o){
+  if(d>0.125&&d<0.39&&cranialArachnoid(x,y,px,o.sh,250-1000*d))return;
   if(d<0.25){gOrg='Meninges';csf(x,y,px);return}
   if(d<1.2){gOrg='Dura mater';gLab='Dense connective tissue';fibro(x,y,px,0.8,301);return}
   gOrg='Skull';bone(x,y,px,mn(d-1.2,7.4-d),1.6,0.8);

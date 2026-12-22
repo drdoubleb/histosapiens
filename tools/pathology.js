@@ -39,7 +39,7 @@ for(const c of cases){
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
   if(['lichen-sclerosus','bcc','okc','lisch'].includes(c.id))assert.deepEqual(sections,[1],c.id);
   if(['acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','oa','pv','et','pre-pmf','pmf','cml','mfs','lgfms','reactive','tb','giardia','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
-  if(['dicer1','ppb','cystic-nephroma','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma'].includes(c.id))assert.deepEqual(sections,[0],c.id);
+  if(['dicer1','ppb','cystic-nephroma','slct','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(c.id==='nf2')assert.deepEqual(sections,[0,2],c.id);
   if(c.id==='ependymoma')assert.deepEqual(sections,[2],c.id);
   if(c.id==='gorlin')assert.deepEqual(sections,[1,0],c.id);
@@ -125,6 +125,9 @@ for(const [id,finding,part] of [
   ['dicer1','ppb-rhabdomyoblasts','rhabdomyoblast'],
   ['dicer1','nephroma-hobnails','hobnail cell'],
   ['dicer1','thyroid-nodules','colloid'],
+  ['dicer1','sertoli-cords','Sertoli cord'],
+  ['dicer1','leydig-cells','Leydig cell'],
+  ['dicer1','slct-goblet-cells','goblet cell'],
   ['nf1','basal-pigment','basal hyperpigmentation'],
   ['nf1','dermal-mast-cells','mast cell'],
   ['nf1','perineurial-sheath','perineurium'],
@@ -133,6 +136,10 @@ for(const [id,finding,part] of [
   ['nf2','verocay-body','Verocay body'],
   ['nf2','antoni-b','Antoni B'],
   ['nf2','hyalinized-vessel','hyalinized vessel wall'],
+  ['nf2','arachnoid-attachment','dural attachment'],
+  ['nf2','dural-interface','dural attachment'],
+  ['nf2','meningothelial-whorls','whorl'],
+  ['nf2','ependymoma-margin','reactive gliosis'],
   ['nf2','psammoma-body','psammoma body'],
   ['nf2','nuclear-pseudoinclusion','intranuclear pseudoinclusion'],
   ['nf2','perivascular-pseudorosette','central vessel'],
@@ -352,7 +359,7 @@ for(const s of tour){
 // A colour change by itself is not enough. At high power, each guided
 // field must land in the intended lesion, including sites in a syndrome.
 const markers={
-  ppb:/Pleuropulmonary blastoma · /,'cystic-nephroma':/Cystic nephroma · /,
+  ppb:/Pleuropulmonary blastoma · /,'cystic-nephroma':/Cystic nephroma · /,slct:/Sertoli–Leydig cell tumor · /,
   'cafe-au-lait':/Café-au-lait macule · /,lisch:/Lisch nodule · /,
   'cutaneous-neurofibroma':/Cutaneous neurofibroma · /,'plexiform-neurofibroma':/Plexiform neurofibroma · /,
   'vestibular-schwannoma':/Vestibular schwannoma · /,meningioma:/Meningioma · /,ependymoma:/Ependymoma · /,
