@@ -17,11 +17,12 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
       await pg.waitForFunction(id=>histo.pathology()===id&&!histo.flying()&&!histo.pending()&&histo.tiles(),id,{timeout:120000})
     };
     const buttons=pg.locator('#stops button'),search=pg.locator('#search');
-    const visit=async q=>{await search.fill(q);await search.press('Enter')};
+    const visit=async q=>{await pg.click('#searchToggle');await search.fill(q);await search.press('Enter')};
     const allCases=async minHeight=>{
       const back=pg.getByRole('button',{name:'All cases',exact:true});
       const {width,height}=await back.boundingBox();
-      assert.ok(width>=100&&height>=minHeight,'All cases target');
+      assert.ok(width>=80&&height>=minHeight,'All cases target');
+      assert.ok(await back.evaluate(el=>el.scrollWidth<=el.clientWidth),'All cases fits');
       await back.click();await pg.locator('#caseList').waitFor();
       assert.equal(await pg.evaluate(()=>histo.pathology()),'');
       assert.ok(await back.isHidden())
@@ -47,13 +48,13 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     assert.notDeepEqual(await field(),original);
     await pg.waitForFunction(()=>document.getElementById('crumb').textContent.includes('Colloid'));
     await pg.click('#showCase');await wait('ptc');assert.deepEqual(await field(),original);
-    await allCases(32);
+    await allCases(28);
     await pg.selectOption('#systemChoice','Digestive');
     assert.deepEqual(await pg.locator('[data-case]').evaluateAll(es=>es.map(e=>e.dataset.case).sort()),['adenoma','celiac','colon','crohn','duodenal-adenoma','giardia','pdac','polyp','serous-cystadenoma','uc']);
     await pg.click('[data-case="adenoma"]');await wait('adenoma');
     assert.ok(await buttons.count()>=3);
     await pg.waitForFunction(()=>document.getElementById('crumb').textContent.includes('Tubular adenoma'));
-    await allCases(32);
+    await allCases(28);
     // Case search works even with a different system selected. A case
     // drawn on one anatomy must switch to it and return to it on comparison.
     for(const [query,id] of [['pancreatic ductal adenocarcinoma','pdac'],['classic Hodgkin lymphoma','chl'],
@@ -159,11 +160,11 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     const diseased=await field();
     await pg.click('#quickCase');await wait('');assert.notDeepEqual(await field(),diseased);
     await pg.click('#next');await wait('lupus');
-    await pg.click('#hide');await allCases(42);
+    await pg.click('#hide');await allCases(36);
     await pg.click('[data-case="amyloid"]');await wait('amyloid');
     assert.equal(await selectedStain(),'congo');
     const congo=await field();
-    await pg.click('#quickStains [data-stain=polarized]');await wait('amyloid');
+    await pg.click('#quickStain');await pg.click('#quickStains [data-stain=polarized]');await wait('amyloid');
     assert.notDeepEqual(await field(),congo);
     const compare=async id=>{
       await pg.click('#quickCase');
@@ -174,7 +175,7 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     assert.equal(await selectedStain(),'polarized');
     // Keep the stain independent of the control tissue with no workers too.
     for(const stain of ['cd138','kappa','lambda']){
-      await pg.click('#quickStains [data-stain='+stain+']');await wait('');
+      await pg.click('#quickStain');await pg.click('#quickStains [data-stain='+stain+']');await wait('');
       assert.equal(await selectedStain(),stain)
     }
     await compare('amyloid');

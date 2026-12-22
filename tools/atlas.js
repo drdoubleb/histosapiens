@@ -59,7 +59,7 @@ const [,details]=require('../src/viewer/landmarks.json');
     const settled=async()=>{
       await pg.waitForFunction(()=>histo.tiles()>0&&!histo.flying()&&!histo.pending()&&!histo.queued());
       await frames()};
-    const search=pg.locator('#search'),results=pg.locator('#results'),options=results.getByRole('option');
+    const open=pg.locator('#searchToggle'),search=pg.locator('#search'),results=pg.locator('#results'),options=results.getByRole('option');
     const toggle=pg.locator('#labelToggle'),labels=pg.locator('#annotations text');
     const state=()=>pg.evaluate(()=>[histo.mode(),histo.view(),document.body.className,!!document.fullscreenElement,
       ...['play','labelToggle'].map(id=>document.getElementById(id).getAttribute('aria-pressed')),document.getElementById('count').textContent]);
@@ -126,22 +126,36 @@ const [,details]=require('../src/viewer/landmarks.json');
     assert.equal(await toggle.getAttribute('aria-pressed'),'false');
     assert.equal(await labels.count(),0);
     await pg.evaluate(()=>{batches.length=0});
+    assert.ok(await search.isHidden());
+    assert.equal(await open.getAttribute('aria-expanded'),'false');
+    assert.ok(await pg.evaluate(()=>{
+      const [label,sex,icon,tours,path]=['labelToggle','sexsw','searchToggle','tours','pathways']
+        .map(id=>document.getElementById(id).getBoundingClientRect());
+      const sameRow=(a,b)=>a.top<b.bottom&&b.top<a.bottom&&(a.left>=b.right||a.right<=b.left);
+      return sameRow(label,sex)&&sameRow(icon,tours)&&sameRow(icon,path)&&icon.left<tours.left
+    }),'Labels and anatomy share a row. Search sits left of Tours and Pathology.');
     assert.equal(await search.getAttribute('role'),'combobox');
     assert.equal(await results.getAttribute('role'),'listbox');
     assert.ok(await results.isHidden());
     // Typing and moving the caret must not drive the microscope or the tour.
     const initial=await state(),query='a s v p h f l 0 +/-';
     await press('/');assert.ok(await search.evaluate(e=>e===document.activeElement));
+    assert.equal(await open.getAttribute('aria-expanded'),'true');
     await pg.keyboard.type(query);await press('ArrowLeft');await press('ArrowRight');
     assert.equal(await search.inputValue(),query);
     assert.deepEqual(await state(),initial);
     assert.equal(await options.count(),0);
     await press('Escape');assert.ok(await results.isHidden());
     assert.equal(await search.inputValue(),'');
+    assert.ok(await search.isHidden()&&await open.evaluate(e=>e===document.activeElement));
 
+    await open.click();
+    assert.ok(await search.evaluate(e=>e===document.activeElement));
     await search.fill('#'+(tour.findIndex(s=>s.t==='Eyelash')+1));
     assert.match(await options.first().textContent(),/Eyelash/);
     await pg.locator('#clearSearch').click();assert.ok(await results.isHidden());
+    assert.ok(await search.isHidden()&&await open.evaluate(e=>e===document.activeElement));
+    await open.click();
     for(const [query,title] of [['RBC','Erythrocyte'],['oesophagus','Esophagus'],['kidney glomerulus','Glomerulus'],['Congo red','Systemic AL amyloidosis'],['crypt of lieberkuhn','Crypt of Lieberkühn']]){
       await search.fill(query);
       assert.equal(await options.first().locator('strong').textContent(),title);
@@ -156,9 +170,9 @@ const [,details]=require('../src/viewer/landmarks.json');
     await press('ArrowRight');await settled();
     const next=tour.findIndex(s=>s.t==='Prostatic sinuses')+1;
     assert.equal(await pg.locator('#stops button').nth(next).getAttribute('aria-current'),'true');
-    await search.fill('ovary');await options.first().click();await destination('Ovary');
+    await open.click();await search.fill('ovary');await options.first().click();await destination('Ovary');
     // A cell alias beyond the tour should land in the lung at cell scale.
-    await search.fill('type 2 pneumocyte');
+    await open.click();await search.fill('type 2 pneumocyte');
     assert.match(await options.first().textContent(),/Type II pneumocyte/i);
     await press('Enter');await settled();
     const [,,cx,cy]=details.find(r=>r[0]==='Type II pneumocyte');
@@ -173,13 +187,13 @@ const [,details]=require('../src/viewer/landmarks.json');
     assert.equal(await toggle.getAttribute('aria-pressed'),'true');
     const organs=await geometry();
     assert.ok(organs.length>1&&organs.every(s=>/^(Brain|Lung|Liver|Kidney|Colon)$/.test(s)),organs.join(', '));
-    await search.fill('abducens nucleus');
+    await open.click();await search.fill('abducens nucleus');
     assert.equal(await options.first().locator('strong').textContent(),'Abducens nucleus');
     await search.fill('abducens projected');await press('Enter');await settled();
     await labels.filter({hasText:'Abducens nucleus Projected'}).first().waitFor();
     await pg.locator('#crumb small').waitFor();
     assert.equal(await pg.locator('#crumb').textContent(),'Projected Abducens nucleus');
-    await search.fill('Central sulcus');await press('Enter');await settled();
+    await open.click();await search.fill('Central sulcus');await press('Enter');await settled();
     await labels.filter({hasText:'Central sulcus'}).first().waitFor();
     assert.equal(await pg.locator('#crumb small').count(),0);
     assert.equal(await labels.filter({hasText:/Cingulate sulcus|Marginal sulcus/}).count(),0);
@@ -188,7 +202,7 @@ const [,details]=require('../src/viewer/landmarks.json');
       return document.querySelector('#annotations text').textContent==='Central sulcus'&&
         Math.hypot(pin.left+pin.width/2-innerWidth/2,pin.top+pin.height/2-innerHeight/2)<0.1
     }),'the named fold takes the centre pin after search');
-    await search.fill('Vocal fold');await press('Enter');await destination('Vocal fold');
+    await open.click();await search.fill('Vocal fold');await press('Enter');await destination('Vocal fold');
     await labels.filter({hasText:'Vocal ligament'}).first().waitFor();
     assert.deepEqual(await geometry(),['Vocal ligament'],'no tissue callout over an empty airway');
     await press('0');await settled();
@@ -222,19 +236,20 @@ const [,details]=require('../src/viewer/landmarks.json');
       return p.get('sex')==='male'&&p.get('plane')==='sagittal'&&p.get('labels')==='0'
     });
     await pg.setViewportSize({width:390,height:844});await pg.reload();await settled();
-    const quick=pg.locator('#quickLabels');
+    assert.ok(await pg.locator('#quickLabels').isHidden());
     assert.deepEqual(await pg.evaluate(()=>histo.mode()),[1,1]);
-    assert.equal(await quick.getAttribute('aria-pressed'),'false');
+    assert.equal(await toggle.getAttribute('aria-pressed'),'false');
     await pg.goto(url);await settled();
     assert.deepEqual(await pg.evaluate(()=>histo.mode()),[0,0]);
-    assert.equal(await quick.getAttribute('aria-pressed'),'true');
+    assert.equal(await toggle.getAttribute('aria-pressed'),'true');
     await geometry();
-    await quick.click();assert.equal(await toggle.getAttribute('aria-pressed'),'false');
+    await pg.locator('#hide').click();await toggle.click();
+    assert.equal(await toggle.getAttribute('aria-pressed'),'false');
     assert.equal(await labels.count(),0);
     await pg.locator('#hide').click();await toggle.click();
     assert.ok(await pg.locator('#side').isHidden());await geometry();
     await pg.setViewportSize({width:390,height:340});  // limited room above the phone keyboard
-    await pg.locator('#hide').click();await search.fill('eyelash');await options.first().click();
+    await pg.locator('#hide').click();await open.click();await search.fill('eyelash');await options.first().click();
     await destination('Eyelash');assert.ok(await pg.locator('#side').isHidden());
     assert.deepEqual(errors,[]);
     console.log('Search, tour navigation, adaptive labels, delayed replies and phone layout passed.');

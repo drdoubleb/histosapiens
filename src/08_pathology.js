@@ -141,34 +141,45 @@ function placentalCases(){
 // Both sections are oriented like the normal placental comparison.
 // Shared finding IDs let the reader change cases at the same location.
 function molarCases(){
-  return ['complete-mole','partial-mole'].map((id,i)=>{
-    const kind=i?'Partial':'Complete';
-    return {id,short:kind+' mole',name:kind+' hydatidiform mole',type:'Conditions',system:'Female reproductive',sex:0,
+  return ['complete-mole','partial-mole','invasive-mole'].map(id=>{
+    const partial=id==='partial-mole',invasive=id==='invasive-mole',
+      kind=invasive?'Invasive':partial?'Partial':'Complete';
+    return {id,short:kind+' mole',name:invasive?'Invasive mole':kind+' hydatidiform mole',type:invasive?'Tumors':'Conditions',system:'Female reproductive',sex:0,
       normalCase:'placenta',normalLabel:'Normal placenta',compareGroup:'moles',compareLabel:kind,stains:['p57'],
-      aliases:'molar pregnancy gestational trophoblastic disease GTD placenta gravid uterus hydropic chorionic villi cisterns p57 '+(i?'partial mole PHM triploidy scalloping pseudoinclusions':'complete mole CHM androgenetic'),
-      summary:i?'Compare two populations of villi. Look for irregular outlines, focal trophoblast proliferation and nucleated fetal red cells. Check p57 alongside the complete mole.':
+      aliases:'molar pregnancy gestational trophoblastic disease GTD placenta gravid uterus hydropic chorionic villi cisterns p57 '+
+        (invasive?'invasive hydatidiform mole chorioadenoma destruens gestational trophoblastic neoplasia GTN myometrial invasion':partial?'partial mole PHM triploidy scalloping pseudoinclusions':'complete mole CHM androgenetic'),
+      summary:invasive?'This invasive mole arose from a complete mole. Follow the swollen villi from the uterine cavity into muscle. Compare the same wall in Complete, Partial and Normal placenta.':partial?'Compare two populations of villi. Look for irregular outlines, focal trophoblast proliferation and nucleated fetal red cells. Check p57 alongside the complete mole.':
         'Follow diffuse villous swelling from the uterine cavity to individual cisterns. Compare the proliferating trophoblast and villous p57 expression with a partial mole.',
       stops:[
         {id:'gravid-uterus',t:'Gravid uterus',x:-32,y:809,w:186000,h:175000,pl:1,
-          s:i?'An amniotic cavity and a short segment of cord remain in this example. Look for large pale villi in the disc at left. Switch to Complete to see the extent of the change.':
+          s:invasive?'Swollen villi fill the cavity. Look for a hemorrhagic focus interrupting the anterior wall on the left. The outer surface of the uterus remains intact.':partial?'An amniotic cavity and a short segment of cord remain in this example. Look for large pale villi in the disc at left. Switch to Complete to see the extent of the change.':
             'Swollen villi fill the uterine cavity. There is no amniotic sac or cord. Follow the inner edge of the muscular wall to see that the villi stay inside the cavity.'},
-        {id:'villous-pattern',t:i?'Two villous populations':'Diffuse villous swelling',site:'Chorionic villi',x:-66.5,y:783,w:13100,h:8700,pl:1,
-          s:i?'Large pale villi with deeply indented borders lie among groups of much smaller villi. Switch to Complete and compare the distribution of swelling.':
+        {id:'villous-pattern',t:partial?'Two villous populations':'Diffuse villous swelling',site:'Chorionic villi',x:-66.5,y:783,w:13100,h:8700,pl:1,
+          s:invasive?'These hydropic villi resemble those in Complete. To distinguish the two specimens, follow the villi to the implantation site.':partial?'Large pale villi with deeply indented borders lie among groups of much smaller villi. Switch to Complete and compare the distribution of swelling.':
             'Scan across the field. Most villi are enlarged, with round or lobulated outlines and conspicuous dark rims. Compare the size range in Partial and Normal placenta.'},
         {id:'cisterns',t:'Stromal cisterns',x:-70.357,y:781.734,w:3650,h:2850,pl:1,
           s:'Look for empty spaces opening up within the edematous villous stroma. Unlike blood vessels these cavities have no endothelial lining.'},
-        {id:'villous-contour',t:i?'Trophoblastic pseudoinclusion':'Villous outline',x:-65.092,y:782.033,w:910,pl:1,
-          s:i?'Follow the folded surface into a deep cleft. A fold cut across can leave an apparent island of trophoblast inside the villus.':'Follow the thick, irregular bands of trophoblast on either side of the maternal blood. In Partial, look for a ring of trophoblast within the villus.'},
+        {id:'villous-contour',t:partial?'Trophoblastic pseudoinclusion':'Villous outline',x:-65.092,y:782.033,w:910,pl:1,
+          s:partial?'Follow the folded surface into a deep cleft. A fold cut across can leave an apparent island of trophoblast inside the villus.':'Follow the thick, irregular bands of trophoblast on either side of the maternal blood. In Partial, look for a ring of trophoblast within the villus.'},
         {id:'trophoblast',t:'Villous trophoblast',x:-69.941,y:784.685,w:455,pl:1,
-          s:i?'Look for a small tuft of proliferating trophoblast. The covering thins again along most of the surface.':
+          s:partial?'Look for a small tuft of proliferating trophoblast. The covering thins again along most of the surface.':
             'Dark multinucleated syncytiotrophoblast overlies pale individual cytotrophoblasts. Compare the thickness of this mantle with Partial.'},
-        {id:'villous-stroma',t:i?'Fetal capillary':'Avascular stroma',x:-65.59826,y:785.82529,w:226,pl:1,
-          s:i?'Find a nucleated red cell inside a fetal capillary in the smaller villus. Maternal red cells lie outside the villus.':
+        {id:'villous-stroma',t:partial?'Fetal capillary':'Avascular stroma',x:-65.59826,y:785.82529,w:226,pl:1,
+          s:partial?'Find a nucleated red cell inside a fetal capillary in the smaller villus. Maternal red cells lie outside the villus.':
             'Scattered stromal cells lie in loose edematous tissue. Look for the absence of patent fetal vessels in these villi.'},
+        {id:'implantation-site',t:invasive?'Disrupted implantation site':'Implantation site',site:'Uterine wall',x:-71.7,y:816.8,w:24100,h:22600,pl:1,
+          s:invasive?'Trace the decidua between villi and smooth muscle. The boundary breaks up around irregular tongues of molar tissue and hemorrhage. Switch to Complete to see the intact boundary.':
+            'Follow the decidua between the villi and the muscle. Villi stay on the cavity side of this boundary. Switch to Invasive to see the interruption in the same section.'},
+        {id:'myometrial-invasion',t:invasive?'Villi in myometrium':'Underlying myometrium',x:-74.6,y:816,w:6200,pl:1,
+          s:invasive?'Hydropic chorionic villi with proliferating trophoblast lie deep among smooth muscle bundles. Their presence in the myometrium establishes invasion in this specimen.':
+            'Trace the interlacing smooth muscle bundles. No molar villi are present at this depth. Compare the same field in Invasive.'},
+        {id:'invasive-front',t:invasive?'Invasive front':'Preserved muscle',x:-71.15,y:824.85,w:1010,pl:1,
+          s:invasive?'Look for a villous stromal core, its trophoblastic covering and adjacent muscle. Recognizable chorionic villi help distinguish invasive mole from choriocarcinoma.':
+            'The muscle here remains intact. Switch to Invasive to find the edge of a villus with its trophoblastic covering at this depth.'},
         {id:'p57-control',stain:'p57',t:'p57 control',site:'p57',x:-74.754,y:782.827,w:430,pl:1,
-          s:'Brown p57 staining in maternal decidual nuclei provides an internal positive control in both cases. Check these cells before assessing nuclear staining in the villi.'},
+          s:'Brown p57 staining in maternal decidual nuclei provides an internal positive control in all three cases. Check these cells before assessing nuclear staining in the villi.'},
         {id:'p57-villus',stain:'p57',t:'Villous p57',x:-69.94,y:784.68,w:247,pl:1,
-          s:i?'With p57, cytotrophoblast and stromal nuclei stain brown here and in Normal placenta. Genotyping can distinguish a partial mole from a nonmolar gestation.':
+          s:invasive?'Villous cytotrophoblast and stromal nuclei lack p57, as in Complete. This pattern supports a complete mole origin. The wall sections show whether the villi invade.':partial?'With p57, cytotrophoblast and stromal nuclei stain brown here and in Normal placenta. Genotyping can distinguish a partial mole from a nonmolar gestation.':
             'With p57, cytotrophoblast and villous stromal nuclei remain blue in this typical complete mole. Compare Partial. Syncytiotrophoblast is negative in both.'}
       ]}
   })

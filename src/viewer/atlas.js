@@ -9,7 +9,7 @@ const folds=organs.filter(row=>row[1]==='Cerebral cortex');
 const smallCardiac=organs.filter(r=>r[0]==='Sinus node artery'||r[0]==='Bundle of His');
 const regionalPart=/^(?:Papillary muscle|Chorda tendinea|Supraventricular crest|Aortomitral curtain|Central fibrous body|Taenia coli|Pyloric sphincter|Peyer.s patch)$/;
 const regionalDetails=details.filter(r=>regionalPart.test(r[7]));
-const search=$('search'),results=$('results'),panel=$('side');
+const search=$('search'),finder=$('finder'),results=$('results'),panel=$('side');
 let index,matches=[],active=-1;
 
 function fold(s){
@@ -158,7 +158,19 @@ function listMatches(){
   });
   results.scrollTop=0;selectMatch(matches.length?0:-1)
 }
-function clearSearch(){search.value='';listMatches()}
+function openSearch(){
+  if(bare())togglePanel();
+  $('sections').hidden=true;finder.hidden=false;
+  $('searchToggle').setAttribute('aria-expanded','true');
+  search.focus();search.select()
+}
+function clearSearch(){
+  search.value='';listMatches();
+  finder.hidden=true;$('sections').hidden=false;
+  $('searchToggle').setAttribute('aria-expanded','false')
+}
+function closeSearch(){clearSearch();$('searchToggle').focus()}
+$('searchToggle').addEventListener('click',openSearch);
 function shortFlight(){if(flight)flight.ms=Math.min(flight.ms,1200)}
 // A fine ring makes even a single cell easy to find when annotations are off.
 // Wait for its field to arrive, then leave the centre unobstructed.
@@ -201,14 +213,14 @@ search.addEventListener('focus',()=>{clearInspection();setPlay(false)});
 search.addEventListener('input',listMatches);
 search.addEventListener('keydown',e=>{
   if(e.isComposing)return;
-  if(e.key==='Escape'){e.preventDefault();clearSearch();search.blur()}
+  if(e.key==='Escape'){e.preventDefault();closeSearch()}
   else if(matches.length){
     if(e.key==='Enter'){e.preventDefault();visit(active)}
     else if(e.key==='ArrowDown'||e.key==='ArrowUp'){
       e.preventDefault();selectMatch((active+(e.key==='ArrowDown'?1:-1)+matches.length)%matches.length)}
   }
 });
-$('clearSearch').addEventListener('click',()=>{clearSearch();search.focus()});
+$('clearSearch').addEventListener('click',closeSearch);
 // Keep results within reach when the on-screen keyboard shrinks the visual viewport.
 if(window.visualViewport){
   const available=()=>{
@@ -260,7 +272,7 @@ function maskAnnotations(){
     g.style.visibility=hide?'hidden':''
   }
 }
-const labelObstacles='#side,#hide,#quickLabels,#quickCase,#quickStains,#hud,#mini,#where,#title.on,#lv button:not([hidden])';
+const labelObstacles='#side,#hide,#quickLabels,#quickCase,#quickStain,#quickStains,#hud,#mini,#where,#title.on,#lv button:not([hidden])';
 function captionPosition(x,y,w,h){
   const controls=[...document.querySelectorAll(labelObstacles)]
     .map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height);

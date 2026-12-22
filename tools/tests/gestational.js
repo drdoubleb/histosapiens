@@ -32,6 +32,7 @@ const {browser,ROOT}=require('../lib.js'),assert=require('node:assert/strict');
     await desktop.click('#showCase');await field(desktop,chorio,'',membranes);
     for(const [query,id] of [['ETT','ett'],['PSTT','pstt'],['funisitis',chorio],
       ['PSN','psn'],['choriocarcinoma','choriocarcinoma'],['EPS','eps']]){
+      await desktop.click('#searchToggle');
       await desktop.fill('#search',query);
       assert.match(await desktop.textContent('#results [aria-selected=true] .region'),/Pathology/,query);
       await desktop.press('#search','Enter');
@@ -62,43 +63,69 @@ const {browser,ROOT}=require('../lib.js'),assert=require('node:assert/strict');
     await desktop.close();
     const phone=await open(true,manual),frame=await field(phone,'');
     assert.equal(await phone.getAttribute('#quickStains [data-stain=""]','aria-pressed'),'true');
+    const stain=phone.locator('#quickStain'),palette=phone.locator('#quickStains');
+    assert.equal(await stain.textContent(),'H&E');
+    assert.equal(await stain.getAttribute('aria-controls'),'quickStains');
+    assert.ok(await palette.isHidden());
+    await stain.tap();
+    assert.equal(await stain.getAttribute('aria-expanded'),'true');
+    assert.ok(await palette.isVisible());
+    assert.equal(await phone.evaluate(()=>document.activeElement.dataset.stain),'');
+    await phone.keyboard.press('End');
+    assert.equal(await phone.evaluate(()=>document.activeElement.dataset.stain),'hcg');
+    await phone.keyboard.press('Escape');
+    assert.ok(await palette.isHidden()&&await stain.evaluate(el=>el===document.activeElement));
+    await stain.tap();
     let marker='';
     for(const id of ['ett','eps','pstt','psn','choriocarcinoma','','ett']){
       await phone.tap('#quickCase');
+      assert.ok(await palette.isHidden());
       assert.deepEqual(await phone.locator('#quickChoices button').evaluateAll(bs=>bs.map(b=>b.dataset.compare)),
         ['eps','pstt','ett','psn','choriocarcinoma','']);
       await phone.tap('#quickChoices [data-compare="'+id+'"]');
       await field(phone,id,marker,frame);
-      if(!marker){await phone.tap('#quickStains [data-stain=p63]');marker='p63'}
+      if(!marker){
+        await stain.tap();await phone.tap('#quickStains [data-stain=p63]');marker='p63';
+        assert.equal(await stain.getAttribute('aria-expanded'),'false');
+        assert.equal(await stain.textContent(),'p63')
+      }
     }
     // A fresh visit to that finding through the tour selects p63 again.
-    await phone.tap('#quickStains [data-stain=""]');
+    await stain.tap();await phone.tap('#quickStains [data-stain=""]');
     await phone.tap('#prev');await phone.tap('#next');
     await field(phone,'ett','p63',frame);
     await phone.tap('#hide');
     assert.ok(await phone.locator('#stops').evaluate(el=>{
       const list=el.getBoundingClientRect(),current=el.querySelector('[aria-current=true]').getBoundingClientRect();
       const middle=(current.top+current.bottom)/2;
-      return el.clientHeight>=90&&list.top<=middle&&middle<=list.bottom
+      return el.clientHeight>=200&&list.top<=middle&&middle<=list.bottom
     }),'selected finding must be readable on a short phone screen');
     await phone.tap('#close');
     await phone.setViewportSize({width:320,height:568});
     await phone.goto(url+'#case=choriocarcinoma&finding=hcg');
     const hcg=await field(phone,'choriocarcinoma','hcg');
     assert.equal(await phone.getAttribute('#quickStains [data-stain=hcg]','aria-pressed'),'true');
-    assert.ok(await phone.locator('#quickCase').evaluate(el=>{
-      const r=el.getBoundingClientRect();
-      return el.scrollWidth<=el.clientWidth&&r.right<=innerWidth&&r.bottom<=document.querySelector('#quickStains').getBoundingClientRect().top
-    }),'the full diagnosis fits beside the phone controls');
+    assert.equal(await stain.textContent(),'β-hCG');
+    assert.ok(await phone.evaluate(()=>{
+      const controls=['hide','quickCase','quickStain'].map(id=>document.getElementById(id));
+      const rects=controls.map(el=>el.getBoundingClientRect());
+      return controls.every((el,i)=>{
+        const r=rects[i];
+        return r.width>0&&el.scrollWidth<=el.clientWidth&&r.left>=0&&r.right<=innerWidth&&
+          rects.every((b,j)=>i===j||r.right<=b.left||r.left>=b.right)
+      })
+    }),'the full diagnosis and stain fit beside the phone menu');
     await phone.tap('#hide');
     assert.ok(await phone.locator('#stops').evaluate(el=>{
       const list=el.getBoundingClientRect(),title=el.querySelector('[aria-current=true] .t').getBoundingClientRect();
-      return list.top-1<=title.top&&title.bottom<=list.bottom
+      return el.clientHeight>=150&&list.top-1<=title.top&&title.bottom<=list.bottom
     }),'a long finding opens at its title');
     await phone.tap('#close');
     await phone.tap('#quickCase');
     await phone.tap('#quickChoices [data-compare=psn]');
     await field(phone,'psn','hcg',hcg);
+    await stain.tap();
+    assert.ok(await palette.locator('.stainScope').isVisible());
     // Run the old stain's delayed write after navigation starts, before
     // the browser delivers hashchange. It must leave the new link intact.
     const next='#case=choriocarcinoma&finding=ki67';

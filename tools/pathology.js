@@ -366,7 +366,11 @@ const findings=new Map([
   ['A centroblast','centroblast'],['Iliac marrow','paratrabecular infiltrate'],
   ['Paratrabecular infiltrate','centrocyte'],
   ['Adenomatous shoulder','residual adenoma'],['Well-formed invasive glands','well-formed glands'],
-  ['Cribriform growth','cribriform growth'],['Invasive front','poorly differentiated nest'],
+  ['Cribriform growth','cribriform growth'],
+  // The colon and mole tours share a finding name but teach different structures.
+  ['colon/invasive-front','poorly differentiated nest'],
+  ['invasive-mole/invasive-front','Invasive mole · Villous cytotrophoblast'],
+  ['complete-mole/invasive-front','Myometrium'],['partial-mole/invasive-front','Myometrium'],
   ['Tumor budding','tumour bud'],['Nodal cribriform growth','cribriform growth'],
   ['Second middle colic node','well-formed glands'],['Liver metastasis','central necrosis'],
   ['Liver · gland-forming rim','well-formed glands'],['Liver · poorly differentiated nests','poorly differentiated nest'],
@@ -443,9 +447,10 @@ for(const c of cases){
         const q=E.identify(x,y,0.25);
         assert.equal(marker.test(q.organ+' '+q.part),!!id&&!spared,tag+' '+q.organ+' / '+q.part)
       }
-      if(findings.has(st.t)){
+      const expectedPart=findings.get((member||c.id)+'/'+st.id)??findings.get(st.t);
+      if(expectedPart){
         E.setPathology(c.id);
-        assert.ok(E.identify(x,y,0.25).part.endsWith(findings.get(st.t)),tag)
+        assert.ok(E.identify(x,y,0.25).part.endsWith(expectedPart),tag+' expected '+expectedPart)
       }
       const render=(px,id)=>{
         E.setPathology(id);

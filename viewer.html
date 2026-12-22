@@ -63,16 +63,17 @@ button:focus-visible{outline:2px solid var(--eosin);outline-offset:2px}
 
 <style>
 #side{left:16px;top:16px;bottom:16px;width:268px;display:flex;flex-direction:column;overflow:hidden}
-#side header{position:relative;padding:16px 16px 12px;border-bottom:1px solid var(--line)}
+#side header{padding:16px 16px 12px;border-bottom:1px solid var(--line)}
 #home{display:inline-block;padding:6px 12px 6px 0;margin:-10px 0 2px;font:400 11px var(--mono);letter-spacing:.06em;color:var(--dim);text-decoration:none}
 #home:hover,#home:focus-visible{color:var(--ink);text-decoration:underline}
 #side h1{font:500 italic 27px/1.05 var(--display);margin:0 0 6px;letter-spacing:.005em}
 #side h1 span{color:var(--eosin)}
-#close{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:7px;color:var(--dim);font-size:18px;line-height:1}
+#close{position:absolute;z-index:1;right:8px;top:8px;width:30px;height:30px;border-radius:7px;color:var(--dim);font-size:18px;line-height:1}
 #close:hover{background:rgba(255,255,255,.08);color:var(--ink)}
 .sw{display:flex;align-items:center;gap:4px;margin-top:9px;font-size:12px}
-.sw span{color:var(--dim);margin-right:auto;font-size:11px;letter-spacing:.09em;text-transform:uppercase}
-.sw button{padding:3px 11px;border:1px solid var(--line);border-radius:99px;color:var(--dim)}
+#preferences{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:6px}
+#sexsw{margin:0}
+.sw button{padding:3px 9px;border:1px solid var(--line);border-radius:99px;color:var(--dim)}
 .sw button[aria-pressed="true"]{background:var(--haem);border-color:transparent;color:#17122b;font-weight:500}
 #plsw button{flex:1;padding:3px 0;text-align:center}
 #tourhead{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 6px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
@@ -135,7 +136,7 @@ body.bare #side{display:none} body.bare #hide{display:block}
 @media(pointer:coarse){#dismissInspect{width:44px;height:44px}#inspect.pinned #inspectCard{padding-block:4px}}
 @media(min-width:761px) and (max-width:860px){body:not(.bare) #inspectCard{max-width:calc(100vw - 570px)}}
 @media(max-height:450px){#inspect #inspectCard{font-size:13px;padding-block:4px}#inspectOrgan{font-size:11px}}
-#labelToggle{display:flex;align-items:center;padding:7px 0;margin:4px 0 3px;gap:7px;font-size:13px;width:100%;text-align:left}
+#labelToggle{display:flex;align-items:center;padding:4px 0;gap:5px;font-size:13px}
 #labelToggle::after,#performance::after{content:"";margin-left:auto;width:28px;height:16px;border-radius:10px;background:radial-gradient(circle at 8px,#eee9f6 5px,transparent 6px),#5f586b}
 #labelToggle[aria-pressed=true]::after,#performance[aria-checked=true]::after{background:radial-gradient(circle at 20px,#231932 5px,transparent 6px),var(--haem)}
 #performance{flex:none;display:grid;grid-template-columns:16px 1fr 28px;align-items:center;gap:3px 7px;
@@ -144,18 +145,16 @@ body.bare #side{display:none} body.bare #hide{display:block}
 #performance::after{grid-area:1/3}
 #performance svg{color:var(--dim)}
 #performance[aria-checked=true] svg{color:var(--eosin)}
-#performanceHint{grid-column:1/-1;color:var(--dim);font-size:11.5px}
 @media(max-height:680px){#performance{padding-block:5px}}
 @media(max-width:760px){#performance{display:none}}
-#labelToggle svg,#finder svg{width:16px;height:16px;color:var(--dim);flex:none}
+#labelToggle svg,#finder svg,#searchToggle svg{width:16px;height:16px;color:var(--dim);flex:none}
 #labelToggle[aria-pressed=true] svg{color:var(--eosin)}
-#side kbd{font:11px/16px var(--mono);min-width:16px;text-align:center;color:var(--dim);border:1px solid var(--line);border-radius:4px}
-#finder{display:flex;align-items:center;gap:7px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.18);padding:0 9px}
+#finder{display:flex;align-items:center;gap:7px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.18);padding:0 9px;margin:5px 14px 7px}
 #finder:focus-within{border-color:var(--haem);box-shadow:0 0 0 1px var(--haem)}
 #search{flex:1;min-width:0;background:none;padding:8px 0;outline:0;border:0;color:var(--ink);font:13px/1.4 var(--body)}
 #search::placeholder{color:#beb7c9}
 #clearSearch{line-height:1;padding:6px 9px;margin-right:-6px;font-size:18px;color:var(--dim)}
-#search:placeholder-shown ~ button,#search:not(:placeholder-shown) ~ kbd{display:none}
+#clearSearch:hover,#searchToggle:hover svg{color:var(--ink)}
 #results{overflow-y:auto;flex:1;min-height:0;padding:4px 8px 10px;scroll-padding:4px}
 #results [role=option]{cursor:pointer;padding:8px;border-radius:7px;overflow-wrap:anywhere}
 #results [role=option]:hover{background:rgba(255,255,255,.07)}
@@ -167,8 +166,10 @@ body.bare #side{display:none} body.bare #hide{display:block}
 #side.searching :is(#stops,#play,#caseList,#library,footer),#side [hidden],#nav[hidden]{display:none}
 #library{padding:0 14px 4px}
 #sections,#comparison{display:flex;gap:4px}
-#sections{margin-bottom:10px;border-bottom:1px solid var(--line)}
-#sections button{flex:1;color:#beb7c9;padding:10px 4px 8px;font-weight:500;border-bottom:2px solid transparent}
+#sections{margin:0 14px 8px;border-bottom:1px solid var(--line)}
+#sections #searchToggle{display:grid;place-items:center;flex:none;width:36px}
+#searchToggle svg{width:18px;height:18px}
+#sections button{flex:1;color:#beb7c9;padding:7px 4px 6px;font-weight:500;border-bottom:2px solid transparent}
 #sections button[aria-pressed=true]{color:var(--ink);border-color:var(--eosin)}
 #sections button:hover{color:var(--ink)}
 #library select{font:500 13px/1.4 var(--body);width:100%;padding:7px 8px;cursor:pointer;border:1px solid #ffffff36;border-radius:7px;color:var(--ink);background:#322c3f}
@@ -179,9 +180,10 @@ body.bare #side{display:none} body.bare #hide{display:block}
 #caseList button:hover{background:#ffffff10}
 #caseList button::after{content:"›";position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--dim)}
 #caseList small{display:block;font:400 12px/1.4 var(--body);color:#bbb4c9}
-#backCases{display:inline-flex;align-items:center;gap:6px;padding:5px 13px 5px 8px;margin-bottom:8px;border:1px solid #9d90e65c;border-radius:7px;background:#9d90e61c;color:#d6ceff;font-size:16px;font-weight:600}
+#caseHeading{display:flex;align-items:center;gap:9px}
+#backCases{flex:none;display:flex;min-height:28px;align-items:center;gap:3px;padding:4px 9px 4px 5px;border:1px solid #9d90e65c;border-radius:7px;background:#9d90e61c;color:#d6ceff;font-size:13px;font-weight:600}
 #backCases:hover,#backCases:focus-visible{color:white;background:#9d90e638}
-#caseTitle{display:block;font-weight:600;line-height:1.25}
+#caseTitle{font-weight:600;line-height:1.25;overflow-wrap:anywhere}
 #comparison{margin-top:8px;border-radius:8px;padding:3px;background:#15121b}
 #comparison button{font-size:13px;flex:1;padding:4px;border-radius:6px;color:var(--dim)}
 #comparison.multi{gap:2px}
@@ -217,12 +219,15 @@ body.bare #quickStains:not([hidden]){display:grid}
 #stops .intro{padding:6px 8px 8px;color:#d0c9dc;font-size:12.5px;text-wrap:pretty}
 #stops .hd{color:#bcafff}
 #stops .s{color:#bbb4c9}
+#quickControls{display:contents}
+#quickStain{display:none;border-color:#9d90e678;background:#453963f5;color:#f1edff}
 #quickCase{display:none;top:16px;left:186px;max-width:calc(100% - 470px);padding:8px 12px;color:#ffb8cf;font-size:13px;text-align:left}
 body.bare #quickCase:not([hidden]){display:block}
-#quickCase[aria-expanded]{padding-right:27px;border-color:#be648968;background:#5f2b46f5;color:#ffdae7}
-#quickCase[aria-expanded]::after{content:"";position:absolute;right:11px;top:calc(50% - 5px);width:6px;height:6px;
+#quickCase[aria-expanded]{border-color:#be648968;background:#5f2b46f5;color:#ffdae7}
+#quickControls button[aria-expanded]{padding-right:27px}
+#quickControls button[aria-expanded]::after{content:"";position:absolute;right:11px;top:calc(50% - 5px);width:6px;height:6px;
   border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
-#quickCase[aria-expanded=true]::after{transform:translateY(4px) rotate(225deg)}
+#quickControls button[aria-expanded=true]::after{transform:translateY(4px) rotate(225deg)}
 #quickCase[aria-expanded=true]~#quickStains{visibility:hidden}
 #quickChoices{z-index:2;background:#211c2af7;box-shadow:0 6px 24px #110c1b4d;box-sizing:border-box;padding:5px;
   width:min(282px,100% - 16px);overflow-y:auto;overscroll-behavior:contain}
@@ -235,10 +240,15 @@ body.bare #quickCase:not([hidden]){display:block}
 #quickChoices button[aria-pressed=true]::after{content:"";flex:none;width:6px;height:11px;margin:0 4px 3px;
   border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
 @media(max-width:760px){
-  #quickCase{left:173px;top:8px;max-width:calc(100% - 181px);min-height:42px;padding:4px 8px;font-size:12px;line-height:1.2}
-  #quickStains{top:56px;left:8px;width:min(296px,100% - 24px)}
+  #quickControls{display:flex;position:fixed;left:80px;top:8px;max-width:calc(100% - 88px);gap:7px;z-index:2}
+  #quickCase,#quickStain{position:relative;top:auto;left:auto;max-width:none;min-height:42px;padding:4px 9px;font-size:12px;line-height:1.2}
+  body.bare #quickStain:not([hidden]){display:block;white-space:nowrap}
+  #quickStain[aria-expanded=false]~#quickStains{display:none}
+  #quickStains{width:min(296px,100% - 16px);box-sizing:border-box;padding:5px;background:#211c2af7;
+    box-shadow:0 6px 24px #110c1b4d;overflow-y:auto;overscroll-behavior:contain}
+  #quickStains button{min-height:44px;font-size:13px}
   #comparison button,.stains button{min-height:34px}
-  #backCases{min-height:42px}
+  #backCases{min-height:36px}
   #library select{font-size:16px}
 }
 @media(max-height:600px),(min-width:761px) and (max-height:660px){
@@ -248,32 +258,26 @@ body.bare #quickCase:not([hidden]){display:block}
   #library select{padding:3px}
   #comparison{margin-top:3px}
   #comparison button,#stains button{min-height:26px;padding:2px}
-  #backCases{padding-block:2px;margin-bottom:4px}
 }
-@media(max-width:760px) and (min-height:541px){
-  #side:has(#caseInfo:not([hidden])){max-height:calc(100% - 116px)}
+/* The phone case menu uses the full height until a finding is selected. */
+@media(max-width:760px){
+  #side:has(#caseInfo:not([hidden])){max-height:none;bottom:max(8px,env(safe-area-inset-bottom))}
 }
-@media(max-width:760px) and (min-height:541px),
-       (min-width:761px) and (max-height:745px){
-  #side:has(#caseInfo:not([hidden])) header :is(h1,#home){display:none}
+@media(max-width:760px),(max-height:940px){
+  #side:has(#caseInfo:not([hidden])) header{padding:7px 12px}
+  #side:has(#caseInfo:not([hidden])) :is(h1,#home,footer){display:none}
   #side:has(#caseInfo:not([hidden])) #plsw{margin:0 32px 0 0}
+  #side:has(#caseInfo:not([hidden])) #preferences{margin-top:4px}
+  #side:has(#caseInfo:not([hidden])) #sections{margin-bottom:6px}
+  #side:has(#caseInfo:not([hidden])) #sections button{padding:5px 4px}
+  #side:has(#caseInfo:not([hidden])) #tourhead{padding:4px 16px 2px}
+  #side:has(#caseInfo:not([hidden])) #performance{padding-block:6px}
+  #comparison{margin-top:5px}
+  #stains:not([hidden]){margin-top:4px}
+  #stains button{padding:3px}
 }
-/* Reserve space for the findings below larger panels on short screens.
-   A phone menu can temporarily cover the navigation bar. */
-@media(min-height:541px) and (max-height:745px),
-       (min-height:541px) and (max-width:760px) and (max-height:785px){
-  #side:has(#stains.expanded:not([hidden])) header{padding:6px 12px}
-  #side:has(#stains.expanded:not([hidden])) :is(h1,#home){display:none}
-  #side:has(#stains.expanded:not([hidden])) .sw{margin-top:5px}
-  #side:has(#stains.expanded:not([hidden])) #plsw{margin-right:32px}
-  #side:has(#stains.expanded:not([hidden])) #labelToggle{min-height:28px;margin:0;padding:5px 0}
-  #side:has(#stains.expanded:not([hidden])) #sections{margin-bottom:5px}
-  #side:has(#stains.expanded:not([hidden])) #sections button{padding:4px}
-  #side:has(#stains.expanded:not([hidden])) #tourhead{padding:4px 16px 2px}
-}
-@media(max-width:760px) and (min-height:541px) and (max-height:735px){
-  #side:has(#stains.expanded:not([hidden])):not(.searching){max-height:none;bottom:8px}
-  #side:has(#stains.expanded:not([hidden])) #stains button{min-height:28px;padding:3px}
+@media(max-width:760px) and (max-height:735px){
+  #comparison button,#stains button{min-height:28px}
 }
 @media(max-height:540px){
   /* With a single scrolling panel, keep the switch above the long list. */
@@ -281,7 +285,9 @@ body.bare #quickCase:not([hidden]){display:block}
   #performance{order:-1}
   #side{overflow-y:auto}
   #side>*{flex-shrink:0}
-  #side #close{position:fixed;right:10px;top:8px;background:var(--panel)}
+  /* Keep the close button reachable as the selected finding scrolls into view. */
+  #close{position:sticky;order:-3;align-self:flex-end;right:auto;margin:0 8px -30px 0;background:var(--panel)}
+  #stops,#caseList{padding-right:38px}
   #caseList,#stops,#results{flex:none;overflow-y:visible}
   #side.searching #results{max-height:50vh;overflow-y:auto}
   #side header{padding-bottom:4px}
@@ -296,48 +302,56 @@ body.bare #quickLabels{display:flex}
 }
 @media(max-height:830px){#side footer{display:none}}
 @media(max-width:760px){
-  #quickLabels{left:80px;top:8px}
-  #quickLabels,#hide{min-height:42px}
-  #labelToggle{min-height:38px}
+  body.bare #quickLabels{display:none}
+  #hide{min-height:42px}
+  #labelToggle,#sections button{min-height:34px}
   #search{font-size:16px}
-  #side kbd{display:none}
-  #side.searching{max-height:min(95%,var(--available,95vh))}
-  #side.compact.searching header :is(h1,#home,.sw,#labelToggle){display:none!important}
-  #side.compact.searching #finder{margin-right:32px}
+  #side:has(#finder:not([hidden])){max-height:min(95%,var(--available,95vh))}
+  #side.compact:has(#finder:not([hidden])) header :is(h1,#home,#plsw,#preferences){display:none}
+  #side.compact:has(#finder:not([hidden])) header{padding:0;border:0}
+  #side.compact #finder{margin-right:44px}
+  #side.compact:has(#finder:not([hidden])):not(.searching){bottom:auto}
+  #side.compact:has(#finder:not([hidden])):not(.searching) :is(#library,#tourhead,#caseList,#stops){display:none}
 }
 @media(max-height:460px),(max-width:760px) and (max-height:660px){
   #side header{padding:6px 12px}
   #side h1,#home{display:none}
   #plsw{margin-right:32px}
-  #labelToggle{min-height:28px;margin:0;padding:5px 0}
+  #labelToggle{min-height:28px}
   #tourhead{padding:4px 16px 2px}
 }
 </style>
 <aside id="side" class="panel">
+  <button id="close" title="Hide the panel (H)" aria-label="Hide the panel">×</button>
   <header>
     <a id="home" href="https://www.drdoubleb.com" title="Back to drdoubleb.com">← drdoubleb.com</a>
     <h1>Histo <span>sapiens</span></h1>
-
-    <button id="close" title="Hide the panel (H)" aria-label="Hide the panel">×</button>
     <div id="plsw" class="sw" role="group" aria-label="Section plane"><button data-pl="0" aria-pressed="true" title="Coronal section (V)">Coronal</button><button data-pl="1" aria-pressed="false" title="Midsagittal section (V)">Sagittal</button><button data-pl="2" aria-pressed="false" title="Transverse · Brainstem and Cord (V)">Transverse</button></div>
-    <div id="sexsw" class="sw" role="group" aria-label="Reproductive anatomy"><span>Anatomy</span><button data-sex="0" aria-pressed="true" title="Female anatomy (S)">Female</button><button data-sex="1" aria-pressed="false" title="Male anatomy (S)">Male</button></div>
-    <button id="labelToggle" aria-pressed="true" title="Toggle slide labels (A)"><svg viewBox="0 0 20 20" aria-hidden="true"><g id="tagIcon" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 3h8l8 8-7 7-9-9z"/><circle cx="6.5" cy="7" r="1.25"/></g></svg>Slide labels <kbd aria-hidden="true">A</kbd></button>
-    <div id="finder">
-      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m12 12 6 6"/></svg>
-      <input id="search" role="combobox" aria-label="Search organs, tissues, cells and pathology" aria-controls="results" aria-autocomplete="list" aria-expanded="false" placeholder="Search the slide" autocomplete="off" autocapitalize="off" enterkeyhint="search" spellcheck="false">
-      <kbd aria-hidden="true">/</kbd><button id="clearSearch" aria-label="Clear search">×</button>
+    <div id="preferences">
+      <div id="sexsw" class="sw" role="group" aria-label="Reproductive anatomy"><button data-sex="0" aria-pressed="true" title="Female anatomy (S)">Female</button><button data-sex="1" aria-pressed="false" title="Male anatomy (S)">Male</button></div>
+      <button id="labelToggle" aria-pressed="true" title="Toggle slide labels (A)"><svg viewBox="0 0 20 20" aria-hidden="true"><g id="tagIcon" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 3h8l8 8-7 7-9-9z"/><circle cx="6.5" cy="7" r="1.25"/></g></svg>Labels</button>
     </div>
   </header>
+  <div id="finder" hidden>
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m12 12 6 6"/></svg>
+    <input id="search" role="combobox" aria-label="Search organs, tissues, cells and pathology" aria-controls="results" aria-autocomplete="list" aria-expanded="false" placeholder="Search the slide" autocomplete="off" autocapitalize="off" enterkeyhint="search" spellcheck="false">
+    <button id="clearSearch" aria-label="Close search" title="Close search (Esc)">×</button>
+  </div>
+  <div id="sections" role="group" aria-label="Explore the slide">
+    <button id="searchToggle" aria-label="Search the slide" aria-expanded="false" aria-controls="finder" title="Search the slide (/)">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m12 12 6 6"/></svg>
+    </button>
+    <button id="tours" aria-pressed="true">Tours</button>
+    <button id="pathways" aria-pressed="false">Pathology</button>
+  </div>
   <div id="library">
-    <div id="sections" role="group" aria-label="Explore the slide">
-      <button id="tours" aria-pressed="true">Tours</button>
-      <button id="pathways" aria-pressed="false">Pathology</button>
-    </div>
     <select id="tourChoice" aria-label="Choose a tour"></select>
     <select id="systemChoice" aria-label="Filter pathology by system" hidden><option value="">All systems</option></select>
-    <button hidden id="backCases"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11.5 3.5 6 9l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>All cases</button>
     <div hidden id="caseInfo">
-      <strong id="caseTitle"></strong>
+      <div id="caseHeading">
+        <button hidden id="backCases"><svg width="15" height="15" viewBox="0 0 18 18" aria-hidden="true"><path d="M11.5 3.5 6 9l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>All cases</button>
+        <strong id="caseTitle"></strong>
+      </div>
       <div id="comparison" role="group" aria-label="Compare the same field">
         <button id="showCase" aria-pressed="true">Pathology</button>
         <button id="showOther" hidden aria-pressed="false"></button>
@@ -356,14 +370,17 @@ body.bare #quickLabels{display:flex}
     title="Use up to six workers and a larger tile cache. Uses more memory and resets on reload.">
     <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 15a8 8 0 1 1 14 0M10 12l4-5"/><circle cx="10" cy="12" r="1"/></svg>
     <span>High performance</span>
-    <small id="performanceHint" role="status">Uses more memory · Resets on reload</small>
+    <small id="performanceHint" hidden>Uses more memory · Resets on reload</small>
   </button>
   <footer><b id="model">H&amp;E teaching model.</b> Every pixel is computed as you explore. Created by Dr. double B, Claude, and ChatGPT.</footer>
 </aside>
 <button id="hide" class="panel" title="Show tours and pathology (H)">Menu</button>
 <button id="quickLabels" class="panel" aria-pressed="true" title="Toggle slide labels (A)"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><use href="#tagIcon"/></svg>Labels</button>
-<button class="panel" id="quickCase" hidden></button>
-<div class="panel" id="quickChoices" role="group" aria-label="Compare the same field" hidden></div>
+<div id="quickControls">
+  <button class="panel" id="quickCase" hidden></button>
+  <button class="panel" id="quickStain" aria-controls="quickStains" aria-expanded="false" hidden></button>
+  <div class="panel" id="quickChoices" role="group" aria-label="Compare the same field" hidden></div>
+</div>
 
 <style>
 #hud{right:16px;top:16px;padding:10px 14px;display:grid;grid-template-columns:auto auto;gap:2px 14px;font-size:12px}
@@ -460,10 +477,6 @@ body.bare #title{left:270px}
 @media (max-width:760px){
   #title,body.bare #title{left:8px;right:8px;top:12px;width:auto;max-width:none;padding:10px 16px 12px}
   body:has(#quickCase:not([hidden])) #title{top:64px}
-  body.bare:has(#quickStains:not([hidden])) #title{top:140px}
-  body.bare:has(#quickStains:not([hidden]) .stainScope:not([hidden])) #title{top:188px}
-  body.bare:has(#quickStains.expanded:not([hidden])) #title{top:176px}
-  body.bare:has(#quickStains.expanded:not([hidden]) .stainScope:not([hidden])) #title{top:220px}
   #title .t{font-size:27px;margin:7px 0 3px}
 }
 </style>
@@ -585,11 +598,14 @@ function workerMain(E){
     else if(j.key!==undefined){E.setPlane(j.plane);E.setSex(j.sex);E.setPathology(j.path);E.setStain(j.stain);const o=new Uint8ClampedArray(j.n*j.n*4);E.renderTile(j.x0,j.y0,j.px,j.n,o);self.postMessage({key:j.key,buf:o.buffer},[o.buffer])}
     else{const r=answerQ(E,j);self.postMessage(r,r.buf?[r.buf]:[])}};
 }
+const performanceTitle=$('performance').title;
 function performanceHint(){
   const count=workers.length;
-  $('performanceHint').textContent=!highPerformance?'Uses more memory · Resets on reload':
+  const hint=$('performanceHint');
+  hint.textContent=!highPerformance?'Uses more memory · Resets on reload':
     workers.some(w=>w.preparing)?'Preparing the current section…':
-    (count?count+(count===1?' worker':' workers'):'Main thread')+' · '+Math.round(cacheLimit()/4)+' MiB cache'
+    (count?count+(count===1?' worker':' workers'):'Main thread')+' · '+Math.round(cacheLimit()/4)+' MiB cache';
+  $('performance').title=highPerformance?hint.textContent+' · Uses more memory · Resets on reload':performanceTitle
 }
 // Remove workers from the pool before reassigning their questions. The
 // next draw requests any interrupted tiles still needed at the current view.
@@ -1413,7 +1429,7 @@ function markStop(){
 }
 function go(i,done,auto,fromSearch=false){
   if(!tour.length)return;
-  clearInspection();resetFocus();if(!results.hidden)clearSearch();
+  clearInspection();resetFocus();if(!finder.hidden)clearSearch();
   const k=(i+tour.length)%tour.length,st=tour[k],g=++goN;
   atStop=false;cur=k;guidedVisit=g;guidedFrame=null;
   // Only arriving at a new finding selects its teaching stain.
@@ -1433,6 +1449,7 @@ function setPlay(on){if(on&&!tour.length)return;playing=on;clearTimeout(playT);i
 function step(){if(!playing)return;go(cur+1,()=>{if(playing)playT=setTimeout(step,5200)},true)}
 function togglePanel(){
   closeQuickChoices();pauseInspection();document.body.classList.toggle('bare');
+  if(bare()&&!finder.hidden)clearSearch();
   if(!bare()&&caseView&&cur>0&&(caseView.normalCase?ol.scrollHeight>ol.clientHeight:$('stains').classList.contains('expanded')))markStop();
   if(view.fit)fitNow();dirty=true
 }
@@ -1445,10 +1462,10 @@ document.querySelectorAll('#sexsw button').forEach(b=>b.addEventListener('click'
 document.querySelectorAll('#plsw button').forEach(b=>b.addEventListener('click',e=>{if(e.detail)b.blur();stopFlight();setMode(sex,+b.dataset.pl)}));
 addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||e.target===search||e.target instanceof HTMLSelectElement||$('linkDialog').open)return;const k=e.key;
-  if(!quickChoices.hidden&&choiceKey(e))return;
+  if(quickMenu&&choiceKey(e))return;
   if(k===' '&&e.target instanceof HTMLButtonElement)return;
-  if(k==='Escape')clearInspection()
-  else if(k==='/'){e.preventDefault();if(bare())togglePanel();search.focus();search.select()}
+  if(k==='Escape'){if(!finder.hidden)closeSearch();else clearInspection()}
+  else if(k==='/'){e.preventDefault();openSearch()}
   else if(k==='a'||k==='A'){if(!e.repeat)toggleLabels()}
   else if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();setPlay(false);go(cur+1)}
   else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();previous()}

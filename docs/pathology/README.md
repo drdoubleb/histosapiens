@@ -6,9 +6,9 @@ Choose **Pathology** in the left panel, or use **Menu** on a phone. Choose a cas
 
 In each two-row comparison, both rows use the same plane, coordinates and scale. The row labels identify the tissue or stain. For example, the AFB plate has H&E above and the same field in AFB below. Switch between **Normal** and **Pathology** or the case name to repeat the comparison anywhere on the slide. On a phone or with the side panel closed, tap the diagnosis at the top to see all matched cases and the normal comparison. For a single diagnosis, ⇄ switches directly between the case and normal tissue.
 
-Each finding opens in H&E or the stain that shows its teaching point. You can switch stains at any time. Comparing diagnoses keeps the field and stain fixed unless the new case lacks that stain, in which case it opens in H&E. Moving to the next or previous finding selects its recommended stain. A shared link can specify a different stain, including H&E.
+Each finding opens in H&E or the stain that shows its teaching point. On a phone, tap the stain name next to the diagnosis to see the available stains and the modeled targets. The sidebar also has the full stain panel. Comparing diagnoses keeps the field and stain fixed unless the new case lacks that stain, in which case it opens in H&E. Moving to the next or previous finding selects its recommended stain. A shared link can specify a different stain, including H&E.
 
-![Phone views of the villous p57 finding before and after automatic stain selection, the diagnosis menu and the partial mole at the same magnification](guided-stains.jpg)
+![The invasive mole in p57, the stain and diagnosis menus, and the partial mole at the same magnification](guided-stains.jpg)
 
 The [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [lymph node](#reactive-follicular-hyperplasia), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [hydatidiform mole](#hydatidiform-moles), [uterine trophoblast](#uterine-trophoblast) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. Both cases with AL amyloidosis include Congo red and polarized views. There are special stains for [tuberculosis](#pulmonary-tuberculosis) and [giardiasis](#giardiasis). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
 
@@ -326,9 +326,9 @@ Use **All cases** or **Tours** to return to the nonpregnant slide.
 
 ## Hydatidiform moles
 
-Open the [gravid uterus](https://www.drdoubleb.com/histosapiens/#case=complete-mole&finding=gravid-uterus). In **Complete**, swollen villi fill the uterine cavity. The decidua and myometrium remain intact. Switch to **Partial** to find a residual sac, membranes and a short segment of cord. The three examples share the same uterine outline and viewing scale for comparison. They illustrate established patterns of disease. Early moles can be much less conspicuous. The slide omits the fetus throughout.
+Open the [gravid uterus](https://www.drdoubleb.com/histosapiens/#case=complete-mole&finding=gravid-uterus). In **Complete**, swollen villi fill the uterine cavity. The decidua and myometrium remain intact. Switch to **Partial** to find a residual sac, membranes and a short segment of cord. Select **Invasive** to see villi entering the anterior muscle. **Normal placenta** shows the same uterus without a mole. All four sections share the uterine outline and scale. They illustrate established patterns of disease. Early moles can be much less conspicuous. The slide omits the fetus throughout.
 
-![Normal placenta, complete mole and partial mole at the same scale. The columns show the gravid uterus, the villous population and stromal cisterns.](moles.webp)
+![Normal placenta and complete, partial and invasive moles at the same scale. The columns show the gravid uterus, the villous population and stromal cisterns.](moles.webp)
 
 At [low power](https://www.drdoubleb.com/histosapiens/#case=complete-mole&finding=villous-pattern), scan several fields before zooming in. In **Complete**, enlargement affects villi broadly. The largest villi have pale, loose stroma around [empty cisterns](https://www.drdoubleb.com/histosapiens/#case=complete-mole&finding=cisterns). These spaces lack an endothelial lining. Follow the thick, irregular proliferation of trophoblast around the villi. The red cells between them are maternal.
 
@@ -336,11 +336,21 @@ Switch to [Partial](https://www.drdoubleb.com/histosapiens/#case=partial-mole&fi
 
 ![Matched H&E fields. The partial mole in the bottom row shows a pseudoinclusion, a focal tuft of trophoblast and a small villus containing fetal capillaries.](moles-villi.webp)
 
-The [basal plate control](https://www.drdoubleb.com/histosapiens/#case=complete-mole&finding=p57-control) opens in **p57**. The brown decidual nuclei on the left serve as an internal positive control. Move to [villous p57](https://www.drdoubleb.com/histosapiens/#case=complete-mole&finding=p57-villus&stain=p57) and compare cytotrophoblast and stromal nuclei across the three sections. Ignore the syncytiotrophoblast when scoring this stain. It remains negative in all three.
+### Invasive mole
 
-![Nuclear p57 in the decidua on the left of each first-column field. In the second column, villous cytotrophoblast and stroma retain staining in the normal placenta and partial mole and lose it in the complete mole.](moles-p57.webp)
+Compare **Complete** and **Invasive** at the [implantation site](https://www.drdoubleb.com/histosapiens/#case=invasive-mole&finding=implantation-site). The same hydropic villi fill the cavity. In the invasive specimen, the decidua is interrupted by villi with proliferating trophoblast, hemorrhage and necrosis. Follow the villi [between bundles of myometrium](https://www.drdoubleb.com/histosapiens/#case=invasive-mole&finding=myometrial-invasion). The outer muscle and serosa remain intact.
 
-The gene encoding p57 is normally expressed from the maternal allele. A typical androgenetic complete mole lacks a maternal genome, so the villous nuclei remain blue. A typical partial mole is diandric triploid, with one maternal and two paternal chromosome sets. **Retained p57 alone cannot distinguish a partial mole from a nonmolar gestation.** [Molecular genotyping](https://pmc.ncbi.nlm.nih.gov/articles/PMC4562215/) can establish parental origin in an equivocal case. The model shows the typical staining patterns.
+![Normal placenta, complete mole, partial mole and invasive mole in the same uterine wall. Only the last row shows villous cores between muscle bundles.](moles-invasion.webp)
+
+At the [invasive front](https://www.drdoubleb.com/histosapiens/#case=invasive-mole&finding=invasive-front), trace the cellular mantle around a pale villous stromal core right next to smooth muscle. These recognizable chorionic villi distinguish the lesion from [choriocarcinoma](https://www.drdoubleb.com/histosapiens/#case=choriocarcinoma&finding=cytology). Compare [placenta increta](https://www.drdoubleb.com/histosapiens/#case=increta) for nonmolar villi in muscle. This teaching section illustrates an [intact specimen of invasive complete mole](https://pmc.ncbi.nlm.nih.gov/articles/PMC7813445/#F4). In practice, serial hCG measurements after evacuation often identify persistent gestational trophoblastic neoplasia without a tissue diagnosis.
+
+### Comparing p57
+
+The [basal plate control](https://www.drdoubleb.com/histosapiens/#case=complete-mole&finding=p57-control) opens in **p57**. The brown decidual nuclei on the left serve as an internal positive control. Move to [villous p57](https://www.drdoubleb.com/histosapiens/#case=complete-mole&finding=p57-villus&stain=p57) and compare cytotrophoblast and stromal nuclei across the four sections. Ignore the syncytiotrophoblast when scoring this stain. It remains negative in all four.
+
+![Nuclear p57 in the decidua on the left of each first-column field. In the second column, villous cytotrophoblast and stroma retain staining in the normal placenta and partial mole and lose it in both the complete mole and this invasive mole.](moles-p57.webp)
+
+The gene encoding p57 is normally expressed from the maternal allele. A typical androgenetic complete mole lacks a maternal genome, so the villous nuclei remain blue. A typical partial mole is diandric triploid, with one maternal and two paternal chromosome sets. **Retained p57 alone cannot distinguish a partial mole from a nonmolar gestation.** [Molecular genotyping](https://pmc.ncbi.nlm.nih.gov/articles/PMC4562215/) can establish parental origin in an equivocal case. This [invasive mole of complete origin](https://pubmed.ncbi.nlm.nih.gov/12823708/) shares the typical loss of villous p57. Assess invasion on the wall sections.
 
 ## Acute chorioamnionitis with funisitis
 
@@ -695,7 +705,7 @@ In [venous blood](https://www.drdoubleb.com/histosapiens/#case=myeloma&finding=r
 
 [Open the case](https://www.drdoubleb.com/histosapiens/#case=amyloid&stain=he). All 18 findings are in one coronal section. Begin with **H&E** and decide which material is outside the cells. Select **Congo red** to find salmon-red deposits. Choose **Polarized** to examine the same Congo red section under simulated crossed polarizers. Choose **Normal** at any step to compare the same field and stain.
 
-[See the stain controls in the viewer](amyloid-viewer.jpg). On a phone, the stain buttons stay at the top when the menu closes. **Copy link** remembers the view, including the stain and the Normal comparison.
+[See the stain controls in the viewer](amyloid-viewer.jpg). On a phone, tap the current stain at the top to open the [stain menu](guided-stains.jpg). **Copy link** remembers the view, including the stain and the Normal comparison.
 
 ![Normal tissue above AL amyloid in myocardium, glomerulus, liver and abdominal fat](amyloid.webp)
 
