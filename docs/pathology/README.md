@@ -139,7 +139,7 @@ Choose [Giemsa](https://www.drdoubleb.com/histosapiens/#case=giardia&finding=pai
 
 ![Normal antrum above. Active gastritis below, with a lymphoid follicle, a pit abscess and neutrophils between epithelial cells.](hpylori.webp)
 
-The organisms are faint curved rods in the [mucus on H&E](https://www.drdoubleb.com/histosapiens/#case=hpylori&finding=surface-organisms). Keep the field and change the stain. The immunostain is brown, Warthin–Starry is black on gold, and Giemsa is blue. The rods stay outside the epithelial cells.
+The organisms are faint curved rods in the [mucus on H&E](https://www.drdoubleb.com/histosapiens/#case=hpylori&finding=surface-organisms). Keep the field and change the stain. The immunostain is brown, Warthin–Starry is black on gold, and Giemsa is blue. The rods stay outside the epithelial cells. Most lie on the surface and in the pits, and few reach the glands. After treatment with a proton pump inhibitor they can lie deeper, in the glands of the body, which this case does not show.
 
 ![One group of H. pylori in H&E, an immunostain, Warthin–Starry and Giemsa](hpylori-stains.webp)
 
@@ -231,7 +231,7 @@ This case shows two patterns that usually occur in different patients. The first
 
 ![Normal tissue above. Below, the calcified lung nodule and its wall, the adrenal gland, parasitized macrophages, a liver aggregate and a Kupffer cell.](histoplasmosis.webp)
 
-In [macrophages](https://www.drdoubleb.com/histosapiens/#case=histoplasmosis&finding=adrenal-macrophages), each yeast is a small purple body in a clear halo. Yeasts in the necrosis of the lung nodule cannot be seen on H&E. [GMS](https://www.drdoubleb.com/histosapiens/#case=histoplasmosis&finding=necrosis-gms) blackens them and shows the narrow buds. The AFB stain is negative in the same field, unlike the [tuberculosis case](#pulmonary-tuberculosis). The spleen, marrow, lymph nodes and bowel, which can also be involved, are left normal.
+In [macrophages](https://www.drdoubleb.com/histosapiens/#case=histoplasmosis&finding=adrenal-macrophages), each yeast is a small purple body in a clear halo. Yeasts in the necrosis of the lung nodule cannot be seen on H&E. The reason is the age of the lesion and not the organ. In active or disseminated infection of the lung, yeasts inside macrophages can be seen on H&E. [GMS](https://www.drdoubleb.com/histosapiens/#case=histoplasmosis&finding=necrosis-gms) blackens them and shows the narrow buds. The AFB stain is negative in the same field, unlike the [tuberculosis case](#pulmonary-tuberculosis). The spleen, marrow, lymph nodes and bowel, which can also be involved, are left normal.
 
 ![Necrosis in the lung nodule, adrenal macrophages and a Kupffer cell in H&E, GMS and AFB](histoplasmosis-gms.webp)
 

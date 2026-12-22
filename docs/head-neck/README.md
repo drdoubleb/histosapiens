@@ -48,6 +48,10 @@ At **Ciliated sinus lining**, compare the thin respiratory lining of the sphenoi
 
 ![Three turbinates, olfactory surface of the upper turbinate and sphenoid sinus](nose.webp)
 
+In the sagittal section, follow the frontal bone from the forehead down behind the brow and back over the orbit. The outer and inner tables run on without a break, with marrow between them round the frontal sinus. The dura lines the inner table all the way.
+
+![Frontal bone, inner table behind the frontal sinus and roof of the orbit, before and after the bone was drawn as one](frontal-bone.webp)
+
 The sensory patch is representative. The [distribution of mature olfactory neurons in humans](https://pubmed.ncbi.nlm.nih.gov/34538025/) varies across the mucosa.
 
 ## Mouth, tongue and teeth

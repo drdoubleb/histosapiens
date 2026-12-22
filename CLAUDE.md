@@ -1,6 +1,6 @@
 # Working on Histo sapiens
 
-Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 1833 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
+Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 1834 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
 
 The owner is a pathologist. He reads the slide, not the code, and the audience is other pathologists. What matters is that the histology is right at every magnification and that zooming is smooth.
 
@@ -129,6 +129,9 @@ Remove an item in the pull request that does it.
   - The coronal cut catches the origin of the central band of the plantar aponeurosis on the medial calcaneal tubercle. Its bundles run forward out of the plane. Abductor hallucis and abductor digiti minimi are cut across. Quadratus plantae and flexor digitorum brevis are omitted. Flexor digitorum longus narrows into a tendon. The rest of the calf shows partial muscle profiles.
   - The five tendons are cut across. Use signed distance for the collagen of the epitenon and outer sheath. Distance along a closed outline jumps from the perimeter to zero and leaves a seam at high power.
   - `node tools/foot.js` checks the clearance of the shafts, the mortise and subtalar facet, the tarsal tunnel, the plantar origin and the heel pad. Keep the two receptor stops on the thick skin of the sole if its outline changes.
+- **Frontal bone** (sagittal)
+  - The forehead, the bone round the frontal sinus and the orbital roof share one traced outline (`frB` in `src/07_sagittal.js`). `frontalBone` takes its depth from that outline and eases to the depth used by `skullFn` at either end (y 61.081 and x -42.3 mm). No canal or cell lies across the change of depth at those two levels. If the cranial cavity or the orbit moves, choose them again. `tools/sinonasal.js` checks the order of the layers.
+  - The sphenoid has the same fault the frontal bone had. Its cortex forms a ring inside the marrow of the skull (-19, 117.8; 30 mm). Behind the orbit, plain muscle of the body wall fills the space at the apex (-42, 118; 20 mm). Neither has been changed.
 - **Spine and limb sections**
   - The sagittal section passes between the paired facets and sacroiliac joints. The sacrum shows small residual central lines within continuous bone. Keep the 46 endplate contacts covered by `tools/spine.js`.
   - The coronal cut passes behind the patella, rectus femoris and quadriceps tendon. The distal iliotibial tract leaves the plane. The two bearing compartments of the knee and the smaller proximal tibiofibular joint have separate checks in `tools/knee.js`.

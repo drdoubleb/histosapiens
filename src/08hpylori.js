@@ -92,7 +92,9 @@ function hpLumen(t,g,px,tm,d,load,pus){
   gLab=d> -30&&g<D+90?'Mucus':'Lumen';
   if(g>0&&gLab==='Lumen')gLab='Gland lumen';
   if(g<D+90){
-    oE+=film*(0.055+0.05*secDetail*speck(t/3,g/7));oH+=0.035*film
+    // The mucus thins out in the upper part of the glands.
+    const f=film*sstep(D+90,D+5,g);
+    oE+=f*(0.055+0.05*secDetail*speck(t/3,g/7));oH+=0.035*f
   }
   if(pus&&g>0.36*D&&g<D+20){
     // A pit abscess: neutrophils and nuclear debris in a dilated pit.

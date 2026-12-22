@@ -596,6 +596,21 @@ function turbinate(x,y,px,d,o){
   if(gm<o.core){cavernous(x,y,px,'Venous plexus',mn(gm-tm,o.core-gm));return}
   bone(x,y,px,(gm-o.core)/1000,sup?0.54:0.32,0.3);
 }
+// The frontal bone, from the forehead to the back of the orbital roof. Its own outline gives the depth, so that both tables and the marrow between
+// them run on without a break. Over the last few millimetres at either end it eases to the depth by which the rest of the skull is drawn.
+function frontalBone(x,y,px,d,o){
+  const X=x/1000,Y=y/1000;
+  if(Y<61.081||X>-42.3)return false;   // (levels at which no canal or cell lies across the change of depth)
+  if(d>0){
+    // Under the rounded upper rim the fat of the orbit fills the angle.
+    if(X< -88.8||X> -80||sdf(o.orb,X,Y)>0.25)return false;
+    gOrg='Orbit';fatLob(x,y,px);return}
+  const w=mn(sstep(61.081,65,Y),sstep(-42.3,-46.3,X));
+  let dep=-d;
+  if(w<1){const q=sdf(S.cavS,X,Y);dep=mix(mn(q-1.2,7.4-q),dep,w)}
+  if(dep<=0)return false;
+  bone(x,y,px,dep,1.6,0.8,1,o.sh)
+}
 function airSinus(x,y,px,d,o){
   const g=d*1000;
   if(g<0&&(g<-6.5||px>=6)){gLab='Air space';return}
