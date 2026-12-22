@@ -31,6 +31,7 @@ function squamous(t,gm,px){ // stratified squamous epithelium, non-keratinised, 
   return true;
 }
 function mucEso(t,gm,px,x,y,tm){
+  if(activeDisease&&!gPl&&pathOn('hsv')&&hvEsophagus(t,gm,px,x,y,tm))return;
   if(gm<0){gLab='Lumen';return}
   if(squamous(t,gm,px))return;
   if(gm>tm-70){gLab='Muscularis mucosae';smusL(t,gm,px);return}

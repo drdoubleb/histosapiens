@@ -37,8 +37,8 @@ for(const c of cases){
   // in individual cases and in the composed syndrome itineraries.
   const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
-  if(['lichen-sclerosus','bcc','okc','lisch'].includes(c.id))assert.deepEqual(sections,[1],c.id);
-  if(['acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','oa','pv','et','pre-pmf','pmf','cml','mfs','lgfms','reactive','tb','giardia','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
+  if(['lichen-sclerosus','bcc','okc','lisch','naegleria'].includes(c.id))assert.deepEqual(sections,[1],c.id);
+  if(['acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','oa','pv','et','pre-pmf','pmf','cml','mfs','lgfms','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(['dicer1','ppb','cystic-nephroma','slct','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(c.id==='nf2')assert.deepEqual(sections,[0,2],c.id);
   if(c.id==='ependymoma')assert.deepEqual(sections,[2],c.id);
@@ -372,6 +372,8 @@ const markers={
   celiac:/Celiac disease · /,alzheimers:/Alzheimer · /,oa:/Osteoarthritis · /,
   mfs:/Myxofibrosarcoma · /,lgfms:/LGFMS · /,
   reactive:/Reactive node · /,tb:/Tuberculosis · /,giardia:/Giardia · /,
+  hpylori:/H\. pylori gastritis · |Helicobacter pylori/,histoplasmosis:/Histoplasmosis · |Histoplasma capsulatum/,
+  naegleria:/Naegleria · |Naegleria fowleri trophozoite/,hsv:/Herpes (?:esophagitis|encephalitis) · |infected (?:squamous )?cell|viral inclusion/i,
   amyloid:/(?:Amyloid|AL) · /,myeloma:/Myeloma · /,'myeloma-al':/(?:Myeloma|Amyloid) · /,
   uip:/UIP · /,nsip:/NSIP · /,
   lch:/Langerhans cell histiocytosis · |^Eosinophil$/,ecd:/Erdheim–Chester disease · /,rdd:/Rosai–Dorfman disease · /,
@@ -460,7 +462,10 @@ const findings=new Map([
 const probes=new Map([
   ['ecd/knees',[105,1180]],['ecd/perirenal-tissue',[112.8,752]],
   ['rdd/neck-nodes',[52.047,203.685]],['rdd/plasma-cells',[52.1525,203.6302]],
-  ['rdd/dural-plaque',[-40.1533,18.3]]
+  ['rdd/dural-plaque',[-40.1533,18.3]],
+  ['histoplasmosis/adrenal-glands',[-67.95,689.25]],
+  ['hsv/esophageal-ulcers',[34.55,561.7]],['hsv/ulcer-margin',[34.55,561.7]],
+  ['hsv/ulcer-base',[33.928,561.0935]],['hsv/temporal-lobe',[27,107.6]]
 ]);
 const N=24;
 let fields=0,tiles=0;
@@ -563,7 +568,7 @@ for(const id of ['supraclavicular-node','follicle-comparison']){
   for(const pos of positions)assert.deepEqual(pos,positions[0],id);
   for(const c of nodes)assert.deepEqual(c.stains,nodes[0].stains)
 }
-const independent=['hgsc','mfs','lgfms','tb','giardia','pca','pdac','chl','osteo','fl','gbm','med','lung','ftc','gct','idc','rcc','athero'];
+const independent=['hgsc','mfs','lgfms','tb','giardia','hpylori','histoplasmosis','naegleria','hsv','pca','pdac','chl','osteo','fl','gbm','med','lung','ftc','gct','idc','rcc','athero'];
 for(const id of independent)for(const st of cases.find(c=>c.id===id).stops){
   if(st.id==='thigh-overview')continue; // either mass can extend across the center
   E.setPlane(st.pl);E.setSex(st.sex||0);

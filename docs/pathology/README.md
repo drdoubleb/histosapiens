@@ -10,7 +10,7 @@ Each finding opens in H&E or the stain that shows its teaching point. On a phone
 
 ![The invasive mole in p57, the stain and diagnosis menus, and the partial mole at the same magnification](guided-stains.jpg)
 
-The [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [lymph node](#reactive-follicular-hyperplasia), [histiocytic](#histiocytic-neoplasms), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [hydatidiform mole](#hydatidiform-moles), [uterine trophoblast](#uterine-trophoblast) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. Both cases with AL amyloidosis include Congo red and polarized views. There are special stains for [tuberculosis](#pulmonary-tuberculosis) and [giardiasis](#giardiasis). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
+The [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [lymph node](#reactive-follicular-hyperplasia), [histiocytic](#histiocytic-neoplasms), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [hydatidiform mole](#hydatidiform-moles), [uterine trophoblast](#uterine-trophoblast) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. Both cases with AL amyloidosis include Congo red and polarized views. There are stains for the organisms in [tuberculosis](#pulmonary-tuberculosis), [giardiasis](#giardiasis), [*Helicobacter* gastritis](#helicobacter-pylori-gastritis), [histoplasmosis](#histoplasmosis), [*Naegleria* meningoencephalitis](#naegleria-fowleri-meningoencephalitis) and [herpes simplex](#herpes-simplex). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
 
 ## Papillary thyroid carcinoma
 
@@ -133,6 +133,16 @@ These are two representative patterns. Treated UC can become patchy, Crohn’s c
 
 Choose [Giemsa](https://www.drdoubleb.com/histosapiens/#case=giardia&finding=paired-nuclei&stain=giemsa) to bring out the blue cytoplasm. Look for two nuclei near the broad end of the pear-shaped profile, each with a dark central dot. In the [oblique profile](https://www.drdoubleb.com/histosapiens/#case=giardia&finding=oblique-profile&stain=giemsa), only one nucleus is in view. A [side view](https://www.drdoubleb.com/histosapiens/#case=giardia&finding=lateral-profile&stain=giemsa) shows the concave surface facing the brush border.
 
+## *Helicobacter pylori* gastritis
+
+[Start in the antrum](https://www.drdoubleb.com/histosapiens/#case=hpylori&finding=antral-mucosa). Plasma cells and lymphocytes crowd the space between the pits, so the upper mucosa is darker than in **Normal**. A [lymphoid follicle](https://www.drdoubleb.com/histosapiens/#case=hpylori&finding=lymphoid-follicle) lies at the base. Neutrophils in the epithelium and a [pit abscess](https://www.drdoubleb.com/histosapiens/#case=hpylori&finding=pit-abscess) make the gastritis active. The body and fundus are normal in this example. There is no atrophy or intestinal metaplasia.
+
+![Normal antrum above. Active gastritis below, with a lymphoid follicle, a pit abscess and neutrophils between epithelial cells.](hpylori.webp)
+
+The organisms are faint curved rods in the [mucus on H&E](https://www.drdoubleb.com/histosapiens/#case=hpylori&finding=surface-organisms). Keep the field and change the stain. The immunostain is brown, Warthin–Starry is black on gold, and Giemsa is blue. The rods stay outside the epithelial cells.
+
+![One group of H. pylori in H&E, an immunostain, Warthin–Starry and Giemsa](hpylori-stains.webp)
+
 ## Tubular adenoma
 
 Choose **Tubular adenoma** under **Digestive** to compare two conventional adenomas of the descending colon. Follow the vessels up the stalk of the first polyp into its lobulated head. At high power, the elongated nuclei sit at different heights but retain basal polarity. A few pale goblet cells remain. In the last field, compare the crowded glands of the broad-based polyp with the parallel crypts of the adjacent mucosa.
@@ -214,6 +224,40 @@ Start with the [right upper lobe](https://www.drdoubleb.com/histosapiens/#case=t
 At the [Langhans giant cell](https://www.drdoubleb.com/histosapiens/#case=tb&finding=langhans-giant-cell), trace the arc of nuclei near the edge of the cell. This arrangement occurs in several granulomatous diseases. Advance to [Acid-fast bacilli](https://www.drdoubleb.com/histosapiens/#case=tb&finding=acid-fast-bacilli). The viewer selects **AFB**. The simulated Ziehl–Neelsen stain reveals [a few slender red rods against the blue debris](tb-viewer.jpg). At the center, the label changes from caseous necrosis to acid-fast bacillus. Most fields in this example have none. Acid-fast staining alone cannot identify the species.
 
 ![Epithelioid histiocytes, a Langhans giant cell and the adjacent edge of the necrosis in H&E and AFB](tb-afb.webp)
+
+## Histoplasmosis
+
+This case shows two patterns that usually occur in different patients. The first is a [healed nodule in the left lung](https://www.drdoubleb.com/histosapiens/#case=histoplasmosis&finding=lung-nodule). A thick fibrous wall surrounds a thin layer of epithelioid histiocytes, ringed necrosis and a calcified center. The second is disseminated infection. Macrophages and necrosis replace the middle of [both adrenal glands](https://www.drdoubleb.com/histosapiens/#case=histoplasmosis&finding=adrenal-glands), and smaller collections lie in the [liver](https://www.drdoubleb.com/histosapiens/#case=histoplasmosis&finding=liver-aggregate).
+
+![Normal tissue above. Below, the calcified lung nodule and its wall, the adrenal gland, parasitized macrophages, a liver aggregate and a Kupffer cell.](histoplasmosis.webp)
+
+In [macrophages](https://www.drdoubleb.com/histosapiens/#case=histoplasmosis&finding=adrenal-macrophages), each yeast is a small purple body in a clear halo. Yeasts in the necrosis of the lung nodule cannot be seen on H&E. [GMS](https://www.drdoubleb.com/histosapiens/#case=histoplasmosis&finding=necrosis-gms) blackens them and shows the narrow buds. The AFB stain is negative in the same field, unlike the [tuberculosis case](#pulmonary-tuberculosis). The spleen, marrow, lymph nodes and bowel, which can also be involved, are left normal.
+
+![Necrosis in the lung nodule, adrenal macrophages and a Kupffer cell in H&E, GMS and AFB](histoplasmosis-gms.webp)
+
+## *Naegleria fowleri* meningoencephalitis
+
+Choose this case under **Nervous**. It lies in the sagittal section. [Start in the nose](https://www.drdoubleb.com/histosapiens/#case=naegleria&finding=olfactory-mucosa). Amebae enter the olfactory mucosa, travel in the [nerve bundles](https://www.drdoubleb.com/histosapiens/#case=naegleria&finding=olfactory-nerve) and cross the [cribriform plate](https://www.drdoubleb.com/histosapiens/#case=naegleria&finding=cribriform-plate) to reach the subarachnoid space. Pus covers the [base of the frontal lobe](https://www.drdoubleb.com/histosapiens/#case=naegleria&finding=frontal-base), and the cortex above it is necrotic and hemorrhagic.
+
+![Normal tissue above. Amebae below in an olfactory nerve bundle, purulent exudate, a perivascular space and the frontal cortex.](naegleria.webp)
+
+Look for [trophozoites around small vessels](https://www.drdoubleb.com/histosapiens/#case=naegleria&finding=perivascular-trophozoites), where there is little inflammation. A [large central nucleolus](https://www.drdoubleb.com/histosapiens/#case=naegleria&finding=trophozoite) and vacuolated cytoplasm identify them. There are no cysts, which do not occur in tissue with this ameba. The olfactory bulb lies outside this section.
+
+![Exudate and perivascular amebae in H&E, an immunostain and Giemsa](naegleria-stains.webp)
+
+## Herpes simplex
+
+This case joins two infections that usually occur in different patients. In the [esophagus](https://www.drdoubleb.com/histosapiens/#case=hsv&finding=esophageal-ulcers), shallow ulcers have sharp edges and normal mucosa between them. Look at the [edge of an ulcer](https://www.drdoubleb.com/histosapiens/#case=hsv&finding=multinucleated-cells) for multinucleated cells with molded nuclei and marginated chromatin. Some nuclei have a ground-glass center. Others contain a [dense inclusion with a clear halo](https://www.drdoubleb.com/histosapiens/#case=hsv&finding=nuclear-inclusions).
+
+![Normal esophagus above. Below, punched-out ulcers, an ulcer edge, multinucleated cells and nuclear inclusions.](hsv-esophagus.webp)
+
+In the brain, [hemorrhagic necrosis](https://www.drdoubleb.com/histosapiens/#case=hsv&finding=necrotizing-encephalitis) involves the cortex at the base of both temporal lobes, one more than the other. Follow the [lymphocytes around vessels](https://www.drdoubleb.com/histosapiens/#case=hsv&finding=perivascular-lymphocytes), a [microglial nodule](https://www.drdoubleb.com/histosapiens/#case=hsv&finding=microglial-nodule) and [inclusions in neurons](https://www.drdoubleb.com/histosapiens/#case=hsv&finding=neuronal-inclusions). The hippocampus, insula and cingulate gyrus, which are often involved, are left normal.
+
+![Normal temporal cortex above. Below, necrotizing encephalitis, perivascular lymphocytes, neuronal inclusions and a microglial nodule.](hsv-brain.webp)
+
+The HSV-1/2 immunostain marks infected cells [at the ulcer edge](https://www.drdoubleb.com/histosapiens/#case=hsv&finding=esophagus-ihc&stain=hsv) and [in the cortex](https://www.drdoubleb.com/histosapiens/#case=hsv&finding=cortex-ihc&stain=hsv). It does not tell the two types apart.
+
+![The ulcer edge and temporal cortex in H&E and HSV-1/2](hsv-stains.webp)
 
 ## UIP and fibrotic NSIP
 

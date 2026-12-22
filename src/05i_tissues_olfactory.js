@@ -49,6 +49,7 @@ function olStroma(t,gm,px,x,y,L0,tm){gLab='Lamina propria';fibro(x,y,px,0.45,151
 // and small nerve bundles, but the trunks crossing the cribriform plate belong to the roof alone.
 const OLHALF=3000;
 function mucOlf(t,gm,px,x,y,tm,concha){
+  if(activeDisease&&!ngIn&&pathOn('naegleria')){ngOlf(t,gm,px,x,y,tm,concha);return}
   if(gm<-6){gLab='Lumen';return}
   const t0=concha?-OLHALF:olT0,t1=concha?OLHALF:olT1;
   const e=mn(t-t0,t1-t),k=sstep(0,600,e),He=mix(46,OLH,k),bm=mix(5,2.2,k),L0=He+bm;   // towards the edge of the area the epithelium comes down to the height of the respiratory epithelium it meets
@@ -106,6 +107,7 @@ function mucOlf(t,gm,px,x,y,tm,concha){
 // canals in it; a canal leaves the plane of the section before it reaches the upper face, so each ends blind here, and others are met only as holes
 // cut across.
 function cribriform(x,y,px,d,o){
+  if(activeDisease&&!ngIn&&pathOn('naegleria'))return ngCrib(x,y,px,d,o);
   const X=x/1000,Y=y/1000,au=abs(olU(X,Y));if(au>12.2)return false;
   const g=sdf(olG.sh,X,Y)*1000,g0=au<9?mix(750,OLTM,sstep(9,7.4,au)):750+200*sstep(-43,-39,X),q=g-g0;if(q<=0)return false;   // (the mucosa's deep face: as the tract's own regions have it)
   const up=mn(g0+1500*sstep(12.2,8.2,au)-g,mn(sdf(o.orb,X,Y),sdf(o.rec,X,Y))*1000),dep=mn(q,up);   // um to the upper face, which is the orbit's floor or the plate's own limit
