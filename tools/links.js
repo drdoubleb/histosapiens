@@ -141,7 +141,9 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
       ['pre-pmf','reticulin','reticulin'],['pmf','reticulin','reticulin'],['et','large-platelet','cd61'],
       ['celiac','cd3','cd3'],['alzheimers','neuritic-plaque','abeta'],['alzheimers','tangle','ptau'],
       ['hgsc','stic-transition','p53'],['hgsc','omental-p53','p53'],
-      ['lgfms','rosette-cuff','muc4'],['tb','acid-fast-bacilli','afb'],['giardia','paired-nuclei','giemsa']]){
+      ['lgfms','rosette-cuff','muc4'],['tb','acid-fast-bacilli','afb'],['giardia','paired-nuclei','giemsa'],
+      ['hpylori','warthin-starry','warthin-starry'],['histoplasmosis','adrenal-gms','gms'],
+      ['naegleria','cribriform-plate','naegleria'],['hsv','cortex-ihc','hsv']]){
       await hash('case='+id+'&finding='+finding);
       const frame=await read(desktop);
       assert.equal(await desktop.evaluate(()=>histo.stain()),stain,id+' / '+finding);

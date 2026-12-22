@@ -197,7 +197,7 @@ function sinusFit(i,j,k){
 }
 // Evaluate the full footprint of each nearby cell. Cache only the fit in section
 // coordinates, so the same cell is drawn through tile edges and zoom changes.
-function sinusCells(x,y,px,gap){
+function sinusCells(x,y,px,gap,histo){
   const C=livCells,a=0.8*x+0.6*y,b=0.8*y-0.6*x;
   const lastI=floor((a+4)/10),lastJ=floor((b+4)/10);
   let n=0,red=0,body=0;
@@ -206,6 +206,8 @@ function sinusCells(x,y,px,gap){
     if(C[k]!==i||C[k+1]!==j)sinusFit(i,j,k);
     const kind=C[k+2];if(!kind)continue;
     const dx=x-C[k+3],dy=y-C[k+4];if(dx*dx+dy*dy>23)continue;
+    // Leave out a cell that would lie across a parasitized macrophage.
+    if(histo&&hcLivRoom(C[k+3],C[k+4],histo)<3.7)continue;
     const nx=C[k+5],ny=C[k+6],u=dx*ny-dy*nx,v=dx*nx+dy*ny;
     if(kind===1){
       red=mx(red,redCut(u,v,px,3.37,C[k+7],C[k+8]));
@@ -240,6 +242,8 @@ function liver(x,y,px,d,o){
     if(pathOn('amyloid'))amyLiver(x,y,px,0.7,0);
     return
   }
+  const histo=activeDisease&&!gPl&&pathOn('histoplasmosis');
+  if(histo&&hcLiver(x,y,px,o))return;
   voro3(x,y,1150,0.55,63);
   const r=vF||1e-3,q=vF3-vF,lx=vDx,ly=vDy,cv=34+26*h2(vI,vJ,64),z=2*r/(r+vF2),sep=vF2-r,wx=wDx,wy=wDy;
   // A longitudinal portal tract can run through an existing vascular
@@ -273,6 +277,7 @@ function liver(x,y,px,d,o){
     if(q<180)room=mn(room,(livQ(x-hx,y-hy)-120)*0.5);
     if(sh<40)room=mn(room,o.sheath(x-hx,y-hy));
     if(dep<80)room=mn(room,-1000*sdf(o.sh,(x-hx)/1000,(y-hy)/1000)-40);
+    if(histo&&cf<8.2)room=mn(room,hcLivRoom(x-hx,y-hy,o));
     if(room>5.6){
       if(hb<0.12){const a=hb*80,ox=3.7*cos(a),oy=3.7*sin(a);if(room>9.5)hn=mx(nucl(hx-ox,hy-oy,3.3,3.3,1,0,px,1.55,0.85),nucl(hx+ox,hy+oy,3.3,3.3,1,0,px,1.55,0.85))}
       else{const rr=3.4+0.9*h2(hi2,hj2,74);hn=nucl(hx,hy,rr,rr*0.94,1,0,px,1.55,0.85)}}
@@ -283,9 +288,10 @@ function liver(x,y,px,d,o){
     let ec=(1.032+0.152*(hb-0.5))*(0.95+0.09*z)-0.135*sstep(7.2,3.6,cf),hc=0.112+hn+0.1*lining;
     if(gap>0.5)gLab='Hepatic sinusoid';
     ec=mix(ec,0.135,gap);hc=mix(hc,0.024,gap);
-    if(px<4&&depth<7&&cf>4)hc+=sinusCells(x,y,px,gap);
+    if(px<4&&depth<7&&cf>4)hc+=sinusCells(x,y,px,gap,histo?o:null);
     oE+=mix(E,ec,w);oH+=mix(H,hc,w);
     if(pathOn('amyloid'))amyLiver(x,y,px,z,w,depth,room,cf,hb,hn,hc);
+    if(histo)hcKup(x,y,px,w,o);
     return;
   }
   oE+=E;oH+=H;
@@ -1472,6 +1478,7 @@ function cortexG(x,y,px,dp,ca=null){ // dp = um below the pia
 }
 const CSE=0.071;   // the subarachnoid space from far off: the eosin that passes the light its wisps and the clear fluid between them do (measured)
 function csf(x,y,px){gLab='Subarachnoid space';
+  if(activeDisease&&(gPl===1?pathOn('naegleria')&&ngPus(x,y,px):!gPl&&pathOn('hsv')&&hvMeninges(x,y,px)))return;
   if(px<60){const n=vnoise(x/90,y/90,144);oE+=mix(CSE,0.3*sstep(0.62,0.7,n),det(px,10,60))}else oE+=CSE}
 // Merge the sulci with the outer surface once at plane set-up. A rounded
 // lip at each opening lets the pia, all six layers and the white core of a

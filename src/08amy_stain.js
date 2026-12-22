@@ -33,6 +33,8 @@ function specialColor(x,y,px){
   if(stainMode==='reticulin')return mpnSilver();
   if(stainMode==='afb')return tbColor();
   if(stainMode==='giemsa')return giemsaColor();
+  if(stainMode==='warthin-starry')return warthinColor();
+  if(stainMode==='gms')return gmsColor();
   const m=oAmy,h=mx(0,oH-0.035*m),e=mx(0,oE-0.445*m);
   if(stainMode==='congo'){
     // Nuclear blue on a warm, lightly counterstained background. Average

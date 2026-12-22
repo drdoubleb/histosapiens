@@ -50,7 +50,7 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     await pg.click('#showCase');await wait('ptc');assert.deepEqual(await field(),original);
     await allCases(28);
     await pg.selectOption('#systemChoice','Digestive');
-    assert.deepEqual(await pg.locator('[data-case]').evaluateAll(es=>es.map(e=>e.dataset.case).sort()),['adenoma','celiac','colon','crohn','duodenal-adenoma','giardia','pdac','polyp','serous-cystadenoma','uc']);
+    assert.deepEqual(await pg.locator('[data-case]').evaluateAll(es=>es.map(e=>e.dataset.case).sort()),['adenoma','celiac','colon','crohn','duodenal-adenoma','giardia','hpylori','pdac','polyp','serous-cystadenoma','uc']);
     await pg.click('[data-case="adenoma"]');await wait('adenoma');
     assert.ok(await buttons.count()>=3);
     await pg.waitForFunction(()=>document.getElementById('crumb').textContent.includes('Tubular adenoma'));
@@ -74,7 +74,8 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
         ['plexiform neurofibroma','plexiform-neurofibroma'],['cutaneous neurofibroma','cutaneous-neurofibroma'],
         ['neurofibromatosis type 2','nf2'],['NF2-related schwannomatosis','nf2'],['merlin','nf2'],
         ['vestibular schwannoma','vestibular-schwannoma'],['meningioma','meningioma'],['dural tail','meningioma'],['ependymoma','ependymoma'],
-        ['Giardia','giardia'],['tuberculosis','tb'],['reactive node','reactive'],
+        ['Giardia','giardia'],['H. pylori','hpylori'],['Helicobacter','hpylori'],['histoplasmosis','histoplasmosis'],
+        ['Naegleria','naegleria'],['PAM','naegleria'],['HSV','hsv'],['herpes simplex','hsv'],['tuberculosis','tb'],['reactive node','reactive'],
         ['IPF','uip'],['UIP','uip'],['NSIP','nsip'],['osteosarcoma','osteo'],['follicular lymphoma','fl'],
         ['melanoma','mel'],['GBM','gbm'],['butterfly glioma','gbm'],['lung adenocarcinoma','lung'],
         ['Homer Wright rosette','med'],['FTC','ftc'],['GCTB','gct'],['atherosclerosis','athero'],['ccRCC','rcc']]){

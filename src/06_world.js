@@ -280,6 +280,7 @@ function buildCoronal(){
   // at those roots, leaving the bronchi on the medial side of the pleura.
   const FIS=pts=>mkCurve(crSpline(pts,false,0.5),1.5,0.25);
   const lungL=SP([[44,312],[72,314],[106,330],[131,364],[139,430],[138,500],[135,558],[112,551],[97,544],[93,515],[89,470],[76,428],[56,402],[49,380],[48,345]],2,true);
+  NEW(add('Left lung',EL(HCX/1000,HCY/1000,4.3,4.3,0,1),0,hcLung,{path:'histoplasmosis'}));
   add('Left lung',lungL,0.066,lung,
     lungProfiles(airL,[FIS([[145,414],[136,434],[123,450],[111,456],[101,455]])],nodes.left,lungL,[pt,ls,li]));
   const lungR=SP([[-45,312],[-72,314],[-106,330],[-131,364],[-139,430],[-138,500],[-135,558],[-110,550],[-70,541],[-44,537],[-43,500],[-44,455],[-39,418],[-34,396],[-30,370],[-29,338]],2,true);
@@ -405,6 +406,7 @@ function buildCoronal(){
   S.adR=mkShape(crSpline([[-71.5,694.5],[-68,687.5],[-63,680.5],[-58.3,684.5],[-56.6,688.6],[-58.3,691.4],[-60.2,688.3],[-62.7,686.7],[-65.6,691],[-68.6,696.2]],true,0.3),3,0,true);
   S.adL=mkShape(crSpline([[59,687.8],[62.8,683.5],[70,679],[77.5,677.5],[83.5,680.5],[82,683.9],[77,682.2],[71,683.5],[66,686.5],[62.2,689]],true,0.3),3,0,true);
   addACC();
+  for(const sh of [S.adR,S.adL])NEW(add('Adrenal gland',sh,0,hcAdrenal,{path:'histoplasmosis'}));
   add('Adrenal gland',S.adR,0,adrenal);add('Adrenal gland',S.adL,0,adrenal);
   const K=[[0,-55],[15,-47],[25,-27],[23,-12],[18,0],[23,12],[25,27],[15,47],[0,55],[-16,48],[-27,27],[-30,0],[-27,-27],[-16,-48]];
   // The pelvis slopes medially down to the ureter, opposite to the long axis of the kidney.
@@ -1020,6 +1022,7 @@ function buildCoronal(){
   NEW(add('Cerebrum',EL(-48.7,44.5,2.39,2.17,0.58,0.6),0.32,melBrain,{path:'mel'}));
   const cerebral=mkShape(cerebralOutline,6,0.7),pia=foldedPia(cerebralOutline,cl);
   NEW(add('Cerebrum',cerebral,0,adCerebrum,{pia,motor:true,path:'alzheimers',ad:true}));
+  NEW(add('Cerebrum',cerebral,0,hvCerebrum,{pia,motor:true,path:'hsv'}));
   S.cortex=add('Cerebrum',cerebral,0,cerebrum,{pia,motor:true});
   cl.length=0;   // Release the individual grids captured by bank once the merged surface is built.
   S.cavPts=mirrorHalf([[0,12],[35,14],[55,33],[65,70],[64,104],[56,130],[38,142.5],[25,147.5],[17.5,153],[14,160],[9,164],[0,165]]);S.cav=SP(S.cavPts,9,true);   // (the floor of the posterior fossa funnels down to the foramen magnum)

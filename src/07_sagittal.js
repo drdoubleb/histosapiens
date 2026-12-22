@@ -360,7 +360,10 @@ function buildSagittal(){
   // The chiasm covers its posterior end and the globe covers the front.
   const opAxis=[[-63,118],[-61,118],[-58,118],[-55,117.83],[-50,117],[-41,114.5],[-35,111.4],[-28,106.5],[-23.5,104],[-18,101.8]];
   const opO=add('Optic nerve',ST(opAxis,2.4,1.5),0,opticNerve,{cv:mkCurve(crSpline([[-66,118],...opAxis,[-14,100.6]],false,0.35),3.5,0.18)});
-  add('Cerebrum',mkShape(cer,6,0.7),0,cerebrum,{pia:foldedPia(cer,scl),calc:scl[3]});
+  const cerS=mkShape(cer,6,0.7),cerP={pia:foldedPia(cer,scl),calc:scl[3]};
+  ngPia=cerP.pia;
+  NEW(add('Cerebrum',cerS,0,ngCerebrum,Object.assign({path:'naegleria'},cerP)));
+  add('Cerebrum',cerS,0,cerebrum,cerP);
   // The recti narrow to flat tendons and follow the globe past its equator to
   // insert into the sclera. Carry the fibre coordinates beyond both end caps.
   function rectus(name,path){

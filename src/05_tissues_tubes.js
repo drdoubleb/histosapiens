@@ -291,7 +291,10 @@ function cardiaDepth(x,y){
   return gPl?y-576000:3000+0.592*(x-47500)+0.806*(y-576000)
 }
 function mucStomach(t,gm,px,x,y,tm,zone,md){
-  if(gm<0){gLab='Lumen';return}
+  if(gm<0){
+    // Organisms lie in the mucus above the surface.
+    if(!(activeDisease&&gm> -34&&!gPl&&pathOn('hpylori')&&hpMucosa(x,y,px,t+hpBend(t,gm),gm,tm)))gLab='Lumen';
+    return}
   if(gm>tm-45){gLab='Muscularis mucosae';smusL(t,gm,px);return}
   // Deflect neighbouring glands together, so that even the coiled portions
   // leave room for one another. In the transition, change one pit at a time.
@@ -307,6 +310,7 @@ function mucStomach(t,gm,px,x,y,tm,zone,md){
       t=mix(u,t,sstep(0,1300,a));wind*=sstep(0,135,a)}}
   else if(md<400){t=mix(y<668000?213992+0.81*md:203780-1.45*md,t,sstep(0,400,md));wind*=sstep(0,172,md)}
   if(wind)t+=wind*(5*sin(gm/52+t/112)+sstep(200,580,gm)*(9*sin(gm/23+3*vnoise(t/160,gm/145,142))+15*(vnoise(t/95,gm/52,143)-0.5)));
+  if(activeDisease&&zone>0&&!gPl&&pathOn('hpylori')&&hpMucosa(x,y,px,t,gm,tm))return;
   const P=92,k=floor(t/P),hk=h2(k,0,137),u=t-(k+0.5)*P,z=zone?gastricZone((k+0.5)*P):0;
   if(z&&abs(z)>h2(k,0,148)){mucousGlands(u,gm,px,tm,k,hk,z,false);return}
   fundicGlands(u,gm,px,tm,k,hk,false);
@@ -983,13 +987,14 @@ function tube(x,y,px,d,o){
           if(dp>0){const dd=cyD+cyR*(1-dp);h=mx(0,1-abs(g-dd)/90);gm=mn(g,dd)-h*h*22;if(dd<g)sm=cyT;esoK*=mix(1,0.5,q)}}}}}
   if(gm<tmM&&g<tm+tsm*0.6){
     if(nm==='Duodenum'&&!gPl&&pathOn('celiac')&&celiacMucosa(sm,gm,px,o.gob))return;
-    let zone=0;
+    let zone=0,ulc=0;
     if(muc===mucStomach&&gm>=0){
       zone=gastricZone(sm);
       const k=abs(zone);
       gOrg=k>0.15&&k<0.85?'Stomach · transition':zone< -0.5?'Stomach · cardia':zone>0.5?'Stomach · antrum':!gPl&&sm<54000?'Stomach · fundus':'Stomach · body';
       // Mean transmitted light of the whole lining, including open pits.
       mH=mix(0.156,zone>0?0.10:0.11,k);mE=mix(0.443,zone>0?0.187:0.207,k);
+      if(activeDisease&&zone>0&&!gPl&&pathOn('hpylori')){const w=hpLoad(sm);mH=mix(mH,0.205,w);mE=mix(mE,0.272,w)}
       if(px>14&&px<120){
         // Carry the positions of the pits into the pale surface band.
         // Deeper, the paired glands are too fine to resolve.
@@ -1006,11 +1011,15 @@ function tube(x,y,px,d,o){
       // shares an outline with the stomach.
       const k=330*esoK/tm;
       mH=0.11+0.18*k;mE=0.335+0.09*k;cut=30}
+    if(activeDisease&&muc===mucEso&&!gPl&&pathOn('hsv')){
+      ulc=hvBand(sm,gm);
+      if(ulc>1){mH=hvBH;mE=hvBE}else if(ulc)mH=mE=0}
     if(muc===mucAnal){
       const a=analDistance(sm),v=sstep(-550,550,a),z=sstep(-170,1420,a-analSpan(sm));
       mH=mix(mix(0.155,0.136,v),0.21,z);mE=mix(mix(0.33,0.31,v),0.38,z)}
     const gq=jt<1&&gm<0&&o.vil?gm/mx(jt,0.04):gm,c=cov?cov(sm,gq,x,y):muc===mucSmall&&gm<0?0.5*sstep(o.height,0.68*o.height,-gq):gm<-vil?0:gm<0?0.45:1,bH=o.mB&&gm>=0?o.mB[0]:mH*c,bE=o.mB&&gm>=0?o.mB[1]:mE*c;   // (o.mB: the far tone of the band under the folds, where it differs from that of the folds themselves)   // (cov: a region's own account of how much of each level above its surface is tissue; villi shorten to nothing towards a junction, from far off as from near)
-    if(px>=cut){gLab=c?ml||o.mucName||'Mucosa':'Lumen';if(!c&&ln)gOrg=ln;
+    if(px>=cut){gLab=c&&ulc!==1?ml||o.mucName||'Mucosa':'Lumen';if(!c&&ln)gOrg=ln;
+      if(ulc>1)gLab=HVE+(ulc>2?'ulcer base':'exudate');
       if(muc===mucSqA&&arcD<2||esoK<1&&(muc===mucSquam||muc===mucAnal||muc===mucEso||muc===mucSqA)){   // a squamous lining that is thinner here, or lies on the fibrous lamina of an airway:
         const k=mn(1,330*esoK/tm),k1=mn(1,330/tm),w=muc===mucSqA?sstep(0,2,arcD):1,lH=mix(0.012,0.106,w),lE=mix(0.44,0.303,w);   // so much of the band is epithelium, and the rest is the lamina under it
         mH+=k*0.284+(1-k)*lH-k1*0.284-(1-k1)*0.106;mE+=k*0.416+(1-k)*lE-k1*0.416-(1-k1)*0.303}
