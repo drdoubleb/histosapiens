@@ -25,6 +25,7 @@ function buildTransverse(){
   function cordAt(name,x,y,g){
     const sh=EL(x,y,g.rx,g.ry,0,3),grey=mkShape(crSpline(mirrorHalf(g.grey),true,0.12),0.5,0.06);
     more.push({sh});return add(name,sh,0,cordT,{cx:x,cy:y,g,grey,open:true})}
+  addSpinalEpendymoma(cx,cy);
   cordAt('Spinal cord · cervical enlargement',cx,cy,CORD.C);
   both(s=>{
     // One fibre coordinate from the dorsal root through its ganglion

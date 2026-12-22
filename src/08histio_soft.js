@@ -166,11 +166,11 @@ function ecdSoft(x,y,px,d,o){
 // before, by a shift that fades to nothing at a depth of 17 mm.
 function addRddDura(){
   const sh=SP([[-20.5,10.8],[-30,11],[-42,14.5],[-52,22.5],[-60,37],[-49,46],[-38,38],[-28,31],[-20.5,29]],1,false,0.4);
-  hxSite(add('Dura mater',sh,0,rddDura,{path:'rdd',room:rddDuraRoom,tcl:rddDuraDeep,pale:0.52,plasma:0.85,emper:105,lymph:0.7}))
+  hxSite(add('Dura mater',sh,0,rddDura,{path:'rdd',room:rddDuraRoom,tcl:duraDeep,pale:0.52,plasma:0.85,emper:105,lymph:0.7}))
 }
 // The distance grid of the cranial cavity is too shallow for the shift.
 // Make a coarse, deep one the first time the plaque is drawn.
-function rddDuraDeep(o){if(!o.deep)o.deep=SP(S.cavPts,20,false,0.8)}
+function duraDeep(o){if(!o.deep)o.deep=SP(S.cavPts,20,false,0.8)}
 function duraBulge(X){ // 0 at the ends of the plaque, 1 over most of it
   return sstep(-55.5,-46,X)*sstep(-22.5,-31,X)
 }
@@ -203,6 +203,9 @@ function rddDura(x,y,px,d,o){
   // Depth before the shift. The cortex keeps its own order of layers.
   const T=e+t/1000,f=mn(1,(17-e)/(17-T)),m=shift*f*f*(3-2*f);
   if(m<1e-4)return false;
+  displacedCortex(x,y,px,o,X,Y,E,m)
+}
+function displacedCortex(x,y,px,o,X,Y,E,m){
   sdfD(o.deep,X,Y,E);
   const l=hyp(sgX,sgY)||1,u=X+m*sgX/l,v=Y+m*sgY/l,c=S.cortex,q=sdf(c.sh,u,v);
   if(q<0){gOrg='Cerebrum';gLab='';if(c.fn(u*1000,v*1000,px,q,c)!==false)return}

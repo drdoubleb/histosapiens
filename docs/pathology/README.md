@@ -845,6 +845,36 @@ Start with [adrenocortical carcinoma](#adrenocortical-carcinoma), a particularly
 2. In the same section, move to the [odontogenic keratocyst](#odontogenic-keratocyst). Jaw keratocysts are particularly characteristic of *PTCH1*-related disease and are unusual in *SUFU*-related disease.
 3. Switch to the coronal section for [desmoplastic/nodular medulloblastoma](#desmoplasticnodular-medulloblastoma). The risk of medulloblastoma in early childhood is higher with *SUFU* pathogenic variants. In a [series of 16 children with Gorlin syndrome and medulloblastoma](https://doi.org/10.3389/fonc.2021.756025), nine tumors had desmoplastic/nodular histology, six had extensive nodularity and one had classic histology.
 
+## DICER1 syndrome
+
+[Compare cysts in the lung and kidney](https://www.drdoubleb.com/histosapiens/#case=dicer1). Both tumors occur in young children with [*DICER1*-related tumor predisposition](https://www.ncbi.nlm.nih.gov/books/NBK196157/). In each organ, look for clues in the thin walls between cysts. These 12 fields bring together findings that can occur in different people and at different ages. The body plan is the same one used for the adult tours.
+
+![Cysts in the right lung, primitive cells beneath the respiratory lining, cysts in the left kidney and hobnail cells lining a renal cyst](dicer1.webp)
+
+In [type I pleuropulmonary blastoma](https://www.drdoubleb.com/histosapiens/#case=ppb), the respiratory epithelium looks bland. Just beneath it, [primitive mesenchymal cells](https://www.drdoubleb.com/histosapiens/#case=ppb&finding=ppb-cambium) form a dark band. Follow the septum to see how easily a small sample could miss these patches.
+
+In [pediatric cystic nephroma](https://www.drdoubleb.com/histosapiens/#case=cystic-nephroma), the septa contain delicate collagen and small vessels. Some lining cells bulge into the lumen like hobnails. The nuclei remain bland and the lining is one cell thick. Finish in the [multinodular thyroid](https://www.drdoubleb.com/histosapiens/#case=nodules), where crowded small follicles lie beside large follicles full of colloid.
+
+## Neurofibromatosis type 1
+
+[Open the NF1 case](https://www.drdoubleb.com/histosapiens/#case=nf1) to explore the skin, sciatic nerve and iris in 16 fields. A single café-au-lait macule is common. Multiple macules together with neurofibromas and Lisch nodules are characteristic of [neurofibromatosis type 1](https://www.ncbi.nlm.nih.gov/books/NBK1109/).
+
+![Basal epidermal pigment in a café-au-lait macule, loose spindle cells in a cutaneous neurofibroma, enlarged nerve fascicles and Lisch nodules on the iris](nf1.webp)
+
+Switch to **Normal** at the [café-au-lait macule](https://www.drdoubleb.com/histosapiens/#case=cafe-au-lait&finding=basal-pigment). The extra melanin darkens the basal layer without raising the skin. In the [cutaneous neurofibroma](https://www.drdoubleb.com/histosapiens/#case=cutaneous-neurofibroma&finding=wavy-spindle-cells) of the right arm, look for slender, wavy nuclei spaced loosely among strands of collagen.
+
+At low power, follow the [plexiform neurofibroma](https://www.drdoubleb.com/histosapiens/#case=plexiform-neurofibroma&finding=plexiform-growth) down the left thigh. Several fascicles of the sciatic nerve expand and curve independently. A plexiform neurofibroma can give rise to a malignant peripheral nerve sheath tumor. This example shows the benign lesion. Switch to the sagittal section to find [Lisch nodules](https://www.drdoubleb.com/histosapiens/#case=lisch&finding=iris-nodules) on the anterior surface of the iris. Each small dome is a melanocytic hamartoma.
+
+## NF2-related schwannomatosis
+
+[Follow the two vestibular schwannomas](https://www.drdoubleb.com/histosapiens/#case=nf2) along the eighth cranial nerves. The first 11 fields are coronal. The final four take you to a transverse section through the cervical spinal cord. Bilateral vestibular schwannomas are a hallmark of [NF2-related schwannomatosis](https://www.ncbi.nlm.nih.gov/books/NBK1201/), formerly called neurofibromatosis type 2. The smaller left tumor lies within the internal acoustic meatus. The right tumor extends into the cerebellopontine angle. Switch to **Normal** to separate the course of the facial nerve above from that of the vestibulocochlear nerve below.
+
+![Right vestibular schwannoma, paired nuclear palisades of a Verocay body, a laminated psammoma body in a meningioma and a perivascular pseudorosette in an ependymoma](nf2.webp)
+
+In the [schwannoma](https://www.drdoubleb.com/histosapiens/#case=vestibular-schwannoma), compare the tightly packed spindle cells of Antoni A tissue with the small clear spaces in loose Antoni B tissue. In a [Verocay body](https://www.drdoubleb.com/histosapiens/#case=vestibular-schwannoma&finding=verocay-body), two rows of nuclei face each other across a pink band of cell processes.
+
+Look at the center of each whorl in the [meningioma](https://www.drdoubleb.com/histosapiens/#case=meningioma&finding=psammoma-body). Some contain a laminated calcification called a psammoma body. In the transverse section of the cervical cord, find the ependymoma. A vessel occupies the center of a [perivascular pseudorosette](https://www.drdoubleb.com/histosapiens/#case=ependymoma&finding=perivascular-pseudorosette). Compare it with a [true ependymal rosette](https://www.drdoubleb.com/histosapiens/#case=ependymoma&finding=true-rosette), where the tumor cells form a small lumen.
+
 ## Von Hippel–Lindau syndrome
 
 [Open the VHL case](https://www.drdoubleb.com/histosapiens/#case=vhl) to follow 17 findings in the coronal section. A germline pathogenic variant in *VHL* predisposes to tumors and cysts in several organs. This example shows one combination. Each of the three organ groups can also be selected under **Individual lesions**.

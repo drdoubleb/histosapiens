@@ -37,10 +37,13 @@ for(const c of cases){
   // in individual cases and in the composed syndrome itineraries.
   const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
-  if(['lichen-sclerosus','bcc','okc'].includes(c.id))assert.deepEqual(sections,[1],c.id);
+  if(['lichen-sclerosus','bcc','okc','lisch'].includes(c.id))assert.deepEqual(sections,[1],c.id);
   if(['acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','oa','pv','et','pre-pmf','pmf','cml','mfs','lgfms','reactive','tb','giardia','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
+  if(['dicer1','ppb','cystic-nephroma','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma'].includes(c.id))assert.deepEqual(sections,[0],c.id);
+  if(c.id==='nf2')assert.deepEqual(sections,[0,2],c.id);
+  if(c.id==='ependymoma')assert.deepEqual(sections,[2],c.id);
   if(c.id==='gorlin')assert.deepEqual(sections,[1,0],c.id);
-  if(['lfs','fap','hgsc','uc','crohn'].includes(c.id))assert.deepEqual(sections,[0,1],c.id)
+  if(['lfs','nf1','fap','hgsc','uc','crohn'].includes(c.id))assert.deepEqual(sections,[0,1],c.id)
 }
 // Previously shared links should still reach the same tissue, even if
 // a finding has a new caption, position or place in its itinerary.
@@ -118,6 +121,22 @@ for(const [id,finding,part] of [
   ['aml','vertebral-marrow','Myeloblast'],
   ['aml','circulating-blasts','Circulating myeloblast'],
   ['lupus','nose-basal-injury','Apoptotic keratinocyte'],
+  ['dicer1','ppb-cambium','primitive subepithelial cells'],
+  ['dicer1','ppb-rhabdomyoblasts','rhabdomyoblast'],
+  ['dicer1','nephroma-hobnails','hobnail cell'],
+  ['dicer1','thyroid-nodules','colloid'],
+  ['nf1','basal-pigment','basal hyperpigmentation'],
+  ['nf1','dermal-mast-cells','mast cell'],
+  ['nf1','perineurial-sheath','perineurium'],
+  ['nf1','retained-axons','retained axon'],
+  ['nf1','iris-nodules','melanocytic hamartoma'],
+  ['nf2','verocay-body','Verocay body'],
+  ['nf2','antoni-b','Antoni B'],
+  ['nf2','hyalinized-vessel','hyalinized vessel wall'],
+  ['nf2','psammoma-body','psammoma body'],
+  ['nf2','nuclear-pseudoinclusion','intranuclear pseudoinclusion'],
+  ['nf2','perivascular-pseudorosette','central vessel'],
+  ['nf2','true-rosette','rosette lumen'],
   ['lfs','adrenal-mitosis','atypical mitosis'],
   ['lfs','lace-like-osteoid','malignant osteoid'],
   ['lfs','dcis','comedo necrosis'],
@@ -333,6 +352,10 @@ for(const s of tour){
 // A colour change by itself is not enough. At high power, each guided
 // field must land in the intended lesion, including sites in a syndrome.
 const markers={
+  ppb:/Pleuropulmonary blastoma · /,'cystic-nephroma':/Cystic nephroma · /,
+  'cafe-au-lait':/Café-au-lait macule · /,lisch:/Lisch nodule · /,
+  'cutaneous-neurofibroma':/Cutaneous neurofibroma · /,'plexiform-neurofibroma':/Plexiform neurofibroma · /,
+  'vestibular-schwannoma':/Vestibular schwannoma · /,meningioma:/Meningioma · /,ependymoma:/Ependymoma · /,
   hgsc:/(?:High-grade serous carcinoma|Metastatic serous carcinoma|STIC) · /,
   pv:/PV · /,et:/ET · /,'pre-pmf':/Pre-PMF · /,pmf:/PMF · /,cml:/CML · /,
   porokeratosis:/Porokeratosis · /,alopecia:/Alopecia areata · /,'lichen-sclerosus':/Lichen sclerosus · /,
@@ -1198,5 +1221,52 @@ for(const px of [2,4,6,8,10,16]){
     red+=E.identify(-150884+i*2.625,395006+j*2.625,px).rgb[0]/4096;
   if(previous)assert(Math.abs(red-previous)<4,'nodal melanin tone at '+px);
   previous=red
+}
+// Cross the same lung septum in a cellular stretch and a bare one.
+// Compare with the benign kidney cysts, where only the lining changes.
+{
+  E.setPlane(0);
+  const lumen='cyst lumen',wall='fibrous septum',lining='respiratory lining',
+    primitive='primitive subepithelial cells',hob='hobnail cell',flat='flattened lining';
+  function cross(x,y,end,expected){
+    const layers=[];
+    for(;y<end;y++){
+      const {part,rgb:[r,g]}=E.identify(x,y,0.25),name=part.split(' · ').pop();
+      if(name==='cilia')continue;
+      if(layers.at(-1)?.name!==name)layers.push({name,width:0,dark:0,pink:0});
+      const layer=layers.at(-1);
+      layer.width++;
+      if(r<110)layer.dark++;
+      if(r-g>80)layer.pink++
+    }
+    assert.deepEqual(layers.map(q=>q.name),expected,'cyst wall at x = '+x);
+    return layers
+  }
+  for(const sex of [0,1]){
+    E.setSex(sex);E.setPathology('dicer1');
+    const band=cross(-127699,531500,531880,[lumen,lining,primitive,wall,primitive,lining,lumen]);
+    assert(band[2].dark>=4&&band[4].dark>=4,'primitive nuclei beneath both surfaces');
+    cross(-127399,531500,531880,[lumen,lining,wall,lining,lumen]);
+    const muscle=cross(-129534,531450,531540,[wall,primitive,'rhabdomyoblast',primitive,lining,lumen]);
+    assert(muscle[2].dark&&muscle[2].pink,'rhabdomyoblast nucleus and eosinophilic cytoplasm');
+    const low=cross(88298,779550,779910,[lumen,flat,wall,flat,lumen]);
+    const raised=cross(88367,779550,779910,[lumen,hob,wall,hob,lumen]);
+    assert(raised[1].dark&&raised[1].width>1.5*low[1].width,'hobnail projecting into cyst');
+    // Preserve the adjacent alveolar wall and the glomerulus abutting
+    // the renal capsule. Check isolation at each lesion's cellular focus.
+    for(const [id,other,x,y,u,v,label] of [
+      ['ppb','cystic-nephroma',-129534,531484,-136465,525885,'Alveolar septum'],
+      ['cystic-nephroma','ppb',88367,779634,88450,789280,'Glomerular tuft']
+    ]){
+      E.setPathology('');
+      const normal=E.identify(x,y,0.25),adjacent=E.identify(u,v,0.25);
+      assert.equal(adjacent.part,label);
+      E.setPathology(other);assert.deepEqual(E.identify(x,y,0.25),normal);
+      E.setPathology(id);assert.deepEqual(E.identify(u,v,0.25),adjacent);
+      const lesion=E.identify(x,y,0.25);assert.notDeepEqual(lesion,normal);
+      E.setPathology('dicer1');assert.deepEqual(E.identify(x,y,0.25),lesion);
+      assert.deepEqual(E.identify(u,v,0.25),adjacent)
+    }
+  }
 }
 console.log('Pathology passed for '+cases.length+' selections, '+fields+' fields and '+tiles+' tiles');
