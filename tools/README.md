@@ -190,7 +190,7 @@ After a successful run, `build/checks.json` stores the deterministic engine resu
 | `ba.js out.webp --stains amyloid [finding…]` | Shows each selected field in H&E, Congo red and polarized Congo red in three rows. For example, use `--stains amyloid 6 9 10 11` for the kidney plate. |
 | `ba.js out.webp --group et 3 4` | Compares the same marrow fields in Normal, PV, ET, pre-PMF, overt PMF and CML. Use `STAIN=cd61` to see megakaryocytes or `STAIN=reticulin` to compare fibrosis. |
 | `ba.js out.webp --group myeloma-al 1 13` | Compares matched kidney and marrow fields in Normal, AL, Myeloma and Both. Use `STAIN=lambda` to compare a single marker across the group. |
-| `ba.js out.webp --group lch 9 --modes=he,s100,cd1a,langerin,cd163` | Compares one field across a group of cases, with a column for each stain. |
+| `ba.js out.webp --group lch 10 --modes=he,s100,cd1a,langerin,cd163` | Compares one field across a group of cases, with a column for each stain. |
 | `ba.js out.webp --stains myeloma 1 2 4` | Uses the stain catalogue to label H&E, CD138, kappa and lambda. To select specific rows, use e.g. `--stains myeloma-al 1 2 3 --modes=he,congo,polarized,lambda`. |
 | `ba.js out.webp --compare uip [finding…]` | Puts UIP above NSIP in matching fields. Use one-based numbers from the first case, or omit them to draw all matched pairs. Either case can come first. |
 | `ba.js out.png plane sex "name cx cy width [plane] [sex]" ...` | Before-and-after sheet: reference build above, working build below, each view named. Use underscores for spaces in a name. For pull requests. |

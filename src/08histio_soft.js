@@ -38,7 +38,7 @@ function hxSkinRoom(x,y,o){
 function lchCovers(x,y,r,o){
   const u=(12*x+5*y)/13,v=(12*y-5*x)/13;
   voro3(u,v,LCS,LCJ,8001);
-  const g=hxGap(0.01),a=vI,b=vJ,X=u-wDx,Y=v-wDy;
+  const g=hxGap(u,v,LCS,0.01),a=vI,b=vJ,X=u-wDx,Y=v-wDy;
   if(lchSites[lchSite(a,b,o)+3])return true;
   if(g>=r)return false;
   voro(X,Y,LCS,LCJ,8001);

@@ -485,7 +485,8 @@ module.exports=[
         [[-66.366,783.134,'karyorrhexis'],[-7.7,834,'posterior decidua']])].map(p=>[1,0,...p])})),
   // The pixel sizes straddle the fades of the cells (1.25 to 8), of the fat
   // and collagen among them, and of the fibrous strands and nodal lattice.
-  ...[['lch','skull, node and skin',[[23.5,7.8,'centre of the skull lesion'],[17.96,9.71,'bevelled inner table'],[16.43,7.5,'edge in the diploe'],[29.51,7.68,'far edge'],[23,4.65,'periosteum'],[23,10.53,'dura'],
+  ...[['lch','skull, node and skin',[[23.5,7.8,'centre of the skull lesion'],[18.13,9.92,'eroded inner table'],[15.35,6.6,'spicule'],[15.1,7.3,'advancing edge in the marrow'],[30.6,8.35,'fat cells left behind'],[16.5,4.7,'outer table'],[26.4,10.25,'cavity in the inner table'],[23,4.62,'periosteum'],[23,10.6,'dura'],
+      
       [22.0083,8.5564,'eosinophilic abscess'],[52.047,203.685,'sinus'],[55.65,203,'nodal capsule'],[52.7,206.35,'hilum side'],
       [106.17,291.61,'epidermis'],[104.7,291.62,'end of the skin lesion'],[105.6,293.75,'dermis into fat']]],
     ['ecd','femora, tibiae, perinephric and periaortic fat, skin',[[105,1180,'femoral metadiaphysis'],[-105,1180,'right femur'],[84.2,1180,'femoral cortex'],[105,1130.6,'upper end in the shaft'],[105,1226.4,'lower end'],[84,1292.1,'upper end in the tibia'],[84,1378,'lower end in the tibia'],

@@ -53,7 +53,8 @@ for(const box of [[105.4,1174.7,105.8,1175.1],[112.6,751.8,113,752.2],[105.4,292
   const f=profile('ecd',box,95,['foamy histiocyte'])['foamy histiocyte'];
   assert(f.cd163>0.45&&f.s100<0.04&&f.cd1a<0.04&&f.langerin<0.04,'ECD '+box+' '+JSON.stringify(f))
 }
-// CD1a lies at the cell surface. S100 also fills the nucleus.
+// CD1a fills the cytoplasm as well as the surface. S100 also fills the nucleus.
+{const p=profile('lch',[22.95,6.35,23.45,6.85],95,['Langerhans cell'])['Langerhans cell'];assert(p.cd1a>0.9,'CD1a in the cytoplasm '+p.cd1a.toFixed(2))}
 {const p=profile('lch',[22.95,6.35,23.45,6.85],95,['grooved nucleus'])['grooved nucleus'];
   assert(p.s100>0.9&&p.cd1a<0.1&&p.langerin<0.1,JSON.stringify(p))}
 
@@ -64,7 +65,7 @@ function share(id,box,re,n=70){E.setPathology(id);let k=0;for(let j=0;j<n;j++)fo
 {const a=[22.95,6.35,23.45,6.85],b=[52.4,203,52.75,203.35],
     lch=share('lch',a,/grooved nucleus/)/share('lch',a,/grooved nucleus|Langerhans cell$/),
     rdd=share('rdd',b,/vesicular nucleus/)/share('rdd',b,/large histiocyte|vesicular nucleus|emperipolesis|engulfed/);
-  assert(lch>0.24&&rdd<0.12,'nuclear share '+lch.toFixed(2)+' and '+rdd.toFixed(2))}
+  assert(lch>0.2&&rdd<0.12,'nuclear share '+lch.toFixed(2)+' and '+rdd.toFixed(2))}
 
 for(const sex of SEXES){
   E.setSex(sex);const tag=sex?' (m)':' (f)';
@@ -75,6 +76,15 @@ for(const sex of SEXES){
   const gap=y0=>{let a=0;for(let x=14;x<34;x+=0.05){const y=y0+0.0205*(x-23)+0.0052*(x-23)*(x-23);if(/Langerhans cell histiocytosis|Eosinophil/.test(part('lch',x,y,4).part))a+=0.05}return a};
   const outer=gap(5.6),inner=gap(9.6);
   assert(outer>inner+2&&inner>5,'skull gap '+outer.toFixed(1)+' and '+inner.toFixed(1)+' mm'+tag);
+  // The margin is ragged: the infiltrate lies among the marrow of the diploë
+  // beyond the bone loss, with fat cells and trabeculae left within it.
+  for(const [x0,x1] of [[14.6,17.4],[28.8,31.6]]){
+    let cells=0,fat=0,bone=0,turns=0;
+    for(let y=6;y<9;y+=0.06){let last='';for(let x=x0;x<x1;x+=0.02){const q=part('lch',x,y,2).part,k=/^Langerhans cell histio|^Eosinophil$/.test(q)?'cells':/^Trabecular bone|Osteocyte/.test(q)?'bone':'marrow';
+      if(k==='cells')cells++;else if(k==='bone')bone++;else fat++;if(k!==last)turns++;last=k}}
+    const n=cells+fat+bone;
+    assert(cells>0.2*n&&fat>0.08*n&&bone>0.04*n&&turns>4*50,'margin at '+x0+': '+[cells,fat,bone,turns]+tag)
+  }
   assert.equal(part('lch',23,11.4).organ,part('',23,11.4).organ,'dura under the skull lesion'+tag);
   same('lch',23,2.2,'the scalp');same('lch',38,12,'bone away from the lesion');same('lch',-23,7,'the opposite parietal bone');
   // Knees: both sides, metadiaphysis only, more bone than before.

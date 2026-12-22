@@ -7,7 +7,7 @@
 //   node tools/ba.js out.webp --stains myeloma 1 2     (H&E and the three immunostains)
 //   node tools/ba.js out.webp --stains myeloma-al 1 --modes=he,congo,polarized,lambda
 //   node tools/ba.js out.webp --group myeloma-al 1     (normal and all three plasma cell cases)
-//   node tools/ba.js out.webp --group lch 9 --modes=he,s100,cd1a   (one field across the group, a column for each stain)
+//   node tools/ba.js out.webp --group lch 10 --modes=he,s100,cd1a   (one field across the group, a column for each stain)
 // A sheet can mix planes. Needs Python 3 with Pillow. The first form needs a reference build.
 const {engine,BUILD,REF,raster,writePng,ROOT,PLANES}=require('./lib.js'),{execFileSync}=require('child_process'),path=require('path'),fs=require('fs');
 const [out,pl0,sx0,...args]=process.argv.slice(2);

@@ -15,10 +15,20 @@ let hxCount=0;
 let hbI=0,hbJ=0,hbX=0,hbY=0,hbF=0,hbK=0;
 function hxOwner(){hbI=vI;hbJ=vJ;hbX=vDx;hbY=vDy;hbF=vF}
 function hxSite(o){o.hx=++hxCount;return NEW(o)}
-// Distance to the nearest border with rounded corners, after voro3.
-function hxGap(round){
-  const g=(vF2*vF2-vF*vF)/(2*hyp(vDx-wDx,vDy-wDy)),c=mx(0,round-0.5*(vF3-vF2));
-  return g-c*c/(4*round)
+// Distance to the border of the cell that voro3 has just found at this
+// point, with rounded corners. Every border of the cell is asked, so the
+// outline runs smoothly from one neighbour to the next.
+function hxGap(x,y,size,round){
+  const qx=x/size,qy=y/size,fx=qx-floor(qx),fy=qy-floor(qy),bx=-vDx/size,by=-vDy/size;
+  let m=1e9,n=1e9;
+  for(let p=0;p<18;p+=2){
+    const cx=lobSites[p]-fx,cy=lobSites[p+1]-fy,u=cx-bx,v=cy-by,l=u*u+v*v;
+    if(l<1e-9)continue;
+    const d=((bx+cx)*u+(by+cy)*v)/sqrt(l);
+    if(d<m){n=m;m=d}else if(d<n)n=d
+  }
+  const c=mx(0,round-0.5*(n-m)*size);
+  return 0.5*m*size-c*c/(4*round)
 }
 
 // ----- Langerhans cell histiocytosis -----
@@ -113,28 +123,23 @@ function lchNucleus(dx,dy,i,j,fit,px){
   }
   return h
 }
+// CD1a is strongest at the surface, but it fills the cytoplasm as well and
+// gathers beside the nucleus. Its strength varies from cell to cell, and a
+// little of the cytoplasm above and below the nucleus shows through it.
+function lchCd1a(dx,dy,rim,q,n,grain,g2,i,j){
+  const a=TAU*h2(i,j,8027),u=dx-3.1*cos(a),v=dy-3.1*sin(a),k=0.72+0.5*q,
+    c=0.58+0.17*grain+0.11*g2+0.28*exp(-(u*u+v*v)/3.4)+0.33*sstep(2.3+0.7*grain,0.1,rim);
+  return k*c*(1-0.86*n)
+}
 // Lay the infiltrate over the stroma. z is the room at this point. As the
 // nuclei blur, the same stain passes less light, so haematoxylin gives way
 // a little before the cells fade into their measured mean.
 // amt and seed ask for a collagenous stroma, which is drawn only where the
 // cells leave it in view.
 function lchCells(x,y,px,z,o,amt,seed){
-  const w=det(px,1.25,7),mk=hxStain(),a=lchAbscess(x,y,o),ar=hxAR;
-  if(amt&&w<1)hxFibrous(x,y,px,amt,seed,o);
-  let bH=oH,bE=oE,fH=0,fE=0,fR=0,fM=0;
-  if(w<1){
-    // Measured means for sheets, clusters of eosinophils and necrosis.
-    // The stroma shows between the cells, more of it among eosinophils.
-    const k=sstep(-5-0.5*px,9+0.5*px,z)*(o.dense||1),
-      s=sstep(-20-px,14+px,a),e=mix(lchEos(x,y),1,s),n=ar?sstep(-20-px,20+px,a-0.46*ar):0;
-    fH=mix(bH,0.189-0.046*e-0.03*s-0.025*n+(px>4?0.05*sstep(4,8,px)*lowGrain(x,y):0),k);
-    fE=mix(bE,0.178-0.058*e+0.11*n+(0.335+0.20*e)*bE,k);
-    fR=(0.036+0.10*e-0.075*n)*k;
-    if(mk)fM=k*(1-n)*(1-0.59*e)*(mk===1?0.43:mk===2?0.281:mk===3?0.265:0.005);
-    if(k>0.5&&!o.keepName)gLab=LCHN+(n>0.5?'eosinophilic abscess':'Langerhans cells and eosinophils')
-  }
+  const w=det(px,1.25,7),mk=hxStain(),a=lchAbscess(x,y,o),ar=hxAR,name=gLab;
+  let m=0,h=0,e=0,r=0,pus=0;
   if(w){
-    let m=0,h=0,e=0,r=0,pus=0;
     if(lchGiant(x,y,o)&&(m=aa(lchGiantEdge(x,y),px+0.3))>0){
       const n=5+floor(8*h2(hgI,hgJ,8024)),q=0.56*hgR/sqrt(n),t=TAU*h2(hgI,hgJ,8025);
       for(let l=0;l<n;l++){
@@ -144,8 +149,9 @@ function lchCells(x,y,px,z,o,amt,seed){
       h+=0.07;e=0.62+0.12*speck(x*0.7,y*0.7)+0.14*(vnoise(x/9,y/9,8026)-0.5);
       if(m>0.5)gLab=LCHN+'multinucleated giant cell'
     }else{
-      voro3((12*x+5*y)/13,(12*y-5*x)/13,LCS,LCJ,8001);
-      const i=vI,j=vJ,dx=vDx,dy=vDy,f=vF,gap=hxGap(4.4),k=lchSite(i,j,o),kind=lchSites[k+3],fit=lchSites[k+4];
+      const X=(12*x+5*y)/13,Y=(12*y-5*x)/13;
+      voro3(X,Y,LCS,LCJ,8001);
+      const i=vI,j=vJ,dx=vDx,dy=vDy,f=vF,gap=hxGap(X,Y,LCS,4.4),k=lchSite(i,j,o),kind=lchSites[k+3],fit=lchSites[k+4];
       if(kind===1){
         const grain=speck(x*0.62,y*0.62),rim=mn(gap,7.9-f)+0.42*grain-0.12,q=h2(i,j,8004);
         m=aa(rim,px+0.25);
@@ -158,7 +164,7 @@ function lchCells(x,y,px,z,o,amt,seed){
           if(mk&&mk<4){
             const g2=speck(x*1.7,y*1.7);
             oMarker=m*(mk===1?mix(0.47+0.22*q+0.10*grain,0.74+0.16*q,n):
-              mk===2?(1-n)*mx((0.95+0.2*grain)*aa(1.02+0.24*g2-rim,px+0.3),0.24+0.1*q):
+              mk===2?lchCd1a(dx,dy,rim,q,n,grain,g2,i,j):
               (1-n)*c01(0.31+0.13*q+0.48*g2+0.34*grain+0.36*sstep(4.2,1,abs(f-4.6)*3)))
           }
         }
@@ -187,7 +193,22 @@ function lchCells(x,y,px,z,o,amt,seed){
       }
       if(kind!==4&&ar)pus=sstep(0.34*ar,0.62*ar,a)
     }
-    if(amt&&w===1&&m<1){hxFibrous(x,y,px,amt,seed,o);bH=oH;bE=oE}
+  }
+  // Collagen is drawn only where the cells leave it in view.
+  if(amt){if(m<1)hxFibrous(x,y,px,amt,seed,o);else{oH+=FIBH;oE+=0.98*amt}}
+  let bH=oH,bE=oE,fH=0,fE=0,fR=0,fM=0;
+  if(w<1){
+    // Measured means for sheets, clusters of eosinophils and necrosis.
+    // The stroma shows between the cells, more of it among eosinophils.
+    const k=sstep(-5-0.5*px,9+0.5*px,z)*(o.dense||1),
+      s=sstep(-20-px,14+px,a),e=mix(lchEos(x,y),1,s),n=ar?sstep(-20-px,20+px,a-0.46*ar):0;
+    fH=mix(bH,0.189-0.046*e-0.03*s-0.025*n+(px>4?0.05*sstep(4,8,px)*lowGrain(x,y):0),k);
+    fE=mix(bE,0.178-0.058*e+0.11*n+(0.335+0.20*e)*bE,k);
+    fR=(0.036+0.10*e-0.075*n)*k;
+    if(mk)fM=k*(1-n)*(1-0.59*e)*(mk===1?0.43:mk===2?0.418:mk===3?0.265:0.005);
+    if(k>0.5&&!o.keepName&&gLab===name)gLab=LCHN+(n>0.5?'eosinophilic abscess':'Langerhans cells and eosinophils')
+  }
+  if(w){
     if(pus&&m<1){
       // Granular necrotic debris fills the centre of an abscess.
       bE=mix(bE,0.62+0.23*speck(x*0.9,y*0.9)+0.2*(vnoise(x/7,y/7,8017)-0.5),pus);bH=mix(bH,0.055,pus);
@@ -196,11 +217,11 @@ function lchCells(x,y,px,z,o,amt,seed){
     oH=mix(bH,h*(1-0.14*sstep(0.6,3,px)),m);oE=mix(bE,e,m);oR=r*m
   }
   if(w<1){
-    oH=mix(fH,oH,w);oE=mix(fE,oE,w);oR=mix(fR,oR,w);oMarker=mix(fM,oMarker,w)
+    oH=mix(fH,oH,w);oE=mix(fE,oE,w);oR=mix(fR,oR,w);
+    // Halfway, an uneven stain and an even one together pass too much light.
+    oMarker=mix(fM,oMarker,w)*(1+0.25*w*(1-w))
   }
 }
-// Haematoxylin, eosin and red of the sheets, then what a cluster of
-// eosinophils and a necrotic centre add. Fitted to the detail at 0.4 µm.
 
 // ----- Erdheim–Chester disease -----
 // Foamy histiocytes in sheets and cords between bands of collagen.
@@ -236,25 +257,36 @@ function ecdSite(i,j,o){
     x=0.96*u-0.28*v,y=0.96*v+0.28*u,
     fit=cellInr(i,j,ECS,ECJ,8201);
   p[k]=i;p[k+1]=j;p[k+2]=o.hx;p[k+3]=0;p[k+4]=fit;
-  if(o.room(x,y,o)>fit*1.06&&h2(i,j,8202)<ecdFoam(x,y,o)&&!(ecdTouton(x,y,o)&&hyp(hgX,hgY)<hgR+fit+1))p[k+3]=1;
+  if(o.room(x,y,o)>fit*1.06+1.6&&h2(i,j,8202)<ecdFoam(x,y,o)&&!(ecdTouton(x,y,o)&&hyp(hgX,hgY)<hgR+fit+1))p[k+3]=1;
   return k
 }
 // µm inside the foam cell that owns this point, below zero outside.
 function ecdBody(x,y,o){
-  voro3(0.96*x+0.28*y,0.96*y-0.28*x,ECS,ECJ,8201);hxOwner();
-  const g=hxGap(6.5);
+  const u=x+1.5*speck(x*0.17,y*0.17)+0.35*speck(x*0.6,y*0.6),v=y+1.5*speck(y*0.17+41,x*0.17)+0.35*speck(y*0.6,x*0.6+23);
+  const X=0.96*u+0.28*v,Y=0.96*v-0.28*u;
+  voro3(X,Y,ECS,ECJ,8201);hxOwner();
+  const g=hxGap(X,Y,ECS,5);
   hbK=ecdSite(hbI,hbJ,o);
-  return ecdSites[hbK+3]?mn(g-0.16,13.2-hbF):-9
+  return ecdSites[hbK+3]?mn(g-0.05,13.6-hbF):-9
 }
-// Fine vacuoles left by the extracted lipid. Returns the share that is
-// clear. HVM is its measured mean.
-const HVM=0.467;
-function hxVacuoles(x,y,px){
-  const w=det(px,1.2,2.8);
-  if(!w)return HVM;
-  voro(x,y,2.42,0.88,8205);
-  const v=aa(0.66+0.62*h2(vI,vJ,8206)-vF,px);
-  return w<1?mix(HVM,v,w):v
+// Foam left by the extracted lipid. Vacuoles of uneven size are pressed
+// together, and thin wisps of cytoplasm run between them. Each vacuole is
+// clear to a different degree, because the section is thicker than most of
+// them. fine: 0 large vacuoles, 1 small ones that read as granular
+// cytoplasm. Returns the share that is clear.
+function hxVacuoles(x,y,px,fine,small){
+  const w=det(px,1.2,2.8),mean=0.487-0.226*fine; // measured
+  if(!w)return mean;
+  // Each vacuole is a soft-edged disc that reaches its nearest neighbour,
+  // so their sizes vary as their spacing does. The lattice is gently bent.
+  const X=x+1.5*speck(x*0.11,y*0.11),Y=y+1.5*speck(y*0.11+57,x*0.11),S=small?1.9:3.5;
+  voro(X,Y,S,0.86,8205);
+  const h=h2(vI,vJ,8206),r=cellInr(vI,vJ,S,0.86,8205)*(0.98+0.16*h),e=0.09*S+0.3*px,
+    v=(0.50+0.46*h2(vI,vJ,8207))*sstep(-e,e,r-vF),
+    // Smaller vacuoles above and below blur what lies between the discs.
+    f=c01(0.46+0.62*speck(x*0.88+13,y*0.88)+0.34*speck(x*2.1,y*2.1+9)),
+    c=mix(1-(1-v)*(1-0.55*f),0.30*v+0.36*f,fine);
+  return w<1?mix(mean,c,w):c
 }
 let ecdLy=null;
 function ecdLymph(i,j,o){ // sparse lymphocytes, clear of the larger cells
@@ -277,51 +309,57 @@ function ecdLymph(i,j,o){ // sparse lymphocytes, clear of the larger cells
   return p[k+3]=r
 }
 function ecdCells(x,y,px,z,o,amt,seed){
-  const w=det(px,1.4,7.8),mk=hxStain();
-  if(amt&&w<1)ecdStroma(x,y,px,amt,seed,o);
-  let bH=oH,bE=oE;
-  let fH=0,fE=0,fR=0,fM=0;
-  if(w<1){
-    const q=sstep(-7-0.5*px,11+0.5*px,z),f=ecdFoam(x,y,o),k=q*(0.16+0.84*f);
-    fH=mix(bH,0.081+(px>4?0.03*sstep(4,8,px)*lowGrain(x,y):0),k);fE=mix(bE,0.255,k);
-    fR=0.031*k*(1.7-0.7*k);
-    if(mk===4)fM=q*f*0.335;
-    if(k>0.5&&!o.keepName)gLab=ECDN+'foamy histiocytes'
-  }
+  const w=det(px,1.4,7.8),mk=hxStain(),name=gLab;
+  let m=0,h=0,e=0;
   if(w){
-    let m=0,h=0,e=0;
     if(ecdTouton(x,y,o)){
-      const a=atan2(hgY,hgX),r=hyp(hgX,hgY),R=hgR,edge=R-r+3.4*(vnoise(x/13,y/12,8223)-0.5)+0.7*speck(x*0.3,y*0.3);
+      // The cell is seldom round. Squeeze it along an axis of its own and
+      // let its outline and its ring of nuclei wander.
+      const T=TAU*h2(hgI,hgJ,8226),ct=cos(T),st=sin(T),el=1+0.24*h2(hgI,hgJ,8227),
+        gx=(hgX*ct+hgY*st)*el,gy=(hgY*ct-hgX*st)/sqrt(el),
+        a=atan2(gy,gx),r=hyp(gx,gy),R=hgR,wob=vnoise(x/19,y/18,8223)-0.5,edge=R-r+8.5*wob+0.9*speck(x*0.3,y*0.3)-1;
       m=aa(edge,px+0.3);
       if(m){
-        const n=mx(8,floor(TAU*0.56*R/7.6)),t=(a/TAU+0.5)*n,c=0.56*R,
-          inner=sstep(c+2.2,c-1.6,r);
-        let hn=0;
+        const c=(0.47+0.08*h2(hgI,hgJ,8228))*R,n=mx(7,floor(TAU*c/6.4)),t=(a/TAU+0.5)*n,
+          open=0.2*h2(hgI,hgJ,8229)*n,rr=r-4.2*wob,inner=sstep(c+2.6,c-2.8,rr);
+        let hn=0,nm=0;
         for(let q=floor(t)-1;q<=floor(t)+1;q++){
-          const l=((q%n)+n)%n,g=h2(hgI*31+l,hgJ,8224),b=((l+0.5+0.42*(g-0.5))/n-0.5)*TAU,
-            d=c+2.6*(h2(hgI*31+l,hgJ,8225)-0.5),X=hgX-d*cos(b),Y=hgY-d*sin(b);
-          hn=mx(hn,nucl(X*cos(b)+Y*sin(b),Y*cos(b)-X*sin(b),2.75+0.4*g,3.35,1,0,px,1.85,0.5))
+          const l=((q%n)+n)%n,k=hgI*31+l;
+          if(l+0.5<open)continue;                              // the wreath is often incomplete
+          const g=h2(k,hgJ,8224),z=h2(k,hgJ,8225),e=h2(k,hgJ,8230),b=((l+0.5+0.9*(g-0.5))/n-0.5)*TAU,
+            d=c+5.4*(z-0.5),X=gx-d*cos(b),Y=gy-d*sin(b),B=b+1.5*(e-0.5),
+            H=nucl(X*cos(B)+Y*sin(B),Y*cos(B)-X*sin(B),2.55+0.65*g,3.2+0.95*e,1,0,px,1.36+0.5*z,0.62-0.2*e);
+          hn=H>hn?H:mx(hn,hn+0.35*H*(nM>0.5?1:0));nm=mx(nm,nM)
         }
-        const v=inner<1&&hn<0.2?hxVacuoles(x,y,px)*sstep(0.4,1.8,edge)*(1-inner):0;
-        h=0.035+hn-0.03*v;
-        e=mix(0.33-0.29*v+0.12*sstep(1.6,0,edge),0.70+0.07*speck(x*0.6,y*0.6),inner);
-        if(hn>0.3)e=0.25;
+        const g=speck(x*0.6,y*0.6),v=inner<1&&nm<0.95?hxVacuoles(x,y,px,0.75*sstep(c+6,c+1,rr),false)*sstep(0,1.1,edge)*(1-inner)*(1-0.5*nm):0;
+        h=mix(0.05-0.035*v,0.085,inner)+hn;
+        e=mix(0.40-0.36*v+0.05*g+0.05*sstep(1.4,0,edge),0.60+0.05*g+0.10*(vnoise(x/6,y/6,8231)-0.5),inner);
+        e=mix(e,0.24,nm);
         if(m>0.5)gLab=ECDN+'Touton giant cell';
-        if(mk===4)oMarker=m*(1-c01(hn))*(1-0.94*v)*mix(0.62,0.42,inner)
+        if(mk===4)oMarker=m*(1-nm)*(1-0.9*v)*mix(0.72+0.12*g,0.42,inner)
       }
     }
     if(m<=0){
       const b=ecdBody(x,y,o);
       if(b>0||b> -1&&b> -px){
-        const i=hbI,j=hbJ,dx=hbX,dy=hbY,fit=ecdSites[hbK+4],a=TAU*h2(i,j,8204),
-          q=mn(3.4,mx(0,fit-5.4))*h2(i,j,8207),X=dx-q*cos(a),Y=dy-q*sin(a),grain=speck(x*0.7,y*0.7);
+        // Some cells hold less lipid and look finely granular. The section
+        // misses the nucleus of about one cell in six.
+        const i=hbI,j=hbJ,dx=hbX,dy=hbY,fit=ecdSites[hbK+4],a=TAU*h2(i,j,8204),z=h2(i,j,8208),l=h2(i,j,8213),
+          q=mn(4.6,mx(0,fit-4.4))*sqrt(h2(i,j,8207)),X=dx-q*cos(a),Y=dy-q*sin(a),grain=speck(x*0.7,y*0.7),
+          fine=l>0.8?0.85:0.34*l;
         m=aa(b,px+0.2);
-        const n=nucl(X,Y,3.15+0.55*h2(i,j,8208),2.65+0.35*h2(i,j,8209),cos(a*3),sin(a*3),px,1.86,0.52),nm=nM,
-          v=nm<0.9?hxVacuoles(x,y,px)*sstep(0.1,1.4,b)*sstep(3.2,4.6,hyp(X,Y)):0;
-        h=0.03+n-0.028*v;
-        e=mix(0.315+0.05*grain+0.14*sstep(1.1,0,b)-0.29*v,0.19,nm);
+        let n=0,nm=0,R=9;
+        if(h2(i,j,8209)>0.16){
+          // Round to oval, a few of them indented by a vacuole.
+          const c=cos(a*3),s=sin(a*3),U=X*c+Y*s,V=Y*c-X*s;
+          n=nucl(U,V+(z<0.4?0.05*U*U-0.3:0),2.95+0.95*z,2.45+0.55*l,1,0,px,1.36+0.42*h2(i,j,8214),0.66-0.24*z);nm=nM;R=hyp(X,Y)
+        }
+        // Vacuoles are finer beside the nucleus.
+        const v=nm<0.95?hxVacuoles(x,y,px,mx(fine,0.8*sstep(6.6,3,R)),fine>0.6)*sstep(-0.1,0.9,b)*(1-0.5*nm):0;
+        h=0.045+n-0.032*v;
+        e=mix(0.37+0.05*grain+0.07*sstep(1.0,0,b)-0.33*v,0.19,nm);
         if(m>0.5)gLab=ECDN+'foamy histiocyte';
-        if(mk===4)oMarker=m*(1-nm)*(1-0.95*v)*c01(0.56+0.2*h2(i,j,8213)+0.16*grain+0.25*sstep(1.4,0,b))
+        if(mk===4)oMarker=m*(1-nm)*(1-0.9*v)*c01(0.62+0.2*l+0.16*grain+0.2*sstep(1.4,0,b))
       }else{
         voro(x,y,12.5,0.8,8210);
         const dx=vDx,dy=vDy,i=vI,j=vJ;
@@ -331,8 +369,21 @@ function ecdCells(x,y,px,z,o,amt,seed){
         }
       }
     }
-    if(amt&&w===1&&m<1){ecdStroma(x,y,px,amt,seed,o);bH=oH;bE=oE}
-    oH=mix(bH,h*(1-0.09*sstep(0.6,3,px)),m);oE=mix(bE,e,m)
+  }
+  if(amt){if(m<1)ecdStroma(x,y,px,amt,seed,o);else{oH+=FIBH;oE+=0.98*amt}}
+  const bH=oH,bE=oE;
+  let fH=0,fE=0,fR=0,fM=0;
+  if(w<1){
+    const q=sstep(-7-0.5*px,11+0.5*px,z),f=ecdFoam(x,y,o),k=q*(0.16+0.84*f);
+    fH=mix(bH,0.077+(px>4?0.03*sstep(4,8,px)*lowGrain(x,y):0),k);fE=mix(bE,0.252,k);
+    fR=0.031*k*(1.7-0.7*k);
+    if(mk===4)fM=q*f*0.40;
+    if(k>0.5&&!o.keepName&&gLab===name)gLab=ECDN+'foamy histiocytes'
+  }
+  if(w){
+    // Blurred nuclei and vacuoles let through a little more light.
+    const t=sstep(1.8,4,px);
+    oH=mix(bH,h*(1-0.09*sstep(0.6,3,px)-0.11*t),m);oE=mix(bE,e*(1-0.065*t),m)
   }
   if(w<1){oH=mix(fH,oH,w);oE=mix(fE,oE,w);oR=mix(fR,oR,w);oMarker=mix(fM,oMarker,w)}
 }
@@ -370,8 +421,9 @@ function rddSite(i,j,o){
   return k
 }
 function rddBody(x,y,o){ // µm inside a large histiocyte, below zero outside
-  voro3(0.96*x+0.28*y,0.96*y-0.28*x,RDS,RDJ,8101);hxOwner();
-  const g=hxGap(15);
+  const X=0.96*x+0.28*y,Y=0.96*y-0.28*x;
+  voro3(X,Y,RDS,RDJ,8101);hxOwner();
+  const g=hxGap(X,Y,RDS,15);
   hbK=rddSite(hbI,hbJ,o);
   const r=rddSites[hbK+3];
   return r?sMin(g-0.9,r-hbF,3):-30

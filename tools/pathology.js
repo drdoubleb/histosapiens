@@ -45,11 +45,12 @@ for(const c of cases){
 // a finding has a new caption, position or place in its itinerary.
 for(const [id,finding,part] of [
   ['amyloid','marrow-clone','AL · plasma cell'],
+  ['lch','grooved-nuclei','grooved nucleus'],
   ['lch','eosinophilic-abscess','eosinophilic abscess'],
   ['lch','epidermis','epidermal involvement'],
   ['ecd','touton-cell','Touton giant cell'],
   ['ecd','perirenal-rind','foamy histiocyte'],
-  ['ecd','osteosclerosis','fibrosis'],
+  ['ecd','osteosclerosis','thickened trabecula'],
   ['rdd','emperipolesis','engulfed lymphocyte'],
   ['rdd','plasma-cells','Plasma cell'],
   ['rdd','dural-cells','large histiocyte'],

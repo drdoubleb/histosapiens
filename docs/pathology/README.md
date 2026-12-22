@@ -577,21 +577,21 @@ Three cases share one field in the skin of the left shoulder. [Start there](http
 
 ![Normal, LCH, ECD and RDD in a cervical node, the skin of the shoulder and the dermis at high power](histiocytoses.webp)
 
-[Compare S100 across the group](https://www.drdoubleb.com/histosapiens/#case=rdd&finding=skin-cells), then **CD1a** and **CD163**. S100 alone does not separate LCH from RDD. In LCH, CD1a outlines the membrane and langerin gives a granular pattern in the cytoplasm. A few CD163-positive macrophages lie among the negative Langerhans cells.
+[Compare S100 across the group](https://www.drdoubleb.com/histosapiens/#case=rdd&finding=skin-cells), then **CD1a** and **CD163**. S100 alone does not separate LCH from RDD. In LCH, CD1a stains the cytoplasm and is strongest at the membrane. Langerin gives a granular pattern in the cytoplasm. A few CD163-positive macrophages lie among the negative Langerhans cells.
 
 ![H&E, S100, CD1a, langerin and CD163 in the same dermal field in Normal, LCH, ECD and RDD](histiocytoses-stains.webp)
 
 ### Langerhans cell histiocytosis
 
-[Start in the left parietal bone](https://www.drdoubleb.com/histosapiens/#case=lch). The infiltrate replaces the full thickness of the bone, with a wider gap in the outer table than in the inner table. At the [eroded edge](https://www.drdoubleb.com/histosapiens/#case=lch&finding=bone-edge), osteoclasts sit in shallow bays while larger multinucleated giant cells lie free in the infiltrate. Look for [grooves along the nuclei](https://www.drdoubleb.com/histosapiens/#case=lch&finding=grooved-nuclei), then for an [eosinophilic abscess](https://www.drdoubleb.com/histosapiens/#case=lch&finding=eosinophilic-abscess) with granular necrosis at its center.
+[Start in the left parietal bone](https://www.drdoubleb.com/histosapiens/#case=lch). The infiltrate replaces the full thickness of the bone, with a wider gap in the outer table than in the inner table. On imaging the lesion looks punched out. Under the microscope its [advancing edge](https://www.drdoubleb.com/histosapiens/#case=lch&finding=advancing-edge) is ragged. The infiltrate runs ahead through the marrow spaces and leaves spicules of bone and groups of fat cells behind it. At the [eroded surface](https://www.drdoubleb.com/histosapiens/#case=lch&finding=bone-edge), osteoclasts sit in shallow bays while larger multinucleated giant cells lie free in the infiltrate. Look for [grooves along the nuclei](https://www.drdoubleb.com/histosapiens/#case=lch&finding=grooved-nuclei), then for an [eosinophilic abscess](https://www.drdoubleb.com/histosapiens/#case=lch&finding=eosinophilic-abscess) with granular necrosis at its center.
 
-![Normal skull above, then the lytic lesion, its eroded edge, grooved nuclei with eosinophils and an eosinophilic abscess](lch.webp)
+![Normal skull above, then the lytic lesion, its advancing edge, the eroded bone, grooved nuclei with eosinophils and an eosinophilic abscess](lch.webp)
 
 In the [left upper jugular node](https://www.drdoubleb.com/histosapiens/#case=lch&finding=cervical-node), the same cells fill the sinuses and spare the lymphoid tissue between them. In the skin they lie close under the epidermis and enter it. Use [langerin](https://www.drdoubleb.com/histosapiens/#case=lch&finding=epidermis) to compare the rounded lesional cells with the slender processes of normal epidermal Langerhans cells.
 
 ### Erdheim–Chester disease
 
-[Compare both knees](https://www.drdoubleb.com/histosapiens/#case=ecd). Sclerosis fills the ends of the femoral and tibial shafts and stops short of the bone next to the joints. The [thickened trabeculae](https://www.drdoubleb.com/histosapiens/#case=ecd&finding=osteosclerosis) enclose collagen and sheets of foamy histiocytes. In a [Touton giant cell](https://www.drdoubleb.com/histosapiens/#case=ecd&finding=touton-cell), a wreath of nuclei separates a smooth pink center from a foamy rim.
+[Compare both knees](https://www.drdoubleb.com/histosapiens/#case=ecd). Sclerosis fills the ends of the femoral and tibial shafts and stops short of the bone next to the joints. The [thickened trabeculae](https://www.drdoubleb.com/histosapiens/#case=ecd&finding=osteosclerosis) enclose collagen and sheets of foamy histiocytes. In a [Touton giant cell](https://www.drdoubleb.com/histosapiens/#case=ecd&finding=touton-cell), a wreath of nuclei, often incomplete, separates a smooth pink center from a foamy rim.
 
 ![Normal tissue above Erdheim–Chester disease in the distal femur, at a Touton giant cell, around the left kidney and beside the aorta](ecd.webp)
 
