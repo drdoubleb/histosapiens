@@ -401,6 +401,7 @@ function buildSagittal(){
   const mdO=crSpline([[-90,188],[-85,186],[-80,197],[-77.3,208.5],[-80,216],[-87,214.5],[-90,205.5],[-91,196]],true,1.2),
     mdA=crSpline([[-91,196],[-90.93,192.6],[-91,191.1],[-91.25,190],[-91.6,189],[-92,188],[-92.3,187.2],[-92.62,186.2],[-92.84,185.2],[-92.69,184.79],[-92.06,185.03],[-90.16,185.37],[-88.49,184.43],[-87.89,183.97],[-87.5,184.26],[-87.15,184.86],[-86.1,185.3],[-85,186]],false,0.15),
     mdI=(X,Y)=>{for(let i=0;i<mdO.length;i+=2)if(mdO[i]===X&&mdO[i+1]===Y)return i;return -1};
+  addOKC();
   tLo.bone=B('Mandible',mkShape(mdO.slice(mdI(-85,186),mdI(-91,196)).concat(mdA.slice(0,-2)),3,0.14078383838383826,false,[-94.28156767676768,182.19043232323233]),1.6,0.5).sh;
   NEW(add('Sublingual gland',SP([[-76.8,198.3],[-76.1,195.9],[-74.6,194.9],[-72.8,196.5],[-72.2,198.4],[-70.8,200.3],[-69.9,204.1],[-71.5,207.6],[-73.6,207.5],[-74.7,205.5],[-76.3,203.4],[-76.2,201.1]],2),0,parotid,{sal:3,muc:0.85,fat:0.02}));   // in the floor of the mouth against the mandible, just beside the midline: almost all mucous acini
   // ---- the lips, the vestibule and the gums ----
@@ -896,6 +897,8 @@ function buildSagittal(){
    reg('Mesentery',cav,(X,Y)=>mx(sstep(-58,-62,X),sstep(744,750,Y)));   // (what is left: the mesentery, in its old place in the list)
    const SL=[f2,f3,f4,s1,g1,g2,g3,g4,p5f,p7f,p5m,p7m];
    for(const o of R){const b=[o.sh.bx0-1,o.sh.by0-1,o.sh.bx1+1,o.sh.by1+1],hit=c=>c.bx[0]<b[2]&&c.bx[2]>b[0]&&c.bx[1]<b[3]&&c.bx[3]>b[1];o.pcS=SL.filter(hit);o.pcO=os.filter(hit)}}
+
+  addBCC();
 
   // The breast, with the nipple standing on its outline and the areola round it. Its hair is vellus; on the areola and the nipple only the tiny hairs
   // of the sebaceous glands, and none where an areolar gland opens. The areolar glands stand two to each side of the nipple in this plane.

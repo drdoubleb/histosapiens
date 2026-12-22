@@ -3,8 +3,9 @@
 // small group of in situ ducts occupies a native duct site on the upper
 // shoulder of the mass. All coordinates within each tissue are in um.
 function idcBreast(){
-  const extra={path:'idc',sex:0,app:1};
-  NEW(add('Breast',EL(-91.16,405.52,1.29,1.14,-0.38,0.38),0,idcDucts,extra));
+  // Li-Fraumeni shares the primary and in situ ducts. The axillary
+  // deposit belongs only to the case illustrating regional spread.
+  const ducts=EL(-91.16,405.52,1.29,1.14,-0.38,0.38);
   // The projections are asymmetric. Dense scar at the centre, tapering
   // bands of collagen and small groups of tumour at the tips.
   const P=[[-103.7,409.4],[-105.8,408.7],[-102.8,408.3],[-102.2,407.5],
@@ -18,7 +19,12 @@ function idcBreast(){
     [-98.1,419.5],[-99.2,416.7],[-99,414.9],[-100.9,415.9],[-104.9,420.3],
     [-102.5,415.2],[-102.7,413.5],[-104.3,413.8],[-106.9,413.8],[-108.3,415.4],[-106.1,412.8],[-104.4,412.5],
     [-104.3,411.1],[-109.5,410.8]];
-  NEW(add('Breast',mkShape(crSpline(P,true,0.28),2.2,0.082),0.61,idcMass,extra))
+  const mass=mkShape(crSpline(P,true,0.28),2.2,0.082);
+  for(const path of ['idc','lfs']){
+    const extra={path,sex:0,app:1};
+    NEW(add('Breast',ducts,0,idcDucts,extra));
+    NEW(add('Breast',mass,0.61,idcMass,extra))
+  }
 }
 function idcAxilla(){
   // Match the long axis of the right axillary node. Keep its capsule,

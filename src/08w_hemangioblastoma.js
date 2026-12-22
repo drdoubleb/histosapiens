@@ -16,6 +16,11 @@ function hbPrepare(o){
   o.nodule=mkShape(crSpline([[-44.63,125.54],[-43.91,123.72],[-42.85,122.24],[-41.04,122.59],
     [-40.76,123.1],[-39.85,123.82],[-39.63,124.99],[-40.01,125.7],[-40.54,126.76],
     [-41.65,127.36],[-42.43,127.22],[-43.58,127.26],[-44.75,126.54]],true,0.16),0.28,0.073,false);
+  displaceFolia(o);
+  o.hbN=new Float64Array(128*3);o.hbR=new Float64Array(256*5)
+}
+// Shared with the solid hemispheric medulloblastoma in the same region.
+function displaceFolia(o){
   const src=o.cb.pia,h=src.h,p=o.pia=mkShape([30,119.3,46.5,119.3,46.5,133,30,133],
     0.42,h,false,[src.x0,src.y0]),{d,nx,ny,x0,y0}=p;
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
@@ -51,8 +56,7 @@ function hbPrepare(o){
       t-=l
     }
   }
-  o.pk=new Float32Array(pk);
-  o.hbN=new Float64Array(128*3);o.hbR=new Float64Array(256*5)
+  o.pk=new Float32Array(pk)
 }
 
 function hbRich(x,y){

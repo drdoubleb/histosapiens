@@ -39,7 +39,7 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
         stops().filter(s=>s.sys===name).map(s=>s.t))
     }
     await pg.click('#pathways');await pg.selectOption('#systemChoice','Endocrine');
-    assert.deepEqual(await pg.locator('[data-case]').evaluateAll(es=>es.map(e=>e.dataset.case)),['ptc','ftc','nodules']);
+    assert.deepEqual(await pg.locator('[data-case]').evaluateAll(es=>es.map(e=>e.dataset.case)),['ptc','ftc','acc','nodules']);
     await pg.click('[data-case="ptc"]');await wait('ptc');
     const original=await field(),pos=await pg.evaluate(()=>histo.view());
     await pg.waitForFunction(()=>document.getElementById('crumb').textContent.includes('papillary'));
@@ -65,6 +65,9 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
         ['lichen sclerosus','lichen-sclerosus'],['alopecia areata','alopecia'],
         ['UC','uc'],['ulcerative colitis','uc'],["Crohn's",'crohn'],['Crohns','crohn'],
         ['celiac disease','celiac'],['Alzheimer disease','alzheimers'],['DJD','oa'],
+        ['BCC','bcc'],['OKC','okc'],['ACC','acc'],['desmoplastic medulloblastoma','dnmb'],
+        ['medulloblastoma','med'],['TP53','lfs'],['Li-Fraumeni','lfs'],['NBCCS','gorlin'],
+        ['nevoid basal cell carcinoma syndrome','gorlin'],['PTCH1','gorlin'],['SUFU','gorlin'],
         ['Giardia','giardia'],['tuberculosis','tb'],['reactive node','reactive'],
         ['IPF','uip'],['UIP','uip'],['NSIP','nsip'],['osteosarcoma','osteo'],['follicular lymphoma','fl'],
         ['melanoma','mel'],['GBM','gbm'],['butterfly glioma','gbm'],['lung adenocarcinoma','lung'],
@@ -142,7 +145,7 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
         assert.ok(view[2]<blood[2])
       }
     }
-    for(const id of ['vhl','fap']){
+    for(const id of ['vhl','fap','lfs','gorlin']){
       await visit(id.toUpperCase());await wait(id);
       const first=await field();
       await pg.click('#showNormal');await wait('');assert.notDeepEqual(await field(),first);

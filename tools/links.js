@@ -137,6 +137,7 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     // A named finding opens with its teaching stain, including on a shared link.
     for(const [id,finding,stain] of [
       ['fl','follicle-comparison','bcl2'],['chl','follicle-comparison','cd30'],
+      ['gorlin','internodular-reticulin','reticulin'],['dnmb','internodular-reticulin','reticulin'],
       ['pre-pmf','reticulin','reticulin'],['pmf','reticulin','reticulin'],['et','large-platelet','cd61'],
       ['celiac','cd3','cd3'],['alzheimers','neuritic-plaque','abeta'],['alzheimers','tangle','ptau'],
       ['hgsc','stic-transition','p53'],['hgsc','omental-p53','p53'],
@@ -361,6 +362,11 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await at(desktop,'fap',[-57000,673000]);
     await hash('case=colon&finding=transverse-colon-primary');
     await at(desktop,'colon',[-57000,673000]);
+    await hash('case=lfs&finding=spiculated-mass&sex=male');
+    await at(desktop,'lfs',[-97000,409650]);
+    assert.deepEqual(await desktop.evaluate(()=>histo.mode()),[0,1]);
+    await hash('case=gorlin&finding=peripheral-palisading');
+    await at(desktop,'gorlin',[-93140,77819]);
     await hash('case=cowden&finding=tongue-papules');
     await at(desktop,'cowden',[-60000,160000]);
     await hash('tour=extended&stop=one-more-thing');
