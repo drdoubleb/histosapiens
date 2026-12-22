@@ -7,6 +7,7 @@
 //   node tools/ba.js out.webp --stains myeloma 1 2     (H&E and the three immunostains)
 //   node tools/ba.js out.webp --stains myeloma-al 1 --modes=he,congo,polarized,lambda
 //   node tools/ba.js out.webp --group myeloma-al 1     (normal and all three plasma cell cases)
+//   node tools/ba.js out.webp --group lch 9 --modes=he,s100,cd1a   (one field across the group, a column for each stain)
 // A sheet can mix planes. Needs Python 3 with Pillow. The first form needs a reference build.
 const {engine,BUILD,REF,raster,writePng,ROOT,PLANES}=require('./lib.js'),{execFileSync}=require('child_process'),path=require('path'),fs=require('fs');
 const [out,pl0,sx0,...args]=process.argv.slice(2);
@@ -41,6 +42,10 @@ if(paired){
       const match=other.stops.find(s=>s.id===st.id);
       if(match)fields.push({...st,t:st.t===match.t?st.t:st.t+' / '+match.t});
       else if(views.length)throw Error('No matching field for '+st.id)
+    }else if(group&&modes)for(const k of modes.slice(8).split(',')){
+      if(k!=='he'&&!c.stains?.includes(k))throw Error('Unsupported stain for '+sx0);
+      const m=k==='he'?null:A.stains.get(k);
+      fields.push({...st,t:m?m.label||m.name:'H&E',stain:m?k:''})
     }else fields.push(st)
   }
 }else for(const v of views){
@@ -50,12 +55,12 @@ if(paired){
 if(!fields.length)throw Error('Supply views or --case followed by a case ID');
 const tmp=path.join(ROOT,'out','_ba'+(paired?'_'+sx0:'')+(reference?'_normal':compare?'_pair':stains?'_stains':group?'_group':''));
 fs.mkdirSync(tmp,{recursive:true});
-const names=fields.map(({t,x,y,w,pl,sex=0},i)=>{
+const names=fields.map(({t,x,y,w,pl,sex=0,stain},i)=>{
   for(let row=0;row<labels.length;row++){
     const E=row?A:B;
     E.setPlane(pl);E.setSex(sex);
     if(stains){E.setPathology(sx0);E.setStain(stainIds[row])}
-    else if(group)E.setPathology(groupIds[row]);
+    else if(group){E.setPathology(groupIds[row]);if(modes)E.setStain(stain)}
     else if(compare)E.setPathology(row?other.id:sx0);
     else if(paired)E.setPathology(row?sx0:normal);
     writePng(path.join(tmp,i+'_'+row+'.png'),S,S,raster(E,x,y,w,S))

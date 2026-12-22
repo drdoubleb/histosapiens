@@ -186,6 +186,7 @@ function buildCoronal(){
   const ptS=s=>EL(s*13,262.6,1.45,2.7,0,2),ptI=s=>EL(s*22.5,298.4,1.5,2.7,s*0.7,2),ptSh=[[ptS(1),ptI(1)],[ptS(-1),ptI(-1)]];
   both(s=>add('Thyroid',SP(sgn([[12.2,252],[19,245],[28,251],[32.5,270],[29,290],[20,299],[13,292],[12,272]],s),2),0,thyroid,{pt:ptSh[s>0?0:1]}));
   addMelPrimary();
+  addHistioSkin();
   pcaDeposits();
   addFtc(ORG.find(o=>o.fn===thyroid&&o.sh.bx0>0));
   NEW(add('Ilium',EL(124,858,1.88,1.56,0.48,0.5),0.26,flMarrow,{path:'fl',red:0.85}));
@@ -261,6 +262,7 @@ function buildCoronal(){
     for(const v of a.ports){v.atr=a;v.fn=inlet;if(v.w)v.tcl=inletTile}}
   add('Heart',SP([[-6,392],[18,388],[42,398],[62,420],[77,455],[84,492],[80,520],[63,533],[30,537],[-5,534],[-29,521],[-39,492],[-38,452],[-30,416]],4,true),0.48,heart,{grv:[[-37.6,447.75,4800,5],[72.5,441.9,4800,5.5]]});
   reactiveNodes(true);
+  histioNodes(true);
   chlNodes();
   const nodes=thoracicNodes();
 
@@ -349,6 +351,7 @@ function buildCoronal(){
       const u=(Y-y0)/(y1-y0),m=sstep(0.1,0.3,u)*sstep(0.9,0.7,u);
       bone(x,y,px,dep+0.07*mx(cw,np),mix(mn(ct,1),ct,m),red,1-0.92*m,dep===-d?sh:null);if(cw>0.5&&gLab==='Cortical bone')gLab='Subchondral bone'};
     if(s<0)addGct(K);else addOsteo(K);
+    addEcdBone(K);
     if(s>0)addOA(K);
     femora[s]=add('Femur',fm,0,kb(fm,5,0.3,875,1265,true));NEW(add('Femur',fc,0,kb(fc,5,0.3,875,1265,true)));
     const tib=add('Tibia',tb,0,kb(tb,4.5,0.1,1269,1639,false));NEW(add('Tibia',tp,0,kb(tp,4.5,0.1,1269,1639,false)));
@@ -781,6 +784,7 @@ function buildCoronal(){
   // (hil: where a node's hilum is, mm, and the direction inwards from it: here the lower end of the short axis)
   idcAxilla();
   reactiveNodes(false);
+  histioNodes(false);
   flNodes();
   both(s=>{
     const ax=EL(s*152,399,6.5,4.2,s*-0.5,3);
@@ -998,6 +1002,7 @@ function buildCoronal(){
     }
   }
   bank(1);bank(-1);
+  addRddDura();
   // Only a culling envelope. Diffuse infiltration fades out well inside it.
   NEW(add('Cerebrum',mkShape(ellP(-2,51,48,24,0),2,0.85),0,gbmMass,{path:'gbm'}));
   NEW(add('Cerebrum',EL(-48.7,44.5,2.39,2.17,0.58,0.6),0.32,melBrain,{path:'mel'}));
@@ -1005,7 +1010,7 @@ function buildCoronal(){
   NEW(add('Cerebrum',cerebral,0,adCerebrum,{pia,motor:true,path:'alzheimers',ad:true}));
   S.cortex=add('Cerebrum',cerebral,0,cerebrum,{pia,motor:true});
   cl.length=0;   // Release the individual grids captured by bank once the merged surface is built.
-  S.cav=SP(mirrorHalf([[0,12],[35,14],[55,33],[65,70],[64,104],[56,130],[38,142.5],[25,147.5],[17.5,153],[14,160],[9,164],[0,165]]),9);   // (the floor of the posterior fossa funnels down to the foramen magnum)
+  S.cavPts=mirrorHalf([[0,12],[35,14],[55,33],[65,70],[64,104],[56,130],[38,142.5],[25,147.5],[17.5,153],[14,160],[9,164],[0,165]]);S.cav=SP(S.cavPts,9);   // (the floor of the posterior fossa funnels down to the foramen magnum)
   // ---- ear ----
   // The section passes through the external acoustic meatus on each side. From without inwards: the auricle (a plate of elastic cartilage under thin
   // skin, and below the canal the fatty lobule); the canal, its outer part walled by cartilage and its inner part by bone; the tympanic membrane with the
@@ -1058,6 +1063,7 @@ function buildCoronal(){
     NEW(add('External acoustic meatus',canalSh,1.75,earCanal,Object.assign({open:true,any:true},E)));
     NEW(add('External acoustic meatus',ST(sgn([[75,146.5],[70,146.1],[66.2,146.8]],s),[7,6.8,6.2],1),0,(x,y,px)=>{gLab='Fibrous tissue';fibro(x,y,px,0.6,679)}));
     NEW(add('Temporal bone',SP(sgn([[24,146],[30,141],[40,137],[50,131],[58,125],[64,118],[69.5,119],[71,128],[70.5,137],[67,141.5],[66,147],[66.5,152.5],[69,156],[68,162],[63.5,166.5],[59,166],[56.5,161],[52,158.5],[46,158.5],[40,157.5],[33,154.5],[27,151.5],[22.5,149.5]],s),2),0,temporalBone,{holes:[canalSh,cavSh,iamSh]}))});
+  addHistioSkull();
   add('Skull',S.cav,7.4,skullFn);
   neckNodes(false);
   carotidSheaths();
@@ -1066,6 +1072,8 @@ function buildCoronal(){
   addIntercostals(ribs);
   add('Mediastinal and extrapleural fat',SP(mirrorHalf([[0,300],[46,307],[108,325],[134,362],[141.5,384],[145,430],[144,500],[142,537],[138,566],[60,551],[0,546]]),2),0,cavFat);
   // Reuse the four outlines to name the fat immediately around the kidneys and adrenals, behind the vessels and ureters.
+  addEcdRind(kR,kL);
+  addEcdCoat();
   for(const sh of [kR.sh,kL.sh])add('Perirenal fat',sh,6,cavFat);
   for(const sh of [S.adR,S.adL])add('Perirenal fat',sh,2.5,cavFat);
   // The fold carrying the gastric vessels lies between the porta,

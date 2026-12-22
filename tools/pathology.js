@@ -38,13 +38,21 @@ for(const c of cases){
   const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
   if(c.id==='lichen-sclerosus')assert.deepEqual(sections,[1],c.id);
-  if(['porokeratosis','alopecia','celiac','alzheimers','oa','pv','et','pre-pmf','pmf','cml','mfs','lgfms','reactive','tb','giardia','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al'].includes(c.id))assert.deepEqual(sections,[0],c.id);
+  if(['porokeratosis','alopecia','celiac','alzheimers','oa','pv','et','pre-pmf','pmf','cml','mfs','lgfms','reactive','tb','giardia','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(['fap','hgsc','uc','crohn'].includes(c.id))assert.deepEqual(sections,[0,1],c.id)
 }
 // Previously shared links should still reach the same tissue, even if
 // a finding has a new caption, position or place in its itinerary.
 for(const [id,finding,part] of [
   ['amyloid','marrow-clone','AL · plasma cell'],
+  ['lch','eosinophilic-abscess','eosinophilic abscess'],
+  ['lch','epidermis','epidermal involvement'],
+  ['ecd','touton-cell','Touton giant cell'],
+  ['ecd','perirenal-rind','foamy histiocyte'],
+  ['ecd','osteosclerosis','fibrosis'],
+  ['rdd','emperipolesis','engulfed lymphocyte'],
+  ['rdd','plasma-cells','Plasma cell'],
+  ['rdd','dural-cells','large histiocyte'],
   ['myeloma','marrow-clone','Myeloma · plasma cell'],
   ['myeloma','perinuclear-hof','perinuclear hof'],
   ['myeloma','binucleate-cell','binucleate plasma cell'],
@@ -326,6 +334,7 @@ const markers={
   reactive:/Reactive node · /,tb:/Tuberculosis · /,giardia:/Giardia · /,
   amyloid:/(?:Amyloid|AL) · /,myeloma:/Myeloma · /,'myeloma-al':/(?:Myeloma|Amyloid) · /,
   uip:/UIP · /,nsip:/NSIP · /,
+  lch:/Langerhans cell histiocytosis · |^Eosinophil$/,ecd:/Erdheim–Chester disease · /,rdd:/Rosai–Dorfman disease · /,
   'renal-vhl':/Clear cell (?:RCC|renal cell carcinoma)|Renal cyst/,
   'serous-cystadenoma':/Serous cystadenoma|Simple pancreatic cyst/,
   hemangioblastoma:/Hemangioblastoma/,
@@ -399,6 +408,13 @@ const findings=new Map([
   ['Ductal carcinoma in situ','comedo necrosis'],['Foam cells','foam cell'],['Fibrous cap','fibrous cap'],
   ['Cholesterol clefts','cholesterol cleft'],['Dystrophic calcification','dystrophic calcification']
 ]);
+// Some views are centred between two lesions, or frame the organ beside one.
+// Test the lesion inside the frame.
+const probes=new Map([
+  ['ecd/knees',[105,1180]],['ecd/perirenal-tissue',[112.8,752]],
+  ['rdd/neck-nodes',[52.047,203.685]],['rdd/plasma-cells',[52.1525,203.6302]],
+  ['rdd/dural-plaque',[-40.1533,18.3]]
+]);
 const N=24;
 let fields=0,tiles=0;
 for(const c of cases){
@@ -428,8 +444,9 @@ for(const c of cases){
       const tuft=c===amyloid&&st.id==='renal-comparison';
       // The two sarcomas share a camera but occupy separate compartments.
       const thigh=st.id==='thigh-overview',superficial=c.id==='mfs';
-      const x=thigh?(superficial?164500:145000):chest?-77000:tuft?-100377:st.x*1000,
-        y=thigh?(superficial?1070000:1080000):chest?539000:tuft?752145:st.y*1000,tag=c.id+' / '+st.t+' / '+sex;
+      const probe=probes.get(c.id+'/'+st.id);
+      const x=probe?probe[0]*1000:thigh?(superficial?164500:145000):chest?-77000:tuft?-100377:st.x*1000,
+        y=probe?probe[1]*1000:thigh?(superficial?1070000:1080000):chest?539000:tuft?752145:st.y*1000,tag=c.id+' / '+st.t+' / '+sex;
       const target=c.id==='pdac'&&pdacAnatomy.get(st.id);
       if(target){
         E.setPathology(c.id);

@@ -483,4 +483,16 @@ module.exports=[
       ...(path==='invasive-mole'?[[-74.6,816,'intramural villi'],[-71.15,824.85,'invasive front'],[-79.00172,815.93787,'serosa']]:[]),
       ...(path==='partial-mole'?[[-65.092,782.033,'pseudoinclusion'],[-65.572,785.829,'nucleated fetal red cell']]:
         [[-66.366,783.134,'karyorrhexis'],[-7.7,834,'posterior decidua']])].map(p=>[1,0,...p])})),
+  // The pixel sizes straddle the fades of the cells (1.25 to 8), of the fat
+  // and collagen among them, and of the fibrous strands and nodal lattice.
+  ...[['lch','skull, node and skin',[[23.5,7.8,'centre of the skull lesion'],[17.96,9.71,'bevelled inner table'],[16.43,7.5,'edge in the diploe'],[29.51,7.68,'far edge'],[23,4.65,'periosteum'],[23,10.53,'dura'],
+      [22.0083,8.5564,'eosinophilic abscess'],[52.047,203.685,'sinus'],[55.65,203,'nodal capsule'],[52.7,206.35,'hilum side'],
+      [106.17,291.61,'epidermis'],[104.7,291.62,'end of the skin lesion'],[105.6,293.75,'dermis into fat']]],
+    ['ecd','femora, tibiae, perinephric and periaortic fat, skin',[[105,1180,'femoral metadiaphysis'],[-105,1180,'right femur'],[84.2,1180,'femoral cortex'],[105,1130.6,'upper end in the shaft'],[105,1226.4,'lower end'],[84,1292.1,'upper end in the tibia'],[84,1378,'lower end in the tibia'],
+      [104.1342,1176.269,'Touton cell'],[84,1312,'tibia'],[-84,1312,'right tibia'],[110.85,752,'renal capsule and rind'],[114.6,752,'rind and fat'],[-112.42,752,'rind and colon'],[95,796.9,'below the kidney'],
+      [18.47,738,'adventitia and coat'],[21.59,738,'coat and fat'],[18,795.3,'lower end of the coat'],[104.7,291.9,'end of the skin lesion'],[105.6,293.75,'dermis into fat']]],
+    ['rdd','cervical nodes, dura and skin',[[52.047,203.685,'sinus'],[56.4,204,'sinus and thick capsule'],[57.05,204,'capsule and fat'],[47.7,204.5,'hilum'],[-52.5,204.47,'right node'],[54,269,'lower node'],
+      [-40.1533,18.3,'plaque'],[-40,15.43,'dura and plaque'],[-40,20.97,'plaque and cortex'],[-53.13,31.13,'lateral end of the plaque'],[-27.02,14.71,'medial end of the plaque'],
+      [105.494,291.998,'dermal nodule'],[107.3,292.05,'end of the skin lesion'],[105.6,293.75,'dermis into fat']]]
+  ].map(([path,about,points])=>({name:path,path,about,px:[0.2,0.5,1,1.3,1.8,2.8,4,5,7,7.9,8.1,10,14,16,24,32,50,64,128,300],tiles:1,points:both(0,points)})),
 ];

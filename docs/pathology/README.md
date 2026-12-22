@@ -10,7 +10,7 @@ Each finding opens in H&E or the stain that shows its teaching point. On a phone
 
 ![The invasive mole in p57, the stain and diagnosis menus, and the partial mole at the same magnification](guided-stains.jpg)
 
-The [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [lymph node](#reactive-follicular-hyperplasia), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [hydatidiform mole](#hydatidiform-moles), [uterine trophoblast](#uterine-trophoblast) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. Both cases with AL amyloidosis include Congo red and polarized views. There are special stains for [tuberculosis](#pulmonary-tuberculosis) and [giardiasis](#giardiasis). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
+The [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [lymph node](#reactive-follicular-hyperplasia), [histiocytic](#histiocytic-neoplasms), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [hydatidiform mole](#hydatidiform-moles), [uterine trophoblast](#uterine-trophoblast) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. Both cases with AL amyloidosis include Congo red and polarized views. There are special stains for [tuberculosis](#pulmonary-tuberculosis) and [giardiasis](#giardiasis). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
 
 ## Papillary thyroid carcinoma
 
@@ -562,6 +562,50 @@ In the left axilla, look for small centrocytes with cleft nuclei and scattered l
 Switch between **CD20** and **CD3** to separate neoplastic B cells from accompanying T cells. Compare [CD10 and BCL2 in the node](#compare-one-follicle) with [CD20 along an iliac trabecula](https://www.drdoubleb.com/histosapiens/#case=fl&finding=paratrabecular-infiltrate&stain=cd20). In this example, CD10 staining is weaker in marrow. The panel illustrates one pattern of expression. It cannot establish a specific genetic rearrangement or grade.
 
 ![Follicles, centrocytes and paratrabecular lymphoma in H&E, CD20, CD3, CD10 and BCL2](fl-markers.webp)
+
+## Histiocytic neoplasms
+
+Three cases share one field in the skin of the left shoulder. [Start there](https://www.drdoubleb.com/histosapiens/#case=lch&finding=skin-cells&stain=he) and switch between **LCH**, **ECD**, **RDD** and **Normal**. Compare the size of the histiocytes first, then the nuclei, then the cells around them.
+
+| | Langerhans cell histiocytosis | Erdheim–Chester disease | Rosai–Dorfman disease |
+|---|---|---|---|
+| Histiocyte | Oval cell with a grooved or folded nucleus | Foamy cell with a small round nucleus, and Touton giant cells | Very large pale cell with a round nucleus and prominent nucleolus |
+| Company | Eosinophils | Fibrosis and a few lymphocytes | Lymphocytes and plasma cells, some lymphocytes inside the histiocytes |
+| S100 | Positive | Negative in this example | Strongly positive |
+| CD1a and langerin | Positive | Negative | Negative |
+| CD163 | Negative | Positive | Positive |
+
+![Normal, LCH, ECD and RDD in a cervical node, the skin of the shoulder and the dermis at high power](histiocytoses.webp)
+
+[Compare S100 across the group](https://www.drdoubleb.com/histosapiens/#case=rdd&finding=skin-cells), then **CD1a** and **CD163**. S100 alone does not separate LCH from RDD. In LCH, CD1a outlines the membrane and langerin gives a granular pattern in the cytoplasm. A few CD163-positive macrophages lie among the negative Langerhans cells.
+
+![H&E, S100, CD1a, langerin and CD163 in the same dermal field in Normal, LCH, ECD and RDD](histiocytoses-stains.webp)
+
+### Langerhans cell histiocytosis
+
+[Start in the left parietal bone](https://www.drdoubleb.com/histosapiens/#case=lch). The infiltrate replaces the full thickness of the bone, with a wider gap in the outer table than in the inner table. At the [eroded edge](https://www.drdoubleb.com/histosapiens/#case=lch&finding=bone-edge), osteoclasts sit in shallow bays while larger multinucleated giant cells lie free in the infiltrate. Look for [grooves along the nuclei](https://www.drdoubleb.com/histosapiens/#case=lch&finding=grooved-nuclei), then for an [eosinophilic abscess](https://www.drdoubleb.com/histosapiens/#case=lch&finding=eosinophilic-abscess) with granular necrosis at its center.
+
+![Normal skull above, then the lytic lesion, its eroded edge, grooved nuclei with eosinophils and an eosinophilic abscess](lch.webp)
+
+In the [left upper jugular node](https://www.drdoubleb.com/histosapiens/#case=lch&finding=cervical-node), the same cells fill the sinuses and spare the lymphoid tissue between them. In the skin they lie close under the epidermis and enter it. Use [langerin](https://www.drdoubleb.com/histosapiens/#case=lch&finding=epidermis) to compare the rounded lesional cells with the slender processes of normal epidermal Langerhans cells.
+
+### Erdheim–Chester disease
+
+[Compare both knees](https://www.drdoubleb.com/histosapiens/#case=ecd). Sclerosis fills the ends of the femoral and tibial shafts and stops short of the bone next to the joints. The [thickened trabeculae](https://www.drdoubleb.com/histosapiens/#case=ecd&finding=osteosclerosis) enclose collagen and sheets of foamy histiocytes. In a [Touton giant cell](https://www.drdoubleb.com/histosapiens/#case=ecd&finding=touton-cell), a wreath of nuclei separates a smooth pink center from a foamy rim.
+
+![Normal tissue above Erdheim–Chester disease in the distal femur, at a Touton giant cell, around the left kidney and beside the aorta](ecd.webp)
+
+Follow the same tissue into the retroperitoneum. A [rind of fibrosis and histiocytes](https://www.drdoubleb.com/histosapiens/#case=ecd&finding=perirenal-tissue) surrounds each kidney outside its capsule. A [second layer](https://www.drdoubleb.com/histosapiens/#case=ecd&finding=periaortic-coat) lies outside the aortic adventitia. These are the tissues behind the terms hairy kidney and coated aorta on CT.
+
+### Rosai–Dorfman disease
+
+[Compare the two sides of the neck](https://www.drdoubleb.com/histosapiens/#case=rdd), then open the [left upper jugular node](https://www.drdoubleb.com/histosapiens/#case=rdd&finding=cervical-node). Large pale histiocytes expand the sinuses until only islands of lymphoid tissue remain. At [high power](https://www.drdoubleb.com/histosapiens/#case=rdd&finding=emperipolesis), look for intact lymphocytes in clear spaces inside the histiocytes. [S100](https://www.drdoubleb.com/histosapiens/#case=rdd&finding=engulfed-cells) leaves the engulfed cells blue against the brown cytoplasm.
+
+![Normal tissue above Rosai–Dorfman disease in a cervical node, an expanded sinus, emperipolesis and a plaque on the dura](rdd.webp)
+
+A [plaque on the right cerebral dura](https://www.drdoubleb.com/histosapiens/#case=rdd&finding=dural-plaque) pushes the cortex inward and can be mistaken for a meningioma on imaging. Compare its [bands of collagen](https://www.drdoubleb.com/histosapiens/#case=rdd&finding=dural-cells) with the node. Fibrosis can make the histiocytes harder to find outside lymph nodes.
+
+**Limits of the model.** Each case shows one typical pattern. S100 is positive in a minority of cases of Erdheim–Chester disease, and mixed LCH and ECD occurs. The shoulder lesion of ECD was placed for comparison. Its usual skin lesions are yellow plaques around the eyes. The panel omits CD68, factor XIIIa, cyclin D1, OCT2 and BRAF V600E. Molecular testing for alterations in the MAPK pathway is part of the workup and cannot be read from this slide. The mandible, pituitary stalk, lungs and heart are common or important sites that these sections leave normal.
 
 ## Myeloproliferative neoplasms
 

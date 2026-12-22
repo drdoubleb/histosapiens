@@ -6,7 +6,10 @@ const mmDefects=[
   [18200,7430,3200,2670,1,0],
   [31700,8660,2360,2110,0.98,0.199],
   [145780,514130,3550,5060,1,0],
-  [-116000,867500,6800,4450,0.78,0.626]
+  [-116000,867500,6800,4450,0.78,0.626],
+  // Langerhans cell histiocytosis, left parietal bone (08histio_bone.js).
+  // The centre lies near the outer table, which is therefore the wider hole.
+  [23000,5400,7000,6400,0.998,0.06]
 ];
 // Smooth irregularity at low power. The smaller scallops share the
 // same arc coordinates as the osteoclasts on the eroded surface.
@@ -78,7 +81,7 @@ function mmCutRoom(x,y,rim,px=0,d){
         }
         oE+=0.73+w*(0.15*speck(x/1.1,y/1.1)+sstep(4,0,z)*(0.24+0.18*cos(arc*4.2)));
         oH+=mix(0.31,0.092+H,w);
-        gLab='Myeloma · osteoclast';
+        gLab=rim.tag||'Myeloma · osteoclast';
         return -1e9
       }
       return mn(z,edge)
