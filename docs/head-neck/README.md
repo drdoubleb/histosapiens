@@ -72,6 +72,10 @@ The cavernous sinuses and the posterior clinoid processes lie to either side of 
 
 Below the clivus follow **Longus capitis** from its short tendons down in front of the atlas. **Rectus capitis anterior** lies behind it. **Longus colli** starts on the tubercle of the atlas and continues to the fat of the mediastinum. All three lie a little to the side of the midline and are projected onto this section.
 
+At **Basion** follow the clivus to its lower tip. The cortex runs round it without a break. The **apical ligament of the dens** passes from the tip of the dens to its underside, with the upper band of the cruciate ligament behind it. The **anterior atlanto-occipital membrane** reaches from its front to the upper border of the atlas. On the inner side the **tectorial membrane** takes up more and more of the dura on its way into the canal. Loose tissue fills the space above the dens. At the back rim of the foramen magnum the dura turns into the canal over the occipital bone.
+
+![Lower end of the clivus and the back rim of the foramen magnum, before and after](basion.webp)
+
 The sensory patch is representative. The [distribution of mature olfactory neurons in humans](https://pubmed.ncbi.nlm.nih.gov/34538025/) varies across the mucosa.
 
 ## Mouth, tongue and teeth

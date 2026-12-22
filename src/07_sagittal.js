@@ -579,6 +579,15 @@ function buildSagittal(){
   const cc=[[16,155],[16,172],[16,200],[18,240],[24,285],[40,340],[58,400],[64,460],[60,520],[50,580],[42,640],[38,700],[42,750],[52,790],[64,825],[68,860],[60,890],[48,908],[40,916]];
   const cv=mkCurve(crSpline(cc,false,1),52,1),tab=spineTable(cv.L),vi=n=>tab.v.find(c=>c.name===n);
   const sConus=vi('L1').s0+vi('L1').h+3,sDura=vi('S2').s0+vi('S2').h;
+  // The lower end of the clivus. The outline of the bone runs up inside the skull's as far as y 138, so that its closed end is out of reach.
+  S.tip=mkShape(crSpline([[-1.74,138],[-1.4,140],[-1.04,142],[-0.7,144],[-0.34,146],[0,148],[0.3,149.6],[0.72,151.1],[1.28,152.6],[2,154],[2.85,155.25],[3.85,156.25],[4.85,156.9],[5.75,157.15],[6.55,156.95],[7.08,156.35],[7.25,155.4],
+    [7.13,154],[6.89,152],[6.6,150],[6.28,148],[5.96,146],[5.6,144],[5.24,142],[4.9,140],[4.56,138]],true,0.1),2.5,0.1);
+  {const lin=mkCurve(crSpline([[8.41,158.5],[8.37,157.5],[8.28,156],[8.09,154],[7.84,152],[7.55,150],[7.24,148],[6.92,146],[6.56,144],[6.22,142]],false,0.1),2.5,0.1);curveAt(lin,6.92,146);
+   const arc=sarc(S.cavS,6.92,146)+cvS;
+   NEW(add('Skull',mkShape([-9.2,146,9,146,9,157.5,7.4,157.5,7.4,162.4,-9.2,162.4],1,0.25),0,basion,{tip:S.tip,lin,arc,H:tab.v[0].h,c2:tab.v[1],rec:{bone:S.sph,cx:-0.27,sx:0.963},
+     mem:mkCurve(crSpline([[-8.4,161.7],[-6.9,160.9],[-5.6,160.15],[-3.8,159],[-1.2,157.3],[1.2,155.7],[3,154.4]],false,0.1),7,0.12)}));
+   const back=mkCurve(crSpline([[23.44,160],[23.534,159],[23.605,158],[23.72,157.35],[24.02,156.8],[24.5,156.47],[25.1,156.37],[25.8,156.39],[26.6,156.53],[27,156.61],[27.8,156.79]],false,0.08),2.5,0.1);curveAt(back,26.6,156.53);
+   NEW(add('Dura mater',mkShape([23,155.4,27,155.4,27,158,23,158],1,0.25),0,opisthion,{lin:back,arc:sarc(S.cavS,26.6,156.53)-cvS}))}
   add('Vertebral column',mkShape(strokeP(cc,47,2),2,1.5),0,spine,{cv,tab,sConus,sDura,
     cordR:s=>{if(s>=sConus)return 0;const r=4.4+1.2*(1-sstep(85+tab.c1,135+tab.c1,s))+0.8*sstep(sConus-95,sConus-60,s);return s>sConus-18?r*(sConus-s)/18:r}}); // cervical and lumbar enlargements ease in and out
   opO.skull=S.cavS;
