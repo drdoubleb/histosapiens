@@ -37,9 +37,10 @@ for(const c of cases){
   // in individual cases and in the composed syndrome itineraries.
   const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
-  if(c.id==='lichen-sclerosus')assert.deepEqual(sections,[1],c.id);
-  if(['porokeratosis','alopecia','celiac','alzheimers','oa','pv','et','pre-pmf','pmf','cml','mfs','lgfms','reactive','tb','giardia','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
-  if(['fap','hgsc','uc','crohn'].includes(c.id))assert.deepEqual(sections,[0,1],c.id)
+  if(['lichen-sclerosus','bcc','okc'].includes(c.id))assert.deepEqual(sections,[1],c.id);
+  if(['acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','oa','pv','et','pre-pmf','pmf','cml','mfs','lgfms','reactive','tb','giardia','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
+  if(c.id==='gorlin')assert.deepEqual(sections,[1,0],c.id);
+  if(['lfs','fap','hgsc','uc','crohn'].includes(c.id))assert.deepEqual(sections,[0,1],c.id)
 }
 // Previously shared links should still reach the same tissue, even if
 // a finding has a new caption, position or place in its itinerary.
@@ -117,6 +118,12 @@ for(const [id,finding,part] of [
   ['aml','vertebral-marrow','Myeloblast'],
   ['aml','circulating-blasts','Circulating myeloblast'],
   ['lupus','nose-basal-injury','Apoptotic keratinocyte'],
+  ['lfs','adrenal-mitosis','atypical mitosis'],
+  ['lfs','lace-like-osteoid','malignant osteoid'],
+  ['lfs','dcis','comedo necrosis'],
+  ['gorlin','retraction-cleft','retraction cleft'],
+  ['gorlin','basal-palisade','palisaded basal cells'],
+  ['gorlin','internodular-reticulin','internodular tumor'],
   ['gbm','pseudopalisading','pseudopalisading cells'],
   ['med','homer-wright-rosette','Homer Wright rosette'],
   ['cowden','capillary-loop','capillary loop'],
@@ -346,6 +353,8 @@ const markers={
   ptc:/papillary (?:thyroid carcinoma|microcarcinoma)/i,
   colon:/adenocarcinoma/i,
   adenoma:/Tubular adenoma/i,
+  acc:/Adrenocortical carcinoma/,bcc:/Basal cell carcinoma · /,
+  okc:/Odontogenic keratocyst · /,dnmb:/Nodular medulloblastoma · /,
   gbm:/Glioblastoma/,med:/Medulloblastoma/,
   ftc:/follicular thyroid carcinoma/i,lung:/Lung adenocarcinoma/,
   gct:/Giant cell tumor/,
@@ -368,6 +377,11 @@ const pdacAnatomy=new Map([
 // Check the specific architecture at the center of selected fields. An
 // undifferentiated patch labelled only by case would also pass markers.
 const findings=new Map([
+  ['acc/adrenal-necrosis','geographic necrosis'],['acc/adrenal-mitosis','atypical mitosis'],
+  ['acc/adrenal-invasion','capsular invasion'],['bcc/peripheral-palisading','peripheral palisading'],
+  ['bcc/retraction-cleft','retraction cleft'],['okc/corrugated-parakeratin','corrugated parakeratin'],
+  ['okc/basal-palisade','palisaded basal cells'],['okc/daughter-cyst','daughter cyst'],
+  ['dnmb/neuronal-differentiation','pale nodule'],['dnmb/internodular-mitosis','mitotic figure'],
   ['Junctional nests','junctional nest'],['Pagetoid spread','pagetoid spread'],
   ['Dermal invasion','dermal invasion'],['Variable melanin','melanin'],
   ['Dermal mitosis','mitotic figure'],['Deep invasive edge','dermal invasion'],
@@ -1094,10 +1108,13 @@ for(const px of [0.5,1,2,3,4,8]){
 // Syndromes share individual lesions, without inheriting unrelated
 // disease at other sites, including thrombus and distant deposits.
 for(const [id,other,excluded] of [
+  ['lfs','idc',['right-axillary-node','nodal-deposit']],
+  ['gorlin','med',['fourth-ventricular-extension','homer-wright-rosette']],
   ['fap','colon',['middle-colic-nodes','second-middle-colic-node','liver-metastasis','second-liver-metastasis','brain-metastasis']],
   ['vhl','rcc',['renal-vein-thrombus','viable-tumor-in-vein']],
   ['vhl','pdac',['biliary-obstruction','angulated-glands']]
 ])for(const sx of [0,1])for(const key of excluded){
+  if(other==='idc'&&sx===1)continue;
   const {x,y,pl}=cases.find(c=>c.id===other).stops.find(s=>s.id===key);
   E.setSex(sx);E.setPlane(pl);
   const at=c=>{E.setPathology(c);return E.identify(x*1000,y*1000,1)};

@@ -34,6 +34,14 @@ On the opposite side of the nodule, a plug of tumor is attached to the wall of a
 
 The right iliac wing and left femoral neck contain two separate deposits. Compare **Normal** and **Pathology** to see which trabeculae and marrow spaces the tumor replaces. Look for the pink colloid that links these deposits to the thyroid. The bone lesions illustrate spread through the bloodstream. Compare the cervical nodal spread in the papillary carcinoma case.
 
+## Adrenocortical carcinoma
+
+[Open the right adrenal mass](https://www.drdoubleb.com/histosapiens/#case=acc) and choose **Normal** to locate the original gland above the kidney. Return to the tumor and follow the fibrous capsule along its lower edge. A strip of adrenal cortex retains its normal zones.
+
+![Right adrenal mass, compressed gland, necrosis and hemorrhage, and growth through the capsule into fat](acc.webp)
+
+Within the mass, branching sinusoids separate broad trabeculae of cells with pleomorphic nuclei. Find a [tripolar mitotic figure](https://www.drdoubleb.com/histosapiens/#case=acc&finding=adrenal-mitosis). In [Capsular invasion](https://www.drdoubleb.com/histosapiens/#case=acc&finding=adrenal-invasion), trace tumor through the full thickness of the capsule into fat. The case shows local invasion and omits venous invasion and distant spread.
+
 ## Colon adenocarcinoma
 
 In the sagittal section, an ulcerated transverse colon mass extends through the muscularis propria into mesocolic fat. Compare the two middle colic nodes with the normal slide. Each contains a partial deposit. The coronal section shows two hepatic metastases, the larger with central necrosis, and a focus at the cerebral grey–white junction. Portal drainage helps explain the common pattern of liver involvement. The brain deposit illustrates a less common presentation of advanced disease.
@@ -176,6 +184,18 @@ The sagittal section shows a dense tumor centered in the cerebellar vermis. Its 
 ![Midline cerebellar mass, fourth ventricle, cerebellar margin, rosette and mitotic activity](med.webp)
 
 At higher power, look for tightly packed cells with very little visible cytoplasm, mitotic figures and small apoptotic bodies. In **Homer Wright rosette**, a ring of nuclei surrounds a solid core of pink fibrillary neuropil. Compare that core with the open lumen of the nearby capillary. This example shows classic histology. Molecular classification requires additional testing.
+
+## Desmoplastic/nodular medulloblastoma
+
+[Open the coronal section](https://www.drdoubleb.com/histosapiens/#case=dnmb) and trace the cerebellar folds around the mass in the right hemisphere. Look for pale islands within the darker tumor. Each island contains round, relatively uniform nuclei spaced apart by fibrillary pink neuropil. In the intervening bands, the primitive cells have crowded angular nuclei and more frequent mitoses.
+
+![A hemispheric mass, pale islands, differentiating cells near the edge of a nodule and a mitosis in the cellular band](dnmb.webp)
+
+[Start in H&E](https://www.drdoubleb.com/histosapiens/#case=gorlin&finding=internodular-reticulin&stain=he) and pick an island. Switch to [Reticulin](https://www.drdoubleb.com/histosapiens/#case=gorlin&finding=internodular-reticulin) without moving the field. The black network of fibers fills the spaces between the islands and spares their interiors. Compare the size of these nodules with the small rings of cells in the [classic medulloblastoma](https://www.drdoubleb.com/histosapiens/#case=med&finding=homer-wright-rosette).
+
+![Matched H&E and silver stains show reticulin-rich bands surrounding reticulin-free nodules at three magnifications](dnmb-reticulin.webp)
+
+This [histologic pattern](https://pmc.ncbi.nlm.nih.gov/articles/PMC8095556/) is strongly associated with sonic hedgehog (SHH) activation. Molecular testing establishes the tumor group. A related pattern, medulloblastoma with extensive nodularity, has larger, often coalescing nodules with little intervening primitive tumor. The slide illustrates the desmoplastic/nodular pattern.
 
 ## Lung adenocarcinoma
 
@@ -495,6 +515,24 @@ Try a [tangential cut through a nearby follicle](https://www.drdoubleb.com/histo
 
 ![Normal scalp above alopecia areata. Inflammation around and within a hair bulb, a pigment cast and an adjacent miniaturized follicle.](alopecia.webp)
 
+## Basal cell carcinoma
+
+[Open the forehead](https://www.drdoubleb.com/histosapiens/#case=bcc) in the sagittal section. Two hair follicles bracket the nodular tumor. At the [epidermal connection](https://www.drdoubleb.com/histosapiens/#case=bcc&finding=epidermal-connection), choose **Normal** and trace the single row of basal cells. Switch back to **Pathology**. Where the nest attaches, basaloid tumor cells replace that row and meet the pink spinous keratinocytes. Along the edge facing the stroma, the long axes of the nuclei line up perpendicular to the contour. A clear cleft separates parts of this palisade from the pale mucinous stroma.
+
+![Deep nodular growth, epidermal attachment, peripheral palisading, retraction clefts and superficial buds on the forehead](bcc.webp)
+
+Move down the forehead to the [superficial basal cell carcinoma](https://www.drdoubleb.com/histosapiens/#case=bcc&finding=superficial-bcc). Zoom in on the four buds. The normal basal row resumes between them. Compare how much uninvolved dermis remains beneath the two [growth patterns](https://dermnetnz.org/topics/basal-cell-carcinoma-pathology).
+
+[Compare the original and revised attachments at high power.](bcc-before.webp) The top row shows the original model, which incorrectly carried the normal basal row across each attachment. The bottom row shows the correction.
+
+## Odontogenic keratocyst
+
+[Follow the mandibular cortex](https://www.drdoubleb.com/histosapiens/#case=okc) around the scalloped, keratin-filled cavity. This sagittal plane passes through the anterior mandible below an incisor. The posterior mandible, a common site for these cysts, lies outside the section.
+
+![Keratocyst below the lower incisor, thin epithelial lining, parakeratin with retained nuclei and a daughter cyst in the wall](okc.webp)
+
+At the lower edge of the cyst, start with the dark palisade of basal cells. Follow the thin, even squamous lining toward the lumen and find the flattened nuclei retained in the wavy surface keratin. The [daughter cyst](https://www.drdoubleb.com/histosapiens/#case=okc&finding=daughter-cyst) in the fibrous wall has its own epithelial lining.
+
 ## Cutaneous melanoma
 
 Start on the [lateral right upper arm](https://www.drdoubleb.com/histosapiens/#case=mel). The skin surface is on the left. Uneven nests merge along the epidermal junction, extending beyond the deeper nodule. In **Pagetoid spread**, find individual large, pale melanocytes high among the keratinocytes.
@@ -617,7 +655,7 @@ A [plaque on the right cerebral dura](https://www.drdoubleb.com/histosapiens/#ca
 
 ![CD61 highlights the distribution and size of megakaryocytes and labels platelets in ventricular blood](mpn-cd61.webp)
 
-[Select reticulin in overt PMF](https://www.drdoubleb.com/histosapiens/#case=pmf&finding=reticulin&stain=reticulin) and follow the black fibers away from the sinusoids. How often do they cross? Switch back to Normal to see the fine scaffold around the vessels. This silver stain models marrow fibers only.
+[Select reticulin in overt PMF](https://www.drdoubleb.com/histosapiens/#case=pmf&finding=reticulin&stain=reticulin) and follow the black fibers away from the sinusoids. How often do they cross? Switch back to Normal to see the fine scaffold around the vessels. In the myeloproliferative cases the silver stain shows marrow fibers. In [desmoplastic/nodular medulloblastoma](#desmoplasticnodular-medulloblastoma) it highlights fibers between nodules.
 
 ![Reticulin at low and higher power in the same six views, with extensive intersecting fibers in overt primary myelofibrosis](mpn-reticulin.webp)
 
@@ -790,6 +828,22 @@ On the anterior mitral leaflet, Libman–Sacks vegetations sit on both surfaces 
 In the lower row, compare the small, intensely pink keratinocytes and their dark, condensed nuclei with the pale, vacuolated cells beside them. The upper row shows an earlier rendering in which the pale rim extended into the space between cells.
 
 ![Earlier and corrected views of basal injury on the nose at two magnifications and on the forearm](lupus-basal.webp)
+
+## Li-Fraumeni syndrome
+
+[Follow 17 findings](https://www.drdoubleb.com/histosapiens/#case=lfs) in four independent primary tumors. A germline pathogenic variant in *TP53* confers an autosomal dominant predisposition to cancer, often at young ages. These tumors can arise years apart. The [Li-Fraumeni spectrum](https://www.nature.com/articles/s41431-020-0638-4) also includes soft tissue sarcomas. Finding a *TP53* variant in a tumor alone does not establish its presence in the germline.
+
+![Atypical adrenal mitosis, pseudopalisading in glioblastoma, lace-like osteoid in osteosarcoma and infiltration of breast fat by carcinoma](lfs.webp)
+
+Start with [adrenocortical carcinoma](#adrenocortical-carcinoma), a particularly important clue in a child. Move to the brain and trace the palisade of glioblastoma cells around necrosis. In the distal femur, look for delicate strands of osteoid laid down by malignant cells. The last four findings use the female sagittal section and show invasive breast carcinoma and adjacent ductal carcinoma in situ. The axillary metastasis is confined to the separate [breast case](https://www.drdoubleb.com/histosapiens/#case=idc).
+
+## Gorlin syndrome
+
+[Open the 15 findings](https://www.drdoubleb.com/histosapiens/#case=gorlin) in nevoid basal cell carcinoma syndrome (NBCCS). This autosomal dominant predisposition involves *PTCH1* or *SUFU*, two genes that normally restrain Hedgehog signaling. The tour combines findings seen across patients. Their likelihood varies with the [gene involved](https://www.cancer.gov/types/skin/hp/skin-genetics-pdq).
+
+1. Start with the [nodular and superficial basal cell carcinomas](#basal-cell-carcinoma). Multiple basal cell carcinomas at an unusually young age are a clue to the syndrome.
+2. In the same section, move to the [odontogenic keratocyst](#odontogenic-keratocyst). Jaw keratocysts are particularly characteristic of *PTCH1*-related disease and are unusual in *SUFU*-related disease.
+3. Switch to the coronal section for [desmoplastic/nodular medulloblastoma](#desmoplasticnodular-medulloblastoma). The risk of medulloblastoma in early childhood is higher with *SUFU* pathogenic variants. In a [series of 16 children with Gorlin syndrome and medulloblastoma](https://doi.org/10.3389/fonc.2021.756025), nine tumors had desmoplastic/nodular histology, six had extensive nodularity and one had classic histology.
 
 ## Von Hippel–Lindau syndrome
 

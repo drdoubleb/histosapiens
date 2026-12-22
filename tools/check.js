@@ -23,7 +23,7 @@ const TESTS=`detail coverings urethra venous alveoli bowel glands gastric gastri
   valves maturation nephron sweat ileocecal retinal ciliary lashes cortical sulci hippocampus diencephalon cerebellum brainstem cord neck ear eye
   head-glands larynx oral sinonasal conduction cardiac-valves endocardium thoracic-vessels bronchi thoracic-airway pulmonary chest-wall mediastinum
   nodes landmarks pathology library-scale fl-stains chl-stains reactive tb giardia hgsc stic placenta moles gestational mfs lgfms derm ibd celiac
-  alzheimers oa mpn mpn-blood mpn-fibrosis mpn-spleen histio`.split(/\s+/);
+  alzheimers oa mpn mpn-blood mpn-fibrosis mpn-spleen histio syndromes`.split(/\s+/);
 const BROWSER=['viewer','labels','atlas','cases','links','tests/gestational'],SCANS=8;
 const ORDER=['build','fuzz','tiles','scan','tour stops',...TESTS,'diff','noworker',...BROWSER,'lod','set-up','reference','page','tour length'];
 
