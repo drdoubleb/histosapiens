@@ -728,6 +728,7 @@ function eye(x,y,px,d,o){
     if(rho>5.9&&dc>-140){
       dc=sMax(dc,mn(gp,ga),130);
       if(gm<0)gp=dc;else ga=dc}
+    if(ga<24&&rho>3&&rho<5&&pathOn('lisch')&&lischNodule(x,y,px,ly,ga))return;
     if(iris&&gp>0&&ga>0){gOrg='Eye · iris';
       const pigment=mix(46,30,sstep(6.28,6.47,rho));
       if(gp<pigment||rho<1.722){gLab='Iris pigment epithelium';oE+=0.4;oK+=1.3-0.4*sstep(6.28,6.47,rho);oY+=0.6;return}                                 // it curls round the pupillary margin

@@ -68,6 +68,12 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
         ['BCC','bcc'],['OKC','okc'],['ACC','acc'],['desmoplastic medulloblastoma','dnmb'],
         ['medulloblastoma','med'],['TP53','lfs'],['Li-Fraumeni','lfs'],['NBCCS','gorlin'],
         ['nevoid basal cell carcinoma syndrome','gorlin'],['PTCH1','gorlin'],['SUFU','gorlin'],
+        ['DICER1 syndrome','dicer1'],['PPB','ppb'],['cystic nephroma','cystic-nephroma'],
+        ['Sertoli-Leydig','slct'],['SLCT','slct'],
+        ['von Recklinghausen','nf1'],['cafe au lait','cafe-au-lait'],['Lisch nodules','lisch'],
+        ['plexiform neurofibroma','plexiform-neurofibroma'],['cutaneous neurofibroma','cutaneous-neurofibroma'],
+        ['neurofibromatosis type 2','nf2'],['NF2-related schwannomatosis','nf2'],['merlin','nf2'],
+        ['vestibular schwannoma','vestibular-schwannoma'],['meningioma','meningioma'],['dural tail','meningioma'],['ependymoma','ependymoma'],
         ['Giardia','giardia'],['tuberculosis','tb'],['reactive node','reactive'],
         ['IPF','uip'],['UIP','uip'],['NSIP','nsip'],['osteosarcoma','osteo'],['follicular lymphoma','fl'],
         ['melanoma','mel'],['GBM','gbm'],['butterfly glioma','gbm'],['lung adenocarcinoma','lung'],
@@ -145,7 +151,7 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
         assert.ok(view[2]<blood[2])
       }
     }
-    for(const id of ['vhl','fap','lfs','gorlin']){
+    for(const id of ['vhl','fap','lfs','gorlin','dicer1','nf1','nf2']){
       await visit(id.toUpperCase());await wait(id);
       const first=await field();
       await pg.click('#showNormal');await wait('');assert.notDeepEqual(await field(),first);

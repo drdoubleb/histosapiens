@@ -186,6 +186,8 @@ function buildCoronal(){
   const ptS=s=>EL(s*13,262.6,1.45,2.7,0,2),ptI=s=>EL(s*22.5,298.4,1.5,2.7,s*0.7,2),ptSh=[[ptS(1),ptI(1)],[ptS(-1),ptI(-1)]];
   both(s=>add('Thyroid',SP(sgn([[12.2,252],[19,245],[28,251],[32.5,270],[29,290],[20,299],[13,292],[12,272]],s),2),0,thyroid,{pt:ptSh[s>0?0:1]}));
   addMelPrimary();
+  addCutaneousNeurofibroma();
+  addCafeAuLait();
   addHistioSkin();
   pcaDeposits();
   addFtc(ORG.find(o=>o.fn===thyroid&&o.sh.bx0>0));
@@ -284,6 +286,7 @@ function buildCoronal(){
   NEW(add('Right lung',EL(-106.3,493.5,3.26,3.01,-0.45,0.6),0.32,melLung,{path:'mel'}));
   NEW(add('Right lung',EL(-95.1,331.95,3.75,3.75,0,0.75),0,tbLung,{path:'tb'}));
   NEW(add('Right lung',EL(-114,351.5,7.4,7.4,0,1),0,luMass,{path:'lung'}));
+  addPPB();
   add('Right lung',lungR,0.066,lung,
     lungProfiles(airR,[FIS([[-71,411],[-80,410],[-112,408],[-145,407]]),FIS([[-145,411],[-129,431],[-103,444],[-82,445],[-70,441]])],nodes.right,lungR,[rpa,rs,ri]));
   addDiaphragm([[-137,566],[-100,556],[-55,547],[0,543.5],[40,545],[90,553],[137,566]],false,ivt);
@@ -446,6 +449,7 @@ function buildCoronal(){
   tubeOrg('Uterus',fundus,'gi',{muc:mucEndo,tm:3600,tsm:0,tmp:10500,tad:300,cut:30,mH:0.2,mE:0.23,lace:'Myometrium',sex:0});
   both(s=>tubeOrg('Fallopian tube',adnexa[s],'gi',{fn:tubalAmpulla,muc:mucTubal,wf:tubalMuscle,tm:260,tsm:0,tmp:650,tad:200,vil:1050,cov:mfCovT,cut:25,mH:0.14,mE:0.32,axial:true,sex:0}));
   hgOvaries();
+  addSLCT(rightOvary);
   add('Ovary',rightOvary,0,ovary,{cx:-40,cy:846,sg:-1,sex:0});add('Ovary',leftOvary,0,ovary,{cx:42,cy:844,sg:1,sex:0});
   const prostateShape=EL(0,906.5,17,10.5,0,2);
   const paired=spermaticTract(false,prostateShape);
@@ -782,6 +786,7 @@ function buildCoronal(){
   kR.under=[urR,rra,rrv];kL.under=[urL,lra,lrv];
   renalCarcinoma(kL,lrv);
   vhlKidneys(kR,kL);
+  addCysticNephroma(kL);
   // (hil: where a node's hilum is, mm, and the direction inwards from it: here the lower end of the short axis)
   idcAxilla();
   reactiveNodes(false);
@@ -793,7 +798,11 @@ function buildCoronal(){
     add('Axillary lymph node',ax,0,lymphNode,{hil:[s*(152+4.2*sin(0.5)),399+4.2*cos(0.5),-s*sin(0.5),-cos(0.5)]})});
   both(s=>add('Inguinal lymph node',EL(s*38,918,6,4,0,3),0,lymphNode,{hil:[s*38,922,0,-1]}));   // medial to the femoral vein
 
-  both(s=>add('Sciatic nerve',ST(sgn([[68,965],[66,1090],[68,1195]],s),3.2,2),0,nerve));
+  both(s=>{
+    const sh=ST(sgn([[68,965],[66,1090],[68,1195]],s),3.2,2);
+    if(s>0)addPlexiformNeurofibroma(sh);
+    add('Sciatic nerve',sh,0,nerve)
+  });
   mfsThigh();
   addThighs(legs);
   // Broad upper pole below the ear, tapering to a narrower parotid tail.
@@ -1005,6 +1014,7 @@ function buildCoronal(){
   }
   bank(1);bank(-1);
   addRddDura();
+  addMeningioma();
   // Only a culling envelope. Diffuse infiltration fades out well inside it.
   NEW(add('Cerebrum',mkShape(ellP(-2,51,48,24,0),2,0.85),0,gbmMass,{path:'gbm'}));
   NEW(add('Cerebrum',EL(-48.7,44.5,2.39,2.17,0.58,0.6),0.32,melBrain,{path:'mel'}));
@@ -1012,7 +1022,7 @@ function buildCoronal(){
   NEW(add('Cerebrum',cerebral,0,adCerebrum,{pia,motor:true,path:'alzheimers',ad:true}));
   S.cortex=add('Cerebrum',cerebral,0,cerebrum,{pia,motor:true});
   cl.length=0;   // Release the individual grids captured by bank once the merged surface is built.
-  S.cavPts=mirrorHalf([[0,12],[35,14],[55,33],[65,70],[64,104],[56,130],[38,142.5],[25,147.5],[17.5,153],[14,160],[9,164],[0,165]]);S.cav=SP(S.cavPts,9);   // (the floor of the posterior fossa funnels down to the foramen magnum)
+  S.cavPts=mirrorHalf([[0,12],[35,14],[55,33],[65,70],[64,104],[56,130],[38,142.5],[25,147.5],[17.5,153],[14,160],[9,164],[0,165]]);S.cav=SP(S.cavPts,9,true);   // (the floor of the posterior fossa funnels down to the foramen magnum)
   // ---- ear ----
   // The section passes through the external acoustic meatus on each side. From without inwards: the auricle (a plate of elastic cartilage under thin
   // skin, and below the canal the fatty lobule); the canal, its outer part walled by cartilage and its inner part by bone; the tympanic membrane with the
@@ -1056,6 +1066,7 @@ function buildCoronal(){
     const cavSh=SP(sgn([[51.4,137.4],[53.2,138],[54.6,140.2],[55.3,143.5],[53.15,151],[52.2,153.6],[50.6,154],[49.6,152],[49.5,148.5],[49.9,145.5],[48.795,144.18],[48.795,142.87],[49.8,141.6],[49.6,139],[50.2,137.6]],s),2),
       iamSh=ST(sgn([[27.5,146.6],[33.5,147.5],[41,148.3]],s),[2.1,1.9,1.7],2,true),canalSh=ST(sgn([[76.5,146.5],[70,146.1],[64,147.2],[58.5,147.6],[54.8,147.3]],s),[3.9,3.8,3.6,3.5,3.4],2.5,true);
     NEW(add('Tympanic cavity',cavSh,0.07,tympCavity,E));
+    addVestibularSchwannoma(s);
     // Begin both roots inside the brainstem. Its outline clips them at
     // the surface, leaving no free end in the subarachnoid space.
     for(const [n,r,R] of [['Vestibulocochlear nerve (CN VIII)',[[10,138.2],[13.2,139.6],[20,142.6],[27,145.6],[33,147.3],[39.2,148.5],[42.1,149.7],[44,150.4]],0.85],['Facial nerve (CN VII)',[[10,136.5],[13.4,137.9],[20,140.7],[27,143.9],[33,145.6],[40.6,146.6],[42.5,146.8]],0.5]])
@@ -1089,7 +1100,8 @@ function buildCoronal(){
   return finishPlane({name:'Coronal',body:S.body,ORG,wall:bodyWall,apps:[{sh:S.scrot,sex:1,wall:scrotalWall}].concat(earApps),sub:[handOutline(HND[1]),handOutline(HND[-1])]});
 }
 
-function skullFn(x,y,px,d){
+function skullFn(x,y,px,d,o){
+  if(d>0.125&&d<0.39&&cranialArachnoid(x,y,px,o.sh,250-1000*d))return;
   if(d<0.25){gOrg='Meninges';csf(x,y,px);return}
   if(d<1.2){gOrg='Dura mater';gLab='Dense connective tissue';fibro(x,y,px,0.8,301);return}
   gOrg='Skull';bone(x,y,px,mn(d-1.2,7.4-d),1.6,0.8);

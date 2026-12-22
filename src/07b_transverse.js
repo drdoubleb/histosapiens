@@ -22,8 +22,10 @@ function buildTransverse(){
     const end=(a,b)=>[2*a[0]-b[0],2*a[1]-b[1]];
     const cv=course||mkCurve(crSpline([end(pts[0],pts[1]),...pts,end(pts[pts.length-1],pts[pts.length-2])],false,0.14),1.5,0.08);
     more.push({sh});add(n,sh,0,rootT,{cv,open:true});return sh}
+  let expanded;
   function cordAt(name,x,y,g){
     const sh=EL(x,y,g.rx,g.ry,0,3),grey=mkShape(crSpline(mirrorHalf(g.grey),true,0.12),0.5,0.06);
+    if(g===CORD.C)expanded=addSpinalEpendymoma(x,y,sh,grey);
     more.push({sh});return add(name,sh,0,cordT,{cx:x,cy:y,g,grey,open:true})}
   cordAt('Spinal cord · cervical enlargement',cx,cy,CORD.C);
   both(s=>{
@@ -42,5 +44,5 @@ function buildTransverse(){
   cordAt('Spinal cord · thoracic',21.4,71.5,CORD.T);cordAt('Spinal cord · lumbar enlargement',41.3,71.5,CORD.L);
   const sac=EL(64.4,71.5,8.2,6.8,0,3);cordAt('Spinal cord · sacral',64.4,71.5,CORD.S);more.pop();more.push({sh:sac});   // the cord lies inside the sac, whose outline stands for both
   add('Dural sac · cauda equina',sac,0,caudaT,{cx:64.4,cy:71.5,g:CORD.S,open:true});
-  return finishPlane({name:'Transverse',body:mid.sh,ORG,wall:(x,y,px)=>{gOrg='Meninges';gLab=sdf(sac,x/1000,y/1000)<0.5?'Dura mater':'Pia mater';oE+=0.45;oH+=0.2},apps:[],more:more.slice(1)});
+  return finishPlane({name:'Transverse',get sub(){return pathOn('ependymoma')?expanded:null},body:mid.sh,ORG,wall:(x,y,px)=>{gOrg='Meninges';gLab=sdf(sac,x/1000,y/1000)<0.5?'Dura mater':'Pia mater';oE+=0.45;oH+=0.2},apps:[],more:more.slice(1)});
 }

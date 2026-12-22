@@ -9,6 +9,22 @@ function layers(x,y,dx,dy,n,px){
   return out
 }
 
+// A worker can receive only overview tiles. The detail texture has
+// not been allocated yet. The first sample must match a warmed worker.
+const overview=()=>{
+  E.setPathology('');
+  const strand=E.identify(17000,11478,512);
+  E.setPathology('nf2');
+  const body=E.identify(25284.2,15747.5,512),vessel=E.identify(37034,14955,512);
+  E.setPathology('dicer1');
+  return [strand,body,vessel,E.identify(-51000,834200,512)]
+};
+const first=overview();
+assert.equal(first[0].part,'Arachnoid trabecula');
+assert.equal(first[1].part,'Meningioma · psammoma body');
+E.identify(-52026.31,834885.27,0.25);
+assert.deepEqual(overview(),first);
+
 E.setPathology('lfs');
 // Three parallel cuts from adrenal tumor towards the perirenal fat.
 // Only the middle cut should pass through the breach in the capsule.
@@ -65,4 +81,142 @@ for(const sex of [0,1]){
       id+' cleft outside the palisade at the epidermal connection finding')
   }
 }
-console.log('Li-Fraumeni and Gorlin syndrome checks passed for adrenal invasion, reticulin, BCC and jaw cyst layers.');
+
+// In the ovarian mass compare the two sides of one Sertoli tubule,
+// a solid cord, a Leydig cell nest and the wall of a mucinous gland.
+{
+  E.setPlane(0);E.setSex(0);E.setPathology('slct');
+  const tissue=(x,y)=>E.identify(x,y,0.25);
+  function sample(x,y,label){
+    const {organ,part,rgb}=tissue(x,y);
+    assert.equal(organ,'Right ovary');
+    assert.equal(part,'Sertoli–Leydig cell tumor · '+label);
+    return rgb
+  }
+  for(const y of [834824,834845])assert(sample(-53115,y,'Sertoli tubule')[0]<130,'opposing nuclei');
+  assert(sample(-53115,834834,'tubular lumen')[1]>210,'open lumen');
+  for(let y=834770;y<=834790;y++)sample(-53108,y,'Sertoli cord');
+  assert(sample(-53055,834818,'Leydig cell')[0]<130,'Leydig nucleus');
+  const [r,g]=sample(-53055,834809,'Leydig cell');
+  assert(r-g>80,'eosinophilic cytoplasm');
+  assert(sample(-52026.31,834875,'intestinal-type gland')[0]<130,'basal nucleus');
+  assert(sample(-52026.31,834885,'goblet cell')[1]>170,'pale apical mucin');
+  assert(sample(-52026.31,834899,'luminal mucin')[1]>210);
+  // The medullary vessel next to the capsule, the antral follicle
+  // and the opposite ovary are undisturbed in both modes.
+  for(const sex of [0,1]){
+    E.setSex(sex);E.setPathology('');
+    const outside=()=>[tissue(-39411.586,845256.547),tissue(-36400,846200),tissue(40000,846000)],
+      adjacent=outside(),normal=tissue(-52026.31,834885);
+    if(!sex)assert.deepEqual(adjacent.map(z=>z.part),['Blood','Antrum (follicular fluid)','Theca externa']);
+    E.setPathology('slct');assert.deepEqual(outside(),adjacent);
+    const focus=tissue(-52026.31,834885);
+    if(sex)assert.deepEqual(focus,normal);else assert.notDeepEqual(focus,normal);
+    E.setPathology('dicer1');assert.deepEqual(outside(),adjacent);
+    assert.deepEqual(tissue(-52026.31,834885),focus)
+  }
+}
+
+// NF1 preserves the height of the epidermis, the melanocyte spacing,
+// and the back of the iris. NF2 spares the facial nerves on both sides.
+for(const sex of [0,1]){
+  E.setSex(sex);E.setPlane(0);E.setPathology('');
+  const at=(x,y)=>E.identify(x,y,0.25);
+  const skin=Array.from({length:151},(_,i)=>at(105000,291350+i));
+  const facial=[at(-32000,145400),at(35000,145700)];
+  for(const q of facial)assert.match(q.organ,/Facial nerve/);
+  E.setPathology('nf1');
+  let basal=0;
+  skin.forEach((q,i)=>{
+    const r=at(105000,291350+i);
+    if(q.part==='Stratum basale'){
+      assert(r.rgb[2]<q.rgb[2]-20);basal++
+    }else{
+      assert.equal(r.part,q.part);
+      if(q.part!=='Stratum spinosum')assert.deepEqual(r.rgb,q.rgb)
+    }
+  });
+  assert(basal>=7);
+  assert.deepEqual(layers(67734,1085410,1,0,100,0.25),['interfascicular epineurium','perineurium','expanded fascicle']);
+  E.setPlane(1);
+  assert.deepEqual(layers(-83200,114550,1,0,410,0.25),['Anterior chamber (aqueous)','melanocytic hamartoma','Iris stroma']);
+  const posterior=at(-82460,114550);
+  assert.equal(posterior.part,'Iris pigment epithelium');
+  E.setPathology('');assert.deepEqual(at(-82460,114550),posterior);
+  // In the normal meninges the cells at the dome of the villus are
+  // rounder than those in the thin barrier between dura and CSF.
+  assert.equal(at(-11270,10190).part,'Arachnoid cap cells');
+  E.setPlane(0);
+  assert.deepEqual(layers(16950,11390,0,1,90,0.5),['Dense connective tissue','Arachnoid mater','Subarachnoid space']);
+  const villus=at(16635,11317);
+  assert.equal(villus.part,'Arachnoid cap cells');
+  assert.equal(at(22260,11463).part,'Arachnoid cap cells');
+  const distal=at(42500,17654);
+  assert.equal(distal.part,'Arachnoid mater');
+  assert.equal(at(37034,14955).part,'Subarachnoid space');
+  // The reactive extension narrows beneath intact outer dura. Follow it
+  // to the normal arachnoid without encountering a second tumor focus.
+  for(const id of ['meningioma','nf2']){
+    E.setPathology(id);
+    let width=Infinity;
+    for(const [x,y] of [[35000,13740],[36850,14496],[39000,15530],[41000,16664]]){
+      let d=0;
+      while(d<1600&&at(x,y+d).part.startsWith('Dural tail · '))d+=4;
+      assert(d>0&&d<width,id+' taper at '+x);
+      assert.equal(at(x,y+d).part,'Arachnoid mater');
+      width=d
+    }
+    assert.deepEqual(at(42500,17654),distal);
+    assert.deepEqual(layers(36950,14955,1,0,168,0.5),
+      ['thickened dura','congested vessel','thickened dura']);
+    const [red,green]=at(37034,14955).rgb;
+    assert(red-green>100,'erythrocytes in the distended vessel')
+  }
+  assert.deepEqual(at(16635,11317),villus);
+  assert.equal(at(22260,11480).part,'Meningioma · dural attachment');
+  // The arachnoid turns onto the free side. No second band of dura
+  // should intervene between the tumor and the subarachnoid space.
+  for(const px of [0.5,4,16])assert.deepEqual(layers(17250,11375,0,1,184,px),
+    ['Dense connective tissue','dural attachment','meningothelial cells','fibrous margin',
+      'Arachnoid mater','Arachnoid trabecula','Subarachnoid space']);
+  assert.deepEqual([at(-32000,145400),at(35000,145700)],facial);
+  for(const [x,y] of [[-32000,146400],[35000,147200]])assert.match(at(x,y).part,/Vestibular schwannoma/);
+  assert.deepEqual(layers(25103.5,14234.4,1,0,100,0.25),['whorl','meningothelial cells']);
+  assert.deepEqual(layers(25284.2,15747.5,1,0,95,0.25),['psammoma body','whorl','meningothelial cells']);
+  E.setPlane(2);
+  assert.deepEqual(layers(57665.3,49718.1,1,0,67,0.25),['central vessel','perivascular pseudorosette','tumor cells']);
+  assert.deepEqual(layers(58574.8,49318.7,1,0,32,0.25),['rosette lumen','true rosette','tumor cells']);
+  assert.equal(at(58500,52070).part,'Anterior median fissure');
+  assert.match(at(58500,51000).part,/Ependymoma/);
+  assert.deepEqual(layers(55000,49390,20,0,56,16),
+    ['Lateral corticospinal tract','Lateral funiculus','Dorsal horn','reactive gliosis','tumor cells']);
+  assert.equal(at(55910,50240).part,'Ependymoma · reactive astrocyte');
+  assert.equal(at(51685,51000).part,'Pia mater');
+  assert.equal(at(51850,51000).part,'Lateral funiculus');
+  assert.equal(at(58500,51750).part,'Grey commissure');
+  assert.equal(at(58500,51893).part,'Anterior white commissure');
+  const roots=[at(54600,46550),at(63000,54580)];
+  E.setPathology('');assert.equal(at(58500,51000).part,'Central canal');
+  assert.equal(at(55550,49390).part,'Lateral corticospinal tract');
+  assert.equal(at(51850,51000).organ,'Glass');
+  assert.deepEqual([at(54600,46550),at(63000,54580)],roots);
+}
+// At the same physical distance from each centre the perivascular
+// cuff is fibrillary, while the small true rosette already has nuclei.
+E.setPathology('nf2');
+function blueFraction(x,y,lo,hi){
+  let blue=0,total=0;
+  for(let j=-hi;j<=hi;j++)for(let i=-hi;i<=hi;i++){
+    const r=Math.hypot(i,j);
+    if(r>=lo&&r<hi){
+      const [red,,b]=E.identify(x+i,y+j,0.25).rgb;
+      if(red<142&&b>red)blue++;
+      total++
+    }
+  }
+  return blue/total
+}
+assert(blueFraction(57665.3,49718.1,10,18)<0.01,'nuclear-free perivascular zone');
+assert(blueFraction(57665.3,49718.1,30,42)>0.12,'outer cuff of tumor nuclei');
+assert(blueFraction(58574.8,49318.7,10,18)>0.27,'true rosette has a compact nuclear row');
+console.log('Li-Fraumeni, Gorlin, DICER1, NF1 and NF2 tissue boundaries passed.');
