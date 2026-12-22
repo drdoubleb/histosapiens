@@ -2047,7 +2047,7 @@ s:"Look for segmented nuclei in clear spaces between the epithelial cells. Besid
 {id:'surface-organisms',t:"Organisms in mucus",x:48.95,y:673.5,w:90,pl:0,
 s:"On H&E, H. pylori appears as faint curved and wavy rods in the mucus next to the epithelium. The organisms stay outside the cells."},
 {id:'hpylori-ihc',stain:'hpylori',t:"H. pylori immunostain",x:48.7535,y:673.551,w:260,pl:0,
-s:"Brown organisms gather in the mucus of several pits. The epithelium and inflammatory cells are negative. This stain helps most when organisms are few or have an unusual shape after treatment."},
+s:"Brown organisms gather in the mucus of several pits, and few reach the glands below. The epithelium and inflammatory cells are negative. This stain helps most when organisms are few, or after acid-suppressing treatment, when they can lie deep in the glands of the body."},
 {id:'warthin-starry',stain:'warthin-starry',t:"Warthin–Starry",x:48.968,y:673.4905,w:80,pl:0,
 s:"Silver turns the curved rods black against a golden background. It stains other spiral organisms as well, so shape and site still matter."},
 {id:'giemsa',stain:'giemsa',t:"Giemsa",x:48.978,y:673.52,w:80,pl:0,
@@ -2066,7 +2066,7 @@ s:"Several nuclei share one cell in the layer of epithelioid histiocytes. Tuberc
 {id:'calcification',t:"Calcified center",x:105.3,y:336.2,w:1100,pl:0,
 s:"Deep purple calcium has replaced much of the old necrosis. The cracks form when brittle material is cut."},
 {id:'necrosis-gms',stain:'gms',t:"Yeasts in the necrosis",x:104.8,y:334.4,w:150,pl:0,
-s:"H&E shows only pink debris here. GMS reveals clusters of small oval yeasts, about 2 to 4 µm across, some with a single narrow bud. Organisms in an old nodule are often no longer alive."},
+s:"H&E shows only pink debris here. GMS reveals clusters of small oval yeasts, about 2 to 4 µm across, some with a single narrow bud. Organisms in old necrosis are often dead and hard to see on H&E, in any organ. In active lung infection, yeasts inside macrophages can be seen on H&E, as they are in the adrenal gland here."},
 {id:'necrosis-afb',stain:'afb',t:"AFB stain",x:104.8,y:334.4,w:150,pl:0,
 s:"The same necrosis contains no red acid-fast rods. Compare the tuberculosis case, where AFB is positive."},
 {id:'adrenal-glands',t:"Adrenal gland",site:"Adrenal glands",x:-64,y:688,w:20000,pl:0,
@@ -9174,6 +9174,18 @@ mucResp(t,gm,px,x,y,tm);return}
 if(gm<o.core){cavernous(x,y,px,'Venous plexus',mn(gm-tm,o.core-gm));return}
 bone(x,y,px,(gm-o.core)/1000,sup?0.54:0.32,0.3);
 }
+function frontalBone(x,y,px,d,o){
+const X=x/1000,Y=y/1000;
+if(Y<61.081||X>-42.3)return false;
+if(d>0){
+if(X< -88.8||X> -80||sdf(o.orb,X,Y)>0.25)return false;
+gOrg='Orbit';fatLob(x,y,px);return}
+const w=mn(sstep(61.081,65,Y),sstep(-42.3,-46.3,X));
+let dep=-d;
+if(w<1){const q=sdf(S.cavS,X,Y);dep=mix(mn(q-1.2,7.4-q),dep,w)}
+if(dep<=0)return false;
+bone(x,y,px,dep,1.6,0.8,1,o.sh)
+}
 function airSinus(x,y,px,d,o){
 const g=d*1000;
 if(g<0&&(g<-6.5||px>=6)){gLab='Air space';return}
@@ -15744,7 +15756,10 @@ NEW(add('Lower lip',SP([[-95.9,174.7],[-96.5,175.7],[-97,177.6],[-97.5,180],[-97
 add('Tongue',SP([[-85,170],[-76,163.8],[-60,160.3],[-45,165.3],[-35,170.6],[-29.5,178],[-26.5,185],[-26.5,192.3],[-28,200.4],[-33,206.9],[-48,207.7],[-66,212],[-77,205],[-83,196],[-86,181]],2),0,tongue,{gut});
 B('Nasal bone',ST([[-88.5,109],[-96,125]],1.5,1.5),0.5,0.2);
 C('Septal cartilage',ST([[-98,129],[-108,143]],1.5,1));
-const frB=B('Frontal bone',SP([[-82,72],[-90,84],[-92.5,98],[-89,105],[-80,103],[-79,86]],3),1.6,0.6);
+S.cavS=SP([[0,10],[-38,18],[-66,44],[-79,76],[-74,95],[-50,100],[-24,105],[-13,113],[-11,119],[-4,121],[2,117],[4,111],[4,126],[7.5,148],[8.8,155.5],[24.6,156],[36,157.5],[58,152.5],[76,122],[81,88],[73,46],[46,18]],9,true);
+const frS=skPoly(crSpline([[-82,72],[-90,84],[-92.5,98],[-89,105],[-80,103],[-79,86]],true,0.4)),frF=skPoly([-84,92,-84,105.5,-66,105.5,-66,96]),
+frB={sh:mkShape(thin(traceF((X,Y)=>{const q=sdf(S.cavS,X,Y);return mx(mx(1.2-q,sMax(sMin(sMin(q-7.4,frS.f(X,Y),1.6),frF.f(X,Y),1),-sdf(orO.sh,X,Y),X<-80?0.8:0.001)),mx(55-Y,X+36))},-93.5,54,-35,110,0.2),0.004),3,0.2)};
+add('Frontal bone',frB.sh,0.25,frontalBone,{orb:orO.sh});
 {const P=[],Q=[];for(let Y=92.9;Y<=109.11;Y+=0.3){let a=-101,b=-86;for(let k=0;k<40;k++){const m=(a+b)/2;if(sdf(body,m,Y)>0)a=m;else b=m}
 const e=0.3,gx=sdf(body,a+e,Y)-sdf(body,a-e,Y),gy=sdf(body,a,Y+e)-sdf(body,a,Y-e),gl=hyp(gx,gy)||1,h=3.4*Math.pow(0.5+0.5*cos(PI*c01(abs(Y-101)/8)),1.3)-0.25;
 P.push([a+gx/gl*h,Y+gy/gl*h]);Q.push([a-gx/gl*3,Y-gy/gl*3])}
@@ -15755,7 +15770,6 @@ const cv=mkCurve(crSpline(cc,false,1),52,1),tab=spineTable(cv.L),vi=n=>tab.v.fin
 const sConus=vi('L1').s0+vi('L1').h+3,sDura=vi('S2').s0+vi('S2').h;
 add('Vertebral column',mkShape(strokeP(cc,47,2),2,1.5),0,spine,{cv,tab,sConus,sDura,
 cordR:s=>{if(s>=sConus)return 0;const r=4.4+1.2*(1-sstep(85+tab.c1,135+tab.c1,s))+0.8*sstep(sConus-95,sConus-60,s);return s>sConus-18?r*(sConus-s)/18:r}});
-S.cavS=SP([[0,10],[-38,18],[-66,44],[-79,76],[-74,95],[-50,100],[-24,105],[-13,113],[-11,119],[-4,121],[2,117],[4,111],[4,126],[7.5,148],[8.8,155.5],[24.6,156],[36,157.5],[58,152.5],[76,122],[81,88],[73,46],[46,18]],9,true);
 opO.skull=S.cavS;
 add('Skull',S.cavS,7.4,skullFn);
 addSternalBone('Manubrium',ST([[-40,320],[-53.3,362]],5.5,2),-1);
@@ -21709,7 +21723,8 @@ const film=sstep(-30,-9,d)*(0.55+0.45*vnoise(t/19,g/27,8912)),D=$N[479];
 gLab=d> -30&&g<D+90?'Mucus':'Lumen';
 if(g>0&&gLab==='Lumen')gLab='Gland lumen';
 if(g<D+90){
-$N[4]+=film*(0.055+0.05*secDetail*speck(t/3,g/7));$N[3]+=0.035*film
+const f=film*sstep(D+90,D+5,g);
+$N[4]+=f*(0.055+0.05*secDetail*speck(t/3,g/7));$N[3]+=0.035*f
 }
 if(pus&&g>0.36*D&&g<D+20){
 const fill=sstep(0.36*D,0.36*D+24,g+7*speck(t/14,g/19)),w=det(px,1.5,6);

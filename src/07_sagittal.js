@@ -525,7 +525,14 @@ function buildSagittal(){
   add('Tongue',SP([[-85,170],[-76,163.8],[-60,160.3],[-45,165.3],[-35,170.6],[-29.5,178],[-26.5,185],[-26.5,192.3],[-28,200.4],[-33,206.9],[-48,207.7],[-66,212],[-77,205],[-83,196],[-86,181]],2),0,tongue,{gut});
   B('Nasal bone',ST([[-88.5,109],[-96,125]],1.5,1.5),0.5,0.2);
   C('Septal cartilage',ST([[-98,129],[-108,143]],1.5,1));
-  const frB=B('Frontal bone',SP([[-82,72],[-90,84],[-92.5,98],[-89,105],[-80,103],[-79,86]],3),1.6,0.6);
+  S.cavS=SP([[0,10],[-38,18],[-66,44],[-79,76],[-74,95],[-50,100],[-24,105],[-13,113],[-11,119],[-4,121],[2,117],[4,111],[4,126],[7.5,148],[8.8,155.5],[24.6,156],[36,157.5],[58,152.5],[76,122],[81,88],[73,46],[46,18]],9,true);
+  // The lower forehead, the walls of the frontal sinus and the roof of the orbit are one bone. Its outline is traced round all three: the shell
+  // of the skull (1.2 to 7.4 mm outside the cranial cavity), the bone that stands forward of it round the sinus, and what fills the angle between
+  // the two above the orbit. It stops at the dura behind and at the orbit below, with a rounded upper rim to the orbit. It runs on past the levels where frontalBone hands over to the skull.
+  // (The join of the first two is rounded over 1.6 mm and no more: q goes no further than the band of S.cavS, 9 mm, which is 1.6 beyond 7.4.)
+  const frS=skPoly(crSpline([[-82,72],[-90,84],[-92.5,98],[-89,105],[-80,103],[-79,86]],true,0.4)),frF=skPoly([-84,92,-84,105.5,-66,105.5,-66,96]),
+    frB={sh:mkShape(thin(traceF((X,Y)=>{const q=sdf(S.cavS,X,Y);return mx(mx(1.2-q,sMax(sMin(sMin(q-7.4,frS.f(X,Y),1.6),frF.f(X,Y),1),-sdf(orO.sh,X,Y),X<-80?0.8:0.001)),mx(55-Y,X+36))},-93.5,54,-35,110,0.2),0.004),3,0.2)};
+  add('Frontal bone',frB.sh,0.25,frontalBone,{orb:orO.sh});
   // The ridge of the eyebrow: the skin stands out over the upper rim of the orbit, by 3.4 mm at most, rising and falling with no crease at either end.
   {const P=[],Q=[];for(let Y=92.9;Y<=109.11;Y+=0.3){let a=-101,b=-86;for(let k=0;k<40;k++){const m=(a+b)/2;if(sdf(body,m,Y)>0)a=m;else b=m}
       const e=0.3,gx=sdf(body,a+e,Y)-sdf(body,a-e,Y),gy=sdf(body,a,Y+e)-sdf(body,a,Y-e),gl=hyp(gx,gy)||1,h=3.4*Math.pow(0.5+0.5*cos(PI*c01(abs(Y-101)/8)),1.3)-0.25;
@@ -539,7 +546,6 @@ function buildSagittal(){
   const sConus=vi('L1').s0+vi('L1').h+3,sDura=vi('S2').s0+vi('S2').h;
   add('Vertebral column',mkShape(strokeP(cc,47,2),2,1.5),0,spine,{cv,tab,sConus,sDura,
     cordR:s=>{if(s>=sConus)return 0;const r=4.4+1.2*(1-sstep(85+tab.c1,135+tab.c1,s))+0.8*sstep(sConus-95,sConus-60,s);return s>sConus-18?r*(sConus-s)/18:r}}); // cervical and lumbar enlargements ease in and out
-  S.cavS=SP([[0,10],[-38,18],[-66,44],[-79,76],[-74,95],[-50,100],[-24,105],[-13,113],[-11,119],[-4,121],[2,117],[4,111],[4,126],[7.5,148],[8.8,155.5],[24.6,156],[36,157.5],[58,152.5],[76,122],[81,88],[73,46],[46,18]],9,true);
   opO.skull=S.cavS;
   add('Skull',S.cavS,7.4,skullFn);
 

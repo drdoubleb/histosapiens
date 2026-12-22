@@ -1,4 +1,5 @@
 // Sagittal sections. Follow each lining across the airway, then sample it along the wall.
+// Follow the marrow, the two tables and the dura of the frontal bone from the forehead to the back of the orbital roof.
 // All distances here are in µm. Run after node build.js.
 const assert=require('node:assert/strict'),{BUILD,engine}=require('./lib');
 const E=engine(BUILD,1);
@@ -30,10 +31,24 @@ for(const sex of [0,1]){
   for(const px of [0.5,4,16,64]){
     for(const [x,y] of [[-53500,130600],[-53500,134500],[-62000,139000]])assert.equal(at(x,y,px).part,'Lumen');
     for(let x=-93000;x<-22000;x+=125)assert.equal(at(x,147000,px).part,'Lumen','airway at '+x)}
+  // The frontal bone is one bone. On each line from the orbit or the forehead to the brain the layers come in order and once each, and between
+  // the tables there is only marrow, trabecular bone or the frontal sinus.
+  const walk=(x0,y0,x1,y1,sinus)=>{
+    const n=Math.round(Math.hypot(x1-x0,y1-y0)/12),seen=[];
+    for(let i=0;i<=n;i++){
+      const p=at(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,8),o=p.organ;
+      const k=/^(Frontal bone|Skull)$/.test(o)?p.part==='Periosteum'?'periosteum':p.part==='Cortical bone'||p.part==='Haversian canal'?'cortex':'marrow':
+        o==='Frontal sinus'?'marrow':o==='Dura mater'?'dura':o==='Meninges'||o==='Cerebrum'?'brain':'outside';
+      if(k!==seen[seen.length-1])seen.push(k)}
+    return seen.join(' ').replace(/cortex( marrow cortex)+/,'cortex marrow cortex')};
+  for(const [a,b] of [[[-84500,64000],[-73000,68000]],[[-88000,74000],[-73000,76000]],[[-91500,82000],[-72000,82000]],[[-93500,96000],[-71000,94000]],
+    [[-80000,107000],[-70000,94000]],[[-74000,107000],[-68000,94000]],[[-66000,107000],[-63000,95000]],[[-56000,109000],[-54000,97000]],[[-48000,112000],[-46000,99000]]]){
+    const s=walk(...a,...b);
+    assert(/outside periosteum cortex marrow cortex (periosteum )?dura brain$/.test(s),'frontal bone from '+a+': '+s)}
   // Respiratory epithelium over the adenoid and a squamous-lined crypt in the tongue base.
   across(-24500,127950,1,'Pharyngeal tonsil',[[-1150,'Germinal centre'],[0,'Respiratory epithelium'],[42,'Cilia']]);
   across(-26300,185000,1,'Lingual tonsil',[[-100,'Stratified squamous epithelium'],[0,'Lumen'],[100,'Stratified squamous epithelium'],[400,'Diffuse lymphoid tissue']])}
 const names=new Set();
 for(let x=-67500;x<-66500;x+=8)for(let y=140210;y<140386;y+=7)names.add(at(x,y).part);
 for(const name of ['Serous gland','Mucous gland','Gland lumen'])assert(names.has(name),name);
-console.log('Sinus walls, conchae, airway and tonsil linings passed');
+console.log('Sinus walls, frontal bone, conchae, airway and tonsil linings passed');
