@@ -4,6 +4,7 @@
 //     wavy elastic lamellae with smooth muscle between them, and a thinner adventitia that carries the wall's own vessels;
 //   a muscular artery: endothelium on a scalloped internal elastic lamina, a media of smooth muscle, an external elastic lamina, and an adventitia
 //     about as thick as the media;
+//     intracranial arteries retain the internal lamina but lack the external one and have a thin adventitia without vasa vasorum;
 //   a great vein (the venae cavae): a thin media, and a thick adventitia holding bundles of smooth muscle that run the length of the vessel;
 //   a medium vein: a thin wall, a few layers of muscle among collagen, a collagenous adventitia; in the limbs, valves.
 // o.elAt(X,Y): for an artery that changes kind along its course, how elastic it is there (1 to 0): the lamellae end one by one.
@@ -139,7 +140,7 @@ function vessel(x,y,px,d,o){
   if(g0<0&&o.valves&&vsValve(x,y,px,o))return;
   if(g0<-9||(px>=13&&g0<0)){blood(x,y,px,px<4&&!o.art&&pathOn('myeloma')?o:null);return}
   const wE=vjW,art=o.art,el=art?(vjE>=0?vjE:o.elAt?o.elAt(X,Y):w>=800?1:0):0,cv=vjC>=0?vjC:!art&&w>=600?1:0;   // (cv: how much the wall is a great vein's, 0 to 1)
-  const ti=art?mix(6.2,mn(130,mx(40,0.07*wE)),el):cv>=1?9:cv<=0?5:mix(5,9,cv),med=wE*(art?mix(0.55,0.72,el):cv>=1?0.2:cv<=0?0.3:mix(0.3,0.2,cv));
+  const ti=art?mix(6.2,mn(130,mx(40,0.07*wE)),el):cv>=1?9:cv<=0?5:mix(5,9,cv),med=wE*(o.intracranial?0.74:art?mix(0.55,0.72,el):cv>=1?0.2:cv<=0?0.3:mix(0.3,0.2,cv));
   if(px>=13){vsFar(g0,o,art,el,cv,ti,med);oE+=vfE;oH+=vfH;return}   // from far off: each layer as its mean
   if(vrN)vsGrad(o,X,Y,px);   // a point of the wall near a mouth: the gradient of its depth, and where its pattern changes (above)
   const B=10+3*px,s=vsS(o,X,Y);cjV=0;vjDp=vjN?sstep(0,40,vjR):1;vgPX=X;vgPY=Y;vgP=o;vgS=s;
@@ -161,7 +162,7 @@ function vsTex(x,y,px,o,s,g0,art,el,cv,ti,med,wE){ // the wall at depth g0 (um),
   const iel=art?3.8*sstep(0.9,0.3,el):0;vsFar(g,o,art,el,cv,ti,med);const fE=vfE,fH=vfH;
   const e0=oE,h0=oH,r0=oR,lab=gLab;
   vsWall(x,y,px,o,s,g,g0,el,cv,ti,med,iel,wE);
-  if(o.xs||o.tr){const L=o.sh.L*1000,ds=s<L-s?s:L-s;   // round a vessel cut across, or one whose trunk and branches are one outline, the distance along the wall starts again somewhere: over a few um either side of that line the two ends of the pattern are blended, so no seam shows
+  if(o.xs||o.tr||o.intracranial){const L=o.sh.L*1000,ds=s<L-s?s:L-s;   // round a closed profile, the distance along the wall starts again somewhere: over a few um either side of that line the two ends of the pattern are blended, so no seam shows
     if(ds<14){const e1=oE-e0,h1=oH-h0,r1=oR-r0,l1=gLab;oE=e0;oH=h0;oR=r0;vsWall(x,y,px,o,s<L-s?s+L:s-L,g,g0,el,cv,ti,med,iel,wE);
       const k=0.5+0.5*ds/14;oE=e0+mix(oE-e0,e1,k);oH=h0+mix(oH-h0,h1,k);oR=r0+mix(oR-r0,r1,k);gLab=l1}}
   if(px>8){const k=det(px,8,13);oE=e0+mix(fE,oE-e0,k);oH=h0+mix(fH,oH-h0,k);oR=r0+(oR-r0)*k;if(k<0.5)gLab=lab}
@@ -181,7 +182,7 @@ function vsWall(x,y,px,o,s,g,gu,el,cav,ti,med,iel,w){ // g: depth below the lume
       const j=floor(gw/15),l=abs(gw-(j+0.5)*15),th=0.1+0.8*h2(j,7,956);let c2=0;
       if(el>th){c2=line(l,1.0,px)*sstep(th,th+0.05,el);lam=15;if(c2>c){c=c2;lab='Elastic lamella'}}   // (where the vessel turns muscular the lamellae end one by one)
       else if(h2(j,9,962)<0.3){c2=line(l,0.45,px)*sstep(0.5,0.62,vnoise(s/80,j*1.7,963))*vjDp;if(c2>c){c=c2;lab='Elastic fibre'}}   // in a muscular artery, only a fine fibre here and there
-      if(el<0.9&&med-g<16+2*px){const k=1-sstep(0.3,0.9,el),u=med-g;   // the outer elastic lamina: two thinner wavy sheets
+      if(el<0.9&&med-g<16+2*px&&!o.intracranial){const k=1-sstep(0.3,0.9,el),u=med-g;   // the outer elastic lamina: two thinner wavy sheets
         c2=k*mx(line(abs(u-3.2-2.2*vjDp*sin(s/15+2*vnoise(s/70,1.5,954))),0.9,px),line(abs(u-9.5-2.4*vjDp*sin(s/19+1.3+2*vnoise(s/80,2.5,955))),0.6,px));if(c2>c){c=c2;lab='External elastic lamina'}}}}
   if(c>=0.999){gLab=lab;oE+=1.15;return}
   const e0=oE,h0=oH,r0=oR;
@@ -197,6 +198,6 @@ function vsWall(x,y,px,o,s,g,gu,el,cav,ti,med,iel,w){ // g: depth below the lume
   else{gLab='Adventitia';
     if(cav){const gb=med+0.64*cav*(w-med),gx=vjTp?med+0.64*(w-med):gb;   // (cav: how much the wall is a great vein's: where a vein opens into one, its bundles drop out one by one; gx: as far as one of them can reach)
       if(!(g<gx&&vsBundles(s,g,px,med,w,cav))){if(g<gb)fibroL(s,g,px,0.5);else if(!vsVasa(s,g,px,x,y,gb,w,230,965))fibroL(s,g,px,0.5)}}
-    else if(!vsVasa(s,g,px,x,y,med+(art?12:4),w,art?290:240,968))fibroL(s,g,px,art?0.52:0.5)}
+    else if(o.intracranial||!vsVasa(s,g,px,x,y,med+(art?12:4),w,art?290:240,968))fibroL(s,g,px,art?0.52:0.5)}
   if(c>0){oE=e0+mix(oE-e0,1.15,c);oH=h0+(oH-h0)*(1-c);oR=r0+(oR-r0)*(1-c);if(c>0.5)gLab=lab}
 }

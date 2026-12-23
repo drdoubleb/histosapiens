@@ -102,7 +102,7 @@ for(const sex of [0,1]){
   assert.equal(hit(35846.5,120244).part,'Purkinje cell');
   E.setPlane(1);
   fundus(42200,110200,0.537,0.844);fundus(49700,134300,-0.851,-0.525);
-  wall(47665,118080,-1,0);wall(42700,138520,1,0);
+  wall(48770,118080,1,0);wall(43015,137720,-1,0);
   beneathTentorium();vermis()
 }
 console.log('Cerebellar layers, Purkinje profiles, dentate nuclei, vermis height, tentorial clearance and cisterna magna passed in both anatomies.');

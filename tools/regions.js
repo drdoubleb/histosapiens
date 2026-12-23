@@ -167,7 +167,8 @@ module.exports=[
     points:both(0,[[18.25,650,'aortic wall'],[17.6,650,'aortic intima'],[18.76,650.09,'vasa vasorum'],[-4.2,650,'vena cava'],[61.25,960,'femoral artery'],[61.034,960,'internal elastic lamina'],[61.47,960,'external elastic lamina'],
       [44,985,'femoral vein'],[46.748,1004.5,'valve'],[44.2,1009.95,'cusp base'],[47.14,1003.5,'cusp tip'],[-46.748,1004.5,'valve, right'],[50.3,1077,'valve, lower'],[46.55,840,'iliac turn'],[52.4,985,'paired walls'],
       [40.9,262,'carotid'],[51.2,262,'jugular'],[11.9,162.8,'vertebral'],[12.1,162.8,'vertebral seam'],[30,746.6,'renal vein'],[-26.5,360,'superior vena cava'],[10,420,'pulmonary trunk'],[19,436,'thoracic aorta']])
-      .concat(both(1,[[7.5,470,'descending aorta'],[-49,400,'ascending aorta'],[-20,347,'arch']]))},
+      .concat(both(1,[[7.5,470,'descending aorta'],[-49,400,'ascending aorta'],[-20,347,'arch'],
+        [-1.819,117.5,'basilar intima'],[1.20,117.5,'basilar media and adventitia'],[2.58,123.26,'oblique end of the basilar lumen']]))},
   {name:'porta and great vessels',about:'the hepatic artery and the portal vein, each one outline with its branches, and the aorta and vena cava, where they pass behind the ducts, the duodenum, the pancreas, the liver and one another: the forks, the edges they go under, walls beside walls, and where each fork outline starts again',px:FINE,tiles:2,
     points:both(0,[[-14.54,666.8,'artery going under the duodenum'],[-23.48,626.6,'artery under the hepatic duct'],[-21,627,'artery fork'],[-20.9,624.27,'artery fork, fillet'],[-18.55,628,'artery on the vena cava'],
       [-18.7,628.5,'artery wall easing to the branch'],[-12.3,685.51,'artery between duodenum and pancreas'],[-2.9,685.67,'artery going under the pancreas'],[-51.9,610.99,'right hepatic artery, far end'],[0.76,610,'left hepatic artery, far end'],
@@ -387,6 +388,7 @@ module.exports=[
       [44.1265,123.4095,'Purkinje cell'],[-44.1265,123.55,'granular layer'],[5.7,155,'olive'],[0.058,170,'ependymal lining'],
       [13.04,137.9,'root of VII'],[12.3,139.3,'root of VIII']]),
       ...both(1,[[4,80,'adhesion'],[17.6,90,'aqueduct inlet'],[26,105.25,'aqueduct outlet'],[16,139.5,'obex'],
+      [26.62,130.3,'free edge of the tela'],[23.12,133.15,'medullary lip at Magendie'],[19.61,85.7,'pineal attachment'],
       [57.985,127.897,'vermis'],[36,93,'crown of the vermis'],[32.1,112,'vermis beside the velum'],[35.7,87.9,'vein at the tentorium'],
       [5,67.7,'body of the fornix'],[-6.45,75.85,'column of the fornix'],[28,80.1,'great cerebral vein'],[54,100.8,'straight sinus'],
       [15,73.4,'end of the tela choroidea'],[18.5,73.1,'fornix at the cistern'],[29.4,79.1,'splenium at the cistern'],[20.8,82.9,'stalk of the pineal gland'],[24.6,92,'colliculus at the cistern'],[27.9,106.5,'velum at the cistern'],[62,104.5,'occipital lobe over the tentorium'],[74,112.8,'tip of the occipital lobe'],[29.7,109,'end of the cistern'],[23.8,121,'abducens nucleus'],[43.61,624.9,'conus to filum'],[38.62,690,'cauda equina']]),

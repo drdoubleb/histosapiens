@@ -99,6 +99,20 @@ for(const sex of [0,1]){
   continuous('Third ventricle',[[-15.7,97],[-10.5,94]]);
   continuous('Third ventricle',[[18,85.8],[15,86],[15,89]]);
   continuous('Third ventricle',[[18.5,82.1],[14,82],[15,86]]);
+  // The pineal recess lies between the commissures. Its blind end meets
+  // the gland through the stalk, with a capsule only on the free surface.
+  assert.deepEqual(trace(17,83.5,17,88),['Habenular commissure','Ependyma','Third ventricle','Ependyma','Posterior commissure']);
+  assert.deepEqual(trace(18,85.7,21,85.7),['Third ventricle','Ependyma','Pineal stalk','Pineal gland']);
+  for(const p of [0.5,4,16]){
+    assert.equal(at(19.3,85.7,p).part,'Glial tissue');
+    for(let y=84;y<=87;y+=0.1)for(let x=19;x<21;x+=0.004)
+      assert.notEqual(at(x,y,p).part,'Capsule','capsule crossing the stalk at '+x+', '+y);
+    for(const s of [-1,1]){
+      let y=86+2.5*s;
+      while(Math.abs(y-86)>1&&at(22.5,y,p).part==='Subarachnoid space')y-=0.004*s;
+      assert.equal(at(22.5,y,p).part,'Capsule')
+    }
+  }
   continuous('Third ventricle',[[-7.7,79],[-4,76],[3,74.6],[13,75.5],[14,82]]);
   assert.deepEqual(trace(15,89,18,90.45),['Third ventricle','Cerebral aqueduct']);
   continuous('Cerebral aqueduct',[[18,90.45],[19,91.5],[21.4,94.5],[24.3,99.7]]);

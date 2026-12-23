@@ -57,6 +57,27 @@ function channel(){
   assert(v-u>0&&v-u<(b-a)/2&&x-u<extension.w/2,'narrow channel missing from the field')
 }
 
+// The mass narrows the channel in this specimen but does not seal it.
+// Follow fluid from the extension field out through the median aperture
+// and down behind the medulla, including the view after closing the case.
+function outlet(){
+  const way=[[26600,121550],[25400,126000],[24000,130000],[23400,131500],
+    [26500,131500],[25500,136000],[26000,151000],[43000,152000]];
+  for(const id of ['med','']){
+    E.setPathology(id);
+    const seq=[];
+    for(let i=1;i<way.length;i++){
+      const [x,y]=way[i-1],[u,v]=way[i],n=Math.ceil(Math.hypot(u-x,v-y)/5);
+      for(let j=0;j<=n;j++){
+        const p=at(x+(u-x)*j/n,y+(v-y)*j/n,4);
+        if(p.organ==='Meninges')assert.equal(p.part,'Subarachnoid space');
+        if(seq.at(-1)!==p.organ)seq.push(p.organ)
+      }
+    }
+    assert.deepEqual(seq,['Fourth ventricle','Foramen of Magendie','Meninges'])
+  }
+}
+
 function fold(){
   const x=margin.x*1000,y=margin.y*1000;
   E.setPathology('med');
@@ -82,13 +103,15 @@ for(const sex of [0,1]){
   E.setSex(sex);
   extent();
   channel();
+  outlet();
   fold();
   const sample=()=>stops.map(s=>at(s.x*1000,s.y*1000,0.5));
   E.setPathology('');
   const normal=sample();
   E.setPathology('med');
   const mass=sample();
-  assert(mass.every(tumor));
+  assert.deepEqual(mass.map(p=>p.part),['small blue cells','small blue cells','cerebellar margin',
+    'small blue cells','Homer Wright rosette','mitotic figure','apoptosis'].map(t=>'Medulloblastoma · '+t));
   // The hemispheric tumors are coronal and the amebic infection is
   // anterior. Neither should leave a lesion in the sagittal vermis.
   for(const id of ['dnmb','hemangioblastoma','lhermitte','naegleria','']){
@@ -98,4 +121,4 @@ for(const sex of [0,1]){
   E.setPathology('med');
   assert.deepEqual(sample(),mass)
 }
-console.log('Medulloblastoma in both anatomies: open residual fourth ventricle, surviving granular layer and case switches passed.');
+console.log('Medulloblastoma in both anatomies: all seven findings, open channel to Magendie, surviving granular layer and case switches passed.');

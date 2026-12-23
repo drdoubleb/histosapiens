@@ -828,7 +828,10 @@ for(const sex of [0,1]){
     assert.equal(medAt(26565,121550,p),'Fourth ventricle');
     assert.equal(medAt(27580,121550,p),'Medulloblastoma · small blue cells');
     assert.equal(medAt(52820,123550,p),'Medulloblastoma · cerebellar margin');
-    assert.equal(medAt(53320,123550,p),'Granular layer')
+    // The surviving fold curves from the molecular into the granular
+    // layer within the right half of the 1.59 mm margin field.
+    assert.equal(medAt(53320,123550,p),'Molecular layer');
+    assert.equal(medAt(53460,123550,p),'Granular layer')
   }
   for(const p of [0.25,0.5,1,2]){
     assert.equal(medAt(42050,126070,p),'Medulloblastoma · Homer Wright rosette');
