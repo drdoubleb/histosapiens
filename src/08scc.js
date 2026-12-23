@@ -1,14 +1,30 @@
 // Squamous differentiation in skin, oral tongue and true vocal fold.
-// All distances here are in local micrometres. In compact keratin the
-// second coordinate follows the lamellae inwards, across the flakes.
-function sccKeratin(u,v,px){
-  const w=det(px,0.8,5.5);
-  oH=0.034;oE=0.79;
-  if(!w)return;
-  const z=v+1.36*speck(u/31,v/18)+0.55*speck(u/10,v/7),
-    lam=speck(u/29,z/3.7),split=line(z-Math.round(z/5.6)*5.6,0.46,px+0.25);
-  oH+=w*0.026*lam;
-  oE+=w*(0.11+0.2*lam+0.12*speck(u/16,z/1.55)-split*(0.34+0.25*lam))
+// Distances are in µm. t measures depth across the layers, u and d
+// locate each patch so a split can close again along the same layer.
+function squamousNoise(u,d){return 2*vnoise(u,d,9486)-1}
+// Compact, anucleate sheets. Bundles buckle together, then peel apart
+// along short, ragged clefts. Both axes break up the sheets so that the
+// lamellae can curve from the floor straight up the sides of the cup.
+function keratinSheets(u,d,t,px,loose){
+  if(px>=32){oE=0.81-0.1*loose;oH=0.046;return}
+  const z=t+loose*(26*squamousNoise(u/76,d/83)+9*squamousNoise(d/29,u/34))+
+      1.7*squamousNoise(u/12,d/13)+0.48*speck(d/6,u/5),
+    bank=squamousNoise(u/182+z/41,d/196-z/29),
+    open=squamousNoise(d/91-z/16,u/98+z/19)+0.42*bank+0.26*speck(u/39,d/38+z/7);
+  let eos=0.857+0.25*bank-0.16*open-0.05*loose,split=sstep(0.57,0.84,open)*loose;
+  if(px<7){
+    const w=det(px,0.8,7),
+      bend=z+2.6*speck(u/24+z/16,d/36)+0.56*speck(d/9-z/8,u/11),
+      flakes=speck(d/28+bend/5.8,u/47-bend/6.4),
+      seam=speck(u/29+bend/4.3,d/21-bend/4.1)+0.38*flakes,
+      sharp=speck(d/17-bend/2.1,u/14+bend/2.7);
+    split=mx(split,w*sstep(0.49,0.79,seam+0.39*sharp)*loose);
+    eos+=w*(0.093+0.05*loose+0.25*flakes-0.16*seam+0.254*sharp+
+      0.18*det(px,0.4,2.9)*speck(u/8+bend/1.14,d/13-bend/1.6))
+  }
+  const balance=det(px,8,32);
+  oE=mix(0.81-0.1*loose,mx(0.04,eos)*(1-0.94*split),balance);
+  oH=mix(0.046,(0.046+0.027*bank)*(1-0.84*split),balance)
 }
 // The cells immediately around a pearl flatten against it, their long
 // axes tangent to the whorl. Warp the whole whorl, including its centre.
@@ -18,14 +34,25 @@ function pearlDepth(u,v,r){
 function sccPearl(u,v,px,r,d){
   const rad=d+r,w=det(px,1,5);
   if(d<0){
-    sccKeratin(u,rad+0.044*v,px);
-    oE+=0.105+0.025*w+0.09*w*sin(rad*1.53);oR=0.065;
+    // Tight, largely fused whorls. Vary the layer thickness round each turn.
+    keratinSheets(0.69*u,0.69*v,1.21*rad+0.044*v,px,0.075);
+    oE=mx(0.68,oE+0.104);oR=0.065;
     gLab='Squamous cell carcinoma · keratin pearl';return
   }
   const outer=d>7,k=outer?1:0,mid=outer?11.5:3.5,n=Math.round(TAU*(r+mid)/14);
-  const h=w?ringN(atan2(v,u)+k*3*TAU/n,rad,d,mid,n,1.28+0.83*k,4.1,px,1.95,0.43,k):0;
+  // Some flattened cells have already lost their nuclei. Keep the
+  // surviving nuclei tangential to the pearl, at varying depths.
+  let h=0;
+  if(w){
+    const angle=atan2(v,u)+k*3*TAU/n,i=floor((angle/TAU+0.5)*n),
+      seed=floor(r)*2+k,z=h2(i,seed,9536);
+    if(z>(outer?0.12:0.29)){
+      const offset=(h2(i,seed,9537)-0.5)*1.84;
+      h=ringN(angle,rad,d,mid+offset,n,(1.28+0.83*k)*(0.74+0.41*z),3.4+1.42*z,px,1.63+0.55*z,0.43,seed)
+    }
+  }
   const flank=d-mid;
-  oH=mix(0.244+0.056*k,0.093+h,w);
+  oH=mix(0.196+0.078*k,0.093+h,w);
   oE=mix(0.668-0.12*k,0.78-0.12*k-0.25*line(abs(flank),0.44,px)-0.15*mn(1,h),w)
 }
 // margin and edge(u,v) are positive on the epithelial side. Check the

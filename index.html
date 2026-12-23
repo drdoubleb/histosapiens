@@ -23397,19 +23397,18 @@ o.base=contour(o.late?[
 o.edge=(u,d)=>mn(kaSurface(o,u,d)-kaCap(o,u),kaBase(o,u,d));
 o.flatEdge=(u,d)=>mn(kaSurface(o,u,d)-kaCap(o,u)+26,kaBase(o,u,d))
 }
-function kaNoise(u,d){return 2*vnoise(u,d,9486)-1}
 function kaCap(o,u){
-const a=abs(u),h=35+11*kaNoise(u/99,0);
+const a=abs(u),h=35+11*squamousNoise(u/99,0);
 if(a<o.radius-810)return h;
 skinProfile(o.origin+u,296,0,false,1);
 return mix($N[90],h,sstep(o.radius,o.radius-810,a))
 }
 function kaSurface(o,u,d){
-return -sdf(o.cup,u,d)+sstep(o.radius,o.radius-260,abs(u))*(17*kaNoise(u/105,d/78)+5*kaNoise(u/26,d/40))
+return -sdf(o.cup,u,d)+sstep(o.radius,o.radius-260,abs(u))*(17*squamousNoise(u/105,d/78)+5*squamousNoise(u/26,d/40))
 }
 function kaBase(o,u,d){
 const k=sstep(o.radius,o.radius-355,abs(u)),
-depth=sdf(o.base,u,d)+28*kaNoise(u/78,d/89)+9*kaNoise(u/29,d/20);
+depth=sdf(o.base,u,d)+28*squamousNoise(u/78,d/89)+9*squamousNoise(u/29,d/20);
 const b=abs(depth)<14?depth+k*sstep(14,3,abs(depth))*(6.6-mn(13,voro(u,d,17.8,0.81,9412)))*0.65:depth;
 if(k===1)return b;
 const j=skinProfile(o.origin+u,296,0,false,1);
@@ -23426,48 +23425,27 @@ let h=this.h;
 if(a<1450){
 const top=this.late?202-0.000207*u*u+250*sstep(940,1290,a):
 -1546+532*sstep(798,1220,a)+59*sin(u/86)+42*sin(u/45);
-h=mx(h,d-top+47*kaNoise(u/65,d/81)+13*kaNoise(u/16,d/18))
+h=mx(h,d-top+47*squamousNoise(u/65,d/81)+13*squamousNoise(u/16,d/18))
 }
 return -h/1000
 }
-function kaSheets(u,d,t,px,loose){
-if(px>=32){$N[4]=0.81-0.1*loose;$N[3]=0.046;return}
-const z=t+loose*(26*kaNoise(u/76,d/83)+9*kaNoise(d/29,u/34))+
-1.7*kaNoise(u/12,d/13)+0.48*speck(d/6,u/5),
-bank=kaNoise(u/182+z/41,d/196-z/29),
-open=kaNoise(d/91-z/16,u/98+z/19)+0.42*bank+0.26*speck(u/39,d/38+z/7);
-let eos=0.857+0.25*bank-0.16*open-0.05*loose,split=sstep(0.57,0.84,open)*loose;
-if(px<7){
-const w=det(px,0.8,7),
-bend=z+2.6*speck(u/24+z/16,d/36)+0.56*speck(d/9-z/8,u/11),
-flakes=speck(d/28+bend/5.8,u/47-bend/6.4),
-seam=speck(u/29+bend/4.3,d/21-bend/4.1)+0.38*flakes,
-sharp=speck(d/17-bend/2.1,u/14+bend/2.7);
-split=mx(split,w*sstep(0.49,0.79,seam+0.39*sharp)*loose);
-eos+=w*(0.093+0.05*loose+0.25*flakes-0.16*seam+0.254*sharp+
-0.18*det(px,0.4,2.9)*speck(u/8+bend/1.14,d/13-bend/1.6))
-}
-const balance=det(px,8,32);
-$N[4]=mix(0.81-0.1*loose,mx(0.04,eos)*(1-0.94*split),balance);
-$N[3]=mix(0.046,(0.046+0.027*bank)*(1-0.84*split),balance)
-}
 function kaPlug(u,d,m,px){
-const k=sstep(-181,-231,m+41*kaNoise(u/119,d/122)),loose=sstep(-7,-86,m);
-if(k<1)kaSheets(u,d,m,px,loose);
+const k=sstep(-181,-231,m+41*squamousNoise(u/119,d/122)),loose=sstep(-7,-86,m);
+if(k<1)keratinSheets(u,d,m,px,loose);
 if(k){
 const E=$N[4],H=$N[3];
-kaSheets(u,d,d+0.00042*u*u+84*kaNoise(u/213,d/247),px,1);
+keratinSheets(u,d,d+0.00042*u*u+84*squamousNoise(u/213,d/247),px,1);
 $N[4]=mix(E,$N[4],k);$N[3]=mix(H,$N[3],k)
 }
 if(m> -26){
-const rim=sstep(-23,-1,m+3*kaNoise(d/16,u/15));
+const rim=sstep(-23,-1,m+3*squamousNoise(d/16,u/15));
 $N[4]=mix($N[4],1.18,rim);$N[3]=mix($N[3],0.11,rim)
 }
 }
 function kaShoulder(o,x,y,px,u,m,b,side){
 const s=o.origin+u,j=skinProfile(s,296,0,false,1),n=hyp(1,$N[91]),
 spin=m*(j-$N[90])/(m+b*n),dep=$N[90]+spin,r=(j-dep)/n,
-reach=135-0.47*m+17*kaNoise(u/50,m/34);
+reach=135-0.47*m+17*squamousNoise(u/50,m/34);
 if(r<8.5){
 if(side>reach+42*h2(floor($N[92]),$N[93],9519))return false
 }else{
@@ -23495,8 +23473,8 @@ const rim=sstep(304,83,side);
 $N[4]+=0.14*rim+0.22*taper;
 $N[3]+=0.036*rim;
 if(m<27){
-const q=m+2.7*kaNoise(u/17,d/18),k=sstep(15,1,q),
-gran=sstep(24,8,q)*sstep(1,6,q)*(0.63+0.37*kaNoise(u/55,d/51));
+const q=m+2.7*squamousNoise(u/17,d/18),k=sstep(15,1,q),
+gran=sstep(24,8,q)*sstep(1,6,q)*(0.63+0.37*squamousNoise(u/55,d/51));
 $N[3]+=gran*(px>=2.6?0.235:0.235+det(px,0.4,2.6)*(1.1*sstep(0.18,0.58,speck(u*1.2,d*1.2))-0.132));
 $N[3]=mix($N[3],0.11*w,k);$N[4]=mix($N[4],mix(0.32,1.18,w),k)
 }
@@ -23504,7 +23482,7 @@ $N[3]=mix($N[3],0.11*w,k);$N[4]=mix($N[4],mix(0.32,1.18,w),k)
 function kaWall(x,y,px,dB,o){
 gOrg='Skin';
 const X=x/1000,Y=y/1000,u=o.u,d=o.d,h=o.h,m=h-kaCap(o,u),r=abs(u);
-const w=sstep(o.radius-74,o.radius-212,r+0.49*(39-m)+10*kaNoise(d/42,u/19));
+const w=sstep(o.radius-74,o.radius-212,r+0.49*(39-m)+10*squamousNoise(d/42,u/19));
 const side=o.radius-r;
 if(side<35||m<=0&&!w){
 $N[98]=1;skin(x,y,px,d>280?d:mx(0,h),X,Y,0,S.body,2300);$N[98]=0;return
@@ -23543,11 +23521,11 @@ $N[3]=mix($N[3],h0,clear);$N[4]=mix($N[4],e0,clear);oR*=1-clear;$N[6]*=1-clear;
 if(clear>0.5)gLab=lab
 }
 if(o.late){
-const f=sstep(1,0.48,hyp(u/2070,(d-340)/975)+0.15*kaNoise(u/270,d/336));
+const f=sstep(1,0.48,hyp(u/2070,(d-340)/975)+0.15*squamousNoise(u/270,d/336));
 if(f){
 const h0=$N[3],e0=$N[4];
 $N[3]=0;$N[4]=0;
-fibroL(u,d+42*kaNoise(u/375,d/310),px,0.55);
+fibroL(u,d+42*squamousNoise(u/375,d/310),px,0.55);
 $N[3]=mix(h0,$N[3],f);$N[4]=mix(e0,$N[4],f);
 if(f>0.5)gLab='Keratoacanthoma · superficial fibrosis'
 }
@@ -28402,14 +28380,27 @@ $N[4]=mix(PRE-level*(grade?0.059:0.063),$N[4],w);
 $N[6]=mix(level*0.015,$N[6],w);
 if(w<0.5)gLab='Prostatic adenocarcinoma'
 }
-function sccKeratin(u,v,px){
-const w=det(px,0.8,5.5);
-$N[3]=0.034;$N[4]=0.79;
-if(!w)return;
-const z=v+1.36*speck(u/31,v/18)+0.55*speck(u/10,v/7),
-lam=speck(u/29,z/3.7),split=line(z-Math.round(z/5.6)*5.6,0.46,px+0.25);
-$N[3]+=w*0.026*lam;
-$N[4]+=w*(0.11+0.2*lam+0.12*speck(u/16,z/1.55)-split*(0.34+0.25*lam))
+function squamousNoise(u,d){return 2*vnoise(u,d,9486)-1}
+function keratinSheets(u,d,t,px,loose){
+if(px>=32){$N[4]=0.81-0.1*loose;$N[3]=0.046;return}
+const z=t+loose*(26*squamousNoise(u/76,d/83)+9*squamousNoise(d/29,u/34))+
+1.7*squamousNoise(u/12,d/13)+0.48*speck(d/6,u/5),
+bank=squamousNoise(u/182+z/41,d/196-z/29),
+open=squamousNoise(d/91-z/16,u/98+z/19)+0.42*bank+0.26*speck(u/39,d/38+z/7);
+let eos=0.857+0.25*bank-0.16*open-0.05*loose,split=sstep(0.57,0.84,open)*loose;
+if(px<7){
+const w=det(px,0.8,7),
+bend=z+2.6*speck(u/24+z/16,d/36)+0.56*speck(d/9-z/8,u/11),
+flakes=speck(d/28+bend/5.8,u/47-bend/6.4),
+seam=speck(u/29+bend/4.3,d/21-bend/4.1)+0.38*flakes,
+sharp=speck(d/17-bend/2.1,u/14+bend/2.7);
+split=mx(split,w*sstep(0.49,0.79,seam+0.39*sharp)*loose);
+eos+=w*(0.093+0.05*loose+0.25*flakes-0.16*seam+0.254*sharp+
+0.18*det(px,0.4,2.9)*speck(u/8+bend/1.14,d/13-bend/1.6))
+}
+const balance=det(px,8,32);
+$N[4]=mix(0.81-0.1*loose,mx(0.04,eos)*(1-0.94*split),balance);
+$N[3]=mix(0.046,(0.046+0.027*bank)*(1-0.84*split),balance)
 }
 function pearlDepth(u,v,r){
 return hyp(u+0.11*v+2.5*sin(v/11),1.09*v+3.1*sin(u/14))-r
@@ -28417,14 +28408,22 @@ return hyp(u+0.11*v+2.5*sin(v/11),1.09*v+3.1*sin(u/14))-r
 function sccPearl(u,v,px,r,d){
 const rad=d+r,w=det(px,1,5);
 if(d<0){
-sccKeratin(u,rad+0.044*v,px);
-$N[4]+=0.105+0.025*w+0.09*w*sin(rad*1.53);oR=0.065;
+keratinSheets(0.69*u,0.69*v,1.21*rad+0.044*v,px,0.075);
+$N[4]=mx(0.68,$N[4]+0.104);oR=0.065;
 gLab='Squamous cell carcinoma · keratin pearl';return
 }
 const outer=d>7,k=outer?1:0,mid=outer?11.5:3.5,n=Math.round(TAU*(r+mid)/14);
-const h=w?ringN(atan2(v,u)+k*3*TAU/n,rad,d,mid,n,1.28+0.83*k,4.1,px,1.95,0.43,k):0;
+let h=0;
+if(w){
+const angle=atan2(v,u)+k*3*TAU/n,i=floor((angle/TAU+0.5)*n),
+seed=floor(r)*2+k,z=h2(i,seed,9536);
+if(z>(outer?0.12:0.29)){
+const offset=(h2(i,seed,9537)-0.5)*1.84;
+h=ringN(angle,rad,d,mid+offset,n,(1.28+0.83*k)*(0.74+0.41*z),3.4+1.42*z,px,1.63+0.55*z,0.43,seed)
+}
+}
 const flank=d-mid;
-$N[3]=mix(0.244+0.056*k,0.093+h,w);
+$N[3]=mix(0.196+0.078*k,0.093+h,w);
 $N[4]=mix(0.668-0.12*k,0.78-0.12*k-0.25*line(abs(flank),0.44,px)-0.15*mn(1,h),w)
 }
 function sccCells(u,v,px,margin,edge,pearls,label,mode=0,mature=0){
@@ -28741,7 +28740,10 @@ y=v+48*(vnoise(u/105,v/96,9503)-0.5)+13*(vnoise(u/28,v/26,9504)-0.5);
 const d=mn(under,sMax(read(base,u)-v,-sdf(sh,x,y),oral?93:45));
 return v>225&&abs(d)<12?mix(d,sccFront(u,v,d),sstep(225,265,v)):d
 };
-return {edge,sh,depth:(u,v)=>v+read(outer,u),end:(u,v)=>mn(edge(u,v),sccShoulder(oral,u,v))}
+const compression=u=>sstep(175,330,oral?mn(u+2800,2040-u):1500-abs(u))*
+sstep(8,34,read(outer,u)-read(cap,u));
+return {edge,sh,compression,flat:(u,v)=>v+read(cap,u)+27*compression(u),
+depth:(u,v)=>v+read(outer,u),end:(u,v)=>mn(edge(u,v),sccShoulder(oral,u,v))}
 }
 function sccMuscle(x,y,u,v,px,d,nests,probe=false){
 const sh=nests.sh;
@@ -28800,10 +28802,17 @@ if(side<=0||v<(oral?-940:-460))return false;
 const atEnd=v>=0&&side<158&&v<250;
 if(atEnd&&sccNormalCell(oral,u,v,t,x,y))return false;
 const nests=o.nests||(o.nests=mucosalNests(oral)),top=v< -340?v:nests.depth(u,v);
-if(top<0){gOrg=oral?'Oral cavity':'Larynx · rima glottidis';gLab='Lumen';return}
+const flake=abs(top)<8?nests.compression(u)*(6*squamousNoise(u/18,7)+1.9*squamousNoise(u/5,3)):0;
+if(top+flake<0){gOrg=oral?'Oral cavity':'Larynx · rima glottidis';gLab='Lumen';return}
 const edge=nests.edge,margin=edge(u,v);
 if(margin<0){
-if(top<112){sccKeratin(u,top,px);gLab='Squamous cell carcinoma · surface keratin';return}
+if(top<112){
+const peel=sstep(2,42,-margin)*(oral?0.72:0.53);
+keratinSheets(u,0.54*v,top+0.07*v,px,peel);
+const rim=sstep(-15,0,margin);
+$N[4]=mix($N[4],0.96,rim);$N[3]=mix($N[3],0.09,rim);
+gLab='Squamous cell carcinoma · surface keratin';return
+}
 const spread=148*sstep(32,385,side);
 if(-margin>=spread)return false;
 sccStroma(u,v,px,-margin,edge);
@@ -28819,8 +28828,13 @@ const dysplasia=sstep(oral?353:267,oral?218:150,v),
 transition=side<310?sstep(164,0,sccShoulder(oral,u,v)):0,
 upper=transition?sstep(oral?165:111,30,v):0,
 mature=transition*(0.22+0.67*upper);
-sccCells(u,v,px,atEnd?0:margin,atEnd?nests.end:edge,o.pearls,
-dysplasia>0.5?'High-grade squamous dysplasia':'Squamous cell carcinoma · invasive nest',dysplasia,mature)
+const rim=margin<55&&v<56?nests.compression(u)*(1-margin/55)**2:0;
+sccCells(u,v-27*rim,px,atEnd?0:margin,atEnd?nests.end:rim?nests.flat:edge,o.pearls,
+dysplasia>0.5?'High-grade squamous dysplasia':'Squamous cell carcinoma · invasive nest',dysplasia,mx(mature,0.36*rim));
+if(rim){
+const pink=rim*sstep(17,0,margin+3*squamousNoise(u/17,v/8));
+$N[3]=mix($N[3],0.09,pink);$N[4]=mix($N[4]+0.26*rim,0.96,pink)
+}
 if(!oral&&transition){
 $N[4]-=0.29*transition*upper;
 $N[3]*=1-0.13*transition*upper

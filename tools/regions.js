@@ -602,9 +602,9 @@ module.exports=[
     points:both(0,[[-38,126,'nodules'],[-38.209,126.037,'internodular mitosis'],
       [-38.164,125.957,'differentiating cells'],[-44.55,126.58,'cerebellar margin']])},
   ...[
-    ['tonguescc',1,'tongue SCC',[[-62.66,160.65,'papillary margin'],[-60.4438,160.9011,'invasive cords'],
+    ['tonguescc',1,'tongue SCC',[[-60.785,160.444,'surface keratin'],[-62.66,160.65,'papillary margin'],[-60.4438,160.9011,'invasive cords'],
       [-60.9521,161.7317,'keratin pearl'],[-60.4,162.56,'nests and skeletal muscle']]],
-    ['larynxscc',0,'glottic SCC',[[1.37,237.81,'edge of dysplasia'],[1.9539,238.7466,'superficial invasion'],
+    ['larynxscc',0,'glottic SCC',[[1.273,238.396,'surface keratin'],[1.37,237.81,'edge of dysplasia'],[1.9539,238.7466,'superficial invasion'],
       [1.8072,238.6055,'keratin pearl'],[2.1342,239.2472,'mitosis'],[2.7,238.8,'vocal ligament']]],
     ['glotticscc',0,'advanced glottic SCC',[[1.8,238.6,'surface'],[2.665,238.92,'vocal ligament'],
       [4.18,239.19,'vocalis'],[7.24,238.63,'thyroarytenoid'],[7.43,242.18,'inferior margin'],[10.88,235.52,'beside ventricle'],

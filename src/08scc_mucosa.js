@@ -93,7 +93,12 @@ function mucosalNests(oral){
     const d=mn(under,sMax(read(base,u)-v,-sdf(sh,x,y),oral?93:45));
     return v>225&&abs(d)<12?mix(d,sccFront(u,v,d),sstep(225,265,v)):d
   };
-  return {edge,sh,depth:(u,v)=>v+read(outer,u),end:(u,v)=>mn(edge(u,v),sccShoulder(oral,u,v))}
+  // Compress only the most superficial cells. Test their nuclei against
+  // the same displaced boundary in the cell coordinates used below.
+  const compression=u=>sstep(175,330,oral?mn(u+2800,2040-u):1500-abs(u))*
+    sstep(8,34,read(outer,u)-read(cap,u));
+  return {edge,sh,compression,flat:(u,v)=>v+read(cap,u)+27*compression(u),
+    depth:(u,v)=>v+read(outer,u),end:(u,v)=>mn(edge(u,v),sccShoulder(oral,u,v))}
 }
 
 // The tongue fibres bend around the invading cords. A broad gradient
@@ -165,10 +170,19 @@ function mucosalSCC(x,y,px,d,o){
   const atEnd=v>=0&&side<158&&v<250;
   if(atEnd&&sccNormalCell(oral,u,v,t,x,y))return false;
   const nests=o.nests||(o.nests=mucosalNests(oral)),top=v< -340?v:nests.depth(u,v);
-  if(top<0){gOrg=oral?'Oral cavity':'Larynx · rima glottidis';gLab='Lumen';return}
+  const flake=abs(top)<8?nests.compression(u)*(6*squamousNoise(u/18,7)+1.9*squamousNoise(u/5,3)):0;
+  if(top+flake<0){gOrg=oral?'Oral cavity':'Larynx · rima glottidis';gLab='Lumen';return}
   const edge=nests.edge,margin=edge(u,v);
   if(margin<0){
-    if(top<112){sccKeratin(u,top,px);gLab='Squamous cell carcinoma · surface keratin';return}
+    if(top<112){
+      // Compact keratin next to the cells. Short clefts separate the
+      // looser flakes above. Vary their depth along the mucosal surface.
+      const peel=sstep(2,42,-margin)*(oral?0.72:0.53);
+      keratinSheets(u,0.54*v,top+0.07*v,px,peel);
+      const rim=sstep(-15,0,margin);
+      oE=mix(oE,0.96,rim);oH=mix(oH,0.09,rim);
+      gLab='Squamous cell carcinoma · surface keratin';return
+    }
     const spread=148*sstep(32,385,side);
     if(-margin>=spread)return false;
     sccStroma(u,v,px,-margin,edge);
@@ -186,8 +200,13 @@ function mucosalSCC(x,y,px,d,o){
     transition=side<310?sstep(164,0,sccShoulder(oral,u,v)):0,
     upper=transition?sstep(oral?165:111,30,v):0,
     mature=transition*(0.22+0.67*upper);
-  sccCells(u,v,px,atEnd?0:margin,atEnd?nests.end:edge,o.pearls,
-    dysplasia>0.5?'High-grade squamous dysplasia':'Squamous cell carcinoma · invasive nest',dysplasia,mature)
+  const rim=margin<55&&v<56?nests.compression(u)*(1-margin/55)**2:0;
+  sccCells(u,v-27*rim,px,atEnd?0:margin,atEnd?nests.end:rim?nests.flat:edge,o.pearls,
+    dysplasia>0.5?'High-grade squamous dysplasia':'Squamous cell carcinoma · invasive nest',dysplasia,mx(mature,0.36*rim));
+  if(rim){
+    const pink=rim*sstep(17,0,margin+3*squamousNoise(u/17,v/8));
+    oH=mix(oH,0.09,pink);oE=mix(oE+0.26*rim,0.96,pink)
+  }
   if(!oral&&transition){
     oE-=0.29*transition*upper;
     oH*=1-0.13*transition*upper

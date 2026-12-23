@@ -213,6 +213,8 @@ Open the [dorsal tongue](https://www.drdoubleb.com/histosapiens/#case=tonguescc)
 
 ![Normal tongue above the plaque, invasive cords, a keratin pearl, single-cell keratinization and islands among muscle fibers](tongue-scc.webp)
 
+Zoom into the [surface keratin at 50×](https://www.drdoubleb.com/histosapiens/#case=tonguescc&plane=sagittal&x=-60.78503&y=160.44019&zoom=50). The last nucleated cells flatten beneath compact pink keratin. Near the surface the sheets separate along short clefts.
+
 Compare the layers of flattened cells around a [keratin pearl](https://www.drdoubleb.com/histosapiens/#case=tonguescc&finding=keratin-pearl) with [one prematurely keratinized cell](https://www.drdoubleb.com/histosapiens/#case=tonguescc&finding=dyskeratosis). The single cell has dense pink cytoplasm and a small dark nucleus.
 
 ## Squamous cell carcinoma of the larynx
@@ -221,7 +223,7 @@ Choose **Early** to compare the [two true vocal folds](https://www.drdoubleb.com
 
 ![True vocal folds, dysplastic lining, invasion of Reinke’s space, focal keratinization and a mitosis](larynx-scc.webp)
 
-This tumor has less conspicuous keratinization than the tongue example. Find the [small pearl](https://www.drdoubleb.com/histosapiens/#case=larynxscc&finding=keratin-pearl) and look for other invasive nests without a pearl. The relationship of the cells to the underlying tissue establishes invasion.
+At [high power on the vocal fold](https://www.drdoubleb.com/histosapiens/#case=larynxscc&plane=coronal&x=1.26454&y=238.39622&zoom=58.82352941), the keratin follows the curve of the epithelium beside the airway. This tumor has less conspicuous keratinization than the tongue example. Find the [small pearl](https://www.drdoubleb.com/histosapiens/#case=larynxscc&finding=keratin-pearl) and look for other invasive nests without a pearl. The relationship of the cells to the underlying tissue establishes invasion.
 
 ### Advanced glottic squamous cell carcinoma
 
