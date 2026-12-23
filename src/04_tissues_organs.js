@@ -2857,7 +2857,6 @@ function cutCerebellum(o,f,R){
   const near=f=>f>-0.303-R;
   for(const p of [o.sh,o.pia])for(let j=0;j<p.ny;j++)for(let i=0;i<p.nx;i++){
     const k=j*p.nx+i,a=p.d[k],b=f(p.x0+i*p.h,p.y0+j*p.h)-(p===o.sh?0.005:0);   // (the coarser outline stands clear of the pia)
-   
     if(b>a-R){const z=mx(0,R-abs(a-b));p.d[k]=mx(a,b)+z*z/(4*R)}}
   const p=o.pia,old=o.pk,n=o.pkN,head=new Int32Array(o.pkHead.length),pk=Array.from(old),edge=[];
   const link=i=>{const k=floor(pk[i]/210)+n*floor(pk[i+1]/210);pk[i+4]=head[k];head[k]=i};
