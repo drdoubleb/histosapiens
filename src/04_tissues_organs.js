@@ -652,7 +652,9 @@ function henleSection(x,y,px,b,t,deep){
     if(!base&&t<0)hn+=nucl(b+1,t+40,4.83,1.71,0.95,-0.31,px,1.68,0.29)
       +nucl(b-4,t+56,4.47,1.63,0.48,0.88,px,1.75,0.26)}
   oE+=mix(0.332,mix(0.061,0.536+0.09*grain+0.24*thick+0.55*prox,cell),base)+0.19*basal;
-  oH+=0.033*(1-base*(1-cell))+mix(0.086*base*cell,hn,det(px,1.65,5))}
+  oH+=0.033*(1-base*(1-cell))+mix(0.086*base*cell,hn,det(px,1.65,5));
+  // The bend includes nuclei from both walls and the adjacent interstitium.
+  if(stainMode==='ini1')ini1Control(mn(0.97,hn),0.086*base*cell,det(px,1.65,5))}
 // Red cells in a long section. Stagger the sections within a vessel and
 // between vessels, with locally changing fullness and independently oblique
 // profiles. Map each small neighbourhood to the width at its own centre.
@@ -732,6 +734,9 @@ function medSection(x,y,px,u,v,sc,pk,congestion){
   }
   oE+=mix(0.332,mix(0.068,e+0.149*t,cell),base)+0.112*line(abs(d-im),0.48,px+0.74);
   oH+=0.03*(1-base*(1-cell))+mix((narrow?0.07:0.092)*base*cell,hn,det(px,1.75,5));
+  // Medullary epithelium and endothelium are internal nuclear controls
+  // in both views. The red cells in the vasa recta have no nuclei.
+  if(stainMode==='ini1')ini1Control(hn?0.97*nM:0,(narrow?0.068:0.105)*base*cell,det(px,1.75,5));
   if(ty<0.35&&cell<1&&pathOn('myeloma'))mmDuctCast(x,y,px,u,k,pk,dl,dr,base*(1-cell));
 }
 function renalMedulla(x,y,px,o,prepared,congestion=0){
@@ -747,8 +752,10 @@ function renalMedulla(x,y,px,o,prepared,congestion=0){
     if(w===1)return}
   const packing=1.15-sc,grain=0.12*(vnoise(u/2500,v/110+pk,97)-0.5)*det(px,30,220);
   oE=mix(RME+packing*0.28+grain,oE,w);
-  oH=mix(RMH+packing*0.068,oH,w);
+  const h=RMH+packing*0.068;
+  oH=mix(stainMode==='ini1'?0.45*h:h,oH,w);
   oR=mix(RMR,oR,w);
+  if(stainMode==='ini1')oMarker=mix(0.042+0.054*packing,oMarker,w);
 }
 // Widen a collecting duct at the area cribrosa. Use the two edges of the
 // same duct all the way to its opening and displace adjacent strips with it.
@@ -764,6 +771,7 @@ function terminalDuct(x,y,px){
   const wall=9+7*flare,f=aa(wall+1-d,px+1),t=u/10.7+(v<51?0.5:0);
   const n=nucl((t-floor(t)-0.5)*10.7,d-1-wall*0.5,2.88,2.75+0.8*flare,1,0,px,1.85,0.4);
   oE+=0.055+0.45*f;oH+=0.03*f+mix(0.14*f,n,det(px,1.6,6));
+  if(stainMode==='ini1')ini1Control(0.97*nM,0.13*f,det(px,1.6,6));
   return true}
 // One pyramid per kidney is sectioned through its papilla and minor calyx.
 // Work in mm along that pyramid. Carve a recess from the pelvis, then let
@@ -781,6 +789,7 @@ function papilla(x,y,px,o,u,v,edge){
       gLab='Papillary epithelium';
       const t=sarc(o.pel,x/1000,y/1000)*1000/9;
       oE+=0.48;oH+=0.046+mix(0.18,nucl((t-floor(t)-0.5)*9,edge*1000-9,2.72,3.27,1,0,px,1.8,0.38),det(px,1.6,6));
+      if(stainMode==='ini1')ini1Control(0.97*nM,0.17,det(px,1.6,6));
     }else if(!duct){
       renalMedulla(x,y,px,o,true,congestion);
       if(gLab==='Renal medulla')gLab='Renal papilla'}

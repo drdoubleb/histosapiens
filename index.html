@@ -524,6 +524,9 @@ scope:'Nuclear staining in the uterine trophoblast examples.'}],
 scope:'Cytoplasmic staining of selected trophoblast populations in these tissue sections.'}],
 ['p57',{ihc:true,name:'p57',title:'p57 · nuclear expression',
 scope:'Check decidua first, then villous cytotrophoblast and stromal nuclei.'}],
+['ini1',{ihc:true,name:'INI1',title:'INI1 (SMARCB1) · nuclear expression',
+scope:'Modeled in the renal medulla. Tubular, stromal and inflammatory nuclei retain INI1. The carcinoma loses it.',
+example:{label:'renal medulla',x:-90.386,y:754.708,zoom:15}}],
 ['p53',{ihc:true,name:'p53',title:'p53 · nuclear expression',
 scope:'Tubo-ovarian carcinoma, its implants and tubal epithelium. This case shows an overexpression pattern.'}],
 ['muc4',{ihc:true,name:'MUC4',title:'MUC4 · cytoplasmic expression',
@@ -2279,9 +2282,9 @@ s:"Look for pale vacuoles in the basal row. A shrunken, intensely pink keratinoc
 }
 {
 register([
-{id:'scd',name:'Sickle cell disease',short:'Sickle cell',detail:'HbSS',type:'Conditions',system:'Multisystem',
-aliases:'SCD HbSS HbS hemoglobin S haemoglobin S sickle cell anemia sickle cell anaemia sickling drepanocytes target cells Howell-Jolly bodies erythroid hyperplasia hyposplenism autosplenectomy splenic infarcts black pigment gallstones cholelithiasis renal papillary necrosis vaso-occlusion hemolysis haemolysis SMARCB1 INI1',
-summary:'This adult has sickle cell anemia (HbSS). Follow the red cells from the circulation to the effects of chronic hemolysis and repeated small-vessel obstruction. The last three fields show a rare associated cancer.',
+{id:'scd',name:'Sickle cell disease',short:'Sickle cell',detail:'HbSS',type:'Conditions',system:'Multisystem',stains:['ini1'],
+aliases:'SCD HbSS HbS hemoglobin S haemoglobin S sickle cell anemia sickle cell anaemia sickling drepanocytes target cells Howell-Jolly bodies erythroid hyperplasia hyposplenism autosplenectomy splenic infarcts black pigment gallstones cholelithiasis renal papillary necrosis vaso-occlusion hemolysis haemolysis',
+summary:'This adult has sickle cell anemia (HbSS). Follow the red cells from the circulation to the effects of chronic hemolysis and repeated small-vessel obstruction. The case ends with a rare associated cancer and its INI1 stain.',
 stops:[
 {id:'circulating-blood',t:"Circulating red cells",site:"Blood",x:-14.994,y:548.0235,w:184,pl:0,
 s:"In the vena cava, look for long red cells among rounder profiles. Compare their spacing with Normal. The wider gaps illustrate anemia."},
@@ -2314,7 +2317,9 @@ s:"This rare, aggressive cancer occurs mainly in people with sickle cell trait (
 {id:'reticular-growth',t:"Reticular growth",site:"Right kidney",x:-90.386,y:754.701,w:920,pl:0,
 s:"Follow the branching cords of tumor cells around small irregular spaces. Neutrophils collect in some of these spaces. Dense pink collagen surrounds the infiltrating nests."},
 {id:'rhabdoid-cells',t:"Rhabdoid tumor cells",site:"Right kidney",x:-90.386,y:754.708,w:162,pl:0,
-s:"Look for large cells with an eccentric nucleus, a prominent nucleolus and a dense pink globule in the cytoplasm. A separate immunostain would show loss of nuclear INI1 (SMARCB1) in the tumor cells."}
+s:"Look for large cells with an eccentric nucleus, a prominent nucleolus and a dense pink globule in the cytoplasm. Compare the darker mauve cytoplasm of nearby tumor cells. The color varies within and between tumors."},
+{id:'ini1-loss',t:"Loss of INI1 (SMARCB1)",site:"Right kidney",x:-90.386,y:754.708,w:380,pl:0,stain:'ini1',
+s:"Check the small brown nuclei in the stroma and in neutrophils first. They confirm that the stain worked. The large tumor nuclei remain blue, showing loss of INI1. Switch to H&E to identify the cells."}
 ]}
 ]);
 }
@@ -5344,7 +5349,8 @@ hn=nucl(along,across,4.18-1.21*cuboid,1.29+1.54*cuboid,1,0,px,1.82,0.22+0.2*cubo
 if(!base&&t<0)hn+=nucl(b+1,t+40,4.83,1.71,0.95,-0.31,px,1.68,0.29)
 +nucl(b-4,t+56,4.47,1.63,0.48,0.88,px,1.75,0.26)}
 $N[4]+=mix(0.332,mix(0.061,0.536+0.09*grain+0.24*thick+0.55*prox,cell),base)+0.19*basal;
-$N[3]+=0.033*(1-base*(1-cell))+mix(0.086*base*cell,hn,det(px,1.65,5))}
+$N[3]+=0.033*(1-base*(1-cell))+mix(0.086*base*cell,hn,det(px,1.65,5));
+if(stainMode==='ini1')ini1Control(mn(0.97,hn),0.086*base*cell,det(px,1.65,5))}
 function vasaCells(u,dl,dr,k,pk,px,congestion){
 const span=dl+dr-15.2;
 if(span<=0)return 0;
@@ -5414,6 +5420,7 @@ hn=nucl(along,across,(narrow?4.2:2.89)*r,narrow?1.05:2.62*r,1,0,px,1.79/r,narrow
 }
 $N[4]+=mix(0.332,mix(0.068,e+0.149*t,cell),base)+0.112*line(abs(d-im),0.48,px+0.74);
 $N[3]+=0.03*(1-base*(1-cell))+mix((narrow?0.07:0.092)*base*cell,hn,det(px,1.75,5));
+if(stainMode==='ini1')ini1Control(hn?0.97*$N[22]:0,(narrow?0.068:0.105)*base*cell,det(px,1.75,5));
 if(ty<0.35&&cell<1&&pathOn('myeloma'))mmDuctCast(x,y,px,u,k,pk,dl,dr,base*(1-cell));
 }
 function renalMedulla(x,y,px,o,prepared,congestion=0){
@@ -5426,8 +5433,10 @@ medSection(x,y,px,u,medOffset(x,y,u,v,pk),sc,pk,congestion);
 if(w===1)return}
 const packing=1.15-sc,grain=0.12*(vnoise(u/2500,v/110+pk,97)-0.5)*det(px,30,220);
 $N[4]=mix(RME+packing*0.28+grain,$N[4],w);
-$N[3]=mix(RMH+packing*0.068,$N[3],w);
+const h=RMH+packing*0.068;
+$N[3]=mix(stainMode==='ini1'?0.45*h:h,$N[3],w);
 oR=mix(RMR,oR,w);
+if(stainMode==='ini1')$N[396]=mix(0.042+0.054*packing,$N[396],w);
 }
 function terminalDuct(x,y,px){
 const u=$N[137],sc=$N[139],flare=sstep(48200,44800,u),extra=65*flare;
@@ -5441,6 +5450,7 @@ gLab='Papillary duct';
 const wall=9+7*flare,f=aa(wall+1-d,px+1),t=u/10.7+(v<51?0.5:0);
 const n=nucl((t-floor(t)-0.5)*10.7,d-1-wall*0.5,2.88,2.75+0.8*flare,1,0,px,1.85,0.4);
 $N[4]+=0.055+0.45*f;$N[3]+=0.03*f+mix(0.14*f,n,det(px,1.6,6));
+if(stainMode==='ini1')ini1Control(0.97*$N[22],0.13*f,det(px,1.6,6));
 return true}
 function papillaDepth(u,v){return hyp(mn(u-8.3,0),v)-1.72-0.4*sstep(8.3,10.9,u)}
 function papilla(x,y,px,o,u,v,edge){
@@ -5454,6 +5464,7 @@ if(!duct&&edge<0.014){
 gLab='Papillary epithelium';
 const t=sarc(o.pel,x/1000,y/1000)*1000/9;
 $N[4]+=0.48;$N[3]+=0.046+mix(0.18,nucl((t-floor(t)-0.5)*9,edge*1000-9,2.72,3.27,1,0,px,1.8,0.38),det(px,1.6,6));
+if(stainMode==='ini1')ini1Control(0.97*$N[22],0.17,det(px,1.6,6));
 }else if(!duct){
 renalMedulla(x,y,px,o,true,congestion);
 if(gLab==='Renal medulla')gLab='Renal papilla'}
@@ -18071,7 +18082,7 @@ if(!mode)throw new RangeError('Unknown stain '+id);
 const {ihc}=mode;
 stainMode=id;immuneStain=!!ihc;
 nodeStain=ihc==='node';
-nuclearStain=id==='pax5'||id==='ki67'||id==='p53'||id==='p57'||id==='p63'||id==='s100';
+nuclearStain=id==='pax5'||id==='ki67'||id==='p53'||id==='ini1'||id==='p57'||id==='p63'||id==='s100';
 const dark=id==='polarized';
 $N[567]=dark?7:247;$N[568]=dark?9:246;$N[569]=dark?13:249
 }
@@ -30068,7 +30079,7 @@ const dead=sstep(-34,64,gap),fine=det(px,1.5,5);
 if(dead){
 const faded=sstep(48,980,gap),
 grain=0.17*(vnoise(x/108,y/85,12883)-0.5)+(fine?0.14*fine*speck(x*0.24,y*0.19):0);
-$N[3]*=1-dead;
+$N[3]*=1-dead;$N[396]*=1-dead;
 $N[4]=mix($N[4],0.067+(0.76-0.33*faded+grain)*$N[4],dead);
 oR*=1-dead*0.93;
 if(dead>0.5)gLab=scdLabel+(px<5&&(gLab==='Collecting duct'||gLab==='Papillary duct')?
@@ -30080,7 +30091,7 @@ const patch=vnoise(x/92,y/47,12884),rim=sstep(152,5,abs(gap))*sstep(0.19,0.86,pa
 if(rim){
 const cells=fine?packedRed(x,y,px,210,false,false):0;
 const cover=rim*mix(0.52,cells,fine);
-$N[4]*=1-0.66*cover;$N[3]*=1-0.86*cover;
+$N[4]*=1-0.66*cover;$N[3]*=1-0.86*cover;$N[396]*=1-0.86*cover;
 oR+=rim*mix(0.64,1.39*cells,fine);
 if(rim>0.5)gLab=scdLabel+'hemorrhagic margin'
 }
@@ -30126,8 +30137,8 @@ f[k+2]=mn(-rmcNecrosis(x,y),rmcMesh(x,y,rmcFront(x,y)))
 return f[k+2]
 }
 function rmcCells(x,y,px,o){
-const w=det(px,1.45,4.8);
-$N[4]=0.362;$N[3]=0.34;
+const w=det(px,1.45,4.8),tint=stainMode?0:0.2+0.22*vnoise(x/179,y/195,12927);
+$N[4]=0.362-0.23*tint;$N[3]=0.34+0.81*tint;
 if(!w)return;
 voro2(x,y,13.9,0.67,12912);
 const i=vI,j=vJ,dx=$N[8],dy=$N[9],seam=($N[16]-$N[7])*0.5,
@@ -30136,16 +30147,16 @@ u=dx*cos(a)+dy*sin(a),v=dy*cos(a)-dx*sin(a),
 room=rmcRoom(o,i,j),radius=cellInr(i,j,13.9,0.67,12912),
 rhab=q>0.68&&radius>5.56&&room>8,
 r=mn(4.26+2.84*z*z,mn(room*0.82,1.05*radius));
-let h=0,e=0.362+0.163*q-0.125*line(seam,0.6,px)+0.064*speck(x/1.6,y/1.6);
+let cyt=tint*(0.67+0.66*z),h=0,e=0.362+0.163*q-0.125*line(seam,0.6,px)+0.064*speck(x/1.6,y/1.6);
 if(r>2.8){
 const t=rhab?0.92*r:r,p=u+(rhab?1.57:0),b=t*(0.69+0.29*h2(i,j,12916));
 if(rhab){
 const ball=aa(2.93-hyp(u-4.15,v),px);
-e+=0.21+0.57*ball;
+e+=0.21+0.57*ball;cyt*=0.68*(1-ball);
 if(px<2)gLab=rmcLabel+'rhabdoid cell'
 }
 h=nucl(p+0.16*v*(z-0.5),v+0.32*sin(p+6*q),t,b,1,0,px,2.16+0.67*z,0.32+0.68*q);
-e*=1-0.61*$N[22];
+e*=1-0.61*$N[22];cyt*=1-$N[22];
 if($N[22]>0.45&&px<2&&!rhab)gLab=rmcLabel+'tumor nucleus';
 if($N[22]>0&&q>0.23&&px<2){
 const dot=$N[22]*aa(0.77+0.76*z-hyp(p-0.14*t,v+0.18*b),px)*det(px,0.5,2);
@@ -30153,12 +30164,18 @@ h+=1.15*dot;e+=1.28*dot;
 if(dot>0.5)gLab=rmcLabel+'prominent nucleolus'
 }
 }
-$N[3]=mix($N[3],0.082+h*(1-0.14*sstep(0.5,1.65,px)),w)-0.093*w*(1-w);
-$N[4]=mix($N[4],e,w)
+$N[3]=mix($N[3],0.082+cyt+h*(1-0.14*sstep(0.5,1.65,px)),w)-0.093*w*(1-w);
+$N[4]=mix($N[4],e-0.28*cyt,w)
+}
+function ini1Control(mask,mean,w){
+$N[396]=mix(mean,mask,w);
+$N[3]*=0.45+0.55*w
 }
 function rmcLumen(x,y,px){
 const w=det(px,1.1,4.8),load=sstep(0.42,0.75,vnoise(x/135,y/124,12917));
-$N[3]=0.014+0.102*load*(1-w);$N[4]=0.077+0.096*load*(1-w);
+const mean=stainMode==='ini1'?0.05:0.102;
+$N[3]=0.014+mean*load*(1-w);$N[4]=0.077+0.096*load*(1-w);
+if(stainMode==='ini1')$N[396]=0.068*load*(1-w);
 if(!w)return;
 voro(x,y,14.5,0.52,12918);
 if($N[7]>6.4+px)return;
@@ -30167,17 +30184,23 @@ fill=sstep(0.42,0.75,vnoise(a/135,b/124,12917));
 if(h2(i,j,12919)>=0.74*fill||rmcMesh(a,b,rmcFront(a,b))> -9||$N[536]<=0)return;
 const k=mx(1.04,6.3/cellInr(i,j,14.5,0.52,12918)),
 m=leuko(dx*k,dy*k,r*k,px*k,0.59*h2(i,j,12920));
-$N[3]=mix(0.014+0.102*load,$N[3],w);$N[4]=mix(0.077+0.096*load,$N[4],w);
+$N[3]=mix(0.014+mean*load,$N[3],w);$N[4]=mix(0.077+0.096*load,$N[4],w);
+if(stainMode==='ini1'&&m)$N[396]+=w*m*$N[22];
 if(m>=0.5)gLab=rmcLabel+'neutrophil'
 }
 function rmcStroma(x,y,px){
 gLab=rmcLabel+'desmoplastic stroma';
 fibro(x,y,px,0.52+0.16*vnoise(x/113,y/129,12921),12922);
-cellsN(x,y,px,13,0.23+0.52*vnoise(x/89,y/82,12923),2.85,1.94,0.17,12924)
+const spindle=$N[3],load=0.23+0.52*vnoise(x/89,y/82,12923),
+lymph=cellsN(x,y,px,13,load,2.85,1.94,0.17,12924);
+if(stainMode==='ini1'){
+const nuclei=mx(sstep(0.045,0.98,spindle),lymph);
+ini1Control(0.96*nuclei,0.012+0.115*load,det(px,1.6,6))
+}
 }
 function rmcMargin(x,y,px,o,front){
 renalMedulla(x,y,px,o.kid);
-const h=$N[3],e=$N[4],r=oR,label=gLab,w=detL(px,1.5,16);
+const h=$N[3],e=$N[4],r=oR,marker=$N[396],label=gLab,w=detL(px,1.5,16);
 let encroach=0;
 if(w){
 const u=$N[137],k=$N[140]*131,v=medOffset(x,y,u,$N[138],k),j=floor(v/34),
@@ -30188,6 +30211,7 @@ const t=sstep(-128,0,front),scar=sstep(-113,-10,front+4*t*(1-t)*encroach);
 $N[3]=$N[4]=oR=0;
 rmcStroma(x,y,px);
 $N[3]=mix(h,$N[3],scar);$N[4]=mix(e,$N[4],scar);oR=r*(1-scar);
+if(stainMode==='ini1')$N[396]=mix(marker,$N[396],scar);
 if(scar<0.5)gLab=label
 }
 function rmcTumor(x,y,px,d,o){
@@ -30209,9 +30233,12 @@ rmcLumen(x,y,px)
 }
 if(w===1)return
 }else gLab=rmcLabel+'infiltrating tumor';
-const bulk=vnoise(x/627,y/473,12907),edge=sstep(1450,0,front);
-$N[4]=mix(0.405+0.076*edge-0.044*bulk,$N[4],w);
-$N[3]=mix(0.115+0.179*bulk-0.098*edge+0.067*lowGrain(x,y),$N[3],w)
+const bulk=vnoise(x/627,y/473,12907),edge=sstep(1450,0,front),
+cyt=stainMode?0:0.045+0.107*bulk-0.037*edge,
+control=stainMode==='ini1'?0.044-0.023*bulk+0.018*edge:0;
+$N[4]=mix(0.405+0.076*edge-0.044*bulk-0.28*cyt,$N[4],w);
+$N[3]=mix(0.115+0.179*bulk-0.098*edge+0.067*lowGrain(x,y)+cyt-0.55*control,$N[3],w);
+if(control)$N[396]=mix(control,$N[396],w)
 }
 function addScdSpleen(spl){
 NEW(add('Spleen',spl.sh,0,scdSpleen,{path:'scd',spl,pc:{cav:spl.sh},pcS:[]}));

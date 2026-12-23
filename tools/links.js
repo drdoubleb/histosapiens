@@ -140,7 +140,7 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
       ['gorlin','internodular-reticulin','reticulin'],['dnmb','internodular-reticulin','reticulin'],
       ['pre-pmf','reticulin','reticulin'],['pmf','reticulin','reticulin'],['et','large-platelet','cd61'],
       ['celiac','cd3','cd3'],['alzheimers','neuritic-plaque','abeta'],['alzheimers','tangle','ptau'],
-      ['hgsc','stic-transition','p53'],['hgsc','omental-p53','p53'],
+      ['hgsc','stic-transition','p53'],['hgsc','omental-p53','p53'],['scd','ini1-loss','ini1'],
       ['lgfms','rosette-cuff','muc4'],['tb','acid-fast-bacilli','afb'],['giardia','paired-nuclei','giemsa'],
       ['hpylori','warthin-starry','warthin-starry'],['histoplasmosis','adrenal-gms','gms'],
       ['naegleria','cribriform-plate','naegleria'],['hsv','cortex-ihc','hsv']]){

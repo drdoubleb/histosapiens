@@ -973,13 +973,19 @@ The slide illustrates selected [blood film findings](https://pmc.ncbi.nlm.nih.go
 
 ### Renal medullary carcinoma
 
-The [last three findings](https://www.drdoubleb.com/histosapiens/#case=scd&finding=renal-medullary-carcinoma) show an unusual association. **Renal medullary carcinoma is rare, even in people with sickle cell trait (HbAS).** Most patients with this aggressive tumor have the trait. Cases in people with HbSS are exceptional. In a [review of 217 reported cases](https://doi.org/10.1002/pbc.25592), 88% of the patients with carcinoma had sickle cell trait. That figure describes the patients in the review. It does not estimate an individual carrier’s risk.
+The [last four findings](https://www.drdoubleb.com/histosapiens/#case=scd&finding=renal-medullary-carcinoma) show an unusual association. **Renal medullary carcinoma is rare, even in people with sickle cell trait (HbAS).** Most patients with this aggressive tumor have the trait. Cases in people with HbSS are exceptional. In a [review of 217 reported cases](https://doi.org/10.1002/pbc.25592), 88% of the patients with carcinoma had sickle cell trait. That figure describes the patients in the review. It does not estimate an individual carrier’s risk.
 
 Start in the right renal medulla. An irregular mass interrupts the parallel tubules. A strip of preserved medulla separates it from the infarct at the papillary tip. The infarct is a separate ischemic injury.
 
-At [intermediate power](https://www.drdoubleb.com/histosapiens/#case=scd&finding=reticular-growth), follow a mesh of tumor cells around small spaces, some containing neutrophils. Pink bands of desmoplastic stroma separate the nests. In the [last field](https://www.drdoubleb.com/histosapiens/#case=scd&finding=rhabdoid-cells), look for cells with an off-center nucleus and a dense pink cytoplasmic globule. The H&E section illustrates the morphology. In practice, [immunohistochemistry for INI1 (SMARCB1)](https://pmc.ncbi.nlm.nih.gov/articles/PMC6731129/#F1) shows loss of nuclear staining in the tumor cells with retained staining in stromal nuclei.
+At [intermediate power](https://www.drdoubleb.com/histosapiens/#case=scd&finding=reticular-growth), follow a mesh of tumor cells around small spaces, some containing neutrophils. Pink bands of desmoplastic stroma separate the nests. At [high power](https://www.drdoubleb.com/histosapiens/#case=scd&finding=rhabdoid-cells), look for rhabdoid cells with an off-center nucleus and a dense pink globule. The surrounding tumor cells have darker mauve cytoplasm here. The color varies. Published examples show both [dark cytoplasm](https://pmc.ncbi.nlm.nih.gov/articles/PMC5364331/) and [abundant eosinophilic cytoplasm](https://pmc.ncbi.nlm.nih.gov/articles/PMC7096200/#f2-conc-27-e53).
 
 ![Normal medullary tubules above an infiltrative mass, reticular growth with neutrophils in small spaces and rhabdoid cells with prominent nucleoli](scd-rmc.webp)
+
+**Check the internal controls first.** Open [Loss of INI1 (SMARCB1)](https://www.drdoubleb.com/histosapiens/#case=scd&finding=ini1-loss). Look for brown spindle-shaped nuclei in the stroma and brown lobulated nuclei in the neutrophils. These cells retain INI1, confirming that the stain worked. The large tumor nuclei show only the blue counterstain, illustrating [loss of nuclear INI1](https://pmc.ncbi.nlm.nih.gov/articles/PMC6731129/#F3).
+
+Switch to **H&E** to identify the same cells. With **INI1** selected, choose **Normal** to see brown nuclei in the intact tubules. The slide models INI1 only in the renal medulla and its tumor.
+
+![H&E above INI1 in the same three fields. Brown stromal and neutrophil nuclei surround blue tumor nuclei.](scd-ini1.webp)
 
 ## Systemic lupus erythematosus
 

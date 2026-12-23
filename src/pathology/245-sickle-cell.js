@@ -1,7 +1,7 @@
 register([
-  {id:'scd',name:'Sickle cell disease',short:'Sickle cell',detail:'HbSS',type:'Conditions',system:'Multisystem',
-    aliases:'SCD HbSS HbS hemoglobin S haemoglobin S sickle cell anemia sickle cell anaemia sickling drepanocytes target cells Howell-Jolly bodies erythroid hyperplasia hyposplenism autosplenectomy splenic infarcts black pigment gallstones cholelithiasis renal papillary necrosis vaso-occlusion hemolysis haemolysis SMARCB1 INI1',
-    summary:'This adult has sickle cell anemia (HbSS). Follow the red cells from the circulation to the effects of chronic hemolysis and repeated small-vessel obstruction. The last three fields show a rare associated cancer.',
+  {id:'scd',name:'Sickle cell disease',short:'Sickle cell',detail:'HbSS',type:'Conditions',system:'Multisystem',stains:['ini1'],
+    aliases:'SCD HbSS HbS hemoglobin S haemoglobin S sickle cell anemia sickle cell anaemia sickling drepanocytes target cells Howell-Jolly bodies erythroid hyperplasia hyposplenism autosplenectomy splenic infarcts black pigment gallstones cholelithiasis renal papillary necrosis vaso-occlusion hemolysis haemolysis',
+    summary:'This adult has sickle cell anemia (HbSS). Follow the red cells from the circulation to the effects of chronic hemolysis and repeated small-vessel obstruction. The case ends with a rare associated cancer and its INI1 stain.',
     stops:[
       {id:'circulating-blood',t:"Circulating red cells",site:"Blood",x:-14.994,y:548.0235,w:184,pl:0,
         s:"In the vena cava, look for long red cells among rounder profiles. Compare their spacing with Normal. The wider gaps illustrate anemia."},
@@ -34,6 +34,8 @@ register([
       {id:'reticular-growth',t:"Reticular growth",site:"Right kidney",x:-90.386,y:754.701,w:920,pl:0,
         s:"Follow the branching cords of tumor cells around small irregular spaces. Neutrophils collect in some of these spaces. Dense pink collagen surrounds the infiltrating nests."},
       {id:'rhabdoid-cells',t:"Rhabdoid tumor cells",site:"Right kidney",x:-90.386,y:754.708,w:162,pl:0,
-        s:"Look for large cells with an eccentric nucleus, a prominent nucleolus and a dense pink globule in the cytoplasm. A separate immunostain would show loss of nuclear INI1 (SMARCB1) in the tumor cells."}
+        s:"Look for large cells with an eccentric nucleus, a prominent nucleolus and a dense pink globule in the cytoplasm. Compare the darker mauve cytoplasm of nearby tumor cells. The color varies within and between tumors."},
+      {id:'ini1-loss',t:"Loss of INI1 (SMARCB1)",site:"Right kidney",x:-90.386,y:754.708,w:380,pl:0,stain:'ini1',
+        s:"Check the small brown nuclei in the stroma and in neutrophils first. They confirm that the stain worked. The large tumor nuclei remain blue, showing loss of INI1. Switch to H&E to identify the cells."}
     ]}
 ]);
