@@ -42,7 +42,7 @@ function buildTransverse(){
     rt('Ventral root',s,[[3.1,3.45],[5.3,3.46],[7.4,2.88],[10.5,0.4],[13.35,-2.84],[14.68,-4.17]],[0.3,0.48,0.54,0.52])});
   // Third row: the cord at three lower levels. The sacral cord is shown as it lies, in the dural sac among the roots of the cauda equina.
   cordAt('Spinal cord · thoracic',21.4,71.5,CORD.T);cordAt('Spinal cord · lumbar enlargement',41.3,71.5,CORD.L);
-  const sac=EL(64.4,71.5,8.2,6.8,0,3);cordAt('Spinal cord · sacral',64.4,71.5,CORD.S);more.pop();more.push({sh:sac});   // the cord lies inside the sac, whose outline stands for both
+  const sac=EL(64.4,71.5,8.2,6.8,0,3,true);cordAt('Spinal cord · sacral',64.4,71.5,CORD.S);more.pop();more.push({sh:sac});   // the cord lies inside the sac, whose outline stands for both
   add('Dural sac · cauda equina',sac,0,caudaT,{cx:64.4,cy:71.5,g:CORD.S,open:true});
   return finishPlane({name:'Transverse',get sub(){return pathOn('ependymoma')?expanded:null},body:mid.sh,ORG,wall:(x,y,px)=>{gOrg='Meninges';gLab=sdf(sac,x/1000,y/1000)<0.5?'Dura mater':'Pia mater';oE+=0.45;oH+=0.2},apps:[],more:more.slice(1)});
 }

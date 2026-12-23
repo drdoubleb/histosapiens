@@ -135,7 +135,7 @@ Each engine check that passes is kept in `build/checks.json`, even if another fa
 | `diencephalon.js` | Checks the deep nuclei and ventricular lining, traces the lumen around the interthalamic adhesion and into the aqueduct. |
 | `cerebellum.js` | Checks the rounded ends of fissures and the order of layers across folia in both planes, the Purkinje row, both dentate nuclei and the junction of pons and cerebellum. |
 | `brainstem.js` | Checks the motor nuclei, bilateral tracts, roots of VII and VIII and olivary folds, and follows the aqueduct into the fourth ventricle and the obex into the canal. Checks that projected sagittal nuclei retain their identity at high power and that nearby tracts and transverse sections stay unmarked. |
-| `cord.js` | Compares grey matter across four levels and follows the central canal, commissures, cervical roots, conus and cauda equina. |
+| `cord.js` | Compares grey matter across four levels and follows the central canal, commissures, cervical roots, conus and cauda equina. Finds the spinal arachnoid with its cells between dura and fluid in all three planes. |
 | `neck.js` | Follows the jugular walls and carotid branches in both anatomies. Checks the sheath, vagus, carotid body, its capsule and its colour through zoom. |
 | `ear.js` | Crosses the eardrum, ossicular joints and oval window. In each of the five cochlear profiles on both sides, measures the bony lamina, the bridge and the basilar membrane, and checks the limbus and inner sulcus, both membranes and the sensory rows. |
 | `eye.js` | Checks the rectus insertions, lid openings, iris muscles and corneal layers. |

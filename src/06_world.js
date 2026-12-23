@@ -842,11 +842,12 @@ function buildCoronal(){
         {cv:mkCurve(crSpline(sgn(r,s),false,0.4),1.2,0.12)}));   // (its fibres follow its course, which is run on a little past both ends)
     joint('Atlanto-occipital joint',[[15.3,169.3],[17.6,170.1],[20.4,170.4],[23.6,169.95],[25.9,169]],s);
     joint('Lateral atlanto-axial joint',[[15,178.4],[19.5,179.2],[24,180.15]],s)});
-  NEW(add('Spinal canal',SP(mirrorHalf([[0,157],[8,157.3],[11.8,159.5],[13.1,163.5],[13.4,168],[13.4,174],[13,178.5],[12.75,182],[12.7,186],[12.1,189.4],[10.4,192.6],[6.4,195.1],[0,196]]),2),0,(x,y,px,d,o)=>{
-    const k=sstep(163.5,167.5,y/1000);   // (the sac takes shape below the foramen magnum; above it this is the fluid of the cranial cavity)
-    if(-d<0.45*k){gLab='Epidural fat';fat(x,y,px);return}
-    if(-d<0.9*k){gOrg='Dura mater';gLab='Dense connective tissue';fibroD(x,y,px,0.8,o,-d*1000);return}
-    gOrg='Meninges';csf(x,y,px)}));
+  S.cavPts=mirrorHalf([[0,12],[35,14],[55,33],[65,70],[64,104],[56,130],[38,142.5],[25,147.5],[17.5,153],[14,160],[9,164],[0,165]]);S.cav=SP(S.cavPts,9,true);   // (the floor of the posterior fossa funnels down to the foramen magnum)
+  {const can=SP(mirrorHalf([[0,157],[8,157.3],[11.8,159.5],[13.1,163.5],[13.4,168],[13.4,174],[13,178.5],[12.75,182],[12.7,186],[12.1,189.4],[10.4,192.6],[6.4,195.1],[0,196]]),2,true),
+      lin=mkCurve(crSpline([[16.096,156],[15.332,158],[14.88,159],[14.27,160],[13.5,161],[12.92,162],[12.62,163],[12.51,164],[12.49,165.5],[12.5,167],[12.5,168.5]],false,0.1),2,0.1);
+    curveAt(lin,15.332,158);const arc=sarc(S.cav,15.332,158)-cvS;curveAt(lin,12.5,168);const P=arc+cvS-sarc(can,12.5,168)+can.L/2;   // (distance along the arachnoid at the lowest point of the sac, counted from the vertex)
+    both(s=>NEW(add('Dura mater',mkShape([s*14,158,s*16,158,s*16,168,s*11.8,168,s*11.8,162.2],1,0.25),0,foramenC,{lin,can,arc})));
+    NEW(add('Spinal canal',can,0,sacC,{P,K:P-S.cav.L/2}))}
   both(s=>{
     NEW(add('Occipital bone',EL(s*20.3,166.2,6.8,3.5,0,2),0,(x,y,px,d)=>{const q=sdf(S.cav,x/1000,y/1000);gLab='';bone(x,y,px,mx(-d,q>1.2&&q<7.4?mn(q-1.2,7.4-q):-1),0.8,0.8);gLab='Occipital condyle · '+gLab.charAt(0).toLowerCase()+gLab.slice(1)}));   // (one bone with the skull above it: no shell between them)
     cBone('C1 (atlas)',SP(sgn([[14.2,169.7],[17,170.7],[20.4,171.1],[24,170.6],[27,169.5],[29.2,171.6],[32,172.4],[35.5,173],[37.6,174.6],[36.6,176.8],[33,177.4],[29.6,177.6],[26.6,179.6],[20.5,178.6],[14.9,177.6],[13.4,175.4],[13.2,172]],s),2))});
@@ -1025,7 +1026,6 @@ function buildCoronal(){
   NEW(add('Cerebrum',cerebral,0,hvCerebrum,{pia,motor:true,path:'hsv'}));
   S.cortex=add('Cerebrum',cerebral,0,cerebrum,{pia,motor:true});
   cl.length=0;   // Release the individual grids captured by bank once the merged surface is built.
-  S.cavPts=mirrorHalf([[0,12],[35,14],[55,33],[65,70],[64,104],[56,130],[38,142.5],[25,147.5],[17.5,153],[14,160],[9,164],[0,165]]);S.cav=SP(S.cavPts,9,true);   // (the floor of the posterior fossa funnels down to the foramen magnum)
   // ---- ear ----
   // The section passes through the external acoustic meatus on each side. From without inwards: the auricle (a plate of elastic cartilage under thin
   // skin, and below the canal the fatty lobule); the canal, its outer part walled by cartilage and its inner part by bone; the tympanic membrane with the

@@ -61,7 +61,7 @@ function meningioma(x,y,px,d,o){
     if(gap<350){
       const slope=(meningiomaSurface(X+0.01)-meningiomaSurface(X-0.01))/20,
         scale=hyp(1,slope),s=sarc(S.cav,X,Y)*1000;
-      if(arachnoidSheet(x,y,px,s,gap/scale,0))return
+      if(arachnoidSheet(x,y,px,s,gap/scale,0,87,0,1,0.31))return
     }
     // Leave the CSF cleft and shift the folded surface with its pia
     // and cortical layers. Fade displacement smoothly into white matter.

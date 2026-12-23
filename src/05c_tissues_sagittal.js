@@ -58,7 +58,9 @@ function canal(x,y,px,s,n,o,cw){
   const sac=(cw-ft)*sstep(o.sDura+1,o.sDura-26,s),fil=0.23*sstep(o.sConus-3,o.sConus-0.8,s);
   if(an>sac&&an>=fil){gLab='Epidural fat';fat(x,y,px);return}
   if(an>sac-dt&&an>=fil){gLab='Dura mater';fibro(x,y,px,0.85,451);return}
-  if(an>=fil&&an>sac-dt-0.025){gLab='Arachnoid mater';oE+=0.42;oH+=0.16;return}
+  // The arachnoid: distance along it (S, um) continues that of the skull, which runs down the front of the canal and up the back.
+  const z=1000*(sac-dt-an),S=n<0?1000*s+o.arF:o.arB-1000*s;
+  if(an>=fil&&z<30){const f=arachnoidSheet(x,y,px,S,z,0,0,0,1,0);gOrg='Spinal canal';if(f)return}
   if(an<rc){gOrg='Spinal cord';
     if(an>rc-0.05){gLab='Pia mater';oE+=0.5;oH+=0.2;return}
     // The canal closes just before the end of the conus. Its ependyma
@@ -83,6 +85,11 @@ function canal(x,y,px,s,n,o,cw){
     if(abs(u-centre)<r){gOrg='Cauda equina';gLab='Nerve root';
       if(r-abs(u-centre)<0.021){gLab='Root sheath';oE+=0.62;oH+=0.14;return}
       axons(s*1000,(u-centre)*740,px);return}}
+  const reach=n<0?ARF:ARB;
+  if(z<30+reach){
+    let nx=0,ny=1;
+    if(px<6){const X=x/1000,Y=y/1000,k=n<0?2:-2;curveAt(o.cv,X+0.5,Y);nx=(cvN-n)*k;curveAt(o.cv,X,Y+0.5);ny=(cvN-n)*k}
+    const f=arachnoidSheet(x,y,px,S,z,0,reach,nx,ny,-0.31);gOrg='Spinal canal';if(f)return}
   csf(x,y,px);
 }
 function spLerp(T,iv,s,key){ // a per-vertebra quantity read smoothly along the column: interpolated between the centres of neighbouring vertebrae
@@ -251,7 +258,7 @@ function basion(x,y,px,d,o){
   if(Y<157.5){
     let n=curveAt(o.lin,X,Y)?cvN:2.5,s=o.arc-cvS;
     if(w<1){n=mix(q-0.25,n,w);s=mix(sarc(S.cavS,X,Y),s,w)}
-    if(n<=0){if(n>-0.03-0.095*sstep(157.4,155.6,Y)&&arachnoidSheet(x,y,px,1000*s,-1000*n,0))return;   // (its strands shorten towards the canal, where the sheet runs on without them)
+    if(n<=0){if(n>-0.125&&arachnoidSheet(x,y,px,1000*s,-1000*n,0,mix(87,ARF,w),sin(w*PI/2),cos(w*PI/2),mix(0.31,-0.31,w)))return;
       gOrg='Meninges';csf(x,y,px);return}
     const T=0.8*sstep(147,157,Y);
     if(n<0.95-T){gOrg='Dura mater';gLab='Dense connective tissue';fibro(x,y,px,0.8,301);return}
@@ -286,7 +293,7 @@ function opisthion(x,y,px,d,o){
   if(!curveAt(o.lin,X,Y))return false;
   const w=sstep(27,25.8,X),t=cvS;let n=-cvN,s=o.arc+cvS;
   if(w<1){n=mix(q-0.25,n,w);s=mix(sarc(S.cavS,X,Y),s,w)}
-  if(n<=0){if(n>-0.03-0.095*sstep(2.1,3.9,t)&&arachnoidSheet(x,y,px,1000*s,-1000*n,0))return;
+  if(n<=0){const f=PI/2*sstep(1.9,4,t);if(n>-0.15&&arachnoidSheet(x,y,px,1000*s,-1000*n,0,mix(87,ARB,w),-cos(f),-sin(f),mix(0.31,-0.31,w)))return;
     gOrg='Meninges';csf(x,y,px);return}
   if(n<mix(0.195,0.95,sstep(2.2,5.6,t))){gOrg='Dura mater';gLab='Dense connective tissue';fibro(x,y,px,0.8,301);return}
   if(q>1.2)return false;
@@ -676,7 +683,7 @@ function diaphragmaSellae(x,y,px,d,o){
   const X=x/1000,Y=y/1000;if(!curveAt(o.top,X,Y))return false;
   // At either end it eases over to the dura of the bone.
   const w=mn(sstep(-18.7,-18,X),sstep(-8.4,-9.1,X)),s=(cvS+o.arc)*1000,n=w<1?mix(sdf(o.bone,X,Y)-0.95,cvN,w):cvN;
-  if(n>0)return arachnoidSheet(x,y,px,s,n*1000,0)?undefined:false;
+  if(n>0)return arachnoidSheet(x,y,px,s,n*1000,0,87,0,1,0.31)?undefined:false;
   gLab='Dense connective tissue';fibro(x,y,px,0.8,301)
 }
 // A venous channel between the layers of the dura: endothelium and blood.
@@ -716,7 +723,7 @@ function sphenoidBone(x,y,px,d,o){
     const w=sstep(-21,-19.5,X),e=w<1?mix(1.2-q,d,w):d;
     if(e<1.4&&gd>0.02){
       const z=1000*(e-0.95);
-      if(z>=0&&arachnoidSheet(x,y,px,1000*(w<1?mix(sarc(S.cavS,X,Y),o.arc+sarc(o.sh,X,Y),w):o.arc+sarc(o.sh,X,Y)),z,0))return}
+      if(z>=0&&arachnoidSheet(x,y,px,1000*(w<1?mix(sarc(S.cavS,X,Y),o.arc+sarc(o.sh,X,Y),w):o.arc+sarc(o.sh,X,Y)),z,0,87,0,1,0.31))return}
     if(e<0.95){gOrg='Dura mater';gLab='Dense connective tissue';fibro(x,y,px,0.8,301);return}
     if(q<0.125)return false;
     gOrg='Meninges';csf(x,y,px);return}

@@ -219,7 +219,10 @@ function cordT(x,y,px,d,o){
 function caudaT(x,y,px,d,o){
   const dep=-d;
   if(dep<0.3){gLab='Dura mater';fibro(x,y,px,0.85,555);return}
-  if(dep<0.3+mx(0.02,mn(0.06,0.0012*px))){gLab='Arachnoid mater';oE+=0.42;oH+=0.16;return}
+  const z=1000*(dep-0.3),ring=z<mn(60,1.2*px);   // (from far off the arachnoid is kept wide enough to see)
+  let S=0,t=0.31;if(z<120||ring){S=sarc(o.sh,x/1000,y/1000);if(S>o.sh.L/2){S=o.sh.L-S;t=-0.31}}   // counted both ways from one point to the point opposite, so that no cell is cut where the outline closes
+  if(z<30){const f=arachnoidSheet(x,y,px,1000*S,z,0,0,0,1,0);gOrg=o.name;if(f)return}
+  if(ring){gLab='Arachnoid mater';oE+=0.387;oH+=0.238;return}
   voro(x,y,1300,0.75,556);const cx=(x-vDx)/1000,cy=(y-vDy)/1000,r=vF/1000,R=mn(cellInr(vI,vJ,1300,0.75,556)-60,330+300*h2(vI,vJ,558))/1000;
   if(h2(vI,vJ,557)<0.9&&R>0.28&&r<R&&-sdf(o.sh,cx,cy)>0.45+R&&hyp((cx-o.cx)/(o.g.rx+0.35+R),(cy-o.cy)/(o.g.ry+0.35+R))>1){   // a root is kept only if it clears both the cord and the arachnoid
     // Roots meet the section obliquely at slightly different angles.
@@ -233,6 +236,9 @@ function caudaT(x,y,px,d,o){
       peripheralX(px,(1000*R-22-sqrt(u*u+v*v+tilt*a*a))/sqrt(1+tilt))
     }else peripheralX(px,0);
     return}
+  if(z<120){let nx=0,ny=1;
+    if(px<6){sdfD(o.sh,x/1000,y/1000,d);const l=-hyp(sgX,sgY);nx=sgX/l;ny=sgY/l}
+    const f=arachnoidSheet(x,y,px,1000*S,z,0,87,nx,ny,t,true);gOrg=o.name;if(f)return}
   gLab='Subarachnoid space';
 }
 function rootT(x,y,px,d,o){ // a spinal nerve root: myelinated fibres running along it, in a thin sheath

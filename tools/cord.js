@@ -62,4 +62,30 @@ for(const sex of [0,1]){
     assert.ok(connected,'gap below conus at '+y)
   }
 }
-console.log('Cord levels, commissures, both cervical roots, conus and cauda equina passed in both anatomies.');
+// The arachnoid lines the dura in one thin sheet with cells in every plane. It starts in the skull and ends against the filum. A row from the fluid (x0)
+// out to the dura (x1) gives where the sheet begins and ends (mm), and what lies between it and the bone.
+for(const sex of [0,1]){
+  E.setSex(sex);
+  const sheet=(x0,x1,y,px)=>{const st=x1>x0?0.002:-0.002;let a=NaN,b=NaN,dura=false;
+    for(let x=x0;(x1-x)*st>0;x+=st){const q=at(x,y,px);
+      if(q.part==='Arachnoid mater'){if(a!==a)a=x;b=x}
+      else if(b===b){dura=/^Dura mater$/.test(q.organ)||q.part==='Dura mater';break}}
+    return {w:Math.abs(b-a)*1000,b,dura}};
+  const rows=(pl,list,lo,hi)=>{E.setPlane(pl);for(const px of [0.5,4,16])for(const [x0,x1,y] of list){const s=sheet(x0,x1,y,px);
+    assert(s.dura&&s.w>=lo&&s.w<=hi,'arachnoid in plane '+pl+' at '+x1+', '+y+', '+px+' um: '+JSON.stringify(s))}};
+  rows(1,[[8.6,8.2,156],[8.7,8.2,158],[10,9.5,200],[21.9,21,300],[52.8,52,400],[34.9,34,650],[31.9,31,700],[48.2,47.3,790],[62.2,61.4,822],
+    [23.2,23.8,159],[22,22.5,200],[33.8,34.4,300],[63.3,64,400],[47.2,47.7,650],[44.2,44.8,700],[55.6,56.3,790],[64.3,64.9,822]],10,45);
+  const side=[];for(let y=156;y<=186;y+=1.5)for(const s of [1,-1])side.push([s*11.6,s*17,y]);
+  rows(0,side.filter(r=>r[2]<161||r[2]>165).concat([[12.35,13.4,162.5],[-12.35,-13.4,162.5]]),10,60);
+  rows(2,[[71.8,72.6,71.5],[57,56.1,71.5],[70,72.2,73]],10,60);
+  // No bone lies bare against the fluid at the side of the foramen magnum, and the lining has no step.
+  E.setPlane(0);
+  for(const s of [1,-1]){let last=null;for(let y=157;y<=170;y+=0.25){const q=sheet(s*12.35,s*17,y,2);assert(q.dura,'coronal rim at '+y);
+    if(last!==null)assert(Math.abs(q.b-last)<0.29,'step in the coronal rim at '+y);last=q.b}}
+  // Cells in the sheet: the share of dark samples along it.
+  for(const [pl,x0,x1,y] of [[1,8.7,8.2,158],[1,31.9,31,700],[1,44.2,44.8,700],[1,23.2,23.8,159],[0,12.2,13,170],[0,-12.2,-13,170],[0,14.6,16,158],[2,71.8,72.6,71.5]]){
+    E.setPlane(pl);let n=0,dark=0;const a=sheet(x0,x1,y-0.4,0.5).b,b=sheet(x0,x1,y+0.4,0.5).b;
+    for(let k=0;k<=530;k++)for(let j=-24;j<=24;j+=3){const q=at(a+(b-a)*k/530+j/1000,y-0.4+0.8*k/530,0.5);if(q.part!=='Arachnoid mater')continue;n++;if(q.rgb[0]<150)dark++}
+    assert(n>1500&&dark/n>0.05&&dark/n<0.35,'cells of the arachnoid in plane '+pl+' at '+x1+', '+y+': '+dark+' of '+n)}
+}
+console.log('Cord levels, commissures, both cervical roots, conus, cauda equina and the spinal arachnoid in three planes passed in both anatomies.');

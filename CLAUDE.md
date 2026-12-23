@@ -1,6 +1,6 @@
 # Working on Histo sapiens
 
-Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 1855 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
+Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 1858 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
 
 The owner is a pathologist. He reads the slide, not the code, and the audience is other pathologists. What matters is that the histology is right at every magnification and that zooming is smooth.
 
@@ -137,7 +137,12 @@ Remove an item in the pull request that does it.
   - Longus capitis, rectus capitis anterior, longus colli and the retropharyngeal space stand last in the sagittal list. Their outlines run on under the pharynx, the bones and the mediastinal fat, so a change in any of those leaves no strip of wall. `tools/sinonasal.js` checks this.
   - Left out on purpose: the cavernous sinuses and the posterior clinoid processes (to either side of this section), the ophthalmic artery (below and lateral to the nerve) and a suture with the occipital bone (fused in the adult).
   - The skull goes by the outline of the cranial cavity (`S.cavS`) and the spine by the axis of its canal. They do not meet at the foramen magnum, so two small organs stand in front of both there (`basion` and `opisthion` in `src/05c_tissues_sagittal.js`), each with a curve of its own for the face of the dura. If the cavity, the first points of the spine (`cc`), the dens or the arch of the atlas move, lay these curves and `S.tip` again. `tools/spine.js` follows both rims.
-  - The arachnoid is drawn with its cells inside the skull and as a plain band in the spinal canal. The two meet at y 157.5 in front and 158 behind.
+- **Arachnoid** (all three planes)
+  - One function draws it everywhere (`arachnoidSheet` in `src/05u_tissues_arachnoid.js`). Distance along the sheet runs on from the skull into the canal. In the sagittal section `arF` and `arB` carry it over at y 157.5 in front and 158 behind. In the coronal section `foramenC` draws the side of the foramen magnum and `sacC` the sac below y 168. If the lining is moved, `tools/cord.js` finds a step or a gap.
+  - The two sides of the coronal sac cannot both agree with the skull, so on the left the count runs backwards for a stretch (`o.K`). A cell on a turning point is a mirror image of itself, not a cut one.
+  - `nx`, `ny` and `t` turn the cells of the strands. The skull passes fixed values, which suit a level surface only: on its steep sides the nuclei still stand upright and do not follow the strands.
+  - Left as plain bands: the arachnoid of the optic nerve sheath and the pia on the spinal cord.
+  - At the side of the foramen magnum (13.3, 166 coronal) marrow of the occipital bone reaches the epidural fat without a cortex.
 - **Cochlea** (coronal)
   - `COS` in `src/05e_tissues_ear.js` holds for each of the five profiles its place, the widths of the basilar membrane and the bridge, the height of the reticular lamina and the thickness of the membrane. The widths follow table 1 of Raufer and colleagues (2020), read at the distance from the base at which each profile lies. `node tools/ear.js` measures them on the slide.
   - All parts of the partition are placed by `u`, the distance outwards from the habenula. The far tones of the organ of Corti (`OCZ`) are area means of each stretch over all five profiles. Measure them again if a cell changes size.

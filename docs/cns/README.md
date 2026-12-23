@@ -50,6 +50,10 @@ Compare the cervical and lumbar enlargements with the narrower thoracic horns an
 
 ![Cervical roots and commissures, lumbar grey matter and longitudinal cauda equina](cord.webp)
 
+Search for **Spinal arachnoid mater** to follow the lining of the dural sac. A few layers of flattened cells lie against the dura. From them fine strands with elongated nuclei reach into the fluid. They are longer behind the cord than in front. The sheet continues the arachnoid of the skull at the foramen magnum and ends against the filum terminale at S2.
+
+![Spinal arachnoid in front of and behind the cord, at the side of the foramen magnum and around the sacral cord, before and after](spinal-arachnoid.webp)
+
 These are schematic teaching sections. The lobules and short fissures are representative. The meninges, nerve pathways and number of descending roots are simplified. All illustrations on this page are rendered from the procedural slide. The viewer generates the tissue without loading these files.
 
 ## Anatomical comparisons
