@@ -225,11 +225,13 @@ This tumor has less conspicuous keratinization than the tongue example. Find the
 
 ### Advanced glottic squamous cell carcinoma
 
-Open the [deeper example](https://www.drdoubleb.com/histosapiens/#case=glotticscc) and select **Early**, **Advanced** or **Normal** to compare the same field. Both tumors share a similar surface. In the advanced example several tongues of carcinoma cross the [vocal ligament](https://www.drdoubleb.com/histosapiens/#case=glotticscc&finding=vocal-ligament). Nests separate the pink, cross-cut fibers of the [vocalis](https://www.drdoubleb.com/histosapiens/#case=glotticscc&finding=vocalis).
+Open the [deeper example](https://www.drdoubleb.com/histosapiens/#case=glotticscc) and select **Early**, **Advanced** or **Normal** to compare the same field. The two cases have similar changes at the mucosal surface. In the advanced example several tongues of carcinoma cross the [vocal ligament](https://www.drdoubleb.com/histosapiens/#case=glotticscc&finding=vocal-ligament). Nests separate the pink, cross-cut fibers of the [vocalis](https://www.drdoubleb.com/histosapiens/#case=glotticscc&finding=vocalis).
 
-![Normal, early and advanced glottic SCC at the same five positions, from the vocal fold through muscle and into the paraglottic space](advanced-glottic-scc.webp)
+![Normal, early and advanced glottic SCC at six matched positions. The lower front is visible beneath the true fold and the upper front lies beside the ventricle.](advanced-glottic-scc.webp)
 
-Follow the tumor upward [beside the ventricle](https://www.drdoubleb.com/histosapiens/#case=glotticscc&finding=ventricle). At the [leading edge](https://www.drdoubleb.com/histosapiens/#case=glotticscc&finding=leading-edge), a small island lies in the loose tissue of the [paraglottic space](https://www.drdoubleb.com/histosapiens/#case=glotticscc&finding=paraglottic-space). Invasion of that space is a T3 feature of glottic carcinoma. This section illustrates the anatomic criterion. It cannot establish vocal fold mobility, exclude more extensive disease elsewhere or determine a complete stage.
+Compare the nests [below the true fold](https://www.drdoubleb.com/histosapiens/#case=glotticscc&finding=inferior-front) with those [beside the ventricle](https://www.drdoubleb.com/histosapiens/#case=glotticscc&finding=ventricle). The coronal section shows several fronts of invasion. It cannot show the sequence of growth or the full extent along the length of the cord. Glottic tumors can also spread toward the anterior commissure. See the [review of laryngeal spread by Joshi and colleagues](https://pmc.ncbi.nlm.nih.gov/articles/PMC3624744/).
+
+At the [upper leading edge](https://www.drdoubleb.com/histosapiens/#case=glotticscc&finding=leading-edge), a small island lies in the loose tissue of the [paraglottic space](https://www.drdoubleb.com/histosapiens/#case=glotticscc&finding=paraglottic-space). In a tumor confined to the larynx, invasion of that space meets a [T3 criterion for glottic carcinoma](https://www.cancer.gov/types/head-and-neck/hp/adult/laryngeal-treatment-pdq). This section illustrates the anatomic criterion. It cannot establish vocal fold mobility, exclude more extensive disease elsewhere or determine a complete stage.
 
 ## Lung adenocarcinoma
 
@@ -597,9 +599,9 @@ Start with the [left forearm overview](https://www.drdoubleb.com/histosapiens/#c
 
 ## Keratoacanthoma
 
-Compare two separate lesions. In the [mature example](https://www.drdoubleb.com/histosapiens/#case=ka), follow the [overhanging lip](https://www.drdoubleb.com/histosapiens/#case=ka&finding=epithelial-lip) into the central crater. In the matched **Normal** view the lip lies above the original skin surface, so that field shows only glass. The large plug consists of laminated keratin. Broad lobules of [glassy keratinocytes](https://www.drdoubleb.com/histosapiens/#case=ka&finding=glassy-cells) push into the dermis beneath it. Compare the base with the narrow cords in [invasive cutaneous SCC](https://www.drdoubleb.com/histosapiens/#case=skinscc&finding=invasive-front).
+Compare two separate lesions. In the [mature example](https://www.drdoubleb.com/histosapiens/#case=ka), follow the [overhanging lip](https://www.drdoubleb.com/histosapiens/#case=ka&finding=epithelial-lip) into the central crater. The lip and part of the plug project above the original skin surface, so the matching **Normal** fields show glass. At the [wall of the crater](https://www.drdoubleb.com/histosapiens/#case=ka&finding=plug-margin), follow the pale cells into a thin granular rim. Compact keratin loosens into folded sheets separated by short clefts. Broad lobules of [glassy keratinocytes](https://www.drdoubleb.com/histosapiens/#case=ka&finding=glassy-cells) push into the dermis beneath it. Compare the base with the narrow cords in [invasive cutaneous SCC](https://www.drdoubleb.com/histosapiens/#case=skinscc&finding=invasive-front).
 
-![Mature keratoacanthoma, epithelial lip, broad lobules, glassy cells and a second, involuting lesion on the opposite shoulder](keratoacanthoma.webp)
+![Mature keratoacanthoma, epithelial lip, folded keratin, broad lobules, glassy cells and a second, involuting lesion on the opposite shoulder](keratoacanthoma.webp)
 
 In the [involuting example](https://www.drdoubleb.com/histosapiens/#case=ka&finding=involuting-crater), the crater has less keratin and a thinner epithelial lining. Look for [fibrosis beneath the floor](https://www.drdoubleb.com/histosapiens/#case=ka&finding=fibrosis). The classification of keratoacanthoma and its relationship to well-differentiated SCC remain debated. The silhouette and both shoulders help with interpretation. A small sample from the central plug may miss those features.
 

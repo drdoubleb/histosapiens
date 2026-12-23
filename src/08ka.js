@@ -37,7 +37,8 @@ function kaContours(o){
     [515,1150],[807,1146],[946,765],[1098,944],[1362,804],[1530,597],[1551,326],
     [1626,600],[1873,641],[2034,434],[2028,147],[2216,300],[2408,104],[2609,175]
   ],87);
-  o.edge=(u,d)=>mn(kaSurface(o,u,d)-kaCap(o,u),kaBase(o,u,d))
+  o.edge=(u,d)=>mn(kaSurface(o,u,d)-kaCap(o,u),kaBase(o,u,d));
+  o.flatEdge=(u,d)=>mn(kaSurface(o,u,d)-kaCap(o,u)+26,kaBase(o,u,d))
 }
 // The silhouette must be identical even in a cold overview tile, before
 // the fine detail texture is available.
@@ -54,10 +55,12 @@ function kaSurface(o,u,d){
 function kaBase(o,u,d){
   const k=sstep(o.radius,o.radius-355,abs(u)),
     depth=sdf(o.base,u,d)+28*kaNoise(u/78,d/89)+9*kaNoise(u/29,d/20);
-  if(k===1)return depth;
+  // The outermost cells bulge a little between the collagen fibres.
+  const b=abs(depth)<14?depth+k*sstep(14,3,abs(depth))*(6.6-mn(13,voro(u,d,17.8,0.81,9412)))*0.65:depth;
+  if(k===1)return b;
   // Join the outermost lobules back into the native rete ridges.
   const j=skinProfile(o.origin+u,296,0,false,1);
-  return mix((j-kaSurface(o,u,d))/hyp(1,skSlope),depth,k)
+  return mix((j-kaSurface(o,u,d))/hyp(1,skSlope),b,k)
 }
 function kaRelief(X,Y,dB){
   const d=-1000*dB;
@@ -77,29 +80,98 @@ function kaRelief(X,Y,dB){
   }
   return -h/1000
 }
+// Compact, anucleate sheets. Bundles buckle together, then peel apart
+// along short, ragged clefts. Both axes break up the sheets so that the
+// lamellae can curve from the floor straight up the sides of the cup.
+function kaSheets(u,d,t,px,loose){
+  if(px>=32){oE=0.81-0.1*loose;oH=0.046;return}
+  const z=t+loose*(26*kaNoise(u/76,d/83)+9*kaNoise(d/29,u/34))+
+      1.7*kaNoise(u/12,d/13)+0.48*speck(d/6,u/5),
+    bank=kaNoise(u/182+z/41,d/196-z/29),
+    open=kaNoise(d/91-z/16,u/98+z/19)+0.42*bank+0.26*speck(u/39,d/38+z/7);
+  let eos=0.857+0.25*bank-0.16*open-0.05*loose,split=sstep(0.57,0.84,open)*loose;
+  if(px<7){
+    const w=det(px,0.8,7),
+      bend=z+2.6*speck(u/24+z/16,d/36)+0.56*speck(d/9-z/8,u/11),
+      flakes=speck(d/28+bend/5.8,u/47-bend/6.4),
+      seam=speck(u/29+bend/4.3,d/21-bend/4.1)+0.38*flakes,
+      sharp=speck(d/17-bend/2.1,u/14+bend/2.7);
+    split=mx(split,w*sstep(0.49,0.79,seam+0.39*sharp)*loose);
+    eos+=w*(0.093+0.05*loose+0.25*flakes-0.16*seam+0.254*sharp+
+      0.18*det(px,0.4,2.9)*speck(u/8+bend/1.14,d/13-bend/1.6))
+  }
+  const balance=det(px,8,32);
+  oE=mix(0.81-0.1*loose,mx(0.04,eos)*(1-0.94*split),balance);
+  oH=mix(0.046,(0.046+0.027*bank)*(1-0.84*split),balance)
+}
+function kaPlug(u,d,m,px){
+  // Fresh compact keratin drapes the living surface. Looser layers in
+  // the centre span the cup and no longer follow every epithelial fold.
+  const k=sstep(-181,-231,m+41*kaNoise(u/119,d/122)),loose=sstep(-7,-86,m);
+  if(k<1)kaSheets(u,d,m,px,loose);
+  if(k){
+    const E=oE,H=oH;
+    kaSheets(u,d,d+0.00042*u*u+84*kaNoise(u/213,d/247),px,1);
+    oE=mix(E,oE,k);oH=mix(H,oH,k)
+  }
+  if(m> -26){
+    const rim=sstep(-23,-1,m+3*kaNoise(d/16,u/15));
+    oE=mix(oE,1.18,rim);oH=mix(oH,0.11,rim)
+  }
+}
+// The last spinous cells sit in the same lattice as normal epidermis.
+// Count them from their centres across the sloping lip of the tumour.
+function kaShoulder(o,x,y,px,u,m,b,side){
+  const s=o.origin+u,j=skinProfile(s,296,0,false,1),n=hyp(1,skSlope),
+    spin=m*(j-skSC)/(m+b*n),dep=skSC+spin,r=(j-dep)/n,
+    reach=135-0.47*m+17*kaNoise(u/50,m/34);
+  if(r<8.5){
+    if(side>reach+42*h2(floor(skRow),skSide,9519))return false
+  }else{
+    voro(s,spin+24*spin/(24+spin),11.5,0.78,214);
+    if(side+(u<0?-vDx:vDx)>reach)return false
+  }
+  skJz=1;skin(x,y,px,dep,x/1000,y/1000,0,S.body,2300);skJz=0;
+  const k=sstep(38,167,side);
+  oE*=1-0.23*k;oH*=1-0.17*k;
+  return true
+}
+// Flatten the last few layers against the curved sides and floor of the
+// crater. Compress the whole cell lattice along the local normal.
+function kaLining(o,u,d,px,m,b,side,w){
+  const space=sstep(5,84,b)*sstep(146,370,side),taper=sstep(80,0,m)*space;
+  let a=u,c=d;
+  if(taper&&px<6){
+    const dx=kaSurface(o,u+23,d)-kaSurface(o,u-23,d),
+      dy=kaSurface(o,u,d+23)-kaSurface(o,u,d-23),
+      shift=26*(1-m/80)*(1-m/80)*space/mx(21,hyp(dx,dy));
+    a-=shift*dx;c-=shift*dy
+  }
+  sccCells(a,c,px,mn(m,b),taper?o.flatEdge:o.edge,o.cysts,
+    b<62?'Keratoacanthoma · lobular edge':'Keratoacanthoma · glassy keratinocytes',2);
+  if(gLab==='Squamous cell carcinoma · keratin pearl'){gLab='Keratoacanthoma · keratin cyst';return}
+  const rim=sstep(304,83,side);
+  oE+=0.14*rim+0.22*taper;
+  oH+=0.036*rim;
+  if(m<27){
+    const q=m+2.7*kaNoise(u/17,d/18),k=sstep(15,1,q),
+      gran=sstep(24,8,q)*sstep(1,6,q)*(0.63+0.37*kaNoise(u/55,d/51));
+    oH+=gran*(px>=2.6?0.235:0.235+det(px,0.4,2.6)*(1.1*sstep(0.18,0.58,speck(u*1.2,d*1.2))-0.132));
+    oH=mix(oH,0.11*w,k);oE=mix(oE,mix(0.32,1.18,w),k)
+  }
+}
 function kaWall(x,y,px,dB,o){
   gOrg='Skin';
   const X=x/1000,Y=y/1000,u=o.u,d=o.d,h=o.h,m=h-kaCap(o,u),r=abs(u);
   // The surrounding epidermis rides up the shoulders. It retains its
   // granular layer until just beyond the first broad rete ridge.
   const w=sstep(o.radius-74,o.radius-212,r+0.49*(39-m)+10*kaNoise(d/42,u/19));
-  if(!w||w<1&&m>0&&r>o.radius-137+0.52*m+11*kaNoise(u/24,d/23)){
+  const side=o.radius-r;
+  if(side<35||m<=0&&!w){
     skJz=1;skin(x,y,px,d>280?d:mx(0,h),X,Y,0,S.body,2300);skJz=0;return
   }
   if(m<=0){
-    // Drape the compact lamellae over the floor and up the side walls.
-    const k=sstep(-125,-330,m);
-    if(k<1){
-      sccKeratin(u,m,px);
-      oE+=0.19*kaNoise(u/185,m/23)
-    }
-    if(k){
-      const E=oE,H=oH,z=d+0.00042*u*u+40*sin(u/151)+17*kaNoise(u/133,d/134);
-      sccKeratin(u,z,px);
-      const split=sstep(0.41,0.89,kaNoise(u/108,z/22));
-      oE=mix(E,oE-0.55*split+0.15*kaNoise(u/283,z/19),k);
-      oH=mix(H,oH,k)
-    }
+    kaPlug(u,d,m,px);
     if(w<1){
       const E=oE;
       oE=0;cornified(o.origin+u,h,0,px);oE=mix(oE,E,w);oH*=w
@@ -108,10 +180,8 @@ function kaWall(x,y,px,dB,o){
   }
   const b=kaBase(o,u,d);
   if(b>0){
-    sccCells(u,d,px,mn(m,b),o.edge,o.cysts,b<62?'Keratoacanthoma · lobular edge':'Keratoacanthoma · glassy keratinocytes',2);
-    // A thin granular rim at the abrupt transition to the plug.
-    if(m<9)oH+=sstep(9,3,m)*(px>=2.6?0.245:0.245+det(px,0.4,2.6)*(1.14*sstep(0.18,0.58,speck(u*1.2,d*1.2))-0.132));
-    if(gLab==='Squamous cell carcinoma · keratin pearl')gLab='Keratoacanthoma · keratin cyst';
+    if(side<215&&kaShoulder(o,x,y,px,u,m,b,side))return;
+    kaLining(o,u,d,px,m,b,side,w);
     return
   }
   // The active lesion displaces the follicles. The flatter second
@@ -124,12 +194,17 @@ function kaWall(x,y,px,dB,o){
   }
   const H=oH,E=oE,name=gLab;
   oH=0;oE=0;
-  if(d<235||!o.late&&r<2520&&d<890){
+  const clear=mx(sstep(316,115,d),o.late?0:sstep(2750,2310,r)*sstep(1020,760,d))*sstep(35,280,side);
+  if(clear){
     // Keep native appendages and capillary loops out of the collar.
     fibro(x,y,px,0.46+0.28*sstep(125,350,d),219);
     gLab=d<210?'Papillary dermis':'Reticular dermis'
-  }else{
-    skJz=1;skin(x,y,px,d,X,Y,0,S.body,2300);skJz=0
+  }
+  if(clear<1){
+    const h0=oH,e0=oE,lab=gLab,dep=d<145?mx(h,skinProfile(o.origin+u,Y,0,false,1)+1):d;
+    oH=oE=0;skJz=1;skin(x,y,px,dep,X,Y,0,S.body,2300);skJz=0;
+    oH=mix(oH,h0,clear);oE=mix(oE,e0,clear);oR*=1-clear;oY*=1-clear;
+    if(clear>0.5)gLab=lab
   }
   if(o.late){
     const f=sstep(1,0.48,hyp(u/2070,(d-340)/975)+0.15*kaNoise(u/270,d/336));

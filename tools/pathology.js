@@ -418,7 +418,7 @@ const findings=new Map([
   ['larynxscc/mitosis','mitotic figure'],['larynxscc/reinkes-space','invasive nest'],
   ['glotticscc/paraglottic-space','invasive nest'],['glotticscc/leading-edge','invasive nest'],
   ['ka/mature-crater','keratin plug'],['ka/involuting-crater','keratin plug'],
-  ['ka/keratin-cyst','keratin cyst'],['ka/fibrosis','superficial fibrosis'],
+  ['ka/plug-margin','keratin plug'],['ka/keratin-cyst','keratin cyst'],['ka/fibrosis','superficial fibrosis'],
   ['skinscc/actinic-keratosis','Actinic keratosis'],['skinscc/scc-in-situ','SCC in situ'],
   ['skinscc/solar-elastosis','Solar elastosis'],['skinscc/suprabasal-mitosis','mitotic figure'],
   ['skinscc/invasive-front','invasive nest'],

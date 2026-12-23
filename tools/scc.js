@@ -66,7 +66,8 @@ for(const sex of [0,1]){
   // the ligament, muscle and loose tissue lateral to the ventricular fold.
   const advanced=stops('glotticscc');
   for(const [id,part] of [['vocal-ligament','Vocal ligament'],['vocalis','Vocalis muscle'],
-    ['ventricle','Thyroarytenoid muscle'],['paraglottic-space','Loose connective tissue']]){
+    ['inferior-front','Thyroarytenoid muscle'],['ventricle','Thyroarytenoid muscle'],
+    ['paraglottic-space','Loose connective tissue']]){
     const s=advanced.find(t=>t.id===id);
     const at=path=>{E.setPathology(path);return E.identify(1000*s.x,1000*s.y,0.4)};
     const normal=at('');
