@@ -233,7 +233,7 @@ function sinusCells(x,y,px,gap,histo){
 }
 function liver(x,y,px,d,o){
   const dep=-d*1000,sh=o&&o.sheath?o.sheath(x,y):1e9;   // (o.sheath: um outside the connective tissue that carries the large ducts in from the porta)
-  if(dep<40){gLab="Glisson's capsule";fibroD(x,y,px,0.75,o,dep);return}
+  if(dep<40){gLab="Glisson's capsule";upperCapsule(x,y,px,0.75,o,dep);return}
   if(sh<0){gLab='Portal connective tissue';fibro(x,y,px,0.72,69);cellsN(x,y,px,11,0.14,2.3,2.1,0,70);return}
   gLab='Hepatic parenchyma';
   let E=0.8,H=0.18;
@@ -2018,7 +2018,7 @@ function spleen(x,y,px,d,o){
   const dep=-d*1000,sh=o.sheath?o.sheath(x,y):1e9;
   if(sh<0)return false;
   if(sh<165){gLab='Hilar trabecula';fibro(x,y,px,0.75,163);return}
-  if(dep<110){gLab='Splenic capsule';fibroD(x,y,px,0.78,o,dep);return}
+  if(dep<110){gLab='Splenic capsule';upperCapsule(x,y,px,0.78,o,dep);return}
   const trv=abs(vnoise(x/2600,y/2600,162)-0.5);
   if(trv<0.012){
     gLab='Trabecula';fibro(x,y,px,0.75,163);

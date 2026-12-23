@@ -179,7 +179,7 @@ Run individual scripts from the root with `node tools/<script>`. For a new regre
 | `valves.js` | Checks layer order, endothelium and contrast in eight coronal leaflet profiles. |
 | `venous.js` | Traces the openings of the pulmonary, caval, hepatic and adrenal veins through blood on the coronal slide. Follows blood through the open mitral and tricuspid valves, checks all eight leaflet attachments and verifies the caval wall at its tour stop. Checks the structures in front and the tour views in both sexes. |
 | `detail.js` | Checks white cell, capillary and pituicyte labels, the integrity of bronchiolar nuclear profiles and changes in mean colour during zoom in longitudinal muscle and corpus luteum. |
-| `coverings.js` | Checks serosa and adventitia on opposing surfaces of the esophagus, stomach, gallbladder and pelvic organs at four magnifications. |
+| `coverings.js` | Checks exposed mesothelium, opposed peritoneal surfaces, attachments and adventitia in the thorax, abdomen and pelvis at four magnifications. |
 | `urethra.js` | Follows the male urethral lumen to the surface, including the linings in the prostate, bulb, shaft, fossa and meatus. Traces the female lumen and checks all three epithelial regions, the venous plexus and the external sphincter in both sexes. |
 | `conduction.js` | Walks the sinus node and nodal artery, follows the AV node into the His bundle, and checks myocardial nuclei, discs, capillaries and stain across six resolutions. |
 | `cardiac-valves.js` | Traces both sets of chordae into the papillary muscles. Checks the pulmonary hinge, sagittal mitral orifice, aortomitral curtain and the chamber names on the two faces of each outflow valve. |

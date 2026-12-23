@@ -2,7 +2,7 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. The browser computes every pixel of the slide as you look at it. Only the illustrated guides use image files. At 40× the coronal slide would be about 25 terapixels. The page is about 1932 KB, or 723 KB compressed in transit.
+`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. The browser computes every pixel of the slide as you look at it. Only the illustrated guides use image files. At 40× the coronal slide would be about 25 terapixels. The page is about 1936 KB, or 725 KB compressed in transit.
 
 This is a stylised teaching model. [Explore the pathology cases and compare matched fields](docs/pathology/README.md). [Compare the breast, endocrine glands, immune cells, peripheral nerves and vessels](docs/histology-review/README.md) in nine before-and-after plates. [Compare the vocal fold, gastric vessels, glands, renal blood and marrow](docs/slide-refinements/README.md) at matched magnifications. [Eight microscope comparisons](docs/refinements.md) show the ciliary body, eyelashes, retinal vessels, marrow, kidney, sweat duct and two bowel junctions. See the [illustrated guide to normal histology](docs/normal-histology.md) for ten before-and-after plates, exact field positions and the limits of the model. The [earlier review](docs/pre-pathology-review.md) also covers whole-body anatomy, zoom behaviour and navigation.
 
@@ -472,6 +472,8 @@ A third slide carries transverse sections in rows from rostral to caudal, dorsal
 | `src/06l_chest.js` | Pleural surfaces, diaphragm, sternal angle and lateral intercostal spaces. |
 | `src/06n_thigh.js` | The two vasti, adductor magnus and its tendon, and the iliotibial tract. |
 | `src/06m_pelvis.js` | Pelvic sidewalls, levator ani, ischioanal fossae, deep postanal space and anococcygeal ligament. |
+| `src/06p_coronal_bowel.js` | Free peritoneal surfaces and mesenteric attachments of the coronal bowel loops. |
+| `src/06q_coronal_upper.js` | Peritoneal reflections of the coronal foregut, liver, gallbladder and spleen. |
 | `src/07_sagittal.js` | The midsagittal body plan. |
 | `src/07b_transverse.js` | The slide of transverse sections. |
 | `src/07c_duct.js` | Ampulla of the vas deferens, duct of the seminal vesicle, their common route to the seminal colliculus, and the bulbourethral gland and duct. |

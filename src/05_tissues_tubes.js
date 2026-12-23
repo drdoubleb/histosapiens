@@ -1097,7 +1097,7 @@ function tube(x,y,px,d,o){
     }
   }
   if(se&&tot-g<2.5){serosalFace(along,tot-g,px);return}
-  gLab=se?'Serosa':'Adventitia';
+  gLab=se?'Serosa':muc===mucEso?'Adventitia':o.attachedName||'Adventitia';
   if(rg||o.advF)fibro(x,y,px,0.45,165);
   else{
     // Keep the parallel fibroblasts below the mesothelial row.

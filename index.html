@@ -4894,7 +4894,7 @@ return n*det(px,2,4);
 }
 function liver(x,y,px,d,o){
 const dep=-d*1000,sh=o&&o.sheath?o.sheath(x,y):1e9;
-if(dep<40){gLab="Glisson's capsule";fibroD(x,y,px,0.75,o,dep);return}
+if(dep<40){gLab="Glisson's capsule";upperCapsule(x,y,px,0.75,o,dep);return}
 if(sh<0){gLab='Portal connective tissue';fibro(x,y,px,0.72,69);cellsN(x,y,px,11,0.14,2.3,2.1,0,70);return}
 gLab='Hepatic parenchyma';
 let E=0.8,H=0.18;
@@ -6423,7 +6423,7 @@ function spleen(x,y,px,d,o){
 const dep=-d*1000,sh=o.sheath?o.sheath(x,y):1e9;
 if(sh<0)return false;
 if(sh<165){gLab='Hilar trabecula';fibro(x,y,px,0.75,163);return}
-if(dep<110){gLab='Splenic capsule';fibroD(x,y,px,0.78,o,dep);return}
+if(dep<110){gLab='Splenic capsule';upperCapsule(x,y,px,0.78,o,dep);return}
 const trv=abs(vnoise(x/2600,y/2600,162)-0.5);
 if(trv<0.012){
 gLab='Trabecula';fibro(x,y,px,0.75,163);
@@ -8116,7 +8116,7 @@ gLab='Mesocolic connective tissue';return
 }
 }
 if(se&&tot-g<2.5){serosalFace(along,tot-g,px);return}
-gLab=se?'Serosa':'Adventitia';
+gLab=se?'Serosa':muc===mucEso?'Adventitia':o.attachedName||'Adventitia';
 if(rg||o.advF)fibro(x,y,px,0.45,165);
 else{
 if(se&&tot-g<15&&px<5){$N[23]=1;$N[25]=0;$N[26]=-1;$N[24]=tot-g-5.8}
@@ -9939,10 +9939,13 @@ if(!(px>0)){o.pxC=-1;return}
 const r=R+(mx(PWB,px*0.5)+px+2*PWB)/1000,P=o.pc,S=o.pcS,O=o.pcO,St=o.pcSt||(o.pcSt=[]),Ot=o.pcOt||(o.pcOt=[]);let n=0;
 o.pxC=px;o.peT=o.pe&&-sdf(P.cav,cx,cy)-2*P.cav.h<=r?o.pe:null;
 for(let i=0;i<S.length;i++){const c=S[i];if((curveAt(c,cx,cy)?abs($N[42]):c.band)-2*c.h<=r)St[n++]=c}St.length=n;n=0;
-for(let i=0;i<O.length;i++){const c=O[i];if(typeof c.T!=='number'||abs(sdf(c.sh,cx,cy)-c.T)-2*c.sh.h<=r)Ot[n++]=c}Ot.length=n;
+for(let i=0;i<O.length;i++){
+const c=O[i],b=c.bx;
+if(cx+r<b[0]||cx-r>b[2]||cy+r<b[1]||cy-r>b[3])continue;
+if(c.gap||typeof c.T!=='number'||abs(sdf(c.sh,cx,cy)-c.T)-2*c.sh.h<=r)Ot[n++]=c}Ot.length=n;
 }
 function periF(x,y,px,d,o){
-const X=x/1000,Y=y/1000,P=o.pc,dc=sdf(P.cav,X,Y);if(dc>0)return false;
+const X=x/1000,Y=y/1000,P=o.pc,dc=P.cav===o.sh?d:sdf(P.cav,X,Y);if(dc>o.ext)return false;
 const R=(px<16?PWB:mx(PWB,px*0.5))+px;
 let best=R,f=0,m=1,k=0,s=0,kc=null;
 const T=px<=o.pxC;
@@ -9952,7 +9955,8 @@ for(let i=0;i<S.length;i++){const c=S[i];if((c.sex!==undefined&&c.sex!==gSex)||X
 if(!curveAt(c,X,Y)||$N[41]<=0||$N[41]>=c.L)continue;const v=$N[42]*1000,e=abs(v)-PWB;if(e<best){best=e;f=v;m=1;k=0;s=$N[41]*1000}}
 const O=T?o.pcOt:o.pcO;
 for(let i=0;i<O.length;i++){const c=O[i];if((c.sex!==undefined&&c.sex!==gSex)||X<c.bx[0]||Y<c.bx[1]||X>c.bx[2]||Y>c.bx[3])continue;
-const q=(sdf(c.sh,X,Y)-(typeof c.T==='number'?c.T:c.T(X,Y)))*1000;if(q>R+2*PWB)continue;
+const d0=sdf(c.sh,X,Y),q=(c.gap?c.gap(X,Y,d0):d0-(typeof c.T==='number'?c.T:c.T(X,Y)))*1000;
+if(q>R+2*PWB)continue;
 const w=c.m(X,Y);if(w<=0)continue;const v=q-PWG*w,e=abs(v)-PWB*w;if(e<best){best=e;f=v;m=w;k=1;kc=c}}
 if(best>=R){fatLob(x,y,px);return}
 const a=abs(f),g=PWG*m,me=(PWG+PWM)*m,B=PWB*m,e0=$N[4],h0=$N[3];
@@ -9971,7 +9975,7 @@ fH+=h*cm}}
 else{fE*=cf;fH*=cf}
 $N[4]=e0+fE;$N[3]=h0+fH;
 const top=mx(mx(cg,cm),mx(cc,cf));
-gLab=top===cg?'Peritoneal cavity':top===cm?'Mesothelium':top===cc?(k===2&&f<0?'Parietal peritoneum':'Serosa'):lab;
+gLab=top===cg?'Peritoneal cavity':top===cm?'Mesothelium':top===cc?(o.parietal||k===2&&f<0?'Parietal peritoneum':'Serosa'):lab;
 }
 function sagWall(x,y,px,dB){
 const X=x/1000,Y=y/1000;
@@ -13086,7 +13090,7 @@ pel=mkShape(outline,3.9,0.095,true)
 return add('Kidney',sh,0,kidney,{cx,cy,sx,sy,pn,p0,pc,ps,pj,sin:sinus,pel})};
 const kR=kid(-79,752,false),kL=kid(80,740,true,kR);
 addMpnSpleen((x,y)=>mpnSplenicSheath(x,y,splA,splV));
-const spl=add('Spleen',SP([[124,588],[134,594],[140,620],[137,650],[128,668],[120,661],[123,638],[122,608]],2),0,spleen);
+const spl=add('Spleen',SP([[124,588],[134,594],[140,620],[137,650],[128,668],[120,661],[123,638],[122,608]],2,true),0,spleen);
 S.stomach=SP([[54,573],[82,569],[105,582],[113,610],[105,642],[85,662],[56,672.7],[31,673],[27,662],[41,654],[57,647],[69,632],[73,612],[65,596],[51,589],[45.7,577.3],[36.7,565.05],[27.7,552.8],[28.4,550],[31.3,550.2],[40.3,562.45],[49.3,574.7]],6,true);
 duo.join=[S.stomach];
 const stomach=tubeOrg('Stomach',S.stomach,'gi',{join:[duo.sh],axial:true,muc:mucStomach,tm:1000,tsm:900,tmp:2600,tad:300,fA:2200,fP:9000,cut:40,mH:0.21,mE:0.54,
@@ -13098,7 +13102,7 @@ const loops=[[-36,772,10,9,0],[-6,766,11,9,0.5],[24,774,10,10,0],
 const fundus=mkShape(crSpline([[-8.5,829],[0,828],[8.5,829],[2,840],[0.9,848],[-0.9,848],[-2,840]],true,0.4),15.5,0.25,true);
 const rightOvary=EL(-40,846,9.5,6.5,0.2,2),leftOvary=EL(42,844,9.5,6.5,-0.2,2);
 const adnexa=tubalEnds(fundus,rightOvary,leftOvary);
-tubeOrg('Uterus',fundus,'gi',{muc:mucEndo,tm:3600,tsm:0,tmp:10500,tad:300,cut:30,mH:0.2,mE:0.23,lace:'Myometrium',sex:0});
+const uterus=tubeOrg('Uterus',fundus,'gi',{muc:mucEndo,tm:3600,tsm:0,tmp:10500,tad:300,cut:30,mH:0.2,mE:0.23,lace:'Myometrium',sex:0});
 both(s=>tubeOrg('Fallopian tube',adnexa[s],'gi',{fn:tubalAmpulla,muc:mucTubal,wf:tubalMuscle,tm:260,tsm:0,tmp:650,tad:200,vil:1050,cov:mfCovT,cut:25,mH:0.14,mE:0.32,axial:true,sex:0}));
 hgOvaries();
 addSLCT(rightOvary);
@@ -13110,7 +13114,8 @@ pca.pcaHost=add('Prostate',prostateShape,0,prostate,{cx:0,cy:906.5,sex:1,
 paired:(X,Y,r)=>Y<906.9+r&&abs(X)<15+r&&sdf(paired,abs(X),Y)<0.46+0.52*sstep(900.66,898.84,Y)+r});
 S.scrot=mkShape(crSpline(mirrorHalf([[0,920],[9,921.5],[19,935],[24,956],[21,976],[11,986.5],[0,988.5]]),true,1),6,0.5,true);
 const maleOnly=l=>(l[0]===-16&&l[1]===830)||(l[0]===16&&l[1]===834)||(l[0]===-57&&l[1]===836)||(l[0]===-44&&l[1]===862);
-for(const l of loops){const k=sstep(764,860,l[1]),p={muc:mucSmall,height:640-200*k,gob:0.13+0.075*k,tm:300,vil:680,fA:1700,fP:6500,cut:30,mH:0.175,mE:0.41};if(maleOnly(l))p.sex=1;tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],l[4],3.5,true),'gi',p)}
+const mobile=[];
+for(const l of loops){const k=sstep(764,860,l[1]),p={muc:mucSmall,height:640-200*k,gob:0.13+0.075*k,tm:300,vil:680,fA:1700,fP:6500,cut:30,mH:0.175,mE:0.41};if(maleOnly(l))p.sex=1;mobile.push([l,tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],l[4],3.5,true),'gi',p)])}
 const colon={muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:2400,fP:14000,cut:26,mH:0.155,mE:0.33,axial:true};
 const follSub=(x,y,px)=>{voroB(x,y,820,0.7,611);const r=$N[7],Lx=$N[8],Ly=$N[9],inr=cellInr(vI,vJ,820,0.7,611);tubeDepth(tbO,x-Lx,y-Ly,$N[224]);
 const R=mn(mn(inr-30,$N[221]-$N[226]-12),$N[227]-$N[220]-12),Rn=R*0.8;if(R<110||$N[222]<3000)return false;
@@ -13131,22 +13136,22 @@ ile.valve=asc.valve=ileocecalValve(ile,asc);
 ile.mrg[0]=Object.assign(Object.create(asc),{j0:2850,j1:4310});
 asc.mrg[1]=Object.assign(Object.create(ile),{j0:4050,j1:6700});
 {const f=asc.fn;asc.fn=(x,y,px,d,o)=>{const r=f(x,y,px,d,o);if(y>803000&&gOrg===o.name)gOrg='Caecum';return r}}
-const fB=[-141,686,-93,736],hP=[[-124,716],[-123.93,713.08],[-123.66,710.17],[-122.85,707.36],[-121.48,704.79],[-119.6,702.56],[-117.3,700.76],[-114.67,699.48],[-111.84,698.77],[-108.93,698.6],[-106,698.6]],
+const fB=[-141,686,-106,736],hP=[[-124,716],[-123.93,713.08],[-123.66,710.17],[-122.85,707.36],[-121.48,704.79],[-119.6,702.56],[-117.3,700.76],[-114.67,699.48],[-111.84,698.77],[-108.93,698.6],[-106,698.6]],
 hfl=NEW(tubeOrg('Hepatic flexure',mkShape(strokeP(hP,radS([10,10,9.88,9.49,9.01,8.32,7.62,6.68,5.76,4.85,4]),0.3,true),9,0,true),'gi',Object.assign({},colon,{seed:957},tipF('Hepatic flexure',hP,colon))));
 obSet(hfl,hP,10,0.45,8,16,1.5);
 asc.join.push({sh:hfl.sh,bx:fB});hfl.join=[asc.sh];{const e=[-124,716,0.0227,-0.9997];asc.mrg.push(me(hfl,fB,e));hfl.mrg=[me(asc,fB,e)]}hfl.mrgR=0;
 const dsc=tubeOrg('Descending colon',haustra([[126,690],[127,760],[125,815]],9.5,
 [[717,9,1.4],[741.5,10,2.0],[758,9.5,1.2],[788,9.5,1.75]],[[718,8,1.35],[732,8.5,1.6],[760,10,2.1],[775,9,1.45]]),'gi',colon);
-const sB=[95,654,143,710],sP=[[126,690],[125.89,686.87],[125.31,683.79],[124.05,680.93],[122.16,678.43],[119.75,676.44],[116.95,675.05],[113.9,674.34],[110.77,674.2],[107.64,674.2],[104.5,674.2]],
+const sB=[108,654,143,710],sP=[[126,690],[125.89,686.87],[125.31,683.79],[124.05,680.93],[122.16,678.43],[119.75,676.44],[116.95,675.05],[113.9,674.34],[110.77,674.2],[107.64,674.2],[104.5,674.2]],
 sfl=NEW(tubeOrg('Splenic flexure',mkShape(strokeP(sP,radS([9.5,9.41,8.86,8.17,7.37,6.55,5.73,5.11,4.53,3.96,3.4]),0.3,true),9,0,true),'gi',Object.assign({},colon,{seed:958},tipF('Splenic flexure',sP,colon))));
 const gB=[106,796,143,844],gP=[[125,815],[124.75,822],[121.5,832],[114,846],[100,857],[84,863],[68,866.5],[54,869.5],[42,874]],sig=tubeOrg('Sigmoid colon',ST(gP,[9.5,9.5,9.2,8.7,8.3,8,7.6,6.3,4.4],9,true,true),'gi',Object.assign({},colon,tipF('Sigmoid colon',gP,colon)));
 obSet(sfl,sP,9.5,0.45,8,16,1.5);
 obSet(sig,gP,8,0.5,70,90);
 dsc.join=[{sh:sfl.sh,bx:sB},{sh:sig.sh,bx:gB}];sfl.join=[dsc.sh];sig.join=[dsc.sh];{const e=[126,690,-0.0143,-0.9999],f=[125,815,-0.0363,0.9993];dsc.mrg=[me(sfl,sB,e),me(sig,gB,f)];sfl.mrg=[me(dsc,sB,e)];sig.mrg=[me(dsc,gB,f)]}sfl.mrgR=sig.mrgR=dsc.mrgR=0;
-const bladder=tubeOrg('Urinary bladder',EL(0,880,16,11,0,7,true),'uro',{muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.05,mE:0.48,sero:false,lace:'Detrusor muscle'});
-S.liver=SP([[-134,574],[-100,561],[-52,552],[-6,553],[14,560],[24,571],[18,587],[5,606],[-30,629],[-70,661],[-105,691],[-128,701],[-137,672],[-139,622]],2);
+const bladder=tubeOrg('Urinary bladder',EL(0,880,16,11,0,7,true),'uro',{muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.05,mE:0.48,seroAt:(X,Y)=>sstep(875,871,Y),lace:'Detrusor muscle'});
+S.liver=SP([[-134,574],[-100,561],[-52,552],[-6,553],[14,560],[24,571],[18,587],[5,606],[-30,629],[-70,661],[-105,691],[-128,701],[-137,672],[-139,622]],2,true);
 const gb=tubeOrg('Gallbladder',mkShape(strokeP([[-81,674],[-74.5,660],[-67,648],[-60,640],[-53.5,634.5]],[10.5,10,8,5,2.6],0,true),3,0,true),'gi',
-{muc:(t,g,px,x,y,tm)=>mucGB(t,g,px,x,y,tm,gb.sh),lum:bileLum,tm:230,tsm:0,tmp:450,tad:350,vil:820,cov:mfCovG,cut:25,mH:0.135,mE:0.322,mB:[0.109,0.305],wf:gallMuscle,seroAt:(X,Y)=>sdf(S.liver,X,Y)>=0});
+{muc:(t,g,px,x,y,tm)=>mucGB(t,g,px,x,y,tm,gb.sh),lum:bileLum,tm:230,tsm:0,tmp:450,tad:350,vil:820,cov:mfCovG,cut:25,mH:0.135,mE:0.322,mB:[0.109,0.305],wf:gallMuscle});
 const bw=(k,g)=>(x,y,px,gg,t,o,t0)=>ductWall(x,y,px,gg,t,o,t0,k,g);
 const prof=(C,f)=>{const c=crSpline(C,false,1.2),n=c.length/2,l=[0];for(let i=1;i<n;i++)l.push(l[i-1]+hyp(c[i*2]-c[i*2-2],c[i*2+1]-c[i*2-1]));return l.map(v=>f(v,l[n-1]))};
 const BD={lum:bileLum,muc:mucBile,tm:110,tsm:0,tmp:430,tad:260,cut:25,mH:0.145,mE:0.337,sero:false,axial:true};
@@ -13237,7 +13242,7 @@ spl.sheath=(x,y)=>{const X=x/1000,Y=y/1000;
 if(X>132||Y<611||Y>661)return 1e9;
 return mn(sdf(splA.sh,X,Y)*1000-250,sdf(splV.sh,X,Y)*1000-210)};
 colicSpread();
-add('Liver',S.liver,0,liver,{sheath:(x,y)=>{const X=x/1000,Y=y/1000;const gap=hepaticGap(X< -36?bileR:bileL,X,Y);
+const liverO=add('Liver',S.liver,0,liver,{sheath:(x,y)=>{const X=x/1000,Y=y/1000;const gap=hepaticGap(X< -36?bileR:bileL,X,Y);
 if(Y>637||Y<598||X<-68||X>4)return gap;
 const q=mn(mn(sdf(cbd.sh,X,Y),sdf(lhd.sh,X,Y))*1000-1500,mn(mn(sdf(pvR.sh,X,Y),sdf(pvL.sh,X,Y)),sdf(pvT.sh,X,Y))*1000-1100,mn(sdf(haR.sh,X,Y),sdf(haL.sh,X,Y))*1000-1000);
 return mn(gap,q-400*(vnoise(x/600,y/600,955)-0.5))}});
@@ -13591,11 +13596,27 @@ addIntercostals(ribs);
 add('Mediastinal and extrapleural fat',SP(mirrorHalf([[0,300],[46,307],[108,325],[134,362],[141.5,384],[145,430],[144,500],[142,537],[138,566],[60,551],[0,546]]),2),0,cavFat);
 addEcdRind(kR,kL);
 addEcdCoat();
-for(const sh of [kR.sh,kL.sh])add('Perirenal fat',sh,6,cavFat);
+const renalFat=[kR.sh,kL.sh].map(sh=>add('Perirenal fat',sh,6,cavFat,{parietal:true}));
 for(const sh of [S.adR,S.adL])add('Perirenal fat',sh,2.5,cavFat);
-NEW(add('Lesser omentum',SP([[-33,622],[8,590],[34,568],[46,580],[72,600],[75,639],[45,663],[-6,670],[-32,669]],1),0,cavFat));
-coronalFloor();
-add('Mesentery',SP(mirrorHalf([[0,545],[60,550],[137,568],[142,620],[143,690],[147,760],[151,820],[140,872],[100,902],[50,914],[0,916]]),2),0,cavFat);
+const lesser=NEW(add('Lesser omentum',SP([[-33,622],[8,590],[34,568],[46,580],[72,600],[75,639],[45,663],[-6,670],[-32,669]],1),0,cavFat));
+const pelvic=coronalFloor();
+const mesentery=add('Mesentery',SP(mirrorHalf([[0,545],[60,550],[137,568],[142,620],[143,690],[147,760],[151,820],[140,872],[100,902],[50,914],[0,916]]),2,true),0,cavFat);
+const faces=[];
+function face(o,T,m,gap){
+o.seroAt=m;
+const sh=o.sh,b=o.ext+1;
+faces.push({sh,T,m,gap,sex:o.sex,bx:[sh.bx0-b,sh.by0-b,sh.bx1+b,sh.by1+b]})
+}
+coronalBowelSurfaces(face,mobile,duo,asc,dsc,hfl,sfl,sig,ile,apx,jej);
+coronalUpperSurfaces(face,liverO,spl,gb,stomach,duo);
+face(bladder,5.2,bladder.seroAt);
+face(uterus,14.4,(X,Y)=>sstep(830,822,Y));
+mesentery.pe=(X,Y)=>sstep(117,135,abs(X))*sstep(570,596,Y)*sstep(860,821,Y);
+for(const o of [lesser,pelvic,mesentery,...renalFat]){
+const sh=o.sh,r=o.ext;
+o.fn=periF;o.tcl=periCull;o.pc={cav:sh};o.pcS=[];
+o.pcO=faces.filter(c=>c.bx[0]<sh.bx1+r&&c.bx[2]>sh.bx0-r&&c.bx[1]<sh.by1+r&&c.bx[3]>sh.by0-r)
+}
 for(const e of earApps)e.sh.hk=1;
 both(s=>addArmWall(s));
 atheromaSites();
@@ -15944,7 +15965,7 @@ floorStrip([[38,886],[32,893],[24,901.5],[15,908.3],[5,913.7]],[1.3,2.1,2.4,2.9,
 floorStrip([[38,886],[32,893],[25,902],[19,909.5],[11,915.1]],[1.3,2,2.2,2.8,1.7],1,true);
 pair('Ischioanal fossa',SP([[37,886.5],[41,905],[40,916],[34,921],[23,922],[11,916],[9,911],[21,904],[31,893]],1),
 (x,y,px)=>fatLob(x,y,px));
-NEW(add('Extraperitoneal fat',SP(mirrorHalf([[0,861],[26,856],[35,868],[40,891],[38,910],[12,915],[0,916]]),1),0,(x,y,px)=>fatLob(x,y,px)))
+return NEW(add('Extraperitoneal fat',SP(mirrorHalf([[0,861],[26,856],[35,868],[40,891],[38,910],[12,915],[0,916]]),1),0,(x,y,px)=>fatLob(x,y,px)))
 }
 function sagittalFloor(){
 floorStrip([[17,906],[23,907.4],[30,910.5],[35,913],[38.7,913.5]],[1.7,1.9,1.6,1.3,0.85],0,false);
@@ -15984,6 +16005,72 @@ belly('Vastus medialis',[[111,964],[121,981],[117,1049],[108,1121],[91,1175],[72
 [64.9,1212],[65.7,1178],[73,1124],[81,1064],[90,1013],[100,982]],15);
 belly('Vastus lateralis',[[149,929],[158,932],[168,960],[170,998],[165,1048],[159,1103],[152,1160],
 [145,1209],[141,1242],[138,1253],[132,1244],[121,1190],[117,1141],[123,1083],[133,1018],[139,966]],-10)}
+function coronalPylorus(X,Y,d,other){
+const e=sdf(other.sh,X,Y);
+if(e<d)return 1e3;
+const u=mix((X-26-0.91*(Y-664.1))*0.74,X-30.3+0.08*(Y-673),sstep(666,671,Y)),
+T=2.05+2.27*sstep(-5.4,-0.55,u)+0.48*sstep(1.5,4.5,u),
+h=mx(0,1-(e-d)/1.5),lim=other.sh.band-0.1;
+return d-T-0.375*h*h*sstep(lim,lim-0.6,e)
+}
+function coronalBowelSurfaces(face,loops,duo,asc,dsc,hfl,sfl,sig,ile,apx,jej){
+const direction=[-48,-90,-125,-52,-17,-86,-116,-142,-153,-46,-69,-107,-116,-113],
+mes='Mesenteric connective tissue',free=()=>1;
+loops.forEach(([[cx,cy],o],i)=>{
+const a=direction[i]*PI/180;
+o.attachedName=mes;
+face(o,1.55,(X,Y)=>sstep(0.33,0.44,abs(wrapA(atan2(Y-cy,X-cx)-a))))
+});
+const slant=(o,X,Y,d)=>d<=o.ext+0.4&&obAt(o.ob,X,Y,d,sarc(o.sh,X,Y))&&$N[207]>0?$N[206]:d;
+const stomach=duo.mrg.find(j=>j.pyl);
+face(duo,2.05,(X,Y)=>Y<686?sstep(8,13,X):0,(X,Y,d)=>
+X>=13&&X<=45&&Y>=650&&Y<=686?coronalPylorus(X,Y,d,stomach):d-2.05);
+jej.attachedName=mes;
+face(jej,1.55,(X,Y)=>{
+if(!curveAt(jej.cv,X,Y))return 0;
+return $N[42]<0?sstep(31,38,$N[41]):sstep(7,11,$N[41])
+},(X,Y,d)=>slant(jej,X,Y,d)-1.55);
+for(const o of [hfl,sfl])face(o,2.57,free,(X,Y,d)=>slant(o,X,Y,d)-2.57);
+face(dsc,2.57,free);
+sig.attachedName='Mesocolic connective tissue';
+face(sig,2.57,(X,Y)=>curveAt(sig.cv,X,Y)&&$N[42]<0?
+1-sstep(7,14,$N[41])*sstep(89,82,$N[41]):1,(X,Y,d)=>slant(sig,X,Y,d)-2.57);
+const joint=(o,T,t,X,Y,d)=>{
+const e=sdf(o.sh,X,Y),delta=e-d;
+if(delta<0)return 1e3;
+const lim=o.sh.band-0.1,h=mx(0,1-delta/1.5);
+return d-T-(0.5*(t-T)*sstep(2.5,0,delta)+0.375*h*h)*sstep(lim,lim-0.6,e)
+};
+face(asc,2.57,free,(X,Y,d)=>Y<795?d-2.57:Y<815?
+joint(ile,2.57,1.81,X,Y,d):joint(apx,2.57,2.08,X,Y,d));
+ile.attachedName=apx.attachedName=mes;
+face(ile,1.81,(X,Y)=>Y<803.5+0.45*(X+114.5)?
+1-sstep(-107,-104,X)*sstep(-93,-96,X):1,(X,Y,d)=>joint(asc,1.81,2.57,X,Y,d));
+face(apx,2.08,(X,Y)=>{
+const v=Y-826;
+return X> -116+v*(1.4-0.022*v)?1-sstep(6,10,v)*sstep(33,29,v):1
+},(X,Y,d)=>joint(asc,2.08,2.57,X,Y,d))
+}
+function coronalUpperSurfaces(face,liverO,spl,gb,stomach,duo){
+face(liverO,0,(X,Y)=>{
+if(Y<578)return sstep(9,12,abs(X+21));
+if(Y<600)return 1;
+return mx(sstep(-51,-55,X),sstep(-12,-8,X))*sstep(1.03,1.5,sdf(gb.sh,X,Y))
+});
+face(spl,0,(X,Y)=>mx(sstep(125,128,X),mx(sstep(615,612,Y),sstep(655,659,Y))));
+face(gb,1.03,(X,Y)=>sstep(0,0.45,sdf(liverO.sh,X,Y))*sstep(2.53,2.95,sdf(gb.cystic,X,Y)));
+const free=stomach.seroAt;
+stomach.attachedName='Omental connective tissue';
+face(stomach,4.8,(X,Y,muc)=>{
+if(!free(X,Y,muc||(stomach.alt(X,Y)===1?mucEso:mucStomach)))return 0;
+return mx(sstep(74,80,X),mx(sstep(590,587,Y),sstep(642,646,Y)))
+},(X,Y,d)=>X>=13&&X<=45&&Y>=650&&Y<=686?coronalPylorus(X,Y,d,duo):d-4.8)
+}
+function upperCapsule(x,y,px,amt,o,dep){
+if(!o||!o.seroAt)return fibroD(x,y,px,amt,o,dep);
+if(dep<2.5&&o.seroAt(x/1000,y/1000)>0)return serosalFace(sarc(o.sh,x/1000,y/1000)*1000,dep,px);
+fibroP(x,y,px,amt,o.sh,dep)
+}
 function spineTable(L){
 const v=[];let s=0;
 const put=(name,h,hd,A,sp,sl,st,cw,fused)=>{v.push({name,s0:s,h,hd,A,sp,sl,st,cw,fused:!!fused});s+=h+hd};

@@ -10,6 +10,12 @@ In the sagittal section, search **Lesser sac**. The narrow space behind the stom
 
 ![Coronal upper abdomen, sagittal bowel loops and coronal porta hepatis](overview.webp)
 
+## Trace the peritoneum in the coronal section
+
+At the [free surface of the sigmoid colon](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=72&y=876.163&zoom=20), look for flattened mesothelial nuclei on both sides of a narrow white cleft. The cleft represents the peritoneal cavity, a potential space. Compare the [attachment of the sigmoid mesocolon](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=72&y=855.22&zoom=20). Here the bowel’s outer connective tissue continues directly into the fat above it.
+
+At the [medial edge of the ascending colon](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-112.369&y=759&zoom=20), the bowel’s serosa lies to the left of the cleft on screen. To the right, parietal peritoneum covers the fat around the kidney. The posterior surfaces of the ascending and descending colon lack serosa and lie behind this section.
+
 ## Follow the foregut lining
 
 At **Gastroesophageal junction**, find the last tongue of stratified squamous epithelium and the first gastric pits. Only a short band of cardiac glands intervenes before the oxyntic mucosa. In the body the pits are shallow. They lead into glands with conspicuous pink parietal cells and darker chief cells. Search **Oblique smooth muscle**. Compare the direction of the elongated nuclei here and in the outer longitudinal layer with the round profiles in the intervening circular layer.
