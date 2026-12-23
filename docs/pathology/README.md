@@ -56,11 +56,13 @@ Within the mass, branching sinusoids separate broad trabeculae of cells with ple
 
 ### A malignant polyp
 
-In the [residual adenoma](https://www.drdoubleb.com/histosapiens/#case=earlycolon&finding=dysplastic-surface), trace the openings of short tubules along the surface on the left. Follow a fork into an irregular gland on the right. Nearby tubules cut obliquely or across their axes appear as ovals or rings. An isolated profile on this section alone does not establish invasion. Switch to Normal here and the field is empty because the polyp projects into the lumen.
+Start at [High-grade surface dysplasia](https://www.drdoubleb.com/histosapiens/#case=earlycolon&finding=dysplastic-surface). The matching Normal field is empty because the polyp projects into the bowel lumen. Follow the openings on the left into irregular glands that branch and rejoin. Thin bridges of crowded epithelium cross the lumina. Zoom in to see dark nuclei at different heights and angles. Above and below this focus, residual adenoma has simpler tubules with better preserved nuclear polarity.
+
+Some glands can be traced from the surface into the tumor. Others leave the plane of section and appear separate. High-grade dysplasia describes the appearance of the epithelium. To establish invasion in a malignant colorectal polyp, follow the glands in relation to the muscularis mucosae.
 
 At the [breach in the muscularis mucosae](https://www.drdoubleb.com/histosapiens/#case=earlycolon&finding=muscularis-mucosae), irregular glands extend into the submucosa. Look for spindle cells and lymphocytes in the pink stroma between the glands. The muscularis propria remains intact. This extent of invasion corresponds to **pT1**.
 
-![Normal and early cancer at the adenomatous surface, interrupted muscularis mucosae and desmoplastic stroma](colon-polyp.webp)
+![Normal and early cancer at the high-grade surface focus, interrupted muscularis mucosae and desmoplastic stroma](colon-polyp.webp)
 
 ### Mesocolic fat and the peritoneal surface
 
@@ -78,13 +80,15 @@ Follow the row of normal crypts onto each raised margin. The thin muscularis muc
 
 ![Both margins and the glands just below the surface, with the previous version above and the revised section below](colon-margins.webp)
 
-Start at the [adenomatous shoulder](https://www.drdoubleb.com/histosapiens/#case=colon&finding=adenomatous-shoulder). Trace a dysplastic tubule from its opening on the left into a curved gland in the reactive stroma. Nearby, separate elongated glands run in a similar direction before turning away. Others have rounder profiles where the section cuts across them. Toward the ulcer the last intact glands shorten and the exposed bed carries a thin layer of fibrin and nuclear debris. At **Invasive glands**, look for granular debris and nuclear fragments in the lumina, the “dirty necrosis” of colorectal adenocarcinoma.
+At [the raised edge of the ulcer](https://www.drdoubleb.com/histosapiens/#case=colon&finding=adenomatous-shoulder), look for high-grade dysplasia overlying the invasive tumor. Crowded glands share walls, fork and fuse. Trace a lumen from the surface on the left into an angulated gland in reactive stroma. Nearby, elongated profiles run in a similar direction before turning away. Both margins of the ulcer show this transition.
+
+Toward the ulcer the last intact glands shorten and the exposed bed carries a thin layer of fibrin and nuclear debris. At **Invasive glands**, look for granular debris and nuclear fragments within the lumina, the “dirty necrosis” of colorectal adenocarcinoma.
 
 ![Irregular invasive glands and luminal debris in the primary tumor, 610 micrometres wide](glands.webp)
 
 Near the center of the mass, bridges of malignant epithelium separate punched-out lumina. At the deep edge, small solid nests and scattered buds infiltrate fibrous stroma. The **Tumor budding** field centers on four cells. A tumor bud consists of a single cell or a cluster of up to four cells. These fields illustrate variation within one tumor. The degree of differentiation need not follow this pattern with depth.
 
-![Previous and revised carcinoma at the same five sites, from the adenomatous shoulder to a four-cell tumor bud](colon-progression.webp)
+![Previous and revised carcinoma at the same five sites, from high-grade surface dysplasia to a four-cell tumor bud](colon-progression.webp)
 
 ### Compare the five metastases
 
@@ -185,7 +189,7 @@ At **Stalk to head**, follow each surface of the stalk as it curves into the hea
 
 ![Stalk and head with close-ups of the upper and lower junctions before and after the correction](adenoma-stalk.webp)
 
-Both polyps show low-grade dysplasia confined to the mucosa. Compare this epithelium with the residual adenoma in the malignant polyp and at the shoulders of the ulcer in advanced cancer. The cases are independent examples. Most adenomas never progress to carcinoma.
+Both polyps show low-grade dysplasia confined to the mucosa. Compare the orderly basal orientation of these nuclei with the loss of polarity and branching, fused glands over the invasive focus in the malignant polyp and at the ulcer margins in advanced cancer. The cases are independent examples. Most adenomas never progress to carcinoma.
 
 ## Alzheimer’s disease
 
@@ -1069,9 +1073,9 @@ Two [nonampullary adenomas](https://www.drdoubleb.com/histosapiens/#case=duodena
 
 ### Colorectal carcinoma
 
-![Transverse colon mass, residual adenoma, invasive glands and the deep edge](fap-carcinoma.webp)
+![Transverse colon mass, high-grade surface dysplasia, invasive glands and the deep edge](fap-carcinoma.webp)
 
-At the [shoulder of the ulcer](https://www.drdoubleb.com/histosapiens/#case=fap&finding=adenomatous-shoulder), compare residual dysplastic glands at the surface with infiltrating glands in fibrous stroma. At the deep edge, small nests extend into fat. This example shows invasive cancer without visible deposits. For the same primary with nodal, hepatic and cerebral spread, open [colon adenocarcinoma](https://www.drdoubleb.com/histosapiens/#case=colon).
+At the [shoulder of the ulcer](https://www.drdoubleb.com/histosapiens/#case=fap&finding=adenomatous-shoulder), follow the crowded glands of high-grade dysplasia into irregular glands in fibrous stroma. At the deep edge, small nests extend into fat. This example shows invasive cancer without visible deposits. For the same primary with nodal, hepatic and cerebral spread, open [colon adenocarcinoma](https://www.drdoubleb.com/histosapiens/#case=colon).
 
 ### Pigmented ocular fundus lesions
 

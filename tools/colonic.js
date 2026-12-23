@@ -83,7 +83,9 @@ function glandConnection(id,x,y,w,h,targets,fromSurface=true){
     if(!seen[p]&&img[4*p+1]>218){seen[p]=1;queue.push(p)}
   }
   const pixel=(X,Y)=>Math.floor((Y-y)/2)*w+Math.floor((X-x)/2);
-  if(fromSurface)for(let j=0;j<h;j++)visit(w*j);
+  if(fromSurface){
+    for(let j=0;j<h;j++)if(E.identify(x+1,y+2*j+1,2).part==='Lumen')visit(w*j)
+  }
   else visit(pixel(...targets[0]));
   for(let i=0;i<queue.length;i++){
     const p=queue[i];
@@ -197,13 +199,18 @@ for(const sex of [0,1]){
   assert.equal(hit(-63.9,685.304,0.5).part,'Ganglion cell');
   invasionDepth();
   shoulders();
-  glandConnection('earlycolon',-57120,673128,406,148,[[-56440,673278],[-56520,673338]]);
+  glandConnection('earlycolon',-57120,672830,505,351,
+    [[-56440,673059],[-56356,673171],[-56484,673319],[-56224,673323]]);
   for(const id of ['colon','fap']){
     glandConnection(id,-61450,678650,330,144,[[-60871,678708]]);
-    glandConnection(id,-61680,677696,386,152,[[-61017,677778]]);
+    glandConnection(id,-61680,677696,386,152,[[-61017,677778],[-61028,677883]]);
+    glandConnection(id,-61680,678094,495,338,[[-60932,678396]]);
+    glandConnection(id,-61620,676964,420,178,[[-60935,677107]]);
+    glandConnection(id,-63532,672257,376,282,[[-62958,672441]]);
+    glandConnection(id,-61175,678888,381,308,[[-60645,679035]]);
+    glandConnection(id,-59706,679673,272,392,[[-59295,679822]]);
     glandConnection(id,-63710,672145,320,208,[[-63200,672229]]);
-    // The adjacent long profiles end within the section. Trace their
-    // lumina from one end to the other, independently of the surface.
+    // Trace two oblique branches along their own axes as well.
     glandConnection(id,-61150,677475,110,75,[[-61112,677530],[-61014,677560]],false);
     glandConnection(id,-62250,672907,96,134,[[-62186,673098],[-62144,672950]],false);
     E.setPathology(id);

@@ -1,22 +1,22 @@
-// Low-grade dysplasia. A single population of crowded columnar cells
-// retains basal polarity. The depth, tilt and length of each nucleus
-// vary independently. Check the neighbour too so a leaning nucleus can
+// Low-grade adenomas retain basal polarity. At the transition to high-grade
+// dysplasia near a carcinoma, vary the depth, tilt and width of nuclei
+// and deplete the remaining goblet cells. Check the neighbour too so a nucleus can
 // cross the pitch boundary without being cut off.
 const adenomaPitch=3.93;
-function adenomaNucleus(k,u,d,seed,px){
-  const z=h2(k,seed,2062),h=h2(k,seed,2063),m=h2(k,seed,2064),gob=m<0.094,
-    depth=gob?21:9.15+10.5*z+1.6*(h2(floor(k/6),seed,2065)-0.5),
-    a=gob?3.55:mn(5.65+1.93*h,25.5-depth),
-    v=d-depth,dx=u+0.97*(h-0.5)+0.32*v*(m-0.53);
-  return nucl(v,dx,a,gob?1.85:1.66+0.52*m,1,0,px,2.6+0.82*h,0.11+0.2*z)
+function adenomaNucleus(k,u,d,seed,px,grade){
+  const z=h2(k,seed,2062),h=h2(k,seed,2063),m=h2(k,seed,2064),gob=m<0.094*(1-0.86*grade),
+    depth=gob?21:9.15+10.5*z+1.6*(h2(floor(k/6),seed,2065)-0.5)+grade*(3.2*z-3.6),
+    a=gob?3.55:mn(5.65+1.93*h+grade*(1.5*m-0.9),mn(25.5-depth,depth-0.3)),
+    v=d-depth,dx=u+0.97*(h-0.5)+(0.32+0.69*grade)*v*(m-0.53);
+  return nucl(v,dx,a,gob?1.85:1.66+0.52*m+grade*(0.15+0.52*h),1,0,px,2.6+0.82*h-0.22*grade,0.11+0.2*z+0.19*grade*h)
 }
-function adenomaCells(t,d,px,seed){
+function adenomaCells(t,d,px,seed,grade=0){
   const fine=det(px,1.15,4.6),cw=adenomaPitch;
-  let E=0.31,H=0.614;
+  let E=0.31,H=0.614+0.154*grade;
   if(fine){
     const k=floor(t/cw),u=t-(k+0.5)*cw,side=u>0?1:-1,
-      n=mx(adenomaNucleus(k,u,d,seed,px),adenomaNucleus(k+side,u-side*cw,d,seed,px)),
-      muc=h2(k,seed,2064)<0.094?aa((1-hyp(u/1.97,(d-9.1)/7.7))*1.97,px):0;
+      n=mx(adenomaNucleus(k,u,d,seed,px,grade),adenomaNucleus(k+side,u-side*cw,d,seed,px,grade)),
+      muc=h2(k,seed,2064)<0.094*(1-0.86*grade)?aa((1-hyp(u/1.97,(d-9.1)/7.7))*1.97,px):0;
     E=mix(E,0.42+0.126*(h2(k,seed,2063)-0.5)-0.14*mn(1,n)-0.32*muc+0.18*line(d,0.89,px),fine);
     H=mix(H,0.11+n*(1-0.11*sstep(0.33,1.2,px))-0.066*muc,fine)-0.15*fine*(1-fine)
   }
@@ -93,15 +93,15 @@ function adenomaArc(depth){
       s*half-r*atan2(dx,-b-adenomaLength);
   return adenomaPitch*Math.round(2*half/adenomaPitch)*(0.5+arc/(2*half))
 }
-function adenomaQ(t,depth){
+function adenomaQ(t,depth,fine=secDetail){
   return t+41*sin(depth/115+t/236)+17*sin(depth/63-t/163)+
-    28*(vnoise(t/152,depth/96,2067)-0.5)+1.52*secDetail*speck(t/34,depth/32)
+    28*(vnoise(t/152,depth/96,2067)-0.5)+1.52*fine*speck(t/34,depth/32)
 }
 
 // t and depth are in µm along the exposed surface and perpendicular
 // to it. Pairs of tubes occasionally share an opening and then fork.
 // Use the same lining on a remnant beside an invasive carcinoma.
-function adenomaGlands(x,y,px,depth,t,thickness=550,warp=1,edge=0,earlyV){
+function adenomaGlands(x,y,px,depth,t,thickness=550,warp=1,edge=0,earlyV,grade=0){
   const detail=detL(px,8,58);
   gLab='Tubular adenoma · low-grade dysplasia';
   if(detail){
@@ -119,11 +119,11 @@ function adenomaGlands(x,y,px,depth,t,thickness=550,warp=1,edge=0,earlyV){
       if(abs(crypt-depth)<24)arc+=(adenomaOffset>0?0.46:-0.46)*(surface?20-depth:crypt-20)*
         sstep(24,0,abs(crypt-depth))*(edge?sstep(0,15,abs(q-edge)):1);
       if(surface&&edge)arc+=(adenomaPitch*Math.round(edge/adenomaPitch)-edge)*sstep(35,0,abs(q-edge));
-      adenomaCells(arc,d,px,surface?509:adenomaIndex)
+      adenomaCells(arc,d,px,surface?509:adenomaIndex,grade)
     }else adenomaLamina(x,y,px,q,depth,thickness,edge,null,earlyV)
   }
   if(detail<1){
-    oH=mix(0.311,oH,detail);oE=mix(0.22,oE,detail);oY=mix(0.048,oY,detail)
+    oH=mix(0.311+0.075*grade,oH,detail);oE=mix(0.22,oE,detail);oY=mix(0.048,oY,detail)
   }
 }
 
