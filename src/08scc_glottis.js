@@ -106,10 +106,11 @@ function glotticFront(){
 function advancedGlotticSCC(x,y,px,d,o){
   const v=y-230000;
   if(x<1510)return mucosalSCC(x,y,px,d,o);
-  const edge=o.front||(o.front=glotticFront()),margin=edge(x,v);
+  if(!o.front){o.front=glotticFront();retainFields(o,'front')}
+  const edge=o.front,margin=edge(x,v);
   if(margin<0&&x<3400&&y>237300){
     const u=sAlong(o.wall,x,y)-92880,z=sdf(o.wall.sh,x/1000,y/1000)*1000;
-    const nests=o.nests||(o.nests=mucosalNests(false));
+    const nests=mucosalField(o,false);
     if(margin<=-148||abs(u)<1500&&nests.edge(u,z)>margin)return mucosalSCC(x,y,px,d,o)
   }
   if(margin<=-148)return false;

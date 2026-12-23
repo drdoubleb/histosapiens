@@ -8,6 +8,7 @@ function renalCarcinoma(kid,vein){
 
 function rccPrepare(o){
   if(o.tumour)return;
+  retainFields(o,'tumour','main','branch');
   const primary=SP([[64.4,703.1],[70.2,700.6],[75.6,701.3],[80.3,703],[84.6,708.2],
       [85.7,713.8],[82.9,719.4],[77.5,722.0],[70.8,721.4],[68.1,724],[63.7,726.2],
       [58.0,725.1],[56.8,720],[55.1,716],[57,709],[60.2,706.3]],3),

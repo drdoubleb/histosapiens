@@ -1,0 +1,33 @@
+register([
+  {id:'alzheimers',name:'Alzheimer’s disease',short:'Alzheimer’s',type:'Conditions',system:'Nervous',stains:['abeta','ptau'],
+    aliases:"Alzheimer disease Alzheimer's dementia neurodegeneration plaques amyloid beta Aβ tangles tau hippocampus CA1",
+    summary:'Compare the temporal cortex and hippocampus with Normal. Use Amyloid-β to map extracellular plaques and Phospho-tau to find tangles in surviving neurons.',
+    stops:[
+      {id:'temporal-atrophy',t:"Temporal lobe atrophy",site:"Temporal atrophy",x:39,y:103,w:80400,pl:0,
+        s:"Switch to Normal and back. The temporal gyri have narrowed and the sulci between them have widened. Zoom out to see similar changes in the other hemisphere."},
+      {id:'temporal-horn',t:"Enlarged temporal horn",site:"Temporal horn",x:29.5,y:94.85,w:24400,pl:0,
+        s:"The temporal horn of the lateral ventricle has expanded into the space left by tissue loss. Look just below its curved floor for the hippocampus."},
+      {id:'ca1-loss',t:"Hippocampus · CA1",site:"CA1 neuronal loss",x:29.63,y:102.37,w:11400,pl:0,
+        s:"Trace the pale outer arc of pyramidal cells around the darker dentate gyrus. The lower limb, CA1, has lost many more neurons than the upper limb."},
+      {id:'pyramidal-dropout',t:"Loss of pyramidal neurons",x:29.63,y:102.37,w:1180,pl:0,
+        s:"Compare the gaps in the pyramidal layer with the crowded band in Normal. Many small glial nuclei lie between the surviving neurons."},
+      {id:'tangle',stain:'ptau',t:"Neurofibrillary tangle",x:29.2056,y:102.5153,w:124,pl:0,
+        s:"Phospho-tau highlights a flame-shaped bundle of fibrils in the central neuron. Follow it toward the apical dendrite. On H&E the pink bundle pushes the nucleus to one side."},
+      {id:'neuropil-threads',stain:'ptau',t:"Neuropil threads",x:29.2056,y:102.5153,w:426,pl:0,
+        s:"With Phospho-tau, look between the tangled neurons. Short brown threads mark abnormal tau in slender neuronal processes."},
+      {id:'widened-sulcus',t:"Widened sulcus",x:47.5361,y:94.8937,w:21900,pl:0,
+        s:"On H&E, compare with Normal. A larger space filled with cerebrospinal fluid now separates the banks of the sulcus."},
+      {id:'cortical-ribbon',stain:'abeta',t:"Temporal cortex",site:"Temporal cortex",x:50,y:98,w:8820,pl:0,
+        s:"Follow the darker cortical ribbon around a gyrus. The layers occupy a thinner band. Zoom in to see amyloid-β deposits in the gray matter."},
+      {id:'plaques',stain:'abeta',t:"Cortical plaques",site:"Cortical plaques",x:47.8744,y:96.2716,w:1480,pl:0,
+        s:"Amyloid-β reveals scattered extracellular deposits. Some have a dark center. Others form faint, diffuse patches that are difficult to see on H&E."},
+      {id:'diffuse-plaque',stain:'abeta',t:"Diffuse plaque",x:48.0713,y:96.3106,w:166,pl:0,
+        s:"On Amyloid-β the granular deposit blends into the surrounding neuropil. It lacks a compact core and the conspicuous ring of swollen processes seen in the next plaque."},
+      {id:'neuritic-plaque',stain:'abeta',t:"Neuritic plaque",x:47.8744,y:96.2716,w:181,pl:0,
+        s:"Amyloid-β stains the extracellular core most intensely. Compare H&E to see the dense pink center, pale halo and rim of swollen neurites."},
+      {id:'dystrophic-neurites',stain:'ptau',t:"Dystrophic neurites",x:47.9014,y:96.2756,w:149,pl:0,
+        s:"Phospho-tau highlights bulbous neuronal processes around the edge of the same plaque. The amyloid core stays pale."},
+      {id:'cortical-tangle',stain:'ptau',t:"Cortical tangle",x:48.214,y:100.3564,w:129,pl:0,
+        s:"Find the tapered tangle within a cortical neuron. As in CA1, Phospho-tau highlights the fibrils inside the cell and fine threads in the surrounding neuropil."}
+    ]}
+]);

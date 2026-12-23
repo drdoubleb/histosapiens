@@ -152,7 +152,7 @@ body.bare #side{display:none} body.bare #hide{display:block}
 #finder{display:flex;align-items:center;gap:7px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.18);padding:0 9px;margin:5px 14px 7px}
 #finder:focus-within{border-color:var(--haem);box-shadow:0 0 0 1px var(--haem)}
 #search{flex:1;min-width:0;background:none;padding:8px 0;outline:0;border:0;color:var(--ink);font:13px/1.4 var(--body)}
-#search::placeholder{color:#beb7c9}
+#search::placeholder,#caseQuery::placeholder{color:#beb7c9}
 #clearSearch{line-height:1;padding:6px 9px;margin-right:-6px;font-size:18px;color:var(--dim)}
 #clearSearch:hover,#searchToggle:hover svg{color:var(--ink)}
 #results{overflow-y:auto;flex:1;min-height:0;padding:4px 8px 10px;scroll-padding:4px}
@@ -162,7 +162,11 @@ body.bare #side{display:none} body.bare #hide{display:block}
 #results strong{font-size:14px;font-weight:500}
 #results small{display:block;color:#c3bcd0;font-size:12px;margin-top:2px}
 #results .region{font:11px/1.5 var(--body);letter-spacing:.015em;color:#c0b4ff}
-#results .empty{padding:10px;color:var(--dim);font-size:13px}
+#resultPages{display:flex;justify-content:space-between;padding:4px 12px;border-top:1px solid var(--line)}
+#resultPages button,#resetCases{font-size:13px;padding:5px 3px;color:#d6ceff}
+#resultPages button:disabled{color:var(--dim);cursor:default}
+#resultPages button:enabled:hover,#resetCases:hover{color:white}
+#results .empty,#caseList .empty{padding:10px;color:var(--dim);font-size:13px}
 #side.searching :is(#stops,#play,#caseList,#library,footer),#side [hidden],#nav[hidden]{display:none}
 #library{padding:0 14px 4px}
 #sections,#comparison{display:flex;gap:4px}
@@ -173,12 +177,16 @@ body.bare #side{display:none} body.bare #hide{display:block}
 #sections button[aria-pressed=true]{color:var(--ink);border-color:var(--eosin)}
 #sections button:hover{color:var(--ink)}
 #library select{font:500 13px/1.4 var(--body);width:100%;padding:7px 8px;cursor:pointer;border:1px solid #ffffff36;border-radius:7px;color:var(--ink);background:#322c3f}
-#library select:focus-visible{outline:2px solid var(--eosin);outline-offset:2px}
+#caseFilters{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
+#caseQuery{min-width:0;border:1px solid #ffffff36;border-radius:7px;background:#0003;padding:7px 10px;color:var(--ink);font:14px/1.4 var(--body)}
+#caseSummary{display:flex;align-items:center;justify-content:space-between;min-height:28px;font-size:12px;color:#c3bcd0;border-bottom:1px solid var(--line)}
+#library select:focus-visible,#caseQuery:focus-visible{outline:2px solid var(--eosin);outline-offset:2px}
 #caseList{padding:0 8px 10px;overflow-y:auto;min-height:0;flex:1}
 #caseList h2{margin:12px 8px 4px;font:500 11px var(--body);text-transform:uppercase;letter-spacing:.09em;color:#bcafff}
 #caseList button{display:block;position:relative;padding:8px 22px 8px 8px;text-align:left;border-radius:7px;width:100%;font-weight:500}
 #caseList button:hover{background:#ffffff10}
-#caseList button::after{content:"›";position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--dim)}
+#caseList .more{color:#d6ceff;font-size:13px}
+#caseList button[data-case]::after{content:"›";position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--dim)}
 #caseList small{display:block;font:400 12px/1.4 var(--body);color:#bbb4c9}
 #caseHeading{display:flex;align-items:center;gap:9px}
 #backCases{flex:none;display:flex;min-height:28px;align-items:center;gap:3px;padding:4px 9px 4px 5px;border:1px solid #9d90e65c;border-radius:7px;background:#9d90e61c;color:#d6ceff;font-size:13px;font-weight:600}
@@ -249,7 +257,7 @@ body.bare #quickCase:not([hidden]){display:block}
   #quickStains button{min-height:44px;font-size:13px}
   #comparison button,.stains button{min-height:34px}
   #backCases{min-height:36px}
-  #library select{font-size:16px}
+  #library select,#caseQuery{font-size:16px}
 }
 @media(max-height:600px),(min-width:761px) and (max-height:660px){
   #library{padding-bottom:0}
@@ -261,7 +269,7 @@ body.bare #quickCase:not([hidden]){display:block}
 }
 /* The phone case menu uses the full height until a finding is selected. */
 @media(max-width:760px){
-  #side:has(#caseInfo:not([hidden])){max-height:none;bottom:max(8px,env(safe-area-inset-bottom))}
+  #side:has(#caseInfo:not([hidden]),#caseFilters:not([hidden])){max-height:none;bottom:max(8px,env(safe-area-inset-bottom))}
 }
 @media(max-width:760px),(max-height:940px){
   #side:has(#caseInfo:not([hidden])) header{padding:7px 12px}
@@ -305,10 +313,11 @@ body.bare #quickLabels{display:flex}
   body.bare #quickLabels{display:none}
   #hide{min-height:42px}
   #labelToggle,#sections button{min-height:34px}
-  #search{font-size:16px}
-  #side:has(#finder:not([hidden])){max-height:min(95%,var(--available,95vh))}
-  #side.compact:has(#finder:not([hidden])) header :is(h1,#home,#plsw,#preferences){display:none}
-  #side.compact:has(#finder:not([hidden])) header{padding:0;border:0}
+  #search,#caseQuery{font-size:16px}
+  #side:has(#finder:not([hidden]),#caseQuery:focus){max-height:min(95%,var(--available,95vh))}
+  #side.compact:has(#finder:not([hidden]),#caseQuery:focus) header :is(h1,#home,#plsw,#preferences){display:none}
+  #side.compact:has(#finder:not([hidden]),#caseQuery:focus) header{padding:0;border:0}
+  #side.compact:has(#caseQuery:focus) #sections{margin-right:44px}
   #side.compact #finder{margin-right:44px}
   #side.compact:has(#finder:not([hidden])):not(.searching){bottom:auto}
   #side.compact:has(#finder:not([hidden])):not(.searching) :is(#library,#tourhead,#caseList,#stops){display:none}
@@ -346,7 +355,12 @@ body.bare #quickLabels{display:flex}
   </div>
   <div id="library">
     <select id="tourChoice" aria-label="Choose a tour"></select>
-    <select id="systemChoice" aria-label="Filter pathology by system" hidden><option value="">All systems</option></select>
+    <div id="caseFilters" hidden>
+      <input id="caseQuery" type="search" aria-label="Filter pathology cases" aria-controls="caseList" placeholder="Search cases" autocomplete="off" spellcheck="false" enterkeyhint="go">
+      <select id="systemChoice" aria-label="Filter pathology by system"><option value="">All systems</option></select>
+      <select id="typeChoice" aria-label="Filter pathology by category"><option value="">All categories</option></select>
+      <div id="caseSummary"><span id="caseCount" role="status"></span><button id="resetCases" hidden>Clear filters</button></div>
+    </div>
     <div hidden id="caseInfo">
       <div id="caseHeading">
         <button hidden id="backCases"><svg width="15" height="15" viewBox="0 0 18 18" aria-hidden="true"><path d="M11.5 3.5 6 9l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>All cases</button>
@@ -364,6 +378,10 @@ body.bare #quickLabels{display:flex}
   </div>
   <div id="tourhead"><span id="listTitle" role="status">Tour</span><button id="play" aria-pressed="false" title="Play the selected tour or case (P)">Auto-play</button></div>
   <div id="results" role="listbox" aria-label="Search results" hidden></div>
+  <div id="resultPages" role="group" aria-label="Search result pages" hidden>
+    <button id="prevResults" aria-controls="results">‹ Previous</button>
+    <button id="nextResults" aria-controls="results">Next results ›</button>
+  </div>
   <div id="caseList" hidden></div>
   <ol id="stops"></ol>
   <button id="performance" role="switch" aria-checked="false" aria-label="High performance" aria-describedby="performanceHint"
@@ -557,281 +575,18 @@ scope:'Modeled only in plasma cells, casts and AL deposits.'}],
 scope:'Modeled only in plasma cells, casts and AL deposits.'}]
 ])
 }
-function placentalCases(){
-const normal=[
-{id:'gravid-uterus',t:'Gravid uterus',x:-32,y:809,w:186000,h:175000,pl:1,
-s:"The placenta lines the anterior wall of the enlarged uterus, on the left. Follow the amniotic cavity down to the cervix. The bladder lies in front of the cervix and the rectum behind it."},
-{id:'placental-disc',t:'Placental disc',site:'Placenta',x:-66.5,y:783,w:32000,pl:1,
-s:"The maternal basal plate lies against the uterine wall on the left. Short septa project into the villous tissue. The fetal chorionic plate faces the cavity on the right, where the cord inserts."},
-{id:'cord-insertion',t:'Umbilical cord insertion',x:-51.56651,y:783.4567,w:21600,pl:1,
-s:"Two thick-walled arteries flank a wide vein in this lengthwise section of a short segment of cord. Pale Wharton's jelly surrounds all three vessels. Follow them back toward the chorionic plate."},
-{id:'chorionic-plate',t:'Chorionic plate',x:-58.75566,y:792.97732,w:2020,pl:1,
-s:"A fetal vessel runs through the connective tissue of the chorionic plate. Villi lie to the left. The thin amnion covers the surface on the right."},
-{id:'amnion',t:'Amnion',x:-58.21366,y:792.97506,w:290,pl:1,
-s:"A single row of cuboidal cells faces the amniotic cavity. Look beneath the epithelium for a compact pink band of collagen and scattered spindle cells deeper in the stroma."},
-{id:'fetal-membranes',t:'Free membranes',x:-8,y:834,w:650,pl:1,
-s:"Across the cavity on the posterior wall, the fluid is now on the left. Trace the layers from amnion through smooth chorion and its small trophoblasts to the larger polygonal cells of decidua parietalis."},
-{id:'chorionic-villi',t:'Chorionic villi',x:-66.255,y:783.34,w:1080,pl:1,
-s:"A branching stem villus carries larger fetal vessels near the center. Smaller villi contain capillaries. The red cells scattered in the intervillous space belong to the mother."},
-{id:'villous-trophoblast',t:'Villous trophoblast',x:-66.958,y:783.012,w:208,pl:1,
-s:"Dark nuclei cluster in the continuous outer syncytiotrophoblast. Look for paler individual cytotrophoblasts just beneath it. Compare red cells in the fetal capillaries with those outside the villus."},
-{id:'hofbauer-cell',t:'Hofbauer cell',x:-66.375,y:783.025,w:180,pl:1,
-s:"The large pale cell near the center of the villous stroma is a fetal macrophage. Compare its plump nucleus with the thin nuclei of endothelial cells around the nearby capillaries."},
-{id:'decidua-basalis',t:'Decidua basalis',x:-74.99399,y:788.56684,w:2860,pl:1,
-s:"Here the placental bed is intact in all four views. A broad band of pale decidua separates the myometrial bundles on the left from the bright pink fibrinoid and villi on the right."},
-{id:'anchoring-villus',t:'Anchoring villus',x:-74.42254,y:788.54168,w:570,pl:1,
-s:"Follow the vessels of the anchoring villus toward the left. A column of closely packed trophoblasts meets the fibrinoid of the basal plate. Large decidual cells lie beyond it."},
-];
-return ['accreta','increta','percreta'].map((id,i)=>{
-const short=['Accreta','Increta','Percreta'][i],deeper=i>0,through=i===2;
-const summary=[
-'Explore a midgestation placenta from cord to uterine wall. Find repeated points of direct attachment along the inner surface of the muscle.',
-'Trace groups of villi to different depths between the muscle bundles. Look for the continuous outer wall.',
-'Trace a broad area of abnormal attachment to a central break in the serosa. Look for enlarged vessels on both sides.'
-][i]+' The fetus is omitted.';
-const wall={id:'wall-depth',t:'Depth of implantation',site:deeper?short:undefined,x:-73.9,y:816.2,w:34600,h:40500,pl:1,
-s:[
-'Trace the pale decidual band down the inner edge of the pink muscle. Only small remnants persist over a long stretch. The muscle keeps its full thickness. Compare Normal placenta, then Increta.',
-'Follow the pale villi from the right into the pink uterine wall. Their depth varies along the bed. Trace the remaining muscle down the left side, between the deepest villi and the serosa.',
-'The muscle thins around a broad central gap. Villi extend into fat on the left. Above and below the gap, look for large red vessels and stretches where the villi stop within muscle.'
-][i]};
-const bed=[
-{id:'placental-bed',t:'Loss of decidua',x:-73.35,y:802.22,w:13300,h:12400,pl:1,
-s:"Start at the top where pale decidua separates the placenta on the right from the pink muscle on the left. Follow the band down to where it thins and disappears. Compare Normal placenta."},
-{id:'absent-decidua',t:'Placental bed',x:-71.39,y:814.22,w:2780,pl:1,
-s:deeper?"The villous tissue continues across the usual inner border of the myometrium. Select Accreta to locate that border, then Normal placenta to find the intervening decidua.":"Compare the distance from the villi to the pink bundles of myometrium. In accreta the villi reach the muscle surface. Switch views and watch the decidua return while the muscle stays in place."},
-{id:'direct-attachment',t:deeper?'Inner margin of the wall':'Direct attachment',site:deeper?undefined:short,x:-71.90662,y:814.22147,w:540,pl:1,
-s:deeper?"Small villi and intervillous space occupy the site where an anchoring villus touches muscle in accreta. Compare all four views here, then follow the villi deeper into the wall.":"An anchoring villus lies directly against the myometrium without intervening decidua. Switch to Normal placenta to see the large decidual cells that ordinarily occupy this field."},
-{id:'muscle-interface',t:deeper?'Superficial villi':'Villus against muscle',x:-71.93,y:814.243,w:188,pl:1,
-s:deeper?"The dark trophoblast rim and soft stromal core identify a villus. Increta and percreta look alike here. To distinguish them, find the outer limit of the villi at lower power.":"Follow the dark trophoblast nuclei along the edge of the villus. Elongated smooth muscle nuclei lie just to their left. The villus stays on the muscle surface without penetrating it."}
-];
-const depth=[
-{id:'lower-bed',t:'Lower placental bed',x:-69.2051,y:823.26759,w:660,pl:1,
-s:deeper?"About 9 mm farther down the bed, villi again occupy the inner edge of the wall. Switch to Accreta to find an anchoring villus on the muscle surface here.":"A second anchoring villus meets the muscle about 9 mm below the first site. Follow its trophoblast rim to the left. Compare the decidual cells at this level in Normal placenta."},
-{id:'intramural-villi',t:'Mid myometrium',x:-74.41,y:814.83,w:3830,pl:1,
-s:deeper?"Trace the narrow pink muscle bundles between groups of villi. Some bundles appear isolated where the section cuts across them. Switch to Accreta to see the uninterrupted muscle here.":"The myometrial bundles run in several directions. They are intact throughout this field. Compare this level in Increta to see villi between the bundles."},
-{id:'muscle-bundle',t:'Muscle in cross section',x:-74.62661,y:814.88518,w:880,pl:1,
-s:deeper?"A pink bundle cut across its short axis lies among the villi. Its muscle nuclei look round. Look below it for a stem villus with a dark rim of trophoblast and vessels full of fetal red cells.":"The central pink bundle belongs to the continuous uterine wall. In Increta and Percreta, villi surround much of the same bundle."},
-{id:'deep-margin',t:'Deep myometrium',x:-75.9,y:815.17,w:1200,pl:1,
-s:[
-'Long smooth muscle nuclei follow the direction of their bundles. Compare Increta and Percreta here to see where the two profiles diverge.',
-'On the left, elongated muscle nuclei curve around the edge of the villous tissue. This group of villi ends here. Switch to Percreta and follow them farther toward the serosa.',
-'The villi extend past the point where they end in increta. Trace them toward the left, then step back to check how much wall remains.'
-][i]},
-{id:'outer-wall',t:'Outer uterine wall',x:-76.88,y:815.84,w:19100,h:21800,pl:1,
-s:through?"A few pink muscle bundles remain among the villi. Trace the serosa from the top left to its interruption. Enlarged maternal vessels flank the break.":"Follow the continuous muscle out to the thin serosa on the left. In Percreta the villi cross this part of the wall."},
-{id:'wall-vessels',t:'Myometrial vessels',x:-75.47864,y:823.81056,w:6040,h:5330,pl:1,
-s:through?"Below the gap, a dilated thin-walled vein runs through the remaining muscle. Compare its irregular outline with the rounder, thicker-walled artery on the right. These vessels carry maternal blood.":"Trace the muscle bundles near the outer surface. Switch to Percreta to see prominent maternal vessels in the same stretch of wall."},
-{id:'serosal-surface',t:'Serosal surface',x:-79.04,y:815.95,w:11000,h:10300,pl:1,
-s:through?"Find the two ends of the interrupted serosa where muscle meets fat. A group of villi projects through the gap, with a rim of bright pink fibrin along its outer edge.":"The pink serosal band runs between the muscle on the right and fat on the left. Follow it from top to bottom and compare its continuity with Percreta."},
-{id:'serosal-edge',t:'Edge of the serosa',x:-79.81554,y:812.31218,w:815,pl:1,
-s:through?"The serosa descends from the top of the field and ends beside the villi. Look for dark trophoblast nuclei and small fetal capillaries just below it.":"The serosa continues past the edge of this field. Compare the same spot in Percreta to see the upper end of the break."}
-];
-if(through)depth.push({id:'beyond-serosa',t:'Villi beyond the uterus',x:-80.88,y:815.17,w:580,pl:1,
-s:"A thin layer of fibrin separates the outermost villi from pale fat cells. Switch to Normal placenta to confirm that this field is outside the uterine wall."});
-return {id,short,name:'Placenta '+id,type:'Conditions',system:'Female reproductive',sex:0,
-normalCase:'placenta',normalLabel:'Normal placenta',compareGroup:'pas',compareLabel:short,
-aliases:'placenta accreta spectrum PAS placental pathology pregnancy pregnant uterus gravid '+(deeper?'myometrial invasion uterine serosa':'normal placenta decidua chorionic villi umbilical cord'),
-summary,stops:deeper?[wall,...bed,...depth,...normal]:[...normal,...bed,wall,...depth]}
-})
-}
-function molarCases(){
-return ['complete-mole','partial-mole','invasive-mole'].map(id=>{
-const partial=id==='partial-mole',invasive=id==='invasive-mole',
-kind=invasive?'Invasive':partial?'Partial':'Complete';
-return {id,short:kind+' mole',name:invasive?'Invasive mole':kind+' hydatidiform mole',type:invasive?'Tumors':'Conditions',system:'Female reproductive',sex:0,
-normalCase:'placenta',normalLabel:'Normal placenta',compareGroup:'moles',compareLabel:kind,stains:['p57'],
-aliases:'molar pregnancy gestational trophoblastic disease GTD placenta gravid uterus hydropic chorionic villi cisterns p57 '+
-(invasive?'invasive hydatidiform mole chorioadenoma destruens gestational trophoblastic neoplasia GTN myometrial invasion':partial?'partial mole PHM triploidy scalloping pseudoinclusions':'complete mole CHM androgenetic'),
-summary:invasive?'This invasive mole arose from a complete mole. Follow the swollen villi from the uterine cavity into muscle. Compare the same wall in Complete, Partial and Normal placenta.':partial?'Compare two populations of villi. Look for irregular outlines, focal trophoblast proliferation and nucleated fetal red cells. Check p57 alongside the complete mole.':
-'Follow diffuse villous swelling from the uterine cavity to individual cisterns. Compare the proliferating trophoblast and villous p57 expression with a partial mole.',
-stops:[
-{id:'gravid-uterus',t:'Gravid uterus',x:-32,y:809,w:186000,h:175000,pl:1,
-s:invasive?'Swollen villi fill the cavity. Look for a hemorrhagic focus interrupting the anterior wall on the left. The outer surface of the uterus remains intact.':partial?'An amniotic cavity and a short segment of cord remain in this example. Look for large pale villi in the disc at left. Switch to Complete to see the extent of the change.':
-'Swollen villi fill the uterine cavity. There is no amniotic sac or cord. Follow the inner edge of the muscular wall to see that the villi stay inside the cavity.'},
-{id:'villous-pattern',t:partial?'Two villous populations':'Diffuse villous swelling',site:'Chorionic villi',x:-66.5,y:783,w:13100,h:8700,pl:1,
-s:invasive?'These hydropic villi resemble those in Complete. To distinguish the two specimens, follow the villi to the implantation site.':partial?'Large pale villi with deeply indented borders lie among groups of much smaller villi. Switch to Complete and compare the distribution of swelling.':
-'Scan across the field. Most villi are enlarged, with round or lobulated outlines and conspicuous dark rims. Compare the size range in Partial and Normal placenta.'},
-{id:'cisterns',t:'Stromal cisterns',x:-70.357,y:781.734,w:3650,h:2850,pl:1,
-s:'Look for empty spaces opening up within the edematous villous stroma. Unlike blood vessels these cavities have no endothelial lining.'},
-{id:'villous-contour',t:partial?'Trophoblastic pseudoinclusion':'Villous outline',x:-65.092,y:782.033,w:910,pl:1,
-s:partial?'Follow the folded surface into a deep cleft. A fold cut across can leave an apparent island of trophoblast inside the villus.':'Follow the thick, irregular bands of trophoblast on either side of the maternal blood. In Partial, look for a ring of trophoblast within the villus.'},
-{id:'trophoblast',t:'Villous trophoblast',x:-69.941,y:784.685,w:455,pl:1,
-s:partial?'Look for a small tuft of proliferating trophoblast. The covering thins again along most of the surface.':
-'Dark multinucleated syncytiotrophoblast overlies pale individual cytotrophoblasts. Compare the thickness of this mantle with Partial.'},
-{id:'villous-stroma',t:partial?'Fetal capillary':'Avascular stroma',x:-65.59826,y:785.82529,w:226,pl:1,
-s:partial?'Find a nucleated red cell inside a fetal capillary in the smaller villus. Maternal red cells lie outside the villus.':
-'Scattered stromal cells lie in loose edematous tissue. Look for the absence of patent fetal vessels in these villi.'},
-{id:'implantation-site',t:invasive?'Disrupted implantation site':'Implantation site',site:'Uterine wall',x:-71.7,y:816.8,w:24100,h:22600,pl:1,
-s:invasive?'Trace the decidua between villi and smooth muscle. The boundary breaks up around irregular tongues of molar tissue and hemorrhage. Switch to Complete to see the intact boundary.':
-'Follow the decidua between the villi and the muscle. Villi stay on the cavity side of this boundary. Switch to Invasive to see the interruption in the same section.'},
-{id:'myometrial-invasion',t:invasive?'Villi in myometrium':'Underlying myometrium',x:-74.6,y:816,w:6200,pl:1,
-s:invasive?'Hydropic chorionic villi with proliferating trophoblast lie deep among smooth muscle bundles. Their presence in the myometrium establishes invasion in this specimen.':
-'Trace the interlacing smooth muscle bundles. No molar villi are present at this depth. Compare the same field in Invasive.'},
-{id:'invasive-front',t:invasive?'Invasive front':'Preserved muscle',x:-71.15,y:824.85,w:1010,pl:1,
-s:invasive?'Look for a villous stromal core, its trophoblastic covering and adjacent muscle. Recognizable chorionic villi help distinguish invasive mole from choriocarcinoma.':
-'The muscle here remains intact. Switch to Invasive to find the edge of a villus with its trophoblastic covering at this depth.'},
-{id:'p57-control',stain:'p57',t:'p57 control',site:'p57',x:-74.754,y:782.827,w:430,pl:1,
-s:'Brown p57 staining in maternal decidual nuclei provides an internal positive control in all three cases. Check these cells before assessing nuclear staining in the villi.'},
-{id:'p57-villus',stain:'p57',t:'Villous p57',x:-69.94,y:784.68,w:247,pl:1,
-s:invasive?'Villous cytotrophoblast and stromal nuclei lack p57, as in Complete. This pattern supports a complete mole origin. The wall sections show whether the villi invade.':partial?'With p57, cytotrophoblast and stromal nuclei stain brown here and in Normal placenta. Genotyping can distinguish a partial mole from a nonmolar gestation.':
-'With p57, cytotrophoblast and villous stromal nuclei remain blue in this typical complete mole. Compare Partial. Syncytiotrophoblast is negative in both.'}
-]}
-})
-}
-function chorioamnionitisCase(){
-return {id:'chorioamnionitis',name:'Acute chorioamnionitis with funisitis',short:'Chorioamnionitis',
-compareLabel:'Inflamed',type:'Conditions',system:'Female reproductive',sex:0,
-normalCase:'placenta',normalLabel:'Normal placenta',
-aliases:'acute chorioamnionitis amnionitis funisitis chorionitis placental inflammation umbilical cord phlebitis arteritis neutrophils maternal fetal inflammatory response fetal membranes',
-summary:"Inspect the free membranes for a maternal response, then follow the fetal response from the umbilical vessels into Wharton's jelly. H&E alone cannot establish a microbial cause.",
-stops:[
-{id:'free-membranes',t:'Maternal response',x:-8.095,y:834,w:2600,pl:1,
-s:'Find the free membranes along the posterior wall. The amniotic cavity is on the left. Compare the band of dark nuclei with Normal placenta.'},
-{id:'amnion',t:'Acute chorioamnionitis',x:-8.11,y:834,w:550,pl:1,
-s:'Maternal neutrophils have crossed the chorion and reached the amnion. Look beneath the single layer of amniotic epithelium.'},
-{id:'neutrophils',t:'Neutrophils',x:-8.10809,y:833.99923,w:157,pl:1,
-s:'Look for dark, segmented nuclei in the connective tissue. Contrast their lobes with the longer, paler stromal nuclei.'},
-{id:'cord',t:'Fetal response',x:-51.57,y:783.46,w:14500,h:13000,pl:1,
-s:"Two thick-walled arteries flank the wide vein in this lengthwise section of cord. The inflammatory cells in the cord come from the fetal circulation."},
-{id:'phlebitis',t:'Umbilical phlebitis',x:-51,y:784.8,w:1150,pl:1,
-s:'Trace the neutrophils through the wall of the vein. Cells in the vessel wall establish phlebitis. Circulating neutrophils alone would be insufficient.'},
-{id:'arteritis',t:'Umbilical arteritis',x:-51,y:785.9,w:1560,pl:1,
-s:'Follow the neutrophils between smooth muscle bundles of the lower artery. Return to the cord overview to compare the spared upper artery.'},
-{id:'funisitis',t:"Wharton's jelly",x:-51,y:785.08,w:350,pl:1,
-s:"Neutrophils extend beyond the vessel wall into pale Wharton's jelly. This is acute funisitis. Compare the sparse stellate cells in the normal cord."}
-]}
-}
-function uterineTrophoblastCases(){
-return ['eps','pstt','ett','psn','choriocarcinoma'].map((id,i)=>{
-const short=i===4?'Choriocarcinoma':id.toUpperCase();
-const cells={x:-21.396,y:851.106,pl:1};
-return {id,short,name:['Exaggerated placental site','Placental site trophoblastic tumor','Epithelioid trophoblastic tumor','Placental site nodule','Gestational choriocarcinoma'][i],
-type:i===0||i===3?'Conditions':'Tumors',system:'Female reproductive',sex:0,compareGroup:'trophoblast',compareLabel:short,
-aliases:short+' gestational trophoblastic disease GTD uterus trophoblast hPL human placental lactogen p63 Ki-67 β-hCG beta hCG human chorionic gonadotropin '+
-['intermediate trophoblast exaggerated implantation site reaction benign','intermediate trophoblast placental site trophoblastic tumour implantation site neoplasia GTN',
-'intermediate trophoblast epithelioid trophoblastic tumour chorionic type neoplasia GTN','intermediate trophoblast placental site plaque typical nodule benign remnant',
-'gestational choriocarcinoma chorio carcinoma GTN gestational trophoblastic neoplasia cytotrophoblast syncytiotrophoblast'][i],
-stains:['hpl','p63','ki67','hcg'],
-summary:[
-'This benign reaction follows a recent pregnancy. Compare the implantation site with a placental site trophoblastic tumor (PSTT) and an epithelioid trophoblastic tumor (ETT).',
-'Compare this implantation-site tumor with exaggerated placental site (EPS) and epithelioid trophoblastic tumor (ETT). Start with the growth pattern, then compare the same cells across stains.',
-'This tumor resembles chorionic-type intermediate trophoblast. Compare it with the much smaller placental site nodule (PSN). Both can show nuclear p63.',
-'This typical placental site nodule (PSN) is a benign remnant of chorionic-type intermediate trophoblast. Compare its size, cellularity and proliferation with epithelioid trophoblastic tumor (ETT).',
-'A gestational choriocarcinoma invades the uterine wall. Look for viable trophoblast along the edges of blood and necrosis. Compare its mixed cell populations with the intermediate trophoblast lesions.'
-][i],
-stops:[
-{id:'uterine-wall',t:'Uterine wall',site:'Uterus',x:-19.5,y:849.6,w:37400,h:32900,pl:1,
-s:[
-'Follow the anterior lining into the inner muscle. The wall retains its architecture without a discrete mass. Normal shows the resting uterus for orientation.',
-'A broad proliferation extends from the lining into the anterior myometrium. Compare the permeative edge with the rounder nodule in ETT. Normal shows the resting uterus.',
-'A rounded nodule occupies the anterior wall of the lower uterine corpus. Find the pale areas within it. Compare the less distinct margins of PSTT. Normal shows the resting uterus.',
-'The uterus retains its contour. The small pale focus in the anterior endometrium is easy to overlook at this power. Compare the mass formed by ETT.',
-'A hemorrhagic mass extends from the cavity into the anterior wall. Compare the largely solid growth of PSTT and the circumscribed nodule of ETT.'
-][i]},
-{id:'architecture',t:['Preserved architecture','Infiltrative growth','Nests and necrosis','Small superficial focus','Hemorrhagic mass'][i],x:-19.5,y:849.6,w:9900,h:8200,pl:1,
-s:[
-'Implantation-site trophoblast is conspicuous in decidua and superficial myometrium. Glands and muscle bundles remain recognizable between the cells.',
-'Confluent sheets give way to cords of tumor cells that separate the smooth muscle bundles. Compare the much more open pattern in EPS.',
-'Rounded nests surround irregular islands of pale geographic necrosis. Dense pink hyaline material can resemble keratin. Look for the rims of viable cells.',
-'Find the tiny pink nodule in the lining. The muscle beneath it remains intact. Switch to ETT and compare the scale of the two lesions.',
-'Red pools of blood alternate with pale necrosis. Darker bands of viable tumor remain between them. Look for the ragged edge where tumor enters muscle.'
-][i]},
-{id:'surface',t:['Implantation bed','Gland loss','Displaced lining','Intact lining','Surface erosion'][i],x:-21.5,y:852.2,w:11100,h:7520,pl:1,
-s:[
-'Follow the glands from the cavity into decidua. They vary in caliber and course, but the implantation site forms no discrete mass. Switch to the tumors at this same level.',
-'Most glands disappear into sheets of tumor. Look for a few narrow profiles in residual islands of stroma and among the tumor cells. Compare the gland-rich decidua in EPS.',
-'The nodule bows the lining into the cavity. Glands shorten over its crown and fan out at its shoulders. Switch to Normal to trace the original contour of both walls.',
-'The surface is intact over a small, well-defined focus. Compare the much greater displacement of the lining over ETT.',
-'Follow the surface until the gland openings give way to blood and fibrin. The tumor has eroded the lining here. Compare the intact covering over ETT.'
-][i]},
-{id:'endometrium',t:['Decidual reaction','Endometrial replacement','Viable nests','Hyalinized nodule','Viable borders'][i],x:-20.84,y:851.71,w:3780,h:3280,pl:1,
-s:[
-'Large cells lie among coiled glands throughout the decidua. Compare this distributed reaction with the sharply localized placental site nodule.',
-'Sheets of tumor occupy much of this field. Look for the few remaining glands and islands of endometrial stroma.',
-'Look for groups of viable cells around islands of necrosis. Compare the proportion of cells to pink extracellular material in PSN.',
-'The entire nodule fits in this field. Follow its scalloped edge and the glands bending around it. Sparse cells lie in abundant pink hyaline material.',
-'Find the viable cells at the edges of hemorrhage and necrosis. Unlike a molar gestation, this tumor contains no chorionic villi.'
-][i]},
-{id:'glands',t:['Glands in decidua','Entrapped gland','Cohesive nests','Scalloped edge','Hemorrhage'][i],x:-20.472,y:852.61,w:972,pl:1,
-s:[
-'Follow the intact epithelium past groups of large trophoblastic cells. The winding glands and pale luminal secretion reflect recent pregnancy and are not specific to EPS.',
-'Trace the compressed gland to its rounded end. Some stroma clings to it, but the tumor also comes right up to the gland. Compare the much broader glands in EPS.',
-'At this depth the nodule has replaced the glands. Look at the pink material between nests of viable tumor cells. The residual lining lies closer to the cavity.',
-'Follow the edge of the nodule. Small groups of cells lie in dense pink material next to the remaining endometrium. Compare the more cellular nests of ETT.',
-'This pool contains extravasated red cells. Trace its irregular edge to find viable tumor. Switch to PSTT to see a residual gland at this location.'
-][i]},
-{id:'lining',t:['Preserved glands','Confluent sheets','Geographic necrosis','Deep endometrium','Tumor necrosis'][i],x:-21.7062,y:849.6253,w:1160,pl:1,
-s:[
-'The plane of section catches the coiled glands at different angles. Follow the epithelium around each profile. Decidua and implantation-site trophoblast lie between them.',
-'Sheets of intermediate trophoblast replace the glandular tissue here. Look for islands of pink fibrinoid. Switch to EPS to see the preserved glands.',
-'Trace the irregular border between pale necrotic tissue and viable nests. Look for nuclear debris and dense pink hyaline material along the rim.',
-'Here the section has passed beyond the nodule. The deeper glands and intervening stroma remain recognizable. Compare their loss in the malignant tumors.',
-'Nuclear debris and ghost outlines mark dead tumor. Look for surviving cells at its margin. Compare the distribution of necrosis in ETT.'
-][i]},
-{id:'edge',t:['Beyond the reaction','Dissecting the muscle','Nodular border','Spared muscle','Myometrial invasion'][i],x:-16.9885,y:845.8335,w:7200,h:6800,pl:1,
-s:[
-'Beyond the superficial reaction the myometrium remains intact. Follow the uninterrupted fascicles and compare PSTT.',
-'Irregular columns and smaller groups of tumor cells extend between pink muscle bundles. Switch to ETT and follow the contour of the nodule.',
-'Follow the smooth muscle bundles curving around the nodule. Compare this pushing border with the irregular tongues of PSTT.',
-'This muscle lies well beyond the small endometrial nodule. Compare the infiltrative fronts of PSTT and choriocarcinoma in this field.',
-'Irregular groups of tumor cells extend into the myometrium among residual muscle bundles. Look for intervening hemorrhage.'
-][i]},
-{id:'vessel',t:['Vessel wall','Vessel wall','Vessel in a nest','Uninvolved wall','Vascular invasion'][i],x:-19.26,y:849.38,w:1370,pl:1,
-s:[
-'Trophoblast and fibrinoid enter a remodeled maternal vessel wall. Vessel involvement can occur in a benign implantation site. Check the surrounding architecture and Ki-67.',
-'Large mononuclear cells replace much of this vessel wall with a cuff of fibrinoid. Follow the tumor into adjacent muscle. Compare EPS at the same location.',
-'A small vessel lies within a viable nest. Compare the larger vessels with mural implantation-site trophoblast in PSTT and EPS.',
-'The nodule is confined to the lining. Compare the intact muscle here with the remodeled vessels of EPS and the vascular invasion in choriocarcinoma.',
-'Tumor disrupts a vessel wall beside the blood. Trace the residual smooth muscle and compare the orderly remodeling in EPS.'
-][i]},
-{id:'cytology',t:['Multinucleated cells','Implantation-site cells','Epithelioid cells','Scattered trophoblast','Biphasic growth'][i],...cells,w:312,
-s:[
-'Look for abundant pink cytoplasm with several nuclei in one cell. Even striking nuclear variation can occur in this benign reaction.',
-'Most cells have a single enlarged, irregular nucleus with conspicuous nucleoli and abundant cytoplasm. Compare the multinucleated forms in EPS.',
-'Relatively uniform polygonal cells have distinct outlines and pale to eosinophilic cytoplasm. Compare their size and cohesion with PSTT.',
-'Scattered chorionic-type intermediate cells have variable amounts of pale or pink cytoplasm. Some degenerating cells have large, dark nuclei. Compare the crowded nests of ETT.',
-'Paler mononuclear cytotrophoblast lies against dark, multinucleated syncytiotrophoblast. Intermediate cells also occur. Trace the shared rim of cytoplasm around clusters of nuclei.'
-][i]},
-{id:'hpl',stain:'hpl',t:'Placental lactogen',...cells,w:775,
-s:[
-'Human placental lactogen (hPL) strongly labels the cytoplasm of implantation-site trophoblast. Compare PSTT, which shares this pattern.',
-'Extensive cytoplasmic hPL supports implantation-site differentiation. Compare EPS and check proliferation before interpreting the large cells.',
-'Only scattered cells show brown cytoplasmic hPL here. Compare the extensive staining in PSTT.',
-'Look for weak, focal cytoplasmic hPL in the sparse cells. Compare the much stronger reaction in EPS.',
-'Some cells show focal hPL staining. Compare the strong, widespread reaction in PSTT and the distribution of β-hCG in this tumor.'
-][i]},
-{id:'p63',stain:'p63',t:'Nuclear p63',...cells,w:568,
-s:[
-'Implantation-site trophoblast nuclei remain blue. Switch to PSN or ETT for nuclear p63 in chorionic-type cells.',
-'These tumor nuclei lack p63. Compare ETT and PSN, which both show positive nuclei.',
-'Brown nuclei support chorionic-type differentiation. PSN and squamous carcinoma can also express p63. Use the growth pattern and the rest of the panel.',
-'Nuclei of chorionic-type intermediate cells stain brown. ETT shares this marker. Compare the cellularity, necrosis and Ki-67 staining in the two lesions.',
-'Most nuclei are blue. Occasional mononuclear cells can express p63. Compare the extensive nuclear reaction in ETT.'
-][i]},
-{id:'ki67',stain:'ki67',t:'Proliferation',...cells,w:472,
-s:[
-'The implantation-site cells are essentially Ki-67 negative despite their size and nuclear variation. Compare the cycling nuclei in PSTT.',
-'A subset of tumor nuclei stains brown. Compare the nearly absent labeling in EPS and the numerous cycling cells in choriocarcinoma.',
-'A subset of tumor nuclei stains brown. Compare the sparse labeling in a typical PSN.',
-'Very few trophoblast nuclei label in this typical nodule. An unusually cellular or proliferative lesion warrants closer assessment for atypical features.',
-'Many mononuclear tumor cells have brown nuclei. Compare them with the adjacent multinucleated syncytiotrophoblast, which shows little proliferative activity.'
-][i]},
-{id:'hcg',stain:'hcg',t:'β-hCG',...cells,w:568,
-s:[
-'Implantation-site trophoblast shows no appreciable β-hCG here. Compare the abundant hPL in the same cells.',
-'Rare cells can express β-hCG in PSTT. Compare the much stronger staining of syncytiotrophoblast in choriocarcinoma.',
-'Scattered tumor cells show focal cytoplasmic β-hCG. Compare the strong syncytial pattern in choriocarcinoma.',
-'This nodule shows no appreciable β-hCG staining. Switch to choriocarcinoma to identify the cells that produce it in abundance.',
-'The brown cytoplasm highlights syncytiotrophoblast. Compare the Ki-67 stain to see how proliferation and hormone production are distributed between different cell populations.'
-][i]}
-]}
-})
-}
 function pathologyLibrary(){
 const nodePanel=['cd20','cd3','cd10','bcl2','ki67','cd30','cd15','pax5'];
 const histioPanel=['s100','cd1a','langerin','cd163'];
-const pathologies=[
+const pathologies=[],casesById=new Map();
+function register(group){
+for(const c of group){
+if(!c.id||casesById.has(c.id))throw new Error('Missing or duplicate case ID '+c.id);
+casesById.set(c.id,c);pathologies.push(c)
+}
+}
+{
+register([
 {id:'ptc',name:'Papillary thyroid carcinoma',short:'Thyroid carcinoma',type:'Tumors',system:'Endocrine',
 aliases:'PTC thyroid cancer microcarcinoma cervical lymph node metastases',
 summary:'Follow a small primary in the right lobe to the central and lateral neck. Look for the same papillae in the nodes.',
@@ -890,7 +645,11 @@ s:"Narrow, branching sinusoids separate broad cords of tumor cells. Where the ch
 s:"Condensed chromosomes separate toward three poles. Compare the sizes and shapes of the nearby nuclei."},
 {id:'adrenal-invasion',t:"Capsular invasion",x:-44,y:664.05,w:5000,pl:0,
 s:"Trace the pink capsule down from the top of the field. A tongue of tumor crosses the entire band and expands into the surrounding fat on the right."}
-]},
+]}
+]);
+}
+{
+register([
 {id:'colon',name:'Colon adenocarcinoma',short:'Colon cancer',type:'Tumors',system:'Digestive',
 aliases:'colorectal cancer carcinoma CRC liver hepatic brain cerebral lymph node metastases tumour tumor budding',
 summary:'Trace the change from dysplastic tubules at the surface to small infiltrating nests at the deep edge. Compare the primary with its metastases.',
@@ -967,7 +726,11 @@ s:"In the head, a cut across the tubules shows round and oval gland profiles. On
 s:"Dark, elongated nuclei lie at staggered heights. They retain basal polarity. Look for occasional pale goblet cells among the dysplastic cells."},
 {id:'sessile-adenoma',t:"Sessile adenoma",site:"Sessile adenoma",x:132,y:757.5,w:7700,pl:0,
 s:"This adenoma sits on a broad base. Compare its crowded glands with the parallel crypts of the adjacent mucosa."}
-]},
+]}
+]);
+}
+{
+register([
 {id:'lch',name:'Langerhans cell histiocytosis',short:'LCH',type:'Tumors',system:'Blood & marrow',compareGroup:'histiocytoses',compareLabel:'LCH',stains:histioPanel,
 aliases:'LCH histiocytosis X eosinophilic granuloma Langerhans cells skull lytic bone lesion Birbeck granules langerin CD207 CD1a S100 BRAF histiocytic neoplasm',
 summary:'A lytic lesion in the left parietal bone is one site of multisystem disease. Look for grooved nuclei and eosinophils there, then find the same cells in a cervical node and the skin.',
@@ -1044,7 +807,11 @@ s:"Bands of collagen divide pale groups of histiocytes from darker areas rich in
 s:"Pale and dark areas alternate through the dermis. The pale areas hold histiocytes and the dark areas hold lymphocytes and plasma cells. The epidermis is spared."},
 {id:'skin-cells',stain:'s100',t:"Cells in the dermis",x:105.494,y:291.998,w:300,pl:0,
 s:"The very large histiocytes stain strongly for S100. They also stain for CD163 and are negative for CD1a and langerin. Compare the smaller cells of LCH."}
-]},
+]}
+]);
+}
+{
+register([
 {id:'pv',name:'Polycythemia vera',short:'PV',type:'Tumors',system:'Blood & marrow',compareGroup:'mpn',compareLabel:'PV',stains:['cd61','reticulin'],
 aliases:'MPN myeloproliferative neoplasm PV polycythaemia rubra erythrocytosis JAK2 panmyelosis',
 summary:'The hematocrit is high and serum erythropoietin is low. Testing shows JAK2 V617F. Compare the same fields in the four myeloproliferative neoplasms.',
@@ -1202,7 +969,11 @@ s:"Look for large blasts with fine chromatin, prominent nucleoli and granular cy
 s:"The same large blasts circulate among red cells in the left ventricle. Platelets are scarce in this example. Follow the central blast to the next field."},
 {id:'auer-rod',t:"An Auer rod",x:45.806,y:477.831,w:95,pl:0,
 s:"In the left ventricular blood, find the red needle in the lower left of the central blast. Auer rods support myeloid differentiation."}
-]},
+]}
+]);
+}
+{
+register([
 {id:'chl',name:'Classic Hodgkin lymphoma',short:'Hodgkin lymphoma',detail:'Nodular sclerosis',type:'Tumors',system:'Blood & marrow',
 compareGroup:'nodes',compareLabel:'cHL',stains:nodePanel,
 aliases:'CD30 CD15 PAX5 Classical Hodgkin lymphoma cHL NSCHL Hodgkin disease nodular sclerosis Reed–Sternberg Reed Sternberg lacunar cells eosinophils cervical mediastinal supraclavicular',
@@ -1256,7 +1027,11 @@ s:"This node just medial to the femoral vein shows the same follicular pattern b
 s:"In the left iliac wing, dark aggregates of lymphoma cells hug the pink trabeculae. The plates of bone remain intact. Elsewhere, clear adipocytes punctuate the blood-forming marrow."},
 {id:'paratrabecular-infiltrate',stain:'cd20',t:"Paratrabecular infiltrate",x:123.7,y:857.96,w:363,pl:0,
 s:"CD20 highlights the band of B cells along the upper edge of the trabecula. Switch to H&E to see the small cleaved nuclei."}
-]},
+]}
+]);
+}
+{
+register([
 {id:'gbm',name:'Glioblastoma',short:'Glioblastoma',type:'Tumors',system:'Nervous',
 aliases:'GBM glioblastoma multiforme diffuse glioma high grade astrocytic brain cancer cerebrum cerebral hemisphere butterfly glioma corpus callosum necrosis pseudopalisading microvascular proliferation',
 summary:'This adult diffuse glioma crosses the corpus callosum and shows necrosis and microvascular proliferation. Molecular testing is needed to establish IDH status and the integrated diagnosis.',
@@ -1315,7 +1090,11 @@ s:"In the upper left, uniform round nuclei lie in a fine pink mesh of neuropil. 
 s:"Look for two groups of condensed chromosomes at the center. Mitotic figures are more common in the primitive cells between nodules."},
 {id:'internodular-reticulin',t:"Internodular reticulin",stain:'reticulin',x:-38.06,y:125.98,w:918,pl:0,
 s:"Silver stains a network of fibers between the nodules. Switch to H&E in this field to see how the reticulin-free areas match the pale islands."}
-]},
+]}
+]);
+}
+{
+register([
 {id:'tonguescc',name:'Squamous cell carcinoma of the tongue',short:'Tongue SCC',type:'Tumors',system:'Oral cavity',detail:'Keratinizing · oral tongue',
 aliases:'tongue SCC squamous carcinoma oral cancer OSCC mouth oral cavity dorsum lingual head and neck keratin pearl dyskeratosis muscle invasion',
 summary:'Trace a keratinizing squamous cell carcinoma from the dorsal surface of the oral tongue into the underlying skeletal muscle.',
@@ -1370,7 +1149,11 @@ s:"Locate the white recess of the ventricle on the left. Some nests lie deep to 
 s:"Nests extend beyond the upper edge of muscle into loose connective tissue. Paraglottic space invasion is a T3 feature in glottic carcinoma. Complete staging requires assessment of the full extent of disease."},
 {id:'leading-edge',t:"Small nest at the leading edge",x:10.704,y:230.455,w:460,pl:0,
 s:"At high power, look for the small island of atypical squamous cells. Spindle cells follow its contour and small lymphocytes collect in the surrounding stroma."}
-]},
+]}
+]);
+}
+{
+register([
 {id:'lung',name:'Lung adenocarcinoma',short:'Lung cancer',type:'Tumors',system:'Respiratory',
 aliases:'primary lung cancer invasive pulmonary adenocarcinoma NSCLC non-small cell acinar papillary lepidic',
 summary:'Follow a peripheral right upper lobe adenocarcinoma from growth along preserved air spaces to invasive glands and papillae.',
@@ -1391,7 +1174,11 @@ s:"The tumor nuclei vary in size and overlap in places. Look for dark nucleoli a
 s:"In another part of the nodule, tumor cells cover branching projections into open spaces. Follow the pink tissue down the middle of each projection."},
 {id:'fibrovascular-core',t:"Fibrovascular core",x:-115.574,y:351.061,w:193,pl:0,
 s:"Red cells mark a capillary in the connective tissue core of a papilla. Compare this broad branching core with the delicate septum at the lepidic edge."}
-]},
+]}
+]);
+}
+{
+register([
 {id:'gct',name:'Giant cell tumor of bone',short:'Giant cell tumor',type:'Tumors',system:'Musculoskeletal',
 aliases:'GCT GCTB osteoclastoma giant cell tumour of bone distal femur knee epiphysis metaphysis osteoclast-like giant cells',
 summary:'An eccentric tumor extends to the subchondral bone of the right distal femur. Compare the nuclei of the osteoclast-like giant cells with those of the surrounding stromal cells.',
@@ -1477,7 +1264,11 @@ s:"Delicate, irregular strands of pink osteoid branch and join between the malig
 s:"Compare the large, irregular nucleus at the center with the smaller oval nuclei beside it. The pink osteoid lies directly against these atypical cells."},
 {id:'tripolar-mitosis',t:"Tripolar mitosis",x:110.192,y:1207.984,w:104,pl:0,
 s:"Three groups of condensed chromosomes are separating in one cell. This abnormal division is a feature of high-grade malignancy."}
-]},
+]}
+]);
+}
+{
+register([
 {id:'idc',name:'Invasive ductal carcinoma',short:'Breast carcinoma',type:'Tumors',system:'Breast',sex:0,
 aliases:'IDC NST invasive breast carcinoma of no special type mammary ductal cancer breast cancer DCIS axillary lymph node metastasis calcification',
 summary:'Compare invasive breast carcinoma of no special type with carcinoma confined to nearby ducts. Follow the invasive component to the right axilla.',
@@ -1496,11 +1287,294 @@ s:"The largest duct contains central necrosis and dark calcifications. Punched-o
 s:"Metastatic carcinoma replaces part of the draining axillary node on the same side. A rim of lymphoid tissue remains beneath the capsule."},
 {id:'nodal-deposit',t:"Nodal deposit",x:-150.034,y:396.25,w:1390,pl:0,
 s:"Compare the small, dark lymphocytes above with the larger tumor cells below. The metastasis forms angular tubules and cohesive nests like those in the breast."}
-]},
+]}
+]);
+}
+{
+function placentalCases(){
+const normal=[
+{id:'gravid-uterus',t:'Gravid uterus',x:-32,y:809,w:186000,h:175000,pl:1,
+s:"The placenta lines the anterior wall of the enlarged uterus, on the left. Follow the amniotic cavity down to the cervix. The bladder lies in front of the cervix and the rectum behind it."},
+{id:'placental-disc',t:'Placental disc',site:'Placenta',x:-66.5,y:783,w:32000,pl:1,
+s:"The maternal basal plate lies against the uterine wall on the left. Short septa project into the villous tissue. The fetal chorionic plate faces the cavity on the right, where the cord inserts."},
+{id:'cord-insertion',t:'Umbilical cord insertion',x:-51.56651,y:783.4567,w:21600,pl:1,
+s:"Two thick-walled arteries flank a wide vein in this lengthwise section of a short segment of cord. Pale Wharton's jelly surrounds all three vessels. Follow them back toward the chorionic plate."},
+{id:'chorionic-plate',t:'Chorionic plate',x:-58.75566,y:792.97732,w:2020,pl:1,
+s:"A fetal vessel runs through the connective tissue of the chorionic plate. Villi lie to the left. The thin amnion covers the surface on the right."},
+{id:'amnion',t:'Amnion',x:-58.21366,y:792.97506,w:290,pl:1,
+s:"A single row of cuboidal cells faces the amniotic cavity. Look beneath the epithelium for a compact pink band of collagen and scattered spindle cells deeper in the stroma."},
+{id:'fetal-membranes',t:'Free membranes',x:-8,y:834,w:650,pl:1,
+s:"Across the cavity on the posterior wall, the fluid is now on the left. Trace the layers from amnion through smooth chorion and its small trophoblasts to the larger polygonal cells of decidua parietalis."},
+{id:'chorionic-villi',t:'Chorionic villi',x:-66.255,y:783.34,w:1080,pl:1,
+s:"A branching stem villus carries larger fetal vessels near the center. Smaller villi contain capillaries. The red cells scattered in the intervillous space belong to the mother."},
+{id:'villous-trophoblast',t:'Villous trophoblast',x:-66.958,y:783.012,w:208,pl:1,
+s:"Dark nuclei cluster in the continuous outer syncytiotrophoblast. Look for paler individual cytotrophoblasts just beneath it. Compare red cells in the fetal capillaries with those outside the villus."},
+{id:'hofbauer-cell',t:'Hofbauer cell',x:-66.375,y:783.025,w:180,pl:1,
+s:"The large pale cell near the center of the villous stroma is a fetal macrophage. Compare its plump nucleus with the thin nuclei of endothelial cells around the nearby capillaries."},
+{id:'decidua-basalis',t:'Decidua basalis',x:-74.99399,y:788.56684,w:2860,pl:1,
+s:"Here the placental bed is intact in all four views. A broad band of pale decidua separates the myometrial bundles on the left from the bright pink fibrinoid and villi on the right."},
+{id:'anchoring-villus',t:'Anchoring villus',x:-74.42254,y:788.54168,w:570,pl:1,
+s:"Follow the vessels of the anchoring villus toward the left. A column of closely packed trophoblasts meets the fibrinoid of the basal plate. Large decidual cells lie beyond it."},
+];
+return ['accreta','increta','percreta'].map((id,i)=>{
+const short=['Accreta','Increta','Percreta'][i],deeper=i>0,through=i===2;
+const summary=[
+'Explore a midgestation placenta from cord to uterine wall. Find repeated points of direct attachment along the inner surface of the muscle.',
+'Trace groups of villi to different depths between the muscle bundles. Look for the continuous outer wall.',
+'Trace a broad area of abnormal attachment to a central break in the serosa. Look for enlarged vessels on both sides.'
+][i]+' The fetus is omitted.';
+const wall={id:'wall-depth',t:'Depth of implantation',site:deeper?short:undefined,x:-73.9,y:816.2,w:34600,h:40500,pl:1,
+s:[
+'Trace the pale decidual band down the inner edge of the pink muscle. Only small remnants persist over a long stretch. The muscle keeps its full thickness. Compare Normal placenta, then Increta.',
+'Follow the pale villi from the right into the pink uterine wall. Their depth varies along the bed. Trace the remaining muscle down the left side, between the deepest villi and the serosa.',
+'The muscle thins around a broad central gap. Villi extend into fat on the left. Above and below the gap, look for large red vessels and stretches where the villi stop within muscle.'
+][i]};
+const bed=[
+{id:'placental-bed',t:'Loss of decidua',x:-73.35,y:802.22,w:13300,h:12400,pl:1,
+s:"Start at the top where pale decidua separates the placenta on the right from the pink muscle on the left. Follow the band down to where it thins and disappears. Compare Normal placenta."},
+{id:'absent-decidua',t:'Placental bed',x:-71.39,y:814.22,w:2780,pl:1,
+s:deeper?"The villous tissue continues across the usual inner border of the myometrium. Select Accreta to locate that border, then Normal placenta to find the intervening decidua.":"Compare the distance from the villi to the pink bundles of myometrium. In accreta the villi reach the muscle surface. Switch views and watch the decidua return while the muscle stays in place."},
+{id:'direct-attachment',t:deeper?'Inner margin of the wall':'Direct attachment',site:deeper?undefined:short,x:-71.90662,y:814.22147,w:540,pl:1,
+s:deeper?"Small villi and intervillous space occupy the site where an anchoring villus touches muscle in accreta. Compare all four views here, then follow the villi deeper into the wall.":"An anchoring villus lies directly against the myometrium without intervening decidua. Switch to Normal placenta to see the large decidual cells that ordinarily occupy this field."},
+{id:'muscle-interface',t:deeper?'Superficial villi':'Villus against muscle',x:-71.93,y:814.243,w:188,pl:1,
+s:deeper?"The dark trophoblast rim and soft stromal core identify a villus. Increta and percreta look alike here. To distinguish them, find the outer limit of the villi at lower power.":"Follow the dark trophoblast nuclei along the edge of the villus. Elongated smooth muscle nuclei lie just to their left. The villus stays on the muscle surface without penetrating it."}
+];
+const depth=[
+{id:'lower-bed',t:'Lower placental bed',x:-69.2051,y:823.26759,w:660,pl:1,
+s:deeper?"About 9 mm farther down the bed, villi again occupy the inner edge of the wall. Switch to Accreta to find an anchoring villus on the muscle surface here.":"A second anchoring villus meets the muscle about 9 mm below the first site. Follow its trophoblast rim to the left. Compare the decidual cells at this level in Normal placenta."},
+{id:'intramural-villi',t:'Mid myometrium',x:-74.41,y:814.83,w:3830,pl:1,
+s:deeper?"Trace the narrow pink muscle bundles between groups of villi. Some bundles appear isolated where the section cuts across them. Switch to Accreta to see the uninterrupted muscle here.":"The myometrial bundles run in several directions. They are intact throughout this field. Compare this level in Increta to see villi between the bundles."},
+{id:'muscle-bundle',t:'Muscle in cross section',x:-74.62661,y:814.88518,w:880,pl:1,
+s:deeper?"A pink bundle cut across its short axis lies among the villi. Its muscle nuclei look round. Look below it for a stem villus with a dark rim of trophoblast and vessels full of fetal red cells.":"The central pink bundle belongs to the continuous uterine wall. In Increta and Percreta, villi surround much of the same bundle."},
+{id:'deep-margin',t:'Deep myometrium',x:-75.9,y:815.17,w:1200,pl:1,
+s:[
+'Long smooth muscle nuclei follow the direction of their bundles. Compare Increta and Percreta here to see where the two profiles diverge.',
+'On the left, elongated muscle nuclei curve around the edge of the villous tissue. This group of villi ends here. Switch to Percreta and follow them farther toward the serosa.',
+'The villi extend past the point where they end in increta. Trace them toward the left, then step back to check how much wall remains.'
+][i]},
+{id:'outer-wall',t:'Outer uterine wall',x:-76.88,y:815.84,w:19100,h:21800,pl:1,
+s:through?"A few pink muscle bundles remain among the villi. Trace the serosa from the top left to its interruption. Enlarged maternal vessels flank the break.":"Follow the continuous muscle out to the thin serosa on the left. In Percreta the villi cross this part of the wall."},
+{id:'wall-vessels',t:'Myometrial vessels',x:-75.47864,y:823.81056,w:6040,h:5330,pl:1,
+s:through?"Below the gap, a dilated thin-walled vein runs through the remaining muscle. Compare its irregular outline with the rounder, thicker-walled artery on the right. These vessels carry maternal blood.":"Trace the muscle bundles near the outer surface. Switch to Percreta to see prominent maternal vessels in the same stretch of wall."},
+{id:'serosal-surface',t:'Serosal surface',x:-79.04,y:815.95,w:11000,h:10300,pl:1,
+s:through?"Find the two ends of the interrupted serosa where muscle meets fat. A group of villi projects through the gap, with a rim of bright pink fibrin along its outer edge.":"The pink serosal band runs between the muscle on the right and fat on the left. Follow it from top to bottom and compare its continuity with Percreta."},
+{id:'serosal-edge',t:'Edge of the serosa',x:-79.81554,y:812.31218,w:815,pl:1,
+s:through?"The serosa descends from the top of the field and ends beside the villi. Look for dark trophoblast nuclei and small fetal capillaries just below it.":"The serosa continues past the edge of this field. Compare the same spot in Percreta to see the upper end of the break."}
+];
+if(through)depth.push({id:'beyond-serosa',t:'Villi beyond the uterus',x:-80.88,y:815.17,w:580,pl:1,
+s:"A thin layer of fibrin separates the outermost villi from pale fat cells. Switch to Normal placenta to confirm that this field is outside the uterine wall."});
+return {id,short,name:'Placenta '+id,type:'Conditions',system:'Female reproductive',sex:0,
+normalCase:'placenta',normalLabel:'Normal placenta',compareGroup:'pas',compareLabel:short,
+aliases:'placenta accreta spectrum PAS placental pathology pregnancy pregnant uterus gravid '+(deeper?'myometrial invasion uterine serosa':'normal placenta decidua chorionic villi umbilical cord'),
+summary,stops:deeper?[wall,...bed,...depth,...normal]:[...normal,...bed,wall,...depth]}
+})
+}
+function molarCases(){
+return ['complete-mole','partial-mole','invasive-mole'].map(id=>{
+const partial=id==='partial-mole',invasive=id==='invasive-mole',
+kind=invasive?'Invasive':partial?'Partial':'Complete';
+return {id,short:kind+' mole',name:invasive?'Invasive mole':kind+' hydatidiform mole',type:invasive?'Tumors':'Conditions',system:'Female reproductive',sex:0,
+normalCase:'placenta',normalLabel:'Normal placenta',compareGroup:'moles',compareLabel:kind,stains:['p57'],
+aliases:'molar pregnancy gestational trophoblastic disease GTD placenta gravid uterus hydropic chorionic villi cisterns p57 '+
+(invasive?'invasive hydatidiform mole chorioadenoma destruens gestational trophoblastic neoplasia GTN myometrial invasion':partial?'partial mole PHM triploidy scalloping pseudoinclusions':'complete mole CHM androgenetic'),
+summary:invasive?'This invasive mole arose from a complete mole. Follow the swollen villi from the uterine cavity into muscle. Compare the same wall in Complete, Partial and Normal placenta.':partial?'Compare two populations of villi. Look for irregular outlines, focal trophoblast proliferation and nucleated fetal red cells. Check p57 alongside the complete mole.':
+'Follow diffuse villous swelling from the uterine cavity to individual cisterns. Compare the proliferating trophoblast and villous p57 expression with a partial mole.',
+stops:[
+{id:'gravid-uterus',t:'Gravid uterus',x:-32,y:809,w:186000,h:175000,pl:1,
+s:invasive?'Swollen villi fill the cavity. Look for a hemorrhagic focus interrupting the anterior wall on the left. The outer surface of the uterus remains intact.':partial?'An amniotic cavity and a short segment of cord remain in this example. Look for large pale villi in the disc at left. Switch to Complete to see the extent of the change.':
+'Swollen villi fill the uterine cavity. There is no amniotic sac or cord. Follow the inner edge of the muscular wall to see that the villi stay inside the cavity.'},
+{id:'villous-pattern',t:partial?'Two villous populations':'Diffuse villous swelling',site:'Chorionic villi',x:-66.5,y:783,w:13100,h:8700,pl:1,
+s:invasive?'These hydropic villi resemble those in Complete. To distinguish the two specimens, follow the villi to the implantation site.':partial?'Large pale villi with deeply indented borders lie among groups of much smaller villi. Switch to Complete and compare the distribution of swelling.':
+'Scan across the field. Most villi are enlarged, with round or lobulated outlines and conspicuous dark rims. Compare the size range in Partial and Normal placenta.'},
+{id:'cisterns',t:'Stromal cisterns',x:-70.357,y:781.734,w:3650,h:2850,pl:1,
+s:'Look for empty spaces opening up within the edematous villous stroma. Unlike blood vessels these cavities have no endothelial lining.'},
+{id:'villous-contour',t:partial?'Trophoblastic pseudoinclusion':'Villous outline',x:-65.092,y:782.033,w:910,pl:1,
+s:partial?'Follow the folded surface into a deep cleft. A fold cut across can leave an apparent island of trophoblast inside the villus.':'Follow the thick, irregular bands of trophoblast on either side of the maternal blood. In Partial, look for a ring of trophoblast within the villus.'},
+{id:'trophoblast',t:'Villous trophoblast',x:-69.941,y:784.685,w:455,pl:1,
+s:partial?'Look for a small tuft of proliferating trophoblast. The covering thins again along most of the surface.':
+'Dark multinucleated syncytiotrophoblast overlies pale individual cytotrophoblasts. Compare the thickness of this mantle with Partial.'},
+{id:'villous-stroma',t:partial?'Fetal capillary':'Avascular stroma',x:-65.59826,y:785.82529,w:226,pl:1,
+s:partial?'Find a nucleated red cell inside a fetal capillary in the smaller villus. Maternal red cells lie outside the villus.':
+'Scattered stromal cells lie in loose edematous tissue. Look for the absence of patent fetal vessels in these villi.'},
+{id:'implantation-site',t:invasive?'Disrupted implantation site':'Implantation site',site:'Uterine wall',x:-71.7,y:816.8,w:24100,h:22600,pl:1,
+s:invasive?'Trace the decidua between villi and smooth muscle. The boundary breaks up around irregular tongues of molar tissue and hemorrhage. Switch to Complete to see the intact boundary.':
+'Follow the decidua between the villi and the muscle. Villi stay on the cavity side of this boundary. Switch to Invasive to see the interruption in the same section.'},
+{id:'myometrial-invasion',t:invasive?'Villi in myometrium':'Underlying myometrium',x:-74.6,y:816,w:6200,pl:1,
+s:invasive?'Hydropic chorionic villi with proliferating trophoblast lie deep among smooth muscle bundles. Their presence in the myometrium establishes invasion in this specimen.':
+'Trace the interlacing smooth muscle bundles. No molar villi are present at this depth. Compare the same field in Invasive.'},
+{id:'invasive-front',t:invasive?'Invasive front':'Preserved muscle',x:-71.15,y:824.85,w:1010,pl:1,
+s:invasive?'Look for a villous stromal core, its trophoblastic covering and adjacent muscle. Recognizable chorionic villi help distinguish invasive mole from choriocarcinoma.':
+'The muscle here remains intact. Switch to Invasive to find the edge of a villus with its trophoblastic covering at this depth.'},
+{id:'p57-control',stain:'p57',t:'p57 control',site:'p57',x:-74.754,y:782.827,w:430,pl:1,
+s:'Brown p57 staining in maternal decidual nuclei provides an internal positive control in all three cases. Check these cells before assessing nuclear staining in the villi.'},
+{id:'p57-villus',stain:'p57',t:'Villous p57',x:-69.94,y:784.68,w:247,pl:1,
+s:invasive?'Villous cytotrophoblast and stromal nuclei lack p57, as in Complete. This pattern supports a complete mole origin. The wall sections show whether the villi invade.':partial?'With p57, cytotrophoblast and stromal nuclei stain brown here and in Normal placenta. Genotyping can distinguish a partial mole from a nonmolar gestation.':
+'With p57, cytotrophoblast and villous stromal nuclei remain blue in this typical complete mole. Compare Partial. Syncytiotrophoblast is negative in both.'}
+]}
+})
+}
+function chorioamnionitisCase(){
+return {id:'chorioamnionitis',name:'Acute chorioamnionitis with funisitis',short:'Chorioamnionitis',
+compareLabel:'Inflamed',type:'Conditions',system:'Female reproductive',sex:0,
+normalCase:'placenta',normalLabel:'Normal placenta',
+aliases:'acute chorioamnionitis amnionitis funisitis chorionitis placental inflammation umbilical cord phlebitis arteritis neutrophils maternal fetal inflammatory response fetal membranes',
+summary:"Inspect the free membranes for a maternal response, then follow the fetal response from the umbilical vessels into Wharton's jelly. H&E alone cannot establish a microbial cause.",
+stops:[
+{id:'free-membranes',t:'Maternal response',x:-8.095,y:834,w:2600,pl:1,
+s:'Find the free membranes along the posterior wall. The amniotic cavity is on the left. Compare the band of dark nuclei with Normal placenta.'},
+{id:'amnion',t:'Acute chorioamnionitis',x:-8.11,y:834,w:550,pl:1,
+s:'Maternal neutrophils have crossed the chorion and reached the amnion. Look beneath the single layer of amniotic epithelium.'},
+{id:'neutrophils',t:'Neutrophils',x:-8.10809,y:833.99923,w:157,pl:1,
+s:'Look for dark, segmented nuclei in the connective tissue. Contrast their lobes with the longer, paler stromal nuclei.'},
+{id:'cord',t:'Fetal response',x:-51.57,y:783.46,w:14500,h:13000,pl:1,
+s:"Two thick-walled arteries flank the wide vein in this lengthwise section of cord. The inflammatory cells in the cord come from the fetal circulation."},
+{id:'phlebitis',t:'Umbilical phlebitis',x:-51,y:784.8,w:1150,pl:1,
+s:'Trace the neutrophils through the wall of the vein. Cells in the vessel wall establish phlebitis. Circulating neutrophils alone would be insufficient.'},
+{id:'arteritis',t:'Umbilical arteritis',x:-51,y:785.9,w:1560,pl:1,
+s:'Follow the neutrophils between smooth muscle bundles of the lower artery. Return to the cord overview to compare the spared upper artery.'},
+{id:'funisitis',t:"Wharton's jelly",x:-51,y:785.08,w:350,pl:1,
+s:"Neutrophils extend beyond the vessel wall into pale Wharton's jelly. This is acute funisitis. Compare the sparse stellate cells in the normal cord."}
+]}
+}
+register([
 ...placentalCases(),
 ...molarCases(),
-chorioamnionitisCase(),
-...uterineTrophoblastCases(),
+chorioamnionitisCase()
+]);
+}
+{
+function uterineTrophoblastCases(){
+return ['eps','pstt','ett','psn','choriocarcinoma'].map((id,i)=>{
+const short=i===4?'Choriocarcinoma':id.toUpperCase();
+const cells={x:-21.396,y:851.106,pl:1};
+return {id,short,name:['Exaggerated placental site','Placental site trophoblastic tumor','Epithelioid trophoblastic tumor','Placental site nodule','Gestational choriocarcinoma'][i],
+type:i===0||i===3?'Conditions':'Tumors',system:'Female reproductive',sex:0,compareGroup:'trophoblast',compareLabel:short,
+aliases:short+' gestational trophoblastic disease GTD uterus trophoblast hPL human placental lactogen p63 Ki-67 β-hCG beta hCG human chorionic gonadotropin '+
+['intermediate trophoblast exaggerated implantation site reaction benign','intermediate trophoblast placental site trophoblastic tumour implantation site neoplasia GTN',
+'intermediate trophoblast epithelioid trophoblastic tumour chorionic type neoplasia GTN','intermediate trophoblast placental site plaque typical nodule benign remnant',
+'gestational choriocarcinoma chorio carcinoma GTN gestational trophoblastic neoplasia cytotrophoblast syncytiotrophoblast'][i],
+stains:['hpl','p63','ki67','hcg'],
+summary:[
+'This benign reaction follows a recent pregnancy. Compare the implantation site with a placental site trophoblastic tumor (PSTT) and an epithelioid trophoblastic tumor (ETT).',
+'Compare this implantation-site tumor with exaggerated placental site (EPS) and epithelioid trophoblastic tumor (ETT). Start with the growth pattern, then compare the same cells across stains.',
+'This tumor resembles chorionic-type intermediate trophoblast. Compare it with the much smaller placental site nodule (PSN). Both can show nuclear p63.',
+'This typical placental site nodule (PSN) is a benign remnant of chorionic-type intermediate trophoblast. Compare its size, cellularity and proliferation with epithelioid trophoblastic tumor (ETT).',
+'A gestational choriocarcinoma invades the uterine wall. Look for viable trophoblast along the edges of blood and necrosis. Compare its mixed cell populations with the intermediate trophoblast lesions.'
+][i],
+stops:[
+{id:'uterine-wall',t:'Uterine wall',site:'Uterus',x:-19.5,y:849.6,w:37400,h:32900,pl:1,
+s:[
+'Follow the anterior lining into the inner muscle. The wall retains its architecture without a discrete mass. Normal shows the resting uterus for orientation.',
+'A broad proliferation extends from the lining into the anterior myometrium. Compare the permeative edge with the rounder nodule in ETT. Normal shows the resting uterus.',
+'A rounded nodule occupies the anterior wall of the lower uterine corpus. Find the pale areas within it. Compare the less distinct margins of PSTT. Normal shows the resting uterus.',
+'The uterus retains its contour. The small pale focus in the anterior endometrium is easy to overlook at this power. Compare the mass formed by ETT.',
+'A hemorrhagic mass extends from the cavity into the anterior wall. Compare the largely solid growth of PSTT and the circumscribed nodule of ETT.'
+][i]},
+{id:'architecture',t:['Preserved architecture','Infiltrative growth','Nests and necrosis','Small superficial focus','Hemorrhagic mass'][i],x:-19.5,y:849.6,w:9900,h:8200,pl:1,
+s:[
+'Implantation-site trophoblast is conspicuous in decidua and superficial myometrium. Glands and muscle bundles remain recognizable between the cells.',
+'Confluent sheets give way to cords of tumor cells that separate the smooth muscle bundles. Compare the much more open pattern in EPS.',
+'Rounded nests surround irregular islands of pale geographic necrosis. Dense pink hyaline material can resemble keratin. Look for the rims of viable cells.',
+'Find the tiny pink nodule in the lining. The muscle beneath it remains intact. Switch to ETT and compare the scale of the two lesions.',
+'Red pools of blood alternate with pale necrosis. Darker bands of viable tumor remain between them. Look for the ragged edge where tumor enters muscle.'
+][i]},
+{id:'surface',t:['Implantation bed','Gland loss','Displaced lining','Intact lining','Surface erosion'][i],x:-21.5,y:852.2,w:11100,h:7520,pl:1,
+s:[
+'Follow the glands from the cavity into decidua. They vary in caliber and course, but the implantation site forms no discrete mass. Switch to the tumors at this same level.',
+'Most glands disappear into sheets of tumor. Look for a few narrow profiles in residual islands of stroma and among the tumor cells. Compare the gland-rich decidua in EPS.',
+'The nodule bows the lining into the cavity. Glands shorten over its crown and fan out at its shoulders. Switch to Normal to trace the original contour of both walls.',
+'The surface is intact over a small, well-defined focus. Compare the much greater displacement of the lining over ETT.',
+'Follow the surface until the gland openings give way to blood and fibrin. The tumor has eroded the lining here. Compare the intact covering over ETT.'
+][i]},
+{id:'endometrium',t:['Decidual reaction','Endometrial replacement','Viable nests','Hyalinized nodule','Viable borders'][i],x:-20.84,y:851.71,w:3780,h:3280,pl:1,
+s:[
+'Large cells lie among coiled glands throughout the decidua. Compare this distributed reaction with the sharply localized placental site nodule.',
+'Sheets of tumor occupy much of this field. Look for the few remaining glands and islands of endometrial stroma.',
+'Look for groups of viable cells around islands of necrosis. Compare the proportion of cells to pink extracellular material in PSN.',
+'The entire nodule fits in this field. Follow its scalloped edge and the glands bending around it. Sparse cells lie in abundant pink hyaline material.',
+'Find the viable cells at the edges of hemorrhage and necrosis. Unlike a molar gestation, this tumor contains no chorionic villi.'
+][i]},
+{id:'glands',t:['Glands in decidua','Entrapped gland','Cohesive nests','Scalloped edge','Hemorrhage'][i],x:-20.472,y:852.61,w:972,pl:1,
+s:[
+'Follow the intact epithelium past groups of large trophoblastic cells. The winding glands and pale luminal secretion reflect recent pregnancy and are not specific to EPS.',
+'Trace the compressed gland to its rounded end. Some stroma clings to it, but the tumor also comes right up to the gland. Compare the much broader glands in EPS.',
+'At this depth the nodule has replaced the glands. Look at the pink material between nests of viable tumor cells. The residual lining lies closer to the cavity.',
+'Follow the edge of the nodule. Small groups of cells lie in dense pink material next to the remaining endometrium. Compare the more cellular nests of ETT.',
+'This pool contains extravasated red cells. Trace its irregular edge to find viable tumor. Switch to PSTT to see a residual gland at this location.'
+][i]},
+{id:'lining',t:['Preserved glands','Confluent sheets','Geographic necrosis','Deep endometrium','Tumor necrosis'][i],x:-21.7062,y:849.6253,w:1160,pl:1,
+s:[
+'The plane of section catches the coiled glands at different angles. Follow the epithelium around each profile. Decidua and implantation-site trophoblast lie between them.',
+'Sheets of intermediate trophoblast replace the glandular tissue here. Look for islands of pink fibrinoid. Switch to EPS to see the preserved glands.',
+'Trace the irregular border between pale necrotic tissue and viable nests. Look for nuclear debris and dense pink hyaline material along the rim.',
+'Here the section has passed beyond the nodule. The deeper glands and intervening stroma remain recognizable. Compare their loss in the malignant tumors.',
+'Nuclear debris and ghost outlines mark dead tumor. Look for surviving cells at its margin. Compare the distribution of necrosis in ETT.'
+][i]},
+{id:'edge',t:['Beyond the reaction','Dissecting the muscle','Nodular border','Spared muscle','Myometrial invasion'][i],x:-16.9885,y:845.8335,w:7200,h:6800,pl:1,
+s:[
+'Beyond the superficial reaction the myometrium remains intact. Follow the uninterrupted fascicles and compare PSTT.',
+'Irregular columns and smaller groups of tumor cells extend between pink muscle bundles. Switch to ETT and follow the contour of the nodule.',
+'Follow the smooth muscle bundles curving around the nodule. Compare this pushing border with the irregular tongues of PSTT.',
+'This muscle lies well beyond the small endometrial nodule. Compare the infiltrative fronts of PSTT and choriocarcinoma in this field.',
+'Irregular groups of tumor cells extend into the myometrium among residual muscle bundles. Look for intervening hemorrhage.'
+][i]},
+{id:'vessel',t:['Vessel wall','Vessel wall','Vessel in a nest','Uninvolved wall','Vascular invasion'][i],x:-19.26,y:849.38,w:1370,pl:1,
+s:[
+'Trophoblast and fibrinoid enter a remodeled maternal vessel wall. Vessel involvement can occur in a benign implantation site. Check the surrounding architecture and Ki-67.',
+'Large mononuclear cells replace much of this vessel wall with a cuff of fibrinoid. Follow the tumor into adjacent muscle. Compare EPS at the same location.',
+'A small vessel lies within a viable nest. Compare the larger vessels with mural implantation-site trophoblast in PSTT and EPS.',
+'The nodule is confined to the lining. Compare the intact muscle here with the remodeled vessels of EPS and the vascular invasion in choriocarcinoma.',
+'Tumor disrupts a vessel wall beside the blood. Trace the residual smooth muscle and compare the orderly remodeling in EPS.'
+][i]},
+{id:'cytology',t:['Multinucleated cells','Implantation-site cells','Epithelioid cells','Scattered trophoblast','Biphasic growth'][i],...cells,w:312,
+s:[
+'Look for abundant pink cytoplasm with several nuclei in one cell. Even striking nuclear variation can occur in this benign reaction.',
+'Most cells have a single enlarged, irregular nucleus with conspicuous nucleoli and abundant cytoplasm. Compare the multinucleated forms in EPS.',
+'Relatively uniform polygonal cells have distinct outlines and pale to eosinophilic cytoplasm. Compare their size and cohesion with PSTT.',
+'Scattered chorionic-type intermediate cells have variable amounts of pale or pink cytoplasm. Some degenerating cells have large, dark nuclei. Compare the crowded nests of ETT.',
+'Paler mononuclear cytotrophoblast lies against dark, multinucleated syncytiotrophoblast. Intermediate cells also occur. Trace the shared rim of cytoplasm around clusters of nuclei.'
+][i]},
+{id:'hpl',stain:'hpl',t:'Placental lactogen',...cells,w:775,
+s:[
+'Human placental lactogen (hPL) strongly labels the cytoplasm of implantation-site trophoblast. Compare PSTT, which shares this pattern.',
+'Extensive cytoplasmic hPL supports implantation-site differentiation. Compare EPS and check proliferation before interpreting the large cells.',
+'Only scattered cells show brown cytoplasmic hPL here. Compare the extensive staining in PSTT.',
+'Look for weak, focal cytoplasmic hPL in the sparse cells. Compare the much stronger reaction in EPS.',
+'Some cells show focal hPL staining. Compare the strong, widespread reaction in PSTT and the distribution of β-hCG in this tumor.'
+][i]},
+{id:'p63',stain:'p63',t:'Nuclear p63',...cells,w:568,
+s:[
+'Implantation-site trophoblast nuclei remain blue. Switch to PSN or ETT for nuclear p63 in chorionic-type cells.',
+'These tumor nuclei lack p63. Compare ETT and PSN, which both show positive nuclei.',
+'Brown nuclei support chorionic-type differentiation. PSN and squamous carcinoma can also express p63. Use the growth pattern and the rest of the panel.',
+'Nuclei of chorionic-type intermediate cells stain brown. ETT shares this marker. Compare the cellularity, necrosis and Ki-67 staining in the two lesions.',
+'Most nuclei are blue. Occasional mononuclear cells can express p63. Compare the extensive nuclear reaction in ETT.'
+][i]},
+{id:'ki67',stain:'ki67',t:'Proliferation',...cells,w:472,
+s:[
+'The implantation-site cells are essentially Ki-67 negative despite their size and nuclear variation. Compare the cycling nuclei in PSTT.',
+'A subset of tumor nuclei stains brown. Compare the nearly absent labeling in EPS and the numerous cycling cells in choriocarcinoma.',
+'A subset of tumor nuclei stains brown. Compare the sparse labeling in a typical PSN.',
+'Very few trophoblast nuclei label in this typical nodule. An unusually cellular or proliferative lesion warrants closer assessment for atypical features.',
+'Many mononuclear tumor cells have brown nuclei. Compare them with the adjacent multinucleated syncytiotrophoblast, which shows little proliferative activity.'
+][i]},
+{id:'hcg',stain:'hcg',t:'β-hCG',...cells,w:568,
+s:[
+'Implantation-site trophoblast shows no appreciable β-hCG here. Compare the abundant hPL in the same cells.',
+'Rare cells can express β-hCG in PSTT. Compare the much stronger staining of syncytiotrophoblast in choriocarcinoma.',
+'Scattered tumor cells show focal cytoplasmic β-hCG. Compare the strong syncytial pattern in choriocarcinoma.',
+'This nodule shows no appreciable β-hCG staining. Switch to choriocarcinoma to identify the cells that produce it in abundance.',
+'The brown cytoplasm highlights syncytiotrophoblast. Compare the Ki-67 stain to see how proliferation and hormone production are distributed between different cell populations.'
+][i]}
+]}
+})
+}
+register([
+...uterineTrophoblastCases()
+]);
+}
+{
+register([
 {id:'hgsc',name:'High-grade serous ovarian carcinoma',short:'Serous carcinoma',type:'Tumors',system:'Female reproductive',sex:0,stains:['p53'],
 aliases:'HGSC HGSOC high grade serous tubo-ovarian ovarian cancer fallopian tube fimbria STIC p53 omental cake peritoneal implants carcinomatosis',
 summary:'Follow a high-grade serous carcinoma from the right adnexa to the opposite ovary, liver surface, omentum and rectouterine pouch. Compare p53 in each site.',
@@ -1541,7 +1615,11 @@ s:"Follow the irregular tumor edge between clear adipocytes on the right. Papill
 s:"With p53, compare the large brown tumor nuclei with the blue stromal nuclei. The same pattern was present in the fimbria and the ovarian mass."},
 {id:'rectouterine-pouch',t:"Pouch of Douglas",site:"Pelvic implants",x:9.6,y:876.55,w:19300,pl:1,
 s:"Two implants sit in the dependent pelvic recess between the posterior vaginal fornix and the rectum. This is a common site of peritoneal spread."}
-]},
+]}
+]);
+}
+{
+register([
 {id:'pca',name:'Prostate adenocarcinoma',short:'Prostate cancer',type:'Tumors',system:'Male reproductive',sex:1,
 aliases:'prostatic acinar cancer carcinoma prostate cancer Gleason cribriform osteoblastic sclerotic bone metastases',
 summary:'Follow an acinar adenocarcinoma from the left side of the prostate to its osteoblastic bone metastases. Compare the small glands and cribriform areas with the tumor in marrow.',
@@ -1595,7 +1673,11 @@ s:"Follow the continuous tongue of tumor down from the mass through a tributary.
 s:"Blood remains between the tumor and the vessel wall. The rounded tip stops within the renal vein, short of the inferior vena cava."},
 {id:'viable-tumor-in-vein',t:"Viable tumor in the vein",x:30.8,y:744.29,w:680,pl:0,
 s:"The tumor inside the vein retains the clear cells and fine capillaries of the primary. A thin pink layer separates the nests from circulating blood."}
-]},
+]}
+]);
+}
+{
+register([
 {id:'porokeratosis',name:'Porokeratosis of Mibelli',short:'Porokeratosis',type:'Conditions',system:'Skin',detail:'Left forearm',
 aliases:'classic porokeratosis of Mibelli cornoid lamella parakeratosis hypogranulosis dyskeratosis annular plaque keratinization forearm skin',
 summary:'A solitary plaque on the left forearm has a thin center and a raised, scaly rim. Follow a section across the plaque to see why a biopsy should include the edge.',
@@ -1658,7 +1740,11 @@ s:"Compare this short follicle with the inflamed one on the left. It produces a 
 s:"Follow the narrow pink strand below the small bulb. Scattered brown pigment remains along the former course of the lower follicle."},
 {id:'sebaceous-gland',t:"Preserved sebaceous gland",x:-4.857,y:0.774,w:610,pl:0,
 s:"Pale lobules still empty into the upper follicle. This part of the follicle is spared in alopecia areata, so hair can regrow."}
-]},
+]}
+]);
+}
+{
+register([
 {id:'uc',name:'Ulcerative colitis',short:'UC',type:'Conditions',system:'Digestive',compareWith:'crohn',
 aliases:'UC IBD inflammatory bowel disease proctocolitis chronic active colitis proctitis colon rectum cryptitis crypt abscess basal plasmacytosis crypt distortion',
 summary:'In this untreated example, inflammation extends continuously from the rectum into the descending colon. Compare the mucosal injury with the deeper, patchy changes in Crohn’s disease.',
@@ -1745,7 +1831,11 @@ s:"Plasma cells and small lymphocytes fill the tissue beneath the surface. Look 
 s:"Small round nuclei lie between the taller epithelial cells, close to their bases. These lymphocytes extend across the tip of the shortened villus."},
 {id:'cd3',stain:'cd3',t:"CD3 at the surface",x:-47.691,y:694.873,w:390,pl:0,
 s:"Follow the brown rims of CD3-positive T cells inside the epithelium. Switch to Normal to see how few are present there. This pattern supports celiac disease in the appropriate clinical and serologic setting."}
-]},
+]}
+]);
+}
+{
+register([
 {id:'oa',name:'Osteoarthritis',short:'Osteoarthritis',type:'Conditions',system:'Musculoskeletal',detail:'Knee · DJD',
 aliases:'OA DJD degenerative joint disease arthrosis gonarthrosis knee medial compartment cartilage fibrillation eburnation geode osteophyte bone spur',
 summary:'Advanced osteoarthritis (degenerative joint disease) affects the medial compartment of this left knee. Compare the loss of cartilage under load with the growth of new bone at the joint margin.',
@@ -1772,7 +1862,11 @@ s:"A few cells and flecks of debris lie along the floor of the cavity. The wall 
 s:"A spur projects upward at the medial edge of the tibial plateau. Follow the trabeculae and marrow spaces from the tibia into the spur."},
 {id:'cartilage-cap',t:"Cartilage cap",site:"Osteophyte cap",x:66.31,y:1265.04,w:2290,h:1600,pl:0,
 s:"Cartilage covers the tip of the osteophyte. A dark tidemark separates uncalcified cartilage from the narrow zone of calcified cartilage next to bone."}
-]},
+]}
+]);
+}
+{
+register([
 {id:'alzheimers',name:'Alzheimer’s disease',short:'Alzheimer’s',type:'Conditions',system:'Nervous',stains:['abeta','ptau'],
 aliases:"Alzheimer disease Alzheimer's dementia neurodegeneration plaques amyloid beta Aβ tangles tau hippocampus CA1",
 summary:'Compare the temporal cortex and hippocampus with Normal. Use Amyloid-β to map extracellular plaques and Phospho-tau to find tangles in surviving neurons.',
@@ -1803,7 +1897,11 @@ s:"Amyloid-β stains the extracellular core most intensely. Compare H&E to see t
 s:"Phospho-tau highlights bulbous neuronal processes around the edge of the same plaque. The amyloid core stays pale."},
 {id:'cortical-tangle',stain:'ptau',t:"Cortical tangle",x:48.214,y:100.3564,w:129,pl:0,
 s:"Find the tapered tangle within a cortical neuron. As in CA1, Phospho-tau highlights the fibrils inside the cell and fine threads in the surrounding neuropil."}
-]},
+]}
+]);
+}
+{
+register([
 {id:'reactive',name:'Reactive follicular hyperplasia',short:'Reactive node',type:'Conditions',system:'Blood & marrow',
 compareGroup:'nodes',compareLabel:'Reactive',stains:nodePanel,
 aliases:'Reactive lymph node follicular hyperplasia reactive lymphadenopathy benign secondary follicles tingible body macrophage immunoblast CD20 CD3 CD10 BCL2 Ki-67 CD30 CD15 PAX5',
@@ -1821,7 +1919,11 @@ s:"On H&E, find dark fragments of engulfed nuclei within the pale macrophage. Co
 s:"This activated B cell has a prominent nucleolus. CD30 stains its rim and Golgi region. Look for strong nuclear PAX5 and retained CD20. CD30 alone cannot identify a Hodgkin cell."},
 {id:'granulocyte',stain:'cd15',t:"CD15 in a neutrophil",x:68.34786,y:290.13983,w:117,pl:0,
 s:"Find the segmented nucleus of this granulocyte. The cytoplasm stains with CD15. Compare the CD30-positive immunoblast to the left, which lacks CD15."}
-]},
+]}
+]);
+}
+{
+register([
 {id:'athero',name:'Atherosclerosis',short:'Atherosclerosis',type:'Conditions',system:'Cardiovascular',
 aliases:'atheroma plaque coronary artery disease stenosis aorta carotid lipid cholesterol foam cells calcification',
 summary:'Compare an early fatty streak with raised plaques in the coronary, carotid and abdominal aortic walls.',
@@ -1842,7 +1944,11 @@ s:"Follow the long axis of the internal carotid artery. A raised plaque narrows 
 s:"Just above the iliac bifurcation, dark mineral deposits interrupt the pale core of a large plaque."},
 {id:'dystrophic-calcification',t:"Dystrophic calcification",x:0.756,y:782.2,w:1740,pl:0,
 s:"Confluent basophilic calcium deposits form an irregular plate within the damaged intima."}
-]},
+]}
+]);
+}
+{
+register([
 {id:'skinscc',name:'Squamous cell carcinoma of the skin',short:'Skin SCC',type:'Tumors',system:'Skin',detail:'Left forearm',
 aliases:'cutaneous SCC skin SCC cSCC squamous skin cancer solar actinic keratosis AK Bowen disease SCC in situ SCCIS solar elastosis parakeratosis dermal invasion keratin pearl',
 summary:'Follow one sun-damaged field from actinic keratosis through SCC in situ to dermal invasion. These adjacent patterns illustrate a possible progression. Most actinic keratoses never progress.',
@@ -1934,7 +2040,11 @@ s:"Follow the delicate alveolar septa down to the nodule. A thin fibrous rim sep
 s:"The deposit straddles the junction of cortex and white matter. Switch to Normal to trace the boundary through the same field."},
 {id:'intratumoral-hemorrhage',t:"Intratumoral hemorrhage",x:-48.16,y:44.53,w:407,pl:0,
 s:"Extravasated red cells pool beside viable melanoma. Compare the red cells with the coarser brown melanin granules in the tumor cells."}
-]},
+]}
+]);
+}
+{
+register([
 {id:'uip',name:'Usual interstitial pneumonia',short:'UIP',type:'Conditions',system:'Respiratory',detail:'UIP · IPF',compareWith:'nsip',
 aliases:'UIP IPF idiopathic pulmonary fibrosis interstitial lung disease ILD honeycombing fibroblast foci',
 summary:'This example of idiopathic pulmonary fibrosis (IPF) shows a UIP pattern. Diagnosing IPF also requires clinical and imaging findings and exclusion of known causes of fibrosis.',
@@ -1986,7 +2096,11 @@ s:"The same septal pattern continues across this field. Select UIP to see an abr
 s:"Compare the collagen in adjacent septa. They look much the same age. Switch to UIP to find a cellular fibroblastic focus on a background of older scar."},
 {id:'left-base',t:"Left lower lobe",site:"Left basal fibrosis",x:129.7,y:539,w:41500,pl:0,
 s:"The opposite base shows similar fibrosis with preserved architecture. There is no honeycombing in this example of fibrotic NSIP."}
-]},
+]}
+]);
+}
+{
+register([
 {id:'amyloid',name:'Systemic AL amyloidosis',short:'AL amyloidosis',type:'Conditions',system:'Multisystem',
 compareGroup:'plasma',compareLabel:'AL',stains:['congo','polarized','cd138','kappa','lambda'],
 aliases:'amyloid amyloidosis cardiac heart restrictive cardiomyopathy renal kidney proteinuria liver hepatic fat pad biopsy light chain Congo red polarized polarised apple green birefringence',
@@ -2079,7 +2193,11 @@ s:"Extracellular deposits expand the mesangium and extend into capillary walls. 
 {id:'marrow-clone',stain:'cd138',t:"The underlying myeloma",site:"Marrow infiltrate",x:0.97475,y:198.67425,w:435,pl:0,
 s:"CD138 outlines sheets of plasma cells. Compare Kappa with Lambda to see the same restriction as in the casts. Select AL to see how a much smaller clone can also cause systemic amyloidosis."},
 {from:'myeloma',findings:['plasma-cell','skull-lesions','osteoclast']}
-]},
+]}
+]);
+}
+{
+register([
 {id:'lupus',name:'Systemic lupus erythematosus',short:'Lupus',type:'Conditions',system:'Multisystem',
 aliases:'SLE lupus autoimmune nephritis Libman–Sacks mitral endocarditis interface dermatitis wire loops',
 summary:'This case combines glomerular injury, patchy inflammation of sun-exposed skin and vegetations on the mitral valve.',
@@ -2094,7 +2212,11 @@ s:"Broad, sterile vegetations sit on both faces of the anterior mitral leaflet. 
 s:"Follow lymphocytes along the wavy epidermal junction and around small vessels. This photosensitive pattern affects both forearms and the bridge of the nose. Other patients have more widespread disease."},
 {id:'nose-basal-injury',t:"Nose · basal injury",site:"Basal injury",x:-98.9807,y:120.8923,w:175,pl:1,
 s:"Look for pale vacuoles in the basal row. A shrunken, intensely pink keratinocyte with a condensed nucleus lies near the centre."}
-]},
+]}
+]);
+}
+{
+register([
 {id:'tb',name:'Pulmonary tuberculosis',short:'TB',type:'Infections',system:'Respiratory',stains:['afb'],
 aliases:'TB Mycobacterium tuberculosis lung granulomatous inflammation caseation acid fast bacilli AFB Ziehl-Neelsen Langhans',
 summary:'Follow a cluster of granulomas in the right upper lobe down to individual giant cells. The AFB stain reveals acid-fast bacilli in the final field.',
@@ -2230,7 +2352,11 @@ s:"Several neurons contain a pink nuclear inclusion set off by a clear halo. The
 s:"Rod-shaped microglial nuclei cluster around injured neurons. Such nodules occur in many forms of viral encephalitis."},
 {id:'cortex-ihc',stain:'hsv',t:"HSV in neurons",x:27,y:107.5,w:600,pl:0,
 s:"The immunostain fills the nucleus and cytoplasm of infected neurons, including some that are hard to recognize on H&E. Lymphocytes around the vessels are negative."}
-]},
+]}
+]);
+}
+{
+register([
 {id:'slct',name:'Sertoli–Leydig cell tumor',short:'Sertoli–Leydig tumor',type:'Tumors',system:'Female reproductive',sex:0,detail:'Moderately differentiated',
 aliases:'SLCT Sertoli Leydig cell tumour arrhenoblastoma androblastoma ovarian sex cord stromal tumor DICER1 heterologous intestinal mucinous glands goblet cells',
 summary:'This moderately differentiated ovarian sex cord-stromal tumor contains a small focus of intestinal-type glands. A Sertoli–Leydig cell tumor can be a clue to DICER1 syndrome. Histology alone cannot establish whether a DICER1 variant is inherited.',
@@ -2386,7 +2512,11 @@ s:"Two parallel rows of nuclei form palisades. The pink band between them contai
 s:"On the left, scattered nuclei lie among small clear spaces in loose stroma. Follow the transition to a more cellular fascicle on the right."},
 {id:'hyalinized-vessel',t:"Hyalinized vessel",x:-22.595,y:147.519,w:201,pl:0,
 s:"Find the red cells in the small lumen. A thick ring of glassy pink material surrounds the flattened endothelial cells."}
-]},
+]}
+]);
+}
+{
+register([
 {id:'dicer1',name:'DICER1-related tumor predisposition',short:'DICER1 syndrome',detail:'DICER1 syndrome',type:'Syndromes',system:'Multisystem',
 aliases:'DICER1 syndrome DICER 1 pleuropulmonary blastoma family tumor predisposition PPB cystic nephroma multinodular goiter thyroid ovarian Sertoli Leydig cell tumor',
 summary:'A pathogenic germline DICER1 variant can predispose to childhood lung and kidney tumors, multinodular thyroid disease and ovarian Sertoli–Leydig cell tumors. Compare the cyst walls in the first two tumors, then look for intestinal-type glands in the ovary. These findings can occur in different people at different ages.',
@@ -2447,7 +2577,11 @@ s:"The polyps continue around the bend of the sigmoid colon. Compare their numbe
 s:"Look along the outer edge of the retina for separate patches of dark pigment. In FAP these lesions are often multiple and bilateral. This section shows one eye."},
 {id:'retinal-pigment-epithelium',t:"Retinal pigment epithelium",x:-72.62,y:107.039,w:312,pl:1,
 s:"The enlarged pigment epithelial cells contain coarse melanin granules. Some form a second layer. Compare the length of the adjacent photoreceptor segments with Normal."}
-]},
+]}
+]);
+}
+{
+register([
 {id:'serous-cystadenoma',name:'Pancreatic serous cystadenoma',short:'Serous cystadenoma',type:'Individual lesions',system:'Digestive',
 aliases:'serous cystic neoplasm microcystic adenoma honeycomb pancreatic cysts VHL von Hippel Lindau',
 stops:[
@@ -2571,8 +2705,8 @@ s:"In the left hemisphere the dark granular band gives way to a broad, pale laye
 {id:'dysplastic-ganglion-cells',t:"Dysplastic ganglion cells",x:42,y:129.7,w:285,pl:0,
 s:"Large neurons with conspicuous nucleoli replace the small granule cells. The normal single row of Purkinje cells is lost."}
 ]}
-];
-const casesById=new Map(pathologies.map(c=>[c.id,c]));
+]);
+}
 for(const c of pathologies)if(c.sex!==undefined&&!c.members)for(const st of c.stops)st.sex=c.sex;
 for(const c of pathologies)if(c.members)c.stops=(c.stops||c.members).flatMap(st=>{
 if(typeof st==='string')return casesById.get(st).stops;
@@ -17122,6 +17256,7 @@ NEW(add('Adrenal gland',S.adR,0,accRemnant,{path:'acc',mass:sh,tcl:accCortex}))
 }
 function accPrepare(o){
 if(o.tip)return;
+retainFields(o,'tip');
 o.tip=mkShape(crSpline([[-45.25,663.43],[-44.8,663.6],[-44.51,663.84],[-44.16,663.79],
 [-43.94,663.65],[-43.71,663.43],[-43.39,663.42],[-43.25,663.56],[-43.1,663.47],
 [-42.86,663.56],[-42.78,663.75],[-42.89,663.93],[-42.63,664.15],[-42.75,664.43],
@@ -17130,6 +17265,7 @@ o.tip=mkShape(crSpline([[-45.25,663.43],[-44.8,663.6],[-44.51,663.84],[-44.16,66
 }
 function accCortex(o){
 if(o.cortex)return;
+retainFields(o,'cortex');
 const edge=traceF((X,Y)=>mx(sdf(o.sh,X,Y),-sdf(o.mass,X,Y)),-73,680,-55,698,0.065,true);
 o.cortex={sh:mkShape(thin(edge,0.0006),3,0.09,true)}
 }
@@ -17865,6 +18001,7 @@ if(abs(u)>(shallow?630:915))return false;
 const base=skinProfile(s,y/1000,0,false,px,dep),n=hyp(1,$N[91]),
 roof=(dep-base)/n+8.5;
 if(roof<=0)return false;
+if(!o.buds&&!o.lobes)retainFields(o,'buds','lobes');
 const list=shallow?(o.buds||(o.buds=bccNests(true))):(o.lobes||(o.lobes=bccNests(false))),
 a=u+19*(vnoise(u/73,dep/64,9341)-0.5),b=dep+16*(vnoise(u/56,dep/76,9342)-0.5);
 const sh=bccNearest(list,a,b);
@@ -18830,7 +18967,7 @@ ORG.splice(ORG.indexOf(kid),0,ORG.pop())
 }
 const DPPB='Pleuropulmonary blastoma · ',DCN='Cystic nephroma · ';
 function dicerPrepare(o,x,y,r){
-if(!o.cysts){o.cysts=dicerContours(o);o.nearby=[]}
+if(!o.cysts){o.cysts=dicerContours(o);o.nearby=[];retainFields(o,'cysts','nearby')}
 let k=0;
 const pad=r+0.24;
 for(const c of o.cysts)if(x+pad>=c.bx0&&x-pad<=c.bx1&&y+pad>=c.by0&&y-pad<=c.by1)o.nearby[k++]=c;
@@ -19427,6 +19564,7 @@ NEW(add('Femoral neck',SP([[108.47,919.15],[111.2,915.8],[115.18,915.24],[119.38
 }
 function ftcPrepare(o){
 if(o.tip)return;
+retainFields(o,'tip','cover','gland','plug');
 const tongue=crSpline([[28.15,269.37],[28.92,269.51],[29.52,269.46],[29.9,269.04],
 [30.59,268.99],[31.14,269.51],[31.14,270.05],[31.31,270.5],[30.93,271.09],
 [30.23,271.22],[29.75,270.98],[29.45,270.53],[28.86,270.42],[28.19,270.7]],true,0.12);
@@ -23364,6 +23502,7 @@ cysts:[[-1340,381,68],[-693,779,48],[128,866,84],[1040,560,29],[1160,481,41],[15
 {x0:-143,x1:-136,y0:295,y1:299,origin:7689700,radius:2260,relief:kaRelief,wall:kaWall,late:true,cysts:[]}
 ];
 function kaContours(o){
+retainGeometry('ka',()=>{o.cup=o.base=o.edge=o.flatEdge=null});
 const r=o.radius;
 function contour(row,h){
 const pts=crSpline([[-r-400,h],[-r,h],...row,[r,h],[r+400,h]],false,19);
@@ -26810,6 +26949,10 @@ $N[3]+=H;$N[4]+=E;$N[6]+=0.023*(1-w)
 function gravidIndex(P){
 const a=P.gravid;
 if(a.index)return a.index;
+retainGeometry('placenta',()=>{
+if(P.caseIndex===a.index){P.indexedCase=null;P.caseIndex=null}
+a.index=null;moleComplete=molePartial=null
+});
 const back=[[-10.3,866],[-10.6,864],[-11.2,859],[-9.2,850],[-8,833],[-11,814],
 [-15,794],[-16.5,773],[-21,758],[-30,749],[-42,745]],
 lower=[[-48,850],[-33,854],[-22,857],[-16,860.5],[-12.45,864],[-11.8,866],[-11,866.9]],
@@ -27912,6 +28055,7 @@ ORG.splice(ORG.indexOf(kid),0,ORG.pop())
 }
 function rccPrepare(o){
 if(o.tumour)return;
+retainFields(o,'tumour','main','branch');
 const primary=SP([[64.4,703.1],[70.2,700.6],[75.6,701.3],[80.3,703],[84.6,708.2],
 [85.7,713.8],[82.9,719.4],[77.5,722.0],[70.8,721.4],[68.1,724],[63.7,726.2],
 [58.0,725.1],[56.8,720],[55.1,716],[57,709],[60.2,706.3]],3),
@@ -28612,10 +28756,11 @@ return sccFront(u,v,-sdf(sh,a,b))
 function advancedGlotticSCC(x,y,px,d,o){
 const v=y-230000;
 if(x<1510)return mucosalSCC(x,y,px,d,o);
-const edge=o.front||(o.front=glotticFront()),margin=edge(x,v);
+if(!o.front){o.front=glotticFront();retainFields(o,'front')}
+const edge=o.front,margin=edge(x,v);
 if(margin<0&&x<3400&&y>237300){
 const u=sAlong(o.wall,x,y)-92880,z=sdf(o.wall.sh,x/1000,y/1000)*1000;
-const nests=o.nests||(o.nests=mucosalNests(false));
+const nests=mucosalField(o,false);
 if(margin<=-148||abs(u)<1500&&nests.edge(u,z)>margin)return mucosalSCC(x,y,px,d,o)
 }
 if(margin<=-148)return false;
@@ -28673,6 +28818,15 @@ sh.d[p]=sMin(sh.d[p],-d,24)
 }
 }
 return sh
+}
+const vocalSurface={path:'larynxscc'};
+function mucosalField(o,oral){
+const host=oral?o:vocalSurface;
+if(!host.nests){
+host.nests=mucosalNests(oral);
+retainFields(host,'nests')
+}
+return host.nests
 }
 function mucosalNests(oral){
 const paths=oral?[
@@ -28801,7 +28955,7 @@ side=oral?mn(a+2800,2040-a):1500-abs(a);
 if(side<=0||v<(oral?-940:-460))return false;
 const atEnd=v>=0&&side<158&&v<250;
 if(atEnd&&sccNormalCell(oral,u,v,t,x,y))return false;
-const nests=o.nests||(o.nests=mucosalNests(oral)),top=v< -340?v:nests.depth(u,v);
+const nests=mucosalField(o,oral),top=v< -340?v:nests.depth(u,v);
 const flake=abs(top)<8?nests.compression(u)*(6*squamousNoise(u/18,7)+1.9*squamousNoise(u/5,3)):0;
 if(top+flake<0){gOrg=oral?'Oral cavity':'Larynx · rima glottidis';gLab='Lumen';return}
 const edge=nests.edge,margin=edge(u,v);
@@ -28905,7 +29059,7 @@ return field
 }
 function cutNests(u,v){
 if(u< -80||u>1990||v< -60||v>1230)return -160;
-if(!cutGrid)cutGrid=cutInvasion();
+if(!cutGrid){cutGrid=cutInvasion();retainGeometry('skinscc',()=>{cutGrid=null})}
 const a=u+25*(vnoise(u/54,v/61,9435)-0.5),b=v+24*(vnoise(u/43,v/56,9436)-0.5);
 return sccFront(u,v,-sdf(cutGrid,a,b))
 }
@@ -29120,6 +29274,7 @@ NEW(add('Right ovary',sh,0.15,slctTumor,{ov,path:'slct',sex:0,tcl:slctPrepare}))
 const SLCT='Sertoli–Leydig cell tumor · ';
 function slctPrepare(o){
 if(o.glands)return;
+retainFields(o,'glands','profiles');
 o.profiles=new Float64Array(2048*11);
 o.glands=[
 [-442,-204,165,85,0.45],[-152,-293,90,106,-0.74],[106,-319,132,82,-0.33],
@@ -30471,6 +30626,7 @@ if(y>480000)for(const r of uipGroups){
 if(abs(x-r[0])<=r[2]&&abs(y-r[1])<=r[3]&&uipHoney(x,y,px,r[0],r[1],r[2],r[3],r[4],o))return true
 }
 if(!o.uipPleura){
+retainGeometry('uip',()=>{o.uipPleura=o.uipValues=o.uipKeys=o.uipSites=null});
 o.uipPleura=mkShape(o.sh.poly,28,1.6);
 o.uipValues=new Float32Array(128*128);
 o.uipKeys=new Int32Array(128*128);
@@ -30591,7 +30747,8 @@ o.honey.set(seed,f);return f
 function uipHoney(x,y,px,cx,cy,a,b,seed,o){
 const u=x-cx,v=y-cy;
 if(hyp(u/a,v/b)>=1)return false;
-let f=(o.honey||(o.honey=new Map())).get(seed);
+if(!o.honey){o.honey=new Map();retainGeometry('uip',()=>{o.honey=null})}
+let f=o.honey.get(seed);
 if(!f||cx!==f.cx||cy!==f.cy||a!==f.a||b!==f.b)f=honeyFit(cx,cy,a,b,seed,o);
 const bin=f.bins[floor((u+a)/1300)+f.cols*floor((v+b)/1300)];
 if(!bin)return false;
@@ -30907,6 +31064,7 @@ displaceFolia(o);
 o.hbN=new Float64Array(128*3);o.hbR=new Float64Array(256*5)
 }
 function displaceFolia(o){
+retainFields(o,'pia','pkHead','pk','nodule','hbN','hbR');
 const src=o.cb.pia,h=src.h,p=o.pia=mkShape([30,119.3,46.5,119.3,46.5,133,30,133],
 0.42,h,false,[src.x0,src.y0]),{d,nx,ny,x0,y0}=p;
 for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
@@ -31098,7 +31256,10 @@ focus(left,105,743,2.6,2.9,0.1);
 focus(left,89.5,786.5,4.47,4.15,0.36)
 }
 function vhlRenalPrepare(o){
-if(!o.tumour)o.tumour=o.solid?mkShape(o.p,1.6,0.18):mkShape(o.p,0.61,0.145,true)
+if(!o.tumour){
+retainFields(o,'tumour');
+o.tumour=o.solid?mkShape(o.p,1.6,0.18):mkShape(o.p,0.61,0.145,true)
+}
 }
 function vhlRenalField(x,y,px,d,o){
 const depth=-1000*sdf(o.tumour,x/1000,y/1000);
@@ -31369,9 +31530,38 @@ return true
 const casesById=pathologyLibrary(),pathologies=[...casesById.values()];
 for(const c of pathologies)if(c.normalCase)casesById.set(c.normalCase,{id:c.normalCase});
 let activeDisease=null;
+const recentFamilies=new Map(),geometryReleases=new Map();
+function geometryFamily(id){
+return id==='glotticscc'?'larynxscc':id
+}
+function retainGeometry(id,release){
+const key=geometryFamily(id);
+if(!geometryReleases.has(key))geometryReleases.set(key,[]);
+geometryReleases.get(key).push(release)
+}
+function retainFields(o,...fields){
+retainGeometry(o.path,()=>{for(const key of fields)o[key]=null})
+}
+function selectGeometry(c){
+const key=geometryFamily(c.normalCase||c.id);
+recentFamilies.delete(key);
+recentFamilies.set(key,c.members||[]);
+if(recentFamilies.size<=2)return;
+recentFamilies.delete(recentFamilies.keys().next().value);
+const keep=new Set(recentFamilies.keys());
+for(const members of recentFamilies.values())for(const id of members)keep.add(geometryFamily(id));
+for(const [id,releases] of geometryReleases)if(!keep.has(id)){
+for(const release of releases)release();
+geometryReleases.delete(id)
+}
+tc.length=tcN=0
+}
 function setPathology(id){
 if(id&&!casesById.has(id))throw new RangeError('Unknown pathology '+id);
-activeDisease=id?casesById.get(id):null;
+const next=id?casesById.get(id):null;
+if(activeDisease===next)return;
+activeDisease=next;
+if(next)selectGeometry(next);
 setMpn(id);
 if(PL[0])coronalOutlines(PL[0])
 }
@@ -32495,8 +32685,9 @@ $('next').addEventListener('click',()=>{$('next').blur();setPlay(false);go(cur+1
 document.querySelectorAll('#sexsw button').forEach(b=>b.addEventListener('click',e=>{if(e.detail)b.blur();stopFlight();setMode(+b.dataset.sex,plane)}));
 document.querySelectorAll('#plsw button').forEach(b=>b.addEventListener('click',e=>{if(e.detail)b.blur();stopFlight();setMode(sex,+b.dataset.pl)}));
 addEventListener('keydown',e=>{
-  if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||e.target===search||e.target instanceof HTMLSelectElement||$('linkDialog').open)return;const k=e.key;
+  if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement||$('linkDialog').open)return;const k=e.key;
   if(quickMenu&&choiceKey(e))return;
+  if((k==='PageUp'||k==='PageDown'||k==='Home')&&(caseList.contains(e.target)||$('resultPages').contains(e.target)))return;
   if(k===' '&&e.target instanceof HTMLButtonElement)return;
   if(k==='Escape'){if(!finder.hidden)closeSearch();else clearInspection()}
   else if(k==='/'){e.preventDefault();openSearch()}
@@ -32551,7 +32742,8 @@ mc.addEventListener('pointerdown',e=>{if(!mini)return;const r=mc.getBoundingClie
 
 // The original tour remains the canonical numbering for # searches.
 // Per-system routes reuse those stops. Each case supplies a route of its own.
-const tourChoice=$('tourChoice'),systemChoice=$('systemChoice');
+const tourChoice=$('tourChoice'),systemChoice=$('systemChoice'),typeChoice=$('typeChoice');
+const caseQuery=$('caseQuery'),caseList=$('caseList'),caseGroups=new Map(),caseWords=new Map();
 const quickCase=$('quickCase'),quickChoices=$('quickChoices');
 const quickStain=$('quickStain'),quickStains=$('stains').cloneNode(true);
 let quickMenu=null;
@@ -32567,10 +32759,24 @@ function initLibrary(){
     routes.set(name,STOPS.filter(st=>st.sys===name));add(group,name,name)}
   tourChoice.appendChild(group);
   for(const name of systemNames(cases.map(c=>c.system)))systemChoice.appendChild(new Option(name,name));
+  for(const c of cases){
+    if(!caseGroups.has(c.type)){
+      caseGroups.set(c.type,[]);typeChoice.appendChild(new Option(c.type,c.type))}
+    caseGroups.get(c.type).push(c)
+  }
   for(const id of ['tours','pathways'])$(id).onclick=()=>{
     if($(id).getAttribute('aria-pressed')==='false')selectRoute(id==='pathways')};
   tourChoice.onchange=()=>selectRoute(false);
-  systemChoice.onchange=listCases;
+  systemChoice.onchange=typeChoice.onchange=caseQuery.oninput=listCases;
+  caseQuery.onkeydown=e=>{
+    if(e.isComposing)return;
+    const first=caseList.querySelector('[data-case]');
+    if(e.key==='Enter'){e.preventDefault();first?.click()}
+    if(e.key==='ArrowDown'){e.preventDefault();first?.focus()}
+  };
+  $('resetCases').onclick=()=>{
+    systemChoice.value=typeChoice.value=caseQuery.value='';listCases();caseQuery.focus()
+  };
   $('backCases').onclick=()=>{selectRoute(true);systemChoice.focus()};
   // Keep buttons in catalogue order, independent of the active case.
   const groups=new Map();
@@ -32613,19 +32819,51 @@ function initLibrary(){
   selectRoute(false)
 }
 
+// Filter across all cases, including ones beyond the first page of a category.
+// A matching finding here leads to the case. Slide search can open it directly.
 function listCases(){
-  const root=$('caseList'),filter=systemChoice.value;
-  const matching=cases.filter(c=>!filter||c.system===filter);
-  root.replaceChildren();root.scrollTop=0;
-  for(const type of new Set(cases.map(c=>c.type))){
-    const rows=matching.filter(c=>c.type===type);
+  const system=systemChoice.value,type=typeChoice.value,terms=searchTerms(fold(caseQuery.value));
+  const accepts=c=>{
+    if(system&&c.system!==system)return false;
+    if(!terms.length)return true;
+    if(!caseWords.has(c))caseWords.set(c,' '+fold([c.name,c.short,c.aliases,c.system,c.detail,c.type,
+      ...c.stops.map(st=>st.t)].join(' ')));
+    return terms.every(t=>caseWords.get(c).includes(' '+t))
+  };
+  caseList.replaceChildren();caseList.scrollTop=0;
+  let total=0;
+  for(const [category,group] of caseGroups){
+    if(type&&category!==type)continue;
+    const rows=group.filter(accepts);
     if(!rows.length)continue;
-    const heading=document.createElement('h2');heading.textContent=type;root.appendChild(heading);
-    for(const c of rows){
-      const button=document.createElement('button'),sub=document.createElement('small');
-      button.dataset.case=c.id;button.textContent=c.name;
-      sub.textContent=[c.system,c.detail,c.sex===undefined?'':c.sex?'Male':'Female'].filter(Boolean).join(' · ');
-      button.appendChild(sub);button.onclick=()=>openCase(c);root.appendChild(button)}
+    total+=rows.length;
+    const section=document.createElement('section'),heading=document.createElement('h2');
+    heading.textContent=category+' · '+rows.length;section.appendChild(heading);
+    caseList.appendChild(section);
+    let shown=0;
+    const more=document.createElement('button');more.className='more';
+    function page(){
+      const end=Math.min(shown+24,rows.length),start=shown;
+      more.remove();
+      for(;shown<end;shown++){
+        const c=rows[shown],button=document.createElement('button'),sub=document.createElement('small');
+        button.dataset.case=c.id;button.textContent=c.name;
+        sub.textContent=[c.system,c.detail,c.sex===undefined?'':c.sex?'Male':'Female'].filter(Boolean).join(' · ');
+        button.appendChild(sub);button.onclick=()=>openCase(c);section.appendChild(button)
+      }
+      if(shown<rows.length){
+        more.textContent='Show more '+category.toLowerCase()+' ('+(rows.length-shown)+' left)';
+        section.appendChild(more)
+      }
+      if(start)section.children[start+1].focus()
+    }
+    more.onclick=page;page()
+  }
+  $('caseCount').textContent=total+' case'+(total===1?'':'s');
+  $('resetCases').hidden=!system&&!type&&!caseQuery.value;
+  if(!total){
+    const tip=document.createElement('div');tip.className='empty';
+    tip.textContent='No cases match. Try a different name or clear a filter.';caseList.appendChild(tip)
   }
 }
 
@@ -32635,7 +32873,7 @@ function selectRoute(picking,c=null){
   const inPathology=picking||!!c;
   $('tours').setAttribute('aria-pressed',String(!inPathology));
   $('pathways').setAttribute('aria-pressed',String(inPathology));
-  tourChoice.hidden=inPathology;systemChoice.hidden=!picking;
+  tourChoice.hidden=inPathology;$('caseFilters').hidden=!picking;
   $('backCases').hidden=!c;$('caseList').hidden=!picking;
   $('tourhead').hidden=ol.hidden=$('nav').hidden=picking;
   $('listTitle').textContent=c?'Findings':'Tour';
@@ -32851,7 +33089,8 @@ const smallCardiac=organs.filter(r=>r[0]==='Sinus node artery'||r[0]==='Bundle o
 const regionalPart=/^(?:Papillary muscle|Chorda tendinea|Supraventricular crest|Aortomitral curtain|Central fibrous body|Taenia coli|Pyloric sphincter|Peyer.s patch)$/;
 const regionalDetails=details.filter(r=>regionalPart.test(r[7]));
 const search=$('search'),finder=$('finder'),results=$('results'),panel=$('side');
-let index,matches=[],active=-1;
+const resultPageSize=24;
+let index,matches=[],active=-1,pageStart=0;
 
 function fold(s){
   return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
@@ -32919,12 +33158,15 @@ const keywords={
   'Cutaneous nerve':'skin subcutaneous fat subcutis hypodermis',
   'Gastroesophageal junction':'esophagus stomach GEJ'
 };
+function searchTerms(q){
+  return q?q.split(' ').map(w=>w.length>3?w.replace(/s$/,''):w):[]
+}
 function catalogue(){
   const entries=[];
   function add(t,s,pl,sx,aliases,stop,kind,row,disease,site){
     const section=['Coronal','Sagittal','Transverse'][pl]+(sx===-1?'':' · '+(sx?'Male':'Female'));
     const name=fold(t),other=fold(aliases);
-    entries.push({t,s,section,pl,sx,stop,row,disease,site,kind,name,other,words:fold([t,s,aliases,section,kind].join(' ')).split(' ')})
+    entries.push({t,s,section,pl,sx,stop,row,disease,site,kind,name,other,words:' '+fold([t,s,aliases,section,kind].join(' '))})
   }
   STOPS.forEach((st,i)=>add(st.t,st.s,st.pl|0,st.sex??-1,(st.find||'')+' '+(keywords[st.t]||''),i,'Tour '+(i+1)));
   for(const set of [organs,details])for(const row of set){
@@ -32943,12 +33185,12 @@ function findEntries(value){
   if(/^#?\d+$/.test(value))return index.filter(e=>e.stop!==null&&e.stop+1===Number(value.replace('#','')));
   const q=fold(value);
   if(!q)return [];
-  const terms=q.split(' ').map(w=>w.length>3?w.replace(/s$/,''):w),hits=[];
+  const terms=searchTerms(q),hits=[];
   const has=(s,t)=>(' '+s).includes(' '+t);
   for(const entry of index){
     const {name,other,words,pl,sx,stop}=entry;
     // Match whole words and prefixes, so "male" cannot match "female".
-    if(!terms.every(t=>words.some(w=>w.startsWith(t))))continue;
+    if(!terms.every(t=>words.includes(' '+t)))continue;
     const whole=s=>(' '+s+' ').includes(' '+q+' ');
     let score=name===q?100:whole(name)?85:whole(other)?70:name.startsWith(q)?65:
       has(name,q)?60:terms.every(t=>has(name,t))?55:has(other,q)?45:0;
@@ -32965,11 +33207,35 @@ function findEntries(value){
   }
   return hits.sort((a,b)=>b.score-a.score).map(hit=>hit.entry)
 }
+// Keep only one page of options mounted. Selection and ARIA positions use
+// absolute indices so the arrow keys can cross a page boundary or wrap.
+function resultPage(start){
+  pageStart=start;results.replaceChildren();
+  const end=Math.min(matches.length,start+resultPageSize);
+  const paged=matches.length>resultPageSize;
+  $('resultPages').hidden=!paged;
+  $('prevResults').disabled=start===0;$('nextResults').disabled=end===matches.length;
+  $('listTitle').textContent=(paged?(start+1)+'–'+end+' of ':'')+matches.length+' result'+(matches.length===1?'':'s');
+  for(let i=start;i<end;i++){
+    const {t,s,section,kind,disease}=matches[i];
+    const el=document.createElement('div');el.id='hit'+i;el.setAttribute('role','option');
+    el.setAttribute('aria-selected','false');
+    el.setAttribute('aria-posinset',i+1);el.setAttribute('aria-setsize',matches.length);
+    const name=document.createElement('strong'),region=document.createElement('small'),note=document.createElement('small');
+    name.textContent=t;region.className='region';
+    region.textContent=section+' · '+(!disease?kind:kind==='Pathology'?'Pathology case':'Finding · '+kind);
+    note.textContent=t.endsWith(' (projected)')?s+' · Shown from beside the midline. See the transverse section for its position.':s;
+    el.append(name,region,note);results.appendChild(el);
+    el.addEventListener('click',()=>visit(i))
+  }
+  results.scrollTop=0
+}
 function selectMatch(i){
-  if(active>=0)results.children[active].setAttribute('aria-selected','false');
+  if(active>=0)results.children[active-pageStart].setAttribute('aria-selected','false');
+  const start=Math.floor(i/resultPageSize)*resultPageSize;
+  if(start!==pageStart)resultPage(start);
   active=i;
-  const el=results.children[i];
-  if(!el){search.removeAttribute('aria-activedescendant');return}
+  const el=results.children[i-pageStart];
   el.setAttribute('aria-selected','true');
   search.setAttribute('aria-activedescendant',el.id);
   el.scrollIntoView({block:'nearest'})
@@ -32977,28 +33243,22 @@ function selectMatch(i){
 function listMatches(){
   const query=search.value.trim();
   matches=query?findEntries(query):[];
-  active=-1;results.replaceChildren();results.hidden=!query;
+  active=-1;search.removeAttribute('aria-activedescendant');
+  results.hidden=!query;
   panel.classList.toggle('searching',!!query);
   search.setAttribute('aria-expanded',String(!!query));
   $('tourhead').hidden=!query&&browsing;
-  $('listTitle').textContent=query?matches.length+' result'+(matches.length===1?'':'s'):caseView?'Findings':'Tour';
-  if(query&&!matches.length){
+  resultPage(0);
+  if(!query)$('listTitle').textContent=caseView?'Findings':'Tour';
+  else if(matches.length)selectMatch(0);
+  else{
     const tip=document.createElement('div');tip.className='empty';
     tip.textContent='No matches. Try an organ, tissue or cell, such as kidney, aorta or goblet cell.';
     results.appendChild(tip)
   }
-  matches.forEach(({t,s,section,kind},i)=>{
-    const el=document.createElement('div');el.id='hit'+i;el.setAttribute('role','option');
-    el.setAttribute('aria-selected','false');
-    const name=document.createElement('strong'),region=document.createElement('small'),note=document.createElement('small');
-    name.textContent=t;region.className='region';
-    region.textContent=section+' · '+kind;
-    note.textContent=t.endsWith(' (projected)')?s+' · Shown from beside the midline. See the transverse section for its position.':s;
-    el.append(name,region,note);results.appendChild(el);
-    el.addEventListener('click',()=>visit(i))
-  });
-  results.scrollTop=0;selectMatch(matches.length?0:-1)
 }
+$('prevResults').onclick=()=>{selectMatch(pageStart-resultPageSize);search.focus()};
+$('nextResults').onclick=()=>{selectMatch(pageStart+resultPageSize);search.focus()};
 function openSearch(){
   if(bare())togglePanel();
   $('sections').hidden=true;finder.hidden=false;
@@ -33057,6 +33317,8 @@ search.addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();closeSearch()}
   else if(matches.length){
     if(e.key==='Enter'){e.preventDefault();visit(active)}
+    else if(e.key==='PageDown'||e.key==='PageUp'){
+      e.preventDefault();selectMatch(Math.max(0,Math.min(matches.length-1,active+(e.key==='PageDown'?resultPageSize:-resultPageSize))))}
     else if(e.key==='ArrowDown'||e.key==='ArrowUp'){
       e.preventDefault();selectMatch((active+(e.key==='ArrowDown'?1:-1)+matches.length)%matches.length)}
   }

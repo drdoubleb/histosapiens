@@ -25,7 +25,10 @@ function vhlKidneys(right,left){
   focus(left,89.5,786.5,4.47,4.15,0.36)
 }
 function vhlRenalPrepare(o){
-  if(!o.tumour)o.tumour=o.solid?mkShape(o.p,1.6,0.18):mkShape(o.p,0.61,0.145,true)
+  if(!o.tumour){
+    retainFields(o,'tumour');
+    o.tumour=o.solid?mkShape(o.p,1.6,0.18):mkShape(o.p,0.61,0.145,true)
+  }
 }
 function vhlRenalField(x,y,px,d,o){
   const depth=-1000*sdf(o.tumour,x/1000,y/1000);

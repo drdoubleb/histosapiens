@@ -1,6 +1,6 @@
 # Tools
 
-Most of the tools run in plain Node (tested with Node 22). The picture sheets (`sheet.js`, `ba.js`) need Python 3 with Pillow, and the browser tools (`noworker.js`, `atlas.js`, `labels.js`, `viewer.js`, `cases.js`, `links.js`, `memory.js`, `tests/performance.js`, `tests/gestational.js`, `shot.js`) need the `playwright` package and Chrome or Chromium (`CHROME=path` picks one).
+Most of the tools run in plain Node (tested with Node 22). The picture sheets (`sheet.js`, `ba.js`) need Python 3 with Pillow, and the browser tools (`noworker.js`, `atlas.js`, `labels.js`, `viewer.js`, `cases.js`, `links.js`, `library-ui.js`, `memory.js`, `tests/performance.js`, `tests/gestational.js`, `shot.js`) need the `playwright` package and Chrome or Chromium (`CHROME=path` picks one).
 
 Run `node build.js` first: the tools read `build/engine.js`. Everything they write goes to `out/` or `build/`, both ignored by git.
 
@@ -11,7 +11,7 @@ Common settings, as environment variables:
 | `PLANE` | 0 coronal (default), 1 sagittal, 2 the slide of transverse sections. For tools that do not take the plane as an argument. |
 | `SEX` | 0 female (default), 1 male. |
 | `BUILD` | Directory of the build under test. Default `build/`. `BUILD=build/ref/build` runs any tool on the reference build. |
-| `PATHOLOGY` | Optional case ID for rendering, probes and timing. Use `ptc`, `ftc`, `colon`, `pdac`, `adenoma`, `pv`, `et`, `pre-pmf`, `pmf`, `cml`, `aml`, `chl`, `fl`, `reactive`, `tb`, `giardia`, `hpylori`, `histoplasmosis`, `naegleria`, `hsv`, `porokeratosis`, `lichen-sclerosus`, `alopecia`, `uc`, `crohn`, `celiac`, `alzheimers`, `oa`, `hgsc`, `mfs`, `lgfms`, `osteo`, `mel`, `gbm`, `med`, `dnmb`, `acc`, `tonguescc`, `larynxscc`, `glotticscc`, `skinscc`, `ka`, `bcc`, `okc`, `lung`, `uip`, `nsip`, `gct`, `idc`, `pca`, `rcc`, `athero`, `amyloid`, `myeloma`, `myeloma-al`, `lch`, `ecd`, `rdd`, `lupus`, `cowden`, `vhl`, `fap`, `lfs`, `gorlin`, `dicer1`, `nf1`, `nf2`, `ppb`, `cystic-nephroma`, `slct`, `cafe-au-lait`, `cutaneous-neurofibroma`, `plexiform-neurofibroma`, `lisch`, `vestibular-schwannoma`, `meningioma`, `ependymoma`, `renal-vhl`, `serous-cystadenoma`, `hemangioblastoma`, `duodenal-adenoma` or another individual lesion ID from `src/08_pathology.js`. Use `PLANE=1` for tongue SCC, the Lisch nodules and *Naegleria*, and `PLANE=2` for the spinal ependymoma. Use `PLANE=1` with `PATHOLOGY=placenta` for a normal gravid uterus or `PATHOLOGY=accreta`, `PATHOLOGY=increta`, `PATHOLOGY=percreta`, `PATHOLOGY=complete-mole`, `PATHOLOGY=partial-mole`, `PATHOLOGY=invasive-mole` or `PATHOLOGY=chorioamnionitis` for the matched cases. Compare `eps`, `pstt`, `ett`, `psn` and `choriocarcinoma` in the sagittal uterine wall. Use `SEX=1` for prostate cancer when rendering a field. Leave both unset for the regression suite. |
+| `PATHOLOGY` | Optional case ID for rendering, probes and timing. Use `ptc`, `ftc`, `colon`, `pdac`, `adenoma`, `pv`, `et`, `pre-pmf`, `pmf`, `cml`, `aml`, `chl`, `fl`, `reactive`, `tb`, `giardia`, `hpylori`, `histoplasmosis`, `naegleria`, `hsv`, `porokeratosis`, `lichen-sclerosus`, `alopecia`, `uc`, `crohn`, `celiac`, `alzheimers`, `oa`, `hgsc`, `mfs`, `lgfms`, `osteo`, `mel`, `gbm`, `med`, `dnmb`, `acc`, `tonguescc`, `larynxscc`, `glotticscc`, `skinscc`, `ka`, `bcc`, `okc`, `lung`, `uip`, `nsip`, `gct`, `idc`, `pca`, `rcc`, `athero`, `amyloid`, `myeloma`, `myeloma-al`, `lch`, `ecd`, `rdd`, `lupus`, `cowden`, `vhl`, `fap`, `lfs`, `gorlin`, `dicer1`, `nf1`, `nf2`, `ppb`, `cystic-nephroma`, `slct`, `cafe-au-lait`, `cutaneous-neurofibroma`, `plexiform-neurofibroma`, `lisch`, `vestibular-schwannoma`, `meningioma`, `ependymoma`, `renal-vhl`, `serous-cystadenoma`, `hemangioblastoma`, `duodenal-adenoma` or another individual lesion ID from `src/pathology/`. Use `PLANE=1` for tongue SCC, the Lisch nodules and *Naegleria*, and `PLANE=2` for the spinal ependymoma. Use `PLANE=1` with `PATHOLOGY=placenta` for a normal gravid uterus or `PATHOLOGY=accreta`, `PATHOLOGY=increta`, `PATHOLOGY=percreta`, `PATHOLOGY=complete-mole`, `PATHOLOGY=partial-mole`, `PATHOLOGY=invasive-mole` or `PATHOLOGY=chorioamnionitis` for the matched cases. Compare `eps`, `pstt`, `ett`, `psn` and `choriocarcinoma` in the sagittal uterine wall. Use `SEX=1` for prostate cancer when rendering a field. Leave both unset for the regression suite. |
 | `STAIN`, `REF_STAIN` | Optional `cd61`, `reticulin`, `cd20`, `cd3`, `cd10`, `bcl2`, `ki67`, `cd30`, `cd15`, `pax5`, `p57`, `hpl`, `p63`, `hcg`, `p53`, `muc4`, `abeta`, `ptau`, `afb`, `giemsa`, `congo`, `polarized`, `cd138`, `kappa`, `lambda`, `s100`, `cd1a`, `langerin` or `cd163` on the working and reference engines. H&E is the default. For example, `PATHOLOGY=amyloid STAIN=polarized node tools/render.js out/heart.png 73.2015 485.9685 290`. Use `REF_STAIN=''` for an older reference without stain support. |
 | `REF_PATHOLOGY` | Optional case to use in the reference engine instead of `PATHOLOGY`. For example, `REF_PATHOLOGY='' PATHOLOGY=gbm node tools/time.js 0 0 "Tumor -27 50"` compares the tumor with normal tissue in an older build. |
 | `CHECK_JOBS` | Maximum concurrent checks in `check.js`. Default one for each processor core, up to eight, with 2 GB of memory for each. |
@@ -26,13 +26,25 @@ git fetch origin main && node tools/ref.js FETCH_HEAD
 node tools/check.js            # choose one mode below for the change
 ```
 
+While editing pathology, run a focused check by case ID. Each command below rebuilds the page and tests just the requested cases.
+
+```
+node tools/check.js --cases skinscc ka
+node tools/check.js --cases larynxscc --related
+node tools/check.js --cases ppb,tb --related
+```
+
+Use spaces or commas between IDs. `--related` adds direct comparison partners, other cases in the same comparison group, members of a selected syndrome and syndromes that include a selected case. It expands the requested list once. The runner prints the IDs, rejects unknown IDs and leaves the full suite’s cache untouched.
+
+The check validates catalogue links and runs the guided field tests for every selected finding. It checks H&E tiles at 11 scales in each applicable anatomy, labels, normal comparisons, return visits, and shifted crops for every listed stain. To repeat it on an existing build, use `node tools/pathology.js --cases skinscc ka`. The complete runs below also cover unguided fields and tissue-specific tests.
+
 Use `--quick` while working for the build, fuzz and tour stop checks. Before a pull request, choose one of these runs.
 
 - `node tools/check.js` checks rendering, anatomy, pathology, tour stops, the reference comparison, the page without workers, file size and tour length.
 - `node tools/check.js --viewer` adds the browser tests for viewer controls, labels, search, cases and links. Use it for viewer changes.
 - `node tools/check.js --full` adds the browser tests, zoom audits and set-up measurements. Use it after changes to tone or level of detail.
 
-On four cores a full run from scratch takes about 9 minutes and the default run about 6 and a half. The runner starts one check for each processor core, up to eight, and leaves 2 GB of memory for each (`CHECK_JOBS` sets another number). The scan runs in eight parts and the set-up time is measured last, alone.
+Timing varies with the host and case count. A cold run with browser tests can take half an hour on four shared cores. Use the focused check above for short iterations. The runner starts one check for each processor core, up to eight, and leaves 2 GB of memory for each (`CHECK_JOBS` sets another number). The scan runs in eight parts and the set-up time is measured last, alone.
 
 The README's page size and number of stops, the tour and case stops, the search destinations and the random samples are checked first, which takes about a minute. If one of them fails, the run ends there and says how many checks it left out, because the correction would make most of them run again. So does a difference between the source and the built engine. After any later failure the other checks still finish, so one run shows every failure.
 
@@ -42,7 +54,12 @@ Each engine check that passes is kept in `build/checks.json`, even if another fa
 | --- | --- |
 | `check.js` | Runs the requested checks and prints a summary. Ends `check: passed` or `check: FAILED`. |
 | `tests/performance.js` | Run separately with `CHROME=/usr/bin/chromium node tools/tests/performance.js` after building the page. Uses controlled worker replies to check the High performance switch during a stain change, tile retries and eviction, field preservation, processor and memory limits, reload and narrow screens. |
-| `tests/check-cache.js` | Tests the check runner on a temporary miniature build: which results it reuses after changes to the page, the slide, a test or a file that a test loads, that a failure keeps what passed beside it, that altered or damaged results are ignored, and when a run stops early. Run it after changing `check.js` or `check-cache.js`. |
+| `snapshot.js [check flags]` | Runs the same checks in an isolated copy while you continue editing the slide. See [Testing while editing](#testing-while-editing). |
+| `tests/snapshot.js` | Checks isolation, stale inputs, failure reporting, cache handling and cleanup. |
+| `tests/catalogue.js` | Builds a small catalogue with local helpers, a forward reference and a shared finding. Checks that invalid registrations fail before any output is replaced. |
+| `images.js [--json]` | Reports image sizes, unlinked files and broken local links without changing any files. |
+| `tests/images.js` | Tests the image audit in a temporary Git checkout. |
+| `tests/check-cache.js` | Tests the check runner on a temporary miniature build. Checks focused case selection, related cases, failure handling, early stops, damaged results and reuse after edits to the page, slide, catalogue modules or test dependencies. Run it after changing `check.js` or `check-cache.js`. |
 | `ref.js [git-ref]` | Builds a reference engine from a commit (default `main`) into `build/ref/`. |
 | `node build.js --check` | Not in this folder, but the first check: the built engine (typed slots, comments stripped) must render exactly what the plain source does. `check.js` uses `--compare`, which makes the same comparison and writes nothing. |
 | `fuzz.js [n]` | Random samples around every tour stop at random magnifications. Every sample must have a colour. Catches NaN, exceptions and endless loops. |
@@ -92,6 +109,8 @@ Each engine check that passes is kept in `build/checks.json`, even if another fa
 | `giardia.js` | Checks trophozoite profiles, paired nuclei, preserved villi and tile alignment across H&E and Giemsa. |
 | `infections.js` | Checks *Helicobacter*, *Histoplasma*, *Naegleria* and herpes simplex: the tissue at each finding, what every stain picks out and leaves alone, the size of the yeasts and amebae, bacteria outside the epithelium, unequal temporal lobes, spared organs and shifted tiles. |
 | `library-scale.js` | Adds 500 overlapping synthetic cases to a temporary coronal model. Counts outline checks on small and overview tiles and checks the ordering of combined lesions. Adds 500 synthetic stains and checks that drawing a tile skips inactive entries. |
+| `library-ui.js` | Exercises browsing and searching a large pathology library in Chromium. |
+| `pathology-memory.js` | Verifies that matched cases and syndromes share geometry built on demand, that memory stays bounded across case switches and that rebuilding the geometry reproduces the same pixels. |
 | `links.js` | Tests per-finding stain defaults, explicit stain and H&E links, the mobile diagnosis and stain menus, scope notes, the CD138 esophageal control and Back on desktop and mobile, Normal comparison with the same stain, stable case, finding and tour URLs, exact views, navigation, history, male and female anatomy in normal comparisons, clipboard fallback and reopening a desktop field on a phone. Checks the same field across UIP, NSIP and normal lung, including a finding unique to UIP. Requires Playwright. |
 | `tests/gestational.js` | Checks the six-way uterine comparison on desktop and phones, the normal placenta, search, automatic and manual stains and shared links. Uses controlled workers and runs with `--viewer`. |
 | `cases.js` | Tests guided stain changes during navigation, search and autoplay, manual overrides, all system tours, filtering, case navigation, VHL, FAP, Li-Fraumeni, Gorlin, DICER1, NF1 and NF2 searches and normal comparisons, switching anatomy in breast and prostate cancer, a high-power male rib metastasis, the **All cases** button on desktop and phone, real worker rendering, comparison in place and phone fallback. |
@@ -177,6 +196,26 @@ Each engine check that passes is kept in `build/checks.json`, even if another fa
 | `atlas.js` | Exercises search and slide labels with controlled worker replies. Checks the initial labels on desktop and phone, keyboard and touch navigation, magnification, empty lumens, overlap, projected nuclei, stale answers and inactivity when switched off. |
 | `labels.js` | Delays point lookups in the built viewer. Checks hover, click and touch selection, dismissal, pin tracking during a pan, zoom gestures and stale replies after tour or anatomy changes. |
 | `viewer.js` | Checks Fit, objective and keyboard behaviour, small screens and high-density tile coverage. Delays distinctly coloured tiles to check switches in both directions, the overview, shared fields, background loading, worker limits with low or unknown memory and recovery after a worker fails. |
+
+## Testing while editing
+
+To keep editing while the full local suite runs, first prepare the reference and the offline page. Then launch a snapshot in one terminal.
+
+```
+git fetch origin main && node tools/ref.js FETCH_HEAD
+node build.js
+node tools/snapshot.js --viewer
+```
+
+Wait for **Snapshot … ready**. In a second terminal you can now change source files, run `node tools/check.js --cases …` or rebuild the page for a preview. The snapshot tests the inputs it captured, including uncommitted edits. It copies the reference engine if present, uses the same flags as `check.js`, and stores reusable results in `out/snapshot-checks.json`. It never replaces the working page or the working build cache. Leave `BUILD` and `REF` unset. The temporary copy under `out/` is removed on completion.
+
+Read the last line and the exit status. A pass with matching inputs exits 0. A failed check exits 1. If the captured version passed but the inputs have since changed, the runner exits 2 and identifies the earlier snapshot. Review that result against the version it describes. Run a new check on the final version of the batch. The snapshot does not rebuild the working `index.html`, so remember to commit the page generated from the final source. On a busy computer, set `CHECK_JOBS=2` to leave more room for editing and rendering.
+
+## Image audit
+
+Run `node tools/images.js` from a Git checkout, or add `--json` to save a machine-readable report. It counts working files known to Git plus new, non-ignored files. It reports image sizes, the largest images, unlinked candidates and missing local targets in Markdown, HTML and CSS. The checkout total excludes history and ignored files. A deployment can include a different set of files.
+
+Missing targets produce a nonzero exit status. Unlinked files only trigger a report. Check external links, pull requests and any generated paths before considering removal. The audit reads files locally and makes no changes. Test it with `node tools/tests/images.js` in a temporary checkout.
 
 ## Looking
 

@@ -19,7 +19,7 @@ const DPPB='Pleuropulmonary blastoma · ',DCN='Cystic nephroma · ';
 // opposing lumina separately. Trace each basement membrane once, so
 // the same epithelial row follows it around a bend at every power.
 function dicerPrepare(o,x,y,r){
-  if(!o.cysts){o.cysts=dicerContours(o);o.nearby=[]}
+  if(!o.cysts){o.cysts=dicerContours(o);o.nearby=[];retainFields(o,'cysts','nearby')}
   let k=0;
   const pad=r+0.24;
   for(const c of o.cysts)if(x+pad>=c.bx0&&x-pad<=c.bx1&&y+pad>=c.by0&&y-pad<=c.by1)o.nearby[k++]=c;

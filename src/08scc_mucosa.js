@@ -22,6 +22,16 @@ function sccNestGrid(paths,x0,x1,y1,step){
   }
   return sh
 }
+// Early and advanced glottic cases use exactly the same surface.
+const vocalSurface={path:'larynxscc'};
+function mucosalField(o,oral){
+  const host=oral?o:vocalSurface;
+  if(!host.nests){
+    host.nests=mucosalNests(oral);
+    retainFields(host,'nests')
+  }
+  return host.nests
+}
 // Each triplet gives the centre and radius of a lobule. Consecutive
 // lobules in a row join through a tapering cord.
 function mucosalNests(oral){
@@ -169,7 +179,7 @@ function mucosalSCC(x,y,px,d,o){
   if(side<=0||v<(oral?-940:-460))return false;
   const atEnd=v>=0&&side<158&&v<250;
   if(atEnd&&sccNormalCell(oral,u,v,t,x,y))return false;
-  const nests=o.nests||(o.nests=mucosalNests(oral)),top=v< -340?v:nests.depth(u,v);
+  const nests=mucosalField(o,oral),top=v< -340?v:nests.depth(u,v);
   const flake=abs(top)<8?nests.compression(u)*(6*squamousNoise(u/18,7)+1.9*squamousNoise(u/5,3)):0;
   if(top+flake<0){gOrg=oral?'Oral cavity':'Larynx · rima glottidis';gLab='Lumen';return}
   const edge=nests.edge,margin=edge(u,v);

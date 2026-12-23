@@ -1,6 +1,7 @@
 // The original tour remains the canonical numbering for # searches.
 // Per-system routes reuse those stops. Each case supplies a route of its own.
-const tourChoice=$('tourChoice'),systemChoice=$('systemChoice');
+const tourChoice=$('tourChoice'),systemChoice=$('systemChoice'),typeChoice=$('typeChoice');
+const caseQuery=$('caseQuery'),caseList=$('caseList'),caseGroups=new Map(),caseWords=new Map();
 const quickCase=$('quickCase'),quickChoices=$('quickChoices');
 const quickStain=$('quickStain'),quickStains=$('stains').cloneNode(true);
 let quickMenu=null;
@@ -16,10 +17,24 @@ function initLibrary(){
     routes.set(name,STOPS.filter(st=>st.sys===name));add(group,name,name)}
   tourChoice.appendChild(group);
   for(const name of systemNames(cases.map(c=>c.system)))systemChoice.appendChild(new Option(name,name));
+  for(const c of cases){
+    if(!caseGroups.has(c.type)){
+      caseGroups.set(c.type,[]);typeChoice.appendChild(new Option(c.type,c.type))}
+    caseGroups.get(c.type).push(c)
+  }
   for(const id of ['tours','pathways'])$(id).onclick=()=>{
     if($(id).getAttribute('aria-pressed')==='false')selectRoute(id==='pathways')};
   tourChoice.onchange=()=>selectRoute(false);
-  systemChoice.onchange=listCases;
+  systemChoice.onchange=typeChoice.onchange=caseQuery.oninput=listCases;
+  caseQuery.onkeydown=e=>{
+    if(e.isComposing)return;
+    const first=caseList.querySelector('[data-case]');
+    if(e.key==='Enter'){e.preventDefault();first?.click()}
+    if(e.key==='ArrowDown'){e.preventDefault();first?.focus()}
+  };
+  $('resetCases').onclick=()=>{
+    systemChoice.value=typeChoice.value=caseQuery.value='';listCases();caseQuery.focus()
+  };
   $('backCases').onclick=()=>{selectRoute(true);systemChoice.focus()};
   // Keep buttons in catalogue order, independent of the active case.
   const groups=new Map();
@@ -62,19 +77,51 @@ function initLibrary(){
   selectRoute(false)
 }
 
+// Filter across all cases, including ones beyond the first page of a category.
+// A matching finding here leads to the case. Slide search can open it directly.
 function listCases(){
-  const root=$('caseList'),filter=systemChoice.value;
-  const matching=cases.filter(c=>!filter||c.system===filter);
-  root.replaceChildren();root.scrollTop=0;
-  for(const type of new Set(cases.map(c=>c.type))){
-    const rows=matching.filter(c=>c.type===type);
+  const system=systemChoice.value,type=typeChoice.value,terms=searchTerms(fold(caseQuery.value));
+  const accepts=c=>{
+    if(system&&c.system!==system)return false;
+    if(!terms.length)return true;
+    if(!caseWords.has(c))caseWords.set(c,' '+fold([c.name,c.short,c.aliases,c.system,c.detail,c.type,
+      ...c.stops.map(st=>st.t)].join(' ')));
+    return terms.every(t=>caseWords.get(c).includes(' '+t))
+  };
+  caseList.replaceChildren();caseList.scrollTop=0;
+  let total=0;
+  for(const [category,group] of caseGroups){
+    if(type&&category!==type)continue;
+    const rows=group.filter(accepts);
     if(!rows.length)continue;
-    const heading=document.createElement('h2');heading.textContent=type;root.appendChild(heading);
-    for(const c of rows){
-      const button=document.createElement('button'),sub=document.createElement('small');
-      button.dataset.case=c.id;button.textContent=c.name;
-      sub.textContent=[c.system,c.detail,c.sex===undefined?'':c.sex?'Male':'Female'].filter(Boolean).join(' · ');
-      button.appendChild(sub);button.onclick=()=>openCase(c);root.appendChild(button)}
+    total+=rows.length;
+    const section=document.createElement('section'),heading=document.createElement('h2');
+    heading.textContent=category+' · '+rows.length;section.appendChild(heading);
+    caseList.appendChild(section);
+    let shown=0;
+    const more=document.createElement('button');more.className='more';
+    function page(){
+      const end=Math.min(shown+24,rows.length),start=shown;
+      more.remove();
+      for(;shown<end;shown++){
+        const c=rows[shown],button=document.createElement('button'),sub=document.createElement('small');
+        button.dataset.case=c.id;button.textContent=c.name;
+        sub.textContent=[c.system,c.detail,c.sex===undefined?'':c.sex?'Male':'Female'].filter(Boolean).join(' · ');
+        button.appendChild(sub);button.onclick=()=>openCase(c);section.appendChild(button)
+      }
+      if(shown<rows.length){
+        more.textContent='Show more '+category.toLowerCase()+' ('+(rows.length-shown)+' left)';
+        section.appendChild(more)
+      }
+      if(start)section.children[start+1].focus()
+    }
+    more.onclick=page;page()
+  }
+  $('caseCount').textContent=total+' case'+(total===1?'':'s');
+  $('resetCases').hidden=!system&&!type&&!caseQuery.value;
+  if(!total){
+    const tip=document.createElement('div');tip.className='empty';
+    tip.textContent='No cases match. Try a different name or clear a filter.';caseList.appendChild(tip)
   }
 }
 
@@ -84,7 +131,7 @@ function selectRoute(picking,c=null){
   const inPathology=picking||!!c;
   $('tours').setAttribute('aria-pressed',String(!inPathology));
   $('pathways').setAttribute('aria-pressed',String(inPathology));
-  tourChoice.hidden=inPathology;systemChoice.hidden=!picking;
+  tourChoice.hidden=inPathology;$('caseFilters').hidden=!picking;
   $('backCases').hidden=!c;$('caseList').hidden=!picking;
   $('tourhead').hidden=ol.hidden=$('nav').hidden=picking;
   $('listTitle').textContent=c?'Findings':'Tour';

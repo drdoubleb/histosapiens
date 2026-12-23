@@ -2,16 +2,13 @@
 //   node build.js            build index.html and build/engine.js
 //   node build.js --check    also verify that the built engine renders exactly what the plain source does
 //   node build.js --compare  only verify that, writing nothing (tools/check.js runs it beside the other checks)
-// Concatenates src/*.js (in filename order) into one engine function, injects it into viewer.html,
+// Assembles the catalogue and the rendering engine, injects them into viewer.html,
 // and writes index.html (the page GitHub Pages serves) plus build/engine.js (for the Node tools).
 const fs=require('fs'),path=require('path');
 const here=__dirname,compare=process.argv.includes('--compare');
 // Keep the catalogue factory outside HistoEngine. The page and Node tools
 // use the complete list. Worker source includes only the rendering keys.
-const catalogueFile='08_pathology.js';
-const catalogue=fs.readFileSync(path.join(here,'src',catalogueFile),'utf8');
-const src=fs.readdirSync(path.join(here,'src')).filter(f=>f.endsWith('.js')&&f!==catalogueFile).sort()
-  .map(f=>fs.readFileSync(path.join(here,'src',f),'utf8')).join('\n');
+const {catalogue,src}=require('./src/assemble.cjs');
 
 // The engine keeps its working state (stain accumulators, the last Voronoi lookup, and so on) in module-level variables. In JavaScript every
 // write of a fractional number to such a variable allocates a small object. This step moves the numeric ones into slots of one Float64Array,
@@ -41,11 +38,14 @@ function slotify(src){
   const ar=/\(([^()]*)\)\s*=>/g;while((m=ar.exec(src)))for(const id of ids(m[1]))taken.add(id);
   const a1=/(?<![\w$.])([A-Za-z_$][\w$]*)\s*=>/g;while((m=a1.exec(src)))taken.add(m[1]);
   const ca=/catch\s*\(([^)]*)\)/g;while((m=ca.exec(src)))for(const id of ids(m[1]))taken.add(id);
-  const word=name=>'(?<![\\w$.])'+name.replace(/\$/g,'\\$')+'(?![\\w$])',slots=new Map();
+  // Collect the exceptions in three passes. Re-scanning the entire engine
+  // for each potential slot made adding a large set of renderers expensive.
+  for(const m of strs.matchAll(/(?<![\w$])([A-Za-z_$][\w$]*)/g))taken.add(m[1]);
+  for(const m of src.matchAll(/(?<![\w$.])([A-Za-z_$][\w$]*)(?=\s*=(?!=)\s*(?:null|undefined|true|false|new\b|['"\[{]))/g))taken.add(m[1]);
+  for(const m of src.matchAll(/[{,]\s*([A-Za-z_$][\w$]*)\s*:/g))taken.add(m[1]);
+  const slots=new Map();
   for(const [,from,to] of lets)for(const d of parts(src.slice(from,to))){const q=d.match(/^\s*([A-Za-z_$][\w$]*)\s*=\s*(-?[\d.]+(?:e-?\d+)?|NaN)\s*$/);if(!q)continue;const name=q[1];
-    if(WHOLE.includes(name)||taken.has(name)||new RegExp('(?<![\\w$])'+name.replace(/\$/g,'\\$')+'(?![\\w$])').test(strs))continue;
-    if(new RegExp(word(name)+'\\s*=(?!=)\\s*(?:null|undefined|true|false|new\\b|[\'"\\[{])').test(src))continue;       // given something other than a number somewhere
-    if(new RegExp('[{,]\\s*'+name.replace(/\$/g,'\\$')+'\\s*:').test(src))continue;                                     // also the name of an object key
+    if(WHOLE.includes(name)||taken.has(name))continue;
     slots.set(name,slots.size)}
   const names=[...slots.keys()],re=names.length?new RegExp('(?<![\\w$.])('+names.map(v=>v.replace(/\$/g,'\\$')).join('|')+')(?![\\w$])','g'):null;
   const sub=t=>re?t.replace(re,(m0,v)=>'$N['+slots.get(v)+']'):t;
@@ -70,7 +70,20 @@ function strip(code){
 }
 const wrap=body=>strip(catalogue)+"\nfunction HistoEngine(){'use strict';\n"+body+"\nreturn API;}\n";
 const slotted=slotify(src),engine=wrap(strip(slotted.code));
-new Function(engine);   // must parse
+// Resolve all public case IDs before writing either output. This also catches
+// duplicate IDs before a Map can silently overwrite an older registration.
+const library=new Function(engine+';return pathologyLibrary()')();
+if(!library.size)throw new Error('Empty pathology catalogue');
+for(const c of library.values()){
+  if(c.normalCase&&library.has(c.normalCase))throw new Error('Normal reference shadows case '+c.normalCase);
+  for(const id of [...(c.members||[]),...(c.compareWith?[c.compareWith]:[])])
+    if(!library.has(id))throw new Error(c.id+' references unknown case '+id);
+  const ids=new Set();
+  for(const st of c.stops){
+    if(!st?.id||ids.has(st.id))throw new Error(c.id+' missing or duplicate finding '+st?.id);
+    ids.add(st.id)
+  }
+}
 fs.mkdirSync(path.join(here,'build'),{recursive:true});
 if(!compare)fs.writeFileSync(path.join(here,'build','engine.js'),engine+"if(typeof module!=='undefined')module.exports=HistoEngine;\n");
 // Search data and controls belong to the page only. Workers get the engine alone.

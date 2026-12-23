@@ -76,7 +76,8 @@ function honeyFit(cx,cy,a,b,seed,o){
 function uipHoney(x,y,px,cx,cy,a,b,seed,o){
   const u=x-cx,v=y-cy;
   if(hyp(u/a,v/b)>=1)return false;
-  let f=(o.honey||(o.honey=new Map())).get(seed);
+  if(!o.honey){o.honey=new Map();retainGeometry('uip',()=>{o.honey=null})}
+  let f=o.honey.get(seed);
   if(!f||cx!==f.cx||cy!==f.cy||a!==f.a||b!==f.b)f=honeyFit(cx,cy,a,b,seed,o);
   const bin=f.bins[floor((u+a)/1300)+f.cols*floor((v+b)/1300)];
   if(!bin)return false;

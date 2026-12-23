@@ -45,6 +45,7 @@ function bccSkin(x,y,px,d,o){
   if(roof<=0)return false;
   // A small common distortion keeps facing margins in register. Build
   // the distance and arc length grids only when a lesion comes into view.
+  if(!o.buds&&!o.lobes)retainFields(o,'buds','lobes');
   const list=shallow?(o.buds||(o.buds=bccNests(true))):(o.lobes||(o.lobes=bccNests(false))),
     a=u+19*(vnoise(u/73,dep/64,9341)-0.5),b=dep+16*(vnoise(u/56,dep/76,9342)-0.5);
   const sh=bccNearest(list,a,b);

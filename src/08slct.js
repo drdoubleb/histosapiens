@@ -12,6 +12,7 @@ const SLCT='Sertoli–Leydig cell tumor · ';
 // in section, preserving the arc length along the folds for its columnar row.
 function slctPrepare(o){
   if(o.glands)return;
+  retainFields(o,'glands','profiles');
   o.profiles=new Float64Array(2048*11);
   o.glands=[
     [-442,-204,165,85,0.45],[-152,-293,90,106,-0.74],[106,-319,132,82,-0.33],

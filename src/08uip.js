@@ -149,6 +149,7 @@ function uipLung(x,y,px,o){
     if(abs(x-r[0])<=r[2]&&abs(y-r[1])<=r[3]&&uipHoney(x,y,px,r[0],r[1],r[2],r[3],r[4],o))return true
   }
   if(!o.uipPleura){
+    retainGeometry('uip',()=>{o.uipPleura=o.uipValues=o.uipKeys=o.uipSites=null});
     o.uipPleura=mkShape(o.sh.poly,28,1.6);
     o.uipValues=new Float32Array(128*128);
     o.uipKeys=new Int32Array(128*128);

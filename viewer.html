@@ -152,7 +152,7 @@ body.bare #side{display:none} body.bare #hide{display:block}
 #finder{display:flex;align-items:center;gap:7px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.18);padding:0 9px;margin:5px 14px 7px}
 #finder:focus-within{border-color:var(--haem);box-shadow:0 0 0 1px var(--haem)}
 #search{flex:1;min-width:0;background:none;padding:8px 0;outline:0;border:0;color:var(--ink);font:13px/1.4 var(--body)}
-#search::placeholder{color:#beb7c9}
+#search::placeholder,#caseQuery::placeholder{color:#beb7c9}
 #clearSearch{line-height:1;padding:6px 9px;margin-right:-6px;font-size:18px;color:var(--dim)}
 #clearSearch:hover,#searchToggle:hover svg{color:var(--ink)}
 #results{overflow-y:auto;flex:1;min-height:0;padding:4px 8px 10px;scroll-padding:4px}
@@ -162,7 +162,11 @@ body.bare #side{display:none} body.bare #hide{display:block}
 #results strong{font-size:14px;font-weight:500}
 #results small{display:block;color:#c3bcd0;font-size:12px;margin-top:2px}
 #results .region{font:11px/1.5 var(--body);letter-spacing:.015em;color:#c0b4ff}
-#results .empty{padding:10px;color:var(--dim);font-size:13px}
+#resultPages{display:flex;justify-content:space-between;padding:4px 12px;border-top:1px solid var(--line)}
+#resultPages button,#resetCases{font-size:13px;padding:5px 3px;color:#d6ceff}
+#resultPages button:disabled{color:var(--dim);cursor:default}
+#resultPages button:enabled:hover,#resetCases:hover{color:white}
+#results .empty,#caseList .empty{padding:10px;color:var(--dim);font-size:13px}
 #side.searching :is(#stops,#play,#caseList,#library,footer),#side [hidden],#nav[hidden]{display:none}
 #library{padding:0 14px 4px}
 #sections,#comparison{display:flex;gap:4px}
@@ -173,12 +177,16 @@ body.bare #side{display:none} body.bare #hide{display:block}
 #sections button[aria-pressed=true]{color:var(--ink);border-color:var(--eosin)}
 #sections button:hover{color:var(--ink)}
 #library select{font:500 13px/1.4 var(--body);width:100%;padding:7px 8px;cursor:pointer;border:1px solid #ffffff36;border-radius:7px;color:var(--ink);background:#322c3f}
-#library select:focus-visible{outline:2px solid var(--eosin);outline-offset:2px}
+#caseFilters{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
+#caseQuery{min-width:0;border:1px solid #ffffff36;border-radius:7px;background:#0003;padding:7px 10px;color:var(--ink);font:14px/1.4 var(--body)}
+#caseSummary{display:flex;align-items:center;justify-content:space-between;min-height:28px;font-size:12px;color:#c3bcd0;border-bottom:1px solid var(--line)}
+#library select:focus-visible,#caseQuery:focus-visible{outline:2px solid var(--eosin);outline-offset:2px}
 #caseList{padding:0 8px 10px;overflow-y:auto;min-height:0;flex:1}
 #caseList h2{margin:12px 8px 4px;font:500 11px var(--body);text-transform:uppercase;letter-spacing:.09em;color:#bcafff}
 #caseList button{display:block;position:relative;padding:8px 22px 8px 8px;text-align:left;border-radius:7px;width:100%;font-weight:500}
 #caseList button:hover{background:#ffffff10}
-#caseList button::after{content:"›";position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--dim)}
+#caseList .more{color:#d6ceff;font-size:13px}
+#caseList button[data-case]::after{content:"›";position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--dim)}
 #caseList small{display:block;font:400 12px/1.4 var(--body);color:#bbb4c9}
 #caseHeading{display:flex;align-items:center;gap:9px}
 #backCases{flex:none;display:flex;min-height:28px;align-items:center;gap:3px;padding:4px 9px 4px 5px;border:1px solid #9d90e65c;border-radius:7px;background:#9d90e61c;color:#d6ceff;font-size:13px;font-weight:600}
@@ -249,7 +257,7 @@ body.bare #quickCase:not([hidden]){display:block}
   #quickStains button{min-height:44px;font-size:13px}
   #comparison button,.stains button{min-height:34px}
   #backCases{min-height:36px}
-  #library select{font-size:16px}
+  #library select,#caseQuery{font-size:16px}
 }
 @media(max-height:600px),(min-width:761px) and (max-height:660px){
   #library{padding-bottom:0}
@@ -261,7 +269,7 @@ body.bare #quickCase:not([hidden]){display:block}
 }
 /* The phone case menu uses the full height until a finding is selected. */
 @media(max-width:760px){
-  #side:has(#caseInfo:not([hidden])){max-height:none;bottom:max(8px,env(safe-area-inset-bottom))}
+  #side:has(#caseInfo:not([hidden]),#caseFilters:not([hidden])){max-height:none;bottom:max(8px,env(safe-area-inset-bottom))}
 }
 @media(max-width:760px),(max-height:940px){
   #side:has(#caseInfo:not([hidden])) header{padding:7px 12px}
@@ -305,10 +313,11 @@ body.bare #quickLabels{display:flex}
   body.bare #quickLabels{display:none}
   #hide{min-height:42px}
   #labelToggle,#sections button{min-height:34px}
-  #search{font-size:16px}
-  #side:has(#finder:not([hidden])){max-height:min(95%,var(--available,95vh))}
-  #side.compact:has(#finder:not([hidden])) header :is(h1,#home,#plsw,#preferences){display:none}
-  #side.compact:has(#finder:not([hidden])) header{padding:0;border:0}
+  #search,#caseQuery{font-size:16px}
+  #side:has(#finder:not([hidden]),#caseQuery:focus){max-height:min(95%,var(--available,95vh))}
+  #side.compact:has(#finder:not([hidden]),#caseQuery:focus) header :is(h1,#home,#plsw,#preferences){display:none}
+  #side.compact:has(#finder:not([hidden]),#caseQuery:focus) header{padding:0;border:0}
+  #side.compact:has(#caseQuery:focus) #sections{margin-right:44px}
   #side.compact #finder{margin-right:44px}
   #side.compact:has(#finder:not([hidden])):not(.searching){bottom:auto}
   #side.compact:has(#finder:not([hidden])):not(.searching) :is(#library,#tourhead,#caseList,#stops){display:none}
@@ -346,7 +355,12 @@ body.bare #quickLabels{display:flex}
   </div>
   <div id="library">
     <select id="tourChoice" aria-label="Choose a tour"></select>
-    <select id="systemChoice" aria-label="Filter pathology by system" hidden><option value="">All systems</option></select>
+    <div id="caseFilters" hidden>
+      <input id="caseQuery" type="search" aria-label="Filter pathology cases" aria-controls="caseList" placeholder="Search cases" autocomplete="off" spellcheck="false" enterkeyhint="go">
+      <select id="systemChoice" aria-label="Filter pathology by system"><option value="">All systems</option></select>
+      <select id="typeChoice" aria-label="Filter pathology by category"><option value="">All categories</option></select>
+      <div id="caseSummary"><span id="caseCount" role="status"></span><button id="resetCases" hidden>Clear filters</button></div>
+    </div>
     <div hidden id="caseInfo">
       <div id="caseHeading">
         <button hidden id="backCases"><svg width="15" height="15" viewBox="0 0 18 18" aria-hidden="true"><path d="M11.5 3.5 6 9l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>All cases</button>
@@ -364,6 +378,10 @@ body.bare #quickLabels{display:flex}
   </div>
   <div id="tourhead"><span id="listTitle" role="status">Tour</span><button id="play" aria-pressed="false" title="Play the selected tour or case (P)">Auto-play</button></div>
   <div id="results" role="listbox" aria-label="Search results" hidden></div>
+  <div id="resultPages" role="group" aria-label="Search result pages" hidden>
+    <button id="prevResults" aria-controls="results">‹ Previous</button>
+    <button id="nextResults" aria-controls="results">Next results ›</button>
+  </div>
   <div id="caseList" hidden></div>
   <ol id="stops"></ol>
   <button id="performance" role="switch" aria-checked="false" aria-label="High performance" aria-describedby="performanceHint"
@@ -1461,8 +1479,9 @@ $('next').addEventListener('click',()=>{$('next').blur();setPlay(false);go(cur+1
 document.querySelectorAll('#sexsw button').forEach(b=>b.addEventListener('click',e=>{if(e.detail)b.blur();stopFlight();setMode(+b.dataset.sex,plane)}));
 document.querySelectorAll('#plsw button').forEach(b=>b.addEventListener('click',e=>{if(e.detail)b.blur();stopFlight();setMode(sex,+b.dataset.pl)}));
 addEventListener('keydown',e=>{
-  if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||e.target===search||e.target instanceof HTMLSelectElement||$('linkDialog').open)return;const k=e.key;
+  if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement||$('linkDialog').open)return;const k=e.key;
   if(quickMenu&&choiceKey(e))return;
+  if((k==='PageUp'||k==='PageDown'||k==='Home')&&(caseList.contains(e.target)||$('resultPages').contains(e.target)))return;
   if(k===' '&&e.target instanceof HTMLButtonElement)return;
   if(k==='Escape'){if(!finder.hidden)closeSearch();else clearInspection()}
   else if(k==='/'){e.preventDefault();openSearch()}

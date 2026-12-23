@@ -1,0 +1,58 @@
+// Inspect live references instead of relying on garbage collection timing.
+const assert=require('node:assert/strict'),{API:E,ev}=require('./debug.js');
+function sample(id,x,y,p=0){
+  E.setPlane(p);E.setPathology(id);
+  const pixels=new Uint8ClampedArray(16*16*4);
+  E.renderTile(x*1000-4,y*1000-4,.5,16,pixels);
+  return pixels
+}
+const early=()=>sample('larynxscc',1.8072,238.6055),
+  deep=()=>sample('glotticscc',4.725,240.357),
+  skin=()=>sample('skinscc',266.77429,673.51815),
+  ka=()=>sample('ka',127.3047,294.6218),
+  tongue=()=>sample('tonguescc',-60.9521,161.7317,1);
+const initial=early(),surface=ev('vocalSurface.nests'),advanced=deep();
+assert.ok(surface);
+assert.ok(ev("PL[0].lesions.get('glotticscc')[0].o.front"));
+E.setStain('reticulin');deep();E.setStain('');
+sample('',1.8072,238.6055);
+assert.equal(ev('recentFamilies.size'),1);
+assert.ok(surface===ev('vocalSurface.nests'));
+
+// Touch the first case again so skin is evicted first. Both KAs share
+// a slot, as do the two stages of glottic carcinoma.
+const originalSkin=skin();
+assert.ok(ev('cutGrid'));
+early();ka();sample('ka',-139.2331,297.0322);
+assert.ok(ev('!cutGrid&&KA_SKIN.every(o=>o.cup&&o.base)'));
+assert.ok(surface===ev('vocalSurface.nests'));
+const originalTongue=tongue();
+assert.ok(ev("!vocalSurface.nests&&!PL[0].lesions.get('glotticscc')[0].o.front"));
+assert.deepEqual(early(),initial);
+assert.deepEqual(deep(),advanced);
+assert.ok(ev('KA_SKIN.every(o=>!o.cup&&!o.base&&!o.edge&&!o.flatEdge)'));
+assert.deepEqual(skin(),originalSkin);
+assert.ok(ev("!PL[1].lesions.get('tonguescc')[0].o.nests"));
+assert.deepEqual(tongue(),originalTongue);
+
+// Evict the standalone case while the syndrome still needs its shapes.
+const ppb=()=>ev("PL[0].lesions.get('ppb')[0].o"),
+  single=sample('ppb',-126.46757,524.05322),cysts=ppb().cysts;
+assert.ok(cysts);
+assert.deepEqual(sample('dicer1',-126.46757,524.05322),single);
+ka();
+assert.ok(ppb().cysts===cysts);
+skin();
+assert.ok(!ppb().cysts&&!ppb().nearby);
+
+// The pregnancy comparison has a separate normal anatomy. Switching
+// away on another plane must free the displaced organs and their index.
+const pregnant=id=>sample(id,-71,814,1),
+  normal=pregnant('placenta'),index=ev('PL[1].gravid.index');
+assert.ok(index);
+pregnant('accreta');pregnant('increta');
+assert.ok(index===ev('PL[1].gravid.index'));
+ka();skin();
+assert.ok(ev('!PL[1].gravid.index&&!PL[1].caseIndex'));
+assert.deepEqual(pregnant('placenta'),normal);
+console.log('Pathology geometry released, shared and rebuilt consistently.');

@@ -19,7 +19,7 @@ function quick(expected,{env,args=[],ok=true}={}){
 }
 const both=['build --check','fuzz'],stopsScript="console.log('fresh stop check')";
 try{
-  for(const name of ['build','src/viewer','tools'])fs.mkdirSync(file(name),{recursive:true});
+  for(const name of ['build','src/viewer','src/pathology','tools'])fs.mkdirSync(file(name),{recursive:true});
   for(const name of ['check.js','check-cache.js','lib.js'])fs.copyFileSync(path.join(__dirname,'..',name),file('tools/'+name));
   write('build.js',`const fs=require('fs');
     if(process.argv.includes('--compare'))console.log('check: 1 tiles compared, 0 differ');
@@ -39,6 +39,8 @@ try{
     ['viewer.html','changed layout STOPS=[1\n];',both],
     ['src/viewer/landmarks.json','[1]',both],
     ['tools/places.js','// changed',['build --check']],
+    ['src/pathology/fixture.js','// new case source',['fuzz']],
+    ['src/assemble.cjs','// new assembly rules',['fuzz']],
     ['tools/fuzz.js',"require('../src/viewer/landmarks.json');console.log('samples 2 bad 0')",['build --check']],
     ['src/viewer/landmarks.json','[2]',['build --check']],
     ['tools/fuzz.js',"require('fs');console.log('samples 1 bad 0')",['build --check']],
@@ -84,5 +86,30 @@ try{
   assert.ok(!r.ok);assert.doesNotMatch(r.out,/Stopped early/);
   for(const name of ['scan','tiles','detail','histio'])assert.match(r.out,new RegExp('^  '+name+' .*FAILED$','m'));
   assert.match(r.out,/pathology +cases passed +ok/);
+
+  // A case selection must never masquerade as a full result, or vice versa.
+  // Run the actual field checks on a one-colour model with a stain, a
+  // syndrome and an unrelated case that throws if it is drawn.
+  fs.copyFileSync(path.join(__dirname,'..','pathology.js'),file('tools/pathology.js'));
+  write('viewer.html','STOPS=['+Array.from({length:40},(_,i)=>"{id:'s"+i+"',basic:true,sys:'test'}").join(',')+'\n];');
+  write('src/slide.js',`module.exports=()=>{
+    const f={id:'field',t:'Field',s:'Test',w:10,x:0,y:0,pl:0};
+    const c={id:'one',name:'One',type:'test',system:'test',stops:[f],stains:['red']};
+    const pathologies=[c,{...c,id:'two',compareWith:'one'},{...c,id:'pair',members:['one']},{...c,id:'skip'}];
+    let active,stain;
+    const rgb=()=>[active?1:0,stain?1:0,0];
+    return {pathologies,stains:new Map([['red',{scope:'test'}]]),setPlane(){},setSex(){},
+      setPathology(id){if(id==='unknown')throw RangeError();if(id==='skip')throw Error('unrelated case');active=id},
+      setStain(id){if(id==='unknown')throw RangeError();stain=id},
+      identify(){return {organ:'Test',part:'Test',rgb:rgb()}},
+      renderTile(x,y,p,n,out){for(let i=0;i<n*n;i++)out.set([...rgb(),255],i*4)}
+    }
+  }`);
+  const before=fs.readFileSync(file('build/checks.json'));
+  r=run(['--cases','one,one','--related']);
+  assert.ok(r.ok,r.out);assert.match(r.out,/3 cases, 6 fields, .*6 stain checks/);
+  assert.doesNotMatch(r.out,/=== (fuzz|tour stops|scan)/);
+  assert.deepEqual(fs.readFileSync(file('build/checks.json')),before);
+  for(const args of [[],['missing'],['one','skip'],['one','--full']])assert.ok(!run(['--cases',...args]).ok);
   console.log('Check runner passed for reuse, changed inputs, overrides, damaged files, kept results and early stops.')
 }finally{fs.rmSync(dir,{recursive:true,force:true})}

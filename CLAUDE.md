@@ -1,6 +1,6 @@
 # Working on Histo sapiens
 
-Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 1870 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
+Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 1926 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
 
 The owner is a pathologist. He reads the slide, not the code, and the audience is other pathologists. What matters is that the histology is right at every magnification and that zooming is smooth.
 
@@ -19,17 +19,20 @@ The owner is a pathologist. He reads the slide, not the code, and the audience i
 git fetch origin main && node tools/ref.js FETCH_HEAD   # a reference build of main, to compare with
 node build.js                                           # after every edit
 node tools/render.js out/x.png cx_mm cy_mm width_um     # look at it (PLANE=1 sagittal, 2 transverse; SEX=1 male)
-node tools/check.js --quick                             # while working
+node tools/check.js --cases larynxscc --related         # as you edit a case, use its ID
+node tools/check.js --quick                             # general engine changes
 node tools/check.js                                     # before a pull request, choose one of these three runs
 node tools/check.js --viewer                            # include browser tests for viewer changes
 node tools/check.js --full                              # include zoom and setup audits too for tone or detail changes
 ```
 
+For repeated pathology edits, start with `--cases` and one or more case IDs. Add `--related` to exercise comparison partners, component cases and syndromes. This focused check always runs fresh. Use the comprehensive run appropriate to the change once the source is settled, before opening the pull request.
+
 The default, viewer and full runs each include the standard checks. Pick the one the change needs. The runner checks the README's numbers, the tour and case stops and the random samples first, and ends there if one fails. It keeps every check that passes, so after a correction run the same command again: only what the correction could affect is run. An edit to `src/` affects every engine check, so make those edits first. `--fresh` ignores kept results. Browser checks always use a fresh build. See `tools/README.md` for details. A new test goes in the list `TESTS` in `tools/check.js`.
 
 `check.js` must end with `check: passed`. Put its summary in the pull request. Read the `diff` list every time: a change meant for one organ should list that organ and its neighbours and nothing else, and `organ changed` should be 0 unless anatomy was moved on purpose.
 
-Do not run `node build.js` while a check is running: the tools read `build/`. Run long checks in the foreground.
+Keep the working `build/` stable during ordinary `tools/check.js` runs. To continue editing during a long run, use `node tools/snapshot.js --viewer` after building the page and reference. When it reports ready it is safe to edit and rebuild in the working directory. Monitor that run through completion. Exit 2 means the captured version passed but the working inputs changed. Run the appropriate suite on the settled batch before opening its pull request. See [Testing while editing](tools/README.md#testing-while-editing).
 
 ## Before opening the pull request
 
@@ -68,7 +71,8 @@ The checks prove that every pixel has a colour and a name. They do not look at t
 - **Set-up is mostly `mkShape`**, about two thirds of it: turning each outline into its grid of distances. Each segment of an outline is measured against every grid point within the band of it, so a shape costs the number of points on its outline times the square of its band over its step `h`: keep the band no wider than the shape is asked about, `h` no finer than its curves need, and an outline no more finely divided than its grid can show. Tracing an outline from a field (`traceF`) costs less than the grid it is then made into.
 - **Things pass behind one another by their order in the plane's list, and by nothing else.** A vessel or a duct is not closed against what lies in front of it: its wall and its lumen run straight under the edge of the organ or vessel that covers it and come out on the far side. This holds in every plane. This is the owner's choice. Walls that close against whatever lies in front were tried three ways (flat, with rounded corners, and worked out as "the lumen that shows"), and he found each harder to read than plain overlap. Do not bring them back without asking him. What stays: the iliac and femoral vein keeps a wall along the artery it lies beside (`o.over`); the renal vessels open into the aorta and the vena cava through rounded mouths (`o.vj`, `jn`); the hepatic artery and the portal vein are each one outline with their branches (`tree` and `unite` in `src/06_world.js`, `o.tr` in the vessel). The common bile duct's rounded end against the duodenum (`cap`) went the same way: once the vessels passed behind, he found it a mismatch.
 
-- **Cases are opt-in.** Register the findings or syndrome members in `src/08_pathology.js`. See “Adding a case” in the README. Use `PATHOLOGY=ptc` (or the appropriate ID) when rendering a case. Test both directions of the switch in the same engine.
+- **Cases are opt-in.** Register findings or syndrome members in the matching topic file under `src/pathology/`. New numbered files with `register([ … ])` are picked up in filename order. Reuse IDs when moving existing cases so links and comparison order stay stable. See “Adding a case” in the README. Use `PATHOLOGY=ptc` (or the appropriate ID) when rendering a case. Test both directions of the switch in the same engine.
+- **Keep inactive cases inexpensive.** Prefer an indexed `path` outline to another test on every pixel. Create large grids only on the first relevant tile. Register the derived fields with `retainFields` or their cleanup with `retainGeometry` at creation. Retain the small outline needed to reconstruct the field. Check a return visit after two unrelated cases, including a matched normal or a syndrome if applicable. Keep search and catalogue text out of the workers.
 - **Draw the reaction at a lesion’s edge.** Start by switching to Normal to see what the lesion should replace, displace or leave intact. Follow the tissue past the edge in both directions. Where appropriate, let the adjacent lining change in maturation, bend and thin muscle fibers, turn collagen around invasive nests and let inflammation extend along tissue planes. Vary the width and intensity of the response with the tissue. Keep genuinely sharp diagnostic borders sharp. At 1, 4 and 16 µm per pixel and at nuclear detail, inspect both ends, the deepest front and a small isolated focus. Look for sliced cells, uniform rims, abrupt changes in texture and structures that seem pasted over intact tissue. When several cases share a texture, inspect each use at high power. Keratin, for example, has uneven sheets with short clefts on a plaque and tighter whorls inside a pearl.
 
 ## Tone across magnifications

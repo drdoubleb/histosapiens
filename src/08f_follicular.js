@@ -18,6 +18,7 @@ function addFtc(lobe){
 
 function ftcPrepare(o){
   if(o.tip)return;
+  retainFields(o,'tip','cover','gland','plug');
   // A narrow stem traverses the capsule, then flares into the gland.
   const tongue=crSpline([[28.15,269.37],[28.92,269.51],[29.52,269.46],[29.9,269.04],
     [30.59,268.99],[31.14,269.51],[31.14,270.05],[31.31,270.5],[30.93,271.09],
