@@ -657,13 +657,13 @@ function henleSection(x,y,px,b,t,deep){
 // between vessels, with locally changing fullness and independently oblique
 // profiles. Map each small neighbourhood to the width at its own centre.
 // This keeps whole discs inside the moving endothelium even near a papilla.
-function vasaCells(u,dl,dr,k,pk,px){
+function vasaCells(u,dl,dr,k,pk,px,congestion){
   // Reserve 5.5 µm of interstitium and up to 2.1 µm of wall on each side.
   const span=dl+dr-15.2;
   if(span<=0)return 0;
   const across=(dl-dr)/span,phase=h2(k,pk,132),seed=k*317+pk;
   // Include the full profile, antialiasing and up to 2.7 µm of axial jitter.
-  const limit=4.22+0.74*px,reach=limit+2.7;
+  const limit=(congestion?7.5:4.22)+0.74*px,reach=limit+2.7;
   const first=floor((u-reach)/8.44-phase)+1,last=floor((u+reach)/8.44-phase);
   let m=0;
   for(let i=first;i<=last;i++){
@@ -672,7 +672,8 @@ function vasaCells(u,dl,dr,k,pk,px){
     if(half<1.5)continue;
     const n=mx(1,floor((2*half+2.8*h2(i,seed,127))/8)),step=2*half/n;
     const rad=mn(3.36,half*0.89),edge=half-rad*1.12;
-    const fill=0.52+0.46*h2(floor(i/5),seed,128);
+    const load=congestion?scdVasaLoad(cu,k):0;
+    const fill=mix(0.52+0.46*h2(floor(i/5),seed,128),1,load);
     for(let j=0;j<n;j++){
       const h=hi(i,seed+j,123);
       if((h>>>16)>=65536*fill)continue;
@@ -682,7 +683,8 @@ function vasaCells(u,dl,dr,k,pk,px){
       if(dx*dx+dy*dy>limit*limit)continue;
       // In a tight lumen keep the long axis aligned with the vessel.
       const turn=hi(i,seed+j,124);
-      const stain=rad<3.36?redCut(dx,dy,px,3.36,turn,rad/3.36):redFree(dx,dy,px,rad,turn);
+      const stain=load&&rad>2.95&&(turn>>>24)<145*load?scdCrescent(dx,dy,px,turn):
+        rad<3.36?redCut(dx,dy,px,3.36,turn,rad/3.36):redFree(dx,dy,px,rad,turn);
       // Resolve the front rim at a contact instead of fusing two profiles.
       if(m&&stain){
         const rim=line(abs(redSection.edge),0.27,px+0.17)*det(px,0.5,1.65);
@@ -692,7 +694,7 @@ function vasaCells(u,dl,dr,k,pk,px){
   }
   return m;
 }
-function medSection(x,y,px,u,v,sc,pk){
+function medSection(x,y,px,u,v,sc,pk,congestion){
   if(pk===0&&u>51701){
     // Open a space at a shared interstitial boundary. Move the surrounding
     // profiles with that boundary, including their wall nuclei and red cells.
@@ -713,9 +715,10 @@ function medSection(x,y,px,u,v,sc,pk){
   if(d<im)gLab='Medullary interstitium';
   else if(d<im+w)gLab=ty<0.35?'Collecting duct':ty<0.6?'Thin limb of Henle':vessel?'Vasa recta':'Thick ascending limb';
   else if(vessel){
-    gLab='Vasa recta';
-    if(px<5)oR+=mix(0.57,1.56*vasaCells(u,dl,dr,k,pk,px),det(px,1.5,5));
-    else oR+=0.57;
+    gLab=congestion>0.5?scdLabel+'congested vasa recta':'Vasa recta';
+    const red=0.57+0.31*congestion;
+    if(px<5)oR+=mix(red,(1.56+0.28*congestion)*vasaCells(u,dl,dr,k,pk,px,congestion),det(px,1.5,5));
+    else oR+=red;
   }
   let hn=0;
   if(px<5&&d>im-1.8&&d<im+w+1.8){
@@ -731,7 +734,7 @@ function medSection(x,y,px,u,v,sc,pk){
   oH+=0.03*(1-base*(1-cell))+mix((narrow?0.07:0.092)*base*cell,hn,det(px,1.75,5));
   if(ty<0.35&&cell<1&&pathOn('myeloma'))mmDuctCast(x,y,px,u,k,pk,dl,dr,base*(1-cell));
 }
-function renalMedulla(x,y,px,o,prepared){
+function renalMedulla(x,y,px,o,prepared,congestion=0){
   gLab='Renal medulla';
   if(!prepared)pyramid(o,x,y);
   const u=pyU,v=pyV,sc=pyS,pk=pyK*131;
@@ -740,7 +743,7 @@ function renalMedulla(x,y,px,o,prepared){
   // fraction near the tip, where the same ducts have converged.
   const w=detL(px,1.5,16);
   if(w){
-    medSection(x,y,px,u,medOffset(x,y,u,v,pk),sc,pk);
+    medSection(x,y,px,u,medOffset(x,y,u,v,pk),sc,pk,congestion);
     if(w===1)return}
   const packing=1.15-sc,grain=0.12*(vnoise(u/2500,v/110+pk,97)-0.5)*det(px,30,220);
   oE=mix(RME+packing*0.28+grain,oE,w);
@@ -771,14 +774,17 @@ function papilla(x,y,px,o,u,v,edge){
   // Keep the single cell layer around the lip as it turns into the fornix.
   if(papillaDepth(u,v)<0.024){
     pyramid(o,x,y);
-    if(abs(v)<1.44&&u<10.2&&terminalDuct(x,y,px))return true;
-    if(edge<0.014){
+    const gap=o.cx<0&&pathOn('scd')?scdPapillaGap(u,v):-1e6;
+    const congestion=gap>-710?sstep(-710,-290,gap)*sstep(90,-70,gap):0;
+    const duct=abs(v)<1.44&&u<10.2&&terminalDuct(x,y,px);
+    if(!duct&&edge<0.014){
       gLab='Papillary epithelium';
       const t=sarc(o.pel,x/1000,y/1000)*1000/9;
       oE+=0.48;oH+=0.046+mix(0.18,nucl((t-floor(t)-0.5)*9,edge*1000-9,2.72,3.27,1,0,px,1.8,0.38),det(px,1.6,6));
-    }else{
-      renalMedulla(x,y,px,o,true);
+    }else if(!duct){
+      renalMedulla(x,y,px,o,true,congestion);
       if(gLab==='Renal medulla')gLab='Renal papilla'}
+    if(gap>-710)scdPapilla(x,y,px,gap,congestion);
     return true}
   if(edge>=0.9)return false;
   pelvicWall(x,y,px,o,edge,4,true);

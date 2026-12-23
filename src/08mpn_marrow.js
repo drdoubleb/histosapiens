@@ -21,14 +21,8 @@ function setMpn(id){
 // the changing red marrow fraction from the axial to peripheral skeleton.
 function mpnSet(red){
   const pv=mpnMode==='pv',et=mpnMode==='et',pmf=mpnMode==='pmf',
-    t=et?0.95*(1-0.66*red):0.59-(pv?0.49:pmf?0.46:mpnMode==='pre-pmf'?0.473:0.583)*sqrt(red),u=lut(MWTU,t);
-  MWP=t<0.208?0.5*t/0.208:lut(MWTP,t);
-  MWC=1.3+2.7*u;MWQ=u<1?0.6:0.6+0.4*(u-1);
-  mwL=46;mwG=1;mwPF=t;
-  mwCE=pv?0.254:pmf?0.272:et?0.275:0.29;mwCH=pv?0.318:pmf?0.216:et?0.29:0.296;mwCR=0.122;
-  const D=0.85*(mwCE-MWXE)+0.7*mwCH+0.82*mwCR,
-    w=-Math.log(1-(1-t)*(1-exp(-D)))/D;
-  mwFE=mix(MWXE,mwCE,w);mwFH=w*mwCH;mwFR=w*mwCR
+    t=et?0.95*(1-0.66*red):0.59-(pv?0.49:pmf?0.46:mpnMode==='pre-pmf'?0.473:0.583)*sqrt(red);
+  mwExpanded(t,pv?0.254:pmf?0.272:et?0.275:0.29,pv?0.318:pmf?0.216:et?0.29:0.296,0.122)
 }
 function mpnErythroid(t){
   // Expand the erythroid islands in PV. CML has a greatly increased
