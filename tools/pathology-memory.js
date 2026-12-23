@@ -55,4 +55,18 @@ assert.ok(index===ev('PL[1].gravid.index'));
 ka();skin();
 assert.ok(ev('!PL[1].gravid.index&&!PL[1].caseIndex'));
 assert.deepEqual(pregnant('placenta'),normal);
+
+// Widen the normal fold only for the malignant polyp. Keep the original
+// lining available to every case when the wider grid is evicted.
+const polyp=()=>sample('earlycolon',-54.39,673,1),
+  earlyWall=ev("PL[1].lesions.get('earlycolon')[0].o"),
+  lining=earlyWall.wall.lining;
+assert.ok(!earlyWall.fold);
+const initialPolyp=polyp(),fold=earlyWall.fold;
+assert.ok(fold&&fold!==lining);
+sample('colon',-54.39,673,1);
+assert.ok(earlyWall.fold===fold);
+ka();skin();
+assert.ok(!earlyWall.fold&&earlyWall.wall.lining===lining);
+assert.deepEqual(polyp(),initialPolyp);
 console.log('Pathology geometry released, shared and rebuilt consistently.');

@@ -50,7 +50,23 @@ Within the mass, branching sinusoids separate broad trabeculae of cells with ple
 
 ## Colon adenocarcinoma
 
-In the sagittal section, an ulcerated transverse colon mass extends through the muscularis propria into mesocolic fat. Compare the two middle colic nodes with the normal slide. Each contains a partial deposit. The coronal section shows two hepatic metastases, the larger with central necrosis, and a focus at the cerebral grey–white junction. Portal drainage helps explain the common pattern of liver involvement. The brain deposit illustrates a less common presentation of advanced disease.
+[Open the early cancer](https://www.drdoubleb.com/histosapiens/#case=earlycolon&finding=wall-depth) and switch between **Normal**, **Early** and **Advanced** without moving the slide. Find the thin muscularis mucosae beneath the crypts, then the much thicker muscularis propria. Which layer has the tumor crossed?
+
+![Matched sagittal views in Normal, Early and Advanced showing the whole wall, submucosal glands and the mesocolic attachment](colon-depth.webp)
+
+### A malignant polyp
+
+Follow the elongated tubules of the [residual adenoma](https://www.drdoubleb.com/histosapiens/#case=earlycolon&finding=dysplastic-surface) toward the lumen. At the [breach in the muscularis mucosae](https://www.drdoubleb.com/histosapiens/#case=earlycolon&finding=muscularis-mucosae), irregular glands extend into the submucosa. Look for spindle cells and lymphocytes in the pink stroma between the glands. The muscularis propria remains intact. This extent of invasion corresponds to **pT1**.
+
+![Normal and early cancer at the adenomatous surface, interrupted muscularis mucosae and desmoplastic stroma](colon-polyp.webp)
+
+### Mesocolic fat and the peritoneal surface
+
+In [Advanced](https://www.drdoubleb.com/histosapiens/#case=colon&finding=mesocolic-attachment), the ulcerated mass extends through the muscularis propria into mesocolic fat. Switch to Normal at the attachment. Connective tissue extends directly from the muscle into the mesocolon. At the [free surface below](https://www.drdoubleb.com/histosapiens/#case=colon&finding=free-serosa), flattened mesothelial cells line the narrow white peritoneal space. This surface is clear in both examples.
+
+The advanced primary shows a **pT3** pattern. **pT4a** requires penetration to the visceral peritoneal surface. Assessing that surface requires sampling the tumor where it approaches the peritoneum. A separate uninvolved field alone cannot exclude surface involvement elsewhere. The examples illustrate local extent. Nodal and distant metastases are assessed separately.
+
+Compare the two middle colic nodes with the normal slide. Each contains a partial deposit. The coronal section shows two hepatic metastases, the larger with central necrosis, and a focus at the cerebral grey–white junction. Portal drainage helps explain the common pattern of liver involvement. The brain deposit illustrates a less common presentation of advanced disease.
 
 ![Transverse colon, middle colic node, hepatic and cerebral deposits in matched normal and tumor fields](colon.webp)
 
@@ -60,7 +76,7 @@ Start at **Adenomatous shoulder**. The dysplastic tubules open onto the surface.
 
 ![Irregular invasive glands and luminal debris in the primary tumor, 610 micrometres wide](glands.webp)
 
-Near the center of the mass, bridges of malignant epithelium separate punched-out lumina. At the deep edge, small solid nests and scattered buds infiltrate fibrous stroma. The last field centers on four cells. A tumor bud consists of a single cell or a cluster of up to four cells. These fields illustrate variation within one tumor. The degree of differentiation need not follow this pattern with depth.
+Near the center of the mass, bridges of malignant epithelium separate punched-out lumina. At the deep edge, small solid nests and scattered buds infiltrate fibrous stroma. The **Tumor budding** field centers on four cells. A tumor bud consists of a single cell or a cluster of up to four cells. These fields illustrate variation within one tumor. The degree of differentiation need not follow this pattern with depth.
 
 ![Earlier primary above and revised primary below at the same five sites, from residual adenoma through a four-cell tumor bud](colon-progression.webp)
 

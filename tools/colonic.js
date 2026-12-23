@@ -30,6 +30,64 @@ function lining(px){
   for(let i=0;i<n;i++)assert.ok(Math.abs(2*radii[i]-radii[(i+n-1)%n]-radii[(i+1)%n])<0.001,
     'Notch in the transverse colon at ray '+i)
 }
+// Locate the mesothelium 2 µm inside the normal outline. Where the
+// mesocolon joins the wall, connective tissue replaces the free surface.
+function outerSurface(){
+  const rim=[];
+  for(let deg=-180;deg<180;deg+=2){
+    const a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+    const ray=r=>E.identify(-64000+r*c,676000+r*s,1);
+    let lo=9250,hi=14600;
+    for(let j=0;j<16;j++){
+      const m=(lo+hi)/2;
+      if(ray(m).organ==='Transverse colon')lo=m;else hi=m
+    }
+    const r=lo-2,q=ray(r),attached=deg>=-40&&deg<=40;
+    assert.equal(q.part,attached?'Mesocolic connective tissue':'Mesothelium','Outer surface at '+deg+'°');
+    if(attached)assert.equal(ray(hi+25).organ,'Transverse mesocolon');
+    rim.push([-64000+r*c,676000+r*s,q])
+  }
+  return rim
+}
+// Use the normal wall to locate the layers independently of either tumour.
+// The early glands and their stromal reaction must cross the muscularis
+// mucosae while leaving the proper muscle and the serosa intact.
+function invasionDepth(){
+  const deep=new Set(['Circular smooth muscle','Taenia coli','Longitudinal smooth muscle','Mesocolic connective tissue']);
+  const wall=outerSurface();
+  for(let y=670000;y<=677000;y+=125)for(let x=-57200;x<=-51500;x+=80){
+    const q=E.identify(x,y,1);
+    if(q.organ==='Transverse colon'&&(q.part==='Submucosa'||deep.has(q.part)))wall.push([x,y,q])
+  }
+  // The advanced front reaches mesocolic fat beyond the muscle.
+  const stops=E.pathologies.find(c=>c.id==='colon').stops;
+  const fat=['invasive-front','tumor-budding'].map(id=>{
+    const {x,y}=stops.find(s=>s.id===id),q=hit(x,y);
+    assert.equal(q.organ,'Transverse mesocolon',id);
+    assert.equal(q.part,'Adipose tissue',id);
+    return [x,y,q]
+  });
+  E.setPathology('colon');
+  const invaded=new Set();
+  for(const [x,y,q] of wall){
+    const advanced=E.identify(x,y,1);
+    if(q.part==='Mesothelium')assert.deepEqual(advanced,q,'Advanced cancer reached the free surface');
+    else if(advanced.part.startsWith('Invasive adenocarcinoma'))invaded.add(q.part)
+  }
+  for(const layer of deep)assert(invaded.has(layer),'Advanced cancer should involve '+layer);
+  for(const [x,y] of fat)assert.match(hit(x,y).part,/^Invasive adenocarcinoma/);
+  E.setPathology('earlycolon');
+  for(const [x,y,q] of fat)assert.deepEqual(hit(x,y),q,'Early cancer altered mesocolic fat');
+  const submucosa=new Set();
+  for(const [x,y,q] of wall){
+    const early=E.identify(x,y,1);
+    if(q.part==='Submucosa')submucosa.add(early.part);
+    else assert.deepEqual(early,q,'Early cancer altered '+q.part+' at '+x+', '+y)
+  }
+  for(const part of ['well-formed glands','gland lumen','desmoplasia'])
+    assert(submucosa.has('Invasive adenocarcinoma · '+part),'Early cancer missing submucosal '+part);
+  E.setPathology('')
+}
 for(const sex of [0,1]){
   E.setSex(sex);
   E.setPlane(0);
@@ -72,7 +130,8 @@ for(const sex of [0,1]){
         const p=hit(-64+(10+j/40)*c,676+(7.5+j/40)*s,px);
         if(p.organ==='Transverse colon')parts.add(p.part)
       }
-      assert.ok(parts.has('Circular smooth muscle')&&parts.has('Serosa'));
+      assert.ok(parts.has('Circular smooth muscle'));
+      assert.ok(parts.has('Serosa')||parts.has('Mesocolic connective tissue'));
       const thick=parts.has('Taenia coli');
       assert.ok(thick||parts.has('Longitudinal smooth muscle'));
       if(thick&&!on)bands++;
@@ -81,8 +140,12 @@ for(const sex of [0,1]){
     assert.equal(bands,3);
     assert.equal(hit(-64,685.7,px).part,'Taenia coli');
     assert.equal(hit(-64,686.2,px).part,'Serosa');
+    assert.equal(hit(-51.9,676,px).part,'Mesocolic connective tissue');
   }
+  assert.equal(hit(-64,686.388).part,'Mesothelium');
   assert.equal(hit(-64,686.4).part,'Peritoneal cavity');
+  assert.equal(hit(-64,686.414).part,'Mesothelium');
   assert.equal(hit(-63.9,685.304,0.5).part,'Ganglion cell');
+  invasionDepth()
 }
-console.log('Haustral grooves, continuous transverse colon lining, three taeniae, enteric plexuses and the free serosal surface passed in both anatomies.');
+console.log('Haustral grooves, continuous transverse colon lining, three taeniae, enteric plexuses, free serosa and cancer invasion depth passed in both anatomies.');

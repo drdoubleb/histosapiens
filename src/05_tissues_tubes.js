@@ -1081,6 +1081,21 @@ function tube(x,y,px,d,o){
   // governs its name and the thin layer of mesothelium along its free surface.
   const se=o.sero&&(!o.seroAt||o.seroAt(x/1000,y/1000,muc)>0);
   const along=obOn?obT0:s;
+  // Where the transverse mesocolon attaches, its fat lobules run into
+  // the outer connective tissue without a mesothelial layer between.
+  if(o.mesocolicAt){
+    const w=o.mesocolicAt(x/1000,y/1000);
+    if(w){
+      const room=w*(38+102*vnoise(x/172,y/172,1144)+28*vnoise(x/48,y/48,1145))-(tot-g);
+      if(room>0)fatLob(x,y,px,room);
+      else{
+        if(room> -15&&px<5){cgOn=1;cgA=0;cgB=-1;cgR=-room-4}
+        // The arc-length coordinate wraps in the middle of the attachment.
+        fibroL(along>o.sh.L*500?along-o.sh.L*1000:along,g,px,0.45);cgOn=0
+      }
+      gLab='Mesocolic connective tissue';return
+    }
+  }
   if(se&&tot-g<2.5){serosalFace(along,tot-g,px);return}
   gLab=se?'Serosa':'Adventitia';
   if(rg||o.advF)fibro(x,y,px,0.45,165);

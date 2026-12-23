@@ -649,13 +649,41 @@ s:"Trace the pink capsule down from the top of the field. A tongue of tumor cros
 ]);
 }
 {
+const depth={id:'wall-depth',x:-54.85,y:673.35,w:11000,h:8200,pl:1},
+attachment={id:'mesocolic-attachment',x:-52.51,y:671.5,w:1670,pl:1},
+serosa={id:'free-serosa',x:-64,y:686.4,w:445,pl:1};
 register([
+{id:'earlycolon',name:'Early colon adenocarcinoma',short:'Early colon cancer',type:'Tumors',system:'Digestive',detail:'Transverse colon · submucosal invasion',
+compareGroup:'colon-cancer',compareLabel:'Early',
+aliases:'early colorectal carcinoma colorectal cancer CRC T1 pT1 malignant polyp sessile adenoma muscularis mucosae submucosal invasion',
+summary:'Trace invasive glands from a sessile adenoma into the submucosa. Compare the same segment in Normal, Early and Advanced to see which layers of the bowel wall the tumor has crossed.',
+stops:[
+{id:'transverse-colon-primary',t:"Malignant polyp",site:"Early colon cancer",x:-57,y:673,w:31000,pl:1,
+s:"Find a broad-based polyp on the right side of the lumen. The outer muscle band curves past it. Switch to Advanced to see tumor extending through that band into the mesocolic fat."},
+{...depth,t:"Depth of invasion",
+s:"Start in Normal and trace the thin muscularis mucosae at the bases of the crypts. In Early, dark glands extend through this line into the pale submucosa. The thick muscularis propria on the right remains intact. This is the pT1 pattern."},
+{id:'dysplastic-surface',t:"Adenoma at the surface",x:-56.86,y:672.81,w:965,pl:1,
+s:"Follow the elongated, branching tubules to the surface of the polyp on the left. The nuclei are crowded and lie at different heights. Much of this adenomatous lining remains above the invasive focus."},
+{id:'muscularis-mucosae',t:"Breach of the muscularis mucosae",x:-54.82,y:673.98,w:1400,pl:1,
+s:"Trace the narrow pink band from below until it tapers beside the tumor. Look to its right for irregular glands in fibrous stroma. In Normal, the band continues past this point."},
+{id:'submucosal-invasion',t:"Submucosal invasion",x:-54.39,y:673,w:1240,pl:1,
+s:"Separate glands of unequal size lie at different angles in the submucosa. Some have open lumina. Compare their position with the crypt bases on the left in Normal."},
+{id:'desmoplasia',t:"Desmoplasia",x:-54.64,y:673.47,w:348,pl:1,
+s:"Look between the glands for spindle cells and small dark lymphocytes in pink collagen. This stromal reaction supports true invasion in a polyp."},
+{...attachment,t:"Mesocolic attachment",
+s:"At the back of the colon, connective tissue beyond the muscle runs directly into the fat of the transverse mesocolon. Early leaves this tissue intact. Switch to Advanced to find small nests at the same site."},
+{...serosa,t:"Free serosal surface",
+s:"Now look underneath the colon. Flattened mesothelial nuclei line a narrow white space. The bowel is above and mesenteric fat lies below. This surface remains clear in both examples."}
+]},
 {id:'colon',name:'Colon adenocarcinoma',short:'Colon cancer',type:'Tumors',system:'Digestive',
-aliases:'colorectal cancer carcinoma CRC liver hepatic brain cerebral lymph node metastases tumour tumor budding',
+compareGroup:'colon-cancer',compareLabel:'Advanced',detail:'Transverse colon · metastatic disease',
+aliases:'advanced colorectal cancer carcinoma CRC liver hepatic brain cerebral lymph node metastases tumour tumor budding pT3 mesocolic invasion peritoneum serosa',
 summary:'Trace the change from dysplastic tubules at the surface to small infiltrating nests at the deep edge. Compare the primary with its metastases.',
 stops:[
 {id:'transverse-colon-primary',t:"Transverse colon primary",site:"Colon primary",x:-57,y:673,w:31000,pl:1,
-s:"An ulcerated mass interrupts the bowel wall. Follow its irregular outer edge through the taenia coli into mesocolic fat."},
+s:"An ulcerated mass interrupts the bowel wall. Follow its irregular outer edge through the taenia coli into mesocolic fat. Switch to Early for a malignant polyp at this site."},
+{...depth,t:"Through the muscularis propria",
+s:"Find the thick pink muscle on the right in Normal. In Advanced, the tumor crosses that layer into mesocolic fat, a pT3 pattern of local invasion. The nodal and distant deposits are separate staging findings."},
 {id:'adenomatous-shoulder',t:"Adenomatous shoulder",x:-61.39,y:677.7,w:1520,pl:1,
 s:"Residual adenoma lines the raised edge of the ulcer. Compare the crowded dysplastic tubules near the lumen with the irregular glands beneath them."},
 {id:'well-formed-glands',t:"Well-formed invasive glands",x:-60.51,y:677.693,w:750,pl:1,
@@ -668,6 +696,10 @@ s:"Near the center of the mass, fused glands form broad sheets of malignant epit
 s:"At this deep edge, fewer tumor cells form recognizable glands. Small nests and isolated buds infiltrate the fibrous stroma."},
 {id:'tumor-budding',t:"Tumor budding",x:-51.218,y:671.491,w:182,pl:1,
 s:"Look for a cluster of four malignant cells near the center. A tumor bud is an isolated cell or a cluster of up to four cells at the invasive front."},
+{...attachment,t:"Invasion at the mesocolic attachment",
+s:"Switch to Normal. Connective tissue runs from the muscle into mesocolic fat without a free surface between them. The nests here have passed through the muscle. Invasion into this fat alone does not establish pT4a."},
+{...serosa,t:"Spared peritoneal surface",
+s:"Follow the flat mesothelial cells on the underside of the colon, above the white cleft. This free surface is clear. For pT4a the tumor would have to penetrate the visceral peritoneum and reach its surface."},
 {id:'middle-colic-nodes',t:"Middle colic nodes",site:"Nodal metastasis",x:-52.45,y:664.9,w:8500,pl:1,
 s:"Metastatic carcinoma replaces part of a draining lymph node. The darker rim of residual lymphoid tissue helps outline the deposit."},
 {id:'nodal-cribriform-growth',t:"Nodal cribriform growth",x:-51.16,y:665.857,w:1250,pl:1,
@@ -8071,6 +8103,18 @@ return}
 if(o.prostate&&tot-g>=tad*sstep(-0.7,0.3,sdf(o.prostate,x/1000,y/1000))){detrusor(x,y,px,lace);return}
 const se=o.sero&&(!o.seroAt||o.seroAt(x/1000,y/1000,muc)>0);
 const along=$N[194]?$N[198]:s;
+if(o.mesocolicAt){
+const w=o.mesocolicAt(x/1000,y/1000);
+if(w){
+const room=w*(38+102*vnoise(x/172,y/172,1144)+28*vnoise(x/48,y/48,1145))-(tot-g);
+if(room>0)fatLob(x,y,px,room);
+else{
+if(room> -15&&px<5){$N[23]=1;$N[25]=0;$N[26]=-1;$N[24]=-room-4}
+fibroL(along>o.sh.L*500?along-o.sh.L*1000:along,g,px,0.45);$N[23]=0
+}
+gLab='Mesocolic connective tissue';return
+}
+}
 if(se&&tot-g<2.5){serosalFace(along,tot-g,px);return}
 gLab=se?'Serosa':'Adventitia';
 if(rg||o.advF)fibro(x,y,px,0.45,165);
@@ -16509,7 +16553,9 @@ const a=atan2(Y-676,X+64);
 return 930+690*sstep(0.34,0.095,mn(abs(a+0.45),mn(abs(a+2.47),abs(a-1.57))))
 };
 colicTumour();
+const early=NEW(add('Transverse colon',EL(-55.8,673.2,2.8,3.1,0,0.6),0,earlyColon,{path:'earlycolon'}));
 const tco=tubeOrg('Transverse colon',EL(-64,676,10,7.5,0,4.5,true),'gi',{muc:mucColon,tm:520,tsm:500,tmp:1620,bands:colicCoat,tad:250,fA:2400,fP:14000,cut:26,mH:0.155,mE:0.33});
+early.wall=tco;
 {const {poly,cum}=tco.sh,n=poly.length,P=[];
 for(let i=0;i<n;i+=2){
 const j=(i+n-2)%n,k=(i+2)%n,dx=poly[k]-poly[j],dy=poly[k+1]-poly[j+1],
@@ -16698,10 +16744,17 @@ p5m=sl([[-85.8,844.8],[-78,848],[-69.5,852.3],[-62.2,855.8],[-56.97,858.22],[-55
 p7m=sl([[-27.4,869.2],[-26.39,869],[-20,868.6],[-13.082,867],[-12.1,866.8]],1);
 const gS=gut.sh,aoD=ORG.find(o=>o.name==='Descending aorta'),ang=(cx,cy,X,Y)=>atan2(Y-cy,X-cx);
 const utT=(X,Y)=>{curveAt(utO.cv,X,Y);const l=$N[41],w=0.5*sstep(7,0,abs(l-21));return (l<21?mix(10.1,14.4,w):mix(14.4,10.1,w))*(l<9?sqrt(mx(0,1-(9-l)*(9-l)/81)):1)};
+const freeStart=0.7063;
+tco.mesocolicAt=(X,Y)=>{
+const a=ang(-64,676,X,Y);
+if(a>=freeStart||a< -0.75)return 0;
+if(abs(a)>0.66&&curveAt(a<0?f4:s1,X,Y))return sstep(PWG/1000,0.26,$N[42]);
+return 1
+};
 const os=[
 {sh:liv.sh,T:0,m:(X,Y)=>sstep(-80,-78.5,X)*sstep(-43.5,-45.5,X)*sstep(562,567,Y),bx:[-82,562,-42,583]},
 {sh:gS,T:4.8,m:(X,Y)=>{const a=sarc(gS,X,Y);return a>=784.13&&a<=839.02?1:a>=712.46&&a<=769.25?sstep(712.46,714.5,a):0},bx:[-82,575,-19,653]},
-{sh:tco.sh,T:(X,Y)=>1.27+colicCoat(X,Y)/1000,m:(X,Y)=>{const a=ang(-64,676,X,Y);return a>=0.6981&&a<=2.4435?1:0},bx:[-78,672,-50,690]},
+{sh:tco.sh,T:(X,Y)=>1.27+colicCoat(X,Y)/1000,m:(X,Y)=>{const a=ang(-64,676,X,Y);return a>=freeStart&&a<=2.4435?1:0},bx:[-78,672,-50,690]},
 {sh:aoD.sh,T:1.5,m:(X,Y)=>sstep(713,718,Y)*sstep(749,744,Y),bx:[-27,710,-15,752]},
 {sh:utO.sh,T:utT,sex:0,m:(X,Y)=>{curveAt(utO.cv,X,Y);return $N[42]>0?sstep(20.8,23,$N[41]):1},bx:[-62,826,5,874]},
 {sh:vgO.sh,T:2.4,sex:0,m:(X,Y)=>X>2&&Y<876.5?1:0,bx:[1,868,8,878]},
@@ -18120,6 +18173,59 @@ NEW(add('Liver',EL(-93,578,7,6.2,-0.39,1.2),0.66,crcMass,{path:'colon',rough:490
 NEW(add('Liver',EL(-118,637,5.63,4.85,0.34,1),0.52,crcMass,{path:'colon',rough:320,pattern:0.77}));
 NEW(add('Cerebrum',EL(40.2,43.6,2.85,2.55,0.4,0.8),0.38,crcMass,{path:'colon',rough:140,pattern:0.44}))
 }
+function earlyColon(x,y,px,d,o){
+if(!o.fold){
+o.fold=widen(o.wall.lining,2.55,true);
+retainFields(o,'fold')
+}
+const sh=o.fold,X=x/1000,Y=y/1000,g=sdf(sh,X,Y)*1000;
+if(g< -2310||g>1450)return false;
+const u=sarc(sh,X,Y)*o.wall.cryptScale-49335,a=abs(u),
+v=mix(u,y-673180,0.76*sstep(0,-1560,g)),edge=2145-abs(v);
+if(edge<=0)return false;
+const h=sstep(2145,440,abs(v))*(1770+115*cos((v+275)/326)+74*sin(v/164)),
+depth=g+h;
+if(depth<0)return false;
+const floor=earlyFloor(u);
+if(g<floor){
+const q=v*(2136/2145);
+adenomaGlands(x,y,px,depth,q,floor+h,sstep(0,245,edge),v<0?-2136:2136);
+gLab='Adenocarcinoma · residual adenoma';return
+}
+if(a>=1210)return false;
+const lip=sstep(665,994,a),mm=floor+42*lip;
+if(g<mm){
+if(a>=1110)return false;
+gLab='Muscularis mucosae';smusL(49335+u,g+478-floor,px);return
+}
+const front=earlyFront(u,g);
+if(g>=520&&front< -150)return false;
+const crowd=crcCrowd(x,y),label='Invasive adenocarcinoma';
+if(front> -75){
+const basal=crcField(x,y,crowd),k=(2019&15)*80,
+cx=sides[k+78],cy=sides[k+79]-crcShear(cx,2018),bx=cx-crcShear(cy,2017),
+t=sarc(sh,bx/1000,cy/1000)*o.wall.cryptScale-49335,b=sdf(sh,bx/1000,cy/1000)*1000;
+if(earlyFront(t,b)>94&&b>mx(earlyFloor(t-88),earlyFloor(t+88))+95&&
+h2(vI,vJ,2121)>0.05+0.29*sstep(280,980,b)){
+crcTubule(x,y,px,basal,crowd,label,true,false);return
+}
+}
+const w=sstep(-150,42,front);
+crcStroma(x,y,px,crowd,label);
+if(w<1){
+const H=$N[3],E=$N[4],Y0=$N[6];$N[3]=$N[4]=$N[6]=0;
+fibro(x,y,px,0.4,161);
+$N[3]=mix($N[3],H,w);$N[4]=mix($N[4],E,w);$N[6]=mix($N[6],Y0,w);
+if(w<0.34)gLab='Submucosa'
+}
+}
+function earlyFloor(u){
+return 478+53*bump(abs(u),789,321)-sstep(810,260,abs(u))*(1240+135*sin(u/137)+78*sin(u/79))
+}
+function earlyFront(t,g){
+const z=mx(0,g-320);
+return mx(575-hyp(t-85,z*0.66),mx(398-hyp(t+458,z*0.59),323-hyp(t-573,z*0.4)))
+}
 function crcLip(t){return (t>36.7&&t<42.55)||(t>50.28&&t<54.68)}
 function crcArc(x,y,d,o){return o.primary&&x< -56800&&d> -0.9?sarc(o.sh,x/1000,y/1000):0}
 function crcEdge(x,y,d,o,t){
@@ -18234,6 +18340,9 @@ return crcAnaplasia(x,y,px,0,true)
 if(p>0.53)return crcCribriform(x,y,px,crowd,label,true);
 early=p<0.24
 }
+crcTubule(x,y,px,basal,crowd,label,early,o.primary)
+}
+function crcTubule(x,y,px,basal,crowd,label,early,primary){
 if(basal<=0)return crcStroma(x,y,px,crowd,label);
 const thickness=crcLining(x,y,early);
 if(basal>thickness){
@@ -18242,7 +18351,7 @@ gLab=label+' · dirty necrosis';crcDebris(x,y,px)
 }else{
 gLab=label+' · gland lumen';$N[4]+=0.041;$N[3]+=0.025}
 return}
-gLab=early?(o.primary?'Adenocarcinoma':label)+' · well-formed glands':label+' · malignant glands';
+gLab=early?(primary?'Adenocarcinoma':label)+' · well-formed glands':label+' · malignant glands';
 let H=0.596,E=0.288;
 if(px<4){
 const t=det(px,1.1,4),h=crcCells(x,y,px,early);

@@ -80,6 +80,10 @@ At **Taenia coli**, compare the free band with the thin longitudinal muscle on e
 
 ![Free taenia, circular and longitudinal muscle, and a myenteric ganglion](taenia.webp)
 
+At the [mesocolic attachment](https://www.drdoubleb.com/histosapiens/#case=earlycolon&finding=mesocolic-attachment&normal=1), connective tissue between the muscle bundles continues into fat. At the [free surface](https://www.drdoubleb.com/histosapiens/#case=earlycolon&finding=free-serosa&normal=1), follow the flat mesothelial nuclei on either side of the white cleft. This narrow potential space is the peritoneal cavity. The fat below belongs to the opposing fold.
+
+![Normal transverse colon at the mesocolic attachment and the free peritoneal surface](colon-surfaces.webp)
+
 Return to **Transverse colon** and zoom in on the fold on the left of the screen. Follow the line of surface epithelium as it turns into each crypt. The narrow white spaces between the rows of goblet cells are the crypt lumens. Trace them down to their rounded ends.
 
 ![Transverse colon, anterior fold and crypt openings before and after correcting the folded lining](colonic-lining.webp)

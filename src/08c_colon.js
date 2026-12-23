@@ -28,6 +28,70 @@ function colicSpread(){
   NEW(add('Liver',EL(-118,637,5.63,4.85,0.34,1),0.52,crcMass,{path:'colon',rough:320,pattern:0.77}));
   NEW(add('Cerebrum',EL(40.2,43.6,2.85,2.55,0.4,0.8),0.38,crcMass,{path:'colon',rough:140,pattern:0.44}))
 }
+
+// A malignant sessile polyp opposite the same taenia. Work in the normal
+// fold's coordinates, extending the distance grid only on the first visit.
+// Each shoulder falls between both native crypts (78 µm) and surface
+// cells (6.6 µm). Fit twelve whole pairs of dysplastic glands per side.
+function earlyColon(x,y,px,d,o){
+  if(!o.fold){
+    o.fold=widen(o.wall.lining,2.55,true);
+    retainFields(o,'fold')
+  }
+  const sh=o.fold,X=x/1000,Y=y/1000,g=sdf(sh,X,Y)*1000;
+  if(g< -2310||g>1450)return false;
+  // The normals of the unraised fold converge in the lumen. Across
+  // the dome space the glands by distance on the section instead.
+  const u=sarc(sh,X,Y)*o.wall.cryptScale-49335,a=abs(u),
+    v=mix(u,y-673180,0.76*sstep(0,-1560,g)),edge=2145-abs(v);
+  if(edge<=0)return false;
+  const h=sstep(2145,440,abs(v))*(1770+115*cos((v+275)/326)+74*sin(v/164)),
+    depth=g+h;
+  if(depth<0)return false;
+  const floor=earlyFloor(u);
+  if(g<floor){
+    const q=v*(2136/2145);
+    adenomaGlands(x,y,px,depth,q,floor+h,sstep(0,245,edge),v<0?-2136:2136);
+    gLab='Adenocarcinoma · residual adenoma';return
+  }
+  if(a>=1210)return false;
+  // The thin muscularis mucosae bends down, then thins to two ends on
+  // either side of the breach. The proper muscle and taenia are untouched.
+  const lip=sstep(665,994,a),mm=floor+42*lip;
+  if(g<mm){
+    if(a>=1110)return false;
+    gLab='Muscularis mucosae';smusL(49335+u,g+478-floor,px);return
+  }
+  const front=earlyFront(u,g);
+  if(g>=520&&front< -150)return false;
+  const crowd=crcCrowd(x,y),label='Invasive adenocarcinoma';
+  // Admit or reject each whole gland by its centre in the original
+  // wall. A rim of fibroblasts and lymphocytes extends past the glands.
+  if(front> -75){
+    const basal=crcField(x,y,crowd),k=(2019&15)*80,
+      cx=sides[k+78],cy=sides[k+79]-crcShear(cx,2018),bx=cx-crcShear(cy,2017),
+      t=sarc(sh,bx/1000,cy/1000)*o.wall.cryptScale-49335,b=sdf(sh,bx/1000,cy/1000)*1000;
+    if(earlyFront(t,b)>94&&b>mx(earlyFloor(t-88),earlyFloor(t+88))+95&&
+       h2(vI,vJ,2121)>0.05+0.29*sstep(280,980,b)){
+      crcTubule(x,y,px,basal,crowd,label,true,false);return
+    }
+  }
+  const w=sstep(-150,42,front);
+  crcStroma(x,y,px,crowd,label);
+  if(w<1){
+    const H=oH,E=oE,Y0=oY;oH=oE=oY=0;
+    fibro(x,y,px,0.4,161);
+    oH=mix(oH,H,w);oE=mix(oE,E,w);oY=mix(oY,Y0,w);
+    if(w<0.34)gLab='Submucosa'
+  }
+}
+function earlyFloor(u){
+  return 478+53*bump(abs(u),789,321)-sstep(810,260,abs(u))*(1240+135*sin(u/137)+78*sin(u/79))
+}
+function earlyFront(t,g){
+  const z=mx(0,g-320);
+  return mx(575-hyp(t-85,z*0.66),mx(398-hyp(t+458,z*0.59),323-hyp(t-573,z*0.4)))
+}
 // Lengths along the mass, in mm from the first vertex above. The two
 // raised lips face the lumen on either side of the ulcer. The surviving
 // mucosa follows the surface and the glands open along it.
@@ -158,6 +222,9 @@ function crcGland(x,y,px,o,depth,label,crowd){
     if(p>0.53)return crcCribriform(x,y,px,crowd,label,true);
     early=p<0.24
   }
+  crcTubule(x,y,px,basal,crowd,label,early,o.primary)
+}
+function crcTubule(x,y,px,basal,crowd,label,early,primary){
   if(basal<=0)return crcStroma(x,y,px,crowd,label);
   const thickness=crcLining(x,y,early);
   if(basal>thickness){
@@ -166,7 +233,7 @@ function crcGland(x,y,px,o,depth,label,crowd){
     }else{
       gLab=label+' · gland lumen';oE+=0.041;oH+=0.025}
     return}
-  gLab=early?(o.primary?'Adenocarcinoma':label)+' · well-formed glands':label+' · malignant glands';
+  gLab=early?(primary?'Adenocarcinoma':label)+' · well-formed glands':label+' · malignant glands';
   let H=0.596,E=0.288;
   if(px<4){
     const t=det(px,1.1,4),h=crcCells(x,y,px,early);
