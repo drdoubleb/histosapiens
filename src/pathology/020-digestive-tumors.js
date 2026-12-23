@@ -35,7 +35,7 @@ register([
       {...depth,t:"Through the muscularis propria",
         s:"Find the thick pink muscle on the right in Normal. In Advanced, the tumor crosses that layer into mesocolic fat, a pT3 pattern of local invasion. The nodal and distant deposits are separate staging findings."},
       {id:'adenomatous-shoulder',t:"Adenomatous shoulder",x:-61.35,y:677.86,w:1300,pl:1,
-        s:"Residual adenoma lines the raised edge of the ulcer. Follow the fork in a surface tubule into two irregular glands on the right. Other glands appear separate in this section."},
+        s:"Residual adenoma lines the raised edge of the ulcer. Follow the fork in a surface tubule into two irregular glands on the right. Nearby, longer glands follow the same direction before bending away into the stroma."},
       {id:'well-formed-glands',t:"Well-formed invasive glands",x:-60.51,y:677.693,w:750,pl:1,
         s:"Beneath the adenoma, separate glands of unequal size lie at different angles in reactive stroma. Many still have a recognizable lumen."},
       {id:'invasive-glands',t:"Invasive glands",x:-56.844,y:672.466,w:610,pl:1,

@@ -49,16 +49,42 @@ function outerSurface(){
   }
   return rim
 }
+// Look out from the lumen at each shoulder. The surface should turn
+// continuously from whole crypts to adenomatous tubules, without an
+// exposed wedge of stroma or an abrupt step at the join.
+function shoulders(){
+  E.setPathology('colon');
+  for(const [x,y,start,end] of [[-63700,671300,-110,9],[-57310,680284,-147,0]]){
+    const radii=[],parts=new Set();
+    for(let angle=start;angle<=end;angle+=0.5){
+      const a=angle*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+      const ray=r=>E.identify(x+r*c,y+r*s,1).part;
+      let lo=0,hi=1000;
+      for(let j=0;j<14;j++){
+        const m=(lo+hi)/2;
+        if(ray(m)==='Lumen')lo=m;else hi=m
+      }
+      const part=ray(hi+4),n=radii.length;
+      assert.match(part,/^(Surface epithelium|Crypt of Lieberkühn|Crypt lumen|Goblet cell|Intraepithelial lymphocyte|Adenocarcinoma · residual adenoma)$/);
+      if(n>1)assert.ok(Math.abs(hi-2*radii[n-1]+radii[n-2])<4,'Step at shoulder '+y+' at '+angle+'°');
+      radii.push(hi);parts.add(part)
+    }
+    for(const p of ['Crypt lumen','Adenocarcinoma · residual adenoma'])assert.ok(parts.has(p))
+  }
+  E.setPathology('')
+}
 // Trace the actual open lumen on the section. Labels alone would also
 // pass for an isolated gland with a stromal gap beneath the adenoma.
-function glandConnection(id,x,y,w,h,targets){
+function glandConnection(id,x,y,w,h,targets,fromSurface=true){
   E.setPathology(id);
   const img=raster(E,(x+w)/1000,(y+h)/1000,2*w,w,h),
     seen=new Uint8Array(w*h),queue=[];
   function visit(p){
     if(!seen[p]&&img[4*p+1]>218){seen[p]=1;queue.push(p)}
   }
-  for(let j=0;j<h;j++)visit(w*j);
+  const pixel=(X,Y)=>Math.floor((Y-y)/2)*w+Math.floor((X-x)/2);
+  if(fromSurface)for(let j=0;j<h;j++)visit(w*j);
+  else visit(pixel(...targets[0]));
   for(let i=0;i<queue.length;i++){
     const p=queue[i];
     if(p%w)visit(p-1);
@@ -68,7 +94,7 @@ function glandConnection(id,x,y,w,h,targets){
   }
   for(const [X,Y] of targets){
     assert.match(E.identify(X,Y,1).part,/gland lumen/);
-    assert.ok(seen[Math.floor((Y-y)/2)*w+Math.floor((X-x)/2)],id+' closed lumen at '+X+', '+Y)
+    assert.ok(seen[pixel(X,Y)],id+' closed lumen at '+X+', '+Y)
   }
   E.setPathology('')
 }
@@ -170,8 +196,16 @@ for(const sex of [0,1]){
   assert.equal(hit(-64,686.414).part,'Mesothelium');
   assert.equal(hit(-63.9,685.304,0.5).part,'Ganglion cell');
   invasionDepth();
+  shoulders();
   glandConnection('earlycolon',-57120,673128,478,148,[[-56220,673270]]);
   glandConnection('colon',-61680,677696,422,152,[[-61003,677839],[-60901,677922]]);
-  glandConnection('colon',-62710,672910,310,340,[[-62184,672968]])
+  glandConnection('colon',-62710,672910,310,340,[[-62184,672968]]);
+  // These profiles turn out of the section before reaching the surface.
+  // Trace from the deep lumen along the lower shoulder and into both
+  // limbs of the fork on the upper shoulder.
+  for(const id of ['colon','fap']){
+    glandConnection(id,-61150,677660,170,86,[[-60847,677710],[-60986,677768],[-61121,677777]],false);
+    glandConnection(id,-62595,672660,110,155,[[-62417,672694],[-62533,672933],[-62571,672846]],false)
+  }
 }
 console.log('Haustral grooves, continuous transverse colon lining, three taeniae, enteric plexuses, free serosa, continuous tumor glands and cancer invasion depth passed in both anatomies.');

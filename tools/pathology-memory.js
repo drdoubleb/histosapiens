@@ -64,9 +64,13 @@ const polyp=()=>sample('earlycolon',-54.39,673,1),
 assert.ok(!earlyWall.fold);
 const initialPolyp=polyp(),fold=earlyWall.fold;
 assert.ok(fold&&fold!==lining);
-sample('colon',-54.39,673,1);
-assert.ok(earlyWall.fold===fold);
+const turn=()=>sample('colon',-63.43,670.92,1),
+  primary=ev("PL[1].lesions.get('colon')[0].o"),
+  initialTurn=turn();
+assert.ok(earlyWall.fold===fold&&primary.turns);
 ka();skin();
 assert.ok(!earlyWall.fold&&earlyWall.wall.lining===lining);
+assert.ok(!primary.turns&&primary.wall.lining===lining);
 assert.deepEqual(polyp(),initialPolyp);
+assert.deepEqual(turn(),initialTurn);
 console.log('Pathology geometry released, shared and rebuilt consistently.');

@@ -25,28 +25,41 @@ function adenomaCells(t,d,px,seed){
 
 // Position each stromal nucleus in the same coordinates as the glands.
 // A whole nucleus is admitted only if its own centre clears the lining.
-function adenomaLamina(x,y,px,q,d,tm,edge,field){
-  gLab='Tubular adenoma · lamina propria';
-  const w=det(px,1,5);
+function adenomaLamina(x,y,px,q,d,tm,edge,field,earlyV){
+  // The lamina propria is continuous across the change in epithelium.
+  // Keep the normal mix of mucosal cells and let the matrix become
+  // slightly more eosinophilic over the next few adenomatous tubules.
+  const w=det(px,1.35,5.5),m=edge?sstep(0,290,abs(q-edge)):1;
+  oE+=0.3+0.041*m+0.166*secDetail*speck(x*0.05-y*0.06,y*0.27+x*0.21);
   let h=0;
   if(w){
-    voro(q,d,9.3,0.74,2066);
-    if(vF<3+px&&h2(vI,vJ,2077)<0.67){
-      const dx=vDx,dy=vDy,a=q-dx,b=d-dy;
-      let space;
-      if(tm){
-        space=sMin(adenomaTube(a,b,tm),b,24)-26;
-        if(edge)space=mn(space,abs(edge)-abs(a))
+    if(tm){
+      const early=earlyV!==undefined;
+      if(early){q=earlyV+49335;d-=earlyRise(earlyV)}
+      voro(q,d,10.6,0.59,132);
+      if(vF<5+0.5*px&&h2(vI,vJ,133)<0.73){
+        const a=q-vDx,b=d-vDy;
+        let space;
+        if(early)space=earlyRoom(a-49335,b);
+        else{
+          space=mn(tm-b,sMin(adenomaTube(a,b,tm),b,24)-26);
+          // The arc can run either way from the last normal crypt.
+          if(edge)space=mn(space,q<edge?edge-a:a-edge)
+        }
+        if(space>1.4)h=mucosalCell(px,w,space,cellInr(vI,vJ,10.6,0.59,132),false)
       }
-      else{
+    }else{
+      voro(q,d,9.3,0.74,2066);
+      if(vF<3+px&&h2(vI,vJ,2077)<0.67){
+        const dx=vDx,dy=vDy,a=q-dx,b=d-dy;
         unitBorder(a,b,116,0.56,2075,38,1);
-        space=field?fapLaminaSpace(a,b,field):mx(5.6-vBS,vF-62)
+        const space=field?fapLaminaSpace(a,b,field):mx(5.6-vBS,vF-62);
+        if(space>2.66)h=nucl(dx,dy,2.51,2.24,1,0,px,2.16,0.21)
       }
-      if(space>2.66)h=nucl(dx,dy,2.51,2.24,1,0,px,2.16,0.21)
     }
   }
-  oE+=0.341+(w?0.154*w*speck(x*0.18,y*0.27):0);
-  oH+=0.024+mix(0.086,h,w)
+  oH+=0.02+0.004*m+mix(0.076+0.01*m,h,w);
+  gLab='Tubular adenoma · lamina propria'
 }
 
 let adenomaOffset=0,adenomaEnd=0,adenomaIndex=0,adenomaLength=0;
@@ -88,7 +101,7 @@ function adenomaQ(t,depth){
 // t and depth are in µm along the exposed surface and perpendicular
 // to it. Pairs of tubes occasionally share an opening and then fork.
 // Use the same lining on a remnant beside an invasive carcinoma.
-function adenomaGlands(x,y,px,depth,t,thickness=550,warp=1,edge=0){
+function adenomaGlands(x,y,px,depth,t,thickness=550,warp=1,edge=0,earlyV){
   const detail=detL(px,8,58);
   gLab='Tubular adenoma · low-grade dysplasia';
   if(detail){
@@ -107,7 +120,7 @@ function adenomaGlands(x,y,px,depth,t,thickness=550,warp=1,edge=0){
         sstep(24,0,abs(crypt-depth))*(edge?sstep(0,15,abs(q-edge)):1);
       if(surface&&edge)arc+=(adenomaPitch*Math.round(edge/adenomaPitch)-edge)*sstep(35,0,abs(q-edge));
       adenomaCells(arc,d,px,surface?509:adenomaIndex)
-    }else adenomaLamina(x,y,px,q,depth,thickness,edge)
+    }else adenomaLamina(x,y,px,q,depth,thickness,edge,null,earlyV)
   }
   if(detail<1){
     oH=mix(0.311,oH,detail);oE=mix(0.22,oE,detail);oY=mix(0.048,oY,detail)

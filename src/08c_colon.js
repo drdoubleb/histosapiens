@@ -11,15 +11,16 @@ function colicTumour(){
     [-63.2,673],[-63.7,671.7]];
   // FAP shares the primary, without the deposits of the metastatic case.
   const mass=mkShape(crSpline(margin,true,0.25),1.1,0.06,true);
-  for(const path of ['colon','fap'])NEW(add('Transverse colon',mass,0.65,crcMass,
-    {path,primary:true,rough:430}));
+  const primaries=['colon','fap'].map(path=>NEW(add('Transverse colon',mass,0.86,crcMass,
+    {path,primary:true,rough:430})));
   // Hilum towards the mesenteric root, afferent lymphatics from the bowel.
   function node(x,y,a,b,ang,tx,ty,u,v,pattern){
     const name='Middle colic lymph node',s=sin(ang),c=cos(ang);
     NEW(add(name,EL(tx,ty,u,v,ang,0.65),0.31,crcMass,{path:'colon',rough:90,pattern}));
     NEW(add(name,EL(x,y,a,b,ang,1.7),0,lymphNode,{hil:[x+b*s,y-b*c,-s,c]}))}
   node(-52,664.2,3.12,2.42,0.67,-52.47,664.87,2.28,1.30,0.51);
-  node(-43.8,655.9,2.48,1.91,0.85,-44.5,656.47,1.32,0.73,0.37)
+  node(-43.8,655.9,2.48,1.91,0.85,-44.5,656.47,1.32,0.73,0.37);
+  return primaries
 }
 // Two rounded deposits in the right hepatic lobe and a less common one
 // straddling the grey–white junction in a cerebral gyrus.
@@ -51,9 +52,13 @@ function earlyColon(x,y,px,d,o){
   if(g<floor){
     const rim=earlyRim(v,h);
     if(depth<rim){
-      const q=v*(2136/2145),w=sstep(178,306,abs(q))*sstep(0,245,edge);
-      adenomaGlands(x,y,px,depth,q,rim,w,v<0?-2136:2136)
-    }else earlyProfiles(x,y,px,o);
+      const q=v*(2136/2145);
+      adenomaGlands(x,y,px,depth,q,rim,earlyWarp(q,v),v<0?-2136:2136,v)
+    }else if(!earlyProfiles(x,y,px,o)){
+      adenomaLamina(x,y,px,v,depth,rim,0,null,v)
+    }
+    if(gLab==='Tubular adenoma · lamina propria'&&a<1090&&g>floor-196)
+      crcBasalStroma(x,y,px,g-floor,sstep(1090,665,a));
     gLab='Adenocarcinoma · residual adenoma';return
   }
   if(a>=1210)return false;
@@ -94,6 +99,18 @@ function earlyColon(x,y,px,d,o){
 function earlyAxis(u,g,y){return mix(u,y-673180,0.76*sstep(0,-1560,g))}
 function earlyRise(v){
   return sstep(2145,440,abs(v))*(1605+76*cos((v+275)/326)+65*sin(v/164)+26*sin(v/73))
+}
+// Count stromal cells from the original wall, including the spaces
+// beneath the open tubules. Mapping their nuclei along a steeply rising
+// crypt instead would stretch them and leave a seam under its base.
+function earlyWarp(q,v){return sstep(178,306,abs(q))*sstep(0,245,2145-abs(v))}
+function earlyRoom(v,g){
+  const h=earlyRise(v),d=g+h,rim=earlyRim(v,h),q=v*(2136/2145);
+  if(abs(v)>=2145)return cryptRoom(49335+v,g,520,true);
+  const room=earlyFloor(v)-g;
+  if(d>=rim)return room;
+  const tube=adenomaTube(mix(q,adenomaQ(q,d),earlyWarp(q,v)),d,rim);
+  return mn(room,sMin(tube,d,24)-26)
 }
 function earlyRim(v,h){
   const cap=377+73*sin(v/157)+52*cos(v/92);
@@ -150,11 +167,8 @@ function earlyProfiles(x,y,px,o){
     h=earlyRise(t);
   if(g+h>earlyRim(t,h)+98&&g<earlyFloor(t)-87&&g<earlyFloor(t-72)-75&&g<earlyFloor(t+72)-75&&
     earlyInside(o,cx-57,cy-65)&&earlyInside(o,cx-57,cy+65))
-    adenomaOblique(x,y,px,u,v);
-  else{
-    fibro(x,y,px,0.39,2122);
-    cellsN(x,y,px,11,0.44,2.76,2.18,0.25,2123)
-  }
+    return adenomaOblique(x,y,px,u,v);
+  return false
 }
 // On the steep shoulders a centre can lie below the base of the
 // surface tubules while a corner would still cut through them.
@@ -164,16 +178,105 @@ function earlyInside(o,x,y){
     h=earlyRise(t);
   return g+h>earlyRim(t,h)+22&&g<earlyFloor(t)
 }
+// At each outer shoulder a short curve turns from the last whole normal
+// crypt onto the raised adenoma. Use the tangents to the two real surfaces,
+// placing the endpoints between crypts (78 µm) and tube pairs (178 µm).
+function crcTurn(o,side){
+  const native=side>0?4290:39468,lip=178*(side>0?200:306),
+    a=crcAnchor(o.wall.lining,native/o.wall.cryptScale,-side),
+    b=crcAnchor(o.sh,lip/1000,side),h=side>0?0.55:0.307,p=[];
+  // Space the glands halfway down the mucosa. Equal intervals at the
+  // free edge alone would stretch the cells at the bases around a bend.
+  const mid=0.164;
+  for(let i=0;i<=96;i++){
+    const t=i/96,u=1-t,k=t*t*(1+2*u);
+    const dx=2*u*t*(b[0]-a[0])+h*(u*(u-2*t)*a[2]+t*(t-2*u)*b[2]),
+      dy=2*u*t*(b[1]-a[1])+h*(u*(u-2*t)*a[3]+t*(t-2*u)*b[3]),
+      r=side*mid/hyp(dx,dy);
+    p.push(mix(a[0],b[0],k)+3*h*u*t*(u*a[2]-t*b[2])-r*dy,
+      mix(a[1],b[1],k)+3*h*u*t*(u*a[3]-t*b[3])+r*dx)
+  }
+  const c=mkCurve(p,1.08,0.014);
+  return {a,b,native,lip,c,mid,pairs:Math.round(c.L/0.178)}
+}
+function crcAnchor(sh,s,side){
+  const r={pts:sh.poly,cum:sh.cum},u=curvePt(r,s-0.03,0),v=curvePt(r,s+0.03,0);
+  return [...curvePt(r,s,0),side*(v[0]-u[0])/0.06,side*(v[1]-u[1])/0.06]
+}
+// Return a negative value on the normal side, a positive one in the
+// new mucosa, and zero where the underlying tumor still draws the field.
+function crcShoulder(x,y,px,o,t,depth){
+  const side=t<40?1:-1,X=x/1000,Y=y/1000;
+  if(!o.turns){
+    o.turns=[crcTurn(o,1),crcTurn(o,-1)];
+    retainFields(o,'turns')
+  }
+  const {a,b,c,lip,native,pairs,mid}=o.turns[side>0?0:1],
+    enter=(X-a[0])*a[2]+(Y-a[1])*a[3],exit=(X-b[0])*b[2]+(Y-b[1])*b[3];
+  if(!curveAt(c,X,Y))return 0;
+  const sh=o.wall.lining,g=1000*sdf(sh,X,Y),s=cvS*1000,L=c.L*1000,
+    first=sstep(0,L*0.23,s),last=sstep(0.81*L,L,s),
+    D=mix(mix(g,1000*(mid-side*cvN),first),depth,last);
+  if(D>555||abs(cvN)>0.95){
+    if(depth<36&&g>=0&&g<520&&enter>0&&exit<0)
+      return crcReaction(x,y,px,o,depth,true)?1:0;
+    return 0
+  }
+  if(!first&&enter< -0.01||last===1&&exit>0.016)return 0;
+  const n=first<1?side*(native-sarc(sh,X,Y)*o.wall.cryptScale):0,
+    span=pairs*178,q=mix(mix(n,span*s/L,first),span+side*(1000*t-lip),last);
+  if(q<0||q>span)return 0;
+  if(D<0)return -1;
+  const length=478-38*sstep(0,span,q)-92*sin(PI*q/span)**2,
+    muscle=42*sstep(0.53*span,0,q);
+  if(D<length){
+    const edge=lip-side*span;
+    adenomaGlands(x,y,px,D,edge+q*side,length,0.62*sstep(0,224,q)*sstep(span,span-178,q),edge);
+    if(gLab==='Tubular adenoma · lamina propria'&&D>length-196)
+      crcBasalStroma(x,y,px,D-length,sstep(0.2*span,0.56*span,q));
+    gLab='Adenocarcinoma · residual adenoma'
+  }else if(D<length+muscle){
+    smusL(native-side*q,478+D-length,px);gLab='Muscularis mucosae'
+  }else if(depth<36&&g<520){
+    crcReaction(x,y,px,o,depth,true)
+  }else return 0;
+  return 1
+}
+// Reactive collagen extends different distances up between gland bases.
+// Leave the epithelium and lumen intact, and spare the ends over muscle.
+function crcBasalStroma(x,y,px,offset,strength){
+  if(!strength)return;
+  const w=strength*sstep(-196+85*vnoise(x/110,y/110,2125),-2,offset);
+  if(!w)return;
+  const H=oH,E=oE,Y=oY,R=oR;
+  oH=oE=oY=oR=0;
+  crcStroma(x,y,px,crcCrowd(x,y),'Invasive adenocarcinoma');
+  oH=mix(H,oH,w);oE=mix(E,oE,w);oY=mix(Y,oY,w);oR=R*(1-w)
+}
+// Recover the local collagen and muscle between the outermost glands.
+// The reactive cell density builds up as the native bundles disappear.
+function crcReaction(x,y,px,o,depth,under){
+  const host=o.wall,X=x/1000,Y=y/1000,d=sdf(host.sh,X,Y);
+  if(under){fibro(x,y,px,0.4,161);gLab='Submucosa'}
+  else if(d>=host.ext||sdf(host.lining,X,Y)<0.52||host.fn(x,y,px,d,host)===false)return false;
+  const H=oH,E=oE,Y0=oY,R=oR,label=gLab,w=sstep(-172,36,depth);
+  oH=oE=oY=oR=0;
+  crcStroma(x,y,px,crcCrowd(x,y),'Invasive adenocarcinoma');
+  oH=mix(H,oH,w);oE=mix(E,oE,w);oY=mix(Y0,oY,w);oR=R*(1-w);
+  if(w<0.5)gLab=label;
+  return true
+}
 // Lengths along the mass, in mm from the first vertex above. The two
 // raised lips face the lumen on either side of the ulcer. The surviving
 // mucosa follows the surface and the glands open along it.
-function crcLip(t){return (t>36.7&&t<42.55)||(t>50.28&&t<54.68)}
-function crcArc(x,y,d,o){return o.primary&&x< -56800&&d> -0.9?sarc(o.sh,x/1000,y/1000):0}
+function crcLip(t){return (t>35.6&&t<42.55)||(t>50.28&&t<54.468)}
+function crcArc(x,y,d,o){return o.primary&&(x< -56800||y>678100)&&d> -0.9?sarc(o.sh,x/1000,y/1000):0}
 function crcEdge(x,y,d,o,t){
   let rough=o.rough;
   if(t){
-    const lip=mx(sstep(36,36.7,t)*sstep(43,42.55,t),sstep(49.8,50.28,t)*sstep(55.25,54.68,t));
-    rough-=385*lip
+    const lip=mx(sstep(33.45,34.15,t)*sstep(43,42.55,t),sstep(49.8,50.28,t)*sstep(55.84,55.17,t));
+    rough-=385*lip;
+    rough*=1-mx(sstep(33.64,34.04,t)*sstep(36.3,35.6,t),sstep(54.17,54.47,t)*sstep(55.75,55.3,t))
   }
   return -d*1000+rough*(vnoise(x/550,y/550,2001)+0.46*vnoise(x/165,y/165,2002)-0.73)
 }
@@ -204,7 +307,41 @@ function crcBranch(x,y,px,u,depth,o){
     if(d<best){arc=(dx>0?1:-1)*(end-depth+10*PI)+k*977.3;id=k}
     best=sMin(best,d,12)
   }
-  const width=26-5*sstep(355,525,depth);
+  return crcBranchWall(x,y,px,u,depth,o,best,26-5*sstep(355,525,depth),arc,id)
+}
+// Tangential cuts through the same field of glands. From an existing
+// deep lumen, follow the long axis of the surface crypts back towards
+// the mucosa. These turn out of section before reaching the surface.
+// Each pair of points is (arc, depth) in µm, followed by the bend.
+const crcLong=[
+  [38167,666,38087,488,18],[38167,666,38209,525,8],
+  [39290,750,39353,530,-34],[40005,648,39952,489,12],
+  [40467,614,40419,511,11],[40548,691,40575,485,-15],
+  [40719,747,40741,538,3],[41097,746,41054,478,23],
+  [41277,581,41363,481,6],[41548,535,41438,663,7],
+  [50602,715,50604,507,28],[51197,682,51186,522,-23],
+  [51197,682,51286,493,4],[51583,618,51509,487,6],
+  [51855,745,51788,477,20],[51855,745,51895,523,-11],
+  [52224,672,52106,509,22],[52490,742,52594,482,-13]
+];
+function crcLongGland(x,y,px,u,depth,o){
+  let best=90,arc=0,id=0;
+  for(let j=0;j<crcLong.length;j++){
+    const p=crcLong[j],du=u-p[0];
+    if(du< -210)break;
+    if(du>210)continue;
+    const a=p[1],b=p[3],s=a>b?1:-1,h=(depth-b)*s;
+    if(h< -46||(depth-a)*s>46)continue;
+    const w=sstep(a,b,depth),k=p[2],
+      dx=u-mix(p[0],k,w)+4*w*(1-w)*p[4]+6*sin(depth/23+k),
+      r=13+4*sin(depth/29+j)+8*(vnoise(x/33,y/43,2126)-0.5),
+      d=hyp(dx,mx(0,mx(-h,(depth-a)*s)))-r;
+    if(d<best){arc=cryptQ(-h,dx,k,0,-6);id=k}
+    best=sMin(best,d,15)
+  }
+  return crcBranchWall(x,y,px,u,depth,o,best,22,arc,id)
+}
+function crcBranchWall(x,y,px,u,depth,o,best,width,arc,id){
   if(best>=width)return false;
   // Round the mouths into the existing gland, keeping its own nuclei
   // where the receiving wall is nearer. Match crcGland's centre test.
@@ -231,16 +368,19 @@ function crcBranch(x,y,px,u,depth,o){
 }
 function crcMass(x,y,px,d,o){
   const t=crcArc(x,y,d,o),depth=d< -0.8?800:crcEdge(x,y,d,o,t);
+  if(o.primary&&depth<620&&(t>33.1&&t<36.2||t>53.92&&t<56.48)){
+    const r=crcShoulder(x,y,px,o,t,depth);
+    if(r)return r>0
+  }
+  if(o.primary&&depth> -172&&depth<36&&!crcLip(t)&&crcReaction(x,y,px,o,depth,false))return;
   if(depth<0)return false;
   if(depth>310&&depth<760&&px<32&&crcLip(t)&&crcBranch(x,y,px,1000*t,depth,o))return;
+  if(depth>=440&&depth<800&&px<32&&(t>37.3&&t<42.1||t>50.5&&t<53.7)&&crcLongGland(x,y,px,t*1000,depth,o))return;
   if(depth<440&&crcLip(t)){
-    adenomaGlands(x,y,px,depth,1000*t,440);
-    if(depth>240&&gLab==='Tubular adenoma · lamina propria'){
-      const w=sstep(240+135*vnoise(x/110,y/110,2125),438,depth),H=oH,E=oE,Y=oY;
-      oH=oE=oY=0;
-      crcStroma(x,y,px,crcCrowd(x,y),'Invasive adenocarcinoma');
-      oH=mix(H,oH,w);oE=mix(E,oE,w);oY=mix(Y,oY,w)
-    }
+    const border=t<45?35600:54468;
+    adenomaGlands(x,y,px,depth,1000*t,440,sstep(0,173,abs(1000*t-border)),border);
+    if(depth>244&&gLab==='Tubular adenoma · lamina propria')
+      crcBasalStroma(x,y,px,depth-440,1);
     gLab='Adenocarcinoma · residual adenoma';return}
   if(o.primary&&depth<235&&x< -57800&&y>673050&&y<676350&&
      depth<155+143*(vnoise(x/113,y/113,2003)-0.5)){
@@ -329,9 +469,9 @@ function crcGland(x,y,px,o,depth,label,crowd){
   let early=false;
   if(o.primary||depth<410){
     const a=sides[k+78],b=sides[k+79]-crcShear(a,2018),c=a-crcShear(b,2017);
-    if(depth<410||o.primary&&c< -56800&&depth<740){
+    if(depth<410||o.primary&&(c< -56800||b>678100)&&depth<740){
       const d=sdf(o.sh,c/1000,b/1000),t=crcArc(c,b,d,o),e=crcEdge(c,b,d,o,t);
-      if(e<125||crcLip(t)&&e<535)
+      if(e<125||(crcLip(t)||t>=34.4&&t<=35.6||t>=54.468&&t<55.18)&&e<535)
         return crcStroma(x,y,px,crowd,label)
     }
     if(o.primary){

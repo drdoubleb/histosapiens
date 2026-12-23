@@ -74,7 +74,11 @@ Compare the two middle colic nodes with the normal slide. Each contains a partia
 
 ### From the ulcer edge to the invasive front
 
-Start at the [adenomatous shoulder](https://www.drdoubleb.com/histosapiens/#case=colon&finding=adenomatous-shoulder). Trace the narrow lumen of a dysplastic tubule from its opening on the left through a fork into two dilated glands. Look on either side for separate profiles at irregular angles in the reactive stroma. At **Invasive glands**, look for granular debris and nuclear fragments in the lumina, the “dirty necrosis” of colorectal adenocarcinoma.
+Follow the row of normal crypts onto each raised margin. The thin muscularis mucosae curves beneath the glands and tapers toward the tumor. The epithelium changes from pale, goblet cell-rich crypts to crowded dysplastic tubules. The lamina propria continues between them.
+
+![Both margins and the glands just below the surface, with the previous version above and the revised section below](colon-margins.webp)
+
+Start at the [adenomatous shoulder](https://www.drdoubleb.com/histosapiens/#case=colon&finding=adenomatous-shoulder). Trace the narrow lumen of a dysplastic tubule from its opening on the left through a fork into two dilated glands. Some elongated glands follow the direction of the surface tubules for a short distance, then branch or turn into the reactive stroma. Others appear as separate, rounded profiles where the section cuts across them. At **Invasive glands**, look for granular debris and nuclear fragments in the lumina, the “dirty necrosis” of colorectal adenocarcinoma.
 
 ![Irregular invasive glands and luminal debris in the primary tumor, 610 micrometres wide](glands.webp)
 
