@@ -62,6 +62,7 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
         ['ovarian cancer','hgsc'],['myxofibrosarcoma','mfs'],['low-grade fibromyxoid sarcoma','lgfms'],
         ['Polycythaemia','pv'],['Essential thrombocythemia','et'],['prefibrotic PMF','pre-pmf'],['prePMF','pre-pmf'],['PMF','pmf'],['BCR::ABL1','cml'],
         ['porokeratosis','porokeratosis'],['cornoid lamella','porokeratosis'],
+        ['tongue SCC','tonguescc'],['larynx SCC','larynxscc'],['skin SCC','skinscc'],['keratoacanthoma','ka'],
         ['lichen sclerosus','lichen-sclerosus'],['alopecia areata','alopecia'],
         ['UC','uc'],['ulcerative colitis','uc'],["Crohn's",'crohn'],['Crohns','crohn'],
         ['celiac disease','celiac'],['Alzheimer disease','alzheimers'],['DJD','oa'],
@@ -81,6 +82,21 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
         ['Homer Wright rosette','med'],['FTC','ftc'],['GCTB','gct'],['atherosclerosis','athero'],['ccRCC','rcc']]){
       await visit(query);
       assert.equal(await pg.evaluate(()=>histo.pathology()),id,query)
+    }
+    // The two precursor names should open their own fields in the skin case.
+    for(const [query,finding] of [['actinic keratosis','actinic-keratosis'],['SCC in situ','scc-in-situ']]){
+      await visit(query);
+      assert.equal(await pg.evaluate(()=>histo.pathology()),'skinscc',query);
+      await pg.waitForFunction(id=>new URLSearchParams(location.hash.slice(1)).get('finding')===id,finding)
+    }
+    await visit('advanced glottic SCC');
+    assert.equal(await pg.evaluate(()=>histo.pathology()),'glotticscc');
+    await pg.waitForFunction(()=>!histo.flying());
+    const glottis=await pg.evaluate(()=>histo.view());
+    for(const [button,id] of [['showCase','larynxscc'],['showNormal',''],['showOther','glotticscc']]){
+      await pg.click('#'+button);
+      assert.equal(await pg.evaluate(()=>histo.pathology()),id);
+      assert.deepEqual(await pg.evaluate(()=>histo.view()),glottis)
     }
     // An abbreviation should open the disease overview even if the
     // same letters occur in a more specific finding.

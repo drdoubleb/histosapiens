@@ -207,6 +207,34 @@ At higher power, look for tightly packed cells with very little visible cytoplas
 
 This [histologic pattern](https://pmc.ncbi.nlm.nih.gov/articles/PMC8095556/) is strongly associated with sonic hedgehog (SHH) activation. Molecular testing establishes the tumor group. A related pattern, medulloblastoma with extensive nodularity, has larger, often coalescing nodules with little intervening primitive tumor. The slide illustrates the desmoplastic/nodular pattern.
 
+## Squamous cell carcinoma of the tongue
+
+Open the [dorsal tongue](https://www.drdoubleb.com/histosapiens/#case=tonguescc) on the sagittal section. The pointed filiform papillae stop on either side of a plaque. Find the transition from the orderly basal row to [high-grade dysplasia](https://www.drdoubleb.com/histosapiens/#case=tonguescc&finding=dysplasia). Follow the broad cords down through the lamina propria. Switch to **Normal** at the [deep edge](https://www.drdoubleb.com/histosapiens/#case=tonguescc&finding=muscle-invasion) to see the muscle fibers that the smaller islands interrupt. In the tumor view, the remaining fibers taper and bend around the islands. Lymphocytes follow the fine connective tissue between fibers.
+
+![Normal tongue above the plaque, invasive cords, a keratin pearl, single-cell keratinization and islands among muscle fibers](tongue-scc.webp)
+
+Zoom into the [surface keratin at 50×](https://www.drdoubleb.com/histosapiens/#case=tonguescc&plane=sagittal&x=-60.78503&y=160.44019&zoom=50). The last nucleated cells flatten beneath compact pink keratin. Near the surface the sheets separate along short clefts.
+
+Compare the layers of flattened cells around a [keratin pearl](https://www.drdoubleb.com/histosapiens/#case=tonguescc&finding=keratin-pearl) with [one prematurely keratinized cell](https://www.drdoubleb.com/histosapiens/#case=tonguescc&finding=dyskeratosis). The single cell has dense pink cytoplasm and a small dark nucleus.
+
+## Squamous cell carcinoma of the larynx
+
+Choose **Early** to compare the [two true vocal folds](https://www.drdoubleb.com/histosapiens/#case=larynxscc) in the coronal section. Find the transition to dysplastic epithelium near the upper edge of the lesion. Switch to **Normal** at [Reinke’s space](https://www.drdoubleb.com/histosapiens/#case=larynxscc&finding=reinkes-space) to see the pale, loose superficial lamina propria. Restore the case and trace the nests infiltrating this layer. The vocal ligament is preserved.
+
+![True vocal folds, dysplastic lining, invasion of Reinke’s space, focal keratinization and a mitosis](larynx-scc.webp)
+
+At [high power on the vocal fold](https://www.drdoubleb.com/histosapiens/#case=larynxscc&plane=coronal&x=1.26454&y=238.39622&zoom=58.82352941), the keratin follows the curve of the epithelium beside the airway. This tumor has less conspicuous keratinization than the tongue example. Find the [small pearl](https://www.drdoubleb.com/histosapiens/#case=larynxscc&finding=keratin-pearl) and look for other invasive nests without a pearl. The relationship of the cells to the underlying tissue establishes invasion.
+
+### Advanced glottic squamous cell carcinoma
+
+Open the [deeper example](https://www.drdoubleb.com/histosapiens/#case=glotticscc) and select **Early**, **Advanced** or **Normal** to compare the same field. The two cases have similar changes at the mucosal surface. In the advanced example several tongues of carcinoma cross the [vocal ligament](https://www.drdoubleb.com/histosapiens/#case=glotticscc&finding=vocal-ligament). Nests separate the pink, cross-cut fibers of the [vocalis](https://www.drdoubleb.com/histosapiens/#case=glotticscc&finding=vocalis).
+
+![Normal, early and advanced glottic SCC at six matched positions. The lower front is visible beneath the true fold and the upper front lies beside the ventricle.](advanced-glottic-scc.webp)
+
+Compare the nests [below the true fold](https://www.drdoubleb.com/histosapiens/#case=glotticscc&finding=inferior-front) with those [beside the ventricle](https://www.drdoubleb.com/histosapiens/#case=glotticscc&finding=ventricle). The coronal section shows several fronts of invasion. It cannot show the sequence of growth or the full extent along the length of the cord. Glottic tumors can also spread toward the anterior commissure. See the [review of laryngeal spread by Joshi and colleagues](https://pmc.ncbi.nlm.nih.gov/articles/PMC3624744/).
+
+At the [upper leading edge](https://www.drdoubleb.com/histosapiens/#case=glotticscc&finding=leading-edge), a small island lies in the loose tissue of the [paraglottic space](https://www.drdoubleb.com/histosapiens/#case=glotticscc&finding=paraglottic-space). In a tumor confined to the larynx, invasion of that space meets a [T3 criterion for glottic carcinoma](https://www.cancer.gov/types/head-and-neck/hp/adult/laryngeal-treatment-pdq). This section illustrates the anatomic criterion. It cannot establish vocal fold mobility, exclude more extensive disease elsewhere or determine a complete stage.
+
 ## Lung adenocarcinoma
 
 The peripheral nodule in the right upper lobe has a dense center and a less distinct edge. At the edge, tumor cells line existing alveolar septa. The air spaces remain open. This growth pattern is called lepidic. Switch to **Normal** to follow the same septa without the neoplastic lining.
@@ -531,7 +559,7 @@ The carotid bulb and infrarenal abdominal aorta show plaques along the length of
 
 ## Skin
 
-Choose **Pathology → Skin**. Each of these three H&E cases has eight findings. Switch to **Normal** to compare the same location at the same magnification. The coronal cases work in either anatomy. The vulvar case opens the female sagittal section.
+Choose **Pathology → Skin**. Switch to **Normal** to compare the same location at the same magnification. The coronal cases work in either anatomy. The vulvar case opens the female sagittal section.
 
 ### Porokeratosis of Mibelli
 
@@ -558,6 +586,26 @@ Compare this active focus with a [short, fine follicle](https://www.drdoubleb.co
 Try a [tangential cut through a nearby follicle](https://www.drdoubleb.com/histosapiens/#case=alopecia&plane=coronal&x=-1.428&y=1.242&zoom=24). The section grazes the basal cells of the outer root sheath and misses the hair shaft. Switch to Normal to see why a missing shaft alone does not establish hair loss.
 
 ![Normal scalp above alopecia areata. Inflammation around and within a hair bulb, a pigment cast and an adjacent miniaturized follicle.](alopecia.webp)
+
+## Squamous cell carcinoma of the skin
+
+Start with the [left forearm overview](https://www.drdoubleb.com/histosapiens/#case=skinscc&finding=forearm-field). The surface runs down the right side. Follow it from top to bottom, keeping the dermis on your left. All three patterns are present together in this teaching field. They illustrate a possible progression. Most actinic keratoses never become invasive.
+
+![Three linked views of the same forearm section. Boxes mark actinic keratosis, SCC in situ and invasive carcinoma.](forearm-field.webp)
+
+1. In [actinic keratosis](https://www.drdoubleb.com/histosapiens/#case=skinscc&finding=actinic-keratosis), the crowded atypical cells lie mainly in the lower epidermis. The cells above them still mature. Look for scattered flattened nuclei in the uneven flakes of scale and blue-gray [solar elastosis](https://www.drdoubleb.com/histosapiens/#case=skinscc&finding=solar-elastosis) in the superficial dermis.
+2. In [SCC in situ](https://www.drdoubleb.com/histosapiens/#case=skinscc&finding=scc-in-situ), also called Bowen disease, atypia extends through the living epidermis. Find a [mitosis above the basal layer](https://www.drdoubleb.com/histosapiens/#case=skinscc&finding=suprabasal-mitosis). The epidermal border with the dermis remains intact here.
+3. At [dermal invasion](https://www.drdoubleb.com/histosapiens/#case=skinscc&finding=dermal-invasion), irregular epithelial tongues extend beyond the rete ridges. Look for separate islands, concentric keratin pearls and [thin cords at the deep edge](https://www.drdoubleb.com/histosapiens/#case=skinscc&finding=invasive-front).
+
+![Normal forearm above actinic keratosis, SCC in situ, dermal invasion, a keratin pearl and the invasive front](skin-scc.webp)
+
+## Keratoacanthoma
+
+Compare two separate lesions. In the [mature example](https://www.drdoubleb.com/histosapiens/#case=ka), follow the [overhanging lip](https://www.drdoubleb.com/histosapiens/#case=ka&finding=epithelial-lip) into the central crater. The lip and part of the plug project above the original skin surface, so the matching **Normal** fields show glass. At the [wall of the crater](https://www.drdoubleb.com/histosapiens/#case=ka&finding=plug-margin), follow the pale cells into a thin granular rim. Compact keratin loosens into folded sheets separated by short clefts. Broad lobules of [glassy keratinocytes](https://www.drdoubleb.com/histosapiens/#case=ka&finding=glassy-cells) push into the dermis beneath it. Compare the base with the narrow cords in [invasive cutaneous SCC](https://www.drdoubleb.com/histosapiens/#case=skinscc&finding=invasive-front).
+
+![Mature keratoacanthoma, epithelial lip, folded keratin, broad lobules, glassy cells and a second, involuting lesion on the opposite shoulder](keratoacanthoma.webp)
+
+In the [involuting example](https://www.drdoubleb.com/histosapiens/#case=ka&finding=involuting-crater), the crater has less keratin and a thinner epithelial lining. Look for [fibrosis beneath the floor](https://www.drdoubleb.com/histosapiens/#case=ka&finding=fibrosis). The classification of keratoacanthoma and its relationship to well-differentiated SCC remain debated. The silhouette and both shoulders help with interpretation. A small sample from the central plug may miss those features.
 
 ## Basal cell carcinoma
 
