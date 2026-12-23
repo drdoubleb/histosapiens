@@ -1,0 +1,156 @@
+# Section notes and open questions
+
+These notes record decisions, limitations and places worth inspecting again when changing a particular section. Use the [contributor guide](../CLAUDE.md) for current instructions and the [engine notes](engine-notes.md) for shared rendering rules. Coordinates are in millimetres. Commands and paths start at the repository root.
+
+Read the relevant section before moving anatomy. Recheck earlier observations on the current slide. Update or remove resolved items in the same pull request and preserve the reasons for deliberate choices. Timings below are historical observations from particular machines.
+
+## Earlier review findings
+
+The reviews of [#71](https://github.com/drdoubleb/histosapiens/pull/71) and [#72](https://github.com/drdoubleb/histosapiens/pull/72) flagged nipple duct openings, hair shafts ending at the surface and slit lines at low power. Inspect the affected field again before assuming an earlier limitation still applies.
+
+- In the sagittal nasopharynx inspect the squamous to respiratory junction for the straight boundary previously also seen in the nasal vestibule.
+- Earlier timings were slower at 1 to 4 µm per pixel than before #71 and #72, mostly from tissue they added. The measured increases were hairline (76.3, 98) 15 to 20% at 1 µm (plain dermis where a follicle was), axilla (172.2, 398.3) 20 to 35% (the apocrine glands), breast (sagittal female -105, 428) and duodenum (-48, 693) 3 to 9% with the same work per sample. The wall joins of the fix-up cost about 25% at 1 µm at the papilla and 20% at the bladder fold by the neck (sagittal -51.4, 887.9).
+
+## Abdominal vessels and breast
+
+- Where the left renal vein's mouth on the vena cava lies in front of the right renal artery's mouth on the aorta, a tab of aortic wall shows below the vein at (-1.5, 749.5) in a 5 mm field. This is a consequence of the overlap.
+- Each of the five projected lactiferous ducts now reaches a distinct lobule. Their tips share a rotated or reflected branching outline. After changing the lobule lattice, check all five connections with `node tools/mammary.js`.
+
+## Hand and wrist
+
+The following limb notes describe the coronal section. The left side mirrors the right, so each location has a counterpart at the opposite x coordinate.
+
+- The lunate and trapezoid meet another bone within 3 mm all the way round. The seam of the coordinate along their surface (`hEnds` in `src/06b_hand.js`) falls in cartilage at (258.05, 804.15) and (277.51, 831.29). The trapezoid may show cells changing direction along a line there. The capitate now closes at (267.54, 832.19), in a gap of 3.46 mm beyond the cartilage.
+- The hand includes seven intrinsic tendon slips and one proper palmar digital artery and nerve on the radial side of each middle finger. The long flexors and extensors, palmar arch, nails and remaining digital bundles are omitted. Interosseous ligaments use the neighbouring pair of bones within a carpal row and between adjacent metacarpal bases II to V. The patch beside the ulnar head belongs to the capsule.
+- Compared with the plain muscle the hand replaced, the wrist drew more slowly by 60 to 90% at 1 to 20 µm per pixel (about 3.7 ms a tile, which is what the thyroid takes), and the palm by about 65% at 1 µm. Setting up the hands takes about 0.2 s and 6.6 MB.
+- Longitudinal muscle now uses the measured far stain. `tools/detail.js` checks the thigh and hand. Cross-cut muscle has a separate renderer.
+
+## Elbow
+
+- The elbow requires wider arms (`widenArms` in `src/06c_elbow.js`). The width is about 70 mm across the upper arm, 66 just above the elbow, 71 at the epicondyles and 73 over the forearm’s muscle bellies, up from about 57. The change fades at the shoulder (y 440). The new distal outline takes over below the muscle bellies. The skin's pattern elsewhere is exactly as it was, but the arm's own skin, fat and muscle are wider. The coronal cut now shows parts of brachialis and triceps on the two sides of the lateral intermuscular septum. The radial nerve and its accompanying artery are shown in cross section. The biceps belly is anterior to the cut. Brachial vessels and the full plexus are omitted.
+- Of the fossae only the coronoid is drawn (`EFO`, `eFossa` in `src/06c_elbow.js`), as a hollow closed all round with the anterior fat pad in it, on the reading that a plane through the middle of the trochlea passes in front of the thin plate between it and the olecranon fossa. The radial fossa is left out as too shallow for this plane, and the olecranon fossa and process lie behind it. If the owner reads the plane otherwise, the hollow is one entry in `EFO`.
+- Under each collateral ligament the capsule fills what is left of the hollow that the ligament bridges (`ECP` in `src/06c_elbow.js`). Capsule and ligament together are 2.7 to 3.7 mm laterally and 2.2 to 3.8 mm medially.
+- The capsule follows the separation of the two nearest bones (`hJoint`). On the humerus it runs a little above the joint line at each side and stops short of the fossae.
+- The joint code (`hJoint`) works from the two nearest bones. At the lateral recess the capitulum, radial head and annular ligament are about equally near. The annular ligament (`thin`) counts only for points on its near side. The capsule recedes near a third bone only within 2 mm of it there (`rc1`, `rc0`). The elbow’s capsule has one thickness and a rounded outer edge (`uni`). In the hand the capsule uses a continuous collagen texture. Its extent still depends on the nearest bones.
+
+## Carrying angle
+
+- The elbow lies 8 mm nearer the trunk (`ACS` in `src/06_world.js`). The coronal forearm keeps its carrying angle through the wrist. `armLean` continues past the old cutoff, and `ulnaLean` takes out the extra lateral slope of the distal ulna. The wrist origin is (265, 799). `HRT` subtracts the third metacarpal’s angle in the palm from the angle of the forearm. Run `node tools/forearm.js` after building to check the rendered axes and hand landmarks on both sides. The thumbs reach about 356 mm from the midline on glass that extends to 370 mm.
+- The side of each arm towards the trunk (out to 205 mm from the midline, y 470 to 740) has its wall drawn by an organ (`armWall`), so that its fat is as deep as before the arm moved. Tiles of that strip are 5 to 10% slower than they were at 1 to 4 µm per pixel (medial skin at the elbow 3.1 to 3.4 ms a tile) and up to 25% at low power, where a tile takes under a millisecond. A third sampler for those tiles, as `sampleS()` is for the hand, would take the cost away at the price of a third copy of `sample()`.
+- The hand outline now takes over between y 692 and 700, where it coincides with the body outline. It starts tapering independently at y 720. `HPALM`, the pronator quadratus and the tendon of extensor carpi ulnaris are in the wrist frame. The upper arm still has the humerus up to 3 mm nearer the medial side of the arm at (205, 470).
+- The joint and ligaments moved together without changing `ERO`. The humeral shaft leans 6.7° from square to the joint line and the forearm's shafts 4.5° the other way, each over the length where the bone widens (y 555 to 595, and 630 to 654). If the joint line should lie otherwise, turn `ERO` and the two rates in `ALB` together.
+- The body wall’s unnamed muscle fibres are vertical in the upper arm. Starting at y 692 the distal forearm fibres turn gradually to follow the shafts (`handDeep`).
+
+## Shoulder and hip
+
+- The two bearing surfaces follow concentric arcs with a uniform 65 µm fluid cleft. The cartilage varies in thickness along the arc. `node tools/ball.js` checks the order of the layers across the joint and the width of the cleft.
+- In this section the glenoid is about 30 mm tall. The scapular blade extends under supraspinatus and the ischium continues below the socket. Both are partial profiles. The section does not trace the whole scapula or the pelvic ring.
+- The proximal femoral shaft moves laterally to give about 41 mm of femoral offset at a neck–shaft angle of 130°. The shift fades out above the knee. `node tools/ball.js` measures both on the slide, using the shaft at y 990 and 1050 mm.
+- The costal face of the blade shows portions of subscapularis and serratus anterior. `node tools/ball.js` checks the clearance from ribs 1 and 2 and the order of these muscles along the shortest line to each rib.
+- Supraspinatus is the only cuff muscle shown all the way to its insertion. The subscapularis tendon lies outside this section. The long head of biceps and the acromioclavicular disc are left out. The hip capsule is drawn as one layer without separate ligamentous thickenings.
+
+## Foot and ankle
+
+- The section passes through the talar body and posterior subtalar facet. The midfoot, metatarsals and toes lie anterior to the cut. A view along the arch would need a separate section. The Achilles insertion is posterior to this one.
+- The deltoid ligament has deep tibiotalar and superficial tibiocalcaneal fibres here. The section shows the interosseous part of the distal tibiofibular syndesmosis and a single synovial fold under it. It simplifies the course of the tendons through the tunnel to closed cross sections. The plantar branches of the tibial nerve and the arterial bifurcation are omitted.
+- The coronal cut catches the origin of the central band of the plantar aponeurosis on the medial calcaneal tubercle. Its bundles run forward out of the plane. Abductor hallucis and abductor digiti minimi are cut across. Quadratus plantae and flexor digitorum brevis are omitted. Flexor digitorum longus narrows into a tendon. The rest of the calf shows partial muscle profiles.
+- The five tendons are cut across. Use signed distance for the collagen of the epitenon and outer sheath. Distance along a closed outline jumps from the perimeter to zero and leaves a seam at high power.
+- `node tools/foot.js` checks the clearance of the shafts, the mortise and subtalar facet, the tarsal tunnel, the plantar origin and the heel pad. Keep the two receptor stops on the thick skin of the sole if its outline changes.
+
+## Frontal bone and sphenoid
+
+Sagittal section.
+
+- The forehead, the bone round the frontal sinus and the orbital roof share one traced outline (`frB` in `src/07_sagittal.js`), which ends at the optic canal. `frontalBone` divides it at the sphenofrontal suture (x about -47) and names what lies behind that the sphenoid. `frontalBone` takes its depth from that outline and eases to the depth used by `skullFn` above the forehead (y 61.081). The body of the sphenoid has an outline of its own (`sph`), and `sphenoidBone` eases to the skull on the clivus (y 134). No canal or cell lies across the change of depth at either level. If the cranial cavity moves, choose them again. `tools/sinonasal.js` checks the order of the layers.
+- `sph` gives way to the optic nerve’s sheath (`canal`), the orbit, the pituitary, the ethmoid (`ethmoidIn`), the pons, and the nasal lining by the thickness it is drawn with (`lining`). If the wall of the nose or nasopharynx changes in `gut.reg`, the bone follows. The brainstem's distances reach only 2 mm. Rounding against them before the other terms draws the whole outline in, so that term comes last.
+- The sella and the dorsum stand away from the outline of the cranial cavity (`S.cavS`), so `sphenoidBone` carries its own dura and arachnoid. In front of the sella they ease over to the skull's between x -21 and -19.5.
+- The upper surface of the diaphragma sellae is a curve (`top` in `src/07_sagittal.js`) laid over the outlines of the bone's dura and of the pituitary. If either moves, lay it again. The intercavernous sinuses and the channels of the basilar plexus are placed by hand within the dura.
+- Longus capitis, rectus capitis anterior, longus colli and the retropharyngeal space stand last in the sagittal list. Their outlines run on under the pharynx, the bones and the mediastinal fat, so a change in any of those leaves no strip of wall. `tools/sinonasal.js` checks this.
+- The model deliberately omits the cavernous sinuses and the posterior clinoid processes (to either side of this section), the ophthalmic artery (below and lateral to the nerve) and a suture with the occipital bone (fused in the adult).
+- The skull goes by the outline of the cranial cavity (`S.cavS`) and the spine by the axis of its canal. They do not meet at the foramen magnum, so two small organs stand in front of both there (`basion` and `opisthion` in `src/05c_tissues_sagittal.js`), each with a curve of its own for the face of the dura. If the cavity, the first points of the spine (`cc`), the dens or the arch of the atlas move, lay these curves and `S.tip` again. `tools/spine.js` follows both rims.
+
+## Arachnoid and pia
+
+All three planes.
+
+- One function draws the arachnoid everywhere (`arachnoidSheet` in `src/05u_tissues_arachnoid.js`). Distance along the sheet runs on from the skull into the canal. In the sagittal section `arF` and `arB` carry it over at y 157.5 in front and 158 behind. In the coronal section `foramenC` draws the side of the foramen magnum and `sacC` the sac below y 168. If the lining is moved, `tools/cord.js` finds a step or a gap.
+- The two sides of the coronal sac cannot both agree with the skull, so on the left the count runs backwards for a stretch (`o.K`). A cell on a turning point is a mirror image of itself, not a cut one.
+- `nx`, `ny` and `t` turn the cells of the strands. The skull passes fixed values that suit a level surface. On steep sides the nuclei still stand upright as the strands turn.
+- `opticMouth` finds where the sheath of the optic nerve meets the skull and rounds the edge of the dura there (`OMR`). Distance along the arachnoid runs on from the skull round that edge into the sheath. The space closes behind the globe because `opticSac` falls below the pia. `tools/optic.js` follows all of it.
+- `piaSheet` draws the pia of the cord, the brainstem and the brain and places its cells by position alone, so organs can hand over without a seam. It is asked from 5 µm below its deep face (`PIR`), because a glial cell there goes whole to one side. Whatever draws its own cells against that face (a case, for instance) has to leave out those that the pia would cut, by the depth of their centre. It stops where the cerebral peduncle runs into the cerebral white matter.
+- `under` says what the pia lies on (cord, cerebrum, cerebellum or hippocampus). `piaUnder` repeats the lattice of the glial cells there and has to follow it if it changes. `tools/pia.js` counts the nuclei that are cut.
+- The posterior median septum, the pia of the optic nerve and the sheaths of the nerve roots remain plain bands.
+- At the side of the foramen magnum (13.3, 166 coronal) marrow of the occipital bone reaches the epidural fat without a cortex.
+
+## Vermis, tentorium and quadrigeminal cistern
+
+Sagittal section.
+
+- The tentorium falls at about 38° from below the splenium to the confluence and the straight sinus is about 50 mm long. Adult ranges are 27 to 52° and 40 to 70 mm. `tools/cerebellum.js` measures both and checks the layers from the occipital lobe down to the folia. `tools/diencephalon.js` keeps the cistern between 2 and 6.5 mm deep behind the colliculi. An earlier version had a nearly level tentorium, a low vermis and a cistern as tall as the midbrain and pons. Compare the proportions of a new space with a real midsagittal section before drawing its details.
+- If the outline of the vermis (`vermis` in `src/07_sagittal.js`) or a fissure changes, all folds and Purkinje cells move, because they are laid out from the topmost point. Then look again at the margin of the medulloblastoma (52.82, 123.55), the folds beside it and the extension into the fourth ventricle (27.58, 121.55). See `tools/cerebellum.js` and `tools/medulloblastoma.js`.
+- The clival surface follows the dorsum independently of the pons. The basilar plexus lies within its dura. The artery sits in front of the pons, drawn before the sphenoid because that renderer supplies some of the surrounding fluid. If the pons moves, check the prepontine space for a second rim of bone from the underlying skull outline. `tools/sinonasal.js` follows this gap in both anatomies.
+- The lower border of the cerebrum (`cer`) follows the tentorium with fluid between. If one moves, move the other.
+- The colliculi together span about 13 mm vertically. The vermis spans about 54.5 mm. Its lower border allows 9 to 11 mm of fluid down to the dura beneath its middle. Shortening it further in isolation would enlarge that space.
+- The lower roof of the fourth ventricle clips the tela. Its free edge borders the foramen of Magendie. Keep the outlet open through the ependyma as well as the tela. Measure from the ventricular lining towards the lumen (`plexusDepth` with `inward`) to keep the plexus attached. The obex meets the central canal at y 139.5 in both `brainstemS` and the fourth ventricle.
+- The cistern is cut into the cerebrum like a sulcus. It stands last in `scl`, so that `scl[3]` stays the calcarine sulcus. The front of `cistern` runs hidden beneath the organs that border it. If one of them moves, `tools/diencephalon.js` finds bare tissue or a closed passage.
+- The lower cleft can stay narrow while the space above the gland grows too large. `tools/brainstem.js` separately checks the tectum–splenium span, about 12 mm including tissue and vessels. For imaging comparisons see [the CNS guide](cns/README.md).
+- `crest` guides both the callosum and its sulcus. `lined` adds pia to free faces and skips the callosal margin covered by the fornix. The septum tapers where the two meet. Earlier patches of white matter left a sharp notch above the tela.
+- `roof3` guides the third ventricle, tela and choroid plexus together. The paired columns of the fornix turn out of the plane behind the anterior commissure. Extending them under the ventricle can leave a detached strip in the hypothalamus.
+- The outline of the great cerebral vein continues as the lumen of the straight sinus. `tools/galen.js` follows the blood, endothelium and wall. The paired internal cerebral veins, quadrigeminal arteries and trochlear nerves are omitted.
+
+## Cochlea
+
+Coronal section.
+
+- `COS` in `src/05e_tissues_ear.js` holds for each of the five profiles its place, the widths of the basilar membrane and the bridge, the height of the reticular lamina and the thickness of the membrane. The widths follow table 1 of Raufer and colleagues (2020), read at the distance from the base at which each profile lies. `node tools/ear.js` measures them on the slide.
+- All parts of the partition are placed by `u`, the distance outwards from the habenula. The far tones of the organ of Corti (`OCZ`) are area means of each stretch over all five profiles. Measure them again if a cell changes size.
+- The modiolus is compact bone, although it is porous in life. The spiral ganglion and the canals cut some Haversian canals of the temporal bone at their edges.
+
+## Spine and limb sections
+
+- The sagittal section passes between the paired facets and sacroiliac joints. The sacrum shows small residual central lines within continuous bone. Keep the 46 endplate contacts covered by `tools/spine.js`.
+- The coronal cut passes behind the patella, rectus femoris and quadriceps tendon. The distal iliotibial tract leaves the plane. The two bearing compartments of the knee and the smaller proximal tibiofibular joint have separate checks in `tools/knee.js`.
+- Oblique osteons follow a representative lean in each major shaft. Bone ends and short bones mostly retain round profiles. Individual perforating vessels between osteons are omitted. The spindle represents three intrafusal fibres in one longitudinal cut. Its fine sensory endings are omitted.
+
+## Squamous tumors and keratoacanthoma
+
+- Compare the [tongue](pathology/README.md#squamous-cell-carcinoma-of-the-tongue), [vocal fold](pathology/README.md#squamous-cell-carcinoma-of-the-larynx), [skin](pathology/README.md#squamous-cell-carcinoma-of-the-skin) and [keratoacanthomas](pathology/README.md#keratoacanthoma) when changing the shared cells. The tongue, vocal fold and keratoacanthoma use `keratinSheets` in `src/08scc.js`. Skin SCC has a separate surface texture in `src/08scc_skin.js`. Inspect short clefts, variation in sheet thickness and retained nuclei where appropriate. Check both the mature and involuting craters.
+- Compare the true fold at the same coordinates in Normal, Early and Advanced. Follow the ligament, vocalis and paraglottic space. The coronal section shows several fronts of invasion and cannot show the full extent along the cord. Keep the surface comparison aligned when modifying one stage.
+- `node tools/scc.js` checks architecture in all five cases. Use the [focused checks](../CLAUDE.md#the-loop) as well, and inspect the transitions in the working page.
+
+## Histiocytic neoplasms
+
+Coronal cases `lch`, `ecd` and `rdd`.
+
+- Tiles in the lesions take 3.7 to 5.8 ms at 1 µm per pixel and 5.7 to 8.4 ms at 4 µm, against 2.8 to 3.4 ms for the thyroid. The cost falls only on an open case. The heaviest are the two edges of the skull lesion, where bone, marrow and infiltrate meet. Collagen is drawn only where the cells leave it in view.
+- Neighbouring levels differ by up to about 3 units of green, at 4 µm per pixel in the skin of ECD, where the vacuoles come in, and between 2 and 0.5 µm in the immunostains.
+- In the skull lesion the tables, the trabeculae and the infiltrate each have a front of their own (`lskTable`, `lskPlate` and `lskFront` in `src/08histio_bone.js`), all read from one level `lskLevel`. A Haversian canal, a megakaryocyte or an osteoclast stays or goes whole. `lskSite` settles once for each patch of the native marrow whether it stays, and a fat cell that has lost a neighbour to the infiltrate is drawn round by the lesion (`lskFat`), because the native one is flat on that side. The trabeculae come from the native bone (`trabN`), so a spicule always continues a trabecula of the normal skull.
+- CD1a fills the cytoplasm of the Langerhans cells as well as the membrane, at the owner’s request. Keep it.
+- The nodes grow over the sternocleidomastoid by their order in the list, as every mass does here. The muscle is not displaced. The outline of the neck is the normal one.
+- The jaw, pituitary stalk, lungs, heart and orbits are left normal in all three cases. There is no sagittal or transverse lesion.
+
+## Infections
+
+Coronal cases `hpylori`, `histoplasmosis` and `hsv`, and sagittal case `naegleria`.
+
+- `src/08encephalitis.js` draws the injured cortex for both brain infections. `enK` says which one (1 *Naegleria*, 2 herpes), and `enCortex` has to be called with it set. What a load of zero gives is the native cortex exactly, so neither lesion has an edge of its own.
+- A cell or organism asks for density at its own center (`enRed`, `hcReach`, `ngAmong`). A density read at the pixel cuts red cells and vacuoles, and the nearest site alone cuts the buds off the yeasts.
+- Herpes ulcers are placed by distance along the lining (`hvU` in `src/08herpes.js`). If the outline of the esophagus moves, find these places again.
+- The model leaves the hippocampus, insula and cingulate gyrus normal in herpes encephalitis, the gastric body normal in *H. pylori*, and the spleen, marrow and nodes normal in histoplasmosis. The olfactory bulb lies outside the *Naegleria* section.
+- Each organism stain takes up only what its case models. In Normal it shows the counterstain.
+- Tiles in the lesions take 3.1 to 7.6 ms at 1 µm per pixel and 3.7 to 7.1 ms at 4 µm, against about 2.8 ms for the thyroid. The heaviest are the edge of an esophageal ulcer and the injured cortex. The cost falls only on an open case. `enCell` and `hfS` keep an answer for the other samples of the same cell or follicle. Each is a pure function of its site and must stay one.
+
+## Performance ideas to remeasure
+
+These are earlier experiments and estimates. Measure the current code before pursuing them.
+
+- Several coronal structures already share mirrored grids. For the remaining symmetric pairs built separately with `both(...)`, investigate `mirS`. The original estimate across paired organs was roughly 100 ms of setup and 8 MB per worker. Existing left and right grids can differ by a fraction of a step. Show the owner a before-and-after sheet before changing the appearance.
+- The outlines the hand traces at set-up (about 70 ms in `traceF`) could be worked out by `build.js` and stored in the page, for about 26 KB. Half of what `traceF` costs for the hand's outline and the wrist is the search for a place to start, which a starting point given by the caller would save without storing anything.
+- Compare memory on a busy laptop and a phone as well as a large desktop. The browser’s memory hint is an estimate of installed RAM and cannot show how much is free.
+- An earlier Node experiment raised the inlining budget with `node --max-inlined-bytecode-size-cumulative=3000`. Ten places drew 5% faster at each of the four pixel sizes, the scalp 15% at 1 µm per pixel. A web page cannot set this option. To have that in a browser the build would have to write the small helpers (`sstep`, `det`, `h2`, `hi`, `vnoise`) into the tissues that call them, or the heaviest tissues call fewer. Writing `tissueAt()` into `sample()` by hand was tried and gained nothing.
+- An earlier count found an unused candidate on about a fifth of tiles at 1 to 4 µm per pixel and a third at 65. `near()` allows two steps of an organ's grid as a margin, which for the coarse ones (lungs, mediastinum, mesentery) is 4 mm, and the deltoid and gluteus medius reach 7.9 mm beyond their outlines for their edges.
+
+## Tone checks
+
+- The far epidermis uses the mean depth of the rete ridges and separate tones for keratin and living layers. On the trunk, `node tools/farfine.js 0 0 32 -154.2 596 -153.88 599 3 0.5` measures the far label "Epidermis" within two levels of the fine view in each channel. The scalp is less exact in blue where hair crosses the band.
+- Earlier audits showed sampling noise in deep fascia (a one-pixel edge), thin bone patches at 128 to 64 µm per pixel and the pituitary pars intermedia. Check the field directly if it appears in the audit.
