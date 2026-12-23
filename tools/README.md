@@ -54,6 +54,8 @@ Each engine check that passes is kept in `build/checks.json`, even if another fa
 | --- | --- |
 | `check.js` | Runs the requested checks and prints a summary. Ends `check: passed` or `check: FAILED`. |
 | `tests/performance.js` | Run separately with `CHROME=/usr/bin/chromium node tools/tests/performance.js` after building the page. Uses controlled worker replies to check the High performance switch during a stain change, tile retries and eviction, field preservation, processor and memory limits, reload and narrow screens. |
+| `snapshot.js [check flags]` | Runs the same checks in an isolated copy while you continue editing the slide. See [Testing while editing](#testing-while-editing). |
+| `tests/snapshot.js` | Checks isolation, stale inputs, failure reporting, cache handling and cleanup. |
 | `tests/catalogue.js` | Builds a small catalogue with local helpers, a forward reference and a shared finding. Checks that invalid registrations fail before any output is replaced. |
 | `images.js [--json]` | Reports image sizes, unlinked files and broken local links without changing any files. |
 | `tests/images.js` | Tests the image audit in a temporary Git checkout. |
@@ -194,6 +196,20 @@ Each engine check that passes is kept in `build/checks.json`, even if another fa
 | `atlas.js` | Exercises search and slide labels with controlled worker replies. Checks the initial labels on desktop and phone, keyboard and touch navigation, magnification, empty lumens, overlap, projected nuclei, stale answers and inactivity when switched off. |
 | `labels.js` | Delays point lookups in the built viewer. Checks hover, click and touch selection, dismissal, pin tracking during a pan, zoom gestures and stale replies after tour or anatomy changes. |
 | `viewer.js` | Checks Fit, objective and keyboard behaviour, small screens and high-density tile coverage. Delays distinctly coloured tiles to check switches in both directions, the overview, shared fields, background loading, worker limits with low or unknown memory and recovery after a worker fails. |
+
+## Testing while editing
+
+To keep editing while the full local suite runs, first prepare the reference and the offline page. Then launch a snapshot in one terminal.
+
+```
+git fetch origin main && node tools/ref.js FETCH_HEAD
+node build.js
+node tools/snapshot.js --viewer
+```
+
+Wait for **Snapshot … ready**. In a second terminal you can now change source files, run `node tools/check.js --cases …` or rebuild the page for a preview. The snapshot tests the inputs it captured, including uncommitted edits. It copies the reference engine if present, uses the same flags as `check.js`, and stores reusable results in `out/snapshot-checks.json`. It never replaces the working page or the working build cache. Leave `BUILD` and `REF` unset. The temporary copy under `out/` is removed on completion.
+
+Read the last line and the exit status. A pass with matching inputs exits 0. A failed check exits 1. If the captured version passed but the inputs have since changed, the runner exits 2 and identifies the earlier snapshot. Review that result against the version it describes. Run a new check on the final version of the batch. The snapshot does not rebuild the working `index.html`, so remember to commit the page generated from the final source. On a busy computer, set `CHECK_JOBS=2` to leave more room for editing and rendering.
 
 ## Image audit
 

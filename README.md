@@ -566,7 +566,7 @@ A third slide carries transverse sections in rows from rostral to caudal, dorsal
 node build.js
 ```
 
-For a quick check as you edit a case, run `node tools/check.js --cases larynxscc --related`. This builds the page and checks the requested guided fields, including the advanced comparison. Use `--cases skinscc ka` to name several cases. See [the testing guide](tools/README.md#before-a-pull-request) for the scope of each run.
+For a quick check as you edit a case, run `node tools/check.js --cases larynxscc --related`. This builds the page and checks the requested guided fields, including the advanced comparison. Use `--cases skinscc ka` to name several cases. To keep editing during a long run, use [the snapshot runner](tools/README.md#testing-while-editing). See [the testing guide](tools/README.md#before-a-pull-request) for the scope of each run.
 
 `node build.js --check` also renders thousands of small tiles from the plain source and from the built engine and stops if any differ. Run it after adding or changing module-level variables in `src/`.
 

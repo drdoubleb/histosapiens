@@ -129,7 +129,20 @@ const assert=require('node:assert/strict'),path=require('node:path'),{browser,RO
     await key('a');
     const scale=()=>pg.evaluate(()=>histo.view()[2]);
     const before=await scale();
-    await tap(105,350);await tap(105,350);
+    // The viewer requires the second tap within 360 ms. Keep real browser
+    // taps, but keep the delay between Playwright commands out of the gesture.
+    await pg.evaluate(()=>{
+      const now=performance.now();
+      performance.now=()=>now
+    });
+    try{
+      await tap(105,350);
+      await pg.evaluate(()=>{
+        const next=performance.now()+120;
+        performance.now=()=>next
+      });
+      await tap(105,350)
+    }finally{await pg.evaluate(()=>{delete performance.now})}
     await pg.waitForFunction(s=>!histo.flying()&&histo.view()[2]<s,before);
     await hidden();
     // Neither the second finger nor the last finger up may create a selection.

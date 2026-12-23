@@ -32,7 +32,7 @@ The default, viewer and full runs each include the standard checks. Pick the one
 
 `check.js` must end with `check: passed`. Put its summary in the pull request. Read the `diff` list every time: a change meant for one organ should list that organ and its neighbours and nothing else, and `organ changed` should be 0 unless anatomy was moved on purpose.
 
-Do not run `node build.js` while a check is running: the tools read `build/`. Run long checks in the foreground.
+Keep the working `build/` stable during ordinary `tools/check.js` runs. To continue editing during a long run, use `node tools/snapshot.js --viewer` after building the page and reference. When it reports ready it is safe to edit and rebuild in the working directory. Monitor that run through completion. Exit 2 means the captured version passed but the working inputs changed. Run the appropriate suite on the settled batch before opening its pull request. See [Testing while editing](tools/README.md#testing-while-editing).
 
 ## Before opening the pull request
 
