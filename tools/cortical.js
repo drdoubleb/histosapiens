@@ -26,10 +26,10 @@ for(const sex of [0,1]){
   E.setSex(sex);
   const motor=field(0,X,Y),c=betz();
   for(const label of ['Betz cell','Pyramidal neuron','Neuron'])assert.ok(motor.has(label),label);
-  const deep=field(0,42630,71910),stripe=field(1,54200,71700);
+  const deep=field(0,42630,71910),stripe=field(1,54200,80700);
   assert.ok(deep.has('Layer VI · multiform')&&stripe.has('Stripe of Gennari'));
   for(const f of [deep,stripe])assert.ok(f.has('Neuron')&&!f.has('Pyramidal neuron')&&!f.has('Betz cell'));
-  for(const f of [field(1,54060,72000),field(0,40500,24000),field(0,43300,71980)])
+  for(const f of [field(1,54060,81200),field(0,40500,24000),field(0,43300,71980)])
     assert.ok(f.has('Pyramidal neuron')&&!f.has('Betz cell'));
   assert.deepEqual(betz(),c,'cortical appearance after changing planes')}
 console.log('Cortical layers, motor cell profile and plane changes passed in both anatomies.');

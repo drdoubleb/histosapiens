@@ -1,6 +1,6 @@
 # Reading the central nervous system sections
 
-The illustrations here show the first revision of the CNS sections. [See the latest comparisons of the dentate hilus, cerebellar folds and projected brainstem nuclei](refinements/README.md).
+The two [midsagittal comparisons](#cerebellum-and-ventricular-system) show the latest changes to the ventricles, brainstem and vermis. The other illustrations below show earlier revisions. [See the latest comparisons of the dentate hilus, cerebellar folds and projected brainstem nuclei](refinements/README.md).
 
 ## Why some hippocampal neurons look triangular
 
@@ -16,15 +16,19 @@ Each column below shows the earlier slide above and the revised slide below, at 
 
 In the **coronal** section, follow the white branches of the arbor vitae into the folia. The folded ribbon within the white core of each hemisphere is the **dentate nucleus** of the cerebellum. Its hilum faces medially. The similarly named dentate gyrus lies in the hippocampal formation.
 
-In the **sagittal** section, follow the large branches of the vermis into the finer folds. The third ventricle surrounds the interthalamic adhesion in this specimen. The adhesion varies in size and may be absent in humans.
+In the **sagittal** section, start at **Midline of the brain**. The third ventricle surrounds the interthalamic adhesion in this specimen. The adhesion varies in size and may be absent in humans. The roof follows the fornix and the floor dips into the pituitary stalk. The body of the ventricle is about 20 mm high here. A midline cut shows its length and height. Its narrow side-to-side dimension is easier to judge in the coronal section.
 
 Search for **Quadrigeminal cistern**. This pool of subarachnoid fluid lies behind the midbrain. The splenium of the corpus callosum lies above it, the pineal gland and colliculi in front and the crown of the vermis (the culmen) behind and below. A narrow cleft continues down between the vermis and the superior medullary velum. In front, the tela choroidea separates it from the third ventricle: ependyma on one side, a thin sheet of connective tissue, fluid on the other. The pineal gland hangs on a short stalk with the **habenular commissure** above the pineal recess and the posterior commissure below. The great cerebral vein, which crosses this space, is not shown.
 
-![Sagittal head, posterior fossa and quadrigeminal cistern, before and after the tentorium and vermis were corrected](quadrigeminal-cistern.webp)
+![Previous and revised midsagittal views of the cerebral convexities, third ventricle, aqueduct and colliculi](quadrigeminal-cistern.webp)
 
-The **tentorium** slopes from its free edge below the splenium down to the confluence, with the straight sinus in it. In adults it falls at [27 to 52 degrees](https://pmc.ncbi.nlm.nih.gov/articles/PMC7769092). Here it falls at about 48. The vermis lies under it and the occipital lobe above. Between the occipital lobe and the cerebellum lie pia, fluid, the dura, fluid again and pia.
+The **tentorium** slopes from its free edge below the splenium down to the confluence, with the straight sinus in it. In adults it falls at [27 to 52 degrees](https://pmc.ncbi.nlm.nih.gov/articles/PMC7769092). Here it falls at about 38 degrees. The vermis lies under it and the occipital lobe above. Between the occipital lobe and the cerebellum lie pia, fluid, the dura, fluid again and pia.
 
-![Crown of the vermis below the free edge of the tentorium, vermis and velum, straight sinus and occipital lobe, and the confluence, before and after](vermis-tentorium.webp)
+Follow the **aqueduct** down between the tegmentum and the colliculi. The pons bulges forward and ends at a groove above the medulla. Behind the pons the fourth ventricle widens towards the fastigium, where the two slopes of the roof meet. The choroid plexus hangs from the lower slope. Below the vermis, the cisterna magna continues into the subarachnoid space behind the medulla.
+
+![Previous and revised posterior fossa, pons and fourth ventricle, and vermis beneath the tentorium](vermis-tentorium.webp)
+
+In the [medulloblastoma comparison](../pathology/README.md#medulloblastoma), follow the mass through the roof of the fourth ventricle. At **Fourth ventricular extension**, toggle **Normal** to see the space the mass occupies.
 
 ![Coronal cerebellar hemisphere, sagittal vermis and sagittal third ventricle](folds.webp)
 
@@ -73,6 +77,8 @@ The pia of the brain is thinner. Search for **Cerebral pia mater** or **Cerebell
 These are schematic teaching sections. The lobules and short fissures are representative. The meninges, nerve pathways and number of descending roots are simplified. All illustrations on this page are rendered from the procedural slide. The viewer generates the tissue without loading these files.
 
 ## Anatomical comparisons
+
+- The midsagittal planes of the [ICBM 152 nonlinear 2009a symmetric average](https://www.bic.mni.mcgill.ca/ServicesAtlases/ICBM152NLin2009) and [Colin 27](https://www.bic.mni.mcgill.ca/ServicesAtlases/Colin27) T1 templates guided the proportions of the midline structures. Compare the colliculi, the contour of the pons and the height of the vermis relative to the brainstem. This teaching section retains its own skull base and a somewhat taller vermis. Dimensions given here describe the drawing.
 
 - [Rosenblum et al., figure 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC11060218/figure/F1/) shows Nissl-stained human hippocampal sections and traced cell outlines in the subiculum, prosubiculum and CA1. Compare the shapes and orientations. The stain differs from H&E.
 - [Mertens et al., figure 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC11106460/figure/F1/) shows the human CA1 pyramidal layer and reconstructed dendrites, useful for understanding what a thin section can intersect.

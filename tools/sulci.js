@@ -41,9 +41,19 @@ for(const sex of [0,1])for(const plane of [0,1]){
         assert.notEqual(at(s*x,105.2).part,csf,'parahippocampal gyrus')
     }
   }else{
-    cross(0,27,0,0.01,550);
-    cross(55,66.7,0,0.01,670,true);
-    for(const [x,y] of [[17,30],[-8,32],[29,34],[46,65.5],[50.5,55],[38,67.5],[63,74]])
+    // Across the crowns beside the vertex, leave a narrow layer of CSF
+    // between the arachnoid and the pia. Avoid the mouths of sulci.
+    for(const x of [-10,10]){
+      let y=9;
+      while(y<14&&at(x,y).part!==csf)y+=0.005;
+      const start=y;
+      while(y<16&&at(x,y).part===csf)y+=0.005;
+      assert(y-start>1&&y-start<3,'fluid over the convexity at '+x);
+      assert.equal(at(x,y,1).part,'Pia mater')
+    }
+    cross(0,35.6,0,0.01,590);
+    cross(55,75.7,0,0.01,650,true);
+    for(const [x,y] of [[17,38],[-8,41],[29,42],[46,74.5],[50.5,61],[36,77.5],[63,82]])
       assert.equal(at(x,y).part,csf,'medial sulcal branch')
   }
 }

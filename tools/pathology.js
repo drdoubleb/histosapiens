@@ -825,10 +825,10 @@ for(const sex of [0,1]){
   const medAt=(x,y,p=0.25)=>E.identify(x,y,p).part;
   E.setPathology('med');
   for(const p of [0.25,1,4,16,64]){
-    assert.equal(medAt(25500,127000,p),'Fourth ventricle');
-    assert.equal(medAt(26720,127000,p),'Medulloblastoma · small blue cells');
-    assert.equal(medAt(53300,124950,p),'Medulloblastoma · cerebellar margin');
-    assert.equal(medAt(53900,124950,p),'Granular layer')
+    assert.equal(medAt(26565,121550,p),'Fourth ventricle');
+    assert.equal(medAt(27580,121550,p),'Medulloblastoma · small blue cells');
+    assert.equal(medAt(52820,123550,p),'Medulloblastoma · cerebellar margin');
+    assert.equal(medAt(53320,123550,p),'Granular layer')
   }
   for(const p of [0.25,0.5,1,2]){
     assert.equal(medAt(42050,126070,p),'Medulloblastoma · Homer Wright rosette');
@@ -848,8 +848,8 @@ for(const sex of [0,1]){
   assert(dark>=22);
   assert(E.identify(42050,126070,0.25).rgb[0]>202);
   E.setPathology('');
-  assert.equal(medAt(26720,127000),'Fourth ventricle');
-  assert.equal(medAt(53300,124950),'Molecular layer');
+  assert.equal(medAt(27580,121550),'Fourth ventricle');
+  assert.equal(medAt(52820,123550),'Molecular layer');
   assert.equal(medAt(42050,126070),'White matter')
 }
 

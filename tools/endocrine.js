@@ -28,19 +28,19 @@ for(const sex of [0,1]){
   field(72.2,680.91,[[0,0,'Chromaffin cell'],[2,-10,'Sinusoidal endothelium'],[56,20,'Longitudinal smooth muscle'],[160,0,'Medullary vein']]);
   overlap(70.3,679.55);overlap(70.3,680.55);overlap(72.2,680.91);
   E.setPlane(1);
-  field(24.052,76.4326,[[0,0,'Pinealocytes'],[-10,4,'Interstitial nucleus'],[-20,4,'Vascular septum'],[-28,8,'Capillary'],[-34,12,'Capillary endothelium']]);
-  overlap(24.036,76.4366);
+  field(22.444,86.004,[[0,0,'Pinealocytes'],[-6,-4,'Interstitial nucleus'],[-24,0,'Vascular septum'],[-32,0,'Capillary'],[-38,2,'Capillary endothelium']]);
+  overlap(22.416,86.004);
   // Across a concretion there are multiple light and dark lamellae.
   const profile=[];
   for(let i=0;i<125;i++){
-    const p=at(24.6385,76.2039+i/1000,1);
+    const p=at(23.775,86.143+i/1000,1);
     assert.equal(p.part,'Corpus arenaceum (brain sand)');
     profile.push(p.rgb[0])}
   assert.ok(Math.max(...profile)-Math.min(...profile)>40,'lamellae');
-  overlap(24.614,76.14)}
+  overlap(23.775,86.143)}
 // At the handover from sinusoids to cords, or from individual
 // pinealocyte nuclei to the coarser field, keep the same physical crop.
-for(const [plane,x,y,width,organ] of [[0,80,680,1600,'Adrenal gland'],[1,23,74,800,'Pineal gland']]){
+for(const [plane,x,y,width,organ] of [[0,80,680,1600,'Adrenal gland'],[1,21,84,800,'Pineal gland']]){
   E.setPlane(plane);
   const random=rng(481),levels=[1,2,4,8],means=levels.map(()=>[0,0,0]);
   let count=0;

@@ -778,9 +778,9 @@ function labelScale(){return Math.min(1,(SL.x1-SL.x0)/660)}
 // On the sagittal section a line marks each level that the transverse slide shows; on the transverse slide each section carries its name.
 // Each is a link to the other. L hides or shows them; during auto-play the lines show only at their own stop.
 const LEVELS=[ // name (k: the shorter one written on the slide); its line on the sagittal section (mm); its section on the transverse slide (centre in mm, field in um) and where the name goes
-  {n:'Midbrain',a:[4.5,88.2,32.5,86.8],t:[20,21.5,46000],c:[20,38.2]},
+  {n:'Midbrain',a:[3,98,30,94],t:[20,21.5,46000],c:[20,38.2]},
   {n:'Pons',a:[-3.5,121.5,28.5,120.5],t:[66,24,52000],c:[66,38.2]},
-  {n:'Medulla',a:[7.5,141,25,141],t:[21.5,51.5,27000],c:[21.5,60.4]},
+  {n:'Medulla',a:[7.5,132,26,132],t:[21.5,51.5,27000],c:[21.5,60.4]},
   {n:'Cervical cord',k:'Cervical',a:[12.4,264.9,28.2,263.1],t:[58.5,50,44000],c:[58.5,60.4]},
   {n:'Thoracic cord',k:'Thoracic',a:[52.5,414.1,68.3,411.9],t:[21.4,71.5,15000],c:[21.4,79.8]},
   {n:'Lumbar cord',k:'Lumbar',a:[42.5,576.3,58.3,578.8],t:[41.3,71.5,17000],c:[41.3,79.8]},
@@ -1266,11 +1266,11 @@ const STOPS=[
  {t:'Heel fat pad',id:'heel-fat-pad',s:'Fibrous septa divide the fat into large chambers under the calcaneus and smaller ones next to the skin. Just above the deep chambers, the plantar aponeurosis arises from the medial calcaneal tubercle',x:95,y:1742,w:36800,sys:'Musculoskeletal'},
  {t:'Midsagittal section',id:'midsagittal-section',s:'Head and trunk, cut in the midline',home:1,pl:1,basic:true},
  {t:'Pituitary gland',id:'pituitary-gland',s:'Acidophils, basophils, chromophobes',x:-15.5,y:111.8,w:520,pl:1,sys:'Endocrine'},
- {t:'Midline of the brain',id:'midline-of-the-brain',s:'Follow the third ventricle around the interthalamic adhesion and through the aqueduct to the fourth ventricle.',x:10,y:92,w:120000,pl:1,sys:'Nervous'},
- {t:'Pineal gland',id:'pineal-gland',s:'Trace the fine vascular septa between groups of pinealocytes. Look for the irregular layers of mineral in the brain sand.',x:24.5,y:76,w:1500,pl:1,sys:'Endocrine'},
- {t:'Visual cortex',id:'visual-cortex',s:'The stripe of Gennari in layer IV',x:54.2,y:71.7,w:3600,pl:1,sys:'Nervous'},
- {t:'Cerebellar vermis',id:'cerebellar-vermis',s:'Follow the white branches into the lobules and the finer folds along their edges.',x:52,y:117,w:76000,pl:1,sys:'Nervous'},
- {t:'Levels of the brainstem',id:'levels-of-the-brainstem',s:'Each line opens a transverse section. Nearby paired nuclei are projected into this view.',x:16,y:116,w:92000,pl:1,lv:1,sys:'Nervous'},
+ {t:'Midline of the brain',id:'midline-of-the-brain',s:'Follow the third ventricle around the interthalamic adhesion and through the aqueduct to the fourth ventricle.',x:10,y:97,w:120000,pl:1,sys:'Nervous'},
+ {t:'Pineal gland',id:'pineal-gland',s:'Trace the fine vascular septa between groups of pinealocytes. Look for the irregular layers of mineral in the brain sand.',x:22.5,y:86,w:1500,pl:1,sys:'Endocrine'},
+ {t:'Visual cortex',id:'visual-cortex',s:'The stripe of Gennari in layer IV',x:54.2,y:80.7,w:3600,pl:1,sys:'Nervous'},
+ {t:'Cerebellar vermis',id:'cerebellar-vermis',s:'Follow the white branches into the lobules and the finer folds along their edges.',x:52,y:119,w:70000,pl:1,sys:'Nervous'},
+ {t:'Levels of the brainstem',id:'levels-of-the-brainstem',s:'Each line opens a transverse section. Nearby paired nuclei are projected into this view.',x:16,y:119,w:92000,pl:1,lv:1,sys:'Nervous'},
  {t:'Eye',id:'eye',s:'Projected onto the midline from the orbit',x:-70,y:118,w:38000,pl:1,sys:'Special senses',basic:true},
  {t:'Retina',id:'retina',s:'Photoreceptors to nerve fibres, on the choroid',x:-73,y:107.1,w:560,pl:1,sys:'Special senses',basic:true},
  {t:'Optic disc',id:'optic-disc',s:'Ganglion cell axons pass through the lamina cribrosa. Myelin begins behind it, where pial septa separate the bundles.',x:-61.55,y:118,w:5050,h:4450,pl:1,sys:'Special senses'},
