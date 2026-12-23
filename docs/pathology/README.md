@@ -380,7 +380,9 @@ Open [aneurysmal bone cyst (ABC)](https://www.drdoubleb.com/histosapiens/#case=a
 
 ![Five matched fields in the right distal femur. ABC spares the condyle and has blood-filled spaces with clustered giant cells in the septa. GCTB extends towards the cartilage and has giant cells scattered through solid tissue.](abc-gct.webp)
 
-Follow a [fibrous septum](https://www.drdoubleb.com/histosapiens/#case=abc&finding=giant-cell-distribution) between two blood-filled spaces. Giant cells cluster beside the blood. At higher power, the red cells abut spindle cells without an intervening endothelial lining. Elsewhere in the septa, osteoblasts rim delicate branches of [reactive woven bone](https://www.drdoubleb.com/histosapiens/#case=abc&finding=reactive-bone).
+At low power, compare [lakes of packed red cells](https://www.drdoubleb.com/histosapiens/#case=abc&finding=metaphyseal-pattern) with paler spaces where only wisps of clot remain. Follow a [fibrous septum](https://www.drdoubleb.com/histosapiens/#case=abc&finding=giant-cell-distribution) along the edge of a lake. Clusters of giant cells alternate with stretches of bland spindle cells.
+
+In [Giant cell at the edge](https://www.drdoubleb.com/histosapiens/#case=abc&finding=stromal-cells), look just left of center. One multinucleated cell bulges out over the red cells as if poised to dive in. Trace its base back into the septum. There is no continuous endothelial lining. Nearby, osteoblasts rim a branch of [reactive woven bone](https://www.drdoubleb.com/histosapiens/#case=abc&finding=reactive-bone).
 
 GCTB can itself develop [secondary ABC-like changes](https://pmc.ncbi.nlm.nih.gov/articles/PMC10028014/). Examine the solid areas for the distribution of giant cells and the shape of the mononuclear cells between them.
 
