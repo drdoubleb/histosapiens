@@ -1,12 +1,14 @@
 # Pathology cases
 
-Choose **Pathology** in the left panel, or use **Menu** on a phone. Use **Search cases** with the system and category filters to narrow the list. For example, enter `SCC` and select **Respiratory** to compare the two glottic cases. **Clear filters** restores the full list. The magnifier also finds individual fields anywhere on the slide.
+Choose **Pathology** in the left panel, or use **Menu** on a phone. Use **Search cases** with the system and category filters to narrow the list. For example, enter `SCC` and select **Respiratory** to compare the two glottic cases. **Clear filters** restores the full list. The magnifier also searches the captions and opens individual fields anywhere on the slide.
 
 ![The earlier case list, the two glottic cases after filtering and the first page of slide search results](library-filters.webp)
 
-Choose a case, then move through **Findings** with the arrows. The selected case stays active while you explore other fields. Use **All cases** to return to the library and restore normal tissue. Press **0** to see where its findings lie on the current section. The rose labels mark representative sites. Nearby labels can overlap at this scale, so the viewer shows as many as will fit.
+Choose a case, then move through **Findings** with the arrows. The selected case stays active while you explore other fields. With a case open, press **0** to see the whole section. When **Labels** is on, rose labels mark representative sites where available for the selected anatomy. The viewer shows as many as will fit. **All cases** restores normal tissue and returns to the filtered list.
 
 ![The colon case in the coronal section with the hepatic and cerebral deposits marked](overview.jpg)
+
+Switching between related cases keeps your position and magnification. If only one case has a finding at that stop, the other opens at the same coordinates with no finding selected. For example, **Early** and **Advanced** glottic carcinoma have different tours.
 
 In each two-row comparison, both rows use the same plane, coordinates and scale. The row labels identify the tissue or stain. For example, the AFB plate has H&E above and the same field in AFB below. Switch between **Normal** and **Pathology** or the case name to repeat the comparison anywhere on the slide. On a phone or with the side panel closed, tap the diagnosis at the top to see all matched cases and the normal comparison. For a single diagnosis, ⇄ switches directly between the case and normal tissue.
 

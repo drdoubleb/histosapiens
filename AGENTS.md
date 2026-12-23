@@ -1,9 +1,9 @@
 # Working on Histo sapiens
 
-Read [CLAUDE.md](CLAUDE.md) for the repository's editing, visual review and pull request instructions.
+Read [the contributor guide](CLAUDE.md) for this repository’s workflow and the owner’s review preferences. It links to the [case authoring instructions](README.md#adding-a-case), [engine notes](docs/engine-notes.md), [section notes](docs/section-notes.md) and [tool reference](tools/README.md). Consult the sections relevant to the change.
 
-## Adding pathology cases
-
-- **Check the cases you’re editing.** Run `node tools/check.js --cases larynxscc --related`, replacing the example with one or more case IDs. Save the comprehensive checks for a batch.
-- **Keep working during longer checks.** Prepare the reference and page as described in [The loop](CLAUDE.md#the-loop). Start `node tools/snapshot.js` in a separate terminal with the appropriate flags. Once it prints `Snapshot … ready`, continue adding cases, rebuilding previews and running focused checks in the working directory.
-- **Follow the run through completion yourself.** Investigate failures and rerun after fixing them. Exit 2 means only the earlier snapshot passed. Before opening the pull request, verify that the appropriate suite passed on the final batch with `Working inputs still match` (exit 0).
+- Work on a feature branch. Keep related changes together, open a pull request and leave merging to the owner. Never push to `main` or force-push.
+- Edit the sources and rebuild with `node build.js`. Commit the generated `index.html` with slide changes. Provide that standalone page for preview and review the actual fields at several magnifications.
+- **Check cases as you edit.** Run `node tools/check.js --cases larynxscc --related` with the affected IDs. Name other cases that share a renderer or reuse findings. Save the comprehensive checks for a batch.
+- **Keep working during longer checks.** Follow [The loop](CLAUDE.md#the-loop) to prepare the reference and launch the right `node tools/snapshot.js` run separately. After `Snapshot … ready`, continue adding cases, rebuilding previews and running focused checks.
+- **Monitor the run yourself.** Investigate failures and rerun after fixes. Exit 2 means the earlier snapshot passed and the working inputs changed. Before opening the slide pull request, verify the final batch with a matching snapshot (exit 0), review any skipped checks and confirm the working page is current.
