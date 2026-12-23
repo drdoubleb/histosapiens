@@ -87,6 +87,9 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
       await visit(query);
       assert.equal(await pg.evaluate(()=>histo.pathology()),id,query)
     }
+    await visit('RMC');
+    assert.equal(await pg.evaluate(()=>histo.pathology()),'scd');
+    await pg.waitForFunction(()=>new URLSearchParams(location.hash.slice(1)).get('finding')==='renal-medullary-carcinoma');
     // The two precursor names should open their own fields in the skin case.
     for(const [query,finding] of [['actinic keratosis','actinic-keratosis'],['SCC in situ','scc-in-situ']]){
       await visit(query);

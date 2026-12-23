@@ -435,6 +435,7 @@ function buildCoronal(){
     }
     return add('Kidney',sh,0,kidney,{cx,cy,sx,sy,pn,p0,pc,ps,pj,sin:sinus,pel})};
   const kR=kid(-79,752,false),kL=kid(80,740,true,kR);
+  addScdRmc(kR);
   addMpnSpleen((x,y)=>mpnSplenicSheath(x,y,splA,splV));
   const spl=add('Spleen',SP([[124,588],[134,594],[140,620],[137,650],[128,668],[120,661],[123,638],[122,608]],2,true),0,spleen);
   addScdSpleen(spl);
