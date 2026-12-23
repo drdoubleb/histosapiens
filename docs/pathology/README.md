@@ -971,6 +971,16 @@ Damaged red cells have a shortened lifespan. Look between the vertebral trabecul
 
 The slide illustrates selected [blood film findings](https://pmc.ncbi.nlm.nih.gov/articles/PMC8974986/) in an H&E section. It models the circulating population in large vessels and heart chambers and shows local sickling near this infarct. The proportion of profiles in a field is illustrative. In practice, examine a peripheral smear for morphology and use [hemoglobin analysis](https://www.merckmanuals.com/professional/hematology-and-oncology/anemias-caused-by-hemolysis/sickle-cell-disease) to identify the hemoglobins present. See also the NHLBI overview of [organ complications](https://www.nhlbi.nih.gov/health/sickle-cell-disease/health-effects) and Nath and Hebbel on [sickle cell kidney disease](https://pmc.ncbi.nlm.nih.gov/articles/PMC4701210/).
 
+### Renal medullary carcinoma
+
+The [last three findings](https://www.drdoubleb.com/histosapiens/#case=scd&finding=renal-medullary-carcinoma) show an unusual association. **Renal medullary carcinoma is rare, even in people with sickle cell trait (HbAS).** Most patients with this aggressive tumor have the trait. Cases in people with HbSS are exceptional. In a [review of 217 reported cases](https://doi.org/10.1002/pbc.25592), 88% of the patients with carcinoma had sickle cell trait. That figure describes the patients in the review. It does not estimate an individual carrier’s risk.
+
+Start in the right renal medulla. An irregular mass interrupts the parallel tubules. A strip of preserved medulla separates it from the infarct at the papillary tip. The infarct is a separate ischemic injury.
+
+At [intermediate power](https://www.drdoubleb.com/histosapiens/#case=scd&finding=reticular-growth), follow a mesh of tumor cells around small spaces, some containing neutrophils. Pink bands of desmoplastic stroma separate the nests. In the [last field](https://www.drdoubleb.com/histosapiens/#case=scd&finding=rhabdoid-cells), look for cells with an off-center nucleus and a dense pink cytoplasmic globule. The H&E section illustrates the morphology. In practice, [immunohistochemistry for INI1 (SMARCB1)](https://pmc.ncbi.nlm.nih.gov/articles/PMC6731129/#F1) shows loss of nuclear staining in the tumor cells with retained staining in stromal nuclei.
+
+![Normal medullary tubules above an infiltrative mass, reticular growth with neutrophils in small spaces and rhabdoid cells with prominent nucleoli](scd-rmc.webp)
+
 ## Systemic lupus erythematosus
 
 Compare glomeruli in either kidney. In most tufts, extra endocapillary and mesangial cells crowd the loops. Bulky subendothelial deposits form pink wire loops and some lumina contain hyaline pseudothrombi. On the forearm, follow the lymphocytes at the epidermal junction and around small vessels. The **Nose** finding shows basal vacuolization and a dying keratinocyte.

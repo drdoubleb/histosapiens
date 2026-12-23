@@ -80,11 +80,14 @@ assert.ok(cyst.giants&&cyst.nuclei);
 ka();skin();
 assert.ok(!cyst.giants&&!cyst.nuclei);
 assert.deepEqual(abc(),initialAbc);
-// Only the sickle cell case needs the contracted splenic outline.
+// The contracted spleen and the tumor cell cache share the case lifetime.
 const scd=()=>sample('scd',129,635),initialScd=scd(),
-  spleen=ev("PL[0].lesions.get('scd').find(v=>v.o.remnant).o");
-assert.ok(spleen.remnant&&spleen.pcO);
+  spleen=ev("PL[0].lesions.get('scd').find(v=>v.o.remnant).o"),
+  rmc=()=>sample('scd',-90.386,754.708),initialRmc=rmc(),
+  tumor=ev("PL[0].lesions.get('scd').find(v=>v.o.room).o");
+assert.ok(spleen.remnant&&spleen.pcO&&tumor.room);
 ka();skin();
-assert.ok(!spleen.remnant&&!spleen.pcO);
+assert.ok(!spleen.remnant&&!spleen.pcO&&!tumor.room);
+assert.deepEqual(rmc(),initialRmc);
 assert.deepEqual(scd(),initialScd);
 console.log('Pathology geometry released, shared and rebuilt consistently.');

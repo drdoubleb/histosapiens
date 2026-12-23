@@ -1,7 +1,7 @@
 register([
   {id:'scd',name:'Sickle cell disease',short:'Sickle cell',detail:'HbSS',type:'Conditions',system:'Multisystem',
-    aliases:'SCD HbSS HbS hemoglobin S haemoglobin S sickle cell anemia sickle cell anaemia sickling drepanocytes target cells Howell-Jolly bodies erythroid hyperplasia hyposplenism autosplenectomy splenic infarcts black pigment gallstones cholelithiasis renal papillary necrosis vaso-occlusion hemolysis haemolysis',
-    summary:'This adult has sickle cell anemia (HbSS). Follow the red cells from the circulation to the effects of chronic hemolysis and repeated small-vessel obstruction. The findings vary between patients.',
+    aliases:'SCD HbSS HbS hemoglobin S haemoglobin S sickle cell anemia sickle cell anaemia sickling drepanocytes target cells Howell-Jolly bodies erythroid hyperplasia hyposplenism autosplenectomy splenic infarcts black pigment gallstones cholelithiasis renal papillary necrosis vaso-occlusion hemolysis haemolysis SMARCB1 INI1',
+    summary:'This adult has sickle cell anemia (HbSS). Follow the red cells from the circulation to the effects of chronic hemolysis and repeated small-vessel obstruction. The last three fields show a rare associated cancer.',
     stops:[
       {id:'circulating-blood',t:"Circulating red cells",site:"Blood",x:-14.994,y:548.0235,w:184,pl:0,
         s:"In the vena cava, look for long red cells among rounder profiles. Compare their spacing with Normal. The wider gaps illustrate anemia."},
@@ -28,6 +28,12 @@ register([
       {id:'ghost-ducts',t:"Ghost collecting ducts",site:"Right kidney",x:-76.699,y:751.2018,w:520,pl:0,
         s:"Trace the collecting ducts from left to right across the hemorrhagic margin. Their nuclei disappear while the pink outlines of the tubules persist, a pattern of coagulative necrosis."},
       {id:'vasa-recta',t:"Sickling in the vasa recta",site:"Right kidney",x:-77.1199,y:751.3533,w:140,pl:0,
-        s:"Find pointed red cells lying lengthwise in a narrow vessel. Low oxygen tension and high osmolality favor sickling in the renal medulla. Obstruction of these vessels can deprive the papilla of its blood supply."}
+        s:"Find pointed red cells lying lengthwise in a narrow vessel. Low oxygen tension and high osmolality favor sickling in the renal medulla. Obstruction of these vessels can deprive the papilla of its blood supply."},
+      {id:'renal-medullary-carcinoma',t:"Renal medullary carcinoma (RMC)",site:"Right kidney",x:-89.8,y:754,w:35200,pl:0,
+        s:"This rare, aggressive cancer occurs mainly in people with sickle cell trait (HbAS). It is exceptionally rare in HbSS. Find the irregular mass in the medulla, separate from the infarct at the papillary tip on the right."},
+      {id:'reticular-growth',t:"Reticular growth",site:"Right kidney",x:-90.386,y:754.701,w:920,pl:0,
+        s:"Follow the branching cords of tumor cells around small irregular spaces. Neutrophils collect in some of these spaces. Dense pink collagen surrounds the infiltrating nests."},
+      {id:'rhabdoid-cells',t:"Rhabdoid tumor cells",site:"Right kidney",x:-90.386,y:754.708,w:162,pl:0,
+        s:"Look for large cells with an eccentric nucleus, a prominent nucleolus and a dense pink globule in the cytoplasm. A separate immunostain would show loss of nuclear INI1 (SMARCB1) in the tumor cells."}
     ]}
 ]);

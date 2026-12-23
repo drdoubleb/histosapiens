@@ -422,7 +422,7 @@ const markers={
   okc:/Odontogenic keratocyst · /,dnmb:/Nodular medulloblastoma · /,
   gbm:/Glioblastoma/,med:/Medulloblastoma/,
   ftc:/follicular thyroid carcinoma/i,lung:/Lung adenocarcinoma/,
-  gct:/Giant cell tumor/,abc:/Aneurysmal bone cyst/,scd:/Sickle cell disease/,
+  gct:/Giant cell tumor/,abc:/Aneurysmal bone cyst/,scd:/Sickle cell disease|Renal medullary carcinoma/,
   idc:/Invasive ductal carcinoma|Ductal carcinoma in situ|Metastatic breast carcinoma/,
   rcc:/Clear cell (?:RCC|renal cell carcinoma)/i,
   athero:/Atheroma|Atherosclerosis/,
@@ -505,6 +505,8 @@ const findings=new Map([
   ['scd/siderotic-nodule','siderotic nodule'],['scd/pigment-stones','black pigment gallstone'],
   ['scd/calculus','black pigment gallstone'],['scd/papillary-necrosis','papillary necrosis'],
   ['scd/ghost-ducts','ghost collecting duct'],['scd/vasa-recta','congested vasa recta'],
+  ['scd/renal-medullary-carcinoma','desmoplastic stroma'],['scd/reticular-growth','anastomosing cords'],
+  ['scd/rhabdoid-cells','prominent nucleolus'],
   ['Matrix mineralization','mineralized matrix'],['Lace-like osteoid','malignant osteoid'],
   ['Pleomorphic osteoblasts','pleomorphic tumor cell'],['Tripolar mitosis','atypical mitosis'],
   ['Hemorrhage and hemosiderin','hemorrhage'],['Angular tubules and nests','angular tubule'],
@@ -698,7 +700,8 @@ if(selected.some(c=>c.id==='scd')){
     E.setSex(sex);
     const at=(x,y)=>E.identify(x,y,0.25),
       spared=()=>[at(125000,617400),at(125000,617750),at(-80000,666000),at(-43269,646749),
-        at(-74280,751360),at(-81721.7,751462.9),at(76300,739460)],
+        at(-74280,751360),at(-81721.7,751462.9),at(76300,739460),
+        at(-103000,754000),at(-87100,754000),at(-85000,754000),at(-73000,751500)],
       marrow=()=>{
         let bone=0,erythroid=0;
         for(let x=-500;x<2500;x+=51)for(let y=197000;y<200000;y+=47){
@@ -713,11 +716,22 @@ if(selected.some(c=>c.id==='scd')){
     assert.equal(at(-76699,751201.8).part,'Collecting duct');
     assert.equal(at(-77119.9,751353.3).part,'Vasa recta');
     assert.equal(at(127500,595000).organ,'Spleen · white pulp');
+    assert.equal(at(-90386,754708).part,'Thick ascending limb');
+    for(const x of [-95600,-90386,-89800,-86600])assert.equal(E.identify(x,754000,64).part,'Renal medulla');
     E.setPathology('scd');
-    // Keep the hilar structures, biliary tract and the rest of the
-    // medulla as well as the opposite papilla intact.
+    // Preserve the hilum, biliary tract, opposite papilla, cortex,
+    // pelvis and medulla between the tumor and the papillary infarct.
     assert.deepEqual(spared(),control);
     assert.equal(at(127500,595000).organ,'Mesentery');
+    // Retain a strand of native vasa recta between infiltrating tongues.
+    assert.match(at(-87920,754000).part,/carcinoma/);
+    assert.equal(at(-87100,754000).part,'Vasa recta');
+    assert.match(at(-86600,754000).part,/carcinoma/);
+    assert.match(at(-95600,755300).part,/tumor necrosis/);
+    assert.match(at(-90386,754703).part,/rhabdoid cell/);
+    assert.match(at(-90382,754730).part,/microcystic space/);
+    assert.match(at(-90386,754738).part,/neutrophil/);
+    assert(at(-90386,754708).rgb[1]+60<at(-90386,754703).rgb[1]);
     assert.match(at(128200,633800).part,/hemosiderin/);
     assert.match(at(128380,633800).part,/sclerosed arteriole/);
     assert.match(at(128440,633800).part,/dystrophic calcification/);
