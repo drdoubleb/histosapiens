@@ -1,6 +1,6 @@
 # Working on Histo sapiens
 
-Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 1866 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
+Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 1868 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
 
 The owner is a pathologist. He reads the slide, not the code, and the audience is other pathologists. What matters is that the histology is right at every magnification and that zooming is smooth.
 
@@ -153,9 +153,10 @@ Remove an item in the pull request that does it.
   - The colliculi together span about 13 mm vertically. The vermis spans 56 mm and is still tall compared with the MR templates in `docs/cns/README.md`. Its lower border allows 7 to 9 mm of fluid down to the dura beneath its middle. Shortening it further in isolation would enlarge that space.
   - The lower roof of the fourth ventricle clips the tela. Measure from the ventricular lining towards the lumen (`plexusDepth` with `inward`) to keep the plexus attached. The obex meets the central canal at y 139.5 in both `brainstemS` and the fourth ventricle.
   - The cistern is cut into the cerebrum like a sulcus: it stands last in `scl`, so that `scl[3]` stays the calcarine sulcus. The front of `cistern` runs hidden beneath the organs that border it. If one of them moves, `tools/diencephalon.js` finds bare tissue or a closed passage.
-  - `lined` gives an organ a pia where the cistern's fluid lies against it. The two shapes in `fills` keep the white matter in the angles between callosum, fornix and tela, and `lined` leaves out the pia where they cover an edge.
-  - `third` runs close behind the end of the plexus, and the tela choroidea down to the pineal gland is a band outside it. If the plexus moves, move the points of `third` between x 14.6 and 16.2 with it.
-  - Left out: the great cerebral vein and the internal cerebral veins, the quadrigeminal arteries and the trochlear nerves.
+  - The lower cleft can stay narrow while the space above the gland grows too large. `tools/brainstem.js` separately checks the tectum–splenium span, about 12 mm including tissue and vessels. For imaging comparisons see `docs/cns/README.md`.
+  - `crest` guides both the callosum and its sulcus. `lined` adds pia to free faces and skips the callosal margin covered by the fornix. The septum tapers where the two meet. Earlier patches of white matter left a sharp notch above the tela.
+  - `roof3` guides the third ventricle, tela and choroid plexus together. The paired columns of the fornix turn out of the plane behind the anterior commissure. Extending them under the ventricle can leave a detached strip in the hypothalamus.
+  - The outline of the great cerebral vein continues as the lumen of the straight sinus. `tools/galen.js` follows the blood, endothelium and wall. The paired internal cerebral veins, quadrigeminal arteries and trochlear nerves are omitted.
 - **Cochlea** (coronal)
   - `COS` in `src/05e_tissues_ear.js` holds for each of the five profiles its place, the widths of the basilar membrane and the bridge, the height of the reticular lamina and the thickness of the membrane. The widths follow table 1 of Raufer and colleagues (2020), read at the distance from the base at which each profile lies. `node tools/ear.js` measures them on the slide.
   - All parts of the partition are placed by `u`, the distance outwards from the habenula. The far tones of the organ of Corti (`OCZ`) are area means of each stretch over all five profiles. Measure them again if a cell changes size.

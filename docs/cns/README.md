@@ -1,6 +1,6 @@
 # Reading the central nervous system sections
 
-The two [midsagittal comparisons](#cerebellum-and-ventricular-system) show the latest changes to the ventricles, brainstem and vermis. The other illustrations below show earlier revisions. [See the latest comparisons of the dentate hilus, cerebellar folds and projected brainstem nuclei](refinements/README.md).
+The first three [midsagittal comparisons](#cerebellum-and-ventricular-system) show the revised fornix, quadrigeminal cistern and brainstem. The other illustrations below show earlier revisions. [See the latest comparisons of the dentate hilus, cerebellar folds and projected brainstem nuclei](refinements/README.md).
 
 ## Why some hippocampal neurons look triangular
 
@@ -18,15 +18,25 @@ In the **coronal** section, follow the white branches of the arbor vitae into th
 
 In the **sagittal** section, start at **Midline of the brain**. The third ventricle surrounds the interthalamic adhesion in this specimen. The adhesion varies in size and may be absent in humans. The roof follows the fornix and the floor dips into the pituitary stalk. The body of the ventricle is about 20 mm high here. A midline cut shows its length and height. Its narrow side-to-side dimension is easier to judge in the coronal section.
 
-Search for **Quadrigeminal cistern**. This pool of subarachnoid fluid lies behind the midbrain. The splenium of the corpus callosum lies above it, the pineal gland and colliculi in front and the crown of the vermis (the culmen) behind and below. A narrow cleft continues down between the vermis and the superior medullary velum. In front, the tela choroidea separates it from the third ventricle: ependyma on one side, a thin sheet of connective tissue, fluid on the other. The pineal gland hangs on a short stalk with the **habenular commissure** above the pineal recess and the posterior commissure below. The great cerebral vein, which crosses this space, is not shown.
+![Previous and revised midsagittal brain, third ventricle and quadrigeminal cistern at matching scales](quadrigeminal-cistern.webp)
 
-![Previous and revised midsagittal views of the cerebral convexities, third ventricle, aqueduct and colliculi](quadrigeminal-cistern.webp)
+Search for **Fornix**. The body arches below the septum pellucidum. In front, the body divides into two columns. Their postcommissural fibers pass behind the anterior commissure and leave this plane on their way to the mammillary bodies. The smaller precommissural bundles are omitted. Behind, the crura diverge. The thin bridge between them, the **forniceal commissure**, lies against the underside of the splenium. The septum is intact here. Illustrations that remove part of it expose the lateral ventricle and can show a cut edge above the fornix.
+
+Under the body, a narrow space in the **velum interpositum** opens backwards into the quadrigeminal cistern. Follow the lower leaf of the tela choroidea over the choroid plexus to the back of the third ventricle. The pineal stalk has the **habenular commissure** above the pineal recess and the posterior commissure below it.
+
+![The column, the smooth turn under the splenium where the old angular notch lay, and the pineal gland beneath the great cerebral vein](fornix.webp)
+
+Search for **Great cerebral vein** or **vein of Galen**. The red channel above the gland curves back under the splenium and joins the straight sinus. Only the common trunk enters this section. The paired internal cerebral veins, small arteries and trochlear nerves are omitted. Beneath the vein, trace the fluid of the **quadrigeminal cistern** down behind the colliculi into the narrow cleft beside the vermis.
+
+The shortest distance from the upper tectum to the underside of the splenium measures **12.0 mm** here, compared with 19.8 mm in [the previous version](https://github.com/drdoubleb/histosapiens/pull/179). This line crosses tissue and vessels as well as fluid. At the level of the inferior colliculus the clear gap to the anterior vermis measures about **2.4 mm**.
 
 The **tentorium** slopes from its free edge below the splenium down to the confluence, with the straight sinus in it. In adults it falls at [27 to 52 degrees](https://pmc.ncbi.nlm.nih.gov/articles/PMC7769092). Here it falls at about 38 degrees. The vermis lies under it and the occipital lobe above. Between the occipital lobe and the cerebellum lie pia, fluid, the dura, fluid again and pia.
 
 Follow the **aqueduct** down between the tegmentum and the colliculi. The pons bulges forward and ends at a groove above the medulla. Behind the pons the fourth ventricle widens towards the fastigium, where the two slopes of the roof meet. The choroid plexus hangs from the lower slope. Below the vermis, the cisterna magna continues into the subarachnoid space behind the medulla.
 
-![Previous and revised posterior fossa, pons and fourth ventricle, and vermis beneath the tentorium](vermis-tentorium.webp)
+![Profile of the pons against the vermis, aqueduct passing through the midbrain and straight sinus between cerebrum and cerebellum](brainstem-profile.webp)
+
+[An earlier comparison](vermis-tentorium.webp) shows the change in height of the vermis and the shape of the fourth ventricle before the vein was added.
 
 In the [medulloblastoma comparison](../pathology/README.md#medulloblastoma), follow the mass through the roof of the fourth ventricle. At **Fourth ventricular extension**, toggle **Normal** to see the space the mass occupies.
 
@@ -79,6 +89,10 @@ These are schematic teaching sections. The lobules and short fissures are repres
 ## Anatomical comparisons
 
 - The midsagittal planes of the [ICBM 152 nonlinear 2009a symmetric average](https://www.bic.mni.mcgill.ca/ServicesAtlases/ICBM152NLin2009) and [Colin 27](https://www.bic.mni.mcgill.ca/ServicesAtlases/Colin27) T1 templates guided the proportions of the midline structures. Compare the colliculi, the contour of the pons and the height of the vermis relative to the brainstem. This teaching section retains its own skull base and a somewhat taller vermis. Dimensions given here describe the drawing.
+- [Greisert et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC11297902/) reported a mean tectum–splenium distance of 8.9 mm, ranging from 5.9 to 18.1 mm, in 51 clinical controls. Four had incidental pineal cysts. [This diagram](https://pmc.ncbi.nlm.nih.gov/articles/PMC10371044/#fcad078-F1) shows the line of measurement. The range describes one series and does not define diagnostic limits.
+- [Özer et al.](https://doi.org/10.2176/nmc.45.607) examined the curvature and attachment of the fornix on 182 midsagittal MR images. Mean thickness at the callosal attachment was about 4 mm. Compare [the course of the crura, body and columns](https://pmc.ncbi.nlm.nih.gov/articles/PMC7231447/#F1) with [an intact septum](https://pmc.ncbi.nlm.nih.gov/articles/PMC10607410/#F1) and [the roof of the third ventricle](https://pmc.ncbi.nlm.nih.gov/articles/PMC3358950/).
+- [A series of 100 CT venograms](https://pmc.ncbi.nlm.nih.gov/articles/PMC9989788/) found a mean great cerebral vein diameter of 4.08 mm. The trunk here measures about 3.8 mm across before it turns into the sinus.
+- [Gören et al., figures 1–2 and table I](https://doi.org/10.32708/uutfd.1788912) show how they measured the brainstem and cisterns in 200 adults. The median front-to-back measurements of the pons and prepontine cistern were 22 and 6 mm. Here a horizontal line through the middle of the pons gives about 25 and 5 mm. Their 16 mm median for the quadrigeminal cistern uses a different line from the tectum–splenium distance.
 
 - [Rosenblum et al., figure 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC11060218/figure/F1/) shows Nissl-stained human hippocampal sections and traced cell outlines in the subiculum, prosubiculum and CA1. Compare the shapes and orientations. The stain differs from H&E.
 - [Mertens et al., figure 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC11106460/figure/F1/) shows the human CA1 pyramidal layer and reconstructed dendrites, useful for understanding what a thin section can intersect.

@@ -44,6 +44,23 @@ for(const sex of [0,1]){
     }
   }
   E.setPlane(1);
+  // Shortest upper tectum to splenium span in the rendered section.
+  // This includes structures in the cistern. The separate fluid gap
+  // behind the colliculi is measured in diencephalon.js.
+  const splenium=[],tectum=[];
+  for(let j=0;j<=320;j++){
+    const y=66+j/10;
+    let last='';
+    for(let i=0;i<=190;i++){
+      const x=17+i/10,q=E.identify(1000*x,1000*y,16);
+      if(x>21&&last==='Corpus callosum'&&q.organ!==last)splenium.push([x-0.05,y]);
+      if(y>=88&&q.part==='Subarachnoid space'&&(last==='Midbrain'||last==='Brainstem'))tectum.push([x-0.05,y]);
+      last=q.organ
+    }
+  }
+  let span=Infinity;
+  for(const [x,y] of splenium)for(const [u,v] of tectum)span=Math.min(span,Math.hypot(x-u,y-v));
+  assert(span>9&&span<14,'tectum to splenium '+span.toFixed(1)+' mm');
   // Measure the vertical spans on the rendered section. The tectum
   // should have two short elevations along the oblique aqueduct.
   const bounds=new Map(['Superior colliculus','Inferior colliculus','Cerebral aqueduct','Fourth ventricle']

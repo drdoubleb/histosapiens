@@ -697,6 +697,36 @@ function duralChannel(x,y,px,d,o){
   gLab='Endothelium';oE+=0.47;oH+=0.055;
   if(px<5){const L=o.sh.L*1000,N=Math.round(L/21),p=sarc(o.sh,x/1000,y/1000)*N/o.sh.L,k=floor(p);if(h2(k,N,1661)<0.75)oH+=nucl((p-k-0.5)*L/N,g-1.7,5.2,1.35,1,0,px,1.8,0.2)*det(px,1.5,5)}else oH+=0.2
 }
+// Great cerebral vein (vein of Galen) and straight sinus. One lumen
+// carries the same endothelium across the mouth. The thin wall of the
+// free vein is embedded in dura where it enters the tentorium.
+function galenicOutflow(x,y,px,d,o){
+  const sinus=x>=o.mouth;
+  if(d<=0.0032){
+    if(sinus)gOrg='Straight sinus';
+    if(d<0){blood(x,y,px,px<4&&pathOn('myeloma')?o:null);return}
+    return duralChannel(x,y,px,d-0.0032,o)
+  }
+  const w=o.w/1000;
+  if(d>mix(w,o.ext,sstep(o.mouth-1500,o.mouth,x)))return false;
+  // The adventitia blends into dura before the inner layers do.
+  if(!sinus&&d<=w){
+    const t=sstep(o.mouth-550,o.mouth,x+250*d/w);
+    if(!t)return vessel(x,y,px,d,o);
+    if(t<1){
+      const e=oE,h=oH;
+      vessel(x,y,px,d,o);
+      const ve=oE,vh=oH;
+      oE=e;oH=h;fibroD(x,y,px,0.85,o,d*1000);
+      oE=mix(ve,oE,t);oH=mix(vh,oH,t);
+      if(t>=0.5){gOrg='Tentorium cerebelli';gLab='Dura mater'}
+      return
+    }
+  }
+  gOrg='Tentorium cerebelli';gLab='Dura mater';
+  fibroD(x,y,px,0.85,o,d*1000)
+}
+
 // The prevertebral muscles, from the clivus down the front of the spine, and the retropharyngeal space in front of them. The fibres of a muscle that is
 // attached to the clivus pass over into short tendons, some earlier than others.
 function prevertebral(x,y,px,d,o){
