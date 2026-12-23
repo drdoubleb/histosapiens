@@ -64,7 +64,7 @@ function cutInvasion(){
 }
 function cutNests(u,v){
   if(u< -80||u>1990||v< -60||v>1230)return -160;
-  if(!cutGrid)cutGrid=cutInvasion();
+  if(!cutGrid){cutGrid=cutInvasion();retainGeometry('skinscc',()=>{cutGrid=null})}
   const a=u+25*(vnoise(u/54,v/61,9435)-0.5),b=v+24*(vnoise(u/43,v/56,9436)-0.5);
   return sccFront(u,v,-sdf(cutGrid,a,b))
 }

@@ -7,6 +7,7 @@ const KA_SKIN=[
   {x0:-143,x1:-136,y0:295,y1:299,origin:7689700,radius:2260,relief:kaRelief,wall:kaWall,late:true,cysts:[]}
 ];
 function kaContours(o){
+  retainGeometry('ka',()=>{o.cup=o.base=o.edge=o.flatEdge=null});
   const r=o.radius;
   function contour(row,h){
     const pts=crSpline([[-r-400,h],[-r,h],...row,[r,h],[r+400,h]],false,19);

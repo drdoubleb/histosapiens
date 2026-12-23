@@ -21,6 +21,7 @@ function hbPrepare(o){
 }
 // Shared with the solid hemispheric medulloblastoma in the same region.
 function displaceFolia(o){
+  retainFields(o,'pia','pkHead','pk','nodule','hbN','hbR');
   const src=o.cb.pia,h=src.h,p=o.pia=mkShape([30,119.3,46.5,119.3,46.5,133,30,133],
     0.42,h,false,[src.x0,src.y0]),{d,nx,ny,x0,y0}=p;
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){

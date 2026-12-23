@@ -1,17 +1,39 @@
 // All finding stops, both anatomies. Check the actual stain and labels, with
 // the same long-lived engine switching repeatedly between cases and normal.
+// Pass --cases ID [ID ...] [--related] for just the guided fields.
 const assert=require('node:assert/strict'),{engine,stops}=require('./lib.js');
 const E=engine(),cases=E.pathologies;
+function selection(args){
+  if(!args.length)return cases;
+  const related=args.includes('--related');
+  const ids=new Set(args.filter(v=>v!=='--cases'&&v!=='--related').flatMap(v=>v.split(',')));
+  if(!args.includes('--cases')||!ids.size||ids.has(''))throw Error('Usage: --cases ID [ID ...] [--related]');
+  const byId=new Map(cases.map(c=>[c.id,c]));
+  for(const id of ids)if(!byId.has(id))throw Error('Unknown case ID: '+id);
+  if(related){
+    // One hop only. A component may belong to several syndromes.
+    const requested=Array.from(ids,id=>byId.get(id));
+    for(const c of cases)if(requested.some(r=>
+      r.compareWith===c.id||c.compareWith===r.id||
+      r.compareGroup&&r.compareGroup===c.compareGroup||
+      r.members?.includes(c.id)||c.members?.includes(r.id)))ids.add(c.id)
+  }
+  console.log('Checking guided fields for '+[...ids].join(', '));
+  return Array.from(ids,id=>byId.get(id))
+}
+const selected=selection(process.argv.slice(2)),focused=selected!==cases;
 // A worker opening a direct UIP link can receive the overview before
 // its first fine tile. The low-power stain must not require fine grain.
-E.setPathology('uip');
-const coarse=new Uint8ClampedArray(64*64*4);
-E.renderTile(-145000,492000,1000,64,coarse);
-E.identify(-90739,537919,0.25);
-const warm=new Uint8ClampedArray(coarse.length);
-E.renderTile(-145000,492000,1000,64,warm);
-assert.deepEqual(coarse,warm,'UIP overview must be independent of zoom history');
-E.setPathology('');
+if(!focused||selected.some(c=>c.id==='uip')){
+  E.setPathology('uip');
+  const coarse=new Uint8ClampedArray(64*64*4);
+  E.renderTile(-145000,492000,1000,64,coarse);
+  E.identify(-90739,537919,0.25);
+  const warm=new Uint8ClampedArray(coarse.length);
+  E.renderTile(-145000,492000,1000,64,warm);
+  assert.deepEqual(coarse,warm,'UIP overview must be independent of zoom history');
+  E.setPathology('')
+}
 // Validate the public links after composing syndromes. Two members may
 // be unambiguous individually but collide in their shared findings list.
 function linkIds(rows,scope){
@@ -157,6 +179,7 @@ for(const [id,finding,part] of [
   ['cowden','capillary-loop','capillary loop'],
   ['papilloma','capillary-loop','capillary loop']
 ]){
+  if(focused&&!selected.some(c=>c.id===id))continue;
   const st=cases.find(c=>c.id===id)?.stops.find(s=>s.id===finding);
   assert(st,id+' / '+finding);
   E.setPathology(id);E.setPlane(st.pl);E.setSex(st.sex??0);
@@ -169,13 +192,16 @@ assert.throws(()=>E.setPathology('unknown'),RangeError);
 // The original amyloid fields all point directly into extracellular deposits.
 assert.throws(()=>E.setStain('unknown'),RangeError);
 const amyloid=cases.find(c=>c.id==='amyloid');
-assert(amyloid.stains);
+const combined=cases.find(c=>c.id==='myeloma-al');
+if(!focused)assert(amyloid.stains);
 E.setPlane(0);
-for(const c of cases.filter(c=>c.stains))for(const sex of [0,1])for(const s of c.stops){
+let stainChecks=0;
+for(const c of selected.filter(c=>c.stains))for(const sex of [0,1])for(const s of c.stops){
   const x=s.x*1000,y=s.y*1000;
   E.setPlane(s.pl);E.setSex(sex);E.setPathology(c.id);
   const base=E.identify(x,y,0.25);
   for(const stain of c.stains){
+    stainChecks++;
     E.setStain(stain);
     const {organ,part,rgb:[r,g,b]}=E.identify(x,y,0.25);
     assert.equal(organ,base.organ);
@@ -203,6 +229,8 @@ for(const c of cases.filter(c=>c.stains))for(const sex of [0,1])for(const s of c
   E.setStain();assert.deepEqual(E.identify(x,y,0.25),base,s.id)
 }
 E.setPathology('');
+// The full suite also checks unguided stain controls and plasma cell morphology.
+if(!focused){
 for(const mode of E.stains.keys()){
   E.setStain(mode);
   const rgba=new Uint8ClampedArray(4),glass=mode==='polarized'?[7,9,13]:[247,246,249];
@@ -235,7 +263,6 @@ const pad=amyloidField('amyloid',153156,727376,4);
 assert(pad('Amyloid · pericellular deposit')>100&&pad('Amyloid · septal deposit')>100);
 // The two lesions must coexist in one field at diagnostic power. Check the
 // glomerulus and cast independently so neither can overwrite its neighbour.
-const combined=cases.find(c=>c.id==='myeloma-al');
 assert.equal(combined.stops[0].id,'renal-comparison');
 for(const id of ['marrow-clone','plasma-cell','renal-comparison']){
   const {x,y,w,pl}=combined.stops.find(s=>s.id===id);
@@ -352,6 +379,7 @@ for(const sex of [0,1]){
   assert.deepEqual(skull(combined.id),lytic)
 }
 E.setPathology('');
+}
 const tour=stops(),basic=tour.filter(s=>s.basic);
 assert(basic.length>=40&&basic.length<=50);
 for(const s of tour){
@@ -480,8 +508,9 @@ const probes=new Map([
 ]);
 const N=24;
 let fields=0,tiles=0;
-for(const c of cases){
+for(const c of selected){
   assert(c.name&&c.type&&c.system&&c.stops.length,c.id);
+  const peer=focused&&selected.length>1&&selected[(selected.indexOf(c)+1)%selected.length];
   for(const st of c.stops){
     assert(st.t&&st.s&&st.w>0&&Number.isFinite(st.x+st.y)&&[0,1,2].includes(st.pl),st.t);
     if(c.sex!==undefined){
@@ -564,8 +593,21 @@ for(const c of cases){
         }
       }
       if(!spared)assert(different,tag+' has no tissue change')
+      // The next case can share a field. Check that returning from it
+      // restores this finding and its own normal reference exactly.
+      if(peer||c.normalCase){
+        const at=id=>{E.setPathology(id);return E.identify(x,y,0.25)};
+        const normal=at(c.normalCase||''),finding=at(c.id);
+        if(peer)at(peer.id);
+        assert.deepEqual(at(c.id),finding,tag+' after case switch');
+        assert.deepEqual(at(c.normalCase||''),normal,tag+' after normal switch')
+      }
     }
   }
+}
+if(focused){
+  console.log('Selected pathology passed for '+selected.length+' cases, '+fields+' fields, '+tiles+' H&E tiles and '+stainChecks+' stain checks');
+  return
 }
 // Switch directly between independent cases in a single engine. Compare
 // with normal at the same points, including the breast and axillary node

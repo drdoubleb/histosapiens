@@ -11,6 +11,7 @@ function addACC(){
 }
 function accPrepare(o){
   if(o.tip)return;
+  retainFields(o,'tip');
   // A narrow tongue passes through the fibrous capsule and expands
   // again in the adjacent fat.
   o.tip=mkShape(crSpline([[-45.25,663.43],[-44.8,663.6],[-44.51,663.84],[-44.16,663.79],
@@ -23,6 +24,7 @@ function accPrepare(o){
 // follow the underside of the capsule all the way across the apex.
 function accCortex(o){
   if(o.cortex)return;
+  retainFields(o,'cortex');
   const edge=traceF((X,Y)=>mx(sdf(o.sh,X,Y),-sdf(o.mass,X,Y)),-73,680,-55,698,0.065,true);
   o.cortex={sh:mkShape(thin(edge,0.0006),3,0.09,true)}
 }

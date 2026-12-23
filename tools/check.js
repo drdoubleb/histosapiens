@@ -3,7 +3,8 @@
 //   node tools/check.js --viewer  also the browser tests for navigation, labels, cases and links
 //   node tools/check.js --full    all of the above plus zoom audits and set-up time
 //   node tools/check.js --quick   only the build, random samples and tour stops
-//   ... --fresh                   with any of these: use no result from an earlier run
+//   node tools/check.js --cases skinscc ka [--related]   build and test the named cases during development
+//   ... --fresh                   skip cached results except in --cases mode, which always runs fresh
 // Run `node tools/ref.js` first (after fetching main) so there is a reference build to compare with; without one those steps are skipped.
 // The README's numbers, the case and tour stops and the random samples come first. If one of them fails the run ends there, because the slide or
 // the README has to change and everything would run again. Any later failure lets the rest finish, so that one run shows them all.
@@ -12,6 +13,9 @@
 const cache=require('./check-cache.js');
 const {spawn,execFileSync}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),zlib=require('zlib'),{ROOT,BUILD,REF,hasRef,stops,PLANES}=require('./lib.js');
 const has=f=>process.argv.includes(f),full=has('--full'),quick=has('--quick'),fresh=has('--fresh'),viewer=full||has('--viewer');
+const focused=has('--cases');
+if(has('--related')&&!focused)throw Error('Use --related with --cases');
+if(focused&&(quick||viewer||fresh))throw Error('Use --cases separately from --quick, --viewer, --full and --fresh');
 if(quick&&viewer)throw Error('Use --quick alone, without --viewer or --full');
 // One check for each processor core. Each takes up to about half a gigabyte, and a browser more, so allow 2 GB of memory for each.
 const JOBS=Math.max(1,Number(process.env.CHECK_JOBS)||Math.min(os.availableParallelism(),8,Math.floor(os.totalmem()/2**31)));
@@ -22,9 +26,9 @@ const TESTS=`detail coverings urethra venous alveoli bowel glands gastric gastri
   spermatic seminal ejaculatory prostatic prostate glomeruli mammary thyroid endocrine immune lymphoid marrow stroma peripheral microvessels optic papilla
   valves maturation nephron sweat ileocecal retinal ciliary lashes cortical sulci hippocampus diencephalon galen cerebellum medulloblastoma brainstem cord pia neck ear eye
   head-glands larynx oral sinonasal conduction cardiac-valves endocardium thoracic-vessels bronchi thoracic-airway pulmonary chest-wall mediastinum
-  nodes landmarks pathology library-scale fl-stains chl-stains reactive tb giardia infections hgsc stic placenta moles gestational mfs lgfms derm scc ibd celiac
+  nodes landmarks pathology library-scale pathology-memory fl-stains chl-stains reactive tb giardia infections hgsc stic placenta moles gestational mfs lgfms derm scc ibd celiac
   alzheimers oa mpn mpn-blood mpn-fibrosis mpn-spleen histio syndromes`.split(/\s+/);
-const BROWSER=['viewer','labels','atlas','cases','links','tests/gestational'],SCANS=8;
+const BROWSER=['viewer','labels','atlas','cases','links','library-ui','tests/gestational'],SCANS=8;
 const ORDER=['build','fuzz','tiles','scan','tour stops',...TESTS,'diff','noworker',...BROWSER,'lod','set-up','reference','page','tour length'];
 
 const T0=Date.now(),rows=[],live=new Set(),tool=f=>path.join(__dirname,f+'.js');
@@ -52,6 +56,12 @@ async function checked(name,args){
   if(fresh)cache.clear();
   { // the build, alone: nothing else may read build/ while it is being written
     const r=await run('build',['build.js']);if(r.code!==0){row('build','did not finish',false);return summary()}
+  }
+  // A partial run never reads or populates the comprehensive result cache.
+  if(focused){
+    const r=await run('selected cases',[tool('pathology'),...process.argv.slice(2)],{BUILD:path.join(ROOT,'build')});
+    row('selected cases',r.last,r.code===0);
+    return summary()
   }
   { // page size and the two numbers the README quotes
     const html=fs.readFileSync(path.join(ROOT,'index.html'));let gz;try{gz=execFileSync('gzip',['-9','-c',path.join(ROOT,'index.html')],{maxBuffer:1<<26}).length}catch(e){gz=zlib.gzipSync(html,{level:9}).length}   // the README's figure is from gzip -9; Node's own zlib comes out about 1% larger

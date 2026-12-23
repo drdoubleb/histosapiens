@@ -5,9 +5,43 @@ const casesById=pathologyLibrary(),pathologies=[...casesById.values()];
 // Workers can draw it by ID, but it is not a disease in the library.
 for(const c of pathologies)if(c.normalCase)casesById.set(c.normalCase,{id:c.normalCase});
 let activeDisease=null;
+// The two most recent case families can be compared without rebuilding
+// their fine contours. Normal tissue and stain changes use no extra slot.
+// Keep the small registered outlines in the plane. Only derived, lazily
+// built geometry belongs here. A syndrome also needs each member's data.
+const recentFamilies=new Map(),geometryReleases=new Map();
+function geometryFamily(id){
+  return id==='glotticscc'?'larynxscc':id
+}
+function retainGeometry(id,release){
+  const key=geometryFamily(id);
+  if(!geometryReleases.has(key))geometryReleases.set(key,[]);
+  geometryReleases.get(key).push(release)
+}
+function retainFields(o,...fields){
+  retainGeometry(o.path,()=>{for(const key of fields)o[key]=null})
+}
+function selectGeometry(c){
+  const key=geometryFamily(c.normalCase||c.id);
+  recentFamilies.delete(key);
+  recentFamilies.set(key,c.members||[]);
+  if(recentFamilies.size<=2)return;
+  recentFamilies.delete(recentFamilies.keys().next().value);
+  const keep=new Set(recentFamilies.keys());
+  for(const members of recentFamilies.values())for(const id of members)keep.add(geometryFamily(id));
+  for(const [id,releases] of geometryReleases)if(!keep.has(id)){
+    for(const release of releases)release();
+    geometryReleases.delete(id)
+  }
+  // An old tile can still point to an entire displaced organ.
+  tc.length=tcN=0
+}
 function setPathology(id){
   if(id&&!casesById.has(id))throw new RangeError('Unknown pathology '+id);
-  activeDisease=id?casesById.get(id):null;
+  const next=id?casesById.get(id):null;
+  if(activeDisease===next)return;
+  activeDisease=next;
+  if(next)selectGeometry(next);
   setMpn(id);
   if(PL[0])coronalOutlines(PL[0])
 }

@@ -26,7 +26,8 @@ function loads(script){
 }
 function key(args){
   if(!usable())return null;
-  const files=new Set([path.join(BUILD,'engine.js')]),src=list('src','.js');
+  const files=new Set([path.join(BUILD,'engine.js')]);
+  const src=[...list('src','.js'),...list('src/pathology','.js'),path.join(ROOT,'src','assemble.cjs')];
   let ref=args.includes('--ref');
   for(const f of loads(path.resolve(ROOT,args[0]))){
     files.add(f);

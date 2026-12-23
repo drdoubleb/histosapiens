@@ -10,7 +10,8 @@ const smallCardiac=organs.filter(r=>r[0]==='Sinus node artery'||r[0]==='Bundle o
 const regionalPart=/^(?:Papillary muscle|Chorda tendinea|Supraventricular crest|Aortomitral curtain|Central fibrous body|Taenia coli|Pyloric sphincter|Peyer.s patch)$/;
 const regionalDetails=details.filter(r=>regionalPart.test(r[7]));
 const search=$('search'),finder=$('finder'),results=$('results'),panel=$('side');
-let index,matches=[],active=-1;
+const resultPageSize=24;
+let index,matches=[],active=-1,pageStart=0;
 
 function fold(s){
   return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
@@ -78,12 +79,15 @@ const keywords={
   'Cutaneous nerve':'skin subcutaneous fat subcutis hypodermis',
   'Gastroesophageal junction':'esophagus stomach GEJ'
 };
+function searchTerms(q){
+  return q?q.split(' ').map(w=>w.length>3?w.replace(/s$/,''):w):[]
+}
 function catalogue(){
   const entries=[];
   function add(t,s,pl,sx,aliases,stop,kind,row,disease,site){
     const section=['Coronal','Sagittal','Transverse'][pl]+(sx===-1?'':' · '+(sx?'Male':'Female'));
     const name=fold(t),other=fold(aliases);
-    entries.push({t,s,section,pl,sx,stop,row,disease,site,kind,name,other,words:fold([t,s,aliases,section,kind].join(' ')).split(' ')})
+    entries.push({t,s,section,pl,sx,stop,row,disease,site,kind,name,other,words:' '+fold([t,s,aliases,section,kind].join(' '))})
   }
   STOPS.forEach((st,i)=>add(st.t,st.s,st.pl|0,st.sex??-1,(st.find||'')+' '+(keywords[st.t]||''),i,'Tour '+(i+1)));
   for(const set of [organs,details])for(const row of set){
@@ -102,12 +106,12 @@ function findEntries(value){
   if(/^#?\d+$/.test(value))return index.filter(e=>e.stop!==null&&e.stop+1===Number(value.replace('#','')));
   const q=fold(value);
   if(!q)return [];
-  const terms=q.split(' ').map(w=>w.length>3?w.replace(/s$/,''):w),hits=[];
+  const terms=searchTerms(q),hits=[];
   const has=(s,t)=>(' '+s).includes(' '+t);
   for(const entry of index){
     const {name,other,words,pl,sx,stop}=entry;
     // Match whole words and prefixes, so "male" cannot match "female".
-    if(!terms.every(t=>words.some(w=>w.startsWith(t))))continue;
+    if(!terms.every(t=>words.includes(' '+t)))continue;
     const whole=s=>(' '+s+' ').includes(' '+q+' ');
     let score=name===q?100:whole(name)?85:whole(other)?70:name.startsWith(q)?65:
       has(name,q)?60:terms.every(t=>has(name,t))?55:has(other,q)?45:0;
@@ -124,11 +128,35 @@ function findEntries(value){
   }
   return hits.sort((a,b)=>b.score-a.score).map(hit=>hit.entry)
 }
+// Keep only one page of options mounted. Selection and ARIA positions use
+// absolute indices so the arrow keys can cross a page boundary or wrap.
+function resultPage(start){
+  pageStart=start;results.replaceChildren();
+  const end=Math.min(matches.length,start+resultPageSize);
+  const paged=matches.length>resultPageSize;
+  $('resultPages').hidden=!paged;
+  $('prevResults').disabled=start===0;$('nextResults').disabled=end===matches.length;
+  $('listTitle').textContent=(paged?(start+1)+'–'+end+' of ':'')+matches.length+' result'+(matches.length===1?'':'s');
+  for(let i=start;i<end;i++){
+    const {t,s,section,kind,disease}=matches[i];
+    const el=document.createElement('div');el.id='hit'+i;el.setAttribute('role','option');
+    el.setAttribute('aria-selected','false');
+    el.setAttribute('aria-posinset',i+1);el.setAttribute('aria-setsize',matches.length);
+    const name=document.createElement('strong'),region=document.createElement('small'),note=document.createElement('small');
+    name.textContent=t;region.className='region';
+    region.textContent=section+' · '+(!disease?kind:kind==='Pathology'?'Pathology case':'Finding · '+kind);
+    note.textContent=t.endsWith(' (projected)')?s+' · Shown from beside the midline. See the transverse section for its position.':s;
+    el.append(name,region,note);results.appendChild(el);
+    el.addEventListener('click',()=>visit(i))
+  }
+  results.scrollTop=0
+}
 function selectMatch(i){
-  if(active>=0)results.children[active].setAttribute('aria-selected','false');
+  if(active>=0)results.children[active-pageStart].setAttribute('aria-selected','false');
+  const start=Math.floor(i/resultPageSize)*resultPageSize;
+  if(start!==pageStart)resultPage(start);
   active=i;
-  const el=results.children[i];
-  if(!el){search.removeAttribute('aria-activedescendant');return}
+  const el=results.children[i-pageStart];
   el.setAttribute('aria-selected','true');
   search.setAttribute('aria-activedescendant',el.id);
   el.scrollIntoView({block:'nearest'})
@@ -136,28 +164,22 @@ function selectMatch(i){
 function listMatches(){
   const query=search.value.trim();
   matches=query?findEntries(query):[];
-  active=-1;results.replaceChildren();results.hidden=!query;
+  active=-1;search.removeAttribute('aria-activedescendant');
+  results.hidden=!query;
   panel.classList.toggle('searching',!!query);
   search.setAttribute('aria-expanded',String(!!query));
   $('tourhead').hidden=!query&&browsing;
-  $('listTitle').textContent=query?matches.length+' result'+(matches.length===1?'':'s'):caseView?'Findings':'Tour';
-  if(query&&!matches.length){
+  resultPage(0);
+  if(!query)$('listTitle').textContent=caseView?'Findings':'Tour';
+  else if(matches.length)selectMatch(0);
+  else{
     const tip=document.createElement('div');tip.className='empty';
     tip.textContent='No matches. Try an organ, tissue or cell, such as kidney, aorta or goblet cell.';
     results.appendChild(tip)
   }
-  matches.forEach(({t,s,section,kind},i)=>{
-    const el=document.createElement('div');el.id='hit'+i;el.setAttribute('role','option');
-    el.setAttribute('aria-selected','false');
-    const name=document.createElement('strong'),region=document.createElement('small'),note=document.createElement('small');
-    name.textContent=t;region.className='region';
-    region.textContent=section+' · '+kind;
-    note.textContent=t.endsWith(' (projected)')?s+' · Shown from beside the midline. See the transverse section for its position.':s;
-    el.append(name,region,note);results.appendChild(el);
-    el.addEventListener('click',()=>visit(i))
-  });
-  results.scrollTop=0;selectMatch(matches.length?0:-1)
 }
+$('prevResults').onclick=()=>{selectMatch(pageStart-resultPageSize);search.focus()};
+$('nextResults').onclick=()=>{selectMatch(pageStart+resultPageSize);search.focus()};
 function openSearch(){
   if(bare())togglePanel();
   $('sections').hidden=true;finder.hidden=false;
@@ -216,6 +238,8 @@ search.addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();closeSearch()}
   else if(matches.length){
     if(e.key==='Enter'){e.preventDefault();visit(active)}
+    else if(e.key==='PageDown'||e.key==='PageUp'){
+      e.preventDefault();selectMatch(Math.max(0,Math.min(matches.length-1,active+(e.key==='PageDown'?resultPageSize:-resultPageSize))))}
     else if(e.key==='ArrowDown'||e.key==='ArrowUp'){
       e.preventDefault();selectMatch((active+(e.key==='ArrowDown'?1:-1)+matches.length)%matches.length)}
   }

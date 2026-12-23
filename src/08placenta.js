@@ -4,6 +4,12 @@
 function gravidIndex(P){
   const a=P.gravid;
   if(a.index)return a.index;
+  // All matched placental views share the uterus and its displaced
+  // neighbours. The case index can still reference it in another plane.
+  retainGeometry('placenta',()=>{
+    if(P.caseIndex===a.index){P.indexedCase=null;P.caseIndex=null}
+    a.index=null;moleComplete=molePartial=null
+  });
   const back=[[-10.3,866],[-10.6,864],[-11.2,859],[-9.2,850],[-8,833],[-11,814],
     [-15,794],[-16.5,773],[-21,758],[-30,749],[-42,745]],
     lower=[[-48,850],[-33,854],[-22,857],[-16,860.5],[-12.45,864],[-11.8,866],[-11,866.9]],

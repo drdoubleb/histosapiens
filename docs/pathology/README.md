@@ -1,6 +1,10 @@
 # Pathology cases
 
-Choose **Pathology** in the left panel, or use **Menu** on a phone. Choose a case, then move through **Findings** with the arrows. The selected case stays active while you explore other fields. Use **All cases** to return to the library and restore normal tissue. Press **0** to see where its findings lie on the current section. The rose labels mark representative sites. Nearby labels can overlap at this scale, so the viewer shows as many as will fit.
+Choose **Pathology** in the left panel, or use **Menu** on a phone. Use **Search cases** with the system and category filters to narrow the list. For example, enter `SCC` and select **Respiratory** to compare the two glottic cases. **Clear filters** restores the full list. The magnifier also finds individual fields anywhere on the slide.
+
+![The earlier case list, the two glottic cases after filtering and the first page of slide search results](library-filters.webp)
+
+Choose a case, then move through **Findings** with the arrows. The selected case stays active while you explore other fields. Use **All cases** to return to the library and restore normal tissue. Press **0** to see where its findings lie on the current section. The rose labels mark representative sites. Nearby labels can overlap at this scale, so the viewer shows as many as will fit.
 
 ![The colon case in the coronal section with the hepatic and cerebral deposits marked](overview.jpg)
 
