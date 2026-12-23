@@ -45,7 +45,8 @@ function ngCerebrum(x,y,px,d,o){
   const X=x/1000,Y=y/1000;
   if(X< -83||X> -38||Y<80||Y>108)return false;
   const dc=cerDepth(X,Y,o);
-  if(dc<0.012||dc>2.35)return false;
+  if(dc<0||dc>2.35)return false;
+  if(dc<0.017&&piaSheet(x,y,px,dc*1000,12,0,1,1,o))return true;
   enK=1;
   return enCortex(x,y,px,dc,o)
 }
@@ -92,7 +93,7 @@ function ngParenchyma(x,y,px,load,o){
   voro(x,y,19,0.8,9031);
   if(vF>6||h2(vI,vJ,9032)>0.13*load)return;
   const i=vI,j=vJ,dx=vDx,dy=vDy,f=vF,X=x-dx,Y=y-dy;
-  if(cxClear(X,Y,5)&&enOut(X,Y,o)>5.5&&ngClear(X,Y,4.6,o)){
+  if(cxClear(X,Y,5)&&enOut(X,Y,o)>5.5&&ngClear(X,Y,4.6,o)&&cerDepth(X/1000,Y/1000,o)>0.0165){
     const h=oH,e=oE,k=1.36,m=leuko(k*dx,k*dy,k*f,k*px,0.59*h2(i,j,9033));
     oH=mix(h,oH-m*h,w);oE=mix(e,oE-m*e,w);oR*=1-m*w;
     if(m>0.5)gLab='Neutrophil'

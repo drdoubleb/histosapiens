@@ -72,6 +72,8 @@ function dysplasticCortex(x,y,px,um,o){
     const q=um+17*vnoise(x/80,y/85,1661)+8*vnoise(x/32,y/29,1662);
     oE+=0.325+det(px,0.85,5)*(0.063*sin(q*1.43)+0.042*sin(q*2.34));
     oH+=0.026;
+    // A nucleus that the pia would cut is left out.
+    if(um<18&&px<5.5){voro(x,y,26,0.9,1663);if(vF<3.4&&h2(vI,vJ,1664)<0.43&&cblUm(x-vDx,y-vDy,o)<15)return}
     cellsN(x,y,px,26,0.43,2.34,1.86,0.2,1663);return}
   if(um>1020){whiteM(x,y,px);return}
   const w=detL(px,3,24),edge=sstep(321,363,um)*sstep(1020,845,um);

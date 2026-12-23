@@ -364,6 +364,8 @@
     ["Arachnoid mater","Head",16.95,11.441,440,0,-1,"Arachnoid mater","meninges cranial arachnoid barrier"],
     ["Spinal arachnoid mater","Spinal canal",44.55,700,460,1,-1,"Arachnoid mater","leptomeninges subarachnoid space trabeculae dural sac"],
     ["Spinal pia mater","Spinal canal",23.213,300,460,1,-1,"Pia mater","leptomeninges surface of the spinal cord"],
+    ["Cerebral pia mater","Cerebral cortex",37.157,29.4,460,0,-1,"Pia mater","leptomeninges surface of the brain"],
+    ["Cerebellar pia mater","Cerebellum",35.986,117.5,460,0,-1,"Pia mater","leptomeninges folium fissure"],
     ["Arachnoid of the optic nerve sheath","Eye and orbit",-55,116.003,460,1,-1,"Arachnoid mater","meninges subarachnoid space trabeculae papilledema papilloedema"],
     ["Arachnoid cap cells","Head",16.635,11.317,580,0,-1,"Arachnoid cap cells","meningothelial cells villus villi granulations"],
     ["Erythrocyte","Blood · left ventricle",45.8167,478.1637,110,0,-1,"Blood","red blood cell RBC red cell"],

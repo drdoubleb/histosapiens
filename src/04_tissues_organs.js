@@ -1508,7 +1508,7 @@ function cerDepth(X,Y,o){
 function cerebrum(x,y,px,d,o){
   const X=x/1000,Y=y/1000,dc=cerDepth(X,Y,o);
   if(dc<0){csf(x,y,px);return}
-  if(dc<0.012){gLab='Pia mater';oE+=0.5;oH+=0.25;return}
+  if(dc<0.017&&piaSheet(x,y,px,dc*1000,12,0,1,1,o))return;
   if(dc<2.3){cxL=1;cxO=o;cortexG(x,y,px,dc*1000);cxL=0;return}
   if(dc>3.4){whiteM(x,y,px);return}
   // The cortex gives way to the white matter along an uneven line, softened over a third of a millimetre; a neuron there takes its place from its own centre.
@@ -1560,7 +1560,7 @@ function cerebellum(x,y,px,d,o){
   let um=cblUm(x,y,o);
   if(um> -30&&um<42&&d< -0.08)um=mix(um,cblPia(x,y,o.pia),sstep(-0.08,-0.24,d));
   if(um<0){gLab='Fissure';return}
-  if(um<12){gLab='Pia mater';oE+=0.45;oH+=0.2;return}
+  if(um<17&&piaSheet(x,y,px,um,12,0,1,2,o,d))return;
   if(!gPl&&x>28000&&pathOn('lhermitte')&&dysplasticFolia(x,y,px,um,o))return;
   cerebellarLayers(x,y,px,um,o)
 }
@@ -1827,7 +1827,7 @@ function hippocampus(x,y,px,d,o){
   if(X<26){const f=sdf(o.cleft,X,Y);
     if(X<23.7){const m=-sdf(S.cortex.pia,x/1000,Y);if(m<0.012&&m<f)return false}
     if(f<0){csf(x,y,px);gLab='Hippocampal sulcus';return}
-    if(f<0.012){gLab='Pia mater';oE+=0.5;oH+=0.25;return}}
+    if(f<0.017&&piaSheet(x,y,px,f*1000,12,0,1,3,o.cleft))return}
   // The alveus lies immediately beneath the ventricular lining and
   // thickens towards the fimbria. It does not enclose the subiculum.
   const al=c01(((0.32-0.14*sstep(26,33,X))*sstep(23.8,25,X)*sstep(101.87,100.95,Y)-sdf(o.horn,X,Y))*1000/mx(px,1)+0.5);

@@ -58,6 +58,10 @@ The optic nerve carries the same coverings. Search for **Arachnoid of the optic 
 
 ![Pia of the spinal cord in three planes, and the arachnoid of the optic nerve sheath behind the globe, in the orbit and at the optic canal, before and after](pia-optic-sheath.webp)
 
+The pia of the brain is thinner. Search for **Cerebral pia mater** or **Cerebellar pia mater**. A single layer of flat cells follows the surface into every sulcus and fissure, with a trace of collagen beneath it. Glial nuclei of the molecular layer lie against its deep face.
+
+![Pia at the end of a cerebral sulcus, close up, over the medial cortex, on the cerebellar folia, at the end of a fissure and at the hippocampal sulcus, before and after](brain-pia.webp)
+
 These are schematic teaching sections. The lobules and short fissures are representative. The meninges, nerve pathways and number of descending roots are simplified. All illustrations on this page are rendered from the procedural slide. The viewer generates the tissue without loading these files.
 
 ## Anatomical comparisons

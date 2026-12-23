@@ -31,7 +31,8 @@ function hvCerebrum(x,y,px,d,o){
   const X=x/1000,Y=y/1000,A=abs(X);
   if(A<9||A>45||Y<96||Y>121)return false;
   const dc=cerDepth(X,Y,o);
-  if(dc<0.012||dc>2.35)return false;
+  if(dc<0||dc>2.35)return false;
+  if(dc<0.017&&piaSheet(x,y,px,dc*1000,12,0,1,1,o))return true;
   enK=2;
   return enCortex(x,y,px,dc,o)
 }
@@ -75,7 +76,7 @@ function hvParenchyma(x,y,px,load,o){
   const X=x-dx,Y=y-dy,in1=R&&hvNodule(X,Y,o)&&hnF<R-3,z=h2(i,j,9078);
   if(z>(in1?0.74:0.10*load))return;
   const fit=cellInr(i,j,9.2,0.72,9077),a=TAU*h2(i,j,9079),lng=mn(in1?3.6:4.9,fit+1.2),nar=mn(in1?1.75:1.25,fit-0.4);
-  if(nar<0.8||!cxClear(X,Y,lng)||enOut(X,Y,o)<lng+0.5)return;
+  if(nar<0.8||!cxClear(X,Y,lng)||enOut(X,Y,o)<lng+0.5||cerDepth(X/1000,Y/1000,o)*1000<12.2+lng)return;
   const n=nucl(dx,dy,lng,nar,cos(a),sin(a),px,2.0,0.2);
   oH=mix(oH,mx(oH,n),w);oR*=1-c01(nM)*w;
   if(nM>0.5)gLab=in1?HVL+'microglial nodule':'Microglia'
