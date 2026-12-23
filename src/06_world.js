@@ -437,6 +437,7 @@ function buildCoronal(){
   const kR=kid(-79,752,false),kL=kid(80,740,true,kR);
   addMpnSpleen((x,y)=>mpnSplenicSheath(x,y,splA,splV));
   const spl=add('Spleen',SP([[124,588],[134,594],[140,620],[137,650],[128,668],[120,661],[123,638],[122,608]],2,true),0,spleen);
+  addScdSpleen(spl);
   S.stomach=SP([[54,573],[82,569],[105,582],[113,610],[105,642],[85,662],[56,672.7],[31,673],[27,662],[41,654],[57,647],[69,632],[73,612],[65,596],[51,589],[45.7,577.3],[36.7,565.05],[27.7,552.8],[28.4,550],[31.3,550.2],[40.3,562.45],[49.3,574.7]],6,true);
   duo.join=[S.stomach];   // the pylorus opens into the duodenum
   const stomach=tubeOrg('Stomach',S.stomach,'gi',{join:[duo.sh],axial:true,muc:mucStomach,tm:1000,tsm:900,tmp:2600,tad:300,fA:2200,fP:9000,cut:40,mH:0.21,mE:0.54,
@@ -518,6 +519,7 @@ function buildCoronal(){
   S.liver=SP([[-134,574],[-100,561],[-52,552],[-6,553],[14,560],[24,571],[18,587],[5,606],[-30,629],[-70,661],[-105,691],[-128,701],[-137,672],[-139,622]],2,true);
   const gb=tubeOrg('Gallbladder',mkShape(strokeP([[-81,674],[-74.5,660],[-67,648],[-60,640],[-53.5,634.5]],[10.5,10,8,5,2.6],0,true),3,0,true),'gi',
     {muc:(t,g,px,x,y,tm)=>mucGB(t,g,px,x,y,tm,gb.sh),lum:bileLum,tm:230,tsm:0,tmp:450,tad:350,vil:820,cov:mfCovG,cut:25,mH:0.135,mE:0.322,mB:[0.109,0.305],wf:gallMuscle});   // (mB: the band under the folds is mostly lamina propria, paler than the folds; measured)
+  addScdStones(gb);
   // The right and left hepatic ducts leave the liver at the porta hepatis and join as the common hepatic duct. The cystic duct, from the neck of
   // the gallbladder, joins it to make the common bile duct, which runs down behind the first part of the duodenum and through the head of the
   // pancreas. There the pancreatic duct, which runs the length of the gland, comes to it, and the two pass together obliquely through the wall of
@@ -1106,6 +1108,7 @@ function buildCoronal(){
   // The outer surface, not the mucosa, determines the position of a slit.
   const faces=[];
   function face(o,T,m,gap){
+    if(o===spl)m=scdSplenicFace(spl,m);
     o.seroAt=m;
     const sh=o.sh,b=o.ext+1;
     faces.push({sh,T,m,gap,sex:o.sex,bx:[sh.bx0-b,sh.by0-b,sh.bx1+b,sh.by1+b]})

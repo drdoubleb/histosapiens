@@ -247,6 +247,7 @@ function packedRed(x,y,px,occ,aml,mm){
 const BLR=1,BLE=0.06;   // blood at low power: the amounts that give the mean colour of the packed red cells drawn at high power
 function blood(x,y,px,mm){
   if(mpnMode)return mpnBlood(x,y,px);
+  if(pathOn('scd'))return scdBlood(x,y,px);
   const aml=pathOn('aml'),occ=aml?168:233;
   gLab='Blood';
   if(px>2&&px<48){
@@ -406,10 +407,24 @@ function lut(T,v){if(v<=T[0])return T[1];for(let i=0;i<T.length-2;i+=2)if(v<=T[i
 const MWF=[0.047,0.0074,0.0074,0.0548,0.02,0.0154,0.0615,0.0352,0.0254,0.0686,0.0512,0.0357,0.0754,0.0693,0.047,0.0841,0.0871,0.0575,0.0936,0.1055,0.0676,0.1057,0.1274,0.0789,0.1182,0.15,0.0901,0.1329,0.1734,0.1004,0.1493,0.1973,0.1098];
 let mwFE=0,mwFH=0,mwFR=0,mwCE=0,mwCH=0,mwCR=0,mwPF=0,mwL=40,mwG=1;
 const MWXE=0.048;   // a fat cell and its membrane, as one tone
+// Reactive erythroid expansion and the MPNs both displace marrow fat.
+// Preserve the same fat-cell sites, and average transmitted light from
+// the remaining fat and cellular cords at low power.
+function mwExpanded(t,e,h,r){
+  const u=lut(MWTU,t);
+  MWP=t<0.208?0.5*t/0.208:lut(MWTP,t);
+  MWC=1.3+2.7*u;MWQ=u<1?0.6:0.6+0.4*(u-1);
+  mwL=46;mwG=1;mwPF=t;
+  mwCE=e;mwCH=h;mwCR=r;
+  const D=0.85*(mwCE-MWXE)+0.7*mwCH+0.82*mwCR,
+    w=-Math.log(1-(1-t)*(1-exp(-D)))/D;
+  mwFE=mix(MWXE,mwCE,w);mwFH=w*mwCH;mwFR=w*mwCR
+}
 function mwSet(red){
   // Changing the cell spacing invalidates the site and trabecular caches.
   if((red>1&&red<4)!==(mwRed>1&&mwRed<4)){mwSI.fill(-1e9);mwBK.fill(-1)}
   mwRed=red;
+  if(red>16){mwExpanded(0.62-0.49*sqrt(red-16),0.254,0.334,0.114);return}
   if(red>6){mpnSet(red-mpnKey);return}
   if(red>4){mmSet(red-4);return}
   if(red>1){amlSet(red-2);return}
@@ -529,9 +544,10 @@ function mwSize(i,j,cx,cy,k,step){
   return mwSR[k]=r
 }
 function marrow(x,y,px,red){
-  const mpn=red>6,aml=!mpn&&red>1,mm=!aml&&red>0.3&&pathOn('myeloma'),al=!mm&&red>0.3&&pathOn('amyloid'),
+  const scd=red>16,mpn=!scd&&red>6,aml=red>1&&red<4,
+    mm=red>0.3&&pathOn('myeloma'),al=red>0.3&&pathOn('amyloid'),
     key=mm?4+red:red;
-  gLab=mpn?mpnTissue:mm?'Myeloma · infiltrated marrow':aml?'Leukemic marrow':red>0.5?'Haematopoietic marrow':'Fatty marrow';
+  gLab=scd?scdLabel+'erythroid hyperplasia':mpn?mpnTissue:mm?'Myeloma · infiltrated marrow':aml?'Leukemic marrow':red>0.5?'Haematopoietic marrow':'Fatty marrow';
   if(key!==mwRed)mwSet(key);
   if(px>48&&stainMode==='reticulin')oMarker=mpnSilverMean(mpn)*(1-mwPF);
   if(mm&&immuneStain&&px>48)oMarker=mmMeanDAB(true)*(1-mwPF);
@@ -639,7 +655,7 @@ function marrow(x,y,px,red){
           // nucleus under the pointer over the other cell's cytoplasm.
           const tilt=hi(sI,sJ,1121),p=(tilt&65535)/327680-0.1,q=(tilt>>>16)/327680-0.1,
             dist=sqrt(d2+(sDx*sDx-sDy*sDy)*p+2*sDx*sDy*q)+rough;
-          if(t<(aml?0.706+0.074*mwMix[k]:mpn?mpnErythroid(mwMix[k]):active?mwMix[k]:0.5)){
+          if(t<(aml?0.706+0.074*mwMix[k]:scd?0.44+0.55*mwMix[k]:mpn?mpnErythroid(mwMix[k]):active?mwMix[k]:0.5)){
             // Among the erythroblasts, larger open nuclei and basophilic rims
             // give way to small pyknotic nuclei in haemoglobinised cytoplasm.
             const early=active&&t2>0.74&&span>2.85,late=active&&t2<0.32,
@@ -653,7 +669,8 @@ function marrow(x,y,px,red){
               if(late)cR+=0.1*c;
               cH+=mwNuc(mix(MGH,early?0.59:late?0.09:0.36,c),fade*n,fade,px,dens*(1-0.42*ves),rn*rn)-MGH;
               if(c>0.5&&px<2.5&&c+nM>best){
-                best=c+nM;gLab=early&&px<1.5?'Early erythroid precursor':late&&px<1.5?'Late erythroid precursor':'Erythroid precursor'}}}
+                best=c+nM;gLab=early&&px<1.5?'Early erythroid precursor':late&&px<1.5?'Late erythroid precursor':'Erythroid precursor';
+                if(scd)gLab=scdLabel+gLab.toLowerCase()}}}
           else{const r=span,rc=r+(active?1.86-0.66*t2:1.7);
             if(room>rc+0.76&&dist<rc+0.5*px+0.12){
               const c=aa(rc-dist,px+0.24)*fade,a=(active?h2(sI,sJ,1118):t2)*TAU;
@@ -687,7 +704,7 @@ function marrow(x,y,px,red){
       // Account for the light transmitted by fine chromatin once the
       // nucleus is represented by its mean stain.
       if(aml)cH*=1-0.061*sstep(1,1.5,px);
-      if(mpn)cH*=1-0.074*sstep(0.35,2.5,px);
+      if(mpn||scd)cH*=1-0.074*sstep(0.35,2.5,px);
       const w=aml?det(px,1,6):det(px,2.5,7.5);cH=mix(MWH,cH,w);cR=mix(MWR,cR,w);cE=mix(MWE,cE,w);
     }else{cH=MWH;cR=MWR;cE=MWE}
     if(mpn&&mpnMode==='pmf'){
@@ -822,6 +839,9 @@ function bone(x,y,px,dep,ct,red,tr,shp){ // tr: how much spongy bone the marrow 
   // Overt PMF thickens the existing cancellous network. Use the new
   // surface for lining cells and for whole-cell clearance in the marrow.
   if(mpnMode&&red>0.3)red+=mpnKey;
+  // Give reactive marrow its own fat-cell cache key. Leave yellow
+  // marrow and the shape and thickness of trabeculae unchanged.
+  if(red>0.3&&pathOn('scd'))red+=16;
   const k=(tr===undefined?1:tr)*(red>6&&mpnMode==='pmf'?1.48:1),n=trabN(x,y),a0=0.07*k;let sh,c=0,ob=0,dB=1e9;   // (dB: um outside the nearest trabecula, where that is near enough to matter)
   ocNear=0;
   // Use a distinct key for the AML variant of each marrow mix so

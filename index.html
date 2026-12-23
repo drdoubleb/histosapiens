@@ -2279,6 +2279,41 @@ s:"Look for pale vacuoles in the basal row. A shrunken, intensely pink keratinoc
 }
 {
 register([
+{id:'scd',name:'Sickle cell disease',short:'Sickle cell',detail:'HbSS',type:'Conditions',system:'Multisystem',
+aliases:'SCD HbSS HbS hemoglobin S haemoglobin S sickle cell anemia sickle cell anaemia sickling drepanocytes target cells Howell-Jolly bodies erythroid hyperplasia hyposplenism autosplenectomy splenic infarcts black pigment gallstones cholelithiasis renal papillary necrosis vaso-occlusion hemolysis haemolysis',
+summary:'This adult has sickle cell anemia (HbSS). Follow the red cells from the circulation to the effects of chronic hemolysis and repeated small-vessel obstruction. The findings vary between patients.',
+stops:[
+{id:'circulating-blood',t:"Circulating red cells",site:"Blood",x:-14.994,y:548.0235,w:184,pl:0,
+s:"In the vena cava, look for long red cells among rounder profiles. Compare their spacing with Normal. The wider gaps illustrate anemia."},
+{id:'sickled-cells',t:"Sickled erythrocytes",site:"Blood",x:-14.9753,y:548.0808,w:68,pl:0,
+s:"When oxygen falls, hemoglobin S can form stiff fibers that distort the cell. Find dense crescents with pointed ends, straighter boat shapes and round cells with central pallor."},
+{id:'target-cell',t:"Target cell",site:"Blood",x:-15.1391,y:548.097,w:61,pl:0,
+s:"A central patch of hemoglobin, a pale ring and a red outer rim give this cell its bull’s-eye appearance. Red cell shapes are best assessed on a blood smear. Hemoglobin analysis helps establish the diagnosis."},
+{id:'howell-jolly',t:"Howell–Jolly body",site:"Blood",x:-15.1368,y:548.0952,w:38,pl:0,
+s:"Look just above and to the right of the target cell. The tiny purple dot near the edge of a red cell is a remnant of nuclear DNA. A functioning spleen normally removes these inclusions."},
+{id:'erythroid-hyperplasia',t:"Erythroid hyperplasia",site:"Bone marrow",x:1,y:198.5,w:4020,pl:0,
+s:"Compare the spaces between the bony trabeculae of this cervical vertebra with Normal. As the marrow works to replace short-lived red cells, cellular tissue occupies more of the space usually filled by fat."},
+{id:'erythroblasts',t:"Maturing erythroblasts",site:"Bone marrow",x:0.536,y:198.372,w:153,pl:0,
+s:"Look for clusters of nucleated red cell precursors. As they mature, their nuclei become small and dark and their cytoplasm turns pink as hemoglobin accumulates."},
+{id:'autosplenectomy',t:"Contracted spleen",site:"Spleen",x:129,y:629,w:65000,h:94000,pl:0,
+s:"Repeated infarcts have left a small scarred spleen. Compare its poles and the loss of normal white pulp with Normal. This process, called autosplenectomy, explains the Howell–Jolly bodies and increased risk of serious infection."},
+{id:'siderotic-nodule',t:"Siderotic nodule",site:"Spleen",x:128.3,y:633.8,w:880,pl:0,
+s:"Rusty hemosiderin from old hemorrhage stains the scar to the left of the thick-walled arteriole. Look for irregular blue-purple deposits of calcium to its right."},
+{id:'pigment-stones',t:"Black pigment gallstones",site:"Gallbladder",x:-81.46,y:673.75,w:34000,h:36000,pl:0,
+s:"Multiple small dark stones lie in the fundus. Chronic hemolysis increases the bilirubin delivered into bile and favors the formation of black pigment stones."},
+{id:'calculus',t:"Section through a stone",site:"Gallbladder",x:-81,y:679.77,w:8200,pl:0,
+s:"Follow the uneven layers of dark pigment around the core of this stone. Fine cracks cut across them. Calcium bilirubinate is a major component of black pigment stones."},
+{id:'papillary-necrosis',t:"Renal papillary necrosis",site:"Right kidney",x:-76.33,y:751.47,w:7200,pl:0,
+s:"The pale tip of the renal papilla still projects into the minor calyx. A broken red rim separates the infarct from viable medulla on the left. A necrotic tip can later detach and pass into the urine."},
+{id:'ghost-ducts',t:"Ghost collecting ducts",site:"Right kidney",x:-76.699,y:751.2018,w:520,pl:0,
+s:"Trace the collecting ducts from left to right across the hemorrhagic margin. Their nuclei disappear while the pink outlines of the tubules persist, a pattern of coagulative necrosis."},
+{id:'vasa-recta',t:"Sickling in the vasa recta",site:"Right kidney",x:-77.1199,y:751.3533,w:140,pl:0,
+s:"Find pointed red cells lying lengthwise in a narrow vessel. Low oxygen tension and high osmolality favor sickling in the renal medulla. Obstruction of these vessels can deprive the papilla of its blood supply."}
+]}
+]);
+}
+{
+register([
 {id:'tb',name:'Pulmonary tuberculosis',short:'TB',type:'Infections',system:'Respiratory',stains:['afb'],
 aliases:'TB Mycobacterium tuberculosis lung granulomatous inflammation caseation acid fast bacilli AFB Ziehl-Neelsen Langhans',
 summary:'Follow a cluster of granulomas in the right upper lobe down to individual giant cells. The AFB stain reveals acid-fast bacilli in the final field.',
@@ -3479,6 +3514,7 @@ return second>-0.45?m*(1-0.37*sstep(0.66,0,first-second)*det(px,0.4,1.6)):m;
 const BLR=1,BLE=0.06;
 function blood(x,y,px,mm){
 if(mpnMode)return mpnBlood(x,y,px);
+if(pathOn('scd'))return scdBlood(x,y,px);
 const aml=pathOn('aml'),occ=aml?168:233;
 gLab='Blood';
 if(px>2&&px<48){
@@ -3593,9 +3629,20 @@ function lut(T,v){if(v<=T[0])return T[1];for(let i=0;i<T.length-2;i+=2)if(v<=T[i
 const MWF=[0.047,0.0074,0.0074,0.0548,0.02,0.0154,0.0615,0.0352,0.0254,0.0686,0.0512,0.0357,0.0754,0.0693,0.047,0.0841,0.0871,0.0575,0.0936,0.1055,0.0676,0.1057,0.1274,0.0789,0.1182,0.15,0.0901,0.1329,0.1734,0.1004,0.1493,0.1973,0.1098];
 let mwG=1;$N[58]=0;$N[59]=0;$N[60]=0;$N[61]=0;$N[62]=0;$N[63]=0;$N[64]=0;$N[65]=40;
 const MWXE=0.048;
+function mwExpanded(t,e,h,r){
+const u=lut(MWTU,t);
+$N[54]=t<0.208?0.5*t/0.208:lut(MWTP,t);
+$N[56]=1.3+2.7*u;$N[55]=u<1?0.6:0.6+0.4*(u-1);
+$N[65]=46;mwG=1;$N[64]=t;
+$N[61]=e;$N[62]=h;$N[63]=r;
+const D=0.85*($N[61]-MWXE)+0.7*$N[62]+0.82*$N[63],
+w=-Math.log(1-(1-t)*(1-exp(-D)))/D;
+$N[58]=mix(MWXE,$N[61],w);$N[59]=w*$N[62];$N[60]=w*$N[63]
+}
 function mwSet(red){
 if((red>1&&red<4)!==($N[57]>1&&$N[57]<4)){mwSI.fill(-1e9);mwBK.fill(-1)}
 $N[57]=red;
+if(red>16){mwExpanded(0.62-0.49*sqrt(red-16),0.254,0.334,0.114);return}
 if(red>6){mpnSet(red-$N[517]);return}
 if(red>4){mmSet(red-4);return}
 if(red>1){amlSet(red-2);return}
@@ -3688,9 +3735,10 @@ mwMix[k]=0.17+0.62*sstep(0.50,0.85,vnoise(cx/45,cy/45,1112));
 return mwSR[k]=r
 }
 function marrow(x,y,px,red){
-const mpn=red>6,aml=!mpn&&red>1,mm=!aml&&red>0.3&&pathOn('myeloma'),al=!mm&&red>0.3&&pathOn('amyloid'),
+const scd=red>16,mpn=!scd&&red>6,aml=red>1&&red<4,
+mm=red>0.3&&pathOn('myeloma'),al=red>0.3&&pathOn('amyloid'),
 key=mm?4+red:red;
-gLab=mpn?mpnTissue:mm?'Myeloma · infiltrated marrow':aml?'Leukemic marrow':red>0.5?'Haematopoietic marrow':'Fatty marrow';
+gLab=scd?scdLabel+'erythroid hyperplasia':mpn?mpnTissue:mm?'Myeloma · infiltrated marrow':aml?'Leukemic marrow':red>0.5?'Haematopoietic marrow':'Fatty marrow';
 if(key!==$N[57])mwSet(key);
 if(px>48&&stainMode==='reticulin')$N[396]=mpnSilverMean(mpn)*(1-$N[64]);
 if(mm&&immuneStain&&px>48)$N[396]=mmMeanDAB(true)*(1-$N[64]);
@@ -3779,7 +3827,7 @@ else if(mpn&&mpnMode==='pmf'&&mpnReplaced(sI,sJ,cx,cy))continue;
 else if(t<0.94){
 const tilt=hi(sI,sJ,1121),p=(tilt&65535)/327680-0.1,q=(tilt>>>16)/327680-0.1,
 dist=sqrt(d2+(sDx*sDx-sDy*sDy)*p+2*sDx*sDy*q)+rough;
-if(t<(aml?0.706+0.074*mwMix[k]:mpn?mpnErythroid(mwMix[k]):active?mwMix[k]:0.5)){
+if(t<(aml?0.706+0.074*mwMix[k]:scd?0.44+0.55*mwMix[k]:mpn?mpnErythroid(mwMix[k]):active?mwMix[k]:0.5)){
 const early=active&&t2>0.74&&span>2.85,late=active&&t2<0.32,
 rn=early?span+0.05:late?1.93+0.15*(span-3):span-0.31,
 rc=rn+(early?1.47:late?1.62:1.1);
@@ -3791,7 +3839,8 @@ cE+=((early?0.31:late?0.61:0.46)-MGE)*c;
 if(late)cR+=0.1*c;
 cH+=mwNuc(mix(MGH,early?0.59:late?0.09:0.36,c),fade*n,fade,px,dens*(1-0.42*ves),rn*rn)-MGH;
 if(c>0.5&&px<2.5&&c+$N[22]>best){
-best=c+$N[22];gLab=early&&px<1.5?'Early erythroid precursor':late&&px<1.5?'Late erythroid precursor':'Erythroid precursor'}}}
+best=c+$N[22];gLab=early&&px<1.5?'Early erythroid precursor':late&&px<1.5?'Late erythroid precursor':'Erythroid precursor';
+if(scd)gLab=scdLabel+gLab.toLowerCase()}}}
 else{const r=span,rc=r+(active?1.86-0.66*t2:1.7);
 if(room>rc+0.76&&dist<rc+0.5*px+0.12){
 const c=aa(rc-dist,px+0.24)*fade,a=(active?h2(sI,sJ,1118):t2)*TAU;
@@ -3820,7 +3869,7 @@ cH+=nucl(sDx,sDy,rn,rn,1,0,px,2.47,0.09)*fade+0.11*c;
 if(c>0.5&&px<2.5&&c+$N[22]>best){best=c+$N[22];gLab='Small lymphocyte'}}}
 }
 if(aml)cH*=1-0.061*sstep(1,1.5,px);
-if(mpn)cH*=1-0.074*sstep(0.35,2.5,px);
+if(mpn||scd)cH*=1-0.074*sstep(0.35,2.5,px);
 const w=aml?det(px,1,6):det(px,2.5,7.5);cH=mix(MWH,cH,w);cR=mix(MWR,cR,w);cE=mix(MWE,cE,w);
 }else{cH=MWH;cR=MWR;cE=MWE}
 if(mpn&&mpnMode==='pmf'){
@@ -3925,6 +3974,7 @@ sdfD(shp,x/1000,y/1000,-dep);$N[68]=$N[39];$N[69]=sgY;$N[70]=0;
 trabLine(x,y,px,1000*(ct-dep),2.55);return}
 gLab='Cortical bone';boneM(x,y,px,dep,ct,shp);return}
 if(mpnMode&&red>0.3)red+=$N[517];
+if(red>0.3&&pathOn('scd'))red+=16;
 const k=(tr===undefined?1:tr)*(red>6&&mpnMode==='pmf'?1.48:1),n=trabN(x,y),a0=0.07*k;let sh,c=0,ob=0,dB=1e9;
 $N[70]=0;
 if(pathOn('aml'))red+=2;
@@ -5289,11 +5339,11 @@ if(!base&&t<0)hn+=nucl(b+1,t+40,4.83,1.71,0.95,-0.31,px,1.68,0.29)
 +nucl(b-4,t+56,4.47,1.63,0.48,0.88,px,1.75,0.26)}
 $N[4]+=mix(0.332,mix(0.061,0.536+0.09*grain+0.24*thick+0.55*prox,cell),base)+0.19*basal;
 $N[3]+=0.033*(1-base*(1-cell))+mix(0.086*base*cell,hn,det(px,1.65,5))}
-function vasaCells(u,dl,dr,k,pk,px){
+function vasaCells(u,dl,dr,k,pk,px,congestion){
 const span=dl+dr-15.2;
 if(span<=0)return 0;
 const across=(dl-dr)/span,phase=h2(k,pk,132),seed=k*317+pk;
-const limit=4.22+0.74*px,reach=limit+2.7;
+const limit=(congestion?7.5:4.22)+0.74*px,reach=limit+2.7;
 const first=floor((u-reach)/8.44-phase)+1,last=floor((u+reach)/8.44-phase);
 let m=0;
 for(let i=first;i<=last;i++){
@@ -5302,7 +5352,8 @@ const half=(medEdge(k+1,cu,pk)-medEdge(k,cu,pk))*cu/116000-7.6;
 if(half<1.5)continue;
 const n=mx(1,floor((2*half+2.8*h2(i,seed,127))/8)),step=2*half/n;
 const rad=mn(3.36,half*0.89),edge=half-rad*1.12;
-const fill=0.52+0.46*h2(floor(i/5),seed,128);
+const load=congestion?scdVasaLoad(cu,k):0;
+const fill=mix(0.52+0.46*h2(floor(i/5),seed,128),1,load);
 for(let j=0;j<n;j++){
 const h=hi(i,seed+j,123);
 if((h>>>16)>=65536*fill)continue;
@@ -5311,7 +5362,8 @@ const cy=(j+0.5)*step-half+(step-3)*0.71*(((h>>>8)&255)/256-0.5);
 const dy=across*half-mx(-edge,mn(edge,cy));
 if(dx*dx+dy*dy>limit*limit)continue;
 const turn=hi(i,seed+j,124);
-const stain=rad<3.36?redCut(dx,dy,px,3.36,turn,rad/3.36):redFree(dx,dy,px,rad,turn);
+const stain=load&&rad>2.95&&(turn>>>24)<145*load?scdCrescent(dx,dy,px,turn):
+rad<3.36?redCut(dx,dy,px,3.36,turn,rad/3.36):redFree(dx,dy,px,rad,turn);
 if(m&&stain){
 const rim=line(abs(redSection.edge),0.27,px+0.17)*det(px,0.5,1.65);
 m=(stain+m*(1-0.78*redSection.mask))*(1-0.43*rim);
@@ -5320,7 +5372,7 @@ m=(stain+m*(1-0.78*redSection.mask))*(1-0.43*rim);
 }
 return m;
 }
-function medSection(x,y,px,u,v,sc,pk){
+function medSection(x,y,px,u,v,sc,pk,congestion){
 if(pk===0&&u>51701){
 const deep=v>0,t=u-(deep?51800:60400),k=deep?28:-30;
 if(t>-99&&abs(v-34*k)<450){
@@ -5339,9 +5391,10 @@ const e=ty<0.35?0.45:ty<0.6?0.4:vessel?0.5:0.85;
 if(d<im)gLab='Medullary interstitium';
 else if(d<im+w)gLab=ty<0.35?'Collecting duct':ty<0.6?'Thin limb of Henle':vessel?'Vasa recta':'Thick ascending limb';
 else if(vessel){
-gLab='Vasa recta';
-if(px<5)oR+=mix(0.57,1.56*vasaCells(u,dl,dr,k,pk,px),det(px,1.5,5));
-else oR+=0.57;
+gLab=congestion>0.5?scdLabel+'congested vasa recta':'Vasa recta';
+const red=0.57+0.31*congestion;
+if(px<5)oR+=mix(red,(1.56+0.28*congestion)*vasaCells(u,dl,dr,k,pk,px,congestion),det(px,1.5,5));
+else oR+=red;
 }
 let hn=0;
 if(px<5&&d>im-1.8&&d<im+w+1.8){
@@ -5357,13 +5410,13 @@ $N[4]+=mix(0.332,mix(0.068,e+0.149*t,cell),base)+0.112*line(abs(d-im),0.48,px+0.
 $N[3]+=0.03*(1-base*(1-cell))+mix((narrow?0.07:0.092)*base*cell,hn,det(px,1.75,5));
 if(ty<0.35&&cell<1&&pathOn('myeloma'))mmDuctCast(x,y,px,u,k,pk,dl,dr,base*(1-cell));
 }
-function renalMedulla(x,y,px,o,prepared){
+function renalMedulla(x,y,px,o,prepared,congestion=0){
 gLab='Renal medulla';
 if(!prepared)pyramid(o,x,y);
 const u=$N[137],v=$N[138],sc=$N[139],pk=$N[140]*131;
 const w=detL(px,1.5,16);
 if(w){
-medSection(x,y,px,u,medOffset(x,y,u,v,pk),sc,pk);
+medSection(x,y,px,u,medOffset(x,y,u,v,pk),sc,pk,congestion);
 if(w===1)return}
 const packing=1.15-sc,grain=0.12*(vnoise(u/2500,v/110+pk,97)-0.5)*det(px,30,220);
 $N[4]=mix(RME+packing*0.28+grain,$N[4],w);
@@ -5388,14 +5441,17 @@ function papilla(x,y,px,o,u,v,edge){
 if(edge<0){gLab=u>5.68?'Minor calyx':'Renal pelvis';return true}
 if(papillaDepth(u,v)<0.024){
 pyramid(o,x,y);
-if(abs(v)<1.44&&u<10.2&&terminalDuct(x,y,px))return true;
-if(edge<0.014){
+const gap=o.cx<0&&pathOn('scd')?scdPapillaGap(u,v):-1e6;
+const congestion=gap>-710?sstep(-710,-290,gap)*sstep(90,-70,gap):0;
+const duct=abs(v)<1.44&&u<10.2&&terminalDuct(x,y,px);
+if(!duct&&edge<0.014){
 gLab='Papillary epithelium';
 const t=sarc(o.pel,x/1000,y/1000)*1000/9;
 $N[4]+=0.48;$N[3]+=0.046+mix(0.18,nucl((t-floor(t)-0.5)*9,edge*1000-9,2.72,3.27,1,0,px,1.8,0.38),det(px,1.6,6));
-}else{
-renalMedulla(x,y,px,o,true);
+}else if(!duct){
+renalMedulla(x,y,px,o,true,congestion);
 if(gLab==='Renal medulla')gLab='Renal papilla'}
+if(gap>-710)scdPapilla(x,y,px,gap,congestion);
 return true}
 if(edge>=0.9)return false;
 pelvicWall(x,y,px,o,edge,4,true);
@@ -13121,6 +13177,7 @@ return add('Kidney',sh,0,kidney,{cx,cy,sx,sy,pn,p0,pc,ps,pj,sin:sinus,pel})};
 const kR=kid(-79,752,false),kL=kid(80,740,true,kR);
 addMpnSpleen((x,y)=>mpnSplenicSheath(x,y,splA,splV));
 const spl=add('Spleen',SP([[124,588],[134,594],[140,620],[137,650],[128,668],[120,661],[123,638],[122,608]],2,true),0,spleen);
+addScdSpleen(spl);
 S.stomach=SP([[54,573],[82,569],[105,582],[113,610],[105,642],[85,662],[56,672.7],[31,673],[27,662],[41,654],[57,647],[69,632],[73,612],[65,596],[51,589],[45.7,577.3],[36.7,565.05],[27.7,552.8],[28.4,550],[31.3,550.2],[40.3,562.45],[49.3,574.7]],6,true);
 duo.join=[S.stomach];
 const stomach=tubeOrg('Stomach',S.stomach,'gi',{join:[duo.sh],axial:true,muc:mucStomach,tm:1000,tsm:900,tmp:2600,tad:300,fA:2200,fP:9000,cut:40,mH:0.21,mE:0.54,
@@ -13182,6 +13239,7 @@ const bladder=tubeOrg('Urinary bladder',EL(0,880,16,11,0,7,true),'uro',{muc:mucU
 S.liver=SP([[-134,574],[-100,561],[-52,552],[-6,553],[14,560],[24,571],[18,587],[5,606],[-30,629],[-70,661],[-105,691],[-128,701],[-137,672],[-139,622]],2,true);
 const gb=tubeOrg('Gallbladder',mkShape(strokeP([[-81,674],[-74.5,660],[-67,648],[-60,640],[-53.5,634.5]],[10.5,10,8,5,2.6],0,true),3,0,true),'gi',
 {muc:(t,g,px,x,y,tm)=>mucGB(t,g,px,x,y,tm,gb.sh),lum:bileLum,tm:230,tsm:0,tmp:450,tad:350,vil:820,cov:mfCovG,cut:25,mH:0.135,mE:0.322,mB:[0.109,0.305],wf:gallMuscle});
+addScdStones(gb);
 const bw=(k,g)=>(x,y,px,gg,t,o,t0)=>ductWall(x,y,px,gg,t,o,t0,k,g);
 const prof=(C,f)=>{const c=crSpline(C,false,1.2),n=c.length/2,l=[0];for(let i=1;i<n;i++)l.push(l[i-1]+hyp(c[i*2]-c[i*2-2],c[i*2+1]-c[i*2-1]));return l.map(v=>f(v,l[n-1]))};
 const BD={lum:bileLum,muc:mucBile,tm:110,tsm:0,tmp:430,tad:260,cut:25,mH:0.145,mE:0.337,sero:false,axial:true};
@@ -13633,6 +13691,7 @@ const pelvic=coronalFloor();
 const mesentery=add('Mesentery',SP(mirrorHalf([[0,545],[60,550],[137,568],[142,620],[143,690],[147,760],[151,820],[140,872],[100,902],[50,914],[0,916]]),2,true),0,cavFat);
 const faces=[];
 function face(o,T,m,gap){
+if(o===spl)m=scdSplenicFace(spl,m);
 o.seroAt=m;
 const sh=o.sh,b=o.ext+1;
 faces.push({sh,T,m,gap,sex:o.sex,bx:[sh.bx0-b,sh.by0-b,sh.bx1+b,sh.by1+b]})
@@ -26100,14 +26159,8 @@ mpnCell=t?mpnLabel+t[2]:''
 }
 function mpnSet(red){
 const pv=mpnMode==='pv',et=mpnMode==='et',pmf=mpnMode==='pmf',
-t=et?0.95*(1-0.66*red):0.59-(pv?0.49:pmf?0.46:mpnMode==='pre-pmf'?0.473:0.583)*sqrt(red),u=lut(MWTU,t);
-$N[54]=t<0.208?0.5*t/0.208:lut(MWTP,t);
-$N[56]=1.3+2.7*u;$N[55]=u<1?0.6:0.6+0.4*(u-1);
-$N[65]=46;mwG=1;$N[64]=t;
-$N[61]=pv?0.254:pmf?0.272:et?0.275:0.29;$N[62]=pv?0.318:pmf?0.216:et?0.29:0.296;$N[63]=0.122;
-const D=0.85*($N[61]-MWXE)+0.7*$N[62]+0.82*$N[63],
-w=-Math.log(1-(1-t)*(1-exp(-D)))/D;
-$N[58]=mix(MWXE,$N[61],w);$N[59]=w*$N[62];$N[60]=w*$N[63]
+t=et?0.95*(1-0.66*red):0.59-(pv?0.49:pmf?0.46:mpnMode==='pre-pmf'?0.473:0.583)*sqrt(red);
+mwExpanded(t,pv?0.254:pmf?0.272:et?0.275:0.29,pv?0.318:pmf?0.216:et?0.29:0.296,0.122)
 }
 function mpnErythroid(t){
 return mpnMode==='pv'?0.218+0.82*t:mpnMode==='cml'?0.18*t:mpnMode==='pre-pmf'?0.48*t:mpnMode==='pmf'?0.78*t:t
@@ -29922,6 +29975,240 @@ $N[3]=$N[4]=0;sccStroma(u,v,px,-margin,cutEdge);
 $N[3]=mix(h,$N[3],active);$N[4]=mix(e,$N[4],active);
 if(active<0.5)gLab=part
 }
+}
+function scdCrescent(u,v,px,k){
+const half=5.18+1.62*((k>>>8)&255)/255,t=u/half,
+bend=(k&1?1:-1)*(0.95+3.18*((k>>>16)&255)/255),
+across=v-bend*(t*t-0.32),thick=1.43+0.75*(k>>>24)/255,
+edge=mn(half-abs(u),thick*(1-t*t)*(1+0.31*t*((k&2)?1:-1))-abs(across));
+redSection.edge=edge;
+redSection.mask=aa(edge,px+0.16);
+return redSection.mask*(0.96+0.08*((k>>>2)&63)/63-0.18*sstep(0.9,0,hyp(t,across/thick))+
+0.094*speck(u*0.92,v*0.92)*det(px,0.42,1.3))
+}
+const scdLabel='Sickle cell disease · ';
+function scdBlood(x,y,px){
+gLab=scdLabel+'blood';
+const step=7.37,u=(0.8*x+0.6*y)/step,v=(0.8*y-0.6*x)/step,
+fine=det(px,1.55,4.7),farR=0.51,farE=0.093,farH=0.014;
+let mean=farR;
+if(px>1.55&&px<38)mean+=det(px,5,38)*(0.21*speck(x/6.2,y/6.2)+0.083*speck(u/2.6,v/2.6));
+if(!fine){$N[3]+=farH;$N[4]+=farE;oR+=mean;return}
+const lim=7.65+0.55*px,reach=lim/step-0.12,i1=floor(u+reach),j1=floor(v+reach);
+let first=-1e6,second=-1e6,r=0,kind=0,body=0;
+for(let j=floor(v-reach);j<=j1;j++)for(let i=floor(u-reach);i<=i1;i++){
+const h=hi(i,j,12800),z=h>>>24;
+if(z>=207)continue;
+const dx=(u-i-0.5-((h&4095)/4096-0.5)*0.76)*step,
+dy=(v-j-0.5-(((h>>>12)&4095)/4096-0.5)*0.76)*step,
+sickle=z<38,range=sickle?lim:4.62+0.6*px;
+if(dx*dx+dy*dy>range*range)continue;
+const cx=x-0.8*dx+0.6*dy,cy=y-0.6*dx-0.8*dy;
+if(scdWhite(cx,cy,0))continue;
+const k=hi(i,j,12801),a=(k>>>2)&63,c=redAngles[a+32],s=redAngles[a],
+p=dx*c+dy*s,q=dy*c-dx*s;
+let f,d,b=0;
+if(sickle){
+f=scdCrescent(p,q,px,k);d=redSection.edge
+}else if(z<53){
+const radius=3.32+0.81*(k>>>24)/255,t=hyp(p,(1+0.19*(k&255)/255)*q)/radius,
+core=hyp(p+0.86*(((k>>>8)&255)/255-0.5),q)/radius;
+d=radius*(1-t);
+f=aa(d,px+0.16)*(0.27+0.62*sstep(0.49,0.87,t)+0.7*sstep(0.39+0.1*((k>>>16)&255)/255,0.18,core))
+}else if(z<55){
+d=3.61-hyp(p,1.04*q);
+f=aa(d,px+0.14)*(0.93-0.43*sstep(2.72,0.3,hyp(p,q)));
+b=aa(0.74-hyp(p-1.97,q),px+0.1)*det(px,0.58,1.7)
+}else if(z<65){
+d=1.23-hyp(p,1.28*q);
+f=0;b=aa(d,px)*det(px,0.6,2.3)
+}else{
+f=redFree(dx,dy,px,3.14+0.86*(k>>>24)/255,k);d=redSection.edge
+}
+if(d>first){second=first;first=d;r=f;kind=z;body=b}
+else if(d>second)second=d
+}
+if(second> -0.45)r*=1-0.45*sstep(0.68,0,first-second)*det(px,0.5,1.75);
+if(first>0&&px<2.6)gLab=scdLabel+(kind<38?'sickled erythrocyte':kind<53?'target cell':
+kind<55&&body>0.5?'Howell–Jolly body':kind>=55&&kind<65?'platelet':'erythrocyte');
+const leuk=scdWhite(x,y,px);
+$N[3]+=mix(farH,body*(kind<55?3.55:0.96),fine)*(1-leuk);
+$N[4]+=mix(farE,0.118,fine)*(1-leuk);
+oR+=mix(mean,0.13-Math.log(1-0.73*c01(r))/0.82,fine)*(1-leuk)*(1-0.7*body);
+$N[6]+=0.044*r*fine*(1-leuk)
+}
+function scdWhite(x,y,px){
+const i=floor(x/58),j=floor(y/58),h=hi(i,j,12802);
+if((h>>>24)>57)return 0;
+const u=x-58*(i+0.21+0.58*(h&4095)/4096),v=y-58*(j+0.21+0.58*((h>>>12)&4095)/4096);
+if(u*u+v*v>114)return 0;
+if(!px)return 1;
+const w=leuko(u,v,hyp(u,v),px,h2(i,j,12803));
+if(w>0.5)gLab=scdLabel+gLab.toLowerCase();
+return w
+}
+function scdPapillaGap(u,v){
+const t=v-0.16;
+return 8580-1000*u-352*t*t+406*(vnoise(u*1.4,v*2.2,12880)-0.5)
++186*(vnoise(u*4,v*7,12881)-0.5)+59*(vnoise(u*12,v*24,12882)-0.5)
+}
+function scdVasaLoad(cu,k){
+const gap=scdPapillaGap(cu/1000-38,34*(k+0.5)*cu/58e6);
+return sstep(-600,-290,gap)*sstep(0,-110,gap)
+}
+function scdPapilla(x,y,px,gap,congestion){
+const dead=sstep(-34,64,gap),fine=det(px,1.5,5);
+if(dead){
+const faded=sstep(48,980,gap),
+grain=0.17*(vnoise(x/108,y/85,12883)-0.5)+(fine?0.14*fine*speck(x*0.24,y*0.19):0);
+$N[3]*=1-dead;
+$N[4]=mix($N[4],0.067+(0.76-0.33*faded+grain)*$N[4],dead);
+oR*=1-dead*0.93;
+if(dead>0.5)gLab=scdLabel+(px<5&&(gLab==='Collecting duct'||gLab==='Papillary duct')?
+'ghost collecting duct':'papillary necrosis')
+}
+if(congestion)oR+=0.021*congestion*(1-detL(px,1.5,16));
+if(abs(gap)>152||gLab===scdLabel+'congested vasa recta')return;
+const patch=vnoise(x/92,y/47,12884),rim=sstep(152,5,abs(gap))*sstep(0.19,0.86,patch);
+if(rim){
+const cells=fine?packedRed(x,y,px,210,false,false):0;
+const cover=rim*mix(0.52,cells,fine);
+$N[4]*=1-0.66*cover;$N[3]*=1-0.86*cover;
+oR+=rim*mix(0.64,1.39*cells,fine);
+if(rim>0.5)gLab=scdLabel+'hemorrhagic margin'
+}
+}
+function addScdSpleen(spl){
+NEW(add('Spleen',spl.sh,0,scdSpleen,{path:'scd',spl,pc:{cav:spl.sh},pcS:[]}));
+ORG.splice(ORG.indexOf(spl),0,ORG.pop())
+}
+function scdSplenicFace(spl,m){
+spl.free=m;
+return (X,Y)=>pathOn('scd')?0:m(X,Y)
+}
+function scdSplenicRemnant(o){
+const sh=SP([[128,610.3],[131.8,612.6],[132.4,616.1],[131.1,619.5],
+[133.7,622.4],[134.6,627.2],[132.3,630.1],[134.2,632.8],[133.6,637.3],
+[131.9,640.7],[132.4,645.4],[130.6,648.1],[132,652.8],[131.4,656.7],
+[128.6,660.1],[125.5,658],[123.2,652.5],[124.1,645],[124.4,639],
+[123.4,635.5],[125.3,631.3],[125.5,625.7],[124.3,618.8],[125,614.1]],1.5,true,0.16);
+o.remnant={sh,seroAt:o.spl.free};
+o.pcO=[{sh,T:0,m:o.spl.free,bx:[sh.bx0-1,sh.by0-1,sh.bx1+1,sh.by1+1]}];
+retainFields(o,'remnant','pcO')
+}
+function scdSplenicIron(x,y,px,load){
+const detail=det(px,1,5);
+let iron=load*0.88;
+if(detail){
+const granules=0.8*speck(x/2.3,y/2.3)+0.45*speck(y*1.5,x*1.5),
+q=sstep(0.05,0.54,granules+0.49*load);
+iron=mix(iron,load*(0.23+1.86*q)*sstep(0.65,0.05,$N[3]),detail)
+}
+$N[4]*=1-0.23*mn(1,iron);
+$N[6]+=iron;$N[5]+=(0.16-0.045*detail)*iron;
+if(iron>0.4)gLab=scdLabel+'hemosiderin'
+}
+function scdSplenicArteriole(x,y,px,u,v,r,h){
+const a=u+0.225*r,b=v-0.08*r,inner=hyp(a,b),rad=hyp(u,v),
+k=det(px,1.6,6),t=inner-0.23*r;
+gLab=scdLabel+'sclerosed arteriole';
+if(t<0){
+const offset=r>33?3.62:0;
+oR=0.24;
+if(k){
+const dir=h&63,dx=offset*redAngles[dir],dy=offset*redAngles[dir+32];
+let blood=redFree(a-dx,b-dy,px,3.22,h);
+if(offset)blood=mx(blood,redFree(a+dx,b+dy,px,3.23,h>>>1));
+oR=mix(oR,1.28*blood,k)
+}
+$N[4]=0.14;return
+}
+$N[4]=0.87+(k?0.095*k*speck(x/10,y/10):0);
+$N[3]=0.06;
+if(k)$N[3]+=k*(ringN(atan2(b,a),inner,t,2.1,4,1.1,3.2,px,1.92,0.32,7174)+
+ringN(atan2(v,u),rad,rad,0.84*r,11,1.5,4.1,px,1.73,0.3,7175))
+}
+function scdCapsuleDepth(x,y){
+return 220+260*vnoise(x/840,y/1180,7160)+48*(vnoise(x/130,y/150,7161)-0.5)
+}
+function scdSpleen(x,y,px,d,o){
+const hilum=o.spl.sheath(x,y);
+if(hilum<165)return false;
+if(!o.remnant)scdSplenicRemnant(o);
+const rem=o.remnant,dep=-1000*sdf(rem.sh,x/1000,y/1000);
+if(dep<=0){
+gOrg='Mesentery';
+return periF(x,y,px,d,o)
+}
+const capsule=scdCapsuleDepth(x,y);
+if(dep<capsule){
+upperCapsule(x,y,px,0.87,rem,dep);
+gLab=scdLabel+'thickened splenic capsule';return
+}
+const band=abs(vnoise(x/1760,y/2450,7162)-0.5),
+scar=sstep(0.19,0.02,band),tone=vnoise(x/310,y/291,7163);
+gLab=scdLabel+'splenic fibrosis';
+voro(x,y,1190,0.85,7164);
+const i=vI,j=vJ,u=$N[8],v=$N[9],r=$N[7],h=h2(i,j,7165),a=h2(i,j,7166),
+size=mn(180+487*h,cellInr(i,j,1190,0.85,7164)-14),
+edge=mn(dep-capsule,hilum-165);
+let load=0;
+if(size>115&&a>0.19&&r<size){
+const shade=vnoise(x/115,y/117,7167),coarse=vnoise(x/280,y/338,7168),
+fine=vnoise(x/39,y/43,7169),wall=mn(edge,size*(0.51+0.41*coarse+0.08*shade)-r),
+vessel=21+19*h2(i,j,7170);
+if(wall>0){
+if(a>0.47&&r<vessel){
+const cx=x-u,cy=y-v;
+if(-1000*sdf(rem.sh,cx/1000,cy/1000)>scdCapsuleDepth(cx,cy)+vessel*2&&o.spl.sheath(cx,cy)>165+vessel*2)
+return scdSplenicArteriole(x,y,px,u,v,vessel,hi(i,j,7173))
+}
+const iron=sstep(0,86,wall)*sstep(0.18,0.74,shade*0.68+0.32*fine);
+load=iron*(0.49+0.63*vnoise(x/14,y/17,7171));
+gLab=scdLabel+'siderotic nodule';
+const deposit=mn(wall-12,420*(coarse*0.63+shade*0.28+fine*0.21-0.74+0.12*h)),
+plate=deposit+13*(vnoise(x/15,y/12,7172)-0.5)+5*(vnoise(x/4,y/5,7176)-0.5);
+if(plate>0){
+athCalcium(x,y,px,plate);gLab=scdLabel+'dystrophic calcification';return
+}
+}
+}
+fibro(x,y,px,0.48+0.24*scar+0.19*tone+0.073*(vnoise(x/65,y/71,7177)-0.5),7162);
+if(load)scdSplenicIron(x,y,px,load)
+}
+function addScdStones(gb){
+const stones=[[-81,679.77,3.53,1.35],[-86.23,677.15,2.39,0.73],[-75.73,677.47,2.25,2.92],
+[-81.46,673.75,2.43,-1.84],[-86.53,672.9,1.94,1.26],[-77.32,673.58,1.52,1.1],
+[-74.32,674.03,1.24,-2.4],[-85.34,680.57,0.84,-0.4],[-76.88,680.82,0.69,-1.19],
+[-80.32,670.13,1.04,0.57],[-88.84,675.01,0.91,0.52],[-84.72,674.82,0.41,-0.96]];
+for(const [X,Y,R,a] of stones){
+const sh=EL(X,Y,R,R,0,0.38);
+ORG.splice(ORG.indexOf(gb),0,NEW({name:gb.name,path:'scd',sh,wall:gb.sh,ext:0.29,fn:scdStone,
+cx:X*1000,cy:Y*1000,r:R*1000,c:cos(a),s:sin(a)}))
+}
+}
+function scdStone(x,y,px,d,o){
+const dx=x-o.cx,dy=y-o.cy,r=o.r,u=dx*o.c+dy*o.s,v=dy*o.c-dx*o.s,
+broad=vnoise(x/630,y/540,17650)-0.5,grit=vnoise(x/103,y/147,17651)-0.5,
+facet=mx(u+0.2*r,mx(0.82*v-0.57*u+0.1*r,-0.94*v-0.33*u+0.14*r)),
+radial=hyp(u,1.07*v),shell=sMax(radial,facet,0.072*r),
+fine=vnoise(u/22,v/19,17652)-0.5,
+edge=r-shell+0.115*r*broad+68*grit+17*fine+4*(vnoise(x/5,y/4,17653)-0.5);
+if(edge<0||sdf(o.wall,x/1000,y/1000)> -0.9)return false;
+const depth=mix(hyp(u-0.09*r,v+0.06*r),shell,sstep(0.08,0.98,radial/r))-167*broad-43*grit,
+layers=vnoise(depth/98,o.cx/600,17654)-0.5,
+band=det(px,10,59)*(vnoise((depth-12*fine)/38,o.cy/270,17655)-0.5),
+grain=det(px,4,22)*fine+det(px,0.7,5)*(vnoise(u/3,v/3,17656)-0.5)+
+(px<2.3?det(px,0.45,2.3)*(0.53*speck(x,y)+0.29*speck(u*2,v*2)):0),
+dark=1.79+1.15*layers+0.67*band+0.85*grit+0.91*grain+0.51*sstep(100,0,edge);
+const crack=det(px,7,42)*sstep(0.34,0.67,vnoise(x/470,y/505,17657));
+let split=0;
+if(crack){
+voroB(x+39*grit+11*fine,y+28*grit-8*fine,615,0.98,17658);
+split=crack*line($N[10],3.4+4*grit,px)
+}
+$N[5]=mx(0.1,dark)*(1-split);$N[6]=(1.06-0.83*layers+0.57*broad)*(1-split);
+gLab=scdLabel+'black pigment gallstone'
 }
 function addVestibularSchwannoma(s){
 const p=s<0?[[18.74,143.47],[19.53,142.02],[20.92,141.96],[23.43,143.22],

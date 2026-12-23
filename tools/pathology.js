@@ -422,7 +422,7 @@ const markers={
   okc:/Odontogenic keratocyst · /,dnmb:/Nodular medulloblastoma · /,
   gbm:/Glioblastoma/,med:/Medulloblastoma/,
   ftc:/follicular thyroid carcinoma/i,lung:/Lung adenocarcinoma/,
-  gct:/Giant cell tumor/,abc:/Aneurysmal bone cyst/,
+  gct:/Giant cell tumor/,abc:/Aneurysmal bone cyst/,scd:/Sickle cell disease/,
   idc:/Invasive ductal carcinoma|Ductal carcinoma in situ|Metastatic breast carcinoma/,
   rcc:/Clear cell (?:RCC|renal cell carcinoma)/i,
   athero:/Atheroma|Atherosclerosis/,
@@ -499,6 +499,12 @@ const findings=new Map([
   ['abc/thin-cortex','fibrous septum'],['abc/metaphyseal-pattern','blood-filled space'],
   ['abc/giant-cell-distribution','osteoclast-like giant cell'],['abc/stromal-cells','fibrous septum'],
   ['abc/reactive-bone','reactive woven bone'],
+  ['scd/circulating-blood','blood'],['scd/sickled-cells','sickled erythrocyte'],
+  ['scd/target-cell','target cell'],['scd/howell-jolly','Howell–Jolly body'],
+  ['scd/erythroblasts','late erythroid precursor'],['scd/autosplenectomy','splenic fibrosis'],
+  ['scd/siderotic-nodule','siderotic nodule'],['scd/pigment-stones','black pigment gallstone'],
+  ['scd/calculus','black pigment gallstone'],['scd/papillary-necrosis','papillary necrosis'],
+  ['scd/ghost-ducts','ghost collecting duct'],['scd/vasa-recta','congested vasa recta'],
   ['Matrix mineralization','mineralized matrix'],['Lace-like osteoid','malignant osteoid'],
   ['Pleomorphic osteoblasts','pleomorphic tumor cell'],['Tripolar mitosis','atypical mitosis'],
   ['Hemorrhage and hemosiderin','hemorrhage'],['Angular tubules and nests','angular tubule'],
@@ -684,6 +690,52 @@ if(selected.some(c=>c.id==='abc'||c.id==='gct')){
       assert(Math.abs(mean-fine)<6,'ABC blood tone at '+px+' µm/px');
       assert(contrast/(n*(n-1))>2.5,'ABC blood texture at '+px+' µm/px')
     }
+  }
+}
+if(selected.some(c=>c.id==='scd')){
+  E.setPlane(0);
+  for(const sex of [0,1]){
+    E.setSex(sex);
+    const at=(x,y)=>E.identify(x,y,0.25),
+      spared=()=>[at(125000,617400),at(125000,617750),at(-80000,666000),at(-43269,646749),
+        at(-74280,751360),at(-81721.7,751462.9),at(76300,739460)],
+      marrow=()=>{
+        let bone=0,erythroid=0;
+        for(let x=-500;x<2500;x+=51)for(let y=197000;y<200000;y+=47){
+          const q=at(x,y).part;
+          if(q==='Trabecular bone')bone++;
+          if(/erythroid precursor/i.test(q))erythroid++
+        }
+        return {bone,erythroid}
+      };
+    E.setPathology('');
+    const control=spared(),before=marrow();
+    assert.equal(at(-76699,751201.8).part,'Collecting duct');
+    assert.equal(at(-77119.9,751353.3).part,'Vasa recta');
+    assert.equal(at(127500,595000).organ,'Spleen · white pulp');
+    E.setPathology('scd');
+    // Keep the hilar structures, biliary tract and the rest of the
+    // medulla as well as the opposite papilla intact.
+    assert.deepEqual(spared(),control);
+    assert.equal(at(127500,595000).organ,'Mesentery');
+    assert.match(at(128200,633800).part,/hemosiderin/);
+    assert.match(at(128380,633800).part,/sclerosed arteriole/);
+    assert.match(at(128440,633800).part,/dystrophic calcification/);
+    const after=marrow();
+    assert(after.bone>0&&after.bone===before.bone);
+    assert(before.erythroid>0&&after.erythroid>2*before.erythroid);
+    // Check actual stain, including the pale annulus around a red
+    // centre and a much smaller blue inclusion in its neighbour.
+    const green=x=>at(x,548097).rgb[1],body=at(-15136.8,548095.2).rgb;
+    assert(green(-15140.6)>Math.max(green(-15139.1),green(-15142.1))+45);
+    assert(body[2]>body[0]+20&&body[0]<80);
+    assert.match(at(-15135.8,548095.2).part,/erythrocyte/);
+    // Two tapered ends, with a concavity on the inside of the bend.
+    const sickle=(x,y)=>at(-14975.3+x,548080.8+y).part.endsWith('sickled erythrocyte');
+    assert(sickle(-1.5,5)&&sickle(0,0)&&sickle(5,-1));
+    assert(!sickle(1.5,2));
+    E.setPathology('');
+    assert.deepEqual(marrow(),before)
   }
 }
 if(focused){

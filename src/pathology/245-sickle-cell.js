@@ -1,0 +1,33 @@
+register([
+  {id:'scd',name:'Sickle cell disease',short:'Sickle cell',detail:'HbSS',type:'Conditions',system:'Multisystem',
+    aliases:'SCD HbSS HbS hemoglobin S haemoglobin S sickle cell anemia sickle cell anaemia sickling drepanocytes target cells Howell-Jolly bodies erythroid hyperplasia hyposplenism autosplenectomy splenic infarcts black pigment gallstones cholelithiasis renal papillary necrosis vaso-occlusion hemolysis haemolysis',
+    summary:'This adult has sickle cell anemia (HbSS). Follow the red cells from the circulation to the effects of chronic hemolysis and repeated small-vessel obstruction. The findings vary between patients.',
+    stops:[
+      {id:'circulating-blood',t:"Circulating red cells",site:"Blood",x:-14.994,y:548.0235,w:184,pl:0,
+        s:"In the vena cava, look for long red cells among rounder profiles. Compare their spacing with Normal. The wider gaps illustrate anemia."},
+      {id:'sickled-cells',t:"Sickled erythrocytes",site:"Blood",x:-14.9753,y:548.0808,w:68,pl:0,
+        s:"When oxygen falls, hemoglobin S can form stiff fibers that distort the cell. Find dense crescents with pointed ends, straighter boat shapes and round cells with central pallor."},
+      {id:'target-cell',t:"Target cell",site:"Blood",x:-15.1391,y:548.097,w:61,pl:0,
+        s:"A central patch of hemoglobin, a pale ring and a red outer rim give this cell its bull’s-eye appearance. Red cell shapes are best assessed on a blood smear. Hemoglobin analysis helps establish the diagnosis."},
+      {id:'howell-jolly',t:"Howell–Jolly body",site:"Blood",x:-15.1368,y:548.0952,w:38,pl:0,
+        s:"Look just above and to the right of the target cell. The tiny purple dot near the edge of a red cell is a remnant of nuclear DNA. A functioning spleen normally removes these inclusions."},
+      {id:'erythroid-hyperplasia',t:"Erythroid hyperplasia",site:"Bone marrow",x:1,y:198.5,w:4020,pl:0,
+        s:"Compare the spaces between the bony trabeculae of this cervical vertebra with Normal. As the marrow works to replace short-lived red cells, cellular tissue occupies more of the space usually filled by fat."},
+      {id:'erythroblasts',t:"Maturing erythroblasts",site:"Bone marrow",x:0.536,y:198.372,w:153,pl:0,
+        s:"Look for clusters of nucleated red cell precursors. As they mature, their nuclei become small and dark and their cytoplasm turns pink as hemoglobin accumulates."},
+      {id:'autosplenectomy',t:"Contracted spleen",site:"Spleen",x:129,y:629,w:65000,h:94000,pl:0,
+        s:"Repeated infarcts have left a small scarred spleen. Compare its poles and the loss of normal white pulp with Normal. This process, called autosplenectomy, explains the Howell–Jolly bodies and increased risk of serious infection."},
+      {id:'siderotic-nodule',t:"Siderotic nodule",site:"Spleen",x:128.3,y:633.8,w:880,pl:0,
+        s:"Rusty hemosiderin from old hemorrhage stains the scar to the left of the thick-walled arteriole. Look for irregular blue-purple deposits of calcium to its right."},
+      {id:'pigment-stones',t:"Black pigment gallstones",site:"Gallbladder",x:-81.46,y:673.75,w:34000,h:36000,pl:0,
+        s:"Multiple small dark stones lie in the fundus. Chronic hemolysis increases the bilirubin delivered into bile and favors the formation of black pigment stones."},
+      {id:'calculus',t:"Section through a stone",site:"Gallbladder",x:-81,y:679.77,w:8200,pl:0,
+        s:"Follow the uneven layers of dark pigment around the core of this stone. Fine cracks cut across them. Calcium bilirubinate is a major component of black pigment stones."},
+      {id:'papillary-necrosis',t:"Renal papillary necrosis",site:"Right kidney",x:-76.33,y:751.47,w:7200,pl:0,
+        s:"The pale tip of the renal papilla still projects into the minor calyx. A broken red rim separates the infarct from viable medulla on the left. A necrotic tip can later detach and pass into the urine."},
+      {id:'ghost-ducts',t:"Ghost collecting ducts",site:"Right kidney",x:-76.699,y:751.2018,w:520,pl:0,
+        s:"Trace the collecting ducts from left to right across the hemorrhagic margin. Their nuclei disappear while the pink outlines of the tubules persist, a pattern of coagulative necrosis."},
+      {id:'vasa-recta',t:"Sickling in the vasa recta",site:"Right kidney",x:-77.1199,y:751.3533,w:140,pl:0,
+        s:"Find pointed red cells lying lengthwise in a narrow vessel. Low oxygen tension and high osmolality favor sickling in the renal medulla. Obstruction of these vessels can deprive the papilla of its blood supply."}
+    ]}
+]);

@@ -82,6 +82,7 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
         ['IPF','uip'],['UIP','uip'],['NSIP','nsip'],['osteosarcoma','osteo'],['follicular lymphoma','fl'],
         ['melanoma','mel'],['GBM','gbm'],['butterfly glioma','gbm'],['lung adenocarcinoma','lung'],
         ['Homer Wright rosette','med'],['FTC','ftc'],['GCTB','gct'],['ABC','abc'],
+        ['SCD','scd'],['HbSS','scd'],['sickle cell anaemia','scd'],
         ['aneurysmal bone cyst','abc'],['atherosclerosis','athero'],['ccRCC','rcc']]){
       await visit(query);
       assert.equal(await pg.evaluate(()=>histo.pathology()),id,query)

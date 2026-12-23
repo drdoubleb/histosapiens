@@ -80,4 +80,11 @@ assert.ok(cyst.giants&&cyst.nuclei);
 ka();skin();
 assert.ok(!cyst.giants&&!cyst.nuclei);
 assert.deepEqual(abc(),initialAbc);
+// Only the sickle cell case needs the contracted splenic outline.
+const scd=()=>sample('scd',129,635),initialScd=scd(),
+  spleen=ev("PL[0].lesions.get('scd').find(v=>v.o.remnant).o");
+assert.ok(spleen.remnant&&spleen.pcO);
+ka();skin();
+assert.ok(!spleen.remnant&&!spleen.pcO);
+assert.deepEqual(scd(),initialScd);
 console.log('Pathology geometry released, shared and rebuilt consistently.');

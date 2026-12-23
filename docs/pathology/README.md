@@ -951,6 +951,26 @@ In the [space of Disse](https://www.drdoubleb.com/histosapiens/#case=amyloid&fin
 
 **Limits of the model.** The polarized view uses a fixed pattern of local orientations to show variation from dim areas to bright green and yellow-green. Real colors also depend on section thickness, staining and optics. This model reserves the bright signal for amyloid and omits other sources of birefringence such as collagen. The last two findings show the small marrow clone. Compare with [overt myeloma in the same field](https://www.drdoubleb.com/histosapiens/#case=myeloma&finding=marrow-clone).
 
+## Sickle cell disease
+
+Open [Sickle cell disease](https://www.drdoubleb.com/histosapiens/#case=scd) or search for **HbSS**. This adult has sickle cell anemia, one form of sickle cell disease. The entire case stays active as you move between organs. Switch to **Normal** at any stop to compare the same field. The extent of organ damage varies with age, genotype and treatment.
+
+**Start with the red cells.** When oxygen tension falls, hemoglobin S can polymerize into long fibers. In the [vena cava](https://www.drdoubleb.com/histosapiens/#case=scd&finding=sickled-cells), find dense pointed crescents among round cells and straighter boat shapes. Compare two adjacent cells in the [Howell–Jolly body field](https://www.drdoubleb.com/histosapiens/#case=scd&finding=howell-jolly). The target cell has a red center separated from its rim by a pale ring. The much smaller purple dot in its neighbor is residual nuclear DNA.
+
+Damaged red cells have a shortened lifespan. Look between the vertebral trabeculae for the marrow response to chronic hemolysis. Fat spaces shrink and clusters of erythroblasts expand. The small, dark nuclei belong to later stages of maturation.
+
+![Normal above HbSS in circulating blood, sickled red cells, a Howell–Jolly body beside a target cell, vertebral marrow and a cluster of erythroblasts](scd-blood.webp)
+
+**Follow the consequences.** In the [spleen](https://www.drdoubleb.com/histosapiens/#case=scd&finding=autosplenectomy), repeated infarction has left a small fibrotic remnant with iron and calcium deposits. Loss of splenic filtering explains why the Howell–Jolly body remains in circulation. In the gallbladder, the extra bilirubin from hemolysis favors black pigment stones. Zoom into a stone to see layers of pigment interrupted by fissures.
+
+![Normal above HbSS in a contracted spleen, an iron-rich scar with calcification, the gallbladder fundus and a sectioned pigment stone](scd-organs.webp)
+
+**Trace an infarct back to the vessels.** The [right renal papilla](https://www.drdoubleb.com/histosapiens/#case=scd&finding=papillary-necrosis) has a pale tip. Cross its irregular red margin to see collecting ducts that retain their outlines after losing their nuclei. On the viable side, look along the [vasa recta](https://www.drdoubleb.com/histosapiens/#case=scd&finding=vasa-recta) for sickled cells. Low oxygen tension and high osmolality in the medulla favor sickling and obstruction of these small vessels.
+
+![Normal above HbSS in the renal papilla, ghost collecting ducts at the infarct margin and pointed red cells in the vasa recta](scd-kidney.webp)
+
+The slide illustrates selected [blood film findings](https://pmc.ncbi.nlm.nih.gov/articles/PMC8974986/) in an H&E section. It models the circulating population in large vessels and heart chambers and shows local sickling near this infarct. The proportion of profiles in a field is illustrative. In practice, examine a peripheral smear for morphology and use [hemoglobin analysis](https://www.merckmanuals.com/professional/hematology-and-oncology/anemias-caused-by-hemolysis/sickle-cell-disease) to identify the hemoglobins present. See also the NHLBI overview of [organ complications](https://www.nhlbi.nih.gov/health/sickle-cell-disease/health-effects) and Nath and Hebbel on [sickle cell kidney disease](https://pmc.ncbi.nlm.nih.gov/articles/PMC4701210/).
+
 ## Systemic lupus erythematosus
 
 Compare glomeruli in either kidney. In most tufts, extra endocapillary and mesangial cells crowd the loops. Bulky subendothelial deposits form pink wire loops and some lumina contain hyaline pseudothrombi. On the forearm, follow the lymphocytes at the epidermal junction and around small vessels. The **Nose** finding shows basal vacuolization and a dying keratinocyte.
