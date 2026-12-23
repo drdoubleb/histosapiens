@@ -74,9 +74,9 @@ function tvBody(x,y,px,o,cls){
   oE=e0+mix(oE-e0,ge,t);oH=h0+mix(oH-h0,gh,t);gLab=t>0.5?lab:lw;
 }
 function ependyma(x,y,px){gLab='Ependyma';oE+=0.5;voro(x,y,8.5,0.6,552);oH+=mix(0.4,nucl(vDx,vDy,3,2.6,1,0,px,1.9,0.2),det(px,1.5,5))}
-function tvEdge(x,y,px,d,dorsal){
+function tvEdge(x,y,px,d,dorsal,o){
   if(dorsal){if(-d<mx(0.016,mn(0.03,0.0015*px))){ependyma(x,y,px);return true}return false}
-  if(-d>=0.03)return false;gLab='Pia mater';oE+=0.45;oH+=0.2;return true}
+  return -d<0.035&&pia(x,y,px,d,o.sh)}
 // Midbrain at the superior colliculus: aqueduct in the periaqueductal grey, oculomotor nuclei beneath it, the layered colliculus above; red nucleus,
 // substantia nigra and, in front, the crus cerebri.
 function midbrainK(qx,qy,o){
@@ -102,7 +102,7 @@ function midbrainK(qx,qy,o){
   tvP(tvE(hyp((a-1.2)/1.1,(v+2.5)/1.6)/w,0.12),1,'Oculomotor nucleus',1);
 }
 function midbrainT(x,y,px,d,o){
-  if(tvEdge(x,y,px,d,false))return;
+  if(tvEdge(x,y,px,d,false,o))return;
   const v=y/1000-o.cy+6.5,a=abs(x/1000-o.cx);
   const rq=hyp(a+0.26*abs(v),0.72*v),te=mx(0.016,mn(0.04,0.0015*px));
   if(rq<0.62+te){if(rq<0.62){gLab='Cerebral aqueduct';return}ependyma(x,y,px);return}
@@ -132,7 +132,7 @@ function ponsK(qx,qy,o){
 }
 function ponsT(x,y,px,d,o){
   const v=y/1000-o.cy;
-  if(tvEdge(x,y,px,d,v<-6&&abs(x/1000-o.cx)<14))return;
+  if(tvEdge(x,y,px,d,v<-6&&abs(x/1000-o.cx)<14,o))return;
   tvBody(x,y,px,o,ponsK);
 }
 // Medulla at the olive: pyramids in front, the folded olive beside each, the medial lemniscus along the midline; under the floor of the fourth ventricle
@@ -163,7 +163,7 @@ function medullaK(qx,qy,o){
 function medullaT(x,y,px,d,o){
   const v=y/1000-o.cy,a=abs(x/1000-o.cx);
   if(a<0.13*sstep(4.2,5.2,v)){gLab='Anterior median fissure';return}
-  if(tvEdge(x,y,px,d,v<-5&&a<6.5))return;
+  if(tvEdge(x,y,px,d,v<-5&&a<6.5,o))return;
   tvBody(x,y,px,o,medullaK);
 }
 // Transverse spinal grey matter. Trace the medial edge up from the posterior
@@ -201,15 +201,18 @@ function cordK(qx,qy,o){
   else if(v>g.cm){tvLg='Ventral horn';tvM=1}
   else if(a<0.12*g.rx)tvLg='Grey commissure';
 }
+function fissureT(a,v,g){return hyp(a,mn(v-g.fs,0))-0.09-0.16*sstep(g.ry-0.9,g.ry,v)}   // mm outside the ventral fissure of the cord
 function cordT(x,y,px,d,o){
   const g=o.g,u=x/1000-o.cx,v=y/1000-o.cy,a=abs(u);
   // The ventral fissure carries pia down both sides to its blind end,
   // leaving the white commissure intact between the cleft and canal.
   if(v>g.fs-0.14&&a<0.45){
-    const f=hyp(a,mn(v-g.fs,0))-0.09-0.16*sstep(g.ry-0.9,g.ry,v);
+    const f=fissureT(a,v,g);
     if(f<0){gLab='Anterior median fissure';return}
-    if(f<0.025){gLab='Pia mater';oE+=0.45;oH+=0.2;return}}
-  if(tvEdge(x,y,px,d,false))return;
+    if(f<0.03&&f<-d){let nx=0,ny=1;
+      if(px<5.5){nx=(fissureT(a+0.004,v,g)-f)*(u<0?-250:250);ny=(fissureT(a,v+0.004,g)-f)*250}
+      if(piaSheet(x,y,px,1000*f,25,nx,ny))return}}
+  if(tvEdge(x,y,px,d,false,o))return;
   const rc=hyp(u,v);
   if(rc<0.066){if(rc<0.05){gLab='Central canal';return}ependyma(x,y,px);return}
   if(a<mx(0.007,0.0005*px)&&v<-g.cm-0.1&&px<50){gLab='Posterior median septum';oE+=0.6;oH+=0.12;return}

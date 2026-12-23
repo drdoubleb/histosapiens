@@ -50,6 +50,7 @@ function muscleX(x,y,px){ // skeletal muscle cut across
     if(px<6){const ang=h2(vI,vJ,479)*TAU,da=abs(wrapA(atan2(vDy,vDx)-ang));H=mix(H,1.8*aa((1-hyp((vB-2.6)/1.5,da*vF/3.2))*1.5,px),det(px,2.5,6))}}
   oE+=E;oH+=H;
 }
+function canalSlope(x,y,n,o){const X=x/1000,Y=y/1000;curveAt(o.cv,X+0.5,Y);sgX=(cvN-n)*2;curveAt(o.cv,X,Y+0.5);sgY=(cvN-n)*2}   // how the distance from the axis of the canal grows with x and y
 function canal(x,y,px,s,n,o,cw){
   const an=abs(n);gOrg='Spinal canal';
   const rc=o.cordR(s),ft=1.1*sstep(3,17,s),dt=0.1+0.3*sstep(0,8,s);   // at the foramen magnum the dura lies on the bone, as it does in the skull; the epidural fat begins below
@@ -62,7 +63,10 @@ function canal(x,y,px,s,n,o,cw){
   const z=1000*(sac-dt-an),S=n<0?1000*s+o.arF:o.arB-1000*s;
   if(an>=fil&&z<30){const f=arachnoidSheet(x,y,px,S,z,0,0,0,1,0);gOrg='Spinal canal';if(f)return}
   if(an<rc){gOrg='Spinal cord';
-    if(an>rc-0.05){gLab='Pia mater';oE+=0.5;oH+=0.2;return}
+    const w=mix(30,50,sstep(0.1,6,s)),q=1000*(rc-an);   // the pia, which thickens from the brainstem down
+    if(q<w+PIR){let nx=0,ny=1;
+      if(px<5.5){const t=o.cordR(s+0.5)-o.cordR(s-0.5),k=n<0?1:-1;canalSlope(x,y,n,o);nx=k*sgX-t*sgY;ny=k*sgY+t*sgX}   // (at the conus the surface slopes in)
+      if(piaSheet(x,y,px,q,w,nx,ny))return}
     // The canal closes just before the end of the conus. Its ependyma
     // continues around the tip, matching the transverse section.
     if(an<0.066){
@@ -88,7 +92,7 @@ function canal(x,y,px,s,n,o,cw){
   const reach=n<0?ARF:ARB;
   if(z<30+reach){
     let nx=0,ny=1;
-    if(px<6){const X=x/1000,Y=y/1000,k=n<0?2:-2;curveAt(o.cv,X+0.5,Y);nx=(cvN-n)*k;curveAt(o.cv,X,Y+0.5);ny=(cvN-n)*k}
+    if(px<6){const k=n<0?1:-1;canalSlope(x,y,n,o);nx=sgX*k;ny=sgY*k}
     const f=arachnoidSheet(x,y,px,S,z,0,reach,nx,ny,-0.31);gOrg='Spinal canal';if(f)return}
   csf(x,y,px);
 }

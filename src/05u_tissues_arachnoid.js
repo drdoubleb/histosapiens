@@ -53,6 +53,32 @@ function arachnoidSheet(x,y,px,s,z,rise,reach,nx,ny,t,clear){
   }
   return false
 }
+// The pia of the spinal cord and the brainstem. Flat cells lie a few deep on the outside, and collagen with sparse cells runs beneath them on the
+// surface of the white matter. z: um below the outer surface; W: thickness; nx, ny: how z grows with x and y (used below 5.5 um per pixel).
+// The cells are placed by position alone, each with its centre far enough from every edge to be whole, so that a surface needs no distance along it and
+// one organ can take over from another. Ask for it from z = W + PIR up: a glial cell of the white matter at its deep face goes to the side its centre
+// lies on, and where that is the white matter the answer is false.
+const PIR=5;
+function piaSheet(x,y,px,z,W,nx,ny){
+  if(z>W-PIR){
+    let q=z;if(px<5.5&&W>2*PIR){voro(x,y,17,0.9,117);if(vF<4.7&&h2(vI,vJ,118)<0.4)q-=vDx*nx+vDy*ny}
+    if(q>W)return false}
+  gLab='Pia mater';
+  const c=sstep(14.5,9.5,z),f=det(px,1.1,5.5);
+  let E=mix(0.53,0.45,c)-0.015*(1-f),H=0.03+0.05*c;
+  if(px<14){
+    const w=2.6*vnoise(x/64,y/64,8970)+4.3*vnoise(x/210,y/210,8971);
+    E*=1+det(px,1.5,14)*(1-0.6*c)*0.62*(vnoise(z/2.5+w,3.1*w,8972)-0.5)}
+  let h=0;
+  if(f){
+    if(z<12.5){
+      for(let k=0;k<2;k++){voro(x,y,17,0.55,8973+k);if(vF<5&&h2(vI,vJ,8975+k)<0.86){const q=z-vDx*nx-vDy*ny;if(q>1.7&&q<mn(10.8,W-1.2))h=mx(h,piaCell(px,4.6,1.12,nx,ny))}}
+    }else{voro(x,y,26,0.62,8977);if(vF<6&&h2(vI,vJ,8978)<0.6){const q=z-vDx*nx-vDy*ny;if(q>14&&q<W-1.8)h=piaCell(px,5.4,1.2,nx,ny)}}}
+  oE+=E;oH+=H+mix(0.03,h,f);return true
+}
+// the pia under the outline of a shape, 30 um thick
+function pia(x,y,px,d,sh){let nx=0,ny=1;if(px<5.5){sdfD(sh,x/1000,y/1000,d);nx=-sgX;ny=-sgY}return piaSheet(x,y,px,-1000*d,30,nx,ny)}
+function piaCell(px,a,b,nx,ny){const l=hyp(nx,ny)||1;return nucl(vDx,vDy,a,b,-ny/l,nx/l,px,1.75,0.24)}
 // In the spinal canal the strands are short in front of the cord and longer behind it, where the inner layer of the arachnoid folds towards the cord.
 const ARF=62,ARB=112;
 // The spinal canal in the coronal section: epidural fat, dura, arachnoid and the fluid. Above y 164 mm it holds only the fluid of the cranial

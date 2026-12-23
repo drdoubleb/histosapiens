@@ -50,9 +50,13 @@ Compare the cervical and lumbar enlargements with the narrower thoracic horns an
 
 ![Cervical roots and commissures, lumbar grey matter and longitudinal cauda equina](cord.webp)
 
-Search for **Spinal arachnoid mater** to follow the lining of the dural sac. A few layers of flattened cells lie against the dura. From them fine strands with elongated nuclei reach into the fluid. They are longer behind the cord than in front. The sheet continues the arachnoid of the skull at the foramen magnum and ends against the filum terminale at S2.
+Search for **Spinal arachnoid mater** to follow the lining of the dural sac. A few layers of flattened cells lie against the dura. From them fine strands with elongated nuclei reach into the fluid. They are longer behind the cord than in front. The sheet continues the arachnoid of the skull at the foramen magnum and ends against the filum terminale at S2. **Spinal pia mater** goes to the surface of the cord. Flat cells lie on the outside, with a little collagen and a few more nuclei between them and the white matter.
 
 ![Spinal arachnoid in front of and behind the cord, at the side of the foramen magnum and around the sacral cord, before and after](spinal-arachnoid.webp)
+
+The optic nerve carries the same coverings. Search for **Arachnoid of the optic nerve sheath**, then follow it back to the optic canal, where it turns round the edge of the dura and joins the arachnoid of the skull.
+
+![Pia of the spinal cord in three planes, and the arachnoid of the optic nerve sheath behind the globe, in the orbit and at the optic canal, before and after](pia-optic-sheath.webp)
 
 These are schematic teaching sections. The lobules and short fissures are representative. The meninges, nerve pathways and number of descending roots are simplified. All illustrations on this page are rendered from the procedural slide. The viewer generates the tissue without loading these files.
 

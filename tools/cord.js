@@ -88,4 +88,27 @@ for(const sex of [0,1]){
     for(let k=0;k<=530;k++)for(let j=-24;j<=24;j+=3){const q=at(a+(b-a)*k/530+j/1000,y-0.4+0.8*k/530,0.5);if(q.part!=='Arachnoid mater')continue;n++;if(q.rgb[0]<150)dark++}
     assert(n>1500&&dark/n>0.05&&dark/n<0.35,'cells of the arachnoid in plane '+pl+' at '+x1+', '+y+': '+dark+' of '+n)}
 }
-console.log('Cord levels, commissures, both cervical roots, conus, cauda equina and the spinal arachnoid in three planes passed in both anatomies.');
+// The pia: flat cells on the outside of every level of the cord and down both sides of the ventral fissure, which opens to the fluid. The share of dark
+// samples in the outer 12 um, and that nothing but pia lies between the white matter and the fluid.
+for(const sex of [0,1]){
+  E.setSex(sex);
+  for(const [pl,x0,x1,y] of [[1,9.8,10.9,158],[1,22.1,21,158],[1,22.7,23.6,300],[1,32.8,32,300],[1,47.8,48.6,560],[1,46.2,45.6,620],[0,8.6,7.6,168],[0,-8.6,-7.6,168],
+    [0,0,0.1,192],[0,0,-0.1,192],[2,51.9,52.5,51],[2,65.1,64.5,51],[2,58.5,58.75,53.5],[2,58.5,58.25,53.5]]){
+    E.setPlane(pl);let n=0,dark=0;const st=x1>x0?1:-1;
+    for(let k=0;k<400;k++){const v=y+k/1000;let i=0;const N=Math.abs(x1-x0)*1000;
+      const pia=j=>at(x0+st*j/1000,v,0.5).part==='Pia mater';
+      while(i<N&&!pia(i))i+=8;while(i>0&&pia(i-1))i--;
+      assert(i<N,'pia missing in plane '+pl+' at '+x0+', '+v);
+      for(let j=0;j<12;j+=2){const q=at(x0+st*(i+j)/1000,v,0.5);if(q.part!=='Pia mater')continue;n++;if(q.rgb[0]<150)dark++}}
+    assert(dark/n>0.015&&dark/n<0.4,'cells of the pia in plane '+pl+' at '+x0+', '+y+': '+dark+' of '+n)}
+  E.setPlane(0);
+  for(const px of [0.5,1,4,16]){
+    for(let y=187.5;y<193;y+=0.01)assert.equal(at(0,y,px).part,'Anterior median fissure');
+    for(let y=193;y<193.6;y+=0.004)assert.match(at(0,y,px).part,/Anterior median fissure|Subarachnoid space/)}
+  // (the half width of the fissure, then its pia: no neuron is cut at the deep face)
+  for(let y=187.6;y<193;y+=0.002)for(const s of [1,-1]){const t=Math.min(1,Math.max(0,(y-188.5)/4.5));
+    assert.notEqual(at(s*(0.0265+0.035*t*t*(3-2*t)),y,1).part,'Neuron','neuron cut by the pia of the fissure at '+y)}
+  // The cerebral peduncle is continuous with the white matter above it. No pia crosses the fibres.
+  E.setPlane(1);for(let y=84;y<=98;y+=1)for(let x=5.5;x<7.6;x+=0.01)assert.notEqual(at(x,y,4).part,'Pia mater')
+}
+console.log('Cord levels, commissures, both cervical roots, conus, cauda equina, pia and the spinal arachnoid in three planes passed in both anatomies.');

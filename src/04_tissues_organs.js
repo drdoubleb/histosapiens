@@ -1623,12 +1623,16 @@ function brainstemC(x,y,px,o){
     tegm();return}
   gOrg='Spinal cord';
   // (the section leaves the cord forwards: past the central canal and the grey matter, to end in the white matter either side of the anterior median fissure)
-  if(y>=186200&&px<40){const w=0.012+0.035*sstep(188.5,193,Y),k=sstep(186.2,187.5,y/1000);   // (a narrow cleft lined by pia, opening towards the surface)
-    if(ax<w*k){gLab='Anterior median fissure';oE+=0.06;return}
-    if(ax<(w+0.009)*k){gOrg='Meninges';gLab='Pia mater';oE+=0.62;oH+=0.12;return}}
-  if(ax<(2.5+0.4*vnoise(qy/1500,3,493))*sstep(191,184,Y)){grey('Grey matter');return}
-  white('White matter (funiculus)');
+  if(y>=186200&&px<40){const a=cordFis(x,y),k=fisK;   // a narrow cleft lined by pia, opening towards the surface
+    if(a<0){gLab='Anterior median fissure';oE+=0.06*sstep(193300,192700,y);return}
+    if(a<14*k+PIR&&piaSheet(x,y,px,a,14*k,x<0?-1:1,0)){gOrg='Meninges';return}
+    if(qx!==x&&cordFis(qx,qy)<14*k+14)cxNo=1}   // (no neuron stands so near that the pia would cut it)
+  if(ax<(2.5+0.4*vnoise(qy/1500,3,493))*sstep(191,184,Y))grey('Grey matter');else white('White matter (funiculus)');
+  cxNo=0
 }
+// um outside the anterior median fissure of the coronal section
+let fisK=0;
+function cordFis(x,y){const v=y/1000;fisK=sstep(186.2,187.5,v);return abs(x)-1000*fisK*(0.012+0.035*sstep(188.5,193,v))}
 const SNO={k:4},SNK=0.014;   // (SNK: the neuromelanin of the substantia nigra from far off)
 // The brainstem in the midline, front to back. Midbrain: cerebral peduncle, substantia nigra, tegmentum, then the colliculi behind the aqueduct. Pons: a
 // base of pontine nuclei with the transverse fibres cut across as round bundles and corticospinal fibres running down, and the tegmentum behind. Medulla:
@@ -1711,11 +1715,12 @@ function pineal(x,y,px,d,o){
 }
 function brainstem(x,y,px,d,o){
   if(o.sag&&y>155100)return false;   // below the foramen magnum it is the spinal cord, drawn with the vertebral column
-  // The pia stops at the diencephalon and where the pons continues
+  // The pia stops at the diencephalon, where the cerebral peduncle is
+  // one with the white matter above it, and where the pons continues
   // directly into the white core of a cerebellar hemisphere.
-  if(-d<0.03){
-    const internal=o.sag?y<83400&&x<26700:y<106800||o.cb&&y>115000&&y<137000&&cblUm(x,y,o.cb)>640;
-    if(!internal){gLab='Pia mater';oE+=0.45;oH+=0.2;return}}
+  if(-d<0.035){
+    const internal=o.sag?y<83400&&x<26700||y<101000&&x<10000:y<106800||o.cb&&y>115000&&y<137000&&cblUm(x,y,o.cb)>640;
+    if(!internal&&!(o.cor&&y>190000&&px<40&&cordFis(x,y)<-1000*d)&&pia(x,y,px,d,o.sh))return}   // (the fissure is open at the surface)
   if(o.cor){brainstemC(x,y,px,o);return}
   if(o.sag){brainstemS(x,y,px,o);return}
   const n=0.65*vnoise(x/3200,y/3200,155)+0.35*vnoise(x/1100+9,y/1100+4,159);

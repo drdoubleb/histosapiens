@@ -593,7 +593,7 @@ function buildSagittal(){
    NEW(add('Dura mater',mkShape([23,155.4,27,155.4,27,158,23,158],1,0.25),0,opisthion,{lin:back,arc:arb}))}
   add('Vertebral column',mkShape(strokeP(cc,47,2),2,1.5),0,spine,{cv,tab,sConus,sDura,arF,arB,
     cordR:s=>{if(s>=sConus)return 0;const r=4.4+1.2*(1-sstep(85+tab.c1,135+tab.c1,s))+0.8*sstep(sConus-95,sConus-60,s);return s>sConus-18?r*(sConus-s)/18:r}}); // cervical and lumbar enlargements ease in and out
-  opO.skull=S.cavS;
+  opO.skull=S.cavS;opO.M=opticMouth(opO);
   add('Skull',S.cavS,7.4,skullFn);
 
   // ---- thorax ----
