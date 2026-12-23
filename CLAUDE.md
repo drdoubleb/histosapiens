@@ -21,18 +21,18 @@ node build.js                                           # after every edit
 node tools/render.js out/x.png cx_mm cy_mm width_um     # look at it (PLANE=1 sagittal, 2 transverse; SEX=1 male)
 node tools/check.js --cases larynxscc --related         # as you edit a case, use its ID
 node tools/check.js --quick                             # general engine changes
-node tools/check.js                                     # before a pull request, choose one of these three runs
-node tools/check.js --viewer                            # include browser tests for viewer changes
-node tools/check.js --full                              # include zoom and setup audits too for tone or detail changes
+node tools/snapshot.js                                  # per batch, choose one of these three runs
+node tools/snapshot.js --viewer                         # include browser tests for viewer changes
+node tools/snapshot.js --full                           # include zoom and setup audits too for tone or detail changes
 ```
 
-For repeated pathology edits, start with `--cases` and one or more case IDs. Add `--related` to exercise comparison partners, component cases and syndromes. This focused check always runs fresh. Use the comprehensive run appropriate to the change once the source is settled, before opening the pull request.
+For pathology edits, use the fast `--cases` check with one or more case IDs and `--related` to exercise comparison partners, component cases and syndromes. This focused check always runs fresh. Keep the working `build/` stable while `tools/check.js` runs directly.
+
+**Keep adding cases while a batch is being tested.** Start the appropriate snapshot command above in a separate terminal. Once it prints `Snapshot … ready`, continue editing, rebuilding previews and running focused checks in the working directory. Monitor the snapshot yourself and fix any failures. Exit 2 means the captured version passed but the working inputs changed. Before opening the pull request, make sure a snapshot of the final batch passes with `Working inputs still match` (exit 0). See [Testing while editing](tools/README.md#testing-while-editing).
 
 The default, viewer and full runs each include the standard checks. Pick the one the change needs. The runner checks the README's numbers, the tour and case stops and the random samples first, and ends there if one fails. It keeps every check that passes, so after a correction run the same command again: only what the correction could affect is run. An edit to `src/` affects every engine check, so make those edits first. `--fresh` ignores kept results. Browser checks always use a fresh build. See `tools/README.md` for details. A new test goes in the list `TESTS` in `tools/check.js`.
 
 `check.js` must end with `check: passed`. Put its summary in the pull request. Read the `diff` list every time: a change meant for one organ should list that organ and its neighbours and nothing else, and `organ changed` should be 0 unless anatomy was moved on purpose.
-
-Keep the working `build/` stable during ordinary `tools/check.js` runs. To continue editing during a long run, use `node tools/snapshot.js --viewer` after building the page and reference. When it reports ready it is safe to edit and rebuild in the working directory. Monitor that run through completion. Exit 2 means the captured version passed but the working inputs changed. Run the appropriate suite on the settled batch before opening its pull request. See [Testing while editing](tools/README.md#testing-while-editing).
 
 ## Before opening the pull request
 
