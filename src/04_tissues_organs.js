@@ -1487,8 +1487,8 @@ function csf(x,y,px){gLab='Subarachnoid space';
 // outer outline still includes the CSF. The calcarine groove is also kept
 // by the sagittal section so that the visual stripe follows its banks.
 function sulcus(pts,R){return mkShape(strokeP(pts,R,0.55),6,0.16)}
-function foldedPia(outline,grooves){
-  const p=mkShape(outline,6,0.16),h=p.h;
+function foldedPia(outline,grooves,lat){
+  const p=mkShape(outline,6,0.16,false,lat),h=p.h;
   for(let i=0;i<p.d.length;i++)p.d[i]+=0.45;
   for(const c of grooves){
     const x0=mx(0,floor((c.bx0-6-p.x0)/h)),x1=mn(p.nx-1,Math.ceil((c.bx1+6-p.x0)/h)),
@@ -1643,25 +1643,28 @@ let bsO=null,bsProjection=null;
 function brainstemSK(qx,qy,o){
   const X0=qx/1000,Y0=qy/1000,X=X0+0.8*(vnoise(qy/1500,5,499)-0.5)+0.5*(vnoise(qx/520,qy/520,500)-0.5),Y=Y0+1.2*(vnoise(qx/3000,qy/3000,494)-0.5)+0.9*(vnoise(qx/650,qy/650,498)-0.5),e=0.3;
   tvT=sstep(0.48,0.68,0.65*vnoise(qx/3200,qy/3200,155)+0.35*vnoise(qx/1100+9,qy/1100+4,159));tvM=0;tvK=0;tvLg='Reticular formation';tvLw='White matter';
-  bsO=Y<101.5?'Midbrain':Y<129?'Pons':'Medulla oblongata';
-  if(Y<102){const m=sstep(101.5+e,101.5-e,Y);
-    tvP(m*sstep(-e,e,X-21.9-(Y-81.5)*0.238),1,Y<92.5?'Superior colliculus':'Inferior colliculus',0);
-    tvP(m*sstep(3.3,2.9,abs(X-21-(Y-81.5)*0.243)),1,'Periaqueductal grey',0);
-    tvP(m*tvE(hyp((X-18.2)/0.85,(Y-88.6)/2.45),0.14),1,'Oculomotor nucleus',1);
-    tvP(m*sstep(13+e,13-e,X),1,'Substantia nigra',3);
-    tvP(m*sstep(11+e,11-e,X),0,'Cerebral peduncle',0)}
-  if(Y>101&&Y<129.5){const m=sstep(101.5-e,101.5+e,Y)*sstep(129+e,129-e,Y)*sstep(13.5+e,13.5-e,X);   // the base of the pons
+  bsO=Y<105?'Midbrain':Y<129?'Pons':'Medulla oblongata';
+  if(Y<105.5){const m=sstep(105+e,105-e,Y);
+    // Follow the changing slope of the aqueduct through the tectum.
+    const t=Y-91.5,axis=19+0.824*t-0.023*t*t;
+    tvP(m*sstep(-e,e,X-axis-0.9),1,Y<98.2?'Superior colliculus':'Inferior colliculus',0);
+    tvP(m*sstep(3.3,2.9,abs(X-axis)),1,'Periaqueductal grey',0);
+    tvP(m*tvE(hyp((X-18.2)/0.85,(Y-95.6)/2.15),0.14),1,'Oculomotor nucleus',1);
+    const base=X-0.25*(Y-96);
+    tvP(m*sstep(13+e,13-e,base),1,'Substantia nigra',3);
+    tvP(m*sstep(11+e,11-e,base),0,'Cerebral peduncle',0)}
+  if(Y>104.5&&Y<129.5){const m=sstep(105-e,105+e,Y)*sstep(129+e,129-e,Y)*sstep(13.5+e,13.5-e,X);   // the base of the pons
     if(m>0){tvP(m,1,'Pontine nuclei',0);
       voroB(qx,qy,1500,0.8,496);if(h2(vI,vJ,497)<0.62){const R=cellInr(vI,vJ,1500,0.8,496)*0.82;tvP(m*sstep(R+60,R-60,vF),0,'Transverse pontine fibres',2)}
       tvP(m*sstep(0.6,0.66,vnoise(qx/800,qy/5200,495)),0,'Corticospinal fibres',0)}}
   if(Y>128.5)tvP(sstep(129-e,129+e,Y)*sstep(12.8+e,12.8-e,X),0,'Pyramid',0);
   // Paramedian motor nuclei along the floor of the fourth ventricle.
   if(Y0>116&&Y0<126)tvP(tvE(hyp((X-23.8)/0.95,(Y-121)/2.15),0.18),1,'Abducens nucleus',1);
-  if(Y0>131&&Y0<149)tvP(tvE(hyp((X-19.5+0.48*(Y-139))/0.95,(Y-139)/5.9),0.18),1,'Hypoglossal nucleus',1);
+  if(Y0>126&&Y0<141)tvP(tvE(hyp((X-19.5+0.72*(Y-132))/0.95,(Y-132)/4.9),0.18),1,'Hypoglossal nucleus',1);
   if(Y0>146){const c=sstep(146.5,154.5,Y0);tvT=mix(tvT,sstep(2.17,1.87,abs(X0-16)),c);if(c>0.5){tvLg='Grey matter';tvLw='White matter (funiculus)'}}   // towards the cord the scattered grey gathers into its central column
 }
 function brainstemS(x,y,px,o){
-  if(y>149500&&abs(x-16000)<66){gOrg='Medulla oblongata';
+  if(y>139500&&abs(x-16000)<66){gOrg='Medulla oblongata';
     if(abs(x-16000)<50){gLab='Central canal';return}
     ependyma(x,y,px);return}
   tvBody(x,y,px,o,brainstemSK);gOrg=gLab==='Substantia nigra'||gLab==='Pigmented neuron'?'Substantia nigra':bsO;
@@ -1719,7 +1722,8 @@ function brainstem(x,y,px,d,o){
   // one with the white matter above it, and where the pons continues
   // directly into the white core of a cerebellar hemisphere.
   if(-d<0.035){
-    const internal=o.sag?y<83400&&x<23913||y<101000&&x<10000:y<106800||o.cb&&y>115000&&y<137000&&cblUm(x,y,o.cb)>640;
+    const internal=o.sag?y<102000&&(sdf(o.forebrain,x/1000,y/1000)<0||sdf(o.stalk,x/1000,y/1000)<0||sdf(o.hypothalamus,x/1000,y/1000)<0):
+      y<106800||o.cb&&y>115000&&y<137000&&cblUm(x,y,o.cb)>640;
     if(!internal&&!(o.cor&&y>190000&&px<40&&cordFis(x,y)<-1000*d)&&pia(x,y,px,d,o.sh))return}   // (the fissure is open at the surface)
   if(o.cor){brainstemC(x,y,px,o);return}
   if(o.sag){brainstemS(x,y,px,o);return}
@@ -1882,10 +1886,14 @@ const CPE=0.065,CPH=0.04,CPR=0.057;   // the plexus at low power: the mean colou
 // off it is a tint: the mean of the fronds and the fluid between them where fronds stand, of the base along the tela, and clear fluid at the margins.
 // Closer, each frond is a soft disc of its own mean colour; closer still, its cells.
 const CBE=0.4,CBH=0.013,CBR=0.02,FRE=0.345,FRH=0.1,FRR=0.15;   // what the base, and a single frond, come to when their cells cannot be told apart
+// Distance into the fluid from the attachment, in µm. In the fourth
+// ventricle the ependymal surface clips the tela, so measure inwards
+// from that surface. Elsewhere the exposed tela gives the attachment.
+function plexusDepth(o,X,Y){return sdf(o.at,X,Y)*(o.inward?-1000:1000)}
 function choroid(x,y,px,d,o){
   if(px<=40)return choroidD(x,y,px,d,o);
   let da=1e9,cb=0;
-  if(o.at){da=sdf(o.at,x/1000,y/1000)*1000;if(da<0)return false;cb=aa(130+130*vnoise(x/230,y/230,485)-da,px)}
+  if(o.at){da=plexusDepth(o,x/1000,y/1000);if(da<0)return false;cb=aa(130+130*vnoise(x/230,y/230,485)-da,px)}
   const cf=(1-cb)*aa(-d*1000-45,px)*aa(da-300,px),E=cb*CBE+cf*CPE,H=cb*CBH+cf*CPH,R=cb*CBR+cf*CPR;
   if(px<160){const w=detL(px,40,160);choroidD(x,y,px,d,o);oE=mix(E,oE,w);oH=mix(H,oH,w);oR=mix(R,oR,w)}else{oE+=E;oH+=H;oR+=R}
   gLab=cb+cf>0.5?'Choroid plexus':'Cerebrospinal fluid';
@@ -1894,7 +1902,7 @@ function choroidD(x,y,px,d,o){
   // o.at: the outline of the tela choroidea the plexus hangs from. Along it runs the base of the plexus, a bumpy layer of the same loose, vascular stroma
   // under the same epithelium; the fronds stand off it in the fluid.
   let base=-1e9;
-  if(o.at){const da=sdf(o.at,x/1000,y/1000)*1000;
+  if(o.at){const da=plexusDepth(o,x/1000,y/1000);
     if(da<0)return false;   // (the tela itself)
     base=130+130*vnoise(x/230,y/230,485)-da;
     if(base>0){
@@ -1907,7 +1915,7 @@ function choroidD(x,y,px,d,o){
   // A frond is there only if the whole of it lies inside the plexus and clear of its base: none is cut off at an edge.
   const cX=(x-vDx)/1000,cY=(y-vDy)/1000,wd=det(px,6,20);   // (wd: how far the frond's cells are drawn; the rest of it is the soft disc)
   gLab='Cerebrospinal fluid';
-  if(g<-px*0.5||-sdf(o.sh,cX,cY)*1000<inr+4||o.at&&sdf(o.at,cX,cY)*1000<266+inr)return;
+  if(g<-px*0.5||-sdf(o.sh,cX,cY)*1000<inr+4||o.at&&plexusDepth(o,cX,cY)<266+inr)return;
   if(wd<1){const c=aa(g,px)*(1-wd);oE+=c*FRE;oH+=c*FRH;oR+=c*FRR;if(c>0.25)gLab='Choroid plexus'}
   if(wd<=0||g<0)return;
   const e0=oE,h0=oH,r0=oR;
@@ -2816,7 +2824,7 @@ function cerebellarFolds(outline,cuts,sag){
   }
   const sites=[];
   surface(0.08,1.74,(X,Y,j)=>{
-    if((!sag&&X<15.4&&Y>117&&Y<136)||(sag&&Y>101&&Y<123&&X<0.4*Y-9.4))return;
+    if((!sag&&X<15.4&&Y>117&&Y<136)||(sag&&Y>106&&Y<123&&X<0.58*Y-30))return;
     const a=atan2(sdf(p,X,Y-0.15)-sdf(p,X,Y+0.15),sdf(p,X-0.15,Y)-sdf(p,X+0.15,Y))+(h2(j,1,146)-0.5)*0.64;
     const dx=cos(a),dy=sin(a),L=1.5+1.75*h2(j,2,146);
     let len=0;

@@ -39,8 +39,8 @@ function fundus(x,y,dx,dy){
 }
 // The sagittal vermis lies beneath the tentorium. Down from the occipital lobe there is fluid on both sides of the dura.
 function beneathTentorium(){
-  for(let x=41000;x<=71000;x+=250){
-    const seq=[],at=[],y0=69000+1.08*(x-41000);
+  for(let x=38000;x<=71000;x+=250){
+    const seq=[],at=[],y0=79000+0.78*(x-36000);
     for(let y=y0;y<y0+20000;y+=4){
       let {organ:o,part:n}=hit(x,y,4);
       if(/Subarachnoid|Fissure/.test(n)||o==='Meninges')o='fluid';else if(n==='Pia mater')o+=' pia';
@@ -50,13 +50,12 @@ function beneathTentorium(){
     }
     const i=seq.indexOf('Tentorium cerebelli');
     assert(i>0,'no tentorium above the vermis at '+x);
-    // (Over the mouth of a fissure the walk ends in its fluid, or grazes the pia of one bank.)
+    // Over a fissure follow the fluid as far as the pia of one bank.
     // Above, the cortex has its pia, and stands clear of the dura.
     assert.deepEqual(seq.slice(i-2,i),['Cerebrum pia','fluid'],'over the tentorium at '+x);
     assert(at[i]-at[i-1]>600,'occipital lobe against the tentorium at '+x);
-    const below=seq.slice(i-1,i+3),order=['fluid','Tentorium cerebelli','fluid','Cerebellum pia'];
-    assert.deepEqual(below,order.slice(0,Math.max(3,below.length)),'below the occipital lobe at '+x);
-    if(below.length>3)assert(at[i+2]-at[i+1]>700,'vermis against the tentorium at '+x)
+    assert.deepEqual(seq.slice(i-1,i+3),['fluid','Tentorium cerebelli','fluid','Cerebellum pia'],'below the occipital lobe at '+x);
+    assert(at[i+2]-at[i+1]>700,'vermis against the tentorium at '+x)
   }
   // The straight sinus slopes down and back from beneath the splenium to the confluence.
   const S=[];
@@ -64,6 +63,25 @@ function beneathTentorium(){
   const [a,b]=S[0],[c,d]=S.at(-1),len=Math.hypot(c-a,d-b),ang=Math.atan2(d-b,c-a)*180/Math.PI;
   assert(ang>27&&ang<52,'slope of the straight sinus '+ang.toFixed(0)+' degrees');
   assert(len>40&&len<70,'length of the straight sinus '+len.toFixed(0)+' mm')
+}
+// In this model the highest and lowest folia are in different columns.
+// Measure the full height, then the depth of the cisterna magna below
+// the inferior surface. The fluid continues forward behind the medulla.
+function vermis(){
+  let top=Infinity,bottom=0;
+  for(let x=28000;x<=73000;x+=500){
+    let base=0,dura=0;
+    for(let y=75000;y<=160000;y+=100){
+      const q=hit(x,y,16);
+      if(q.organ==='Cerebellum'&&q.part!=='Fissure'){
+        top=Math.min(top,y);bottom=Math.max(bottom,y);base=y
+      }
+      if(base&&q.organ==='Dura mater'){dura=y;break}
+    }
+    if(x>=44000&&x<=54000)assert(dura-base>=5000&&dura-base<=11000,'cisterna magna at '+x)
+  }
+  assert(bottom-top>45000&&bottom-top<60000,'vermis height '+(bottom-top)/1000+' mm');
+  for(let x=23000;x<=54000;x+=50)assert.equal(hit(x,152000,4).part,'Subarachnoid space','cisterna magna at '+x)
 }
 for(const sex of [0,1]){
   E.setSex(sex);E.setPlane(0);
@@ -82,6 +100,9 @@ for(const sex of [0,1]){
     }
   }
   assert.equal(hit(35846.5,120244).part,'Purkinje cell');
-  E.setPlane(1);fundus(47600,117500,-0.342,0.94);fundus(42600,100500,0.346,0.938);wall(41770,138280,-1,0);wall(46508,111600,-1,0);beneathTentorium()
+  E.setPlane(1);
+  fundus(42200,110200,0.537,0.844);fundus(49700,134300,-0.851,-0.525);
+  wall(47665,118080,-1,0);wall(42700,138520,1,0);
+  beneathTentorium();vermis()
 }
-console.log('Cerebellar layer order, Purkinje profiles, bilateral dentate nuclei and the vermis and occipital lobe on either side of the tentorium passed in both anatomies.');
+console.log('Cerebellar layers, Purkinje profiles, dentate nuclei, vermis height, tentorial clearance and cisterna magna passed in both anatomies.');

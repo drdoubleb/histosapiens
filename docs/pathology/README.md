@@ -189,7 +189,7 @@ Each column shows a closer view of the same region. The top row shows the previo
 
 ## Medulloblastoma
 
-The sagittal section shows a dense tumor centered in the cerebellar vermis. Its anterior edge projects into the fourth ventricle. A narrow channel remains between the mass and the brainstem. Compare the opposite edge with the folded cortex of the remaining cerebellum. The model shows narrowing of the ventricle and omits secondary hydrocephalus.
+The sagittal section shows a dense tumor centered in the cerebellar vermis. Its anterior edge projects into the fourth ventricle. At the centre of **Fourth ventricular extension**, the fluid channel measures about 1.2 mm between the mass and the brainstem. Switch to **Normal** at the same level and the channel measures about 8.8 mm. At **Cerebellar margin**, compare tumor nuclei on the left with the smaller granule cells in the surviving fold on the right. The model shows narrowing of the ventricle and omits secondary hydrocephalus.
 
 ![Midline cerebellar mass, fourth ventricle, cerebellar margin, rosette and mitotic activity](med.webp)
 

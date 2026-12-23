@@ -44,12 +44,25 @@ for(const sex of [0,1]){
     }
   }
   E.setPlane(1);
-  for(const [x,y,n] of [[18.2,88.6,'Oculomotor'],[23.8,121,'Abducens'],[19.5,139,'Hypoglossal']])
+  // Measure the vertical spans on the rendered section. The tectum
+  // should have two short elevations along the oblique aqueduct.
+  const bounds=new Map(['Superior colliculus','Inferior colliculus','Cerebral aqueduct','Fourth ventricle']
+    .map(n=>[n,[Infinity,-Infinity]]));
+  for(let y=80;y<151;y+=0.2)for(let x=15;x<37;x+=0.2){
+    const range=bounds.get(at(x,y));
+    if(range){range[0]=Math.min(range[0],y);range[1]=Math.max(range[1],y)}
+  }
+  const [sup,inf,aq,fourth]=bounds.values();
+  assert(sup[0]<inf[0]&&Math.abs(sup[1]-inf[0])<1,'order of the colliculi');
+  for(const [a,b] of [sup,inf])assert(b-a>4&&b-a<9,'collicular height '+(b-a));
+  assert(aq[1]-aq[0]>12&&aq[1]-aq[0]<17,'aqueduct height');
+  assert(fourth[1]-fourth[0]>30&&fourth[1]-fourth[0]<38,'fourth ventricle height');
+  for(const [x,y,n] of [[18.2,95.6,'Oculomotor'],[23.8,121,'Abducens'],[19.5,132,'Hypoglossal']])
     assert.equal(at(x,y),n+' nucleus');
   // The sagittal slide projects paired nuclei onto the midline. Keep
   // their names on cell probes without changing the cell's own name.
-  for(const [x,y,name] of [[18025,88465,'Oculomotor nucleus'],[23630,120840,'Abducens nucleus'],
-      [19325,138825,'Hypoglossal nucleus'],[11825,92930,'Substantia nigra']]){
+  for(const [x,y,name] of [[18156,95589,'Oculomotor nucleus'],[23630,120840,'Abducens nucleus'],
+      [19417,131905,'Hypoglossal nucleus'],[12001,96027,'Substantia nigra']]){
     const cell=E.identify(x,y,1);
     assert.equal(cell.part,name==='Substantia nigra'?'Pigmented neuron':'Motor neuron');
     assert.equal(cell.projected,name);
@@ -57,9 +70,9 @@ for(const sex of [0,1]){
     assert.equal(E.identify(16000,152000,1).projected,null);
   }
   // No blind cap at either the aqueduct or the obex.
-  for(let y=101400;y<=103200;y+=4)
+  for(let y=104400;y<=106200;y+=4)
     assert.ok(['Cerebral aqueduct','Fourth ventricle'].includes(at(25.85,y/1000)),y+' aqueduct');
-  for(let y=148600;y<=155100;y+=4)
+  for(let y=138600;y<=155100;y+=4)
     assert.ok(['Fourth ventricle','Central canal'].includes(at(16,y/1000)),y+' obex');
   for(const pl of [0,1]){
     E.setPlane(pl);
