@@ -436,7 +436,7 @@ function buildCoronal(){
     return add('Kidney',sh,0,kidney,{cx,cy,sx,sy,pn,p0,pc,ps,pj,sin:sinus,pel})};
   const kR=kid(-79,752,false),kL=kid(80,740,true,kR);
   addMpnSpleen((x,y)=>mpnSplenicSheath(x,y,splA,splV));
-  const spl=add('Spleen',SP([[124,588],[134,594],[140,620],[137,650],[128,668],[120,661],[123,638],[122,608]],2),0,spleen);
+  const spl=add('Spleen',SP([[124,588],[134,594],[140,620],[137,650],[128,668],[120,661],[123,638],[122,608]],2,true),0,spleen);
   S.stomach=SP([[54,573],[82,569],[105,582],[113,610],[105,642],[85,662],[56,672.7],[31,673],[27,662],[41,654],[57,647],[69,632],[73,612],[65,596],[51,589],[45.7,577.3],[36.7,565.05],[27.7,552.8],[28.4,550],[31.3,550.2],[40.3,562.45],[49.3,574.7]],6,true);
   duo.join=[S.stomach];   // the pylorus opens into the duodenum
   const stomach=tubeOrg('Stomach',S.stomach,'gi',{join:[duo.sh],axial:true,muc:mucStomach,tm:1000,tsm:900,tmp:2600,tad:300,fA:2200,fP:9000,cut:40,mH:0.21,mE:0.54,
@@ -450,7 +450,7 @@ function buildCoronal(){
   const fundus=mkShape(crSpline([[-8.5,829],[0,828],[8.5,829],[2,840],[0.9,848],[-0.9,848],[-2,840]],true,0.4),15.5,0.25,true);
   const rightOvary=EL(-40,846,9.5,6.5,0.2,2),leftOvary=EL(42,844,9.5,6.5,-0.2,2);
   const adnexa=tubalEnds(fundus,rightOvary,leftOvary);
-  tubeOrg('Uterus',fundus,'gi',{muc:mucEndo,tm:3600,tsm:0,tmp:10500,tad:300,cut:30,mH:0.2,mE:0.23,lace:'Myometrium',sex:0});
+  const uterus=tubeOrg('Uterus',fundus,'gi',{muc:mucEndo,tm:3600,tsm:0,tmp:10500,tad:300,cut:30,mH:0.2,mE:0.23,lace:'Myometrium',sex:0});
   both(s=>tubeOrg('Fallopian tube',adnexa[s],'gi',{fn:tubalAmpulla,muc:mucTubal,wf:tubalMuscle,tm:260,tsm:0,tmp:650,tad:200,vil:1050,cov:mfCovT,cut:25,mH:0.14,mE:0.32,axial:true,sex:0}));
   hgOvaries();
   addSLCT(rightOvary);
@@ -464,7 +464,8 @@ function buildCoronal(){
   const maleOnly=l=>(l[0]===-16&&l[1]===830)||(l[0]===16&&l[1]===834)||(l[0]===-57&&l[1]===836)||(l[0]===-44&&l[1]===862);
   // A representative gradient through the free loops, from taller jejunal villi
   // to shorter villi with more goblet cells in the distal ileum.
-  for(const l of loops){const k=sstep(764,860,l[1]),p={muc:mucSmall,height:640-200*k,gob:0.13+0.075*k,tm:300,vil:680,fA:1700,fP:6500,cut:30,mH:0.175,mE:0.41};if(maleOnly(l))p.sex=1;tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],l[4],3.5,true),'gi',p)}
+  const mobile=[];
+  for(const l of loops){const k=sstep(764,860,l[1]),p={muc:mucSmall,height:640-200*k,gob:0.13+0.075*k,tm:300,vil:680,fA:1700,fP:6500,cut:30,mH:0.175,mE:0.41};if(maleOnly(l))p.sex=1;mobile.push([l,tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],l[4],3.5,true),'gi',p)])}
   const colon={muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:2400,fP:14000,cut:26,mH:0.155,mE:0.33,axial:true};
   // The ascending colon ends below in the caecum, from whose inner side the appendix hangs: a narrow tube with a wall full of lymphoid follicles.
   const follSub=(x,y,px)=>{voroB(x,y,820,0.7,611);const r=vF,Lx=vDx,Ly=vDy,inr=cellInr(vI,vJ,820,0.7,611);tubeDepth(tbO,x-Lx,y-Ly,tbFA);   // lymphoid follicles in a submucosa: each as large as its own centre's place there allows
@@ -496,25 +497,27 @@ function buildCoronal(){
   // the pelvic brim towards the midline, where, beside the bladder, it passes back out of the plane to become the rectum, which lies behind
   // this plane (as the vagina or the prostate lie between it and the bladder): it is cut in the sagittal section. Each of these four ends leaves the
   // plane as a real tube does, the wall cut more and more obliquely to the end of the lumen and beyond it (see obSet).
-  const fB=[-141,686,-93,736],hP=[[-124,716],[-123.93,713.08],[-123.66,710.17],[-122.85,707.36],[-121.48,704.79],[-119.6,702.56],[-117.3,700.76],[-114.67,699.48],[-111.84,698.77],[-108.93,698.6],[-106,698.6]],
+  // Stop comparing lumens before the distance grid of the vertical
+  // limb saturates. Otherwise it can clip the obliquely cut flexure.
+  const fB=[-141,686,-106,736],hP=[[-124,716],[-123.93,713.08],[-123.66,710.17],[-122.85,707.36],[-121.48,704.79],[-119.6,702.56],[-117.3,700.76],[-114.67,699.48],[-111.84,698.77],[-108.93,698.6],[-106,698.6]],
     hfl=NEW(tubeOrg('Hepatic flexure',mkShape(strokeP(hP,radS([10,10,9.88,9.49,9.01,8.32,7.62,6.68,5.76,4.85,4]),0.3,true),9,0,true),'gi',Object.assign({},colon,{seed:957},tipF('Hepatic flexure',hP,colon))));
   obSet(hfl,hP,10,0.45,8,16,1.5);
   asc.join.push({sh:hfl.sh,bx:fB});hfl.join=[asc.sh];{const e=[-124,716,0.0227,-0.9997];asc.mrg.push(me(hfl,fB,e));hfl.mrg=[me(asc,fB,e)]}hfl.mrgR=0;
   const dsc=tubeOrg('Descending colon',haustra([[126,690],[127,760],[125,815]],9.5,
     [[717,9,1.4],[741.5,10,2.0],[758,9.5,1.2],[788,9.5,1.75]],[[718,8,1.35],[732,8.5,1.6],[760,10,2.1],[775,9,1.45]]),'gi',colon);
-  const sB=[95,654,143,710],sP=[[126,690],[125.89,686.87],[125.31,683.79],[124.05,680.93],[122.16,678.43],[119.75,676.44],[116.95,675.05],[113.9,674.34],[110.77,674.2],[107.64,674.2],[104.5,674.2]],
+  const sB=[108,654,143,710],sP=[[126,690],[125.89,686.87],[125.31,683.79],[124.05,680.93],[122.16,678.43],[119.75,676.44],[116.95,675.05],[113.9,674.34],[110.77,674.2],[107.64,674.2],[104.5,674.2]],
     sfl=NEW(tubeOrg('Splenic flexure',mkShape(strokeP(sP,radS([9.5,9.41,8.86,8.17,7.37,6.55,5.73,5.11,4.53,3.96,3.4]),0.3,true),9,0,true),'gi',Object.assign({},colon,{seed:958},tipF('Splenic flexure',sP,colon))));
   const gB=[106,796,143,844],gP=[[125,815],[124.75,822],[121.5,832],[114,846],[100,857],[84,863],[68,866.5],[54,869.5],[42,874]],sig=tubeOrg('Sigmoid colon',ST(gP,[9.5,9.5,9.2,8.7,8.3,8,7.6,6.3,4.4],9,true,true),'gi',Object.assign({},colon,tipF('Sigmoid colon',gP,colon)));
   obSet(sfl,sP,9.5,0.45,8,16,1.5);
   obSet(sig,gP,8,0.5,70,90);   // (beside the bladder the sigmoid colon turns back, out of the plane, to the rectum behind it)
   dsc.join=[{sh:sfl.sh,bx:sB},{sh:sig.sh,bx:gB}];sfl.join=[dsc.sh];sig.join=[dsc.sh];{const e=[126,690,-0.0143,-0.9999],f=[125,815,-0.0363,0.9993];dsc.mrg=[me(sfl,sB,e),me(sig,gB,f)];sfl.mrg=[me(dsc,sB,e)];sig.mrg=[me(dsc,gB,f)]}sfl.mrgR=sig.mrgR=dsc.mrgR=0;
-  const bladder=tubeOrg('Urinary bladder',EL(0,880,16,11,0,7,true),'uro',{muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.05,mE:0.48,sero:false,lace:'Detrusor muscle'});
+  const bladder=tubeOrg('Urinary bladder',EL(0,880,16,11,0,7,true),'uro',{muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.05,mE:0.48,seroAt:(X,Y)=>sstep(875,871,Y),lace:'Detrusor muscle'});
   // ---- the liver and the biliary tree ----
   // The gallbladder lies in its bed on the under surface of the right lobe: its fundus shows below the lower border of the liver, its body runs up
   // and in, and its neck turns towards the porta hepatis. Only its free surface has a serosa; where it lies in the liver its outer coat is adventitia.
-  S.liver=SP([[-134,574],[-100,561],[-52,552],[-6,553],[14,560],[24,571],[18,587],[5,606],[-30,629],[-70,661],[-105,691],[-128,701],[-137,672],[-139,622]],2);
+  S.liver=SP([[-134,574],[-100,561],[-52,552],[-6,553],[14,560],[24,571],[18,587],[5,606],[-30,629],[-70,661],[-105,691],[-128,701],[-137,672],[-139,622]],2,true);
   const gb=tubeOrg('Gallbladder',mkShape(strokeP([[-81,674],[-74.5,660],[-67,648],[-60,640],[-53.5,634.5]],[10.5,10,8,5,2.6],0,true),3,0,true),'gi',
-    {muc:(t,g,px,x,y,tm)=>mucGB(t,g,px,x,y,tm,gb.sh),lum:bileLum,tm:230,tsm:0,tmp:450,tad:350,vil:820,cov:mfCovG,cut:25,mH:0.135,mE:0.322,mB:[0.109,0.305],wf:gallMuscle,seroAt:(X,Y)=>sdf(S.liver,X,Y)>=0});   // (mB: the band under the folds is mostly lamina propria, paler than the folds; measured)
+    {muc:(t,g,px,x,y,tm)=>mucGB(t,g,px,x,y,tm,gb.sh),lum:bileLum,tm:230,tsm:0,tmp:450,tad:350,vil:820,cov:mfCovG,cut:25,mH:0.135,mE:0.322,mB:[0.109,0.305],wf:gallMuscle});   // (mB: the band under the folds is mostly lamina propria, paler than the folds; measured)
   // The right and left hepatic ducts leave the liver at the porta hepatis and join as the common hepatic duct. The cystic duct, from the neck of
   // the gallbladder, joins it to make the common bile duct, which runs down behind the first part of the duodenum and through the head of the
   // pancreas. There the pancreatic duct, which runs the length of the gland, comes to it, and the two pass together obliquely through the wall of
@@ -638,7 +641,7 @@ function buildCoronal(){
     return mn(sdf(splA.sh,X,Y)*1000-250,sdf(splV.sh,X,Y)*1000-210)};
   colicSpread();
   // at the porta the hepatic ducts and vessels go into the liver wrapped in a sheath of connective tissue, which the hepatocytes end against
-  add('Liver',S.liver,0,liver,{sheath:(x,y)=>{const X=x/1000,Y=y/1000;const gap=hepaticGap(X< -36?bileR:bileL,X,Y);
+  const liverO=add('Liver',S.liver,0,liver,{sheath:(x,y)=>{const X=x/1000,Y=y/1000;const gap=hepaticGap(X< -36?bileR:bileL,X,Y);
     if(Y>637||Y<598||X<-68||X>4)return gap;
     const q=mn(mn(sdf(cbd.sh,X,Y),sdf(lhd.sh,X,Y))*1000-1500,mn(mn(sdf(pvR.sh,X,Y),sdf(pvL.sh,X,Y)),sdf(pvT.sh,X,Y))*1000-1100,mn(sdf(haR.sh,X,Y),sdf(haL.sh,X,Y))*1000-1000);
     return mn(gap,q-400*(vnoise(x/600,y/600,955)-0.5))}});
@@ -1092,13 +1095,37 @@ function buildCoronal(){
   // Reuse the four outlines to name the fat immediately around the kidneys and adrenals, behind the vessels and ureters.
   addEcdRind(kR,kL);
   addEcdCoat();
-  for(const sh of [kR.sh,kL.sh])add('Perirenal fat',sh,6,cavFat);
+  const renalFat=[kR.sh,kL.sh].map(sh=>add('Perirenal fat',sh,6,cavFat,{parietal:true}));
   for(const sh of [S.adR,S.adL])add('Perirenal fat',sh,2.5,cavFat);
   // The fold carrying the gastric vessels lies between the porta,
   // abdominal oesophagus, lesser curvature and proximal duodenum.
-  NEW(add('Lesser omentum',SP([[-33,622],[8,590],[34,568],[46,580],[72,600],[75,639],[45,663],[-6,670],[-32,669]],1),0,cavFat));
-  coronalFloor();
-  add('Mesentery',SP(mirrorHalf([[0,545],[60,550],[137,568],[142,620],[143,690],[147,760],[151,820],[140,872],[100,902],[50,914],[0,916]]),2),0,cavFat);
+  const lesser=NEW(add('Lesser omentum',SP([[-33,622],[8,590],[34,568],[46,580],[72,600],[75,639],[45,663],[-6,670],[-32,669]],1),0,cavFat));
+  const pelvic=coronalFloor();
+  const mesentery=add('Mesentery',SP(mirrorHalf([[0,545],[60,550],[137,568],[142,620],[143,690],[147,760],[151,820],[140,872],[100,902],[50,914],[0,916]]),2,true),0,cavFat);
+  // A shared description locates both sides of the peritoneal space.
+  // The outer surface, not the mucosa, determines the position of a slit.
+  const faces=[];
+  function face(o,T,m,gap){
+    o.seroAt=m;
+    const sh=o.sh,b=o.ext+1;
+    faces.push({sh,T,m,gap,sex:o.sex,bx:[sh.bx0-b,sh.by0-b,sh.bx1+b,sh.by1+b]})
+  }
+  coronalBowelSurfaces(face,mobile,duo,asc,dsc,hfl,sfl,sig,ile,apx,jej);
+  coronalUpperSurfaces(face,liverO,spl,gb,stomach,duo);
+  face(bladder,5.2,bladder.seroAt);
+  // The fundus is free. The lateral reflections lead into the broad
+  // ligaments and the lower part of the uterus lies beneath the peritoneum.
+  face(uterus,14.4,(X,Y)=>sstep(830,822,Y));
+  // Follow the parietal lining down the flanks. Keep the lower pelvis
+  // and the posterior tissues around the kidneys outside this space.
+  mesentery.pe=(X,Y)=>sstep(117,135,abs(X))*sstep(570,596,Y)*sstep(860,821,Y);
+  for(const o of [lesser,pelvic,mesentery,...renalFat]){
+    // The perirenal fat faces the cavity only where a free visceral
+    // surface abuts it. There is no peritoneal ring around the kidney.
+    const sh=o.sh,r=o.ext;
+    o.fn=periF;o.tcl=periCull;o.pc={cav:sh};o.pcS=[];
+    o.pcO=faces.filter(c=>c.bx[0]<sh.bx1+r&&c.bx[2]>sh.bx0-r&&c.bx[1]<sh.by1+r&&c.bx[3]>sh.by0-r)
+  }
   for(const e of earApps)e.sh.hk=1;
   both(s=>addArmWall(s));   // the wall of each arm where it leans (06c_elbow.js): last, so that it draws what nothing else has
   atheromaSites();

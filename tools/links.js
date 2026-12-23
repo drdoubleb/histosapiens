@@ -364,6 +364,25 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await at(desktop,'fap',[-57000,673000]);
     await hash('case=colon&finding=transverse-colon-primary');
     await at(desktop,'colon',[-57000,673000]);
+    // Keep the original public link and the same sagittal field as the
+    // user compares the two depths of invasion and the normal bowel wall.
+    const colonView=await read(desktop);
+    assert.deepEqual(await desktop.locator('#comparison button:visible').allTextContents(),['Early','Advanced','Normal']);
+    assert.equal(await desktop.getAttribute('#showOther','aria-pressed'),'true');
+    for(const [button,id] of [['showCase','earlycolon'],['showNormal',''],['showOther','colon']]){
+      await desktop.click('#'+button);await at(desktop,id,colonView);
+      assert.deepEqual(await desktop.evaluate(()=>histo.mode()),[0,1]);
+      await updated({case:id||'earlycolon',finding:'transverse-colon-primary',normal:id?null:'1',zoom:null})
+    }
+    await hash('case=earlycolon&finding=transverse-colon-primary');
+    await at(desktop,'earlycolon',colonView);
+    assert.equal(await desktop.getAttribute('#showCase','aria-pressed'),'true');
+    // A distant metastasis is specific to the advanced case. Comparing
+    // the same point in Early keeps the field without a metastasis link.
+    await hash('case=colon&finding=liver-metastasis');
+    const liverView=await read(desktop);
+    await desktop.click('#showCase');await at(desktop,'earlycolon',liverView);
+    await updated({case:'earlycolon',finding:null,plane:'coronal',x:-93,y:578});
     await hash('case=lfs&finding=spiculated-mass&sex=male');
     await at(desktop,'lfs',[-97000,409650]);
     assert.deepEqual(await desktop.evaluate(()=>histo.mode()),[0,1]);

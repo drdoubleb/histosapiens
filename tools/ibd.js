@@ -29,12 +29,35 @@ const muscle=id=>count(id,116300,752480,1230,4130);
 assert.deepEqual(muscle('uc'),muscle(''));
 const deep=muscle('crohn');
 assert(deep.Lumen>40&&deep['Granulation tissue']>150&&deep['Mural lymphoid aggregate']>350);
+// Trace the medial wall of the ascending colon into the upper valve lip.
+// Going left from the wall we must enter the bowel lumen only once. A
+// crypt lumen belongs to the lining, including on the inflamed side.
+function valveJoin(id,px){
+  E.setPathology(id);
+  // Preserve the inward swelling farther up this wall.
+  assert.equal(E.identify(-113600,791000,px).part==='Lumen',id!=='crohn','ascending colon thickness');
+  let previous;
+  for(let y=794800;y<=798800;y+=100){
+    let edge;
+    for(let x=-111800;x>=-116000;x-=40){
+      const {part}=E.identify(x,y,px);
+      if(part==='Lumen')edge??=x;
+      else if(edge)assert.fail('Detached '+part+' at '+[x,y,px,id])
+    }
+    assert(edge&&edge< -112000,'Missing wall or lumen at '+[y,px,id]);
+    // Near the attachment the old surface jumped by about 500 µm.
+    if(previous)assert(Math.abs(edge-previous)<=200,'Step at upper lip '+[previous,edge,y,px,id]);
+    previous=edge
+  }
+}
 for(const sex of [0,1]){
   E.setSex(sex);
+  for(const id of ['','crohn','uc'])for(const px of [0.5,32])valveJoin(id,px);
   for(const [c,key,part] of [
     [uc,'basal-plasmacytosis','Basal plasma cell'],[uc,'cryptitis','Cryptitis'],
     [uc,'crypt-abscess','Crypt abscess'],[cd,'crypt-abscess','Crypt abscess'],
     [cd,'granuloma','Non-necrotizing granuloma'],[cd,'giant-cell','Multinucleated giant cell'],
+    [cd,'right-colon','Crypt abscess'],
     [cd,'aphtha','Aphthous ulcer'],[cd,'terminal-ileum','Blunted villus']
   ]){
     const s=hit(c,key);
@@ -43,6 +66,7 @@ for(const sex of [0,1]){
     assert(a.part.endsWith(' · '+part),key+' / '+a.part)
   }
   for(const [id,pl,x,y] of [['uc',0,-133144,792666],['uc',0,-98404,806184],['uc',0,116900,710000],
+      ['uc',0,-112510,797160],['crohn',0,-115245,796010],['crohn',0,-114500,799850],
       ['crohn',0,117208,768046],['crohn',0,99078,849608],['crohn',1,-1465,807165]]){
     E.setPlane(pl);
     for(const px of [0.5,4,16]){
@@ -72,4 +96,4 @@ for(const sex of [0,1]){
   }
   E.setPlane(0)
 }
-console.log('IBD matched views, mucosal activity, depth of ulceration, granuloma, ileitis and spared bowel passed')
+console.log('IBD matched views, mucosal activity, depth of ulceration, granuloma, ileitis, valve continuity and spared bowel passed')

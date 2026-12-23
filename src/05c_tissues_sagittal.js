@@ -1186,10 +1186,13 @@ function periCull(o,cx,cy,R,px){
   const r=R+(mx(PWB,px*0.5)+px+2*PWB)/1000,P=o.pc,S=o.pcS,O=o.pcO,St=o.pcSt||(o.pcSt=[]),Ot=o.pcOt||(o.pcOt=[]);let n=0;
   o.pxC=px;o.peT=o.pe&&-sdf(P.cav,cx,cy)-2*P.cav.h<=r?o.pe:null;
   for(let i=0;i<S.length;i++){const c=S[i];if((curveAt(c,cx,cy)?abs(cvN):c.band)-2*c.h<=r)St[n++]=c}St.length=n;n=0;   // (beyond its grid a curve is further than its band)
-  for(let i=0;i<O.length;i++){const c=O[i];if(typeof c.T!=='number'||abs(sdf(c.sh,cx,cy)-c.T)-2*c.sh.h<=r)Ot[n++]=c}Ot.length=n;
+  for(let i=0;i<O.length;i++){
+    const c=O[i],b=c.bx;
+    if(cx+r<b[0]||cx-r>b[2]||cy+r<b[1]||cy-r>b[3])continue;
+    if(c.gap||typeof c.T!=='number'||abs(sdf(c.sh,cx,cy)-c.T)-2*c.sh.h<=r)Ot[n++]=c}Ot.length=n;
 }
 function periF(x,y,px,d,o){
-  const X=x/1000,Y=y/1000,P=o.pc,dc=sdf(P.cav,X,Y);if(dc>0)return false;
+  const X=x/1000,Y=y/1000,P=o.pc,dc=P.cav===o.sh?d:sdf(P.cav,X,Y);if(dc>o.ext)return false;
   const R=(px<16?PWB:mx(PWB,px*0.5))+px;   // how near a slit must be to show here, um
   let best=R,f=0,m=1,k=0,s=0,kc=null;   // the nearest slit near enough: um from its middle, how far open, kind (0 between folds, 1 beside an organ, 2 along the wall), um along it
   const T=px<=o.pxC;   // (the lists culled for this tile hold every slit that can reach it)
@@ -1199,7 +1202,8 @@ function periF(x,y,px,d,o){
     if(!curveAt(c,X,Y)||cvS<=0||cvS>=c.L)continue;const v=cvN*1000,e=abs(v)-PWB;if(e<best){best=e;f=v;m=1;k=0;s=cvS*1000}}
   const O=T?o.pcOt:o.pcO;
   for(let i=0;i<O.length;i++){const c=O[i];if((c.sex!==undefined&&c.sex!==gSex)||X<c.bx[0]||Y<c.bx[1]||X>c.bx[2]||Y>c.bx[3])continue;
-    const q=(sdf(c.sh,X,Y)-(typeof c.T==='number'?c.T:c.T(X,Y)))*1000;if(q>R+2*PWB)continue;
+    const d0=sdf(c.sh,X,Y),q=(c.gap?c.gap(X,Y,d0):d0-(typeof c.T==='number'?c.T:c.T(X,Y)))*1000;
+    if(q>R+2*PWB)continue;
     const w=c.m(X,Y);if(w<=0)continue;const v=q-PWG*w,e=abs(v)-PWB*w;if(e<best){best=e;f=v;m=w;k=1;kc=c}}
   if(best>=R){fatLob(x,y,px);return}
   const a=abs(f),g=PWG*m,me=(PWG+PWM)*m,B=PWB*m,e0=oE,h0=oH;
@@ -1218,7 +1222,7 @@ function periF(x,y,px,d,o){
   else{fE*=cf;fH*=cf}
   oE=e0+fE;oH=h0+fH;
   const top=mx(mx(cg,cm),mx(cc,cf));
-  gLab=top===cg?'Peritoneal cavity':top===cm?'Mesothelium':top===cc?(k===2&&f<0?'Parietal peritoneum':'Serosa'):lab;
+  gLab=top===cg?'Peritoneal cavity':top===cm?'Mesothelium':top===cc?(o.parietal||k===2&&f<0?'Parietal peritoneum':'Serosa'):lab;
 }
 function sagWall(x,y,px,dB){
   const X=x/1000,Y=y/1000;

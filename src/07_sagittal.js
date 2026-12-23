@@ -761,8 +761,12 @@ function buildSagittal(){
     const a=atan2(Y-676,X+64);
     return 930+690*sstep(0.34,0.095,mn(abs(a+0.45),mn(abs(a+2.47),abs(a-1.57))))
   };
-  colicTumour();
+  const primaries=colicTumour();
+  // Both stages meet the same folded mucosa.
+  const early=NEW(add('Transverse colon',EL(-55.8,673.2,2.8,3.1,0,0.6),0,earlyColon,{path:'earlycolon'}));
   const tco=tubeOrg('Transverse colon',EL(-64,676,10,7.5,0,4.5,true),'gi',{muc:mucColon,tm:520,tsm:500,tmp:1620,bands:colicCoat,tad:250,fA:2400,fP:14000,cut:26,mH:0.155,mE:0.33});
+  early.wall=tco;
+  for(const lesion of primaries)lesion.wall=tco;
   // Here the entire circumference is in the section. Trace the four
   // folds once, inward along the normals of the ellipse. Even the tallest
   // fold (2.4 mm) is well short of its tightest radius of curvature (5.625 mm).
@@ -1026,10 +1030,21 @@ function buildSagittal(){
    // Surfaces of organs that face the cavity. (T: mm from the outline to the outer surface; m: where the slit beside it is open)
    const gS=gut.sh,aoD=ORG.find(o=>o.name==='Descending aorta'),ang=(cx,cy,X,Y)=>atan2(Y-cy,X-cx);
    const utT=(X,Y)=>{curveAt(utO.cv,X,Y);const l=cvS,w=0.5*sstep(7,0,abs(l-21));return (l<21?mix(10.1,14.4,w):mix(14.4,10.1,w))*(l<9?sqrt(mx(0,1-(9-l)*(9-l)/81)):1)};   // (as the uterus's wall is laid out: see its arcs)
+   // The transverse mesocolon meets the bowel between the end of the
+   // lesser sac (f4) and the underside of the fold (s1). Start the
+   // inferior slit where s1 actually meets the wall. Keep mesothelium
+   // across the mouth of each slit and taper the fat as it approaches.
+   const freeStart=0.7063;
+   tco.mesocolicAt=(X,Y)=>{
+     const a=ang(-64,676,X,Y);
+     if(a>=freeStart||a< -0.75)return 0;
+     if(abs(a)>0.66&&curveAt(a<0?f4:s1,X,Y))return sstep(PWG/1000,0.26,cvN);
+     return 1
+   };
    const os=[
      {sh:liv.sh,T:0,m:(X,Y)=>sstep(-80,-78.5,X)*sstep(-43.5,-45.5,X)*sstep(562,567,Y),bx:[-82,562,-42,583]},   // the underside of the liver, up to the fissure the lesser omentum is attached in
      {sh:gS,T:4.8,m:(X,Y)=>{const a=sarc(gS,X,Y);return a>=784.13&&a<=839.02?1:a>=712.46&&a<=769.25?sstep(712.46,714.5,a):0},bx:[-82,575,-19,653]},   // the stomach: in front, between the two omenta; behind, the lesser sac
-     {sh:tco.sh,T:(X,Y)=>1.27+colicCoat(X,Y)/1000,m:(X,Y)=>{const a=ang(-64,676,X,Y);return a>=0.6981&&a<=2.4435?1:0},bx:[-78,672,-50,690]},   // the transverse colon, below, between its mesocolon and the omentum
+     {sh:tco.sh,T:(X,Y)=>1.27+colicCoat(X,Y)/1000,m:(X,Y)=>{const a=ang(-64,676,X,Y);return a>=freeStart&&a<=2.4435?1:0},bx:[-78,672,-50,690]},   // the transverse colon, below, between its mesocolon and the omentum
      {sh:aoD.sh,T:1.5,m:(X,Y)=>sstep(713,718,Y)*sstep(749,744,Y),bx:[-27,710,-15,752]},   // the aorta, below the root of the mesentery
      {sh:utO.sh,T:utT,sex:0,m:(X,Y)=>{curveAt(utO.cv,X,Y);return cvN>0?sstep(20.8,23,cvS):1},bx:[-62,826,5,874]},   // the uterus, all but the front of the cervix
      {sh:vgO.sh,T:2.4,sex:0,m:(X,Y)=>X>2&&Y<876.5?1:0,bx:[1,868,8,878]},   // the posterior fornix of the vagina

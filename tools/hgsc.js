@@ -49,16 +49,18 @@ for(const [plane,name,x0,y0,x1,y1,allowed] of [
   E.setPathology('');E.setStain();
   for(const [x,y] of sites)assert.match(at(x,y).organ,allowed,name)
 }
-// Trace the contact between tumor and the undisturbed capsule. Test
+// Trace the contact between tumor, mesothelium and intact capsule. Test
 // both sides at exactly the same locations with the case switched off.
 E.setPlane(0);
 for(const stain of ['','p53']){
   E.setStain(stain);E.setPathology('');
-  const liver=[551586,551620,551890].map(y=>at(-45500,y));
-  assert.equal(liver[0].part,"Glisson's capsule");
-  assert.equal(liver[2].part,'Hepatic parenchyma');
+  const profile=()=>[551586,551590,551620,551890].map(y=>at(-45500,y));
+  const liver=profile();
+  assert.equal(liver[0].part,'Mesothelium');
+  assert.equal(liver[1].part,"Glisson's capsule");
+  assert.equal(liver[3].part,'Hepatic parenchyma');
   E.setPathology('hgsc');
   assert.equal(at(-45500,551580).organ,'Liver surface');
-  assert.deepEqual([551586,551620,551890].map(y=>at(-45500,y)),liver)
+  assert.deepEqual(profile(),liver)
 }
 console.log('HGSC passed for both ovaries, omental and pelvic disease, capsular implants and p53.')

@@ -59,7 +59,7 @@ for(const c of cases){
   // in individual cases and in the composed syndrome itineraries.
   const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
-  if(['lichen-sclerosus','bcc','okc','lisch','naegleria'].includes(c.id))assert.deepEqual(sections,[1],c.id);
+  if(['lichen-sclerosus','bcc','okc','lisch','naegleria','earlycolon'].includes(c.id))assert.deepEqual(sections,[1],c.id);
   if(['acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','oa','pv','et','pre-pmf','pmf','cml','mfs','lgfms','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(['dicer1','ppb','cystic-nephroma','slct','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(c.id==='nf2')assert.deepEqual(sections,[0,2],c.id);
@@ -120,7 +120,7 @@ for(const [id,finding,part] of [
   ['fap','rounded-adenoma','oblique gland'],
   ['fap','sigmoid-polyposis','dysplastic gland'],
   ['fap','duodenal-dysplasia','dysplastic tubule'],
-  ['fap','adenomatous-shoulder','residual adenoma'],
+  ['fap','adenomatous-shoulder','high-grade dysplasia'],
   ['fap','retinal-pigment-epithelium','RPE hyperplasia'],
   ['pca','infiltrating-acini','small acinus'],
   ['pca','blue-mucin','blue mucin'],
@@ -416,7 +416,7 @@ const markers={
   pca:/prostatic adenocarcinoma/i,pdac:/Pancreatic ductal adenocarcinoma/,chl:/Hodgkin lymphoma/,
   mel:/melanoma/i,osteo:/Osteosarcoma/,
   ptc:/papillary (?:thyroid carcinoma|microcarcinoma)/i,
-  colon:/adenocarcinoma/i,
+  earlycolon:/adenocarcinoma/i,colon:/adenocarcinoma/i,
   adenoma:/Tubular adenoma/i,
   acc:/Adrenocortical carcinoma/,bcc:/Basal cell carcinoma · /,
   okc:/Odontogenic keratocyst · /,dnmb:/Nodular medulloblastoma · /,
@@ -462,7 +462,13 @@ const findings=new Map([
   ['Back-to-back follicles','neoplastic follicle'],['Centrocytes','centrocyte'],
   ['A centroblast','centroblast'],['Iliac marrow','paratrabecular infiltrate'],
   ['Paratrabecular infiltrate','centrocyte'],
-  ['Adenomatous shoulder','residual adenoma'],['Well-formed invasive glands','well-formed glands'],
+  ['High-grade dysplasia at the ulcer edge','high-grade dysplasia'],['Well-formed invasive glands','well-formed glands'],
+  ['earlycolon/dysplastic-surface','high-grade dysplasia'],
+  ['earlycolon/wall-depth','well-formed glands'],['colon/wall-depth','malignant glands'],
+  ['earlycolon/muscularis-mucosae','desmoplasia'],
+  ['earlycolon/submucosal-invasion','well-formed glands'],['earlycolon/desmoplasia','desmoplasia'],
+  ['earlycolon/mesocolic-attachment','Mesocolic connective tissue'],['colon/mesocolic-attachment','poorly differentiated nest'],
+  ['earlycolon/free-serosa','Peritoneal cavity'],['colon/free-serosa','Peritoneal cavity'],
   ['Cribriform growth','cribriform growth'],
   // The colon and mole tours share a finding name but teach different structures.
   ['colon/invasive-front','poorly differentiated nest'],
@@ -545,10 +551,12 @@ for(const c of selected){
         const q=E.identify(x,y,0.25);
         assert.equal(q.organ+' / '+q.part,target,tag)
       }
-      // These comparison stops show uninvolved bowel or deep muscle.
+      // These comparison stops show uninvolved bowel, outer layers or deep muscle.
       // Confirm normal tissue throughout each field at the finer scales.
       const spared=c.id==='uc'&&st.id==='terminal-ileum'||
         c.id==='crohn'&&(st.id==='interval'||st.id==='rectum')||
+        c.compareGroup==='colon-cancer'&&st.id==='free-serosa'||
+        c.id==='earlycolon'&&st.id==='mesocolic-attachment'||
         c.id==='psn'&&st.id==='edge';
       const marker=!target&&markers[member||c.id];
       if(marker)for(const id of [c.id,'']){
@@ -603,6 +611,16 @@ for(const c of selected){
         assert.deepEqual(at(c.normalCase||''),normal,tag+' after normal switch')
       }
     }
+  }
+}
+// Keep both stages in register from the overview to the free surface.
+if(selected.some(c=>c.id==='earlycolon'||c.id==='colon')){
+  const stages=cases.filter(c=>c.compareGroup==='colon-cancer');
+  assert.deepEqual(stages.map(c=>c.id),['earlycolon','colon']);
+  for(const c of stages)assert.equal(c.stops[0].id,'transverse-colon-primary');
+  for(const id of ['transverse-colon-primary','wall-depth','mesocolic-attachment','free-serosa']){
+    const views=stages.map(c=>{const {x,y,w,h,pl}=c.stops.find(s=>s.id===id);return [x,y,w,h,pl]});
+    assert.deepEqual(views[0],views[1],id)
   }
 }
 if(focused){
@@ -1113,13 +1131,13 @@ for(const sex of [0,1]){
     else assert(ratio>0.83&&ratio<0.99,'circumflex fatty streak');
   }
 }
-// The two adenomas have their own case. Neither the carcinoma nor the
-// unrelated juvenile-type polyps should activate them or vice versa.
-for(const id of ['adenoma','colon','polyp'])for(const st of cases.find(c=>c.id===id).stops){
+// The two adenomas have their own case, independent of both stages
+// of carcinoma and the unrelated juvenile-type polyps.
+for(const id of ['adenoma','earlycolon','colon','polyp'])for(const st of cases.find(c=>c.id===id).stops){
   E.setPlane(st.pl);
   const point=[st.x*1000,st.y*1000,0.5];
   E.setPathology('');const normal=E.identify(...point);
-  for(const other of id==='adenoma'?['colon','polyp','cowden']:['adenoma']){
+  for(const other of id==='adenoma'?['earlycolon','colon','polyp','cowden']:['adenoma']){
     E.setPathology(other);
     assert.deepEqual(E.identify(...point),normal,other+' leaked into '+st.t)
   }
@@ -1198,12 +1216,12 @@ for(const px of [0.5,1,2,3,4,8]){
   if(stain)mean.forEach((v,i)=>assert(Math.abs(v-stain[i])<4,'pigment at '+px));
   stain=mean
 }
-// Syndromes share individual lesions, without inheriting unrelated
-// disease at other sites, including thrombus and distant deposits.
+// Related cases may share a primary site without sharing the spread.
+const colonDeposits=['middle-colic-nodes','second-middle-colic-node','liver-metastasis','second-liver-metastasis','brain-metastasis'];
 for(const [id,other,excluded] of [
   ['lfs','idc',['right-axillary-node','nodal-deposit']],
   ['gorlin','med',['fourth-ventricular-extension','homer-wright-rosette']],
-  ['fap','colon',['middle-colic-nodes','second-middle-colic-node','liver-metastasis','second-liver-metastasis','brain-metastasis']],
+  ['earlycolon','colon',colonDeposits],['fap','colon',colonDeposits],
   ['vhl','rcc',['renal-vein-thrombus','viable-tumor-in-vein']],
   ['vhl','pdac',['biliary-obstruction','angulated-glands']]
 ])for(const sx of [0,1])for(const key of excluded){

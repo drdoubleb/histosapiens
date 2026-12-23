@@ -2,7 +2,7 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. The browser computes every pixel of the slide as you look at it. Only the illustrated guides use image files. At 40× the coronal slide would be about 25 terapixels. The page is about 1926 KB, or 721 KB compressed in transit.
+`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. The browser computes every pixel of the slide as you look at it. Only the illustrated guides use image files. At 40× the coronal slide would be about 25 terapixels. The page is about 1952 KB, or 731 KB compressed in transit.
 
 This is a stylised teaching model. [Explore the pathology cases and compare matched fields](docs/pathology/README.md). [Compare the breast, endocrine glands, immune cells, peripheral nerves and vessels](docs/histology-review/README.md) in nine before-and-after plates. [Compare the vocal fold, gastric vessels, glands, renal blood and marrow](docs/slide-refinements/README.md) at matched magnifications. [Eight microscope comparisons](docs/refinements.md) show the ciliary body, eyelashes, retinal vessels, marrow, kidney, sweat duct and two bowel junctions. See the [illustrated guide to normal histology](docs/normal-histology.md) for ten before-and-after plates, exact field positions and the limits of the model. The [earlier review](docs/pre-pathology-review.md) also covers whole-body anatomy, zoom behaviour and navigation.
 
@@ -88,10 +88,11 @@ For [systemic AL amyloidosis](docs/pathology/README.md#systemic-al-amyloidosis),
 | [Papillary thyroid carcinoma](https://www.drdoubleb.com/histosapiens/#case=ptc) | Fibrovascular cores and nuclear features in the right lobe, then metastases in ipsilateral level VI and IV nodes. |
 | [Follicular thyroid carcinoma](https://www.drdoubleb.com/histosapiens/#case=ftc) | [Capsular and venous invasion](docs/pathology/ftc.webp) in a left thyroid nodule. Compare the microfollicles with those in [two bone metastases](docs/pathology/ftc-bone.webp). |
 | [Adrenocortical carcinoma](https://www.drdoubleb.com/histosapiens/#case=acc) | Locate [residual cortex, necrosis and capsular invasion](docs/pathology/acc.webp) in a right adrenal mass. Find an atypical mitosis among broad trabeculae. |
-| [Colon adenocarcinoma](https://www.drdoubleb.com/histosapiens/#case=colon) | [Residual adenoma, invasive glands, cribriform growth and tumor buds](docs/pathology/colon-progression.webp) in the transverse colon. Compare [the two nodes, two liver deposits and brain metastasis](docs/pathology/colon-deposits.webp) for differences in gland formation. |
+| [Early colon adenocarcinoma](https://www.drdoubleb.com/histosapiens/#case=earlycolon) | Trace [high-grade dysplasia](https://www.drdoubleb.com/histosapiens/#case=earlycolon&finding=dysplastic-surface) in a sessile adenoma and find invasion into the submucosa. [Compare wall depth](docs/pathology/colon-depth.webp) in Normal, Early and Advanced. |
+| [Colon adenocarcinoma](https://www.drdoubleb.com/histosapiens/#case=colon) | [High-grade dysplasia, invasive glands, cribriform growth and tumor buds](docs/pathology/colon-progression.webp) in the transverse colon. Follow the [lining and glands at both edges of the mass](docs/pathology/colon-margins.webp). Compare [the two nodes, two liver deposits and brain metastasis](docs/pathology/colon-deposits.webp) for differences in gland formation. |
 | [Pancreatic ductal adenocarcinoma](https://www.drdoubleb.com/histosapiens/#case=pdac) | [Bile duct obstruction by a pancreatic head mass](docs/pathology/pdac.webp) with upstream dilatation. Look for [angulated glands in desmoplastic stroma and perineural invasion](docs/pathology/pdac-detail.webp). |
 | [Ulcerative colitis](https://www.drdoubleb.com/histosapiens/#case=uc) | Follow [continuous left-sided colitis](docs/pathology/ibd.webp) into the rectum. Find [branching crypts, basal plasma cells and cryptitis](docs/pathology/uc.webp). |
-| [Crohn’s disease](https://www.drdoubleb.com/histosapiens/#case=crohn) | Trace a fissure into the muscle. Look for [mural lymphoid aggregates and a granuloma](docs/pathology/crohn-wall.webp), then an [ileal aphthous ulcer](docs/pathology/crohn-ileum.webp). |
+| [Crohn’s disease](https://www.drdoubleb.com/histosapiens/#case=crohn) | Trace a fissure into the muscle. Look for [mural lymphoid aggregates and a granuloma](docs/pathology/crohn-wall.webp). Follow the [ascending colon to the ileocecal valve](https://www.drdoubleb.com/histosapiens/#case=crohn&finding=right-colon&plane=coronal&x=-113.5&y=796.6&zoom=0.8), then find an [ileal aphthous ulcer](docs/pathology/crohn-ileum.webp). |
 | [Celiac disease](https://www.drdoubleb.com/histosapiens/#case=celiac) | Compare [villous atrophy and crypt hyperplasia](docs/pathology/celiac.webp) with normal duodenum. Find [intraepithelial lymphocytes in H&E and CD3](docs/pathology/celiac-cd3.webp). |
 | [*Helicobacter pylori* gastritis](https://www.drdoubleb.com/histosapiens/#case=hpylori) | [Active antral gastritis with a pit abscess and a lymphoid follicle](docs/pathology/hpylori.webp). Find the organisms in mucus on [H&E, an immunostain, Warthin–Starry and Giemsa](docs/pathology/hpylori-stains.webp). |
 | [Giardiasis](https://www.drdoubleb.com/histosapiens/#case=giardia) | [Attached and free trophozoites in the duodenal lumen](docs/pathology/giardia.webp) in H&E and Giemsa. |
@@ -241,7 +242,7 @@ At **Pylorus**, trace the muscle of the stomach into the duodenal bulb. The circ
 
 At **Portal triad**, compare a thin-walled venule, a smaller muscular arteriole and a duct with a single row of cuboidal cells. Contrast this with the central vein at **Liver lobule**. Try **Gallbladder neck gland**, **Islet cell** and **Red pulp macrophage** for examples of individual cells and their surroundings.
 
-In the sagittal section, start at **Visceral branches of the aorta**. From top to bottom the three anterior branches are the coeliac trunk, superior mesenteric artery and inferior mesenteric artery. At **Transverse colon**, find the three bands of longitudinal muscle. Search **Taenia coli** to see the free band and **Myenteric ganglion cell** to see the plexus between the muscle layers. [Explore the abdomen in 14 comparison plates](docs/abdomen/).
+In the sagittal section, start at **Visceral branches of the aorta**. From top to bottom the three anterior branches are the coeliac trunk, superior mesenteric artery and inferior mesenteric artery. At **Transverse colon**, find the three bands of longitudinal muscle. Search **Taenia coli** to see the free band and **Myenteric ganglion cell** to see the plexus between the muscle layers. Compare the [attached and free surfaces](docs/abdomen/colon-surfaces.webp) of the transverse colon. [Explore the abdomen in 14 comparison plates](docs/abdomen/).
 
 **From the kidney to the pelvic floor.** Each kidney shows one papilla projecting into a minor calyx. At **Ureteropelvic junction**, follow the thin urothelium of the renal pelvis into the thicker ureter wall. Search for **Bladder umbrella cells** to see the domed surface of the large cells facing the urine. Some contain two nuclei. [Compare the kidneys, pelvic floor and reproductive organs at several magnifications](docs/pelvis/README.md).
 
@@ -471,6 +472,8 @@ A third slide carries transverse sections in rows from rostral to caudal, dorsal
 | `src/06l_chest.js` | Pleural surfaces, diaphragm, sternal angle and lateral intercostal spaces. |
 | `src/06n_thigh.js` | The two vasti, adductor magnus and its tendon, and the iliotibial tract. |
 | `src/06m_pelvis.js` | Pelvic sidewalls, levator ani, ischioanal fossae, deep postanal space and anococcygeal ligament. |
+| `src/06p_coronal_bowel.js` | Free peritoneal surfaces and mesenteric attachments of the coronal bowel loops. |
+| `src/06q_coronal_upper.js` | Peritoneal reflections of the coronal foregut, liver, gallbladder and spleen. |
 | `src/07_sagittal.js` | The midsagittal body plan. |
 | `src/07b_transverse.js` | The slide of transverse sections. |
 | `src/07c_duct.js` | Ampulla of the vas deferens, duct of the seminal vesicle, their common route to the seminal colliculus, and the bulbourethral gland and duct. |
@@ -484,7 +487,7 @@ A third slide carries transverse sections in rows from rostral to caudal, dorsal
 | `src/08scc_glottis.js` | Deep invasion from the vocal fold into muscle and the paraglottic space. |
 | `src/08ka.js` | Mature and involuting keratoacanthomas on opposite shoulders. |
 | `src/08bcc.js` | Nodular and superficial basal cell carcinomas with palisading and stromal clefts. |
-| `src/08c_colon.js` | Colon primary and five metastases with different proportions of open glands, cribriform growth and solid nests. |
+| `src/08c_colon.js` | Malignant polyp with submucosal invasion, advanced colon primary and five metastases with different patterns of growth. |
 | `src/08d_adenomas.js` | Pedunculated and sessile tubular adenomas. The carcinoma uses the same dysplastic tubules at the edges of the ulcer. |
 | `src/08dicer.js` | Type I pleuropulmonary blastoma and pediatric cystic nephroma. Curved septa support an epithelial lining on each face. |
 | `src/08ependymoma.js` | Expansion of the cervical cord, displaced tracts, marginal gliosis, perivascular pseudorosettes and true rosettes. |

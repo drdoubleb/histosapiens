@@ -39,7 +39,7 @@ function coronalFloor(){
   // open interval between the medial margins of the muscles is the hiatus.
   pair('Ischioanal fossa',SP([[37,886.5],[41,905],[40,916],[34,921],[23,922],[11,916],[9,911],[21,904],[31,893]],1),
     (x,y,px)=>fatLob(x,y,px));
-  NEW(add('Extraperitoneal fat',SP(mirrorHalf([[0,861],[26,856],[35,868],[40,891],[38,910],[12,915],[0,916]]),1),0,(x,y,px)=>fatLob(x,y,px)))
+  return NEW(add('Extraperitoneal fat',SP(mirrorHalf([[0,861],[26,856],[35,868],[40,891],[38,910],[12,915],[0,916]]),1),0,(x,y,px)=>fatLob(x,y,px)))
 }
 function sagittalFloor(){
   floorStrip([[17,906],[23,907.4],[30,910.5],[35,913],[38.7,913.5]],[1.7,1.9,1.6,1.3,0.85],0,false);

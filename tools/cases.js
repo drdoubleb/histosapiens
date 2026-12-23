@@ -50,7 +50,9 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     await pg.click('#showCase');await wait('ptc');assert.deepEqual(await field(),original);
     await allCases(28);
     await pg.selectOption('#systemChoice','Digestive');
-    assert.deepEqual(await pg.locator('[data-case]').evaluateAll(es=>es.map(e=>e.dataset.case).sort()),['adenoma','celiac','colon','crohn','duodenal-adenoma','giardia','hpylori','pdac','polyp','serous-cystadenoma','uc']);
+    const digestive=await pg.locator('[data-case]').evaluateAll(es=>es.map(e=>e.dataset.case));
+    assert.equal(digestive[digestive.indexOf('colon')-1],'earlycolon');
+    assert.deepEqual(digestive.sort(),['adenoma','celiac','colon','crohn','duodenal-adenoma','earlycolon','giardia','hpylori','pdac','polyp','serous-cystadenoma','uc']);
     await pg.click('[data-case="adenoma"]');await wait('adenoma');
     assert.ok(await buttons.count()>=3);
     await pg.waitForFunction(()=>document.getElementById('crumb').textContent.includes('Tubular adenoma'));
@@ -149,8 +151,14 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     assert.deepEqual(await field(),mass);
     await visit('tubular adenoma');
     assert.equal(await pg.evaluate(()=>histo.pathology()),'adenoma');
+    // Both names should open the intended extent even though Early comes
+    // first in the library. The old name still opens the advanced tumor.
+    await visit('early colon adenocarcinoma');
+    assert.equal(await pg.evaluate(()=>histo.pathology()),'earlycolon');
+    await visit('colon adenocarcinoma');
+    assert.equal(await pg.evaluate(()=>histo.pathology()),'colon');
     // Change case while work on other sections is still outstanding.
-    await visit('colon adenocarcinoma');await pg.keyboard.press('ArrowRight');
+    await pg.keyboard.press('ArrowRight');
     assert.equal(await pg.evaluate(()=>histo.pathology()),'colon');
     await visit('systemic lupus');await visit('AML');
     assert.equal(await pg.evaluate(()=>histo.pathology()),'aml');

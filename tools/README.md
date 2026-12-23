@@ -147,7 +147,7 @@ Run individual scripts from the root with `node tools/<script>`. For a new regre
 | `mpn-spleen.js` | Checks the enlarged splenic outline and adjacent organs, lineage mix in the red pulp and the size of CD61-positive cells in PMF and CML. |
 | `scc.js` | Checks the common forearm field and the change in epidermal maturation, structures involved in early and advanced glottic SCC, cells surrounding keratin pearls and the difference between the two keratoacanthoma craters. |
 | `derm.js` | Checks the number and staining of retained nuclei in both cornoid lamellae, scalp follicle changes, the thickness and order of layers at both sites of lichen sclerosus, spared tissue and restoration of normal skin. |
-| `ibd.js` | Compares the depth and distribution of bowel injury, crypt activity, continuity across the upper rectal fold, granulomas and spared fields in UC and Crohn’s disease. |
+| `ibd.js` | Compares the depth and distribution of bowel injury, crypt activity, granulomas and spared fields in UC and Crohn’s disease. Checks continuity across the upper rectal fold and where the ascending colon meets the ileocecal valve. |
 | `celiac.js` | Compares villi, crypts and intraepithelial lymphocytes with normal duodenum and checks CD3 localization. |
 | `alzheimers.js` | Checks temporal horns, CA1 and CA3 survival, dentate preservation and complementary plaque and tangle staining. |
 | `oa.js` | Checks the medial knee, spared structures, surface damage, bone changes and shifted tiles. |
@@ -179,7 +179,7 @@ Run individual scripts from the root with `node tools/<script>`. For a new regre
 | `valves.js` | Checks layer order, endothelium and contrast in eight coronal leaflet profiles. |
 | `venous.js` | Traces the openings of the pulmonary, caval, hepatic and adrenal veins through blood on the coronal slide. Follows blood through the open mitral and tricuspid valves, checks all eight leaflet attachments and verifies the caval wall at its tour stop. Checks the structures in front and the tour views in both sexes. |
 | `detail.js` | Checks white cell, capillary and pituicyte labels, the integrity of bronchiolar nuclear profiles and changes in mean colour during zoom in longitudinal muscle and corpus luteum. |
-| `coverings.js` | Checks serosa and adventitia on opposing surfaces of the esophagus, stomach, gallbladder and pelvic organs at four magnifications. |
+| `coverings.js` | Checks exposed mesothelium, opposed peritoneal surfaces, attachments and adventitia in the thorax, abdomen and pelvis at four magnifications. |
 | `urethra.js` | Follows the male urethral lumen to the surface, including the linings in the prostate, bulb, shaft, fossa and meatus. Traces the female lumen and checks all three epithelial regions, the venous plexus and the external sphincter in both sexes. |
 | `conduction.js` | Walks the sinus node and nodal artery, follows the AV node into the His bundle, and checks myocardial nuclei, discs, capillaries and stain across six resolutions. |
 | `cardiac-valves.js` | Traces both sets of chordae into the papillary muscles. Checks the pulmonary hinge, sagittal mitral orifice, aortomitral curtain and the chamber names on the two faces of each outflow valve. |
@@ -192,7 +192,7 @@ Run individual scripts from the root with `node tools/<script>`. For a new regre
 | `urinary.js` | Traces both ureters from the renal pelves to the bladder and both bladder necks into the urethra. Checks the ureteric muscle layers, smooth trigone, lining around each opening, continuity of the wall above the prostate and tour stops. |
 | `gastric.js` | Checks the gastroesophageal junction, open pylorus, pyloric sphincter and stomach muscle layers. Measures relative pit depth in each region. Checks nuclear clearance across the body glands, low-power tiles on a fresh worker, both curvatures, the sagittal cardia and continuity across a cardiac fold. |
 | `abdominal-vessels.js` | Checks the superior mesenteric vessels, the junction behind the pancreas, all three anterior visceral origins on the aorta and their walls. |
-| `colonic.js` | Checks haustral contours, the entire transverse colon lining, taeniae, muscle and plexus positions, serosa and the mesenteric vessels beside the small bowel. |
+| `colonic.js` | Checks haustral contours, the entire transverse colon lining, taeniae, muscle and plexus positions, the free serosa and mesocolic attachment, depth of invasion in both colon cancers and the mesenteric vessels beside the small bowel. |
 | `adipose.js` | Follows a septum beside the right adrenal gland across seven pixel sizes and checks that the adjoining cells stay in their own lobule. |
 | `pancreatobiliary.js` | Follows the lumens to the ampulla and checks the shared outer wall against the adjacent acini. Checks the neck of the gallbladder, the duodenal lining, both sections of the pancreatic duct, endocrine cells, capillaries and islet zoom transitions. |
 | `gastric-vessels.js` | Traces the left gastric vessels to the coeliac trunk and portal vein, including the hidden confluence. Checks the open arterial lumen and wall at the gastric and splenic origins. |
@@ -257,6 +257,7 @@ For the comparison sheets, choose `--case` for Normal and one diagnosis, `--grou
 | `render.js out.png cx cy width_um [W] [H]` | One view to a PNG. Prints the pixel size, microseconds per pixel and the label at the centre. |
 | `flag.js out.png cx cy width_um [organ] [W] [H]` | The same view with every sample of one organ painted green (by default the body wall's plain "Skeletal muscle"), and the share of the view it takes. Shows the strips of the wall's own tissue left between named muscles, tendons and ligaments laid into it. |
 | `sheet.js name "cx,cy,width;..." [cols] [size]` | Several views in one contact sheet, `out/name.png`. The same place at several widths is the quickest way to see a tissue across magnifications. |
+| `ba.js out.webp --group earlycolon 2 5 7` | Compares bowel wall depth, submucosal invasion and the mesocolic attachment in Normal, Early and Advanced. |
 | `ba.js out.webp --group glotticscc 1 4 7` | Compares Normal, Early and Advanced at the extent of invasion, vocalis and paraglottic space. |
 | `ba.js out.webp --case gbm 1 2 3` | Compares normal and affected tissue at the same coordinates in the working build. Supply finding numbers starting at 1 or omit them for all findings. Each column uses the plane and anatomy of its finding. |
 | `ba.js out.webp --normal accreta 1 2 3 4 6` | Draws the matched normal fields alone. Use findings 7 to 11 for villi and the basal plate, then `--case accreta 12 14 15 17` for the upper margin and two sites of attachment. |
