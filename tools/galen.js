@@ -49,9 +49,9 @@ for(const sex of [0,1]){
       assert.deepEqual(seq,['Endothelium',...wall,'Subarachnoid space'])
     }
   }
-  // The new blood column participates in systemic cases and clears
-  // when the reader returns to a normal slide.
-  for(const [x,y] of [[27000,81900],[44000,93100]]){
+  // Both venous and arterial blood change in the leukemias. The slide
+  // shows rouleaux in the low-flow venous compartments only.
+  for(const [x,y] of [[27000,81900],[44000,93100],[-380,117500]]){
     const sample=()=>{
       const parts=[];
       for(let i=-120;i<=120;i+=5)for(let j=-120;j<=120;j+=5)
@@ -59,7 +59,10 @@ for(const sex of [0,1]){
       return parts
     };
     const normal=sample();
-    for(const [id,label] of [['myeloma','Myeloma · rouleaux'],['aml','Circulating myeloblast'],['cml','CML · myelocyte']]){
+    const venous=at(x,y).organ!=='Basilar artery';
+    E.setPathology('myeloma');
+    assert.equal(sample().includes('Myeloma · rouleaux'),venous,'rouleaux at '+x+', '+y);
+    for(const [id,label] of [['aml','Circulating myeloblast'],['cml','CML · myelocyte']]){
       E.setPathology(id);
       assert(sample().includes(label),label+' missing at '+x+', '+y)
     }

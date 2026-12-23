@@ -89,6 +89,22 @@ for(const sex of [0,1]){
   // No blind cap at either the aqueduct or the obex.
   for(let y=104400;y<=106200;y+=4)
     assert.ok(['Cerebral aqueduct','Fourth ventricle'].includes(at(25.85,y/1000)),y+' aqueduct');
+  // At Magendie the ventricular lining ends on the banks. Walk across
+  // the aperture in steps smaller than the ependyma to detect a thin seal.
+  for(let y=130900;y<=132900;y+=50){
+    const seq=[];
+    for(let x=22700;x<=27800;x+=4){
+      const q=E.identify(x,y,4);
+      if(q.organ==='Foramen of Magendie')assert.equal(q.part,'Cerebrospinal fluid');
+      if(seq.at(-1)!==q.part)seq.push(q.part)
+    }
+    assert.deepEqual(seq,['Fourth ventricle','Cerebrospinal fluid','Subarachnoid space'],'median aperture at '+y)
+  }
+  for(const y of [130100,133500]){
+    const parts=new Set();
+    for(let x=22000;x<=28000;x+=4)parts.add(at(x/1000,y/1000));
+    assert(parts.has('Ependyma'),'missing bank at '+y)
+  }
   for(let y=138600;y<=155100;y+=4)
     assert.ok(['Fourth ventricle','Central canal'].includes(at(16,y/1000)),y+' obex');
   for(const pl of [0,1]){

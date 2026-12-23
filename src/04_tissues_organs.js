@@ -1679,10 +1679,19 @@ function pinealSand(x,y,sh){
   if(vF>190||h2(vI,vJ,502)>=0.32)return 1e3;
   const r=Math.min(60+110*h2(vI,vJ,503),cellInr(vI,vJ,640,0.8,501)-16,-1000*sdf(sh,(x-vDx)/1000,(y-vDy)/1000)-56);
   return vF-r+18*(vnoise(x/63,y/63,509)-0.5)+6*(vnoise(x/18,y/18,510)-0.5)}
-function pinealN(x,y,dx,dy,i,j,px,sh,edge){
+// The 40 µm pial capsule tapers into the 12 µm pia of the stalk.
+// Where the gland and stalk meet there is no capsule between them.
+function pinealCoat(o,x,y){
+  const t=c01(1-(sdf(o.stalk,x/1000,y/1000)+0.012)/0.1);
+  return 40*(1-t*t)
+}
+function pinealN(x,y,dx,dy,i,j,px,o,edge){
   if(dx*dx+dy*dy>29||h2(i,j,505)>0.86)return 0;
   const cx=x-dx,cy=y-dy;
-  if(edge&&(sdf(sh,cx/1000,cy/1000)>-0.045||pinealSand(cx,cy,sh)<6))return 0;
+  if(edge){
+    // Leave room for the whole nucleus against the capsule or the bare attachment.
+    const d=sdf(o.sh,cx/1000,cy/1000);
+    if(d>-0.005||d>-0.046&&-1000*d<pinealCoat(o,cx,cy)+6||pinealSand(cx,cy,o.sh)<6)return 0}
   const z=isletVessel(cx/6,cy/6)*6,h=h2(i,j,506);
   if(z<3.8){
     if(z<1.5)oR+=1.46*det(px,1.5,4)*redCut(dx*islCos+dy*islSin,dy*islCos-dx*islSin,px,3.25,hi(i,j,507),0.84);
@@ -1694,7 +1703,8 @@ function pinealN(x,y,dx,dy,i,j,px,sh,edge){
   const r=2.74+h,s=nucl(dx,dy,r,r*0.89,1,0,px,1.69,0.72);
   return h<0.48?s+1.13*aa(0.76-hyp(dx+0.9,dy-0.43),px)*det(px,0.6,2):s}
 function pineal(x,y,px,d,o){
-  const dep=-d*1000;if(dep<40){gLab='Capsule';fibroD(x,y,px,0.7,o,dep);return}
+  const dep=-d*1000;
+  if(dep<40&&dep<pinealCoat(o,x,y)){gLab='Capsule';fibroD(x,y,px,0.7,o,dep);return}
   const sand=px<96?pinealSand(x,y,o.sh):1e3;
   if(sand<0){ // Irregular lamellae pick up the outline of each concretion.
     const w=detL(px,24,96);
@@ -1710,8 +1720,8 @@ function pineal(x,y,px,d,o){
     if(w){
       voro2(x,y,10.6,0.82,504);
       const edge=dep<57||sand<20;
-      H=pinealN(x,y,vDx,vDy,vI,vJ,px,o.sh,edge);
-      if(vF2<5.5)H=mx(H,pinealN(x,y,wDx,wDy,wI,wJ,px,o.sh,edge))}}
+      H=pinealN(x,y,vDx,vDy,vI,vJ,px,o,edge);
+      if(vF2<5.5)H=mx(H,pinealN(x,y,wDx,wDy,wI,wJ,px,o,edge))}}
   oE+=0.36-0.03*(1-w)+0.2*sept-0.45*vessel;
   // Keep the stain of the unresolved nuclei through the 4 µm level.
   oH+=0.055+0.16*(1-w)*(1-0.5*w)+H*w*mix(1,0.81,sstep(0.4,2.1,px));

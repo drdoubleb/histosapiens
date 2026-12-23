@@ -283,7 +283,7 @@ function buildSagittal(){
     if(x<14600||y>82400)return false;
     gLab='Loose connective tissue';fibro(x,y,px,0.6,583)}));
   const hypo=NEW(add('Hypothalamus',SP([[-15.5,80],[-4,80],[4.5,84],[5.5,94],[1,101.5],[-8,103],[-14.5,102.5],[-16.8,94],[-16.8,86]],2),0,deepGrey,{k:3,fornix}));
-  NEW(add('Pineal gland',EL(22.5,86,3,2.2,0.4,2),0,pineal));
+  const pinealO=NEW(add('Pineal gland',EL(22.5,86,3,2.2,0.4,2),0,pineal));
   NEW(add('Posterior commissure',EL(17.2,88,1,1.1,0,2),0,wmS('Commissural fibres')));
   // The floor of the fourth ventricle narrows at the obex into the central
   // canal. Keep both junctions open, with ependyma on the banks only.
@@ -294,9 +294,9 @@ function buildSagittal(){
     if(y>104000&&sdf(fourth,x/1000,y/1000)<d)return false;
     ventricle(x,y,px,d,o)},{lum:'Cerebral aqueduct'}));
   const med=addMedulloblastoma();
-  // Keep the tela astride the lower roof up to its insertion on the
-  // medulla. The ventricular outline trims its deep face.
-  const tela4=ST([[36.6,120],[35.75,120.98],[33.1,122.8],[29.55,126.92],[25.67,131.63],[24.18,132.7]],0.51,1.5);
+  // The tela ends just beyond the plexus. Between its free edge and
+  // the dorsal medulla the median aperture opens into the cisterna magna.
+  const tela4=ST([[36.6,120],[35.75,120.98],[33.1,122.8],[29.55,126.92],[27.92,129.03],[27.12,130.37]],0.51,1.5);
   NEW(add('Choroid plexus',ST([[31.32,123.61],[28.65,126.4],[26.41,129.15]],1.05,1.5),0,choroid,{at:fourth,inward:true}));
   NEW(add('Superior medullary velum',ST([[26.75,105.05],[29.3,110.2],[33.1,115.9],[36.6,120]],0.49,1.5),0,(x,y,px,d,o)=>{
     const v=sdf(fourth,x/1000,y/1000);if(v<0.016)return false;
@@ -306,6 +306,12 @@ function buildSagittal(){
     if(sdf(fourth,x/1000,y/1000)<0.016)return false;
     gLab='Tela choroidea';fibro(x,y,px,0.6,583)}));
   add('Fourth ventricle',fourth,0.016,(x,y,px,d,o)=>{
+    // Only the banks carry ependyma. Mark the last 0.4 mm of fluid
+    // for the probe and let the subarachnoid space meet it directly.
+    if(y>129000&&x>22000&&d>-0.4&&sdf(tela4,x/1000,y/1000)>mx(0,-d)&&sdf(bsO.sh,x/1000,y/1000)>mx(0,-d)){
+      if(d>=0)return false;
+      gOrg='Foramen of Magendie';gLab='Cerebrospinal fluid';return
+    }
     // The canal is narrower than the outline grid. Taper the terminal
     // half-millimetre analytically to its 50 µm radius at the join.
     if(y>139500)return false;
@@ -317,18 +323,36 @@ function buildSagittal(){
   // Behind the aqueduct the superior and inferior colliculi occupy about 13 mm.
   const bsO=add('Brainstem',SP([[5.2,89.6],[4.4,95.1],[5.5,99.3],[7.5,103.7],[4.4,105.8],[1.85,109.3],[1.2,113.7],[2.3,118.8],[5.2,124.5],[8.7,127.8],[10.2,128.6],
     [9.5,131.6],[9.35,135],[9.8,141],[10.3,147],[10.4,151],[10.4,155],[10.4,159],[10.4,163],[21.6,163],[21.6,159],[21.6,155],[21.6,151],[21.7,147],
-    [22.5,142],[23.5,137],[24.6,132],[26.2,125],[26.9,118],[26.65,111.5],[26.9,107],[29.1,104.4],[30,102],[29.4,99.7],[27.5,98.2],
+    [22.5,142],[23.5,137],[23.9,134.6],[23.75,133.55],[23.5,133.2],[23.22,133.11],[22.7,133.24],[22.5,132],[24.4,128],[26.2,125],
+    [26.9,118],[26.65,111.5],[26.9,107],[29.1,104.4],[30,102],[29.4,99.7],[27.5,98.2],
     [26.85,95.2],[25,92.3],[22.1,90.55],[19.2,89.7],[12,89]],2),0,brainstem,{sag:true});
-  const stalk=lined(wmS('Commissural fibres'));
+  // The commissures run in the two lips of the pineal recess. Between
+  // them a glial bridge follows its blind end into the base of the gland.
+  const stalk=lined((x,y,px)=>{
+    const t=y-85600,r=x-17900-0.00084*t*t;
+    // Keep the same glial lattice across the bundles and the bridge,
+    // leaving whole nuclei on the stalk side of the attachment.
+    if(px<6&&sdf(pinealO.sh,x/1000,y/1000)<0.01&&piaUnder(x,y,0)&&sdf(pinealO.sh,(x-vDx)/1000,(y-vDy)/1000)<0.005){
+      oE+=WME;oH+=WMH
+    }else whiteM(x,y,px);
+    if(r>0){
+      gOrg='Pineal stalk';gLab='Glial tissue';
+      oE-=0.08*sstep(0,500,r)
+    }else gLab='Commissural fibres'
+  });
   const stalkO=NEW(add('Habenular commissure',SP([[14.5,82.2],[18.9,82.1],[20.8,82.9],[21.7,84.3],[22,85.6],[20.6,87.6],
     [19.3,88.1],[19.6,89.45],[21.1,90.3],[20.1,91],[18.5,91.4],[14.5,91]],1),0,
-    (x,y,px,d,o)=>{if(y>85500)gOrg='Posterior commissure';stalk(x,y,px,d,o)}));
+    (x,y,px,d,o)=>{if(y>85600)gOrg='Posterior commissure';stalk(x,y,px,d,o)}));
+  pinealO.stalk=stalkO.sh;
   bsO.stalk=stalkO.sh;bsO.hypothalamus=hypo.sh;
   // The vermis, cut in the midline: it lies on the two medullary vela in front, with the fastigium of the fourth ventricle between them, under the
   // tentorium above, and clear of the occipital bone behind and below, where the cisterna magna lies. Its folia fan out from the white core behind the fastigium.
   // The anterior lobe climbs behind the superior medullary velum and the colliculi, a few millimetres of fluid between, with its crown (the culmen) near the notch.
-  const vermis=crSpline([[31.4,110.8],[33.8,114.7],[38.3,119.8],[35.3,123],[30.9,128.2],[28,133],[29.4,140],[35.9,145.6],
-    [44,148.5],[53.7,148.8],[62,145.1],[68.5,137.4],[72.5,127.8],[72.8,121.4],[69.1,116.7],[60,109.4],[50,101.5],[42,95.4],
+  // The inferior lobules round off separately at the mouths of the
+  // fissures. Preserve the culmen and the white core behind the ventricle.
+  const vermis=crSpline([[31.4,110.8],[33.8,114.7],[38.3,119.8],[35.3,123],[30.9,128.2],[28.2,132.6],[28.7,137.6],[30.4,139.5],
+    [32.5,142.8],[36.2,145.3],[39.7,145.1],[44.3,147],[48,147.4],[52,146.6],[56.4,146.3],[61.8,143.4],[68.5,137.4],
+    [72.5,127.8],[72.8,121.4],[69.1,116.7],[60,109.4],[50,101.5],[42,95.4],
     [37.5,93],[34.1,93.5],[31.8,96.4],[32.4,101.6],[31.2,105.2],[30.6,108.1]],true,0.35);
   med.vermis=add('Cerebellum',mkShape(vermis,1,0.15),0,cerebellum,cerebellarFolds(vermis,[
     [[29.2,108],[34.8,109.9],[38.2,112.3],[41.1,117.2]],
@@ -638,6 +662,17 @@ function buildSagittal(){
     NEW(add('Diaphragma sellae',mk([[-18.65,107.86],[-18.05,108.2],[-17.4,108.38],[-16.7,108.4],[-16,108.35],[-15.1,108.23],[-14.4,108.08],[-13.5,108.03],[-12.6,108.08],[-11.9,108.22],[-10.9,108.42],[-10.2,108.56],[-9.6,108.64],[-9.1,108.65],[-8.5,108.48],
       [-8.45,108.75],[-9,109.4],[-9.6,109.9],[-10.6,109.5],[-12,109],[-13.5,108.7],[-15,108.9],[-16.4,109.5],[-17.5,110],[-18.1,109.5],[-18.6,108.5]],0.6,0.08),0,diaphragmaSellae,
       {top:mkCurve(top,1.8,0.06),bone:sph,arc:arc+sarc(sph,-18.55,108.07)-hyp(0.55,0.37)}));
+    // The basilar artery crosses the section obliquely in front of the
+    // pons. Bend its elliptical profile along the cistern. Measure the
+    // wall in cross section so it broadens where the plane grazes it.
+    // Draw before the clivus, which supplies part of the surrounding CSF.
+    // Short segments keep the nuclei smooth around the two tight turns.
+    const axis=u=>-0.38+u*(0.33+0.032*u),lum=[];
+    for(let i=0;i<512;i++){const a=TAU*i/512,u=5.76*sin(a);lum.push(1.44*cos(a)+axis(u),117.5+u)}
+    NEW(add('Basilar artery',mkShape(lum,1.2,0.06,true),1.1,(x,y,px,d,o)=>{
+      const u=y/1000-117.5;
+      return vessel(x,y,px,hyp(x/1000-axis(u),u/4)-1.44,o)
+    },{art:true,w:190,intracranial:true}));
     NEW(add('Sphenoid bone',sph,2.5,sphenoidBone,{pit:pitO.sh,nv:opO.cv,arc}));S.sph=sph}
 
   // ---- vertebral column, spinal cord ----
