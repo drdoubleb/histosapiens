@@ -4,7 +4,7 @@ const femur={id:'right-distal-femur',t:'Right distal femur',x:-93,y:1229,w:87000
   condyle={id:'tumor-and-trabeculae',x:-81,y:1262.39,w:4800,pl:0},
   metaphysis={id:'metaphyseal-pattern',x:-87,y:1225,w:14500,pl:0},
   distribution={id:'giant-cell-distribution',x:-84.1,y:1227.84,w:770,pl:0},
-  stroma={id:'stromal-cells',x:-84.155,y:1227.84,w:245,pl:0};
+  stroma={id:'stromal-cells',x:-84.6,y:1228.84,w:245,pl:0};
 register([
   {id:'gct',name:'Giant cell tumor of bone',short:'Giant cell tumor',type:'Tumors',system:'Musculoskeletal',compareWith:'abc',compareLabel:'GCTB',
     aliases:'GCT GCTB osteoclastoma giant cell tumour of bone distal femur knee epiphysis metaphysis osteoclast-like giant cells',
@@ -42,9 +42,9 @@ register([
       {...metaphysis,t:"Blood-filled spaces",
         s:"Branching septa separate chambers of different sizes. Some retain dense red clot and others have lost much of their blood. GCTB can also develop ABC-like changes, so examine the solid tissue."},
       {...distribution,t:"Clusters in a septum",
-        s:"Look for groups of pink multinucleated giant cells beside the blood on the left. Select GCTB to compare their more even distribution in solid tumor."},
-      {...stroma,t:"Unlined space",
-        s:"Red cells abut a fibrous septum with bland spindle cells. There is no continuous endothelial lining. Compare the spindle cell nuclei with the rounder stromal nuclei in GCTB."},
+        s:"Follow the edge of the blood lake on the left. Clusters of giant cells alternate with stretches of spindle cells. Select GCTB to see a more even distribution of giant cells."},
+      {...stroma,t:"Giant cell at the edge",
+        s:"Just left of center, a multinucleated giant cell projects from the septum into the blood lake. There is no continuous endothelial lining. Compare the spindle cells with the rounder stromal cells in GCTB."},
       {id:'reactive-bone',t:"Reactive woven bone",x:-83.8,y:1221.1,w:880,pl:0,
         s:"Follow the branching pink spicules through the septum. Look for plump osteoblasts along their edges and scattered osteocytes embedded in the new bone."}
     ]},

@@ -650,8 +650,40 @@ if(selected.some(c=>c.id==='abc'||c.id==='gct')){
     E.setPathology('abc');
     assert.deepEqual(outside(),control);
     assert.match(at(-84183,1227840).part,/blood-filled space/);
+    // Traverse the projecting cell from the blood to its septal attachment.
+    // Three nuclear profiles cross the same pink cytoplasm in this section.
+    const parts=[];
+    let blue=false,nuclei=0;
+    for(let x=-84656;x<=-84600;x++){
+      const {part,rgb:[r,,b]}=at(x,1228834);
+      if(parts.at(-1)!==part)parts.push(part);
+      if(!blue&&b>r+16&&part.endsWith('giant cell'))nuclei++;
+      blue=b>r+16
+    }
+    assert.deepEqual(parts,['blood-filled space','osteoclast-like giant cell','fibrous septum'].map(s=>'Aneurysmal bone cyst · '+s));
+    assert(nuclei>=3,'giant cell at the blood lake');
     E.setPathology('gct');
     assert.match(at(-84183,1227840).part,/mononuclear stromal cells/)
+  }
+  // At low power both pale and densely packed lakes used to lose their
+  // texture abruptly. Check local contrast and mean light in the same
+  // 192 µm square as individual red cells give way to small clumps.
+  E.setPathology('abc');
+  for(const [x,y] of [[-88400,1208850],[-85300,1227900]]){
+    let fine;
+    for(const px of [1,2,4,8,16]){
+      const n=192/px,rgba=new Uint8ClampedArray(n*n*4);
+      E.renderTile(x-96,y-96,px,n,rgba);
+      let green=0,contrast=0;
+      for(let i=0;i<n*n;i++){
+        green+=rgba[4*i+1];
+        if(i%n)contrast+=Math.abs(rgba[4*i+1]-rgba[4*i-3])
+      }
+      const mean=green/(n*n);
+      if(px===1)fine=mean;
+      assert(Math.abs(mean-fine)<6,'ABC blood tone at '+px+' µm/px');
+      assert(contrast/(n*(n-1))>2.5,'ABC blood texture at '+px+' µm/px')
+    }
   }
 }
 if(focused){
