@@ -1,6 +1,6 @@
 // The semilunar folds turn all layers inward. In transverse section
 // only the outer longitudinal coat gathers into the three taeniae.
-const assert=require('node:assert/strict'),{engine}=require('./lib'),E=engine();
+const assert=require('node:assert/strict'),{engine,raster}=require('./lib'),E=engine();
 const hit=(x,y,px=1)=>E.identify(x*1000,y*1000,px);
 // Follow the entire mucosal surface, including the point where the
 // outline closes. A clipped fold can expose the lamina propria to the
@@ -48,6 +48,29 @@ function outerSurface(){
     rim.push([-64000+r*c,676000+r*s,q])
   }
   return rim
+}
+// Trace the actual open lumen on the section. Labels alone would also
+// pass for an isolated gland with a stromal gap beneath the adenoma.
+function glandConnection(id,x,y,w,h,targets){
+  E.setPathology(id);
+  const img=raster(E,(x+w)/1000,(y+h)/1000,2*w,w,h),
+    seen=new Uint8Array(w*h),queue=[];
+  function visit(p){
+    if(!seen[p]&&img[4*p+1]>218){seen[p]=1;queue.push(p)}
+  }
+  for(let j=0;j<h;j++)visit(w*j);
+  for(let i=0;i<queue.length;i++){
+    const p=queue[i];
+    if(p%w)visit(p-1);
+    if((p+1)%w)visit(p+1);
+    if(p>=w)visit(p-w);
+    if(p+w<seen.length)visit(p+w)
+  }
+  for(const [X,Y] of targets){
+    assert.match(E.identify(X,Y,1).part,/gland lumen/);
+    assert.ok(seen[Math.floor((Y-y)/2)*w+Math.floor((X-x)/2)],id+' closed lumen at '+X+', '+Y)
+  }
+  E.setPathology('')
 }
 // Use the normal wall to locate the layers independently of either tumour.
 // The early glands and their stromal reaction must cross the muscularis
@@ -146,6 +169,9 @@ for(const sex of [0,1]){
   assert.equal(hit(-64,686.4).part,'Peritoneal cavity');
   assert.equal(hit(-64,686.414).part,'Mesothelium');
   assert.equal(hit(-63.9,685.304,0.5).part,'Ganglion cell');
-  invasionDepth()
+  invasionDepth();
+  glandConnection('earlycolon',-57120,673128,478,148,[[-56220,673270]]);
+  glandConnection('colon',-61680,677696,422,152,[[-61003,677839],[-60901,677922]]);
+  glandConnection('colon',-62710,672910,310,340,[[-62184,672968]])
 }
-console.log('Haustral grooves, continuous transverse colon lining, three taeniae, enteric plexuses, free serosa and cancer invasion depth passed in both anatomies.');
+console.log('Haustral grooves, continuous transverse colon lining, three taeniae, enteric plexuses, free serosa, continuous tumor glands and cancer invasion depth passed in both anatomies.');

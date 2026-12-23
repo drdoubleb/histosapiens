@@ -1,19 +1,26 @@
-// Low-grade dysplasia in tubular adenomas. A crowded row of narrow,
-// hyperchromatic nuclei at staggered heights retains basal polarity.
-// Some goblet cells remain, including at the surface.
+// Low-grade dysplasia. A single population of crowded columnar cells
+// retains basal polarity. The depth, tilt and length of each nucleus
+// vary independently. Check the neighbour too so a leaning nucleus can
+// cross the pitch boundary without being cut off.
+const adenomaPitch=3.93;
+function adenomaNucleus(k,u,d,seed,px){
+  const z=h2(k,seed,2062),h=h2(k,seed,2063),m=h2(k,seed,2064),gob=m<0.094,
+    depth=gob?21:9.15+10.5*z+1.6*(h2(floor(k/6),seed,2065)-0.5),
+    a=gob?3.55:mn(5.65+1.93*h,25.5-depth),
+    v=d-depth,dx=u+0.97*(h-0.5)+0.32*v*(m-0.53);
+  return nucl(v,dx,a,gob?1.85:1.66+0.52*m,1,0,px,2.6+0.82*h,0.11+0.2*z)
+}
 function adenomaCells(t,d,px,seed){
-  const fine=det(px,1.15,4.6),cw=4.93;
-  let E=0.322,H=0.388;
+  const fine=det(px,1.15,4.6),cw=adenomaPitch;
+  let E=0.31,H=0.614;
   if(fine){
-    const k=floor(t/cw),u=t-(k+0.5)*cw,z=h2(k,seed,2062),h=h2(k,seed,2063),m=h2(k,seed,2064),
-      gob=m<0.097,shift=gob?20:10.3+9.1*z,
-      v=d-shift,dx=u+0.41*(h-0.5)+0.12*v*(m-0.5),
-      n=nucl(v,dx,gob?3.55:5.1+1.11*h,1.78+0.44*m,1,0,px,2.29+0.34*h,0.15+0.22*z),
-      muc=gob?aa((1-hyp(u/2.36,(d-9.2)/7.2))*2.36,px):0;
-    E=mix(E,0.404+0.104*(h-0.5)-0.126*mn(1,n)-0.32*muc+0.18*line(d,0.89,px),fine);
-    H=mix(H,0.081+n*(1-0.11*sstep(0.33,1.2,px))-0.048*muc,fine)-0.105*fine*(1-fine)
+    const k=floor(t/cw),u=t-(k+0.5)*cw,side=u>0?1:-1,
+      n=mx(adenomaNucleus(k,u,d,seed,px),adenomaNucleus(k+side,u-side*cw,d,seed,px)),
+      muc=h2(k,seed,2064)<0.094?aa((1-hyp(u/1.97,(d-9.1)/7.7))*1.97,px):0;
+    E=mix(E,0.42+0.126*(h2(k,seed,2063)-0.5)-0.14*mn(1,n)-0.32*muc+0.18*line(d,0.89,px),fine);
+    H=mix(H,0.11+n*(1-0.11*sstep(0.33,1.2,px))-0.066*muc,fine)-0.15*fine*(1-fine)
   }
-  oE+=E;oH+=H;oY+=0.038*(1-fine)
+  oE+=E;oH+=H;oY+=0.059*(1-fine)
 }
 
 // Position each stromal nucleus in the same coordinates as the glands.
@@ -28,7 +35,7 @@ function adenomaLamina(x,y,px,q,d,tm,edge,field){
       const dx=vDx,dy=vDy,a=q-dx,b=d-dy;
       let space;
       if(tm){
-        space=adenomaTube(a,b,tm)-26;
+        space=sMin(adenomaTube(a,b,tm),b,24)-26;
         if(edge)space=mn(space,abs(edge)-abs(a))
       }
       else{
@@ -42,16 +49,40 @@ function adenomaLamina(x,y,px,q,d,tm,edge,field){
   oH+=0.024+mix(0.086,h,w)
 }
 
-let adenomaOffset=0,adenomaEnd=0,adenomaIndex=0;
+let adenomaOffset=0,adenomaEnd=0,adenomaIndex=0,adenomaLength=0;
 function adenomaTube(q,depth,thickness){
   const pitch=89,pair=floor(q/(pitch*2)),s=q-(2*pair+1)*pitch,
-    branch=h2(pair,5,2068),a=branch<0.32?sstep(0.15,0.54,depth/thickness):1,
-    k=pair*2+(s>0&&a>0?1:0),z=h2(k,1,2069),
-    dx=s-(s>0?1:-1)*(pitch/2+8*(z-0.5))*a,
-    end=thickness-61-mn(113,0.23*thickness)*h2(k,2,2070),
-    r=9.4+6.7*z+1.99*sin(depth/63+4*z),crypt=hyp(dx,mx(0,depth-end))-r;
+    branch=h2(pair,5,2068)<0.37,fork=0.48*h2(pair,6,2068),
+    a=branch?sstep(fork,fork+0.32,depth/thickness):1,
+    k=pair*2+(s>0?1:0),z=h2(k,1,2069),
+    dx=s-(s>0?1:-1)*(pitch/2+5*(z-0.5))*a,
+    r=mix(19,mn(15.8,10.1+5.1*z+1.85*sin(depth/43+6*z)),a);
+  let end=thickness-55-mn(120,0.17*thickness)*h2(k,2,2070);
+  // Some tubules leave the section and re-enter at an angle. Give
+  // each closed profile a fixed length as the local mucosa thickens,
+  // so the number of nuclei round it cannot jump halfway across.
+  adenomaLength=0;
+  if(!branch&&h2(k,3,2070)<0.65){
+    const length=6+72*h2(k,4,2070);
+    // Leave a short open segment even in a thin remnant on a cancer.
+    end=mx(end,mn(thickness-47,length+145));
+    if(depth<end-length-45)end-=length+90;
+    else adenomaLength=length
+  }
   adenomaOffset=dx;adenomaEnd=end;adenomaIndex=k;
-  return crypt
+  return hyp(dx,mx(depth-end,adenomaLength?mx(0,end-adenomaLength-depth):0))-r
+}
+function adenomaArc(depth){
+  const dx=adenomaOffset,b=depth-adenomaEnd,r=25;
+  if(!adenomaLength)return cryptQ(depth,dx,adenomaIndex,adenomaEnd,-6);
+  const half=adenomaLength+PI*r,s=dx>0?1:-1,
+    arc=b>=0?r*atan2(dx,b):b>=-adenomaLength?s*(PI*r/2-b):
+      s*half-r*atan2(dx,-b-adenomaLength);
+  return adenomaPitch*Math.round(2*half/adenomaPitch)*(0.5+arc/(2*half))
+}
+function adenomaQ(t,depth){
+  return t+41*sin(depth/115+t/236)+17*sin(depth/63-t/163)+
+    28*(vnoise(t/152,depth/96,2067)-0.5)+1.52*secDetail*speck(t/34,depth/32)
 }
 
 // t and depth are in µm along the exposed surface and perpendicular
@@ -61,29 +92,32 @@ function adenomaGlands(x,y,px,depth,t,thickness=550,warp=1,edge=0){
   const detail=detL(px,8,58);
   gLab='Tubular adenoma · low-grade dysplasia';
   if(detail){
-    let q=t+23*sin(depth/96+t/246)+11*sin(depth/65-t/184)+
-        18*(vnoise(t/186,depth/91,2067)-0.5)+1.52*secDetail*speck(t/34,depth/32);
+    let q=adenomaQ(t,depth);
     if(warp<1)q=mix(t,q,warp);
-    const crypt=adenomaTube(q,depth,thickness),d=sMin(crypt,depth,11);
+    const crypt=adenomaTube(q,depth,thickness),d=sMin(crypt,depth,24);
     if(d<0){
       gLab='Tubular adenoma · gland lumen';oH+=0.026;oE+=0.029
     }else if(d<26){
       const surface=depth<crypt;
       gLab=surface?'Tubular adenoma · dysplastic surface':'Tubular adenoma · dysplastic gland';
-      // Align a cell boundary with the change in surface epithelium.
-      let arc=surface?q:cryptQ(depth,adenomaOffset,adenomaIndex,adenomaEnd,-6);
-      if(surface&&edge)arc+=(4.93*Math.round(edge/4.93)-edge)*sstep(35,0,abs(q-edge));
+      // Fan the cells round the lip of an opening, tapering the turn
+      // away at the junction with the adjoining normal epithelium.
+      let arc=surface?q:adenomaArc(depth);
+      if(abs(crypt-depth)<24)arc+=(adenomaOffset>0?0.46:-0.46)*(surface?20-depth:crypt-20)*
+        sstep(24,0,abs(crypt-depth))*(edge?sstep(0,15,abs(q-edge)):1);
+      if(surface&&edge)arc+=(adenomaPitch*Math.round(edge/adenomaPitch)-edge)*sstep(35,0,abs(q-edge));
       adenomaCells(arc,d,px,surface?509:adenomaIndex)
     }else adenomaLamina(x,y,px,q,depth,thickness,edge)
   }
   if(detail<1){
-    oH=mix(0.224,oH,detail);oE=mix(0.218,oE,detail);oY=mix(0.031,oY,detail)
+    oH=mix(0.311,oH,detail);oE=mix(0.22,oE,detail);oY=mix(0.048,oY,detail)
   }
 }
 
 // Descending colon. One broad sessile elevation and one polyp on a
 // stalk. Both stop at the muscularis mucosae, 478 µm below the original
 // folded surface. Start and end between normal crypts, spaced 78 µm.
+const adenomaDome={start:-2262,width:4524,rise:1140};
 function adenomaRise(u){
   return sstep(2262,390,abs(u))*(1140+96*sin(u/303)+71*cos(u/148))
 }
@@ -94,7 +128,7 @@ function adenomaHead(u,v){
 // Long and short groups alternate around the lobules. A slower drift
 // in the axes lets tangential profiles reach up between their bases.
 function adenomaTaper(a){
-  return 635+192*sin(5*a+1.6)+114*cos(7*a+1.1)+77*sin(13*a)
+  return mx(350,570+141*sin(5*a+1.6)+134*cos(7*a+1.1)+113*sin(13*a))
 }
 function colonicAdenomas(x,y,px,g,t){
   if(g>478)return false;
@@ -105,7 +139,12 @@ function colonicAdenomas(x,y,px,g,t){
     if(abs(u)>=2262)return false;
     const h=adenomaRise(u);
     if(g+h<0)return false;
-    adenomaGlands(x,y,px,g+h,u,478+h);
+    // The deeper tubules turn across the section, as in larger
+    // sessile polyps in the field of familial adenomatous polyposis.
+    const core=fapCore(u,adenomaDome),z=u/2262;
+    if(g>478-core)fapProfiles(x,y,px,u,g,adenomaDome);
+    else adenomaGlands(x,y,px,g+h,2136*z*(1-0.16*(1-z*z)*sstep(100,-750,g)),
+      478+h-core,sstep(0,245,2262-abs(u)),u<0?-2136:2136);
     return true
   }
   if(y<741500||y>749000||x<119000||x>127000)return false;
@@ -125,7 +164,7 @@ function colonicAdenomas(x,y,px,g,t){
   // (178 µm), so the turn can't slice a gland or stall its cell rows.
   const theta=atan2(u+410,b),tm=adenomaTaper(theta),turn=h-stalk,side=s<0?-1:1;
   if(h>=stalk&&wall<tm){
-    let tHead=2220*theta+0.206*wall*sin(3*theta+0.22),length=tm,warp=1,edge=0;
+    let tHead=2220*theta+wall*(0.29*sin(3*theta+0.22)+0.13*cos(7*theta)),length=tm,warp=1,edge=0;
     if(v<3700){
       // Ease the first few glands into the deeper, wavier rows. Keep
       // the original clearance for tangential profiles under the rim.
@@ -169,23 +208,27 @@ function colonicAdenomas(x,y,px,g,t){
 // Profiles deeper in the head are cut across and obliquely. Check
 // the centre before admitting a gland, leaving its entire rim inside.
 function adenomaProfiles(x,y,px){
-  const v=y+54*sin(x/165),u=0.72*x+94*sin(v/197);
+  const v=y+42*sin(x/165),u=0.79*x+68*sin(v/197);
   unitBorder(u,v,116,0.56,2075,38,1);
-  const cx=(u-vDx-94*sin((v-vDy)/197))/0.72,cy=v-vDy-54*sin(cx/165),
+  const cx=(u-vDx-68*sin((v-vDy)/197))/0.79,cy=v-vDy-42*sin(cx/165),
     margin=adenomaHead(cy-744840,cx-124280);
-  if(margin<adenomaTaper(atan2(cy-744840,cx-124280))+74||
+  if(margin<adenomaTaper(atan2(cy-744840,cx-124280))+103||
     (cx<124000&&hyp(mx(0,cx-122470)/1530,(cy-744920)/622)<1))return false;
   return adenomaOblique(x,y,px,u,v)
 }
 function adenomaOblique(x,y,px,u,v,field){
   const i=vI,j=vJ,r=cellInr(i,j,116,0.56,2075),w=detL(px,7,86),
-    basal=mn(vBS-5.6,62-vF),d=24+2.7*h2(i,j,2076)-basal;
+    basal=mn(vBS-5.6,62-vF),
+    // Let a narrow sector lose some of its height. This keeps the
+    // lumen open without forcing all the nuclei into a single point.
+    height=mix(25,mx(13,vF+basal-0.48*r),0.56),
+    d=24+2.7*h2(i,j,2076)-25*basal/height;
   if(basal<0)adenomaLamina(x,y,px,u,v,0,0,field);
   else if(d<0){gLab='Tubular adenoma · gland lumen';oE+=0.04;oH+=0.03}
   else{
-    const arc=4.93*Math.round(TAU*(r-13)/4.93)*(0.5+atan2(vDy,vDx)/TAU);
+    const arc=adenomaPitch*Math.round(TAU*(0.5*r+13)/adenomaPitch)*(0.5+atan2(vDy,vDx)/TAU);
     gLab='Tubular adenoma · oblique gland';adenomaCells(arc,d,px,i+73*j)
   }
-  oH=mix(0.246,oH,w);oE=mix(0.267,oE,w);oY=mix(0.031,oY,w);
+  oH=mix(0.386,oH,w);oE=mix(0.255,oE,w);oY=mix(0.057,oY,w);
   return true
 }

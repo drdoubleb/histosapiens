@@ -21,7 +21,7 @@ function duoWall(s,g,d,c,a,px){
     if(!px||dl<0||dl>=26)return dl;
     // One quarter turn at the base, another only at a blind upper end.
     const base=end-lo+PI*(j&1?22:11);
-    L=base+d-g;n=Math.round((base+duoRise(q,a))/4.93);
+    L=base+d-g;n=Math.round((base+duoRise(q,a))/adenomaPitch);
     arc=u>0?atan2(b,u)*22:d<lo?(b>0?L:-L)-atan2(b,lo-d)*22:
       (b>0?1:-1)*(PI*11-u);
     seed=j
@@ -30,12 +30,12 @@ function duoWall(s,g,d,c,a,px){
       h=a===930?176+195*z:326+235*z,R=73+5.2*sin(g/53+i),cap=R-h;
     dl=mix(R-hyp(v,mn(0,d-cap)),abs(b)-r,sstep(-105,-30,d));
     if(!px||dl<0||dl>=26)return dl;
-    L=PI*29-30-cap;n=Math.round((PI*29-30+h-73)/4.93);
+    L=PI*29-30-cap;n=Math.round((PI*29-30+h-73)/adenomaPitch);
     arc=d>cap?(v>0?1:-1)*(d-cap+PI*29):atan2(v,cap-d)*58;
     seed=i
   }
   gLab=DUOA+(gland?'dysplastic tubule':'dysplastic frond');
-  adenomaCells(4.93*n*arc/L,dl,px,seed);
+  adenomaCells(adenomaPitch*n*arc/L,dl,px,seed);
   return dl
 }
 function duoTubules(x,y,px,g,t,along){
@@ -72,7 +72,8 @@ function duoTubules(x,y,px,g,t,along){
   }
   if(k<1){
     if(k<0.5)gLab=cover?DUOA+'low-grade dysplasia':'Lumen';
-    oH=mix(0.24*cover,oH,k);oE=mix(0.263*cover,oE,k);oY=mix(0.03*cover,oY,k)
+    oH=mix((upper?0.28:0.33)*cover,oH,k);oE=mix((upper?0.21:0.25)*cover,oE,k);
+    oY=mix(0.052*cover,oY,k)
   }
   return true
 }

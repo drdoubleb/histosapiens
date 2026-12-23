@@ -621,6 +621,6 @@ module.exports=[
   {name:'earlycolon',path:'earlycolon',about:'malignant polyp and depth of invasion',tiles:1,
     px:[0.25,0.5,1,2,4,8,16,32,64,128],
     points:both(1,[[-56.23,671.36,'upper shoulder'],[-55.74,675.23,'lower shoulder'],
-      [-56.86,672.81,'adenoma'],[-54.82,673.98,'muscularis mucosae'],[-54.39,673,'submucosal invasion'],
+      [-56.86,672.81,'adenoma'],[-56.29,673.27,'gland neck'],[-54.82,673.98,'muscularis mucosae'],[-54.39,673,'submucosal invasion'],
       [-52.51,671.5,'mesocolic attachment'],[-64,686.4,'free serosa']])},
 ];

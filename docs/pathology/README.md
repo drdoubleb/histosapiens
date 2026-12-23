@@ -56,7 +56,9 @@ Within the mass, branching sinusoids separate broad trabeculae of cells with ple
 
 ### A malignant polyp
 
-Follow the elongated tubules of the [residual adenoma](https://www.drdoubleb.com/histosapiens/#case=earlycolon&finding=dysplastic-surface) toward the lumen. At the [breach in the muscularis mucosae](https://www.drdoubleb.com/histosapiens/#case=earlycolon&finding=muscularis-mucosae), irregular glands extend into the submucosa. Look for spindle cells and lymphocytes in the pink stroma between the glands. The muscularis propria remains intact. This extent of invasion corresponds to **pT1**.
+In the [residual adenoma](https://www.drdoubleb.com/histosapiens/#case=earlycolon&finding=dysplastic-surface), trace the openings of short tubules along the surface on the left. Follow a fork into an irregular gland on the right. Nearby tubules cut obliquely or across their axes appear as ovals or rings. An isolated profile on this section alone does not establish invasion. Switch to Normal here and the field is empty because the polyp projects into the lumen.
+
+At the [breach in the muscularis mucosae](https://www.drdoubleb.com/histosapiens/#case=earlycolon&finding=muscularis-mucosae), irregular glands extend into the submucosa. Look for spindle cells and lymphocytes in the pink stroma between the glands. The muscularis propria remains intact. This extent of invasion corresponds to **pT1**.
 
 ![Normal and early cancer at the adenomatous surface, interrupted muscularis mucosae and desmoplastic stroma](colon-polyp.webp)
 
@@ -72,13 +74,13 @@ Compare the two middle colic nodes with the normal slide. Each contains a partia
 
 ### From the ulcer edge to the invasive front
 
-Start at **Adenomatous shoulder**. The dysplastic tubules open onto the surface. Beneath them, separate glands still have distinct lumina but now lie at irregular angles in reactive stroma. At **Invasive glands**, look for granular debris and nuclear fragments in the lumina, the “dirty necrosis” of colorectal adenocarcinoma.
+Start at the [adenomatous shoulder](https://www.drdoubleb.com/histosapiens/#case=colon&finding=adenomatous-shoulder). Trace the narrow lumen of a dysplastic tubule from its opening on the left through a fork into two dilated glands. Look on either side for separate profiles at irregular angles in the reactive stroma. At **Invasive glands**, look for granular debris and nuclear fragments in the lumina, the “dirty necrosis” of colorectal adenocarcinoma.
 
 ![Irregular invasive glands and luminal debris in the primary tumor, 610 micrometres wide](glands.webp)
 
 Near the center of the mass, bridges of malignant epithelium separate punched-out lumina. At the deep edge, small solid nests and scattered buds infiltrate fibrous stroma. The **Tumor budding** field centers on four cells. A tumor bud consists of a single cell or a cluster of up to four cells. These fields illustrate variation within one tumor. The degree of differentiation need not follow this pattern with depth.
 
-![Earlier primary above and revised primary below at the same five sites, from residual adenoma through a four-cell tumor bud](colon-progression.webp)
+![Previous and revised carcinoma at the same five sites, from the adenomatous shoulder to a four-cell tumor bud](colon-progression.webp)
 
 ### Compare the five metastases
 
@@ -169,7 +171,7 @@ The organisms are faint curved rods in the [mucus on H&E](https://www.drdoubleb.
 
 ## Tubular adenoma
 
-Choose **Tubular adenoma** under **Digestive** to compare two conventional adenomas of the descending colon. Follow the vessels up the stalk of the first polyp into its lobulated head. At high power, the elongated nuclei sit at different heights but retain basal polarity. A few pale goblet cells remain. In the last field, compare the crowded glands of the broad-based polyp with the parallel crypts of the adjacent mucosa.
+Choose **Tubular adenoma** under **Digestive** to compare two conventional adenomas of the descending colon. Follow the vessels up the stalk of the first polyp into its lobulated head. At [high power](https://www.drdoubleb.com/histosapiens/#case=adenoma&finding=low-grade-dysplasia), trace the epithelial lining of a single tubule. Its dark, cigar-shaped nuclei sit at different heights, producing pseudostratification. They retain basal polarity. A few pale goblet cells remain. The two high-power views fall in the empty lumen in Normal. In the last field, compare the crowded glands of the broad-based polyp with the parallel crypts of the adjacent mucosa.
 
 ![Stalked adenoma, oblique profiles of crowded tubules, low-grade dysplasia and a sessile adenoma](adenoma.webp)
 
@@ -179,7 +181,7 @@ At **Stalk to head**, follow each surface of the stalk as it curves into the hea
 
 ![Stalk and head with close-ups of the upper and lower junctions before and after the correction](adenoma-stalk.webp)
 
-Both polyps show low-grade dysplasia confined to the mucosa. The carcinoma case uses the same dysplastic epithelium at the shoulders of its ulcer. The cases are independent examples. Most adenomas never progress to carcinoma.
+Both polyps show low-grade dysplasia confined to the mucosa. Compare this epithelium with the residual adenoma in the malignant polyp and at the shoulders of the ulcer in advanced cancer. The cases are independent examples. Most adenomas never progress to carcinoma.
 
 ## Alzheimer’s disease
 
