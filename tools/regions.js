@@ -601,4 +601,17 @@ module.exports=[
     px:[0.25,0.5,1,1.5,3,5.9,6,10,13.9,14,16,32,64,128,512],
     points:both(0,[[-38,126,'nodules'],[-38.209,126.037,'internodular mitosis'],
       [-38.164,125.957,'differentiating cells'],[-44.55,126.58,'cerebellar margin']])},
+  ...[
+    ['tonguescc',1,'tongue SCC',[[-62.66,160.65,'papillary margin'],[-60.4438,160.9011,'invasive cords'],
+      [-60.9521,161.7317,'keratin pearl'],[-60.4,162.56,'nests and skeletal muscle']]],
+    ['larynxscc',0,'glottic SCC',[[1.37,237.81,'edge of dysplasia'],[1.9539,238.7466,'superficial invasion'],
+      [1.8072,238.6055,'keratin pearl'],[2.1342,239.2472,'mitosis'],[2.7,238.8,'vocal ligament']]],
+    ['skinscc',0,'forearm SCC',[[267.34,670.72,'scale'],[267.224,670.74,'actinic keratosis'],[267.051,670.687,'solar elastosis'],
+      [267.435,671.79,'suprabasal mitosis'],[267.287,673.402,'desmoplasia'],[267.335,673.075,'keratin pearl'],
+      [266.774,673.518,'invasive front'],[267.529,674.208,'peripheral nest']]],
+    ['ka',0,'keratoacanthomas',[[124.34,294.16,'shoulder of lesion'],[126.564,293.215,'overhanging lip'],
+      [127.305,293.09,'keratin plug'],[127.291,295.497,'keratin cyst'],[126.869,295.905,'pushing base'],
+      [-139.233,297.032,'involuting crater'],[-139.236,297.683,'fibrosis']]]
+  ].map(([path,pl,about,points])=>({name:path,path,about,tiles:1,points:both(pl,points),
+    px:[0.25,0.5,0.95,1.1,1.3,1.9,2,2.6,3.9,4,4.9,5,5.4,5.5,5.9,6,9.9,10,16,32,128,512]})),
 ];

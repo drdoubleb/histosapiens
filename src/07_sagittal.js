@@ -128,6 +128,7 @@ function buildSagittal(){
   // The last basal cell on the roof and the floor, aligned to gaps between nuclei.
   vsRoof=6.2*Math.round(sarc(vsSh,-86.48,131.822)*1000/6.2);vsFloor=6.2*Math.round(sarc(vsSh,-86.49,149.43)*1000/6.2);
   tgCV=sAlong(gut,cvX*1000,cvY*1000);tgTip=sAlong(gut,-84000,169500);
+  addMucosalSCC(gut,true);
   olG=gut;olT0=sAlong(gut,(-54-0.943*7.4)*1000,(129.41+0.3335*7.4)*1000);olT1=sAlong(gut,(-54+0.943*7.4)*1000,(129.41-0.3335*7.4)*1000);
   // Larynx and trachea, cut in the midline. One outline carries every wall the airway shares with the pharynx: from the base of the tongue down into the
   // vallecula, up the front of the epiglottis, over its tip and down its back into the vestibule; down the front wall past the anterior commissure

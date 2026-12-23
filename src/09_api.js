@@ -11,16 +11,12 @@ function setPathology(id){
   setMpn(id);
   if(PL[0])coronalOutlines(PL[0])
 }
-// The forearm ridge changes the silhouette. Select it once per
-// case change whether the case or the section is selected first.
+// Choose surface relief once per case change. Always start from the
+// normal outline, including on a direct switch between two skin cases.
 function coronalOutlines(P){
-  if(pathOn('porokeratosis')){
-    if(!P.plaque){
-      P.normalSub=P.sub;
-      P.plaque=P.sub.concat(PORO_RIM)
-    }
-    P.sub=P.plaque
-  }else if(P.normalSub)P.sub=P.normalSub
+  if(!P.normalSub)P.normalSub=P.sub;
+  const relief=pathOn('porokeratosis')?PORO_RIM:pathOn('skinscc')?SCC_SKIN:pathOn('ka')?KA_SKIN:null;
+  P.sub=relief?P.normalSub.concat(relief):P.normalSub
 }
 function pathOn(id){
   return activeDisease!==null&&(activeDisease.id===id||!!activeDisease.members&&activeDisease.members.includes(id))}

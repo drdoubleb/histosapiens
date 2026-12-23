@@ -360,6 +360,7 @@ for(const s of tour){
 }
 // A colour change by itself is not enough. At high power, each guided
 // field must land in the intended lesion, including sites in a syndrome.
+const mucosalScc=/Squamous cell carcinoma · |High-grade squamous dysplasia/;
 const markers={
   ppb:/Pleuropulmonary blastoma · /,'cystic-nephroma':/Cystic nephroma · /,slct:/Sertoli–Leydig cell tumor · /,
   'cafe-au-lait':/Café-au-lait macule · /,lisch:/Lisch nodule · /,
@@ -368,6 +369,8 @@ const markers={
   hgsc:/(?:High-grade serous carcinoma|Metastatic serous carcinoma|STIC) · /,
   pv:/PV · /,et:/ET · /,'pre-pmf':/Pre-PMF · /,pmf:/PMF · /,cml:/CML · /,
   porokeratosis:/Porokeratosis · /,alopecia:/Alopecia areata · /,'lichen-sclerosus':/Lichen sclerosus · /,
+  tonguescc:mucosalScc,larynxscc:mucosalScc,
+  skinscc:/Actinic keratosis|SCC in situ|Squamous cell carcinoma · |Solar elastosis/,ka:/Keratoacanthoma · /,
   uc:/UC · /,crohn:/Crohn’s · /,
   celiac:/Celiac disease · /,alzheimers:/Alzheimer · /,oa:/Osteoarthritis · /,
   mfs:/Myxofibrosarcoma · /,lgfms:/LGFMS · /,
@@ -411,13 +414,20 @@ const pdacAnatomy=new Map([
 // Check the specific architecture at the center of selected fields. An
 // undifferentiated patch labelled only by case would also pass markers.
 const findings=new Map([
+  ['tonguescc/dyskeratosis','dyskeratosis'],['tonguescc/muscle-invasion','invasive nest'],
+  ['larynxscc/mitosis','mitotic figure'],['larynxscc/reinkes-space','invasive nest'],
+  ['ka/mature-crater','keratin plug'],['ka/involuting-crater','keratin plug'],
+  ['ka/keratin-cyst','keratin cyst'],['ka/fibrosis','superficial fibrosis'],
+  ['skinscc/actinic-keratosis','Actinic keratosis'],['skinscc/scc-in-situ','SCC in situ'],
+  ['skinscc/solar-elastosis','Solar elastosis'],['skinscc/suprabasal-mitosis','mitotic figure'],
+  ['skinscc/invasive-front','invasive nest'],
   ['acc/adrenal-necrosis','geographic necrosis'],['acc/adrenal-mitosis','atypical mitosis'],
   ['acc/adrenal-invasion','capsular invasion'],['bcc/peripheral-palisading','peripheral palisading'],
   ['bcc/retraction-cleft','retraction cleft'],['okc/corrugated-parakeratin','corrugated parakeratin'],
   ['okc/basal-palisade','palisaded basal cells'],['okc/daughter-cyst','daughter cyst'],
   ['dnmb/neuronal-differentiation','pale nodule'],['dnmb/internodular-mitosis','mitotic figure'],
   ['Junctional nests','junctional nest'],['Pagetoid spread','pagetoid spread'],
-  ['Dermal invasion','dermal invasion'],['Variable melanin','melanin'],
+  ['mel/dermal-invasion','dermal invasion'],['Variable melanin','melanin'],
   ['Dermal mitosis','mitotic figure'],['Deep invasive edge','dermal invasion'],
   ['Lack of maturation','prominent nucleolus'],
   ['Back-to-back follicles','neoplastic follicle'],['Centrocytes','centrocyte'],
@@ -568,7 +578,7 @@ for(const id of ['supraclavicular-node','follicle-comparison']){
   for(const pos of positions)assert.deepEqual(pos,positions[0],id);
   for(const c of nodes)assert.deepEqual(c.stains,nodes[0].stains)
 }
-const independent=['hgsc','mfs','lgfms','tb','giardia','hpylori','histoplasmosis','naegleria','hsv','pca','pdac','chl','osteo','fl','gbm','med','lung','ftc','gct','idc','rcc','athero'];
+const independent=['tonguescc','larynxscc','skinscc','ka','hgsc','mfs','lgfms','tb','giardia','hpylori','histoplasmosis','naegleria','hsv','pca','pdac','chl','osteo','fl','gbm','med','lung','ftc','gct','idc','rcc','athero'];
 for(const id of independent)for(const st of cases.find(c=>c.id===id).stops){
   if(st.id==='thigh-overview')continue; // either mass can extend across the center
   E.setPlane(st.pl);E.setSex(st.sex||0);
