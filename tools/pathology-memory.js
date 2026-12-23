@@ -73,4 +73,11 @@ assert.ok(!earlyWall.fold&&earlyWall.wall.lining===lining);
 assert.ok(!primary.turns&&primary.wall.lining===lining);
 assert.deepEqual(polyp(),initialPolyp);
 assert.deepEqual(turn(),initialTurn);
+// Neither cell cache in the septa should survive eviction.
+const abc=()=>sample('abc',-84.1,1227.84),initialAbc=abc(),
+  cyst=ev("PL[0].lesions.get('abc')[0].o");
+assert.ok(cyst.giants&&cyst.nuclei);
+ka();skin();
+assert.ok(!cyst.giants&&!cyst.nuclei);
+assert.deepEqual(abc(),initialAbc);
 console.log('Pathology geometry released, shared and rebuilt consistently.');

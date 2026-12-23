@@ -374,6 +374,16 @@ In the coronal section, find the medial condyle of the right femur. The eccentri
 
 At higher power, compare the oval nuclei in each large pink cell with the nuclei of the mononuclear cells around it. The mononuclear stromal cells are the neoplastic population. They recruit osteoclast-like giant cells, which are scattered throughout the solid tumor. Focal hemorrhage and golden-brown hemosiderin are easiest to see away from the bone interface.
 
+## Aneurysmal bone cyst
+
+Open [aneurysmal bone cyst (ABC)](https://www.drdoubleb.com/histosapiens/#case=abc) and switch to **GCTB**. Both lesions can occur in the distal femur. The cyst is centered in the flared metaphysis and thins the inner cortex. Giant cell tumor of bone reaches the epiphysis. Compare the [marrow just beneath the joint](https://www.drdoubleb.com/histosapiens/#case=abc&finding=tumor-and-trabeculae) in the two cases. Primary ABC usually presents before age 20 and GCTB more often after skeletal maturity. Both examples use the same mature skeleton.
+
+![Five matched fields in the right distal femur. ABC spares the condyle and has blood-filled spaces with clustered giant cells in the septa. GCTB extends towards the cartilage and has giant cells scattered through solid tissue.](abc-gct.webp)
+
+Follow a [fibrous septum](https://www.drdoubleb.com/histosapiens/#case=abc&finding=giant-cell-distribution) between two blood-filled spaces. Giant cells cluster beside the blood. At higher power, the red cells abut spindle cells without an intervening endothelial lining. Elsewhere in the septa, osteoblasts rim delicate branches of [reactive woven bone](https://www.drdoubleb.com/histosapiens/#case=abc&finding=reactive-bone).
+
+GCTB can itself develop [secondary ABC-like changes](https://pmc.ncbi.nlm.nih.gov/articles/PMC10028014/). Examine the solid areas for the distribution of giant cells and the shape of the mononuclear cells between them.
+
 ## Osteosarcoma
 
 In the [left distal femur](https://www.drdoubleb.com/histosapiens/#case=osteo), look just above the knee. The mass fills the metaphysis and breaks through the lateral cortex into vastus lateralis. Follow the two ends of the interrupted cortex in **Cortical breakthrough**, then switch to **Normal** to see the missing bone. The articular surfaces are preserved.

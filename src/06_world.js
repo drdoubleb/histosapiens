@@ -356,7 +356,7 @@ function buildCoronal(){
           else{cw=kneeCart(K,X,Y,fem);np=fem?sstep(1225,1228,Y):sstep(1274,1270,Y)}}}
       const u=(Y-y0)/(y1-y0),m=sstep(0.1,0.3,u)*sstep(0.9,0.7,u);
       bone(x,y,px,dep+0.07*mx(cw,np),mix(mn(ct,1),ct,m),red,1-0.92*m,dep===-d?sh:null);if(cw>0.5&&gLab==='Cortical bone')gLab='Subchondral bone'};
-    if(s<0)addGct(K);else addOsteo(K);
+    if(s<0){addGct(K);addAbc(K)}else addOsteo(K);
     addEcdBone(K);
     if(s>0)addOA(K);
     femora[s]=add('Femur',fm,0,kb(fm,5,0.3,875,1265,true));NEW(add('Femur',fc,0,kb(fc,5,0.3,875,1265,true)));

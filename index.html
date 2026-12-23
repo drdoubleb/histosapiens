@@ -1210,23 +1210,53 @@ s:"Red cells mark a capillary in the connective tissue core of a papilla. Compar
 ]);
 }
 {
+const femur={id:'right-distal-femur',t:'Right distal femur',x:-93,y:1229,w:87000,h:96000,pl:0},
+condyle={id:'tumor-and-trabeculae',x:-81,y:1262.39,w:4800,pl:0},
+metaphysis={id:'metaphyseal-pattern',x:-87,y:1225,w:14500,pl:0},
+distribution={id:'giant-cell-distribution',x:-84.1,y:1227.84,w:770,pl:0},
+stroma={id:'stromal-cells',x:-84.155,y:1227.84,w:245,pl:0};
 register([
-{id:'gct',name:'Giant cell tumor of bone',short:'Giant cell tumor',type:'Tumors',system:'Musculoskeletal',
+{id:'gct',name:'Giant cell tumor of bone',short:'Giant cell tumor',type:'Tumors',system:'Musculoskeletal',compareWith:'abc',compareLabel:'GCTB',
 aliases:'GCT GCTB osteoclastoma giant cell tumour of bone distal femur knee epiphysis metaphysis osteoclast-like giant cells',
 summary:'An eccentric tumor extends to the subchondral bone of the right distal femur. Compare the nuclei of the osteoclast-like giant cells with those of the surrounding stromal cells.',
 stops:[
-{id:'right-distal-femur',t:"Right distal femur",site:"Giant cell tumor",x:-93,y:1244,w:87000,pl:0,
-s:"A mass in the medial condyle extends from the epiphysis into the metaphysis. Follow it down to the thin plate of bone beneath the joint cartilage."},
-{id:'tumor-and-trabeculae',t:"Tumor and trabeculae",x:-81,y:1262.39,w:4800,pl:0,
+{...femur,site:"Giant cell tumor",
+s:"The mass extends from the epiphysis into the metaphysis, a typical pattern after skeletal maturity. Switch to ABC to see a cyst centered farther from the joint."},
+{...condyle,t:"Tumor and trabeculae",
 s:"At the edge of the tumor, residual pink trabeculae project into the cellular tissue. The overlying articular cartilage is intact."},
 {id:'marrow-replacement',t:"Marrow replacement",x:-91.72,y:1254.83,w:1780,pl:0,
 s:"The clear spaces on the left are marrow adipocytes. To the right, the tumor replaces the marrow and much of the trabecular bone."},
+{...metaphysis,t:"Solid tumor",
+s:"The purple tissue fills the marrow spaces. Small red foci mark hemorrhage. Select ABC to compare the large chambers separated by branching septa."},
+{...distribution,t:"Diffuse giant cells",
+s:"Osteoclast-like giant cells are scattered across the solid tissue. Select ABC to see them in clusters along a blood-filled space."},
+{...stroma,t:"Mononuclear cells",
+s:"Look between the giant cells for closely packed mononuclear cells with plump oval nuclei. In ABC the cells between the giant cells are more slender."},
 {id:'giant-cells',t:"Giant cells throughout",x:-83,y:1244,w:825,pl:0,
 s:"Look for large pink cells scattered evenly among the smaller mononuclear cells. They occur throughout the solid tumor, including areas well away from hemorrhage."},
 {id:'osteoclast-like-giant-cell',t:"Osteoclast-like giant cell",x:-82.975,y:1243.985,w:151,pl:0,
 s:"Compare the many oval nuclei within one shared cytoplasm with those of nearby mononuclear cells. The stromal cells are neoplastic. Recruited monocyte precursors fuse to form the giant cells."},
 {id:'hemorrhage-and-hemosiderin',t:"Hemorrhage and hemosiderin",x:-83.52,y:1243.55,w:260,pl:0,
 s:"Look for extravasated red cells and clumps of coarse golden-brown pigment. Hemosiderin records earlier bleeding."}
+]},
+{id:'abc',name:'Aneurysmal bone cyst',short:'ABC',type:'Tumors',system:'Musculoskeletal',detail:'Primary',
+aliases:'ABC primary aneurysmal bone cyst distal femur knee metaphysis blood-filled spaces fibrous septa osteoclast-like giant cells reactive woven bone',
+summary:'In the right distal femur, thin septa divide a metaphyseal lesion into blood-filled spaces. Compare the distribution of giant cells with giant cell tumor of bone (GCTB).',
+stops:[
+{...femur,site:"Aneurysmal bone cyst",
+s:"The cyst lies in the flared metaphysis, well above the joint. Primary ABC usually presents before age 20. Select GCTB to see how far the solid tumor reaches into the epiphysis."},
+{...condyle,t:"Spared condyle",
+s:"Trabeculae and fatty marrow remain beneath the articular cartilage. Select GCTB to see tumor approach the same joint surface."},
+{id:'thin-cortex',t:"Thinned cortex",x:-74.5,y:1203,w:5900,pl:0,
+s:"Follow the thin shell of cortical bone on the right. Select Normal to see how much of the inner cortex the cyst has replaced. The adjacent muscle is intact."},
+{...metaphysis,t:"Blood-filled spaces",
+s:"Branching septa separate chambers of different sizes. Some retain dense red clot and others have lost much of their blood. GCTB can also develop ABC-like changes, so examine the solid tissue."},
+{...distribution,t:"Clusters in a septum",
+s:"Look for groups of pink multinucleated giant cells beside the blood on the left. Select GCTB to compare their more even distribution in solid tumor."},
+{...stroma,t:"Unlined space",
+s:"Red cells abut a fibrous septum with bland spindle cells. There is no continuous endothelial lining. Compare the spindle cell nuclei with the rounder stromal nuclei in GCTB."},
+{id:'reactive-bone',t:"Reactive woven bone",x:-83.8,y:1221.1,w:880,pl:0,
+s:"Follow the branching pink spicules through the septum. Look for plump osteoblasts along their edges and scattered osteocytes embedded in the new bone."}
 ]},
 {id:'mfs',name:'Myxofibrosarcoma',short:'Myxofibrosarcoma',type:'Tumors',system:'Musculoskeletal',compareWith:'lgfms',compareLabel:'MFS',stains:['muc4'],
 aliases:'MFS superficial soft tissue sarcoma subcutaneous fat thigh myxoid spindle cells pleomorphism curvilinear vessels pseudolipoblast MUC4',
@@ -13033,7 +13063,7 @@ np=mx(sstep(0,-0.5,c),sstep(1294,1298,Y)*sstep(1315,1312,Y)*sstep(71,69,s*X))}
 else{cw=kneeCart(K,X,Y,fem);np=fem?sstep(1225,1228,Y):sstep(1274,1270,Y)}}}
 const u=(Y-y0)/(y1-y0),m=sstep(0.1,0.3,u)*sstep(0.9,0.7,u);
 bone(x,y,px,dep+0.07*mx(cw,np),mix(mn(ct,1),ct,m),red,1-0.92*m,dep===-d?sh:null);if(cw>0.5&&gLab==='Cortical bone')gLab='Subchondral bone'};
-if(s<0)addGct(K);else addOsteo(K);
+if(s<0){addGct(K);addAbc(K)}else addOsteo(K);
 addEcdBone(K);
 if(s>0)addOA(K);
 femora[s]=add('Femur',fm,0,kb(fm,5,0.3,875,1265,true));NEW(add('Femur',fc,0,kb(fc,5,0.3,875,1265,true)));
@@ -17386,6 +17416,152 @@ $N[61]=0.24;$N[62]=0.255+0.12*sqrt(red);$N[63]=0.04;$N[64]=t;
 const D=0.85*($N[61]-MWXE)+0.7*$N[62]+0.82*$N[63],
 w=-Math.log(1-(1-t)*(1-exp(-D)))/D;
 $N[58]=mix(MWXE,$N[61],w);$N[59]=w*$N[62];$N[60]=w*$N[63];
+}
+function addAbc(K){
+const sh=SP([[-94,1188],[-86.2,1189.7],[-82,1194],[-77.2,1197.3],
+[-75.1,1200],[-73.9,1204],[-73.6,1207.5],[-74.7,1211],[-73.5,1216],[-74.7,1220],
+[-76.1,1226],[-80,1229.2],[-82.5,1233.1],[-87.4,1235.2],[-94,1233.6],
+[-97.2,1229.2],[-102,1227],[-104.6,1221],[-103.5,1215],[-105.6,1210],
+[-104.9,1203.3],[-101.8,1199],[-101,1193.6],[-98.6,1190]],1.4,false,0.22);
+NEW(add('Femur',sh,0.39,abcMass,{path:'abc',K}))
+}
+function abcWall(x,y,d){
+const u=0.8*x+0.6*y+3550*(vnoise(x/5400,y/4600,6130)-0.5)+450*(vnoise(x/930,y/1250,6131)-0.5),
+v=0.8*y-0.6*x+3450*(vnoise(x/4500,y/5400,6132)-0.5)+480*(vnoise(x/1350,y/1070,6133)-0.5),
+width=105+400*vnoise(x/2100,y/1540,6134);
+voroB(u,v,6200,0.93,6135,1060);
+let wall=width-$N[15];
+if(wall>100){
+voroB(u,v,1570,0.91,6136,295);
+wall=mn(wall,sMax(490-wall,120-$N[15]+470*(vnoise(x/1120,y/950,6137)-0.35),145))
+}
+return sMax(wall,1000*d+450+width,450)+72*(vnoise(x/167,y/194,6138)-0.5)+
+17*(vnoise(x/39,y/31,6139)-0.5)
+}
+function abcFill(x,y,retention){
+const cloud=0.52*vnoise(x/2800,y/1780,6140)+0.32*vnoise(x/720,y/390,6141)+
+0.16*vnoise(x/166,y/91,6142);
+return 0.06+0.91*sstep(0.27,0.73,cloud+0.52*(retention-0.5))
+}
+function abcRed(x,y,px,dx,dy,i,j,wall,o,retention){
+const u=x-dx,v=y-dy;
+if(h2(i,j,6159)>abcFill(u,v,retention))return 0;
+if(wall> -22&&abcWall(u,v,sdf(o.sh,u/1000,v/1000))> -3.6)return 0;
+return redFree(dx,dy,px,3.52,hi(i,j,6160))
+}
+function abcBlood(x,y,px,wall,o,retention){
+const fill=abcFill(x,y,retention),fine=det(px,1.3,4);
+$N[4]=0.08+0.04*fill;
+oR=(0.762+0.08*fill)*fill;
+if(fine){
+voro2(x,y,6.52,0.69,6158);
+let r=$N[7]<5.7?abcRed(x,y,px,$N[8],$N[9],vI,vJ,wall,o,retention):0;
+if($N[16]<5.7)r=mx(r,abcRed(x,y,px,$N[37],$N[38],wI,wJ,wall,o,retention));
+oR=mix(oR,0.17*fill-Math.log(1-0.71*mn(1,r))/0.82,fine);
+$N[4]+=fine*(0.04*fill+0.07*speck(x/3,y/3));$N[6]=0.044*r*fine
+}
+gLab='Aneurysmal bone cyst · blood-filled space'
+}
+function abcBone(x,y,wall){
+const amount=vnoise(x/670,y/810,6143),
+seam=vnoise(x/330,y/260,6144)+0.21*vnoise(x/88,y/78,6145)-0.605;
+return sMin(wall-52,480*(0.24*(amount-0.32)-abs(seam)),44)
+}
+function abcGiant(x,y,o){
+voro(x,y,69,0.82,6146);
+if($N[7]>38)return -40;
+const i=vI,j=vJ,dx=$N[8],dy=$N[9],p=o.giants,k=((i+13*j)&63)*5;
+if(p[k]!==i||p[k+1]!==j){
+p[k]=i;p[k+1]=j;p[k+2]=0;
+const h=hi(i,j,6146),u=(i+0.5+((h&65535)/65536-0.5)*0.82)*69,
+v=(j+0.5+((h>>>16)/65536-0.5)*0.82)*69,
+cluster=sstep(0.36,0.64,vnoise(u/205,v/185,6147)),
+r=mn(15+11*h2(i,j,6148),cellInr(i,j,69,0.82,6146)-3.5);
+if(r>12&&h2(i,j,6149)<cluster*0.92){
+const d=sdf(o.sh,u/1000,v/1000),w=abcWall(u,v,d);
+if(w>r*1.65&&w<225&&d< -0.35&&abcBone(u,v,w)< -r*1.5){
+const a=PI*h2(i,j,6150);
+p[k+2]=r;p[k+3]=cos(a);p[k+4]=sin(a)
+}
+}
+}
+if(!p[k+2])return -40;
+const u=dx*p[k+3]+dy*p[k+4],v=dy*p[k+3]-dx*p[k+4];
+return p[k+2]-hyp(u,1.24*v)+5*(vnoise(x/13,y/12,6151)-0.5)+1.5*(vnoise(x/4,y/5,6152)-0.5)
+}
+function abcSite(i,j,k,o){
+const p=o.nuclei,h=hi(i,j,6153),
+x=(i+0.5+((h&65535)/65536-0.5)*0.73)*8.6,
+y=(j+0.5+((h>>>16)/65536-0.5)*0.73)*8.6,
+room=cellInr(i,j,8.6,0.73,6153);
+p[k]=i;p[k+1]=j;p[k+2]=0;
+if(room<2.3)return;
+const d=sdf(o.sh,x/1000,y/1000);
+if(d> -1.1&&metaphysisRoom(x,y,o,d)<6)return;
+const wall=abcWall(x,y,d);
+if(wall<6)return;
+const giant=abcGiant(x,y,o),bone=abcBone(x,y,wall),
+t=h2(i,j,6154),z=h2(i,j,6155);
+let kind=1,c=1,s=0;
+if(giant>4.25)kind=2;
+else if(giant> -4||abs(bone)<4)return;
+else if(bone>0){
+if(t>0.24||room<3.4)return;
+kind=4
+}else if(bone> -14)kind=3;
+else if(t>0.36+0.52*vnoise(x/306,y/280,6156))return;
+const a=kind===1?1.2*(z-0.5):PI*z;
+if(kind===1){fibDir(x,y);c=$N[101];s=$N[102]}
+p[k+2]=kind;p[k+3]=c*cos(a)-s*sin(a);p[k+4]=s*cos(a)+c*sin(a);
+p[k+5]=mn(room,kind===1?5.7:3.5+0.6*z);
+p[k+6]=mn(0.83*room,kind===1?1.32+0.91*t:2.42+0.55*t);
+p[k+7]=z
+}
+function abcCells(x,y,px,o){
+voro(x,y,8.6,0.73,6153);
+const i=vI,j=vJ,dx=$N[8],dy=$N[9],p=o.nuclei,k=((i+23*j)&255)*8;
+if(p[k]!==i||p[k+1]!==j)abcSite(i,j,k,o);
+const kind=p[k+2];
+if(!kind)return;
+const c=p[k+3],s=p[k+4],r=p[k+5],b=p[k+6],z=p[k+7],
+u=dx*c+dy*s,v=dy*c-dx*s,q=hyp(u/r,v/b);
+if(kind===4){
+const lacuna=aa((1-q)*b,px);
+$N[4]=mix($N[4],0.1,lacuna);$N[3]=mix($N[3],nucl(u,v,r*0.74,b*0.58,1,0,px,2,0.18),lacuna);
+return
+}
+const n=nucl(u,v,r,b,1,0,px,1.84+0.36*z,kind===1?0.34:0.62);
+if(kind!==2){
+const body=aa((1.64-q)*b,px+0.7);
+$N[3]+=body*(kind===3?0.22:0.07);
+$N[4]=mix($N[4],0.31+0.12*z,body);
+if(kind===3&&body>0.5)gLab='Aneurysmal bone cyst · osteoblast'
+}
+$N[3]=mx($N[3],n);$N[4]=mix($N[4],0.17,$N[22])
+}
+function abcMass(x,y,px,d,o){
+const room=metaphysisRoom(x,y,o,d);
+if(room<0)return metaphysisRemnant(x,y,px,d,room);
+const wall=abcWall(x,y,d);
+if(wall<0)return abcBlood(x,y,px,wall,o,h2(vI,vJ,6157));
+const detail=det(px,1.25,6),large=det(px,10,45);
+if(large&&!o.giants){
+o.giants=new Float64Array(64*5);o.nuclei=new Float64Array(256*8);
+retainFields(o,'giants','nuclei')
+}
+const giant=large?abcGiant(x,y,o):-40,profile=large*aa(giant,px+0.25),
+bone=aa(abcBone(x,y,wall),px+0.4)*(1-profile),
+cells=vnoise(x/306,y/280,6156);
+gLab=giant>0?'Aneurysmal bone cyst · osteoclast-like giant cell':
+bone>0.5?'Aneurysmal bone cyst · reactive woven bone':'Aneurysmal bone cyst · fibrous septum';
+const H=mix(mix(0.114+0.091*cells,0.26,profile),0.147,bone),
+E=mix(mix(0.47-0.13*cells,0.702,profile),1.095,bone);
+if(!detail){$N[3]=H;$N[4]=E;return}
+const grain=speck(x/2,y/2)*det(px,0.55,2.5);
+$N[3]=mix(mix(0.053,0.115,profile),0.118,bone);
+$N[4]=mix(mix(0.52-0.14*cells+0.39*(fibTex(x,y)-0.5),0.79,profile),1.16,bone)+0.13*grain;
+abcCells(x,y,px,o);
+$N[3]=mix(H,$N[3],detail)-0.05*detail*(1-detail);$N[4]=mix(E,$N[4],detail)
 }
 function addACC(){
 const sh=mkShape(crSpline([[-64.4,669.3],[-60.1,660.8],[-56,656.4],[-51.8,654.8],
@@ -26900,26 +27076,26 @@ const sh=SP([[98,1173],[103,1169],[113,1171],[116,1174],[121,1176],[122,1180],
 [87,1197],[88,1191],[92,1189],[96,1183]],1.4,false,0.25);
 NEW(add('Femur',sh,0.39,osMass,{path:'osteo',K}))
 }
-function osShaft(y){return sstep(1226000,1148000,y)}
-function osRoom(x,y,o,d){
+function metaphysisShaft(y){return sstep(1226000,1148000,y)}
+function metaphysisRoom(x,y,o,d){
 if(d< -1.1)return 1e3;
 const z=femurDepth(x,y,d);
 if(z>640)return z;
-const m=osShaft(y),dep=o.K.dF(x/1000,y/1000);
+const m=metaphysisShaft(y),dep=o.K.dF(x/1000,y/1000);
 if(dep>1+4*m)return femurMargin(x,y,o,z,false,0.07*(1-0.92*m));
 if(dep>0.07&&abs(z)<81){
 const axis=boneAxes.Femur,span=axis[2]-axis[1];
 voro(x-axis[0]*span,y-0.82*span,230,0.8,31);
 if($N[7]<30&&$N[7]<mn(20+10*h2(vI,vJ,32),cellInr(vI,vJ,230,0.8,31)-3))
-return osHostSite(x-$N[8],y-$N[9],o,z);
+return metaphysisHostSite(x-$N[8],y-$N[9],o,z);
 if(abs(z)<17){
 voro(x,y,24,0.76,1133);
-if($N[7]<5.6&&h2(vI,vJ,1134)<0.81)return osHostSite(x-$N[8],y-$N[9],o,z)
+if($N[7]<5.6&&h2(vI,vJ,1134)<0.81)return metaphysisHostSite(x-$N[8],y-$N[9],o,z)
 }
 }
 return z<=0?-1:z
 }
-function osHostSite(x,y,o,z){
+function metaphysisHostSite(x,y,o,z){
 return femurDepth(x,y,sdf(o.sh,x/1000,y/1000))<=0?-1:mx(0,z)
 }
 function osProduction(x,y){
@@ -26945,7 +27121,7 @@ y=(j+0.5+((h>>>16)/65536-0.5)*0.71)*64,
 z=h2(i,j,4221),q=h2(i,j,4222),a=TAU*h2(i,j,4223);
 p[k]=i;p[k+1]=j;p[k+2]=0;
 if(z>0.65||osLace(x,y,osProduction(x,y))>3||
-osRoom(x,y,o,sdf(o.sh,x/1000,y/1000))<25)return;
+metaphysisRoom(x,y,o,sdf(o.sh,x/1000,y/1000))<25)return;
 const kind=z<0.084?2:z>0.48?3:1,r=kind===2?7.7:kind===3?13.5:8.4+4.5*q;
 if(cellInr(i,j,64,0.71,4220)<r+7.6)return;
 p[k+2]=kind;p[k+3]=cos(a);p[k+4]=sin(a);p[k+5]=r;
@@ -27001,7 +27177,7 @@ p[k]=i;p[k+1]=j;p[k+2]=0;
 const amount=osProduction(x,y),lace=osLace(x,y,amount);
 if(q>sstep(12,-1,lace)*0.68+0.22)return;
 const r=mn(cellInr(i,j,13,0.74,4225)-0.1,osBig(x,y,o,true,1)-1.7);
-if(r<2.32||osRoom(x,y,o,sdf(o.sh,x/1000,y/1000))<7.1)return;
+if(r<2.32||metaphysisRoom(x,y,o,sdf(o.sh,x/1000,y/1000))<7.1)return;
 const a=PI*(1.27*vnoise(x/103,y/163,4229)+h2(i,j,4230)*(0.52+0.4*amount));
 p[k+2]=mn(r,4.1+3.76*z);p[k+3]=mn(r,(2.39+2.33*z)*(0.86+0.28*t));
 p[k+4]=cos(a);p[k+5]=sin(a);p[k+6]=t;p[k+7]=q;p[k+8]=z
@@ -27025,13 +27201,14 @@ if($N[22]>0.4)gLab='Osteosarcoma · malignant osteoblast'
 }
 }
 }
-function osMass(x,y,px,d,o){
-const room=osRoom(x,y,o,d);
-if(room<0){
+function metaphysisRemnant(x,y,px,d,room){
 if(room===-1)return false;
-const a=0.07*(1-0.92*osShaft(y))*sstep(640,85,femurDepth(x,y,d));
-$N[70]=0;gLab='Trabecular bone';trabMatrix(x,y,px,trabN(x,y),a);return
+const a=0.07*(1-0.92*metaphysisShaft(y))*sstep(640,85,femurDepth(x,y,d));
+$N[70]=0;gLab='Trabecular bone';trabMatrix(x,y,px,trabN(x,y),a)
 }
+function osMass(x,y,px,d,o){
+const room=metaphysisRoom(x,y,o,d);
+if(room<0)return metaphysisRemnant(x,y,px,d,room);
 osTumor(x,y,px,o);
 if(room<57&&d> -0.31&&o.K.dF(x/1000,y/1000)<0){
 const w=sstep(0,57,room),H=$N[3],E=$N[4],R=oR,part=gLab;

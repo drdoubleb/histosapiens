@@ -10,7 +10,7 @@ function addGct(K){
   NEW(add('Femur',sh,0.36,gctMass,{path:'gct',K}))
 }
 
-// Both femoral tumors share this margin. Marrow gives way at the scale of whole fat cells. The last trabeculae
+// The distal femoral lesions share this margin. Marrow gives way at the scale of whole fat cells. The last trabeculae
 // use exactly the field of the neighbouring femur, tapering out towards
 // the interior.
 function femurDepth(x,y,d){

@@ -422,7 +422,7 @@ const markers={
   okc:/Odontogenic keratocyst · /,dnmb:/Nodular medulloblastoma · /,
   gbm:/Glioblastoma/,med:/Medulloblastoma/,
   ftc:/follicular thyroid carcinoma/i,lung:/Lung adenocarcinoma/,
-  gct:/Giant cell tumor/,
+  gct:/Giant cell tumor/,abc:/Aneurysmal bone cyst/,
   idc:/Invasive ductal carcinoma|Ductal carcinoma in situ|Metastatic breast carcinoma/,
   rcc:/Clear cell (?:RCC|renal cell carcinoma)/i,
   athero:/Atheroma|Atherosclerosis/,
@@ -494,6 +494,11 @@ const findings=new Map([
   ['Infiltrating cortex','infiltrating edge'],['Geographic necrosis','geographic necrosis'],
   ['Pseudopalisading','pseudopalisading cells'],['Microvascular proliferation','glomeruloid microvascular proliferation'],
   ['Pleomorphism and mitosis','mitotic figure'],['Osteoclast-like giant cell','osteoclast-like giant cell'],
+  ['gct/metaphyseal-pattern','mononuclear stromal cells'],['gct/giant-cell-distribution','osteoclast-like giant cell'],
+  ['gct/stromal-cells','mononuclear stromal cells'],['abc/tumor-and-trabeculae','Fatty marrow'],
+  ['abc/thin-cortex','fibrous septum'],['abc/metaphyseal-pattern','blood-filled space'],
+  ['abc/giant-cell-distribution','osteoclast-like giant cell'],['abc/stromal-cells','fibrous septum'],
+  ['abc/reactive-bone','reactive woven bone'],
   ['Matrix mineralization','mineralized matrix'],['Lace-like osteoid','malignant osteoid'],
   ['Pleomorphic osteoblasts','pleomorphic tumor cell'],['Tripolar mitosis','atypical mitosis'],
   ['Hemorrhage and hemosiderin','hemorrhage'],['Angular tubules and nests','angular tubule'],
@@ -551,12 +556,13 @@ for(const c of selected){
         const q=E.identify(x,y,0.25);
         assert.equal(q.organ+' / '+q.part,target,tag)
       }
-      // These comparison stops show uninvolved bowel, outer layers or deep muscle.
+      // These comparison stops show uninvolved tissue.
       // Confirm normal tissue throughout each field at the finer scales.
       const spared=c.id==='uc'&&st.id==='terminal-ileum'||
         c.id==='crohn'&&(st.id==='interval'||st.id==='rectum')||
         c.compareGroup==='colon-cancer'&&st.id==='free-serosa'||
         c.id==='earlycolon'&&st.id==='mesocolic-attachment'||
+        c.id==='abc'&&st.id==='tumor-and-trabeculae'||
         c.id==='psn'&&st.id==='edge';
       const marker=!target&&markers[member||c.id];
       if(marker)for(const id of [c.id,'']){
@@ -621,6 +627,31 @@ if(selected.some(c=>c.id==='earlycolon'||c.id==='colon')){
   for(const id of ['transverse-colon-primary','wall-depth','mesocolic-attachment','free-serosa']){
     const views=stages.map(c=>{const {x,y,w,h,pl}=c.stops.find(s=>s.id===id);return [x,y,w,h,pl]});
     assert.deepEqual(views[0],views[1],id)
+  }
+}
+// Register the two distal femur cases down to the edge of a blood space.
+// The cyst thins the cortex but leaves its outer shell and muscle intact.
+if(selected.some(c=>c.id==='abc'||c.id==='gct')){
+  const pair=['gct','abc'].map(id=>cases.find(c=>c.id===id));
+  assert.equal(pair[0].compareWith,pair[1].id);
+  for(const id of ['right-distal-femur','tumor-and-trabeculae','metaphyseal-pattern','giant-cell-distribution','stromal-cells']){
+    const views=pair.map(c=>{const {x,y,w,h,pl}=c.stops.find(s=>s.id===id);return [x,y,w,h,pl]});
+    assert.deepEqual(views[0],views[1],id)
+  }
+  E.setPlane(0);
+  for(const sex of [0,1]){
+    E.setSex(sex);E.setPathology('');
+    const at=(x,y)=>E.identify(x,y,0.25),
+      outside=()=>[at(-74000,1203000),at(-73000,1203000),at(-81000,1263200),at(-81000,1264100),at(83000,1244000)],
+      control=outside();
+    assert.equal(control[0].part,'Cortical bone');
+    assert.equal(control[1].part,'Skeletal muscle');
+    assert.equal(at(-74500,1203000).part,'Cortical bone');
+    E.setPathology('abc');
+    assert.deepEqual(outside(),control);
+    assert.match(at(-84183,1227840).part,/blood-filled space/);
+    E.setPathology('gct');
+    assert.match(at(-84183,1227840).part,/mononuclear stromal cells/)
   }
 }
 if(focused){
