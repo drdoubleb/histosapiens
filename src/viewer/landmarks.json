@@ -252,7 +252,7 @@
     ["Posterior pituitary","Pituitary",-11.1,111.9,12500,1,-1,"Pituitary · posterior lobe","pars nervosa neurohypophysis"],
     ["Optic chiasm","Brain",-17.85,101.65,25000,1,-1,"Optic chiasm","visual pathway optic chiasma"],
     ["Fourth ventricle","Brain",30.45,119.85,36000,1,-1,"Fourth ventricle","brainstem csf ventricular system"],
-    ["Cerebellum","Brain",51.45,131.75,75000,1,-1,"Cerebellum","brain hindbrain vermis"],
+    ["Cerebellum","Brain",52,117,90000,1,-1,"Cerebellum","brain hindbrain vermis"],
     ["Optic nerve","Eye and orbit",-37.45,112.85,43000,1,-1,"Optic nerve","second cranial nerve cn ii"],
     ["Eye","Head",-71.05,116.35,43000,1,-1,"Eye","eyeball globe"],
     ["Sclera","Eye and orbit",-75.95,106.55,13000,1,-1,"Eye · sclera","outer coat"],

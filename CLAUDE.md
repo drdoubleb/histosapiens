@@ -1,6 +1,6 @@
 # Working on Histo sapiens
 
-Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 1867 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
+Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 1866 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
 
 The owner is a pathologist. He reads the slide, not the code, and the audience is other pathologists. What matters is that the histology is right at every magnification and that zooming is smooth.
 
@@ -147,8 +147,11 @@ Remove an item in the pull request that does it.
   - Left as plain bands: the posterior median septum, the pia of the optic nerve and the sheaths of the nerve roots.
   - At the side of the foramen magnum (13.3, 166 coronal) marrow of the occipital bone reaches the epidural fat without a cortex.
 - **Vermis, tentorium and quadrigeminal cistern** (sagittal)
-  - The outline of the vermis (`vermis` in `src/07_sagittal.js`) still runs up through the tentorium in front. `cutCerebellum` lowers it to `tip`, because the folds and Purkinje cells are laid out from the topmost point of the outline and all move if it is redrawn. If the tentorium moves, move `tip` with it. `tools/cerebellum.js` checks the layers from the occipital lobe down to the folia.
-  - The cistern and the space over the tentorium are cut into the cerebrum like sulci: they stand last in `scl`, so that `scl[3]` stays the calcarine sulcus. The front of `cistern` runs hidden beneath the organs that border it. If one of them moves, `tools/diencephalon.js` finds bare tissue or a closed passage.
+  - The tentorium falls at about 48° from below the splenium to the confluence and the straight sinus is 56 mm long. Adult ranges are 27 to 52° and 40 to 70 mm. `tools/cerebellum.js` measures both and checks the layers from the occipital lobe down to the folia. `tools/diencephalon.js` keeps the cistern between 2 and 6.5 mm deep behind the colliculi. An earlier version had a nearly level tentorium, a low vermis and a cistern as tall as the midbrain and pons. Compare the proportions of a new space with a real midsagittal section before drawing its details.
+  - If the outline of the vermis (`vermis` in `src/07_sagittal.js`) or a fissure changes, all folds and Purkinje cells move, because they are laid out from the topmost point. Then look again at the margin of the medulloblastoma (53.3, 124.95), the folds beside it and the places in `tools/cerebellum.js`.
+  - The lower border of the cerebrum (`cer`) follows the tentorium with fluid between. If one moves, move the other.
+  - The vermis is about 70 mm tall, against about 45 mm in life, because the brainstem in front of it is drawn too long. The colliculi alone take up 22 mm, against about 13 mm. To correct it, shorten both together.
+  - The cistern is cut into the cerebrum like a sulcus: it stands last in `scl`, so that `scl[3]` stays the calcarine sulcus. The front of `cistern` runs hidden beneath the organs that border it. If one of them moves, `tools/diencephalon.js` finds bare tissue or a closed passage.
   - `lined` gives an organ a pia where the cistern's fluid lies against it. The two shapes in `fills` keep the white matter in the angles between callosum, fornix and tela, and `lined` leaves out the pia where they cover an edge.
   - `third` runs close behind the end of the plexus, and the tela choroidea down to the pineal gland is a band outside it. If the plexus moves, move the points of `third` between x 16.6 and 18.2 with it.
   - Left out: the great cerebral vein and the internal cerebral veins, the quadrigeminal arteries and the trochlear nerves.
