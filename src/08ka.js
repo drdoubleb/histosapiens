@@ -118,7 +118,7 @@ function kaWall(x,y,px,dB,o){
   // lesion has superficial fibrosis beneath the remaining lobules.
   const blend=sstep(o.radius,o.radius-340,r)*sstep(-235,-117,b);
   if(blend){
-    sccStroma(u,d,px,-b,o.edge);
+    sccStroma(u,d,px,-b,o.edge,false);
     gLab=gLab==='Squamous cell carcinoma · stromal lymphocyte'?'Keratoacanthoma · lymphocyte':'Keratoacanthoma · inflamed stroma';
     if(blend===1)return
   }

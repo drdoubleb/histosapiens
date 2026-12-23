@@ -369,7 +369,7 @@ const markers={
   hgsc:/(?:High-grade serous carcinoma|Metastatic serous carcinoma|STIC) · /,
   pv:/PV · /,et:/ET · /,'pre-pmf':/Pre-PMF · /,pmf:/PMF · /,cml:/CML · /,
   porokeratosis:/Porokeratosis · /,alopecia:/Alopecia areata · /,'lichen-sclerosus':/Lichen sclerosus · /,
-  tonguescc:mucosalScc,larynxscc:mucosalScc,
+  tonguescc:mucosalScc,larynxscc:mucosalScc,glotticscc:mucosalScc,
   skinscc:/Actinic keratosis|SCC in situ|Squamous cell carcinoma · |Solar elastosis/,ka:/Keratoacanthoma · /,
   uc:/UC · /,crohn:/Crohn’s · /,
   celiac:/Celiac disease · /,alzheimers:/Alzheimer · /,oa:/Osteoarthritis · /,
@@ -416,6 +416,7 @@ const pdacAnatomy=new Map([
 const findings=new Map([
   ['tonguescc/dyskeratosis','dyskeratosis'],['tonguescc/muscle-invasion','invasive nest'],
   ['larynxscc/mitosis','mitotic figure'],['larynxscc/reinkes-space','invasive nest'],
+  ['glotticscc/paraglottic-space','invasive nest'],['glotticscc/leading-edge','invasive nest'],
   ['ka/mature-crater','keratin plug'],['ka/involuting-crater','keratin plug'],
   ['ka/keratin-cyst','keratin cyst'],['ka/fibrosis','superficial fibrosis'],
   ['skinscc/actinic-keratosis','Actinic keratosis'],['skinscc/scc-in-situ','SCC in situ'],

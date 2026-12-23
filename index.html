@@ -1334,6 +1334,7 @@ s:"An individual cell has dense red cytoplasm and a small dark nucleus. This pre
 s:"Look for small nests between the long pink muscle fibers at the deep edge. Switch to Normal to trace the uninterrupted fibers across the same field."}
 ]},
 {id:'larynxscc',name:'Squamous cell carcinoma of the larynx',short:'Larynx SCC',type:'Tumors',system:'Respiratory',detail:'Glottis · true vocal fold',
+compareGroup:'glottis',compareLabel:'Early',
 aliases:'larynx SCC laryngeal cancer glottic SCC squamous carcinoma vocal cord vocal fold glottis head and neck Reinke space dysplasia',
 summary:'Follow a small glottic carcinoma from the squamous lining of a true vocal fold into the loose connective tissue of Reinke’s space.',
 stops:[
@@ -1342,11 +1343,31 @@ s:"Compare the two sides of the airway. A thick, irregular plaque interrupts the
 {id:'dysplasia',t:"High-grade squamous dysplasia",x:1.37,y:237.81,w:776,h:965,pl:0,
 s:"Follow the lining downwards. The orderly basal row disappears and enlarged dark nuclei reach the surface. This loss of maturation is easiest to see beside the intact lining above."},
 {id:'reinkes-space',t:"Invasion of Reinke’s space",x:1.9539,y:238.7466,w:1640,h:1650,pl:0,
-s:"Switch to Normal to find the pale space between the epithelium and the vocal ligament. Returning to the tumor reveals narrow cords and separate nests in that space. The ligament on the right remains intact."},
+s:"Switch to Normal to find the pale space between the epithelium and the vocal ligament. In Early, narrow cords and separate nests occupy this space. Compare the intact ligament on the right with the same field in Advanced."},
 {id:'keratin-pearl',t:"Focal keratinization",x:1.8072,y:238.6055,w:231,pl:0,
 s:"A small pearl of laminated keratin sits within this nest. The surrounding cells flatten around it. Most of the smaller nests in this tumor lack a pearl."},
 {id:'mitosis',t:"Mitosis in an invasive nest",x:2.1342,y:239.2472,w:123,pl:0,
 s:"Look for two groups of condensed chromosomes in the dividing cell. Compare the large, variably shaped tumor nuclei with the small round lymphocytes in the adjacent stroma."}
+]},
+{id:'glotticscc',name:'Advanced glottic squamous cell carcinoma',short:'Advanced glottic SCC',type:'Tumors',system:'Respiratory',detail:'Larynx · paraglottic spread',
+compareGroup:'glottis',compareLabel:'Advanced',
+aliases:'advanced glottic SCC deep laryngeal cancer vocal cord true fold vocal ligament vocalis thyroarytenoid muscle paraglottic space T3',
+summary:'Follow a glottic carcinoma through the vocal ligament and muscle into the paraglottic space. Switch between Normal, Early and Advanced to compare the same field.',
+stops:[
+{id:'deep-spread',t:"Deep glottic invasion",site:"Advanced glottic SCC",x:6.5,y:238.2,w:21200,h:17800,pl:0,
+s:"Start at the edge of the airway on the left. Trace the purple tongues of tumor out through the pink muscle and up alongside the laryngeal ventricle. Switch to Early to see how little of this extent is apparent at the surface."},
+{id:'true-fold',t:"Surface of the true fold",x:1.8072,y:238.6055,w:3800,h:4200,pl:0,
+s:"The two examples share the same dysplastic surface. Toggle between Early and Advanced and follow the nests to the right, away from the airway."},
+{id:'vocal-ligament',t:"Invasion of the vocal ligament",x:2.665,y:238.92,w:2170,h:1970,pl:0,
+s:"Find the dense fibers of the vocal ligament in Normal. In Early, the nests stop short of it. In Advanced, several cords cross the ligament, leaving strips of fibers between them."},
+{id:'vocalis',t:"Invasion of the vocalis",x:4.18,y:239.19,w:2070,h:2100,pl:0,
+s:"The vocalis fibers run from front to back and appear as pink polygons in this section. Irregular nests with keratin pearls separate and replace groups of muscle fibers."},
+{id:'ventricle',t:"Spread beside the ventricle",x:10.88,y:235.52,w:7370,h:7910,pl:0,
+s:"Locate the white recess of the ventricle on the left. Follow the tumor upward through the thyroarytenoid muscle along the outer side of the recess."},
+{id:'paraglottic-space',t:"Paraglottic space",x:10.81,y:231.08,w:3720,h:2450,pl:0,
+s:"Nests extend beyond the upper edge of muscle into loose connective tissue. Paraglottic space invasion is a T3 feature in glottic carcinoma. Complete staging requires assessment of the full extent of disease."},
+{id:'leading-edge',t:"Small nest at the leading edge",x:10.704,y:230.455,w:460,pl:0,
+s:"At high power, look for the small island of atypical squamous cells. Spindle cells follow its contour and small lymphocytes collect in the surrounding stroma."}
 ]},
 {id:'lung',name:'Lung adenocarcinoma',short:'Lung cancer',type:'Tumors',system:'Respiratory',
 aliases:'primary lung cancer invasive pulmonary adenocarcinoma NSCLC non-small cell acinar papillary lepidic',
@@ -12697,6 +12718,7 @@ muscleX(x,y,px);if(abs(x)<5200){gOrg='Vocal fold';gLab='Vocalis muscle'}else gLa
 if(px<70){voroB(x,y,1700,0.75,606);const w=line($N[10],15,px)*det(px,24,70);if(w>0){if(w>0.5)gLab='Perimysium';$N[4]=mix($N[4],0.5,w);$N[3]=mix($N[3],0.05,w)}}})));
 both(s=>NEW(add('Larynx',SP(sgn([[8.2,228.8],[11,229.6],[14,230.7],[16.9,229.8],[17.1,232.6],[12.5,232.7],[8.6,233.6]],s),1),0,(x,y,px)=>{gLab='Loose connective tissue';fibro(x,y,px,0.42,613)})));
 addMucosalSCC(lx,false);
+addAdvancedGlotticSCC(lx);
 const tr=tubeOrg('Trachea and bronchi',S.trachea,'resp',{muc:mucTracheal,tm:250,tsm:1500,tmp:0,tad:500,ext:2.5,cut:14,mH:0.072,mE:0.421,axial:true,sero:false,mrgR:0});
 lx.join=[S.trachea];tr.join=[lxS];lx.mrg=[tr];tr.mrg=[lx];
 tr.fn=proximalAirway;
@@ -23437,7 +23459,7 @@ return
 }
 const blend=sstep(o.radius,o.radius-340,r)*sstep(-235,-117,b);
 if(blend){
-sccStroma(u,d,px,-b,o.edge);
+sccStroma(u,d,px,-b,o.edge,false);
 gLab=gLab==='Squamous cell carcinoma · stromal lymphocyte'?'Keratoacanthoma · lymphocyte':'Keratoacanthoma · inflamed stroma';
 if(blend===1)return
 }
@@ -28357,27 +28379,28 @@ const z=h2(vI,vJ,9413),f=h2(vI,vJ,9414),kind=h2(vI,vJ,9415),
 fit=cellInr(vI,vJ,size,0.81,9412)-0.24,
 a=mn(fit,ka?2.9+1.1*z:mix(3.25+2.74*z+0.48*outer,2.88,mature)),dx=$N[8],dy=$N[9],
 x=u-dx,y=v-dy,grain=speck(u/3.8,v/4.1);
+const radius=$N[7],i=vI,j=vJ;
 let h=0,clear=margin>17||edge(x,y)>a+0.48;
 if(clear&&gap<17){
 const t=x-near[0],b=y-near[1];
 clear=pearlDepth(t,b,near[2])>16+1.32*a
 }
 const red=!ka&&mature<0.4&&kind<0.041&&fit>3&&clear;
-if(a>1.36&&clear&&$N[7]<a+px){
-const angle=PI*h2(vI,vJ,9416)*(1-mature),c=cos(angle),s=sin(angle);
+if(a>1.36&&clear&&radius<a+px){
+const angle=PI*h2(i,j,9416)*(1-mature),c=cos(angle),s=sin(angle);
 if(red)h=nucl(dx,dy,2,1.68,c,s,px,2.85,0.08);
 else if(!ka&&mature<0.4&&kind>0.981&&a>3.5){
 const t=(dx*c+dy*s)/a,b=(dy*c-dx*s)/a,
 arm=hyp(abs(t)-0.43+0.32*b*b,0.43*b);
 h=3.1*aa(a*(0.272-arm+0.161*speck(t*4,b*6)),px);
-if($N[7]<a&&px<2)gLab=(mode>0.5?label:'Squamous cell carcinoma')+' · mitotic figure'
+if(radius<a&&px<2)gLab=(mode>0.5?label:'Squamous cell carcinoma')+' · mitotic figure'
 }else h=nucl(dx,dy,a,a*(ka?0.84:mix(0.57+0.39*f,0.62,mature)),c,s,px,ka?1.86:1.72+0.84*z,ka?0.49:0.18+0.71*f)
 }
 const rim=line($N[15],ka?0.48:0.59,px+0.24),
 bridge=det(px,0.34,0.95)*sstep(0.13,0.48,speck(u*1.24,v*1.24)),
 eos=ka?0.31+0.107*outer:mix(0.587-0.152*outer,0.638,mature),
 base=ka?0.043+0.117*outer:mix(0.127+0.106*outer,0.101,mature);
-const body=red?sstep(0,1.15,mn($N[15],fit+1.4-$N[7])):0;
+const body=red?sstep(0,1.15,mn($N[15],fit+1.4-radius)):0;
 $N[3]=mix($N[3],mix(base,0.056,body)+0.052*grain+0.066*tint+h,w)-0.084*w*(1-w);
 $N[4]=mix($N[4],mix(eos,1.14,body)+0.22*(z-0.5)+0.1*grain-0.13*mn(1,h)+rim*(ka?0.17:0.29*bridge-0.25),w);
 if(red){
@@ -28385,25 +28408,160 @@ oR=0.25*w*body;
 if(px<2&&body>0.5)gLab=(mode>0.5?label:'Squamous cell carcinoma')+' · dyskeratosis'
 }
 }
-function sccStroma(u,v,px,distance,edge){
+function sccFront(u,v,d){
+if(abs(d)>=12)return d;
+const r=voro(u,v,12.85,0.81,9412);
+return d+sstep(12,3,abs(d))*(0.71*(5.1-mn(10,r))+0.72*(vnoise(u/4,v/4,9447)-0.5))
+}
+function sccStroma(u,v,px,distance,edge,infiltrating=true){
 gLab='Squamous cell carcinoma · desmoplasia';
 const zone=sstep(148,22,distance),w=det(px,1.3,6),
 patch=sstep(0.19,0.77,vnoise(u/97,v/82,9417));
 fibro(u,v,px,(0.66-0.19*zone)*(1-0.043*sstep(3,7,px)),9418);
-if(px<5&&distance<19&&$N[3]>FIBH&&edge(u-$N[8],v-$N[9])>-8)$N[3]=FIBH;
+if(px<5&&$N[3]>FIBH){
+if(infiltrating){
+if(distance<78||distance<98&&edge(u-$N[8],v-$N[9])>-88)$N[3]=FIBH
+}else if(distance<19&&edge(u-$N[8],v-$N[9])>-8)$N[3]=FIBH
+}
+if(infiltrating&&distance<68){
+const wrap=sstep(68,4,distance)*(0.63+0.37*patch),fine=det(px,1.7,11),
+t=fine?distance+4*speck(u/49,v/57)+1.3*speck(u/13,v/21):0,
+weave=fine?fine*(0.31*speck(t/4.3,21+u/64)+0.21*speck(t/2.5,v/38)+0.086*speck(u/7,v/7)):0;
+$N[4]=mix($N[4],0.57+weave,wrap);
+if(fine&&distance<4)$N[4]*=1-sstep(4,0.3,distance)*fine*(0.27+0.23*speck(u/16,v/14));
+$N[3]+=wrap*(0.021+0.038*(1-w))
+}
 $N[3]+=(0.039+0.189*patch)*zone*(1-w);
 if(!w)return;
 voro(u,v,9.56,0.75,9419);
-const a=u-$N[8],b=v-$N[9];
-if($N[7]>4+px||h2(vI,vJ,9420)>0.87)return;
+const a=u-$N[8],b=v-$N[9],dx=$N[8],dy=$N[9],dice=h2(vI,vJ,9420),i=vI,j=vJ;
+if($N[7]>4+px||dice>0.87)return;
 const d=edge(a,b);
-if(d> -4.6||h2(vI,vJ,9420)>sstep(-148,-22,d)*(0.13+0.74*sstep(0.19,0.77,vnoise(a/97,b/82,9417))))return;
-const r=mn(3.1,cellInr(vI,vJ,9.56,0.75,9419));
-$N[3]+=w*nucl($N[8],$N[9],r,0.94*r,1,0,px,2.4,0.18);
+if(d> -4.6)return;
+if(infiltrating&&d> -63&&dice<0.30*sstep(-63,-9,d)){
+const nx=edge(a+7,b)-d,ny=edge(a,b+7)-d,len=hyp(nx,ny)||1,
+r=mn(4.35,cellInr(i,j,9.56,0.75,9419));
+$N[3]+=w*nucl(dx,dy,r,r*0.36,-ny/len,nx/len,px,1.52+0.58*h2(i,j,9451),0.32);
+return
+}
+if(dice>sstep(-148,-22,d)*(0.13+0.74*sstep(0.19,0.77,vnoise(a/97,b/82,9417))))return;
+const r=mn(3.1,cellInr(i,j,9.56,0.75,9419));
+$N[3]+=w*nucl(dx,dy,r,0.94*r,1,0,px,2.4,0.18);
 if($N[22]>0.5)gLab='Squamous cell carcinoma · stromal lymphocyte'
+}
+function glotticFront(){
+const sh=sccNestGrid([
+[1860,8970,67,2115,8870,79,2370,9035,114,2665,8920,157,2895,9050,95,3190,8860,222],
+[2012,8557,76,2212,8432,62,2496,8551,112,2700,8427,64,3090,8587,126,3493,8372,95],
+[2022,9225,68,2285,9392,109,2625,9318,83,2911,9511,127,3380,9422,188,3577,9182,137],
+[2244,9671,50,2473,9784,83,2740,9634,47],[2710,9218,64],[2359,8248,61],[2692,8118,42],
+[2830,9944,89,3110,9862,52,3231,10048,112],[3421,8114,43,3665,8023,84],
+[3157,8866,175,3670,8612,162,4180,9190,279,4704,8896,114,5215,9062,264,5572,8816,208],
+[3421,9389,121,3860,9693,176,4287,9543,90,4770,9781,212],[5084,9493,110,5586,9681,202],
+[3917,8366,126,4177,8468,74,4540,8374,180,4920,8638,93,5166,8321,143],
+[3355,9905,72,3613,10147,141,4113,10070,68],[3936,10287,47,4310,10535,92],
+[4546,10188,109],[4671,10347,54],[4406,8620,74],[3742,9224,83],[4924,9368,91],
+[5363,9082,128,5803,9351,171,6043,8992,375,6421,8903,202,6616,8463,178,7022,8183,244],
+[5572,8816,164,5805,8298,277,6224,8062,139,6500,8200,204],
+[5926,9699,88,6247,9412,126,6597,9563,233],[7195,9240,163,7543,9547,141],
+[5099,9999,105,5535,10157,166,5989,10025,101,6273,10234,106],[5387,10450,65],[6971,10018,91],
+[6446,8910,140,6948,8766,288,7300,8965,189,7822,8525,276,8334,8905,178,8898,8629,532],
+[7440,7845,106,7651,8027,108],[8207,7747,252,8791,7940,197,9328,7629,264],
+[7900,9234,149,8430,9427,182,8866,9157,304],[8156,8521,69],[8518,8370,115],
+[8720,7451,74,9012,7116,138],[9618,8833,153,9970,9301,81],[9117,9398,58],
+[8825,8699,203,9462,8273,236,9937,7612,299,9854,7063,287,10320,6734,160,10230,6150,186],
+[9268,8139,123,9368,7630,132],[9762,8118,131,10153,8464,405,10538,7953,169],
+[9126,9137,208,9460,8885,312,10005,9122,173,10456,9487,223,10849,9558,73],
+[8884,9173,174,9231,9782,134,9674,10069,217,10197,9978,104],
+[7860,9534,123,8068,9909,223,8549,10066,112],[8344,10286,86],[8885,10458,67],
+[10147,8424,395,10788,8832,212,10912,9160,122,11279,9367,83],
+[11047,8127,89,11408,8443,163,11426,8826,95],[11677,9128,42,11870,9159,62],
+[10381,10192,152,10850,10554,74],[10963,10052,74],[11328,9822,41],[9449,10514,100],
+[12239,8700,52],[11870,8026,69],[11481,9820,66,11614,10164,43],
+[11248,6312,186,11620,6692,305,12102,6393,159],[11980,6862,98,12265,7052,58],
+[10488,7595,141,10859,7129,469,10606,6567,132,10880,5520,244,10526,4956,185],
+[11149,7845,95,11246,7426,139,11698,7179,106],[11498,7595,44],[10055,8865,53],
+[10266,6127,194,10620,6052,166],[9653,6241,104,9921,5887,110,9825,5666,87],
+[10298,5698,153,10213,5289,110],[9608,6566,63],[10614,7366,79],
+[11358,6727,90,11565,6156,222],[11452,5562,111,11745,5237,133],
+[10629,5086,112,10785,4522,448,10360,3973,151,10592,3689,203,10476,3023,192],
+[11072,5267,114,11468,4839,181],[11215,4438,111,11462,3867,197,11161,3483,157],
+[10017,4415,71,10202,4640,113],[10103,3474,97],[9706,3217,48],
+[11381,3613,100,11607,3128,91],[11404,2821,164],[11798,4502,66],[11963,4215,49],
+[10476,3023,134,10869,2667,191,10609,2230,118,10831,1774,146,10694,1464,68,10810,1080,119],
+[10471,2837,94,10043,2657,155,10100,2251,85,9877,1958,76],
+[11105,2442,156,11383,2183,68,11203,1710,127,11285,1314,64],
+[10839,1112,74,10517,914,61,10580,674,46],[10294,1271,63,10178,1554,83],
+[11056,997,48,11240,836,33],[10704,455,28],[10480,568,32],[11435,1966,49]
+],1420,12400,10900,12);
+return (u,v)=>{
+const a=u+117*(vnoise(u/208,v/183,9561)-0.5)+39*(vnoise(u/48,v/64,9562)-0.5),
+b=v+116*(vnoise(u/188,v/212,9563)-0.5)+42*(vnoise(u/48,v/54,9564)-0.5);
+return sccFront(u,v,-sdf(sh,a,b))
+}
+}
+function advancedGlotticSCC(x,y,px,d,o){
+const v=y-230000;
+if(x<1510)return mucosalSCC(x,y,px,d,o);
+const edge=o.front||(o.front=glotticFront()),margin=edge(x,v);
+if(margin<0&&x<3400&&y>237300){
+const u=sAlong(o.wall,x,y)-92880,z=sdf(o.wall.sh,x/1000,y/1000)*1000;
+const nests=o.nests||(o.nests=mucosalNests(false));
+if(margin<=-148||abs(u)<1500&&nests.edge(u,z)>margin)return mucosalSCC(x,y,px,d,o)
+}
+if(margin<=-148)return false;
+if(margin>0){
+sccCells(x,v,px,margin,edge,o.deep,'Squamous cell carcinoma · invasive nest');
+return
+}
+if(margin< -25){
+for(const host of o.hosts){
+const f=sdf(host.sh,x/1000,y/1000);
+if(f>=host.ext)continue;
+if(host===o.muscle&&f< -0.2){
+voroB(x,y,52,0.8,477);
+const z=edge(x-$N[8],v-$N[9]);
+if(z< -68&&$N[10]>9*sstep(-148,-72,z))return false;
+break
+}
+if(margin> -68)break;
+gOrg=host.name;
+if(host.fn(x,y,px,f,host)===false)continue;
+const h=$N[3],e=$N[4],label=gLab,organ=gOrg,w=sstep(-148,-68,margin);
+$N[3]=$N[4]=0;sccStroma(x,v,px,-margin,edge);
+$N[3]=mix(h,$N[3],w);$N[4]=mix(e,$N[4],w);
+if(w<0.5){gLab=label;gOrg=organ}else gOrg='Larynx';
+return
+}
+}
+gOrg='Larynx';
+sccStroma(x,v,px,-margin,edge)
+}
+function addAdvancedGlotticSCC(wall){
+const sh=mkShape([0.6,237.3,8.8,236.6,8.8,230,12.7,230,12.7,241.3,0.6,241.3],1,0.2),
+hosts=ORG.filter(t=>t.name==='Larynx'&&!t.path&&t.sh.bx1>0),
+lesion=NEW({name:'Larynx',sh,ext:0,fn:advancedGlotticSCC,wall,hosts,muscle:hosts.find(t=>t!==wall&&sdf(t.sh,12,239)<0),path:'glotticscc',pearls:[[-426,444,26]],
+deep:[[9013,8520,119],[8652,8750,54],[10146,8475,81],[10730,4463,123],[10822,7093,91],[2665,8920,43],[4180,9190,82],[5805,8298,90],[6515,8185,52],[6597,9563,71],[8334,8905,41],
+[9854,7063,94],[10880,5520,68],[11468,4839,49],[10476,3023,73],[10869,2667,50]]});
+ORG.splice(ORG.indexOf(wall),0,lesion)
 }
 function sccRete(oral,t){
 return (330+60*sin(TAU*t/260+3*vnoise(t/700,1,391)))*(oral?0.55:0.42)
+}
+function sccNestGrid(paths,x0,x1,y1,step){
+const sh=mkShape([x0,0,x1,0,x1,y1,x0,y1],169,step);
+sh.d.fill(sh.band);
+for(const path of paths)for(let i=0;i<mx(1,path.length-3);i+=3){
+const [a,b,r,c=a,e=b,f=r]=path.slice(i),dx=c-a,dy=e-b,L=hyp(dx,dy),
+w=mx(r,f)+sh.band,h=sh.h,left=mx(0,floor((mn(a,c)-w-sh.x0)/h)),right=mn(sh.nx,(mx(a,c)+w-sh.x0)/h),
+top=mx(0,floor((mn(b,e)-w-sh.y0)/h)),bottom=mn(sh.ny,(mx(b,e)+w-sh.y0)/h);
+for(let j=top;j<bottom;j++)for(let k=left;k<right;k++){
+const u=sh.x0+k*h-a,v=sh.y0+j*h-b,p=j*sh.nx+k,
+d=L?ucap((u*dy-v*dx)/L,(u*dx+v*dy)/L,r,f,L):r-hyp(u,v);
+sh.d[p]=sMin(sh.d[p],-d,24)
+}
+}
+return sh
 }
 function mucosalNests(oral){
 const paths=oral?[
@@ -28448,19 +28606,7 @@ const paths=oral?[
 [288,384,18,341,511,42,499,488,33],[582,432,15,527,400,22],
 [235,587,21],[361,622,16],[837,383,23,923,317,36]
 ];
-const x0=oral?-2800:-1500,x1=oral?2040:1500,y1=oral?2310:940,
-sh=mkShape([x0,0,x1,0,x1,y1,x0,y1],169,oral?6:4);
-sh.d.fill(sh.band);
-for(const path of paths)for(let i=0;i<mx(1,path.length-3);i+=3){
-const [a,b,r,c=a,e=b,f=r]=path.slice(i),dx=c-a,dy=e-b,L=hyp(dx,dy),
-w=mx(r,f)+sh.band,h=sh.h,left=mx(0,floor((mn(a,c)-w-sh.x0)/h)),right=mn(sh.nx,(mx(a,c)+w-sh.x0)/h),
-top=mx(0,floor((mn(b,e)-w-sh.y0)/h)),bottom=mn(sh.ny,(mx(b,e)+w-sh.y0)/h);
-for(let j=top;j<bottom;j++)for(let k=left;k<right;k++){
-const u=sh.x0+k*h-a,v=sh.y0+j*h-b,p=j*sh.nx+k,
-d=L?ucap((u*dy-v*dx)/L,(u*dx+v*dy)/L,r,f,L):r-hyp(u,v);
-sh.d[p]=sMin(sh.d[p],-d,24)
-}
-}
+const sh=oral?sccNestGrid(paths,-2800,2040,2310,6):sccNestGrid(paths,-1500,1500,940,4);
 const outer=new Float32Array(sh.nx),cap=new Float32Array(sh.nx),base=new Float32Array(sh.nx);
 for(let k=0;k<sh.nx;k++){
 const u=sh.x0+k*sh.h,t=oral?$N[258]+22280-u:92880+u,
@@ -28480,17 +28626,43 @@ const under=v+read(cap,u);
 if(v<0)return under;
 const x=u+52*(vnoise(u/71,v/102,9501)-0.5)+14*(vnoise(u/25,v/31,9502)-0.5),
 y=v+48*(vnoise(u/105,v/96,9503)-0.5)+13*(vnoise(u/28,v/26,9504)-0.5);
-return mn(under,sMax(read(base,u)-v,-sdf(sh,x,y),oral?93:45))
+const d=mn(under,sMax(read(base,u)-v,-sdf(sh,x,y),oral?93:45));
+return v>225&&abs(d)<12?mix(d,sccFront(u,v,d),sstep(225,265,v)):d
 };
-const cuff=(u,v)=>{
-const d=edge(u,v);
-return d+sccCuffWidth(v)<5?0:d
-};
-return {edge,cuff,depth:(u,v)=>v+read(outer,u),end:(u,v)=>mn(edge(u,v),sccShoulder(oral,u,v))}
+return {edge,sh,depth:(u,v)=>v+read(outer,u),end:(u,v)=>mn(edge(u,v),sccShoulder(oral,u,v))}
 }
-function sccCuffWidth(v){return 148*(1-0.66*sstep(910,1540,v))}
+function sccMuscle(x,y,u,v,px,d,nests,probe=false){
+const sh=nests.sh;
+const strain=sstep(148,16,d)*sstep(680,1010,v),
+bend=strain*0.41,X=x-bend*(sdf(sh,u+44,v)-sdf(sh,u-44,v)),
+Y=y-bend*(sdf(sh,u,v+44)-sdf(sh,u,v-44)),w=vnoise(X/1300,Y/1300,471),
+a=w<0.36?Y:X,b=w<0.36?-X:Y,
+across=b+44*(vnoise(a/700,b/260,23)-0.5),i=floor(across/54),p=across-i*54,
+gap=mn(abs(p-(h2(i,0,24)-0.5)*19.44),abs(54-p+(h2(i+1,0,24)-0.5)*19.44)),
+width=strain*(8+16*vnoise(a/67,b/57,9515)),
+cleft=w<0.68?sstep(width+8,width-4,gap)*sstep(0,0.70,strain):0,
+tip=9+36*vnoise(a/125,b/37,9516)+(px<390?8*speck(a/37,b/19):0),
+keep=sstep(tip,tip+37,d)*(1-cleft)*sstep(660,950,v),
+muscle=mix(keep,1,sstep(80,148,d));
+if(probe)return muscle;
+if(!muscle)return;
+const l=gLab,h=$N[3],e=$N[4];
+$N[3]=$N[4]=0;
+tongueM(X,Y,mx(px,0.91*strain));
+const fat=gLab==='Adipose tissue'?sstep(9,32,d):0,keepTissue=mx(muscle,fat);
+let fixed=muscle;
+if(px<6&&h>0.17&&d>11&&d<134&&fat<1){
+voro(u,v,9.56,0.75,9419);
+const a=u-$N[8],b=v-$N[9];
+fixed=sccMuscle(x-$N[8],y-$N[9],a,b,px,-nests.edge(a,b),nests,true)
+}
+$N[3]=mix($N[3],h,sstep(0.99,0.26,mx(fat,fixed)));
+$N[4]=mix(e,$N[4],keepTissue);
+if(keepTissue<0.5||h>0.9&&mx(fat,fixed)<0.8)gLab=l
+}
 function sccShoulder(oral,u,v){
-return (oral?mn(u+2800,2040-u):1500-abs(u))-33-0.21*v-19*sin(v/28+1.5)-18*(vnoise(u/54,v/29,9509)-0.5)
+const offset=oral?33+0.21*v+19*sin(v/28+1.5):106-0.53*v+20*sin(v/19+0.7);
+return (oral?mn(u+2800,2040-u):1500-abs(u))-offset-24*(vnoise(u/54,v/29,9509)-0.5)
 }
 function sccNormalCell(oral,u,v,t,x,y){
 const j=sccRete(oral,t);
@@ -28500,7 +28672,10 @@ if(j-v<9)voro(x,y,6.3,0.92,657);
 else voro(x,y,12.5,0.85,655);
 return sccShoulder(true,u-$N[8],v-$N[9])<0
 }
-if(j-v<9)return sccShoulder(false,(floor(t/6.2)+0.5)*6.2-92880,j-4.5)<0;
+if(j-v<9){
+const k=floor(t/6.2);
+return sccShoulder(false,(k+0.5)*6.2-92880,j-4.5)<17*h2(k,1,9517)
+}
 const q=1-v/j;
 voro(t,v+2.2*j*(1-q*q*q)/3,12.5,0.85,392);
 return sccShoulder(false,u-$N[8],v-$N[9]/(1+2.2*q*q))<0
@@ -28510,26 +28685,34 @@ const oral=gPl===1,wall=o.wall,t=sAlong(wall,x,y),v=sdf(wall.sh,x/1000,y/1000)*1
 u=oral?$N[258]+22280-t:t-92880,h=mx(-v,0),a=oral?u-0.25*h-0.0003*h*h:u,
 side=oral?mn(a+2800,2040-a):1500-abs(a);
 if(side<=0||v<(oral?-940:-460))return false;
-const atEnd=v>=0&&side<138&&v<260;
+const atEnd=v>=0&&side<158&&v<250;
 if(atEnd&&sccNormalCell(oral,u,v,t,x,y))return false;
 const nests=o.nests||(o.nests=mucosalNests(oral)),top=v< -340?v:nests.depth(u,v);
 if(top<0){gOrg=oral?'Oral cavity':'Larynx · rima glottidis';gLab='Lumen';return}
 const edge=nests.edge,margin=edge(u,v);
 if(margin<0){
 if(top<112){sccKeratin(u,top,px);gLab='Squamous cell carcinoma · surface keratin';return}
-const spread=(oral?sccCuffWidth(v):148)*sstep(32,385,side);
+const spread=148*sstep(32,385,side);
 if(-margin>=spread)return false;
-sccStroma(u,v,px,-margin,oral&&v>910?nests.cuff:edge);
-if(!oral&&-margin>spread*0.48){
+sccStroma(u,v,px,-margin,edge);
+if(oral&&v>=700)sccMuscle(x,y,u,v,px,-margin,nests);
+else if(-margin>spread*0.48){
 const w=sstep(spread,spread*0.48,-margin),l=gLab,b=$N[3],c=$N[4];
 $N[3]=$N[4]=0;wall.fn(x,y,px,v/1000,wall);
 $N[3]=mix($N[3],b,w);$N[4]=mix($N[4],c,w);if(w>0.5)gLab=l
 }
 return
 }
-const dysplasia=sstep(oral?353:267,oral?218:150,v);
+const dysplasia=sstep(oral?353:267,oral?218:150,v),
+transition=side<310?sstep(164,0,sccShoulder(oral,u,v)):0,
+upper=transition?sstep(oral?165:111,30,v):0,
+mature=transition*(0.22+0.67*upper);
 sccCells(u,v,px,atEnd?0:margin,atEnd?nests.end:edge,o.pearls,
-dysplasia>0.5?'High-grade squamous dysplasia':'Squamous cell carcinoma · invasive nest',dysplasia)
+dysplasia>0.5?'High-grade squamous dysplasia':'Squamous cell carcinoma · invasive nest',dysplasia,mature)
+if(!oral&&transition){
+$N[4]-=0.29*transition*upper;
+$N[3]*=1-0.13*transition*upper
+}
 }
 function addMucosalSCC(wall,oral){
 const field=oral?[-63,159.4,-57,159.4,-57,163.7,-63,163.7]:[0.6,237.3,3.4,237.3,3.4,241.3,0.6,241.3];
@@ -28545,7 +28728,9 @@ return cutField(u)*(11+9*vnoise(u/133,2,9431)+sstep(-1290,-900,u)*32+
 sstep(1060,136,abs(u-925))*(122+38*vnoise(u/125,0,9432)))
 }
 function cutScale(u){
-return cutField(u)*(36+48*vnoise(u/115,1,9433)+19*vnoise(u/34,0,9434)+
+const tip=sstep(0.31,0.89,vnoise(u/24,1,9450));
+return cutField(u)*(29+48*vnoise(u/115,1,9433)+19*vnoise(u/34,0,9434)+
+tip*(9+17*vnoise(u/8.9,0,9451))+6*vnoise(u/4.3,0,9452)+
 sstep(740,78,abs(u-814))*(62+55*vnoise(u/97,2,9433)))
 }
 const SCC_SKIN={x0:265,x1:269,y0:669,y1:676,wall:cutWall,
@@ -28555,10 +28740,9 @@ const u=1000*sarc(S.body,X,Y)-850800;
 if(abs(u+115)>=2320||dB< -0.59&&abs(u-955)>1030)return null;
 return dB-(cutRise(u)+cutScale(u))*sstep(-0.12,0,dB)/1000
 }}
-let cutGrids=null;
-function cutNests(u,v){
-if(u< -55||u>1990||v< -60||v>1200)return -160;
-if(!cutGrids)cutGrids=[
+let cutGrid=null;
+function cutInvasion(){
+const islands=[
 [[192,38],[182,207],[131,283],[206,346],[260,333],[349,441],[398,422],[354,334],[387,272],[302,176],[318,32]],
 [[473,28],[474,230],[435,324],[486,408],[459,534],[392,599],[421,626],[526,583],[566,474],
 [653,458],[724,533],[720,647],[767,696],[811,603],[800,485],[727,367],[760,249],[683,164],[673,27]],
@@ -28573,15 +28757,31 @@ if(!cutGrids)cutGrids=[
 [[1353,462],[1280,505],[1341,561],[1429,543],[1524,640],[1585,590],[1526,521],[1462,426]],
 [[957,880],[871,974],[889,1024],[947,992],[992,918],[1076,893],[1078,864]],
 [[551,888],[514,931],[545,961],[600,915]],
-[[1218,810],[1167,855],[1220,892],[1298,829]]
-].map(q=>mkShape(crSpline(q,true,9),162,6));
-const a=u+18*(vnoise(u/54,v/61,9435)-0.5),b=v+17*(vnoise(u/43,v/56,9436)-0.5);
-let d=160;
-for(let i=0;i<cutGrids.length;i++){
-const sh=cutGrids[i];
-if(a>sh.bx0-d&&a<sh.bx1+d&&b>sh.by0-d&&b<sh.by1+d)d=mn(d,sdf(sh,a,b))
+[[1218,810],[1167,855],[1220,892],[1298,829]],
+[[695,880],[660,892],[654,930],[635,962],[664,953],[676,921],[707,910]],
+[[994,890],[1019,864],[1023,837],[1047,857],[1029,892]],
+[[1098,860],[1119,841],[1116,823],[1087,837]],
+[[814,984],[829,969],[822,957],[804,964]],
+[[507,715],[451,747],[419,727],[392,741],[416,762],[458,769]],
+[[1305,746],[1345,756],[1373,785],[1390,760],[1370,731],[1383,700],[1350,690]]
+];
+const field=mkShape([90,0,1820,0,1820,1060,90,1060],170,5);
+field.d.fill(field.band);
+for(const q of islands){
+const sh=mkShape(crSpline(q,true,7),field.band,field.h,false,[field.x0,field.y0]),
+i0=Math.round((sh.x0-field.x0)/field.h),j0=Math.round((sh.y0-field.y0)/field.h);
+for(let j=0;j<sh.ny;j++)for(let i=0;i<sh.nx;i++){
+const k=(j0+j)*field.nx+i0+i;
+field.d[k]=mn(field.d[k],sh.d[j*sh.nx+i])
 }
-return -d
+}
+return field
+}
+function cutNests(u,v){
+if(u< -80||u>1990||v< -60||v>1230)return -160;
+if(!cutGrid)cutGrid=cutInvasion();
+const a=u+25*(vnoise(u/54,v/61,9435)-0.5),b=v+24*(vnoise(u/43,v/56,9436)-0.5);
+return sccFront(u,v,-sdf(cutGrid,a,b))
 }
 const CUT_PEARLS=[[238,279,28],[587,324,73],[972,291,51],[1336,323,31],[747,838,44],[1451,493,28]];
 function cutBase(u){
@@ -28589,20 +28789,42 @@ return skinProfile(u+850800,672,0,false,1)+cutField(u)*(22+16*vnoise(u/86,0,9437
 sstep(-1240,-901,u)*(47+43*vnoise(u/125,0,9438)))
 }
 function cutEdge(u,v){
+if(v>390)return cutNests(u,v);
 const base=cutBase(u),d=(base-v)/hyp(1,$N[91]);
 return mn((v-$N[90]+cutRise(u))*0.85,mx(d,cutNests(u,v)))
 }
-function cutCornified(u,t,px,strength){
-const w=det(px,0.7,4),retained=sstep(0.15,0.49,vnoise(u/111,2,9440));
-sccKeratin(u,t,px);
-gLab=retained>0.36?'Parakeratosis':'Hyperkeratosis';
-$N[4]*=0.83;$N[3]+=0.063*retained*(1-w);
-if(w){
-const k=floor(t/5.6),a=u/15+h2(k,0,9441),i=floor(a),r=h2(i,k,9442);
-if(r<0.68*retained){
-const dx=(a-i-0.5)*15,dy=t-(k+0.5)*5.6+0.52*sin(u/8);
-$N[3]+=w*nucl(dx,dy,4.3,0.73,1,0,px,1.26+0.36*r,0.27)
+function cutFold(u,t){
+const lift=sstep(0,-78,t);
+return (9+17*lift)*(vnoise(u/54,t/83,9453)-0.5)+
+(4+5*lift)*(vnoise(u/22,t/43,9454)-0.5)+0.89*speck(u/9,t/14)
 }
+function cutCleft(u,z){
+const flake=vnoise(u/32,z/4.1,9455),slit=vnoise(u/18,z/1.78,9463);
+return sstep(0.617,0.786,0.59*flake+0.41*slit+0.068*speck(u/9,z/1.5))
+}
+function cutRetention(u){return sstep(0.15,0.49,vnoise(u/111,2,9440))}
+function cutRemnant(u,z,px){
+if(voro(u+0.73*z,z*2.53,12.7,0.97,9456)>=5.2+px)return 0;
+const a=u-$N[8]+0.73*$N[9]/2.53,b=z-$N[9]/2.53,r=h2(vI,vJ,9457);
+if(r>=0.87*cutRetention(a)*sstep(0.19,0.64,vnoise(a/56,b/23,9458))||cutCleft(a,b)>=0.31)return 0;
+let mid=b;
+for(let i=0;i<3;i++)mid=b-cutFold(a,mid);
+if(mid>=-2.1||mid<=-5-cutScale(a))return 0;
+const fit=cellInr(vI,vJ,12.7,0.97,9456),angle=0.28*(h2(vI,vJ,9459)-0.5),
+length=mn(fit*0.86,2.45+2.28*h2(vI,vJ,9460)),height=mn(fit*0.31,0.42+0.59*h2(vI,vJ,9461));
+return nucl($N[8],$N[9]/2.53,length,height,cos(angle),sin(angle),px,0.79+1.23*h2(vI,vJ,9462),0.19)
+}
+function cutCornified(u,t,px,strength){
+const w=det(px,0.7,5),nuc=det(px,0.45,2.6),retained=cutRetention(u);
+gLab=retained>0.36?'Parakeratosis':'Hyperkeratosis';
+$N[3]=0.044+0.034*retained;$N[4]=0.627-0.006*retained+0.007*det(px,5,16);
+if(w){
+const z=t+cutFold(u,t),open=cutCleft(u,z+0.34*speck(u/4,t/6)),
+sheet=speck(u/38,z/5.9)+0.72*speck(u/14,z/2.6),
+fine=speck(u/20,z/1.5)+0.67*speck(u/8,z/0.83);
+$N[4]=mix($N[4],(0.763+0.23*sheet+0.246*fine)*(1-0.926*open),w);
+$N[3]=mix($N[3],0.045+0.023*sheet-0.025*open,nuc);
+if(nuc)$N[3]+=nuc*cutRemnant(u,z,px)
 }
 if(strength<1){
 $N[3]*=strength;
@@ -28610,15 +28832,21 @@ const e=$N[4];$N[4]=0;cornified(u,t+$N[90],0,px);$N[4]=mix($N[4],e,strength)
 }
 }
 function cutWall(x,y,px){
-const u=1000*sarc(S.body,x/1000,y/1000)-850800,v=-1000*sdf(S.body,x/1000,y/1000),
-k=cutField(u),j=cutBase(u),t=v-$N[90]+cutRise(u);
+const u=1000*sarc(S.body,x/1000,y/1000)-850800,v=-1000*sdf(S.body,x/1000,y/1000);
 gOrg='Skin';
+const deep=cutNests(u,v);
+if(v>410&&deep> -86){
+if(deep>0)sccCells(u,v,px,deep,cutEdge,CUT_PEARLS,'Squamous cell carcinoma · invasive nest');
+else sccStroma(u,v,px,-deep,cutEdge);
+return
+}
+const k=cutField(u),j=cutBase(u),t=v-$N[90]+cutRise(u);
 if(t<0){cutCornified(u,t,px,k);return}
-const deep=cutNests(u,v),margin=mx(deep,(j-v)/hyp(1,$N[91]));
+const margin=mx(deep,(j-v)/hyp(1,$N[91]));
 if(margin>0){
 const ak=u< -1100,inv=deep>0&&v>j,
 label=inv?'Squamous cell carcinoma · invasive nest':ak?'Actinic keratosis':'SCC in situ',
-mature=ak?sstep(0.701,0.44,t/(t+j-v))*sstep(-1010,-1320,u):0;
+mature=mx((1-k)*sstep(1,0.68,t/(t+j-v)),ak?sstep(0.701,0.44,t/(t+j-v))*sstep(-1010,-1320,u):0);
 sccCells(u,v,px,mn(t*0.85,margin),cutEdge,CUT_PEARLS,label,sstep(280,92,v),mature);
 return
 }

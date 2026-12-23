@@ -178,6 +178,7 @@ function buildCoronal(){
     if(px<70){voroB(x,y,1700,0.75,606);const w=line(vB,15,px)*det(px,24,70);if(w>0){if(w>0.5)gLab='Perimysium';oE=mix(oE,0.5,w);oH=mix(oH,0.05,w)}}})));   // fascicles
   both(s=>NEW(add('Larynx',SP(sgn([[8.2,228.8],[11,229.6],[14,230.7],[16.9,229.8],[17.1,232.6],[12.5,232.7],[8.6,233.6]],s),1),0,(x,y,px)=>{gLab='Loose connective tissue';fibro(x,y,px,0.42,613)})));   // (the paraglottic space, under the floor of the piriform recess)
   addMucosalSCC(lx,false);
+  addAdvancedGlotticSCC(lx);
   const tr=tubeOrg('Trachea and bronchi',S.trachea,'resp',{muc:mucTracheal,tm:250,tsm:1500,tmp:0,tad:500,ext:2.5,cut:14,mH:0.072,mE:0.421,axial:true,sero:false,mrgR:0});
   lx.join=[S.trachea];tr.join=[lxS];lx.mrg=[tr];tr.mrg=[lx];
   tr.fn=proximalAirway;

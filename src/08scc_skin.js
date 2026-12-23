@@ -8,7 +8,10 @@ function cutRise(u){
     sstep(1060,136,abs(u-925))*(122+38*vnoise(u/125,0,9432)))
 }
 function cutScale(u){
-  return cutField(u)*(36+48*vnoise(u/115,1,9433)+19*vnoise(u/34,0,9434)+
+  // Short tufts lift unevenly from the free edge of the scale.
+  const tip=sstep(0.31,0.89,vnoise(u/24,1,9450));
+  return cutField(u)*(29+48*vnoise(u/115,1,9433)+19*vnoise(u/34,0,9434)+
+    tip*(9+17*vnoise(u/8.9,0,9451))+6*vnoise(u/4.3,0,9452)+
     sstep(740,78,abs(u-814))*(62+55*vnoise(u/97,2,9433)))
 }
 const SCC_SKIN={x0:265,x1:269,y0:669,y1:676,wall:cutWall,
@@ -20,10 +23,9 @@ const SCC_SKIN={x0:265,x1:269,y0:669,y1:676,wall:cutWall,
   }}
 // Branching downgrowths and separate sections through infiltrating cords.
 // Distance grids are local and built only on visiting the invasive focus.
-let cutGrids=null;
-function cutNests(u,v){
-  if(u< -55||u>1990||v< -60||v>1200)return -160;
-  if(!cutGrids)cutGrids=[
+let cutGrid=null;
+function cutInvasion(){
+  const islands=[
     [[192,38],[182,207],[131,283],[206,346],[260,333],[349,441],[398,422],[354,334],[387,272],[302,176],[318,32]],
     [[473,28],[474,230],[435,324],[486,408],[459,534],[392,599],[421,626],[526,583],[566,474],
       [653,458],[724,533],[720,647],[767,696],[811,603],[800,485],[727,367],[760,249],[683,164],[673,27]],
@@ -38,15 +40,33 @@ function cutNests(u,v){
     [[1353,462],[1280,505],[1341,561],[1429,543],[1524,640],[1585,590],[1526,521],[1462,426]],
     [[957,880],[871,974],[889,1024],[947,992],[992,918],[1076,893],[1078,864]],
     [[551,888],[514,931],[545,961],[600,915]],
-    [[1218,810],[1167,855],[1220,892],[1298,829]]
-  ].map(q=>mkShape(crSpline(q,true,9),162,6));
-  const a=u+18*(vnoise(u/54,v/61,9435)-0.5),b=v+17*(vnoise(u/43,v/56,9436)-0.5);
-  let d=160;
-  for(let i=0;i<cutGrids.length;i++){
-    const sh=cutGrids[i];
-    if(a>sh.bx0-d&&a<sh.bx1+d&&b>sh.by0-d&&b<sh.by1+d)d=mn(d,sdf(sh,a,b))
+    [[1218,810],[1167,855],[1220,892],[1298,829]],
+    // A few small buds break up the deep front between the larger islands.
+    [[695,880],[660,892],[654,930],[635,962],[664,953],[676,921],[707,910]],
+    [[994,890],[1019,864],[1023,837],[1047,857],[1029,892]],
+    [[1098,860],[1119,841],[1116,823],[1087,837]],
+    [[814,984],[829,969],[822,957],[804,964]],
+    [[507,715],[451,747],[419,727],[392,741],[416,762],[458,769]],
+    [[1305,746],[1345,756],[1373,785],[1390,760],[1370,731],[1383,700],[1350,690]]
+  ];
+  // A single map for all the islands, including the stroma between them.
+  const field=mkShape([90,0,1820,0,1820,1060,90,1060],170,5);
+  field.d.fill(field.band);
+  for(const q of islands){
+    const sh=mkShape(crSpline(q,true,7),field.band,field.h,false,[field.x0,field.y0]),
+      i0=Math.round((sh.x0-field.x0)/field.h),j0=Math.round((sh.y0-field.y0)/field.h);
+    for(let j=0;j<sh.ny;j++)for(let i=0;i<sh.nx;i++){
+      const k=(j0+j)*field.nx+i0+i;
+      field.d[k]=mn(field.d[k],sh.d[j*sh.nx+i])
+    }
   }
-  return -d
+  return field
+}
+function cutNests(u,v){
+  if(u< -80||u>1990||v< -60||v>1230)return -160;
+  if(!cutGrid)cutGrid=cutInvasion();
+  const a=u+25*(vnoise(u/54,v/61,9435)-0.5),b=v+24*(vnoise(u/43,v/56,9436)-0.5);
+  return sccFront(u,v,-sdf(cutGrid,a,b))
 }
 const CUT_PEARLS=[[238,279,28],[587,324,73],[972,291,51],[1336,323,31],[747,838,44],[1451,493,28]];
 function cutBase(u){
@@ -54,20 +74,50 @@ function cutBase(u){
     sstep(-1240,-901,u)*(47+43*vnoise(u/125,0,9438)))
 }
 function cutEdge(u,v){
+  if(v>390)return cutNests(u,v);
   const base=cutBase(u),d=(base-v)/hyp(1,skSlope);
   return mn((v-skSC+cutRise(u))*0.85,mx(d,cutNests(u,v)))
 }
+// A few flakes separate as the keratin lifts. A shared bend carries the
+// overlapping lamellae, short clefts and retained nuclei with it.
+function cutFold(u,t){
+  const lift=sstep(0,-78,t);
+  return (9+17*lift)*(vnoise(u/54,t/83,9453)-0.5)+
+    (4+5*lift)*(vnoise(u/22,t/43,9454)-0.5)+0.89*speck(u/9,t/14)
+}
+function cutCleft(u,z){
+  const flake=vnoise(u/32,z/4.1,9455),slit=vnoise(u/18,z/1.78,9463);
+  return sstep(0.617,0.786,0.59*flake+0.41*slit+0.068*speck(u/9,z/1.5))
+}
+function cutRetention(u){return sstep(0.15,0.49,vnoise(u/111,2,9440))}
+// Scatter the nuclei among flattened cells. Their depth, size and
+// inclination vary independently. Leave groups of empty scales.
+function cutRemnant(u,z,px){
+  if(voro(u+0.73*z,z*2.53,12.7,0.97,9456)>=5.2+px)return 0;
+  const a=u-vDx+0.73*vDy/2.53,b=z-vDy/2.53,r=h2(vI,vJ,9457);
+  if(r>=0.87*cutRetention(a)*sstep(0.19,0.64,vnoise(a/56,b/23,9458))||cutCleft(a,b)>=0.31)return 0;
+  // Locate the nucleus in the unbent section before testing its
+  // clearance from the living epidermis and the free surface.
+  let mid=b;
+  for(let i=0;i<3;i++)mid=b-cutFold(a,mid);
+  if(mid>=-2.1||mid<=-5-cutScale(a))return 0;
+  const fit=cellInr(vI,vJ,12.7,0.97,9456),angle=0.28*(h2(vI,vJ,9459)-0.5),
+    length=mn(fit*0.86,2.45+2.28*h2(vI,vJ,9460)),height=mn(fit*0.31,0.42+0.59*h2(vI,vJ,9461));
+  return nucl(vDx,vDy/2.53,length,height,cos(angle),sin(angle),px,0.79+1.23*h2(vI,vJ,9462),0.19)
+}
 function cutCornified(u,t,px,strength){
-  const w=det(px,0.7,4),retained=sstep(0.15,0.49,vnoise(u/111,2,9440));
-  sccKeratin(u,t,px);
+  const w=det(px,0.7,5),nuc=det(px,0.45,2.6),retained=cutRetention(u);
   gLab=retained>0.36?'Parakeratosis':'Hyperkeratosis';
-  oE*=0.83;oH+=0.063*retained*(1-w);
+  // Mean transmitted light at 0.25 µm per pixel. The nuclear remnants
+  // disappear before the thicker lamellae do.
+  oH=0.044+0.034*retained;oE=0.627-0.006*retained+0.007*det(px,5,16);
   if(w){
-    const k=floor(t/5.6),a=u/15+h2(k,0,9441),i=floor(a),r=h2(i,k,9442);
-    if(r<0.68*retained){
-      const dx=(a-i-0.5)*15,dy=t-(k+0.5)*5.6+0.52*sin(u/8);
-      oH+=w*nucl(dx,dy,4.3,0.73,1,0,px,1.26+0.36*r,0.27)
-    }
+    const z=t+cutFold(u,t),open=cutCleft(u,z+0.34*speck(u/4,t/6)),
+      sheet=speck(u/38,z/5.9)+0.72*speck(u/14,z/2.6),
+      fine=speck(u/20,z/1.5)+0.67*speck(u/8,z/0.83);
+    oE=mix(oE,(0.763+0.23*sheet+0.246*fine)*(1-0.926*open),w);
+    oH=mix(oH,0.045+0.023*sheet-0.025*open,nuc);
+    if(nuc)oH+=nuc*cutRemnant(u,z,px)
   }
   if(strength<1){
     oH*=strength;
@@ -75,15 +125,22 @@ function cutCornified(u,t,px,strength){
   }
 }
 function cutWall(x,y,px){
-  const u=1000*sarc(S.body,x/1000,y/1000)-850800,v=-1000*sdf(S.body,x/1000,y/1000),
-    k=cutField(u),j=cutBase(u),t=v-skSC+cutRise(u);
+  const u=1000*sarc(S.body,x/1000,y/1000)-850800,v=-1000*sdf(S.body,x/1000,y/1000);
   gOrg='Skin';
+  // Well below the rete tips only the invading islands matter.
+  const deep=cutNests(u,v);
+  if(v>410&&deep> -86){
+    if(deep>0)sccCells(u,v,px,deep,cutEdge,CUT_PEARLS,'Squamous cell carcinoma · invasive nest');
+    else sccStroma(u,v,px,-deep,cutEdge);
+    return
+  }
+  const k=cutField(u),j=cutBase(u),t=v-skSC+cutRise(u);
   if(t<0){cutCornified(u,t,px,k);return}
-  const deep=cutNests(u,v),margin=mx(deep,(j-v)/hyp(1,skSlope));
+  const margin=mx(deep,(j-v)/hyp(1,skSlope));
   if(margin>0){
     const ak=u< -1100,inv=deep>0&&v>j,
       label=inv?'Squamous cell carcinoma · invasive nest':ak?'Actinic keratosis':'SCC in situ',
-      mature=ak?sstep(0.701,0.44,t/(t+j-v))*sstep(-1010,-1320,u):0;
+      mature=mx((1-k)*sstep(1,0.68,t/(t+j-v)),ak?sstep(0.701,0.44,t/(t+j-v))*sstep(-1010,-1320,u):0);
     sccCells(u,v,px,mn(t*0.85,margin),cutEdge,CUT_PEARLS,label,sstep(280,92,v),mature);
     return
   }

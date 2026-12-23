@@ -209,7 +209,7 @@ This [histologic pattern](https://pmc.ncbi.nlm.nih.gov/articles/PMC8095556/) is 
 
 ## Squamous cell carcinoma of the tongue
 
-Open the [dorsal tongue](https://www.drdoubleb.com/histosapiens/#case=tonguescc) on the sagittal section. The pointed filiform papillae stop on either side of a plaque. Find the transition from the orderly basal row to [high-grade dysplasia](https://www.drdoubleb.com/histosapiens/#case=tonguescc&finding=dysplasia). Follow the broad cords down through the lamina propria. Switch to **Normal** at the [deep edge](https://www.drdoubleb.com/histosapiens/#case=tonguescc&finding=muscle-invasion) to see the muscle fibers that the smaller islands interrupt.
+Open the [dorsal tongue](https://www.drdoubleb.com/histosapiens/#case=tonguescc) on the sagittal section. The pointed filiform papillae stop on either side of a plaque. Find the transition from the orderly basal row to [high-grade dysplasia](https://www.drdoubleb.com/histosapiens/#case=tonguescc&finding=dysplasia). Follow the broad cords down through the lamina propria. Switch to **Normal** at the [deep edge](https://www.drdoubleb.com/histosapiens/#case=tonguescc&finding=muscle-invasion) to see the muscle fibers that the smaller islands interrupt. In the tumor view, the remaining fibers taper and bend around the islands. Lymphocytes follow the fine connective tissue between fibers.
 
 ![Normal tongue above the plaque, invasive cords, a keratin pearl, single-cell keratinization and islands among muscle fibers](tongue-scc.webp)
 
@@ -217,11 +217,19 @@ Compare the layers of flattened cells around a [keratin pearl](https://www.drdou
 
 ## Squamous cell carcinoma of the larynx
 
-Compare the [two true vocal folds](https://www.drdoubleb.com/histosapiens/#case=larynxscc) in the coronal section. Find the transition to dysplastic epithelium near the upper edge of the lesion. Switch to **Normal** at [Reinke’s space](https://www.drdoubleb.com/histosapiens/#case=larynxscc&finding=reinkes-space) to see the pale, loose superficial lamina propria. Restore the case and trace the nests infiltrating this layer. The vocal ligament is preserved.
+Choose **Early** to compare the [two true vocal folds](https://www.drdoubleb.com/histosapiens/#case=larynxscc) in the coronal section. Find the transition to dysplastic epithelium near the upper edge of the lesion. Switch to **Normal** at [Reinke’s space](https://www.drdoubleb.com/histosapiens/#case=larynxscc&finding=reinkes-space) to see the pale, loose superficial lamina propria. Restore the case and trace the nests infiltrating this layer. The vocal ligament is preserved.
 
 ![True vocal folds, dysplastic lining, invasion of Reinke’s space, focal keratinization and a mitosis](larynx-scc.webp)
 
 This tumor has less conspicuous keratinization than the tongue example. Find the [small pearl](https://www.drdoubleb.com/histosapiens/#case=larynxscc&finding=keratin-pearl) and look for other invasive nests without a pearl. The relationship of the cells to the underlying tissue establishes invasion.
+
+### Advanced glottic squamous cell carcinoma
+
+Open the [deeper example](https://www.drdoubleb.com/histosapiens/#case=glotticscc) and select **Early**, **Advanced** or **Normal** to compare the same field. Both tumors share a similar surface. In the advanced example several tongues of carcinoma cross the [vocal ligament](https://www.drdoubleb.com/histosapiens/#case=glotticscc&finding=vocal-ligament). Nests separate the pink, cross-cut fibers of the [vocalis](https://www.drdoubleb.com/histosapiens/#case=glotticscc&finding=vocalis).
+
+![Normal, early and advanced glottic SCC at the same five positions, from the vocal fold through muscle and into the paraglottic space](advanced-glottic-scc.webp)
+
+Follow the tumor upward [beside the ventricle](https://www.drdoubleb.com/histosapiens/#case=glotticscc&finding=ventricle). At the [leading edge](https://www.drdoubleb.com/histosapiens/#case=glotticscc&finding=leading-edge), a small island lies in the loose tissue of the [paraglottic space](https://www.drdoubleb.com/histosapiens/#case=glotticscc&finding=paraglottic-space). Invasion of that space is a T3 feature of glottic carcinoma. This section illustrates the anatomic criterion. It cannot establish vocal fold mobility, exclude more extensive disease elsewhere or determine a complete stage.
 
 ## Lung adenocarcinoma
 
@@ -581,7 +589,7 @@ Start with the [left forearm overview](https://www.drdoubleb.com/histosapiens/#c
 
 ![Three linked views of the same forearm section. Boxes mark actinic keratosis, SCC in situ and invasive carcinoma.](forearm-field.webp)
 
-1. In [actinic keratosis](https://www.drdoubleb.com/histosapiens/#case=skinscc&finding=actinic-keratosis), the crowded atypical cells lie mainly in the lower epidermis. The cells above them still mature. Look for retained nuclei in the scale and blue-gray [solar elastosis](https://www.drdoubleb.com/histosapiens/#case=skinscc&finding=solar-elastosis) in the superficial dermis.
+1. In [actinic keratosis](https://www.drdoubleb.com/histosapiens/#case=skinscc&finding=actinic-keratosis), the crowded atypical cells lie mainly in the lower epidermis. The cells above them still mature. Look for scattered flattened nuclei in the uneven flakes of scale and blue-gray [solar elastosis](https://www.drdoubleb.com/histosapiens/#case=skinscc&finding=solar-elastosis) in the superficial dermis.
 2. In [SCC in situ](https://www.drdoubleb.com/histosapiens/#case=skinscc&finding=scc-in-situ), also called Bowen disease, atypia extends through the living epidermis. Find a [mitosis above the basal layer](https://www.drdoubleb.com/histosapiens/#case=skinscc&finding=suprabasal-mitosis). The epidermal border with the dermis remains intact here.
 3. At [dermal invasion](https://www.drdoubleb.com/histosapiens/#case=skinscc&finding=dermal-invasion), irregular epithelial tongues extend beyond the rete ridges. Look for separate islands, concentric keratin pearls and [thin cords at the deep edge](https://www.drdoubleb.com/histosapiens/#case=skinscc&finding=invasive-front).
 

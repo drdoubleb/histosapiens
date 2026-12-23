@@ -6,6 +6,22 @@
 function sccRete(oral,t){
   return (330+60*sin(TAU*t/260+3*vnoise(t/700,1,391)))*(oral?0.55:0.42)
 }
+// Rasterize the nests once. The grid also serves the cell-centre tests.
+function sccNestGrid(paths,x0,x1,y1,step){
+  const sh=mkShape([x0,0,x1,0,x1,y1,x0,y1],169,step);
+  sh.d.fill(sh.band);
+  for(const path of paths)for(let i=0;i<mx(1,path.length-3);i+=3){
+    const [a,b,r,c=a,e=b,f=r]=path.slice(i),dx=c-a,dy=e-b,L=hyp(dx,dy),
+      w=mx(r,f)+sh.band,h=sh.h,left=mx(0,floor((mn(a,c)-w-sh.x0)/h)),right=mn(sh.nx,(mx(a,c)+w-sh.x0)/h),
+      top=mx(0,floor((mn(b,e)-w-sh.y0)/h)),bottom=mn(sh.ny,(mx(b,e)+w-sh.y0)/h);
+    for(let j=top;j<bottom;j++)for(let k=left;k<right;k++){
+      const u=sh.x0+k*h-a,v=sh.y0+j*h-b,p=j*sh.nx+k,
+        d=L?ucap((u*dy-v*dx)/L,(u*dx+v*dy)/L,r,f,L):r-hyp(u,v);
+      sh.d[p]=sMin(sh.d[p],-d,24)
+    }
+  }
+  return sh
+}
 // Each triplet gives the centre and radius of a lobule. Consecutive
 // lobules in a row join through a tapering cord.
 function mucosalNests(oral){
@@ -51,21 +67,7 @@ function mucosalNests(oral){
     [288,384,18,341,511,42,499,488,33],[582,432,15,527,400,22],
     [235,587,21],[361,622,16],[837,383,23,923,317,36]
   ];
-  // Rasterize only once, on first use. Fillet the junctions. One distance
-  // grid also serves the cell-centre tests across all branches and islands.
-  const x0=oral?-2800:-1500,x1=oral?2040:1500,y1=oral?2310:940,
-    sh=mkShape([x0,0,x1,0,x1,y1,x0,y1],169,oral?6:4);
-  sh.d.fill(sh.band);
-  for(const path of paths)for(let i=0;i<mx(1,path.length-3);i+=3){
-    const [a,b,r,c=a,e=b,f=r]=path.slice(i),dx=c-a,dy=e-b,L=hyp(dx,dy),
-      w=mx(r,f)+sh.band,h=sh.h,left=mx(0,floor((mn(a,c)-w-sh.x0)/h)),right=mn(sh.nx,(mx(a,c)+w-sh.x0)/h),
-      top=mx(0,floor((mn(b,e)-w-sh.y0)/h)),bottom=mn(sh.ny,(mx(b,e)+w-sh.y0)/h);
-    for(let j=top;j<bottom;j++)for(let k=left;k<right;k++){
-      const u=sh.x0+k*h-a,v=sh.y0+j*h-b,p=j*sh.nx+k,
-        d=L?ucap((u*dy-v*dx)/L,(u*dx+v*dy)/L,r,f,L):r-hyp(u,v);
-      sh.d[p]=sMin(sh.d[p],-d,24)
-    }
-  }
+  const sh=oral?sccNestGrid(paths,-2800,2040,2310,6):sccNestGrid(paths,-1500,1500,940,4);
   // Precompute the surface and its base on the same grid as the nests.
   // Use the native rete pattern on both shoulders. The cap of surface
   // keratin tapers down to 12 µm on the tongue, to zero on the fold.
@@ -88,23 +90,53 @@ function mucosalNests(oral){
     if(v<0)return under;
     const x=u+52*(vnoise(u/71,v/102,9501)-0.5)+14*(vnoise(u/25,v/31,9502)-0.5),
       y=v+48*(vnoise(u/105,v/96,9503)-0.5)+13*(vnoise(u/28,v/26,9504)-0.5);
-    return mn(under,sMax(read(base,u)-v,-sdf(sh,x,y),oral?93:45))
+    const d=mn(under,sMax(read(base,u)-v,-sdf(sh,x,y),oral?93:45));
+    return v>225&&abs(d)<12?mix(d,sccFront(u,v,d),sstep(225,265,v)):d
   };
-  // Allow a whole lymphocyte to fit where the stromal cuff narrows
-  // between deep muscle fibres. Test the centre at the outer edge too.
-  const cuff=(u,v)=>{
-    const d=edge(u,v);
-    return d+sccCuffWidth(v)<5?0:d
-  };
-  return {edge,cuff,depth:(u,v)=>v+read(outer,u),end:(u,v)=>mn(edge(u,v),sccShoulder(oral,u,v))}
+  return {edge,sh,depth:(u,v)=>v+read(outer,u),end:(u,v)=>mn(edge(u,v),sccShoulder(oral,u,v))}
 }
 
-function sccCuffWidth(v){return 148*(1-0.66*sstep(910,1540,v))}
+// The tongue fibres bend around the invading cords. A broad gradient
+// of the nest field moves the whole fascicle. Follow each displaced
+// fibre's actual endomysium as in muscle() to widen the intervening
+// spaces, allowing tongues of inflamed collagen between surviving fibres.
+function sccMuscle(x,y,u,v,px,d,nests,probe=false){
+  const sh=nests.sh;
+  const strain=sstep(148,16,d)*sstep(680,1010,v),
+    bend=strain*0.41,X=x-bend*(sdf(sh,u+44,v)-sdf(sh,u-44,v)),
+    Y=y-bend*(sdf(sh,u,v+44)-sdf(sh,u,v-44)),w=vnoise(X/1300,Y/1300,471),
+    a=w<0.36?Y:X,b=w<0.36?-X:Y,
+    across=b+44*(vnoise(a/700,b/260,23)-0.5),i=floor(across/54),p=across-i*54,
+    gap=mn(abs(p-(h2(i,0,24)-0.5)*19.44),abs(54-p+(h2(i+1,0,24)-0.5)*19.44)),
+    width=strain*(8+16*vnoise(a/67,b/57,9515)),
+    cleft=w<0.68?sstep(width+8,width-4,gap)*sstep(0,0.70,strain):0,
+    tip=9+36*vnoise(a/125,b/37,9516)+(px<390?8*speck(a/37,b/19):0),
+    keep=sstep(tip,tip+37,d)*(1-cleft)*sstep(660,950,v),
+    muscle=mix(keep,1,sstep(80,148,d));
+  if(probe)return muscle;
+  if(!muscle)return;
+  const l=gLab,h=oH,e=oE;
+  oH=oE=0;
+  tongueM(X,Y,mx(px,0.91*strain));
+  // Keep the lumen of an entrapped fat cell clear. For the inflammatory
+  // infiltrate, taper the density by whole nuclei rather than pixels.
+  const fat=gLab==='Adipose tissue'?sstep(9,32,d):0,keepTissue=mx(muscle,fat);
+  let fixed=muscle;
+  if(px<6&&h>0.17&&d>11&&d<134&&fat<1){
+    voro(u,v,9.56,0.75,9419);
+    const a=u-vDx,b=v-vDy;
+    fixed=sccMuscle(x-vDx,y-vDy,a,b,px,-nests.edge(a,b),nests,true)
+  }
+  oH=mix(oH,h,sstep(0.99,0.26,mx(fat,fixed)));
+  oE=mix(e,oE,keepTissue);
+  if(keepTissue<0.5||h>0.9&&mx(fat,fixed)<0.8)gLab=l
+}
 
 // Pick whole cells on the normal side of each shoulder. On the fold,
 // measure the last row in the flattened lattice used by squamous().
 function sccShoulder(oral,u,v){
-  return (oral?mn(u+2800,2040-u):1500-abs(u))-33-0.21*v-19*sin(v/28+1.5)-18*(vnoise(u/54,v/29,9509)-0.5)
+  const offset=oral?33+0.21*v+19*sin(v/28+1.5):106-0.53*v+20*sin(v/19+0.7);
+  return (oral?mn(u+2800,2040-u):1500-abs(u))-offset-24*(vnoise(u/54,v/29,9509)-0.5)
 }
 function sccNormalCell(oral,u,v,t,x,y){
   const j=sccRete(oral,t);
@@ -114,7 +146,10 @@ function sccNormalCell(oral,u,v,t,x,y){
     else voro(x,y,12.5,0.85,655);
     return sccShoulder(true,u-vDx,v-vDy)<0
   }
-  if(j-v<9)return sccShoulder(false,(floor(t/6.2)+0.5)*6.2-92880,j-4.5)<0;
+  if(j-v<9){
+    const k=floor(t/6.2);
+    return sccShoulder(false,(k+0.5)*6.2-92880,j-4.5)<17*h2(k,1,9517)
+  }
   const q=1-v/j;
   voro(t,v+2.2*j*(1-q*q*q)/3,12.5,0.85,392);
   return sccShoulder(false,u-vDx,v-vDy/(1+2.2*q*q))<0
@@ -127,17 +162,18 @@ function mucosalSCC(x,y,px,d,o){
   // Leave the leaning filiform papillae on each side intact, down to
   // the trough between them. The glottic lesion ends on flat epithelium.
   if(side<=0||v<(oral?-940:-460))return false;
-  const atEnd=v>=0&&side<138&&v<260;
+  const atEnd=v>=0&&side<158&&v<250;
   if(atEnd&&sccNormalCell(oral,u,v,t,x,y))return false;
   const nests=o.nests||(o.nests=mucosalNests(oral)),top=v< -340?v:nests.depth(u,v);
   if(top<0){gOrg=oral?'Oral cavity':'Larynx · rima glottidis';gLab='Lumen';return}
   const edge=nests.edge,margin=edge(u,v);
   if(margin<0){
     if(top<112){sccKeratin(u,top,px);gLab='Squamous cell carcinoma · surface keratin';return}
-    const spread=(oral?sccCuffWidth(v):148)*sstep(32,385,side);
+    const spread=148*sstep(32,385,side);
     if(-margin>=spread)return false;
-    sccStroma(u,v,px,-margin,oral&&v>910?nests.cuff:edge);
-    if(!oral&&-margin>spread*0.48){
+    sccStroma(u,v,px,-margin,edge);
+    if(oral&&v>=700)sccMuscle(x,y,u,v,px,-margin,nests);
+    else if(-margin>spread*0.48){
       // The stromal reaction subsides in the loose superficial lamina propria.
       const w=sstep(spread,spread*0.48,-margin),l=gLab,b=oH,c=oE;
       oH=oE=0;wall.fn(x,y,px,v/1000,wall);
@@ -146,9 +182,16 @@ function mucosalSCC(x,y,px,d,o){
     return
   }
   // At a shoulder, also test dysplastic nuclei against the lateral edge.
-  const dysplasia=sstep(oral?353:267,oral?218:150,v);
+  const dysplasia=sstep(oral?353:267,oral?218:150,v),
+    transition=side<310?sstep(164,0,sccShoulder(oral,u,v)):0,
+    upper=transition?sstep(oral?165:111,30,v):0,
+    mature=transition*(0.22+0.67*upper);
   sccCells(u,v,px,atEnd?0:margin,atEnd?nests.end:edge,o.pearls,
-    dysplasia>0.5?'High-grade squamous dysplasia':'Squamous cell carcinoma · invasive nest',dysplasia)
+    dysplasia>0.5?'High-grade squamous dysplasia':'Squamous cell carcinoma · invasive nest',dysplasia,mature)
+  if(!oral&&transition){
+    oE-=0.29*transition*upper;
+    oH*=1-0.13*transition*upper
+  }
 }
 
 function addMucosalSCC(wall,oral){

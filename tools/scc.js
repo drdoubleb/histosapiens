@@ -1,8 +1,15 @@
 // Squamous tumours. Test the architecture around the guided fields and
-// the normal structures replaced by each of the three invasive lesions.
+// the normal structures replaced by each invasive lesion.
 const assert=require('node:assert/strict'),{engine}=require('./lib.js'),E=engine();
 const stops=id=>E.pathologies.find(c=>c.id===id).stops;
 const skin=stops('skinscc'),overview=skin[0];
+// A case link may open at low power before any fine texture is available.
+// Sample the muscle and stroma on both sides of the deepest tongue nest.
+E.setPlane(1);E.setPathology('tonguescc');
+const coarse=()=>Array.from({length:21},(_,i)=>E.identify(-60400,162460+i*10,512));
+const first=coarse();
+E.identify(-60400,162560,0.25);
+assert.deepEqual(coarse(),first);
 assert.equal(overview.id,'forearm-field');
 let last=0;
 for(const id of ['actinic-keratosis','scc-in-situ','dermal-invasion','keratin-pearl']){
@@ -54,6 +61,21 @@ for(const sex of [0,1]){
   // the in situ lesion, dark crowded nuclei extend to the top.
   const ak=epidermis(267221,670721,'Actinic keratosis'),situ=epidermis(267415,671941,'SCC in situ');
   assert(ak>15&&Math.abs(situ)<10,'changes in epidermal red level '+[ak,situ]);
+
+  // The early and advanced cases share a surface. Only the latter reaches
+  // the ligament, muscle and loose tissue lateral to the ventricular fold.
+  const advanced=stops('glotticscc');
+  for(const [id,part] of [['vocal-ligament','Vocal ligament'],['vocalis','Vocalis muscle'],
+    ['ventricle','Thyroarytenoid muscle'],['paraglottic-space','Loose connective tissue']]){
+    const s=advanced.find(t=>t.id===id);
+    const at=path=>{E.setPathology(path);return E.identify(1000*s.x,1000*s.y,0.4)};
+    const normal=at('');
+    assert.equal(normal.part,part);
+    assert.deepEqual(at('larynxscc'),normal);
+    assert.match(at('glotticscc').part,/^Squamous cell carcinoma/);
+    assert.deepEqual(at('larynxscc'),normal);
+    assert.deepEqual(at(''),normal)
+  }
 
   // Each guided pearl lies inside a nest in a different compartment.
   // Check that the pink core is enclosed by cells, even at low power.
