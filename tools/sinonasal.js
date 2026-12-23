@@ -51,9 +51,9 @@ for(const sex of [0,1]){
   for(const [name,a,b,want] of [
     ['planum',[-19.8,105.5],[-22,111],/^brain dura (periosteum )?cortex marrow$/],
     ['floor of the sella',[-13.5,113],[-13.5,121],/^gland dura (periosteum )?cortex marrow$/],
-    ['dorsum sellae',[-10,113.6],[-1,113.6],/^gland dura (periosteum )?cortex (marrow cortex )?(periosteum )?dura brain pons$/],
-    ['clivus',[-6,122],[2.5,122],/^marrow cortex (periosteum )?dura brain pons$/],
-    ['clivus, lower part',[-1,128],[7.2,128],/^marrow cortex (periosteum )?dura brain pons$/],
+    ['dorsum sellae',[-10,113.6],[2.5,113.6],/^gland dura (periosteum )?cortex (marrow cortex )?(periosteum )?dura brain pons$/],
+    ['clivus',[-6,122],[5,122],/^marrow cortex (periosteum )?dura brain pons$/],
+    ['clivus, lower part',[-1,128],[10,128],/^marrow cortex (periosteum )?dura brain pons$/],
     ['roof of the nasopharynx',[-30,114],[-30,125],/^marrow cortex periosteum outside$/],
     ['bone over the pharyngeal tonsil',[-20,123.2],[-22,128],/^marrow cortex periosteum outside$/],
     ['optic canal',[-38.5,105.5],[-32.5,117],/^marrow cortex periosteum nerve periosteum cortex marrow$/],
@@ -75,6 +75,21 @@ for(const sex of [0,1]){
   assert.match(over(-13400),/stalk/);
   let open=0;for(let x=-17000;x<-10500;x+=20){let n=0;for(let y=107900;y<109200;y+=8)if(at(x,y,1).organ==='Diaphragma sellae')n+=8;if(n<40)open+=20}
   assert(open>2500&&open<6000,'opening of the diaphragma '+open);
+  // Follow the prepontine cistern up the clivus. Neither the underlying
+  // skull nor a second layer of dura should emerge in the fluid.
+  for(let y=111000;y<=128000;y+=125){
+    const seq=[];
+    let width=0;
+    for(let x=-6500;x<=11000;x+=16){
+      const n=at(x,y,8).organ;
+      if(!seq.length&&n!=='Dura mater')continue;
+      if(n==='Meninges')width+=16;
+      if(n!==seq.at(-1))seq.push(n);
+      if(n==='Brainstem')break
+    }
+    assert.match(seq.join(' '),/^Dura mater (Basilar venous plexus Dura mater )?Meninges Brainstem$/,'clival layers at '+y);
+    if(y>=113000&&y<=126000)assert(width>3000&&width<7000,'prepontine gap '+width+' µm at '+y)
+  }
   // Channels of the basilar plexus lie within the dura of the clivus.
   for(const [x,y] of [[-3000,118000],[20,123800],[3850,131000]]){
     const o=[];for(let u=-900;u<900;u+=10){const p=at(x+u,y,1),k=p.organ==='Basilar venous plexus'?'channel':p.organ==='Dura mater'?'dura':/bone/.test(p.organ)?'bone':'inner';if(o[o.length-1]!==k)o.push(k)}

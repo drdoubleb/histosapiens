@@ -32,9 +32,9 @@ The shortest distance from the upper tectum to the underside of the splenium mea
 
 The **tentorium** slopes from its free edge below the splenium down to the confluence, with the straight sinus in it. In adults it falls at [27 to 52 degrees](https://pmc.ncbi.nlm.nih.gov/articles/PMC7769092). Here it falls at about 38 degrees. The vermis lies under it and the occipital lobe above. Between the occipital lobe and the cerebellum lie pia, fluid, the dura, fluid again and pia.
 
-Follow the **aqueduct** down between the tegmentum and the colliculi. The pons bulges forward and ends at a groove above the medulla. Behind the pons the fourth ventricle widens towards the fastigium, where the two slopes of the roof meet. The choroid plexus hangs from the lower slope. Below the vermis, the cisterna magna continues into the subarachnoid space behind the medulla.
+Follow the **aqueduct** down between the tegmentum and the colliculi. The pons bulges forward and ends at a groove above the medulla. In front, the prepontine cistern separates it from the clivus. The small red channels of the basilar venous plexus lie in the dura against the bone. Behind the pons the fourth ventricle widens towards the fastigium, where the two slopes of the roof meet. The choroid plexus hangs from the lower slope. Below the vermis, the cisterna magna continues into the subarachnoid space behind the medulla.
 
-![Profile of the pons against the vermis, aqueduct passing through the midbrain and straight sinus between cerebrum and cerebellum](brainstem-profile.webp)
+![Profile of the pons against the vermis, clivus and prepontine cistern, aqueduct passing through the midbrain and straight sinus between cerebrum and cerebellum](brainstem-profile.webp)
 
 [An earlier comparison](vermis-tentorium.webp) shows the change in height of the vermis and the shape of the fourth ventricle before the vein was added.
 

@@ -620,7 +620,11 @@ function buildSagittal(){
     const sph=mkShape(thin(traceF((X,Y)=>{const q=sdf(S.cavS,X,Y);
       let f=sMin(mx(1.2-q,sMin(q-7.4,spB.f(X,Y),1.6)),spD.f(X,Y),1);
       f=sMax(f,0.5-sdf(pitO.sh,X,Y),0.5);f=sMax(f,canal(X,Y),0.4);
-      f=sMax(f,lining(X,Y),1.8);const p=sdf(bsO.sh,X,Y);if(p<1.98)f=mx(f,1.8-p);
+      // Continue the slope of the dorsum down the clivus, anterior to
+      // the basilar plexus. The bone must not grow into the prepontine
+      // cistern when the ventral contour of the pons recedes.
+      const t=Y-123;
+      f=mx(sMax(f,lining(X,Y),1.8),X+1-t*(0.61+0.04*t));
       return mx(mx(f,-sdf(orO.sh,X,Y)-0.02),mx(ethmoidIn(X,Y,ethO)/1000-0.02,Y-142))},-56,103,12,143,0.2),0.004),3,0.2,true);
     const arc=sarc(S.cavS,-20.2,107.6)-sarc(sph,-20.2,107.6),mk=(P,b,h)=>mkShape(crSpline(P,true,0.1),b,h);
     // Venous channels between the layers of the dura. In front of the gland and behind it lie the intercavernous sinuses, which join the two
@@ -655,6 +659,11 @@ function buildSagittal(){
   add('Vertebral column',mkShape(strokeP(cc,47,2),2,1.5),0,spine,{cv,tab,sConus,sDura,arF,arB,
     cordR:s=>{if(s>=sConus)return 0;const r=4.4+1.2*(1-sstep(85+tab.c1,135+tab.c1,s))+0.8*sstep(sConus-95,sConus-60,s);return s>sConus-18?r*(sConus-s)/18:r}}); // cervical and lumbar enlargements ease in and out
   opO.skull=S.cavS;opO.M=opticMouth(opO);
+  // The prepontine cistern continues beyond the clival arachnoid.
+  // Across this gap the underlying skull outline lies behind the
+  // true dorsum and would otherwise leave a second rim of bone.
+  NEW(add('Meninges',SP([[-3.8,110],[-1,107],[6,107],[10,111],[12,123],[10,131],[5,131],
+    [2.8,127],[-0.6,122],[-3.3,117]],1),0,csf));
   add('Skull',S.cavS,7.4,skullFn);
 
   // ---- thorax ----
