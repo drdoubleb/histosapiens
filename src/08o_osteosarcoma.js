@@ -12,15 +12,16 @@ function addOsteo(K){
   NEW(add('Femur',sh,0.39,osMass,{path:'osteo',K}))
 }
 
-// Reuse the marrow-cell front of the giant cell tumor in this femur.
+// Both the osteosarcoma and aneurysmal bone cyst reach the thin cortex.
+// Reuse the marrow-cell front of the giant cell tumor in the metaphysis.
 // The trabeculae get thinner toward the shaft, as in the normal knee.
 // In the cortex and beyond it there are no intervening marrow spaces.
-function osShaft(y){return sstep(1226000,1148000,y)}
-function osRoom(x,y,o,d){
+function metaphysisShaft(y){return sstep(1226000,1148000,y)}
+function metaphysisRoom(x,y,o,d){
   if(d< -1.1)return 1e3;
   const z=femurDepth(x,y,d);
   if(z>640)return z;
-  const m=osShaft(y),dep=o.K.dF(x/1000,y/1000);
+  const m=metaphysisShaft(y),dep=o.K.dF(x/1000,y/1000);
   if(dep>1+4*m)return femurMargin(x,y,o,z,false,0.07*(1-0.92*m));
   if(dep>0.07&&abs(z)<81){
     // At the breach, boneM's cortical canals are transverse. Keep each
@@ -28,15 +29,15 @@ function osRoom(x,y,o,d){
     const axis=boneAxes.Femur,span=axis[2]-axis[1];
     voro(x-axis[0]*span,y-0.82*span,230,0.8,31);
     if(vF<30&&vF<mn(20+10*h2(vI,vJ,32),cellInr(vI,vJ,230,0.8,31)-3))
-      return osHostSite(x-vDx,y-vDy,o,z);
+      return metaphysisHostSite(x-vDx,y-vDy,o,z);
     if(abs(z)<17){
       voro(x,y,24,0.76,1133);
-      if(vF<5.6&&h2(vI,vJ,1134)<0.81)return osHostSite(x-vDx,y-vDy,o,z)
+      if(vF<5.6&&h2(vI,vJ,1134)<0.81)return metaphysisHostSite(x-vDx,y-vDy,o,z)
     }
   }
   return z<=0?-1:z
 }
-function osHostSite(x,y,o,z){
+function metaphysisHostSite(x,y,o,z){
   return femurDepth(x,y,sdf(o.sh,x/1000,y/1000))<=0?-1:mx(0,z)
 }
 
@@ -71,7 +72,7 @@ function osBigSite(i,j,k,o){
     z=h2(i,j,4221),q=h2(i,j,4222),a=TAU*h2(i,j,4223);
   p[k]=i;p[k+1]=j;p[k+2]=0;
   if(z>0.65||osLace(x,y,osProduction(x,y))>3||
-    osRoom(x,y,o,sdf(o.sh,x/1000,y/1000))<25)return;
+    metaphysisRoom(x,y,o,sdf(o.sh,x/1000,y/1000))<25)return;
   const kind=z<0.084?2:z>0.48?3:1,r=kind===2?7.7:kind===3?13.5:8.4+4.5*q;
   if(cellInr(i,j,64,0.71,4220)<r+7.6)return;
   p[k+2]=kind;p[k+3]=cos(a);p[k+4]=sin(a);p[k+5]=r;
@@ -130,7 +131,7 @@ function osSite(i,j,k,o){
   const amount=osProduction(x,y),lace=osLace(x,y,amount);
   if(q>sstep(12,-1,lace)*0.68+0.22)return;
   const r=mn(cellInr(i,j,13,0.74,4225)-0.1,osBig(x,y,o,true,1)-1.7);
-  if(r<2.32||osRoom(x,y,o,sdf(o.sh,x/1000,y/1000))<7.1)return;
+  if(r<2.32||metaphysisRoom(x,y,o,sdf(o.sh,x/1000,y/1000))<7.1)return;
   const a=PI*(1.27*vnoise(x/103,y/163,4229)+h2(i,j,4230)*(0.52+0.4*amount));
   p[k+2]=mn(r,4.1+3.76*z);p[k+3]=mn(r,(2.39+2.33*z)*(0.86+0.28*t));
   p[k+4]=cos(a);p[k+5]=sin(a);p[k+6]=t;p[k+7]=q;p[k+8]=z
@@ -155,13 +156,14 @@ function osCells(x,y,px,o){
   }
 }
 
+function metaphysisRemnant(x,y,px,d,room){
+  if(room===-1)return false;
+  const a=0.07*(1-0.92*metaphysisShaft(y))*sstep(640,85,femurDepth(x,y,d));
+  ocNear=0;gLab='Trabecular bone';trabMatrix(x,y,px,trabN(x,y),a)
+}
 function osMass(x,y,px,d,o){
-  const room=osRoom(x,y,o,d);
-  if(room<0){
-    if(room===-1)return false;
-    const a=0.07*(1-0.92*osShaft(y))*sstep(640,85,femurDepth(x,y,d));
-    ocNear=0;gLab='Trabecular bone';trabMatrix(x,y,px,trabN(x,y),a);return
-  }
+  const room=metaphysisRoom(x,y,o,d);
+  if(room<0)return metaphysisRemnant(x,y,px,d,room);
   osTumor(x,y,px,o);
   if(room<57&&d> -0.31&&o.K.dF(x/1000,y/1000)<0){
     // Gradual loss of striated muscle fibres and capillaries at the
