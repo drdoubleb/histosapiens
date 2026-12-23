@@ -78,7 +78,7 @@ Follow the row of normal crypts onto each raised margin. The thin muscularis muc
 
 ![Both margins and the glands just below the surface, with the previous version above and the revised section below](colon-margins.webp)
 
-Start at the [adenomatous shoulder](https://www.drdoubleb.com/histosapiens/#case=colon&finding=adenomatous-shoulder). Trace the narrow lumen of a dysplastic tubule from its opening on the left through a fork into two dilated glands. Some elongated glands follow the direction of the surface tubules for a short distance, then branch or turn into the reactive stroma. Others appear as separate, rounded profiles where the section cuts across them. At **Invasive glands**, look for granular debris and nuclear fragments in the lumina, the “dirty necrosis” of colorectal adenocarcinoma.
+Start at the [adenomatous shoulder](https://www.drdoubleb.com/histosapiens/#case=colon&finding=adenomatous-shoulder). Trace a dysplastic tubule from its opening on the left into a curved gland in the reactive stroma. Nearby, separate elongated glands run in a similar direction before turning away. Others have rounder profiles where the section cuts across them. Toward the ulcer the last intact glands shorten and the exposed bed carries a thin layer of fibrin and nuclear debris. At **Invasive glands**, look for granular debris and nuclear fragments in the lumina, the “dirty necrosis” of colorectal adenocarcinoma.
 
 ![Irregular invasive glands and luminal debris in the primary tumor, 610 micrometres wide](glands.webp)
 

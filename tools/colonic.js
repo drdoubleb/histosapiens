@@ -197,15 +197,25 @@ for(const sex of [0,1]){
   assert.equal(hit(-63.9,685.304,0.5).part,'Ganglion cell');
   invasionDepth();
   shoulders();
-  glandConnection('earlycolon',-57120,673128,478,148,[[-56220,673270]]);
-  glandConnection('colon',-61680,677696,422,152,[[-61003,677839],[-60901,677922]]);
-  glandConnection('colon',-62710,672910,310,340,[[-62184,672968]]);
-  // These profiles turn out of the section before reaching the surface.
-  // Trace from the deep lumen along the lower shoulder and into both
-  // limbs of the fork on the upper shoulder.
+  glandConnection('earlycolon',-57120,673128,406,148,[[-56440,673278],[-56520,673338]]);
   for(const id of ['colon','fap']){
-    glandConnection(id,-61150,677660,170,86,[[-60847,677710],[-60986,677768],[-61121,677777]],false);
-    glandConnection(id,-62595,672660,110,155,[[-62417,672694],[-62533,672933],[-62571,672846]],false)
+    glandConnection(id,-61450,678650,330,144,[[-60871,678708]]);
+    glandConnection(id,-61680,677696,386,152,[[-61017,677778]]);
+    glandConnection(id,-63710,672145,320,208,[[-63200,672229]]);
+    // The adjacent long profiles end within the section. Trace their
+    // lumina from one end to the other, independently of the surface.
+    glandConnection(id,-61150,677475,110,75,[[-61112,677530],[-61014,677560]],false);
+    glandConnection(id,-62250,672907,96,134,[[-62186,673098],[-62144,672950]],false);
+    E.setPathology(id);
+    // Intact terminal crypt, slough, and underlying stroma at each
+    // ulcer edge. The deeper cribriform epithelium is still visible.
+    for(const [x,y,part] of [
+      [-61.1269,676.4934,'residual adenoma'],[-61.0908,676.4588,'ulcer slough'],
+      [-61.0388,676.509,'desmoplasia'],[-61.3919,673.8928,'residual adenoma'],
+      [-61.3337,673.891,'ulcer slough'],[-61.3291,673.8225,'desmoplasia'],
+      [-57.842,675.058,'cribriform growth']
+    ])assert.ok(hit(x,y).part.endsWith(part),id+' missing '+part+' at '+x+', '+y);
+    E.setPathology('')
   }
 }
 console.log('Haustral grooves, continuous transverse colon lining, three taeniae, enteric plexuses, free serosa, continuous tumor glands and cancer invasion depth passed in both anatomies.');
