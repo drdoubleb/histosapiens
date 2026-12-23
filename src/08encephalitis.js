@@ -67,7 +67,8 @@ function enCell(i,j,o){
   if(a.i!==i||a.j!==j||a.k!==enK||a.o!==o){
     const h=hi(i,j,9013),X=(i+0.5+((h&65535)/65536-0.5)*0.8)*7.6,Y=(j+0.5+((h>>>16)/65536-0.5)*0.8)*7.6,l=enAt(X,Y,o);
     a.i=i;a.j=j;a.k=enK;a.o=o;a.x=X;a.y=Y;a.b=l&&l*enBleed(X,Y);
-    a.on=h2(i,j,9014)<0.9*a.b;a.h=hi(i,j,9015)
+    a.on=h2(i,j,9014)<0.9*a.b&&cerDepth(X/1000,Y/1000,o)>0.0162;   // (whole beneath the pia)
+    a.h=hi(i,j,9015)
   }
   return a
 }

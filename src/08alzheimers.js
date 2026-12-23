@@ -32,7 +32,7 @@ function adCerebrum(x,y,px,d,o){
     if(f>0.4&&sdf(o.pia,X,Y)<0)gLab=adLabel+'widened subarachnoid space';
     return
   }
-  if(depth<0.012||gLab==='White matter')return;
+  if(gLab==='Pia mater'||depth<0.012||gLab==='White matter')return;
   if(f>0.46&&gLab.startsWith('Layer '))gLab=adLabel+'thinned cortex · '+gLab;
   adNeuropil(x,y,px,f,o,depth)
 }
@@ -115,7 +115,7 @@ function adNeuropil(x,y,px,f,o,depth){
         // Test clearance once for the entire glial nucleus. Count the
         // vacant pyramidal sites as available space for reactive cells.
         const clear=hip?gmClear(x-dx,y-dy,r,100,1,o.ca)||!adSurvives(gmSite(vI,vJ,1,o.ca)):
-          cxClear(x-dx,y-dy,r);
+          cxClear(x-dx,y-dy,r)&&cerDepth((x-dx)/1000,(y-dy)/1000,o)*1000>12.2+r;
         if(clear)oH+=w*nucl(dx,dy,r,r*0.92,1,0,px,2.12,0.26)
       }
     }

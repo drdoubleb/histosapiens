@@ -57,4 +57,31 @@ for(const sex of [0,1]){
     }
   }
 }
-console.log('Atlas, 23 discs and 46 endplates, spinal ligaments, sacral fusion and both symphyses passed in both anatomies.');
+// The craniocervical junction. The clivus tapers to the basion without a step. Its dura runs on into the tectorial membrane and the canal at one thickness.
+for(const sex of [0,1]){
+  E.setSex(sex);
+  const bone=/Cortical|Osteocyte|Haversian|marrow|Trabecular|precursor|Granulocyte|sinusoid|Sinusoid|Bone lining|Osteo|Megakaryocyte|Adipocyte|lymphocyte|Periosteum|Plasma/;
+  const row=y=>{let a=99,b=-99,face=99;for(let x=-3;x<9;x+=0.02){const p=at(x,y,2);
+    if(p.organ==='Skull'){a=Math.min(a,x);b=x}else if(x>5&&face>90&&/^(Meninges|Spinal canal)$/.test(p.organ)&&!/Dura/.test(p.part))face=x}return {a,b,face}};
+  let last=row(143);
+  for(let y=143.25;y<=156.8;y+=0.25){
+    const r=row(y),t=r.b-r.a,step=(r.face-last.face);
+    assert(r.a>=last.a-0.03&&r.a-last.a<0.6,'front of the clivus at '+y+': '+last.a+' to '+r.a);
+    if(y<=155)assert(Math.abs(r.b-last.b)<0.09,'back of the clivus at '+y+': '+last.b+' to '+r.b);
+    assert(step>-0.02&&step<0.09,'lining at '+y+': '+last.face+' to '+r.face);
+    if(y<=155){assert(r.face-r.b>0.85&&r.face-r.b<1.2,'dura at '+y+': '+(r.face-r.b));assert(t<=last.b-last.a+0.03,'thickness at '+y)}
+    last=r}
+  assert(last.b-last.a>0.8&&last.b-last.a<3,'basion '+JSON.stringify(last));
+  assert.notEqual(at(5.6,157.5,2).organ,'Skull');
+  // From the basion to the dens along the apical ligament, and from the front of the clivus to the arch of the atlas along the membrane.
+  const walk=(P,Q)=>{const o=[];for(let i=0;i<=400;i++){const p=at(P[0]+(Q[0]-P[0])*i/400,P[1]+(Q[1]-P[1])*i/400,2),k=/^(Skull|C1|C2)/.test(p.organ)?p.organ:p.part;if(o[o.length-1]!==k)o.push(k)}return o.join(' > ')};
+  assert.equal(walk([5.1,156.4],[1.2,160.2]),'Skull > Apical ligament of the dens > C2 · dens');
+  assert.equal(walk([7,156.2],[6.8,163.8]),'Skull > Cruciate ligament of the atlas > Transverse ligament of the atlas');
+  for(const [x,y] of [[1.2,155.7],[-1.2,157.3],[-3.8,159],[-5.6,160.15]])assert.equal(at(x,y,2).part,'Anterior atlanto-occipital membrane');
+  assert.equal(at(7.6,156.8,2).part,'Tectorial membrane');
+  // At the back rim the dura turns into the canal in one curve: its face falls steadily towards the cord.
+  let py=0;
+  for(let x=23.66;x<27;x+=0.06){let y=155.4;while(at(x,y,2).organ!=='Dura mater'&&y<160)y+=0.02;
+    if(x>23.7&&x<24.9)assert(y<py+0.03&&py-y<0.35,'back rim at '+x+': '+py+' to '+y);py=y}
+}
+console.log('Atlas, craniocervical junction, 23 discs and 46 endplates, spinal ligaments, sacral fusion and both symphyses passed in both anatomies.');

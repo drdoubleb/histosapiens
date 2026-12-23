@@ -50,6 +50,7 @@ function muscleX(x,y,px){ // skeletal muscle cut across
     if(px<6){const ang=h2(vI,vJ,479)*TAU,da=abs(wrapA(atan2(vDy,vDx)-ang));H=mix(H,1.8*aa((1-hyp((vB-2.6)/1.5,da*vF/3.2))*1.5,px),det(px,2.5,6))}}
   oE+=E;oH+=H;
 }
+function canalSlope(x,y,n,o){const X=x/1000,Y=y/1000;curveAt(o.cv,X+0.5,Y);sgX=(cvN-n)*2;curveAt(o.cv,X,Y+0.5);sgY=(cvN-n)*2}   // how the distance from the axis of the canal grows with x and y
 function canal(x,y,px,s,n,o,cw){
   const an=abs(n);gOrg='Spinal canal';
   const rc=o.cordR(s),ft=1.1*sstep(3,17,s),dt=0.1+0.3*sstep(0,8,s);   // at the foramen magnum the dura lies on the bone, as it does in the skull; the epidural fat begins below
@@ -58,9 +59,14 @@ function canal(x,y,px,s,n,o,cw){
   const sac=(cw-ft)*sstep(o.sDura+1,o.sDura-26,s),fil=0.23*sstep(o.sConus-3,o.sConus-0.8,s);
   if(an>sac&&an>=fil){gLab='Epidural fat';fat(x,y,px);return}
   if(an>sac-dt&&an>=fil){gLab='Dura mater';fibro(x,y,px,0.85,451);return}
-  if(an>=fil&&an>sac-dt-0.025){gLab='Arachnoid mater';oE+=0.42;oH+=0.16;return}
+  // The arachnoid: distance along it (S, um) continues that of the skull, which runs down the front of the canal and up the back.
+  const z=1000*(sac-dt-an),S=n<0?1000*s+o.arF:o.arB-1000*s;
+  if(an>=fil&&z<30){const f=arachnoidSheet(x,y,px,S,z,0,0,0,1,0);gOrg='Spinal canal';if(f)return}
   if(an<rc){gOrg='Spinal cord';
-    if(an>rc-0.05){gLab='Pia mater';oE+=0.5;oH+=0.2;return}
+    const w=mix(30,50,sstep(0.1,6,s)),q=1000*(rc-an);   // the pia, which thickens from the brainstem down
+    if(q<w+PIR){let nx=0,ny=1;
+      if(px<5.5){const t=o.cordR(s+0.5)-o.cordR(s-0.5),k=n<0?1:-1;canalSlope(x,y,n,o);nx=k*sgX-t*sgY;ny=k*sgY+t*sgX}   // (at the conus the surface slopes in)
+      if(piaSheet(x,y,px,q,w,nx,ny))return}
     // The canal closes just before the end of the conus. Its ependyma
     // continues around the tip, matching the transverse section.
     if(an<0.066){
@@ -83,6 +89,11 @@ function canal(x,y,px,s,n,o,cw){
     if(abs(u-centre)<r){gOrg='Cauda equina';gLab='Nerve root';
       if(r-abs(u-centre)<0.021){gLab='Root sheath';oE+=0.62;oH+=0.14;return}
       axons(s*1000,(u-centre)*740,px);return}}
+  const reach=n<0?ARF:ARB;
+  if(z<30+reach){
+    let nx=0,ny=1;
+    if(px<6){const k=n<0?1:-1;canalSlope(x,y,n,o);nx=sgX*k;ny=sgY*k}
+    const f=arachnoidSheet(x,y,px,S,z,0,reach,nx,ny,-0.31);gOrg='Spinal canal';if(f)return}
   csf(x,y,px);
 }
 function spLerp(T,iv,s,key){ // a per-vertebra quantity read smoothly along the column: interpolated between the centres of neighbouring vertebrae
@@ -237,25 +248,71 @@ function axisBone(sl,b,hv,A){
   const u=(sl+0.5)/1.6,dens=hyp(b-6.5,sl-mx(-7.7,mn(6,sl)))-(5-0.45*exp(-u*u)),h=c01(0.5+0.5*(dens-body)/2.6);
   return mix(dens,body,h)-2.6*h*(1-h);
 }
+function archBone(sl,b){   // the anterior arch of the atlas, cut across
+  const qx=abs(sl-10.5)-2.4,qy=abs(b-14.9)-0.4;
+  return hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-2.2
+}
+// The lower end of the clivus, and what joins it to the dens and the atlas. The skull above goes by the outline of the cranial cavity and the spine
+// below by the axis of the canal. Here the bone has an outline of its own (o.tip), which tapers to the basion, and the lining of the cavity runs on in
+// one line (o.lin: the face of the dura) into that of the canal. Between y 146 and 148.5 mm both ease over from the skull's.
+// The band of dura on the clivus keeps its thickness. From below, the tectorial membrane takes up more and more of it.
+function basion(x,y,px,d,o){
+  const X=x/1000,Y=y/1000,q=sdf(S.cavS,X,Y),w=sstep(146,148.5,Y),b=7.4-X,sl=Y-155;
+  let c=b;   // mm in front of the tectorial membrane
+  if(Y<157.5){
+    let n=curveAt(o.lin,X,Y)?cvN:2.5,s=o.arc-cvS;
+    if(w<1){n=mix(q-0.25,n,w);s=mix(sarc(S.cavS,X,Y),s,w)}
+    if(n<=0){if(n>-0.125&&arachnoidSheet(x,y,px,1000*s,-1000*n,0,mix(87,ARF,w),sin(w*PI/2),cos(w*PI/2),mix(0.31,-0.31,w)))return;
+      gOrg='Meninges';csf(x,y,px);return}
+    const T=0.8*sstep(147,157,Y);
+    if(n<0.95-T){gOrg='Dura mater';gLab='Dense connective tissue';fibro(x,y,px,0.8,301);return}
+    if(n<0.95){gOrg='Vertebral column';gLab='Tectorial membrane';fibro(x,y,px,0.8,441);return}
+    c=n-0.95}
+  else if(b<0)return false;
+  let dep=-sdf(o.tip,X,Y);if(w<1)dep=mix(mn(q-1.2,7.4-q),dep,w);
+  if(dep>0){gOrg='Skull';bone(x,y,px,dep,1.6-0.66*sstep(147,155,Y),0.8);return}   // (the cortex thins towards the tip)
+  const dn=axisBone(sl-o.H,b,o.c2.h,o.c2.A),ar=archBone(sl,b);
+  if(dn<0||ar<0||(sl>5.9&&b>14.9))return false;
+  gOrg='Vertebral column';
+  // The anterior atlanto-occipital membrane, broader at both ends. In front of it lie the prevertebral muscles.
+  const m=curveAt(o.mem,X,Y)?cvN:7,u=cvS,   // (known as far as 7 mm: used only in front of x 3.4)
+    k=o.mem.L-u,W=0.6+0.4*(exp(-u*u/5)+exp(-k*k/5));
+  if(X<2.4&&(m>W||Y<153)){
+    if(q>=7.4||sl>5.9)return false;
+    gOrg='Rectus capitis anterior';prevertebral(x,y,px,d,o.rec);return}
+  if(X<3.4&&abs(m)<W){gLab='Anterior atlanto-occipital membrane';fibroL(u*1000,m*1000,px,0.8);return}
+  // The upper band of the cruciate ligament, up to the back of the basion.
+  const C=0.6+1.2*sstep(157,161.5,Y);
+  if(c<C){gLab='Cruciate ligament of the atlas';fibro(x,y,px,0.78,447);return}
+  // The apical ligament, from the tip of the dens to the underside of the basion.
+  const ax=X-1.5,ay=Y-159.6,v=ax*0.608+ay*0.794,t=ax*0.794-ay*0.608;
+  if(abs(v)<0.72+0.45*(exp(-t*t/0.9)+exp(-(t-4)*(t-4)/0.9))){gLab='Apical ligament of the dens';fibroL(t*1000,v*1000,px,0.8);return}
+  if(dn+ar<2.3||dn+c-C<0.9){gLab='Joint capsule';fibro(x,y,px,0.78,447);return}
+  gLab='Loose connective tissue';fibro(x,y,px,0.55,448)
+}
+// The back rim of the foramen magnum. The dura and the arachnoid turn from the occipital bone into the canal in one curve (o.lin). The dura thins on
+// the way, and the posterior atlanto-occipital membrane takes the place it leaves.
+function opisthion(x,y,px,d,o){
+  const X=x/1000,Y=y/1000,q=sdf(S.cavS,X,Y);
+  if(!curveAt(o.lin,X,Y))return false;
+  const w=sstep(27,25.8,X),t=cvS;let n=-cvN,s=o.arc+cvS;
+  if(w<1){n=mix(q-0.25,n,w);s=mix(sarc(S.cavS,X,Y),s,w)}
+  if(n<=0){const f=PI/2*sstep(1.9,4,t);if(n>-0.15&&arachnoidSheet(x,y,px,1000*s,-1000*n,0,mix(87,ARB,w),-cos(f),-sin(f),mix(0.31,-0.31,w)))return;
+    gOrg='Meninges';csf(x,y,px);return}
+  if(n<mix(0.195,0.95,sstep(2.2,5.6,t))){gOrg='Dura mater';gLab='Dense connective tissue';fibro(x,y,px,0.8,301);return}
+  if(q>1.2)return false;
+  gOrg='Vertebral column';gLab='Posterior atlanto-occipital membrane';fibro(x,y,px,0.72,444)
+}
 function atlasFront(x,y,px,sl,a,H,c2){
   gOrg='Vertebral column';
   if(a<0.8){gLab='Tectorial membrane';fibro(x,y,px,0.8,441);return}
   const b=a-0.8,dn=axisBone(sl-H,b,c2.h,c2.A);
   if(dn<0){gOrg='C2 · dens';bone(x,y,px,-dn,0.7,0.92);return}
-  const qx=abs(sl-10.5)-2.4,qy=abs(b-14.9)-0.4,ar=hyp(mx(qx,0),mx(qy,0))+mn(mx(qx,qy),0)-2.2;
+  const ar=archBone(sl,b);
   if(ar<0){gOrg='C1 (atlas) · anterior arch';bone(x,y,px,-ar,0.6,0.88);return}
   if(b>11.5&&b<12.3&&abs(sl-10.5)<2.9){if(b>11.78&&b<12.02){gLab='Median atlanto-axial joint';return}cartilage(x,y,px,300);gLab='Articular cartilage';return}
-  if(sl<5.9){ // above the arch: the clivus ends in a rounded tip (the basion); a membrane runs to its front from the upper border of the arch, the apical
-    // ligament to its underside from the dens, with loose tissue between
-    const tip=mn(mn(b-0.05,6.25-b),3.1*(1-hyp((b-3.15)/3.1,sl/1.7)));   // as deep in the bone as the skull above it reckons at their seam, so the marrow runs on into the tip
-    if(tip>0){gOrg='Skull';bone(x,y,px,tip,1.6,0.8);return}
-    const m=b-mix(5.9,14.9,sstep(0.8,5.9,sl));
-    if(m>0.7)return false;
-    if(m>-0.7){gLab='Anterior atlanto-occipital membrane';fibro(x,y,px,0.8,447);return}
-    if(b<1.5){gLab='Cruciate ligament of the atlas';fibro(x,y,px,0.75,447);return}
-    if(sl<4.8&&abs(b-mix(2.9,6.5,sl/4.3))<0.9){gLab='Apical ligament of the dens';fibro(x,y,px,0.78,447);return}
-    gLab='Loose connective tissue';fibro(x,y,px,0.55,448);return}
-  if(b>=mix(15.6,19.3,sstep(5.9,8,sl))-2.2*sstep(H-4.5,H-0.5,sl))return false;
+  if(sl<5.9)return false;   // (above the arch: basion(), which stands before the column in the list)
+  if(b>=15.6+3.7*(1-Math.pow(1-c01((sl-5.9)/2.6),1.6))-2.2*sstep(H-4.5,H-0.5,sl))return false;
   gLab=b<1.8?(sl>6.5&&sl<14.5?'Transverse ligament of the atlas':'Cruciate ligament of the atlas'):b<12.3?'Joint capsule':
     b>17.5?'Anterior longitudinal ligament':'Anterior atlanto-axial membrane';
   fibro(x,y,px,0.78,447);
@@ -630,7 +687,7 @@ function diaphragmaSellae(x,y,px,d,o){
   const X=x/1000,Y=y/1000;if(!curveAt(o.top,X,Y))return false;
   // At either end it eases over to the dura of the bone.
   const w=mn(sstep(-18.7,-18,X),sstep(-8.4,-9.1,X)),s=(cvS+o.arc)*1000,n=w<1?mix(sdf(o.bone,X,Y)-0.95,cvN,w):cvN;
-  if(n>0)return arachnoidSheet(x,y,px,s,n*1000,0)?undefined:false;
+  if(n>0)return arachnoidSheet(x,y,px,s,n*1000,0,87,0,1,0.31)?undefined:false;
   gLab='Dense connective tissue';fibro(x,y,px,0.8,301)
 }
 // A venous channel between the layers of the dura: endothelium and blood.
@@ -645,7 +702,7 @@ function duralChannel(x,y,px,d,o){
 function prevertebral(x,y,px,d,o){
   const X=x/1000,Y=y/1000;
   if(Y<158&&o.bone){
-    const b=Y<137?sdf(o.bone,X,Y):sdf(S.cavS,X,Y)-7.4;
+    const b=Y<137?sdf(o.bone,X,Y):Y<146?sdf(S.cavS,X,Y)-7.4:sdf(S.tip,X,Y);
     if(b<2){const v=x*o.sx-y*o.cx,t=0.35+0.95*vnoise(v/240,0,1662)+0.3*det(px,3,12)*(vnoise(v/9,0,1663)-0.5);   // (the fibres and septa pass into the tendon in fingers)
       if(b<t){gLab='Tendon';fibroL(x*o.cx+y*o.sx,v,px,0.86);return}}}
   muscle(x,y,px,o.cx,o.sx)
@@ -670,7 +727,7 @@ function sphenoidBone(x,y,px,d,o){
     const w=sstep(-21,-19.5,X),e=w<1?mix(1.2-q,d,w):d;
     if(e<1.4&&gd>0.02){
       const z=1000*(e-0.95);
-      if(z>=0&&arachnoidSheet(x,y,px,1000*(w<1?mix(sarc(S.cavS,X,Y),o.arc+sarc(o.sh,X,Y),w):o.arc+sarc(o.sh,X,Y)),z,0))return}
+      if(z>=0&&arachnoidSheet(x,y,px,1000*(w<1?mix(sarc(S.cavS,X,Y),o.arc+sarc(o.sh,X,Y),w):o.arc+sarc(o.sh,X,Y)),z,0,87,0,1,0.31))return}
     if(e<0.95){gOrg='Dura mater';gLab='Dense connective tissue';fibro(x,y,px,0.8,301);return}
     if(q<0.125)return false;
     gOrg='Meninges';csf(x,y,px);return}

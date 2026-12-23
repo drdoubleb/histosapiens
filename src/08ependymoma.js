@@ -39,7 +39,7 @@ function epMargin(sh,X,Y){
 }
 function epCord(x,y,px,d,o){
   const X=x/1000,Y=y/1000,a=abs(X-o.cx),v=Y-o.cy;
-  if(d> -0.03||v>o.g.fs-0.14&&a<0.32){cordT(x,y,px,d,o);return}
+  if(d> -0.035||v>o.g.fs-0.14&&a<0.32){cordT(x,y,px,d,o);return}
   const gap=epMargin(o.mass,X,Y);
   if(gap<0){spinalEpendymoma(x,y,px,gap,o);return}
   if(v<0&&gap>0.036&&a<mx(0.007,0.0005*px)&&px<50){cordT(x,y,px,d,o);return}

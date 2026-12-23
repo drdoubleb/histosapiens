@@ -98,8 +98,25 @@ function opticBundle(s,n,px,R){
 }
 
 // The outer face of the dural sheath, um from the middle of the nerve. In the optic canal this is the wall of the bone.
-function opticSac(s){return 36+(350-220*sstep(20000,29000,s))*sstep(-145,390,s)}
-function opticSheath(s){return opticSac(s)+24+opticRadius(s)+352+505*sstep(550,-220,s)}
+function opticSheath(s){return 60+(350-220*sstep(20000,29000,s))*sstep(-145,390,s)+opticRadius(s)+352+505*sstep(550,-220,s)}
+// The inner face of the arachnoid, um outside the nerve. Behind the globe the space tapers to nothing where the sheath joins the sclera.
+function opticSac(s){return 26+(360-220*sstep(20000,29000,s))*sstep(-30,480,s)}
+// The mouth of the sheath, where its dura and arachnoid turn round into those of the skull, above and below the nerve. The edge of the dura is rounded
+// about a point (x, y): p and q are the distances from there square to the skull and to the sheath, with the unit normals (ax, ay) and (bx, by) towards
+// the fluid and c the cosine between them. S is the distance along the skull's arachnoid at that point, t the place along the nerve, and k the sense.
+const OMR=60;
+function opticMouth(o){
+  const face=(P,i)=>{if(!i)return 250-1000*sdf(o.skull,P[0],P[1]);curveAt(o.cv,P[0],P[1]);const s=cvS*1000-5000;return opticSac(s)+24+opticRadius(s)-abs(cvN)*1000},
+    slope=(P,i)=>{const f=face(P,i),e=0.2;return [(face([P[0]+e,P[1]],i)-f)/e,(face([P[0],P[1]+e],i)-f)/e]};
+  return [-1,1].map(side=>{
+    let P;for(let s=30;s<46&&!(P&&face(P,0)>-OMR);s+=0.1){const u=s*1000;P=curvePt(o.cv,s+5,side*(opticSac(u)+24+OMR+opticRadius(u))/1000)}
+    for(let i=0;i<8;i++){const f=face(P,0)+OMR,g=face(P,1)+OMR,a=slope(P,0),b=slope(P,1),w=a[0]*b[1]-a[1]*b[0];P=[P[0]-(f*b[1]-g*a[1])/w,P[1]-(g*a[0]-f*b[0])/w]}
+    const n=[0,1].map(i=>{const a=slope(P,i),l=hyp(a[0],a[1]);return [a[0]/l,a[1]/l]}),[a,b]=n,c=a[0]*b[0]+a[1]*b[1];
+    // (along the skull away from the nerve, the way the sheath's own normal does not point)
+    const S=1000*sarc(o.skull,P[0],P[1]),far=1000*sarc(o.skull,P[0]-0.3*(b[0]-c*a[0]),P[1]-0.3*(b[1]-c*a[1]));
+    curveAt(o.cv,P[0],P[1]);
+    return {x:P[0]*1000,y:P[1]*1000,ax:a[0],ay:a[1],bx:b[0],by:b[1],c,S,k:far>S?1:-1,t:cvS*1000-5000,w:abs(atan2(a[0]*b[1]-a[1]*b[0],c))}});
+}
 function opticNerve(x,y,px,d,o){
   if(!curveAt(o.cv,x/1000,y/1000))return false;
   const s=cvS*1000-5000,n=cvN*1000,R=opticRadius(s),g=abs(n)-R;
@@ -114,13 +131,20 @@ function opticNerve(x,y,px,d,o){
     return}
   if(g<36){gLab='Pia mater';fibroL(s,g,px,0.67);return}
   // At the cranial end the dural sleeve merges into the dura of the skull.
-  if(x> -36000&&sdf(o.skull,x/1000,y/1000)<0.25)return false;
-  // The subarachnoid space narrows in the optic canal. At the other end it
-  // closes just before the dural sleeve merges into the sclera.
-  const sac=opticSac(s);
-  if(g<sac){csf(x,y,px);return}
-  if(g<sac+24){gLab='Arachnoid mater';oE+=0.44;oH+=0.13;return}
-  if(abs(n)>sac+24+R+352+505*sstep(550,-220,s))return false;
+  const sac=opticSac(s),M=o.M[n<0?0:1];let z=sac+24-g,S=M.S-M.k*((OMR+10)*M.w+M.t-s),nx=0,ny=1,turn=0;
+  if(x> -36000){
+    const u=x-M.x,v=y-M.y,p=u*M.ax+v*M.ay,q=u*M.bx+v*M.by,r=hyp(u,v);
+    if(p>M.c*q&&q>M.c*p&&r<600){   // round the edge of the dura
+      const a=abs(atan2(u*M.ay-v*M.ax,p));z=r-OMR;S=M.S-M.k*(OMR+10)*a;turn=1-a/M.w;nx=u/r;ny=v/r}
+    else if((q<=M.c*p||r>=600)&&sdf(o.skull,x/1000,y/1000)<0.25)return false}
+  // The arachnoid lies on the dura, its strands towards the nerve.
+  if(z>0){
+    const reach=mix(mn(87,0.6*mx(0,sac-36)),87,turn);
+    if(z<30+reach){
+      if(px<6&&z>12&&!turn){const k=n<0?5:-5,X=x/1000,Y=y/1000;curveAt(o.cv,X+0.2,Y);nx=(cvN-n/1000)*k;curveAt(o.cv,X,Y+0.2);ny=(cvN-n/1000)*k}
+      const f=arachnoidSheet(x,y,px,S,z,0,reach,nx,ny,0.31);gOrg=turn>0.5?'Meninges':o.name;if(f)return}
+    csf(x,y,px);return}
+  if(abs(n)>opticSheath(s))return false;
   gLab='Dura mater';fibroL(s,g,px,0.85);
 }
 

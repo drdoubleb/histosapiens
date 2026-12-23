@@ -18,6 +18,14 @@ In the **coronal** section, follow the white branches of the arbor vitae into th
 
 In the **sagittal** section, follow the large branches of the vermis into the finer folds. The third ventricle surrounds the interthalamic adhesion in this specimen. The adhesion varies in size and may be absent in humans.
 
+Search for **Quadrigeminal cistern**. This pool of subarachnoid fluid lies behind the midbrain. Follow it from the splenium of the corpus callosum past the pineal gland, the colliculi and the superior medullary velum to the notch of the **tentorium**. In front, the tela choroidea separates it from the third ventricle: ependyma on one side, a thin sheet of connective tissue, fluid on the other. The pineal gland hangs on a short stalk with the **habenular commissure** above the pineal recess and the posterior commissure below. The great cerebral vein, which crosses this space, is not shown.
+
+![Quadrigeminal cistern behind the midbrain, the pineal gland and splenium, the roof of the third ventricle, and the occipital lobe above the tentorium, before and after](quadrigeminal-cistern.webp)
+
+The first lobule of the vermis ends beneath the free edge of the **tentorium**. Between the occipital lobe and the cerebellum lie pia, fluid, the dura, fluid again and pia.
+
+![Vermis and tentorium in the sagittal section, the crown of the first lobule, its Purkinje cells and the free edge of the tentorium, before and after](vermis-tentorium.webp)
+
 ![Coronal cerebellar hemisphere, sagittal vermis and sagittal third ventricle](folds.webp)
 
 Search for **Purkinje cell**. From the fissure inwards, find the pia, pale molecular layer, single row of Purkinje cells, densely packed granule cells and white core. The narrow end of each pear-shaped soma faces the molecular layer. Only the start of a dendrite is shown where it falls in the section. The two Purkinje fields follow their respective search targets because the fold moved.
@@ -49,6 +57,18 @@ The transverse slide samples **three brainstem levels** and **four spinal cord l
 Compare the cervical and lumbar enlargements with the narrower thoracic horns and the high proportion of grey matter in the sacral section. In the **cervical cord**, the ventral root joins the dorsal root beyond the sensory ganglion. At the midline the anterior white commissure separates the anterior median fissure from the grey commissure. In the **sagittal** view, search for **Filum terminale** to see it among the roots of the cauda equina.
 
 ![Cervical roots and commissures, lumbar grey matter and longitudinal cauda equina](cord.webp)
+
+Search for **Spinal arachnoid mater** to follow the lining of the dural sac. A few layers of flattened cells lie against the dura. From them fine strands with elongated nuclei reach into the fluid. They are longer behind the cord than in front. The sheet continues the arachnoid of the skull at the foramen magnum and ends against the filum terminale at S2. **Spinal pia mater** goes to the surface of the cord. Flat cells lie on the outside, with a little collagen and a few more nuclei between them and the white matter.
+
+![Spinal arachnoid in front of and behind the cord, at the side of the foramen magnum and around the sacral cord, before and after](spinal-arachnoid.webp)
+
+The optic nerve carries the same coverings. Search for **Arachnoid of the optic nerve sheath**, then follow it back to the optic canal, where it turns round the edge of the dura and joins the arachnoid of the skull.
+
+![Pia of the spinal cord in three planes, and the arachnoid of the optic nerve sheath behind the globe, in the orbit and at the optic canal, before and after](pia-optic-sheath.webp)
+
+The pia of the brain is thinner. Search for **Cerebral pia mater** or **Cerebellar pia mater**. A single layer of flat cells follows the surface into every sulcus and fissure, with a trace of collagen beneath it. Glial nuclei of the molecular layer lie against its deep face.
+
+![Pia at the end of a cerebral sulcus, close up, over the medial cortex, on the cerebellar folia, at the end of a fissure and at the hippocampal sulcus, before and after](brain-pia.webp)
 
 These are schematic teaching sections. The lobules and short fissures are representative. The meninges, nerve pathways and number of descending roots are simplified. All illustrations on this page are rendered from the procedural slide. The viewer generates the tissue without loading these files.
 

@@ -1508,7 +1508,7 @@ function cerDepth(X,Y,o){
 function cerebrum(x,y,px,d,o){
   const X=x/1000,Y=y/1000,dc=cerDepth(X,Y,o);
   if(dc<0){csf(x,y,px);return}
-  if(dc<0.012){gLab='Pia mater';oE+=0.5;oH+=0.25;return}
+  if(dc<0.017&&piaSheet(x,y,px,dc*1000,12,0,1,1,o))return;
   if(dc<2.3){cxL=1;cxO=o;cortexG(x,y,px,dc*1000);cxL=0;return}
   if(dc>3.4){whiteM(x,y,px);return}
   // The cortex gives way to the white matter along an uneven line, softened over a third of a millimetre; a neuron there takes its place from its own centre.
@@ -1560,7 +1560,7 @@ function cerebellum(x,y,px,d,o){
   let um=cblUm(x,y,o);
   if(um> -30&&um<42&&d< -0.08)um=mix(um,cblPia(x,y,o.pia),sstep(-0.08,-0.24,d));
   if(um<0){gLab='Fissure';return}
-  if(um<12){gLab='Pia mater';oE+=0.45;oH+=0.2;return}
+  if(um<17&&piaSheet(x,y,px,um,12,0,1,2,o,d))return;
   if(!gPl&&x>28000&&pathOn('lhermitte')&&dysplasticFolia(x,y,px,um,o))return;
   cerebellarLayers(x,y,px,um,o)
 }
@@ -1623,12 +1623,16 @@ function brainstemC(x,y,px,o){
     tegm();return}
   gOrg='Spinal cord';
   // (the section leaves the cord forwards: past the central canal and the grey matter, to end in the white matter either side of the anterior median fissure)
-  if(y>=186200&&px<40){const w=0.012+0.035*sstep(188.5,193,Y),k=sstep(186.2,187.5,y/1000);   // (a narrow cleft lined by pia, opening towards the surface)
-    if(ax<w*k){gLab='Anterior median fissure';oE+=0.06;return}
-    if(ax<(w+0.009)*k){gOrg='Meninges';gLab='Pia mater';oE+=0.62;oH+=0.12;return}}
-  if(ax<(2.5+0.4*vnoise(qy/1500,3,493))*sstep(191,184,Y)){grey('Grey matter');return}
-  white('White matter (funiculus)');
+  if(y>=186200&&px<40){const a=cordFis(x,y),k=fisK;   // a narrow cleft lined by pia, opening towards the surface
+    if(a<0){gLab='Anterior median fissure';oE+=0.06*sstep(193300,192700,y);return}
+    if(a<14*k+PIR&&piaSheet(x,y,px,a,14*k,x<0?-1:1,0)){gOrg='Meninges';return}
+    if(qx!==x&&cordFis(qx,qy)<14*k+14)cxNo=1}   // (no neuron stands so near that the pia would cut it)
+  if(ax<(2.5+0.4*vnoise(qy/1500,3,493))*sstep(191,184,Y))grey('Grey matter');else white('White matter (funiculus)');
+  cxNo=0
 }
+// um outside the anterior median fissure of the coronal section
+let fisK=0;
+function cordFis(x,y){const v=y/1000;fisK=sstep(186.2,187.5,v);return abs(x)-1000*fisK*(0.012+0.035*sstep(188.5,193,v))}
 const SNO={k:4},SNK=0.014;   // (SNK: the neuromelanin of the substantia nigra from far off)
 // The brainstem in the midline, front to back. Midbrain: cerebral peduncle, substantia nigra, tegmentum, then the colliculi behind the aqueduct. Pons: a
 // base of pontine nuclei with the transverse fibres cut across as round bundles and corticospinal fibres running down, and the tegmentum behind. Medulla:
@@ -1711,11 +1715,12 @@ function pineal(x,y,px,d,o){
 }
 function brainstem(x,y,px,d,o){
   if(o.sag&&y>155100)return false;   // below the foramen magnum it is the spinal cord, drawn with the vertebral column
-  // The pia stops at the diencephalon and where the pons continues
+  // The pia stops at the diencephalon, where the cerebral peduncle is
+  // one with the white matter above it, and where the pons continues
   // directly into the white core of a cerebellar hemisphere.
-  if(-d<0.03){
-    const internal=o.sag?y<83400&&x<26700:y<106800||o.cb&&y>115000&&y<137000&&cblUm(x,y,o.cb)>640;
-    if(!internal){gLab='Pia mater';oE+=0.45;oH+=0.2;return}}
+  if(-d<0.035){
+    const internal=o.sag?y<83400&&x<23913||y<101000&&x<10000:y<106800||o.cb&&y>115000&&y<137000&&cblUm(x,y,o.cb)>640;
+    if(!internal&&!(o.cor&&y>190000&&px<40&&cordFis(x,y)<-1000*d)&&pia(x,y,px,d,o.sh))return}   // (the fissure is open at the surface)
   if(o.cor){brainstemC(x,y,px,o);return}
   if(o.sag){brainstemS(x,y,px,o);return}
   const n=0.65*vnoise(x/3200,y/3200,155)+0.35*vnoise(x/1100+9,y/1100+4,159);
@@ -1822,7 +1827,7 @@ function hippocampus(x,y,px,d,o){
   if(X<26){const f=sdf(o.cleft,X,Y);
     if(X<23.7){const m=-sdf(S.cortex.pia,x/1000,Y);if(m<0.012&&m<f)return false}
     if(f<0){csf(x,y,px);gLab='Hippocampal sulcus';return}
-    if(f<0.012){gLab='Pia mater';oE+=0.5;oH+=0.25;return}}
+    if(f<0.017&&piaSheet(x,y,px,f*1000,12,0,1,3,o.cleft))return}
   // The alveus lies immediately beneath the ventricular lining and
   // thickens towards the fimbria. It does not enclose the subiculum.
   const al=c01(((0.32-0.14*sstep(26,33,X))*sstep(23.8,25,X)*sstep(101.87,100.95,Y)-sdf(o.horn,X,Y))*1000/mx(px,1)+0.5);
@@ -2844,6 +2849,34 @@ function cerebellarFolds(outline,cuts,sag){
     pk.push(X*1000,Y*1000,dx/l,dy/l,pkHead[k]);pkHead[k]=pk.length-5
   });
   return {pia:p,pkN,pkHead,pk:new Float32Array(pk)}
+}
+// Cut a cerebellum back to a surface: f(x,y) is the height above it in mm, negative beneath. The folds and the Purkinje row are laid out along the
+// whole outline from its topmost point, so redrawing one end of the outline would move every one of them. This changes only what lies within R of the
+// new surface. The corner where it meets the old one is rounded over R.
+function cutCerebellum(o,f,R){
+  const near=f=>f>-0.303-R;
+  for(const p of [o.sh,o.pia])for(let j=0;j<p.ny;j++)for(let i=0;i<p.nx;i++){
+    const k=j*p.nx+i,a=p.d[k],b=f(p.x0+i*p.h,p.y0+j*p.h)-(p===o.sh?0.005:0);   // (the coarser outline stands clear of the pia)
+    if(b>a-R){const z=mx(0,R-abs(a-b));p.d[k]=mx(a,b)+z*z/(4*R)}}
+  const p=o.pia,old=o.pk,n=o.pkN,head=new Int32Array(o.pkHead.length),pk=Array.from(old),edge=[];
+  const link=i=>{const k=floor(pk[i]/210)+n*floor(pk[i+1]/210);pk[i+4]=head[k];head[k]=i};
+  for(let i=1;i<old.length;i+=5){
+    const v=f(old[i]/1000,old[i+1]/1000);
+    if(near(v))continue;
+    link(i);if(near(v+0.3))edge.push(old[i],old[i+1])}
+  const loops=contour(k=>p.d[k]+0.303,p.nx,p.ny,p.x0,p.y0,p.h,(g,st)=>{for(let k=1;k<p.d.length;k++)if(p.d[k-1]>=-0.303&&p.d[k]<-0.303)st.push(k-1)});
+  let j=0,t=0.03;
+  for(const P of loops)for(let i=0;i<P.length;i+=2){
+    const x=P[i],y=P[i+1],dx=P[(i+2)%P.length]-x,dy=P[(i+3)%P.length]-y,l=hyp(dx,dy);
+    if(!near(f(x,y)))continue;
+    while(t<l){
+      const X=x+t*dx/l,Y=y+t*dy/l,u=sdf(p,X+0.032,Y)-sdf(p,X-0.032,Y),v=sdf(p,X,Y+0.032)-sdf(p,X,Y-0.032),r=hyp(u,v);
+      let free=r>0.038&&h2(j,7,153)<0.88;
+      for(let e=0;free&&e<edge.length;e+=2)free=hyp(edge[e]-1000*X,edge[e+1]-1000*Y)>46;
+      if(free){pk.push(X*1000,Y*1000,u/r,v/r,0);link(pk.length-5)}
+      t+=0.067*(0.77+0.46*h2(++j,3,145))}
+    t-=l}
+  o.pkHead=head;o.pk=new Float32Array(pk)
 }
 function cblUm(x,y,o){return -1000*sdf(o.pia,abs(x)/1000,y/1000)}
 function granN(x,y,dx,dy,i,j,px,o,inside,near){ // one granule cell: present if its own centre lies in the granular layer and clear of a glomerulus

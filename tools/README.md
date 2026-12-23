@@ -54,7 +54,7 @@ Each engine check that passes is kept in `build/checks.json`, even if another fa
 | `sinusoids.js` | Checks whether elongated nuclei follow the sinusoid wall and red cells stay in the lumen in four liver fields, including two beside duct tips. Checks red cell shape variation, repeatability across zooms, planes and tile boundaries, and blood colour at low power. |
 | `myology.js` | Checks both poles and the equator of the muscle spindle, endomysial detail, synovial folds, cartilage, meniscal tie fibres and the caval opening. |
 | `bone.js` | Measures the course and aspect ratio of canals in both limbs and a rib. Checks vascular containment, surface layers and tone through zoom changes. |
-| `spine.js` | Traces each of the 23 mobile discs into both endplates. Checks spinal ligaments, attachments, the fused sacrum and the sacrococcygeal and interpubic discs. |
+| `spine.js` | Traces each of the 23 mobile discs into both endplates. Follows the clivus, dura and ligaments across the craniocervical junction. Checks spinal ligaments, attachments, the fused sacrum and the sacrococcygeal and interpubic discs. |
 | `hand.js` | Follows seven intrinsic tendons through their entheses. Checks both digital bundles, the three finger clefts and the capsule beside the ulna. |
 | `knee.js` | Checks the thigh, ligament insertions and both menisci. Traces cartilage and fluid across both tibiofemoral compartments and the proximal tibiofibular joint. |
 | `ball.js` | Checks the shoulder and hip landmarks on both sides and in both sexes. Checks the muscle layers between the scapula and the first two ribs, and the clearance from the first three ribs to the lung, including the cortex, periosteum and visceral pleura. Measures femoral offset and neck–shaft angle. Traces the layers from head to socket and measures the fluid cleft every two degrees along the bearing surfaces. |
@@ -102,7 +102,7 @@ Each engine check that passes is kept in `build/checks.json`, even if another fa
 | `microvessels.js` | Compares red cells, wall geometry, separation and labelling of submucosal arterioles, venules and lymphatics. |
 | `immune.js` | Tests hepatic, splenic and nodal profiles, shifted tiles and red cell enrichment of splenic sinuses. |
 | `marrow.js` | Checks blood, platelets, marrow, bone surfaces and the nuclei of an osteoclast. |
-| `optic.js` | Traces the disc through the lamina to the chiasm and checks the sheaths and colour over zoom. |
+| `optic.js` | Traces the disc through the lamina to the chiasm and checks the sheaths and colour over zoom. Follows the arachnoid with its cells along both sides, round the edge of the dura at the skull and to its end behind the globe. |
 | `papilla.js` | Traces the ampullary lips and sphincter, measures the lining around each turn and checks submucosal vessel clearance and colour over zoom. |
 | `maturation.js` | Measures erythroid nuclear area and stain and checks indented, band-shaped and segmented granulocytic nuclei. Tests the rendered precursor positions for regular rows. |
 | `nephron.js` | Checks corpuscle variation, patency of the urinary pole, medullary hairpins and changes in lining. Measures red cell filling and alignment in paired vasa recta. |
@@ -132,10 +132,11 @@ Each engine check that passes is kept in `build/checks.json`, even if another fa
 | `pancreatobiliary.js` | Follows the lumens to the ampulla and checks the shared outer wall against the adjacent acini. Checks the neck of the gallbladder, the duodenal lining, both sections of the pancreatic duct, endocrine cells, capillaries and islet zoom transitions. |
 | `gastric-vessels.js` | Traces the left gastric vessels to the coeliac trunk and portal vein, including the hidden confluence. Checks the open arterial lumen and wall at the gastric and splenic origins. |
 | `sulci.js` | Checks fold markers against the tissue, both banks of the insular, cingulate and calcarine sulci, the visual stripe, the callosal margin and medial temporal continuity. |
-| `diencephalon.js` | Checks the deep nuclei and ventricular lining, traces the lumen around the interthalamic adhesion and into the aqueduct. |
-| `cerebellum.js` | Checks the rounded ends of fissures and the order of layers across folia in both planes, the Purkinje row, both dentate nuclei and the junction of pons and cerebellum. |
+| `diencephalon.js` | Checks the deep nuclei and ventricular lining, traces the lumen around the interthalamic adhesion and into the aqueduct, and follows the quadrigeminal cistern from the splenium to the notch of the tentorium: open all the way, with a pia, capsule or tela wherever the fluid ends. |
+| `cerebellum.js` | Checks the rounded ends of fissures and the order of layers across folia in both planes, the Purkinje row, both dentate nuclei, the junction of pons and cerebellum, and the sagittal vermis and occipital lobe with pia and fluid on either side of the tentorium. |
 | `brainstem.js` | Checks the motor nuclei, bilateral tracts, roots of VII and VIII and olivary folds, and follows the aqueduct into the fourth ventricle and the obex into the canal. Checks that projected sagittal nuclei retain their identity at high power and that nearby tracts and transverse sections stay unmarked. |
-| `cord.js` | Compares grey matter across four levels and follows the central canal, commissures, cervical roots, conus and cauda equina. |
+| `cord.js` | Compares grey matter across four levels and follows the central canal, commissures, cervical roots, conus and cauda equina. Finds the spinal arachnoid with its cells between dura and fluid in all three planes, and the pia with its cells on the cord and in the ventral fissure. |
+| `pia.js` | Follows the pia of the cerebrum, the cerebellum and the hippocampal sulcus in both planes and in six cases that redraw the cortex. Checks its thickness, its cells and its tone over zoom, and that its deep face cuts no nucleus. |
 | `neck.js` | Follows the jugular walls and carotid branches in both anatomies. Checks the sheath, vagus, carotid body, its capsule and its colour through zoom. |
 | `ear.js` | Crosses the eardrum, ossicular joints and oval window. In each of the five cochlear profiles on both sides, measures the bony lamina, the bridge and the basilar membrane, and checks the limbus and inner sulcus, both membranes and the sensory rows. |
 | `eye.js` | Checks the rectus insertions, lid openings, iris muscles and corneal layers. |
