@@ -37,6 +37,39 @@ function fundus(x,y,dx,dy){
     edge.push(b)
   }
 }
+// The sagittal vermis lies beneath the tentorium. Down from the occipital lobe there is
+// fluid on both sides of the dura, in front of its free edge as well.
+function beneathTentorium(){
+  for(let x=35250;x<=56000;x+=250){
+    const seq=[],at=[];
+    for(let y=107000;y<116000;y+=4){
+      let {organ:o,part:n}=hit(x,y,4);
+      if(/Subarachnoid|Fissure/.test(n)||o==='Meninges')o='fluid';else if(n==='Pia mater')o+=' pia';
+      if(o==='Straight sinus')o='Tentorium cerebelli';
+      if(seq.at(-1)!==o){seq.push(o);at.push(y)}
+      if(o==='Cerebellum')break
+    }
+    const i=seq.indexOf('Tentorium cerebelli');
+    assert(i>0,'no tentorium above the vermis at '+x);
+    // (Over the mouth of a fissure the walk ends in its fluid.)
+    const below=seq.slice(i-1),order=['fluid','Tentorium cerebelli','fluid','Cerebellum pia','Cerebellum'];
+    assert.deepEqual(below,order.slice(0,Math.max(3,below.length)),'below the occipital lobe at '+x);
+    if(below.length>3)assert(at[i+2]-at[i+1]>700,'vermis against the tentorium at '+x)
+  }
+  // Round the crown of the first lobule the pia is whole and the Purkinje row unbroken.
+  let last=0;
+  for(let a=185;a<=325;a+=0.25){
+    const u=Math.cos(a*Math.PI/180),v=Math.sin(a*Math.PI/180),part=(r,p)=>hit(36300+r*u,113700+r*v,p).part;
+    let i=500,o=3000;
+    while(o-i>0.5){const r=(i+o)/2;if(/Subarachnoid|Fissure/.test(part(r,4)))o=r;else i=r}
+    assert.equal(part(i-6,1),'Pia mater');
+    for(let r=i-450;r<i-230;r+=6)if(part(r,1)==='Purkinje cell'){
+      if(last)assert(Math.hypot(r*u-last[0],r*v-last[1])<230,'gap in the Purkinje row at '+a);
+      last=[r*u,r*v];break
+    }
+  }
+  assert(last,'no Purkinje cells round the crown')
+}
 for(const sex of [0,1]){
   E.setSex(sex);E.setPlane(0);
   for(const s of [-1,1]){
@@ -54,6 +87,6 @@ for(const sex of [0,1]){
     }
   }
   assert.equal(hit(35846.5,120244).part,'Purkinje cell');
-  E.setPlane(1);fundus(56500,133400,-1,0);wall(57985,127896.9,-1,0)
+  E.setPlane(1);fundus(56500,133400,-1,0);wall(57985,127896.9,-1,0);beneathTentorium()
 }
-console.log('Cerebellar layer order, Purkinje profiles and bilateral dentate nuclei passed in both anatomies.');
+console.log('Cerebellar layer order, Purkinje profiles, bilateral dentate nuclei and the vermis beneath the tentorium passed in both anatomies.');

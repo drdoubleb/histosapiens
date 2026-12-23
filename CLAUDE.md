@@ -1,6 +1,6 @@
 # Working on Histo sapiens
 
-Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 1863 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
+Histo sapiens is a procedural H&E virtual slide of a whole human: one self-contained page (`index.html`, about 1865 KB), no images, every pixel computed from position and magnification. The README says what is in it, how it works and how the repository is laid out. This file says how to work on it: the rules, the checks, and the lessons that are not obvious from the code. `tools/README.md` lists every tool.
 
 The owner is a pathologist. He reads the slide, not the code, and the audience is other pathologists. What matters is that the histology is right at every magnification and that zooming is smooth.
 
@@ -146,6 +146,9 @@ Remove an item in the pull request that does it.
   - `under` says what the pia lies on (cord, cerebrum, cerebellum or hippocampus). `piaUnder` repeats the lattice of the glial cells there and has to follow it if it changes. `tools/pia.js` counts the nuclei that are cut.
   - Left as plain bands: the posterior median septum, the pia of the optic nerve and the sheaths of the nerve roots.
   - At the side of the foramen magnum (13.3, 166 coronal) marrow of the occipital bone reaches the epidural fat without a cortex.
+- **Vermis and tentorium** (sagittal)
+  - The outline of the vermis (`vermis` in `src/07_sagittal.js`) still runs up through the tentorium in front. `cutCerebellum` lowers it to `tip`, because the folds and Purkinje cells are laid out from the topmost point of the outline and all move if it is redrawn. If the tentorium moves, move `tip` with it. `tools/cerebellum.js` checks the layers from the occipital lobe down to the folia.
+  - The occipital cortex lies straight on the tentorium from x 57 to 67, without pia or fluid. No cistern separates the tectum and the superior medullary velum from the cerebrum behind them (30, 104; 30 mm).
 - **Cochlea** (coronal)
   - `COS` in `src/05e_tissues_ear.js` holds for each of the five profiles its place, the widths of the basilar membrane and the bridge, the height of the reticular lamina and the thickness of the membrane. The widths follow table 1 of Raufer and colleagues (2020), read at the distance from the base at which each profile lies. `node tools/ear.js` measures them on the slide.
   - All parts of the partition are placed by `u`, the distance outwards from the habenula. The far tones of the organ of Corti (`OCZ`) are area means of each stretch over all five profiles. Measure them again if a cell changes size.

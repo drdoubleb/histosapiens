@@ -301,8 +301,13 @@ function buildSagittal(){
     [[31,146.4],[35.9,144.8],[37.7,141.7],[37.8,138]],
     [[30,134.5],[34.5,134.9],[37.7,133.6],[39,130.4]]
   ],true));
+  // The outline runs up through the tentorium in front. Its first lobule ends beneath the free edge, with fluid between.
+  // Below the crown the new outline (tip) lies outside the old one, which holds there as it is.
+  const tip=mkShape(crSpline([[42,120],[34.6,117.2],[34.1,115],[34.4,113.9],[34.85,113.05],[35.5,112.45],[36.4,112.15],[37.6,112.15],[38.7,111.9],[40.6,110.6],[44,112]],true,0.2),2.4,0.1);
+  cutCerebellum(med.vermis,(x,y)=>x<39.4&&y<116?sdf(tip,x,y):-9,0.8);
   // The tentorium, between the vermis and the occipital lobe: a sheet of dura cut across, with the straight sinus in it running back to the confluence.
-  NEW(add('Tentorium cerebelli',ST([[34,110.7],[46,111.4],[58,112.5],[68,114.6],[76.5,118.6]],[0.35,0.45,0.9,1.3,1.7],1.5),0,(x,y,px,d)=>{
+  // Its free edge in front, 0.7 mm thick, needs the finer grid.
+  NEW(add('Tentorium cerebelli',mkShape(strokeP([[34,110.7],[46,111.4],[58,112.5],[68,114.6],[76.5,118.6]],[0.35,0.45,0.9,1.3,1.7]),1.5,0.09),0,(x,y,px,d)=>{
     if(d<-0.42){gOrg='Straight sinus';if(d>-0.45){gLab='Endothelium';oE+=0.5;oH+=0.3;return}blood(x,y,px);return}
     gLab='Dura mater';fibro(x,y,px,0.85,584)}));
   const cer=crSpline([[0,13],[-36,21],[-63,46],[-76,76],[-71,92],[-48,97],[-24,102],[-14,104],[-6,102],[4,104],[12,106],[22,112],[46,109],[68,113],[77,90],[70,48],[44,21]],true,1.2);

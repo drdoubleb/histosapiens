@@ -18,6 +18,10 @@ In the **coronal** section, follow the white branches of the arbor vitae into th
 
 In the **sagittal** section, follow the large branches of the vermis into the finer folds. The third ventricle surrounds the interthalamic adhesion in this specimen. The adhesion varies in size and may be absent in humans.
 
+The first lobule of the vermis ends beneath the free edge of the **tentorium**. Between the occipital lobe and the cerebellum lie pia, fluid, the dura, fluid again and pia.
+
+![Vermis and tentorium in the sagittal section, the crown of the first lobule, its Purkinje cells and the free edge of the tentorium, before and after](vermis-tentorium.webp)
+
 ![Coronal cerebellar hemisphere, sagittal vermis and sagittal third ventricle](folds.webp)
 
 Search for **Purkinje cell**. From the fissure inwards, find the pia, pale molecular layer, single row of Purkinje cells, densely packed granule cells and white core. The narrow end of each pear-shaped soma faces the molecular layer. Only the start of a dendrite is shown where it falls in the section. The two Purkinje fields follow their respective search targets because the fold moved.
