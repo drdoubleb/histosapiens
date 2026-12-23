@@ -20,7 +20,7 @@ function scdPapilla(x,y,px,gap,congestion){
   if(dead){
     const faded=sstep(48,980,gap),
       grain=0.17*(vnoise(x/108,y/85,12883)-0.5)+(fine?0.14*fine*speck(x*0.24,y*0.19):0);
-    oH*=1-dead;
+    oH*=1-dead;oMarker*=1-dead;
     oE=mix(oE,0.067+(0.76-0.33*faded+grain)*oE,dead);
     oR*=1-dead*0.93;
     if(dead>0.5)gLab=scdLabel+(px<5&&(gLab==='Collecting duct'||gLab==='Papillary duct')?
@@ -34,7 +34,7 @@ function scdPapilla(x,y,px,gap,congestion){
   if(rim){
     const cells=fine?packedRed(x,y,px,210,false,false):0;
     const cover=rim*mix(0.52,cells,fine);
-    oE*=1-0.66*cover;oH*=1-0.86*cover;
+    oE*=1-0.66*cover;oH*=1-0.86*cover;oMarker*=1-0.86*cover;
     oR+=rim*mix(0.64,1.39*cells,fine);
     if(rim>0.5)gLab=scdLabel+'hemorrhagic margin'
   }

@@ -506,7 +506,7 @@ const findings=new Map([
   ['scd/calculus','black pigment gallstone'],['scd/papillary-necrosis','papillary necrosis'],
   ['scd/ghost-ducts','ghost collecting duct'],['scd/vasa-recta','congested vasa recta'],
   ['scd/renal-medullary-carcinoma','desmoplastic stroma'],['scd/reticular-growth','anastomosing cords'],
-  ['scd/rhabdoid-cells','prominent nucleolus'],
+  ['scd/rhabdoid-cells','prominent nucleolus'],['scd/ini1-loss','prominent nucleolus'],
   ['Matrix mineralization','mineralized matrix'],['Lace-like osteoid','malignant osteoid'],
   ['Pleomorphic osteoblasts','pleomorphic tumor cell'],['Tripolar mitosis','atypical mitosis'],
   ['Hemorrhage and hemosiderin','hemorrhage'],['Angular tubules and nests','angular tubule'],
@@ -732,6 +732,29 @@ if(selected.some(c=>c.id==='scd')){
     assert.match(at(-90382,754730).part,/microcystic space/);
     assert.match(at(-90386,754738).part,/neutrophil/);
     assert(at(-90386,754708).rgb[1]+60<at(-90386,754703).rgb[1]);
+    // INI1 loss is interpretable only with positive internal controls.
+    // Sample the lobes and intervening cytoplasm of one neutrophil,
+    // then compare the negative tumor with intact tubules on Normal.
+    const brown=({rgb:[r,g,b]})=>r-g>14&&r-b>30&&b<130,
+      field=()=>[at(-90382,754696),at(-90386,754708),at(-90383,754740),
+        at(-90386,754738),at(-90492,754738),at(-90489,754738)],
+      he=field();
+    assert.match(he[0].part,/tumor nucleus/);
+    assert.match(he[2].part,/neutrophil/);
+    assert.match(he[4].part,/desmoplastic stroma/);
+    E.setStain('ini1');
+    const ihc=field();
+    assert.deepEqual(ihc.map(q=>q.part),he.map(q=>q.part));
+    assert.deepEqual(ihc.map(brown),[false,false,true,false,true,false]);
+    for(const q of ihc.slice(0,2))assert(q.rgb[2]>q.rgb[0]+35);
+    for(const q of [at(-90386,754703),at(-90382,754730),at(-95600,755300),at(-76699,751201.8)])
+      assert(!brown(q),q.part);
+    E.setPathology('');
+    assert(brown(at(-90387,754704))&&brown(at(-90386,754738)));
+    E.setPathology('scd');
+    assert.deepEqual(field(),ihc);
+    E.setStain();
+    assert.deepEqual(field(),he);
     assert.match(at(128200,633800).part,/hemosiderin/);
     assert.match(at(128380,633800).part,/sclerosed arteriole/);
     assert.match(at(128440,633800).part,/dystrophic calcification/);
