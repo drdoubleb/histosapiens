@@ -1646,8 +1646,8 @@ function brainstemSK(qx,qy,o){
   bsO=Y<105?'Midbrain':Y<129?'Pons':'Medulla oblongata';
   if(Y<105.5){const m=sstep(105+e,105-e,Y);
     // Follow the changing slope of the aqueduct through the tectum.
-    const t=Y-91.5,axis=19+0.824*t-0.023*t*t;
-    tvP(m*sstep(-e,e,X-axis-0.9),1,Y<98.2?'Superior colliculus':'Inferior colliculus',0);
+    const t=Y-90,axis=17.6+0.855*t-0.020*t*t;
+    tvP(m*sstep(-e,e,X-axis-0.9),1,Y<97.55?'Superior colliculus':'Inferior colliculus',0);
     tvP(m*sstep(3.3,2.9,abs(X-axis)),1,'Periaqueductal grey',0);
     tvP(m*tvE(hyp((X-18.2)/0.85,(Y-95.6)/2.15),0.14),1,'Oculomotor nucleus',1);
     const base=X-0.25*(Y-96);
@@ -1741,7 +1741,7 @@ function deepGrey(x,y,px,d,o){
     if(o.pt){o.pt(x/1000,y/1000,-d);const w=1-(1-dgW)*(1-fr);oE+=mix(mix(gfE,WME,f),WME,w);oH+=mix(mix(gfH,WMH,f),WMH,w);gLab=dgW>0.5?dgL:dgN;return}
     oE+=mix(mix(gfE,WME,f),WME,fr);oH+=mix(mix(gfH,WMH,f),WMH,fr);if(k===4)oK+=SNK*(1-fr);gLab='Grey matter';return}
   let qx=x,qy=y,dq=-d,lw=0,fr=0;cxNo=0;
-  if(px<14&&nearCell(x,y)){qx=ncX;qy=ncY;if(o.sh){dq=-sdf(o.sh,qx/1000,qy/1000);if(dq<0.014)cxNo=1}}   // a neuron too near the edge of the nucleus to fit inside it is left out
+  if(px<14&&nearCell(x,y)){qx=ncX;qy=ncY;if(o.sh){dq=-sdf(o.sh,qx/1000,qy/1000);if(dq<0.014||o.fornix&&sdf(o.fornix,qx/1000,qy/1000)<0.014)cxNo=1}}   // a neuron too near the edge of the nucleus to fit inside it is left out
   if(o.sh&&-d<0.3){   // the edge of a nucleus frays into the white matter around it: strand by strand, and from 30 um a pixel by the share of white at each depth
     if(px>=30)fr=c01(0.8+3.5*d);else if(vnoise(qx/95,qy/95,465)>0.3+0.7*(-d/0.3)){whiteM(x,y,px);gLab='White matter';cxNo=0;return}}
   if(o.pt){o.pt(qx/1000,qy/1000,dq);   // a nucleus in parts: its laminae interlock with the grey at high power and blend with it at low power

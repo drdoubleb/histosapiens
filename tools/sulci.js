@@ -53,7 +53,7 @@ for(const sex of [0,1])for(const plane of [0,1]){
     }
     cross(0,35.6,0,0.01,590);
     cross(55,75.7,0,0.01,650,true);
-    for(const [x,y] of [[17,38],[-8,41],[29,42],[46,74.5],[50.5,61],[36,77.5],[63,82]])
+    for(const [x,y] of [[17,38],[-8,41],[29,42],[46,74.5],[50.5,61],[40.2,80.4],[63,82]])
       assert.equal(at(x,y).part,csf,'medial sulcal branch')
   }
 }
