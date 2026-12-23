@@ -827,8 +827,8 @@ for(const sex of [0,1]){
   for(const p of [0.25,1,4,16,64]){
     assert.equal(medAt(25500,127000,p),'Fourth ventricle');
     assert.equal(medAt(26720,127000,p),'Medulloblastoma · small blue cells');
-    assert.equal(medAt(53470,126000,p),'Medulloblastoma · cerebellar margin');
-    assert.equal(medAt(53780,126000,p),'Granular layer')
+    assert.equal(medAt(53300,124950,p),'Medulloblastoma · cerebellar margin');
+    assert.equal(medAt(53900,124950,p),'Granular layer')
   }
   for(const p of [0.25,0.5,1,2]){
     assert.equal(medAt(42050,126070,p),'Medulloblastoma · Homer Wright rosette');
@@ -849,7 +849,7 @@ for(const sex of [0,1]){
   assert(E.identify(42050,126070,0.25).rgb[0]>202);
   E.setPathology('');
   assert.equal(medAt(26720,127000),'Fourth ventricle');
-  assert.equal(medAt(53470,126000),'Granular layer');
+  assert.equal(medAt(53300,124950),'Molecular layer');
   assert.equal(medAt(42050,126070),'White matter')
 }
 

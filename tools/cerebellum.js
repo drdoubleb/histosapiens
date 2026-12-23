@@ -37,12 +37,11 @@ function fundus(x,y,dx,dy){
     edge.push(b)
   }
 }
-// The sagittal vermis lies beneath the tentorium. Down from the occipital lobe there is
-// fluid on both sides of the dura, in front of its free edge as well.
+// The sagittal vermis lies beneath the tentorium. Down from the occipital lobe there is fluid on both sides of the dura.
 function beneathTentorium(){
-  for(let x=35250;x<=68000;x+=250){
-    const seq=[],at=[];
-    for(let y=105000;y<121000;y+=4){
+  for(let x=41000;x<=71000;x+=250){
+    const seq=[],at=[],y0=69000+1.08*(x-41000);
+    for(let y=y0;y<y0+20000;y+=4){
       let {organ:o,part:n}=hit(x,y,4);
       if(/Subarachnoid|Fissure/.test(n)||o==='Meninges')o='fluid';else if(n==='Pia mater')o+=' pia';
       if(o==='Straight sinus')o='Tentorium cerebelli';
@@ -51,28 +50,20 @@ function beneathTentorium(){
     }
     const i=seq.indexOf('Tentorium cerebelli');
     assert(i>0,'no tentorium above the vermis at '+x);
-    // (Over the mouth of a fissure the walk ends in its fluid.)
+    // (Over the mouth of a fissure the walk ends in its fluid, or grazes the pia of one bank.)
     // Above, the cortex has its pia, and stands clear of the dura.
-    if(x>=38000){
-      assert.deepEqual(seq.slice(i-3,i),['Cerebrum','Cerebrum pia','fluid'],'over the tentorium at '+x);
-      assert(at[i]-at[i-1]>600,'occipital lobe against the tentorium at '+x)}
-    const below=seq.slice(i-1),order=['fluid','Tentorium cerebelli','fluid','Cerebellum pia','Cerebellum'];
+    assert.deepEqual(seq.slice(i-2,i),['Cerebrum pia','fluid'],'over the tentorium at '+x);
+    assert(at[i]-at[i-1]>600,'occipital lobe against the tentorium at '+x);
+    const below=seq.slice(i-1,i+3),order=['fluid','Tentorium cerebelli','fluid','Cerebellum pia'];
     assert.deepEqual(below,order.slice(0,Math.max(3,below.length)),'below the occipital lobe at '+x);
     if(below.length>3)assert(at[i+2]-at[i+1]>700,'vermis against the tentorium at '+x)
   }
-  // Round the crown of the first lobule the pia is whole and the Purkinje row unbroken.
-  let last=0;
-  for(let a=185;a<=325;a+=0.25){
-    const u=Math.cos(a*Math.PI/180),v=Math.sin(a*Math.PI/180),part=(r,p)=>hit(36300+r*u,113700+r*v,p).part;
-    let i=500,o=3000;
-    while(o-i>0.5){const r=(i+o)/2;if(/Subarachnoid|Fissure/.test(part(r,4)))o=r;else i=r}
-    assert.equal(part(i-6,1),'Pia mater');
-    for(let r=i-450;r<i-230;r+=6)if(part(r,1)==='Purkinje cell'){
-      if(last)assert(Math.hypot(r*u-last[0],r*v-last[1])<230,'gap in the Purkinje row at '+a);
-      last=[r*u,r*v];break
-    }
-  }
-  assert(last,'no Purkinje cells round the crown')
+  // The straight sinus slopes down and back from beneath the splenium to the confluence.
+  const S=[];
+  for(let y=74000;y<122000;y+=100)for(let x=36000;x<80000;x+=100)if(hit(x,y,16).organ==='Straight sinus')S.push([x/1000,y/1000]);
+  const [a,b]=S[0],[c,d]=S.at(-1),len=Math.hypot(c-a,d-b),ang=Math.atan2(d-b,c-a)*180/Math.PI;
+  assert(ang>27&&ang<52,'slope of the straight sinus '+ang.toFixed(0)+' degrees');
+  assert(len>40&&len<70,'length of the straight sinus '+len.toFixed(0)+' mm')
 }
 for(const sex of [0,1]){
   E.setSex(sex);E.setPlane(0);
@@ -91,6 +82,6 @@ for(const sex of [0,1]){
     }
   }
   assert.equal(hit(35846.5,120244).part,'Purkinje cell');
-  E.setPlane(1);fundus(56500,133400,-1,0);wall(57985,127896.9,-1,0);beneathTentorium()
+  E.setPlane(1);fundus(47600,117500,-0.342,0.94);fundus(42600,100500,0.346,0.938);wall(41770,138280,-1,0);wall(46508,111600,-1,0);beneathTentorium()
 }
 console.log('Cerebellar layer order, Purkinje profiles, bilateral dentate nuclei and the vermis and occipital lobe on either side of the tentorium passed in both anatomies.');

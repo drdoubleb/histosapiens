@@ -830,7 +830,7 @@ const pathologies=[
         s:"A dark mass replaces the center of the vermis. Follow the preserved folds of cerebellar cortex around its posterior edge on the right."},
       {id:'fourth-ventricular-extension',t:"Fourth ventricular extension",x:26.72,y:127,w:12100,pl:1,
         s:"The mass projects into the fourth ventricle. Only a narrow channel remains between the tumor and the brainstem on the left. Further narrowing could obstruct cerebrospinal fluid flow."},
-      {id:'cerebellar-margin',t:"Cerebellar margin",x:53.47,y:126,w:1590,pl:1,
+      {id:'cerebellar-margin',t:"Cerebellar margin",x:53.3,y:124.95,w:1590,pl:1,
         s:"Tumor on the left meets a surviving cerebellar fold. Compare the crowded tumor nuclei with the smaller, rounder nuclei of the granular layer on the right."},
       {id:'small-blue-cells',t:"Sheets of small blue cells",x:41.86,y:126.04,w:520,pl:1,
         s:"Closely packed cells have dark oval to angular nuclei and very little visible cytoplasm. Look for small rings of nuclei in the sheet."},

@@ -2816,7 +2816,7 @@ function cerebellarFolds(outline,cuts,sag){
   }
   const sites=[];
   surface(0.08,1.74,(X,Y,j)=>{
-    if((!sag&&X<15.4&&Y>117&&Y<136)||(sag&&X<36&&Y<123))return;
+    if((!sag&&X<15.4&&Y>117&&Y<136)||(sag&&Y>101&&Y<123&&X<0.4*Y-9.4))return;
     const a=atan2(sdf(p,X,Y-0.15)-sdf(p,X,Y+0.15),sdf(p,X-0.15,Y)-sdf(p,X+0.15,Y))+(h2(j,1,146)-0.5)*0.64;
     const dx=cos(a),dy=sin(a),L=1.5+1.75*h2(j,2,146);
     let len=0;
@@ -2849,34 +2849,6 @@ function cerebellarFolds(outline,cuts,sag){
     pk.push(X*1000,Y*1000,dx/l,dy/l,pkHead[k]);pkHead[k]=pk.length-5
   });
   return {pia:p,pkN,pkHead,pk:new Float32Array(pk)}
-}
-// Cut a cerebellum back to a surface: f(x,y) is the height above it in mm, negative beneath. The folds and the Purkinje row are laid out along the
-// whole outline from its topmost point, so redrawing one end of the outline would move every one of them. This changes only what lies within R of the
-// new surface. The corner where it meets the old one is rounded over R.
-function cutCerebellum(o,f,R){
-  const near=f=>f>-0.303-R;
-  for(const p of [o.sh,o.pia])for(let j=0;j<p.ny;j++)for(let i=0;i<p.nx;i++){
-    const k=j*p.nx+i,a=p.d[k],b=f(p.x0+i*p.h,p.y0+j*p.h)-(p===o.sh?0.005:0);   // (the coarser outline stands clear of the pia)
-    if(b>a-R){const z=mx(0,R-abs(a-b));p.d[k]=mx(a,b)+z*z/(4*R)}}
-  const p=o.pia,old=o.pk,n=o.pkN,head=new Int32Array(o.pkHead.length),pk=Array.from(old),edge=[];
-  const link=i=>{const k=floor(pk[i]/210)+n*floor(pk[i+1]/210);pk[i+4]=head[k];head[k]=i};
-  for(let i=1;i<old.length;i+=5){
-    const v=f(old[i]/1000,old[i+1]/1000);
-    if(near(v))continue;
-    link(i);if(near(v+0.3))edge.push(old[i],old[i+1])}
-  const loops=contour(k=>p.d[k]+0.303,p.nx,p.ny,p.x0,p.y0,p.h,(g,st)=>{for(let k=1;k<p.d.length;k++)if(p.d[k-1]>=-0.303&&p.d[k]<-0.303)st.push(k-1)});
-  let j=0,t=0.03;
-  for(const P of loops)for(let i=0;i<P.length;i+=2){
-    const x=P[i],y=P[i+1],dx=P[(i+2)%P.length]-x,dy=P[(i+3)%P.length]-y,l=hyp(dx,dy);
-    if(!near(f(x,y)))continue;
-    while(t<l){
-      const X=x+t*dx/l,Y=y+t*dy/l,u=sdf(p,X+0.032,Y)-sdf(p,X-0.032,Y),v=sdf(p,X,Y+0.032)-sdf(p,X,Y-0.032),r=hyp(u,v);
-      let free=r>0.038&&h2(j,7,153)<0.88;
-      for(let e=0;free&&e<edge.length;e+=2)free=hyp(edge[e]-1000*X,edge[e+1]-1000*Y)>46;
-      if(free){pk.push(X*1000,Y*1000,u/r,v/r,0);link(pk.length-5)}
-      t+=0.067*(0.77+0.46*h2(++j,3,145))}
-    t-=l}
-  o.pkHead=head;o.pk=new Float32Array(pk)
 }
 function cblUm(x,y,o){return -1000*sdf(o.pia,abs(x)/1000,y/1000)}
 function granN(x,y,dx,dy,i,j,px,o,inside,near){ // one granule cell: present if its own centre lies in the granular layer and clear of a glomerulus

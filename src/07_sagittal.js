@@ -232,8 +232,7 @@ function buildSagittal(){
   // The quadrigeminal cistern: fluid from the lower face of the splenium, round the pineal gland and down behind the colliculi and the superior
   // medullary velum to the notch of the tentorium. It is cut into the cerebrum as a sulcus is (see scl), so its outline runs on beneath the organs that
   // border it in front. Each of those has a pia where fluid lies against it (lined).
-  const cistern=mkShape(crSpline([[17,57.6],[20,56.4],[24,57.8],[27,59],[30,59.8],[33,61],[35.2,62.2],[35,64.6],[33.6,67.2],[32.6,70],[32.4,73],[32.8,77],[34,81],[34.9,85],
-    [34.4,89],[33.6,93],[34,97],[34.4,101],[34.6,104.5],[36,108],[38.5,111],[38,114],[30,114],[24,106],[24,98],[24,90],[22.5,84],[20,80],[18.5,76],[17,71],[16,66],[16,61]],true,0.4),6,0.16);
+  const cistern=mkShape(crSpline([[17,57.6],[20,56.4],[24,57.8],[27,59],[30,59.8],[33,61],[35.2,62.2],[34.4,64.2],[32,66.3],[30.4,69],[30,72.5],[31,76],[34,79.5],[36,86],[36,97],[34,108],[24,106],[24,90],[22.5,84],[20,80],[18.5,76],[17,71],[16,66],[16,61]],true,0.4),6,0.16);
   const fills=[[[5,55],[12,55],[17,55.3],[19.3,56.5],[18.75,57.5],[18.2,58.2],[17.6,58.8],[17,59.3],[12,58.6],[5,57.5]],
     [[9,49],[20,49],[31,52],[33.5,59],[33.2,62],[31.5,62.05],[30.2,61.75],[28.6,61.4],[27,61.05],[25.3,60.35],[23.5,59.2],[18,55.6],[9,54]]].map(P=>SP(P,1));   // (the white matter in the angles between callosum, fornix and tela)
   const wet=(x,y)=>sdf(cerP.pia,x/1000,y/1000)>0,
@@ -306,13 +305,17 @@ function buildSagittal(){
     (x,y,px,d,o)=>{if(y>75800)gOrg='Posterior commissure';stalk(x,y,px,d,o)}));
   // The vermis, cut in the midline: it lies on the two medullary vela in front, with the fastigium of the fourth ventricle between them, under the
   // tentorium above, and clear of the occipital bone behind and below, where the cisterna magna lies. Its folia fan out from the white core behind the fastigium.
-  const vermis=crSpline([[32.6,108.6],[35,113.5],[37.2,118.4],[37.8,120.7],[36.3,123.8],[33.8,129.8],[32,135.5],[31.8,142],[34.5,148.5],[41,152],[50,152],[58.5,148.5],[65.5,141.5],[71.5,133.5],[74.2,124.8],[72,119.6],[62,115.7],[52,114.3],[43,113.4],[37.5,112],[34.2,108.4]],true,0.4);
+  // The anterior lobe climbs behind the superior medullary velum and the colliculi, a few millimetres of fluid between, with its crown (the culmen) near the notch.
+  const vermis=crSpline([[32.6,108.6],[35,113.5],[37.2,118.4],[37.8,120.7],[36.3,123.8],[33.8,129.8],[32,135.5],[31.8,142],[34.5,148.5],[41,152],[50,152],[58.5,148.5],[65.5,141.5],[71.5,133.5],[74.2,124.8],[72.3,117.6],[67.5,111.3],[62,105],[56,98.4],[50,91.8],[45,86.4],[41.2,82.7],[37.8,81.7],[34.8,83.6],[33.5,87.5],[33.6,92.5],[33,97.5],[31.7,102],[31.4,105]],true,0.4);
   med.vermis=add('Cerebellum',mkShape(vermis,1,0.15),0,cerebellum,cerebellarFolds(vermis,[
-    [[38,111],[39.7,114.7],[40.4,118.5]],
-    [[47,112],[46.5,115.9],[44.1,119.6],[43.9,122.6]],
-    [[55,112],[54.8,117.1],[52.2,119.1],[50.5,122.1]],
-    // Primary fissure, separating anterior from posterior lobe.
-    [[64,114],[62.8,118.8],[58.9,122.5],[55.5,124.7],[50.8,125.3],[47.4,126.8]],
+    [[29.5,103.5],[34.2,106],[37.8,110.5],[40.2,116.5]],
+    [[31.5,96],[36,98.5],[39.8,103.5],[42.4,110]],
+    [[32,85.5],[37,88.7],[40.2,94],[42.6,100.5]],
+    [[45.5,84],[44.4,90.5],[45.7,97.5],[46.8,104.5],[46.2,110]],
+    [[54,93.5],[51.5,99],[51,106],[49.6,112],[47.6,117.5]],
+    // Primary fissure, separating anterior from posterior lobe about halfway along the face under the tentorium.
+    [[62.3,102.5],[58.8,108],[55.3,113.6],[51.6,118.8],[47.4,122.4]],
+    [[70.3,110],[65.8,115],[61,119.6],[55.5,123.4],[50.8,125.3],[47.4,126.8]],
     [[73.6,119],[69,123],[65.8,126],[61.4,127.4],[57.3,129.1]],
     [[75,129],[70,130.7],[66,132.9],[60.6,133.8],[56.5,133.4]],
     [[68,142],[64.3,140.1],[58.8,139.1],[53.2,136.9],[50.3,133.7],[48.7,132.4]],
@@ -321,16 +324,13 @@ function buildSagittal(){
     [[31,146.4],[35.9,144.8],[37.7,141.7],[37.8,138]],
     [[30,134.5],[34.5,134.9],[37.7,133.6],[39,130.4]]
   ],true));
-  // The outline runs up through the tentorium in front. Its first lobule ends beneath the free edge, with fluid between.
-  // Below the crown the new outline (tip) lies outside the old one, which holds there as it is.
-  const tip=mkShape(crSpline([[42,120],[34.6,117.2],[34.1,115],[34.4,113.9],[34.85,113.05],[35.5,112.45],[36.4,112.15],[37.6,112.15],[38.7,111.9],[40.6,110.6],[44,112]],true,0.2),2.4,0.1);
-  cutCerebellum(med.vermis,(x,y)=>x<39.4&&y<116?sdf(tip,x,y):-9,0.8);
-  // The tentorium, between the vermis and the occipital lobe: a sheet of dura cut across, with the straight sinus in it running back to the confluence.
+  // The tentorium, between the vermis and the occipital lobe: a sheet of dura cut across, with the straight sinus in it. It falls at about 48 degrees from
+  // below the splenium to the confluence, 56 mm. (In adults the slope is 27 to 52 degrees and the sinus 40 to 70 mm long.)
   // Its free edge in front, 0.7 mm thick, needs the finer grid.
-  NEW(add('Tentorium cerebelli',mkShape(strokeP([[34,110.7],[46,111.4],[58,112.5],[68,114.6],[76.5,118.6]],[0.35,0.45,0.9,1.3,1.7]),1.5,0.09),0,(x,y,px,d)=>{
+  NEW(add('Tentorium cerebelli',mkShape(strokeP([[39,77.3],[46,84.6],[54,93.1],[64,104],[76.5,118.6]],[0.35,0.7,1.05,1.4,1.7]),1.5,0.09),0,(x,y,px,d)=>{
     if(d<-0.42){gOrg='Straight sinus';if(d>-0.45){gLab='Endothelium';oE+=0.5;oH+=0.3;return}blood(x,y,px);return}
-    gLab='Dura mater';fibro(x,y,px,0.85,584)}));
-  const cer=crSpline([[0,13],[-36,21],[-63,46],[-76,76],[-71,92],[-48,97],[-24,102],[-14,104],[-6,102],[4,104],[12,106],[22,112],[46,109],[68,113],[77,90],[70,48],[44,21]],true,1.2);
+    gLab='Dura mater';fibro(0.68*x+0.733*y,0.68*y-0.733*x,px,0.85,584)}));   // (its collagen runs along the sheet)
+  const cer=crSpline([[0,13],[-36,21],[-63,46],[-76,76],[-71,92],[-48,97],[-24,102],[-14,104],[-6,102],[4,104],[13,104],[23,96],[30.5,84],[34.6,77.4],[37.6,75.7],[40.6,76.8],[47.2,83.3],[55.5,91.5],[65.9,102.3],[73.4,110.8],[77,110.4],[78.5,90],[70,48],[44,21]],true,1.2);
   // Medial surface. The callosal sulcus hugs the upper margin of the
   // corpus callosum from the rostrum round the genu to the splenium.
   const scl=[
@@ -362,13 +362,10 @@ function buildSagittal(){
     // Occipital and basal folds.
     sulcus([[69,42],[62,47],[60,54],[56,58]],radS([0.86,0.52,0.32])),
     sulcus([[79,65],[70,62],[67.8,59],[62,58]],radS([1,0.54,0.28])),
-    sulcus([[32,83],[41,86],[51,84],[58,87],[66,85],[69,81]],radS([0.32,0.54,0.36,0.51,0.26])),
-    sulcus([[70,115],[65,102],[56,101],[47,96],[42,96.5]],radS([1.23,0.43,0.56,0.28])),
-    sulcus([[31,101.5],[38,103.3],[44,103.6]],radS([1.1,0.52,0.29])),   // from the cistern into the lingual gyrus
-    sulcus([[73,105],[72,97],[67,94]],radS([1,0.5,0.28])),
-    cistern,
-    // The occipital lobe keeps 0.85 mm clear of the tentorium.
-    mkShape(strokeP([[50,111.6],[58,112.5],[68,114.6],[76.5,118.6]],[1.2,1.75,2.15,2.55],0.55),6,0.16)];
+    sulcus([[80,86],[72,84.5],[64,86],[58,82.5],[53,79]],radS([1.1,0.5,0.4,0.5,0.27])),
+    sulcus([[57,99],[60,94.5],[65,93.5]],radS([1.1,0.5,0.28])),
+    sulcus([[80,99],[74.5,99.5],[70,102.5]],radS([1.1,0.5,0.28])),
+    cistern];
   // ---- eye and orbit (projected from the orbit onto the midline) ----
   {const cx=-73,cy=118,R=12,p=[];for(let i=0;i<200;i++){const th=i/200*TAU-PI,at=abs(th),r=R+(at<0.72?1.3*Math.pow(cos(at/0.72*PI/2),2):0);p.push(cx-r*cos(th),cy+r*sin(th))}
     add('Eye',mkShape(p,3,0.12),0,eye,{cx,cy,R});}
@@ -390,7 +387,7 @@ function buildSagittal(){
   const opO=add('Optic nerve',ST(opAxis,2.4,1.5),0,opticNerve,{cv:mkCurve(crSpline([[-66,118],...opAxis,[-14,100.6]],false,0.35),3.5,0.18)});
   const cerS=mkShape(cer,6,0.7),cerP={pia:foldedPia(cer,scl),calc:scl[3]};
   ngPia=cerP.pia;
-  NEW(add('Quadrigeminal cistern',cistern,0,(x,y,px)=>{if(y>109500||!wet(x,y))return false;csf(x,y,px)}));
+  NEW(add('Quadrigeminal cistern',cistern,0,(x,y,px)=>{if(y>100000||!wet(x,y))return false;csf(x,y,px)}));
   NEW(add('Cerebrum',cerS,0,ngCerebrum,Object.assign({path:'naegleria'},cerP)));
   add('Cerebrum',cerS,0,cerebrum,cerP);
   // The recti narrow to flat tendons and follow the globe past its equator to
