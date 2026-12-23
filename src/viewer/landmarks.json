@@ -246,6 +246,8 @@
     ["Hypoglossal nucleus (projected)","Medulla",19.5,139,14500,1,-1,"Medulla oblongata","brainstem cn xii beside midline"],
     ["Substantia nigra (projected)","Midbrain",12,93,12500,1,-1,"Substantia nigra","brainstem beside midline"],
     ["Cerebral aqueduct","Brain",20.65,81.35,22000,1,-1,"Cerebral aqueduct","midbrain sylvius"],
+    ["Quadrigeminal cistern","Brain",30.8,84.6,60000,1,-1,"Quadrigeminal cistern","superior cistern tectum colliculi subarachnoid csf"],
+    ["Habenular commissure","Brain",22.6,73.6,12000,1,-1,"Habenular commissure","epithalamus pineal stalk recess"],
     ["Pituitary stalk","Pituitary",-12.3,105,19000,1,-1,"Pituitary stalk","infundibulum hypophysis"],
     ["Posterior pituitary","Pituitary",-11.1,111.9,12500,1,-1,"Pituitary · posterior lobe","pars nervosa neurohypophysis"],
     ["Optic chiasm","Brain",-17.85,101.65,25000,1,-1,"Optic chiasm","visual pathway optic chiasma"],

@@ -229,10 +229,19 @@ function buildSagittal(){
   // it the pineal gland and the posterior commissure. The aqueduct runs down through the midbrain to the tent of the fourth ventricle.
   seedOff--;   // (one organ that used to stand here, a slit of lateral ventricle, is gone: keep the seeds of the tubes that follow as they were)
   const wmS=n=>(x,y,px)=>{whiteM(x,y,px);gLab=n},gmS=n=>(x,y,px)=>{cortexG(x,y,px,1200);if(gLab==='Cerebral cortex')gLab=n;else if(gLab==='Pyramidal neuron')gLab='Neuron'};
-  add('Corpus callosum',ST([[-28,74],[-38,67],[-36,55],[-20,47],[4,44],[24,48],[34,58]],[2.2,3.2,3.5,3,3,3.5,5],2),0,(x,y,px)=>{whiteM(x,y,px);oE+=0.2*(1+0.3*(vnoise(x/60,y/7,582)-0.5)*det(px,2,14));if(gLab==='White matter')gLab='Commissural fibres'});
+  // The quadrigeminal cistern: fluid from the lower face of the splenium, round the pineal gland and down behind the colliculi and the superior
+  // medullary velum to the notch of the tentorium. It is cut into the cerebrum as a sulcus is (see scl), so its outline runs on beneath the organs that
+  // border it in front. Each of those has a pia where fluid lies against it (lined).
+  const cistern=mkShape(crSpline([[17,57.6],[20,56.4],[24,57.8],[27,59],[30,59.8],[33,61],[35.2,62.2],[35,64.6],[33.6,67.2],[32.6,70],[32.4,73],[32.8,77],[34,81],[34.9,85],
+    [34.4,89],[33.6,93],[34,97],[34.4,101],[34.6,104.5],[36,108],[38.5,111],[38,114],[30,114],[24,106],[24,98],[24,90],[22.5,84],[20,80],[18.5,76],[17,71],[16,66],[16,61]],true,0.4),6,0.16);
+  const fills=[[[5,55],[12,55],[17,55.3],[19.3,56.5],[18.75,57.5],[18.2,58.2],[17.6,58.8],[17,59.3],[12,58.6],[5,57.5]],
+    [[9,49],[20,49],[31,52],[33.5,59],[33.2,62],[31.5,62.05],[30.2,61.75],[28.6,61.4],[27,61.05],[25.3,60.35],[23.5,59.2],[18,55.6],[9,54]]].map(P=>SP(P,1));   // (the white matter in the angles between callosum, fornix and tela)
+  const wet=(x,y)=>sdf(cerP.pia,x/1000,y/1000)>0,
+    lined=(f,own)=>(x,y,px,d,o)=>{if(d>-0.017&&wet(x,y)&&(own||fills.every(s=>sdf(s,x/1000,y/1000)>0))&&piaSheet(x,y,px,-1000*d,12,0,1,0,o.sh))return;f(x,y,px,d,o)};
+  add('Corpus callosum',ST([[-28,74],[-38,67],[-36,55],[-20,47],[4,44],[24,48],[34,58]],[2.2,3.2,3.5,3,3,3.5,5],2,true),0,lined((x,y,px)=>{whiteM(x,y,px);oE+=0.2*(1+0.3*(vnoise(x/60,y/7,582)-0.5)*det(px,2,14));if(gLab==='White matter')gLab='Commissural fibres'}));
   // The roof of the third ventricle, under the fornix: tela choroidea with the plexus hanging from it.
   const tela3=ST([[-5,58.8],[6,57],[17,59]],0.1,1.5);
-  NEW(add('Choroid plexus',ST([[-5,59.45],[6,57.65],[17,59.65]],0.7,2),0,choroid,{at:tela3}));
+  NEW(add('Choroid plexus',ST([[-5,59.45],[6,57.65],[17,59.65]],0.7,2),0,(x,y,px,d,o)=>x>17265&&sdf(third,x/1000,y/1000)>0?false:choroid(x,y,px,d,o),{at:tela3}));
   NEW(add('Tela choroidea',tela3,0,(x,y,px)=>{gLab='Loose connective tissue';fibro(x,y,px,0.6,583)}));
   NEW(add('Septum pellucidum',SP([[-33,62],[-28,53],[-16,49.5],[0,48],[5,52.5],[-8,54.8],[-13,64],[-14,73],[-25,73]],2),0,(x,y,px)=>{cortexG(x,y,px,100);gLab='Glial sheet'}));
   NEW(add('Anterior commissure',EL(-13.6,79,1.3,1.6,0,2),0,wmS('Commissural fibres')));
@@ -244,7 +253,7 @@ function buildSagittal(){
   add('Thalamus',SP([[0.8,68.7],[2.4,67.6],[4.2,66.8],[6.9,67.1],[8.4,68.6],[8.8,70.7],[7.5,71.7],[5.6,71.9],[3.4,72.6],[1.4,71.8]],2),0,
     (x,y,px,d,o)=>{if(d>-0.012)return ventricle(x,y,px,d+0.012,o);adhesion(x,y,px)});
   const aqueduct=ST([[21,81.5],[23,88],[24.5,95],[26,102.5]],0.5,2);
-  const third=mkShape(crSpline([[-9.8,62.7],[-6,59.5],[0,57.8],[6,57.25],[11.5,58.1],[17.1,59.6],[19,61.7],
+  const third=mkShape(crSpline([[-9.8,62.7],[-6,59.5],[0,57.8],[6,57.25],[11.5,58.1],[16.6,58.99],[17.1,59.06],[17.42,59.13],[17.7,59.38],[17.84,59.8],[18.15,60.5],[19,61.7],
     [18,66.5],[18.9,69.9],[22.6,72.3],[21.6,72.6],[18.7,72.4],[18.5,74.1],[20.8,75.8],[20.1,76.7],[18.3,77.6],
     [18.9,79.45],[20.75,80.15],[21.36,81.1],[21.48,81.53],[21.05,81.89],[20.59,81.66],[19.9,81.08],[16.4,80.6],[11,81.8],[5.2,84.8],
     [-2.5,86.7],[-8.5,92.2],[-10.4,97.4],[-10.9,99.25],[-11.5,98.85],[-12.2,96.7],[-14.3,96.5],
@@ -254,7 +263,13 @@ function buildSagittal(){
     ventricle(x,y,px,d,o)},{lum:'Third ventricle'}));
   // The descending columns of the fornix turn out of the plane as they
   // pass behind the anterior commissure on their way to the mammillary bodies.
-  NEW(add('Fornix',ST([[27,59.5],[18,56],[4,53.6],[-8,56],[-12,66],[-10.7,77],[-7.6,85],[-4,92],[0,99.5]],[1.5,1.3,1.2,1.2,1.1,1,1,1,1],2),0,wmS('White matter')));
+  NEW(add('Fornix',ST([[27,59.5],[18,56],[4,53.6],[-8,56],[-12,66],[-10.7,77],[-7.6,85],[-4,92],[0,99.5]],[1.5,1.3,1.2,1.2,1.1,1,1,1,1],2),0,lined(wmS('White matter'))));
+  // Behind the fornix the roof of the third ventricle is a membrane against the cistern, down to the pineal gland.
+  NEW(add('Tela choroidea',third,0.15,(x,y,px)=>{
+    if(x<16900||y>72500)return false;
+    gLab='Loose connective tissue';fibro(x,y,px,0.6,583)}));
+  // White matter in front of the cistern, between fornix and tela and between fornix and splenium.
+  for(const f of fills)NEW(add('Cerebrum',f,0,lined(whiteM,true)));
   NEW(add('Hypothalamus',SP([[-15.5,80],[-4,80],[4.5,84],[5.5,94],[1,101.5],[-8,103],[-14.5,102.5],[-16.8,94],[-16.8,86]],2),0,deepGrey,{k:3}));
   NEW(add('Pineal gland',EL(24.5,76,3,2.2,0.4,2),0,pineal));
   NEW(add('Posterior commissure',EL(20.5,79.4,1,1.1,0,2),0,wmS('Commissural fibres')));
@@ -269,8 +284,9 @@ function buildSagittal(){
   const med=addMedulloblastoma();
   const tela4=ST([[35.85,120],[35.25,123.4],[31.62,130.15],[26.6,138.7]],0.42,1.5);
   NEW(add('Choroid plexus',ST([[31.9,127.2],[29.3,132.5],[27.4,136.4]],1.2,1.5),0,choroid,{at:tela4}));
-  NEW(add('Superior medullary velum',ST([[26.75,102.3],[30.7,108.9],[34.3,115.5],[35.85,120]],0.49,1.5),0,(x,y,px)=>{
-    if(sdf(fourth,x/1000,y/1000)<0.016)return false;
+  NEW(add('Superior medullary velum',ST([[26.75,102.3],[30.7,108.9],[34.3,115.5],[35.85,120]],0.49,1.5),0,(x,y,px,d,o)=>{
+    const v=sdf(fourth,x/1000,y/1000);if(v<0.016)return false;
+    if(d>-0.017&&v>0.3&&piaSheet(x,y,px,-1000*d,12,0,1,0,o.sh))return;
     whiteM(x,y,px);gLab='White matter'}));
   NEW(add('Inferior medullary velum',tela4,0,(x,y,px)=>{
     if(sdf(fourth,x/1000,y/1000)<0.016)return false;
@@ -284,6 +300,10 @@ function buildSagittal(){
       if(d>0.016)return false}
     ventricle(x,y,px,d,o)},{lum:'Fourth ventricle'});
   const bsO=add('Brainstem',SP([[8,80.5],[7,88],[6,97],[4.5,100.5],[0.5,104],[-1.5,111],[-1,119],[3,125.5],[8,129.5],[9.5,136],[10,142],[10.3,147],[10.4,151],[10.4,155],[10.4,159],[10.4,163],[21.6,163],[21.6,159],[21.6,155],[21.6,151],[21.7,147],[22,143],[22.5,140],[24,132],[25.5,124],[26,116],[26,108],[26.5,103],[30.5,97],[28.5,92.5],[30,87.5],[26,82.5],[16,80.5]],2),0,brainstem,{sag:true});
+  // The stalk of the pineal gland, with the pineal recess in it: the habenular commissure above, the posterior below.
+  const stalk=lined(wmS('Commissural fibres'));
+  NEW(add('Habenular commissure',SP([[17.5,72.2],[21.8,72.2],[22.6,72.2],[23.12,72.45],[23.5,72.95],[23.9,73.7],[24.1,75.5],[23.4,77.6],[22.7,78.8],[22.7,80],[23.4,81.1],[24.2,82.2],[23.6,83],[22,83.2],[17.5,83]],1),0,
+    (x,y,px,d,o)=>{if(y>75800)gOrg='Posterior commissure';stalk(x,y,px,d,o)}));
   // The vermis, cut in the midline: it lies on the two medullary vela in front, with the fastigium of the fourth ventricle between them, under the
   // tentorium above, and clear of the occipital bone behind and below, where the cisterna magna lies. Its folia fan out from the white core behind the fastigium.
   const vermis=crSpline([[32.6,108.6],[35,113.5],[37.2,118.4],[37.8,120.7],[36.3,123.8],[33.8,129.8],[32,135.5],[31.8,142],[34.5,148.5],[41,152],[50,152],[58.5,148.5],[65.5,141.5],[71.5,133.5],[74.2,124.8],[72,119.6],[62,115.7],[52,114.3],[43,113.4],[37.5,112],[34.2,108.4]],true,0.4);
@@ -344,8 +364,11 @@ function buildSagittal(){
     sulcus([[79,65],[70,62],[67.8,59],[62,58]],radS([1,0.54,0.28])),
     sulcus([[32,83],[41,86],[51,84],[58,87],[66,85],[69,81]],radS([0.32,0.54,0.36,0.51,0.26])),
     sulcus([[70,115],[65,102],[56,101],[47,96],[42,96.5]],radS([1.23,0.43,0.56,0.28])),
-    sulcus([[47,115],[43,107],[35,106],[33,99]],radS([1.17,0.52,0.29])),
-    sulcus([[73,105],[72,97],[67,94]],radS([1,0.5,0.28]))];
+    sulcus([[31,101.5],[38,103.3],[44,103.6]],radS([1.1,0.52,0.29])),   // from the cistern into the lingual gyrus
+    sulcus([[73,105],[72,97],[67,94]],radS([1,0.5,0.28])),
+    cistern,
+    // The occipital lobe keeps 0.85 mm clear of the tentorium.
+    mkShape(strokeP([[50,111.6],[58,112.5],[68,114.6],[76.5,118.6]],[1.2,1.75,2.15,2.55],0.55),6,0.16)];
   // ---- eye and orbit (projected from the orbit onto the midline) ----
   {const cx=-73,cy=118,R=12,p=[];for(let i=0;i<200;i++){const th=i/200*TAU-PI,at=abs(th),r=R+(at<0.72?1.3*Math.pow(cos(at/0.72*PI/2),2):0);p.push(cx-r*cos(th),cy+r*sin(th))}
     add('Eye',mkShape(p,3,0.12),0,eye,{cx,cy,R});}
@@ -367,6 +390,7 @@ function buildSagittal(){
   const opO=add('Optic nerve',ST(opAxis,2.4,1.5),0,opticNerve,{cv:mkCurve(crSpline([[-66,118],...opAxis,[-14,100.6]],false,0.35),3.5,0.18)});
   const cerS=mkShape(cer,6,0.7),cerP={pia:foldedPia(cer,scl),calc:scl[3]};
   ngPia=cerP.pia;
+  NEW(add('Quadrigeminal cistern',cistern,0,(x,y,px)=>{if(y>109500||!wet(x,y))return false;csf(x,y,px)}));
   NEW(add('Cerebrum',cerS,0,ngCerebrum,Object.assign({path:'naegleria'},cerP)));
   add('Cerebrum',cerS,0,cerebrum,cerP);
   // The recti narrow to flat tendons and follow the globe past its equator to

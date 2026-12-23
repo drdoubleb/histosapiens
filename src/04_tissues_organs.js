@@ -1719,7 +1719,7 @@ function brainstem(x,y,px,d,o){
   // one with the white matter above it, and where the pons continues
   // directly into the white core of a cerebellar hemisphere.
   if(-d<0.035){
-    const internal=o.sag?y<83400&&x<26700||y<101000&&x<10000:y<106800||o.cb&&y>115000&&y<137000&&cblUm(x,y,o.cb)>640;
+    const internal=o.sag?y<83400&&x<23913||y<101000&&x<10000:y<106800||o.cb&&y>115000&&y<137000&&cblUm(x,y,o.cb)>640;
     if(!internal&&!(o.cor&&y>190000&&px<40&&cordFis(x,y)<-1000*d)&&pia(x,y,px,d,o.sh))return}   // (the fissure is open at the surface)
   if(o.cor){brainstemC(x,y,px,o);return}
   if(o.sag){brainstemS(x,y,px,o);return}

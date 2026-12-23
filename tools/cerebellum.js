@@ -40,9 +40,9 @@ function fundus(x,y,dx,dy){
 // The sagittal vermis lies beneath the tentorium. Down from the occipital lobe there is
 // fluid on both sides of the dura, in front of its free edge as well.
 function beneathTentorium(){
-  for(let x=35250;x<=56000;x+=250){
+  for(let x=35250;x<=68000;x+=250){
     const seq=[],at=[];
-    for(let y=107000;y<116000;y+=4){
+    for(let y=105000;y<121000;y+=4){
       let {organ:o,part:n}=hit(x,y,4);
       if(/Subarachnoid|Fissure/.test(n)||o==='Meninges')o='fluid';else if(n==='Pia mater')o+=' pia';
       if(o==='Straight sinus')o='Tentorium cerebelli';
@@ -52,6 +52,10 @@ function beneathTentorium(){
     const i=seq.indexOf('Tentorium cerebelli');
     assert(i>0,'no tentorium above the vermis at '+x);
     // (Over the mouth of a fissure the walk ends in its fluid.)
+    // Above, the cortex has its pia, and stands clear of the dura.
+    if(x>=38000){
+      assert.deepEqual(seq.slice(i-3,i),['Cerebrum','Cerebrum pia','fluid'],'over the tentorium at '+x);
+      assert(at[i]-at[i-1]>600,'occipital lobe against the tentorium at '+x)}
     const below=seq.slice(i-1),order=['fluid','Tentorium cerebelli','fluid','Cerebellum pia','Cerebellum'];
     assert.deepEqual(below,order.slice(0,Math.max(3,below.length)),'below the occipital lobe at '+x);
     if(below.length>3)assert(at[i+2]-at[i+1]>700,'vermis against the tentorium at '+x)
@@ -89,4 +93,4 @@ for(const sex of [0,1]){
   assert.equal(hit(35846.5,120244).part,'Purkinje cell');
   E.setPlane(1);fundus(56500,133400,-1,0);wall(57985,127896.9,-1,0);beneathTentorium()
 }
-console.log('Cerebellar layer order, Purkinje profiles, bilateral dentate nuclei and the vermis beneath the tentorium passed in both anatomies.');
+console.log('Cerebellar layer order, Purkinje profiles, bilateral dentate nuclei and the vermis and occipital lobe on either side of the tentorium passed in both anatomies.');

@@ -18,6 +18,10 @@ In the **coronal** section, follow the white branches of the arbor vitae into th
 
 In the **sagittal** section, follow the large branches of the vermis into the finer folds. The third ventricle surrounds the interthalamic adhesion in this specimen. The adhesion varies in size and may be absent in humans.
 
+Search for **Quadrigeminal cistern**. This pool of subarachnoid fluid lies behind the midbrain. Follow it from the splenium of the corpus callosum past the pineal gland, the colliculi and the superior medullary velum to the notch of the **tentorium**. In front, the tela choroidea separates it from the third ventricle: ependyma on one side, a thin sheet of connective tissue, fluid on the other. The pineal gland hangs on a short stalk with the **habenular commissure** above the pineal recess and the posterior commissure below. The great cerebral vein, which crosses this space, is not shown.
+
+![Quadrigeminal cistern behind the midbrain, the pineal gland and splenium, the roof of the third ventricle, and the occipital lobe above the tentorium, before and after](quadrigeminal-cistern.webp)
+
 The first lobule of the vermis ends beneath the free edge of the **tentorium**. Between the occipital lobe and the cerebellum lie pia, fluid, the dura, fluid again and pia.
 
 ![Vermis and tentorium in the sagittal section, the crown of the first lobule, its Purkinje cells and the free edge of the tentorium, before and after](vermis-tentorium.webp)
