@@ -147,7 +147,7 @@ Run individual scripts from the root with `node tools/<script>`. For a new regre
 | `mpn-spleen.js` | Checks the enlarged splenic outline and adjacent organs, lineage mix in the red pulp and the size of CD61-positive cells in PMF and CML. |
 | `scc.js` | Checks the common forearm field and the change in epidermal maturation, structures involved in early and advanced glottic SCC, cells surrounding keratin pearls and the difference between the two keratoacanthoma craters. |
 | `derm.js` | Checks the number and staining of retained nuclei in both cornoid lamellae, scalp follicle changes, the thickness and order of layers at both sites of lichen sclerosus, spared tissue and restoration of normal skin. |
-| `ibd.js` | Compares the depth and distribution of bowel injury, crypt activity, continuity across the upper rectal fold, granulomas and spared fields in UC and Crohn’s disease. |
+| `ibd.js` | Compares the depth and distribution of bowel injury, crypt activity, granulomas and spared fields in UC and Crohn’s disease. Checks continuity across the upper rectal fold and where the ascending colon meets the ileocecal valve. |
 | `celiac.js` | Compares villi, crypts and intraepithelial lymphocytes with normal duodenum and checks CD3 localization. |
 | `alzheimers.js` | Checks temporal horns, CA1 and CA3 survival, dentate preservation and complementary plaque and tangle staining. |
 | `oa.js` | Checks the medial knee, spared structures, surface damage, bone changes and shifted tiles. |

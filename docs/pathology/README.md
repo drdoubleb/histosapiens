@@ -115,7 +115,9 @@ In Crohn’s disease, look for [lymphoid aggregates in the muscle](https://www.d
 
 ![Normal bowel wall above Crohn’s disease, with deep lymphoid aggregates, submucosal fibrosis, a granuloma and a multinucleated giant cell](crohn-wall.webp)
 
-[Move to the right colon](https://www.drdoubleb.com/histosapiens/#case=crohn&finding=right-colon) and find a second involved segment. Follow the terminal ileum to the [aphthous ulcer](https://www.drdoubleb.com/histosapiens/#case=crohn&finding=aphtha). Switch to Normal to identify the dome of the Peyer’s patch. The follicle underneath is a normal part of the ileum.
+[Move to the right colon](https://www.drdoubleb.com/histosapiens/#case=crohn&finding=right-colon) and find a second involved segment. On the [opposite wall](https://www.drdoubleb.com/histosapiens/#case=crohn&finding=right-colon&plane=coronal&x=-113.5&y=796.6&zoom=0.8), trace the crypts around the fold and down to the upper lip of the ileocecal valve. Switch to Normal. In this example, the submucosa is thickest above the valve and narrows toward the lip.
+
+Follow the terminal ileum to the [aphthous ulcer](https://www.drdoubleb.com/histosapiens/#case=crohn&finding=aphtha). Switch to Normal to identify the dome of the Peyer’s patch. The follicle underneath is a normal part of the ileum.
 
 ![Normal tissue above Crohn’s disease showing the ascending colon, blunted ileal villi, an aphthous ulcer and its exudate](crohn-ileum.webp)
 

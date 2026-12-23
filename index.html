@@ -7841,6 +7841,9 @@ $N[201]=mn(dn,dp);if(rc.eK)$N[238]=rc.eK*mix(dn<dp&&rc.eN?rc.eN:rc.eEnd||1,1,sst
 if(o.taper){const k=o.taper(l);tm*=k;tsm*=k;tmp*=k;tad*=k}}
 if(o.ob&&obPlace(o,x/1000,y/1000,d)){g=$N[206]*1000;const a=fA*$N[211];fA=a>0&&$N[212]>0?a/Math.pow(1+Math.pow(a/$N[212],8),0.125):0}
 if(o.pap&&x>o.papB[0]&&y>o.papB[1]&&x<o.papB[2]&&y<o.papB[3]){const h=sdf(o.sh,x/1000,y/1000)-sdf(o.pap,x/1000,y/1000);if(h>0){tsm+=h*1000;fA*=sstep(0.6,0.05,h)}}
+const crohn=activeDisease&&pathOn('crohn')&&!gPl&&
+(nm==='Descending colon'||nm==='Ascending colon'||nm==='Ileum'),
+lift=crohn?ibdSwelling(nm,x,y):0;
 let mj=null,mR=0,md=1500,jd=0,fAd=0,fl=0,ring=0;
 if(o.mrg&&(!o.mrgB||x>o.mrgB[0]&&x<o.mrgB[2]&&y>o.mrgB[1]&&y<o.mrgB[3])){
 if(o.valve&&x> -117300&&x< -108000&&y>796000&&y<812000&&valveTissue(x,y,px,o.valve))return;
@@ -7868,7 +7871,7 @@ const ml=o.mrgL||2500;
 if(dl<ml&&!J.pyl){const w=(o.mrgW===undefined?0.5:o.mrgW)*sstep(ml,0,dl)*far;
 tm=mix(tm,J.tm,w);tsm=mix(tsm,J.tsm,w);tmp=mix(tmp,J.tmp,w);tad=mix(tad,J.tad,w)}
 if(J.mt&&dl<J.mt){const t=mix(tm,J.tm,sstep(J.mt,0,dl)*far);tsm+=tm-t;tm=t}
-if((fA||vil)&&g0>-fA-vil-60){
+if((fA||vil)&&g0+lift>-fA-vil-60){
 const ee=J.ee;let FX=X,FY=Y;if(!ee&&g0<0){const e=o.sh.h,nx=sdf(o.sh,X+e,Y)-sdf(o.sh,X-e,Y),ny=sdf(o.sh,X,Y+e)-sdf(o.sh,X,Y-e),k=-g0*2*e/1000/(nx*nx+ny*ny||1);FX=X+nx*k;FY=Y+ny*k}
 const J0=J.j0||(ee?1500:900),J1=J.j1||(ee?9000:mn(6800,lim-700)),la=ee?((X-ee[0])*ee[2]+(Y-ee[1])*ee[3])*1000:0,v=sstep(J0,J1,ee?abs(la):g0<0?sdf(J.sh,FX,FY)*1000:gj);
 if(v<jt){jt=v;jd=0;
@@ -7878,10 +7881,7 @@ if(m>0&&m<4*e*e)jd=ee?(sstep(J0,J1,abs(la+e*1000*ee[2]))-v)*ax/(m*1000)+(sstep(J
 if(dl<1500){const RJ=J.r===undefined?R:J.r,h=1-dl/1500;g-=(h*h*RJ+(J.lip?papillaLip(dl,g0):0))*far*fo;if(RJ&&dl<md){md=dl;mj=J;mR=RJ}}}
 fAd=fA*jd;fA*=jt;if(o.valve)jt=1;vil*=jt;if(fl)tad=mx(tad,fl-tm-tsm-tmp)}
 if(muc===mucColon&&o.bands&&g>tm+tsm)tmp=o.bands(x/1000,y/1000);
-const crohn=activeDisease&&pathOn('crohn')&&!gPl&&
-(nm==='Descending colon'||nm==='Ascending colon'||nm==='Ileum'),
-uc=activeDisease&&pathOn('uc')&&(gPl?o.name==='Rectum':nm==='Descending colon'||nm==='Sigmoid colon'),
-lift=crohn?ibdSwelling(nm,y):0;
+const uc=activeDisease&&pathOn('uc')&&(gPl?o.name==='Rectum':nm==='Descending colon'||nm==='Sigmoid colon');
 if(lift){g+=lift;tsm+=lift}
 const tot=tm+tsm+tmp+tad;
 if(g>tot||o.taper&&tot<80)return false;
@@ -22879,9 +22879,12 @@ return true
 }
 return ibdCrypts(t,z*520/tm,px,k,uc,edge)
 }
-function ibdSwelling(nm,y){
+function ibdSwelling(nm,x,y){
 if(nm==='Descending colon')return 1150*sstep(11400,3400,abs(y-752000));
-if(nm==='Ascending colon')return 758*sstep(11800,4200,abs(y-790000));
+if(nm==='Ascending colon'){
+const lip=sstep(-124000,-119000,x)*sstep(791000,796000,y);
+return 758*sstep(11800,4200,abs(y-790000))*(1-lip)
+}
 return 0
 }
 function ibdAggregate(x,y,px,cx,cy,r,gc){

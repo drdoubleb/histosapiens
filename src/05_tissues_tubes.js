@@ -790,6 +790,9 @@ function tube(x,y,px,d,o){
     if(o.taper){const k=o.taper(l);tm*=k;tsm*=k;tmp*=k;tad*=k}}   // a wall that thins to nothing at an open end (the dome of the cervix)
   if(o.ob&&obPlace(o,x/1000,y/1000,d)){g=obG*1000;const a=fA*obFk;fA=a>0&&obFm>0?a/Math.pow(1+Math.pow(a/obFm,8),0.125):0}   // a tube that leaves the plane of section obliquely: depth in its wall, and place along it, as obSet says (the lesser of the two heights, the corner between them rounded: a fold's crest would bend sharply where one gives way to the other)
   if(o.pap&&x>o.papB[0]&&y>o.papB[1]&&x<o.papB[2]&&y<o.papB[3]){const h=sdf(o.sh,x/1000,y/1000)-sdf(o.pap,x/1000,y/1000);if(h>0){tsm+=h*1000;fA*=sstep(0.6,0.05,h)}}   // (o.pap: the outline before a papilla raised it, o.papB the box (um) it is raised within; the papilla's core is the submucosa, which thickens by as much, and the coats beneath stay where they were; the folds of the wall die away round it)
+  const crohn=activeDisease&&pathOn('crohn')&&!gPl&&
+    (nm==='Descending colon'||nm==='Ascending colon'||nm==='Ileum'),
+    lift=crohn?ibdSwelling(nm,x,y):0;
   let mj=null,mR=0,md=1500,jd=0,fAd=0,fl=0,ring=0;   // (fAd: how fast the height of the folds is changing along the wall, um per um)
   if(o.mrg&&(!o.mrgB||x>o.mrgB[0]&&x<o.mrgB[2]&&y>o.mrgB[1]&&y<o.mrgB[3])){ // (o.mrgB: only within this box, for two tubes that also run side by side elsewhere)
     if(o.valve&&x> -117300&&x< -108000&&y>796000&&y<812000&&valveTissue(x,y,px,o.valve))return;
@@ -831,7 +834,9 @@ function tube(x,y,px,d,o){
       if(dl<ml&&!J.pyl){const w=(o.mrgW===undefined?0.5:o.mrgW)*sstep(ml,0,dl)*far;   // (o.mrgW: 0.5 where two like walls meet halfway; 0 and 1 where a thin tube takes on the wall of a thick one)
         tm=mix(tm,J.tm,w);tsm=mix(tsm,J.tsm,w);tmp=mix(tmp,J.tmp,w);tad=mix(tad,J.tad,w)}
       if(J.mt&&dl<J.mt){const t=mix(tm,J.tm,sstep(J.mt,0,dl)*far);tsm+=tm-t;tm=t}   // (J.mt: over what distance this tube's mucosa alone thins to the other's, so that the two meet at the same depth on the line between them: a thin tube through a thick one's wall; the submucosa takes up the difference, and the coats beneath stay where they were)
-      if((fA||vil)&&g0>-fA-vil-60){ // folds and villi are flat for a millimetre round the mouth and grow back over the next few
+      // Include the inward shift of a swollen wall in the fold's reach.
+      // Project back to the native surface with g0 so the whole fold tapers together.
+      if((fA||vil)&&g0+lift>-fA-vil-60){ // folds and villi are flat for a millimetre round the mouth and grow back over the next few
         // (J.ee: two tubes that meet end to end, the lumen of each running on into the other's: [x, y, and the direction of the bowel there], mm.
         // Their folds die away towards the plane square to the bowel at the join, so that each fold is as tall at its crest as at its foot: by
         // distance from the other's lumen, the crest of a fold standing out into the lumen would be cut along a line round the other tube's end.)
@@ -846,10 +851,7 @@ function tube(x,y,px,d,o){
       if(dl<1500){const RJ=J.r===undefined?R:J.r,h=1-dl/1500;g-=(h*h*RJ+(J.lip?papillaLip(dl,g0):0))*far*fo;if(RJ&&dl<md){md=dl;mj=J;mR=RJ}}}   // (J.r: the rounding of this one corner, if not the tube's own)
     fAd=fA*jd;fA*=jt;if(o.valve)jt=1;vil*=jt;if(fl)tad=mx(tad,fl-tm-tsm-tmp)}
   if(muc===mucColon&&o.bands&&g>tm+tsm)tmp=o.bands(x/1000,y/1000);
-  const crohn=activeDisease&&pathOn('crohn')&&!gPl&&
-    (nm==='Descending colon'||nm==='Ascending colon'||nm==='Ileum'),
-    uc=activeDisease&&pathOn('uc')&&(gPl?o.name==='Rectum':nm==='Descending colon'||nm==='Sigmoid colon'),
-    lift=crohn?ibdSwelling(nm,y):0;
+  const uc=activeDisease&&pathOn('uc')&&(gPl?o.name==='Rectum':nm==='Descending colon'||nm==='Sigmoid colon');
   if(lift){g+=lift;tsm+=lift}
   const tot=tm+tsm+tmp+tad;
   if(g>tot||o.taper&&tot<80)return false;   // (where a tapering wall has thinned to nothing, the lumen belongs to whatever it opens into)

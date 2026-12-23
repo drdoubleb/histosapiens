@@ -147,9 +147,14 @@ function ibdMucosa(x,y,px,o,nm,t,z,tm,uc,edge){
 
 // Distinct segments expand inward. Leave the serosal outline and the
 // muscular coats in place. The extra depth belongs to submucosa.
-function ibdSwelling(nm,y){
+function ibdSwelling(nm,x,y){
   if(nm==='Descending colon')return 1150*sstep(11400,3400,abs(y-752000));
-  if(nm==='Ascending colon')return 758*sstep(11800,4200,abs(y-790000));
+  if(nm==='Ascending colon'){
+    // The medial wall returns to its native depth before the upper
+    // ileocecal lip. The opposite wall stays thick around the granuloma.
+    const lip=sstep(-124000,-119000,x)*sstep(791000,796000,y);
+    return 758*sstep(11800,4200,abs(y-790000))*(1-lip)
+  }
   return 0
 }
 // Lymphoid aggregates are scattered across the muscle and out to its
