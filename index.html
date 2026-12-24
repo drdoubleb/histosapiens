@@ -2109,11 +2109,12 @@ s:"Find the CD3-positive T cells by the brown staining around their small blue n
 {
 register([
 {id:'oa',name:'Osteoarthritis',short:'Osteoarthritis',type:'Conditions',system:'Musculoskeletal',detail:'Knee · DJD',
+compareGroup:'knee-arthritis',compareLabel:'OA',
 aliases:'OA DJD degenerative joint disease arthrosis gonarthrosis knee medial compartment cartilage fibrillation eburnation geode osteophyte bone spur',
 summary:'Advanced osteoarthritis (degenerative joint disease) affects the medial compartment of this left knee. Compare the loss of cartilage under load with the growth of new bone at the joint margin.',
 stops:[
 {id:'medial-compartment',t:"Medial joint space loss",site:"Left knee",x:81,y:1265.998,w:121000,h:68700,pl:0,
-s:"The femur and tibia nearly touch at the center of the field. The lateral compartment to the right still has two broad bands of cartilage. Switch to Normal to compare the joint spaces."},
+s:"The femur and tibia nearly touch at the center of the field. The lateral compartment to the right still has two broad bands of cartilage. Switch to RA to compare the cartilage and the joint margins."},
 {id:'fissures',t:"Cartilage fissures",site:"Tibial plateau",x:75.365,y:1266.125,w:4590,h:2830,pl:0,
 s:"Follow the cartilage on the tibia as it thins toward the right. Deep clefts extend down from the joint surface. Some reach the underlying bone."},
 {id:'fibrillation',t:"Surface fibrillation",site:"Frayed cartilage",x:75.465,y:1266.035,w:697,h:450,pl:0,
@@ -2122,8 +2123,8 @@ s:"Fine splits separate wisps of matrix between the deeper fissures. Compare the
 s:"Several chondrocytes crowd together in a single patch of darker matrix. These clusters reflect an attempt to repair the damaged cartilage."},
 {id:'duplicated-tidemark',t:"Duplicated tidemark",site:"Tidemark",x:74.86,y:1267.15,w:625,h:390,pl:0,
 s:"Trace the two wavy blue lines just above the pink bone. The upper line marks the current limit of cartilage calcification. The lower one records an earlier position."},
-{id:'eburnation',t:"Eburnation",site:"Exposed bone",x:81.31,y:1265.94,w:1340,h:811,pl:0,
-s:"Both surfaces have lost their entire cartilage covering here. Repeated contact polishes the exposed bone. Only a thin white cleft separates the smooth pink surfaces."},
+{id:'eburnation',compareId:'bearing-surfaces',t:"Eburnation",site:"Exposed bone",x:81.31,y:1265.94,w:1340,h:811,pl:0,
+s:"Both surfaces have lost their entire cartilage covering here. Repeated contact polishes the exposed bone. Switch to RA to see the cartilage still present at this site."},
 {id:'sclerosis',t:"Subchondral sclerosis",site:"Thickened bone plate",x:81,y:1264.85,w:19700,h:13100,pl:0,
 s:"Dense plates of bone flank the joint. Switch to Normal to compare their thickness, then follow the thickened trabeculae into the marrow."},
 {id:'geode',t:"Subchondral cyst",site:"Tibial geode",x:82.1,y:1271.84,w:12100,h:8760,pl:0,
@@ -2134,6 +2135,30 @@ s:"A few cells and flecks of debris lie along the floor of the cavity. The wall 
 s:"A spur projects upward at the medial edge of the tibial plateau. Follow the trabeculae and marrow spaces from the tibia into the spur."},
 {id:'cartilage-cap',t:"Cartilage cap",site:"Osteophyte cap",x:66.31,y:1265.04,w:2290,h:1600,pl:0,
 s:"Cartilage covers the tip of the osteophyte. A dark tidemark separates uncalcified cartilage from the narrow zone of calcified cartilage next to bone."}
+]},
+{id:'ra',name:'Rheumatoid arthritis',short:'Rheumatoid arthritis',type:'Conditions',system:'Musculoskeletal',detail:'Erosive synovitis · left knee',
+compareGroup:'knee-arthritis',compareLabel:'RA',
+aliases:'RA autoimmune inflammatory arthritis pannus villous synovitis synovial hyperplasia marginal erosion',
+summary:'Active rheumatoid arthritis affects the lining of this left knee. Inflamed synovium grows across the edge of the cartilage and into bone. Compare the same joint in osteoarthritis (OA).',
+stops:[
+{id:'medial-compartment',t:"Rheumatoid knee",site:"Left knee",x:81,y:1265.998,w:121000,h:68700,pl:0,
+s:"Follow the purple cartilage bands to the edges of the knee. Look for dark folds of synovium beside both femoral condyles. In OA, the greatest damage lies under load in the medial compartment."},
+{id:'synovitis',t:"Villous synovitis",site:"Medial recess",x:68.46,y:1258.23,w:14400,h:9360,pl:0,
+s:"The thick folds on the left project into the joint. Across the pale cleft, inflamed tissue breaks through the pink rim of the femur. Switch to Normal to trace the intact rim."},
+{id:'aggregate',t:"Lymphoid aggregate",site:"Synovial fold",x:66.261,y:1257.091,w:1930,h:1250,pl:0,
+s:"Look for a dark cluster of lymphocytes in the core of the fold. The cells spread out between small blood vessels. The extent of this clustering varies among patients."},
+{id:'plasma-cells',t:"Plasma cells",x:66.593,y:1257.072,w:143,h:94,pl:0,
+s:"Among the small dark lymphocytes, find larger cells with blue cytoplasm. The nucleus of a plasma cell sits to one side, often beside a pale zone."},
+{id:'lining',t:"Lining hyperplasia",site:"Synovial lining",x:66.994,y:1256.854,w:464,h:311,pl:0,
+s:"Several layers of plump cells follow the curve of the fold. Small vessels filled with red cells lie just beneath them. Compare the thickness of the lining with Normal."},
+{id:'fibrin',t:"Surface fibrin",x:67.084,y:1257.126,w:670,h:430,pl:0,
+s:"A ragged layer of pink fibrin covers part of the fold. Look in the fluid to its right for scattered neutrophils with lobulated nuclei."},
+{id:'pannus',t:"Pannus on cartilage",site:"Cartilage margin",x:69.23,y:1259.765,w:1490,h:996,pl:0,
+s:"Vascular inflammatory tissue, called pannus, spreads over the edge of the purple cartilage and cuts into its surface. Switch to Normal to see how much cartilage it has replaced."},
+{id:'erosion',t:"Marginal bone erosion",site:"Medial femoral condyle",x:69,y:1258.43,w:5180,h:3650,pl:0,
+s:"Follow the pannus through a break in the cortex just above the cartilage. It extends between the pink trabeculae into fatty marrow. In this OA example the cortex here is intact."},
+{id:'joint-fluid',compareId:'bearing-surfaces',t:"Weight-bearing surfaces",site:"Medial joint space",x:81.31,y:1265.94,w:1340,h:811,pl:0,
+s:"Neutrophils lie between two smooth cartilage surfaces. Switch to OA to see exposed bone at the same site. In later rheumatoid disease, cartilage loss can become widespread."}
 ]}
 ]);
 }
@@ -5348,7 +5373,7 @@ let open=0;
 if(px<12){
 const dx=lx*(cv+2.2)/r,dy=ly*(cv+2.2)/r,X=x-lx+dx,Y=y-ly+dy;
 const depth=sinusDepth(X,Y,dx,dy,cv+2.2,30,0,0);
-open=aa(-depth,px+1.32)*sstep(4.72,8.35,voro(X,Y,23.5,0.85,71))*(1-c01(n))
+open=aa(-depth,px+1.32)*(1-c01(n))
 }
 if(n>0.69&&px<=2)gLab='Central vein endothelium';
 else if(open>0.48)gLab='Hepatic sinusoid';
@@ -5357,7 +5382,10 @@ $N[4]+=mix(0.54,0.1,open);$N[3]+=0.055+mix(0.22,n,w)
 function sinusRun(lx,ly,r,bend){
 const l=Math.log2(mx(1,r/43)),k=floor(l),n=16<<k,pitch=TAU*r/n;
 const a=atan2(ly,lx)*n/TAU+bend/pitch,j=Math.round(a);
-return abs(a-j)*pitch+(j&1?5.15*(1-sstep(0,0.64,l-k)):0);
+const d=abs(a-j)*pitch;
+if(!(j&1))return d;
+const f=1-sstep(0,0.64,l-k);
+return mn(pitch-d,d+pitch*f*f*f*f);
 }
 function sinusDepth(x,y,lx,ly,r,sep,wx,wy){
 const bend=12*speck(x*0.023,y*0.023)+2.94*speck(y*0.077+32,x*0.077);
@@ -5369,7 +5397,8 @@ const m=mx(0,1-abs(peer-depth)*0.4);
 depth=mn(depth,peer)-0.625*m*m;
 }
 const link=abs(speck(x*0.026+27,y*0.026))*32+5.5*speck(y*0.019+8,x*0.019);
-return mn(depth,link);
+const c=mx(0,1-abs(link-depth)/3.6);
+return mn(depth,link)-0.9*c*c;
 }
 function sinusProbe(x,y,ax,ay,bx,by){
 const u=x-ax,v=y-ay,r=hyp(u,v),s=x-bx,t=y-by,r2=hyp(s,t);
@@ -5404,24 +5433,23 @@ d=sinusProbe(x,y,ax,ay,bx,by);
 if(red||abs(shift)<0.25)break;
 }
 if(red?d>-1.24:abs(d)>0.46)return;
-if(voro(x,y,23.5,0.85,71)<(red?7.85:7.18))return;
 const z=hi(i,j,77),r=(z&255)/255;
 let skew=0,curve=0;
 if(!red){
 const u=2.72*ny,v=2.72*nx;
 const left=sinusProbe(x-u,y+v,ax,ay,bx,by),right=sinusProbe(x+u,y-v,ax,ay,bx,by);
-if(abs(left)>1.72||abs(right)>1.72||voro(x-u,y+v,23.5,0.85,71)<6.05||voro(x+u,y-v,23.5,0.85,71)<6.05)return;
+if(abs(left)>1.72||abs(right)>1.72)return;
 const f=1/mx(0.66,slope);
 skew=mx(-0.28,mn(0.28,(right-left)*f/5.44));
 curve=mx(-0.078,mn(0.078,(left+right-2*d)*f/14.7968));
 for(let t=-1;t<=1;t++){
 const sx=x+t*1.92*(ny-skew*nx),sy=y-t*1.92*(nx+skew*ny);
 const ix=sx-1.04*nx,iy=sy-1.04*ny;
-if(voro(ix,iy,23.5,0.85,71)<6.78||sinusProbe(ix,iy,ax,ay,bx,by)>-0.12||
+if(sinusProbe(ix,iy,ax,ay,bx,by)>-0.12||
 sinusProbe(sx+1.04*nx,sy+1.04*ny,ax,ay,bx,by)<0.05)return;
 }
 }
-const kup=!red&&((z>>>16)&255)<44&&sinusProbe(x-3.3*nx,y-3.3*ny,ax,ay,bx,by)<-0.95&&voro(x-3*nx,y-3*ny,23.5,0.85,71)>7.6;
+const kup=!red&&((z>>>16)&255)<44&&sinusProbe(x-3.3*nx,y-3.3*ny,ax,ay,bx,by)<-0.95;
 C[k+2]=red?1:kup?3:2;C[k+3]=x;C[k+4]=y;C[k+5]=nx;C[k+6]=ny;
 C[k+7]=red?z:3.21+0.98*r;C[k+8]=red?mn(1,0.64-0.12*d):0.89+0.43*((z>>>8)&255)/255;
 C[k+9]=skew;C[k+10]=curve;C[k+11]=1.74+0.42*(z>>>24)/255;
@@ -5459,6 +5487,31 @@ oR+=1.38*m;$N[6]+=0.101*m;
 }
 return n*det(px,2,4);
 }
+const livPlates=new Float64Array(16*16*7);
+function plateRoom(x,y,r,ax,ay,bx,by){
+if(sinusProbe(x,y,ax,ay,bx,by)<r+1.55)return false;
+const u=r*0.76,v=r*1.07;
+return sinusProbe(x-u,y-u,ax,ay,bx,by)>1.22&&sinusProbe(x+u,y-u,ax,ay,bx,by)>1.22&&
+sinusProbe(x-u,y+u,ax,ay,bx,by)>1.22&&sinusProbe(x+u,y+u,ax,ay,bx,by)>1.22&&
+sinusProbe(x-v,y,ax,ay,bx,by)>1.22&&sinusProbe(x+v,y,ax,ay,bx,by)>1.22&&
+sinusProbe(x,y-v,ax,ay,bx,by)>1.22&&sinusProbe(x,y+v,ax,ay,bx,by)>1.22
+}
+function plateFit(i,j,k){
+const C=livPlates;
+C[k]=i;C[k+1]=j;C[k+2]=0;
+const a=(i+0.5)*20,b=(j+0.5)*20,x=0.8*a-0.6*b,y=0.6*a+0.8*b;
+voro3(x,y,1150,0.55,63);
+const ax=x-$N[8],ay=y-$N[9],bx=x-$N[37],by=y-$N[38];
+const paired=h2(i,j,73)<0.17,single=3.26+0.9*h2(i,j,74);
+for(let p=0;p<10;p++){
+const z=hi(i,j,71+19*p),two=paired&&p<8,r=two?3.3:single;
+const angle=two?(z&31)*0.1:0,du=two?3.7*cos(angle):0,dv=two?3.7*sin(angle):0;
+const u=((z&65535)/32768-1)*(8.2-r-abs(du)),v=((z>>>16)/32768-1)*(8.2-r-abs(dv));
+const X=x+0.8*u-0.6*v,Y=y+0.6*u+0.8*v,ox=0.8*du-0.6*dv,oy=0.6*du+0.8*dv;
+if(!plateRoom(X+ox,Y+oy,r,ax,ay,bx,by)||two&&!plateRoom(X-ox,Y-oy,r,ax,ay,bx,by))continue;
+C[k+2]=r;C[k+3]=X;C[k+4]=Y;C[k+5]=ox;C[k+6]=oy;return
+}
+}
 function liver(x,y,px,d,o){
 const dep=-d*1000,sh=o&&o.sheath?o.sheath(x,y):1e9;
 if(dep<40){gLab="Glisson's capsule";upperCapsule(x,y,px,0.75,o,dep);return}
@@ -5487,30 +5540,38 @@ const f=det(px,60,500),b=1+px-60,cm=aa(cv+2.2-r,b)*f,pm=aa(110-q,b)*f;
 E=mix(mix(E,0.119,cm),0.58,pm);H=mix(mix(H,0.03,cm),0.052,pm);
 $N[6]+=0.028*cm+0.015*pm
 }
-E*=0.95+0.09*z;
+E*=(0.95+0.09*z)*(1-0.06*det(px,32,160));
 if(px>4&&px<230){
 const width=px<32?speck(x*0.045+63,y*0.045)*det(px,14,32):0;
 E+=(0.14*lowGrain(x,y)-0.09*width)*sstep(4,14,px)*det(px,60,230)}
 if(px<12){const w=det(px,3,12);
-voro(x,y,23.5,0.85,71);
-const hb=h2(vI,vJ,73),cf=$N[7],hx=$N[8],hy=$N[9],hi2=vI,hj2=vJ;let hn=0,room=1e9;
-if(r<cv+40)room=hyp(lx-hx,ly-hy)-cv-2.2;
-if(q<180)room=mn(room,(livQ(x-hx,y-hy)-120)*0.5);
-if(sh<40)room=mn(room,o.sheath(x-hx,y-hy));
-if(dep<80)room=mn(room,-1000*sdf(o.sh,(x-hx)/1000,(y-hy)/1000)-40);
-if(histo&&cf<8.2)room=mn(room,hcLivRoom(x-hx,y-hy,o));
-if(room>5.6){
-if(hb<0.12){const a=hb*80,ox=3.7*cos(a),oy=3.7*sin(a);if(room>9.5)hn=mx(nucl(hx-ox,hy-oy,3.3,3.3,1,0,px,1.55,0.85),nucl(hx+ox,hy+oy,3.3,3.3,1,0,px,1.55,0.85))}
-else{const rr=3.4+0.9*h2(hi2,hj2,74);hn=nucl(hx,hy,rr,rr*0.94,1,0,px,1.55,0.85)}}
-const open=sstep(4.72,8.35,cf)*(1-c01(hn));
-const depth=sinusDepth(x,y,lx,ly,r,sep,wx,wy),gap=aa(-depth,px+1.32)*open;
-const lining=line(abs(depth-0.59),0.44,px+0.84)*open;
-let ec=(1.032+0.152*(hb-0.5))*(0.95+0.09*z)-0.135*sstep(7.2,3.6,cf),hc=0.112+hn+0.1*lining;
+const depth=sinusDepth(x,y,lx,ly,r,sep,wx,wy),gap=aa(-depth,px+1.32);
+const lining=line(abs(depth-0.59),0.44,px+0.84);
+const cells=det(px,1.8,3.6);
+let hn=0,clear=10;
+if(cells&&depth>-2){
+const C=livPlates,i=floor((0.8*x+0.6*y)/20),j=floor((0.8*y-0.6*x)/20),k=((i&15)+((j&15)<<4))*7;
+if(C[k]!==i||C[k+1]!==j)plateFit(i,j,k);
+const rr=C[k+2];
+if(rr){
+const X=C[k+3],Y=C[k+4],hx=x-X,hy=y-Y,ox=C[k+5],oy=C[k+6],need=ox?9.5:5.6;
+if((r>=cv+40||hyp(lx-hx,ly-hy)>cv+2.2+need)&&
+(q>=180||livQ(X,Y)>120+2*need)&&(sh>=40||o.sheath(X,Y)>need)&&
+(dep>=80||-1000*sdf(o.sh,X/1000,Y/1000)>40+need)&&
+(!histo||hcLivRoom(X,Y,o)>need)){
+clear=(ox?mn(hyp(hx-ox,hy-oy),hyp(hx+ox,hy+oy)):hyp(hx,hy))-rr;
+hn=nucl(hx-ox,hy-oy,rr,rr*0.94,1,0,px,1.55,0.85);
+if(ox)hn=mx(hn,nucl(hx+ox,hy+oy,rr,rr*0.94,1,0,px,1.55,0.85))
+}
+}
+}
+let ec=(1.032+0.093*speck(x/20,y/20))*(0.95+0.09*z)-0.135*sstep(1.8,-1.6,clear)*cells;
+let hc=0.112+mix(0.11,hn,cells)+0.1*lining;
 if(gap>0.5)gLab='Hepatic sinusoid';
 ec=mix(ec,0.135,gap);hc=mix(hc,0.024,gap);
-if(px<4&&depth<7&&cf>4)hc+=sinusCells(x,y,px,gap,histo?o:null);
+if(px<4&&depth<7)hc+=sinusCells(x,y,px,gap,histo?o:null);
 $N[4]+=mix(E,ec,w);$N[3]+=mix(H,hc,w);
-if(pathOn('amyloid'))amyLiver(x,y,px,z,w,depth,room,cf,hb,hn,hc);
+if(pathOn('amyloid'))amyLiver(x,y,px,z,w,depth,clear,hc,cells);
 if(histo)hcKup(x,y,px,w,o);
 return;
 }
@@ -11346,25 +11407,39 @@ if(lac>0){E=mix(E,0.05,lac);H=mix(H,0.02,lac);
 {const cc=aa((1-hyp(dx/(ra*0.66),dy/(rb*0.66)))*rb*0.6,px);if(px<1.4&&cc*lac>0.5)gLab='Chondrocyte';E+=0.42*cc*lac;H+=nucl(dx,dy,mn(2.5,ra*0.4),mn(2.2,rb*0.45),1,0,px,2,0.3)*lac}}}}
 $N[4]+=E;$N[3]+=H;
 }
-function meniscusT(x,y,px,rim,knee){
-if(px<8&&rim<2.8){voro(x,y,95,0.9,685);if(h2(vI,vJ,686)<0.3*sstep(2.8,1.2,rim)&&$N[7]<5.8){const lab=gLab;gLab='Capillary';if($N[7]>4.2){$N[4]+=0.3;$N[3]+=0.5}else{$N[4]+=0.07;oR+=rbcM(x,y,px,687,0.8)*1.4}return}}
+function meniscusT(x,y,px,rim,depth){
+const surface=depth&&px<40?sstep(0.054,0.012,depth)*det(px,8,40):0,core=1-surface;
+if(surface){
+const p=depth*1000+fibPw(x,y);
+$N[4]+=surface*(0.768+0.33*(vnoise(p/4.7,x/73+y/69,713)-0.5));$N[3]+=0.018*surface;
+if(!core)return
+}
+if(px<8&&rim<2.8){
+voro(x,y,95,0.9,685);
+if($N[7]<5.8&&h2(vI,vJ,686)<0.3*sstep(2.8,1.2,rim)){
+if(core>0.5)gLab='Capillary';
+if($N[7]>4.2){$N[4]+=0.3*core;$N[3]+=0.5*core}
+else{$N[4]+=0.07*core;oR+=rbcM(x,y,px,687,0.8)*1.4*core}
+return
+}
+}
 let E=0.8,H=0.05;
 if(px<40){const d=det(px,8,40);voroB(x,y,110,0.8,681);
 E*=1-0.3*line($N[10],1.6,px)*d;E*=1+0.16*(vnoise(x/3.2,y/3.2,682)-0.5)*det(px,1,5);
-if(knee){
+if(depth){
 const v=y+103*(vnoise(x/670,y/970,1427)-0.5)+9*sin(x/117+y/217),
 i=floor(v/228),b=v-(i+0.5)*228-112*(h2(i,0,1428)-0.5),
 w=line(b,6+9*h2(i,1,1428),px)*d;
 if(w>0){E=mix(E,0.57+0.11*sin(b*1.5)*det(px,1,4),w);
-if(w>0.7&&px<4)gLab='Radial tie fibres'}}
+if(w>0.7&&px<4&&surface<0.5)gLab='Radial tie fibres'}}
 if(px<8){voro(x,y,52,0.9,683);const w=det(px,2.5,8);
 if(h2(vI,vJ,684)<0.42){
-const outer=knee?sstep(3,1,rim):0,q=hyp($N[8]/(5.2+2*outer),$N[9]/(4.4-2*outer));
+const outer=depth?sstep(3,1,rim):0,q=hyp($N[8]/(5.2+2*outer),$N[9]/(4.4-2*outer));
 E=mix(E,0.12+0.33*outer,aa((1-q)*4.4,px)*w);
 H=mix(H,nucl($N[8],$N[9],2.7+2.7*outer,2.4-1.1*outer,1,0,px,1.9,0.3),w);
-if(knee&&px<1.4&&$N[22]>0.5)gLab=outer>0.5?'Fibroblast':'Fibrochondrocyte'
+if(depth&&px<1.4&&$N[22]*core>0.5)gLab=outer>0.5?'Fibroblast':'Fibrochondrocyte'
 }else H*=1-0.4*w}}
-$N[4]+=E;$N[3]+=H;
+$N[4]+=E*core;$N[3]+=H*core;
 }
 $N[272]=0;$N[273]=0;$N[274]=0;
 function plDist(P,x,y){
@@ -11473,33 +11548,95 @@ base=sMax(0.053-back,sMin(base,d-0.062-0.095*sstep(0.15,0.58,d+back),0.19),0.06)
 }
 return base
 }
-function kneeJoint(x,y,px,d,o){
+function kneeLoose(x,y,dF){
+if(dF>3.81||y>1262430)return 0;
+return dF<1.73&&y<1260670?1:
+sstep(3.51,2.03,dF+0.59*(vnoise(x/455,y/330,710)-0.5))*sstep(1262430,1260670,y)
+}
+function kneeSide(x,y,px,K,dF,back,med,gout,depth){
+if(depth<0){gLab='Joint cavity';$N[4]+=0.015;return}
+if(depth>0.032&&back>0.012&&y>1248000&&y<1262540&&dF<3.94){
+fatSeed(x,y,10);
+const cx=$N[27],cy=$N[28],b=back+K.s*(med?1:-1)*(cx-x)/1000;
+if(b>0.078&&vnoise(cx/420,cy/420,697)>0.4){
+const df=-K.dF(cx/1000,cy/1000),u=med?K.s*cx/1000:199-K.s*cx/1000;
+if(h2(fcI,fcJ,711)<kneeLoose(cx,cy,df)&&
+(cy<1260500||kneeAttachment(cx,cy,u,cy/1000)<-1.08)&&
+kneeFold(K.s*cx/1000,cy/1000,df,b,med,gout)>0.103){
+if(px>=30){gLab='Subsynovial fat';fat(x,y,px);$N[4]+=0.034;$N[3]+=0.004}
+else fatIn(x,y,px,'Subsynovial fat',synStroma);
+return}}
+}
+const loose=kneeLoose(x,y,dF);
+if(loose===1){synovium(x,y,px,mn(depth,0.16));return}
+gLab='Joint capsule';fibro(x,y,px,0.74,701);
+if(loose){
+const e=$N[4],h=$N[3];
+$N[4]=$N[3]=0;synovium(x,y,px,mn(depth,0.16));
+$N[4]=mix(e,$N[4],loose);$N[3]=mix(h,$N[3],loose);oR*=loose;
+if(loose<0.5)gLab='Joint capsule'
+}
+}
+function kneeAttachment(x,y,u,Y){
+return u-68.6-0.066*(Y-1264)*(Y-1264)
++0.57*(vnoise(x/1210,y/680,704)-0.5)+0.39*(vnoise(x/770,y/154,712)-0.5)
+}
+function kneeRim(x,y,px,K,u,Y,dF,med,depth){
+const w=sstep(-0.74,0.92,kneeAttachment(x,y,u,Y)+0.31*(vnoise(x/230,y/71,714)-0.5))
+*sstep(1260.75,1261.8,Y);
+let e=0,h=0,r=0,lab='';
+if(w<1){
+kneeSide(x,y,px,K,dF,1.5,med,false,depth);
+if(!w)return;
+e=$N[4];h=$N[3];r=oR;lab=gLab;$N[4]=$N[3]=oR=0
+}
+gLab=med?'Medial meniscus':'Lateral meniscus';meniscusT(x,y,px,u-68.6,depth);
+if(w<1){
+$N[4]=mix(e,$N[4],w);$N[3]=mix(h,$N[3],w);oR=mix(r,oR,w);
+if(w<0.5)gLab=lab
+}
+}
+function kneeJoint(x,y,px,d,o,fluidProbe){
 const K=o.K,X=x/1000,Y=y/1000,xl=K.s*X,dF=-K.dF(X,Y),dT=-K.dT(X,Y);
 if(dF<=0||dT<=0)return false;
 const med=xl<99.5,wF=kneeCart(K,X,Y,true),wT=kneeCart(K,X,Y,false),tF=KFT*wF,tT=(med?KTT:KTT+0.25)*wT;
+if(fluidProbe&&(dF<=tF||dT<=tT))return 0;
 if(dF<tF&&(dT>=tT||dF*tT<dT*tF)){artCart((med?0:9e5)+atan2(xl-(med?81:118),Y-1240)*24000,(tF-dF)*1000,tF*1000,px);return}
 if(dT<tT){artCart(3e6+xl*1000,(tT-dT)*1000,tT*1000,px);return}
 const g1=dF-tF,g2=dT-tT;
-const per=med?79.3-xl:xl-119.7,rim=(med?xl-68.6:130.4-xl)-0.5*(vnoise(y/700,K.s,704)-0.5);
-if(per>0&&rim>0&&Y>1250&&Y<1274){
-const gs=g1+g2,dm=mn(sstep(0.7,1.8,gs)*(gs*0.5-0.1)-abs(g1-g2)*0.5-0.035,mn(mn(per*0.6,rim),5.4-g2));
-if(dm>0){gLab=med?'Medial meniscus':'Lateral meniscus';meniscusT(x,y,px,rim,true);return}
-if(g2<5.4){gLab='Joint cavity';$N[4]+=0.015;return}}
+const u=med?xl:199-xl;
+if(u>67&&u<79.3&&Y>1260.75&&Y<1274){
+if(u>70.75){
+const gs=g1+g2,lip=mx(0,u-(med?75.48:76.8)),
+depth=0.5*gs-0.135-0.082*sstep(1.9,0.8,gs)-hyp(0.5*(g1-g2),0.72*lip);
+if(fluidProbe)return mn(-depth,mn(g1,g2));
+if(depth<=0){gLab='Joint cavity';$N[4]+=0.015;return}
+gLab=med?'Medial meniscus':'Lateral meniscus';meniscusT(x,y,px,u-68.6,depth);return
+}
+const upper=Y<1262.6?mix(kneeFold(xl,Y,dF,1.5,med,false),g1-0.135,sstep(1260.75,1262.6,Y)):g1-0.135,
+depth=mn(upper,g2-0.135*sstep(67,68.91,u));
+if(fluidProbe)return mn(-depth,mn(g1,g2));
+if(depth<=0){gLab='Joint cavity';$N[4]+=0.015;return}
+kneeRim(x,y,px,K,u,Y,dF,med,depth);return
+}
 if(g1+g2<1.1||(g1<0.1&&wF>0.25)||(g2<0.1&&wT>0.25)){
+if(fluidProbe)return mn(g1,g2);
 if(px>160&&(g1+g2>=1.1||(g1+g2)*1000<0.6*px)){gLab='Articular cartilage';$N[4]+=KCE;$N[3]+=KCH;return}
 gLab='Joint cavity';$N[4]+=0.015;return}
 const cen=med?xl-83.2:116.8-xl;
 if(cen>0&&Y>1246&&Y<1271){
 const db=mn(dF,dT);
 let ex=100.6-93.6,ey=1266.8-1251,l=hyp(ex,ey),t=((xl-93.6)*ex+(Y-1251)*ey)/(l*l),n=(ex*(Y-1251)-ey*(xl-93.6))/l-0.7*sin(PI*t),e=2*c01(t)-1;
-if(abs(n)<1.95*(1+0.3*e*e*e*e)+0.12*vnoise(t*l/1.6,K.s,702)){ligamentT(t*l*1000,n*1000+5000,px,db,'Posterior cruciate ligament');return}
+if(abs(n)<1.95*(1+0.3*e*e*e*e)+0.12*vnoise(t*l/1.6,K.s,702)){if(fluidProbe)return 0;ligamentT(t*l*1000,n*1000+5000,px,db,'Posterior cruciate ligament');return}
 ex=97-105.4;ey=1266.4-1251.4;l=hyp(ex,ey);t=((xl-105.4)*ex+(Y-1251.4)*ey)/(l*l);n=(ex*(Y-1251.4)-ey*(xl-105.4))/l-0.55*sin(PI*t);e=2*c01(t)-1;
-if(abs(n)<1.6*(1+0.3*e*e*e*e)+0.12*vnoise(t*l/1.6,K.s,703)){ligamentT(t*l*1000+40000,n*1000+5000,px,db,'Anterior cruciate ligament');return}
+if(abs(n)<1.6*(1+0.3*e*e*e*e)+0.12*vnoise(t*l/1.6,K.s,703)){if(fluidProbe)return 0;ligamentT(t*l*1000+40000,n*1000+5000,px,db,'Anterior cruciate ligament');return}
 const face=mn(wF>0.25?g1-0.1:9,wT>0.25?g2-0.1:9),
 end=med?0.98*(xl-88.373)-0.2*(Y-1265.2):0.997*(113.012-xl)-0.075*(Y-1265.75),
 r=0.48,depth=mn(face,end)<r?r-hyp(mx(0,r-face),mx(0,r-end)):mn(face,end);
+if(fluidProbe)return mn(-depth,mn(g1,g2));
 if(depth<0){gLab='Joint cavity';$N[4]+=0.015;return}
 synovium(x,y,px,depth);return}
+if(fluidProbe)return 0;
 if(Y<1237||Y>1316)return false;
 let underLCL=false;
 if(!med&&xl>132&&Y<1288){
@@ -11518,18 +11655,11 @@ return}
 if(!inside){
 if(underLCL){synovium(x,y,px,1);if(gLab==='Subsynovial tissue')gLab='Loose connective tissue';else if(gLab==='Subsynovial fat')gLab='Adipose tissue';return}
 return false}
-if(Y>1244.5&&Y<1263&&dF<2.6){
+if(Y>1244.5&&Y<1263&&dF<3.95){
 if(dF<0.03&&wF===0){synovium(x,y,px,dF*0.86);return}
 const gout=med&&K.s>0&&px<390&&pathOn('gout')&&Y>1252&&Y<1259,
 sI=kneeFold(xl,Y,dF,dc-hw,med,gout);
-if(sI<0){gLab='Joint cavity';$N[4]+=0.015;return}
-if(sI>0.032&&dc>hw+0.012&&Y>1248&&px<30){
-fatSeed(x,y,10);
-const cx=$N[27],cy=$N[28],back=dc-hw+K.s*(med?1:-1)*(cx-x)/1000;
-if(back>0.078&&vnoise(cx/420,cy/420,697)>0.4&&
-kneeFold(K.s*cx/1000,cy/1000,-K.dF(cx/1000,cy/1000),back,med,gout)>0.103){
-fatIn(x,y,px,'Subsynovial fat',synStroma);return}}
-synovium(x,y,px,mn(sI,0.16));return}
+kneeSide(x,y,px,K,dF,dc-hw,med,gout,sI);return}
 gLab='Joint capsule';fibro(x,y,px,0.74,701);
 }
 function upperFibula(){
@@ -13697,6 +13827,7 @@ bone(x,y,px,dep+0.07*mx(cw,np),mix(mn(ct,1),ct,m),red,1-0.92*m,dep===-d?sh:null)
 if(s<0){addGct(K);addAbc(K)}else addOsteo(K);
 addEcdBone(K);
 if(s>0)addOA(K);
+if(s>0)addRA(K);
 if(s>0)addCppd(K);
 if(s>0)addGout(K);
 femora[s]=add('Femur',fm,0,kb(fm,5,0.3,875,1265,true));NEW(add('Femur',fc,0,kb(fc,5,0.3,875,1265,true)));
@@ -18613,17 +18744,16 @@ load>0.82?'Amyloid · confluent deposits':'Amyloid · mesangial deposit';
 $N[4]+=mix(0.38,E,w);$N[3]+=mix(0.15,H+N,w);oR+=mix(0.038,red,w);
 amyloidDeposit(x,y,px,mix(avg,m,w))
 }
-function amyLiver(x,y,px,z,w,depth,room,cf,hb,hn,hc){
+function amyLiver(x,y,px,z,w,depth,clear,hc,cells){
 const grade=sstep(0.24,0.8,0.46*vnoise(x/3500,y/2714,4721)+0.39*vnoise(x/287,y/221,4722)+0.15*z);
 if(!grade||gLab==='Probable Kupffer cell')return;
-let m=0.445*grade;
+let m=0.416*grade;
 $N[4]-=0.17*m*(1-w);
 if(w){
-const thick=grade*(3.3+7*vnoise(x/39,y/48,4723));
-const paired=hb<0.12,clear=paired?7:5;
-const spare=room>(paired?9.5:5.6)?sstep(clear,clear+2.6,cf):1;
+const thick=grade*(2.65+5.6*vnoise(x/39,y/48,4723));
+const spare=mix(0.93,sstep(0,1.8,clear),cells);
 const coat=bandC(depth,0.78,0.78+thick,px+1.15)*spare
-*(1-c01(hn))*(1-sstep(0.14,0.58,hc));
+*(1-sstep(0.23,0.72,hc));
 m=mix(m,coat,w)
 }
 if(m>0){
@@ -31072,6 +31202,171 @@ e=mix(e,0.023+0.046*u+0.29*granular+(0.066+0.18*granular)*speck(x/2.1,y/2.7)+
 h=mix(h,0.016+0.044*membrane+n,fine)
 }
 $N[3]+=h-0.092*fine*(1-fine);$N[4]+=e;$N[6]+=0.017*(1-fine)
+}
+const raLabel='RA · ';
+function addRA(K){
+NEW(add('Knee joint',EL(99.5,1259,45,22,0,1),0,raJoint,{K,path:'ra'}))
+}
+function raVessel(x,y,px,depth,probe){
+voro(x,y,67,0.91,15501);
+if($N[7]>37||h2(vI,vJ,15502)>0.52)return -40;
+const i=vI,j=vJ,dx=$N[8],dy=$N[9],a=PI*h2(i,j,15503),
+u=dx*cos(a)+dy*sin(a),v=dy*cos(a)-dx*sin(a),
+z=h2(i,j,15504),room=cellInr(i,j,67,0.91,15501),
+r=mn(5.4+8*z*z,room),l=mn(27,mn(room,r*(1+1.7*h2(i,j,15505)))),
+d=r*(1-hyp(u/l,(v+0.112*u*u/l)/r));
+if(r<4.8)return -40;
+if(probe||d< -px)return d;
+const f=aa(d,px)*det(px,3,15)*sstep(22,49,depth),
+b=aa(d-1.82,px),
+n=2+floor(h2(i,j,15508)*3),angle=n*(atan2(v/r,u/l)+a)/TAU,
+t=(angle-Math.round(angle))*TAU*(r+l)/(2*n),
+end=aa((1-hyp(t/4.1,(d-1.63)/1.43))*1.43,px);
+$N[3]=mix($N[3],0.16*(1-b)+1.54*end,f);$N[4]=mix($N[4],0.48-0.39*b,f);
+oR=f*b*rbcM(x,y,px,15506,0.49+0.46*h2(i,j,15507))*1.57;
+if(f>0.51)gLab=raLabel+'small vessel'
+}
+function raAggregate(u,y){
+let d=241-hyp((u-66261)*0.88,y-1257091);
+d=mx(d,171-hyp(u-65723,(y-1255650)*0.79));
+d=mx(d,152-hyp(u-66890,(y-1258164)*0.86));
+d=mx(d,215-hyp(u-67490,(y-1259130)*1.04));
+return d+57*speck(u/167,y/159)+21*speck(y/57,u/65)
+}
+function raStroma(x,y,px,depth,front,med,roomAtEdge){
+const u=med?x:199000-x,w=det(px,1.05,5.8),
+patch=speck(x/175,y/153)+0.55*speck(y/75,x/81),
+lining=sstep(0.9,0.2,front)*sstep(82,37,depth-31*patch),
+agg=raAggregate(u,y+(med?0:381)),
+dense=sstep(-79,79,agg)*sstep(18,108,depth),
+infiltrate=mix(c01(0.42+0.44*patch-0.24*front),1,dense)*(1-lining),
+grain=0.083*speck(x/13,y/15)+0.055*speck(x/4.2,y/5.1);
+gLab=raLabel+(front>0.55?'pannus':lining>0.43?'hyperplastic lining':dense>0.58?'lymphoid aggregate':'chronic synovitis');
+$N[4]=0.346+0.174*lining-0.084*infiltrate+0.085*patch+grain;
+let n=0;
+if(w){
+voro(x,y,8.45,0.72,15510);
+const i=vI,j=vJ,dx=$N[8],dy=$N[9],z=h2(i,j,15511),cx=x-dx,cy=y-dy,
+room=cellInr(i,j,8.45,0.72,15510),
+limit=0.36+0.71*infiltrate+0.58*lining;
+if(z<limit+0.1&&room>1.61&&(roomAtEdge<31||raVessel(cx,cy,px,0,true)< -mn(room,3.1))){
+const r=mn(room,2.59+0.95*h2(i,j,15512)),h=h2(i,j,15513),
+a=PI*(vnoise(cx/73,cy/71,15514)+0.51*h);
+if(z<infiltrate&&lining<0.55){
+if(room>3.72&&h<0.92-0.79*dense){
+n=plasmaCell(dx,dy,px,w,room,a);
+if(gLab==='Plasma cell')gLab=raLabel+'plasma cell'
+}else{
+n=nucl(dx,dy,r,r*(0.78+0.22*h),cos(a),sin(a),px,2.12+0.61*h,0.118);
+$N[4]-=0.091*aa(r+0.42-hyp(dx,dy),px)*w
+}
+}else{
+const l=mn(room,4.62),b=mn(r,1.18+0.86*z+1.01*lining);
+n=nucl(dx,dy,l,b,cos(a),sin(a),px,1.73+0.46*h,0.41)
+}
+n*=sstep(limit+0.1,limit-0.065,z)*sstep(0,4,roomAtEdge)
+}
+}
+$N[3]=0.042+mix(0.075+0.149*lining+0.263*infiltrate,n,w)-0.094*w*(1-w);
+if(px<15&&roomAtEdge>22)raVessel(x,y,px,roomAtEdge)
+}
+function raFibrin(x,y,px,s,extent){
+const d=87*speck(x/286,y/251)+23*speck(y/67,x/63)+6*speck(x/14,y/11)-18+s,
+f=extent*sstep(63,9,s)*sstep(0,17,d);
+if(!f)return;
+const t=s+8*speck(x/31,y/38);
+$N[3]=mix($N[3],0.062,f);
+$N[4]=mix($N[4],0.68+0.21*speck(y/27,t/6)+0.18*speck(x/8,y/7)+0.112*det(px,1,5)*speck(y/8,t/1.6),f);
+oR*=1-f;
+if(f>0.5)gLab=raLabel+'surface fibrin'
+}
+function raFluid(x,y,px,o){
+const w=det(px,1.4,5.5),load=c01(0.45+0.44*speck(x/240,y/182));
+gLab=raLabel+'joint fluid';
+$N[4]=0.063+0.057*load+0.044*speck(x/56,y/45);
+$N[3]=0.016+(1-w)*0.044*load;
+if(!w)return;
+voro(x,y,26,0.8,15520);
+if($N[7]>8)return;
+const i=vI,j=vJ,dx=$N[8],dy=$N[9],r=$N[7],cx=x-dx,cy=y-dy;
+if(h2(i,j,15521)>=0.45+0.44*speck(cx/240,cy/182)||cellInr(i,j,26,0.8,15520)<6.4||
+!(raJoint(cx,cy,px,0,o,true)>0.008))return;
+const e=$N[4],q=leuko(dx,dy,r,px,h2(i,j,15522)*0.59);
+$N[3]*=w;$N[4]=mix(e,$N[4]-e*q,w);
+gLab=raLabel+(q*w>0.5?'neutrophil':'joint fluid')
+}
+function raErosion(u,Y,med){
+if(med){
+let d=0.69-hyp((u-68.46)*0.74,Y-1258.23);
+d=sMax(d,0.46-hyp(u-69.19,(Y-1257.49)*0.63),0.23);
+d=sMax(d,0.36-hyp((u-69.56)*0.52,Y-1258.4),0.17);
+return sMax(d,0.5-hyp(u-68.77,(Y-1258.99)*0.88),0.26)
+}
+return 0.67-hyp((u-67.45)*0.77,Y-1256.07)
+}
+function raRagged(x,y){
+return 0.125*speck(x/314,y/236)+0.049*speck(x/98,y/123)+0.016*speck(y/39,x/42)+0.005*speck(x/11,y/8)
+}
+function raJoint(x,y,px,dist,o,fluidProbe){
+if(px>=390||y<1248000||y>1269400)return false;
+const X=x/1000,Y=y/1000,med=X<99.5,u=med?X:199-X;
+if(u<71&&Y<1260.75){
+const dF=-o.K.dF(X,Y),back=plDist(med?KMCL:KCAP,X,Y)-(med?1.05:0.7);
+if(back<=0||(med?X<$N[273]:X>$N[273]))return false;
+const extent=sstep(1248,1251.6,Y)*sstep(1260.75,1259.53,Y),
+noise=raRagged(x,y),gap=dF-KFT*kneeCart(o.K,X,Y,true);
+let erosion=raErosion(u,Y,med)+noise;
+if(dF< -0.93&&erosion> -0.39){
+const spar=trabN(x,y)<0.07;
+if(spar)erosion-=0.27;
+else if(erosion<0.04){
+voro(x,y,78,0.9,36);
+const cx=x-$N[8],cy=y-$N[9];
+if(raErosion(med?cx/1000:199-cx/1000,cy/1000,med)+raRagged(cx,cy)> -0.13)
+erosion=mx(erosion,0.022)
+}
+}
+const cover=sstep(1252,1256,Y)*sstep(1260.84,1259.51,Y),
+wall=sMin(dF,69.13-u,0.16),
+face=0.03*sstep(1259.84,1259,Y)+((med?0.148:0.091)+0.31*noise)*cover-wall,
+bite=wall+cover*((med?0.36:0.16)+noise*1.73),
+edge=sMax(erosion,bite,0.17),
+pannus=sMin(sMin(face,edge,0.043),1260.51-Y+noise*0.47,0.079);
+if(pannus<=0&&gap<=0)return false;
+const fold=kneeFold(X,Y,dF,back,med,false)+extent*(0.095+0.59*noise),
+s=sMin(fold,-face-0.067,0.09),
+onBone=pannus>s,depth=1000*mx(s,pannus);
+if(fluidProbe)return mn(-depth/1000,gap);
+const weight=onBone?sstep(1248,1251.6,Y):sstep(0,0.104,back)*sstep(1.91,1.07,dF)*extent;
+if(depth<0){
+raFluid(x,y,px,o);
+const f=sstep(1248,1251,Y);
+$N[3]*=f;$N[4]=mix(0.015,$N[4],f);
+if(f<0.5)gLab='Joint cavity';
+if(!onBone&&depth> -94)raFibrin(x,y,px,depth,extent);
+return
+}
+if(weight<=0)return false;
+const front=onBone?sstep(0.19,-0.03,wall):0;
+raStroma(x,y,px,onBone?face*1000:depth,front,med,depth);
+if(!onBone&&depth<63)raFibrin(x,y,px,depth,1);
+if(weight<1){
+const lab=gLab,h=$N[3],e=$N[4],r=oR;
+$N[3]=$N[4]=oR=0;
+if(depth<106)synovium(x,y,px,depth/1000);
+else if(kneeJoint(x,y,px,dist,o)===false)return false;
+if(gLab==='Subsynovial fat'){
+if(-o.K.dF($N[27]/1000,$N[28]/1000)>1.52||$N[28]>1260090)return;
+$N[3]=h;$N[4]=e;oR=r;gLab=lab;return
+}
+$N[3]=mix($N[3],h,weight);$N[4]=mix($N[4],e,weight);oR=mix(oR,r,weight);
+if(weight>0.5)gLab=lab
+}
+return
+}
+if(fluidProbe)return kneeJoint(x,y,px,dist,o,true);
+if(kneeJoint(x,y,px,dist,o)===false)return false;
+if(gLab==='Joint cavity')raFluid(x,y,px,o)
 }
 function reactiveNodes(thorax){
 function node(name,x,y,a,b,angle,rim=0){

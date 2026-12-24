@@ -16,6 +16,10 @@ The reviews of [#71](https://github.com/drdoubleb/histosapiens/pull/71) and [#72
 - Where the left renal vein's mouth on the vena cava lies in front of the right renal artery's mouth on the aorta, a tab of aortic wall shows below the vein at (-1.5, 749.5) in a 5 mm field. This is a consequence of the overlap.
 - Each of the five projected lactiferous ducts now reaches a distinct lobule. Their tips share a rotated or reflected branching outline. After changing the lobule lattice, check all five connections with `node tools/mammary.js`.
 
+## Hepatic plates
+
+In the [coronal and sagittal liver](hepatic-plates.webp), the branching sinusoid defines the space available to a hepatocyte. Keep the vessel open at branch points when placing single or paired nuclei. An endothelial nucleus follows the wall and an occasional probable Kupffer cell bulges into the lumen. The [perisinusoidal deposits](pathology/perisinusoidal-amyloid.webp) make interruptions conspicuous. Inspect (−109.17, 628.617) and (−80.196, 620.009) in H&E, Congo red and polarized light. The sinusoid test also covers the sagittal liver at (−55, 544).
+
 ## Hand and wrist
 
 The following limb notes describe the coronal section. The left side mirrors the right, so each location has a counterpart at the opposite x coordinate.
@@ -111,6 +115,8 @@ Coronal section.
 - The sagittal section passes between the paired facets and sacroiliac joints. The sacrum shows small residual central lines within continuous bone. Keep the 46 endplate contacts covered by `tools/spine.js`.
 - The coronal cut passes behind the patella, rectus femoris and quadriceps tendon. The distal iliotibial tract leaves the plane. The two bearing compartments of the knee and the smaller proximal tibiofibular joint have separate checks in `tools/knee.js`.
 - The [synovial folds and fat pad](pathology/synovium.webp) have a thin intima over loose vascular stroma. The side folds turn into the recess above each meniscus and leave fluid beside the articular cartilage. Centrally, the lining rounds the end of the fat pad between the condyles. The [crystal arthritis comparison](pathology/README.md#pseudogout) shows how a tophus or acute inflammation changes the medial recess.
+- The [meniscal free edges](pathology/meniscus.webp) follow the gap between the two cartilage surfaces. Check the medial tip near (75.52, 1265.52), the lateral tip near (122.2, 1265.7) and the upper attachment near (67.52, 1260.58). Follow the capsular collagen into the vascular rim and watch the lobules of fat above it as the view crosses 30 µm per pixel.
+- The [rheumatoid knee](pathology/README.md#rheumatoid-arthritis) shows erosions at the joint margins with central cartilage preserved. The same field in OA shows severe medial wear. The two examples illustrate separate diseases at different stages of structural damage.
 - Oblique osteons follow a representative lean in each major shaft. Bone ends and short bones mostly retain round profiles. Individual perforating vessels between osteons are omitted. The spindle represents three intrafusal fibres in one longitudinal cut. Its fine sensory endings are omitted.
 
 ## Squamous tumors and keratoacanthoma

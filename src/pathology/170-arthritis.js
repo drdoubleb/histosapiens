@@ -1,10 +1,11 @@
 register([
   {id:'oa',name:'Osteoarthritis',short:'Osteoarthritis',type:'Conditions',system:'Musculoskeletal',detail:'Knee · DJD',
+    compareGroup:'knee-arthritis',compareLabel:'OA',
     aliases:'OA DJD degenerative joint disease arthrosis gonarthrosis knee medial compartment cartilage fibrillation eburnation geode osteophyte bone spur',
     summary:'Advanced osteoarthritis (degenerative joint disease) affects the medial compartment of this left knee. Compare the loss of cartilage under load with the growth of new bone at the joint margin.',
     stops:[
       {id:'medial-compartment',t:"Medial joint space loss",site:"Left knee",x:81,y:1265.998,w:121000,h:68700,pl:0,
-        s:"The femur and tibia nearly touch at the center of the field. The lateral compartment to the right still has two broad bands of cartilage. Switch to Normal to compare the joint spaces."},
+        s:"The femur and tibia nearly touch at the center of the field. The lateral compartment to the right still has two broad bands of cartilage. Switch to RA to compare the cartilage and the joint margins."},
       {id:'fissures',t:"Cartilage fissures",site:"Tibial plateau",x:75.365,y:1266.125,w:4590,h:2830,pl:0,
         s:"Follow the cartilage on the tibia as it thins toward the right. Deep clefts extend down from the joint surface. Some reach the underlying bone."},
       {id:'fibrillation',t:"Surface fibrillation",site:"Frayed cartilage",x:75.465,y:1266.035,w:697,h:450,pl:0,
@@ -13,8 +14,8 @@ register([
         s:"Several chondrocytes crowd together in a single patch of darker matrix. These clusters reflect an attempt to repair the damaged cartilage."},
       {id:'duplicated-tidemark',t:"Duplicated tidemark",site:"Tidemark",x:74.86,y:1267.15,w:625,h:390,pl:0,
         s:"Trace the two wavy blue lines just above the pink bone. The upper line marks the current limit of cartilage calcification. The lower one records an earlier position."},
-      {id:'eburnation',t:"Eburnation",site:"Exposed bone",x:81.31,y:1265.94,w:1340,h:811,pl:0,
-        s:"Both surfaces have lost their entire cartilage covering here. Repeated contact polishes the exposed bone. Only a thin white cleft separates the smooth pink surfaces."},
+      {id:'eburnation',compareId:'bearing-surfaces',t:"Eburnation",site:"Exposed bone",x:81.31,y:1265.94,w:1340,h:811,pl:0,
+        s:"Both surfaces have lost their entire cartilage covering here. Repeated contact polishes the exposed bone. Switch to RA to see the cartilage still present at this site."},
       {id:'sclerosis',t:"Subchondral sclerosis",site:"Thickened bone plate",x:81,y:1264.85,w:19700,h:13100,pl:0,
         s:"Dense plates of bone flank the joint. Switch to Normal to compare their thickness, then follow the thickened trabeculae into the marrow."},
       {id:'geode',t:"Subchondral cyst",site:"Tibial geode",x:82.1,y:1271.84,w:12100,h:8760,pl:0,
@@ -25,5 +26,29 @@ register([
         s:"A spur projects upward at the medial edge of the tibial plateau. Follow the trabeculae and marrow spaces from the tibia into the spur."},
       {id:'cartilage-cap',t:"Cartilage cap",site:"Osteophyte cap",x:66.31,y:1265.04,w:2290,h:1600,pl:0,
         s:"Cartilage covers the tip of the osteophyte. A dark tidemark separates uncalcified cartilage from the narrow zone of calcified cartilage next to bone."}
+    ]},
+  {id:'ra',name:'Rheumatoid arthritis',short:'Rheumatoid arthritis',type:'Conditions',system:'Musculoskeletal',detail:'Erosive synovitis · left knee',
+    compareGroup:'knee-arthritis',compareLabel:'RA',
+    aliases:'RA autoimmune inflammatory arthritis pannus villous synovitis synovial hyperplasia marginal erosion',
+    summary:'Active rheumatoid arthritis affects the lining of this left knee. Inflamed synovium grows across the edge of the cartilage and into bone. Compare the same joint in osteoarthritis (OA).',
+    stops:[
+      {id:'medial-compartment',t:"Rheumatoid knee",site:"Left knee",x:81,y:1265.998,w:121000,h:68700,pl:0,
+        s:"Follow the purple cartilage bands to the edges of the knee. Look for dark folds of synovium beside both femoral condyles. In OA, the greatest damage lies under load in the medial compartment."},
+      {id:'synovitis',t:"Villous synovitis",site:"Medial recess",x:68.46,y:1258.23,w:14400,h:9360,pl:0,
+        s:"The thick folds on the left project into the joint. Across the pale cleft, inflamed tissue breaks through the pink rim of the femur. Switch to Normal to trace the intact rim."},
+      {id:'aggregate',t:"Lymphoid aggregate",site:"Synovial fold",x:66.261,y:1257.091,w:1930,h:1250,pl:0,
+        s:"Look for a dark cluster of lymphocytes in the core of the fold. The cells spread out between small blood vessels. The extent of this clustering varies among patients."},
+      {id:'plasma-cells',t:"Plasma cells",x:66.593,y:1257.072,w:143,h:94,pl:0,
+        s:"Among the small dark lymphocytes, find larger cells with blue cytoplasm. The nucleus of a plasma cell sits to one side, often beside a pale zone."},
+      {id:'lining',t:"Lining hyperplasia",site:"Synovial lining",x:66.994,y:1256.854,w:464,h:311,pl:0,
+        s:"Several layers of plump cells follow the curve of the fold. Small vessels filled with red cells lie just beneath them. Compare the thickness of the lining with Normal."},
+      {id:'fibrin',t:"Surface fibrin",x:67.084,y:1257.126,w:670,h:430,pl:0,
+        s:"A ragged layer of pink fibrin covers part of the fold. Look in the fluid to its right for scattered neutrophils with lobulated nuclei."},
+      {id:'pannus',t:"Pannus on cartilage",site:"Cartilage margin",x:69.23,y:1259.765,w:1490,h:996,pl:0,
+        s:"Vascular inflammatory tissue, called pannus, spreads over the edge of the purple cartilage and cuts into its surface. Switch to Normal to see how much cartilage it has replaced."},
+      {id:'erosion',t:"Marginal bone erosion",site:"Medial femoral condyle",x:69,y:1258.43,w:5180,h:3650,pl:0,
+        s:"Follow the pannus through a break in the cortex just above the cartilage. It extends between the pink trabeculae into fatty marrow. In this OA example the cortex here is intact."},
+      {id:'joint-fluid',compareId:'bearing-surfaces',t:"Weight-bearing surfaces",site:"Medial joint space",x:81.31,y:1265.94,w:1340,h:811,pl:0,
+        s:"Neutrophils lie between two smooth cartilage surfaces. Switch to OA to see exposed bone at the same site. In later rheumatoid disease, cartilage loss can become widespread."}
     ]}
 ]);

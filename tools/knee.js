@@ -34,6 +34,31 @@ for(const sex of [0,1])for(const s of [1,-1]){
   profile(81,1265.5,1266.4,[ac,fluid,ac]);
   profile(118,1265.5,1266.4,[ac,fluid,ac]);
   profile(128,1289.035,1290.42,[cc,ac,fluid,ac,cc]);
+  // From the joint centre, measure the curve at each free tip.
+  // The free faces still clear both cartilage surfaces behind that tip.
+  for(const [x,y,dir,name] of [[75.8,1265.53,-1,'Medial meniscus'],[121.9,1265.75,1,'Lateral meniscus']]){
+    const edge=dy=>{
+      let i=0;
+      while(i<350&&at(x+dir*i/1000,y+dy).part===fluid)i+=2;
+      assert.equal(E.identify(s*(x*1000+dir*i),(y+dy)*1000,4).part,name);
+      return i
+    };
+    const tip=edge(0);
+    assert(tip>70&&tip<200);
+    for(const side of [edge(-0.1),edge(0.1)])
+      assert(side-tip>15&&side-tip<110,'rounded free margin');
+    profile(x+0.26*dir,y-0.5,y+0.5,[ac,fluid,name,fluid,ac]);
+    // The capillary-bearing rim must grade into capsule. Sample the
+    // coarse matrix tone to exclude individual collagen bundles.
+    const green=u=>E.identify(s*(dir<0?u:199-u)*1000,1264100,390).rgb[1];
+    const start=green(67.6),end=green(70),span=Math.abs(end-start);
+    let prev=start;
+    for(let u=67.66;u<=70;u+=0.06){
+      const g=green(u);
+      assert(Math.abs(prev-g)<span/3,'capsular transition');
+      prev=g
+    }
+  }
   // Both ends of the intercondylar pad have a thin intima wrapping a
   // rounded core. Measure along the long axis, then move off centre.
   for(const [x,y,dir] of [[88,1265.2,1],[113.4,1265.75,-1]]){
@@ -52,7 +77,7 @@ for(const sex of [0,1])for(const s of [1,-1]){
   }
   // Follow the lining into the recess. A fluid cleft must remain
   // between the villi and the edge of either cartilage cap.
-  for(const y of [1259.73,1260,1260.3,1260.53])for(const med of [true,false]){
+  for(const y of [1259.73,1260,1260.3,1260.53,1261.12])for(const med of [true,false]){
     const parts=[];
     let gap=0;
     for(let u=68.4;u<69.2;u+=0.005){
@@ -61,7 +86,21 @@ for(const sex of [0,1])for(const s of [1,-1]){
       if(p!==parts.at(-1))parts.push(p)
     }
     assert.deepEqual(parts.slice(-3),['Synovial membrane',fluid,ac]);
-    assert(gap>26,'fluid beside the cartilage')
+    assert(gap>26,'fluid beside the cartilage');
+    assert(!parts.some(p=>p.includes('meniscus')),'lining reaches the upper attachment')
+  }
+  // Keep the adipose lobules above the meniscus visible even when
+  // individual cells recede. At low power they used to turn solid pink.
+  for(const dir of [1,-1]){
+    const green=px=>{
+      let sum=0;
+      for(let i=0;i<32;i++)for(let j=0;j<32;j++){
+        const u=67120+i*24;
+        sum+=E.identify(s*(dir>0?u:199000-u),1259940+j*24,px).rgb[1]
+      }
+      return sum/1024
+    };
+    assert(Math.abs(green(16)-green(32))<4,'fat lobule tone')
   }
   // Follow the distal attachment of the MCL: the subcutis must stay outside it.
   for(let i=0;i<10;i++){

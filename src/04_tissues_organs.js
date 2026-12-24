@@ -103,7 +103,7 @@ function centralVein(x,y,px,lx,ly,r,cv,sd){
   if(px<12){
     const dx=lx*(cv+2.2)/r,dy=ly*(cv+2.2)/r,X=x-lx+dx,Y=y-ly+dy;
     const depth=sinusDepth(X,Y,dx,dy,cv+2.2,30,0,0);
-    open=aa(-depth,px+1.32)*sstep(4.72,8.35,voro(X,Y,23.5,0.85,71))*(1-c01(n))
+    open=aa(-depth,px+1.32)*(1-c01(n))
   }
   if(n>0.69&&px<=2)gLab='Central vein endothelium';
   else if(open>0.48)gLab='Hepatic sinusoid';
@@ -114,7 +114,12 @@ function centralVein(x,y,px,lx,ly,r,cv,sd){
 function sinusRun(lx,ly,r,bend){
   const l=Math.log2(mx(1,r/43)),k=floor(l),n=16<<k,pitch=TAU*r/n;
   const a=atan2(ly,lx)*n/TAU+bend/pitch,j=Math.round(a);
-  return abs(a-j)*pitch+(j&1?5.15*(1-sstep(0,0.64,l-k)):0);
+  // Keep measuring to the old branch until the new one is closer.
+  // Otherwise the depth jumps at the midpoint and cuts off deposits.
+  const d=abs(a-j)*pitch;
+  if(!(j&1))return d;
+  const f=1-sstep(0,0.64,l-k);
+  return mn(pitch-d,d+pitch*f*f*f*f);
 }
 function sinusDepth(x,y,lx,ly,r,sep,wx,wy){
   const bend=12*speck(x*0.023,y*0.023)+2.94*speck(y*0.077+32,x*0.077);
@@ -128,7 +133,8 @@ function sinusDepth(x,y,lx,ly,r,sep,wx,wy){
     depth=mn(depth,peer)-0.625*m*m;
   }
   const link=abs(speck(x*0.026+27,y*0.026))*32+5.5*speck(y*0.019+8,x*0.019);
-  return mn(depth,link);
+  const c=mx(0,1-abs(link-depth)/3.6);
+  return mn(depth,link)-0.9*c*c;
 }
 // Local samples of the same wall for fitting a cell. Only the two closest central
 // veins can exchange places here. Portal tracts occupy the three-way junctions.
@@ -167,7 +173,6 @@ function sinusFit(i,j,k){
     if(red||abs(shift)<0.25)break;
   }
   if(red?d>-1.24:abs(d)>0.46)return;
-  if(voro(x,y,23.5,0.85,71)<(red?7.85:7.18))return;
   const z=hi(i,j,77),r=(z&255)/255;
   let skew=0,curve=0;
   if(!red){
@@ -175,22 +180,21 @@ function sinusFit(i,j,k){
     // branch pull individual pixels of the nucleus onto a second wall.
     const u=2.72*ny,v=2.72*nx;
     const left=sinusProbe(x-u,y+v,ax,ay,bx,by),right=sinusProbe(x+u,y-v,ax,ay,bx,by);
-    if(abs(left)>1.72||abs(right)>1.72||voro(x-u,y+v,23.5,0.85,71)<6.05||voro(x+u,y-v,23.5,0.85,71)<6.05)return;
+    if(abs(left)>1.72||abs(right)>1.72)return;
     const f=1/mx(0.66,slope);
     skew=mx(-0.28,mn(0.28,(right-left)*f/5.44));
     curve=mx(-0.078,mn(0.078,(left+right-2*d)*f/14.7968));
-    // Leave a pole out of a blind recess where either a hepatocyte blocks the
-    // lumen or a branch has taken away the wall. Keep or omit the nucleus whole.
+    // Leave a pole out of a side branch. Keep or omit the nucleus whole.
     for(let t=-1;t<=1;t++){
       const sx=x+t*1.92*(ny-skew*nx),sy=y-t*1.92*(nx+skew*ny);
       const ix=sx-1.04*nx,iy=sy-1.04*ny;
-      if(voro(ix,iy,23.5,0.85,71)<6.78||sinusProbe(ix,iy,ax,ay,bx,by)>-0.12||
+      if(sinusProbe(ix,iy,ax,ay,bx,by)>-0.12||
          sinusProbe(sx+1.04*nx,sy+1.04*ny,ax,ay,bx,by)<0.05)return;
     }
   }
   // Only an occasional plump, lumen-facing cell where the sinusoid has room.
   // On routine H&E its position and profile suggest, but cannot prove, lineage.
-  const kup=!red&&((z>>>16)&255)<44&&sinusProbe(x-3.3*nx,y-3.3*ny,ax,ay,bx,by)<-0.95&&voro(x-3*nx,y-3*ny,23.5,0.85,71)>7.6;
+  const kup=!red&&((z>>>16)&255)<44&&sinusProbe(x-3.3*nx,y-3.3*ny,ax,ay,bx,by)<-0.95;
   C[k+2]=red?1:kup?3:2;C[k+3]=x;C[k+4]=y;C[k+5]=nx;C[k+6]=ny;
   C[k+7]=red?z:3.21+0.98*r;C[k+8]=red?mn(1,0.64-0.12*d):0.89+0.43*((z>>>8)&255)/255;
   C[k+9]=skew;C[k+10]=curve;C[k+11]=1.74+0.42*(z>>>24)/255;
@@ -231,6 +235,38 @@ function sinusCells(x,y,px,gap,histo){
   }
   return n*det(px,2,4);
 }
+// Fit nuclei into plates that already exist. Cache the chosen centre
+// and radius in section coordinates so stains and zooms agree.
+const livPlates=new Float64Array(16*16*7);
+function plateRoom(x,y,r,ax,ay,bx,by){
+  // Check the centre, then sample around the nucleus. A narrow
+  // connecting sinusoid can cut through an otherwise roomy plate.
+  if(sinusProbe(x,y,ax,ay,bx,by)<r+1.55)return false;
+  const u=r*0.76,v=r*1.07;
+  return sinusProbe(x-u,y-u,ax,ay,bx,by)>1.22&&sinusProbe(x+u,y-u,ax,ay,bx,by)>1.22&&
+         sinusProbe(x-u,y+u,ax,ay,bx,by)>1.22&&sinusProbe(x+u,y+u,ax,ay,bx,by)>1.22&&
+         sinusProbe(x-v,y,ax,ay,bx,by)>1.22&&sinusProbe(x+v,y,ax,ay,bx,by)>1.22&&
+         sinusProbe(x,y-v,ax,ay,bx,by)>1.22&&sinusProbe(x,y+v,ax,ay,bx,by)>1.22
+}
+function plateFit(i,j,k){
+  const C=livPlates;
+  C[k]=i;C[k+1]=j;C[k+2]=0;
+  const a=(i+0.5)*20,b=(j+0.5)*20,x=0.8*a-0.6*b,y=0.6*a+0.8*b;
+  voro3(x,y,1150,0.55,63);
+  const ax=x-vDx,ay=y-vDy,bx=x-wDx,by=y-wDy;
+  const paired=h2(i,j,73)<0.17,single=3.26+0.9*h2(i,j,74);
+  // Try several positions within each oblique square. A pair has
+  // less room to move, so try changing its orientation too. Keep
+  // 1.8 µm for cytoplasm and antialiasing on either side of the fit.
+  for(let p=0;p<10;p++){
+    const z=hi(i,j,71+19*p),two=paired&&p<8,r=two?3.3:single;
+    const angle=two?(z&31)*0.1:0,du=two?3.7*cos(angle):0,dv=two?3.7*sin(angle):0;
+    const u=((z&65535)/32768-1)*(8.2-r-abs(du)),v=((z>>>16)/32768-1)*(8.2-r-abs(dv));
+    const X=x+0.8*u-0.6*v,Y=y+0.6*u+0.8*v,ox=0.8*du-0.6*dv,oy=0.6*du+0.8*dv;
+    if(!plateRoom(X+ox,Y+oy,r,ax,ay,bx,by)||two&&!plateRoom(X-ox,Y-oy,r,ax,ay,bx,by))continue;
+    C[k+2]=r;C[k+3]=X;C[k+4]=Y;C[k+5]=ox;C[k+6]=oy;return
+  }
+}
 function liver(x,y,px,d,o){
   const dep=-d*1000,sh=o&&o.sheath?o.sheath(x,y):1e9;   // (o.sheath: um outside the connective tissue that carries the large ducts in from the porta)
   if(dep<40){gLab="Glisson's capsule";upperCapsule(x,y,px,0.75,o,dep);return}
@@ -263,34 +299,44 @@ function liver(x,y,px,d,o){
     E=mix(mix(E,0.119,cm),0.58,pm);H=mix(mix(H,0.03,cm),0.052,pm);
     oY+=0.028*cm+0.015*pm
   }
-  E*=0.95+0.09*z;
+  // More light reaches the field through the open channels. Carry
+  // their contribution until the lobular pattern itself fades.
+  E*=(0.95+0.09*z)*(1-0.06*det(px,32,160));
   if(px>4&&px<230){
     // Carry the wider portions of the sinusoids into the unresolved
     // plates. The sign and coordinates follow the width in sinusDepth.
     const width=px<32?speck(x*0.045+63,y*0.045)*det(px,14,32):0;
     E+=(0.14*lowGrain(x,y)-0.09*width)*sstep(4,14,px)*det(px,60,230)}
   if(px<12){const w=det(px,3,12);
-    voro(x,y,23.5,0.85,71);
-    const hb=h2(vI,vJ,73),cf=vF,hx=vDx,hy=vDy,hi2=vI,hj2=vJ;let hn=0,room=1e9;
-    // Keep whole nuclei clear of the central vein, portal tracts and capsule.
-    if(r<cv+40)room=hyp(lx-hx,ly-hy)-cv-2.2;
-    if(q<180)room=mn(room,(livQ(x-hx,y-hy)-120)*0.5);
-    if(sh<40)room=mn(room,o.sheath(x-hx,y-hy));
-    if(dep<80)room=mn(room,-1000*sdf(o.sh,(x-hx)/1000,(y-hy)/1000)-40);
-    if(histo&&cf<8.2)room=mn(room,hcLivRoom(x-hx,y-hy,o));
-    if(room>5.6){
-      if(hb<0.12){const a=hb*80,ox=3.7*cos(a),oy=3.7*sin(a);if(room>9.5)hn=mx(nucl(hx-ox,hy-oy,3.3,3.3,1,0,px,1.55,0.85),nucl(hx+ox,hy+oy,3.3,3.3,1,0,px,1.55,0.85))}
-      else{const rr=3.4+0.9*h2(hi2,hj2,74);hn=nucl(hx,hy,rr,rr*0.94,1,0,px,1.55,0.85)}}
-    // Keep the cytoplasm continuous within a plate and spare the area around its nuclei.
-    const open=sstep(4.72,8.35,cf)*(1-c01(hn));
-    const depth=sinusDepth(x,y,lx,ly,r,sep,wx,wy),gap=aa(-depth,px+1.32)*open;
-    const lining=line(abs(depth-0.59),0.44,px+0.84)*open;
-    let ec=(1.032+0.152*(hb-0.5))*(0.95+0.09*z)-0.135*sstep(7.2,3.6,cf),hc=0.112+hn+0.1*lining;
+    const depth=sinusDepth(x,y,lx,ly,r,sep,wx,wy),gap=aa(-depth,px+1.32);
+    const lining=line(abs(depth-0.59),0.44,px+0.84);
+    const cells=det(px,1.8,3.6);
+    let hn=0,clear=10;
+    if(cells&&depth>-2){
+      const C=livPlates,i=floor((0.8*x+0.6*y)/20),j=floor((0.8*y-0.6*x)/20),k=((i&15)+((j&15)<<4))*7;
+      if(C[k]!==i||C[k+1]!==j)plateFit(i,j,k);
+      const rr=C[k+2];
+      if(rr){
+        const X=C[k+3],Y=C[k+4],hx=x-X,hy=y-Y,ox=C[k+5],oy=C[k+6],need=ox?9.5:5.6;
+        // Keep the entire profile clear of the central vein, portal
+        // tracts, capsule and any collections of infected macrophages.
+        if((r>=cv+40||hyp(lx-hx,ly-hy)>cv+2.2+need)&&
+           (q>=180||livQ(X,Y)>120+2*need)&&(sh>=40||o.sheath(X,Y)>need)&&
+           (dep>=80||-1000*sdf(o.sh,X/1000,Y/1000)>40+need)&&
+           (!histo||hcLivRoom(X,Y,o)>need)){
+          clear=(ox?mn(hyp(hx-ox,hy-oy),hyp(hx+ox,hy+oy)):hyp(hx,hy))-rr;
+          hn=nucl(hx-ox,hy-oy,rr,rr*0.94,1,0,px,1.55,0.85);
+          if(ox)hn=mx(hn,nucl(hx+ox,hy+oy,rr,rr*0.94,1,0,px,1.55,0.85))
+        }
+      }
+    }
+    let ec=(1.032+0.093*speck(x/20,y/20))*(0.95+0.09*z)-0.135*sstep(1.8,-1.6,clear)*cells;
+    let hc=0.112+mix(0.11,hn,cells)+0.1*lining;
     if(gap>0.5)gLab='Hepatic sinusoid';
     ec=mix(ec,0.135,gap);hc=mix(hc,0.024,gap);
-    if(px<4&&depth<7&&cf>4)hc+=sinusCells(x,y,px,gap,histo?o:null);
+    if(px<4&&depth<7)hc+=sinusCells(x,y,px,gap,histo?o:null);
     oE+=mix(E,ec,w);oH+=mix(H,hc,w);
-    if(pathOn('amyloid'))amyLiver(x,y,px,z,w,depth,room,cf,hb,hn,hc);
+    if(pathOn('amyloid'))amyLiver(x,y,px,z,w,depth,clear,hc,cells);
     if(histo)hcKup(x,y,px,w,o);
     return;
   }

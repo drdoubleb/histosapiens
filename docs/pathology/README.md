@@ -404,6 +404,10 @@ Cartilage calcification (chondrocalcinosis) can be asymptomatic. In this example
 
 ![Normal and pseudogout in the left knee, with deposits in the medial meniscus and tibial cartilage and neutrophils along a synovial fold](cppd.webp)
 
+Switch to **Normal** and trace the two surfaces of the meniscus to the right. A fine layer of fibers rounds the free edge, with joint fluid on both sides. At the wider end, the bundles merge with the collagen of the joint capsule. Look for small vessels at this attachment and a thin synovial lining above it.
+
+![Before and after views of the free margins of both menisci, the broad capsular attachment and the upper synovial reflection](meniscus.webp)
+
 Open [weak positive birefringence](https://www.drdoubleb.com/histosapiens/#case=cppd&finding=positive-birefringence&stain=urate) and switch between **CPPD** and **Gout**. The field stays on the medial recess. In CPPD it contains joint fluid. In gout the tophus occupies that space. The horizontal line of the scale bar runs parallel to the compensator’s slow axis.
 
 | Crystal | Shape | Parallel | Perpendicular |
@@ -424,6 +428,20 @@ Many [CPP crystals](https://pmc.ncbi.nlm.nih.gov/articles/PMC8356773/#fig3) are 
 [Follow the thickened bone plate](https://www.drdoubleb.com/histosapiens/#case=oa&finding=sclerosis) into the underlying trabeculae. A subchondral cyst, also called a geode, has a fibrous wall and no epithelial lining. At the [medial margin](https://www.drdoubleb.com/histosapiens/#case=oa&finding=osteophyte), follow the marrow spaces of the tibia into an osteophyte beneath its cartilage cap.
 
 ![Subchondral sclerosis, a tibial geode and its wall, a marginal osteophyte and its cap compared with the normal joint](oa-bone.webp)
+
+## Rheumatoid arthritis
+
+Start at the [medial recess](https://www.drdoubleb.com/histosapiens/#case=ra&finding=synovitis). In **Normal**, a fine purple line follows the slender folds of synovium beside the femur. In **RA**, the folds swell and the lining thickens to several layers of plump cells. The sublining contains many small blood vessels. Look for [plasma cells](https://www.drdoubleb.com/histosapiens/#case=ra&finding=plasma-cells) at the edge of a lymphoid aggregate and pink fibrin on the [surface of a fold](https://www.drdoubleb.com/histosapiens/#case=ra&finding=fibrin).
+
+![Normal and rheumatoid synovium in the same four fields, showing a lymphoid aggregate, plasma cells, a thick lining and surface fibrin](ra.webp)
+
+In [sections of rheumatoid synovium](https://pmc.ncbi.nlm.nih.gov/articles/PMC3263474/#F2), lymphocytes can form clusters or spread through the tissue. The [distribution varies between patients](https://pmc.ncbi.nlm.nih.gov/articles/PMC7882959/#jcmm16225-fig-0001). Synovitis alone is nonspecific. Diagnosis also draws on the clinical pattern of joint involvement and laboratory findings.
+
+Follow [pannus](https://www.drdoubleb.com/histosapiens/#case=ra&finding=pannus), the inflamed vascular tissue that extends from synovium onto cartilage. Just above the cartilage, a [break in the femoral cortex](https://www.drdoubleb.com/histosapiens/#case=ra&finding=erosion) admits pannus between the trabeculae. Compare the [interface in a tissue section](https://pmc.ncbi.nlm.nih.gov/articles/PMC3263474/#F3).
+
+Switch between **RA** and **OA** at the [weight-bearing surfaces](https://www.drdoubleb.com/histosapiens/#case=ra&finding=joint-fluid). In this erosive rheumatoid knee the central cartilage is still smooth, with neutrophils in the fluid between the surfaces. In the advanced osteoarthritic knee the cartilage has worn through at this site. Rheumatoid arthritis can also cause widespread cartilage loss as it progresses.
+
+![Matched Normal, OA and RA views of the medial recess, cartilage edge, cortical erosion and weight-bearing surfaces](knee-arthritis.webp)
 
 ## Giant cell tumor of bone
 
@@ -1112,7 +1130,11 @@ Compare a [partly involved tuft](https://www.drdoubleb.com/histosapiens/#case=am
 
 In the [space of Disse](https://www.drdoubleb.com/histosapiens/#case=amyloid&finding=space-of-disse&stain=congo), deposits run between the sinusoidal lining and hepatocytes. The plates become narrow but red cells still mark open sinusoids. In the portal tract, compare the small artery with the nearby bile duct and portal venule. In [subcutaneous fat](https://www.drdoubleb.com/histosapiens/#case=amyloid&finding=fat-pad), follow an involved septum into patchy rings around individual adipocytes. Abdominal fat is an accessible sampling site. A negative sample cannot exclude systemic amyloidosis.
 
-![Hepatic plates, portal tract, fat septum and adipocytes, shown in H&E, Congo red and polarized light](amyloid-liver-fat.webp)
+Switch to **Normal** in H&E to trace the open channels between plates of hepatocytes. The large round nuclei lie in the plates. Slender endothelial nuclei follow the walls. An occasional plumper cell projecting into a sinusoid may be a Kupffer cell. Return to **AL** and compare Congo red with [polarized light](https://www.drdoubleb.com/histosapiens/#case=amyloid&finding=space-of-disse&stain=polarized) at a branch point. The deposits surround the channel and spare the red cells inside.
+
+![Congo red before and after fitting hepatocyte nuclei to the plates. The deposits follow the branching walls of the sinusoids](perisinusoidal-amyloid.webp)
+
+![Hepatic plates, space of Disse, portal tract, fat septum and adipocytes, shown in H&E, Congo red and polarized light](amyloid-liver-fat.webp)
 
 **What the stains establish.** The case assumes that separate protein typing has established immunoglobulin light chain (AL) amyloidosis. Transthyretin (ATTR) and other amyloid types can also stain with Congo red and show apple-green birefringence. Identifying the precursor requires typing, for example by mass spectrometry of the deposits.
 
