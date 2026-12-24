@@ -542,7 +542,7 @@ scope:'Tubo-ovarian carcinoma, its implants and tubal epithelium. This case show
 ['muc4',{ihc:true,name:'MUC4',title:'MUC4 · cytoplasmic expression',
 scope:'Only the two sarcomas are modeled. Tumor cells stain in low-grade fibromyxoid sarcoma.'}],
 ['tryptase',{ihc:true,name:'Tryptase',title:'Mast cell tryptase',
-scope:'Mast cell granules in the involved marrow and skin macule.'}],
+scope:'Mast cell granules in the involved marrow, the skin macule and the solitary cutaneous mastocytoma.'}],
 ['cd25',{ihc:true,name:'CD25',title:'CD25 · IL-2 receptor α chain',
 scope:'Aberrant staining of mast cells in the marrow aggregates. Skin and other CD25-positive cells are outside this model.'}],
 ['eber',{ihc:true,name:'EBER ISH',title:'EBV-encoded RNA · in situ hybridization',
@@ -1113,7 +1113,7 @@ s:"PD-1 highlights an irregular ring of follicular helper T cells around the pal
 {
 register([
 {id:'sm',name:'Systemic mastocytosis',short:'Mastocytosis',detail:'Marrow and skin',type:'Tumors',system:'Blood & marrow',
-stains:['tryptase','cd25'],
+compareGroup:'mastocytosis',compareLabel:'Systemic',stains:['tryptase','cd25'],
 aliases:'SM mast cell disease mast cells bone marrow KIT D816V spindle cells tryptase CD25 eosinophils maculopapular cutaneous mastocytosis skin urticaria pigmentosa',
 summary:'Clonal mast cells form multiple dense aggregates in the bone marrow. Many are spindled and express CD25. The skin is also involved in this example. KIT D816V is common, but these sections alone cannot establish the mutation or clinical subtype.',
 stops:[
@@ -1128,12 +1128,14 @@ s:"Identify an eosinophil by its two nuclear lobes and coarse red granules. Smal
 {id:'marrow-tryptase',stain:'tryptase',t:"Tryptase in an interstitial focus",x:122.57,y:857.676,w:661,pl:0,
 s:"Tryptase marks cytoplasmic granules in another dense focus. Multiple aggregates of at least 15 mast cells each in marrow or another organ outside the skin constitute the major diagnostic criterion."},
 {id:'aberrant-cd25',stain:'cd25',t:"Aberrant CD25",x:122.57,y:857.676,w:184,pl:0,
-s:"Brown staining outlines many of the mast cells. Switch to Tryptase to confirm which cells are staining. Aberrant CD25 expression by marrow mast cells is a minor diagnostic criterion."},
+s:"Look for uneven brown staining along the edges of clustered mast cells. Switch to Tryptase to confirm which cells are staining. Aberrant CD25 expression by marrow mast cells is a minor diagnostic criterion."},
 {id:'scattered-mast-cell',stain:'tryptase',t:"An isolated mast cell",x:123.771,y:857.52,w:220,pl:0,
-s:"The round mast cell above the curving sinusoid retains tryptase. Switch to CD25. This cell lacks the brown rim seen on the clustered mast cells across the sinusoid."},
+s:"The round mast cell above the curving sinusoid retains tryptase. Switch to CD25. This cell stays pale while clustered mast cells across the sinusoid stain brown."},
 {id:'contralateral-ilium',stain:'tryptase',t:"Right iliac marrow",x:-124.34,y:857.9,w:3260,pl:0,
 s:"The opposite iliac wing also contains separate tryptase-positive aggregates. Follow the preserved marrow between them. A small sample can miss this patchy infiltrate."},
-{id:'pigmented-macule',t:"A pigmented macule",site:"Mastocytosis in the skin",x:157.04,y:693.315,w:1270,h:1520,pl:0,
+{id:'flank-skin',t:"Left flank",site:"Mastocytosis in the skin",x:157,y:692,w:13600,h:15000,pl:0,
+s:"The skin over the small macule stays flat. Select Mastocytoma to compare a separate example of a raised plaque at this site. Tryptase reveals the difference in the density and depth of the two infiltrates."},
+{id:'pigmented-macule',t:"A pigmented macule",x:157.04,y:693.315,w:1270,h:1520,pl:0,
 s:"On the left flank, follow the dark basal layer along the epidermal ridges. Compare the pigmentation and cellularity of the superficial dermis with Normal. Skin involvement alone cannot establish systemic disease."},
 {id:'dermal-mast-cells',t:"Perivascular mast cells",x:156.947,y:693.283,w:233,pl:0,
 s:"Small groups of granular, mostly round mast cells surround two capillaries. Look for red cells in their lumens. The slender dark nuclei between the bundles of pink collagen belong to fibroblasts."},
@@ -1169,6 +1171,32 @@ s:"Small B lymphocytes stain brown and serve as an internal control. The large p
 s:"Ki-67 highlights most of the large tumor nuclei. The smaller resting lymphocytes remain blue."},
 {id:'pbl-eber',stain:'eber',t:"EBV in tumor nuclei",x:-70.984,y:158.004,w:164,pl:1,
 s:"In situ hybridization detects EBV-encoded RNA (EBER) in many tumor nuclei. This supports the diagnosis. Distinguishing plasmablastic lymphoma from plasmablastic myeloma also requires clinical and laboratory findings."}
+]}
+]);
+}
+{
+register([
+{id:'mastocytoma',name:'Solitary cutaneous mastocytoma',short:'Mastocytoma',detail:'Left flank',type:'Tumors',system:'Skin',
+compareGroup:'mastocytosis',compareLabel:'Mastocytoma',stains:['tryptase'],
+aliases:'cutaneous mastocytosis skin solitary mast cell tumor tumour plaque nodule tryptase mastocytoma of the skin',
+summary:'A solitary plaque contains dense sheets of mast cells in the dermis. This form of cutaneous mastocytosis usually presents in infancy. Compare the flat macule in Systemic, a separate example with marrow involvement.',
+stops:[
+{id:'flank-skin',t:"Raised plaque",site:"Solitary cutaneous mastocytoma",x:157,y:692,w:13600,h:15000,pl:0,
+s:"On the left flank, trace the raised skin surface. The purple infiltrate expands the dermis and spares the fat beneath it. Compare the profile with Normal and Systemic."},
+{id:'follicle-displacement',t:"Displaced follicles",x:157.79,y:693.355,w:2870,pl:0,
+s:"Follow the two hair follicles from their openings to their bulbs. Switch to Normal to see how the expanding dermis has carried both follicles outward with the epidermis."},
+{id:'plaque-epidermis',t:"Basal pigmentation",x:158.259,y:691.339,w:464,pl:0,
+s:"Brown melanin accentuates the rete ridges. Between the ridges, small capillaries lie in a narrow band of pink collagen above the main infiltrate."},
+{id:'pigmented-macule',t:"Dense dermal sheets",x:157.04,y:693.315,w:1270,h:1520,pl:0,
+s:"Bundles of collagen and small vessels pass through sheets of mast cells. Switch to Systemic to see how close this field is to the surface in the flat macule."},
+{id:'dermal-mast-cells',t:"Mast cells",x:156.947,y:693.283,w:233,pl:0,
+s:"Most cells have round to oval nuclei and abundant pale cytoplasm with fine basophilic granules. Look for occasional elongated forms."},
+{id:'plaque-eosinophils',t:"Admixed eosinophils",x:156.996,y:693.337,w:117,pl:0,
+s:"Compare the coarse red granules of the bilobed eosinophils with the finer purple granules of the mast cells. Only the mast cells stain with tryptase."},
+{id:'dermal-tryptase',stain:'tryptase',t:"Tryptase in the plaque",x:156.881,y:693.273,w:412,pl:0,
+s:"Tryptase highlights closely packed mast cells. Compare the smaller groups and scattered cells in Systemic. Skin histology alone cannot determine whether other organs are involved."},
+{id:'plaque-margin',t:"Deep margin",x:156.293,y:692.25,w:1100,pl:0,
+s:"Follow the infiltrate to the left into the deeper dermis. The sheets break up into small groups of mast cells between thick collagen bundles."}
 ]}
 ]);
 }
@@ -2002,7 +2030,7 @@ s:"Plasma cells and small lymphocytes fill the tissue beneath the surface. Look 
 {id:'tip-lymphocytes',t:"Intraepithelial lymphocytes",x:-47.697,y:694.803,w:113,pl:0,
 s:"Small round nuclei lie between the taller epithelial cells, close to their bases. These lymphocytes extend across the tip of the shortened villus."},
 {id:'cd3',stain:'cd3',t:"CD3 at the surface",x:-47.691,y:694.873,w:390,pl:0,
-s:"Follow the brown rims of CD3-positive T cells inside the epithelium. Switch to Normal to see how few are present there. This pattern supports celiac disease in the appropriate clinical and serologic setting."}
+s:"Find the CD3-positive T cells by the brown staining around their small blue nuclei. Switch to Normal to see how few are present there. This pattern supports celiac disease in the appropriate clinical and serologic setting."}
 ]}
 ]);
 }
@@ -19457,8 +19485,7 @@ const depth=k<1000?mn(k-174,804-k):k<1700?mn(k-1440,1641-k):mn(k-1761,2040-k);
 return depth<0?0:sstep(-16,66,depth)
 }
 function gutCD3(d,r,px,w){
-const c=aa(r-d,px+0.16);
-$N[396]=mx($N[396],w*c*(0.94-0.66*$N[22]))
+$N[396]=mx($N[396],w*(1-0.85*$N[22])*surfaceDAB(r-d,px,0.65))
 }
 let celOpen=false;$N[404]=0;$N[405]=0;$N[406]=0;$N[407]=0;$N[408]=0;
 function celiacWall(u,g,k,h,rad,shift,probe){
@@ -26108,6 +26135,20 @@ $N[396]+=mmMeanDAB(cord)*(1-w)
 }
 $N[4]+=E;$N[3]+=H;oR+=R
 }
+function surfaceDAB(d,px,uptake){
+if(d< -1.9-px*0.5)return 0;
+const x=$N[1],y=$N[2],shift=stainMode==='pd1'?29:0,
+patch=$N[376]*speck(x*0.34+y*0.13+shift,y*0.34-x*0.13),
+fine=det(px,0.38,1.55)*speck(x*1.27,y*1.27+shift),
+fold=$N[376]*speck(x*0.49,y*0.47),
+depth=d+0.72*fold+0.27*fine+0.21*patch,
+spread=0.94+0.52*patch+0.24*fold,
+band=aa(depth+0.22,px+0.93),
+cyto=stainMode==='cd3'?0.62:stainMode==='cd25'?0.28:0.23,
+peak=mix(cyto,1,aa(spread-depth,px+1.17)),
+density=(stainMode==='cd25'?0.76:0.93)+0.54*uptake+0.61*patch+0.43*fine;
+return band*c01(density*peak)
+}
 function immuneColor(x,y,px){
 let m=$N[396];
 if($N[395]&&stainMode==='lambda'){
@@ -26120,7 +26161,8 @@ $N[571]=248*exp(-0.62*h-0.081*e-$N[5]-0.31*$N[6]);
 $N[572]=248*exp(-0.34*h-0.105*e-$N[5]-0.77*$N[6]);
 if(m>0){
 const fine=secDetail?secDetail*(0.21*speck(x/1.5,y/1.5)+0.26*(vnoise(x/5,y/5,4831)-0.5)):0,
-d=1+fine;
+surface=stainMode==='cd20'||stainMode==='cd3'||stainMode==='pd1'||stainMode==='cd25',
+d=1+fine+(surface&&px<2.5?det(px,0.48,2.5)*(0.27+0.36*speck(x*1.63,y*1.61)):0);
 m=mn(1,m);
 cR*=1-m*(1-exp(-0.77*d));
 $N[571]*=1-m*(1-exp(-1.39*d));
@@ -27016,8 +27058,7 @@ const isB=h2(i,j,3831)<0.22;
 if(stainMode==='pax5'?isB:stainMode==='ki67'&&h2(i,j,3832)<0.046){
 $N[396]=mx($N[396],$N[22]*(0.94+0.06*h2(i,j,3833)))
 }else if(stainMode===(isB?'cd20':'cd3')||stainMode==='pd1'&&!isB&&h2(i,j,13718)<0.062){
-const rim=aa(r+0.87-hyp(dx,dy/b),px+0.35);
-$N[396]=mx($N[396],rim*(0.83+0.16*h2(i,j,3834)))
+$N[396]=mx($N[396],surfaceDAB(r+1.03-hyp(dx,dy/b),px,h2(i,j,3834)))
 }else if(stainMode==='bcl2'){
 const cyto=aa(r+1.01-hyp(dx,dy/b),px+0.52);
 $N[396]=mx($N[396],cyto*(0.55+0.37*h2(i,j,3835)+0.14*speck($N[1],$N[2])))
@@ -27057,13 +27098,13 @@ voro2(x,y,6.43,0.83,3812);
 const u=$N[37],v=$N[38],i=wI,j=wJ,f=$N[16];
 let hn=chlSmall($N[8],$N[9],vI,vJ,px,o);
 if(f<4.9)hn=mx(hn,chlSmall(u,v,i,j,px,o));
-if(stainMode==='cd20'||stainMode==='cd3'||stainMode==='bcl2')$N[396]*=1-c01(hn*(0.79-0.23*sstep(0.48,1.4,px)));
+if(stainMode==='cd20'||stainMode==='cd3'||stainMode==='pd1'||stainMode==='bcl2')$N[396]*=1-c01(hn*(0.79-0.23*sstep(0.48,1.4,px)));
 $N[3]+=hn*(1-0.15*sstep(0.44,1.3,px)-0.08*sstep(1.3,3.7,px))
 }
 function chlMeanMarker(x,y,px,o,density){
 switch(stainMode){
-case 'cd20':return 0.036*density;
-case 'cd3':return 0.145*density;
+case 'cd20':return 0.047*density;
+case 'cd3':return 0.201*density;
 case 'pd1':return 0.009*density;
 case 'pax5':return 0.033*density;
 case 'bcl2':return 0.169*density;
@@ -27518,7 +27559,7 @@ rim=det(px,0.53,2)*line(d,0.61,px);
 $N[4]=mix($N[4],0.222+0.07*speck(x/2,y/2)-0.094*$N[22],m);
 $N[3]=0.105*m+h+$N[22]*(0.65*rim+1.48*n);
 if(m>0.5)gLab=NLP+'LP cell';
-if(stainMode==='cd20')$N[396]=m*(1-$N[22])*mix(0.19,0.98,aa(1.03-edge,px+0.34));
+if(stainMode==='cd20')$N[396]=m*(1-$N[22])*surfaceDAB(edge-0.26,px,0.6+0.4*z);
 if(stainMode==='pax5'||stainMode==='ki67'&&z>0.16)$N[396]=$N[22]*(0.998-0.44*n)
 }
 function lpMedium(x,y,i,j,f){
@@ -27562,7 +27603,7 @@ $N[396]=mx($N[396],$N[22]*0.98)
 }else if(stainMode===(isB?'cd20':'cd3')||stainMode==='bcl2'||
 stainMode==='pd1'&&!isB&&(rosette||h2(i,j,13729)<(field>0?0.28:0.063))){
 const d=r+1.07-hyp(dx,dy*1.045);
-$N[396]=mx($N[396],aa(d,px+0.34)*(stainMode==='bcl2'?0.8:0.48+0.51*aa(0.87-d,px+0.28)))
+$N[396]=mx($N[396],stainMode==='bcl2'?0.8*aa(d,px+0.34):surfaceDAB(d,px,h2(i,j,13732)))
 }
 return h
 }
@@ -27587,16 +27628,17 @@ voro2(x,y,5.71,0.79,13726);
 const u=$N[37],v=$N[38],k=wI,l=wJ,q=$N[16];
 let hn=lpSmall(x,y,$N[8],$N[9],vI,vJ,px,o,f,ring,ax,ay,ar,bx,by,br);
 if(q<4.95)hn=mx(hn,lpSmall(x,y,u,v,k,l,px,o,f,ring,ax,ay,ar,bx,by,br));
-if(nodeStain&&!nuclearStain)$N[396]*=1-sstep(0.14,1.18,hn);
+if(nodeStain&&!nuclearStain)
+$N[396]*=1-(stainMode==='bcl2'?sstep(0.14,1.18,hn):sstep(0.38,1.85,hn));
 $N[4]+=0.105*secDetail*speck(x/3,y/3);
 $N[3]=hn*(1-0.157*sstep(0.44,1.3,px)-0.071*sstep(1.3,3.7,px))
 }
 function lpMean(f){
 switch(stainMode){
-case 'cd20':return mix(0.054,0.353,f);
+case 'cd20':return mix(0.068,0.442,f);
 case 'pax5':return mix(0.055,0.331,f);
-case 'cd3':return mix(0.36,0.077,f);
-case 'pd1':return 0.023;
+case 'cd3':return mix(0.462,0.096,f);
+case 'pd1':return 0.042;
 case 'bcl2':return 0.342;
 case 'ki67':return 0.017;
 case 'cd30':return 0.003*(1-f);
@@ -27624,7 +27666,10 @@ oR*=w;$N[6]+=0.043*(1-w);
 if(nodeStain){
 const mean=lpMean(inside);
 $N[396]=mix(mean,$N[396],w);
-if(!nuclearStain)$N[396]*=1+0.43*det(px,2.3,6.8)*sstep(0.36,1.9,px);
+if(!nuclearStain){
+const gain=stainMode==='cd3'?0.18:stainMode==='cd20'?0.24:0.43;
+$N[396]*=1+gain*det(px,2.3,6.8)*sstep(0.36,1.9,px)
+}
 if(nuclearStain)$N[3]*=1-mean*((1-w)*(1.56+2.52*w)+0.23*w*sstep(0.48,1.55,px))
 }
 }
@@ -28489,7 +28534,7 @@ if(t<0.076||a<3.6){
 const r=mn(a,2.94+0.54*z),q=hyp(u,v);
 gLab=q<r+1?PBL+'small lymphocyte':PBL+'diffuse infiltrate';
 $N[4]=0.297;$N[3]=0.062+nucl(u,v,r,r*0.95,1,0,px,2.57,0.17);
-if(stainMode==='cd20'&&f<0.55)$N[396]=0.97*line(abs(q-r-0.45),0.69,px+0.33);
+if(stainMode==='cd20'&&f<0.55)$N[396]=(1-$N[22])*surfaceDAB(r+1.02-q,px,z);
 return
 }
 const hof=t<0.51?mmHof(u,v,a+1.4,1.11,px,i,j):0;
@@ -29476,15 +29521,17 @@ if(!positive||$N[22]===1&&px<=1.3)return;
 const a=h2(i,j,3365),offset=h2(i,j,3366)-0.5,
 outer=r+(blast?1.97:1.26)+0.39*a-hyp(dx+0.84*offset,(dy-0.5*offset)*(1.05+0.16*offset)),
 edge=(blast?outer:sMin(outer,border+0.22,1.48))+0.42*$N[376]*speck($N[1]*0.57,$N[2]*0.57),
-strength=mode==='cd10'?(marrow?0.26+0.39*a:0.72+0.25*a):0.84+0.16*a,
-rim=mode==='bcl2'?1:0.4+0.6*aa(0.81-edge,px+0.35);
-$N[396]=mx($N[396],strength*aa(edge,px+0.18)*rim)
+cd10=marrow?0.26+0.39*a:0.72+0.25*a,
+dab=mode==='bcl2'?(0.84+0.16*a)*aa(edge,px+0.18):
+mode==='cd10'?cd10*aa(edge,px+0.18)*(0.4+0.6*aa(0.81-edge,px+0.35)):
+surfaceDAB(edge,px,a);
+$N[396]=mx($N[396],dab)
 }
 function flMean(nodal,f){
 switch(stainMode){
-case 'cd20':return nodal?mix(0.056,0.303,f):0.31;
+case 'cd20':return nodal?mix(0.066,0.358,f):0.368;
 case 'cd10':return nodal?0.28*f:0.154;
-case 'cd3':return nodal?mix(0.282,0.029,f):0.018;
+case 'cd3':return nodal?mix(0.34,0.035,f):0.022;
 case 'bcl2':return nodal?mix(0.402,0.418,f):0.394;
 case 'ki67':return nodal?mix(0.01,0.045,f):0.019;
 case 'pax5':return nodal?mix(0.053,0.266,f):0.265;
@@ -29817,16 +29864,18 @@ return
 }
 if(stainMode==='cd20'?b:stainMode==='cd3'?!b:stainMode==='cd10'?zone===2&&b:
 stainMode==='bcl2'?zone!==2||!b:stainMode==='pd1'&&!b&&h2(i,j,13719)<(zone===2?0.82:0.035)){
-const d=r+0.86-hyp(dx,dy*1.04),cell=aa(d,px+0.33);
-const membrane=stainMode==='bcl2'?0.85:0.46+0.54*aa(0.84-d,px+0.38);
-$N[396]=mx($N[396],cell*membrane*(1-$N[22])*(1+(stainMode==='cd20'?0.27:0.18)*sstep(0.5,2,px)))
+const d=r+0.86-hyp(dx,dy*1.04),
+dab=stainMode==='bcl2'?aa(d,px+0.33)*0.85:
+stainMode==='cd10'?aa(d,px+0.33)*(0.46+0.54*aa(0.84-d,px+0.38)):
+surfaceDAB(d+0.19,px,h2(i,j,5003));
+$N[396]=mx($N[396],dab*(1-$N[22])*(1+(stainMode==='cd20'?0.27:0.18)*sstep(0.5,2,px)))
 }
 }
 function lnMeanDAB(f,g,dark,sinus,med){
 let t=0;
-if(stainMode==='cd20')t=mix(mix(mix(0.046,0.32,f),0.214+0.097*dark,g),0.125,med);
-if(stainMode==='cd3')t=mix(mix(mix(0.289,0.022,f),0.039-0.026*dark,g),0.215,med);
-if(stainMode==='pd1')t=mix(0.008*(1-f),0.032-0.021*dark,g);
+if(stainMode==='cd20')t=mix(mix(mix(0.056,0.398,f),0.266+0.119*dark,g),0.155,med);
+if(stainMode==='cd3')t=mix(mix(mix(0.364,0.028,f),0.049-0.033*dark,g),0.268,med);
+if(stainMode==='pd1')t=mix(0.01*(1-f),0.04-0.026*dark,g);
 if(stainMode==='pax5')t=mix(mix(mix(0.043,0.286,f),0.156+0.208*dark,g),0.11,med);
 if(stainMode==='cd10')t=g*(0.214+0.097*dark);
 if(stainMode==='bcl2')t=mix(mix(mix(0.304,0.326,f),0.037-0.025*dark,g),0.302,med);
@@ -29859,7 +29908,7 @@ return h
 }
 const h=nucl(u+1.1,v,0.64*r,0.598*r,1,0,px,1.49,0.88),n=$N[22];
 if(stainMode==='cd30')$N[396]=m*(1-n)*mx(0.13+0.82*aa(0.93-d,px+0.34),aa(1.52-hyp(u-r*0.678,v),px));
-if(stainMode==='cd20')$N[396]=m*(1-n)*(0.38+0.52*aa(0.97-d,px+0.41));
+if(stainMode==='cd20')$N[396]=m*(1-n)*surfaceDAB(d-0.15,px,0.67);
 if(nuclearStain)$N[396]=n;
 return h+0.23*m*(1-n)+n*1.62*aa(1.04-hyp(u+1.73,v+1.1),px)
 }
@@ -31623,8 +31672,7 @@ const grain=smGranules(x,y,px,0.24+0.72*q),edge=line(abs(d),0.5,px);
 $N[4]=mix($N[4],0.32+0.14*edge-0.09*$N[22]+0.08*speck(x*1.3,y*1.3),c);
 $N[3]=mx(n,mix($N[3],immuneStain?0.039:0.135+0.062*q+0.21*grain,c));
 if(stainMode==='tryptase')$N[396]=c*(1-$N[22])*c01(0.27+0.53*q+0.38*grain+0.23*speck(x*0.74,y*0.63));
-if(stainMode==='cd25')$N[396]=c*(1-$N[22])*c01(0.151+0.23*q+
-(0.55+0.42*q+0.5*speck(x*0.71,y*0.69))*line(abs(d),0.65,px+0.22));
+if(stainMode==='cd25')$N[396]=c*(1-$N[22])*surfaceDAB(d-0.28,px,h2(p[k],p[k+1],13726));
 if(c>0.5)gLab=SM_LABEL+(kind===1?'spindled mast cell':'ovoid mast cell')
 }
 function smAggregate(x,y,px,d){
@@ -31655,8 +31703,10 @@ if(m>0.5)gLab=SM_LABEL+'narrowed sinusoid'
 }else smCells(x,y,px)
 }
 $N[4]=e+mix(0.294,$N[4],w);$N[3]=h+mix((immuneStain?0.235:0.341)+tone,$N[3],w)-0.061*w*(1-w);oR=r+mix(0.032,oR,w);
-if(stainMode==='tryptase'||stainMode==='cd25')
-$N[396]=mix((stainMode==='tryptase'?0.294:0.201)+tone,$N[396],w);
+if(stainMode==='tryptase')$N[396]=mix(0.294+tone,$N[396],w);
+if(stainMode==='cd25'){
+$N[396]=mix(0.23+tone,$N[396]*(1+0.16*sstep(0.5,2,px)),w)
+}
 return true
 }
 function smMacule(y){return sstep(1810,1320,abs(y-693100))}
@@ -31692,6 +31742,99 @@ $N[4]=mix($N[4],0.336,w*m)*(1-0.078*wide);
 $N[3]=mix($N[3],mx(n,immuneStain?0.044:0.186+0.37*grain),w*m)+0.115*wide;
 if(stainMode==='tryptase')$N[396]=w*m*(1-$N[22])*c01(0.46+0.43*grain+0.2*speck(x*0.67,y*0.78))+0.079*wide;
 if(wide>0.45)gLab=SM_LABEL+'dermal infiltrate'
+}
+const SMT_SKIN={x0:154,x1:160,y0:685,y1:696,wall:smtWall,
+relief(X,Y,dB){
+if(dB< -1.12||dB>1.61)return null;
+const h=smtRise(1000*sarc(S.body,X,Y));
+return h?dB-h/1000:null
+}};
+const SMT='Mastocytoma · ';
+function smtRise(s){
+const t=s-2077860,u=t/4680;
+if(abs(u)>=1)return 0;
+return sstep(1,0.37,abs(u))*(1390-270*u*u+83*sin(t/720)+36*sin(t/248)+17*sin(t/137))
+}
+function smtLoad(x,y,s,z,h){
+const top=z<280?z-skinProfile(s,y/1000,0,false,1):200,
+deep=z-h+680*(vnoise(x/491,y/613,13801)-0.5)+187*(vnoise(x/143,y/161,13802)-0.5),
+fold=0.79+0.41*vnoise(x/129,y/83,13803)+0.58*(vnoise(x/37,y/59,13804)-0.5);
+return sstep(19,401,h)*sstep(17,110,top)*sstep(997,281,deep)*sstep(1110,820,z-h)*mn(1,fold)
+}
+function smtVessel(x,y,px,draw){
+voro(x,y,154,0.84,13805);
+if($N[7]>35||h2(vI,vJ,13806)>0.52)return 1e3;
+const i=vI,j=vJ,dx=$N[8],dy=$N[9],X=(x-dx)/1000,Y=(y-dy)/1000,
+h=smtRise(1000*sarc(S.body,X,Y)),dep=-sdf(S.body,X,Y)*1000;
+if(h<307||dep+h<820||dep>546)return 1e3;
+const r=8.4+13.7*h2(i,j,13807),a=TAU*h2(i,j,13808),c=cos(a),s=sin(a),
+u=dx*c+dy*s,v=(dy*c-dx*s)*(1.13+0.83*h2(i,j,13809)),d=hyp(u,v);
+if(draw&&d<r){
+$N[3]=$N[4]=0;
+vesselRing(x,y,px,u,v,d,r,2.65,i+9*j);
+gLab=SMT+'small vessel'
+}
+return d-r
+}
+function smtCells(x,y,px){
+if(smtVessel(x,y,px,true)<0)return;
+voro2(x,y,9.83,0.81,13810);
+const i=vI,j=vJ,dx=$N[8],dy=$N[9],gap=($N[16]-$N[7])*0.5,cx=x-dx,cy=y-dy,
+X=cx/1000,Y=cy/1000,s=1000*sarc(S.body,X,Y),h=smtRise(s),z=h-1000*sdf(S.body,X,Y);
+if(h2(i,j,13811)>=smtLoad(cx,cy,s,z,h))return;
+voro(cx,cy,36,0.9,909);
+if($N[7]<11.9&&h2(vI,vJ,910)<0.45){
+fibDir(cx-$N[8],cy-$N[9]);
+if(hyp($N[8]*$N[101]+$N[9]*$N[102],($N[8]*$N[102]-$N[9]*$N[101])*1.87)<11.9)return
+}
+const room=smtVessel(cx,cy,px,false);
+if(room<5.7)return;
+const q=h2(i,j,13812),a=TAU*h2(i,j,13813),ca=cos(a),sa=sin(a),u=dx*ca+dy*sa,v=dy*ca-dx*sa,
+fit=cellInr(i,j,9.83,0.81,13810)-0.12;
+if(fit<1.98)return;
+if(h2(i,j,13816)<0.034&&fit>3.92){
+const f=6.3/mn(fit,5.85),e=$N[4],b=$N[3];
+$N[3]=$N[4]=0;
+const c=leuko(f*u,f*v,f*hyp(u,v),px*f,0.956);
+$N[4]+=e*(1-c);$N[3]+=b*(1-c);
+if(c>0.5)gLab=SMT+'eosinophil';
+return
+}
+const ratio=1+0.17*q+0.56*sstep(0.66,1,h2(i,j,13814)),
+r=mn(3.02+1.08*h2(i,j,13815),fit),
+edge=mn(room,6.38+1.29*q)-hyp(u-1.33*q,v*ratio),
+c=aa(mn(edge,gap-0.055)+0.64*speck(x/2.4,y/2.1),px+0.48);
+if(!c)return;
+const n=nucl(u,v,r,r/(ratio+0.067),1,0,px,1.76+0.46*q,0.28+0.3*h2(i,j,13817)),
+grain=smGranules(x,y,px,0.29+0.66*q);
+$N[3]=mix($N[3],mx(n,immuneStain?0.035:0.112+0.23*grain),c);
+$N[4]=mix($N[4],0.322+0.108*speck(x/1.8,y/1.6)-0.113*$N[22],c);
+if(stainMode==='tryptase')$N[396]=c*(1-$N[22])*c01(0.28+0.41*q+0.5*grain+0.32*speck(x/1.2,y/1.4));
+if(c>0.5)gLab=SMT+'mast cell'
+}
+function smtDepth(X,Y){return smtRise(1000*sarc(S.body,X,Y))-1000*sdf(S.body,X,Y)}
+function smtWall(x,y,px,dB){
+const X=x/1000,Y=y/1000,s=1000*sarc(S.body,X,Y),h=smtRise(s),
+growth=sstep(0,458,h),z=-1000*dB;
+$N[338]=1+growth*(1.91+0.78*vnoise(x/84,y/133,13818));
+$N[339]=1+growth*0.47;$N[98]=1;skDp=z<490?smtDepth:null;
+skin(x,y,px,z,X,Y,0,S.body,2300);
+$N[98]=0;$N[338]=1;skDp=null;
+if(gLab==='Stratum basale'&&growth>0.5)gLab=SMT+'basal hyperpigmentation';
+if(gLab==='Papillary dermis'||gLab==='Reticular dermis'||gLab==='Dermis'){
+const load=smtLoad(x,y,s,z,h),w=det(px,1.4,6.6);
+if(load){
+if(load>0.43)gLab=SMT+'dermal infiltrate';
+const e=$N[4],b=$N[3];
+$N[4]*=1-0.384*load;
+if(w)smtCells(x,y,px);
+$N[4]=mix(e*(1-0.54*load),$N[4],w);
+$N[3]=mix(b+(immuneStain?0.238:0.345)*load,$N[3],w);
+oR=mix(0.012*load,oR,w);
+if(stainMode==='tryptase')$N[396]=mix(0.409*load,$N[396],w)*(1+0.084*w*sstep(0.96,2.38,px))
+}
+}
+$N[339]=1
 }
 function sticHeight(t){
 return sstep(0,17,mn(t,1120-t))*(4.3+15.8*vnoise(t/53,0,7511))
@@ -34417,7 +34560,8 @@ P.sub=pathOn('angiofibroma')?P.normalSub.concat(TSC_FACE):P.normalSub
 }
 function coronalOutlines(P){
 if(!P.normalSub)P.normalSub=P.sub;
-const relief=pathOn('porokeratosis')?PORO_RIM:pathOn('skinscc')?SCC_SKIN:pathOn('ka')?KA_SKIN:null;
+const relief=pathOn('porokeratosis')?PORO_RIM:pathOn('skinscc')?SCC_SKIN:
+pathOn('ka')?KA_SKIN:pathOn('mastocytoma')?SMT_SKIN:null;
 P.sub=relief?P.normalSub.concat(relief):P.normalSub
 }
 function pathOn(id){

@@ -60,7 +60,7 @@ for(const c of cases){
   const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
   if(['pbl','angiofibroma','lichen-sclerosus','bcc','okc','lisch','naegleria','earlycolon'].includes(c.id))assert.deepEqual(sections,[1],c.id);
-  if(['sm','nlphl','acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','oa','pv','et','pre-pmf','pmf','cml','mfs','lgfms','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
+  if(['sm','mastocytoma','nlphl','acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','oa','pv','et','pre-pmf','pmf','cml','mfs','lgfms','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(['cortical-tuber','subependymal-nodule','aml-renal','pheochromocytoma','cmtc','dicer1','ppb','cystic-nephroma','slct','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(c.id==='nf2')assert.deepEqual(sections,[0,2],c.id);
   if(c.id==='ependymoma')assert.deepEqual(sections,[2],c.id);
@@ -402,7 +402,7 @@ const markers={
   uc:/UC · /,crohn:/Crohn’s · /,
   celiac:/Celiac disease · /,alzheimers:/Alzheimer · /,oa:/Osteoarthritis · /,
   mfs:/Myxofibrosarcoma · /,lgfms:/LGFMS · /,
-  nlphl:/NLPHL · /,sm:/Systemic mastocytosis · /,pbl:/Plasmablastic lymphoma · /,
+  nlphl:/NLPHL · /,sm:/Systemic mastocytosis · /,mastocytoma:/Mastocytoma · /,pbl:/Plasmablastic lymphoma · /,
   reactive:/Reactive node · /,tb:/Tuberculosis · /,giardia:/Giardia · /,
   hpylori:/H\. pylori gastritis · |Helicobacter pylori/,histoplasmosis:/Histoplasmosis · |Histoplasma capsulatum/,
   naegleria:/Naegleria · |Naegleria fowleri trophozoite/,hsv:/Herpes (?:esophagitis|encephalitis) · |infected (?:squamous )?cell|viral inclusion/i,
@@ -449,8 +449,12 @@ const findings=new Map([
   ['sm/spindled-mast-cells','spindled mast cell'],['sm/marrow-eosinophils','eosinophil'],
   ['sm/marrow-tryptase','ovoid mast cell'],['sm/aberrant-cd25','ovoid mast cell'],
   ['sm/scattered-mast-cell','scattered mast cell'],['sm/contralateral-ilium','ovoid mast cell'],
-  ['sm/pigmented-macule','basal hyperpigmentation'],['sm/dermal-mast-cells','perivascular mast cell'],
+  ['sm/flank-skin','basal hyperpigmentation'],['sm/pigmented-macule','basal hyperpigmentation'],['sm/dermal-mast-cells','perivascular mast cell'],
   ['sm/dermal-tryptase','interstitial mast cell'],
+  ['mastocytoma/flank-skin','mast cell'],['mastocytoma/follicle-displacement','mast cell'],
+  ['mastocytoma/plaque-epidermis','basal hyperpigmentation'],['mastocytoma/pigmented-macule','mast cell'],
+  ['mastocytoma/dermal-mast-cells','mast cell'],['mastocytoma/plaque-eosinophils','eosinophil'],
+  ['mastocytoma/dermal-tryptase','mast cell'],['mastocytoma/plaque-margin','mast cell'],
   ['pbl/palatal-mass','plasmablast'],['pbl/palatal-lining','attenuated mucosa'],['pbl/palatal-fat','entrapped fat'],
   ['pbl/pbl-turnover','tingible body macrophage'],['pbl/pbl-plasmablast','prominent nucleolus'],['pbl/pbl-mitosis','mitotic figure'],
   ['pbl/pbl-cd138','plasmablast'],['pbl/pbl-cd20','small lymphocyte'],['pbl/pbl-ki67','plasmablast'],['pbl/pbl-eber','prominent nucleolus'],
@@ -551,6 +555,7 @@ const findings=new Map([
 // Some views are centred between two lesions, or frame the organ beside one.
 // Test the lesion inside the frame.
 const probes=new Map([
+  ['sm/flank-skin',[157.04,693.315]],['mastocytoma/follicle-displacement',[157.9,693.09]],
   ['cmtc/multifocal-cmtc',[-22.1,270]],['fap/multifocal-cmtc',[-22.1,270]],
   ['ecd/knees',[105,1180]],['ecd/perirenal-tissue',[112.8,752]],
   ['rdd/neck-nodes',[52.047,203.685]],['rdd/plasma-cells',[52.1525,203.6302]],
@@ -827,6 +832,16 @@ for(const [group,expected,fields] of [
   for(const id of fields){
     const positions=nodes.map(c=>{const {x,y,w,h,pl}=c.stops.find(s=>s.id===id);return [x,y,w,h,pl]});
     assert.deepEqual(positions[0],positions[1],id)
+  }
+}
+// Only tryptase is shared. The CD25 example is confined to systemic disease.
+{
+  const skin=cases.filter(c=>c.compareGroup==='mastocytosis');
+  assert.deepEqual(skin.map(c=>c.id),['sm','mastocytoma']);
+  assert.deepEqual(skin.map(c=>c.stains),[['tryptase','cd25'],['tryptase']]);
+  for(const id of ['flank-skin','pigmented-macule','dermal-mast-cells','dermal-tryptase']){
+    const views=skin.map(c=>{const {x,y,w,h,pl}=c.stops.find(s=>s.id===id);return [x,y,w,h,pl]});
+    assert.deepEqual(views[0],views[1],id)
   }
 }
 if(focused){

@@ -56,16 +56,18 @@ function flMark(dx,dy,r,i,j,px,kind,border=0){
   const a=h2(i,j,3365),offset=h2(i,j,3366)-0.5,
     outer=r+(blast?1.97:1.26)+0.39*a-hyp(dx+0.84*offset,(dy-0.5*offset)*(1.05+0.16*offset)),
     edge=(blast?outer:sMin(outer,border+0.22,1.48))+0.42*secFibre*speck(gX*0.57,gY*0.57),
-    strength=mode==='cd10'?(marrow?0.26+0.39*a:0.72+0.25*a):0.84+0.16*a,
-    rim=mode==='bcl2'?1:0.4+0.6*aa(0.81-edge,px+0.35);
-  oMarker=mx(oMarker,strength*aa(edge,px+0.18)*rim)
+    cd10=marrow?0.26+0.39*a:0.72+0.25*a,
+    dab=mode==='bcl2'?(0.84+0.16*a)*aa(edge,px+0.18):
+        mode==='cd10'?cd10*aa(edge,px+0.18)*(0.4+0.6*aa(0.81-edge,px+0.35)):
+        surfaceDAB(edge,px,a);
+  oMarker=mx(oMarker,dab)
 }
 // Average signal where the individual profiles no longer resolve.
 function flMean(nodal,f){
   switch(stainMode){
-    case 'cd20':return nodal?mix(0.056,0.303,f):0.31;
+    case 'cd20':return nodal?mix(0.066,0.358,f):0.368;
     case 'cd10':return nodal?0.28*f:0.154;
-    case 'cd3':return nodal?mix(0.282,0.029,f):0.018;
+    case 'cd3':return nodal?mix(0.34,0.035,f):0.022;
     case 'bcl2':return nodal?mix(0.402,0.418,f):0.394;
     case 'ki67':return nodal?mix(0.01,0.045,f):0.019;
     case 'pax5':return nodal?mix(0.053,0.266,f):0.265;

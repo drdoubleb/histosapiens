@@ -39,19 +39,20 @@ function lnMark(dx,dy,i,j,px,zone,dark,r){
   }
   if(stainMode==='cd20'?b:stainMode==='cd3'?!b:stainMode==='cd10'?zone===2&&b:
       stainMode==='bcl2'?zone!==2||!b:stainMode==='pd1'&&!b&&h2(i,j,13719)<(zone===2?0.82:0.035)){
-    const d=r+0.86-hyp(dx,dy*1.04),cell=aa(d,px+0.33);
-    // BCL2 is cytoplasmic. The other three markers accent the rim.
-    const membrane=stainMode==='bcl2'?0.85:0.46+0.54*aa(0.84-d,px+0.38);
-    oMarker=mx(oMarker,cell*membrane*(1-nM)*(1+(stainMode==='cd20'?0.27:0.18)*sstep(0.5,2,px)))
+    const d=r+0.86-hyp(dx,dy*1.04),
+      dab=stainMode==='bcl2'?aa(d,px+0.33)*0.85:
+          stainMode==='cd10'?aa(d,px+0.33)*(0.46+0.54*aa(0.84-d,px+0.38)):
+          surfaceDAB(d+0.19,px,h2(i,j,5003));
+    oMarker=mx(oMarker,dab*(1-nM)*(1+(stainMode==='cd20'?0.27:0.18)*sstep(0.5,2,px)))
   }
 }
 // At low power preserve the distribution of positive cells. In particular
 // Ki-67 follows the two poles, and BCL2-positive T cells interrupt a pale GC.
 function lnMeanDAB(f,g,dark,sinus,med){
   let t=0;
-  if(stainMode==='cd20')t=mix(mix(mix(0.046,0.32,f),0.214+0.097*dark,g),0.125,med);
-  if(stainMode==='cd3')t=mix(mix(mix(0.289,0.022,f),0.039-0.026*dark,g),0.215,med);
-  if(stainMode==='pd1')t=mix(0.008*(1-f),0.032-0.021*dark,g);
+  if(stainMode==='cd20')t=mix(mix(mix(0.056,0.398,f),0.266+0.119*dark,g),0.155,med);
+  if(stainMode==='cd3')t=mix(mix(mix(0.364,0.028,f),0.049-0.033*dark,g),0.268,med);
+  if(stainMode==='pd1')t=mix(0.01*(1-f),0.04-0.026*dark,g);
   if(stainMode==='pax5')t=mix(mix(mix(0.043,0.286,f),0.156+0.208*dark,g),0.11,med);
   if(stainMode==='cd10')t=g*(0.214+0.097*dark);
   if(stainMode==='bcl2')t=mix(mix(mix(0.304,0.326,f),0.037-0.025*dark,g),0.302,med);
@@ -87,7 +88,7 @@ function lnActivatedCell(u,v,r,px,d,m,w,pmn){
   }
   const h=nucl(u+1.1,v,0.64*r,0.598*r,1,0,px,1.49,0.88),n=nM;
   if(stainMode==='cd30')oMarker=m*(1-n)*mx(0.13+0.82*aa(0.93-d,px+0.34),aa(1.52-hyp(u-r*0.678,v),px));
-  if(stainMode==='cd20')oMarker=m*(1-n)*(0.38+0.52*aa(0.97-d,px+0.41));
+  if(stainMode==='cd20')oMarker=m*(1-n)*surfaceDAB(d-0.15,px,0.67);
   if(nuclearStain)oMarker=n;
   return h+0.23*m*(1-n)+n*1.62*aa(1.04-hyp(u+1.73,v+1.1),px)
 }

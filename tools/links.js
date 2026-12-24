@@ -95,11 +95,12 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     assert.equal(await desktop.evaluate(()=>histo.stain()),'');
     await hash(fieldLink+'&stain=unknown');
     assert.equal(await desktop.evaluate(()=>histo.stain()),'');
-    // Compare a single node on a stable link. Changing cases should keep
+    // Compare a single field on a stable link. Changing cases should keep
     // the stain selected and preserve both the field and the guided stop.
     for(const [first,other,labels,findings,stain] of [
       ['reactive','fl',['FL','Reactive','Normal'],['supraclavicular-node','follicle-comparison'],'bcl2'],
-      ['nlphl','chl',['cHL','NLPHL','Normal'],['supraclavicular-node','follicle-comparison','mixed-infiltrate','reed-sternberg-cell'],'pax5']
+      ['nlphl','chl',['cHL','NLPHL','Normal'],['supraclavicular-node','follicle-comparison','mixed-infiltrate','reed-sternberg-cell'],'pax5'],
+      ['mastocytoma','sm',['Systemic','Mastocytoma','Normal'],['flank-skin','pigmented-macule','dermal-mast-cells','dermal-tryptase'],'tryptase']
     ])for(const finding of findings){
       await hash('case='+first+'&finding='+finding+'&stain='+stain);
       const frame=await read(desktop);

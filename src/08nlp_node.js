@@ -38,7 +38,7 @@ function lpLarge(x,y,dx,dy,i,j,r,px){
   oE=mix(oE,0.222+0.07*speck(x/2,y/2)-0.094*nM,m);
   oH=0.105*m+h+nM*(0.65*rim+1.48*n);
   if(m>0.5)gLab=NLP+'LP cell';
-  if(stainMode==='cd20')oMarker=m*(1-nM)*mix(0.19,0.98,aa(1.03-edge,px+0.34));
+  if(stainMode==='cd20')oMarker=m*(1-nM)*surfaceDAB(edge-0.26,px,0.6+0.4*z);
   if(stainMode==='pax5'||stainMode==='ki67'&&z>0.16)oMarker=nM*(0.998-0.44*n)
 }
 
@@ -87,7 +87,7 @@ function lpSmall(x,y,dx,dy,i,j,px,o,f,ring,ax,ay,ar,bx,by,br){
   }else if(stainMode===(isB?'cd20':'cd3')||stainMode==='bcl2'||
       stainMode==='pd1'&&!isB&&(rosette||h2(i,j,13729)<(field>0?0.28:0.063))){
     const d=r+1.07-hyp(dx,dy*1.045);
-    oMarker=mx(oMarker,aa(d,px+0.34)*(stainMode==='bcl2'?0.8:0.48+0.51*aa(0.87-d,px+0.28)))
+    oMarker=mx(oMarker,stainMode==='bcl2'?0.8*aa(d,px+0.34):surfaceDAB(d,px,h2(i,j,13732)))
   }
   return h
 }
@@ -112,16 +112,17 @@ function lpDetail(x,y,px,o,f){
   const u=wDx,v=wDy,k=wI,l=wJ,q=vF2;
   let hn=lpSmall(x,y,vDx,vDy,vI,vJ,px,o,f,ring,ax,ay,ar,bx,by,br);
   if(q<4.95)hn=mx(hn,lpSmall(x,y,u,v,k,l,px,o,f,ring,ax,ay,ar,bx,by,br));
-  if(nodeStain&&!nuclearStain)oMarker*=1-sstep(0.14,1.18,hn);
+  if(nodeStain&&!nuclearStain)
+    oMarker*=1-(stainMode==='bcl2'?sstep(0.14,1.18,hn):sstep(0.38,1.85,hn));
   oE+=0.105*secDetail*speck(x/3,y/3);
   oH=hn*(1-0.157*sstep(0.44,1.3,px)-0.071*sstep(1.3,3.7,px))
 }
 function lpMean(f){
   switch(stainMode){
-    case 'cd20':return mix(0.054,0.353,f);
+    case 'cd20':return mix(0.068,0.442,f);
     case 'pax5':return mix(0.055,0.331,f);
-    case 'cd3':return mix(0.36,0.077,f);
-    case 'pd1':return 0.023;
+    case 'cd3':return mix(0.462,0.096,f);
+    case 'pd1':return 0.042;
     case 'bcl2':return 0.342;
     case 'ki67':return 0.017;
     case 'cd30':return 0.003*(1-f);
@@ -151,7 +152,11 @@ function lpNode(x,y,px,d,o){
   if(nodeStain){
     const mean=lpMean(inside);
     oMarker=mix(mean,oMarker,w);
-    if(!nuclearStain)oMarker*=1+0.43*det(px,2.3,6.8)*sstep(0.36,1.9,px);
+    if(!nuclearStain){
+      // Broader deposits need less compensation at intermediate power.
+      const gain=stainMode==='cd3'?0.18:stainMode==='cd20'?0.24:0.43;
+      oMarker*=1+gain*det(px,2.3,6.8)*sstep(0.36,1.9,px)
+    }
     if(nuclearStain)oH*=1-mean*((1-w)*(1.56+2.52*w)+0.23*w*sstep(0.48,1.55,px))
   }
 }

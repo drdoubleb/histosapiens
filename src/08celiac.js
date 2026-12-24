@@ -6,11 +6,9 @@ function celiacField(k){
   const depth=k<1000?mn(k-174,804-k):k<1700?mn(k-1440,1641-k):mn(k-1761,2040-k);
   return depth<0?0:sstep(-16,66,depth)
 }
-// A brown rim in CD3-positive lymphocytes, with blue hematoxylin in the
-// nucleus. Use the same reaction in the untreated case and the control.
+// Keep the same membranous and cytoplasmic reaction in the case and control.
 function gutCD3(d,r,px,w){
-  const c=aa(r-d,px+0.16);
-  oMarker=mx(oMarker,w*c*(0.94-0.66*nM))
+  oMarker=mx(oMarker,w*(1-0.85*nM)*surfaceDAB(r-d,px,0.65))
 }
 // One interval between open crypts includes two blind gland profiles.
 // The rounded shoulder joins the vertical wall of the open crypt. Its
