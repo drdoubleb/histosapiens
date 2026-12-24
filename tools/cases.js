@@ -61,6 +61,7 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     // drawn on one anatomy must switch to it and return to it on comparison.
     for(const [query,id] of [['pancreatic ductal adenocarcinoma','pdac'],['classic Hodgkin lymphoma','chl'],
         ['NLP Hodgkin','nlphl'],['NLPBL','nlphl'],['popcorn cells','nlphl'],['systemic mastocytosis','sm'],['mastocytoma','mastocytoma'],['plasmablastic lymphoma','pbl'],
+        ['osteoporosis','osteoporosis'],['marble bone disease','osteopetrosis'],['hip fracture','hip-fracture'],['monosodium urate','gout'],
         ['infectious endocarditis','endocarditis'],['Gram stain','endocarditis'],['PFE','pfe'],['papillary fibroelastoma','pfe'],['atrial myxoma','myxoma'],
         ['multiple myeloma','myeloma'],['myeloma with AL amyloidosis','myeloma-al'],
         ['ovarian cancer','hgsc'],['myxofibrosarcoma','mfs'],['low-grade fibromyxoid sarcoma','lgfms'],
@@ -118,6 +119,8 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     // Search goes straight to the teaching stain. Step back to H&E,
     // then let auto-play choose the stain at the next finding.
     const selectedStain=()=>pg.evaluate(()=>histo.stain());
+    await visit('Negative birefringence');
+    assert.equal(await selectedStain(),'urate');
     await visit('Gram-positive cocci');
     assert.equal(await selectedStain(),'gram');
     await visit('Neurofibrillary tangle');
@@ -199,6 +202,8 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     await pg.setViewportSize({width:360,height:640});
     await pg.addInitScript(()=>{window.Worker=function(){throw Error('no workers')}});
     await load();await pg.click('#hide');await pg.click('#pathways');
+    // Lupus and amyloidosis can fall beyond the first page of Conditions.
+    await pg.selectOption('#systemChoice','Multisystem');
     await pg.click('[data-case="lupus"]');await wait('lupus');
     assert.equal(await pg.evaluate(()=>histo.workers()),0);
     const diseased=await field();

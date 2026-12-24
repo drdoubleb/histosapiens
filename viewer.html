@@ -216,6 +216,7 @@ body.bare #side{display:none} body.bare #hide{display:block}
 .stains button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--eosin)}
 .stains [data-stain=congo]::before{background:#ff8463}
 .stains [data-stain=polarized]::before{background:#b5dc69}
+.stains [data-stain=urate]::before{background:linear-gradient(120deg,#ffe363 45%,#69d6ff 55%)}
 .stains .immunostain::before{background:#c38c60}
 .stains [data-stain=afb]::before{background:#ff4264}
 .stains [data-stain=giemsa]::before{background:#8883ed}
@@ -721,7 +722,7 @@ function draw(){
   const X=mm=>(mm*1000-view.x)/sd+cw/2,Y=mm=>(mm*1000-view.y)/sd+ch/2;
   const sx0=X(SL.x0),sy0=Y(SL.y0),sx1=X(SL.x1),sy1=Y(SL.y1),rad=Math.min(14000,(SL.x1-SL.x0)*30)/sd;   // corners in proportion on a small slide
   // slide glass with a soft drop shadow; when the view lies wholly inside the slide there is no edge to draw and nothing to clip
-  const glass=stain==='polarized'?'#07090d':'#f7f6f9';
+  const glass=stain==='polarized'?'#07090d':stain==='urate'?'#c12a73':'#f7f6f9';
   const edge=sx0>-60*dpr||sy0>-60*dpr||sx1<cw+60*dpr||sy1<ch+60*dpr;
   ctx.save();
   if(edge){ctx.save();ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=40*dpr;ctx.shadowOffsetY=10*dpr;ctx.fillStyle=glass;

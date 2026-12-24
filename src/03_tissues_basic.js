@@ -578,7 +578,7 @@ function marrow(x,y,px,red){
     if(group&&mpnProfile(group,x,y,px))return
   }else if(px<8){voro(x,y,200,0.9,38);const hm=h2(vI,vJ,39);
     if(hm<(aml||mm?0.12:0.9)&&vF<34&&cellInr(vI,vJ,200,0.9,38)>23){mDx=vDx;mDy=vDy;const r=vF,cx=x-mDx,cy=y-mDy;
-      if(fatRoom(cx,cy)>3&&trabN(cx,cy)>0.15){mk=true;
+      if(fatRoom(cx,cy)>3&&trabN(cx,cy)>(boneMode>0?mx(0.15,mwTh+0.065):0.15)){mk=true;
         if(r<21){gLab='Megakaryocyte';const c=aa(19-r,px);
           const a=hm*90,d1=hyp(mDx-5*cos(a),mDy-5*sin(a)),d2=hyp(mDx+4*cos(a+1),mDy+4*sin(a+1)),d3=hyp(mDx-3*cos(a+2.4),mDy+5*sin(a+2.4)),d4=hyp(mDx+1,mDy-1);
           const dm=mn(mn(d1,d2),mn(d3,d4));
@@ -784,12 +784,23 @@ function trabLine(x,y,px,d,w){
 // hollowing a shallow bay in the underlying lamellae. Anchor it to an
 // 80 µm square that includes the entire cell and its clearance halo.
 let ocNear=0,ocX=0,ocY=0,ocNX=0,ocNY=0;
-function ocClear(x,y){const dx=x-ocX,dy=y-ocY;return (hyp((dx*ocNY-dy*ocNX)/17,(dx*ocNX+dy*ocNY)/11)-1)*11}
+function ocClear(x,y){
+  const dx=x-ocX,dy=y-ocY;
+  if(ocNear===2)return (hyp((dx*ocNY-dy*ocNX)/22,(dx*ocNX+dy*ocNY)/14)-1)*14;
+  return (hyp((dx*ocNY-dy*ocNX)/17,(dx*ocNX+dy*ocNY)/11)-1)*11
+}
 function osteoclast(x,y,px,a0,shp,ct,dep,red){
   const i=floor(x/80),j=floor(y/80),h=hi(i,j,1117),cx=(i+0.5+((h&65535)/65536-0.5)*0.29)*80,cy=(j+0.5+((h>>>16)/65536-0.5)*0.29)*80;
   const dx=x-cx,dy=y-cy;
   if(dx*dx+dy*dy>27*27)return false;
   const v=trabA(cx,cy);
+  // In the metabolic cases the thickness also varies along a single
+  // trabecula. Choose the entire cell using its centre's threshold.
+  if(boneMode){
+    a0=0.07*densityScale(cx,cy,1);
+    if(a0<0.02)return false;
+    if(boneMode>0)return marbleClast(x,y,px,shp,ct,dep,red,cx,cy,v,a0)
+  }
   if(abs(v)<a0||abs(v)>a0+0.025)return false;
   const d=trabD(cx,cy,a0,abs(v));
   if(d<3.5||d>8.5)return false;
@@ -810,6 +821,10 @@ function osteoclast(x,y,px,a0,shp,ct,dep,red){
   oH+=0.09+m*mix(0.23,hn,w);return true;
 }
 function bone(x,y,px,dep,ct,red,tr,shp){ // tr: how much spongy bone the marrow space holds (1, or less in the shaft of a long bone); shp: the bone's outline, where it has one
+  if(boneMode&&dep>=0.07&&ct<=5)return densityBone(x,y,px,dep,ct,red,tr===undefined?1:tr,shp);
+  boneSection(x,y,px,dep,ct,red,tr,shp)
+}
+function boneSection(x,y,px,dep,ct,red,tr,shp,spongiosa){
   if(dep<0.07){
     gLab='Periosteum';
     // A thin, more cellular inner layer on the deep side of the fibres.
@@ -854,8 +869,8 @@ function bone(x,y,px,dep,ct,red,tr,shp){ // tr: how much spongy bone the marrow 
   // Use a distinct key for the AML variant of each marrow mix so
   // the same choice applies to the lining cells and marrow spaces.
   if(pathOn('aml'))red+=2;
-  if(px<5&&k===1&&abs(n-a0)<0.085&&osteoclast(x,y,px,a0,shp,ct,dep,red))return;
-  if(px<=7.5){sh=c=sstep(a0,(0.07-mx(0.0012,0.0016*px))*k,n);   // (the edge of a trabecula is sharp at high power)
+  if(px<5&&(spongiosa||!boneMode&&k===1)&&abs(n-a0)<0.085&&osteoclast(x,y,px,a0,shp,ct,dep,red))return;
+  if(px<=7.5){sh=c=sstep(a0,boneMode?a0-mn(a0,mx(0.0012,0.0016*px)):(0.07-mx(0.0012,0.0016*px))*k,n);   // (the edge of a trabecula is sharp at high power)
     if(n>a0-0.012&&n<a0+0.03){dB=trabD(x,y,a0,n);if(px>=4)ob=bandC(dB,0,liningWidth(x,y),px)}}   // (0.03: the field never changes fast enough for the row to reach further)
   else{const w=0.064*k;
     if(n<w+0.014+0.0014*px){const h=px*0.5,g=0.48*hyp(trabA(x+h,y)-trabA(x-h,y),trabA(x,y+h)-trabA(x,y-h)),dl=mx(0.006*k,g),d2=dl*dl,   // (further than that from a trabecula, a pixel holds none of it)

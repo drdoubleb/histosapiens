@@ -292,7 +292,7 @@ function setSlideCase(id,value=stain){
   if(c){
     $('caseTitle').textContent=c.name+(c.detail?' · '+c.detail:'');
     const choices=comparisonGroups.get(c)||[c];
-    $('comparison').classList.toggle('multi',choices.length>2);
+    $('comparison').classList.toggle('multi',choices.length>2||c.compareGroup==='bone-density');
     $('comparison').classList.toggle('matched',!!c.normalCase&&choices.length>1);
     comparisonButtons.forEach((b,i)=>{
       const item=choices[i];

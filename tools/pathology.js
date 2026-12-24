@@ -60,12 +60,12 @@ for(const c of cases){
   const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
   if(['pbl','angiofibroma','lichen-sclerosus','bcc','okc','lisch','naegleria','earlycolon'].includes(c.id))assert.deepEqual(sections,[1],c.id);
-  if(['endocarditis','pfe','myxoma','sm','mastocytoma','nlphl','acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','oa','pv','et','pre-pmf','pmf','cml','mfs','lgfms','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
+  if(['hip-fracture','gout','endocarditis','pfe','myxoma','sm','mastocytoma','nlphl','acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','oa','pv','et','pre-pmf','pmf','cml','mfs','lgfms','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(['cortical-tuber','subependymal-nodule','aml-renal','pheochromocytoma','cmtc','dicer1','ppb','cystic-nephroma','slct','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(c.id==='nf2')assert.deepEqual(sections,[0,2],c.id);
   if(c.id==='ependymoma')assert.deepEqual(sections,[2],c.id);
   if(c.id==='gorlin')assert.deepEqual(sections,[1,0],c.id);
-  if(['tsc','lfs','nf1','fap','hgsc','uc','crohn'].includes(c.id))assert.deepEqual(sections,[0,1],c.id)
+  if(['osteoporosis','osteopetrosis','tsc','lfs','nf1','fap','hgsc','uc','crohn'].includes(c.id))assert.deepEqual(sections,[0,1],c.id)
 }
 // Previously shared links should still reach the same tissue, even if
 // a finding has a new caption, position or place in its itinerary.
@@ -233,7 +233,7 @@ E.setPathology('');
 if(!focused){
 for(const mode of E.stains.keys()){
   E.setStain(mode);
-  const rgba=new Uint8ClampedArray(4),glass=mode==='polarized'?[7,9,13]:[247,246,249];
+  const rgba=new Uint8ClampedArray(4),glass=mode==='polarized'?[7,9,13]:mode==='urate'?[193,42,115]:[247,246,249];
   E.renderTile(-500000,-500000,1,1,rgba);
   assert.deepEqual(Array.from(rgba),[...glass,255]);
   assert.deepEqual(E.identify(-500000,-500000,1).rgb,glass)
@@ -403,6 +403,8 @@ const markers={
   celiac:/Celiac disease · /,alzheimers:/Alzheimer · /,oa:/Osteoarthritis · /,
   mfs:/Myxofibrosarcoma · /,lgfms:/LGFMS · /,
   nlphl:/NLPHL · /,sm:/Systemic mastocytosis · /,mastocytoma:/Mastocytoma · /,pbl:/Plasmablastic lymphoma · /,
+  osteoporosis:/Osteoporosis · /,osteopetrosis:/Osteopetrosis · /,
+  'hip-fracture':/Femoral neck fracture · /,gout:/Gout · /,
   endocarditis:/Infective endocarditis · /,pfe:/Fibroelastoma · /,myxoma:/Cardiac myxoma · /,
   reactive:/Reactive node · /,tb:/Tuberculosis · /,giardia:/Giardia · /,
   hpylori:/H\. pylori gastritis · |Helicobacter pylori/,histoplasmosis:/Histoplasmosis · |Histoplasma capsulatum/,
@@ -446,6 +448,18 @@ const pdacAnatomy=new Map([
 // Check the specific architecture at the center of selected fields. An
 // undifferentiated patch labelled only by case would also pass markers.
 const findings=new Map([
+  ['osteoporosis/proximal-femur','expanded marrow space'],['osteoporosis/superior-cortex','thin cortex'],
+  ['osteoporosis/trabecular-bridge','expanded marrow space'],['osteoporosis/lamellae','thin trabecula'],
+  ['osteoporosis/lumbar-vertebra','thin trabecula'],['osteoporosis/vertebral-marrow','thin trabecula'],
+  ['osteopetrosis/proximal-femur','residual marrow'],['osteopetrosis/superior-cortex','cortex'],
+  ['osteopetrosis/trabecular-bridge','thick trabecula'],['osteopetrosis/lamellae','thick trabecula'],
+  ['osteopetrosis/cartilage-core','calcified cartilage'],['osteopetrosis/osteoclast','osteoclast'],
+  ['osteopetrosis/lumbar-vertebra','thick trabecula'],['osteopetrosis/vertebral-marrow','thick trabecula'],
+  ['hip-fracture/femoral-neck','fibrin'],['hip-fracture/superior-cortex','hematoma'],['hip-fracture/inferior-cortex','broken cortex'],
+  ['hip-fracture/hemarthrosis','blood in joint'],['hip-fracture/trabecula','broken trabecula'],
+  ['hip-fracture/bone-fragment','bone fragment'],['hip-fracture/fracture-hematoma','hematoma'],
+  ['gout/tophi','urate deposit'],['gout/erosion','erosion margin'],['gout/tophus','histiocytes'],
+  ['gout/giant-cell','giant cell'],['gout/clefts','urate deposit'],['gout/urate-crystals','urate deposit'],
   ['endocarditis/mitral-valve','fibrin'],['endocarditis/attachment','valve injury'],
   ['endocarditis/neutrophils','neutrophil'],['endocarditis/fibrin','fibrin'],['endocarditis/mass-detail','bacterial colonies'],
   ['endocarditis/gram-positive-cocci','bacterial colonies'],
@@ -833,6 +847,7 @@ if(selected.some(c=>c.id==='scd')){
 // Keep shared cameras aligned across the valve masses and each nodal
 // comparison, even when the two tours have different lengths.
 for(const [group,expected,fields] of [
+  ['bone-density',['osteoporosis','osteopetrosis'],['proximal-femur','superior-cortex','trabecular-bridge','lamellae','lumbar-vertebra','vertebral-marrow']],
   ['mitral',['endocarditis','pfe'],['mitral-valve','attachment','mass-detail']],
   ['nodes',['fl','reactive'],['supraclavicular-node','follicle-comparison']],
   ['hodgkin',['chl','nlphl'],['supraclavicular-node','follicle-comparison','mixed-infiltrate','reed-sternberg-cell']]
