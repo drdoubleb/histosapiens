@@ -61,6 +61,7 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     // drawn on one anatomy must switch to it and return to it on comparison.
     for(const [query,id] of [['pancreatic ductal adenocarcinoma','pdac'],['classic Hodgkin lymphoma','chl'],
         ['NLP Hodgkin','nlphl'],['NLPBL','nlphl'],['popcorn cells','nlphl'],['systemic mastocytosis','sm'],['mastocytoma','mastocytoma'],['plasmablastic lymphoma','pbl'],
+        ['infectious endocarditis','endocarditis'],['PFE','pfe'],['papillary fibroelastoma','pfe'],['atrial myxoma','myxoma'],
         ['multiple myeloma','myeloma'],['myeloma with AL amyloidosis','myeloma-al'],
         ['ovarian cancer','hgsc'],['myxofibrosarcoma','mfs'],['low-grade fibromyxoid sarcoma','lgfms'],
         ['Polycythaemia','pv'],['Essential thrombocythemia','et'],['prefibrotic PMF','pre-pmf'],['prePMF','pre-pmf'],['PMF','pmf'],['BCR::ABL1','cml'],

@@ -10,7 +10,7 @@ Choose a case, then move through **Findings** with the arrows. The selected case
 
 Switching between related cases keeps your position and magnification. If only one case has a finding at that stop, the other opens at the same coordinates with no finding selected. For example, **Early** and **Advanced** glottic carcinoma have different tours.
 
-In each two-row comparison, both rows use the same plane, coordinates and scale. The row labels identify the tissue or stain. For example, the AFB plate has H&E above and the same field in AFB below. Switch between **Normal** and **Pathology** or the case name to repeat the comparison anywhere on the slide. On a phone or with the side panel closed, tap the diagnosis at the top to see all matched cases and the normal comparison. For a single diagnosis, ⇄ switches directly between the case and normal tissue.
+In comparisons with Normal or a different stain, both rows use the same plane, coordinates and scale. The [cardiac tumor plate](#comparing-the-two-cardiac-tumors) shows two different sites at matching magnifications. The row labels identify the tissue or stain. For example, the AFB plate has H&E above and the same field in AFB below. Switch between **Normal** and **Pathology** or the case name to repeat the comparison anywhere on the slide. On a phone or with the side panel closed, tap the diagnosis at the top to see all matched cases and the normal comparison. For a single diagnosis, ⇄ switches directly between the case and normal tissue.
 
 Each finding opens in H&E or the stain that shows its teaching point. On a phone, tap the stain name next to the diagnosis to see the available stains and the modeled targets. The sidebar also has the full stain panel. Comparing diagnoses keeps the field and stain fixed unless the new case lacks that stain, in which case it opens in H&E. Moving to the next or previous finding selects its recommended stain. A shared link can specify a different stain, including H&E.
 
@@ -592,6 +592,36 @@ In the left upper pole, a pale mass with foci of hemorrhage displaces the usual 
 ![Clear cell carcinoma and a continuous tumor thrombus extending into the left renal vein](rcc.webp)
 
 Trace the tumor from the kidney into an upper-pole venous tributary and along the left renal vein. Blood remains visible around the free end. Zoom in there to identify the same clear cells and capillaries. This is a continuous intravascular extension of the primary. It ends short of the inferior vena cava. The tributary is drawn for this section of the case only.
+
+## Mitral valve masses
+
+Open the [anterior mitral leaflet](https://www.drdoubleb.com/histosapiens/#case=endocarditis&finding=mitral-valve) under **Cardiovascular**. Switch among **IE** (infective endocarditis), **PFE** (papillary fibroelastoma) and **Normal**. Both masses arise on the atrial face of the leaflet in these separate examples. A fibroelastoma here [can mimic a vegetation on echocardiography](https://pmc.ncbi.nlm.nih.gov/articles/PMC4505094/).
+
+![The same anterior leaflet, attachment, spongiosa and high-power field in Normal, infective endocarditis and papillary fibroelastoma](mitral-masses.webp)
+
+**Start at the [attachment](https://www.drdoubleb.com/histosapiens/#case=endocarditis&finding=attachment).** In active bacterial endocarditis a broad, irregular vegetation erodes the leaflet. Follow the neutrophils into the [spongiosa](https://www.drdoubleb.com/histosapiens/#case=endocarditis&finding=neutrophils), the loose middle layer. That layer is intact beneath the narrow stalk of the fibroelastoma. Compare the third column above with Normal.
+
+**Compare the [last column](https://www.drdoubleb.com/histosapiens/#case=endocarditis&finding=mass-detail).** In IE, look for granular purple colonies beside the lobulated nuclei of neutrophils. Elsewhere, [strands of fibrin](https://www.drdoubleb.com/histosapiens/#case=endocarditis&finding=fibrin) trap red cells. This H&E example leaves the bacterial species unspecified. For a separate example of sterile vegetations on both sides of the leaflet, see [Libman–Sacks endocarditis in lupus](https://www.drdoubleb.com/histosapiens/#case=lupus&finding=libman-sacks-endocarditis).
+
+Switch to **PFE** at the high-power comparison. A single frond crosses the field. Its pink fibroelastic core has no vessels. Follow the [branching fronds](https://www.drdoubleb.com/histosapiens/#case=pfe&finding=fronds) to an [oval profile cut across](https://www.drdoubleb.com/histosapiens/#case=pfe&finding=cross-section). A pale myxoid layer separates the core from the [single layer of endothelial cells](https://www.drdoubleb.com/histosapiens/#case=pfe&finding=endothelium). The blood between the fronds lies outside the tumor.
+
+## Cardiac myxoma
+
+Open the [left atrium](https://www.drdoubleb.com/histosapiens/#case=myxoma&finding=atrial-mass). A pale, lobulated mass occupies much of the chamber. Follow its [vascular stalk](https://www.drdoubleb.com/histosapiens/#case=myxoma&finding=stalk-vessel) to the medial wall. Switch to **Normal** at the attachment to locate the endocardial lining. The underlying myocardium is preserved.
+
+![Left atrium with and without a myxoma, showing the stalk insertion, myxoid matrix and tumor cells cuffing a small vessel](cardiac-myxoma.webp)
+
+In the loose matrix, look for isolated spindle and stellate cells. In a [more cellular area](https://www.drdoubleb.com/histosapiens/#case=myxoma&finding=lepidic-cuff), trace the irregular rings of plump myxoma cells around a small vessel. Compare [fresh hemorrhage](https://www.drdoubleb.com/histosapiens/#case=myxoma&finding=hemorrhage) with the [coarse brown hemosiderin in macrophages](https://www.drdoubleb.com/histosapiens/#case=myxoma&finding=hemosiderin) left by earlier bleeding.
+
+Most sporadic myxomas arise on the left atrial side of the septum near the fossa ovalis. This projection shows the medial wall and leaves the fossa outside the cut. [Valvular myxomas are rare](https://pmc.ncbi.nlm.nih.gov/articles/PMC11905437/), so the myxoma has its own Normal comparison.
+
+### Comparing the two cardiac tumors
+
+Each column shows the same magnification at the two sites. In the last column, find the red cells. They surround a solid frond in the fibroelastoma. In the myxoma, a ring of tumor cells surrounds a vessel with red cells inside it.
+
+![Papillary fibroelastoma on the mitral valve above and left atrial myxoma below, compared at four magnifications](cardiac-tumors.webp)
+
+[Review the usual sites and histology of the two cardiac tumors.](https://pmc.ncbi.nlm.nih.gov/articles/PMC10382990/)
 
 ## Atherosclerosis
 

@@ -60,7 +60,7 @@ for(const c of cases){
   const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
   if(['pbl','angiofibroma','lichen-sclerosus','bcc','okc','lisch','naegleria','earlycolon'].includes(c.id))assert.deepEqual(sections,[1],c.id);
-  if(['sm','mastocytoma','nlphl','acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','oa','pv','et','pre-pmf','pmf','cml','mfs','lgfms','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
+  if(['endocarditis','pfe','myxoma','sm','mastocytoma','nlphl','acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','oa','pv','et','pre-pmf','pmf','cml','mfs','lgfms','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(['cortical-tuber','subependymal-nodule','aml-renal','pheochromocytoma','cmtc','dicer1','ppb','cystic-nephroma','slct','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(c.id==='nf2')assert.deepEqual(sections,[0,2],c.id);
   if(c.id==='ependymoma')assert.deepEqual(sections,[2],c.id);
@@ -403,6 +403,7 @@ const markers={
   celiac:/Celiac disease · /,alzheimers:/Alzheimer · /,oa:/Osteoarthritis · /,
   mfs:/Myxofibrosarcoma · /,lgfms:/LGFMS · /,
   nlphl:/NLPHL · /,sm:/Systemic mastocytosis · /,mastocytoma:/Mastocytoma · /,pbl:/Plasmablastic lymphoma · /,
+  endocarditis:/Infective endocarditis · /,pfe:/Fibroelastoma · /,myxoma:/Cardiac myxoma · /,
   reactive:/Reactive node · /,tb:/Tuberculosis · /,giardia:/Giardia · /,
   hpylori:/H\. pylori gastritis · |Helicobacter pylori/,histoplasmosis:/Histoplasmosis · |Histoplasma capsulatum/,
   naegleria:/Naegleria · |Naegleria fowleri trophozoite/,hsv:/Herpes (?:esophagitis|encephalitis) · |infected (?:squamous )?cell|viral inclusion/i,
@@ -445,6 +446,13 @@ const pdacAnatomy=new Map([
 // Check the specific architecture at the center of selected fields. An
 // undifferentiated patch labelled only by case would also pass markers.
 const findings=new Map([
+  ['endocarditis/mitral-valve','fibrin'],['endocarditis/attachment','valve injury'],
+  ['endocarditis/neutrophils','neutrophil'],['endocarditis/fibrin','fibrin'],['endocarditis/mass-detail','bacterial colonies'],
+  ['pfe/mitral-valve','fibroelastic core'],['pfe/attachment','stalk'],['pfe/fronds','fibroelastic core'],
+  ['pfe/cross-section','fibroelastic core'],['pfe/endothelium','endothelium'],['pfe/mass-detail','fibroelastic core'],
+  ['myxoma/atrial-mass','myxoid matrix'],['myxoma/stalk-vessel','stalk vessel'],['myxoma/attachment','fibrous stalk'],
+  ['myxoma/myxoid-matrix','myxoid matrix'],['myxoma/lepidic-cuff','perivascular cuff'],
+  ['myxoma/hemorrhage','hemorrhage'],['myxoma/hemosiderin','hemosiderin'],
   ['sm/mast-cell-aggregates','mast cell aggregate'],['sm/mast-cell-trabecula','mast cell aggregate'],
   ['sm/spindled-mast-cells','spindled mast cell'],['sm/marrow-eosinophils','eosinophil'],
   ['sm/marrow-tryptase','ovoid mast cell'],['sm/aberrant-cd25','ovoid mast cell'],
@@ -555,6 +563,7 @@ const findings=new Map([
 // Some views are centred between two lesions, or frame the organ beside one.
 // Test the lesion inside the frame.
 const probes=new Map([
+  ['endocarditis/attachment',[41.77,455.8]],
   ['sm/flank-skin',[157.04,693.315]],['mastocytoma/follicle-displacement',[157.9,693.09]],
   ['cmtc/multifocal-cmtc',[-22.1,270]],['fap/multifocal-cmtc',[-22.1,270]],
   ['ecd/knees',[105,1180]],['ecd/perirenal-tissue',[112.8,752]],
@@ -820,17 +829,18 @@ if(selected.some(c=>c.id==='scd')){
     assert.deepEqual(marrow(),before)
   }
 }
-// Compare the architecture and the same large-cell field in the two
-// Hodgkin cases. FL keeps its own matched reactive follicle comparison.
+// Keep shared cameras aligned across the valve masses and each nodal
+// comparison, even when the two tours have different lengths.
 for(const [group,expected,fields] of [
+  ['mitral',['endocarditis','pfe'],['mitral-valve','attachment','mass-detail']],
   ['nodes',['fl','reactive'],['supraclavicular-node','follicle-comparison']],
   ['hodgkin',['chl','nlphl'],['supraclavicular-node','follicle-comparison','mixed-infiltrate','reed-sternberg-cell']]
 ]){
-  const nodes=cases.filter(c=>c.compareGroup===group);
-  assert.deepEqual(nodes.map(c=>c.id),expected);
-  assert.deepEqual(nodes[0].stains,nodes[1].stains);
+  const pair=cases.filter(c=>c.compareGroup===group);
+  assert.deepEqual(pair.map(c=>c.id),expected);
+  assert.deepEqual(pair[0].stains,pair[1].stains);
   for(const id of fields){
-    const positions=nodes.map(c=>{const {x,y,w,h,pl}=c.stops.find(s=>s.id===id);return [x,y,w,h,pl]});
+    const positions=pair.map(c=>{const {x,y,w,h,pl}=c.stops.find(s=>s.id===id);return [x,y,w,h,pl]});
     assert.deepEqual(positions[0],positions[1],id)
   }
 }

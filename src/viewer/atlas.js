@@ -455,6 +455,9 @@ function candidates(points,tissues,s){
     const local=root===focus;
     const usePart=part&&!(part==='Blood'&&root==='Pulmonary artery')&&
       (close||region&&(s<15||s<=100&&(plane===2||regionalPart.test(part)))||local&&s<320&&largeRegion.test(part));
+    // Keep the valve and atrium pins on native tissue. At low power
+    // the mass already has its own finding pin at the teaching site.
+    if(!usePart&&/^(?:Fibroelastoma|Infective endocarditis|Cardiac myxoma) · /.test(part))continue;
     if(p.foldName){
       // Only label the groove over CSF and the gyrus over cortex.
       const groove=/sulcus|fissure/i.test(p.foldName);

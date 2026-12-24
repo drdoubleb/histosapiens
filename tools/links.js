@@ -98,11 +98,12 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     // Compare a single field on a stable link. Changing cases should keep
     // the stain selected and preserve both the field and the guided stop.
     for(const [first,other,labels,findings,stain] of [
+      ['pfe','endocarditis',['IE','PFE','Normal'],['mitral-valve','attachment','mass-detail'],null],
       ['reactive','fl',['FL','Reactive','Normal'],['supraclavicular-node','follicle-comparison'],'bcl2'],
       ['nlphl','chl',['cHL','NLPHL','Normal'],['supraclavicular-node','follicle-comparison','mixed-infiltrate','reed-sternberg-cell'],'pax5'],
       ['mastocytoma','sm',['Systemic','Mastocytoma','Normal'],['flank-skin','pigmented-macule','dermal-mast-cells','dermal-tryptase'],'tryptase']
     ])for(const finding of findings){
-      await hash('case='+first+'&finding='+finding+'&stain='+stain);
+      await hash('case='+first+'&finding='+finding+(stain?'&stain='+stain:''));
       const frame=await read(desktop);
       assert.deepEqual(await desktop.locator('#comparison button:visible').allTextContents(),labels);
       for(const id of [other,first]){
@@ -111,7 +112,7 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
         await at(desktop,id,frame);
         assert.equal(await selected(desktop),c.stops.find(s=>s.id===finding).t);
         await updated({case:id,finding,stain,x:null});
-        assert.equal(await desktop.locator('#stains button:visible').count(),c.stains.length+1)
+        assert.equal(await desktop.locator('#stains button:visible').count(),c.stains?c.stains.length+1:0)
       }
       await desktop.click('#showNormal');await at(desktop,'',frame);
       await updated({case:first,stain,normal:'1',finding});

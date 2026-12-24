@@ -131,6 +131,9 @@ Run individual scripts from the root with `node tools/<script>`. In [check.js](c
 | `reactive.js` | Checks B and T cell distributions, germinal center polarity, immunoblasts and granulocytes in reactive and normal nodes. |
 | `fl-stains.js` | Checks the follicular lymphoma panel in nodes and paratrabecular aggregates for both anatomies. |
 | `chl-stains.js` | Checks Reed–Sternberg, mononuclear and lacunar cells against background controls and shifted tile crops. |
+| `tests/endocarditis.js` | Checks bacterial colonies, acute inflammation, damage to the anterior mitral leaflet and spared valve tissue. |
+| `tests/pfe.js` | Follows a stalk and a cross section of a papilla, then compares the same leaflet with infective endocarditis and Normal. |
+| `tests/myxoma.js` | Checks the atrial attachment, vascular stalk, perivascular cuffs, hemorrhage and adjacent cardiac tissue. |
 | `tests/nlphl.js` | Compares LP and Reed–Sternberg cells, T-cell rosettes, B-cell nodules and the pressure on adjacent tissue. |
 | `tests/mastocytosis.js` | Checks marrow aggregates, skin involvement, tryptase and CD25 against nearby controls. |
 | `tests/mastocytoma.js` | Checks the raised dermal plaque, mast cells, tryptase and adjacent skin. |

@@ -100,4 +100,12 @@ ka();skin();
 assert.ok(!spleen.remnant&&!spleen.pcO&&!tumor.room);
 assert.deepEqual(rmc(),initialRmc);
 assert.deepEqual(scd(),initialScd);
+// The detailed fronds are needed only at the valve. Rebuild the same
+// oblique cut when the reader comes back after two unrelated cases.
+const frond=()=>sample('pfe',44.36,455.015),initialFrond=frond(),
+  pfe=ev("PL[0].lesions.get('pfe')[0].o");
+assert.ok(pfe.fan);
+ka();skin();
+assert.ok(!pfe.fan);
+assert.deepEqual(frond(),initialFrond);
 console.log('Pathology geometry released, shared and rebuilt consistently.');
