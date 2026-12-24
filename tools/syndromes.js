@@ -219,4 +219,49 @@ function blueFraction(x,y,lo,hi){
 assert(blueFraction(57665.3,49718.1,10,18)<0.01,'nuclear-free perivascular zone');
 assert(blueFraction(57665.3,49718.1,30,42)>0.12,'outer cuff of tumor nuclei');
 assert(blueFraction(58574.8,49318.7,10,18)>0.27,'true rosette has a compact nuclear row');
-console.log('Li-Fraumeni, Gorlin, DICER1, NF1 and NF2 tissue boundaries passed.');
+
+// Compare the tissue moved by each lesion with controls beyond its reach.
+for(const sex of [0,1]){
+  E.setSex(sex);E.setPlane(0);E.setStain('');
+  const at=(x,y)=>E.identify(x,y,0.25);
+  const spared=()=>[at(-13350,62580),at(-78400,702043),at(-56300,688000),at(-69000,693000),at(76000,680000)];
+  E.setPathology('');
+  const control=spared();
+  assert.equal(at(-17000,12560).part,'Subarachnoid space');
+  assert.equal(at(-13350,62673).part,'Lateral ventricle');
+  assert.equal(at(-78290,702885).part,'Proximal tubule');
+  assert.equal(at(-62001,683800).part,'Adrenal medulla');
+  assert.equal(at(-61000,672890).part,'Adipose tissue');
+
+  E.setPathology('tsc');
+  assert.deepEqual(spared(),control);
+  assert.equal(at(-17000,12560).part,'Pia mater');
+  assert.equal(at(-17000,12950).part,'Cortical tuber · disorganized cortex');
+  assert.equal(at(-13350,62673).part,'Subependymal nodule · displaced ependyma');
+  assert.equal(at(14250,62500).part,'Subependymal nodule · glial cells');
+  assert.equal(at(-78290,702885).part,'Glomerular tuft');
+  assert.deepEqual([-77840,-77800,-77740,-77725,-77700].map(x=>at(x,710800).part.split(' · ').at(-1)),
+    ['mature fat','smooth muscle','thick vessel wall','endothelium','vascular lumen']);
+
+  // The adrenal mass displaces the cortex while the vein, distal limb
+  // and contralateral adrenal remain unchanged in the combined case.
+  E.setPathology('vhl');
+  assert.deepEqual(spared().slice(2),control.slice(2));
+  assert.equal(at(-61000,672890).part,'Zona fasciculata');
+  assert.equal(at(-61030,673250).part,'Pheochromocytoma · capsular vessel');
+  assert.equal(at(-62001,683800).part,'Pheochromocytoma · zellballen');
+  assert.equal(at(-61300,679500).part,'Pheochromocytoma · capillary');
+
+  E.setPlane(1);
+  const face=()=>[at(-109346,134172),at(-108930,134756),at(-104000,128200)],flat=face();
+  assert.equal(flat[0].organ,'Glass');
+  assert.equal(flat[1].part,'Follicular canal');
+  E.setPathology('tsc');
+  const raised=face();
+  assert.equal(raised[0].part,'Facial angiofibroma · dilated vessel');
+  assert.equal(raised[1].part,'Facial angiofibroma · stellate fibroblast');
+  assert.deepEqual(raised[2],flat[2]);
+  E.setPathology('angiofibroma');assert.deepEqual(face(),raised);
+  E.setPathology('');assert.deepEqual(face(),flat)
+}
+console.log('Li-Fraumeni, Gorlin, DICER1, NF1, NF2, TSC and VHL tissue boundaries passed.');

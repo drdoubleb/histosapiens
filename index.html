@@ -2314,6 +2314,10 @@ s:"Trace the collecting ducts from left to right across the hemorrhagic margin. 
 s:"Find pointed red cells lying lengthwise in a narrow vessel. Low oxygen tension and high osmolality favor sickling in the renal medulla. Obstruction of these vessels can deprive the papilla of its blood supply."},
 {id:'renal-medullary-carcinoma',t:"Renal medullary carcinoma (RMC)",site:"Right kidney",x:-89.8,y:754,w:35200,pl:0,
 s:"This rare, aggressive cancer occurs mainly in people with sickle cell trait (HbAS). It is exceptionally rare in HbSS. Find the irregular mass in the medulla, separate from the infarct at the papillary tip on the right."},
+{id:'bowed-tubules',t:"Displaced medullary tubules",site:"Right kidney",x:-97.118,y:752.46,w:3280,pl:0,
+s:"Switch to Normal and follow the parallel tubules. With the tumor present, whole bundles bow around its edge and crowd together. Irregular tongues of carcinoma extend between them."},
+{id:'entrapped-duct',t:"Entrapped collecting duct",site:"Right kidney",x:-96.782,y:752.86,w:640,pl:0,
+s:"Follow the tubules from the right into the pink scar. A narrow collecting duct and blood-filled vasa recta remain between nests of carcinoma. Try INI1 to highlight the nuclei of the surviving tubules."},
 {id:'reticular-growth',t:"Reticular growth",site:"Right kidney",x:-90.386,y:754.701,w:920,pl:0,
 s:"Follow the branching cords of tumor cells around small irregular spaces. Neutrophils collect in some of these spaces. Dense pink collagen surrounds the infiltrating nests."},
 {id:'rhabdoid-cells',t:"Rhabdoid tumor cells",site:"Right kidney",x:-90.386,y:754.708,w:162,pl:0,
@@ -2655,10 +2659,14 @@ members:['bcc','okc','dnmb'],stains:['reticulin']},
 aliases:'Cowden syndrome PHTS PTEN hamartoma cancer predisposition',
 summary:'This example of Cowden syndrome combines five lesions. Each can occur separately. The combination illustrates a variable inherited predisposition.',
 members:['trichilemmoma','papilloma','polyp','nodules','lhermitte']},
-{id:'vhl',name:'Von Hippel–Lindau syndrome',short:'VHL',detail:'VHL',type:'Syndromes',system:'Multisystem',
-aliases:'VHL von Hippel Lindau disease inherited clear cell RCC cysts hemangioblastoma pancreas kidney cerebellum',
-summary:'This example of von Hippel–Lindau disease brings together bilateral clear cell renal tumors, kidney and pancreatic cysts, a serous cystadenoma and a cerebellar hemangioblastoma. The combination varies between patients.',
-members:['renal-vhl','serous-cystadenoma','hemangioblastoma']},
+{id:'tsc',name:'Tuberous sclerosis complex',short:'TSC',detail:'TSC1 · TSC2',type:'Syndromes',system:'Multisystem',
+aliases:'TSC TSC1 TSC2 tuberous sclerosis complex Bourneville disease hamartin tuberin mTOR',
+summary:'Loss of TSC1 or TSC2 function increases mTOR signaling. Follow a cortical tuber and subependymal nodules in the brain, bilateral renal angiomyolipomas and facial angiofibromas. The findings and their age of onset vary.',
+members:['cortical-tuber','subependymal-nodule','aml-renal','angiofibroma']},
+{id:'vhl',name:'Von Hippel–Lindau syndrome',short:'VHL',detail:'VHL · Type 2B',type:'Syndromes',system:'Multisystem',
+aliases:'VHL von Hippel Lindau disease type 2B inherited clear cell RCC cysts hemangioblastoma pancreas kidney cerebellum adrenal',
+summary:'This example combines bilateral clear cell renal tumors, renal and pancreatic cysts, a serous cystadenoma and a cerebellar hemangioblastoma with an adrenal pheochromocytoma. Pheochromocytoma and clear cell renal carcinoma together suggest the type 2B pattern.',
+members:['renal-vhl','serous-cystadenoma','hemangioblastoma','pheochromocytoma']},
 {id:'fap',name:'Familial adenomatous polyposis',short:'FAP',detail:'FAP',type:'Syndromes',system:'Multisystem',
 aliases:'FAP APC colorectal cancer colon polyps inherited duodenum retina pigmented ocular fundus lesions CHRPE',
 summary:'Classic FAP is caused by a germline pathogenic variant in APC. This example shows more than a hundred colorectal adenomas, two duodenal adenomas, a colon cancer and several pigmented lesions of the retina.',
@@ -2685,6 +2693,87 @@ s:"The polyps continue around the bend of the sigmoid colon. Compare their numbe
 s:"Look along the outer edge of the retina for separate patches of dark pigment. In FAP these lesions are often multiple and bilateral. This section shows one eye."},
 {id:'retinal-pigment-epithelium',t:"Retinal pigment epithelium",x:-72.62,y:107.039,w:312,pl:1,
 s:"The enlarged pigment epithelial cells contain coarse melanin granules. Some form a second layer. Compare the length of the adjacent photoreceptor segments with Normal."}
+]}
+]);
+}
+{
+register([
+{id:'aml-renal',name:'Renal angiomyolipomas',short:'Angiomyolipomas',detail:'Classic angiomyolipoma',type:'Individual lesions',system:'Urinary',
+aliases:'angiomyolipoma renal AML kidney PEComa tuberous sclerosis TSC vessels smooth muscle mature fat',
+summary:'Classic renal angiomyolipomas are benign tumors with variable amounts of thick-walled vessels, smooth muscle and fat. Multiple bilateral tumors suggest tuberous sclerosis complex.',
+stops:[
+{id:'right-angiomyolipomas',t:"Right renal angiomyolipomas",site:"Right angiomyolipomas",x:-78.4,y:710.7,w:49000,h:47500,pl:0,
+s:"The pale, mottled nodule in the upper pole extends from the cortex into the medulla. Zoom out to find two smaller nodules farther down the kidney."},
+{id:'compressed-tubules',t:"Displaced renal cortex",x:-78.4,y:703.065,w:1480,pl:0,
+s:"Compare with Normal. The expanding mass flattens the tubules and glomeruli just above it. Follow the rim to see how it curves around them."},
+{id:'triphasic-tumor',t:"Three components",x:-78,y:711,w:1760,pl:0,
+s:"Look for irregular thick-walled vessels among bundles of pink smooth muscle and islands of mature fat. Processing removes the lipid, leaving large clear spaces."},
+{id:'dysmorphic-vessel',t:"Thick-walled vessel",x:-77.74,y:710.78,w:328,pl:0,
+s:"Follow the uneven wall around the red cells. Note the blunt-ended nuclei of the smooth muscle cells around the vessel and between fat cells. Abnormal vessels in these tumors can bleed."},
+{id:'left-angiomyolipomas',t:"Bilateral angiomyolipomas",site:"Left angiomyolipomas",x:101.4,y:738.6,w:111000,h:133000,pl:0,
+s:"Three more nodules lie in the left kidney. Compare the proportions of fat and muscle in the different tumors. Multiple bilateral angiomyolipomas are characteristic of tuberous sclerosis complex."}
+]}
+]);
+}
+{
+register([
+{id:'cortical-tuber',name:'Cortical tuber',short:'Cortical tuber',type:'Individual lesions',system:'Nervous',
+aliases:'TSC tuberous sclerosis complex cortical dysplasia dysmorphic neurons giant balloon cells cerebral cortex seizures',
+summary:'Cortical tubers are focal malformations of the brain in tuberous sclerosis complex. They can be a source of seizures.',
+stops:[
+{id:'cortical-tuber',t:"Cortical tuber",site:"Cortical tuber",x:-17,y:16.6,w:16800,pl:0,
+s:"Switch to Normal to trace the darker core of white matter in this right cerebral gyrus. The tuber raises the crest and blurs the boundary between gray and white matter. Gliosis extends into the white matter."},
+{id:'disordered-cortex',t:"Disordered cortex",x:-17,y:14.8,w:1220,pl:0,
+s:"Compare the orderly pyramidal neurons on Normal with the enlarged cells here. They point in different directions and mingle with small glial nuclei. The usual cortical layers are hard to follow."},
+{id:'dysmorphic-neuron',t:"Dysmorphic neuron",x:-16.984,y:15.075,w:193,pl:0,
+s:"Look for a large angular neuron with tapering processes, coarse purple clumps of Nissl substance and a prominent nucleolus. Compare its size with the nearby glial nuclei."},
+{id:'tuber-giant-cell',t:"Binucleate giant cell",x:-17.127,y:15.83,w:188,pl:0,
+s:"Near the gray–white junction, the giant cell in the center has two nuclei in abundant pink cytoplasm. Compare its rounded outline with the angular neurons on either side."}
+]},
+{id:'subependymal-nodule',name:'Subependymal nodules',short:'Subependymal nodules',type:'Individual lesions',system:'Nervous',
+aliases:'TSC tuberous sclerosis complex SEN candle guttering calcification caudothalamic groove lateral ventricles ependyma',
+summary:'Small, often calcified nodules along the lateral ventricles are characteristic of tuberous sclerosis complex.',
+stops:[
+{id:'subependymal-nodules',t:"Subependymal nodules",site:"Subependymal nodule",x:-13.35,y:64.16,w:9500,pl:0,
+s:"The larger nodule projects into the right lateral ventricle near the caudothalamic groove. Switch to Normal to locate its base, then zoom out to find a smaller nodule on the left."},
+{id:'displaced-ependyma',t:"Displaced ependyma",x:-13.35,y:62.673,w:258,pl:0,
+s:"The thin layer of ependymal cells follows the dome of the nodule. On Normal the entire field lies in the fluid space of the lateral ventricle."},
+{id:'nodule-calcification',t:"Nodular calcification",x:-13.68,y:64.213,w:312,pl:0,
+s:"Irregular dark purple calcium deposits interrupt the pink fibrillary background. Look for large cells with abundant cytoplasm among the smaller, elongated glial nuclei."}
+]}
+]);
+}
+{
+register([
+{id:'pheochromocytoma',name:'Adrenal pheochromocytoma',short:'Pheochromocytoma',detail:'Adrenal medulla',type:'Individual lesions',system:'Endocrine',
+aliases:'pheochromocytoma phaeochromocytoma pheo neuroendocrine tumor catecholamines zellballen chromaffin VHL von Hippel Lindau',
+summary:'Pheochromocytomas arise from chromaffin cells of the adrenal medulla. This example shows the vascular capsule and patches of clear cells described in von Hippel–Lindau disease.',
+stops:[
+{id:'adrenal-pheochromocytoma',t:"Right adrenal nodule",site:"Pheochromocytoma",x:-62.001,y:683.8,w:33900,h:33900,pl:0,
+s:"The tumor expands the apex of the right adrenal. Switch to Normal to see the thin band of medulla between the two faces of the cortex. The right adrenal vein still leaves the gland on the right of the image."},
+{id:'compressed-adrenal-cortex',t:"Compressed adrenal cortex",x:-61,y:673.2,w:3640,pl:0,
+s:"Follow the pale cortex as it thins and curves over the tumor. A thick pink capsule containing small vessels separates the cortex from the tumor nests."},
+{id:'zellballen',t:"Zellballen",x:-61,y:680,w:1060,pl:0,
+s:"The tumor cells form rounded nests called zellballen. Fine bands of connective tissue carrying small blood vessels encircle the nests."},
+{id:'chromaffin-tumor-cells',t:"Chromaffin tumor cells",x:-61.006,y:680.004,w:220,pl:0,
+s:"The round nuclei have finely stippled chromatin. Look for red cells and flattened endothelial nuclei in the delicate capillaries between nests."},
+{id:'pheochromocytoma-clear-cells',t:"Clear cells in the adrenal",x:-61.288,y:679.507,w:353,pl:0,
+s:"Patches of clear cytoplasm can occur in VHL-associated pheochromocytoma. Compare the pale nests here with the granular pink to mauve cells in the previous field."}
+]}
+]);
+}
+{
+register([
+{id:'angiofibroma',name:'Facial angiofibromas',short:'Angiofibromas',type:'Individual lesions',system:'Skin',
+aliases:'facial angiofibroma fibrous papules adenoma sebaceum tuberous sclerosis complex',
+summary:'These small papules contain dilated vessels and stellate fibroblasts in thick collagen. Multiple facial angiofibromas can be a clue to tuberous sclerosis complex.',
+stops:[
+{id:'facial-angiofibromas',t:"Facial angiofibromas",site:"Nose",x:-108.72,y:135,w:9860,pl:1,
+s:"Count three smooth papules on the nose. Switch to Normal to see how the expanded dermis raises the epidermis."},
+{id:'ectatic-vessels',t:"Dilated vessels in dense collagen",x:-109.028,y:134.802,w:840,pl:1,
+s:"Thin-walled vessels filled with red cells lie between thick pink collagen bundles. Many bundles run nearly perpendicular to the skin surface. The nearby hair follicles rise with the papule."},
+{id:'stellate-fibroblasts',t:"Stellate fibroblasts",x:-108.93,y:134.756,w:230,pl:1,
+s:"Compare the plump fibroblasts and their tapering cytoplasmic processes with the thin spindle nuclei among the collagen bundles."}
 ]}
 ]);
 }
@@ -4396,6 +4485,7 @@ if(ka&&ka!==kind&&hairUnit(x,y,px,s,dep,j,L1,ka,fd,tab,dR))return;
 if(kb&&kb!==kind&&kb!==ka&&hairUnit(x,y,px,s,dep,j,L1,kb,fd,tab,dR))return}}
 if(kind&&mn(HKHL[kind],(lim||1e9)-110)>=HKLM[kind]&&dep<hl){hf=fd*mix(HKHF[kn],HKHF[kind],tw);hg=fd*mix(HKHG[kn],HKHG[kind],tw)}}
 if(skHk&&skHk(x,y,px,dep))return;
+if(gWs===TSC_FACE&&dep>=j&&angiofibroma(x,y,px,s,dep))return;
 if(ls&&dep>=j&&lsDermis(x,y,px,s,dep,j,ls))return;
 if(pathOn('lupus')&&px<130&&dep<485&&aw===0&&lupusSkin(x,y,px,s,dep,j))return;
 if(far){
@@ -13170,6 +13260,7 @@ obSet(jej,jP,4.5,0.6,14,22);
 S.adR=mkShape(crSpline([[-71.5,694.5],[-68,687.5],[-63,680.5],[-58.3,684.5],[-56.6,688.6],[-58.3,691.4],[-60.2,688.3],[-62.7,686.7],[-65.6,691],[-68.6,696.2]],true,0.3),3,0,true);
 S.adL=mkShape(crSpline([[59,687.8],[62.8,683.5],[70,679],[77.5,677.5],[83.5,680.5],[82,683.9],[77,682.2],[71,683.5],[66,686.5],[62.2,689]],true,0.3),3,0,true);
 addACC();
+addPheo();
 for(const sh of [S.adR,S.adL])NEW(add('Adrenal gland',sh,0,hcAdrenal,{path:'histoplasmosis'}));
 add('Adrenal gland',S.adR,0,adrenal);add('Adrenal gland',S.adL,0,adrenal);
 const K=[[0,-55],[15,-47],[25,-27],[23,-12],[18,0],[23,12],[25,27],[15,47],[0,55],[-16,48],[-27,27],[-30,0],[-27,-27],[-16,-48]];
@@ -13455,6 +13546,7 @@ const origin=[2,699,12,707];sma.join=[{sh:ao.sh,bx:origin}];ao.join.push({sh:sma
 kR.under=[urR,rra,rrv];kL.under=[urL,lra,lrv];
 renalCarcinoma(kL,lrv);
 vhlKidneys(kR,kL);
+amlKidneys(kR,kL);
 addCysticNephroma(kL);
 idcAxilla();
 reactiveNodes(false);
@@ -13644,6 +13736,7 @@ groove([[44.2,115],[45.6,109.5],[43.3,107],[43.8,104]]);
 bank(1);bank(-1);
 addRddDura();
 addMeningioma();
+addTscBrain();
 NEW(add('Cerebrum',mkShape(ellP(-2,51,48,24,0),2,0.85),0,gbmMass,{path:'gbm'}));
 NEW(add('Cerebrum',EL(-48.7,44.5,2.39,2.17,0.58,0.6),0.32,melBrain,{path:'mel'}));
 const cerebral=mkShape(cerebralOutline,6,0.7),pia=foldedPia(cerebralOutline,cl);
@@ -30199,31 +30292,52 @@ ini1Control(0.96*nuclei,0.012+0.115*load,det(px,1.6,6))
 }
 }
 function rmcMargin(x,y,px,o,front){
-renalMedulla(x,y,px,o.kid);
-const h=$N[3],e=$N[4],r=oR,marker=$N[396],label=gLab,w=detL(px,1.5,16);
-let encroach=0;
-if(w){
-const u=$N[137],k=$N[140]*131,v=medOffset(x,y,u,$N[138],k),j=floor(v/34),
-edge=mn(abs(v-medEdge(j,u,k)),abs(v-medEdge(j+1,u,k)))*$N[139];
-encroach=w*(54-6.3*edge+18*(vnoise(x/33,y/26,12926)-0.5))
+const a=x+93400,b=y-755000,u=0.955*a-0.296*b,v=0.296*a+0.955*b,
+r=hyp(0.57*u,v);
+if(r>=5500)return false;
+const q=kjQ(o.kid,x,y);
+if(q>=-200)return false;
+const load=sstep(5500,3430,r)*sstep(-200,-1580,q)*sstep(8240,6880,u),
+bow=604+191*sin(u/860)+147*cos(u/510);
+$N[138]+=load*bow*v/($N[139]*hyp(1520,v));
+$N[139]*=1-0.22*load-0.072*sstep(-500,0,front);
+renalMedulla(x,y,px,o.kid,true);
+const h=$N[3],e=$N[4],rbc=oR,marker=$N[396],label=gLab,w=detL(px,1.5,16);
+if(front< -295){
+if(load>0.38)gLab=rmcLabel+(px>=16||label==='Medullary interstitium'?'displaced medulla':'bowed '+label.toLowerCase());
+return
 }
-const t=sstep(-128,0,front),scar=sstep(-113,-10,front+4*t*(1-t)*encroach);
+let reach=0;
+if(w){
+const t=$N[137],k=$N[140]*131,z=medOffset(x,y,t,$N[138],k);
+let j=floor(z/34);
+if(z<medEdge(j,t,k))j--;
+else if(z>medEdge(j+1,t,k))j++;
+const edge=mn(z-medEdge(j,t,k),medEdge(j+1,t,k)-z)*$N[139],
+strand=sstep(0.56,0.94,h2(j,k,12926));
+reach=w*(sstep(0,8,edge)*(79+196*strand)-71)
+}
+const scar=sstep(-134,-63,front-reach);
+if(scar){
 $N[3]=$N[4]=oR=0;
 rmcStroma(x,y,px);
-$N[3]=mix(h,$N[3],scar);$N[4]=mix(e,$N[4],scar);oR=r*(1-scar);
-if(stainMode==='ini1')$N[396]=mix(marker,$N[396],scar);
-if(scar<0.5)gLab=label
+$N[3]=mix(h,$N[3],scar);$N[4]=mix(e,$N[4],scar);oR=rbc*(1-scar);
+if(stainMode==='ini1')$N[396]=mix(marker,$N[396],scar)
+}
+if(scar<0.5)gLab=rmcLabel+(px>=16?'compressed medulla':
+(front>0?'entrapped ':'compressed ')+label.toLowerCase())
 }
 function rmcTumor(x,y,px,d,o){
 const front=rmcFront(x,y);
-if(front<= -128)return false;
 if(front<0)return rmcMargin(x,y,px,o,front);
 const dead=rmcNecrosis(x,y);
 if(dead>0)return geographicNecrosis(x,y,px,-dead,rmcLabel+'tumor necrosis');
 const w=detL(px,8,94);
 if(w){
 const ep=rmcMesh(x,y,front);
-if($N[536]<=0)rmcStroma(x,y,px);
+if($N[536]<=0){
+if(front>=145||px>=16||rmcMargin(x,y,px,o,front)===false)rmcStroma(x,y,px)
+}
 else if(ep>0){
 gLab=rmcLabel+'anastomosing cords';
 rmcCells(x,y,px,o)
@@ -31623,6 +31737,332 @@ $N[4]=mix(E,e,fine);
 $N[3]=mix(H,h,w);
 $N[396]=mix(M,dab,w)
 }
+function amlKidneys(right,left){
+function nodule(kid,x,y,a,b,t,lipid){
+const p=ellP(x,y,a,b,t);
+for(let i=0;i<p.length;i+=2){
+const u=TAU*i/p.length,s=1+0.055*sin(3*u+x)+0.033*cos(5*u+y)+0.018*sin(7*u);
+p[i]=x+s*(p[i]-x);p[i+1]=y+s*(p[i+1]-y)
+}
+NEW(add('Kidney',mkShape(p,1.31,0.24),0.94,tscRenal,
+{path:'aml-renal',kid,cx:x*1000,cy:y*1000,lipid}));
+ORG.splice(ORG.indexOf(kid),0,ORG.pop())
+}
+nodule(right,-78.4,710.7,8.9,7.9,0.2,0.02);
+nodule(right,-100,747.3,4.8,3.75,0.2,0.12);
+nodule(right,-96.6,781,5.55,4.66,0.2,-0.065);
+nodule(left,91,705,7.4,5.8,0.3,0.065);
+nodule(left,101.4,738.6,4.8,5.1,0.2,-0.025);
+nodule(left,87,782,6.9,5.3,-0.4,0.105)
+}
+const tscRenalLabel='Angiomyolipoma · ';
+function tscRenal(x,y,px,d,o){
+let D=-1000*d;
+if(D<178){
+const u=x-o.cx,v=y-o.cy,f=1+D/940,pull=330*f*f/hyp(u,v),
+a=x-u*pull,b=y-v*pull,k=o.kid;
+if(D> -178&&kjQ(k,a,b)>180){
+voro(a,b,650,0.85,80);
+if($N[7]<156&&h2(vI,vJ,81)<0.72){
+const r=mn(86+24*h2(vI,vJ,82),cellInr(vI,vJ,650,0.85,80)-14)+16,
+X=a-$N[8],Y=b-$N[9],offset=330/hyp(X-o.cx,Y-o.cy),
+outside=sdf(o.sh,(X+(X-o.cx)*offset)/1000,(Y+(Y-o.cy)*offset)/1000)>0;
+D=outside?sMin(D,$N[7]-r,23):sMax(D,r-$N[7],23)
+}
+if(D<=0){renalCortex(a,b,px,k,60-D,false);tscRim(D);return}
+}
+if(D<=0){
+kidney(a,b,px,sdf(k.sh,a/1000,b/1000),k);
+if(D> -64){
+const edge=sstep(-42*vnoise(x/162,y/157,13408)-15,0,D),e=$N[4],h=$N[3];
+$N[4]=$N[3]=0;fibroD(x,y,px,0.64,o,-D);
+$N[4]=mix(e,$N[4],edge);$N[3]=mix(h,$N[3],edge);oR*=1-edge;
+if(edge>0.5)gLab='Compressed interstitium'
+}
+tscRim(D);return
+}
+}
+const detail=detL(px,18,114);
+if(detail){
+tscTriphasic(x,y,px,D,o);
+$N[4]*=1-0.052*sstep(0.5,6,px)
+}
+if(detail<1){
+if(detail<0.5)gLab='Renal angiomyolipoma';
+const adipose=0.76*sstep(0.32,0.71,tscLipid(x,y)+o.lipid);
+$N[4]=mix(0.621-0.685*adipose,$N[4],detail);
+$N[3]=mix(0.114-0.104*adipose,$N[3],detail);
+oR=mix(0.031,oR,detail)
+}
+}
+function tscRim(D){
+if(D> -410&&(gLab==='Proximal tubule'||gLab==='Distal tubule'||gLab==='Collecting duct'))
+gLab=tscRenalLabel+'compressed '+gLab.toLowerCase()
+}
+function tscLipid(x,y){
+return 0.57*vnoise(x/928,y/740,13400)+0.43*vnoise(x/235,y/313,13401)
+}
+function tscMyoid(x,y,px){
+gLab=tscRenalLabel+'smooth muscle';
+smusF(x,y,px,true);$N[3]+=0.046;$N[4]+=0.048
+}
+function tscTriphasic(x,y,px,D,o){
+const gap=tscVessel(x,y,px,o);
+if(gap<=0)return;
+if(D>8&&gap>10){
+fatSeed(x,y,10);
+const a=$N[27],b=$N[28];
+if(tscLipid(a,b)+o.lipid>0.505+0.225*(h2(fcI,fcJ,13402)-0.5)
+&&(gap>156||tscVessel(a,b,0,o)>61)
+&&(D>240||sdf(o.sh,a/1000,b/1000)<-0.086)){
+fatIn(x,y,px,tscRenalLabel+'mature fat',tscMyoid);return
+}
+}
+tscMyoid(x,y,px)
+}
+function tscVessel(x,y,px,o){
+voro(x,y,732,0.9,13403);
+if($N[7]>490)return 220;
+const i=vI,j=vJ,u=$N[8],v=$N[9],z=h2(i,j,13404),
+reach=mn(cellInr(i,j,732,0.9,13403),-1000*sdf(o.sh,(x-u)/1000,(y-v)/1000)),
+R=mn(51+207*z*z,0.72*(reach-22));
+if(R<33||$N[7]>R*1.29+156)return 220;
+const phase=TAU*h2(i,j,13405),th=atan2(v,u),a=th+phase,r=$N[7],
+outer=R*(1+0.134*cos(2*a)+0.071*sin(3*a+phase)+0.048*cos(5*a)),
+g=r-outer;
+if(!px||g>0)return g;
+const fill=0.29+0.33*h2(i,j,13406),
+lumen=outer*fill*(1+0.215*cos(a+2)+0.15*sin(4*a)+0.063*cos(7*a)),
+h=r-lumen;
+if(h< -1.24){
+blood(x,y,px);gLab=tscRenalLabel+'vascular lumen';return g
+}
+const w=det(px,1.4,5),seed=hi(i,j,13407);
+if(h<1.24){
+$N[4]=0.48;$N[3]=0.024+mix(0.19,w?ringN(th,r,h,0,mx(5,Math.round(TAU*R*fill/19)),0.96,4.2,px,1.9,0.24,seed):0,w);
+gLab=tscRenalLabel+'endothelium';return g
+}
+const layers=mx(2,Math.round(R*(1-fill)/7.5)),width=(outer-lumen-1.24)/layers,
+t=(h-1.24)/width,l=mn(layers-1,floor(t)),
+mean=R*(fill+(1-fill)*(l+0.5)/layers),count=mx(5,Math.round(TAU*mean/27));
+const glass=sstep(0.54,0.87,vnoise(x/118,y/111,13409));
+$N[4]=0.765+0.12*glass+(px<12?(0.2*(fibTex(x,y)-0.5)-0.074*cos(TAU*t))*det(px,2,12):0);
+$N[3]=0.043+(1-0.73*glass)*mix(0.13,w?ringN(th,r,h,1.24+(l+0.5)*width,count,mn(1.68,0.36*width),6.7,px,1.8,0.31,seed+l+1):0,w);
+gLab=tscRenalLabel+'thick vessel wall';return g
+}
+function addTscBrain(){
+NEW(add('Cerebrum',EL(-17,16,8,6,0,0.5),0,tscTuber,{path:'cortical-tuber'}));
+function nodule(x,y,r){
+const side=name=>ORG.find(o=>o.name===name&&!o.lum&&x*o.sh.bx0>0),
+vent=side('Lateral ventricle');
+NEW(add('Lateral ventricle',EL(x,y,r+0.95,r+0.95,0,0.45),0,tscNodule,
+{path:'subependymal-nodule',vent,caudate:side('Caudate nucleus'),thal:side('Thalamus'),
+x:x*1000,y:y*1000,r:r*1000}));
+ORG.splice(ORG.indexOf(vent),0,ORG.pop())
+}
+nodule(-13.35,64.16,1.61);
+nodule(14.25,63.11,0.91)
+}
+const tuberLab='Cortical tuber · ',senLab='Subependymal nodule · ';
+function tuberLift(x,y){return 865*sstep(5370,0,abs(x+17000))*sstep(18200,14300,y)}
+function tscTuber(x,y,px){
+const u=x+17000,lift=tuberLift(x,y),
+dist=hyp(u/4830,(y-15400)/4390)+0.13*(vnoise(x/920,y/680,13070)-0.5),
+load=sstep(1.16,0.56,dist);
+if(!load&&!lift)return false;
+const shifted=y+lift,depth=1000*cerDepth(x/1000,shifted/1000,S.cortex);
+if(depth<0)return false;
+const f=load*sstep(15,125,depth);
+if(f<1){
+cerebrum(x,shifted,px,0,S.cortex);
+if(!f)return
+}
+const e=$N[4],h=$N[3],r=oR,part=gLab;
+tscGlia(x,y,px,null,depth);
+$N[4]=mix(e,$N[4],f);$N[3]=mix(h,$N[3],f);oR=r*(1-f);
+if(f<0.42)gLab=part
+}
+function tscNodule(x,y,px,d,o){
+const X=x/1000,Y=y/1000,edge=senEdge(x,y,o);
+if(edge< -324)return false;
+const floorD=1000*sdf(o.vent.sh,X,Y),wall=sMax(floorD,edge,307);
+if(wall<0||(wall===floorD&&wall<12))return false;
+if(wall<12){
+if(floorD> -35)return ventricle(x,y,px,wall/1000,o.vent);
+gLab=senLab+'displaced ependyma';
+const n=Math.round(TAU*o.r/7.42),v=y-o.y,
+t=n*(0.5+atan2(1.08*v,x-o.x+0.12*v)/TAU),i=floor(t),h=h2(i,n,13089),
+arc=(t-i-0.5+0.22*(h-0.5))*TAU*o.r/n;
+$N[4]=0.47+0.16*line(abs(wall-1.3),0.82,px);
+$N[3]=0.1+mix(0.213,nucl(arc,wall-4.7-3*h,2.35+0.4*h,2.93,1,0,px,1.98,0.36),det(px,1.6,6));
+return
+}
+const base=edge+200*sstep(303,0,floorD),f=sstep(-115,70,base);
+if(!f)return false;
+if(f<1){
+const cd=sdf(o.caudate.sh,X,Y),td=sdf(o.thal.sh,X,Y);
+if(cd<0)deepGrey(x,y,px,cd,o.caudate);
+else if(td<0)deepGrey(x,y,px,td,o.thal);
+else whiteM(x,y,px)
+}
+const e=$N[4],h=$N[3],part=gLab;
+const mineral=senCa(x,y)-0.38*sstep(280,0,mn(wall,base));
+if(mineral>0){
+gLab=senLab+'calcification';
+const grain=det(px,0.6,3.8)*speck(x/1.5,y/1.5);
+$N[3]=1.06+3.17*mineral+0.47*grain;$N[4]=0.25+0.13*grain
+}else tscGlia(x,y,px,o,wall);
+$N[4]=mix(e,$N[4],f);$N[3]=mix(h,$N[3],f);oR*=1-f;
+if(f<0.35)gLab=part
+}
+function senEdge(x,y,o){
+const u=x-o.x,v=y-o.y;
+return o.r-hyp(u+0.12*v,1.08*v)+108*(vnoise(x/539,y/738,13071)-0.5)
+}
+function senFits(x,y,node,r){
+if(sMax(senEdge(x,y,node),1000*sdf(node.vent.sh,x/1000,y/1000),307)<r+12)return false;
+const k=senCa(x,y);
+if(k>0)return false;
+if(k< -0.2)return true;
+return mx(mx(senCa(x+r,y),senCa(x-r,y)),mx(senCa(x,y-r),senCa(x,y+r)))< -0.012
+}
+function senCa(x,y){
+return 0.68*vnoise(x/296,y/248,13072)+0.29*vnoise(x/66,y/54,13073)
++0.22*vnoise(x/21,y/23,13074)+0.16*vnoise(x/8,y/8,13075)-0.86
+}
+function tscPatch(x,y){return 0.62*vnoise(x/329,y/174,13076)+0.38*vnoise(x/83,y/107,13077)}
+function tscGlia(x,y,px,node,depth){
+const z=tscPatch(x,y),w=det(px,2,11);
+gLab=node?senLab+'glial cells':tuberLab+(depth>2640?'subcortical gliosis':'disorganized cortex');
+const fine=det(px,1,5),grain=fine?(vnoise((x+0.5*y)/3,y/27,13078)
++vnoise((y+0.35*x)/2.8,x/17,13079)-1)*fine:0;
+$N[4]=(node?0.48:0.335)+0.11*(z-0.5)+0.17*grain+(1-w)*0.077*lowGrain(x,y);
+$N[3]=0.025+0.036*z;
+const balloon=node?1:sstep(780,2750,depth),fineN=det(px,1.5,6),occ=0.2+0.73*z;
+if(fineN){
+const size=node?12.8:17.4;
+voro(x,y,size,0.75,13080);
+const i=vI,j=vJ,k=h2(i,j,13081);
+if($N[7]<7&&k<0.2+0.73*tscPatch(x-$N[8],y-$N[9])){
+const a=x-$N[8],b=y-$N[9],theta=3.56*vnoise(a/110,b/80,13088)+1.5*k,
+room=cellInr(i,j,size,0.75,13080),
+long=mn(room,node?3.04+1.67*k:2.43+1.47*k),short=mn(room,node?3.1-1.15*k:2.4+0.38*k),
+n=nucl($N[8],$N[9],long,short,cos(theta),sin(theta),px,2.04,0.13+0.39*k);
+if(n&&(!node||senFits(a,b,node,long))&&
+!tscCell(a,b,px,node,w,long+0.52))$N[3]+=fineN*n
+}
+}
+if(w)tscCell(x,y,px,node,w,0);
+$N[4]-=0.021*fineN*(1-fineN);
+$N[3]+=(1-w)*(node?0.037:0.032-0.012*balloon)+(1-fineN)*occ*(node?0.080:0.062)
+-(node?0.056:0.026)*w*(1-w)
+}
+function tscCell(x,y,px,node,w,probe){
+const size=node?39:66;
+voro(x,y,size,0.73,13083);
+const i=vI,j=vJ,k=h2(i,j,13084);
+if(k>(node?0.78:0.68))return;
+const X=x-$N[8],Y=y-$N[9],q=h2(i,j,13085),z=h2(i,j,13086),
+giant=node||q<0.07+0.49*sstep(0.78,2.75,cerDepth(X/1000,(Y+tuberLift(X,Y))/1000,S.cortex)),
+room=cellInr(i,j,size,0.73,13083)-0.55,
+r=mn(room,(node?6.9:giant?12.6:10.3)+(node?9:11)*z);
+if(r<6.2||$N[7]>room+px*0.5+probe)return;
+if(node&&!senFits(X,Y,node,r+2))return;
+const theta=TAU*h2(i,j,13087),c=cos(theta),s=sin(theta),
+u=($N[8]*c+$N[9]*s)/r,v=($N[9]*c-$N[8]*s)/r,
+a=u-0.23*(q-0.1)*v*v,tip=room/r-$N[7]/r;
+let d;
+if(giant)d=1-hyp(a/(0.69+0.28*k+0.12*q),v*(0.93+0.12*q));
+else{
+d=1-hyp(a/mx(0.22,0.68-0.19*v),v*(v<0?1.2:0.77));
+if(v>0)d=cxJoin(d,0.224-0.094*v-abs(u-0.119*sin(3*v+q)));
+else d=cxJoin(d,0.21-0.18*abs(u)-abs(v+abs(u)*(u<0?0.5+k:0.92-k)))
+}
+if(probe)return r*mn(d,tip)> -probe;
+const grain=det(px,0.6,3),cover=aa(r*mn(d,tip)+grain*1.18*speck(x/5,y/5),px+0.72);
+if(cover<=0)return;
+const m=grain?speck(x/1.47,y/1.47)*grain:0,
+pair=giant&&z>0.72&&k<0.32&&r>14,
+n=mn(giant?5.5+1.13*q:6.76,r*(pair?0.273:0.34+0.07*k)),
+ny=(v+0.24*k)*r,second=pair&&ny<0,
+nx=(u+(giant?0.16+0.21*k:0.03))*r-(second?0.48*n:0),
+dy=pair?(abs(ny)-1.18*n)*(second?1.13:1):ny,
+dist=hyp(nx,dy*(0.88+0.22*k)),nuc=aa(n-dist+0.42*m,px+0.24),
+dot=aa((0.12+0.2*q)*n-hyp(nx-0.47*(k-0.4)*n,dy+(second?-0.31:0.52)*(z-0.4)*n),px);
+const e=giant?0.51+0.43*k+0.12*m+0.15*z:0.57+0.13*m,
+h=giant?0.053+0.17*q+0.09*m:(0.26+0.25*q+0.19*m+0.57*sstep(0.12,0.68,m))*sstep(2.2,0.63,$N[7]/r);
+$N[4]=mix($N[4],mix(e,0.24,nuc),w*cover);
+$N[3]=mix($N[3],mix(h,0.28+0.28*k+0.32*m+0.58*sstep(0.73,1,dist/n)+1.94*dot,nuc),w*cover);
+if(cover>0.5)gLab=node?senLab+'large cell':tuberLab+(giant?'giant cell':'dysmorphic neuron')
+}
+const TSC_FACE={x0:-115,x1:-101,y0:127,y1:141,
+relief(X,Y,dB){
+if(dB< -1.45||dB>0.83)return null;
+const h=afRise(1000*sarc(PL[1].body,X,Y));
+return h?dB-0.001*h*sstep(-1.45,0,dB):null
+}};
+function afRise(s){
+const t=s<197950?(s-195960)/1340:s<201610?(s-199780)/1720:(s-203180)/1140;
+if(abs(t)>=1)return 0;
+const h=s<197950?515:s<201610?785:425;
+return h*(1-t*t)**2*(1+0.16*t)
+}
+const afLabel='Facial angiofibroma · ';
+function angiofibroma(x,y,px,s,d){
+const h=afRise(s),zone=sstep(18,196,h)*sstep(465+h,218+0.68*h,d);
+if(!zone)return false;
+const w=det(px,5,26),u=s+8*sin(d/88),v=d+11*sin(s/65);
+gLab=afLabel+'fibrous papule';
+if(w){
+voro(u,v,106,0.76,13200);
+const i=vI,j=vJ,z=h2(i,j,13201),a=u-$N[8],b=v-$N[9],height=afRise(a);
+if(b>163&&height>64&&b<345+0.8*height&&z<0.73){
+const dx=$N[8],dy=$N[9],t=PI*h2(i,j,13202),c=cos(t),sn=sin(t),
+f=0.52+0.43*h2(i,j,13203),p=dx*c+dy*sn,q=(dy*c-dx*sn)/f,
+r=hyp(p,q),R=mn(14+25*h2(i,j,13204),cellInr(i,j,106,0.76,13200)-2);
+if(r<R+4){
+const k=det(px,1.2,5);
+if(r<R-1.6){
+const m=0.28+0.62*z;
+$N[4]=0.072;oR=mix(m*0.89,1.38*rbcM(x,y,px,13205,m),k);
+gLab=afLabel+'dilated vessel'
+}else{
+const n=k?ringN(atan2(q,p),r,-r,-R,mx(5,Math.round(TAU*R/18)),1.2,4.1,px,1.92,0.28,13206):0;
+$N[3]=0.028+mix(0.18,n,k);$N[4]=0.64;
+gLab=afLabel+'vessel wall'
+}
+$N[4]=mix(0.65,$N[4],w);$N[3]=mix(0.048,$N[3],w);oR=mix(0.053,oR,w);return true
+}
+}
+}
+const amt=0.71+0.12*vnoise(s/61,d/84,13207);
+fibroL(d,s+18*sin(d/101)+0.09*d,px,amt);
+if(zone<1){
+const e=$N[4],hc=$N[3];
+$N[4]=$N[3]=0;
+fibro(x,y,px,mix(0.46,0.74,sstep(70,280,d)),0);
+$N[4]=mix($N[4],e,zone);$N[3]=mix($N[3],hc,zone)
+}
+oR=0.053*(1-w)*zone;
+const k=det(px,1.45,6);
+let n=0;
+if(k){
+voro(x,y,28,0.76,13208);
+if($N[7]<14&&h2(vI,vJ,13209)<0.58*zone){
+const a=PI*h2(vI,vJ,13210),z=h2(vI,vJ,13211),
+r=mn(3.8+1.45*z,cellInr(vI,vJ,28,0.76,13208)),t=atan2($N[9],$N[8])-a,
+arms=0.5+0.5*cos((2+floor(3*z))*t+1.1*sin(t+5*z)+0.4*sin(3*t+a)),
+edge=r+0.86+1.05*cos(2*t)+(5+3*sin(t+a))*arms**6-$N[7],
+cyt=aa(edge,px+0.71),halo=line(abs(edge),0.48,px+0.83);
+n=nucl($N[8],$N[9],r,(0.48+0.31*z)*r,cos(a),sin(a),px,2.07,0.49);
+$N[4]+=k*(0.245*cyt-0.48*$N[22]-0.155*halo);
+$N[3]*=1-k*cyt;
+if($N[22]>0.3)gLab=afLabel+'stellate fibroblast'
+}
+}
+$N[3]+=mix(0.036*zone,n,k);
+return true
+}
 function pcaDeposits(){
 NEW(add('Ilium',EL(116,867.5,7.65,4.8,-0.68,1.5),0.32,pcaBone,
 {path:'pca',sex:1,red:0.85,crib:1}));
@@ -32455,6 +32895,136 @@ if(vac>0.66)gLab=HBL+'lipid vacuole'
 $N[4]=mix($N[4],mix(0.114+0.205*t+0.167*speck(x/2.4,y/2.1)+0.049*line(e,0.23,px),0.014,vac),cell);
 $N[3]=mix($N[3],0.052+0.047*t+n,cell)
 }
+function addPheo(){
+NEW(add('Adrenal gland',EL(-62,684,12,16,0.36,0.4),0,pheoField,
+{path:'pheochromocytoma',tcl:pheoPrepare,cortex:{path:'pheochromocytoma'}}))
+}
+const PHEO='Pheochromocytoma · ';
+function pheoPrepare(o){
+if(o.tumour)return;
+retainFields(o,'tumour');
+retainFields(o.cortex,'sh');
+const t=o.tumour=mkShape(crSpline([[-67.05,679.9],[-66.44,677.19],[-64.83,674.43],[-62.03,673.16],
+[-58.64,673.04],[-56.12,674.07],[-54.48,676.34],[-54.37,679.55],[-55.78,682.31],
+[-58.34,683.84],[-61.83,685.13],[-64.56,684.25],[-66.52,682.45]],true,0.19),2.6,0.104,true);
+const rim=traceF((x,y)=>sMin(sdf(S.adR,x,y),sdf(t,x,y)-0.57-0.51*vnoise(x/3.1,y/3.4,13370),1.48),
+-73,671,-52,697,0.08,true);
+const sh=o.cortex.sh=mkShape(thin(rim,0.001),3,0.086,true);
+for(let j=0;j<sh.ny;j++)for(let i=0;i<sh.nx;i++){
+const k=i+j*sh.nx,d=sh.d[k];
+if(d>=-0.21||d<=-1.61)continue;
+const width=sdf(t,sh.x0+i*sh.h,sh.y0+j*sh.h)-d;
+if(width<1.61)sh.d[k]=-0.21+(d+0.21)*1.40/mx(0.42,width-0.21)
+}
+}
+function pheoField(x,y,px,d,o){
+const X=x/1000,Y=y/1000,edge=sdf(o.tumour,X,Y);
+if(edge>=0){
+const depth=sdf(o.cortex.sh,X,Y);
+if(depth>0){
+if(depth>0.117||edge>2.3)return false;
+fatLob(x,y,px,1000*depth);gOrg='Perirenal fat';return
+}
+if(depth< -1.7)$N[178]=1e9;
+adrenal(x,y,px,depth,o.cortex);
+if(depth< -1.7)$N[178]=1e9;
+if(edge<1.13&&depth< -0.085&&depth> -1.72&&px>1.4)gLab=PHEO+'compressed cortex';
+return
+}
+const inward=-1000*edge,band=pheoBand(x,y);
+if(inward<band){
+voro(x,y,103,0.87,13373);
+const r=9+32*h2(vI,vJ,13374);
+if($N[7]<r&&h2(vI,vJ,13375)<0.67){
+const u=x-$N[8],v=y-$N[9],z=-1000*sdf(o.tumour,u/1000,v/1000);
+if(z>r+2&&z+1.36*r<pheoBand(u,v)){
+const a=mn(r,cellInr(vI,vJ,103,0.87,13373)-0.35);
+if($N[7]<a){
+vesselRing(x,y,px,$N[8],$N[9],$N[7],a,2.1+0.16*a,13376);
+gLab=PHEO+'capsular vessel';return
+}
+}
+}
+fibroD(x,y,px,0.67,o.tumour,inward);
+gLab=PHEO+'fibrous capsule';return
+}
+pheoTumour(x,y,px,inward-band,o)
+}
+function pheoBand(x,y){
+return 218+147*vnoise(x/1860,y/1520,13371)+68*vnoise(x/362,y/547,13372)
+}
+function pheoNest(x,y){
+const u=0.8*x+0.6*y+25*sin(y/66)+14*(vnoise(x/51,y/44,13377)-0.5),
+v=0.8*y-0.6*x+31*sin(x/73)+14*(vnoise(x/48,y/51,13378)-0.5);
+unitBorder(u,v,91,0.97,13379,28,1);
+return $N[15]+3.57-14.1*vnoise(x/147,y/163,13380)
+}
+function pheoSept(x,y){return 2.28+3.81*vnoise(x/135,y/127,13382)}
+function pheoFits(x,y,o,depth,r){
+return depth>13||-1000*sdf(o.tumour,x/1000,y/1000)-pheoBand(x,y)>r
+}
+function pheoTumour(x,y,px,depth,o){
+const fine=det(px,1.32,5.7),a=detL(px,6,47),
+clear=sstep(0.43,0.82,0.71*vnoise(x/722,y/670,13381)+0.29*vnoise(x/285,y/327,13390));
+gLab=PHEO+'zellballen';
+if(a){
+const channel=pheoNest(x,y),sept=pheoSept(x,y);
+if(channel<0){
+gLab=PHEO+'capillary';
+let red=0;
+if(fine){
+voro(x,y,6.92,0.55,13383);
+const u=$N[8],v=$N[9],z=hi(vI,vJ,13384),gap=-pheoNest(x-u,y-v);
+if(gap>1.44&&(z&255)>28&&pheoFits(x-u,y-v,o,depth,5)){
+const a=0.8*u+0.6*v,b=0.8*v-0.6*u;
+red=redCut(b*$N[11]-a*$N[12],a*$N[11]+b*$N[12],px,3.21,z,mn(0.92,gap/4.6))
+}
+}
+oR=mix(0.32,1.94*red,fine)-0.15*fine*(1-fine);$N[4]=0.078;$N[3]=0.014
+}else if(channel<sept){
+gLab=PHEO+'fibrovascular septum';
+$N[4]=0.65-0.27*vnoise(x/90,y/136,13385);
+let h=0;
+if(fine){
+voro(x,y,13.5,0.73,13386);
+const r=mn(5.3,cellInr(vI,vJ,13.5,0.73,13386)-0.2);
+h=nucl($N[7],channel-1.36,r,1.14,1,0,px,2.1,0.19);
+if($N[22]>0.54)gLab=PHEO+'endothelium'
+}
+$N[3]=mix(0.087,0.04+h,fine)
+}else pheoCells(x,y,px,fine,clear,depth,o)
+}
+if(a<1){
+$N[3]=mix(0.215-0.064*clear,$N[3],a);
+$N[4]=mix(0.378-0.146*clear+0.102*lowGrain(x,y),$N[4],a);
+oR=mix(0.049,oR,a);$N[6]=0.018*(1-a)
+}
+}
+function pheoCells(x,y,px,w,clear,depth,o){
+let e=0,h=0;
+if(w){
+unitBorder(x,y,13.61,0.72,13387);
+const dx=$N[8],dy=$N[9],i=vI,j=vJ,q=h2(i,j,13388),z=h2(i,j,13389),
+r=mn(3.2+1.29*z,cellInr(i,j,13.61,0.72,13387)-0.24),
+pale=sstep(0.37,1.01,clear+0.49*(q-0.5));
+e=0.43+0.12*q+0.12*line($N[10],0.44,px)+0.196*speck(x/1.17,y/1.23);
+h=0.135+0.065*z;
+e*=1-0.68*pale;h*=1-0.71*pale;
+if(pale>0.64)gLab=PHEO+'clear cytoplasm';
+if(r>2.41&&$N[7]<r+px){
+const x0=x-dx,y0=y-dy,room=pheoNest(x0,y0)-pheoSept(x0,y0);
+if(room>1.36*r&&pheoFits(x0,y0,o,depth,1.43*r)){
+const b=PI*q;
+h+=nucl(dx,dy,r,r*(0.78+0.21*q),cos(b),sin(b),px,1.88+0.45*z,0.49);
+if($N[22]>0)h+=$N[22]*det(px,0.37,1.95)*0.71*speck(x*1.09,y*1.15);
+e*=1-0.65*$N[22];
+if($N[22]>0.5)gLab=PHEO+'chromaffin tumor cell'
+}
+}
+}
+$N[3]=mix(0.328-0.119*clear,h,w)-0.117*w*(1-w)-0.029*w*sstep(0.45,1.42,px);
+$N[4]=mix(0.467-0.295*clear,e,w)-0.025*w*sstep(0.46,1.69,px)
+}
 function vhlKidneys(right,left){
 function focus(kid,x,y,a,b,t,solid){
 const p=ellP(x,y,a,b,t);
@@ -32787,7 +33357,12 @@ if(activeDisease===next)return;
 activeDisease=next;
 if(next)selectGeometry(next);
 setMpn(id);
-if(PL[0])coronalOutlines(PL[0])
+if(PL[0])coronalOutlines(PL[0]);
+if(PL[1])sagittalOutlines(PL[1])
+}
+function sagittalOutlines(P){
+if(!P.normalSub)P.normalSub=P.sub||[];
+P.sub=pathOn('angiofibroma')?P.normalSub.concat(TSC_FACE):P.normalSub
 }
 function coronalOutlines(P){
 if(!P.normalSub)P.normalSub=P.sub;
@@ -32812,6 +33387,7 @@ return {all,strips}
 function plane(){let P=PL[gPl];if(!P){
 P=PL[gPl]=BUILD[gPl]();P.tsub=null;
 if(!gPl)coronalOutlines(P);
+else if(gPl===1)sagittalOutlines(P);
 const normal=[],lesions=new Map();P.lesions=lesions;
 P.ORG.forEach((o,i)=>{
 if(!o.path){normal.push(o);return}

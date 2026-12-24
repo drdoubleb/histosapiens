@@ -43,10 +43,15 @@ function setPathology(id){
   activeDisease=next;
   if(next)selectGeometry(next);
   setMpn(id);
-  if(PL[0])coronalOutlines(PL[0])
+  if(PL[0])coronalOutlines(PL[0]);
+  if(PL[1])sagittalOutlines(PL[1])
 }
 // Choose surface relief once per case change. Always start from the
 // normal outline, including on a direct switch between two skin cases.
+function sagittalOutlines(P){
+  if(!P.normalSub)P.normalSub=P.sub||[];
+  P.sub=pathOn('angiofibroma')?P.normalSub.concat(TSC_FACE):P.normalSub
+}
 function coronalOutlines(P){
   if(!P.normalSub)P.normalSub=P.sub;
   const relief=pathOn('porokeratosis')?PORO_RIM:pathOn('skinscc')?SCC_SKIN:pathOn('ka')?KA_SKIN:null;
@@ -79,6 +84,7 @@ function stripIndex(all){
 function plane(){let P=PL[gPl];if(!P){
   P=PL[gPl]=BUILD[gPl]();P.tsub=null;
   if(!gPl)coronalOutlines(P);
+  else if(gPl===1)sagittalOutlines(P);
   const normal=[],lesions=new Map();P.lesions=lesions;
   P.ORG.forEach((o,i)=>{
     if(!o.path){normal.push(o);return}

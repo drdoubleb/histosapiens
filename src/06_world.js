@@ -408,6 +408,7 @@ function buildCoronal(){
   S.adR=mkShape(crSpline([[-71.5,694.5],[-68,687.5],[-63,680.5],[-58.3,684.5],[-56.6,688.6],[-58.3,691.4],[-60.2,688.3],[-62.7,686.7],[-65.6,691],[-68.6,696.2]],true,0.3),3,0,true);
   S.adL=mkShape(crSpline([[59,687.8],[62.8,683.5],[70,679],[77.5,677.5],[83.5,680.5],[82,683.9],[77,682.2],[71,683.5],[66,686.5],[62.2,689]],true,0.3),3,0,true);
   addACC();
+  addPheo();
   for(const sh of [S.adR,S.adL])NEW(add('Adrenal gland',sh,0,hcAdrenal,{path:'histoplasmosis'}));
   add('Adrenal gland',S.adR,0,adrenal);add('Adrenal gland',S.adL,0,adrenal);
   const K=[[0,-55],[15,-47],[25,-27],[23,-12],[18,0],[23,12],[25,27],[15,47],[0,55],[-16,48],[-27,27],[-30,0],[-27,-27],[-16,-48]];
@@ -796,6 +797,7 @@ function buildCoronal(){
   kR.under=[urR,rra,rrv];kL.under=[urL,lra,lrv];
   renalCarcinoma(kL,lrv);
   vhlKidneys(kR,kL);
+  amlKidneys(kR,kL);
   addCysticNephroma(kL);
   // (hil: where a node's hilum is, mm, and the direction inwards from it: here the lower end of the short axis)
   idcAxilla();
@@ -1026,6 +1028,7 @@ function buildCoronal(){
   bank(1);bank(-1);
   addRddDura();
   addMeningioma();
+  addTscBrain();
   // Only a culling envelope. Diffuse infiltration fades out well inside it.
   NEW(add('Cerebrum',mkShape(ellP(-2,51,48,24,0),2,0.85),0,gbmMass,{path:'gbm'}));
   NEW(add('Cerebrum',EL(-48.7,44.5,2.39,2.17,0.58,0.6),0.32,melBrain,{path:'mel'}));

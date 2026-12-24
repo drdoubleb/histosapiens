@@ -45,6 +45,16 @@ assert.ok(ppb().cysts===cysts);
 skin();
 assert.ok(!ppb().cysts&&!ppb().nearby);
 
+// The adrenal cortex and tumor have separate grids but share one
+// lifetime across the standalone pheochromocytoma and VHL.
+const pheo=(id='pheochromocytoma')=>sample(id,-61,673.2),initialPheo=pheo(),
+  adrenal=ev("PL[0].lesions.get('pheochromocytoma')[0].o"),cortex=adrenal.cortex.sh;
+assert.ok(cortex&&adrenal.tumour);
+assert.deepEqual(pheo('vhl'),initialPheo);
+ka();assert.strictEqual(cortex,adrenal.cortex.sh);
+skin();assert.ok(!adrenal.tumour&&!adrenal.cortex.sh);
+assert.deepEqual(pheo(),initialPheo);
+
 // The pregnancy comparison has a separate normal anatomy. Switching
 // away on another plane must free the displaced organs and their index.
 const pregnant=id=>sample(id,-71,814,1),
