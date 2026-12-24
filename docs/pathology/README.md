@@ -386,11 +386,34 @@ The first metatarsophalangeal joint is a classic site for gout. The [left knee](
 
 ![A tophus erodes the medial femoral condyle. Fibrous septa separate lobules of urate surrounded by histiocytes and giant cells](gout.webp)
 
-On [H&E](https://www.drdoubleb.com/histosapiens/#case=gout&finding=clefts), look for feathery clefts beside the giant cells. Routine formalin fixation often dissolves monosodium urate. **Polars** simulates a [separate preparation that preserves the crystals](https://pmc.ncbi.nlm.nih.gov/articles/PMC6444644/#Fig3) at the same sites. Only urate birefringence is modeled.
+Switch to **Normal** and trace the loose tissue and fat under the thin synovial lining. Curving folds project into fluid beside the femur. In **Gout**, the expanding tophus presses the folds back against the capsule. A narrow cleft of fluid separates the two surfaces.
+
+![The medial knee recess before and after revising the slide. The folds now flatten around the tophus and retain a thin lining](gout-recess.webp)
+
+On [H&E](https://www.drdoubleb.com/histosapiens/#case=gout&finding=clefts), look for feathery clefts in the deposit. Routine formalin fixation often dissolves monosodium urate. **Polars** simulates a [separate preparation that preserves the crystals](https://pmc.ncbi.nlm.nih.gov/articles/PMC6444644/#Fig3) at the same sites.
 
 In [compensated polarized light](https://www.drdoubleb.com/histosapiens/#case=gout&finding=urate-crystals&stain=urate), the slow axis runs horizontally. Follow a horizontal yellow needle, then find a vertical blue one. This color relationship shows [negative birefringence](https://pmc.ncbi.nlm.nih.gov/articles/PMC10031377/#fig2).
 
 ![Matched fields showing pale clefts on H&E and yellow and blue urate needles in a crystal-preserving preparation under compensated polars](gout-polars.webp)
+
+## Pseudogout
+
+Switch to [**CPPD**](https://www.drdoubleb.com/histosapiens/#case=cppd) for an example of acute calcium pyrophosphate crystal arthritis. Find the pink wedge of the [medial meniscus](https://www.drdoubleb.com/histosapiens/#case=cppd&finding=meniscus). Dark granular deposits lie within the [meniscal fibrocartilage](https://pmc.ncbi.nlm.nih.gov/articles/PMC5887196/#Fig2). A second broken band follows the surface of the tibial articular cartilage. The femoral cortex remains intact.
+
+Cartilage calcification (chondrocalcinosis) can be asymptomatic. In this example, a flare has brought neutrophils into the [synovial folds and joint fluid](https://www.drdoubleb.com/histosapiens/#case=cppd&finding=synovitis). Look for their lobulated nuclei and for pale rods and rhomboids, some inside the cells.
+
+![Normal and pseudogout in the left knee, with deposits in the medial meniscus and tibial cartilage and neutrophils along a synovial fold](cppd.webp)
+
+Open [weak positive birefringence](https://www.drdoubleb.com/histosapiens/#case=cppd&finding=positive-birefringence&stain=urate) and switch between **CPPD** and **Gout**. The field stays on the medial recess. In CPPD it contains joint fluid. In gout the tophus occupies that space. The horizontal line of the scale bar runs parallel to the compensator’s slow axis.
+
+| Crystal | Shape | Parallel | Perpendicular |
+| --- | --- | --- | --- |
+| Monosodium urate | Long needles | Yellow | Blue |
+| Calcium pyrophosphate | Short rods and rhomboids | Blue | Yellow |
+
+Many [CPP crystals](https://pmc.ncbi.nlm.nih.gov/articles/PMC8356773/#fig3) are faint or difficult to see under polarized light. The simulation shows birefringence only in these two types of crystals. The two cases illustrate different presentations, a chronic tophus and an acute flare. Gout can also cause acute arthritis.
+
+![Same location under H&E and compensated polars in Normal, gout and CPPD. Horizontal urate needles appear yellow and horizontal CPP crystals appear blue](knee-crystals.webp)
 
 ## Osteoarthritis
 

@@ -110,6 +110,7 @@ Coronal section.
 
 - The sagittal section passes between the paired facets and sacroiliac joints. The sacrum shows small residual central lines within continuous bone. Keep the 46 endplate contacts covered by `tools/spine.js`.
 - The coronal cut passes behind the patella, rectus femoris and quadriceps tendon. The distal iliotibial tract leaves the plane. The two bearing compartments of the knee and the smaller proximal tibiofibular joint have separate checks in `tools/knee.js`.
+- The [synovial folds and fat pad](pathology/synovium.webp) have a thin intima over loose vascular stroma. The side folds turn into the recess above each meniscus and leave fluid beside the articular cartilage. Centrally, the lining rounds the end of the fat pad between the condyles. The [crystal arthritis comparison](pathology/README.md#pseudogout) shows how a tophus or acute inflammation changes the medial recess.
 - Oblique osteons follow a representative lean in each major shaft. Bone ends and short bones mostly retain round profiles. Individual perforating vessels between osteons are omitted. The spindle represents three intrafusal fibres in one longitudinal cut. Its fine sensory endings are omitted.
 
 ## Squamous tumors and keratoacanthoma

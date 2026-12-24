@@ -49,6 +49,7 @@ linkIds(stops(),'tour');
 const ids=linkIds(cases,'cases');
 for(const c of cases){
   linkIds(c.stops,c.id);
+  if(c.compareGroup)linkIds(c.stops.map(st=>({id:st.compareId||st.id})),c.id+' comparison');
   for(const st of c.stops)if(st.stain!==undefined)
     assert(c.stains?.includes(st.stain),c.id+' / '+st.id+' unsupported teaching stain '+st.stain);
   if(c.stains){
@@ -60,7 +61,7 @@ for(const c of cases){
   const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
   if(['pbl','angiofibroma','lichen-sclerosus','bcc','okc','lisch','naegleria','earlycolon'].includes(c.id))assert.deepEqual(sections,[1],c.id);
-  if(['hip-fracture','gout','endocarditis','pfe','myxoma','sm','mastocytoma','nlphl','acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','oa','pv','et','pre-pmf','pmf','cml','mfs','lgfms','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
+  if(['hip-fracture','gout','cppd','endocarditis','pfe','myxoma','sm','mastocytoma','nlphl','acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','oa','pv','et','pre-pmf','pmf','cml','mfs','lgfms','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(['cortical-tuber','subependymal-nodule','aml-renal','pheochromocytoma','cmtc','dicer1','ppb','cystic-nephroma','slct','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(c.id==='nf2')assert.deepEqual(sections,[0,2],c.id);
   if(c.id==='ependymoma')assert.deepEqual(sections,[2],c.id);
@@ -404,7 +405,7 @@ const markers={
   mfs:/Myxofibrosarcoma · /,lgfms:/LGFMS · /,
   nlphl:/NLPHL · /,sm:/Systemic mastocytosis · /,mastocytoma:/Mastocytoma · /,pbl:/Plasmablastic lymphoma · /,
   osteoporosis:/Osteoporosis · /,osteopetrosis:/Osteopetrosis · /,
-  'hip-fracture':/Femoral neck fracture · /,gout:/Gout · /,
+  'hip-fracture':/Femoral neck fracture · /,gout:/Gout · /,cppd:/CPPD · /,
   endocarditis:/Infective endocarditis · /,pfe:/Fibroelastoma · /,myxoma:/Cardiac myxoma · /,
   reactive:/Reactive node · /,tb:/Tuberculosis · /,giardia:/Giardia · /,
   hpylori:/H\. pylori gastritis · |Helicobacter pylori/,histoplasmosis:/Histoplasmosis · |Histoplasma capsulatum/,
@@ -460,6 +461,8 @@ const findings=new Map([
   ['hip-fracture/bone-fragment','bone fragment'],['hip-fracture/fracture-hematoma','hematoma'],
   ['gout/tophi','urate deposit'],['gout/erosion','erosion margin'],['gout/tophus','histiocytes'],
   ['gout/giant-cell','giant cell'],['gout/clefts','urate deposit'],['gout/urate-crystals','urate deposit'],
+  ['cppd/knee','meniscal deposits'],['cppd/meniscus','meniscal deposits'],['cppd/cartilage','chondrocalcinosis'],
+  ['cppd/synovitis','acute synovitis'],['cppd/cpp-crystals','CPP crystal'],['cppd/positive-birefringence','CPP crystal'],
   ['endocarditis/mitral-valve','fibrin'],['endocarditis/attachment','valve injury'],
   ['endocarditis/neutrophils','neutrophil'],['endocarditis/fibrin','fibrin'],['endocarditis/mass-detail','bacterial colonies'],
   ['endocarditis/gram-positive-cocci','bacterial colonies'],
@@ -578,6 +581,7 @@ const findings=new Map([
 // Some views are centred between two lesions, or frame the organ beside one.
 // Test the lesion inside the frame.
 const probes=new Map([
+  ['cppd/knee',[72.3,1264.9]],
   ['endocarditis/attachment',[41.77,455.8]],
   ['sm/flank-skin',[157.04,693.315]],['mastocytoma/follicle-displacement',[157.9,693.09]],
   ['cmtc/multifocal-cmtc',[-22.1,270]],['fap/multifocal-cmtc',[-22.1,270]],
@@ -844,9 +848,10 @@ if(selected.some(c=>c.id==='scd')){
     assert.deepEqual(marrow(),before)
   }
 }
-// Keep shared cameras aligned across the valve masses and each nodal
-// comparison, even when the two tours have different lengths.
+// Keep shared cameras aligned, even when the tours have different
+// lengths or different public names for the paired findings.
 for(const [group,expected,fields] of [
+  ['crystal-arthritis',['gout','cppd'],['knee','crystal-shape','birefringence']],
   ['bone-density',['osteoporosis','osteopetrosis'],['proximal-femur','superior-cortex','trabecular-bridge','lamellae','lumbar-vertebra','vertebral-marrow']],
   ['mitral',['endocarditis','pfe'],['mitral-valve','attachment','mass-detail']],
   ['nodes',['fl','reactive'],['supraclavicular-node','follicle-comparison']],
@@ -857,7 +862,7 @@ for(const [group,expected,fields] of [
   if(group==='mitral')assert.deepEqual(pair.map(c=>c.stains),[['gram'],undefined]);
   else assert.deepEqual(pair[0].stains,pair[1].stains);
   for(const id of fields){
-    const positions=pair.map(c=>{const {x,y,w,h,pl}=c.stops.find(s=>s.id===id);return [x,y,w,h,pl]});
+    const positions=pair.map(c=>{const {x,y,w,h,pl}=c.stops.find(s=>(s.compareId||s.id)===id);return [x,y,w,h,pl]});
     assert.deepEqual(positions[0],positions[1],id)
   }
 }

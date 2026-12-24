@@ -98,6 +98,8 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     // Compare a single field on a stable link. Changing cases should keep
     // the stain selected and preserve both the field and the guided stop.
     for(const [first,other,labels,findings,stain] of [
+      ['gout','cppd',['Gout','CPPD','Normal'],['tophi','clefts'],null],
+      ['gout','cppd',['Gout','CPPD','Normal'],['urate-crystals'],'urate'],
       ['osteoporosis','osteopetrosis',['Osteoporosis','Osteopetrosis','Normal'],['superior-cortex','trabecular-bridge','lumbar-vertebra'],null],
       ['pfe','endocarditis',['IE','PFE','Normal'],['mitral-valve','attachment','mass-detail'],null],
       ['reactive','fl',['FL','Reactive','Normal'],['supraclavicular-node','follicle-comparison'],'bcl2'],
@@ -106,13 +108,15 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     ])for(const finding of findings){
       await hash('case='+first+'&finding='+finding+(stain?'&stain='+stain:''));
       const frame=await read(desktop);
+      const start=cases.find(c=>c.id===first).stops.find(st=>st.id===finding);
       assert.deepEqual(await desktop.locator('#comparison button:visible').allTextContents(),labels);
       for(const id of [other,first]){
         const c=cases.find(c=>c.id===id);
+        const target=c.stops.find(st=>(st.compareId||st.id)===(start.compareId||start.id));
         await desktop.click('#comparison [data-compare='+id+']');
         await at(desktop,id,frame);
-        assert.equal(await selected(desktop),c.stops.find(s=>s.id===finding).t);
-        await updated({case:id,finding,stain,x:null});
+        assert.equal(await selected(desktop),target.t);
+        await updated({case:id,finding:target.id,stain,x:null});
         assert.equal(await desktop.locator('#stains button:visible').count(),c.stains?c.stains.length+1:0)
       }
       await desktop.click('#showNormal');await at(desktop,'',frame);
@@ -173,7 +177,7 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
       ['pre-pmf','reticulin','reticulin'],['pmf','reticulin','reticulin'],['et','large-platelet','cd61'],
       ['celiac','cd3','cd3'],['alzheimers','neuritic-plaque','abeta'],['alzheimers','tangle','ptau'],
       ['hgsc','stic-transition','p53'],['hgsc','omental-p53','p53'],['scd','ini1-loss','ini1'],
-      ['endocarditis','gram-positive-cocci','gram'],['gout','urate-crystals','urate'],
+      ['endocarditis','gram-positive-cocci','gram'],['gout','urate-crystals','urate'],['cppd','positive-birefringence','urate'],
       ['lgfms','rosette-cuff','muc4'],['tb','acid-fast-bacilli','afb'],['giardia','paired-nuclei','giemsa'],
       ['hpylori','warthin-starry','warthin-starry'],['histoplasmosis','adrenal-gms','gms'],
       ['naegleria','cribriform-plate','naegleria'],['hsv','cortex-ihc','hsv']]){

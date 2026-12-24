@@ -20,6 +20,29 @@ for(const sex of [0,1]){
   assert.equal(at(69830,1254650).part,label+'histiocytes');
   assert.equal(at(69808,1254770).part,label+'giant cell');
 
+  // The advancing tophus flattens the opposite villi. Keep separate
+  // linings and fluid even in the narrowest part of the recess.
+  function lining(y){
+    const parts=[];
+    let membrane=0,fluid=0;
+    for(let x=65300;x<66400;x+=2){
+      const p=at(x,y,2).part;
+      if(p==='Synovial membrane')membrane=x;
+      if(p==='Joint cavity')fluid+=2;
+      if(p!==parts.at(-1))parts.push(p);
+      if(p===label+'synovium')break
+    }
+    return {parts,membrane,fluid}
+  }
+  for(const y of [1253600,1254700,1255300]){
+    const compressed=lining(y);
+    assert.deepEqual(compressed.parts.slice(-3),['Synovial membrane','Joint cavity',label+'synovium']);
+    assert(compressed.fluid>15);
+    E.setPathology('');
+    assert(lining(y).membrane>compressed.membrane+30);
+    E.setPathology('gout')
+  }
+
   // The same pale clefts house orthogonally oriented urate needles in
   // a simulated crystal-preserving preparation. The slow axis runs left to right.
   const needles=()=>[at(69813,1254710),at(69771,1254709)],he=needles();
