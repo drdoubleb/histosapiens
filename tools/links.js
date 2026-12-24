@@ -357,6 +357,16 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     assert.ok(!desktop.url().includes('finding='));
     assert.equal(await desktop.locator('#stops [aria-current="true"]').count(),0);
     // Shared stops keep the syndrome and the intended anatomy active.
+    await hash('case=tsc&finding=displaced-ependyma');
+    await at(desktop,'tsc',[-13350,62673]);
+    await hash('case=tsc&finding=compressed-tubules');
+    await at(desktop,'tsc',[-78400,703065]);
+    await hash('case=tsc&finding=ectatic-vessels');
+    await at(desktop,'tsc',[-109028,134802]);
+    await hash('case=scd&finding=entrapped-duct&stain=ini1');
+    await at(desktop,'scd',[-96782,752860]);
+    await hash('case=vhl&finding=zellballen');
+    await at(desktop,'vhl',[-61000,680000]);
     await hash('case=vhl&finding=capillary-endothelium');
     await at(desktop,'vhl',[-42003,124997]);
     assert.deepEqual(await desktop.locator('#comparison button:visible').allTextContents(),['Pathology','Normal']);

@@ -123,34 +123,62 @@ function rmcStroma(x,y,px){
     ini1Control(0.96*nuclei,0.012+0.115*load,det(px,1.6,6))
   }
 }
-// Fibrosis advances between the original ducts. Narrow each residual
-// lumen from its sides before the wall disappears into the scar.
+// Sample the native pyramid in displaced coordinates. The broad shoulders
+// bow the bundles outwards. Leave the irregular infiltrating tongues free
+// to cross the bundles. Following the noisy front itself would fold a duct
+// back on itself. Fade before the cortical columns and the papilla.
 function rmcMargin(x,y,px,o,front){
-  renalMedulla(x,y,px,o.kid);
-  const h=oH,e=oE,r=oR,marker=oMarker,label=gLab,w=detL(px,1.5,16);
-  let encroach=0;
-  if(w){
-    const u=pyU,k=pyK*131,v=medOffset(x,y,u,pyV,k),j=floor(v/34),
-      edge=mn(abs(v-medEdge(j,u,k)),abs(v-medEdge(j+1,u,k)))*pyS;
-    encroach=w*(54-6.3*edge+18*(vnoise(x/33,y/26,12926)-0.5))
+  const a=x+93400,b=y-755000,u=0.955*a-0.296*b,v=0.296*a+0.955*b,
+    r=hyp(0.57*u,v);
+  if(r>=5500)return false;
+  const q=kjQ(o.kid,x,y);
+  if(q>=-200)return false;
+  const load=sstep(5500,3430,r)*sstep(-200,-1580,q)*sstep(8240,6880,u),
+    bow=604+191*sin(u/860)+147*cos(u/510);
+  // pyV runs across the pyramid, towards the top of this section. Move
+  // the wall nuclei, luminal contents and INI1 together. Keep more wall
+  // than lumen in compressed profiles, including the vasa recta.
+  pyV+=load*bow*v/(pyS*hyp(1520,v));
+  pyS*=1-0.22*load-0.072*sstep(-500,0,front);
+  renalMedulla(x,y,px,o.kid,true);
+  const h=oH,e=oE,rbc=oR,marker=oMarker,label=gLab,w=detL(px,1.5,16);
+  if(front< -295){
+    if(load>0.38)gLab=rmcLabel+(px>=16||label==='Medullary interstitium'?'displaced medulla':'bowed '+label.toLowerCase());
+    return
   }
-  const t=sstep(-128,0,front),scar=sstep(-113,-10,front+4*t*(1-t)*encroach);
-  oH=oE=oR=0;
-  rmcStroma(x,y,px);
-  oH=mix(h,oH,scar);oE=mix(e,oE,scar);oR=r*(1-scar);
-  if(stainMode==='ini1')oMarker=mix(marker,oMarker,scar);
-  if(scar<0.5)gLab=label
+  // Fibrosis tracks between residual profiles. A few tubules extend
+  // deeper into the stroma, tapering as the scar closes round them.
+  let reach=0;
+  if(w){
+    const t=pyU,k=pyK*131,z=medOffset(x,y,t,pyV,k);
+    let j=floor(z/34);
+    if(z<medEdge(j,t,k))j--;
+    else if(z>medEdge(j+1,t,k))j++;
+    const edge=mn(z-medEdge(j,t,k),medEdge(j+1,t,k)-z)*pyS,
+      strand=sstep(0.56,0.94,h2(j,k,12926));
+    reach=w*(sstep(0,8,edge)*(79+196*strand)-71)
+  }
+  const scar=sstep(-134,-63,front-reach);
+  if(scar){
+    oH=oE=oR=0;
+    rmcStroma(x,y,px);
+    oH=mix(h,oH,scar);oE=mix(e,oE,scar);oR=rbc*(1-scar);
+    if(stainMode==='ini1')oMarker=mix(marker,oMarker,scar)
+  }
+  if(scar<0.5)gLab=rmcLabel+(px>=16?'compressed medulla':
+    (front>0?'entrapped ':'compressed ')+label.toLowerCase())
 }
 function rmcTumor(x,y,px,d,o){
   const front=rmcFront(x,y);
-  if(front<= -128)return false;
   if(front<0)return rmcMargin(x,y,px,o,front);
   const dead=rmcNecrosis(x,y);
   if(dead>0)return geographicNecrosis(x,y,px,-dead,rmcLabel+'tumor necrosis');
   const w=detL(px,8,94);
   if(w){
     const ep=rmcMesh(x,y,front);
-    if(rmcNest<=0)rmcStroma(x,y,px);
+    if(rmcNest<=0){
+      if(front>=145||px>=16||rmcMargin(x,y,px,o,front)===false)rmcStroma(x,y,px)
+    }
     else if(ep>0){
       gLab=rmcLabel+'anastomosing cords';
       rmcCells(x,y,px,o)

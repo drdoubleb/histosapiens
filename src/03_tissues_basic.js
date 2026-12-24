@@ -1347,6 +1347,7 @@ function skin(x,y,px,dep,X,Y,acral,sh,lim,lid=false){ // acral: 0 for thin skin,
         if(kb&&kb!==kind&&kb!==ka&&hairUnit(x,y,px,s,dep,j,L1,kb,fd,tab,dR))return}}
     if(kind&&mn(HKHL[kind],(lim||1e9)-110)>=HKLM[kind]&&dep<hl){hf=fd*mix(HKHF[kn],HKHF[kind],tw);hg=fd*mix(HKHG[kn],HKHG[kind],tw)}}
   if(skHk&&skHk(x,y,px,dep))return;   // (something of the caller's own in the dermis, which gives way to the hairs: the smooth muscle of the nipple and areola)
+  if(gWs===TSC_FACE&&dep>=j&&angiofibroma(x,y,px,s,dep))return;
   if(ls&&dep>=j&&lsDermis(x,y,px,s,dep,j,ls))return;
   if(pathOn('lupus')&&px<130&&dep<485&&aw===0&&lupusSkin(x,y,px,s,dep,j))return;
   // From far off the ridges have faded to their mean depth. Mix the layers by the share of the pixel each covers.

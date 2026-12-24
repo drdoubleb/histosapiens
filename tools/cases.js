@@ -39,7 +39,7 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
         stops().filter(s=>s.sys===name).map(s=>s.t))
     }
     await pg.click('#pathways');await pg.selectOption('#systemChoice','Endocrine');
-    assert.deepEqual(await pg.locator('[data-case]').evaluateAll(es=>es.map(e=>e.dataset.case)),['ptc','ftc','acc','nodules']);
+    assert.deepEqual(await pg.locator('[data-case]').evaluateAll(es=>es.map(e=>e.dataset.case)),['ptc','ftc','acc','pheochromocytoma','nodules']);
     await pg.click('[data-case="ptc"]');await wait('ptc');
     const original=await field(),pos=await pg.evaluate(()=>histo.view());
     await pg.waitForFunction(()=>document.getElementById('crumb').textContent.includes('papillary'));
@@ -82,6 +82,7 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
         ['IPF','uip'],['UIP','uip'],['NSIP','nsip'],['osteosarcoma','osteo'],['follicular lymphoma','fl'],
         ['melanoma','mel'],['GBM','gbm'],['butterfly glioma','gbm'],['lung adenocarcinoma','lung'],
         ['Homer Wright rosette','med'],['FTC','ftc'],['GCTB','gct'],['ABC','abc'],
+        ['tuberous sclerosis','tsc'],['TSC2','tsc'],['pheochromocytoma','pheochromocytoma'],['angiomyolipoma','aml-renal'],['facial angiofibromas','angiofibroma'],
         ['SCD','scd'],['HbSS','scd'],['sickle cell anaemia','scd'],
         ['aneurysmal bone cyst','abc'],['atherosclerosis','athero'],['ccRCC','rcc']]){
       await visit(query);
@@ -181,7 +182,7 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
         assert.ok(view[2]<blood[2])
       }
     }
-    for(const id of ['vhl','fap','lfs','gorlin','dicer1','nf1','nf2']){
+    for(const id of ['vhl','tsc','fap','lfs','gorlin','dicer1','nf1','nf2']){
       await visit(id.toUpperCase());await wait(id);
       const first=await field();
       await pg.click('#showNormal');await wait('');assert.notDeepEqual(await field(),first);

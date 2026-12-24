@@ -973,9 +973,13 @@ The slide illustrates selected [blood film findings](https://pmc.ncbi.nlm.nih.go
 
 ### Renal medullary carcinoma
 
-The [last four findings](https://www.drdoubleb.com/histosapiens/#case=scd&finding=renal-medullary-carcinoma) show an unusual association. **Renal medullary carcinoma is rare, even in people with sickle cell trait (HbAS).** Most patients with this aggressive tumor have the trait. Cases in people with HbSS are exceptional. In a [review of 217 reported cases](https://doi.org/10.1002/pbc.25592), 88% of the patients with carcinoma had sickle cell trait. That figure describes the patients in the review. It does not estimate an individual carrier’s risk.
+The [last six findings](https://www.drdoubleb.com/histosapiens/#case=scd&finding=renal-medullary-carcinoma) show an unusual association. **Renal medullary carcinoma is rare, even in people with sickle cell trait (HbAS).** Most patients with this aggressive tumor have the trait. Cases in people with HbSS are exceptional. In a [review of 217 reported cases](https://doi.org/10.1002/pbc.25592), 88% of the patients with carcinoma had sickle cell trait. That figure describes the patients in the review. It does not estimate an individual carrier’s risk.
 
 Start in the right renal medulla. An irregular mass interrupts the parallel tubules. A strip of preserved medulla separates it from the infarct at the papillary tip. The infarct is a separate ischemic injury.
+
+**Trace a bundle of tubules.** In [Displaced medullary tubules](https://www.drdoubleb.com/histosapiens/#case=scd&finding=bowed-tubules), select **Normal** and follow the long parallel profiles. Switch back to the case. The tubules bow around the advancing mass and crowd together. Tongues of carcinoma grow between the bundles. At [higher power](https://www.drdoubleb.com/histosapiens/#case=scd&finding=entrapped-duct), follow a narrowing collecting duct from the right into the scar. Red cells pick out the neighboring vasa recta. Select **INI1** to see brown nuclei in surviving tubular epithelium alongside the blue tumor nuclei.
+
+![Normal medullary tubules above bundles deflected by the tumor and a collecting duct caught in the scar](scd-rmc-margin.webp)
 
 At [intermediate power](https://www.drdoubleb.com/histosapiens/#case=scd&finding=reticular-growth), follow a mesh of tumor cells around small spaces, some containing neutrophils. Pink bands of desmoplastic stroma separate the nests. At [high power](https://www.drdoubleb.com/histosapiens/#case=scd&finding=rhabdoid-cells), look for rhabdoid cells with an off-center nucleus and a dense pink globule. The surrounding tumor cells have darker mauve cytoplasm here. The color varies. Published examples show both [dark cytoplasm](https://pmc.ncbi.nlm.nih.gov/articles/PMC5364331/) and [abundant eosinophilic cytoplasm](https://pmc.ncbi.nlm.nih.gov/articles/PMC7096200/#f2-conc-27-e53).
 
@@ -1079,9 +1083,39 @@ In the [transverse section](https://www.drdoubleb.com/histosapiens/#case=nf2&fin
 
 A vessel occupies the center of a [perivascular pseudorosette](https://www.drdoubleb.com/histosapiens/#case=ependymoma&finding=perivascular-pseudorosette). Compare it with a [true ependymal rosette](https://www.drdoubleb.com/histosapiens/#case=ependymoma&finding=true-rosette), where the tumor cells form a small lumen.
 
+## Tuberous sclerosis complex
+
+[Open the 15 findings](https://www.drdoubleb.com/histosapiens/#case=tsc) in the brain, kidneys and facial skin. Loss of function of *TSC1* or *TSC2* increases mTOR signaling and promotes abnormal cell growth. The combination of findings varies between people and with age. The tour illustrates selected features of [tuberous sclerosis complex](https://www.ncbi.nlm.nih.gov/books/NBK1220/). The [international consensus recommendations](https://doi.org/10.1016/j.pediatrneurol.2021.07.011) describe the diagnostic criteria.
+
+### Cortical tuber
+
+Start with **Normal** and find the darker white matter at the center of the gyrus. The [cortical tuber](https://www.drdoubleb.com/histosapiens/#case=tsc&finding=cortical-tuber) raises the surface and blurs the gray–white junction. The neurons lose their usual orientation and the cortex contains more glial nuclei. Cortical tubers can be a source of seizures.
+
+![A normal gyrus and neurons above a cortical tuber with disorganized cortex, a dysmorphic neuron and a binucleate giant cell](tsc-brain.webp)
+
+At high power, compare an angular [dysmorphic neuron](https://www.drdoubleb.com/histosapiens/#case=tsc&finding=dysmorphic-neuron) with a rounded [giant cell](https://www.drdoubleb.com/histosapiens/#case=tsc&finding=tuber-giant-cell). Coarse purple Nissl substance extends into the neuron's processes. The giant cell has two nuclei in abundant glassy pink cytoplasm.
+
+### Subependymal nodules
+
+A [calcified nodule](https://www.drdoubleb.com/histosapiens/#case=tsc&finding=subependymal-nodules) projects into the right lateral ventricle. A smaller nodule lies on the opposite side. Follow the thin [ependymal lining](https://www.drdoubleb.com/histosapiens/#case=tsc&finding=displaced-ependyma) over the dome. The middle field is clear on **Normal** because it lies entirely in the ventricular fluid space. At the base, look for large cells among glial nuclei and irregular purple deposits of calcium.
+
+![A nodule projects into the ventricle, lifting the ependymal lining into the former fluid space. Dark calcium deposits lie deeper in the nodule.](tsc-ventricle.webp)
+
+### Renal angiomyolipomas
+
+There are three nodules in each kidney. Compare the [upper pole on the right](https://www.drdoubleb.com/histosapiens/#case=tsc&finding=right-angiomyolipomas) with **Normal**. The expanding mass flattens tubules and glomeruli along its margin. The [three components](https://www.drdoubleb.com/histosapiens/#case=tsc&finding=triphasic-tumor) of classic angiomyolipoma are mature fat, smooth muscle and abnormal blood vessels. Their proportions vary from nodule to nodule. Follow the smooth muscle bundles into the unevenly thick wall of a vessel. These abnormal vessels can bleed.
+
+![Renal angiomyolipomas in both kidneys, compressed cortex, three tumor components and a thick-walled vessel](tsc-kidney.webp)
+
+### Facial angiofibromas
+
+In the sagittal section, count the [three papules on the nose](https://www.drdoubleb.com/histosapiens/#case=tsc&finding=facial-angiofibromas). The expanded dermis lifts the epidermis and its follicles. Numerous thin-walled vessels run between coarse collagen bundles. Look for plump stellate fibroblasts among the thin spindle-shaped nuclei.
+
+![Facial skin above three angiofibromas with dilated vessels, collagen and stellate fibroblasts](tsc-skin.webp)
+
 ## Von Hippel–Lindau syndrome
 
-[Open the VHL case](https://www.drdoubleb.com/histosapiens/#case=vhl) to follow 17 findings in the coronal section. A germline pathogenic variant in *VHL* predisposes to tumors and cysts in several organs. This example shows one combination. Each of the three organ groups can also be selected under **Individual lesions**.
+[Open the VHL case](https://www.drdoubleb.com/histosapiens/#case=vhl) to follow 22 findings in the coronal section. A germline pathogenic variant in *VHL* predisposes to tumors and cysts in several organs. This example includes both pheochromocytoma and clear cell renal cell carcinoma, a combination seen in the [type 2B pattern](https://www.ncbi.nlm.nih.gov/books/NBK1463/). The manifestations vary among families. Each of the four organ groups is also available under **Individual lesions**.
 
 ### Kidneys
 
@@ -1102,6 +1136,14 @@ A [serous cystadenoma](https://www.drdoubleb.com/histosapiens/#case=serous-cysta
 The [cerebellar hemangioblastoma](https://www.drdoubleb.com/histosapiens/#case=hemangioblastoma) displaces the folia of the right hemisphere. The cyst wall shows reactive gliosis away from the mural nodule. Inside the nodule, identify a [capillary lined by flat endothelial cells](https://www.drdoubleb.com/histosapiens/#case=vhl&finding=capillary-endothelium). The larger [vacuolated stromal cells](https://www.drdoubleb.com/histosapiens/#case=vhl&finding=vacuolated-stromal-cells) between vessels are the neoplastic population. Trace the capillaries into the more cellular area. Some vessels narrow or leave the plane of section, and the foamy cells form broad sheets. Compare their cytoplasm with that of the clear cells in the kidney.
 
 [Compare the capillary network and the confluent stromal cells before and after revision.](hemangioblastoma-detail.webp)
+
+### Adrenal pheochromocytoma
+
+Find the [right adrenal gland](https://www.drdoubleb.com/histosapiens/#case=vhl&finding=adrenal-pheochromocytoma) on **Normal**. Follow the narrow medulla between the two layers of cortex. The tumor arises from medullary chromaffin cells and expands the apex of the gland. A [thin rim of cortex](https://www.drdoubleb.com/histosapiens/#case=vhl&finding=compressed-adrenal-cortex) curves over a thick vascular capsule. The adrenal vein remains open.
+
+![Normal right adrenal and surrounding fat above an expanded gland, compressed cortex, vascular nests, granular chromaffin cells and focal clearing](vhl-adrenal.webp)
+
+Follow the fine capillary network around the nests of tumor cells, called [zellballen](https://www.drdoubleb.com/histosapiens/#case=vhl&finding=zellballen). Compare the round nuclei and granular cytoplasm with the [focally clear cells](https://www.drdoubleb.com/histosapiens/#case=vhl&finding=pheochromocytoma-clear-cells). A prominent vascular capsule and patches of clear cells are described in [VHL-associated pheochromocytoma](https://pubmed.ncbi.nlm.nih.gov/12114747/).
 
 ## Familial adenomatous polyposis
 

@@ -59,13 +59,13 @@ for(const c of cases){
   // in individual cases and in the composed syndrome itineraries.
   const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
-  if(['lichen-sclerosus','bcc','okc','lisch','naegleria','earlycolon'].includes(c.id))assert.deepEqual(sections,[1],c.id);
+  if(['angiofibroma','lichen-sclerosus','bcc','okc','lisch','naegleria','earlycolon'].includes(c.id))assert.deepEqual(sections,[1],c.id);
   if(['acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','oa','pv','et','pre-pmf','pmf','cml','mfs','lgfms','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
-  if(['dicer1','ppb','cystic-nephroma','slct','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma'].includes(c.id))assert.deepEqual(sections,[0],c.id);
+  if(['cortical-tuber','subependymal-nodule','aml-renal','pheochromocytoma','dicer1','ppb','cystic-nephroma','slct','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(c.id==='nf2')assert.deepEqual(sections,[0,2],c.id);
   if(c.id==='ependymoma')assert.deepEqual(sections,[2],c.id);
   if(c.id==='gorlin')assert.deepEqual(sections,[1,0],c.id);
-  if(['lfs','nf1','fap','hgsc','uc','crohn'].includes(c.id))assert.deepEqual(sections,[0,1],c.id)
+  if(['tsc','lfs','nf1','fap','hgsc','uc','crohn'].includes(c.id))assert.deepEqual(sections,[0,1],c.id)
 }
 // Previously shared links should still reach the same tissue, even if
 // a finding has a new caption, position or place in its itinerary.
@@ -408,6 +408,8 @@ const markers={
   amyloid:/(?:Amyloid|AL) · /,myeloma:/Myeloma · /,'myeloma-al':/(?:Myeloma|Amyloid) · /,
   uip:/UIP · /,nsip:/NSIP · /,
   lch:/Langerhans cell histiocytosis · |^Eosinophil$/,ecd:/Erdheim–Chester disease · /,rdd:/Rosai–Dorfman disease · /,
+  'cortical-tuber':/Cortical tuber · /,'subependymal-nodule':/Subependymal nodule · /,
+  'aml-renal':/Angiomyolipoma/i,angiofibroma:/Facial angiofibroma · /,pheochromocytoma:/Pheochromocytoma/i,
   'renal-vhl':/Clear cell (?:RCC|renal cell carcinoma)|Renal cyst/,
   'serous-cystadenoma':/Serous cystadenoma|Simple pancreatic cyst/,
   hemangioblastoma:/Hemangioblastoma/,
@@ -499,6 +501,18 @@ const findings=new Map([
   ['abc/thin-cortex','fibrous septum'],['abc/metaphyseal-pattern','blood-filled space'],
   ['abc/giant-cell-distribution','osteoclast-like giant cell'],['abc/stromal-cells','fibrous septum'],
   ['abc/reactive-bone','reactive woven bone'],
+  ['pheochromocytoma/adrenal-pheochromocytoma','zellballen'],['pheochromocytoma/compressed-adrenal-cortex','fibrous capsule'],
+  ['pheochromocytoma/zellballen','zellballen'],['pheochromocytoma/chromaffin-tumor-cells','chromaffin tumor cell'],
+  ['pheochromocytoma/pheochromocytoma-clear-cells','clear cytoplasm'],
+  ['cortical-tuber/cortical-tuber','subcortical gliosis'],['cortical-tuber/disordered-cortex','disorganized cortex'],
+  ['cortical-tuber/dysmorphic-neuron','dysmorphic neuron'],['cortical-tuber/tuber-giant-cell','giant cell'],
+  ['subependymal-nodule/subependymal-nodules','calcification'],['subependymal-nodule/displaced-ependyma','displaced ependyma'],
+  ['subependymal-nodule/nodule-calcification','calcification'],
+  ['aml-renal/right-angiomyolipomas','smooth muscle'],['aml-renal/compressed-tubules','compressed proximal tubule'],
+  ['aml-renal/triphasic-tumor','mature fat'],['aml-renal/dysmorphic-vessel','thick vessel wall'],
+  ['aml-renal/left-angiomyolipomas','smooth muscle'],['angiofibroma/facial-angiofibromas','fibrous papule'],
+  ['angiofibroma/ectatic-vessels','dilated vessel'],['angiofibroma/stellate-fibroblasts','stellate fibroblast'],
+  ['scd/bowed-tubules','compressed proximal straight tubule'],['scd/entrapped-duct','entrapped collecting duct'],
   ['scd/circulating-blood','blood'],['scd/sickled-cells','sickled erythrocyte'],
   ['scd/target-cell','target cell'],['scd/howell-jolly','Howell–Jolly body'],
   ['scd/erythroblasts','late erythroid precursor'],['scd/autosplenectomy','splenic fibrosis'],
@@ -701,7 +715,7 @@ if(selected.some(c=>c.id==='scd')){
     const at=(x,y)=>E.identify(x,y,0.25),
       spared=()=>[at(125000,617400),at(125000,617750),at(-80000,666000),at(-43269,646749),
         at(-74280,751360),at(-81721.7,751462.9),at(76300,739460),
-        at(-103000,754000),at(-87100,754000),at(-85000,754000),at(-73000,751500)],
+        at(-103000,754000),at(-85000,754000),at(-73000,751500)],
       marrow=()=>{
         let bone=0,erythroid=0;
         for(let x=-500;x<2500;x+=51)for(let y=197000;y<200000;y+=47){
@@ -717,15 +731,19 @@ if(selected.some(c=>c.id==='scd')){
     assert.equal(at(-77119.9,751353.3).part,'Vasa recta');
     assert.equal(at(127500,595000).organ,'Spleen · white pulp');
     assert.equal(at(-90386,754708).part,'Thick ascending limb');
+    assert.equal(at(-87115,754000).part,'Vasa recta');
+    assert.equal(at(-95766,759518).part,'Thick ascending limb');
     for(const x of [-95600,-90386,-89800,-86600])assert.equal(E.identify(x,754000,64).part,'Renal medulla');
     E.setPathology('scd');
     // Preserve the hilum, biliary tract, opposite papilla, cortex,
     // pelvis and medulla between the tumor and the papillary infarct.
     assert.deepEqual(spared(),control);
     assert.equal(at(127500,595000).organ,'Mesentery');
-    // Retain a strand of native vasa recta between infiltrating tongues.
+    // The tubules shift between tongues of tumor and along the lower border.
     assert.match(at(-87920,754000).part,/carcinoma/);
-    assert.equal(at(-87100,754000).part,'Vasa recta');
+    for(const x of [-87115,-87128])assert.match(at(x,754000).part,/compressed collecting duct/);
+    assert.match(at(-95766,759518).part,/compressed collecting duct/);
+    assert.match(at(-96884,752967).part,/entrapped vasa recta/);
     assert.match(at(-86600,754000).part,/carcinoma/);
     assert.match(at(-95600,755300).part,/tumor necrosis/);
     assert.match(at(-90386,754703).part,/rhabdoid cell/);
@@ -744,6 +762,8 @@ if(selected.some(c=>c.id==='scd')){
     assert.match(he[4].part,/desmoplastic stroma/);
     E.setStain('ini1');
     const ihc=field();
+    assert.match(at(-96767,752862).part,/entrapped collecting duct/);
+    assert(brown(at(-96767,752862)),'retained tubular INI1 in the scar');
     assert.deepEqual(ihc.map(q=>q.part),he.map(q=>q.part));
     assert.deepEqual(ihc.map(brown),[false,false,true,false,true,false]);
     for(const q of ihc.slice(0,2))assert(q.rgb[2]>q.rgb[0]+35);
