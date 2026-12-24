@@ -573,6 +573,8 @@ scope:'Langerhans cells in lesions and in normal epidermis. Cortical thymocytes 
 scope:'Granular cytoplasmic staining of Langerhans cells in lesions and in normal epidermis.'}],
 ['cd163',{ihc:true,name:'CD163',title:'CD163 · macrophages and histiocytes',
 scope:'Histiocytes of Erdheim–Chester and Rosai–Dorfman disease, macrophages within the lesions and sinus histiocytes of normal nodes. Other resident macrophages are not modeled.'}],
+['gram',{name:'Gram',title:'Tissue Gram stain · Brown–Hopps',
+scope:'This mitral vegetation contains Gram-positive cocci. The stain shows their shape and Gram reaction but cannot establish the species or viability.'}],
 ['afb',{reveals:true,name:'Ziehl–Neelsen AFB',label:'AFB',title:'Ziehl–Neelsen stain for acid-fast bacilli',
 scope:'Bacilli are modeled in pulmonary tuberculosis. Histoplasma is negative. AFB staining cannot identify the species.'}],
 ['giemsa',{name:'Giemsa',title:'Giemsa stain for organisms',
@@ -1203,8 +1205,8 @@ s:"Follow the infiltrate to the left into the deeper dermis. The sheets break up
 {
 register([
 {id:'endocarditis',name:'Infective endocarditis',short:'Endocarditis',detail:'Acute bacterial · native mitral valve',type:'Infections',system:'Cardiovascular',
-compareGroup:'mitral',compareLabel:'IE',
-aliases:'IE infectious endocarditis bacterial vegetation heart atrioventricular anterior mitral leaflet fibrin colonies neutrophils',
+compareGroup:'mitral',compareLabel:'IE',stains:['gram'],
+aliases:'IE infectious endocarditis bacterial vegetation heart atrioventricular anterior mitral leaflet fibrin colonies neutrophils Gram stain Brown–Hopps',
 summary:'An acute bacterial vegetation erodes the atrial face of the anterior mitral leaflet. Compare the same site with a papillary fibroelastoma (PFE).',
 stops:[
 {id:'mitral-valve',t:"Mitral vegetation",site:"Vegetation",x:43.3,y:454.25,w:14800,pl:0,
@@ -1216,7 +1218,9 @@ s:"Neutrophils with lobulated nuclei and smaller fragments of nuclear debris inf
 {id:'fibrin',t:"Platelet–fibrin thrombus",x:42.1,y:455.357,w:750,pl:0,
 s:"Wavy pink strands of fibrin trap pockets of red cells. Look for dark purple clumps among the inflammatory cells on the left."},
 {id:'mass-detail',t:"Bacterial colonies",x:44.36,y:455.015,w:260,pl:0,
-s:"Compare the finely granular purple colonies with the much larger nuclear lobes of the surrounding neutrophils. H&E alone cannot identify the species."}
+s:"Compare the finely granular purple colonies with the much larger nuclear lobes of the surrounding neutrophils. Switch to Gram to see which structures retain the violet stain."},
+{id:'gram-positive-cocci',t:"Gram-positive cocci",x:41.945,y:453.692,w:108,pl:0,stain:'gram',
+s:"Tiny blue-violet cocci cluster among strands of fibrin at the edge of this vegetation. Switch to H&E to trace the same colony beside the red cells. The Gram stain cannot establish the species or viability."}
 ]}
 ]);
 }
@@ -18465,6 +18469,7 @@ $N[575]=dark?7:247;$N[576]=dark?9:246;$N[577]=dark?13:249
 function specialColor(x,y,px){
 if(immuneStain)return immuneColor(x,y,px);
 if(stainMode==='reticulin')return mpnSilver();
+if(stainMode==='gram')return gramColor();
 if(stainMode==='afb')return tbColor();
 if(stainMode==='giemsa')return giemsaColor();
 if(stainMode==='warthin-starry')return warthinColor();
@@ -24595,6 +24600,12 @@ $N[3]=mix((o.mH+0.04*a)*cover,$N[3],detail);$N[4]=mix(o.mE*cover,$N[4],detail);o
 }
 return true
 }
+function gramColor(){
+const h=$N[3],e=$N[4],m=$N[396];
+cR=mix(250*exp(-0.14*h-0.045*e-0.042*oR-$N[5]-0.1*$N[6]),34,m);
+$N[572]=mix(247*exp(-0.67*h-0.12*e-0.21*oR-$N[5]-0.3*$N[6]),20,m);
+$N[573]=mix(241*exp(-0.35*h-0.355*e-0.36*oR-$N[5]-0.7*$N[6]),90,m)
+}
 function warthinColor(){
 const h=$N[3],e=$N[4]+0.45*oR,m=$N[396];
 cR=mix(249*exp(-0.30*h-0.105*e-$N[5]-0.1*$N[6]),38,m);
@@ -24615,16 +24626,9 @@ u=-dx*a.c-dy*a.s-3350,v=dx*a.s-dy*a.c-202;
 if(v< -557||v>5000||u< -2830||u>3490)return false;
 const d=v<670?sdf(leaf.sh,x/1000,y/1000):0,
 z=mix(v,1000*d,sstep(-277,-200,v)*sstep(670,330,v));
-let rim=hyp((u-65)*0.81,z-795)-1610;
-rim=sMin(rim,hyp(u-830,z-2130)-1250,282);
-rim=sMin(rim,hyp(u-1440,(z-3030)*0.74)-923,240);
-rim=sMin(rim,hyp(u-2310,(z-2960)*1.08)-567,145);
-rim=sMin(rim,hyp(u+881,(z-2380)*0.89)-704,218);
-rim=sMin(rim,hyp(u+1350,z-2910)-364,129);
-rim=mx(rim,192-hyp((u-2410)*0.19,z-1800+0.31*(u-2200)));
-if(rim>540)return false;
-rim+=265*speck(x/317,y/440)+126*speck(x/131,y/109)+54*speck(x/44,y/63)+20*speck(x/17,y/14)+6*speck(x/4,y/5);
-if(rim>0)return false;
+const rim=ieRim(x,y,u,z);
+if(rim>110||z<=0&&rim>0)return false;
+const loose=sstep(-126,-53,rim)*mx(sstep(0,72,z),sstep(0,56,rim));
 const depth=62+sstep(1520,240,abs(u-131))*(166+78*speck(u/287,53))+29*speck(x/58,y/48),
 gap=z+depth*sstep(0,-255,rim),lost=sstep(-48,0,gap);
 if(gap< -170)return false;
@@ -24637,31 +24641,86 @@ focus=sstep(0.04,0.57,speck(x/315,y/264)+0.5*patch);
 if(lost){
 const h=z+0.00022*u*(u-0.33*z)+144*speck(u/303,z/389)+27*speck(u/78,z/83),
 wave=speck(u/257,h/77)+0.42*speck(u/88,h/29)+0.22*grain,
-trapped=sstep(0.34,0.84,wave)*(1-base),
+trapped=sstep(0.34,0.84,wave)*(1-base)*(1-loose),
 fine=w?0.27*speck(u/24,h/3.6)+0.23*speck(x/5.1,y/4.7)+0.14*speck(x/1.7,y/2.9):0,
 density=0.74-0.22*wave+0.15*patch+0.14*grain+w*fine;
 $N[4]=mix($N[4],mx(0.04,density-0.44*trapped+0.19*base+0.061*lowGrain(x,y)),lost);
 $N[3]=mix($N[3],0.072+0.09*base+0.048*grain+0.049*focus,lost);
 if(trapped)oR+=trapped*mix(0.24,w?1.2*rbcM(x,y,px,13590,0.68):0,w)
 }
-const microbes=(shell+0.87*focus)*sstep(-74,12,gap);
+const microbes=(shell+0.87*focus)*sstep(-74,12,gap)*sstep(68,0,rim);
 const colony=microbes?ieColonies(x,y,px,microbes):0;
 gLab=ieLabel+(colony>0.45?'bacterial colonies':z<0?'valve injury':
 base>0.54?'acute inflammation':'fibrin');
-if(front&&colony<1)ieInflammation(x,y,px,front*(1-colony),w,v,a);
+const cell=front&&colony<1?ieInflammation(x,y,px,front*(1-colony),w,v,a):0;
+if(loose)ieFringe(x,y,px,rim,loose,mx(colony,cell),leaf);
 return true
+}
+function ieRim(x,y,u,z){
+let rim=hyp((u-65)*0.81,z-795)-1610;
+rim=sMin(rim,hyp(u-830,z-2130)-1250,282);
+rim=sMin(rim,hyp(u-1440,(z-3030)*0.74)-923,240);
+rim=sMin(rim,hyp(u-2310,(z-2960)*1.08)-567,145);
+rim=sMin(rim,hyp(u+881,(z-2380)*0.89)-704,218);
+rim=sMin(rim,hyp(u+1350,z-2910)-364,129);
+rim=mx(rim,192-hyp((u-2410)*0.19,z-1800+0.31*(u-2200)));
+if(rim>600)return rim;
+return rim+265*speck(x/317,y/440)+126*speck(x/131,y/109)+54*speck(x/44,y/63)+20*speck(x/17,y/14)+6*speck(x/4,y/5)
+}
+function ieFits(x,y,rank,leaf){
+const a=leaf.tip,dx=x-a.x,dy=y-a.y,u=-dx*a.c-dy*a.s-3350,v=dx*a.s-dy*a.c-202,
+z=v<670?mix(v,1000*sdf(leaf.sh,x/1000,y/1000),sstep(670,330,v)):v;
+const rim=ieRim(x,y,u,z);
+if(z<3||rank>=233*sstep(-81,62,rim+24*speck(x/31,y/28)))return false;
+if(rim<12){
+voro(x,y,10.6,0.69,13595);
+if($N[7]<7.2&&h2(vI,vJ,13596)<ieActivity(x-$N[8],y-$N[9],v-$N[8]*a.s+$N[9]*a.c))return false
+}
+return true
+}
+function ieFringe(x,y,px,rim,t,solid,leaf){
+const w=det(px,1.35,4),fill=sstep(-81,62,rim+24*speck(x/31,y/28)),
+red=w?mn(1,cardiacRed(x,y,px,ieFits,leaf,0)):0;
+let strand=0;
+if(w){
+const a=y+0.39*x+63*vnoise(x/92,y/78,13603)+9*vnoise(x/21,y/24,13604),
+b=x-0.39*y,c=a+1.7*vnoise(x/5,y/5,13607);
+strand=w*(vnoise(b/13,c/1.63,13605)-0.5+0.35*speck(b/8,a/0.87)+0.25*speck(x/1.7,(y-x*0.8)/9))
+}
+const fibrin=sstep(34,-60,rim-88*strand-28*speck(x/18,y/16)),
+cover=mx(solid,fibrin),plasma=t*(1-cover),
+keep=1-t*(1-cover*(1-w*red*(1-solid)));
+$N[3]*=keep;$N[4]*=keep*(1+0.53*t*strand*(1-solid));oR*=keep;$N[396]*=keep;
+oR+=mix(fill,0.28*(1-cover)-Math.log(1-0.71*red)/0.82,w)*t*(1-solid);
+$N[4]+=plasma*mix(0.06,0.16,w);$N[6]+=0.044*w*t*red*(1-solid);
+if(keep<0.32){gLab='Blood';gOrg='Left ventricle'}
+if(rim>42){
+const h=$N[3],e=$N[4],r=oR,b=$N[6],name=gLab,f=sstep(42,110,rim);
+$N[3]=$N[4]=oR=$N[6]=0;
+blood(x,y,px);
+$N[3]=mix(h,$N[3],f);$N[4]=mix(e,$N[4],f);oR=mix(r,oR,f);$N[6]=mix(b,$N[6],f);$N[396]*=1-f;
+if(f<0.5)gLab=name
+}
 }
 function ieColonies(x,y,px,load){
 const q=0.74*speck(x/89,y/118)+0.53*speck(x/31,y/49)+0.29*speck(x/16,y/12)+0.34*load;
 if(q<0.43)return 0;
-const f=sstep(0.56,0.81,q+0.13*speck(x/4,y/4))*sstep(0.06,0.51,load);
+let f=sstep(0.56,0.81,q+0.13*speck(x/4,y/4))*sstep(0.06,0.51,load);
 if(!f)return 0;
-const w=det(px,0.25,1.02);
-let h=1.43+0.45*speck(x/9,y/7)+0.24*speck(x/3,y/3);
+const split=abs(speck(x/16,y/21)+0.42*speck(x/6,y/8)+0.14*speck(x/1.8,y/2.4));
+f*=1-0.89*sstep(0.13,0.015,split)*sstep(-0.28,0.32,speck(x/29,y/34));
+const w=det(px,0.33,1.64);
+const grain=0.45*speck(x/9,y/7)+0.24*speck(x/3,y/3);
+let h=1.43+grain,uptake=0.47+0.29*grain;
 if(w){
 voro(x,y,1.05,0.97,13593);
-const size=0.26+0.29*h2(vI,vJ,13594);
-h+=1.59*w*(aa(size-$N[7],px+0.15)-0.37)
+const size=0.26+0.29*h2(vI,vJ,13594),coccus=aa(size-$N[7],px+0.15);
+h+=1.59*w*(coccus-0.37);
+if(stainMode==='gram')uptake=mix(uptake,c01(0.045+0.12*grain+coccus*(0.82+0.27*h2(vI,vJ,13606)+0.23*grain)),w)
+}
+if(stainMode==='gram'){
+$N[396]=f*uptake;
+h=0.06
 }
 $N[4]=mix($N[4],0.24,f);$N[3]=mix($N[3],h,f);oR*=1-f;
 return f
@@ -24674,7 +24733,7 @@ return c01(0.038+0.89*near+0.68*focal)*c01(0.78+0.51*speck(x/52,y/41)+0.38*speck
 function ieInflammation(x,y,px,front,w,v,a){
 const load=ieActivity(x,y,v),f=front*(1-w)*load;
 $N[3]+=f*(0.22-0.47*$N[3]);$N[4]+=f*(0.16-0.37*$N[4]);oR*=1-0.4*f;
-if(!w)return;
+if(!w)return 0;
 voro(x,y,10.6,0.69,13595);
 const i=vI,j=vJ,dx=$N[8],dy=$N[9];
 if(h2(i,j,13596)<ieActivity(x-dx,y-dy,v-dx*a.s+dy*a.c)){
@@ -24687,10 +24746,11 @@ $N[3]=h+t*(($N[3]-h)*(1.02-0.31*injury)-h*m);
 $N[4]=e*(1-cover)+cover*(0.33+0.18*speck(x/3,y/3));
 oR*=1-cover;
 gLab=t*m>0.46?ieLabel+'neutrophil':old;
-if(m>0.15)return
+if(m>0.15)return t*m
 }
 voro(x,y,4.7,0.89,13600);
-if(h2(vI,vJ,13601)<0.29)$N[3]+=1.72*front*w*load*aa(0.48+1.37*h2(vI,vJ,13602)-$N[7],px)
+if(h2(vI,vJ,13601)<0.29)$N[3]+=1.72*front*w*load*aa(0.48+1.37*h2(vI,vJ,13602)-$N[7],px);
+return 0
 }
 function melNode(x,y,px,d,o){
 const depth=-1000*d;
@@ -37058,6 +37118,8 @@ function candidates(points,tissues,s){
     const pin=projected&&!overview&&(!close||part===projected);
     let name=pin?projected:p.foldName||(usePart?part:overview?root:organ);
     if(name.startsWith('Eye · '))name=name[6].toUpperCase()+name.slice(7);
+    // Leave room for a leader to the central colony on a phone.
+    if(small()&&name==='Infective endocarditis · bacterial colonies')name='Bacteria';
     if(!name||name==='Glass'||overview&&!usePart&&generic.test(name))continue;
     let group=groups.get(name);
     if(group?.finding)continue;

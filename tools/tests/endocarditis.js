@@ -13,6 +13,42 @@ function field(x,y){
   }
   return {dark:dark/total,colonies:colonies/total,neutrophils:neutrophils/total}
 }
+function tissueGram(){
+  // At the fraying edge, scan across a colony, blood and pale fibrin.
+  // Gram should pick out small dots within the H&E clump.
+  const edge=()=>{
+    const points=[];
+    for(let x=41930;x<41966;x+=0.5)for(let y=453675;y<453703;y+=0.5)points.push(at(x,y));
+    return points
+  };
+  const he=edge(),violet=({rgb:[r,g,b]})=>b-r>23&&b-g>32;
+  E.setStain('gram');
+  const gram=edge(),positive=gram.filter(violet);
+  assert.deepEqual(gram.map(p=>p.part),he.map(p=>p.part));
+  for(const part of ['Blood',label+'fibrin'])assert(gram.filter(p=>p.part===part).length>500,part);
+  assert(positive.length>50&&positive.length<gram.filter(p=>p.part===label+'bacterial colonies').length/2);
+  assert(positive.every(p=>p.part===label+'bacterial colonies'));
+  for(const px of [0.125,0.25,1,4,16]){
+    const p=at(41945,453692,px);
+    assert.equal(p.part,label+'bacterial colonies');
+    assert(p.rgb[2]>p.rgb[0]&&p.rgb[2]>p.rgb[1]);
+    if(px<=0.25)assert(violet(p))
+  }
+  // A lobulated nucleus beside the colony still takes the red counterstain.
+  let lobes=0;
+  for(let x=41987;x<=41999;x+=0.5)for(let y=453658;y<=453670;y+=0.5){
+    const p=at(x,y);
+    assert(!violet(p));
+    if(p.part===label+'neutrophil'&&p.rgb[0]-p.rgb[1]>60)lobes++
+  }
+  assert(lobes>30,'neutrophil at the free edge');
+  for(const id of ['','pfe']){
+    E.setPathology(id);
+    assert(!edge().some(violet),'no Gram reaction in '+(id||'Normal'))
+  }
+  E.setPathology('endocarditis');E.setStain('');
+  assert.deepEqual(edge(),he,'original H&E after Gram and comparison')
+}
 for(const sex of [0,1]){
   E.setPlane(0);E.setSex(sex);E.setPathology('');
   const controls=()=>[at(41480,455910),at(42850,458570),at(49000,452440),at(41360,453600)];
@@ -29,6 +65,7 @@ for(const sex of [0,1]){
   const bed=field(41820,455820),surface=field(44360,455015);
   assert(bed.neutrophils>0.2&&bed.neutrophils<0.6&&bed.dark>0.08,'acute valvulitis');
   assert(surface.colonies>0.25&&surface.dark>2*bed.dark&&surface.neutrophils>0.05,'basophilic colonies with neutrophils');
+  tissueGram();
   for(const px of [0.25,1,4,16]){
     assert.equal(at(42110,455720,px).part,label+'fibrin');
     assert.equal(at(44360,455015,px).part,label+'bacterial colonies')
@@ -46,4 +83,4 @@ for(const sex of [0,1]){
   E.setPathology('');
   assert.deepEqual(at(42010,455790),lining)
 }
-console.log('Infective endocarditis, bacterial colonies, valve injury and spared mitral structures passed.');
+console.log('Infective endocarditis, Gram-positive cocci, valve injury and spared mitral structures passed.');

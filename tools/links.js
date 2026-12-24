@@ -117,6 +117,26 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
       await desktop.click('#showNormal');await at(desktop,'',frame);
       await updated({case:first,stain,normal:'1',finding});
     }
+    // Gram is available on the vegetation and its normal control. The
+    // fibroelastoma keeps the matched mitral field and returns to H&E.
+    const mitral='case=endocarditis&finding=mass-detail';
+    await hash(mitral);
+    const valveFrame=await read(desktop);
+    assert.deepEqual(await desktop.locator('#stains button:visible').allTextContents(),['H&E','Gram']);
+    assert.equal(await desktop.evaluate(()=>histo.stain()),'');
+    await desktop.click('#stains [data-stain=gram]');await at(desktop,'endocarditis',valveFrame);
+    await desktop.click('#copyLink');
+    const gramLink=new URL(await desktop.evaluate(()=>window.copied));
+    assert.equal(gramLink.hash,'#'+mitral+'&stain=gram');
+    await desktop.click('#showNormal');await at(desktop,'',valveFrame);
+    await updated({case:'endocarditis',finding:'mass-detail',normal:'1',stain:'gram'});
+    assert.equal(await desktop.evaluate(()=>histo.stain()),'gram');
+    await hash(gramLink.hash.slice(1));await at(desktop,'endocarditis',valveFrame);
+    assert.equal(await desktop.getAttribute('#stains [data-stain=gram]','aria-pressed'),'true');
+    await desktop.click('#comparison [data-compare=pfe]');await at(desktop,'pfe',valveFrame);
+    await updated({case:'pfe',finding:'mass-detail',stain:null,normal:null,x:null});
+    assert.equal(await desktop.evaluate(()=>histo.stain()),'');
+    assert.ok(await desktop.locator('#stains').isHidden());
     await hash('case=pv&finding=megakaryocyte&stain=cd61');
     const marrowFrame=await read(desktop);
     assert.deepEqual(await desktop.locator('#comparison button:visible').allTextContents(),['PV','ET','Pre-PMF','Overt PMF','CML','Normal']);
@@ -152,6 +172,7 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
       ['pre-pmf','reticulin','reticulin'],['pmf','reticulin','reticulin'],['et','large-platelet','cd61'],
       ['celiac','cd3','cd3'],['alzheimers','neuritic-plaque','abeta'],['alzheimers','tangle','ptau'],
       ['hgsc','stic-transition','p53'],['hgsc','omental-p53','p53'],['scd','ini1-loss','ini1'],
+      ['endocarditis','gram-positive-cocci','gram'],
       ['lgfms','rosette-cuff','muc4'],['tb','acid-fast-bacilli','afb'],['giardia','paired-nuclei','giemsa'],
       ['hpylori','warthin-starry','warthin-starry'],['histoplasmosis','adrenal-gms','gms'],
       ['naegleria','cribriform-plate','naegleria'],['hsv','cortex-ihc','hsv']]){

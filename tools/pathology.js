@@ -448,6 +448,7 @@ const pdacAnatomy=new Map([
 const findings=new Map([
   ['endocarditis/mitral-valve','fibrin'],['endocarditis/attachment','valve injury'],
   ['endocarditis/neutrophils','neutrophil'],['endocarditis/fibrin','fibrin'],['endocarditis/mass-detail','bacterial colonies'],
+  ['endocarditis/gram-positive-cocci','bacterial colonies'],
   ['pfe/mitral-valve','fibroelastic core'],['pfe/attachment','stalk'],['pfe/fronds','fibroelastic core'],
   ['pfe/cross-section','fibroelastic core'],['pfe/endothelium','endothelium'],['pfe/mass-detail','fibroelastic core'],
   ['myxoma/atrial-mass','myxoid matrix'],['myxoma/stalk-vessel','stalk vessel'],['myxoma/attachment','fibrous stalk'],
@@ -838,7 +839,8 @@ for(const [group,expected,fields] of [
 ]){
   const pair=cases.filter(c=>c.compareGroup===group);
   assert.deepEqual(pair.map(c=>c.id),expected);
-  assert.deepEqual(pair[0].stains,pair[1].stains);
+  if(group==='mitral')assert.deepEqual(pair.map(c=>c.stains),[['gram'],undefined]);
+  else assert.deepEqual(pair[0].stains,pair[1].stains);
   for(const id of fields){
     const positions=pair.map(c=>{const {x,y,w,h,pl}=c.stops.find(s=>s.id===id);return [x,y,w,h,pl]});
     assert.deepEqual(positions[0],positions[1],id)

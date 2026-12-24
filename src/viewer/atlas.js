@@ -468,6 +468,8 @@ function candidates(points,tissues,s){
     const pin=projected&&!overview&&(!close||part===projected);
     let name=pin?projected:p.foldName||(usePart?part:overview?root:organ);
     if(name.startsWith('Eye · '))name=name[6].toUpperCase()+name.slice(7);
+    // Leave room for a leader to the central colony on a phone.
+    if(small()&&name==='Infective endocarditis · bacterial colonies')name='Bacteria';
     if(!name||name==='Glass'||overview&&!usePart&&generic.test(name))continue;
     let group=groups.get(name);
     if(group?.finding)continue;

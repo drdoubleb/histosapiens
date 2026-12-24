@@ -31,6 +31,7 @@ function setStain(id=''){
 function specialColor(x,y,px){
   if(immuneStain)return immuneColor(x,y,px);
   if(stainMode==='reticulin')return mpnSilver();
+  if(stainMode==='gram')return gramColor();
   if(stainMode==='afb')return tbColor();
   if(stainMode==='giemsa')return giemsaColor();
   if(stainMode==='warthin-starry')return warthinColor();
