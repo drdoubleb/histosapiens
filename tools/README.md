@@ -157,6 +157,9 @@ Run individual scripts from the root with `node tools/<script>`. In [check.js](c
 | `ibd.js` | Compares the depth and distribution of bowel injury, crypt activity, granulomas and spared fields in UC and Crohn’s disease. Checks continuity across the upper rectal fold and where the ascending colon meets the ileocecal valve. |
 | `celiac.js` | Compares villi, crypts and intraepithelial lymphocytes with normal duodenum and checks CD3 localization. |
 | `alzheimers.js` | Checks temporal horns, CA1 and CA3 survival, dentate preservation and complementary plaque and tangle staining. |
+| `tests/bone-density.js` | Compares cortical width and trabecular area at matched sites in osteoporosis, osteopetrosis and Normal. Checks cartilage remnants, osteoclasts and spared joints. |
+| `tests/hip-fracture.js` | Checks both cortical breaks, joint and marrow hemorrhage, preserved marrow fat, bone fragments and unaffected hip structures. |
+| `tests/gout.js` | Checks marginal erosion, giant cells and preserved knee structures. Matches H&E clefts with yellow and blue needles at right angles under compensated polarized light. |
 | `oa.js` | Checks the medial knee, spared structures, surface damage, bone changes and shifted tiles. |
 | `giardia.js` | Checks trophozoite profiles, paired nuclei, preserved villi and tile alignment across H&E and Giemsa. |
 | `infections.js` | Checks *Helicobacter*, *Histoplasma*, *Naegleria* and herpes simplex: the tissue at each finding, what every stain picks out and leaves alone, the size of the yeasts and amebae, bacteria outside the epithelium, unequal temporal lobes, spared organs and shifted tiles. |

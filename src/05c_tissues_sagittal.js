@@ -133,7 +133,9 @@ function vertebralBone(x,y,px,dep,b,A,plate){
     cartilage(u,v,px,300);gLab='Cartilaginous endplate';
     const far=1-detL(px,0.7,16);oH-=0.021*far;oE-=0.026*far;return
   }
-  bone(x,y,px,dep-0.8*cap,0.7,0.92)
+  // Dense subendplate bands in the adult osteopetrosis example.
+  const band=boneMode>0&&plate?0.44*sstep(5.7,1.6,dep)*sstep(0,2.8,mn(b,A-b)-dep):0;
+  bone(x,y,px,dep-0.8*cap,0.7,0.92,1+band)
 }
 function spineFront(x,y,px,T,iv,sl,b){
   const v=T.v[iv],next=T.v[iv+1],hv=v.h,t=mx(0,(sl-hv)/v.hd),joint=v.name==='S5',

@@ -25,6 +25,7 @@ function setStain(id=''){
   stainMode=id;immuneStain=!!ihc;
   nodeStain=ihc==='node';
   nuclearStain=id==='eber'||id==='pax5'||id==='ki67'||id==='p53'||id==='ini1'||id==='p57'||id==='p63'||id==='s100'||id==='beta-catenin';
+  if(id==='urate'){GL_R=193;GL_G=42;GL_B=115;return}
   const dark=id==='polarized';
   GL_R=dark?7:247;GL_G=dark?9:246;GL_B=dark?13:249
 }
@@ -32,6 +33,7 @@ function specialColor(x,y,px){
   if(immuneStain)return immuneColor(x,y,px);
   if(stainMode==='reticulin')return mpnSilver();
   if(stainMode==='gram')return gramColor();
+  if(stainMode==='urate')return goutColor();
   if(stainMode==='afb')return tbColor();
   if(stainMode==='giemsa')return giemsaColor();
   if(stainMode==='warthin-starry')return warthinColor();

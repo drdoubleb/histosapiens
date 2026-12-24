@@ -86,8 +86,13 @@ function ballEnd(J,o){
     const dy=cut-(sh.y0+j*sh.h);if(dy<=-sh.band)break;
     for(let i=j*sh.nx;i<(j+1)*sh.nx;i++)sh.d[i]=mx(sh.d[i],mn(dy,sh.band))}
   sh.by0=cut;
-  NEW(add(o.name,J.head,0,ballBone,{J,shaft:sh}));
-  ORG.splice(ORG.indexOf(o),0,ORG.pop())}
+  const end=NEW(add(o.name,J.head,0,ballBone,{J,shaft:sh}));
+  ORG.splice(ORG.indexOf(o),0,ORG.pop());
+  if(J.hip&&J.head.bx0>0){
+    NEW(add('Femoral neck',J.head,2.8,hipFracture,{path:'hip-fracture',end}));
+    ORG.splice(ORG.indexOf(end),0,ORG.pop())
+  }
+}
 
 function ballBone(x,y,px,d,o){
   const J=o.J,X=x/1000,Y=y/1000,hip=J.hip,head=!!o.shaft;

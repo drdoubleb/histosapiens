@@ -43,6 +43,7 @@ function setPathology(id){
   activeDisease=next;
   if(next)selectGeometry(next);
   setMpn(id);
+  boneMode=id==='osteoporosis'?-1:id==='osteopetrosis'?1:0;
   if(PL[0])coronalOutlines(PL[0]);
   if(PL[1])sagittalOutlines(PL[1])
 }

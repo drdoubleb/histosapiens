@@ -356,6 +356,42 @@ At [high power](https://www.drdoubleb.com/histosapiens/#case=nsip&finding=inters
 
 This example illustrates the fibrotic form of NSIP with mild chronic inflammation. A more cellular pattern also occurs. NSIP can accompany connective tissue disease, drug injury and other conditions or be idiopathic. These two teaching cases deliberately show characteristic patterns. Real specimens can overlap, and a single high-power field can be misleading.
 
+## Osteoporosis and osteopetrosis
+
+Start with the [left femoral neck](https://www.drdoubleb.com/histosapiens/#case=osteoporosis&finding=trabecular-bridge). In **Normal**, a pink branch crosses the fatty marrow near the center of the field. In **Osteoporosis** a gap interrupts that branch. In **Osteopetrosis** broad plates of bone meet across the space. Both changes can predispose to fracture.
+
+Switch to the [superior cortex](https://www.drdoubleb.com/histosapiens/#case=osteoporosis&finding=superior-cortex). Watch the inner edge of the cortex while the outer surface stays in place. The osteoporotic neck has lost bone here as well as in the [trabecular network](https://pmc.ncbi.nlm.nih.gov/articles/PMC4133454/#F4). The remaining bone mineralizes normally. A section shows the architecture but cannot measure bone mineral density.
+
+![The same proximal femur, cortex, trabecular bridge and lamellar bone in Normal, osteoporosis and osteopetrosis](bone-density.webp)
+
+At [L3 in the sagittal section](https://www.drdoubleb.com/histosapiens/#case=osteopetrosis&finding=lumbar-vertebra), look for dense bands just beneath the endplates in osteopetrosis. Move in to see the spaces left for blood-forming marrow. Both examples preserve vertebral height.
+
+![L3 and its marrow in Normal, osteoporosis with thin sparse trabeculae and osteopetrosis with dense bands beneath the endplates](bone-spine.webp)
+
+Osteopetrosis has two additional fields in the distal femur. Look for a [lavender core of retained calcified cartilage](https://www.drdoubleb.com/histosapiens/#case=osteopetrosis&finding=cartilage-core) inside a pink trabecula, as in this [biopsy](https://pmc.ncbi.nlm.nih.gov/articles/PMC3604315/#BCR2012007487F5). Then find the [multinucleated osteoclast](https://www.drdoubleb.com/histosapiens/#case=osteopetrosis&finding=osteoclast) against the bone surface. In the [adult form illustrated here](https://pubmed.ncbi.nlm.nih.gov/2660883/), osteoclasts can be large and numerous despite poor resorption. Other forms have few osteoclasts.
+
+![Distal femur showing retained cartilage in thick bone and several nuclei within one large osteoclast, compared with Normal](osteopetrosis.webp)
+
+## Femoral neck fracture
+
+Open the [acute left hip fracture](https://www.drdoubleb.com/histosapiens/#case=hip-fracture) separately. Follow the break from one cortex to the other. The ends have shifted slightly, and the head remains seated in the acetabulum. At the [upper end](https://www.drdoubleb.com/histosapiens/#case=hip-fracture&finding=hemarthrosis), blood extends into the hip joint. Switch to **Normal** to locate the joint space and trace the unbroken cortex.
+
+In the marrow, follow [broken trabeculae](https://www.drdoubleb.com/histosapiens/#case=hip-fracture&finding=trabecula) into the hematoma. Look for angular fragments, red cells between adipocytes and strands of fibrin in the clot. This [early injury](https://pmc.ncbi.nlm.nih.gov/articles/PMC5690720/#F2) has no bridging callus. An intracapsular fracture can compromise the blood supply to the head. This section cannot establish perfusion.
+
+![Normal and fractured femoral neck from the whole hip to the superior cortical gap, disrupted trabeculae and fresh clot](hip-fracture.webp)
+
+## Gout
+
+The first metatarsophalangeal joint is a classic site for gout. The [left knee](https://www.drdoubleb.com/histosapiens/#case=gout) shows how a tophus can involve synovium and adjacent bone in one field. At the inner margin of the joint, follow the pale mass through a narrow opening in the cortex into a [wider erosion](https://www.drdoubleb.com/histosapiens/#case=gout&finding=erosion). A lip of bone overhangs the margin. The weight-bearing surface below the erosion retains its cartilage.
+
+![A tophus erodes the medial femoral condyle. Fibrous septa separate lobules of urate surrounded by histiocytes and giant cells](gout.webp)
+
+On [H&E](https://www.drdoubleb.com/histosapiens/#case=gout&finding=clefts), look for feathery clefts beside the giant cells. Routine formalin fixation often dissolves monosodium urate. **Polars** simulates a [separate preparation that preserves the crystals](https://pmc.ncbi.nlm.nih.gov/articles/PMC6444644/#Fig3) at the same sites. Only urate birefringence is modeled.
+
+In [compensated polarized light](https://www.drdoubleb.com/histosapiens/#case=gout&finding=urate-crystals&stain=urate), the slow axis runs horizontally. Follow a horizontal yellow needle, then find a vertical blue one. This color relationship shows [negative birefringence](https://pmc.ncbi.nlm.nih.gov/articles/PMC10031377/#fig2).
+
+![Matched fields showing pale clefts on H&E and yellow and blue urate needles in a crystal-preserving preparation under compensated polars](gout-polars.webp)
+
 ## Osteoarthritis
 
 [Compare the compartments of the left knee](https://www.drdoubleb.com/histosapiens/#case=oa&finding=medial-compartment). Broad bands of cartilage remain laterally. Medially, follow the tibial surface from fraying and deep fissures toward a region of complete cartilage loss. In the remaining cartilage, look for [chondrocyte clusters](https://www.drdoubleb.com/histosapiens/#case=oa&finding=clusters) and a duplicated tidemark at the boundary with calcified cartilage. Where bare bone meets bare bone, the polished surfaces illustrate eburnation.
