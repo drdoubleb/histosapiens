@@ -1085,7 +1085,7 @@ A vessel occupies the center of a [perivascular pseudorosette](https://www.drdou
 
 ## Tuberous sclerosis complex
 
-[Open the 15 findings](https://www.drdoubleb.com/histosapiens/#case=tsc) in the brain, kidneys and facial skin. Loss of function of *TSC1* or *TSC2* increases mTOR signaling and promotes abnormal cell growth. The combination of findings varies between people and with age. The tour illustrates selected features of [tuberous sclerosis complex](https://www.ncbi.nlm.nih.gov/books/NBK1220/). The [international consensus recommendations](https://doi.org/10.1016/j.pediatrneurol.2021.07.011) describe the diagnostic criteria.
+[Open the 16 findings](https://www.drdoubleb.com/histosapiens/#case=tsc) in the brain, kidneys and facial skin. Loss of function of *TSC1* or *TSC2* increases mTOR signaling and promotes abnormal cell growth. The combination of findings varies between people and with age. The tour illustrates selected features of [tuberous sclerosis complex](https://www.ncbi.nlm.nih.gov/books/NBK1220/). The [international consensus recommendations](https://doi.org/10.1016/j.pediatrneurol.2021.07.011) describe the diagnostic criteria.
 
 ### Cortical tuber
 
@@ -1103,15 +1103,17 @@ A [calcified nodule](https://www.drdoubleb.com/histosapiens/#case=tsc&finding=su
 
 ### Renal angiomyolipomas
 
-There are three nodules in each kidney. Compare the [upper pole on the right](https://www.drdoubleb.com/histosapiens/#case=tsc&finding=right-angiomyolipomas) with **Normal**. The expanding mass flattens tubules and glomeruli along its margin. The [three components](https://www.drdoubleb.com/histosapiens/#case=tsc&finding=triphasic-tumor) of classic angiomyolipoma are mature fat, smooth muscle and abnormal blood vessels. Their proportions vary from nodule to nodule. Follow the smooth muscle bundles into the unevenly thick wall of a vessel. These abnormal vessels can bleed.
+There are three nodules in each kidney. Compare the [upper pole on the right](https://www.drdoubleb.com/histosapiens/#case=tsc&finding=right-angiomyolipomas) with **Normal**. The expanding mass flattens tubules and glomeruli along its margin. The [three components](https://www.drdoubleb.com/histosapiens/#case=tsc&finding=triphasic-tumor) of classic angiomyolipoma are mature fat, smooth muscle and abnormal blood vessels. Their proportions vary from nodule to nodule. Follow the smooth muscle bundles into the [thick vessel wall](https://www.drdoubleb.com/histosapiens/#case=tsc&finding=dysmorphic-vessel). The wall varies in thickness. Near the lumen the nuclei follow its folds, then turn in different directions as the muscle blends into surrounding bundles. These abnormal vessels can bleed.
 
 ![Renal angiomyolipomas in both kidneys, compressed cortex, three tumor components and a thick-walled vessel](tsc-kidney.webp)
 
 ### Facial angiofibromas
 
-In the sagittal section, count the [three papules on the nose](https://www.drdoubleb.com/histosapiens/#case=tsc&finding=facial-angiofibromas). The expanded dermis lifts the epidermis and its follicles. Numerous thin-walled vessels run between coarse collagen bundles. Look for plump stellate fibroblasts among the thin spindle-shaped nuclei.
+In the sagittal section, count the [three papules on the nose](https://www.drdoubleb.com/histosapiens/#case=tsc&finding=facial-angiofibromas). The expanded dermis lifts the epidermis. Thin-walled vessels run between coarse collagen bundles. Some superficial [bundles run perpendicular to the epidermis](https://pmc.ncbi.nlm.nih.gov/articles/PMC8337039/). The fibroblasts have varied orientations. Look for oval and stellate cells among the slender spindle cells.
 
-![Facial skin above three angiofibromas with dilated vessels, collagen and stellate fibroblasts](tsc-skin.webp)
+In the last field, follow the [perifollicular fibrosis](https://www.drdoubleb.com/histosapiens/#case=tsc&finding=perifollicular-fibrosis) down the sides of the follicle. The collagen bends and narrows the follicle, but the shaft, both root sheaths and the opening of the sebaceous duct remain visible. The effect varies between follicles. Most of this field lies above the normal skin surface. Switch to **Normal** and zoom out to find the original follicle. In some angiofibromas, [concentric collagen can compress or even replace skin appendages](https://pmc.ncbi.nlm.nih.gov/articles/PMC8293214/).
+
+![Facial skin above three angiofibromas with dilated vessels, stellate fibroblasts and a narrowed hair follicle surrounded by collagen](tsc-skin.webp)
 
 ## Von Hippel–Lindau syndrome
 
@@ -1143,7 +1145,7 @@ Find the [right adrenal gland](https://www.drdoubleb.com/histosapiens/#case=vhl&
 
 ![Normal right adrenal and surrounding fat above an expanded gland, compressed cortex, vascular nests, granular chromaffin cells and focal clearing](vhl-adrenal.webp)
 
-Follow the fine capillary network around the nests of tumor cells, called [zellballen](https://www.drdoubleb.com/histosapiens/#case=vhl&finding=zellballen). Compare the round nuclei and granular cytoplasm with the [focally clear cells](https://www.drdoubleb.com/histosapiens/#case=vhl&finding=pheochromocytoma-clear-cells). A prominent vascular capsule and patches of clear cells are described in [VHL-associated pheochromocytoma](https://pubmed.ncbi.nlm.nih.gov/12114747/).
+Follow the fine capillary network around the nests of tumor cells, called [zellballen](https://www.drdoubleb.com/histosapiens/#case=vhl&finding=zellballen). In the [granular cells](https://www.drdoubleb.com/histosapiens/#case=vhl&finding=chromaffin-tumor-cells), uptake of both hematoxylin and eosin gives the cytoplasm a deeper mauve color (amphophilia). Compare the [pale nests in the next field](https://www.drdoubleb.com/histosapiens/#case=vhl&finding=pheochromocytoma-clear-cells). Both amphophilic and clear cytoplasm occur in [VHL-associated pheochromocytoma](https://pubmed.ncbi.nlm.nih.gov/12114747/). For an example of the range of staining, compare the two H&E fields from [bilateral tumors in one patient](https://pmc.ncbi.nlm.nih.gov/articles/PMC11442702/#fig_002).
 
 ## Familial adenomatous polyposis
 

@@ -79,6 +79,7 @@ function pheoFits(x,y,o,depth,r){
 }
 function pheoTumour(x,y,px,depth,o){
   const fine=det(px,1.32,5.7),a=detL(px,6,47),
+    tone=vnoise(x/123,y/143,13391)-0.5,
     clear=sstep(0.43,0.82,0.71*vnoise(x/722,y/670,13381)+0.29*vnoise(x/285,y/327,13390));
   gLab=PHEO+'zellballen';
   if(a){
@@ -106,36 +107,39 @@ function pheoTumour(x,y,px,depth,o){
         if(nM>0.54)gLab=PHEO+'endothelium'
       }
       oH=mix(0.087,0.04+h,fine)
-    }else pheoCells(x,y,px,fine,clear,depth,o)
+    }else pheoCells(x,y,px,fine,clear,tone,depth,o)
   }
   if(a<1){
-    oH=mix(0.215-0.064*clear,oH,a);
-    oE=mix(0.378-0.146*clear+0.102*lowGrain(x,y),oE,a);
+    oH=mix(0.378-0.246*clear+0.16*tone*(1-clear),oH,a);
+    oE=mix(0.411-0.213*clear+0.102*lowGrain(x,y),oE,a);
     oR=mix(0.049,oR,a);oY=0.018*(1-a)
   }
 }
-function pheoCells(x,y,px,w,clear,depth,o){
+// VHL-associated tumors can show amphophilic granular cells alongside
+// clear ones. Vary stain uptake between nests and again from cell to cell.
+function pheoCells(x,y,px,w,clear,tone,depth,o){
   let e=0,h=0;
   if(w){
     unitBorder(x,y,13.61,0.72,13387);
     const dx=vDx,dy=vDy,i=vI,j=vJ,q=h2(i,j,13388),z=h2(i,j,13389),
       r=mn(3.2+1.29*z,cellInr(i,j,13.61,0.72,13387)-0.24),
       pale=sstep(0.37,1.01,clear+0.49*(q-0.5));
-    e=0.43+0.12*q+0.12*line(vB,0.44,px)+0.196*speck(x/1.17,y/1.23);
-    h=0.135+0.065*z;
-    e*=1-0.68*pale;h*=1-0.71*pale;
+    const grain=speck(x/1.17,y/1.23);
+    e=(0.45+0.17*q+0.12*line(vB,0.44,px)+0.235*grain)*(1-0.71*pale);
+    h=(0.341+0.202*z+0.248*tone+0.15*grain)*(1-0.89*pale);
     if(pale>0.64)gLab=PHEO+'clear cytoplasm';
     if(r>2.41&&vF<r+px){
       const x0=x-dx,y0=y-dy,room=pheoNest(x0,y0)-pheoSept(x0,y0);
       if(room>1.36*r&&pheoFits(x0,y0,o,depth,1.43*r)){
         const b=PI*q;
-        h+=nucl(dx,dy,r,r*(0.78+0.21*q),cos(b),sin(b),px,1.88+0.45*z,0.49);
+        const n=nucl(dx,dy,r,r*(0.78+0.21*q),cos(b),sin(b),px,1.88+0.45*z,0.49);
+        h=h*(1-0.62*nM)+n;
         if(nM>0)h+=nM*det(px,0.37,1.95)*0.71*speck(x*1.09,y*1.15);
         e*=1-0.65*nM;
         if(nM>0.5)gLab=PHEO+'chromaffin tumor cell'
       }
     }
   }
-  oH=mix(0.328-0.119*clear,h,w)-0.117*w*(1-w)-0.029*w*sstep(0.45,1.42,px);
-  oE=mix(0.467-0.295*clear,e,w)-0.025*w*sstep(0.46,1.69,px)
+  oH=mix(0.593-0.39*clear+0.22*tone*(1-clear),h,w)-0.129*w*(1-w)-0.029*w*sstep(0.45,1.42,px);
+  oE=mix(0.515-0.367*clear,e,w)-0.034*w*sstep(0.46,1.69,px)
 }

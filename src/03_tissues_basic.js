@@ -1167,7 +1167,9 @@ function hairUnit(x,y,px,s,dep,j,lim,kind,fd,tab,dR){ // fd: how far the follicl
       fuP=0.25+0.13*h2(k,7,sd);fuG=hg<0.14?0:0.72+0.5*h2(k,8,sd);fuA=h2(k,9,sd);fuB=h2(k,10,sd);
       fuZ=hz<0.5?0:(rs0+HKI[kind])*(hz<0.82?mix(0.35,1,(hz-0.5)/0.32):mix(1,1.9,(hz-0.82)/0.18));   // half are cut along the axis; a third off it, through the shaft's edge or the canal; the rest through the outer sheath alone
       fuK=kind;fuW=tw;fuN=kn;
-      f=patch?areataUnit(x,y,px,a,rho,dep,j,L,rs0,fd,k,fine):follicleU(x,y,px,a,rho,dep,j,L,rs0,scalp,fd);
+      f=patch?areataUnit(x,y,px,a,rho,dep,j,L,rs0,fd,k,fine):
+        gWs===TSC_FACE&&kind===5?afFollicle(x,y,px,a,rho,dep,j,L,rs0,fd,k):
+        follicleU(x,y,px,a,rho,dep,j,L,rs0,scalp,fd);
       fuK=-1;fuW=1;fuP=0.3;fuG=1;fuA=0.5;fuB=0.5;fuZ=0}
     if(f===1)return true;if(f===2||px>=12||!HKA[tw<0.5?kn:kind])continue;
     // arrector pili: from the follicle below the gland up to the papillary dermis

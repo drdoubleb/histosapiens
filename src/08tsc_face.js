@@ -14,13 +14,55 @@ function afRise(s){
   return h*(1-t*t)**2*(1+0.16*t)
 }
 const afLabel='Facial angiofibroma · ';
+// Dense perifollicular collagen can compress a follicle and its gland.
+// Use the rise at its opening for the entire unit. The mouth stays put,
+// the narrowest part lies in the dermis and the bulb turns back out.
+function afLoad(k){return sstep(160,610,afRise(hsK))*(0.46+0.54*h2(k,0,13218))}
+function afPinch(a,L,load){return load*sstep(46,0.55*L,a)*(1-0.57*sstep(0.56*L,L,a))}
+function afBend(k,pinch){return (h2(k,0,13218)>0.6?86:-74)*pinch}
+function afFollicle(x,y,px,a,rho,d,j,L,rs,fd,k){
+  const load=afLoad(k),pinch=afPinch(a,L,load),u=rho-afBend(k,pinch),
+    narrow=1+pinch*(0.42+0.53*sstep(166,32,abs(u)));
+  const f=follicleU(x,y,px,a,u*narrow,d,j,L,rs,false,fd);
+  if(f===1||!load||a<68||d<=j||abs(u)>113||px>=34)return f;
+  // A longitudinal cut through the cuff shows curving bands on either
+  // side of the sheath. Keep the gland and its duct continuous through it.
+  const radius=sqrt(mx(0,(rs+21)**2-fuZ*fuZ))/narrow*sstep(L+6,L-34,a),
+    edge=abs(u)-radius,wide=load*sstep(68,235,a)*sstep(L-6,L-115,a);
+  if(edge>wide*82||!wide)return f;
+  const v=edge+9*vnoise(a/79,u/56,13219)+2.7*sin(a/26);
+  if(v>wide*64)return f;
+  gLab=afLabel+'perifollicular fibrosis';
+  fibroL(a,v,px,0.79+0.12*vnoise(a/48,u/16,13220));
+  const folds=vnoise(a/91,v/4.7,13221);
+  oE*=1+wide*det(px,2,12)*(0.63*(folds-0.5)-0.21*sstep(0.23,0.1,folds));
+  return 1
+}
+// Estimate the clearance of a vessel at its centre, before drawing
+// any part of it. Leave room for the bent sheath and the gland beside it.
+function afRoom(s,d){
+  if(d>940)return 64;
+  const k=floor((s-d*HKTN[5])/HKP[5]);
+  if(!hairSlot(k,5,2300,PL[1].body.hz[gSex],0))return 64;
+  const a=(s-hsK)*hsS+d*hsC;
+  if(a>hsL+60)return 64;
+  const load=afLoad(k),p=afPinch(a,hsL,load),u=(s-hsK)*hsC-d*hsS-afBend(k,p),
+    wall=39+load*51*sstep(65,205,a)*sstep(hsL+40,hsL-90,a),
+    neck=(0.25+0.13*h2(k,7,HKSD[5]))*hsL;
+  if(u<0&&a>neck-88&&h2(k,6,HKSD[5])>=0.14){
+    const gland=(72+172*sstep(neck-88,neck+85,a)*sstep(hsL+69,hsL-116,a))/(1+0.42*p);
+    return -u-mx(wall,gland)
+  }
+  return abs(u)-wall
+}
 function angiofibroma(x,y,px,s,d){
-  const h=afRise(s),zone=sstep(18,196,h)*sstep(465+h,218+0.68*h,d);
+  const h=afRise(s),zone=sstep(18,196,h)*sstep(465+h,226+0.9*h,d);
   if(!zone)return false;
   const w=det(px,5,26),u=s+8*sin(d/88),v=d+11*sin(s/65);
   gLab=afLabel+'fibrous papule';
   // Ectatic thin-walled vessels among the collagen bundles.
   // Decide shape and patency at each vessel centre, including at the edge.
+  let near=0;
   if(w){
     voro(u,v,106,0.76,13200);
     const i=vI,j=vJ,z=h2(i,j,13201),a=u-vDx,b=v-vDy,height=afRise(a);
@@ -28,7 +70,8 @@ function angiofibroma(x,y,px,s,d){
       const dx=vDx,dy=vDy,t=PI*h2(i,j,13202),c=cos(t),sn=sin(t),
         f=0.52+0.43*h2(i,j,13203),p=dx*c+dy*sn,q=(dy*c-dx*sn)/f,
         r=hyp(p,q),R=mn(14+25*h2(i,j,13204),cellInr(i,j,106,0.76,13200)-2);
-      if(r<R+4){
+      near=sstep(43,9,r-R);
+      if(r<R+4&&afRoom(a-8*sin(b/88),b-11*sin(a/65))>R+6){
         const k=det(px,1.2,5);
         if(r<R-1.6){
           const m=0.28+0.62*z;
@@ -39,36 +82,56 @@ function angiofibroma(x,y,px,s,d){
           oH=0.028+mix(0.18,n,k);oE=0.64;
           gLab=afLabel+'vessel wall'
         }
-        oE=mix(0.65,oE,w);oH=mix(0.048,oH,w);oR=mix(0.053,oR,w);return true
+        oE=mix(0.65,oE,w);oH=mix(0.048,oH,w);oR=mix(0.034,oR,w);return true
       }
     }
   }
-  // Coarse, nearly vertical collagen bundles and plump stellate cells.
-  const amt=0.71+0.12*vnoise(s/61,d/84,13207);
-  fibroL(d,s+18*sin(d/101)+0.09*d,px,amt);
+  // Some coarse superficial bundles run into the papule from the
+  // epidermis. Interlace them with irregular deeper dermal collagen.
+  const amt=0.68+0.17*vnoise(s/61,d/84,13207),tex=det(px,4,20);
+  oE=px>4?fibFar(px,amt,0.0288,0.0073,0.0174)-0.044*sstep(4,23,px):amt;
+  if(tex){
+    const across=s+52*vnoise(d/85,s/126,13212)+6*sin(d/24+s/96),
+      along=vnoise(across/6+3*vnoise(d/24,s/30,13213),d/99,13214),
+      upright=0.58*sstep(680,96,d)+0.29*vnoise(s/83,d/93,13215),
+      t=mix(fibTex(x,y),along,upright);
+    oE*=1+tex*(0.69*(t-0.5)+0.25*(vnoise(x/11,y/11,908)-0.5)-0.34*sstep(0.19,0.09,t))
+  }
+  oE-=0.016*det(px,3,11)*sstep(0.62,2.8,px);
+  oR=0.034*(1-w)*zone;
+  // A shared set of centres keeps the spindle, oval and stellate cells
+  // apart. The cells near the ectatic vessels are plumper.
+  const fine=det(px,1.45,6);
+  let n=0;
+  if(fine){
+    voro(x,y,28,0.96,13208);
+    const i=vI,j=vJ,q=h2(i,j,13209),z=h2(i,j,13211);
+    if(vF<14&&q<0.9){
+      const room=cellInr(i,j,28,0.96,13208)-0.15,r=mn(4+1.6*z,room),
+        a=PI*h2(i,j,13210),plump=q<0.47;
+      if(plump){
+        const t=atan2(vDy,vDx)-a,b=h2(i,j,13213),m=3+floor(2*z),
+          arm=0.5+0.5*cos(m*t+0.91*sin(t+5*z)+0.49*sin(2*t+a)),
+          base=r+0.87+1.06*cos(2*t),
+          reach=mn(room,13.45)-base,
+          edge=base+mx(0,reach)*(0.48+0.52*b)*(0.83+0.17*sin(t+a))*arm**4-vF,
+          cyt=aa(edge,px+0.84),halo=line(abs(edge),0.52,px+0.9);
+        n=nucl(vDx,vDy,r,(0.4+0.28*z+0.11*near)*r,cos(a),sin(a),px,2.07,0.49);
+        n+=0.111*cyt;
+        oE+=fine*((0.26+0.064*near)*cyt-0.59*nM-0.26*halo);
+        if(nM>0.3)gLab=afLabel+(b>0.35?'stellate fibroblast':'oval fibroblast')
+      }else{
+        const t=0.71*a+2.74*vnoise((x-vDx)/58,(y-vDy)/76,13217);
+        n=nucl(vDx,vDy,mn(room,r+1.12),1.14+0.83*h2(i,j,13216),cos(t),sin(t),px,1.99,0.24)
+      }
+    }
+  }
+  oH=mix(0.028,n,fine);
   if(zone<1){
     const e=oE,hc=oH;
     oE=oH=0;
     fibro(x,y,px,mix(0.46,0.74,sstep(70,280,d)),0);
     oE=mix(oE,e,zone);oH=mix(oH,hc,zone)
   }
-  oR=0.053*(1-w)*zone;
-  const k=det(px,1.45,6);
-  let n=0;
-  if(k){
-    voro(x,y,28,0.76,13208);
-    if(vF<14&&h2(vI,vJ,13209)<0.58*zone){
-      const a=PI*h2(vI,vJ,13210),z=h2(vI,vJ,13211),
-        r=mn(3.8+1.45*z,cellInr(vI,vJ,28,0.76,13208)),t=atan2(vDy,vDx)-a,
-        arms=0.5+0.5*cos((2+floor(3*z))*t+1.1*sin(t+5*z)+0.4*sin(3*t+a)),
-        edge=r+0.86+1.05*cos(2*t)+(5+3*sin(t+a))*arms**6-vF,
-        cyt=aa(edge,px+0.71),halo=line(abs(edge),0.48,px+0.83);
-      n=nucl(vDx,vDy,r,(0.48+0.31*z)*r,cos(a),sin(a),px,2.07,0.49);
-      oE+=k*(0.245*cyt-0.48*nM-0.155*halo);
-      oH*=1-k*cyt;
-      if(nM>0.3)gLab=afLabel+'stellate fibroblast'
-    }
-  }
-  oH+=mix(0.036*zone,n,k);
   return true
 }

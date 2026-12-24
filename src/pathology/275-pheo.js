@@ -10,8 +10,8 @@ register([
       {id:'zellballen',t:"Zellballen",x:-61,y:680,w:1060,pl:0,
         s:"The tumor cells form rounded nests called zellballen. Fine bands of connective tissue carrying small blood vessels encircle the nests."},
       {id:'chromaffin-tumor-cells',t:"Chromaffin tumor cells",x:-61.006,y:680.004,w:220,pl:0,
-        s:"The round nuclei have finely stippled chromatin. Look for red cells and flattened endothelial nuclei in the delicate capillaries between nests."},
+        s:"The cytoplasm is granular and stains both pink and purple (amphophilic). Look for finely stippled chromatin in the round nuclei and flattened endothelial nuclei along the capillaries."},
       {id:'pheochromocytoma-clear-cells',t:"Clear cells in the adrenal",x:-61.288,y:679.507,w:353,pl:0,
-        s:"Patches of clear cytoplasm can occur in VHL-associated pheochromocytoma. Compare the pale nests here with the granular pink to mauve cells in the previous field."}
+        s:"Patches of clear cytoplasm can occur in VHL-associated pheochromocytoma. Compare the pale nests here with the darker granular cells in the previous field."}
     ]}
 ]);

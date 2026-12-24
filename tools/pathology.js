@@ -512,6 +512,7 @@ const findings=new Map([
   ['aml-renal/triphasic-tumor','mature fat'],['aml-renal/dysmorphic-vessel','thick vessel wall'],
   ['aml-renal/left-angiomyolipomas','smooth muscle'],['angiofibroma/facial-angiofibromas','fibrous papule'],
   ['angiofibroma/ectatic-vessels','dilated vessel'],['angiofibroma/stellate-fibroblasts','stellate fibroblast'],
+  ['angiofibroma/perifollicular-fibrosis','perifollicular fibrosis'],
   ['scd/bowed-tubules','compressed proximal straight tubule'],['scd/entrapped-duct','entrapped collecting duct'],
   ['scd/circulating-blood','blood'],['scd/sickled-cells','sickled erythrocyte'],
   ['scd/target-cell','target cell'],['scd/howell-jolly','Howell–Jolly body'],
