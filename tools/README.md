@@ -93,7 +93,7 @@ node -e "for (const c of require('./build/engine.js')().pathologies) console.log
 
 ## Check reference
 
-Run individual scripts from the root with `node tools/<script>`. For a new regression test, add a deterministic engine test to `TESTS` or a browser test to `BROWSER` in [check.js](check.js). Document its scope below. Keep measurements that need an idle machine separate. Under `tools/tests/`, only `gestational.js` runs with `--viewer` and `--full`. Run the remaining test scripts separately when changing the corresponding tools or controls.
+Run individual scripts from the root with `node tools/<script>`. In [check.js](check.js), register deterministic engine tests in `TESTS` for the default suite and browser tests in `BROWSER` for `--viewer` and `--full`. Both lists can include scripts under `tools/tests/`. Document each test’s scope below. Run unlisted tests separately when changing the corresponding tools or controls. Keep measurements that need an idle machine separate.
 
 | Tool | What it does |
 | --- | --- |
@@ -267,7 +267,9 @@ For the comparison sheets, choose `--case` for Normal and one diagnosis, `--grou
 | `ba.js out.webp --normal accreta 1 2 3 4 6` | Draws the matched normal fields alone. Use findings 7 to 11 for villi and the basal plate, then `--case accreta 12 14 15 17` for the upper margin and two sites of attachment. |
 | `ba.js out.webp --group accreta 16 14 19 23` | Compares normal placenta, accreta, increta and percreta across the wall. Use `--case percreta 10 11 13 14` to see the maternal vessels and follow villi through the serosa. |
 | `ba.js out.webp --group complete-mole 1 2 3` | Compares normal placenta with complete, partial and invasive moles. Use `--group partial-mole 4 5 6` for villous detail, `--group invasive-mole 7 8 9` for the uterine wall or `STAIN=p57 node tools/ba.js out.webp --group complete-mole 10 11` for nuclear staining. |
-| `ba.js out.webp --stains chl 6 7 8 --modes=he,cd30,cd15,pax5,cd20` | Compares three Hodgkin cell profiles. Use `STAIN=bcl2` with `--group reactive 1 3` for a four-way node comparison. |
+| `ba.js out.webp --stains chl 6 7 8 --modes=he,cd30,cd15,pax5,cd20` | Compares three classic Hodgkin lymphoma cell profiles. |
+| `ba.js out.webp --group nlphl 6 --modes=he,cd20,pax5,cd30,pd1` | Aligns the LP cell and Reed–Sternberg cell across stains, with Normal in the first row. |
+| `ba.js out.webp --group reactive 1 3 --modes=bcl2` | Compares BCL2 in Normal, follicular lymphoma and reactive follicular hyperplasia at two powers. |
 | `ba.js out.webp --stains hgsc 3 10 17` | Compares H&E with p53 in the fimbria, ovarian tumor and omentum. |
 | `ba.js out.webp --compare mfs 1` | Shows both tumors in the same view of the left thigh. Use `--stains lgfms 7 8 9` for MUC4 in the deep tumor. |
 | `ba.js out.webp --compare uc 3 2 12 13` | Compares UC and Crohn’s in the descending colon, terminal ileum and rectum. |
