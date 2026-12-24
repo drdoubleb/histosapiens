@@ -61,7 +61,7 @@ for(const c of cases){
   const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
   if(['pbl','angiofibroma','lichen-sclerosus','bcc','okc','lisch','naegleria','earlycolon'].includes(c.id))assert.deepEqual(sections,[1],c.id);
-  if(['hip-fracture','gout','cppd','endocarditis','pfe','myxoma','sm','mastocytoma','nlphl','acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','oa','pv','et','pre-pmf','pmf','cml','mfs','lgfms','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
+  if(['hip-fracture','gout','cppd','endocarditis','pfe','myxoma','sm','mastocytoma','nlphl','acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','oa','ra','pv','et','pre-pmf','pmf','cml','mfs','lgfms','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(['cortical-tuber','subependymal-nodule','aml-renal','pheochromocytoma','cmtc','dicer1','ppb','cystic-nephroma','slct','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(c.id==='nf2')assert.deepEqual(sections,[0,2],c.id);
   if(c.id==='ependymoma')assert.deepEqual(sections,[2],c.id);
@@ -401,7 +401,7 @@ const markers={
   tonguescc:mucosalScc,larynxscc:mucosalScc,glotticscc:mucosalScc,
   skinscc:/Actinic keratosis|SCC in situ|Squamous cell carcinoma · |Solar elastosis/,ka:/Keratoacanthoma · /,
   uc:/UC · /,crohn:/Crohn’s · /,
-  celiac:/Celiac disease · /,alzheimers:/Alzheimer · /,oa:/Osteoarthritis · /,
+  celiac:/Celiac disease · /,alzheimers:/Alzheimer · /,oa:/Osteoarthritis · /,ra:/RA · /,
   mfs:/Myxofibrosarcoma · /,lgfms:/LGFMS · /,
   nlphl:/NLPHL · /,sm:/Systemic mastocytosis · /,mastocytoma:/Mastocytoma · /,pbl:/Plasmablastic lymphoma · /,
   osteoporosis:/Osteoporosis · /,osteopetrosis:/Osteopetrosis · /,
@@ -459,6 +459,9 @@ const findings=new Map([
   ['hip-fracture/femoral-neck','fibrin'],['hip-fracture/superior-cortex','hematoma'],['hip-fracture/inferior-cortex','broken cortex'],
   ['hip-fracture/hemarthrosis','blood in joint'],['hip-fracture/trabecula','broken trabecula'],
   ['hip-fracture/bone-fragment','bone fragment'],['hip-fracture/fracture-hematoma','hematoma'],
+  ['ra/medial-compartment','joint fluid'],['ra/synovitis','pannus'],
+  ['ra/aggregate','lymphoid aggregate'],['ra/plasma-cells','plasma cell'],['ra/lining','hyperplastic lining'],
+  ['ra/fibrin','surface fibrin'],['ra/pannus','pannus'],['ra/erosion','pannus'],['ra/joint-fluid','neutrophil'],
   ['gout/tophi','urate deposit'],['gout/erosion','erosion margin'],['gout/tophus','histiocytes'],
   ['gout/giant-cell','giant cell'],['gout/clefts','urate deposit'],['gout/urate-crystals','urate deposit'],
   ['cppd/knee','meniscal deposits'],['cppd/meniscus','meniscal deposits'],['cppd/cartilage','chondrocalcinosis'],
@@ -851,6 +854,7 @@ if(selected.some(c=>c.id==='scd')){
 // Keep shared cameras aligned, even when the tours have different
 // lengths or different public names for the paired findings.
 for(const [group,expected,fields] of [
+  ['knee-arthritis',['oa','ra'],['medial-compartment','bearing-surfaces']],
   ['crystal-arthritis',['gout','cppd'],['knee','crystal-shape','birefringence']],
   ['bone-density',['osteoporosis','osteopetrosis'],['proximal-femur','superior-cortex','trabecular-bridge','lamellae','lumbar-vertebra','vertebral-marrow']],
   ['mitral',['endocarditis','pfe'],['mitral-valve','attachment','mass-detail']],

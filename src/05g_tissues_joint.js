@@ -43,26 +43,44 @@ function artCart(a,b,T,px){
 }
 // A meniscus: fibrocartilage. Most of its collagen runs round the joint, so here its bundles are cut across; sheets of fibres that run in from the rim tie
 // them together. Round cells in lacunae lie between the bundles.
-function meniscusT(x,y,px,rim,knee){ // rim: mm in from where it is bound to the capsule. Only that outer part has vessels
-  if(px<8&&rim<2.8){voro(x,y,95,0.9,685);if(h2(vI,vJ,686)<0.3*sstep(2.8,1.2,rim)&&vF<5.8){const lab=gLab;gLab='Capillary';if(vF>4.2){oE+=0.3;oH+=0.5}else{oE+=0.07;oR+=rbcM(x,y,px,687,0.8)*1.4}return}}
+// rim is distance in from the vascular periphery. In a knee, depth is
+// distance from the free surface, also in mm.
+function meniscusT(x,y,px,rim,depth){
+  // A fine superficial mesh follows both faces around the free edge.
+  // Radial ties, deep lacunae and peripheral vessels fade into this layer.
+  const surface=depth&&px<40?sstep(0.054,0.012,depth)*det(px,8,40):0,core=1-surface;
+  if(surface){
+    const p=depth*1000+fibPw(x,y);
+    oE+=surface*(0.768+0.33*(vnoise(p/4.7,x/73+y/69,713)-0.5));oH+=0.018*surface;
+    if(!core)return
+  }
+  if(px<8&&rim<2.8){
+    voro(x,y,95,0.9,685);
+    if(vF<5.8&&h2(vI,vJ,686)<0.3*sstep(2.8,1.2,rim)){
+      if(core>0.5)gLab='Capillary';
+      if(vF>4.2){oE+=0.3*core;oH+=0.5*core}
+      else{oE+=0.07*core;oR+=rbcM(x,y,px,687,0.8)*1.4*core}
+      return
+    }
+  }
   let E=0.8,H=0.05;
   if(px<40){const d=det(px,8,40);voroB(x,y,110,0.8,681);
     E*=1-0.3*line(vB,1.6,px)*d;E*=1+0.16*(vnoise(x/3.2,y/3.2,682)-0.5)*det(px,1,5);
-    if(knee){
+    if(depth){
       // Wavy radial ties running between cross-cut circumferential bundles.
       const v=y+103*(vnoise(x/670,y/970,1427)-0.5)+9*sin(x/117+y/217),
         i=floor(v/228),b=v-(i+0.5)*228-112*(h2(i,0,1428)-0.5),
         w=line(b,6+9*h2(i,1,1428),px)*d;
       if(w>0){E=mix(E,0.57+0.11*sin(b*1.5)*det(px,1,4),w);
-        if(w>0.7&&px<4)gLab='Radial tie fibres'}}
+        if(w>0.7&&px<4&&surface<0.5)gLab='Radial tie fibres'}}
     if(px<8){voro(x,y,52,0.9,683);const w=det(px,2.5,8);
       if(h2(vI,vJ,684)<0.42){
-        const outer=knee?sstep(3,1,rim):0,q=hyp(vDx/(5.2+2*outer),vDy/(4.4-2*outer));
+        const outer=depth?sstep(3,1,rim):0,q=hyp(vDx/(5.2+2*outer),vDy/(4.4-2*outer));
         E=mix(E,0.12+0.33*outer,aa((1-q)*4.4,px)*w);
         H=mix(H,nucl(vDx,vDy,2.7+2.7*outer,2.4-1.1*outer,1,0,px,1.9,0.3),w);
-        if(knee&&px<1.4&&nM>0.5)gLab=outer>0.5?'Fibroblast':'Fibrochondrocyte'
+        if(depth&&px<1.4&&nM*core>0.5)gLab=outer>0.5?'Fibroblast':'Fibrochondrocyte'
       }else H*=1-0.4*w}}
-  oE+=E;oH+=H;
+  oE+=E*core;oH+=H*core;
 }
 let plS=0,plX=0,plN=0;
 function plDist(P,x,y){ // distance from a point to the open polyline P=[x0,y0,x1,y1,...]. Sets plS (distance along it to the nearest point), plX (that point's x) and plN (which side: the cross product's sign times the distance)
@@ -195,21 +213,94 @@ function kneeFold(X,Y,dF,back,med,gout){
   }
   return base
 }
-function kneeJoint(x,y,px,d,o){
+// Loose vascular tissue in the recess grades into the collagen of the
+// capsule. Follow the curve of the condyle and progressively admit fewer
+// fat cells along that border and near the meniscal attachment.
+function kneeLoose(x,y,dF){
+  if(dF>3.81||y>1262430)return 0;
+  return dF<1.73&&y<1260670?1:
+    sstep(3.51,2.03,dF+0.59*(vnoise(x/455,y/330,710)-0.5))*sstep(1262430,1260670,y)
+}
+function kneeSide(x,y,px,K,dF,back,med,gout,depth){
+  if(depth<0){gLab='Joint cavity';oE+=0.015;return}
+  // Test each adipocyte at its centre against the same folded surface.
+  if(depth>0.032&&back>0.012&&y>1248000&&y<1262540&&dF<3.94){
+    fatSeed(x,y,10);
+    const cx=fcX,cy=fcY,b=back+K.s*(med?1:-1)*(cx-x)/1000;
+    if(b>0.078&&vnoise(cx/420,cy/420,697)>0.4){
+      const df=-K.dF(cx/1000,cy/1000),u=med?K.s*cx/1000:199-K.s*cx/1000;
+      if(h2(fcI,fcJ,711)<kneeLoose(cx,cy,df)&&
+          (cy<1260500||kneeAttachment(cx,cy,u,cy/1000)<-1.08)&&
+          kneeFold(K.s*cx/1000,cy/1000,df,b,med,gout)>0.103){
+        // At low power include the stroma between rounded corners
+        // in the mean tone of each patch of fat.
+        if(px>=30){gLab='Subsynovial fat';fat(x,y,px);oE+=0.034;oH+=0.004}
+        else fatIn(x,y,px,'Subsynovial fat',synStroma);
+        return}}
+  }
+  const loose=kneeLoose(x,y,dF);
+  if(loose===1){synovium(x,y,px,mn(depth,0.16));return}
+  gLab='Joint capsule';fibro(x,y,px,0.74,701);
+  if(loose){
+    const e=oE,h=oH;
+    oE=oH=0;synovium(x,y,px,mn(depth,0.16));
+    oE=mix(e,oE,loose);oH=mix(h,oH,loose);oR*=loose;
+    if(loose<0.5)gLab='Joint capsule'
+  }
+}
+// Cross-cut bundles and their radial ties interleave with wavy capsular
+// fibres over a broad vascular rim. The attachment curves away from the
+// free faces and is narrower towards the upper synovial reflection.
+function kneeAttachment(x,y,u,Y){
+  return u-68.6-0.066*(Y-1264)*(Y-1264)
+    +0.57*(vnoise(x/1210,y/680,704)-0.5)+0.39*(vnoise(x/770,y/154,712)-0.5)
+}
+function kneeRim(x,y,px,K,u,Y,dF,med,depth){
+  const w=sstep(-0.74,0.92,kneeAttachment(x,y,u,Y)+0.31*(vnoise(x/230,y/71,714)-0.5))
+    *sstep(1260.75,1261.8,Y);
+  let e=0,h=0,r=0,lab='';
+  if(w<1){
+    kneeSide(x,y,px,K,dF,1.5,med,false,depth);
+    if(!w)return;
+    e=oE;h=oH;r=oR;lab=gLab;oE=oH=oR=0
+  }
+  gLab=med?'Medial meniscus':'Lateral meniscus';meniscusT(x,y,px,u-68.6,depth);
+  if(w<1){
+    oE=mix(e,oE,w);oH=mix(h,oH,w);oR=mix(r,oR,w);
+    if(w<0.5)gLab=lab
+  }
+}
+// The fluid probe follows the same faces as the section. Return the
+// clearance in mm at a proposed cell centre, without drawing tissue.
+function kneeJoint(x,y,px,d,o,fluidProbe){
   const K=o.K,X=x/1000,Y=y/1000,xl=K.s*X,dF=-K.dF(X,Y),dT=-K.dT(X,Y);   // mm outside each bone
   if(dF<=0||dT<=0)return false;
   const med=xl<99.5,wF=kneeCart(K,X,Y,true),wT=kneeCart(K,X,Y,false),tF=KFT*wF,tT=(med?KTT:KTT+0.25)*wT;
+  if(fluidProbe&&(dF<=tF||dT<=tT))return 0;
   if(dF<tF&&(dT>=tT||dF*tT<dT*tF)){artCart((med?0:9e5)+atan2(xl-(med?81:118),Y-1240)*24000,(tF-dF)*1000,tF*1000,px);return}
   if(dT<tT){artCart(3e6+xl*1000,(tT-dT)*1000,tT*1000,px);return}
   const g1=dF-tF,g2=dT-tT;   // mm from the surface of each cartilage (or of the bone, beyond the cartilage's edge)
-  const per=med?79.3-xl:xl-119.7,rim=(med?xl-68.6:130.4-xl)-0.5*(vnoise(y/700,K.s,704)-0.5);   // mm outside the inner edge of a meniscus, and inside its rim (an uneven line, where it is bound to the capsule)
-  if(per>0&&rim>0&&Y>1250&&Y<1274){
-    const gs=g1+g2,dm=mn(sstep(0.7,1.8,gs)*(gs*0.5-0.1)-abs(g1-g2)*0.5-0.035,mn(mn(per*0.6,rim),5.4-g2));   // (towards its free edge it thins to nothing in the middle of the gap)
-    if(dm>0){gLab=med?'Medial meniscus':'Lateral meniscus';meniscusT(x,y,px,rim,true);return}
-    // The free edge and both faces meet synovial fluid. A thin spur of the capsule used to
-    // run in between each face and the cartilage and project beyond the inner tip.
-    if(g2<5.4){gLab='Joint cavity';oE+=0.015;return}}
+  const u=med?xl:199-xl;  // mm, increasing from the capsule towards the centre of the knee
+  if(u>67&&u<79.3&&Y>1260.75&&Y<1274){
+    // Follow both cartilages. At the inner edge turn the faces into a
+    // rounded lip, measuring along the joint as well as across the gap.
+    if(u>70.75){
+      const gs=g1+g2,lip=mx(0,u-(med?75.48:76.8)),
+        depth=0.5*gs-0.135-0.082*sstep(1.9,0.8,gs)-hyp(0.5*(g1-g2),0.72*lip);
+      if(fluidProbe)return mn(-depth,mn(g1,g2));
+      if(depth<=0){gLab='Joint cavity';oE+=0.015;return}
+      gLab=med?'Medial meniscus':'Lateral meniscus';meniscusT(x,y,px,u-68.6,depth);return
+    }
+    // Bring the lining smoothly onto the upper rim. The lower fluid
+    // cleft narrows where the capsule joins the tibial plateau.
+    const upper=Y<1262.6?mix(kneeFold(xl,Y,dF,1.5,med,false),g1-0.135,sstep(1260.75,1262.6,Y)):g1-0.135,
+      depth=mn(upper,g2-0.135*sstep(67,68.91,u));
+    if(fluidProbe)return mn(-depth,mn(g1,g2));
+    if(depth<=0){gLab='Joint cavity';oE+=0.015;return}
+    kneeRim(x,y,px,K,u,Y,dF,med,depth);return
+  }
   if(g1+g2<1.1||(g1<0.1&&wF>0.25)||(g2<0.1&&wT>0.25)){
+    if(fluidProbe)return mn(g1,g2);
     // (from far off a cleft thinner than a pixel is left out, and its place goes to the cartilage beside it, instead of showing as a broken line)
     if(px>160&&(g1+g2>=1.1||(g1+g2)*1000<0.6*px)){gLab='Articular cartilage';oE+=KCE;oH+=KCH;return}
     gLab='Joint cavity';oE+=0.015;return}
@@ -218,17 +309,19 @@ function kneeJoint(x,y,px,d,o){
     const db=mn(dF,dT);
     // (each a band that bows a little and spreads where it meets the bone)
     let ex=100.6-93.6,ey=1266.8-1251,l=hyp(ex,ey),t=((xl-93.6)*ex+(Y-1251)*ey)/(l*l),n=(ex*(Y-1251)-ey*(xl-93.6))/l-0.7*sin(PI*t),e=2*c01(t)-1;
-    if(abs(n)<1.95*(1+0.3*e*e*e*e)+0.12*vnoise(t*l/1.6,K.s,702)){ligamentT(t*l*1000,n*1000+5000,px,db,'Posterior cruciate ligament');return}
+    if(abs(n)<1.95*(1+0.3*e*e*e*e)+0.12*vnoise(t*l/1.6,K.s,702)){if(fluidProbe)return 0;ligamentT(t*l*1000,n*1000+5000,px,db,'Posterior cruciate ligament');return}
     ex=97-105.4;ey=1266.4-1251.4;l=hyp(ex,ey);t=((xl-105.4)*ex+(Y-1251.4)*ey)/(l*l);n=(ex*(Y-1251.4)-ey*(xl-105.4))/l-0.55*sin(PI*t);e=2*c01(t)-1;
-    if(abs(n)<1.6*(1+0.3*e*e*e*e)+0.12*vnoise(t*l/1.6,K.s,703)){ligamentT(t*l*1000+40000,n*1000+5000,px,db,'Anterior cruciate ligament');return}
+    if(abs(n)<1.6*(1+0.3*e*e*e*e)+0.12*vnoise(t*l/1.6,K.s,703)){if(fluidProbe)return 0;ligamentT(t*l*1000+40000,n*1000+5000,px,db,'Anterior cruciate ligament');return}
     // Round the intercondylar fat pad into the fluid, following both
     // articular faces. Near the tip the two gap gradients nearly cancel.
     // Measure the end in mm along its normal, not as half the total gap.
     const face=mn(wF>0.25?g1-0.1:9,wT>0.25?g2-0.1:9),
       end=med?0.98*(xl-88.373)-0.2*(Y-1265.2):0.997*(113.012-xl)-0.075*(Y-1265.75),
       r=0.48,depth=mn(face,end)<r?r-hyp(mx(0,r-face),mx(0,r-end)):mn(face,end);
+    if(fluidProbe)return mn(-depth,mn(g1,g2));
     if(depth<0){gLab='Joint cavity';oE+=0.015;return}
     synovium(x,y,px,depth);return}
+  if(fluidProbe)return 0;
   // the side of the joint: the fibrous capsule (on the medial side the collateral ligament is its outer layer; on the lateral side the ligament stands clear of it), and inside that the synovial membrane
   if(Y<1237||Y>1316)return false;
   // The upper attachment of the fibular collateral ligament lies against the epicondyle.
@@ -254,19 +347,11 @@ function kneeJoint(x,y,px,d,o){
     return false}
   // On the sides of the joint the free lining follows the villi, then
   // reflects onto bare bone. It stops short of the articular cartilage.
-  if(Y>1244.5&&Y<1263&&dF<2.6){
+  if(Y>1244.5&&Y<1263&&dF<3.95){
     if(dF<0.03&&wF===0){synovium(x,y,px,dF*0.86);return}
     const gout=med&&K.s>0&&px<390&&pathOn('gout')&&Y>1252&&Y<1259,
       sI=kneeFold(xl,Y,dF,dc-hw,med,gout);
-    if(sI<0){gLab='Joint cavity';oE+=0.015;return}
-    // Test each adipocyte at its centre against the same folded surface.
-    if(sI>0.032&&dc>hw+0.012&&Y>1248&&px<30){
-      fatSeed(x,y,10);
-      const cx=fcX,cy=fcY,back=dc-hw+K.s*(med?1:-1)*(cx-x)/1000;
-      if(back>0.078&&vnoise(cx/420,cy/420,697)>0.4&&
-          kneeFold(K.s*cx/1000,cy/1000,-K.dF(cx/1000,cy/1000),back,med,gout)>0.103){
-        fatIn(x,y,px,'Subsynovial fat',synStroma);return}}
-    synovium(x,y,px,mn(sI,0.16));return}
+    kneeSide(x,y,px,K,dF,dc-hw,med,gout,sI);return}
   gLab='Joint capsule';fibro(x,y,px,0.74,701);
 }
 

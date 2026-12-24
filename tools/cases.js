@@ -71,7 +71,7 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
         ['tongue SCC','tonguescc'],['larynx SCC','larynxscc'],['skin SCC','skinscc'],['keratoacanthoma','ka'],
         ['lichen sclerosus','lichen-sclerosus'],['alopecia areata','alopecia'],
         ['UC','uc'],['ulcerative colitis','uc'],["Crohn's",'crohn'],['Crohns','crohn'],
-        ['celiac disease','celiac'],['Alzheimer disease','alzheimers'],['DJD','oa'],
+        ['celiac disease','celiac'],['Alzheimer disease','alzheimers'],['DJD','oa'],['rheumatoid arthritis','ra'],['pannus','ra'],
         ['BCC','bcc'],['OKC','okc'],['ACC','acc'],['desmoplastic medulloblastoma','dnmb'],
         ['medulloblastoma','med'],['TP53','lfs'],['Li-Fraumeni','lfs'],['NBCCS','gorlin'],
         ['nevoid basal cell carcinoma syndrome','gorlin'],['PTCH1','gorlin'],['SUFU','gorlin'],

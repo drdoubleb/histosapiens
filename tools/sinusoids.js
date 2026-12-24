@@ -14,7 +14,7 @@ function field(cx,cy,pl,sx){
     else if(r>190&&b<135&&g<134&&b<g+24)mask[i]=2;
   }
   const lumen=(x,y)=>E.identify(cx*1000+(x+0.5-W/2)*px,cy*1000+(y+0.5-H/2)*px,px).part==='Hepatic sinusoid';
-  let nuclei=0,aligned=0,red=0,inside=0,round=0,oblique=0;
+  let hepatocytes=0,contact=0,nuclei=0,aligned=0,red=0,inside=0,round=0,oblique=0;
   for(let start=0;start<mask.length;start++){
     const colour=mask[start];if(!colour)continue;
     const stack=[start];mask[start]=0;
@@ -42,20 +42,45 @@ function field(cx,cy,pl,sx){
         if(lumen(x+t*c+1.15*s,y+t*s-1.15*c))neg++;
       }
       nuclei++;if(Math.abs(pos-neg)===3)aligned++;
+    }else if(ratio<1.35&&n*px*px>26&&n*px*px<63){
+      // A hepatocyte nucleus should sit inside a plate with cytoplasm
+      // around it. Probe just outside the measured nuclear footprint.
+      const radius=Math.sqrt(n/Math.PI)+0.75/px;
+      hepatocytes++;
+      for(let k=0;k<16;k++){
+        const a=k*Math.PI/8;
+        if(lumen(x+radius*Math.cos(a),y+radius*Math.sin(a))){contact++;break}
+      }
     }
   }
-  console.log(cx,cy,'lining nuclei along wall',aligned+'/'+nuclei,'red cell centres in lumen',inside+'/'+red,'round',round,'oblique',oblique);
-  return {aligned,nuclei,inside,red,round,oblique};
+  console.log(cx,cy,'hepatocyte nuclei against lumen',contact+'/'+hepatocytes,'lining nuclei along wall',aligned+'/'+nuclei,'red cell centres in lumen',inside+'/'+red,'round',round,'oblique',oblique);
+  return {hepatocytes,contact,aligned,nuclei,inside,red,round,oblique};
 }
 // The old coronal field now lies in the vena cava. Keep it in the redraws
 // below and measure the lobules where stray rectangles of bile used to be.
 const fields=[field(-109.174,628.617,0,0),field(6.319,598.26,0,0),field(-80,620.05,0,1),field(-55,544,1,0)];
 
 for(const f of fields){
+  assert(f.hepatocytes>=20&&!f.contact,'expected whole hepatocyte nuclei clear of the lumen');
   assert(f.nuclei>=20&&f.aligned>=0.85*f.nuclei,'too few lining nuclei follow a wall');
   assert(f.red>=12&&f.inside>=0.95*f.red,'red cell centres stray from the lumen');
   assert(f.round>=3&&f.oblique>=3,'expected both round and oblique red cells');
 }
+
+// These four channel centres used to be occupied by round nuclei.
+// Check a 2 µm square in each, including both amyloid stain views.
+for(const [x,y,pl] of [[-80209,620029.5,0],[-109135,628599.5,0],[6359,598231,0],[-55046,544028.5,1]]){
+  E.setPlane(pl);
+  for(const [id,stain] of [['',''],['amyloid',''],['amyloid','congo'],['amyloid','polarized']]){
+    E.setPathology(id);E.setStain(stain);
+    for(const p of [0.25,1,2])for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+      const {part,rgb}=E.identify(x+i,y+j,p);
+      assert.equal(part,'Hepatic sinusoid');
+      assert(stain==='polarized'?rgb[1]<30:rgb[1]>185,'unexpected signal in channel at '+x+', '+y);
+    }
+  }
+}
+E.setPathology('');E.setStain('');
 
 // Move the tile boundaries by 16 pixels and visit other fields between draws.
 // Include the restored fields and the two blood pools.
