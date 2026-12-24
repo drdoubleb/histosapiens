@@ -443,6 +443,36 @@ Switch between **RA** and **OA** at the [weight-bearing surfaces](https://www.dr
 
 ![Matched Normal, OA and RA views of the medial recess, cartilage edge, cortical erosion and weight-bearing surfaces](knee-arthritis.webp)
 
+### Both knees and an elbow nodule
+
+In the [right knee](https://www.drdoubleb.com/histosapiens/#case=ra&finding=right-knee), look across the joint space from the swollen folds to a shallow defect in the femur. The [left knee](https://www.drdoubleb.com/histosapiens/#case=ra&finding=erosion) has a much deeper erosion. [Established rheumatoid arthritis often affects corresponding joints on both sides](https://www.hopkinsarthritis.org/arthritis-info/rheumatoid-arthritis/ra-symptoms/). The extent of damage can differ, and early disease can be asymmetric.
+
+Rheumatoid nodules can be [solitary or multiple](https://pmc.ncbi.nlm.nih.gov/articles/PMC7586523/). This section catches one over a pressure point at the [left elbow](https://www.drdoubleb.com/histosapiens/#case=ra&finding=nodule). The medial epicondyle of the humerus lies just deep to it. Switch to **Normal** to see where the nodule displaced fat and lifted the skin. The olecranon lies behind this section.
+
+![The right knee, a left elbow nodule, central fibrinoid necrosis and palisading histiocytes compared with Normal](ra-nodule.webp)
+
+Find the nearly acellular pink material in the [center of the nodule](https://www.drdoubleb.com/histosapiens/#case=ra&finding=necrosis). Follow its edge to a [palisade of histiocytes](https://www.drdoubleb.com/histosapiens/#case=ra&finding=palisade), then to the vascular fibrous cuff. Compare the arrangement with [histologic sections of rheumatoid nodules](https://dermnetnz.org/topics/rheumatoid-nodule-pathology).
+
+## Psoriasis with psoriatic arthritis
+
+### Plaque psoriasis
+
+At the [upper edge of the plaque](https://www.drdoubleb.com/histosapiens/#case=psoriasis&finding=plaque), the surface rises and broad rete ridges extend into the dermis. Follow a [dilated capillary loop](https://www.drdoubleb.com/histosapiens/#case=psoriasis&finding=papilla) toward the surface. The epidermis thins to a few cells over the tip of the dermal papilla. This helps explain pinpoint bleeding when adherent scale comes off. Compare [the rete ridges and capillaries on H&E](https://pmc.ncbi.nlm.nih.gov/articles/PMC11652119/#cup14734-fig-0003).
+
+![Normal knee skin and plaque psoriasis at the margin, in the thickened epidermis, over a capillary loop and in the surface scale](psoriasis.webp)
+
+Look for [flattened nuclei in the scale](https://www.drdoubleb.com/histosapiens/#case=psoriasis&finding=scale), a change called parakeratosis. The granular layer is diminished beneath it. A [Munro microabscess](https://www.drdoubleb.com/histosapiens/#case=psoriasis&finding=munro) is a collection of neutrophils in that scale. Compare the [segmented nuclear profiles on H&E](https://pmc.ncbi.nlm.nih.gov/articles/PMC11652119/#cup14734-fig-0005). Some of the scale projects beyond the normal skin contour, so **Normal** can show empty space at the same coordinates.
+
+### Psoriatic arthritis
+
+Only some people with psoriasis develop arthritis. Here the [distal interphalangeal joint of the left index finger](https://www.drdoubleb.com/histosapiens/#case=psoriasis&finding=dip) illustrates one asymmetric pattern. Follow the cleft to the right. The synovium contains [numerous dilated vessels and a patchy inflammatory infiltrate](https://pmc.ncbi.nlm.nih.gov/articles/PMC9283901/#F1). The appearances overlap with rheumatoid synovitis.
+
+![The finger joint and its synovial vessels, a marginal erosion with osteoclasts and new bone at the collateral ligament insertion, with the same fields in Normal](psoriatic-arthritis.webp)
+
+On the middle phalanx, follow the [erosion](https://www.drdoubleb.com/histosapiens/#case=psoriasis&finding=erosion) into the marrow. [Multinucleated osteoclasts](https://pmc.ncbi.nlm.nih.gov/articles/PMC153764/#F1) sit in shallow resorption bays along the remaining cortex. Across the joint, look for [inflammation where the collateral ligament attaches](https://www.drdoubleb.com/histosapiens/#case=psoriasis&finding=enthesitis) to the distal phalanx. This section shows the side of the joint. The extensor tendon and nail unit lie behind the plane.
+
+Switch to **Normal** to trace the original bone contour at the attachment. In psoriatic arthritis, new bone extends from the cortex into the ligament. The combination of [erosions and bone proliferation](https://pmc.ncbi.nlm.nih.gov/articles/PMC8232729/#jcm-10-02630-f002), the [sites of inflammation](https://pmc.ncbi.nlm.nih.gov/articles/PMC11589525/#figure-2) and the clinical history help distinguish this pattern.
+
 ## Giant cell tumor of bone
 
 In the coronal section, find the medial condyle of the right femur. The eccentric lesion extends from the epiphysis into the metaphysis and approaches the articular surface. A thin shell of bone separates tumor from cartilage. Compare the last trabeculae along the margin with the network in normal marrow.

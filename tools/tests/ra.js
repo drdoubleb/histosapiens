@@ -7,7 +7,7 @@ assert(at(68460,1258230,1024).rgb.every(Number.isFinite),'cold overview');
 for(const sex of [0,1]){
   E.setSex(sex);E.setPathology('');
   const spared=()=>[at(64200,1263000),at(72200,1264800),at(81000,1265280),
-    at(118000,1265000),at(72500,1254300),at(-68460,1258230)],
+    at(118000,1265000),at(72500,1254300),at(-68850,1258230),at(-69480,1257240)],
     margin=px=>[at(69230,1259765,px),at(68460,1258230,px),
       at(69480,1257240,px),at(131530,1256070,px)],
     before=spared(),rim=margin();
@@ -22,6 +22,11 @@ for(const sex of [0,1]){
   const gap=open();
   E.setPathology('ra');
   assert.deepEqual(spared(),before);
+  // The contralateral synovium expands too, with a much shallower
+  // defect at the margin and intact marrow at the left erosion's depth.
+  assert.equal(at(-66260,1256800).part,label+'lymphoid aggregate');
+  assert.equal(at(-68000,1257500).part,label+'pannus');
+  assert.equal(at(-81310,1265940).part,label+'joint fluid');
   const reduced=open();
   assert(reduced>100&&reduced<gap-100,'enlarged folds leave a fluid cleft');
   for(const px of [0.25,1,4,16]){

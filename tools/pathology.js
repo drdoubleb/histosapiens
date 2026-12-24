@@ -61,7 +61,7 @@ for(const c of cases){
   const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
   if(['pbl','angiofibroma','lichen-sclerosus','bcc','okc','lisch','naegleria','earlycolon'].includes(c.id))assert.deepEqual(sections,[1],c.id);
-  if(['hip-fracture','gout','cppd','endocarditis','pfe','myxoma','sm','mastocytoma','nlphl','acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','oa','ra','pv','et','pre-pmf','pmf','cml','mfs','lgfms','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
+  if(['hip-fracture','gout','cppd','endocarditis','pfe','myxoma','sm','mastocytoma','nlphl','acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','oa','ra','psoriasis','pv','et','pre-pmf','pmf','cml','mfs','lgfms','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(['cortical-tuber','subependymal-nodule','aml-renal','pheochromocytoma','cmtc','dicer1','ppb','cystic-nephroma','slct','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(c.id==='nf2')assert.deepEqual(sections,[0,2],c.id);
   if(c.id==='ependymoma')assert.deepEqual(sections,[2],c.id);
@@ -401,7 +401,7 @@ const markers={
   tonguescc:mucosalScc,larynxscc:mucosalScc,glotticscc:mucosalScc,
   skinscc:/Actinic keratosis|SCC in situ|Squamous cell carcinoma · |Solar elastosis/,ka:/Keratoacanthoma · /,
   uc:/UC · /,crohn:/Crohn’s · /,
-  celiac:/Celiac disease · /,alzheimers:/Alzheimer · /,oa:/Osteoarthritis · /,ra:/RA · /,
+  celiac:/Celiac disease · /,alzheimers:/Alzheimer · /,oa:/Osteoarthritis · /,ra:/RA · /,psoriasis:/(Psoriasis|PsA) · /,
   mfs:/Myxofibrosarcoma · /,lgfms:/LGFMS · /,
   nlphl:/NLPHL · /,sm:/Systemic mastocytosis · /,mastocytoma:/Mastocytoma · /,pbl:/Plasmablastic lymphoma · /,
   osteoporosis:/Osteoporosis · /,osteopetrosis:/Osteopetrosis · /,
@@ -462,6 +462,11 @@ const findings=new Map([
   ['ra/medial-compartment','joint fluid'],['ra/synovitis','pannus'],
   ['ra/aggregate','lymphoid aggregate'],['ra/plasma-cells','plasma cell'],['ra/lining','hyperplastic lining'],
   ['ra/fibrin','surface fibrin'],['ra/pannus','pannus'],['ra/erosion','pannus'],['ra/joint-fluid','neutrophil'],
+  ['ra/right-knee','lymphoid aggregate'],['ra/nodule','fibrinoid necrosis'],['ra/necrosis','fibrinoid necrosis'],['ra/palisade','palisading histiocytes'],
+  ['psoriasis/plaque','elongated rete ridge'],['psoriasis/rete','elongated rete ridge'],['psoriasis/papilla','dilated capillary'],
+  ['psoriasis/scale','parakeratosis'],['psoriasis/munro','Munro microabscess'],
+  ['psoriasis/dip','marginal erosion'],['psoriasis/synovitis','congested vessel'],['psoriasis/erosion','marginal erosion'],
+  ['psoriasis/osteoclast','osteoclast'],['psoriasis/enthesitis','enthesitis'],['psoriasis/new-bone','new woven bone'],
   ['gout/tophi','urate deposit'],['gout/erosion','erosion margin'],['gout/tophus','histiocytes'],
   ['gout/giant-cell','giant cell'],['gout/clefts','urate deposit'],['gout/urate-crystals','urate deposit'],
   ['cppd/knee','meniscal deposits'],['cppd/meniscus','meniscal deposits'],['cppd/cartilage','chondrocalcinosis'],
@@ -584,6 +589,7 @@ const findings=new Map([
 // Some views are centred between two lesions, or frame the organ beside one.
 // Test the lesion inside the frame.
 const probes=new Map([
+  ['psoriasis/dip',[327.622,958.316]],
   ['cppd/knee',[72.3,1264.9]],
   ['endocarditis/attachment',[41.77,455.8]],
   ['sm/flank-skin',[157.04,693.315]],['mastocytoma/follicle-displacement',[157.9,693.09]],

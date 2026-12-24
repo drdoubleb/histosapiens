@@ -42,7 +42,9 @@ function armLeanO(y){return y<=ALY0||y>=ALY1?0:aLn(ALO,y)}
 const ALT=new Float32Array(ALY1-ALY0+2);for(let i=0;i<ALT.length;i++)ALT[i]=armLeanO(ALY0+i);
 function armAx(ax,Y){const q=Y-ALY0,i=q|0;return ax-ALT[i]-(ALT[i+1]-ALT[i])*(q-i)}
 function armWallAt(x,y,X,Y){wSk=2300;wFt=regionFat(armAx(abs(X),Y),Y)*(0.8+0.4*vnoise(x/30000,y/30000,201))}   // (wallAt, for a point of the arm: thin skin, and the fat of where it lay)
-function armWall(x,y,px,d,o){const X=x/1000,Y=y/1000;armWallAt(x,y,X,Y);wallLayers(x,y,px,-gDb*1000,X,Y,0,S.body,wSk,wFt)}
+function armWall(x,y,px,d,o){
+  if(gWs===RA_SKIN)return raNoduleWall(x,y,px,gDb);
+  const X=x/1000,Y=y/1000;armWallAt(x,y,X,Y);wallLayers(x,y,px,-gDb*1000,X,Y,0,S.body,wSk,wFt)}
 let AWS=null;   // that strip of the right arm, as a box (the left is the right read from the other side): half a millimetre short of ALY0 and ALY1, so that no point of it lies off the table
 const AWX=205;   // (where the fat of the arms stops changing with the distance from the midline: the 205 in regionFat)
 function addArmWall(s){const sh=s>0?(AWS=mkShape([166,ALY0+0.5,AWX,ALY0+0.5,AWX,ALY1-0.5,166,ALY1-0.5],3,2)):mirS(AWS);NEW(add('Arm',sh,0,armWall,{open:true}))}

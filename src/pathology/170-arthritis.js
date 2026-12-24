@@ -27,10 +27,10 @@ register([
       {id:'cartilage-cap',t:"Cartilage cap",site:"Osteophyte cap",x:66.31,y:1265.04,w:2290,h:1600,pl:0,
         s:"Cartilage covers the tip of the osteophyte. A dark tidemark separates uncalcified cartilage from the narrow zone of calcified cartilage next to bone."}
     ]},
-  {id:'ra',name:'Rheumatoid arthritis',short:'Rheumatoid arthritis',type:'Conditions',system:'Musculoskeletal',detail:'Erosive synovitis · left knee',
+  {id:'ra',name:'Rheumatoid arthritis',short:'Rheumatoid arthritis',type:'Conditions',system:'Musculoskeletal',detail:'Both knees · left elbow',
     compareGroup:'knee-arthritis',compareLabel:'RA',
-    aliases:'RA autoimmune inflammatory arthritis pannus villous synovitis synovial hyperplasia marginal erosion',
-    summary:'Active rheumatoid arthritis affects the lining of this left knee. Inflamed synovium grows across the edge of the cartilage and into bone. Compare the same joint in osteoarthritis (OA).',
+    aliases:'RA autoimmune inflammatory arthritis pannus villous synovitis synovial hyperplasia marginal erosion bilateral knees rheumatoid nodule palisading histiocytes fibrinoid necrosis elbow subcutaneous',
+    summary:'Inflamed synovium erodes the margins of both knees, more deeply on the left. Compare the left knee with osteoarthritis (OA), then examine a rheumatoid nodule at the elbow.',
     stops:[
       {id:'medial-compartment',t:"Rheumatoid knee",site:"Left knee",x:81,y:1265.998,w:121000,h:68700,pl:0,
         s:"Follow the purple cartilage bands to the edges of the knee. Look for dark folds of synovium beside both femoral condyles. In OA, the greatest damage lies under load in the medial compartment."},
@@ -49,6 +49,14 @@ register([
       {id:'erosion',t:"Marginal bone erosion",site:"Medial femoral condyle",x:69,y:1258.43,w:5180,h:3650,pl:0,
         s:"Follow the pannus through a break in the cortex just above the cartilage. It extends between the pink trabeculae into fatty marrow. In this OA example the cortex here is intact."},
       {id:'joint-fluid',compareId:'bearing-surfaces',t:"Weight-bearing surfaces",site:"Medial joint space",x:81.31,y:1265.94,w:1340,h:811,pl:0,
-        s:"Neutrophils lie between two smooth cartilage surfaces. Switch to OA to see exposed bone at the same site. In later rheumatoid disease, cartilage loss can become widespread."}
+        s:"Neutrophils lie between two smooth cartilage surfaces. Switch to OA to see exposed bone at the same site. In later rheumatoid disease, cartilage loss can become widespread."},
+      {id:'right-knee',t:"The other knee",site:"Right medial recess",x:-66.26,y:1256.8,w:12600,h:8560,pl:0,
+        s:"Look for a smaller break in the pink cortex opposite the dark synovial folds. The same joints on both sides are often involved in established rheumatoid arthritis. Early disease can be asymmetric."},
+      {id:'nodule',t:"Rheumatoid nodule",site:"Left elbow",x:183.59,y:602.7,w:79000,h:52200,pl:0,
+        s:"A nodule in the fat over the medial epicondyle of the humerus lifts the skin on the left of the image. Switch to Normal to compare the contour. Rheumatoid nodules often form at pressure points."},
+      {id:'necrosis',t:"Fibrinoid necrosis",site:"Rheumatoid nodule",x:183.59,y:602.7,w:7090,h:4720,pl:0,
+        s:"Look for irregular pink areas with few nuclei. Each focus of fibrinoid necrosis has a darker rim of cells. Small blood vessels run through the fibrous tissue beyond the rim."},
+      {id:'palisade',t:"Palisading histiocytes",site:"Rheumatoid nodule",x:184.112,y:603.578,w:434,h:289,pl:0,
+        s:"Follow the edge of the pink material at upper left. Elongated histiocytes line up with their long axes pointing toward the necrosis. This arrangement is called palisading."}
     ]}
 ]);
