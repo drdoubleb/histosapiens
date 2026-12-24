@@ -136,6 +136,9 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     }
     // A named finding opens with its teaching stain, including on a shared link.
     for(const [id,finding,stain] of [
+      ['tsc','aml-hmb45','hmb45'],['aml-renal','aml-actin','sma'],
+      ['vhl','pheo-chromogranin','chga'],['pheochromocytoma','pheo-sustentacular','s100'],
+      ['cmtc','cmtc-beta-catenin','beta-catenin'],['fap','cmtc-beta-catenin','beta-catenin'],
       ['fl','follicle-comparison','bcl2'],['chl','follicle-comparison','cd30'],
       ['gorlin','internodular-reticulin','reticulin'],['dnmb','internodular-reticulin','reticulin'],
       ['pre-pmf','reticulin','reticulin'],['pmf','reticulin','reticulin'],['et','large-platelet','cd61'],

@@ -434,6 +434,8 @@ function glomPole(x,y,px,u,v,seed){
     const hn=w?nucl((m-j-0.5)*len/(aff?15:11),r-(rad+R)*0.5,gran?2.6:3.1,gran?2.24:1.39,1,0,px,1.8,0.34):0;
     oE+=0.05+(0.56+0.16*w*speck(x,y))*wall;
     oH+=0.055*wall+mix((gran?0.25:0.14)*wall,hn,w);
+    // Native control for the angiomyolipoma panel. Spare the luminal edge and nuclei.
+    if(stainMode==='sma')oMarker=aa(r-rad-0.74,px)*(w?mix(0.67,0.88*(1-nM),w):0.67)*(gran?0.48:1);
     if(gran&&r>rad&&px<4)gLab='Juxtaglomerular cells';
     if(pathOn('amyloid')){
       const q=amyKidneyGrade(glI,glJ),d=rad+(R-rad)*mx(0,0.58-0.55*q+0.31*sin(2*TAU*arc/len+seed));
@@ -850,6 +852,17 @@ function thyroid(x,y,px,d,o){
   if(nodular){const gap=noduleGap(x,y);
     if(gap<0){thyroidNodules(x,y,px,gap);return}
     dep=mn(dep,70+gap)}
+  // Compress the native epithelium, colloid, septa and capillaries together.
+  // At 1 mm from the capsule both displacement and its slope reach zero.
+  const cm=pathOn('cmtc')?cmFocus(x,y):null;
+  if(cm){
+    const gap=cmGap(x,y,cm);
+    if(gap<=0)return cmTumor(x,y,px,-gap,cm);
+    if(gap<1000){
+      const u=x-cm[0],v=y-cm[1],pull=420*(1-gap/1000)**2,f=pull/(gap+cm[2]);
+      x-=u*f;y-=v*f;dep=mn(dep,70+gap+420-pull)
+    }
+  }
   gLab='Thyroid follicles';
   let sB=1e9,snx=0,sny=0;
   if(px<40){if(secDetail)roundUnit(x,y,4200,0.8,102,1);else voroB(x,y,4200,0.8,102);sB=vB;snx=vNx;sny=vNy;if(vB<14){gLab='Interlobular septum';septum(x,y,px,vB,vNx,vNy,0.65,14);return}}
@@ -867,6 +880,7 @@ function thyroid(x,y,px,d,o){
     if(beside)inr=mn(inr,ptcGap(x-vDx,y-vDy));
     if(o.pt)for(const gland of o.pt)inr=mn(inr,1000*sdf(gland,u,v)-70);
     if(nodular)inr=mn(inr,noduleGap(x-vDx,y-vDy));
+    if(cm)inr=mn(inr,420+cmGap(x-vDx,y-vDy,cm));
     const t=mx(0,32-abs(b-dep+70));
     b=mn(b,dep-70)-t*t/128;
   }
@@ -890,6 +904,10 @@ function thyroid(x,y,px,d,o){
   }
   else if(rb<st+ep){gLab='Follicular epithelium';
     const n=Math.max(6,Math.round(TAU*(inr*1.12-st-ep*0.5)/7.4)),tf=(th/TAU+0.5)*n,ff=tf-floor(tf);
+    if(stainMode==='beta-catenin'){
+      const membrane=mn(mn(ff,1-ff)*TAU/n*r,mn(rb-st,st+ep-rb));
+      oMarker=wl*mix(0.18,0.87*line(membrane,0.57,px),det(px,0.8,5))
+    }
     E=0.58-0.2*line(mn(ff,1-ff)*TAU/n*r,0.32,px)*det(px,0.6,2.5)+0.22*line(st+ep-rb,0.5,px)*det(px,0.6,3);
     // A single basal row. Shorter cells over dense colloid have flatter nuclei.
     // Fit each profile to its own angular slot even where the ring turns tightly.
@@ -916,6 +934,7 @@ function thyroid(x,y,px,d,o){
     const w=det(px,2,5)*sstep(110,130,dep),m=aa(3.1-b,px)*w;
     E=mix(E,0.09,m);H*=1-0.75*m;
     if(m>0.5)gLab='Capillary';
+    if(stainMode==='beta-catenin')oMarker*=1-m;
     // At a junction the nearest tangent changes abruptly. Leave a
     // little clear plasma between the last cells of the joining branches.
     const clear=w*sstep(10,6,branch);
@@ -930,6 +949,7 @@ function thyroid(x,y,px,d,o){
     const t=abs(x*bny-y*bnx)/9,k=floor(t),z=hi(k,0,113);
     if(clear&&(z&255)<114)oR+=redCut(9*(t-k-0.5)+(h2(k,0,114)-0.5)*1.65,b,px,2.9,z,0.84)*1.4*clear
   }
+  if(cm&&dep<430&&(gLab==='Colloid'||gLab==='Follicular epithelium'))gLab=CMTC+'compressed follicle';
   // Recover the mean light of the fine field as small stromal spaces,
   // scallops and the thin clear cleft at the edge of the colloid disappear.
   E*=1-0.085*(1-detL(px,1,16));
@@ -2435,9 +2455,11 @@ function adBlood(x,y,dx,dy,i,j,px,z,hw){
   const w=det(px,1.6,4);
   if(kind===1){
     const h=redCut(dx*ca+dy*sa,dy*ca-dx*sa,px,3.18,hi(i,j,230),0.74);
+    if(stainMode==='chga')oMarker*=1-w*redSection.mask;
     oR+=1.68*w*h;if(h*w>0.4)gLab='Sinusoid'}
   else{
     const h=nucl(dx,dy,3.45,0.95,ca,sa,px,1.96,0.2);
+    if(stainMode==='chga')oMarker*=1-w*nM;
     oH+=h*w;if(nM*w>0.5)gLab='Sinusoidal endothelium'}}
 function adGId(i,j,cs,cd){ // a cell of the zona glomerulosa, in the capsule's coordinates: its cluster, or none (0) if its centre is outside the zone
   if(cd<ADZ1+4||cd>ADZ2+10)return 0;
@@ -2463,6 +2485,12 @@ function adVein(x,y,px,dep){ // a vein of the medulla: thin-walled, with a cushi
   if(din>0){if(din<1.6&&px<6){oE+=0.5;oH+=0.3;return true}blood(x,y,px);gLab='Medullary vein';return true}
   if(-din<6||px>=8){oE+=0.78;oH+=0.07;return true}
   smusX(x,y,px);gLab=px<4?'Longitudinal smooth muscle':'Medullary vein';return true}   // (the cushion: bundles of muscle that run along the vein, cut across here)
+// Chromogranin A in secretory granules of normal and neoplastic
+// chromaffin cells. Leave the nucleus clear for the counterstain.
+function chromogranin(x,y,px,n,amount){
+  const fine=det(px,0.46,2.1),grain=fine?0.37*fine*speck(x*1.31,y*1.13):0;
+  return (1-n)*c01(amount+grain)
+}
 function adrenal(x,y,px,d,o){
   const dep0=-d*1000;
   if(dep0<ADZ1-5){gLab='Adrenal capsule';fibroD(x,y,px,0.75,o,dep0);return}
@@ -2474,6 +2502,7 @@ function adrenal(x,y,px,d,o){
   const w=det(px,2,6);
   if(px>2&&px<390)oE+=0.16*(1-w)*lowGrain(x,y);
   if(w<=0){const wF=sstep(ADZ2-25,ADZ2+25,dep),wR=sstep(ADZ3-25,ADZ3+25,dep),wM=sstep(ADZ4-25,ADZ4+25,dep);
+    if(stainMode==='chga')oMarker=0.56*wM;
     oE+=mix(mix(mix(ADGE,ADFE,wF),ADRE,wR),ADME,wM);oH+=mix(mix(mix(ADGH,ADFH,wF),ADRH,wR),ADMH,wM);oR+=mix(mix(mix(ADGR,ADFR,wF),ADRR,wR),ADMR,wM);return}
   // The lattice and vessels share a mild displacement. Each nucleus fits
   // both its own cell and the space left clear by the nearest sinusoid.
@@ -2511,7 +2540,9 @@ function adrenal(x,y,px,d,o){
   else{ // medulla: chromaffin cells, basophilic and finely granular, in nests
     gLab='Adrenal medulla';mE=ADME;mH=ADMH;mR=ADMR;
     E=(0.4+0.08*(hc-0.5))*(1+0.2*(vnoise(x/1.8,y/1.8,204)-0.5)*det(px,0.6,3))+0.1*line(cb,0.3,px)*det(px,0.7,2.5);H=0.25+0.1*hc;
-    const rn=mn(3.4,inr);if(rn>1.8){H+=nucl(cx,cy,rn,rn*0.9,1,0,px,1.5,0.6);if(nM>0.5&&px<0.65)gLab='Chromaffin cell'}}
+    const rn=mn(3.4,inr);if(rn>1.8){H+=nucl(cx,cy,rn,rn*0.9,1,0,px,1.5,0.6);if(nM>0.5&&px<0.65)gLab='Chromaffin cell'}
+    if(stainMode==='chga')oMarker=mix(0.56,(1-sm)*chromogranin(x,y,px,rn>1.8?nM:0,0.73+0.17*hc),w)
+  }
   if(sm>0){E=mix(E,0.2,sm);H=mix(H,0.01,sm);if(sm>0.5)gLab='Sinusoid'}
   // Partial coverage along a sinusoid mixes stains before transmission,
   // darkening the field as the channels narrow to a pixel. Offset this

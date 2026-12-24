@@ -220,6 +220,27 @@ assert(blueFraction(57665.3,49718.1,10,18)<0.01,'nuclear-free perivascular zone'
 assert(blueFraction(57665.3,49718.1,30,42)>0.12,'outer cuff of tumor nuclei');
 assert(blueFraction(58574.8,49318.7,10,18)>0.27,'true rosette has a compact nuclear row');
 
+// Look for repeating rings of dark nuclei in a large angiomyolipoma
+// vessel. Express depth as a fraction of the local wall thickness so
+// that folds and variations in calibre do not hide regular rows.
+E.setPlane(0);E.setPathology('tsc');
+const depths=[];
+for(let i=0;i<72;i++){
+  const a=i*Math.PI/36,dx=Math.cos(a),dy=Math.sin(a),ray=[];
+  for(let r=0;r<262;r++){
+    const p=E.identify(-83870+r*dx,706590+r*dy,0.5);
+    if(p.part.endsWith('thick vessel wall'))ray.push(p.rgb[0]<145)
+  }
+  assert(ray.length>30);
+  ray.forEach((dark,j)=>{if(dark)depths.push((j+0.5)/ray.length)})
+}
+assert(depths.length>150);
+for(let rows=3;rows<=20;rows++){
+  let u=0,v=0;
+  for(const d of depths){const t=2*Math.PI*rows*d;u+=Math.cos(t);v+=Math.sin(t)}
+  assert(Math.hypot(u,v)/depths.length<0.4,'regular rows in the vessel wall')
+}
+
 // Compare the tissue moved by each lesion with controls beyond its reach.
 for(const sex of [0,1]){
   E.setSex(sex);E.setPlane(0);E.setStain('');
@@ -243,6 +264,16 @@ for(const sex of [0,1]){
   assert.deepEqual([-77840,-77800,-77740,-77725,-77700].map(x=>at(x,710800).part.split(' · ').at(-1)),
     ['mature fat','smooth muscle','thick vessel wall','endothelium','vascular lumen']);
 
+  // Cross two eccentric vessels in the upper pole. Both sides retain
+  // their thin lining, through to the surrounding muscle bundles.
+  for(const [y,xs] of [
+    [706590,[-84060,-84010,-83970,-83870,-83725,-83695,-83640]],
+    [706880,[-84595,-84545,-84523,-84433,-84381,-84340,-84270]]
+  ])for(const px of [0.25,4,16]){
+    assert.deepEqual(xs.map(x=>E.identify(x,y,px).part.split(' · ').at(-1)),
+      ['smooth muscle','thick vessel wall','endothelium','vascular lumen','endothelium','thick vessel wall','smooth muscle'])
+  }
+
   // The adrenal mass displaces the cortex while the vein, distal limb
   // and contralateral adrenal remain unchanged in the combined case.
   E.setPathology('vhl');
@@ -251,6 +282,24 @@ for(const sex of [0,1]){
   assert.equal(at(-61030,673250).part,'Pheochromocytoma · capsular vessel');
   assert.equal(at(-62001,683800).part,'Pheochromocytoma · zellballen');
   assert.equal(at(-61300,679500).part,'Pheochromocytoma · capillary');
+
+  // Measure cytoplasm away from the nuclei and the intervening vessels.
+  // The two fields should remain distinct as individual cells fade.
+  for(const px of [0.25,4,16]){
+    const tone=(x,y)=>{
+      let red=0,blue=0,n=0;
+      for(let i=-100;i<=100;i+=8)for(let j=-100;j<=100;j+=8){
+        const {part,rgb}=E.identify(x+i,y+j,px);
+        if(part.endsWith('zellballen')||part.endsWith('clear cytoplasm')){
+          red+=rgb[0];blue+=rgb[2];n++
+        }
+      }
+      assert(n>200);
+      return [red/n,blue/n]
+    };
+    const [red,blue]=tone(-61006,680004),[clear]=tone(-61288,679507);
+    assert(clear-red>30&&red-blue<22,'mauve nests and focal clearing at '+px)
+  }
 
   E.setPlane(1);
   const face=()=>[at(-109346,134172),at(-108930,134756),at(-104000,128200)],flat=face();
@@ -261,7 +310,87 @@ for(const sex of [0,1]){
   assert.equal(raised[0].part,'Facial angiofibroma · dilated vessel');
   assert.equal(raised[1].part,'Facial angiofibroma · stellate fibroblast');
   assert.deepEqual(raised[2],flat[2]);
+  // At the waist of the bent follicle, the sheaths and shaft are still
+  // continuous between two bands of fibrosis. Its duct stays patent.
+  assert.deepEqual(layers(-109580,134370,1,0,70,0.25),
+    ['perifollicular fibrosis','Connective tissue sheath','Outer root sheath','Inner root sheath','Hair shaft',
+     'Inner root sheath','Outer root sheath','Connective tissue sheath','perifollicular fibrosis']);
+  assert.equal(at(-109560,134300).part,'Hair shaft');
+  assert.equal(at(-109490,134300).part,'Sebum');
+  assert.equal(at(-109529,134410).part,'Hair shaft');
+  assert.equal(at(-109503,134370).part,'Sebocyte');
   E.setPathology('angiofibroma');assert.deepEqual(face(),raised);
   E.setPathology('');assert.deepEqual(face(),flat)
 }
-console.log('Li-Fraumeni, Gorlin, DICER1, NF1, NF2, TSC and VHL tissue boundaries passed.');
+
+// The stain changes the color at a specific cell, not its location. Check
+// positive cytoplasm, brown or blue nuclei, and nearby negative controls.
+function panel(ids,stains,points){
+  for(const id of ids){
+    E.setPathology(id);
+    for(const [x,y,part,expected] of points){
+      E.setStain('');
+      const he=E.identify(x,y,0.25);
+      assert.equal(he.part.split(' · ').at(-1),part);
+      stains.forEach((stain,i)=>{
+        E.setStain(stain);
+        const p=E.identify(x,y,0.25),[r,g,b]=p.rgb;
+        assert.equal(p.part,he.part);
+        const actual=r-b>32&&r>g&&g>b?'brown':b-r>40?'blue':'pale';
+        assert.equal(actual,expected[i],[id,stain,part,x,y].join(' '))
+      })
+    }
+  }
+  E.setStain('')
+}
+E.setPlane(0);
+for(const sex of [0,1]){
+  E.setSex(sex);
+  panel(['vhl','pheochromocytoma'],['chga','s100'],[
+    [-62001,683801,'zellballen',['brown','pale']],
+    [-62001,683799,'chromaffin tumor cell',['blue','blue']],
+    [-61993,683783,'sustentacular cell',['pale','brown']],
+    [-61986,683784,'sustentacular cell',['blue','brown']],
+    [-62007,683779,'endothelium',['blue','blue']],
+    [-62001,683778,'capillary',['pale','pale']],
+    [-61000,672890,'Zona fasciculata',['pale','pale']]
+  ]);
+  panel([''],['chga'],[[-62001,683801,'Adrenal medulla',['brown']]]);
+  panel(['tsc','aml-renal'],['hmb45','sma'],[
+    [-77768,710803,'smooth muscle',['brown','brown']],
+    [-77769,710803,'smooth muscle',['blue','blue']],
+    [-77754,710798,'thick vessel wall',['pale','brown']],
+    [-77840,710800,'mature fat',['pale','pale']],
+    [-77725,710800,'endothelium',['pale','pale']],
+    [-77700,710800,'vascular lumen',['pale','pale']]
+  ]);
+  panel(['','tsc','aml-renal'],['hmb45','sma'],[
+    [-100272,752193,'Afferent arteriole',['pale','brown']],
+    [-100272,752185,'Afferent arteriole',['pale','pale']]
+  ]);
+  panel([''],['beta-catenin'],[
+    [-22093,269919,'Follicular epithelium',['brown']],
+    [-22081,269940,'Follicular epithelium',['blue']],
+    [-22039.18,269936.93,'Colloid',['pale']]
+  ]);
+  const spared=()=>[E.identify(-22000,255000,0.25),E.identify(-22100,258800,0.25)],normal=spared();
+  for(const id of ['cmtc','fap']){
+    E.setPathology(id);
+    assert.deepEqual(spared(),normal);
+    for(const [x,y] of [[-22100,270000],[-20100,288500],[22000,257000],[23300,280000],[18500,270800]])
+      assert.match(E.identify(x,y,0.25).part,/^CMTC · /)
+  }
+  panel(['cmtc','fap'],['beta-catenin'],[
+    [-22092,260625,'compressed follicle',['brown']],
+    [-22100,260642,'compressed follicle',['blue']],
+    [-22100,260694,'compressed follicle',['pale']],
+    [-22100,260840,'fibrous capsule',['pale']],
+    [-22100,260970,'cribriform growth',['brown']],
+    [-22115,260965,'cribriform growth',['brown']],
+    [-22190,270054,'squamoid morule',['brown']],
+    [-22188,270076,'nuclear clearing',['brown']],
+    [-22193,270012,'cribriform space',['pale']],
+    [-22128,269903,'fibrovascular stroma',['pale']]
+  ])
+}
+console.log('Li-Fraumeni, Gorlin, DICER1, NF1, NF2, TSC, VHL and FAP tissue boundaries and stain controls passed.');
