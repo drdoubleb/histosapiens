@@ -206,8 +206,9 @@ body.bare #side{display:none} body.bare #hide{display:block}
 #stains:not([hidden]){display:grid;margin-top:6px}
 .stains.pairs{grid-template-columns:1fr 1fr}
 .stains.expanded:not(.pairs){grid-template-columns:repeat(3,1fr)}
-/* Keep H&E next to both rows of the four-marker trophoblast panel. */
-.stains:has([data-stain=hcg]) [data-stain=""]{grid-row:span 2}
+/* Keep H&E beside both rows of a four-marker panel and above a 3 × 3 panel. */
+.stains:has([data-stain=hcg],[data-stain=eber]) [data-stain=""]{grid-row:span 2}
+.stains:has([data-stain=pd1]) [data-stain=""]{grid-column:1/-1}
 .stainScope{grid-column:1/-1;color:#d0c9dc;font-size:11.5px;line-height:1.35;padding:4px 6px;text-wrap:pretty}
 .stainScope a{color:#cebeff;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 .stainScope a:hover{color:white}

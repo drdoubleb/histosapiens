@@ -2,10 +2,10 @@ register([
   {id:'reactive',name:'Reactive follicular hyperplasia',short:'Reactive node',type:'Conditions',system:'Blood & marrow',
     compareGroup:'nodes',compareLabel:'Reactive',stains:nodePanel,
     aliases:'Reactive lymph node follicular hyperplasia reactive lymphadenopathy benign secondary follicles tingible body macrophage immunoblast CD20 CD3 CD10 BCL2 Ki-67 CD30 CD15 PAX5',
-    summary:'Compare the same node during a reactive immune response and in two lymphomas. Follow the expanded follicles and check which lymphocytes take up each stain.',
+    summary:'Compare the same node during a reactive immune response and in follicular lymphoma. Follow the expanded follicles and check which lymphocytes take up each stain.',
     stops:[
       {id:'supraclavicular-node',t:"Left supraclavicular node",site:"Reactive node",x:64.65,y:286.8004,w:23600,pl:0,
-        s:"Enlarged follicles occupy the cortex. The medullary cords and pale sinuses still lead to the hilum below. Compare the architecture with Normal and with each lymphoma."},
+        s:"Enlarged follicles occupy the cortex. The medullary cords and pale sinuses still lead to the hilum below. Compare the architecture with Normal and with FL."},
       {id:'b-and-t-zones',stain:'cd20',t:"B and T cell compartments",x:68.837,y:288.466,w:2580,pl:0,
         s:"CD20 outlines B cells in the follicles. PAX5 marks their nuclei. CD3 highlights the T cells between follicles. Select Normal to see two small primary follicles near the capsule."},
       {id:'follicle-comparison',stain:'ki67',t:"Polarized germinal center",x:67.771,y:289.423,w:1000,pl:0,

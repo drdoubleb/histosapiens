@@ -26,7 +26,7 @@ const TESTS=`detail coverings urethra venous alveoli bowel glands gastric gastri
   spermatic seminal ejaculatory prostatic prostate glomeruli mammary thyroid endocrine immune lymphoid marrow stroma peripheral microvessels optic papilla
   valves maturation nephron sweat ileocecal retinal ciliary lashes cortical sulci hippocampus diencephalon galen cerebellum medulloblastoma brainstem cord pia neck ear eye
   head-glands larynx oral sinonasal conduction cardiac-valves endocardium thoracic-vessels bronchi thoracic-airway pulmonary chest-wall mediastinum
-  nodes landmarks pathology library-scale pathology-memory fl-stains chl-stains reactive tb giardia infections hgsc stic placenta moles gestational mfs lgfms derm scc ibd celiac
+  nodes landmarks pathology library-scale pathology-memory fl-stains chl-stains tests/nlphl tests/plasmablastic tests/mastocytosis reactive tb giardia infections hgsc stic placenta moles gestational mfs lgfms derm scc ibd celiac
   alzheimers oa mpn mpn-blood mpn-fibrosis mpn-spleen histio syndromes`.split(/\s+/);
 const BROWSER=['viewer','labels','atlas','cases','links','library-ui','tests/gestational'],SCANS=8;
 const ORDER=['build','fuzz','tiles','scan','tour stops',...TESTS,'diff','noworker',...BROWSER,'lod','set-up','reference','page','tour length'];

@@ -6,9 +6,10 @@ function chlNodes(){
       {path:'chl',pitch,hil:nodeHilum(x,y,b,angle)}))
   }
   node('Level IV · Left lower jugular node',55.69,269,8.08,3.36,1.48,1742);
-  // Reuse the very same outline and hilum for the side-by-side FL example.
+  // Reuse the very same outline and hilum for the other enlarged nodes at this station.
   const shared=node('Level VB · Left supraclavicular node',64.65,286.8,9.38,5.37,0.21,2131);
   NEW(add(shared.name,shared.sh,0,flNode,{path:'fl',pitch:588,hil:shared.hil}));
+  NEW(add(shared.name,shared.sh,0.42,lpNode,{path:'nlphl',hil:shared.hil}));
   node('Station 2L · Upper paratracheal node',15,320.75,7.54,3.81,1.84,1558);
   // The node curves around the subclavian artery alongside the arch.
   NEW(add('Station 6 · Para-aortic node',SP([[38.64,334.2],[39.25,331.71],[41.6,331.27],[43.87,332.36],
@@ -138,7 +139,7 @@ function chlSmall(dx,dy,i,j,px,o){
     const isB=h2(i,j,3831)<0.22;
     if(stainMode==='pax5'?isB:stainMode==='ki67'&&h2(i,j,3832)<0.046){
       oMarker=mx(oMarker,nM*(0.94+0.06*h2(i,j,3833)))
-    }else if(stainMode===(isB?'cd20':'cd3')){
+    }else if(stainMode===(isB?'cd20':'cd3')||stainMode==='pd1'&&!isB&&h2(i,j,13718)<0.062){
       const rim=aa(r+0.87-hyp(dx,dy/b),px+0.35);
       oMarker=mx(oMarker,rim*(0.83+0.16*h2(i,j,3834)))
     }else if(stainMode==='bcl2'){
@@ -194,6 +195,7 @@ function chlMeanMarker(x,y,px,o,density){
   switch(stainMode){
     case 'cd20':return 0.036*density;
     case 'cd3':return 0.145*density;
+    case 'pd1':return 0.009*density;
     case 'pax5':return 0.033*density;
     case 'bcl2':return 0.169*density;
     case 'ki67':case 'cd15':case 'cd30':break;

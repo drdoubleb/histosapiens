@@ -97,20 +97,23 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     assert.equal(await desktop.evaluate(()=>histo.stain()),'');
     // Compare a single node on a stable link. Changing cases should keep
     // the stain selected and preserve both the field and the guided stop.
-    for(const finding of ['supraclavicular-node','follicle-comparison']){
-      await hash('case=reactive&finding='+finding+'&stain=bcl2');
+    for(const [first,other,labels,findings,stain] of [
+      ['reactive','fl',['FL','Reactive','Normal'],['supraclavicular-node','follicle-comparison'],'bcl2'],
+      ['nlphl','chl',['cHL','NLPHL','Normal'],['supraclavicular-node','follicle-comparison','mixed-infiltrate','reed-sternberg-cell'],'pax5']
+    ])for(const finding of findings){
+      await hash('case='+first+'&finding='+finding+'&stain='+stain);
       const frame=await read(desktop);
-      assert.deepEqual(await desktop.locator('#comparison button:visible').allTextContents(),['cHL','FL','Reactive','Normal']);
-      for(const id of ['fl','chl','reactive']){
+      assert.deepEqual(await desktop.locator('#comparison button:visible').allTextContents(),labels);
+      for(const id of [other,first]){
         const c=cases.find(c=>c.id===id);
         await desktop.click('#comparison [data-compare='+id+']');
         await at(desktop,id,frame);
         assert.equal(await selected(desktop),c.stops.find(s=>s.id===finding).t);
-        await updated({case:id,finding,stain:'bcl2',x:null});
-        assert.equal(await desktop.locator('#stains button:visible').count(),9)
+        await updated({case:id,finding,stain,x:null});
+        assert.equal(await desktop.locator('#stains button:visible').count(),c.stains.length+1)
       }
       await desktop.click('#showNormal');await at(desktop,'',frame);
-      await updated({case:'reactive',stain:'bcl2',normal:'1',finding});
+      await updated({case:first,stain,normal:'1',finding});
     }
     await hash('case=pv&finding=megakaryocyte&stain=cd61');
     const marrowFrame=await read(desktop);
@@ -139,6 +142,9 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
       ['tsc','aml-hmb45','hmb45'],['aml-renal','aml-actin','sma'],
       ['vhl','pheo-chromogranin','chga'],['pheochromocytoma','pheo-sustentacular','s100'],
       ['cmtc','cmtc-beta-catenin','beta-catenin'],['fap','cmtc-beta-catenin','beta-catenin'],
+      ['sm','marrow-tryptase','tryptase'],['sm','aberrant-cd25','cd25'],
+      ['pbl','pbl-ki67','ki67'],['pbl','pbl-eber','eber'],
+      ['nlphl','t-cell-rosette','pd1'],['nlphl','lp-cell-markers','pax5'],
       ['fl','follicle-comparison','bcl2'],['chl','follicle-comparison','cd30'],
       ['gorlin','internodular-reticulin','reticulin'],['dnmb','internodular-reticulin','reticulin'],
       ['pre-pmf','reticulin','reticulin'],['pmf','reticulin','reticulin'],['et','large-platelet','cd61'],
@@ -195,6 +201,19 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await desktop.goBack();
     await updated({finding:'plasma-cell',stain:'cd138',normal:'1'});
     await at(desktop,'',marrow);
+    // A CD138 control opened from sagittal PBL must reach the same
+    // coronal epithelium, then return to the original plane on Back.
+    await hash('case=pbl&finding=pbl-cd138');
+    const palate=await read(desktop);
+    assert.deepEqual(await desktop.evaluate(()=>histo.mode()),[0,1]);
+    await desktop.click('#stains .stainScope a');
+    await updated({case:'pbl',stain:'cd138',plane:'coronal',x:example.x,y:example.y});
+    await at(desktop,'pbl',[1000*example.x,1000*example.y,10/example.zoom]);
+    assert.deepEqual(await desktop.evaluate(()=>histo.mode()),[0,0]);
+    await desktop.goBack();
+    await updated({case:'pbl',finding:'pbl-cd138'});
+    await at(desktop,'pbl',palate);
+    assert.deepEqual(await desktop.evaluate(()=>histo.mode()),[0,1]);
     await hash('case=uip&stain=congo');
     assert.equal(await desktop.evaluate(()=>histo.stain()),'');
     assert.ok(await desktop.locator('#stains').isHidden());
@@ -663,10 +682,15 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await phone.goto(url+'#case=chl&finding=follicle-comparison&stain=pax5');
     await at(phone,'chl',[67771,289423]);
     const lymph=await read(phone);
-    await stain('ki67',9);
+    await stain('pd1',10);
     await phone.tap('#hide');
     assert.ok(await phone.locator('#stops').evaluate(el=>el.clientHeight>=90));
     await phone.tap('#close');
+    await choose('nlphl',lymph);
+    assert.equal(await phone.evaluate(()=>histo.stain()),'pd1');
+    await choose('chl',lymph);
+    await phone.goto(url+'#case=reactive&finding=follicle-comparison&stain=ki67');
+    await at(phone,'reactive',lymph);
     await choose('fl',lymph);
     assert.equal(await phone.evaluate(()=>histo.stain()),'ki67');
     // The longest comparison list must still fit a narrow screen.

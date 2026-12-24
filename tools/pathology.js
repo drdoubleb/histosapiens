@@ -59,8 +59,8 @@ for(const c of cases){
   // in individual cases and in the composed syndrome itineraries.
   const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
-  if(['angiofibroma','lichen-sclerosus','bcc','okc','lisch','naegleria','earlycolon'].includes(c.id))assert.deepEqual(sections,[1],c.id);
-  if(['acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','oa','pv','et','pre-pmf','pmf','cml','mfs','lgfms','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
+  if(['pbl','angiofibroma','lichen-sclerosus','bcc','okc','lisch','naegleria','earlycolon'].includes(c.id))assert.deepEqual(sections,[1],c.id);
+  if(['sm','nlphl','acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','oa','pv','et','pre-pmf','pmf','cml','mfs','lgfms','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(['cortical-tuber','subependymal-nodule','aml-renal','pheochromocytoma','cmtc','dicer1','ppb','cystic-nephroma','slct','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(c.id==='nf2')assert.deepEqual(sections,[0,2],c.id);
   if(c.id==='ependymoma')assert.deepEqual(sections,[2],c.id);
@@ -402,6 +402,7 @@ const markers={
   uc:/UC · /,crohn:/Crohn’s · /,
   celiac:/Celiac disease · /,alzheimers:/Alzheimer · /,oa:/Osteoarthritis · /,
   mfs:/Myxofibrosarcoma · /,lgfms:/LGFMS · /,
+  nlphl:/NLPHL · /,sm:/Systemic mastocytosis · /,pbl:/Plasmablastic lymphoma · /,
   reactive:/Reactive node · /,tb:/Tuberculosis · /,giardia:/Giardia · /,
   hpylori:/H\. pylori gastritis · |Helicobacter pylori/,histoplasmosis:/Histoplasmosis · |Histoplasma capsulatum/,
   naegleria:/Naegleria · |Naegleria fowleri trophozoite/,hsv:/Herpes (?:esophagitis|encephalitis) · |infected (?:squamous )?cell|viral inclusion/i,
@@ -444,6 +445,18 @@ const pdacAnatomy=new Map([
 // Check the specific architecture at the center of selected fields. An
 // undifferentiated patch labelled only by case would also pass markers.
 const findings=new Map([
+  ['sm/mast-cell-aggregates','mast cell aggregate'],['sm/mast-cell-trabecula','mast cell aggregate'],
+  ['sm/spindled-mast-cells','spindled mast cell'],['sm/marrow-eosinophils','eosinophil'],
+  ['sm/marrow-tryptase','ovoid mast cell'],['sm/aberrant-cd25','ovoid mast cell'],
+  ['sm/scattered-mast-cell','scattered mast cell'],['sm/contralateral-ilium','ovoid mast cell'],
+  ['sm/pigmented-macule','basal hyperpigmentation'],['sm/dermal-mast-cells','perivascular mast cell'],
+  ['sm/dermal-tryptase','interstitial mast cell'],
+  ['pbl/palatal-mass','plasmablast'],['pbl/palatal-lining','attenuated mucosa'],['pbl/palatal-fat','entrapped fat'],
+  ['pbl/pbl-turnover','tingible body macrophage'],['pbl/pbl-plasmablast','prominent nucleolus'],['pbl/pbl-mitosis','mitotic figure'],
+  ['pbl/pbl-cd138','plasmablast'],['pbl/pbl-cd20','small lymphocyte'],['pbl/pbl-ki67','plasmablast'],['pbl/pbl-eber','prominent nucleolus'],
+  ['nlphl/nlphl-capsule','capsule'],['nlphl/mixed-infiltrate','B-cell nodule'],
+  ['nlphl/supraclavicular-node','B-cell nodule'],['nlphl/follicle-comparison','B-cell nodule'],
+  ['nlphl/reed-sternberg-cell','LP cell'],['nlphl/lp-cell-markers','LP cell'],['nlphl/t-cell-rosette','LP cell'],
   ['cmtc/multifocal-cmtc','cribriform growth'],['cmtc/cmtc-capsule','fibrous capsule'],
   ['cmtc/cribriform-bridges','cribriform growth'],['cmtc/squamoid-morule','squamoid morule'],
   ['cmtc/cmtc-beta-catenin','cribriform growth'],
@@ -802,6 +815,20 @@ if(selected.some(c=>c.id==='scd')){
     assert.deepEqual(marrow(),before)
   }
 }
+// Compare the architecture and the same large-cell field in the two
+// Hodgkin cases. FL keeps its own matched reactive follicle comparison.
+for(const [group,expected,fields] of [
+  ['nodes',['fl','reactive'],['supraclavicular-node','follicle-comparison']],
+  ['hodgkin',['chl','nlphl'],['supraclavicular-node','follicle-comparison','mixed-infiltrate','reed-sternberg-cell']]
+]){
+  const nodes=cases.filter(c=>c.compareGroup===group);
+  assert.deepEqual(nodes.map(c=>c.id),expected);
+  assert.deepEqual(nodes[0].stains,nodes[1].stains);
+  for(const id of fields){
+    const positions=nodes.map(c=>{const {x,y,w,h,pl}=c.stops.find(s=>s.id===id);return [x,y,w,h,pl]});
+    assert.deepEqual(positions[0],positions[1],id)
+  }
+}
 if(focused){
   console.log('Selected pathology passed for '+selected.length+' cases, '+fields+' fields, '+tiles+' H&E tiles and '+stainChecks+' stain checks');
   return
@@ -809,16 +836,7 @@ if(focused){
 // Switch directly between independent cases in a single engine. Compare
 // with normal at the same points, including the breast and axillary node
 // after the other anatomy has been drawn.
-// Two matched findings should stay in register even when the field is
-// reached via another case. The fourth view is the native, smaller node.
-const nodes=cases.filter(c=>c.compareGroup==='nodes');
-assert.deepEqual(nodes.map(c=>c.id),['chl','fl','reactive']);
-for(const id of ['supraclavicular-node','follicle-comparison']){
-  const positions=nodes.map(c=>{const {x,y,w,h,pl}=c.stops.find(s=>s.id===id);return [x,y,w,h,pl]});
-  for(const pos of positions)assert.deepEqual(pos,positions[0],id);
-  for(const c of nodes)assert.deepEqual(c.stains,nodes[0].stains)
-}
-const independent=['tonguescc','larynxscc','skinscc','ka','hgsc','mfs','lgfms','tb','giardia','hpylori','histoplasmosis','naegleria','hsv','pca','pdac','chl','osteo','fl','gbm','med','lung','ftc','gct','idc','rcc','athero'];
+const independent=['tonguescc','larynxscc','skinscc','ka','hgsc','mfs','lgfms','tb','giardia','hpylori','histoplasmosis','naegleria','hsv','pca','pdac','chl','nlphl','osteo','fl','gbm','med','lung','ftc','gct','idc','rcc','athero'];
 for(const id of independent)for(const st of cases.find(c=>c.id===id).stops){
   if(st.id==='thigh-overview')continue; // either mass can extend across the center
   E.setPlane(st.pl);E.setSex(st.sex||0);
@@ -828,9 +846,9 @@ for(const id of independent)for(const st of cases.find(c=>c.id===id).stops){
   for(const other of independent)if(other!==id){
     E.setPathology(other);
     const q=E.identify(...point);
-    // Both lymphomas affect the same node. Check the newly selected
+    // The three lymphomas affect the same node. Check the newly selected
     // case and make sure the old label is gone.
-    if((id==='fl'&&other==='chl'||id==='chl'&&other==='fl')&&
+    if(['chl','nlphl','fl'].includes(id)&&['chl','nlphl','fl'].includes(other)&&
        lesion.organ==='Level VB · Left supraclavicular node'){
       assert.equal(q.organ,lesion.organ);
       assert.notDeepEqual(q,normal,other+' missing from shared node');

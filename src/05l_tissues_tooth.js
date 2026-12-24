@@ -126,6 +126,7 @@ function mucGing(t,gm,px,x,y,tm){
 // anteriorly, losing its keratin as it gives way to the soft palate.
 function palateCover(x,y,px,d,o){
   const X=x/1000,Y=y/1000,front=X< -82,roof=Y<166.6;
+  if(X> -79&&X< -63&&Y>155&&Y<164&&pathOn('pbl')&&pblPalate(x,y,px,o))return;
   if(!roof&&X> -83.4||roof&&Y>165.5||!front&&Y>o.tgMid(X))return false;
   const a=sdf(o.gut.sh,X,Y)*1000,b=front?sdf(o.oral2.sh,X,Y)*1000:1e4,
     g=front?sMin(a,b,roof?700:350):a;

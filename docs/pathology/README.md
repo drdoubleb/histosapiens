@@ -691,9 +691,33 @@ The right lower lobe contains a rounded nodule with less pigment in its center. 
 
 ![Pulmonary nodule, adjacent alveoli, a cerebral metastasis and hemorrhage beside viable melanoma](melanoma-spread.webp)
 
+## Systemic mastocytosis
+
+Start in the [left iliac marrow](https://www.drdoubleb.com/histosapiens/#case=sm). Some dense aggregates hug a trabecula, while others occupy the spaces between trabeculae. Switch to **Normal** to see the adipocytes and blood-forming cells displaced by the infiltrate. Look along the [surface of the bone](https://www.drdoubleb.com/histosapiens/#case=sm&finding=mast-cell-trabecula) for the preserved osteoblasts.
+
+At higher power, many [mast cells](https://www.drdoubleb.com/histosapiens/#case=sm&finding=spindled-mast-cells) have elongated nuclei and tapering cytoplasm with fine purple granules. Compare the coarse red granules and two nuclear lobes of the accompanying eosinophils.
+
+![Normal and involved iliac marrow with multifocal aggregates, a paratrabecular focus, spindled mast cells and eosinophils](sm-marrow.webp)
+
+[Tryptase](https://www.drdoubleb.com/histosapiens/#case=sm&finding=marrow-tryptase) highlights the cytoplasmic granules of mast cells. Switch to [CD25](https://www.drdoubleb.com/histosapiens/#case=sm&finding=aberrant-cd25) to see aberrant staining of the clustered cells. Compare a [scattered mast cell](https://www.drdoubleb.com/histosapiens/#case=sm&finding=scattered-mast-cell) that stains for tryptase and lacks CD25. In the [opposite iliac wing](https://www.drdoubleb.com/histosapiens/#case=sm&finding=contralateral-ilium), the patchy distribution is particularly clear at low power.
+
+![H&E, tryptase and CD25 in dense aggregates, an isolated mast cell and the right iliac marrow](sm-stains.webp)
+
+The [major criterion for systemic mastocytosis](https://pmc.ncbi.nlm.nih.gov/articles/PMC10705510/) is multifocal dense aggregates of at least 15 mast cells each in bone marrow or another extracutaneous organ. Aberrant CD25 expression on marrow mast cells is a minor criterion. The fifth WHO classification requires the major criterion and at least one minor criterion, or three minor criteria. The International Consensus Classification accepts the major criterion alone, or three minor criteria in its absence. Subtyping also requires clinical and laboratory assessment.
+
+### Skin involvement
+
+The [macule on the left flank](https://www.drdoubleb.com/histosapiens/#case=sm&finding=pigmented-macule) has increased basal pigmentation. Follow the capillaries in the superficial dermis. The mast cells here are rounder than many in the marrow.
+
+![Normal flank and a pigmented macule with granular mast cells around superficial vessels](sm-skin.webp)
+
+[Select tryptase](https://www.drdoubleb.com/histosapiens/#case=sm&finding=dermal-tryptase) to see mast cells around vessels and between collagen bundles. Compare the brown granules in the dermis with the melanin already visible on H&E at the base of the epidermis. [Skin involvement](https://pmc.ncbi.nlm.nih.gov/articles/PMC12325572/) alone cannot establish systemic disease. The CD25 model covers marrow mast cells only.
+
+![H&E and tryptase in perivascular and interstitial mast cells of the superficial dermis](sm-tryptase.webp)
+
 ## Reactive follicular hyperplasia
 
-Open the [left supraclavicular node](https://www.drdoubleb.com/histosapiens/#case=reactive&finding=supraclavicular-node). Switch between **Reactive**, **Normal**, **FL** (follicular lymphoma) and **cHL** (classic Hodgkin lymphoma). The viewer keeps your position, magnification and stain. On a phone, tap the diagnosis at the top to see all four choices.
+Open the [left supraclavicular node](https://www.drdoubleb.com/histosapiens/#case=reactive&finding=supraclavicular-node). Switch between **Reactive**, **FL** (follicular lymphoma) and **Normal**. The viewer keeps your position, magnification and stain. On a phone, tap the diagnosis at the top to see all three choices.
 
 The [reactive node is larger than normal](reactive-normal.webp). Enlarged follicles expand the cortex, but medullary cords and sinuses are still visible. In [B and T cell compartments](https://www.drdoubleb.com/histosapiens/#case=reactive&finding=b-and-t-zones&stain=cd20), **CD20** outlines B cells in follicles, while **CD3** highlights T cells in the intervening paracortex. Look for the [tingible body macrophage](https://www.drdoubleb.com/histosapiens/#case=reactive&finding=tingible-body-macrophage) containing dark fragments of engulfed nuclei.
 
@@ -705,7 +729,7 @@ The [reactive node is larger than normal](reactive-normal.webp). Enlarged follic
 2. Switch to [BCL2](https://www.drdoubleb.com/histosapiens/#case=fl&finding=follicle-comparison&stain=bcl2), then back to **Reactive**. Here the lymphoma cells express BCL2. In the reactive node, the positive mantle and paracortex frame a pale center. Zoom in to find scattered BCL2-positive T cells within the center.
 3. Select [Ki-67](https://www.drdoubleb.com/histosapiens/#case=reactive&finding=follicle-comparison&stain=ki67). Cycling nuclei concentrate in the dark zone at the top of the reactive germinal center. Positive nuclei are sparser and lack that polarization in this example of FL.
 
-![The same field in Normal, Reactive, FL and cHL, with rows for H&E, CD10, BCL2 and Ki-67](node-comparison.webp)
+![The same field in Normal, FL and Reactive, with columns for H&E, CD10, BCL2 and Ki-67](node-comparison.webp)
 
 ## Classic Hodgkin lymphoma
 
@@ -725,6 +749,28 @@ Find the two large nuclei of the [Reed–Sternberg cell](https://www.drdoubleb.c
 
 The first column shows a [reactive B immunoblast](https://www.drdoubleb.com/histosapiens/#case=reactive&finding=immunoblast&stain=cd30). It too expresses CD30, but retains strong PAX5 and CD20. The [adjacent neutrophil](https://www.drdoubleb.com/histosapiens/#case=reactive&finding=granulocyte&stain=cd15) stains with CD15. In practice, marker expression varies and interpretation depends on the architecture, cell morphology and panel together.
 
+## Nodular lymphocyte-predominant Hodgkin lymphoma
+
+The [left supraclavicular node](https://www.drdoubleb.com/histosapiens/#case=nlphl) shows a typical nodular pattern of nodular lymphocyte-predominant Hodgkin lymphoma (NLPHL). The [International Consensus Classification](https://pmc.ncbi.nlm.nih.gov/articles/PMC11532684/) uses the name *nodular lymphocyte-predominant B-cell lymphoma* (NLPBL). Both names work in search.
+
+Look for the thin pink capsule and the [flattened adipocytes](https://www.drdoubleb.com/histosapiens/#case=nlphl&finding=nlphl-capsule) along its outer surface. Switch to **Normal** to see the original fat lobule. Large nodules of small B cells extend deep into the enlarged node. Their borders are subtle on H&E. Switch to [CD20](https://www.drdoubleb.com/histosapiens/#case=nlphl&finding=b-cell-nodules) to see the nodules and to **CD3** to see the intervening T cells.
+
+![The same supraclavicular region in Normal and NLPHL with a compressed fat lobule, indistinct nodules and scattered large cells](nlphl.webp)
+
+### Compare two large cells
+
+On [H&E](https://www.drdoubleb.com/histosapiens/#case=nlphl&finding=reed-sternberg-cell&stain=he), find the central lymphocyte-predominant (LP) cell. Its folded nucleus has several lobes and small nucleoli, giving the cell its “popcorn” appearance. Select **cHL** to see a Reed–Sternberg cell with two nuclei and prominent pink nucleoli at the same point. This example of classic Hodgkin lymphoma has nodular sclerosis. Lymphocyte-rich classic Hodgkin lymphoma can resemble NLPHL more closely.
+
+1. Switch between **CD20** and **PAX5** on the [LP cells](https://www.drdoubleb.com/histosapiens/#case=nlphl&finding=lp-cell-markers). CD20 outlines their membranes. PAX5 stains their nuclei as strongly as those of small B cells nearby.
+2. Keep **PAX5** selected at the [matched field](https://www.drdoubleb.com/histosapiens/#case=nlphl&finding=reed-sternberg-cell&stain=pax5) and switch to **cHL**. The Reed–Sternberg nuclei are dim and the cell lacks CD20.
+3. In this pair **CD30** and **CD15** stain the Reed–Sternberg cell. The LP cell lacks both. [Exceptions occur](https://pmc.ncbi.nlm.nih.gov/articles/PMC8234802/), so interpret the panel together with the architecture.
+
+![Normal, classic Hodgkin lymphoma and NLPHL at the same coordinates in H&E, CD20, PAX5, CD30 and PD-1](hodgkin-comparison.webp)
+
+[PD-1 highlights a rosette](https://www.drdoubleb.com/histosapiens/#case=nlphl&finding=t-cell-rosette) of small follicular helper T cells around an LP cell. Look back at CD20 to find the same gap between the large LP cell and the smaller B cells. Some rings are incomplete. Compare the [published H&E and immunostain fields](https://pmc.ncbi.nlm.nih.gov/articles/PMC8234802/#cancers-13-03021-f002).
+
+![B-cell nodules and two LP cell fields in H&E, CD20, CD3 and PD-1. The LP cells are surrounded by irregular rings of PD-1-positive T cells.](nlphl-rosettes.webp)
+
 ## Follicular lymphoma
 
 In the [left upper jugular node](https://www.drdoubleb.com/histosapiens/#case=fl), compare the position of the follicles with **Normal**. In the enlarged node, closely packed follicles extend deep into the medulla. Mantle zones are attenuated, and the follicles lack the light and dark poles of reactive germinal centers. The same pattern appears in five nodes above and below the diaphragm, including the [left supraclavicular node](https://www.drdoubleb.com/histosapiens/#case=fl&finding=supraclavicular-node) shared with the other two cases.
@@ -738,6 +784,20 @@ In the left axilla, look for small centrocytes with cleft nuclei and scattered l
 Switch between **CD20** and **CD3** to separate neoplastic B cells from accompanying T cells. Compare [CD10 and BCL2 in the node](#compare-one-follicle) with [CD20 along an iliac trabecula](https://www.drdoubleb.com/histosapiens/#case=fl&finding=paratrabecular-infiltrate&stain=cd20). In this example, CD10 staining is weaker in marrow. The panel illustrates one pattern of expression. It cannot establish a specific genetic rearrangement or grade.
 
 ![Follicles, centrocytes and paratrabecular lymphoma in H&E, CD20, CD3, CD10 and BCL2](fl-markers.webp)
+
+## Plasmablastic lymphoma
+
+Open the [hard palate](https://www.drdoubleb.com/histosapiens/#case=pbl) in the sagittal section. Compare the oral cavity on **Normal** with the narrowed space between the tumor and the tongue. The squamous lining thins as it stretches over the mass. At the deep edge, [sheets of tumor cells](https://www.drdoubleb.com/histosapiens/#case=pbl&finding=palatal-fat) separate and compress adipocytes. The bone is intact in this section.
+
+![Normal and involved hard palate, the attenuated oral lining and the irregular front in the fat](pbl-palate.webp)
+
+Pale macrophages containing nuclear debris produce a focal starry sky pattern. At [higher power](https://www.drdoubleb.com/histosapiens/#case=pbl&finding=pbl-plasmablast), look for an eccentric vesicular nucleus, a prominent nucleolus and basophilic cytoplasm. Compare [separating chromosomes](https://www.drdoubleb.com/histosapiens/#case=pbl&finding=pbl-mitosis) with the scattered dense fragments of apoptotic cells.
+
+![Tingible body macrophages, large plasmablasts and a mitotic figure in the hard palate](pbl-cells.webp)
+
+[CD138](https://www.drdoubleb.com/histosapiens/#case=pbl&finding=pbl-cd138) highlights the plasmablasts. On **CD20**, the large cells stay pale and small B cells provide an internal positive control. **Ki-67** labels most tumor nuclei. [EBER in situ hybridization](https://www.drdoubleb.com/histosapiens/#case=pbl&finding=pbl-eber) detects Epstein–Barr virus RNA in the tumor nuclei in this example. Compare the [published oral case](https://pmc.ncbi.nlm.nih.gov/articles/PMC7523795/#F4). Some plasmablastic lymphomas are EBV negative. Clinical and laboratory findings help [distinguish this lymphoma from plasmablastic myeloma](https://pmc.ncbi.nlm.nih.gov/articles/PMC9545967/).
+
+![Palatal lymphoma in H&E, CD138, CD20, Ki-67 and EBER in situ hybridization](pbl-stains.webp)
 
 ## Histiocytic neoplasms
 
