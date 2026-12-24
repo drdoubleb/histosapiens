@@ -1,0 +1,30 @@
+register([
+  {id:'sm',name:'Systemic mastocytosis',short:'Mastocytosis',detail:'Marrow and skin',type:'Tumors',system:'Blood & marrow',
+    stains:['tryptase','cd25'],
+    aliases:'SM mast cell disease mast cells bone marrow KIT D816V spindle cells tryptase CD25 eosinophils maculopapular cutaneous mastocytosis skin urticaria pigmentosa',
+    summary:'Clonal mast cells form multiple dense aggregates in the bone marrow. Many are spindled and express CD25. The skin is also involved in this example. KIT D816V is common, but these sections alone cannot establish the mutation or clinical subtype.',
+    stops:[
+      {id:'mast-cell-aggregates',t:"Multifocal marrow aggregates",site:"Systemic mastocytosis",x:123.684,y:857.73,w:4900,pl:0,
+        s:"In the left ilium, look for several purple foci where the usual pattern of white fat spaces disappears. Some touch bone and others sit between the trabeculae. Switch to Tryptase to see their distribution."},
+      {id:'mast-cell-trabecula',t:"Paratrabecular aggregate",x:123.74,y:857.94,w:540,pl:0,
+        s:"The infiltrate reaches the row of osteoblasts along the trabecula. Pink collagen separates groups of cells. Compare with Normal to see where fat cells and blood-forming cells have given way."},
+      {id:'spindled-mast-cells',t:"Spindled mast cells",x:123.6835,y:857.7305,w:139,pl:0,
+        s:"Many mast cells have elongated nuclei and tapering cytoplasm. Others are more rounded. Look for fine purple granules, which vary in number from cell to cell."},
+      {id:'marrow-eosinophils',t:"Admixed eosinophils",x:123.6695,y:857.7625,w:103,pl:0,
+        s:"Identify an eosinophil by its two nuclear lobes and coarse red granules. Small dark lymphocytes also accompany the mast cells. Both populations stay blue on the tryptase stain."},
+      {id:'marrow-tryptase',stain:'tryptase',t:"Tryptase in an interstitial focus",x:122.57,y:857.676,w:661,pl:0,
+        s:"Tryptase marks cytoplasmic granules in another dense focus. Multiple aggregates of at least 15 mast cells each in marrow or another organ outside the skin constitute the major diagnostic criterion."},
+      {id:'aberrant-cd25',stain:'cd25',t:"Aberrant CD25",x:122.57,y:857.676,w:184,pl:0,
+        s:"Brown staining outlines many of the mast cells. Switch to Tryptase to confirm which cells are staining. Aberrant CD25 expression by marrow mast cells is a minor diagnostic criterion."},
+      {id:'scattered-mast-cell',stain:'tryptase',t:"An isolated mast cell",x:123.771,y:857.52,w:220,pl:0,
+        s:"The round mast cell above the curving sinusoid retains tryptase. Switch to CD25. This cell lacks the brown rim seen on the clustered mast cells across the sinusoid."},
+      {id:'contralateral-ilium',stain:'tryptase',t:"Right iliac marrow",x:-124.34,y:857.9,w:3260,pl:0,
+        s:"The opposite iliac wing also contains separate tryptase-positive aggregates. Follow the preserved marrow between them. A small sample can miss this patchy infiltrate."},
+      {id:'pigmented-macule',t:"A pigmented macule",site:"Mastocytosis in the skin",x:157.04,y:693.315,w:1270,h:1520,pl:0,
+        s:"On the left flank, follow the dark basal layer along the epidermal ridges. Compare the pigmentation and cellularity of the superficial dermis with Normal. Skin involvement alone cannot establish systemic disease."},
+      {id:'dermal-mast-cells',t:"Perivascular mast cells",x:156.947,y:693.283,w:233,pl:0,
+        s:"Small groups of granular, mostly round mast cells surround two capillaries. Look for red cells in their lumens. The slender dark nuclei between the bundles of pink collagen belong to fibroblasts."},
+      {id:'dermal-tryptase',stain:'tryptase',t:"Tryptase in skin",x:156.881,y:693.273,w:412,pl:0,
+        s:"Tryptase also reveals scattered mast cells between collagen bundles. The brown pigment along the epidermal base is melanin. CD25 staining is modeled only in the marrow."}
+    ]}
+]);

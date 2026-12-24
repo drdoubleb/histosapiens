@@ -38,7 +38,7 @@ function lnMark(dx,dy,i,j,px,zone,dark,r){
     return
   }
   if(stainMode==='cd20'?b:stainMode==='cd3'?!b:stainMode==='cd10'?zone===2&&b:
-      stainMode==='bcl2'?zone!==2||!b:false){
+      stainMode==='bcl2'?zone!==2||!b:stainMode==='pd1'&&!b&&h2(i,j,13719)<(zone===2?0.82:0.035)){
     const d=r+0.86-hyp(dx,dy*1.04),cell=aa(d,px+0.33);
     // BCL2 is cytoplasmic. The other three markers accent the rim.
     const membrane=stainMode==='bcl2'?0.85:0.46+0.54*aa(0.84-d,px+0.38);
@@ -51,6 +51,7 @@ function lnMeanDAB(f,g,dark,sinus,med){
   let t=0;
   if(stainMode==='cd20')t=mix(mix(mix(0.046,0.32,f),0.214+0.097*dark,g),0.125,med);
   if(stainMode==='cd3')t=mix(mix(mix(0.289,0.022,f),0.039-0.026*dark,g),0.215,med);
+  if(stainMode==='pd1')t=mix(0.008*(1-f),0.032-0.021*dark,g);
   if(stainMode==='pax5')t=mix(mix(mix(0.043,0.286,f),0.156+0.208*dark,g),0.11,med);
   if(stainMode==='cd10')t=g*(0.214+0.097*dark);
   if(stainMode==='bcl2')t=mix(mix(mix(0.304,0.326,f),0.037-0.025*dark,g),0.302,med);
@@ -70,6 +71,9 @@ function lnActivated(x,y,px,o,w){
     u=dx*c+dy*s,v=dy*c-dx*s,d=r-hyp(u,v*1.063)+0.54*speck(x/4,y/4),m=aa(d,px);
   LY.mOn=true;LY.mX=dx;LY.mY=dy;LY.mR=r+2.45;
   if(!m)return 0;
+  return lnActivatedCell(u,v,r,px,d,m,w,pmn)
+}
+function lnActivatedCell(u,v,r,px,d,m,w,pmn){
   if(m>0.5&&px<=2)gLab=pmn?'Neutrophil':'Immunoblast';
   if(pmn){
     let h=0,n=0;

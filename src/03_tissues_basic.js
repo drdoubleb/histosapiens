@@ -549,6 +549,8 @@ function marrow(x,y,px,red){
     key=mm?4+red:red;
   gLab=scd?scdLabel+'erythroid hyperplasia':mpn?mpnTissue:mm?'Myeloma · infiltrated marrow':aml?'Leukemic marrow':red>0.5?'Haematopoietic marrow':'Fatty marrow';
   if(key!==mwRed)mwSet(key);
+  const sm=red===0.85&&gPl===0&&pathOn('sm')&&abs(y-858000)<3200?smDepth(x,y):-1e5;
+  if(sm> -96&&smAggregate(x,y,px,sm))return;
   if(px>48&&stainMode==='reticulin')oMarker=mpnSilverMean(mpn)*(1-mwPF);
   if(mm&&immuneStain&&px>48)oMarker=mmMeanDAB(true)*(1-mwPF);
   const fE=mwFE,fH=mwFH,fR=mwFR,MWE=mwCE,MWH=mwCH,MWR=mwCR;
@@ -690,7 +692,12 @@ function marrow(x,y,px,red){
         // for erythroblasts. The plasma cell's hof displaces stromal eosin.
         else if(active&&sd>4&&room>4.6&&d2<49){
           const old=gLab;
-          if(t>0.987&&sd>5&&room>5.6&&span>3.12){
+          if(sm> -205&&t<0.966&&sd>5.3&&room>5.78&&span>3.12&&smDepth(cx,cy)> -153){
+            const c=aa(5.1-sqrt(d2),px)*fade;
+            cH+=smSolitary(x,y,px,sDx,sDy,span,c)-MGH*c;
+            cE+=0.04*c;
+            if(c>0.5&&px<2.5&&c+nM>best){best=c+nM;gLab=SM_LABEL+'scattered mast cell'}
+          }else if(t>0.987&&sd>5&&room>5.6&&span>3.12){
             const e=oE;gLab='';
             cH+=fade*plasmaCell(sDx,sDy,px,1,4.82,t2*TAU,fade,sI,sJ);
             cE+=(oE-e)*fade;oE=e;
@@ -861,7 +868,7 @@ function bone(x,y,px,dep,ct,red,tr,shp){ // tr: how much spongy bone the marrow 
     const D=red>6?0.41:red>1?0.78-0.31*sqrt(red-2):0.911-0.255*red-0.05*red*red;sh=c<=0?0:c>=1?1:-Math.log(1-c*(1-exp(-D)))/D}
   if(sh>=0.999){gLab='Trabecular bone';trabMatrix(x,y,px,n,a0);return}
   mwSh=shp||null;mwCt=ct;mwDc=(dep-ct)*1000;mwN=n;mwTh=a0;
-  if(sh>0.001||ob>0.001){const e0=oE,h0=oH,r0=oR;marrow(x,y,px,red);if(stainMode==='reticulin'||stainMode==='cd61')oMarker*=1-sh;let me=oE-e0,mh=oH-h0,mr=oR-r0,lab=gLab;
+  if(sh>0.001||ob>0.001){const e0=oE,h0=oH,r0=oR;marrow(x,y,px,red);if(stainMode==='reticulin'||stainMode==='cd61'||stainMode==='tryptase'||stainMode==='cd25')oMarker*=1-sh;let me=oE-e0,mh=oH-h0,mr=oR-r0,lab=gLab;
     if(ob>0.001){const q=mn(1,ob/(1-c));me=mix(me,OBE,q);mh=mix(mh,OBH,q);mr*=1-q;if(q>0.5)lab='Endosteum'}
     if(sh>0.001){oE=e0;oH=h0;oR=r0;trabMatrix(x,y,px,n,a0);oE=e0+mix(me,oE-e0,sh);oH=h0+mix(mh,oH-h0,sh);oR=r0+mix(mr,oR-r0,sh);gLab=sh>0.5?'Trabecular bone':lab}
     else{oE=e0+me;oH=h0+mh;oR=r0+mr;gLab=lab}
@@ -1334,6 +1341,7 @@ function skin(x,y,px,dep,X,Y,acral,sh,lim,lid=false){ // acral: 0 for thin skin,
   const aw=+acral,far=px>mix(24,35,aw),surface=dep<490+620*aw+px*0.5;acral=aw>0.5;
   const s=(aw<0.02&&dep<2400)||(surface&&px<160)?sarc(sh||S.body,X,Y)*1000:0;
   if(gPl===1&&x< -105000&&y>131000&&y<140000&&pathOn('trichilemmoma')&&trichilemmoma(x,y,px,s,dep))return;
+  const macule=gPl===0&&abs(y-693100)<1810&&x>155000&&x<158000&&pathOn('sm')?smMacule(y):0;
   const ls=gPl===1&&!gSex&&y>921000&&dep<680&&pathOn('lichen-sclerosus')?lsExtent(s):0;
   const j=surface||ls?skinProfile(s,Y,aw,lid,px,dep,ls):0,sc=surface||ls?skSC:0;
   let hf=0,hg=0,hfY=HFY;   // (from very far off the follicles and their glands are not drawn one by one: hf and hg are their shares of the dermis, mixed into its colour)
@@ -1381,6 +1389,13 @@ function skin(x,y,px,dep,X,Y,acral,sh,lim,lid=false){ // acral: 0 for thin skin,
     if(r<8.5&&outlet&&px<5&&sweatBasal(x,y,px,dep,j,sc,trunk,r,slope,n))return;
     if(r<8.5){
       if(ls&&lsBasal(x,y,px,s,r,ls))return;
+      if(macule){
+        const old=skPg;
+        skPg+=macule*(1.84+0.66*vnoise(x/84,y/133,13720));
+        skinBasal(x,y,px,s,dep,r,aw);skPg=old;
+        if(macule>0.5&&gLab==='Stratum basale')gLab=SM_LABEL+'basal hyperpigmentation';
+        return
+      }
       return skinBasal(x,y,px,s,dep,r,aw)
     }
     gLab=ls>0.65?LS_PREFIX+'thin epidermis':'Stratum spinosum';
@@ -1464,6 +1479,7 @@ function skin(x,y,px,dep,X,Y,acral,sh,lim,lid=false){ // acral: 0 for thin skin,
     if(cd-skinProfile(sarc(b,cx,cy)*1000,cy,aw,lid,px)<8*hyp(1,skSlope))oH=FIBH
   }
   if(outlet&&px<5&&oH>FIBH&&sweatDuct(x-vDx,y-vDy,px,dep+(trunk?vDx:vDy),j,sc,trunk,7))oH=FIBH;
+  if(macule)smSkin(x,y,px,s,dep,dd,macule);
 }
 // (a coil lies in the deep dermis, down to where the fat begins: skJz is set where that line is the body wall's own uneven one, as wallLayers draws it)
 const SWP=0.62;let skJz=0;

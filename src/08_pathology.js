@@ -39,8 +39,16 @@ function stainLibrary(){
       scope:'Tubo-ovarian carcinoma, its implants and tubal epithelium. This case shows an overexpression pattern.'}],
     ['muc4',{ihc:true,name:'MUC4',title:'MUC4 · cytoplasmic expression',
       scope:'Only the two sarcomas are modeled. Tumor cells stain in low-grade fibromyxoid sarcoma.'}],
+    ['tryptase',{ihc:true,name:'Tryptase',title:'Mast cell tryptase',
+      scope:'Mast cell granules in the involved marrow and skin macule.'}],
+    ['cd25',{ihc:true,name:'CD25',title:'CD25 · IL-2 receptor α chain',
+      scope:'Aberrant staining of mast cells in the marrow aggregates. Skin and other CD25-positive cells are outside this model.'}],
+    ['eber',{ihc:true,name:'EBER ISH',title:'EBV-encoded RNA · in situ hybridization',
+      scope:'EBV-encoded RNA in the nuclei of plasmablasts in this EBV-positive lymphoma. This is an RNA probe.'}],
+    ['pd1',{ihc:'node',name:'PD-1',title:'PD-1 · follicular helper T cells',
+      scope:'Selected T cells in lymph nodes. In NLPHL, look for rosettes around LP cells.'}],
     ['cd20',{ihc:'node',name:'CD20',title:'CD20 · B cells',
-      scope:'B-cell membranes in nodes and follicular lymphoma in marrow.'}],
+      scope:'B cells in nodes and follicular lymphoma in marrow. In oral plasmablastic lymphoma, only scattered background B cells stain.'}],
     ['cd3',{ihc:'node',name:'CD3',title:'CD3 · T cells',
       scope:'T cells in nodes, involved marrow in follicular lymphoma and the modeled duodenal mucosa.'}],
     ['cd10',{ihc:'node',name:'CD10',title:'CD10 · germinal center phenotype',
@@ -48,7 +56,7 @@ function stainLibrary(){
     ['bcl2',{ihc:'node',name:'BCL2',title:'BCL2 · cytoplasmic expression',
       scope:'Lymphoid cells in nodes and follicular lymphoma in marrow.'}],
     ['ki67',{ihc:'node',name:'Ki-67',title:'Ki-67 · proliferation',
-      scope:'Cycling nuclei in nodes, marrow lymphoma and uterine trophoblast.'}],
+      scope:'Cycling nuclei in nodes, marrow lymphoma, oral plasmablastic lymphoma and uterine trophoblast.'}],
     ['cd30',{ihc:'node',name:'CD30',title:'CD30 · activated cells and Hodgkin cells',
       scope:'Hodgkin cells and selected activated lymphocytes in nodes.'}],
     ['cd15',{ihc:'node',name:'CD15',title:'CD15 · Hodgkin cells and granulocytes',
@@ -78,7 +86,7 @@ function stainLibrary(){
     ['hsv',{ihc:true,name:'HSV-1/2',title:'Herpes simplex virus types 1 and 2',
       scope:'Infected squamous cells of the esophagus and infected neurons and glia of the temporal cortex. The antibody does not separate the two types.'}],
     ['cd138',{ihc:true,name:'CD138',title:'CD138 (syndecan-1)',
-      scope:'Modeled only in plasma cells and selected squamous linings.',
+      scope:'Plasma cells, plasmablastic lymphoma and selected squamous linings.',
       example:{label:'esophagus',x:37.202,y:565.999,zoom:32}}],
     ['kappa',{ihc:true,name:'Kappa',symbol:'κ',title:'Kappa light chain',
       scope:'Modeled only in plasma cells, casts and AL deposits.'}],
@@ -98,6 +106,7 @@ function stainLibrary(){
 // finding. IDs must also stay unique in any syndrome that combines these lists.
 function pathologyLibrary(){
 const nodePanel=['cd20','cd3','cd10','bcl2','ki67','cd30','cd15','pax5'];
+const hodgkinPanel=['cd20','cd3','pd1','cd30','cd15','pax5','cd10','bcl2','ki67'];
 const histioPanel=['s100','cd1a','langerin','cd163'];
 const pathologies=[],casesById=new Map();
 function register(group){

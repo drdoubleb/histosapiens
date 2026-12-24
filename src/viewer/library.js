@@ -258,7 +258,9 @@ function showStains(panel,c,id,value){
     // Save the current field first so Back returns to it.
     const a=document.createElement('a'),{label,x,y,zoom}=example;
     const href=()=>{
-      const p=new URLSearchParams({case:c.id,stain:value,x,y,zoom});
+      // A control may be in another plane, e.g. the coronal esophagus
+      // reached from a sagittal view of the hard palate.
+      const p=new URLSearchParams({case:c.id,stain:value,plane:PLN[example.pl??0].toLowerCase(),x,y,zoom});
       if(!id)p.set('normal','1');
       if(sex)p.set('sex','male');
       if(!labelsOn)p.set('labels','0');
