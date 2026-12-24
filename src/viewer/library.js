@@ -149,14 +149,16 @@ function openCase(c,index=0){
 }
 
 // Change the tissue without moving the camera. Related cases share finding
-// IDs at matched fields. A one-sided finding becomes an exact view.
+// IDs at matched fields. A compareId can pair different public links.
+// A one-sided finding becomes an exact view.
 function compare(show,c=caseView){
   const id=show?c?.id||tour[cur]?.path:'';
   if(id===undefined||pathology===id)return;
   if(c!==caseView){
     const old=tour[cur];
     selectRoute(false,c);
-    cur=tour.findIndex(st=>st.id===old?.id&&st.pl===plane);
+    const match=old?.compareId||old?.id;
+    cur=tour.findIndex(st=>(st.compareId||st.id)===match&&st.pl===plane);
     if(cur>=0){
       markStop();
       const next=tour[cur];

@@ -367,6 +367,7 @@ function buildCoronal(){
     if(s<0){addGct(K);addAbc(K)}else addOsteo(K);
     addEcdBone(K);
     if(s>0)addOA(K);
+    if(s>0)addCppd(K);
     if(s>0)addGout(K);
     femora[s]=add('Femur',fm,0,kb(fm,5,0.3,875,1265,true));NEW(add('Femur',fc,0,kb(fc,5,0.3,875,1265,true)));
     const tib=add('Tibia',tb,0,kb(tb,4.5,0.1,1269,1639,false));NEW(add('Tibia',tp,0,kb(tp,4.5,0.1,1269,1639,false)));

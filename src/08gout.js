@@ -4,7 +4,7 @@ const goutLabel='Gout · ';
 function addGout(K){
   NEW(add('Knee joint',EL(69.5,1254.9,6.4,7.2,0,1),0,goutKnee,{K,path:'gout'}))
 }
-function goutDepth(x,y){
+function goutDepth(x,y,wall){
   const u=x-69000,v=y-1255050;
   let d=2400-hyp(u-696,0.83*(v+246));
   d=sMax(d,1590-hyp(u-2830,(v+733)*0.82),439);
@@ -12,8 +12,11 @@ function goutDepth(x,y){
   d=sMax(d,1320-hyp(u+495,(v+2289)*1.05),329);
   d=sMax(d,1570-hyp((u+1948)*1.1,(v-41)*0.77),520);
   d=sMax(d,682-hyp(u+2375,(v-1620)*0.88),303);
-  d=sMax(d,531-hyp(u+2829,(v-3666)*0.81),189);
-  return d+198*speck(x/701,y/670)+66*speck(x/185,y/211)+21*speck(x/61,y/51)+7*speck(x/19,y/14)
+  // Only the large tophus displaces the opposite synovial wall. The
+  // smaller nodule lies within the fat pad below the recess.
+  if(!wall)d=sMax(d,531-hyp(u+2829,(v-3666)*0.81),189);
+  d+=198*speck(x/701,y/670)+66*speck(x/185,y/211);
+  return wall?d:d+21*speck(x/61,y/51)+7*speck(x/19,y/14)
 }
 // An irregular fibrous partition separates adjacent lobules. A looser
 // cellular corona surrounds each deposit of monosodium urate.
@@ -63,9 +66,9 @@ function goutUrate(x,y,px,load){
   if(load>0.5)gLab=goutLabel+'urate deposit'
 }
 // Simulated preserved tissue with a first-order red compensator.
-// Monosodium urate has negative elongation. Needles parallel to the
-// horizontal slow axis are yellow, perpendicular needles are blue.
-function goutColor(){
+// Positive marker values are yellow, negative values are blue.
+// The crystal type determines the sign at a given orientation.
+function crystalColor(){
   const m=oMarker,t=abs(m),d=exp(-0.24*oH-0.12*oE-0.16*oR-oK-0.13*oY);
   cR=mix(193*d,m>0?255:35,t);
   cG=mix(42*d,m>0?235:208,t);
@@ -165,7 +168,7 @@ function goutKnee(x,y,px,dist,o){
     oH=mix(0.084,oH,f);oR*=f;oE=mix(1.12+0.052*speck(x/8,y/6),oE,f);
     gLab=goutLabel+'erosion margin';return
   }
-  if(fem<0&&d<38){
+  if(fem<0&&d<38&&y<1257900){
     synovium(x,y,px,0.026*d/38);
     gLab=goutLabel+'synovium';return
   }

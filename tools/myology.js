@@ -29,7 +29,7 @@ for(const sex of [0,1]){
     for(const name of ['Peripheral myonucleus','Endomysium','Endomysial capillary','Skeletal muscle'])assert.ok(fibre.has(name),name)
   }
   for(const [x,y,name] of [[80.977,1263.982,'Chondrocyte'],[98.705,886.866,'Tidemark'],[73,1265.252,'Radial tie fibres'],
-    [73.043,1265.286,'Fibrochondrocyte'],[65.886,1253.781,'Synoviocyte'],[-4.47,545.86,'Central tendon']]){
+    [73.043,1265.286,'Fibrochondrocyte'],[65.877,1253.746,'Synoviocyte'],[-4.47,545.86,'Central tendon']]){
     assert.equal(at(x,y).part,name);
     if(name!=='Central tendon')assert.notEqual(at(x,y,16).part,name)}
   assert.equal(at(-15,543.5).organ,'Inferior vena cava')

@@ -408,7 +408,7 @@
     ["Chondrocyte","Knee",80.977,1263.982,280,0,-1,"Chondrocyte","articular cartilage lacuna column"],
     ["Radial tie fibres","Knee",73,1265.252,870,0,-1,"Radial tie fibres","meniscus medial collagen"],
     ["Fibrochondrocyte","Knee",73.043,1265.286,215,0,-1,"Fibrochondrocyte","medial meniscus fibrocartilage"],
-    ["Synoviocyte","Knee",65.886,1253.781,225,0,-1,"Synoviocyte","synovial membrane intima villus"],
+    ["Synoviocyte","Knee",65.877,1253.746,225,0,-1,"Synoviocyte","synovial membrane intima villus"],
     ["Medial collateral ligament","Knee",64.2,1263,21100,0,-1,"Medial collateral ligament","MCL tibial"],
     ["Lateral collateral ligament","Knee",136.7,1263,21100,0,-1,"Lateral collateral ligament","LCL fibular"],
     ["Tidemark","Hip",98.705,886.866,390,0,-1,"Tidemark","calcified articular cartilage femoral head"],

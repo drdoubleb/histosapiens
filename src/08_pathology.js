@@ -7,8 +7,9 @@ function stainLibrary(){
       scope:'Only amyloid deposits take up Congo red in this model.'}],
     ['polarized',{name:'Polarized Congo red',label:'Polarized',title:'Congo red under crossed polarizers',
       scope:'Only amyloid birefringence is modeled.'}],
-    ['urate',{name:'Compensated polars',label:'Polars',title:'Compensated polarized light · urate preserved',
-      scope:'This simulated preparation preserves crystals and models only urate birefringence. Needles appear yellow parallel to the horizontal slow axis and blue perpendicular to it.'}],
+    // Keep the original public stain ID on shared gout links.
+    ['urate',{name:'Compensated polars',label:'Polars',title:'Compensated polarized light · horizontal slow axis',
+      scope:'This simulated preparation preserves crystals. Parallel to the horizontal slow axis, urate appears yellow and calcium pyrophosphate appears blue. Only these crystals show birefringence here.'}],
     ['cd61',{ihc:true,name:'CD61',title:'CD61 · megakaryocytes and platelets',
       scope:'Megakaryocytes in marrow and splenic hematopoiesis, and platelets in circulating blood.'}],
     ['reticulin',{name:'Reticulin',title:'Reticulin · silver stain',

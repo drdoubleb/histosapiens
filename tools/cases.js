@@ -62,6 +62,7 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     for(const [query,id] of [['pancreatic ductal adenocarcinoma','pdac'],['classic Hodgkin lymphoma','chl'],
         ['NLP Hodgkin','nlphl'],['NLPBL','nlphl'],['popcorn cells','nlphl'],['systemic mastocytosis','sm'],['mastocytoma','mastocytoma'],['plasmablastic lymphoma','pbl'],
         ['osteoporosis','osteoporosis'],['marble bone disease','osteopetrosis'],['hip fracture','hip-fracture'],['monosodium urate','gout'],
+        ['pseudogout','cppd'],['CPPD','cppd'],['calcium pyrophosphate','cppd'],
         ['infectious endocarditis','endocarditis'],['Gram stain','endocarditis'],['PFE','pfe'],['papillary fibroelastoma','pfe'],['atrial myxoma','myxoma'],
         ['multiple myeloma','myeloma'],['myeloma with AL amyloidosis','myeloma-al'],
         ['ovarian cancer','hgsc'],['myxofibrosarcoma','mfs'],['low-grade fibromyxoid sarcoma','lgfms'],
@@ -121,6 +122,9 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     const selectedStain=()=>pg.evaluate(()=>histo.stain());
     await visit('Negative birefringence');
     assert.equal(await selectedStain(),'urate');
+    await visit('Weak positive birefringence');
+    assert.equal(await selectedStain(),'urate');
+    assert.equal(await pg.evaluate(()=>histo.pathology()),'cppd');
     await visit('Gram-positive cocci');
     assert.equal(await selectedStain(),'gram');
     await visit('Neurofibrillary tangle');

@@ -119,29 +119,81 @@ const KMCL=[67.9,1237.1,64.9,1245,64.4,1254,64.2,1263,63.9,1272,63.9,1282,64.6,1
   KLCL=[131.8,1237.2,135.6,1246,136.8,1257,136.6,1271,136,1280,135.9,1287];
 function plLen(P){let l=0;for(let i=0;i+3<P.length;i+=2)l+=hyp(P[i+2]-P[i],P[i+3]-P[i+1]);return l}
 const KMCLL=plLen(KMCL),KCAPL=plLen(KCAP),KLCLL=plLen(KLCL);
-// Distance inside a synovial fold beside the femoral condyle. A vertical
-// projection overestimates depth near the tip and cuts through the core.
-// Fit the closest point on the elliptical free end, then round its root
-// into the wall of the recess. All distances except y are in mm.
-function kneeFold(y,dF,w){
-  const q=y/430,k=floor(q),h=h2(k,3,700),wall=dF-0.03-w;
-  if(h>=0.75||wall>0.21)return wall;
-  const a=(0.25+0.75*h)*w,b=0.108+0.041*h2(k,5,700),
-    v=abs(q-k-0.5-0.12*(h2(k,4,700)-0.5))*0.43;
-  if(wall>=0)return mx(wall,b-v)+0.024*sstep(0.056,0,abs(wall-b+v));
-  if(v>b||wall< -a)return wall;
-  const u=-wall,t=u/a;
-  if(t*t+(v/b)*(v/b)>1)return wall;
-  let co=t,si=sqrt(1-t*t);
-  if(a>b){
-    // Newton steps on the tangent. Normalise the new direction each time.
-    for(let j=0;j<3;j++){
-      const f=(a*a-b*b)*co-a*u,d=(a*a-b*b)*si*si-f*co+b*v*si;
-      if(d<1e-9)break;
-      const z=(f*si+b*v*co)/d,c=co-z*si,s=si+z*co,l=hyp(c,s);
-      co=c/l;si=s/l}}
-  const depth=hyp(a*co-u,b*si-v);
-  return depth+0.024*sstep(0.056,0,abs(wall-depth))
+// Synovial villi turn into the recess between the capsule and the condyle.
+// Each row follows a tapering fold from its root through a bend to its
+// free end (x, y, radius in mm). Some share a stem. Index by height so
+// a pixel tests only the few arcs that could reach it.
+function kneeVilli(){
+  const bands=[];
+  for(const [x,y,r,m,n,b,u,v,t] of [
+    [65.78,1248.7,.101,65.89,1248.63,.066,65.94,1248.43,.082],
+    [65.72,1249.8,.134,65.95,1249.92,.088,65.96,1250.08,.063],
+    [65.65,1250.3,.154,65.8,1250.32,.087,65.89,1250.29,.069],
+    [65.61,1251.3,.153,65.88,1251.08,.086,66.06,1251.17,.11],
+    [65.68,1251.76,.089,65.86,1251.65,.068,65.89,1251.57,.074],
+    [65.62,1252.33,.164,65.89,1252.35,.12,66.1,1252.54,.084],
+    [65.87,1252.35,.095,66.01,1252.29,.078,66.04,1252.16,.069],
+    [65.55,1253.01,.143,65.79,1252.96,.093,65.91,1253.04,.106],
+    [65.49,1253.58,.148,65.86,1253.69,.105,66.09,1253.61,.132],
+    [65.52,1254.21,.174,65.71,1254.38,.108,65.82,1254.45,.119],
+    [65.5,1255.15,.176,65.85,1254.99,.094,66.14,1255.07,.122],
+    [65.86,1255.01,.1,66.01,1254.91,.07,66.06,1254.79,.074],
+    [65.54,1255.8,.152,65.83,1255.65,.13,66.22,1255.77,.145],
+    [65.77,1256.22,.19,66.04,1256.38,.114,66.37,1256.34,.087],
+    [65.9,1257.18,.24,66.35,1256.93,.156,66.51,1256.7,.078],
+    [66.21,1257.04,.124,66.61,1257.13,.11,66.89,1257.02,.155],
+    [66.43,1257.73,.168,66.72,1257.72,.091,66.88,1257.59,.102],
+    [66.65,1258.36,.25,67.18,1258.21,.158,67.4,1257.83,.127],
+    [66.98,1258.85,.206,67.44,1258.74,.114,67.81,1258.89,.152],
+    [67.48,1259.39,.235,67.82,1259.31,.114,68.16,1259.49,.106],
+    [67.85,1259.93,.242,68.22,1260.03,.153,68.66,1259.8,.167],
+    [68.47,1260.59,.18,68.65,1260.41,.108,68.76,1260.34,.081]
+  ]){
+    // Sample a quadratic centre line. Store the tangent and the rate
+    // of taper for a signed distance to the sides and round caps.
+    let a=x,c=y,h=r;
+    for(let i=1;i<=4;i++){
+      const f=i/4,g=1-f,X=g*g*x+2*g*f*m+f*f*u,Y=g*g*y+2*g*f*n+f*f*v,
+        R=g*g*r+2*g*f*b+f*f*t,dx=X-a,dy=Y-c,L=hyp(dx,dy),
+        seg=[a,c,h,dx/L,dy/L,L,(R-h)/L],pad=mx(h,R)+0.17;
+      for(let j=floor((mn(c,Y)-pad)*4);j<=floor((mx(c,Y)+pad)*4);j++)
+        (bands[j-4992]??=[]).push(seg);
+      a=X;c=Y;h=R
+    }
+  }
+  return bands
+}
+const kneeArcs=kneeVilli();
+function kneeFold(X,Y,dF,back,med,gout){
+  // Keep a vascular layer between the villi and the collateral ligament,
+  // even where the femur comes very close to the capsule.
+  const x=med?X:199-X,
+    w=1.15*sstep(1244.5,1251,Y),
+    turn=0.094*(vnoise(Y*2.3,med?5:9,700)-0.5)+0.035*(vnoise(Y*7,3,700)-0.5);
+  let base=sMax(dF-0.03-w+turn,0.148-back+turn,0.13);
+  // The recess narrows into the attachment at the meniscus. Let the
+  // lining turn down beside the cartilage, leaving a film of fluid.
+  if(Y>1259)base=sMin(base,68.78-x+turn,0.18);
+  // The lateral capsule sits farther out. Carry the roots with it.
+  const u=med?x:x+0.53*sstep(1255.7,1248.4,Y)+0.1*sstep(1256,1254,Y),
+    v=med?Y:Y+0.125*sin(2.7*Y+1.7*x),
+    a=kneeArcs[floor(v*4)-4992];
+  if(a&&base<0.32){
+    let fold=-1;
+    for(let i=0;i<a.length;i++){
+      const p=a[i],dx=u-p[0],dy=v-p[1],t=mx(0,mn(p[5],dx*p[3]+dy*p[4]));
+      fold=mx(fold,p[2]+p[6]*t-hyp(dx-t*p[3],dy-t*p[4]))
+    }
+    base=sMax(base,fold,0.097)
+  }
+  if(abs(base)<0.29)base+=0.031*(vnoise(x*6,Y*5,707)-0.5)+0.011*(vnoise(x*22,Y*19,708)-0.5);
+  if(gout){
+    // As the tophus fills this recess, the villi are flattened against
+    // the capsule. Leave a cleft around the exposed face of the mass.
+    const d=-goutDepth(X*1000,Y*1000,true)/1000;
+    base=sMax(0.053-back,sMin(base,d-0.062-0.095*sstep(0.15,0.58,d+back),0.19),0.06)
+  }
+  return base
 }
 function kneeJoint(x,y,px,d,o){
   const K=o.K,X=x/1000,Y=y/1000,xl=K.s*X,dF=-K.dF(X,Y),dT=-K.dT(X,Y);   // mm outside each bone
@@ -169,7 +221,14 @@ function kneeJoint(x,y,px,d,o){
     if(abs(n)<1.95*(1+0.3*e*e*e*e)+0.12*vnoise(t*l/1.6,K.s,702)){ligamentT(t*l*1000,n*1000+5000,px,db,'Posterior cruciate ligament');return}
     ex=97-105.4;ey=1266.4-1251.4;l=hyp(ex,ey);t=((xl-105.4)*ex+(Y-1251.4)*ey)/(l*l);n=(ex*(Y-1251.4)-ey*(xl-105.4))/l-0.55*sin(PI*t);e=2*c01(t)-1;
     if(abs(n)<1.6*(1+0.3*e*e*e*e)+0.12*vnoise(t*l/1.6,K.s,703)){ligamentT(t*l*1000+40000,n*1000+5000,px,db,'Anterior cruciate ligament');return}
-    synovium(x,y,px,mn(mn(wF>0.25?g1-0.1:9,wT>0.25?g2-0.1:9),(g1+g2-1.1)*0.5));return}
+    // Round the intercondylar fat pad into the fluid, following both
+    // articular faces. Near the tip the two gap gradients nearly cancel.
+    // Measure the end in mm along its normal, not as half the total gap.
+    const face=mn(wF>0.25?g1-0.1:9,wT>0.25?g2-0.1:9),
+      end=med?0.98*(xl-88.373)-0.2*(Y-1265.2):0.997*(113.012-xl)-0.075*(Y-1265.75),
+      r=0.48,depth=mn(face,end)<r?r-hyp(mx(0,r-face),mx(0,r-end)):mn(face,end);
+    if(depth<0){gLab='Joint cavity';oE+=0.015;return}
+    synovium(x,y,px,depth);return}
   // the side of the joint: the fibrous capsule (on the medial side the collateral ligament is its outer layer; on the lateral side the ligament stands clear of it), and inside that the synovial membrane
   if(Y<1237||Y>1316)return false;
   // The upper attachment of the fibular collateral ligament lies against the epicondyle.
@@ -193,21 +252,21 @@ function kneeJoint(x,y,px,d,o){
   if(!inside){
     if(underLCL){synovium(x,y,px,1);if(gLab==='Subsynovial tissue')gLab='Loose connective tissue';else if(gLab==='Subsynovial fat')gLab='Adipose tissue';return}
     return false}
-  // inside the capsule. Beside each condyle, above the meniscus, a recess of the joint cavity: bone on one side, and on the other the synovial membrane, thrown into villi
-  if(Y<1263&&dF<2.6){const w=1.15*sstep(1244.5,1251,Y);
-    if(w>0.01){
-      if(dF<0.03){synovium(x,y,px,dF*0.86);return}
-      const sI=kneeFold(y,dF,w);
-      if(sI<0){gLab='Joint cavity';oE+=0.015;return}
-      // Keep whole fat cells in the core, with a cushion of loose stroma
-      // below the intima. No spur of capsule through the middle of a villus.
-      if(sI>0.032&&dc>hw+0.012&&w>0.6&&px<30){
-        fatSeed(x,y,10);
-        const cx=fcX,cy=fcY;
-        if(dc-hw+K.s*(med?1:-1)*(cx-x)/1000>0.078&&vnoise(cx/420,cy/420,697)>0.4&&
-            kneeFold(cy,-K.dF(cx/1000,cy/1000),1.15*sstep(1244.5,1251,cy/1000))>0.103){
-          fatIn(x,y,px,'Subsynovial fat',synStroma);return}}
-      synovium(x,y,px,mn(sI,0.16));return}}
+  // On the sides of the joint the free lining follows the villi, then
+  // reflects onto bare bone. It stops short of the articular cartilage.
+  if(Y>1244.5&&Y<1263&&dF<2.6){
+    if(dF<0.03&&wF===0){synovium(x,y,px,dF*0.86);return}
+    const gout=med&&K.s>0&&px<390&&pathOn('gout')&&Y>1252&&Y<1259,
+      sI=kneeFold(xl,Y,dF,dc-hw,med,gout);
+    if(sI<0){gLab='Joint cavity';oE+=0.015;return}
+    // Test each adipocyte at its centre against the same folded surface.
+    if(sI>0.032&&dc>hw+0.012&&Y>1248&&px<30){
+      fatSeed(x,y,10);
+      const cx=fcX,cy=fcY,back=dc-hw+K.s*(med?1:-1)*(cx-x)/1000;
+      if(back>0.078&&vnoise(cx/420,cy/420,697)>0.4&&
+          kneeFold(K.s*cx/1000,cy/1000,-K.dF(cx/1000,cy/1000),back,med,gout)>0.103){
+        fatIn(x,y,px,'Subsynovial fat',synStroma);return}}
+    synovium(x,y,px,mn(sI,0.16));return}
   gLab='Joint capsule';fibro(x,y,px,0.74,701);
 }
 

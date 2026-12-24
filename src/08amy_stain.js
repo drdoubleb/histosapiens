@@ -33,7 +33,7 @@ function specialColor(x,y,px){
   if(immuneStain)return immuneColor(x,y,px);
   if(stainMode==='reticulin')return mpnSilver();
   if(stainMode==='gram')return gramColor();
-  if(stainMode==='urate')return goutColor();
+  if(stainMode==='urate')return crystalColor();
   if(stainMode==='afb')return tbColor();
   if(stainMode==='giemsa')return giemsaColor();
   if(stainMode==='warthin-starry')return warthinColor();

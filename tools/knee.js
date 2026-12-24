@@ -34,6 +34,35 @@ for(const sex of [0,1])for(const s of [1,-1]){
   profile(81,1265.5,1266.4,[ac,fluid,ac]);
   profile(118,1265.5,1266.4,[ac,fluid,ac]);
   profile(128,1289.035,1290.42,[cc,ac,fluid,ac,cc]);
+  // Both ends of the intercondylar pad have a thin intima wrapping a
+  // rounded core. Measure along the long axis, then move off centre.
+  for(const [x,y,dir] of [[88,1265.2,1],[113.4,1265.75,-1]]){
+    const lining=dy=>{
+      let a=0;
+      const part=()=>at(x+a*dir/1000,y+dy).part;
+      while(a<900&&part()===fluid)a++;
+      const start=a;
+      while(a<900&&part()==='Synovial membrane')a++;
+      assert(a-start>=18&&a-start<=44,[x,y,dy,start,a].join(' '));
+      assert.equal(part(),'Subsynovial tissue');
+      return start
+    };
+    const tip=lining(0);
+    assert(lining(-0.23)+lining(0.23)>2*tip+45,'rounded synovial reflection')
+  }
+  // Follow the lining into the recess. A fluid cleft must remain
+  // between the villi and the edge of either cartilage cap.
+  for(const y of [1259.73,1260,1260.3,1260.53])for(const med of [true,false]){
+    const parts=[];
+    let gap=0;
+    for(let u=68.4;u<69.2;u+=0.005){
+      const p=at(med?u:199-u,y).part;
+      if(p===fluid)gap++;
+      if(p!==parts.at(-1))parts.push(p)
+    }
+    assert.deepEqual(parts.slice(-3),['Synovial membrane',fluid,ac]);
+    assert(gap>26,'fluid beside the cartilage')
+  }
   // Follow the distal attachment of the MCL: the subcutis must stay outside it.
   for(let i=0;i<10;i++){
     const y=1300+i;
