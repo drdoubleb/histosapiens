@@ -192,6 +192,7 @@ function addHand(s,oR,oU){
     const e=NEW(add(o.name,sh,0,hBone,{sh2:o.sh,E:[q],ct:o.ct,ct0:1,red:0,l0:o.l0,l1:o.l1,id:o.id}));o.end=e}
   const cb=['Sc','Lu','Tq','Tm','Td','Ca','Ha'].map((k,i)=>bn(HCN[i],B[k],0.5,0.5));
   const T=NEW(add('Triangular fibrocartilage',B.T,0,(x,y,px,d,o)=>{hLoc(s,x/1000,y/1000);gLab='Fibrocartilage';meniscusT(x,y,px,hU+19.6)},{s}));
+  if(s>0)addPsA(H.dg[1]);
   const mc=H.mc.map((m,i)=>bn(HMN[i]+' metacarpal',m.sh,1.1,0.45,{ax:ax(HMC[i],m.a,m.L)}));
   const ph=H.dg.map((g,f)=>g.ph.map((o,k)=>bn(HPN[1][f===0&&k===1?2:k]+(f===0?' of the thumb':' of the '+HPN[0][f].toLowerCase()),o.sh,0.8,0.35,{ax:ax(o.P0,g.a,o.L)})));
   for(const o of all)o.nb=nbOf(o).concat(o===oR||o===oU||o.name==='Lunate'||o.name==='Triquetrum'?[B.T]:[]);

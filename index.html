@@ -2017,6 +2017,37 @@ s:"Pale lobules still empty into the upper follicle. This part of the follicle i
 }
 {
 register([
+{id:'psoriasis',name:'Psoriasis with psoriatic arthritis',short:'Psoriasis',type:'Conditions',system:'Skin',detail:'Left knee skin · left index finger',
+aliases:'plaque psoriasis vulgaris parakeratosis acanthosis Munro microabscesses rete ridges PsA psoriatic arthritis enthesitis musculoskeletal synovitis joint erosion osteoclast woven bone distal interphalangeal joint',
+summary:'Some people with psoriasis develop inflammatory arthritis. Start at a scaly plaque on the outside of the left knee, then examine the joint nearest the tip of the left index finger.',
+stops:[
+{id:'plaque',t:"Plaque psoriasis",site:"Left knee skin",x:147.61,y:1255.98,w:3790,h:2650,pl:0,
+s:"Follow the skin down the outer side of the knee. A raised plaque begins where the epidermis thickens and a dense pink scale covers its surface. Switch to Normal to compare the same margin."},
+{id:'rete',t:"Elongated rete ridges",site:"Epidermis",x:147.26,y:1260.06,w:1500,h:1080,pl:0,
+s:"Broad tongues of epidermis extend left into the dermis. Their similar lengths and club-shaped ends give this pattern of epidermal thickening its name, psoriasiform hyperplasia."},
+{id:'papilla',t:"Dilated capillary",site:"Dermal papilla",x:147.27,y:1260.37,w:389,h:247,pl:0,
+s:"Follow the red cells around a capillary loop in a dermal papilla. Only a few layers of living keratinocytes cover its tip. Removing the scale can cause pinpoint bleeding here (Auspitz sign)."},
+{id:'scale',t:"Parakeratosis",site:"Stratum corneum",x:147.38,y:1260.51,w:351,h:225,pl:0,
+s:"Flattened purple nuclei persist in the pink scale. The usual dark granular layer beneath it is missing. Switch to Normal to see the thin surface layer without nuclei."},
+{id:'munro',t:"Munro microabscess",site:"Stratum corneum",x:147.329,y:1260.964,w:209,h:154,pl:0,
+s:"A small cluster of neutrophils lies within the scale. Compare their dark, segmented nuclei with the thin nuclei of the surrounding parakeratotic cells."},
+{id:'dip',t:"Psoriatic arthritis",site:"Left index finger",x:325.18,y:961.06,w:18200,h:13600,pl:0,
+s:"Find the curved cleft of the distal interphalangeal (DIP) joint. On the right, compare bone loss above the cleft with new bone below it. Only this joint is affected in this example."},
+{id:'synovitis',t:"Vascular synovitis",site:"DIP joint",x:328.567,y:960.562,w:842,h:555,pl:0,
+s:"Follow the joint space on the left. Beneath the lining, numerous winding vessels contain red cells. Lymphocytes cluster around some vessels. Synovitis can look similar in rheumatoid arthritis."},
+{id:'erosion',t:"Marginal erosion",site:"Middle phalanx",x:327.622,y:958.316,w:3620,h:2660,pl:0,
+s:"Inflamed tissue breaks through the rim of the middle phalanx and extends into fatty marrow. Switch to Normal to follow the missing arc of bone."},
+{id:'osteoclast',t:"Bone resorption",site:"Erosion margin",x:327.752,y:957.645,w:198,h:128,pl:0,
+s:"Look for a large pink cell with several nuclei in a shallow hollow on the underside of the bone. This osteoclast resorbs bone at the edge of the erosion."},
+{id:'enthesitis',t:"Enthesitis",site:"Distal phalanx",x:329.994,y:962.052,w:2860,h:2600,pl:0,
+s:"The collateral ligament attaches to the distal phalanx here. Inflammation at this attachment is called enthesitis. Switch to Normal to trace the pink fibers that new bone now separates."},
+{id:'new-bone',t:"New bone formation",site:"Ligament attachment",x:329.913,y:962.596,w:533,h:385,pl:0,
+s:"Small spaces in the branching pink bone contain osteocytes. The combination of new bone and nearby erosions is a useful clue to psoriatic arthritis."}
+]}
+]);
+}
+{
+register([
 {id:'uc',name:'Ulcerative colitis',short:'UC',type:'Conditions',system:'Digestive',compareWith:'crohn',
 aliases:'UC IBD inflammatory bowel disease proctocolitis chronic active colitis proctitis colon rectum cryptitis crypt abscess basal plasmacytosis crypt distortion',
 summary:'In this untreated example, inflammation extends continuously from the rectum into the descending colon. Compare the mucosal injury with the deeper, patchy changes in Crohn’s disease.',
@@ -2136,10 +2167,10 @@ s:"A spur projects upward at the medial edge of the tibial plateau. Follow the t
 {id:'cartilage-cap',t:"Cartilage cap",site:"Osteophyte cap",x:66.31,y:1265.04,w:2290,h:1600,pl:0,
 s:"Cartilage covers the tip of the osteophyte. A dark tidemark separates uncalcified cartilage from the narrow zone of calcified cartilage next to bone."}
 ]},
-{id:'ra',name:'Rheumatoid arthritis',short:'Rheumatoid arthritis',type:'Conditions',system:'Musculoskeletal',detail:'Erosive synovitis · left knee',
+{id:'ra',name:'Rheumatoid arthritis',short:'Rheumatoid arthritis',type:'Conditions',system:'Musculoskeletal',detail:'Both knees · left elbow',
 compareGroup:'knee-arthritis',compareLabel:'RA',
-aliases:'RA autoimmune inflammatory arthritis pannus villous synovitis synovial hyperplasia marginal erosion',
-summary:'Active rheumatoid arthritis affects the lining of this left knee. Inflamed synovium grows across the edge of the cartilage and into bone. Compare the same joint in osteoarthritis (OA).',
+aliases:'RA autoimmune inflammatory arthritis pannus villous synovitis synovial hyperplasia marginal erosion bilateral knees rheumatoid nodule palisading histiocytes fibrinoid necrosis elbow subcutaneous',
+summary:'Inflamed synovium erodes the margins of both knees, more deeply on the left. Compare the left knee with osteoarthritis (OA), then examine a rheumatoid nodule at the elbow.',
 stops:[
 {id:'medial-compartment',t:"Rheumatoid knee",site:"Left knee",x:81,y:1265.998,w:121000,h:68700,pl:0,
 s:"Follow the purple cartilage bands to the edges of the knee. Look for dark folds of synovium beside both femoral condyles. In OA, the greatest damage lies under load in the medial compartment."},
@@ -2158,7 +2189,15 @@ s:"Vascular inflammatory tissue, called pannus, spreads over the edge of the pur
 {id:'erosion',t:"Marginal bone erosion",site:"Medial femoral condyle",x:69,y:1258.43,w:5180,h:3650,pl:0,
 s:"Follow the pannus through a break in the cortex just above the cartilage. It extends between the pink trabeculae into fatty marrow. In this OA example the cortex here is intact."},
 {id:'joint-fluid',compareId:'bearing-surfaces',t:"Weight-bearing surfaces",site:"Medial joint space",x:81.31,y:1265.94,w:1340,h:811,pl:0,
-s:"Neutrophils lie between two smooth cartilage surfaces. Switch to OA to see exposed bone at the same site. In later rheumatoid disease, cartilage loss can become widespread."}
+s:"Neutrophils lie between two smooth cartilage surfaces. Switch to OA to see exposed bone at the same site. In later rheumatoid disease, cartilage loss can become widespread."},
+{id:'right-knee',t:"The other knee",site:"Right medial recess",x:-66.26,y:1256.8,w:12600,h:8560,pl:0,
+s:"Look for a smaller break in the pink cortex opposite the dark synovial folds. The same joints on both sides are often involved in established rheumatoid arthritis. Early disease can be asymmetric."},
+{id:'nodule',t:"Rheumatoid nodule",site:"Left elbow",x:183.59,y:602.7,w:79000,h:52200,pl:0,
+s:"A nodule in the fat over the medial epicondyle of the humerus lifts the skin on the left of the image. Switch to Normal to compare the contour. Rheumatoid nodules often form at pressure points."},
+{id:'necrosis',t:"Fibrinoid necrosis",site:"Rheumatoid nodule",x:183.59,y:602.7,w:7090,h:4720,pl:0,
+s:"Look for irregular pink areas with few nuclei. Each focus of fibrinoid necrosis has a darker rim of cells. Small blood vessels run through the fibrous tissue beyond the rim."},
+{id:'palisade',t:"Palisading histiocytes",site:"Rheumatoid nodule",x:184.112,y:603.578,w:434,h:289,pl:0,
+s:"Follow the edge of the pink material at upper left. Elongated histiocytes line up with their long axes pointing toward the necrosis. This arrangement is called palisading."}
 ]}
 ]);
 }
@@ -13827,7 +13866,7 @@ bone(x,y,px,dep+0.07*mx(cw,np),mix(mn(ct,1),ct,m),red,1-0.92*m,dep===-d?sh:null)
 if(s<0){addGct(K);addAbc(K)}else addOsteo(K);
 addEcdBone(K);
 if(s>0)addOA(K);
-if(s>0)addRA(K);
+addRA(K);
 if(s>0)addCppd(K);
 if(s>0)addGout(K);
 femora[s]=add('Femur',fm,0,kb(fm,5,0.3,875,1265,true));NEW(add('Femur',fc,0,kb(fc,5,0.3,875,1265,true)));
@@ -14580,6 +14619,7 @@ for(const [o,sh,vc] of [[oR,B.R,-22],[oU,B.U,-14]]){const q={sh,fr:HF,s,sg:1,vc,
 const e=NEW(add(o.name,sh,0,hBone,{sh2:o.sh,E:[q],ct:o.ct,ct0:1,red:0,l0:o.l0,l1:o.l1,id:o.id}));o.end=e}
 const cb=['Sc','Lu','Tq','Tm','Td','Ca','Ha'].map((k,i)=>bn(HCN[i],B[k],0.5,0.5));
 const T=NEW(add('Triangular fibrocartilage',B.T,0,(x,y,px,d,o)=>{hLoc(s,x/1000,y/1000);gLab='Fibrocartilage';meniscusT(x,y,px,$N[370]+19.6)},{s}));
+if(s>0)addPsA(H.dg[1]);
 const mc=H.mc.map((m,i)=>bn(HMN[i]+' metacarpal',m.sh,1.1,0.45,{ax:ax(HMC[i],m.a,m.L)}));
 const ph=H.dg.map((g,f)=>g.ph.map((o,k)=>bn(HPN[1][f===0&&k===1?2:k]+(f===0?' of the thumb':' of the '+HPN[0][f].toLowerCase()),o.sh,0.8,0.35,{ax:ax(o.P0,g.a,o.L)})));
 for(const o of all)o.nb=nbOf(o).concat(o===oR||o===oU||o.name==='Lunate'||o.name==='Triquetrum'?[B.T]:[]);
@@ -14656,7 +14696,9 @@ function armLeanO(y){return y<=ALY0||y>=ALY1?0:aLn(ALO,y)}
 const ALT=new Float32Array(ALY1-ALY0+2);for(let i=0;i<ALT.length;i++)ALT[i]=armLeanO(ALY0+i);
 function armAx(ax,Y){const q=Y-ALY0,i=q|0;return ax-ALT[i]-(ALT[i+1]-ALT[i])*(q-i)}
 function armWallAt(x,y,X,Y){$N[99]=2300;$N[100]=regionFat(armAx(abs(X),Y),Y)*(0.8+0.4*vnoise(x/30000,y/30000,201))}
-function armWall(x,y,px,d,o){const X=x/1000,Y=y/1000;armWallAt(x,y,X,Y);wallLayers(x,y,px,-$N[581]*1000,X,Y,0,S.body,$N[99],$N[100])}
+function armWall(x,y,px,d,o){
+if(gWs===RA_SKIN)return raNoduleWall(x,y,px,$N[581]);
+const X=x/1000,Y=y/1000;armWallAt(x,y,X,Y);wallLayers(x,y,px,-$N[581]*1000,X,Y,0,S.body,$N[99],$N[100])}
 let AWS=null;
 const AWX=205;
 function addArmWall(s){const sh=s>0?(AWS=mkShape([166,ALY0+0.5,AWX,ALY0+0.5,AWX,ALY1-0.5,166,ALY1-0.5],3,2)):mirS(AWS);NEW(add('Arm',sh,0,armWall,{open:true}))}
@@ -23337,17 +23379,17 @@ $N[463]=i;$N[464]=j;$N[465]=w;$N[466]=8.6+3*h2(i,j,8086);
 $N[461]=dx*ny-dy*nx;$N[462]=dx*nx+dy*ny;
 return $N[466]*(1-hyp($N[461]/w,($N[462]-0.42*$N[466])/$N[466]))
 }
-function lskOsteoclast(x,y,px,m){
+function bayOsteoclast(x,y,px,m,i,k,u,v,width,height,label){
 const w=det(px,1.5,8);
 let H=0;
 for(let j=0;j<6;j++){
-if(h2($N[463]*7+j,$N[464],8087)<0.14)continue;
-const U=$N[461]-$N[465]*((j%3)-1)*0.49+2.2*(h2($N[463]*7+j,$N[464],8088)-0.5),V=$N[462]-$N[466]*(j<3?0.38:0.92)+1.6*(h2($N[463]*7+j,$N[464],8089)-0.5);
-H=mx(H,nucl(U,V,2.55+0.4*h2($N[463]*7+j,$N[464],8090),2.55,1,0,px,1.8,0.5))
+if(h2(i*7+j,k,8087)<0.14)continue;
+const U=u-width*((j%3)-1)*0.49+2.2*(h2(i*7+j,k,8088)-0.5),V=v-height*(j<3?0.38:0.92)+1.6*(h2(i*7+j,k,8089)-0.5);
+H=mx(H,nucl(U,V,2.55+0.4*h2(i*7+j,k,8090),2.55,1,0,px,1.8,0.5))
 }
-$N[4]=mix($N[4],0.73+w*(0.15*speck(x/1.1,y/1.1)+sstep(-1,-5,$N[462])*(0.2+0.16*cos($N[461]*4.2))),m);
+$N[4]=mix($N[4],0.73+w*(0.15*speck(x/1.1,y/1.1)+sstep(-1,-5,v)*(0.2+0.16*cos(u*4.2))),m);
 $N[3]=mix($N[3],mix(0.31,0.092+H,w),m);oR*=1-m;
-if(m>0.5){gLab=LCHN+'osteoclast';$N[396]=0}
+if(m>0.5){gLab=label+'osteoclast';$N[396]=0}
 }
 function lchSkullRoom(x,y,o){
 const D=sdf(S.cav,x/1000,y/1000),E=lskLevel(x,y);
@@ -23407,7 +23449,7 @@ else trabMatrix(x,y,px,n,mx(a,1e-3));
 $N[3]+=0.24*line(abs(b+1.1),0.7,px)*det(px,1.5,5);
 if(bone<1){$N[3]=mix(h,$N[3],bone);$N[4]=mix(e,$N[4],bone);oR=mix(r,oR,bone);$N[396]=m*(1-bone);if(bone<0.5)gLab=l}
 }
-if(oc>-0.5*px)lskOsteoclast(x,y,px,aa(oc,px))
+if(oc>-0.5*px)bayOsteoclast(x,y,px,aa(oc,px),$N[463],$N[464],$N[461],$N[462],$N[465],$N[466],LCHN)
 }
 function bone0(x,y,px,D){bone(x,y,px,mn(D-1.2,7.4-D),1.6,0.8)}
 function addEcdBone(K){
@@ -30853,6 +30895,278 @@ if(stainMode==='p57')$N[396]=mix(0.032,$N[396],detail);
 $N[4]=mix(0.109+variation,$N[4],detail);$N[3]=mix(0.113+0.46*variation,$N[3],detail);oR=mix(0.109,oR,detail);
 if(!detail)gLab='Chorionic villi'
 }
+const psaLabel='PsA · ';
+function addPsA(g){
+const [cx,cy]=hW(1,...g.ph[2].P0),a=HRT+g.a;
+NEW(add('Distal interphalangeal joint',EL(cx,cy-1,7,7,0,1),0,psaJoint,
+{cx,cy,a:g.a,c:cos(a),s:sin(a),A:g.ph[1].sh,B:g.ph[2].sh,path:'psoriasis'}))
+}
+function psaErosion(u,v){
+const d=sMax(0.72-hyp(0.93*(u-3.01),v+2.99),0.42-hyp(u-2.69,v+3.59),0.19);
+return sMax(d,0.4-hyp(u-3.12,(v+2.39)*0.8),0.16)
+}
+function psaSpicules(u,v,dB,noise){
+const root=0.112-mx(0,dB)+noise*0.54-0.195*(v-2.07)*(v-2.07),
+q=u+0.064*sin(8*v+1)+noise*0.39,
+stem=0.156-hyp(q-3.86-0.18*(v-1.67),0.17*(v-1.81)),
+arm=0.132-hyp(q-4.09+0.29*(v-1.32),0.166*(v-1.43)),
+spur=0.117-hyp(q-4.2+0.079*(v-2.54),0.185*(v-2.51)),
+bridge=0.101-hyp(0.32*(u-4.02),v-1.93+0.47*(u-4.02));
+return sMax(root,sMax(sMax(arm,stem,0.11),sMax(bridge,spur,0.11),0.08)+noise,0.1)
+}
+function psaBone(x,y,px,d){
+const w=det(px,1.3,5),seam=sstep(14,5,d+4*speck(x/45,y/42));
+$N[4]=1.19-0.36*seam+0.082*speck(y/53,x/45);$N[3]=0.177-0.09*seam;
+gLab=psaLabel+(seam>0.5?'osteoid':'new woven bone');
+if(!w)return;
+$N[4]+=w*(0.092+0.12*speck(x/4,y/4)+0.18*(fibTex(x,y)-0.5));
+$N[3]-=0.044*w;
+voro(x,y,18.2,0.89,15720);
+if($N[7]>6||h2(vI,vJ,15721)>0.81)return;
+const r=mn(5,cellInr(vI,vJ,18.2,0.89,15720)),a=PI*h2(vI,vJ,15722),
+u=$N[8]*cos(a)+$N[9]*sin(a),v=$N[9]*cos(a)-$N[8]*sin(a),
+f=w*sstep(7,18,d)*aa(r-hyp(u,v*1.49),px);
+$N[4]=mix($N[4],0.146,f);$N[3]=mix($N[3],nucl(u,v,r*0.68,r*0.41,1,0,px,1.96,0.34),f);
+if(f>0.5)gLab=psaLabel+'osteocyte'
+}
+function psaBay(x,y,px,draw){
+const left=x<327791,dx=x-(left?327752:327832),dy=y-(left?957641:957651),
+a=left?-0.108:0.419,c=cos(a),s=sin(a),i=left?31:94,
+along=dx*c+dy*s,across=dy*c-dx*s,width=left?22:18,height=left?12:10,
+oc=height*(1-hyp(along/width,across/height-0.42))+0.75*speck(x/3,y/3);
+if(draw&&oc>0)bayOsteoclast(x,y,px,1,i,17,along,across,width,height,psaLabel);
+return oc
+}
+function psaJoint(x,y,px,dist,o){
+if(px>=390)return false;
+const X=x/1000,Y=y/1000,u=(X-o.cx)*o.c-(Y-o.cy)*o.s,v=(X-o.cx)*o.s+(Y-o.cy)*o.c;
+if(abs(u)>5.4||abs(u)<1.7||v< -4.8||v>4.2)return false;
+const A=sdf(o.A,X,Y),B=sdf(o.B,X,Y),S=A+B,d=mn(A,B),
+noise=0.64*raRagged(x,y),radial=u>0;
+if(radial&&v< -1.6){
+let cut=psaErosion(u,v)+noise;
+if(A< -0.35&&cut> -0.22){
+if(trabN(x,y)<0.07)cut-=0.175;
+else if(cut<0.052){
+voro(x,y,78,0.9,36);
+const a=u-(o.c*$N[8]-o.s*$N[9])/1000,b=v-(o.s*$N[8]+o.c*$N[9])/1000;
+if(psaErosion(a,b)+0.64*raRagged(x-$N[8],y-$N[9])> -0.051)cut=mx(cut,0.015)
+}
+}
+const lip=px<14&&abs(x-327780)<180&&abs(y-957645)<132,
+bay=lip?psaBay(x,y,px,true):-100;
+if(bay>0)return;
+if(px<5&&A< -0.073&&A> -0.275&&cut<=0&&(cut> -0.023||bay> -15)){
+voro(x,y,24,0.76,1133);
+const a=u-(o.c*$N[8]-o.s*$N[9])/1000,b=v-(o.s*$N[8]+o.c*$N[9])/1000,
+cx=x-$N[8],cy=y-$N[9];
+if($N[7]<6&&(psaErosion(a,b)+0.64*raRagged(cx,cy)> -0.009||psaBay(cx,cy,px,false)> -7)){
+$N[3]=0.1;$N[4]=1.135;gLab='Cortical bone';gOrg='Middle phalanx of the index finger';return
+}
+}
+if(cut>0){
+synovialStroma(x,y,px,100,1,true,mn(cut*1000,-bay),true);
+if(A<0.08||S<2.76)gLab=psaLabel+'marginal erosion';
+return
+}
+}
+if(radial&&v>0&&B> -0.07&&B<1.6){
+const bone=psaSpicules(u,v,B,noise);
+if(bone>0&&(B>0||S>=HJC))return psaBone(x,y,px,bone*1000);
+if(B>0&&S>=HJC){
+const zone=1-hyp((u-4.02)/0.68,(v-1.61)/1.68)+1.67*noise,
+weight=sstep(-0.05,0.34,zone)*sstep(0.17,0.59,v)*sstep(HJC+1.6,HJC+1.15,S),
+f=mx(weight*0.69,sstep(-0.147,-0.01,bone))*sstep(3.51,3.07,v);
+if(f>0){
+if(S>=HJC+1.6){
+if(bone< -0.057)return false;
+gLab=psaLabel+'enthesitis';fibro(x,y,px,0.68,15723);return
+}
+synovialStroma(x,y,px,100,0.67,true,-bone*1000,true);
+if(f<1){
+const h=$N[3],e=$N[4];$N[3]=$N[4]=0;
+fLoc(HF,1,X,Y);
+ligamentT(($N[370]*sin(o.a)+$N[371]*cos(o.a))*1000,(S-HJC)*500,px,B,'Collateral ligament');
+$N[3]=mix($N[3],h,f);$N[4]=mix($N[4],e,f);oR*=f
+}
+if(f>0.18)gLab=psaLabel+'enthesitis';
+return
+}
+}
+}
+if(S>HJC||S<=HJ1)return false;
+const gap=d-0.5*HJT(S);
+if(gap<=0)return false;
+const cleft=mx(0.03,(radial?0.092:0.117)+noise+0.049*speck(x/114,y/143)),
+fold=sMax(gap-cleft,(S-HJC+0.45)*0.5,0.064);
+if(fold<=0){gLab='Joint cavity';$N[4]=0.023;return}
+synovialStroma(x,y,px,1000*fold,0,true,1000*mn(d,fold),true)
+}
+const PS_SK='Psoriasis · ';
+function psExtent(t){return sstep(8550,7350,abs(t))}
+function psScale(t){return 39+42*skinNoise(t/252,1,15600)+12*skinNoise(t/53,2,15600)+5*skinNoise(t/22,3,15600)}
+function psLift(t){return 48+57*skinNoise(t/410,4,15600)+18*skinNoise(t/83,5,15600)}
+const PSORIASIS_SKIN={x0:145,x1:149,y0:1255,y1:1273,wall:psWall,
+relief(X,Y,dB){
+if(dB< -0.61||dB>0.235)return null;
+const t=1000*Y-1264000,w=psExtent(t);
+if(!w)return null;
+return dB-w*(psLift(t)+psScale(t)-16)/1000
+}}
+function psWall(x,y,px,dB){
+const dep=-1000*dB,t=y-1264000,d=-1000*sdf(S.body,x/1000,y/1000);
+const w=psExtent(t),a=mx(0,mix(dep*(1-0.68*w),d,sstep(244,580,d)));
+skHk=psPlaque;$N[98]=1;
+skin(x,y,px,a,x/1000,y/1000,0,S.body,2300);
+skHk=null;
+if(w<0.24){
+const f=sstep(0,0.24,w),H=$N[3],E=$N[4],R=oR,Y=$N[6],K=$N[5],lab=gLab;
+$N[3]=$N[4]=oR=$N[6]=$N[5]=0;
+skin(x,y,px,a,x/1000,y/1000,0,S.body,2300);
+$N[3]=mix($N[3],H,f);$N[4]=mix($N[4],E,f);oR=mix(oR,R,f);$N[6]=mix($N[6],Y,f);$N[5]=mix($N[5],K,f);
+if(f>0.5)gLab=lab
+}
+$N[98]=0
+}
+function psRidge(i,u,z){
+const depth=248+93*h2(i,1,15601),bulb=sstep(65,depth-41,z),
+width=51+23*h2(i,2,15601)+22*bulb,
+drift=(h2(i,3,15601)-0.5)*0.09*z;
+return sMin(width-abs(u-drift),depth-z,118)
+}
+function psAxis(t,z){
+const shift=60*(vnoise(t/265,z/210,15602)-0.5)+19*(vnoise(t/72,z/73,15603)-0.5)
++4*(vnoise(t/27,z/26,15604)-0.5);
+return (t+shift)/227
+}
+function psTip(t,i){return 25+31*h2(i,1,15605)+8*(skinNoise(t/38,1,15606)-0.5)}
+function psJunction(q,z,tip){
+const i=Math.round(q),u=(q-i)*227,
+a=psRidge(i-1,u+113.5,z),b=psRidge(i,u-113.5,z);
+return sMax(tip-z,mx(a,b),56)
+}
+function psPlaque(x,y,px){
+const t=y-1264000,w=psExtent(t),d=-1000*sdf(S.body,x/1000,y/1000);
+if(d>505||!w)return false;
+const z=d+w*psLift(t)-16;
+if(z<0){psKeratin(x,y,px,t,z,mix(16,psScale(t),w));return true}
+const q=psAxis(t,z),i=Math.round(q),u=(q-i)*227,tip=psTip(t,i);
+let edge=psJunction(q,z,tip);
+if(w<1){
+const X=x/1000,Y=y/1000,j=skinProfile(sarc(S.body,X,Y)*1000,Y,0,false,px);
+edge=mix(j-$N[90]-z,edge,sstep(0.13,1,w))
+}
+if(edge>0){psAcanthosis(px,t,z,edge,tip,w);return true}
+const vessel=w>0.5&&abs(u)<55?psLoop(x,y,px,i,u,z-tip,edge):100;
+if(vessel<=0)return true;
+const room=mn(-edge,vessel);
+const infl=w*sstep(475,296,z),pool=vnoise(t/110,z/96,15607),
+amt=mix(0.74,0.37,infl);
+fibro(x,y,px,amt,219);
+if(room<11)$N[3]=mix(FIBH,$N[3],sstep(1,11,room));
+gLab=infl>0.56?PS_SK+'dermal papilla':d<222?'Papillary dermis':'Reticular dermis';
+if(infl>0){
+const chance=infl*sstep(1,12,-edge)*(0.052+0.497*sstep(0.22,0.83,pool)),f=det(px,1.4,5);
+$N[3]+=chance*0.46*(1-f);
+if(f&&room>1){
+voro(x,y,10.6,0.78,15608);
+if($N[7]<4.4){
+const i=vI,j=vJ,dx=$N[8],dy=$N[9];
+const tc=t-dy,zc=z+dx+psLift(tc)-psLift(t)+0.07*dy,cluster=vnoise(tc/110,zc/96,15607);
+if(h2(i,j,15609)<w*sstep(475,296,zc)*(0.06+0.56*sstep(0.22,0.83,cluster))){
+if(room<13&&w===1){
+const qc=psAxis(tc,zc),ic=Math.round(qc),tipc=psTip(tc,ic),
+ec=psJunction(qc,zc,tipc);
+if(ec> -5||psLoop(x,y,px,ic,(qc-ic)*227,zc-tipc,ec,true)<5)return true
+}
+voro(x-dx,y-dy,36,0.9,909);
+if($N[7]<9.8&&h2(vI,vJ,910)<0.45)return true;
+const a=mn(cellInr(i,j,10.6,0.78,15608)-0.21,2.7+0.9*h2(i,j,15610));
+const h=nucl(dx,dy,a,a*0.94,1,0,px,2.36,0.14);
+$N[3]=mx($N[3],h*f*sstep(1,6,room));if(h>1&&room>3)gLab=PS_SK+'lymphocyte'
+}
+}
+}
+}
+return true
+}
+function psAcanthosis(px,t,z,edge,tip,w){
+const f=det(px,1.8,6),base=sstep(26,4,edge),upper=sstep(37,0,z);
+gLab=PS_SK+(tip<51&&z<tip&&edge+z<tip+8?'thin suprapapillary plate':'elongated rete ridge');
+$N[3]=mix(0.358+0.096*base,0.18+0.07*base,f);$N[4]=0.441+0.069*f;
+if(!f)return;
+const v=z+20*z/(22+z);
+voro3(t,v,10.7,0.8,15611);
+const gap=($N[16]-$N[7])*0.5;
+$N[4]+=f*(0.07*(h2(vI,vJ,15612)-0.5)-0.31*line(gap,0.46,px));
+if($N[7]<3.6+px*0.5){
+const h=h2(vI,vJ,15613),r=mn(cellInr(vI,vJ,10.7,0.8,15611)-0.16,2.9+0.45*h);
+if(w===1&&(edge<10||z<9)){
+const tc=t-$N[8],vc=v-$N[9],zc=(vc-42+sqrt((vc-42)*(vc-42)+88*vc))/2,
+qc=psAxis(tc,zc);
+if(zc<1.5||psJunction(qc,zc,psTip(tc,Math.round(qc)))<r)return
+}
+$N[3]+=sstep(0,1.6,edge)*sstep(0,1.8,z)*f*nucl($N[8],$N[9],r*(1-0.11*base),r*(0.98-0.18*upper),1,0,px,1.9+0.27*base,0.29+0.34*h)
+}
+if(w<0.55&&z<5)$N[3]+=0.29*sstep(0.55,0,w)
+}
+function psLoop(x,y,px,i,u,v,edge,check=false){
+if(v<2||v>280)return 100;
+const bend=8*sin(v/23+6*h2(i,2,15614))+4*sin(v/11+i),
+p=u+bend,r=7+3*h2(i,3,15614)+1.55*sin(v/19+i),
+arm=14+2.5*sin(i+v/34),b=v-(34+20*h2(i,5,15614)),
+long=h2(i,4,15614)<0.66,
+limit=109+103*h2(i,p>0?6:7,15614),
+lumen=long?hyp(abs(hyp(p,mn(0,b))-arm),mx(v-limit,0))-r:
+hyp(p-6,b*0.83)-r,
+d=sMax(lumen,edge+4,5);
+if(check||d>2.3)return d-2.3;
+const f=det(px,1.4,6);
+gLab=PS_SK+'dilated capillary';
+if(d>0){
+const k=p< -arm?0:p<0?1:p<arm?2:3,
+j=v/29+h2(i,k,15624),a=floor(j),s=29*(j-a-0.3-0.4*h2(a,i*4+k,15625));
+$N[4]=0.36;$N[3]=0.17+f*nucl(d-1.1,s,1.16,4.6,1,0,px,1.9,0.24)
+}else{
+$N[4]=0.093;oR=mix(0.48,f?1.25*rbcM(x,y,px,15615,0.86):0,f)
+}
+return 0
+}
+function psKeratin(x,y,px,t,z,sc){
+const f=det(px,0.9,4),k=-z/sc,layer=z+3.4*sin(t/47+z/16)+1.8*sin(t/19+z/11);
+gLab=PS_SK+'parakeratosis';$N[3]=0.142;$N[4]=0.705;
+if(f){
+const q=layer+1.6*speck(t/33,layer/12),fade=0.5+0.5*speck(t/80,layer/14),
+fissure=line(abs(q-11*Math.round(q/11)),1.1+1.8*fade,px)*sstep(0.18,0.85,k)*sstep(0.36,0.65,fade);
+$N[4]+=f*(0.085+0.17*speck(t/28,layer/3)-0.7*fissure);
+voro(t,3.1*q,14,0.82,15616);
+const a=mn(cellInr(vI,vJ,14,0.82,15616)-0.24,3.5+1.75*h2(vI,vJ,15617));
+const n=h2(vI,vJ,15618)<0.75&&$N[7]<5.7?nucl($N[8],$N[9],a,0.62*a,1,0,px,1.68,0.18):0;
+$N[3]+=f*(n*(1-fissure)-0.072)
+}
+const i=Math.round(t/1530),a=t-i*1530-(h2(i,0,15619)-0.5)*740,
+b=z+sc*0.47+0.07*a;
+if(abs(a)>69||abs(b)>24||sc<39)return;
+const weight=sstep(1.2,0.73,hyp(a/53,b/16)+0.19*(vnoise(t/22,z/13,15620)-0.5));
+if(!weight&&hyp(a/53,b/16)>1.48)return;
+const u=det(px,1.44,5);
+$N[3]+=weight*(0.68-0.64*u);$N[4]-=0.18*weight;
+if(u){
+voro(x,y,9.4,0.69,15621);
+const i=vI,j=vJ,dx=$N[8],dy=$N[9],r=$N[7],h=h2(i,j,15622);
+const tc=t-dy,zc=z+dx+psLift(tc)-psLift(t),sc0=psScale(tc),
+bc=zc+sc0*0.47+0.07*(a-dy),
+inside=sstep(1.2,0.73,hyp((a-dy)/53,bc/16)+0.19*(vnoise(tc/22,zc/13,15620)-0.5));
+if(h2(i,j,15623)<inside){
+const scale=1.29+0.29*h,E=$N[4],H=$N[3];
+$N[4]=$N[3]=0;
+const c=leuko(scale*dx,scale*dy,scale*r,px*scale,h*0.59);
+$N[4]=E*(1-c*u)+($N[4]+0.22*c)*u;$N[3]=H*(1-c*u)+$N[3]*u;
+if(c>0.5)gLab=PS_SK+'Munro microabscess'
+}
+}
+if(weight>0.34)gLab=PS_SK+'Munro microabscess'
+}
 function flNodes(){
 function node(name,x,y,a,b,angle,pitch,rim=0){
 NEW(add(name,EL(x,y,a,b,angle,1),rim,flNode,{path:'fl',pitch,hil:nodeHilum(x,y,b,angle)}))
@@ -31205,16 +31519,18 @@ $N[3]+=h-0.092*fine*(1-fine);$N[4]+=e;$N[6]+=0.017*(1-fine)
 }
 const raLabel='RA · ';
 function addRA(K){
-NEW(add('Knee joint',EL(99.5,1259,45,22,0,1),0,raJoint,{K,path:'ra'}))
+NEW(add('Knee joint',EL(K.s*99.5,1259,45,22,0,1),0,raJoint,{K,path:'ra'}))
 }
-function raVessel(x,y,px,depth,probe){
+function synovialVessel(x,y,px,depth,probe,psa){
 voro(x,y,67,0.91,15501);
-if($N[7]>37||h2(vI,vJ,15502)>0.52)return -40;
+if($N[7]>37||h2(vI,vJ,15502)>(psa?0.89:0.52))return -40;
 const i=vI,j=vJ,dx=$N[8],dy=$N[9],a=PI*h2(i,j,15503),
 u=dx*cos(a)+dy*sin(a),v=dy*cos(a)-dx*sin(a),
 z=h2(i,j,15504),room=cellInr(i,j,67,0.91,15501),
-r=mn(5.4+8*z*z,room),l=mn(27,mn(room,r*(1+1.7*h2(i,j,15505)))),
-d=r*(1-hyp(u/l,(v+0.112*u*u/l)/r));
+limit=psa?room*0.91:room,r=mn(psa?7.5+7*z*z:5.4+8*z*z,limit),
+l=mn(psa?32:27,mn(limit,r*(1+(psa?2.4:1.7)*h2(i,j,15505)))),
+bend=psa?0.29*u*u/l-0.12*u:0.112*u*u/l,
+d=r*(1-hyp(u/l,(v+bend)/r));
 if(r<4.8)return -40;
 if(probe||d< -px)return d;
 const f=aa(d,px)*det(px,3,15)*sstep(22,49,depth),
@@ -31224,7 +31540,7 @@ t=(angle-Math.round(angle))*TAU*(r+l)/(2*n),
 end=aa((1-hyp(t/4.1,(d-1.63)/1.43))*1.43,px);
 $N[3]=mix($N[3],0.16*(1-b)+1.54*end,f);$N[4]=mix($N[4],0.48-0.39*b,f);
 oR=f*b*rbcM(x,y,px,15506,0.49+0.46*h2(i,j,15507))*1.57;
-if(f>0.51)gLab=raLabel+'small vessel'
+if(f>0.51)gLab=psa?psaLabel+'congested vessel':raLabel+'small vessel'
 }
 function raAggregate(u,y){
 let d=241-hyp((u-66261)*0.88,y-1257091);
@@ -31233,15 +31549,15 @@ d=mx(d,152-hyp(u-66890,(y-1258164)*0.86));
 d=mx(d,215-hyp(u-67490,(y-1259130)*1.04));
 return d+57*speck(u/167,y/159)+21*speck(y/57,u/65)
 }
-function raStroma(x,y,px,depth,front,med,roomAtEdge){
-const u=med?x:199000-x,w=det(px,1.05,5.8),
+function synovialStroma(x,y,px,depth,front,med,roomAtEdge,psa){
+const u=med?abs(x):199000-abs(x),w=det(px,1.05,5.8),
 patch=speck(x/175,y/153)+0.55*speck(y/75,x/81),
-lining=sstep(0.9,0.2,front)*sstep(82,37,depth-31*patch),
-agg=raAggregate(u,y+(med?0:381)),
+lining=sstep(0.9,0.2,front)*(psa?sstep(34,14,depth-12*patch):sstep(82,37,depth-31*patch)),
+agg=psa?-100:raAggregate(u,y+(med?0:381)+(x<0?295:0))-(x<0?83:0),
 dense=sstep(-79,79,agg)*sstep(18,108,depth),
 infiltrate=mix(c01(0.42+0.44*patch-0.24*front),1,dense)*(1-lining),
 grain=0.083*speck(x/13,y/15)+0.055*speck(x/4.2,y/5.1);
-gLab=raLabel+(front>0.55?'pannus':lining>0.43?'hyperplastic lining':dense>0.58?'lymphoid aggregate':'chronic synovitis');
+gLab=psa?psaLabel+(lining>0.43?'synovial lining':'synovitis'):raLabel+(front>0.55?'pannus':lining>0.43?'hyperplastic lining':dense>0.58?'lymphoid aggregate':'chronic synovitis');
 $N[4]=0.346+0.174*lining-0.084*infiltrate+0.085*patch+grain;
 let n=0;
 if(w){
@@ -31249,13 +31565,13 @@ voro(x,y,8.45,0.72,15510);
 const i=vI,j=vJ,dx=$N[8],dy=$N[9],z=h2(i,j,15511),cx=x-dx,cy=y-dy,
 room=cellInr(i,j,8.45,0.72,15510),
 limit=0.36+0.71*infiltrate+0.58*lining;
-if(z<limit+0.1&&room>1.61&&(roomAtEdge<31||raVessel(cx,cy,px,0,true)< -mn(room,3.1))){
+if(z<limit+0.1&&room>1.61&&(roomAtEdge<31||synovialVessel(cx,cy,px,0,true,psa)< -mn(room,3.1))){
 const r=mn(room,2.59+0.95*h2(i,j,15512)),h=h2(i,j,15513),
 a=PI*(vnoise(cx/73,cy/71,15514)+0.51*h);
 if(z<infiltrate&&lining<0.55){
 if(room>3.72&&h<0.92-0.79*dense){
 n=plasmaCell(dx,dy,px,w,room,a);
-if(gLab==='Plasma cell')gLab=raLabel+'plasma cell'
+if(gLab==='Plasma cell')gLab=(psa?psaLabel:raLabel)+'plasma cell'
 }else{
 n=nucl(dx,dy,r,r*(0.78+0.22*h),cos(a),sin(a),px,2.12+0.61*h,0.118);
 $N[4]-=0.091*aa(r+0.42-hyp(dx,dy),px)*w
@@ -31268,7 +31584,7 @@ n*=sstep(limit+0.1,limit-0.065,z)*sstep(0,4,roomAtEdge)
 }
 }
 $N[3]=0.042+mix(0.075+0.149*lining+0.263*infiltrate,n,w)-0.094*w*(1-w);
-if(px<15&&roomAtEdge>22)raVessel(x,y,px,roomAtEdge)
+if(px<15&&roomAtEdge>22)synovialVessel(x,y,px,roomAtEdge,false,psa)
 }
 function raFibrin(x,y,px,s,extent){
 const d=87*speck(x/286,y/251)+23*speck(y/67,x/63)+6*speck(x/14,y/11)-18+s,
@@ -31295,7 +31611,8 @@ const e=$N[4],q=leuko(dx,dy,r,px,h2(i,j,15522)*0.59);
 $N[3]*=w;$N[4]=mix(e,$N[4]-e*q,w);
 gLab=raLabel+(q*w>0.5?'neutrophil':'joint fluid')
 }
-function raErosion(u,Y,med){
+function raErosion(u,Y,med,right){
+if(right)return med?0.39-hyp(u-67.81,(Y-1257.74)*0.8):-1;
 if(med){
 let d=0.69-hyp((u-68.46)*0.74,Y-1258.23);
 d=sMax(d,0.46-hyp(u-69.19,(Y-1257.49)*0.63),0.23);
@@ -31309,31 +31626,31 @@ return 0.125*speck(x/314,y/236)+0.049*speck(x/98,y/123)+0.016*speck(y/39,x/42)+0
 }
 function raJoint(x,y,px,dist,o,fluidProbe){
 if(px>=390||y<1248000||y>1269400)return false;
-const X=x/1000,Y=y/1000,med=X<99.5,u=med?X:199-X;
+const X=x/1000,Y=y/1000,xl=o.K.s*X,med=xl<99.5,u=med?xl:199-xl;
 if(u<71&&Y<1260.75){
-const dF=-o.K.dF(X,Y),back=plDist(med?KMCL:KCAP,X,Y)-(med?1.05:0.7);
-if(back<=0||(med?X<$N[273]:X>$N[273]))return false;
-const extent=sstep(1248,1251.6,Y)*sstep(1260.75,1259.53,Y),
+const dF=-o.K.dF(X,Y),back=plDist(med?KMCL:KCAP,xl,Y)-(med?1.05:0.7);
+if(back<=0||(med?xl<$N[273]:xl>$N[273]))return false;
+const right=X<0,extent=sstep(1248,1251.6,Y)*sstep(1260.75,1259.53,Y),
 noise=raRagged(x,y),gap=dF-KFT*kneeCart(o.K,X,Y,true);
-let erosion=raErosion(u,Y,med)+noise;
+let erosion=raErosion(u,Y,med,right)+noise;
 if(dF< -0.93&&erosion> -0.39){
 const spar=trabN(x,y)<0.07;
 if(spar)erosion-=0.27;
 else if(erosion<0.04){
 voro(x,y,78,0.9,36);
 const cx=x-$N[8],cy=y-$N[9];
-if(raErosion(med?cx/1000:199-cx/1000,cy/1000,med)+raRagged(cx,cy)> -0.13)
+if(raErosion(med?abs(cx)/1000:199-abs(cx)/1000,cy/1000,med,right)+raRagged(cx,cy)> -0.13)
 erosion=mx(erosion,0.022)
 }
 }
-const cover=sstep(1252,1256,Y)*sstep(1260.84,1259.51,Y),
+const cover=sstep(1252,1256,Y)*sstep(1260.84,1259.51,Y)*(right?0.48:1),
 wall=sMin(dF,69.13-u,0.16),
 face=0.03*sstep(1259.84,1259,Y)+((med?0.148:0.091)+0.31*noise)*cover-wall,
 bite=wall+cover*((med?0.36:0.16)+noise*1.73),
 edge=sMax(erosion,bite,0.17),
 pannus=sMin(sMin(face,edge,0.043),1260.51-Y+noise*0.47,0.079);
 if(pannus<=0&&gap<=0)return false;
-const fold=kneeFold(X,Y,dF,back,med,false)+extent*(0.095+0.59*noise),
+const fold=kneeFold(xl,Y,dF,back,med,false)+extent*(right?0.53:1)*(0.095+0.59*noise),
 s=sMin(fold,-face-0.067,0.09),
 onBone=pannus>s,depth=1000*mx(s,pannus);
 if(fluidProbe)return mn(-depth/1000,gap);
@@ -31348,7 +31665,7 @@ return
 }
 if(weight<=0)return false;
 const front=onBone?sstep(0.19,-0.03,wall):0;
-raStroma(x,y,px,onBone?face*1000:depth,front,med,depth);
+synovialStroma(x,y,px,onBone?face*1000:depth,front,med,depth,false);
 if(!onBone&&depth<63)raFibrin(x,y,px,depth,1);
 if(weight<1){
 const lab=gLab,h=$N[3],e=$N[4],r=oR;
@@ -31367,6 +31684,131 @@ return
 if(fluidProbe)return kneeJoint(x,y,px,dist,o,true);
 if(kneeJoint(x,y,px,dist,o)===false)return false;
 if(gLab==='Joint cavity')raFluid(x,y,px,o)
+}
+const RA_SKIN={x0:177,x1:189,y0:594,y1:611,wall:raNoduleWall,
+relief(X,Y,dB){
+if(dB< -5.7||dB>2.8)return null;
+const h=raNoduleRise(Y);
+return h?dB-h/1000:null
+}};
+function raNoduleRise(Y){
+const v=(Y-602.7)/8.15,t=1-v*v;
+return t>0?t*t*(2590-190*v+61*sin(9*v)):0
+}
+function raNoduleDepth(X,Y){return raNoduleRise(Y)-1000*sdf(S.body,X,Y)}
+function raNoduleEdge(x,y){
+const v=y-602700,u=x-183590-0.112*v;
+return 2350-hyp(u,v*0.51)+277*(vnoise(x/908,y/731,15601)-0.5)
++108*(vnoise(x/274,y/265,15602)-0.5)
+}
+function raNoduleFat(x,y,px,dermal){
+const own=fatLobule(x,y),b=$N[15],bank=b>13.5&&b<155;
+if(bank)fatBank(x,y,own,b-13.5);
+if(!bank||!$N[49])fatSeed(x,y);
+const outside=dermal?raNoduleDepth($N[27]/1000,$N[28]/1000)>=2300+260*(vnoise($N[27]/900,$N[28]/900,203)-0.5):
+raNoduleEdge($N[27],$N[28])<0;
+if(outside){
+if(b>13.5+(px<16?0:px*0.5)){gOrg='Subcutis';gLab='Adipose tissue';fat(x,y,px)}
+else wallLobule(x,y,px)
+}
+if(bank)$N[31]=0;
+return outside
+}
+function raNoduleWall(x,y,px,dB){
+const X=x/1000,Y=y/1000,z=-1000*dB,
+j=2300+260*(vnoise(x/900,y/900,203)-0.5);
+if(px<30&&abs(z-j)<150){
+if(raNoduleFat(x,y,px,true))return
+}else if(z>=j){
+const d=raNoduleEdge(x,y);
+gOrg='Subcutis';
+if(px<30&&abs(d)<132){
+if(raNoduleFat(x,y,px,false))return
+}else if(d<0){wallLobule(x,y,px);return}
+gLab=raLabel+'rheumatoid nodule';
+if(px>=390){$N[3]=0.116;$N[4]=0.513;return}
+const v=y-602700;
+raNodule(x,y,px,x-183590-0.112*v,v,d);
+return
+}
+skDp=raNoduleDepth;$N[98]=1;
+skin(x,y,px,z,X,Y,0,S.body,2300);
+skDp=null;$N[98]=0
+}
+function raNecrosis(u,v){
+let d=1020-hyp(u+291+v*0.13,(v+361)*0.66);
+d=sMax(d,646-hyp(u-706,(v+1270)*0.76),354);
+d=sMax(d,766-hyp((u-826)*1.18,v-123),410);
+d=mx(d,712-hyp(u+261,(v-2510)*0.68));
+d=mx(d,382-hyp((u-1027)*0.8,v-1751));
+d=mx(d,531-hyp(u+498+0.47*(v+3096),(v+3096)*0.83));
+return d+384*(vnoise(u/582,v/551,15603)-0.5)+131*(vnoise(u/208,v/224,15604)-0.5)
++62*(vnoise(u/79,v/81,15605)-0.5)+31*speck(u/44,v/39)
+}
+function raNodulePatch(x,y){return speck(x/176,y/157)+0.61*speck(y/81,x/77)}
+function raNoduleCuff(d,patch){return sstep(-121,-236,d)*sstep(-603,-297,d)*sstep(-0.45,0.68,patch)}
+function raFibrinoid(x,y,px,u,v,core,w){
+const streak=u+0.38*v+66*speck(u/349,v/323)+15*speck(u/78,v/93),
+clump=speck(streak/123,v/302)+0.5*speck(streak/46,v/133),
+grain=speck(streak/23,v/67)+0.5*speck(v/15,u/17),
+fibrin=sstep(0.17,1.04,clump+0.56*grain);
+$N[3]+=core*(0.055+0.043*grain-0.069*fibrin);
+$N[4]+=core*(-0.134+0.263*fibrin+0.073*grain
++det(px,3,17)*(0.179*speck(streak/6,v/29)+0.093*speck(v/8,u/9)));
+if(w){
+voro(x,y,7.7,0.85,15615);
+if(h2(vI,vJ,15616)<0.059+0.19*sstep(-0.15,-0.77,clump)){
+const q=h2(vI,vJ,15617),r=0.43+1.03*q,a=PI*h2(vI,vJ,15618);
+$N[3]+=w*core*nucl($N[8],$N[9],r,r*0.66,cos(a),sin(a),px,0.49+q*0.85,0.04)
+}
+}
+}
+function raNodule(x,y,px,u,v,depth){
+const d=raNecrosis(u,v),w=det(px,1.03,5.5),
+patch=raNodulePatch(x,y),
+core=sstep(-38,34,d+11*patch),palisade=sstep(-213,-62,d+71*patch)*(1-core),
+cuff=raNoduleCuff(d,patch),
+strand=9*speck(x/32,y/26)+2.1*speck(y/8,x/7),
+grain=0.098*speck(x/16,y/15)*det(px,6,39)+0.075*speck(x/4,y/4)*det(px,2,11),
+fib=0.19*mix(speck((depth+strand)/7,y/59),speck((d+strand)/7,y/59),sstep(30,177,depth))*det(px,3,16);
+$N[4]=0.55+0.091*patch+grain+(1-0.79*core)*fib-0.189*palisade-0.146*cuff+0.084*core;
+$N[3]=0.044+0.025*core;
+if(core)raFibrinoid(x,y,px,u,v,core,w);
+if(px<=42)gLab=raLabel+(core>0.5?'fibrinoid necrosis':palisade>0.47?'palisading histiocytes':'fibrous cuff');
+let n=0;
+if(w&&d<85&&depth>1){
+voro(x,y,10.13,0.76,15606);
+const i=vI,j=vJ,dx=$N[8],dy=$N[9],r=cellInr(i,j,10.13,0.76,15606),
+t=h2(i,j,15607),q=h2(i,j,15608),a=u-dx+0.112*dy,b=v-dy,
+p=raNecrosis(a,b),local=raNodulePatch(x-dx,y-dy),radial=sstep(-191,-79,p+62*local),
+infiltrate=raNoduleCuff(p,local),
+occ=(0.155+0.795*radial+0.683*infiltrate)*sstep(36,-12,p);
+if(t<occ&&r>1.83&&(p> -206||synovialVessel(x-dx,y-dy,px,0,true,false)< -r)){
+const lymph=q<0.086+0.63*infiltrate;
+if(lymph){
+const l=mn(r,2.67+0.61*t);
+if(r>4&&q<0.16){
+n=plasmaCell(dx,dy,px,w,r,TAU*t);
+if(gLab==='Plasma cell')gLab=raLabel+'plasma cell'
+}else{
+n=nucl(dx,dy,l,l*0.92,1,0,px,2.27+q*0.51,0.13);
+$N[4]-=0.128*w*aa(l+0.9-hyp(dx,dy),px)
+}
+}else{
+const gx=raNecrosis(a+60,b)-raNecrosis(a-60,b),
+gy=raNecrosis(a,b+60)-raNecrosis(a,b-60)-0.112*gx,
+angle=atan2(gy,gx)+1.57*(1-radial)+(q-0.5)*(1.98-1.1*radial),
+l=mn(r-0.11,4.46+1.13*q),s=mn(0.62*l,1.19+0.68*t+radial*0.77),
+m=dx*cos(angle)+dy*sin(angle),k=dy*cos(angle)-dx*sin(angle);
+n=nucl(m,k+(m*m-5)*(t-0.43)*0.073,l,s,1,0,px,1.97+0.39*q,0.37+radial*0.21);
+const body=aa(5.76-hyp(m+1.4,1.24*k)+1.15*speck(x/3,y/2),px+1.6);
+$N[4]+=w*radial*(0.094*speck(x/2.6,y/2.7)-0.104*$N[22]+0.118*body-0.059)
+}
+n*=sstep(occ+0.024,occ-0.081,t)*sstep(0,7,depth)
+}
+}
+$N[3]+=mix((0.046+0.175*palisade+0.19*cuff)*(1-core),n,w);
+if(d< -182&&px<15)synovialVessel(x,y,px,mn(depth,-d-182),false,false)
 }
 function reactiveNodes(thorax){
 function node(name,x,y,a,b,angle,rim=0){
@@ -36101,7 +36543,8 @@ P.sub=pathOn('angiofibroma')?P.normalSub.concat(TSC_FACE):P.normalSub
 function coronalOutlines(P){
 if(!P.normalSub)P.normalSub=P.sub;
 const relief=pathOn('porokeratosis')?PORO_RIM:pathOn('skinscc')?SCC_SKIN:
-pathOn('ka')?KA_SKIN:pathOn('mastocytoma')?SMT_SKIN:null;
+pathOn('ka')?KA_SKIN:pathOn('mastocytoma')?SMT_SKIN:
+pathOn('ra')?RA_SKIN:pathOn('psoriasis')?PSORIASIS_SKIN:null;
 P.sub=relief?P.normalSub.concat(relief):P.normalSub
 }
 function pathOn(id){

@@ -1,19 +1,21 @@
-// Active rheumatoid synovitis at both margins of the left knee. Here
-// marginal erosions precede extensive loss of the bearing cartilage.
+// Both knees have active synovitis, with deeper marginal erosions
+// on the left. The bearing surfaces still retain their cartilage.
 const raLabel='RA · ';
 function addRA(K){
-  NEW(add('Knee joint',EL(99.5,1259,45,22,0,1),0,raJoint,{K,path:'ra'}))
+  NEW(add('Knee joint',EL(K.s*99.5,1259,45,22,0,1),0,raJoint,{K,path:'ra'}))
 }
 // A vascular sublining. The cut through a venule can be much longer
 // than a capillary profile. Fit the whole vessel in its own patch.
-function raVessel(x,y,px,depth,probe){
+function synovialVessel(x,y,px,depth,probe,psa){
   voro(x,y,67,0.91,15501);
-  if(vF>37||h2(vI,vJ,15502)>0.52)return -40;
+  if(vF>37||h2(vI,vJ,15502)>(psa?0.89:0.52))return -40;
   const i=vI,j=vJ,dx=vDx,dy=vDy,a=PI*h2(i,j,15503),
     u=dx*cos(a)+dy*sin(a),v=dy*cos(a)-dx*sin(a),
     z=h2(i,j,15504),room=cellInr(i,j,67,0.91,15501),
-    r=mn(5.4+8*z*z,room),l=mn(27,mn(room,r*(1+1.7*h2(i,j,15505)))),
-    d=r*(1-hyp(u/l,(v+0.112*u*u/l)/r));
+    limit=psa?room*0.91:room,r=mn(psa?7.5+7*z*z:5.4+8*z*z,limit),
+    l=mn(psa?32:27,mn(limit,r*(1+(psa?2.4:1.7)*h2(i,j,15505)))),
+    bend=psa?0.29*u*u/l-0.12*u:0.112*u*u/l,
+    d=r*(1-hyp(u/l,(v+bend)/r));
   if(r<4.8)return -40;
   if(probe||d< -px)return d;
   const f=aa(d,px)*det(px,3,15)*sstep(22,49,depth),
@@ -24,7 +26,7 @@ function raVessel(x,y,px,depth,probe){
     end=aa((1-hyp(t/4.1,(d-1.63)/1.43))*1.43,px);
   oH=mix(oH,0.16*(1-b)+1.54*end,f);oE=mix(oE,0.48-0.39*b,f);
   oR=f*b*rbcM(x,y,px,15506,0.49+0.46*h2(i,j,15507))*1.57;
-  if(f>0.51)gLab=raLabel+'small vessel'
+  if(f>0.51)gLab=psa?psaLabel+'congested vessel':raLabel+'small vessel'
 }
 // Loose cuffs merge focally into larger, darker lymphoid aggregates.
 // Their borders blend into a more diffuse plasma cell rich infiltrate.
@@ -35,15 +37,17 @@ function raAggregate(u,y){
   d=mx(d,215-hyp(u-67490,(y-1259130)*1.04));
   return d+57*speck(u/167,y/159)+21*speck(y/57,u/65)
 }
-function raStroma(x,y,px,depth,front,med,roomAtEdge){
-  const u=med?x:199000-x,w=det(px,1.05,5.8),
+// In PsA use a thinner lining, more congested vessels and scattered
+// perivascular inflammation. Both patterns can occur in either disease.
+function synovialStroma(x,y,px,depth,front,med,roomAtEdge,psa){
+  const u=med?abs(x):199000-abs(x),w=det(px,1.05,5.8),
     patch=speck(x/175,y/153)+0.55*speck(y/75,x/81),
-    lining=sstep(0.9,0.2,front)*sstep(82,37,depth-31*patch),
-    agg=raAggregate(u,y+(med?0:381)),
+    lining=sstep(0.9,0.2,front)*(psa?sstep(34,14,depth-12*patch):sstep(82,37,depth-31*patch)),
+    agg=psa?-100:raAggregate(u,y+(med?0:381)+(x<0?295:0))-(x<0?83:0),
     dense=sstep(-79,79,agg)*sstep(18,108,depth),
     infiltrate=mix(c01(0.42+0.44*patch-0.24*front),1,dense)*(1-lining),
     grain=0.083*speck(x/13,y/15)+0.055*speck(x/4.2,y/5.1);
-  gLab=raLabel+(front>0.55?'pannus':lining>0.43?'hyperplastic lining':dense>0.58?'lymphoid aggregate':'chronic synovitis');
+  gLab=psa?psaLabel+(lining>0.43?'synovial lining':'synovitis'):raLabel+(front>0.55?'pannus':lining>0.43?'hyperplastic lining':dense>0.58?'lymphoid aggregate':'chronic synovitis');
   oE=0.346+0.174*lining-0.084*infiltrate+0.085*patch+grain;
   let n=0;
   if(w){
@@ -51,13 +55,13 @@ function raStroma(x,y,px,depth,front,med,roomAtEdge){
     const i=vI,j=vJ,dx=vDx,dy=vDy,z=h2(i,j,15511),cx=x-dx,cy=y-dy,
       room=cellInr(i,j,8.45,0.72,15510),
       limit=0.36+0.71*infiltrate+0.58*lining;
-    if(z<limit+0.1&&room>1.61&&(roomAtEdge<31||raVessel(cx,cy,px,0,true)< -mn(room,3.1))){
+    if(z<limit+0.1&&room>1.61&&(roomAtEdge<31||synovialVessel(cx,cy,px,0,true,psa)< -mn(room,3.1))){
       const r=mn(room,2.59+0.95*h2(i,j,15512)),h=h2(i,j,15513),
         a=PI*(vnoise(cx/73,cy/71,15514)+0.51*h);
       if(z<infiltrate&&lining<0.55){
         if(room>3.72&&h<0.92-0.79*dense){
           n=plasmaCell(dx,dy,px,w,room,a);
-          if(gLab==='Plasma cell')gLab=raLabel+'plasma cell'
+          if(gLab==='Plasma cell')gLab=(psa?psaLabel:raLabel)+'plasma cell'
         }else{
           n=nucl(dx,dy,r,r*(0.78+0.22*h),cos(a),sin(a),px,2.12+0.61*h,0.118);
           oE-=0.091*aa(r+0.42-hyp(dx,dy),px)*w
@@ -70,7 +74,7 @@ function raStroma(x,y,px,depth,front,med,roomAtEdge){
     }
   }
   oH=0.042+mix(0.075+0.149*lining+0.263*infiltrate,n,w)-0.094*w*(1-w);
-  if(px<15&&roomAtEdge>22)raVessel(x,y,px,roomAtEdge)
+  if(px<15&&roomAtEdge>22)synovialVessel(x,y,px,roomAtEdge,false,psa)
 }
 // Ragged islands of pink fibrin at the tips of some villi. Vary
 // thickness along the exposed contour and let strands trail into fluid.
@@ -105,7 +109,9 @@ function raFluid(x,y,px,o){
 // Distances in mm. The bare edge of the medial condyle admits a
 // branching tongue of granulation tissue through cortex into marrow.
 // A smaller erosion sits higher up on the opposite condyle.
-function raErosion(u,Y,med){
+function raErosion(u,Y,med,right){
+  // Only a shallow bite into the medial cortex on the right.
+  if(right)return med?0.39-hyp(u-67.81,(Y-1257.74)*0.8):-1;
   if(med){
     let d=0.69-hyp((u-68.46)*0.74,Y-1258.23);
     d=sMax(d,0.46-hyp(u-69.19,(Y-1257.49)*0.63),0.23);
@@ -119,13 +125,13 @@ function raRagged(x,y){
 }
 function raJoint(x,y,px,dist,o,fluidProbe){
   if(px>=390||y<1248000||y>1269400)return false;
-  const X=x/1000,Y=y/1000,med=X<99.5,u=med?X:199-X;
+  const X=x/1000,Y=y/1000,xl=o.K.s*X,med=xl<99.5,u=med?xl:199-xl;
   if(u<71&&Y<1260.75){
-    const dF=-o.K.dF(X,Y),back=plDist(med?KMCL:KCAP,X,Y)-(med?1.05:0.7);
-    if(back<=0||(med?X<plX:X>plX))return false;
-    const extent=sstep(1248,1251.6,Y)*sstep(1260.75,1259.53,Y),
+    const dF=-o.K.dF(X,Y),back=plDist(med?KMCL:KCAP,xl,Y)-(med?1.05:0.7);
+    if(back<=0||(med?xl<plX:xl>plX))return false;
+    const right=X<0,extent=sstep(1248,1251.6,Y)*sstep(1260.75,1259.53,Y),
       noise=raRagged(x,y),gap=dF-KFT*kneeCart(o.K,X,Y,true);
-    let erosion=raErosion(u,Y,med)+noise;
+    let erosion=raErosion(u,Y,med,right)+noise;
     // Finger between the trabeculae. Replace fat just ahead of the
     // front one cell at a time, using the native marrow lattice.
     if(dF< -0.93&&erosion> -0.39){
@@ -134,13 +140,13 @@ function raJoint(x,y,px,dist,o,fluidProbe){
       else if(erosion<0.04){
         voro(x,y,78,0.9,36);
         const cx=x-vDx,cy=y-vDy;
-        if(raErosion(med?cx/1000:199-cx/1000,cy/1000,med)+raRagged(cx,cy)> -0.13)
+        if(raErosion(med?abs(cx)/1000:199-abs(cx)/1000,cy/1000,med,right)+raRagged(cx,cy)> -0.13)
           erosion=mx(erosion,0.022)
       }
     }
     // Follow the curved surface from bare bone onto the cartilage.
     // Scallop the deep face while keeping the free face in the cleft.
-    const cover=sstep(1252,1256,Y)*sstep(1260.84,1259.51,Y),
+    const cover=sstep(1252,1256,Y)*sstep(1260.84,1259.51,Y)*(right?0.48:1),
       wall=sMin(dF,69.13-u,0.16),
       face=0.03*sstep(1259.84,1259,Y)+((med?0.148:0.091)+0.31*noise)*cover-wall,
       bite=wall+cover*((med?0.36:0.16)+noise*1.73),
@@ -149,7 +155,7 @@ function raJoint(x,y,px,dist,o,fluidProbe){
     if(pannus<=0&&gap<=0)return false;
     // Distend existing villi without crossing the ligament or drawing
     // through the opposing inflamed synovium on the femur.
-    const fold=kneeFold(X,Y,dF,back,med,false)+extent*(0.095+0.59*noise),
+    const fold=kneeFold(xl,Y,dF,back,med,false)+extent*(right?0.53:1)*(0.095+0.59*noise),
       s=sMin(fold,-face-0.067,0.09),
       onBone=pannus>s,depth=1000*mx(s,pannus);
     if(fluidProbe)return mn(-depth/1000,gap);
@@ -166,7 +172,7 @@ function raJoint(x,y,px,dist,o,fluidProbe){
     }
     if(weight<=0)return false;
     const front=onBone?sstep(0.19,-0.03,wall):0;
-    raStroma(x,y,px,onBone?face*1000:depth,front,med,depth);
+    synovialStroma(x,y,px,onBone?face*1000:depth,front,med,depth,false);
     if(!onBone&&depth<63)raFibrin(x,y,px,depth,1);
     if(weight<1){
       const lab=gLab,h=oH,e=oE,r=oR;

@@ -161,7 +161,10 @@ Run individual scripts from the root with `node tools/<script>`. In [check.js](c
 | `tests/hip-fracture.js` | Checks both cortical breaks, joint and marrow hemorrhage, preserved marrow fat, bone fragments and unaffected hip structures. |
 | `tests/gout.js` | Checks marginal erosion, giant cells, displaced folds, intervening fluid and preserved knee structures. Matches H&E clefts with yellow and blue needles at right angles under compensated polarized light. |
 | `tests/cppd.js` | Checks calcium pyrophosphate deposits within cartilage and meniscus, neutrophilic synovitis, preserved bone and weak positive birefringence in joint fluid. |
-| `tests/ra.js` | Checks thickened synovial folds, inflammatory cells, pannus in cartilage, cortex and marrow, and the preserved weight-bearing surfaces in the OA comparison. |
+| `tests/ra.js` | Checks synovitis and unequal erosions in both knees, inflammatory cells, pannus and the preserved weight-bearing surfaces in the OA comparison. |
+| `tests/ra-nodule.js` | Checks skin elevation, displaced fat, the necrotic center, palisading histiocytes and preserved epicondyle. |
+| `tests/psoriasis.js` | Checks plaque relief, rete ridges, dilated capillaries, parakeratosis, neutrophils and the transition to normal skin. |
+| `tests/psa.js` | Checks synovitis, osteoclasts at a marginal erosion, new bone at the ligament attachment and preserved cartilage. |
 | `oa.js` | Checks the medial knee, spared structures, surface damage, bone changes and shifted tiles. |
 | `giardia.js` | Checks trophozoite profiles, paired nuclei, preserved villi and tile alignment across H&E and Giemsa. |
 | `infections.js` | Checks *Helicobacter*, *Histoplasma*, *Naegleria* and herpes simplex: the tissue at each finding, what every stain picks out and leaves alone, the size of the yeasts and amebae, bacteria outside the epithelium, unequal temporal lobes, spared organs and shifted tiles. |

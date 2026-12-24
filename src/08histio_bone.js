@@ -249,18 +249,20 @@ function lskOc(x,y,o){ // µm inside the osteoclast of this square, below zero o
   lkU=dx*ny-dy*nx;lkV=dx*nx+dy*ny;
   return lkH*(1-hyp(lkU/w,(lkV-0.42*lkH)/lkH))
 }
-function lskOsteoclast(x,y,px,m){
+// u runs along the eroded surface and positive v into the soft tissue.
+// The same cell profile is used in a resorption bay of the finger.
+function bayOsteoclast(x,y,px,m,i,k,u,v,width,height,label){
   const w=det(px,1.5,8);
   let H=0;
   for(let j=0;j<6;j++){
-    if(h2(lkI*7+j,lkJ,8087)<0.14)continue;
-    const U=lkU-lkW*((j%3)-1)*0.49+2.2*(h2(lkI*7+j,lkJ,8088)-0.5),V=lkV-lkH*(j<3?0.38:0.92)+1.6*(h2(lkI*7+j,lkJ,8089)-0.5);
-    H=mx(H,nucl(U,V,2.55+0.4*h2(lkI*7+j,lkJ,8090),2.55,1,0,px,1.8,0.5))
+    if(h2(i*7+j,k,8087)<0.14)continue;
+    const U=u-width*((j%3)-1)*0.49+2.2*(h2(i*7+j,k,8088)-0.5),V=v-height*(j<3?0.38:0.92)+1.6*(h2(i*7+j,k,8089)-0.5);
+    H=mx(H,nucl(U,V,2.55+0.4*h2(i*7+j,k,8090),2.55,1,0,px,1.8,0.5))
   }
   // The ruffled border faces the bottom of the bay.
-  oE=mix(oE,0.73+w*(0.15*speck(x/1.1,y/1.1)+sstep(-1,-5,lkV)*(0.2+0.16*cos(lkU*4.2))),m);
+  oE=mix(oE,0.73+w*(0.15*speck(x/1.1,y/1.1)+sstep(-1,-5,v)*(0.2+0.16*cos(u*4.2))),m);
   oH=mix(oH,mix(0.31,0.092+H,w),m);oR*=1-m;
-  if(m>0.5){gLab=LCHN+'osteoclast';oMarker=0}
+  if(m>0.5){gLab=label+'osteoclast';oMarker=0}
 }
 function lchSkullRoom(x,y,o){
   const D=sdf(S.cav,x/1000,y/1000),E=lskLevel(x,y);
@@ -322,7 +324,7 @@ function lchSkull(x,y,px,d,o){
     oH+=0.24*line(abs(b+1.1),0.7,px)*det(px,1.5,5);
     if(bone<1){oH=mix(h,oH,bone);oE=mix(e,oE,bone);oR=mix(r,oR,bone);oMarker=m*(1-bone);if(bone<0.5)gLab=l}
   }
-  if(oc>-0.5*px)lskOsteoclast(x,y,px,aa(oc,px))
+  if(oc>-0.5*px)bayOsteoclast(x,y,px,aa(oc,px),lkI,lkJ,lkU,lkV,lkW,lkH,LCHN)
 }
 function bone0(x,y,px,D){bone(x,y,px,mn(D-1.2,7.4-D),1.6,0.8)}
 
