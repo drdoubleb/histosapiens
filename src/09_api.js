@@ -54,7 +54,8 @@ function sagittalOutlines(P){
 }
 function coronalOutlines(P){
   if(!P.normalSub)P.normalSub=P.sub;
-  const relief=pathOn('porokeratosis')?PORO_RIM:pathOn('skinscc')?SCC_SKIN:pathOn('ka')?KA_SKIN:null;
+  const relief=pathOn('porokeratosis')?PORO_RIM:pathOn('skinscc')?SCC_SKIN:
+    pathOn('ka')?KA_SKIN:pathOn('mastocytoma')?SMT_SKIN:null;
   P.sub=relief?P.normalSub.concat(relief):P.normalSub
 }
 function pathOn(id){

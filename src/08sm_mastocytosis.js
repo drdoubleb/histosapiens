@@ -141,8 +141,7 @@ function smCells(x,y,px){
   oE=mix(oE,0.32+0.14*edge-0.09*nM+0.08*speck(x*1.3,y*1.3),c);
   oH=mx(n,mix(oH,immuneStain?0.039:0.135+0.062*q+0.21*grain,c));
   if(stainMode==='tryptase')oMarker=c*(1-nM)*c01(0.27+0.53*q+0.38*grain+0.23*speck(x*0.74,y*0.63));
-  if(stainMode==='cd25')oMarker=c*(1-nM)*c01(0.151+0.23*q+
-    (0.55+0.42*q+0.5*speck(x*0.71,y*0.69))*line(abs(d),0.65,px+0.22));
+  if(stainMode==='cd25')oMarker=c*(1-nM)*surfaceDAB(d-0.28,px,h2(p[k],p[k+1],13726));
   if(c>0.5)gLab=SM_LABEL+(kind===1?'spindled mast cell':'ovoid mast cell')
 }
 function smAggregate(x,y,px,d){
@@ -173,8 +172,11 @@ function smAggregate(x,y,px,d){
     }else smCells(x,y,px)
   }
   oE=e+mix(0.294,oE,w);oH=h+mix((immuneStain?0.235:0.341)+tone,oH,w)-0.061*w*(1-w);oR=r+mix(0.032,oR,w);
-  if(stainMode==='tryptase'||stainMode==='cd25')
-    oMarker=mix((stainMode==='tryptase'?0.294:0.201)+tone,oMarker,w);
+  if(stainMode==='tryptase')oMarker=mix(0.294+tone,oMarker,w);
+  if(stainMode==='cd25'){
+    // As pixels widen, each profile includes both membrane and pale nucleus.
+    oMarker=mix(0.23+tone,oMarker*(1+0.16*sstep(0.5,2,px)),w)
+  }
   return true
 }
 

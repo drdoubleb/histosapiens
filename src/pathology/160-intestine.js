@@ -84,6 +84,6 @@ register([
       {id:'tip-lymphocytes',t:"Intraepithelial lymphocytes",x:-47.697,y:694.803,w:113,pl:0,
         s:"Small round nuclei lie between the taller epithelial cells, close to their bases. These lymphocytes extend across the tip of the shortened villus."},
       {id:'cd3',stain:'cd3',t:"CD3 at the surface",x:-47.691,y:694.873,w:390,pl:0,
-        s:"Follow the brown rims of CD3-positive T cells inside the epithelium. Switch to Normal to see how few are present there. This pattern supports celiac disease in the appropriate clinical and serologic setting."}
+        s:"Find the CD3-positive T cells by the brown staining around their small blue nuclei. Switch to Normal to see how few are present there. This pattern supports celiac disease in the appropriate clinical and serologic setting."}
     ]}
 ]);

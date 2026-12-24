@@ -142,7 +142,7 @@ function pblBlast(x,y,px,load,fatEdge){
     const r=mn(a,2.94+0.54*z),q=hyp(u,v);
     gLab=q<r+1?PBL+'small lymphocyte':PBL+'diffuse infiltrate';
     oE=0.297;oH=0.062+nucl(u,v,r,r*0.95,1,0,px,2.57,0.17);
-    if(stainMode==='cd20'&&f<0.55)oMarker=0.97*line(abs(q-r-0.45),0.69,px+0.33);
+    if(stainMode==='cd20'&&f<0.55)oMarker=(1-nM)*surfaceDAB(r+1.02-q,px,z);
     return
   }
   const hof=t<0.51?mmHof(u,v,a+1.4,1.11,px,i,j):0;

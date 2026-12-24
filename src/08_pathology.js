@@ -40,7 +40,7 @@ function stainLibrary(){
     ['muc4',{ihc:true,name:'MUC4',title:'MUC4 · cytoplasmic expression',
       scope:'Only the two sarcomas are modeled. Tumor cells stain in low-grade fibromyxoid sarcoma.'}],
     ['tryptase',{ihc:true,name:'Tryptase',title:'Mast cell tryptase',
-      scope:'Mast cell granules in the involved marrow and skin macule.'}],
+      scope:'Mast cell granules in the involved marrow, the skin macule and the solitary cutaneous mastocytoma.'}],
     ['cd25',{ihc:true,name:'CD25',title:'CD25 · IL-2 receptor α chain',
       scope:'Aberrant staining of mast cells in the marrow aggregates. Skin and other CD25-positive cells are outside this model.'}],
     ['eber',{ihc:true,name:'EBER ISH',title:'EBV-encoded RNA · in situ hybridization',

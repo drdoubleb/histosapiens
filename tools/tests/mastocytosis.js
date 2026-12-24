@@ -29,7 +29,7 @@ for(const sex of [0,1]){
     assert(nuclei.length>=15,'dense mast cell focus at '+x)
   }
   // Membranous CD25 in the aggregates. The single mast cell beyond
-  // the sinusoid retains granular tryptase and lacks the brown rim.
+  // the sinusoid retains granular tryptase and lacks CD25.
   for(const [x,y,part,tryptase,cd25] of [
     [123683.5,857730.5,'spindled mast cell',true,true],
     [122570,857676,'ovoid mast cell',true,true],

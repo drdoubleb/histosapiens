@@ -7,6 +7,24 @@ function score(mode,x,y){
   const [r,,b]=at(x,y).rgb;
   return r-b
 }
+// Follow the CD20 reaction around the large cell. A single point may
+// fall on a faint arc of membrane or miss a tangential profile.
+function membrane(x,y){
+  E.setStain('cd20');
+  const peaks=[];
+  for(let i=0;i<64;i++){
+    const a=i*Math.PI/32;
+    let peak=0;
+    for(let r=6;r<=12.5;r+=0.25){
+      const {part,rgb:[red,,blue]}=at(x+r*Math.cos(a),y+r*Math.sin(a));
+      if(part==='NLPHL · LP cell')peak=Math.max(peak,red-blue)
+    }
+    peaks.push(peak)
+  }
+  peaks.sort((a,b)=>a-b);
+  assert(peaks[16]>45&&peaks[32]>55,'strong CD20 over most of the LP cell membrane');
+  assert(peaks[56]-peaks[8]>17,'both pale and strong arcs of membrane')
+}
 function fraction(mode,x,y,ring=false){
   E.setStain(mode);
   let n=0,positive=0;
@@ -33,7 +51,8 @@ for(const sex of [0,1]){
   const nucleus=[64900.6,286899],rim=[64893.5,286891.5],rosette=[64997.79,286780.79];
   assert.equal(at(...nucleus).part,'NLPHL · LP cell');
   assert.equal(at(...rim).part,at(...nucleus).part);
-  assert(score('cd20',...rim)>55&&score('cd20',...nucleus)<-25);
+  membrane(...nucleus);
+  assert(score('cd20',...nucleus)<-25);
   assert(score('pax5',...nucleus)>55&&score('pax5',...rim)<12);
   for(const mode of ['cd3','pd1','cd30','cd15','cd10']){
     assert(score(mode,...rim)<12&&score(mode,...nucleus)<-25,mode+' on LP cell')

@@ -140,8 +140,7 @@ function chlSmall(dx,dy,i,j,px,o){
     if(stainMode==='pax5'?isB:stainMode==='ki67'&&h2(i,j,3832)<0.046){
       oMarker=mx(oMarker,nM*(0.94+0.06*h2(i,j,3833)))
     }else if(stainMode===(isB?'cd20':'cd3')||stainMode==='pd1'&&!isB&&h2(i,j,13718)<0.062){
-      const rim=aa(r+0.87-hyp(dx,dy/b),px+0.35);
-      oMarker=mx(oMarker,rim*(0.83+0.16*h2(i,j,3834)))
+      oMarker=mx(oMarker,surfaceDAB(r+1.03-hyp(dx,dy/b),px,h2(i,j,3834)))
     }else if(stainMode==='bcl2'){
       const cyto=aa(r+1.01-hyp(dx,dy/b),px+0.52);
       oMarker=mx(oMarker,cyto*(0.55+0.37*h2(i,j,3835)+0.14*speck(gX,gY)))
@@ -186,15 +185,15 @@ function chlInfiltrate(x,y,px,o){
   let hn=chlSmall(vDx,vDy,vI,vJ,px,o);
   if(f<4.9)hn=mx(hn,chlSmall(u,v,i,j,px,o));
   // Keep membrane or cytoplasmic signal off either adjacent nucleus.
-  if(stainMode==='cd20'||stainMode==='cd3'||stainMode==='bcl2')oMarker*=1-c01(hn*(0.79-0.23*sstep(0.48,1.4,px)));
+  if(stainMode==='cd20'||stainMode==='cd3'||stainMode==='pd1'||stainMode==='bcl2')oMarker*=1-c01(hn*(0.79-0.23*sstep(0.48,1.4,px)));
   oH+=hn*(1-0.15*sstep(0.44,1.3,px)-0.08*sstep(1.3,3.7,px))
 }
 
 // Average DAB coverage in the mixed infiltrate as cells become unresolved.
 function chlMeanMarker(x,y,px,o,density){
   switch(stainMode){
-    case 'cd20':return 0.036*density;
-    case 'cd3':return 0.145*density;
+    case 'cd20':return 0.047*density;
+    case 'cd3':return 0.201*density;
     case 'pd1':return 0.009*density;
     case 'pax5':return 0.033*density;
     case 'bcl2':return 0.169*density;

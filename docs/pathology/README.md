@@ -155,7 +155,7 @@ These are two representative patterns. Treated UC can become patchy, Crohn’s c
 
 ![Matched normal and celiac duodenum showing shortened villi, long crypts and a mitotic figure](celiac.webp)
 
-[At the tip of a villus](https://www.drdoubleb.com/histosapiens/#case=celiac&finding=tip-lymphocytes), look for small round lymphocytes interspersed among taller epithelial cells. Select [CD3](https://www.drdoubleb.com/histosapiens/#case=celiac&finding=cd3&stain=cd3) and follow the brown outlines of T cells along the epithelial row. Separate these cells from those in the lamina propria beneath it. Some intraepithelial T cells are normal. The increase here accompanies crypt hyperplasia and villous injury. Interpretation also depends on gluten exposure, serology and clinical context.
+[At the tip of a villus](https://www.drdoubleb.com/histosapiens/#case=celiac&finding=tip-lymphocytes), look for small round lymphocytes interspersed among taller epithelial cells. Select [CD3](https://www.drdoubleb.com/histosapiens/#case=celiac&finding=cd3&stain=cd3) and look for the brown staining around small T-cell nuclei along the epithelial row. Separate these cells from those in the lamina propria beneath it. Some intraepithelial T cells are normal. The increase here accompanies crypt hyperplasia and villous injury. Interpretation also depends on gluten exposure, serology and clinical context.
 
 ![H&E and CD3 in the inflamed lamina propria and at two villus tips](celiac-cd3.webp)
 
@@ -699,7 +699,7 @@ At higher power, many [mast cells](https://www.drdoubleb.com/histosapiens/#case=
 
 ![Normal and involved iliac marrow with multifocal aggregates, a paratrabecular focus, spindled mast cells and eosinophils](sm-marrow.webp)
 
-[Tryptase](https://www.drdoubleb.com/histosapiens/#case=sm&finding=marrow-tryptase) highlights the cytoplasmic granules of mast cells. Switch to [CD25](https://www.drdoubleb.com/histosapiens/#case=sm&finding=aberrant-cd25) to see aberrant staining of the clustered cells. Compare a [scattered mast cell](https://www.drdoubleb.com/histosapiens/#case=sm&finding=scattered-mast-cell) that stains for tryptase and lacks CD25. In the [opposite iliac wing](https://www.drdoubleb.com/histosapiens/#case=sm&finding=contralateral-ilium), the patchy distribution is particularly clear at low power.
+[Tryptase](https://www.drdoubleb.com/histosapiens/#case=sm&finding=marrow-tryptase) highlights the cytoplasmic granules of mast cells. Switch to [CD25](https://www.drdoubleb.com/histosapiens/#case=sm&finding=aberrant-cd25) to see aberrant staining of the clustered cells. The brown deposits vary in thickness and intensity along the membranes. Compare a [scattered mast cell](https://www.drdoubleb.com/histosapiens/#case=sm&finding=scattered-mast-cell) that stains for tryptase and lacks CD25. In the [opposite iliac wing](https://www.drdoubleb.com/histosapiens/#case=sm&finding=contralateral-ilium), the patchy distribution is particularly clear at low power.
 
 ![H&E, tryptase and CD25 in dense aggregates, an isolated mast cell and the right iliac marrow](sm-stains.webp)
 
@@ -714,6 +714,20 @@ The [macule on the left flank](https://www.drdoubleb.com/histosapiens/#case=sm&f
 [Select tryptase](https://www.drdoubleb.com/histosapiens/#case=sm&finding=dermal-tryptase) to see mast cells around vessels and between collagen bundles. Compare the brown granules in the dermis with the melanin already visible on H&E at the base of the epidermis. [Skin involvement](https://pmc.ncbi.nlm.nih.gov/articles/PMC12325572/) alone cannot establish systemic disease. The CD25 model covers marrow mast cells only.
 
 ![H&E and tryptase in perivascular and interstitial mast cells of the superficial dermis](sm-tryptase.webp)
+
+## Solitary cutaneous mastocytoma
+
+Start at the [left flank](https://www.drdoubleb.com/histosapiens/#case=mastocytoma). A dense infiltrate of mast cells expands the dermis into a raised plaque about 9 mm across. Follow the [two hair follicles](https://www.drdoubleb.com/histosapiens/#case=mastocytoma&finding=follicle-displacement) to their openings. Switch to **Normal** to see how far the follicles and epidermis have moved. The underlying fat stays in place.
+
+![The same flank in Normal, systemic mastocytosis and a solitary mastocytoma, with the surface profile, hair follicles and dermis at increasing power](mastocytoma.webp)
+
+At higher power, look for melanin along the basal layer of the epidermis. Beneath it, the mast cells have round to oval nuclei and fine purple granules. Compare these with the coarse red granules of the [admixed eosinophils](https://www.drdoubleb.com/histosapiens/#case=mastocytoma&finding=plaque-eosinophils). At the deep margin, small groups of mast cells extend between collagen bundles.
+
+![Basal pigmentation, eosinophils among mast cells and a tapering deep infiltrate on H&E and tryptase](mastocytoma-cells.webp)
+
+Select [Tryptase](https://www.drdoubleb.com/histosapiens/#case=mastocytoma&finding=dermal-tryptase) and switch to **Systemic**. In the flat macule the mast cells cluster around superficial vessels and lie scattered among collagen bundles. In the plaque they form broad sheets. These are separate examples. A [solitary cutaneous mastocytoma](https://pmc.ncbi.nlm.nih.gov/articles/PMC6696819/#f2) usually presents in infancy. Skin histology alone cannot establish or exclude systemic involvement.
+
+![Tryptase in normal skin, the macule and the plaque at identical coordinates](mastocytoma-tryptase.webp)
 
 ## Reactive follicular hyperplasia
 
@@ -761,7 +775,7 @@ Look for the thin pink capsule and the [flattened adipocytes](https://www.drdoub
 
 On [H&E](https://www.drdoubleb.com/histosapiens/#case=nlphl&finding=reed-sternberg-cell&stain=he), find the central lymphocyte-predominant (LP) cell. Its folded nucleus has several lobes and small nucleoli, giving the cell its “popcorn” appearance. Select **cHL** to see a Reed–Sternberg cell with two nuclei and prominent pink nucleoli at the same point. This example of classic Hodgkin lymphoma has nodular sclerosis. Lymphocyte-rich classic Hodgkin lymphoma can resemble NLPHL more closely.
 
-1. Switch between **CD20** and **PAX5** on the [LP cells](https://www.drdoubleb.com/histosapiens/#case=nlphl&finding=lp-cell-markers). CD20 outlines their membranes. PAX5 stains their nuclei as strongly as those of small B cells nearby.
+1. Switch between **CD20** and **PAX5** on the [LP cells](https://www.drdoubleb.com/histosapiens/#case=nlphl&finding=lp-cell-markers). Look for [uneven CD20 staining](https://pmc.ncbi.nlm.nih.gov/articles/PMC8234802/#cancers-13-03021-f002) along LP cell membranes. Where small B cells touch, the brown deposits can merge. PAX5 stains the LP cell nuclei as strongly as those of small B cells nearby.
 2. Keep **PAX5** selected at the [matched field](https://www.drdoubleb.com/histosapiens/#case=nlphl&finding=reed-sternberg-cell&stain=pax5) and switch to **cHL**. The Reed–Sternberg nuclei are dim and the cell lacks CD20.
 3. In this pair **CD30** and **CD15** stain the Reed–Sternberg cell. The LP cell lacks both. [Exceptions occur](https://pmc.ncbi.nlm.nih.gov/articles/PMC8234802/), so interpret the panel together with the architecture.
 
