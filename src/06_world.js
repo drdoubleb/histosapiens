@@ -210,7 +210,13 @@ function buildCoronal(){
   const pc1=cardiacLeaf('Pulmonary valve',[[4.9,458],[0.8,455.1],[-2,448.8]],[0.4,0.32,0.3],1),
     pc2=cardiacLeaf('Pulmonary valve',[[-11.4,450.8],[-8.3,451.5],[-2,448.8]],[0.4,0.32,0.3],-1);
   cardiacLeaf('Tricuspid valve',[[-12.9,445.35],[-13.5,455],[-15.5,462]],[0.45,0.35,0.25],-1,true);cardiacLeaf('Tricuspid valve',[[-24.88,446],[-21.5,454.5],[-19,462]],[0.45,0.35,0.25],1,true);
-  cardiacLeaf('Mitral valve',[[37.96,441],[40,451],[43,459]],[0.45,0.35,0.25],1,true);cardiacLeaf('Mitral valve',[[49.4,441],[49.5,449],[48,455]],[0.45,0.35,0.25],-1,true);
+  // Both masses attach to the same patch of atrialis. Index only the
+  // selected lesion and measure its base against the native leaflet.
+  const mitralField=EL(43.4,453.75,6.45,8.35,0,1);
+  const vegetation=NEW(add('Mitral valve',mitralField,0,mitralVegetation,{path:'endocarditis'}));
+  const papillae=NEW(add('Mitral valve',mitralField,0,papillaryFibroelastoma,{path:'pfe'}));
+  vegetation.leaf=papillae.leaf=cardiacLeaf('Mitral valve',[[37.96,441],[40,451],[43,459]],[0.45,0.35,0.25],1,true);
+  cardiacLeaf('Mitral valve',[[49.4,441],[49.5,449],[48,455]],[0.45,0.35,0.25],-1,true);
   const pt=V('Pulmonary trunk',[[-8,464],[-1,446],[7,426],[14,408],[18,396],[27,386],[39,382],[51,380],[62,383]],[9,10.5,10.5,10,8.5,6.5,5.5,5,4.5],1000,true,
     {nameAt:(X,Y)=>X>23&&Y<395?'Left pulmonary artery':'Pulmonary trunk'});
   const aoT=add('Aorta',ST([[32,448],[19,436],[8,414],[3,382],[9,356],[22,349],[32,360],[33,378]],[8.5,9.5,11,11.5,11.5,11.5,11.5,11],4,true),1.8,vessel,{w:1800,art:true});
@@ -228,7 +234,9 @@ function buildCoronal(){
   const vein=(n,pts,R,w,h=0.35)=>NEW(add(n,mkShape(strokeP(pts,R,0,true),2.6,h,true),w/1000,vessel,{w,art:false}));
   const cLV=add('Left ventricle',EL(46,478,20,37,-0.4,2,true),0.31,chamber,{pk:true}),cRV=add('Right ventricle',EL(-14,484,16,31,0.15,2,true),0.31,chamber,{pk:true});   // (pk: Purkinje fibres under the endocardium)
   ventricularProfiles(cRV,cLV,pt);
-  const cRA=add('Right atrium',EL(-22,426,12,15,0,2,true),0.22,atrium),cLA=add('Left atrium',EL(39.5,423,11.5,10,0,2,true),0.22,atrium,{left:true});
+  const laWall=EL(39.5,423,11.5,10,0,2,true);
+  addMyxoma(laWall);
+  const cRA=add('Right atrium',EL(-22,426,12,15,0,2,true),0.22,atrium),cLA=add('Left atrium',laWall,0.22,atrium,{left:true});
   const avR=NEW(add('Right ventricle',ST([[-21,437],[-16.5,456]],6,2,true),0.22,inlet)),avL=NEW(add('Left ventricle',ST([[43,431],[44,452]],5.5,2,true),0.22,inlet));   // the atrioventricular orifices
   avR.join=[cRV.sh];avL.join=[cLV.sh];cRV.join=[avR.sh];cLV.join=[avL.sh];
   pt.join=[cRV.sh,rpa.sh,avR.sh];rpa.join=[pt.sh];aoT.join=[cLV.sh,avL.sh];
