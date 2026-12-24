@@ -107,19 +107,46 @@ function pheoTumour(x,y,px,depth,o){
         if(nM>0.54)gLab=PHEO+'endothelium'
       }
       oH=mix(0.087,0.04+h,fine)
-    }else pheoCells(x,y,px,fine,clear,tone,depth,o)
+    }else pheoCells(x,y,px,fine,clear,tone,depth,o,channel-sept)
   }
   if(a<1){
     oH=mix(0.378-0.246*clear+0.16*tone*(1-clear),oH,a);
     oE=mix(0.411-0.213*clear+0.102*lowGrain(x,y),oE,a);
-    oR=mix(0.049,oR,a);oY=0.018*(1-a)
+    oR=mix(0.049,oR,a);oY=0.018*(1-a);
+    if(stainMode==='chga')oMarker=mix(0.456-0.112*clear+0.032*tone,oMarker,a);
+    if(stainMode==='s100')oMarker=mix(0.023,oMarker,a)
   }
+}
+// Each nest has a variable number of sustentacular cells. Space their
+// nuclei along the rim in the original coordinates of the rounded nest.
+// Use the same arc to reserve their space at chromaffin cell centres.
+function pheoArc(){
+  const seed=hi(vI,vJ,13392),slots=6+(seed&3),
+    t=(atan2(vDy,vDx)/TAU+0.5)*slots,k=floor(t);
+  if(h2(k,seed,13393)>0.38)return PI;
+  return (t-k-0.5+0.14*(h2(k,seed,13394)-0.5))*TAU/slots
 }
 // VHL-associated tumors can show amphophilic granular cells alongside
 // clear ones. Vary stain uptake between nests and again from cell to cell.
-function pheoCells(x,y,px,w,clear,tone,depth,o){
-  let e=0,h=0;
+function pheoCells(x,y,px,w,clear,tone,depth,o,edge){
+  let e=0,h=0,s=0,sh=0,sn=0,m=0;
   if(w){
+    // Slender supporting cells send tapering processes around the nests,
+    // on the chromaffin side of the septum. The capillary lining stays separate.
+    if(edge<7&&vF>6){
+      const a=pheoArc(),t=vF*a;
+      if(abs(a)<0.31&&abs(t)<18){
+        const z=h2(vI,vJ,13395),tail=sstep(0.30,0.13,abs(a))*sstep(18,5,abs(t)),
+          mid=1.95+0.46*sin(t*0.37+5*z),u=edge-mid,
+          b=mn(4.12+1.23*z,0.211*vF),thick=1.36*sstep(1.35,0.12,abs(t)/b)+0.88*tail;
+        if(thick>0){
+          const f=sstep(0,8,depth)*sstep(6,14,vF);
+          sh=f*nucl(u,t,1.48,b,1,0,px,2.08,0.21);sn=f*nM;
+          s=mx(sn,f*line(abs(u),thick,px));
+          if(s>0.5)gLab=PHEO+'sustentacular cell'
+        }
+      }
+    }
     unitBorder(x,y,13.61,0.72,13387);
     const dx=vDx,dy=vDy,i=vI,j=vJ,q=h2(i,j,13388),z=h2(i,j,13389),
       r=mn(3.2+1.29*z,cellInr(i,j,13.61,0.72,13387)-0.24),
@@ -127,19 +154,24 @@ function pheoCells(x,y,px,w,clear,tone,depth,o){
     const grain=speck(x/1.17,y/1.23);
     e=(0.45+0.17*q+0.12*line(vB,0.44,px)+0.235*grain)*(1-0.71*pale);
     h=(0.341+0.202*z+0.248*tone+0.15*grain)*(1-0.89*pale);
-    if(pale>0.64)gLab=PHEO+'clear cytoplasm';
+    if(stainMode==='chga')m=chromogranin(x,y,px,s,0.735+0.185*z-0.135*pale+0.075*tone);
+    if(pale>0.64&&s<=0.5)gLab=PHEO+'clear cytoplasm';
     if(r>2.41&&vF<r+px){
       const x0=x-dx,y0=y-dy,room=pheoNest(x0,y0)-pheoSept(x0,y0);
-      if(room>1.36*r&&pheoFits(x0,y0,o,depth,1.43*r)){
+      if(room>1.36*r&&(room>1.36*r+3.65||abs(pheoArc())>0.39)&&pheoFits(x0,y0,o,depth,1.43*r)){
         const b=PI*q;
         const n=nucl(dx,dy,r,r*(0.78+0.21*q),cos(b),sin(b),px,1.88+0.45*z,0.49);
         h=h*(1-0.62*nM)+n;
         if(nM>0)h+=nM*det(px,0.37,1.95)*0.71*speck(x*1.09,y*1.15);
         e*=1-0.65*nM;
+        m*=1-nM;
         if(nM>0.5)gLab=PHEO+'chromaffin tumor cell'
       }
     }
+    if(s){e=mix(e,0.41-0.2*sn,s);h=mix(h,0.1,s)+sh}
   }
+  if(stainMode==='chga')oMarker=mix(0.772-0.154*clear+0.065*tone,m,w);
+  if(stainMode==='s100')oMarker=mix(0.034,0.82*s+0.13*sn,w);
   oH=mix(0.593-0.39*clear+0.22*tone*(1-clear),h,w)-0.129*w*(1-w)-0.029*w*sstep(0.45,1.42,px);
   oE=mix(0.515-0.367*clear,e,w)-0.034*w*sstep(0.46,1.69,px)
 }

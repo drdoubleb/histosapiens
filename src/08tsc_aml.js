@@ -62,7 +62,9 @@ function tscRenal(x,y,px,d,o){
     const adipose=0.76*sstep(0.32,0.71,tscLipid(x,y)+o.lipid);
     oE=mix(0.621-0.685*adipose,oE,detail);
     oH=mix(0.114-0.104*adipose,oH,detail);
-    oR=mix(0.031,oR,detail)
+    oR=mix(0.031,oR,detail);
+    if(stainMode==='sma'||stainMode==='hmb45')
+      oMarker=mix((stainMode==='sma'?0.68:0.156)*(1-adipose),oMarker,detail)
   }
 }
 function tscRim(D){
@@ -72,9 +74,57 @@ function tscRim(D){
 function tscLipid(x,y){
   return 0.57*vnoise(x/928,y/740,13400)+0.43*vnoise(x/235,y/313,13401)
 }
-function tscMyoid(x,y,px){
+// Extend a patch of positive cytoplasm along its own spindle nucleus.
+// Within 10 µm of the wall, tscWallN just cached both contributing
+// sites within 9 µm. Elsewhere use the direction of the smusF bundle.
+function tscMyoidCell(x,y,dx,dy,i,j,atVessel){
+  const d=dx*dx+dy*dy;
+  if(d>=81)return 0;
+  let side;
+  if(atVessel){
+    const s=tscSites,k=((i+7*j)&31)*10;
+    if(!s[k+4])return 0;
+    side=dy*s[k+7]-dx*s[k+8]
+  }else{
+    if(h2(i,j,53)>=0.6)return 0;
+    fibDir(x-dx,y-dy);side=dy*fbC-dx*fbS
+  }
+  return sstep(81,28,d+2.75*side*side)*(0.44+0.56*h2(i,j,13415))
+}
+// Mask the spindle nuclei drawn by smusF or tscWallN, then fade to
+// the fraction of cytoplasm left in an unresolved bundle. Hyalinized
+// regions have fewer myoid cells available to bind either antibody.
+function tscMyoidMarker(x,y,px,gap,glass){
+  const sma=stainMode==='sma';
+  if(!sma&&stainMode!=='hmb45')return;
+  const wall=sstep(2,-26,gap),w=det(px,2,5),
+    cyto=mix(0.92-0.09*wall,1-sstep(0.11,0.84,oH),w)*(1-0.88*glass),
+    bundle=vnoise(x/61,y/77,13414),fibres=det(px,3,12)*(oE-0.668-0.162*wall);
+  let cell=0;
+  if(w){
+    cell=tscMyoidCell(x,y,vDx,vDy,vI,vJ,gap<=10);
+    if(vF2<9)cell=mx(cell,tscMyoidCell(x,y,wDx,wDy,wI,wJ,gap<=10))
+  }
+  if(sma){
+    oMarker=cyto*c01(0.49+0.41*bundle+0.104*wall+1.52*fibres+0.21*mix(0.246+0.122*wall,cell,w))
+  }else{
+    // Patchy melanocytic differentiation in perivascular myoid
+    // cells and scattered fascicles. The inner media favors SMA.
+    const rim=sstep(129,8,abs(gap+4)),field=sstep(0.38,0.89,bundle+0.22*rim),
+      focus=(0.018+0.77*field+0.19*rim)*(1-0.67*wall);
+    let stain=0.57*focus;
+    if(w){
+      const grain=0.32+0.68*sstep(-0.56,0.59,speck(x/0.84,y/0.78)),
+        broad=0.43+0.54*vnoise(x/11,y/12,13416)+1.6*fibres;
+      stain=mix(stain,c01(focus*grain*(broad+cell*0.97)),w)
+    }
+    oMarker=cyto*stain
+  }
+}
+function tscMyoid(x,y,px,gap=220){
   gLab=tscRenalLabel+'smooth muscle';
-  smusF(x,y,px,true);oH+=0.046;oE+=0.048
+  smusF(x,y,px,true);oH+=0.046;oE+=0.048;
+  if(immuneStain)tscMyoidMarker(x,y,px,gap,0)
 }
 // Pick the component at each fat cell's centre. The rounded corners
 // leave room for fine bundles of spindle cells between adipocytes.
@@ -87,10 +137,12 @@ function tscTriphasic(x,y,px,D,o){
     if(tscLipid(a,b)+o.lipid>0.505+0.225*(h2(fcI,fcJ,13402)-0.5)
         &&(gap>156||tscVessel(a,b,0,o)>61)
         &&(D>240||sdf(o.sh,a/1000,b/1000)<-0.086)){
-      fatIn(x,y,px,tscRenalLabel+'mature fat',tscMyoid);return
+      fatIn(x,y,px,tscRenalLabel+'mature fat',tscMyoid);
+      if(immuneStain)oMarker*=aa(-fcD,mn(12,px));
+      return
     }
   }
-  tscMyoid(x,y,px)
+  tscMyoid(x,y,px,gap)
 }
 // The outer contour and its eccentric lumen each have their own folds.
 // Keep their slopes so muscle bundles can turn with either surface and
@@ -192,6 +244,7 @@ function tscVessel(x,y,px,o){
     if(vF2<9)H=mx(H,tscWallN(px,wDx,wDy,wI,wJ,i,j,R,phase,seed,fill))
   }
   oH=0.046+mix(0.085+0.069*wall-0.104*glass,H,w);
+  if(immuneStain)tscMyoidMarker(x,y,px,g,glass);
   gLab=tscRenalLabel+(g<=0?'thick vessel wall':'smooth muscle');
   return mn(0,g)
 }

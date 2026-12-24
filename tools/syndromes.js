@@ -322,4 +322,75 @@ for(const sex of [0,1]){
   E.setPathology('angiofibroma');assert.deepEqual(face(),raised);
   E.setPathology('');assert.deepEqual(face(),flat)
 }
-console.log('Li-Fraumeni, Gorlin, DICER1, NF1, NF2, TSC and VHL tissue boundaries passed.');
+
+// The stain changes the color at a specific cell, not its location. Check
+// positive cytoplasm, brown or blue nuclei, and nearby negative controls.
+function panel(ids,stains,points){
+  for(const id of ids){
+    E.setPathology(id);
+    for(const [x,y,part,expected] of points){
+      E.setStain('');
+      const he=E.identify(x,y,0.25);
+      assert.equal(he.part.split(' · ').at(-1),part);
+      stains.forEach((stain,i)=>{
+        E.setStain(stain);
+        const p=E.identify(x,y,0.25),[r,g,b]=p.rgb;
+        assert.equal(p.part,he.part);
+        const actual=r-b>32&&r>g&&g>b?'brown':b-r>40?'blue':'pale';
+        assert.equal(actual,expected[i],[id,stain,part,x,y].join(' '))
+      })
+    }
+  }
+  E.setStain('')
+}
+E.setPlane(0);
+for(const sex of [0,1]){
+  E.setSex(sex);
+  panel(['vhl','pheochromocytoma'],['chga','s100'],[
+    [-62001,683801,'zellballen',['brown','pale']],
+    [-62001,683799,'chromaffin tumor cell',['blue','blue']],
+    [-61993,683783,'sustentacular cell',['pale','brown']],
+    [-61986,683784,'sustentacular cell',['blue','brown']],
+    [-62007,683779,'endothelium',['blue','blue']],
+    [-62001,683778,'capillary',['pale','pale']],
+    [-61000,672890,'Zona fasciculata',['pale','pale']]
+  ]);
+  panel([''],['chga'],[[-62001,683801,'Adrenal medulla',['brown']]]);
+  panel(['tsc','aml-renal'],['hmb45','sma'],[
+    [-77768,710803,'smooth muscle',['brown','brown']],
+    [-77769,710803,'smooth muscle',['blue','blue']],
+    [-77754,710798,'thick vessel wall',['pale','brown']],
+    [-77840,710800,'mature fat',['pale','pale']],
+    [-77725,710800,'endothelium',['pale','pale']],
+    [-77700,710800,'vascular lumen',['pale','pale']]
+  ]);
+  panel(['','tsc','aml-renal'],['hmb45','sma'],[
+    [-100272,752193,'Afferent arteriole',['pale','brown']],
+    [-100272,752185,'Afferent arteriole',['pale','pale']]
+  ]);
+  panel([''],['beta-catenin'],[
+    [-22093,269919,'Follicular epithelium',['brown']],
+    [-22081,269940,'Follicular epithelium',['blue']],
+    [-22039.18,269936.93,'Colloid',['pale']]
+  ]);
+  const spared=()=>[E.identify(-22000,255000,0.25),E.identify(-22100,258800,0.25)],normal=spared();
+  for(const id of ['cmtc','fap']){
+    E.setPathology(id);
+    assert.deepEqual(spared(),normal);
+    for(const [x,y] of [[-22100,270000],[-20100,288500],[22000,257000],[23300,280000],[18500,270800]])
+      assert.match(E.identify(x,y,0.25).part,/^CMTC · /)
+  }
+  panel(['cmtc','fap'],['beta-catenin'],[
+    [-22092,260625,'compressed follicle',['brown']],
+    [-22100,260642,'compressed follicle',['blue']],
+    [-22100,260694,'compressed follicle',['pale']],
+    [-22100,260840,'fibrous capsule',['pale']],
+    [-22100,260970,'cribriform growth',['brown']],
+    [-22115,260965,'cribriform growth',['brown']],
+    [-22190,270054,'squamoid morule',['brown']],
+    [-22188,270076,'nuclear clearing',['brown']],
+    [-22193,270012,'cribriform space',['pale']],
+    [-22128,269903,'fibrovascular stroma',['pale']]
+  ])
+}
+console.log('Li-Fraumeni, Gorlin, DICER1, NF1, NF2, TSC, VHL and FAP tissue boundaries and stain controls passed.');

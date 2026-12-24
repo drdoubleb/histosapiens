@@ -61,7 +61,7 @@ for(const c of cases){
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
   if(['angiofibroma','lichen-sclerosus','bcc','okc','lisch','naegleria','earlycolon'].includes(c.id))assert.deepEqual(sections,[1],c.id);
   if(['acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','oa','pv','et','pre-pmf','pmf','cml','mfs','lgfms','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
-  if(['cortical-tuber','subependymal-nodule','aml-renal','pheochromocytoma','dicer1','ppb','cystic-nephroma','slct','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma'].includes(c.id))assert.deepEqual(sections,[0],c.id);
+  if(['cortical-tuber','subependymal-nodule','aml-renal','pheochromocytoma','cmtc','dicer1','ppb','cystic-nephroma','slct','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(c.id==='nf2')assert.deepEqual(sections,[0,2],c.id);
   if(c.id==='ependymoma')assert.deepEqual(sections,[2],c.id);
   if(c.id==='gorlin')assert.deepEqual(sections,[1,0],c.id);
@@ -409,7 +409,7 @@ const markers={
   uip:/UIP · /,nsip:/NSIP · /,
   lch:/Langerhans cell histiocytosis · |^Eosinophil$/,ecd:/Erdheim–Chester disease · /,rdd:/Rosai–Dorfman disease · /,
   'cortical-tuber':/Cortical tuber · /,'subependymal-nodule':/Subependymal nodule · /,
-  'aml-renal':/Angiomyolipoma/i,angiofibroma:/Facial angiofibroma · /,pheochromocytoma:/Pheochromocytoma/i,
+  cmtc:/CMTC · /,'aml-renal':/Angiomyolipoma/i,angiofibroma:/Facial angiofibroma · /,pheochromocytoma:/Pheochromocytoma/i,
   'renal-vhl':/Clear cell (?:RCC|renal cell carcinoma)|Renal cyst/,
   'serous-cystadenoma':/Serous cystadenoma|Simple pancreatic cyst/,
   hemangioblastoma:/Hemangioblastoma/,
@@ -444,6 +444,11 @@ const pdacAnatomy=new Map([
 // Check the specific architecture at the center of selected fields. An
 // undifferentiated patch labelled only by case would also pass markers.
 const findings=new Map([
+  ['cmtc/multifocal-cmtc','cribriform growth'],['cmtc/cmtc-capsule','fibrous capsule'],
+  ['cmtc/cribriform-bridges','cribriform growth'],['cmtc/squamoid-morule','squamoid morule'],
+  ['cmtc/cmtc-beta-catenin','cribriform growth'],
+  ['aml-renal/aml-hmb45','smooth muscle'],['aml-renal/aml-actin','thick vessel wall'],
+  ['pheochromocytoma/pheo-chromogranin','zellballen'],['pheochromocytoma/pheo-sustentacular','sustentacular cell'],
   ['tonguescc/dyskeratosis','dyskeratosis'],['tonguescc/muscle-invasion','invasive nest'],
   ['larynxscc/mitosis','mitotic figure'],['larynxscc/reinkes-space','invasive nest'],
   ['glotticscc/paraglottic-space','invasive nest'],['glotticscc/leading-edge','invasive nest'],
@@ -533,6 +538,7 @@ const findings=new Map([
 // Some views are centred between two lesions, or frame the organ beside one.
 // Test the lesion inside the frame.
 const probes=new Map([
+  ['cmtc/multifocal-cmtc',[-22.1,270]],['fap/multifocal-cmtc',[-22.1,270]],
   ['ecd/knees',[105,1180]],['ecd/perirenal-tissue',[112.8,752]],
   ['rdd/neck-nodes',[52.047,203.685]],['rdd/plasma-cells',[52.1525,203.6302]],
   ['rdd/dural-plaque',[-40.1533,18.3]],

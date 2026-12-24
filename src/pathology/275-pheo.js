@@ -1,6 +1,7 @@
 register([
   {id:'pheochromocytoma',name:'Adrenal pheochromocytoma',short:'Pheochromocytoma',detail:'Adrenal medulla',type:'Individual lesions',system:'Endocrine',
-    aliases:'pheochromocytoma phaeochromocytoma pheo neuroendocrine tumor catecholamines zellballen chromaffin VHL von Hippel Lindau',
+    stains:['chga','s100'],
+    aliases:'pheochromocytoma phaeochromocytoma pheo neuroendocrine tumor catecholamines zellballen chromaffin VHL von Hippel Lindau chromogranin A CgA S100 sustentacular cells',
     summary:'Pheochromocytomas arise from chromaffin cells of the adrenal medulla. This example shows the vascular capsule and patches of clear cells described in von Hippel–Lindau disease.',
     stops:[
       {id:'adrenal-pheochromocytoma',t:"Right adrenal nodule",site:"Pheochromocytoma",x:-62.001,y:683.8,w:33900,h:33900,pl:0,
@@ -12,6 +13,10 @@ register([
       {id:'chromaffin-tumor-cells',t:"Chromaffin tumor cells",x:-61.006,y:680.004,w:220,pl:0,
         s:"The cytoplasm is granular and stains both pink and purple (amphophilic). Look for finely stippled chromatin in the round nuclei and flattened endothelial nuclei along the capillaries."},
       {id:'pheochromocytoma-clear-cells',t:"Clear cells in the adrenal",x:-61.288,y:679.507,w:353,pl:0,
-        s:"Patches of clear cytoplasm can occur in VHL-associated pheochromocytoma. Compare the pale nests here with the darker granular cells in the previous field."}
+        s:"Patches of clear cytoplasm can occur in VHL-associated pheochromocytoma. Compare the pale nests here with the darker granular cells in the previous field."},
+      {id:'pheo-chromogranin',stain:'chga',t:"Chromogranin A",x:-62.001,y:683.801,w:405,pl:0,
+        s:"Brown granules fill the chromaffin cell cytoplasm. Nuclei and capillaries remain unstained. Switch to Normal to see chromogranin A in the adrenal medulla."},
+      {id:'pheo-sustentacular',stain:'s100',t:"S100 in sustentacular cells",x:-61.993,y:683.783,w:237,pl:0,
+        s:"Slender supporting cells extend brown processes partway around the nests. Their distribution varies. Switch to CgA to highlight the chromaffin cells inside the nests."}
     ]}
 ]);

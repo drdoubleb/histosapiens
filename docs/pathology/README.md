@@ -1085,7 +1085,7 @@ A vessel occupies the center of a [perivascular pseudorosette](https://www.drdou
 
 ## Tuberous sclerosis complex
 
-[Open the 16 findings](https://www.drdoubleb.com/histosapiens/#case=tsc) in the brain, kidneys and facial skin. Loss of function of *TSC1* or *TSC2* increases mTOR signaling and promotes abnormal cell growth. The combination of findings varies between people and with age. The tour illustrates selected features of [tuberous sclerosis complex](https://www.ncbi.nlm.nih.gov/books/NBK1220/). The [international consensus recommendations](https://doi.org/10.1016/j.pediatrneurol.2021.07.011) describe the diagnostic criteria.
+[Open the 18 findings](https://www.drdoubleb.com/histosapiens/#case=tsc) in the brain, kidneys and facial skin. Loss of function of *TSC1* or *TSC2* increases mTOR signaling and promotes abnormal cell growth. The combination of findings varies between people and with age. The tour illustrates selected features of [tuberous sclerosis complex](https://www.ncbi.nlm.nih.gov/books/NBK1220/). The [international consensus recommendations](https://doi.org/10.1016/j.pediatrneurol.2021.07.011) describe the diagnostic criteria.
 
 ### Cortical tuber
 
@@ -1107,6 +1107,10 @@ There are three nodules in each kidney. Compare the [upper pole on the right](ht
 
 ![Renal angiomyolipomas in both kidneys, compressed cortex, three tumor components and a thick-walled vessel](tsc-kidney.webp)
 
+Compare the [two markers of melanocytic and smooth muscle differentiation](https://pubmed.ncbi.nlm.nih.gov/10478660/) in the same spindle cells. [HMB-45](https://www.drdoubleb.com/histosapiens/#case=tsc&finding=aml-hmb45) shows granular cytoplasmic staining in groups of cells near the vessel. Switch to [smooth muscle actin (SMA)](https://www.drdoubleb.com/histosapiens/#case=tsc&finding=aml-actin) to trace the broader bundles of muscle into the vessel wall. The fat cells remain clear. Select **View glomerular arteriole** for an SMA control in the renal cortex.
+
+![H&E, HMB-45 and SMA in a triphasic renal angiomyolipoma and at the wall of one vessel](tsc-aml-stains.webp)
+
 ### Facial angiofibromas
 
 In the sagittal section, count the [three papules on the nose](https://www.drdoubleb.com/histosapiens/#case=tsc&finding=facial-angiofibromas). The expanded dermis lifts the epidermis. Thin-walled vessels run between coarse collagen bundles. Some superficial [bundles run perpendicular to the epidermis](https://pmc.ncbi.nlm.nih.gov/articles/PMC8337039/). The fibroblasts have varied orientations. Look for oval and stellate cells among the slender spindle cells.
@@ -1117,7 +1121,7 @@ In the last field, follow the [perifollicular fibrosis](https://www.drdoubleb.co
 
 ## Von Hippel–Lindau syndrome
 
-[Open the VHL case](https://www.drdoubleb.com/histosapiens/#case=vhl) to follow 22 findings in the coronal section. A germline pathogenic variant in *VHL* predisposes to tumors and cysts in several organs. This example includes both pheochromocytoma and clear cell renal cell carcinoma, a combination seen in the [type 2B pattern](https://www.ncbi.nlm.nih.gov/books/NBK1463/). The manifestations vary among families. Each of the four organ groups is also available under **Individual lesions**.
+[Open the VHL case](https://www.drdoubleb.com/histosapiens/#case=vhl) to follow 24 findings in the coronal section. A germline pathogenic variant in *VHL* predisposes to tumors and cysts in several organs. This example includes both pheochromocytoma and clear cell renal cell carcinoma, a combination seen in the [type 2B pattern](https://www.ncbi.nlm.nih.gov/books/NBK1463/). The manifestations vary among families. Each of the four organ groups is also available under **Individual lesions**.
 
 ### Kidneys
 
@@ -1147,9 +1151,13 @@ Find the [right adrenal gland](https://www.drdoubleb.com/histosapiens/#case=vhl&
 
 Follow the fine capillary network around the nests of tumor cells, called [zellballen](https://www.drdoubleb.com/histosapiens/#case=vhl&finding=zellballen). In the [granular cells](https://www.drdoubleb.com/histosapiens/#case=vhl&finding=chromaffin-tumor-cells), uptake of both hematoxylin and eosin gives the cytoplasm a deeper mauve color (amphophilia). Compare the [pale nests in the next field](https://www.drdoubleb.com/histosapiens/#case=vhl&finding=pheochromocytoma-clear-cells). Both amphophilic and clear cytoplasm occur in [VHL-associated pheochromocytoma](https://pubmed.ncbi.nlm.nih.gov/12114747/). For an example of the range of staining, compare the two H&E fields from [bilateral tumors in one patient](https://pmc.ncbi.nlm.nih.gov/articles/PMC11442702/#fig_002).
 
+[Chromogranin A (CgA)](https://www.drdoubleb.com/histosapiens/#case=vhl&finding=pheo-chromogranin) stains the cytoplasmic granules of chromaffin cells. Switch to **Normal** at the same position to see the positive medulla. Return to the tumor and select [S100](https://www.drdoubleb.com/histosapiens/#case=vhl&finding=pheo-sustentacular). Look for scattered sustentacular cells with slender processes around the nests. The [two stains highlight different cell populations](https://pmc.ncbi.nlm.nih.gov/articles/PMC11997271/#F1). S100 staining of normal adrenal tissue is outside the scope of the model.
+
+![The same adrenal fields in H&E, chromogranin A and S100. Brown granules fill the tumor cells in CgA. S100 highlights slender cells along the edges of the nests.](vhl-pheo-stains.webp)
+
 ## Familial adenomatous polyposis
 
-[Open the FAP case](https://www.drdoubleb.com/histosapiens/#case=fap) to follow 21 findings. Classic FAP is an inherited predisposition to polyposis caused by a germline pathogenic variant in *APC*. The first 15 fields stay in the coronal section. The transverse colon and eye are in the sagittal section.
+[Open the FAP case](https://www.drdoubleb.com/histosapiens/#case=fap) to follow 26 findings. Classic FAP is an inherited predisposition to polyposis caused by a germline pathogenic variant in *APC*. The first 20 fields stay in the coronal section. The transverse colon and eye are in the sagittal section.
 
 ### Colonic polyposis
 
@@ -1160,6 +1168,18 @@ This section contains 148 adenomas distributed along the ascending, descending a
 ### Duodenal adenomas
 
 ![Two duodenal adenomas on the same wall, broad fronds and low-grade dysplasia](fap-duodenum.webp)
+
+### Cribriform-morular thyroid carcinoma
+
+[Cribriform-morular thyroid carcinoma (CMTC)](https://www.drdoubleb.com/histosapiens/#case=cmtc) is a rare thyroid tumor that can be the first clue to FAP. In [one series](https://pmc.ncbi.nlm.nih.gov/articles/PMC9353615/), 16 of 19 patients with FAP had multiple tumors. In the [thyroid overview](https://www.drdoubleb.com/histosapiens/#case=fap&finding=multifocal-cmtc), count two nodules on the right and three on the left. At the edge of the largest nodule, switch to **Normal** to see how the tumor displaces and flattens adjacent follicles.
+
+Follow the [branching epithelial bridges](https://www.drdoubleb.com/histosapiens/#case=fap&finding=cribriform-bridges) around the empty spaces. Compare them with the pink colloid in normal follicles. At high power, the darker columnar cells give way to a solid whorl of paler spindle cells, a [squamoid morule](https://www.drdoubleb.com/histosapiens/#case=fap&finding=squamoid-morule). Some nuclei in the whorl have a small clear area.
+
+![Normal thyroid above bilateral nodules, a capsule with compressed follicles, cribriform bridges and a pale whorl of squamoid cells](fap-thyroid.webp)
+
+Select [β-catenin](https://www.drdoubleb.com/histosapiens/#case=fap&finding=cmtc-beta-catenin) and compare the two sides of the capsule. The [tumor shows nuclear and cytoplasmic staining](https://pmc.ncbi.nlm.nih.gov/articles/PMC10958640/#fig2), including in the morules. Zoom in to 40× on the adjacent follicles to see staining along cell membranes around blue nuclei. Nuclear β-catenin reflects Wnt pathway activation. [Sporadic CMTC](https://pmc.ncbi.nlm.nih.gov/articles/PMC11292300/) can show the same pattern, so this stain alone cannot establish inherited FAP.
+
+![H&E and β-catenin in a morule and at the capsule. Tumor nuclei are brown below the capsule and native follicular nuclei are blue above it.](fap-beta-catenin.webp)
 
 Two [nonampullary adenomas](https://www.drdoubleb.com/histosapiens/#case=duodenal-adenoma) interrupt the villi on the lateral wall of the descending duodenum. In the larger lesion, follow the valleys between broad fronds down into crowded tubular glands. At [Duodenal dysplasia](https://www.drdoubleb.com/histosapiens/#case=fap&finding=duodenal-dysplasia), look for the same elongated, pseudostratified nuclei seen in the colon. [Compare the continuous epithelial rows with the previous rendering.](duodenal-detail.webp)
 
