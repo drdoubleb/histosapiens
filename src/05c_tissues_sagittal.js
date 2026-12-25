@@ -579,12 +579,13 @@ function seminalVesicle(x,y,px,d,o){
   oE=mix(0.37,oE,wl);oH=mix(0.085,oH,wl)}
 // Flatten the basal ridges towards the junction, ending between two
 // basal nuclei. Both epithelia meet on the same basement membrane.
+function cervicalBase(t,f){return mix(24,330+60*sin(TAU*t/260+3*vnoise(t/700,1,391)),f)}
 function cervicalLip(e,a,depth,x,y,px){
   const d=(e.aJ-a)*1000,f=sstep(0,480,d),limit=mix(24,430,f);
   if(depth>=limit)return false;
   if(px>=30){gLab='Ectocervix · mucosa';oH+=ECH;oE+=ECE;return true}
   const end=e.tK+e.tD*e.aJ*1000,t=end-e.tD*d+(6.2*Math.round(end/6.2)-end)*sstep(100,0,d);
-  sqJ=mix(24,330+60*sin(TAU*t/260+3*vnoise(t/700,1,391)),f);
+  sqJ=cervicalBase(t,f);
   const ep=squamous(t,depth,px);
   sqJ=0;
   if(!ep){

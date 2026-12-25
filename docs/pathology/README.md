@@ -16,7 +16,7 @@ Each finding opens in H&E or the stain that shows its teaching point. On a phone
 
 ![The invasive mole in p57, the stain and diagnosis menus, and the partial mole at the same magnification](guided-stains.jpg)
 
-The [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [lymph node](#reactive-follicular-hyperplasia), [histiocytic](#histiocytic-neoplasms), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [hydatidiform mole](#hydatidiform-moles), [uterine trophoblast](#uterine-trophoblast) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. Both cases with AL amyloidosis include Congo red and polarized views. There are stains for the organisms in [infective endocarditis](#mitral-valve-masses), [tuberculosis](#pulmonary-tuberculosis), [giardiasis](#giardiasis), [*Helicobacter* gastritis](#helicobacter-pylori-gastritis), [histoplasmosis](#histoplasmosis), [*Naegleria* meningoencephalitis](#naegleria-fowleri-meningoencephalitis) and [herpes simplex](#herpes-simplex). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
+The [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [lymph node](#reactive-follicular-hyperplasia), [histiocytic](#histiocytic-neoplasms), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [cervical squamous lesions](#cervical-squamous-lesions), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [hydatidiform mole](#hydatidiform-moles), [uterine trophoblast](#uterine-trophoblast) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. Both cases with AL amyloidosis include Congo red and polarized views. There are stains for the organisms in [infective endocarditis](#mitral-valve-masses), [tuberculosis](#pulmonary-tuberculosis), [giardiasis](#giardiasis), [*Helicobacter* gastritis](#helicobacter-pylori-gastritis), [histoplasmosis](#histoplasmosis), [*Naegleria* meningoencephalitis](#naegleria-fowleri-meningoencephalitis) and [herpes simplex](#herpes-simplex). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
 
 ## Papillary thyroid carcinoma
 
@@ -657,6 +657,30 @@ The final four findings select their stains automatically. At the [same endometr
 | [β-hCG](https://www.drdoubleb.com/histosapiens/#case=choriocarcinoma&finding=hcg) | Negative here | Rare positive cells | Focal | Negative here | Strong cytoplasmic staining in syncytiotrophoblast |
 
 These examples illustrate [trophoblast differentiation](https://pmc.ncbi.nlm.nih.gov/articles/PMC4352309/), [PSN immunoreactivity](https://pubmed.ncbi.nlm.nih.gov/7523321/), [p63 expression](https://pubmed.ncbi.nlm.nih.gov/15316317/) and [proliferation](https://pubmed.ncbi.nlm.nih.gov/9445130/). Patterns overlap in practice. For example, squamous carcinoma can also express p63 and mimic ETT. The simulated stains illustrate selected tissue targets. They cannot establish gestational origin, quantify serum hCG or provide a clinical proliferation index.
+
+## Cervical squamous lesions
+
+[Start at the external os](https://www.drdoubleb.com/histosapiens/#case=cin1&finding=anterior-lip). The cervical canal opens between two rounded lips. Follow the lining of the anterior lip on the left from the endocervical glands around the bend. Switch between **Normal**, **CIN1**, **CIN3** and **Invasive SCC** without moving the slide. These are separate examples at one site. Most low-grade lesions regress.
+
+In the [maturation field](https://www.drdoubleb.com/histosapiens/#case=cin1&finding=maturation), the surface faces down. In low-grade squamous intraepithelial lesion (LSIL, CIN1), small atypical cells crowd the lower third against the stroma above. Closer to the surface, look for [a binucleated koilocyte](https://www.drdoubleb.com/histosapiens/#case=cin1&finding=surface). Its enlarged dark nuclei share a clear halo surrounded by a dense cytoplasmic rim. Switch to **CIN3**. In this high-grade squamous intraepithelial lesion (HSIL), atypical cells with scant cytoplasm occupy nearly the full thickness. Follow the [outer margin](https://www.drdoubleb.com/histosapiens/#case=cin3&finding=margin) to the left to see maturation resume.
+
+![Matched H&E fields at the outer margin, within the upper epithelium and at the stromal interface in Normal, CIN1, CIN3 and invasive squamous cell carcinoma](cervix.webp)
+
+In the middle column the surface component looks the same in CIN3 and invasive squamous cell carcinoma (SCC). The distinction is in the right column. [Compare the epithelial base](https://www.drdoubleb.com/histosapiens/#case=cervixscc&finding=interface) with CIN3. Irregular tongues cross the basal contour. Deeper in the stroma, collagen and small lymphocytes surround [separate nests](https://www.drdoubleb.com/histosapiens/#case=cervixscc&finding=invasive-front). This cut shows invasion but cannot establish the full tumor extent.
+
+### p16 and high-risk HPV RNA
+
+[Select p16](https://www.drdoubleb.com/histosapiens/#case=cin3&finding=p16) and compare the three diagnoses. The patchy staining in this CIN1 leaves gaps along the base. In CIN3, strong nuclear and cytoplasmic staining extends upward in a continuous block. The same staining highlights the invasive nests in SCC. Grade and invasion depend on the morphology seen on H&E.
+
+![The full thickness of the lining in H&E, p16 and HR HPV RNA ISH, showing gaps in basal p16 in CIN1, a continuous block in CIN3 and invasion in SCC](cervix-layers.webp)
+
+[HR HPV ISH](https://www.drdoubleb.com/histosapiens/#case=cin1&finding=hpv-rna) shows E6/E7 RNA from high-risk human papillomavirus. Look for brown signal clustered in maturing cells in CIN1, finer dots through the thickness in CIN3 and punctate signal in [invasive cells](https://www.drdoubleb.com/histosapiens/#case=cervixscc&finding=nest-rna). The adjacent mature epithelium and stroma provide negative comparisons. All three lesions here are HPV positive. Signal density varies between cases and cannot determine grade or genotype.
+
+![The same superficial squamous cells in H&E, p16 and high-risk HPV RNA in situ hybridization, from normal epithelium to HSIL over invasive carcinoma](cervix-stains.webp)
+
+![H&E, p16 and HR HPV RNA ISH through the invasive front and in a small detached nest, with negative stromal cells](cervix-invasion.webp)
+
+Compare the simulations with published micrographs of [CIN1](https://pmc.ncbi.nlm.nih.gov/articles/PMC3953338/#pone-0091142-g001), [CIN3](https://pmc.ncbi.nlm.nih.gov/articles/PMC3953338/#pone-0091142-g003), [variable p16 in squamous lesions](https://pmc.ncbi.nlm.nih.gov/articles/PMC7139571/#ijms-21-02125-f002) and [paired p16 and HPV RNA in cervical cancer](https://pmc.ncbi.nlm.nih.gov/articles/PMC7362547/#Fig2).
 
 ## High-grade serous ovarian carcinoma
 

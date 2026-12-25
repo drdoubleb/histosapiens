@@ -885,6 +885,8 @@ function tube(x,y,px,d,o){
         if(arc<0.16){ // the surface mucus film thins towards the squamous lining
           const f=sstep(-40,0,g)*sstep(0,0.16,arc);
           gLab='Endocervical canal';oE+=0.05*f;oH+=0.04*f;return}}
+      if(g>0&&sd<=0&&i===0&&activeDisease&&(pathOn('cin1')||pathOn('cin3')||pathOn('cervixscc'))&&
+        cervicalNeoplasia(e,-sd*1000,x,y,px))return;
       if(g>0&&sd<=0&&sd>-0.43){const a=sarc(e.sh,X,Y);
         if(a<e.aJ&&sdf(o.ecto,X,Y)<0.2&&cervicalLip(e,a,-sd*1000,x,y,px))return}}}
   if(o.alt){const a=o.alt(x/1000,y/1000);if(a>0){fA*=1-0.78*a;if(a>=1){muc=o.altMuc;gOrg=o.altName}}}
