@@ -62,7 +62,7 @@ for(const c of cases){
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
   if(['pitnet','mucosal-neuroma','pbl','angiofibroma','lichen-sclerosus','bcc','okc','lisch','naegleria','earlycolon'].includes(c.id))assert.deepEqual(sections,[1],c.id);
   if(['hip-fracture','gout','cppd','endocarditis','pfe','myxoma','sm','mastocytoma','nlphl','acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','oa','ra','psoriasis','eczema','pv','et','pre-pmf','pmf','cml','mfs','lgfms','wdlps','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','mcl','sll','nmzl','lpl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
-  if(['mtc','men2a','pannet','parathyroid-hyperplasia','cortical-tuber','subependymal-nodule','aml-renal','pheochromocytoma','cmtc','dicer1','ppb','cystic-nephroma','slct','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma'].includes(c.id))assert.deepEqual(sections,[0],c.id);
+  if(['mtc','men2a','pannet','gastrinoma','parathyroid-hyperplasia','cortical-tuber','subependymal-nodule','aml-renal','pheochromocytoma','cmtc','dicer1','ppb','cystic-nephroma','slct','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(c.id==='nf2')assert.deepEqual(sections,[0,2],c.id);
   if(c.id==='ependymoma')assert.deepEqual(sections,[2],c.id);
   if(c.id==='gorlin')assert.deepEqual(sections,[1,0],c.id);
@@ -188,8 +188,8 @@ for(const [id,finding,part] of [
 }
 E.setPathology('');
 assert.throws(()=>E.setPathology('unknown'),RangeError);
-// The underlying tissue stays in place. Only AFB resolves a bacillus
-// that cannot be identified among the necrotic debris on H&E.
+// The underlying tissue stays in place. Some stains reveal structures
+// that cannot be identified on H&E alone.
 // The original amyloid fields all point directly into extracellular deposits.
 assert.throws(()=>E.setStain('unknown'),RangeError);
 const amyloid=cases.find(c=>c.id==='amyloid');
@@ -209,6 +209,12 @@ for(const c of selected.filter(c=>c.stains))for(const sex of [0,1])for(const s o
     if(stain==='afb'&&s.id==='acid-fast-bacilli'){
       assert.equal(base.part,'Tuberculosis · caseous necrosis');
       assert.equal(part,'Acid-fast bacillus')
+    }else if(stain==='prolactin'&&s.id==='pituitary-lactotrophs'){
+      assert.equal(base.part,'PitNET · compressed anterior lobe');
+      assert.equal(part,'PitNET · residual lactotroph')
+    }else if(stain==='prolactin'&&['pituitary-margin','pituitary-reticulin','pituitary-prolactin'].includes(s.id)){
+      assert.equal(base.part,'PitNET · sheets of tumor cells');
+      assert.equal(part,'PitNET · Golgi staining')
     }else assert.equal(part,base.part);
     if(c===amyloid&&!['renal-comparison','marrow-clone','plasma-cell'].includes(s.id)&&
        (stain==='congo'||stain==='polarized'))assert(stain==='congo'?r-g>85&&r-b>90:g>65&&g>r&&g>b,s.id+' '+stain);
@@ -417,7 +423,7 @@ const markers={
   'cortical-tuber':/Cortical tuber · /,'subependymal-nodule':/Subependymal nodule · /,
   men1:/Parathyroid hyperplasia · /,men2a:/Medullary thyroid carcinoma · /,men2b:/Medullary thyroid carcinoma · /,
   'parathyroid-hyperplasia':/Parathyroid hyperplasia · /,mtc:/Medullary thyroid carcinoma · |C-cell hyperplasia/,
-  pannet:/Pancreatic neuroendocrine tumor · /,pitnet:/PitNET · /,'mucosal-neuroma':/Mucosal neuroma · /,
+  gastrinoma:/Duodenal gastrinoma · /,pannet:/Pancreatic neuroendocrine tumor · /,pitnet:/PitNET · /,'mucosal-neuroma':/Mucosal neuroma · /,
   cmtc:/CMTC · /,'aml-renal':/Angiomyolipoma/i,angiofibroma:/Facial angiofibroma · /,pheochromocytoma:/Pheochromocytoma/i,
   'renal-vhl':/Clear cell (?:RCC|renal cell carcinoma)|Renal cyst/,
   'serous-cystadenoma':/Serous cystadenoma|Simple pancreatic cyst/,
@@ -459,6 +465,10 @@ const findings=new Map([
   ['pannet/pancreatic-nodules','organoid nests'],['pannet/compressed-acini','fibrous pseudocapsule'],
   ['pannet/organoid-nests','organoid nests'],['pannet/stippled-chromatin','tumor cell'],
   ['pannet/pannet-chromogranin','organoid nests'],['pannet/pancreatic-microadenoma','trabeculae'],['pannet/islet-control','trabeculae'],
+  ['gastrinoma/duodenal-gastrinomas','organoid nests'],['gastrinoma/gastrinoma-margin','organoid nests'],
+  ['gastrinoma/gastrinoma-nests','organoid nests'],['gastrinoma/gastrinoma-gastrin','organoid nests'],
+  ['gastrinoma/gastrinoma-second','trabeculae'],
+  ['pitnet/pituitary-prolactin','sheets of tumor cells'],['pitnet/pituitary-lactotrophs','compressed anterior lobe'],
   ['pitnet/pituitary-microadenoma','sheets of tumor cells'],['pitnet/pituitary-reticulin','sheets of tumor cells'],
   ['mtc/mtc-thyroid','tumor nests'],['mtc/mtc-margin','entrapped follicle'],['mtc/mtc-calcitonin','tumor nests'],
   ['mtc/mtc-amyloid','stromal amyloid'],['mtc/mtc-congo','stromal amyloid'],['mtc/mtc-polarized','stromal amyloid'],

@@ -127,6 +127,8 @@ function colEpi(q,dl,te,px,cw,gob,sA,Ecyt,v,iel){
   const shift=lymph?10.8+1.3*h:isGob?3.2+1.2*z:4+2.3*h;
   const dn=dl-te+shift,u=f+(z-0.5)*cw*0.17+dn*(h-0.5)*0.27;
   H+=mix(0.18,nucl(dn,u,isGob?2.8:3.65,cw*(0.266+0.076*h),1,0,px,1.87+0.27*z,0.31),det(px,1.5,5));
+  if(stainMode==='gastrin'&&px<6&&!isGob&&!lymph&&gLab==='Crypt of Lieberkühn'&&gOrg==='Duodenum')
+    duodenalGCell(c,sA,f,dl,te,px);
   if(lymph&&px<5){
     const m=det(px,1.5,5),base=dl-te+3.36,c=aa(3.04-hyp(base,f),px);
     if(c>0.5&&m>0.5)gLab='Intraepithelial lymphocyte';
@@ -397,6 +399,23 @@ function mucousGlands(u,g,px,tm,k,h,z,probe){
   const n=du>=0||g+f>D+26?nucl(basal-3.8,f,mix(2.8,1.9,a),2.4,1,0,px,1.95,0.3):0;
   const fill=1.8*(h2(c,i,151)-0.5)*w;
   oE+=mix(0.12,0.48,sstep(9,4,basal+fill));oH+=0.04+mix(mix(0.42,0.29,a)*sstep(8,5,basal),n,w);
+  if(stainMode==='gastrin'&&pyl&&g>D+34&&px<12){
+    // Select whole cells in the glands below the pits. On a round
+    // profile the two ends of the angular count share one nucleus.
+    const cell=ring&&c===-7?6:c,s=(cell+0.5)*7-(lipR*PI/2+end-lip),
+      depth=ring?tm-75-15*b:end+mn(0,mn(s,PI*R-s));
+    if(depth>D+38&&h2(cell,i,14801)<0.057-0.036*sstep(0.73,0.92,depth/tm)){
+      // The granular base flanks the blue nucleus. A slender process
+      // tapers toward the lumen and often leaves the section.
+      const j=h2(cell,i,14802),tip=sstep(4,10+3*j,basal),skew=h2(cell,i,14804)-0.5,
+        side=abs(f+skew*tip*2.4+0.32*speck(gX/3,gY/4)),
+        width=3.18-(1.96+0.84*j)*tip-0.8*sstep(2,0,basal),
+        body=aa(width-side,px+0.52)*aa(basal-0.14-0.09*f*f,px+0.48)*sstep(17-7*j,14-7*j,basal),
+        granules=det(px,0.44,2.2)*0.43*speck(gX*1.42,gY*1.49);
+      if(body>0||nM>0)gLab='Gastrin-positive G cell';
+      oMarker=det(px,4,12)*body*(1-nM)*c01(0.60+0.44*h2(cell,i,14803)-0.29*tip+granules)
+    }
+  }
 }
 // Find both lips on the shared surface. Halfway round a turn the outlines are
 // a quarter of the blend distance away (0.375 mm at the bladder, see mrgG).

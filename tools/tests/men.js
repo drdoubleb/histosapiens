@@ -74,11 +74,53 @@ for(const sex of [0,1]){
   brown(14323.8,696417.5,true);brown(14326.2,696415.8,false);
   assert.match(point(33050,703030).part,/organoid nests/);
   assert.equal(point(24500,699200).part,'Lumen');
+  // The two duodenal tumors displace the lining and spare the deep
+  // muscle. Only the duodenal tumors express gastrin in this example.
+  spared(0,'men1',[[12000,666000],[15000,668500],[12000,670300]]);
+  assert.match(point(12000,669310).part,/Villus/);
+  E.setPathology('');assert.equal(point(12000,669310).part,'Lumen');
+  for(const id of ['men1','gastrinoma']){
+    E.setPathology(id);
+    assert.equal(point(12600,666580).part,'Brunner glands');
+    assert.equal(point(12000,666000).part,'Muscularis propria');
+    assert.equal(point(11986,668821).part,'Crypt of Lieberkühn');
+    for(const mode of ['gastrin','chga']){
+      E.setStain(mode);
+      brown(12019,667585,true);brown(8800,668563,true);
+      brown(12019,667591,false);brown(11985,667585,false);brown(12600,666580,false);
+      if(id==='men1')brown(24856,693856.9,mode==='chga')
+    }
+    E.setStain('gastrin');
+    assert.equal(point(11986,668821).part,'Gastrin-positive G cell');
+    brown(11986,668821,true);E.setStain('')
+  }
+  E.setStain('gastrin');
+  const {x,y}=E.stains.get('gastrin').example;
+  for(const id of ['men1','']){
+    E.setPathology(id);
+    assert.equal(point(x*1000,y*1000).part,'Gastrin-positive G cell');
+    brown(x*1000,y*1000,true);brown(48323,673931,false);brown(48331,673927,false)
+  }
   spared(1,'men1',[[-11000,112000],[-94770,175512]]);
   E.setStain('reticulin');
   const acini=silver(-17500,112080),tumor=silver(-16910,112080);
   assert(acini>0.08&&tumor>0.002&&tumor<acini/4,'reticulin persists mainly along tumor vessels');
   E.setPathology('');assert(silver(-16910,112080)>0.06);
+  // Prolactin concentrates at one pole of tumor cells. Normal and
+  // compressed acini contain a mixed population of endocrine cells.
+  E.setStain('prolactin');
+  assert.equal(point(-15603,112085).part,'Lactotroph');
+  brown(-15603,112085,true);brown(-15610,112081,false);
+  for(const id of ['men1','pitnet']){
+    E.setPathology(id);
+    assert.equal(point(-15598,112080).part,'PitNET · Golgi staining');
+    assert.equal(point(-17304,112078).part,'PitNET · residual lactotroph');
+    brown(-15598,112080,true);brown(-17304,112078,true);
+    brown(-15609,112081,false);brown(-15612,112081,false);
+    brown(-15636,112081,false);brown(-10800,112081,false);
+    E.setStain('chga');brown(-15609,112081,true);
+    E.setStain('prolactin')
+  }
   spared(1,'men2a',[[-15600,112080],[-94770,175512],[-95000,172200]]);
   spared(1,'men2b',[[-15600,112080],[-95100,176412],[-94780,173520]]);
   assert.match(point(-95000,172200).part,/perineurium/);

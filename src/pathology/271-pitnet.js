@@ -1,16 +1,20 @@
 register([
-  {id:'pitnet',name:'Pituitary neuroendocrine tumor',short:'PitNET',detail:'Anterior pituitary · microadenoma',type:'Individual lesions',system:'Endocrine',
-    aliases:'PitNET pituitary adenoma microadenoma pars distalis adenohypophysis MEN1 multiple endocrine neoplasia reticulin chromogranin A CgA',
-    summary:'A small tumor distorts the anterior pituitary. The reticulin stain helps to distinguish it from a focus of hyperplasia, which would retain the acinar framework. The cell lineage and hormonal function are unspecified.',
-    stains:['reticulin','chga'],
+  {id:'pitnet',name:'Prolactinoma (lactotroph PitNET)',short:'Prolactinoma',detail:'Anterior pituitary · microadenoma',type:'Individual lesions',system:'Endocrine',
+    aliases:'PitNET pituitary neuroendocrine tumor pituitary adenoma microadenoma pars distalis adenohypophysis MEN1 multiple endocrine neoplasia reticulin chromogranin A CgA prolactin PRL sparsely granulated lactotroph hyperprolactinemia Golgi',
+    summary:'In this example, a lactotroph microadenoma and persistent hyperprolactinemia support a prolactinoma. The stain shows stored hormone. Clinical assessment and serum testing help exclude other causes of raised prolactin, including medications and pituitary stalk compression.',
+    stains:['prolactin','reticulin','chga'],
     stops:[
-      {id:'pituitary-microadenoma',t:"Pituitary microadenoma",site:"PitNET",x:-15.6,y:112.08,w:15300,h:9200,pl:1,
+      {id:'pituitary-microadenoma',t:"Pituitary microadenoma",site:"Prolactinoma",x:-15.6,y:112.08,w:15300,h:9200,pl:1,
         s:"Find the rounded purple nodule in the anterior lobe. The paler posterior lobe on the right and the stalk above it are spared. A pituitary tumor under 10 mm is called a microadenoma."},
       {id:'pituitary-margin',t:"Compressed anterior lobe",x:-17.19,y:112.08,w:1420,pl:1,
         s:"At left, mixed pink and purple cells of the residual gland crowd along the curved border. Compare them with the more uniform cells to the right."},
       {id:'pituitary-reticulin',t:"Interrupted reticulin network",x:-17.19,y:112.08,w:930,pl:1,stain:'reticulin',
-        s:"Black fibers outline small groups of cells in the residual gland. Within the tumor the acinar pattern disappears, leaving delicate strands along vessels. Switch to Normal to follow the network across the field."},
+        s:"Black fibers outline small groups of cells in the residual gland. Within the tumor the acinar pattern disappears, leaving delicate strands along vessels. Hyperplasia would expand the acini while preserving their reticulin framework."},
       {id:'pituitary-cells',t:"Monotonous cell population",x:-15.608,y:112.081,w:232,pl:1,
-        s:"Sheets of cells with round to oval nuclei and finely granular chromatin surround thin vessels. Switch to CgA for variable cytoplasmic staining. Hormone and transcription factor stains would help assign a lineage."}
+        s:"Sheets of cells with round to oval nuclei and finely stippled chromatin surround thin vessels. The pale cytoplasm is typical of a sparsely granulated lactotroph tumor. CgA staining varies between cells."},
+      {id:'pituitary-prolactin',t:"Prolactin in the Golgi region",x:-15.598,y:112.08,w:141,pl:1,stain:'prolactin',
+        s:"Look for brown dots and crescents beside the blue nuclei. This Golgi pattern is typical of sparsely granulated lactotroph tumors. Switch to CgA to see more widespread cytoplasmic staining."},
+      {id:'pituitary-lactotrophs',t:"Residual lactotrophs",x:-17.304,y:112.078,w:424,pl:1,stain:'prolactin',
+        s:"In the compressed anterior lobe, scattered lactotrophs show broader cytoplasmic staining among unstained cells. Compare the many small deposits in the tumor on the right. Switch to Normal to see the distribution before compression."}
     ]}
 ]);
