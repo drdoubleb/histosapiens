@@ -524,6 +524,7 @@ function urinaryPole(x,y,px,u,v,cap,seed){
   oE+=0.036+(0.53+brush*(0.57+0.17*speck(x/8,y/8)))*cell+0.27*basal;
   oE+=0.28*line(abs(apex+0.97),1.65,px+1.44)*secFibre*brush;
   oH+=0.039*cell+mix(0.089*cell,hn,det(px,1.5,5));
+  if(tubuleStain)oMarker=renalTubuleDAB(x,y,px,true,false,cell*brush,hn,0.52);
   gLab=u<14?'Urinary pole':'Proximal tubule';
   return -1}
 // A fitted profile beside a corpuscle may lose part of its wall to either
@@ -541,7 +542,7 @@ function besideGlom(x,y,r,pole,urinary,seed){
   return true}
 function renalCortex(x,y,px,o,dep,jz){ // jz: near the medulla; a tubule or glomerulus then belongs to the cortex only if its own centre does (returns false otherwise)
   gLab='Renal cortex';
-  if(px>150){oE+=RCE;oH+=RCH;return}
+  if(px>150){oE+=RCE;oH+=RCH;if(tubuleStain)oMarker=renalCortexMean();return}
   voro(x,y,650,0.85,80);
   const gi=vI,gj=vJ,gh=h2(gi,gj,81),gDx=vDx,gDy=vDy;
   let r=vF,R=0,pole=false,urinary=false,u=0,v=0,pb=1e6;
@@ -616,6 +617,7 @@ function renalCortex(x,y,px,o,dep,jz){ // jz: near the medulla; a tubule or glom
       const grain=secFibre?0.15*speck(profX*u+ti,profY*u+tj)+0.084*speck(x*0.47,y*0.47):0;
       e=0.055+ap*((prox?1.102:0.727)+0.22*tint+0.137*(f-0.5)+grain*secFibre)+0.28*basal;
       if(prox)e+=0.24*line(abs(apex+0.68*brush+0.91),1.65,px+1.44)*secFibre;
+      if(tubuleStain)oMarker=renalTubuleDAB(x,y,px,prox,tt>=0.9,ap,hn,f);
       h=0.012+ap*(0.025+0.057*basal)+mix(0.072*ap,hn*sstep(-2.85,0.45,apex),w)*sstep(0.92,2.04,b);
     }else gLab='Interstitium';
     if(px<4&&b0<9.5&&b===vBS){
@@ -629,7 +631,7 @@ function renalCortex(x,y,px,o,dep,jz){ // jz: near the medulla; a tubule or glom
           const wt=det(px,1.7,4);
           if((c>>>16)<11300){
             const red=redCut(dy*vNx-dx*vNy,dx*vNx+dy*vNy,px,3.17,hi(i,j,96),0.91),m=redSection.mask*wt;
-            if(m>0){gLab='Peritubular capillary';oR+=1.36*red*wt;e*=1-m*0.62;h*=1-m*0.76}
+            if(m>0){gLab='Peritubular capillary';if(tubuleStain)oMarker*=1-m;oR+=1.36*red*wt;e*=1-m*0.62;h*=1-m*0.76}
           }else h+=wt*nucl(dx,dy,1.12,3.51,vNx,vNy,px,1.82,0.28);
         }
       }
@@ -654,6 +656,10 @@ function renalCortex(x,y,px,o,dep,jz){ // jz: near the medulla; a tubule or glom
       if(stainMode==='lambda')oMarker=0.68*cast*wl;
       if(cast>0.47)gLab='Myeloma · fractured cast'
     }else if(rr<rl)E=0.02;else{E=0.6;H=0.04+0.08}}
+  if(tubuleStain){
+    const signal=b<1.1?0:renalTubuleDAB(x,y,px,tt<0.66,tt>=0.9,c01(E/(tt<0.66?1:0.6)),0,h2(ti,tj,94));
+    oMarker=mix(renalCortexMean(),signal,wl)
+  }
   oE+=mix(RCE,E,wl);oH+=mix(RCH,H,wl);
 }
 // Long sections share the same moving boundary with the next tubule. Select the strip
@@ -785,6 +791,7 @@ function medSection(x,y,px,u,v,sc,pk,congestion){
   // Medullary epithelium and endothelium are internal nuclear controls
   // in both views. The red cells in the vasa recta have no nuclei.
   if(stainMode==='ini1')ini1Control(hn?0.97*nM:0,(narrow?0.068:0.105)*base*cell,det(px,1.75,5));
+  if(stainMode==='ck7'&&ty<0.35)oMarker=renalTubuleDAB(x,y,px,false,true,base*cell,hn,0.56+0.34*t);
   if(ty<0.35&&cell<1&&pathOn('myeloma'))mmDuctCast(x,y,px,u,k,pk,dl,dr,base*(1-cell));
 }
 function renalMedulla(x,y,px,o,prepared,congestion=0){
@@ -804,6 +811,7 @@ function renalMedulla(x,y,px,o,prepared,congestion=0){
   oH=mix(stainMode==='ini1'?0.45*h:h,oH,w);
   oR=mix(RMR,oR,w);
   if(stainMode==='ini1')oMarker=mix(0.042+0.054*packing,oMarker,w);
+  if(stainMode==='ck7')oMarker=mix(0.11+0.08*packing,oMarker,w);
 }
 // Widen a collecting duct at the area cribrosa. Use the two edges of the
 // same duct all the way to its opening and displace adjacent strips with it.
@@ -820,6 +828,7 @@ function terminalDuct(x,y,px){
   const n=nucl((t-floor(t)-0.5)*10.7,d-1-wall*0.5,2.88,2.75+0.8*flare,1,0,px,1.85,0.4);
   oE+=0.055+0.45*f;oH+=0.03*f+mix(0.14*f,n,det(px,1.6,6));
   if(stainMode==='ini1')ini1Control(0.97*nM,0.13*f,det(px,1.6,6));
+  if(stainMode==='ck7')oMarker=renalTubuleDAB(x,y,px,false,true,f,n,0.59);
   return true}
 // One pyramid per kidney is sectioned through its papilla and minor calyx.
 // Work in mm along that pyramid. Carve a recess from the pelvis, then let

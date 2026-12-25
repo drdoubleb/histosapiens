@@ -758,7 +758,48 @@ Switch to **Normal** at the [iliac deposit](https://www.drdoubleb.com/histosapie
 
 The iliac deposit contains cribriform nests. In the more densely sclerotic [rib deposit](https://www.drdoubleb.com/histosapiens/#case=pca&finding=rib-acini), look for small, separate acini in the remaining marrow spaces. Both patterns can be traced back to the prostate.
 
-## Clear cell renal cell carcinoma
+## Renal tumors
+
+Start at the [left upper pole](https://www.drdoubleb.com/histosapiens/#case=oncocytoma&finding=left-upper-pole). Switch among six separate examples while keeping the same field, magnification and stain. At the [pushing margin](https://www.drdoubleb.com/histosapiens/#case=oncocytoma&finding=renal-pseudocapsule), follow the compressed tubules along the fibrous rim. Switch to **Normal** to see the original cortex. Only the conventional clear cell RCC example extends into the renal vein.
+
+![Normal kidney above and oncocytoma below at the upper pole, compressed cortex and stellate scar](renal-scar.webp)
+
+The links in the table open matched fields for three pairs of tumors. These are the staining patterns in the illustrated cases. Expression varies in practice, and a single marker can be shared by several tumors.
+
+| Tumor | CK7 | CD117 | CAIX | AMACR | TFE3 |
+| --- | --- | --- | --- | --- | --- |
+| [Chromophobe RCC](https://www.drdoubleb.com/histosapiens/#case=chromophobe&finding=renal-ck7) | Widespread | Positive | − | − | − |
+| [Oncocytoma](https://www.drdoubleb.com/histosapiens/#case=oncocytoma&finding=renal-ck7) | Scattered cells | Positive | − | − | − |
+| [Papillary RCC](https://www.drdoubleb.com/histosapiens/#case=prcc&finding=renal-amacr) | Diffuse | − | − | Granular, diffuse | − |
+| [TFE3-rearranged RCC](https://www.drdoubleb.com/histosapiens/#case=tfe3rcc&finding=renal-amacr) | − | − | − | Patchy | Strong nuclear |
+| [Clear cell RCC](https://www.drdoubleb.com/histosapiens/#case=rcc&finding=renal-caix) | Rare cells | − | Complete membranes | − | − |
+| [Clear cell papillary renal cell tumor](https://www.drdoubleb.com/histosapiens/#case=ccprct&finding=renal-caix) | Diffuse | − | Open toward lumen | − | − |
+
+Use the adjacent tubules as internal controls. [CK7](https://pmc.ncbi.nlm.nih.gov/articles/PMC6559932/#f1) highlights distal tubules and collecting ducts. [AMACR](https://pmc.ncbi.nlm.nih.gov/articles/PMC4360917/#F4) highlights proximal tubules. The weaker [CD117 staining of cortical tubules](https://pmc.ncbi.nlm.nih.gov/articles/PMC1770298/#f1) varies with the assay.
+
+### Chromophobe RCC and oncocytoma
+
+Compare the [wrinkled nuclei](https://www.drdoubleb.com/histosapiens/#case=chromophobe&finding=renal-cells), perinuclear halos and occasional [binucleate cells](https://www.drdoubleb.com/histosapiens/#case=chromophobe&finding=binucleate-cell) of classic chromophobe RCC with the round nuclei and finely granular pink cytoplasm of oncocytoma. A [stellate scar](https://www.drdoubleb.com/histosapiens/#case=oncocytoma&finding=stellate-scar) can occur in oncocytoma and other renal tumors.
+
+![Chromophobe RCC in broad sheets above and oncocytoma in smaller nests below, followed by nuclear detail, CK7 and CD117](renal-oncocytic.webp)
+
+Both tumors show [CD117 along cell membranes and in the cytoplasm](https://pmc.ncbi.nlm.nih.gov/articles/PMC6025761/#F3). Compare the distribution of [CK7](https://pmc.ncbi.nlm.nih.gov/articles/PMC6025761/#F4) away from the scar. Look for isolated brown cells in the oncocytoma. More extensive staining can occur [near areas of sclerosis](https://pmc.ncbi.nlm.nih.gov/articles/PMC6815563/#fig5).
+
+### Papillary RCC and TFE3-rearranged RCC
+
+In classic low-grade papillary RCC, small cells line branching cores containing vessels and [foamy macrophages](https://www.drdoubleb.com/histosapiens/#case=prcc&finding=foamy-macrophages). [AMACR](https://pmc.ncbi.nlm.nih.gov/articles/PMC7139472/#cancers-12-00602-f002) follows the epithelium. In the less common TFE3-rearranged RCC, look for larger clear and eosinophilic cells with prominent nucleoli, and for [solid nests](https://www.drdoubleb.com/histosapiens/#case=tfe3rcc&finding=tfe3-nests) beside the papillae. Both examples contain laminated psammoma bodies.
+
+![Papillary RCC above and TFE3-rearranged RCC below, showing papillae, tumor cells, granular AMACR and nuclear TFE3](renal-papillary.webp)
+
+At [Nuclear TFE3](https://www.drdoubleb.com/histosapiens/#case=tfe3rcc&finding=nuclear-tfe3), compare the brown tumor nuclei with the pale vascular cores. [Strong nuclear staining](https://pmc.ncbi.nlm.nih.gov/articles/PMC8668609/#f1) supports a rearrangement but cannot establish it on its own. This case assumes molecular confirmation. A break-apart FISH assay or an RNA fusion test can provide that evidence.
+
+### Clear cell papillary renal cell tumor and clear cell RCC
+
+Find a lumen in the [clear cell papillary tumor](https://www.drdoubleb.com/histosapiens/#case=ccprct&finding=renal-cells). In this indolent tumor, bland nuclei line up toward the lumen. Switch to CAIX and trace the [cup-shaped staining](https://pmc.ncbi.nlm.nih.gov/articles/PMC12129604/#his15436-fig-0001) along the basal and lateral membranes. The luminal edge stays open. Select **ccRCC** to see [complete membrane outlines](https://pmc.ncbi.nlm.nih.gov/articles/PMC7139472/#cancers-12-00602-f001) around clear cells in capillary-rich nests.
+
+![Conventional clear cell RCC above and clear cell papillary renal cell tumor below, comparing architecture, nuclear position, CAIX and CK7](renal-clear.webp)
+
+### Clear cell renal cell carcinoma
 
 In the left upper pole, a pale mass with foci of hemorrhage displaces the usual pattern of cortex and medulla. Look inside the fibrous pseudocapsule for nests of polygonal cells. The thin branching vessels between the nests contain red cells. At higher power, the pale cytoplasm and distinct cell borders are easier to see.
 

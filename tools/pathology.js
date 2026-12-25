@@ -442,6 +442,8 @@ const markers={
   gct:/Giant cell tumor/,abc:/Aneurysmal bone cyst/,scd:/Sickle cell disease|Renal medullary carcinoma/,
   idc:/Invasive ductal carcinoma|Ductal carcinoma in situ|Metastatic breast carcinoma/,
   rcc:/Clear cell (?:RCC|renal cell carcinoma)/i,
+  chromophobe:/Chromophobe RCC · /,oncocytoma:/Oncocytoma · /,
+  prcc:/Papillary RCC · /,tfe3rcc:/TFE3 RCC · /,ccprct:/Clear cell papillary tumor · /,
   athero:/Atheroma|Atherosclerosis/,
   fl:/Follicular lymphoma/,mcl:/MCL · /,sll:/CLL\/SLL · /,nmzl:/NMZL · /,lpl:/LPL · /,
   aml:/myeloblast|Auer rod/i,
@@ -459,6 +461,10 @@ const pdacAnatomy=new Map([
 // Check the specific architecture at the center of selected fields. An
 // undifferentiated patch labelled only by case would also pass markers.
 const findings=new Map([
+  ['chromophobe/binucleate-cell','binucleate cell'],['oncocytoma/stellate-scar','stellate scar'],
+  ['oncocytoma/renal-ck7','oncocyte'],['prcc/foamy-macrophages','foamy macrophages'],
+  ['prcc/papillary-calcification','psammoma body'],['tfe3rcc/tfe3-calcification','psammoma body'],
+  ['tfe3rcc/nuclear-tfe3','tumor cell'],['ccprct/renal-caix','tubular lumen'],
   ['men1/men-neck','chief cells'],['men2a/men-neck','tumor nests'],['men2b/men-neck','tumor nests'],
   ['parathyroid-hyperplasia/parathyroids','chief cells'],['parathyroid-hyperplasia/parathyroid-chief-cells','chief cells'],
   ['parathyroid-hyperplasia/parathyroid-chromogranin','chief cells'],['parathyroid-hyperplasia/parathyroid-interface','compressed thyroid · Colloid'],

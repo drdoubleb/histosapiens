@@ -232,6 +232,17 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await desktop.click('#comparison [data-compare=lgfms]');await at(desktop,'lgfms',fishFrame);
     await updated({case:'lgfms',finding:null,normal:null,stain:null});
     assert.equal(await desktop.evaluate(()=>histo.stain()),'');
+    // Follow a public ccRCC link through all six tumors and back.
+    await hash('case=rcc&finding=clear-cell-morphology&stain=caix');
+    const pole=await read(desktop);
+    for(const id of ['chromophobe','oncocytoma','prcc','tfe3rcc','ccprct','rcc']){
+      await desktop.click('#comparison [data-compare='+id+']');
+      await at(desktop,id,pole);
+      await updated({case:id,finding:id==='rcc'?'clear-cell-morphology':'renal-cells',stain:'caix',x:null});
+      assert.ok(await desktop.locator('#comparison button:visible,#stains button:visible').evaluateAll(buttonsFit))
+    }
+    await desktop.click('#showNormal');await at(desktop,'',pole);
+    await updated({case:'rcc',finding:'clear-cell-morphology',normal:'1',stain:'caix'});
     // All three MEN tours open on the same neck section. The two
     // RET-associated cases also share the calcitonin field.
     await hash('case=men1&finding=men-neck');
@@ -248,6 +259,8 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await updated({case:'men1',finding:null,stain:null});
     // A named finding opens with its teaching stain, including on a shared link.
     for(const [id,finding,stain] of [
+      ['chromophobe','renal-ck7','ck7'],['oncocytoma','renal-cd117','cd117'],
+      ['prcc','renal-amacr','amacr'],['tfe3rcc','nuclear-tfe3','tfe3'],['ccprct','renal-caix','caix'],
       ['men1','pituitary-prolactin','prolactin'],['pitnet','pituitary-lactotrophs','prolactin'],
       ['men1','gastrinoma-gastrin','gastrin'],['gastrinoma','gastrinoma-second','gastrin'],
       ['men1','pituitary-reticulin','reticulin'],['men1','pannet-chromogranin','chga'],

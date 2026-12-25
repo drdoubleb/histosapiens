@@ -3,7 +3,14 @@
 function renalCarcinoma(kid,vein){
   const field=mkShape([51,697,89,697,89,729,64,750,24,752,24,741,49,739],2,1);
   NEW(add('Kidney',field,0,rccField,{path:'rcc',tcl:rccPrepare,vein,kid}));
-  ORG.splice(ORG.indexOf(kid),0,ORG.pop())
+  ORG.splice(ORG.indexOf(kid),0,ORG.pop());
+  const upper=mkShape([52,698,88,698,88,726,52,726],2,1);
+  for(const path of renalMassIds){
+    const prefix=path==='chromophobe'?'Chromophobe RCC':path==='oncocytoma'?'Oncocytoma':
+      path==='prcc'?'Papillary RCC':path==='tfe3rcc'?'TFE3 RCC':'Clear cell papillary tumor';
+    NEW(add('Kidney',upper,0,renalMassField,{path,tcl:renalMassPrepare,kid,prefix}));
+    ORG.splice(ORG.indexOf(kid),0,ORG.pop())
+  }
 }
 
 function rccPrepare(o){
@@ -33,11 +40,11 @@ function rccFits(o,x,y,r){
 }
 // Carry a cortical margin around whole glomeruli in both the sporadic
 // and familial cases. The fibrous wall follows the displaced edge.
-function renalContour(x,y,D,o){
+function renalContour(x,y,D,o,X=x,Y=y){
   voro(x,y,650,0.85,80);
   if(vF<156&&h2(vI,vJ,81)<0.72){
     const r=mn(86+24*h2(vI,vJ,82),cellInr(vI,vJ,650,0.85,80)-14)+16,
-      outside=sdf(o.tumour,(x-vDx)/1000,(y-vDy)/1000)>0;
+      outside=sdf(o.tumour||renalMassShape,(X-vDx)/1000,(Y-vDy)/1000)>0;
     D=outside?sMin(D,vF-r,23):sMax(D,r-vF,23)
   }
   return D
@@ -127,23 +134,29 @@ function rccNests(x,y,px,pink,margin,label,shell){
         if(h2(vI+k,vJ,2653)<0.64)n=nucl(arc,b-0.93,4.53,0.92,1,0,px,2.05,0.29)
       }
       oE+=0.54;oH+=mix(0.21,0.041+n,cells)
-    }else rccClearCell(x,y,px,margin,cells,pink,shell)
+    }else rccClearCell(x,y,px,margin,cells,pink,shell,b-1.86)
   }
   if(nests<1){
+    if(stainMode==='caix')oMarker=mix(0.261+0.033*pink,oMarker,nests);
+    if(stainMode==='ck7')oMarker=mix(0.009,oMarker,nests);
     oH=mix(0.107,oH,nests);oE=mix(0.181+0.164*pink,oE,nests);oY=mix(0.038,oY,nests)
   }
 }
 
 // The clear cytoplasm retains a distinct membrane. More eosinophilic
 // granular cells occur both singly and in groups among the clear cells.
-function rccClearCell(x,y,px,margin,fine,pink,shell){
+function rccClearCell(x,y,px,margin,fine,pink,shell,bed){
   let e=0.105+0.234*pink,h=0.12;
+  const ca=stainMode==='caix',ck=stainMode==='ck7';
+  if(ca)oMarker=0.351+0.036*pink;
+  if(ck)oMarker=0.012;
   if(fine){
     unitBorder(0.8*x+0.6*y,0.8*y-0.6*x,20.1,0.77,2646);
     const i=vI,j=vJ,dx=vDx,dy=vDy,z=h2(i,j,2647),u=h2(i,j,2648),a=h2(i,j,2649),
       rad=mn(cellInr(i,j,20.1,0.77,2646)-0.35,4.73+1.46*a),
       granular=c01(pink+0.75*sstep(0.87,1,z)),
       membrane=line(vB,0.55,px),halo=sstep(9.8,4.8,vF);
+    const wall=ca?mn(vB,mn(bed,margin)):0;
     let n=0;
     const cx=x-0.8*dx+0.6*dy,cy=y-0.8*dy-0.6*dx;
     if(vF<rad+px&&z>0.05&&rccBed(cx,cy)>1.86+1.24*rad&&
@@ -151,6 +164,8 @@ function rccClearCell(x,y,px,margin,fine,pink,shell){
       (margin>20||rccSeptum(cx,cy,vnoise(cx/432,cy/380,2634))>1.36*rad)){
       n=nucl(dx,dy,rad,rad*(0.82+0.16*z),cos(PI*u),sin(PI*u),px,1.85+0.44*z,0.56+0.44*a)
     }
+    if(ca)oMarker=mix(oMarker,renalCAIX(x,y,px,wall,0.93+0.25*(z-0.5),n?nM:0),fine);
+    if(ck)oMarker=mix(oMarker,h2(i,j,15702)<0.019?(0.51+0.29*a)*(n?1-0.94*nM:1):0,fine);
     e=mix(e,0.023+0.046*u+0.29*granular+(0.066+0.18*granular)*speck(x/2.1,y/2.7)+
       0.29*membrane+0.138*halo-0.06*mn(1,n),fine);
     h=mix(h,0.016+0.044*membrane+n,fine)
