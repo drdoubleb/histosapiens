@@ -395,6 +395,7 @@ const markers={
   'cafe-au-lait':/Café-au-lait macule · /,lisch:/Lisch nodule · /,
   'cutaneous-neurofibroma':/Cutaneous neurofibroma · /,'plexiform-neurofibroma':/Plexiform neurofibroma · /,
   'vestibular-schwannoma':/Vestibular schwannoma · /,meningioma:/(?:Meningioma|Dural tail) · /,ependymoma:/Ependymoma · /,
+  cin1:/CIN1 · /,cin3:/CIN3 · /,cervixscc:/(?:HSIL|Cervical SCC) · /,
   hgsc:/(?:High-grade serous carcinoma|Metastatic serous carcinoma|STIC) · /,
   pv:/PV · /,et:/ET · /,'pre-pmf':/Pre-PMF · /,pmf:/PMF · /,cml:/CML · /,
   porokeratosis:/Porokeratosis · /,alopecia:/Alopecia areata · /,'lichen-sclerosus':/Lichen sclerosus · /,
@@ -449,6 +450,9 @@ const pdacAnatomy=new Map([
 // Check the specific architecture at the center of selected fields. An
 // undifferentiated patch labelled only by case would also pass markers.
 const findings=new Map([
+  ['cin1/surface','binucleated koilocyte'],['cin1/interface','lower third atypia'],
+  ['cin3/surface','high-grade squamous dysplasia'],['cervixscc/margin','high-grade squamous dysplasia'],
+  ['cervixscc/invasive-front','invasive nest'],['cervixscc/nest-rna','invasive nest'],
   ['osteoporosis/proximal-femur','expanded marrow space'],['osteoporosis/superior-cortex','thin cortex'],
   ['osteoporosis/trabecular-bridge','expanded marrow space'],['osteoporosis/lamellae','thin trabecula'],
   ['osteoporosis/lumbar-vertebra','thin trabecula'],['osteoporosis/vertebral-marrow','thin trabecula'],
@@ -866,6 +870,7 @@ if(selected.some(c=>c.id==='scd')){
 // lengths or different public names for the paired findings.
 for(const [group,expected,fields] of [
   ['knee-arthritis',['oa','ra'],['medial-compartment','bearing-surfaces']],
+  ['cervical-squamous',['cin1','cin3','cervixscc'],['anterior-lip','maturation','surface','margin','interface','p16','hpv-rna']],
   ['dermatitis',['psoriasis','eczema'],['plaque','rete']],
   ['crystal-arthritis',['gout','cppd'],['knee','crystal-shape','birefringence']],
   ['bone-density',['osteoporosis','osteopetrosis'],['proximal-femur','superior-cortex','trabecular-bridge','lamellae','lumbar-vertebra','vertebral-marrow']],
@@ -876,10 +881,10 @@ for(const [group,expected,fields] of [
   const pair=cases.filter(c=>c.compareGroup===group);
   assert.deepEqual(pair.map(c=>c.id),expected);
   if(group==='mitral')assert.deepEqual(pair.map(c=>c.stains),[['gram'],undefined]);
-  else assert.deepEqual(pair[0].stains,pair[1].stains);
+  else for(const c of pair.slice(1))assert.deepEqual(c.stains,pair[0].stains);
   for(const id of fields){
     const positions=pair.map(c=>{const {x,y,w,h,pl}=c.stops.find(s=>(s.compareId||s.id)===id);return [x,y,w,h,pl]});
-    assert.deepEqual(positions[0],positions[1],id)
+    for(const position of positions.slice(1))assert.deepEqual(position,positions[0],id)
   }
 }
 // Only tryptase is shared. The CD25 example is confined to systemic disease.

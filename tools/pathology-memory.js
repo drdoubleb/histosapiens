@@ -108,4 +108,10 @@ assert.ok(pfe.fan);
 ka();skin();
 assert.ok(!pfe.fan);
 assert.deepEqual(frond(),initialFrond);
+// Only the invasive example needs the cervical nest grid.
+const cervical=()=>sample('cervixscc',-11.27,882.46,1),initialCervical=cervical();
+assert.ok(ev('cervicalSCC.grid'));
+sample('cin1',-11.13,883.41,1);sample('cin3',-11.13,883.41,1);
+assert.ok(!ev('cervicalSCC.grid'));
+assert.deepEqual(cervical(),initialCervical);
 console.log('Pathology geometry released, shared and rebuilt consistently.');

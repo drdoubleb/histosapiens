@@ -146,6 +146,7 @@ Run individual scripts from the root with `node tools/<script>`. In [check.js](c
 | `moles.js` | Checks villous populations, the uterine cavity, myometrial invasion and outer wall preservation, p57 and restoration of normal tissue in all three mole comparisons. |
 | `hgsc.js` | Checks ovarian and peritoneal disease, preservation of the hepatic capsule and liver, architecture and nuclear p53 at each site. |
 | `stic.js` | Checks the right fimbrial lesion, intact stroma, mitotic figure and p53 contrast with adjacent epithelium. |
+| `tests/cervix.js` | Compares epithelial maturation, stromal invasion, p16 and high-risk HPV RNA signals on one cervical lip. Checks both margins, the opposite lip and adjacent glands. |
 | `mfs.js` | Checks superficial extension, cellularity, vessels, atypical cells and absence of MUC4 staining in myxofibrosarcoma. |
 | `lgfms.js` | Checks the intramuscular tumor, whorls, capillary arcades, collagen rosettes and the distribution of MUC4. |
 | `mpn.js` | Checks shared positions in PV, ET, pre-PMF, overt PMF and CML, the distribution of precursors, bone and fat, megakaryocyte size and clustering, CD61, silver-positive fibers and return to earlier cases. |
