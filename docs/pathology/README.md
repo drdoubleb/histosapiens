@@ -457,11 +457,17 @@ Find the nearly acellular pink material in the [center of the nodule](https://ww
 
 ### Plaque psoriasis
 
+Start on the outside of the left knee. At [the rete ridges](https://www.drdoubleb.com/histosapiens/#case=psoriasis&finding=rete), switch between **Psoriasis**, **Eczema** and **Normal**. In psoriasis, many ridges end at a similar depth. Compare the broad, rounded ends with shorter neighbors and look for ridges that lean to one side, as in [this section of a plaque](https://pmc.ncbi.nlm.nih.gov/articles/PMC11430214/#f0003).
+
 At the [upper edge of the plaque](https://www.drdoubleb.com/histosapiens/#case=psoriasis&finding=plaque), the surface rises and broad rete ridges extend into the dermis. Follow a [dilated capillary loop](https://www.drdoubleb.com/histosapiens/#case=psoriasis&finding=papilla) toward the surface. The epidermis thins to a few cells over the tip of the dermal papilla. This helps explain pinpoint bleeding when adherent scale comes off. Compare [the rete ridges and capillaries on H&E](https://pmc.ncbi.nlm.nih.gov/articles/PMC11652119/#cup14734-fig-0003).
 
 ![Normal knee skin and plaque psoriasis at the margin, in the thickened epidermis, over a capillary loop and in the surface scale](psoriasis.webp)
 
 Look for [flattened nuclei in the scale](https://www.drdoubleb.com/histosapiens/#case=psoriasis&finding=scale), a change called parakeratosis. The granular layer is diminished beneath it. A [Munro microabscess](https://www.drdoubleb.com/histosapiens/#case=psoriasis&finding=munro) is a collection of neutrophils in that scale. Compare the [segmented nuclear profiles on H&E](https://pmc.ncbi.nlm.nih.gov/articles/PMC11652119/#cup14734-fig-0005). Some of the scale projects beyond the normal skin contour, so **Normal** can show empty space at the same coordinates.
+
+At a [follicular opening](https://www.drdoubleb.com/histosapiens/#case=psoriasis&finding=follicle), follow the epidermis as it turns down around the hair shaft. The upper follicle widens toward the surface. Compare the [continuity of the follicle with the epidermis in a scalp section](https://pmc.ncbi.nlm.nih.gov/articles/PMC4969470/#F1). Another plaque affects the [right knee](https://www.drdoubleb.com/histosapiens/#case=psoriasis&finding=right-knee), with the scale now facing left. A shorter plaque lies on the [left elbow](https://www.drdoubleb.com/histosapiens/#case=psoriasis&finding=elbow).
+
+![The left knee follicle, right knee plaque and left elbow plaque compared with normal skin at the same sites](psoriasis-sites.webp)
 
 ### Psoriatic arthritis
 
@@ -472,6 +478,18 @@ Only some people with psoriasis develop arthritis. Here the [distal interphalang
 On the middle phalanx, follow the [erosion](https://www.drdoubleb.com/histosapiens/#case=psoriasis&finding=erosion) into the marrow. [Multinucleated osteoclasts](https://pmc.ncbi.nlm.nih.gov/articles/PMC153764/#F1) sit in shallow resorption bays along the remaining cortex. Across the joint, look for [inflammation where the collateral ligament attaches](https://www.drdoubleb.com/histosapiens/#case=psoriasis&finding=enthesitis) to the distal phalanx. This section shows the side of the joint. The extensor tendon and nail unit lie behind the plane.
 
 Switch to **Normal** to trace the original bone contour at the attachment. In psoriatic arthritis, new bone extends from the cortex into the ligament. The combination of [erosions and bone proliferation](https://pmc.ncbi.nlm.nih.gov/articles/PMC8232729/#jcm-10-02630-f002), the [sites of inflammation](https://pmc.ncbi.nlm.nih.gov/articles/PMC11589525/#figure-2) and the clinical history help distinguish this pattern.
+
+## Eczema (spongiotic dermatitis)
+
+In the [patch on the left knee](https://www.drdoubleb.com/histosapiens/#case=eczema&finding=plaque), the epidermis thickens unevenly. Switch to **Psoriasis** at the [same site](https://www.drdoubleb.com/histosapiens/#case=eczema&finding=rete). In each case, judge the shape of the rete ridges and the amount of scale. Then look for pale spaces among the living epidermal cells in eczema.
+
+![Matched fields of normal skin, psoriasis and eczema at the margin and in the epidermis, with close views of spongiosis and a vesicle](eczema-psoriasis.webp)
+
+[Spongiosis](https://www.drdoubleb.com/histosapiens/#case=eczema&finding=spongiosis) is edema between keratinocytes. Fine pink bridges stretch across the gaps. Where fluid spaces merge, they form a [small vesicle](https://www.drdoubleb.com/histosapiens/#case=eczema&finding=vesicle) with a roof and floor of viable epidermis. Compare the small dark nuclei of [lymphocytes entering the epidermis](https://www.drdoubleb.com/histosapiens/#case=eczema&finding=exocytosis) with the larger, paler keratinocyte nuclei.
+
+![Spongiosis, lymphocyte exocytosis, an intraepidermal vesicle, serum crust and superficial perivascular inflammation compared with normal skin](eczema.webp)
+
+Follow the [serum crust](https://www.drdoubleb.com/histosapiens/#case=eczema&finding=crust) along the surface, then find the [lymphocytes around superficial vessels](https://www.drdoubleb.com/histosapiens/#case=eczema&finding=cuff) in the dermis. This example shows subacute dermatitis with a few more acute foci. Compare [the spectrum from acute to chronic spongiotic dermatitis](https://pmc.ncbi.nlm.nih.gov/articles/PMC1770784/#f8) and [an example on the leg](https://pmc.ncbi.nlm.nih.gov/articles/PMC6688931/#F2). Several [forms of eczema](https://dermnetnz.org/topics/eczema-pathology) can produce this pattern. Identifying the cause also requires the clinical history and distribution.
 
 ## Giant cell tumor of bone
 

@@ -1,24 +1,27 @@
-// Plaque psoriasis on the outer side of the left knee. The section misses
-// the patella. t runs down the skin, d into it from the old surface (µm).
+// Three sections through plaques. Use native skin depth (µm) with a
+// different stretch of the ridge and scale pattern at each site. The
+// outer knee and lateral elbow are in the cut, the patella and
+// olecranon are not.
 const PS_SK='Psoriasis · ';
-function psExtent(t){return sstep(8550,7350,abs(t))}
+function psExtent(t){return sstep(gWs.radius,gWs.radius-1200,abs(t-gWs.phase))}
 function psScale(t){return 39+42*skinNoise(t/252,1,15600)+12*skinNoise(t/53,2,15600)+5*skinNoise(t/22,3,15600)}
 function psLift(t){return 48+57*skinNoise(t/410,4,15600)+18*skinNoise(t/83,5,15600)}
-const PSORIASIS_SKIN={x0:145,x1:149,y0:1255,y1:1273,wall:psWall,
-  relief(X,Y,dB){
-    if(dB< -0.61||dB>0.235)return null;
-    const t=1000*Y-1264000,w=psExtent(t);
-    if(!w)return null;
-    return dB-w*(psLift(t)+psScale(t)-16)/1000
-  }}
+function psSite(x0,x1,cy,radius,phase){
+  return {x0,x1,y0:cy-radius/1000,y1:cy+radius/1000,offset:cy*1000-phase,radius,phase,wall:psWall,
+    relief(X,Y,dB){
+      if(dB< -0.61||dB>0.235)return null;
+      const v=1000*(Y-cy),w=sstep(radius,radius-1200,abs(v)),t=v+phase;
+      return w?dB-w*(psLift(t)+psScale(t)-16)/1000:null
+    }}
+}
+const PSORIASIS_SKIN=[psSite(145,149,1264,8550,0),psSite(-149,-145,1261,6840,26310),
+  psSite(250,256,605,5560,-23188)];
 function psWall(x,y,px,dB){
-  // Let the native follicles emerge through the elevated surface. Stretch
-  // their upper portions, leaving the deep glands and bulbs in place.
-  const dep=-1000*dB,t=y-1264000,d=-1000*sdf(S.body,x/1000,y/1000);
-  const w=psExtent(t),a=mx(0,mix(dep*(1-0.68*w),d,sstep(244,580,d)));
-  skHk=psPlaque;skJz=1;
+  const t=y-gWs.offset,d=-1000*sdf(S.body,x/1000,y/1000),
+    w=psExtent(t),a=mx(0,mix(-1000*dB*(1-0.39*w),d,sstep(278,580,d)));
+  skHk=psPlaque;skJz=1;plaqueLoad=w;
   skin(x,y,px,a,x/1000,y/1000,0,S.body,2300);
-  skHk=null;
+  skHk=null;plaqueLoad=0;
   // Meet the original granular and basal rows on the same papillae as
   // the scale thins out. Both fields share the same follicular openings.
   if(w<0.24){
@@ -30,27 +33,35 @@ function psWall(x,y,px,dB){
   }
   skJz=0
 }
-// The rete widen towards their rounded ends. Each side of a dermal papilla
-// belongs to a different ridge, with independent length, width and slant.
+// A shared depth band still gives a psoriasiform silhouette. Vary the
+// shoulders and the club at each end, with a few shorter intervening
+// ridges. Both arms of each capillary loop follow the same bent axis.
 function psRidge(i,u,z){
-  const depth=248+93*h2(i,1,15601),bulb=sstep(65,depth-41,z),
-    width=51+23*h2(i,2,15601)+22*bulb,
-    drift=(h2(i,3,15601)-0.5)*0.09*z;
-  return sMin(width-abs(u-drift),depth-z,118)
+  const type=h2(i,4,15601),depth=232+129*h2(i,1,15601)-(type<0.13?78:0),
+    bulb=sstep(55,depth-40,z),
+    width=46+32*h2(i,2,15601)+(10+26*type)*bulb,
+    drift=(h2(i,3,15601)-0.5)*0.23*z+9*sin(z/57+i)*bulb;
+  return sMin(width-abs(u-drift),depth-z+0.16*u*sin(i*19),91+49*type)
 }
 function psAxis(t,z){
-  const shift=60*(vnoise(t/265,z/210,15602)-0.5)+19*(vnoise(t/72,z/73,15603)-0.5)
-    +4*(vnoise(t/27,z/26,15604)-0.5);
+  // The depth-dependent shear leans whole groups of rete. Broader
+  // waves bunch some together and spread the next few apart.
+  const shift=92*(vnoise(t/310,z/245,15602)-0.5)+25*(vnoise(t/94,z/91,15603)-0.5)
+    +5*(vnoise(t/31,z/35,15604)-0.5)+64*sin((t+3800)/414)+0.116*z*sin(t/466);
   return (t+shift)/227
 }
-function psTip(t,i){return 25+31*h2(i,1,15605)+8*(skinNoise(t/38,1,15606)-0.5)}
+function psTip(t,i){return 20+48*h2(i,1,15605)+11*(skinNoise(t/43,1,15606)-0.5)}
 function psJunction(q,z,tip){
   const i=Math.round(q),u=(q-i)*227,
     a=psRidge(i-1,u+113.5,z),b=psRidge(i,u-113.5,z);
   return sMax(tip-z,mx(a,b),56)
 }
-function psPlaque(x,y,px){
-  const t=y-1264000,w=psExtent(t),d=-1000*sdf(S.body,x/1000,y/1000);
+// The same cell-centre test works on either side and at the sloping elbow.
+function psCellDepth(x,y,t){
+  return -1000*sdf(S.body,x/1000,y/1000)+psExtent(t)*psLift(t)-16
+}
+function psPlaque(x,y,px,dep,cuff=-300,turn=1000){
+  const t=y-gWs.offset,w=psExtent(t),d=-1000*sdf(S.body,x/1000,y/1000);
   if(d>505||!w)return false;
   const z=d+w*psLift(t)-16;
   if(z<0){psKeratin(x,y,px,t,z,mix(16,psScale(t),w));return true}
@@ -60,7 +71,12 @@ function psPlaque(x,y,px){
     const X=x/1000,Y=y/1000,j=skinProfile(sarc(S.body,X,Y)*1000,Y,0,false,px);
     edge=mix(j-skSC-z,edge,sstep(0.13,1,w))
   }
-  if(edge>0){psAcanthosis(px,t,z,edge,tip,w);return true}
+  edge=sMax(edge,cuff,38);
+  if(edge>0){
+    psAcanthosis(px,t,z,edge,tip,w,turn);
+    if(cuff>0&&turn<76)gLab='Infundibulum';
+    return true
+  }
   const vessel=w>0.5&&abs(u)<55?psLoop(x,y,px,i,u,z-tip,edge):100;
   if(vessel<=0)return true;
   const room=mn(-edge,vessel);
@@ -78,7 +94,7 @@ function psPlaque(x,y,px){
       voro(x,y,10.6,0.78,15608);
       if(vF<4.4){
         const i=vI,j=vJ,dx=vDx,dy=vDy;
-        const tc=t-dy,zc=z+dx+psLift(tc)-psLift(t)+0.07*dy,cluster=vnoise(tc/110,zc/96,15607);
+        const tc=t-dy,zc=psCellDepth(x-dx,y-dy,tc),cluster=vnoise(tc/110,zc/96,15607);
         if(h2(i,j,15609)<w*sstep(475,296,zc)*(0.06+0.56*sstep(0.22,0.83,cluster))){
           // Test a whole lymphocyte against the capillary and the ridge,
           // and leave room for the dermal spindle at the cell centre.
@@ -98,7 +114,7 @@ function psPlaque(x,y,px){
   }
   return true
 }
-function psAcanthosis(px,t,z,edge,tip,w){
+function psAcanthosis(px,t,z,edge,tip,w,turn){
   const f=det(px,1.8,6),base=sstep(26,4,edge),upper=sstep(37,0,z);
   gLab=PS_SK+(tip<51&&z<tip&&edge+z<tip+8?'thin suprapapillary plate':'elongated rete ridge');
   oH=mix(0.358+0.096*base,0.18+0.07*base,f);oE=0.441+0.069*f;
@@ -112,12 +128,12 @@ function psAcanthosis(px,t,z,edge,tip,w){
   if(vF<3.6+px*0.5){
     const h=h2(vI,vJ,15613),r=mn(cellInr(vI,vJ,10.7,0.8,15611)-0.16,2.9+0.45*h);
     // Keep the entire nucleus on the epithelial side of the junction.
-    if(w===1&&(edge<10||z<9)){
+    if(w===1&&turn>117&&(edge<10||z<9)){
       const tc=t-vDx,vc=v-vDy,zc=(vc-42+sqrt((vc-42)*(vc-42)+88*vc))/2,
         qc=psAxis(tc,zc);
       if(zc<1.5||psJunction(qc,zc,psTip(tc,Math.round(qc)))<r)return
     }
-    oH+=sstep(0,1.6,edge)*sstep(0,1.8,z)*f*nucl(vDx,vDy,r*(1-0.11*base),r*(0.98-0.18*upper),1,0,px,1.9+0.27*base,0.29+0.34*h)
+    oH+=sstep(0,1.6,edge)*sstep(0,3.7,mn(z,turn))*f*nucl(vDx,vDy,r*(1-0.11*base),r*(0.98-0.18*upper),1,0,px,1.9+0.27*base,0.29+0.34*h)
   }
   if(w<0.55&&z<5)oH+=0.29*sstep(0.55,0,w)
 }
@@ -128,8 +144,8 @@ function psLoop(x,y,px,i,u,v,edge,check=false){
   const bend=8*sin(v/23+6*h2(i,2,15614))+4*sin(v/11+i),
     p=u+bend,r=7+3*h2(i,3,15614)+1.55*sin(v/19+i),
     arm=14+2.5*sin(i+v/34),b=v-(34+20*h2(i,5,15614)),
-    long=h2(i,4,15614)<0.66,
-    limit=109+103*h2(i,p>0?6:7,15614),
+    long=h2(i,4,15614)<0.56,
+    limit=83+123*h2(i,p>0?6:7,15614),
     lumen=long?hyp(abs(hyp(p,mn(0,b))-arm),mx(v-limit,0))-r:
       hyp(p-6,b*0.83)-r,
     d=sMax(lumen,edge+4,5);
@@ -170,7 +186,7 @@ function psKeratin(x,y,px,t,z,sc){
     voro(x,y,9.4,0.69,15621);
     const i=vI,j=vJ,dx=vDx,dy=vDy,r=vF,h=h2(i,j,15622);
     // Test the centre once for all lobes of each small neutrophil.
-    const tc=t-dy,zc=z+dx+psLift(tc)-psLift(t),sc0=psScale(tc),
+    const tc=t-dy,zc=psCellDepth(x-dx,y-dy,tc),sc0=psScale(tc),
       bc=zc+sc0*0.47+0.07*(a-dy),
       inside=sstep(1.2,0.73,hyp((a-dy)/53,bc/16)+0.19*(vnoise(tc/22,zc/13,15620)-0.5));
     if(h2(i,j,15623)<inside){

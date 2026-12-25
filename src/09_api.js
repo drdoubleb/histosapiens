@@ -57,7 +57,7 @@ function coronalOutlines(P){
   if(!P.normalSub)P.normalSub=P.sub;
   const relief=pathOn('porokeratosis')?PORO_RIM:pathOn('skinscc')?SCC_SKIN:
     pathOn('ka')?KA_SKIN:pathOn('mastocytoma')?SMT_SKIN:
-    pathOn('ra')?RA_SKIN:pathOn('psoriasis')?PSORIASIS_SKIN:null;
+    pathOn('ra')?RA_SKIN:pathOn('psoriasis')?PSORIASIS_SKIN:pathOn('eczema')?ECZEMA_SKIN:null;
   P.sub=relief?P.normalSub.concat(relief):P.normalSub
 }
 function pathOn(id){
