@@ -550,7 +550,7 @@ scope:'Check decidua first, then villous cytotrophoblast and stromal nuclei.'}],
 scope:'Modeled in the renal medulla. Tubular, stromal and inflammatory nuclei retain INI1. The carcinoma loses it.',
 example:{label:'renal medulla',x:-90.386,y:754.708,zoom:15}}],
 ['prolactin',{ihc:true,reveals:true,name:'Prolactin',title:'Prolactin · lactotrophs',
-scope:'Juxtanuclear staining in the sparsely granulated lactotroph tumor and scattered positive cells in the anterior pituitary.'}],
+scope:'Variable cytoplasmic staining with darker Golgi foci in the prolactinoma. Scattered lactotrophs stain in the anterior pituitary.'}],
 ['gastrin',{ihc:true,reveals:true,name:'Gastrin',title:'Gastrin · G cells',
 scope:'Duodenal gastrinomas and scattered G cells in the gastric antrum and proximal duodenum. The pancreatic tumors in this MEN1 example are negative.',
 example:{label:'antral G cells',x:48.326,y:673.933,zoom:35}}],
@@ -3495,9 +3495,9 @@ s:"Black fibers outline small groups of cells in the residual gland. Within the 
 {id:'pituitary-cells',t:"Monotonous cell population",x:-15.608,y:112.081,w:232,pl:1,
 s:"Sheets of cells with round to oval nuclei and finely stippled chromatin surround thin vessels. The pale cytoplasm is typical of a sparsely granulated lactotroph tumor. CgA staining varies between cells."},
 {id:'pituitary-prolactin',t:"Prolactin in the Golgi region",x:-15.598,y:112.08,w:141,pl:1,stain:'prolactin',
-s:"Look for brown dots and crescents beside the blue nuclei. This Golgi pattern is typical of sparsely granulated lactotroph tumors. Switch to CgA to see more widespread cytoplasmic staining."},
+s:"The cytoplasm varies from nearly clear to finely granular and tan. Look for darker brown dots and short crescents beside the nuclei. This Golgi accentuation is typical of sparsely granulated lactotroph tumors. Compare the broader staining with CgA."},
 {id:'pituitary-lactotrophs',t:"Residual lactotrophs",x:-17.304,y:112.078,w:424,pl:1,stain:'prolactin',
-s:"In the compressed anterior lobe, scattered lactotrophs show broader cytoplasmic staining among unstained cells. Compare the many small deposits in the tumor on the right. Switch to Normal to see the distribution before compression."}
+s:"In the compressed anterior lobe, scattered lactotrophs show broader cytoplasmic staining among unstained cells. Compare the darker Golgi foci against faint cytoplasmic staining in the tumor on the right. Switch to Normal to see the distribution before compression."}
 ]}
 ]);
 }
@@ -31778,17 +31778,24 @@ return true
 function pitVessel(x,y){
 return 109*abs(vnoise(x/89,y/99,14710)+0.29*(vnoise(x/44,y/37,14718)-0.5)-0.5)-1.31-2.42*vnoise(x/176,y/133,14711)
 }
-function pitGolgi(x,y,px,r,n,tone){
-const depth=h2(vI,vJ,15020);
-if(depth<0.12||n>=1||r<1.94)return 0;
+function pitProlactin(x,y,px,r,n,tone){
+if(n>=1)return 0;
+const depth=h2(vI,vJ,15020),
+patch=$N[376]*speck(x*0.37+y*0.19,y*0.37-x*0.19),
+grain=det(px,0.44,1.72)*speck(1.31*x-0.74*y,0.74*x+1.31*y),
+edge=sstep(0,1.4,$N[10]),
+uptake=0.33*h2(vI,vJ,15025)+0.105*depth,
+cyto=mn(0.40,mx(0,mix(0.145,uptake,edge)+0.14*tone+0.13*patch+0.13*grain));
+if(depth<0.12||r<1.94)return (1-n)*cyto;
 const a=TAU*h2(vI,vJ,15021),u=$N[8]*cos(a)+$N[9]*sin(a),v=$N[9]*cos(a)-$N[8]*sin(a);
-if(u<0||abs(v)>5.2)return 0;
-const size=h2(vI,vJ,15022),width=1.31+0.66*size,
+if(u< -1.5||abs(v)>7)return (1-n)*cyto;
+const size=h2(vI,vJ,15022),width=1.21+0.66*size,
 t=(u-r-0.89+0.128*v*v)/width,
-d=(1-hyp(t,v/(1.57+2.19*depth)))*width,
-grain=speck(1.31*x-0.74*y,0.74*x+1.31*y),
-rim=aa(mn($N[10]-0.12,d+0.39*grain),px+0.51);
-return (1-n)*rim*c01(0.63+0.48*size+0.17*tone+0.42*grain)
+d=(1-hyp(t,v/(1.48+2.19*depth)))*width-0.62*patch+0.55*grain,
+spread=mix(cyto,0.42,0.59*edge*sstep(-2.85,0.5,d)),
+focus=aa(d,px+1.12)*(0.47+0.53*edge),
+peak=c01(0.61+0.47*size+0.17*tone-0.16*patch+0.38*grain);
+return (1-n)*mix(spread,mx(spread,peak),focus)
 }
 function pitSheet(x,y,px,depth){
 const w=det(px,1.65,6.4),a=detL(px,5,42),tone=vnoise(x/183,y/197,14712)-0.5,
@@ -31821,13 +31828,13 @@ n=$N[22];h+=n*0.48*$N[376]*speck(x,y);e*=1-0.61*n;
 if(n>0.5)gLab=PITNET+'tumor cell nucleus'
 }
 if(cga)m=chromogranin(x,y,px,0.91*n,0.25+0.52*z+0.31*tone);
-if(prl)m=pitGolgi(x,y,px,r,n,tone)
+if(prl)m=pitProlactin(x,y,px,r,n,tone)
 }
 $N[4]=mix(0.279+0.094*tone,e,w);$N[3]=mix(0.413,h,w)-0.14*w*(1-w)-0.035*w*sstep(0.48,1.58,px);
 if(cga)$N[396]=mix(0.33+0.21*tone,m,w);
 if(prl){
-$N[396]=mix(0.074+0.011*tone,m,w);
-if($N[396]>0.43)gLab=PITNET+'Golgi staining'
+$N[396]=mix(0.208+0.086*tone,m,w);
+if($N[396]>0.48)gLab=PITNET+'Golgi staining'
 }
 }
 if(silver&&abs(edge-0.74)<px+2.8){
@@ -31836,7 +31843,7 @@ $N[396]=(0.23+0.73*vnoise(x/30,y/33,14719))*line(abs(edge-0.74)/mx(0.14,slope),0
 }
 if(a<1){
 $N[3]=mix(0.374,$N[3],a);$N[4]=mix(0.248+0.08*tone,$N[4],a);oR=mix(0.021,oR,a);
-if(cga||silver||prl)$N[396]=mix(cga?0.29+0.19*tone:prl?0.064+0.009*tone:0.016,$N[396],a)
+if(cga||silver||prl)$N[396]=mix(cga?0.29+0.19*tone:prl?0.181+0.075*tone:0.016,$N[396],a)
 }
 }
 function gravidIndex(P){

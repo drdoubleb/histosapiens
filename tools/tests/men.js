@@ -116,6 +116,11 @@ for(const sex of [0,1]){
     assert.equal(point(-15598,112080).part,'PitNET · Golgi staining');
     assert.equal(point(-17304,112078).part,'PitNET · residual lactotroph');
     brown(-15598,112080,true);brown(-17304,112078,true);
+    // Two microns from the Golgi focus the same cell still shows a
+    // lighter brown blush. The neighboring profile is nearly clear.
+    const {part,rgb:[r,g,b]}=point(-15600,112080);
+    assert.equal(part,'PitNET · sheets of tumor cells');
+    assert(r-b>12&&g>point(-15598,112080).rgb[1]+40,'faint cytoplasm beside darker Golgi focus');
     brown(-15609,112081,false);brown(-15612,112081,false);
     brown(-15636,112081,false);brown(-10800,112081,false);
     E.setStain('chga');brown(-15609,112081,true);
