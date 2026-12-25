@@ -53,20 +53,27 @@ function pitNodule(x,y,px,o,s){
 function pitVessel(x,y){
   return 109*abs(vnoise(x/89,y/99,14710)+0.29*(vnoise(x/44,y/37,14718)-0.5)-0.5)-1.31-2.42*vnoise(x/176,y/133,14711)
 }
-// Sparsely granulated lactotrophs concentrate prolactin in the Golgi
-// region on one side of the nucleus. A section through the same region
-// may give a compact dot, a curved cap or no visible deposit.
-function pitGolgi(x,y,px,r,n,tone){
-  const depth=h2(vI,vJ,15020);
-  if(depth<0.12||n>=1||r<1.94)return 0;
+// Weak granular cytoplasmic prolactin varies between cells. A section
+// through the Golgi region adds a much darker, often broken polar focus.
+function pitProlactin(x,y,px,r,n,tone){
+  if(n>=1)return 0;
+  const depth=h2(vI,vJ,15020),
+    patch=secFibre*speck(x*0.37+y*0.19,y*0.37-x*0.19),
+    grain=det(px,0.44,1.72)*speck(1.31*x-0.74*y,0.74*x+1.31*y),
+    // Soften the change in uptake where adjacent cell profiles meet.
+    edge=sstep(0,1.4,vB),
+    uptake=0.33*h2(vI,vJ,15025)+0.105*depth,
+    cyto=mn(0.40,mx(0,mix(0.145,uptake,edge)+0.14*tone+0.13*patch+0.13*grain));
+  if(depth<0.12||r<1.94)return (1-n)*cyto;
   const a=TAU*h2(vI,vJ,15021),u=vDx*cos(a)+vDy*sin(a),v=vDy*cos(a)-vDx*sin(a);
-  if(u<0||abs(v)>5.2)return 0;
-  const size=h2(vI,vJ,15022),width=1.31+0.66*size,
+  if(u< -1.5||abs(v)>7)return (1-n)*cyto;
+  const size=h2(vI,vJ,15022),width=1.21+0.66*size,
     t=(u-r-0.89+0.128*v*v)/width,
-    d=(1-hyp(t,v/(1.57+2.19*depth)))*width,
-    grain=speck(1.31*x-0.74*y,0.74*x+1.31*y),
-    rim=aa(mn(vB-0.12,d+0.39*grain),px+0.51);
-  return (1-n)*rim*c01(0.63+0.48*size+0.17*tone+0.42*grain)
+    d=(1-hyp(t,v/(1.48+2.19*depth)))*width-0.62*patch+0.55*grain,
+    spread=mix(cyto,0.42,0.59*edge*sstep(-2.85,0.5,d)),
+    focus=aa(d,px+1.12)*(0.47+0.53*edge),
+    peak=c01(0.61+0.47*size+0.17*tone-0.16*patch+0.38*grain);
+  return (1-n)*mix(spread,mx(spread,peak),focus)
 }
 function pitSheet(x,y,px,depth){
   const w=det(px,1.65,6.4),a=detL(px,5,42),tone=vnoise(x/183,y/197,14712)-0.5,
@@ -99,13 +106,14 @@ function pitSheet(x,y,px,depth){
         if(n>0.5)gLab=PITNET+'tumor cell nucleus'
       }
       if(cga)m=chromogranin(x,y,px,0.91*n,0.25+0.52*z+0.31*tone);
-      if(prl)m=pitGolgi(x,y,px,r,n,tone)
+      if(prl)m=pitProlactin(x,y,px,r,n,tone)
     }
     oE=mix(0.279+0.094*tone,e,w);oH=mix(0.413,h,w)-0.14*w*(1-w)-0.035*w*sstep(0.48,1.58,px);
     if(cga)oMarker=mix(0.33+0.21*tone,m,w);
     if(prl){
-      oMarker=mix(0.074+0.011*tone,m,w);
-      if(oMarker>0.43)gLab=PITNET+'Golgi staining'
+      oMarker=mix(0.208+0.086*tone,m,w);
+      // The weaker cytoplasmic signal alone never identifies a Golgi focus.
+      if(oMarker>0.48)gLab=PITNET+'Golgi staining'
     }
   }
   if(silver&&abs(edge-0.74)<px+2.8){
@@ -114,6 +122,6 @@ function pitSheet(x,y,px,depth){
   }
   if(a<1){
     oH=mix(0.374,oH,a);oE=mix(0.248+0.08*tone,oE,a);oR=mix(0.021,oR,a);
-    if(cga||silver||prl)oMarker=mix(cga?0.29+0.19*tone:prl?0.064+0.009*tone:0.016,oMarker,a)
+    if(cga||silver||prl)oMarker=mix(cga?0.29+0.19*tone:prl?0.181+0.075*tone:0.016,oMarker,a)
   }
 }

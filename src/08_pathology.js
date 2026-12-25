@@ -30,7 +30,7 @@ function stainLibrary(){
       scope:'Modeled in the renal medulla. Tubular, stromal and inflammatory nuclei retain INI1. The carcinoma loses it.',
       example:{label:'renal medulla',x:-90.386,y:754.708,zoom:15}}],
     ['prolactin',{ihc:true,reveals:true,name:'Prolactin',title:'Prolactin · lactotrophs',
-      scope:'Juxtanuclear staining in the sparsely granulated lactotroph tumor and scattered positive cells in the anterior pituitary.'}],
+      scope:'Variable cytoplasmic staining with darker Golgi foci in the prolactinoma. Scattered lactotrophs stain in the anterior pituitary.'}],
     ['gastrin',{ihc:true,reveals:true,name:'Gastrin',title:'Gastrin · G cells',
       scope:'Duodenal gastrinomas and scattered G cells in the gastric antrum and proximal duodenum. The pancreatic tumors in this MEN1 example are negative.',
       example:{label:'antral G cells',x:48.326,y:673.933,zoom:35}}],

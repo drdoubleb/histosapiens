@@ -13,8 +13,8 @@ register([
       {id:'pituitary-cells',t:"Monotonous cell population",x:-15.608,y:112.081,w:232,pl:1,
         s:"Sheets of cells with round to oval nuclei and finely stippled chromatin surround thin vessels. The pale cytoplasm is typical of a sparsely granulated lactotroph tumor. CgA staining varies between cells."},
       {id:'pituitary-prolactin',t:"Prolactin in the Golgi region",x:-15.598,y:112.08,w:141,pl:1,stain:'prolactin',
-        s:"Look for brown dots and crescents beside the blue nuclei. This Golgi pattern is typical of sparsely granulated lactotroph tumors. Switch to CgA to see more widespread cytoplasmic staining."},
+        s:"The cytoplasm varies from nearly clear to finely granular and tan. Look for darker brown dots and short crescents beside the nuclei. This Golgi accentuation is typical of sparsely granulated lactotroph tumors. Compare the broader staining with CgA."},
       {id:'pituitary-lactotrophs',t:"Residual lactotrophs",x:-17.304,y:112.078,w:424,pl:1,stain:'prolactin',
-        s:"In the compressed anterior lobe, scattered lactotrophs show broader cytoplasmic staining among unstained cells. Compare the many small deposits in the tumor on the right. Switch to Normal to see the distribution before compression."}
+        s:"In the compressed anterior lobe, scattered lactotrophs show broader cytoplasmic staining among unstained cells. Compare the darker Golgi foci against faint cytoplasmic staining in the tumor on the right. Switch to Normal to see the distribution before compression."}
     ]}
 ]);

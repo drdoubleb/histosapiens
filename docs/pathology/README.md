@@ -1510,7 +1510,9 @@ Switch to the [sagittal pituitary](https://www.drdoubleb.com/histosapiens/#case=
 
 ![H&E and reticulin in the pituitary, at the tumor margin and among the uniform cells of the microadenoma](men-pituitary.webp)
 
-At high power, [prolactin](https://www.drdoubleb.com/histosapiens/#case=men1&finding=pituitary-prolactin) forms brown dots and crescents next to the nuclei. This [Golgi pattern](https://pmc.ncbi.nlm.nih.gov/articles/PMC2522328/#Fig7) is typical of a sparsely granulated lactotroph tumor. At the [margin](https://www.drdoubleb.com/histosapiens/#case=men1&finding=pituitary-lactotrophs), scattered residual lactotrophs show broader cytoplasmic staining. Switch to **Normal** to find them among the other anterior pituitary cells. This example assumes persistent hyperprolactinemia after exclusion of other causes.
+At high power, [prolactin](https://www.drdoubleb.com/histosapiens/#case=men1&finding=pituitary-prolactin) gives the cytoplasm a faint, granular tan color in some cells and leaves others nearly clear. Darker dots and short crescents beside the nuclei mark the Golgi region. Compare the [focal staining in Figure 8](https://pmc.ncbi.nlm.nih.gov/articles/PMC1860551/#fig8) with the [more widespread cytoplasmic staining in Figure 4D](https://pmc.ncbi.nlm.nih.gov/articles/PMC6996997/#FI180204-4). Both examples show sparsely granulated lactotroph tumors.
+
+At the [margin](https://www.drdoubleb.com/histosapiens/#case=men1&finding=pituitary-lactotrophs), scattered residual lactotrophs show broader cytoplasmic staining. Switch to **Normal** to find them among the other anterior pituitary cells. This example assumes persistent hyperprolactinemia after exclusion of other causes.
 
 ![H&E, prolactin and chromogranin A across the pituitary tumor margin, in residual lactotrophs and at the Golgi region of tumor cells](men-prolactin.webp)
 
