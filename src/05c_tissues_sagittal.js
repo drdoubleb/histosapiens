@@ -349,6 +349,11 @@ function pituitary(x,y,px,d,o){
   if(s>0){gOrg='Pituitary · posterior lobe';neuroHyp(x,y,px);return}
   const inter=s>-450;
   gOrg=inter?'Pituitary · pars intermedia':'Pituitary · anterior lobe';
+  if(s< -560&&pathOn('pitnet')&&pitNodule(x,y,px,o,s))return;
+  if(stainMode==='reticulin'&&!inter)oMarker=pitNetwork(x,y,px);
+  pitLobe(x,y,px,o,s,cell)
+}
+function pitLobe(x,y,px,o,s,cell){
   // the mean of the cells from far off (more basophils towards the neural lobe), and of the sinusoids between them
   const ki=sstep(-750,-300,s),Em=mix(PTE,PIE,ki),Hm=mix(PTH,PIH,ki);
   // Fade the whole field, including cysts and sinusoids. Broadening
@@ -357,7 +362,8 @@ function pituitary(x,y,px,d,o){
   const e=oE,h=oH,w=detL(px,10,40);
   if(w)pitCells(x,y,px,o,s,ki,Em,Hm,cell);
   oE=e+mix(mix(Em,0.08,0.14),oE-e,w);oH=h+mix(Hm*0.86,oH-h,w);
-  if(px>=20)gLab=inter?'Pars intermedia':'Pars distalis'
+  if(stainMode==='chga')oMarker=mix(0.31,oMarker,w);
+  if(px>=20)gLab=s> -450?'Pars intermedia':'Pars distalis'
 }
 function pitCells(x,y,px,o,s,ki,Em,Hm,cell){
   // colloid cysts of the pars intermedia: round and whole, each sized to fit inside the zone and its own neighbourhood
@@ -378,6 +384,10 @@ function pitCells(x,y,px,o,s,ki,Em,Hm,cell){
   // a nucleus is drawn only if its cell is clear of the sinusoid and the cyst beside it
   const fits=px>=8||abs(vnoise((x-vDx)/46,(y-vDy)/46,466)-0.5)>0.05&&!(cyR>0&&hyp(cyDx-vDx,cyDy-vDy)<cyR+3.2);
   oE+=mix(mix(Em,E,det(px,6,40)),0.08,sc);oH+=mix(Hm,H+(fits?nucl(vDx,vDy,2.7,2.6,1,0,px,1.75,0.4):0),w)*(1-sc);
+  if(stainMode==='chga'){
+    const amount=0.18+0.64*h2(vI,vJ,14740),nucleus=w&&fits?nM:0;
+    oMarker=(1-sc)*mix(0.39,chromogranin(x,y,px,0.89*nucleus,amount),w)
+  }
   if(sc>0.5){gLab='Sinusoid';if(px<6)oR+=rbcM(x,y,px,467,0.5)*1.3*det(px,2,6)*sc}
 }
 const VEE=0.74,VEH=0.33;   // the glands of von Ebner from far off

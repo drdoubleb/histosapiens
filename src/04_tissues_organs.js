@@ -909,6 +909,16 @@ function thyroid(x,y,px,d,o){
       x-=u*f;y-=v*f;dep=mn(dep,70+gap+420-pull)
     }
   }
+  const mtc=o.pt&&pathOn('mtc'),focus=mtc?mtcFocus(x,y):null;
+  let room=-1e3;
+  if(focus){
+    // Deflect whole lobules, including their septa and capillaries.
+    const a=x-focus[0],b=y-focus[1],r=hyp(a,b*focus[2]/focus[3]),
+      shift=192*sstep(-930,285,focus[2]-r)/mx(1000,r);
+    x-=a*shift;y-=b*shift;
+    room=mtcRoom(x,y,focus);
+    if(room>=0)return mtcTumor(x,y,px,room,focus)
+  }
   gLab='Thyroid follicles';
   let sB=1e9,snx=0,sny=0;
   if(px<40){if(secDetail)roundUnit(x,y,4200,0.8,102,1);else voroB(x,y,4200,0.8,102);sB=vB;snx=vNx;sny=vNy;if(vB<14){gLab='Interlobular septum';septum(x,y,px,vB,vNx,vNy,0.65,14);return}}
@@ -932,7 +942,12 @@ function thyroid(x,y,px,d,o){
   }
   inr=mx(inr,1);
   const r=vF,th=atan2(vDy,vDx),fi=vI,fj=vJ,h=h2(fi,fj,106),h3=h2(fi,fj,107);
-  const ov=mx(0,r-inr),rb=(secDetail?mn(b,vBS):b)-0.6*ov*ov/inr,ep=6+4.6*h,st=3.7,bnx=vNx,bny=vNy,wl=detL(px,28,224);let E,H;
+  const ov=mx(0,r-inr),base=(secDetail?mn(b,vBS):b)-0.6*ov*ov/inr,ep=6+4.6*h,st=3.7,bnx=vNx,bny=vNy,wl=detL(px,28,224);
+  // Expanded C cells remain basal to a continuous follicular lining.
+  const trapped=focus&&mtcDepth(x-vDx,y-vDy,focus)>70;
+  const thick=mtc&&!trapped?mtcCrescent(fi,fj,inr,th):0,rb=base-thick;
+  if(thick&&base>=st&&rb<st)return mtcHyperplasia(x,y,px,fi,fj,inr);
+  let E,H;
   if(rb<st){gLab='Interfollicular stroma';E=0.27;H=0.05;
     if(secDetail)E+=0.16*speck(x*0.052+y*0.068,y*0.26-x*0.19)*secDetail;
     if(b>st&&px<6){
@@ -943,7 +958,8 @@ function thyroid(x,y,px,d,o){
         const a=TAU*h2(vI,vJ,119),dx=vDx,dy=vDy;
         roundUnit(x-dx,y-dy,235,0.85,105,51);
         const rad=cellInr(vI,vJ,235,0.85,105),ex=mx(0,vF-rad);
-        if(vB>st+3&&vBS-0.6*ex*ex/rad<st-3.5)
+        if(vB>st+3&&vBS-0.6*ex*ex/rad<st-3.5&&
+          (room< -24||mtcRoom(x-dx,y-dy,focus)< -3.3))
           H+=nucl(dx,dy,2.3,1.3,cos(a),sin(a),px,1.9,0.2);
       }
     }
@@ -963,7 +979,10 @@ function thyroid(x,y,px,d,o){
       const v=rb-st-ep*(0.46+0.08*(h2(k,sd,92)-0.5)),a=mn(2.9,ep*0.37);
       const shift=(h2(k,sd,91)-0.5)*mn(1.4,0.17*arc),bb=mx(0.5,mn(2.85,0.4*arc));
       H+=mix(0.43,nucl(v,u-shift,a,bb,1,0,px,1.79,0.45),det(px,1.5,5))
-    }else H+=0.43}
+    }else H+=0.43;
+    if(o.pt&&(stainMode==='calcitonin'||stainMode==='chga')&&!thick)
+      mtcNative(x,y,px,fi,fj,floor(tf)%n,ff,(rb-st)/ep,px<5?nM:0.31)
+  }
   else{gLab='Colloid';const density=0.66*h3+0.34*(1-h);E=0.42+0.5*density;H=0.03+0.05*h;const edge=rb-st-ep;
     if(h<0.4){const k=aa(edge-(1.5+5*vnoise(cos(th)*2+fi,sin(th)*2+fj,110)),px);E=mix(0.02,E,k);H*=k}
     if(px<5&&edge<13&&h>0.57){ // scalloping: resorption vacuoles, each a whole bubble sitting against the epithelium
@@ -977,7 +996,7 @@ function thyroid(x,y,px,d,o){
   // A capillary runs along the shared edge of adjacent follicles. Its
   // endothelium follows the tangent and the red cells lie in a pale channel.
   if(px<5&&b<5&&sB>20&&dep>110){
-    const w=det(px,2,5)*sstep(110,130,dep),m=aa(3.1-b,px)*w;
+    const w=det(px,2,5)*sstep(110,130,dep)*sstep(0,-8,room),m=aa(3.1-b,px)*w;
     E=mix(E,0.09,m);H*=1-0.75*m;
     if(m>0.5)gLab='Capillary';
     if(stainMode==='beta-catenin')oMarker*=1-m;
@@ -996,6 +1015,7 @@ function thyroid(x,y,px,d,o){
     if(clear&&(z&255)<114)oR+=redCut(9*(t-k-0.5)+(h2(k,0,114)-0.5)*1.65,b,px,2.9,z,0.84)*1.4*clear
   }
   if(cm&&dep<430&&(gLab==='Colloid'||gLab==='Follicular epithelium'))gLab=CMTC+'compressed follicle';
+  if(trapped&&(gLab==='Colloid'||gLab==='Follicular epithelium'))gLab=MTC+'entrapped follicle';
   // Recover the mean light of the fine field as small stromal spaces,
   // scallops and the thin clear cleft at the edge of the colloid disappear.
   E*=1-0.085*(1-detL(px,1,16));
@@ -2727,6 +2747,7 @@ function parathyroid(x,y,px,d,o){
   const dep=-d*1000;
   if(dep<35){gLab='Capsule';fibroD(x,y,px,0.7,o,dep);return}
   if(px<120)parathyroidD(x,y,px);
+  if(stainMode==='chga'&&px>30)oMarker=mix(0.43,oMarker,detL(px,30,120));
   if(px>30){const w=detL(px,30,120);oE=mix(0.243,oE,w);oH=mix(0.208,oH,w);oR=mix(0.087,oR,w);if(px>60)gLab='Chief cells'}   // (from far off, the mean colour of the gland as drawn at high power)
 }
 // Chief cells are one lattice of small polygonal cells, grouped into cords with a capillary along every border between two cords. The fat cells of the
@@ -2755,16 +2776,18 @@ function parathyroidD(x,y,px){
   voro(x,y,460,0.9,317);
   const nod=h2(vI,vJ,318)<0.35,nd=vF,w=det(px,4,8);ptNR=0;
   if(nod&&nd<112){ptNX=x-vDx;ptNY=y-vDy;ptNR=95;
-    if(w<=0){if(nd<95){gLab='Oxyphil cells';oE+=PTOE;oH+=PTOH;oR+=PTOR;return}}
+    if(w<=0){if(nd<95){gLab='Oxyphil cells';oE+=PTOE;oH+=PTOH;oR+=PTOR;if(stainMode==='chga')oMarker=0.27;return}}
     else{voroB(x,y,13.5,0.8,326);   // oxyphil cells: larger, their cytoplasm deeply eosinophilic and granular, the nucleus small and dark
       const cx=x-vDx,cy=y-vDy;
       if(hyp(cx-ptNX,cy-ptNY)<95){gLab='Oxyphil cells';
         const dx=vDx,dy=vDy,bd=vB,rn=mn(2.2,cellInr(vI,vJ,13.5,0.8,326)-1.2);
         let E=0.92*(1+0.15*(vnoise(x/1.5,y/1.5,319)-0.5)*det(px,0.5,2.5))+0.16*line(bd,0.3,px)*det(px,0.7,2.5),H=0.03;
-        if(rn>1.5&&(px>=3||ptRoom(cx,cy,rn,false)))H+=nucl(dx,dy,rn,rn*0.92,1,0,px,2,0.1);
+        const nucleus=rn>1.5&&(px>=3||ptRoom(cx,cy,rn,false));
+        if(nucleus)H+=nucl(dx,dy,rn,rn*0.92,1,0,px,2,0.1);
+        if(stainMode==='chga')oMarker=mix(0.27,chromogranin(x,y,px,nucleus?nM:0,0.3),w);
         oE+=mix(PTOE,E,w);oH+=mix(PTOH,H,w);oR+=PTOR*(1-w);return}}}
   gLab='Chief cells';
-  if(w<=0){oE+=PTCE;oH+=PTCH;oR+=PTCR;return}
+  if(w<=0){oE+=PTCE;oH+=PTCH;oR+=PTCR;if(stainMode==='chga')oMarker=0.5;return}
   cellsCl(x,y,8.6,0.8,327,1.15+0.5*px,ptId);
   const ci=vI,cj=vJ,dx=vDx,dy=vDy,bd=vB,r0=oR,sm=clSinus(x,y,px,1.1,0.45);
   // A radius cached at low power may include a nucleus too close to a
@@ -2774,6 +2797,7 @@ function parathyroidD(x,y,px){
     const rn=mn(2.5,cellInr(ci,cj,8.6,0.8,327)-0.9);ptCN=rn>1.5&&(!mode||ptRoom(x-dx,y-dy,rn,mode===2))?rn:0;clD=sD;clNx=sX;clNy=sY}   // (from a little further off a nucleus cut by a fat cell cannot be made out, and the question is not asked)
   let E=0.27+0.09*h2(ci,cj,328)+0.14*line(bd,0.3,px)*det(px,0.7,2.5),H=0.07;
   if(ptCN>0)H+=nucl(dx,dy,ptCN,ptCN*0.93,1,0,px,1.9,0.3);
+  if(stainMode==='chga')oMarker=mix(0.5,menParaGranules(x,y,px,ci,cj,ptCN>0?nM:0,sm),w);
   if(sm>0){E=mix(E,0.2,sm);H=mix(H,0.01,sm);if(sm>0.5)gLab='Capillary'}
   oE+=mix(PTCE,E,w);oH+=mix(PTCH,H,w);oR=r0+mix(PTCR,oR-r0,w);
 }
@@ -2990,16 +3014,33 @@ function islet(x,y,px,Ix,Iy,Ri){
   // spaces. Ordinary H&E alone does not identify the hormone produced.
   gLab='Islet of Langerhans';
   const w=det(px,0.8,5),k=detL(px,7,32);
-  if(k<=0){const u=detL(px,32,180);oH+=mix(PNH,0.158,u);oE+=mix(PNE,0.313,u);oY+=0.017*u;return}
+  if(k<=0){
+    const u=detL(px,32,180);
+    oH+=mix(PNH,0.158,u);oE+=mix(PNE,0.313,u);oY+=0.017*u;
+    if(stainMode==='chga')oMarker=0.24*u;
+    return
+  }
   const z=isletVessel(x,y),cap=aa(4.1-z,mn(4,px));
   if(cap>0.5)gLab='Islet capillary';
-  let H=0,E=0.4;
+  let H=0,E=0.4,mask=0;
   if(w){
     voro2(x,y,9.7,0.69,188);
     const b=vF2-vF;
     E+=w*(0.14*(h2(vI,vJ,194)-0.5)+0.085*speck(x/3,y/3)-0.064*line(b,0.65,px));
     H=islN(x,y,vDx,vDy,vI,vJ,px,Ix,Iy,Ri,w);
-    if(vF2<5)H=mx(H,islN(x,y,wDx,wDy,wI,wJ,px,Ix,Iy,Ri,w));
+    if(H)mask=nM;
+    if(vF2<5){
+      const n=islN(x,y,wDx,wDy,wI,wJ,px,Ix,Iy,Ri,w);
+      if(n)mask=mx(mask,nM);
+      H=mx(H,n)
+    }
+  }
+  if(stainMode==='chga'){
+    // Endocrine cells vary in granule content. Spare their nuclei and
+    // the intervening capillaries, including the endothelial lining.
+    const q=w?h2(vI,vJ,197):0,
+      m=w?chromogranin(x,y,px,mask,0.14+0.68*q*q):0;
+    oMarker=mix(0.24,aa(z-5.3,px+0.9)*mix(0.31,m,w),k)
   }
   oH+=mix(0.158,0.046-0.021*cap+0.152*(1-cap)*(1-w)*(1-w)+H*w,k);
   oE+=mix(0.313,mix(E,0.1,cap),k);oY+=0.017*(1-w)

@@ -570,6 +570,7 @@ function buildSagittal(){
         if(X>-85.4){gvA=mx(gvA,3.3+0.6*(X+85.4));gvE=1}return rPalG}                                  //  and eases into the old mouth's further back)
       if(!gumAt(tLo,wL,X,Y,al=>1e9)){gvQ=1;gvS=0;gvJ=-1;gvT=9}return rGngO}}));   // (further down the gum eases into the mucosa of the floor of the mouth: gvA)
   vest.join=[oral2];gut.join=gut.join.concat([oral2]);
+  addLipNeuromas(vest);
   // The lining follows one surface over the union of the two lumens,
   // including where the tongue turns down and the gingiva meets the palate.
   const roof=NEW(add('Oral cavity',mkShape([-85.4,153,-45,153,-45,174,-85.4,174],1,0.14),0,palateCover,{gut,oral2,tgMid}));

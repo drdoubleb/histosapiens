@@ -60,13 +60,13 @@ for(const c of cases){
   // in individual cases and in the composed syndrome itineraries.
   const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
-  if(['pbl','angiofibroma','lichen-sclerosus','bcc','okc','lisch','naegleria','earlycolon'].includes(c.id))assert.deepEqual(sections,[1],c.id);
+  if(['pitnet','mucosal-neuroma','pbl','angiofibroma','lichen-sclerosus','bcc','okc','lisch','naegleria','earlycolon'].includes(c.id))assert.deepEqual(sections,[1],c.id);
   if(['hip-fracture','gout','cppd','endocarditis','pfe','myxoma','sm','mastocytoma','nlphl','acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','oa','ra','psoriasis','eczema','pv','et','pre-pmf','pmf','cml','mfs','lgfms','wdlps','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','mcl','sll','nmzl','lpl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
-  if(['cortical-tuber','subependymal-nodule','aml-renal','pheochromocytoma','cmtc','dicer1','ppb','cystic-nephroma','slct','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma'].includes(c.id))assert.deepEqual(sections,[0],c.id);
+  if(['mtc','men2a','pannet','parathyroid-hyperplasia','cortical-tuber','subependymal-nodule','aml-renal','pheochromocytoma','cmtc','dicer1','ppb','cystic-nephroma','slct','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(c.id==='nf2')assert.deepEqual(sections,[0,2],c.id);
   if(c.id==='ependymoma')assert.deepEqual(sections,[2],c.id);
   if(c.id==='gorlin')assert.deepEqual(sections,[1,0],c.id);
-  if(['osteoporosis','osteopetrosis','tsc','lfs','nf1','fap','hgsc','uc','crohn'].includes(c.id))assert.deepEqual(sections,[0,1],c.id)
+  if(['men1','men2b','osteoporosis','osteopetrosis','tsc','lfs','nf1','fap','hgsc','uc','crohn'].includes(c.id))assert.deepEqual(sections,[0,1],c.id)
 }
 // Previously shared links should still reach the same tissue, even if
 // a finding has a new caption, position or place in its itinerary.
@@ -415,6 +415,9 @@ const markers={
   uip:/UIP · /,nsip:/NSIP · /,
   lch:/Langerhans cell histiocytosis · |^Eosinophil$/,ecd:/Erdheim–Chester disease · /,rdd:/Rosai–Dorfman disease · /,
   'cortical-tuber':/Cortical tuber · /,'subependymal-nodule':/Subependymal nodule · /,
+  men1:/Parathyroid hyperplasia · /,men2a:/Medullary thyroid carcinoma · /,men2b:/Medullary thyroid carcinoma · /,
+  'parathyroid-hyperplasia':/Parathyroid hyperplasia · /,mtc:/Medullary thyroid carcinoma · |C-cell hyperplasia/,
+  pannet:/Pancreatic neuroendocrine tumor · /,pitnet:/PitNET · /,'mucosal-neuroma':/Mucosal neuroma · /,
   cmtc:/CMTC · /,'aml-renal':/Angiomyolipoma/i,angiofibroma:/Facial angiofibroma · /,pheochromocytoma:/Pheochromocytoma/i,
   'renal-vhl':/Clear cell (?:RCC|renal cell carcinoma)|Renal cyst/,
   'serous-cystadenoma':/Serous cystadenoma|Simple pancreatic cyst/,
@@ -450,6 +453,16 @@ const pdacAnatomy=new Map([
 // Check the specific architecture at the center of selected fields. An
 // undifferentiated patch labelled only by case would also pass markers.
 const findings=new Map([
+  ['men1/men-neck','chief cells'],['men2a/men-neck','tumor nests'],['men2b/men-neck','tumor nests'],
+  ['parathyroid-hyperplasia/parathyroids','chief cells'],['parathyroid-hyperplasia/parathyroid-chief-cells','chief cells'],
+  ['parathyroid-hyperplasia/parathyroid-chromogranin','chief cells'],['parathyroid-hyperplasia/parathyroid-interface','compressed thyroid · Colloid'],
+  ['pannet/pancreatic-nodules','organoid nests'],['pannet/compressed-acini','fibrous pseudocapsule'],
+  ['pannet/organoid-nests','organoid nests'],['pannet/stippled-chromatin','tumor cell'],
+  ['pannet/pannet-chromogranin','organoid nests'],['pannet/pancreatic-microadenoma','trabeculae'],['pannet/islet-control','trabeculae'],
+  ['pitnet/pituitary-microadenoma','sheets of tumor cells'],['pitnet/pituitary-reticulin','sheets of tumor cells'],
+  ['mtc/mtc-thyroid','tumor nests'],['mtc/mtc-margin','entrapped follicle'],['mtc/mtc-calcitonin','tumor nests'],
+  ['mtc/mtc-amyloid','stromal amyloid'],['mtc/mtc-congo','stromal amyloid'],['mtc/mtc-polarized','stromal amyloid'],
+  ['mtc/c-cell-hyperplasia','C-cell hyperplasia'],['mucosal-neuroma/neuroma-s100','Schwann cell'],
   ['mcl/irregular-cells','irregular mantle cell'],['nmzl/monocytoid-cells','monocytoid B cell'],
   ['sll/small-cells','small lymphocyte'],['sll/paraimmunoblast','paraimmunoblast'],
   ['sll/iliac-marrow','marrow nodule'],['sll/marrow-nodule','marrow nodule'],
@@ -606,6 +619,9 @@ const findings=new Map([
 // Some views are centred between two lesions, or frame the organ beside one.
 // Test the lesion inside the frame.
 const probes=new Map([
+  ['men1/men-neck',[20.8,296]],['men2a/men-neck',[-22.4,264.8]],['men2b/men-neck',[-22.4,264.8]],
+  ['parathyroid-hyperplasia/parathyroids',[20.8,296]],['mtc/mtc-thyroid',[-22.4,264.8]],
+  ['mucosal-neuroma/lip-nodules',[-94.77,175.512]],['men2b/lip-nodules',[-94.77,175.512]],
   // The shared iliac view centers on residual marrow in CLL and LPL.
   ['sll/iliac-marrow',[123.7,857.625]],['lpl/iliac-marrow',[123.7,857.96]],
   // The camera follows the shaft. Probe the adjacent psoriatic papilla.
@@ -699,7 +715,12 @@ for(const c of selected){
         // A shared cast can have amyloid in the adjacent glomerulus.
         // At high power the cast itself must still match the isolated case.
         const mixed=c===combined&&['fractured-cast','cast-reaction','collecting-duct'].includes(st.id);
-        if(member&&(!mixed||px<=2))assert.deepEqual(tissue,render(px,member),tag+' differs alone');
+        // A wide field in MEN2A can include both thyroid and parathyroid disease.
+        // The MEN2 adrenal lacks the VHL clear areas. Compare it across MEN2 cases.
+        const men2=c.id==='men2a'||c.id==='men2b',adrenal=men2&&member==='pheochromocytoma',
+          neck=c.id==='men2a'&&(member==='mtc'||member==='parathyroid-hyperplasia');
+        if(adrenal)assert.deepEqual(tissue,render(px,c.id==='men2a'?'men2b':'men2a'),tag+' differs in MEN2');
+        else if(member&&(!mixed||px<=2)&&(!neck||px<=32))assert.deepEqual(tissue,render(px,member),tag+' differs alone');
         const normal=render(px,'');
         if(spared&&(px<=32||c.id==='psn'))assert.deepEqual(tissue,normal,tag+' should be spared');
         if(!different){

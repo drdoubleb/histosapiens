@@ -192,6 +192,7 @@ function buildCoronal(){
   addCafeAuLait();
   addHistioSkin();
   pcaDeposits();
+  addMenParathyroids();
   addFtc(ORG.find(o=>o.fn===thyroid&&o.sh.bx0>0));
   const iliacSite=EL(124,858,1.88,1.56,0.48,0.5);
   NEW(add('Ilium',iliacSite,0.26,flMarrow,{path:'fl',red:0.85}));
@@ -604,6 +605,7 @@ function buildCoronal(){
   ORG.splice(ORG.indexOf(pdu),1);ORG.splice(ORG.indexOf(pan),0,pdu);   // the pancreatic duct runs only in the pancreas: drawn just before it, so that nothing the pancreas covers shows round it
   pdacHead(pan,cbd);
   serousCysts(pan);
+  panNetLesions(pan);
   // The portal vein forms behind the neck of the pancreas and runs up and to the right, behind the first part of the duodenum and then in the free
   // edge of the lesser omentum, behind the bile duct and the hepatic artery, to the porta hepatis. There it divides into right and left branches,
   // which run into the liver with the ducts. The common hepatic artery leaves the coeliac trunk in front of the aorta and runs to the right above the

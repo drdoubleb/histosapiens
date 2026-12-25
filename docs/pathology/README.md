@@ -16,7 +16,7 @@ Each finding opens in H&E or the stain that shows its teaching point. On a phone
 
 ![The invasive mole in p57, the stain and diagnosis menus, and the partial mole at the same magnification](guided-stains.jpg)
 
-The [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [lymph node](#reactive-follicular-hyperplasia), [histiocytic](#histiocytic-neoplasms), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [cervical squamous lesions](#cervical-squamous-lesions), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [hydatidiform mole](#hydatidiform-moles), [uterine trophoblast](#uterine-trophoblast) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. The atypical lipomatous tumor also has [dual-color MDM2 FISH](#atypical-lipomatous-tumor--well-differentiated-liposarcoma). Both cases with AL amyloidosis include Congo red and polarized views. There are stains for the organisms in [infective endocarditis](#mitral-valve-masses), [tuberculosis](#pulmonary-tuberculosis), [giardiasis](#giardiasis), [*Helicobacter* gastritis](#helicobacter-pylori-gastritis), [histoplasmosis](#histoplasmosis), [*Naegleria* meningoencephalitis](#naegleria-fowleri-meningoencephalitis) and [herpes simplex](#herpes-simplex). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
+The [multiple endocrine neoplasia](#multiple-endocrine-neoplasia), [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [lymph node](#reactive-follicular-hyperplasia), [histiocytic](#histiocytic-neoplasms), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [cervical squamous lesions](#cervical-squamous-lesions), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [hydatidiform mole](#hydatidiform-moles), [uterine trophoblast](#uterine-trophoblast) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. The atypical lipomatous tumor also has [dual-color MDM2 FISH](#atypical-lipomatous-tumor--well-differentiated-liposarcoma). The AL amyloidosis and medullary thyroid carcinoma cases include Congo red and polarized views. There are stains for the organisms in [infective endocarditis](#mitral-valve-masses), [tuberculosis](#pulmonary-tuberculosis), [giardiasis](#giardiasis), [*Helicobacter* gastritis](#helicobacter-pylori-gastritis), [histoplasmosis](#histoplasmosis), [*Naegleria* meningoencephalitis](#naegleria-fowleri-meningoencephalitis) and [herpes simplex](#herpes-simplex). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
 
 ## Papillary thyroid carcinoma
 
@@ -1463,6 +1463,60 @@ In the sagittal section, count the [three papules on the nose](https://www.drdou
 In the last field, follow the [perifollicular fibrosis](https://www.drdoubleb.com/histosapiens/#case=tsc&finding=perifollicular-fibrosis) down the sides of the follicle. The collagen bends and narrows the follicle, but the shaft, both root sheaths and the opening of the sebaceous duct remain visible. The effect varies between follicles. Most of this field lies above the normal skin surface. Switch to **Normal** and zoom out to find the original follicle. In some angiofibromas, [concentric collagen can compress or even replace skin appendages](https://pmc.ncbi.nlm.nih.gov/articles/PMC8293214/).
 
 ![Facial skin above three angiofibromas with dilated vessels, stellate fibroblasts and a narrowed hair follicle surrounded by collagen](tsc-skin.webp)
+
+## Multiple endocrine neoplasia
+
+[Start with MEN2A in the neck](https://www.drdoubleb.com/histosapiens/#case=men2a&finding=men-neck). Look first along the trachea and at the lower poles of the thyroid. Switch to **MEN2B** and watch the four parathyroids shrink. Now switch to **MEN1**. The parathyroids enlarge again, and the nodules **inside** the thyroid disappear. **Normal** restores both glands and the surrounding tissue.
+
+| Tour | Neck | Where to look next |
+| --- | --- | --- |
+| [MEN1](https://www.drdoubleb.com/histosapiens/#case=men1) · *MEN1* | Multigland parathyroid disease | Three pancreatic neuroendocrine tumors and an anterior pituitary microadenoma |
+| [MEN2A](https://www.drdoubleb.com/histosapiens/#case=men2a) · *RET* | Bilateral medullary thyroid carcinoma and enlarged parathyroids | Pheochromocytoma in the right adrenal |
+| [MEN2B](https://www.drdoubleb.com/histosapiens/#case=men2b) · *RET* | Bilateral medullary thyroid carcinoma with preserved parathyroids | Right adrenal pheochromocytoma and mucosal neuromas in both lips |
+
+![Normal and the three syndromes at four matched fields in the neck, left inferior parathyroid, thyroid and right adrenal](men-neck.webp)
+
+These examples group findings that can develop years apart. A person with [one of these inherited predispositions](https://pmc.ncbi.nlm.nih.gov/articles/PMC13716303/) may have only some of them. The MEN2 tours share the same thyroid and adrenal tumors so you can concentrate on the other organs. Histology alone cannot establish a germline variant.
+
+### Parathyroids in MEN1 and MEN2A
+
+At the [left inferior parathyroid](https://www.drdoubleb.com/histosapiens/#case=men1&finding=inferior-parathyroid), compare the asymmetric expansion with **Normal**. The [superior gland](https://www.drdoubleb.com/histosapiens/#case=men1&finding=superior-parathyroid) contains fewer clear spaces from stromal fat. Chief cells form partly confluent nodules, as in this [MEN1 specimen](https://pmc.ncbi.nlm.nih.gov/articles/PMC9103595/). At the edge, compressed thyroid follicles still contain pink colloid. Parathyroid involvement is common in MEN1 and less frequent in MEN2A. It can involve fewer glands than this [four-gland example](https://www.drdoubleb.com/histosapiens/#case=parathyroid-hyperplasia).
+
+![Normal and enlarged glands, loss of stromal fat, compressed thyroid follicles and chief cells separated by capillaries](men-parathyroids.webp)
+
+### Pancreas and pituitary in MEN1
+
+In the [pancreas](https://www.drdoubleb.com/histosapiens/#case=men1&finding=pancreatic-nodules), trace the open duct between the two larger tumors. A third [small neuroendocrine tumor](https://www.drdoubleb.com/histosapiens/#case=men1&finding=pancreatic-microadenoma) sits to the left. Follow the compressed acini along the fibrous border and the delicate vessels between the nests. Compare a [published MEN1 example](https://pmc.ncbi.nlm.nih.gov/articles/PMC8193151/#f0010).
+
+![Normal pancreatic lobules above three tumors, the fibrous edge of the largest tumor, nests and stippled nuclei](men-pancreas.webp)
+
+**Chromogranin A** highlights secretory granules. Compare the parathyroid chief cells, [pancreatic tumor cells](https://www.drdoubleb.com/histosapiens/#case=pannet&finding=pannet-chromogranin) and a [nearby islet](https://www.drdoubleb.com/histosapiens/#case=men1&finding=islet-control). [Normal islets](https://pmc.ncbi.nlm.nih.gov/articles/PMC7416176/#F1) also stain. The exocrine acini remain pale. These findings alone do not establish hormone secretion or tumor grade.
+
+![Matched H&E and chromogranin A in chief cells, a pancreatic neuroendocrine tumor and a native islet beside a microadenoma](men-chromogranin.webp)
+
+Switch to the [sagittal pituitary](https://www.drdoubleb.com/histosapiens/#case=men1&finding=pituitary-microadenoma). The small purple nodule lies in the anterior lobe. At its [edge in reticulin](https://www.drdoubleb.com/histosapiens/#case=pitnet&finding=pituitary-reticulin), black fibers surround acini in the compressed gland at left. The tumor has lost that framework. Delicate strands persist along blood vessels. Compare the [preserved network in normal and hyperplastic pituitary](https://pmc.ncbi.nlm.nih.gov/articles/PMC12932314/#Fig2). This example leaves the pituitary tumor lineage unspecified.
+
+![H&E and reticulin in the pituitary, at the tumor margin and among the uniform cells of the microadenoma](men-pituitary.webp)
+
+### Medullary thyroid carcinoma and pheochromocytoma in MEN2
+
+At the [thyroid tumor edge](https://www.drdoubleb.com/histosapiens/#case=men2a&finding=mtc-margin), find residual follicles among nests and cords. At high power, [calcitonin](https://www.drdoubleb.com/histosapiens/#case=mtc&finding=mtc-calcitonin) stains the granular cytoplasm of the tumor cells, as in this [published section](https://pmc.ncbi.nlm.nih.gov/articles/PMC6024339/#fig6-2374289518770173). In the opposite lobe, follow [clusters of C cells](https://www.drdoubleb.com/histosapiens/#case=men2b&finding=c-cell-hyperplasia) around the bases of follicles. Switch to **Normal** to find the occasional stained cell along the lining.
+
+![H&E, calcitonin and chromogranin A at entrapped thyroid follicles, tumor cells and C-cell hyperplasia](men-thyroid.webp)
+
+Look between the nests for [smooth pink material](https://www.drdoubleb.com/histosapiens/#case=men2a&finding=mtc-amyloid). The same deposits stain red-orange with **Congo red** and show green to yellow-green birefringence under [crossed polarizers](https://www.drdoubleb.com/histosapiens/#case=men2a&finding=mtc-polarized). Medullary carcinoma can contain amyloid derived from calcitonin-related peptides. Its abundance varies. Congo red demonstrates amyloid without identifying its protein.
+
+![The same extracellular deposits on H&E, in brightfield Congo red and under crossed polarizers](men-amyloid.webp)
+
+In the [right adrenal](https://www.drdoubleb.com/histosapiens/#case=men2b&finding=adrenal-pheochromocytoma), follow the compressed cortex over the tumor. Within the nests, **CgA** highlights chromaffin cells. **S100** marks slender [sustentacular cells](https://www.drdoubleb.com/histosapiens/#case=men2b&finding=pheo-sustentacular) at their edges. Pheochromocytomas in MEN2 can be bilateral. These examples show one adrenal tumor. Compare the focal clearing in the [VHL example](https://www.drdoubleb.com/histosapiens/#case=vhl&finding=pheochromocytoma-clear-cells).
+
+![Compressed adrenal cortex, vascular nests and sustentacular cells on H&E, chromogranin A and S100](men-adrenal.webp)
+
+### Mucosal neuromas in MEN2B
+
+[Open the lips](https://www.drdoubleb.com/histosapiens/#case=men2b&finding=lip-nodules) in the sagittal section. Two small nodules lift the squamous lining. The enlarged nerves run in different directions beneath it. Look for [thick perineurial sheaths](https://pmc.ncbi.nlm.nih.gov/articles/PMC7802859/#F4) around the bundles. In [S100](https://www.drdoubleb.com/histosapiens/#case=mucosal-neuroma&finding=neuroma-s100), wavy Schwann cells turn brown while the sheaths remain pale. Multiple oral neuromas can be an early clue to MEN2B, in which medullary carcinoma can arise very early in childhood.
+
+![Upper and lower lip nodules, enlarged fascicles and S100-positive Schwann cells within pale perineurial sheaths](men-neuromas.webp)
 
 ## Von Hippel–Lindau syndrome
 
