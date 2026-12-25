@@ -16,10 +16,10 @@ register([
       {...focus,id:'cd5',t:'CD5 on B cells',stain:'cd5',s:'CD5 outlines cells throughout the expanded mantle. Compare CD20, then CD3. The scattered T cells account for only a fraction of the CD5 staining.'},
       {...focus,id:'cyclind1',t:'Nuclear cyclin D1',stain:'cyclind1',s:'Cyclin D1 labels nuclei throughout the expanded mantle and spares the residual center. Compare the same field in CLL/SLL. Most conventional mantle cell lymphomas carry an IGH::CCND1 rearrangement.'}
     ]},
-  {id:'sll',name:'Chronic lymphocytic leukemia / small lymphocytic lymphoma',short:'CLL/SLL',detail:'Lymph node',type:'Tumors',system:'Blood & marrow',
+  {id:'sll',name:'Chronic lymphocytic leukemia / small lymphocytic lymphoma',short:'CLL/SLL',detail:'Node, marrow and blood',type:'Tumors',system:'Blood & marrow',
     compareGroup:'nodes',compareLabel:'CLL/SLL',stains:smallBPanel,
-    aliases:'CLL SLL CLL/SLL chronic lymphocytic leukaemia small lymphocytic lymphoma non-Hodgkin B cell proliferation centers pseudofollicles paraimmunoblast CD5 CD23 CD20',
-    summary:'CLL and SLL are presentations of the same disease. Pale proliferation centers interrupt sheets of small lymphocytes. Distinguishing CLL from SLL requires peripheral blood findings.',
+    aliases:'CLL SLL CLL/SLL chronic lymphocytic leukaemia small lymphocytic lymphoma non-Hodgkin B cell proliferation centers pseudofollicles paraimmunoblast CD5 CD23 CD20 lymphocytosis peripheral blood bone marrow',
+    summary:'CLL and SLL are presentations of the same disease. Follow the small lymphocytes from a lymph node to the iliac marrow and circulating blood in this example of CLL.',
     stops:[
       {...node,site:'CLL/SLL',s:'Small lymphocytes fill the node and obscure the normal cortex and medulla. Scattered pale patches give the section a mottled appearance.'},
       {...field,t:'Proliferation centers',s:'Pale, poorly defined islands of larger cells lie in a dark background. Compare their soft edges with the more distinct follicles in FL.'},
@@ -30,7 +30,17 @@ register([
         s:'Find the larger cell with open chromatin and a prominent central nucleolus. Smaller prolymphocytes and scattered paraimmunoblasts give the proliferation center its pale appearance.'},
       {...focus,id:'ki67',t:'Cycling cells',stain:'ki67',s:'Ki-67 highlights clusters of proliferating cells in the pale center. Only occasional nuclei stain in the surrounding small-cell population.'},
       {...focus,id:'cd5',stain:'cd5',t:'CD5 and weak CD20',s:'CD5 labels the neoplastic B cells and admixed T cells. Compare CD3 and then CD20. The small neoplastic B cells show weaker CD20 than the mantle cell lymphoma.'},
-      {...focus,id:'cd23',stain:'cd23',t:'CD23 on lymphoma cells',s:'CD23 outlines many individual cells, with stronger staining in the proliferation center. Compare the delicate meshwork in Reactive. Cyclin D1 is negative in this example.'}
+      {...focus,id:'cd23',stain:'cd23',t:'CD23 on lymphoma cells',s:'CD23 labels many individual cells, with stronger staining in the proliferation center. Compare the delicate meshwork in Reactive. Cyclin D1 is negative in this example.'},
+      {id:'iliac-marrow',t:'Iliac marrow',site:'Marrow involvement',x:124.6,y:857.75,w:5330,pl:0,
+        s:'Small lymphocytes form nodules between trabeculae and extend in patches among residual marrow cells. Compare the paratrabecular bands in FL and the mixed infiltrate in LPL.'},
+      {id:'marrow-nodule',t:'Marrow nodule',x:123.7,y:857.625,w:710,pl:0,
+        s:'Follow the edge of the nodule into the surrounding fat and blood-forming cells. The pink plates of bone remain intact.'},
+      {id:'marrow-cells',t:'Small B cells in marrow',x:123.701,y:857.626,w:155,pl:0,stain:'cd23',
+        s:'Compare CD23 with CD5, dim CD20 and nuclear PAX5. Only scattered background T cells stain for CD3. The small lymphocytes resemble those outside the nodal proliferation centers.'},
+      {id:'blood',t:'Circulating lymphocytosis',site:'Ventricular blood',x:45.806,y:477.831,w:360,pl:0,
+        s:'Compare the blood in the left ventricle with Normal. Numerous small, dark lymphocytes circulate among the red cells. A blood count and flow cytometry are needed to quantify the clonal B cells.'},
+      {id:'circulating-lymphocyte',t:'Small circulating lymphocytes',x:45.7122,y:477.7805,w:84,pl:0,
+        s:'Look for a round nucleus with clumped chromatin and scant cytoplasm. Compare the segmented neutrophil to the left. CD5 and CD23 label the small B cells here as in the marrow and node.'}
     ]},
   {id:'nmzl',name:'Nodal marginal zone lymphoma',short:'NMZL',type:'Tumors',system:'Blood & marrow',
     compareGroup:'nodes',compareLabel:'NMZL',stains:smallBPanel,

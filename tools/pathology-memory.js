@@ -116,9 +116,10 @@ assert.ok(!ev('cervicalSCC.grid'));
 assert.deepEqual(cervical(),initialCervical);
 // Each comparison has its own small-cell distribution. Moving between
 // fields and returning after eviction must restore the same profiles.
-for(const id of ['mcl','sll','nmzl','lpl']){
-  const read=()=>id==='lpl'?sample(id,123.59465,857.66794):sample(id,67.771,289.423),
-    cache=()=>ev(id==='lpl'?'lplSites':"PL[0].lesions.get('"+id+"')[0].o.sbSites"),
+for(const [id,key,x,y] of [['mcl','sbSites'],['sll','sbSites'],['nmzl','sbSites'],
+    ['sll','cllSites',123.701,857.626],['lpl','lplSites',123.59465,857.66794]]){
+  const read=()=>sample(id,x??67.771,y??289.423),
+    cache=()=>ev(id==='lpl'?key:"PL[0].lesions.get('"+id+"').some(a=>a.o."+key+")"),
     initial=read();
   assert.ok(cache(),id);
   ka();skin();

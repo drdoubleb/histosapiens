@@ -50,15 +50,19 @@ function flMark(dx,dy,r,i,j,px,kind,border=0){
     return
   }
   const positive=(mode==='cd3'||mode==='cd5')?!bcell:mode==='cd20'?bcell:mode==='cd10'?tumor:mode==='bcl2';
-  if(!positive||nM===1&&px<=1.3)return;
+  if(!positive)return;
+  if(lnDabProjection()){
+    const edge=r+(blast?2.21:1.48)-hyp(dx,dy*1.06);
+    oMarker=mx(oMarker,lnDab(dx,dy,r,blast?edge:sMin(edge,border+0.43,1.43),i,j,px));return
+  }
+  if(nM===1&&px<=1.3)return;
   // A thin rim for surface antigens. In crowded areas the rim flattens
-  // against neighbouring cells. BCL2 fills the intervening cytoplasm.
+  // against neighbouring cells.
   const a=h2(i,j,3365),offset=h2(i,j,3366)-0.5,
     outer=r+(blast?1.97:1.26)+0.39*a-hyp(dx+0.84*offset,(dy-0.5*offset)*(1.05+0.16*offset)),
     edge=(blast?outer:sMin(outer,border+0.22,1.48))+0.42*secFibre*speck(gX*0.57,gY*0.57),
     cd10=marrow?0.26+0.39*a:0.72+0.25*a,
-    dab=mode==='bcl2'?(0.84+0.16*a)*aa(edge,px+0.18):
-        mode==='cd10'?cd10*aa(edge,px+0.18)*(0.4+0.6*aa(0.81-edge,px+0.35)):
+    dab=mode==='cd10'?cd10*aa(edge,px+0.18)*(0.4+0.6*aa(0.81-edge,px+0.35)):
         surfaceDAB(edge,px,a);
   oMarker=mx(oMarker,dab)
 }
@@ -68,14 +72,19 @@ function flMean(nodal,f){
     case 'cd20':return nodal?mix(0.066,0.358,f):0.368;
     case 'cd10':return nodal?0.28*f:0.154;
     case 'cd23':return nodal?0.102*f:0;
-    case 'cd5':
+    case 'cd5':return nodal?mix(0.408,0.043,f):0.026;
     case 'cd3':return nodal?mix(0.34,0.035,f):0.022;
-    case 'bcl2':return nodal?mix(0.402,0.418,f):0.394;
+    case 'bcl2':return nodal?mix(0.506,0.523,f):0.472;
     case 'ki67':return nodal?mix(0.01,0.045,f):0.019;
     case 'pax5':return nodal?mix(0.053,0.266,f):0.265;
     default:return 0
   }
 }
+
+// Dense pockets of small cells alternate with looser ones within a
+// follicle. Sample the same patches for whole cells and at low power.
+const flStep=6.14;
+function flCrowd(x,y){return vnoise(x/49,y/58,3367)-0.5}
 
 // On both sides of a follicle's margin decide the phenotype at each
 // cell's own centre. Keep the larger, pale nuclei on a separate, sparse
@@ -85,21 +94,23 @@ function flSmall(x,y,dx,dy,i,j,px,o,d,room,bx,by,br,border){
   const t=h2(i,j,3347);
   if(t>0.98)return 0;
   const cx=x-dx,cy=y-dy;
-  if(o.pitch?room<18&&flRoom(cx,cy,o)<3.18:!flBoneFits(i,j,o))return 0;
+  if(o.pitch?room<18&&flRoom(cx,cy,o)<3.75:!flBoneFits(i,j,o))return 0;
   const f=abs(d)<46?flField(cx,cy,o,flRoom(cx,cy,o)):d,
-    inter=f<31*(h2(i,j,3348)-0.5),z=h2(i,j,3349);
+    inter=f<49*(h2(i,j,3348)-0.5),z=h2(i,j,3349);
+  const crowd=o.pitch?flCrowd(cx,cy):0;
   if(inter){
-    const r=nucFit(i,j,6.62,0.79,3346,2.74+0.29*z),n=nucl(dx,dy,r,r*0.95,1,0,px,2.12+0.39*z,0.095);
+    const r=nucFit(i,j,flStep,0.79,3346,3.04+0.53*z+0.36*crowd),
+      n=nucl(dx,dy,r,r*0.95,1,0,px,2.32+0.51*z,0.095);
     if(nodeStain)flMark(dx,dy,r,i,j,px,t<0.185?'B':'T',border);
     return n
   }
-  if(o.pitch&&t>0.914)return 0;
+  if(o.pitch&&t>0.882+0.14*crowd)return 0;
   // A narrow, often oblique indentation in one side of the nucleus.
   // Vary the depth and the orientation of the cleft with the section.
   const h=hi(i,j,3350),a=h&63,sign=h&64?1:-1,c=sign*redAngles[a+32],s=sign*redAngles[a],
-    r=nucFit(i,j,6.62,0.79,3346,2.98+0.43*z),u=c*dx+s*dy,v=c*dy-s*dx,
+    r=nucFit(i,j,o.pitch?flStep:6.62,0.79,3346,2.98+0.43*z+0.31*crowd),u=c*dx+s*dy,v=c*dy-s*dx,
     cut=abs(u+((h&1024)?-0.19:0.3)*v-0.06*r),
-    dent=r*(0.1+0.96*t)*sstep(r*((h&512)?0.55:0.35),0,cut)*sstep(0,0.81*r,v),
+    dent=r*(o.pitch?0.05+1.24*t*t:0.1+0.96*t)*sstep(r*((h&512)?0.55:0.35),0,cut)*sstep(0,0.81*r,v),
     n=nucl(u,v+dent,r,r*(0.77+0.17*h2(i,j,3351)),1,0,px,(o.pitch?1.68:1.91)+0.42*z,0.38);
   // The least indented profiles include scattered small lymphocytes.
   const tumor=t>(o.pitch?0.086:0.05);
@@ -122,11 +133,14 @@ function flBlast(dx,dy,i,j,r,px){
 }
 
 function flCells(x,y,px,o,d,room){
-  const nodal=!!o.pitch,w=det(px,1.18,6.5),inside=sstep(-25,25,d);
+  const nodal=!!o.pitch,w=det(px,1.18,6.5),inside=sstep(-36,36,d);
   gLab=nodal?d>0?FL+'neoplastic follicle':FL+'interfollicular lymphocytes':FL+'paratrabecular infiltrate';
-  const h0=nodal?mix(0.529,0.362,inside):0.397,e0=nodal?mix(0.202,0.244,inside):0.243;
+  // Match unresolved H&E to the transmitted light through each
+  // population. Let the two populations intermingle at the edges.
+  const crowd=nodal&&w<1?flCrowd(x,y):0;
+  const h0=nodal?mix(0.825,0.48,inside)+0.145*crowd:0.397,e0=nodal?mix(0.162,0.197,inside):0.243;
   oY+=(1-w)*(nodal?mix(0.064,0.032,inside):0.038);
-  if(px>2)oH+=0.53*h0*lowGrain(x,y);
+  if(px>2)oH+=(nodal?0.40:0.53)*h0*lowGrain(x,y);
   let hn=0;
   if(w){
     let bx=0,by=0,br=0;
@@ -151,10 +165,17 @@ function flCells(x,y,px,o,d,room){
         }
       }
     }
-    voro2(x,y,6.62,0.79,3346);
+    voro2(x,y,nodal?flStep:6.62,0.79,3346);
     const u=wDx,v=wDy,i=wI,j=wJ,f=vF2,border=0.5*(f-vF);
     hn=mx(hn,flSmall(x,y,vDx,vDy,vI,vJ,px,o,d,room,bx,by,br,border));
     if(f<4.8)hn=mx(hn,flSmall(x,y,u,v,i,j,px,o,d,room,bx,by,br,-border))
+  }
+  // Faint basophilia between nuclei in these crowded sheets. Fine
+  // variation follows the slide, even where two nuclei touch.
+  if(nodal&&w){
+    const cyt=speck(0.29*x,0.27*y);
+    oH+=w*mix(0.108,0.06,inside)*(1+cyt);
+    oE+=w*0.065*cyt
   }
   oH+=mix(h0,hn*(1-0.14*sstep(0.42,1.3,px)-0.08*sstep(1.3,3.8,px)),w);
   if(nodeStain){
@@ -162,7 +183,7 @@ function flCells(x,y,px,o,d,room){
     // preserving some cytoplasm in a pixel that covers part of each.
     const wd=detL(px,0.54,5.85);
     if(stainMode==='cd23'&&nodal&&w)oMarker=lnMesh(x,y,px)*inside;
-    if(!nuclearStain&&oMarker){
+    if(!nuclearStain&&oMarker&&!lnDabProjection()){
       const cyt=1-sstep(0.09+0.2*(1-wd),1.1+0.4*(1-wd),hn);
       oMarker=mn(1,oMarker*cyt*(1+0.22*sstep(0.25,1.48,px)))
     }
@@ -174,7 +195,7 @@ function flCells(x,y,px,o,d,room){
       if(nuclearStain)oH*=1-(1-wd)*((1.94+2.54*wd)*mean+0.024)
     }
   }
-  oE+=mix(e0,0.258+0.034*inside,w)
+  oE+=mix(e0,nodal?0.208+0.023*inside:0.258+0.034*inside,w)
 }
 
 function flNode(x,y,px,d,o){

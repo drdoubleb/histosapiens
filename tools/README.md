@@ -130,7 +130,7 @@ Run individual scripts from the root with `node tools/<script>`. In [check.js](c
 | `pathology.js [--cases ID ...] [--related]` | Checks catalogue IDs, field labels, stain alignment, case switching, tile agreement and syndrome composition. The [focused mode](#while-editing) selects guided fields. The full run also tests structures beyond those fields, including stain controls, shared lesions, metastatic spread, and preservation of nearby normal anatomy. |
 | `reactive.js` | Checks B and T cell distributions, germinal center polarity, immunoblasts and granulocytes in reactive and normal nodes. |
 | `fl-stains.js` | Checks the follicular lymphoma panel in nodes and paratrabecular aggregates for both anatomies. |
-| `small-b.js` | Checks the shared node and its surroundings, residual follicles, proliferation centers, staining of matched cells, iliac marrow and light chain restriction in both anatomies. |
+| `small-b.js` | Checks the shared node and its surroundings, H&E contrast at three scales, overlapping stains, CLL in blood and marrow, and light chain restriction in both anatomies. |
 | `chl-stains.js` | Checks Reed–Sternberg, mononuclear and lacunar cells against background controls and shifted tile crops. |
 | `tests/endocarditis.js` | Checks matched H&E and Gram fields at the free edge, negative controls, acute inflammation, damage to the anterior mitral leaflet and spared valve tissue. |
 | `tests/pfe.js` | Follows a stalk and a cross section of a papilla, then compares the same leaflet with infective endocarditis and Normal. |
