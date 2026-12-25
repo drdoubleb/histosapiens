@@ -19,10 +19,12 @@ function sbZones(x,y,o,room){
       pc=sstep(-71,73,mn(radius-r+ripple,room-103))*(focus?1:sstep(0.13,0.49,h2(i,j,14507)));
     return {pc,gc:0,mesh:0,mantle:0,tumor:1,outer:1}
   }
+  // Leave irregular, less cellular T-cell corridors between the broad
+  // mantles. Narrow stretches disappear where two nodules coalesce.
   const width=97*vnoise(x/409,y/366,14508)-21,
     edge=sMin(sMin(vBS-width,pitch*(0.35+0.36*z)-r,158),room-58,112)+ripple,
     outer=sstep(-82,86,edge),
-    size=focus?(mz?193:127):52+(mz?196:121)*h2(i,j,14509),
+    size=focus?(mz?193:142):(mz?52:66)+(mz?196:157)*h2(i,j,14509),
     core=mn(edge-66,size-r+ripple*0.53),
     mesh=sstep(-31,26,core)*(focus?1:sstep(0.12,0.48,h2(i,j,14510)));
   if(!mz)return {pc:0,gc:mesh,mesh,mantle:0,tumor:(1-mesh)*(0.14+0.86*outer),outer};
@@ -49,17 +51,21 @@ function sbMark(u,v,r,i,j,px,kind,large,border){
     }
     oMarker=mx(oMarker,nM*dab);return
   }
-  if(nM===1||mode==='cd23'&&!cll)return;
+  if(mode==='cd23'&&!cll)return;
+  if(lnDabProjection()){
+    if(mode==='cd5'&&!t&&!cll&&kind!=='mcl'||mode==='bcl2'&&gc)return;
+    const d=sMin(r+(kind==='nmzl'?2.6:large?2.17:1.39)-hyp(u,v*1.045),border+0.45,1.29),
+      strength=mode==='cd23'?(large?1.02:0.77):mode==='cd5'?(t?1.1:cll?0.87:0.96):1;
+    oMarker=mx(oMarker,strength*lnDab(u,v,r,d,i,j,px));return
+  }
+  if(nM===1)return;
   let strength=0;
   if(mode==='cd20'&&!t)strength=cll?(large?0.78:0.26+0.31*z):1;
   if(mode==='cd3'&&t||mode==='cd10'&&gc)strength=1;
-  if(mode==='cd5'&&(t||cll||kind==='mcl'))strength=t?1:0.57+0.37*z;
-  if(mode==='cd23'&&cll)strength=large?0.88:0.32+0.54*z;
-  if(mode==='bcl2'&&!gc)strength=0.81+0.17*z;
   if(!strength)return;
   const rim=kind==='nmzl'?2.52:large?1.95:1.13,
     d=sMin(r+rim-hyp(u,v*1.045),border+0.23,1.29),
-    dab=mode==='bcl2'?aa(d,px+0.28):surfaceDAB(d,px,h2(i,j,14525));
+    dab=surfaceDAB(d,px,h2(i,j,14525));
   oMarker=mx(oMarker,strength*dab)
 }
 function sbMean(o,z){
@@ -69,10 +75,10 @@ function sbMean(o,z){
     case 'cd3':return 0.41*t;
     case 'cd20':return sll?0.144+0.038*z.pc:0.333*(1-t)-0.061*z.gc;
     case 'pax5':return (sll?0.349-0.12*z.pc:mcl?0.292:0.205)*(1-t);
-    case 'cd5':return 0.4*t+(mcl||sll?0.275*z.tumor:0);
-    case 'cd23':return sll?0.205+0.014*z.pc:0.106*z.mesh;
+    case 'cd5':return 0.45*t+(mcl||sll?0.438*z.tumor:0);
+    case 'cd23':return sll?0.358+0.027*z.pc:0.106*z.mesh;
     case 'cd10':return 0.28*z.gc;
-    case 'bcl2':return (1-z.gc)*0.318+0.034*z.gc;
+    case 'bcl2':return (1-z.gc)*0.512+0.04*z.gc;
     case 'cyclind1':return mcl?0.224*z.tumor:0;
     case 'ki67':return 0.143*z.gc+(sll?0.008+0.083*z.pc:mcl?0.038:0.013)*(1-z.gc);
     default:return 0
@@ -84,6 +90,10 @@ function sbLargeKind(x,y,i,j,o,room){
   const t=h2(i,j,14536),z=sbZones(x,y,o,space);
   if(t<0.47*z.gc)return 'gc';
   if(o.path==='sll'&&t<0.013+0.753*z.pc)return 'sll';
+  if(o.path==='mcl'){
+    if(t>0.99-0.069*(1-z.outer)&&z.gc<0.4)return 'vessel';
+    return t>0.971-0.05*(1-z.outer)?'histiocyte':''
+  }
   if(t>0.972&&z.gc<0.4)return 'vessel';
   return t>0.932?'histiocyte':''
 }
@@ -117,24 +127,25 @@ function sbType(x,y,i,j,o,room){
       const zone=sbZones(x,y,o,space),t=h2(i,j,14527),
         group=t<zone.gc?'gc':t<zone.gc+zone.mantle?'mantle':t<zone.gc+zone.mantle+zone.tumor?o.path:'other';
       kind=h2(i,j,14529)<(group==='other'?0.79:group==='mantle'?0.06:0.092)?'T':group;
-      if(h2(i,j,14528)>(kind==='nmzl'?0.78:kind==='gc'?0.81:kind==='sll'?0.986-0.212*zone.pc:0.942))kind=''
+      const occupied=o.path==='mcl'?0.721+0.266*zone.outer-0.309*zone.gc:
+        kind==='nmzl'?0.78:kind==='gc'?0.81:kind==='sll'?0.986-0.212*zone.pc:0.942;
+      if(h2(i,j,14528)>occupied)kind=''
     }
   }
   o.sbSites[k]={i,j,kind};
   return kind
 }
-function sbSmall(x,y,dx,dy,i,j,border,px,o,room,pitch){
-  const kind=sbType(x-dx,y-dy,i,j,o,room);
+function sbSmall(x,y,dx,dy,i,j,border,px,o,room,pitch,kind=sbType(x-dx,y-dy,i,j,o,room)){
   if(!kind)return 0;
   const z=h2(i,j,14528),sll=kind==='sll',mcl=kind==='mcl',mz=kind==='nmzl',gc=kind==='gc';
   const q=h2(i,j,14530),a=TAU*h2(i,j,14531),c=cos(a),s=sin(a),
     u=dx*c+dy*s,v=dy*c-dx*s,
-    r=mn(mx(1.59,cellInr(i,j,pitch,0.81,14526)*1.06+0.16),(mcl?3.21:mz?3.14:gc?3.36:sll?2.73:2.76)+q*(sll?0.34:0.56)),
+    r=mn(mx(mcl?1.84:1.59,cellInr(i,j,pitch,0.81,14526)*1.06+(mcl?0.34:0.16)),(mcl?3.21:mz?3.14:gc?3.36:sll?2.73:2.76)+q*(sll?0.34:0.56)),
     bend=h2(i,j,14532),cut=mcl||gc||mz?
       (mz?0.131:0.078)*u*u*bend+(gc?1.81:mcl?1.34:0.69)*bend*sstep(0,0.8*r,v)*sstep(2.1,0,abs(u+0.24*v)):0,
     height=sll?0.923+0.07*z:mcl||mz?0.74+0.195*z:0.87+0.098*z;
   const angular=mcl?0.066*cos(3*atan2(v,u)+q*TAU):0;
-  let h=nucl(u*(1+angular),v*(1+angular)+cut,r,height*r,1,0,px,(sll?2.1:mcl?1.88:mz?1.64:gc?1.42:2.07)+0.39*q,gc?0.54:mz?0.36:mcl?0.23:0.13);
+  let h=nucl(u*(1+angular),v*(1+angular)+cut,r,height*r,1,0,px,(sll?2.1:mcl?2.17:mz?1.64:gc?1.42:2.07)+0.39*q,gc?0.54:mz?0.36:mcl?0.23:0.13);
   if(sll&&nM&&px<1.35){
     // Coarse blocks of condensed chromatin in the small round cells.
     h*=1+0.73*det(px,0.4,1.35)*speck(u*0.81+i,v*0.81+j)
@@ -189,7 +200,7 @@ function sbCells(x,y,px,o,room,z){
   h=mx(h,sbSmall(x,y,vDx,vDy,vI,vJ,border,px,o,room,pitch));
   if(f<5+px*0.5)h=mx(h,sbSmall(x,y,u,v,k,l,-border,px,o,room,pitch));
   if(stainMode==='cd23'&&z.mesh)oMarker=lnMesh(x,y,px)*z.mesh;
-  if(nodeStain&&!nuclearStain)oMarker*=1-sstep(0.17,1.31,h);
+  if(nodeStain&&!nuclearStain&&!lnDabProjection())oMarker*=1-sstep(0.17,1.31,h);
   oH=h*(1-0.15*sstep(0.38,1.4,px)-0.073*sstep(1.4,3.4,px));
   oE+=0.071*speck(x/4,y/4)
 }
@@ -205,11 +216,14 @@ function smallBNode(x,y,px,d,o){
     mcl?z.gc>0.5?'residual germinal center':z.outer>0.5?'expanded mantle zone':'internodular region':
     z.mesh>0.5?z.gc>0.68?'residual germinal center':'colonized follicle':
     z.mantle>0.4?'residual mantle':z.outer>0.5?'expanded marginal zone':'interfollicular infiltrate');
-  const h0=sll?0.634-0.264*z.pc:mcl?0.479+0.062*z.outer-0.213*z.gc:
+  const h0=sll?0.634-0.264*z.pc:mcl?0.361+0.274*z.outer-0.343*z.gc:
     0.387-0.073*z.outer+0.142*z.mantle+0.006*z.gc;
-  oE=sll?0.236+0.054*z.pc:mcl?0.259+0.022*z.gc:0.257-0.055*z.tumor;
+  oE=sll?0.236+0.054*z.pc:mcl?0.292-0.068*z.outer+0.06*z.gc:0.257-0.055*z.tumor;
   oH=0;
   if(w)sbCells(x,y,px,o,room,z);
+  // In the crowded cuffs, the cytoplasm between nuclei retains a
+  // faint basophilic blush as individual cell profiles resolve.
+  if(mcl&&w)oH+=0.048*z.tumor*(1+speck(0.32*x,0.29*y));
   oH=mix(h0,oH+0.038,w)+0.118*grain;
   oE*=0.871+0.129*w;
   oR*=w;oY+=0.046*(1-w);

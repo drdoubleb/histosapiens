@@ -998,6 +998,10 @@ In the [left upper jugular node](https://www.drdoubleb.com/histosapiens/#case=fl
 
 ![Follicular lymphoma in the upper jugular, supraclavicular, axillary and inguinal nodes](lymphoma.webp)
 
+Open the [crowded follicles on H&E](https://www.drdoubleb.com/histosapiens/#case=fl&finding=crowded-follicles&stain=he) and zoom to 10×. Follow the narrow, darker bands of round lymphocytes between paler groups of cleaved cells. In [mantle cell lymphoma](https://www.drdoubleb.com/histosapiens/#case=mcl&finding=architecture), the dark cells form much broader cuffs around small residual germinal centers. Some cuffs merge. The revised fields below show how the spacing and chromatin of individual cells contribute to each pattern.
+
+![Before and after at matched scales. Follicular lymphoma in the upper jugular node at 1.12 µm per pixel and expanded mantle zones in the supraclavicular node at 4.42 µm per pixel.](lymphoma-patterns.webp)
+
 In the left axilla, look for small centrocytes with cleft nuclei and scattered larger centroblasts with open chromatin and peripheral nucleoli. In the [left iliac marrow](https://www.drdoubleb.com/histosapiens/#case=fl&finding=paratrabecular-infiltrate&stain=he), the lymphoma forms bands against the remaining bone. Follow one of these dark bands along the pink trabecula. Other areas retain fat and hematopoietic cells.
 
 ![Centrocytes and a centroblast in the axillary node, with paratrabecular deposits in iliac marrow](lymphoma-cells.webp)
@@ -1010,9 +1014,17 @@ Switch between **CD20** and **CD3** to separate neoplastic B cells from accompan
 
 Open [a 1 mm field in the left supraclavicular node](https://www.drdoubleb.com/histosapiens/#case=mcl&finding=follicle-comparison&stain=he). Use the [comparison controls](small-b-viewer.jpg) to switch between the five lymphomas, **Reactive** and **Normal**. Try to distinguish a residual germinal center in **MCL** from a proliferation center in **CLL/SLL** before switching to CD10. Compare [published sections of all five lymphomas](https://pmc.ncbi.nlm.nih.gov/articles/PMC6974742/#fig3-2374289519898859).
 
-Select **CD5**. Use **CD3** to account for background T cells, then **CD20** to locate the B cells. In **MCL** and **CLL/SLL**, CD5 also outlines the neoplastic B cells. Switch between **CD23** and **Cyclin D1** to separate these two examples.
+Select **CD5**. Use **CD3** to account for background T cells, then **CD20** to locate the B cells. In **MCL** and **CLL/SLL**, CD5 also labels the neoplastic B cells. Switch between **CD23** and **Cyclin D1** to separate these two examples.
 
 ![The same field in Normal, FL, MCL, CLL/SLL, NMZL, LPL and Reactive, with columns for H&E, CD5, CD23 and cyclin D1](small-b-nodes.webp)
+
+### Reading the stains at high power
+
+Compare [CD5 in an expanded mantle](https://www.drdoubleb.com/histosapiens/#case=mcl&finding=irregular-cells&stain=cd5) with [CD23 in a proliferation center](https://www.drdoubleb.com/histosapiens/#case=sll&finding=paraimmunoblast&stain=cd23). Look for stronger staining along some cell borders and lighter brown across portions of the cells. In a section several micrometers thick, stained membrane or cytoplasm above and below a nucleus can overlap its blue profile. **BCL2** stains cytoplasm. Compare it with the nuclear staining of **PAX5**. The apparent overlap varies from cell to cell.
+
+![Matched fields before and after revising CD5 in MCL, CD23 in CLL/SLL and BCL2 in FL and NMZL](lymphoma-stains.webp)
+
+Compare the revised fields with published examples of [CD5 in mantle cell lymphoma](https://pmc.ncbi.nlm.nih.gov/articles/PMC4383843/#fg002), [CD5 and CD23 in two CLL/SLL nodes](https://pmc.ncbi.nlm.nih.gov/articles/PMC10410622/#f4) and [variable BCL2 expression in FL](https://pmc.ncbi.nlm.nih.gov/articles/PMC4220646/#fig3).
 
 ### Mantle cell lymphoma
 
@@ -1024,9 +1036,19 @@ At [higher power](https://www.drdoubleb.com/histosapiens/#case=mcl&finding=irreg
 
 ### Chronic lymphocytic leukemia / small lymphocytic lymphoma
 
-Look for [pale proliferation centers](https://pmc.ncbi.nlm.nih.gov/articles/PMC6974742/#fig4-2374289519898859) rich in prolymphocytes and paraimmunoblasts. Find the [large central nucleolus](https://www.drdoubleb.com/histosapiens/#case=sll&finding=paraimmunoblast). Ki-67 highlights cycling cells in these centers. [CD23](https://www.drdoubleb.com/histosapiens/#case=sll&finding=cd23) outlines individual lymphoma cells. Switch to **Reactive** to see a delicate follicular dendritic meshwork. Distinguishing CLL from SLL requires the clonal B-cell count in peripheral blood and clinical findings.
+Look for [pale proliferation centers](https://pmc.ncbi.nlm.nih.gov/articles/PMC6974742/#fig4-2374289519898859) rich in prolymphocytes and paraimmunoblasts. Find the [large central nucleolus](https://www.drdoubleb.com/histosapiens/#case=sll&finding=paraimmunoblast). Ki-67 highlights cycling cells in these centers. [CD23](https://www.drdoubleb.com/histosapiens/#case=sll&finding=cd23) labels individual lymphoma cells. Switch to **Reactive** to see a delicate follicular dendritic meshwork.
 
 ![CLL/SLL proliferation centers, small lymphocytes and a paraimmunoblast in H&E, CD23 and Ki-67](sll.webp)
+
+Follow the same case into the [iliac marrow](https://www.drdoubleb.com/histosapiens/#case=sll&finding=iliac-marrow). Small lymphocytes form [rounded nodules](https://www.drdoubleb.com/histosapiens/#case=sll&finding=marrow-nodule) and smaller interstitial groups among fat cells and hematopoietic precursors. Switch to **FL** to see bands along trabeculae. Return to **CLL/SLL** and compare the [blood in the left ventricle](https://www.drdoubleb.com/histosapiens/#case=sll&finding=blood) with **Normal**. At [higher power](https://www.drdoubleb.com/histosapiens/#case=sll&finding=circulating-lymphocyte), compare the clumped chromatin of the lymphocytes with the nearby neutrophil's segmented nucleus.
+
+![Normal and CLL at the same four sites, showing the iliac marrow, a lymphoid nodule, circulating lymphocytosis and small mature lymphocytes in ventricular blood](cll.webp)
+
+In the [marrow nodule](https://www.drdoubleb.com/histosapiens/#case=sll&finding=marrow-cells), **CD5** and **CD23** label many more cells than **CD3**. Compare the same combination in the node and blood. Compare a [small post-treatment marrow aggregate](https://pmc.ncbi.nlm.nih.gov/articles/PMC12455405/#f3-jptm-2025-07-02) with [partial CD23 expression](https://pmc.ncbi.nlm.nih.gov/articles/PMC12455405/#f4-jptm-2025-07-02). A [similar pattern of staining](https://pmc.ncbi.nlm.nih.gov/articles/PMC3422903/#f3-ijgm-5-647) can occur below the diagnostic threshold for CLL.
+
+![The small-cell component in node, iliac marrow and circulating blood in H&E, CD20, CD3, CD5 and CD23](cll-markers.webp)
+
+CLL and SLL are presentations of the same disease. This example illustrates CLL with nodal involvement. The usual [iwCLL blood criterion](https://doi.org/10.1182/blood-2017-09-806398) is at least 5 × 10⁹ clonal B cells per liter for at least three months. A blood count and flow cytometry establish the number and phenotype. The viewer shows sectioned blood. Cell profiles here cannot give an absolute count, and preparation artifacts such as smudge cells on a blood film are absent.
 
 ### Nodal marginal zone lymphoma
 

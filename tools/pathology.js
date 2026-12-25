@@ -452,6 +452,8 @@ const pdacAnatomy=new Map([
 const findings=new Map([
   ['mcl/irregular-cells','irregular mantle cell'],['nmzl/monocytoid-cells','monocytoid B cell'],
   ['sll/small-cells','small lymphocyte'],['sll/paraimmunoblast','paraimmunoblast'],
+  ['sll/iliac-marrow','marrow nodule'],['sll/marrow-nodule','marrow nodule'],
+  ['sll/marrow-cells','small lymphocyte'],['sll/circulating-lymphocyte','circulating small lymphocyte'],
   ['lpl/iliac-marrow','marrow infiltrate'],['lpl/marrow-b-cells','small B lymphocyte'],
   ['lpl/dutcher-body','Dutcher body'],['lpl/plasma-cells','plasma cell'],['lpl/open-sinus','patent sinus'],
   ['cin1/surface','binucleated koilocyte'],['cin1/interface','lower third atypia'],
@@ -604,8 +606,8 @@ const findings=new Map([
 // Some views are centred between two lesions, or frame the organ beside one.
 // Test the lesion inside the frame.
 const probes=new Map([
-  // The shared iliac view centers on an island of residual marrow in LPL.
-  ['lpl/iliac-marrow',[123.7,857.96]],
+  // The shared iliac view centers on residual marrow in CLL and LPL.
+  ['sll/iliac-marrow',[123.7,857.625]],['lpl/iliac-marrow',[123.7,857.96]],
   // The camera follows the shaft. Probe the adjacent psoriatic papilla.
   ['psoriasis/follicle',[147.26,1259.19]],['psoriasis/dip',[327.622,958.316]],
   ['cppd/knee',[72.3,1264.9]],
@@ -903,7 +905,7 @@ for(const [group,expected,fields] of [
       const extra=c.id==='lpl'?['cd138','kappa','lambda']:c.id==='fl'||c.id==='reactive'?['cd30','cd15']:[];
       assert.deepEqual(new Set(c.stains),new Set([...shared,...extra]),c.id+' stain panel')
     }
-    sameCamera('iliac-marrow',pair.filter(c=>c.id==='fl'||c.id==='lpl'));
+    sameCamera('iliac-marrow',pair.filter(c=>['fl','sll','lpl'].includes(c.id)));
     sameCamera('architecture',pair.filter(c=>['mcl','sll','nmzl','lpl'].includes(c.id)));
     sameCamera('small-cells',pair.filter(c=>['mcl','sll','nmzl'].includes(c.id)))
   }

@@ -66,10 +66,12 @@ function mpnCirculating(x,y,px,m){
   return cover
 }
 
-function mpnBlood(x,y,px){
-  const m=mpnBloodMix[mpnMode],pmf=m===mpnBloodMix.pmf,
+// MPN and CLL blood use the same red cells and platelets. Ask the
+// circulating cell renderer for clearance at each candidate site.
+function packedBlood(x,y,px,m,label,circulating){
+  const pmf=m===mpnBloodMix.pmf,
     step=m.step,u=(0.8*x+0.6*y)/step,v=(0.8*y-0.6*x)/step;
-  gLab=mpnLabel+'blood';
+  gLab=label+'blood';
   if(stainMode==='cd61')oMarker+=m.dab*sstep(0.8,2.9,px);
   if(stainMode==='reticulin')oY+=0.049*sstep(0.9,4,px);
   if(px>=4){
@@ -85,7 +87,7 @@ function mpnBlood(x,y,px){
     if(z>=m.pl)continue;
     const plt=z>=m.red,b=plt?0.25:0.65,
       dx=(i+0.5+((h&4095)/4096-0.5)*b-u)*step,dy=(j+0.5+(((h>>>12)&4095)/4096-0.5)*b-v)*step;
-    if(dx*dx+dy*dy>lim*lim||mpnCirculating(x+0.8*dx-0.6*dy,y+0.6*dx+0.8*dy,0,m))continue;
+    if(dx*dx+dy*dy>lim*lim||circulating(x+0.8*dx-0.6*dy,y+0.6*dx+0.8*dy,0,m))continue;
     const k=hi(i,j,43);
     if(plt){
       const large=(k&255)<m.large,a=(k>>>16)&63,c=redAngles[a+32],s=redAngles[a],
@@ -107,12 +109,12 @@ function mpnBlood(x,y,px){
     const grain=speck(x*2,y*2)*det(px,0.43,1.32);
     oH+=plate*(0.19+(0.81+grain*0.81)*core);oE+=0.17*plate;
     if(stainMode==='cd61')oMarker+=plate;
-    if(plate>=0.5)gLab=mpnLabel+(giant?'large platelet':'platelet')
+    if(plate>=0.5)gLab=label+(giant?'large platelet':'platelet')
   }
   if(second>-0.45)r*=1-0.37*sstep(0.66,0,first-second)*det(px,0.4,1.6);
-  if(first>0&&plate<0.5&&px<2.5)gLab=mpnLabel+(tear?'teardrop cell':'erythrocyte');
+  if(first>0&&plate<0.5&&px<2.5)gLab=label+(tear?'teardrop cell':'erythrocyte');
   // Resolve the white cells, then blend into the measured whole field.
-  const E=oE,H=oH,R=oR,leuk=fade?mpnCirculating(x,y,px,m):0,back=1-mx(plate,leuk*fade);
+  const E=oE,H=oH,R=oR,leuk=fade?circulating(x,y,px,m):0,back=1-mx(plate,leuk*fade);
   oH=mix(H,oH,fade)+m.h*(1-w);oE=mix(E,oE,fade)+mix(m.e,0.16,w);
   oR=mix(R,oR,fade)+mix(m.r,0.28-Math.log(1-0.71*c01(r))/0.82,w)*back;
   // Correct the slight edge darkening as pixels approach cell size.

@@ -70,9 +70,8 @@ function lplSmall(dx,dy,i,j,px,o,border){
     if(stainMode==='pax5'&&!t||stainMode==='ki67'&&h2(i,j,14312)<0.048)
       oMarker=mx(oMarker,nM*(0.88+0.12*z));
     else if(stainMode==='bcl2'||(t?stainMode==='cd3'||stainMode==='cd5':stainMode==='cd20')){
-      const edge=sMin(r+1.37-hyp(dx,dy/b),border+0.23,1.46),
-        dab=stainMode==='bcl2'?aa(edge,px+0.31)*(0.77+0.22*z):surfaceDAB(edge,px,z);
-      oMarker=mx(oMarker,dab*(1-nM))
+      const edge=sMin(r+1.37-hyp(dx,dy/b),border+0.23,1.46);
+      oMarker=mx(oMarker,lnDabProjection()?lnDab(dx,dy,r,edge+0.26,i,j,px):surfaceDAB(edge,px,z)*(1-nM))
     }
   }
   return h
@@ -97,7 +96,7 @@ function lplLarge(dx,dy,r,i,j,px){
   else if(stainMode==='pax5')oMarker=(n-body)*(0.42+0.46*z);
   else if(stainMode==='kappa')oMarker=cell*(1-n)*(0.21+0.51*z)*(1-0.46*hof);
   if(stainMode==='kappa')oMarker=mx(oMarker,body);
-  if(stainMode==='bcl2')oMarker=cell*(1-n)*(0.5+0.34*z);
+  if(stainMode==='bcl2')oMarker=cell*lnDab(u-off,v,nr,edge,i,j,px)*(0.65+0.28*z);
   if(stainMode==='ki67'&&h2(i,j,14317)<0.026)oMarker=n-body
 }
 // Approximate coverage of each marker below the resolution of a
@@ -108,7 +107,7 @@ function lplMean(f){
     case 'cd3':case 'cd5':return 0.055-0.026*f;
     case 'pax5':return 0.238-0.128*f;
     case 'ki67':return 0.011;
-    case 'bcl2':return 0.297;
+    case 'bcl2':return 0.422;
     case 'cd138':return 0.004+0.115*f;
     case 'kappa':return 0.026+0.138*f;
     case 'lambda':return 0.001+0.005*f;
@@ -129,7 +128,7 @@ function lplCells(x,y,px,o,room){
       const bx=wDx,by=wDy,bi=wI,bj=wJ,d2=vF2,b=0.5*(d2-vF);
       let h=lplSmall(vDx,vDy,vI,vJ,px,o,b);
       if(d2<4.65)h=mx(h,lplSmall(bx,by,bi,bj,px,o,-b));
-      if(nodeStain&&!nuclearStain)oMarker*=1-sstep(0.34,1.28,h);
+      if(nodeStain&&!nuclearStain&&!lnDabProjection())oMarker*=1-sstep(0.34,1.28,h);
       oH=h
     }
     oH*=1-0.14*sstep(0.4,1.4,px)-0.075*sstep(1.3,4,px)

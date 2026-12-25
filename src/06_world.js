@@ -196,6 +196,7 @@ function buildCoronal(){
   const iliacSite=EL(124,858,1.88,1.56,0.48,0.5);
   NEW(add('Ilium',iliacSite,0.26,flMarrow,{path:'fl',red:0.85}));
   NEW(add('Ilium',iliacSite,0.26,lplMarrow,{path:'lpl',red:0.85}));
+  NEW(add('Ilium',iliacSite,0.26,cllMarrow,{path:'sll',red:0.85}));
   both(s=>add('Superior parathyroid gland',ptSh[s>0?0:1][0],0,parathyroid));
   both(s=>NEW(add('Inferior parathyroid gland',ptSh[s>0?0:1][1],0,parathyroid)));
   seedOff-=4;   // register the two carotids and two jugulars behind the salivary glands and lymph nodes below

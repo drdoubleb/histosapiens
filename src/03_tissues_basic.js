@@ -246,7 +246,8 @@ function packedRed(x,y,px,occ,aml,mm){
 }
 const BLR=1,BLE=0.06;   // blood at low power: the amounts that give the mean colour of the packed red cells drawn at high power
 function blood(x,y,px,mm){
-  if(mpnMode)return mpnBlood(x,y,px);
+  if(mpnMode)return packedBlood(x,y,px,mpnBloodMix[mpnMode],mpnLabel,mpnCirculating);
+  if(pathOn('sll'))return cllBlood(x,y,px);
   if(pathOn('scd'))return scdBlood(x,y,px);
   const aml=pathOn('aml'),occ=aml?168:233;
   gLab='Blood';

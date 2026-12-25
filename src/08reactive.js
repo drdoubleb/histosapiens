@@ -23,6 +23,29 @@ function reactiveNode(x,y,px,d,o){
   gLab='Reactive node · '+gLab
 }
 
+// A lymphocyte is only a little wider than the thickness of a section.
+// Membrane and cytoplasm on either face can project over the nucleus.
+// Vary the amount of overlap with the plane of cut and across a profile.
+function lnDabProjection(){
+  return stainMode==='cd5'||stainMode==='cd23'||stainMode==='bcl2'
+}
+function lnDab(u,v,r,edge,i,j,px){
+  if(edge< -1.9-0.5*px)return 0;
+  const x=gX,y=gY,bcl=stainMode==='bcl2',cd23=stainMode==='cd23',
+    seed=bcl?14564:cd23?14565:14566,
+    depth=h2(i,j,14563),uptake=h2(i,j,seed),tilt=depth-0.5,
+    fleck=secFibre*speck(0.46*x+0.17*y,0.39*y-0.21*x+seed),
+    mottling=speck(x*0.113+y*0.049,y*0.105-x*0.051),
+    coverage=aa(edge+0.2+1.03*fleck+0.47*mottling,1.62+px),
+    // Off-center clear areas with a soft edge. A tangential profile
+    // may retain a brown veil over nearly the entire counterstain.
+    radial=hyp(u+2.46*tilt,v*1.1+1.96*(uptake-0.5))+0.88*fleck,
+    cross=sstep(0.12*r-0.28*px,1.17*r+0.35*px,radial),
+    cap=(bcl?0.29:cd23?0.17:0.19)+0.43*depth*depth,
+    weight=mix(cap,1,cross),
+    amount=(bcl?0.56:0.59)+0.49*uptake+0.52*fleck+0.31*mottling;
+  return coverage*c01(amount*weight)
+}
 // Nodal controls use the very same occupied profiles and nuclear masks
 // as H&E. Zone 0 paracortex, 1 follicle or mantle, 2 germinal centre,
 // 3 medullary cord. Some T cells accompany the B cells within centres.
@@ -39,9 +62,11 @@ function lnMark(dx,dy,i,j,px,zone,dark,r){
   }
   if(stainMode==='cd20'?b:(stainMode==='cd3'||stainMode==='cd5')?!b:stainMode==='cd10'?zone===2&&b:
       stainMode==='bcl2'?zone!==2||!b:stainMode==='pd1'&&!b&&h2(i,j,13719)<(zone===2?0.82:0.035)){
-    const d=r+0.86-hyp(dx,dy*1.04),
-      dab=stainMode==='bcl2'?aa(d,px+0.33)*0.85:
-          stainMode==='cd10'?aa(d,px+0.33)*(0.46+0.54*aa(0.84-d,px+0.38)):
+    const d=r+0.86-hyp(dx,dy*1.04);
+    if(lnDabProjection()){
+      oMarker=mx(oMarker,lnDab(dx,dy,r,d+0.32,i,j,px));return
+    }
+    const dab=stainMode==='cd10'?aa(d,px+0.33)*(0.46+0.54*aa(0.84-d,px+0.38)):
           surfaceDAB(d+0.19,px,h2(i,j,5003));
     oMarker=mx(oMarker,dab*(1-nM)*(1+(stainMode==='cd20'?0.27:0.18)*sstep(0.5,2,px)))
   }
@@ -56,7 +81,7 @@ function lnMeanDAB(f,g,dark,sinus,med){
   if(stainMode==='pd1')t=mix(0.01*(1-f),0.04-0.026*dark,g);
   if(stainMode==='pax5')t=mix(mix(mix(0.043,0.286,f),0.156+0.208*dark,g),0.11,med);
   if(stainMode==='cd10')t=g*(0.214+0.097*dark);
-  if(stainMode==='bcl2')t=mix(mix(mix(0.304,0.326,f),0.037-0.025*dark,g),0.302,med);
+  if(stainMode==='bcl2')t=mix(mix(mix(0.428,0.496,f),0.05-0.035*dark,g),0.342,med);
   if(stainMode==='ki67')t=mix(0.012,0.068+0.289*dark,g);
   if(stainMode==='cd30'&&LY.rx)t=0.006*(1-f)*(1-med);
   return t*(1-sinus)
@@ -97,7 +122,11 @@ function lnActivatedCell(u,v,r,px,d,m,w,pmn){
 // CD23 outlines the processes of follicular dendritic cells in residual
 // germinal centers. Fine, interrupted branches run between B-cell nuclei.
 function lnMesh(x,y,px){
-  const a=x+2.5*speck(x/6,y/5),b=y+2.3*speck(y/7,x/5);
+  const a=x+2.5*speck(x/6,y/5)+0.81*secFibre*speck(y*0.63,x*0.45),
+    b=y+2.3*speck(y/7,x/5)+0.87*secFibre*speck(x*0.52,y*0.41),
+    patch=speck(x/6.1,y/5.4),fibre=secFibre*speck(x/2,y/2);
   voroB(a,b,9.1,0.93,14520);
-  return aa(0.63-vB,px+0.36)*(0.39+0.58*vnoise(x/15,y/13,14521))
+  const branch=aa(0.53-vB+0.26*fibre,px+0.86);
+  voroB(b,a,5.36,0.9,14521);
+  return mx(branch,0.5*aa(0.41-vB,px+0.79))*c01(0.58+0.6*patch+0.32*fibre)
 }

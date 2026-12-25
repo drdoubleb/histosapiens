@@ -151,6 +151,18 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
       await desktop.click('#showNormal');await at(desktop,'',frame);
       await updated({case:'reactive',finding,stain,normal:'1'})
     }
+    // Three cases share this marrow site. The blood comparison below
+    // uses a finding specific to CLL/SLL.
+    await hash('case=sll&finding=iliac-marrow&stain=cd5');
+    const iliac=await read(desktop);
+    for(const id of ['fl','lpl','sll']){
+      await desktop.click('#comparison [data-compare='+id+']');await at(desktop,id,iliac);
+      await updated({case:id,finding:'iliac-marrow',stain:'cd5',x:null})
+    }
+    await hash('case=sll&finding=blood&stain=he');
+    const cllBlood=await read(desktop);
+    await desktop.click('#showNormal');await at(desktop,'',cllBlood);
+    await updated({case:'sll',finding:'blood',stain:null,normal:'1'});
     await hash('case=lpl&finding=follicle-comparison&stain=kappa');
     const nodeFrame=await read(desktop);
     await desktop.click('#comparison [data-compare=fl]');await at(desktop,'fl',nodeFrame);

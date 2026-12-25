@@ -27,6 +27,32 @@ function positive(mode,x,y){
 function profile(x,y,...expected){
   assert.deepEqual(panel.filter(mode=>positive(mode,x,y)),expected,at(x,y).part+' at '+x+', '+y)
 }
+// The green channel separates pale follicles from dense lymphocytes.
+// Compare patches of the same physical size as the cells resolve.
+function brightness(x,y,px){
+  const n=Math.round(110/px),pixels=new Uint8ClampedArray(n*n*4);
+  E.renderTile(x-n*px/2,y-n*px/2,px,n,pixels);
+  let total=0;
+  for(let i=1;i<pixels.length;i+=4)total+=pixels[i];
+  return total/(n*n)
+}
+// Projected DAB can obscure part of the blue counterstain. Look for
+// both brown and blue within the PAX5-positive nuclear profiles.
+function projected(x,y,mode){
+  function stain(id){
+    const p=new Uint8ClampedArray(128*128*4);
+    E.setStain(id);E.renderTile(x-16,y-16,0.25,128,p);E.setStain();
+    return p
+  }
+  const pax=stain('pax5'),dab=stain(mode);
+  let blue=0,brown=0;
+  for(let k=0;k<pax.length;k+=4)if(pax[k]-pax[k+2]>35){
+    const d=dab[k]-dab[k+2];
+    if(d>15)brown++;
+    if(d< -5)blue++
+  }
+  assert(blue>100&&brown>100,mode+' overlap at '+x+': '+blue+' blue, '+brown+' brown')
+}
 const cases=['fl','mcl','sll','nmzl','lpl','reactive'];
 for(const sex of [0,1]){
   E.setSex(sex);E.setPathology('');E.setStain();
@@ -64,11 +90,15 @@ for(const sex of [0,1]){
   assert(gc.cd23>para.cd23&&gc.ki67>0.1&&gc.cyclind1===0);
   assert(!positive('cyclind1',68310.61,290139.08),'reactive immunoblast');
   E.setPathology('fl');
+  for(const px of [1.12,4.25,13])
+    assert(brightness(152098,397467,px)>brightness(152205,397467,px)+13,'FL contrast at '+px);
   const fl=field(67771,289423);
   assert(fl.cd10>0.2&&fl.bcl2>0.2&&fl.cd5<0.1&&fl.cd23>0&&fl.cyclind1===0);
   assert(!positive('cyclind1',152378.5,397551.5),'FL centroblast');
   // MCL expands the mantle while sparing the germinal center.
   E.setPathology('mcl');
+  for(const px of [1.12,4.42,13])
+    assert(brightness(67771,289423,px)>brightness(68026,289420,px)+14,'mantle contrast at '+px);
   const center=field(67771,289423),mantle=field(68011,289423);
   assert.equal(at(67771,289423,8).part,'MCL · residual germinal center');
   for(const x of [67531,68011]){
@@ -78,7 +108,7 @@ for(const sex of [0,1]){
   assert(center.cd10>0.15&&center.cd23>0&&center.bcl2<0.1&&center.cyclind1===0);
   assert(mantle.cd20>0.2&&mantle.cd5>3*mantle.cd3&&mantle.cyclind1>0.1);
   assert(mantle.cd10+mantle.cd23===0&&mantle.ki67<center.ki67);
-  profile(68042.5,289417,'cyclind1','pax5');
+  profile(68042.5,289417,'cyclind1','bcl2','pax5');
   profile(68043.5,289420,'cd20','cd5','bcl2');
   // CLL/SLL has CD5 and CD23 on small B cells outside the pale centers.
   E.setPathology('sll');
@@ -92,8 +122,32 @@ for(const sex of [0,1]){
   assert(pc.ki67>3*small.ki67&&pc.cd20>small.cd20&&pc.cd23>small.cd23,'proliferation center');
   assert(small.cd20<mantle.cd20,'weaker CD20 in CLL/SLL');
   profile(68028.5,289416,'pax5');
-  profile(68029,289419.5,'cd20','cd5','cd23','bcl2');
-  profile(67777.5,289429.5,'ki67','pax5');
+  profile(68028.5,289419.5,'cd20','cd5','cd23','bcl2');
+  profile(67777.5,289429.5,'cd23','ki67','pax5');
+  for(const m of ['cd5','cd23','bcl2'])projected(68011,289423,m);
+  // Compare the same small-cell phenotype in marrow and blood. The
+  // simulated section shows lymphocytosis, not an absolute blood count.
+  const marrow=field(123701,857626);
+  assert(marrow.cd5>3*marrow.cd3&&marrow.cd23>marrow.cd20&&marrow.pax5>0.15);
+  assert.equal(marrow.cd10+marrow.cyclind1,0);
+  assert.equal(at(123674,857312).part,'CLL/SLL · interstitial infiltrate');
+  profile(123701.75,857624.75,'cd20','cd5','cd23','bcl2');
+  assert(positive('cd3',123705,857616)&&positive('cd5',123705,857616)&&!positive('cd23',123705,857616));
+  profile(45712.2,477780.5,'pax5');
+  profile(45713.95,477776.75,'cd20','cd5','cd23','bcl2');
+  profile(45877.3,477801.25,'cd3','cd5','bcl2');
+  assert.equal(at(45688.1,477775.1).part,'CLL/SLL · neutrophil');
+  function lymphocytes(){
+    let n=0;
+    for(let y=477651;y<478011;y+=4)for(let x=45626;x<45986;x+=4)
+      if(/lymphocyte/i.test(at(x,y).part))n++;
+    return n
+  }
+  const cll=lymphocytes(),spared=()=>[[123381,857561],[123460,857826],[123330,857690],[124600,857750]].map(p=>at(...p)),
+    controlsInMarrow=spared();
+  E.setPathology('');
+  assert(cll>150&&cll>5*lymphocytes());
+  assert.deepEqual(spared(),controlsInMarrow);
   // A colonized NMZL follicle contains both populations within the mesh.
   E.setPathology('nmzl');
   const remnant=field(67771,289423),mixed=field(67771,289363),outer=field(68071,289423);
@@ -105,7 +159,7 @@ for(const sex of [0,1]){
   assert(outer.cd20>0.2&&outer.bcl2>mixed.bcl2&&outer.cd5<0.1&&outer.cd3>0);
   assert.equal(outer.cd10+outer.cd23+outer.cyclind1,0);
   profile(68028.5,289416,'pax5');
-  profile(68026.5,289417.5,'cd20','bcl2');
+  profile(68026,289417.5,'cd20','bcl2');
   // Sample through the iliac infiltrate. LPL shares the FL field but
   // grows between the trabeculae. The plates themselves must be intact.
   E.setPathology('');
@@ -121,7 +175,7 @@ for(const sex of [0,1]){
   profile(123681,857944,'cd3','cd5','bcl2');
   for(const f of [field(67771,289423),field(123700,857860)]){
     assert(f.cd20>0.15&&f.bcl2>0.2&&f.pax5>0.05);
-    assert(f.cd3>0&&f.cd5<0.12&&Math.abs(f.cd3-f.cd5)<0.025);
+    assert(f.cd3>0&&f.cd3<0.1&&f.cd5<0.12&&f.cd5>0.5*f.cd3&&f.cd5<2*f.cd3);
     assert.equal(f.cd10+f.cd23+f.cyclind1,0)
   }
   // Kappa predominates. A nearby residual plasma cell stains for lambda.
