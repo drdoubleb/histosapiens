@@ -363,6 +363,7 @@ function pitLobe(x,y,px,o,s,cell){
   if(w)pitCells(x,y,px,o,s,ki,Em,Hm,cell);
   oE=e+mix(mix(Em,0.08,0.14),oE-e,w);oH=h+mix(Hm*0.86,oH-h,w);
   if(stainMode==='chga')oMarker=mix(0.31,oMarker,w);
+  if(stainMode==='prolactin'&&s<= -450)oMarker=mix(0.073,oMarker,w);
   if(px>=20)gLab=s> -450?'Pars intermedia':'Pars distalis'
 }
 function pitCells(x,y,px,o,s,ki,Em,Hm,cell){
@@ -387,6 +388,25 @@ function pitCells(x,y,px,o,s,ki,Em,Hm,cell){
   if(stainMode==='chga'){
     const amount=0.18+0.64*h2(vI,vJ,14740),nucleus=w&&fits?nM:0;
     oMarker=(1-sc)*mix(0.39,chromogranin(x,y,px,0.89*nucleus,amount),w)
+  }
+  if(stainMode==='prolactin'&&s<= -450){
+    // Scattered native lactotrophs retain more widespread cytoplasmic
+    // granules. Assign them at the centre of acidophilic or pale cells
+    // so the displaced residual gland carries its stain with it.
+    let signal=0;
+    if(w){
+      const u=x-vDx,v=y-vDy,zone=vnoise(u/420,v/420,470),
+        k=sstep(-750,-300,u-1000*(o.cx+pitB(v/1000,o.cy))),
+        acid=mix(0.3+0.3*zone,0.07,k),baso=mix(0.15+0.2*(1-zone),0.6,k),
+        fraction=t<acid?0.238:t>acid+baso?0.127:0;
+      if(h2(vI,vJ,15023)<fraction){
+        const amount=0.598+0.34*h2(vI,vJ,15024),
+          body=sMin(vB-0.21,7.78+0.58*speck(x/4,y/4)-vF,1.47);
+        signal=aa(body,px+0.62)*chromogranin(x,y,px,fits?nM:0,amount)
+      }
+    }
+    oMarker=(1-sc)*mix(0.084,signal,w);
+    if(oMarker>0.41)gLab='Lactotroph'
   }
   if(sc>0.5){gLab='Sinusoid';if(px<6)oR+=rbcM(x,y,px,467,0.5)*1.3*det(px,2,6)*sc}
 }

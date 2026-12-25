@@ -248,6 +248,8 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await updated({case:'men1',finding:null,stain:null});
     // A named finding opens with its teaching stain, including on a shared link.
     for(const [id,finding,stain] of [
+      ['men1','pituitary-prolactin','prolactin'],['pitnet','pituitary-lactotrophs','prolactin'],
+      ['men1','gastrinoma-gastrin','gastrin'],['gastrinoma','gastrinoma-second','gastrin'],
       ['men1','pituitary-reticulin','reticulin'],['men1','pannet-chromogranin','chga'],
       ['men2a','mtc-calcitonin','calcitonin'],['men2a','mtc-polarized','polarized'],['men2b','neuroma-s100','s100'],
       ['tsc','aml-hmb45','hmb45'],['aml-renal','aml-actin','sma'],
@@ -276,6 +278,15 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
       await hash('case='+id+'&stain=p57');
       assert.equal(await desktop.evaluate(()=>histo.stain()),'')
     }
+    // Inspect scattered native G cells and return to the duodenal tumor.
+    await hash('case=men1&finding=gastrinoma-gastrin');
+    const duodenum=await read(desktop),antrum=engine().stains.get('gastrin').example;
+    await desktop.click('#stains .stainScope a');
+    await updated({case:'men1',stain:'gastrin',finding:null,x:antrum.x,y:antrum.y});
+    await at(desktop,'men1',[1000*antrum.x,1000*antrum.y,10/antrum.zoom]);
+    await desktop.goBack();
+    await updated({case:'men1',finding:'gastrinoma-gastrin',stain:'gastrin'});
+    await at(desktop,'men1',duodenum);
     // Match the same renal and marrow fields across all three diagnoses.
     const mm=cases.find(c=>c.id==='myeloma'),both=cases.find(c=>c.id==='myeloma-al');
     for(const finding of ['marrow-clone','renal-comparison']){

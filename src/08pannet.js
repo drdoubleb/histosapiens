@@ -60,7 +60,8 @@ function panNet(x,y,px,d,o){
 // Winding capillaries subdivide some nests into narrow trabeculae.
 // Wider bands of collagen separate groups of nests.
 let pnLumen=0;
-function panNetNests(x,y,cord){
+function panNetNests(x,y,cord,o){
+  if(o.duo)return gastrinomaNests(x,y,cord);
   const u=0.8*x+0.6*y+34*sin(y/75)+16*(vnoise(x/31,y/37,17503)-0.5),
     v=0.8*y-0.6*x+31*sin(u/65)+16*(vnoise(x/39,y/43,17504)-0.5);
   unitBorder(u,v,117,0.97,17505,37,1);
@@ -78,13 +79,17 @@ function panNetFibers(x,y){
   const u=x+81*sin(y/169),v=y+123*sin(u/282);
   return 21*isletVessel(u/21,v/21)+72-145*vnoise(x/620,y/581,17508)
 }
+// Both sites share the well-differentiated neuroendocrine cytology.
+// The duodenal tumors have broader ribbons, cellular lobules and gastrin.
 function panNetCord(x,y,o){
+  if(o.duo)return 0.38+0.62*sstep(0.21,0.67,vnoise(x/240,y/280,17509));
   return sstep(0.14,0.69,vnoise(x/500,y/550,17509)+(o.band<80?0.29:0))
 }
 function panNetTumor(x,y,px,depth,o){
+  const label=o.duo?GASTRINOMA:PANNET;
   const w=det(px,1.12,5.4),a=detL(px,6,49),cord=panNetCord(x,y,o),
     tone=vnoise(x/157,y/168,17510)-0.5,
-    sept=o.band>100?panNetFibers(x,y):1e3,room=mn(sept,depth);
+    sept=o.band>100||o.duo&&!o.small?panNetFibers(x,y):1e3,room=mn(sept,depth);
   if(room<0){
     if(px<55){
       voro(x,y,114,0.78,17507);
@@ -92,37 +97,37 @@ function panNetTumor(x,y,px,depth,o){
       const u=x-vDx,v=y-vDy;
       if(vF<r&&-1000*sdf(o.sh,u/1000,v/1000)-panNetBand(u,v,o)>1.5*r&&panNetFibers(u,v)< -1.65*r){
         vesselRing(x,y,px,vDx,vDy,vF,r,2+0.13*r,17519);
-        gLab=PANNET+'septal vessel';return
+        gLab=label+'septal vessel';return
       }
     }
-    gLab=PANNET+'fibrous septum';
+    gLab=label+'fibrous septum';
     fibro(x,y,px,0.5,17511);
     if(sept> -5&&w)oH*=1-w*sstep(-5,0,sept);
     return
   }
-  gLab=PANNET+(cord>0.61?'trabeculae':'organoid nests');
+  gLab=label+(cord>0.61?'trabeculae':'organoid nests');
   if(a){
-    const edge=sMin(panNetNests(x,y,cord),room,18),lumen=pnLumen;
+    const edge=sMin(panNetNests(x,y,cord,o),room,18),lumen=pnLumen;
     if(edge<0){
       if(lumen<0){
-        gLab=PANNET+'capillary';
+        gLab=label+'capillary';
         let red=0;
         if(w){
           voro(x,y,7.7,0.63,17512);
           const dx=vDx,dy=vDy,z=hi(vI,vJ,17513);
           if(vF<4.4&&(z&255)<151&&panNetFits(x-dx,y-dy,depth,sept,o,3.8)){
-            panNetNests(x-dx,y-dy,panNetCord(x-dx,y-dy,o));
+            panNetNests(x-dx,y-dy,panNetCord(x-dx,y-dy,o),o);
             if(pnLumen< -2.63)red=redCut(dx,dy,px,3.01,z,0.84)
           }
         }
         oR=mix(0.135,1.67*red,w);oE=0.121;oH=0.027
       }else{
-        gLab=PANNET+'fibrovascular stroma';
+        gLab=label+'fibrovascular stroma';
         let h=0;
         if(w){
           voro(x,y,13.5,0.98,17514);
           h=nucl(vF,lumen-1.16,4.87,1.07,1,0,px,2.18,0.16);
-          if(nM>0.5)gLab=PANNET+'capillary endothelium'
+          if(nM>0.5)gLab=label+'capillary endothelium'
         }
         oH=mix(0.15,0.052+h,w);oE=0.48+0.09*tone
       }
@@ -133,6 +138,7 @@ function panNetTumor(x,y,px,depth,o){
     oE=mix(0.35+0.124*tone-0.042*cord,oE,a);
     oR=mix(0.029,oR,a);oY=0.021*(1-a);
     if(px<390)oH+=0.105*(1-a)*lowGrain(x,y);
+    if(o.duo&&stainMode==='gastrin')oMarker=mix(0.49+0.16*tone-0.085*cord,oMarker,a);
     if(stainMode==='chga')oMarker=mix(0.44+0.11*tone-0.085*cord,oMarker,a)
   }
 }
@@ -141,6 +147,7 @@ function panNetFits(x,y,depth,sept,o,r){
     (sept>18||panNetFibers(x,y)>1.44*r)
 }
 function panNetCells(x,y,px,w,edge,depth,sept,tone,o){
+  const label=o.duo?GASTRINOMA:PANNET,gastrin=o.duo&&stainMode==='gastrin';
   let h=0,e=0,m=0;
   if(w){
     unitBorder(x,y,10.21,0.71,17515);
@@ -149,23 +156,32 @@ function panNetCells(x,y,px,w,edge,depth,sept,tone,o){
       border=line(vB,0.44,px),grain=speck(0.77*x,0.81*y);
     e=0.405+0.114*q+0.12*tone+0.16*grain-0.089*border;
     h=0.139+0.21*q+0.137*tone+0.152*grain;
+    if(gastrin)
+      m=chromogranin(x,y,px,0,0.59+0.42*z+0.45*tone-0.12*border+0.14*grain);
     if(stainMode==='chga')
       m=chromogranin(x,y,px,0,0.52+0.39*q+0.2*tone-0.18*border);
     if(vF<r+px&&r>2.42){
       // Check the whole profile at the cell centre, including where
       // a narrow cord turns back or approaches the fibrous capsule.
       const u=x-dx,v=y-dy;
-      if((edge>17||panNetNests(u,v,panNetCord(u,v,o))>1.17*r)&&
+      if((edge>17||panNetNests(u,v,panNetCord(u,v,o),o)>1.17*r)&&
           panNetFits(u,v,depth,sept,o,r)){
         const b=q*PI,n=nucl(dx,dy,r,r*(0.77+0.22*q),cos(b),sin(b),px,1.68+0.5*z,0.49);
         h=h*(1-0.71*nM)+n;
         if(nM)h+=1.17*det(px,0.45,1.87)*nM*speck(1.41*x,1.38*y);
-        e*=1-0.57*nM;m*=1-nM;
-        if(nM>0.5)gLab=PANNET+'tumor cell'
+        e*=1-0.57*nM;
+        // A plane through a gastrinoma cell often catches granules
+        // over part of its nucleus. Keep the counterstain visible.
+        if(gastrin){
+          m*=1-(0.62+0.31*q+0.09*grain)*nM;
+          h*=1-0.43*m
+        }else m*=1-nM;
+        if(nM>0.5)gLab=label+'tumor cell'
       }
     }
   }
   oE=mix(0.40+0.123*tone,e,w);
   oH=mix(0.442+0.155*tone,h,w)-0.108*w*(1-w);
+  if(gastrin)oMarker=mix(0.65+0.22*tone,m,w);
   if(stainMode==='chga')oMarker=mix(0.594+0.17*tone,m,w)
 }

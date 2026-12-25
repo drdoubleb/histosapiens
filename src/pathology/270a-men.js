@@ -9,12 +9,12 @@ const men2Stains=['calcitonin','chga','congo','polarized','s100'];
 register([
   {...men,id:'men1',name:'Multiple endocrine neoplasia type 1',short:'MEN1',compareLabel:'MEN1',detail:'MEN1 · Menin',
     aliases:'MEN1 MEN 1 MEN I Wermer syndrome menin gene primary hyperparathyroidism multigland disease',
-    summary:'MEN1 results from loss of menin function. This example brings together multigland parathyroid disease, pancreatic neuroendocrine tumors and a pituitary tumor. Primary hyperparathyroidism is often the first manifestation. The three findings can appear years apart.',
-    members:['parathyroid-hyperplasia','pannet','pitnet'],stains:['chga','reticulin'],
+    summary:'MEN1 results from loss of menin function. This example brings together multigland parathyroid disease, pancreatic neuroendocrine tumors, duodenal gastrinomas and a prolactinoma. Compare the gastrin-positive duodenal nodules with the gastrin-negative pancreatic tumors. Primary hyperparathyroidism is often the first manifestation.',
+    members:['parathyroid-hyperplasia','pannet','gastrinoma','pitnet'],stains:['chga','gastrin','reticulin','prolactin'],
     stops:[
       {...neck,t:'Four enlarged parathyroids',site:'Parathyroid hyperplasia',
         s:'Look beside the airway and at the lower poles of the thyroid. The four parathyroids differ in size. Compare MEN2A to see bilateral thyroid tumors in addition to enlarged parathyroids.'},
-      parathyroids,'pannet','pitnet'
+      parathyroids,'pannet','gastrinoma','pitnet'
     ]},
   {...men,id:'men2a',name:'Multiple endocrine neoplasia type 2A',short:'MEN2A',compareLabel:'MEN2A',detail:'MEN2A · RET',
     aliases:'MEN2 MEN 2 MEN 2A MEN2A MEN IIA Sipple syndrome RET medullary thyroid carcinoma pheochromocytoma primary hyperparathyroidism',

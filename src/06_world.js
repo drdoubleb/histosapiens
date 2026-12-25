@@ -411,6 +411,7 @@ function buildCoronal(){
      if(X>20&&Y<685)return sstep(0.18,1.3,sdf(S.stomach,X,Y)-sdf(duo.sh,X,Y));
      return curveAt(dC,X,Y)===false?1:1-sstep(l0,l1,cvS)};
    duo.sub=(x,y,px)=>brunner(x,y,px,0,0,lobules)}
+  gastrinomas(duo);
   // The fourth part of the duodenum rises to the duodenojejunal flexure, below the body of the pancreas, and turns sharply forward and down as the
   // jejunum, which leaves the plane of section. Its wall has no Brunner glands; its circular folds stand taller and closer.
   const jP=[[24.2,714.5],[26,709.8],[30,708.6],[35,712],[38.6,719],[40.2,727.5],[40,735]],jM={muc:mucSmall,height:650,gob:0.13,tm:300,tsm:400,tmp:700,tad:150,vil:680,fA:1700,cut:30,mH:0.175,mE:0.41};

@@ -1470,7 +1470,7 @@ In the last field, follow the [perifollicular fibrosis](https://www.drdoubleb.co
 
 | Tour | Neck | Where to look next |
 | --- | --- | --- |
-| [MEN1](https://www.drdoubleb.com/histosapiens/#case=men1) · *MEN1* | Multigland parathyroid disease | Three pancreatic neuroendocrine tumors and an anterior pituitary microadenoma |
+| [MEN1](https://www.drdoubleb.com/histosapiens/#case=men1) · *MEN1* | Multigland parathyroid disease | Three pancreatic neuroendocrine tumors, two duodenal gastrinomas and a pituitary prolactinoma |
 | [MEN2A](https://www.drdoubleb.com/histosapiens/#case=men2a) · *RET* | Bilateral medullary thyroid carcinoma and enlarged parathyroids | Pheochromocytoma in the right adrenal |
 | [MEN2B](https://www.drdoubleb.com/histosapiens/#case=men2b) · *RET* | Bilateral medullary thyroid carcinoma with preserved parathyroids | Right adrenal pheochromocytoma and mucosal neuromas in both lips |
 
@@ -1484,7 +1484,7 @@ At the [left inferior parathyroid](https://www.drdoubleb.com/histosapiens/#case=
 
 ![Normal and enlarged glands, loss of stromal fat, compressed thyroid follicles and chief cells separated by capillaries](men-parathyroids.webp)
 
-### Pancreas and pituitary in MEN1
+### Pancreas and duodenum in MEN1
 
 In the [pancreas](https://www.drdoubleb.com/histosapiens/#case=men1&finding=pancreatic-nodules), trace the open duct between the two larger tumors. A third [small neuroendocrine tumor](https://www.drdoubleb.com/histosapiens/#case=men1&finding=pancreatic-microadenoma) sits to the left. Follow the compressed acini along the fibrous border and the delicate vessels between the nests. Compare a [published MEN1 example](https://pmc.ncbi.nlm.nih.gov/articles/PMC8193151/#f0010).
 
@@ -1494,9 +1494,25 @@ In the [pancreas](https://www.drdoubleb.com/histosapiens/#case=men1&finding=panc
 
 ![Matched H&E and chromogranin A in chief cells, a pancreatic neuroendocrine tumor and a native islet beside a microadenoma](men-chromogranin.webp)
 
-Switch to the [sagittal pituitary](https://www.drdoubleb.com/histosapiens/#case=men1&finding=pituitary-microadenoma). The small purple nodule lies in the anterior lobe. At its [edge in reticulin](https://www.drdoubleb.com/histosapiens/#case=pitnet&finding=pituitary-reticulin), black fibers surround acini in the compressed gland at left. The tumor has lost that framework. Delicate strands persist along blood vessels. Compare the [preserved network in normal and hyperplastic pituitary](https://pmc.ncbi.nlm.nih.gov/articles/PMC12932314/#Fig2). This example leaves the pituitary tumor lineage unspecified.
+In MEN1, gastrinomas often arise in the duodenum and can be multiple. In the [first part of the duodenum](https://www.drdoubleb.com/histosapiens/#case=men1&finding=duodenal-gastrinomas), look for two purple nodules among the pale Brunner glands. The larger nodule lifts the villi and crypts toward the lumen. Follow its [deep edge](https://www.drdoubleb.com/histosapiens/#case=gastrinoma&finding=gastrinoma-margin) to see the intact muscularis propria. The [smaller nodule](https://www.drdoubleb.com/histosapiens/#case=men1&finding=gastrinoma-second) measures less than a millimeter across.
+
+![Matched normal and involved duodenal wall, Brunner glands at the deep margin and a second small gastrinoma](men-gastrinomas.webp)
+
+Compare **CgA** and **gastrin** in the [pancreatic tumor](https://www.drdoubleb.com/histosapiens/#case=men1&finding=organoid-nests&stain=gastrin) and the [duodenal nests](https://www.drdoubleb.com/histosapiens/#case=men1&finding=gastrinoma-gastrin). Both sites express CgA. In this example only the duodenal tumors stain for gastrin. Look for granular brown cytoplasm around blue nuclei, as in [these paired MEN1 sections, panels A and B](https://pmc.ncbi.nlm.nih.gov/articles/PMC10588651/#f3). Select **View antral G cells** in the gastrin panel to compare [scattered positive cells in pyloric glands](https://pmc.ncbi.nlm.nih.gov/articles/PMC9542424/#hel12917-fig-0005). Use Back to return to the tumor.
+
+![Pancreatic tumor at left and duodenal gastrinoma at two magnifications, each in H&E, chromogranin A and gastrin](men-gastrin.webp)
+
+Gastrin staining demonstrates stored hormone. This teaching case assumes inappropriate hypergastrinemia with gastric acid hypersecretion. Establishing Zollinger–Ellison syndrome requires the clinical and biochemical findings.
+
+### Prolactinoma in MEN1
+
+Switch to the [sagittal pituitary](https://www.drdoubleb.com/histosapiens/#case=men1&finding=pituitary-microadenoma). The small purple nodule lies in the anterior lobe. At its [edge in reticulin](https://www.drdoubleb.com/histosapiens/#case=pitnet&finding=pituitary-reticulin), black fibers surround acini in the compressed gland at left. The tumor has lost that framework. Delicate strands persist along blood vessels. Compare the [preserved network in normal and hyperplastic pituitary](https://pmc.ncbi.nlm.nih.gov/articles/PMC12932314/#Fig2).
 
 ![H&E and reticulin in the pituitary, at the tumor margin and among the uniform cells of the microadenoma](men-pituitary.webp)
+
+At high power, [prolactin](https://www.drdoubleb.com/histosapiens/#case=men1&finding=pituitary-prolactin) forms brown dots and crescents next to the nuclei. This [Golgi pattern](https://pmc.ncbi.nlm.nih.gov/articles/PMC2522328/#Fig7) is typical of a sparsely granulated lactotroph tumor. At the [margin](https://www.drdoubleb.com/histosapiens/#case=men1&finding=pituitary-lactotrophs), scattered residual lactotrophs show broader cytoplasmic staining. Switch to **Normal** to find them among the other anterior pituitary cells. This example assumes persistent hyperprolactinemia after exclusion of other causes.
+
+![H&E, prolactin and chromogranin A across the pituitary tumor margin, in residual lactotrophs and at the Golgi region of tumor cells](men-prolactin.webp)
 
 ### Medullary thyroid carcinoma and pheochromocytoma in MEN2
 

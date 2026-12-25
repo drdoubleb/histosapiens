@@ -549,10 +549,15 @@ scope:'Check decidua first, then villous cytotrophoblast and stromal nuclei.'}],
 ['ini1',{ihc:true,name:'INI1',title:'INI1 (SMARCB1) · nuclear expression',
 scope:'Modeled in the renal medulla. Tubular, stromal and inflammatory nuclei retain INI1. The carcinoma loses it.',
 example:{label:'renal medulla',x:-90.386,y:754.708,zoom:15}}],
+['prolactin',{ihc:true,reveals:true,name:'Prolactin',title:'Prolactin · lactotrophs',
+scope:'Juxtanuclear staining in the sparsely granulated lactotroph tumor and scattered positive cells in the anterior pituitary.'}],
+['gastrin',{ihc:true,reveals:true,name:'Gastrin',title:'Gastrin · G cells',
+scope:'Duodenal gastrinomas and scattered G cells in the gastric antrum and proximal duodenum. The pancreatic tumors in this MEN1 example are negative.',
+example:{label:'antral G cells',x:48.326,y:673.933,zoom:35}}],
 ['calcitonin',{ihc:true,reveals:true,name:'Calcitonin',title:'Calcitonin · thyroid C cells',
 scope:'Scattered normal C cells, C-cell hyperplasia and medullary thyroid carcinoma. Follicular cells do not stain.'}],
 ['chga',{ihc:true,reveals:true,name:'Chromogranin A',label:'CgA',title:'Chromogranin A · neuroendocrine granules',
-scope:'Selected endocrine cells and their tumors in the adrenal medulla, anterior pituitary, pancreas, parathyroids and thyroid C-cell population.'}],
+scope:'Selected endocrine cells and their tumors in the adrenal medulla, anterior pituitary, pancreas, parathyroids, duodenum and thyroid C-cell population.'}],
 ['hmb45',{ihc:true,name:'HMB-45',title:'HMB-45 · melanocytic differentiation',
 scope:'Patchy granular cytoplasmic staining in the myoid cells of renal angiomyolipoma.'}],
 ['sma',{ihc:true,name:'SMA',title:'Smooth muscle actin · myoid differentiation',
@@ -3333,12 +3338,12 @@ const men2Stains=['calcitonin','chga','congo','polarized','s100'];
 register([
 {...men,id:'men1',name:'Multiple endocrine neoplasia type 1',short:'MEN1',compareLabel:'MEN1',detail:'MEN1 · Menin',
 aliases:'MEN1 MEN 1 MEN I Wermer syndrome menin gene primary hyperparathyroidism multigland disease',
-summary:'MEN1 results from loss of menin function. This example brings together multigland parathyroid disease, pancreatic neuroendocrine tumors and a pituitary tumor. Primary hyperparathyroidism is often the first manifestation. The three findings can appear years apart.',
-members:['parathyroid-hyperplasia','pannet','pitnet'],stains:['chga','reticulin'],
+summary:'MEN1 results from loss of menin function. This example brings together multigland parathyroid disease, pancreatic neuroendocrine tumors, duodenal gastrinomas and a prolactinoma. Compare the gastrin-positive duodenal nodules with the gastrin-negative pancreatic tumors. Primary hyperparathyroidism is often the first manifestation.',
+members:['parathyroid-hyperplasia','pannet','gastrinoma','pitnet'],stains:['chga','gastrin','reticulin','prolactin'],
 stops:[
 {...neck,t:'Four enlarged parathyroids',site:'Parathyroid hyperplasia',
 s:'Look beside the airway and at the lower poles of the thyroid. The four parathyroids differ in size. Compare MEN2A to see bilateral thyroid tumors in addition to enlarged parathyroids.'},
-parathyroids,'pannet','pitnet'
+parathyroids,'pannet','gastrinoma','pitnet'
 ]},
 {...men,id:'men2a',name:'Multiple endocrine neoplasia type 2A',short:'MEN2A',compareLabel:'MEN2A',detail:'MEN2A · RET',
 aliases:'MEN2 MEN 2 MEN 2A MEN2A MEN IIA Sipple syndrome RET medullary thyroid carcinoma pheochromocytoma primary hyperparathyroidism',
@@ -3357,6 +3362,26 @@ stops:[
 {...neck,t:'Thyroid tumors with spared parathyroids',site:'Medullary thyroid carcinoma',
 s:'The thyroid tumors match MEN2A in this comparison. Switch between the two at the lower poles of the thyroid. Primary hyperparathyroidism is unusual in MEN2B.'},
 medullary,adrenal,'mucosal-neuroma'
+]}
+]);
+}
+{
+register([
+{id:'gastrinoma',name:'Duodenal gastrinomas',short:'Gastrinomas',detail:'Multifocal · proximal duodenum',type:'Individual lesions',system:'Endocrine',
+aliases:'gastrinoma duodenal neuroendocrine tumor NET MEN1 multiple endocrine neoplasia Zollinger-Ellison syndrome ZES gastrin G cell chromogranin A CgA',
+stains:['gastrin','chga'],
+summary:'Two small neuroendocrine tumors arise in the proximal duodenum. In MEN1, gastrinomas are often multiple and can be tiny. This example assumes inappropriate gastrin secretion with gastric acid hypersecretion, the basis of Zollinger–Ellison syndrome.',
+stops:[
+{id:'duodenal-gastrinomas',t:'Two duodenal nodules',site:'Duodenal gastrinomas',x:12.019,y:667.585,w:11100,h:8100,pl:0,
+s:'Look beneath the villi for a purple nodule in the pale Brunner glands. A smaller focus lies to the left in the next fold. Switch to Normal to see how the larger tumor lifts the mucosa.'},
+{id:'gastrinoma-margin',t:'Brunner glands at the edge',x:12.6,y:666.8,w:2290,h:1860,pl:0,
+s:'Follow the pale mucous glands along the irregular border of the tumor. The deeper pink muscle layer at the top of the field remains intact.'},
+{id:'gastrinoma-nests',t:'Nests and ribbons',x:12.019,y:667.585,w:880,pl:0,
+s:'Similar small cells form rounded nests and winding cords separated by delicate vessels. Compare chromogranin A and gastrin in the same field.'},
+{id:'gastrinoma-gastrin',t:'Gastrin in tumor cells',x:12.019,y:667.585,w:298,pl:0,stain:'gastrin',
+s:'Brown granules fill the cytoplasm around blue nuclei. Gastrin staining identifies the hormone in these cells. Clinical and biochemical findings establish whether the tumor causes acid hypersecretion.'},
+{id:'gastrinoma-second',t:'A second small focus',x:8.8,y:668.563,w:2410,pl:0,stain:'gastrin',
+s:'Gastrin highlights a second nodule less than a millimeter across among the pale Brunner glands. Switch to H&E to trace its outline. Use the antral G cell control to compare isolated normal cells.'}
 ]}
 ]);
 }
@@ -3456,19 +3481,23 @@ s:'Brown secretory granules fill the cytoplasm. Nuclei and capillaries remain pa
 }
 {
 register([
-{id:'pitnet',name:'Pituitary neuroendocrine tumor',short:'PitNET',detail:'Anterior pituitary · microadenoma',type:'Individual lesions',system:'Endocrine',
-aliases:'PitNET pituitary adenoma microadenoma pars distalis adenohypophysis MEN1 multiple endocrine neoplasia reticulin chromogranin A CgA',
-summary:'A small tumor distorts the anterior pituitary. The reticulin stain helps to distinguish it from a focus of hyperplasia, which would retain the acinar framework. The cell lineage and hormonal function are unspecified.',
-stains:['reticulin','chga'],
+{id:'pitnet',name:'Prolactinoma (lactotroph PitNET)',short:'Prolactinoma',detail:'Anterior pituitary · microadenoma',type:'Individual lesions',system:'Endocrine',
+aliases:'PitNET pituitary neuroendocrine tumor pituitary adenoma microadenoma pars distalis adenohypophysis MEN1 multiple endocrine neoplasia reticulin chromogranin A CgA prolactin PRL sparsely granulated lactotroph hyperprolactinemia Golgi',
+summary:'In this example, a lactotroph microadenoma and persistent hyperprolactinemia support a prolactinoma. The stain shows stored hormone. Clinical assessment and serum testing help exclude other causes of raised prolactin, including medications and pituitary stalk compression.',
+stains:['prolactin','reticulin','chga'],
 stops:[
-{id:'pituitary-microadenoma',t:"Pituitary microadenoma",site:"PitNET",x:-15.6,y:112.08,w:15300,h:9200,pl:1,
+{id:'pituitary-microadenoma',t:"Pituitary microadenoma",site:"Prolactinoma",x:-15.6,y:112.08,w:15300,h:9200,pl:1,
 s:"Find the rounded purple nodule in the anterior lobe. The paler posterior lobe on the right and the stalk above it are spared. A pituitary tumor under 10 mm is called a microadenoma."},
 {id:'pituitary-margin',t:"Compressed anterior lobe",x:-17.19,y:112.08,w:1420,pl:1,
 s:"At left, mixed pink and purple cells of the residual gland crowd along the curved border. Compare them with the more uniform cells to the right."},
 {id:'pituitary-reticulin',t:"Interrupted reticulin network",x:-17.19,y:112.08,w:930,pl:1,stain:'reticulin',
-s:"Black fibers outline small groups of cells in the residual gland. Within the tumor the acinar pattern disappears, leaving delicate strands along vessels. Switch to Normal to follow the network across the field."},
+s:"Black fibers outline small groups of cells in the residual gland. Within the tumor the acinar pattern disappears, leaving delicate strands along vessels. Hyperplasia would expand the acini while preserving their reticulin framework."},
 {id:'pituitary-cells',t:"Monotonous cell population",x:-15.608,y:112.081,w:232,pl:1,
-s:"Sheets of cells with round to oval nuclei and finely granular chromatin surround thin vessels. Switch to CgA for variable cytoplasmic staining. Hormone and transcription factor stains would help assign a lineage."}
+s:"Sheets of cells with round to oval nuclei and finely stippled chromatin surround thin vessels. The pale cytoplasm is typical of a sparsely granulated lactotroph tumor. CgA staining varies between cells."},
+{id:'pituitary-prolactin',t:"Prolactin in the Golgi region",x:-15.598,y:112.08,w:141,pl:1,stain:'prolactin',
+s:"Look for brown dots and crescents beside the blue nuclei. This Golgi pattern is typical of sparsely granulated lactotroph tumors. Switch to CgA to see more widespread cytoplasmic staining."},
+{id:'pituitary-lactotrophs',t:"Residual lactotrophs",x:-17.304,y:112.078,w:424,pl:1,stain:'prolactin',
+s:"In the compressed anterior lobe, scattered lactotrophs show broader cytoplasmic staining among unstained cells. Compare the many small deposits in the tumor on the right. Switch to Normal to see the distribution before compression."}
 ]}
 ]);
 }
@@ -8465,6 +8494,8 @@ const lymph=iel&&!isGob&&h2(c,sA,1103)<iel;
 const shift=lymph?10.8+1.3*h:isGob?3.2+1.2*z:4+2.3*h;
 const dn=dl-te+shift,u=f+(z-0.5)*cw*0.17+dn*(h-0.5)*0.27;
 H+=mix(0.18,nucl(dn,u,isGob?2.8:3.65,cw*(0.266+0.076*h),1,0,px,1.87+0.27*z,0.31),det(px,1.5,5));
+if(stainMode==='gastrin'&&px<6&&!isGob&&!lymph&&gLab==='Crypt of Lieberkühn'&&gOrg==='Duodenum')
+duodenalGCell(c,sA,f,dl,te,px);
 if(lymph&&px<5){
 const m=det(px,1.5,5),base=dl-te+3.36,c=aa(3.04-hyp(base,f),px);
 if(c>0.5&&m>0.5)gLab='Intraepithelial lymphocyte';
@@ -8691,6 +8722,19 @@ c=floor(q/7),f=q-(c+0.5)*7,basal=th-d;
 const n=du>=0||g+f>D+26?nucl(basal-3.8,f,mix(2.8,1.9,a),2.4,1,0,px,1.95,0.3):0;
 const fill=1.8*(h2(c,i,151)-0.5)*w;
 $N[4]+=mix(0.12,0.48,sstep(9,4,basal+fill));$N[3]+=0.04+mix(mix(0.42,0.29,a)*sstep(8,5,basal),n,w);
+if(stainMode==='gastrin'&&pyl&&g>D+34&&px<12){
+const cell=ring&&c===-7?6:c,s=(cell+0.5)*7-(lipR*PI/2+end-lip),
+depth=ring?tm-75-15*b:end+mn(0,mn(s,PI*R-s));
+if(depth>D+38&&h2(cell,i,14801)<0.057-0.036*sstep(0.73,0.92,depth/tm)){
+const j=h2(cell,i,14802),tip=sstep(4,10+3*j,basal),skew=h2(cell,i,14804)-0.5,
+side=abs(f+skew*tip*2.4+0.32*speck($N[1]/3,$N[2]/4)),
+width=3.18-(1.96+0.84*j)*tip-0.8*sstep(2,0,basal),
+body=aa(width-side,px+0.52)*aa(basal-0.14-0.09*f*f,px+0.48)*sstep(17-7*j,14-7*j,basal),
+granules=det(px,0.44,2.2)*0.43*speck($N[1]*1.42,$N[2]*1.49);
+if(body>0||$N[22]>0)gLab='Gastrin-positive G cell';
+$N[396]=det(px,4,12)*body*(1-$N[22])*c01(0.60+0.44*h2(cell,i,14803)-0.29*tip+granules)
+}
+}
 }
 function uroLips(bl,u,points,blend=1.5,rise){
 const e=0.001,offset=blend/4;
@@ -10408,6 +10452,7 @@ const e=$N[4],h=$N[3],w=detL(px,10,40);
 if(w)pitCells(x,y,px,o,s,ki,Em,Hm,cell);
 $N[4]=e+mix(mix(Em,0.08,0.14),$N[4]-e,w);$N[3]=h+mix(Hm*0.86,$N[3]-h,w);
 if(stainMode==='chga')$N[396]=mix(0.31,$N[396],w);
+if(stainMode==='prolactin'&&s<= -450)$N[396]=mix(0.073,$N[396],w);
 if(px>=20)gLab=s> -450?'Pars intermedia':'Pars distalis'
 }
 function pitCells(x,y,px,o,s,ki,Em,Hm,cell){
@@ -10429,6 +10474,22 @@ $N[4]+=mix(mix(Em,E,det(px,6,40)),0.08,sc);$N[3]+=mix(Hm,H+(fits?nucl($N[8],$N[9
 if(stainMode==='chga'){
 const amount=0.18+0.64*h2(vI,vJ,14740),nucleus=w&&fits?$N[22]:0;
 $N[396]=(1-sc)*mix(0.39,chromogranin(x,y,px,0.89*nucleus,amount),w)
+}
+if(stainMode==='prolactin'&&s<= -450){
+let signal=0;
+if(w){
+const u=x-$N[8],v=y-$N[9],zone=vnoise(u/420,v/420,470),
+k=sstep(-750,-300,u-1000*(o.cx+pitB(v/1000,o.cy))),
+acid=mix(0.3+0.3*zone,0.07,k),baso=mix(0.15+0.2*(1-zone),0.6,k),
+fraction=t<acid?0.238:t>acid+baso?0.127:0;
+if(h2(vI,vJ,15023)<fraction){
+const amount=0.598+0.34*h2(vI,vJ,15024),
+body=sMin($N[10]-0.21,7.78+0.58*speck(x/4,y/4)-$N[7],1.47);
+signal=aa(body,px+0.62)*chromogranin(x,y,px,fits?$N[22]:0,amount)
+}
+}
+$N[396]=(1-sc)*mix(0.084,signal,w);
+if($N[396]>0.41)gLab='Lactotroph'
 }
 if(sc>0.5){gLab='Sinusoid';if(px<6)oR+=rbcM(x,y,px,467,0.5)*1.3*det(px,2,6)*sc}
 }
@@ -14341,6 +14402,7 @@ const X=u/1000,Y=v/1000;
 if(X>20&&Y<685)return sstep(0.18,1.3,sdf(S.stomach,X,Y)-sdf(duo.sh,X,Y));
 return curveAt(dC,X,Y)===false?1:1-sstep(l0,l1,$N[41])};
 duo.sub=(x,y,px)=>brunner(x,y,px,0,0,lobules)}
+gastrinomas(duo);
 const jP=[[24.2,714.5],[26,709.8],[30,708.6],[35,712],[38.6,719],[40.2,727.5],[40,735]],jM={muc:mucSmall,height:650,gob:0.13,tm:300,tsm:400,tmp:700,tad:150,vil:680,fA:1700,cut:30,mH:0.175,mE:0.41};
 const jej=NEW(tubeOrg('Jejunum',ST(jP,[4.5,4.5,4.4,4.3,4.1,3.6,2.8],6,true),'gi',Object.assign({seed:956,fP:5200,axial:true},jM,tipF('Jejunum',jP,jM))));
 obSet(jej,jP,4.5,0.6,14,22);
@@ -22933,6 +22995,67 @@ $N[3]+=0.109+mix(0.387,mx(inner,outer)*(1-0.124*sstep(0.3,1.6,px)),w)-0.096*w*(1
 $N[4]+=0.488-0.056*(1-w)+0.266*sstep(rim-2.15,rim-0.61,outline);
 $N[6]+=0.045*(1-w);return -1
 }
+const GASTRINOMA='Duodenal gastrinoma · ';
+function gastrinomas(duo){
+function nodule(sh,ext,band,small){
+const o=NEW({name:'Duodenum',sh,ext,fn:gastrinoma,path:'gastrinoma',duo,band,small});
+ORG.splice(ORG.indexOf(duo),0,o)
+}
+nodule(mkShape(crSpline([[10.68,667.69],[10.84,667.23],[11.14,667.06],[11.36,666.79],
+[11.84,666.78],[12.27,666.58],[12.68,666.66],[12.83,666.95],[13.21,667.02],
+[13.38,667.44],[13.1,667.81],[12.85,667.94],[12.52,668.33],[11.98,668.45],
+[11.59,668.32],[11.25,668.41],[10.86,668.17]],true,0.055),2.65,0.058),2.63,22,false);
+nodule(EL(8.52,668.44,0.44,0.32,-0.34,0.34),0.32,11,true)
+}
+function gastrinoma(x,y,px,d,o){
+const dep=-1000*d;
+if(dep<60){
+let u=x,v=y;
+if(!o.small){
+const dx=x-12000,dy=y-667430,t=0.986*dx-0.167*dy,z=0.167*dx+0.986*dy;
+if(abs(t)>2650||z<=-1130||z>=2410)return false;
+const lift=1540*(1-(t/2650)**2)**3*sstep(-1060,1150,z)*sstep(2410,2080,z);
+u-=0.167*lift;v-=0.986*lift
+}
+if(d<0.29){
+sdfD(o.sh,x/1000,y/1000,d);
+const pull=(o.small?69:78)*sstep(0.29,0,d);
+u-=pull*$N[39];v-=pull*sgY
+}
+if(u===x&&v===y&&d>0)return false;
+let keep=dep<0;
+if(px<20&&abs(dep)<60){
+voro(u,v,38,0.8,531);
+keep=sdf(o.sh,(x-$N[8])/1000,(y-$N[9])/1000)>0.014
+}
+if(keep)return tube(u,v,px,sdf(o.duo.sh,u/1000,v/1000),o.duo)
+}
+const depth=dep-panNetBand(x,y,o);
+if(depth<=0){
+gLab=GASTRINOMA+'fibrous stroma';
+fibro(x,y,px,0.52,17601);
+return
+}
+panNetTumor(x,y,px,depth,o)
+}
+function gastrinomaNests(x,y,cord){
+const u=1.17*x+26*sin(y/64)+13*(vnoise(x/29,y/21,17606)-0.5),
+v=0.78*y+44*sin(u/67)+19*(vnoise(x/32,y/33,17607)-0.5);
+unitBorder(u,v,128,0.98,17612,48,1);
+const w=vnoise(x/91,y/105,17608),gap=12*w-1.4,
+branch=1.67*isletVessel(x/1.67,y/1.67)+8.2-13*cord;
+$N[548]=mn(mix($N[10],$N[15],0.47)-gap,branch);
+return sMin($N[15]-gap-3.4-3.4*w,branch-3.28,7)
+}
+function duodenalGCell(c,seed,f,dl,te,px){
+const h=h2(c,seed,17603);
+if(h>0.012||gPl||$N[2]>706000)return;
+const base=dl/te,edge=hyp(f/3.24,(base-0.67)/0.34);
+if(edge>=1.13)return;
+const cover=sstep(1.13,0.84,edge)*det(px,2.6,6);
+$N[396]=cover*chromogranin($N[1],$N[2],px,0.86*$N[22],0.53+0.3*sstep(0.25,0.72,base)+13*h);
+if(cover>0.5)gLab='Gastrin-positive G cell'
+}
 function giardiaVillus(k,dx,tip,depth,lo,px){
 if(depth>38||$N[199]<0.84||$N[200]<1||k<190||k>594)return;
 const q=tip<0?50*atan2(dx,-tip):(dx<0?-1:1)*(tip+25*PI),
@@ -31174,7 +31297,8 @@ return
 panNetTumor(x,y,px,depth,o)
 }
 $N[548]=0;
-function panNetNests(x,y,cord){
+function panNetNests(x,y,cord,o){
+if(o.duo)return gastrinomaNests(x,y,cord);
 const u=0.8*x+0.6*y+34*sin(y/75)+16*(vnoise(x/31,y/37,17503)-0.5),
 v=0.8*y-0.6*x+31*sin(u/65)+16*(vnoise(x/39,y/43,17504)-0.5);
 unitBorder(u,v,117,0.97,17505,37,1);
@@ -31193,12 +31317,14 @@ const u=x+81*sin(y/169),v=y+123*sin(u/282);
 return 21*isletVessel(u/21,v/21)+72-145*vnoise(x/620,y/581,17508)
 }
 function panNetCord(x,y,o){
+if(o.duo)return 0.38+0.62*sstep(0.21,0.67,vnoise(x/240,y/280,17509));
 return sstep(0.14,0.69,vnoise(x/500,y/550,17509)+(o.band<80?0.29:0))
 }
 function panNetTumor(x,y,px,depth,o){
+const label=o.duo?GASTRINOMA:PANNET;
 const w=det(px,1.12,5.4),a=detL(px,6,49),cord=panNetCord(x,y,o),
 tone=vnoise(x/157,y/168,17510)-0.5,
-sept=o.band>100?panNetFibers(x,y):1e3,room=mn(sept,depth);
+sept=o.band>100||o.duo&&!o.small?panNetFibers(x,y):1e3,room=mn(sept,depth);
 if(room<0){
 if(px<55){
 voro(x,y,114,0.78,17507);
@@ -31206,37 +31332,37 @@ const r=mn(7+18*h2(vI,vJ,17518),cellInr(vI,vJ,114,0.78,17507));
 const u=x-$N[8],v=y-$N[9];
 if($N[7]<r&&-1000*sdf(o.sh,u/1000,v/1000)-panNetBand(u,v,o)>1.5*r&&panNetFibers(u,v)< -1.65*r){
 vesselRing(x,y,px,$N[8],$N[9],$N[7],r,2+0.13*r,17519);
-gLab=PANNET+'septal vessel';return
+gLab=label+'septal vessel';return
 }
 }
-gLab=PANNET+'fibrous septum';
+gLab=label+'fibrous septum';
 fibro(x,y,px,0.5,17511);
 if(sept> -5&&w)$N[3]*=1-w*sstep(-5,0,sept);
 return
 }
-gLab=PANNET+(cord>0.61?'trabeculae':'organoid nests');
+gLab=label+(cord>0.61?'trabeculae':'organoid nests');
 if(a){
-const edge=sMin(panNetNests(x,y,cord),room,18),lumen=$N[548];
+const edge=sMin(panNetNests(x,y,cord,o),room,18),lumen=$N[548];
 if(edge<0){
 if(lumen<0){
-gLab=PANNET+'capillary';
+gLab=label+'capillary';
 let red=0;
 if(w){
 voro(x,y,7.7,0.63,17512);
 const dx=$N[8],dy=$N[9],z=hi(vI,vJ,17513);
 if($N[7]<4.4&&(z&255)<151&&panNetFits(x-dx,y-dy,depth,sept,o,3.8)){
-panNetNests(x-dx,y-dy,panNetCord(x-dx,y-dy,o));
+panNetNests(x-dx,y-dy,panNetCord(x-dx,y-dy,o),o);
 if($N[548]< -2.63)red=redCut(dx,dy,px,3.01,z,0.84)
 }
 }
 oR=mix(0.135,1.67*red,w);$N[4]=0.121;$N[3]=0.027
 }else{
-gLab=PANNET+'fibrovascular stroma';
+gLab=label+'fibrovascular stroma';
 let h=0;
 if(w){
 voro(x,y,13.5,0.98,17514);
 h=nucl($N[7],lumen-1.16,4.87,1.07,1,0,px,2.18,0.16);
-if($N[22]>0.5)gLab=PANNET+'capillary endothelium'
+if($N[22]>0.5)gLab=label+'capillary endothelium'
 }
 $N[3]=mix(0.15,0.052+h,w);$N[4]=0.48+0.09*tone
 }
@@ -31247,6 +31373,7 @@ $N[3]=mix(0.347+0.108*tone-0.047*cord,$N[3],a);
 $N[4]=mix(0.35+0.124*tone-0.042*cord,$N[4],a);
 oR=mix(0.029,oR,a);$N[6]=0.021*(1-a);
 if(px<390)$N[3]+=0.105*(1-a)*lowGrain(x,y);
+if(o.duo&&stainMode==='gastrin')$N[396]=mix(0.49+0.16*tone-0.085*cord,$N[396],a);
 if(stainMode==='chga')$N[396]=mix(0.44+0.11*tone-0.085*cord,$N[396],a)
 }
 }
@@ -31255,6 +31382,7 @@ return (depth>18||-1000*sdf(o.sh,x/1000,y/1000)-panNetBand(x,y,o)>1.25*r)&&
 (sept>18||panNetFibers(x,y)>1.44*r)
 }
 function panNetCells(x,y,px,w,edge,depth,sept,tone,o){
+const label=o.duo?GASTRINOMA:PANNET,gastrin=o.duo&&stainMode==='gastrin';
 let h=0,e=0,m=0;
 if(w){
 unitBorder(x,y,10.21,0.71,17515);
@@ -31263,22 +31391,29 @@ r=mn(3.12+1.23*z,cellInr(i,j,10.21,0.71,17515)+0.41),
 border=line($N[10],0.44,px),grain=speck(0.77*x,0.81*y);
 e=0.405+0.114*q+0.12*tone+0.16*grain-0.089*border;
 h=0.139+0.21*q+0.137*tone+0.152*grain;
+if(gastrin)
+m=chromogranin(x,y,px,0,0.59+0.42*z+0.45*tone-0.12*border+0.14*grain);
 if(stainMode==='chga')
 m=chromogranin(x,y,px,0,0.52+0.39*q+0.2*tone-0.18*border);
 if($N[7]<r+px&&r>2.42){
 const u=x-dx,v=y-dy;
-if((edge>17||panNetNests(u,v,panNetCord(u,v,o))>1.17*r)&&
+if((edge>17||panNetNests(u,v,panNetCord(u,v,o),o)>1.17*r)&&
 panNetFits(u,v,depth,sept,o,r)){
 const b=q*PI,n=nucl(dx,dy,r,r*(0.77+0.22*q),cos(b),sin(b),px,1.68+0.5*z,0.49);
 h=h*(1-0.71*$N[22])+n;
 if($N[22])h+=1.17*det(px,0.45,1.87)*$N[22]*speck(1.41*x,1.38*y);
-e*=1-0.57*$N[22];m*=1-$N[22];
-if($N[22]>0.5)gLab=PANNET+'tumor cell'
+e*=1-0.57*$N[22];
+if(gastrin){
+m*=1-(0.62+0.31*q+0.09*grain)*$N[22];
+h*=1-0.43*m
+}else m*=1-$N[22];
+if($N[22]>0.5)gLab=label+'tumor cell'
 }
 }
 }
 $N[4]=mix(0.40+0.123*tone,e,w);
 $N[3]=mix(0.442+0.155*tone,h,w)-0.108*w*(1-w);
+if(gastrin)$N[396]=mix(0.65+0.22*tone,m,w);
 if(stainMode==='chga')$N[396]=mix(0.594+0.17*tone,m,w)
 }
 const PBL='Plasmablastic lymphoma · ';
@@ -31626,7 +31761,8 @@ const k=0.137*sstep(465,0,gap)*sstep(-560,-840,s),
 u=x-k*(x+15600),v=y-k*(y-112080);
 if(stainMode==='reticulin')$N[396]=pitNetwork(u,v,px);
 pitLobe(u,v,px,o,s,false);
-if(gap<165&&px>2)gLab=PITNET+'compressed anterior lobe';
+if(gLab==='Lactotroph')gLab=PITNET+'residual lactotroph';
+else if(gap<165&&gLab!=='Sinusoid')gLab=PITNET+'compressed anterior lobe';
 return true
 }
 const rim=58*vnoise(x/320,y/297,14708)-10;
@@ -31642,9 +31778,21 @@ return true
 function pitVessel(x,y){
 return 109*abs(vnoise(x/89,y/99,14710)+0.29*(vnoise(x/44,y/37,14718)-0.5)-0.5)-1.31-2.42*vnoise(x/176,y/133,14711)
 }
+function pitGolgi(x,y,px,r,n,tone){
+const depth=h2(vI,vJ,15020);
+if(depth<0.12||n>=1||r<1.94)return 0;
+const a=TAU*h2(vI,vJ,15021),u=$N[8]*cos(a)+$N[9]*sin(a),v=$N[9]*cos(a)-$N[8]*sin(a);
+if(u<0||abs(v)>5.2)return 0;
+const size=h2(vI,vJ,15022),width=1.31+0.66*size,
+t=(u-r-0.89+0.128*v*v)/width,
+d=(1-hyp(t,v/(1.57+2.19*depth)))*width,
+grain=speck(1.31*x-0.74*y,0.74*x+1.31*y),
+rim=aa(mn($N[10]-0.12,d+0.39*grain),px+0.51);
+return (1-n)*rim*c01(0.63+0.48*size+0.17*tone+0.42*grain)
+}
 function pitSheet(x,y,px,depth){
 const w=det(px,1.65,6.4),a=detL(px,5,42),tone=vnoise(x/183,y/197,14712)-0.5,
-cga=stainMode==='chga',silver=stainMode==='reticulin',
+cga=stainMode==='chga',silver=stainMode==='reticulin',prl=stainMode==='prolactin',
 edge=a?pitVessel(x,y):20;
 gLab=PITNET+'sheets of tumor cells';
 if(edge<1.42){
@@ -31663,7 +31811,7 @@ let e=0,h=0,m=0;
 if(w){
 unitBorder(x,y,10.22,0.69,14715);
 const z=h2(vI,vJ,14716),q=h2(vI,vJ,14717),r=mn(3.21+0.87*z,cellInr(vI,vJ,10.22,0.69,14715)-0.2);
-e=0.303+0.183*z+0.109*tone+0.084*line($N[10],0.43,px)+0.1*speck(x/2,y/2);
+e=0.223+0.166*z+0.094*tone+0.084*line($N[10],0.43,px)+0.1*speck(x/2,y/2);
 h=0.085+0.105*q;
 let n=0;
 if(r>1.94&&$N[7]<r+px&&depth>$N[7]+r&&pitVessel(x-$N[8],y-$N[9])>1.41+1.15*r){
@@ -31672,18 +31820,23 @@ h+=nucl($N[8],$N[9],r,r*(0.79+0.17*q),cos(b),sin(b),px,1.81+0.49*q,0.48);
 n=$N[22];h+=n*0.48*$N[376]*speck(x,y);e*=1-0.61*n;
 if(n>0.5)gLab=PITNET+'tumor cell nucleus'
 }
-if(cga)m=chromogranin(x,y,px,0.91*n,0.25+0.52*z+0.31*tone)
+if(cga)m=chromogranin(x,y,px,0.91*n,0.25+0.52*z+0.31*tone);
+if(prl)m=pitGolgi(x,y,px,r,n,tone)
 }
-$N[4]=mix(0.35+0.11*tone,e,w);$N[3]=mix(0.435,h,w)-0.14*w*(1-w);
-if(cga)$N[396]=mix(0.33+0.21*tone,m,w)
+$N[4]=mix(0.279+0.094*tone,e,w);$N[3]=mix(0.413,h,w)-0.14*w*(1-w)-0.035*w*sstep(0.48,1.58,px);
+if(cga)$N[396]=mix(0.33+0.21*tone,m,w);
+if(prl){
+$N[396]=mix(0.074+0.011*tone,m,w);
+if($N[396]>0.43)gLab=PITNET+'Golgi staining'
+}
 }
 if(silver&&abs(edge-0.74)<px+2.8){
 const slope=hyp(pitVessel(x+1,y)-pitVessel(x-1,y),pitVessel(x,y+1)-pitVessel(x,y-1))*0.5;
 $N[396]=(0.23+0.73*vnoise(x/30,y/33,14719))*line(abs(edge-0.74)/mx(0.14,slope),0.63,px)
 }
 if(a<1){
-$N[3]=mix(0.374,$N[3],a);$N[4]=mix(0.309+0.09*tone,$N[4],a);oR=mix(0.021,oR,a);
-if(cga||silver)$N[396]=mix(cga?0.29+0.19*tone:0.016,$N[396],a)
+$N[3]=mix(0.374,$N[3],a);$N[4]=mix(0.248+0.08*tone,$N[4],a);oR=mix(0.021,oR,a);
+if(cga||silver||prl)$N[396]=mix(cga?0.29+0.19*tone:prl?0.064+0.009*tone:0.016,$N[396],a)
 }
 }
 function gravidIndex(P){

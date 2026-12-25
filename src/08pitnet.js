@@ -33,7 +33,8 @@ function pitNodule(x,y,px,o,s){
       u=x-k*(x+15600),v=y-k*(y-112080);
     if(stainMode==='reticulin')oMarker=pitNetwork(u,v,px);
     pitLobe(u,v,px,o,s,false);
-    if(gap<165&&px>2)gLab=PITNET+'compressed anterior lobe';
+    if(gLab==='Lactotroph')gLab=PITNET+'residual lactotroph';
+    else if(gap<165&&gLab!=='Sinusoid')gLab=PITNET+'compressed anterior lobe';
     return true
   }
   // Narrow, discontinuous pseudocapsule at the pushing margin.
@@ -52,9 +53,24 @@ function pitNodule(x,y,px,o,s){
 function pitVessel(x,y){
   return 109*abs(vnoise(x/89,y/99,14710)+0.29*(vnoise(x/44,y/37,14718)-0.5)-0.5)-1.31-2.42*vnoise(x/176,y/133,14711)
 }
+// Sparsely granulated lactotrophs concentrate prolactin in the Golgi
+// region on one side of the nucleus. A section through the same region
+// may give a compact dot, a curved cap or no visible deposit.
+function pitGolgi(x,y,px,r,n,tone){
+  const depth=h2(vI,vJ,15020);
+  if(depth<0.12||n>=1||r<1.94)return 0;
+  const a=TAU*h2(vI,vJ,15021),u=vDx*cos(a)+vDy*sin(a),v=vDy*cos(a)-vDx*sin(a);
+  if(u<0||abs(v)>5.2)return 0;
+  const size=h2(vI,vJ,15022),width=1.31+0.66*size,
+    t=(u-r-0.89+0.128*v*v)/width,
+    d=(1-hyp(t,v/(1.57+2.19*depth)))*width,
+    grain=speck(1.31*x-0.74*y,0.74*x+1.31*y),
+    rim=aa(mn(vB-0.12,d+0.39*grain),px+0.51);
+  return (1-n)*rim*c01(0.63+0.48*size+0.17*tone+0.42*grain)
+}
 function pitSheet(x,y,px,depth){
   const w=det(px,1.65,6.4),a=detL(px,5,42),tone=vnoise(x/183,y/197,14712)-0.5,
-    cga=stainMode==='chga',silver=stainMode==='reticulin',
+    cga=stainMode==='chga',silver=stainMode==='reticulin',prl=stainMode==='prolactin',
     edge=a?pitVessel(x,y):20;
   gLab=PITNET+'sheets of tumor cells';
   if(edge<1.42){
@@ -73,7 +89,7 @@ function pitSheet(x,y,px,depth){
     if(w){
       unitBorder(x,y,10.22,0.69,14715);
       const z=h2(vI,vJ,14716),q=h2(vI,vJ,14717),r=mn(3.21+0.87*z,cellInr(vI,vJ,10.22,0.69,14715)-0.2);
-      e=0.303+0.183*z+0.109*tone+0.084*line(vB,0.43,px)+0.1*speck(x/2,y/2);
+      e=0.223+0.166*z+0.094*tone+0.084*line(vB,0.43,px)+0.1*speck(x/2,y/2);
       h=0.085+0.105*q;
       let n=0;
       if(r>1.94&&vF<r+px&&depth>vF+r&&pitVessel(x-vDx,y-vDy)>1.41+1.15*r){
@@ -82,17 +98,22 @@ function pitSheet(x,y,px,depth){
         n=nM;h+=n*0.48*secFibre*speck(x,y);e*=1-0.61*n;
         if(n>0.5)gLab=PITNET+'tumor cell nucleus'
       }
-      if(cga)m=chromogranin(x,y,px,0.91*n,0.25+0.52*z+0.31*tone)
+      if(cga)m=chromogranin(x,y,px,0.91*n,0.25+0.52*z+0.31*tone);
+      if(prl)m=pitGolgi(x,y,px,r,n,tone)
     }
-    oE=mix(0.35+0.11*tone,e,w);oH=mix(0.435,h,w)-0.14*w*(1-w);
-    if(cga)oMarker=mix(0.33+0.21*tone,m,w)
+    oE=mix(0.279+0.094*tone,e,w);oH=mix(0.413,h,w)-0.14*w*(1-w)-0.035*w*sstep(0.48,1.58,px);
+    if(cga)oMarker=mix(0.33+0.21*tone,m,w);
+    if(prl){
+      oMarker=mix(0.074+0.011*tone,m,w);
+      if(oMarker>0.43)gLab=PITNET+'Golgi staining'
+    }
   }
   if(silver&&abs(edge-0.74)<px+2.8){
     const slope=hyp(pitVessel(x+1,y)-pitVessel(x-1,y),pitVessel(x,y+1)-pitVessel(x,y-1))*0.5;
     oMarker=(0.23+0.73*vnoise(x/30,y/33,14719))*line(abs(edge-0.74)/mx(0.14,slope),0.63,px)
   }
   if(a<1){
-    oH=mix(0.374,oH,a);oE=mix(0.309+0.09*tone,oE,a);oR=mix(0.021,oR,a);
-    if(cga||silver)oMarker=mix(cga?0.29+0.19*tone:0.016,oMarker,a)
+    oH=mix(0.374,oH,a);oE=mix(0.248+0.08*tone,oE,a);oR=mix(0.021,oR,a);
+    if(cga||silver||prl)oMarker=mix(cga?0.29+0.19*tone:prl?0.064+0.009*tone:0.016,oMarker,a)
   }
 }
