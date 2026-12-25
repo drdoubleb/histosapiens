@@ -9,6 +9,9 @@ function chlNodes(){
   // Reuse the very same outline and hilum for the other enlarged nodes at this station.
   const shared=node('Level VB · Left supraclavicular node',64.65,286.8,9.38,5.37,0.21,2131);
   NEW(add(shared.name,shared.sh,0,flNode,{path:'fl',pitch:588,hil:shared.hil}));
+  for(const path of ['mcl','sll','nmzl'])
+    NEW(add(shared.name,shared.sh,0.42,smallBNode,{path,hil:shared.hil}));
+  NEW(add(shared.name,shared.sh,0.42,lplNode,{path:'lpl',hil:shared.hil}));
   NEW(add(shared.name,shared.sh,0.42,lpNode,{path:'nlphl',hil:shared.hil}));
   node('Station 2L · Upper paratracheal node',15,320.75,7.54,3.81,1.84,1558);
   // The node curves around the subclavian artery alongside the arch.

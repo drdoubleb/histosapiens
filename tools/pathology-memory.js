@@ -114,4 +114,15 @@ assert.ok(ev('cervicalSCC.grid'));
 sample('cin1',-11.13,883.41,1);sample('cin3',-11.13,883.41,1);
 assert.ok(!ev('cervicalSCC.grid'));
 assert.deepEqual(cervical(),initialCervical);
+// Each comparison has its own small-cell distribution. Moving between
+// fields and returning after eviction must restore the same profiles.
+for(const id of ['mcl','sll','nmzl','lpl']){
+  const read=()=>id==='lpl'?sample(id,123.59465,857.66794):sample(id,67.771,289.423),
+    cache=()=>ev(id==='lpl'?'lplSites':"PL[0].lesions.get('"+id+"')[0].o.sbSites"),
+    initial=read();
+  assert.ok(cache(),id);
+  ka();skin();
+  assert.ok(!cache(),id);
+  assert.deepEqual(read(),initial)
+}
 console.log('Pathology geometry released, shared and rebuilt consistently.');

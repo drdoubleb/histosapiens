@@ -130,14 +130,15 @@ function lpMean(f){
     default:return 0
   }
 }
-function lpNode(x,y,px,d,o){
+function expandedNodeMargin(x,y,px,d,o){
   // The expanding node flattens adipocytes and bends muscle bundles
   // against its capsule. End the displacement before the carotid sheath.
-  if(d>=0){
-    sdfD(o.sh,x/1000,y/1000,d);
-    const shift=258*(1-d/0.42)**2,u=x-shift*sgX,v=y-shift*sgY;
-    bodyWall(u,v,px,sdf(S.body,u/1000,v/1000));return
-  }
+  sdfD(o.sh,x/1000,y/1000,d);
+  const shift=258*(1-d/0.42)**2,u=x-shift*sgX,v=y-shift*sgY;
+  bodyWall(u,v,px,sdf(S.body,u/1000,v/1000))
+}
+function lpNode(x,y,px,d,o){
+  if(d>=0)return expandedNodeMargin(x,y,px,d,o);
   const depth=-1000*d,q=flHilum(x,y,o);
   if(q<0){lnHilum(x,y,px,q+750,o);return}
   if(depth<58){fibroD(x,y,px,0.71,o,depth);gLab=NLP+'capsule';return}

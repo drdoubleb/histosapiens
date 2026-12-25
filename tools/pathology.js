@@ -61,7 +61,7 @@ for(const c of cases){
   const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
   if(['pbl','angiofibroma','lichen-sclerosus','bcc','okc','lisch','naegleria','earlycolon'].includes(c.id))assert.deepEqual(sections,[1],c.id);
-  if(['hip-fracture','gout','cppd','endocarditis','pfe','myxoma','sm','mastocytoma','nlphl','acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','oa','ra','psoriasis','eczema','pv','et','pre-pmf','pmf','cml','mfs','lgfms','wdlps','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
+  if(['hip-fracture','gout','cppd','endocarditis','pfe','myxoma','sm','mastocytoma','nlphl','acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','oa','ra','psoriasis','eczema','pv','et','pre-pmf','pmf','cml','mfs','lgfms','wdlps','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','mcl','sll','nmzl','lpl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(['cortical-tuber','subependymal-nodule','aml-renal','pheochromocytoma','cmtc','dicer1','ppb','cystic-nephroma','slct','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(c.id==='nf2')assert.deepEqual(sections,[0,2],c.id);
   if(c.id==='ependymoma')assert.deepEqual(sections,[2],c.id);
@@ -434,7 +434,7 @@ const markers={
   idc:/Invasive ductal carcinoma|Ductal carcinoma in situ|Metastatic breast carcinoma/,
   rcc:/Clear cell (?:RCC|renal cell carcinoma)/i,
   athero:/Atheroma|Atherosclerosis/,
-  fl:/Follicular lymphoma/,
+  fl:/Follicular lymphoma/,mcl:/MCL · /,sll:/CLL\/SLL · /,nmzl:/NMZL · /,lpl:/LPL · /,
   aml:/myeloblast|Auer rod/i,
   lupus:/lupus nephritis|Wire loop|Interface dermatitis|Apoptotic keratinocyte|Libman–Sacks vegetation/,
   trichilemmoma:/Trichilemmoma/,papilloma:/Oral papilloma/,polyp:/Hamartomatous polyp/,
@@ -450,6 +450,10 @@ const pdacAnatomy=new Map([
 // Check the specific architecture at the center of selected fields. An
 // undifferentiated patch labelled only by case would also pass markers.
 const findings=new Map([
+  ['mcl/irregular-cells','irregular mantle cell'],['nmzl/monocytoid-cells','monocytoid B cell'],
+  ['sll/small-cells','small lymphocyte'],['sll/paraimmunoblast','paraimmunoblast'],
+  ['lpl/iliac-marrow','marrow infiltrate'],['lpl/marrow-b-cells','small B lymphocyte'],
+  ['lpl/dutcher-body','Dutcher body'],['lpl/plasma-cells','plasma cell'],['lpl/open-sinus','patent sinus'],
   ['cin1/surface','binucleated koilocyte'],['cin1/interface','lower third atypia'],
   ['cin3/surface','high-grade squamous dysplasia'],['cervixscc/margin','high-grade squamous dysplasia'],
   ['cervixscc/invasive-front','invasive nest'],['cervixscc/nest-rna','invasive nest'],
@@ -600,6 +604,8 @@ const findings=new Map([
 // Some views are centred between two lesions, or frame the organ beside one.
 // Test the lesion inside the frame.
 const probes=new Map([
+  // The shared iliac view centers on an island of residual marrow in LPL.
+  ['lpl/iliac-marrow',[123.7,857.96]],
   // The camera follows the shaft. Probe the adjacent psoriatic papilla.
   ['psoriasis/follicle',[147.26,1259.19]],['psoriasis/dip',[327.622,958.316]],
   ['cppd/knee',[72.3,1264.9]],
@@ -879,18 +885,30 @@ for(const [group,expected,fields] of [
   ['crystal-arthritis',['gout','cppd'],['knee','crystal-shape','birefringence']],
   ['bone-density',['osteoporosis','osteopetrosis'],['proximal-femur','superior-cortex','trabecular-bridge','lamellae','lumbar-vertebra','vertebral-marrow']],
   ['mitral',['endocarditis','pfe'],['mitral-valve','attachment','mass-detail']],
-  ['nodes',['fl','reactive'],['supraclavicular-node','follicle-comparison']],
+  ['nodes',['fl','mcl','sll','nmzl','lpl','reactive'],['supraclavicular-node','follicle-comparison']],
   ['hodgkin',['chl','nlphl'],['supraclavicular-node','follicle-comparison','mixed-infiltrate','reed-sternberg-cell']]
 ]){
   const pair=cases.filter(c=>c.compareGroup===group);
   assert.deepEqual(pair.map(c=>c.id),expected);
-  if(group==='mitral')assert.deepEqual(pair.map(c=>c.stains),[['gram'],undefined]);
-  else if(group==='thigh-sarcomas')assert.deepEqual(pair.map(c=>c.stains),[['muc4'],['muc4'],['mdm2','cdk4','mdm2-fish','muc4']]);
-  else for(const c of pair.slice(1))assert.deepEqual(c.stains,pair[0].stains);
-  for(const id of fields){
-    const positions=pair.map(c=>{const {x,y,w,h,pl}=c.stops.find(s=>(s.compareId||s.id)===id);return [x,y,w,h,pl]});
+  function sameCamera(id,group=pair){
+    const positions=group.map(c=>{const {x,y,w,h,pl}=c.stops.find(s=>(s.compareId||s.id)===id);return [x,y,w,h,pl]});
     for(const position of positions.slice(1))assert.deepEqual(position,positions[0],id)
   }
+  if(group==='mitral')assert.deepEqual(pair.map(c=>c.stains),[['gram'],undefined]);
+  else if(group==='thigh-sarcomas')assert.deepEqual(pair.map(c=>c.stains),[['muc4'],['muc4'],['mdm2','cdk4','mdm2-fish','muc4']]);
+  else if(group==='nodes'){
+    const shared=['cd20','cd3','cd5','cd23','cyclind1','cd10','bcl2','ki67','pax5'];
+    assert.deepEqual(pair.map(c=>c.compareLabel),['FL','MCL','CLL/SLL','NMZL','LPL','Reactive']);
+    for(const c of pair){
+      const extra=c.id==='lpl'?['cd138','kappa','lambda']:c.id==='fl'||c.id==='reactive'?['cd30','cd15']:[];
+      assert.deepEqual(new Set(c.stains),new Set([...shared,...extra]),c.id+' stain panel')
+    }
+    sameCamera('iliac-marrow',pair.filter(c=>c.id==='fl'||c.id==='lpl'));
+    sameCamera('architecture',pair.filter(c=>['mcl','sll','nmzl','lpl'].includes(c.id)));
+    sameCamera('small-cells',pair.filter(c=>['mcl','sll','nmzl'].includes(c.id)))
+  }
+  else for(const c of pair.slice(1))assert.deepEqual(c.stains,pair[0].stains);
+  for(const id of fields)sameCamera(id)
 }
 // Only tryptase is shared. The CD25 example is confined to systemic disease.
 {

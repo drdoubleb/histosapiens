@@ -37,7 +37,7 @@ function lnMark(dx,dy,i,j,px,zone,dark,r){
     if(h2(i,j,5002)<cycling)oMarker=mx(oMarker,nM);
     return
   }
-  if(stainMode==='cd20'?b:stainMode==='cd3'?!b:stainMode==='cd10'?zone===2&&b:
+  if(stainMode==='cd20'?b:(stainMode==='cd3'||stainMode==='cd5')?!b:stainMode==='cd10'?zone===2&&b:
       stainMode==='bcl2'?zone!==2||!b:stainMode==='pd1'&&!b&&h2(i,j,13719)<(zone===2?0.82:0.035)){
     const d=r+0.86-hyp(dx,dy*1.04),
       dab=stainMode==='bcl2'?aa(d,px+0.33)*0.85:
@@ -51,7 +51,8 @@ function lnMark(dx,dy,i,j,px,zone,dark,r){
 function lnMeanDAB(f,g,dark,sinus,med){
   let t=0;
   if(stainMode==='cd20')t=mix(mix(mix(0.056,0.398,f),0.266+0.119*dark,g),0.155,med);
-  if(stainMode==='cd3')t=mix(mix(mix(0.364,0.028,f),0.049-0.033*dark,g),0.268,med);
+  if(stainMode==='cd23')t=g*(0.132-0.058*dark);
+  if(stainMode==='cd3'||stainMode==='cd5')t=mix(mix(mix(0.364,0.028,f),0.049-0.033*dark,g),0.268,med);
   if(stainMode==='pd1')t=mix(0.01*(1-f),0.04-0.026*dark,g);
   if(stainMode==='pax5')t=mix(mix(mix(0.043,0.286,f),0.156+0.208*dark,g),0.11,med);
   if(stainMode==='cd10')t=g*(0.214+0.097*dark);
@@ -89,6 +90,14 @@ function lnActivatedCell(u,v,r,px,d,m,w,pmn){
   const h=nucl(u+1.1,v,0.64*r,0.598*r,1,0,px,1.49,0.88),n=nM;
   if(stainMode==='cd30')oMarker=m*(1-n)*mx(0.13+0.82*aa(0.93-d,px+0.34),aa(1.52-hyp(u-r*0.678,v),px));
   if(stainMode==='cd20')oMarker=m*(1-n)*surfaceDAB(d-0.15,px,0.67);
-  if(nuclearStain)oMarker=n;
+  if(stainMode==='ki67'||stainMode==='pax5')oMarker=n;
   return h+0.23*m*(1-n)+n*1.62*aa(1.04-hyp(u+1.73,v+1.1),px)
+}
+
+// CD23 outlines the processes of follicular dendritic cells in residual
+// germinal centers. Fine, interrupted branches run between B-cell nuclei.
+function lnMesh(x,y,px){
+  const a=x+2.5*speck(x/6,y/5),b=y+2.3*speck(y/7,x/5);
+  voroB(a,b,9.1,0.93,14520);
+  return aa(0.63-vB,px+0.36)*(0.39+0.58*vnoise(x/15,y/13,14521))
 }
