@@ -163,7 +163,8 @@ Run individual scripts from the root with `node tools/<script>`. In [check.js](c
 | `tests/cppd.js` | Checks calcium pyrophosphate deposits within cartilage and meniscus, neutrophilic synovitis, preserved bone and weak positive birefringence in joint fluid. |
 | `tests/ra.js` | Checks synovitis and unequal erosions in both knees, inflammatory cells, pannus and the preserved weight-bearing surfaces in the OA comparison. |
 | `tests/ra-nodule.js` | Checks skin elevation, displaced fat, the necrotic center, palisading histiocytes and preserved epicondyle. |
-| `tests/psoriasis.js` | Checks plaque relief, rete ridges, dilated capillaries, parakeratosis, neutrophils and the transition to normal skin. |
+| `tests/psoriasis.js` | Checks three plaques, their margins, rete ridges, dilated capillaries, parakeratosis, neutrophils and follicular openings. |
+| `tests/eczema.js` | Checks spongiosis, lymphocyte exocytosis, a vesicle with a roof and floor, serum crust, perivascular inflammation and switching to psoriasis. |
 | `tests/psa.js` | Checks synovitis, osteoclasts at a marginal erosion, new bone at the ligament attachment and preserved cartilage. |
 | `oa.js` | Checks the medial knee, spared structures, surface damage, bone changes and shifted tiles. |
 | `giardia.js` | Checks trophozoite profiles, paired nuclei, preserved villi and tile alignment across H&E and Giemsa. |

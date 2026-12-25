@@ -99,6 +99,7 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     // the stain selected and preserve both the field and the guided stop.
     for(const [first,other,labels,findings,stain] of [
       ['oa','ra',['OA','RA','Normal'],['medial-compartment','eburnation'],null],
+      ['psoriasis','eczema',['Psoriasis','Eczema','Normal'],['plaque','rete'],null],
       ['gout','cppd',['Gout','CPPD','Normal'],['tophi','clefts'],null],
       ['gout','cppd',['Gout','CPPD','Normal'],['urate-crystals'],'urate'],
       ['osteoporosis','osteopetrosis',['Osteoporosis','Osteopetrosis','Normal'],['superior-cortex','trabecular-bridge','lumbar-vertebra'],null],

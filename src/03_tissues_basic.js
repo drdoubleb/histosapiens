@@ -1189,7 +1189,8 @@ function hairUnit(x,y,px,s,dep,j,lim,kind,fd,tab,dR){ // fd: how far the follicl
       fuP=0.25+0.13*h2(k,7,sd);fuG=hg<0.14?0:0.72+0.5*h2(k,8,sd);fuA=h2(k,9,sd);fuB=h2(k,10,sd);
       fuZ=hz<0.5?0:(rs0+HKI[kind])*(hz<0.82?mix(0.35,1,(hz-0.5)/0.32):mix(1,1.9,(hz-0.82)/0.18));   // half are cut along the axis; a third off it, through the shaft's edge or the canal; the rest through the outer sheath alone
       fuK=kind;fuW=tw;fuN=kn;
-      f=patch?areataUnit(x,y,px,a,rho,dep,j,L,rs0,fd,k,fine):
+      f=plaqueLoad?plaqueFollicle(x,y,px,a,rho,dep,j,L,rs0,fd,k):
+        patch?areataUnit(x,y,px,a,rho,dep,j,L,rs0,fd,k,fine):
         gWs===TSC_FACE&&kind===5?afFollicle(x,y,px,a,rho,dep,j,L,rs0,fd,k):
         follicleU(x,y,px,a,rho,dep,j,L,rs0,scalp,fd);
       fuK=-1;fuW=1;fuP=0.3;fuG=1;fuA=0.5;fuB=0.5;fuZ=0}
@@ -1198,7 +1199,7 @@ function hairUnit(x,y,px,s,dep,j,lim,kind,fd,tab,dR){ // fd: how far the follicl
     // End against the sectioned sheath. Some glancing cuts miss the muscle,
     // just as they miss the shaft. Turn the superficial end clear of the
     // next follicle in the crowded scalp.
-    const ab=(fine?0.76:0.68)*L,rm=fine?rs0+55:rs0+mix(HKI[kn],HKI[kind],tw)+mix(HKT[kn],HKT[kind],tw),ty=150;
+    const ab=(fine?0.76:0.68)*L,rm=fine?rs0+55:rs0+mix(HKI[kn],HKI[kind],tw)+mix(HKT[kn],HKT[kind],tw),ty=150+plaqueLoad*mn(167,mx(0,ab*hc-244));
     if(dep>ty&&dep<ab*hc+rm*hs&&s<sk+ab*hs-rm*hc+48){
       const hz=h2(k,5,sd);if(hz>=0.82)continue;
       const dz=hz<0.5?0:(rs0+HKI[kind])*mix(0.35,1,(hz-0.5)/0.32);
