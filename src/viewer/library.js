@@ -253,8 +253,18 @@ function showStains(panel,c,id,value){
     }
   }
   for(const b of panel.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.stain===value));
-  const {scope,example}=eng.stains.get(value);
+  const {scope,example,channels}=eng.stains.get(value);
   note.hidden=!scope;note.textContent=scope||'';
+  if(channels){
+    const key=document.createElement('strong');
+    key.className='probeKey';
+    for(const [label,color] of channels){
+      const item=document.createElement('b');
+      item.dataset.color=color;item.textContent=label+' '+color;
+      key.append(item)
+    }
+    note.prepend(key)
+  }
   if(example){
     // An optional control is an exact view, separate from the disease tour.
     // Save the current field first so Back returns to it.

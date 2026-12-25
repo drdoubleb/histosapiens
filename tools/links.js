@@ -161,11 +161,33 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     }
     await hash('case=mfs&finding=thigh-overview&stain=muc4');
     const thigh=await read(desktop);
-    for(const id of ['lgfms','mfs']){
+    assert.deepEqual(await desktop.locator('#comparison button:visible').allTextContents(),['MFS','LGFMS','ALT','Normal']);
+    for(const id of ['lgfms','wdlps','mfs']){
       await desktop.click('#comparison [data-compare='+id+']');
       await at(desktop,id,thigh);
-      await updated({case:id,finding:'thigh-overview',stain:'muc4'})
+      await updated({case:id,finding:'thigh-overview',stain:'muc4',x:null})
     }
+    for(const finding of ['muscle-interface','alternating-zones']){
+      await hash('case=lgfms&finding='+finding+'&stain=muc4');
+      const position=await read(desktop);
+      for(const id of ['wdlps','lgfms']){
+        const target=cases.find(c=>c.id===id).stops.find(s=>(s.compareId||s.id)===finding);
+        await desktop.click('#comparison [data-compare='+id+']');await at(desktop,id,position);
+        await updated({case:id,finding:target.id,stain:'muc4',x:null})
+      }
+    }
+    // Only ALT has the amplification study. Share its normal comparison,
+    // then verify that leaving ALT keeps the field and clears the probe.
+    await hash('case=wdlps&finding=mdm2-fish');
+    const fishFrame=await read(desktop);
+    assert.equal(await desktop.evaluate(()=>histo.stain()),'mdm2-fish');
+    await desktop.click('#showNormal');await at(desktop,'',fishFrame);
+    await desktop.click('#copyLink');
+    const fishLink=new URL(await desktop.evaluate(()=>window.copied));
+    assert.equal(fishLink.hash,'#case=wdlps&finding=mdm2-fish&normal=1&stain=mdm2-fish');
+    await desktop.click('#comparison [data-compare=lgfms]');await at(desktop,'lgfms',fishFrame);
+    await updated({case:'lgfms',finding:null,normal:null,stain:null});
+    assert.equal(await desktop.evaluate(()=>histo.stain()),'');
     // A named finding opens with its teaching stain, including on a shared link.
     for(const [id,finding,stain] of [
       ['tsc','aml-hmb45','hmb45'],['aml-renal','aml-actin','sma'],
@@ -180,7 +202,8 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
       ['celiac','cd3','cd3'],['alzheimers','neuritic-plaque','abeta'],['alzheimers','tangle','ptau'],
       ['hgsc','stic-transition','p53'],['hgsc','omental-p53','p53'],['scd','ini1-loss','ini1'],
       ['endocarditis','gram-positive-cocci','gram'],['gout','urate-crystals','urate'],['cppd','positive-birefringence','urate'],
-      ['lgfms','rosette-cuff','muc4'],['tb','acid-fast-bacilli','afb'],['giardia','paired-nuclei','giemsa'],
+      ['lgfms','rosette-cuff','muc4'],['wdlps','mdm2','mdm2'],['wdlps','cdk4','cdk4'],
+      ['tb','acid-fast-bacilli','afb'],['giardia','paired-nuclei','giemsa'],
       ['hpylori','warthin-starry','warthin-starry'],['histoplasmosis','adrenal-gms','gms'],
       ['naegleria','cribriform-plate','naegleria'],['hsv','cortex-ihc','hsv']]){
       await hash('case='+id+'&finding='+finding);
@@ -667,6 +690,13 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await phone.press('#search','Enter');
     await visibleBed(phone,'partial-mole','p57-control',decidualControl);
     assert.equal(await phone.evaluate(()=>histo.stain()),'p57');
+    await phone.goto(fishLink.href);
+    await at(phone,'',fishFrame.slice(0,2));
+    const fishView=await read(phone),fishControl=await field('',48);
+    await choose('wdlps',fishView);
+    assert.equal(await phone.evaluate(()=>histo.stain()),'mdm2-fish');
+    assert.notDeepEqual(await field('wdlps',48),fishControl);
+    await stain('',5);await at(phone,'wdlps',fishView);
     // Verify the rendered field changes with the stain on real workers.
     // Returning to a cached view must recover precisely the same pixels.
     await phone.goto(stained.href);

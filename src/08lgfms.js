@@ -1,11 +1,12 @@
-// Low-grade fibromyxoid sarcoma deep in the left vastus lateralis.
-// The pale lobules occupy a well-defined intramuscular mass.
-function addLGFMS(){
+// Two alternative masses deep in the left vastus lateralis. Reuse one
+// outline and keep the same anatomical seeds in the surrounding muscle.
+function addDeepThighTumors(){
   const sh=SP([[149.5,1046.3],[155,1049.2],[157.3,1057],[157,1065.2],[154.5,1071.6],
     [155.7,1082.9],[154,1089],[151.4,1093.5],[151.3,1100.5],[148.6,1110.2],[143.1,1116.4],
     [137.3,1115],[134.4,1111.8],[132.7,1103.2],[134.2,1096.4],[134.4,1086],[136,1078],
     [138.7,1074],[138.8,1066.8],[140.6,1060.1],[141.7,1054],[145.4,1050.1]],0.65,false,0.2);
-  NEW(add('Vastus lateralis',sh,0,lgMass,{path:'lgfms'}))
+  NEW(add('Vastus lateralis',sh,0,lgMass,{path:'lgfms'}));
+  NEW(add('Vastus lateralis',sh,0,wdMass,{path:'wdlps'}))
 }
 const LGF='LGFMS · ';
 function lgWave(u,v){

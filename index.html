@@ -212,9 +212,16 @@ body.bare #side{display:none} body.bare #hide{display:block}
 .stainScope{grid-column:1/-1;color:#d0c9dc;font-size:11.5px;line-height:1.35;padding:4px 6px;text-wrap:pretty}
 .stainScope a{color:#cebeff;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 .stainScope a:hover{color:white}
+.probeKey{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 7px;margin-bottom:3px}
+.probeKey b{font-weight:600;white-space:nowrap}
+.probeKey [data-color=red]{color:#ff809a}
+.probeKey [data-color=green]{color:#69e8b0}
+.probeKey [data-color=blue]{color:#94baff}
 .stains button{display:flex;align-items:center;justify-content:center;gap:5px;flex:auto;padding:5px 3px;font-size:12px;color:#c9c2d5;border-radius:6px;white-space:nowrap}
 .stains button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--eosin)}
 .stains [data-stain=congo]::before{background:#ff8463}
+.stains [data-stain=mdm2-fish]{grid-column:span 2}
+.stains [data-stain=mdm2-fish]::before{background:linear-gradient(120deg,#ff516c 47%,#52ebac 53%)}
 .stains [data-stain=polarized]::before{background:#b5dc69}
 .stains [data-stain=urate]::before{background:linear-gradient(120deg,#ffe363 45%,#69d6ff 55%)}
 .stains .immunostain::before{background:#c38c60}
@@ -546,8 +553,16 @@ scope:'Tubo-ovarian carcinoma, its implants and tubal epithelium. This case show
 scope:'Cervical squamous lesions only. Block staining supports a transforming HPV infection. Assess grade and invasion on H&E.'}],
 ['hpv-hr',{ihc:true,name:'HR HPV ISH',title:'High-risk HPV · E6/E7 RNA in situ hybridization',
 scope:'All three examples contain high-risk HPV. CIN1 can also be negative. Brown dots and clusters mark viral RNA without identifying the genotype.'}],
+['mdm2',{ihc:true,name:'MDM2',title:'MDM2 · nuclear expression',
+scope:'Patchy nuclear staining in the atypical lipomatous tumor. Use FISH to assess gene amplification.'}],
+['cdk4',{ihc:true,name:'CDK4',title:'CDK4 · nuclear expression',
+scope:'Nuclear labeling in the atypical lipomatous tumor. Expression varies between cells and between tumors.'}],
+['mdm2-fish',{name:'MDM2 FISH',title:'Dual-color fluorescence in situ hybridization for MDM2 and the chromosome 12 centromere',
+channels:[['MDM2','red'],['CEP12','green'],['DAPI','blue']],
+scope:'Only septal stromal cells and lipoblasts in ALT have modeled probe signals. Compare several intact nuclei.',
+example:{label:'high-power field',x:144.91526,y:1079.7377,zoom:58}}],
 ['muc4',{ihc:true,name:'MUC4',title:'MUC4 · cytoplasmic expression',
-scope:'Only the two sarcomas are modeled. Tumor cells stain in low-grade fibromyxoid sarcoma.'}],
+scope:'Of the three thigh tumors, only the low-grade fibromyxoid sarcoma shows cytoplasmic staining here.'}],
 ['tryptase',{ihc:true,name:'Tryptase',title:'Mast cell tryptase',
 scope:'Mast cell granules in the involved marrow, the skin macule and the solitary cutaneous mastocytoma.'}],
 ['cd25',{ihc:true,name:'CD25',title:'CD25 · IL-2 receptor α chain',
@@ -1472,12 +1487,12 @@ s:"Just left of center, a multinucleated giant cell projects from the septum int
 {id:'reactive-bone',t:"Reactive woven bone",x:-83.8,y:1221.1,w:880,pl:0,
 s:"Follow the branching pink spicules through the septum. Look for plump osteoblasts along their edges and scattered osteocytes embedded in the new bone."}
 ]},
-{id:'mfs',name:'Myxofibrosarcoma',short:'Myxofibrosarcoma',type:'Tumors',system:'Musculoskeletal',compareWith:'lgfms',compareLabel:'MFS',stains:['muc4'],
+{id:'mfs',name:'Myxofibrosarcoma',short:'Myxofibrosarcoma',type:'Tumors',system:'Musculoskeletal',compareGroup:'thigh-sarcomas',compareLabel:'MFS',stains:['muc4'],
 aliases:'MFS superficial soft tissue sarcoma subcutaneous fat thigh myxoid spindle cells pleomorphism curvilinear vessels pseudolipoblast MUC4',
 summary:'Follow a superficial sarcoma into the fat of the left thigh. Compare the cells around winding vessels in pale myxoid areas with those in a more cellular nodule.',
 stops:[
 {id:'thigh-overview',t:"Left thigh",x:154,y:1075,w:79000,h:91000,pl:0,
-s:"Look for the purple mass in the fat just under the skin, on the right of the image. Select LGFMS to compare a deeper sarcoma in the same thigh."},
+s:"Look for the purple mass in the fat just under the skin, on the right of the image. Compare the deeper masses in LGFMS and ALT."},
 {id:'multinodular-growth',t:"Multinodular growth",site:"Myxofibrosarcoma",x:164.5,y:1070,w:16700,h:40600,pl:0,
 s:"Thin pink septa separate nodules of different sizes. Follow the deep edge on the left to see how far tumor extends beyond the main mass."},
 {id:'fascial-tail',t:"Infiltrating tail",x:160.36,y:1084.1,w:7300,h:11200,pl:0,
@@ -1495,12 +1510,12 @@ s:"In this upper nodule, closely packed cells fill much of the space between ves
 {id:'nuclear-pleomorphism',stain:'muc4',t:"Nuclear pleomorphism",x:165.6831,y:1064.8062,w:158,pl:0,
 s:"Compare the large, folded dark nucleus at the center with the slender nuclei nearby. The tumor cells are negative for MUC4, a useful contrast with low-grade fibromyxoid sarcoma."}
 ]},
-{id:'lgfms',name:'Low-grade fibromyxoid sarcoma',short:'LGFMS',type:'Tumors',system:'Musculoskeletal',compareLabel:'LGFMS',stains:['muc4'],
+{id:'lgfms',name:'Low-grade fibromyxoid sarcoma',short:'LGFMS',type:'Tumors',system:'Musculoskeletal',compareGroup:'thigh-sarcomas',compareLabel:'LGFMS',stains:['muc4'],
 aliases:'LGFMS Evans tumor low grade fibromyxoid sarcoma intramuscular MUC4 spindle cells hyalinizing spindle cell tumor with giant rosettes',
 summary:'A deep thigh mass alternates between collagenized and myxoid zones. Despite the bland appearance of its spindle cells, this sarcoma can metastasize many years later.',
 stops:[
 {id:'thigh-overview',t:"Left thigh",x:154,y:1075,w:79000,h:91000,pl:0,
-s:"A pale mass expands the vastus lateralis alongside the femur. Select MFS to compare the more superficial myxofibrosarcoma."},
+s:"A pale mass expands the vastus lateralis alongside the femur. Compare the fatty mass at this depth in ALT and the more superficial MFS."},
 {id:'muscle-interface',t:"Tumor border",x:135.51,y:1080,w:1250,pl:0,
 s:"A narrow band of compressed connective tissue separates the long muscle fibers on the left from swirling tumor cells on the right."},
 {id:'alternating-zones',t:"Alternating zones",site:"Low-grade fibromyxoid sarcoma",x:145,y:1080,w:15000,pl:0,
@@ -1517,6 +1532,30 @@ s:"The tapered nuclei vary little in size. MUC4 shows strong brown staining in t
 s:"On H&E, look for rounded pink nodules surrounded by dark cells. This distinctive pattern occurs in a subset of low-grade fibromyxoid sarcomas."},
 {id:'rosette-cuff',stain:'muc4',t:"Rosette cell cuff",x:145,y:1080,w:248,pl:0,
 s:"Plumper tumor cells encircle a dense core of hyalinized collagen. MUC4 stains the cuff and the surrounding spindle cells, leaving the collagen core pale."}
+]},
+{id:'wdlps',name:'Atypical lipomatous tumor / well-differentiated liposarcoma',short:'ALT',type:'Tumors',system:'Musculoskeletal',
+compareGroup:'thigh-sarcomas',compareLabel:'ALT',detail:'Left thigh',stains:['mdm2','cdk4','mdm2-fish','muc4'],
+aliases:'ALT WDL WDLPS atypical lipomatous tumour well differentiated liposarcoma adipocytic sarcoma lipoma-like adipocyte lipoblast deep thigh MDM2 CDK4 MDM2 amplification FISH CEP12 fluorescence in situ hybridization',
+summary:'Atypical lipomatous tumor (ALT) and well-differentiated liposarcoma are the same entity. ALT is the usual name at surgically accessible sites such as the thigh. Look for atypical cells in the fibrous septa.',
+stops:[
+{id:'thigh-overview',t:'Left thigh',x:154,y:1075,w:79000,h:91000,pl:0,
+s:'Find the pale mass in the vastus lateralis. Select Normal to see the muscle it displaces. LGFMS occupies the same deep site. MFS lies in the fat superficial to the fascia.'},
+{id:'fatty-lobules',compareId:'alternating-zones',site:'Atypical lipomatous tumor',t:'Lobules of fat',x:145,y:1080,w:15000,pl:0,
+s:'Follow the branching pink bands separating pale lobules of fat. Toggle to LGFMS to compare its alternating myxoid and collagenous zones in the same field.'},
+{id:'muscle-interface',t:'Compressed muscle',x:135.51,y:1080,w:1250,pl:0,
+s:'Long muscle fibers on the left press against a fibrous rim. Follow the rim around the lobules on the right and compare with Normal.'},
+{id:'adipocytes',t:'Adipocyte size variation',x:145.27,y:1080.08,w:1090,pl:0,
+s:'Small fat cells lie beside much larger ones. Lipid extraction leaves clear spaces. Search the thick pink septa between lobules for atypical nuclei.'},
+{id:'atypical-stroma',t:'Atypical stromal cells',x:144.91526,y:1079.7377,w:414,pl:0,
+s:'Find enlarged, irregular, densely staining nuclei among the slender fibroblasts. These scattered atypical stromal cells are an important clue in a mass that otherwise resembles mature fat.'},
+{id:'lipoblast',t:'Lipoblast',x:145.332,y:1079.282,w:136,pl:0,
+s:'Several clear lipid vacuoles indent the dark nucleus, giving it a scalloped contour. Lipoblasts can be sparse or absent in ALT.'},
+{id:'mdm2',stain:'mdm2',t:'Nuclear MDM2',x:144.91526,y:1079.7377,w:245,pl:0,
+s:'Brown nuclear staining highlights scattered atypical cells. Switch to H&E to identify their dark irregular nuclei. Immunostaining detects protein expression.'},
+{id:'cdk4',stain:'cdk4',t:'Nuclear CDK4',x:144.91526,y:1079.7377,w:245,pl:0,
+s:'Compare the distribution of brown nuclei with MDM2. More cells stain for CDK4 in this example. The two proteins often show overlapping expression.'},
+{id:'mdm2-fish',stain:'mdm2-fish',t:'MDM2 FISH',x:144.91526,y:1079.7377,w:107,pl:0,
+s:'In the large blue nuclei, red MDM2 signals cluster and greatly outnumber green chromosome 12 centromere signals. Nearby small nuclei have few of each. This pattern supports MDM2 amplification.'}
 ]},
 {id:'osteo',name:'Osteosarcoma',short:'Osteosarcoma',type:'Tumors',system:'Musculoskeletal',
 aliases:'osteogenic sarcoma conventional high-grade osteoblastic bone cancer knee left distal femur metaphysis osteoid atypical mitosis cortical destruction',
@@ -13932,7 +13971,7 @@ const HND={};both(s=>{HND[s]=addHand(s,fa[s].R,fa[s].U)});
 both(s=>addElbow(s,hum[s],fa[s].R,fa[s].U));
 both(s=>{for(const o of [hum[s],fa[s].R,fa[s].U])o.fn=limbShaft(o)});
 addBallJoints(false,hum,clav);
-addLGFMS();
+addDeepThighTumors();
 both(s=>NEW(add('Muscle spindle',EL(s*141,1078,0.15,1.85,s*PI/18,0.35),0.12,muscleSpindle)));
 upperArmProfiles();
 const femora={},legs={};
@@ -18914,13 +18953,14 @@ if(!mode)throw new RangeError('Unknown stain '+id);
 const {ihc}=mode;
 stainMode=id;immuneStain=!!ihc;
 nodeStain=ihc==='node';
-nuclearStain=id==='eber'||id==='p16'||id==='hpv-hr'||id==='pax5'||id==='ki67'||id==='p53'||id==='ini1'||id==='p57'||id==='p63'||id==='s100'||id==='beta-catenin';
+nuclearStain=id==='mdm2'||id==='cdk4'||id==='eber'||id==='p16'||id==='hpv-hr'||id==='pax5'||id==='ki67'||id==='p53'||id==='ini1'||id==='p57'||id==='p63'||id==='s100'||id==='beta-catenin';
 if(id==='urate'){$N[583]=193;$N[584]=42;$N[585]=115;return}
-const dark=id==='polarized';
+const dark=id==='polarized'||id==='mdm2-fish';
 $N[583]=dark?7:247;$N[584]=dark?9:246;$N[585]=dark?13:249
 }
 function specialColor(x,y,px){
 if(immuneStain)return immuneColor(x,y,px);
+if(stainMode==='mdm2-fish')return wdFishColor(x,y);
 if(stainMode==='reticulin')return mpnSilver();
 if(stainMode==='gram')return gramColor();
 if(stainMode==='urate')return crystalColor();
@@ -26667,12 +26707,13 @@ $N[3]+=mix(0.12,0.2+rim*(nucl(u,v-1.51,1.36,1.42,1,0,px,1.79,0.35)-0.06-0.11*cle
 }
 return true
 }
-function addLGFMS(){
+function addDeepThighTumors(){
 const sh=SP([[149.5,1046.3],[155,1049.2],[157.3,1057],[157,1065.2],[154.5,1071.6],
 [155.7,1082.9],[154,1089],[151.4,1093.5],[151.3,1100.5],[148.6,1110.2],[143.1,1116.4],
 [137.3,1115],[134.4,1111.8],[132.7,1103.2],[134.2,1096.4],[134.4,1086],[136,1078],
 [138.7,1074],[138.8,1066.8],[140.6,1060.1],[141.7,1054],[145.4,1050.1]],0.65,false,0.2);
-NEW(add('Vastus lateralis',sh,0,lgMass,{path:'lgfms'}))
+NEW(add('Vastus lateralis',sh,0,lgMass,{path:'lgfms'}));
+NEW(add('Vastus lateralis',sh,0,wdMass,{path:'wdlps'}))
 }
 const LGF='LGFMS · ';
 function lgWave(u,v){
@@ -36580,6 +36621,177 @@ if(vac>0.66)gLab=HBL+'lipid vacuole'
 $N[4]=mix($N[4],mix(0.114+0.205*t+0.167*speck(x/2.4,y/2.1)+0.049*line(e,0.23,px),0.014,vac),cell);
 $N[3]=mix($N[3],0.052+0.047*t+n,cell)
 }
+const wdLabel='ALT · ';
+function wdBands(u,v){
+const x=u+167*sin(v/656)+119*sin((u+v)/713)+21*sin((u-0.4*v)/108),
+y=0.78*v+164*sin(u/580)+76*cos((v-u)/493)+25*sin((u+v)/136);
+unitBorder(x,y,1440,0.94,13100,173,1);
+const width=13+137*vnoise(u/1032,v/1258,13101)**2+19*vnoise(u/175,v/264,13102);
+return $N[15]-width
+}
+function wdStudy(X,Y,a,b,i,j,px,tumor,nucleus){
+if(!nucleus)return;
+if(stainMode==='mdm2'||stainMode==='cdk4'){
+const mdm=stainMode==='mdm2',load=h2(i,j,mdm?13115:13116);
+if(tumor&&load>(mdm?0.36:0.11))$N[396]=mx($N[396],nucleus*((mdm?0.69:0.78)+(mdm?0.31:0.22)*h2(i,j,13117)));
+return
+}
+if(stainMode!=='mdm2-fish'||px>=2.4)return;
+const w=nucleus*det(px,0.44,2.4),angle=TAU*h2(i,j,13120),c=cos(angle),s=sin(angle),
+gx=a*c*0.57,gy=b*s*0.57;
+const arc=angle+0.94*(h2(i,j,13177)-0.5),
+green=wdSpot(X-gx,Y-gy,px)+wdSpot(X+0.47*a*cos(arc),Y+0.47*b*sin(arc),px);
+let red=0;
+if(tumor){
+const n=12+floor(15*h2(i,j,13121)),split=h2(i,j,13122);
+for(let k=0;k<n;k++){
+const h=hi(i,j,13123+k),r=sqrt((h&65535)/65536),t=TAU*(h>>>16)/65536,
+group=k<4?0:k<n*split?-1:1,spread=group?0.4:0.78,
+dx=X-a*(group*0.39*s+spread*r*cos(t)),dy=Y-b*(-group*0.39*c+spread*r*sin(t));
+red+=wdSpot(dx,dy,px)
+}
+}else{
+const t=angle+0.91*(h2(i,j,13178)-0.5);
+red=wdSpot(X+0.48*a*sin(t),Y-0.48*b*cos(t),px)+wdSpot(X-0.61*a*s,Y+0.61*b*c,px)
+}
+wdLight.red=mx(wdLight.red,w*red);
+wdLight.green=mx(wdLight.green,w*green)
+}
+const wdLight={red:0,green:0};
+function wdSpot(x,y,px){
+const r=x*x+y*y;
+if(r>5)return 0;
+const q=r/(0.096+0.24*px*px);
+return (1.22*exp(-q)+0.148*exp(-0.17*q))/(1+0.65*px*px)
+}
+function wdFishColor(x,y){
+const r=wdLight.red,g=wdLight.green;
+wdLight.red=wdLight.green=0;
+const grain=secDetail?secDetail*speck(x/2,y/2):0,
+h=(1-exp(-0.81*$N[3]))*(0.93+0.21*grain),
+blue=4+177*h+5*$N[4];
+cR=mn(255,3+16*h+245*(1-exp(-2.3*r))+24*c01(g));
+$N[580]=mn(255,4+34*h+244*(1-exp(-2.4*g))+49*c01(r));
+$N[581]=mn(255,blue+31*c01(r)+64*c01(g))
+}
+function wdSpindle(u,v,dx,dy,i,j,px,w){
+const x=u-dx,y=v-dy,patch=vnoise(x/166,y/157,13105);
+if(h2(i,j,13106)>0.33+0.46*patch)return;
+const q=h2(i,j,13107),tumor=q<0.09+0.33*patch,
+fit=cellInr(i,j,16,0.76,13119),
+a=mn(fit+0.55,tumor?6+4.6*h2(i,j,13108):4.5+2.4*h2(i,j,13108)),
+b=mn(0.79*fit,tumor?3.25+2.11*h2(i,j,13109):1.37+0.92*h2(i,j,13109));
+if(fit<(tumor?4.8:3.1))return;
+if(dx*dx+dy*dy>(a+px+1)**2)return;
+if(wdBands(x,y)>-a-1||$N[10]<a+6)return;
+const angle=atan2($N[11],-$N[12])+(h2(i,j,13110)-0.5)*(tumor?2.2:1.13),
+c=cos(angle),s=sin(angle),X=dx*c+dy*s,Y=dy*c-dx*s,
+bend=h2(i,j,13161),fold=0.4*speck(u/3,v/3),
+U=tumor?X+0.51*sin(Y*0.7+bend*6)+fold:X,
+V=tumor?Y+0.027*(2*bend-1)*X*X+(0.24+0.8*bend)*sin(X*0.52+q*17)+fold:Y,
+h=nucl(U,V,a,b,1,0,px,tumor?2.13+0.87*h2(i,j,13111):1.7,tumor?0.29:0.43),
+mask=$N[22];
+$N[3]+=h*w;
+if(mask>0.42)gLab=wdLabel+(tumor?'atypical stromal cell':'bland stromal cell');
+if(stainMode)wdStudy(X,Y,a,b,i,j,px,tumor,w*mask)
+}
+function wdSeptum(u,v,px,edge,axis,core){
+const w=det(px,1.1,6),fine=det(px,4,18),patch=vnoise(u/166,v/157,13105),
+caliber=7.6*sstep(0.44,0.76,vnoise(u/240,v/214,13112)),width=core-caliber;
+gLab=wdLabel+'fibrous septum';
+$N[4]=0.459+0.17*vnoise(u/255,v/202,13103);
+if(fine){
+const p=axis+9*vnoise(u/64,v/66,13104)+1.55*speck(u/12,v/12);
+$N[4]+=fine*(0.35*(vnoise(p/4.5,(u+v)/190,13113)-0.5)+0.23*(fibTex(u,v)-0.5)+0.095*speck(u/5,v/5))
+}
+const cells=(0.33+0.46*patch)*(0.47+0.53*sstep(3,31,-edge));
+$N[3]=0.016+(1-w)*0.179*cells;
+if(stainMode==='mdm2'||stainMode==='cdk4')$N[396]=(1-w)*cells*(stainMode==='mdm2'?0.05:0.067);
+if(caliber>0.6&&width<3+px&&px<19){
+const k=det(px,4,19)*sstep(0.6,2.1,caliber),lumen=aa(-width,px),rim=aa(2.5-width,px),
+h=nucl(voro(u,v,18,0.86,13114),width-1.16,5,1.04,1,0,px,1.8,0.24);
+$N[4]=mix($N[4],0.65-0.61*lumen,k*rim);
+$N[3]+=w*k*h;
+voro(u,v,7.5,0.83,13118);
+oR+=k*lumen*mix(0.31,h2(vI,vJ,13176)<0.8?redFree($N[8],$N[9],px,3.1,hi(vI,vJ,13118)):0,w);
+if(k*rim>0.5)gLab=wdLabel+'septal capillary'
+}
+if(w){
+voro2(u,v,16,0.76,13119);
+const dx=$N[37],dy=$N[38],i=wI,j=wJ,f=$N[16];
+wdSpindle(u,v,$N[8],$N[9],vI,vJ,px,w);
+if(f<12+px)wdSpindle(u,v,dx,dy,i,j,px,w)
+}
+}
+function wdLipoblast(dx,dy,i,j,px,r,d,fine){
+const angle=TAU*h2(i,j,13163),c=cos(angle),s=sin(angle),
+x=dx*c+dy*s,y=dy*c-dx*s,grain=speck($N[1]/4,$N[2]/4),
+first=mn(hyp(x-0.396*r,1.04*(y+0.185*r))-0.439*r,hyp(x+0.082*r,y-0.586*r)-0.31*r),
+second=mn(hyp(x+0.61*r,y+0.12*r)-0.283*r,hyp(x+0.175*r,y+0.762*r)-0.353*r),
+gap=mx(1.18-d,mn(first,second)+0.39*grain),
+vac=aa(-gap,px),w=det(px,1.3,7),a=0.38*r,b=0.35*r,
+h=nucl(x+0.14*r,y,a,b,1,0,px,2.68,0.28),inset=aa(gap-0.69,px),
+nucleus=w*$N[22]*inset;
+$N[4]=mix($N[4],mix(0.36+0.13*grain+0.28*line(d,1,px),0.029,vac),fine);
+$N[3]=mix($N[3],0.023+mix(0.095,h*inset,w),fine);
+gLab=wdLabel+'lipoblast';
+if(stainMode)wdStudy(x+0.14*r,y,a,b,i,j,px,true,nucleus)
+}
+function wdFat(u,v,px,limit){
+const fine=det(px,9,36),w=det(px,1.6,5);
+gLab=wdLabel+'adipocytes';
+$N[4]=0.105+0.08*lowGrain(u,v)+0.046*(vnoise(u/324,v/286,13179)-0.5);$N[3]=0.009;
+if(!fine)return;
+const x=u+6*sin(v/74)+3*cos((u+v)/44),y=v+5*sin(u/66);
+unitBorder(x,y,86,0.96,13151,21,1);
+const group=h2(vI,vJ,13152)<0.045+0.24*vnoise((x-$N[8])/272,(y-$N[9])/361,13180),
+outer=sMin(limit,$N[15],17);
+if(group)unitBorder(x,y,36,0.95,13153,9,1);
+const i=vI,j=vJ,dx=$N[8],dy=$N[9],r=$N[7],
+bound=group?sMin($N[15],outer,9):outer,
+d=sMin(bound,(group?21:43)*(1+0.77*h2(i,j,13154))-r,group?7:14),
+grain=speck(u/5,v/5),rim=line(d-0.54,0.54,px),gap=aa(-d,px);
+if(!group&&h2(i,j,13162)<0.009&&d>0){
+const fit=cellInr(i,j,86,0.96,13151);
+if(fit>21&&wdBands(x-dx,y-dy)>48){wdLipoblast(dx,dy,i,j,px,mn(33,fit),d,fine);return}
+}
+let h=0;
+if(w&&d>0&&d<5+px&&r>6&&h2(i,j,13181)<(group?0.46:0.83)){
+const angle=h2(i,j,13155)*TAU,along=wrapA(atan2(dy,dx)-angle)*r;
+if(abs(along)<9)h=nucl(along,d-2.13,5.24,1.53,1,0,px,1.83,0.31)
+}
+$N[3]=mix($N[3],0.024*gap+0.006*rim+mix(0.006,h,w),fine);
+$N[4]=mix($N[4],0.026+0.005*grain+gap*(0.377+0.147*grain)+0.79*rim,fine)
+}
+function wdMass(x,y,px,d,o){
+const u=x-145000,v=y-1080000,depth=-1000*d;
+let inner=1000;
+if(depth<520){
+const band=104+131*vnoise(u/1620,v/1780,13172)+28*sin(v/336),
+dist=depth-band;
+if(dist<0){
+const gradient=(sdf(o.sh,(x-8)/1000,y/1000)-sdf(o.sh,(x+8)/1000,y/1000))/0.016,
+shift=gradient*0.34*depth*depth/band;
+muscle(x+shift,y,px,sin(-10*BDG),cos(-10*BDG));
+gLab=wdLabel+'compressed muscle';return
+}
+const ripple=px<112?17*det(px,28,112)*speck(u/112,v/112):0;
+inner=dist-56-79*vnoise(u/823,v/593,13173)-ripple;
+if(inner<0){
+gLab=wdLabel+'fibrous rim';
+fibroP(x,y,px,0.66,o.sh,depth);return
+}
+}
+const edge=wdBands(u,v),axis=$N[15],core=$N[10];
+if(edge<0)wdSeptum(u,v,px,edge,axis,core);
+else wdFat(u,v,px,mn(inner,edge));
+if(px>8&&abs(edge)<px){
+const k=det(px,8,28),m=aa(-edge,px);
+$N[4]=mix(0.105+0.44*m,$N[4],k);
+$N[3]=mix(0.008+0.075*m,$N[3],k);
+if(immuneStain&&stainMode!=='muc4')$N[396]=mix(0.023*m,$N[396],k)
+}
+}
 function addPheo(){
 NEW(add('Adrenal gland',EL(-62,684,12,16,0.36,0.4),0,pheoField,
 {path:'pheochromocytoma',tcl:pheoPrepare,cortex:{path:'pheochromocytoma'}}))
@@ -37443,7 +37655,7 @@ function draw(){
   const X=mm=>(mm*1000-view.x)/sd+cw/2,Y=mm=>(mm*1000-view.y)/sd+ch/2;
   const sx0=X(SL.x0),sy0=Y(SL.y0),sx1=X(SL.x1),sy1=Y(SL.y1),rad=Math.min(14000,(SL.x1-SL.x0)*30)/sd;   // corners in proportion on a small slide
   // slide glass with a soft drop shadow; when the view lies wholly inside the slide there is no edge to draw and nothing to clip
-  const glass=stain==='polarized'?'#07090d':stain==='urate'?'#c12a73':'#f7f6f9';
+  const glass=stain==='polarized'||stain==='mdm2-fish'?'#07090d':stain==='urate'?'#c12a73':'#f7f6f9';
   const edge=sx0>-60*dpr||sy0>-60*dpr||sx1<cw+60*dpr||sy1<ch+60*dpr;
   ctx.save();
   if(edge){ctx.save();ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=40*dpr;ctx.shadowOffsetY=10*dpr;ctx.fillStyle=glass;
@@ -38512,8 +38724,18 @@ function showStains(panel,c,id,value){
     }
   }
   for(const b of panel.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.stain===value));
-  const {scope,example}=eng.stains.get(value);
+  const {scope,example,channels}=eng.stains.get(value);
   note.hidden=!scope;note.textContent=scope||'';
+  if(channels){
+    const key=document.createElement('strong');
+    key.className='probeKey';
+    for(const [label,color] of channels){
+      const item=document.createElement('b');
+      item.dataset.color=color;item.textContent=label+' '+color;
+      key.append(item)
+    }
+    note.prepend(key)
+  }
   if(example){
     // An optional control is an exact view, separate from the disease tour.
     // Save the current field first so Back returns to it.

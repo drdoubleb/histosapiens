@@ -24,13 +24,14 @@ function setStain(id=''){
   const {ihc}=mode;
   stainMode=id;immuneStain=!!ihc;
   nodeStain=ihc==='node';
-  nuclearStain=id==='eber'||id==='p16'||id==='hpv-hr'||id==='pax5'||id==='ki67'||id==='p53'||id==='ini1'||id==='p57'||id==='p63'||id==='s100'||id==='beta-catenin';
+  nuclearStain=id==='mdm2'||id==='cdk4'||id==='eber'||id==='p16'||id==='hpv-hr'||id==='pax5'||id==='ki67'||id==='p53'||id==='ini1'||id==='p57'||id==='p63'||id==='s100'||id==='beta-catenin';
   if(id==='urate'){GL_R=193;GL_G=42;GL_B=115;return}
-  const dark=id==='polarized';
+  const dark=id==='polarized'||id==='mdm2-fish';
   GL_R=dark?7:247;GL_G=dark?9:246;GL_B=dark?13:249
 }
 function specialColor(x,y,px){
   if(immuneStain)return immuneColor(x,y,px);
+  if(stainMode==='mdm2-fish')return wdFishColor(x,y);
   if(stainMode==='reticulin')return mpnSilver();
   if(stainMode==='gram')return gramColor();
   if(stainMode==='urate')return crystalColor();
