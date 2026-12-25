@@ -43,7 +43,7 @@ function stainLibrary(){
     ['p16',{ihc:true,name:'p16',title:'p16 · nuclear and cytoplasmic expression',
       scope:'Cervical squamous lesions only. Block staining supports a transforming HPV infection. Assess grade and invasion on H&E.'}],
     ['hpv-hr',{ihc:true,name:'HR HPV ISH',title:'High-risk HPV · E6/E7 RNA in situ hybridization',
-      scope:'Brown dots and clusters mark viral RNA in these HPV-positive cervical lesions. This probe does not distinguish genotypes.'}],
+      scope:'All three examples contain high-risk HPV. CIN1 can also be negative. Brown dots and clusters mark viral RNA without identifying the genotype.'}],
     ['muc4',{ihc:true,name:'MUC4',title:'MUC4 · cytoplasmic expression',
       scope:'Only the two sarcomas are modeled. Tumor cells stain in low-grade fibromyxoid sarcoma.'}],
     ['tryptase',{ihc:true,name:'Tryptase',title:'Mast cell tryptase',

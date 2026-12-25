@@ -42,11 +42,15 @@ function cervicalSide(d,z){
   return mn(d-394-0.18*(260-z)+27*sin(z/52),5170-d-0.32*(330-z)+21*sin(z/39))+
     27*squamousNoise(d/53,z/43)
 }
-function cervicalShoulder(d,z,t,j){
-  if(j-z<9)return cervicalSide(d+(floor(t/6.2)+0.5)*6.2-t,j-4.5);
+// The last normal cells retain the positions and flattening in
+// squamous(). Keep their nuclei intact and let the two populations
+// meet in the space between adjacent nuclei.
+function cervicalShoulder(side,d,t,z,j){
+  if(side>32)return 100;
+  if(j-z<9)return cervicalSide(d+(floor(t/6.2)+0.5)*6.2-t,j-4.5)<0?-1:100;
   const q=1-z/j;
   voro(t,z+2.2*j*(1-q*q*q)/3,12.5,0.85,392);
-  return cervicalSide(d-vDx,z-vDy/(1+2.2*q*q))
+  return cervicalSide(d-vDx,z-vDy/(1+2.2*q*q))<0?1.4*(vF-4):100
 }
 // Brown DAB on a blue counterstain. The productive low-grade example
 // has focal p16 and clusters of RNA signal in maturing squamous cells.
@@ -78,86 +82,153 @@ function cervicalStain(x,y,px,low,upper,invasive,w,nucleus,rim,space=0){
   }
   oMarker=mix(mean,mx(signal,diffuse),w)
 }
-function cervicalThird(d,z,j){return 0.66*j+17*squamousNoise(d/76,z/48)-z}
-// Test a nucleus at its centre against the surface, the curved base,
-// the lateral margin and, in CIN1, the transition to maturing cells.
-function cervicalClear(e,u,v,r,low,near){
+// Grade the cytology independently of the cell boundaries. A single
+// population spans CIN1, with smaller cells close to the basal ridges.
+// Space the seeds along each row according to depth, so changing cell
+// width never shears the lining. Compress the superficial rows and
+// increase their density laterally where normal maturation returns.
+function cervicalCells(d,z,radius=false){
+  const q=mx(0,1-z/240),deep=mx(0,z-135),scale=1+0.006*mn(113,deep),
+    y=z-139.2*q*q*q+0.003*(deep*deep-mx(0,deep-113)**2),
+    offset=0.00086*(mx(0,d-4860)**2-mx(0,670-d)**2),row=floor(y/17.6);
+  let first=1e9,second=1e9,x1=0,y1=0,x2=0,y2=0,col1=0,row1=0;
+  for(let j=row-1;j<=row+1;j++){
+    const basal=sstep(130,280,(j+0.5)*17.6),step=17.6-7*basal,
+      x=d+offset*(1-basal),col=floor(x/step);
+    for(let i=col-1;i<=col+1;i++){
+      const h=hi(i,j,12102),
+        a=x-(i+0.16+0.68*(h&65535)/65536)*step,
+        b=(y-(j+0.16+0.68*(h>>>16)/65536)*17.6)/scale,r=a*a+b*b;
+      if(r<first){
+        second=first;x2=x1;y2=y1;
+        first=r;col1=i;row1=j;x1=a;y1=b
+      }else if(r<second){second=r;x2=a;y2=b}
+    }
+  }
+  // At a seed, the nearest border bisects the line to its nearest neighbour.
+  if(radius)return 0.5*sqrt(second);
+  vI=col1;vJ=row1;vDx=x1;vDy=y1;
+  vF=sqrt(first);vBS=(second-first)/(2*hyp(x1-x2,y1-y2));
+  return 1+1.74*q*q
+}
+// Undo the spacing at the seed once per cell. A halo, paired nuclei
+// and their cuff belong to one whole cell, even in the curved shoulders.
+const cervicalCell={i:-1,j:-1,d:0,z:0,fit:0};
+function cervicalSeed(i,k){
+  if(i===cervicalCell.i&&k===cervicalCell.j)return;
+  cervicalCell.i=i;cervicalCell.j=k;
+  const h=hi(i,k,12102),basal=sstep(130,280,(k+0.5)*17.6),
+    x=(i+0.16+0.68*(h&65535)/65536)*(17.6-7*basal),
+    y=(k+0.16+0.68*(h>>>16)/65536)*17.6,
+    dx=x<670?x-670:x>4860?x-4860:0;
+  cervicalCell.d=x-dx+2*dx/(1+sqrt(1+0.00344*(1-basal)*abs(dx)));
+  // Invert the compressed depth with Newton steps.
+  let z=mx(0,y);
+  for(let n=0;n<4;n++){
+    const q=mx(0,1-z/240),deep=mx(0,z-135);
+    z+=(y-z+139.2*q*q*q-0.003*(deep*deep-mx(0,deep-113)**2))/(1+1.74*q*q+0.006*mn(113,deep))
+  }
+  cervicalCell.z=z;
+  cervicalCell.fit=k<6?cellInr(i,k,17.6,0.68,12102):cervicalCells(cervicalCell.d,z,true)
+}
+function cervicalMaturation(e,d,z,j,px,side,edge){
+  const w=det(px,1.3,6),flat=w||edge<100?cervicalCells(d,z):1;
+  if(edge<100&&edge<1.1*(vF-1.8))return false;
+  const third=z-0.66*j-17*squamousNoise(d/76,z/48),
+    inside=sstep(0,218,side),crowd=sstep(-78,44,third),atypia=crowd*inside,
+    upper=sstep(218,76,z)*inside,koil=upper*(0.11+0.64*vnoise(d/86,z/69,12101)),
+    f=sstep(203,30,z),normalE=0.62-0.32*sstep(0.75,0.3,z/j);
+  gLab=third>0?'CIN1 · lower third atypia':'CIN1 · maturing squamous cells';
+  oH=mix(0.284,0.17+0.11*koil+0.326*crowd,inside);
+  oE=mix(normalE-0.045,0.53-0.2*f-0.06*koil-0.18*crowd,inside);oY=0.035*atypia*(1-w);
+  let nucleus=0,rim=0,space=0;
+  if(w){
+    cervicalSeed(vI,vJ);
+    const i=vI,k=vJ,dx=vDx,dy=vDy,grain=speck(d/5,z/5),
+      a=cervicalCell.d,b=cervicalCell.z,fit=cervicalCell.fit,
+      clear=b>3&&(side>32||cervicalSide(a,b)>0)&&
+        (j-z>40||cervicalBase(e.tK+e.tD*(1000*e.aJ-a),sstep(0,480,a))-b>5),
+      halo=clear&&fit>5&&b<218&&h2(i,k,12103)<
+        sstep(218,76,b)*(0.11+0.64*vnoise(a/86,b/69,12101))*sstep(35,218,cervicalSide(a,b)),
+      pair=halo&&fit>6.7&&h2(i,k,12104)<0.21,
+      r=mn(fit-0.25,halo?(pair?3.03:4.25+0.89*h2(i,k,12105)):3.4+0.54*(1-inside)*(1-crowd)+atypia*(0.23+0.96*h2(i,k,12105)));
+    space=halo?aa(mn(vBS-1.55,fit+0.54-vF)+0.36*grain,px):0;
+    let h=0;
+    if(clear&&r>1.2){
+      if(h2(i,k,12112)>0.983&&cervicalSide(a,b)>160&&
+        b>0.7*cervicalBase(e.tK+e.tD*(1000*e.aJ-a),sstep(0,480,a))){
+        nucleus=aa(r*(0.28-hyp(abs(dx/r)-0.46+0.26*dy*dy/(r*r),0.39*dy/r)+0.14*grain),px);
+        h=3.35*nucleus;
+        if(px<2&&vF<r)gLab='CIN1 · mitotic figure'
+      }else{
+        const angle=atypia*PI*h2(i,k,12114);
+        h=nucl((pair?abs(dx)-3.32:dx)+0.51*grain,dy,r,(halo?0.83:0.78+0.08*atypia)*r*sqrt(flat),
+          cos(angle),sin(angle),px,halo?2.65:1.74+0.17*inside+0.6*atypia,halo?0.22:0.47-0.2*atypia);
+        nucleus=nM
+      }
+    }
+    rim=line(vBS,0.46,px);
+    oH=mix(oH,0.078+0.033*grain+h-0.052*space+0.083*atypia,w)-(0.062+0.11*atypia)*w*(1-w);
+    oE=mix(oE,mix(mix(normalE,0.59-0.21*f-0.15*crowd,inside)+0.21*(h2(i,k,12106)-0.5)+0.12*grain+0.24*halo,0.043,space)-0.17*rim,w);
+    if(halo)gLab=pair?'CIN1 · binucleated koilocyte':'CIN1 · koilocyte'
+  }
+  if(immuneStain){
+    cervicalStain(gX,gY,px,true,upper,false,w,nucleus,rim,space);
+    oMarker*=sstep(0,90,side)
+  }
+  return true
+}
+function cervicalClear(e,u,v,r,near){
   const X=(u-11000)/1000,Y=(883600-v)/1000,z=-1000*sdf(e.sh,X,Y);
   if(z<r)return false;
   if(near&&cervicalFront(u,v)>1.2*r)return true;
   if(z>=390)return false;
   const a=sarc(e.sh,X,Y),d=(e.aJ-a)*1000,j=cervicalBase(e.tK+e.tD*a*1000,sstep(0,480,d));
-  return j-z>1.6*r&&cervicalSide(d,z)>r+7&&(!low||cervicalThird(d,z,j)< -1.4*r)
+  return j-z>1.6*r&&cervicalSide(d,z)>0
 }
-// In CIN1 the lower third is crowded. Above it the cells spread out
-// parallel to the lumen and some retain a vacuole with a dense pink cuff.
-function cervicalMaturation(e,d,z,px,side,third){
-  const f=sstep(203,30,z),w=det(px,1.3,6),upper=sstep(215,72,z),
-    patch=vnoise(d/86,z/69,12101),koil=upper*(0.11+0.64*patch)*sstep(0,145,side);
-  gLab='CIN1 · maturing squamous cells';
-  const transition=sstep(53,0,third),shoulder=sstep(178,0,side);
-  oH=0.157+0.11*koil+0.13*transition+0.08*shoulder;
-  oE=0.53-0.2*f-0.06*koil-0.085*transition;oY=0.018*(1-w);
-  let nucleus=0,rim=0,space=0;
-  if(w){
-    const q=mx(0,1-z/240),flat=1+1.74*q*q;
-    unitBorder(d,z-139.2*q*q*q,17.6,0.68,12102,2);
-    const i=vI,j=vJ,dx=vDx,dy=vDy,fit=cellInr(i,j,17.6,0.68,12102),
-      a=d-dx,b=z-dy/flat,dice=h2(i,j,12103),grain=speck(d/5,z/5),
-      clear=b>4&&cervicalSide(a,b)>11&&
-        cervicalThird(a,b,cervicalBase(e.tK+e.tD*(1000*e.aJ-a),sstep(0,480,a)))>6,
-      halo=clear&&fit>5&&dice<sstep(215,72,b)*(0.11+0.64*vnoise(a/86,b/69,12101))*sstep(0,145,cervicalSide(a,b)),
-      pair=halo&&fit>6.7&&h2(i,j,12104)<0.21,
-      r=mn(fit-0.25,halo?(pair?3.03:4.25+0.89*h2(i,j,12105)):3.2+transition);
-    space=halo?aa(mn(vBS-1.55,fit+0.54-vF)+0.36*grain,px):0;
-    let h=0;
-    if(clear&&r>1.2){
-      h=nucl((pair?abs(dx)-3.32:dx)+0.51*grain,dy,r,(halo?0.83:0.75)*r*sqrt(flat),1,0,px,halo?2.65:1.86,halo?0.22:0.45);
-      nucleus=nM
-    }
-    rim=line(vBS,0.46,px);
-    oH=mix(oH,0.078+0.033*grain+h-0.052*space,w)-0.062*w*(1-w);
-    oE=mix(oE,mix(0.59-0.21*f+0.21*(h2(i,j,12106)-0.5)+0.12*grain+0.24*halo,0.043,space)-0.17*rim,w);
-    if(halo)gLab=pair?'CIN1 · binucleated koilocyte':'CIN1 · koilocyte'
-  }
-  // Pale superficial cells at the shoulders merge with the mature
-  // glycogenated lining. Basal crowding persists further to either side.
-  oE=mix(oE,0.3+0.27*sstep(105,238,z),0.7*shoulder);
-  oH+=w*0.06*transition;
-  if(immuneStain)cervicalStain(gX,gY,px,true,upper,false,w,nucleus,rim,space)
-}
-function cervicalAtypia(e,u,v,px,low,invasive,near,margin,side,z,third){
-  const label=low?'CIN1':invasive?'Cervical SCC':pathOn('cin3')?'CIN3':'HSIL',
+function cervicalAtypia(e,u,v,px,invasive,near,margin,side,z,thickness,edge){
+  const label=invasive?'Cervical SCC':pathOn('cin3')?'CIN3':'HSIL',
     w=det(px,1.05,5.5),tint=vnoise(u/52,v/61,12110)-0.5,
-    mature=mx(sstep(150,0,side)*sstep(310,45,z),low?0.8*sstep(-52,0,third):0),pink=near?sstep(260,430,z)*sstep(8,74,margin):0;
-  gLab=label+(low?' · lower third atypia':invasive?' · invasive nest':' · high-grade squamous dysplasia');
-  oH=0.564+0.13*tint-0.22*mature-0.10*pink;oE=0.323-0.1*tint+0.168*pink;oY=0.044*(1-w);
+    mature=sstep(148+126*sstep(290,35,z),0,side),normalE=mature?0.62-0.32*sstep(0.75,0.3,z/thickness):0,
+    pink=near?sstep(260,430,z)*sstep(8,74,margin):0;
+  // Flatten the last superficial rows parallel to each local surface.
+  if(w||edge<100){
+    const q=mx(0,1-z/174),shift=67*q*q*q*mature;
+    unitBorder(u+(u>0?shift:0),v-(u<0?shift:0),10.6,0.67,12111,1.8);
+    if(edge<1.5*(vF-1.7))return false
+  }
+  gLab=label+(invasive?' · invasive nest':' · high-grade squamous dysplasia');
+  oH=mix(0.564+0.13*tint-0.10*pink,0.284,mature);
+  oE=mix(0.323-0.1*tint+0.168*pink,normalE-0.045,mature);oY=0.044*(1-w)*(1-mature);
   let nucleus=0,rim=0;
   if(w){
-    unitBorder(u,v,10.6,0.67,12111,1.8);
     const i=vI,j=vJ,dx=vDx,dy=vDy,fit=cellInr(i,j,10.6,0.67,12111),
-      a=h2(i,j,12112),b=h2(i,j,12113),angle=PI*h2(i,j,12114),
-      r=mn(fit-0.16,3.68+1.66*a-0.66*mature),
+      a=h2(i,j,12112),b=h2(i,j,12113),angle=mix(PI*h2(i,j,12114),u>0?PI/2:0,mature),
+      r=mn(fit-0.16,mix(3.68+1.66*a,3,mature)),
       grain=speck(u/3.1,v/3.1);
     let h=0;
-    const inside=z>14&&margin>36&&side>40&&!low;
-    if(r>1.3&&vF<r+px&&(inside||cervicalClear(e,u-dx,v-dy,r,low,near))){
+    const inside=z>14&&margin>36&&side>40;
+    if(r>1.3&&vF<r+px&&(inside||cervicalClear(e,u-dx,v-dy,r,near))){
       const c=cos(angle),s=sin(angle);
-      if(a>0.984&&r>3.2&&z>18){
+      if(a>0.984&&r>3.2&&z>18&&mature<0.4){
         const p=(dx*c+dy*s)/r,q=(dy*c-dx*s)/r;
         nucleus=aa(r*(0.28-hyp(abs(p)-0.46+0.26*q*q,0.39*q)+0.14*grain),px);
         h=3.35*nucleus;
         if(px<2&&vF<r)gLab=label+' · mitotic figure'
       }else{
-        h=nucl(dx+0.39*grain,dy,r,r*(0.67+0.32*b),c,s,px,2.13+0.68*a,0.19+0.37*b);
+        h=nucl(dx+0.39*grain,dy,r,r*(0.67+0.32*b),c,s,px,mix(2.13+0.68*a,1.7,mature),0.19+0.37*b);
         nucleus=nM
       }
     }
     rim=line(vBS,0.39,px);
-    oH=mix(oH,0.18+0.065*grain+0.11*tint+h-0.07*mature,w)-0.21*w*(1-w);
-    oE=mix(oE,0.435+0.22*pink+0.19*(a-0.5)+0.084*grain-0.11*nucleus-0.17*rim,w)
+    oH=mix(oH,mix(0.18+0.065*grain+0.11*tint,0.08,mature)+h,w)-0.21*w*(1-w);
+    oE=mix(oE,mix(0.435+0.22*pink,normalE,mature)+0.19*(a-0.5)+0.084*grain-0.11*nucleus-0.17*rim,w)
   }
-  if(immuneStain)cervicalStain(gX,gY,px,low,0,invasive,w,nucleus,rim)
+  if(immuneStain){
+    cervicalStain(gX,gY,px,false,0,invasive,w,nucleus,rim);
+    oMarker*=sstep(12,65,side)
+  }
+  return true
 }
 function cervicalNeoplasia(e,z,x,y,px){
   const u=x+11000,v=883600-y,near=pathOn('cervixscc')&&abs(u)<1300&&v>0&&v<1550;
@@ -186,9 +257,8 @@ function cervicalNeoplasia(e,z,x,y,px){
     return true
   }
   const invasive=base<=0,low=pathOn('cin1'),side=invasive?999:cervicalSide(d,z);
-  if(side< -30||side<35&&cervicalShoulder(d,z,t,j)<0)return false;
-  const third=low?cervicalThird(d,z,j):0;
-  if(third>0)cervicalMaturation(e,d,z,px,side,third);
-  else cervicalAtypia(e,u,v,px,low,invasive,near,margin,side,z,third);
-  return true
+  if(side< -32)return false;
+  const edge=cervicalShoulder(side,d,t,z,j);
+  if(edge<0)return false;
+  return low?cervicalMaturation(e,d,z,j,px,side,edge):cervicalAtypia(e,u,v,px,invasive,near,margin,side,z,j,edge)
 }

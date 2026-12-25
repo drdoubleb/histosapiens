@@ -72,4 +72,35 @@ for(const id of ['',...ids]){
     assert(lowerRNA>0,id+' basal HPV signal')
   }
 }
-console.log('Cervical squamous lesions, stromal invasion, p16, HPV RNA and spared controls passed.');
+// Follow both shoulders from normal into lesional epithelium, and the
+// CIN1 maturation front from the surface toward the base. Align each
+// transect to its first lesional cell so a wavy edge cannot hide a gap.
+function transition(name,point,inside){
+  const width=12,nuclei=[0,0,0,0],step=[0,0,0];
+  let n=0;
+  for(let i=0;i<140;i++){
+    let p=-160;
+    while(p<160&&!inside.test(at(...point(i,p)).part))p+=4;
+    if(p>=160||p===-160)continue;
+    while(inside.test(at(...point(i,p-1)).part))p--;
+    // Compare four adjacent bands about one normal cell wide. The inner
+    // two should retain nuclei even where the cell population changes.
+    for(let k=-2*width;k<2*width;k++)if(at(...point(i,p+k)).rgb[0]<145)nuclei[Math.floor(k/width)+2]++;
+    const a=at(...point(i,p-width/2),8),b=at(...point(i,p+width/2),8);
+    for(let ch=0;ch<3;ch++)step[ch]+=b.rgb[ch]-a.rgb[ch];
+    n++
+  }
+  assert(n>=100,name+' boundary in field');
+  const [a,b,c,d]=nuclei;
+  assert(Math.min(b,c)>0.4*(a+d)/2,name+' nuclear gap');
+  assert(step.every(v=>Math.abs(v)/n<12),name+' abrupt H&E change at scanning power')
+}
+E.setStain();
+for(const id of ids){
+  E.setPathology(id);
+  transition(id+' outer margin',(i,p)=>[-12440+p,883270+i],/^CIN|^HSIL/);
+  transition(id+' canal margin',(i,p)=>[-8960-i,882090+p],/^CIN|^HSIL/)
+}
+E.setPathology('cin1');
+transition('CIN1 maturation',(i,p)=>[-11700+10*i,883380-p],/lower third|mitotic/);
+console.log('Cervical squamous lesions, epithelial transitions, stromal invasion, p16, HPV RNA and spared controls passed.');

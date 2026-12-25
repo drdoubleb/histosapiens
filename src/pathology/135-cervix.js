@@ -17,18 +17,18 @@ function cervicalCase(id,label,name,aliases,summary,views,extra=[]){
 register([
   cervicalCase('cin1','CIN1','CIN1 · Low-grade squamous intraepithelial lesion (LSIL)',
     'CIN 1 CIN I cervical intraepithelial neoplasia mild dysplasia koilocytosis',
-    'In this low-grade lesion, atypical cells crowd the lower third while the surface cells still mature. The three cases show different diagnoses at one site. Most CIN1 lesions regress.',[
+    'CIN1 can result from low-risk or high-risk HPV. This example shows a productive high-risk HPV infection with preserved squamous maturation. Most CIN1 lesions regress.',[
       ['CIN1 at the external os','The cervical canal opens into the vagina between the two rounded lips. Follow the squamous lining on the left from the last endocervical gland around the anterior lip. Compare the opposite lip.'],
-      ['Lower third atypia','The surface faces down. Small cells with dark enlarged nuclei crowd the lower third next to the pink stroma. Above this basal compartment the cells acquire more cytoplasm and flatten toward the surface.'],
+      ['Lower third atypia','Start at the pink stroma above. Crowded cells with dark nuclei occupy the lower third. Follow them downward as the cells gain cytoplasm and flatten. Scattered cells near the surface have clear halos.'],
       ['Koilocytes','Look for sharply outlined clear spaces around enlarged, irregular dark nuclei. A dense rim of cytoplasm surrounds each halo. Some cells have two nuclei.'],
       ['Return to mature squamous epithelium','Follow the lining to the left as the expanded basal compartment narrows and the koilocytes disappear. Switch to Normal to trace the same ridges.'],
       ['Intact epithelial base','Follow the wavy border of the squamous epithelium against the pink stroma above. Compare the same ridges in CIN3, then look for separate nests in invasive SCC.'],
       ['Patchy p16','Scattered groups of squamous cells stain brown. They leave gaps along the base. This example lacks the continuous block of staining seen in CIN3.'],
-      ['HR HPV RNA ISH in surface cells','Look for brown clusters and smaller dots in maturing cells. This example of CIN1 contains high-risk HPV. The amount of viral RNA does not grade the lesion.']
+      ['HR HPV RNA ISH in surface cells','Brown clusters and dots mark high-risk HPV E6/E7 RNA in maturing cells. CIN1 can also be negative, including lesions caused by low-risk HPV alone. A positive result does not establish HSIL.']
     ]),
   cervicalCase('cin3','CIN3','CIN3 · High-grade squamous intraepithelial lesion (HSIL)',
     'CIN 3 CIN III cervical intraepithelial neoplasia severe dysplasia carcinoma in situ',
-    'In this high-grade lesion, atypia extends through nearly the full thickness of the squamous epithelium. Compare maturation in CIN1 and stromal invasion in squamous cell carcinoma.',[
+    'HSIL usually reflects a transforming high-risk HPV infection. In this CIN3, atypia extends through nearly the full thickness of the lining. Compare the preserved maturation in CIN1.',[
       ['CIN3 at the external os','Find the dark band around the left lip of the cervix beside the opening of the canal. Compare the paler squamous lining on the opposite lip and the glands higher in the canal.'],
       ['Full-thickness atypia','Crowded cells with little cytoplasm extend from the wavy base above to the surface below. Switch to CIN1 and compare the upper two thirds.'],
       ['Loss of maturation','Dark irregular nuclei remain large relative to the scant cytoplasm even near the surface. Look for condensed groups of chromosomes in dividing cells well above the basal layer.'],
