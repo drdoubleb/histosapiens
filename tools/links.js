@@ -104,7 +104,6 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
       ['gout','cppd',['Gout','CPPD','Normal'],['urate-crystals'],'urate'],
       ['osteoporosis','osteopetrosis',['Osteoporosis','Osteopetrosis','Normal'],['superior-cortex','trabecular-bridge','lumbar-vertebra'],null],
       ['pfe','endocarditis',['IE','PFE','Normal'],['mitral-valve','attachment','mass-detail'],null],
-      ['reactive','fl',['FL','Reactive','Normal'],['supraclavicular-node','follicle-comparison'],'bcl2'],
       ['nlphl','chl',['cHL','NLPHL','Normal'],['supraclavicular-node','follicle-comparison','mixed-infiltrate','reed-sternberg-cell'],'pax5'],
       ['mastocytoma','sm',['Systemic','Mastocytoma','Normal'],['flank-skin','pigmented-macule','dermal-mast-cells','dermal-tryptase'],'tryptase']
     ])for(const finding of findings){
@@ -124,6 +123,39 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
       await desktop.click('#showNormal');await at(desktop,'',frame);
       await updated({case:first,stain,normal:'1',finding});
     }
+    // The node cases share two cameras and a core panel. Extra markers
+    // are case-specific and should disappear on leaving that diagnosis.
+    const nodes=['fl','mcl','sll','nmzl','lpl','reactive'];
+    const buttonsFit=rows=>rows.every(button=>{
+      const r=button.getBoundingClientRect(),p=button.parentElement.getBoundingClientRect();
+      return button.scrollWidth<=button.clientWidth&&r.left>=Math.max(0,p.left)&&r.right<=Math.min(innerWidth,p.right)&&
+        r.top>=0&&r.bottom<=innerHeight
+    });
+    const nodeControls=async pg=>{
+      assert.deepEqual(await pg.locator('#comparison button:visible').allTextContents(),
+        ['FL','MCL','CLL/SLL','NMZL','LPL','Reactive','Normal']);
+      assert.ok(await pg.locator('#comparison button:visible,#stains button:visible').evaluateAll(buttonsFit));
+      assert.ok(await pg.locator('#stops').evaluate(el=>el.clientHeight>=90))
+    };
+    for(const [finding,stain] of [['supraclavicular-node','bcl2'],['follicle-comparison','cyclind1']]){
+      await hash('case=reactive&finding='+finding+'&stain='+stain);
+      const frame=await read(desktop);
+      for(const id of nodes){
+        const c=cases.find(c=>c.id===id);
+        await desktop.click('#comparison [data-compare='+id+']');await at(desktop,id,frame);
+        await nodeControls(desktop);
+        assert.equal(await selected(desktop),c.stops.find(s=>s.id===finding).t);
+        assert.deepEqual(await desktop.locator('#stains button:visible').evaluateAll(rows=>rows.map(b=>b.dataset.stain)),['',...c.stains]);
+        await updated({case:id,finding,stain,x:null})
+      }
+      await desktop.click('#showNormal');await at(desktop,'',frame);
+      await updated({case:'reactive',finding,stain,normal:'1'})
+    }
+    await hash('case=lpl&finding=follicle-comparison&stain=kappa');
+    const nodeFrame=await read(desktop);
+    await desktop.click('#comparison [data-compare=fl]');await at(desktop,'fl',nodeFrame);
+    await updated({case:'fl',finding:'follicle-comparison',stain:'he',x:null});
+    assert.equal(await desktop.evaluate(()=>histo.stain()),'');
     // Gram is available on the vegetation and its normal control. The
     // fibroelastoma keeps the matched mitral field and returns to H&E.
     const mitral='case=endocarditis&finding=mass-detail';
@@ -753,17 +785,27 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await at(phone,'reactive',lymph);
     await choose('fl',lymph);
     assert.equal(await phone.evaluate(()=>histo.stain()),'ki67');
-    // The longest comparison list must still fit a narrow screen.
+    await openChoices();
+    assert.deepEqual(await choices.locator('[data-compare]').evaluateAll(rows=>rows.map(b=>b.dataset.compare)),[...nodes,'']);
+    assert.ok(await choices.locator('button').evaluateAll(buttonsFit));
+    await choices.locator('[data-compare=mcl]').tap();await at(phone,'mcl',lymph);
+    await stain('cd5',10);await choose('sll',lymph);
+    assert.equal(await phone.evaluate(()=>histo.stain()),'cd5');
+    await stain('cd23');await choose('lpl',lymph);
+    assert.equal(await phone.evaluate(()=>histo.stain()),'cd23');
+    await stain('lambda',13);await choose('',lymph);
+    assert.equal(await phone.evaluate(()=>histo.stain()),'lambda');
+    await phone.tap('#hide');await nodeControls(phone);await phone.tap('#close');
+    await choose('nmzl',lymph);
+    assert.equal(await phone.evaluate(()=>histo.stain()),'');
+    // The myeloid comparison list must still fit a narrow screen.
     await phone.goto(url+'#case=pv&finding=megakaryocyte');
     await at(phone,'pv',marrowFrame.slice(0,2));
     await openChoices();
     const buttons=choices.locator('[data-compare]');
     assert.deepEqual(await buttons.evaluateAll(rows=>rows.map(b=>b.dataset.compare)),
       ['pv','et','pre-pmf','pmf','cml','']);
-    assert.ok(await buttons.evaluateAll(rows=>rows.every(button=>{
-      const r=button.getBoundingClientRect();
-      return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight
-    })));
+    assert.ok(await buttons.evaluateAll(buttonsFit));
     assert.deepEqual(errors,[]);
     console.log('Share links passed for cases, findings, tours, exact fields and mobile comparison.');
   }finally{await b.close()}

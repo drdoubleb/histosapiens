@@ -45,11 +45,11 @@ function flMark(dx,dy,r,i,j,px,kind,border=0){
     // No proliferative pole in a neoplastic follicle. Larger centroblasts
     // cycle more often than the small cleaved cells.
     const cycling=blast?0.8:marrow?0.06:tumor?0.135:0.032;
-    if(mode==='pax5'?bcell:h2(i,j,3363)<cycling)
+    if(mode==='pax5'?bcell:mode==='ki67'&&h2(i,j,3363)<cycling)
       oMarker=mx(oMarker,nM*(0.9+0.1*h2(i,j,3364)));
     return
   }
-  const positive=mode==='cd3'?!bcell:mode==='cd20'?bcell:mode==='cd10'?tumor:mode==='bcl2';
+  const positive=(mode==='cd3'||mode==='cd5')?!bcell:mode==='cd20'?bcell:mode==='cd10'?tumor:mode==='bcl2';
   if(!positive||nM===1&&px<=1.3)return;
   // A thin rim for surface antigens. In crowded areas the rim flattens
   // against neighbouring cells. BCL2 fills the intervening cytoplasm.
@@ -67,6 +67,8 @@ function flMean(nodal,f){
   switch(stainMode){
     case 'cd20':return nodal?mix(0.066,0.358,f):0.368;
     case 'cd10':return nodal?0.28*f:0.154;
+    case 'cd23':return nodal?0.102*f:0;
+    case 'cd5':
     case 'cd3':return nodal?mix(0.34,0.035,f):0.022;
     case 'bcl2':return nodal?mix(0.402,0.418,f):0.394;
     case 'ki67':return nodal?mix(0.01,0.045,f):0.019;
@@ -159,6 +161,7 @@ function flCells(x,y,px,o,d,room){
     // Neighbouring rims may abut a second nucleus. Spare the nuclei,
     // preserving some cytoplasm in a pixel that covers part of each.
     const wd=detL(px,0.54,5.85);
+    if(stainMode==='cd23'&&nodal&&w)oMarker=lnMesh(x,y,px)*inside;
     if(!nuclearStain&&oMarker){
       const cyt=1-sstep(0.09+0.2*(1-wd),1.1+0.4*(1-wd),hn);
       oMarker=mn(1,oMarker*cyt*(1+0.22*sstep(0.25,1.48,px)))
@@ -195,12 +198,12 @@ function flFront(x,y,d,n=trabN(x,y)){
 // Keep the trabeculae and their lining. At the outer edge, decide
 // separately for each adipocyte, megakaryocyte and marrow precursor.
 // Lymphoma cells can insinuate themselves between residual adipocytes.
-function flBoneRoom(x,y,o,d=sdf(o.sh,x/1000,y/1000)){
+function flBoneRoom(x,y,o,d=sdf(o.sh,x/1000,y/1000),front=flFront){
   const n=trabN(x,y);
   if(n<0.07)return -1;
   let room=n<0.12?trabD(x,y,0.07,n)-liningWidth(x,y):1e3;
   if(room<0)return -1;
-  const z=flFront(x,y,d,n);
+  const z=front(x,y,d,n);
   if(z< -230)return -1;
   if(mwRed!==o.red)mwSet(o.red);
   if(n>0.09){
@@ -208,7 +211,7 @@ function flBoneRoom(x,y,o,d=sdf(o.sh,x/1000,y/1000)){
     if(vF<26&&h2(vI,vJ,39)<0.9&&cellInr(vI,vJ,200,0.9,38)>23){
       const u=x-vDx,v=y-vDy;
       if(trabN(u,v)>0.15&&fatRoom(u,v)>3){
-        if(flFront(u,v,sdf(o.sh,u/1000,v/1000))>0)return room;
+        if(front(u,v,sdf(o.sh,u/1000,v/1000))>0)return room;
         room=mn(room,vF-21);
         if(room<0)return -1
       }
@@ -218,13 +221,13 @@ function flBoneRoom(x,y,o,d=sdf(o.sh,x/1000,y/1000)){
   if(h2(vI,vJ,37)<MWP){
     const u=x-vDx,v=y-vDy,b=vF-mwRad(vI,vJ)-1.2;
     if(b<8){
-      if(flFront(u,v,sdf(o.sh,u/1000,v/1000))<0){
+      if(front(u,v,sdf(o.sh,u/1000,v/1000))<0){
         if(b<0)return -1;
         room=mn(room,b)
       }else if(b<0)return mn(room,mx(z,-b))
     }
   }
-  if(abs(z)<26)return marrowCordSide(x,y,o,z>0,flFront,false)?mn(room,mx(z*0.58-2,0)):-1;
+  if(abs(z)<26)return marrowCordSide(x,y,o,z>0,front,false)?mn(room,mx(z*0.58-2,0)):-1;
   return z>0?room:-1
 }
 // At an irregular edge the field can be nearly level. Check that

@@ -1,0 +1,31 @@
+register([
+  {id:'lpl',name:'Lymphoplasmacytic lymphoma',short:'LPL',type:'Tumors',system:'Blood & marrow',
+    compareGroup:'nodes',compareLabel:'LPL',detail:'Iliac marrow and left supraclavicular node',
+    stains:[...smallBPanel,'cd138','kappa','lambda'],
+    aliases:'LPL lymphoplasmacytoid B cell non-Hodgkin lymphoma Waldenström Waldenstrom macroglobulinemia WM IgM MYD88 Dutcher bodies kappa light chain restriction plasmacytoid lymphocytes plasma cells',
+    summary:'Small B cells, plasmacytoid lymphocytes and plasma cells infiltrate the marrow and a lymph node. A diagnosis of Waldenström macroglobulinemia also requires a monoclonal IgM protein in serum. The slide alone cannot establish it.',
+    stops:[
+      {id:'iliac-marrow',t:'Iliac marrow',site:'Marrow involvement',x:124.6,y:857.75,w:5330,pl:0,
+        s:'In the left iliac wing, dark aggregates occupy the spaces between pink trabeculae. Some extend along the bone. Islands of marrow fat and blood-forming cells remain. Switch to FL to compare the distribution.'},
+      {id:'marrow-b-cells',t:'B cells between trabeculae',stain:'cd20',x:123.7,y:857.86,w:1040,pl:0,
+        s:'CD20 highlights small B cells along the bone and farther into the marrow. Follow the irregular edge into the residual fat. Compare CD3 and CD5, which mark scattered background T cells in this example.'},
+      {id:'mixed-cells',t:'Plasmacytic differentiation',x:123.682,y:857.932,w:165,pl:0,
+        s:'Compare the small dark lymphocytes with larger cells that have more basophilic cytoplasm and an eccentric nucleus. Mature plasma cells have coarse peripheral chromatin and a pale zone beside the nucleus.'},
+      {id:'dutcher-body',t:'Dutcher body',x:123.59465,y:857.66794,w:68,pl:0,
+        s:'The round pink inclusion in the central nucleus is a pocket of cytoplasm containing immunoglobulin. Switch to Kappa to see the deposit. Dutcher bodies also occur in other lymphomas with plasmacytic differentiation.'},
+      {id:'plasma-cells',t:'Plasma cells in the infiltrate',stain:'cd138',x:123.682,y:857.932,w:165,pl:0,
+        s:'CD138 outlines the plasma cells. Compare CD20 and PAX5, which highlight the much more numerous small B cells. The two populations are intermingled.'},
+      {id:'kappa',t:'Kappa restriction',stain:'kappa',x:123.682,y:857.932,w:165,pl:0,
+        s:'Strong brown cytoplasmic staining identifies the kappa-restricted plasma cell population. Some plasmacytoid lymphocytes stain more weakly. Compare Lambda in this field.'},
+      {id:'lambda',t:'Residual plasma cells',stain:'lambda',x:123.682,y:857.932,w:165,pl:0,
+        s:'A rare background plasma cell just left of center retains lambda. The great excess of kappa-positive cells supports a clone. Light chain restriction alone does not identify the lymphoma subtype.'},
+      {id:'supraclavicular-node',t:'Left supraclavicular node',site:'Left supraclavicular lymphoma',x:64.65,y:286.8004,w:23600,pl:0,
+        s:'The enlarged node has lost its usual follicles. Pale sinuses remain open within the diffuse infiltrate. Compare the same node in follicular lymphoma and in Reactive.'},
+      {id:'architecture',t:'Preserved sinuses',x:67.31,y:288.75,w:4230,pl:0,
+        s:'The pale, irregular spaces are open lymphatic sinuses. Compare them with the rounded proliferation centers in CLL/SLL. Zoom in to see how few cells lie within each sinus.'},
+      {id:'follicle-comparison',t:'Diffuse nodal infiltrate',stain:'cd20',x:67.771,y:289.423,w:1000,pl:0,
+        s:'CD20 outlines B cells between open sinuses. Switch to FL to see crowded follicles here. In this example of LPL the B cells lack CD10, CD5, CD23 and cyclin D1.'},
+      {id:'open-sinus',t:'Patent sinus',x:67.46,y:289.396,w:330,pl:0,
+        s:'A few histiocytes and lymphocytes lie in the pale sinus. Follow its edge to find the same mix of small lymphocytes, plasmacytoid cells and plasma cells as in the marrow.'}
+    ]}
+]);

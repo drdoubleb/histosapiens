@@ -63,13 +63,19 @@ function stainLibrary(){
     ['pd1',{ihc:'node',name:'PD-1',title:'PD-1 · follicular helper T cells',
       scope:'Selected T cells in lymph nodes. In NLPHL, look for rosettes around LP cells.'}],
     ['cd20',{ihc:'node',name:'CD20',title:'CD20 · B cells',
-      scope:'B cells in nodes and follicular lymphoma in marrow. In oral plasmablastic lymphoma, only scattered background B cells stain.'}],
+      scope:'B cells in nodes and the FL and LPL marrow infiltrates. In oral plasmablastic lymphoma, only scattered background B cells stain.'}],
     ['cd3',{ihc:'node',name:'CD3',title:'CD3 · T cells',
-      scope:'T cells in nodes, involved marrow in follicular lymphoma and the modeled duodenal mucosa.'}],
+      scope:'T cells in nodes, FL and LPL marrow infiltrates and the modeled duodenal mucosa.'}],
+    ['cd5',{ihc:'node',name:'CD5',title:'CD5 · T cells and selected B-cell lymphomas',
+      scope:'Compare CD3 and CD20. T cells and the neoplastic B cells in these MCL and CLL/SLL cases express CD5.'}],
+    ['cd23',{ihc:'node',name:'CD23',title:'CD23 · CLL/SLL cells and follicular dendritic networks',
+      scope:'Look for staining around individual CLL/SLL cells. In follicles, CD23 can highlight a meshwork of dendritic cells.'}],
+    ['cyclind1',{ihc:'node',name:'Cyclin D1',title:'Cyclin D1 · nuclear expression',
+      scope:'Nuclear staining in the mantle cell lymphoma. This model shows lymphoid cells only.'}],
     ['cd10',{ihc:'node',name:'CD10',title:'CD10 · germinal center phenotype',
       scope:'Germinal center cells and selected lymphoma cells only.'}],
     ['bcl2',{ihc:'node',name:'BCL2',title:'BCL2 · cytoplasmic expression',
-      scope:'Lymphoid cells in nodes and follicular lymphoma in marrow.'}],
+      scope:'Lymphoid cells in nodes and the FL and LPL marrow infiltrates.'}],
     ['ki67',{ihc:'node',name:'Ki-67',title:'Ki-67 · proliferation',
       scope:'Cycling nuclei in nodes, marrow lymphoma, oral plasmablastic lymphoma and uterine trophoblast.'}],
     ['cd30',{ihc:'node',name:'CD30',title:'CD30 · activated cells and Hodgkin cells',
@@ -77,7 +83,7 @@ function stainLibrary(){
     ['cd15',{ihc:'node',name:'CD15',title:'CD15 · Hodgkin cells and granulocytes',
       scope:'Selected Hodgkin cells and granulocytes in nodes.'}],
     ['pax5',{ihc:'node',name:'PAX5',title:'PAX5 · nuclear B-cell marker',
-      scope:'B-cell nuclei in nodes and follicular lymphoma in marrow.'}],
+      scope:'B-cell nuclei in nodes and the FL and LPL marrow infiltrates.'}],
     ['s100',{ihc:true,name:'S100',title:'S100 · nuclear and cytoplasmic expression',
       scope:'Sustentacular cells in pheochromocytoma, Langerhans cells in lesions and skin, and large Rosai–Dorfman histiocytes. Normal adrenal, nerves, melanocytes, fat and cartilage are outside this model.'}],
     ['cd1a',{ihc:true,name:'CD1a',title:'CD1a · Langerhans cell membranes',
@@ -106,7 +112,7 @@ function stainLibrary(){
       scope:'Plasma cells, plasmablastic lymphoma and selected squamous linings.',
       example:{label:'esophagus',x:37.202,y:565.999,zoom:32}}],
     ['kappa',{ihc:true,name:'Kappa',symbol:'κ',title:'Kappa light chain',
-      scope:'Modeled only in plasma cells, casts and AL deposits.'}],
+      scope:'Plasma cells and selected plasmacytoid cells. In LPL, look for kappa in Dutcher bodies.'}],
     ['lambda',{ihc:true,name:'Lambda',symbol:'λ',title:'Lambda light chain',
       scope:'Modeled only in plasma cells, casts and AL deposits.'}]
   ])
@@ -122,7 +128,8 @@ function stainLibrary(){
 // Case and finding IDs are public links. Keep them when editing or moving a
 // finding. IDs must also stay unique in any syndrome that combines these lists.
 function pathologyLibrary(){
-const nodePanel=['cd20','cd3','cd10','bcl2','ki67','cd30','cd15','pax5'];
+const smallBPanel=['cd20','cd3','cd5','cd23','cyclind1','cd10','bcl2','ki67','pax5'];
+const nodePanel=[...smallBPanel,'cd30','cd15'];
 const hodgkinPanel=['cd20','cd3','pd1','cd30','cd15','pax5','cd10','bcl2','ki67'];
 const histioPanel=['s100','cd1a','langerin','cd163'];
 const pathologies=[],casesById=new Map();

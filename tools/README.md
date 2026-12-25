@@ -130,6 +130,7 @@ Run individual scripts from the root with `node tools/<script>`. In [check.js](c
 | `pathology.js [--cases ID ...] [--related]` | Checks catalogue IDs, field labels, stain alignment, case switching, tile agreement and syndrome composition. The [focused mode](#while-editing) selects guided fields. The full run also tests structures beyond those fields, including stain controls, shared lesions, metastatic spread, and preservation of nearby normal anatomy. |
 | `reactive.js` | Checks B and T cell distributions, germinal center polarity, immunoblasts and granulocytes in reactive and normal nodes. |
 | `fl-stains.js` | Checks the follicular lymphoma panel in nodes and paratrabecular aggregates for both anatomies. |
+| `small-b.js` | Checks the shared node and its surroundings, residual follicles, proliferation centers, staining of matched cells, iliac marrow and light chain restriction in both anatomies. |
 | `chl-stains.js` | Checks Reed–Sternberg, mononuclear and lacunar cells against background controls and shifted tile crops. |
 | `tests/endocarditis.js` | Checks matched H&E and Gram fields at the free edge, negative controls, acute inflammation, damage to the anterior mitral leaflet and spared valve tissue. |
 | `tests/pfe.js` | Follows a stalk and a cross section of a papilla, then compares the same leaflet with infective endocarditis and Normal. |
@@ -283,7 +284,8 @@ For the comparison sheets, choose `--case` for Normal and one diagnosis, `--grou
 | `ba.js out.webp --group complete-mole 1 2 3` | Compares normal placenta with complete, partial and invasive moles. Use `--group partial-mole 4 5 6` for villous detail, `--group invasive-mole 7 8 9` for the uterine wall or `STAIN=p57 node tools/ba.js out.webp --group complete-mole 10 11` for nuclear staining. |
 | `ba.js out.webp --stains chl 6 7 8 --modes=he,cd30,cd15,pax5,cd20` | Compares three classic Hodgkin lymphoma cell profiles. |
 | `ba.js out.webp --group nlphl 6 --modes=he,cd20,pax5,cd30,pd1` | Aligns the LP cell and Reed–Sternberg cell across stains, with Normal in the first row. |
-| `ba.js out.webp --group reactive 1 3 --modes=bcl2` | Compares BCL2 in Normal, follicular lymphoma and reactive follicular hyperplasia at two powers. |
+| `ba.js out.webp --group mcl 3 --modes=he,cd5,cd23,cyclind1` | Compares the same nodal field in H&E and three stains. For marrow, use `--stains lpl 3 4 --modes=he,cd20,cd138,kappa,lambda`. |
+| `ba.js out.webp --group reactive 1 3 --modes=bcl2` | Compares BCL2 in Normal, five B-cell lymphomas and a reactive node at two powers. |
 | `ba.js out.webp --stains hgsc 3 10 17` | Compares H&E with p53 in the fimbria, ovarian tumor and omentum. |
 | `ba.js out.webp --group wdlps 1 2 3` | Shows Normal and three thigh tumors at matched positions. Use `--stains lgfms 7 8 9` for MUC4 or `--stains wdlps 5 9 --modes=he,mdm2,cdk4,mdm2-fish` to compare immunostains and FISH. |
 | `ba.js out.webp --compare uc 3 2 12 13` | Compares UC and Crohn’s in the descending colon, terminal ileum and rectum. |

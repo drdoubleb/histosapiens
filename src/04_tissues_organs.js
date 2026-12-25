@@ -2303,6 +2303,8 @@ function lymphNode(x,y,px,d,o){
       H*=1-0.30*edge*wp;
       oMarker*=1-0.12*edge
     }
+    if(stainMode==='cd23'&&g2>0)
+      oMarker=lnMesh(x,y,px)*g2*(1-0.44*dark)*(1-sstep(0.1,1.05,H+hm));
     oMarker=mix(mean,oMarker,w)
   }
   oE+=e;oH+=mix(meanH,(H+hm+resident)*tint,w);

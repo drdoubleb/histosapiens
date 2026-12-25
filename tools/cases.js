@@ -87,6 +87,8 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
         ['Giardia','giardia'],['H. pylori','hpylori'],['Helicobacter','hpylori'],['histoplasmosis','histoplasmosis'],
         ['Naegleria','naegleria'],['PAM','naegleria'],['HSV','hsv'],['herpes simplex','hsv'],['tuberculosis','tb'],['reactive node','reactive'],
         ['IPF','uip'],['UIP','uip'],['NSIP','nsip'],['osteosarcoma','osteo'],['follicular lymphoma','fl'],
+        ['mantle cell lymphoma','mcl'],['MCL','mcl'],['small lymphocytic lymphoma','sll'],['CLL','sll'],['SLL','sll'],
+        ['nodal marginal zone lymphoma','nmzl'],['NMZL','nmzl'],['lymphoplasmacytic lymphoma','lpl'],['LPL','lpl'],
         ['melanoma','mel'],['GBM','gbm'],['butterfly glioma','gbm'],['lung adenocarcinoma','lung'],
         ['Homer Wright rosette','med'],['FTC','ftc'],['CMTC','cmtc'],['cribriform morular','cmtc'],['GCTB','gct'],['ABC','abc'],
         ['tuberous sclerosis','tsc'],['TSC2','tsc'],['pheochromocytoma','pheochromocytoma'],['angiomyolipoma','aml-renal'],['facial angiofibromas','angiofibroma'],

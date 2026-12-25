@@ -938,7 +938,7 @@ Select [Tryptase](https://www.drdoubleb.com/histosapiens/#case=mastocytoma&findi
 
 ## Reactive follicular hyperplasia
 
-Open the [left supraclavicular node](https://www.drdoubleb.com/histosapiens/#case=reactive&finding=supraclavicular-node). Switch between **Reactive**, **FL** (follicular lymphoma) and **Normal**. The viewer keeps your position, magnification and stain. On a phone, tap the diagnosis at the top to see all three choices.
+Open the [left supraclavicular node](https://www.drdoubleb.com/histosapiens/#case=reactive&finding=supraclavicular-node). Start with **Reactive**, **FL** (follicular lymphoma) and **Normal**. The viewer keeps your position, magnification and any stain the cases share. On a phone, tap the diagnosis at the top to see all seven choices, including the other [small B-cell lymphomas](#small-b-cell-lymphomas).
 
 The [reactive node is larger than normal](reactive-normal.webp). Enlarged follicles expand the cortex, but medullary cords and sinuses are still visible. In [B and T cell compartments](https://www.drdoubleb.com/histosapiens/#case=reactive&finding=b-and-t-zones&stain=cd20), **CD20** outlines B cells in follicles, while **CD3** highlights T cells in the intervening paracortex. Look for the [tingible body macrophage](https://www.drdoubleb.com/histosapiens/#case=reactive&finding=tingible-body-macrophage) containing dark fragments of engulfed nuclei.
 
@@ -994,7 +994,7 @@ On [H&E](https://www.drdoubleb.com/histosapiens/#case=nlphl&finding=reed-sternbe
 
 ## Follicular lymphoma
 
-In the [left upper jugular node](https://www.drdoubleb.com/histosapiens/#case=fl), compare the position of the follicles with **Normal**. In the enlarged node, closely packed follicles extend deep into the medulla. Mantle zones are attenuated, and the follicles lack the light and dark poles of reactive germinal centers. The same pattern appears in five nodes above and below the diaphragm, including the [left supraclavicular node](https://www.drdoubleb.com/histosapiens/#case=fl&finding=supraclavicular-node) shared with the other two cases.
+In the [left upper jugular node](https://www.drdoubleb.com/histosapiens/#case=fl), compare the position of the follicles with **Normal**. In the enlarged node, closely packed follicles extend deep into the medulla. Mantle zones are attenuated, and the follicles lack the light and dark poles of reactive germinal centers. The same pattern appears in five nodes above and below the diaphragm, including the [left supraclavicular node](https://www.drdoubleb.com/histosapiens/#case=fl&finding=supraclavicular-node) shared with the other cases below.
 
 ![Follicular lymphoma in the upper jugular, supraclavicular, axillary and inguinal nodes](lymphoma.webp)
 
@@ -1005,6 +1005,44 @@ In the left axilla, look for small centrocytes with cleft nuclei and scattered l
 Switch between **CD20** and **CD3** to separate neoplastic B cells from accompanying T cells. Compare [CD10 and BCL2 in the node](#compare-one-follicle) with [CD20 along an iliac trabecula](https://www.drdoubleb.com/histosapiens/#case=fl&finding=paratrabecular-infiltrate&stain=cd20). In this example, CD10 staining is weaker in marrow. The panel illustrates one pattern of expression. It cannot establish a specific genetic rearrangement or grade.
 
 ![Follicles, centrocytes and paratrabecular lymphoma in H&E, CD20, CD3, CD10 and BCL2](fl-markers.webp)
+
+## Small B-cell lymphomas
+
+Open [a 1 mm field in the left supraclavicular node](https://www.drdoubleb.com/histosapiens/#case=mcl&finding=follicle-comparison&stain=he). Use the [comparison controls](small-b-viewer.jpg) to switch between the five lymphomas, **Reactive** and **Normal**. Try to distinguish a residual germinal center in **MCL** from a proliferation center in **CLL/SLL** before switching to CD10. Compare [published sections of all five lymphomas](https://pmc.ncbi.nlm.nih.gov/articles/PMC6974742/#fig3-2374289519898859).
+
+Select **CD5**. Use **CD3** to account for background T cells, then **CD20** to locate the B cells. In **MCL** and **CLL/SLL**, CD5 also outlines the neoplastic B cells. Switch between **CD23** and **Cyclin D1** to separate these two examples.
+
+![The same field in Normal, FL, MCL, CLL/SLL, NMZL, LPL and Reactive, with columns for H&E, CD5, CD23 and cyclin D1](small-b-nodes.webp)
+
+### Mantle cell lymphoma
+
+In this [mantle zone pattern](https://pmc.ncbi.nlm.nih.gov/articles/PMC9852142/#Fig7), broad cuffs of small B cells surround residual CD10-positive germinal centers. [Cyclin D1](https://www.drdoubleb.com/histosapiens/#case=mcl&finding=cyclind1) labels nuclei in the cuffs and spares the centers. Despite its small cells, mantle cell lymphoma often follows an aggressive course.
+
+![Expanded mantles and irregular nuclei in H&E, CD20 and cyclin D1](mcl.webp)
+
+At [higher power](https://www.drdoubleb.com/histosapiens/#case=mcl&finding=irregular-cells), compare the angular nuclear contours in **MCL** with round nuclei and coarse chromatin in **CLL/SLL** and the more abundant pale cytoplasm in **NMZL**.
+
+### Chronic lymphocytic leukemia / small lymphocytic lymphoma
+
+Look for [pale proliferation centers](https://pmc.ncbi.nlm.nih.gov/articles/PMC6974742/#fig4-2374289519898859) rich in prolymphocytes and paraimmunoblasts. Find the [large central nucleolus](https://www.drdoubleb.com/histosapiens/#case=sll&finding=paraimmunoblast). Ki-67 highlights cycling cells in these centers. [CD23](https://www.drdoubleb.com/histosapiens/#case=sll&finding=cd23) outlines individual lymphoma cells. Switch to **Reactive** to see a delicate follicular dendritic meshwork. Distinguishing CLL from SLL requires the clonal B-cell count in peripheral blood and clinical findings.
+
+![CLL/SLL proliferation centers, small lymphocytes and a paraimmunoblast in H&E, CD23 and Ki-67](sll.webp)
+
+### Nodal marginal zone lymphoma
+
+Pale monocytoid B cells surround remnants of darker mantles and [colonize some follicles](https://pmc.ncbi.nlm.nih.gov/articles/PMC3696602/#f4-0981003). In [one colonized follicle](https://www.drdoubleb.com/histosapiens/#case=nmzl&finding=bcl2), BCL2-positive tumor cells intermingle with BCL2-negative germinal center cells. The latter retain CD10 and many express Ki-67. A diagnosis of primary nodal disease requires clinical assessment for splenic or extranodal lymphoma.
+
+![Expanded marginal zones, monocytoid cells and two intermingled populations in H&E, CD10, BCL2 and Ki-67](nmzl.webp)
+
+### Lymphoplasmacytic lymphoma
+
+In the [left iliac marrow](https://www.drdoubleb.com/histosapiens/#case=lpl&finding=iliac-marrow), follow the infiltrate away from the bone into the spaces between trabeculae. Switch to **FL** to see narrower bands along the bone. In the LPL node, [open sinuses](https://www.drdoubleb.com/histosapiens/#case=lpl&finding=open-sinus) interrupt a diffuse infiltrate, as in this [published example](https://pmc.ncbi.nlm.nih.gov/articles/PMC5002945/#F1).
+
+![Normal and involved iliac marrow, nodal architecture and a patent sinus](lpl.webp)
+
+In the [mixed marrow infiltrate](https://www.drdoubleb.com/histosapiens/#case=lpl&finding=mixed-cells), use the [stain menu](small-b-phone.png) to compare **CD20** on small B cells with **CD138** on plasma cells. In this example, [most plasma cells express kappa](https://pmc.ncbi.nlm.nih.gov/articles/PMC9713066/#jha2573-fig-0001). Find a rare lambda-positive cell just left of center. Kappa also stains the pink [Dutcher body](https://www.drdoubleb.com/histosapiens/#case=lpl&finding=dutcher-body), an invagination of immunoglobulin-rich cytoplasm into the nucleus. [Dutcher bodies](https://pmc.ncbi.nlm.nih.gov/articles/PMC5002945/#F4) can occur in several lymphomas. Diagnosing Waldenström macroglobulinemia requires a serum monoclonal IgM protein in addition to marrow involvement by LPL.
+
+![Small lymphocytes, plasmacytoid lymphocytes, plasma cells and a Dutcher body in H&E, CD20, CD138, kappa and lambda](lpl-studies.webp)
 
 ## Plasmablastic lymphoma
 
