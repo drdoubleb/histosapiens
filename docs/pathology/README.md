@@ -662,7 +662,9 @@ These examples illustrate [trophoblast differentiation](https://pmc.ncbi.nlm.nih
 
 [Start at the external os](https://www.drdoubleb.com/histosapiens/#case=cin1&finding=anterior-lip). The cervical canal opens between two rounded lips. Follow the lining of the anterior lip on the left from the endocervical glands around the bend. Switch between **Normal**, **CIN1**, **CIN3** and **Invasive SCC** without moving the slide. These are separate examples at one site. Most low-grade lesions regress.
 
-In the [maturation field](https://www.drdoubleb.com/histosapiens/#case=cin1&finding=maturation), the surface faces down. In low-grade squamous intraepithelial lesion (LSIL, CIN1), small atypical cells crowd the lower third against the stroma above. Closer to the surface, look for [a binucleated koilocyte](https://www.drdoubleb.com/histosapiens/#case=cin1&finding=surface). Its enlarged dark nuclei share a clear halo surrounded by a dense cytoplasmic rim. Switch to **CIN3**. In this high-grade squamous intraepithelial lesion (HSIL), atypical cells with scant cytoplasm occupy nearly the full thickness. Follow the [outer margin](https://www.drdoubleb.com/histosapiens/#case=cin3&finding=margin) to the left to see maturation resume.
+In the [maturation field](https://www.drdoubleb.com/histosapiens/#case=cin1&finding=maturation), the surface faces down. In low-grade squamous intraepithelial lesion (LSIL, CIN1), small atypical cells crowd the lower third against the stroma above. Follow the cells toward the surface as they gain cytoplasm and flatten. Among the maturing cells, look for [a binucleated koilocyte](https://www.drdoubleb.com/histosapiens/#case=cin1&finding=surface). Its dark nuclei share a clear halo surrounded by a dense cytoplasmic rim.
+
+Switch to **CIN3**. In this high-grade squamous intraepithelial lesion (HSIL), atypical cells with scant cytoplasm occupy nearly the full thickness. Compare the [outer margin](https://www.drdoubleb.com/histosapiens/#case=cin3&finding=margin) in all three cases. Moving left, the surface cells flatten and basal crowding recedes. Follow the same change at the other end of the lesion, around the bend toward the canal.
 
 ![Matched H&E fields at the outer margin, within the upper epithelium and at the stromal interface in Normal, CIN1, CIN3 and invasive squamous cell carcinoma](cervix.webp)
 
@@ -674,7 +676,11 @@ In the middle column the surface component looks the same in CIN3 and invasive s
 
 ![The full thickness of the lining in H&E, p16 and HR HPV RNA ISH, showing gaps in basal p16 in CIN1, a continuous block in CIN3 and invasion in SCC](cervix-layers.webp)
 
-[HR HPV ISH](https://www.drdoubleb.com/histosapiens/#case=cin1&finding=hpv-rna) shows E6/E7 RNA from high-risk human papillomavirus. Look for brown signal clustered in maturing cells in CIN1, finer dots through the thickness in CIN3 and punctate signal in [invasive cells](https://www.drdoubleb.com/histosapiens/#case=cervixscc&finding=nest-rna). The adjacent mature epithelium and stroma provide negative comparisons. All three lesions here are HPV positive. Signal density varies between cases and cannot determine grade or genotype.
+Grade describes the appearance of the tissue. Risk refers to the cancer risk associated with an HPV type. [Both low-risk and high-risk HPV can cause CIN1](https://pmc.ncbi.nlm.nih.gov/articles/PMC7147428/#sec38). The preserved maturation and koilocytes here illustrate a productive infection. HSIL usually reflects a transforming infection with high-risk HPV.
+
+[HR HPV ISH](https://www.drdoubleb.com/histosapiens/#case=cin1&finding=hpv-rna) shows E6/E7 RNA from high-risk human papillomavirus. All three examples are positive. Look for brown clusters in maturing cells in CIN1, finer dots through the thickness in CIN3 and punctate signal in [invasive cells](https://www.drdoubleb.com/histosapiens/#case=cervixscc&finding=nest-rna). The adjacent mature epithelium and stroma provide negative comparisons.
+
+CIN1 can also be negative with this probe. A lesion caused solely by low-risk HPV would be expected to lack signal. Tissue studies have found high-risk HPV RNA in [26 of 32](https://pmc.ncbi.nlm.nih.gov/articles/PMC3953338/#pone-0091142-t002) and [3 of 27](https://pmc.ncbi.nlm.nih.gov/articles/PMC7896359/#Tab4) low-grade lesions. Both series found more consistent detection in HSIL. The stain alone cannot establish grade or identify a specific genotype.
 
 ![The same superficial squamous cells in H&E, p16 and high-risk HPV RNA in situ hybridization, from normal epithelium to HSIL over invasive carcinoma](cervix-stains.webp)
 
