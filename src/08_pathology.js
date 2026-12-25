@@ -26,6 +26,16 @@ function stainLibrary(){
       scope:'Cytoplasmic staining of selected trophoblast populations in these tissue sections.'}],
     ['p57',{ihc:true,name:'p57',title:'p57 · nuclear expression',
       scope:'Check decidua first, then villous cytotrophoblast and stromal nuclei.'}],
+    ['ck7',{ihc:true,name:'CK7',title:'Cytokeratin 7',
+      scope:'Cytoplasmic staining in renal tumors, distal tubules and collecting ducts.'}],
+    ['cd117',{ihc:true,name:'CD117',title:'CD117 · KIT',
+      scope:'Membranous and cytoplasmic staining in the oncocytoma and chromophobe RCC. Weaker, variable staining in cortical tubules.'}],
+    ['caix',{ihc:true,name:'CAIX',title:'Carbonic anhydrase IX',
+      scope:'Membranes in clear cell RCC and clear cell papillary renal cell tumor. Compare the luminal surface.'}],
+    ['amacr',{ihc:true,name:'AMACR',title:'AMACR · P504S',
+      scope:'Granular cytoplasmic staining in proximal tubules and selected renal tumors.'}],
+    ['tfe3',{ihc:true,name:'TFE3',title:'TFE3 · nuclear expression',
+      scope:'Strong nuclear staining in this TFE3-rearranged renal carcinoma. Molecular testing confirms the rearrangement.'}],
     ['ini1',{ihc:true,name:'INI1',title:'INI1 (SMARCB1) · nuclear expression',
       scope:'Modeled in the renal medulla. Tubular, stromal and inflammatory nuclei retain INI1. The carcinoma loses it.',
       example:{label:'renal medulla',x:-90.386,y:754.708,zoom:15}}],
@@ -135,6 +145,7 @@ function stainLibrary(){
 // Case and finding IDs are public links. Keep them when editing or moving a
 // finding. IDs must also stay unique in any syndrome that combines these lists.
 function pathologyLibrary(){
+const renalPanel=['ck7','cd117','caix','amacr','tfe3'];
 const smallBPanel=['cd20','cd3','cd5','cd23','cyclind1','cd10','bcl2','ki67','pax5'];
 const nodePanel=[...smallBPanel,'cd30','cd15'];
 const hodgkinPanel=['cd20','cd3','pd1','cd30','cd15','pax5','cd10','bcl2','ki67'];

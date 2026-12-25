@@ -96,7 +96,9 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
         ['Homer Wright rosette','med'],['FTC','ftc'],['CMTC','cmtc'],['cribriform morular','cmtc'],['GCTB','gct'],['ABC','abc'],
         ['tuberous sclerosis','tsc'],['TSC2','tsc'],['pheochromocytoma','pheochromocytoma'],['angiomyolipoma','aml-renal'],['facial angiofibromas','angiofibroma'],
         ['SCD','scd'],['HbSS','scd'],['sickle cell anaemia','scd'],
-        ['aneurysmal bone cyst','abc'],['atherosclerosis','athero'],['ccRCC','rcc']]){
+        ['aneurysmal bone cyst','abc'],['atherosclerosis','athero'],['ccRCC','rcc'],
+        ['chromophobe RCC','chromophobe'],['oncocytoma','oncocytoma'],['PRCC','prcc'],
+        ['TFE3 translocation','tfe3rcc'],['CCPRCT','ccprct']]){
       await visit(query);
       assert.equal(await pg.evaluate(()=>histo.pathology()),id,query)
     }

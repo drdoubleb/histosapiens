@@ -17,14 +17,15 @@ function amyloidDeposit(x,y,px,m){
 // marker. Only the selected stain uses it, even in a long panel.
 let oMarker=0;
 const stains=stainLibrary();
-let stainMode='',immuneStain=false,nodeStain=false,nuclearStain=false;
+let stainMode='',immuneStain=false,nodeStain=false,nuclearStain=false,tubuleStain=false;
 function setStain(id=''){
   const mode=stains.get(id);
   if(!mode)throw new RangeError('Unknown stain '+id);
   const {ihc}=mode;
   stainMode=id;immuneStain=!!ihc;
   nodeStain=ihc==='node';
-  nuclearStain=id==='cyclind1'||id==='mdm2'||id==='cdk4'||id==='eber'||id==='p16'||id==='hpv-hr'||id==='pax5'||id==='ki67'||id==='p53'||id==='ini1'||id==='p57'||id==='p63'||id==='s100'||id==='beta-catenin';
+  tubuleStain=id==='ck7'||id==='amacr'||id==='cd117';
+  nuclearStain=id==='tfe3'||id==='cyclind1'||id==='mdm2'||id==='cdk4'||id==='eber'||id==='p16'||id==='hpv-hr'||id==='pax5'||id==='ki67'||id==='p53'||id==='ini1'||id==='p57'||id==='p63'||id==='s100'||id==='beta-catenin';
   if(id==='urate'){GL_R=193;GL_G=42;GL_B=115;return}
   const dark=id==='polarized'||id==='mdm2-fish';
   GL_R=dark?7:247;GL_G=dark?9:246;GL_B=dark?13:249

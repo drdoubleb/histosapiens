@@ -126,4 +126,16 @@ for(const [id,key,x,y] of [['mcl','sbSites'],['sll','sbSites'],['nmzl','sbSites'
   assert.ok(!cache(),id);
   assert.deepEqual(read(),initial)
 }
+// Switching the local renal examples reuses the compressed border while
+// the two papillary patterns keep their own cell and vascular coordinates.
+const papillary=()=>sample('prcc',70,713),papilla=papillary(),pole=ev('renalMassShape');
+assert.ok(pole&&ev('rpAxes&&rpCells'));
+for(const id of ['tfe3rcc','ccprct','oncocytoma','chromophobe']){
+  sample(id,70,713);
+  assert.strictEqual(ev('renalMassShape'),pole)
+}
+assert.deepEqual(papillary(),papilla);
+ka();skin();
+assert.ok(ev('!renalMassShape&&!rpAxes&&!rpCells'));
+assert.deepEqual(papillary(),papilla);
 console.log('Pathology geometry released, shared and rebuilt consistently.');

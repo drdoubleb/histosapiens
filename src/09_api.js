@@ -11,6 +11,7 @@ let activeDisease=null;
 // built geometry belongs here. A syndrome also needs each member's data.
 const recentFamilies=new Map(),geometryReleases=new Map();
 function geometryFamily(id){
+  if(renalMassIds.includes(id))return 'renal-tumors';
   return id==='glotticscc'?'larynxscc':id
 }
 function retainGeometry(id,release){
