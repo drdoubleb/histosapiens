@@ -146,7 +146,9 @@ function granulosaN(dx,dy,u,v,i,j,sg,px,near){
 }
 function graaf(x,y,px,r,dx,dy){ // antral follicle, radius 2.5 mm
   if(r>2390){gLab='Theca externa';fibro(x,y,px,0.59+0.03*det(px,0.5,5),379);return}
-  if(r>2290){gLab='Theca interna';oE+=0.46+0.04*det(px,0.5,6);cellsN(x,y,px,10,0.7,2.6,1.6,0.5,380);return}
+  if(r>2290){gLab='Theca interna';oE+=0.46+0.04*det(px,0.5,6);const n=cellsN(x,y,px,10,0.7,2.6,1.6,0.5,380);
+    if(stainMode==='inhibin')oMarker=sexCordDAB(x,y,px,0.4,n);
+    return}
   const ox=dx-1830,oy=dy-720,ro=hyp(ox,oy);
   if(ro<62){
     gLab='Oocyte';oE+=(0.435+0.025*det(px,0.5,6))*(1+0.12*(vnoise(x/2,y/2,381)-0.5)*det(px,0.6,3));
@@ -158,6 +160,7 @@ function graaf(x,y,px,r,dx,dy){ // antral follicle, radius 2.5 mm
     gLab='Corona radiata';oE+=0.332+0.038*det(px,0.5,6);
     const w=det(px,1.5,5);
     oH+=w?mix(0.286,ringN(atan2(oy,ox),ro,ro,79,74,3.65,2.04,px,1.85,0.32,384),w):0.286;
+    if(stainMode==='inhibin')oMarker=sexCordDAB(x,y,px,0.59,w?nM:0);
     return}
   const edge=granulosaEdge(r,ox,oy,ro);
   if(edge<0){
@@ -165,12 +168,14 @@ function graaf(x,y,px,r,dx,dy){ // antral follicle, radius 2.5 mm
     // From 6 µm/px the measured transmitted light of the nuclear field.
     const w=det(px,1.5,6),fine=det(px,0.5,4);
     oE+=0.27+0.03*fine;
-    if(!w){oH+=0.25;return}
+    if(!w){oH+=0.25;if(stainMode==='inhibin')oMarker=0.45;return}
     const near=edge> -12||ro<97||r>2278,sg=x>0?1:-1;
     voro2(x,y,7.6,0.9,382);
     let h=granulosaN(dx,dy,vDx,vDy,vI,vJ,sg,px,near);
     if(vF2<3+px)h=mx(h,granulosaN(dx,dy,wDx,wDy,wI,wJ,sg,px,near));
-    oH+=mix(0.25,h*(0.78+0.22*fine),w);return}
+    oH+=mix(0.25,h*(0.78+0.22*fine),w);
+    if(stainMode==='inhibin')oMarker=mix(0.45,sexCordDAB(x,y,px,0.64,c01(h)),w);
+    return}
   gLab='Antrum (follicular fluid)';oE+=0.13+0.06*vnoise(x/70,y/70,383);
 }
 // Smaller, darker theca lutein cells cluster at the periphery and along
@@ -201,7 +206,7 @@ function luteum(x,y,px,r,angle,rim,dx,dy,sg){
     return}
   const theca=region==='Theca lutein cells',size=theca?14.5:24,w=det(px,1.6,8);
   const E=(theca?0.645:0.515)+0.042*(vnoise(x/124,y/124,1384)-0.5),H=theca?0.173:0.087;
-  if(!w){oE+=E;oH+=H;return}
+  if(!w){oE+=E;oH+=H;if(stainMode==='inhibin')oMarker=theca?0.49:0.68;return}
   unitBorder(x,y,size,0.72,389);
   const i=vI,j=vJ,u=vDx,v=vDy,b=vB,f=vF;
   let cap=!theca&&f<7.4&&h2(i,j,391)<0.22&&cellInr(i,j,size,0.72,389)>7.4,show=true;
@@ -225,6 +230,7 @@ function luteum(x,y,px,r,angle,rim,dx,dy,sg){
   const tone=0.89+0.22*h2(i,j,395),a=theca?2.85:3.75;
   oE+=mix(E,((E+0.012+0.042*det(px,0.5,4))*tone-0.12*line(b,0.46,px))*(1+0.22*(vnoise(x/2.2,y/2.2,394)-0.5)*det(px,0.6,3)),w);
   oH+=mix(H,(theca?0.085:0.05)+(show?nucl(u,v,a,a*0.96,1,0,px,1.29+0.26*det(px,0.5,4),theca?0.38:0.8):0),w);
+  if(stainMode==='inhibin')oMarker=mix(theca?0.49:0.68,sexCordDAB(x,y,px,(theca?0.57:0.75)*tone,show?nM:0),w);
 }
 // Flattened pregranulosa cells give way to one, then several, cuboidal rows.
 // A growing oocyte acquires a zona pellucida. Keep every profile inside its own patch.
@@ -241,6 +247,7 @@ function corticalFollicle(x,y,px,o){
   gLab=R===17?'Primordial follicle':R===34?'Primary follicle':'Preantral follicle';oE+=0.46;
   const layer=R===17?14:R===34?29:r<52?47:57,n=Math.round(TAU*layer/(R===17?12:8.6));
   oH+=0.06+mix(0.34,ringN(atan2(vDy,vDx),r,r,layer,n,R===17?1.3:2.7,R===17?3.35:2.55,px,1.8,0.3,i*7+j+layer),det(px,1.5,5));
+  if(stainMode==='inhibin'&&R>17)oMarker=sexCordDAB(x,y,px,R===34?0.26:0.47,c01(oH));
   return true
 }
 // A vessel must clear the antral follicle, the corpus luteum and its scar
@@ -326,7 +333,12 @@ function testis(x,y,px,d,o){
   const dep=-d*1000;
   if(dep<420){gLab='Tunica albuginea';fibroD(x,y,px,0.85,o,dep);return}
   gLab='Seminiferous tubules';
-  if(px>90){oE+=TSE+tubuleTint(x,y,px,205,332,0);oH+=TSH;oY+=TSY;return}
+  const inh=stainMode==='inhibin',kit=stainMode==='cd117';
+  if(px>90){
+    oE+=TSE+tubuleTint(x,y,px,205,332,0);oH+=TSH;oY+=TSY;
+    if(inh||kit)oMarker=inh?0.036:0.012;
+    return
+  }
   const inr=ductUnit(x,y,205,332),X=vDx,Y=vDy,r=vF,wl=det(px,25,90)*det(px,25,160);
   const edge=dep<680||y<o.junction.head[1]*1000+4500;
   let rb=ductDepth(X,Y,inr,332);
@@ -342,7 +354,8 @@ function testis(x,y,px,d,o){
       H=0.16;
       if(px<3)H=mix(H,ringN(atan2(Y,X),r,rb,3.1,Math.round(TAU*inr/36),0.56,4.7,px,1.87,0.16,vI+vJ*31),det(px,0.7,3))}
     else if(px<12){voroB(x,y,13.5,0.8,333);const lb=vB,lx=vDx,ly=vDy,li=vI,lj=vJ;
-      if(vnoise((x-lx)/48,(y-ly)/48,334)>0.52&&semRb(x-lx,y-ly)<-0.8){gLab='Leydig cell';E=0.6+0.08*vnoise(x/1.7,y/1.7,338)*det(px,0.6,2)-0.16*line(lb,0.4,px)*det(px,0.8,3);H+=nucl(lx,ly,2.7,2.6,1,0,px,1.6,0.75)}
+      if(vnoise((x-lx)/48,(y-ly)/48,334)>0.52&&semRb(x-lx,y-ly)<-0.8){gLab='Leydig cell';E=0.6+0.08*vnoise(x/1.7,y/1.7,338)*det(px,0.6,2)-0.16*line(lb,0.4,px)*det(px,0.8,3);H+=nucl(lx,ly,2.7,2.6,1,0,px,1.6,0.75);
+        if(inh)oMarker=sstep(0,1.6,lb+0.48)*sexCordDAB(x,y,px,0.67+0.19*h2(li,lj,16527),nM)}
       if(px>2){const w=det(px,2,12);H=mix(TIH,H,w);E=mix(TIE,E,w)}}}
   else{
     const f=g/te,z=g-te;
@@ -367,7 +380,13 @@ function testis(x,y,px,d,o){
         let b=ductDepth(cx,cy,inr,332);
         if(edge)b=sMin(b,profileRoom(o,x-vDx,y-vDy),42);
         hn=germN(cx,cy,b-4,te,inr,px);
-        if(nM>0.5&&gnT)gLab=GERM[gnT]}
+        if(nM>0.5&&gnT)gLab=GERM[gnT];
+        if((inh||kit)&&gnT&&vF<4.61){
+          const c=h2(vI,vJ,16528),coverage=sstep(4.58,3.47,vF)*(1-0.89*nM);
+          if(inh&&gnT===1)oMarker=coverage*sexCordDAB(x,y,px,0.44+0.27*c,0);
+          if(kit&&gnT===2&&c<0.53)oMarker=coverage*(0.23+0.42*c)
+        }
+      }
       const w=det(px,2.5,9);
       // A nucleus spread over several pixels obscures more light. Ease in
       // its area mean late so the wall does not darken halfway through.
@@ -377,6 +396,10 @@ function testis(x,y,px,d,o){
     if(z<=0){
       const flat=1-det(px,2.5,9);
       Ys=0.022*flat;E-=flat*(0.028+0.016*(1-secDetail))}}
+  if(inh||kit){
+    const base=rb<4?(inh?0.147:0):(inh?0.086:0.052)*sstep(0.28,0.13,g/te);
+    oMarker=mix(inh?0.036:0.012,mix(base,oMarker,det(px,2.5,9)),wl)
+  }
   oE+=mix(TSE+tubuleTint(x,y,px,205,332,r),E,wl);oH+=mix(TSH,H,wl);oY+=mix(TSY,Ys,wl);
 }
 function epidLevel(y,sag){return sag?sstep(938,960,y/1000):sstep(942,973,y/1000)}

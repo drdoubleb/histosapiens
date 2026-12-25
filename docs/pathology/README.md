@@ -706,13 +706,69 @@ CIN1 can also be negative with this probe. A lesion caused solely by low-risk HP
 
 Compare the simulations with published micrographs of [CIN1](https://pmc.ncbi.nlm.nih.gov/articles/PMC3953338/#pone-0091142-g001), [CIN3](https://pmc.ncbi.nlm.nih.gov/articles/PMC3953338/#pone-0091142-g003), [variable p16 in squamous lesions](https://pmc.ncbi.nlm.nih.gov/articles/PMC7139571/#ijms-21-02125-f002) and [paired p16 and HPV RNA in cervical cancer](https://pmc.ncbi.nlm.nih.gov/articles/PMC7362547/#Fig2).
 
-## High-grade serous ovarian carcinoma
+## Ovarian tumors
+
+The right ovary has two comparison menus. The epithelial cases include two benign cystadenomas, a serous borderline tumor and three carcinomas. The other menu compares two germ cell tumors with two sex cord-stromal tumors. **Normal** restores the original ovary. Where the mass extends beyond it, Normal can show fat or a neighboring structure.
+
+On a phone, tap the diagnosis to see the other cases in its group. Tap the stain name to change the marker. The two ovarian menus and the [testicular group](#testicular-tumors) are shown below.
+
+![The three phone comparison menus open over the serous borderline tumor, granulosa cell tumor and seminoma](gonadal-comparisons.jpg)
+
+At the [edge of a localized tumor](https://www.drdoubleb.com/histosapiens/#case=agct&finding=residual-ovary), follow the contour of the fibrous capsule and compare the position of the vessels on its right with Normal. Farther right, the large antral follicle remains intact.
+
+![Normal ovary and adult granulosa cell tumor at the same coordinates, from the whole ovary to the capsule, compressed medulla and vessels](ovarian-rim.webp)
+
+### Cyst lining and papillary growth
+
+Begin at the [wall of the serous cystadenoma](https://www.drdoubleb.com/histosapiens/#case=ov-serous&finding=cyst-wall). Trace the fold to its tip. A single layer of bland cells with occasional cilia follows the fold. Select **Mucinous** to see a thin septum between two spaces. Zoom in on the [tall columnar lining](https://www.drdoubleb.com/histosapiens/#case=ov-mucinous&finding=cyst-lining) to find pale mucin above the basal nuclei. In practice, large mucinous tumors require extensive sampling because different regions can show different degrees of proliferation and atypia.
+
+In the [serous borderline tumor](https://www.drdoubleb.com/histosapiens/#case=sbot&finding=branches) (**SBT**), follow a broad stalk into successively finer papillae. The lining is stratified and sheds [tufts of cells](https://www.drdoubleb.com/histosapiens/#case=sbot&finding=tufts) into the cyst. The nuclei show low-grade atypia. This section shows no destructive stromal invasion.
+
+At the [p53 field](https://www.drdoubleb.com/histosapiens/#case=sbot&finding=cyst-p53), switch to **HGSC** to see strong, diffuse nuclear staining in the high-grade serous carcinoma. Return to H&E for the degree of atypia and look elsewhere for invasion. The wild-type pattern in the borderline tumor also occurs in benign linings. These are separate diagnoses. The SBT illustrates the low-grade serous pathway.
+
+![Serous and mucinous cystadenomas, serous borderline tumor and high-grade serous carcinoma at the same site, from architecture to epithelial detail and p53](ovarian-cysts.webp)
+
+Compare published examples of [ciliated epithelium](https://pmc.ncbi.nlm.nih.gov/articles/PMC8989637/#F3), [mucinous lining](https://pmc.ncbi.nlm.nih.gov/articles/PMC6437827/#F1), [branching papillae and detached tufts](https://pmc.ncbi.nlm.nih.gov/articles/PMC6437827/#F2) and p53 in [SBT](https://pmc.ncbi.nlm.nih.gov/articles/PMC6871352/#f4) and [HGSC](https://pmc.ncbi.nlm.nih.gov/articles/PMC6871352/#f2).
+
+### Two carcinomas associated with endometriosis
+
+Find the [crowded glands of ovarian endometrioid carcinoma](https://www.drdoubleb.com/histosapiens/#case=ov-endometrioid&finding=ov-glands) (**EnOC**) and their elongated, pseudostratified nuclei. A [squamous morule](https://www.drdoubleb.com/histosapiens/#case=ov-endometrioid&finding=morule) provides another clue to the diagnosis. In the [clear cell carcinoma](https://www.drdoubleb.com/histosapiens/#case=ov-clear&finding=ov-cells) (**OCCC**), look for a hobnail nucleus projecting into a space lined by clear cells. Dense pink stroma separates the tubules and cysts.
+
+Try **ER** and **Napsin A** in each case. Here ER highlights nuclei in the endometrioid glands and Napsin A produces coarse cytoplasmic granules in the clear cell lining. Expression can vary. Read the panel together with the architecture.
+
+![Endometrioid and clear cell carcinoma in H&E with nuclear ER in the former and granular cytoplasmic Napsin A in the latter](ovarian-glands.webp)
+
+In both examples the mass abuts an [endometriotic cyst](https://www.drdoubleb.com/histosapiens/#case=ov-clear&finding=endometriosis). Follow the single layer of endometrial epithelium between cellular stroma and old blood. Hemosiderin in macrophages is brown on H&E. With ER, look for positive nuclei in the lining and stroma, a useful control beside the negative clear cell carcinoma. Adjacency alone cannot establish the origin of a tumor.
+
+![H&E and ER along the endometriotic cyst beneath the clear cell carcinoma, with brown pigment in macrophages and ER in the lining and stroma](ovarian-endometriosis.webp)
+
+Compare published sections of [endometrioid carcinoma with endometriosis](https://pmc.ncbi.nlm.nih.gov/articles/PMC12712677/#fig-1), [squamous differentiation](https://pmc.ncbi.nlm.nih.gov/articles/PMC12712677/#fig-3), [ER in endometrioid glands](https://pmc.ncbi.nlm.nih.gov/articles/PMC12091818/#pone.0322744.g004) and [clear cell morphology and Napsin A](https://pmc.ncbi.nlm.nih.gov/articles/PMC13731727/#rcr270809-fig-0002).
+
+### Sex cord-stromal tumors and dysgerminoma
+
+In the [adult granulosa cell tumor](https://www.drdoubleb.com/histosapiens/#case=agct&finding=call-exner) (**AGCT**), find a microfollicle surrounding a tiny pink Call–Exner body. Some nuclei show [longitudinal grooves](https://www.drdoubleb.com/histosapiens/#case=agct&finding=grooves). Select **SLCT** to compare the cords and tubules of the [Sertoli–Leydig cell tumor](#ovarian-sertolileydig-cell-tumor). Both tumors show cytoplasmic inhibin in this panel. Compare normal granulosa cells in the remaining follicle.
+
+**Dysgerm.** shows dysgerminoma, the ovarian counterpart of [seminoma](#testicular-tumors). Follow the [lymphocyte-rich septum](https://www.drdoubleb.com/histosapiens/#case=dysgerminoma&finding=lymphocytes) between groups of large clear cells. Compare the nuclear pattern of OCT3/4 with membrane and cytoplasmic staining for CD117. The germ cells lack inhibin.
+
+![Granulosa cell microfollicles, Sertoli cords and sheets of dysgerminoma cells with H&E and inhibin on the same section](ovarian-cords.webp)
+
+Compare published micrographs of [adult granulosa cell tumor](https://pmc.ncbi.nlm.nih.gov/articles/PMC10545264/#F4), [Sertoli–Leydig cell tumor](https://pmc.ncbi.nlm.nih.gov/articles/PMC4244065/#Fig4) and [dysgerminoma](https://pmc.ncbi.nlm.nih.gov/articles/PMC11211867/#f3).
+
+### Mature cystic teratoma
+
+Open **Dermoid** at the [Rokitansky protuberance](https://www.drdoubleb.com/histosapiens/#case=dermoid&finding=mural-nodule). The squamous lining sheds keratin into the cyst. Follow a [hair follicle and its sebaceous glands](https://www.drdoubleb.com/histosapiens/#case=dermoid&finding=hair) into the nodule. Deeper in the fat, the lining of a [second cyst](https://www.drdoubleb.com/histosapiens/#case=dermoid&finding=respiratory) contains cilia and goblet cells. Look for hyaline cartilage beneath it. These mature tissues illustrate several lines of differentiation in a single germ cell tumor.
+
+![Mural nodule of an ovarian dermoid with hair and sebaceous glands, ciliated respiratory epithelium and cartilage](ovarian-dermoid.webp)
+
+Compare published examples of [skin adnexa](https://pmc.ncbi.nlm.nih.gov/articles/PMC7003339/#Fig3) and [cartilage in the cyst wall](https://pmc.ncbi.nlm.nih.gov/articles/PMC13892691/#f0013).
+
+### High-grade serous ovarian carcinoma
 
 [Start at the right ovary](https://www.drdoubleb.com/histosapiens/#case=hgsc&finding=right-ovary). A solid and cystic mass has replaced much of the ovary. Look for residual cortex with follicles at the edge. Trace the branching papillae into a cyst, then compare their slender vascular cores with the narrow slits in a solid sheet of tumor. At high power, look for irregular nuclei, prominent nucleoli and [an atypical mitosis](https://www.drdoubleb.com/histosapiens/#case=hgsc&finding=atypical-mitosis).
 
 ![Normal tissue and the ovarian mass, invaded cortex, branching papillae, slit-like spaces and atypical division](hgsc.webp)
 
-### The fimbrial precursor
+#### The fimbrial precursor
 
 Many high-grade serous carcinomas arise in the distal fallopian tube, even when the largest mass is ovarian. Find the [abrupt change in the right fimbria](https://www.drdoubleb.com/histosapiens/#case=hgsc&finding=stic-transition&stain=he). The cilia disappear, the nuclei pile up and the underlying stroma remains intact. This small focus illustrates serous tubal intraepithelial carcinoma (STIC).
 
@@ -720,7 +776,7 @@ Select **p53**. Compare the scattered weakly stained nuclei of adjacent tubal ep
 
 ![H&E and p53 at the fimbrial transition and a mitosis, in the ovarian papillae and pleomorphic cells, and in an omental implant](hgsc-p53.webp)
 
-### Peritoneal spread
+#### Peritoneal spread
 
 [Look at the opposite ovary](https://www.drdoubleb.com/histosapiens/#case=hgsc&finding=left-ovary), then follow the deposits to the upper abdomen. At the [liver surface](https://www.drdoubleb.com/histosapiens/#case=hgsc&finding=hepatic-capsule), Glisson’s capsule separates tumor from the hepatocytes. The implant sits on the liver. Compare it with a [colonic metastasis growing in liver tissue](https://www.drdoubleb.com/histosapiens/#case=colon&finding=liver-metastasis).
 
@@ -737,6 +793,42 @@ The sagittal slide shows a breast in projection. In this case it represents the 
 In adjacent ductal carcinoma in situ, the outer myoepithelial layer remains visible. Compare cribriform spaces with the central necrosis in a distended duct. The coronal view then shows a deposit in the right axillary lymph node. Look for the same invasive patterns beside the residual lymphocytes. The two sections show the primary and deposit separately.
 
 This case opens on the female anatomy. Switching to the male anatomy shows normal tissue and keeps the findings available. Select **Pathology** to return to the illustrated anatomy.
+
+## Testicular tumors
+
+The five examples occupy the same site in the left testis. Start at the [edge of the mass](https://www.drdoubleb.com/histosapiens/#case=seminoma&finding=testis-margin) and switch to **Normal**. Follow the compressed seminiferous tubules outward until their round profiles return. The tunica albuginea and the opposite testis are preserved.
+
+![Seminoma, embryonal carcinoma, yolk sac tumor, Leydig cell tumor and mixed germ cell tumor from the organ to the margin, architecture and individual cells](testis-comparison.webp)
+
+### Seminoma and embryonal carcinoma
+
+In [seminoma](https://www.drdoubleb.com/histosapiens/#case=seminoma&finding=testis-cells), clear cells with distinct borders and prominent nucleoli grow in lobules separated by delicate septa containing small lymphocytes. Choose **EC** to see the crowded pleomorphic nuclei and indistinct borders of embryonal carcinoma. Look for [primitive glands](https://www.drdoubleb.com/histosapiens/#case=embryonal&finding=embryonal-cd30), [mitoses](https://www.drdoubleb.com/histosapiens/#case=embryonal&finding=embryonal-mitosis) and necrosis.
+
+OCT3/4 labels tumor nuclei in both cases. In these examples, CD117 highlights seminoma cells and CD30 highlights embryonal carcinoma cells. Compare their surfaces and the variable amount of staining in the cytoplasm.
+
+![H&E, OCT3/4, CD117 and CD30 in the same field in seminoma and embryonal carcinoma](testis-stains.webp)
+
+### Germ cell neoplasia in situ
+
+At the [outer edge of the seminoma](https://www.drdoubleb.com/histosapiens/#case=seminoma&finding=gcnis), look inside the upper tubule for large atypical cells at the basement membrane. Spermatogenesis is absent there. Select **OCT3/4** to see the germ cell neoplasia in situ (GCNIS) alongside unstained Sertoli cells. Compare CD117, which can also label some normal spermatogonia in nearby tubules.
+
+![A normal field and the margin of seminoma with compressed tubules, GCNIS, OCT3/4-positive atypical nuclei and CD117](testis-gcnis.webp)
+
+### Yolk sac and mixed germ cell tumors
+
+In the [yolk sac tumor](https://www.drdoubleb.com/histosapiens/#case=yst&finding=testis-architecture) (**YST**), fine strands of cells surround irregular spaces. Find the intensely pink [hyaline globules](https://www.drdoubleb.com/histosapiens/#case=yst&finding=hyaline-globule). In a [Schiller–Duval body](https://www.drdoubleb.com/histosapiens/#case=yst&finding=schiller-duval), tumor cells surround a central vessel and line the enclosing space. These distinctive bodies can be sparse or absent.
+
+This is a postpubertal example. The YST case isolates one pattern for comparison. In adults a yolk sac component commonly occurs in a mixed germ cell tumor. The nearby GCNIS can be OCT3/4 positive even when the yolk sac component is negative. The prepubertal type usually lacks GCNIS.
+
+Open [the mixed tumor](https://www.drdoubleb.com/histosapiens/#case=mixed-gct&finding=mixed-interface). Look above the interface for the embryonal component and below it for thin strands of yolk sac tumor. OCT3/4 and CD30 highlight the upper component. Patchy cytoplasmic AFP highlights the lower one. This panel illustrates tissue staining in a selected field. It cannot give serum marker concentrations or whole-tumor proportions.
+
+![One microscopic field across the junction of embryonal carcinoma and yolk sac tumor in H&E, OCT3/4, CD30 and AFP](testis-mixed.webp)
+
+### Leydig cell tumor
+
+Select **LCT** to see a circumscribed sex cord-stromal tumor. Look for delicate vascular channels among granular eosinophilic cells. A [Reinke crystal](https://www.drdoubleb.com/histosapiens/#case=leydig&finding=reinke-crystal) is a useful clue when present. Compare [cytoplasmic inhibin](https://www.drdoubleb.com/histosapiens/#case=leydig&finding=leydig-inhibin) with the scattered Leydig cells between tubules in Normal. This example has no adjacent GCNIS.
+
+Compare published sections of [GCNIS and seminoma](https://pmc.ncbi.nlm.nih.gov/articles/PMC12700052/#his70040-fig-0002), [embryonal carcinoma](https://pmc.ncbi.nlm.nih.gov/articles/PMC12700052/#his70040-fig-0003), [yolk sac tumor](https://pmc.ncbi.nlm.nih.gov/articles/PMC12700052/#his70040-fig-0004), [a Schiller–Duval body](https://pmc.ncbi.nlm.nih.gov/articles/PMC13036159/#F2) and [inhibin in Leydig cell tumor](https://pmc.ncbi.nlm.nih.gov/articles/PMC12519295/#fig3b).
 
 ## Prostate adenocarcinoma
 

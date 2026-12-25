@@ -243,6 +243,24 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     }
     await desktop.click('#showNormal');await at(desktop,'',pole);
     await updated({case:'rcc',finding:'clear-cell-morphology',normal:'1',stain:'caix'});
+    // Shared positions keep the finding, camera and marker, even when
+    // the new case has a different public name for the same field.
+    for(const [start,finding,stain,chain] of [
+      ['hgsc','cyst-wall','p53',['ov-serous','ov-mucinous','sbot','hgsc']],
+      ['ov-endometrioid','ov-cells','er',['ov-clear','ov-endometrioid']],
+      ['slct','sertoli-cords','inhibin',['agct','dysgerminoma','slct']],
+      ['seminoma','testis-cells','oct4',['embryonal','mixed-gct','yst','leydig','seminoma']]
+    ]){
+      await hash('case='+start+'&finding='+finding+'&stain='+stain);
+      const frame=await read(desktop);
+      for(const id of chain){
+        await desktop.click('#comparison [data-compare='+id+']');
+        await at(desktop,id,frame);
+        await updated({case:id,finding:id==='agct'?'call-exner':id==='dysgerminoma'?'germ-cells':finding,stain,x:null});
+        assert.equal(await desktop.evaluate(()=>histo.stain()),stain);
+        assert.ok(await desktop.locator('#comparison button:visible,#stains button:visible').evaluateAll(buttonsFit))
+      }
+    }
     // All three MEN tours open on the same neck section. The two
     // RET-associated cases also share the calcitonin field.
     await hash('case=men1&finding=men-neck');
@@ -259,6 +277,9 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await updated({case:'men1',finding:null,stain:null});
     // A named finding opens with its teaching stain, including on a shared link.
     for(const [id,finding,stain] of [
+      ['sbot','cyst-p53','p53'],['ov-endometrioid','ov-er','er'],['ov-clear','ov-napsin','napsin-a'],
+      ['dysgerminoma','dys-oct4','oct4'],['agct','inhibin-field','inhibin'],['seminoma','gcnis-oct4','oct4'],
+      ['mixed-gct','mixed-cd30','cd30'],['yst','yolk-afp','afp'],['leydig','leydig-inhibin','inhibin'],
       ['chromophobe','renal-ck7','ck7'],['oncocytoma','renal-cd117','cd117'],
       ['prcc','renal-amacr','amacr'],['tfe3rcc','nuclear-tfe3','tfe3'],['ccprct','renal-caix','caix'],
       ['men1','pituitary-prolactin','prolactin'],['pitnet','pituitary-lactotrophs','prolactin'],

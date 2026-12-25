@@ -138,4 +138,19 @@ assert.deepEqual(papillary(),papilla);
 ka();skin();
 assert.ok(ev('!renalMassShape&&!rpAxes&&!rpCells'));
 assert.deepEqual(papillary(),papilla);
+// A cyst can have several compartments or hundreds of small papillae.
+// Release the contour indices and the cached nuclei as a unit.
+E.setSex(0);
+for(const [id,keys,x,y] of [
+  ['ov-serous',['ovLocules'],-57.8,833],['ov-mucinous',['ovLocules'],-57.8,833],
+  ['sbot',['ovLocules','ovFronds','ovNuclei'],-57.8,833],
+  ['dermoid',['cavity','mucosa','plates'],-58.33,837.45],
+  ['ov-endometrioid',['ovSites'],-53.1021,835.07411],['ov-clear',['ovSites'],-53.1021,835.07411]
+]){
+  const read=()=>sample(id,x,y),initial=read(),o=ev("PL[0].lesions.get('"+id+"')[0].o");
+  assert(keys.every(k=>o[k]),id);
+  ka();skin();
+  assert(keys.every(k=>!o[k]),id);
+  assert.deepEqual(read(),initial,id)
+}
 console.log('Pathology geometry released, shared and rebuilt consistently.');

@@ -1,5 +1,5 @@
 register([
-  {id:'hgsc',name:'High-grade serous ovarian carcinoma',short:'Serous carcinoma',type:'Tumors',system:'Female reproductive',sex:0,stains:['p53'],
+  {id:'hgsc',name:'High-grade serous ovarian carcinoma',short:'Serous carcinoma',compareGroup:'ovarian-epithelial',compareLabel:'HGSC',type:'Tumors',system:'Female reproductive',sex:0,stains:['p53'],
     aliases:'HGSC HGSOC high grade serous tubo-ovarian ovarian cancer fallopian tube fimbria STIC p53 omental cake peritoneal implants carcinomatosis',
     summary:'Follow a high-grade serous carcinoma from the right adnexa to the opposite ovary, liver surface, omentum and rectouterine pouch. Compare p53 in each site.',
     stops:[

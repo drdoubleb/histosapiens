@@ -196,9 +196,10 @@ body.bare #side{display:none} body.bare #hide{display:block}
 #comparison button{font-size:13px;flex:1;padding:4px;border-radius:6px;color:var(--dim)}
 #comparison.multi{gap:2px}
 #comparison.multi button{font-size:12px;flex:auto;padding-inline:3px}
-#comparison:has([data-compare=choriocarcinoma]){display:grid;grid-template-columns:repeat(3,1fr)}
-#comparison:has([data-compare=mcl],[data-compare=chromophobe]){display:grid;grid-template-columns:repeat(4,1fr)}
-#comparison:has([data-compare=mcl],[data-compare=chromophobe]) #showNormal{grid-area:1/4/3/5}
+#comparison:has([data-compare=choriocarcinoma],[data-compare=seminoma],[data-compare=agct]){display:grid;grid-template-columns:repeat(3,1fr)}
+#comparison:has([data-compare=agct]) #showNormal{grid-area:1/3/3/4}
+#comparison:has([data-compare=mcl],[data-compare=chromophobe],[data-compare=hgsc]){display:grid;grid-template-columns:repeat(4,1fr)}
+#comparison:has([data-compare=mcl],[data-compare=chromophobe],[data-compare=hgsc]) #showNormal{grid-area:1/4/3/5}
 #comparison.matched{flex-wrap:wrap}
 #comparison.matched button{font-size:13px;flex:1}
 #comparison.matched #showNormal{flex-basis:100%}
@@ -216,7 +217,7 @@ body.bare #side{display:none} body.bare #hide{display:block}
 .stains:has([data-stain=cyclind1]) [data-stain=""]{grid-row:span 3}
 .stains:has([data-stain=cyclind1]):has([data-stain=cd138]) [data-stain=""]{grid-row:span 4}
 .stains:has([data-stain=cyclind1]) :is([data-stain=cd30],[data-stain=cd15]){grid-column:span 2}
-#comparison:has([data-compare=mcl],[data-compare=chromophobe]) #showNormal[aria-pressed=false],
+#comparison:has([data-compare=mcl],[data-compare=chromophobe],[data-compare=hgsc],[data-compare=agct]) #showNormal[aria-pressed=false],
 .stains:has([data-stain=cyclind1]) [data-stain=""][aria-pressed=false]:not(:hover){background:#ffffff0c}
 .stainScope{grid-column:1/-1;color:#d0c9dc;font-size:11.5px;line-height:1.35;padding:4px 6px;text-wrap:pretty}
 .stainScope a{color:#cebeff;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
