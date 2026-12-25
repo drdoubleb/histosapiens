@@ -22,7 +22,7 @@ const JOBS=Math.max(1,Number(process.env.CHECK_JOBS)||Math.min(os.availableParal
 
 // One script for each organ, tissue or case: tools/<name>.js. It passes if it exits 0, and its last line goes in the summary. Add new ones here.
 const TESTS=`detail coverings urethra venous alveoli bowel glands gastric gastric-vessels abdominal-vessels hepatic sinusoids pancreatobiliary splenic colonic
-  adipose skin hair sebaceous apocrine receptors subcutis bone myology spine ball forearm hand knee foot pelvis renal tests/renal urinary ovary uterine tubal
+  adipose skin hair sebaceous apocrine receptors subcutis bone myology spine ball forearm hand knee foot pelvis renal tests/renal tests/gonadal urinary ovary uterine tubal
   spermatic seminal ejaculatory prostatic prostate glomeruli mammary thyroid endocrine immune lymphoid marrow stroma peripheral microvessels optic papilla
   tests/endocarditis tests/pfe tests/myxoma valves maturation nephron sweat ileocecal retinal ciliary lashes cortical sulci hippocampus diencephalon galen cerebellum medulloblastoma brainstem cord pia neck ear eye
   head-glands larynx oral sinonasal conduction cardiac-valves endocardium thoracic-vessels bronchi thoracic-airway pulmonary chest-wall mediastinum

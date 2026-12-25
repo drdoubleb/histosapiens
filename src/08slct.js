@@ -5,7 +5,8 @@ function addSLCT(ov){
     [-49,823.1],[-46.7,827.8],[-46.6,833],[-45.8,838.2],[-41.7,841.3],
     [-39.7,844.1],[-39.4,847.4],[-39,850.7],[-43.9,852.7],[-53.2,851.8],
     [-59.9,849.2],[-63.4,844.5],[-64.6,838.2]],0.6,false,0.14);
-  NEW(add('Right ovary',sh,0.15,slctTumor,{ov,path:'slct',sex:0,tcl:slctPrepare}))
+  NEW(add('Right ovary',sh,0.15,slctTumor,{ov,path:'slct',sex:0,tcl:slctPrepare}));
+  addOvarianTumors(ov,sh)
 }
 const SLCT='Sertoli–Leydig cell tumor · ';
 // A single heterologous focus. Trace the basement membrane of each gland
@@ -90,7 +91,7 @@ function slctEdge(x,y,loose){
 }
 // Pass around native follicles and medullary vessels by the side on
 // which each centre falls. Match the lattices and radii used by ovary().
-function slctMargin(x,y,dep,o){
+function slctMargin(x,y,dep,o,push=0){
   const depth=-1000*sdf(o.ov,x/1000,y/1000);
   if(depth<0)return dep;
   let r=0;
@@ -109,7 +110,7 @@ function slctMargin(x,y,dep,o){
     if(r<=14||-1000*sdf(o.ov,a,b)<=1812+r||!ovarianClear(-40-a,b-846,r/1000))return dep
   }
   const t=vF-r-2;
-  return sdf(o.sh,(x-vDx)/1000,(y-vDy)/1000)>0?mn(dep,t):mx(dep,-t)
+  return sdf(o.sh,(x-vDx+push)/1000,(y-vDy)/1000)>0?mn(dep,t):mx(dep,-t)
 }
 function slctTumor(x,y,px,d,o){
   let dep=-1000*d;
@@ -135,7 +136,8 @@ function slctTumor(x,y,px,d,o){
   if(w<1){
     oH=mix(mix(0.01,0.322,bulk),oH,w);oE=mix(mix(0.59-0.45*loose,0.326,bulk),oE,w);
     oH+=0.044*bulk*(1-w)*lowGrain(x,y);
-    oY=mix(0.023*bulk,oY,w);oR*=w
+    oY=mix(0.023*bulk,oY,w);oR*=w;
+    if(stainMode==='inhibin')oMarker=mix(0.142*bulk,oMarker,w)
   }
 }
 function slctNearest(x,y,o){
@@ -203,7 +205,8 @@ function slctSertoli(px,u,v,r,R,L,sd,open){
   }
   oH=mix(hollow?0.424:0.406,0.122+N*(1-0.16*sstep(0.46,1.8,px)),w)-0.16*w*(1-w);
   oE=mix(hollow?0.322:0.328,0.36+0.32*line(dep,0.86,px)-0.11*mn(1,N)-0.097*border,w);
-  oY=(hollow?0.028:0.031)*(1-w)
+  oY=(hollow?0.028:0.031)*(1-w);
+  if(stainMode==='inhibin')oMarker=mix(0.32,sexCordDAB(gX,gY,px,0.31+0.44*h2(sd,0,16529),N?nM:0),w)
 }
 function slctLeydig(x,y,px,u,v,R,L,sd){
   gLab=SLCT+'Leydig cell';
@@ -217,7 +220,8 @@ function slctLeydig(x,y,px,u,v,R,L,sd){
     E=0.847+0.28*(h2(vI,vJ,8299)-0.5)+0.13*speck(x/1.75,y/1.74)
       -0.34*line(vB,0.49,px)-0.47*mn(1,N)
   }
-  oH=mix(0.152,0.038+N,w);oE=mix(0.69,E,w);oY=0.006*(1-w)
+  oH=mix(0.152,0.038+N,w);oE=mix(0.69,E,w);oY=0.006*(1-w);
+  if(stainMode==='inhibin')oMarker=mix(0.59,sexCordDAB(x,y,px,0.67+0.21*h2(sd,0,16530),N?nM:0),w)
 }
 function slctStroma(x,y,px,bulk,loose,room,o){
   const w=det(px,1.2,5.3),amt=mix(0.62-0.48*loose,0.291,bulk);

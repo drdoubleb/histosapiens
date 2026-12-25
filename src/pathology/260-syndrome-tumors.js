@@ -1,6 +1,6 @@
 register([
   // Tumor predisposition syndromes and their individual lesions.
-  {id:'slct',name:'Sertoli–Leydig cell tumor',short:'Sertoli–Leydig tumor',type:'Tumors',system:'Female reproductive',sex:0,detail:'Moderately differentiated',
+  {id:'slct',name:'Sertoli–Leydig cell tumor',short:'Sertoli–Leydig tumor',compareGroup:'ovarian-other',compareLabel:'SLCT',stains:['inhibin'],type:'Tumors',system:'Female reproductive',sex:0,detail:'Moderately differentiated',
     aliases:'SLCT Sertoli Leydig cell tumour arrhenoblastoma androblastoma ovarian sex cord stromal tumor DICER1 heterologous intestinal mucinous glands goblet cells',
     summary:'This moderately differentiated ovarian sex cord-stromal tumor contains a small focus of intestinal-type glands. A Sertoli–Leydig cell tumor can be a clue to DICER1 syndrome. Histology alone cannot establish whether a DICER1 variant is inherited.',
     stops:[
@@ -11,7 +11,7 @@ register([
       {id:'slct-lobules',t:"Cellular lobules",x:-54.534,y:834.79,w:5680,pl:0,
         s:"Pink fibrous septa widen into pale, edematous areas between the densely cellular lobules. Look for a small cluster of much larger glandular spaces near the right edge."},
       {id:'sertoli-cords',t:"Sertoli cords and tubules",x:-53.1081,y:834.78011,w:272,pl:0,
-        s:"Compare the solid cord in the center with the tubule below it. In the tubule, oval Sertoli cell nuclei line up around a narrow lumen. The mixture of solid cords and formed tubules reflects intermediate differentiation."},
+        s:"Compare the solid cord in the center with the tubule below it. In the tubule, oval Sertoli cell nuclei line up around a narrow lumen. The mixture of solid cords and formed tubules reflects intermediate differentiation. In the standalone case, compare inhibin in the cords and the adjacent Leydig cells."},
       {id:'leydig-cells',t:"Leydig cell nests",x:-53.0431,y:834.82319,w:173,pl:0,
         s:"Find the small pink nests between the Sertoli tubules. The polygonal Leydig cells have round nuclei and abundant granular, eosinophilic cytoplasm. These cells can produce androgens."},
       {id:'heterologous-glands',t:"Intestinal-type glands",x:-52,y:835,w:1560,pl:0,
