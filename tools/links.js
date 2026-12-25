@@ -232,8 +232,24 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await desktop.click('#comparison [data-compare=lgfms]');await at(desktop,'lgfms',fishFrame);
     await updated({case:'lgfms',finding:null,normal:null,stain:null});
     assert.equal(await desktop.evaluate(()=>histo.stain()),'');
+    // All three MEN tours open on the same neck section. The two
+    // RET-associated cases also share the calcitonin field.
+    await hash('case=men1&finding=men-neck');
+    const neck=await read(desktop);
+    for(const id of ['men2a','men2b','men1']){
+      await desktop.click('#comparison [data-compare='+id+']');await at(desktop,id,neck);
+      await updated({case:id,finding:'men-neck',x:null})
+    }
+    await hash('case=men2b&finding=mtc-calcitonin');
+    const mtc=await read(desktop);
+    await desktop.click('#comparison [data-compare=men2a]');await at(desktop,'men2a',mtc);
+    await updated({case:'men2a',finding:'mtc-calcitonin',stain:'calcitonin'});
+    await desktop.click('#comparison [data-compare=men1]');await at(desktop,'men1',mtc);
+    await updated({case:'men1',finding:null,stain:null});
     // A named finding opens with its teaching stain, including on a shared link.
     for(const [id,finding,stain] of [
+      ['men1','pituitary-reticulin','reticulin'],['men1','pannet-chromogranin','chga'],
+      ['men2a','mtc-calcitonin','calcitonin'],['men2a','mtc-polarized','polarized'],['men2b','neuroma-s100','s100'],
       ['tsc','aml-hmb45','hmb45'],['aml-renal','aml-actin','sma'],
       ['vhl','pheo-chromogranin','chga'],['pheochromocytoma','pheo-sustentacular','s100'],
       ['cmtc','cmtc-beta-catenin','beta-catenin'],['fap','cmtc-beta-catenin','beta-catenin'],

@@ -80,7 +80,9 @@ function pheoFits(x,y,o,depth,r){
 function pheoTumour(x,y,px,depth,o){
   const fine=det(px,1.32,5.7),a=detL(px,6,47),
     tone=vnoise(x/123,y/143,13391)-0.5,
-    clear=sstep(0.43,0.82,0.71*vnoise(x/722,y/670,13381)+0.29*vnoise(x/285,y/327,13390));
+    // The MEN2 examples share the right adrenal architecture. Reserve
+    // the conspicuous patches of clear cells for the VHL example.
+    clear=pathOn('men2a')||pathOn('men2b')?0:sstep(0.43,0.82,0.71*vnoise(x/722,y/670,13381)+0.29*vnoise(x/285,y/327,13390));
   gLab=PHEO+'zellballen';
   if(a){
     const channel=pheoNest(x,y),sept=pheoSept(x,y);
