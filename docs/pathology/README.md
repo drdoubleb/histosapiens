@@ -16,7 +16,7 @@ Each finding opens in H&E or the stain that shows its teaching point. On a phone
 
 ![The invasive mole in p57, the stain and diagnosis menus, and the partial mole at the same magnification](guided-stains.jpg)
 
-The [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [lymph node](#reactive-follicular-hyperplasia), [histiocytic](#histiocytic-neoplasms), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [cervical squamous lesions](#cervical-squamous-lesions), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [hydatidiform mole](#hydatidiform-moles), [uterine trophoblast](#uterine-trophoblast) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. Both cases with AL amyloidosis include Congo red and polarized views. There are stains for the organisms in [infective endocarditis](#mitral-valve-masses), [tuberculosis](#pulmonary-tuberculosis), [giardiasis](#giardiasis), [*Helicobacter* gastritis](#helicobacter-pylori-gastritis), [histoplasmosis](#histoplasmosis), [*Naegleria* meningoencephalitis](#naegleria-fowleri-meningoencephalitis) and [herpes simplex](#herpes-simplex). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
+The [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [lymph node](#reactive-follicular-hyperplasia), [histiocytic](#histiocytic-neoplasms), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [cervical squamous lesions](#cervical-squamous-lesions), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [hydatidiform mole](#hydatidiform-moles), [uterine trophoblast](#uterine-trophoblast) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. The atypical lipomatous tumor also has [dual-color MDM2 FISH](#atypical-lipomatous-tumor--well-differentiated-liposarcoma). Both cases with AL amyloidosis include Congo red and polarized views. There are stains for the organisms in [infective endocarditis](#mitral-valve-masses), [tuberculosis](#pulmonary-tuberculosis), [giardiasis](#giardiasis), [*Helicobacter* gastritis](#helicobacter-pylori-gastritis), [histoplasmosis](#histoplasmosis), [*Naegleria* meningoencephalitis](#naegleria-fowleri-meningoencephalitis) and [herpes simplex](#herpes-simplex). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
 
 ## Papillary thyroid carcinoma
 
@@ -525,11 +525,11 @@ In **Tripolar mitosis**, three groups of chromosomes are separating in one cell.
 
 ## Sarcomas of the left thigh
 
-[Open both locations in the same frame](https://www.drdoubleb.com/histosapiens/#case=mfs&finding=thigh-overview). Choose **MFS**, **LGFMS** or **Normal**. Find the fascia between the fat and the pink muscle on the lateral side of the thigh. Which side of the fascia contains each tumor? Each selection shows a separate case.
+[Open the left thigh](https://www.drdoubleb.com/histosapiens/#case=wdlps&finding=thigh-overview) and select **Normal**. Find the thin fascial plane between the subcutaneous fat and the pink muscle. Switch to **MFS**, **LGFMS** and **ALT**. Which mass is superficial to the fascia? Which two occupy the same part of vastus lateralis?
 
-![Superficial myxofibrosarcoma and a deeper low-grade fibromyxoid sarcoma in the same view of the left thigh](thigh-sarcomas.webp)
+![Normal thigh, superficial myxofibrosarcoma, deep low-grade fibromyxoid sarcoma and deep atypical lipomatous tumor, with matched views of the muscle and tumor border](thigh-sarcomas.webp)
 
-The switch keeps the camera still, even at high power. To move from one tumor to the other, choose **Left thigh** in the findings list, switch cases, then choose a detail in the new list.
+The switch keeps the field fixed. In the two columns on the right, the muscle looks the same in Normal and MFS because the superficial mass lies outside the field. To find it again, choose **Left thigh**. To compare the deep tumors, open [the muscle interface](https://www.drdoubleb.com/histosapiens/#case=wdlps&finding=muscle-interface) and switch between ALT and LGFMS.
 
 ### Myxofibrosarcoma
 
@@ -550,6 +550,24 @@ Compare the [alternating fibrous and myxoid zones](https://www.drdoubleb.com/his
 Find the [giant collagen rosettes](https://www.drdoubleb.com/histosapiens/#case=lgfms&finding=collagen-rosettes), a feature of some tumors. Select [MUC4](https://www.drdoubleb.com/histosapiens/#case=lgfms&finding=rosette-cuff&stain=muc4). The tumor cytoplasm stains brown around the pale collagen center and between the blue nuclei of spindle cells elsewhere. MUC4 supports the diagnosis in this setting. Other tumors can express it too.
 
 ![Diffuse MUC4 staining in spindle cells and the cuff around a collagen rosette with a pale center](lgfms-muc4.webp)
+
+### Atypical lipomatous tumor / well-differentiated liposarcoma
+
+These names describe the same entity. Atypical lipomatous tumor (ALT) is the usual term at a surgically accessible site such as the thigh. Here a thin fibrous rim separates the fatty mass from compressed muscle.
+
+Begin in a [lobule of fat](https://www.drdoubleb.com/histosapiens/#case=wdlps&finding=adipocytes). Notice how much the adipocytes vary in size. Follow a thick pink septum to find [enlarged, irregular stromal nuclei](https://www.drdoubleb.com/histosapiens/#case=wdlps&finding=atypical-stroma) among the slender nuclei. These scattered atypical cells can be easy to miss. The [lipoblast](https://www.drdoubleb.com/histosapiens/#case=wdlps&finding=lipoblast) has several clear lipid vacuoles indenting a single dark nucleus. Lipoblasts may be sparse or absent.
+
+![Normal muscle above and ALT below, with variation in adipocyte size, atypical stromal nuclei in a fibrous septum and a multivacuolated lipoblast](wdlps.webp)
+
+Open [MDM2](https://www.drdoubleb.com/histosapiens/#case=wdlps&finding=mdm2). The brown staining is nuclear. Switch to **CDK4** and find a few nuclei that label with only one of the antibodies. These immunostains show protein expression. To look for extra copies of the *MDM2* gene, select **MDM2 FISH** and choose **View high-power field**.
+
+![The same septum at two magnifications in H&E, MDM2, CDK4 and dual-color FISH, showing nuclear immunostaining and clusters of red signals](wdlps-studies.webp)
+
+In the [FISH field](https://www.drdoubleb.com/histosapiens/#case=wdlps&finding=mdm2-fish), DAPI outlines the nuclei in blue. Start with the slender nucleus above and to the left of center. It has two red *MDM2* signals and two green chromosome 12 centromere (CEP12) signals. In the larger central nucleus, red signals form clusters and greatly outnumber the green signals. Compare several large nuclei, then return to **H&E** to see their irregular contours.
+
+The marked excess of red over green supports *MDM2* amplification. Extra copies of chromosome 12 alone can increase both counts together. This simulation illustrates the pattern in septal stromal cells and lipoblasts. Other cells show only the counterstain. Overlapping signals can merge, so the field is unsuitable for calculating a clinical ratio.
+
+[See the labeled FISH view and color key](wdlps-fish.png). For tissue examples, compare [Jing and colleagues’ H&E, MDM2 and CDK4 panels](https://pmc.ncbi.nlm.nih.gov/articles/PMC8543942/#Fig4) with [Gambella and colleagues’ amplified and balanced FISH patterns](https://pmc.ncbi.nlm.nih.gov/articles/PMC9863600/#ijms-24-01342-f002) and [their corresponding H&E sections](https://pmc.ncbi.nlm.nih.gov/articles/PMC9863600/#ijms-24-01342-f006).
 
 ## Placenta accreta
 

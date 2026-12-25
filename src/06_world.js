@@ -335,7 +335,7 @@ function buildCoronal(){
   both(s=>addElbow(s,hum[s],fa[s].R,fa[s].U));   // the elbow (06c_elbow.js)
   both(s=>{for(const o of [hum[s],fa[s].R,fa[s].U])o.fn=limbShaft(o)});   // (once every end of each shaft is known)
   addBallJoints(false,hum,clav);   // shoulder and hip: see 06d_ball.js
-  addLGFMS();
+  addDeepThighTumors();
   both(s=>NEW(add('Muscle spindle',EL(s*141,1078,0.15,1.85,s*PI/18,0.35),0.12,muscleSpindle)));
   upperArmProfiles();
   const femora={},legs={};

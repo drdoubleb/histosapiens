@@ -61,7 +61,7 @@ for(const c of cases){
   const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
   if(['pbl','angiofibroma','lichen-sclerosus','bcc','okc','lisch','naegleria','earlycolon'].includes(c.id))assert.deepEqual(sections,[1],c.id);
-  if(['hip-fracture','gout','cppd','endocarditis','pfe','myxoma','sm','mastocytoma','nlphl','acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','oa','ra','psoriasis','eczema','pv','et','pre-pmf','pmf','cml','mfs','lgfms','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
+  if(['hip-fracture','gout','cppd','endocarditis','pfe','myxoma','sm','mastocytoma','nlphl','acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','oa','ra','psoriasis','eczema','pv','et','pre-pmf','pmf','cml','mfs','lgfms','wdlps','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(['cortical-tuber','subependymal-nodule','aml-renal','pheochromocytoma','cmtc','dicer1','ppb','cystic-nephroma','slct','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(c.id==='nf2')assert.deepEqual(sections,[0,2],c.id);
   if(c.id==='ependymoma')assert.deepEqual(sections,[2],c.id);
@@ -234,7 +234,7 @@ E.setPathology('');
 if(!focused){
 for(const mode of E.stains.keys()){
   E.setStain(mode);
-  const rgba=new Uint8ClampedArray(4),glass=mode==='polarized'?[7,9,13]:mode==='urate'?[193,42,115]:[247,246,249];
+  const rgba=new Uint8ClampedArray(4),glass=mode==='polarized'||mode==='mdm2-fish'?[7,9,13]:mode==='urate'?[193,42,115]:[247,246,249];
   E.renderTile(-500000,-500000,1,1,rgba);
   assert.deepEqual(Array.from(rgba),[...glass,255]);
   assert.deepEqual(E.identify(-500000,-500000,1).rgb,glass)
@@ -403,7 +403,7 @@ const markers={
   skinscc:/Actinic keratosis|SCC in situ|Squamous cell carcinoma · |Solar elastosis/,ka:/Keratoacanthoma · /,
   uc:/UC · /,crohn:/Crohn’s · /,
   celiac:/Celiac disease · /,alzheimers:/Alzheimer · /,oa:/Osteoarthritis · /,ra:/RA · /,psoriasis:/(Psoriasis|PsA) · /,eczema:/Eczema · /,
-  mfs:/Myxofibrosarcoma · /,lgfms:/LGFMS · /,
+  mfs:/Myxofibrosarcoma · /,lgfms:/LGFMS · /,wdlps:/ALT · /,
   nlphl:/NLPHL · /,sm:/Systemic mastocytosis · /,mastocytoma:/Mastocytoma · /,pbl:/Plasmablastic lymphoma · /,
   osteoporosis:/Osteoporosis · /,osteopetrosis:/Osteopetrosis · /,
   'hip-fracture':/Femoral neck fracture · /,gout:/Gout · /,cppd:/CPPD · /,
@@ -453,6 +453,9 @@ const findings=new Map([
   ['cin1/surface','binucleated koilocyte'],['cin1/interface','lower third atypia'],
   ['cin3/surface','high-grade squamous dysplasia'],['cervixscc/margin','high-grade squamous dysplasia'],
   ['cervixscc/invasive-front','invasive nest'],['cervixscc/nest-rna','invasive nest'],
+  ['wdlps/muscle-interface','compressed muscle'],['wdlps/adipocytes','adipocytes'],['wdlps/lipoblast','lipoblast'],
+  ['wdlps/atypical-stroma','atypical stromal cell'],['wdlps/mdm2','atypical stromal cell'],
+  ['wdlps/cdk4','atypical stromal cell'],['wdlps/mdm2-fish','atypical stromal cell'],
   ['osteoporosis/proximal-femur','expanded marrow space'],['osteoporosis/superior-cortex','thin cortex'],
   ['osteoporosis/trabecular-bridge','expanded marrow space'],['osteoporosis/lamellae','thin trabecula'],
   ['osteoporosis/lumbar-vertebra','thin trabecula'],['osteoporosis/vertebral-marrow','thin trabecula'],
@@ -638,7 +641,7 @@ for(const c of selected){
       // the right base inside that frame, then both bases below.
       const chest=st.id==='distribution'&&(c.id==='uip'||c.id==='nsip');
       const tuft=c===amyloid&&st.id==='renal-comparison';
-      // The two sarcomas share a camera but occupy separate compartments.
+      // The three sarcomas share a camera. Only MFS is superficial.
       const thigh=st.id==='thigh-overview',superficial=c.id==='mfs';
       const probe=probes.get(c.id+'/'+st.id);
       const x=probe?probe[0]*1000:thigh?(superficial?164500:145000):chest?-77000:tuft?-100377:st.x*1000,
@@ -871,6 +874,7 @@ if(selected.some(c=>c.id==='scd')){
 for(const [group,expected,fields] of [
   ['knee-arthritis',['oa','ra'],['medial-compartment','bearing-surfaces']],
   ['cervical-squamous',['cin1','cin3','cervixscc'],['anterior-lip','maturation','surface','margin','interface','p16','hpv-rna']],
+  ['thigh-sarcomas',['mfs','lgfms','wdlps'],['thigh-overview']],
   ['dermatitis',['psoriasis','eczema'],['plaque','rete']],
   ['crystal-arthritis',['gout','cppd'],['knee','crystal-shape','birefringence']],
   ['bone-density',['osteoporosis','osteopetrosis'],['proximal-femur','superior-cortex','trabecular-bridge','lamellae','lumbar-vertebra','vertebral-marrow']],
@@ -881,6 +885,7 @@ for(const [group,expected,fields] of [
   const pair=cases.filter(c=>c.compareGroup===group);
   assert.deepEqual(pair.map(c=>c.id),expected);
   if(group==='mitral')assert.deepEqual(pair.map(c=>c.stains),[['gram'],undefined]);
+  else if(group==='thigh-sarcomas')assert.deepEqual(pair.map(c=>c.stains),[['muc4'],['muc4'],['mdm2','cdk4','mdm2-fish','muc4']]);
   else for(const c of pair.slice(1))assert.deepEqual(c.stains,pair[0].stains);
   for(const id of fields){
     const positions=pair.map(c=>{const {x,y,w,h,pl}=c.stops.find(s=>(s.compareId||s.id)===id);return [x,y,w,h,pl]});

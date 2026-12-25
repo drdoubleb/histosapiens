@@ -66,6 +66,7 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
         ['infectious endocarditis','endocarditis'],['Gram stain','endocarditis'],['PFE','pfe'],['papillary fibroelastoma','pfe'],['atrial myxoma','myxoma'],
         ['multiple myeloma','myeloma'],['myeloma with AL amyloidosis','myeloma-al'],
         ['ovarian cancer','hgsc'],['myxofibrosarcoma','mfs'],['low-grade fibromyxoid sarcoma','lgfms'],
+        ['ALT','wdlps'],['WDLPS','wdlps'],['atypical lipomatous tumor','wdlps'],['well-differentiated liposarcoma','wdlps'],
         ['Polycythaemia','pv'],['Essential thrombocythemia','et'],['prefibrotic PMF','pre-pmf'],['prePMF','pre-pmf'],['PMF','pmf'],['BCR::ABL1','cml'],
         ['porokeratosis','porokeratosis'],['cornoid lamella','porokeratosis'],
         ['tongue SCC','tonguescc'],['larynx SCC','larynxscc'],['skin SCC','skinscc'],['keratoacanthoma','ka'],
@@ -122,6 +123,9 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     // Search goes straight to the teaching stain. Step back to H&E,
     // then let auto-play choose the stain at the next finding.
     const selectedStain=()=>pg.evaluate(()=>histo.stain());
+    await visit('MDM2 FISH');
+    assert.equal(await pg.evaluate(()=>histo.pathology()),'wdlps');
+    assert.equal(await selectedStain(),'mdm2-fish');
     await visit('Negative birefringence');
     assert.equal(await selectedStain(),'urate');
     await visit('Weak positive birefringence');
