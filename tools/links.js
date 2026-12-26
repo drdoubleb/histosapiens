@@ -278,7 +278,7 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
       const st=siteStop(id,'uc-deep');
       await desktop.click('#comparison [data-compare='+id+']');
       await at(desktop,id,[...st.frame,siteScale]);
-      assert.equal(await selected(desktop),st.t);
+      assert.equal(await desktop.locator('#stops [aria-current="true"] .t').evaluate(el=>el.firstChild.textContent),st.t);
       assert.deepEqual(await desktop.evaluate(()=>histo.mode()),[1,st.pl]);
       await updated({case:id,finding:'uc-deep',stain:'gata3',normal:null,x:null});
       assert.ok(await desktop.locator('#comparison button:visible,#stains button:visible').evaluateAll(buttonsFit));
