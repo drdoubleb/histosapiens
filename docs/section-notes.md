@@ -164,7 +164,8 @@ Coronal cases `uc-pelvis`, `uc-ureter` and `uc-bladder`, and sagittal case `uc-u
 - `ucProPlace` repeats the geometry of `prostaticDuct()`, so change both together. `prostaticTrees(true)` supplies the outline of the ducts.
 - The trigone has no folds. Position in the flat lesion there runs along the wall in µm from its middle. `ucCisEnd` is set so that the tumor nuclei reach the first normal cells. On the bare stretch, `ucCling` places single cells on the basement membrane, and `ucCisTop` ends the lining on either side in whole cells.
 - Normal urothelium takes up GATA3, CK7, CK20 and p53 wherever it occurs (`uroMark`, and `uroBand` at low power). The renal pelvis therefore also stains for CK7 in the renal tumor cases. Collecting ducts take up GATA3 as well as CK7.
-- `compareSite` makes the case buttons change the site (`compare` in `src/viewer/library.js`). `tools/links.js` follows them round all four sites and back.
+- Tumor and scar outside the wall carry the name of the layer they have reached (`Periureteral fat`, `Extraperitoneal fat` or `Bulb of penis`). The normal slide calls the fat around the ureter `Mesentery`.
+- `compareSite` makes the case buttons change the site (`compare` in `src/viewer/library.js`). `tools/links.js` follows them around all four sites and back.
 - Tiles in the tumors take 4 to 8 ms at 1 and 4 µm per pixel and up to 10 ms in the scarred kidney, against 2 to 5 ms for the tissue they replace. At 20 and 65 µm they take 1 to 6 ms. Building the papillae and nests adds 0.1 to 0.3 s to the first tile. The cost falls only on an open case.
 - The cases leave out tumor in vessels, nerves and nodes, and squamous or glandular differentiation. The bladder has no muscularis mucosae, here or in Normal.
 
