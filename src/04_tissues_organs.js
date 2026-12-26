@@ -709,6 +709,9 @@ function henleSection(x,y,px,b,t,deep){
   oH+=0.033*(1-base*(1-cell))+mix(0.086*base*cell,hn,det(px,1.65,5));
   // The bend includes nuclei from both walls and the adjacent interstitium.
   if(stainMode==='ini1')ini1Control(mn(0.97,hn),0.086*base*cell,det(px,1.65,5))}
+// A disease may cut a profile short. Only nuclei and red cells with centers
+// between these two places along it are drawn, so none is cut by the end.
+let medLo=-1e9,medHi=1e9;
 // Red cells in a long section. Stagger the sections within a vessel and
 // between vessels, with locally changing fullness and independently oblique
 // profiles. Map each small neighbourhood to the width at its own centre.
@@ -724,6 +727,7 @@ function vasaCells(u,dl,dr,k,pk,px,congestion){
   let m=0;
   for(let i=first;i<=last;i++){
     const cu=(i+phase)*8.44;
+    if(cu<medLo+3||cu>medHi-3)continue;
     const half=(medEdge(k+1,cu,pk)-medEdge(k,cu,pk))*cu/116000-7.6;
     if(half<1.5)continue;
     const n=mx(1,floor((2*half+2.8*h2(i,seed,127))/8)),step=2*half/n;
@@ -781,7 +785,7 @@ function medSection(x,y,px,u,v,sc,pk,congestion){
     const stride=narrow?22:10.8,q=u/stride+h2(side,2,124),j=floor(q),z=hi(j,side,125);
     const along=(q-j-0.5+0.34*((z&255)/256-0.5))*stride;
     const across=d-im-w*(0.36+0.253*(((z>>>8)&255)/256));
-    if((z>>>16)<(narrow?38400:55200)){
+    if((z>>>16)<(narrow?38400:55200)&&u-along>medLo&&u-along<medHi){
       const r=0.78+0.46*h2(j,side,126);
       hn=nucl(along,across,(narrow?4.2:2.89)*r,narrow?1.05:2.62*r,1,0,px,1.79/r,narrow?0.2:0.45);
     }
@@ -791,10 +795,10 @@ function medSection(x,y,px,u,v,sc,pk,congestion){
   // Medullary epithelium and endothelium are internal nuclear controls
   // in both views. The red cells in the vasa recta have no nuclei.
   if(stainMode==='ini1')ini1Control(hn?0.97*nM:0,(narrow?0.068:0.105)*base*cell,det(px,1.75,5));
-  if(stainMode==='ck7'&&ty<0.35)oMarker=renalTubuleDAB(x,y,px,false,true,base*cell,hn,0.56+0.34*t);
+  if(ductStain&&ty<0.35)oMarker=renalTubuleDAB(x,y,px,false,true,base*cell,hn,0.56+0.34*t);
   if(ty<0.35&&cell<1&&pathOn('myeloma'))mmDuctCast(x,y,px,u,k,pk,dl,dr,base*(1-cell));
 }
-function renalMedulla(x,y,px,o,prepared,congestion=0){
+function renalMedulla(x,y,px,o,prepared,congestion=0,shift=0){
   gLab='Renal medulla';
   if(!prepared)pyramid(o,x,y);
   const u=pyU,v=pyV,sc=pyS,pk=pyK*131;
@@ -803,7 +807,7 @@ function renalMedulla(x,y,px,o,prepared,congestion=0){
   // fraction near the tip, where the same ducts have converged.
   const w=detL(px,1.5,16);
   if(w){
-    medSection(x,y,px,u,medOffset(x,y,u,v,pk),sc,pk,congestion);
+    medSection(x,y,px,u,medOffset(x,y,u,v,pk)-shift,sc,pk,congestion);
     if(w===1)return}
   const packing=1.15-sc,grain=0.12*(vnoise(u/2500,v/110+pk,97)-0.5)*det(px,30,220);
   oE=mix(RME+packing*0.28+grain,oE,w);
@@ -811,7 +815,7 @@ function renalMedulla(x,y,px,o,prepared,congestion=0){
   oH=mix(stainMode==='ini1'?0.45*h:h,oH,w);
   oR=mix(RMR,oR,w);
   if(stainMode==='ini1')oMarker=mix(0.042+0.054*packing,oMarker,w);
-  if(stainMode==='ck7')oMarker=mix(0.11+0.08*packing,oMarker,w);
+  if(ductStain)oMarker=mix(stainMode==='ck7'?0.11+0.08*packing:0.018+0.012*packing,oMarker,w);
 }
 // Widen a collecting duct at the area cribrosa. Use the two edges of the
 // same duct all the way to its opening and displace adjacent strips with it.
@@ -828,7 +832,7 @@ function terminalDuct(x,y,px){
   const n=nucl((t-floor(t)-0.5)*10.7,d-1-wall*0.5,2.88,2.75+0.8*flare,1,0,px,1.85,0.4);
   oE+=0.055+0.45*f;oH+=0.03*f+mix(0.14*f,n,det(px,1.6,6));
   if(stainMode==='ini1')ini1Control(0.97*nM,0.13*f,det(px,1.6,6));
-  if(stainMode==='ck7')oMarker=renalTubuleDAB(x,y,px,false,true,f,n,0.59);
+  if(ductStain)oMarker=renalTubuleDAB(x,y,px,false,true,f,n,0.59);
   return true}
 // One pyramid per kidney is sectioned through its papilla and minor calyx.
 // Work in mm along that pyramid. Carve a recess from the pelvis, then let
@@ -844,9 +848,10 @@ function papilla(x,y,px,o,u,v,edge){
     const duct=abs(v)<1.44&&u<10.2&&terminalDuct(x,y,px);
     if(!duct&&edge<0.014){
       gLab='Papillary epithelium';
-      const t=sarc(o.pel,x/1000,y/1000)*1000/9;
-      oE+=0.48;oH+=0.046+mix(0.18,nucl((t-floor(t)-0.5)*9,edge*1000-9,2.72,3.27,1,0,px,1.8,0.38),det(px,1.6,6));
+      const t=sarc(o.pel,x/1000,y/1000)*1000/9,n=nucl((t-floor(t)-0.5)*9,edge*1000-9,2.72,3.27,1,0,px,1.8,0.38);
+      oE+=0.48;oH+=0.046+mix(0.18,n,det(px,1.6,6));
       if(stainMode==='ini1')ini1Control(0.97*nM,0.17,det(px,1.6,6));
+      if(ductStain)oMarker=renalTubuleDAB(x,y,px,false,true,1,n,0.52);
     }else if(!duct){
       renalMedulla(x,y,px,o,true,congestion);
       if(gLab==='Renal medulla')gLab='Renal papilla'}
@@ -867,14 +872,14 @@ function pelvicWall(x,y,px,o,dp,du,calyx){
   if(g>=900+680*k){gOrg='Kidney';fatLob(x,y,px);return}
   const sh=ureter?o.ureter.sh:o.pel;
   if(g<380){
-    if(px>=20){gLab=ureter?'Mucosa':g<44?'Urothelium':calyx?'Calyceal wall':'Pelvic wall';oE+=0.48;oH+=0.05;return}
+    if(px>=20){gLab=ureter?'Mucosa':g<44?'Urothelium':calyx?'Calyceal wall':'Pelvic wall';oE+=0.48;oH+=0.05;if(immuneStain)uroBand(g,44+20*k,px);return}
     const scale=0.68+0.32*k;
     mucUro(g<64?sarc(sh,x/1000,y/1000)*1000:0,g/scale,px,x,y,380,ureter?o.ureter.lips:o.lips,1000*abs(diff));
     if(!ureter){
       if(gLab==='Lumen')gLab=calyx?'Minor calyx':'Renal pelvis';
       else if(gLab==='Lamina propria')gLab=calyx?'Calyceal wall':'Pelvic wall'}
     const w=det(px,7,20);
-    if(w<1){oE=mix(0.48,oE,w);oH=mix(0.05,oH,w);oR*=w}
+    if(w<1){oE=mix(0.48,oE,w);oH=mix(0.05,oH,w);oR*=w;if(immuneStain)uroBand(g,44+20*k,px)}
   }else if(g<380+coat)ureterMuscle(x,y,px,g-380,coat,o.ureter,380,sarc(sh,x/1000,y/1000)*1000);
   else{gLab='Adventitia';fibro(x,y,px,0.55,77)}
 }

@@ -996,6 +996,7 @@ function buildSagittal(){
   blMo.ext=urM.ext;   // the rounded corner extends beyond the unjoined wall on the bladder side too
   uroLips(blF,urF,[[-46.5,890.4],[-44.4,890.3]]);
   uroLips(blMo,urM,[[-36.8,879.6],[-34.5,878.8]]);
+  addUrethraUC(urM);addProstaticCIS(urM,pr);
   add('Pubic symphysis',EL(-71,885,6,12.5,0.2,3),0,pubicJoint);
   spermaticTract(true);
   neckNodes(true);

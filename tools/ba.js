@@ -9,12 +9,13 @@
 //   node tools/ba.js out.webp --group myeloma-al 1     (normal and all three plasma cell cases)
 //   node tools/ba.js out.webp --group aplastic 1 4     (normal and both cases of a pair)
 //   node tools/ba.js out.webp --group lch 10 --modes=he,s100,cd1a   (one field across the group, a column for each stain)
+//   node tools/ba.js out.webp --group uc-bladder 5 6 7   (one disease at several sites, each row at its own field)
 // A sheet can mix planes. Needs Python 3 with Pillow. The first form needs a reference build.
 const {engine,BUILD,REF,raster,writePng,ROOT,PLANES}=require('./lib.js'),{execFileSync}=require('child_process'),path=require('path'),fs=require('fs');
 const [out,pl0,sx0,...args]=process.argv.slice(2);
 const modes=args.find(v=>v.startsWith('--modes=')),views=args.filter(v=>v!==modes);
 const S=400,compare=pl0==='--compare',stains=pl0==='--stains',group=pl0==='--group',reference=pl0==='--normal',paired=reference||group||stains||compare||pl0==='--case',A=engine(BUILD),B=paired?A:engine(REF);
-let labels=['Normal','Case'],other,stainIds,groupIds,normal='';
+let labels=['Normal','Case'],other,stainIds,groupIds,sites,normal='';
 const fields=[];
 if(paired){
   const c=A.pathologies.find(c=>c.id===sx0);
@@ -33,7 +34,9 @@ if(paired){
     // The partner joins a stained sheet only if the slide offers it those stains.
     const need=modes?modes.slice(8).split(',').filter(k=>k!=='he'):[],
       members=c.compareGroup?A.pathologies.filter(v=>v.compareGroup===c.compareGroup):[c,pair].filter(v=>v===c||need.every(k=>v.stains?.includes(k)));
-    labels=[labels[0],...members.map(v=>v.compareLabel||v.short)];groupIds=[normal,...members.map(v=>v.id)]
+    labels=[labels[0],...members.map(v=>v.compareLabel||v.short)];groupIds=[normal,...members.map(v=>v.id)];
+    // Sites have no normal field in common. Use --case for one site and its normal tissue.
+    if(c.compareSite){sites=members;labels.shift();groupIds.shift()}
   }else if(compare){
     other=pair;
     if(!other)throw Error('No paired case for '+sx0);
@@ -59,9 +62,18 @@ if(paired){
 if(!fields.length)throw Error('Supply views or --case followed by a case ID');
 const tmp=path.join(ROOT,'out','_ba'+(paired?'_'+sx0:'')+(reference?'_normal':compare?'_pair':stains?'_stains':group?'_group':''));
 fs.mkdirSync(tmp,{recursive:true});
-const names=fields.map(({t,x,y,w,pl,sex=0,stain},i)=>{
+// Findings of a site group have a title of their own at each site, and some a
+// width of their own.
+const cells=[],size=w=>w>=1000?w/1000+' mm':w+' µm';
+const names=fields.map(({id,t,x,y,w,pl,sex=0,stain},i)=>{
+  const at=sites?.map(c=>c.stops.find(s=>s.id===id)),mixed=at?.some(s=>s?.w!==w);
   for(let row=0;row<labels.length;row++){
     const E=row?A:B;
+    if(sites){
+      const st=at[row];
+      if(!st)throw Error('No '+id+' in '+sites[row].id);
+      ({x,y,w,pl}=st);cells.push(labels[row]+(stain===undefined?' · '+st.t:'')+(mixed?' · '+size(w):''))
+    }
     E.setPlane(pl);E.setSex(sex);
     if(stains){E.setPathology(sx0);E.setStain(stainIds[row])}
     else if(group){E.setPathology(groupIds[row]);if(modes)E.setStain(stain)}
@@ -69,8 +81,8 @@ const names=fields.map(({t,x,y,w,pl,sex=0,stain},i)=>{
     else if(paired)E.setPathology(row?sx0:normal);
     writePng(path.join(tmp,i+'_'+row+'.png'),S,S,raster(E,x,y,w,S))
   }
-  const scale=(w>=1000?(w/1000)+' mm':w+' µm')+' wide';
-  return paired?[t,PLANES[pl]+'  ·  '+scale]:[t+'  ·  '+scale,'before above, after below']
+  const scale=size(w)+' wide';
+  return paired?[sites&&stain===undefined?'':t,mixed?'Widths as labeled':(sites?'Each site':PLANES[pl])+'  ·  '+scale]:[t+'  ·  '+scale,'before above, after below']
 });
 execFileSync('python3',['-c',`
 import sys
@@ -78,7 +90,8 @@ from PIL import Image,ImageDraw,ImageFont
 tmp,out,S,paired=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4])
 rows=int(sys.argv[5])
 labels=sys.argv[6:6+rows]
-names=sys.argv[6+rows:]
+cells=sys.argv[6+rows].split('\\n') if sys.argv[6+rows] else []
+names=sys.argv[7+rows:]
 def font(sz,bold=False):
     try: return ImageFont.truetype('DejaVuSans-Bold.ttf' if bold else 'DejaVuSans.ttf',sz)
     except OSError: return ImageFont.load_default()
@@ -93,16 +106,20 @@ for i,(title,sub) in enumerate(zip(names[::2],names[1::2])):
         for sz in range(16,10,-1):
             if d.textlength(title,font=T)<S-8: break
             T=font(sz,True)
-    d.text((x+4,6 if paired else 3),title,fill=(48,34,56),font=T)
+    if title: d.text((x+4,6 if paired else 3),title,fill=(48,34,56),font=T)
     d.text((x+4,32 if paired else 22),sub.capitalize() if paired else sub,fill=(99,88,112),font=F)
     for suffix,label in enumerate(labels):
         y=top+suffix*(S+10)
         col=['#443957','#7c3154','#25544a','#755023'][suffix%4]
         im.paste(Image.open('%s/%d_%s.png'%(tmp,i,suffix)),(x,y))
         if paired:
-            width=max(78,int(d.textlength(label,font=font(14,True)))+20)
+            if cells: label=cells[i*rows+suffix]
+            for sz in range(14,8,-1):
+                T=font(sz,True)
+                width=max(78,int(d.textlength(label,font=T))+20)
+                if width<=S-16: break
             d.rectangle((x+8,y+8,x+8+width,y+34),fill=col)
-            d.text((x+8+width//2,y+21),label,anchor='mm',fill='white',font=font(14,True))
+            d.text((x+8+width//2,y+21),label,anchor='mm',fill='white',font=T)
 im.save(out,quality=91)
-`,tmp,out,String(S),String(+paired),String(labels.length),...labels,...names.flat()]);
+`,tmp,out,String(S),String(+paired),String(labels.length),...labels,cells.join('\n'),...names.flat()]);
 console.log('wrote',out,'('+fields.length+' views)');

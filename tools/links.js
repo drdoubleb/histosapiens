@@ -265,6 +265,32 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
         assert.ok(await desktop.locator('#comparison button:visible,#stains button:visible').evaluateAll(buttonsFit))
       }
     }
+    // One carcinoma at four sites. A site button opens the same finding at its
+    // own place, in its own section and at the same magnification. The stain
+    // stays, and Normal shows that site without the tumor.
+    await hash('case=uc-bladder&finding=uc-deep&stain=gata3');
+    assert.deepEqual(await desktop.locator('#comparison button:visible').allTextContents(),['Pelvis','Ureter','Bladder','Urethra','Normal']);
+    const siteScale=(await read(desktop))[2],siteStop=(id,finding)=>{
+      const st=cases.find(c=>c.id===id).stops.find(s=>s.id===finding);
+      return {...st,frame:[1000*st.x,1000*st.y]}
+    };
+    for(const id of ['uc-pelvis','uc-urethra','uc-ureter','uc-bladder']){
+      const st=siteStop(id,'uc-deep');
+      await desktop.click('#comparison [data-compare='+id+']');
+      await at(desktop,id,[...st.frame,siteScale]);
+      assert.equal(await desktop.locator('#stops [aria-current="true"] .t').evaluate(el=>el.firstChild.textContent),st.t);
+      assert.deepEqual(await desktop.evaluate(()=>histo.mode()),[1,st.pl]);
+      await updated({case:id,finding:'uc-deep',stain:'gata3',normal:null,x:null});
+      assert.ok(await desktop.locator('#comparison button:visible,#stains button:visible').evaluateAll(buttonsFit));
+      await desktop.click('#showNormal');await at(desktop,'',[...st.frame,siteScale]);
+      await updated({case:id,finding:'uc-deep',stain:'gata3',normal:'1'})
+    }
+    // A finding that only one site has leads to the overview of the next.
+    await hash('case=uc-bladder&finding=uc-denuded');
+    await at(desktop,'uc-bladder',siteStop('uc-bladder','uc-denuded').frame);
+    await desktop.click('#comparison [data-compare=uc-ureter]');
+    await at(desktop,'uc-ureter',siteStop('uc-ureter','uc-overview').frame);
+    await updated({case:'uc-ureter',finding:'uc-overview',normal:null});
     // All three MEN tours open on the same neck section. The two
     // RET-associated cases also share the calcitonin field.
     await hash('case=men1&finding=men-neck');

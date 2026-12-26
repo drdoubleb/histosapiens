@@ -60,9 +60,9 @@ for(const c of cases){
   // in individual cases and in the composed syndrome itineraries.
   const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
-  if(['pitnet','mucosal-neuroma','pbl','angiofibroma','lichen-sclerosus','bcc','okc','lisch','naegleria','earlycolon'].includes(c.id))assert.deepEqual(sections,[1],c.id);
+  if(['pitnet','mucosal-neuroma','pbl','angiofibroma','lichen-sclerosus','bcc','okc','lisch','naegleria','earlycolon','uc-urethra'].includes(c.id))assert.deepEqual(sections,[1],c.id);
   if(['hip-fracture','gout','cppd','endocarditis','pfe','myxoma','sm','mastocytoma','nlphl','acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','oa','ra','psoriasis','eczema','pv','et','pre-pmf','pmf','cml','mfs','lgfms','wdlps','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','mcl','sll','nmzl','lpl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
-  if(['mtc','men2a','pannet','gastrinoma','parathyroid-hyperplasia','cortical-tuber','subependymal-nodule','aml-renal','pheochromocytoma','cmtc','dicer1','ppb','cystic-nephroma','slct','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma','fvptc'].includes(c.id))assert.deepEqual(sections,[0],c.id);
+  if(['mtc','men2a','pannet','gastrinoma','parathyroid-hyperplasia','cortical-tuber','subependymal-nodule','aml-renal','pheochromocytoma','cmtc','dicer1','ppb','cystic-nephroma','slct','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma','fvptc','uc-pelvis','uc-ureter','uc-bladder'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(c.id==='nf2')assert.deepEqual(sections,[0,2],c.id);
   if(c.id==='ependymoma')assert.deepEqual(sections,[2],c.id);
   if(c.id==='gorlin')assert.deepEqual(sections,[1,0],c.id);
@@ -450,6 +450,8 @@ const markers={
   idc:/Invasive ductal carcinoma|Ductal carcinoma in situ|Metastatic breast carcinoma/,
   rcc:/Clear cell (?:RCC|renal cell carcinoma)/i,
   chromophobe:/Chromophobe RCC · /,oncocytoma:/Oncocytoma · /,
+  'uc-pelvis':/Urothelial carcinoma/,'uc-ureter':/Urothelial carcinoma|Von Brunn nest/,
+  'uc-bladder':/Urothelial carcinoma|Von Brunn nest/,'uc-urethra':/Urothelial carcinoma/,
   prcc:/Papillary RCC · /,tfe3rcc:/TFE3 RCC · /,ccprct:/Clear cell papillary tumor · /,
   athero:/Atheroma|Atherosclerosis/,
   fl:/Follicular lymphoma/,mcl:/MCL · /,sll:/CLL\/SLL · /,nmzl:/NMZL · /,lpl:/LPL · /,
@@ -460,10 +462,11 @@ const markers={
 };
 // These fields frame structures adjacent to tumor. Their centers retain
 // the names of the duct lumen or nerve fibers, including in the case.
-const pdacAnatomy=new Map([
-  ['dilated-bile-duct','Common bile duct / Lumen'],
-  ['pancreatic-duct','Common bile duct · in the pancreas / Lumen'],
-  ['perineural-invasion','Pancreas / Endoneurium']
+const adjacent=new Map([
+  ['pdac/dilated-bile-duct','Common bile duct / Lumen'],
+  ['pdac/pancreatic-duct','Common bile duct · in the pancreas / Lumen'],
+  ['pdac/perineural-invasion','Pancreas / Endoneurium'],
+  ['uc-ureter/uc-dilated','Ureter / Lumen']
 ]);
 // Check the specific architecture at the center of selected fields. An
 // undifferentiated patch labelled only by case would also pass markers.
@@ -631,6 +634,20 @@ const findings=new Map([
   ...['lumbar-vertebra','lumbar-marrow'].map(key=>['aplastic/'+key,'residual island of erythroid precursors']),
   ['fvptc/cleared-nuclei','large, clear, overlapping nuclei'],['fvptc/pseudoinclusions','dense colloid'],
   ['fvptc/capsular-invasion','capsular invasion · large, clear, overlapping nuclei'],['fvptc/free-capsular-vein','capsular vein lumen'],
+  ...['uc-pelvis','uc-ureter','uc-bladder','uc-urethra'].flatMap(id=>[[id+'/uc-papillary','papillary frond'],[id+'/uc-cells','papillary frond']]),
+  ['uc-pelvis/uc-overview','papillary frond'],['uc-pelvis/uc-wall','papillary frond'],['uc-pelvis/uc-lamina','invasive nest'],
+  ['uc-pelvis/uc-muscle','desmoplastic stroma'],['uc-pelvis/uc-deep','desmoplastic stroma'],
+  ...['uc-situ','uc-mimic','uc-marker'].map(id=>['uc-pelvis/'+id,'in situ · collecting duct']),['uc-pelvis/uc-fornix','in situ'],
+  ['uc-ureter/uc-overview','papillary frond'],['uc-ureter/uc-wall','papillary frond'],['uc-ureter/uc-lamina','papillary frond'],
+  ['uc-ureter/uc-muscle','desmoplastic stroma'],['uc-ureter/uc-deep','invasive nest'],['uc-ureter/uc-situ','flat margin'],
+  ['uc-ureter/uc-mimic','Von Brunn nest'],['uc-ureter/uc-marker','invasive nest'],
+  ['uc-bladder/uc-overview','papillary frond'],['uc-bladder/uc-wall','papillary frond'],['uc-bladder/uc-lamina','invasive nest'],
+  ['uc-bladder/uc-muscle','invasive nest'],['uc-bladder/uc-deep','invasive nest'],['uc-bladder/uc-situ','carcinoma in situ'],
+  ['uc-bladder/uc-mimic','in situ · von Brunn nest'],['uc-bladder/uc-marker','carcinoma in situ'],
+  ['uc-bladder/uc-denuded','carcinoma in situ'],['uc-bladder/uc-benign-nest','Von Brunn nest'],
+  ['uc-urethra/uc-overview','papillary frond'],['uc-urethra/uc-wall','desmoplastic stroma'],['uc-urethra/uc-lamina','papillary frond'],
+  ['uc-urethra/uc-muscle','desmoplastic stroma'],['uc-urethra/uc-deep','desmoplastic stroma'],
+  ...['uc-situ','uc-mimic','uc-marker'].map(id=>['uc-urethra/'+id,'in situ · prostatic duct']),
   ['Microfollicles','colloid'],['Follicular cells','follicular cells'],
   ['Angioinvasion','tumor thrombus · colloid'],['Tumor thrombus','endothelium over tumor thrombus'],
   ['Cerebellar margin','cerebellar margin'],['Sheets of small blue cells','small blue cells'],
@@ -692,6 +709,16 @@ const probes=new Map([
   ['endocarditis/attachment',[41.77,455.8]],
   ['sm/flank-skin',[157.04,693.315]],['mastocytoma/follicle-displacement',[157.9,693.09]],
   ['cmtc/multifocal-cmtc',[-22.1,270]],['fap/multifocal-cmtc',[-22.1,270]],
+  // These center on the wall beside a tumor, on fat or muscle among its nests,
+  // or on the lumen beside carcinoma in situ.
+  ['uc-pelvis/uc-wall',[69.832,750.53]],['uc-pelvis/uc-situ',[77.375,739.988]],
+  ['uc-pelvis/uc-marker',[77.779,739.496]],['uc-pelvis/uc-fornix',[78.392,741.817]],
+  ['uc-ureter/uc-wall',[51.85,796.2]],['uc-ureter/uc-deep',[54.451,801.697]],
+  ['uc-ureter/uc-situ',[49.932,808.94]],['uc-ureter/uc-marker',[54.469,801.685]],
+  ['uc-bladder/uc-overview',[8.7,876.36]],['uc-bladder/uc-wall',[4.725,870]],['uc-bladder/uc-muscle',[6.888,868.593]],
+  ['uc-bladder/uc-deep',[10.773,865.887]],['uc-bladder/uc-situ',[-3.397,890.811]],['uc-bladder/uc-denuded',[-5.434,890.403]],
+  ['uc-urethra/uc-overview',[-58.388,911.851]],['uc-urethra/uc-wall',[-55.835,911.128]],['uc-urethra/uc-deep',[-57.477,909.506]],
+  ['uc-urethra/uc-situ',[-41.305,897.169]],['uc-urethra/uc-marker',[-41.001,897.232]],
   ['ecd/knees',[105,1180]],['ecd/perirenal-tissue',[112.8,752]],
   ['rdd/neck-nodes',[52.047,203.685]],['rdd/plasma-cells',[52.1525,203.6302]],
   ['rdd/dural-plaque',[-40.1533,18.3]],
@@ -734,7 +761,7 @@ for(const c of selected){
       const probe=probes.get(c.id+'/'+st.id);
       const x=probe?probe[0]*1000:thigh?(superficial?164500:145000):chest?-77000:tuft?-100377:st.x*1000,
         y=probe?probe[1]*1000:thigh?(superficial?1070000:1080000):chest?539000:tuft?752145:st.y*1000,tag=c.id+' / '+st.t+' / '+sex;
-      const target=c.id==='pdac'&&pdacAnatomy.get(st.id);
+      const target=adjacent.get(c.id+'/'+st.id);
       if(target){
         E.setPathology(c.id);
         const q=E.identify(x,y,0.25);
@@ -1012,6 +1039,23 @@ for(const [id,other,labels,fields] of [
   for(const name of fields){
     const views=pair.map(c=>{const {x,y,w,h,pl}=c.stops.find(s=>key(s)===name);return [x,y,w,h,pl]});
     assert.deepEqual(views[0],views[1],name)
+  }
+}
+// The sites of one disease share the findings and their field widths, so that
+// the reader compares walls at one magnification. Each has its own place.
+{
+  const sites=cases.filter(c=>c.compareSite),shared=['uc-overview','uc-wall','uc-papillary','uc-cells','uc-lamina','uc-muscle','uc-deep','uc-situ','uc-mimic','uc-marker'];
+  assert.deepEqual(sites.map(c=>c.id),['uc-pelvis','uc-ureter','uc-bladder','uc-urethra']);
+  assert.deepEqual(sites.map(c=>c.compareLabel),['Pelvis','Ureter','Bladder','Urethra']);
+  for(const c of sites){
+    assert.equal(c.compareGroup,'urothelial');assert.equal(c.sex,1);
+    assert.deepEqual(c.stains,['gata3','ck7','ck20','p53']);
+    assert.deepEqual(c.stops.slice(0,shared.length).map(s=>s.id),shared,c.id)
+  }
+  for(const id of shared.filter(id=>id!=='uc-situ'&&id!=='uc-marker')){
+    const views=sites.map(c=>c.stops.find(s=>s.id===id));
+    assert.equal(new Set(views.map(s=>s.w)).size,1,id+' width');
+    assert.equal(new Set(views.map(s=>s.pl+':'+s.x+':'+s.y)).size,sites.length,id+' places')
   }
 }
 // Only tryptase is shared. The CD25 example is confined to systemic disease.

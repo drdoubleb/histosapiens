@@ -7,8 +7,8 @@ function sccRete(oral,t){
   return (330+60*sin(TAU*t/260+3*vnoise(t/700,1,391)))*(oral?0.55:0.42)
 }
 // Rasterize the nests once. The grid also serves the cell-centre tests.
-function sccNestGrid(paths,x0,x1,y1,step){
-  const sh=mkShape([x0,0,x1,0,x1,y1,x0,y1],169,step);
+function sccNestGrid(paths,x0,x1,y1,step,y0=0,band=169){
+  const sh=mkShape([x0,y0,x1,y0,x1,y1,x0,y1],band,step);
   sh.d.fill(sh.band);
   for(const path of paths)for(let i=0;i<mx(1,path.length-3);i+=3){
     const [a,b,r,c=a,e=b,f=r]=path.slice(i),dx=c-a,dy=e-b,L=hyp(dx,dy),
@@ -16,7 +16,7 @@ function sccNestGrid(paths,x0,x1,y1,step){
       top=mx(0,floor((mn(b,e)-w-sh.y0)/h)),bottom=mn(sh.ny,(mx(b,e)+w-sh.y0)/h);
     for(let j=top;j<bottom;j++)for(let k=left;k<right;k++){
       const u=sh.x0+k*h-a,v=sh.y0+j*h-b,p=j*sh.nx+k,
-        d=L?ucap((u*dy-v*dx)/L,(u*dx+v*dy)/L,r,f,L):r-hyp(u,v);
+        d=L>abs(r-f)?ucap((u*dy-v*dx)/L,(u*dx+v*dy)/L,r,f,L):r<f?f-hyp(u-dx,v-dy):r-hyp(u,v);
       sh.d[p]=sMin(sh.d[p],-d,24)
     }
   }

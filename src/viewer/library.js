@@ -150,14 +150,22 @@ function openCase(c,index=0){
 
 // Change the tissue without moving the camera. Related cases share finding
 // IDs at matched fields. A compareId can pair different public links.
-// A one-sided finding becomes an exact view.
+// A one-sided finding becomes an exact view. A group compared by site shows
+// one disease in several organs, so there the camera goes to the same finding
+// in the other organ, or to its first, and the stain stays.
+const bySite=c=>!!c?.compareSite;
 function compare(show,c=caseView){
   const id=show?c?.id||tour[cur]?.path:'';
   if(id===undefined||pathology===id)return;
   if(c!==caseView){
-    const old=tour[cur];
+    const old=tour[cur],match=old?.compareId||old?.id;
     selectRoute(false,c);
-    const match=old?.compareId||old?.id;
+    if(bySite(c)){
+      const method=stain;
+      if(small()&&!bare())togglePanel();
+      go(Math.max(0,tour.findIndex(st=>(st.compareId||st.id)===match)));
+      return setSlideCase(id,method)
+    }
     cur=tour.findIndex(st=>(st.compareId||st.id)===match&&st.pl===plane);
     if(cur>=0){
       markStop();
@@ -170,8 +178,8 @@ function compare(show,c=caseView){
   if(small()&&!bare())togglePanel()
 }
 // In the collapsed view keep a one-tap toggle for a single diagnosis.
-// Larger comparisons use the sidebar's catalogue order and compare()
-// so that changing tissue never starts a new tour or reframes the field.
+// Larger comparisons use the sidebar's catalogue order and compare(),
+// so that both controls treat the field in the same way.
 function closeQuickChoices(){
   if(!quickMenu)return;
   const {trigger,panel}=quickMenu;
@@ -184,7 +192,7 @@ function buildQuickChoices(choices){
   for(const c of [...choices,null]){
     const b=document.createElement('button');
     b.dataset.compare=c?.id||'';
-    b.textContent=c?c.name+(c.detail?' · '+c.detail:''):$('showNormal').textContent;
+    b.textContent=!c?$('showNormal').textContent:bySite(c)?c.compareSite:c.name+(c.detail?' · '+c.detail:'');
     b.setAttribute('aria-pressed',String(pathology===b.dataset.compare));
     b.onclick=()=>{
       closeQuickChoices();
@@ -303,15 +311,16 @@ function setSlideCase(id,value=stain){
   }
   if(c){
     $('caseTitle').textContent=c.name+(c.detail?' · '+c.detail:'');
-    const choices=comparisonGroups.get(c)||[c];
+    const choices=comparisonGroups.get(c)||[c],sites=bySite(c);
     $('comparison').classList.toggle('multi',choices.length>2||c.compareGroup==='bone-density');
-    $('comparison').classList.toggle('matched',!!c.normalCase&&choices.length>1);
+    $('comparison').classList.toggle('matched',(sites||!!c.normalCase)&&choices.length>1);
+    for(const el of [$('comparison'),quickChoices])el.setAttribute('aria-label',sites?'Compare sites':'Compare the same field');
     comparisonButtons.forEach((b,i)=>{
       const item=choices[i];
       b.hidden=!item;
       b.dataset.compare=item?.id||'';
       b.textContent=!item?'':choices.length===1&&!c.normalCase?'Pathology':item.compareLabel||item.short;
-      b.title=item?.name||'';
+      b.title=!item?'':item.name;
       b.setAttribute('aria-pressed',String(id===item?.id))
     });
     $('showNormal').textContent=normal;
@@ -321,7 +330,7 @@ function setSlideCase(id,value=stain){
       quickCase.setAttribute('aria-controls',quickChoices.id);
       quickCase.setAttribute('aria-expanded','false');
       quickCase.textContent=current;
-      quickCase.title='Compare diagnoses, currently '+current
+      quickCase.title='Compare '+(sites?'sites':'diagnoses')+', currently '+current
     }else{
       quickCase.removeAttribute('aria-controls');
       quickCase.removeAttribute('aria-expanded');

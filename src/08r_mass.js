@@ -55,6 +55,7 @@ function renalCAIX(x,y,px,wall,strength,n){
 // cytoplasm can be weak and variable with the assay.
 function renalTubuleDAB(x,y,px,prox,duct,cell,hn,uptake){
   const kit=stainMode==='cd117',ck=stainMode==='ck7';
+  if(stainMode==='gata3')return duct?mix(0.085*cell,(0.42+0.26*uptake)*sstep(0.08,0.98,hn),det(px,1.72,5.5)):0;
   if(kit?duct:ck?prox:!prox)return 0;
   const f=det(px,1.72,5.5),n=f*sstep(0.08,0.98,hn),
     grain=secFibre*speck(x*0.75+y*0.31,y*0.75-x*0.31),
@@ -62,5 +63,5 @@ function renalTubuleDAB(x,y,px,prox,duct,cell,hn,uptake){
   return cell*(1-0.88*n)*c01(amount*(0.9+0.1*f+0.28*grain+0.26*(vnoise(x/17,y/14,15704)-0.5)))
 }
 function renalCortexMean(){
-  return stainMode==='amacr'?0.306:stainMode==='ck7'?0.161:0.153
+  return stainMode==='amacr'?0.306:stainMode==='ck7'?0.161:stainMode==='gata3'?0.004:0.153
 }

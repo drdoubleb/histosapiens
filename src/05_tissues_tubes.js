@@ -440,9 +440,9 @@ function uroLips(bl,u,points,blend=1.5,rise){
 function flatUro(x,y,px,g,o,md){
   gOrg=o.name;
   if(g<0){gLab='Lumen';return}
-  if(px>=o.cut){gLab=o.mucName||'Mucosa';oE+=o.mE;oH+=o.mH;return}
+  if(px>=o.cut){gLab=o.mucName||'Mucosa';oE+=o.mE;oH+=o.mH;if(immuneStain)uroBand(g,64,px);return}
   mucUro(g<64?sarc(o.sh,x/1000,y/1000)*1000:0,g,px,x,y,o.tm,o.lips,md);
-  const w=det(px,o.cut*0.35,o.cut);if(w<1){oH=mix(o.mH,oH,w);oE=mix(o.mE,oE,w);oR*=w}
+  const w=det(px,o.cut*0.35,o.cut);if(w<1){oH=mix(o.mH,oH,w);oE=mix(o.mE,oE,w);oR*=w;if(immuneStain)uroBand(g,64,px)}
 }
 function mucUro(t,gm,px,x,y,tm,lips,md,jit=0.85){
   if(gm<0){gLab='Lumen';return}
@@ -471,7 +471,9 @@ function mucUro(t,gm,px,x,y,tm,lips,md,jit=0.85){
       const h=h2(c,2,149),pair=width>24&&h2(c,1,149)<0.17,
         a=pair?3.4:4.1+h,dy=gm-6.5-h;
       gLab='Umbrella cell';oE+=0.6-(abs(f)>0.47?0.2:0);
-      oH+=0.05+mix(0.15,nucl(pair?abs(u)-5:u,dy,a,3.1,1,0,px,1.5,0.7),det(px,1.5,6));return}
+      oH+=0.05+mix(0.15,nucl(pair?abs(u)-5:u,dy,a,3.1,1,0,px,1.5,0.7),det(px,1.5,6));
+      if(immuneStain)uroMark(2,h2(c,3,149),nM,det(px,1.5,6));
+      return}
     // Five staggered rows fit between the umbrella cells and the
     // basement membrane. Keep their centres clear of both boundaries.
     gLab='Urothelium';
@@ -485,7 +487,9 @@ function mucUro(t,gm,px,x,y,tm,lips,md,jit=0.85){
       const r=mn(2.75,mn(cellInr(vI,vJ,9.8,0.78*0.85,141)-0.2,mn(z-vDy,49-z+vDy)-0.12));
       n=nucl(vDx,vDy,mn(r,basal?2:2.4),r,1,0,px,1.75,0.5)}
     oE+=0.42-0.22*line(vB,0.4,px)*det(px,1,4);
-    oH+=0.06+(basal?0.1:0)+mix(0.19,n,w);return}
+    oH+=0.06+(basal?0.1:0)+mix(0.19,n,w);
+    if(immuneStain)uroMark(basal?0:1,h2(vI,vJ,144),n?nM:0,w);
+    return}
   gLab='Lamina propria';
   if(px<8){voro(x,y,110,0.9,142);if(h2(vI,vJ,143)<0.4&&vF<9){gLab='Capillary';if(vF>6.5){oE+=0.5;oH+=0.4}else oR+=rbcM(x,y,px,146,0.7)*1.3;return}}
   fibro(x,y,px,0.5,147);cellsN(x,y,px,22,0.2,2.3,1.9,0.2,148);
@@ -1046,7 +1050,7 @@ function tube(x,y,px,d,o){
       if(muc===mucSqA&&arcD<2||esoK<1&&(muc===mucSquam||muc===mucAnal||muc===mucEso||muc===mucSqA)){   // a squamous lining that is thinner here, or lies on the fibrous lamina of an airway:
         const k=mn(1,330*esoK/tm),k1=mn(1,330/tm),w=muc===mucSqA?sstep(0,2,arcD):1,lH=mix(0.012,0.106,w),lE=mix(0.44,0.303,w);   // so much of the band is epithelium, and the rest is the lamina under it
         mH+=k*0.284+(1-k)*lH-k1*0.284-(1-k1)*0.106;mE+=k*0.416+(1-k)*lE-k1*0.416-(1-k1)*0.303}
-      oH+=bH;oE+=bE;return}
+      oH+=bH;oE+=bE;if(immuneStain&&muc===mucUro)uroBand(gm,64,px);return}
     mcH=mH;mcE=mE;
     if(mj&&mj.lip&&(muc===mucSmall?sm>5022.5*62&&sm<5059.5*62:md<220))papillaMuc(sm,gm,px,x,y,muc===mucSmall,o.gob,md);
     else if(muc===mucSmall){
@@ -1060,7 +1064,7 @@ function tube(x,y,px,d,o){
     else if(muc===mucEndo)mucEndo(sm,gq,px,x,y,tmM,o.sh);
     else if(rectEdge)mucColon(sm,gq,px,x,y,tmM,rectEdge);
     else muc(sm,gq,px,x,y,tmM);
-    const w=det(px,cut*0.35,cut);if(w<1){oH=mix(bH,oH,w);oE=mix(bE,oE,w);oR*=w}
+    const w=det(px,cut*0.35,cut);if(w<1){oH=mix(bH,oH,w);oE=mix(bE,oE,w);oR*=w;if(immuneStain&&muc===mucUro)uroBand(gm,64,px)}
     return}
   if(g<tm+tsm){
     if(rg){const zs=g-tm,P=o.cP,kq=(s-(o.cS||0))/P,fs=(kq-floor(kq)-0.5)*P,hy=(tsm-420)/2,rr=380;
