@@ -17,7 +17,7 @@ register([
       front('uc-papillary',72,747.6,'Fused papillae','Slender cores with congested capillaries branch through broad sheets of carcinoma. Neighboring papillae have fused, leaving a few narrow clefts.'),
       front('uc-cells',72,747.6,'High-grade nuclei','Nuclei vary in size, shape and chromatin, and the cells no longer mature toward the surface. Look for mitoses and shrunken, red apoptotic cells.'),
       front('uc-lamina',74.4,746.3,'Loss of the wall','Broad, irregular nests in scar have replaced the lamina propria and muscle. The pockets of fat among them belong to the renal sinus.'),
-      front('uc-muscle',76.35,743.7,'Sinus fat beneath a calyx','The muscle at the top belongs to the adjoining calyx and is intact. Tumor has crossed the pelvic wall nearby and spreads through the sinus fat below it. Tumor in this fat is pT3.'),
+      front('uc-muscle',76.35,743.7,'Sinus fat beneath a calyx','The muscle at the top belongs to the adjoining calyx. Tumor has crossed the pelvic wall nearby and spreads through the sinus fat beneath it. At the left, small clusters reach the muscle from outside. Tumor in this fat is pT3.'),
       front('uc-deep',77.6,745.5,'Into the kidney','Nests and thin cords cross scarred medulla and approach the glomeruli. Trapped tubules narrow and close at their ends. Invasion of the renal parenchyma is also pT3.'),
       front('uc-situ',77.4,740,'Carcinoma in situ on the papilla','Flat carcinoma covers the papilla and extends down several collecting ducts. The ducts keep their course and the medulla between them is unchanged. Such spread alone does not count as renal invasion.',{w:4500,site:'Carcinoma in situ'}),
       front('uc-mimic',76,739.8,'Collecting ducts filled with carcinoma','Large dark nuclei replace the lining of the ducts and nearly close their lumens. The contours are smooth, and the adjacent loops and vessels run undisturbed. Compare the ragged nests and scar in the invasive tumor.'),
@@ -43,7 +43,7 @@ register([
     ]},
   {...shared,id:'uc-bladder',name:'Urothelial carcinoma of the bladder',short:'Bladder carcinoma',compareLabel:'Bladder',compareSite:'Bladder',
     detail:'With carcinoma in situ',
-    aliases:terms+'bladder cancer MIBC muscle-invasive detrusor muscularis propria perivesical fat pT3a TURBT denuding cystitis von Brunn nests cystitis cystica urine cytology',
+    aliases:terms+'bladder cancer MIBC muscle-invasive detrusor muscularis propria perivesical fat pT3a TURBT denuding cystitis clinging von Brunn nests cystitis cystica urine cytology',
     summary:'A high-grade papillary tumor invades the detrusor and reaches the surrounding fat. Separate flat carcinoma in situ lies on the floor of the bladder. Trace both, then compare the same carcinoma in the renal pelvis, ureter and male urethra.',
     stops:[
       front('uc-overview',3,881,'Urinary bladder','A papillary tumor grows from the dome through the thick detrusor into fat. Flat carcinoma in situ on the floor of the bladder is almost invisible at this power.',{h:33000,site:'Urothelial carcinoma',at:[9.5,872]}),
@@ -56,7 +56,7 @@ register([
       front('uc-situ',-3.4,890.85,'Flat carcinoma in situ','Crowded dark nuclei replace the full thickness of a flat lining. Dilated vessels and inflammation lie beneath it, and such areas can look red at cystoscopy.',{w:900,site:'Carcinoma in situ'}),
       front('uc-mimic',-2.3,891.08,'Carcinoma in a von Brunn nest','Carcinoma in situ extends from the surface into a von Brunn nest. The nest keeps a smooth contour, so this remains in situ disease. Compare the irregular nests in the detrusor.'),
       front('uc-marker',-1.25,891.03,'CK20 where carcinoma in situ begins','CK20 fills the carcinoma from base to surface on the left. In the normal urothelium on the right it is limited to umbrella cells. Switch to p53, which also changes at this border.',{w:420,stain:'ck20'}),
-      front('uc-denuded',-5.4,890.38,'Denuded surface','Poorly cohesive tumor cells have come away, leaving a few on the basement membrane. The loose cells can appear in urine cytology. When a biopsy looks inflamed and bare, search its edges and any nests for carcinoma.',{w:500}),
+      front('uc-denuded',-5.4,890.38,'Denuded surface','Poorly cohesive tumor cells have come away. A few still cling to the basement membrane, singly or in short rows. The loose cells can appear in urine cytology. When a biopsy looks inflamed and bare, search its edges and any nests for carcinoma.',{w:500}),
       front('uc-benign-nest',-0.5,891.15,'Benign von Brunn nest','This nest beneath normal urothelium has small even nuclei and a central space, the pattern of cystitis cystica. Compare its cells with those of the involved nest.',{w:420})
     ]},
   {...shared,id:'uc-urethra',name:'Urothelial carcinoma of the male urethra',short:'Urethral carcinoma',compareLabel:'Urethra',compareSite:'Male urethra',

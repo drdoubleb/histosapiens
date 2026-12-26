@@ -57,6 +57,19 @@ for(const [id,x,y,tissue,share] of [
     if(q.part==='Detrusor muscle'){use('');assert.deepEqual(at(x,y,1),q)}}
   assert(depth.filter(v=>!v).length>40&&depth.some(Boolean),depth.length)
 }
+// Where the surface is bare, single cells still cling to the basement membrane
+// in several short rows, and loose cells lie in the lumen above.
+{
+  use('uc-bladder');
+  let y=890.2,rows=0,held=0,n=0,before=false;
+  for(let x=-5.72;x<-5.08;x+=0.002){
+    for(y-=0.04;at(x,y,1).part!=='Lamina propria';y+=0.001);
+    const cell=at(x,y-0.006,1).part==='Urothelial carcinoma in situ';
+    n++;if(cell)held++;if(cell&&!before)rows++;before=cell}
+  between(held/n,0.2,0.6,'clinging cells');
+  assert(rows>=5,rows);
+  between(shares('uc-bladder',-5.35,890.29,0.24)(/shed cells/),0.02,0.2,'shed cells')
+}
 // Kidney: carcinoma fills ducts of the papilla. The loops and vessels between
 // them keep their share of the field and there is no scar.
 {

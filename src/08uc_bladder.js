@@ -108,14 +108,58 @@ const ucCisAt=25600,ucCisEnd=3000,
   ucCisNests=[[-1990,58,30,-1930,215,72],[-1930,215,72,-1845,318,58],[-1540,240,88,-1430,305,70],[-1130,176,57,-1130,176,57],[2250,60,26,2290,205,81]],
   ucOldNests=[[-3780,214,94,-3690,232,83],[-3420,60,24,-3440,190,62],[-3290,300,69,-3235,268,60],[3420,205,77,3490,245,66]];
 function ucCisThick(k){
-  const bare=sstep(640,860,k)*sstep(1790,1560,k);
-  return mix(mix(72+42*vnoise(k/240,5,9671)+20*(vnoise(k/57,6,9672)-0.5),64,sstep(ucCisEnd-170,ucCisEnd,abs(k))),
-    25*sstep(0.45,0.58,vnoise(k/71,7,9673)),bare)
+  return mix(72+42*vnoise(k/240,5,9671)+20*(vnoise(k/57,6,9672)-0.5),64,sstep(ucCisEnd-170,ucCisEnd,abs(k)))*
+    (1-sstep(655,770,k)*sstep(1775,1660,k))
 }
-function ucCisMass(k,g){
+// Depth beneath the surface. Where the lining breaks off, cells come away
+// whole and leave lumps around the centers of those that remain.
+function ucCisTop(k,g){
+  const d=ucCisThick(k)-64+g;
+  if(k<600||k>1830)return d;
+  const p=floor(k/ucSize),q=floor(g/ucSize);
+  let best=-20;
+  for(let j=q-1;j<=q+1;j++)for(let i=p-1;i<=p+1;i++){
+    const h=hi(i,j,9612),a=(i+0.5+((h&65535)/65536-0.5)*ucJit)*ucSize,b=(j+0.5+((h>>>16)/65536-0.5)*ucJit)*ucSize;
+    if(b<60.5&&64-b<ucCisThick(a)*1.1-13+16*h2(i,j,9754))best=mx(best,7.7-hyp(k-a,g-b))
+  }
+  return mix(d,best,sstep(600,650,k)*sstep(1830,1780,k))
+}
+// On the bare stretch single cells cling to the basement membrane or stand in
+// short rows, each a dome of its own height. y is the height above it.
+function ucClingAt(i){
+  const at=(i+0.5+0.36*(h2(i,1,9755)-0.5))*13.6;
+  return at<775||at>1655||vnoise(i/3.1,3,9756)<0.6&&h2(i,4,9755)>0.07?NaN:at
+}
+function ucClingLean(i){return 0.5*(h2(i,1,9755)-0.5)}
+function ucCling(k,y,px){
+  if(px>20||y>23+px)return false;
+  const p=floor(k/13.6);
+  let e=-1e3,n=0,x=1e3,next=1e3,w=0,mid=0,half=0;
+  for(let i=p-1;i<=p+1;i++){
+    const at=ucClingAt(i);
+    if(at!==at)continue;
+    const H=12.5+9.5*h2(i,2,9755),m=(0.3+0.12*h2(i,1,9755))*H,W=6.1+2.5*h2(i,3,9755),X=k-at-ucClingLean(i)*y,
+      d=(1-hyp(X/W,(y-m)/(H-m)))*mn(W,H-m);
+    e=mx(e,d);
+    // Cells that overlap meet halfway between their centers.
+    if(d>-px&&abs(X)<abs(x)){next=x;x=X;n=i;w=W;mid=m;half=H-m}else if(d>-px&&abs(X)<abs(next))next=X
+  }
+  const m=aa(e+0.45*speck(k/5,y/5),px);
+  if(m<=0||x===1e3)return false;
+  const a=h2(n,5,9755),b=h2(n,6,9755),up=mid+0.8,own=ucClingAt(n)+ucClingLean(n)*up;
+  let room=1e3;
+  for(const i of [n-1,n+1]){const at=ucClingAt(i);if(at===at)room=mn(room,abs(at+ucClingLean(i)*up-own)/2-0.7)}
+  const turn=room<99?0:1.5*(b-0.5),
+    h=nucl(x,y-up,mn(mn(w-1.5,room),4+2.1*a),mn(mn(half-1.7,up-1),3.5+1.9*b),cos(turn),sin(turn),px,1.9+0.5*b,0.5);
+  gLab=ucSitu;
+  oE=(0.42-0.1*mn(1,h)-0.1*line((abs(next)-abs(x))/2,0.35,px))*m;oH=(0.2+0.05*speck(k/3.6,y/3.9))*m+h;
+  if(immuneStain){ucMark(k-x,64-up,n,0,nM,1,0,true);oMarker*=m}
+  return true
+}
+function ucCisMass(k,g,top=ucCisTop(k,g)){
   const n=ucBrunn(ucCisNests,k,g);
   if(abs(k)>ucCisEnd+26)return n;
-  const flat=mn(64-g,ucCisThick(k)-64+g);
+  const flat=mn(64-g,top);
   return n> -40&&flat> -40?sMax(n,flat,18):mx(n,flat)
 }
 // A nucleus also needs room beside the first normal cells.
@@ -137,17 +181,18 @@ function ucCis(x,y,px,d,o){
   if(a>4500)return false;
   gOrg='Urinary bladder';
   const inside=a<ucCisEnd+26&&!(g>=0&&g<64&&a>ucCisEnd-30&&ucNormalCell(t,g,s=>ucCisEnd-abs(s-ucCisAt)));
-  if(inside&&g<64&&64-g>=ucCisThick(k)){
-    // Loose cells drift off where the surface is bare.
-    if(g<30&&ucShed(k,g,px,ucCisShed))return;
-    if(g<0)return false;
-    gLab='Lumen';return
-  }
   if(g<0&&!inside)return false;
-  const m=inside?ucCisMass(k,g):ucBrunn(ucCisNests,k,g),e=ucScallop(k,g,m,0.35);
+  const top=inside&&g<80?ucCisTop(k,g):1e3,
+    m=top< -14&&g<64?-14:inside?ucCisMass(k,g,top):ucBrunn(ucCisNests,k,g),e=ucScallop(k,g,m,0.35);
   if(e>0){
     ucCells(o,k,g,px,g<84?mn(e,mx(0.5,ucCisEnd-a-10)):e,ucCisRoom,'Urothelial carcinoma in situ'+(g>72?' · von Brunn nest':''),0);
     return
+  }
+  if(g<64&&top<64-g){
+    // Loose cells drift off where the surface is bare.
+    if(k>740&&k<1690&&ucCling(k,64-g,px)||g<30&&ucShed(k,g,px,ucCisShed))return;
+    if(g<0)return false;
+    gLab='Lumen';return
   }
   flatUro(x,y,px,inside?mx(g,64.5):g,wall,1500);
   if(g<64&&!inside)return;
