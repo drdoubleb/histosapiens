@@ -6,7 +6,6 @@ function addSLCT(ov){
     [-39.7,844.1],[-39.4,847.4],[-39,850.7],[-43.9,852.7],[-53.2,851.8],
     [-59.9,849.2],[-63.4,844.5],[-64.6,838.2]],0.6,false,0.14);
   NEW(add('Right ovary',sh,0.15,slctTumor,{ov,path:'slct',sex:0,tcl:slctPrepare}));
-  addOvarianTumors(ov,sh)
 }
 const SLCT='Sertoli–Leydig cell tumor · ';
 // A single heterologous focus. Trace the basement membrane of each gland
@@ -91,7 +90,7 @@ function slctEdge(x,y,loose){
 }
 // Pass around native follicles and medullary vessels by the side on
 // which each centre falls. Match the lattices and radii used by ovary().
-function slctMargin(x,y,dep,o,push=0){
+function slctMargin(x,y,dep,o,pushX=0,pushY=0){
   const depth=-1000*sdf(o.ov,x/1000,y/1000);
   if(depth<0)return dep;
   let r=0;
@@ -110,7 +109,7 @@ function slctMargin(x,y,dep,o,push=0){
     if(r<=14||-1000*sdf(o.ov,a,b)<=1812+r||!ovarianClear(-40-a,b-846,r/1000))return dep
   }
   const t=vF-r-2;
-  return sdf(o.sh,(x-vDx+push)/1000,(y-vDy)/1000)>0?mn(dep,t):mx(dep,-t)
+  return sdf(o.contour||o.sh,(x-vDx+pushX)/1000,(y-vDy+pushY)/1000)>0?mn(dep,t):mx(dep,-t)
 }
 function slctTumor(x,y,px,d,o){
   let dep=-1000*d;

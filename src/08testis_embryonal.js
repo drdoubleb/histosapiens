@@ -9,10 +9,12 @@ function embryonalLumen(x,y){
     a=atan2(vDy,vDx);
   return hyp(vDx,vDy*(1.17+0.25*z))-r*(0.89+0.16*cos(4*a+4*z)+0.13*sin(3*a))
 }
-function embryonalField(x,y,px,room){
-  const label='Embryonal carcinoma · ',tone=vnoise(x/249,y/313,16242),
-    // Patches of necrosis merge into a larger hemorrhagic focus.
-    dist=mn(hyp(x-9080,(y-955143)*0.68)-1082,hyp(x-14390,(y-960719)*1.19)-1282),
+function embryonalField(x,y,px,room,label='Embryonal carcinoma · ',variant=''){
+  const tone=vnoise(x/249,y/313,16242),embolus=variant==='embolus',
+    // Necrosis lies within the embryonal portion of each primary.
+    dist=variant==='mixed'?
+      mn(hyp(x-8120,(y-953243)*0.79)-1392,hyp(x-9310,(y-965749)*0.88)-1561):
+      mn(hyp(x-9080,(y-955143)*0.68)-1082,hyp(x-14390,(y-960719)*1.19)-1282),
     gap=dist+573*(tone-0.5)+145*(vnoise(x/68,y/85,16243)-0.5)+(px<84?24*speck(x/17,y/24):0);
   if(gap<0){
     if(gap< -138&&vnoise(x/501,y/341,16244)>0.62+(px<201?0.09*speck(x/65,y/62):0)){
@@ -24,9 +26,9 @@ function embryonalField(x,y,px,room){
     dying=sstep(115,0,gap);
   gLab=label+'primitive cells';
   if(w){
-    unitBorder(x+43*cos(y/105)+18*sin(y/32),y+46*sin(x/111)+14*cos(x/52),298,0.9,16245,78,1);
-    const septum=vBS+9-17*sstep(0.25,0.78,tone),vessel=vB+2-9*tone,
-      wall=sMax(embryonalLumen(x,y),14-mn(room,septum),8),
+    if(!embolus)unitBorder(x+43*cos(y/105)+18*sin(y/32),y+46*sin(x/111)+14*cos(x/52),298,0.9,16245,78,1);
+    const septum=embolus?100:vBS+9-17*sstep(0.25,0.78,tone),vessel=vB+2-9*tone,
+      wall=embolus?100:sMax(embryonalLumen(x,y),14-mn(room,septum),8),
       space=mn(mn(room,gap),mn(septum,wall));
     if(septum<0){
       if(septum< -3&&vessel<0){
@@ -81,5 +83,49 @@ function embryonalField(x,y,px,room){
   if(oct||cd)oH*=(oct?0.665+0.335*fine:0.763+0.17*fine);
   if(dying){
     oH*=1-0.45*dying;oE+=0.148*dying;oMarker*=1-0.91*dying
+  }
+}
+
+// A cohesive plug in a venule away from the primary mass. Follow the
+// flattened endothelium around the residual lumen and over the attachment.
+// Both cases have an embolus of the embryonal component.
+function testisVenousInvasion(x,y,px,dx,dy,mixed,room){
+  const a=mixed?0.8*dx-0.6*dy:0.6*dx+0.8*dy,
+    b=mixed?0.8*dy+0.6*dx:0.6*dy-0.8*dx,
+    u=a+4.6*sin(b/17),v=b+19+6.9*sin(a/32)+2.4*sin((a-b)/17),
+    th=atan2(1.34*v,0.81*u),r=hyp(0.81*u,1.34*v)+4.1*sin(3*th)+2.7*cos(5*th),
+    side=82-r,fine=det(px,1.2,5),label='Embryonal carcinoma · ';
+  if(side< -9){
+    const c=a+23,d=b-83,t=hyp(c,1.1*d);
+    if(t<27){
+      vesselRing(x,y,px,c,d,t,27,8.6,16292);
+      gLab=label+'adjacent arteriole'
+    }else{
+      fibro(x,y,px,0.49,16293);cellsN(x,y,px,13.94,0.37,2.52,1.97,0.24,16294);
+      const fade=sstep(0,24,room);
+      oH=mix(0.03,oH,fade);oE=mix(0.28,oE,fade);
+      gLab=label+'perivascular stroma'
+    }
+  }else if(side<1.6){
+    const endo=side> -1.74;
+    oE=endo?0.415:0.586+0.069*cos(1.31*side);
+    oH=0.049+mix(endo?0.218:0.093,
+      endo?ringN(th,82,side,0,24,1.31,5.39,px,1.96,0.24,16295):
+        ringN(th,87,side,-4.9,19,1.32,6.11,px,1.79,0.22,16296),fine);
+    gLab=label+(endo?'endothelium':'venous wall')
+  }else{
+    const k=mixed?-1:1,
+      plug=sMax(47-hyp(0.82*u+14,v-k*15),29-hyp(u-38,1.11*v-k*2),19)
+        +5.2*sin(v/7+u/21)+2.91*sin(u/9);
+    if(plug>0){
+      embryonalField(x,y,px,mn(plug,side-1.6),label,'embolus');
+      gLab=label+'intravascular tumor'
+    }else{
+      const clot=sstep(16,0,-plug)*sstep(0.29,0.74,vnoise(x/21,y/13,16297)),
+        occ=0.17+0.59*sstep(-22,17,k*v+14*sin(u/13));
+      oE=0.074+0.39*clot;oH=0.014;
+      oR=mix(occ,fine?1.35*rbcM(x,y,px,16298,occ):0,fine)*(1-0.87*clot);
+      gLab=label+'venous lumen'
+    }
   }
 }

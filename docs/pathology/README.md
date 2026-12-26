@@ -710,6 +710,12 @@ Compare the simulations with published micrographs of [CIN1](https://pmc.ncbi.nl
 
 The right ovary has two comparison menus. The epithelial cases include two benign cystadenomas, a serous borderline tumor and three carcinomas. The other menu compares two germ cell tumors with two sex cord-stromal tumors. **Normal** restores the original ovary. Where the mass extends beyond it, Normal can show fat or a neighboring structure.
 
+Start with the [whole right ovary](https://www.drdoubleb.com/histosapiens/#case=ov-serous&finding=right-ovary). Find the large pale follicle on the right and use it as a landmark as you switch cases. The smooth serous cyst expands one pole and spares the folded corpus luteum beside it. The much larger mucinous cystadenoma replaces the corpus luteum. The largest locules bulge outward, giving the mass a scalloped contour.
+
+![Ten simulated tumors in the same 51 mm field of the right ovary, showing the varying amounts of preserved ovary, solid tumor and cyst contents](ovarian-growth.webp)
+
+These are individual examples in one plane of section. Size and position vary within each diagnosis. The overview stays fixed within each menu. The **Residual ovary** finding takes you to the edge of the selected tumor.
+
 On a phone, tap the diagnosis to see the other cases in its group. Tap the stain name to change the marker. The two ovarian menus and the [testicular group](#testicular-tumors) are shown below.
 
 ![The three phone comparison menus open over the serous borderline tumor, granulosa cell tumor and seminoma](gonadal-comparisons.jpg)
@@ -732,6 +738,8 @@ Compare published examples of [ciliated epithelium](https://pmc.ncbi.nlm.nih.gov
 
 ### Two carcinomas associated with endometriosis
 
+Open the [clear cell carcinoma at low power](https://www.drdoubleb.com/histosapiens/#case=ov-clear&finding=right-ovary). A pale nodule projects into the blood-filled cyst from one side. Select **EnOC** to see solid tumor wrapping around a smaller cyst and extending farther into the ovary. Compare these patterns with [paired MRI examples](https://pmc.ncbi.nlm.nih.gov/articles/PMC6388492/#Fig1) and a [cut section of clear cell carcinoma](https://pmc.ncbi.nlm.nih.gov/articles/PMC9184296/#fig0005).
+
 Find the [crowded glands of ovarian endometrioid carcinoma](https://www.drdoubleb.com/histosapiens/#case=ov-endometrioid&finding=ov-glands) (**EnOC**) and their elongated, pseudostratified nuclei. A [squamous morule](https://www.drdoubleb.com/histosapiens/#case=ov-endometrioid&finding=morule) provides another clue to the diagnosis. In the [clear cell carcinoma](https://www.drdoubleb.com/histosapiens/#case=ov-clear&finding=ov-cells) (**OCCC**), look for a hobnail nucleus projecting into a space lined by clear cells. Dense pink stroma separates the tubules and cysts.
 
 Try **ER** and **Napsin A** in each case. Here ER highlights nuclei in the endometrioid glands and Napsin A produces coarse cytoplasmic granules in the clear cell lining. Expression can vary. Read the panel together with the architecture.
@@ -745,6 +753,8 @@ In both examples the mass abuts an [endometriotic cyst](https://www.drdoubleb.co
 Compare published sections of [endometrioid carcinoma with endometriosis](https://pmc.ncbi.nlm.nih.gov/articles/PMC12712677/#fig-1), [squamous differentiation](https://pmc.ncbi.nlm.nih.gov/articles/PMC12712677/#fig-3), [ER in endometrioid glands](https://pmc.ncbi.nlm.nih.gov/articles/PMC12091818/#pone.0322744.g004) and [clear cell morphology and Napsin A](https://pmc.ncbi.nlm.nih.gov/articles/PMC13731727/#rcr270809-fig-0002).
 
 ### Sex cord-stromal tumors and dysgerminoma
+
+At [low power](https://www.drdoubleb.com/histosapiens/#case=agct&finding=right-ovarian-mass), the granulosa cell tumor follows the long axis of the ovary. Find the small [hemorrhagic focus](https://www.drdoubleb.com/histosapiens/#case=agct&finding=agct-hemorrhage) and the lighter cystic spaces in the solid tissue. Switch to [dysgerminoma](https://www.drdoubleb.com/histosapiens/#case=dysgerminoma&finding=right-ovarian-mass) and follow the pale septa between the broad lobules. Compare surgical specimens of [granulosa cell tumor with hemorrhage](https://pmc.ncbi.nlm.nih.gov/articles/PMC10265796/#Fig2) and [dysgerminoma](https://pmc.ncbi.nlm.nih.gov/articles/PMC9795100/#f2).
 
 In the [adult granulosa cell tumor](https://www.drdoubleb.com/histosapiens/#case=agct&finding=call-exner) (**AGCT**), find a microfollicle surrounding a tiny pink Call–Exner body. Some nuclei show [longitudinal grooves](https://www.drdoubleb.com/histosapiens/#case=agct&finding=grooves). Select **SLCT** to compare the cords and tubules of the [Sertoli–Leydig cell tumor](#ovarian-sertolileydig-cell-tumor). Both tumors show cytoplasmic inhibin in this panel. Compare normal granulosa cells in the remaining follicle.
 
@@ -796,7 +806,9 @@ This case opens on the female anatomy. Switching to the male anatomy shows norma
 
 ## Testicular tumors
 
-The five examples occupy the same site in the left testis. Start at the [edge of the mass](https://www.drdoubleb.com/histosapiens/#case=seminoma&finding=testis-margin) and switch to **Normal**. Follow the compressed seminiferous tubules outward until their round profiles return. The tunica albuginea and the opposite testis are preserved.
+Compare the [five masses in the left testis](https://www.drdoubleb.com/histosapiens/#case=seminoma&finding=left-testis). The small Leydig cell tumor has a smooth border. Seminoma forms a larger rounded mass. The yolk sac tumor sits high in the testis, while embryonal carcinoma extends toward the lower pole. The mixed tumor occupies the most tissue in this set.
+
+All five overlap at the [edge of the mass](https://www.drdoubleb.com/histosapiens/#case=seminoma&finding=testis-margin). Follow the compressed seminiferous tubules outward until their round profiles return. Switch to **Normal** to see their original contours. The tunica albuginea and the opposite testis are preserved.
 
 ![Seminoma, embryonal carcinoma, yolk sac tumor, Leydig cell tumor and mixed germ cell tumor from the organ to the margin, architecture and individual cells](testis-comparison.webp)
 
@@ -807,6 +819,18 @@ In [seminoma](https://www.drdoubleb.com/histosapiens/#case=seminoma&finding=test
 OCT3/4 labels tumor nuclei in both cases. In these examples, CD117 highlights seminoma cells and CD30 highlights embryonal carcinoma cells. Compare their surfaces and the variable amount of staining in the cytoplasm.
 
 ![H&E, OCT3/4, CD117 and CD30 in the same field in seminoma and embryonal carcinoma](testis-stains.webp)
+
+### Vascular invasion and regional spread
+
+Start at the [edge of the embryonal carcinoma](https://www.drdoubleb.com/histosapiens/#case=embryonal&finding=venous-invasion). A small vein between the seminiferous tubules contains a separate clump of tumor. At [higher power](https://www.drdoubleb.com/histosapiens/#case=embryonal&finding=tumor-embolus), trace the flattened endothelial cells surrounding the lumen. Red cells lie between the tumor and the vessel wall. In the [mixed tumor](https://www.drdoubleb.com/histosapiens/#case=mixed-gct&finding=mixed-embolus-oct4), OCT3/4 and CD30 highlight the embryonal component in a similar vessel.
+
+![Tumor clusters in small veins beyond the edge of embryonal carcinoma and mixed germ cell tumor, with nuclear OCT3/4 and membranous and cytoplasmic CD30](testis-lvi.webp)
+
+The left testis drains to retroperitoneal nodes near the left renal vessels. Open the [left para-aortic node](https://www.drdoubleb.com/histosapiens/#case=embryonal&finding=para-aortic-node). Residual follicles lie to the left of a large deposit with [central necrosis](https://www.drdoubleb.com/histosapiens/#case=embryonal&finding=nodal-necrosis). Find the [smaller deposit just beneath the capsule](https://www.drdoubleb.com/histosapiens/#case=embryonal&finding=subcapsular-deposit), then compare [OCT3/4](https://www.drdoubleb.com/histosapiens/#case=embryonal&finding=nodal-oct4) and [CD30](https://www.drdoubleb.com/histosapiens/#case=embryonal&finding=nodal-cd30) at the tumor edge with the primary. Scattered reactive immunoblasts can also stain for CD30. **Normal** shows retroperitoneal fat at this site.
+
+![Left para-aortic node with a partially necrotic metastasis, a subcapsular deposit and the interface between embryonal carcinoma and residual lymphocytes in H&E, OCT3/4 and CD30](testis-node.webp)
+
+Lymphovascular invasion in these otherwise intratesticular primaries meets the pT2 criterion. Only the embryonal carcinoma example shows regional nodal spread. Assigning a full stage group would also require assessment of nodal burden, distant disease and serum tumor markers after orchiectomy. Compare a published [histologic example of vascular invasion](https://pmc.ncbi.nlm.nih.gov/articles/PMC12700040/#his70041-fig-0002) and a [CT scan of left para-aortic metastasis](https://pmc.ncbi.nlm.nih.gov/articles/PMC7718994/#f0005).
 
 ### Germ cell neoplasia in situ
 

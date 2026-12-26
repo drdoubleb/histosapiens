@@ -43,7 +43,7 @@ function spermaticTract(sag,pro){
   const cx=sag?-55:10.55,cy=sag?931:932.2,cord=EL(cx,cy,3.12,3.12,0,0.4);
   sides(m=>NEW(add('Spermatic cord',m(cord),0,spermaticCord,{sex:1,app,sag,cx,cy})));
   junction.vas=sh;
-  if(!sag)testisTumors(junction);
+  if(!sag){testisTumors(junction);addEmbryonalNode()}
   sides(m=>add('Testis',m(test),0.072,testis,{sex:1,app,junction}));
   sides(m=>add('Epididymis',m(epi),0,epididymis,{sex:1,app,junction,cv}));return paired}
 

@@ -2034,7 +2034,7 @@ register([
 aliases:'HGSC HGSOC high grade serous tubo-ovarian ovarian cancer fallopian tube fimbria STIC p53 omental cake peritoneal implants carcinomatosis',
 summary:'Follow a high-grade serous carcinoma from the right adnexa to the opposite ovary, liver surface, omentum and rectouterine pouch. Compare p53 in each site.',
 stops:[
-{id:'right-ovary',t:"Right ovarian mass",site:"Ovarian mass",x:-54,y:836,w:52400,pl:0,
+{id:'right-ovary',t:"Right ovarian mass",site:"Ovarian mass",x:-54,y:836,w:52400,h:51000,pl:0,
 s:"A lobulated solid and cystic mass expands the right ovary. Follow the remaining ovarian tissue at the lower right."},
 {id:'fimbrial-stic',t:"Right fimbria · STIC",site:"Distal right tube",x:-41.14,y:835.72,w:2250,pl:0,
 s:"Trace the dark band along one fimbria. Serous tubal intraepithelial carcinoma (STIC) is a precursor of many high-grade serous carcinomas. The stroma beneath this focus is intact."},
@@ -2075,12 +2075,17 @@ s:"Two implants sit in the dependent pelvic recess between the posterior vaginal
 }
 {
 function ovCase(c,intro,fields,other=false){
+const rim={
+'ov-serous':[-46.54,844],dermoid:[-47.29,844],'ov-clear':[-46.85,844],
+'ov-endometrioid':[-39.98,846],agct:[-39.68,846]
+}[c.id], [x,y]=rim||[-39.56,846];
 return {...c,type:'Tumors',system:'Female reproductive',sex:0,
 compareGroup:other?'ovarian-other':'ovarian-epithelial',
 stops:[
-{id:other?'right-ovarian-mass':'right-ovary',t:'Right ovarian mass',site:c.short,x:other?-50:-54,y:other?837:836,w:other?43800:52400,...(other?{h:42000}:{}),pl:0,s:intro},
-{id:'residual-ovary',compareId:'slct-capsule',t:'Residual ovary',x:-39.56,y:846,w:4950,pl:0,
-s:'Trace the fibrous rim beside the remaining ovary. Compare the vessels and the large antral follicle to the right with Normal.'},
+{id:other?'right-ovarian-mass':'right-ovary',t:'Right ovarian mass',site:c.short,x:other?-50:-54,y:other?840:836,w:other?43800:52400,h:other?42000:51000,pl:0,s:intro},
+{id:'residual-ovary',compareId:rim?c.id+'-rim':'slct-capsule',t:'Residual ovary',x,y,w:4950,pl:0,
+s:x< -45?'Trace the fibrous wall on the left. The mass compresses the lateral pole but leaves the folded corpus luteum on the right. Compare the intervening ovarian tissue with Normal.':
+'Trace the fibrous rim beside the remaining ovary. The mass has replaced the corpus luteum. Compare the medullary vessels and the antral follicle on the right with Normal.'},
 ...fields
 ]}
 }
@@ -2103,18 +2108,18 @@ gland('ov-er','Estrogen receptor',clear?
 gland('ov-napsin','Napsin A',clear?
 'Brown granules cluster in the cytoplasm of the lining cells. The amount varies from cell to cell. Look back at H&E to see their clear cytoplasm.':
 'The glands here lack the granular cytoplasmic staining seen in the clear cell example. Interpret the panel together with the shape of the glands and their lining.',440,'napsin-a'),
-field('endometriosis','Adjacent endometriosis','Look just below the tumor for a cyst with old hemorrhage in the lumen. A band of cellular endometrial stroma follows the folded lining along the upper wall.',-53.92,839.074,1740),
+field('endometriosis','Adjacent endometriosis','Follow the upper wall of the cyst above the old hemorrhage. A band of cellular endometrial stroma follows the folded lining along the upper wall.',-53.92,839.074,1740),
 field('old-blood','Blood and hemosiderin','Find the brown pigment in macrophages near the single layer of endometrial epithelium. Switch to ER to see nuclear staining in the lining and stroma.',-53.92,839.074,430)
 ]
 }
-function ovLobules(s){return field('slct-lobules','Cellular lobules',s,-54.534,834.79,5680)}
-function ovCord(id,t,s){return {...field(id,t,s,-53.1081,834.78011,272),compareId:'sertoli-cords'}}
-function ovInhibin(s){return field('inhibin-field','Inhibin α',s,-53.1081,834.78011,380,'inhibin')}
+function ovLobules(s){return field('slct-lobules','Cellular lobules',s,-48.401,843.304,5680)}
+function ovCord(id,t,s){return {...field(id,t,s,-48.401,843.304,272),compareId:'sertoli-cords'}}
+function ovInhibin(s){return field('inhibin-field','Inhibin α',s,-48.401,843.304,380,'inhibin')}
 register([
 ovCase({id:'ov-serous',name:'Ovarian serous cystadenoma',short:'Serous cystadenoma',compareLabel:'Serous',stains:['p53'],
 aliases:'benign epithelial ovarian cyst unilocular tubal ciliated',
 summary:'Trace a single cavity around a fold in the wall. Compare its delicate ciliated lining with the branching papillae of a serous borderline tumor.'},
-'Start at the left edge and follow the fold into this large, single cyst. Its smooth lining surrounds a nearly clear space.',[
+'A single smooth-walled cyst bulges from the lateral pole of the ovary. Follow the short fold from the left wall. Compare the amount of preserved ovary with the larger mucinous tumor.',[
 field('cyst-wall','Smooth cyst wall',
 'Look along the upper surface of the pink fibrous wall. The thin purple line follows its gentle curves. Switch to SBT to see papillae growing into the same space.',-57.8,833,2460),
 field('cyst-fold','Fold in the wall',
@@ -2127,7 +2132,7 @@ field('cyst-p53','Sparse nuclear staining',
 ovCase({id:'ov-mucinous',name:'Ovarian mucinous cystadenoma',short:'Mucinous cystadenoma',compareLabel:'Mucinous',stains:['p53'],
 aliases:'benign epithelial ovarian cyst multilocular mucin septa columnar',
 summary:'Follow the septa between mucin-filled spaces, then find the single row of nuclei beneath the pale mucin in each cell.'},
-'Thin pink septa separate cysts of different sizes. The mucin varies in color from one space to the next.',[
+'The largest cysts bulge outward, giving the mass a scalloped contour. Thin septa divide it into many spaces with varying amounts of pale mucin.',[
 field('cyst-wall','Septum between locules',
 'Follow the thin purple lining along the upper edge of the pink septum. The next space below it also contains pale mucin.',-57.8,833,2460),
 field('cyst-fold','Small locule',
@@ -2140,7 +2145,7 @@ field('cyst-p53','Scattered positive nuclei',
 ovCase({id:'sbot',name:'Serous borderline tumor of the ovary',short:'Serous borderline tumor',compareLabel:'SBT',stains:['p53'],
 aliases:'SBT SBOT atypical proliferative serous tumor APST epithelial ovarian low malignant potential papillae',
 summary:'Follow a broad papilla to its smallest branches. Look for epithelial tufts and cell clusters shed into the cyst, with no destructive stromal invasion in this section.'},
-'Branches project from the wall into the cyst. Compare this predominantly cystic tumor with the solid and cystic high-grade serous carcinoma.',[
+'Branching fronds project into the cavity from opposite walls. Compare this predominantly cystic tumor with the solid and cystic high-grade serous carcinoma.',[
 field('cyst-wall','Papillary projections',
 'Follow the purple lining up and around the pink cores of the papillae. The epithelium grows toward the lumen. The underlying wall remains intact.',-57.8,833,2460),
 field('branches','Branching papillae',
@@ -2157,20 +2162,20 @@ field('cyst-p53','Variable nuclear staining',
 ovCase({id:'ov-endometrioid',name:'Ovarian endometrioid carcinoma',short:'Endometrioid carcinoma',compareLabel:'EnOC',stains:['p53','er','napsin-a'],
 aliases:'EnOC ovarian endometrioid adenocarcinoma endometriosis squamous morule ER estrogen receptor Napsin A',
 summary:'Compare a low-grade gland-forming carcinoma with ovarian clear cell carcinoma. Both examples have adjacent endometriosis. Look for a squamous morule in the endometrioid glands.'},
-'A largely solid mass expands the right ovary above a blood-filled cyst. Follow the edge down to the remaining ovary on the right.',glandFields(false)),
+'Broad sheets of tumor surround a smaller blood-filled cyst and extend into the body of the ovary on the right. Compare the more localized mural nodule in OCCC.',glandFields(false)),
 ovCase({id:'ov-clear',name:'Ovarian clear cell carcinoma',short:'Ovarian clear cell carcinoma',compareLabel:'OCCC',stains:['p53','er','napsin-a'],
 aliases:'OCCC clear cell adenocarcinoma of ovary ovarian endometriosis hobnail cells Napsin A ER estrogen receptor',
 summary:'Follow a tubulocystic clear cell carcinoma to an adjacent endometriotic cyst. Compare the hobnail cells, Napsin A and ER with the endometrioid example.'},
-'Find the dark blood-filled cyst in the lower part of the right ovarian mass. The paler tissue above it contains small cysts and tubules.',glandFields(true)),
+'A pale mural nodule projects down from one wall of a large blood-filled cyst. Trace the thin opposite wall. Select EnOC to see broader solid growth around a smaller cyst.',glandFields(true)),
 ovCase({id:'dermoid',name:'Mature cystic teratoma of the ovary',short:'Mature cystic teratoma',compareLabel:'Dermoid',
 aliases:'ovarian dermoid cyst mature teratoma benign germ cell tumor hair sebaceous glands sebum Rokitansky protuberance',
 summary:'Trace a hair follicle to the surface of this dermoid cyst. Look deeper in the mural nodule for respiratory epithelium, fat and cartilage, all mature tissues.'},
-'A large cyst occupies the right ovary. Look for a solid nodule projecting into its lumen from below.',[
+'A rounded cyst expands the lateral pole. Look for a nodule projecting into its lumen from the lower left and a substantial rim of remaining ovary on the right.',[
 {...field('mural-nodule','Rokitansky protuberance','Start in the fat of the mural nodule. Skin covers the upper surface. A second small cyst and a plate of cartilage lie deeper in the nodule.',-58.1,835.8,12600),h:9800},
 field('skin','Skin lining the cyst','Loose hair shafts and layers of shed keratin lie above the squamous lining. Trace a shaft to a follicle in the wall.',-57.8,833,2460),
 field('epidermis','Keratinizing epithelium','Follow maturation from the basal layer at the bottom through the polygonal spinous cells to a thin granular layer and surface keratin.',-57.8,833.018,420),
-{...field('hair','Pilosebaceous unit','Follow the long axis of the follicle to the cyst. Pale lobules of sebaceous glands open into the side of the follicle.',-56.435,833.605,1840),h:1500},
-field('sebaceous','Sebaceous gland','The dark reserve cells around the edge give way to mature sebocytes with bubbly cytoplasm toward the center of each lobule.',-56.33,833.71,610),
+{...field('hair','Pilosebaceous unit','Follow the long axis of the follicle to the cyst. Pale lobules of sebaceous glands open into the side of the follicle.',-56.392,833.624,1840),h:1500},
+field('sebaceous','Sebaceous gland','The dark reserve cells around the edge give way to mature sebocytes with bubbly cytoplasm toward the center of each lobule.',-56.254,833.759,610),
 {...field('deep-cyst','A second lining','Find the smaller cyst in the fat below the skin. A plate of cartilage hugs its lower left side.',-58.43,838.29,4460),h:3600},
 field('respiratory','Respiratory epithelium','The nuclei lie at different levels. Look for pale goblet cells and the fringe of cilia facing the lumen below.',-58.33,837.45,295),
 field('cartilage','Hyaline cartilage','Chondrocytes sit in lacunae within the smooth matrix. Find the fibrous perichondrium along the lower edge.',-59.25,839.77,562)
@@ -2178,8 +2183,8 @@ field('cartilage','Hyaline cartilage','Chondrocytes sit in lacunae within the sm
 ovCase({id:'dysgerminoma',name:'Ovarian dysgerminoma',short:'Dysgerminoma',compareLabel:'Dysgerm.',stains:['oct4','cd117','inhibin'],
 aliases:'ovary dysgerminoma malignant ovarian germ cell tumor OCT4 OCT3/4 KIT CD117',
 summary:'Compare this ovarian germ cell tumor with testicular seminoma. Both have large clear cells, lymphocytes along delicate septa and nuclear OCT3/4 staining.'},
-'A solid lobulated mass fills most of the right ovary. Find the remaining ovarian tissue at the lower right.',[
-ovLobules('Thin pink septa divide broad sheets of cells into irregular lobules. Look for small dark cells along the septa.'),
+'Broad pale lobules bulge between shallow notches in the surface of this solid mass. Follow the pink septa inward. Find the residual follicle at the lower right.',[
+ovLobules('Broad fibrous bands divide the mass into lobules. Find the finer septa within each lobule and look for small dark lymphocytes along them.'),
 ovCord('germ-cells','Large clear cells','Large nuclei with prominent nucleoli sit in abundant clear cytoplasm. Compare their size with the small dark lymphocytes.'),
 field('lymphocytes','Lymphocytes in septa','Follow the thin connective tissue septum through the sheets of germ cells. Small dark lymphocytes cluster along it.',-53.1321,834.46811,440),
 field('dys-oct4','Nuclear OCT3/4','The large germ cell nuclei stain brown. Small lymphocyte nuclei in the septum remain blue.',-53.1321,834.46811,440,'oct4'),
@@ -2189,10 +2194,11 @@ ovInhibin('The large germ cells are negative. Compare the cytoplasmic staining i
 ovCase({id:'agct',name:'Adult granulosa cell tumor of the ovary',short:'Granulosa cell tumor',compareLabel:'AGCT',stains:['inhibin'],
 aliases:'AGCT ovarian adult granulosa cell tumour sex cord stromal microfollicular Call Exner bodies coffee bean grooved nuclei inhibin alpha',
 summary:'Find tiny Call–Exner bodies and longitudinal nuclear grooves in an adult granulosa cell tumor. Compare its microfollicles with Sertoli cords and tubules in the Sertoli–Leydig cell tumor.'},
-'A solid mass expands the right ovary. Follow the lobules to the rim of residual ovary below and to the right.',[
+'A compact mass expands the ovary along its long axis. Look for small cavities and a focus of hemorrhage toward the lateral edge. Compare the extent of the larger dysgerminoma.',[
+field('agct-hemorrhage','Hemorrhage and cystic spaces','The red focus on the left contains blood. Trace the surrounding solid tumor to the paler fluid-filled spaces. Higher magnification reveals much smaller microfollicles.',-52.58,843.38,7250),
 ovLobules('Fibrous septa separate densely cellular lobules. Zoom in on the tiny pale spaces among the cells.'),
 ovCord('call-exner','Call–Exner bodies','Granulosa cells surround a minute space containing pink material. Compare these microfollicles with the larger cords and tubules in the Sertoli–Leydig cell tumor (SLCT).'),
-field('grooves','Nuclear grooves','Look for a pale line running along the long axis of some oval nuclei. The fold gives them a coffee bean appearance.',-53.1261,834.76811,102),
+field('grooves','Nuclear grooves','Look for a pale line running along the long axis of some oval nuclei. The fold gives them a coffee bean appearance.',-48.419,843.289,102),
 ovInhibin('Brown staining varies across the cytoplasm. The pink centers of the microfollicles on H&E remain pale. Compare the unstained germ cells in dysgerminoma.')
 ],true)
 ]);
@@ -2413,11 +2419,22 @@ s:'In the upper tubule, large clear germ cells line the basement membrane. Sperm
 s:'The atypical germ cell nuclei stain brown. The intervening Sertoli cells and the maturing germ cells in the neighboring tubules remain blue. Compare CD117, which can also stain normal spermatogonia.'}
 ]
 }
+function testisLVI(x,y,mixed){
+return [
+{id:mixed?'mixed-venous-invasion':'venous-invasion',t:'Lymphovascular invasion',x,y,w:1600,pl:0,
+s:'Follow the tumor edge on the right. A separate dark cluster occupies a small vein between the seminiferous tubules near the center. Zoom in to trace its endothelial lining.'},
+{id:mixed?'mixed-tumor-embolus':'tumor-embolus',t:'Tumor embolus in a venule',x,y,w:347,pl:0,
+s:'Flattened endothelial nuclei surround a cluster of crowded tumor cells. Red cells occupy the remaining lumen. Lymphovascular invasion meets the pT2 criterion even when the tumor remains within the testis.'},
+{id:mixed?'mixed-embolus-oct4':'embolus-oct4',t:'Intravascular OCT3/4',x,y,w:347,pl:0,stain:'oct4',
+s:mixed?'The intravascular cells show nuclear OCT3/4. Switch to CD30 and then AFP to identify the embryonal component of this mixed tumor.':
+'OCT3/4 stains the nuclei of the tumor embolus and spares the endothelial lining. Compare CD30 with the primary mass. The vascular location is easiest to see on H&E.'}
+]
+}
 register([
 testisCase({id:'seminoma',name:'Testicular seminoma',short:'Seminoma',compareLabel:'Seminoma',
 aliases:'classic seminoma testis germ cell tumor GCNIS OCT3/4 OCT4 CD117 KIT lymphocytes fibrous septa',
 summary:'Follow the lymphocyte-rich septa between lobules of clear germ cells. Compare OCT3/4 and CD117 in seminoma, embryonal carcinoma and the adjacent germ cell neoplasia in situ (GCNIS).'},
-'A relatively uniform mass replaces the middle of the left testis. Trace the intact tunica albuginea around the residual seminiferous tubules.',
+'The rounded central mass spans about 15 mm and stays within the testis. Trace the intact tunica albuginea around the remaining seminiferous tubules. No vascular invasion is shown.',
 ['Lobules and septa','Delicate branching septa divide sheets of large pale cells. Follow the small dark lymphocytes along the septa.'],
 ['Clear germ cells','Look for polygonal cells with distinct borders, pale cytoplasm and large nuclei with prominent nucleoli. Compare their size with the small dark lymphocytes in the septum on the left.'],
 [{id:'testis-oct4',t:'Nuclear OCT3/4',x:11.5,y:957.5,w:383,pl:0,stain:'oct4',
@@ -2425,9 +2442,9 @@ s:'The large tumor nuclei stain brown. Lymphocytes in the septa remain blue. Swi
 {id:'seminoma-kit',t:'Membranous CD117',x:11.5,y:957.5,w:262,pl:0,stain:'cd117',
 s:'CD117 outlines the germ cells with variable cytoplasmic staining. Compare the lack of tumor labeling in this embryonal carcinoma.'},...adjacentGCNIS()]),
 testisCase({id:'embryonal',name:'Testicular embryonal carcinoma',short:'Embryonal carcinoma',compareLabel:'EC',
-aliases:'testis nonseminomatous germ cell tumor NSGCT GCNIS embryonal carcinoma EC OCT3/4 OCT4 CD30',
-summary:'Compare this primitive epithelial pattern with seminoma. Both express OCT3/4. The embryonal carcinoma shows CD30 staining, marked nuclear crowding and foci of necrosis.'},
-'The central mass is heterogeneous. Look for pale pink zones of necrosis and darker red hemorrhage within the cellular tumor.',
+aliases:'testis nonseminomatous germ cell tumor NSGCT GCNIS embryonal carcinoma EC OCT3/4 OCT4 CD30 lymphovascular invasion LVI venous embolus pT2 regional metastasis metastatic para-aortic retroperitoneal lymph node',
+summary:'Compare the primitive glandular pattern with seminoma. Follow embryonal carcinoma from the left testis to a venous tumor embolus and a regional lymph node below the left renal vessels.'},
+'A lobulated tumor extends toward the lower pole. Trace its irregular edge and look for pale pink necrosis and darker red hemorrhage. A small vein beyond the upper left margin contains tumor.',
 ['Solid growth and primitive glands','Irregular sheets of cells crowd around small glandular spaces. Thin vascular strands separate adjacent groups.'],
 ['Crowded pleomorphic nuclei','Large irregular nuclei vary in size and shape. The cells have less distinct borders than those of seminoma. Look for a dividing cell at upper left.'],
 [{id:'embryonal-mitosis',t:'Mitotic figure',x:11.462,y:957.438,w:121,pl:0,
@@ -2437,11 +2454,24 @@ s:'Pale necrotic tissue contains pools of red cells. Compare the density of nucl
 {id:'testis-oct4',t:'Nuclear OCT3/4',x:11.5,y:957.5,w:383,pl:0,stain:'oct4',
 s:'The tumor nuclei stain for OCT3/4, as in seminoma. Compare CD30 and CD117 in the two examples.'},
 {id:'embryonal-cd30',t:'CD30 in primitive glands',x:11.4784,y:957.5576,w:313,pl:0,stain:'cd30',
-s:'CD30 highlights cell membranes with variable cytoplasmic and paranuclear accentuation. Switch to H&E to locate the primitive lumen.'},...adjacentGCNIS()]),
+s:'CD30 highlights cell membranes with variable cytoplasmic and paranuclear accentuation. Switch to H&E to locate the primitive lumen.'},
+...testisLVI(5.47,953.28,false),...adjacentGCNIS(),
+{id:'para-aortic-node',site:'Left para-aortic node',t:'Regional nodal metastasis',x:31.3,y:760,w:44600,h:29000,pl:0,
+s:'Below the left renal vessels, find the enlarged node beside the aorta. The left testis drains to these retroperitoneal nodes. Compare the residual lymphoid tissue on the left with the irregular deposit on the right.'},
+{id:'nodal-necrosis',t:'Necrosis in the deposit',x:34.72,y:758.59,w:3370,pl:0,
+s:'Viable tumor surrounds a pale focus of necrosis. Compare the appearance with the necrosis and hemorrhage in the primary tumor.'},
+{id:'subcapsular-deposit',t:'Subcapsular deposit',x:29.46,y:756.33,w:514,pl:0,
+s:'A smaller deposit expands the cortex just beneath the fibrous capsule. Follow the interface with the residual lymphocytes. The capsule remains intact here.'},
+{id:'nodal-cells',t:'Carcinoma and lymphocytes',x:28.02,y:758.26,w:345,pl:0,
+s:'Crowded pleomorphic cells form primitive glands at the upper right. Compare their nuclei with the small lymphocytes and scattered larger immunoblasts below and to the left.'},
+{id:'nodal-oct4',t:'OCT3/4 in the node',x:28.02,y:758.26,w:345,pl:0,stain:'oct4',
+s:'The large carcinoma nuclei stain brown as in the testis. Residual lymphocytes stay blue. Switch to CD30 to see the different distribution of the signal.'},
+{id:'nodal-cd30',t:'CD30 at the interface',x:28.02,y:758.26,w:345,pl:0,stain:'cd30',
+s:'Membrane and cytoplasmic staining follows the tumor. Scattered reactive immunoblasts can also express CD30. The deposit establishes regional spread. A complete stage group requires additional information, including distant staging and postorchiectomy serum markers.'}]),
 testisCase({id:'yst',name:'Testicular yolk sac tumor',short:'Yolk sac tumor',compareLabel:'YST',detail:'Postpubertal type',
 aliases:'testis endodermal sinus tumour postpubertal yolk sac tumor nonseminomatous germ cell tumor NSGCT GCNIS YST AFP alpha fetoprotein Schiller Duval body',
 summary:'This example shows a postpubertal yolk sac tumor component. In adults it often occurs within a mixed germ cell tumor. Find the reticular pattern, a Schiller–Duval body and patchy AFP staining.'},
-'A mass with finely variable cellularity replaces part of the testis. Only the yolk sac pattern is illustrated within this mass.',
+'A lobulated mass spans about 12 mm in the upper half of the testis. This example shows the yolk sac pattern alone. Compare its location and extent with the mixed germ cell tumor.',
 ['Reticular growth','Fine strands of tumor cells outline an irregular network of communicating spaces. Compare the more solid sheets of embryonal carcinoma.'],
 ['Microcystic spaces','Look for slender strands of cells and small pink hyaline globules between the spaces. A similar pattern can occur elsewhere in the tumor.'],
 [{id:'schiller-duval',t:'Schiller–Duval body',x:13.16175,y:956.48865,w:346,pl:0,
@@ -2453,7 +2483,7 @@ s:'Brown cytoplasmic staining varies from one strand to the next. Compare OCT3/4
 testisCase({id:'leydig',name:'Testicular Leydig cell tumor',short:'Leydig cell tumor',compareLabel:'LCT',
 aliases:'testis Leydig cell tumor interstitial sex cord stromal neoplasm LCT inhibin alpha Reinke crystals',
 summary:'This sex cord-stromal tumor consists of granular pink cells surrounding thin vessels. Compare inhibin in the tumor and normal interstitial Leydig cells.'},
-'A well-circumscribed pink nodule displaces the surrounding seminiferous tubules. The outer testicular capsule remains intact.',
+'A well-circumscribed pink nodule about 7 mm across lies just lateral to the center of the testis. Most of the surrounding testicular tissue is preserved.',
 ['Sheets and cords','Delicate vascular channels divide groups of eosinophilic cells. Compare the lymphocyte-rich septa of seminoma.'],
 ['Granular eosinophilic cells','Round nuclei with small nucleoli lie in abundant granular cytoplasm. Small clear vacuoles occur in some cells.'],
 [{id:'reinke-crystal',t:'Reinke crystal',x:11.518,y:957.5216,w:89,pl:0,
@@ -2461,9 +2491,9 @@ s:'A slender pink rod lies beside the nucleus of a Leydig cell. These crystals c
 {id:'leydig-inhibin',t:'Cytoplasmic inhibin',x:11.5,y:957.5,w:294,pl:0,stain:'inhibin',
 s:'Granular brown staining fills the cytoplasm. The vascular channels remain pale. Switch to Normal and look for small clusters of positive Leydig cells between seminiferous tubules.'}]),
 testisCase({id:'mixed-gct',name:'Mixed testicular germ cell tumor',short:'Mixed germ cell tumor',compareLabel:'Mixed',
-aliases:'mixed GCT NSGCT nonseminomatous germ cell tumor testis embryonal carcinoma yolk sac tumor OCT3/4 OCT4 CD30 AFP',
+aliases:'mixed GCT NSGCT nonseminomatous germ cell tumor testis embryonal carcinoma yolk sac tumor OCT3/4 OCT4 CD30 AFP lymphovascular invasion LVI venous embolus pT2',
 summary:'This mixed tumor contains embryonal carcinoma and yolk sac tumor. Trace the same interface with OCT3/4, CD30 and AFP. Other mixed germ cell tumors can contain different components.'},
-'Dark cellular nodules alternate with paler tissue within a single testicular mass. The pink and red foci represent necrosis and hemorrhage.',
+'This elongated mass spans about 22 mm and approaches the lower pole. Dark nodules alternate with pale microcystic areas. Look for a focus of vascular invasion beyond the lower left margin.',
 ['Two growth patterns','Crowded sheets of embryonal carcinoma at upper left meet thin strands and microcysts of yolk sac tumor below and to the right. Trace the small islands between the two.'],
 ['Embryonal component','The dark irregular nuclei and primitive epithelial pattern match the embryonal carcinoma example. Move down to the smaller cells outlining microcysts.'],
 [{id:'mixed-interface',t:'Components in contact',x:11.3,y:957.63,w:433,pl:0,
@@ -2473,7 +2503,8 @@ s:'The nuclei of the embryonal component above stain brown. In the yolk sac tumo
 {id:'mixed-cd30',t:'CD30 in embryonal carcinoma',x:11.3,y:957.63,w:433,pl:0,stain:'cd30',
 s:'Membrane and cytoplasmic staining follows the crowded embryonal cells along the interface. Switch to AFP to locate the other component.'},
 {id:'mixed-afp',t:'AFP in yolk sac tumor',x:11.3,y:957.63,w:433,pl:0,stain:'afp',
-s:'Patchy AFP staining follows the thin cords surrounding microcysts in the lower field. The embryonal component above remains negative.'},...adjacentGCNIS()])
+s:'Patchy AFP staining follows the thin cords surrounding microcysts in the lower field. The embryonal component above remains negative.'},
+...testisLVI(5.01,962.49,true),...adjacentGCNIS()])
 ]);
 }
 {
@@ -3415,13 +3446,13 @@ register([
 aliases:'SLCT Sertoli Leydig cell tumour arrhenoblastoma androblastoma ovarian sex cord stromal tumor DICER1 heterologous intestinal mucinous glands goblet cells',
 summary:'This moderately differentiated ovarian sex cord-stromal tumor contains a small focus of intestinal-type glands. A Sertoli–Leydig cell tumor can be a clue to DICER1 syndrome. Histology alone cannot establish whether a DICER1 variant is inherited.',
 stops:[
-{id:'right-ovarian-mass',t:"Right ovarian mass",site:"Sertoli–Leydig cell tumor",x:-50,y:837,w:43800,h:42000,pl:0,
+{id:'right-ovarian-mass',t:"Right ovarian mass",site:"Sertoli–Leydig cell tumor",x:-50,y:840,w:43800,h:42000,pl:0,
 s:"A solid, lobulated mass expands the right ovary. Find the pale round follicle in the remaining ovary at the lower right and the fringed end of the fallopian tube above it."},
 {id:'slct-capsule',t:"Residual ovary",x:-39.56,y:846,w:4950,pl:0,
 s:"Follow the narrow pink capsule down the center. Tumor lobules lie to the left. On the right, small vessels in the ovarian medulla separate the mass from a large antral follicle."},
-{id:'slct-lobules',t:"Cellular lobules",x:-54.534,y:834.79,w:5680,pl:0,
-s:"Pink fibrous septa widen into pale, edematous areas between the densely cellular lobules. Look for a small cluster of much larger glandular spaces near the right edge."},
-{id:'sertoli-cords',t:"Sertoli cords and tubules",x:-53.1081,y:834.78011,w:272,pl:0,
+{id:'slct-lobules',t:"Cellular lobules",x:-48.401,y:843.304,w:5680,pl:0,
+s:"Pink fibrous septa widen into pale, edematous areas between the densely cellular lobules. Look within one lobule for the narrow Sertoli cords."},
+{id:'sertoli-cords',t:"Sertoli cords and tubules",x:-48.401,y:843.304,w:272,pl:0,
 s:"Compare the solid cord in the center with the tubule below it. In the tubule, oval Sertoli cell nuclei line up around a narrow lumen. The mixture of solid cords and formed tubules reflects intermediate differentiation. In the standalone case, compare inhibin in the cords and the adjacent Leydig cells."},
 {id:'leydig-cells',t:"Leydig cell nests",x:-53.0431,y:834.82319,w:173,pl:0,
 s:"Find the small pink nests between the Sertoli tubules. The polygonal Leydig cells have round nuclei and abundant granular, eosinophilic cytoplasm. These cells can produce androgens."},
@@ -14793,6 +14824,7 @@ const uterus=tubeOrg('Uterus',fundus,'gi',{muc:mucEndo,tm:3600,tsm:0,tmp:10500,t
 both(s=>tubeOrg('Fallopian tube',adnexa[s],'gi',{fn:tubalAmpulla,muc:mucTubal,wf:tubalMuscle,tm:260,tsm:0,tmp:650,tad:200,vil:1050,cov:mfCovT,cut:25,mH:0.14,mE:0.32,axial:true,sex:0}));
 hgOvaries();
 addSLCT(rightOvary);
+addOvarianTumors(rightOvary);
 add('Ovary',rightOvary,0,ovary,{cx:-40,cy:846,sg:-1,sex:0});add('Ovary',leftOvary,0,ovary,{cx:42,cy:844,sg:1,sex:0});
 const prostateShape=EL(0,906.5,17,10.5,0,2);
 const paired=spermaticTract(false,prostateShape);
@@ -16463,7 +16495,7 @@ sides(m=>NEW(add('Ductus deferens',m(sh),1.36,vasDeferens,{sex:1,any:true,sag,cv
 const cx=sag?-55:10.55,cy=sag?931:932.2,cord=EL(cx,cy,3.12,3.12,0,0.4);
 sides(m=>NEW(add('Spermatic cord',m(cord),0,spermaticCord,{sex:1,app,sag,cx,cy})));
 junction.vas=sh;
-if(!sag)testisTumors(junction);
+if(!sag){testisTumors(junction);addEmbryonalNode()}
 sides(m=>add('Testis',m(test),0.072,testis,{sex:1,app,junction}));
 sides(m=>add('Epididymis',m(epi),0,epididymis,{sex:1,app,junction,cv}));return paired}
 const cordProfiles=[
@@ -31424,38 +31456,72 @@ const b=-1000*d+43*(vnoise(x/227,y/188,9721)-0.5)+8*(vnoise(x/66,y/59,9722)-0.5)
 if(b<0)return okcWall(x,y,px,d,o);
 return okcLining(x,y,px,sarc(o.sh,x/1000,y/1000)*1000,o.sh.L*1000,b,false)
 }
+function ovCystShape(path){
+if(path==='ov-serous')return SP([
+[-57.85,826.77],[-53.64,826.88],[-49.77,829.08],[-47.55,832.87],[-46.69,837.04],
+[-46.1,841.72],[-47.09,845.59],[-49.93,847.63],[-53.67,847.42],[-57.4,845.03],
+[-60.21,841.2],[-61.79,836.58],[-61.72,831.85],[-60.12,828.52]
+],1.08,false,0.14);
+if(path==='ov-mucinous')return SP([
+[-71.6,825.2],[-74.21,821.4],[-73.86,816.6],[-70.24,813.31],[-65.32,813.39],
+[-62.24,815.22],[-58.31,814.85],[-53.97,817.21],[-52.9,820.36],[-48.29,822.42],
+[-46.51,826.75],[-47.14,829.39],[-45.72,832.03],[-46.59,836.17],[-45.98,838.96],
+[-41.35,841.53],[-39.3,845.11],[-39.45,846],[-41.18,848.07],[-44.97,849.08],
+[-49.26,848.57],[-51.35,852.38],[-54.33,855.54],[-57.42,855.53],[-60.47,852.93],
+[-65.32,852.07],[-68.21,848.58],[-67.61,842.13],[-67.92,838.21],[-67.2,833.84],
+[-69.38,831.66],[-69.67,828.06]
+],1.08,false,0.16);
+return SP([
+[-65.16,831.44],[-64.18,826.09],[-61.55,821.55],[-56.35,819.75],[-51.92,820.78],
+[-48.11,824.29],[-46.66,828.46],[-46.93,833.48],[-46.22,838.73],[-42.24,840.96],
+[-39.97,843],[-39.46,846],[-40.64,848.17],[-44.56,848.96],[-49.95,848.44],
+[-54.79,851.09],[-60.48,849.32],[-63.93,845.47],[-65.32,840.38]
+],1.08,false,0.14)
+}
 function ovCystPrepare(o){
 if(o.ovLocules)return;
 retainFields(o,'ovLocules','ovFronds','ovNuclei');
-const lining=[[-56.9,833.02],[-57.8,833.01],[-58.95,833.13],[-62.3,833.18]];
+const lining=[[-56.9,833.02],[-57.8,833.01],[-58.95,833.13]];
 const locules=o.path==='ov-mucinous'?[
 [[-63.35,830.38],[-62.3,826.42],[-59.8,823.87],[-57.1,823.72],[-55.57,826.82],
-[-55.84,831.9],...lining],
+[-55.84,831.9],...lining,[-62.3,833.18]],
 [[-55.7,822.38],[-51.67,822.58],[-48.7,824.64],[-47.71,827.8],[-48.53,829.67],
 [-51.47,830.41],[-54.53,829.53],[-55.08,826.59]],
 [[-54.7,830.56],[-51.38,830.74],[-48.05,830.19],[-47.15,833.21],[-47.52,835.68],
 [-49.61,836.57],[-53.83,835.78],[-55.32,833.6]],
 [[-63.35,834.91],[-60.7,833.97],[-56.59,833.78],[-54.44,836.29],[-55.1,840.27],
 [-57.17,842.18],[-61.4,842.39],[-63.53,840.75]],
-[[-63.06,843.02],[-59.44,842.93],[-55.88,842.33],[-54.76,845.11],
-[-55.01,848.9],[-56.57,849.65],[-60.23,848.03],[-62.4,845.74]],
+[[-65.84,843.42],[-59.44,842.93],[-55.88,842.33],[-54.76,845.11],
+[-55.01,848.9],[-57.17,850.78],[-61.54,851.48],[-65.71,850.34],[-67.37,847.47]],
 [[-54.53,840.48],[-53.66,836.84],[-50,836.99],[-47.17,839.48],[-47.68,842.12],
 [-51.92,842.95],[-54.31,842.31]],
-[[-54.23,843.58],[-51.86,843.71],[-50.62,845.53],[-50.84,849.74],[-52.08,850.97],
+[[-54.23,843.58],[-51.86,843.71],[-50.62,845.53],[-50.84,849.74],[-52.08,852.16],
 [-54.13,849.74],[-54.06,846.63]],
-[[-49.76,844.59],[-46.9,842.65],[-42.36,842.49],[-40.48,845.5],[-40.86,850.02],
-[-45.47,851.62],[-49.62,850.15]],
-[[-48.49,837.34],[-46.84,836.6],[-46.46,838.51],[-45.01,840.21],[-46.34,841.45],[-46.73,839.21]]
-]:[[
-[-63.45,830.5],[-62.4,826.4],[-59.8,823.4],[-55.2,822.14],[-51.1,822.7],[-48,825.4],
-[-47.35,828.85],[-47.4,833.5],[-46.5,838.4],[-42.3,841.9],[-40.5,844.63],
-[-40.35,848.65],[-41.7,851.3],[-49.2,851.5],[-55.1,850.5],[-60.5,847.5],
-[-63.17,843.61],[-63.8,839.42],[-62.6,835.3],[-59,834.15],[-56.2,833.7],[-55.74,833.24],...lining
+[[-49.76,844.59],[-46.9,842.65],[-42.36,842.49],[-40.38,845.2],[-41.98,847.46],
+[-45.17,848.13],[-49.3,847.79]],
+[[-48.49,837.34],[-47.14,836.85],[-46.89,838.96],[-45.14,840.61],[-46.34,841.45],[-46.73,839.21]],
+[[-73.48,820.54],[-72.46,815.87],[-68.23,813.64],[-63.37,815.1],[-61.65,818.31],
+[-62.66,823.37],[-66.32,825.03],[-71.48,823.87]],
+[[-60.63,819.66],[-61.19,816.59],[-57.89,815.89],[-54.54,818.19],[-54.88,821.09],
+[-57.97,822.34],[-61.18,822.23]],
+[[-68.54,830.64],[-67.53,826.68],[-64.19,825.28],[-63.54,827.65],[-64.66,832.33]],
+[[-65.51,833.01],[-64.24,834.63],[-64.34,841.71],[-66.99,840.83],[-67.02,836.06]],
+[[-59.69,852.09],[-56.55,851.09],[-54.63,850.04],[-53.14,853.4],[-56.03,855.01]]
+]:o.path==='ov-serous'?[[
+[-61.24,832],[-59.75,828.87],[-57.68,827.21],[-53.71,827.31],[-50.19,829.27],
+[-47.97,833.1],[-47.15,837.12],[-46.54,841.69],[-47.48,845.23],[-50.04,847.15],
+[-53.53,846.96],[-57.08,844.64],[-59.81,840.99],[-61.29,836.61],[-60.97,834.91],
+[-59,834.15],[-56.2,833.7],[-55.74,833.24],...lining
+]]:[[
+[-64.38,830.5],[-63.44,826.4],[-60.85,822.28],[-56.2,820.67],[-51.88,821.73],[-48,825.98],
+[-47.35,828.85],[-47.4,833.5],[-46.76,838.61],[-42.74,841.81],[-40.5,844.63],
+[-41.11,847.43],[-44.63,848.27],[-49.95,847.52],[-55.1,850.2],[-60.5,847.5],
+[-63.17,843.61],[-63.8,839.42],[-62.6,835.3],[-59,834.15],[-56.2,833.7],[-55.74,833.24],...lining,[-62.3,833.18]
 ]];
 o.ovLocules=locules.map(p=>mkShape(crSpline(p,true,0.36),0.48,0.074,true));
 if(o.path==='ov-mucinous'){
-for(const [x,y,r,a] of [[-44.3,841.2,0.77,0.31],[-50.3,851,0.82,-0.6],[-50.4,843.8,0.63,0.81],
-[-56.9,822.7,0.73,0.65],[-55.3,841.8,0.5,0.1],[-55.96,833.3,0.39,-0.79]])
+for(const [x,y,r,a] of [[-44.3,841.42,0.58,0.31],[-50.4,843.8,0.63,0.81],
+[-56.78,822.68,0.46,0.41],[-55.3,841.8,0.5,0.1],[-55.96,833.3,0.39,-0.79]])
 o.ovLocules.push(mkShape(ellP(x,y,r,0.68*r,a),0.48,0.034,true))
 }
 if(o.path==='sbot')ovBranches(o)
@@ -31482,7 +31548,7 @@ voro(x,y,249,0.8,16943);
 const r=13+15*h2(vI,vJ,16944);
 if($N[7]<r&&h2(vI,vJ,16945)<0.36){
 const a=(x-$N[8])/1000,b=(y-$N[9])/1000;
-if(sdf(o.sh,a,b)< -0.37&&o.ovLocules.every(sh=>sdf(sh,a,b)>0.24)){
+if(sdf(o.contour,a,b)< -0.37&&o.ovLocules.every(sh=>sdf(sh,a,b)>0.24)){
 vesselRing(x,y,px,$N[8],$N[9],$N[7],r,r*0.34,16946);
 gLab=o.prefix+'stromal vessel';return
 }
@@ -31580,15 +31646,15 @@ branch(-56140,833427,-0.72,3490,212,3);
 branch(-59530,833976,1.99,2310,139,3);
 branch(-56820,833376,1.23,3620,318,3);
 branch(-64010,838330,0.42,2830,190,3);
-branch(-41180,844230,2.85,3250,301,3);
-branch(-55010,850854,-1.03,3700,254,3);
-branch(-54010,851050,-1.49,2090,247,3);
-branch(-62870,841240,-0.1,2150,142,3);
+branch(-40560,844230,2.85,3250,301,3);
+branch(-55010,850254,-1.03,3700,254,3);
+branch(-54010,850950,-1.49,2090,247,3);
+branch(-63690,841240,-0.1,2150,142,3);
 branch(-60210,834450,1.13,3810,259,3);
-branch(-58790,834370,1.65,3940,292,3);
-branch(-57820,834270,1.29,1570,156,2);
-branch(-54790,833136,0.36,2580,176,3);
-branch(-41340,850390,-2.25,3050,277,3)
+branch(-58790,834130,1.65,3940,292,3);
+branch(-57820,833880,1.29,1570,156,2);
+branch(-55490,832620,0.36,2580,176,3);
+branch(-42340,848490,-2.25,3050,277,3)
 }
 $N[541]=0;$N[542]=0;$N[543]=0;
 function ovSbtBand(x,y,o,b){
@@ -31664,11 +31730,12 @@ ovCystFluid(x,y,px,false,0,o.prefix)
 function ovDermoidPrepare(o){
 if(o.cavity)return;
 retainFields(o,'cavity','mucosa','plates');
-o.cavity=mkShape(crSpline([[-62.98,829.5],[-61.6,826.1],[-59.1,823.9],[-54.6,822.5],
-[-50.2,824.05],[-48.24,827.85],[-47.82,833.9],[-46.72,838.68],[-42.6,842.3],
-[-40.84,845.6],[-40.79,849.65],[-44.7,851.14],[-51.1,850.3],[-55.7,848.59],
-[-56.63,845.66],[-55.22,842.17],[-52.72,839.7],[-52.39,836.3],[-54.26,833.8],
-[-57.8,833],[-60.41,833.44],[-62.83,834.39]],true,0.28),1.92,0.104,true);
+o.cavity=mkShape(crSpline([[-63.14,831.94],[-60.68,828.95],[-56.3,827.25],
+[-52.12,827.86],[-49.6,829.92],[-48.33,833.89],[-48.24,839.08],
+[-48.82,843.75],[-50.72,846.86],[-54.24,848.48],[-58.66,848.48],
+[-62.2,846.22],[-62.85,843.17],[-60.49,842.19],[-56.82,841.88],
+[-53.35,840.13],[-52.39,836.3],[-54.26,833.8],[-57.8,833],[-60.41,833.44],
+[-62.94,834.48]],true,0.28),1.92,0.104,true);
 o.cavity.hz=hairZones(o.cavity,(sex,X,Y)=>X> -61.7&&X< -53.8&&Y>832.8&&Y<835?
 (X< -58.35?5:3):X> -55.9&&X< -51.8&&Y>837&&Y<842?5:0);
 o.mucosa=mkShape(crSpline([[-59.39,837.91],[-59.07,837.41],[-58.46,837.5],
@@ -31747,7 +31814,7 @@ let fatRoom=mn(gap-bridge,lobule);
 voro(x,y,407,0.97,16712);
 const r=mn(17+63*h2(vI,vJ,16713),cellInr(vI,vJ,407,0.97,16712)-11),
 u=(x-$N[8])/1000,v=(y-$N[9])/1000;
-if($N[7]<r+53&&h2(vI,vJ,16714)<0.26&&sdf(o.cavity,u,v)>1.5+r/1000&&sdf(o.sh,u,v)<-(240+r)/1000&&
+if($N[7]<r+53&&h2(vI,vJ,16714)<0.26&&sdf(o.cavity,u,v)>1.5+r/1000&&sdf(o.contour,u,v)<-(240+r)/1000&&
 sdf(o.mucosa,u,v)>(115+r)/1000&&sdf(o.plates[0],u,v)>r/1000&&sdf(o.plates[1],u,v)>r/1000){
 if($N[7]<r){
 vesselRing(x,y,px,$N[8],$N[9],$N[7],r,0.21*r+5,16715);
@@ -31847,17 +31914,36 @@ $N[4]=mix(clear?0.158:0.333,(clear?0.04+0.21*z*tint+0.165*border+0.16*mask:0.34+
 0.17*line(apex+hob,0.75,px)+0.14*line(limit,0.67,px)+0.068*$N[376]*speck(x/2.1,y/2.3),fine);
 if(nap||er||p53)$N[396]=mix(nap?0.329:er?0.262:clear?0.011:0.032,nap?uptake:positive*inside,fine)
 }
-function ovBloodDepth(x,y,a){
+function ovClearCyst(o){
+retainFields(o,'endo');
+o.endo=mkShape(crSpline([[-65.36,837.65],[-64.08,834.67],[-60.36,832.03],
+[-57.44,832.15],[-56.88,834.08],[-57.42,836.37],[-56.82,838.23],
+[-55.35,838.57],[-53.92,839.084],[-52.75,839.09],[-51.59,838.01],
+[-50.47,837.73],[-49.19,839.01],[-48.34,841.58],[-48.96,845.18],
+[-51.47,848.22],[-55.68,849.87],[-60.43,849.48],[-64.04,846.21],
+[-65.39,842.16]],true,0.23),0.86,0.074,true)
+}
+function ovBloodDepth(x,y,o){
+if(o.endo)return 1000*sdf(o.endo,x/1000,y/1000);
+const a=atan2(y-844000,(x+54000)*0.83);
 const r=4440+463*sin(3*a)+341*sin(4*a)+168*cos(7*a)+107*(vnoise(x/295,y/279,16531)-0.5);
 return hyp((x+54000)*0.83,y-844000)-r
 }
 function ovGlands(x,y,px,free,o){
 const clear=o.path==='ov-clear',w=detL(px,9,64),
 tint=vnoise(x/374,y/391,16504)-0.5;
-if(abs(x+54000)<7750&&abs(y-844000)<6690){
-const a=atan2(y-844000,(x+54000)*0.83),d=ovBloodDepth(x,y,a);
-if(d<524)return ovEndometriosis(x,y,px,a,d,o.prefix);
+if(clear||abs(x+54000)<7750&&abs(y-844000)<6690){
+const d=ovBloodDepth(x,y,o);
+if(d<524)return ovEndometriosis(x,y,px,d,o);
 free=mn(free,d-524)
+}
+if(clear){
+const root=5460-hyp((x+53270)*0.99,y-835030)
++764*(vnoise(x/628,y/479,16543)-0.5)+176*(vnoise(x/88,y/93,16544)-0.5);
+if(root<=0){
+gLab=o.prefix+'fibrous cyst wall';fibro(x,y,px,0.54,16545);return
+}
+free=mn(free,root)
 }
 if(w)ovGlandDetail(x,y,px,free,clear,o);
 if(w<1){
@@ -31870,8 +31956,8 @@ stainMode==='napsin-a'&&clear?0.08:0;
 $N[396]=mix(m*(1-0.39*tint),$N[396],w)
 }
 }
-function ovEndometriosis(x,y,px,a,d,label){
-const fold=vnoise(x/364,y/419,16532),
+function ovEndometriosis(x,y,px,d,o){
+const label=o.prefix,fold=vnoise(x/364,y/419,16532),
 height=19*sstep(0.24,0.43,fold),depth=220+181*vnoise(x/215,y/227,16533),
 er=stainMode==='er',p53=stainMode==='p53',w=det(px,1.5,6);
 if(d>depth){
@@ -31879,7 +31965,9 @@ gLab=label+'cyst wall';fibro(x,y,px,0.61,16534);$N[3]*=sstep(0,6,d-depth);return
 }
 if(d>=0&&d<height){
 gLab=label+'endometriotic lining';
-const t=(a/TAU+0.5)*4078,k=floor(t),z=h2(k,0,16535),
+const t=o.endo?sarc(o.endo,x/1000,y/1000)*Math.round(o.endo.L/0.0075)/o.endo.L:
+(atan2(y-844000,(x+54000)*0.83)/TAU+0.5)*4078,
+k=floor(t),z=h2(k,0,16535),
 n=height>12?nucl((t-k-0.5)*7.5,9.35-d+2.4*(z-0.5),2.64,4.37,1,0,px,1.91,0.39):0;
 $N[4]=0.44+0.17*line(d,0.64,px);$N[3]=mix(0.31,0.047+n,w);
 if(er||p53)$N[396]=mix(er?0.172:0.009,n&&z<(er?0.91:0.09)?$N[22]*(0.45+0.42*z):0,w)
@@ -31891,7 +31979,7 @@ const far=detL(px,2.1,15);
 if(far){
 voro(x,y,17.7,0.65,16537);
 const i=vI,j=vJ,z=h2(i,j,16538),R=mn(9.4,cellInr(i,j,17.7,0.65,16537));
-const cx=x-$N[8],cy=y-$N[9],cd=ovBloodDepth(cx,cy,atan2(cy-844000,(cx+54000)*0.83)),
+const cx=x-$N[8],cy=y-$N[9],cd=ovBloodDepth(cx,cy,o),
 ch=19*sstep(0.24,0.43,vnoise(cx/364,cy/419,16532));
 if($N[7]<R&&R>4.73&&abs(cd)<106&&z<1.13*vnoise(cx/38,cy/57,16536)-0.21&&
 (cd< -1.4*R||cd>ch+1.4*R)){
@@ -31928,7 +32016,30 @@ v=y+60*sin(u/119)+23*vnoise(y/96,x/58,16602);
 unitBorder(u,v,351,0.93,16603,66,1);
 return $N[15]-(74*band*band-9)-13*(vnoise(x/172,y/134,16604)-0.5)
 }
+function agCavity(x,y,px,label){
+const u=x+52580,v=y-843380,drift=142*(vnoise(x/370,y/214,16620)-0.5),
+bloodPool=mn(hyp(u*0.82,v)-1080,hyp(u-828,v+941)-631)+drift,
+side=mn(hyp(x+50863,(y-841236)*1.28)-498,hyp(x+51045,y-845575)-788),
+inner=mn(hyp((x+43217)*0.93,y-845209)-1170,hyp(x+42128,y-846017)-638),
+space=mn(inner,side)+0.49*drift,d=mn(bloodPool,space);
+if(d>=0)return d;
+const striae=vnoise(x/176,y/276,16621),w=det(px,3,19);
+if(bloodPool<0){
+gLab=label+'hemorrhage';
+const clots=0.29+0.63*striae;
+oR=clots*mix(0.82,1.19*rbcM(x,y,px,16622,0.77),w);
+$N[3]=0.043+0.03*striae;$N[4]=0.16+0.31*striae;$N[6]=0.11*clots
+}else{
+gLab=label+'cystic space';
+$N[4]=0.045+0.114*striae+0.14*sstep(-128,0,d);
+$N[3]=0.017
+}
+return d
+}
 function ovGranulosa(x,y,px,free,o){
+const lumen=agCavity(x,y,px,o.prefix);
+if(lumen<0)return;
+free=mn(free,lumen);
 const label=o.prefix,w=detL(px,8,61),fine=detL(px,1.5,7.2),
 band=vnoise(x/610,y/558,16600),inh=stainMode==='inhibin',
 coarse=0.46-0.18*sstep(0.38,0.89,band);
@@ -31946,7 +32057,7 @@ const sd=hi(vI,vJ,16609),r=$N[7],dx=$N[8],dy=$N[9],
 R=5.2+6.4*h2(sd,0,16610),
 follicle=r<R+18&&h2(sd,0,16611)<0.13+0.71*nests&&cellInr(vI,vJ,70,0.88,16608)>R+12&&
 agEdge(x-dx,y-dy,vnoise((x-dx)/610,(y-dy)/558,16600))>R+18&&
-(free>90||-1000*sdf(o.sh,(x-dx)/1000,(y-dy)/1000)>288),
+(free>90||-1000*sdf(o.contour,(x-dx)/1000,(y-dy)/1000)>288),
 edge=follicle?r-R:1e3;
 if(edge<0&&gap>0){
 gLab=label+'Call–Exner body';
@@ -31982,41 +32093,107 @@ $N[3]=mix(coarse,$N[3],w);$N[4]=mix(0.224+0.22*band*band,$N[4],w);
 $N[6]+=0.039*(1-w);if(inh)$N[396]=mix(coarse*0.78,$N[396],w)
 }
 }
-function addOvarianTumors(ov,sh){
-const host={sh:ov,cx:-40,cy:846,sg:-1};
+function ovBandDepth(x,y,thickness){
+const u=x+345*sin(y/973)+511*sin((x-y)/1890),v=y+361*sin(x/1237),
+d=68-555*thickness*thickness+68*(vnoise(x/321,y/309,16625)-0.5);
+unitBorder(u,v,3650,0.96,16624,740,1);
+return $N[15]+d
+}
+function ovDysgerminoma(x,y,px,free,o){
+const label=o.prefix,thickness=vnoise(x/1644,y/1416,16623),
+gap=ovBandDepth(x,y,thickness);
+if(gap>=0)return seminomaField(x,y,px,mn(free,gap),label);
+const lymph=sstep(0.43,0.82,vnoise(x/127,y/169,16626))*sstep(-193,-34,gap);
+if(px<74){
+voro(x,y,198,0.86,16627);
+const r=mn(13+21*h2(vI,vJ,16628),cellInr(vI,vJ,198,0.86,16627)-5);
+if($N[7]<r&&h2(vI,vJ,16629)<0.41){
+const dx=$N[8],dy=$N[9],a=x-dx,b=y-dy,dist=$N[7];
+if((free>160||sdf(o.contour,a/1000,b/1000)< -0.29)&&
+ovBandDepth(a,b,vnoise(a/1644,b/1416,16623))< -2.1*r){
+vesselRing(x,y,px,dx,dy,dist,r,0.18*r+3,16630);gLab=label+'septal vessel';return
+}
+}
+}
+gLab=label+'fibrous septum';
+fibro(x,y,px,0.58-0.27*thickness,16631);
+if(cellsN(x,y,px,8.82,0.084+0.78*lymph,2.92,2.05,0.24,16632)>0.56&&lymph>0.43)
+gLab=label+'lymphocyte';
+$N[3]*=sstep(0,4,-gap)
+}
+function addOvarianTumors(ov){
+const host={sh:ov,cx:-40,cy:846,sg:-1},box=mkShape([-77,811,-36,811,-36,858,-77,858],2,1);
 for(const [path,prefix] of [
 ['ov-serous','Serous cystadenoma'],['ov-mucinous','Mucinous cystadenoma'],
 ['sbot','Serous borderline tumor'],['ov-endometrioid','Ovarian endometrioid carcinoma'],
 ['ov-clear','Ovarian clear cell carcinoma'],['dermoid','Mature cystic teratoma'],
 ['dysgerminoma','Dysgerminoma'],['agct','Adult granulosa cell tumor']
-])NEW(add('Right ovary',sh,0.53,ovMass,{path,ov,host,sex:0,prefix:prefix+' · ',tcl:ovPrepare}))
+])NEW(add('Right ovary',box,0,ovMass,{path,ov,host,sex:0,prefix:prefix+' · ',tcl:ovPrepare}))
+}
+function ovOutline(path){
+switch(path){
+case 'dermoid':return SP([[-64.3,831.2],[-61.37,827.65],[-56.3,825.79],
+[-51.42,826.46],[-48.21,828.9],[-46.85,833.3],[-46.76,838.66],
+[-47.23,844.18],[-49.46,848.07],[-53.64,850.12],[-59.3,850.09],
+[-63.8,847.02],[-66.18,841.96],[-66.12,836.12]],1.2,false,0.13);
+case 'agct':return SP([[-54.8,842.97],[-53.87,840.65],[-50.62,839.31],
+[-46.88,839.87],[-43.5,841.22],[-40.61,842.91],[-39.49,845.42],
+[-40.67,848.06],[-43.59,848.94],[-47.17,848.2],[-50.35,847.89],
+[-53.41,846.27]],1.2,false,0.1);
+case 'dysgerminoma':return SP([[-67.1,837.68],[-66.41,832.82],[-63.52,830.42],
+[-62.94,827.06],[-59.34,823.45],[-53.83,823.01],[-50.45,826.41],
+[-50.23,829.07],[-47.34,831.98],[-47.58,836.69],[-45.39,839.48],
+[-42.05,840.98],[-39.66,843.41],[-39.66,846.86],[-42.38,848.73],
+[-45.88,849.07],[-48.79,848.19],[-51.18,850.42],[-54.35,853.84],
+[-60.27,852.76],[-63.43,849.01],[-63.89,844.58],[-66.36,842.24]],1.2,false,0.15);
+case 'ov-endometrioid':return SP([[-61.1,835.62],[-60.45,830.46],
+[-56.69,826.74],[-53.98,826.12],[-50.6,827.81],[-49,831.61],
+[-49.24,835.94],[-47.35,839.6],[-43.13,841.44],[-40.28,843.2],
+[-39.79,845.82],[-41.78,848.47],[-44.63,849.07],[-48.12,848.17],
+[-51.19,849.91],[-55.54,850.65],[-60.73,848.89],[-62.45,844.32],
+[-61.43,840.3]],1.2,false,0.118);
+case 'ov-clear':return SP([[-66.73,841.36],[-66.51,837.37],[-65.14,833.63],
+[-60.83,830.44],[-55.21,830.32],[-50.37,833.43],[-47.58,837.54],
+[-46.7,841.26],[-47.16,845.65],[-50.19,849.63],[-55.11,851.47],
+[-61.04,850.98],[-65.43,847.15]],1.2,false,0.138);
+default:return ovCystShape(path)
+}
 }
 function ovPrepare(o){
-if((o.path==='ov-endometrioid'||o.path==='ov-clear')&&!o.ovSites){
-retainFields(o,'ovSites');o.ovSites=new Float64Array(1024*6)
-}
-if(o.path==='dermoid')ovDermoidPrepare(o);
+if(o.contour)return;
+retainFields(o,'contour');
+o.contour=ovOutline(o.path);
+if(o.path==='ov-endometrioid'||o.path==='ov-clear'){
+retainFields(o,'ovSites');o.ovSites=new Float64Array(1024*6);
+if(o.path==='ov-clear')ovClearCyst(o)
+}else if(o.path==='dermoid')ovDermoidPrepare(o);
 else if(o.path==='sbot'||o.path==='ov-serous'||o.path==='ov-mucinous')ovCystPrepare(o)
 }
 function ovMass(x,y,px,d,o){
-let dep=-1000*d;
-if(x> -50000&&dep> -505&&dep<138){
-const push=152*sstep(2490,1480,abs(y-846000)),
-u=x-push*sstep(-505,0,dep);
-if(abs(dep)<138)dep=slctMargin(u,y,dep,o,push);
-if(dep<=0&&u!==x){
+const X=x/1000,Y=y/1000,sh=o.contour;
+let dep=-1000*sdf(sh,X,Y);
+if(dep< -605)return false;
+if(dep<138&&X> -50){
+const depth=-1000*sdf(o.ov,X,Y);
+if(depth>0){
+sdfD(sh,X,Y,-dep/1000);
+const push=161*sstep(12,559,depth),dx=push*$N[39],dy=push*sgY,
+w=sstep(-605,0,dep),u=x-dx*w,v=y-dy*w;
+if(dep> -138)dep=slctMargin(u,v,dep,o,dx,dy);
+if(dep<=0&&push){
 gOrg='Ovary';
-return ovary(u,y,px,sdf(o.ov,u/1000,y/1000),o.host)
+return ovary(u,v,px,sdf(o.ov,u/1000,v/1000),o.host)
+}
 }
 }
 if(dep<=0)return false;
 const free=dep-149-85*vnoise(x/936,y/740,16500);
 if(free<=0){
-gLab=o.prefix+'fibrous capsule';fibroP(x,y,px,0.62,o.sh,dep);return
+gLab=o.prefix+'fibrous capsule';fibroP(x,y,px,0.62,sh,dep);return
 }
 switch(o.path){
 case 'dermoid':return ovDermoid(x,y,px,free,o);
-case 'dysgerminoma':return seminomaField(x,y,px,free,o.prefix);
+case 'dysgerminoma':return ovDysgerminoma(x,y,px,free,o);
 case 'agct':return ovGranulosa(x,y,px,free,o);
 case 'ov-endometrioid':
 case 'ov-clear':return ovGlands(x,y,px,free,o);
@@ -36739,7 +36916,6 @@ const sh=SP([[-64.2,832],[-63.8,827.4],[-60.5,822.7],[-54.3,821.3],
 [-39.7,844.1],[-39.4,847.4],[-39,850.7],[-43.9,852.7],[-53.2,851.8],
 [-59.9,849.2],[-63.4,844.5],[-64.6,838.2]],0.6,false,0.14);
 NEW(add('Right ovary',sh,0.15,slctTumor,{ov,path:'slct',sex:0,tcl:slctPrepare}));
-addOvarianTumors(ov,sh)
 }
 const SLCT='Sertoli–Leydig cell tumor · ';
 function slctPrepare(o){
@@ -36813,7 +36989,7 @@ const X=x+218*sin(y/516)+94*cos(x/409+y/327),Y=y+269*cos(x/527)+66*sin(y/371-x/3
 unitBorder(X,Y,1750,0.94,8290,780,1);
 return $N[15]-19-205*loose*loose+258*(vnoise(x/1774,y/1594,8304)-0.46)
 }
-function slctMargin(x,y,dep,o,push=0){
+function slctMargin(x,y,dep,o,pushX=0,pushY=0){
 const depth=-1000*sdf(o.ov,x/1000,y/1000);
 if(depth<0)return dep;
 let r=0;
@@ -36832,7 +37008,7 @@ const a=(x-$N[8])/1000,b=(y-$N[9])/1000;
 if(r<=14||-1000*sdf(o.ov,a,b)<=1812+r||!ovarianClear(-40-a,b-846,r/1000))return dep
 }
 const t=$N[7]-r-2;
-return sdf(o.sh,(x-$N[8]+push)/1000,(y-$N[9])/1000)>0?mn(dep,t):mx(dep,-t)
+return sdf(o.contour||o.sh,(x-$N[8]+pushX)/1000,(y-$N[9]+pushY)/1000)>0?mn(dep,t):mx(dep,-t)
 }
 function slctTumor(x,y,px,d,o){
 let dep=-1000*d;
@@ -37853,21 +38029,48 @@ $N[595]=mix(247*exp(-0.55*h-$N[5]-0.33*$N[6]),11,m);
 $N[596]=mix(252*exp(-0.29*h-$N[5]-0.76*$N[6]),71,m)
 }
 function testisTumors(junction){
-const sh=SP([[5.96,955],[6.58,952.5],[9.2,950.18],[12.5,949.8],
-[15.2,951.5],[16.6,954.1],[17.4,957.3],[16.65,961],[13.2,963.7],
-[10.4,964.6],[7.56,963],[6.13,960.25]],2,false,0.132);
-for(const path of ['seminoma','embryonal','yst','leydig','mixed-gct'])
-NEW(add('Testis',sh,1.47,testisMass,{sex:1,app:1,junction,path}))
+const mass=(path,pts,lvi)=>{
+const sh=mkShape(crSpline(pts,true,0.31),2,0.113,false,[0,0]);
+NEW(add('Testis',sh,1.47,testisMass,{sex:1,app:1,junction,path,lvi}))
+};
+const edge=[[17.225,955.98],[17.311,956.53],[17.344,956.814],[17.377,957.098],
+[17.409,957.382],[17.416,957.66],[17.411,957.937]];
+mass('seminoma',[[5.96,955],[6.58,952.5],[9.2,950.18],[12.5,949.8],
+[15.2,951.5],[16.6,954.1],...edge,[16.65,961],[13.2,963.7],
+[10.4,964.6],[7.56,963],[6.13,960.25]]);
+mass('embryonal',[[5.84,954.8],[6.14,952.75],[7.56,951.45],[9.62,951.67],
+[11.37,951.47],[12.44,952.62],[14.42,952.92],[15.33,954.94],...edge,
+[16.63,959.63],[17.21,960.6],[16.87,962.17],[17.94,964.07],
+[16.37,966.28],[14.23,966.51],[12.91,968.97],[10.03,969.14],[8.98,967.08],
+[7.5,966.92],[6.37,965.24],[6.46,963.79],[5.34,962.87],[4.81,959.46],
+[6.44,957.56],[7.08,956.12]],{x:5470,y:953280,i:27,j:4650});
+mass('yst',[[7.37,951.41],[8.81,949.32],[11.45,948.67],[13.39,949.45],
+[14.09,951.26],[15.76,952.26],...edge,[16.93,959.57],
+[14.42,960.78],[11.05,959.61],[10.04,957.51],[7.67,955.77]]);
+mass('leydig',[[10.3,957.95],[10.78,955.88],[12.2,954.57],[14.61,954.26],
+[16.58,955.37],[17.4,957.3],[16.52,959.51],[14.1,960.83],[11.58,960.18]]);
+mass('mixed-gct',[[5.94,951.42],[8.45,949.26],[12.18,948.76],[15.06,950.47],
+[15.87,952.63],...edge,[18.4,960.06],[18.2,963.38],
+[16.43,967.57],[14.31,970.21],[11.38,970.69],[9.22,969.35],[7.13,966.54],
+[5.61,962.8],[4.68,960.01],[5.22,956.93]],{x:5010,y:962490,i:25,j:4694});
 }
 function testisMass(x,y,px,d,o){
 const ley=o.path==='leydig',emb=o.path==='embryonal',mixed=o.path==='mixed-gct';
 let depth=-1000*d;
 if(depth<570){
-sdfD(o.sh,x/1000,y/1000,d);
-const shift=257*sstep(-1470,0,depth),u=x-shift*$N[39],v=y-shift*sgY,
-inr=ductUnit(u,v,205,332),dx=$N[8],dy=$N[9],i=vI,j=vJ,
-rb=ductDepth(dx,dy,inr,332),
-outside=1000*sdf(o.sh,(u-dx)/1000,(v-dy)/1000)+257,
+const X=x/1000,Y=y/1000,h=0.36,lvi=o.lvi,
+shift=257*sstep(-1470,0,depth)/(2*h);
+let u=x-shift*(sdf(o.sh,X+h,Y)-sdf(o.sh,X-h,Y)),
+v=y-shift*(sdf(o.sh,X,Y+h)-sdf(o.sh,X,Y-h));
+if(lvi&&abs(x-lvi.x)<350&&abs(y-lvi.y)<350){
+const a=x-lvi.x,b=y-lvi.y,s=0.391*sstep(350,98,hyp(a,b));
+u-=s*a;v-=s*b
+}
+const inr=ductUnit(u,v,205,332),dx=$N[8],dy=$N[9],i=vI,j=vJ,
+rb=ductDepth(dx,dy,inr,332);
+if(lvi&&i===lvi.i&&j===lvi.j&&rb>=0)
+return testisVenousInvasion(x,y,px,x-lvi.x,y-lvi.y,mixed,rb);
+const outside=1000*sdf(o.sh,(u-dx)/1000,(v-dy)/1000)+257,
 patch=h2(i,j,16216),preserve=outside>0||(!ley&&outside> -292&&patch<(emb||mixed?0.65:0.22));
 if(preserve){
 if(rb>=0){
@@ -37876,7 +38079,9 @@ sstep(920,485,outside)*(0.16+0.87*vnoise((u-dx)/668,(v-dy)/583,16218)))
 return germInSitu(u,v,px,rb,inr,dx,dy,i,j);
 return testis(u,v,px,-2,o)
 }
-depth=sMin(depth,-rb-5,19)
+if(emb&&depth> -241)
+depth+=229*sstep(0.22,0.75,vnoise(x/292,y/321,16286))*sstep(0.12,0.56,vnoise(x/106,y/83,16287));
+depth=sMin(depth,-rb-(emb?1.2:5),emb?6:19)
 }else depth=sMax(depth,rb+6,16);
 if(depth<=0&&preserve)return testis(u,v,px,-2,o)
 }
@@ -37910,7 +38115,7 @@ if(space<=0){
 fibro(x,y,px,0.398,16284);
 cellsN(x,y,px,15.6,0.46,2.71,1.94,0.2,16285);
 gLab='Mixed germ cell tumor · intervening stroma'
-}else if(side<0)embryonalField(x,y,px,space);
+}else if(side<0)embryonalField(x,y,px,space,undefined,'mixed');
 else yolkSacField(x,y,px,space,sh,true)
 }
 function germInSitu(x,y,px,rb,inr,dx,dy,i,j){
@@ -38081,9 +38286,11 @@ const r=mn(9+22*z,cellInr(vI,vJ,141,0.81,16240)-5),
 a=atan2($N[9],$N[8]);
 return hyp($N[8],$N[9]*(1.17+0.25*z))-r*(0.89+0.16*cos(4*a+4*z)+0.13*sin(3*a))
 }
-function embryonalField(x,y,px,room){
-const label='Embryonal carcinoma · ',tone=vnoise(x/249,y/313,16242),
-dist=mn(hyp(x-9080,(y-955143)*0.68)-1082,hyp(x-14390,(y-960719)*1.19)-1282),
+function embryonalField(x,y,px,room,label='Embryonal carcinoma · ',variant=''){
+const tone=vnoise(x/249,y/313,16242),embolus=variant==='embolus',
+dist=variant==='mixed'?
+mn(hyp(x-8120,(y-953243)*0.79)-1392,hyp(x-9310,(y-965749)*0.88)-1561):
+mn(hyp(x-9080,(y-955143)*0.68)-1082,hyp(x-14390,(y-960719)*1.19)-1282),
 gap=dist+573*(tone-0.5)+145*(vnoise(x/68,y/85,16243)-0.5)+(px<84?24*speck(x/17,y/24):0);
 if(gap<0){
 if(gap< -138&&vnoise(x/501,y/341,16244)>0.62+(px<201?0.09*speck(x/65,y/62):0)){
@@ -38095,9 +38302,9 @@ const w=detL(px,7,49),fine=detL(px,1.45,9.6),oct=stainMode==='oct4',cd=stainMode
 dying=sstep(115,0,gap);
 gLab=label+'primitive cells';
 if(w){
-unitBorder(x+43*cos(y/105)+18*sin(y/32),y+46*sin(x/111)+14*cos(x/52),298,0.9,16245,78,1);
-const septum=$N[15]+9-17*sstep(0.25,0.78,tone),vessel=$N[10]+2-9*tone,
-wall=sMax(embryonalLumen(x,y),14-mn(room,septum),8),
+if(!embolus)unitBorder(x+43*cos(y/105)+18*sin(y/32),y+46*sin(x/111)+14*cos(x/52),298,0.9,16245,78,1);
+const septum=embolus?100:$N[15]+9-17*sstep(0.25,0.78,tone),vessel=$N[10]+2-9*tone,
+wall=embolus?100:sMax(embryonalLumen(x,y),14-mn(room,septum),8),
 space=mn(mn(room,gap),mn(septum,wall));
 if(septum<0){
 if(septum< -3&&vessel<0){
@@ -38151,6 +38358,101 @@ if(px>2&&px<390)$N[3]+=0.084*(1-fine)*lowGrain(x,y);
 if(oct||cd)$N[3]*=(oct?0.665+0.335*fine:0.763+0.17*fine);
 if(dying){
 $N[3]*=1-0.45*dying;$N[4]+=0.148*dying;$N[396]*=1-0.91*dying
+}
+}
+function testisVenousInvasion(x,y,px,dx,dy,mixed,room){
+const a=mixed?0.8*dx-0.6*dy:0.6*dx+0.8*dy,
+b=mixed?0.8*dy+0.6*dx:0.6*dy-0.8*dx,
+u=a+4.6*sin(b/17),v=b+19+6.9*sin(a/32)+2.4*sin((a-b)/17),
+th=atan2(1.34*v,0.81*u),r=hyp(0.81*u,1.34*v)+4.1*sin(3*th)+2.7*cos(5*th),
+side=82-r,fine=det(px,1.2,5),label='Embryonal carcinoma · ';
+if(side< -9){
+const c=a+23,d=b-83,t=hyp(c,1.1*d);
+if(t<27){
+vesselRing(x,y,px,c,d,t,27,8.6,16292);
+gLab=label+'adjacent arteriole'
+}else{
+fibro(x,y,px,0.49,16293);cellsN(x,y,px,13.94,0.37,2.52,1.97,0.24,16294);
+const fade=sstep(0,24,room);
+$N[3]=mix(0.03,$N[3],fade);$N[4]=mix(0.28,$N[4],fade);
+gLab=label+'perivascular stroma'
+}
+}else if(side<1.6){
+const endo=side> -1.74;
+$N[4]=endo?0.415:0.586+0.069*cos(1.31*side);
+$N[3]=0.049+mix(endo?0.218:0.093,
+endo?ringN(th,82,side,0,24,1.31,5.39,px,1.96,0.24,16295):
+ringN(th,87,side,-4.9,19,1.32,6.11,px,1.79,0.22,16296),fine);
+gLab=label+(endo?'endothelium':'venous wall')
+}else{
+const k=mixed?-1:1,
+plug=sMax(47-hyp(0.82*u+14,v-k*15),29-hyp(u-38,1.11*v-k*2),19)
++5.2*sin(v/7+u/21)+2.91*sin(u/9);
+if(plug>0){
+embryonalField(x,y,px,mn(plug,side-1.6),label,'embolus');
+gLab=label+'intravascular tumor'
+}else{
+const clot=sstep(16,0,-plug)*sstep(0.29,0.74,vnoise(x/21,y/13,16297)),
+occ=0.17+0.59*sstep(-22,17,k*v+14*sin(u/13));
+$N[4]=0.074+0.39*clot;$N[3]=0.014;
+oR=mix(occ,fine?1.35*rbcM(x,y,px,16298,occ):0,fine)*(1-0.87*clot);
+gLab=label+'venous lumen'
+}
+}
+}
+function addEmbryonalNode(){
+const sh=SP([[21.9,760.11],[23.75,758.13],[27.35,756.74],[31.32,755.81],
+[34.73,755.24],[37.77,755.51],[40.08,757.88],[40.65,760.82],[39.58,763.72],
+[37.31,765.01],[34.9,764.77],[32.57,763.49],[31.06,762.12],[28.78,762.11],
+[25.97,761.91],[23.31,761.41]],2.72,false,0.135);
+NEW(add('Left para-aortic lymph node',sh,0.54,embryonalNode,
+{sex:1,path:'embryonal',reactive:true,hil:[31.06,762.12,0.6,-0.8]}))
+}
+function embryonalNode(x,y,px,d,o){
+if(d>0){
+const shift=204*sstep(0.54,0,d);
+sdfD(o.sh,x/1000,y/1000,d);
+gOrg='Mesentery';
+return fatLob(x-shift*$N[39],y-shift*sgY,px,1000*d+204-shift)
+}
+const dep=-1000*d;
+if(dep<45)return lymphNode(x,y,px,d,o);
+const u=x-34540,v=y-758310+0.12*u,r=hyp(u,1.23*v),
+base=sMax(4330-r,1185-hyp(x-28940,(y-757350)*1.16),275),
+broad=vnoise(x/531,y/399,16290),fine=vnoise(x/147,y/117,16291),
+front=base+1145*(broad-0.5)+357*(fine-0.5)+116*(vnoise(x/52,y/38,16292)-0.5)
++37*(vnoise(x/14,y/17,16293)-0.5),
+gap=mn(front,dep-49-27*vnoise(x/178,y/194,16294));
+if(gap<=0){
+const shift=277*sstep(-1340,350,base)*sstep(123,739,dep)*sstep(793,1580,hyp(x-31060,y-762120));
+if(shift){
+const X=x-shift*u/r,Y=y-shift*v/r;
+lymphNode(X,Y,px,sdf(o.sh,X/1000,Y/1000),o)
+}else lymphNode(x,y,px,d,o);
+if(gap> -9&&px<5){
+const edge=sstep(-9,0,gap)*det(px,1.5,5);
+$N[3]=mix($N[3],0.079,edge);$N[4]=mix($N[4],0.338,edge);$N[396]*=1-edge
+}
+return
+}
+const label='Metastatic embryonal carcinoma · ',
+band=57*sstep(0.39,0.91,vnoise(x/161,y/233,16295))*sstep(72,185,dep);
+if(front<band){
+fibro(x,y,px,0.51,16296);
+cellsN(x,y,px,11.7,0.59,2.79,2.39,0.26,16297);
+gLab=label+'reactive stroma';return
+}
+const nec=hyp((u-180)*0.69,v-304)-685+682*(broad-0.5)+261*(fine-0.5)+74*(vnoise(x/32,y/28,16298)-0.5);
+if(nec<0)return geographicNecrosis(x,y,px,nec,label+'necrosis');
+embryonalField(x,y,px,mn(gap,front-band),label);
+const dying=sstep(105,0,nec);
+$N[3]*=1-0.45*dying;$N[4]+=0.148*dying;$N[396]*=1-0.91*dying;
+if(nec<46){
+const live=sstep(0,46,nec),e=$N[4],h=$N[3],yellow=$N[6];
+$N[4]=$N[3]=$N[6]=0;
+geographicNecrosis(x,y,px,0,live<0.5?label+'necrosis':gLab);
+$N[4]=mix($N[4],e,live);$N[3]=mix($N[3],h,live);$N[6]=mix($N[6],yellow,live);
+oR*=live;$N[396]*=live
 }
 }
 function yolkWeb(x,y,tone){

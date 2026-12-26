@@ -279,6 +279,7 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     for(const [id,finding,stain] of [
       ['sbot','cyst-p53','p53'],['ov-endometrioid','ov-er','er'],['ov-clear','ov-napsin','napsin-a'],
       ['dysgerminoma','dys-oct4','oct4'],['agct','inhibin-field','inhibin'],['seminoma','gcnis-oct4','oct4'],
+      ['embryonal','nodal-oct4','oct4'],['embryonal','nodal-cd30','cd30'],['mixed-gct','mixed-embolus-oct4','oct4'],
       ['mixed-gct','mixed-cd30','cd30'],['yst','yolk-afp','afp'],['leydig','leydig-inhibin','inhibin'],
       ['chromophobe','renal-ck7','ck7'],['oncocytoma','renal-cd117','cd117'],
       ['prcc','renal-amacr','amacr'],['tfe3rcc','nuclear-tfe3','tfe3'],['ccprct','renal-caix','caix'],

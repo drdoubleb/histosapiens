@@ -93,17 +93,39 @@ function ovGlandDetail(x,y,px,space,clear,o){
     0.17*line(apex+hob,0.75,px)+0.14*line(limit,0.67,px)+0.068*secFibre*speck(x/2.1,y/2.3),fine);
   if(nap||er||p53)oMarker=mix(nap?0.329:er?0.262:clear?0.011:0.032,nap?uptake:positive*inside,fine)
 }
-function ovBloodDepth(x,y,a){
+// A large cyst with an eccentric mural nodule. Its upper lining crosses
+// the same field as the smaller endometriotic cyst in the EnOC example.
+function ovClearCyst(o){
+  retainFields(o,'endo');
+  o.endo=mkShape(crSpline([[-65.36,837.65],[-64.08,834.67],[-60.36,832.03],
+    [-57.44,832.15],[-56.88,834.08],[-57.42,836.37],[-56.82,838.23],
+    [-55.35,838.57],[-53.92,839.084],[-52.75,839.09],[-51.59,838.01],
+    [-50.47,837.73],[-49.19,839.01],[-48.34,841.58],[-48.96,845.18],
+    [-51.47,848.22],[-55.68,849.87],[-60.43,849.48],[-64.04,846.21],
+    [-65.39,842.16]],true,0.23),0.86,0.074,true)
+}
+function ovBloodDepth(x,y,o){
+  if(o.endo)return 1000*sdf(o.endo,x/1000,y/1000);
+  const a=atan2(y-844000,(x+54000)*0.83);
   const r=4440+463*sin(3*a)+341*sin(4*a)+168*cos(7*a)+107*(vnoise(x/295,y/279,16531)-0.5);
   return hyp((x+54000)*0.83,y-844000)-r
 }
 function ovGlands(x,y,px,free,o){
   const clear=o.path==='ov-clear',w=detL(px,9,64),
     tint=vnoise(x/374,y/391,16504)-0.5;
-  if(abs(x+54000)<7750&&abs(y-844000)<6690){
-    const a=atan2(y-844000,(x+54000)*0.83),d=ovBloodDepth(x,y,a);
-    if(d<524)return ovEndometriosis(x,y,px,a,d,o.prefix);
+  if(clear||abs(x+54000)<7750&&abs(y-844000)<6690){
+    const d=ovBloodDepth(x,y,o);
+    if(d<524)return ovEndometriosis(x,y,px,d,o);
     free=mn(free,d-524)
+  }
+  if(clear){
+    // On the opposite wall there is only collagen over the stroma.
+    const root=5460-hyp((x+53270)*0.99,y-835030)
+      +764*(vnoise(x/628,y/479,16543)-0.5)+176*(vnoise(x/88,y/93,16544)-0.5);
+    if(root<=0){
+      gLab=o.prefix+'fibrous cyst wall';fibro(x,y,px,0.54,16545);return
+    }
+    free=mn(free,root)
   }
   if(w)ovGlandDetail(x,y,px,free,clear,o);
   if(w<1){
@@ -120,8 +142,8 @@ function ovGlands(x,y,px,free,o){
 // An adjacent endometriotic cyst in these two examples. Follow the
 // endometrial-type lining around the folds. Old blood fills the lumen,
 // with iron in macrophages on either side of the partly denuded surface.
-function ovEndometriosis(x,y,px,a,d,label){
-  const fold=vnoise(x/364,y/419,16532),
+function ovEndometriosis(x,y,px,d,o){
+  const label=o.prefix,fold=vnoise(x/364,y/419,16532),
     height=19*sstep(0.24,0.43,fold),depth=220+181*vnoise(x/215,y/227,16533),
     er=stainMode==='er',p53=stainMode==='p53',w=det(px,1.5,6);
   if(d>depth){
@@ -129,7 +151,9 @@ function ovEndometriosis(x,y,px,a,d,label){
   }
   if(d>=0&&d<height){
     gLab=label+'endometriotic lining';
-    const t=(a/TAU+0.5)*4078,k=floor(t),z=h2(k,0,16535),
+    const t=o.endo?sarc(o.endo,x/1000,y/1000)*Math.round(o.endo.L/0.0075)/o.endo.L:
+        (atan2(y-844000,(x+54000)*0.83)/TAU+0.5)*4078,
+      k=floor(t),z=h2(k,0,16535),
       n=height>12?nucl((t-k-0.5)*7.5,9.35-d+2.4*(z-0.5),2.64,4.37,1,0,px,1.91,0.39):0;
     oE=0.44+0.17*line(d,0.64,px);oH=mix(0.31,0.047+n,w);
     if(er||p53)oMarker=mix(er?0.172:0.009,n&&z<(er?0.91:0.09)?nM*(0.45+0.42*z):0,w)
@@ -141,7 +165,7 @@ function ovEndometriosis(x,y,px,a,d,label){
     if(far){
       voro(x,y,17.7,0.65,16537);
       const i=vI,j=vJ,z=h2(i,j,16538),R=mn(9.4,cellInr(i,j,17.7,0.65,16537));
-      const cx=x-vDx,cy=y-vDy,cd=ovBloodDepth(cx,cy,atan2(cy-844000,(cx+54000)*0.83)),
+      const cx=x-vDx,cy=y-vDy,cd=ovBloodDepth(cx,cy,o),
         ch=19*sstep(0.24,0.43,vnoise(cx/364,cy/419,16532));
       if(vF<R&&R>4.73&&abs(cd)<106&&z<1.13*vnoise(cx/38,cy/57,16536)-0.21&&
         (cd< -1.4*R||cd>ch+1.4*R)){

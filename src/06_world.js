@@ -473,6 +473,7 @@ function buildCoronal(){
   both(s=>tubeOrg('Fallopian tube',adnexa[s],'gi',{fn:tubalAmpulla,muc:mucTubal,wf:tubalMuscle,tm:260,tsm:0,tmp:650,tad:200,vil:1050,cov:mfCovT,cut:25,mH:0.14,mE:0.32,axial:true,sex:0}));
   hgOvaries();
   addSLCT(rightOvary);
+  addOvarianTumors(rightOvary);
   add('Ovary',rightOvary,0,ovary,{cx:-40,cy:846,sg:-1,sex:0});add('Ovary',leftOvary,0,ovary,{cx:42,cy:844,sg:1,sex:0});
   const prostateShape=EL(0,906.5,17,10.5,0,2);
   const paired=spermaticTract(false,prostateShape);

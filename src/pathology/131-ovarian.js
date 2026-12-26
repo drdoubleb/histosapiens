@@ -1,10 +1,17 @@
 function ovCase(c,intro,fields,other=false){
+  // Compare only homologous positions. The smaller lateral tumors stop
+  // outside the corpus luteum, so each rim has its own camera.
+  const rim={
+    'ov-serous':[-46.54,844],dermoid:[-47.29,844],'ov-clear':[-46.85,844],
+    'ov-endometrioid':[-39.98,846],agct:[-39.68,846]
+  }[c.id], [x,y]=rim||[-39.56,846];
   return {...c,type:'Tumors',system:'Female reproductive',sex:0,
     compareGroup:other?'ovarian-other':'ovarian-epithelial',
     stops:[
-      {id:other?'right-ovarian-mass':'right-ovary',t:'Right ovarian mass',site:c.short,x:other?-50:-54,y:other?837:836,w:other?43800:52400,...(other?{h:42000}:{}),pl:0,s:intro},
-      {id:'residual-ovary',compareId:'slct-capsule',t:'Residual ovary',x:-39.56,y:846,w:4950,pl:0,
-        s:'Trace the fibrous rim beside the remaining ovary. Compare the vessels and the large antral follicle to the right with Normal.'},
+      {id:other?'right-ovarian-mass':'right-ovary',t:'Right ovarian mass',site:c.short,x:other?-50:-54,y:other?840:836,w:other?43800:52400,h:other?42000:51000,pl:0,s:intro},
+      {id:'residual-ovary',compareId:rim?c.id+'-rim':'slct-capsule',t:'Residual ovary',x,y,w:4950,pl:0,
+        s:x< -45?'Trace the fibrous wall on the left. The mass compresses the lateral pole but leaves the folded corpus luteum on the right. Compare the intervening ovarian tissue with Normal.':
+          'Trace the fibrous rim beside the remaining ovary. The mass has replaced the corpus luteum. Compare the medullary vessels and the antral follicle on the right with Normal.'},
       ...fields
     ]}
 }
@@ -27,18 +34,18 @@ function glandFields(clear){
     gland('ov-napsin','Napsin A',clear?
       'Brown granules cluster in the cytoplasm of the lining cells. The amount varies from cell to cell. Look back at H&E to see their clear cytoplasm.':
       'The glands here lack the granular cytoplasmic staining seen in the clear cell example. Interpret the panel together with the shape of the glands and their lining.',440,'napsin-a'),
-    field('endometriosis','Adjacent endometriosis','Look just below the tumor for a cyst with old hemorrhage in the lumen. A band of cellular endometrial stroma follows the folded lining along the upper wall.',-53.92,839.074,1740),
+    field('endometriosis','Adjacent endometriosis','Follow the upper wall of the cyst above the old hemorrhage. A band of cellular endometrial stroma follows the folded lining along the upper wall.',-53.92,839.074,1740),
     field('old-blood','Blood and hemosiderin','Find the brown pigment in macrophages near the single layer of endometrial epithelium. Switch to ER to see nuclear staining in the lining and stroma.',-53.92,839.074,430)
   ]
 }
-function ovLobules(s){return field('slct-lobules','Cellular lobules',s,-54.534,834.79,5680)}
-function ovCord(id,t,s){return {...field(id,t,s,-53.1081,834.78011,272),compareId:'sertoli-cords'}}
-function ovInhibin(s){return field('inhibin-field','Inhibin α',s,-53.1081,834.78011,380,'inhibin')}
+function ovLobules(s){return field('slct-lobules','Cellular lobules',s,-48.401,843.304,5680)}
+function ovCord(id,t,s){return {...field(id,t,s,-48.401,843.304,272),compareId:'sertoli-cords'}}
+function ovInhibin(s){return field('inhibin-field','Inhibin α',s,-48.401,843.304,380,'inhibin')}
 register([
   ovCase({id:'ov-serous',name:'Ovarian serous cystadenoma',short:'Serous cystadenoma',compareLabel:'Serous',stains:['p53'],
     aliases:'benign epithelial ovarian cyst unilocular tubal ciliated',
     summary:'Trace a single cavity around a fold in the wall. Compare its delicate ciliated lining with the branching papillae of a serous borderline tumor.'},
-    'Start at the left edge and follow the fold into this large, single cyst. Its smooth lining surrounds a nearly clear space.',[
+    'A single smooth-walled cyst bulges from the lateral pole of the ovary. Follow the short fold from the left wall. Compare the amount of preserved ovary with the larger mucinous tumor.',[
       field('cyst-wall','Smooth cyst wall',
         'Look along the upper surface of the pink fibrous wall. The thin purple line follows its gentle curves. Switch to SBT to see papillae growing into the same space.',-57.8,833,2460),
       field('cyst-fold','Fold in the wall',
@@ -51,7 +58,7 @@ register([
   ovCase({id:'ov-mucinous',name:'Ovarian mucinous cystadenoma',short:'Mucinous cystadenoma',compareLabel:'Mucinous',stains:['p53'],
     aliases:'benign epithelial ovarian cyst multilocular mucin septa columnar',
     summary:'Follow the septa between mucin-filled spaces, then find the single row of nuclei beneath the pale mucin in each cell.'},
-    'Thin pink septa separate cysts of different sizes. The mucin varies in color from one space to the next.',[
+    'The largest cysts bulge outward, giving the mass a scalloped contour. Thin septa divide it into many spaces with varying amounts of pale mucin.',[
       field('cyst-wall','Septum between locules',
         'Follow the thin purple lining along the upper edge of the pink septum. The next space below it also contains pale mucin.',-57.8,833,2460),
       field('cyst-fold','Small locule',
@@ -64,7 +71,7 @@ register([
   ovCase({id:'sbot',name:'Serous borderline tumor of the ovary',short:'Serous borderline tumor',compareLabel:'SBT',stains:['p53'],
     aliases:'SBT SBOT atypical proliferative serous tumor APST epithelial ovarian low malignant potential papillae',
     summary:'Follow a broad papilla to its smallest branches. Look for epithelial tufts and cell clusters shed into the cyst, with no destructive stromal invasion in this section.'},
-    'Branches project from the wall into the cyst. Compare this predominantly cystic tumor with the solid and cystic high-grade serous carcinoma.',[
+    'Branching fronds project into the cavity from opposite walls. Compare this predominantly cystic tumor with the solid and cystic high-grade serous carcinoma.',[
       field('cyst-wall','Papillary projections',
         'Follow the purple lining up and around the pink cores of the papillae. The epithelium grows toward the lumen. The underlying wall remains intact.',-57.8,833,2460),
       field('branches','Branching papillae',
@@ -81,20 +88,20 @@ register([
   ovCase({id:'ov-endometrioid',name:'Ovarian endometrioid carcinoma',short:'Endometrioid carcinoma',compareLabel:'EnOC',stains:['p53','er','napsin-a'],
     aliases:'EnOC ovarian endometrioid adenocarcinoma endometriosis squamous morule ER estrogen receptor Napsin A',
     summary:'Compare a low-grade gland-forming carcinoma with ovarian clear cell carcinoma. Both examples have adjacent endometriosis. Look for a squamous morule in the endometrioid glands.'},
-    'A largely solid mass expands the right ovary above a blood-filled cyst. Follow the edge down to the remaining ovary on the right.',glandFields(false)),
+    'Broad sheets of tumor surround a smaller blood-filled cyst and extend into the body of the ovary on the right. Compare the more localized mural nodule in OCCC.',glandFields(false)),
   ovCase({id:'ov-clear',name:'Ovarian clear cell carcinoma',short:'Ovarian clear cell carcinoma',compareLabel:'OCCC',stains:['p53','er','napsin-a'],
     aliases:'OCCC clear cell adenocarcinoma of ovary ovarian endometriosis hobnail cells Napsin A ER estrogen receptor',
     summary:'Follow a tubulocystic clear cell carcinoma to an adjacent endometriotic cyst. Compare the hobnail cells, Napsin A and ER with the endometrioid example.'},
-    'Find the dark blood-filled cyst in the lower part of the right ovarian mass. The paler tissue above it contains small cysts and tubules.',glandFields(true)),
+    'A pale mural nodule projects down from one wall of a large blood-filled cyst. Trace the thin opposite wall. Select EnOC to see broader solid growth around a smaller cyst.',glandFields(true)),
   ovCase({id:'dermoid',name:'Mature cystic teratoma of the ovary',short:'Mature cystic teratoma',compareLabel:'Dermoid',
     aliases:'ovarian dermoid cyst mature teratoma benign germ cell tumor hair sebaceous glands sebum Rokitansky protuberance',
     summary:'Trace a hair follicle to the surface of this dermoid cyst. Look deeper in the mural nodule for respiratory epithelium, fat and cartilage, all mature tissues.'},
-    'A large cyst occupies the right ovary. Look for a solid nodule projecting into its lumen from below.',[
+    'A rounded cyst expands the lateral pole. Look for a nodule projecting into its lumen from the lower left and a substantial rim of remaining ovary on the right.',[
       {...field('mural-nodule','Rokitansky protuberance','Start in the fat of the mural nodule. Skin covers the upper surface. A second small cyst and a plate of cartilage lie deeper in the nodule.',-58.1,835.8,12600),h:9800},
       field('skin','Skin lining the cyst','Loose hair shafts and layers of shed keratin lie above the squamous lining. Trace a shaft to a follicle in the wall.',-57.8,833,2460),
       field('epidermis','Keratinizing epithelium','Follow maturation from the basal layer at the bottom through the polygonal spinous cells to a thin granular layer and surface keratin.',-57.8,833.018,420),
-      {...field('hair','Pilosebaceous unit','Follow the long axis of the follicle to the cyst. Pale lobules of sebaceous glands open into the side of the follicle.',-56.435,833.605,1840),h:1500},
-      field('sebaceous','Sebaceous gland','The dark reserve cells around the edge give way to mature sebocytes with bubbly cytoplasm toward the center of each lobule.',-56.33,833.71,610),
+      {...field('hair','Pilosebaceous unit','Follow the long axis of the follicle to the cyst. Pale lobules of sebaceous glands open into the side of the follicle.',-56.392,833.624,1840),h:1500},
+      field('sebaceous','Sebaceous gland','The dark reserve cells around the edge give way to mature sebocytes with bubbly cytoplasm toward the center of each lobule.',-56.254,833.759,610),
       {...field('deep-cyst','A second lining','Find the smaller cyst in the fat below the skin. A plate of cartilage hugs its lower left side.',-58.43,838.29,4460),h:3600},
       field('respiratory','Respiratory epithelium','The nuclei lie at different levels. Look for pale goblet cells and the fringe of cilia facing the lumen below.',-58.33,837.45,295),
       field('cartilage','Hyaline cartilage','Chondrocytes sit in lacunae within the smooth matrix. Find the fibrous perichondrium along the lower edge.',-59.25,839.77,562)
@@ -102,8 +109,8 @@ register([
   ovCase({id:'dysgerminoma',name:'Ovarian dysgerminoma',short:'Dysgerminoma',compareLabel:'Dysgerm.',stains:['oct4','cd117','inhibin'],
     aliases:'ovary dysgerminoma malignant ovarian germ cell tumor OCT4 OCT3/4 KIT CD117',
     summary:'Compare this ovarian germ cell tumor with testicular seminoma. Both have large clear cells, lymphocytes along delicate septa and nuclear OCT3/4 staining.'},
-    'A solid lobulated mass fills most of the right ovary. Find the remaining ovarian tissue at the lower right.',[
-      ovLobules('Thin pink septa divide broad sheets of cells into irregular lobules. Look for small dark cells along the septa.'),
+    'Broad pale lobules bulge between shallow notches in the surface of this solid mass. Follow the pink septa inward. Find the residual follicle at the lower right.',[
+      ovLobules('Broad fibrous bands divide the mass into lobules. Find the finer septa within each lobule and look for small dark lymphocytes along them.'),
       ovCord('germ-cells','Large clear cells','Large nuclei with prominent nucleoli sit in abundant clear cytoplasm. Compare their size with the small dark lymphocytes.'),
       field('lymphocytes','Lymphocytes in septa','Follow the thin connective tissue septum through the sheets of germ cells. Small dark lymphocytes cluster along it.',-53.1321,834.46811,440),
       field('dys-oct4','Nuclear OCT3/4','The large germ cell nuclei stain brown. Small lymphocyte nuclei in the septum remain blue.',-53.1321,834.46811,440,'oct4'),
@@ -113,10 +120,11 @@ register([
   ovCase({id:'agct',name:'Adult granulosa cell tumor of the ovary',short:'Granulosa cell tumor',compareLabel:'AGCT',stains:['inhibin'],
     aliases:'AGCT ovarian adult granulosa cell tumour sex cord stromal microfollicular Call Exner bodies coffee bean grooved nuclei inhibin alpha',
     summary:'Find tiny Call–Exner bodies and longitudinal nuclear grooves in an adult granulosa cell tumor. Compare its microfollicles with Sertoli cords and tubules in the Sertoli–Leydig cell tumor.'},
-    'A solid mass expands the right ovary. Follow the lobules to the rim of residual ovary below and to the right.',[
+    'A compact mass expands the ovary along its long axis. Look for small cavities and a focus of hemorrhage toward the lateral edge. Compare the extent of the larger dysgerminoma.',[
+      field('agct-hemorrhage','Hemorrhage and cystic spaces','The red focus on the left contains blood. Trace the surrounding solid tumor to the paler fluid-filled spaces. Higher magnification reveals much smaller microfollicles.',-52.58,843.38,7250),
       ovLobules('Fibrous septa separate densely cellular lobules. Zoom in on the tiny pale spaces among the cells.'),
       ovCord('call-exner','Call–Exner bodies','Granulosa cells surround a minute space containing pink material. Compare these microfollicles with the larger cords and tubules in the Sertoli–Leydig cell tumor (SLCT).'),
-      field('grooves','Nuclear grooves','Look for a pale line running along the long axis of some oval nuclei. The fold gives them a coffee bean appearance.',-53.1261,834.76811,102),
+      field('grooves','Nuclear grooves','Look for a pale line running along the long axis of some oval nuclei. The fold gives them a coffee bean appearance.',-48.419,843.289,102),
       ovInhibin('Brown staining varies across the cytoplasm. The pink centers of the microfollicles on H&E remain pale. Compare the unstained germ cells in dysgerminoma.')
     ],true)
 ]);

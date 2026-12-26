@@ -12,7 +12,33 @@ function agEdge(x,y,band){
   unitBorder(u,v,351,0.93,16603,66,1);
   return vBS-(74*band*band-9)-13*(vnoise(x/172,y/134,16604)-0.5)
 }
+// Larger follicle-like cavities vary in size and content. Blood collects
+// in a cluster near the lateral pole. The intervening tissue retains the
+// same small microfollicles as the solid part.
+function agCavity(x,y,px,label){
+  const u=x+52580,v=y-843380,drift=142*(vnoise(x/370,y/214,16620)-0.5),
+    bloodPool=mn(hyp(u*0.82,v)-1080,hyp(u-828,v+941)-631)+drift,
+    side=mn(hyp(x+50863,(y-841236)*1.28)-498,hyp(x+51045,y-845575)-788),
+    inner=mn(hyp((x+43217)*0.93,y-845209)-1170,hyp(x+42128,y-846017)-638),
+    space=mn(inner,side)+0.49*drift,d=mn(bloodPool,space);
+  if(d>=0)return d;
+  const striae=vnoise(x/176,y/276,16621),w=det(px,3,19);
+  if(bloodPool<0){
+    gLab=label+'hemorrhage';
+    const clots=0.29+0.63*striae;
+    oR=clots*mix(0.82,1.19*rbcM(x,y,px,16622,0.77),w);
+    oH=0.043+0.03*striae;oE=0.16+0.31*striae;oY=0.11*clots
+  }else{
+    gLab=label+'cystic space';
+    oE=0.045+0.114*striae+0.14*sstep(-128,0,d);
+    oH=0.017
+  }
+  return d
+}
 function ovGranulosa(x,y,px,free,o){
+  const lumen=agCavity(x,y,px,o.prefix);
+  if(lumen<0)return;
+  free=mn(free,lumen);
   const label=o.prefix,w=detL(px,8,61),fine=detL(px,1.5,7.2),
     band=vnoise(x/610,y/558,16600),inh=stainMode==='inhibin',
     coarse=0.46-0.18*sstep(0.38,0.89,band);
@@ -30,7 +56,7 @@ function ovGranulosa(x,y,px,free,o){
         R=5.2+6.4*h2(sd,0,16610),
         follicle=r<R+18&&h2(sd,0,16611)<0.13+0.71*nests&&cellInr(vI,vJ,70,0.88,16608)>R+12&&
           agEdge(x-dx,y-dy,vnoise((x-dx)/610,(y-dy)/558,16600))>R+18&&
-          (free>90||-1000*sdf(o.sh,(x-dx)/1000,(y-dy)/1000)>288),
+          (free>90||-1000*sdf(o.contour,(x-dx)/1000,(y-dy)/1000)>288),
         edge=follicle?r-R:1e3;
       if(edge<0&&gap>0){
         gLab=label+'Call–Exner body';
@@ -65,4 +91,36 @@ function ovGranulosa(x,y,px,free,o){
     oH=mix(coarse,oH,w);oE=mix(0.224+0.22*band*band,oE,w);
     oY+=0.039*(1-w);if(inh)oMarker=mix(coarse*0.78,oMarker,w)
   }
+}
+
+
+// The fibrous bands in dysgerminoma separate much larger lobules than
+// the delicate lymphocyte-rich septa shared with testicular seminoma.
+function ovBandDepth(x,y,thickness){
+  const u=x+345*sin(y/973)+511*sin((x-y)/1890),v=y+361*sin(x/1237),
+    d=68-555*thickness*thickness+68*(vnoise(x/321,y/309,16625)-0.5);
+  unitBorder(u,v,3650,0.96,16624,740,1);
+  return vBS+d
+}
+function ovDysgerminoma(x,y,px,free,o){
+  const label=o.prefix,thickness=vnoise(x/1644,y/1416,16623),
+    gap=ovBandDepth(x,y,thickness);
+  if(gap>=0)return seminomaField(x,y,px,mn(free,gap),label);
+  const lymph=sstep(0.43,0.82,vnoise(x/127,y/169,16626))*sstep(-193,-34,gap);
+  if(px<74){
+    voro(x,y,198,0.86,16627);
+    const r=mn(13+21*h2(vI,vJ,16628),cellInr(vI,vJ,198,0.86,16627)-5);
+    if(vF<r&&h2(vI,vJ,16629)<0.41){
+      const dx=vDx,dy=vDy,a=x-dx,b=y-dy,dist=vF;
+      if((free>160||sdf(o.contour,a/1000,b/1000)< -0.29)&&
+        ovBandDepth(a,b,vnoise(a/1644,b/1416,16623))< -2.1*r){
+        vesselRing(x,y,px,dx,dy,dist,r,0.18*r+3,16630);gLab=label+'septal vessel';return
+      }
+    }
+  }
+  gLab=label+'fibrous septum';
+  fibro(x,y,px,0.58-0.27*thickness,16631);
+  if(cellsN(x,y,px,8.82,0.084+0.78*lymph,2.92,2.05,0.24,16632)>0.56&&lymph>0.43)
+    gLab=label+'lymphocyte';
+  oH*=sstep(0,4,-gap)
 }
