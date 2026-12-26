@@ -547,7 +547,7 @@ function drawAnnotations(points,tissues,s){
       svg('rect',{x:left,y:top,width,height,rx:7},group);
       const text=svg('text',{x:left+10,y:top+17.5},group);text.textContent=name;
       if(projected){
-        svg('tspan',{x:left+10,dy:14,'font-size':11,fill:'#d4cbff'},text).textContent=' Projected';
+        svg('tspan',{x:left+10,dy:14,'font-size':11,class:'projected'},text).textContent=' Projected';
         name+=' (projected)'
       }
       boxes.push(box);pins.push({x,y});names.push(name);balance+=side;return true
