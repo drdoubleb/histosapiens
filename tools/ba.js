@@ -62,15 +62,17 @@ if(paired){
 if(!fields.length)throw Error('Supply views or --case followed by a case ID');
 const tmp=path.join(ROOT,'out','_ba'+(paired?'_'+sx0:'')+(reference?'_normal':compare?'_pair':stains?'_stains':group?'_group':''));
 fs.mkdirSync(tmp,{recursive:true});
-// Findings of a site group have a title of their own at each site.
-const cells=[];
+// Findings of a site group have a title of their own at each site, and some a
+// width of their own.
+const cells=[],size=w=>w>=1000?w/1000+' mm':w+' µm';
 const names=fields.map(({id,t,x,y,w,pl,sex=0,stain},i)=>{
+  const at=sites?.map(c=>c.stops.find(s=>s.id===id)),mixed=at?.some(s=>s?.w!==w);
   for(let row=0;row<labels.length;row++){
     const E=row?A:B;
     if(sites){
-      const st=sites[row].stops.find(s=>s.id===id);
+      const st=at[row];
       if(!st)throw Error('No '+id+' in '+sites[row].id);
-      ({x,y,w,pl}=st);cells.push(labels[row]+(stain===undefined?' · '+st.t:''))
+      ({x,y,w,pl}=st);cells.push(labels[row]+(stain===undefined?' · '+st.t:'')+(mixed?' · '+size(w):''))
     }
     E.setPlane(pl);E.setSex(sex);
     if(stains){E.setPathology(sx0);E.setStain(stainIds[row])}
@@ -79,8 +81,8 @@ const names=fields.map(({id,t,x,y,w,pl,sex=0,stain},i)=>{
     else if(paired)E.setPathology(row?sx0:normal);
     writePng(path.join(tmp,i+'_'+row+'.png'),S,S,raster(E,x,y,w,S))
   }
-  const scale=(w>=1000?(w/1000)+' mm':w+' µm')+' wide';
-  return paired?[sites&&stain===undefined?'':t,(sites?'Each site':PLANES[pl])+'  ·  '+scale]:[t+'  ·  '+scale,'before above, after below']
+  const scale=size(w)+' wide';
+  return paired?[sites&&stain===undefined?'':t,mixed?'Widths as labeled':(sites?'Each site':PLANES[pl])+'  ·  '+scale]:[t+'  ·  '+scale,'before above, after below']
 });
 execFileSync('python3',['-c',`
 import sys
@@ -112,9 +114,12 @@ for i,(title,sub) in enumerate(zip(names[::2],names[1::2])):
         im.paste(Image.open('%s/%d_%s.png'%(tmp,i,suffix)),(x,y))
         if paired:
             if cells: label=cells[i*rows+suffix]
-            width=max(78,int(d.textlength(label,font=font(14,True)))+20)
+            for sz in range(14,8,-1):
+                T=font(sz,True)
+                width=max(78,int(d.textlength(label,font=T))+20)
+                if width<=S-16: break
             d.rectangle((x+8,y+8,x+8+width,y+34),fill=col)
-            d.text((x+8+width//2,y+21),label,anchor='mm',fill='white',font=font(14,True))
+            d.text((x+8+width//2,y+21),label,anchor='mm',fill='white',font=T)
 im.save(out,quality=91)
 `,tmp,out,String(S),String(+paired),String(labels.length),...labels,cells.join('\n'),...names.flat()]);
 console.log('wrote',out,'('+fields.length+' views)');

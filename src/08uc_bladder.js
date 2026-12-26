@@ -104,7 +104,7 @@ function addBladderUC(wall){
 // along the wall in µm from the middle of the lesion. The atypical cells
 // replace the urothelium between two sharp borders and enter some of the
 // nests beneath it. Both lie within an intact basement membrane.
-const ucCisAt=25600,ucCisEnd=3000,
+const ucCisAt=25600,ucCisEnd=3004,
   ucCisNests=[[-1990,58,30,-1930,215,72],[-1930,215,72,-1845,318,58],[-1540,240,88,-1430,305,70],[-1130,176,57,-1130,176,57],[2250,60,26,2290,205,81]],
   ucOldNests=[[-3780,214,94,-3690,232,83],[-3420,60,24,-3440,190,62],[-3290,300,69,-3235,268,60],[3420,205,77,3490,245,66]];
 function ucCisThick(k){
@@ -180,7 +180,7 @@ function ucCis(x,y,px,d,o){
   const t=1000*sarc(wall.sh,x/1000,y/1000),k=t-ucCisAt,a=abs(k);
   if(a>4500)return false;
   gOrg='Urinary bladder';
-  const inside=a<ucCisEnd+26&&!(g>=0&&g<64&&a>ucCisEnd-30&&ucNormalCell(t,g,s=>ucCisEnd-abs(s-ucCisAt)));
+  const inside=a<ucCisEnd+(g<0?0:26)&&!(g>=0&&g<64&&a>ucCisEnd-30&&ucNormalCell(t,g,s=>ucCisEnd-abs(s-ucCisAt)));
   if(g<0&&!inside)return false;
   const top=inside&&g<80?ucCisTop(k,g):1e3,
     m=top< -14&&g<64?-14:inside?ucCisMass(k,g,top):ucBrunn(ucCisNests,k,g),e=ucScallop(k,g,m,0.35);
