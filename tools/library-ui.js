@@ -33,7 +33,8 @@ const html=fs.readFileSync(ROOT+'/index.html','utf8').replace('initLibrary();',`
     await filter.fill('ptc');await filter.press('Enter');
     await pg.waitForFunction(()=>histo.pathology()==='ptc');
     await pg.click('#backCases');
-    assert.equal(await rows.getAttribute('data-case'),'ptc');
+    // The exact match comes first, then the variant whose name contains it.
+    assert.deepEqual(await rows.evaluateAll(a=>a.map(e=>e.dataset.case)),['ptc','fvptc']);
     assert.equal(await pg.inputValue('#systemChoice'),'Endocrine');
     assert.equal(await pg.inputValue('#typeChoice'),'Tumors');
     // The global combobox sees both cases and individual findings, even

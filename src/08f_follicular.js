@@ -5,8 +5,11 @@ function addFtc(lobe){
   const sh=SP([[15.64,263.58],[18,259.8],[21.37,258.34],[25.1,259.41],[28.17,263.83],
     [29.28,269.9],[28.7,275.62],[26.7,279.52],[23,281.62],[19.5,281.21],[16.67,278.36],
     [14.91,273.55],[14.76,269.9]],3,false,0.23);
-  NEW(add('Thyroid',sh,2.6,ftcPrimary,{path:'ftc',lobe,tcl:ftcPrepare,pitch:50}));
-  ORG.splice(ORG.indexOf(lobe),0,ORG.pop());
+  // The follicular variant of papillary carcinoma keeps the same nodule.
+  for(const fv of [false,true]){
+    NEW(add('Thyroid',sh,2.6,ftcPrimary,{path:fv?'fvptc':'ftc',fv,lobe,tcl:ftcPrepare,pitch:50}));
+    ORG.splice(ORG.indexOf(lobe),0,ORG.pop())
+  }
   NEW(add('Ilium',SP([[-128.8,856.1],[-127.86,853.52],[-125.32,852.5],[-122.8,853.33],
     [-120.4,855.76],[-119.08,858.65],[-119.4,862.3],[-121.6,863.6],[-124.12,863.02],
     [-126.67,861.52],[-128.84,858.57]],1.55,false,0.19),0.4,ftcBone,{path:'ftc',pitch:68,red:0.85}));
@@ -35,7 +38,7 @@ function ftcPrepare(o){
   }
   o.gland={sh:o.lobe.sh,pt:o.lobe.pt.concat([o.sh,rim])};
   // A second tongue enters a capsular vein on the opposite side.
-  o.plug=mkShape(crSpline([[15.85,269.963],[15.55,270.008],[15.405,269.971],
+  if(!o.fv)o.plug=mkShape(crSpline([[15.85,269.963],[15.55,270.008],[15.405,269.971],
     [15.32,269.872],[15.188,269.888],[15.082,270.023],[15.093,270.198],[15.17,270.279],
     [15.316,270.291],[15.419,270.222],[15.584,270.219],[15.84,270.315]],true,0.019),0.33,0.008,true)
 }
@@ -47,7 +50,7 @@ function ftcRim(x,y){
 function ftcDepth(x,y,o,d){
   let dep=-1000*d-ftcRim(x,y);
   if(x>27800&&abs(y-270000)<1800)dep=sMax(dep,-1000*sdf(o.tip,x/1000,y/1000),210);
-  if(x<16200&&abs(y-270100)<850)dep=sMax(dep,-1000*sdf(o.plug,x/1000,y/1000),65);
+  if(o.plug&&x<16200&&abs(y-270100)<850)dep=sMax(dep,-1000*sdf(o.plug,x/1000,y/1000),65);
   return dep
 }
 
@@ -55,28 +58,28 @@ function ftcVein(x,y){
   const dy=(y-270100)*0.534;
   return 263-hyp(x-15240-0.056*dy,dy)+10*sin(dy/71)+5*sin(dy/34)
 }
-function ftcLumen(x,y,px,o,wall,dep){
+function ftcLumen(x,y,px,o,wall,dep,name){
   const r=263-wall;
   if(wall<1.2){
     vesselRing(x,y,px,x-15240,(y-270100)*0.534,r,297,34,3143);
-    gLab=FTC+' · capsular vein wall';return
+    gLab=name+' · capsular vein wall';return
   }
   // The exposed edge of the attached plug has a thin endothelial cap.
   // Fibrin collects at the lower pole and traps red cells.
   const fibrin=bump(y,270320,158)*bump(x,15200,291)*
     (47+21*vnoise(x/24,y/24,3145)+9*vnoise(x/7,y/7,3146));
-  if(dep> -3.2){
+  if(o.plug&&dep> -3.2){
     const s=sarc(o.plug,x/1000,y/1000)*1000,k=floor(s/24),u=s-k*24-8-8*h2(k,0,3147);
     oH=0.042+mix(0.16,nucl(u,dep+1.65,4.83,1.15,1,0,px,1.94,0.28),det(px,1.5,5));
     oE=0.49;gLab=FTC+' · endothelium over tumor thrombus';return
   }
   let red=0;
-  const detail=det(px,1.25,5),trapped=dep+3.2+fibrin>0;
+  const detail=det(px,1.25,5),trapped=o.plug&&dep+3.2+fibrin>0;
   if(detail){
     voro(0.8*x+0.6*y,0.8*y-0.6*x,6.9,0.56,3148);
     const dx=0.8*vDx-0.6*vDy,dy=0.6*vDx+0.8*vDy,u=x-dx,v=y-dy,
       h=hi(vI,vJ,3149),a=mn(3.49,cellInr(vI,vJ,6.9,0.56,3148));
-    if((h&255)<210&&ftcVein(u,v)>a+1.9&&sdf(o.plug,u/1000,v/1000)*1000>a+3.7)
+    if((h&255)<210&&ftcVein(u,v)>a+1.9&&(!o.plug||sdf(o.plug,u/1000,v/1000)*1000>a+3.7))
       red=redFree(dx,dy,px,a,h)
   }
   if(trapped){
@@ -85,7 +88,7 @@ function ftcLumen(x,y,px,o,wall,dep){
     gLab=FTC+' · fibrin'
   }else{
     oE=0.09;oR=mix(0.36,red*2.38,detail)-0.22*detail*(1-detail);
-    gLab=FTC+' · capsular vein lumen'
+    gLab=name+' · capsular vein lumen'
   }
 }
 
@@ -96,20 +99,21 @@ function ftcPrimary(x,y,px,d,o){
     if(gap>=0.5)return false;
     return thyroid(x,y,px,sdf(o.gland.sh,x/1000,y/1000),o.gland)
   }
-  const dep=ftcDepth(x,y,o,d),vein=x<16200&&abs(y-270100)<850;
+  const dep=ftcDepth(x,y,o,d),vein=x<16200&&abs(y-270100)<850,name=o.fv?FVP:FTC;
   if(dep<=0){
     if(vein){
       const wall=ftcVein(x,y);
-      if(wall> -34)return ftcLumen(x,y,px,o,wall,dep)
+      if(wall> -34)return ftcLumen(x,y,px,o,wall,dep,name)
     }
     const sheath=tip<d?o.cover:o.sh;
     fibroD(x,y,px,0.59+0.24*vnoise(x/163,y/212,3150),sheath,-1000*gap);
-    gLab=tip<d?FTC+' · compressed stroma':FTC+' · fibrous capsule';
+    gLab=name+(tip<d?' · compressed stroma':' · fibrous capsule');
     return
   }
-  const label=near&&d> -0.39?FTC+' · capsular invasion':
-    vein&&x<15550?FTC+' · tumor thrombus':FTC;
-  ftcFollicles(x,y,px,o,label,dep)
+  const label=near&&d> -0.39?name+' · capsular invasion':
+    o.plug&&vein&&x<15550?name+' · tumor thrombus':name;
+  if(o.fv)fvpFollicles(x,y,px,o,label,dep);
+  else ftcFollicles(x,y,px,o,label,dep)
 }
 
 // Both deposits are contained in cancellous bone. Use the original
@@ -178,7 +182,7 @@ function ftcZone(x,y,o){
 }
 function ftcLimit(u,v,o,wide){
   const x=0.8*u-0.6*v,y=0.6*u+0.8*v,d=sdf(o.sh,x/1000,y/1000);
-  const z0=ftcZone(x,y,o),a=wide?z0-0.637:mn(0.637-z0,z0-(o.red?0.188:0.122)),
+  const z0=ftcZone(x,y,o),a=o.fv?(wide?z0-0.637:0.637-z0):wide?z0-0.637:mn(0.637-z0,z0-(o.red?0.188:0.122)),
     band=a*965;
   if(!o.red)return mn(band,ftcDepth(x,y,o,d)*0.86);
   const z=ftcFront(x,y,d);

@@ -52,7 +52,8 @@ function setPathology(id){
 // normal outline, including on a direct switch between two skin cases.
 function sagittalOutlines(P){
   if(!P.normalSub)P.normalSub=P.sub||[];
-  P.sub=pathOn('angiofibroma')?P.normalSub.concat(TSC_FACE):P.normalSub
+  const relief=pathOn('angiofibroma')?TSC_FACE:pathOn('graves')?GRV_NECK:null;
+  P.sub=relief?P.normalSub.concat(relief):P.normalSub
 }
 function coronalOutlines(P){
   if(!P.normalSub)P.normalSub=P.sub;

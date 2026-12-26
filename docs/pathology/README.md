@@ -16,7 +16,7 @@ Each finding opens in H&E or the stain that shows its teaching point. On a phone
 
 ![The invasive mole in p57, the stain and diagnosis menus, and the partial mole at the same magnification](guided-stains.jpg)
 
-The [multiple endocrine neoplasia](#multiple-endocrine-neoplasia), [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [lymph node](#reactive-follicular-hyperplasia), [histiocytic](#histiocytic-neoplasms), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [cervical squamous lesions](#cervical-squamous-lesions), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [hydatidiform mole](#hydatidiform-moles), [uterine trophoblast](#uterine-trophoblast) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. The atypical lipomatous tumor also has [dual-color MDM2 FISH](#atypical-lipomatous-tumor--well-differentiated-liposarcoma). The AL amyloidosis and medullary thyroid carcinoma cases include Congo red and polarized views. There are stains for the organisms in [infective endocarditis](#mitral-valve-masses), [tuberculosis](#pulmonary-tuberculosis), [giardiasis](#giardiasis), [*Helicobacter* gastritis](#helicobacter-pylori-gastritis), [histoplasmosis](#histoplasmosis), [*Naegleria* meningoencephalitis](#naegleria-fowleri-meningoencephalitis) and [herpes simplex](#herpes-simplex). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
+The [multiple endocrine neoplasia](#multiple-endocrine-neoplasia), [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [Graves disease](#graves-disease), [aplastic anemia](#aplastic-anemia), [lymph node](#reactive-follicular-hyperplasia), [histiocytic](#histiocytic-neoplasms), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [cervical squamous lesions](#cervical-squamous-lesions), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [hydatidiform mole](#hydatidiform-moles), [uterine trophoblast](#uterine-trophoblast) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. The atypical lipomatous tumor also has [dual-color MDM2 FISH](#atypical-lipomatous-tumor--well-differentiated-liposarcoma). The AL amyloidosis and medullary thyroid carcinoma cases include Congo red and polarized views. There are stains for the organisms in [infective endocarditis](#mitral-valve-masses), [tuberculosis](#pulmonary-tuberculosis), [giardiasis](#giardiasis), [*Helicobacter* gastritis](#helicobacter-pylori-gastritis), [histoplasmosis](#histoplasmosis), [*Naegleria* meningoencephalitis](#naegleria-fowleri-meningoencephalitis) and [herpes simplex](#herpes-simplex). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
 
 ## Papillary thyroid carcinoma
 
@@ -27,6 +27,16 @@ Start in the right thyroid lobe. The small primary has a fibrous rim. Zoom in to
 **Before and after the revision.** In the upper left is the original tumor. Compare the width of its cores with the lower left. In the two nodes, compare the dark normal lymphoid tissue above with the pale papillary deposits below. Level VI is the right paratracheal node and level IV the right lower jugular node. The deposits illustrate central and lateral neck involvement. The slide does not trace a continuous lymphatic channel.
 
 ![Original and revised papillae and matched central and lateral neck nodes](thyroid-before.webp)
+
+## Papillary carcinoma, follicular variant
+
+[Open the left thyroid lobe](https://www.drdoubleb.com/histosapiens/#case=fvptc) and switch between **FVPTC** and **FTC**. At low power the two tumors are hard to tell apart. They have the same capsule and cross it at the same point. The [nuclei](https://www.drdoubleb.com/histosapiens/#case=fvptc&finding=cleared-nuclei) make the difference. In the follicular variant they are larger, pale and oval. They overlap, and many have a groove. A few contain a [pseudoinclusion](https://www.drdoubleb.com/histosapiens/#case=fvptc&finding=pseudoinclusions). The colloid is darker, and there are no papillae.
+
+![Normal thyroid, the follicular variant and follicular carcinoma in six matched fields: small follicles, nuclei, larger follicles, the intact capsule, capsular invasion and a capsular vein](fvptc.webp)
+
+Next, follow the capsule. Where it is [intact](https://www.drdoubleb.com/histosapiens/#case=fvptc&finding=intact-capsule), dense collagen separates the tumor from normal follicles. A tumor with an intact capsule all the way around could be a noninvasive follicular thyroid neoplasm with papillary-like nuclear features (NIFTP), once the whole capsule has been examined and the other criteria are met. Here a tongue of tumor [crosses the capsule](https://www.drdoubleb.com/histosapiens/#case=fvptc&finding=capsular-invasion), so the diagnosis is carcinoma. Tumor fills [this capsular vein](https://www.drdoubleb.com/histosapiens/#case=fvptc&finding=free-capsular-vein) in follicular carcinoma. In the follicular variant it holds only blood.
+
+The 2022 WHO classification lists the invasive encapsulated follicular variant apart from the subtypes of papillary carcinoma. The case shows one minimally invasive example without metastases. It does not include the infiltrative follicular subtype, which remains a papillary carcinoma.
 
 ## Follicular thyroid carcinoma
 
@@ -39,6 +49,26 @@ On the opposite side of the nodule, a plug of tumor is attached to the wall of a
 ![Paired normal and involved right ilium and left femoral neck with follicular architecture in the deposits](ftc-bone.webp)
 
 The right iliac wing and left femoral neck contain two separate deposits. Compare **Normal** and **Pathology** to see which trabeculae and marrow spaces the tumor replaces. Look for the pink colloid that links these deposits to the thyroid. The bone lesions illustrate spread through the bloodstream. Compare the cervical nodal spread in the papillary carcinoma case.
+
+## Graves disease
+
+[Compare the neck with Normal](https://www.drdoubleb.com/histosapiens/#case=graves). Both lobes are enlarged, with no dominant nodule. They reach down behind the clavicles and push the carotid sheaths apart. Zoom in to see that [the lobules remain](https://www.drdoubleb.com/histosapiens/#case=graves&finding=right-thyroid-lobe) and that the follicles in all of them have changed.
+
+![Normal thyroid above and Graves disease below: diffuse goiter, preserved lobules, papillary infoldings, basal nuclei, scalloped colloid and a lymphoid follicle](graves.webp)
+
+The infoldings can suggest papillary carcinoma. Switch between **Graves** and **PTC** [at the same point](https://www.drdoubleb.com/histosapiens/#case=graves&finding=papillary-infoldings). In Graves disease the folds are short and simple. [Small round nuclei](https://www.drdoubleb.com/histosapiens/#case=graves&finding=basal-nuclei) line the base of tall pale cells. In papillary carcinoma, vessels run through long branching cores, and the nuclei are large, clear and crowded.
+
+![Normal thyroid, Graves disease and papillary carcinoma at three matching magnifications](graves-ptc.webp)
+
+Continue in the sagittal section. The [isthmus](https://www.drdoubleb.com/histosapiens/#case=graves&finding=isthmus) is nearly twice its normal thickness and lifts the fat and skin in front of the trachea. In the orbit, the [superior and inferior rectus](https://www.drdoubleb.com/histosapiens/#case=graves&finding=eye-muscles) are swollen. Compare the [pale edema and lymphocytes](https://www.drdoubleb.com/histosapiens/#case=graves&finding=muscle-edema) in the belly of the inferior rectus with its [tendon](https://www.drdoubleb.com/histosapiens/#case=graves&finding=spared-tendon), which keeps its normal thickness.
+
+![Thickened isthmus, swollen eye muscles, edema between muscle fibers and the spared tendon, with Normal above](graves-eyes.webp)
+
+Use [CD20](https://www.drdoubleb.com/histosapiens/#case=graves&finding=b-and-t-cells) for the B cells of the lymphoid follicles. [CD3](https://www.drdoubleb.com/histosapiens/#case=graves&finding=b-and-t-cells&stain=cd3) marks the T cells around them and [most lymphocytes in the eye muscles](https://www.drdoubleb.com/histosapiens/#case=graves&finding=muscle-edema&stain=cd3).
+
+![A lymphoid follicle in the thyroid and the inferior rectus in H&E, CD20 and CD3](graves-stains.webp)
+
+This is an untreated gland. Medication before surgery can restore colloid and make the changes subtle. The diagnosis of hyperthyroidism rests on clinical and laboratory findings. The globe is in its normal position, and Graves dermopathy is not shown.
 
 ## Adrenocortical carcinoma
 
@@ -1373,6 +1403,18 @@ The selected example of t(8;21) AML has hypercellular marrow, particularly in th
 ![Normal and leukemic marrow in C2 and a rib, circulating blasts and an Auer rod in ventricular blood](aml.webp)
 
 These are sections through blood-filled spaces. They illustrate a case with circulating blasts and reduced red cells and platelets. They cannot supply a differential count. The fusion is a genetic finding and requires testing. Tiny capillaries drawn as isolated red cells retain their usual appearance.
+
+## Aplastic anemia
+
+[Start in the body of C2](https://www.drdoubleb.com/histosapiens/#case=aplastic) and switch between **Normal**, **Aplastic** and **AML**. All blood counts can fall in either disease. In aplastic anemia, fat has taken the place of the blood-forming cells. In acute myeloid leukemia, blasts have crowded them out. The bone is the same in all three.
+
+![C2, a residual erythroid island, iliac marrow, L3 and ventricular blood in Normal, aplastic anemia and acute myeloid leukemia](aplastic.webp)
+
+Look closely at what remains. Most of the cells are [small lymphocytes and plasma cells](https://www.drdoubleb.com/histosapiens/#case=aplastic&finding=lymphocytes), beside macrophages filled with golden-brown iron. [CD3](https://www.drdoubleb.com/histosapiens/#case=aplastic&finding=t-cells) marks many of the lymphocytes as T cells. A few [islands of red cell precursors](https://www.drdoubleb.com/histosapiens/#case=aplastic&finding=erythroid-island) persist. Turn on [CD61](https://www.drdoubleb.com/histosapiens/#case=aplastic&finding=megakaryocytes) and compare Normal to see that the megakaryocytes are missing. [Reticulin](https://www.drdoubleb.com/histosapiens/#case=aplastic&finding=reticulin) shows no fibrosis.
+
+![Normal marrow above and a residual island in aplastic anemia below, in H&E, CD61, CD138 and reticulin](aplastic-stains.webp)
+
+The [ilium](https://www.drdoubleb.com/histosapiens/#case=aplastic&finding=iliac-marrow) and [lumbar vertebrae](https://www.drdoubleb.com/histosapiens/#case=aplastic&finding=lumbar-vertebra) are just as empty. In a patient, cellularity can vary from one site to another. A short core that happens to include an island can mislead. Dysplastic cells, groups of blasts or increased reticulin would raise the question of a hypocellular myelodysplastic neoplasm. Blood counts, smears and genetic tests are part of that distinction. The case does not show the bleeding or infections that low counts can cause.
 
 ## Multiple myeloma and AL amyloidosis
 

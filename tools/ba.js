@@ -7,6 +7,7 @@
 //   node tools/ba.js out.webp --stains myeloma 1 2     (H&E and the three immunostains)
 //   node tools/ba.js out.webp --stains myeloma-al 1 --modes=he,congo,polarized,lambda
 //   node tools/ba.js out.webp --group myeloma-al 1     (normal and all three plasma cell cases)
+//   node tools/ba.js out.webp --group aplastic 1 4     (normal and both cases of a pair)
 //   node tools/ba.js out.webp --group lch 10 --modes=he,s100,cd1a   (one field across the group, a column for each stain)
 // A sheet can mix planes. Needs Python 3 with Pillow. The first form needs a reference build.
 const {engine,BUILD,REF,raster,writePng,ROOT,PLANES}=require('./lib.js'),{execFileSync}=require('child_process'),path=require('path'),fs=require('fs');
@@ -18,6 +19,7 @@ const fields=[];
 if(paired){
   const c=A.pathologies.find(c=>c.id===sx0);
   if(!c)throw Error('Unknown case '+sx0);
+  const pair=A.pathologies.find(o=>o.id===c.compareWith||o.compareWith===c.id),key=s=>s.compareId||s.id;
   if(c.normalCase){normal=c.normalCase;labels=[c.normalLabel,c.short]}
   if(reference)labels=[labels[0]];
   else if(stains){
@@ -27,11 +29,13 @@ if(paired){
     stainIds=keys.map(k=>k==='he'?'':k);
     labels=stainIds.map(k=>{const s=A.stains.get(k);return s.label||s.name})
   }else if(group){
-    if(!c.compareGroup)throw Error('No comparison group for '+sx0);
-    const members=A.pathologies.filter(v=>v.compareGroup===c.compareGroup);
-    labels=[labels[0],...members.map(v=>v.compareLabel)];groupIds=[normal,...members.map(v=>v.id)]
+    if(!c.compareGroup&&!pair)throw Error('No comparison group for '+sx0);
+    // The partner joins a stained sheet only if the slide offers it those stains.
+    const need=modes?modes.slice(8).split(',').filter(k=>k!=='he'):[],
+      members=c.compareGroup?A.pathologies.filter(v=>v.compareGroup===c.compareGroup):[c,pair].filter(v=>v===c||need.every(k=>v.stains?.includes(k)));
+    labels=[labels[0],...members.map(v=>v.compareLabel||v.short)];groupIds=[normal,...members.map(v=>v.id)]
   }else if(compare){
-    other=A.pathologies.find(o=>o.id===c.compareWith||o.compareWith===c.id);
+    other=pair;
     if(!other)throw Error('No paired case for '+sx0);
     labels=[c.short,other.short]
   }
@@ -39,7 +43,7 @@ if(paired){
     const st=c.stops[n-1];
     if(!st)throw Error('Unknown finding '+n);
     if(compare){
-      const match=other.stops.find(s=>s.id===st.id);
+      const match=other.stops.find(s=>key(s)===key(st));
       if(match)fields.push({...st,t:st.t===match.t?st.t:st.t+' / '+match.t});
       else if(views.length)throw Error('No matching field for '+st.id)
     }else if(group&&modes)for(const k of modes.slice(8).split(',')){

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Painting histology with math · Histo sapiens</title>
+<title>Painting histology by numbers · Histo sapiens</title>
 <meta name="description" content="See how Histo sapiens draws tissue from equations. Step through six recipes, from scattered seeds to a finished H&amp;E section, then move the sliders or rewrite the equations and watch normal tissue turn into disease.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Google tag (gtag.js): the "drdoubleb.com – all sites" GA4 property. It loads only on drdoubleb.com hosts,
@@ -252,7 +252,7 @@ dialog input{width:100%;margin:10px 0 14px;padding:9px;border:1px solid var(--ha
 <header>
   <a id="back" href="index.html">← Histo sapiens</a>
   <button id="theme" aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode (D)"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="moon" d="M16.6 12.3A7 7 0 0 1 7.7 3.4a7 7 0 1 0 8.9 8.9z"/><g class="sun"><circle cx="10" cy="10" r="3.3"/><path d="M10 2.2v1.6M10 16.2v1.6M2.2 10h1.6M16.2 10h1.6M4.5 4.5l1.1 1.1M14.4 14.4l1.1 1.1M4.5 15.5l1.1-1.1M14.4 5.6l1.1-1.1"/></g></svg></button>
-  <h1>Painting <span>histology</span> with math</h1>
+  <h1>Painting <span>histology</span> by numbers</h1>
 </header>
 <main id="stage">
   <canvas id="picture" tabindex="0" role="application" aria-label="The tissue. Arrow keys move, plus and minus zoom, 0 starts over."></canvas>
@@ -1175,7 +1175,7 @@ const RECIPES=[
   presets:[
   {id:'normal',name:'Normal',link:'tour=extended&stop=thyroid',exact:true,
     text:'Follicles of many sizes, low cuboidal epithelium and dense colloid.'},
-  {id:'graves',name:'Graves disease',
+  {id:'graves',name:'Graves disease',link:'case=graves&finding=papillary-infoldings',
     text:'Tall cells, pale colloid with scalloped edges, and more blood. Every follicle is still in its place.',
     set:{size:215,height:16,width:6.4,nuclei:3.1,colloid:0.5,scallop:1.7,gap:5,blood:0.8}},
   {id:'nodule',name:'Colloid nodule',link:'case=nodules&finding=thyroid-nodules',
@@ -1184,8 +1184,8 @@ const RECIPES=[
   {id:'micro',name:'Follicular neoplasm',link:'case=ftc&finding=microfollicles',
     text:'Small crowded follicles with little colloid. This field cannot tell adenoma from carcinoma. That takes the capsule and its vessels.',
     set:{size:56,height:8.5,nuclei:3.5,dark:2.1,corner:16,gap:2.2,width:7,scallop:0}},
-  {id:'papillary',name:'Papillary carcinoma, follicular variant',link:'case=ptc&finding=papillary-nuclei',
-    text:'Follicles with the nuclei of papillary carcinoma: large, crowded, cleared and grooved. With a capsule and no invasion it would be NIFTP. The slide shows the same nuclei on papillae.',
+  {id:'papillary',name:'Papillary carcinoma, follicular variant',link:'case=fvptc&finding=cleared-nuclei',
+    text:'Follicles with the nuclei of papillary carcinoma: large, crowded, cleared and grooved. Without invasion, consider NIFTP. The tumor on the slide crosses its capsule.',
     set:{size:190,height:12.5,width:6.8,nuclei:4.7,dark:0.6,open:1,groove:0.45,colloid:1.35,scallop:0.6}}],
   steps:[
   {name:'Scatter seeds',
@@ -1268,7 +1268,7 @@ R += 1.4*capillary(f, 2.9, blood)`,
   {id:'osteopetrosis',name:'Osteopetrosis',link:'case=osteopetrosis&finding=vertebral-marrow',
     text:'Bone that is not resorbed. Thick trabeculae merge and leave little room for marrow.',
     set:{thickness:0.2}},
-  {id:'aplastic',name:'Aplastic marrow',
+  {id:'aplastic',name:'Aplastic marrow',link:'case=aplastic&finding=lumbar-marrow',
     text:'Fat takes the place of nearly all blood-forming cells. Cellularity is below 10%.',
     set:{cellularity:0.05,megas:0.1}},
   {id:'leukemia',name:'Acute leukemia',link:'case=aml&finding=vertebral-marrow',

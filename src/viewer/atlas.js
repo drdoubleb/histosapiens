@@ -409,7 +409,8 @@ async function sampleField(generation){
     if((st.pl|0)!==plane||st.sex!==undefined&&st.sex!==sex)continue;
     // At low power use the coordinates of the finding, even when the
     // affected cells are too small for the organ rendering to show them.
-    if(pathology&&s>=15&&st.site)add(st.x*1000,st.y*1000,4,null,st.site);
+    // The label can point at a structure to one side of the view.
+    if(pathology&&s>=15&&st.site){const [x,y]=st.at||[st.x,st.y];add(x*1000,y*1000,4,null,st.site)}
     else if(st.w>s*4)add(st.x*1000,st.y*1000,2)
   }
   const cols=small()?13:21,rows=small()?17:16;

@@ -39,7 +39,7 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
         stops().filter(s=>s.sys===name).map(s=>s.t))
     }
     await pg.click('#pathways');await pg.selectOption('#systemChoice','Endocrine');
-    assert.deepEqual(await pg.locator('[data-case]').evaluateAll(es=>es.map(e=>e.dataset.case)),['ptc','ftc','acc','gastrinoma','mtc','pannet','parathyroid-hyperplasia','pitnet','pheochromocytoma','cmtc','nodules']);
+    assert.deepEqual(await pg.locator('[data-case]').evaluateAll(es=>es.map(e=>e.dataset.case)),['ptc','fvptc','ftc','acc','graves','gastrinoma','mtc','pannet','parathyroid-hyperplasia','pitnet','pheochromocytoma','cmtc','nodules']);
     await pg.click('[data-case="ptc"]');await wait('ptc');
     const original=await field(),pos=await pg.evaluate(()=>histo.view());
     await pg.waitForFunction(()=>document.getElementById('crumb').textContent.includes('papillary'));
@@ -99,7 +99,9 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
         ['mantle cell lymphoma','mcl'],['MCL','mcl'],['small lymphocytic lymphoma','sll'],['CLL','sll'],['SLL','sll'],
         ['nodal marginal zone lymphoma','nmzl'],['NMZL','nmzl'],['lymphoplasmacytic lymphoma','lpl'],['LPL','lpl'],
         ['melanoma','mel'],['GBM','gbm'],['butterfly glioma','gbm'],['lung adenocarcinoma','lung'],
-        ['Homer Wright rosette','med'],['FTC','ftc'],['CMTC','cmtc'],['cribriform morular','cmtc'],['GCTB','gct'],['ABC','abc'],
+        ['Homer Wright rosette','med'],['FTC','ftc'],['FVPTC','fvptc'],['follicular variant','fvptc'],['NIFTP','fvptc'],['papillary thyroid carcinoma','ptc'],
+        ['Graves disease','graves'],["Graves'",'graves'],['Basedow','graves'],['hyperthyroidism','graves'],['thyroid eye disease','graves'],
+        ['aplastic anemia','aplastic'],['aplastic anaemia','aplastic'],['bone marrow failure','aplastic'],['CMTC','cmtc'],['cribriform morular','cmtc'],['GCTB','gct'],['ABC','abc'],
         ['tuberous sclerosis','tsc'],['TSC2','tsc'],['pheochromocytoma','pheochromocytoma'],['angiomyolipoma','aml-renal'],['facial angiofibromas','angiofibroma'],
         ['SCD','scd'],['HbSS','scd'],['sickle cell anaemia','scd'],
         ['aneurysmal bone cyst','abc'],['atherosclerosis','athero'],['ccRCC','rcc'],

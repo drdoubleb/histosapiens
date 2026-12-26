@@ -114,6 +114,29 @@ assert.ok(ev('cervicalSCC.grid'));
 sample('cin1',-11.13,883.41,1);sample('cin3',-11.13,883.41,1);
 assert.ok(!ev('cervicalSCC.grid'));
 assert.deepEqual(cervical(),initialCervical);
+// The goiter keeps recent cells of one gland and a list of the organs that
+// it displaces. Both go with the case and come back the same.
+const goiter=()=>sample('graves',-24.471,278.976),initialGoiter=goiter(),
+  neck=()=>sample('graves',-46,262),initialNeck=neck(),
+  region=ev("PL[0].lesions.get('graves').find(v=>v.o.side<0).o");
+assert.ok(region.all&&ev('grvNuc&&grvCell&&grvFold'));
+ka();skin();
+assert.ok(!region.all&&ev('!grvO&&!grvNuc&&!grvCell&&!grvFold'));
+assert.deepEqual(goiter(),initialGoiter);
+assert.deepEqual(neck(),initialNeck);
+// Follicular carcinoma and the follicular variant share a cell cache but
+// not their capsules. Each shape is released with its own case.
+const fvptc=()=>sample('fvptc',29.259,269.977),initialVariant=fvptc(),
+  variant=ev("PL[0].lesions.get('fvptc')[0].o"),
+  ftc=()=>sample('ftc',29.259,269.977),initialFtc=ftc(),
+  carcinoma=ev("PL[0].lesions.get('ftc')[0].o");
+assert.ok(variant.cover&&carcinoma.cover);
+ka();
+assert.ok(!variant.cover&&carcinoma.cover);
+skin();
+assert.ok(!carcinoma.cover);
+assert.deepEqual(fvptc(),initialVariant);
+assert.deepEqual(ftc(),initialFtc);
 // Each comparison has its own small-cell distribution. Moving between
 // fields and returning after eviction must restore the same profiles.
 for(const [id,key,x,y] of [['mcl','sbSites'],['sll','sbSites'],['nmzl','sbSites'],
