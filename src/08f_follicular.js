@@ -58,12 +58,67 @@ function ftcVein(x,y){
   const dy=(y-270100)*0.534;
   return 263-hyp(x-15240-0.056*dy,dy)+10*sin(dy/71)+5*sin(dy/34)
 }
-function ftcLumen(x,y,px,o,wall,dep,name){
-  const r=263-wall;
-  if(wall<1.2){
-    vesselRing(x,y,px,x-15240,(y-270100)*0.534,r,297,34,3143);
-    gLab=name+' · capsular vein wall';return
+// The wall in layer coordinates, s along the lining and t outwards from it.
+// Muscle cells lie singly and in loose bundles parted by collagen, so that
+// no row of nuclei keeps an even spacing. The outer edge is ragged and its
+// thickness varies. Each nucleus is drawn or left out by its own center.
+let fvNx=0,fvNy=0;   // outward normal of the vein at the last depth
+function ftcVeinDepth(x,y,wall){
+  const q=(y-270100)*0.534,a=x-15240-0.056*q,r=hyp(a,q),
+    gx=a/r,gy=0.534*((q-0.056*a)/r-0.141*cos(q/71)-0.147*cos(q/34)),g=hyp(gx,gy);
+  fvNx=gx/g;fvNy=gy/g;return (1.2-wall)/g
+}
+function ftcVeinOuter(x,y){return 29+20*vnoise(x/187,y/187,3143)+9*vnoise(x/46,y/46,3144)}
+function ftcVeinWall(x,y,px,o,wall,dep,gap,name){
+  const t=ftcVeinDepth(x,y,wall),nx=fvNx,ny=fvNy,outer=ftcVeinOuter(x,y);
+  if(t>outer+24)return false;
+  const q=(y-270100)*0.534,f=atan2(q,x-15240-0.056*q),half=1213.4,
+    s=386.23*f+56.58*sin(2*f)-2.12*sin(4*f),w=det(px,1.5,5),fine=det(px,3,14);
+  gLab=name+' · capsular vein wall';
+  if(t<2.4){
+    // Flat endothelial nuclei at uneven intervals.
+    const k=floor(s/29),u=s-(k+0.5+0.62*(h2(k,1,3143)-0.5))*29,z=h2(k,2,3143);
+    oE=0.55;oH=0.05+mix(0.13,z<0.8&&abs(s-u)<half-9?nucl(u,t-1.25,4.3+3*z,0.86+0.35*h2(k,3,3143),1,0,px,1.85,0.2):0,w);
+    return
   }
+  // The collagen of the capsule closes in around the outer muscle bundles.
+  const muscle=sstep(outer+6,outer-6,t);
+  let E=0,H=0,h=0;
+  if(muscle<1){
+    fibroD(x,y,px,0.59+0.24*vnoise(x/163,y/212,3150),o.sh,-1000*gap);
+    if(oH>FIBH&&px<5){
+      const X=x-vDx,Y=y-vDy;
+      if(ftcVeinDepth(X,Y,ftcVein(X,Y))<ftcVeinOuter(X,Y)+10)oH=FIBH
+    }
+    E=oE;H=oH;oE=oH=0
+  }
+  if(muscle>0){
+    // Join the two ends of the texture where the layer meets itself.
+    const lap=sstep(half-130,half,s),grain=(a,b,sd)=>{
+      const n=vnoise(s/a,t/b,sd);
+      return lap?mix(n,vnoise((s-2*half)/a,t/b,sd),lap):n};
+    const bundle=fine?sstep(0.31,0.55,0.66*grain(88,12,3143)+0.34*grain(33,5.6,3144)):0.62;
+    let e=mix(0.58,0.93,mix(0.62,bundle,fine));
+    if(fine){
+      e+=0.3*fine*(grain(57,4.3,3145)-0.5);
+      e*=1-0.6*fine*(1-bundle)*sstep(0.78,0.9,grain(47,2.6,3146))
+    }
+    if(w){
+      voro(s/5.6,t,8.4,0.93,3147);
+      const i=vI,j=vJ,ds=vDx*5.6,dt=vDy,z=h2(i,j,3148),fit=cellInr(i,j,8.4,0.93,3147)-0.15,
+        long=mn(5.6*fit,4.6+6.3*z),wide=mn(fit,0.94+0.75*h2(i,j,3149)),v=t-dt,X=x+ds*ny-dt*nx,Y=y-ds*nx-dt*ny;
+      if(wide>0.7&&h2(i,j,3150)<0.83&&v>3.6+wide&&v<ftcVeinOuter(X,Y)-1&&abs(s-ds)<half-long&&
+        (dep< -24||ftcDepth(X,Y,o,sdf(o.sh,X/1000,Y/1000))< -long-1)){
+        // Lean and bend each cell a little.
+        const lean=0.34*(h2(i,j,3151)-0.5);
+        h=nucl(ds,dt+(h2(i,j,3152)-0.5)*0.019*ds*ds,long,wide,cos(lean),sin(lean),px,1.35+0.65*z,0.3)
+      }
+    }
+    E=mix(E,e,muscle);H=mix(H,0.044+0.032*bundle,muscle)+mix(0.07*muscle,h,w)
+  }
+  oE=E;oH=H
+}
+function ftcLumen(x,y,px,o,wall,dep,name){
   // The exposed edge of the attached plug has a thin endothelial cap.
   // Fibrin collects at the lower pole and traps red cells.
   const fibrin=bump(y,270320,158)*bump(x,15200,291)*
@@ -103,7 +158,8 @@ function ftcPrimary(x,y,px,d,o){
   if(dep<=0){
     if(vein){
       const wall=ftcVein(x,y);
-      if(wall> -34)return ftcLumen(x,y,px,o,wall,dep,name)
+      if(wall>=1.2)return ftcLumen(x,y,px,o,wall,dep,name);
+      if(wall> -80&&ftcVeinWall(x,y,px,o,wall,dep,gap,name)!==false)return
     }
     const sheath=tip<d?o.cover:o.sh;
     fibroD(x,y,px,0.59+0.24*vnoise(x/163,y/212,3150),sheath,-1000*gap);
