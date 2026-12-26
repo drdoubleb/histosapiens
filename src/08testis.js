@@ -1,11 +1,31 @@
-// Five independent examples at the left testis. The field and the
-// displaced tubules lie inside the tunica, clear of the rete and vas.
+// Coronal left testis. A short shared lateral border keeps a field of
+// displaced tubules in view across the comparison. The opposite margins,
+// poles and relative amounts of residual parenchyma differ in each case.
 function testisTumors(junction){
-  const sh=SP([[5.96,955],[6.58,952.5],[9.2,950.18],[12.5,949.8],
-    [15.2,951.5],[16.6,954.1],[17.4,957.3],[16.65,961],[13.2,963.7],
-    [10.4,964.6],[7.56,963],[6.13,960.25]],2,false,0.132);
-  for(const path of ['seminoma','embryonal','yst','leydig','mixed-gct'])
-    NEW(add('Testis',sh,1.47,testisMass,{sex:1,app:1,junction,path}))
+  const mass=(path,pts,lvi)=>{
+    const sh=mkShape(crSpline(pts,true,0.31),2,0.113,false,[0,0]);
+    NEW(add('Testis',sh,1.47,testisMass,{sex:1,app:1,junction,path,lvi}))
+  };
+  const edge=[[17.225,955.98],[17.311,956.53],[17.344,956.814],[17.377,957.098],
+    [17.409,957.382],[17.416,957.66],[17.411,957.937]];
+  mass('seminoma',[[5.96,955],[6.58,952.5],[9.2,950.18],[12.5,949.8],
+    [15.2,951.5],[16.6,954.1],...edge,[16.65,961],[13.2,963.7],
+    [10.4,964.6],[7.56,963],[6.13,960.25]]);
+  mass('embryonal',[[5.84,954.8],[6.14,952.75],[7.56,951.45],[9.62,951.67],
+    [11.37,951.47],[12.44,952.62],[14.42,952.92],[15.33,954.94],...edge,
+    [16.63,959.63],[17.21,960.6],[16.87,962.17],[17.94,964.07],
+    [16.37,966.28],[14.23,966.51],[12.91,968.97],[10.03,969.14],[8.98,967.08],
+    [7.5,966.92],[6.37,965.24],[6.46,963.79],[5.34,962.87],[4.81,959.46],
+    [6.44,957.56],[7.08,956.12]],{x:5470,y:953280,i:27,j:4650});
+  mass('yst',[[7.37,951.41],[8.81,949.32],[11.45,948.67],[13.39,949.45],
+    [14.09,951.26],[15.76,952.26],...edge,[16.93,959.57],
+    [14.42,960.78],[11.05,959.61],[10.04,957.51],[7.67,955.77]]);
+  mass('leydig',[[10.3,957.95],[10.78,955.88],[12.2,954.57],[14.61,954.26],
+    [16.58,955.37],[17.4,957.3],[16.52,959.51],[14.1,960.83],[11.58,960.18]]);
+  mass('mixed-gct',[[5.94,951.42],[8.45,949.26],[12.18,948.76],[15.06,950.47],
+    [15.87,952.63],...edge,[18.4,960.06],[18.2,963.38],
+    [16.43,967.57],[14.31,970.21],[11.38,970.69],[9.22,969.35],[7.13,966.54],
+    [5.61,962.8],[4.68,960.01],[5.22,956.93]],{x:5010,y:962490,i:25,j:4694});
 }
 function testisMass(x,y,px,d,o){
   const ley=o.path==='leydig',emb=o.path==='embryonal',mixed=o.path==='mixed-gct';
@@ -14,11 +34,23 @@ function testisMass(x,y,px,d,o){
     // The inverse displacement compresses entire seminiferous tubules,
     // fading to zero outside the mass. Assign the whole profile by the
     // location of its original center, including its myoid layer.
-    sdfD(o.sh,x/1000,y/1000,d);
-    const shift=257*sstep(-1470,0,depth),u=x-shift*sgX,v=y-shift*sgY,
-      inr=ductUnit(u,v,205,332),dx=vDx,dy=vDy,i=vI,j=vJ,
-      rb=ductDepth(dx,dy,inr,332),
-      outside=1000*sdf(o.sh,(u-dx)/1000,(v-dy)/1000)+257,
+    // Average the normal over several tubule diameters. At a lobular
+    // notch, a sharp turn of the local normal would stretch the cells.
+    const X=x/1000,Y=y/1000,h=0.36,lvi=o.lvi,
+      shift=257*sstep(-1470,0,depth)/(2*h);
+    let u=x-shift*(sdf(o.sh,X+h,Y)-sdf(o.sh,X-h,Y)),
+      v=y-shift*(sdf(o.sh,X,Y+h)-sdf(o.sh,X,Y-h));
+    // Broaden one interstitial septum just outside the invasive front.
+    // It takes the place of one whole profile, bowing adjacent tubules.
+    if(lvi&&abs(x-lvi.x)<350&&abs(y-lvi.y)<350){
+      const a=x-lvi.x,b=y-lvi.y,s=0.391*sstep(350,98,hyp(a,b));
+      u-=s*a;v-=s*b
+    }
+    const inr=ductUnit(u,v,205,332),dx=vDx,dy=vDy,i=vI,j=vJ,
+      rb=ductDepth(dx,dy,inr,332);
+    if(lvi&&i===lvi.i&&j===lvi.j&&rb>=0)
+      return testisVenousInvasion(x,y,px,x-lvi.x,y-lvi.y,mixed,rb);
+    const outside=1000*sdf(o.sh,(u-dx)/1000,(v-dy)/1000)+257,
       patch=h2(i,j,16216),preserve=outside>0||(!ley&&outside> -292&&patch<(emb||mixed?0.65:0.22));
     if(preserve){
       if(rb>=0){
@@ -28,7 +60,11 @@ function testisMass(x,y,px,d,o){
           return germInSitu(u,v,px,rb,inr,dx,dy,i,j);
         return testis(u,v,px,-2,o)
       }
-      depth=sMin(depth,-rb-5,19)
+      // Thin tongues of embryonal carcinoma track between intact
+      // tubules beyond the solid mass. Vary the width of the front.
+      if(emb&&depth> -241)
+        depth+=229*sstep(0.22,0.75,vnoise(x/292,y/321,16286))*sstep(0.12,0.56,vnoise(x/106,y/83,16287));
+      depth=sMin(depth,-rb-(emb?1.2:5),emb?6:19)
     }else depth=sMax(depth,rb+6,16);
     if(depth<=0&&preserve)return testis(u,v,px,-2,o)
   }
@@ -65,7 +101,7 @@ function mixedGermCell(x,y,px,room,sh){
     fibro(x,y,px,0.398,16284);
     cellsN(x,y,px,15.6,0.46,2.71,1.94,0.2,16285);
     gLab='Mixed germ cell tumor · intervening stroma'
-  }else if(side<0)embryonalField(x,y,px,space);
+  }else if(side<0)embryonalField(x,y,px,space,undefined,'mixed');
   else yolkSacField(x,y,px,space,sh,true)
 }
 

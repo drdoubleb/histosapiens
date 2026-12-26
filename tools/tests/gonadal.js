@@ -76,27 +76,36 @@ function endometriosis(id){
 E.setSex(0);select('');
 const linings={'ov-serous':/ciliated epithelium/,'ov-mucinous':/mucinous columnar lining/,sbot:/stratified epithelium/},
   epithelial=matched('ovarian-epithelial',0,['hgsc',...Object.keys(linings),'ov-endometrioid','ov-clear'],['right-ovary']),
-  other=matched('ovarian-other',0,['dermoid','dysgerminoma','agct','slct'],['right-ovarian-mass','slct-capsule']),
+  other=matched('ovarian-other',0,['dermoid','dysgerminoma','agct','slct'],['right-ovarian-mass']),
   cysts=epithelial.filter(c=>linings[c.id]),glands=epithelial.filter(c=>c.id==='ov-endometrioid'||c.id==='ov-clear'),
   leftOvary=at(42000,844000),follicle=grid(-36500,846200,160);
-sameFrames([...cysts,...glands,...other],['slct-capsule']);
+sameFrames([...cysts,...other].filter(c=>['ov-mucinous','sbot','slct','dysgerminoma'].includes(c.id)),['slct-capsule']);
 sameFrames([...cysts,...epithelial.filter(c=>c.id==='hgsc')],['cyst-wall']);
 sameFrames(cysts,['cyst-lining','cyst-p53']);
 sameFrames(glands,['ov-glands','ov-cells','ov-er','ov-napsin','endometriosis','old-blood']);
 sameFrames(other.filter(c=>c.id!=='dermoid'),['slct-lobules','sertoli-cords']);
 assert(follicle.some(p=>p.part==='Membrana granulosa'));
+// Compare how much of the section each tumor occupies, independently
+// of stain and fine labels. Retain overlap without sharing an outline.
+const ovaryFootprints=new Set(),corpus=at(-43400,845500);
 for(const c of [...epithelial,...other]){
   const {id}=c;select(id);
   if(id!=='hgsc'){
     // Localized masses leave the opposite ovary and the adjacent follicle intact.
     assert.deepEqual(at(42000,844000),leftOvary,id);
     assert.deepEqual(grid(-36500,846200,160),follicle,id+' residual follicle');
-    assert.match(at(-39560,846000).part,/fibrous capsule/,id);
-    assert.equal(at(-39300,846000).part,'Ovarian medulla',id)
+    const {x,y}=c.stops.find(s=>s.id==='residual-ovary'||s.id==='slct-capsule');
+    assert.match(at(x*1000,y*1000).part,/fibrous capsule/,id);
+    assert.equal(at(-39300,846000).organ,'Ovary',id);
+    if(['ov-serous','ov-clear','dermoid'].includes(id))assert.deepEqual(at(-43400,845500),corpus,id);
+    else assert.equal(at(-43400,845500).organ,'Right ovary',id);
+    const footprint=grid(-54000,836000,1600,13).map(p=>+(p.organ==='Right ovary')).join('');
+    assert(!ovaryFootprints.has(footprint),id+' used the same outline');
+    ovaryFootprints.add(footprint)
   }
   if(id==='dermoid'){
     for(const [x,y,part] of [[-57800,833018,'Stratum spinosum'],[-57920,832713,'loose hair shaft'],
-      [-56330,833710,'Sebocyte'],[-58330,837450,'Respiratory epithelium'],[-59250,839770,'Hyaline cartilage']])
+      [-56254,833759,'Sebocyte'],[-58330,837450,'Respiratory epithelium'],[-59250,839770,'Hyaline cartilage']])
       assert.equal(at(x,y).part,'Mature cystic teratoma · '+part)
   }else if(id==='hgsc'||linings[id]){
     if(linings[id])assert.match(at(-57800,833000).part,linings[id]);
@@ -105,7 +114,7 @@ for(const c of [...epithelial,...other]){
     profile(c,[-53102.1,835074.11],['p53','er','napsin-a']);
     endometriosis(id)
   }else{
-    profile(c,[-53108.1,834780.11],id==='dysgerminoma'?['oct4','cd117','inhibin']:['inhibin'])
+    profile(c,[-48401,843304],id==='dysgerminoma'?['oct4','cd117','inhibin']:['inhibin'])
   }
 }
 select('dysgerminoma');E.setStain('inhibin');
@@ -115,11 +124,14 @@ assert(granulosa.some(brown),'inhibin in residual granulosa cells');
 E.setSex(1);select('');
 const testis=matched('testis-tumors',1,['seminoma','embryonal','yst','leydig','mixed-gct'],
   ['left-testis','testis-margin','testis-architecture','testis-cells']),
-  right=grid(-11500,957500);
+  right=grid(-11500,957500),areas={},nodeBed=grid(31300,760000,600,13,7);
 sameFrames(testis.filter(c=>c.id!=='leydig'),['gcnis','gcnis-oct4']);
 for(const c of testis){
   const {id}=c;select(id);
   assert.deepEqual(grid(-11500,957500),right,id+' spares the right testis');
+  areas[id]=grid(11500,957500,500,18,28)
+    .filter(p=>/^(Seminoma|Mixed germ cell tumor|Yolk sac tumor|Leydig cell tumor|Embryonal carcinoma) · /.test(p.part)).length;
+  if(id!=='embryonal')assert.deepEqual(grid(31300,760000,600,13,7),nodeBed,id);
   profile(c,[11500,957500],['oct4','cd117','cd30','afp','inhibin']);
   // An OCT3/4-negative yolk sac tumor still has OCT3/4-positive GCNIS.
   // Normal spermatogonia can express CD117 in neighboring tubules.
@@ -132,5 +144,35 @@ for(const c of testis){
     if(mode==='oct4')assert(!edge.some(p=>!atypical(p)&&brown(p)),id+' / OCT3/4 outside GCNIS');
     else assert(edge.some(p=>p.part==='Germinal epithelium'&&brown(p)),id+' / normal CD117')
   }
+}
+assert(areas.leydig<areas.yst&&areas.yst<areas.seminoma&&areas.seminoma<areas.embryonal&&
+  areas.embryonal<areas['mixed-gct'],JSON.stringify(areas));
+// Embryonal carcinoma occupies a real lumen. In the mixed tumor
+// its cells should be AFP-negative even next to the yolk sac component.
+for(const [id,x,y] of [['embryonal',5470,953280],['mixed-gct',5010,962490]]){
+  select(id);
+  const section=()=>grid(x,y,4,32),he=section();
+  for(const part of ['intravascular tumor','venous lumen','endothelium','venous wall'])
+    assert(he.some(p=>p.part.endsWith(part)),id+' / '+part);
+  for(const mode of ['oct4','cd30','afp']){
+    E.setStain(mode);
+    const positive=section().filter(brown);
+    if(mode==='afp')assert.equal(positive.length,0,id);
+    else assert(positive.length>30&&positive.every(p=>p.part.endsWith('intravascular tumor')),mode)
+  }
+  E.setStain('');assert.deepEqual(section(),he)
+}
+select('embryonal');
+assert.equal(at(26300,759400).part,'Paracortex');
+assert.equal(at(31180,761900).part,'Efferent lymphatic vessel');
+assert.equal(at(34720,758590).part,'Metastatic embryonal carcinoma · necrosis');
+for(const mode of ['oct4','cd30','afp','cd117','inhibin']){
+  E.setStain(mode);
+  const positive=grid(28020,758260,11,15).filter(brown);
+  if(mode==='oct4'||mode==='cd30'){
+    assert(positive.filter(p=>p.part.startsWith('Metastatic embryonal carcinoma')).length>90,mode);
+    assert(positive.every(p=>p.part.startsWith('Metastatic embryonal carcinoma')||
+      mode==='cd30'&&p.part==='Immunoblast'),mode)
+  }else assert.equal(positive.length,0,mode)
 }
 console.log('Matched ovarian and testicular tumors, residual tissues, GCNIS and immunostains passed.');

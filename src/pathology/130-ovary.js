@@ -3,7 +3,7 @@ register([
     aliases:'HGSC HGSOC high grade serous tubo-ovarian ovarian cancer fallopian tube fimbria STIC p53 omental cake peritoneal implants carcinomatosis',
     summary:'Follow a high-grade serous carcinoma from the right adnexa to the opposite ovary, liver surface, omentum and rectouterine pouch. Compare p53 in each site.',
     stops:[
-      {id:'right-ovary',t:"Right ovarian mass",site:"Ovarian mass",x:-54,y:836,w:52400,pl:0,
+      {id:'right-ovary',t:"Right ovarian mass",site:"Ovarian mass",x:-54,y:836,w:52400,h:51000,pl:0,
         s:"A lobulated solid and cystic mass expands the right ovary. Follow the remaining ovarian tissue at the lower right."},
       {id:'fimbrial-stic',t:"Right fimbria · STIC",site:"Distal right tube",x:-41.14,y:835.72,w:2250,pl:0,
         s:"Trace the dark band along one fimbria. Serous tubal intraepithelial carcinoma (STIC) is a precursor of many high-grade serous carcinomas. The stroma beneath this focus is intact."},

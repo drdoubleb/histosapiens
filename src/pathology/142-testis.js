@@ -19,11 +19,22 @@ function adjacentGCNIS(){
       s:'The atypical germ cell nuclei stain brown. The intervening Sertoli cells and the maturing germ cells in the neighboring tubules remain blue. Compare CD117, which can also stain normal spermatogonia.'}
   ]
 }
+function testisLVI(x,y,mixed){
+  return [
+    {id:mixed?'mixed-venous-invasion':'venous-invasion',t:'Lymphovascular invasion',x,y,w:1600,pl:0,
+      s:'Follow the tumor edge on the right. A separate dark cluster occupies a small vein between the seminiferous tubules near the center. Zoom in to trace its endothelial lining.'},
+    {id:mixed?'mixed-tumor-embolus':'tumor-embolus',t:'Tumor embolus in a venule',x,y,w:347,pl:0,
+      s:'Flattened endothelial nuclei surround a cluster of crowded tumor cells. Red cells occupy the remaining lumen. Lymphovascular invasion meets the pT2 criterion even when the tumor remains within the testis.'},
+    {id:mixed?'mixed-embolus-oct4':'embolus-oct4',t:'Intravascular OCT3/4',x,y,w:347,pl:0,stain:'oct4',
+      s:mixed?'The intravascular cells show nuclear OCT3/4. Switch to CD30 and then AFP to identify the embryonal component of this mixed tumor.':
+        'OCT3/4 stains the nuclei of the tumor embolus and spares the endothelial lining. Compare CD30 with the primary mass. The vascular location is easiest to see on H&E.'}
+  ]
+}
 register([
   testisCase({id:'seminoma',name:'Testicular seminoma',short:'Seminoma',compareLabel:'Seminoma',
     aliases:'classic seminoma testis germ cell tumor GCNIS OCT3/4 OCT4 CD117 KIT lymphocytes fibrous septa',
     summary:'Follow the lymphocyte-rich septa between lobules of clear germ cells. Compare OCT3/4 and CD117 in seminoma, embryonal carcinoma and the adjacent germ cell neoplasia in situ (GCNIS).'},
-    'A relatively uniform mass replaces the middle of the left testis. Trace the intact tunica albuginea around the residual seminiferous tubules.',
+    'The rounded central mass spans about 15 mm and stays within the testis. Trace the intact tunica albuginea around the remaining seminiferous tubules. No vascular invasion is shown.',
     ['Lobules and septa','Delicate branching septa divide sheets of large pale cells. Follow the small dark lymphocytes along the septa.'],
     ['Clear germ cells','Look for polygonal cells with distinct borders, pale cytoplasm and large nuclei with prominent nucleoli. Compare their size with the small dark lymphocytes in the septum on the left.'],
     [{id:'testis-oct4',t:'Nuclear OCT3/4',x:11.5,y:957.5,w:383,pl:0,stain:'oct4',
@@ -31,9 +42,9 @@ register([
      {id:'seminoma-kit',t:'Membranous CD117',x:11.5,y:957.5,w:262,pl:0,stain:'cd117',
       s:'CD117 outlines the germ cells with variable cytoplasmic staining. Compare the lack of tumor labeling in this embryonal carcinoma.'},...adjacentGCNIS()]),
   testisCase({id:'embryonal',name:'Testicular embryonal carcinoma',short:'Embryonal carcinoma',compareLabel:'EC',
-    aliases:'testis nonseminomatous germ cell tumor NSGCT GCNIS embryonal carcinoma EC OCT3/4 OCT4 CD30',
-    summary:'Compare this primitive epithelial pattern with seminoma. Both express OCT3/4. The embryonal carcinoma shows CD30 staining, marked nuclear crowding and foci of necrosis.'},
-    'The central mass is heterogeneous. Look for pale pink zones of necrosis and darker red hemorrhage within the cellular tumor.',
+    aliases:'testis nonseminomatous germ cell tumor NSGCT GCNIS embryonal carcinoma EC OCT3/4 OCT4 CD30 lymphovascular invasion LVI venous embolus pT2 regional metastasis metastatic para-aortic retroperitoneal lymph node',
+    summary:'Compare the primitive glandular pattern with seminoma. Follow embryonal carcinoma from the left testis to a venous tumor embolus and a regional lymph node below the left renal vessels.'},
+    'A lobulated tumor extends toward the lower pole. Trace its irregular edge and look for pale pink necrosis and darker red hemorrhage. A small vein beyond the upper left margin contains tumor.',
     ['Solid growth and primitive glands','Irregular sheets of cells crowd around small glandular spaces. Thin vascular strands separate adjacent groups.'],
     ['Crowded pleomorphic nuclei','Large irregular nuclei vary in size and shape. The cells have less distinct borders than those of seminoma. Look for a dividing cell at upper left.'],
     [{id:'embryonal-mitosis',t:'Mitotic figure',x:11.462,y:957.438,w:121,pl:0,
@@ -43,11 +54,24 @@ register([
      {id:'testis-oct4',t:'Nuclear OCT3/4',x:11.5,y:957.5,w:383,pl:0,stain:'oct4',
       s:'The tumor nuclei stain for OCT3/4, as in seminoma. Compare CD30 and CD117 in the two examples.'},
      {id:'embryonal-cd30',t:'CD30 in primitive glands',x:11.4784,y:957.5576,w:313,pl:0,stain:'cd30',
-      s:'CD30 highlights cell membranes with variable cytoplasmic and paranuclear accentuation. Switch to H&E to locate the primitive lumen.'},...adjacentGCNIS()]),
+      s:'CD30 highlights cell membranes with variable cytoplasmic and paranuclear accentuation. Switch to H&E to locate the primitive lumen.'},
+     ...testisLVI(5.47,953.28,false),...adjacentGCNIS(),
+     {id:'para-aortic-node',site:'Left para-aortic node',t:'Regional nodal metastasis',x:31.3,y:760,w:44600,h:29000,pl:0,
+      s:'Below the left renal vessels, find the enlarged node beside the aorta. The left testis drains to these retroperitoneal nodes. Compare the residual lymphoid tissue on the left with the irregular deposit on the right.'},
+     {id:'nodal-necrosis',t:'Necrosis in the deposit',x:34.72,y:758.59,w:3370,pl:0,
+      s:'Viable tumor surrounds a pale focus of necrosis. Compare the appearance with the necrosis and hemorrhage in the primary tumor.'},
+     {id:'subcapsular-deposit',t:'Subcapsular deposit',x:29.46,y:756.33,w:514,pl:0,
+      s:'A smaller deposit expands the cortex just beneath the fibrous capsule. Follow the interface with the residual lymphocytes. The capsule remains intact here.'},
+     {id:'nodal-cells',t:'Carcinoma and lymphocytes',x:28.02,y:758.26,w:345,pl:0,
+      s:'Crowded pleomorphic cells form primitive glands at the upper right. Compare their nuclei with the small lymphocytes and scattered larger immunoblasts below and to the left.'},
+     {id:'nodal-oct4',t:'OCT3/4 in the node',x:28.02,y:758.26,w:345,pl:0,stain:'oct4',
+      s:'The large carcinoma nuclei stain brown as in the testis. Residual lymphocytes stay blue. Switch to CD30 to see the different distribution of the signal.'},
+     {id:'nodal-cd30',t:'CD30 at the interface',x:28.02,y:758.26,w:345,pl:0,stain:'cd30',
+      s:'Membrane and cytoplasmic staining follows the tumor. Scattered reactive immunoblasts can also express CD30. The deposit establishes regional spread. A complete stage group requires additional information, including distant staging and postorchiectomy serum markers.'}]),
   testisCase({id:'yst',name:'Testicular yolk sac tumor',short:'Yolk sac tumor',compareLabel:'YST',detail:'Postpubertal type',
     aliases:'testis endodermal sinus tumour postpubertal yolk sac tumor nonseminomatous germ cell tumor NSGCT GCNIS YST AFP alpha fetoprotein Schiller Duval body',
     summary:'This example shows a postpubertal yolk sac tumor component. In adults it often occurs within a mixed germ cell tumor. Find the reticular pattern, a Schiller–Duval body and patchy AFP staining.'},
-    'A mass with finely variable cellularity replaces part of the testis. Only the yolk sac pattern is illustrated within this mass.',
+    'A lobulated mass spans about 12 mm in the upper half of the testis. This example shows the yolk sac pattern alone. Compare its location and extent with the mixed germ cell tumor.',
     ['Reticular growth','Fine strands of tumor cells outline an irregular network of communicating spaces. Compare the more solid sheets of embryonal carcinoma.'],
     ['Microcystic spaces','Look for slender strands of cells and small pink hyaline globules between the spaces. A similar pattern can occur elsewhere in the tumor.'],
     [{id:'schiller-duval',t:'Schiller–Duval body',x:13.16175,y:956.48865,w:346,pl:0,
@@ -59,7 +83,7 @@ register([
   testisCase({id:'leydig',name:'Testicular Leydig cell tumor',short:'Leydig cell tumor',compareLabel:'LCT',
     aliases:'testis Leydig cell tumor interstitial sex cord stromal neoplasm LCT inhibin alpha Reinke crystals',
     summary:'This sex cord-stromal tumor consists of granular pink cells surrounding thin vessels. Compare inhibin in the tumor and normal interstitial Leydig cells.'},
-    'A well-circumscribed pink nodule displaces the surrounding seminiferous tubules. The outer testicular capsule remains intact.',
+    'A well-circumscribed pink nodule about 7 mm across lies just lateral to the center of the testis. Most of the surrounding testicular tissue is preserved.',
     ['Sheets and cords','Delicate vascular channels divide groups of eosinophilic cells. Compare the lymphocyte-rich septa of seminoma.'],
     ['Granular eosinophilic cells','Round nuclei with small nucleoli lie in abundant granular cytoplasm. Small clear vacuoles occur in some cells.'],
     [{id:'reinke-crystal',t:'Reinke crystal',x:11.518,y:957.5216,w:89,pl:0,
@@ -67,9 +91,9 @@ register([
      {id:'leydig-inhibin',t:'Cytoplasmic inhibin',x:11.5,y:957.5,w:294,pl:0,stain:'inhibin',
       s:'Granular brown staining fills the cytoplasm. The vascular channels remain pale. Switch to Normal and look for small clusters of positive Leydig cells between seminiferous tubules.'}]),
   testisCase({id:'mixed-gct',name:'Mixed testicular germ cell tumor',short:'Mixed germ cell tumor',compareLabel:'Mixed',
-    aliases:'mixed GCT NSGCT nonseminomatous germ cell tumor testis embryonal carcinoma yolk sac tumor OCT3/4 OCT4 CD30 AFP',
+    aliases:'mixed GCT NSGCT nonseminomatous germ cell tumor testis embryonal carcinoma yolk sac tumor OCT3/4 OCT4 CD30 AFP lymphovascular invasion LVI venous embolus pT2',
     summary:'This mixed tumor contains embryonal carcinoma and yolk sac tumor. Trace the same interface with OCT3/4, CD30 and AFP. Other mixed germ cell tumors can contain different components.'},
-    'Dark cellular nodules alternate with paler tissue within a single testicular mass. The pink and red foci represent necrosis and hemorrhage.',
+    'This elongated mass spans about 22 mm and approaches the lower pole. Dark nodules alternate with pale microcystic areas. Look for a focus of vascular invasion beyond the lower left margin.',
     ['Two growth patterns','Crowded sheets of embryonal carcinoma at upper left meet thin strands and microcysts of yolk sac tumor below and to the right. Trace the small islands between the two.'],
     ['Embryonal component','The dark irregular nuclei and primitive epithelial pattern match the embryonal carcinoma example. Move down to the smaller cells outlining microcysts.'],
     [{id:'mixed-interface',t:'Components in contact',x:11.3,y:957.63,w:433,pl:0,
@@ -79,5 +103,6 @@ register([
      {id:'mixed-cd30',t:'CD30 in embryonal carcinoma',x:11.3,y:957.63,w:433,pl:0,stain:'cd30',
       s:'Membrane and cytoplasmic staining follows the crowded embryonal cells along the interface. Switch to AFP to locate the other component.'},
      {id:'mixed-afp',t:'AFP in yolk sac tumor',x:11.3,y:957.63,w:433,pl:0,stain:'afp',
-      s:'Patchy AFP staining follows the thin cords surrounding microcysts in the lower field. The embryonal component above remains negative.'},...adjacentGCNIS()])
+      s:'Patchy AFP staining follows the thin cords surrounding microcysts in the lower field. The embryonal component above remains negative.'},
+     ...testisLVI(5.01,962.49,true),...adjacentGCNIS()])
 ]);
