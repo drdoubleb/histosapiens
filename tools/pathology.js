@@ -716,7 +716,7 @@ const probes=new Map([
   ['uc-ureter/uc-wall',[51.85,796.2]],['uc-ureter/uc-deep',[54.451,801.697]],
   ['uc-ureter/uc-situ',[49.932,808.94]],['uc-ureter/uc-marker',[54.469,801.685]],
   ['uc-bladder/uc-overview',[8.7,876.36]],['uc-bladder/uc-wall',[4.725,870]],['uc-bladder/uc-muscle',[6.888,868.593]],
-  ['uc-bladder/uc-deep',[10.773,865.887]],['uc-bladder/uc-situ',[-3.397,890.811]],['uc-bladder/uc-denuded',[-5.4,890.396]],
+  ['uc-bladder/uc-deep',[10.773,865.887]],['uc-bladder/uc-situ',[-3.397,890.811]],['uc-bladder/uc-denuded',[-5.434,890.403]],
   ['uc-urethra/uc-overview',[-58.388,911.851]],['uc-urethra/uc-wall',[-55.835,911.128]],['uc-urethra/uc-deep',[-57.477,909.506]],
   ['uc-urethra/uc-situ',[-41.305,897.169]],['uc-urethra/uc-marker',[-41.001,897.232]],
   ['ecd/knees',[105,1180]],['ecd/perirenal-tissue',[112.8,752]],
