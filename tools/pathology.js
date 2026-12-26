@@ -485,6 +485,7 @@ const findings=new Map([
   ['dermoid/cartilage','Hyaline cartilage'],['seminoma/testis-oct4','clear germ cell'],
   ['seminoma/seminoma-kit','clear germ cell'],['embryonal/embryonal-mitosis','mitotic figure'],
   ['embryonal/embryonal-necrosis','necrosis'],['embryonal/embryonal-cd30','primitive gland lumen'],
+  ['yst/yolk-patterns','microcyst'],['yst/yolk-solid','solid growth'],
   ['yst/schiller-duval','central vessel'],['yst/hyaline-globule','hyaline globule'],
   ['yst/yolk-afp','microcyst'],['leydig/reinke-crystal','Reinke crystal'],
   ['leydig/leydig-inhibin','polygonal cell'],['mixed-gct/mixed-interface','Embryonal carcinoma · primitive cells'],

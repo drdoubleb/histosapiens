@@ -814,11 +814,17 @@ All five overlap at the [edge of the mass](https://www.drdoubleb.com/histosapien
 
 ### Seminoma and embryonal carcinoma
 
-In [seminoma](https://www.drdoubleb.com/histosapiens/#case=seminoma&finding=testis-cells), clear cells with distinct borders and prominent nucleoli grow in lobules separated by delicate septa containing small lymphocytes. Choose **EC** to see the crowded pleomorphic nuclei and indistinct borders of embryonal carcinoma. Look for [primitive glands](https://www.drdoubleb.com/histosapiens/#case=embryonal&finding=embryonal-cd30), [mitoses](https://www.drdoubleb.com/histosapiens/#case=embryonal&finding=embryonal-mitosis) and necrosis.
+In [seminoma](https://www.drdoubleb.com/histosapiens/#case=seminoma&finding=testis-cells), clear cells with distinct borders and prominent nucleoli grow in lobules separated by delicate septa containing small lymphocytes. Choose **EC** to compare the [crowded cells of embryonal carcinoma](https://www.drdoubleb.com/histosapiens/#case=embryonal&finding=testis-cells). Much less cytoplasm separates the nuclei. Some nuclei are dark and angular. In others, open chromatin makes the large nucleoli easier to see.
+
+At [lower power](https://www.drdoubleb.com/histosapiens/#case=embryonal&finding=testis-architecture), follow the solid sheets into irregular [primitive glands](https://www.drdoubleb.com/histosapiens/#case=embryonal&finding=embryonal-cd30). Look for fragments of nuclei in the lumina. At the [mitotic figure](https://www.drdoubleb.com/histosapiens/#case=embryonal&finding=embryonal-mitosis), compare the two groups of separating chromosomes with the coarse chromatin of neighboring cells.
+
+![Solid and glandular areas of embryonal carcinoma, with a mitosis, large irregular nuclei and prominent nucleoli](testis-embryonal.webp)
 
 OCT3/4 labels tumor nuclei in both cases. In these examples, CD117 highlights seminoma cells and CD30 highlights embryonal carcinoma cells. Compare their surfaces and the variable amount of staining in the cytoplasm.
 
 ![H&E, OCT3/4, CD117 and CD30 in the same field in seminoma and embryonal carcinoma](testis-stains.webp)
+
+Compare published [solid and glandular areas with OCT3/4 and CD30](https://pmc.ncbi.nlm.nih.gov/articles/PMC12831567/#F7) and [nuclear detail in embryonal carcinoma and seminoma](https://pmc.ncbi.nlm.nih.gov/articles/PMC7213769/#FIG9). Staining intensity varies between sections. The arrangement of cells and the variation in nuclear size and shape are more informative than darkness alone.
 
 ### Vascular invasion and regional spread
 
@@ -840,9 +846,15 @@ At the [outer edge of the seminoma](https://www.drdoubleb.com/histosapiens/#case
 
 ### Yolk sac and mixed germ cell tumors
 
-In the [yolk sac tumor](https://www.drdoubleb.com/histosapiens/#case=yst&finding=testis-architecture) (**YST**), fine strands of cells surround irregular spaces. Find the intensely pink [hyaline globules](https://www.drdoubleb.com/histosapiens/#case=yst&finding=hyaline-globule). In a [Schiller–Duval body](https://www.drdoubleb.com/histosapiens/#case=yst&finding=schiller-duval), tumor cells surround a central vessel and line the enclosing space. These distinctive bodies can be sparse or absent.
+Start at the [transition from cystic to solid growth](https://www.drdoubleb.com/histosapiens/#case=yst&finding=yolk-patterns) in the postpubertal yolk sac tumor (**YST**). The larger spaces at the top give way to a [reticular pattern](https://www.drdoubleb.com/histosapiens/#case=yst&finding=testis-architecture). Thin strands branch and rejoin around spaces of different sizes. Near the bottom, the strands broaden into sheets. In a [solid focus](https://www.drdoubleb.com/histosapiens/#case=yst&finding=yolk-solid), look for residual small spaces and delicate vessels. A solid area can resemble embryonal carcinoma. Try OCT3/4 and AFP in both cases.
 
-This is a postpubertal example. The YST case isolates one pattern for comparison. In adults a yolk sac component commonly occurs in a mixed germ cell tumor. The nearby GCNIS can be OCT3/4 positive even when the yolk sac component is negative. The prepubertal type usually lacks GCNIS.
+Find the intensely pink [hyaline globules](https://www.drdoubleb.com/histosapiens/#case=yst&finding=hyaline-globule). In a [Schiller–Duval body](https://www.drdoubleb.com/histosapiens/#case=yst&finding=schiller-duval), tumor cells surround a central vessel and line the enclosing space. These distinctive bodies can be sparse or absent.
+
+![Yolk sac tumor on H&E and AFP, with a transition from larger spaces to sheets, a solid focus, a Schiller–Duval body and hyaline globules](testis-yolk.webp)
+
+Compare published sections showing [solid growth, hyaline globules and focal AFP](https://pmc.ncbi.nlm.nih.gov/articles/PMC8118221/#f2-cm-94-252) and [small and large cysts alongside embryonal carcinoma](https://pmc.ncbi.nlm.nih.gov/articles/PMC12831567/#F9).
+
+In adults a yolk sac component commonly occurs in a mixed germ cell tumor. The nearby GCNIS can be OCT3/4 positive even when the yolk sac component is negative. The prepubertal type usually lacks GCNIS.
 
 Open [the mixed tumor](https://www.drdoubleb.com/histosapiens/#case=mixed-gct&finding=mixed-interface). Look above the interface for the embryonal component and below it for thin strands of yolk sac tumor. OCT3/4 and CD30 highlight the upper component. Patchy cytoplasmic AFP highlights the lower one. This panel illustrates tissue staining in a selected field. It cannot give serum marker concentrations or whole-tumor proportions.
 

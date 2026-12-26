@@ -31,7 +31,7 @@ function select(id){E.setPathology(id);E.setStain('')}
 const minimum={
   'ov-endometrioid':{er:0.06},'ov-clear':{'napsin-a':0.03},
   dysgerminoma:{oct4:0.10,cd117:0.10},agct:{inhibin:0.35},slct:{inhibin:0.10},
-  seminoma:{oct4:0.10,cd117:0.10},embryonal:{oct4:0.12,cd30:0.08},
+  seminoma:{oct4:0.10,cd117:0.10},embryonal:{oct4:0.26,cd30:0.08},
   yst:{afp:0.07},leydig:{inhibin:0.35},'mixed-gct':{oct4:0.07,cd30:0.05,afp:0.03}
 };
 function profile({id,stains},field,panel){
@@ -147,6 +147,31 @@ for(const c of testis){
 }
 assert(areas.leydig<areas.yst&&areas.yst<areas.seminoma&&areas.seminoma<areas.embryonal&&
   areas.embryonal<areas['mixed-gct'],JSON.stringify(areas));
+// EC has much less clear cytoplasm than seminoma in the matched cell
+// view. Check that the dense sheets are also present in the mixed tumor.
+select('seminoma');
+const nuclearArea=()=>grid(11500,957500,4,25).filter(blue).length,
+  semBlue=nuclearArea();
+for(const id of ['embryonal','mixed-gct']){
+  select(id);
+  assert(nuclearArea()>1.5*semBlue,id+' crowded nuclei')
+}
+// Cross the same field from open spaces through reticular strands to
+// solid yolk sac tumor. The two extremes still belong to one component.
+select('yst');
+const above=grid(10600,955200,8,28),below=grid(10600,956205,8,28);
+assert(above.filter(p=>p.part.endsWith('cystic space')).length>650);
+assert(grid(10600,955700,8,16).filter(p=>p.part.endsWith('reticular growth')).length>230);
+assert(below.filter(p=>p.part.endsWith('solid growth')).length>1300);
+assert(below.filter(blue).length>2*above.filter(blue).length);
+const solid=grid(12680,953280,5,29);
+assert(solid.some(p=>p.part.endsWith('microcyst')));
+assert(solid.some(p=>p.part.endsWith('capillary')));
+for(const mode of ['oct4','cd30','afp']){
+  E.setStain(mode);
+  const pos=grid(12680,953280,5,29).filter(brown);
+  assert(mode==='afp'?pos.length>30:!pos.length,'solid yolk sac tumor / '+mode)
+}
 // Embryonal carcinoma occupies a real lumen. In the mixed tumor
 // its cells should be AFP-negative even next to the yolk sac component.
 for(const [id,x,y] of [['embryonal',5470,953280],['mixed-gct',5010,962490]]){
