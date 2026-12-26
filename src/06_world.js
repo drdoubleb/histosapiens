@@ -735,6 +735,7 @@ function buildCoronal(){
     if(thin)return tube(x,y,px,e,u);
     if(low&&d<0.6&&e>=d+1.5)return flatUro(x,y,px,d*1000,trigone,1500);
     return tube(x,y,px,d,e>=u.sh.band-0.1?(low?base:plain):wall)};
+  addBladderUC(bladder);addBladderCIS(bladder);addUreterUC(urL,kL);addPelvisUC(kL);
   // The great vessels and their branches. Arteries lie in front of veins, except that the renal veins lie in front of their arteries and the left
   // renal vein crosses in front of the aorta; the left common iliac vein passes behind the right common iliac artery; in the thigh the vein is
   // medial to the artery. None of them looks at what lies in front of it: the liver, the pancreas, the duodenum, the loops of bowel and the

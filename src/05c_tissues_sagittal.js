@@ -531,7 +531,8 @@ function breast(x,y,px){
 }
 const CVE=0.233,CVH=0.023,CVR=0.156;   // erectile tissue from far off: the stain that gives the mean colour of its sinuses, their blood and its trabeculae (measured)
 const CV0=[0.232,0.021,0.045],CV1=[0.243,0.025,0.291];   // one sinus with the trabeculae round it, as one tone: empty, and full of blood (measured)
-function cavernous(x,y,px,lab,margin){ // erectile tissue: blood sinuses between trabeculae
+// X and Y place the red cells and muscle fibers where the tissue has been squeezed.
+function cavernous(x,y,px,lab,margin,X=x,Y=y){ // erectile tissue: blood sinuses between trabeculae
   gLab=lab;
   if(px>300){oE+=CVE;oH+=CVH;oR+=CVR;return}   // (the mean colour of the sinuses and trabeculae drawn at high power)
   voroB(x,y,280,0.9,501);const inr=cellInr(vI,vJ,280,0.9,501),ov=mx(0,vF-inr),rad=vB-0.5*ov*ov/inr,rb=margin===undefined?rad:sMin(rad,margin,72),wl=detL(px,20,90),tr=14+16*h2(vI,vJ,502),full=h2(vI,vJ,503)<0.45;
@@ -550,10 +551,10 @@ function cavernous(x,y,px,lab,margin){ // erectile tissue: blood sinuses between
         h=mix(h,0.065+z,w);if(nM*w>0.5)gLab='Sinusoidal endothelium'}
       oE+=mix(fE,0.45,wl);oH+=mix(fH,h,wl);oR+=fR*(1-wl);return}
     // Oblique cuts cover less of a full sinus. Match their mean light at 4 µm/px to the unresolved blood at 8.
-    const R=full?(px<5?rbcM(x,y,px,504,0.91)*1.4:0.52):0;
+    const R=full?(px<5?rbcM(X,Y,px,504,0.91)*1.4:0.52):0;
     oE+=mix(fE,0.04,wl);oR+=mix(fR,R,wl);oH+=mix(fH,0,wl);return}
   gLab='Trabecula';if(wl<=0){oE+=fE;oH+=fH;oR+=fR;return}
-  const e0=oE,h0=oH,r0=oR;fibMus(x,y,px,1-vnoise(x/90,y/90,505),0.6);
+  const e0=oE,h0=oH,r0=oR;fibMus(X,Y,px,1-vnoise(X/90,Y/90,505),0.6);
   if(wl<1){oE=e0+mix(fE,oE-e0,wl);oH=h0+mix(fH,oH-h0,wl);oR=r0+mix(fR,oR-r0,wl)}   // the trabeculae come into view at the same rate as the sinuses between them
 }
 // The two faces of a fold share a narrow connective tissue core. Bend the
@@ -1031,6 +1032,7 @@ function urethralColumn(t,g,px,x,y,te){
     else if(v>=8&&h2(c,4,574)<0.63)hn=mx(hn,nucl(u,v-10.8-1.4*k,2.12,2.75,1,0,px,1.8,0.36))}
   oE+=0.46+0.1*sstep(0,te,g)+w*(0.1*(h-0.5)-0.1*line(3.125-abs(u),0.35,px));
   oH+=0.065+mix(0.2,hn,w);
+  if(immuneStain)uroMark(v<8?0:1,h2(c,5,574),hn?mn(1,hn):0,w);
 }
 // Female urethra. A short urothelial segment continues from the
 // bladder. A variable length of columnar lining gives way to stratified
