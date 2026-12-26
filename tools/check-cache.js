@@ -7,6 +7,7 @@
 const fs=require('fs'),path=require('path'),{createHash}=require('crypto'),{createRequire}=require('module');
 const {ROOT,BUILD,REF}=require('./lib.js');
 const file=path.join(BUILD,'checks.json'),LIB=path.join(__dirname,'lib.js'),DEBUG=path.join(__dirname,'debug.js'),COMPARE=path.join(ROOT,'build.js');
+const HOW=path.join(ROOT,'src','how','assemble.cjs');
 const hash=data=>createHash('sha256').update(data).digest('hex');
 const list=(dir,ext)=>fs.readdirSync(path.join(ROOT,dir)).filter(f=>f.endsWith(ext)).sort().map(f=>path.join(ROOT,dir,f));
 // A setting that changes what the tools draw or compare with turns reuse off.
@@ -33,12 +34,13 @@ function key(args){
     files.add(f);
     if(f===LIB)continue;                                     // reads the engines and the tour stops, counted here
     if(f===DEBUG||f===COMPARE){src.forEach(f=>files.add(f));continue}   // read the plain source, and build.js the tour stops
+    if(f===HOW){[...src,...list('src/how','')].forEach(f=>files.add(f));continue}   // the page that explains the drawing, with parts of the engine
     if(!f.endsWith('.js'))continue;
     const s=text(f);
     if(/\bREF\b/.test(s))ref=true;
     // Any other script that opens files or starts programs counts as reading everything.
     if(/['"](node:)?(fs|child_process|worker_threads)\b|require\(\s*[^'"\s]|\bimport\s*\(/.test(s))
-      for(const f of [...src,...list('src/viewer',''),...list('tools','.js'),...['build.js','viewer.html','README.md'].map(f=>path.join(ROOT,f))])files.add(f)
+      for(const f of [...src,...list('src/viewer',''),...list('src/how',''),...list('tools','.js'),...['build.js','viewer.html','README.md'].map(f=>path.join(ROOT,f))])files.add(f)
   }
   if(ref)files.add(path.join(REF,'engine.js'));
   const stops=fs.readFileSync(path.join(ROOT,'viewer.html'),'utf8').match(/STOPS=\[([\s\S]*?)\n\];/)[0];

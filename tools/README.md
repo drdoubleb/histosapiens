@@ -1,6 +1,6 @@
 # Tools
 
-Run commands from the repository root. Node 22 is sufficient to build the slide and run the engine tests. `node build.js` writes the offline page `index.html` and the Node engine `build/engine.js`. Build before using a standalone renderer or browser test. The check runners build automatically.
+Run commands from the repository root. Node 22 is sufficient to build the slide and run the engine tests. `node build.js` writes the offline page `index.html`, the page `how-it-works.html` that shows how the tissue is drawn, and the Node engine `build/engine.js`. Build before using a standalone renderer or browser test. The check runners build automatically.
 
 ## Browser and image tools
 
@@ -45,7 +45,7 @@ Choose one run for the batch. Use a snapshot by default so case work can continu
 | Viewer, navigation, comparisons or link behaviour | `node tools/snapshot.js --viewer` | `node tools/check.js --viewer` |
 | Tone or level of detail | `node tools/snapshot.js --full` | `node tools/check.js --full` |
 
-The default suite includes the quick checks, all guided fields, organ and disease tests, search destinations, tile consistency, regional scans, reference comparison and browser fallback when worker creation fails. `--viewer` adds browser tests for navigation, labels, search, the case library, comparisons, stains and links. `--full` includes the viewer tests, adds zoom audits and times plane setup after the other checks finish. [Performance and memory checks](#measuring-tone-and-speed) have separate commands.
+The default suite includes the quick checks, all guided fields, organ and disease tests, search destinations, tile consistency, regional scans, reference comparison and browser fallback when worker creation fails. `--viewer` adds browser tests for navigation, labels, search, the case library, comparisons, stains, links and the How it works page. `--full` includes the viewer tests, adds zoom audits and times plane setup after the other checks finish. [Performance and memory checks](#measuring-tone-and-speed) have separate commands.
 
 **Read the summary even when it ends with `check: passed`.** A missing Playwright package causes browser tests to be marked as skipped. A missing reference skips the comparison. Identical engines normally skip duplicate reference work. Read the `diff` list for unexpected changes in organs, labels or colour. These differences need human review.
 
@@ -105,6 +105,8 @@ Run individual scripts from the root with `node tools/<script>`. In [check.js](c
 | `images.js [--json]` | Reports image sizes, unlinked files and broken local links without changing any files. |
 | `tests/images.js` | Tests the image audit in a temporary Git checkout. |
 | `tests/check-cache.js` | Tests the check runner on a temporary miniature build. Checks focused case selection, related cases, failure handling, early stops, damaged results and reuse after edits to the page, slide, catalogue modules or test dependencies. Run it after changing `check.js` or `check-cache.js`. |
+| `tests/how.js` | Tests the equations of `how-it-works.html`: arithmetic, error messages, the limits on their length and work, and thousands of random edits that must draw or be refused with a message. Draws every step, condition, slider and ready-made edit in its six recipes and checks their links to the slide. Compares normal thyroid and spongy bone with the same fields on the slide and measures marrow cellularity. |
+| `tests/how-page.js` | Opens `how-it-works.html` from the question mark on the slide, on a desktop and a phone, and returns to the same view. Tests the steps, sliders, conditions, equation editor, shared links, divider, touch gestures, playback and drawing without workers. Runs with `--viewer`. |
 | `ref.js [git-ref]` | Builds a reference engine from a commit (default `main`) into `build/ref/`. |
 | `node build.js --check` | Rebuilds from the repository root and compares tile pixels and labels with the plain source at tour stops and case findings. `check.js` uses `node build.js --compare` after the build to compare without replacing either output file. |
 | `fuzz.js [n]` | Samples random magnifications near tour stops and additional fields. Checks for exceptions and invalid colours. The default is 6,000 samples per location. |

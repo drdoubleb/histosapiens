@@ -66,8 +66,13 @@ button:focus-visible{outline:2px solid var(--eosin);outline-offset:2px}
 #side header{padding:16px 16px 12px;border-bottom:1px solid var(--line)}
 #home{display:inline-block;padding:6px 12px 6px 0;margin:-10px 0 2px;font:400 11px var(--mono);letter-spacing:.06em;color:var(--dim);text-decoration:none}
 #home:hover,#home:focus-visible{color:var(--ink);text-decoration:underline}
-#side h1{font:500 italic 27px/1.05 var(--display);margin:0 0 6px;letter-spacing:.005em}
+#brand{display:flex;align-items:center;gap:11px;margin:0 0 6px}
+#side h1{font:500 italic 27px/1.05 var(--display);margin:0;letter-spacing:.005em}
 #side h1 span{color:var(--eosin)}
+#how{position:relative;flex:none;display:grid;place-items:center;width:21px;height:21px;border:1.5px solid rgba(236,232,241,.42);border-radius:50%;font:500 13px/1 var(--body);color:var(--dim);text-decoration:none}
+#how::after{content:"";position:absolute;inset:-12px}   /* room for a finger */
+#how:hover,#how:focus-visible{color:var(--ink);border-color:var(--eosin)}
+#how:focus-visible{outline:2px solid var(--eosin);outline-offset:2px}
 #close{position:absolute;z-index:1;right:8px;top:8px;width:30px;height:30px;border-radius:7px;color:var(--dim);font-size:18px;line-height:1}
 #close:hover{background:rgba(255,255,255,.08);color:var(--ink)}
 .sw{display:flex;align-items:center;gap:4px;margin-top:9px;font-size:12px}
@@ -294,7 +299,7 @@ body.bare #quickCase:not([hidden]){display:block}
 }
 @media(max-width:760px),(max-height:940px){
   #side:has(#caseInfo:not([hidden])) header{padding:7px 12px}
-  #side:has(#caseInfo:not([hidden])) :is(h1,#home,footer){display:none}
+  #side:has(#caseInfo:not([hidden])) :is(#brand,#home,footer){display:none}
   #side:has(#caseInfo:not([hidden])) #plsw{margin:0 32px 0 0}
   #side:has(#caseInfo:not([hidden])) #preferences{margin-top:4px}
   #side:has(#caseInfo:not([hidden])) #sections{margin-bottom:6px}
@@ -336,7 +341,7 @@ body.bare #quickLabels{display:flex}
   #labelToggle,#sections button{min-height:34px}
   #search,#caseQuery{font-size:16px}
   #side:has(#finder:not([hidden]),#caseQuery:focus){max-height:min(95%,var(--available,95vh))}
-  #side.compact:has(#finder:not([hidden]),#caseQuery:focus) header :is(h1,#home,#plsw,#preferences){display:none}
+  #side.compact:has(#finder:not([hidden]),#caseQuery:focus) header :is(#brand,#home,#plsw,#preferences){display:none}
   #side.compact:has(#finder:not([hidden]),#caseQuery:focus) header{padding:0;border:0}
   #side.compact:has(#caseQuery:focus) #sections{margin-right:44px}
   #side.compact #finder{margin-right:44px}
@@ -345,7 +350,7 @@ body.bare #quickLabels{display:flex}
 }
 @media(max-height:460px),(max-width:760px) and (max-height:660px){
   #side header{padding:6px 12px}
-  #side h1,#home{display:none}
+  #brand,#home{display:none}
   #plsw{margin-right:32px}
   #labelToggle{min-height:28px}
   #tourhead{padding:4px 16px 2px}
@@ -355,7 +360,7 @@ body.bare #quickLabels{display:flex}
   <button id="close" title="Hide the panel (H)" aria-label="Hide the panel">×</button>
   <header>
     <a id="home" href="https://www.drdoubleb.com" title="Back to drdoubleb.com">← drdoubleb.com</a>
-    <h1>Histo <span>sapiens</span></h1>
+    <div id="brand"><h1>Histo <span>sapiens</span></h1><a id="how" href="how-it-works.html" aria-label="How it works" title="How the tissue is drawn, step by step">?</a></div>
     <div id="plsw" class="sw" role="group" aria-label="Section plane"><button data-pl="0" aria-pressed="true" title="Coronal section (V)">Coronal</button><button data-pl="1" aria-pressed="false" title="Midsagittal section (V)">Sagittal</button><button data-pl="2" aria-pressed="false" title="Transverse · Brainstem and Cord (V)">Transverse</button></div>
     <div id="preferences">
       <div id="sexsw" class="sw" role="group" aria-label="Reproductive anatomy"><button data-sex="0" aria-pressed="true" title="Female anatomy (S)">Female</button><button data-sex="1" aria-pressed="false" title="Male anatomy (S)">Male</button></div>

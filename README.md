@@ -2,13 +2,13 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. The browser computes every pixel of the slide as you look at it. Only the illustrated guides use image files. At 40× the coronal slide would be about 25 terapixels. The page is about 2403 KB, or 892 KB compressed in transit.
+`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. The browser computes every pixel of the slide as you look at it. Only the illustrated guides use image files. At 40× the coronal slide would be about 25 terapixels. The page is about 2404 KB, or 892 KB compressed in transit.
 
 This is a stylised teaching model. [Explore the pathology cases and compare matched fields](docs/pathology/README.md). [Compare the breast, endocrine glands, immune cells, peripheral nerves and vessels](docs/histology-review/README.md) in nine before-and-after plates. [Compare the vocal fold, gastric vessels, glands, renal blood and marrow](docs/slide-refinements/README.md) at matched magnifications. [Eight microscope comparisons](docs/refinements.md) show the ciliary body, eyelashes, retinal vessels, marrow, kidney, sweat duct and two bowel junctions. See the [illustrated guide to normal histology](docs/normal-histology.md) for ten before-and-after plates, exact field positions and the limits of the model. The [earlier review](docs/pre-pathology-review.md) also covers whole-body anatomy, zoom behaviour and navigation.
 
 ## Using it
 
-Open `index.html` in a current browser, on a computer or a phone. It is one self-contained file and works offline (only the web fonts need a connection). With GitHub Pages enabled for this repository it is served at `https://drdoubleb.github.io/histosapiens/`, and at `www.drdoubleb.com/histosapiens`. On drdoubleb.com only, the page loads Google Analytics (the site-wide "drdoubleb.com – all sites" property); copies on disk and on GitHub Pages do not load analytics. The browser can still request the optional web fonts.
+Open `index.html` in a current browser, on a computer or a phone. It is one self-contained file and works offline (only the web fonts need a connection). To keep the page behind the question mark as well, save `how-it-works.html` in the same folder. With GitHub Pages enabled for this repository it is served at `https://drdoubleb.github.io/histosapiens/`, and at `www.drdoubleb.com/histosapiens`. On drdoubleb.com only, both pages load Google Analytics (the site-wide "drdoubleb.com – all sites" property); copies on disk and on GitHub Pages do not load analytics. The browser can still request the optional web fonts.
 
 | Action | Keyboard and mouse | Touch |
 | --- | --- | --- |
@@ -36,6 +36,8 @@ The bar at the bottom names the selected tissue, for example "Kidney › Proxima
 **Sharing a view.** Choose **Copy link** or copy the address once the slide stops moving. A link to a guided finding, such as the [Homer Wright rosette](https://www.drdoubleb.com/histosapiens/#case=med&finding=homer-wright-rosette), frames the subject for the receiving screen. [Tour stops](https://www.drdoubleb.com/histosapiens/#tour=extended&stop=thyroid) work the same way. After you pan or zoom, the link keeps the centre and magnification, so a phone shows a smaller area around the same point. Use [this 40× field](https://www.drdoubleb.com/histosapiens/#case=gbm&finding=pseudopalisading&plane=coronal&x=-26.81&y=46.66&zoom=40) to see the difference.
 
 The link keeps the anatomy, section, selected stain, label settings and **Normal** comparison. Try [the same finding in normal brain](https://www.drdoubleb.com/histosapiens/#case=gbm&finding=pseudopalisading&normal=1), then switch to **Pathology**. A link to the [normal peripheral prostate](https://www.drdoubleb.com/histosapiens/#case=pca&finding=peripheral-prostate&normal=1) selects male anatomy automatically. Playback stays paused. If the browser blocks clipboard access, the viewer selects the link for manual copying. **Copy link** in a downloaded file uses the public site address so your local file path stays private.
+
+**See how the tissue is drawn.** Select the [circled question mark](docs/how-it-works-page.jpg) beside the title. On a phone, open **Menu** first. [How it works](https://www.drdoubleb.com/histosapiens/how-it-works.html) draws six tissues one step at a time: thyroid, spongy bone, skin, colon, kidney tumors and glioblastoma. Choose a diagnosis to see which numbers it changes. [Graves disease and a colloid nodule](docs/how-it-works.webp) grow from the same seeds as the normal follicles. Then make changes of your own. Move a step’s sliders or rewrite its equations. Click a number to get a slider for it, or try a ready-made change such as psammoma bodies or koilocytes. The divider compares each step with the finished tissue, and on the last step it compares your version with Normal. **Copy link to this version** keeps your changes.
 
 **Pathology** opens a library of tumors, conditions, infections, syndromes and individual lesions. The slide starts with normal tissue. In **Search cases**, enter a diagnosis, abbreviation or finding. Try `SCC` with **Respiratory** or `keratin pearl` with **Skin**. The system and category filters work together and stay in place when you return to **All cases**. Use **Clear filters** to start over. **Show more** reveals another 24 cases in that category.
 
@@ -439,6 +441,8 @@ A third slide carries transverse sections in rows from rostral to caudal, dorsal
 
 ## How it works
 
+For a hands-on introduction, open [How it works](https://www.drdoubleb.com/histosapiens/how-it-works.html). Its recipes are short versions of the tissue functions described below. They share the slide’s noise, scattered cells, nuclei and stain, so its normal thyroid and spongy bone have the same follicles and trabeculae as the slide.
+
 - **Anatomy** is a set of closed spline shapes in millimetres, one set per section plane. Each becomes a signed-distance grid that also stores arc length along the boundary, so layered organs (skin, gut, airway, vessels) can be drawn in "along the surface / depth below it" coordinates. Where two organs overlap in a plane, the one in front is drawn, and what lies behind runs on under it: a vessel or a duct that passes behind an organ or another vessel is not closed against it, so its wall and its lumen go straight under the edge of what covers it and come out again on the far side (the great vessels behind the pancreas and the duodenum, the common bile duct behind the first part of the duodenum, the aorta behind the thymus on the sagittal slide). (One exception: the iliac and femoral vein keeps a wall of its own along the artery it lies beside.) Where a vessel opens into another (the renal arteries out of the aorta, the renal veins into the vena cava) the two share one wall: it turns out of one into the other round a curve on both its faces, the branch takes on the parent's wall at the mouth and eases back to its own over the first few millimetres (the elastic lamellae ending one by one, a great vein's bundles of muscle dropping out one by one), and the blood of the two runs together without a step; where the wall's pattern changes from one vessel's to the other's, each nucleus, bundle of muscle and small vessel is drawn whole, by the side its own centre lies on. Where a vessel divides at the porta (the hepatic artery, the portal vein), the outlines of trunk and branches are taken together as one, with a fillet in each angle of the fork, and drawn as one lumen in one wall. The vertebral column is drawn in the same way as the layered organs, along the curve of the spinal canal. The left hand is the right one read from the other side: its shapes are the right hand's own grids, mirrored in the midline as they are looked up, so the pair costs the memory of one; its cells are placed by where they lie on the slide, so the two hands are not mirror images cell for cell.
 - **Muscle fibres** share a slightly irregular boundary. The stain, striations and peripheral nuclei follow that boundary. In the limbs an occasional capillary widens the endomysium. The spindle in vastus lateralis has a capsule, a clear periaxial space and three representative intrafusal fibres in longitudinal section.
 - **Compact bone** shows elongated osteons in the six major limb shafts and mainly round ones in the shorter bones. Each vascular canal contains a lined vessel. The lacunae follow the lamellae, turning to follow the surface at the edge of the cortex.
@@ -494,6 +498,7 @@ A third slide carries transverse sections in rows from rostral to caudal, dorsal
 | Path | What it is |
 | --- | --- |
 | `index.html` | The built page. This is what GitHub Pages serves. |
+| `how-it-works.html` | The built page that shows how the tissue is drawn. |
 | `viewer.html` | The page template: interface, tile cache, workers, tour. |
 | `src/viewer/links.js` | Share a case, finding, tour stop or exact field, and restore it from the address. |
 | `src/viewer/library.js` | Tour selection, pathology library, findings and comparison in place. |
@@ -662,7 +667,10 @@ A third slide carries transverse sections in rows from rostral to caudal, dorsal
 | `src/08z_polyposis.js` | Maps 146 additional adenomas onto the folds of the ascending, descending and sigmoid colon. |
 | `src/08_section.js` | Low- and high-power stain texture, chromatin and rounded tissue profiles. |
 | `src/09_api.js` | Case and stain selection, spatial indexes, sampling, the tile renderer and the engine's interface. |
-| `build.js` | Assembles the engine, catalogue and viewer. Writes the standalone `index.html` and the Node engine in `build/`. |
+| `src/how/recipes.js` | The six recipes of How it works: steps, equations, sliders and conditions. |
+| `src/how/language.js` | The equations a reader can edit, and how they become a function that draws a tile. |
+| `src/how/kit.js`, `stage.js`, `app.js`, `page.html` | What a recipe draws with, the two pictures and their workers, the controls and the page itself. `assemble.cjs` puts them together with parts of the engine. |
+| `build.js` | Assembles the engine, catalogue and viewer. Writes the standalone `index.html`, `how-it-works.html` and the Node engine in `build/`. |
 | [Tools](tools/README.md) | Render sections, run engine and browser checks, measure performance and audit documentation images. |
 | [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md) | Contributor instructions, including the review process and links to the engine and section notes. |
 
@@ -710,6 +718,17 @@ Choose a site where both examples could occur and a feature the reader can compa
 For a group, give each case the same `compareGroup` and a short `compareLabel`. Buttons follow catalogue order. For a pair, set `compareWith` on the first case to the ID of the second. Paired cases use `compareLabel` or their short names on the buttons, in the same order. Give matched findings the same ID, plane, anatomy, position and field dimensions. Each has its own title and caption. When existing public IDs differ, set a shared `compareId` on the matching stops to keep both links working, as in [gout](src/pathology/173-gout.js) and [CPPD](src/pathology/174-cppd.js). When a finding belongs to only one case, switching to the other preserves the exact view and drops the unmatched finding ID from the link.
 
 **Combining lesions.** List case IDs in `members` to activate their tissues together. This works for coexisting conditions as well as syndromes. By default the syndrome follows every member’s findings in order, as in VHL. An explicit `stops` list can mix new findings, member IDs for whole tours and selected findings such as `{from:'colon',findings:['adenomatous-shoulder','invasive-front']}`. A `from` entry reuses findings without enabling the source case’s tissues. List all required teaching stains on the composite itself. Set `sex` on composite-only findings where needed. Reused findings bring their own anatomy settings. FAP registers the transverse colon primary under its own ID so that the distant deposits remain confined to the metastatic case. Li-Fraumeni syndrome shares the breast primary and adjacent ductal carcinoma in situ with the breast case. Only the breast case includes the axillary deposit.
+
+### Adding a recipe
+
+The recipes of [How it works](https://www.drdoubleb.com/histosapiens/how-it-works.html) are in [src/how/recipes.js](src/how/recipes.js). Each one has a `field` on the slide, its `steps` and its `presets`.
+
+- **Steps.** Give each step a name, a short explanation, its equations and its sliders. A slider lists its normal value, least and greatest values, step size, label and unit. The functions an equation can use are listed in [src/how/language.js](src/how/language.js), and none of them can share its name with a slider. Lines of up to 45 characters fit the panel. Use `show` to map a step that has not stained anything yet.
+- **Conditions.** A preset lists the sliders that a diagnosis changes and a `link` to a matching finding on the slide. One preset lists none and stands for the values in the steps.
+- **Ready-made edits.** Each entry in `tries` has a label, a piece of text to find in the equations and the text that replaces it.
+- **Shared links** hold the names of the tissue, condition and sliders, and the number of the step. Keep these when revising a recipe.
+
+Take measurements and seeds from the tissue function on the slide. If you change the thyroid or spongy bone of the slide, bring the recipe into line. `node tools/tests/how.js` compares them at the same coordinates and draws every step, condition, slider and edit. Rebuild, then look at each step and condition in `how-it-works.html` on a desktop and a phone. `node tools/tests/how-page.js` tests the page itself.
 
 ### Keeping links working
 

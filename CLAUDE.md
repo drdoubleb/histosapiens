@@ -6,7 +6,7 @@ Histo sapiens is a teaching slide for pathologists. Readers can move from a whol
 
 - **The owner merges.** Check the current branch, local edits and any open pull request first. Continue related work on its branch. For new work, branch from current `origin/main`. Never push to `main` or force-push.
 - Keep a related group of cases and its refinements together. For major new anatomy, keep each pull request to one reviewable component. If a fix would visibly change something outside the request, show a comparison and ask the owner first.
-- **Edit the sources.** GitHub Pages serves the generated `index.html`. Run `node build.js` from the repository root and commit the page with the slide change. If generated pages conflict, resolve the source changes and rebuild. Keep `build/`, `out/` and local dependencies out of commits.
+- **Edit the sources.** GitHub Pages serves the generated `index.html` and `how-it-works.html`. Run `node build.js` from the repository root and commit the pages with the change to their sources. If generated pages conflict, resolve the source changes and rebuild. Keep `build/`, `out/` and local dependencies out of commits.
 - Update the reader’s [README](README.md) and the relevant illustrated guide when what the reader sees changes. Put durable teaching plates in `docs/` and temporary comparisons in `out/`. Run `node tools/images.js` for image changes. Keep existing images, including unlinked ones, unless the owner requests removal.
 
 ## Where to work
@@ -16,6 +16,7 @@ Histo sapiens is a teaching slide for pathologists. Readers can move from a whol
 | Pathology cases and stains | [Adding a case](README.md#adding-a-case), [comparisons](README.md#comparisons-and-combined-cases) and [stains](README.md#adding-a-stain). Use `src/pathology/` for the catalogue and top-level `src/08*.js` files for most lesion drawing. |
 | Normal anatomy and tissue | [Source map](README.md#repository-layout), [engine notes](docs/engine-notes.md) and the relevant [section notes](docs/section-notes.md). Check each plane and anatomy where the structure occurs. |
 | Viewer, search and sharing | `viewer.html` contains the page, workers, tile cache and `STOPS`. Under `src/viewer/`, use `library.js` for cases and comparisons, `atlas.js` and `landmarks.json` for search and labels, and `links.js` for shared views. |
+| How it works | The page behind the question mark beside the title. Its recipes, equations and controls are in `src/how/`. See [Adding a recipe](README.md#adding-a-recipe). |
 | Build and tools | `src/assemble.cjs` supplies both the builder and the debugger. `build.js` generates the page and Node engine. See the [tool reference](tools/README.md#check-reference) for checks and dependencies. |
 
 ## The loop

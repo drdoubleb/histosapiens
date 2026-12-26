@@ -96,6 +96,13 @@ const html=fs.readFileSync(path.join(here,'viewer.html'),'utf8')
   .replace('/*__ENGINE__*/',()=>engine).replace('/*__ATLAS__*/',()=>atlas);
 if(!compare)fs.writeFileSync(path.join(here,'index.html'),html);
 console.log('index.html',(html.length/1024).toFixed(0)+' KB','| engine',(engine.length/1024).toFixed(0)+' KB','|',slotted.names.length,'state variables in typed slots');
+// The page on how it is drawn. (The small copy that tools/tests/catalogue.js builds has none.)
+const how=path.join(here,'src','how','assemble.cjs');
+if(!compare&&fs.existsSync(how)){
+  const page=require(how).page(strip,html);
+  fs.writeFileSync(path.join(here,'how-it-works.html'),page);
+  console.log('how-it-works.html',(page.length/1024).toFixed(0)+' KB')
+}
 
 if(compare||process.argv.includes('--check')){ // the built engine (typed slots, comments stripped) must render exactly what the plain source renders
   const A=(new Function(wrap(src)+'return HistoEngine()'))(),B=(new Function(engine+'return HistoEngine()'))();

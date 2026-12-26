@@ -19,7 +19,7 @@ function quick(expected,{env,args=[],ok=true}={}){
 }
 const both=['build --check','fuzz'],stopsScript="console.log('fresh stop check')";
 try{
-  for(const name of ['build','src/viewer','src/pathology','tools'])fs.mkdirSync(file(name),{recursive:true});
+  for(const name of ['build','src/viewer','src/pathology','src/how','tools'])fs.mkdirSync(file(name),{recursive:true});
   for(const name of ['check.js','check-cache.js','lib.js'])fs.copyFileSync(path.join(__dirname,'..',name),file('tools/'+name));
   write('build.js',`const fs=require('fs');
     if(process.argv.includes('--compare'))console.log('check: 1 tiles compared, 0 differ');
@@ -27,6 +27,7 @@ try{
   write('viewer.html','STOPS=[1\n];');
   write('src/slide.js','slide');
   write('src/viewer/landmarks.json','[]');
+  write('src/how/assemble.cjs','');
   write('tools/places.js','');
   write('tools/fuzz.js',"require('./places.js');console.log('samples 1 bad 0')");
   write('tools/stops.js',stopsScript);
@@ -44,7 +45,10 @@ try{
     ['tools/fuzz.js',"require('../src/viewer/landmarks.json');console.log('samples 2 bad 0')",['build --check']],
     ['src/viewer/landmarks.json','[2]',['build --check']],
     ['tools/fuzz.js',"require('fs');console.log('samples 1 bad 0')",['build --check']],
+    ['src/how/recipes.js','// a file it might open',['build --check']],
     ['tools/places.js','// changed again',['build --check']],
+    ['tools/fuzz.js',"require('../src/how/assemble.cjs');console.log('samples 1 bad 0')",['build --check']],
+    ['src/how/recipes.js','// a file it draws with',['build --check']],
     ['tools/fuzz.js',"console.log('samples 1 bad 0')",['build --check']],
     ['src/slide.js','changed',[]],
     ['viewer.html','STOPS=[2\n];',[]],
