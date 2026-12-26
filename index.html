@@ -41245,7 +41245,7 @@ const t=sarc(wall.sh,x/1000,y/1000)*1000;
 if(ucNormalCell(t,g,s=>mn(s-68470,78670-s)-330)){flatUro(x,y,px,g,wall,1500);return}
 }
 const e=ucPaint(o,u,v,px,g,q);
-if(!(e<=0))return q<0&&e!==e?false:undefined;
+if(!(e<=0)){if(g>5200)gOrg='Extraperitoneal fat';return q<0&&e!==e?false:undefined}
 const all=ucTakes(o,u,v,px,e,g,q)===1;
 if(g<5200){
 if(all&&g<4800)gLab='';
@@ -41451,10 +41451,11 @@ o.fronds=sccNestGrid(fronds,-8900,8900,4300,14,-3500,250);
 o.nests=sccNestGrid(nests.concat(cords),-5600,5600,7300,9,300)
 }
 function ucUreterThick(y){ucUreterReg(0,y/1000);return ucUreterZone.tm+ucUreterZone.tmp+ucUreterZone.tad}
+function ucUreterFat(o){return sdf(o.kid.sh,$N[621]/1000,$N[622]/1000)<6?'Perirenal fat':'Periureteral fat'}
 function ucUreterWall(x,y,px,o,g){
 const tot=ucUreterThick(y),X=$N[621],Y=$N[622],G=$N[623];
 if(g<tot)return tube(X,Y,px,G/1000,o.lined);
-gOrg=sdf(o.kid.sh,X/1000,Y/1000)<6?'Perirenal fat':'Mesentery';
+gOrg=ucUreterFat(o);
 if(abs((x-o.ox)*o.ux+(y-o.oy)*o.uy)>ucUreterEnd+300)fatLob(X,Y,px);
 else if(!ucFatBeside(o,X,Y,px,G-tot)){gOrg='Ureter';fibro(X,Y,px,0.45,165)}
 }
@@ -41473,7 +41474,7 @@ const t=1000*sarc(o.wall.sh,$N[621]/1000,$N[622]/1000);
 if(ucNormalCell(t,h,s=>mn(s-o.s0,o.s1-s)-330))return ucUreterWall(x,y,px,o,h)
 }
 const e=ucPaint(o,u,v,px,h,q);
-if(e>0)return;
+if(e>0){if(h>1000&&h>ucUreterThick(y))gOrg=ucUreterFat(o);return}
 if(e<=0){
 if(ucTakes(o,u,v,px,e,h,q)<1||h>900)ucUreterWall(x,y,px,o,mx(h,66));
 ucReact(o,u,v,px,e,h);
@@ -41853,8 +41854,8 @@ own=mn(abs(c-o.ends[k]),abs(c-o.ends[k+1]))>330
 }
 if(own){
 const e=ucPaint(o,u,v,px,g,q);
-if(e>0)return;
-if(e!==e||g<0)return;
+if(e>0&&g>260)gOrg=o.bulb.name;
+if(e>0||e!==e||g<0)return;
 ucBulbTissue(x,y,px,o,-e,ucTakes(o,u,v,px,e,g,q)===1);
 if(gLab!=='Vascular sinus'&&gLab!=='Sinusoidal endothelium')
 ucReact(o,u,v,px,e,g);

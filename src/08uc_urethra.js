@@ -101,8 +101,8 @@ function ucUrethra(x,y,px,d,o){
     }
     if(own){
       const e=ucPaint(o,u,v,px,g,q);
-      if(e>0)return;
-      if(e!==e||g<0)return;
+      if(e>0&&g>260)gOrg=o.bulb.name;
+      if(e>0||e!==e||g<0)return;
       ucBulbTissue(x,y,px,o,-e,ucTakes(o,u,v,px,e,g,q)===1);
       if(gLab!=='Vascular sinus'&&gLab!=='Sinusoidal endothelium')
         ucReact(o,u,v,px,e,g);

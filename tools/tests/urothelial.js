@@ -30,6 +30,14 @@ for(const [id,x,y,tissue,share] of [
   between(field(tissue),share,0.8,name+' native tissue');
   assert.equal(normal(tumor),0,name)
 }
+// Tumor and scar outside the wall carry the name of the layer they have reached.
+for(const [id,x,y,layer,plane] of [['uc-ureter',55.1,801.4,'Periureteral fat',0],['uc-bladder',11.6,865.2,'Extraperitoneal fat',0],['uc-urethra',-57.8,909.9,'Bulb of penis',1]]){
+  const r=rng(9),seen=new Set;use(id,undefined,plane);
+  for(let k=0;k<900;k++){
+    const q=at(x+0.9*(r()-0.5),y+0.6*(r()-0.5),2);
+    if(tumor.test(q.part)){assert.equal(q.organ,layer,q.part);seen.add(q.part)}}
+  assert([nest,scar].every(p=>[...seen].some(s=>p.test(s))),id)
+}
 // Urethra: the tumor stops within the corpus spongiosum. The tunica and the
 // tissue beyond it are those of the normal slide.
 {

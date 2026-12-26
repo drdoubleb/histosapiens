@@ -66,7 +66,8 @@ function ucBladder(x,y,px,d,o){
     if(ucNormalCell(t,g,s=>mn(s-68470,78670-s)-330)){flatUro(x,y,px,g,wall,1500);return}
   }
   const e=ucPaint(o,u,v,px,g,q);
-  if(!(e<=0))return q<0&&e!==e?false:undefined;
+  // Tumor beyond the muscle takes the name of the fat it has reached.
+  if(!(e<=0)){if(g>5200)gOrg='Extraperitoneal fat';return q<0&&e!==e?false:undefined}
   // Lay the reaction over the wall in its native place.
   const all=ucTakes(o,u,v,px,e,g,q)===1;
   if(g<5200){

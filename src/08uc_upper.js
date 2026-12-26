@@ -86,11 +86,13 @@ function ucUreterGrow(o){
   o.nests=sccNestGrid(nests.concat(cords),-5600,5600,7300,9,300)
 }
 function ucUreterThick(y){ucUreterReg(0,y/1000);return ucUreterZone.tm+ucUreterZone.tmp+ucUreterZone.tad}
+// Tumor beyond the wall takes the name of the fat it has reached.
+function ucUreterFat(o){return sdf(o.kid.sh,ucNX/1000,ucNY/1000)<6?'Perirenal fat':'Periureteral fat'}
 function ucUreterWall(x,y,px,o,g){
   // From here on, everything is drawn at its native place.
   const tot=ucUreterThick(y),X=ucNX,Y=ucNY,G=ucNG;
   if(g<tot)return tube(X,Y,px,G/1000,o.lined);
-  gOrg=sdf(o.kid.sh,X/1000,Y/1000)<6?'Perirenal fat':'Mesentery';
+  gOrg=ucUreterFat(o);
   if(abs((x-o.ox)*o.ux+(y-o.oy)*o.uy)>ucUreterEnd+300)fatLob(X,Y,px);
   else if(!ucFatBeside(o,X,Y,px,G-tot)){gOrg='Ureter';fibro(X,Y,px,0.45,165)}
 }
@@ -109,7 +111,7 @@ function ucUreter(x,y,px,d,o){
         if(ucNormalCell(t,h,s=>mn(s-o.s0,o.s1-s)-330))return ucUreterWall(x,y,px,o,h)
       }
       const e=ucPaint(o,u,v,px,h,q);
-      if(e>0)return;
+      if(e>0){if(h>1000&&h>ucUreterThick(y))gOrg=ucUreterFat(o);return}
       if(e<=0){
         if(ucTakes(o,u,v,px,e,h,q)<1||h>900)ucUreterWall(x,y,px,o,mx(h,66));
         ucReact(o,u,v,px,e,h);
