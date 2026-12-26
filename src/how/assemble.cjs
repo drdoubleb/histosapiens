@@ -17,12 +17,13 @@ const kit="function RecipeKit(){'use strict';\n"+[
 ].join('\n')+'\n}\n';
 const recipes='const kit=RecipeKit();\n'+read('language.js')+'\n'+read('recipes.js');
 
-// strip takes comments out of code (build.js). The fonts and the analytics tag are those of the viewer.
+// strip takes comments out of code (build.js). The analytics tag, the fonts, the colors and the switch to dark mode are those of the viewer.
 function page(strip,viewer){
-  const head=viewer.slice(viewer.indexOf('<!-- Google tag'),viewer.indexOf('<style>')),lean=strip(kit),app=recipes+'\n'+read('stage.js')+'\n'+read('app.js');
-  if(!head.includes('gtag')||!head.includes('fonts.googleapis'))throw Error('viewer.html: src/how looks for the fonts and the analytics tag before the first <style>');
+  const head=viewer.slice(viewer.indexOf('<!-- Google tag'),viewer.indexOf('<!-- End of the head shared')),theme=viewer.match(/<button id="theme".*<\/button>/)?.[0];
+  const lean=strip(kit),app=recipes+'\n'+read('stage.js')+'\n'+read('app.js');
+  if(!['gtag','fonts.googleapis','--stage:','histosapiens-theme'].every(t=>head.includes(t))||!theme)throw Error('viewer.html: src/how needs the shared head, up to “End of the head shared”, and the button with id “theme”');
   new Function(lean+app);                    // it has to parse
   new Function(lean+'return RecipeKit()')(); // and the kit has to find everything it lends out
-  return read('page.html').replace('<!--__HEAD__-->\n',()=>head).replace('/*__KIT__*/',()=>lean).replace('/*__APP__*/',()=>app)
+  return read('page.html').replace('<!--__HEAD__-->\n',()=>head).replace('<!--__THEME__-->',()=>theme).replace('/*__KIT__*/',()=>lean).replace('/*__APP__*/',()=>app)
 }
 module.exports={kit,recipes,page};

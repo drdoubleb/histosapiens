@@ -2,7 +2,7 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. The browser computes every pixel of the slide as you look at it. Only the illustrated guides use image files. At 40× the coronal slide would be about 25 terapixels. The page is about 2404 KB, or 892 KB compressed in transit.
+`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. The browser computes every pixel of the slide as you look at it. Only the illustrated guides use image files. At 40× the coronal slide would be about 25 terapixels. The page is about 2409 KB, or 894 KB compressed in transit.
 
 This is a stylised teaching model. [Explore the pathology cases and compare matched fields](docs/pathology/README.md). [Compare the breast, endocrine glands, immune cells, peripheral nerves and vessels](docs/histology-review/README.md) in nine before-and-after plates. [Compare the vocal fold, gastric vessels, glands, renal blood and marrow](docs/slide-refinements/README.md) at matched magnifications. [Eight microscope comparisons](docs/refinements.md) show the ciliary body, eyelashes, retinal vessels, marrow, kidney, sweat duct and two bowel junctions. See the [illustrated guide to normal histology](docs/normal-histology.md) for ten before-and-after plates, exact field positions and the limits of the model. The [earlier review](docs/pre-pathology-review.md) also covers whole-body anatomy, zoom behaviour and navigation.
 
@@ -17,6 +17,7 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 | Share the current view | **Copy link** in the bottom bar | Tap the chain icon beside the tissue name |
 | Search the slide | Click the magnifier or press `/`, type, then use ↑ or ↓ and Enter. Escape closes search. | Menu → magnifier beside Tours |
 | Turn slide labels on or off | Press `A` or use **Labels** beside the anatomy switch | Menu → Labels |
+| Light or dark mode | `D`, or the moon at the top of the panel | Menu, then the moon |
 | Next / previous tour stop | Right arrow, Page Down or space / Left arrow, Page Up | The ‹ › buttons |
 | Whole slide | `0` or Home | Pinch fingers together to zoom out |
 | Zoom in / out | `+` / `-` | |
@@ -26,6 +27,8 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 | Jump between a level on the sagittal section and its transverse section | click the level's marker or the section's name; `L` hides or shows them | tap it |
 | Show or hide the panel | `H` | Menu |
 | Fullscreen | `F` | |
+
+**Light and dark.** Both pages open in [light mode](docs/light-and-dark.webp). Select the moon for dark mode, for example in a dim room. The browser remembers your choice. The tissue looks the same in either mode.
 
 **High performance** is an optional [switch in the desktop panel](docs/performance.jpg). It lets the slide draw more tiles at once and remember more of the fields you have visited. It uses more memory. You can switch it on and off without losing your place, magnification or stain. Hover over the switch for memory information and, when enabled, the worker count and cache size. Pan into fresh tissue to compare drawing speed. Returning to the same field can be instant in either mode because the viewer keeps recently drawn tiles. Reloading the page or narrowing the window to 760 pixels or less restores the standard settings.
 
@@ -37,13 +40,13 @@ The bar at the bottom names the selected tissue, for example "Kidney › Proxima
 
 The link keeps the anatomy, section, selected stain, label settings and **Normal** comparison. Try [the same finding in normal brain](https://www.drdoubleb.com/histosapiens/#case=gbm&finding=pseudopalisading&normal=1), then switch to **Pathology**. A link to the [normal peripheral prostate](https://www.drdoubleb.com/histosapiens/#case=pca&finding=peripheral-prostate&normal=1) selects male anatomy automatically. Playback stays paused. If the browser blocks clipboard access, the viewer selects the link for manual copying. **Copy link** in a downloaded file uses the public site address so your local file path stays private.
 
-**See how the tissue is drawn.** Select the [circled question mark](docs/how-it-works-page.jpg) beside the title. On a phone, open **Menu** first. [How it works](https://www.drdoubleb.com/histosapiens/how-it-works.html) draws six tissues one step at a time: thyroid, spongy bone, skin, colon, kidney tumors and glioblastoma. Choose a diagnosis to see which numbers it changes. [Graves disease and a colloid nodule](docs/how-it-works.webp) grow from the same seeds as the normal follicles. Then make changes of your own. Move a step’s sliders or rewrite its equations. Click a number to get a slider for it, or try a ready-made change such as psammoma bodies or koilocytes. The divider compares each step with the finished tissue, and on the last step it compares your version with Normal. **Copy link to this version** keeps your changes.
+**See how the tissue is drawn.** Select the [circled question mark](docs/how-it-works-page.jpg) beside the title. On a phone, open **Menu** first. [Painting histology with math](https://www.drdoubleb.com/histosapiens/how-it-works.html) draws six tissues one step at a time: thyroid, spongy bone, skin, colon, kidney tumors and glioblastoma. Choose a diagnosis to see which numbers it changes. [Graves disease and a colloid nodule](docs/how-it-works.webp) grow from the same seeds as the normal follicles. Then make changes of your own. Move a step’s sliders or rewrite its equations. Click a number to get a slider for it, or try a ready-made change such as psammoma bodies or koilocytes. The divider compares each step with the finished tissue, and on the last step it compares your version with Normal. **Copy link to this version** keeps your changes.
 
 **Pathology** opens a library of tumors, conditions, infections, syndromes and individual lesions. The slide starts with normal tissue. In **Search cases**, enter a diagnosis, abbreviation or finding. Try `SCC` with **Respiratory** or `keratin pearl` with **Skin**. The system and category filters work together and stay in place when you return to **All cases**. Use **Clear filters** to start over. **Show more** reveals another 24 cases in that category.
 
 Pick a case, then use its **Findings** list or the arrows to follow the changes between organs. At low power with **Labels** on, rose labels mark representative sites where available. The overview map on larger screens marks them in gold. Each section shows only the sites present in that cut.
 
-Select **Normal** to compare the same coordinates and magnification, then **Pathology** or the case name to bring back the findings. On a phone or with the panel hidden, tap the diagnosis at the top to choose any matched case or normal tissue. On a phone, open [Menu](docs/pathology/compact-menu.jpg) for the full findings list and the **Labels** switch. When there is only one diagnosis, **⇄** switches directly between it and normal tissue. Moving to another finding restores the case. **All cases** and **Tours** return to normal. One case is active at a time. Under **Syndromes**, follow related findings across several organs. Choose MEN1, MEN2A, MEN2B, DICER1, NF1, NF2, Cowden syndrome, tuberous sclerosis complex (TSC), von Hippel–Lindau syndrome (VHL), familial adenomatous polyposis (FAP), Li-Fraumeni syndrome (LFS) or Gorlin syndrome. Many component lesions are also available individually.
+Select **Normal** to compare the same coordinates and magnification, then **Pathology** or the case name to bring back the findings. On a phone or with the panel hidden, tap the diagnosis at the top to choose any matched case or normal tissue. On a phone, open [Menu](docs/phone-menu.webp) for the full findings list and the **Labels** switch. When there is only one diagnosis, **⇄** switches directly between it and normal tissue. Moving to another finding restores the case. **All cases** and **Tours** return to normal. One case is active at a time. Under **Syndromes**, follow related findings across several organs. Choose MEN1, MEN2A, MEN2B, DICER1, NF1, NF2, Cowden syndrome, tuberous sclerosis complex (TSC), von Hippel–Lindau syndrome (VHL), familial adenomatous polyposis (FAP), Li-Fraumeni syndrome (LFS) or Gorlin syndrome. Many component lesions are also available individually.
 
 Each finding opens with the stain that shows its teaching point. Most start in H&E. The arrows, search results and automatic tour all use the same starting stain. You can change it at any time. On a phone, tap the stain name beside the diagnosis to [open the stain menu](docs/pathology/guided-stains.jpg). The buttons in the sidebar remain available. Panning, zooming and comparing diagnoses keep your choice. If the other case lacks that stain, the viewer switches to H&E.
 
@@ -441,7 +444,7 @@ A third slide carries transverse sections in rows from rostral to caudal, dorsal
 
 ## How it works
 
-For a hands-on introduction, open [How it works](https://www.drdoubleb.com/histosapiens/how-it-works.html). Its recipes are short versions of the tissue functions described below. They share the slide’s noise, scattered cells, nuclei and stain, so its normal thyroid and spongy bone have the same follicles and trabeculae as the slide.
+For a hands-on introduction, open [Painting histology with math](https://www.drdoubleb.com/histosapiens/how-it-works.html). Its recipes are short versions of the tissue functions described below. They share the slide’s noise, scattered cells, nuclei and stain, so its normal thyroid and spongy bone have the same follicles and trabeculae as the slide.
 
 - **Anatomy** is a set of closed spline shapes in millimetres, one set per section plane. Each becomes a signed-distance grid that also stores arc length along the boundary, so layered organs (skin, gut, airway, vessels) can be drawn in "along the surface / depth below it" coordinates. Where two organs overlap in a plane, the one in front is drawn, and what lies behind runs on under it: a vessel or a duct that passes behind an organ or another vessel is not closed against it, so its wall and its lumen go straight under the edge of what covers it and come out again on the far side (the great vessels behind the pancreas and the duodenum, the common bile duct behind the first part of the duodenum, the aorta behind the thymus on the sagittal slide). (One exception: the iliac and femoral vein keeps a wall of its own along the artery it lies beside.) Where a vessel opens into another (the renal arteries out of the aorta, the renal veins into the vena cava) the two share one wall: it turns out of one into the other round a curve on both its faces, the branch takes on the parent's wall at the mouth and eases back to its own over the first few millimetres (the elastic lamellae ending one by one, a great vein's bundles of muscle dropping out one by one), and the blood of the two runs together without a step; where the wall's pattern changes from one vessel's to the other's, each nucleus, bundle of muscle and small vessel is drawn whole, by the side its own centre lies on. Where a vessel divides at the porta (the hepatic artery, the portal vein), the outlines of trunk and branches are taken together as one, with a fillet in each angle of the fork, and drawn as one lumen in one wall. The vertebral column is drawn in the same way as the layered organs, along the curve of the spinal canal. The left hand is the right one read from the other side: its shapes are the right hand's own grids, mirrored in the midline as they are looked up, so the pair costs the memory of one; its cells are placed by where they lie on the slide, so the two hands are not mirror images cell for cell.
 - **Muscle fibres** share a slightly irregular boundary. The stain, striations and peripheral nuclei follow that boundary. In the limbs an occasional capillary widens the endomysium. The spindle in vastus lateralis has a capsule, a clear periaxial space and three representative intrafusal fibres in longitudinal section.
@@ -499,7 +502,7 @@ For a hands-on introduction, open [How it works](https://www.drdoubleb.com/histo
 | --- | --- |
 | `index.html` | The built page. This is what GitHub Pages serves. |
 | `how-it-works.html` | The built page that shows how the tissue is drawn. |
-| `viewer.html` | The page template: interface, tile cache, workers, tour. |
+| `viewer.html` | The page template: interface, light and dark colors, tile cache, workers, tour. |
 | `src/viewer/links.js` | Share a case, finding, tour stop or exact field, and restore it from the address. |
 | `src/viewer/library.js` | Tour selection, pathology library, findings and comparison in place. |
 | `src/viewer/atlas.js` | Local search, keyboard controls and the optional field labels. |
@@ -667,7 +670,7 @@ For a hands-on introduction, open [How it works](https://www.drdoubleb.com/histo
 | `src/08z_polyposis.js` | Maps 146 additional adenomas onto the folds of the ascending, descending and sigmoid colon. |
 | `src/08_section.js` | Low- and high-power stain texture, chromatin and rounded tissue profiles. |
 | `src/09_api.js` | Case and stain selection, spatial indexes, sampling, the tile renderer and the engine's interface. |
-| `src/how/recipes.js` | The six recipes of How it works: steps, equations, sliders and conditions. |
+| `src/how/recipes.js` | The six recipes of Painting histology with math: steps, equations, sliders and conditions. |
 | `src/how/language.js` | The equations a reader can edit, and how they become a function that draws a tile. |
 | `src/how/kit.js`, `stage.js`, `app.js`, `page.html` | What a recipe draws with, the two pictures and their workers, the controls and the page itself. `assemble.cjs` puts them together with parts of the engine. |
 | `build.js` | Assembles the engine, catalogue and viewer. Writes the standalone `index.html`, `how-it-works.html` and the Node engine in `build/`. |
@@ -677,6 +680,8 @@ For a hands-on introduction, open [How it works](https://www.drdoubleb.com/histo
 ## Changing it
 
 Start with the [contributor guide](CLAUDE.md) and [repository layout](#repository-layout). Edit the source under `src/`, the viewer template in `viewer.html` or the build script as appropriate. From the repository root, run `node build.js` with Node 22 or later. The build needs no packages. Open the resulting `index.html` directly and commit it with the source that generated it. Keep local renders in `out/`.
+
+The colors of the interface are variables at the top of `viewer.html`, each with a light and a dark value. `how-it-works.html` takes the shared ones from there. Use them for new controls, then look at both modes. The slide itself stays the same.
 
 For fast feedback during case work, run `node tools/check.js --cases larynxscc --related`. Substitute one or more case IDs. This rebuilds the working page and checks the selected guided fields. See [Testing a batch](#testing-a-batch) for longer runs.
 
@@ -721,7 +726,7 @@ For a group, give each case the same `compareGroup` and a short `compareLabel`. 
 
 ### Adding a recipe
 
-The recipes of [How it works](https://www.drdoubleb.com/histosapiens/how-it-works.html) are in [src/how/recipes.js](src/how/recipes.js). Each one has a `field` on the slide, its `steps` and its `presets`.
+The recipes of [Painting histology with math](https://www.drdoubleb.com/histosapiens/how-it-works.html) are in [src/how/recipes.js](src/how/recipes.js). Each one has a `field` on the slide, its `steps` and its `presets`.
 
 - **Steps.** Give each step a name, a short explanation, its equations and its sliders. A slider lists its normal value, least and greatest values, step size, label and unit. The functions an equation can use are listed in [src/how/language.js](src/how/language.js), and none of them can share its name with a slider. Lines of up to 45 characters fit the panel. Use `show` to map a step that has not stained anything yet.
 - **Conditions.** A preset lists the sliders that a diagnosis changes and a `link` to a matching finding on the slide. One preset lists none and stands for the values in the steps.
