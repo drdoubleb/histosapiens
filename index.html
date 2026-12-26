@@ -2442,13 +2442,13 @@ s:'The large tumor nuclei stain brown. Lymphocytes in the septa remain blue. Swi
 {id:'seminoma-kit',t:'Membranous CD117',x:11.5,y:957.5,w:262,pl:0,stain:'cd117',
 s:'CD117 outlines the germ cells with variable cytoplasmic staining. Compare the lack of tumor labeling in this embryonal carcinoma.'},...adjacentGCNIS()]),
 testisCase({id:'embryonal',name:'Testicular embryonal carcinoma',short:'Embryonal carcinoma',compareLabel:'EC',
-aliases:'testis nonseminomatous germ cell tumor NSGCT GCNIS embryonal carcinoma EC OCT3/4 OCT4 CD30 lymphovascular invasion LVI venous embolus pT2 regional metastasis metastatic para-aortic retroperitoneal lymph node',
-summary:'Compare the primitive glandular pattern with seminoma. Follow embryonal carcinoma from the left testis to a venous tumor embolus and a regional lymph node below the left renal vessels.'},
+aliases:'testis nonseminomatous germ cell tumor NSGCT GCNIS embryonal carcinoma EC hyperchromasia pleomorphism nucleoli OCT3/4 OCT4 CD30 lymphovascular invasion LVI venous embolus pT2 regional metastasis metastatic para-aortic retroperitoneal lymph node',
+summary:'Compare the crowded dark sheets and primitive glands with the paler cells of seminoma. Follow embryonal carcinoma from the left testis to a venous tumor embolus and a regional lymph node below the left renal vessels.'},
 'A lobulated tumor extends toward the lower pole. Trace its irregular edge and look for pale pink necrosis and darker red hemorrhage. A small vein beyond the upper left margin contains tumor.',
-['Solid growth and primitive glands','Irregular sheets of cells crowd around small glandular spaces. Thin vascular strands separate adjacent groups.'],
-['Crowded pleomorphic nuclei','Large irregular nuclei vary in size and shape. The cells have less distinct borders than those of seminoma. Look for a dividing cell at upper left.'],
+['Solid growth and primitive glands','Dark sheets of cells merge with primitive glands. Trace the irregular slits between the crowded cells and look for scattered fragments of nuclei in the lumina.'],
+['Crowded pleomorphic nuclei','Small dark nuclei crowd against larger, irregular ones. Look for prominent nucleoli in the paler nuclei and a mitotic figure at upper left. Switch to seminoma to compare the amount of clear cytoplasm.'],
 [{id:'embryonal-mitosis',t:'Mitotic figure',x:11.462,y:957.438,w:121,pl:0,
-s:'Two groups of dark chromosomes are separating. Compare them with the irregular contours and open chromatin in neighboring nuclei.'},
+s:'Two groups of chromosomes are separating. Look to the right for a large pale nucleus with a dark nucleolus. Compare the coarse chromatin and folded contours of the surrounding nuclei.'},
 {id:'embryonal-necrosis',t:'Necrosis and hemorrhage',x:9.994,y:956.05,w:2180,pl:0,
 s:'Pale necrotic tissue contains pools of red cells. Compare the density of nuclei across the interface with viable tumor, then switch to OCT3/4.'},
 {id:'testis-oct4',t:'Nuclear OCT3/4',x:11.5,y:957.5,w:383,pl:0,stain:'oct4',
@@ -2469,12 +2469,16 @@ s:'The large carcinoma nuclei stain brown as in the testis. Residual lymphocytes
 {id:'nodal-cd30',t:'CD30 at the interface',x:28.02,y:758.26,w:345,pl:0,stain:'cd30',
 s:'Membrane and cytoplasmic staining follows the tumor. Scattered reactive immunoblasts can also express CD30. The deposit establishes regional spread. A complete stage group requires additional information, including distant staging and postorchiectomy serum markers.'}]),
 testisCase({id:'yst',name:'Testicular yolk sac tumor',short:'Yolk sac tumor',compareLabel:'YST',detail:'Postpubertal type',
-aliases:'testis endodermal sinus tumour postpubertal yolk sac tumor nonseminomatous germ cell tumor NSGCT GCNIS YST AFP alpha fetoprotein Schiller Duval body',
-summary:'This example shows a postpubertal yolk sac tumor component. In adults it often occurs within a mixed germ cell tumor. Find the reticular pattern, a Schiller–Duval body and patchy AFP staining.'},
-'A lobulated mass spans about 12 mm in the upper half of the testis. This example shows the yolk sac pattern alone. Compare its location and extent with the mixed germ cell tumor.',
-['Reticular growth','Fine strands of tumor cells outline an irregular network of communicating spaces. Compare the more solid sheets of embryonal carcinoma.'],
-['Microcystic spaces','Look for slender strands of cells and small pink hyaline globules between the spaces. A similar pattern can occur elsewhere in the tumor.'],
-[{id:'schiller-duval',t:'Schiller–Duval body',x:13.16175,y:956.48865,w:346,pl:0,
+aliases:'testis endodermal sinus tumour postpubertal yolk sac tumor nonseminomatous germ cell tumor NSGCT GCNIS YST reticular microcystic macrocystic solid growth AFP alpha fetoprotein Schiller Duval body',
+summary:'Trace delicate strands of yolk sac tumor into solid sheets. Find a Schiller–Duval body and patchy AFP. In adults, yolk sac tumor often occurs within a mixed germ cell tumor.'},
+'A lobulated mass spans about 12 mm in the upper half of the testis. Look for darker, more cellular areas among the paler cystic regions. Compare the extent of this tumor with the mixed example.',
+['Reticular growth','Follow a thin strand of cells as it branches and rejoins its neighbors. The spaces vary in size. Some merge as the intervening strands thin out.'],
+['Microcystic spaces','Look for flattened and cuboidal cells along the edges of the spaces. Find the intensely pink hyaline globules in the thicker strand near the center.'],
+[{id:'yolk-patterns',t:'Cystic to solid growth',x:10.6,y:955.7,w:1750,h:1550,pl:0,
+s:'Start with the larger spaces at the top. Follow the branching network through the middle to the darker sheets below. All three patterns belong to the yolk sac tumor.'},
+{id:'yolk-solid',t:'Solid yolk sac tumor',x:12.68,y:953.28,w:604,pl:0,
+s:'Closely packed cells form sheets around delicate vessels. Small spaces persist between them. Compare the nuclei with those in the embryonal carcinoma and try OCT3/4 and AFP in each case.'},
+{id:'schiller-duval',t:'Schiller–Duval body',x:13.16175,y:956.48865,w:346,pl:0,
 s:'A central blood vessel lies in a fibrovascular core covered by tumor cells. A second layer of tumor cells lines the surrounding space. This glomerulus-like profile is a useful clue when present.'},
 {id:'hyaline-globule',t:'Hyaline globules',x:11.4892,y:957.5144,w:149,pl:0,
 s:'Find the round, intensely pink globules among the tumor cells. Some stain for alpha-fetoprotein (AFP).'},
@@ -2497,7 +2501,7 @@ summary:'This mixed tumor contains embryonal carcinoma and yolk sac tumor. Trace
 ['Two growth patterns','Crowded sheets of embryonal carcinoma at upper left meet thin strands and microcysts of yolk sac tumor below and to the right. Trace the small islands between the two.'],
 ['Embryonal component','The dark irregular nuclei and primitive epithelial pattern match the embryonal carcinoma example. Move down to the smaller cells outlining microcysts.'],
 [{id:'mixed-interface',t:'Components in contact',x:11.3,y:957.63,w:433,pl:0,
-s:'Look above the center for a mitotic figure in the embryonal component. Beneath it, thinner cords of cells form the reticular pattern of yolk sac tumor.'},
+s:'Follow the dark pleomorphic nuclei of embryonal carcinoma above the interface. Below it, smaller cells form strands around irregular spaces in the yolk sac component.'},
 {id:'mixed-oct4',t:'OCT3/4 across the interface',x:11.3,y:957.63,w:433,pl:0,stain:'oct4',
 s:'The nuclei of the embryonal component above stain brown. In the yolk sac tumor below, the nuclei remain blue.'},
 {id:'mixed-cd30',t:'CD30 in embryonal carcinoma',x:11.3,y:957.63,w:433,pl:0,stain:'cd30',
@@ -38286,6 +38290,23 @@ const r=mn(9+22*z,cellInr(vI,vJ,141,0.81,16240)-5),
 a=atan2($N[9],$N[8]);
 return hyp($N[8],$N[9]*(1.17+0.25*z))-r*(0.89+0.16*cos(4*a+4*z)+0.13*sin(3*a))
 }
+function embryonalNucleus(u,v,a,b,z,q,t,edgeRoom,px){
+const p=(u+0.59*sin(v*0.68+z)+0.38*cos(0.53*u+4*t))/a,
+r=(v+0.47*cos(0.77*u)+0.39*sin(0.47*v+6*q))/b,
+d=hyp(p,r),indent=0.04+0.81*t*t,
+edge=sMin((1-d)*b,edgeRoom-indent,2.17),m=aa(edge,px+0.69);
+$N[22]=m;
+if(!m)return 0;
+const ves=0.29+0.51*t+0.17*z,dens=2.38+0.75*q,base=dens*(0.929-0.475*ves);
+if(px>1.3)return m>=1?base:-Math.log(1-m*(1-exp(-0.66*base)))/0.66;
+const h=1-edge/b+0.1*speck($N[1]*0.51,$N[2]*0.51);
+$N[22]=mn(m,aa((1-h)*b,px+0.69));
+const spot=hyp(u-2.9*(q-0.52),v+2.3*(z-0.56)),
+pair=t>0.73&&q>0.43?hyp(u+2.25,v-0.77):8,
+nucleolus=aa(0.82+0.83*z-mn(spot,pair+0.19),px)*sstep(0.16,0.66,t);
+return $N[22]*mx(0.084,chromatin(p,r,h,dens,mn(ves,0.7),base,px)+
+det(px,0.53,1.3)*(1.91*nucleolus-0.95*t*sstep(0.88,0.52,h)))
+}
 function embryonalField(x,y,px,room,label='Embryonal carcinoma · ',variant=''){
 const tone=vnoise(x/249,y/313,16242),embolus=variant==='embolus',
 dist=variant==='mixed'?
@@ -38298,64 +38319,78 @@ blood(x,y,px);gLab=label+'hemorrhage'
 }else geographicNecrosis(x,y,px,gap,label+'necrosis');
 return
 }
-const w=detL(px,7,49),fine=detL(px,1.45,9.6),oct=stainMode==='oct4',cd=stainMode==='cd30',
+const ducts=embolus?0:sstep(0.37,0.87,vnoise(x/412,y/376,16257)),
+w=detL(px,7,49),fine=detL(px,1.45,9.6),oct=stainMode==='oct4',cd=stainMode==='cd30',
 dying=sstep(115,0,gap);
 gLab=label+'primitive cells';
 if(w){
-if(!embolus)unitBorder(x+43*cos(y/105)+18*sin(y/32),y+46*sin(x/111)+14*cos(x/52),298,0.9,16245,78,1);
-const septum=embolus?100:$N[15]+9-17*sstep(0.25,0.78,tone),vessel=$N[10]+2-9*tone,
-wall=embolus?100:sMax(embryonalLumen(x,y),14-mn(room,septum),8),
+if(!embolus)unitBorder(x+44*cos(y/105)+18*sin(y/32)+13*speck(y/55,x/67),
+y+42*sin(x/111)+11*cos(x/52)+11*speck(x/49,y/52),298,0.9,16245,78,1);
+const split=6.3*speck(x/23,y/18),stroma=sstep(0.41,0.9,tone),
+septum=embolus?100:$N[15]+13-20*stroma+split-21*sstep(0.62,0.9,vnoise(x/85,y/121,16258)),
+vessel=$N[10]+6.5-12*stroma+split*0.32,
+cleft=ducts?69-52*ducts+58*speck((x+32*cos(y/57)+8*sin(y/16))/54,(y+25*sin(x/42))/25):100,
+ripple=3.47*speck(x/8.7,y/9.21)+1.96*speck(y/4.12,x/5.14),
+wall=embolus?100:sMax(sMin(embryonalLumen(x,y)+9*(0.5-ducts),cleft,7)+ripple,11-mn(room,septum),7),
 space=mn(mn(room,gap),mn(septum,wall));
 if(septum<0){
-if(septum< -3&&vessel<0){
-blood(x,y,px);gLab=label+'vessel'
+if(vessel<0&&septum< -1.7){
+blood(x,y,px);oR*=sstep(0,-1.21,vessel)*sstep(-1.7,-3.1,septum);gLab=label+'vessel'
 }else{
-fibro(x,y,px,0.493,16246);
-cellsN(x,y,px,13.7,0.61,2.77,2.14,0.23,16247);
+fibro(x,y,px,0.428,16246);
+cellsN(x,y,px,12.14,0.62,2.85,1.93,0.41,16247);
 gLab=label+'fibrous stroma'
 }
 }else if(wall<0){
 gLab=label+'primitive gland lumen';$N[4]=0.056+0.114*tone;$N[3]=0.017;
-cellsN(x,y,px,14.1,0.084,2.32,2.48,0.12,16249)
+const debris=sstep(0.46,0.86,vnoise(x/32,y/27,16248));
+if(debris){
+$N[3]+=0.054*debris;$N[4]+=0.26*debris;
+if(fine){
+voro(x,y,6.95,0.93,16249);
+const r=h2(vI,vJ,16239);
+if(r<0.52)$N[3]+=debris*fine*nucl($N[8],$N[9],1+4*r,0.71+2.45*r,1,0,px,2.7,0.22)
+}
+}
 }else{
 if(wall<17)gLab=label+'glandular lining';
 if(fine){
-const u=x+1.68*cos(y/9)+2.1*sin((x+y)/17),v=y+1.37*cos(u/8)+4.19*sin(u/29);
-unitBorder(u,v,12.97,0.64,16250);
-const i=vI,j=vJ,z=h2(i,j,16251),q=h2(i,j,16252),
-radius=cellInr(i,j,12.97,0.64,16250),
-a=mn(4.72+2.13*z,radius*1.14),b=a*(0.62+0.31*q),
-theta=PI*h2(i,j,16253),ca=cos(theta),sa=sin(theta),
-du=$N[8]*ca+$N[9]*sa,dv=$N[9]*ca-$N[8]*sa,
-boundary=mn(space,$N[10]),clear=sstep(0.7,4.5,space),
-dividing=q>0.979&&radius>5.04&&space>4,
-hn=dividing?gbmMitosis(du,dv,px,z):
-nucl(du+0.66*sin(dv*0.84+z),dv+0.57*cos(du*0.8),a,b,1,0,px,
-2.39+0.36*q,0.62+0.31*z),
+const u=x+1.68*cos(y/9)+2.1*sin((x+y)/17)+4.45*speck(x/18,y/22),
+v=y+1.37*cos(u/8)+4.19*sin(u/29)+5.73*speck(y/25,x/18);
+unitBorder(u,v,12.97,0.64,16250,2.18,1);
+const i=vI,j=vJ,z=h2(i,j,16251),q=h2(i,j,16252),t=h2(i,j,16255),
+group=sstep(0.19,0.86,vnoise(x/38,y/41,16256)),
+a=5.73+4.47*z+2.41*(group-0.45),b=a*(0.47+0.44*q),
+theta=PI*(0.52*h2(i,j,16253)+vnoise((x-$N[8])/46,(y-$N[9])/36,16259)),
+ca=cos(theta),sa=sin(theta),du=$N[8]*ca+$N[9]*sa,dv=$N[9]*ca-$N[8]*sa,
+boundary=mn(space,$N[10]),clear=sstep(0.25,3.29,space),
+dividing=q>0.979&&cellInr(i,j,12.97,0.64,16250)>5.04&&space>4,
+hn=dividing?gbmMitosis(du,dv,px,z):embryonalNucleus(du,dv,a,b,z,q,t,$N[15],px),
 mask=clear*(dividing?c01(hn):$N[22]);
 if(dividing)gLab=label+'mitotic figure';
-$N[4]=0.274+0.172*tone+0.122*q+0.11*$N[376]*speck(x,y);
-$N[3]=0.111+(0.061+0.053*dying)*tone+hn*clear;
-if(oct)$N[396]=mask*(0.77+0.3*q);
+const pale=(1-mask)*sstep(0.18,0.73,speck(x/8.73,y/7.18)+0.23*q-0.29*group);
+$N[4]=(0.175+0.118*tone+0.179*q+0.157*$N[376]*speck(x,y)+0.18*mask)*(1-0.92*pale);
+$N[3]=(0.086+0.111*tone+0.196*group+0.053*dying)*(1-pale)+hn*clear;
+if(oct)$N[396]=mask*(0.56+0.64*q);
 if(cd){
 const dot=sstep(2.96,0,hyp(du-0.4,dv-b-0.71)),grain=$N[376]*speck(x/1.9,y/2.33);
-$N[396]=c01((0.5+0.61*h2(i,j,16254))*(0.291+0.28*grain+
-0.54*line(boundary,0.84,px+0.61)+0.62*dot)*(1-0.69*mask))
+$N[396]=c01((0.44+0.77*h2(i,j,16254))*(0.331+0.41*grain+
+0.51*line(boundary,1.02,px+0.87)+0.71*dot)*(1-0.75*mask)*(1-0.68*pale))
 }
 }
 if(fine<1){
-$N[4]=mix(0.335+0.164*tone,$N[4],fine);$N[3]=mix(0.51,$N[3],fine)-0.21*fine*(1-fine);
-if(oct||cd)$N[396]=mix(oct?0.341:0.277,$N[396],fine)
+$N[4]=mix(0.235+0.112*tone,$N[4],fine);$N[3]=mix(0.854+0.071*tone,$N[3],fine)-0.23*fine*(1-fine);
+if(oct||cd)$N[396]=mix(oct?0.486:0.303,$N[396],fine)
 }
 }
 }
 if(w<1){
-$N[4]=mix(0.294+0.14*tone,$N[4],w);$N[3]=mix(0.474-0.082*tone,$N[3],w);
+$N[4]=mix(0.244+0.102*tone-0.058*ducts,$N[4],w);$N[3]=mix(0.854-0.109*tone-0.18*ducts,$N[3],w);
 $N[6]=mix(0.034,$N[6],w);oR=mix(0.023,oR,w);
-if(oct||cd)$N[396]=mix(oct?0.287:0.238,$N[396],w)
+if(oct||cd)$N[396]=mix(oct?0.444-0.071*ducts:0.281-0.052*ducts,$N[396],w)
 }
 if(px>2&&px<390)$N[3]+=0.084*(1-fine)*lowGrain(x,y);
-if(oct||cd)$N[3]*=(oct?0.665+0.335*fine:0.763+0.17*fine);
+if(oct||cd)$N[3]*=(oct?0.665+0.335*fine:1.038-0.108*fine);
 if(dying){
 $N[3]*=1-0.45*dying;$N[4]+=0.148*dying;$N[396]*=1-0.91*dying
 }
@@ -38455,18 +38490,43 @@ $N[4]=mix($N[4],e,live);$N[3]=mix($N[3],h,live);$N[6]=mix($N[6],yellow,live);
 oR*=live;$N[396]*=live
 }
 }
-function yolkWeb(x,y,tone){
+function yolkWeb(x,y,tone,solid,open){
 const u=x+9.1*sin(y/23)+7.9*cos((x+y)/23)+6.3*speck(x/29,y/37),
 v=y+14.1*cos(u/43)+7.6*speck(y/36,x/35);
 unitBorder(u,v,61.4,0.97,16260,29,1);
-return 1.26+11.8*tone+3.7*speck(x/41,y/51)-$N[15]
+const cords=1.26+11.8*tone+3.7*speck(x/41,y/51)-$N[15]+
+12.6*(vnoise(x/37,y/61,17311)-0.4)+8.84*speck(x/44,y/61)+4.2*speck(x/16,y/13);
+let edge=cords+solid*(15.8+7.8*speck(x/112,y/99));
+if(open){
+const a=x+29*sin(y/91)+12.6*speck(y/63,x/57),b=y+41*cos(a/88)+22*speck(x/74,y/84);
+unitBorder(a,b,226,0.98,17176,72,1);
+edge=mix(cords,0.51*cords+5.41+14.3*tone+16.4*speck(x/51,y/72)-$N[15],open)
+}
+voro(x+2.6*sin(y/11),y+1.9*cos(x/8),37,0.86,17184);
+const z=h2(vI,vJ,17185);
+return (z<0.43?sMin(edge,$N[7]-2.7-z*(22-14*solid),3.3):edge)+1.6*(1-solid)*speck(x/6.7,y/5.3)
+}
+function yolkSepta(x,y,px,edge,solid,label){
+unitBorder(x+30*sin(y/83)+11*cos(x/24),y+22*cos(x/76)+18*sin(y/42),202,0.98,17175,42,1);
+const z=vnoise(x/111,y/174,17177),
+depth=sMin(edge-12.1,13.3*z+3.1*solid-8.3-$N[15],6);
+if(depth<0)return -depth;
+if($N[10]<5.9*z-1.36&&depth>1.8){
+blood(x,y,px);gLab=label+'capillary'
+}else{
+fibro(x,y,px,0.378,17178);
+cellsN(x,y,px,15.2,0.41,2.51,1.83,0.31,17179);
+gLab=label+'delicate stroma'
+}
+return 0
 }
 function yolkSacField(x,y,px,room,sh,mixed=false){
-const w=detL(px,4.1,29),fine=detL(px,1.42,6.4),
-tone=vnoise(x/302,y/268,16261),
-afp=stainMode==='afp',label='Yolk sac tumor · ',
+const fine=detL(px,1.42,6.4),
+region=0.76*vnoise(x/1390+y/3364,y/1358-x/4196,17173)+0.24*vnoise(x/429,y/354,17174),
+solid=sstep(0.517,0.726,region),open=sstep(0.389,0.186,region),tone=vnoise(x/302,y/268,16261),
+w=detL(px,4.1+4.8*open,29+33*open),afp=stainMode==='afp',label='Yolk sac tumor · ',
 signal=afp?(0.092+0.81*sstep(0.19,0.83,vnoise(x/127,y/113,16262))):0;
-gLab=label+'reticular growth';
+gLab=label+(solid>0.62?'solid growth':'reticular growth');
 if(w){
 let space=room,lining=11;
 if(room>32){
@@ -38475,7 +38535,7 @@ if($N[7]<139&&h2(vI,vJ,16264)<0.19&&cellInr(vI,vJ,818,0.9,16263)>136&&
 (!mixed||mixedSide(x-$N[8],y-$N[9])>1000)){
 const q=h2(vI,vJ,16265),c=cos(TAU*q),s=sin(TAU*q),
 a=$N[8]*c+$N[9]*s,b=$N[9]*c-$N[8]*s,
-r=hyp(a,1.09*b)+4.9*cos(atan2(b,a)*4)+2.47*sin(b/14);
+r=hyp(a,1.09*b)+7.9*cos(atan2(b,a)*4)+4.27*sin(b/14)+6.65*speck(x/41,y/52);
 if(room>880||sdf(sh,(x-$N[8])/1000,(y-$N[9])/1000)< -0.62){
 space=mn(space,r-104);lining=4;
 if(space<0)yolkBody(x,y,px,a,b,r,label,signal,fine)
@@ -38483,61 +38543,75 @@ if(space<0)yolkBody(x,y,px,a,b,r,label,signal,fine)
 }
 }
 if(space>=0){
-const edge=sMax(yolkWeb(x,y,tone),lining-space,8);
+const edge=sMax(yolkWeb(x,y,tone,solid,open),lining-space,8),
+tissue=edge<0?0:yolkSepta(x,y,px,edge,solid,label);
 if(edge<0){
-gLab=label+'microcyst';$N[3]=0.016;$N[4]=0.049+0.077*tone;
-if(px<4)$N[4]+=0.056*speck(x/5.1,y/6)
-}else{
+gLab=label+(open>0.64?'cystic space':'microcyst');
+$N[3]=0.016;$N[4]=0.041+0.065*tone;
+if(px<4)$N[4]+=0.054*speck(x/5.1,y/6);
+const leak=sstep(0.806,0.986,vnoise(x/47,y/57,17180));
+if(leak)oR=mix(0.33,fine?1.14*rbcM(x,y,px,17181,0.48):0,fine)*leak
+}else if(tissue){
 if(fine){
-unitBorder(x+0.76*sin(y/12),y+0.88*cos(x/11),12.43,0.71,16266);
+unitBorder(x+0.76*sin(y/12)+1.86*speck(x/27,y/17),
+y+0.88*cos(x/11)+1.72*speck(y/21,x/32),12.43,0.71,16266);
 const i=vI,j=vJ,dx=$N[8],dy=$N[9],z=h2(i,j,16267),q=h2(i,j,16268),
-rad=mn(3.41+1.08*z,cellInr(i,j,12.43,0.71,16266)-0.11),b=$N[10],
-full=edge>21||space<9||yolkWeb(x-dx,y-dy,vnoise((x-dx)/302,(y-dy)/268,16261))>rad*0.56,
+rad=mn(4.12+1.14*z+0.44*solid,1.11*cellInr(i,j,12.43,0.71,16266)),b=$N[10],
+full=edge>21||space<9||yolkWeb(x-dx,y-dy,vnoise((x-dx)/302,(y-dy)/268,16261),solid,open)>rad*0.31,
 globule=full&&z<0.028&&rad>2.88,
-clear=sstep(0.28,3.05,edge),grain=$N[376]*speck(x/1.42,y/1.49),
-hn=globule?0:full&&q>0.12?nucl(dx,dy,rad,rad*(0.65+0.31*q),cos(PI*z),sin(PI*z),px,2.19,0.42+0.51*q):0,
+clear=sstep(0.23,2.81,mn(tissue,edge)),grain=$N[376]*speck(x/1.42,y/1.49),
+hn=globule?0:full&&q>0.061?nucl(dx+0.51*sin(dy*0.7),dy+0.32*cos(dx),rad,
+rad*(0.61+0.37*q),cos(PI*z),sin(PI*z),px,2.27,0.45+0.46*q):0,
 mask=hn?clear*$N[22]:0,
-glob=globule?aa(rad+0.19-hyp(dx,dy),px)*clear:0;
-$N[3]=0.087+hn*clear;
-$N[4]=0.253+0.14*tone+0.087*z+0.124*grain+0.891*glob+
-0.13*line(mn(edge,b),0.68,px)-0.24*sstep(0.51,0.89,speck(x/3.1,y/3.2))*secDetail;
+glob=globule?aa(rad*(0.71+0.5*q)-hyp(dx,dy),px)*clear:0;
+$N[3]=0.12+0.052*solid+0.109*grain+hn*clear;
+$N[4]=0.193+0.175*tone+0.089*z+0.195*grain+0.962*glob+
+0.094*line(mn(edge,b),0.68,px)-0.206*sstep(0.27,0.77,speck(x/3.1,y/3.2))*secDetail;
 if(glob>0.46)gLab=label+'hyaline globule';
 if(afp)$N[396]=c01(signal*(0.52+0.79*z+0.32*grain)*(1-0.84*mask)+0.49*glob)
 }
 if(fine<1){
-$N[4]=mix(0.301+0.137*tone,$N[4],fine);$N[3]=mix(0.236,$N[3],fine)-0.152*fine*(1-fine);
+$N[4]=mix(0.236+0.149*tone,$N[4],fine);$N[3]=mix(0.336+0.114*solid,$N[3],fine)-0.17*fine*(1-fine);
 if(afp)$N[396]=mix(signal*0.664,$N[396],fine)
 }
 }
 }
 }
 if(w<1){
-$N[4]=mix(0.121+0.253*tone,$N[4],w);$N[3]=mix(0.075+0.144*tone,$N[3],w);$N[6]=mix(0.021,$N[6],w);
-if(afp)$N[396]=mix(signal*(0.21+0.43*tone),$N[396],w)
+const frac=0.33+0.41*tone+0.353*solid-0.248*open;
+$N[4]=mix(0.066+frac*(0.151+0.146*tone),$N[4],w);
+$N[3]=mix(0.025+frac*(0.301+0.106*solid),$N[3],w);
+$N[6]=mix(0.018,$N[6],w);oR=mix(0.016+0.026*solid,oR,w);
+if(afp)$N[396]=mix(signal*0.69*frac,$N[396],w)
 }
 if(px>2&&px<390)$N[3]+=0.072*(1-fine)*lowGrain(x,y)
 }
 function yolkBody(x,y,px,a,b,r,label,signal,fine){
 const u=a-14,v=(b+11)*0.91,th=atan2(v,u),
-rr=hyp(u,v)-4.7*sin(3*th)-2.4*cos(5*th+0.45),
-inner=rr<50;
-if(rr<30){
-const t=hyp(u-1,v+3);
+rr=hyp(u,v)-5.3*sin(3*th)-3.6*cos(5*th+0.45)+3.8*speck(x/23,y/31),
+tuft=sstep(0.26,0.78,vnoise(x/31,y/33,17182)),
+inner=rr<48+9*tuft;
+if(rr<27){
+const dx=0.79*(u-1),dy=1.32*(v+3)+1.63*sin(u/4),t=hyp(dx,dy);
 if(t<15.5){
-vesselRing(x,y,px,u-1,v+3,t,15.5,3.1,16271);
+vesselRing(x,y,px,dx,dy,t,15.5,3.1,16271);
 gLab=label+'central vessel'
 }else{
 fibro(x,y,px,0.47,16272);cellsN(x,y,px,12.6,0.57,2.58,1.84,0.28,16273);
 gLab=label+'fibrovascular core'
 }
-}else if(!inner&&r<91){
+}else if(!inner&&r<92-8*tuft){
 gLab=label+'perivascular space';$N[4]=0.045+0.034*speck(x/2,y/2);$N[3]=0.013
 }else{
-const d=inner?rr-40:r-97,
-n=ringN(inner?th:atan2(b,a),inner?40:97,d,0,inner?24:56,inner?5.92:3.45,3.73,px,2.21,0.71,16274);
-$N[4]=0.342+0.11*$N[376]*speck(x/2,y/2);
-$N[3]=mix(0.31,0.059+n,fine);
-if(signal)$N[396]=(0.39+0.54*signal)*(1-0.84*mix(0.22,n?$N[22]:0,fine));
+const d=inner?rr-39:r-97,theta=inner?th:atan2(b,a),
+n=ringN(theta,inner?40:97,d,0,inner?24:56,inner?5.75:3.91,3.73,px,2.33,0.71,16274),
+m=n?$N[22]:0,
+coverage=sstep(0.27,0.66,tuft),
+extra=coverage?ringN(theta,inner?49:89,d,inner?10:-8,inner?28:53,3.67,3.22,px,2.18,0.53,17183):0,
+mask=mx(m,extra?$N[22]*coverage:0);
+$N[4]=0.303+0.15*$N[376]*speck(x/2,y/2);
+$N[3]=mix(0.31,0.106+mx(n,extra*coverage),fine);
+if(signal)$N[396]=(0.39+0.54*signal)*(1-0.84*mix(0.22,mask,fine));
 gLab=label+(inner?'Schiller–Duval body':'outer lining')
 }
 }
