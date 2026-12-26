@@ -138,6 +138,19 @@ Coronal cases `lch`, `ecd` and `rdd`.
 - The nodes grow over the sternocleidomastoid by their order in the list, as every mass does here. The muscle is not displaced. The outline of the neck is the normal one.
 - The jaw, pituitary stalk, lungs, heart and orbits are left normal in all three cases. There is no sagittal or transverse lesion.
 
+## Graves disease, the follicular variant and aplastic anemia
+
+Coronal case `fvptc`, and `graves` and `aplastic` in the coronal and sagittal sections.
+
+- In `src/08graves.js`, `grvSurface` gives the distance above the nearest basement membrane. Nuclei, vessels, stromal cells and vacuoles each ask for it at their own center. What is kept for a site has to depend on that site alone.
+- A nucleus settles toward the base from its place on the lattice. The loop that draws it looks two sites away, so `grvSeed` turns down any that would settle farther. Without that limit some nuclei are cut along a straight line.
+- The goiter pushes the carotid sheath, jugular vein and vagus outward in the coronal section. The jugular vein and the subcutaneous fat give way. In the sagittal section the skin moves forward 2.1 mm and the fat behind it thins. The trachea, bones, globe, optic nerve and ends of both rectus muscles stay in place. `tools/tests/graves.js` measures all of these.
+- `gravesRectus` counts the fibers and the septa across the whole thickness of the muscle, so both spread apart in the belly and match Normal near either end. `grvInset` leaves out any cell that the muscle’s outline or the optic nerve would cut. The inner face that the muscle had before it swelled now lies inside the belly and must not count as an outline (`grvFace`).
+- `fvptc` uses the nodule, capsule and tongue of invasion of `ftc` (`ftcPrimary` in `src/08f_follicular.js`). A change to that outline moves both, and the matched findings depend on it. The bone deposits and the tumor in the vein belong to `ftc` alone.
+- Aplastic marrow replaces red marrow wherever it occurs and leaves yellow marrow and bone alone. About 10% of the marrow in C2, a rib, the ilium and L3 is not fat. Normal has 52 to 55% and AML 83 to 85%. Normal marrow has no modeled T cells, so do not use Normal as a control for CD3.
+- Tiles in the goiter take 5.6 to 9.1 ms from 1 to 64 µm per pixel, about three times the normal thyroid. The heaviest is 2 µm, where every nucleus in view has to find its place. The eye muscles take 1.6 to 4.5 ms, up to twice the normal muscle, the follicular variant 1.7 to 4.1 ms and aplastic marrow 2.2 to 2.8 ms. The cost falls only on an open case.
+- The cases leave out proptosis, dermopathy, bleeding, infection and any effect of treatment.
+
 ## Infections
 
 Coronal cases `hpylori`, `histoplasmosis` and `hsv`, and sagittal case `naegleria`.

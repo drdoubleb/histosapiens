@@ -205,7 +205,7 @@ function buildSagittal(){
   C('Thyroid cartilage',mkShape(strokeP([[-41.4,233.2],[-40.6,239],[-39.9,244.5],[-39.3,249.3]],[1.2,1.35,1.35,1.2],0.6),1,0.12));
   C('Cricoid cartilage',EL(-36.8,262.2,1.45,3.6,0,1));
   B('Hyoid bone',EL(-38,210.2,4,2.8,0,1.5),0.7,0.3);
-  add('Thyroid (isthmus)',EL(-39.3,280.11,2.3,6.5,0.05,2),0,thyroid);   // over the second to fourth rings
+  addGravesIsthmus(add('Thyroid (isthmus)',EL(-39.3,280.11,2.3,6.5,0.05,2),0,thyroid));   // over the second to fourth rings
   NEW(C('Cricoid cartilage',mkShape(strokeP([[-18.2,246.3],[-18,253],[-17.6,260],[-17.3,266]],[1.6,1.65,1.65,1.2],0.6),1,0.12)));
   NEW(add('Larynx',mkShape(strokeP([[-18.2,235.3],[-18.25,240],[-18.3,245.2]],[1,1.55,1.65],0.5),1,0.12),0,(x,y,px,d)=>{
     if(d>-0.12){gLab='Perimysium';fibro(x,y,px,0.5,605);return}muscleX(x,y,px);gLab='Transverse arytenoid muscle'}));
@@ -463,8 +463,9 @@ function buildSagittal(){
       else muscle(s,g,px,1,0)
     },{cv,start,back:(cvS-start)*1000-900})
   }
-  const srO=rectus('Superior rectus muscle',[[-76.8,106.64],[-74.5,105.93],[-72,105.8],[-69,105.54],[-66,105.8],[-50,108.5],[-42,112]]);
-  const irO=rectus('Inferior rectus muscle',[[-77.6,129],[-75.4,129.91],[-73,130.16],[-69,130.1],[-66,130],[-52,125],[-42,117]]);
+  const srP=[[-76.8,106.64],[-74.5,105.93],[-72,105.8],[-69,105.54],[-66,105.8],[-50,108.5],[-42,112]],srO=rectus('Superior rectus muscle',srP);
+  const irP=[[-77.6,129],[-75.4,129.91],[-73,130.16],[-69,130.1],[-66,130],[-52,125],[-42,117]],irO=rectus('Inferior rectus muscle',irP);
+  addGravesOrbit(srO,srP,irO,irP,opO);
   // At the apex both recti arise from the common tendinous ring, which is fixed to the bone round the mouth of the optic canal. Its fibres run on from the muscles' own.
   const ring=(r,P,R)=>NEW(add('Common tendinous ring',ST(P,R,1),0,(X,Y,px,d,o)=>{
     if(!curveAt(o.mus.cv,X/1000,Y/1000)||sdf(orO.sh,X/1000,Y/1000)>0)return false;

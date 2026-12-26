@@ -62,11 +62,11 @@ for(const c of cases){
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
   if(['pitnet','mucosal-neuroma','pbl','angiofibroma','lichen-sclerosus','bcc','okc','lisch','naegleria','earlycolon'].includes(c.id))assert.deepEqual(sections,[1],c.id);
   if(['hip-fracture','gout','cppd','endocarditis','pfe','myxoma','sm','mastocytoma','nlphl','acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','oa','ra','psoriasis','eczema','pv','et','pre-pmf','pmf','cml','mfs','lgfms','wdlps','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','mcl','sll','nmzl','lpl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
-  if(['mtc','men2a','pannet','gastrinoma','parathyroid-hyperplasia','cortical-tuber','subependymal-nodule','aml-renal','pheochromocytoma','cmtc','dicer1','ppb','cystic-nephroma','slct','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma'].includes(c.id))assert.deepEqual(sections,[0],c.id);
+  if(['mtc','men2a','pannet','gastrinoma','parathyroid-hyperplasia','cortical-tuber','subependymal-nodule','aml-renal','pheochromocytoma','cmtc','dicer1','ppb','cystic-nephroma','slct','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma','fvptc'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(c.id==='nf2')assert.deepEqual(sections,[0,2],c.id);
   if(c.id==='ependymoma')assert.deepEqual(sections,[2],c.id);
   if(c.id==='gorlin')assert.deepEqual(sections,[1,0],c.id);
-  if(['men1','men2b','osteoporosis','osteopetrosis','tsc','lfs','nf1','fap','hgsc','uc','crohn'].includes(c.id))assert.deepEqual(sections,[0,1],c.id)
+  if(['men1','men2b','osteoporosis','osteopetrosis','tsc','lfs','nf1','fap','hgsc','uc','crohn','graves','aplastic'].includes(c.id))assert.deepEqual(sections,[0,1],c.id)
 }
 // Previously shared links should still reach the same tissue, even if
 // a finding has a new caption, position or place in its itinerary.
@@ -444,7 +444,8 @@ const markers={
   acc:/Adrenocortical carcinoma/,bcc:/Basal cell carcinoma · /,
   okc:/Odontogenic keratocyst · /,dnmb:/Nodular medulloblastoma · /,
   gbm:/Glioblastoma/,med:/Medulloblastoma/,
-  ftc:/follicular thyroid carcinoma/i,lung:/Lung adenocarcinoma/,
+  ftc:/follicular thyroid carcinoma/i,fvptc:/Papillary carcinoma, follicular variant · /,
+  graves:/Graves disease · |Thyroid eye disease · /,aplastic:/Aplastic marrow · |Aplastic anemia · /,lung:/Lung adenocarcinoma/,
   gct:/Giant cell tumor/,abc:/Aneurysmal bone cyst/,scd:/Sickle cell disease|Renal medullary carcinoma/,
   idc:/Invasive ductal carcinoma|Ductal carcinoma in situ|Metastatic breast carcinoma/,
   rcc:/Clear cell (?:RCC|renal cell carcinoma)/i,
@@ -619,6 +620,17 @@ const findings=new Map([
   ['Tumor on an alveolar septum','lepidic growth'],['Invasion into lung','desmoplasia'],
   ['Acinar growth','acinar growth'],['Atypia in an acinus','acinar growth'],
   ['Papillary growth','papillary growth'],['Fibrovascular core','fibrovascular core'],
+  ['graves/diffuse-goiter','pale colloid'],['graves/right-thyroid-lobe','pale colloid'],
+  ['graves/papillary-infoldings','pale colloid'],['graves/basal-nuclei','tall follicular cell'],
+  ['graves/scalloped-colloid','pale colloid'],['graves/lymphoid-follicle','germinal center'],
+  ['graves/b-and-t-cells','germinal center'],['graves/isthmus','tall follicular cell'],
+  ['graves/eye-muscles','endomysial edema'],['graves/muscle-edema','endomysial edema'],['graves/spared-tendon','swollen muscle'],
+  ...['vertebral-marrow','lymphocytes','t-cells','erythroid-island','megakaryocytes','reticulin','iliac-marrow']
+    .map(key=>['aplastic/'+key,'fat in place of blood-forming cells']),
+  ['aplastic/blood','erythrocyte'],
+  ...['lumbar-vertebra','lumbar-marrow'].map(key=>['aplastic/'+key,'residual island of erythroid precursors']),
+  ['fvptc/cleared-nuclei','large, clear, overlapping nuclei'],['fvptc/pseudoinclusions','dense colloid'],
+  ['fvptc/capsular-invasion','capsular invasion · large, clear, overlapping nuclei'],['fvptc/free-capsular-vein','capsular vein lumen'],
   ['Microfollicles','colloid'],['Follicular cells','follicular cells'],
   ['Angioinvasion','tumor thrombus · colloid'],['Tumor thrombus','endothelium over tumor thrombus'],
   ['Cerebellar margin','cerebellar margin'],['Sheets of small blue cells','small blue cells'],
@@ -667,6 +679,11 @@ const probes=new Map([
   ['men1/men-neck',[20.8,296]],['men2a/men-neck',[-22.4,264.8]],['men2b/men-neck',[-22.4,264.8]],
   ['parathyroid-hyperplasia/parathyroids',[20.8,296]],['mtc/mtc-thyroid',[-22.4,264.8]],
   ['mucosal-neuroma/lip-nodules',[-94.77,175.512]],['men2b/lip-nodules',[-94.77,175.512]],
+  // The midline views of the goiter and the orbit center on the trachea and the
+  // optic nerve, and those of the lumbar marrow on bone.
+  ['graves/diffuse-goiter',[-24.5,279]],['graves/eye-muscles',[-55,124.6]],
+  ['aplastic/iliac-marrow',[-124.1,858.1]],
+  ['aplastic/lumbar-vertebra',[21.106,682.653]],['aplastic/lumbar-marrow',[21.106,682.653]],
   // The shared iliac view centers on residual marrow in CLL and LPL.
   ['sll/iliac-marrow',[123.7,857.625]],['lpl/iliac-marrow',[123.7,857.96]],
   // The camera follows the shaft. Probe the adjacent psoriatic papilla.
@@ -689,6 +706,8 @@ for(const c of selected){
   const peer=focused&&selected.length>1&&selected[(selected.indexOf(c)+1)%selected.length];
   for(const st of c.stops){
     assert(st.t&&st.s&&st.w>0&&Number.isFinite(st.x+st.y)&&[0,1,2].includes(st.pl),st.t);
+    // A label that points away from the middle still lies within the view.
+    if(st.at)assert(st.site&&2000*Math.abs(st.at[0]-st.x)<0.9*st.w&&2000*Math.abs(st.at[1]-st.y)<0.9*(st.h||st.w*0.56),st.t+' label');
     if(c.sex!==undefined){
       assert.equal(st.sex,c.sex,st.t);
       // The same worker may switch anatomy while the user inspects
@@ -977,6 +996,23 @@ for(const [group,expected,fields] of [
   }
   else for(const c of pair.slice(1))assert.deepEqual(c.stains,pair[0].stains);
   for(const id of fields)sameCamera(id)
+}
+// Pairs chosen for one diagnostic question. Fields that exist in only one of
+// the two keep their own names, and the viewer then holds the exact position.
+for(const [id,other,labels,fields] of [
+  ['ptc','graves',['PTC','Graves'],['right-thyroid-lobe','fibrovascular-cores','papillary-nuclei']],
+  ['fvptc','ftc',['FVPTC','FTC'],['left-thyroid-lobe','microfollicles','follicular-cells','intact-capsule','capsular-invasion','angioinvasion']],
+  ['aplastic','aml',['Aplastic','AML'],['vertebral-marrow','circulating-blasts']]
+]){
+  const pair=[id,other].map(id=>cases.find(c=>c.id===id)),key=s=>s.compareId||s.id;
+  assert.equal(pair[0].compareWith,other);
+  assert.deepEqual(pair.map(c=>c.compareLabel),labels);
+  const shared=pair[0].stops.map(key).filter(k=>pair[1].stops.some(s=>key(s)===k));
+  assert.deepEqual(new Set(shared),new Set(fields),id+' and '+other+' shared fields');
+  for(const name of fields){
+    const views=pair.map(c=>{const {x,y,w,h,pl}=c.stops.find(s=>key(s)===name);return [x,y,w,h,pl]});
+    assert.deepEqual(views[0],views[1],name)
+  }
 }
 // Only tryptase is shared. The CD25 example is confined to systemic disease.
 {

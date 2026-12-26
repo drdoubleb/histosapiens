@@ -1258,6 +1258,7 @@ function periF(x,y,px,d,o){
   gLab=top===cg?'Peritoneal cavity':top===cm?'Mesothelium':top===cc?(o.parietal||k===2&&f<0?'Parietal peritoneum':'Serosa'):lab;
 }
 function sagWall(x,y,px,dB){
+  if(gWs&&gWs.wall){gWs.wall(x,y,px,dB,gWs);return}   // a part of the body redrawn with an outline of its own
   const X=x/1000,Y=y/1000;
   if(X<-84&&Y>91&&Y<111&&sdf(bwO.sh,X,Y)<0.4){browWall(x,y,px,-dB*1000,X,Y);if(gOrg==='Skin'&&PL[1].body.hz[gSex][mn(PL[1].body.hz[0].length-1,(sarcR*4)|0)]===6)gOrg='Eyebrow';return}   // the eyebrow
   let ft=mix(6500,7000,sstep(15,45,X));ft=mix(1700,ft,sstep(215,300,Y));ft=mix(ft,5500,sstep(870,920,Y));   // (no step where one region's fat meets the next)

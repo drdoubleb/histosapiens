@@ -186,6 +186,7 @@ function buildCoronal(){
   // Four parathyroid glands, two to each lobe of the thyroid: the upper beside the cricoid and the first rings of the trachea, the lower at the lower
   // pole. Each lies half sunk in the surface of the lobe, inside the sheath of the gland but outside its capsule.
   const ptS=s=>EL(s*13,262.6,1.45,2.7,0,2),ptI=s=>EL(s*22.5,298.4,1.5,2.7,s*0.7,2),ptSh=[[ptS(1),ptI(1)],[ptS(-1),ptI(-1)]];
+  addGravesNeck(ptS,ptI);
   both(s=>add('Thyroid',SP(sgn([[12.2,252],[19,245],[28,251],[32.5,270],[29,290],[20,299],[13,292],[12,272]],s),2),0,thyroid,{pt:ptSh[s>0?0:1]}));
   addMelPrimary();
   addCutaneousNeurofibroma();
