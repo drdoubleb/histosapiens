@@ -3,7 +3,7 @@
 Read [the contributor guide](CLAUDE.md) for this repository’s workflow and the owner’s review preferences. It links to the [case authoring instructions](README.md#adding-a-case), [engine notes](docs/engine-notes.md), [section notes](docs/section-notes.md) and [tool reference](tools/README.md). Consult the sections relevant to the change.
 
 - Work on a feature branch. Keep related changes together, open a pull request and leave merging to the owner. Never push to `main` or force-push.
-- Edit the sources and rebuild with `node build.js`. Commit the generated `index.html` with slide changes. Provide that standalone page for preview and review the actual fields at several magnifications.
+- Edit the sources and rebuild with `node build.js`. Commit the generated `index.html` and `how-it-works.html` with the change. Provide the standalone slide for preview and review the actual fields at several magnifications.
 - When a tumor or other lesion affects nearby structures, show how it displaces, compresses, traps or destroys them. Compare the margin with Normal and check that unaffected tissue beyond it is preserved.
 - **Match IHC to real stained sections.** Use representative images of the marker in the relevant tissue to judge the low-power pattern and the staining of individual cells. Check [localization, variation and internal controls](README.md#adding-a-stain).
 - **Check cases as you edit.** Run `node tools/check.js --cases larynxscc --related` with the affected IDs. Name other cases that share a renderer or reuse findings. Save the comprehensive checks for a batch.

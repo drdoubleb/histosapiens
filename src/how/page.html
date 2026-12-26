@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How it works · Histo sapiens</title>
+<meta name="description" content="See how Histo sapiens draws tissue from equations. Step through six recipes, from scattered seeds to a finished H&amp;E section, then move the sliders or rewrite the equations and watch normal tissue turn into disease.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--__HEAD__-->
+<style>
+:root{
+  color-scheme:dark;
+  --stage:#141219; --panel:#1b1822; --line:rgba(255,255,255,.1);
+  --ink:#ece8f1; --dim:#a69fb3; --eosin:#f08fb0; --haem:#9d90e6; --blood:#ff8b7b;
+  --display:"Fraunces",Georgia,"Times New Roman",serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--stage);color:var(--ink);font:14px/1.5 var(--body);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;
+  display:grid;grid-template:auto minmax(0,1fr)/clamp(400px,32%,540px) minmax(0,1fr);max-height:100%;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:#cfc4ff;text-underline-offset:3px}
+:is(button,a,summary,input):focus-visible{outline:2px solid var(--eosin);outline-offset:2px}
+[hidden]{display:none!important}
+.quiet{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+header{grid-area:1/1;padding:14px 20px 10px;background:var(--panel);border-right:1px solid var(--line)}
+#back{display:inline-block;padding:4px 12px 4px 0;font:400 11.5px var(--mono);letter-spacing:.05em;color:var(--dim);text-decoration:none}
+#back:hover,#back:focus-visible{color:var(--ink);text-decoration:underline}
+h1{font:500 italic 29px/1.1 var(--display);margin:2px 0 0}
+h1 span{color:var(--eosin)}
+#panel{grid-area:2/1;overflow-y:auto;padding:0 20px 24px;background:var(--panel);border-right:1px solid var(--line);scrollbar-color:#4a4358 transparent}
+#intro{margin:0 0 14px;color:#cdc6d8}
+
+/* tissues and conditions */
+#tissues{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+#tissues button{display:flex;flex-direction:column;text-align:left;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:rgba(255,255,255,.03)}
+#tissues button:hover{border-color:rgba(157,144,230,.6)}
+#tissues button[aria-pressed=true]{border-color:var(--haem);background:rgba(157,144,230,.2)}
+#tissues canvas{display:block;width:100%;aspect-ratio:5/2;background:#faf8fa}
+#tissues span{padding:5px 8px 0;font-weight:500;font-size:13px;line-height:1.25}
+#tissues small{padding:0 8px 6px;font-size:11.5px;line-height:1.35;color:var(--dim)}
+#presets{display:flex;flex-wrap:wrap;gap:5px}
+.pill{padding:4px 11px;border:1px solid var(--line);border-radius:99px;font-size:13px;line-height:1.35;color:#cdc6d8;text-align:left}
+.pill:hover{border-color:rgba(157,144,230,.6);color:var(--ink)}
+.pill[aria-pressed=true]{background:var(--haem);border-color:transparent;color:#17122b;font-weight:500}
+#about{margin:10px 0 14px;font-size:13px;color:#cdc6d8;min-height:4.5em}
+#about a{white-space:nowrap}
+
+/* the steps */
+#steps{list-style:none;margin:0 -8px;padding:0;border-top:1px solid var(--line)}
+#steps li{border-bottom:1px solid var(--line)}
+#steps h2{margin:0;font:inherit}
+.head{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:9px;width:100%;padding:9px 8px;text-align:left;font-weight:500;border-radius:7px}
+.head:hover{background:rgba(255,255,255,.05)}
+.head i{display:grid;place-items:center;width:23px;height:23px;border:1px solid rgba(255,255,255,.22);border-radius:50%;font:500 11.5px var(--mono);font-style:normal;color:var(--dim)}
+.head[aria-expanded=true] i{background:var(--haem);border-color:transparent;color:#17122b}
+.head em{font:400 11px var(--mono);color:var(--eosin)}
+.body{padding:0 8px 14px}
+.body>p{margin:0 0 12px;font-size:13px;color:#cdc6d8}
+
+/* sliders. The tick under each one stands at its normal value. */
+.var{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 8px;margin-bottom:9px;font-size:13px}
+.var label code{margin-left:6px;font:400 11.5px var(--mono);color:var(--dim)}
+.var output{font:500 12px var(--mono);font-variant-numeric:tabular-nums}
+.var.moved :is(output,label code){color:var(--eosin)}
+.var .rail{grid-column:1/-1;position:relative}
+.var .rail::after{content:"";position:absolute;left:calc(8px + (100% - 16px)*var(--at));bottom:0;width:1px;height:5px;background:#8d849c}
+input[type=range]{appearance:none;-webkit-appearance:none;display:block;width:100%;height:24px;margin:0;background:none;cursor:pointer;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:linear-gradient(90deg,var(--haem) var(--fill,0%),rgba(255,255,255,.18) var(--fill,0%))}
+input[type=range]::-moz-range-track{height:3px;border-radius:3px;background:linear-gradient(90deg,var(--haem) var(--fill,0%),rgba(255,255,255,.18) var(--fill,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6.5px;border-radius:50%;background:var(--ink);border:0}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);border:0}
+.moved input[type=range]::-webkit-slider-thumb{background:var(--eosin)}
+.moved input[type=range]::-moz-range-thumb{background:var(--eosin)}
+
+/* the equations: a text area lies over a colored copy of its own text */
+.bar{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:14px 0 5px;font-size:12px;color:var(--dim)}
+.bar label{font-weight:500;color:#cdc6d8}
+.code{position:relative;border:1px solid var(--line);border-radius:8px;background:#121017}
+.code:focus-within{border-color:var(--haem)}
+.code.wrong{border-color:var(--blood)}
+.code pre,.code textarea{margin:0;padding:9px 52px 9px 10px;font:400 12.5px/1.62 var(--mono);letter-spacing:0;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;tab-size:2;font-variant-ligatures:none}
+.code textarea{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:8px;background:none;color:transparent;caret-color:var(--ink);resize:none;overflow:hidden;outline:none}
+.code textarea::selection{background:rgba(157,144,230,.38)}
+.code pre{color:#d8d1e2;pointer-events:none}
+.row{position:relative;display:block;min-height:1.62em;margin-right:-44px;padding-right:44px}
+.row b{position:absolute;right:0;top:0;width:44px;text-align:right;font-weight:400;font-size:11px;font-variant-numeric:tabular-nums;color:#8f86a0;overflow:hidden;white-space:nowrap}
+.row b.added{color:#b9a9ff}
+.row b span{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:-1px}
+.code pre u{text-decoration:none}
+.code pre .note{color:#877e97}
+.code pre .f{color:#b0a4f5}
+.code pre .s{color:var(--eosin)}
+.code pre .n{text-decoration:underline dotted rgba(255,255,255,.32);text-underline-offset:3px}
+.code pre .H{color:#a99dff;font-weight:500}.code pre .E{color:#ff9cc0;font-weight:500}.code pre .R{color:var(--blood);font-weight:500}
+.code pre .lit{background:rgba(240,143,176,.26);border-radius:3px}
+.code pre .bad{text-decoration:underline wavy var(--blood);text-underline-offset:3px}
+.hint{min-height:42px;margin:6px 2px 0;font-size:12px;line-height:1.45;color:var(--dim)}
+.hint code{font:400 12px var(--mono);color:#cfc4ff}
+.hint.error{color:#ffb4a9}
+.knob{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+.knob output{min-width:48px;font:500 12.5px var(--mono);color:var(--ink)}
+.tries{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:8px;font-size:12px;color:var(--dim)}
+.tries .pill{font-size:12.5px;padding:3px 10px}
+.tries .pill[aria-pressed=true]{background:var(--eosin);color:#2a1220}
+.text{padding:2px 0;color:#cfc4ff;text-decoration:underline;text-underline-offset:3px;font-size:12.5px}
+.text:hover{color:#fff}
+
+footer{padding-top:14px;font-size:12.5px;color:var(--dim)}
+#deeds{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+footer p{margin:12px 0 0}
+details{margin-top:12px}
+summary{cursor:pointer;color:#cfc4ff}
+details p{margin:8px 0}
+dl{margin:8px 0 0}
+dt{font:400 12px var(--mono);color:#cfc4ff}
+dd{margin:0 0 7px}
+
+/* the stage */
+#stage{grid-area:1/2/3/2;position:relative;overflow:hidden;background:#faf8fa;-webkit-user-select:none;user-select:none}
+#picture{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+#picture:focus-visible{outline:3px solid var(--eosin);outline-offset:-3px}
+#picture.drag{cursor:grabbing}
+#names{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+#names p{margin:0;padding:5px 12px;border-radius:99px;background:rgba(27,24,34,.88);font-size:13px;font-weight:500;line-height:1.35;white-space:nowrap}
+#leftName{overflow:hidden;text-overflow:ellipsis}
+#rightName{flex:none;margin-left:auto;color:#cdc6d8}
+/* A mouse can take the dividing line anywhere, but a finger only by its handle, so that two fingers can zoom across it. */
+#wipe{position:absolute;top:0;bottom:0;width:44px;margin-left:-22px;cursor:ew-resize;touch-action:none;pointer-events:none}
+#wipe::before{content:"";position:absolute;left:21px;top:0;bottom:0;width:2px;background:#1b1822}
+#wipe::after{content:"";position:absolute;left:14px;top:0;bottom:0;width:16px;pointer-events:auto}
+#wipe span::after{content:"";position:absolute;inset:-5px}
+#wipe span{z-index:1;pointer-events:auto;position:absolute;left:3px;top:50%;width:38px;height:38px;margin-top:-19px;border-radius:50%;background:#1b1822;color:var(--ink);display:grid;place-items:center;box-shadow:0 1px 8px rgba(28,18,37,.35)}
+#wipe:focus-visible{outline:none}
+#wipe:focus-visible span{outline:2px solid #c2255c;outline-offset:2px}
+#cross{position:absolute;width:17px;height:17px;margin:-9px 0 0 -9px;pointer-events:none;
+  background:linear-gradient(#1b1822,#1b1822) 50% 0/1.5px 6px no-repeat,linear-gradient(#1b1822,#1b1822) 50% 100%/1.5px 6px no-repeat,linear-gradient(#1b1822,#1b1822) 0 50%/6px 1.5px no-repeat,linear-gradient(#1b1822,#1b1822) 100% 50%/6px 1.5px no-repeat}
+.dock{position:absolute;bottom:14px;display:flex;align-items:center;gap:2px;padding:4px;border-radius:11px;background:rgba(27,24,34,.9)}
+.dock button{display:grid;place-items:center;min-width:36px;height:34px;padding:0 8px;border-radius:7px;font-size:13px;font-weight:500}
+.dock button:hover{background:rgba(255,255,255,.1)}
+.dock button:disabled{opacity:.35;cursor:default;background:none}
+.dock svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#transport{left:14px}
+#next{padding:0 12px;background:var(--haem);color:#17122b}
+#next{display:flex;align-items:center}
+#next:not(:disabled):hover{background:#b0a5f0}
+#lens{right:14px}
+#scale{display:flex;align-items:center;gap:8px;padding:0 10px;font:400 12px var(--mono);white-space:nowrap}
+#scale i{height:6px;border:1.5px solid var(--ink);border-top:0}
+#message{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);margin:0;padding:7px 14px;border-radius:9px;background:rgba(27,24,34,.92);font-size:13px;pointer-events:none}
+#message:empty{display:none}
+dialog{width:min(430px,86vw);padding:20px;border:1px solid var(--line);border-radius:12px;background:#292432;color:var(--ink)}
+dialog::backdrop{background:#141219aa}
+dialog input{width:100%;margin:10px 0 14px;padding:9px;border:1px solid var(--haem);border-radius:6px;background:#191520;color:var(--ink);font:13px var(--mono)}
+
+@media (max-width:1250px){   /* room for a line of 45 characters */
+  .code{margin-inline:-8px}
+  .code pre,.code textarea{font-size:11.5px}
+}
+@media (max-width:860px){
+  html{scroll-padding:calc(44svh + 6px) 0 6px}
+  html,body{height:auto}
+  body{display:block;max-height:none;overflow:visible}
+  header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 14px;border:0}
+  h1{font-size:21px;margin:0}
+  #back{padding:8px 8px 8px 0}
+  #stage{position:sticky;top:0;z-index:2;height:44vh;height:44svh;min-height:230px}
+  #panel{overflow:visible;padding:14px 14px 28px;border:0}
+  #tissues{display:flex;gap:7px;margin-inline:-14px;padding:0 14px 4px;overflow-x:auto;scrollbar-width:none}
+  #tissues button{flex:0 0 118px}
+  .pill{padding:7px 13px}
+  .tries .pill{padding:6px 12px}
+  .head{padding:12px 8px}
+  #names{top:9px;left:8px;right:8px}
+  #names p{padding:4px 10px;font-size:12px}
+  .dock{bottom:8px}
+  #transport{left:8px}#lens{right:8px}
+  .dock button{min-width:42px;height:42px}
+  #scale{padding:0 6px;font-size:11px}
+  #zoomIn,#zoomOut{display:none}
+  input[type=range]{height:34px}
+  .var{margin-bottom:5px}
+  .text{padding:9px 0}
+  summary{padding:8px 0}
+}
+@media (max-width:430px){#next span{display:none}}
+@media (pointer:coarse){#wipe::after{display:none}}
+@media (max-width:860px) and (max-height:480px){html{scroll-padding-top:calc(58vh + 6px)}#stage{height:58vh;min-height:180px}}
+@media (min-width:861px) and (max-height:620px){header{padding-block:8px 6px}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header>
+  <a id="back" href="index.html">← Histo sapiens</a>
+  <h1>How it <span>works</span></h1>
+</header>
+<main id="stage">
+  <canvas id="picture" tabindex="0" role="application" aria-label="The tissue. Arrow keys move, plus and minus zoom, 0 starts over."></canvas>
+  <div id="cross" aria-hidden="true"></div>
+  <div id="names"><p id="leftName"></p><p id="rightName"></p></div>
+  <div id="wipe" role="slider" tabindex="0" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100"><span aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6 3 10l4 4M13 6l4 4-4 4"/></svg></span></div>
+  <div class="dock" id="transport" role="group" aria-label="Steps">
+    <button id="prev" aria-label="Previous step" title="Previous step"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 4-6 6 6 6"/></svg></button>
+    <button id="play" aria-pressed="false" aria-label="Play all steps" title="Play all steps"><svg viewBox="0 0 20 20" aria-hidden="true"><path id="playIcon" d="M6 4v12l10-6z"/></svg></button>
+    <button id="next">Next<span>&nbsp;step</span></button>
+  </div>
+  <div class="dock" id="lens" role="group" aria-label="View">
+    <div id="scale" role="img"><i></i><span></span></div>
+    <button id="zoomOut" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button>
+    <button id="zoomIn" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4v12"/></svg></button>
+    <button id="dice" aria-label="Another field" title="Another field: the same numbers, new cells"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="3.5" width="13" height="13" rx="3"/><path d="M7.2 7.2h.01M12.8 7.2h.01M10 10h.01M7.2 12.8h.01M12.8 12.8h.01" stroke-width="2.4"/></svg></button>
+  </div>
+  <p id="message" role="status"></p>
+</main>
+<div id="panel">
+  <p id="intro">Nothing on Histo sapiens is a photograph. Each tissue is a recipe that works out how much hematoxylin and eosin belong at every point. Step through one, then move a slider or rewrite an equation to see what changes.</p>
+  <div id="tissues" role="group" aria-label="Tissue"></div>
+  <div id="presets" role="group" aria-label="Condition"></div>
+  <p id="about"></p>
+  <ol id="steps"></ol>
+  <footer>
+    <div id="deeds"><button class="text" id="reset">Undo all changes</button><button class="text" id="share">Copy link to this version</button></div>
+    <details id="words"><summary>What an equation can use</summary>
+      <p><code>x</code> and <code>y</code> are the position in µm from the center of the field, and <code>px</code> is the size of a pixel. <code>H</code>, <code>E</code> and <code>R</code> add up hematoxylin, eosin and red cells. Any other name is yours to make up.</p>
+      <dl></dl></details>
+    <p>These are short versions of the slide’s own recipes. They share its measurements, and in places the very same cells, but leave out much of the detail. For teaching only.</p>
+  </footer>
+</div>
+<dialog id="linkBox"><form method="dialog"><label for="linkText">Copy this link</label><input id="linkText" readonly><button class="text">Done</button></form></dialog>
+<script>
+/*__KIT__*/
+</script>
+<script>
+'use strict';
+/*__APP__*/
+</script>
+</body>
+</html>
