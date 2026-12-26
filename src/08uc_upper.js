@@ -233,27 +233,53 @@ function ucPelvisGrow(o){
 // frame, positive towards the lumen.
 function ucPelvisWall(u){return u<0?mn(260,0.1*mx(0,-u-300))-1900*sstep(-3700,-5200,u):0.0000185*u*u}
 // The reaction in the kidney. Tubules near the tumor are lost in whole
-// pieces, each decided at its own center, and what survives keeps a closed
-// end. ucKidneyLost returns 1 where the tubule at a point is gone. ucEnd is
-// then the distance to the nearer cut end along the tubule, ucRim that to its
-// side, and ucTube its kind.
-let ucEnd=1e3,ucRim=1e3,ucTube=0,ucLo=-1e9,ucHi=1e9;
+// pieces, each decided at its own center. What survives bends a little in the
+// scar, narrows towards a cut end and closes there. ucKidneyLost returns 1
+// where the tubule at a point is gone. Otherwise (ucSX, ucSY) is the place in
+// the normal kidney that supplies the point, and ucTipIn the depth within a
+// rounded tip.
+let ucBentX=0,ucBentY=0,ucSX=0,ucSY=0,ucTipIn=1e3,ucTipA=0,ucTipB=0,ucTipL=0,ucTube=0,ucLo=-1e9,ucHi=1e9;
 const ucPieceK=new Float64Array(1024).fill(-1),ucPieceV=new Float32Array(1024);
+// The bend fades out beyond the front.
+function ucKidneyBend(o,x,y){
+  ucFrame(o,x,y);
+  const u=ucU,v=ucV,w=u< -4200||u>3800||v>7900?0:sstep(-4200,-3300,u)*sstep(3800,3050,u)*sstep(7900,7200,v);
+  ucBentX=w&&w*(64*(vnoise(u/410,v/410,9749)-0.5)+11*(vnoise(u/115,v/115,9750)-0.5));
+  ucBentY=w&&w*(64*(vnoise(u/410,v/410,9751)-0.5)+11*(vnoise(u/115,v/115,9752)-0.5))
+}
+// Distance from the tumor to a point of the normal kidney after bending.
+function ucKidneyNear(o,x,y){
+  ucKidneyBend(o,x,y);
+  ucKidneyBend(o,x-ucBentX,y-ucBentY);
+  ucFrame(o,x-ucBentX,y-ucBentY);
+  return -ucRoom(o,ucU,ucV)
+}
+// The point at radius t and transverse position v of a pyramid.
+function ucPyramidAt(kid,p,t,v){
+  const a=v/58000,c=t*cos(a),q=t*sin(a),dx=kid.pc[p],dy=kid.ps[p];
+  ucSX=dx*c-dy*q+1000*(kid.sx-38*dx);ucSY=dy*c+dx*q+1000*(kid.sy-38*dy)
+}
 function ucPiece(o,i,j,k,phase){
   const key=k+16*(j+4096+8192*(i+16)),n=(i*13+j*37+k*211)&1023;
   if(ucPieceK[n]===key)return ucPieceV[n];
-  const kid=o.kid,m=k*131,t=(i+0.5-phase)*27,z=(medEdge(j,t,m)+medEdge(j+1,t,m))/2;
+  const m=k*131,t=(i+0.5-phase)*27,z=(medEdge(j,t,m)+medEdge(j+1,t,m))/2;
   let v=z;
   for(let l=0;l<5;l++)v+=z-medOffset(0,0,t,v,m);
-  const a=v/58000,c=cos(a),q=sin(a),dx=kid.pc[k],dy=kid.ps[k];
-  ucFrame(o,t*(dx*c-dy*q)+1000*(kid.sx-38*dx),t*(dy*c+dx*q)+1000*(kid.sy-38*dy));
+  ucPyramidAt(o.kid,k,t,v);
   ucPieceK[n]=key;
-  return ucPieceV[n]=-ucRoom(o,ucU,ucV)
+  const d=ucKidneyNear(o,ucSX,ucSY);
+  return ucPieceV[n]=ucBySinus(o,d,22)?0:d
 }
-function ucKidneyLost(o,x,y){
-  const kid=o.kid,q=kjQ(kid,x,y),k=(90&15)*80,at=(a,b)=>{ucFrame(o,a,b);return -ucRoom(o,ucU,ucV)};
+// In the reaction, tubules and fat cells end short of the border between the
+// kidney and the sinus fat. The point is the one last measured, r µm across.
+function ucBySinus(o,near,r){return near<270&&1000*sdf(o.kid.sin,ucX(o,ucU,ucV),ucY(o,ucU,ucV))<r}
+function ucPieceLimit(j,m){return 22+215*h2(j,m,9724)**1.4}
+function ucKidneyLost(o,x,y,only){
+  const kid=o.kid;
+  ucKidneyBend(o,x,y);x+=ucBentX;y+=ucBentY;
+  const q=kjQ(kid,x,y),k=(90&15)*80;
   let cortex=q>0;
-  ucEnd=1e3;ucLo=-1e9;ucHi=1e9;
+  ucTipIn=1e3;ucLo=-1e9;ucHi=1e9;
   if(q>=-180){
     profileUnit(x,y,90);
     if(q<180)cortex=kjQ(kid,sides[k+78],sides[k+79])>=0
@@ -261,24 +287,51 @@ function ucKidneyLost(o,x,y){
   if(cortex){
     const i=vI,j=vJ,a=sides[k+78],b=sides[k+79];
     voro(x,y,650,0.85,80);
-    if(vF<116&&h2(vI,vJ,81)<0.72)return at(x-vDx,y-vDy)<96?1:0;
-    const c=at(a,b);
-    return c<41||h2(i,j,9723)>sstep(30,225,c)?1:0
+    if(vF<116&&h2(vI,vJ,81)<0.72){const c=ucKidneyNear(o,x-vDx,y-vDy);ucSX=x;ucSY=y;return c<96?1:0}
+    const c=ucKidneyNear(o,a,b);
+    ucSX=x;ucSY=y;
+    return c<41||h2(i,j,9723)>sstep(30,225,c)||ucBySinus(o,c,27)?1:0
   }
   pyramid(kid,x,y);
-  const t=pyU,p=pyK,m=p*131,sc=pyS,z=medOffset(x,y,t,pyV,m);
+  const t=pyU,v=pyV,p=pyK,m=p*131,sc=pyS,z=medOffset(x,y,t,v,m);
   let j=floor(z/34);
   if(z<medEdge(j,t,m))j--;else if(z>=medEdge(j+1,t,m))j++;
-  const phase=h2(j,m,9728),n=floor(t/27+phase),limit=22+215*h2(j,m,9724)**1.4;
-  if(ucPiece(o,n,j,p,phase)<limit)return 1;
-  const less=ucPiece(o,n-1,j,p,phase)<limit,more=ucPiece(o,n+1,j,p,phase)<limit;
-  if(less&&more)return 1;
+  const phase=h2(j,m,9728),n=floor(t/27+phase),limit=ucPieceLimit(j,m),gone=i=>ucPiece(o,i,j,p,phase)<limit;
+  if(gone(n))return 1;
+  // How many pieces lie between this one and a cut end on each side.
+  const less=gone(n-1)?0:gone(n-2)?1:9,more=gone(n+1)?0:gone(n+2)?1:9;
+  if(!less&&!more)return 1;
   ucTube=h2(j,m+1,100);
-  if(less||more){
-    const a=(n-phase)*27,room=ucTube>=0.35&&ucTube<0.75?9.4:5.6;
-    ucRim=mn(z-medEdge(j,t,m),medEdge(j+1,t,m)-z)*sc;
-    if(less){ucEnd=t-a;ucLo=a+room}else{ucEnd=a+27-t;ucHi=a+27-room}
-    if(ucEnd<10&&ucRim<10&&hyp(10-ucEnd,10-ucRim)>10)return 1
+  const thin=ucTube>=0.35&&ucTube<0.75,L=medEdge(j,t,m),R=medEdge(j+1,t,m),half=(R-L)*sc/2,b=(z-(L+R)/2)*sc,
+    lo=(n-less-phase)*27,hi1=(n+1+more-phase)*27,e0=less<9?t-lo:1e3,e1=more<9?hi1-t:1e3,end=mn(e0,e1);
+  let wide=abs(b);
+  if(end<54){
+    const s=h2(j,n+(e0<e1?-less:more+1),9753),f=mn(1-0.52*sstep(50,3,e0),1-0.52*sstep(50,3,e1));
+    wide/=f;
+    if(wide>half)return 1;
+    // The end itself is half an ellipse.
+    const w=half-(thin?4.9:0.4),l=(0.62+0.5*s)*w,room=0.6*l+(thin?5.4:3.4);
+    if(less<9)ucLo=lo+room;
+    if(more<9)ucHi=hi1-room;
+    if(end<l){
+      const c=hyp(1-end/l,wide/w);
+      if(c>1)return 1;
+      ucTipIn=(1-c)*w;ucTipA=end;ucTipB=b;ucTipL=s>0.3&&!thin?0.4*l:0
+    }
+  }
+  // Scar reaches the wall of a thin vessel where its neighbor is gone.
+  if(half-wide<(thin?4.9:0.4)){
+    if(end<40)return 1;
+    if(thin){
+      const i=b<0?j-1:j+1,h=h2(i,m,9728);
+      if(ucPiece(o,floor(t/27+h),i,p,h)<ucPieceLimit(i,m))return 1
+    }
+  }
+  if(only)return 0;
+  ucSX=x;ucSY=y;
+  if(wide!==abs(b)){
+    const to=z+(wide-abs(b))*(b<0?-1:1)/sc;
+    for(let l=0,at=z,w=v;l<3;l++){w+=to-at;ucPyramidAt(kid,p,t,w);at=medOffset(ucSX,ucSY,t,w,m)}
   }
   return 0
 }
@@ -292,24 +345,24 @@ function ucKidneyFit(o,u,v,c,q,r,s){
   }
   for(let k=0;k<8;k++){
     const e=r*cos(k*PI/4),f=s*sin(k*PI/4),a=u+e*c-f*q,b=v+e*q+f*c;
-    if(ucKidneyLost(o,1000*ucX(o,a,b),1000*ucY(o,a,b))<1)return false
+    if(ucKidneyLost(o,1000*ucX(o,a,b),1000*ucY(o,a,b),true)<1)return false
   }
   return true
 }
 function ucKidneyReact(x,y,px,o,near){
   const kid=o.kid,d=sdf(kid.sh,x/1000,y/1000);
-  if(near>290)return kid.fn(x,y,px,d,kid);
+  if(near>290){ucKidneyBend(o,x,y);return kid.fn(x+ucBentX,y+ucBentY,px,d,kid)}
   const lost=px<24?ucKidneyLost(o,x,y):kjQ(kid,x,y)>0?sstep(225,30,near):1-c01((near-22)/215)**0.714;
   if(lost<1){
-    const end=ucEnd,rim=ucRim,ty=ucTube;
-    if(px<24){medLo=ucLo;medHi=ucHi}
-    kid.fn(x,y,px,d,kid);
-    medLo=-1e9;medHi=1e9;
-    if(px<24&&end<13){
-      // The wall turns across the end of the lumen.
-      const wall=1+(ty<0.35?9:ty<0.6?2.4:ty<0.75?1.8:8.7),e=rim<13?13-hyp(13-end,13-rim):end,
-        w=aa(wall-e,px+0.7)*det(px,3,12)*sstep(13,9,end);
-      oE=mix(oE,mx(oE,ty<0.35?0.45:ty<0.75?0.43:0.83),w);oH=mix(oH,mx(oH,0.06),w);oR*=1-w
+    const depth=ucTipIn,a=ucTipA,b=ucTipB,l=ucTipL,ty=ucTube;
+    if(px<24){medLo=ucLo;medHi=ucHi;kid.fn(ucSX,ucSY,px,d,kid);medLo=-1e9;medHi=1e9}
+    else kid.fn(x,y,px,d,kid);
+    if(px<24&&depth<1e3){
+      // The wall continues round the tip, which often holds a nucleus.
+      const wall=ty<0.35?9:ty<0.6?2.4:ty<0.75?1.8:8.7,w=aa(wall-depth,px+0.7)*det(px,3,12),
+        n=l?nucl(a-l,b,2.1,2.8,1,0,px,1.8,0.4)*det(px,1.75,5):0;
+      if(ductStain&&ty<0.35)oMarker=mix(oMarker,mx(oMarker,renalTubuleDAB(x,y,px,false,true,1,n,0.7)),w*sstep(0.3,0.12,oH));
+      oE=mix(oE,ty<0.35?0.45:ty<0.75?0.43:0.83,w);oH=mix(oH,mx(oH,0.07+n),w);oR*=1-w
     }
     if(!lost)return
   }
@@ -344,9 +397,10 @@ function ucPelvis(x,y,px,d,o){
     if(gLab==='Renal medulla')gLab='Renal papilla';
     return
   }
-  const plain=calyx&&u< -4300,fat=g<900?0:-1000*sdf(kid.sin,X,Y);
+  // The distance from the ureter is only kept up to 4 mm.
+  const plain=calyx&&u< -4300,fat=g<900?0:-1000*sdf(kid.sin,X,Y),ureter=sdf(kid.ureter.sh,X,Y);
   if(g>=900&&fat<=0)return ucKidneyReact(x,y,px,o,-e);
-  if(fat>0&&u> -3900&&u<5200&&sdf(kid.ureter.sh,X,Y)-dp>1.5){
+  if(fat>0&&u> -3900&&u<5200&&(ureter>3.9||ureter-dp>1.5)){
     ucTakes(o,u,v,px,e,g,q);
     if(!ucFatBeside(o,x,y,px,mn(g-900,fat)))fibro(x,y,px,0.55,77);
     ucReact(o,u,v,px,e,g);
@@ -369,7 +423,11 @@ function addPelvisUC(kid){
       return mix(14,43.5,sstep(0.024,0.09,papillaDepth(p,q)))
     },
     also:ucPapillaDucts,
-    outside:(x,y)=>mn(1000*sdf(kid.pel,x/1000,y/1000)-900,-1000*sdf(kid.sin,x/1000,y/1000)),
+    outside(x,y){
+      const d=-1000*sdf(kid.sin,x/1000,y/1000);
+      if(d>9&&d<38){ucFrame(o,x,y);if(-ucRoom(o,ucU,ucV)<270)return 0}
+      return mn(1000*sdf(kid.pel,x/1000,y/1000)-900,d)
+    },
     fit:(u,v,c,q,r,s)=>ucKidneyFit(o,u,v,c,q,r,s),
     reach:(u,v,g,q)=>(g<380?150+ucBase(g):g<900?46+95*vnoise(u/310,v/270,9725):118)*sstep(60,700,q),
     lining:(u,v,g)=>{

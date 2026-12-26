@@ -8,7 +8,7 @@ const at=pl=>(id,x,y,t,s,more)=>({id,x,y,w:widths[id],pl,t,s,...more});
 const front=at(0),side=at(1);
 register([
   {...shared,id:'uc-pelvis',name:'Urothelial carcinoma of the renal pelvis',short:'Renal pelvis carcinoma',compareLabel:'Pelvis',compareSite:'Renal pelvis',
-    detail:'Through a thin wall into the kidney',
+    detail:'Extends into the kidney',
     aliases:terms+'UTUC upper tract pyelocalyceal kidney calyx papilla collecting duct spread sinus fat pT3',
     summary:'A high-grade papillary tumor crosses the thin wall of the renal pelvis into sinus fat and kidney. Compare true invasion with carcinoma in situ in the collecting ducts. The site buttons lead to the matching finding in the ureter, bladder and male urethra.',
     stops:[
@@ -18,14 +18,14 @@ register([
       front('uc-cells',72,747.6,'High-grade nuclei','Nuclei vary in size, shape and chromatin, and the cells no longer mature toward the surface. Look for mitoses and shrunken, red apoptotic cells.'),
       front('uc-lamina',74.4,746.3,'Loss of the wall','Broad, irregular nests in scar have replaced the lamina propria and muscle. The pockets of fat among them belong to the renal sinus.'),
       front('uc-muscle',76.35,743.7,'Sinus fat beneath a calyx','The muscle at the top belongs to the adjoining calyx and is intact. Tumor has crossed the pelvic wall nearby and spreads through the sinus fat below it. Tumor in this fat is pT3.'),
-      front('uc-deep',77.6,745.5,'Into the kidney','Nests and thin cords cross scarred medulla and approach the glomeruli. Groups of parallel tubules persist in the scar. Invasion of the renal parenchyma is also pT3.'),
+      front('uc-deep',77.6,745.5,'Into the kidney','Nests and thin cords cross scarred medulla and approach the glomeruli. Trapped tubules narrow and close at their ends. Invasion of the renal parenchyma is also pT3.'),
       front('uc-situ',77.4,740,'Carcinoma in situ on the papilla','Flat carcinoma covers the papilla and extends down several collecting ducts. The ducts keep their course and the medulla between them is unchanged. Such spread alone does not count as renal invasion.',{w:4500,site:'Carcinoma in situ'}),
       front('uc-mimic',76,739.8,'Collecting ducts filled with carcinoma','Large dark nuclei replace the lining of the ducts and nearly close their lumens. The contours are smooth, and the adjacent loops and vessels run undisturbed. Compare the ragged nests and scar in the invasive tumor.'),
       front('uc-marker',77.8,739.52,'CK20 where the carcinoma ends','CK20 marks the carcinoma and stops where normal collecting duct cells take over. Normal ducts also stain for CK7 and GATA3, so those markers cannot show this border.',{w:420,stain:'ck20'}),
       front('uc-fornix',78.4,741.8,'From papilla to calyx','Over the papilla the lining rests almost directly on the medulla. Beyond the bend, lamina propria and muscle appear beneath it. Invasion through the lining of a papilla therefore enters the kidney at once.',{w:1500})
     ]},
   {...shared,id:'uc-ureter',name:'Urothelial carcinoma of the ureter',short:'Ureteral carcinoma',compareLabel:'Ureter',compareSite:'Ureter',
-    detail:'Through the muscle into fat',
+    detail:'Extends into fat',
     aliases:terms+'UTUC upper tract ureteral ureteric obstruction hydroureter dilated von Brunn nests periureteral fat pT3',
     summary:'A high-grade papillary tumor obstructs the left ureter and crosses its whole wall into periureteral fat. Benign von Brunn nests in the opposite wall show a pattern that can imitate invasion.',
     stops:[
@@ -42,7 +42,7 @@ register([
       front('uc-dilated',57.5,778,'Dilated ureter above the tumor','Obstruction has widened the lumen and flattened the folds. Switch to Normal to compare the caliber.',{w:9000})
     ]},
   {...shared,id:'uc-bladder',name:'Urothelial carcinoma of the bladder',short:'Bladder carcinoma',compareLabel:'Bladder',compareSite:'Bladder',
-    detail:'Through the detrusor, with carcinoma in situ',
+    detail:'With carcinoma in situ',
     aliases:terms+'bladder cancer MIBC muscle-invasive detrusor muscularis propria perivesical fat pT3a TURBT denuding cystitis von Brunn nests cystitis cystica urine cytology',
     summary:'A high-grade papillary tumor invades the detrusor and reaches the surrounding fat. Separate flat carcinoma in situ lies on the floor of the bladder. Trace both, then compare the same carcinoma in the renal pelvis, ureter and male urethra.',
     stops:[
@@ -60,7 +60,7 @@ register([
       front('uc-benign-nest',-0.5,891.15,'Benign von Brunn nest','This nest beneath normal urothelium has small even nuclei and a central space, the pattern of cystitis cystica. Compare its cells with those of the involved nest.',{w:420})
     ]},
   {...shared,id:'uc-urethra',name:'Urothelial carcinoma of the male urethra',short:'Urethral carcinoma',compareLabel:'Urethra',compareSite:'Male urethra',
-    detail:'Into the corpus spongiosum',
+    detail:'Bulbar urethra',
     aliases:terms+'urethral cancer bulbar bulb prostatic urethra prostatic ducts corpus spongiosum erectile tissue tunica albuginea pT2',
     summary:'A high-grade papillary tumor of the bulbar urethra invades the corpus spongiosum. Separate carcinoma in situ lines the prostatic urethra and extends into a prostatic duct. Squamous cell carcinoma is another important diagnosis in this part of the urethra.',
     stops:[

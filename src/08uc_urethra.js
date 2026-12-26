@@ -154,7 +154,10 @@ function ucProNormal(o,x,y){
   return best<14?at>ucProEnd:x>ucProEnd
 }
 function ucProstatic(x,y,px,d,o){
-  if(!o.tree){prostaticDuct(-41750,897130,1,o.gland);o.tree=o.gland.ducts.grid[floor(-41.75*4)+floor((897.13-880)*4)*300][0]}
+  if(!o.tree){
+    const ducts=o.gland.ducts||(o.gland.ducts=prostaticTrees(true));
+    o.tree=ducts.grid[floor(-41.75*4)+floor((897.13-880)*4)*300][0]
+  }
   if(1000*sdf(o.wall.sh,x/1000,y/1000)< -260)return false;
   const m=ucProPlace(o,x,y),g=ucPrG,q=ucPrQ,T=ucPrT,duct=ucPrDuct,base=ucPrBase;
   if(q< -14||m< -400)return false;

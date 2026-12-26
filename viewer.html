@@ -278,7 +278,7 @@ body.bare #side{display:none} body.bare #hide{display:block}
 .stains.pairs{grid-template-columns:1fr 1fr}
 .stains.expanded:not(.pairs){grid-template-columns:repeat(3,1fr)}
 /* Keep H&E beside both rows of a four-marker panel and above a 3 × 3 panel. */
-.stains:has([data-stain=hcg],[data-stain=eber]) [data-stain=""]{grid-row:span 2}
+.stains:has([data-stain=hcg],[data-stain=eber],[data-stain=gata3]) [data-stain=""]{grid-row:span 2}
 .stains:has([data-stain=pd1]) [data-stain=""]{grid-column:1/-1}
 /* The nine shared node markers stay together, with any extra stains below. */
 .stains.expanded:has([data-stain=cyclind1]){grid-template-columns:repeat(4,1fr)}
