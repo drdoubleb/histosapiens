@@ -28,6 +28,10 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
       assert.ok(Math.abs(actual[i]-n)<(i===2?0.0001:0.01),actual+' vs '+expected));
     const at=async(pg,id,position)=>{
       await pg.waitForFunction(id=>window.histo&&!histo.flying()&&histo.pathology()===id,id);
+      // A new address is visible before the view follows it. On a busy
+      // machine the old view can still be there, so give it time to move.
+      await pg.waitForFunction(p=>!histo.flying()&&p.every((n,i)=>Math.abs(histo.view()[i]-n)<(i===2?0.0001:0.01)),
+        position,{timeout:10000}).catch(()=>{});
       near(await read(pg),position)
     };
     const hash=async fragment=>{
