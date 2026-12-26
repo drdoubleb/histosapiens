@@ -11,6 +11,8 @@ function build(error){
 try{
   for(const d of ['tools','src/pathology','src/viewer'])fs.mkdirSync(file(d),{recursive:true});
   for(const p of ['build.js','src/08_pathology.js','src/assemble.cjs','tools/debug.js'])copy(p);
+  fs.cpSync(path.join(ROOT,'src/playground'),file('src/playground'),{recursive:true});
+  for(const name of ['01_core','08_section','08scc'])put('src/'+name+'.js','');
   put('viewer.html','/*__ENGINE__*/');
   put('src/09_api.js','const API=[...pathologyLibrary().values()];');
   for(const p of ['atlas','library','links'])put('src/viewer/'+p+'.js','');

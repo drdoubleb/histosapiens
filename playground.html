@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tissue playground · Histo sapiens</title>
+<meta name="description" content="See how Histo sapiens draws a virtual section. Step through four examples, change variables and edit the equations that shape the tissue.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --base:#141219;--panel:#1e1b25;--line:#393440;--ink:#f3eff6;--dim:#b6afc2;
+  --pink:#f59aba;--violet:#b7a5f8;
+  --display:"Fraunces",Georgia,"Times New Roman",serif;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--base);color:var(--ink);font:15px/1.45 var(--body);-webkit-font-smoothing:antialiased}
+a,button,input{font:inherit;color:inherit}
+button,a{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{padding:0;border:0;background:none}
+a{text-decoration:none}
+button,a,.row,.wrap,.steps,.tools,.zoom{display:flex;align-items:center}
+button,a{gap:7px;justify-content:center}
+button:hover,a:hover{color:var(--pink)}
+:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap,main{width:min(1320px,92%);margin:auto}
+header{border-bottom:1px solid var(--line)}
+.wrap,.row{justify-content:space-between;gap:12px}
+.wrap{height:68px}
+.brand{gap:0;font:italic 500 28px/1 var(--display);letter-spacing:.005em}
+.brand span{color:var(--pink);margin-left:.24em}
+#back,#slide,#reset,#suggest{color:var(--dim);font-weight:500;font-size:14px;min-height:32px}
+:is(#back,#slide,#reset,#suggest):hover{color:var(--ink)}
+.intro{padding:clamp(22px,4vh,48px) 0 26px;flex-wrap:wrap;gap:20px}
+h1,h2,p{margin:0}
+h1{font:500 clamp(32px,3vw,44px)/1.1 var(--display);letter-spacing:-.035em}
+#examples{display:flex;gap:10px}
+#examples button{font-weight:500;font-size:15px;border:1px solid var(--line);border-radius:28px;padding:6px 16px 6px 7px;gap:10px;color:var(--dim)}
+#examples canvas{width:36px;height:36px;display:block;border-radius:50%;background:var(--line)}
+#examples button:hover{color:var(--ink);border-color:var(--dim)}
+#examples button[aria-pressed=true]{background:#382531;color:var(--pink);border-color:var(--pink)}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) clamp(348px,29vw,396px);gap:24px;align-items:start}
+section,aside{min-width:0}
+.stage{position:relative;isolation:isolate;border-radius:14px;overflow:hidden;background:var(--panel)}
+#field{display:block;width:100%;height:clamp(340px,min(51vh,38vw),565px);cursor:crosshair}
+.tools{position:absolute;inset:auto 16px 16px;justify-content:space-between;pointer-events:none}
+#scale,.zoom,#part{background:rgba(28,23,34,.89);border-radius:8px;color:white;box-shadow:0 1px 5px #23132324}
+#scale{padding:8px 12px;display:flex;gap:8px;align-items:center;font:500 12px var(--mono);white-space:nowrap}
+#bar{background:currentColor;height:2px;display:block;position:relative}
+#bar:after,#bar:before{content:"";position:absolute;width:2px;height:7px;background:inherit;bottom:0}
+#bar:after{right:0}
+.zoom{pointer-events:auto}
+.zoom button{width:38px;height:38px}
+.zoom button:disabled{opacity:.38;color:inherit;cursor:default}
+#zoom{width:44px;font:500 13px var(--mono)}
+#part{position:absolute;top:16px;left:16px;pointer-events:none;padding:6px 12px;font-size:14px}
+.steps{padding:22px 0 18px;gap:clamp(15px,2vw,34px)}
+#play{height:42px;padding:0 18px;border-radius:22px;font-weight:600;background:var(--pink);color:#281421}
+#play:hover{background:#ffb0cd}
+#play svg{width:16px;fill:currentColor}
+#play[aria-pressed=false] .pause,#play[aria-pressed=true] .start{display:none}
+#steps{display:flex;align-items:center;flex:1;gap:10px}
+#steps button{font-weight:500;min-height:40px;color:var(--dim)}
+#steps span{width:27px;height:27px;border:1px solid #5a5166;border-radius:50%;font:500 13px/25px var(--mono)}
+#steps button:hover,#steps [aria-pressed=true]{color:var(--pink)}
+#steps [aria-pressed=true] span{background:var(--pink);color:#281421;border-color:transparent}
+#steps i{height:1px;background:#4c4557;flex:1}
+#caption{color:var(--dim);font-size:16px;line-height:1.55;max-width:74ch}
+aside{padding:23px 25px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+h2{font-size:21px;letter-spacing:-.02em;font-weight:500}
+#variables label{display:block;margin-top:21px;font-weight:500}
+.value{color:var(--violet);font:500 14px var(--mono)}
+input[type=range]{appearance:none;-webkit-appearance:none;display:block;width:100%;height:28px;margin:5px 0 0;cursor:pointer;background:linear-gradient(to right,var(--violet) var(--pos),#484250 var(--pos)) center/100% 4px no-repeat}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:var(--violet);box-shadow:0 0 0 3px var(--panel)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--violet);box-shadow:0 0 0 3px var(--panel)}
+input[type=range]:hover{--violet:#d4c5ff}
+.equation{margin:20px 0 0;border-top:1px solid var(--line);padding-top:18px}
+.equation label{display:block;margin:16px 0 8px;font-size:14px}
+#formula{width:100%;padding:12px 13px;border:1px solid #52465f;border-radius:7px;color:var(--pink);font:14px var(--mono);background:#141219;outline-offset:1px}
+#formula[aria-invalid=true]{border-color:#ffa889}
+#hint code{font:500 13px var(--mono);color:var(--violet)}
+#hint,#error,details{font-size:14px;color:var(--dim);margin-top:10px}
+#error{color:#ffb29e;overflow-wrap:anywhere}
+#suggest{color:var(--violet)}
+summary{cursor:pointer;width:fit-content}
+details p{margin-top:7px;line-height:1.65}
+.bottom{border-top:1px solid var(--line);margin:26px 0 0;padding:18px 0 30px;color:var(--dim);font-size:14px}
+#slide{color:var(--pink);white-space:nowrap}
+@media(max-width:1200px){
+  .workspace{gap:18px;grid-template-columns:minmax(0,1fr) 326px}
+  aside{padding:19px}
+  .intro{padding:22px 0}
+  #examples button{font-size:14px;gap:7px;padding-right:12px}
+  #examples canvas{width:30px;height:30px}
+  #steps{gap:6px}
+  .steps{gap:14px;font-size:14px}
+  #play{padding:0 14px}
+}
+@media(max-width:1070px){
+  .intro{flex-direction:column;align-items:start;gap:16px}
+  #steps button{flex-direction:column;gap:5px}
+  #steps i{margin-bottom:25px}
+  .steps{align-items:flex-start}
+  #play{margin-top:4px}
+}
+@media(max-width:880px){
+  .workspace{display:block}
+  section{display:contents}
+  #field{height:clamp(250px,min(46vh,58vw),460px)}
+  .stage{position:sticky;z-index:1;top:0;box-shadow:0 -5px 0 5px var(--base)}
+  .steps{padding:18px 0 12px}
+  aside{margin-top:20px}
+  .wrap{height:56px}
+  .brand{font-size:24px}
+  .bottom{flex-wrap:wrap}
+  #variables label{scroll-margin-top:50vh}
+  #formula{font-size:16px;scroll-margin-top:50vh}
+  #examples{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:8px}
+  #examples button{justify-content:start;font-size:14px;padding:5px 6px}
+  #examples canvas{width:28px;height:28px}
+}
+@media(max-width:580px){
+  h1{font-size:30px}
+  .intro{padding:17px 0 14px;gap:13px}
+  .stage{border-radius:10px}
+  #part{top:10px;left:10px;font-size:12px}
+  .tools{inset:auto 10px 10px}
+  #scale{padding:6px 8px;font-size:11px}
+  .zoom button{width:34px;height:34px}
+  .steps{gap:10px}
+  #steps{gap:3px}
+  #steps button{font-size:12px}
+  #play{padding:0;min-width:39px;height:39px}
+  #play span{display:none}
+  #caption{font-size:14px}
+  #back{font-size:13px}
+  aside{padding:15px 17px}
+  #variables label{margin-top:12px}
+}
+@media(max-width:390px){
+  #examples button{font-size:12px;gap:5px;line-height:1.2}
+  #examples canvas{width:24px;height:24px}
+  #steps button{font-size:11px}
+}
+@media(max-height:540px){.stage{position:relative}}
+@media(max-height:800px) and (min-width:881px){
+  .wrap{height:56px}
+  .intro{padding-block:18px}
+  #variables label{margin-top:12px}
+  aside{padding-block:16px}
+  .equation{margin-top:14px;padding-top:14px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="index.html">Histo <span>sapiens</span></a>
+    <a id="back" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Back to slide</a>
+  </div>
+</header>
+<main>
+  <div class="intro row">
+    <h1>Tissue playground</h1>
+    <div id="examples" role="group" aria-label="Choose an example"></div>
+  </div>
+  <div class="workspace">
+    <section aria-label="Generation steps">
+      <div class="stage">
+        <canvas id="field" role="img" aria-busy="true"></canvas>
+        <span id="part" hidden></span>
+        <div class="tools">
+          <div id="scale"><span id="bar"></span><span id="length"></span></div>
+          <div class="zoom" role="group" aria-label="Magnification">
+            <button id="out" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            <button id="zoom" aria-label="Reset magnification" title="Reset magnification"></button>
+            <button id="in" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="steps">
+        <button id="play" aria-pressed="false" aria-label="Play steps">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="start" d="M5 3l15 9-15 9Z"/><path class="pause" d="M5 4h4v16H5zM15 4h4v16h-4z"/></svg>
+          <span>Play</span>
+        </button>
+        <div id="steps" role="group" aria-label="Choose a drawing step"></div>
+      </div>
+      <p id="caption" aria-live="polite"></p>
+    </section>
+    <aside aria-label="Drawing controls">
+      <div class="row">
+        <h2>Variables</h2>
+        <button id="reset" title="Restore this example">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Reset
+        </button>
+      </div>
+      <div id="variables"></div>
+      <div class="equation">
+        <div class="row">
+          <h2>Equation</h2>
+          <button id="suggest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c5 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2q2 0 4-3m5-7q2-2 4-2h3m-3-3 3 3-3 3"/></svg>Try another</button>
+        </div>
+        <label id="target" for="formula"></label>
+        <input id="formula" type="text" aria-describedby="hint error" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="160">
+        <p id="error" role="alert" hidden></p>
+        <p id="hint"></p>
+        <details>
+          <summary>Formula help</summary>
+          <p>Type an expression to redraw the field. Use the names above, parentheses, + - * / and ^ for powers. Functions include abs, sqrt, sin, cos, min and max. Angles use radians. Try <code>sqrt(4)</code> for a constant value.</p>
+        </details>
+      </div>
+    </aside>
+  </div>
+  <div class="bottom row">
+    <p>These simplified examples follow the drawing code. The full slide shows each tissue in its anatomical setting.</p>
+    <a id="slide" href="index.html">View on slide <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  </div>
+</main>
+<script>
+(()=>{
+'use strict';
+const PI=Math.PI,TAU=PI*2,abs=Math.abs,sqrt=Math.sqrt,floor=Math.floor,sin=Math.sin,cos=Math.cos,atan2=Math.atan2,exp=Math.exp;
+function mn(a,b){return a<b?a:b}
+function mx(a,b){return a>b?a:b}
+function hyp(a,b){return sqrt(a*a+b*b)}
+function c01(v){return v<0?0:v>1?1:v}
+function sstep(a,b,v){v=(v-a)/(b-a);v=v<0?0:v>1?1:v;return v*v*(3-2*v)}
+function mix(a,b,t){return a+(b-a)*t}
+function det(px,a,b){return px<=a?1:px>=b?0:1-(px-a)/(b-a)}
+function detL(px,a,b){return px<=a?1:px>=b?0:Math.log(b/px)/Math.log(b/a)}
+function aa(v,px){v=v/px+0.5;return v<0?0:v>1?1:v}
+function line(d,w,px){let a=(w-d)/px+0.5,b=(-w-d)/px+0.5;a=a<0?0:a>1?1:a;b=b<0?0:b>1?1:b;return a-b}
+function bandC(dep,a,b,px){let u=(b-dep)/px+0.5,v=(a-dep)/px+0.5;u=u<0?0:u>1?1:u;v=v<0?0:v>1?1:v;return u-v}
+function wrapA(a){return a-TAU*floor((a+PI)/TAU)}
+function hi(ix,iy,s){let h=Math.imul(ix,0x27d4eb2d)^Math.imul(iy,0x165667b1)^Math.imul(s,0x9e3779b1);h=Math.imul(h^(h>>>15),0x85ebca6b);h=Math.imul(h^(h>>>13),0xc2b2ae35);return (h^(h>>>16))>>>0}
+function h2(ix,iy,s){return hi(ix,iy,s)/4294967296}
+function vnoise(x,y,s){const ix=floor(x),iy=floor(y);let fx=x-ix,fy=y-iy;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);
+const a=h2(ix,iy,s),b=h2(ix+1,iy,s),c=h2(ix,iy+1,s),d=h2(ix+1,iy+1,s);return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy}
+function vn1p(t,n,s){const i=floor(t);let f=t-i;f=f*f*(3-2*f);const a=h2(((i%n)+n)%n,0,s),b=h2((((i+1)%n)+n)%n,0,s);return a+(b-a)*f}
+let vnD=0;
+function vn1pd(t,n,s){const i=floor(t),f=t-i,a=h2(((i%n)+n)%n,0,s),b=h2((((i+1)%n)+n)%n,0,s);vnD=(b-a)*6*f*(1-f);return a+(b-a)*f*f*(3-2*f)}
+let gX=0,gY=0,gP=1;
+let oH=0,oE=0,oR=0,oK=0,oY=0;
+let gLab='',gOrg='';
+let gSex=0;
+let vF=0,vDx=0,vDy=0,vI=0,vJ=0,vB=0,vNx=0,vNy=0,vNI=0,vNJ=0,vBS=0,vF2=0,vF3=0;
+function voro(x,y,size,jit,seed){
+const qx=x/size,qy=y/size,ix=floor(qx),iy=floor(qy),fx=qx-ix,fy=qy-iy;
+let best=1e9,bx=0,by=0,bi=0,bj=0;
+for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
+const h=hi(ix+i,iy+j,seed);
+const cx=i+0.5+((h&65535)/65536-0.5)*jit-fx,cy=j+0.5+((h>>>16)/65536-0.5)*jit-fy;
+const d=cx*cx+cy*cy;if(d<best){best=d;bx=cx;by=cy;bi=ix+i;bj=iy+j}
+}
+vF=sqrt(best)*size;vDx=-bx*size;vDy=-by*size;vI=bi;vJ=bj;return vF;
+}
+function voroB(x,y,size,jit,seed,soft){
+const qx=x/size,qy=y/size,ix=floor(qx),iy=floor(qy),fx=qx-ix,fy=qy-iy;
+let best=1e9,bx=0,by=0,bi=0,bj=0;
+for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
+const h=hi(ix+i,iy+j,seed);
+const cx=i+0.5+((h&65535)/65536-0.5)*jit-fx,cy=j+0.5+((h>>>16)/65536-0.5)*jit-fy;
+const d=cx*cx+cy*cy;if(d<best){best=d;bx=cx;by=cy;bi=ix+i;bj=iy+j}
+}
+let md=1e9,nx=1,ny=0,ni=0,nj=0,se=0;const ox=bi-ix-fx,oy=bj-iy-fy,kk=soft?size/soft:0;
+for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
+if(i===0&&j===0)continue;
+const h=hi(bi+i,bj+j,seed);
+const rx=ox+i+0.5+((h&65535)/65536-0.5)*jit-bx,ry=oy+j+0.5+((h>>>16)/65536-0.5)*jit-by;
+const l=sqrt(rx*rx+ry*ry);const d=((bx+bx+rx)*0.5*rx+(by+by+ry)*0.5*ry)/l;
+if(d<md){md=d;nx=rx/l;ny=ry/l;ni=bi+i;nj=bj+j}
+if(d*kk<3&&kk)se+=exp(-d*kk)-0.049787;
+}
+const sx=bx-ox,sy=by-oy,hj=jit*0.5,bl=sqrt(best),fr=kk?3/kk:0;
+for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){
+if(i>-2&&i<2&&j>-2&&j<2)continue;
+const ax=abs(i+0.5-sx)-hj,ay=abs(j+0.5-sy)-hj,lx=ax>0?ax:0,ly=ay>0?ay:0,t=2*((md>fr?md:fr)+bl);
+if(lx*lx+ly*ly>t*t)continue;
+const h=hi(bi+i,bj+j,seed);
+const rx=ox+i+0.5+((h&65535)/65536-0.5)*jit-bx,ry=oy+j+0.5+((h>>>16)/65536-0.5)*jit-by;
+const l=sqrt(rx*rx+ry*ry);const d=((bx+bx+rx)*0.5*rx+(by+by+ry)*0.5*ry)/l;
+if(d<md){md=d;nx=rx/l;ny=ry/l;ni=bi+i;nj=bj+j}
+if(d*kk<3&&kk)se+=exp(-d*kk)-0.049787;
+}
+vF=sqrt(best)*size;vDx=-bx*size;vDy=-by*size;vI=bi;vJ=bj;vB=md*size;vNx=nx;vNy=ny;vNI=ni;vNJ=nj;vBS=vB;if(se>0){const d=-Math.log(se*1.052396)*soft;if(d<vB)vBS=d}return vB;
+}
+const lobSites=new Float64Array(18);
+let siteI=1e9,siteJ=1e9,siteSeed=0,siteJit=0;
+function voro3(x,y,size,jit,seed){
+const qx=x/size,qy=y/size,ix=floor(qx),iy=floor(qy),fx=qx-ix,fy=qy-iy;
+if(ix!==siteI||iy!==siteJ||seed!==siteSeed||jit!==siteJit){
+siteI=ix;siteJ=iy;siteSeed=seed;siteJit=jit;
+for(let j=-1,p=0;j<=1;j++)for(let i=-1;i<=1;i++){
+const h=hi(ix+i,iy+j,seed);
+lobSites[p++]=i+0.5+((h&65535)/65536-0.5)*jit;
+lobSites[p++]=j+0.5+((h>>>16)/65536-0.5)*jit}}
+let a=1e9,b=1e9,c=1e9,bx=0,by=0,bi=0,bj=0,sx=0,sy=0;
+for(let j=-1,p=0;j<=1;j++)for(let i=-1;i<=1;i++){
+const cx=lobSites[p++]-fx,cy=lobSites[p++]-fy;
+const d=cx*cx+cy*cy;
+if(d<a){c=b;b=a;sx=bx;sy=by;a=d;bx=cx;by=cy;bi=ix+i;bj=iy+j}else if(d<b){c=b;b=d;sx=cx;sy=cy}else if(d<c)c=d;
+}
+vF=sqrt(a)*size;vF2=sqrt(b)*size;vF3=sqrt(c)*size;vDx=-bx*size;vDy=-by*size;vI=bi;vJ=bj;wDx=-sx*size;wDy=-sy*size;return vF;
+}
+const ciI=new Float64Array(8).fill(1e9),ciJ=new Float64Array(8),ciS=new Float64Array(8).fill(-1),ciZ=new Float64Array(8),ciV=new Float64Array(8);
+function cellInr(i,j,size,jit,seed){
+const k=(seed^(seed>>2))&7;
+if(ciI[k]===i&&ciJ[k]===j&&ciS[k]===seed&&ciZ[k]===size)return ciV[k];
+const h0=hi(i,j,seed),sx=((h0&65535)/65536-0.5)*jit,sy=((h0>>>16)/65536-0.5)*jit;let m=1e9;
+for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){if(a===0&&b===0)continue;const h=hi(i+a,j+b,seed);
+const dx=a+((h&65535)/65536-0.5)*jit-sx,dy=b+((h>>>16)/65536-0.5)*jit-sy,d=dx*dx+dy*dy;if(d<m)m=d}
+ciI[k]=i;ciJ[k]=j;ciS[k]=seed;ciZ[k]=size;return ciV[k]=0.5*sqrt(m)*size;
+}
+let nM=0;
+function nucl(dx,dy,a,b,ca,sa,px,dens,ves){
+const u=(dx*ca+dy*sa)/a,v=(dy*ca-dx*sa)/b,q=sqrt(u*u+v*v);
+const m=aa((1-q)*(a<b?a:b),px);nM=m;if(m<=0)return 0;
+const base=dens*(1-0.42*ves);
+if(px>1.3)return m>=1?base:-Math.log(1-m*(1-exp(-0.66*base)))/0.66;
+const q1=q*(1.045+0.105*speck(gX*0.35,gY*0.35));
+nM=mn(m,aa((1-q1)*(a<b?a:b),px));
+return nM*chromatin(u,v,q1,dens,ves,base,px);
+}
+function ringN(th,r,b,bm,n,a,bb,px,dens,ves,seed){
+const t=(th/TAU+0.5)*n,k=floor(t),f=t-k-0.5;
+const arc=(f-(h2(k,seed,91)-0.5)*0.3)*TAU/n*r,rad=b-bm-(h2(k,seed,92)-0.5)*a*0.5;
+if(px<4){
+const h=h2(k,seed,93),w=secFibre*(h-0.5);
+return nucl(rad+0.56*w*a,arc+0.4*w*rad,a*(1+0.26*w),bb*(1+0.19*w),1,0,px,dens*(1-0.24*w),ves);
+}
+return nucl(rad,arc,a,bb,1,0,px,dens,ves);
+}
+function cellsN(x,y,px,size,occ,r,dens,ves,seed){
+const mean=-Math.log(1-mn(0.95,occ*PI*r*r/(size*size))*(1-exp(-0.66*dens*(1-0.5*ves)*0.9)))/0.66,w=det(px,r*0.6,r*2.4);
+if(w<=0){oH+=mean;return 0}
+voro2(x,y,size,0.9,seed);let h=0,coverage=0;
+if(h2(vI,vJ,seed+1)<occ){const rr=r*(0.85+0.3*h2(vI,vJ,seed+2));h=nucl(vDx,vDy,rr,rr*0.88,1,0,px,dens,ves);coverage=nM}
+if(vF2<r*1.2+px&&h2(wI,wJ,seed+1)<occ){const rr=r*(0.85+0.3*h2(wI,wJ,seed+2));h=mx(h,nucl(wDx,wDy,rr,rr*0.88,1,0,px,dens,ves));coverage=mx(coverage,nM)}
+oH+=mix(mean,h,w);return coverage;
+}
+function rbcM(x,y,px,seed,occ){return rbcU(x,y,px,seed,occ,3.45,0.8,false,0,0,0,0)}
+function rbcOn(x,y,px,b,nx,ny,w,seed,occ,rad){return rbcU(x,y,px,seed,occ,rad||3.3,0.95,true,b,nx,ny,w)}
+let cgOn=0,cgR=0,cgA=0,cgB=0;
+let fcX=0,fcY=0,fcPX=NaN,fcPY=NaN,fcS=0,fcB=0,fcF=0,fcDx=0,fcDy=0,fcI=0,fcJ=0,fcD=0;
+function fatSeed(x,y,soft){fcS=soft||5;voroB(x,y,84,0.9,11,fcS);fcPX=x;fcPY=y;fcB=vB;fcF=vF;fcDx=vDx;fcDy=vDy;fcI=vI;fcJ=vJ;fcX=x-vDx;fcY=y-vDy;fcD=vBS}
+function cellsBand(t,g,px,size,occ,r,dens,ves,seed,g0,g1,fade){
+const w=det(px,r*0.6,r*2.4),mean=g>g0&&g<g1?occ*(fade?1-sstep(g1-fade,g1,g):1)*PI*r*r/(size*size)*dens*(1-0.5*ves)*0.95:0;
+if(w<=0){oH+=mean;return}
+voro2(t,g,size,0.9,seed);const in0=g0+r*1.12,in1=g1-r*1.12;let h=0,gs=g-vDy;
+if(gs>in0&&gs<in1&&h2(vI,vJ,seed+1)<occ*(fade?1-sstep(g1-fade,g1,gs):1)){const rr=r*(0.85+0.3*h2(vI,vJ,seed+2));h=nucl(vDx,vDy,rr,rr*0.88,1,0,px,dens,ves)}
+gs=g-wDy;
+if(vF2<r*1.2+px&&gs>in0&&gs<in1&&h2(wI,wJ,seed+1)<occ*(fade?1-sstep(g1-fade,g1,gs):1)){const rr=r*(0.85+0.3*h2(wI,wJ,seed+2));h=mx(h,nucl(wDx,wDy,rr,rr*0.88,1,0,px,dens,ves))}
+oH+=mix(mean,h,w);
+}
+let wDx=0,wDy=0,wI=0,wJ=0;
+function voro2(x,y,size,jit,seed){
+const qx=x/size,qy=y/size,ix=floor(qx),iy=floor(qy),fx=qx-ix,fy=qy-iy;
+let a=1e9,b=1e9,ax=0,ay=0,ai=0,aj=0,bx=0,by=0,bi=0,bj=0;
+for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
+const h=hi(ix+i,iy+j,seed);
+const cx=i+0.5+((h&65535)/65536-0.5)*jit-fx,cy=j+0.5+((h>>>16)/65536-0.5)*jit-fy;
+const d=cx*cx+cy*cy;
+if(d<a){b=a;bx=ax;by=ay;bi=ai;bj=aj;a=d;ax=cx;ay=cy;ai=ix+i;aj=iy+j}else if(d<b){b=d;bx=cx;by=cy;bi=ix+i;bj=iy+j}
+}
+vF=sqrt(a)*size;vF2=sqrt(b)*size;vDx=-ax*size;vDy=-ay*size;vI=ai;vJ=aj;wDx=-bx*size;wDy=-by*size;wI=bi;wJ=bj;return vF;
+}
+function nucFit(i,j,size,jit,seed,r){const q=cellInr(i,j,size,jit,seed)/(r*0.9);return r*(q<0.72?0.72:q>1?1:q)}
+function cellsG(x,y,px,size,occ,r,dens,ves,seed,v,gx,gy,a0,a1){
+const mean=occ*sstep(a0,a1,v)*PI*r*r/(size*size)*dens*(1-0.5*ves)*0.95,w=det(px,r*0.6,r*2.4);
+if(w<=0){oH+=mean;return}
+voro2(x,y,size,0.9,seed);let h=0;
+if(h2(vI,vJ,seed+1)<occ*sstep(a0,a1,v-(gx*vDx+gy*vDy))){const rr=r*(0.85+0.3*h2(vI,vJ,seed+2));h=nucl(vDx,vDy,rr,rr*0.88,1,0,px,dens,ves)}
+if(vF2<r*1.2+px&&h2(wI,wJ,seed+1)<occ*sstep(a0,a1,v-(gx*wDx+gy*wDy))){const rr=r*(0.85+0.3*h2(wI,wJ,seed+2));h=mx(h,nucl(wDx,wDy,rr,rr*0.88,1,0,px,dens,ves))}
+oH+=mix(mean,h,w);
+}
+const redSection={mask:0,edge:0};
+const redAngles=new Float64Array(96);
+for(let i=0;i<96;i++)redAngles[i]=sin(i*PI/64);
+function redCut(u,v,px,rad,h,aspect){
+const tilt=(h&255)/255,t=tilt*tilt,cut=((h>>>8)&255)/255-0.5;
+const a=rad*(1.014+0.18*cut),b=a*aspect*(0.985-0.51*t);
+const x=u/a,cross=v/b;
+if(px>=1){
+const q=sqrt(x*x+cross*cross);
+redSection.edge=(1-q)*b;
+redSection.mask=aa(redSection.edge,px+0.22);
+return redSection.mask*(0.833+0.203*(h>>>24)/255-0.43*(1-0.86*t)*sstep(0.74,0.14,q));
+}
+const y=cross+(((h>>>16)&15)-7.5)*(0.027+0.039*t)*(x*x-0.27);
+const z=y*(1+0.68*t*t*sstep(0.7,0,abs(x))+0.1*x*cut);
+const q=sqrt(x*x+z*z);
+redSection.edge=(1-q)*b;
+if(redSection.edge < -0.5*px-0.4){redSection.mask=0;return 0}
+const fine=det(px,0.32,0.97),grain=fine?speck(u*0.79+(h&31),v*0.79+(h>>>27))*fine:0;
+redSection.edge+=0.147*grain;
+redSection.mask=aa(redSection.edge,px+0.214);
+if(!redSection.mask)return 0;
+const shade=(h>>>24)/255,offset=((h>>>20)&15)/15-0.5;
+const dx=x+0.28*offset,dy=y+(0.13+0.46*tilt)*cut;
+const hollow=(0.22+0.48*(offset+0.5))*(1-0.86*t)*sstep(0.47+0.14*cut,0.026,dx*dx+dy*dy+0.062*grain);
+const density=0.87+0.226*shade+0.106*grain-0.093*sstep(0.77,1,q);
+return redSection.mask*density*(1-hollow);
+}
+function redFree(dx,dy,px,rad,h){
+const a=(h>>>16)&63,c=redAngles[a+32],s=redAngles[a];
+return redCut(dx*c+dy*s,dy*c-dx*s,px,rad,Math.imul(h,0x9e3779b1),1);
+}
+function rbcU(x,y,px,seed,occ,rad,jit,ub,b,nx,ny,w){
+const size=7.6,qx=x/size,qy=y/size;
+const ix=floor(qx),iy=floor(qy),fx=qx-ix,fy=qy-iy,lim=rad*1.15+0.5*px+0.5;
+const side=nx<0||nx===0&&ny<0?-1:1;
+let m=0;
+for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
+const h=hi(ix+i,iy+j,seed),cx=(i+0.5+((h&65535)/65536-0.5)*jit-fx)*size,cy=(j+0.5+((h>>>16)/65536-0.5)*jit-fy)*size,d2=cx*cx+cy*cy;
+if(d2>=lim*lim||h2(ix+i,iy+j,seed+1)>occ)continue;
+if(ub&&abs(b-cx*nx-cy*ny)>w)continue;
+const k=hi(ix+i,iy+j,seed+2);
+const a=ub?redCut((cy*nx-cx*ny)*side,(cx*nx+cy*ny)*side,px,rad,k,0.92):redFree(cx,cy,px,rad,k);
+if(a>m)m=a;
+}
+return m;
+}
+let secTable=null,secTint=null,sides=null;
+let secDetail=0,secFibre=0,secGrain=0,secFade=0;
+let lowFine=0,lowMid=0,lowBroad=0;
+function sectionLevel(px){
+lowFine=0.012*det(px,8,32)*sstep(2,6,px);
+lowMid=0.0086*det(px,32,112)*sstep(8,22,px);
+lowBroad=0.0047*det(px,96,390)*sstep(32,72,px);
+secDetail=det(px,2,16);
+if(secDetail){secFibre=det(px,1,4);secGrain=det(px,0.25,0.75);secFade=detL(px,0.75,16)}
+else secFibre=secGrain=secFade=0;
+if(!secTint&&px<390){
+secTable=new Int8Array(128*128);
+secTint=new Int8Array(256*256);if(!sides)sides=new Float64Array(16*80);
+for(let i=0;i<16384;i++)secTable[i]=(hi(i,7,617)>>>24)-128;
+for(let j=0;j<256;j++)for(let i=0;i<256;i++){
+secTint[(j<<8)+i]=62*speck(i*0.5,j*0.5)+44*speck(i*0.125+43,j*0.125+36,31)+21*speck(i*0.03125+17,j*0.03125+79,7);
+}
+}
+}
+function lowGrain(u,v){
+let t=0;
+if(lowFine)t=lowFine*secTint[(floor(u*0.182+v*0.071)&255)+((floor(v*0.182-u*0.071)&255)<<8)];
+if(lowMid)t+=lowMid*secTint[(floor(u*0.037-v*0.026)&255)+((floor(v*0.037+u*0.026)&255)<<8)];
+if(lowBroad)t+=lowBroad*secTint[(floor(u*0.013+v*0.0037)&255)+((floor(v*0.013-u*0.0037)&255)<<8)];
+return t}
+function speck(x,y,mask=127){
+const i=floor(x),j=floor(y),a=x-i,b=y-j,l=i&mask,r=(i+1)&mask,t=(j&mask)<<7,d=((j+1)&mask)<<7;
+const u=secTable[l+t],w=secTable[l+d];
+return ((u+(secTable[r+t]-u)*a)*(1-b)+(w+(secTable[r+d]-w)*a)*b)/128;
+}
+function sectionStain(x,y){
+const a=secTint[(floor(x*0.86+y*0.37)&255)+((floor(y*0.86-x*0.37)&255)<<8)];
+const b=secFibre?secTint[(floor(x*1.17+y*1.69)&255)+((floor(y*1.17-x*1.69)&255)<<8)]:0;
+const c=secGrain?secTable[(floor(x*4.1)&127)+((floor(y*4.1)&127)<<7)]:0;
+const t=secFade*(0.0021*a+0.0028*secFibre*b+0.00091*secGrain*c)*(gLab==='Colloid'?0.43:1);
+oH*=1+1.23*t;
+oE*=1-0.049*secFade+t-0.25*secFibre*c01(oH-0.24);
+oR*=1-0.025*secDetail+0.45*t;
+}
+function chromatin(u,v,q,dens,ves,base,px){
+const coarse=speck(gX*0.87,gY*0.87),fine=speck(gX*2.2+gY*0.73,gY*2.2-gX*0.73);
+const rim=sstep(0.71,0.98,q+0.13*coarse);
+let f=0.9-0.59*ves+0.41*ves*rim+0.17*coarse+0.14*fine+0.42*sstep(0.18,0.74,coarse+0.24*fine);
+if(ves>0.7){
+const du=u-0.36*speck(gX*0.046,gY*0.046),dv=v-0.39*speck(gY*0.051,gX*0.051);
+f+=0.68*sstep(0.22,0.09,hyp(du,dv)+0.06*coarse);
+}
+return mix(base,dens*mx(0.13,f),det(px,0.45,1.3));
+}
+function unitSides(k,i,j,size,jit,seed){
+const h=hi(i,j,seed),sx=(h&65535)/65536,sy=(h>>>16)/65536;
+sides[k]=size;sides[k+1]=jit;sides[k+2]=seed;sides[k+3]=i;sides[k+4]=j;
+let p=k+6,far=1e9;
+for(let r=1;r<=2;r++)for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++){
+if(abs(a)<r&&abs(b)<r)continue;
+const t=hi(i+a,j+b,seed),dx=a+((t&65535)/65536-sx)*jit,dy=b+((t>>>16)/65536-sy)*jit,l=hyp(dx,dy);
+sides[p++]=dx/l;sides[p++]=dy/l;sides[p++]=0.5*l*size;
+if(r===2)far=mn(far,0.5*l*size);
+}
+sides[k+5]=far;
+sides[k+78]=(i+0.5+(sx-0.5)*jit)*size;
+sides[k+79]=(j+0.5+(sy-0.5)*jit)*size;
+}
+function unitBorder(x,y,size,jit,seed,soft=0,rounding=secDetail){
+voro(x,y,size,jit,seed);
+if(!sides)sides=new Float64Array(16*80);
+const k=(seed&15)*80;
+if(sides[k]!==size||sides[k+1]!==jit||sides[k+2]!==seed||sides[k+3]!==vI||sides[k+4]!==vJ)unitSides(k,vI,vJ,size,jit,seed);
+let best=1e9,next=1e9,nn=k+6;
+for(let p=k+6;p<k+78;p+=3){
+if(p===k+30&&sides[k+5]-vF>best+soft)break;
+const q=sides[p+2]-sides[p]*vDx-sides[p+1]*vDy;
+if(q<best){next=best;best=q;nn=p}else if(q<next)next=q;
+}
+vNx=sides[nn];vNy=sides[nn+1];vB=best;
+if(!soft)return;
+const t=mx(0,soft-(next-best));
+vBS=best-0.25*t*t/soft*rounding;
+}
+function roundUnit(x,y,size,jit,seed,soft){
+const d=mn(2.5,size*0.078)*secDetail;
+unitBorder(x+d*speck(x*0.082,y*0.082),y+d*speck(x*0.082+57,y*0.082+11),size,jit,seed,soft)}
+function profileUnit(x,y,seed){
+const d=4.12*secDetail;
+x+=d*speck(x*0.029+18,y*0.029);
+y+=d*speck(y*0.029+42,x*0.029);
+if(seed===90)roundUnit(x,y,56,0.8,90,17);
+else roundUnit(x,y,36,0.85,seed,10);
+}
+let profiles=null,profDir=null,profTmp=null;
+let profR=0,profWall=0,profMean=0,profX=0,profY=0;
+function contourRay(k,u,v,x,y){
+let r=1e9;
+for(let p=k+6;p<k+78;p+=3){
+const a=sides[p],b=sides[p+1],q=u*a+v*b;
+if(q>0){
+const h=sides[p+2]-x*a-y*b;
+if(h<r*q)r=h/q;
+}
+}
+return r;
+}
+const PRLEN=154;
+function acinarCell(m,seed,id){
+const p=profiles,k=(seed&15)*80,pan=seed===189,x=p[m+4],y=p[m+5];
+p[m+150]=1e6;
+if(p[m+6]<14||h2(id,0,1141)>(pan?0.33:0.84))return;
+const j=hi(id,0,1142)&7;
+for(let t=0;t<(pan?3:8);t++){
+const face=k+6+3*((j+3*t)&7),a=sides[face],b=sides[face+1];
+const r=pan?1.7+mn(3.1,0.13*p[m+6])*(0.04+1.34*h2(vI,vJ,712)):sides[face+2]-x*a-y*b-2.24;
+const u=x+r*a,v=y+r*b;
+let ok=true;
+for(let z=m+24;z<p[m+7];z+=7){
+const dx=u-p[z],dy=v-p[z+1];
+const normal=dx*a+dy*b,tangent=dy*a-dx*b;
+if(pan?dx*dx+dy*dy<47:normal*normal+0.35*tangent*tangent<20){ok=false;break}}
+if(!ok)continue;
+for(let z=k+6;z<k+78;z+=3){
+const clearance=pan?8.1:3.4+2.68*abs(sides[z]*b-sides[z+1]*a);
+if((pan||z!==face)&&sides[z+2]-u*sides[z]-v*sides[z+1]<clearance){ok=false;break}}
+if(!ok)continue;
+p[m+150]=u;p[m+151]=v;p[m+152]=a;p[m+153]=b;return}
+}
+function fitProfile(m,seed,kind){
+const k=(seed&15)*80,p=profiles,c=profDir,t=profTmp;
+p[m]=seed;p[m+1]=vI;p[m+2]=vJ;p[m+3]=kind;
+let sx=0,sy=0,area=0;
+for(let j=0;j<16;j+=2){
+const u=c[j],v=c[(j+12)&15],r=contourRay(k,u,v,0,0);
+sx+=u*r*r*r;sy+=v*r*r*r;area+=r*r;
+}
+const x=p[m+4]=sx*0.62/area,y=p[m+5]=sy*0.62/area;
+for(let j=0;j<16;j++)t[j]=contourRay(k,c[j],c[(j+12)&15],x,y);
+const depth=kind===0?9.43:kind===1?7.48:kind===3||kind===5?3.5:5.6;
+let avg=0,len=0;
+for(let j=0;j<16;j++){
+const r=0.5*t[j]+0.25*(t[(j+15)&15]+t[(j+1)&15]);
+p[m+8+j]=r;avg+=r;
+const d=mx(1.5,r-depth);
+t[16+j]=c[j]*d;t[32+j]=c[(j+12)&15]*d;
+}
+p[m+6]=avg/16;
+for(let j=0;j<16;j++){
+const next=(j+1)&15;
+len+=hyp(t[16+j]-t[16+next],t[32+j]-t[32+next]);t[48+j]=len;
+}
+const id=hi(vI,vJ,seed+790),step=kind===0?16.9:kind===1?12.4:kind===4?9.8:13.3;
+const cap=kind===5?hi(vI,vJ,1144)&15:0;
+const n=mn(18,mx(2,Math.round(len/step*(0.78+0.44*h2(id,0,703))))),phase=h2(id,0,704);
+let end=m+24,j=0;
+for(let i=0;i<n;i++){
+const s=(i+0.18+0.64*phase+0.34*(h2(id,i,705)-0.5))*len/n;
+while(j<15&&t[48+j]<s)j++;
+const prev=j?t[47+j]:0,f=(s-prev)/(t[48+j]-prev),next=(j+1)&15;
+const dx=t[16+next]-t[16+j],dy=t[32+next]-t[32+j];
+const flat=kind===3||kind===5&&cos(TAU*(j+f-cap)/16)<0.74;
+const turn=atan2(-dx,dy),off=(h2(id,i,706)-0.5)*(kind===0?5.5:flat?1.35:3.2);
+let nx=x+t[16+j]+f*dx+off*cos(turn),ny=y+t[32+j]+f*dy+off*sin(turn);
+const ang=turn+(flat?0.3:1.5)*(h2(id,i,707)-0.5),sz=0.79+0.37*h2(id,i,708);
+const a=(flat?1.26:kind===0?2.98:2.59)*sz,b=(flat?3.34:kind===0?3.21:2.94)*(0.89+0.21*h2(id,i,709));
+let near=1e9,second=1e9,face=k+6;
+for(let z=k+6;z<k+78;z+=3){
+const d=sides[z+2]-nx*sides[z]-ny*sides[z+1];
+if(d<near){second=near;near=d;face=z}else if(d<second)second=d;
+}
+const soft=seed===90?17:10,bend=mx(0,soft+near-second);
+const inset=(flat?2.28:0.97+mx(a,b))-near+0.25*bend*bend/soft;
+if(inset>0){nx-=inset*sides[face];ny-=inset*sides[face+1]}
+let keep=true;
+for(let u=m+24;u<end;u+=7)if((nx-p[u])*(nx-p[u])+(ny-p[u+1])*(ny-p[u+1])<37)keep=false;
+if(!keep||inset>4)continue;
+p[end++]=nx;p[end++]=ny;p[end++]=a;p[end++]=b;
+p[end++]=cos(ang);p[end++]=sin(ang);p[end++]=(1.25+0.62*h2(id,i,710))/sz;
+}
+p[m+7]=end;
+if(kind===2||kind===3||kind===5)acinarCell(m,seed,id);
+}
+let profDx=0,profDy=0;
+function profileN(seed,kind,px){
+if(!profiles){
+profiles=new Float32Array(128*PRLEN);profDir=new Float64Array(16);profTmp=new Float64Array(64);
+for(let i=0;i<16;i++)profDir[i]=cos(TAU*i/16);
+}
+const m=((vI+vJ*17)&127)*PRLEN,p=profiles;
+if(p[m]!==seed||p[m+1]!==vI||p[m+2]!==vJ||p[m+3]!==kind)fitProfile(m,seed,kind);
+const x=vDx-p[m+4],y=vDy-p[m+5];
+profX=x;profY=y;profR=hyp(x,y);profMean=p[m+6];
+if(kind<2||kind===4){
+const a=atan2(y,x)*16/TAU,j=floor(a);
+profWall=mix(p[m+8+(j&15)],p[m+8+((j+1)&15)],a-j);
+}
+if(px>=5)return 0;
+const end=p[m+7];
+let stain=0;
+for(let u=m+24;u<end;u+=7){
+const dx=vDx-p[u],dy=vDy-p[u+1];
+if(dx*dx+dy*dy<40){
+const n=nucl(dx,dy,p[u+2],p[u+3],p[u+4],p[u+5],px,p[u+6],kind<2?0.56:0.39);
+if(n>stain){stain=n;if(seed===90){profDx=dx;profDy=dy}}}
+}
+return stain;
+}
+function acinarRoom(seed,u,v,o){
+const k=(seed&15)*80,x=sides[k+78]+u,y=sides[k+79]+v;
+if(seed===189){
+voroB(x,y,2600,0.85,180);if(vB<36)return false;
+voro(x,y,1150,0.9,183);if(h2(vI,vJ,184)<0.6&&vF<55+80*h2(vI,vJ,185)+24)return false;
+return sdf(o.sh,x/1000,y/1000)<-0.04;
+}
+voroB(x,y,2400,0.85,402);if(vB<34)return false;
+if(o.fat!==0){
+voroB(x,y,78,0.9,404);
+if(vB<10||h2(vI,vJ,405)<(o.fat===undefined?0.2:o.fat)*1.2)return false}
+return sdf(o.sh,x/1000,y/1000)<-0.07;
+}
+function acinarSection(x,y,px,b,seed,duct,muc,o){
+const pan=seed===189;
+if(b<=0.65){oE+=0.42;oH+=0.078;return}
+const hn=px<4||duct?profileN(seed,duct?4:muc===2?5:muc?3:2,px)*sstep(0.66,1.73,b):0;
+const f=h2(vI,vJ,712),w=det(px,1.5,4),grain=speck(x*0.57,y*0.57)*secFibre;
+const margin=line(abs(b-0.94),0.45,px+0.66);
+let e,h;
+if(duct){
+gLab=pan?'Intralobular duct':'Striated duct';
+const d=mx(profR-0.41*profMean-0.64*(profWall-profMean)+1.07*speck(x*0.23,y*0.23),5.6-b);
+const wall=aa(d,px+0.7);
+e=0.033+wall*((pan?0.47:0.81)+0.12*grain);
+h=wall*0.065+mix(0.135*wall,hn,w)*sstep(-1.2,0.5,d);
+if(o.sal&&b<5&&px<1.25){
+const n=Math.round(4.4*profMean);
+e+=0.12*cos(n*atan2(profY,profX)+0.8*grain)*sstep(5,2,b)*det(px,0.35,1.25)
+}
+}else{
+const wall=px>=4?0.987:aa(mx(profR-mn(3.1,0.13*profMean)*(0.04+1.34*f)+0.82*grain,5-b),px+1.23);
+const tint=speck(x*0.148+83,y*0.148);
+const basal=sstep(10.7,3.15,b+1.65*tint+1.1*grain);
+if(muc){
+gLab='Mucous acinus';
+e=0.045+wall*(0.082+0.042*basal+0.059*tint+0.039*grain);
+h=0.018+0.033*basal+mix(0.072,hn,w);
+if(muc===2){
+let m=0;
+if(w){
+const a=hi(vI,vJ,1144)&15,c=(profX*profDir[a]+profY*profDir[(a+12)&15])/mx(1,profR);
+m=sstep(0.49,0.7,c)*aa(mn(10,0.55*profMean)*(2*c-1)-b+0.8*grain,px+0.7);
+if(m*w>0.5)gLab='Serous demilune'
+}
+e+=mix(0.066,m*(0.47+0.13*tint+0.1*grain),w);
+h+=mix(0.044,m*(0.15+0.2*basal),w)
+}
+}else{
+gLab=pan?'Pancreatic acinus':'Serous acinus';
+const apical=1-basal;
+e=0.062+wall*((pan?0.512:0.47)+apical*(pan?0.51:0.26)+0.174*tint+0.196*grain+0.207*(f-0.5));
+h=wall*((pan?0.052:0.133)+basal*(pan?0.341:0.28))+mix(0.131,hn,w);
+}
+if(w){
+const p=profiles,k=((vI+vJ*17)&127)*PRLEN+150,dx=vDx-p[k],dy=vDy-p[k+1];
+if(dx*dx+dy*dy<45&&acinarRoom(seed,p[k],p[k+1],o)){
+const a=p[k+2],c=p[k+3],r=dx*a+dy*c,s=dy*a-dx*c;
+if(pan){
+const cell=aa((1-hyp(r/3.45,s/4.81))*3.45,px);
+if(cell>0){
+const z=nucl(r,s,1.98,2.94,1,0,px,1.08,0.61);
+e=mix(e,0.215+0.072*grain,cell*w);
+h=mix(h,0.048+z,cell*w);
+if(cell*w>0.5)gLab='Centroacinar cell'}
+}else{
+const z=nucl(r,s,1.04,4.08,1,0,px,2.18,0.17);
+e+=0.18*w*aa((1-hyp(r/1.47,s/5.9))*1.47,px);
+h+=z*w;
+if(nM*w>0.5)gLab='Myoepithelial cell'}
+}
+}
+}
+oE+=e+0.136*margin;oH+=h+0.071*margin;
+}
+function squamousNoise(u,d){return 2*vnoise(u,d,9486)-1}
+function keratinSheets(u,d,t,px,loose){
+if(px>=32){oE=0.81-0.1*loose;oH=0.046;return}
+const z=t+loose*(26*squamousNoise(u/76,d/83)+9*squamousNoise(d/29,u/34))+
+1.7*squamousNoise(u/12,d/13)+0.48*speck(d/6,u/5),
+bank=squamousNoise(u/182+z/41,d/196-z/29),
+open=squamousNoise(d/91-z/16,u/98+z/19)+0.42*bank+0.26*speck(u/39,d/38+z/7);
+let eos=0.857+0.25*bank-0.16*open-0.05*loose,split=sstep(0.57,0.84,open)*loose;
+if(px<7){
+const w=det(px,0.8,7),
+bend=z+2.6*speck(u/24+z/16,d/36)+0.56*speck(d/9-z/8,u/11),
+flakes=speck(d/28+bend/5.8,u/47-bend/6.4),
+seam=speck(u/29+bend/4.3,d/21-bend/4.1)+0.38*flakes,
+sharp=speck(d/17-bend/2.1,u/14+bend/2.7);
+split=mx(split,w*sstep(0.49,0.79,seam+0.39*sharp)*loose);
+eos+=w*(0.093+0.05*loose+0.25*flakes-0.16*seam+0.254*sharp+
+0.18*det(px,0.4,2.9)*speck(u/8+bend/1.14,d/13-bend/1.6))
+}
+const balance=det(px,8,32);
+oE=mix(0.81-0.1*loose,mx(0.04,eos)*(1-0.94*split),balance);
+oH=mix(0.046,(0.046+0.027*bank)*(1-0.84*split),balance)
+}
+function pearlDepth(u,v,r){
+return hyp(u+0.11*v+2.5*sin(v/11),1.09*v+3.1*sin(u/14))-r
+}
+function sccPearl(u,v,px,r,d){
+const rad=d+r,w=det(px,1,5);
+if(d<0){
+keratinSheets(0.69*u,0.69*v,1.21*rad+0.044*v,px,0.075);
+oE=mx(0.68,oE+0.104);oR=0.065;
+gLab='Squamous cell carcinoma · keratin pearl';return
+}
+const outer=d>7,k=outer?1:0,mid=outer?11.5:3.5,n=Math.round(TAU*(r+mid)/14);
+let h=0;
+if(w){
+const angle=atan2(v,u)+k*3*TAU/n,i=floor((angle/TAU+0.5)*n),
+seed=floor(r)*2+k,z=h2(i,seed,9536);
+if(z>(outer?0.12:0.29)){
+const offset=(h2(i,seed,9537)-0.5)*1.84;
+h=ringN(angle,rad,d,mid+offset,n,(1.28+0.83*k)*(0.74+0.41*z),3.4+1.42*z,px,1.63+0.55*z,0.43,seed)
+}
+}
+const flank=d-mid;
+oH=mix(0.196+0.078*k,0.093+h,w);
+oE=mix(0.668-0.12*k,0.78-0.12*k-0.25*line(abs(flank),0.44,px)-0.15*mn(1,h),w)
+}
+function sccCells(u,v,px,margin,edge,pearls,label,mode=0,mature=0){
+gLab=label;
+let gap=1e6,near;
+for(let i=0;i<pearls.length;i++){
+const p=pearls[i],a=u-p[0],b=v-p[1],r=p[2];
+if(abs(a)>r+36||abs(b)>r+36)continue;
+const d=pearlDepth(a,b,r)-16;
+if(d<=0){sccPearl(a,b,px,r,d+16);return}
+if(d<gap){gap=d;near=p}
+}
+const ka=mode===2,outer=ka?sstep(65,7,margin):mix(sstep(65,7,margin),1,mode),
+tint=vnoise(u/66,v/53,9411)-0.5,w=det(px,1.1,6);
+oH=(ka?0.122+0.117*outer:0.277+0.158*outer)+0.087*tint;
+oE=(ka?0.297+0.102*outer:0.51-0.16*outer)-0.09*tint;
+if(mature){oH=mix(oH,0.18,mature);oE=mix(oE,0.562,mature)}
+oY=(ka?0.009:0.024)*(1-w);
+if(!w)return;
+const size=ka?17.8:12.85;
+unitBorder(u,v,size,0.81,9412,2.7);
+const z=h2(vI,vJ,9413),f=h2(vI,vJ,9414),kind=h2(vI,vJ,9415),
+fit=cellInr(vI,vJ,size,0.81,9412)-0.24,
+a=mn(fit,ka?2.9+1.1*z:mix(3.25+2.74*z+0.48*outer,2.88,mature)),dx=vDx,dy=vDy,
+x=u-dx,y=v-dy,grain=speck(u/3.8,v/4.1);
+const radius=vF,i=vI,j=vJ;
+let h=0,clear=margin>17||edge(x,y)>a+0.48;
+if(clear&&gap<17){
+const t=x-near[0],b=y-near[1];
+clear=pearlDepth(t,b,near[2])>16+1.32*a
+}
+const red=!ka&&mature<0.4&&kind<0.041&&fit>3&&clear;
+if(a>1.36&&clear&&radius<a+px){
+const angle=PI*h2(i,j,9416)*(1-mature),c=cos(angle),s=sin(angle);
+if(red)h=nucl(dx,dy,2,1.68,c,s,px,2.85,0.08);
+else if(!ka&&mature<0.4&&kind>0.981&&a>3.5){
+const t=(dx*c+dy*s)/a,b=(dy*c-dx*s)/a,
+arm=hyp(abs(t)-0.43+0.32*b*b,0.43*b);
+h=3.1*aa(a*(0.272-arm+0.161*speck(t*4,b*6)),px);
+if(radius<a&&px<2)gLab=(mode>0.5?label:'Squamous cell carcinoma')+' · mitotic figure'
+}else h=nucl(dx,dy,a,a*(ka?0.84:mix(0.57+0.39*f,0.62,mature)),c,s,px,ka?1.86:1.72+0.84*z,ka?0.49:0.18+0.71*f)
+}
+const rim=line(vBS,ka?0.48:0.59,px+0.24),
+bridge=det(px,0.34,0.95)*sstep(0.13,0.48,speck(u*1.24,v*1.24)),
+eos=ka?0.31+0.107*outer:mix(0.587-0.152*outer,0.638,mature),
+base=ka?0.043+0.117*outer:mix(0.127+0.106*outer,0.101,mature);
+const body=red?sstep(0,1.15,mn(vBS,fit+1.4-radius)):0;
+oH=mix(oH,mix(base,0.056,body)+0.052*grain+0.066*tint+h,w)-0.084*w*(1-w);
+oE=mix(oE,mix(eos,1.14,body)+0.22*(z-0.5)+0.1*grain-0.13*mn(1,h)+rim*(ka?0.17:0.29*bridge-0.25),w);
+if(red){
+oR=0.25*w*body;
+if(px<2&&body>0.5)gLab=(mode>0.5?label:'Squamous cell carcinoma')+' · dyskeratosis'
+}
+}
+function sccFront(u,v,d){
+if(abs(d)>=12)return d;
+const r=voro(u,v,12.85,0.81,9412);
+return d+sstep(12,3,abs(d))*(0.71*(5.1-mn(10,r))+0.72*(vnoise(u/4,v/4,9447)-0.5))
+}
+function sccStroma(u,v,px,distance,edge,infiltrating=true){
+gLab='Squamous cell carcinoma · desmoplasia';
+const zone=sstep(148,22,distance),w=det(px,1.3,6),
+patch=sstep(0.19,0.77,vnoise(u/97,v/82,9417));
+fibro(u,v,px,(0.66-0.19*zone)*(1-0.043*sstep(3,7,px)),9418);
+if(px<5&&oH>FIBH){
+if(infiltrating){
+if(distance<78||distance<98&&edge(u-vDx,v-vDy)>-88)oH=FIBH
+}else if(distance<19&&edge(u-vDx,v-vDy)>-8)oH=FIBH
+}
+if(infiltrating&&distance<68){
+const wrap=sstep(68,4,distance)*(0.63+0.37*patch),fine=det(px,1.7,11),
+t=fine?distance+4*speck(u/49,v/57)+1.3*speck(u/13,v/21):0,
+weave=fine?fine*(0.31*speck(t/4.3,21+u/64)+0.21*speck(t/2.5,v/38)+0.086*speck(u/7,v/7)):0;
+oE=mix(oE,0.57+weave,wrap);
+if(fine&&distance<4)oE*=1-sstep(4,0.3,distance)*fine*(0.27+0.23*speck(u/16,v/14));
+oH+=wrap*(0.021+0.038*(1-w))
+}
+oH+=(0.039+0.189*patch)*zone*(1-w);
+if(!w)return;
+voro(u,v,9.56,0.75,9419);
+const a=u-vDx,b=v-vDy,dx=vDx,dy=vDy,dice=h2(vI,vJ,9420),i=vI,j=vJ;
+if(vF>4+px||dice>0.87)return;
+const d=edge(a,b);
+if(d> -4.6)return;
+if(infiltrating&&d> -63&&dice<0.30*sstep(-63,-9,d)){
+const nx=edge(a+7,b)-d,ny=edge(a,b+7)-d,len=hyp(nx,ny)||1,
+r=mn(4.35,cellInr(i,j,9.56,0.75,9419));
+oH+=w*nucl(dx,dy,r,r*0.36,-ny/len,nx/len,px,1.52+0.58*h2(i,j,9451),0.32);
+return
+}
+if(dice>sstep(-148,-22,d)*(0.13+0.74*sstep(0.19,0.77,vnoise(a/97,b/82,9417))))return;
+const r=mn(3.1,cellInr(i,j,9.56,0.75,9419));
+oH+=w*nucl(dx,dy,r,0.94*r,1,0,px,2.4,0.18);
+if(nM>0.5)gLab='Squamous cell carcinoma · stromal lymphocyte'
+}
+// Parse once into arithmetic on positional arguments. The token limit bounds
+// nesting and evaluation cost. No input is interpreted as JavaScript.
+function compileExpression(text,names=[]){
+  if(text.length>160)throw Error('Keep the formula to 160 characters or fewer.');
+  const tokens=text.match(/(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?|[a-zA-Z_]\w*|\S/g)||[];
+  if(tokens.length>64)throw Error('Simplify the formula to 64 terms and symbols or fewer.');
+  if(!tokens.length)throw Error('Enter a formula.');
+  const functions=new Map([
+    ['abs',Math.abs],['sqrt',Math.sqrt],['sin',Math.sin],['cos',Math.cos],
+    ['min',Math.min],['max',Math.max]
+  ]);
+  const operators=new Map([
+    ['+',[1,(a,b)=>a+b]],['-',[1,(a,b)=>a-b]],
+    ['*',[2,(a,b)=>a*b]],['/',[2,(a,b)=>a/b]],['^',[3,(a,b)=>a**b]]
+  ]);
+  let pos=0;
+  function finite(n){
+    if(!Number.isFinite(n))throw Error('Expected a finite number. Check for division by zero, overflow or a negative square root.');
+    return n
+  }
+  function expect(symbol){
+    if(tokens[pos++]!==symbol)throw Error('Expected “'+symbol+'”.')
+  }
+  function operand(){
+    const t=tokens[pos++];
+    if(!t)throw Error('The formula needs another number or variable.');
+    if(t==='('){
+      const inside=expression();
+      expect(')');
+      return inside
+    }
+    if(t==='+'||t==='-'){
+      const arg=expression(3); // A leading minus applies after exponentiation.
+      return t==='-'?values=>-arg(values):arg
+    }
+    if(/^(\d|\.\d)/.test(t)){
+      const n=finite(Number(t));
+      return ()=>n
+    }
+    if(!/^\w/.test(t))throw Error('Expected a number, variable or function.');
+    const index=names.indexOf(t);
+    if(index!==-1)return values=>finite(values[index]);
+    const fn=functions.get(t);
+    if(!fn)throw Error('Unknown name “'+t+'”.');
+    expect('(');
+    const first=expression();
+    if(t==='min'||t==='max'){
+      expect(',');
+      const second=expression();
+      expect(')');
+      return values=>fn(first(values),second(values))
+    }
+    expect(')');
+    return values=>finite(fn(first(values)))
+  }
+  function expression(level=1){
+    let result=operand();
+    while(operators.has(tokens[pos])){
+      const symbol=tokens[pos],[priority,op]=operators.get(symbol);
+      if(priority<level)break;
+      pos++;
+      // Powers group right to left. Equal precedence otherwise groups left to right.
+      const left=result,right=expression(symbol==='^'?priority:priority+1);
+      result=values=>finite(op(left(values),right(values)))
+    }
+    return result
+  }
+  const evaluate=expression();
+  if(pos!==tokens.length)throw Error('Expected an operator. Use * for multiplication.');
+  return (...values)=>evaluate(values)
+}
+if(typeof module!=='undefined')module.exports=compileExpression;
+
+// These are cutaways of the slide's fine-scale drawing rules. Coordinates
+// are in µm relative to the field centre. Keep the same grid cells in view
+// as the spacing changes, and the same cell identities at every step.
+function layout(x,y,px,pitch,stage){
+  const dot=aa(0.045*pitch-vF,px);
+  if(stage===1){
+    const grid=mn(abs(x/pitch-Math.round(x/pitch)),abs(y/pitch-Math.round(y/pitch)))*pitch;
+    oH=1.9*dot+0.26*line(grid,0.005*pitch,px);
+    gLab=dot>0.5?'Seed point':'Grid'
+  }else{
+    oE=0.09+0.34*h2(vI,vJ,204);
+    oH=1.9*dot+1.1*line(vB,0.006*pitch,px);
+    gLab=dot>0.5?'Seed point':'Voronoi cell'
+  }
+}
+
+// thyroid() in 04_tissues_organs.js, away from the capsule and septa.
+function thyroidField(p,equation){
+  const size=p.spacing,jitter=p.jitter/100;
+  // Sample the equation at 256 levels of the cell's random variable.
+  // This also validates every possible input before drawing any pixels.
+  const heights=Float64Array.from({length:256},(_,i)=>mx(3,mn(30,equation(p.height,i/255))));
+  // cellInr's small engine cache assumes a fixed jitter for each grid.
+  ciS.fill(-1);
+  return function(x,y,px,stage){
+    x-=22000*size/235;y+=270000*size/235;
+    if(stage<=2){
+      unitBorder(x,y,size,jitter,105);
+      return layout(x,y,px,size,stage)
+    }
+    roundUnit(x,y,size,jitter,105,51*size/235);
+    const i=vI,j=vJ,h=h2(i,j,106),inr=cellInr(i,j,size,jitter,105);
+    // Pull corners back further where the radius exceeds the nearest side.
+    const excess=mx(0,vF-inr),depth=vBS-0.6*excess*excess/inr-3.7;
+    const angle=atan2(vDy,vDx);
+    const wall=heights[floor(256*h)];
+    if(depth<0){
+      gLab='Interfollicular stroma';
+      oE=0.27+0.16*speck(x*0.052+y*0.068,y*0.26-x*0.19);oH=0.05;
+      if(stage===4&&vB<3.1){
+        gLab='Capillary';oE=0.09;oH=0.01;
+        const t=abs(x*vNy-y*vNx)/9,k=floor(t),z=hi(k,0,113);
+        if((z&255)<114)oR=1.4*redCut(9*(t-k-0.5)+(h2(k,0,114)-0.5)*1.65,vB,px,2.9,z,0.84);
+      }
+    }else if(depth<wall){
+      // Divide the lining into angular slots. Each one gets one basal nucleus.
+      const n=mx(6,Math.round(TAU*(inr*1.12-3.7-wall*0.5)/7.4));
+      const t=(angle/TAU+0.5)*n,k=floor(t)%n,f=t-floor(t),arc=TAU*vF/n,seed=i*31+j;
+      const shift=(h2(k,seed,91)-0.5)*mn(1.4,0.17*arc);
+      const u=(f-0.5)*arc-shift,v=depth-wall*(0.46+0.08*(h2(k,seed,92)-0.5));
+      oH=0.14+nucl(v,u,mn(2.9,wall*0.37),mx(0.5,mn(2.85,0.4*arc)),1,0,px,1.79,0.45);
+      oE=0.58-0.2*line(mn(f,1-f)*arc,0.32,px)+0.22*line(wall-depth,0.5,px);
+      gLab=nM>0.5?'Follicular cell nucleus':'Follicular epithelium'
+    }else if(stage===4){
+      const density=0.66*h2(i,j,107)+0.34*(1-h);
+      const fill=h<0.4?aa(depth-wall-1.5-5*vnoise(cos(angle)*2+i,sin(angle)*2+j,110),px):1;
+      oE=mix(0.02,0.42+0.5*density,fill);oH=(0.03+0.05*h)*fill;
+      gLab='Colloid'
+    }else gLab='Follicle lumen'
+  }
+}
+
+// fatSeed() and fat() in 01_core.js and 03_tissues_basic.js. Adjust
+// the rounding of each corner and the thin rim around the empty vacuole.
+function adiposeField(p,equation){
+  const size=p.spacing,rim=p.rim;
+  const angles=Float64Array.from({length:256},(_,i)=>equation(i/255,PI)%TAU);
+  return function(x,y,px,stage){
+    x-=63700*size/84;y+=692500*size/84;
+    voroB(x,y,size,0.9,11,p.rounding);
+    if(stage<=2)return layout(x,y,px,size,stage);
+    const d=vBS,membrane=line(d-rim/2,rim/2,px),stroma=aa(-d,px);
+    oE=0.03+0.8*membrane+0.29*stroma;oH=0.04*stroma;
+    gLab=d<0?'Connective tissue':d<rim?'Cytoplasmic rim':'Empty lipid space';
+    if(stage===4&&d>rim-px&&d<rim+4+px){
+      const angle=angles[hi(vI,vJ,12)>>>24];
+      const arc=abs(wrapA(atan2(vDy,vDx)-angle))*vF;
+      oH+=1.9*aa((1-hyp((d-rim-1.05)/1.5,arc/6.5))*1.5,px);
+      if(oH>0.9)gLab='Adipocyte nucleus'
+    }
+  }
+}
+
+// Use the slide's own pearl contour, keratin sheets, flattened cells
+// and surrounding squamous carcinoma (08scc.js), isolated from the nest.
+function pearlField(p,equation){
+  const radius=p.radius,ratio=mx(0.55,mn(1.6,equation(radius,p.stretch)/radius));
+  const pearls=[[0,0,radius]];
+  return function(x,y,px,stage){
+    const u=x/ratio,d=pearlDepth(u,y,radius);
+    if(stage===1){
+      oH=1.8*aa(1.6-hyp(u,y),px)+1.1*line(abs(d),0.65,px);
+      oE=0.17*aa(-d,px);gLab='Pearl outline'
+    }else if(stage===4){
+      sccCells(u,y,px,100,null,pearls,'Squamous cell carcinoma',0,p.maturity/100);
+      if(d<0)gLab='Keratin pearl';
+      else if(d<=16)gLab='Flattened squamous cells'
+    }else if(d<0||stage===3&&d<=16){
+      sccPearl(u,y,px,radius,d);
+      gLab=d<0?'Keratin pearl':'Flattened squamous cells'
+    }else gLab='Surrounding field'
+  }
+}
+
+// Red cells only, adapted from scdBlood and scdCrescent in 08scd_blood.js.
+// Keep the grid anchored at the guided finding as its spacing changes.
+function bloodField(p,equation){
+  const step=p.spacing,threshold=207*p.sickled/100;
+  const cx=-14975.3,cy=548080.8,u0=(0.8*cx+0.6*cy)/7.37,v0=(0.8*cy-0.6*cx)/7.37;
+  // One byte of the cell's hash selects its bend. Evaluate the editable
+  // expression once for each possible value, outside the pixel loop.
+  const bends=Float64Array.from({length:256},(_,i)=>mx(0,mn(6,equation(p.bend,i/255))));
+
+  function crescent(u,v,px,k){
+    const half=5.18+1.62*((k>>>8)&255)/255,t=u/half;
+    const bend=(k&1?1:-1)*bends[(k>>>16)&255],across=v-bend*(t*t-0.32);
+    const thick=1.43+0.75*(k>>>24)/255;
+    redSection.edge=mn(half-abs(u),thick*(1-t*t)*(1+0.31*t*((k&2)?1:-1))-abs(across));
+    redSection.mask=aa(redSection.edge,px+0.16);
+    return redSection.mask*(0.96+0.08*((k>>>2)&63)/63-0.18*sstep(0.9,0,hyp(t,across/thick))+
+      0.094*speck(u*0.92,v*0.92)*det(px,0.42,1.3))
+  }
+
+  return function(x,y,px,stage){
+    const u=u0+(0.8*x+0.6*y)/step,v=v0+(0.8*y-0.6*x)/step;
+    // Leave enough room for the tips even at the maximum bend.
+    const reach=stage===1?0:(8.2+px)/step,i1=floor(u+reach),j1=floor(v+reach);
+    let first=-1e6,second=-1e6,r=0;
+    gLab='Plasma';
+    for(let j=floor(v-reach);j<=j1;j++)for(let i=floor(u-reach);i<=i1;i++){
+      const h=hi(i,j,12800),z=h>>>24;
+      if(z>=207)continue;
+      const dx=(u-i-0.5-((h&4095)/4096-0.5)*0.76)*step,
+        dy=(v-j-0.5-(((h>>>12)&4095)/4096-0.5)*0.76)*step;
+      if(stage===1){r=aa(0.5-hyp(dx,dy),px);continue}
+      const sickle=stage>=3&&z<threshold,limit=(sickle?8.2:4.9)+px;
+      if(dx*dx+dy*dy>limit*limit)continue;
+      const k=hi(i,j,12801),a=(k>>>2)&63,c=redAngles[a+32],s=redAngles[a];
+      const shade=sickle?crescent(dx*c+dy*s,dy*c-dx*s,px,k):redFree(dx,dy,px,3.14+0.86*(k>>>24)/255,k);
+      // The deeper profile wins an overlap. Lighten the seam between two cells.
+      const d=redSection.edge;
+      if(d>first){
+        second=first;first=d;
+        r=stage===4?shade:0.79*redSection.mask;
+        if(d>0)gLab=sickle?'Sickled erythrocyte':'Erythrocyte'
+      }else if(d>second)second=d
+    }
+    if(stage===1){
+      const grid=mn(abs(u-Math.round(u)),abs(v-Math.round(v)))*step;
+      oH=1.8*r+0.22*line(grid,0.055,px);
+      gLab=r>0.5?'Cell centre':'Grid';
+      return
+    }
+    if(second> -0.45)r*=1-0.45*sstep(0.68,0,first-second);
+    if(stage===4){oE=0.118;oR=0.13-Math.log(1-0.73*c01(r))/0.82;oY=0.044*r}
+    else oR=r
+  }
+}
+
+// A control gives the key, label, unit, default, limits, increment and
+// the first step that uses it. Editing can advance to that step.
+const examples=[
+  {
+    name:'Thyroid follicles',field:thyroidField,width:980,link:'tour=extended&stop=thyroid',
+    steps:[
+      ['Seeds','Start with a square grid. Move each point off centre by a repeatable amount. Turn the jitter down to zero to see the grid.'],
+      ['Borders','Give each point all the pixels closer to it than to any other point. These polygons form a Voronoi diagram.'],
+      ['Lining','Round off the corners and divide each rim into tiny slots. Place one purple nucleus in each slot to make a single layer of follicular cells.'],
+      ['H&E','Fill the follicles with pink colloid and run capillaries between them. Haematoxylin darkens nuclei and eosin colours the surrounding tissue.']
+    ],
+    controls:[
+      ['spacing','Follicle spacing','µm',235,120,340,5,1],
+      ['jitter','Position jitter','%',85,0,95,1,1],
+      ['height','Base cell height','µm',6,4,20,0.5,3]
+    ],
+    variables:['height','r'],formula:'height + 4.6 * r',from:3,target:'Lining height (µm)',
+    hint:'Start with height and add a term that varies by follicle. Each keeps its own r from 0 to 1. The result stays within 3–30 µm.',
+    try:'height + 15 * r^2'
+  },
+  {
+    name:'Adipose tissue',field:adiposeField,width:490,link:'plane=coronal&x=-63.7&y=692.5&zoom=20',
+    steps:[
+      ['Seeds','Scatter one point in each square. These become the centres of fat cells. The spacing sets how many fit in the field.'],
+      ['Borders','Assign each pixel to its nearest centre. The resulting Voronoi polygons pack together without gaps.'],
+      ['Rims','Soften the corners where cells meet. Outline each cell with a thin rim of cytoplasm around the space left when processing removes the lipid.'],
+      ['H&E','Flatten a purple nucleus against each rim. Its angle varies from cell to cell. Try a constant angle to see every nucleus line up.']
+    ],
+    controls:[
+      ['spacing','Cell spacing','µm',84,45,135,1,1],
+      ['rounding','Corner rounding','µm',5,0,13,0.5,3],
+      ['rim','Rim thickness','µm',0.85,0.35,3,0.05,3]
+    ],
+    variables:['r','pi'],formula:'2 * pi * r',from:4,target:'Nucleus angle (radians)',
+    hint:'Each fat cell keeps a fixed number r from 0 to 1. Multiplying by 2 × pi spreads the nuclei around one full turn.',
+    try:'pi / 2'
+  },
+  {
+    name:'Sickle cell disease',field:bloodField,width:68,link:'case=scd&finding=sickled-cells',
+    steps:[
+      ['Seeds','Tilt a grid and shift one point within each occupied square. Empty squares leave space between red cells.'],
+      ['Discs','Cut the red cells at different angles. A section through the face of a disc looks rounder than one that cuts across its edge.'],
+      ['Bending','Stretch some cells along a curved axis and taper both ends. The percentage sets the chance of drawing a sickled cell at each site.'],
+      ['H&E','Vary the shading of haemoglobin to reveal pale centres and darker rims. This example isolates red cells in the vena cava.']
+    ],
+    controls:[
+      ['spacing','Cell spacing','µm',7.37,6,12,0.01,1],
+      ['sickled','Sickling probability','%',18,0,100,1,3],
+      ['bend','Bend factor','×',1,0,1.5,0.05,3]
+    ],
+    variables:['bend','r'],formula:'bend * (0.95 + 3.18 * r)',from:3,target:'Bend amplitude (µm)',
+    hint:'The factor bend scales the curve. Each cell has a fixed number r from 0 to 1, so some bend more than others. The result stays within 0–6 µm.',
+    try:'bend * 5'
+  },
+  {
+    name:'Keratin pearl',field:pearlField,width:280,link:'case=tonguescc&finding=keratin-pearl',
+    steps:[
+      ['Outline','Start with a circle. Shift its coordinates with two gentle waves to make an irregular outline for a keratin pearl.'],
+      ['Keratin','Use distance from the centre to stack thin, wavy sheets of keratin. The compact pink whorl contains no nuclei.'],
+      ['Rings','Wrap two rows of flattened squamous cells around the keratin. Turn their long nuclei so they follow the edge of the pearl.'],
+      ['H&E','Fill the surrounding nest with squamous carcinoma cells. Their nuclei vary in size and shape, in contrast to the flat cells against the pearl.']
+    ],
+    controls:[
+      ['radius','Pearl radius','µm',42,18,65,1,1],
+      ['stretch','Horizontal stretch','×',1,0.6,1.5,0.05,1],
+      ['maturity','Cell maturation','%',0,0,100,1,4]
+    ],
+    variables:['radius','stretch'],formula:'radius * stretch',from:1,target:'Horizontal radius (µm)',
+    hint:'Use radius to set the size and stretch to change the width of the whorl and its neighbours. The width stays between 0.55 and 1.6 times the original.',
+    try:'radius / stretch + 12'
+  }
+];
+
+const $=id=>document.getElementById(id);
+const canvas=$('field'),formula=$('formula'),part=$('part');
+let example,params,stage,zoom,playTimer,frame,refine,inspect,lastValid;
+// The fragment describes the visitor's place on the full slide.
+for(const link of document.querySelectorAll('#back,.brand'))link.hash=location.hash;
+const defaults=ex=>Object.fromEntries(ex.controls.map(([key,,,value])=>[key,value]));
+
+// One section sample, using the H&E transmission coefficients from 09_api.js.
+// Intermediate drawings show selected components without the section grain.
+function raster(draw,step,width,height,span){
+  const image=new ImageData(width,height),data=image.data,px=span/width;
+  sectionLevel(px);
+  function sample(x,y){
+    gX=(x+0.5-width/2)*px;gY=(y+0.5-height/2)*px;gP=px;
+    oH=oE=oR=oY=0;gLab='';
+    draw(gX,gY,px,step)
+  }
+  let row=0;
+  return {
+    image,
+    label(x,y){sample(floor(x*width),floor(y*height));return gLab},
+    rows(n){
+      const end=mn(height,row+n);
+      let offset=4*row*width;
+      for(;row<end;row++)for(let x=0;x<width;x++){
+        sample(x,row);
+        if(step===4)sectionStain(gX,gY);
+        data[offset++]=250*exp(-(0.65*oH+0.045*oE+0.06*oR+0.10*oY));
+        data[offset++]=248*exp(-(0.70*oH+0.85*oE+0.82*oR+0.35*oY));
+        data[offset++]=250*exp(-(0.29*oH+0.47*oE+0.70*oR+0.85*oY));
+        data[offset++]=255
+      }
+      return row===height
+    }
+  }
+}
+function paint(target,image){
+  target.width=image.width;target.height=image.height;
+  target.getContext('2d').putImageData(image,0,0)
+}
+// A partial edit must not freeze step, zoom or slider changes. If the last
+// good expression also fails with the new inputs, use this example's default.
+function drawing(){
+  const make=text=>example.field(params,compileExpression(text,example.variables));
+  let draw;
+  try{
+    draw=make(formula.value);
+    lastValid=formula.value;
+    $('error').hidden=true
+  }catch(error){
+    try{draw=make(lastValid)}
+    catch{lastValid=example.formula;draw=make(lastValid)}
+    $('error').textContent=error.message+' Using '+lastValid+'.';
+    $('error').hidden=false
+  }
+  formula.setAttribute('aria-invalid',!$('error').hidden);
+  return draw
+}
+
+// Show a small rendering while a slider is moving. Draw the full resolution
+// in short batches, swapping it in only when the whole field is ready.
+function redraw(){
+  cancelAnimationFrame(frame);
+  clearTimeout(refine);
+  canvas.setAttribute('aria-busy','true');
+  part.hidden=true;inspect=null;
+  frame=requestAnimationFrame(()=>{
+    const draw=drawing(),span=example.width/zoom,ratio=canvas.clientHeight/canvas.clientWidth;
+    const preview=raster(draw,stage,256,Math.round(256*ratio),span);
+    preview.rows(preview.image.height);
+    paint(canvas,preview.image);
+    const length=[1,2,5,10,20,50,100,200].filter(n=>n<=span*0.16).pop();
+    $('length').textContent=length+' µm';
+    $('bar').style.width=(length/span*canvas.clientWidth)+'px';
+
+    const width=mn(1280,Math.ceil(canvas.clientWidth*mx(devicePixelRatio,1.3)));
+    const full=raster(draw,stage,width,Math.round(width*ratio),span);
+    function batch(){
+      const start=performance.now();
+      while(!full.rows(8)){
+        if(performance.now()-start>10){refine=setTimeout(batch,0);return}
+      }
+      paint(canvas,full.image);
+      inspect=full.label;
+      canvas.setAttribute('aria-busy','false')
+    }
+    refine=setTimeout(batch,80)
+  })
+}
+function identify(event){
+  if(!inspect)return;
+  const rect=canvas.getBoundingClientRect();
+  part.textContent=inspect((event.clientX-rect.left)/rect.width,(event.clientY-rect.top)/rect.height);
+  part.hidden=!part.textContent
+}
+canvas.onpointermove=identify;
+canvas.onclick=identify;
+canvas.onpointerleave=()=>part.hidden=true;
+
+function pause(){
+  clearTimeout(playTimer);playTimer=null;
+  $('play').setAttribute('aria-pressed','false');
+  $('play').setAttribute('aria-label','Play steps');
+  $('play').querySelector('span').textContent='Play'
+}
+function showStep(n){
+  stage=n;
+  const [name,caption]=example.steps[n-1];
+  $('caption').textContent=caption;
+  canvas.setAttribute('aria-label',example.name+' · '+name+'. '+caption);
+  $('steps').querySelectorAll('button').forEach((button,i)=>button.setAttribute('aria-pressed',i===n-1));
+  redraw()
+}
+function advance(){
+  showStep(stage===4?1:stage+1);
+  if(stage===4)pause();
+  else playTimer=setTimeout(advance,3500)
+}
+$('play').onclick=()=>{
+  if(playTimer)return pause();
+  $('play').setAttribute('aria-pressed','true');
+  $('play').setAttribute('aria-label','Pause steps');
+  $('play').querySelector('span').textContent='Pause';
+  advance()
+};
+function magnify(z){
+  zoom=z;
+  $('zoom').textContent=z+'×';
+  $('out').disabled=z===0.5;
+  $('in').disabled=z===4
+}
+$('in').onclick=()=>{magnify(zoom*2);redraw()};
+$('out').onclick=()=>{magnify(zoom/2);redraw()};
+$('zoom').onclick=()=>{magnify(1);redraw()};
+function updateFormula(){
+  pause();
+  $('suggest').lastChild.textContent=formula.value===example.formula?'Try another':'Restore';
+  showStep(mx(stage,example.from))
+}
+formula.oninput=updateFormula;
+$('suggest').onclick=()=>{
+  formula.value=formula.value===example.formula?example.try:example.formula;
+  updateFormula()
+};
+
+function control([key,name,unit,value,min,max,step,from]){
+  const label=document.createElement('label'),row=document.createElement('span');
+  const output=document.createElement('span'),input=document.createElement('input');
+  output.className='value';
+  row.className='row';row.textContent=name;
+  input.type='range';input.min=min;input.max=max;input.step=step;input.value=value;
+  input.setAttribute('aria-label',name);
+  row.append(output);label.append(row,input);$('variables').append(label);
+  function reflect(){
+    const n=input.valueAsNumber;
+    input.style.setProperty('--pos',100*(n-min)/(max-min)+'%');
+    output.textContent=n+(unit==='µm'?' ':'')+unit;
+    input.setAttribute('aria-valuetext',output.textContent);
+    params[key]=n
+  }
+  input.oninput=()=>{pause();reflect();showStep(mx(stage,from))};
+  reflect()
+}
+function select(ex){
+  pause();example=ex;params=defaults(ex);magnify(1);
+  [...$('examples').children].forEach((button,i)=>button.setAttribute('aria-pressed',examples[i]===ex));
+  $('steps').replaceChildren();
+  ex.steps.forEach(([name],i)=>{
+    const button=document.createElement('button'),num=document.createElement('span');
+    num.textContent=i+1;
+    button.append(num,name);
+    button.onclick=()=>{pause();showStep(i+1)};
+    if(i)$('steps').append(document.createElement('i'));
+    $('steps').append(button)
+  });
+  $('variables').replaceChildren();
+  ex.controls.forEach(control);
+  $('target').textContent=ex.target;
+  $('hint').replaceChildren();
+  for(const word of ex.hint.split(/(\b[a-z]+\b)/)){
+    if(!ex.variables.includes(word))$('hint').append(word);
+    else{
+      const code=document.createElement('code');
+      code.textContent=word;$('hint').append(code)
+    }
+  }
+  $('suggest').lastChild.textContent='Try another';
+  formula.value=lastValid=ex.formula;
+  $('slide').href='index.html#'+ex.link;
+  showStep(4)
+}
+$('reset').onclick=()=>select(example);
+for(const ex of examples){
+  const button=document.createElement('button'),thumb=document.createElement('canvas');
+  const draw=ex.field(defaults(ex),compileExpression(ex.formula,ex.variables));
+  const field=raster(draw,4,84,84,ex.width*0.55);
+  field.rows(84);paint(thumb,field.image);
+  thumb.setAttribute('aria-hidden','true');
+  button.append(thumb,ex.name);
+  button.onclick=()=>select(ex);
+  $('examples').append(button)
+}
+select(examples[0]);
+new ResizeObserver(redraw).observe(canvas);
+
+})();
+</script>
+</body>
+</html>

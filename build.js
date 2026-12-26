@@ -1,5 +1,5 @@
-// Builds the single-file page.
-//   node build.js            build index.html and build/engine.js
+// Builds two independent, single-file pages.
+//   node build.js            build index.html, playground.html and build/engine.js
 //   node build.js --check    also verify that the built engine renders exactly what the plain source does
 //   node build.js --compare  only verify that, writing nothing (tools/check.js runs it beside the other checks)
 // Assembles the catalogue and the rendering engine, injects them into viewer.html,
@@ -94,7 +94,16 @@ const html=fs.readFileSync(path.join(here,'viewer.html'),'utf8')
   .replace('/*__LINKS__*/',()=>viewerFile('links.js'))
   .replace('/*__LIBRARY__*/',()=>viewerFile('library.js'))
   .replace('/*__ENGINE__*/',()=>engine).replace('/*__ATLAS__*/',()=>atlas);
-if(!compare)fs.writeFileSync(path.join(here,'index.html'),html);
+if(!compare){
+  fs.writeFileSync(path.join(here,'index.html'),html);
+  // Only the companion page includes these controls. Use the actual slide
+  // primitives without loading the anatomy, catalogue or viewer in the toy.
+  const read=file=>fs.readFileSync(path.join(here,'src',file),'utf8');
+  const shared=['01_core.js','08_section.js','08scc.js'].map(read).join('\n');
+  const demo=['expression','tissues','blood','examples','controls'].map(name=>read('playground/'+name+'.js')).join('\n');
+  const page=read('playground/page.html').replace('/*__PLAYGROUND__*/',()=>strip(shared)+'\n'+demo);
+  fs.writeFileSync(path.join(here,'playground.html'),page);
+}
 console.log('index.html',(html.length/1024).toFixed(0)+' KB','| engine',(engine.length/1024).toFixed(0)+' KB','|',slotted.names.length,'state variables in typed slots');
 
 if(compare||process.argv.includes('--check')){ // the built engine (typed slots, comments stripped) must render exactly what the plain source renders

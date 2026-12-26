@@ -1,6 +1,6 @@
 # Tools
 
-Run commands from the repository root. Node 22 is sufficient to build the slide and run the engine tests. `node build.js` writes the offline page `index.html` and the Node engine `build/engine.js`. Build before using a standalone renderer or browser test. The check runners build automatically.
+Run commands from the repository root. Node 22 is sufficient to build the slide and run the engine tests. `node build.js` writes the offline pages `index.html` and `playground.html` and the Node engine `build/engine.js`. Build before using a standalone renderer or browser test. The check runners build automatically.
 
 ## Browser and image tools
 
@@ -101,6 +101,8 @@ Run individual scripts from the root with `node tools/<script>`. In [check.js](c
 | `tests/performance.js` | Run separately with `CHROME=/usr/bin/chromium node tools/tests/performance.js` after building the page. Uses controlled worker replies to check the High performance switch during a stain change, tile retries and eviction, field preservation, processor and memory limits, reload and narrow screens. |
 | `snapshot.js [check flags]` | Runs the same checks in an isolated copy while you continue editing the slide. See [Testing while editing](#testing-while-editing). |
 | `tests/snapshot.js` | Checks isolation, stale inputs, failure reporting, cache handling and cleanup. |
+| `tests/expression.js` | Checks the playground arithmetic parser, operator precedence, input limits and rejection of invalid expressions. Run separately with Node. |
+| `tests/playground.js` | Opens both pages with external requests blocked. Checks the question mark link, the four examples, step playback, deterministic redraws, controls, equation errors and phone layout. Included in `--viewer`. |
 | `tests/catalogue.js` | Builds a small catalogue with local helpers, a forward reference and a shared finding. Checks that invalid registrations fail before any output is replaced. |
 | `images.js [--json]` | Reports image sizes, unlinked files and broken local links without changing any files. |
 | `tests/images.js` | Tests the image audit in a temporary Git checkout. |

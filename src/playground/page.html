@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tissue playground · Histo sapiens</title>
+<meta name="description" content="See how Histo sapiens draws a virtual section. Step through four examples, change variables and edit the equations that shape the tissue.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --base:#141219;--panel:#1e1b25;--line:#393440;--ink:#f3eff6;--dim:#b6afc2;
+  --pink:#f59aba;--violet:#b7a5f8;
+  --display:"Fraunces",Georgia,"Times New Roman",serif;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--base);color:var(--ink);font:15px/1.45 var(--body);-webkit-font-smoothing:antialiased}
+a,button,input{font:inherit;color:inherit}
+button,a{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{padding:0;border:0;background:none}
+a{text-decoration:none}
+button,a,.row,.wrap,.steps,.tools,.zoom{display:flex;align-items:center}
+button,a{gap:7px;justify-content:center}
+button:hover,a:hover{color:var(--pink)}
+:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap,main{width:min(1320px,92%);margin:auto}
+header{border-bottom:1px solid var(--line)}
+.wrap,.row{justify-content:space-between;gap:12px}
+.wrap{height:68px}
+.brand{gap:0;font:italic 500 28px/1 var(--display);letter-spacing:.005em}
+.brand span{color:var(--pink);margin-left:.24em}
+#back,#slide,#reset,#suggest{color:var(--dim);font-weight:500;font-size:14px;min-height:32px}
+:is(#back,#slide,#reset,#suggest):hover{color:var(--ink)}
+.intro{padding:clamp(22px,4vh,48px) 0 26px;flex-wrap:wrap;gap:20px}
+h1,h2,p{margin:0}
+h1{font:500 clamp(32px,3vw,44px)/1.1 var(--display);letter-spacing:-.035em}
+#examples{display:flex;gap:10px}
+#examples button{font-weight:500;font-size:15px;border:1px solid var(--line);border-radius:28px;padding:6px 16px 6px 7px;gap:10px;color:var(--dim)}
+#examples canvas{width:36px;height:36px;display:block;border-radius:50%;background:var(--line)}
+#examples button:hover{color:var(--ink);border-color:var(--dim)}
+#examples button[aria-pressed=true]{background:#382531;color:var(--pink);border-color:var(--pink)}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) clamp(348px,29vw,396px);gap:24px;align-items:start}
+section,aside{min-width:0}
+.stage{position:relative;isolation:isolate;border-radius:14px;overflow:hidden;background:var(--panel)}
+#field{display:block;width:100%;height:clamp(340px,min(51vh,38vw),565px);cursor:crosshair}
+.tools{position:absolute;inset:auto 16px 16px;justify-content:space-between;pointer-events:none}
+#scale,.zoom,#part{background:rgba(28,23,34,.89);border-radius:8px;color:white;box-shadow:0 1px 5px #23132324}
+#scale{padding:8px 12px;display:flex;gap:8px;align-items:center;font:500 12px var(--mono);white-space:nowrap}
+#bar{background:currentColor;height:2px;display:block;position:relative}
+#bar:after,#bar:before{content:"";position:absolute;width:2px;height:7px;background:inherit;bottom:0}
+#bar:after{right:0}
+.zoom{pointer-events:auto}
+.zoom button{width:38px;height:38px}
+.zoom button:disabled{opacity:.38;color:inherit;cursor:default}
+#zoom{width:44px;font:500 13px var(--mono)}
+#part{position:absolute;top:16px;left:16px;pointer-events:none;padding:6px 12px;font-size:14px}
+.steps{padding:22px 0 18px;gap:clamp(15px,2vw,34px)}
+#play{height:42px;padding:0 18px;border-radius:22px;font-weight:600;background:var(--pink);color:#281421}
+#play:hover{background:#ffb0cd}
+#play svg{width:16px;fill:currentColor}
+#play[aria-pressed=false] .pause,#play[aria-pressed=true] .start{display:none}
+#steps{display:flex;align-items:center;flex:1;gap:10px}
+#steps button{font-weight:500;min-height:40px;color:var(--dim)}
+#steps span{width:27px;height:27px;border:1px solid #5a5166;border-radius:50%;font:500 13px/25px var(--mono)}
+#steps button:hover,#steps [aria-pressed=true]{color:var(--pink)}
+#steps [aria-pressed=true] span{background:var(--pink);color:#281421;border-color:transparent}
+#steps i{height:1px;background:#4c4557;flex:1}
+#caption{color:var(--dim);font-size:16px;line-height:1.55;max-width:74ch}
+aside{padding:23px 25px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+h2{font-size:21px;letter-spacing:-.02em;font-weight:500}
+#variables label{display:block;margin-top:21px;font-weight:500}
+.value{color:var(--violet);font:500 14px var(--mono)}
+input[type=range]{appearance:none;-webkit-appearance:none;display:block;width:100%;height:28px;margin:5px 0 0;cursor:pointer;background:linear-gradient(to right,var(--violet) var(--pos),#484250 var(--pos)) center/100% 4px no-repeat}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:var(--violet);box-shadow:0 0 0 3px var(--panel)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--violet);box-shadow:0 0 0 3px var(--panel)}
+input[type=range]:hover{--violet:#d4c5ff}
+.equation{margin:20px 0 0;border-top:1px solid var(--line);padding-top:18px}
+.equation label{display:block;margin:16px 0 8px;font-size:14px}
+#formula{width:100%;padding:12px 13px;border:1px solid #52465f;border-radius:7px;color:var(--pink);font:14px var(--mono);background:#141219;outline-offset:1px}
+#formula[aria-invalid=true]{border-color:#ffa889}
+#hint code{font:500 13px var(--mono);color:var(--violet)}
+#hint,#error,details{font-size:14px;color:var(--dim);margin-top:10px}
+#error{color:#ffb29e;overflow-wrap:anywhere}
+#suggest{color:var(--violet)}
+summary{cursor:pointer;width:fit-content}
+details p{margin-top:7px;line-height:1.65}
+.bottom{border-top:1px solid var(--line);margin:26px 0 0;padding:18px 0 30px;color:var(--dim);font-size:14px}
+#slide{color:var(--pink);white-space:nowrap}
+@media(max-width:1200px){
+  .workspace{gap:18px;grid-template-columns:minmax(0,1fr) 326px}
+  aside{padding:19px}
+  .intro{padding:22px 0}
+  #examples button{font-size:14px;gap:7px;padding-right:12px}
+  #examples canvas{width:30px;height:30px}
+  #steps{gap:6px}
+  .steps{gap:14px;font-size:14px}
+  #play{padding:0 14px}
+}
+@media(max-width:1070px){
+  .intro{flex-direction:column;align-items:start;gap:16px}
+  #steps button{flex-direction:column;gap:5px}
+  #steps i{margin-bottom:25px}
+  .steps{align-items:flex-start}
+  #play{margin-top:4px}
+}
+@media(max-width:880px){
+  .workspace{display:block}
+  section{display:contents}
+  #field{height:clamp(250px,min(46vh,58vw),460px)}
+  .stage{position:sticky;z-index:1;top:0;box-shadow:0 -5px 0 5px var(--base)}
+  .steps{padding:18px 0 12px}
+  aside{margin-top:20px}
+  .wrap{height:56px}
+  .brand{font-size:24px}
+  .bottom{flex-wrap:wrap}
+  #variables label{scroll-margin-top:50vh}
+  #formula{font-size:16px;scroll-margin-top:50vh}
+  #examples{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:8px}
+  #examples button{justify-content:start;font-size:14px;padding:5px 6px}
+  #examples canvas{width:28px;height:28px}
+}
+@media(max-width:580px){
+  h1{font-size:30px}
+  .intro{padding:17px 0 14px;gap:13px}
+  .stage{border-radius:10px}
+  #part{top:10px;left:10px;font-size:12px}
+  .tools{inset:auto 10px 10px}
+  #scale{padding:6px 8px;font-size:11px}
+  .zoom button{width:34px;height:34px}
+  .steps{gap:10px}
+  #steps{gap:3px}
+  #steps button{font-size:12px}
+  #play{padding:0;min-width:39px;height:39px}
+  #play span{display:none}
+  #caption{font-size:14px}
+  #back{font-size:13px}
+  aside{padding:15px 17px}
+  #variables label{margin-top:12px}
+}
+@media(max-width:390px){
+  #examples button{font-size:12px;gap:5px;line-height:1.2}
+  #examples canvas{width:24px;height:24px}
+  #steps button{font-size:11px}
+}
+@media(max-height:540px){.stage{position:relative}}
+@media(max-height:800px) and (min-width:881px){
+  .wrap{height:56px}
+  .intro{padding-block:18px}
+  #variables label{margin-top:12px}
+  aside{padding-block:16px}
+  .equation{margin-top:14px;padding-top:14px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="index.html">Histo <span>sapiens</span></a>
+    <a id="back" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Back to slide</a>
+  </div>
+</header>
+<main>
+  <div class="intro row">
+    <h1>Tissue playground</h1>
+    <div id="examples" role="group" aria-label="Choose an example"></div>
+  </div>
+  <div class="workspace">
+    <section aria-label="Generation steps">
+      <div class="stage">
+        <canvas id="field" role="img" aria-busy="true"></canvas>
+        <span id="part" hidden></span>
+        <div class="tools">
+          <div id="scale"><span id="bar"></span><span id="length"></span></div>
+          <div class="zoom" role="group" aria-label="Magnification">
+            <button id="out" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            <button id="zoom" aria-label="Reset magnification" title="Reset magnification"></button>
+            <button id="in" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="steps">
+        <button id="play" aria-pressed="false" aria-label="Play steps">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="start" d="M5 3l15 9-15 9Z"/><path class="pause" d="M5 4h4v16H5zM15 4h4v16h-4z"/></svg>
+          <span>Play</span>
+        </button>
+        <div id="steps" role="group" aria-label="Choose a drawing step"></div>
+      </div>
+      <p id="caption" aria-live="polite"></p>
+    </section>
+    <aside aria-label="Drawing controls">
+      <div class="row">
+        <h2>Variables</h2>
+        <button id="reset" title="Restore this example">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Reset
+        </button>
+      </div>
+      <div id="variables"></div>
+      <div class="equation">
+        <div class="row">
+          <h2>Equation</h2>
+          <button id="suggest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c5 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2q2 0 4-3m5-7q2-2 4-2h3m-3-3 3 3-3 3"/></svg>Try another</button>
+        </div>
+        <label id="target" for="formula"></label>
+        <input id="formula" type="text" aria-describedby="hint error" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="160">
+        <p id="error" role="alert" hidden></p>
+        <p id="hint"></p>
+        <details>
+          <summary>Formula help</summary>
+          <p>Type an expression to redraw the field. Use the names above, parentheses, + - * / and ^ for powers. Functions include abs, sqrt, sin, cos, min and max. Angles use radians. Try <code>sqrt(4)</code> for a constant value.</p>
+        </details>
+      </div>
+    </aside>
+  </div>
+  <div class="bottom row">
+    <p>These simplified examples follow the drawing code. The full slide shows each tissue in its anatomical setting.</p>
+    <a id="slide" href="index.html">View on slide <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  </div>
+</main>
+<script>
+(()=>{
+'use strict';
+/*__PLAYGROUND__*/
+})();
+</script>
+</body>
+</html>

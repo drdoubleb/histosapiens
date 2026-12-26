@@ -60,6 +60,10 @@ function updateLink(){
   }
   return hash
 }
+// Let Back to slide return to the same case, field and stain.
+for(const link of document.querySelectorAll('.playground')){
+  link.addEventListener('click',()=>{link.hash=updateLink()})
+}
 function scheduleLink(){
   if(restoringLink)return;
   clearTimeout(linkTimer);

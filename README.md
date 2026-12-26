@@ -2,13 +2,15 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. The browser computes every pixel of the slide as you look at it. Only the illustrated guides use image files. At 40× the coronal slide would be about 25 terapixels. The page is about 2403 KB, or 892 KB compressed in transit.
+`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. The browser computes every pixel of the slide as you look at it. Only the illustrated guides use image files. At 40× the coronal slide would be about 25 terapixels. The page is about 2404 KB, or 892 KB compressed in transit.
 
 This is a stylised teaching model. [Explore the pathology cases and compare matched fields](docs/pathology/README.md). [Compare the breast, endocrine glands, immune cells, peripheral nerves and vessels](docs/histology-review/README.md) in nine before-and-after plates. [Compare the vocal fold, gastric vessels, glands, renal blood and marrow](docs/slide-refinements/README.md) at matched magnifications. [Eight microscope comparisons](docs/refinements.md) show the ciliary body, eyelashes, retinal vessels, marrow, kidney, sweat duct and two bowel junctions. See the [illustrated guide to normal histology](docs/normal-histology.md) for ten before-and-after plates, exact field positions and the limits of the model. The [earlier review](docs/pre-pathology-review.md) also covers whole-body anatomy, zoom behaviour and navigation.
 
 ## Using it
 
 Open `index.html` in a current browser, on a computer or a phone. It is one self-contained file and works offline (only the web fonts need a connection). With GitHub Pages enabled for this repository it is served at `https://drdoubleb.github.io/histosapiens/`, and at `www.drdoubleb.com/histosapiens`. On drdoubleb.com only, the page loads Google Analytics (the site-wide "drdoubleb.com – all sites" property); copies on disk and on GitHub Pages do not load analytics. The browser can still request the optional web fonts.
+
+**How is the slide made?** Select **?** beside *Histo sapiens* (beside **Pathology** on short screens) to open the [tissue playground](playground.html). Step through thyroid follicles, fat cells, sickled red cells and a keratin pearl. Change the spacing or another variable, edit an equation and see how the same field changes. Try [four experiments with matched fields](docs/playground/README.md). For offline use, save `playground.html` alongside `index.html`.
 
 | Action | Keyboard and mouse | Touch |
 | --- | --- | --- |
@@ -662,7 +664,8 @@ A third slide carries transverse sections in rows from rostral to caudal, dorsal
 | `src/08z_polyposis.js` | Maps 146 additional adenomas onto the folds of the ascending, descending and sigmoid colon. |
 | `src/08_section.js` | Low- and high-power stain texture, chromatin and rounded tissue profiles. |
 | `src/09_api.js` | Case and stain selection, spatial indexes, sampling, the tile renderer and the engine's interface. |
-| `build.js` | Assembles the engine, catalogue and viewer. Writes the standalone `index.html` and the Node engine in `build/`. |
+| `build.js` | Assembles the engine, catalogue and viewer. Writes the standalone `index.html` and `playground.html` pages and the Node engine in `build/`. |
+| `src/playground/` | Interactive examples, controls and arithmetic parser for the tissue playground. Shares the slide’s core geometry, section texture and squamous cell drawing routines. |
 | [Tools](tools/README.md) | Render sections, run engine and browser checks, measure performance and audit documentation images. |
 | [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md) | Contributor instructions, including the review process and links to the engine and section notes. |
 
