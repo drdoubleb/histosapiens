@@ -8,7 +8,7 @@ Choose a case, then move through **Findings** with the arrows. The selected case
 
 ![The colon case in the coronal section with the hepatic and cerebral deposits marked](overview.jpg)
 
-Switching between related cases keeps your position and magnification. If only one case has a finding at that stop, the other opens at the same coordinates with no finding selected. For example, **Early** and **Advanced** glottic carcinoma have different tours.
+Switching between related cases keeps your position and magnification. If only one case has a finding at that stop, the other opens at the same coordinates with no finding selected. For example, **Early** and **Advanced** glottic carcinoma have different tours. The [urothelial carcinomas](#urothelial-carcinoma-at-four-sites) work differently. Their buttons change the site, so the view moves to the matching finding in another organ.
 
 In comparisons with Normal or a different stain, both rows use the same plane, coordinates and scale. The [cardiac tumor plate](#comparing-the-two-cardiac-tumors) shows two different sites at matching magnifications. The row labels identify the tissue or stain. For example, the AFB plate has H&E above and the same field in AFB below. Switch between **Normal** and **Pathology** or the case name to repeat the comparison anywhere on the slide. On a phone or with the side panel closed, tap the diagnosis at the top to see all matched cases and the normal comparison. For a single diagnosis, ⇄ switches directly between the case and normal tissue.
 
@@ -16,7 +16,7 @@ Each finding opens in H&E or the stain that shows its teaching point. On a phone
 
 ![The invasive mole in p57, the stain and diagnosis menus, and the partial mole at the same magnification](guided-stains.jpg)
 
-The [multiple endocrine neoplasia](#multiple-endocrine-neoplasia), [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [Graves disease](#graves-disease), [aplastic anemia](#aplastic-anemia), [lymph node](#reactive-follicular-hyperplasia), [histiocytic](#histiocytic-neoplasms), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [cervical squamous lesions](#cervical-squamous-lesions), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [hydatidiform mole](#hydatidiform-moles), [uterine trophoblast](#uterine-trophoblast) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. The atypical lipomatous tumor also has [dual-color MDM2 FISH](#atypical-lipomatous-tumor--well-differentiated-liposarcoma). The AL amyloidosis and medullary thyroid carcinoma cases include Congo red and polarized views. There are stains for the organisms in [infective endocarditis](#mitral-valve-masses), [tuberculosis](#pulmonary-tuberculosis), [giardiasis](#giardiasis), [*Helicobacter* gastritis](#helicobacter-pylori-gastritis), [histoplasmosis](#histoplasmosis), [*Naegleria* meningoencephalitis](#naegleria-fowleri-meningoencephalitis) and [herpes simplex](#herpes-simplex). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
+The [multiple endocrine neoplasia](#multiple-endocrine-neoplasia), [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [Graves disease](#graves-disease), [aplastic anemia](#aplastic-anemia), [lymph node](#reactive-follicular-hyperplasia), [histiocytic](#histiocytic-neoplasms), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [urothelial carcinoma](#urothelial-carcinoma-at-four-sites), [cervical squamous lesions](#cervical-squamous-lesions), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [hydatidiform mole](#hydatidiform-moles), [uterine trophoblast](#uterine-trophoblast) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. The atypical lipomatous tumor also has [dual-color MDM2 FISH](#atypical-lipomatous-tumor--well-differentiated-liposarcoma). The AL amyloidosis and medullary thyroid carcinoma cases include Congo red and polarized views. There are stains for the organisms in [infective endocarditis](#mitral-valve-masses), [tuberculosis](#pulmonary-tuberculosis), [giardiasis](#giardiasis), [*Helicobacter* gastritis](#helicobacter-pylori-gastritis), [histoplasmosis](#histoplasmosis), [*Naegleria* meningoencephalitis](#naegleria-fowleri-meningoencephalitis) and [herpes simplex](#herpes-simplex). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
 
 ## Papillary thyroid carcinoma
 
@@ -45,6 +45,10 @@ Start in the left thyroid lobe. A capsule of dense pink collagen surrounds a nod
 ![Thyroid primary, microfollicles, fibrous capsule, full-thickness invasion and tumor within a vein](ftc.webp)
 
 On the opposite side of the nodule, a plug of tumor is attached to the wall of a capsular vein. Look for follicles within the plug, fibrin along its surface and blood in the remaining lumen.
+
+**Before and after the revision.** The nuclei in the wall of this vein used to lie in even rows. They now differ in spacing, length and direction, and collagen runs between loose bundles of muscle. The follicular variant has the same vein.
+
+![The wall of the capsular vein before the revision above and after it below, at three magnifications](capsular-vein.webp)
 
 ![Paired normal and involved right ilium and left femoral neck with follicular architecture in the deposits](ftc-bone.webp)
 
@@ -964,6 +968,60 @@ In the left upper pole, a pale mass with foci of hemorrhage displaces the usual 
 ![Clear cell carcinoma and a continuous tumor thrombus extending into the left renal vein](rcc.webp)
 
 Trace the tumor from the kidney into an upper-pole venous tributary and along the left renal vein. Blood remains visible around the free end. Zoom in there to identify the same clear cells and capillaries. This is a continuous intravascular extension of the primary. It ends short of the inferior vena cava. The tributary is drawn for this section of the case only.
+
+## Urothelial carcinoma at four sites
+
+[Open the bladder tumor](https://www.drdoubleb.com/histosapiens/#case=uc-bladder), then use the buttons to change the site. **Pelvis**, **Ureter**, **Bladder** and **Urethra** show the same high-grade papillary carcinoma in four different walls. Each button leads to the matching finding at the same magnification and keeps the stain. **Normal** shows the wall without the tumor.
+
+![Tumor in the detrusor of the bladder, the matching finding after pressing Ureter, and the list of sites on a phone](urothelial-viewer.webp)
+
+Start with the [uninvolved wall](https://www.drdoubleb.com/histosapiens/#case=uc-bladder&finding=uc-wall) beside the tumor. Every site has a field 6 mm wide. Ask what lies directly beneath the lining, because that decides how far a tumor has to grow to reach the next stage.
+
+![The renal pelvis, ureter, bladder and male urethra from top to bottom. From left to right: the whole tumor, the uninvolved wall, the muscle or its counterpart, and the deepest tumor](urothelial-sites.webp)
+
+| Site | Beneath the lining | Deepest tumor in the section |
+| --- | --- | --- |
+| Renal pelvis | A wall about 1 mm thick with a narrow band of muscle, then sinus fat. [Over a papilla](https://www.drdoubleb.com/histosapiens/#case=uc-pelvis&finding=uc-fornix), the renal medulla. | [Kidney](https://www.drdoubleb.com/histosapiens/#case=uc-pelvis&finding=uc-deep), pT3. Tumor in the [sinus fat](https://www.drdoubleb.com/histosapiens/#case=uc-pelvis&finding=uc-muscle) is pT3 as well. |
+| Ureter | A thin lamina propria, then longitudinal and circular muscle. | [Periureteral fat](https://www.drdoubleb.com/histosapiens/#case=uc-ureter&finding=uc-deep), pT3. |
+| Bladder | A broad lamina propria, then thick bundles of detrusor. | [Microscopic nests in perivesical fat](https://www.drdoubleb.com/histosapiens/#case=uc-bladder&finding=uc-deep), pT3a. |
+| Bulbar urethra | A thin lamina propria, then the vascular spaces of the corpus spongiosum. | [Corpus spongiosum](https://www.drdoubleb.com/histosapiens/#case=uc-urethra&finding=uc-deep), pT2. |
+
+Follow the base of the tumor into the [lamina propria](https://www.drdoubleb.com/histosapiens/#case=uc-bladder&finding=uc-lamina). The papillae end in smooth, rounded outlines. Beyond them lie irregular nests and cords in scar, with spindle cells, lymphocytes and narrow clefts around some of the nests. Look for the same changes in the [detrusor](https://www.drdoubleb.com/histosapiens/#case=uc-bladder&finding=uc-muscle), the [muscle of the ureter](https://www.drdoubleb.com/histosapiens/#case=uc-ureter&finding=uc-muscle) and the [corpus spongiosum](https://www.drdoubleb.com/histosapiens/#case=uc-urethra&finding=uc-muscle). Above the tumor of the ureter, follow the [dilated lumen](https://www.drdoubleb.com/histosapiens/#case=uc-ureter&finding=uc-dilated).
+
+### Patterns that imitate invasion
+
+At each site, one structure can hold urothelial cells below the surface without invasion. Compare its outline and the tissue around it with the nests above.
+
+- **Renal pelvis.** Carcinoma in situ covers a papilla and [fills several collecting ducts](https://www.drdoubleb.com/histosapiens/#case=uc-pelvis&finding=uc-mimic). The ducts keep their course, and the loops and vessels between them are unchanged. Spread along the ducts alone stays pTis. Compare [photographs of both patterns](https://pmc.ncbi.nlm.nih.gov/articles/PMC10922730/#F5), then see how [the lining of a minor calyx](https://pmc.ncbi.nlm.nih.gov/articles/PMC10922730/#F4) rests directly on the kidney.
+- **Ureter.** [Von Brunn nests](https://www.drdoubleb.com/histosapiens/#case=uc-ureter&finding=uc-mimic) are benign. They are round and smooth, lie at an even depth and have the nuclei of the normal surface.
+- **Bladder.** Carcinoma in situ [extends into a von Brunn nest](https://www.drdoubleb.com/histosapiens/#case=uc-bladder&finding=uc-mimic). The cells are malignant, but the nest keeps its smooth outline.
+- **Male urethra.** Carcinoma in situ [lines a prostatic duct](https://www.drdoubleb.com/histosapiens/#case=uc-urethra&finding=uc-mimic). Growth out of the duct into the prostatic stroma would be invasion.
+
+![The renal pelvis, ureter, bladder and male urethra from top to bottom. Left: carcinoma in situ. Right: filled collecting ducts, benign von Brunn nests, a von Brunn nest with carcinoma in situ and an involved prostatic duct](urothelial-mimics.webp)
+
+### Carcinoma in situ of the bladder
+
+A separate patch of [flat carcinoma in situ](https://www.drdoubleb.com/histosapiens/#case=uc-bladder&finding=uc-situ) lies on the floor of the bladder. Crowded, dark nuclei replace the full thickness of the lining, over dilated vessels and inflammation. Next to the [involved nest](https://www.drdoubleb.com/histosapiens/#case=uc-bladder&finding=uc-mimic), look at a [benign nest](https://www.drdoubleb.com/histosapiens/#case=uc-bladder&finding=uc-benign-nest) beneath normal urothelium. Its nuclei are small and even.
+
+On the [denuded surface](https://www.drdoubleb.com/histosapiens/#case=uc-bladder&finding=uc-denuded), only a few cells still cling to the basement membrane. Such a biopsy is easily mistaken for inflammation alone. Look for carcinoma at the edges and in the nests below.
+
+![Normal bladder above and carcinoma in situ below: flat lining, an involved von Brunn nest and a denuded surface. The last column shows a benign von Brunn nest](urothelial-cis.webp)
+
+### GATA3, CK7, CK20 and p53
+
+At the [border of the carcinoma in situ](https://www.drdoubleb.com/histosapiens/#case=uc-bladder&finding=uc-marker), CK20 fills the abnormal cells from base to surface. In the normal lining it is limited to the umbrella cells. Switch to **p53** and look for strong staining in nearly every nucleus on one side only. [This pair](https://pmc.ncbi.nlm.nih.gov/articles/PMC5004568/#F2) helps to separate carcinoma in situ from reactive atypia, but not every example stains for both.
+
+![H&E, GATA3, CK7, CK20 and p53 at each site: collecting ducts partly replaced by carcinoma, nests in periureteral fat, the edge of carcinoma in situ in the bladder and an involved prostatic duct](urothelial-stains.webp)
+
+GATA3 in the [deepest nests of the ureter](https://www.drdoubleb.com/histosapiens/#case=uc-ureter&finding=uc-marker) supports a urothelial origin. It also stains other tissues, including the normal [collecting ducts](https://www.drdoubleb.com/histosapiens/#case=uc-pelvis&finding=uc-marker). CK7 stains those ducts as well, so neither marker shows where the carcinoma ends in the kidney.
+
+### What the sections leave out
+
+Each stage in the table belongs to one field. A final stage depends on the whole specimen, with the deepest tumor sampled well, and on the lymph nodes. These four examples have no tumor in vessels or nodes.
+
+The model has no muscularis mucosae. Many bladders have thin, wispy strands of smooth muscle in the lamina propria, and tumor among them is still pT1. In a resection specimen, [thin or damaged bundles](https://pmc.ncbi.nlm.nih.gov/articles/PMC6815684/#F1) can make invasion of the detrusor hard to judge.
+
+In the bulbar urethra, primary carcinomas are [more often squamous](https://pmc.ncbi.nlm.nih.gov/articles/PMC10700461/). Urothelial carcinoma is the usual type in the prostatic urethra. In either place it can follow or accompany a tumor of the bladder.
 
 ## Mitral valve masses
 
