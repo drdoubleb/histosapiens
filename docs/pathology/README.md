@@ -1359,7 +1359,7 @@ In the [mixed marrow infiltrate](https://www.drdoubleb.com/histosapiens/#case=lp
 
 ## Plasmablastic lymphoma
 
-Open the [hard palate](https://www.drdoubleb.com/histosapiens/#case=pbl) in the sagittal section. Compare the oral cavity on **Normal** with the narrowed space between the tumor and the tongue. The squamous lining thins as it stretches over the mass. At the deep edge, [sheets of tumor cells](https://www.drdoubleb.com/histosapiens/#case=pbl&finding=palatal-fat) separate and compress adipocytes. The bone is intact in this section.
+Open the [hard palate](https://www.drdoubleb.com/histosapiens/#case=pbl) in the sagittal section. Compare the oral cavity on **Normal** with the narrowed space between the tumor and the tongue. The squamous lining thins as it stretches over the mass. Above it, the sheet of tumor cells loosens, and [single plasmablasts](https://www.drdoubleb.com/histosapiens/#plane=sagittal&sex=female&x=-72.323&y=160.563&zoom=40&case=pbl) lie among the collagen bundles. At the deep edge, [sheets of tumor cells](https://www.drdoubleb.com/histosapiens/#case=pbl&finding=palatal-fat) separate and compress adipocytes. The bone is intact in this section. [Compare the edges with the earlier drawing](pbl-before.webp), which cut some cells along straight lines.
 
 ![Normal and involved hard palate, the attenuated oral lining and the irregular front in the fat](pbl-palate.webp)
 
