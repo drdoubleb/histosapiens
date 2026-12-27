@@ -28,6 +28,7 @@ The plans use millimetres. The coronal plan starts in `src/06_world.js`, the sag
 - **Let organs that run into each other share one weave,** as the bladder and urethra do. For a tube, set `mbSh` to its outline just before each call to `detrusor`.
 - **End the muscle in whole bundles.** `keep` decides by the middle of a bundle whether it stays. Where the nearest bundle is lost, `detrusor` returns `false` and draws nothing, so draw the neighboring tissue there. `fill` names a tissue that also takes the place of the connective tissue between the last bundles. The bladder neck and the isthmus of the uterus use both. The muscle around an epithelioid trophoblastic tumor uses `keep` alone (`ettBundles`).
 - **Measure the tone again after changing `size` or `wide`.** `part` is the share of the coat that is connective tissue. `more` corrects for the bands that a pixel 300 µm wide misses. The share is about 17% in the detrusor, 9% in the myometrium, 38% in the gallbladder and 43% in the dartos.
+- **Cost.** A 64 × 64 tile of detrusor takes 2.8 ms at 1 µm per pixel and 2.7 ms at 20 µm. The bands drawn over a continuous sheet took 2.5 and 1.4 ms. The other organs take 1.5 to 5.6 ms, up to 1.7 ms more than before. Beyond 300 µm per pixel the muscle is one flat tone.
 
 White clefts in loose collagen come from `fibTex` in `src/03_tissues_basic.js`. A cleft belongs to one of four textures with one direction each (`streaks`), so it keeps its course and narrows to a point at both ends. `ftLow` sets how much of the tissue they take, about 5%.
 
