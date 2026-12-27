@@ -540,6 +540,22 @@ function besideGlom(x,y,r,pole,urinary,seed){
     const dx=u-r+12,dy=abs(v)-13,t=0.96*dx+0.28*dy;
     if(hyp(dy*0.96-dx*0.28,t<0?t:t>24?t-24:0)<(v>0?17.1:14.3))return false}
   return true}
+// The inner border of the parenchyma follows the fat of the renal sinus, the wall
+// of the pelvis and calyx, and the ureter as it leaves over the lower lip of the
+// hilum. pelvicRoom is the distance from that wall and renalInner the depth from
+// whichever is nearest, both in µm. renalTurn is how thick the capsule still is
+// after it turns in over a lip. rnEdge holds the depth of the point being drawn.
+let rnEdge=1e9;
+function pelvicRoom(dp,du){return 1000*sMin(dp,du,1.5)-900-680*sstep(-1.5,1.5,dp-du)}
+function renalTurn(dep){return 46*sstep(1350,280,dep)}
+function hilarDepth(o,X,Y){ // negative in the fat of the sinus. The lip of the hilum is rounded off.
+  const s=1000*sdf(o.sin,X,Y),dep=-1000*sdf(o.sh,X,Y);
+  return dep<160+s?sMin(dep,s,160):s
+}
+function renalInner(o,x,y){
+  const X=x/1000,Y=y/1000,low=Y-o.sy>7;
+  return mn(1000*sdf(o.sin,X,Y)-renalTurn(-1000*sdf(o.sh,X,Y)),pelvicRoom(sdf(o.pel,X,Y),low?sdf(o.ureter.sh,X,Y):4)-(low?30:0))
+}
 function renalCortex(x,y,px,o,dep,jz){ // jz: near the medulla; a tubule or glomerulus then belongs to the cortex only if its own centre does (returns false otherwise)
   gLab='Renal cortex';
   if(px>150){oE+=RCE;oH+=RCH;if(tubuleStain)oMarker=renalCortexMean();return}
@@ -549,7 +565,7 @@ function renalCortex(x,y,px,o,dep,jz){ // jz: near the medulla; a tubule or glom
   if(gh<0.72){
     const reach=cellInr(gi,gj,650,0.85,80);
     R=mn(86+24*h2(gi,gj,82)-20*sstep(0.35,0,h2(gi,gj,85)),reach-14);
-    if(R<62||jz&&kjQ(o,x-gDx,y-gDy)<R+40||dep<400&&-sdf(o.sh,(x-gDx)/1000,(y-gDy)/1000)*1000<R+90)R=0;
+    if(R<62||rnEdge<400&&renalInner(o,x-gDx,y-gDy)<R+62||jz&&kjQ(o,x-gDx,y-gDy)<R+40||dep<400&&-sdf(o.sh,(x-gDx)/1000,(y-gDy)/1000)*1000<R+90)R=0;
     if(R&&r<R+110){
       glomShape(gi,gj,R,gh);
       u=gDx*glC+gDy*glS;v=gDy*glC-gDx*glS;
@@ -627,7 +643,7 @@ function renalCortex(x,y,px,o,dep,jz){ // jz: near the medulla; a tubule or glom
       const dx=x-(i+0.5)*10-((c&255)/256-0.5)*2.3,dy=y-(j+0.5)*10-(((c>>>8)&255)/256-0.5)*2.3;
       if(dx*dx+dy*dy<14&&(c>>>16)<24800){
         profileUnit(x-dx,y-dy,90);
-        if(vBS<1.25){
+        if(vBS<1.25&&(rnEdge>90||betweenTubules(o))){
           const wt=det(px,1.7,4);
           if((c>>>16)<11300){
             const red=redCut(dy*vNx-dx*vNy,dx*vNx+dy*vNy,px,3.17,hi(i,j,96),0.91),m=redSection.mask*wt;
@@ -712,6 +728,10 @@ function henleSection(x,y,px,b,t,deep){
 // A disease may cut a profile short. Only nuclei and red cells with centers
 // between these two places along it are drawn, so none is cut by the end.
 let medLo=-1e9,medHi=1e9;
+// Beside the renal sinus the tubules leave the plane one by one. medEnd is
+// the distance to the border, which changes by medA and medB per µm along and
+// across them. medTip is how near to it a red cell may lie.
+let medEnd=1e9,medA=0,medB=0,medTip=0;
 // Red cells in a long section. Stagger the sections within a vessel and
 // between vessels, with locally changing fullness and independently oblique
 // profiles. Map each small neighbourhood to the width at its own centre.
@@ -740,7 +760,7 @@ function vasaCells(u,dl,dr,k,pk,px,congestion){
       const dx=u-cu+5.4*((h&255)/256-0.5);
       const cy=(j+0.5)*step-half+(step-3)*0.71*(((h>>>8)&255)/256-0.5);
       const dy=across*half-mx(-edge,mn(edge,cy));
-      if(dx*dx+dy*dy>limit*limit)continue;
+      if(dx*dx+dy*dy>limit*limit||medEnd<90&&medEnd-medA*dx-medB*dy<medTip)continue;
       // In a tight lumen keep the long axis aligned with the vessel.
       const turn=hi(i,seed+j,124);
       const stain=load&&rad>2.95&&(turn>>>24)<145*load?scdCrescent(dx,dy,px,turn):
@@ -766,10 +786,13 @@ function medSection(x,y,px,u,v,sc,pk,congestion){
   let k=floor(v/34),left=medEdge(k,u,pk),right=medEdge(k+1,u,pk);
   if(v<left){right=left;k--;left=medEdge(k,u,pk)}
   else if(v>=right){left=right;k++;right=medEdge(k+1,u,pk)}
-  const dl=(v-left)*sc,dr=(right-v)*sc,d=mn(dl,dr),ty=h2(k,pk+1,100);
+  const dl=(v-left)*sc,dr=(right-v)*sc,ty=h2(k,pk+1,100);
+  let d=mn(dl,dr);
   const narrow=ty>=0.35&&ty<0.75,vessel=narrow&&ty>=0.6;
   const side=(dl<dr?k*2:k*2+1)+pk*7,t=speck(u*0.049,side+14);
   const im=narrow?5.5:1.04,w=narrow?(vessel?1.6:2.2)+0.49*t:(ty<0.35?9:8.5)+1.74*t;
+  const flank=d,ends=medEnd<90,tip=ends?6+17*h2(k,pk,1762):0;
+  if(ends){d=sMin(d,medEnd-tip,narrow?7:11);medTip=tip+im+w+3.6}
   const base=aa(d-im,px+0.55),cell=aa(im+w-d,px+0.76);
   const e=ty<0.35?0.45:ty<0.6?0.4:vessel?0.5:0.85;
   if(d<im)gLab='Medullary interstitium';
@@ -784,10 +807,16 @@ function medSection(x,y,px,u,v,sc,pk,congestion){
   if(px<5&&d>im-1.8&&d<im+w+1.8){
     const stride=narrow?22:10.8,q=u/stride+h2(side,2,124),j=floor(q),z=hi(j,side,125);
     const along=(q-j-0.5+0.34*((z&255)/256-0.5))*stride;
-    const across=d-im-w*(0.36+0.253*(((z>>>8)&255)/256));
-    if((z>>>16)<(narrow?38400:55200)&&u-along>medLo&&u-along<medHi){
+    const across=flank-im-w*(0.36+0.253*(((z>>>8)&255)/256));
+    if((z>>>16)<(narrow?38400:55200)&&u-along>medLo&&u-along<medHi&&
+        (!ends||medEnd-medA*along-medB*(dl<dr?across:-across)>tip+im+w*0.4+2.6)){
       const r=0.78+0.46*h2(j,side,126);
       hn=nucl(along,across,(narrow?4.2:2.89)*r,narrow?1.05:2.62*r,1,0,px,1.79/r,narrow?0.2:0.45);
+    }
+    if(ends&&!narrow&&!hn&&abs(medA)>0.45&&h2(k,pk,1763)<0.7){
+      // The wall that closes a tubule often holds a nucleus.
+      const b=(dl-dr)/2,a=(medEnd-tip-im-w*0.46-medB*b)/medA,l=hyp(medA,medB);
+      hn=nucl((b*medA-a*medB)/l,(a*medA+b*medB)/l,2.9,2.5,1,0,px,1.8,0.45)
     }
   }
   oE+=mix(0.332,mix(0.068,e+0.149*t,cell),base)+0.112*line(abs(d-im),0.48,px+0.74);
@@ -869,7 +898,7 @@ function pelvicWall(x,y,px,o,dp,du,calyx){
   const g=sMin(dp,du,1.5)*1000;
   if(g<0){gLab=gOrg==='Ureter'?'Lumen':'Renal pelvis';return}
   const k=sstep(-1.5,1.5,diff),coat=300+600*k;
-  if(g>=900+680*k){gOrg='Kidney';fatLob(x,y,px);return}
+  if(g>=900+680*k)return false;   // the kidney draws the fat of its sinus
   const sh=ureter?o.ureter.sh:o.pel;
   if(g<380){
     if(px>=20){gLab=ureter?'Mucosa':g<44?'Urothelium':calyx?'Calyceal wall':'Pelvic wall';oE+=0.48;oH+=0.05;if(immuneStain)uroBand(g,44+20*k,px);return}
@@ -881,20 +910,207 @@ function pelvicWall(x,y,px,o,dp,du,calyx){
     const w=det(px,7,20);
     if(w<1){oE=mix(0.48,oE,w);oH=mix(0.05,oH,w);oR*=w;if(immuneStain)uroBand(g,44+20*k,px)}
   }else if(g<380+coat)ureterMuscle(x,y,px,g-380,coat,o.ureter,380,sarc(sh,x/1000,y/1000)*1000);
-  else{gLab='Adventitia';fibro(x,y,px,0.55,77)}
+  else{
+    // Irregular collagen round the pelvis gives way to longitudinal
+    // collagen in the outer coat of the ureter over a ragged zone.
+    const t=ureter?sstep(-0.05,0.05,diff-1.15+0.6*(vnoise(x/230,y/230,1766)-0.5)):0;
+    gLab='Adventitia';
+    if(t<1)fibro(x,y,px,0.55,77);
+    if(t>0){
+      const e=oE,h=oH;oE=oH=0;
+      fibroL(sarc(sh,x/1000,y/1000)*1000,g,px,0.45);
+      oE=mix(e,oE,t);oH=mix(h,oH,t)}
+  }
+}
+// The columns and pyramids have no capsule towards the renal sinus. Here each
+// cortical tubule belongs to the kidney if its own center does, and each fat cell
+// to the sinus. The fat is moulded to the outermost tubules, and a little loose
+// connective tissue fills what is left. The tubules of the medulla close in turn
+// as they leave the plane.
+const rnKey=new Float64Array(512).fill(-1),rnOwn=new Uint8Array(512);
+function sinusTubule(o,i,j){ // 1: a tubule of the cortex, 3: medulla, 0 and 2: beyond the border of either
+  const n=(i*7+j*29)&511,key=(o.cx<0?1:0)+2*(i+32768+65536*(j+32768));
+  if(rnKey[n]!==key){
+    const h=hi(i,j,90),x=(i+0.5+((h&65535)/65536-0.5)*0.8)*56,y=(j+0.5+((h>>>16)/65536-0.5)*0.8)*56;
+    rnKey[n]=key;
+    rnOwn[n]=(kjQ(o,x,y)<0?2:0)+(renalInner(o,x,y)>12?1:0)
+  }
+  return rnOwn[n]
+}
+// Whether a peritubular cell centred on the present profile lies between two
+// tubules of the kidney. Beside the sinus there may be none on its other side.
+function betweenTubules(o){
+  const u=vDx,v=vDy,i=vI,j=vJ,k=(90&15)*80;
+  if(sinusTubule(o,i,j)!==1)return false;
+  for(let r=1,p=k+6;r<=2;r++)for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++){
+    if(abs(a)<r&&abs(b)<r)continue;
+    if(sides[p+2]-sides[p]*u-sides[p+1]*v<6&&!(sinusTubule(o,i+a,j+b)&1))return false;
+    p+=3
+  }
+  return true
+}
+// Room between a point of the sinus and the parenchyma, in µm. It is half the
+// difference between the distances to the nearest patches on either side of the
+// border, each a soft minimum, so that the fat cells keep their rounded outline.
+// The medulla and the capsule end along the line itself. s is the depth from the
+// fat of the sinus.
+function sinusEnd(x,y){return 4+11*vnoise(x/37,y/41,1767)}
+function sinusRoom(o,x,y,s,turn){
+  profileUnit(x,y,90);
+  const own=sinusTubule(o,vI,vJ),end=sinusEnd(x,y);
+  if(own===1||own>1&&s-turn>end)return -1;
+  const i=vI,j=vJ,f=vF,u=vDx,v=vDy;
+  let fat=1,cortex=0,medulla=own>1?1:0;
+  for(let r=1,p=(90&15)*80+6;r<=2;r++)for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++){
+    if(abs(a)<r&&abs(b)<r)continue;
+    const l=2*sides[p+2],q=(hyp(l*sides[p]-u,l*sides[p+1]-v)-f)/8;
+    p+=3;
+    if(q<9){
+      const t=sinusTubule(o,i+a,j+b),z=exp(-q);
+      if(t===1)cortex+=z;else{fat+=z;if(t>1)medulla+=z}}
+  }
+  const out=mn(cortex?-4*Math.log(cortex/fat):1e3,medulla?hyp(mx(0,-4*Math.log(medulla/fat)),mx(0,end-s)):1e3);
+  return turn?mn(out,mx(0,-s)+46-turn):out
+}
+// How far a point of the sinus lies from what its fat cells are moulded to. w is
+// its distance from the wall.
+function sinusGap(o,x,y,w){
+  const X=x/1000,Y=y/1000,s=hilarDepth(o,X,Y);
+  return s< -90?w:mn(sinusRoom(o,x,y,s,renalTurn(-1000*sdf(o.sh,X,Y)))-3-5*vnoise(x/70,y/80,1764),w)
+}
+// Whether the last fat cell stays, decided at its center. 0: too near the
+// parenchyma or the wall, 1: moulded to them, 2: at the tip of the lip, where the
+// cells keep the shape they have in the fat outside the kidney.
+const skKey=new Float64Array(256).fill(-1),skOwn=new Uint8Array(256);
+function sinusKeeps(o){
+  const n=(fcI*5+fcJ*17)&255,key=(o.cx<0?1:0)+2*(fcI+32768+65536*(fcJ+32768));
+  if(skKey[n]!==key){
+    const a=fcX/1000,b=fcY/1000,w=pelvicRoom(sdf(o.pel,a,b),b-o.sy>7?sdf(o.ureter.sh,a,b):4);
+    skKey[n]=key;
+    skOwn[n]=sdf(o.sh,a,b)> -0.12?2:w>12&&hilarDepth(o,a,b)< -14&&sinusGap(o,fcX,fcY,w)>11?1:0
+  }
+  return skOwn[n]
+}
+// Depth inside it, moulded to a gap: negative outside, 1e3 where the gap makes no
+// difference.
+function sinusCell(o,gap){
+  const keep=sinusKeeps(o);
+  if(keep===2)return 1e3;
+  if(!keep||gap<=0)return -99;
+  return gap>75||gap-fcD>16?1e3:sMin(fcD,gap,16)
+}
+// Whether a point lies in the parenchyma, by the tubule it belongs to.
+function renalOwn(o,x,y){
+  const near=renalInner(o,x,y);
+  if(abs(near)>=90)return near>0;
+  profileUnit(x,y,90);
+  const own=sinusTubule(o,vI,vJ);
+  return own===1||own>1&&near>sinusEnd(x,y)
+}
+// The loose tissue between them takes on the density of the wall beside it. It
+// keeps a fibroblast only where the whole nucleus fits.
+function sinusLoose(o,x,y){
+  const X=x/1000,Y=y/1000,low=Y-o.sy>7,w=pelvicRoom(sdf(o.pel,X,Y),low?sdf(o.ureter.sh,X,Y):4);
+  if(w<0)return !low;
+  if(renalOwn(o,x,y))return false;
+  const gap=sinusGap(o,x,y,w),own=fatLobule(x,y),b=vBS-13.5;
+  if(b<0)return gap<=0;
+  if(b<141.5)fatBank(x,y,own,b);else fatSeed(x,y);
+  fcS=0;
+  const d=sinusCell(o,gap);
+  return (d===1e3?fcD:d)< -0.8
+}
+function looseSinus(x,y,px,o,w){
+  const h=oH;
+  gLab='Loose connective tissue';nM=0;
+  fibro(x,y,px,0.42+(y/1000-o.sy>7?0.04:0.13)*sstep(55,0,w),1765);
+  if(px<5&&nM>0){
+    const a=x-vDx,b=y-vDy,c=fbC,s=fbS;
+    for(let i=0;i<4;i++){
+      const u=i<2?6.6-13.2*i:0,v=i<2?0:4.2*i-10.5;
+      if(!sinusLoose(o,a+u*c-v*s,b+u*s+v*c)){oH=h+FIBH*(1-det(px,2,5));return}
+    }
+  }
+}
+// Let the interstitium of the kidney pass into the loose tissue over a share t.
+function sinusBlend(x,y,px,o,w,t){
+  if(t<=0||gLab!=='Interstitium'&&gLab!=='Medullary interstitium')return;
+  const e=oE,h=oH,r=oR,part=gLab;
+  oE=oH=0;looseSinus(x,y,px,o,w);
+  oE=mix(e,oE,t);oH=mix(h,oH,t);oR=r*(1-t);
+  if(t<0.5)gLab=part
+}
+// near is the depth from the border and w the distance from the wall, in µm.
+function sinusEdge(x,y,px,o,near,w,dep){
+  profileUnit(x,y,90);
+  const own=sinusTubule(o,vI,vJ);
+  if(own===1){
+    let edge=11;
+    for(let r=1,p=(90&15)*80+6;r<=2;r++)for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++){
+      if(abs(a)<r&&abs(b)<r)continue;
+      const l=sides[p+2]-sides[p]*vDx-sides[p+1]*vDy;
+      p+=3;
+      if(l<edge&&!(sinusTubule(o,vI+a,vJ+b)&1))edge=l
+    }
+    rnEdge=near;renalCortex(x,y,px,o,dep,kjQ(o,x,y,dep)<180);rnEdge=1e9;
+    sinusBlend(x,y,px,o,w,sstep(11,1,edge));
+    return
+  }
+  const depth=near-sinusEnd(x,y);
+  if(own>1&&depth>0){
+    const p=(renalInner(o,x+20,y)-renalInner(o,x-20,y))/40,r=(renalInner(o,x,y+20)-renalInner(o,x,y-20))/40;
+    pyramid(o,x,y);
+    const c=x/1000-o.sx+38*o.pc[pyK],e=y/1000-o.sy+38*o.ps[pyK],l=hyp(c,e);
+    medEnd=depth;medA=(p*c+r*e)/l;medB=(r*c-p*e)/l;
+    renalMedulla(x,y,px,o,true);
+    medEnd=1e9;
+    sinusBlend(x,y,px,o,w,sstep(13,0,depth));
+    return
+  }
+  if(w<=0)return false;
+  if(hilarDepth(o,x/1000,y/1000)>=w)looseSinus(x,y,px,o,w);
+  else sinusFat(x,y,px,o,sinusGap(o,x,y,w),w)
+}
+// Fat of the sinus, moulded to a gap. w is the distance from the wall. From 30 µm
+// per pixel fat is one tone, and no cell is looked up.
+function sinusFat(x,y,px,o,gap,w){
+  fatLob(x,y,px);
+  if(px>=30||gLab!=='Adipose tissue'){
+    if(gap<=0&&sdf(o.sh,x/1000,y/1000)< -0.12){oE=oH=0;looseSinus(x,y,px,o,w)}
+    return
+  }
+  if(gap<=0&&sdf(o.sh,x/1000,y/1000)> -0.08)return;
+  const d=sinusCell(o,gap);
+  if(d===1e3||px>10&&d>-99)return;
+  oE=oH=0;
+  if(d=== -99){looseSinus(x,y,px,o,w);return}
+  const soft=fcS;
+  fcD=d;fcS=10;
+  const c=fat(x,y,px,undefined,true);
+  fcS=soft;
+  oE+=c*FATSE;oH+=c*FATSH
 }
 function kidney(x,y,px,d,o){
-  const dep=-d*1000,X=x/1000,Y=y/1000,ds=sdf(o.sin,X,Y);
-  if(ds<3){
-    const a=X-o.sx,b=Y-o.sy,u=a*o.pc[0]+b*o.ps[0],v=b*o.pc[0]-a*o.ps[0];
-    const dp=sdf(o.pel,X,Y);
-    if(u>4&&abs(v)<6){if(papilla(x,y,px,o,u,v,dp))return}
-    else if(dp<3.1&&(dp<0.9||b>7))return pelvicWall(x,y,px,o,dp,b>7?sdf(o.ureter.sh,X,Y):4,false);
-    if(ds<0){fatLob(x,y,px);return}}
+  const dep=-d*1000,X=x/1000,Y=y/1000,ds=sdf(o.sin,X,Y),a=X-o.sx,b=Y-o.sy,low=b>7;
+  let near=1e9;
+  if(ds<3||low&&(o.cx<0?-a:a)<2){
+    const u=a*o.pc[0]+b*o.ps[0],v=b*o.pc[0]-a*o.ps[0],calyx=u>4&&abs(v)<6,s=dep<160+1000*ds?sMin(dep,1000*ds,160):1000*ds,
+      dp=sdf(o.pel,X,Y),du=low?sdf(o.ureter.sh,X,Y):4,w=pelvicRoom(dp,du),turn=renalTurn(dep);
+    near=mn(s-turn,w-(low?30:0));
+    if(s>0&&s<turn&&dep>=60&&w>0){gLab='Renal capsule';fibroD(x,y,px,0.66,o.sin,1000*ds);return}
+    if(px<40&&w> -40&&near<90&&near> -90&&dep>=60&&!(calyx&&papillaDepth(u,v)<0.024)&&
+      sinusEdge(x,y,px,o,near,w,dep)!==false)return;
+    if(calyx){if(papilla(x,y,px,o,u,v,dp))return}
+    else if(w<0)return pelvicWall(x,y,px,o,dp,du,false);
+    if(s<0){if(px<40&&(w<90||near> -130))sinusFat(x,y,px,o,w,w);else fatLob(x,y,px);return}
+  }
   if(dep<60){gLab='Renal capsule';fibroD(x,y,px,0.75,o,dep);return}
   const q=kjQ(o,x,y,secDetail?dep:undefined); // > 0 on the cortical side of the junction
   if(q<-180||q<0&&px>40){renalMedulla(x,y,px,o,secDetail);return}
-  if(renalCortex(x,y,px,o,dep,q<180&&px<=40)===false)renalMedulla(x,y,px,o);
+  rnEdge=near;
+  const cortex=renalCortex(x,y,px,o,dep,q<180&&px<=40);
+  rnEdge=1e9;
+  if(cortex===false)renalMedulla(x,y,px,o);
 }
 function thyroid(x,y,px,d,o){
   let dep=-d*1000,cs=o;

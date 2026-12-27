@@ -964,9 +964,9 @@ function buildSagittal(){
   const urF=NEW(tubeOrg('Urethra',mkShape(strokeP(ufC,0.7,0.4),6.5,0.2,true),'uro',{arcs:[{l0:0,r:rUf},{l0:8,r:rUc},{l0:21.3,r:rUd}],cv:mkCurve(crSpline(ufC,false,0.4),5,0.25),blend:4,
     ext:2.05,tm:300,tsm:450,tmp:1100,tad:200,sero:false,join:[blS],open:true,seed:945,sex:0}));
   add('Seminal vesicle',sv,0,seminalVesicle,{sex:1,duct:ej});   // behind the base of the bladder, its lower end against the back of the prostate
-  const blO={muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.05,mE:0.48,sero:false,lace:'Detrusor muscle'};
+  const blO={muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.05,mE:0.48,sero:false,lace:'Detrusor muscle',subName:'Lamina propria'};
   // Both halves of the shared neck must precede the prostate. Otherwise its base cuts between detrusor and sphincter.
-  const blMo=NEW(tubeOrg('Urinary bladder',blM,'uro',Object.assign({join:[urM],sex:1},blO)));
+  const blMo=NEW(tubeOrg('Urinary bladder',blM,'uro',Object.assign({join:[urM],sex:1,strands:[13,20,70,78]},blO)));
   // Leave a cuff of fibromuscular stroma at the base (the joined wall reaches 5.95 mm from the bladder)
   // and beside the urethra, widening where the external sphincter begins at the apex.
   const cuff=(X,Y,r)=>sdf(blM,X,Y)<6.05+r||sdf(urM.sh,X,Y)<0.4+r+1.5*sstep(902,907,Y+r)
@@ -984,7 +984,7 @@ function buildSagittal(){
       const t=mix(sarc(o.sh,x/1000,y/1000)*1000,urethralArc(cvS,cvN<5.6?1:-1),w);
       penileLining(x,y,px,t,g,0);return}
     return tube(x,y,px,d,o)};
-  const blF=tubeOrg('Urinary bladder',blS,'uro',Object.assign({join:[urF],sex:0},blO));
+  const blF=tubeOrg('Urinary bladder',blS,'uro',Object.assign({join:[urF],sex:0,strands:[22,29,66,74]},blO));
   blMo.seed=blF.seed;
   // At the neck of the bladder the walls of bladder and urethra are drawn as one (see `mrg` in the tube): the folds die away, the layers ease from one to
   // the other, and the corner is rounded.

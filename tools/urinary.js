@@ -37,9 +37,36 @@ function coats(x,y,expected){
     for(let i=0;i<350;i++){
       const q=at(x+side*i/100,y);
       if(q.organ!=='Ureter')break;
-      assert.doesNotMatch(q.part,/plexus|Ganglion/);
+      assert.doesNotMatch(q.part,/plexus|Ganglion|Muscularis mucosae/);
       if(q.part.endsWith('smooth muscle')&&q.part!==layers.at(-1))layers.push(q.part)}
     assert.deepEqual(layers,expected,'muscle at '+x+', '+y+', side '+side)}}
+
+// Read outwards from the lumen through the dome and sides of the bladder. Thin,
+// interrupted strands of muscularis mucosae lie within the lamina propria, clear
+// of both the urothelium and the detrusor. Some of the veins lie among them.
+function strands(cx,cy,strand,vein){
+  const muscle='Muscularis mucosae';
+  let lines=0,crossed=0;
+  for(let a=200;a<=340;a+=2){
+    const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);
+    let last='',wall=false,seen=false,width=0,r=6;
+    for(;r<24;r+=0.006){
+      const x=cx+r*c,y=cy+r*s,{part}=at(x,y);
+      if(part==='Lamina propria')wall=true;
+      if(part===muscle){
+        if(last!==muscle)assert.equal(last,'Lamina propria','border of a strand at '+x+', '+y);
+        width+=6;seen=true;
+        assert.ok(width<200,'strand too thick at '+x+', '+y)}
+      else{
+        if(last===muscle)assert.equal(part,'Lamina propria','border of a strand at '+x+', '+y);
+        width=0}
+      last=part;
+      if(wall&&part==='Detrusor muscle')break}
+    assert.ok(r<24,'no detrusor at '+a+' degrees');
+    lines++;if(seen)crossed++}
+  assert.ok(crossed>0.55*lines&&crossed<0.95*lines,'strands on '+crossed+' of '+lines+' lines');
+  for(const [part,places] of [[muscle,strand],['Venule',vein]])for(const [x,y] of places)
+    assert.deepEqual([at(x,y).organ,at(x,y).part],[bladder,part],part+' at '+x+', '+y)}
 
 function stop(name,px,organ,part){
   const s=tour.get(name),q=at(s.x,s.y,px);
@@ -102,6 +129,9 @@ for(const sex of [0,1]){
     assert.equal(at(x,880+h+0.1,32).part,'Trigone');
     dome.add(at(x,880-h+0.5,32).part)}
   assert.ok(dome.has('Lumen')&&dome.has('Mucosa'),'folds missing at the dome');
+  strands(0,880,[[-14.26,875.466],[-9.661,871.19],[-11.333,872.598]],[[-11.463,872.485],[1.428,869.599]]);
+  for(let x=-7;x<=7;x+=0.05)for(const d of [0.15,0.3,0.45])
+    assert.notEqual(at(x,880+11*Math.sqrt(1-x*x/256)+d).part,'Muscularis mucosae','strand in the trigone at '+x);
   assert.equal(at(-113.22,749.38).part,'Myenteric (Auerbach) plexus');
   assert.equal(at(-113.22,749.42).part,'Ganglion cell');
   stop('Ureteric openings',96,bladder,'Trigone');
@@ -113,12 +143,14 @@ for(const sex of [0,1]){
     trace([[-36,873],[-35.5,877],[-36.5,884],[-40,892],[-44.5,900]],[bladder,ur]);
     lip(-36.830660,879.618196,-0.64811,0.76154);lip(-34.513937,878.784793,0.81498,0.57949);
     prostateJoin(ur);
+    strands(-46,868,[[-53.886,859.784],[-47.737,857.974]],[[-44.647,879.845],[-41.949,879.324]]);
     stop('Male bladder neck',32,ur,'Internal urethral sphincter')}
   else{
     trace([[-45.6,884],[-45.6,888],[-44.6,897],[-40.5,912]],[bladder,ur]);
     lip(-46.516735,890.367517,-0.69604,0.718);lip(-44.366297,890.307587,0.75487,0.65588);
+    strands(-50,878,[[-54.553,872.634],[-48.766,870.14]],[[-56.645,886.338],[-54.504,888.083]]);
     stop('Female bladder neck',32,ur,'Urethral sphincter')}
   // Neither fat nor prostate should interrupt the muscular funnel at the bladder neck.
   const [x0,x1,y]=sex?[-39.8,-32,883]:[-49.5,-41.5,895];
   for(let x=x0;x<=x1;x+=0.01)assert.ok([bladder,ur].includes(at(x,y,16).organ),'gap at '+x+', '+y)}
-console.log('urinary: both ureters, muscle coats, trigone, both bladder necks, prostate base and urethra, eight lips and four tour stops passed');
+console.log('urinary: both ureters, muscle coats, muscularis mucosae, trigone, both bladder necks, prostate base and urethra, eight lips and four tour stops passed');

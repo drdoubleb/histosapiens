@@ -38,24 +38,24 @@ function ucBladderGrow(o){
         root:{u:u*0.97,v:v+t+70,r:44+40*b},alone:!low&&a<0.15}
     }),
     share=(u,v)=>o.depth(u,v)/ucBladderFront(u+ucDrift(v,9675)),
-    nests=ucBranches(330,-5300,5300,-900,6400,9643,(u,v,a,b)=>{
+    nests=ucBranches(330,-5300,5300,-900,7300,9643,(u,v,a,b)=>{
       const g=o.depth(u,v),q=share(u,v);
       if(g<130||q>0.97||abs(u)>4500||b>0.97-0.3*sstep(0.35,1,q))return null;
       return {u,v,rank:g+620*(vnoise(u/700,v/600,9646)-0.5),r:mix(150,46,sstep(0.05,0.95,q))*(0.5+0.8*a),
         alone:b<0.45*sstep(0.2,0.8,q),neck:mix(74,20,sstep(0.05,0.8,q)),root:g<420&&a>0.3?{u,v:v-g+40,r:70}:null}
     }),
-    cords=ucBranches(128,-5000,5000,-900,6500,9647,(u,v,a,b)=>{
+    cords=ucBranches(128,-5000,5000,-900,7600,9647,(u,v,a,b)=>{
       const g=o.depth(u,v),q=share(u,v);
       if(g<200||q>1.06||b>0.16+0.42*sstep(0.35,0.95,q)*vnoise(u/520,v/480,9648))return null;
       return {u,v,rank:g+500*(vnoise(u/330,v/290,9649)-0.5),r:7+26*a*a,neck:6+9*b,alone:a>0.62}
     });
   // A link that would cross the untouched fold is left out.
   o.fronds=sccNestGrid(fronds.map(p=>p[3]&&ucBesideFold(o,p[3],p[4])?p.slice(6):p),-6400,6400,400,14,-7000,250);
-  o.nests=sccNestGrid(nests.concat(cords),-5300,5300,6500,9,-1300)
+  o.nests=sccNestGrid(nests.concat(cords),-5600,5600,8000,9,-1300,300)
 }
 function ucBladder(x,y,px,d,o){
   const wall=o.wall,g=1000*sdf(wall.sh,x/1000,y/1000);
-  if(g>6300)return false;
+  if(g>7900)return false;
   ucFrame(o,x,y);
   const u=ucU,v=ucV,q=o.edge(u,v);
   if(q<0&&g>=0)return false;
@@ -78,11 +78,34 @@ function ucBladder(x,y,px,d,o){
     gOrg='Urinary bladder'
   }else{
     // Leave the fat to its own organ unless the tumor is near.
-    if(-e>ucReach+95&&g>5290||ucBladderFree(wall,x/1000,y/1000)>0)return false;
+    if(-e>ucReach+300&&g>5290||ucBladderFree(wall,x/1000,y/1000)>0)return false;
     gOrg='Extraperitoneal fat';
     if(!ucFatBeside(o,x,y,px,g-5200)){gOrg='Urinary bladder';fibroL(1000*sarc(wall.sh,x/1000,y/1000),g,px,0.45)}
   }
-  ucReact(o,u,v,px,e,g)
+  ucReact(o,u,v,px,e,g,g-5200);
+  if(ucShare>0&&g<600&&g>64&&px<64&&q<2300)ucSpared(o,x,y,u,v,px,e,g)
+}
+// Near each end of the tumor strands of muscularis mucosae survive in the
+// scar. They thin out beside the nests, which grow between them. Where the
+// scar is thin the wall has drawn part of them already.
+function ucSpared(o,x,y,u,v,px,e,g){
+  const wall=o.wall,t=1000*sarc(wall.sh,x/1000,y/1000);
+  uroFind(wall,t,g,0);
+  if(umE<=-px||o.ends(umAt)>1750)return;
+  const c=uroCover(px,7*sstep(46,9,-e)),m=c*ucShare/(1-c*(1-ucShare)),E=oE,H=oH;
+  uroMuscle(px);
+  if(px<4){
+    let n=mx(0,oH-0.15);
+    if(n>0&&-e<34){
+      // A nucleus stays whole or goes with its cell.
+      const h=20,X=sdf(wall.sh,(x+h)/1000,y/1000)-sdf(wall.sh,(x-h)/1000,y/1000),Y=sdf(wall.sh,x/1000,(y+h)/1000)-sdf(wall.sh,x/1000,(y-h)/1000),l=hyp(X,Y),
+        a=x+(umDu*Y-umDy*X)/l,b=y-(umDu*X+umDy*Y)/l,p=(a-o.ox)*o.ux+(b-o.oy)*o.uy,r=((a-o.ox)*o.uy-(b-o.oy)*o.ux)*o.side;
+      if(ucMass(o,p,r,g-umDy)>-11)n=0
+    }
+    oH=mix(mn(H,0.15),mn(oH,0.15),m)+mx(mx(0,H-0.15),n)
+  }else oH=mix(H,oH,m);
+  oE=mix(E,(1+0.17*ucShare)*oE,m);oR*=1-m;   // (a deeper pink than the collagen of the scar)
+  if(c>0.5)gLab='Muscularis mucosae'
 }
 // How far the slit of peritoneal cavity outside this part of the bladder is
 // open. Scar unites the wall and the fat where the tumor crosses it.
@@ -93,7 +116,8 @@ function addBladderUC(wall){
   const o=NEW({name:'Urinary bladder',path:'uc-bladder',ext:0,wall,fn:ucBladder,sex:1,
     ox:9180,oy:870990,ux:0.901,uy:0.4339,side:1,uc:0,bed:()=>62,fronds:null,nests:null,grow:ucBladderGrow,
     depth:(u,v)=>1000*sdf(wall.sh,ucX(o,u,v),ucY(o,u,v)),
-    edge:(u,v)=>{const t=1000*sarc(wall.sh,ucX(o,u,v),ucY(o,u,v));return mn(t-68470,78670-t)},
+    ends:t=>mn(t-68470,78670-t),
+    edge:(u,v)=>o.ends(1000*sarc(wall.sh,ucX(o,u,v),ucY(o,u,v))),
     outside:(x,y)=>1000*sdf(wall.sh,x/1000,y/1000)-5200,
     base:()=>64,also:null,
     reach:(u,v,g,q)=>(g<600?170+ucBase(g):g<4800?55+165*vnoise(u/310,v/270,9650)*sstep(1.05,0.45,g/ucBladderFront(u)):g<5200?110:95)*sstep(60,700,q),

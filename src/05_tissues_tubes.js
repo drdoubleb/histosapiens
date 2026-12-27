@@ -440,6 +440,7 @@ function uroLips(bl,u,points,blend=1.5,rise){
 function flatUro(x,y,px,g,o,md){
   gOrg=o.name;
   if(g<0){gLab='Lumen';return}
+  if(o.strands&&g>=64){const s=sarc(o.sh,x/1000,y/1000);if(s>o.strands[0]&&s<o.strands[3]){uroLamina(o,x,y,px,s*1000,g,g,0);return}}
   if(px>=o.cut){gLab=o.mucName||'Mucosa';oE+=o.mE;oH+=o.mH;if(immuneStain)uroBand(g,64,px);return}
   mucUro(g<64?sarc(o.sh,x/1000,y/1000)*1000:0,g,px,x,y,o.tm,o.lips,md);
   const w=det(px,o.cut*0.35,o.cut);if(w<1){oH=mix(o.mH,oH,w);oE=mix(o.mE,oE,w);oR*=w;if(immuneStain)uroBand(g,64,px)}
@@ -493,6 +494,164 @@ function mucUro(t,gm,px,x,y,tm,lips,md,jit=0.85){
   gLab='Lamina propria';
   if(px<8){voro(x,y,110,0.9,142);if(h2(vI,vJ,143)<0.4&&vF<9){gLab='Capillary';if(vF>6.5){oE+=0.5;oH+=0.4}else oR+=rbcM(x,y,px,146,0.7)*1.3;return}}
   fibro(x,y,px,0.5,147);cellsN(x,y,px,22,0.2,2.3,1.9,0.2,148);
+}
+// ----- muscularis mucosae of the bladder -----
+// Strands of smooth muscle scattered along one level, about half way down the lamina propria, with its larger veins. The level follows the folds
+// part of the way, and the strands part round each vein. o.strands: four distances (mm) along the outline. There are none before the first or
+// after the last, and as many as anywhere between the middle two.
+const UMP=640,UMH=50,UMV=1350;   // (um: how far apart the places for strands lie along the wall and in depth, and those for veins)
+let umE=-1e3,umU=0,umV=0,umA=1,umB=1,umK=0,umR=0,umW=-1e3,umX=0,umY=0;
+let umN=1e9,umO=null,umF=-1,umVA=0,umVB=0,umVS=0,umVG=0,umVC=1,umVZ=0,umSl=0;
+function uroShare(o,s){const m=o.strands,X=s/1000;return X>m[1]&&X<m[2]?1:sstep(m[0],m[1],X)*sstep(m[3],m[2],X)}
+// Depth of the level (um) below the outline, its slope left in umSl. fA: the height of the folds.
+function uroLevel(o,s,fA){
+  let f=0;umSl=0;
+  if(fA){const u=s/o.fP,ph=TAU*u+2.4*vn1pd(u*0.5,o.fN/2,o.seed);f=fA*(0.5+0.5*sin(ph));umSl=-0.31*fA*cos(ph)*(TAU+1.2*vnD)/o.fP}
+  return 345+95*(vnoise(s/1900,3,1768)-0.5)+10*sin(s/71+3*vnoise(s/520,7,1769))-0.62*f
+}
+// The vein in one stretch of the wall: its centre, half its length and width, and its tilt.
+function uroVein(o,k,fA){
+  if(k===umN&&o===umO&&fA===umF)return umVA>0;
+  umN=k;umO=o;umF=fA;umVA=0;
+  const h=h2(k,0,1770),s=(k+0.36+0.28*h2(k,1,1770))*UMV,w=uroShare(o,s);
+  if(h>=0.86*w)return false;
+  const q=h2(k,2,1770),t=h2(k,3,1770),g=uroLevel(o,s,fA);
+  umVC=1/hyp(1,umSl);umVZ=umSl*umVC;
+  umVS=s;umVG=g+(h2(k,4,1770)<0.55?1:-1)*(36+38*q)/umVC;
+  umVA=62+88*t*t;umVB=23+24*q;return true
+}
+// A strand is a sheaf of slender cells, each with its own length and place, so that its ends fray. Half the thickness of cell j at u um along.
+let umJ=0,umN2=1,umSt=0,umGp=1e3,umGa=1,umSc=1,umAt=0,umDu=0,umDy=0;   // (umGp: how far the point lies from the line along which the strands part round a vein, umGa: how long that is, either way)
+function uroCell(j,u){
+  const f=(2*j+1)/umN2-1,h=h2(j+31*umK,umR,1771),a=umA*(1-0.42*f*f)*(0.6+0.4*h),q=(u-(umA-a)*(1.7*h2(j+31*umK,umR,1772)-0.85))/a;
+  return q>-1&&q<1?(umB/umN2+0.9)*Math.pow(1-q*q,0.66)*(0.7+0.42*vnoise(u/54+7*j,umK+17*umR,1779)):-mx(0,abs(q)-1)*a
+}
+// How far inside the strand found last a place along (u) and across (y) it lies. The cell is left in umJ, the distance from its axis in umSt.
+function uroStrandIn(u,y){
+  umN2=mx(1,Math.round(umB/4.2));
+  const w=2*umB/umN2,z=(y+3*(vnoise(u/38+17*umR,y/13+31*umK,1780)-0.5))/w+0.5*umN2,c=mx(0,mn(umN2-1,floor(z))),m=1.12*(umB/umN2+0.9);
+  let d=-1e3;umJ=c;
+  for(let i=0;i<3;i++){
+    const j=i?c+2*i-3:c,v=(z-j-0.5)*w;
+    if(j<0||j>=umN2||m-abs(v)<=d)continue;   // (m: half the thickness of the thickest cell)
+    const r=uroCell(j,u),e=r>0?r-abs(v):-hyp(r,v);
+    if(e>d){d=e;umJ=j;umSt=v}
+  }
+  return d
+}
+// Look for the strand and the vein at a point s along the wall and g below it (um). umE, umW: how far inside each it lies, or -1000 if there is
+// none within 80 um.
+function uroFind(o,s,g,fA){
+  umE=umW=-1e3;
+  const m=o.strands,X=s/1000;
+  if(X<m[0]||X>m[3])return;
+  let v=g-uroLevel(o,s,fA);
+  if(v>250||v<-250)return;
+  const c=1/hyp(1,umSl),n=floor(s/UMV);
+  let sc=1,gap=0;
+  umGp=1e3;
+  if(uroVein(o,n,fA)){
+    const ds=s-umVS,dg=g-umVG,a=ds*umVC+dg*umVZ,b=dg*umVC-ds*umVZ,q=abs(b);
+    if(abs(a)<umVA+10&&q<umVB+10)umW=gutVenDepth(a,b,umVA,umVB,TAU*h2(n+4000,0,2111));
+    umX=a;umY=b;umGa=1.9*(umVA+10);
+    if(abs(a)<umGa+12){
+      // The strands part in a long lens round it and close up over the next 190 um on either side.
+      const h=abs(a)<umGa?(umVB+10)*(0.5+0.5*cos(PI*a/umGa)):0,z=(q-h)/190;
+      if(z<0){gap=h-q;umGp=0;v-=b/c}
+      else{
+        const k=z<1?h*(1-z)*(1-z)*(1+2*z):0,l=b<0?-1:1;
+        umGp=l*(q-k);v-=l*k/c;if(z<1)sc=1+h*6*z*(1-z)/190}
+    }
+  }
+  let best=-1e3,bu=0,bv=0,bA=1,bB=1,bK=0,bR=0,bs=0;
+  for(let r=mx(-2,Math.ceil((v-94)/UMH)),l=mn(2,floor((v+94)/UMH));r<=l;r++){
+    const p=0.72-0.13*abs(r),k0=floor(s/UMP+0.39*r);
+    for(let k=k0-1;k<=k0+1;k++){
+      const h=h2(k,r,1773);
+      if(h>p)continue;
+      const j=h2(k,r,1774),at=(k+0.5-0.39*r+0.36*(j-0.5))*UMP,w=uroShare(o,at);
+      if(h>=w*p)continue;
+      const n1=h2(k,r,1775),t=h2(k,r,1776);
+      umA=(85+330*n1*n1)*(0.6+0.4*w);
+      umB=t>0.93&&r>-2&&r<2?22+15*j:5+13*t;umK=k;umR=r;
+      if(umB>20)umA=mx(umA,190+150*n1);
+      const u=(s-at)/c,e=mx(0,abs(u)-umA);
+      if(e>80)continue;
+      const y=((v-r*UMH)*c-14*(n1-0.5)-0.13*(j-0.5)*u-5*sin(u/37+9*h))/sc,f=-hyp(e,mx(0,abs(y)-umB-3.4));
+      if(f<=best||f<-80)continue;   // (no point of this strand can lie nearer than f)
+      const d=uroStrandIn(u,y);
+      if(d>best){best=d;bu=u;bv=y;bA=umA;bB=umB;bK=k;bR=r;bs=at}
+    }
+  }
+  umE=gap>0?mn(best,-gap):best;umSc=sc;umU=bu;umV=bv;umA=bA;umB=bB;umK=bK;umR=bR;umAt=bs
+}
+// The share of a point that the strand found last covers. less: how much thinner (um) it is drawn. From 3 um per pixel its outline as a whole counts.
+function uroCover(px,less){
+  if(umE<=-1e3)return 0;
+  const q=umU/umA,w=det(px,2,4.5);
+  return mix(w<1&&q>-1&&q<1?line(abs(umV),mx(0,0.94*umB*Math.pow(1-q*q,0.62)-less),px)*det(px,26,64):0,w>0?aa(umE-less,px):0,w)
+}
+// The muscle of a strand. Each cell has its nucleus where it is thick enough to hold it.
+function uroMuscle(px){
+  const u=umU,v=umV,lens=abs(umGp)<20?umX:1e4;
+  let E=0.78,H=0.055;
+  if(px>4)E+=0.083*sstep(4,8,px)*lowGrain(u*0.18,v);
+  if(px<12){E+=0.26*(vnoise(u/60,v/4.5,51)-0.5)*det(px,3,12);
+    if(px<5){
+      uroStrandIn(u,v);
+      const j=umJ,y=umSt,q=u/43+h2(j+31*umK,umR,1777),k=floor(q),h=h2(k,j+13*umK,1778),du=(q-k-0.5-0.44*(h-0.5))*43;
+      let n=0;
+      if(h<0.66&&du>-9&&du<9&&(abs(lens-du)>umGa||abs(umGp-y*umSc)>2.6)&&uroCell(j,u-du)>3&&uroCell(j,u-du-7.5)>1.7&&uroCell(j,u-du+7.5)>1.7){n=nucl(du,y,8,1.4,1,0,px,1.75,0.3);umDu=du;umDy=y}
+      H=mix(H,n,det(px,2,5))}}
+  oE=E;oH=H;oR=0
+}
+// Whether a cell or vessel of radius r fits here between the urothelium and the muscle, clear of the strands and their veins.
+function uroFits(o,x,y,r,fA,shallow){
+  tubeDepth(o,x,y,fA);
+  if(tdGm<64+r||tdG>o.tm-r||shallow&&tdGm>o.tm-r)return false;
+  uroFind(o,1000*sarc(o.sh,x/1000,y/1000),tdG,fA);
+  return umE<-r&&umW<-r
+}
+// Whether a vessel of radius R in the middle of a fold keeps its distance from them.
+function uroApart(o,x,y,R){
+  const g=tdG;umX=1e3;uroFind(o,1000*sarc(o.sh,x/1000,y/1000),g,tbFA);
+  return umE<-R-10&&(umVA<=0||umX===1e3||hyp(umX,umY)>umVA+R+14)
+}
+// Everything between the bladder's urothelium and its muscle. g is the depth below the outline, gm below the folded surface. The tissue loosens
+// gradually towards the middle of a fold.
+function uroLamina(o,x,y,px,s,g,gm,fA){
+  const tm=o.tm,w=det(px,o.cut*0.35,o.cut);
+  if(px<64)uroFind(o,s,g,fA);else umE=umW=-1e3;
+  const near=umE>-18||umW>-18||gm<82||g>tm-18||gm>tm-18;   // (a cell seen from farther away always fits)
+  const m=uroCover(px,0);let E=0,H=0;
+  if(umW>0&&px<40){
+    const k=det(px,16,40),n=floor(s/UMV);
+    gutVenule(umX,umY,umVA,umVB,px,n+4000,false);gLab='Venule';
+    if(k>=1)return;
+    E=oE;H=oH;oE=mix(o.mE,E,k);oH=mix(o.mH,H,k);oR*=k;if(k<0.5)gLab='Lamina propria';
+    if(immuneStain)uroBand(gm,64,px);return}
+  if(m>0){uroMuscle(px);E=oE;H=oH;oE=oH=0;
+    if(m>=1){oE=E;oH=H;gLab='Muscularis mucosae';if(immuneStain&&w<1)uroBand(gm,64,px);return}}
+  if(gm>=tm){
+    const k=1-sstep(tm,tm+420,gm);
+    tbO=o;tbFA=fA;tbFM=1;tbTm=tbEnd=tm;
+    submucosa(x,y,px,false);
+    if(gLab==='Submucosa'){gLab='Lamina propria';oE+=k*(mix(o.mE,1.25*oE,w)-oE);oH+=k*(mix(o.mH,oH+0.007,w)-oH)}
+    else gLab=gLab==='Submucosal arteriole'?'Arteriole':'Venule'
+  }else if(w>0){
+    gLab='Lamina propria';
+    if(px<8){voro(x,y,110,0.9,142);
+      if(h2(vI,vJ,143)<0.4&&vF<9){const d=vF;
+        if(uroFits(o,x-vDx,y-vDy,9,fA,true)){gLab='Capillary';if(d>6.5){oE=0.5;oH=0.4}else oR=rbcM(x,y,px,146,0.7)*1.3}}}
+    if(gLab!=='Capillary'){
+      fibro(x,y,px,0.5,147);
+      if(near&&px<5&&oH>FIBH&&!uroFits(o,x-vDx,y-vDy,6,fA))oH=FIBH*(1-det(px,2,5));
+      const h=oH;
+      if(cellsN(x,y,px,22,0.2,2.3,1.9,0.2,148)>0&&near&&!(vF<vF2&&vF<3+px?uroFits(o,x-vDx,y-vDy,2.6,fA,true):uroFits(o,x-wDx,y-wDy,2.6,fA,true)))oH=h}
+    if(w<1){oH=mix(o.mH,oH,w);oE=mix(o.mE,oE,w);oR*=w}
+  }else{gLab=o.mucName||'Mucosa';oE=o.mE;oH=o.mH}
+  if(immuneStain&&w<1)uroBand(gm,64,px);
+  if(m>0){oE=mix(oE,E,m);oH=mix(oH,H,m);oR*=1-m;if(m>0.5)gLab='Muscularis mucosae'}
 }
 function mucResp(t,gm,px,x,y,tm){
   if(gm<-6.5){gLab='Lumen';return}
@@ -617,7 +776,7 @@ function submucosa(x,y,px,enteric){
     if(h<0.45){const R=mn(22+50*h2(vi,vj,160),cellInr(vi,vj,520,0.9,158)-6); // a vessel is whole or absent: it must fit inside its own patch and inside the submucosa
       const profiles=enteric&&R>20;
       if(R>12&&(r<R||profiles&&px<5&&r<R+7)){tubeDepth(tbO,x-dx,y-dy,tbFA);
-        if(tdGm>tbTm+R+6&&tdG<tbEnd-R-6&&tdO>R+6&&(!tbO.galt||gutField(sAlong(tbO,x-dx,y-dy),tbO.galt)<-R-10)){
+        if(tdGm>tbTm+R+6&&tdG<tbEnd-R-6&&tdO>R+6&&(!tbO.galt||gutField(sAlong(tbO,x-dx,y-dy),tbO.galt)<-R-10)&&(!tbO.strands||uroApart(tbO,x-dx,y-dy,R))){
           const w=det(px,16,40);
           if(profiles){
             const H=oH,E=oE,F=oR;
@@ -1012,6 +1171,7 @@ function tube(x,y,px,d,o){
       if(g>-300&&g<cr.D*1.4*ck+tm+400){cryptAt(cr,s,g,ck);
         if(cyD<g+120){const dp=det(px,60,170),q=sstep(110,430,g);let h=mx(0,1-abs(g-cyD)/90);gH=mn(g,cyD)-h*h*22;tmM=tm*mix(1,0.62,q);
           if(dp>0){const dd=cyD+cyR*(1-dp);h=mx(0,1-abs(g-dd)/90);gm=mn(g,dd)-h*h*22;if(dd<g)sm=cyT;esoK*=mix(1,0.5,q)}}}}}
+  if(o.strands&&gm>=64&&g<tm){uroLamina(o,x,y,px,s,g,gm,fA);return}
   if(gm<tmM&&g<tm+tsm*0.6){
     if(nm==='Duodenum'&&!gPl&&pathOn('celiac')&&celiacMucosa(sm,gm,px,o.gob))return;
     let zone=0,ulc=0;

@@ -642,8 +642,8 @@ const findings=new Map([
   ['uc-ureter/uc-muscle','desmoplastic stroma'],['uc-ureter/uc-deep','invasive nest'],['uc-ureter/uc-situ','flat margin'],
   ['uc-ureter/uc-mimic','Von Brunn nest'],['uc-ureter/uc-marker','invasive nest'],
   ['uc-bladder/uc-overview','papillary frond'],['uc-bladder/uc-wall','papillary frond'],['uc-bladder/uc-lamina','invasive nest'],
-  ['uc-bladder/uc-muscle','invasive nest'],['uc-bladder/uc-deep','invasive nest'],['uc-bladder/uc-situ','carcinoma in situ'],
-  ['uc-bladder/uc-mimic','in situ · von Brunn nest'],['uc-bladder/uc-marker','carcinoma in situ'],
+  ['uc-bladder/uc-muscularis-mucosae','invasive nest'],['uc-bladder/uc-muscle','invasive nest'],['uc-bladder/uc-deep','invasive nest'],
+  ['uc-bladder/uc-situ','carcinoma in situ'],['uc-bladder/uc-mimic','in situ · von Brunn nest'],['uc-bladder/uc-marker','carcinoma in situ'],
   ['uc-bladder/uc-denuded','carcinoma in situ'],['uc-bladder/uc-benign-nest','Von Brunn nest'],
   ['uc-urethra/uc-overview','papillary frond'],['uc-urethra/uc-wall','desmoplastic stroma'],['uc-urethra/uc-lamina','papillary frond'],
   ['uc-urethra/uc-muscle','desmoplastic stroma'],['uc-urethra/uc-deep','desmoplastic stroma'],
@@ -715,7 +715,8 @@ const probes=new Map([
   ['uc-pelvis/uc-marker',[77.779,739.496]],['uc-pelvis/uc-fornix',[78.392,741.817]],
   ['uc-ureter/uc-wall',[51.85,796.2]],['uc-ureter/uc-deep',[54.451,801.697]],
   ['uc-ureter/uc-situ',[49.932,808.94]],['uc-ureter/uc-marker',[54.469,801.685]],
-  ['uc-bladder/uc-overview',[8.7,876.36]],['uc-bladder/uc-wall',[4.725,870]],['uc-bladder/uc-muscle',[6.888,868.593]],
+  ['uc-bladder/uc-overview',[8.7,876.36]],['uc-bladder/uc-wall',[4.725,870]],
+  ['uc-bladder/uc-muscularis-mucosae',[5.396,869.272]],['uc-bladder/uc-muscle',[6.888,868.593]],
   ['uc-bladder/uc-deep',[10.773,865.887]],['uc-bladder/uc-situ',[-3.397,890.811]],['uc-bladder/uc-denuded',[-5.434,890.403]],
   ['uc-urethra/uc-overview',[-58.388,911.851]],['uc-urethra/uc-wall',[-55.835,911.128]],['uc-urethra/uc-deep',[-57.477,909.506]],
   ['uc-urethra/uc-situ',[-41.305,897.169]],['uc-urethra/uc-marker',[-41.001,897.232]],
@@ -1043,6 +1044,7 @@ for(const [id,other,labels,fields] of [
 }
 // The sites of one disease share the findings and their field widths, so that
 // the reader compares walls at one magnification. Each has its own place.
+// Findings of one site alone can stand among them.
 {
   const sites=cases.filter(c=>c.compareSite),shared=['uc-overview','uc-wall','uc-papillary','uc-cells','uc-lamina','uc-muscle','uc-deep','uc-situ','uc-mimic','uc-marker'];
   assert.deepEqual(sites.map(c=>c.id),['uc-pelvis','uc-ureter','uc-bladder','uc-urethra']);
@@ -1050,7 +1052,7 @@ for(const [id,other,labels,fields] of [
   for(const c of sites){
     assert.equal(c.compareGroup,'urothelial');assert.equal(c.sex,1);
     assert.deepEqual(c.stains,['gata3','ck7','ck20','p53']);
-    assert.deepEqual(c.stops.slice(0,shared.length).map(s=>s.id),shared,c.id)
+    assert.deepEqual(c.stops.map(s=>s.id).filter(id=>shared.includes(id)),shared,c.id)
   }
   for(const id of shared.filter(id=>id!=='uc-situ'&&id!=='uc-marker')){
     const views=sites.map(c=>c.stops.find(s=>s.id===id));

@@ -9,7 +9,7 @@
 //   node tools/ba.js out.webp --group myeloma-al 1     (normal and all three plasma cell cases)
 //   node tools/ba.js out.webp --group aplastic 1 4     (normal and both cases of a pair)
 //   node tools/ba.js out.webp --group lch 10 --modes=he,s100,cd1a   (one field across the group, a column for each stain)
-//   node tools/ba.js out.webp --group uc-bladder 5 6 7   (one disease at several sites, each row at its own field)
+//   node tools/ba.js out.webp --group uc-bladder 5 7 8   (one disease at several sites, each row at its own field)
 // A sheet can mix planes. Needs Python 3 with Pillow. The first form needs a reference build.
 const {engine,BUILD,REF,raster,writePng,ROOT,PLANES}=require('./lib.js'),{execFileSync}=require('child_process'),path=require('path'),fs=require('fs');
 const [out,pl0,sx0,...args]=process.argv.slice(2);
