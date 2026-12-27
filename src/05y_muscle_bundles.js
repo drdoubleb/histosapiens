@@ -109,7 +109,9 @@ function mbAt(b,x,y,gi,go,f=4,far=0){
     c=mbNear(b,X,Y,f),v=c.v,N=c.p.length;
   let m=1e18,o=0;
   for(let i=0,l=0;i<N;i++,l+=5){const dx=X-v[l],dy=Y-v[l+1],d=v[l+2]*dx*dx+v[l+3]*dx*dy+v[l+4]*dy*dy;mbD[i]=d;if(d<m){m=d;o=i}}
-  const p=c.p[o],D=sqrt(m)+1e-9,l0=o*5,dx=X-v[l0],dy=Y-v[l0+1],gx=(v[l0+2]*dx+0.5*v[l0+3]*dy)/D,gy=(0.5*v[l0+3]*dx+v[l0+4]*dy)/D,
+  const p=c.p[o];
+  if(b.keep&&!mbKept(b,p)){mbP=p;mbE=1e3;mbX=mbY=0;return}   // (the ground of a bundle that is lost)
+  const D=sqrt(m)+1e-9,l0=o*5,dx=X-v[l0],dy=Y-v[l0+1],gx=(v[l0+2]*dx+0.5*v[l0+3]*dy)/D,gy=(0.5*v[l0+3]*dx+v[l0+4]*dy)/D,
     soft=b.wide*(0.6+1.3*n),reach=mx(3*soft,far)+2.9*b.wide;
   let se=0,nx=0,ny=0,e1=far+1;
   mbW=0;
@@ -122,7 +124,7 @@ function mbAt(b,x,y,gi,go,f=4,far=0){
     const w=mbGap(b,p,c.p[i],n),r=(t-w)/soft;
     if(t-w<e1){e1=t-w;mbW=2*w}
     if(r<3){const z=exp(-r)-0.049787;se+=z;nx+=z*hx/q;ny+=z*hy/q}}
-  if(b.fill&&b.keep&&mbKept(b,p)&&mbLone(b,p)>0.15){
+  if(b.fill&&b.keep&&mbLone(b,p)>0.15){
     const q=hyp(gx,gy),r=(S*(0.66-0.27*p.lone)-D)/(q*soft);
     if(r<3){const z=exp(-r)-0.049787;se+=z;nx-=z*gx/q;ny-=z*gy/q}}
   // The border of the coat undulates, and each bundle keeps its own distance from it.

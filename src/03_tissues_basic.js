@@ -9,7 +9,7 @@ function fibro(x,y,px,amt,seed){ // irregular collagenous stroma, one continuous
   let E=px>4?fibFar(px,amt,0.0288,0.0073,0.0174):amt,H=FIBH;
   if(px>8&&px<390)E*=1+0.135*sstep(8,20,px)*lowGrain(x,y);
   if(px<20){const d=det(px,4,20),n=fibTex(x,y);
-    E*=1+d*((n-0.5)*0.62+(vnoise(x/11,y/11,908)-0.5)*0.25);if(n<0.2)E*=1-d*0.55*sstep(0.2,0.1,n);
+    E*=1+d*((n-0.5)*0.62+(vnoise(x/11,y/11,908)-0.5)*0.25);if(ftGap)E*=1-d*0.55*ftGap;
     if(px<5){voro(x,y,36,0.9,909);const w=det(px,2,5);
       if(h2(vI,vJ,910)<0.45){let h=0;if(vF<8.5){const dx=vDx,dy=vDy;fibDir(x-dx,y-dy);h=nucl(dx,dy,6.5,1.25,fbC,fbS,px,1.9,0.15)}H=mix(H,h,w)}else H*=1-w}
   }
@@ -1623,16 +1623,24 @@ function fibMus(x,y,px,t,amt){ // fibromuscular stroma: smooth muscle where t > 
 // Fibre direction is set at the nodes of a coarse grid and turns smoothly from node to node. Each node carries its own wavy fibre texture in its
 // own rotated frame; a pixel blends the four around it, so bundles sweep and interweave in every direction with no seam and no preferred axis,
 // and a fibroblast or muscle nucleus lies along the fibre that passes through its own centre.
-const FBL=140,ftC=new Float64Array(4),ftS=new Float64Array(4);let ftI=1e9,ftJ=1e9;
+const FBL=140,ftLow=0.2245,ftC=new Float64Array(4),ftS=new Float64Array(4);let ftI=1e9,ftJ=1e9;
 function fibFrames(x,y){const i=floor(x/FBL),j=floor(y/FBL);if(i===ftI&&j===ftJ)return;ftI=i;ftJ=j;
   for(let k=0;k<4;k++){const a=i+(k&1),b=j+(k>>1),t=4.7*vnoise(a*FBL/1500+0.31,b*FBL/1500+0.77,901)+1.6*vnoise(a*FBL/420,b*FBL/420,902);ftC[k]=cos(t);ftS[k]=sin(t)}}
+let stL=0;
+function streaks(u,v,s){ // value noise whose rows are staggered, so that streaks along u do not begin and end side by side. stL: the same, straight from row to row
+  const j=floor(v),f=v-j,a=u+0.618034*j,i=floor(a),b=a+0.618034,k=floor(b);let p=a-i,q=b-k;p=p*p*(3-2*p);q=q*q*(3-2*q);
+  const m=h2(i,j,s),n=h2(k,j+1,s),r=m+(h2(i+1,j,s)-m)*p,t=n+(h2(k+1,j+1,s)-n)*q;stL=r+(t-r)*f;return r+(t-r)*f*f*(3-2*f)}
+// A cleft between the fibres is a place where one of the four textures is low (stL, which draws it out to a point at both ends). It narrows where
+// that texture gives way to the next: the threshold falls with its weight, just so that there are as many clefts between the nodes as at them.
+let ftGap=0;   // how far the point last asked for lies in a cleft (0..1)
 function fibTex(x,y){ // streaky fibre texture in 0..1
   fibFrames(x,y);
   const fx=x/FBL-ftI,fy=y/FBL-ftJ,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy),q=5*vnoise(x/260,y/260,903),A=7+13*vnoise(x/330,y/330,907);
-  let n=0,ww=0;
+  let n=0,ww=0;ftGap=0;
   for(let k=0;k<4;k++){const w=((k&1)?sx:1-sx)*((k>>1)?sy:1-sy);if(w<0.004)continue;
     const c=ftC[k],sn=ftS[k],u=x*c+y*sn,v=y*c-x*sn+A*sin(u/43+q)+4*sin(u/15.3+2.1*q);
-    n+=w*(vnoise(u/64,v/5.5,904+((ftI+k)&1)+2*((ftJ+(k>>1))&1))-0.5);ww+=w*w}
+    n+=w*(streaks(u/64,v/5.5,904+((ftI+k)&1)+2*((ftJ+(k>>1))&1))-0.5);ww+=w*w;
+    if(stL<ftLow){const f=ftLow*w**0.4;if(stL<f)ftGap=mx(ftGap,sstep(f,f/2,stL))}}
   return 0.5+n/sqrt(ww);
 }
 function fibDir(x,y){ // unit vector (fbC,fbS) along the fibres at a point: the nearest node's direction, tilted by the local wave
