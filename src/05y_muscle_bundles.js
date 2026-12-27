@@ -10,9 +10,9 @@
 // it does, and clear says of a place (mm) whether there may be one. Organs that run into each other share one weave.
 // Where the muscle gives way to another tissue along its length, keep(X,Y,p) tells by the middle of a bundle (mm) whether it still belongs to the
 // muscle, so that no bundle is cut there. fill draws that tissue where it takes the place of the connective tissue, and rim the one that lies
-// against the coat from within, if that is not loose connective tissue.
+// against the coat from within, if that is not loose connective tissue. seam: the last bundles keep connective tissue on the side of those lost.
 function weave(size,wide,flat,cut,part,more,sh,top,end,clear){
-  return {size,wide,flat,cut,part,more,sh,top,end,clear,keep:null,zone:0,fill:null,rim:null,seeds:new Map(),blocks:[],near:[],vessels:[]}}
+  return {size,wide,flat,cut,part,more,sh,top,end,clear,keep:null,zone:0,fill:null,rim:null,seam:false,seeds:new Map(),blocks:[],near:[],vessels:[]}}
 // The muscle of the uterus. The deepest stroma of the endometrium lies directly on it and dips between its bundles.
 function uterineWeave(sh){
   const b=weave(500,14,0.46,0.34,0.099,0.7,sh);
@@ -92,11 +92,16 @@ function mbNear(b,x,y,f){
   const v=new Float64Array(near.length*5);
   for(let m=0,n=0;m<near.length;m++){const p=near[m];v[n++]=p.x;v[n++]=p.y;v[n++]=p.a;v[n++]=p.b;v[n++]=p.d}
   return b.near[k]={i,j,p:near,v}}
+// The fascicle whose place this is, before any are lost.
+function mbOwner(b,x,y){
+  const c=mbNear(b,x,y,4),v=c.v;let m=1e18,o=0;
+  for(let i=0,l=0;i<c.p.length;i++,l+=5){const dx=x-v[l],dy=y-v[l+1],d=v[l+2]*dx*dx+v[l+3]*dx*dy+v[l+4]*dy*dy;if(d<m){m=d;o=i}}
+  return c.p[o]}
 // Half the width of the connective tissue between two fascicles, n (0 to 1) being how loose the muscle is here: wide between two larger bundles,
 // and within one a thin layer that comes down to a hairline here and there.
 function mbGap(b,p,q,n){
   const h=h2(p.i+q.i,p.j+q.j,1795);
-  if(b.keep&&mbKept(b,p)!==mbKept(b,q))return b.fill?b.size*(0.02+0.06*h):0.7;
+  if(b.keep&&!b.seam&&mbKept(b,p)!==mbKept(b,q))return b.fill?b.size*(0.02+0.06*h):0.7;
   return p.g===q.g?mx(0.7,b.wide*(0.12+0.5*h)*sstep(0.3,0.8,n+0.5*(h-0.5))):b.wide*(0.4+1.3*h*h)*(0.3+1.4*n)}
 // mbE: um inside the muscle, negative in the connective tissue. (mbX,mbY): the way it grows. mbP: the bundle whose place this is.
 // gi and go: depth in the coat below its inner and its outer border, where the bundles round off as they do beside one another. far: half a wide

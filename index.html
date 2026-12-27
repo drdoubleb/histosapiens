@@ -1947,12 +1947,12 @@ const depth=[
 s:deeper?"About 9 mm farther down the bed, villi again occupy the inner edge of the wall. Switch to Accreta to find an anchoring villus on the muscle surface here.":"A second anchoring villus meets the muscle about 9 mm below the first site. Follow its trophoblast rim to the left. Compare the decidual cells at this level in Normal placenta."},
 {id:'intramural-villi',t:'Mid myometrium',x:-74.41,y:814.83,w:3830,pl:1,
 s:deeper?"Trace the narrow pink muscle bundles between groups of villi. Some bundles appear isolated where the section cuts across them. Switch to Accreta to see the uninterrupted muscle here.":"The myometrial bundles run in several directions. They are intact throughout this field. Compare this level in Increta to see villi between the bundles."},
-{id:'muscle-bundle',t:'Muscle in cross section',x:-74.62661,y:814.88518,w:880,pl:1,
-s:deeper?"A pink bundle cut across its short axis lies among the villi. Its muscle nuclei look round. Look below it for a stem villus with a dark rim of trophoblast and vessels full of fetal red cells.":"The central pink bundle belongs to the continuous uterine wall. In Increta and Percreta, villi surround much of the same bundle."},
+{id:'muscle-bundle',t:'Crossing muscle bundles',x:-74.62661,y:814.88518,w:880,pl:1,
+s:deeper?"An island of muscle lies among the villi. Its nuclei look round where a bundle is cut across on the left, and long where one runs lengthwise on the right. Look below it for a stem villus with a dark rim of trophoblast and vessels full of fetal red cells.":"The bundle on the left is cut across, and its nuclei look round. The one beside it runs lengthwise. In Increta and Percreta, villi surround much of the same muscle."},
 {id:'deep-margin',t:'Deep myometrium',x:-75.9,y:815.17,w:1200,pl:1,
 s:[
-'Long smooth muscle nuclei follow the direction of their bundles. Compare Increta and Percreta here to see where the two profiles diverge.',
-'On the left, elongated muscle nuclei curve around the edge of the villous tissue. This group of villi ends here. Switch to Percreta and follow them farther toward the serosa.',
+'Bundles run lengthwise at the top left and lower right. Others between them are cut across. Compare Increta and Percreta here to see where the two profiles diverge.',
+'Intact muscle bundles border the villous tissue on the left. This group of villi ends here. Switch to Percreta and follow them farther toward the serosa.',
 'The villi extend past the point where they end in increta. Trace them toward the left, then step back to check how much wall remains.'
 ][i]},
 {id:'outer-wall',t:'Outer uterine wall',x:-76.88,y:815.84,w:19100,h:21800,pl:1,
@@ -15090,7 +15090,7 @@ h+=det(px,1.5,5)*ringN(a,k*r,d,0,n,1.18,5.8,px,1.91,0.21,seed+i)
 $N[4]+=mix(PCE,e,w);$N[3]+=mix(PCH,h,w);return true
 }
 function weave(size,wide,flat,cut,part,more,sh,top,end,clear){
-return {size,wide,flat,cut,part,more,sh,top,end,clear,keep:null,zone:0,fill:null,rim:null,seeds:new Map(),blocks:[],near:[],vessels:[]}}
+return {size,wide,flat,cut,part,more,sh,top,end,clear,keep:null,zone:0,fill:null,rim:null,seam:false,seeds:new Map(),blocks:[],near:[],vessels:[]}}
 function uterineWeave(sh){
 const b=weave(500,14,0.46,0.34,0.099,0.7,sh);
 b.rim=(x,y,px)=>uterineStroma(x,y,px,true,gOrg==='Cervix');
@@ -15160,9 +15160,13 @@ for(let m=0;m<P.length;m++)if(d[m]<up+(P[m].lip+lip)*8.6*b.wide)near.push(P[m]);
 const v=new Float64Array(near.length*5);
 for(let m=0,n=0;m<near.length;m++){const p=near[m];v[n++]=p.x;v[n++]=p.y;v[n++]=p.a;v[n++]=p.b;v[n++]=p.d}
 return b.near[k]={i,j,p:near,v}}
+function mbOwner(b,x,y){
+const c=mbNear(b,x,y,4),v=c.v;let m=1e18,o=0;
+for(let i=0,l=0;i<c.p.length;i++,l+=5){const dx=x-v[l],dy=y-v[l+1],d=v[l+2]*dx*dx+v[l+3]*dx*dy+v[l+4]*dy*dy;if(d<m){m=d;o=i}}
+return c.p[o]}
 function mbGap(b,p,q,n){
 const h=h2(p.i+q.i,p.j+q.j,1795);
-if(b.keep&&mbKept(b,p)!==mbKept(b,q))return b.fill?b.size*(0.02+0.06*h):0.7;
+if(b.keep&&!b.seam&&mbKept(b,p)!==mbKept(b,q))return b.fill?b.size*(0.02+0.06*h):0.7;
 return p.g===q.g?mx(0.7,b.wide*(0.12+0.5*h)*sstep(0.3,0.8,n+0.5*(h-0.5))):b.wide*(0.4+1.3*h*h)*(0.3+1.4*n)}
 let mbP=null;$N[410]=0;$N[411]=0;$N[412]=0;$N[413]=0;
 let mbSh=null,mbOn=null;
@@ -40603,12 +40607,12 @@ if(margin>=0){placentalSiteNodule(x,y,px,margin);return}
 }
 }
 if(ett){
-const push=sstep(3250,540,z),q=hyp(0.69*mix(u,t-35500,push),z-5520),
-margin=4930+430*push-q+(1-0.72*push)*(590*(vnoise(x/1380,y/1670,9720)-0.5)
-+186*(vnoise(x/321,y/242,9721)-0.5)+61*(vnoise(x/88,y/54,9722)-0.5));
+const margin=ettMargin(x,y,z,u,t);
 if(margin>=0){ettNodule(x,y,px,margin);return}
-if(z>=tm&&margin> -155-248*vnoise(x/520,y/570,9766)){
-smusL(5520*atan2(0.69*u,z-5520),q,px);gLab='Myometrium';return
+if(z>=tm&&margin> -2000){
+const w=o.bundles||(retainFields(o,'bundles'),o.bundles=ettBundles(o));
+if(margin<= -60){mbSh=o.sh;if(detrusor(x,y,px,'Myometrium',w,z-tm,14100-z)!==false)return}
+ettSwept(x,y,px,w,z,u,margin);return
 }
 if(!lining)return false
 }
@@ -40705,6 +40709,44 @@ gLab=hyaline?'ETT · hyaline material':'PSTT · fibrinoid';
 const fine=detL(px,1,13),v=vnoise(x/60,y/46,9737);
 $N[4]+=(hyaline?0.82:0.95)+0.25*(v-0.5)+fine*(0.24*(fibTex(x,y)-0.5)+0.093*speck(x/4,y/4));
 $N[3]+=0.033+0.02*v
+}
+function ettMargin(x,y,z,u,t){
+const push=sstep(3250,540,z);
+return 4930+430*push-hyp(0.69*mix(u,t-35500,push),z-5520)
++(1-0.72*push)*(590*(vnoise(x/1380,y/1670,9720)-0.5)
++186*(vnoise(x/321,y/242,9721)-0.5)+61*(vnoise(x/88,y/54,9722)-0.5))
+}
+function ettBundles(o){
+const b=o.uterus.weave,edge=(x,y)=>ettMargin(x,y,mx(3250,1000*sdf(o.sh,x/1000,y/1000)),
+-0.837*(x+19450)-0.547*(y-849600),0);
+return Object.assign(weave(),b,{seam:true,fill:null,seeds:new Map(),blocks:[],near:[],vessels:[],
+keep(X,Y,p){
+const m=edge(p.x,p.y);
+if(m> -110||m< -1700)return m< -110;
+for(let k=0;k<16;k++){
+const u=cos(k*PI/8)*p.len/b.size,v=sin(k*PI/8)/p.lip,
+dx=u*p.c-v*p.s,dy=u*p.s+v*p.c;
+for(let r=0.3*b.size;r<1.5*b.size;r+=0.12*b.size){
+const x=p.x+r*dx,y=p.y+r*dy;
+if(mbOwner(this,x,y)!==p)break;
+if(edge(x,y)> -110)return false}}
+return true}})
+}
+const ettRun={x:0,y:0,c:1,s:0,turn:1,len:1e9,ou:0,ov:0};
+function ettSwept(x,y,px,w,z,u,margin){
+const q=hyp(0.69*u,z-5520),th=atan2(0.69*u,z-5520),h=$N[3];
+gLab='Myometrium';
+mbAlong(w,ettRun,5230*(1.2346*th+0.1073*sin(2*th)),q,px,1e3,0,0);
+if(px>=5)return;
+const a=$N[8]*7,b=$N[9],l=6.1+5*h2(vI,vJ,1820);
+if(abs(a)>l+px+1||abs(b)>2+0.09*l+px)return;
+const c=cos(th),s=sin(th),n=hyp(c/0.69,s),m=hyp(0.69*s,c),
+au=c/0.69/n,az=-s/n,bu=0.69*s/m,bz=c/m,du=a*au+b/m*bu,dz=a*az+b/m*bz,
+X=x+0.837*du-0.547*dz,Y=y+0.547*du+0.837*dz,ax=-0.837*au+0.547*az,ay=-0.547*au-0.837*az;
+let clear=ettMargin(X,Y,z-dz,u-du,0)< -5;
+for(let k=-1;clear&&k<2;k++){
+mbAt(w,X+k*(l+2)*ax,Y+k*(l+2)*ay,z-3600,14100-z);if($N[410]<1e3)clear=false}
+if(!clear)$N[3]=h+0.049*(1-det(px,2,5))
 }
 function ettNodule(x,y,px,margin){
 const a=x+19260,b=y-849380,

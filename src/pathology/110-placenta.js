@@ -53,12 +53,12 @@ function placentalCases(){
         s:deeper?"About 9 mm farther down the bed, villi again occupy the inner edge of the wall. Switch to Accreta to find an anchoring villus on the muscle surface here.":"A second anchoring villus meets the muscle about 9 mm below the first site. Follow its trophoblast rim to the left. Compare the decidual cells at this level in Normal placenta."},
       {id:'intramural-villi',t:'Mid myometrium',x:-74.41,y:814.83,w:3830,pl:1,
         s:deeper?"Trace the narrow pink muscle bundles between groups of villi. Some bundles appear isolated where the section cuts across them. Switch to Accreta to see the uninterrupted muscle here.":"The myometrial bundles run in several directions. They are intact throughout this field. Compare this level in Increta to see villi between the bundles."},
-      {id:'muscle-bundle',t:'Muscle in cross section',x:-74.62661,y:814.88518,w:880,pl:1,
-        s:deeper?"A pink bundle cut across its short axis lies among the villi. Its muscle nuclei look round. Look below it for a stem villus with a dark rim of trophoblast and vessels full of fetal red cells.":"The central pink bundle belongs to the continuous uterine wall. In Increta and Percreta, villi surround much of the same bundle."},
+      {id:'muscle-bundle',t:'Crossing muscle bundles',x:-74.62661,y:814.88518,w:880,pl:1,
+        s:deeper?"An island of muscle lies among the villi. Its nuclei look round where a bundle is cut across on the left, and long where one runs lengthwise on the right. Look below it for a stem villus with a dark rim of trophoblast and vessels full of fetal red cells.":"The bundle on the left is cut across, and its nuclei look round. The one beside it runs lengthwise. In Increta and Percreta, villi surround much of the same muscle."},
       {id:'deep-margin',t:'Deep myometrium',x:-75.9,y:815.17,w:1200,pl:1,
         s:[
-          'Long smooth muscle nuclei follow the direction of their bundles. Compare Increta and Percreta here to see where the two profiles diverge.',
-          'On the left, elongated muscle nuclei curve around the edge of the villous tissue. This group of villi ends here. Switch to Percreta and follow them farther toward the serosa.',
+          'Bundles run lengthwise at the top left and lower right. Others between them are cut across. Compare Increta and Percreta here to see where the two profiles diverge.',
+          'Intact muscle bundles border the villous tissue on the left. This group of villi ends here. Switch to Percreta and follow them farther toward the serosa.',
           'The villi extend past the point where they end in increta. Trace them toward the left, then step back to check how much wall remains.'
         ][i]},
       {id:'outer-wall',t:'Outer uterine wall',x:-76.88,y:815.84,w:19100,h:21800,pl:1,
