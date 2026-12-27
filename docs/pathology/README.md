@@ -629,7 +629,7 @@ Open [Depth of implantation](https://www.drdoubleb.com/histosapiens/#case=incret
 
 ![Matched sections in normal implantation, accreta, increta and percreta. Villi lie within the muscle in the last two rows and cross the serosa only in the last row.](placenta-spectrum.webp)
 
-In [increta](https://www.drdoubleb.com/histosapiens/#case=increta&finding=intramural-villi), groups of villi merge at different depths. Look for islands of smooth muscle among them. At higher power, compare a [muscle bundle cut across its short axis](https://www.drdoubleb.com/histosapiens/#case=increta&finding=muscle-bundle) with the stem villus below it. The villus has a trophoblast rim, stromal core and fetal vessels. Follow one group to its [deep margin](https://www.drdoubleb.com/histosapiens/#case=increta&finding=deep-margin), then step back to find the [intact outer muscle and serosa](https://www.drdoubleb.com/histosapiens/#case=increta&finding=outer-wall).
+In [increta](https://www.drdoubleb.com/histosapiens/#case=increta&finding=intramural-villi), groups of villi merge at different depths. Look for islands of smooth muscle among them. At higher power, compare an [island of muscle](https://www.drdoubleb.com/histosapiens/#case=increta&finding=muscle-bundle) with the stem villus below it. The muscle nuclei look round where a bundle is cut across and long where one runs lengthwise. The villus has a trophoblast rim, stromal core and fetal vessels. Follow one group to its [deep margin](https://www.drdoubleb.com/histosapiens/#case=increta&finding=deep-margin), then step back to find the [intact outer muscle and serosa](https://www.drdoubleb.com/histosapiens/#case=increta&finding=outer-wall).
 
 ![The outer wall, dilated maternal vessels, edge of the interrupted serosa and villi beside fat in percreta, with normal tissue above each field](percreta.webp)
 
@@ -984,9 +984,9 @@ Start with the [uninvolved wall](https://www.drdoubleb.com/histosapiens/#case=uc
 | Renal pelvis | A wall about 1 mm thick with a narrow band of muscle, then sinus fat. [Over a papilla](https://www.drdoubleb.com/histosapiens/#case=uc-pelvis&finding=uc-fornix), the renal medulla. | [Kidney](https://www.drdoubleb.com/histosapiens/#case=uc-pelvis&finding=uc-deep), pT3. Tumor in the [sinus fat](https://www.drdoubleb.com/histosapiens/#case=uc-pelvis&finding=uc-muscle) is pT3 as well. |
 | Ureter | A thin lamina propria, then longitudinal and circular muscle. | [Periureteral fat](https://www.drdoubleb.com/histosapiens/#case=uc-ureter&finding=uc-deep), pT3. |
 | Bladder | A broad lamina propria with thin strands of muscularis mucosae, then thick bundles of detrusor. | [Microscopic nests in perivesical fat](https://www.drdoubleb.com/histosapiens/#case=uc-bladder&finding=uc-deep), pT3a. |
-| Bulbar urethra | A thin lamina propria, then the vascular spaces of the corpus spongiosum. | [Corpus spongiosum](https://www.drdoubleb.com/histosapiens/#case=uc-urethra&finding=uc-deep), pT2. |
+| Prostatic urethra | A lamina propria about 0.2 mm thick, then fibromuscular stroma with the first prostatic glands. | [Prostatic stroma](https://www.drdoubleb.com/histosapiens/#case=uc-urethra&finding=uc-deep), pT2. |
 
-Follow the base of the tumor into the [lamina propria](https://www.drdoubleb.com/histosapiens/#case=uc-bladder&finding=uc-lamina). The papillae end in smooth, rounded outlines. Beyond them lie irregular nests and cords in scar, with spindle cells, lymphocytes and narrow clefts around some of the nests. Look for the same changes in the [detrusor](https://www.drdoubleb.com/histosapiens/#case=uc-bladder&finding=uc-muscle), the [muscle of the ureter](https://www.drdoubleb.com/histosapiens/#case=uc-ureter&finding=uc-muscle) and the [corpus spongiosum](https://www.drdoubleb.com/histosapiens/#case=uc-urethra&finding=uc-muscle). Above the tumor of the ureter, follow the [dilated lumen](https://www.drdoubleb.com/histosapiens/#case=uc-ureter&finding=uc-dilated).
+Follow the base of the tumor into the [lamina propria](https://www.drdoubleb.com/histosapiens/#case=uc-bladder&finding=uc-lamina). The papillae end in smooth, rounded outlines. Beyond them lie irregular nests and cords in scar, with spindle cells, lymphocytes and narrow clefts around some of the nests. Look for the same changes in the [detrusor](https://www.drdoubleb.com/histosapiens/#case=uc-bladder&finding=uc-muscle), the [muscle of the ureter](https://www.drdoubleb.com/histosapiens/#case=uc-ureter&finding=uc-muscle) and the [prostatic stroma](https://www.drdoubleb.com/histosapiens/#case=uc-urethra&finding=uc-muscle). Above the tumor of the ureter, follow the [dilated lumen](https://www.drdoubleb.com/histosapiens/#case=uc-ureter&finding=uc-dilated).
 
 ### Muscularis mucosae or detrusor
 
@@ -996,6 +996,14 @@ At one edge of the bladder tumor, [nests lie among thin strands of smooth muscle
 
 The layer is [discontinuous](https://pmc.ncbi.nlm.nih.gov/articles/PMC1170972/), so many fields have none. Press **Normal** and follow the folds of the dome to see the strands come and go.
 
+### Among the prostatic glands
+
+Below the urethral tumor, the thin [lamina propria](https://www.drdoubleb.com/histosapiens/#case=uc-urethra&finding=uc-wall) blends with the fibromuscular stroma and the first glands lie less than 1 mm from the lumen. At the [lower edge](https://www.drdoubleb.com/histosapiens/#case=uc-urethra&finding=uc-lamina), small nests have entered the lamina propria. Tumor confined to this layer is pT1. Farther up, nests and cords cross the [prostatic stroma](https://www.drdoubleb.com/histosapiens/#case=uc-urethra&finding=uc-muscle), which is pT2. Only a fraction of a millimeter separates the two stages.
+
+The benign glands between the nests keep an open lumen and two rows of nuclei. Press **Normal** to see which glands are missing and which have been pushed aside or flattened. The [deepest nests](https://www.drdoubleb.com/histosapiens/#case=uc-urethra&finding=uc-deep) stop about 3 mm from the capsule. Growth beyond the capsule would be [pT3](https://uroweb.org/guidelines/primary-urethral-carcinoma/chapter/staging-and-classification-systems).
+
+![Normal prostate above and the tumor below. From left to right: the uninvolved wall, nests in the lamina propria, nests between benign glands in the prostatic stroma and the deepest nests](urothelial-prostate.webp)
+
 ### Patterns that imitate invasion
 
 At each site, one structure can hold urothelial cells below the surface without invasion. Compare its outline and the tissue around it with the nests above.
@@ -1003,7 +1011,7 @@ At each site, one structure can hold urothelial cells below the surface without 
 - **Renal pelvis.** Carcinoma in situ covers a papilla and [fills several collecting ducts](https://www.drdoubleb.com/histosapiens/#case=uc-pelvis&finding=uc-mimic). The ducts keep their course, and the loops and vessels between them are unchanged. Spread along the ducts alone stays pTis. Compare [photographs of both patterns](https://pmc.ncbi.nlm.nih.gov/articles/PMC10922730/#F5), then see how [the lining of a minor calyx](https://pmc.ncbi.nlm.nih.gov/articles/PMC10922730/#F4) rests directly on the kidney.
 - **Ureter.** [Von Brunn nests](https://www.drdoubleb.com/histosapiens/#case=uc-ureter&finding=uc-mimic) are benign. They are round and smooth, lie at an even depth and have the nuclei of the normal surface.
 - **Bladder.** Carcinoma in situ [extends into a von Brunn nest](https://www.drdoubleb.com/histosapiens/#case=uc-bladder&finding=uc-mimic). The cells are malignant, but the nest keeps its smooth outline.
-- **Male urethra.** Carcinoma in situ [lines a prostatic duct](https://www.drdoubleb.com/histosapiens/#case=uc-urethra&finding=uc-mimic). Growth out of the duct into the prostatic stroma would be invasion.
+- **Male urethra.** Carcinoma in situ [lines a prostatic duct](https://www.drdoubleb.com/histosapiens/#case=uc-urethra&finding=uc-mimic). Growth out of the duct into the prostatic stroma would be [pT2, with no pT1 stage in between](https://www.iccr-cancer.org/datasets/docs/iccr-urethrectomy-pathstaging).
 
 ![The renal pelvis, ureter, bladder and male urethra from top to bottom. Left: carcinoma in situ. Right: filled collecting ducts, benign von Brunn nests, a von Brunn nest with carcinoma in situ and an involved prostatic duct](urothelial-mimics.webp)
 
@@ -1019,9 +1027,11 @@ On the [denuded surface](https://www.drdoubleb.com/histosapiens/#case=uc-bladder
 
 At the [border of the carcinoma in situ](https://www.drdoubleb.com/histosapiens/#case=uc-bladder&finding=uc-marker), CK20 fills the abnormal cells from base to surface. In the normal lining it is limited to the umbrella cells. Switch to **p53** and look for strong staining in nearly every nucleus on one side only. [This pair](https://pmc.ncbi.nlm.nih.gov/articles/PMC5004568/#F2) helps to separate carcinoma in situ from reactive atypia, but not every example stains for both.
 
-![H&E, GATA3, CK7, CK20 and p53 at each site: collecting ducts partly replaced by carcinoma, nests in periureteral fat, the edge of carcinoma in situ in the bladder and an involved prostatic duct](urothelial-stains.webp)
+![H&E, GATA3, CK7, CK20 and p53 at each site: collecting ducts partly replaced by carcinoma, nests in periureteral fat, the edge of carcinoma in situ in the bladder and nests between benign prostatic glands](urothelial-stains.webp)
 
 GATA3 in the [deepest nests of the ureter](https://www.drdoubleb.com/histosapiens/#case=uc-ureter&finding=uc-marker) supports a urothelial origin. It also stains other tissues, including the normal [collecting ducts](https://www.drdoubleb.com/histosapiens/#case=uc-pelvis&finding=uc-marker). CK7 stains those ducts as well, so neither marker shows where the carcinoma ends in the kidney.
+
+[Between the prostatic glands](https://www.drdoubleb.com/histosapiens/#case=uc-urethra&finding=uc-marker), GATA3 picks out the nests. The benign glands are negative apart from weak staining in an occasional basal cell. High-grade prostatic adenocarcinoma can look similar with H&E. In [one series](https://pmc.ncbi.nlm.nih.gov/articles/PMC3444740/), GATA3 stained 28 of 35 high-grade urothelial carcinomas and none of 38 high-grade prostatic adenocarcinomas. CK7 is less clear-cut here, because [basal cells of normal prostatic glands](https://pmc.ncbi.nlm.nih.gov/articles/PMC8997075/) can express it. In the duct, follow p53 to the [last carcinoma cells](https://www.drdoubleb.com/histosapiens/#case=uc-urethra&finding=uc-duct-end).
 
 ### What the sections leave out
 
@@ -1029,7 +1039,7 @@ Each stage in the table belongs to one field. A final stage depends on the whole
 
 The bladder shows only thin strands of muscularis mucosae. Some bladders have thicker bundles that resemble detrusor. In a resection specimen these, or thin and damaged fragments of muscle, can make [invasion of the detrusor hard to judge](https://pmc.ncbi.nlm.nih.gov/articles/PMC6815684/#F1).
 
-In the bulbar urethra, primary carcinomas are [more often squamous](https://pmc.ncbi.nlm.nih.gov/articles/PMC10700461/). Urothelial carcinoma is the usual type in the prostatic urethra. In either place it can follow or accompany a tumor of the bladder.
+Most carcinomas of the prostatic urethra [are urothelial](https://pmc.ncbi.nlm.nih.gov/articles/PMC10700461/). In the bulb and penis they are more often squamous. Primary tumors here are rare, and many occur after or together with a carcinoma of the bladder. A bladder tumor that grows straight through its wall into the prostate is [staged with the bladder, as pT4a](https://pmc.ncbi.nlm.nih.gov/articles/PMC5545913/).
 
 ## Mitral valve masses
 

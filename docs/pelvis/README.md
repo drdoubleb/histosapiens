@@ -18,6 +18,16 @@ At **Bladder muscularis mucosae**, thin strands of smooth muscle run through the
 
 ![Renal cortex and medulla beside the sinus fat, and the wall of the bladder with strands of muscularis mucosae](renal-sinus-bladder.webp)
 
+## Interlacing smooth muscle
+
+Find the [detrusor](https://www.drdoubleb.com/histosapiens/#plane=coronal&sex=male&x=16.308&y=873.788&zoom=4) and follow one bundle as it bends, tapers and slips between its neighbors. Nuclei look long where a bundle lies in the plane of the section and round where it is cut across. A thin layer of connective tissue follows the sides of each bundle. It widens where three or more meet, and small vessels lie there. Compare a [photomicrograph of the human bladder](https://www.anatomyatlases.org/MicroscopicAnatomy/Section12/Plate12242.shtml).
+
+The same layout draws the smooth muscle of several other organs. The bundles of the [myometrium](https://www.drdoubleb.com/histosapiens/#plane=sagittal&x=-37.99&y=835.06&zoom=4) are broad and closely packed. Those of the [gallbladder](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-62.37&y=655.89&zoom=5) are slender and loosely arranged, with connective tissue between them. The [dartos](https://www.drdoubleb.com/histosapiens/#plane=coronal&sex=male&x=22.5&y=963.63&zoom=6) is looser still. Compare the smooth muscle of the vagina, the urethra and the internal anal sphincter as well.
+
+![Detrusor, myometrium, gallbladder muscle and dartos. Earlier, bands of connective tissue ended abruptly or crossed the muscle. Now each bundle is complete](smooth-muscle.webp)
+
+The muscle ends in whole bundles on both sides. At **Male bladder neck**, follow the last ones into the fibromuscular stroma of the prostate. [Compare the junction before and after](../bladder-neck.webp).
+
 ## Supporting the pelvic organs
 
 At **Pelvic floor**, start at the lateral wall. The fascia of obturator internus gives origin to levator ani. Its fibres slope towards the central opening of the pelvic diaphragm. The fat below them occupies the ischioanal fossa.
@@ -61,6 +71,12 @@ At **Cervical squamocolumnar junction**, compare the opposite sides of the exter
 In the coronal view, follow the **Scrotal septum** and compare the two cords. At **Spermatic cord**, distinguish the testicular artery by its muscular wall. The thinner, irregular vessels around it belong to the **Pampiniform plexus**. The drawing shows representative profiles of the vessels and cremaster beside the vas deferens. In the last field, the two layers of the **Tunica vaginalis** face each other across a narrow space outside the testicular capsule.
 
 ![Scrotal septum, testicular artery with pampiniform veins and the serous covering of the testis](cord.webp)
+
+## Prostatic urethra
+
+At **Prostatic sinuses**, follow the urothelium from the urethra into the opening of a prostatic duct. The umbrella cells turn around the lip. Farther in, the lining thins to the two rows of nuclei that line the duct. The lamina propria beneath the urethra has no sharp outer edge. Strands of smooth muscle from the surrounding stroma fray into it.
+
+![Two openings of prostatic ducts. The urothelium turns around the lip and thins to two rows of nuclei](prostatic-openings.webp)
 
 ## Seminal vesicle and bulbourethral gland
 
