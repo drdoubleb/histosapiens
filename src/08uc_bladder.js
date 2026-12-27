@@ -73,7 +73,7 @@ function ucBladder(x,y,px,d,o){
   if(g<5200){
     if(all&&g<4800)gLab='';
     else if(g<600)flatUro(x,y,px,mx(g,66),wall,1500);
-    else if(g<4800)detrusor(x,y,px,'Detrusor muscle');
+    else if(g<4800)detrusor(x,y,px,'Detrusor muscle',wall.weave,g-600,4800-g,0,o.spare);
     else wall.fn(x,y,px,g/1000,wall);
     gOrg='Urinary bladder'
   }else{
@@ -110,6 +110,14 @@ function ucSpared(o,x,y,u,v,px,e,g){
 // How far the slit of peritoneal cavity outside this part of the bladder is
 // open. Scar unites the wall and the fat where the tumor crosses it.
 function ucBladderFree(wall,X,Y){return sstep(2050,2420,abs(1000*sarc(wall.sh,X,Y)-73800))}
+// A vessel between the bundles of the detrusor (middle and radius, um) stands
+// clear of the tumor and its scar, or not at all.
+function ucVesselClear(o,x,y,r){
+  const a=x-o.ox,b=y-o.oy,u=a*o.ux+b*o.uy,v=(a*o.uy-b*o.ux)*o.side,g=1000*sdf(o.wall.sh,x/1000,y/1000),c=ucC,slit=ucSlit,
+    e=ucMass(o,u,v,g);
+  ucC=c;ucSlit=slit;
+  return -e>r+12+o.reach(u,v,g,o.edge(u,v))
+}
 function addBladderUC(wall){
   const free=wall.seroAt;
   wall.seroAt=(X,Y)=>{const m=free(X,Y);return m>0&&pathOn('uc-bladder')&&X>0?m*ucBladderFree(wall,X,Y):m};
@@ -123,6 +131,7 @@ function addBladderUC(wall){
     reach:(u,v,g,q)=>(g<600?170+ucBase(g):g<4800?55+165*vnoise(u/310,v/270,9650)*sstep(1.05,0.45,g/ucBladderFront(u)):g<5200?110:95)*sstep(60,700,q),
     lining:(u,v,g)=>mix(64,ucThick(u,v,sstep(0.45,0.9,-g/mx(600,ucBladderTop(u,-g)))),ucFull(o.edge(u,v),g)),
     sh:mkShape([1.2,869,3.1,875.6,8.2,879.4,14.2,879.4,17.6,875.4,17.9,868.6,13.4,862.4,7.4,861.2,2.2,863.4],0.6,0.2)});
+  o.spare=(x,y,r)=>ucVesselClear(o,x,y,r);
   ORG.splice(ORG.indexOf(wall),0,o)
 }
 // Carcinoma in situ of the trigone, where the mucosa has no folds. k runs

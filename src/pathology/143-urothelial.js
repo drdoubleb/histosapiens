@@ -61,19 +61,20 @@ register([
       front('uc-benign-nest',-0.5,891.15,'Benign von Brunn nest','This nest beneath normal urothelium has small even nuclei and a central space, the pattern of cystitis cystica. Compare its cells with those of the involved nest.',{w:420})
     ]},
   {...shared,id:'uc-urethra',name:'Urothelial carcinoma of the male urethra',short:'Urethral carcinoma',compareLabel:'Urethra',compareSite:'Male urethra',
-    detail:'Bulbar urethra',
-    aliases:terms+'urethral cancer bulbar bulb prostatic urethra prostatic ducts corpus spongiosum erectile tissue tunica albuginea pT2',
-    summary:'A high-grade papillary tumor of the bulbar urethra invades the corpus spongiosum. Separate carcinoma in situ lines the prostatic urethra and extends into a prostatic duct. Squamous cell carcinoma is another important diagnosis in this part of the urethra.',
+    detail:'Extends into the prostate',
+    aliases:terms+'urethral cancer prostatic urethra prostate prostatic stroma prostatic ducts pT2',
+    summary:'A high-grade papillary tumor of the prostatic urethra invades the stroma between benign prostatic glands. Separate carcinoma in situ lines the opposite wall and extends into a prostatic duct. Carcinomas farther along the urethra, in the bulb and penis, are more often squamous.',
     stops:[
-      side('uc-overview',-52,906,'Male urethra','This sagittal section follows the urethra through the prostate and into the penis. A papillary tumor narrows the bulbar urethra. Carcinoma in situ lies higher up, in the prostatic urethra.',{h:32000,site:'Urothelial carcinoma',at:[-58.9,911.8]}),
-      side('uc-wall',-54.6,911.2,'Erectile tissue beneath the lining','Vascular spaces of the corpus spongiosum begin just below a thin lamina propria. They take the place of the muscle coat found at the other sites. Tunica albuginea and skeletal muscle lie above.'),
-      side('uc-papillary',-59.1,911.9,'Papillary surface','Broad, fused papillae border the narrowed lumen. Small congested vessels run through their cores.'),
-      side('uc-cells',-58.6,911.6,'High-grade nuclei','Crowded nuclei vary in size and chromatin. Mitoses are easy to find. Look for keratin or intercellular bridges before calling a urethral tumor squamous. None are present here.'),
-      side('uc-lamina',-58.7,910.7,'Beneath the papillae','Tumor extends from the bases of the papillae into scar as irregular nests. The first vascular spaces of the corpus spongiosum appear at the top right.'),
-      side('uc-muscle',-58.1,910.2,'Corpus spongiosum','Nests and cords grow between vascular spaces filled with blood. Scar and inflammation narrow the spaces closest to the tumor. Invasion of the corpus spongiosum is pT2.'),
-      side('uc-deep',-57.2,908.9,'Tunica albuginea spared','The deepest nests end within the corpus spongiosum. Open vascular spaces and the tunica albuginea separate them from the tissue above. Invasion of the corpus cavernosum would be pT3.'),
-      side('uc-situ',-41.3,897,'Carcinoma in situ of the prostatic urethra','Flat carcinoma lines the prostatic urethra and turns into a prostatic duct. The surrounding glands and fibromuscular stroma are normal.',{w:4500,site:'Carcinoma in situ'}),
-      side('uc-mimic',-40.6,897.3,'Carcinoma within a prostatic duct','High-grade cells replace the lining of the duct, with necrotic debris in its lumen. The outline stays smooth and the stroma shows no reaction. Growth out of the duct into prostatic stroma would be pT2.'),
-      side('uc-marker',-41,897.2,'p53 in the duct','Strong p53 staining marks nearly every tumor nucleus. The debris, stroma and nearby prostatic glands are unstained.',{w:1300,stain:'p53'})
+      side('uc-overview',-43,895.5,'Male urethra','This sagittal section follows the urethra from the bladder through the prostate. A papillary tumor on the front wall nearly fills the lumen and spreads into the gland. Carcinoma in situ lines the back wall just below it.',{h:32000,site:'Urothelial carcinoma',at:[-41.9,890.5]}),
+      side('uc-wall',-44,896.9,'Glands beneath a thin lining','Below the tumor the lamina propria is only about 0.2 mm thick and blends with the fibromuscular stroma. The first prostatic glands lie less than 1 mm from the lumen. Invasion passes from the lamina propria straight into the prostate.'),
+      side('uc-papillary',-39.6,890.8,'Papillary surface','Broad papillae with slender, congested cores have fused into sheets. A narrow space separates them from the normal lining of the back wall.'),
+      side('uc-cells',-39.7,890.55,'High-grade nuclei','Crowded nuclei vary in size and chromatin. Mitoses are easy to find. Look for keratin or intercellular bridges before calling a urethral tumor squamous. None are present here.'),
+      side('uc-lamina',-42.9,893.7,'Lamina propria','At the lower edge of the tumor, small nests have entered the lamina propria. Scar and lymphocytes surround them, and the first glands lie just behind. Tumor confined to this layer is pT1.'),
+      side('uc-muscle',-43.6,889.4,'Prostatic stroma','Nests and cords cross the fibromuscular stroma between glands that keep their two rows of nuclei. Some glands are slightly flattened. Invasion of the prostatic stroma is pT2.'),
+      side('uc-deep',-44.6,888.6,'The deepest nests','Small clusters in scar lie among the glands on the right. The glands and stroma on the left are normal. About 3 mm of prostate separate the tumor from the capsule, and growth beyond the capsule would be pT3.'),
+      side('uc-situ',-41.3,897,'Carcinoma in situ of the back wall','Flat carcinoma lines the urethra just below the tumor and turns into a prostatic duct. The surrounding glands and fibromuscular stroma are normal.',{w:4500,site:'Carcinoma in situ'}),
+      side('uc-mimic',-40.6,897.3,'Carcinoma within a prostatic duct','High-grade cells replace the lining of the duct, with necrotic debris in its lumen. The outline stays smooth and the stroma shows no reaction. Growth out of the duct into prostatic stroma would be pT2. Compare the ragged nests of the invasive tumor.'),
+      side('uc-marker',-43.6,889.4,'GATA3 between benign glands','GATA3 stains most nuclei in the nests and leaves the prostatic glands almost clear. High-grade prostatic adenocarcinoma can look similar with H&E and is rarely positive.',{w:1300,stain:'gata3'}),
+      side('uc-duct-end',-37.75,896.35,'p53 where the carcinoma ends','Strong p53 staining follows the carcinoma past a fork of the duct and stops where two even rows of normal nuclei take over. The normal lining is negative.',{w:1100,stain:'p53'})
     ]}
 ]);

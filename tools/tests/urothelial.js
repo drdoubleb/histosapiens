@@ -23,7 +23,7 @@ for(const [id,x,y,tissue,share] of [
   ['uc-pelvis',77.8,745.3,/tubule|limb|Collecting duct|Medullary interstitium/,0.06],
   ['uc-pelvis',76.35,743.7,/Adipose tissue/,0.05],['uc-ureter',55,802.2,/Adipose tissue/,0.06],
   ['uc-ureter',51.6,806.5,/smooth muscle/,0.1],['uc-bladder',7,868.6,/Detrusor muscle/,0.2],
-  ['uc-bladder',11,865.9,/Adipose tissue/,0.2],['uc-urethra',-58.1,910.2,/Vascular sinus|Trabecula/,0.08]]){
+  ['uc-bladder',11,865.9,/Adipose tissue/,0.2],['uc-urethra',-43.6,889.4,/^Gland|^Corpus amylaceum/,0.1]]){
   const field=shares(id,x,y,1.8),normal=shares('',x,y,1.8,plane(id)),name=id+' '+x+', '+y;
   between(field(nest),0.04,0.7,name+' nests');
   between(field(scar),0.05,0.8,name+' scar');
@@ -32,7 +32,7 @@ for(const [id,x,y,tissue,share] of [
 }
 // No front is cut off. Scar parts every invading cell from the tissue that
 // survives, and every fat cell beside the scar is closed by its own membrane.
-for(const [id,x0,y0,x1,y1] of [['uc-pelvis',71,740,83,754],['uc-ureter',47,794,58,812],['uc-bladder',1,863,14,875],['uc-urethra',-62,905,-54,914]]){
+for(const [id,x0,y0,x1,y1] of [['uc-pelvis',71,740,83,754],['uc-ureter',47,794,58,812],['uc-bladder',1,863,14,875],['uc-urethra',-46,886.5,-40.5,895]]){
   const r=rng(12),empty=q=>q.part==='Adipose tissue'&&Math.min(...q.rgb)>236;
   let nests=0,cells=0;
   use(id);
@@ -58,26 +58,50 @@ for(const [id,x0,y0,x1,y1] of [['uc-pelvis',71,740,83,754],['uc-ureter',47,794,5
   assert(nests===900&&(id==='uc-urethra'||cells===160),[id,nests,cells].join(', '))
 }
 // Tumor and scar outside the wall carry the name of the layer they have reached.
-for(const [id,x,y,layer,plane] of [['uc-ureter',55.1,801.4,'Periureteral fat',0],['uc-bladder',11.6,865.2,'Extraperitoneal fat',0],['uc-urethra',-57.8,909.9,'Bulb of penis',1]]){
+for(const [id,x,y,layer,plane] of [['uc-ureter',55.1,801.4,'Periureteral fat',0],['uc-bladder',11.6,865.2,'Extraperitoneal fat',0],['uc-urethra',-43.6,889.4,'Prostate',1]]){
   const r=rng(9),seen=new Set;use(id,undefined,plane);
   for(let k=0;k<900;k++){
     const q=at(x+0.9*(r()-0.5),y+0.6*(r()-0.5),2);
     if(tumor.test(q.part)){assert.equal(q.organ,layer,q.part);seen.add(q.part)}}
   assert([nest,scar].every(p=>[...seen].some(s=>p.test(s))),id)
 }
-// Urethra: the tumor stops within the corpus spongiosum. The tunica and the
-// tissue beyond it are those of the normal slide.
+// Urethra: the tumor stops within the prostate, more than 2 mm from the capsule.
+// The capsule, the tissue in front of it and the bulb are those of Normal.
 {
-  const r=rng(3);let beyond=0;
+  const r=rng(3);
   for(let k=0;k<2600;k++){
-    const x=-62+9*r(),y=904+8*r(),outer=/^(Perineal membrane|Bulbospongiosus muscle|Extraperitoneal fat)$/;
-    use('',undefined,1);const normal=at(x,y,2);
-    if(!outer.test(normal.organ)&&normal.part!=='Tunica albuginea')continue;
-    beyond++;use('uc-urethra');
-    const q=at(x,y,2);
-    assert(!tumor.test(q.part),[x,y,q.part].join(', '));
-    if(outer.test(normal.organ))assert.deepEqual(q,normal)}
-  assert(beyond>900,beyond)
+    let x=-62+9*r(),y=904+10*r();
+    use('',undefined,1);
+    if(k%2){
+      y=887+16*r();
+      for(x=-54;!/^Prost/.test(at(x,y,8).organ);x+=0.1)assert(x<-35,y);
+      x+=4*r()-2}
+    const normal=at(x,y,2);
+    use('uc-urethra');
+    const q=at(x,y,2),name=[x,y,q.part].join(', ');
+    if(k%2&&normal.organ==='Prostate'&&normal.part!=='Prostatic capsule')assert(!tumor.test(q.part),name);
+    else assert.deepEqual(q,normal,name)}
+}
+// The glands in its way are lost or stay whole, closed by epithelium all round.
+// Between the nests most are left, and none beneath the papillae.
+{
+  const gland=/^Gland|^Corpus amylaceum/,edge=shares('uc-urethra',-43.9,889,2.6)(gland)/shares('',-43.9,889,2.6,1)(gland),
+    base=shares('uc-urethra',-41.7,890.9,1.6)(gland);
+  between(edge,0.5,1.1,'glands between the nests');
+  assert(base<0.03,'glands beneath the papillae '+base.toFixed(3));
+  const r=rng(8);let walls=0;
+  use('uc-urethra');
+  for(let k=0;k<90000&&walls<260;k++){
+    const x=-45.5+4*r(),y=887+7*r(),a=2*Math.PI*r();
+    if(at(x,y,1).part!=='Gland lumen')continue;
+    let d=2,start=0;const walk=e=>at(x+e*Math.cos(a)/1000,y+e*Math.sin(a)/1000,0.5).part;
+    for(;d<260&&/lumen|amylaceum/.test(walk(d));d+=2);
+    if(d>=260)continue;
+    start=d;for(;d<460&&walk(d)==='Glandular epithelium';d+=2);
+    const next=walk(d+1);
+    if(/lumen/.test(next))continue;   // across the tip of a fold
+    assert(d-start>=8&&/stroma|lymphocyte/.test(next),[x.toFixed(3),y.toFixed(3),d-start,next].join(', '));walls++}
+  assert.equal(walls,260)
 }
 // Bladder: the flat lesion keeps to the surface and to a von Brunn nest. The
 // wall more than 0.9 mm below it is untouched, and no scar forms.
@@ -177,7 +201,7 @@ const nuclei=(id,x,y,w,part)=>{
 }
 // Thin cords, tips of papillae and flat carcinoma keep their nuclei. Hardly any
 // cell lies more than 16 um from one.
-for(const [id,x,y] of [['uc-pelvis',77.8,745.3],['uc-ureter',56,802],['uc-bladder',12.7,866.5],['uc-bladder',-1.25,891.03],['uc-urethra',-58.87,910.68]]){
+for(const [id,x,y] of [['uc-pelvis',77.8,745.3],['uc-ureter',56,802],['uc-bladder',12.7,866.5],['uc-bladder',-1.25,891.03],['uc-urethra',-43.62,889.5]]){
   use(id);
   const N=220,b=new Uint8Array(N*N);let cells=0,bare=0;
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){
@@ -200,26 +224,39 @@ function brown(id,stain,x,y,w,h=w){
   return re=>{let n=0,b=0;for(const [part,e] of m)if(re.test(part)){n+=e[0];b+=e[1]}assert(n>25,id+' '+stain+' '+re);return b/n}
 }
 const situ=/^Urothelial carcinoma in situ/;
-for(const [stain,edge,ducts,normalDuct] of [
+for(const [stain,edge,ducts,normalDuct,basal] of [
   // carcinoma in situ, umbrella cells, normal cells beneath them
-  ['ck20',[[0.5,0.85],[0.55,1],[0,0]],[0.5,0.9],[0,0]],
-  ['ck7',[[0.55,0.95],[0.6,1],[0.55,0.95]],[0.55,0.95],[0.5,1]],
-  ['gata3',[[0.06,0.4],[0.02,0.3],[0.04,0.3]],[0.05,0.4],[0.001,0.2]],
-  ['p53',[[0.12,0.5],[0,0.02],[0,0.03]],[0.12,0.5],[0,0]]]){
+  ['ck20',[[0.5,0.85],[0.55,1],[0,0]],[0.5,0.9],[0,0],[0,0]],
+  ['ck7',[[0.55,0.95],[0.6,1],[0.55,0.95]],[0.55,0.95],[0.5,1],[0.02,0.2]],
+  ['gata3',[[0.06,0.4],[0.02,0.3],[0.04,0.3]],[0.05,0.4],[0.001,0.2],[0,0.02]],
+  ['p53',[[0.12,0.5],[0,0.02],[0,0.03]],[0.12,0.5],[0,0],[0,0]]]){
   const b=brown('uc-bladder',stain,-1.2,891,0.42,0.16),k=brown('uc-pelvis',stain,77.6,739.8,1.2),
-    u=brown('uc-ureter',stain,54.5,801.7,1.6),p=brown('uc-urethra',stain,-40.9,897.2,1.4);
+    u=brown('uc-ureter',stain,54.5,801.7,1.6),p=brown('uc-urethra',stain,-40.9,897.2,1.4),g=brown('uc-urethra',stain,-43.6,889.4,1.5);
   [situ,/^Umbrella cell$/,/^Urothelium$/].forEach((re,i)=>between(b(re),...edge[i],stain+' '+re));
   between(k(/in situ/),...ducts,stain+' filled ducts');
   between(k(/^Collecting duct$/),...normalDuct,stain+' collecting ducts');
   assert(u(nest)>0.05,stain+' nests');
   assert(p(/in situ · prostatic duct/)>0.08,stain+' prostatic duct');
   // Stroma, muscle, fat, necrosis and the glands of the prostate stay clear.
-  for(const [f,re] of [[b,/Lamina propria/],[k,/Vasa recta|Thick ascending limb/],[u,/stroma|lymphocyte|Adipose/],[p,/stroma|Glandular epithelium|necrotic debris/]])
-    assert.equal(f(re),0,stain+' '+re)
+  for(const [f,re] of [[b,/Lamina propria/],[k,/Vasa recta|Thick ascending limb/],[u,/stroma|lymphocyte|Adipose/],[p,/stroma|necrotic debris/],[g,/stroma/]])
+    assert.equal(f(re),0,stain+' '+re);
+  // Benign glands: CK7 in the thin basal layer, GATA3 in the odd basal nucleus.
+  assert(g(nest)>0.05,stain+' nests in the prostate');
+  between(g(/^Glandular epithelium$/),...basal,stain+' prostatic glands')
+}
+// The lining of the normal urethra stains without a gap into the ducts.
+for(const [pl,y,x0,x1] of [[1,890.72,-39.4,-38.2],[1,899.62,-44.3,-43.1],[0,906.3,-1.4,1.4]]){
+  use('uc-urethra','ck7',pl);
+  let lined=0,bare=0;
+  for(let x=x0;x<x1;x+=0.004)for(let d=0;d<0.6;d+=0.012){
+    const q=at(x,y+d,8);
+    if(!/^(Umbrella cell|Urothelium)$/.test(q.part))continue;
+    lined++;if(q.rgb[0]-q.rgb[2]<=10)bare++}
+  assert(lined>500&&bare<0.02*lined,[pl,y,lined,bare].join(', '))
 }
 // Each field keeps its mean tone from single nuclei to the whole tumor. The same
 // points are taken one power at a time, as a tile is drawn.
-for(const [id,x,y,w] of [['uc-pelvis',72,747.6,1.2],['uc-ureter',54.5,801.7,1.6],['uc-bladder',7,868.6,1.6],['uc-urethra',-58.1,910.2,1.6]])for(const stain of ['','ck7','p53']){
+for(const [id,x,y,w] of [['uc-pelvis',72,747.6,1.2],['uc-ureter',54.5,801.7,1.6],['uc-bladder',7,868.6,1.6],['uc-urethra',-43.6,889.4,1.8]])for(const stain of ['','ck7','p53']){
   use(id,stain);
   const means=[0.5,1,2,4,8,16,32].map(p=>{
     const r=rng(9),n=5000;let g=0;

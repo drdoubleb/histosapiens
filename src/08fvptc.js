@@ -92,7 +92,7 @@ function fvpFollicles(x,y,px,o,label,room){
     field=vnoise(x/772,y/611,33911),group=sstep(0.605,0.674,zone),
     grain=px>8&&px<200?lowGrain(x,y)*sstep(8,22,px)*sstep(200,43,px):0,
     H=mix(0.19,0.112,group)+0.04*(field-0.5)+0.07*grain,
-    E=mix(0.42,0.583,group)+0.07*(field-0.5)+0.06*grain,R=mix(0.064,0.05,group);
+    E=mix(0.386,0.583,group)+0.07*(field-0.5)+0.06*grain,R=mix(0.064,0.05,group);
   gLab=label;
   if(!edge){oH=H;oE=E;oR=R;return}
   fvpWarp(x,y);

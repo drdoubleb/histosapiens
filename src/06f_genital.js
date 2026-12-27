@@ -301,7 +301,7 @@ function coronalOutlet(x,y,px,d,o){
     if(g<0){gLab='Lumen';oE+=0.05*sstep(0,180,raw-D);return}
     if(raw<D){
       if(u>1.22&&g>70)return false;
-      gLab='Urothelium';oE+=0.42;oH+=0.06;cellsN(x,y,px,9.5,0.85,2.5,1.75,0.4,356);return}
+      uroOblique(x,y,px);return}
     if(g>=100)return false;
     ejLining(x,y,px,s,g,0);return}
   const side=sstep(5.35,7.96,X)*sstep(897.32,898.34,Y);

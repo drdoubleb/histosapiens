@@ -20,6 +20,18 @@ The plans use millimetres. The coronal plan starts in `src/06_world.js`, the sag
 - **Move related points together.** For a change in pose, use one displacement that is exactly zero outside the affected interval. Preserve the original grid lattice (`lat`), sample underlying wall features in their original coordinates and recompute outline distances only along the changed stretch. Check unaffected regions pixel for pixel with `tools/same.js`. A traced outline can move by a few micrometres far from the edit.
 - The carrying angle is a working example. Follow `armLean`, `leanSt`, `eW`, `widenArms` and `armWall` in `src/06_world.js` and `src/06c_elbow.js`. A separate wall organ confines the correction to the arm. Adding coordinate checks in `regionFat` previously slowed unrelated fields. The distal radius and ulna read their shafts in the hand’s frame starting 33 and 24 mm proximal to the wrist, respectively.
 
+## Interlacing smooth muscle
+
+`src/05y_muscle_bundles.js` draws the smooth muscle of the bladder, urethra, uterus, vagina, gallbladder, internal anal sphincter and dartos. The top of the file explains the parameters of a `weave`, which holds how the bundles of one organ lie.
+
+- **The connective tissue is what the bundles leave free.** Each bundle has a middle and a fiber direction. A point belongs to the nearest one, by a distance that is shorter along the fibers. Never draw a septum by itself, because it needs a bundle on either side.
+- **Let organs that run into each other share one weave,** as the bladder and urethra do. For a tube, set `mbSh` to its outline just before each call to `detrusor`.
+- **End the muscle in whole bundles.** `keep` decides by the middle of a bundle whether it stays. Where the nearest bundle is lost, `detrusor` returns `false` and draws nothing, so draw the neighboring tissue there. `fill` names a tissue that also takes the place of the connective tissue between the last bundles. The bladder neck and the isthmus of the uterus use both. The muscle around an epithelioid trophoblastic tumor uses `keep` alone (`ettBundles`).
+- **Measure the tone again after changing `size` or `wide`.** `part` is the share of the coat that is connective tissue. `more` corrects for the bands that a pixel 300 µm wide misses. The share is about 17% in the detrusor, 9% in the myometrium, 38% in the gallbladder and 43% in the dartos.
+- **Cost.** A 64 × 64 tile of detrusor takes 2.8 ms at 1 µm per pixel and 2.7 ms at 20 µm. The bands drawn over a continuous sheet took 2.5 and 1.4 ms. The other organs take 1.5 to 5.6 ms, up to 1.7 ms more than before. Beyond 300 µm per pixel the muscle is one flat tone.
+
+White clefts in loose collagen come from `fibTex` in `src/03_tissues_basic.js`. A cleft belongs to one of four textures with one direction each (`streaks`), so it keeps its course and narrows to a point at both ends. `ftLow` sets how much of the tissue they take, about 5%.
+
 ## Case selection and memory
 
 The [case modules](../src/pathology/) supply the teaching material. [Assembly](../src/assemble.cjs) inserts them in filename order into `pathologyLibrary()`. A module’s block keeps its helpers local. The other top-level `src/*.js` files share one engine scope. Avoid name collisions. In particular, avoid shadowing numeric module-level variables such as `oH` in parameters or locals. An unexpected drop in the typed slot count from `node build.js` deserves investigation.

@@ -531,8 +531,7 @@ function breast(x,y,px){
 }
 const CVE=0.233,CVH=0.023,CVR=0.156;   // erectile tissue from far off: the stain that gives the mean colour of its sinuses, their blood and its trabeculae (measured)
 const CV0=[0.232,0.021,0.045],CV1=[0.243,0.025,0.291];   // one sinus with the trabeculae round it, as one tone: empty, and full of blood (measured)
-// X and Y place the red cells and muscle fibers where the tissue has been squeezed.
-function cavernous(x,y,px,lab,margin,X=x,Y=y){ // erectile tissue: blood sinuses between trabeculae
+function cavernous(x,y,px,lab,margin){ // erectile tissue: blood sinuses between trabeculae
   gLab=lab;
   if(px>300){oE+=CVE;oH+=CVH;oR+=CVR;return}   // (the mean colour of the sinuses and trabeculae drawn at high power)
   voroB(x,y,280,0.9,501);const inr=cellInr(vI,vJ,280,0.9,501),ov=mx(0,vF-inr),rad=vB-0.5*ov*ov/inr,rb=margin===undefined?rad:sMin(rad,margin,72),wl=detL(px,20,90),tr=14+16*h2(vI,vJ,502),full=h2(vI,vJ,503)<0.45;
@@ -551,10 +550,10 @@ function cavernous(x,y,px,lab,margin,X=x,Y=y){ // erectile tissue: blood sinuses
         h=mix(h,0.065+z,w);if(nM*w>0.5)gLab='Sinusoidal endothelium'}
       oE+=mix(fE,0.45,wl);oH+=mix(fH,h,wl);oR+=fR*(1-wl);return}
     // Oblique cuts cover less of a full sinus. Match their mean light at 4 µm/px to the unresolved blood at 8.
-    const R=full?(px<5?rbcM(X,Y,px,504,0.91)*1.4:0.52):0;
+    const R=full?(px<5?rbcM(x,y,px,504,0.91)*1.4:0.52):0;
     oE+=mix(fE,0.04,wl);oR+=mix(fR,R,wl);oH+=mix(fH,0,wl);return}
   gLab='Trabecula';if(wl<=0){oE+=fE;oH+=fH;oR+=fR;return}
-  const e0=oE,h0=oH,r0=oR;fibMus(X,Y,px,1-vnoise(X/90,Y/90,505),0.6);
+  const e0=oE,h0=oH,r0=oR;fibMus(x,y,px,1-vnoise(x/90,y/90,505),0.6);
   if(wl<1){oE=e0+mix(fE,oE-e0,wl);oH=h0+mix(fH,oH-h0,wl);oR=r0+mix(fR,oR-r0,wl)}   // the trabeculae come into view at the same rate as the sinuses between them
 }
 // The two faces of a fold share a narrow connective tissue core. Bend the
@@ -1086,16 +1085,29 @@ function externalUrethralSphincter(x,y,px){
   oH-=0.037*(1-det(px,2,6));
   gLab='External urethral sphincter'
 }
+// In the male it surrounds the membranous urethra. Along either border of
+// the coat, w um thick, a fiber is drawn whole or gives way to collagen.
+function membranousSphincter(x,y,px,g,w,o,tm){
+  if(px<12&&mn(g,w-g)<70){
+    voro(x,y,52,0.8,477);
+    const q=1000*sdf(o.sh,(x-vDx)/1000,(y-vDy)/1000)-tm;
+    if(mn(q,w-q)<31){gLab='Interstitial connective tissue';fibro(x,y,px,0.45,0);return}}
+  externalUrethralSphincter(x,y,px)
+}
 // The striated rhabdosphincter wraps the mid-urethra, outside the
 // smooth muscle. Keep each fibre whole as the cuff thins at its ends.
+function femaleUrethralCuff(x,y){
+  return sstep(898000,904000,y)*sstep(924000,917000,y)*(490+135*(vnoise(x/260,y/260,587)-0.5))
+}
 function femaleUrethralMuscle(x,y,px,g,w,o,tm,s){
   if(y>897000&&y<925000&&g>0.32*w){
     voro(x,y,52,0.8,477);
-    const X=x-vDx,Y=y-vDy,q=1000*sdf(o.sh,X/1000,Y/1000)-tm,
-      a=sstep(898000,904000,Y)*sstep(924000,917000,Y);
-    if(q<w-63&&q>w-63-a*(490+135*(vnoise(X/260,Y/260,587)-0.5))){
+    const X=x-vDx,Y=y-vDy,q=1000*sdf(o.sh,X/1000,Y/1000)-tm;
+    if(q<w-63&&q>w-63-femaleUrethralCuff(X,Y)){
       externalUrethralSphincter(x,y,px);return}}
-  detrusor(x,y,px,y<897000?'Urethral sphincter':'Smooth muscle')
+  // The smooth muscle ends inside the cuff. Its bundles round off there.
+  const k=sstep(893000,898000,y)*sstep(929000,924000,y);
+  mbSh=o.sh;detrusor(x,y,px,y<897000?'Urethral sphincter':'Smooth muscle',o.weave,g,w-g-(k?k*(63+femaleUrethralCuff(x,y)):0))
 }
 function mucUrethra(t,g,px,x,y,tm){
   if(g<0){gLab='Lumen';return}
@@ -1191,7 +1203,7 @@ function penisWall(x,y,px,dS,a){
     const q=mx(0,-cvN-4),edge=a.cv.L-cvS+0.45*cvN-1-0.03*q*q;
     dermis+=400*sstep(20,16,edge)}
   if(dep<dermis){skin(x,y,px,dep,x/1000,y/1000,false,a.sh,600);return}
-  if(dep<1350){gOrg='Penis';detrusor(x,y,px,'Dartos fascia');return}
+  if(dep<1350){gOrg='Penis';detrusor(x,y,px,'Dartos fascia',a.weave||(a.weave=dartosWeave(135,0.438,4.2,a.sh)),dep-dermis,1350-dep);return}
   penisBody(x,y,px,a);
 }
 function breastWall(x,y,px,dS,a){

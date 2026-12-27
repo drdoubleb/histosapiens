@@ -470,7 +470,7 @@ function buildCoronal(){
   const fundus=mkShape(crSpline([[-8.5,829],[0,828],[8.5,829],[2,840],[0.9,848],[-0.9,848],[-2,840]],true,0.4),15.5,0.25,true);
   const rightOvary=EL(-40,846,9.5,6.5,0.2,2),leftOvary=EL(42,844,9.5,6.5,-0.2,2);
   const adnexa=tubalEnds(fundus,rightOvary,leftOvary);
-  const uterus=tubeOrg('Uterus',fundus,'gi',{muc:mucEndo,tm:3600,tsm:0,tmp:10500,tad:300,cut:30,mH:0.2,mE:0.23,lace:'Myometrium',sex:0});
+  const uterus=tubeOrg('Uterus',fundus,'gi',{muc:mucEndo,tm:3600,tsm:0,tmp:10500,tad:300,cut:30,mH:0.2,mE:0.23,lace:'Myometrium',weave:adnexa.weave,sex:0});
   both(s=>tubeOrg('Fallopian tube',adnexa[s],'gi',{fn:tubalAmpulla,muc:mucTubal,wf:tubalMuscle,tm:260,tsm:0,tmp:650,tad:200,vil:1050,cov:mfCovT,cut:25,mH:0.14,mE:0.32,axial:true,sex:0}));
   hgOvaries();
   addSLCT(rightOvary);
@@ -534,12 +534,16 @@ function buildCoronal(){
   dsc.join=[{sh:sfl.sh,bx:sB},{sh:sig.sh,bx:gB}];sfl.join=[dsc.sh];sig.join=[dsc.sh];{const e=[126,690,-0.0143,-0.9999],f=[125,815,-0.0363,0.9993];dsc.mrg=[me(sfl,sB,e),me(sig,gB,f)];sfl.mrg=[me(dsc,sB,e)];sig.mrg=[me(dsc,gB,f)]}sfl.mrgR=sig.mrgR=dsc.mrgR=0;
   const bladder=tubeOrg('Urinary bladder',EL(0,880,16,11,0,7,true),'uro',{muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.05,mE:0.48,seroAt:(X,Y)=>sstep(875,871,Y),lace:'Detrusor muscle',
     subName:'Lamina propria',strands:[40.5,47,79,85.2]});   // (strands: most at the dome, none at the trigone)
+  // The bundles of the detrusor follow its wall. No vessel lies where the ureters pass through it.
+  bladder.weave=weave(430,20,0.52,0.28,0.178,0.9,bladder.sh,600,4800,(X,Y)=>Y<874||abs(X)<11||abs(X)>24);
   // ---- the liver and the biliary tree ----
   // The gallbladder lies in its bed on the under surface of the right lobe: its fundus shows below the lower border of the liver, its body runs up
   // and in, and its neck turns towards the porta hepatis. Only its free surface has a serosa; where it lies in the liver its outer coat is adventitia.
   S.liver=SP([[-134,574],[-100,561],[-52,552],[-6,553],[14,560],[24,571],[18,587],[5,606],[-30,629],[-70,661],[-105,691],[-128,701],[-137,672],[-139,622]],2,true);
   const gb=tubeOrg('Gallbladder',mkShape(strokeP([[-81,674],[-74.5,660],[-67,648],[-60,640],[-53.5,634.5]],[10.5,10,8,5,2.6],0,true),3,0,true),'gi',
     {muc:(t,g,px,x,y,tm)=>mucGB(t,g,px,x,y,tm,gb.sh),lum:bileLum,tm:230,tsm:0,tmp:450,tad:350,vil:820,cov:mfCovG,cut:25,mH:0.135,mE:0.322,mB:[0.109,0.305],wf:gallMuscle});   // (mB: the band under the folds is mostly lamina propria, paler than the folds; measured)
+  gb.weave=weave(170,12,0.46,0.32,0.398,3.3,gb.sh);
+  gb.weave.rim=(x,y,px)=>{gLab='Lamina propria';lamina(x,y,px)};
   addScdStones(gb);
   // The right and left hepatic ducts leave the liver at the porta hepatis and join as the common hepatic duct. The cystic duct, from the neck of
   // the gallbladder, joins it to make the common bile duct, which runs down behind the first part of the duodenum and through the head of the
@@ -732,7 +736,7 @@ function buildCoronal(){
     if(e<0&&d<0){gLab='Lumen';return}
     const thin=e<d&&e<u.ext,wall=low?trigone:o;
     // The detrusor lies 600 to 4800 µm deep. Even allowing 375 µm of rounding, this band is muscle.
-    if(!thin&&d>=0.975&&d<4.8){detrusor(x,y,px,o.lace);return}
+    if(!thin&&d>=0.975&&d<4.8){detrusor(x,y,px,o.lace,o.weave,d*1000-600,4800-d*1000);return}
     // Within 0.9 mm of both outlines neither wall has folds and even the deepest
     // point (525 µm) is mucosa. The smooth trigone also needs no fold calculation.
     if(d>=0&&e>=0&&d<=0.9&&e<=0.9){

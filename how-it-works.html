@@ -573,16 +573,22 @@ function roundUnit(x,y,size,jit,seed,soft){
 const d=mn(2.5,size*0.078)*secDetail;
 unitBorder(x+d*speck(x*0.082,y*0.082),y+d*speck(x*0.082+57,y*0.082+11),size,jit,seed,soft)}
 let fbC=1,fbS=0;
-const FBL=140,ftC=new Float64Array(4),ftS=new Float64Array(4);let ftI=1e9,ftJ=1e9;
+const FBL=140,ftLow=0.2245,ftC=new Float64Array(4),ftS=new Float64Array(4);let ftI=1e9,ftJ=1e9;
 function fibFrames(x,y){const i=floor(x/FBL),j=floor(y/FBL);if(i===ftI&&j===ftJ)return;ftI=i;ftJ=j;
 for(let k=0;k<4;k++){const a=i+(k&1),b=j+(k>>1),t=4.7*vnoise(a*FBL/1500+0.31,b*FBL/1500+0.77,901)+1.6*vnoise(a*FBL/420,b*FBL/420,902);ftC[k]=cos(t);ftS[k]=sin(t)}}
+let stL=0;
+function streaks(u,v,s){
+const j=floor(v),f=v-j,a=u+0.618034*j,i=floor(a),b=a+0.618034,k=floor(b);let p=a-i,q=b-k;p=p*p*(3-2*p);q=q*q*(3-2*q);
+const m=h2(i,j,s),n=h2(k,j+1,s),r=m+(h2(i+1,j,s)-m)*p,t=n+(h2(k+1,j+1,s)-n)*q;stL=r+(t-r)*f;return r+(t-r)*f*f*(3-2*f)}
+let ftGap=0;
 function fibTex(x,y){
 fibFrames(x,y);
 const fx=x/FBL-ftI,fy=y/FBL-ftJ,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy),q=5*vnoise(x/260,y/260,903),A=7+13*vnoise(x/330,y/330,907);
-let n=0,ww=0;
+let n=0,ww=0;ftGap=0;
 for(let k=0;k<4;k++){const w=((k&1)?sx:1-sx)*((k>>1)?sy:1-sy);if(w<0.004)continue;
 const c=ftC[k],sn=ftS[k],u=x*c+y*sn,v=y*c-x*sn+A*sin(u/43+q)+4*sin(u/15.3+2.1*q);
-n+=w*(vnoise(u/64,v/5.5,904+((ftI+k)&1)+2*((ftJ+(k>>1))&1))-0.5);ww+=w*w}
+n+=w*(streaks(u/64,v/5.5,904+((ftI+k)&1)+2*((ftJ+(k>>1))&1))-0.5);ww+=w*w;
+if(stL<ftLow){const f=ftLow*w**0.4;if(stL<f)ftGap=mx(ftGap,sstep(f,f/2,stL))}}
 return 0.5+n/sqrt(ww);
 }
 function fibDir(x,y){

@@ -172,13 +172,12 @@ function trophoblastSite(x,y,px,d,o){
     }
   }
   if(ett){
-    const push=sstep(3250,540,z),q=hyp(0.69*mix(u,t-35500,push),z-5520),
-      margin=4930+430*push-q+(1-0.72*push)*(590*(vnoise(x/1380,y/1670,9720)-0.5)
-        +186*(vnoise(x/321,y/242,9721)-0.5)+61*(vnoise(x/88,y/54,9722)-0.5));
+    const margin=ettMargin(x,y,z,u,t);
     if(margin>=0){ettNodule(x,y,px,margin);return}
-    // Muscle bundles are swept tangentially around the pushing margin.
-    if(z>=tm&&margin> -155-248*vnoise(x/520,y/570,9766)){
-      smusL(5520*atan2(0.69*u,z-5520),q,px);gLab='Myometrium';return
+    if(z>=tm&&margin> -2000){
+      const w=o.bundles||(retainFields(o,'bundles'),o.bundles=ettBundles(o));
+      if(margin<= -60){mbSh=o.sh;if(detrusor(x,y,px,'Myometrium',w,z-tm,14100-z)!==false)return}
+      ettSwept(x,y,px,w,z,u,margin);return
     }
     if(!lining)return false
   }
@@ -286,6 +285,53 @@ function trophoblastFibrin(x,y,px,hyaline){
   const fine=detL(px,1,13),v=vnoise(x/60,y/46,9737);
   oE+=(hyaline?0.82:0.95)+0.25*(v-0.5)+fine*(0.24*(fibTex(x,y)-0.5)+0.093*speck(x/4,y/4));
   oH+=0.033+0.02*v
+}
+
+// How far inside the nodule of an ETT a place lies, um. u, t and z: see
+// trophoblastSite. Under the lining the dome follows the bent surface.
+function ettMargin(x,y,z,u,t){
+  const push=sstep(3250,540,z);
+  return 4930+430*push-hyp(0.69*mix(u,t-35500,push),z-5520)
+    +(1-0.72*push)*(590*(vnoise(x/1380,y/1670,9720)-0.5)
+    +186*(vnoise(x/321,y/242,9721)-0.5)+61*(vnoise(x/88,y/54,9722)-0.5))
+}
+// The bundles of muscle around it. One that comes close to the margin is
+// swept along it. The others keep their places and stay whole.
+function ettBundles(o){
+  const b=o.uterus.weave,edge=(x,y)=>ettMargin(x,y,mx(3250,1000*sdf(o.sh,x/1000,y/1000)),
+    -0.837*(x+19450)-0.547*(y-849600),0);
+  return Object.assign(weave(),b,{seam:true,fill:null,seeds:new Map(),blocks:[],near:[],vessels:[],
+    keep(X,Y,p){
+      const m=edge(p.x,p.y);
+      if(m> -110||m< -1700)return m< -110;
+      // Walk from its middle to its outline all round.
+      for(let k=0;k<16;k++){
+        const u=cos(k*PI/8)*p.len/b.size,v=sin(k*PI/8)/p.lip,
+          dx=u*p.c-v*p.s,dy=u*p.s+v*p.c;
+        for(let r=0.3*b.size;r<1.5*b.size;r+=0.12*b.size){
+          const x=p.x+r*dx,y=p.y+r*dy;
+          if(mbOwner(this,x,y)!==p)break;
+          if(edge(x,y)> -110)return false}}
+      return true}})
+}
+// Swept muscle runs round the dome. A nucleus that would reach into a whole
+// bundle or the nodule is left out.
+const ettRun={x:0,y:0,c:1,s:0,turn:1,len:1e9,ou:0,ov:0};
+function ettSwept(x,y,px,w,z,u,margin){
+  const q=hyp(0.69*u,z-5520),th=atan2(0.69*u,z-5520),h=oH;
+  gLab='Myometrium';
+  mbAlong(w,ettRun,5230*(1.2346*th+0.1073*sin(2*th)),q,px,1e3,0,0);
+  if(px>=5)return;
+  const a=vDx*7,b=vDy,l=6.1+5*h2(vI,vJ,1820);
+  if(abs(a)>l+px+1||abs(b)>2+0.09*l+px)return;
+  // Along the dome and across it, first in (u,z), then on the slide.
+  const c=cos(th),s=sin(th),n=hyp(c/0.69,s),m=hyp(0.69*s,c),
+    au=c/0.69/n,az=-s/n,bu=0.69*s/m,bz=c/m,du=a*au+b/m*bu,dz=a*az+b/m*bz,
+    X=x+0.837*du-0.547*dz,Y=y+0.547*du+0.837*dz,ax=-0.837*au+0.547*az,ay=-0.547*au-0.837*az;
+  let clear=ettMargin(X,Y,z-dz,u-du,0)< -5;
+  for(let k=-1;clear&&k<2;k++){
+    mbAt(w,X+k*(l+2)*ax,Y+k*(l+2)*ay,z-3600,14100-z);if(mbE<1e3)clear=false}
+  if(!clear)oH=h+0.049*(1-det(px,2,5))
 }
 
 // Chorionic-type trophoblast forms a circumscribed proliferation of
