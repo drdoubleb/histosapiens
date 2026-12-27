@@ -12,6 +12,12 @@ On the left a longitudinal muscle bundle in the wall of the inferior vena cava t
 
 ![Caval muscle at the renal vein, ureter wall and umbrella cells of the bladder](urinary.webp)
 
+Compare the border with the fat of the renal sinus [beside the cortex](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-61.4&y=740.48&zoom=8) and [beside the medulla](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=70&y=756.8&zoom=8). [No capsule](https://pmc.ncbi.nlm.nih.gov/articles/PMC7414505/) covers the renal columns and pyramids here. The fat cells follow the outline of the last tubules, and a little loose connective tissue fills the gaps.
+
+At **Bladder muscularis mucosae**, thin strands of smooth muscle run through the lamina propria and part around a vein. They end in frayed tips and reappear farther along the wall. Compare them with the thick bundles of detrusor deeper in the wall. The smooth trigone has none.
+
+![Renal cortex and medulla beside the sinus fat, and the wall of the bladder with strands of muscularis mucosae](renal-sinus-bladder.webp)
+
 ## Supporting the pelvic organs
 
 At **Pelvic floor**, start at the lateral wall. The fascia of obturator internus gives origin to levator ani. Its fibres slope towards the central opening of the pelvic diaphragm. The fat below them occupies the ischioanal fossa.

@@ -71,19 +71,19 @@ function ucUreterGrow(o){
         r:low?24+34*a:8+17*a*a+(b>0.86?22:0),root:{u:u*0.97,v:v+t+70,r:40+36*b},alone:!low&&a<0.15}
     }),
     share=(u,v)=>ucUreterDepth(o,u,v)/ucUreterFront(u+ucDrift(v,9708)),
-    nests=ucBranches(280,-5400,5400,300,6800,9702,(u,v,a,b)=>{
+    nests=ucBranches(280,-5400,5400,300,7200,9702,(u,v,a,b)=>{
       const g=ucUreterDepth(o,u,v),q=share(u,v);
       if(g<110||q>0.98||abs(u)>5000||b>0.95-0.3*sstep(0.35,1,q))return null;
       return {u,v,rank:g+520*(vnoise(u/600,v/520,9703)-0.5),r:mix(128,48,sstep(0.05,0.95,q))*(0.5+0.8*a),
         alone:b<0.5*sstep(0.2,0.8,q),neck:mix(60,19,sstep(0.05,0.8,q)),root:g<380&&a>0.3?{u,v:v-g+40,r:62}:null}
     }),
-    cords=ucBranches(124,-5400,5400,300,7000,9704,(u,v,a,b)=>{
+    cords=ucBranches(124,-5400,5400,300,7400,9704,(u,v,a,b)=>{
       const g=ucUreterDepth(o,u,v),q=share(u,v);
       if(g<180||q>1.07||b>0.15+0.42*sstep(0.35,0.95,q)*vnoise(u/480,v/450,9705))return null;
       return {u,v,rank:g+460*(vnoise(u/310,v/270,9706)-0.5),r:7+25*a*a,neck:6+9*b,alone:a>0.62}
     });
   o.fronds=sccNestGrid(fronds,-8900,8900,4300,14,-3500,250);
-  o.nests=sccNestGrid(nests.concat(cords),-5600,5600,7300,9,300)
+  o.nests=sccNestGrid(nests.concat(cords),-5700,5700,7800,9,300,300)
 }
 function ucUreterThick(y){ucUreterReg(0,y/1000);return ucUreterZone.tm+ucUreterZone.tmp+ucUreterZone.tad}
 // Tumor beyond the wall takes the name of the fat it has reached.
@@ -114,7 +114,7 @@ function ucUreter(x,y,px,d,o){
       if(e>0){if(h>1000&&h>ucUreterThick(y))gOrg=ucUreterFat(o);return}
       if(e<=0){
         if(ucTakes(o,u,v,px,e,h,q)<1||h>900)ucUreterWall(x,y,px,o,mx(h,66));
-        ucReact(o,u,v,px,e,h);
+        ucReact(o,u,v,px,e,h,h-ucUreterThick(y));
         return
       }
       if(h<0&&v>ucAlong(o.far,u)+20){gOrg='Ureter';gLab='Lumen';return}
@@ -205,8 +205,14 @@ function ucPelvisTop(u,t){
 }
 // Glomeruli resist invasion. Nests and cords pass around them.
 function ucGlomerulus(o,u,v,r){
-  voro(1000*ucX(o,u,v),1000*ucY(o,u,v),650,0.85,80);
-  return vF<r&&h2(vI,vJ,81)<0.72&&sdf(o.kid.sin,ucX(o,u,v),ucY(o,u,v))>0
+  const x=1000*ucX(o,u,v),y=1000*ucY(o,u,v);
+  voro(x,y,650,0.85,80);
+  return vF<r&&h2(vI,vJ,81)<0.72&&ucHasGlomerulus(o.kid,x-vDx,y-vDy,vI,vJ)
+}
+// Whether the normal kidney has a glomerulus at (x,y), the site (i,j) of its lattice.
+function ucHasGlomerulus(kid,x,y,i,j){
+  const r=mn(86+24*h2(i,j,82)-20*sstep(0.35,0,h2(i,j,85)),cellInr(i,j,650,0.85,80)-14);
+  return r>=62&&renalInner(kid,x,y)>=r+62&&kjQ(kid,x,y)>=r+40
 }
 function ucPelvisGrow(o){
   const fronds=ucBranches(345,-6600,6900,-7600,0,9716,(u,v,a,b)=>{
@@ -216,20 +222,22 @@ function ucPelvisGrow(o){
         root:{u:300+(u-300)*0.97,v:v+t+70,r:44+40*b},alone:!low&&a<0.15}
     }),
     share=(u,v)=>o.depth(u,v)/ucPelvisFront(u+ucDrift(v,9717)),
-    nests=ucBranches(300,-5000,5000,-900,6900,9718,(u,v,a,b)=>{
+    // Clearance from the nearer flank, which is uneven too.
+    flank=(u,v,g)=>4250-abs(u-250+0.6*ucDrift(v,9717)*sstep(500,2000,g)),
+    nests=ucBranches(300,-5000,5000,-900,7300,9718,(u,v,a,b)=>{
       const g=o.depth(u,v),q=share(u,v);
-      if(g<120||q>0.97||u< -4000||u>4500||b>0.95-0.3*sstep(0.35,1,q)||ucGlomerulus(o,u,v,215))return null;
+      if(g<120||q>0.97||flank(u,v,g)<0||b>0.95-0.3*sstep(0.35,1,q)||ucGlomerulus(o,u,v,215))return null;
       return {u,v,rank:g+560*(vnoise(u/640,v/560,9719)-0.5),r:mix(138,46,sstep(0.05,0.95,q))*(0.5+0.8*a),
         alone:b<0.45*sstep(0.2,0.8,q),neck:mix(66,19,sstep(0.05,0.8,q)),root:g<400&&a>0.3?{u,v:v-g+30,r:66}:null}
     }),
-    cords=ucBranches(126,-4900,4900,-900,7100,9720,(u,v,a,b)=>{
+    cords=ucBranches(126,-4900,4900,-900,7500,9720,(u,v,a,b)=>{
       const g=o.depth(u,v),q=share(u,v);
-      if(g<190||q>1.08||u< -4100||u>4600||b>0.15+0.42*sstep(0.35,0.95,q)*vnoise(u/500,v/460,9721)||ucGlomerulus(o,u,v,165))return null;
+      if(g<190||q>1.08||flank(u,v,g)< -100||b>0.15+0.42*sstep(0.35,0.95,q)*vnoise(u/500,v/460,9721)||ucGlomerulus(o,u,v,165))return null;
       return {u,v,rank:g+480*(vnoise(u/320,v/280,9722)-0.5),r:7+25*a*a,neck:6+9*b,alone:a>0.62}
     }),
     free=p=>p[3]&&ucGlomerulus(o,p[3],p[4],170)?p.slice(6):p;
   o.fronds=sccNestGrid(fronds,-6900,7200,400,14,-7700,250);
-  o.nests=sccNestGrid(nests.map(free).concat(cords.map(free)),-5100,5200,7300,9,-1000,300)
+  o.nests=sccNestGrid(nests.map(free).concat(cords.map(free)),-5100,5200,7900,9,-1000,300)
 }
 // The wall beneath the base is nearly straight. This is its height in the
 // frame, positive towards the lumen.
@@ -242,10 +250,11 @@ function ucPelvisWall(u){return u<0?mn(260,0.1*mx(0,-u-300))-1900*sstep(-3700,-5
 // rounded tip.
 let ucBentX=0,ucBentY=0,ucSX=0,ucSY=0,ucTipIn=1e3,ucTipA=0,ucTipB=0,ucTipL=0,ucTube=0,ucLo=-1e9,ucHi=1e9;
 const ucPieceK=new Float64Array(1024).fill(-1),ucPieceV=new Float32Array(1024);
-// The bend fades out beyond the front.
+// The bend fades out beyond the front and towards the wall.
 function ucKidneyBend(o,x,y){
   ucFrame(o,x,y);
-  const u=ucU,v=ucV,w=u< -4200||u>3800||v>7900?0:sstep(-4200,-3300,u)*sstep(3800,3050,u)*sstep(7900,7200,v);
+  const u=ucU,v=ucV,w=u< -4200||u>3800||v>8300?0:sstep(-4200,-3300,u)*sstep(3800,3050,u)*sstep(8300,7600,v)*
+    sstep(930,1250,1000*sdf(o.kid.pel,x/1000,y/1000));
   ucBentX=w&&w*(64*(vnoise(u/410,v/410,9749)-0.5)+11*(vnoise(u/115,v/115,9750)-0.5));
   ucBentY=w&&w*(64*(vnoise(u/410,v/410,9751)-0.5)+11*(vnoise(u/115,v/115,9752)-0.5))
 }
@@ -269,12 +278,20 @@ function ucPiece(o,i,j,k,phase){
   for(let l=0;l<5;l++)v+=z-medOffset(0,0,t,v,m);
   ucPyramidAt(o.kid,k,t,v);
   ucPieceK[n]=key;
-  const d=ucKidneyNear(o,ucSX,ucSY);
-  return ucPieceV[n]=ucBySinus(o,d,22)?0:d
+  return ucPieceV[n]=ucKidneyNear(o,ucSX,ucSY)
 }
-// In the reaction, tubules and fat cells end short of the border between the
-// kidney and the sinus fat. The point is the one last measured, r µm across.
-function ucBySinus(o,near,r){return near<270&&1000*sdf(o.kid.sin,ucX(o,ucU,ucV),ucY(o,ucU,ucV))<r}
+// Likewise for a tubule of the cortex and for a glomerulus: 1 where it is lost.
+// 2 marks a place without a glomerulus.
+const ucUnitK=new Float64Array(1024).fill(-1),ucUnitV=new Uint8Array(1024);
+function ucUnitLost(o,i,j,x,y,glomerulus){
+  const key=2*(i+32768+65536*(j+32768))+glomerulus,n=(i*13+j*37+glomerulus*511)&1023;
+  if(ucUnitK[n]!==key){
+    const near=ucKidneyNear(o,x,y);
+    ucUnitK[n]=key;
+    ucUnitV[n]=glomerulus?ucHasGlomerulus(o.kid,x,y,i,j)?near<96?1:0:2:near<41||h2(i,j,9723)>sstep(30,225,near)?1:0
+  }
+  return ucUnitV[n]
+}
 function ucPieceLimit(j,m){return 22+215*h2(j,m,9724)**1.4}
 function ucKidneyLost(o,x,y,only){
   const kid=o.kid;
@@ -287,12 +304,11 @@ function ucKidneyLost(o,x,y,only){
     if(q<180)cortex=kjQ(kid,sides[k+78],sides[k+79])>=0
   }
   if(cortex){
-    const i=vI,j=vJ,a=sides[k+78],b=sides[k+79];
-    voro(x,y,650,0.85,80);
-    if(vF<116&&h2(vI,vJ,81)<0.72){const c=ucKidneyNear(o,x-vDx,y-vDy);ucSX=x;ucSY=y;return c<96?1:0}
-    const c=ucKidneyNear(o,a,b);
+    const i=vI,j=vJ;
     ucSX=x;ucSY=y;
-    return c<41||h2(i,j,9723)>sstep(30,225,c)||ucBySinus(o,c,27)?1:0
+    voro(x,y,650,0.85,80);
+    if(vF<116&&h2(vI,vJ,81)<0.72){const c=ucUnitLost(o,vI,vJ,x-vDx,y-vDy,1);if(c<2)return c}
+    return ucUnitLost(o,i,j,sides[k+78],sides[k+79],0)
   }
   pyramid(kid,x,y);
   const t=pyU,v=pyV,p=pyK,m=p*131,sc=pyS,z=medOffset(x,y,t,v,m);
@@ -337,19 +353,26 @@ function ucKidneyLost(o,x,y,only){
   }
   return 0
 }
-// Whether a nucleus of half-length r and half-width s, lying along (c,q), has
-// room between surviving tubules. Without a direction it runs beside them,
-// along (ucRunC,ucRunS).
-function ucKidneyFit(o,u,v,c,q,r,s){
-  if(!c&&!q){
-    const kid=o.kid,a=ucX(o,u,v)-kid.sx,b=ucY(o,u,v)-kid.sy,l=hyp(a,b);
-    c=ucRunC=(a*o.ux+b*o.uy)/l;q=ucRunS=(a*o.uy-b*o.ux)*o.side/l
-  }
-  for(let k=0;k<8;k++){
-    const e=r*cos(k*PI/4),f=s*sin(k*PI/4),a=u+e*c-f*q,b=v+e*q+f*c;
-    if(ucKidneyLost(o,1000*ucX(o,a,b),1000*ucY(o,a,b),true)<1)return false
-  }
+// The place in the normal kidney that supplies a point beyond the wall.
+function ucKidneyNative(o,x,y){ucKidneyBend(o,x,y);ucNX=x+ucBentX;ucNY=y+ucBentY}
+// Clearance of a point of the scar from the parenchyma: 99 where the tubule is
+// gone, -99 where one survives and 0 outside the parenchyma.
+function ucKidneyClear(o,u,v){
+  const x=1000*ucX(o,u,v),y=1000*ucY(o,u,v);
+  ucKidneyNative(o,x,y);
+  return renalOwn(o.kid,ucNX,ucNY)?ucKidneyLost(o,x,y,true)<1?-99:99:0
+}
+// Nuclei between surviving tubules run beside them.
+function ucKidneyRun(o,u,v){
+  if(!ucKidneyClear(o,u,v))return false;
+  const a=ucX(o,u,v)-o.kid.sx,b=ucY(o,u,v)-o.kid.sy,l=hyp(a,b);
+  ucRunC=(a*o.ux+b*o.uy)/l;ucRunS=(a*o.uy-b*o.ux)*o.side/l;
   return true
+}
+// Distance of a point of the sinus from the wall, in µm.
+function ucSinusWall(kid,x,y){
+  const X=x/1000,Y=y/1000;
+  return pelvicRoom(sdf(kid.pel,X,Y),Y-kid.sy>7?sdf(kid.ureter.sh,X,Y):4)
 }
 function ucKidneyReact(x,y,px,o,near){
   const kid=o.kid,d=sdf(kid.sh,x/1000,y/1000);
@@ -379,7 +402,7 @@ function ucKidneyReact(x,y,px,o,near){
 }
 function ucPelvis(x,y,px,d,o){
   const kid=o.kid,X=x/1000,Y=y/1000,dp=sdf(kid.pel,X,Y),g=1000*dp;
-  if(g>7000)return false;
+  if(g>8000)return false;
   ucFrame(o,x,y);
   const u=ucU,v=ucV,t=1000*sarc(kid.pel,X,Y),q=mn(t-ucPelvisA,ucPelvisB-t);
   gOrg='Kidney';
@@ -399,20 +422,25 @@ function ucPelvis(x,y,px,d,o){
     if(gLab==='Renal medulla')gLab='Renal papilla';
     return
   }
-  // The distance from the ureter is only kept up to 4 mm.
-  const plain=calyx&&u< -4300,fat=g<900?0:-1000*sdf(kid.sin,X,Y),ureter=sdf(kid.ureter.sh,X,Y);
-  if(g>=900&&fat<=0)return ucKidneyReact(x,y,px,o,-e);
-  if(fat>0&&u> -3900&&u<5200&&(ureter>3.9||ureter-dp>1.5)){
-    ucTakes(o,u,v,px,e,g,q);
-    if(!ucFatBeside(o,x,y,px,mn(g-900,fat)))fibro(x,y,px,0.55,77);
-    ucReact(o,u,v,px,e,g);
-    return
+  const plain=calyx&&u< -4300,w=ucSinusWall(kid,x,y),scar=ucTakes(o,u,v,px,e,g,q);
+  if(w> -40){
+    // The kidney and the fat of its sinus bend together. Each tubule and each
+    // fat cell belongs to one side of the border between them.
+    ucKidneyNative(o,x,y);
+    const a=ucNX,b=ucNY;
+    if(px<40?renalOwn(kid,a,b):renalInner(kid,a,b)>0)return ucKidneyReact(x,y,px,o,-e);
+    if(w>0){
+      kid.fn(a,b,px,sdf(kid.sh,a/1000,b/1000),kid);
+      gOrg='Kidney';
+      if(!plain)ucReact(o,u,v,px,e,g,sinusGap(kid,a,b,ucSinusWall(kid,a,b)));
+      return
+    }
   }
-  if(ucTakes(o,u,v,px,e,g,q)===1&&!plain&&g<800)gLab='';
+  if(scar===1&&!plain)gLab='';
   else if(g<66)pelvicWall(x,y,px,kid,mx(dp,0.0447),4,calyx);
   else if(kid.fn(x,y,px,sdf(kid.sh,X,Y),kid)===false)return false;
   gOrg='Kidney';
-  if(!plain)ucReact(o,u,v,px,e,g)
+  if(!plain)ucReact(o,u,v,px,e,g,w)
 }
 function addPelvisUC(kid){
   const o=NEW({name:'Kidney',path:'uc-pelvis',ext:0,kid,fn:ucPelvis,sex:1,
@@ -425,18 +453,17 @@ function addPelvisUC(kid){
       return mix(14,43.5,sstep(0.024,0.09,papillaDepth(p,q)))
     },
     also:ucPapillaDucts,
-    outside(x,y){
-      const d=-1000*sdf(kid.sin,x/1000,y/1000);
-      if(d>9&&d<38){ucFrame(o,x,y);if(-ucRoom(o,ucU,ucV)<270)return 0}
-      return mn(1000*sdf(kid.pel,x/1000,y/1000)-900,d)
-    },
-    fit:(u,v,c,q,r,s)=>ucKidneyFit(o,u,v,c,q,r,s),
+    native:(x,y)=>ucKidneyNative(o,x,y),
+    outside(x,y){const w=ucSinusWall(kid,x,y);return w>0?sinusGap(kid,x,y,w):w},
+    keeps:()=>sinusKeeps(kid)>0,
+    lost:(u,v)=>ucKidneyClear(o,u,v),
+    run:(u,v)=>ucKidneyRun(o,u,v),
     reach:(u,v,g,q)=>(g<380?150+ucBase(g):g<900?46+95*vnoise(u/310,v/270,9725):118)*sstep(60,700,q),
     lining:(u,v,g)=>{
       const near=o.edge(u,v),flat=74+34*vnoise(u/230,v/210,9726)+18*(vnoise(u/57,v/49,9727)-0.5),
         thick=mix(flat,ucThick(u,v,sstep(0.45,0.9,-g/6000)),sstep(-4700,-3900,u-0.6*mx(0,-g-250)));
       return u< -5000?mix(14,flat,sstep(330,520,near)):mix(43.5,thick,ucFull(near,g))
     },
-    sh:mkShape([62.4,742.5,66.5,738,74.6,737.2,78.5,737,82.8,737.6,83.8,744,81.4,751,75,756.5,67.2,755,63.4,750],0.6,0.2)});
+    sh:mkShape([62.4,742.5,66.5,738,74.6,737.2,78.5,737,82.8,737.6,83.8,744,81.4,751,80,753.4,75,756.5,67.2,755,63.4,750],0.6,0.2)});
   ORG.splice(ORG.indexOf(kid),0,o)
 }

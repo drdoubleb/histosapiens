@@ -20,8 +20,8 @@ const between=(v,a,b,text)=>assert(v>=a&&v<=b,text+' '+v.toFixed(3));
 // The deepest field at each site. Nests lie in scar beside the tissue that
 // gives the stage, and none of it occurs in Normal.
 for(const [id,x,y,tissue,share] of [
-  ['uc-pelvis',77.6,745.5,/tubule|limb|Collecting duct|Medullary interstitium/,0.06],
-  ['uc-pelvis',76.35,743.7,/Adipose tissue/,0.05],['uc-ureter',54.5,801.7,/Adipose tissue/,0.06],
+  ['uc-pelvis',77.8,745.3,/tubule|limb|Collecting duct|Medullary interstitium/,0.06],
+  ['uc-pelvis',76.35,743.7,/Adipose tissue/,0.05],['uc-ureter',55,802.2,/Adipose tissue/,0.06],
   ['uc-ureter',51.6,806.5,/smooth muscle/,0.1],['uc-bladder',7,868.6,/Detrusor muscle/,0.2],
   ['uc-bladder',11,865.9,/Adipose tissue/,0.2],['uc-urethra',-58.1,910.2,/Vascular sinus|Trabecula/,0.08]]){
   const field=shares(id,x,y,1.8),normal=shares('',x,y,1.8,plane(id)),name=id+' '+x+', '+y;
@@ -29,6 +29,33 @@ for(const [id,x,y,tissue,share] of [
   between(field(scar),0.05,0.8,name+' scar');
   between(field(tissue),share,0.8,name+' native tissue');
   assert.equal(normal(tumor),0,name)
+}
+// No front is cut off. Scar parts every invading cell from the tissue that
+// survives, and every fat cell beside the scar is closed by its own membrane.
+for(const [id,x0,y0,x1,y1] of [['uc-pelvis',71,740,83,754],['uc-ureter',47,794,58,812],['uc-bladder',1,863,14,875],['uc-urethra',-62,905,-54,914]]){
+  const r=rng(12),empty=q=>q.part==='Adipose tissue'&&Math.min(...q.rgb)>236;
+  let nests=0,cells=0;
+  use(id);
+  for(let k=0;k<60000&&(nests<900||cells<(id==='uc-urethra'?0:160));k++){
+    const x=x0+(x1-x0)*r(),y=y0+(y1-y0)*r(),a=2*Math.PI*r(),p=at(x,y,1).part,
+      walk=d=>at(x+d*Math.cos(a)/1000,y+d*Math.sin(a)/1000,0.5);
+    if(nest.test(p)&&nests<900){
+      nests++;
+      for(let d=2,last=0;d<240;d+=2){
+        const q=walk(d).part;
+        if(nest.test(q))last=d;
+        else if(!tumor.test(q)&&q!=='Lumen'){assert(d-last>10,[id,x.toFixed(3),y.toFixed(3),a.toFixed(2),d,q].join(', '));break}}
+    }else if(scar.test(p)&&cells<160){
+      let q,d=1;
+      for(;d<120&&tumor.test((q=walk(d)).part);d++);
+      if(q.part!=='Adipose tissue')continue;
+      cells++;
+      // Step back into the scar and look for the membrane.
+      let pale=255;
+      for(let e=d-1.5;e<d+3;e+=0.3){const c=walk(e);if(empty(c))break;pale=Math.min(pale,c.rgb[1])}
+      assert(pale<205,[id,x.toFixed(3),y.toFixed(3),a.toFixed(2),d,pale].join(', '))}
+  }
+  assert(nests===900&&(id==='uc-urethra'||cells===160),[id,nests,cells].join(', '))
 }
 // Tumor and scar outside the wall carry the name of the layer they have reached.
 for(const [id,x,y,layer,plane] of [['uc-ureter',55.1,801.4,'Periureteral fat',0],['uc-bladder',11.6,865.2,'Extraperitoneal fat',0],['uc-urethra',-57.8,909.9,'Bulb of penis',1]]){
@@ -64,6 +91,19 @@ for(const [id,x,y,layer,plane] of [['uc-ureter',55.1,801.4,'Periureteral fat',0]
     if(/in situ/.test(q.part))depth.push(q.part.includes('Brunn'));
     if(q.part==='Detrusor muscle'){use('');assert.deepEqual(at(x,y,1),q)}}
   assert(depth.filter(v=>!v).length>40&&depth.some(Boolean),depth.length)
+}
+// Bladder: strands of muscularis mucosae run from the normal wall into the scar
+// and lie between nests, with detrusor in the same field. None is left in the
+// middle of the tumor.
+{
+  const field=shares('uc-bladder',4.67,869.204,1.9,0,6000),strand=/^Muscularis mucosae$/;
+  between(field(strand),0.006,0.04,'strands');
+  between(field(nest),0.005,0.1,'nests beside the strands');
+  between(field(/^Detrusor muscle$/),0.15,0.45,'detrusor beside the strands');
+  between(field(/^Venule$/),0.002,0.02,'vein beside the strands');
+  for(const [x,y] of [[4.35,869.25],[5.62,869.33],[12.7,872.92]])
+    assert(shares('uc-bladder',x,y,0.4)(strand)>0.01,'strand at '+x+', '+y);
+  assert.equal(shares('uc-bladder',8.6,870.7,3.6)(strand),0,'strands in the middle of the tumor');
 }
 // Where the surface is bare, single cells still cling to the basement membrane
 // in several short rows, and loose cells lie in the lumen above.
@@ -135,6 +175,21 @@ const nuclei=(id,x,y,w,part)=>{
   assert(benign.n>100&&involved.n>80&&invasive.n>80,say);
   for(const c of [involved,invasive])assert(c.median>2.3*benign.median&&c.cv>1.8*benign.cv,say)
 }
+// Thin cords, tips of papillae and flat carcinoma keep their nuclei. Hardly any
+// cell lies more than 16 um from one.
+for(const [id,x,y] of [['uc-pelvis',77.8,745.3],['uc-ureter',56,802],['uc-bladder',12.7,866.5],['uc-bladder',-1.25,891.03],['uc-urethra',-58.87,910.68]]){
+  use(id);
+  const N=220,b=new Uint8Array(N*N);let cells=0,bare=0;
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+    const q=at(x+0.002*(i-N/2),y+0.002*(j-N/2));
+    if(/^Urothelial carcinoma(?!.*(stroma|core|debris))/.test(q.part))b[j*N+i]=q.rgb[0]<150&&q.rgb[2]>q.rgb[0]+15?2:1}
+  for(let j=8;j<N-8;j++)for(let i=8;i<N-8;i++){
+    if(!b[j*N+i])continue;
+    let near=false;
+    for(let q=-8;q<=8&&!near;q++)for(let p=-8;p<=8&&!near;p++)near=p*p+q*q<=64&&b[(j+q)*N+i+p]===2;
+    cells++;if(!near)bare++}
+  assert(cells>1500&&bare<0.012*cells,[id,x,y,cells,bare].join(', '))
+}
 // The share of pixels with brown reaction product in each tissue.
 function brown(id,stain,x,y,w,h=w){
   const r=rng(7),m=new Map();
@@ -162,11 +217,14 @@ for(const [stain,edge,ducts,normalDuct] of [
   for(const [f,re] of [[b,/Lamina propria/],[k,/Vasa recta|Thick ascending limb/],[u,/stroma|lymphocyte|Adipose/],[p,/stroma|Glandular epithelium|necrotic debris/]])
     assert.equal(f(re),0,stain+' '+re)
 }
-// Each field keeps its mean tone from single nuclei to the whole tumor.
+// Each field keeps its mean tone from single nuclei to the whole tumor. The same
+// points are taken one power at a time, as a tile is drawn.
 for(const [id,x,y,w] of [['uc-pelvis',72,747.6,1.2],['uc-ureter',54.5,801.7,1.6],['uc-bladder',7,868.6,1.6],['uc-urethra',-58.1,910.2,1.6]])for(const stain of ['','ck7','p53']){
-  const r=rng(9),powers=[0.5,1,2,4,8,16,32],means=powers.map(()=>0),n=5000;
   use(id,stain);
-  for(let k=0;k<n;k++){const a=x+w*(r()-0.5),b=y+w*(r()-0.5);powers.forEach((p,i)=>means[i]+=at(a,b,p).rgb[1]/n)}
+  const means=[0.5,1,2,4,8,16,32].map(p=>{
+    const r=rng(9),n=5000;let g=0;
+    for(let k=0;k<n;k++)g+=at(x+w*(r()-0.5),y+w*(r()-0.5),p).rgb[1]/n;
+    return g});
   assert(Math.max(...means)-Math.min(...means)<13,id+' '+stain+' '+means.map(v=>v.toFixed(1)).join(', '))
 }
-console.log('Invasion at four sites, spared tissue, carcinoma in situ, nuclear size and four stains passed');
+console.log('Invasion at four sites, spared tissue, carcinoma in situ, nuclei and four stains passed');

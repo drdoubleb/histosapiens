@@ -119,14 +119,29 @@ function ucBeside(o,n,a,b,d){
   const p=ucRoom(o,a+6,b)-d,q=ucRoom(o,a,b+6)-d,l=hyp(p,q)||1;
   ucTurnC[n]=q/l;ucTurnS[n]=-p/l
 }
+// A nucleus with no room to stand beside the edge lies along it, and in a thin
+// cord along the cord. This finds that direction, in ucRunC and ucRunS, from the
+// clearance around the center (x,y) of the cell, which is e inside the outline.
+// The result is the half-width the nucleus may have, or 0 at a tip.
+function ucEdgeways(o,x,y,e,r,room){
+  let p=0,q=0,X=0,Y=0;
+  for(let k=0;k<4;k++){
+    const a=7*cos(k*PI/4),b=7*sin(k*PI/4),m=room(o,x+a,y+b),n=room(o,x-a,y-b),f=k<2?m+n:-m-n;
+    if(k%2)q+=f;else p+=f;
+    X+=(m-n)*a;Y+=(m-n)*b
+  }
+  // (p,q) tells how the clearance curves and (X,Y) how it rises.
+  const l=14*hyp(X,Y)||1,t=0.5*atan2(q-2*X*Y/l,p-(X*X-Y*Y)/l),a=0.85*r*(ucRunC=cos(t)),b=0.85*r*(ucRunS=sin(t));
+  return mn(room(o,x+a,y+b),room(o,x-a,y-b))> -0.3?0.56*(e+3.35):0
+}
 // High-grade cells. Crowded nuclei differ in size, shape and stain, without
 // a row of umbrella cells. pink rises towards the invading front, where the
 // cytoplasm is fuller. margin is the clearance here, ends included. room(o,u,v)
 // gives that around a nucleus.
 function ucCells(o,u,v,px,margin,room,label,pink){
   gLab=label;
-  // Fewer whole nuclei fit beside an edge, so thin cords are paler from afar.
-  const tint=vnoise(u/83,v/67,9613)-0.5,w=det(px,1.2,6.5),rim=c01(1-margin/9.6);
+  // The outermost strip holds few nuclei, so it is paler from afar.
+  const tint=vnoise(u/83,v/67,9613)-0.5,w=det(px,1.2,6.5),rim=0.63*c01(1-margin/3.5);
   oH=0.485+0.12*tint-0.07*pink-0.31*rim;oE=0.335-0.06*tint+0.13*pink+0.07*rim;oY=0.02*(1-w);
   const situ=immuneStain&&(o.uc>3||label.startsWith(ucSitu));
   if(!w){if(immuneStain)ucMark(u,v,0,0,0,0,rim,situ);return}
@@ -136,32 +151,36 @@ function ucCells(o,u,v,px,margin,room,label,pink){
     fit=cellInr(i,j,ucSize,ucJit,9612),r=mn(fit+0.9*a,4.2+3.3*a),
     grain=speck(u/3.6,v/3.9),round=fit+1.1;
   // A dying cell shrinks to a red body, which needs more room than a nucleus.
-  let dead=kind<0.008&&fit>3.6,h=0,m=0,c=1,s=0,free=r>1.9&&far<(dead?round:r)+px;
+  let dead=kind<0.008&&fit>3.6,h=0,m=0,c=1,s=0,free=r>1.9&&far<(dead?round:r)+px,wide=r*(0.6+0.36*b),lies=false;
   if(free&&margin<44){
     const n=ucPlace(o,0,0,i,j);
     if(ucNew){
-      const x=u-dx,y=v-dy,e=room(o,x,y),turn=PI*h2(i,j,9617);
-      let c=cos(turn),s=sin(turn);
-      if(e<27&&e>0.9*r){
+      const x=u-dx,y=v-dy,turn=PI*h2(i,j,9617);
+      let e=room(o,x,y),c=cos(turn),s=sin(turn);
+      if(e<=0.9*r){
+        e=e>0.8?-ucEdgeways(o,x,y,e,r,room):0;
+        if(e){c=ucRunC;s=ucRunS}
+      }else if(e<27){
         // The basal cells stand on the connective tissue.
         const p=room(o,x+5,y)-e,q=room(o,x,y+5)-e,t=1.5*(b-0.5),l=hyp(p-t*q,q+t*p)||1;
         c=(p-t*q)/l;s=(q+t*p)/l
       }
       ucSpace[n]=e;ucTurnC[n]=c;ucTurnS[n]=s
     }
-    dead=dead&&ucSpace[n]>round;
-    free=ucSpace[n]>0.9*r;c=ucTurnC[n];s=ucTurnS[n]
+    const e=ucSpace[n];
+    dead=dead&&e>round;free=e!==0;c=ucTurnC[n];s=ucTurnS[n];
+    if(e<0){lies=true;wide=mn(wide,-e)}
   }else if(free){const turn=PI*h2(i,j,9617);c=cos(turn);s=sin(turn)}
   if(free){
     if(dead)h=nucl(dx,dy,2.2,1.8,c,s,px,2.95,0.06);
-    else if(kind>0.987&&r>4.3){
+    else if(kind>0.987&&r>4.3&&!lies){
       // Two plates of chromosomes drawing apart.
       const t=(dx*c+dy*s)/r,q=(dy*c-dx*s)/r,
         plate=hyp(abs(t)-0.41+0.3*q*q,0.4*q);
       h=3.2*aa(r*(0.27-plate+0.15*speck(t*4,q*6)),px);
       if(far<r&&px<2)gLab=ucName+' · mitotic figure'
     }else{
-      h=nucl(dx+0.62*speck(u/5.1,v/4.7),dy+0.55*speck(v/5.3,u/4.9),r,r*(0.6+0.36*b),c,s,px,
+      h=nucl(dx+0.62*speck(u/5.1,v/4.7),dy+0.55*speck(v/5.3,u/4.9),r,wide,c,s,px,
         1.5+0.95*kind,a>0.45?0.6+0.4*b:0.25+0.4*b);
       m=nM
     }
@@ -259,7 +278,7 @@ function ucCoreNuclei(o,u,v,px,w){
 // distance from the nearest cells. Collagen follows the cords where they
 // are close. Lymphocytes gather in patches. ucBed is the clearance from the
 // lining alone, under which the tissue does not part from the cells.
-let ucBed=0,ucNear=false,ucTight=false,ucRunC=1,ucRunS=0;
+let ucBed=0,ucNear=false,ucTight=false,ucRunC=1,ucRunS=0,ucHug=1e3;
 // Beneath a broad core the reaction fills the whole base.
 function ucBase(g){return 230*sstep(90,10,g)}
 // Whether the reaction around the tumor includes a cell centered here, d away.
@@ -273,10 +292,11 @@ function ucCollagen(u,v,px,dist,k){
   fibro(u,v,px,mix(0.37,0.6-0.21*myxoid,k),9632);
   if(px<5&&oH>FIBH&&dist<130)oH=FIBH;
   oH+=0.034*myxoid;
-  if(dist<52&&k>0){
-    const wrap=k*sstep(52,5,dist)*(0.45+0.4*vnoise(u/77,v/69,9633)),fine=det(px,1.7,9);
+  const near=mn(dist,ucHug);
+  if(near<52&&k>0){
+    const wrap=k*sstep(52,5,near)*(0.45+0.4*vnoise(u/77,v/69,9633)),fine=det(px,1.7,9);
     if(fine){
-      const t=dist+4.4*speck(u/47,v/55)+1.4*speck(u/14,v/19),
+      const t=near+4.4*speck(u/47,v/55)+1.4*speck(u/14,v/19),
         weave=0.3*speck(t/4.6,17+u/61)+0.19*speck(t/2.7,v/36);
       oE=mix(oE,0.52-0.15*myxoid+fine*weave,wrap);
       // The cords shrink away from their bed in places.
@@ -289,8 +309,10 @@ function ucCollagen(u,v,px,dist,k){
 function ucStroma(o,u,v,px,dist,g){
   gLab=ucName+' · desmoplastic stroma';
   ucCollagen(u,v,px,dist,1);
+  // From afar its nuclei and the clefts beside the cells are only a tone.
   const w=det(px,1.3,6);
-  oH+=(0.035+0.11*sstep(0.55,0.83,vnoise(u/265,v/240,9631)))*sstep(120,16,dist)*(1-w);
+  oH+=(0.065*sstep(0,14,dist)+(0.035+0.11*sstep(0.55,0.83,vnoise(u/265,v/240,9631)))*sstep(120,16,dist))*(1-w);
+  oE-=(0.11-0.07*sstep(0,14,dist))*(1-w);
   if(w){ucWallNuclei(o,u,v,px,w);if(g<9)ucCoreNuclei(o,u,v,px,w)}
 }
 function ucWallNuclei(o,u,v,px,w){
@@ -302,7 +324,7 @@ function ucWallNuclei(o,u,v,px,w){
     if(ucNew){
       const a=u-dx,b=v-dy,d=-ucRoom(o,a,b);
       ucSpace[n]=d>=5&&dice<0.19*sstep(170,20,d)+0.42*sstep(0.55,0.83,vnoise(a/265,b/240,9631))&&o.depth(a,b)>=0&&
-        ucWithin(o,a,b,d)&&(!ucTight||o.fit(a,b,1,0,3.3,3.3))?1:0
+        (ucTight?ucFit(o,a,b,1,0,3.3,3.3):ucWithin(o,a,b,d))?1:0
     }
     if(ucSpace[n]){
       const r=mn(2.95,cellInr(i,j,11.6,0.84,9635));
@@ -318,11 +340,11 @@ function ucWallNuclei(o,u,v,px,w){
   if(ucNew){
     const a=u-dx,b=v-dy,d=-ucRoom(o,a,b);
     ucSpace[n]=0;
-    if(d>=mx(5,r+1)&&dice<=0.23+0.55*sstep(190,30,d)&&o.depth(a,b)>=0&&ucWithin(o,a,b,d)){
+    if(d>=mx(5,r+1)&&dice<=0.23+0.55*sstep(190,30,d)&&o.depth(a,b)>=0&&(ucTight||ucWithin(o,a,b,d))){
       if(d<48)ucBeside(o,n,a,b,-d);
       else{fibDir(a,b);ucTurnC[n]=fbC;ucTurnS[n]=fbS}
-      if(!ucTight||o.fit(a,b,ucTurnC[n],ucTurnS[n],r+0.4,wide+0.4))ucSpace[n]=1;
-      else if(o.fit(a,b,0,0,r+0.4,wide+0.4)){ucTurnC[n]=ucRunC;ucTurnS[n]=ucRunS;ucSpace[n]=1}
+      if(!ucTight||ucFit(o,a,b,ucTurnC[n],ucTurnS[n],r+0.4,wide+0.4))ucSpace[n]=1;
+      else if(ucStrand(o,a,b)&&ucFit(o,a,b,ucRunC,ucRunS,r+0.4,wide+0.4)){ucTurnC[n]=ucRunC;ucTurnS[n]=ucRunS;ucSpace[n]=1}
     }
   }
   if(ucSpace[n])oH+=w*nucl(dx,dy,r,wide,ucTurnC[n],ucTurnS[n],px,1.45+0.4*z,0.35)
@@ -358,13 +380,93 @@ function ucPaint(o,u,v,px,g,q,label){
   if(g<0){ucStalk(o,u,v,px,-e,g);return 1}
   return e
 }
-// Distance of the fat cell just drawn from the tumor, measured at its own
-// center. Where the fat has been pushed aside, find that place by iteration.
-function ucFatGap(o,u,v){
-  let x=1000*ucX(o,u,v)+fcX-fcPX,y=1000*ucY(o,u,v)+fcY-fcPY;
-  if(o.native)for(let k=0;k<7;k++){o.native(x,y);x+=0.64*(fcX-ucNX);y+=0.64*(fcY-ucNY)}
-  ucFrame(o,x,y);
-  return -ucRoom(o,ucU,ucV)
+// Fat near the tumor. The closest cells are lost. Beyond them collagen runs
+// out between the others in strands that thin and end, along uneven tongues.
+// ucFatLoss tells how far the outline of fat cell (i,j) has drawn in, in µm,
+// or 99 where the cell is gone. It is measured once at the center of the cell,
+// which lies (dx,dy) from the point (u,v) in the normal slide. Where the fat
+// has been pushed aside, that place is found by iteration.
+const ucFatRim=150;
+function ucFatLoss(o,u,v,i,j,dx,dy){
+  const n=ucPlace(o,4,0,i,j);
+  if(ucNew){
+    let x=1000*ucX(o,u,v),y=1000*ucY(o,u,v),X=x+dx,Y=y+dy;
+    if(o.native){
+      o.native(x,y);
+      const a=ucNX+dx,b=ucNY+dy;
+      x=X;y=Y;
+      for(let k=0;k<7;k++){o.native(x,y);x+=0.64*(a-ucNX);y+=0.64*(b-ucNY)}
+      X=x;Y=y
+    }
+    ucFrame(o,X,Y);
+    const a=ucU,b=ucV,d=-ucRoom(o,a,b)-0.86*o.reach(a,b,o.depth(a,b),o.edge(a,b))+7-54*(h2(i,j,9639)-0.5);
+    ucSpace[n]=d<0?99:16*sstep(ucFatRim*(0.45+0.55*sstep(0.25,0.75,vnoise(a/210,b/190,9757))),0,d)
+  }
+  return ucSpace[n]
+}
+// Depth of a point inside a smaller fat cell, whose corners are rounder the
+// more it has shrunk. The cell is the one last drawn, moulded to a septum or
+// to the wall, out µm away, where it touches them.
+function ucFatDepth(s,out){
+  const soft=5+0.6*s,x=fcPX,y=fcPY;
+  let a=0,c=0;
+  if(fcS){fatSeed(x,y,soft);a=vNx;c=vNy}
+  else{
+    fatLobule(x,y);
+    const best=fcF*fcF;
+    let d=vBS-13.5,sum=mx(0,exp(-d/soft)-0.049787);
+    a=vNx;c=vNy;
+    for(let n=0;n<flN;n++){
+      const k=flList[n],u=flSites[k+2]-fcX,v=flSites[k+3]-fcY,l=hyp(u,v),r=(x-flSites[k+2])**2+(y-flSites[k+3])**2;
+      if(!l||r>(fcF+6*soft)**2)continue;
+      const b=(r-best)/(2*l);
+      if(b<d){d=b;a=u/l;c=v/l}
+      if(b<3*soft)sum+=exp(-b/soft)-0.049787
+    }
+    fcD=sum>0?mn(d,-soft*Math.log(sum*1.052396)):d
+  }
+  // Its nucleus keeps its length where the wall runs aslant.
+  fcF/=mx(0.3,abs(a*fcDx+c*fcDy)/(fcF||1));
+  return (out<90?sMin(fcD,out,2*soft):fcD)-s
+}
+// Clearance of a point (u,v) of the scar from the tissue that survives in it,
+// negative within a fat cell or any other native structure. It is 99 where
+// none is near enough to matter.
+function ucClear(o,u,v){
+  if(o.lost){const k=o.lost(u,v);if(k)return k}
+  let x=1000*ucX(o,u,v),y=1000*ucY(o,u,v);
+  if(o.native){o.native(x,y);x=ucNX;y=ucNY}
+  const out=o.outside(x,y);
+  if(out>0){
+    const own=fatLobule(x,y),bank=vBS-13.5;
+    if(bank>0){
+      if(bank<141.5)fatBank(x,y,own,bank);else fatSeed(x,y);
+      if(o.keeps?o.keeps():o.outside(fcX,fcY)>9){
+        const s=ucFatLoss(o,u,v,fcI,fcJ,fcX-x,fcY-y);
+        if(s===99)return s;
+        fcS=bank<141.5?0:5;
+        const d=ucFatDepth(s,out);
+        fcS=0;
+        return -d
+      }
+    }
+  }
+  return ucWithin(o,u,v,-ucRoom(o,u,v))?99:-99
+}
+// Whether a nucleus of half-length r and half-width s, lying along (c,q), has
+// room in the scar. ucStrand turns it to run with the strand it lies in.
+function ucFit(o,u,v,c,q,r,s){
+  for(let k=0;k<8;k++){
+    const e=r*cos(k*PI/4),f=s*sin(k*PI/4);
+    if(ucClear(o,u+e*c-f*q,v+e*q+f*c)<=0)return false
+  }
+  return true
+}
+function ucStrand(o,u,v){
+  if(o.run&&o.run(u,v))return true;
+  const d=ucClear(o,u,v),p=ucClear(o,u+2,v)-d,q=ucClear(o,u,v+2)-d,l=hyp(p,q);
+  ucRunC=q/l;ucRunS=-p/l;
+  return d>0&&d<90&&l>0
 }
 // Fat lying d µm outside the wall. The cells beside it end there with their
 // own membrane. One whose center is not outside gives way to collagen, which
@@ -384,27 +486,49 @@ function ucTakes(o,u,v,px,e,g,q){
   return ucShare=sstep(ucReach,ucReach*0.72-14,-e+(px<20?16*speck(u/23,v/21):0))
 }
 // Lay it over the wall already drawn. The two tissues blend into each other,
-// but each nucleus belongs to one of them. Fat cells are lost or spared whole.
-function ucReact(o,u,v,px,e,g){
-  const reach=ucReach;
+// but each nucleus belongs to one of them. out is the distance beyond the
+// outer surface of the wall, positive in the fat.
+function ucReact(o,u,v,px,e,g,out=-1e3){
+  const reach=ucReach,cell=px<30&&gLab==='Adipose tissue';
   let k=ucShare;
-  if(px<30&&gLab==='Adipose tissue'&&-e<reach+90){
-    const n=ucPlace(o,4,0,fcI,fcJ);
-    if(ucNew){
-      const d=ucFatGap(o,u,v),a=ucU,b=ucV;
-      ucSpace[n]=d<0.86*o.reach(a,b,o.depth(a,b),o.edge(a,b))-7+54*(h2(fcI,fcJ,9639)-0.5)?1:0
+  if(cell){
+    if(-e>reach+300)return false;
+    const s=ucFatLoss(o,u,v,fcI,fcJ,fcX-fcPX,fcY-fcPY);
+    if(!s)return false;
+    k=1;oE=oH=0;
+    if(s<99){
+      // Draw the smaller cell again, and see how much of the point it leaves.
+      fcD=ucFatDepth(s,out);ucHug=-fcD;fcS=10;
+      k=fat(fcPX,fcPY,px,undefined,true);
+      fcS=0;
+      if(k<=0){ucHug=1e3;return true}
     }
-    k=ucSpace[n]
-  }
+  }else if(px<30&&(gLab==='Fibrous septum'||gLab==='Loose connective tissue')){
+    // A septum passes into the scar over some distance, its edges first.
+    let edge=0;
+    if(gLab==='Fibrous septum'){
+      const x=1000*ucX(o,u,v),y=1000*ucY(o,u,v);
+      if(o.native){o.native(x,y);fatLobule(ucNX,ucNY)}else fatLobule(x,y);
+      edge=sstep(4,13.5,vBS)
+    }
+    k=mx(k,mx(sstep(reach+110,reach*0.6,-e),sstep(reach+40,reach*0.8,-e)*edge))
+  }else if(px>=30&&out>0)k=sstep(reach+120,reach-80,-e);   // (the share that the resolved strands take up, measured)
   if(k<=0)return false;
   const E=oE,H=oH,l=gLab;
   oE=oH=oR=0;oMarker*=1-k;
-  ucNear=px<4;
+  ucNear=px<4;ucTight=px<4&&out>-14;
   ucStroma(o,u,v,px,-e,g);
-  ucNear=false;
-  oE=mix(E,oE,k);
-  // Those of the wall fade out over a few µm.
-  oH=px<4?mix(mn(H,0.15),mn(oH,0.15),k)+mx(0,H-0.15)*(k===1?0:sstep(0.86*reach-15,0.86*reach+1,-e))+mx(0,oH-0.15):mix(H,oH,k);
+  ucNear=ucTight=false;ucHug=1e3;
+  if(cell){
+    // The last strands are as loose as the tissue between normal fat cells.
+    const thin=sstep(reach+ucFatRim,reach*0.8,-e);
+    oE=E+k*mix(FATSE,oE,thin);oH=H+k*(mix(FATSH,mn(oH,0.15),thin)+mx(0,oH-0.15))
+  }
+  else{
+    oE=mix(E,oE,k);
+    // Those of the wall fade out over a few µm.
+    oH=px<4?mix(mn(H,0.15),mn(oH,0.15),k)+mx(0,H-0.15)*(k===1?0:sstep(0.86*reach-15,0.86*reach+1,-e))+mx(0,oH-0.15):mix(H,oH,k)
+  }
   if(k<0.5)gLab=l;
   return true
 }

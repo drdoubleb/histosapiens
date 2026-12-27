@@ -983,10 +983,18 @@ Start with the [uninvolved wall](https://www.drdoubleb.com/histosapiens/#case=uc
 | --- | --- | --- |
 | Renal pelvis | A wall about 1 mm thick with a narrow band of muscle, then sinus fat. [Over a papilla](https://www.drdoubleb.com/histosapiens/#case=uc-pelvis&finding=uc-fornix), the renal medulla. | [Kidney](https://www.drdoubleb.com/histosapiens/#case=uc-pelvis&finding=uc-deep), pT3. Tumor in the [sinus fat](https://www.drdoubleb.com/histosapiens/#case=uc-pelvis&finding=uc-muscle) is pT3 as well. |
 | Ureter | A thin lamina propria, then longitudinal and circular muscle. | [Periureteral fat](https://www.drdoubleb.com/histosapiens/#case=uc-ureter&finding=uc-deep), pT3. |
-| Bladder | A broad lamina propria, then thick bundles of detrusor. | [Microscopic nests in perivesical fat](https://www.drdoubleb.com/histosapiens/#case=uc-bladder&finding=uc-deep), pT3a. |
+| Bladder | A broad lamina propria with thin strands of muscularis mucosae, then thick bundles of detrusor. | [Microscopic nests in perivesical fat](https://www.drdoubleb.com/histosapiens/#case=uc-bladder&finding=uc-deep), pT3a. |
 | Bulbar urethra | A thin lamina propria, then the vascular spaces of the corpus spongiosum. | [Corpus spongiosum](https://www.drdoubleb.com/histosapiens/#case=uc-urethra&finding=uc-deep), pT2. |
 
 Follow the base of the tumor into the [lamina propria](https://www.drdoubleb.com/histosapiens/#case=uc-bladder&finding=uc-lamina). The papillae end in smooth, rounded outlines. Beyond them lie irregular nests and cords in scar, with spindle cells, lymphocytes and narrow clefts around some of the nests. Look for the same changes in the [detrusor](https://www.drdoubleb.com/histosapiens/#case=uc-bladder&finding=uc-muscle), the [muscle of the ureter](https://www.drdoubleb.com/histosapiens/#case=uc-ureter&finding=uc-muscle) and the [corpus spongiosum](https://www.drdoubleb.com/histosapiens/#case=uc-urethra&finding=uc-muscle). Above the tumor of the ureter, follow the [dilated lumen](https://www.drdoubleb.com/histosapiens/#case=uc-ureter&finding=uc-dilated).
+
+### Muscularis mucosae or detrusor
+
+At one edge of the bladder tumor, [nests lie among thin strands of smooth muscle](https://www.drdoubleb.com/histosapiens/#case=uc-bladder&finding=uc-muscularis-mucosae). This is the muscularis mucosae. Its strands are slender and frayed, run roughly parallel to the surface and lie near the larger veins of the lamina propria. The detrusor at the top of the field forms thick bundles with smooth contours. Tumor among the strands is pT1. Invasion of the [detrusor](https://www.drdoubleb.com/histosapiens/#case=uc-bladder&finding=uc-muscle) is at least pT2.
+
+![Normal bladder above and the tumor below. Left: thin strands of muscularis mucosae in the lamina propria, with detrusor at the top. Right: invasion of the detrusor](urothelial-muscularis.webp)
+
+The layer is [discontinuous](https://pmc.ncbi.nlm.nih.gov/articles/PMC1170972/), so many fields have none. Press **Normal** and follow the folds of the dome to see the strands come and go.
 
 ### Patterns that imitate invasion
 
@@ -1019,7 +1027,7 @@ GATA3 in the [deepest nests of the ureter](https://www.drdoubleb.com/histosapien
 
 Each stage in the table belongs to one field. A final stage depends on the whole specimen, with the deepest tumor sampled well, and on the lymph nodes. These four examples have no tumor in vessels or nodes.
 
-The model has no muscularis mucosae. Many bladders have thin, wispy strands of smooth muscle in the lamina propria, and tumor among them is still pT1. In a resection specimen, [thin or damaged bundles](https://pmc.ncbi.nlm.nih.gov/articles/PMC6815684/#F1) can make invasion of the detrusor hard to judge.
+The bladder shows only thin strands of muscularis mucosae. Some bladders have thicker bundles that resemble detrusor. In a resection specimen these, or thin and damaged fragments of muscle, can make [invasion of the detrusor hard to judge](https://pmc.ncbi.nlm.nih.gov/articles/PMC6815684/#F1).
 
 In the bulbar urethra, primary carcinomas are [more often squamous](https://pmc.ncbi.nlm.nih.gov/articles/PMC10700461/). Urothelial carcinoma is the usual type in the prostatic urethra. In either place it can follow or accompany a tumor of the bladder.
 

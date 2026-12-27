@@ -1,6 +1,6 @@
 // Coronal kidneys and adrenals. Run node build.js, then node tools/renal.js.
 // Measure what shows on the slide, including the overlap of the pancreas on the left.
-const assert=require('node:assert/strict'),{engine,BUILD,stops}=require('./lib.js'),E=engine(BUILD,0,0);
+const assert=require('node:assert/strict'),{engine,BUILD,stops,rng}=require('./lib.js'),E=engine(BUILD,0,0);
 const at=(x,y,px=16)=>E.identify(x*1000,y*1000,px);
 const tour=new Map(stops().map(s=>[s.t,s]));
 
@@ -44,9 +44,40 @@ function junctions(){
       assert.equal(part(945),'Circular smooth muscle');
       assert.equal(part(1300),'Adventitia')}}}
 
+const SINUS=[[77.96,730.16],[76.64,746.4],[70,756.8],[61.72,752.76],[61.4,755.6],[62.4,728.48],
+  [-64.72,734.76],[-61.4,740.48],[-60.72,764.72],[-75.24,759.6],[-77.28,747.88]];
+// Cortex, pyramids and ureter meet the fat of the sinus without a capsule. Walk
+// across that border in random directions. No tubule opens into the fat or the
+// ureter, no fat cell ends without its membrane, and the mean tone holds as
+// single cells give way to tissue.
+function sinus(){
+  const r=rng(8),tubule=/tubule$|limb|^Collecting duct$|^Vasa recta$/,outer=/^(Adipose tissue|Adventitia)$/,beyond=(x,y)=>outer.test(at(x,y,4).part),seen={walks:0,tubule:0,fat:0};
+  for(const [x0,y0] of SINUS){
+    // The same points one power at a time, as a tile is drawn.
+    const tone=[4,10,16,24,31,38,45,64].map(px=>{
+      const q=rng(2);let g=0;
+      for(let k=0;k<1600;k++)g+=at(x0+1.2*(q()-0.5),y0+1.2*(q()-0.5),px).rgb[1]/1600;
+      return g});
+    assert.ok(Math.max(...tone)-Math.min(...tone)<7,[x0,y0,...tone.map(v=>v.toFixed(1))].join(', '))}
+  for(const [x0,y0] of SINUS)for(let k=0,n=0;n<60&&k<6000;k++){
+    const x=x0+1.2*(r()-0.5),y=y0+1.2*(r()-0.5),a=2*Math.PI*r(),c=Math.cos(a),s=Math.sin(a);
+    // One end lies in the fat or the ureter and the other outside them.
+    if(beyond(x,y)===beyond(x+0.12*c,y+0.12*s))continue;
+    let last='',pale=0;
+    n++;seen.walks++;
+    for(let d=0;d<0.12;d+=0.0004){
+      const q=at(x+d*c,y+d*s,0.4),fat=q.part==='Adipose tissue',empty=fat&&Math.min(...q.rgb)>238,
+        where=()=>[(x+d*c).toFixed(3),(y+d*s).toFixed(3),last,q.part].join(', ');
+      if(tubule.test(last)&&!tubule.test(q.part)){assert.ok(!outer.test(q.part),'open tubule at '+where());seen.tubule++}
+      if(last==='Adipose tissue'&&!fat&&pale){assert.ok(pale<215,'open fat cell at '+where());seen.fat++}
+      pale=empty?255:fat?Math.min(pale,q.rgb[1]):0;
+      last=q.part}}
+  assert.ok(seen.walks===60*SINUS.length&&seen.tubule>250&&seen.fat>200,JSON.stringify(seen))}
+
 for(const sex of [0,1]){
   E.setSex(sex);
   junctions();
+  if(!sex)sinus();
   // A longitudinal bundle in the adventitia should taper at both ends
   // where the right renal vein meets the cava.
   const widths=[-25.14,-24.91,-24.69].map(x=>{

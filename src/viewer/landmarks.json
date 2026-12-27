@@ -519,6 +519,7 @@
     ["Papillary duct","Kidney",-75.128,751.4757,385,0,-1,"Papillary duct","duct of Bellini"],
     ["Umbrella cell","Ureter",-50.8886,805.0404,170,0,-1,"Umbrella cell","urothelium transitional epithelium"],
     ["Bladder umbrella cells","Urinary bladder",0.073,891.007,180,0,-1,"Umbrella cell","binucleate umbrella cell urothelium transitional epithelium"],
+    ["Bladder muscularis mucosae","Urinary bladder",-11.234,872.492,900,0,-1,"Muscularis mucosae","lamina propria smooth muscle strands"],
     ["Urethral venous plexus","Female urethra",-42.73,909.167,4600,1,0,"Urethral venous plexus","subepithelial veins"],
     ["External urethral sphincter","Female urethra",-43.66,909.45,7800,1,0,"External urethral sphincter","striated muscle rhabdosphincter"],
     ["Vaginal rugae","Vagina",-17.5,906.16,13500,1,0,"Stratified squamous epithelium","vaginal folds"],

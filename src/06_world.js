@@ -532,7 +532,8 @@ function buildCoronal(){
   obSet(sfl,sP,9.5,0.45,8,16,1.5);
   obSet(sig,gP,8,0.5,70,90);   // (beside the bladder the sigmoid colon turns back, out of the plane, to the rectum behind it)
   dsc.join=[{sh:sfl.sh,bx:sB},{sh:sig.sh,bx:gB}];sfl.join=[dsc.sh];sig.join=[dsc.sh];{const e=[126,690,-0.0143,-0.9999],f=[125,815,-0.0363,0.9993];dsc.mrg=[me(sfl,sB,e),me(sig,gB,f)];sfl.mrg=[me(dsc,sB,e)];sig.mrg=[me(dsc,gB,f)]}sfl.mrgR=sig.mrgR=dsc.mrgR=0;
-  const bladder=tubeOrg('Urinary bladder',EL(0,880,16,11,0,7,true),'uro',{muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.05,mE:0.48,seroAt:(X,Y)=>sstep(875,871,Y),lace:'Detrusor muscle'});
+  const bladder=tubeOrg('Urinary bladder',EL(0,880,16,11,0,7,true),'uro',{muc:mucUro,tm:600,tsm:0,tmp:4200,tad:400,fA:1400,fP:5000,cut:20,mH:0.05,mE:0.48,seroAt:(X,Y)=>sstep(875,871,Y),lace:'Detrusor muscle',
+    subName:'Lamina propria',strands:[40.5,47,79,85.2]});   // (strands: most at the dome, none at the trigone)
   // ---- the liver and the biliary tree ----
   // The gallbladder lies in its bed on the under surface of the right lobe: its fundus shows below the lower border of the liver, its body runs up
   // and in, and its neck turns towards the porta hepatis. Only its free surface has a serosa; where it lies in the liver its outer coat is adventitia.
@@ -706,8 +707,13 @@ function buildCoronal(){
     kidneyO.lips=pelvis.lips;
     u.fn=(x,y,px,d,o)=>{
       if(y<limit*1000){
-        const dp=sdf(pel,x/1000,y/1000);
-        if(dp<1.5||dp-d<1.5)return pelvicWall(x,y,px,kidneyO,dp,d,false)}
+        const X=x/1000,Y=y/1000,dp=sdf(pel,X,Y);
+        if(dp<1.5||dp-d<1.5){
+          if(pelvicWall(x,y,px,kidneyO,dp,d,false)!==false)return;
+          // The wall is thinner here than the ureter's. Its fat belongs to the kidney.
+          const k=sdf(kidneyO.sh,X,Y);
+          if(k>=0)return false;
+          gOrg='Kidney';return kidney(x,y,px,k,kidneyO)}}
       return tube(x,y,px,d,o)};
     return u};
   const urR=ureter(-1,kR,[[66,763],[60,774],[54,792],[46,815],[35,838]],942);
