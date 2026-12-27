@@ -140,7 +140,7 @@ assert.deepEqual(ftc(),initialFtc);
 // The fronds and nests of a urothelial carcinoma belong to its site. Two
 // sites can stay in memory together, and each comes back the same.
 E.setSex(1);
-const uroSites=[['uc-pelvis',74.4,746.3,0],['uc-ureter',54.451,801.697,0],['uc-bladder',10.773,865.887,0],['uc-urethra',-58.142,910.215,1]].map(([id,x,y,p])=>({
+const uroSites=[['uc-pelvis',74.4,746.3,0],['uc-ureter',54.451,801.697,0],['uc-bladder',10.773,865.887,0],['uc-urethra',-43.603,889.403,1]].map(([id,x,y,p])=>({
   read:()=>sample(id,x,y,p),kept:()=>ev("PL["+p+"].lesions.get('"+id+"').some(a=>a.o.fronds||a.o.nests)"),id}));
 for(const site of uroSites){
   const first=site.read();

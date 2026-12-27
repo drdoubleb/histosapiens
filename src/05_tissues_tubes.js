@@ -445,6 +445,9 @@ function flatUro(x,y,px,g,o,md){
   mucUro(g<64?sarc(o.sh,x/1000,y/1000)*1000:0,g,px,x,y,o.tm,o.lips,md);
   const w=det(px,o.cut*0.35,o.cut);if(w<1){oH=mix(o.mH,oH,w);oE=mix(o.mE,oE,w);oR*=w;if(immuneStain)uroBand(g,64,px)}
 }
+// Where the lining thins, uroThin µm are missing, uroGrade more for every µm
+// along it. The rows above the basal one end there in turn, cell by cell.
+let uroThin=0,uroGrade=0;
 function mucUro(t,gm,px,x,y,tm,lips,md,jit=0.85){
   if(gm<0){gLab='Lumen';return}
   if(lips&&gm<64){
@@ -478,11 +481,11 @@ function mucUro(t,gm,px,x,y,tm,lips,md,jit=0.85){
     // Five staggered rows fit between the umbrella cells and the
     // basement membrane. Keep their centres clear of both boundaries.
     gLab='Urothelium';
-    const z=(gm-13)*49/51,j=0.78*jit,w=det(px,1.5,6);
+    const z=(gm+uroThin-13)*49/51,j=0.78*jit,w=det(px,1.5,6);
     voroB(t+1.6*jit*sin(z*0.12+t*0.028),z,9.8,j,141);
     const basal=vJ===4;
     let n=0;
-    if(w&&vJ>=0&&vJ<5){
+    if(w&&vJ>=0&&vJ<5&&(!uroThin||(z-vDy)*51/49-uroThin+uroGrade*vDx>3.1)){
       // Use the full jitter for the cached inradius, even at a lip
       // where neighbouring centres are being pulled back into line.
       const r=mn(2.75,mn(cellInr(vI,vJ,9.8,0.78*0.85,141)-0.2,mn(z-vDy,49-z+vDy)-0.12));

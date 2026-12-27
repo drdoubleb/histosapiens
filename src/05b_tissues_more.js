@@ -483,8 +483,15 @@ const PRE=0.572,PRH=0.05;   // the prostate from far off: the mean colour of its
 function prostateStroma(x,y,px){
   const t=1.02-0.6*vnoise(x/150,y/150,352)-0.4*vnoise(x/61+7,y/61+3,358);
   fibMus(x,y,px,t,0.66);return t}
+// Where a mass squeezes the tissue, the outline is flattened to prFlat of its
+// width along the direction (prFlatC, prFlatS).
+let prFlat=1,prFlatC=1,prFlatS=0;
 function prRadius(i,j,inr,t){
-  return inr*0.9*(0.7+0.32*vnoise(cos(t)*3+i*1.3,sin(t)*3+j*1.7,357)+0.055*sin(9*t+j))}
+  let k=1;
+  if(prFlat<1){
+    const c=cos(t),s=sin(t),a=(c*prFlatC+s*prFlatS)/prFlat,b=s*prFlatC-c*prFlatS;
+    k=1/hyp(a,b);t=atan2(a*prFlatS+b*prFlatC,a*prFlatC-b*prFlatS)}
+  return k*inr*0.9*(0.7+0.32*vnoise(cos(t)*3+i*1.3,sin(t)*3+j*1.7,357)+0.055*sin(9*t+j))}
 // Test just outside an entire nucleus against the folded outer surface and, for the
 // epithelium, the lumen. The same nucleus gets the same answer at every sample.
 function prFits(i,j,inr,X,Y,nx,ny,a,b,inside){
@@ -558,45 +565,63 @@ function prNuclei(o,i,j,inr,x,y,px){
   const reach=3.36+1.78*px,x0=a.m+floor((x-reach)/PR_BIN),x1=a.m+floor((x+reach)/PR_BIN);
   const y0=a.m+floor((y-reach)/PR_BIN),y1=a.m+floor((y+reach)/PR_BIN);
   let h=0;
+  prBasal=0;
   for(let l=y0;l<=y1;l++)for(let p=x0;p<=x1;p++)for(let q=a.bins[l*a.w+p];q;q=q.next){
     const dx=x-q.x,dy=y-q.y;
-    h=mx(h,nucl(dx,dy,q.a,q.b,q.u,q.v,px,q.basal?1.9:1.8,q.basal?0.2:0.4))}
+    h=mx(h,nucl(dx,dy,q.a,q.b,q.u,q.v,px,q.basal?1.9:1.8,q.basal?0.2:0.4));
+    if(q.basal&&ductStain)prBasalNucleus(q.x+31*i,q.y+37*j)}
   return h}
+// The flat basal cells of benign glands and ducts contain CK7, more in some
+// glands than in others. Here and there a basal nucleus stains weakly for
+// GATA3. g is the distance from the basement membrane and k the strength.
+let prBasal=0;
+function prBasalNucleus(X,Y){if(nM&&h2(Math.round(X*8),Math.round(Y*8),1832)<0.12)prBasal=mx(prBasal,nM)}
+function prMark(x,y,px,g,k,w){
+  if(stainMode==='gata3')oMarker=mix(0.003,0.4*prBasal,w);
+  else oMarker=k*mix(0.098,sstep(4.9,3.1,g)*(0.42+0.34*vnoise(x/13,y/13,1833)),det(px,1.2,6))
+}
 function prostate(x,y,px,d,o){
   const dep=-d*1000;
   if(dep<150){gLab='Prostatic capsule';fibroD(x,y,px,0.75,o,dep);return}
   if(prostaticDuct(x,y,px,o))return;
   const X=x/1000-o.cx,Y=y/1000-o.cy,cuff=o.cuff||o.paired,uq=o.cuff?9:hyp(X/2.3,(Y-0.25*X*X)/0.45);   // (in the sagittal section the urethra is drawn along its length, as an organ of its own)
   if(uq<1){gOrg='Prostatic urethra';gLab='Lumen';return}
-  if(uq<1.22){gOrg='Prostatic urethra';gLab='Urothelium';oE+=0.42;oH+=0.06;cellsN(x,y,px,9.5,0.85,2.5,1.75,0.4,356);return}
+  if(uq<1.22){gOrg='Prostatic urethra';uroOblique(x,y,px);return}
   gLab='Fibromuscular stroma';
   // No glands in the cuff. Keep the stroma's own colour as the glands around it fade from view.
   if(cuff&&cuff(x/1000,y/1000,0)){prostateStroma(x,y,px);return}
   if(px>120){oE+=PRE;oH+=PRH;return}
   voro(x,y,430,0.85,351);
   const wl=detL(px,30,120);
-  // The cuff test at the centre is the same for the whole acinus. Remember it
-  // alongside the duct exclusions (0 unknown, 1 excluded, 2 clear).
-  const cells=o.ducts.excluded,id=prCell(vI,vJ);
-  if(!cells[id]){
-    const h=hi(vI,vJ,351),Xc=(vI+0.5+((h&65535)/65536-0.5)*0.85)*0.43,Yc=(vJ+0.5+((h>>>16)/65536-0.5)*0.85)*0.43;
-    cells[id]=cuff&&cuff(Xc,Yc,cellInr(vI,vJ,430,0.85,351)/1000)?1:2}
-  if(cells[id]===1||uq<1.6){
+  if(prTaken(o,vI,vJ)||uq<1.6){
     const e=oE,h=oH;prostateStroma(x,y,px);
     if(wl<1&&uq>=1.6){oE=e+mix(PRE,oE-e,wl);oH=h+mix(PRH,oH-h,wl)}return}
-  const r=vF,dx=vDx,dy=vDy,gi=vI,gj=vJ,inr=cellInr(gi,gj,430,0.85,351);
+  prAcinus(o,x,y,px,vI,vJ,cellInr(vI,vJ,430,0.85,351),vDx,vDy,vF,wl)
+}
+// Whether the place of an acinus is taken by a duct or by the cuff. The test
+// at its center is the same for all of it. Remember it alongside the duct
+// exclusions (0 unknown, 1 excluded, 2 clear).
+function prTaken(o,i,j){
+  const cells=o.ducts.excluded,id=prCell(i,j),cuff=o.cuff||o.paired;
+  if(!cells[id]){
+    const h=hi(i,j,351),X=(i+0.5+((h&65535)/65536-0.5)*0.85)*0.43,Y=(j+0.5+((h>>>16)/65536-0.5)*0.85)*0.43;
+    cells[id]=cuff&&cuff(X,Y,cellInr(i,j,430,0.85,351)/1000)?1:2}
+  return cells[id]===1}
+// An acinus and the stroma around it, (dx,dy) from its center and r away.
+function prAcinus(o,x,y,px,i,j,inr,dx,dy,r,wl){
   // Even the tip of a fold is inside the inradius. Only spindle nuclei
   // need the exact surface beyond it, within the 80 µm rim at high power.
-  const g=r>=inr+(px<5?80:0)?-80:prRadius(gi,gj,inr,atan2(dy,dx))-r;
+  const g=r>=inr+(px<5?80:0)?-80:prRadius(i,j,inr,atan2(dy,dx))-r;
   if(g<0){const e0=oE,h0=oH,t=prostateStroma(x,y,px);
     if(px<5&&g>-80&&oH>h0)
-      prRim(x,y,px,gi,gj,inr,dx,dy,h0,t);
-    if(wl<1&&uq>=1.6){oE=e0+mix(PRE,oE-e0,wl);oH=h0+mix(PRH,oH-h0,wl)}return}   // the stroma comes into view at the same rate as the glands in it
+      prRim(x,y,px,i,j,inr,dx,dy,h0,t);
+    if(wl<1){oE=e0+mix(PRE,oE-e0,wl);oH=h0+mix(PRH,oH-h0,wl)}return}   // the stroma comes into view at the same rate as the glands in it
   let E,H=0;
   if(g<24){gLab='Glandular epithelium';E=mix(0.52,0.3,sstep(9,14,g));const w=det(px,1.5,5);
-    H=0.05+mix(0.13,w?prNuclei(o,gi,gj,inr,dx,dy,px):0,w)}
+    H=0.05+mix(0.13,w?prNuclei(o,i,j,inr,dx,dy,px):0,w);
+    if(ductStain){prMark(x,y,px,g,0.4+0.6*h2(i,j,1834),w);oMarker*=wl}}
   else{gLab='Gland lumen';E=0.04;
-    if(h2(gi,gj,354)<0.5){const a=gi*1.7,rc=hyp(vDx-inr*0.15*cos(a),vDy-inr*0.15*sin(a)),Rc=13+15*h2(gi,gj,355);
+    if(h2(i,j,354)<0.5){const a=i*1.7,rc=hyp(dx-inr*0.15*cos(a),dy-inr*0.15*sin(a)),Rc=13+15*h2(i,j,355);
       if(rc<Rc&&Rc<inr*0.3){gLab='Corpus amylaceum';E=0.78+0.16*sin(rc*TAU/5)*det(px,0.8,3);H=0.06}}}
   oE+=mix(PRE,E,wl);oH+=mix(PRH,H,wl);
 }

@@ -91,7 +91,7 @@ function prostaticTrees(sag){
     const h=hi(i,j,351),X=(i+0.5+((h&65535)/65536-0.5)*0.85)*0.43,Y=(j+0.5+((h>>>16)/65536-0.5)*0.85)*0.43;
     const r=cellInr(i,j,430,0.85,351)/1000;
     if(hyp(X/2.3,(Y-906.5-0.25*X*X)/0.45)<1.6+hyp(r/2.3,r*(1+abs(X)*0.5+r*0.25)/0.45))excluded[prCell(i,j)]=1}
-  return {grid,excluded}}
+  return {grid,excluded,trees}}
 
 // The lamina propria of the prostatic urethra has no border of its own. Smooth
 // muscle of the stroma around it frays into it, strand by strand along the
@@ -171,9 +171,77 @@ function urethralFray(o){
     if(prTake>0){prWall=o.sh;prostaticLamina(x,y,px,z,1,prDepthWall);prTake=1;return true}
     prTake=1;return false}}
 
+// The urothelium turns into each duct of the sagittal cut round a lip, and
+// thins there to the two rows of the ductal epithelium. Walk along both lips
+// once. p is the length along the rounded surface every 10 µm of delta, the
+// depth below the urethra less that beside the duct, and q the length along
+// the plain outline there. The last urothelial cell ends at end.
+function prLips(b,ur){
+  const lips=[],e=0.001,at=(X,Y)=>{
+    const u=1000*sdf(ur,X,Y),f=1000*ductDistance(b,X,Y);
+    return {g:sMin(f,u,160),delta:u-f,s:1000*brS}};
+  sdfD(ur,b.x,b.y,e);
+  const tx=-sgY,ty=sgX;
+  for(const side of [-1,1]){
+    let X=b.x+0.6*side*tx,Y=b.y+0.6*side*ty,ex=-side*tx,ey=-side*ty;
+    const P=[];
+    for(let i=0;i<1000;i++){
+      const gx=(at(X+e,Y).g-at(X-e,Y).g)/2,gy=(at(X,Y+e).g-at(X,Y-e).g)/2,l=hyp(gx,gy)||1,a=at(X,Y);
+      const w=-gy*ex+gx*ey<0?-1:1;
+      X-=a.g*gx/(l*l*1000);Y-=a.g*gy/(l*l*1000);
+      ex=-w*gy/l;ey=w*gx/l;
+      if(i>30){
+        const c=at(X,Y);
+        P.push({X,Y,L:2*i,delta:c.delta,duct:c.s,ur:1000*sarc(ur,X,Y)});
+        if(c.delta>470)break}
+      X+=ex*0.002;Y+=ey*0.002}
+    const find=(d,k)=>{
+      let i=1;while(i<P.length-1&&P[i].delta<d)i++;
+      return mix(P[i-1][k],P[i][k],c01((d-P[i-1].delta)/(P[i].delta-P[i-1].delta)))};
+    const track=(sign,k)=>{
+      const far=find(160*sign,k),L=find(160*sign,'L'),way=far<find(0,k)?-1:1,p=[],q=[];
+      for(let i=0;i<=17;i++){const d=10*mn(16,i)*sign;q.push(find(d,k));p.push(far-way*abs(L-find(d,'L')))}
+      return {p,q,way}};
+    const duct=track(1,'duct'),far=find(410,'duct');
+    lips.push({x:find(0,'X'),y:find(0,'Y'),ur:track(-1,'ur'),duct,
+      grade:250/(far-find(160,'duct')),end:Math.round(far/25)*25})}
+  return lips}
+function prDucts(o){
+  if(!o.ducts){
+    o.ducts=prostaticTrees(!!o.ur);
+    if(o.ur)for(const b of o.ducts.trees)b.lips=prLips(b,o.ur)}
+  return o.ducts}
+function prLip(b,X,Y,delta,s){
+  const [a,c]=b.lips;
+  return (delta<0?hyp(X-a.x,Y-a.y)<hyp(X-c.x,Y-c.y):abs(s-a.duct.p[0])<abs(s-c.duct.p[0]))?a:c}
+// This lining at depth g, T thick, s along the duct.
+function prUrothelium(x,y,px,g,T,delta,s,l,ur){
+  if(px>=20){gLab='Mucosa';oE+=0.48;oH+=0.05;if(immuneStain)uroBand(g,T,px);return}
+  let t=delta<0?1000*sarc(ur,x/1000,y/1000):s,jit=0.85;
+  const cell=g<13?25:9.8,d=abs(delta);
+  if(d<160){
+    // Put a cell border on the lip itself.
+    const a=delta<0?l.ur:l.duct,i=floor(d/10),f=d/10-i,p=mix(a.p[i],a.p[i+1],f);
+    t=p+(t-mix(a.q[i],a.q[i+1],f))*sstep(40,160,d)+(Math.round(a.p[0]/cell)*cell-a.p[0])*(1-d/160);
+    jit*=sstep(4,22,abs(p-a.p[0]))}
+  const z=abs(s-l.end);
+  if(delta>160&&z<60){t+=(Math.round(l.end/cell)*cell-l.end)*sstep(60,4,z);jit*=sstep(4,22,z)}
+  uroThin=64-T;
+  if(uroThin)uroGrade=4*(sstep(410,120,delta-5*l.grade)-sstep(410,120,delta+5*l.grade));
+  mucUro(t,g,px,x,y,260,null,0,jit);
+  uroThin=0;
+  const w=det(px,7,20);
+  if(w<1){oE=mix(0.48,oE,w);oH=mix(0.05,oH,w);if(immuneStain)uroBand(g,T,px)}
+}
+// An oblique cut through the lining, as in the coronal section.
+function uroOblique(x,y,px){
+  gLab='Urothelium';oE+=0.42;oH+=0.06;
+  const n=cellsN(x,y,px,9.5,0.85,2.5,1.75,0.4,356);
+  if(immuneStain)uroMark(1,h2(vI,vJ,357),n,det(px,1.5,6))}
+
 function prostaticDuct(x,y,px,o){
   const X=x/1000,Y=y/1000,sag=!!o.ur;
-  const group=o.ducts||(o.ducts=prostaticTrees(sag));
+  const group=prDucts(o);
   const nearby=group.grid[floor(X*4)+floor((Y-880)*4)*300];
   if(!nearby)return false;
   for(const b of nearby){
@@ -199,15 +267,13 @@ function prostaticDuct(x,y,px,o){
       uro=sstep(410,120,delta);
       if(delta<0)gOrg='Prostatic urethra';else gOrg=name;
       if(g<0){gLab='Lumen';oE+=0.04*sstep(0,260,u);return true}
-      if(uro===1&&g<64){
-        if(sag){
-          if(px>=20){gLab='Mucosa';oE+=0.48;oH+=0.05}
-          else mucUro(delta<0?sarc(o.ur,X,Y)*1000:s,g,px,x,y,260)}
-        else{gLab='Urothelium';oE+=0.42;oH+=0.06;cellsN(x,y,px,9.5,0.85,2.5,1.75,0.4,356)}
-        return true}
+      if(sag&&g<24+40*uro){
+        const l=prLip(b,X,Y,delta,s);
+        if((s-l.end)*l.duct.way<0||delta<0){prUrothelium(x,y,px,g,24+40*uro,delta,s,l,o.ur);return true}
+        uro=0}
+      if(!sag&&uro===1&&g<64){uroOblique(x,y,px);return true}
       if(g>=24+40*uro){
-        if(!sag&&(delta<0&&q<1.22||outer<0)){
-          gLab='Urothelium';oE+=0.42;oH+=0.06;cellsN(x,y,px,9.5,0.85,2.5,1.75,0.4,356);return true}
+        if(!sag&&(delta<0&&q<1.22||outer<0)){uroOblique(x,y,px);return true}
         if(sag&&outer<0){prWall=o.ur;prMouth=b;prostaticLamina(x,y,px,outer,1,prDepthMouth);return true}
         if(uro>0){gOrg='Prostate';return false}}}
     const gland=name==='Prostatic acinus';
@@ -219,11 +285,12 @@ function prostaticDuct(x,y,px,o){
       return true}
     gOrg=gland?'Prostate':name;
     if(g<0){gLab=gland?'Gland lumen':'Lumen';oE+=0.04;return true}
-    if(uro>0){
-      gLab='Urothelium';oE+=0.42;oH+=0.06;cellsN(x,y,px,9.5,0.85,2.5,1.75,0.4,356);return true}
+    if(uro>0){uroOblique(x,y,px);return true}
     gLab=gland?'Glandular epithelium':'Ductal epithelium';
     const w=det(px,1.5,5);
-    oE+=mix(0.52,0.3,sstep(9,14,24-g));oH+=0.05+mix(0.13,w?prDuctNuclei(x,y,px,b):0,w);return true}
+    oE+=mix(0.52,0.3,sstep(9,14,24-g));oH+=0.05+mix(0.13,w?prDuctNuclei(x,y,px,b):0,w);
+    if(ductStain)prMark(x,y,px,24-g,0.8,w);
+    return true}
   return false}
 
 // Lay out whole ellipses in slide coordinates. Intersect adjacent offset
@@ -241,14 +308,17 @@ function prDuctCells(b,k){
         const tang=off-z*a.k0,r=z+(h2(j,row,1035)-0.5)*(row?0.41:1.08);
         const x=a.x*1000+dx*tang+dy*r,y=a.y*1000+dy*tang-dx*r;
         if(abs(ductDistance(b,x/1000,y/1000)*1000-r)>0.45)continue;
+        if(b.lips&&b.lips.some(c=>abs((1000*a.t+tang-c.end)*c.duct.way+5)<(row?8.2:7.5)))continue;
         cells.push({x,y,dx,dy,row})}}}
   return {k,cells}}
 function prDuctNuclei(x,y,px,b){
   const k=floor((y/1000-b.y0)/b.step)*b.cols+floor((x/1000-b.x0)/b.step);
   let a=b.rows[k&63];if(!a||a.k!==k)a=b.rows[k&63]=prDuctCells(b,k);
   let h=0;
+  prBasal=0;
   for(const c of a.cells){
     const dx=x-c.x,dy=y-c.y;
-    if(abs(dx)<10&&abs(dy)<10)
-      h=mx(h,nucl(dx,dy,c.row?1.05:2.92,c.row?3.04:2.32,c.dy,-c.dx,px,c.row?1.9:1.8,c.row?0.2:0.4))}
+    if(abs(dx)<10&&abs(dy)<10){
+      h=mx(h,nucl(dx,dy,c.row?1.05:2.92,c.row?3.04:2.32,c.dy,-c.dx,px,c.row?1.9:1.8,c.row?0.2:0.4));
+      if(c.row&&ductStain)prBasalNucleus(c.x,c.y)}}
   return h}

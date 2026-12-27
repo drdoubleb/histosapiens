@@ -9,6 +9,7 @@
 //   bed(u)          how much deeper the tumor's own base may lie, in µm
 //   lining(u,v,g)   thickness of the tumor's epithelium at depth g
 //   also(o,u,v,g)   clearance within other ducts it lines, where there are any
+//   spared(u,v)     distance from glands that the nests grow around, likewise
 //   reach(u,v,g,q)  breadth of the reaction around its cells at depth g, q from
 //                   the nearer end
 //   grow(o)         the cores and nests, built when they are first needed.
@@ -84,7 +85,8 @@ function ucMass(o,u,v,g){
     if(s> -200)return mn(ucSlit,c> -60&&s> -60?sMax(c,s,12):mx(c,s))
   }
   if(g< -40)return c;
-  const n=ucNest(o,u,v);
+  let n=ucNest(o,u,v);
+  if(o.spared&&n> -169)n=sMin(n,o.spared(u,v),22);
   return c> -250&&n> -169?sMax(c,n,34):mx(c,n)
 }
 // The same around a nucleus, which also needs room below the free surface

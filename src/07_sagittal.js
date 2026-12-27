@@ -1007,7 +1007,7 @@ function buildSagittal(){
   for(const [bl,ur] of [[blF,urF],[blMo,urM]])bl.weave=ur.weave=weave(430,20,0.52,0.28,0.178,0.9,bl.sh,600,4800,(X,Y)=>sdf(ur.sh,X,Y)>6.4);
   urF.weave=Object.assign({},urF.weave,{part:0.366,more:1});   // (its coat is thinner, so more of it is border)
   blMo.weave.fill=(x,y,px)=>{gLab='Fibromuscular stroma';prostateStroma(x,y,px)};
-  addUrethraUC(urM);addProstaticCIS(urM,pr);
+  addProstaticUC(urM,pr,blM);addProstaticCIS(urM,pr);
   add('Pubic symphysis',EL(-71,885,6,12.5,0.2,3),0,pubicJoint);
   spermaticTract(true);
   neckNodes(true);
