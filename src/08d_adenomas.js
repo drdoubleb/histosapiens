@@ -29,6 +29,7 @@ function adenomaLamina(x,y,px,q,d,tm,edge,field,earlyV){
   // The lamina propria is continuous across the change in epithelium.
   // Keep the normal mix of mucosal cells and let the matrix become
   // slightly more eosinophilic over the next few adenomatous tubules.
+  if(crcAsk){crcSays=7;return}
   const w=det(px,1.35,5.5),m=edge?sstep(0,290,abs(q-edge)):1;
   oE+=0.3+0.041*m+0.166*secDetail*speck(x*0.05-y*0.06,y*0.27+x*0.21);
   let h=0;
@@ -45,6 +46,12 @@ function adenomaLamina(x,y,px,q,d,tm,edge,field,earlyV){
           space=mn(tm-b,sMin(adenomaTube(a,b,tm),b,24)-26);
           // The arc can run either way from the last normal crypt.
           if(edge)space=mn(space,q<edge?edge-a:a-edge)
+        }
+        if(space>1.4&&field&&px<1.5){
+          // The space left where high-grade glands have replaced some of these.
+          const i=vI,j=vJ,r=vF,dx=vDx,dy=vDy;
+          space=mn(space,field(x,y,i,j,a,b));
+          vI=i;vJ=j;vF=r;vDx=dx;vDy=dy
         }
         if(space>1.4)h=mucosalCell(px,w,space,cellInr(vI,vJ,10.6,0.59,132),false)
       }

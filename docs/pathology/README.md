@@ -148,6 +148,12 @@ The two liver close-ups are consecutive findings at the same magnification. In *
 
 In the brain, groups of fused glands lie beside irregular glands with dirty necrosis. Compare the epithelial bridges with those in the center of the primary. This case illustrates variation between deposits. Lesion size alone does not indicate differentiation. The model preserves neighboring organ positions and omits cerebral edema.
 
+### Nuclei at 40×
+
+Start in a normal crypt. Small oval nuclei form a single row along the basement membrane, with goblet cell mucin above them. In the [high-grade dysplasia](https://www.drdoubleb.com/histosapiens/#case=earlycolon&finding=dysplastic-surface) and the [invasive glands](https://www.drdoubleb.com/histosapiens/#case=colon&finding=invasive-glands), the nuclei are longer and more crowded. They overlap, lie at different heights and lean in different directions. The gland-forming areas of the metastases in the [node](https://www.drdoubleb.com/histosapiens/#case=colon&finding=middle-colic-nodes), [liver](https://www.drdoubleb.com/histosapiens/#case=colon&finding=liver-gland-forming-rim) and [brain](https://www.drdoubleb.com/histosapiens/#case=colon&finding=brain-metastasis) repeat this pattern. In a liver biopsy, compare the tumor with the known primary and look for dirty necrosis. [CDX2 and SATB2 support a colorectal origin](https://pmc.ncbi.nlm.nih.gov/articles/PMC6435968). [Compare the nuclei with the earlier drawing](colon-nuclei-before.webp).
+
+![Nuclei of a normal crypt beside those of high-grade dysplasia, invasive glands and metastases in a lymph node, the liver and the brain, all at the same scale](colon-nuclei.webp)
+
 ## Pancreatic ductal adenocarcinoma
 
 Start with the [pancreatic head](https://www.drdoubleb.com/histosapiens/#case=pdac&finding=pancreatic-head) in the curve of the duodenum. In **Normal**, follow the common bile duct down through the pancreas. Switch to **Pathology**. The duct is wider above the mass and tapers to a point at the [obstruction](https://www.drdoubleb.com/histosapiens/#case=pdac&finding=biliary-obstruction). At the same level in the normal slide, the lumen is open. Obstruction at this site can cause jaundice.
