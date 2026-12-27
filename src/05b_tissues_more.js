@@ -600,11 +600,16 @@ function prostate(x,y,px,d,o){
       if(rc<Rc&&Rc<inr*0.3){gLab='Corpus amylaceum';E=0.78+0.16*sin(rc*TAU/5)*det(px,0.8,3);H=0.06}}}
   oE+=mix(PRE,E,wl);oH+=mix(PRH,H,wl);
 }
+// Small bundles under the skin of the scrotum and of the penis. The dermis runs in between them.
+function dartosWeave(size,part,more,sh){
+  const b=weave(size,15,0.42,0.33,part,more,sh);
+  b.rim=(x,y,px)=>{gLab='Reticular dermis';fibro(x,y,px,0.7,219)};
+  return b}
 function scrotalWall(x,y,px,dS,a){
   const dep=-dS*1000;
   if(dep<1150){skin(x,y,px,dep,x/1000,y/1000,false,a.sh,1150);return}
   gOrg='Scrotum';
-  if(dep<1800){detrusor(x,y,px,'Dartos muscle');return}
+  if(dep<1800){detrusor(x,y,px,'Dartos muscle',a.weave||(a.weave=dartosWeave(165,0.365,3.2,a.sh)),dep-1150,1800-dep);return}
   // The dartos continues into the midline fibromuscular septum. The
   // sagittal cut passes through a testis, to one side of that partition.
   if(!gPl&&abs(x)<400){

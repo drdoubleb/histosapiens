@@ -1088,14 +1088,18 @@ function externalUrethralSphincter(x,y,px){
 }
 // The striated rhabdosphincter wraps the mid-urethra, outside the
 // smooth muscle. Keep each fibre whole as the cuff thins at its ends.
+function femaleUrethralCuff(x,y){
+  return sstep(898000,904000,y)*sstep(924000,917000,y)*(490+135*(vnoise(x/260,y/260,587)-0.5))
+}
 function femaleUrethralMuscle(x,y,px,g,w,o,tm,s){
   if(y>897000&&y<925000&&g>0.32*w){
     voro(x,y,52,0.8,477);
-    const X=x-vDx,Y=y-vDy,q=1000*sdf(o.sh,X/1000,Y/1000)-tm,
-      a=sstep(898000,904000,Y)*sstep(924000,917000,Y);
-    if(q<w-63&&q>w-63-a*(490+135*(vnoise(X/260,Y/260,587)-0.5))){
+    const X=x-vDx,Y=y-vDy,q=1000*sdf(o.sh,X/1000,Y/1000)-tm;
+    if(q<w-63&&q>w-63-femaleUrethralCuff(X,Y)){
       externalUrethralSphincter(x,y,px);return}}
-  detrusor(x,y,px,y<897000?'Urethral sphincter':'Smooth muscle')
+  // The smooth muscle ends inside the cuff. Its bundles round off there.
+  const k=sstep(893000,898000,y)*sstep(929000,924000,y);
+  detrusor(x,y,px,y<897000?'Urethral sphincter':'Smooth muscle',o.weave,g,w-g-(k?k*(63+femaleUrethralCuff(x,y)):0))
 }
 function mucUrethra(t,g,px,x,y,tm){
   if(g<0){gLab='Lumen';return}
@@ -1191,7 +1195,7 @@ function penisWall(x,y,px,dS,a){
     const q=mx(0,-cvN-4),edge=a.cv.L-cvS+0.45*cvN-1-0.03*q*q;
     dermis+=400*sstep(20,16,edge)}
   if(dep<dermis){skin(x,y,px,dep,x/1000,y/1000,false,a.sh,600);return}
-  if(dep<1350){gOrg='Penis';detrusor(x,y,px,'Dartos fascia');return}
+  if(dep<1350){gOrg='Penis';detrusor(x,y,px,'Dartos fascia',a.weave||(a.weave=dartosWeave(135,0.438,4.2,a.sh)),dep-dermis,1350-dep);return}
   penisBody(x,y,px,a);
 }
 function breastWall(x,y,px,dS,a){

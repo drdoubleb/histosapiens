@@ -18,7 +18,15 @@ function gravidIndex(P){
   const sh=mkShape(crSpline(back.concat(wall,lower),true,0.45),18,0.4,true),
     am=mkShape(crSpline(back.concat(sac,lower),true,0.45),18,0.4,true,[sh.x0,sh.y0]);
   const o={name:'Gravid uterus',sex:0,fn:gravidWall,sh,am,ext:14.9,
-    bed:sarc(sh,-71,814),cord:sarc(am,-59,784),native:a.uterus};
+    bed:sarc(sh,-71,814),cord:sarc(am,-59,784),native:a.uterus,weave:uterineWeave(sh)};
+  o.weave.rim=(x,y,px)=>{gLab='Myometrium';smusF(x,y,px,0)};
+  // At the cervix the muscle ends bundle by bundle in the stroma.
+  o.weave.keep=(X,Y,p)=>{
+    if(Y<844||X< -35)return true;
+    const dc=sdf(o.native.sh,X,Y);
+    return dc>=13.5||!curveAt(o.native.cv,X,Y)||sstep(29,21,cvS)*sstep(13.5,6,dc)<0.24+0.42*(0.55*h2(p.g,3,1829)+0.45*h2(p.i,p.j,1829))
+  };
+  o.weave.fill=(x,y,px)=>{gLab='Cervical stroma';fibro(x,y,px,0.7,581)};
   // Check fetal vessel fit at its centre, even near a bent attachment.
   o.anchor=(x,y)=>{
     const u=x/1000,v=y/1000,s=1000*(sarc(sh,u,v)-o.bed),z=1000*sdf(sh,u,v);
@@ -106,15 +114,15 @@ function gravidWall(x,y,px,d,o){
     breach=invasive&&s> -6600&&s<13300&&z<7300&&z> -5500?molarBreach(s,z):-1e5;
   if(z>=muscle){
     if(breach>0){invadingMole(x,y,px,breach,z);return}
-    if(ca>0.45+0.43*(vnoise(x/640,y/640,169)-0.5)){
-      gLab='Cervical stroma';fibro(x,y,px,0.7,581);return
-    }
+    if(ca>0.8){o.weave.fill(x,y,px);return}
     if(z-muscle>205&&wall-z>205&&maternalVessel(x,y,px,1250,o))return;
     // A band cut along the long axis of the bundles next to the placental bed.
-    if(z-muscle<445+380*(vnoise(x/470,y/451,1877)-0.5)){
+    const band=z-muscle-445-380*(vnoise(x/470,y/451,1877)-0.5);
+    if(band<0){
       gLab='Myometrium';smusF(x,y,px,0);return
     }
-    detrusor(x,y,px,'Myometrium');return
+    if(detrusor(x,y,px,'Myometrium',o.weave,band,wall-185-z,sstep(0.08,0.3,ca))===false)o.weave.fill(x,y,px);
+    return
   }
   // The complete mole fills the cavity, including the space occupied
   // by amnion and cord in the other specimens. Retain the same maternal

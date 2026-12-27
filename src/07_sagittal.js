@@ -996,6 +996,16 @@ function buildSagittal(){
   blMo.ext=urM.ext;   // the rounded corner extends beyond the unjoined wall on the bladder side too
   uroLips(blF,urF,[[-46.5,890.4],[-44.4,890.3]]);
   uroLips(blMo,urM,[[-36.8,879.6],[-34.5,878.8]]);
+  // How the bundles of smooth muscle lie in each wall. Those of the internal anal sphincter run round the canal, so nearly all are cut across.
+  // The bladder and the urethra share theirs, and the muscle runs on unbroken at the neck.
+  const along=(o,l0)=>(X,Y)=>{curveAt(o.cv,X,Y);return cvS-l0};
+  for(const r of [rcF,rcMo]){r.weave=weave(330,10,0.04,0.88,0.106,1,r.sh);weaveEnd(r.weave,along(r,r.arcs[1].l0),1.2)}
+  utO.weave=uterineWeave(utO.sh);
+  weaveEnd(utO.weave,along(utO,21),4.6);utO.weave.fill=rCx.wf;
+  vgO.weave=weave(240,13,0.46,0.34,0.271,2.1,vag);
+  for(const [bl,ur] of [[blF,urF],[blMo,urM]])bl.weave=ur.weave=weave(430,20,0.52,0.28,0.178,0.9,bl.sh,600,4800,(X,Y)=>sdf(ur.sh,X,Y)>6.4);
+  urF.weave=Object.assign({},urF.weave,{part:0.366,more:1});   // (its coat is thinner, so more of it is border)
+  blMo.weave.fill=(x,y,px)=>{gLab='Fibromuscular stroma';prostateStroma(x,y,px)};
   addUrethraUC(urM);addProstaticCIS(urM,pr);
   add('Pubic symphysis',EL(-71,885,6,12.5,0.2,3),0,pubicJoint);
   spermaticTract(true);

@@ -673,6 +673,7 @@ function glands(x,y,px,thr){
 // airway wall: distance outside the nearest C-shaped cartilage (s along the airway, zs below the mucosa)
 let rgQ=null;
 let arcD=1e9;   // in a tube with regions along it: mm along the wall to the nearest boundary between two regions
+let woven=0;   // near the end of a coat woven from bundles: how far the tissue of the next region takes the place of its connective tissue
 let mcH=0,mcE=0;   // the far tone of the mucosa being drawn (a mucosa that keeps part of its surface plain from far off draws that part itself: see mucTongue)
 // A small submucosal ganglion lies in an otherwise unused vessel site.
 // The long axis runs along the wall. Its pale neuropil contains one to
@@ -797,20 +798,6 @@ function submucosa(x,y,px,enteric){
       tubeDepth(tbO,x-dx,y-dy,tbFA);
       if(tdG>tbTm+67&&tdGm>tbTm+81&&tdG<tbEnd-67&&tdJ>2500&&meissner(x,y,px,dx,dy,vi,vj))return}}
   fibro(x,y,px,0.4,161);
-}
-const DTE=0.45*(0.9785-0.0174*0.45),DTC=0.1444;   // the connective tissue between the bundles from far off: its tone (as fibro gives it), and its share of the coat (measured)
-function detrusor(x,y,px,lab){ // interlacing bundles: some run in the plane and swirl, some are cut across, with a little connective tissue between
-  gLab=lab||'Detrusor muscle';
-  const w=vnoise(x/900,y/900,166),w2=abs(vnoise(x/420,y/420,167)-0.5);
-  if(px<30){
-    if(w2<0.035||abs(w-0.62)<0.012){gLab='Interstitial connective tissue';fibro(x,y,px,0.45,168);return}
-    if(w<0.62)smusF(x,y,px,0);else smusX(x,y,px);return}
-  // From 30 um per pixel the connective tissue is no wider than two pixels: it is laid over the muscle by the share of the pixel it covers (890 and
-  // 1920: um to a unit of each noise, on average), and from 300 by its share of the whole coat. It lets through far more light than the muscle,
-  // so a coat drawn as muscle alone would be too dark from far off.
-  const e0=oE,h0=oH;if(w<0.62)smusF(x,y,px,0);else smusX(x,y,px);
-  let c=DTC;if(px<300){const a=line(w2*890,31,px),b=line(abs(w-0.62)*1920,23,px);c=a+b-a*b}
-  if(c>0){lobMix(c,DTE,FIBH,e0,h0);if(c>0.5)gLab='Interstitial connective tissue'}
 }
 function foldKnot(clearance,h,height){return mn(height,900*mx(0,clearance-1.15*h))}
 function tubeClr(o){ // for each position along a tube's wall: how far (mm) the lumen runs before another part of the wall is nearer. Folds are kept shorter than this,
@@ -937,7 +924,7 @@ function obPlace(o,X,Y,d){ // where such a tube has begun to leave the plane: it
   obFk=sstep(0.45,0.8,sqrt(mx(0,1-z*z/(b.r0*b.r0))));obFm=mx(0,500*(b.r0-z));return true;   // (its folds die away as the wall comes to lie in the plane, and stay clear of the middle of the lumen, which lies nearer here)
 }
 function tube(x,y,px,d,o){
-  esoK=1;tSc=1;glTh=0.5;obOn=0;
+  esoK=1;tSc=1;glTh=0.5;obOn=0;woven=0;
   let g=d*1000,jt=1;   // jt: 1 away from any junction with another tube, falling to 0 on the line where the two walls meet
   let tm=o.tm,tsm=o.tsm,tmp=o.tmp,tad=o.tad,fA=o.fA,muc=o.muc,cut=o.cut,mH=o.mH,mE=o.mE,vil=o.vil,lace=o.lace,nm=o.name,sub=o.sub,wf=o.wf||null,rg=o.kind==='resp',gl=rg,cr=null,ck=1,fm=1,cov=o.cov||null,ln=null,ml=null;   // (ln: a region's name for the lumen it faces, if not its own; ml: its name for its mucosa seen from far off)   // (rg: cartilage rings in the wall; gl: glands; cr: crypts, and how far they are developed here; fm: how many times closer its folds lie)
   // A fornix (o.fx): where a wall of this tube meets something that stands in its lumen (the vagina round the cervix), the angle between the two
@@ -962,6 +949,9 @@ function tube(x,y,px,d,o){
     const A=o.arcs,bw=o.blend||4;let i=0;while(i<A.length-1&&l>=A[i+1].l0)i++;
     const r=A[i].r;tm=r.tm;tsm=r.tsm;tmp=r.tmp;tad=r.tad;fA=r.fA||0;muc=r.muc;cut=r.cut||30;mH=r.mH;mE=r.mE;vil=r.vil||0;nm=r.name;sub=r.sub;
     const lc=l+(o.wob||2.6)*(0.85*vnoise(x/640,y/640,169)+0.15*vnoise(x/230,y/230,170)-0.5);let ic=0;while(ic<A.length-1&&lc>=A[ic+1].l0)ic++;lace=A[ic].r.lace;wf=A[ic].r.wf;
+    // A coat woven from bundles gives way to the next region bundle by bundle, over weave.zone mm either way (its one boundary is the first).
+    const wv=o.weave;woven=0;
+    if(wv&&wv.keep&&px<300&&abs(l-A[1].l0)<wv.zone){const m=A[0].r.lace?0:1;lace=A[m].r.lace;wf=A[1-m].r.wf;woven=sstep(0.8*wv.zone,0.3*wv.zone,m?l-A[1].l0:A[1].l0-l)}
     const rc=o.subW?A[ic].r:r;if(o.subW){muc=rc.muc;sub=rc.sub;nm=rc.name;gl=!!rc.gl;rg=!!rc.ring}cr=rc.crypt;   // (o.subW: the lining, and what lies under it, change along the same uneven line as the muscle)
     const dn=i<A.length-1?A[i+1].l0-l:1e9,dp=i>0?l-A[i].l0:1e9,j=dn<bw?i+1:dp<bw?i-1:-1;
     if(j>=0){const q=A[j].r,w=0.5*sstep(bw,0,j>i?dn:dp);tm=mix(tm,q.tm,w);tsm=mix(tsm,q.tsm,w);tmp=mix(tmp,q.tmp,w);tad=mix(tad,q.tad,w);fA=mix(fA,q.fA||0,w);mH=mix(mH,q.mH,w);mE=mix(mE,q.mE,w);
@@ -1240,8 +1230,8 @@ function tube(x,y,px,d,o){
   if(g<tm+tsm+tmp){gLab='Muscularis propria';
     const gg=g-tm-tsm,gastric=muc===mucStomach,mid=o.bands?790:tmp*mix(gastric?0.55+0.13*sstep(0,7200,cardiaDepth(x,y)):0.55,0.8,ring);
     if(o.bands)gLab=gg<mid?'Circular smooth muscle':tmp>1180?'Taenia coli':'Longitudinal smooth muscle';
+    if(lace&&(o.prostate?detrusorNeck(x,y,px,lace,o,gg,tmp-gg,tad):detrusor(x,y,px,lace,o.weave,gg,tmp-gg,o.weave.fill?woven:0))!==false)return;
     if(wf&&wf!==esophagealWall){wf(x,y,px,gg,tmp,o,tm+tsm,s);return}
-    if(lace){detrusor(x,y,px,lace);return}
     // Between the two coats, here and there, a ganglion of the myenteric plexus: a lens of pale neuropil with a few large neurons and small glial nuclei.
     let ge=0,gE=0,gH=0,gl2='';
     if(px<8&&abs(gg-mid)<15){const sw=obOn?obT0:s,kq=floor(sw/1100),fs=sw-(kq+0.5)*1100-(h2(kq,0,163)-0.5)*500,v=gg-mid;
@@ -1260,8 +1250,7 @@ function tube(x,y,px,d,o){
     if(crohn)ibdDeep(x,y,px,nm,s,g,tot,lift);
     return}
   // The bladder's outer connective tissue thins away where the neck meets the prostate.
-  // Here smooth muscle continues directly into the fibromuscular stroma.
-  if(o.prostate&&tot-g>=tad*sstep(-0.7,0.3,sdf(o.prostate,x/1000,y/1000))){detrusor(x,y,px,lace);return}
+  if(o.prostate&&tot-g>=tad*sstep(-0.7,0.3,sdf(o.prostate,x/1000,y/1000))){detrusorNeck(x,y,px,lace,o,g-tm-tsm,tmp-g+tm+tsm,tad);return}
   // Ask about a partial peritoneal covering only in the outer coat. The same answer
   // governs its name and the thin layer of mesothelium along its free surface.
   const se=o.sero&&(!o.seroAt||o.seroAt(x/1000,y/1000,muc)>0);

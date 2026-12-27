@@ -90,11 +90,12 @@ function fimbrialFan(s){
 function tubalEnds(fundus,right,left){
   const isthmus=mkShape(strokeP([[7.1,829.8],[10.5,827.7],[16.5,823.55],[20,821.15],[23,819.79],[27.5,818.2]],
     t=>0.32+0.16*sstep(0.13,0.58,t)+0.62*sstep(0.59,0.92,t),0.25),3,0.075);
-  const amp={};
+  // The muscle of the uterus closes round the tube without a break.
+  const amp={weave:uterineWeave(fundus)};
   for(const s of [1,-1]){
     const a=amp[s]=ST([[20*s,821],[31*s,818],[40*s,826],[42*s,836]],1.1,3.5,true);
     tubalHeights(a,s);
-    NEW(add('Fallopian tube',s>0?isthmus:mirS(isthmus),2.65,tubalIsthmus,{sex:0,fundus,a}));
+    NEW(add('Fallopian tube',s>0?isthmus:mirS(isthmus),2.65,tubalIsthmus,{sex:0,fundus,a,weave:amp.weave}));
     const fan=ST([[41.5*s,832],[41.9*s,s>0?836:838]],3,2.5);
     NEW(add('Fallopian tube',fan,2,tubalFunnel,Object.assign(fimbrialFan(s),{sex:0,a,ov:s>0?left:right})))}
   return amp}
@@ -138,7 +139,7 @@ function tubalIsthmus(x,y,px,d,o){
     if(outer>-2.5){serosalFace(s,-outer,px);return}
     gLab='Serosa';fibroL(s,g,px,0.45);return}
   if(g>=tm+thick*free&&u<14.1)return false;
-  if(g>=tm+thick){gOrg='Uterus';detrusor(x,y,px,'Myometrium');return}
+  if(g>=tm+thick){gOrg='Uterus';detrusor(x,y,px,'Myometrium',o.weave,mn(1000*u-3600,g-tm-thick),14100-1000*u);return}
   tubalMuscle(x,y,px,g-tm,thick,o,tm,s)}
 function tubalFunnel(x,y,px,d,o){
   if(y<832000)return false;

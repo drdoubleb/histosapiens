@@ -91,7 +91,7 @@ function gallMuscle(x,y,px,g,t,o,t0){
   // Bundles thin out in the collagen approaching the cystic duct.
   const k=x< -56000?0:sstep(2.45,0.32,sdf(o.cystic,x/1000,y/1000)-sdf(o.sh,x/1000,y/1000));
   if(k===1)return ductWall(x,y,px,g,t,o,t0,0.12,1);
-  detrusor(x,y,px,'Muscularis propria');
+  detrusor(x,y,px,'Muscularis propria',o.weave,g,t-g);
   if(k>0){
     const e=oE,h=oH,l=gLab;oE=oH=0;
     ductWall(x,y,px,g,t,o,t0,0.12,1);
