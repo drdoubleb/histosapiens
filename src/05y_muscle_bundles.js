@@ -102,6 +102,7 @@ function mbGap(b,p,q,n){
 // gi and go: depth in the coat below its inner and its outer border, where the bundles round off as they do beside one another. far: half a wide
 // pixel (um). The distance is then found that far into the muscle, and mbW is how wide the connective tissue nearest by is.
 let mbE=0,mbX=0,mbY=0,mbP=null,mbW=0;
+let mbSh=null,mbOn=null;   // the outline that gi and go are measured from: mbSh, which a tube sets for one call of detrusor, or that of the weave
 const mbD=new Float64Array(81);
 function mbAt(b,x,y,gi,go,f=4,far=0){
   // The outlines are bent a little, and where they shift one way the muscle is looser too (n).
@@ -127,14 +128,16 @@ function mbAt(b,x,y,gi,go,f=4,far=0){
   if(b.fill&&b.keep&&mbLone(b,p)>0.15){
     const q=hyp(gx,gy),r=(S*(0.66-0.27*p.lone)-D)/(q*soft);
     if(r<3){const z=exp(-r)-0.049787;se+=z;nx-=z*gx/q;ny-=z*gy/q}}
-  // The border of the coat undulates, and each bundle keeps its own distance from it.
-  let g=mn(gi,go)-p.off;
-  if(g<mx(3*soft,far)+0.3*S)g-=0.3*S*vnoise(1.7*x/S,1.7*y/S,gi<go?1825:1826);
-  if(g<e1){e1=g;mbW=mn(gi,go)-g}
+  // The two borders of the coat undulate, and each bundle keeps its own distance from them.
+  const lim=mx(3*soft,far)+0.3*S+p.off;let g=gi,u=go;
+  if(g<lim)g-=0.3*S*vnoise(1.7*x/S,1.7*y/S,1825);
+  if(u<lim)u-=0.3*S*vnoise(1.7*x/S,1.7*y/S,1826);
+  const inner=g<u;g=mn(g,u)-p.off;
+  if(g<e1){e1=g;mbW=(inner?gi:go)-g}
   if(g<3*soft){
     const z=exp(-g/soft)-0.049787;se+=z;
-    if(b.sh){
-      const xx=x/1000,yy=y/1000,u=sdf(b.sh,xx+0.1,yy)-sdf(b.sh,xx-0.1,yy),w=sdf(b.sh,xx,yy+0.1)-sdf(b.sh,xx,yy-0.1),q=(gi<go?z:-z)/(hyp(u,w)||1);
+    if(mbOn){
+      const xx=x/1000,yy=y/1000,u=sdf(mbOn,xx+0.1,yy)-sdf(mbOn,xx-0.1,yy),w=sdf(mbOn,xx,yy+0.1)-sdf(mbOn,xx,yy-0.1),q=(inner?z:-z)/(hyp(u,w)||1);
       nx+=q*u;ny+=q*w}}
   mbP=p;
   if(se>0){mbE=-Math.log(se*1.052396)*soft;const q=hyp(nx,ny)||1;mbX=nx/q;mbY=ny/q}else{mbE=3*soft;mbX=mbY=0}
@@ -150,12 +153,12 @@ const DTE=0.45*(0.9785-0.0174*0.45);   // the tone of the connective tissue betw
 function mbFray(x,y){return 7*(vnoise(x/31,y/31,1796)-0.5)+3*(vnoise(x/9,y/9,1797)-0.5)}
 // How far inside its bundle the middle of a nucleus (X,Y) near the sample (x,y) lies.
 function mbInside(b,x,y,gi,go,X,Y){
-  const t=b.sh&&mn(gi,go)<200?1000*(sdf(b.sh,X/1000,Y/1000)-sdf(b.sh,x/1000,y/1000)):0;
+  const t=mbOn&&mn(gi,go)<200?1000*(sdf(mbOn,X/1000,Y/1000)-sdf(mbOn,x/1000,y/1000)):0;
   mbAt(b,X,Y,gi+t,go-t);return mbE+mbFray(X,Y)}
 // fw: how far the tissue that b.fill draws takes the place of the connective tissue here. spare: whether a vessel (middle and radius, um) may stand.
 // The answer is false, and nothing is drawn, where the nearest bundle is one that the muscle has lost to its neighbor.
 function detrusor(x,y,px,lab,b,gi=1e6,go=1e6,fw=0,spare=null){
-  gLab=lab;
+  gLab=lab;mbOn=mbSh||b.sh;mbSh=null;
   if(px>=300){const e0=oE,h0=oH;oE+=0.777-0.085*b.cut;oH+=0.049+0.017*b.cut;lobMix(b.part,DTE,FIBH,e0,h0);return}
   mbAt(b,x,y,gi,go,px<8?4:px<40?2:1,px<40?0:px/2);
   const p=mbP;
@@ -174,11 +177,14 @@ function detrusor(x,y,px,lab,b,gi=1e6,go=1e6,fw=0,spare=null){
 }
 // At the neck of the bladder, beside the prostate, the outer connective tissue (tad um thick) thins away and the bundles end one by one in the
 // fibromuscular stroma, which reaches in between them.
+let neckIn=0;   // (0 outside the prostate, 1 well inside it)
+function neckStroma(o,x,y,go,tad){ // how far its stroma takes the place of the connective tissue, go um from the outer border of the coat
+  neckIn=sstep(0.3,-0.7,sdf(o.prostate,x/1000,y/1000));
+  return neckIn*sstep(1100,200,go+tad*neckIn)}
 function detrusorNeck(x,y,px,lab,o,gi,go,tad){
-  const k=sstep(0.3,-0.7,sdf(o.prostate,x/1000,y/1000));
+  const w=neckStroma(o,x,y,go,tad),k=neckIn;
   if(k<=0)return detrusor(x,y,px,lab,o.weave,gi,go);
-  go+=tad*k;
-  detrusor(x,y,px,lab,o.weave,gi,go-k*620*vnoise(x/640,y/640,1828),k*sstep(1100,200,go))
+  detrusor(x,y,px,lab,o.weave,gi,go+tad*k-k*620*vnoise(x/640,y/640,1828),w)
 }
 // A bundle in the plane of the section or oblique to it (p.turn: how much shorter that makes its nuclei). The fibers undulate and draw together
 // towards both ends. A nucleus near the edge is drawn whole, if the bundle has room for it at its own place.
@@ -210,21 +216,30 @@ function mbAcross(b,p,x,y,px,e,gi,go){
 // The connective tissue between the bundles, r um from the nearest. Its fibers keep a constant distance from that bundle. Towards the inner border
 // of the coat (gi um away) it runs into the tissue there, and towards the end of the muscle into the one that takes over (fw: see detrusor). Each
 // nucleus belongs to one of the two, by its own place.
-let mbRimmed=false;
-function mbOther(b,x,y,gi,fw){ // the share of the other tissue, and whether that is the one at the inner border
-  const s=b.size,q=b.rim?sstep(0.55*s,0.3*s,gi):sstep(0.3*s,0,gi);
-  mbRimmed=q>=fw;
-  if(mbRimmed&&!b.rim)return q;
-  return sstep(0.42,0.58,1.6*mx(q,fw)-0.3+0.6*(vnoise(x/85,y/85,1827)-0.5))}
-function mbOtherAt(b,x,y,gi,fw,X,Y){return mbOther(b,X,Y,b.sh?gi+1000*(sdf(b.sh,X/1000,Y/1000)-sdf(b.sh,x/1000,y/1000)):gi,fw)}
+// Where the muscle ends in other muscle (no keep), a thin layer of the connective tissue itself is left round each bundle.
+let mbTaken=0;   // the share of the tissue that takes over in what is not connective tissue of the muscle
+function mbShare(x,y,w){return w>0?sstep(0.42,0.58,1.6*w-0.3+0.6*(vnoise(x/85,y/85,1827)-0.5)):0}
+function mbOther(b,x,y,gi,fw,r){ // the share of the other tissue, r um outside the nearest bundle
+  const s=b.size,q=b.rim?mbShare(x,y,sstep(0.55*s,0.3*s,gi)):sstep(0.3*s,0,gi);
+  let t=mbShare(x,y,fw);
+  if(t>0&&r<30&&!b.keep)t*=mix(1,sstep(4,13,r+12*(vnoise(x/70,y/70,1831)-0.5)),sstep(0,20,gi));
+  const f=t+(1-t)*q;
+  mbTaken=t>0?t/f:0;
+  return f}
+function mbOtherAt(b,x,y,gi,go,fw,X,Y){
+  const t=mbOn?1000*(sdf(mbOn,X/1000,Y/1000)-sdf(mbOn,x/1000,y/1000)):0;
+  if(fw>0&&!b.keep)mbAt(b,X,Y,gi+t,go-t);
+  return mbOther(b,X,Y,gi+t,fw,-mbE)}
 function mbBetween(b,x,y,px,r,gi,go,p,fw){
-  const f=mbOther(b,x,y,gi,fw),e0=oE,h0=oH,few=FIBH*(1-det(px,2,5));   // (few: what nuclei too small to see come to)
+  const f=mbOther(b,x,y,gi,fw,r),e0=oE,h0=oH,few=FIBH*(1-det(px,2,5));   // (few: what nuclei too small to see come to)
   let e1=0,h1=0,own=true;   // (own: no nucleus of the other tissue lies here)
   if(f>0){
-    if(!mbRimmed)b.fill(x,y,px,gi);else if(b.rim)b.rim(x,y,px);else fibro(x,y,px,0.42,0);
+    const t=mbTaken;
+    if(t<1){if(b.rim)b.rim(x,y,px);else fibro(x,y,px,0.42,0)}
+    if(t>0){const e=oE,h=oH,g=gLab;oE=e0;oH=h0;b.fill(x,y,px,gi);if(t<0.5)gLab=g;oE=mix(e,oE,t);oH=mix(h,oH,t)}
     if(f>=1)return;
     e1=oE-e0;h1=oH-h0;oE=e0;oH=h0;
-    if(px<4&&vF<9+px){const k=mbOtherAt(b,x,y,gi,fw,x-vDx,y-vDy)>=0.5;if(h1>few){own=!k;if(!k)h1=few}}}
+    if(px<4&&vF<9+px){const k=mbOtherAt(b,x,y,gi,go,fw,x-vDx,y-vDy)>=0.5;if(h1>few){own=!k;if(!k)h1=few}}}
   const l=gLab;
   gLab='Interstitial connective tissue';
   let E=px>4?fibFar(px,0.45,0.0112,0.0023,0.0083):0.45,h=0;
@@ -238,7 +253,7 @@ function mbBetween(b,x,y,px,r,gi,go,p,fw){
       if(vF<8.5&&h2(vI,vJ,1801)<0.45){
         // Ask at the middle of the nucleus which way the fibers run and whether there is room for it.
         const X=vDx,Y=vDy;mbAt(b,x-X,y-Y,gi,go);
-        if(mbE< -1.8&&(mbX||mbY)&&(!f||mbOtherAt(b,x,y,gi,fw,x-X,y-Y)<0.5))h=nucl(X,Y,6.5,1.25,-mbY,mbX,px,1.9,0.15)*det(px,2,5)}}}
+        if((!f||mbOtherAt(b,x,y,gi,go,fw,x-X,y-Y)<0.5)&&mbE< -1.8&&(mbX||mbY))h=nucl(X,Y,6.5,1.25,-mbY,mbX,px,1.9,0.15)*det(px,2,5)}}}
   if(f>0){
     if(f>=0.5)gLab=l;
     const n=own&&h>0?0:f;

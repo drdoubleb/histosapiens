@@ -93,6 +93,84 @@ function prostaticTrees(sag){
     if(hyp(X/2.3,(Y-906.5-0.25*X*X)/0.45)<1.6+hyp(r/2.3,r*(1+abs(X)*0.5+r*0.25)/0.45))excluded[prCell(i,j)]=1}
   return {grid,excluded}}
 
+// The lamina propria of the prostatic urethra has no border of its own. Smooth
+// muscle of the stroma around it frays into it, strand by strand along the
+// fibers. z is the depth past its end in µm, negative within it. k scales the
+// breadth over which they mingle. Towards the bladder and the apex, bundles of
+// the sphincter lie there instead, and prTake falls from 1 to 0.
+let prTake=1;
+function prFray(x,y,z,k,fine){
+  const f=c01(1+z/(170*k)),b=4*f*(1-f),
+    m=b?sstep(0.34,0.66,f+b*(0.62*(vnoise(x/85,y/85,1830)-0.5)+0.6*fine*(fibTex(x,y)-0.5))):f;
+  return m&&prTake<1?m*mbShare(x,y,prTake):m}
+function prMuscle(x,y){return 1.02-0.6*vnoise(x/150,y/150,352)-0.4*vnoise(x/61+7,y/61+3,358)>0.5}
+// at(x,y) gives the depth for the centers of cells, up to a constant. duct
+// rises from 0 to 1 where the paler, more cellular lamina propria of the
+// ejaculatory duct takes over.
+function prostaticLamina(x,y,px,z,k,at,duct=0){
+  gLab='Lamina propria';
+  const near=z> -170*k-12&&k>0,z0=near&&px<8?z-at(x,y):0;
+  if(px<8&&duct<1){
+    voro(x,y,110,0.9,142);
+    if(vF<9&&h2(vI,vJ,143)<0.4*(1-duct)){
+      const a=x-vDx,b=y-vDy,out=vF>6.5;
+      if(!near||z0+at(a,b)< -12&&prFray(a,b,z0+at(a,b),k,1)<0.4){
+        gLab='Capillary';
+        if(out){oE+=0.5;oH+=0.4}else oR+=rbcM(x,y,px,146,0.7)*1.3;
+        return}}}
+  const m=near?prFray(x,y,z,k,det(px,4,12)):0,w=det(px,7,20),e=oE,h=oH;
+  let E=0.48,H=0.05;
+  if(w&&m<1&&duct<1){
+    oE=oH=0;
+    fibro(x,y,px,0.5,147);cellsN(x,y,px,22,0.2,2.3,1.9,0.2,148);
+    E=mix(E,oE,w);H=mix(H,oH,w)}
+  if(duct>0&&m<1){
+    const v=det(px,1.5,6);
+    oE=oH=0;if(v)lamina(x,y,px);
+    E=mix(E,mix(0.278,oE,v),duct);H=mix(H,mix(0.09,oH,v),duct)}
+  if(m>0){
+    oE=oH=0;
+    prostateStroma(x,y,px);
+    E=mix(E,oE,m);H=mix(H,oH,m);
+    if(m>0.5)gLab='Fibromuscular stroma'}
+  if((near||duct>0)&&px<5)H=mix(H,prFrayNuclei(x,y,px,k,z0,near?at:null,duct),det(px,2,5));
+  oE=e+E;oH=h+H}
+// Every nucleus belongs to one tissue, by its own center.
+function prFrayNuclei(x,y,px,k,z0,at,duct){
+  let h=0;
+  const own=(a,b)=>at&&prFray(a,b,z0+at(a,b),k,1)>0.5;
+  voro(x,y,36,0.9,909);
+  if(vF<8.5&&h2(vI,vJ,910)<0.45){
+    const dx=vDx,dy=vDy,a=x-dx,b=y-dy;
+    if(own(a,b)?!prMuscle(a,b):h2(vI,vJ,911)>=duct){fibDir(a,b);h=nucl(dx,dy,6.5,1.25,fbC,fbS,px,1.9,0.15)}}
+  voro2(x,y,19,0.9,52);
+  let dx=vDx,dy=vDy,hit=vF<9&&h2(vI,vJ,53)<0.5;
+  const bx=wDx,by=wDy,hit2=vF2<9&&h2(wI,wJ,53)<0.5;
+  for(let i=0;i<2;i++){
+    if(hit&&prMuscle(x-dx,y-dy)&&own(x-dx,y-dy)){
+      fibDir(x-dx,y-dy);h=mx(h,nucl(dx,dy,7.5,1.4,fbC,fbS,px,1.75,0.3))}
+    dx=bx;dy=by;hit=hit2}
+  if(duct<1)h=mx(h,prFrayCells(x,y,px,22,0.2*(1-duct),2.3,1.9,148,own));
+  if(duct>0)h=mx(h,prFrayCells(x,y,px,9.6,0.42*duct,2.4,1.95,132,own));
+  return h}
+// The leukocytes of cellsN, those of the lamina propria alone.
+function prFrayCells(x,y,px,size,occ,r,dens,seed,own){
+  voro2(x,y,size,0.9,seed);
+  let h=0,s=r*(0.85+0.3*h2(vI,vJ,seed+2));
+  if(vF<s+px&&h2(vI,vJ,seed+1)<occ&&!own(x-vDx,y-vDy))h=nucl(vDx,vDy,s,s*0.88,1,0,px,dens,0.2);
+  if(vF2<r*1.2+px&&h2(wI,wJ,seed+1)<occ&&!own(x-wDx,y-wDy)){
+    s=r*(0.85+0.3*h2(wI,wJ,seed+2));h=mx(h,nucl(wDx,wDy,s,s*0.88,1,0,px,dens,0.2))}
+  return h}
+// Depths for the plain wall, and round the mouth of a prostatic duct.
+let prWall=null,prMouth=null;
+function prDepthWall(x,y){return 1000*sdf(prWall,x/1000,y/1000)}
+function prDepthMouth(x,y){return sMin(1000*ductDistance(prMouth,x/1000,y/1000)-24,1000*sdf(prWall,x/1000,y/1000)-260,160)}
+function urethralFray(o){
+  return (x,y,px,z,tmp,tad)=>{
+    prTake=tmp+tad>1?neckStroma(o,x,y,tmp,tad):1;
+    if(prTake>0){prWall=o.sh;prostaticLamina(x,y,px,z,1,prDepthWall);prTake=1;return true}
+    prTake=1;return false}}
+
 function prostaticDuct(x,y,px,o){
   const X=x/1000,Y=y/1000,sag=!!o.ur;
   const group=o.ducts||(o.ducts=prostaticTrees(sag));
@@ -130,7 +208,7 @@ function prostaticDuct(x,y,px,o){
       if(g>=24+40*uro){
         if(!sag&&(delta<0&&q<1.22||outer<0)){
           gLab='Urothelium';oE+=0.42;oH+=0.06;cellsN(x,y,px,9.5,0.85,2.5,1.75,0.4,356);return true}
-        if(sag&&outer<0){mucUro(0,mx(65,g),px,x,y,260);return true}
+        if(sag&&outer<0){prWall=o.ur;prMouth=b;prostaticLamina(x,y,px,outer,1,prDepthMouth);return true}
         if(uro>0){gOrg='Prostate';return false}}}
     const gland=name==='Prostatic acinus';
     if(g>=24+40*uro){

@@ -33,6 +33,10 @@ function ejLining(x,y,px,s,g,amp){
   if(px>=6){oH+=0.09;oE+=0.278;return}
   lamina(x,y,px);
   const w=det(px,1.5,6);oH=mix(0.09,oH,w);oE=mix(0.278,oE,w)}
+// Depth past the end of the lamina propria round the orifice.
+function orificeDepth(o){return (x,y)=>{
+  const X=x/1000,Y=y/1000;
+  return sMin(1000*sdf(o.sh,X,Y)-100,1000*(sdf(o.ur,X,Y)+seminalRise(X,Y))-260,480)}}
 function ejaculatory(x,y,px,d,o){
   const X=x/1000,Y=y/1000,D=d*1000;
   // In the posterior wall of the prostatic urethra the duct opens on a low
@@ -47,7 +51,8 @@ function ejaculatory(x,y,px,d,o){
     const uro=u<D;
     if(uro)gOrg='Prostatic urethra';
     if(g<0){gLab='Lumen';oE+=0.053*sstep(0,520,u-D);return}
-    if(sMin(D-100,u-260,480)>=0){
+    const z=sMin(D-100,u-260,480);
+    if(z>=0){
       if(raw>=260)return false;
       gOrg='Prostate';gLab='Fibromuscular stroma';prostateStroma(x,y,px);return}
     let t=0,jit=0.85;
@@ -64,16 +69,15 @@ function ejaculatory(x,y,px,d,o){
         jit*=sstep(4,22,abs(z))}}
     // The epithelial boundary is distinct. Under it the connective tissue
     // continues around the corner, becoming more cellular along the duct.
-    if(!uro&&(g<21||u-D>=460)){ejLining(x,y,px,t,g,0);return}
-    if(px>=20){gLab=uro?(rise>30?'Seminal colliculus':'Mucosa'):'Lamina propria';oE+=0.48;oH+=0.05}
+    if(!uro&&g<21){ejLining(x,y,px,t,g,0);return}
+    if(!uro||g>=64){
+      const duct=uro?0:sstep(65,460,u-D);
+      prostaticLamina(x,y,px,z,mix(1,0.35,duct),o.depth||(o.depth=orificeDepth(o)),duct);
+      if(uro&&rise>30&&gLab==='Lamina propria')gLab='Seminal colliculus'}
+    else if(px>=20){gLab=rise>30?'Seminal colliculus':'Mucosa';oE+=0.48;oH+=0.05}
     else{
-      mucUro(t,uro?g:mx(64,g),px,x,y,260,null,0,jit);
-      if(uro&&rise>30&&gLab==='Lamina propria')gLab='Seminal colliculus';
+      mucUro(t,g,px,x,y,260,null,0,jit);
       const w=det(px,7,20);oE=mix(0.48,oE,w);oH=mix(0.05,oH,w);oR*=w}
-    if(!uro&&u-D>65){
-      const w=sstep(65,460,u-D),e=oE,h=oH;
-      oE=oH=0;ejLining(x,y,px,t,g,0);
-      oE=mix(e,oE,w);oH=mix(h,oH,w);oR*=1-w}
     return}
   const amp=sstep(889.94,887.82,Y)*sstep(-29.85,-30.48,X);
   const branch=sstep(-31.25,-29.5,X)*sstep(887.75,889.24,Y),vas=Y<889.78-mx(0,X+31.18);
@@ -104,7 +108,9 @@ function ejaculatory(x,y,px,d,o){
     if(depth<0){
       gLab='Lumen';const w=branch*sstep(0.15,-0.85,sv);
       oE+=w?mix(0.053,0.25+0.2*vnoise(x/90,y/90,516),w):0.053;oH+=0.02*w;return}
-    ejLining(x,y,px,s,depth,amp);return}
+    if(X< -33.2&&depth>=21)prostaticLamina(x,y,px,D-100,0.35*sstep(-33.2,-34.6,X),o.depth||(o.depth=orificeDepth(o)),1);
+    else ejLining(x,y,px,s,depth,amp);
+    return}
   // The thick longitudinal and circular muscle layers of the vas taper. In
   // the prostate the duct has only a thin connective tissue wall in the stroma.
   if(outer>=-coat){

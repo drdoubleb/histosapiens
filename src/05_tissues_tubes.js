@@ -1195,6 +1195,7 @@ function tube(x,y,px,d,o){
       const a=analDistance(sm),v=sstep(-550,550,a),z=sstep(-170,1420,a-analSpan(sm));
       mH=mix(mix(0.155,0.136,v),0.21,z);mE=mix(mix(0.33,0.31,v),0.38,z)}
     const gq=jt<1&&gm<0&&o.vil?gm/mx(jt,0.04):gm,c=cov?cov(sm,gq,x,y):muc===mucSmall&&gm<0?0.5*sstep(o.height,0.68*o.height,-gq):gm<-vil?0:gm<0?0.45:1,bH=o.mB&&gm>=0?o.mB[0]:mH*c,bE=o.mB&&gm>=0?o.mB[1]:mE*c;   // (o.mB: the far tone of the band under the folds, where it differs from that of the folds themselves)   // (cov: a region's own account of how much of each level above its surface is tissue; villi shorten to nothing towards a junction, from far off as from near)
+    if(o.fray&&gm>=64&&muc===mucUro&&o.fray(x,y,px,gm-tm,tmp,tad))return;   // (o.fray: a lamina propria that passes into the tissue around it without a border)
     if(px>=cut){gLab=c&&ulc!==1?ml||o.mucName||'Mucosa':'Lumen';if(!c&&ln)gOrg=ln;
       if(ulc>1)gLab=HVE+(ulc>2?'ulcer base':'exudate');
       if(muc===mucSqA&&arcD<2||esoK<1&&(muc===mucSquam||muc===mucAnal||muc===mucEso||muc===mucSqA)){   // a squamous lining that is thinner here, or lies on the fibrous lamina of an airway:
@@ -1230,7 +1231,7 @@ function tube(x,y,px,d,o){
   if(g<tm+tsm+tmp){gLab='Muscularis propria';
     const gg=g-tm-tsm,gastric=muc===mucStomach,mid=o.bands?790:tmp*mix(gastric?0.55+0.13*sstep(0,7200,cardiaDepth(x,y)):0.55,0.8,ring);
     if(o.bands)gLab=gg<mid?'Circular smooth muscle':tmp>1180?'Taenia coli':'Longitudinal smooth muscle';
-    if(lace&&(o.prostate?detrusorNeck(x,y,px,lace,o,gg,tmp-gg,tad):detrusor(x,y,px,lace,o.weave,gg,tmp-gg,o.weave.fill?woven:0))!==false)return;
+    if(lace){mbSh=o.sh;if((o.prostate?detrusorNeck(x,y,px,lace,o,gg,tmp-gg,tad):detrusor(x,y,px,lace,o.weave,gg,tmp-gg,o.weave.fill?woven:0))!==false)return}
     if(wf&&wf!==esophagealWall){wf(x,y,px,gg,tmp,o,tm+tsm,s);return}
     // Between the two coats, here and there, a ganglion of the myenteric plexus: a lens of pale neuropil with a few large neurons and small glial nuclei.
     let ge=0,gE=0,gH=0,gl2='';
@@ -1250,7 +1251,7 @@ function tube(x,y,px,d,o){
     if(crohn)ibdDeep(x,y,px,nm,s,g,tot,lift);
     return}
   // The bladder's outer connective tissue thins away where the neck meets the prostate.
-  if(o.prostate&&tot-g>=tad*sstep(-0.7,0.3,sdf(o.prostate,x/1000,y/1000))){detrusorNeck(x,y,px,lace,o,g-tm-tsm,tmp-g+tm+tsm,tad);return}
+  if(o.prostate&&tot-g>=tad*sstep(-0.7,0.3,sdf(o.prostate,x/1000,y/1000))){mbSh=o.sh;detrusorNeck(x,y,px,lace,o,g-tm-tsm,tmp-g+tm+tsm,tad);return}
   // Ask about a partial peritoneal covering only in the outer coat. The same answer
   // governs its name and the thin layer of mesothelium along its free surface.
   const se=o.sero&&(!o.seroAt||o.seroAt(x/1000,y/1000,muc)>0);

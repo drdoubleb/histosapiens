@@ -927,7 +927,7 @@ function buildSagittal(){
   const blS=EL(-46,880,14,10,0,7,true),blM=EL(-44,869,15,10.5,0.25,7,true),uM={muc:mucUro,cut:20,mH:0.05,mE:0.48};
   const rPro=Object.assign({name:'Prostatic urethra',tm:260,tsm:0,tmp:0,tad:0,lace:'Internal urethral sphincter'},uM);
   const rMem={name:'Membranous urethra',tm:260,tsm:0,tmp:1500,tad:0,muc:mucUrethra,cut:20,mH:0.05,mE:0.456,
-    wf:externalUrethralSphincter};
+    wf:membranousSphincter};
   const rSpo=Object.assign({},rMem,{name:'Spongy urethra',tmp:0}); // the sphincter tapers out over the join
   // The shaft of the penis is a part joined to the outline, drawn along the course `pen`. Its root lies inside the body: there the corpus spongiosum runs on
   // from the bulb round the urethra, and the corpus cavernosum ends in a rounded tip under the pubic symphysis, where its two crura part to either side.
@@ -973,6 +973,7 @@ function buildSagittal(){
     ||Y>885&&Y<897&&X> -43&&X< -29&&sdf(ej,X,Y)<0.48+r;
   const pr=add('Prostate',pro,0,prostate,{cx:-41.5,cy:895,cuff,ur:us,sex:1});
   blMo.prostate=urM.prostate=pr.sh;
+  urM.fray=urethralFray(urM);
   urM.fn=(x,y,px,d,o)=>{
     if(y>890000&&y<901000&&d> -0.4&&d<0.26&&prostaticDuct(x,y,px,pr))return;
     // Match the depth and cell count of the shaft over the last few mm of bulb.

@@ -1086,6 +1086,15 @@ function externalUrethralSphincter(x,y,px){
   oH-=0.037*(1-det(px,2,6));
   gLab='External urethral sphincter'
 }
+// In the male it surrounds the membranous urethra. Along either border of
+// the coat, w um thick, a fiber is drawn whole or gives way to collagen.
+function membranousSphincter(x,y,px,g,w,o,tm){
+  if(px<12&&mn(g,w-g)<70){
+    voro(x,y,52,0.8,477);
+    const q=1000*sdf(o.sh,(x-vDx)/1000,(y-vDy)/1000)-tm;
+    if(mn(q,w-q)<31){gLab='Interstitial connective tissue';fibro(x,y,px,0.45,0);return}}
+  externalUrethralSphincter(x,y,px)
+}
 // The striated rhabdosphincter wraps the mid-urethra, outside the
 // smooth muscle. Keep each fibre whole as the cuff thins at its ends.
 function femaleUrethralCuff(x,y){
@@ -1099,7 +1108,7 @@ function femaleUrethralMuscle(x,y,px,g,w,o,tm,s){
       externalUrethralSphincter(x,y,px);return}}
   // The smooth muscle ends inside the cuff. Its bundles round off there.
   const k=sstep(893000,898000,y)*sstep(929000,924000,y);
-  detrusor(x,y,px,y<897000?'Urethral sphincter':'Smooth muscle',o.weave,g,w-g-(k?k*(63+femaleUrethralCuff(x,y)):0))
+  mbSh=o.sh;detrusor(x,y,px,y<897000?'Urethral sphincter':'Smooth muscle',o.weave,g,w-g-(k?k*(63+femaleUrethralCuff(x,y)):0))
 }
 function mucUrethra(t,g,px,x,y,tm){
   if(g<0){gLab='Lumen';return}
