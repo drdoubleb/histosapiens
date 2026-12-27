@@ -101,8 +101,8 @@ register([
         s:"Trace the irregular boundary between viable tumor and the pink area where nuclei have disappeared. Look for pools of red cells toward the lower right."},
       {id:'adrenal-trabeculae',t:"Broad trabeculae",x:-62.2,y:677,w:1400,pl:0,
         s:"Narrow, branching sinusoids separate broad cords of tumor cells. Where the channels thin out, the cells form solid sheets."},
-      {id:'adrenal-mitosis',t:"Atypical mitosis",x:-62.159,y:677.295,w:125,pl:0,
-        s:"Condensed chromosomes separate toward three poles. Compare the sizes and shapes of the nearby nuclei."},
+      {id:'adrenal-mitosis',t:"Atypical mitosis",x:-62.1614,y:677.2948,w:125,pl:0,
+        s:"The condensed chromosomes form a Y instead of a single bar, the plate of a cell dividing toward three poles. Compare the sizes and shapes of the nearby nuclei."},
       {id:'adrenal-invasion',t:"Capsular invasion",x:-44,y:664.05,w:5000,pl:0,
         s:"Trace the pink capsule down from the top of the field. A tongue of tumor crosses the entire band and expands into the surrounding fat on the right."}
     ]}

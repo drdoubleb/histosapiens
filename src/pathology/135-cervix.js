@@ -31,7 +31,7 @@ register([
     'HSIL usually reflects a transforming high-risk HPV infection. In this CIN3, atypia extends through nearly the full thickness of the lining. Compare the preserved maturation in CIN1.',[
       ['CIN3 at the external os','Find the dark band around the left lip of the cervix beside the opening of the canal. Compare the paler squamous lining on the opposite lip and the glands higher in the canal.'],
       ['Full-thickness atypia','Crowded cells with little cytoplasm extend from the wavy base above to the surface below. Switch to CIN1 and compare the upper two thirds.'],
-      ['Loss of maturation','Dark irregular nuclei remain large relative to the scant cytoplasm even near the surface. Look for condensed groups of chromosomes in dividing cells well above the basal layer.'],
+      ['Loss of maturation','Dark irregular nuclei remain large relative to the scant cytoplasm even near the surface. Look for dark bars and clumps of condensed chromosomes in dividing cells well above the basal layer.'],
       ['Edge of the HSIL','Follow the dark epithelium to the left. The superficial cells flatten and become pale as normal maturation resumes. The surface and the basal contour continue across the junction.'],
       ['No stromal invasion','Even the deepest ridges remain part of the lining. Compare the pink stroma above them with the cords and detached nests at this site in invasive SCC.'],
       ['Block-positive p16','Strong nuclear and cytoplasmic staining forms a continuous brown band from the basal layer upward. Stromal cells remain blue. Compare the patchy pattern in CIN1.'],

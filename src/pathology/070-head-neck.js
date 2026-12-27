@@ -29,7 +29,7 @@ register([
         s:"Switch to Normal to find the pale space between the epithelium and the vocal ligament. In Early, narrow cords and separate nests occupy this space. Compare the intact ligament on the right with the same field in Advanced."},
       {id:'keratin-pearl',t:"Focal keratinization",x:1.8072,y:238.6055,w:231,pl:0,
         s:"A small pearl of laminated keratin sits within this nest. The surrounding cells flatten around it. Most of the smaller nests in this tumor lack a pearl."},
-      {id:'mitosis',t:"Mitosis in an invasive nest",x:2.1342,y:239.2472,w:123,pl:0,
+      {id:'mitosis',t:"Mitosis in an invasive nest",x:2.1374,y:239.2464,w:123,pl:0,
         s:"Look for two groups of condensed chromosomes in the dividing cell. Compare the large, variably shaped tumor nuclei with the small round lymphocytes in the adjacent stroma."}
     ]},
   {id:'glotticscc',name:'Advanced glottic squamous cell carcinoma',short:'Advanced glottic SCC',type:'Tumors',system:'Respiratory',detail:'Larynx · paraglottic spread',

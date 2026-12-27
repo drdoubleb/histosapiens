@@ -153,7 +153,7 @@ function ucCells(o,u,v,px,margin,room,label,pink){
     fit=cellInr(i,j,ucSize,ucJit,9612),r=mn(fit+0.9*a,4.2+3.3*a),
     grain=speck(u/3.6,v/3.9),round=fit+1.1;
   // A dying cell shrinks to a red body, which needs more room than a nucleus.
-  let dead=kind<0.008&&fit>3.6,h=0,m=0,c=1,s=0,free=r>1.9&&far<(dead?round:r)+px,wide=r*(0.6+0.36*b),lies=false;
+  let dead=kind<0.008&&fit>3.6,h=0,m=0,c=1,s=0,free=r>1.9&&far<(dead?round:kind>0.987?1.17*r:r)+px,wide=r*(0.6+0.36*b),lies=false,divides=false;
   if(free&&margin<44){
     const n=ucPlace(o,0,0,i,j);
     if(ucNew){
@@ -176,11 +176,11 @@ function ucCells(o,u,v,px,margin,room,label,pink){
   if(free){
     if(dead)h=nucl(dx,dy,2.2,1.8,c,s,px,2.95,0.06);
     else if(kind>0.987&&r>4.3&&!lies){
-      // Two plates of chromosomes drawing apart.
-      const t=(dx*c+dy*s)/r,q=(dy*c-dx*s)/r,
-        plate=hyp(abs(t)-0.41+0.3*q*q,0.4*q);
-      h=3.2*aa(r*(0.27-plate+0.15*speck(t*4,q*6)),px);
-      if(far<r&&px<2)gLab=ucName+' · mitotic figure'
+      h=mitosis(dx*c+dy*s,dy*c-dx*s,mn(0.97*fit,mn(r,5.8)),h2(i,j,9650),px,2,mn(edge,margin));
+      divides=true;
+      if(far<r&&px<2)gLab=ucName+' · mitotic figure';
+      // Keratins leave the chromosomes free.
+      if(stainMode==='ck7'||stainMode==='ck20')m=nM
     }else{
       h=nucl(dx+0.62*speck(u/5.1,v/4.7),dy+0.55*speck(v/5.3,u/4.9),r,wide,c,s,px,
         1.5+0.95*kind,a>0.45?0.6+0.4*b:0.25+0.4*b);
@@ -190,6 +190,7 @@ function ucCells(o,u,v,px,margin,room,label,pink){
   const gap=line(edge,0.36,px+0.2),body=dead?sstep(0,1.2,mn(edge,round-far)):0;
   oH=mix(oH,mix(0.185-0.05*pink,0.06,body)+0.05*grain+0.08*tint+h,w)-0.07*w*(1-w);
   oE=mix(oE,mix(0.41+0.15*pink,1.1,body)+0.15*(b-0.5)+0.09*grain-0.1*mn(1,h)-0.13*gap,w);
+  if(divides)oE*=mix(1,mitClear,w);
   if(dead&&px<2&&body>0.5)gLab=ucName+' · apoptotic cell';
   if(immuneStain)ucMark(u-dx,v-dy,i,j,m,w,rim,situ)
 }

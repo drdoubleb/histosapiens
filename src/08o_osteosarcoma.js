@@ -105,13 +105,10 @@ function osBig(x,y,o,probe,px){
   const body=aa(2.8-d+0.7*speck(x/3,y/3),px+1.2);
   oE=mix(oE,0.37+0.25*z,body);oH=mix(oH,0.16+0.04*t,body);
   if(kind===2){
-    // Irregular groups of condensed chromosomes with no nuclear rim.
     // Some figures have three poles, others divide along one axis.
-    const tri=z<0.43,a=abs(v+0.13*u),b=tri?mx(u,0.866*a-0.5*u):abs(u),
-      f=tri?(u>=b?a:abs(0.5*a+0.866*u)):a,
-      n=speck(u*0.83,v*0.91),arm=hyp(b-(tri?4.63:3.74)-z+0.063*f*f,(tri?0.46:0.34)*f),
-      m=aa(1.49-arm+1.23*n+0.4*sin(f*4.7+2.2*b),px);
-    oH+=(2.99+0.75*n)*m;oE=mix(oE,0.13,m);
+    const tri=z<0.43;
+    oH+=mitosis(u,v,tri?7:6.3,h2(i,j,33924),px,tri?3:2);
+    oE=mix(oE*mitClear,0.13,nM);
     if(d<0)gLab=tri?'Osteosarcoma · atypical mitosis':'Osteosarcoma · mitotic figure'
   }else{
     const w=u/r,b=v/(r*(0.52+0.29*z))+0.22*sin(4*w+8*t),

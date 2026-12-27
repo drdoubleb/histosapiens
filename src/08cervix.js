@@ -141,7 +141,7 @@ function cervicalMaturation(e,d,z,j,px,side,edge){
   gLab=third>0?'CIN1 · lower third atypia':'CIN1 · maturing squamous cells';
   oH=mix(0.284,0.17+0.11*koil+0.326*crowd,inside);
   oE=mix(normalE-0.045,0.53-0.2*f-0.06*koil-0.18*crowd,inside);oY=0.035*atypia*(1-w);
-  let nucleus=0,rim=0,space=0;
+  let nucleus=0,rim=0,space=0,clearing=1;
   if(w){
     cervicalSeed(vI,vJ);
     const i=vI,k=vJ,dx=vDx,dy=vDy,grain=speck(d/5,z/5),
@@ -157,8 +157,9 @@ function cervicalMaturation(e,d,z,j,px,side,edge){
     if(clear&&r>1.2){
       if(h2(i,k,12112)>0.983&&cervicalSide(a,b)>160&&
         b>0.7*cervicalBase(e.tK+e.tD*(1000*e.aJ-a),sstep(0,480,a))){
-        nucleus=aa(r*(0.28-hyp(abs(dx/r)-0.46+0.26*dy*dy/(r*r),0.39*dy/r)+0.14*grain),px);
-        h=3.35*nucleus;
+        const angle=PI*h2(i,k,12115),c=cos(angle),s=sin(angle);
+        h=mitosis(dx*c+dy*s,dy*c-dx*s,mx(3.6,mn(fit-0.25,3.4+h2(i,k,12105))),h2(i,k,12116),px,2,vBS);
+        nucleus=nM;clearing=mitClear;
         if(px<2&&vF<r)gLab='CIN1 · mitotic figure'
       }else{
         const angle=atypia*PI*h2(i,k,12114);
@@ -169,7 +170,7 @@ function cervicalMaturation(e,d,z,j,px,side,edge){
     }
     rim=line(vBS,0.46,px);
     oH=mix(oH,0.078+0.033*grain+h-0.052*space+0.083*atypia,w)-(0.062+0.11*atypia)*w*(1-w);
-    oE=mix(oE,mix(mix(normalE,0.59-0.21*f-0.15*crowd,inside)+0.21*(h2(i,k,12106)-0.5)+0.12*grain+0.24*halo,0.043,space)-0.17*rim,w);
+    oE=mix(oE,mix(mix(normalE,0.59-0.21*f-0.15*crowd,inside)+0.21*(h2(i,k,12106)-0.5)+0.12*grain+0.24*halo,0.043,space)-0.17*rim,w)*mix(1,clearing,w);
     if(halo)gLab=pair?'CIN1 · binucleated koilocyte':'CIN1 · koilocyte'
   }
   if(immuneStain){
@@ -186,6 +187,13 @@ function cervicalClear(e,u,v,r,near){
   const a=sarc(e.sh,X,Y),d=(e.aJ-a)*1000,j=cervicalBase(e.tK+e.tD*a*1000,sstep(0,480,d));
   return j-z>1.6*r&&cervicalSide(d,z)>0
 }
+// Cells divide below the flattened surface and away from the normal margin. Ask
+// at the middle of the cell, so that no mitosis is cut.
+function cervicalDividing(e,u,v){
+  const X=(u-11000)/1000,Y=(883600-v)/1000,z=-1000*sdf(e.sh,X,Y);
+  return z>18&&(z>=430||sstep(148+126*sstep(290,35,z),0,
+    cervicalSide((e.aJ-sarc(e.sh,X,Y))*1000,z))<0.4)
+}
 function cervicalAtypia(e,u,v,px,invasive,near,margin,side,z,thickness,edge){
   const label=invasive?'Cervical SCC':pathOn('cin3')?'CIN3':'HSIL',
     w=det(px,1.05,5.5),tint=vnoise(u/52,v/61,12110)-0.5,
@@ -200,20 +208,20 @@ function cervicalAtypia(e,u,v,px,invasive,near,margin,side,z,thickness,edge){
   gLab=label+(invasive?' · invasive nest':' · high-grade squamous dysplasia');
   oH=mix(0.564+0.13*tint-0.10*pink,0.284,mature);
   oE=mix(0.323-0.1*tint+0.168*pink,normalE-0.045,mature);oY=0.044*(1-w)*(1-mature);
-  let nucleus=0,rim=0;
+  let nucleus=0,rim=0,clearing=1;
   if(w){
     const i=vI,j=vJ,dx=vDx,dy=vDy,fit=cellInr(i,j,10.6,0.67,12111),
       a=h2(i,j,12112),b=h2(i,j,12113),angle=mix(PI*h2(i,j,12114),u>0?PI/2:0,mature),
       r=mn(fit-0.16,mix(3.68+1.66*a,3,mature)),
       grain=speck(u/3.1,v/3.1);
     let h=0;
-    const inside=z>14&&margin>36&&side>40;
-    if(r>1.3&&vF<r+px&&(inside||cervicalClear(e,u-dx,v-dy,r,near))){
-      const c=cos(angle),s=sin(angle);
-      if(a>0.984&&r>3.2&&z>18&&mature<0.4){
-        const p=(dx*c+dy*s)/r,q=(dy*c-dx*s)/r;
-        nucleus=aa(r*(0.28-hyp(abs(p)-0.46+0.26*q*q,0.39*q)+0.14*grain),px);
-        h=3.35*nucleus;
+    const inside=z>14&&margin>36&&side>40,cycling=a>0.984&&fit>3.4;
+    if(r>1.3&&vF<(cycling?1.14*fit:r)+px&&(inside||cervicalClear(e,u-dx,v-dy,r,near))){
+      const divides=cycling&&cervicalDividing(e,u-dx,v-dy),
+        turn=divides?PI*h2(i,j,12114):angle,c=cos(turn),s=sin(turn);
+      if(divides){
+        h=mitosis(dx*c+dy*s,dy*c-dx*s,mn(0.95*(fit-0.16),5),h2(i,j,12116),px,2,mn(vBS,margin));
+        nucleus=nM;clearing=mitClear;
         if(px<2&&vF<r)gLab=label+' · mitotic figure'
       }else{
         h=nucl(dx+0.39*grain,dy,r,r*(0.67+0.32*b),c,s,px,mix(2.13+0.68*a,1.7,mature),0.19+0.37*b);
@@ -222,7 +230,7 @@ function cervicalAtypia(e,u,v,px,invasive,near,margin,side,z,thickness,edge){
     }
     rim=line(vBS,0.39,px);
     oH=mix(oH,mix(0.18+0.065*grain+0.11*tint,0.08,mature)+h,w)-0.21*w*(1-w);
-    oE=mix(oE,mix(0.435+0.22*pink,normalE,mature)+0.19*(a-0.5)+0.084*grain-0.11*nucleus-0.17*rim,w)
+    oE=mix(oE,mix(0.435+0.22*pink,normalE,mature)+0.19*(a-0.5)+0.084*grain-0.11*nucleus-0.17*rim,w)*mix(1,clearing,w)
   }
   if(immuneStain){
     cervicalStain(gX,gY,px,false,0,invasive,w,nucleus,rim);

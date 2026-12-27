@@ -22,7 +22,7 @@ register([
       {id:'microvascular-proliferation',t:"Microvascular proliferation",x:-26.321,y:46.595,w:176,pl:0,
         s:"Several small channels share thick, cellular walls in this glomeruloid tuft. Red cells help identify the individual lumina."},
       {id:'pleomorphism-and-mitosis',t:"Pleomorphism and mitosis",x:-26.518,y:46.56,w:139,pl:0,
-        s:"Find the two groups of condensed chromosomes at the center. Nearby tumor nuclei vary in size, contour and staining intensity against a fine fibrillary background."}
+        s:"Find the dark metaphase plate at the center, a bar of condensed chromosomes with a ragged edge. Nearby tumor nuclei vary in size, contour and staining intensity against a fine fibrillary background."}
     ]},
   {id:'med',name:'Medulloblastoma',short:'Medulloblastoma',type:'Tumors',system:'Nervous',detail:'Classic histology',
     aliases:'embryonal brain tumor posterior fossa cerebellum cerebellar vermis fourth ventricle small round blue cells Homer Wright rosettes neuropil',
@@ -39,7 +39,7 @@ register([
       {id:'homer-wright-rosette',t:"Homer Wright rosette",x:42.05,y:126.07,w:202,pl:1,
         s:"Tumor cells surround a pink fibrillary core of neuropil. Compare this solid center with the lumen of the capillary to the lower left, which contains a red cell."},
       {id:'mitotic-activity',t:"Mitotic activity",x:41.907,y:126.294,w:105,pl:1,
-        s:"Two groups of condensed chromosomes are separating at the center. Look for a second mitotic figure to the right."},
+        s:"Two groups of condensed chromosomes are separating at the center. In a second dividing cell to the right, the chromosomes still form one dark clump."},
       {id:'apoptotic-bodies',t:"Apoptotic bodies",x:41.896,y:126.078,w:92,pl:1,
         s:"Three dense fragments of a nucleus lie in a small rim of pink cytoplasm at the center. Apoptosis and frequent mitoses reflect rapid cell turnover."}
     ]},
@@ -53,8 +53,8 @@ register([
         s:"Rounded nodules stand out against darker bands of densely packed tumor cells. Compare the shape and spacing of the islands across the field."},
       {id:'neuronal-differentiation',t:"Neuronal differentiation",x:-38.164,y:125.957,w:323,pl:0,
         s:"In the upper left, uniform round nuclei lie in a fine pink mesh of neuropil. Compare these differentiating cells with the more crowded, angular nuclei in the lower right."},
-      {id:'internodular-mitosis',t:"Internodular mitosis",x:-38.209,y:126.037,w:117,pl:0,
-        s:"Look for two groups of condensed chromosomes at the center. Mitotic figures are more common in the primitive cells between nodules."},
+      {id:'internodular-mitosis',t:"Internodular mitosis",x:-38.2073,y:126.0387,w:117,pl:0,
+        s:"At the center, condensed chromosomes form a ring, a metaphase plate seen from one pole. Mitotic figures are more common in the primitive cells between nodules."},
       {id:'internodular-reticulin',t:"Internodular reticulin",stain:'reticulin',x:-38.06,y:125.98,w:918,pl:0,
         s:"Silver stains a network of fibers between the nodules. Switch to H&E in this field to see how the reticulin-free areas match the pale islands."}
     ]}

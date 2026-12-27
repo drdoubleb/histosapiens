@@ -32,14 +32,13 @@ function melCells(x,y,px,pigment,ready=false){
     fine=det(px,0.45,2.65),grain=fine?speck(x*0.73,y*0.73):0,
     edge=sstep(-0.04,1.78,melRim+0.5*grain);
   oH=0.081+0.075*edge*b;oE=0.28+(0.031+0.19*q)*edge+0.085*grain;oY=0;
-  let mask=0;
+  let mask=0,free=1;
   if(room>5.48&&h2(i,j,3286)<0.0034){
-    // Condensed chromatids parting in anaphase, without a nuclear rim.
-    const t=v+0.17*u,p=abs(u)-2.6+0.058*t*t,
-      n=speck(u*0.91,t*0.94),gap=1.78-hyp(p-0.58*n,0.44*t);
-    mask=aa(gap+0.81*n+0.34*sin(4.3*t+2*u),px);
-    oH+=(2.8+0.63*n)*mask;oE+=0.11;
-    if(hyp(dx,dy)<5.2)gLab='Melanoma · mitotic figure'
+    oH+=mitosis(u,v,mn(room-0.3,5.6),h2(i,j,33922),px,2,melRim);
+    mask=nM;oE=(oE+0.11)*mitClear;
+    // Melanin keeps to the edge of a dividing cell.
+    free=sstep(4.2,8.4,hyp(dx,dy));
+    if(free<0.15)gLab='Melanoma · mitotic figure'
   }else if(hyp(dx,dy)<r+0.51*px){
     // A shallow fold in the nuclear contour, and often one or two
     // prominent pink nucleoli against open chromatin.
@@ -64,10 +63,10 @@ function melCells(x,y,px,pigment,ready=false){
     }
   }
   const amount=c01(pigment*1.49+1.15*(h2(i,j,3287)-0.61));
-  if(amount&&mask<1&&gLab!=='Melanoma · mitotic figure'){
+  if(amount&&free&&mask<1){
     const mottled=0.71*speck(x*0.35,y*0.35)+0.68*grain+0.74*speck(x*1.88,y*1.88),
       granules=sstep(0.71,1.75,mottled+0.91*amount+0.038*u),
-      t=(1-mask)*amount*edge*mix(0.21*amount,granules,fine);
+      t=(1-mask)*free*amount*edge*mix(0.21*amount,granules,fine);
     oY=(1.40+0.65*sstep(0.95,0.3,px))*t;oK=0.90*t;
     if(t>0.27)gLab='Melanoma · melanin'
   }

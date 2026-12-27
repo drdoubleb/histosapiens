@@ -63,11 +63,11 @@ function celiacEpi(g,px,gob,reach){
     colEpi(q,d,height,px,cw,0,seed,0.87,0,0);
     if(d<13&&px<3)oR+=0.6*sstep(0.43,0.74,vnoise(gX/1.2,gY/1.2,136))*det(px,1,3)
   }else if(z>8&&z<164&&h2(cell,seed,8541)<0.023){
-    // Condensed chromatin in the regenerating crypts.
-    const a=d-14.6,b=bkU,w=det(px,1,4.8),
-      m=aa(1.22-hyp(abs(a)-1.77,0.41*b)+0.56*speck(a*2,b*2),px);
-    oH+=0.07+mix(0.24,3.04*m,w);oE+=0.49;
-    gLab=m*w>0.5?CEL+'crypt mitosis':CEL+'hyperplastic crypt'
+    // A dividing cell of the regenerating crypt rounds up near the lumen. Its
+    // plate stands across the row, so that both daughters stay in the lining.
+    const w=det(px,1,4.8),h=mitosis(bkU*8/cw,d-14.6,3.6,h2(cell,seed,8544),px,2,4-abs(bkU)*8/cw);
+    oH+=0.07+mix(0.24,h,w);oE+=0.49*mix(1,mitClear,w);
+    gLab=mitNear&&w>0.5?CEL+'crypt mitosis':CEL+'hyperplastic crypt'
   }else{
     gLab=surface>0.5?CEL+'surface enterocyte':CEL+'hyperplastic crypt';
     colEpi(q,d,height,px,cw,gob*(1-0.42*reach),seed,0.53,0,iel);

@@ -10,7 +10,7 @@ function stic(t,z,px){
   if(edge<0){gOrg='Peritoneum';gLab='Peritoneal cavity';return true}
   gLab='STIC · atypical tubal epithelium';
   const w=det(px,1.35,6),fine=det(px,0.42,1.62);
-  let h=0,m=0,e=0;
+  let h=0,m=0,e=0,clear=1;
   if(w){
     // Offset layers of cells at different pitches lose their polarity.
     // The outer layer is present only in the taller tufts.
@@ -28,11 +28,9 @@ function stic(t,z,px){
           ca=cos(axis),sa=sin(axis),dx=u*ca+v*sa,dy=v*ca-u*sa,
           r=mn(0.94*mn(c,1120-c),3.53+2.69*size),short=r*(0.6+0.31*b);
         if(kind<0.037&&i>0&&i<count-1){
-          // Mitotic chromatin in two ragged groups.
-          const n=speck(dx,dy*1.4),gap=abs(dx)-2.1+dy*dy*0.045-0.38*n,
-            mass=aa(1.51-hyp(gap,dy*0.39)+0.78*n,px);
-          if(mass>0.5)gLab='STIC · mitotic figure';
-          h=mx(h,mass*3.2);
+          h=mx(h,mitosis(dx,dy,mn(r+0.4,4.9),h2(i,j,33925),px,2,edge));
+          if(mitNear)gLab='STIC · mitotic figure';
+          clear=mitClear;
           continue
         }
         const kink=0.096*(cos(0.85*dx+3*b)+0.8*sin(dy+2*kind)),open=h2(i,j,7519),
@@ -47,7 +45,7 @@ function stic(t,z,px){
   }
   // Match the average transmitted light as the nuclei become unresolved.
   oH+=0.102+mix(stainMode==='p53'?0.10:0.38,h*mix(0.83,1,fine),w);
-  oE+=0.41+w*(e+0.15*(vnoise(t/9,z/10,7520)-0.5));
+  oE+=mix(1,clear,w)*(0.41+w*(e+0.15*(vnoise(t/9,z/10,7520)-0.5)));
   if(stainMode==='p53')oMarker=mix(0.32,m*mix(0.88,1,fine),w);
   return true
 }

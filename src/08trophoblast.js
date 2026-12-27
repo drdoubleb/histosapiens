@@ -142,6 +142,7 @@ function trophoblastSite(x,y,px,d,o){
   // distance field in the middle of the canal belongs to both walls.
   const a=x+19450,b=y-849600,u=-0.837*a-0.547*b,z=d*1000,
     kind=o.path,ett=kind==='ett',psn=kind==='psn',cc=kind==='choriocarcinoma';
+  mitSite=trophoblastSite;mitO=o;
   if(z<(ett||cc?-645:0)||psn&&(z>=3600||abs(u)>4270)||abs(u)>14400||!curveAt(o.uterus.cv,x/1000,y/1000)||cvN>=0)return false;
   const tm=3600-400*sstep(7,0,cvS-21);
   let t=0,g=z,lining=false;

@@ -9,7 +9,9 @@ function pblFront(x,y){
   const deep=sMin(side,y-155350,375);
   return deep+288*(vnoise(x/217,y/164,13901)-0.5)+118*(vnoise(x/78,y/69,13902)-0.5)
 }
+function pblAfar(x,y,px,d,o){pblPalate(x,y,px,o)}
 function pblPalate(x,y,px,o){
+  mitSite=pblAfar;mitO=o;
   const u=x+71200,bulge=sstep(7100,350,abs(u));
   if(!bulge||y>161370-0.235*u)return false;
   // Translate the sampling point back to the oral roof. This preserves
@@ -43,6 +45,7 @@ function pblPalate(x,y,px,o){
     if(d> -90&&front< -138){gLab='Mucoperiosteum';fibro(x,y,px,0.7,632);return true}
   }
   const load=sstep(-138,145,front);
+  mitRoom=load;
   if(!load)return false;
   pblSheet(x,y,px,load,fatEdge);
   return true
@@ -98,6 +101,19 @@ function pblSpaces(x,y,px,room=0){
 // Choose an eccentric nuclear position and fit the ellipse against the
 // bisectors of its neighbours. A small cache spans adjacent rows of a tile.
 const pblSites=new Float64Array(128*9);
+// The shared bend lets neighboring cells turn together in loose sheets.
+function pblBendX(x,y){return 8*vnoise(x/59,y/47,13920)+2.6*vnoise(x/15,y/22,13921)}
+function pblBendY(x,y){return 10*vnoise(x/71,y/61,13922)+3*vnoise(x/18,y/16,13923)}
+// The density around a dividing cell, read in its middle. (a,b) lies there in
+// the bent sheet, (x,y) elsewhere in the cell on the slide.
+let pblKey=0,pblIn=null,pblNear=0;
+function pblAround(x,y,a,b,key){
+  if(pblKey!==key||pblIn!==mitO){
+    for(let n=0;n<6;n++){const X=a-pblBendX(x,y);y=b-pblBendY(x,y);x=X}
+    pblNear=mitosisRoom(x,y);pblKey=key;pblIn=mitO
+  }
+  return pblNear
+}
 function pblFit(i,j,k){
   const p=pblSites,h=hi(i,j,13915),a=TAU*h2(i,j,13916),c=cos(a),s=sin(a),z=h2(i,j,13917),
     scale=6.42+1.25*z,b=0.81+0.178*h2(i,j,13918),off=2.55*h2(i,j,13919);
@@ -120,13 +136,12 @@ function pblFit(i,j,k){
   p[k]=i;p[k+1]=j;p[k+2]=u;p[k+3]=v;p[k+4]=c;p[k+5]=s;p[k+6]=fit;p[k+7]=fit*b;p[k+8]=z
 }
 function pblBlast(x,y,px,load,fatEdge){
-  // The shared bend lets neighboring cells turn together in loose sheets.
-  const ax=x+8*vnoise(x/59,y/47,13920)+2.6*vnoise(x/15,y/22,13921),
-    ay=y+10*vnoise(x/71,y/61,13922)+3*vnoise(x/18,y/16,13923);
+  const ax=x+pblBendX(x,y),ay=y+pblBendY(x,y);
   if(load>0.84&&pblSpaces(ax,ay,px))return;
   unitBorder(0.6*ax-0.8*ay,0.8*ax+0.6*ay,16.1,0.72,13915,4.5,1);
   const i=vI,j=vJ,vx=vDx,vy=vDy,dist=vBS,t=h2(i,j,13924),p=pblSites,k=9*((i+19*j)&127);
-  if(load<1&&h2(i,j,13925)>load){
+  if(load<1&&h2(i,j,13925)>(t<0.109&&t>=0.076?
+    pblAround(x,y,ax-0.6*vx-0.8*vy,ay+0.8*vx-0.6*vy,1+i+65536+131072*(j+65536)):load)){
     gLab='Mucoperiosteum';fibro(x,y,px,0.69,632);return
   }
   if(p[k]!==i||p[k+1]!==j)pblFit(i,j,k);
@@ -151,12 +166,9 @@ function pblBlast(x,y,px,load,fatEdge){
   gLab=m>0.5?PBL+'plasmablast':PBL+'diffuse infiltrate';
   let nm=0;
   if(t<0.109&&a>5){
-    // A compact metaphase plate or two separating groups of chromosomes.
-    const coarse=speck(0.8*u+2.3*f,1.11*v),
-      d=(f<0.31?abs(u+0.22*v*(1-z))-1.96-z:u+0.04*v*v)+0.72*grain,
-      cond=aa(1.57+1.72*coarse+0.43*sin(v*3.9+u*1.64)-hyp(d,(0.34+0.18*z)*v),px);
-    oH+=2.79*cond;nm=cond;
-    if(m>0.5)gLab=PBL+'mitotic figure'
+    oH+=mitosis(u,v,mn(b+0.3,5.9),h2(i,j,33929),px,2,edge);nm=nM;
+    oE*=mitClear;
+    if(mitNear)gLab=PBL+'mitotic figure'
   }else if(t>0.963){
     oH+=nucl(u-1.7,v+z,1.82+f,2.11-0.81*z,1,0,px,2.91,0.16)+nucl(u+1.8,v+1.9*f,1.11+z,1.64,1,0,px,3.27,0.1);
     oH+=2.51*aa(0.67+0.89*f-hyp(u+2.1*z,v-2.3*z),px);

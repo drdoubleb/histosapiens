@@ -72,9 +72,9 @@ function dnMass(x,y,px,d,o){
         h=nucl(a,b,rad*0.94,rad*0.87,1,0,px,1.71,0.56);
         if(nM>0.52)gLab=DNMB+'differentiating cell'
       }else if(q<0.008&&rad>3.2){
-        const t=hyp(abs(a)-1.6+0.066*b*b,0.43*b);
-        h=3.6*aa(0.98-t+0.59*speck(a*2,b)+0.24*sin(5*b+a),px);
-        if(h>1.2)gLab=DNMB+'mitotic figure'
+        unitBorder(x+4.7*sin(y/23),y+4.1*sin(x/31),7.41,0.64,9735);
+        h=mitosis(a,b,mn(rad+0.4,4.1),h2(i,j,33925),px,2,vB);
+        if(mitNear)gLab=DNMB+'mitotic figure'
       }else h=medNuc(a,b,px,rad,rad*(0.7+0.21*q),z,q)
     }
     H=mix(H,0.203-0.117*pale+0.098*tint+h,cells)-0.104*cells*(1-cells)-0.054*cells*sstep(0.4,1.45,px);
