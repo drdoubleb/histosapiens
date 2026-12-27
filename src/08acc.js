@@ -139,15 +139,13 @@ function accCells(x,y,px,clear,w,shell,breach){
       voro(x,y,3.9,0.91,7336);
       e+=lipid*det(px,0.71,2.6)*(0.139-0.41*aa(1.42-vF,px))
     }
-    if(f<r+px&&r>2.62&&accChannel(cx,cy)>1.6+1.3*r&&(!shell||accRoom(cx,cy,shell,r))){
-      const t=h2(i,j,7337);
-      if(t<0.013&&r>5.14){
-        // Two or three ragged chromosome groups in anaphase.
-        const b=t<0.005?mx(u,0.866*abs(v)-0.5*u):abs(u),
-          l=t<0.005&&b>u?abs(0.5*abs(v)+0.866*u):abs(v),
-          m=aa(1.32-hyp(b-0.62*r+0.035*l*l,0.51*l)+0.94*speck(0.73*u,v)+0.35*sin(5*l+2*b),px);
-        h+=3.61*m;
-        if(m>0.36&&px<2&&!breach)gLab=ACC+(t<0.005?' · atypical mitosis':' · mitotic figure')
+    const t=h2(i,j,7337),divides=t<0.013&&r>5.14;
+    if(f<(divides?1.14*r:r)+px&&r>2.62&&accChannel(cx,cy)>1.6+1.3*r&&(!shell||accRoom(cx,cy,shell,r))){
+      if(divides){
+        // Some of the dividing cells have three poles.
+        h+=mitosis(u,v,mn(0.95*r,7),h2(i,j,33921),px,t<0.005?3:2,edge);
+        e*=mitClear;
+        if(mitNear&&px<2&&!breach)gLab=ACC+(t<0.005?' · atypical mitosis':' · mitotic figure')
       }else{
         const b=r*(0.65+0.31*z),
           n=nucl(u,v+0.91*q*sin(0.68*u+5*t),r,b,1,0,px,1.83+0.93*t,0.24+0.74*q);

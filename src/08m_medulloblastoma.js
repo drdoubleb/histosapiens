@@ -155,6 +155,12 @@ function medSeed(i,j,k,shift,o,d){
   const depth=d< -0.61?1000:medDepth(x,y,sdf(o.sh,x/1000,y/1000)),occ=h2(i,j,3174);
   if(depth<11||(occ>0.61||depth<154)&&occ>medDensity(x,y)*medLoad(x,y,depth,o))return;
   const kind=h2(i,j,3175),a=PI*h2(i,j,3176);
+  // A dividing cell keeps its neighbors at a distance.
+  if(kind>=0.004)for(let c=-1;c<2;c++)for(let b=-1;b<2;b++)if(h2(i+b,j+c,3175)<0.004){
+    const e=hi(i+b,j+c,3173);
+    if(hyp((i+b+0.5+0.5*((j+c)&1)+0.71*((e&65535)/65536-0.5))*7.4-u,
+      (j+c+0.5+0.71*((e>>>16)/65536-0.5))*7.4-v)<7.9)return
+  }
   p[k+2]=kind<0.004?3:kind<0.021?2:1;
   p[k+5]=cos(a);p[k+6]=sin(a);p[k+7]=h2(i,j,3177);p[k+8]=h2(i,j,3178)
 }
@@ -192,9 +198,7 @@ function medCells(x,y,px,o,fx,fy,clear,cs,sn,stretch,w,d){
         const f=hyp(dx,dy);
         if(f<4.46)gLab='Medulloblastoma · mitotic figure';
         e=mx(e,0.217*sstep(5.4,4.4,f));
-        const t=dy+0.14*dx,n=speck(0.66*dx+q,0.99*t);
-        const d=hyp(abs(dx)-2.13+0.079*t*t-0.4*n,0.38*t)-1.27;
-        h=mx(h,aa(-d+1.17*n+0.29*sin(4.71*t-dx),px)*(3.22+0.75*n))
+        h=mx(h,mitosis(dx,dy,4.1,h2(i,j,33923),px))
       }
     }
   }

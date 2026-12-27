@@ -28,6 +28,7 @@ function testisTumors(junction){
     [5.61,962.8],[4.68,960.01],[5.22,956.93]],{x:5010,y:962490,i:25,j:4694});
 }
 function testisMass(x,y,px,d,o){
+  mitSite=testisMass;mitO=o;
   const ley=o.path==='leydig',emb=o.path==='embryonal',mixed=o.path==='mixed-gct';
   let depth=-1000*d;
   if(depth<570){

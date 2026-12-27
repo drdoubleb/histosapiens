@@ -1,3 +1,6 @@
+// Neighboring cells bend together.
+function tropBendX(x,y){return 24*vnoise(x/87,y/71,9904)+1.23*speck(x/14,y/14)}
+function tropBendY(x,y){return 27*vnoise(x/81,y/92,9905)+1.36*speck(y/15,x/15+31)}
 // Implantation-site intermediate trophoblast has abundant cytoplasm. The
 // chorionic-type cells of ETT are smaller, more uniform and closely packed.
 // Warp the entire cell lattice, including the nuclei and their stain masks.
@@ -14,27 +17,37 @@ function trophoblastCells(x,y,px,kind,room){
     M=hpl?(eps?0.722:ett?0.065:0.683):hcg?(ett?0.029:0.006):p63?0.171:ki?(ett?0.057:0.041):0;
   oH=H;oE=E;oMarker=M;
   if(!M)oY+=0.019*(1-w);
+  mitRoom=room;
   if(!detail)return;
   const size=eps?27:ett?15.6:22.7,seed=eps?9901:ett?9902:9903,
-    a=x+24*vnoise(x/87,y/71,9904)+1.23*speck(x/14,y/14),
-    b=y+27*vnoise(x/81,y/92,9905)+1.36*speck(y/15,x/15+31);
+    a=x+tropBendX(x,y),b=y+tropBendY(x,y);
   unitBorder(0.8*a-0.6*b,0.6*a+0.8*b,size,0.67,seed,0.305*size,1);
-  const i=vI,j=vJ,q=h2(i,j,9906),z=h2(i,j,9907),t=h2(i,j,9908),
-    border=mn(room,vBS),cleft=sstep(0.74,-0.49,border),rim=line(abs(border-0.92),0.52,px),
+  const i=vI,j=vJ,cx=vDx,cy=vDy,far=vF,side=vBS,
+    q=h2(i,j,9906),z=h2(i,j,9907),t=h2(i,j,9908),cycling=h2(i,j,9909),
+    reach=cellInr(i,j,size,0.67,seed)-0.74,
+    multi=!ett&&reach>7.55&&z<(eps?0.49:0.067);
+  // Mitoses are scarce in both tumors, more so in PSTT.
+  let divides=!eps&&!multi&&t>0.09&&reach>3.65&&(ett?cycling>0.0047&&cycling<0.0056:cycling<0.0007);
+  if(divides){
+    // Find the middle of the cell on the slide.
+    const A=a-0.8*cx-0.6*cy,B=b+0.6*cx-0.8*cy;
+    let X=x+A-a,Y=y+B-b;
+    for(let n=0;n<6;n++){const p=A-tropBendX(X,Y);Y=B-tropBendY(X,Y);X=p}
+    divides=mitosisFits(X,Y,2*(i+65536+131072*(j+65536))+(ett?1:0),ett?6:7.4)
+  }
+  // A dividing cell is round. Its corners draw back from the neighbors.
+  const border=mn(room,divides?sMin(side,mx(0.53*size,1.29*(reach+0.74))-far,2.4):side),cleft=sstep(0.74,-0.49,border),rim=line(abs(border-0.92),0.52,px),
     grain=speck(x/4.7,y/5.1),pale=ett?sstep(0.12,0.87,q):q;
   let e=(eps?0.69:ett?0.547:0.625)-(ett?0.367:0.228)*pale+0.158*field
     +0.12*grain+0.119*rim;
   e=mix(e,0.126,0.77*cleft);
   oE=mix(E,e,detail);
   if(!w)return;
-  const reach=cellInr(i,j,size,0.67,seed)-0.74,
-    multi=!ett&&reach>7.55&&z<(eps?0.49:0.067),
-    cycling=h2(i,j,9909),mitosis=!eps&&!multi&&cycling<(ett?0.006:0.004),
-    pos=p63?h2(i,j,9910)<0.944:ki&&cycling<(ett?0.204:0.147);
+  const pos=p63?h2(i,j,9910)<0.944:ki&&cycling<(ett?0.204:0.147);
   let nucleus=0,cover=0,nucleolus=0;
   if(t>0.09&&room>0.25){
     const angle=TAU*h2(i,j,9911),c=cos(angle),s=sin(angle),
-      u=vDx*c+vDy*s,v=vDy*c-vDx*s;
+      u=cx*c+cy*s,v=cy*c-cx*s;
     if(multi){
       // Fit two to four nuclei inside one continuous cytoplasmic margin.
       // Their arrangement and individual shapes vary together with cell size.
@@ -51,11 +64,10 @@ function trophoblastCells(x,y,px,kind,room){
     }else{
       const r=mn(reach,ett?4.37+0.85*t:eps?4.78+2.42*t:5.08+4.22*t*t),
         l=r*(ett?0.86+0.13*z:0.68+0.31*q);
-      if(mitosis&&r>3.65){
-        // Opposed clumps of condensed chromosomes in dividing tumor cells.
-        cover=aa(1.1+0.57*speck(u,1.3*v)+0.39*sin(5*v)-hyp(abs(u)-0.47*r+0.058*v*v,0.31*v),px);
-        nucleus=3.55*cover;
-        if(cover*w>0.42)gLab=ett?'ETT · mitotic figure':'PSTT · mitotic figure'
+      if(divides){
+        nucleus=mitosis(u,v,mn(reach,ett?4.37+0.85*t:5.05+1.24*t),h2(i,j,9918),px,2,border);
+        cover=nM;
+        if(mitNear&&w>0.42)gLab=ett?'ETT · mitotic figure':'PSTT · mitotic figure'
       }else{
         const shift=0.84*(reach-r)*(1-q),dx=u-shift+0.26*(z-0.5)*v,
           dy=v+(ett?0.11:0.39)*sin(u*0.71+7*q),
@@ -73,10 +85,11 @@ function trophoblastCells(x,y,px,kind,room){
   }
   // Soften cells against a fascicle or vessel. The same coverage limits
   // the nuclear counterstain, cytoplasmic hPL and nuclear markers.
-  const edge=sstep(0.25,4.9,room),m=cover*edge;
+  const edge=divides?1:sstep(0.25,4.9,room),m=cover*edge;
   oH=mix(H,0.059+0.043*(1-q)+nucleus*edge*(1-0.196*sstep(0.56,1.55,px)),w)
     -(p63?0.21:hpl&&!ett?0:ki?0.12:0.064)*w*(1-w);
   oE+=w*(0.72*nucleolus*edge-0.216*m);
+  if(divides)oE*=mix(1,mitClear,w);
   if(hcg){
     // Scattered positive cells in ETT and rare multinucleated cells
     // in PSTT. The same cell boundaries spare the nuclei in both stains.

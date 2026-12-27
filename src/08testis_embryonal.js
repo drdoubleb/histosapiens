@@ -29,6 +29,9 @@ function embryonalNucleus(u,v,a,b,z,q,t,edgeRoom,px){
   return nM*mx(0.084,chromatin(p,r,h,dens,mn(ves,0.7),base,px)+
     det(px,0.53,1.3)*(1.91*nucleolus-0.95*t*sstep(0.88,0.52,h)))
 }
+// Cells bend together in the sheet.
+function embryonalBendX(x,y){return 1.68*cos(y/9)+2.1*sin((x+y)/17)+4.45*speck(x/18,y/22)}
+function embryonalBendY(x,y,u){return 1.37*cos(u/8)+4.19*sin(u/29)+5.73*speck(y/25,x/18)}
 function embryonalField(x,y,px,room,label='Embryonal carcinoma · ',variant=''){
   const tone=vnoise(x/249,y/313,16242),embolus=variant==='embolus',
     // Necrosis lies within the embryonal portion of each primary.
@@ -58,6 +61,7 @@ function embryonalField(x,y,px,room,label='Embryonal carcinoma · ',variant=''){
       ripple=3.47*speck(x/8.7,y/9.21)+1.96*speck(y/4.12,x/5.14),
       wall=embolus?100:sMax(sMin(embryonalLumen(x,y)+9*(0.5-ducts),cleft,7)+ripple,11-mn(room,septum),7),
       space=mn(mn(room,gap),mn(septum,wall));
+    mitRoom=space;
     if(septum<0){
       if(vessel<0&&septum< -1.7){
         blood(x,y,px);oR*=sstep(0,-1.21,vessel)*sstep(-1.7,-3.1,septum);gLab=label+'vessel'
@@ -81,22 +85,28 @@ function embryonalField(x,y,px,room,label='Embryonal carcinoma · ',variant=''){
     }else{
       if(wall<17)gLab=label+'glandular lining';
       if(fine){
-        const u=x+1.68*cos(y/9)+2.1*sin((x+y)/17)+4.45*speck(x/18,y/22),
-          v=y+1.37*cos(u/8)+4.19*sin(u/29)+5.73*speck(y/25,x/18);
+        const u=x+embryonalBendX(x,y),v=y+embryonalBendY(x,y,u);
         unitBorder(u,v,12.97,0.64,16250,2.18,1);
         const i=vI,j=vJ,z=h2(i,j,16251),q=h2(i,j,16252),t=h2(i,j,16255),
           group=sstep(0.19,0.86,vnoise(x/38,y/41,16256)),
           a=5.73+4.47*z+2.41*(group-0.45),b=a*(0.47+0.44*q),
           theta=PI*(0.52*h2(i,j,16253)+vnoise((x-vDx)/46,(y-vDy)/36,16259)),
           ca=cos(theta),sa=sin(theta),du=vDx*ca+vDy*sa,dv=vDy*ca-vDx*sa,
-          boundary=mn(space,vB),clear=sstep(0.25,3.29,space),
-          dividing=q>0.979&&cellInr(i,j,12.97,0.64,16250)>5.04&&space>4,
-          hn=dividing?gbmMitosis(du,dv,px,z):embryonalNucleus(du,dv,a,b,z,q,t,vBS,px),
-          mask=clear*(dividing?c01(hn):nM);
+          boundary=mn(space,vB),clear=sstep(0.25,3.29,space),side=vBS;
+        let dividing=q>0.9745&&cellInr(i,j,12.97,0.64,16250)>5.04;
+        if(dividing){
+          // Find the middle of the cell on the slide.
+          const U=u-vDx,V=v-vDy;
+          let X=x,Y=y;
+          for(let n=0;n<7;n++){const p=U-embryonalBendX(X,Y);Y=V-embryonalBendY(X,Y,U);X=p}
+          dividing=mitosisFits(X,Y,i+65536+131072*(j+65536),6.7)
+        }
+        const hn=dividing?mitosis(du,dv,4.7+0.9*z,h2(i,j,33928),px,2,mn(space,side)):embryonalNucleus(du,dv,a,b,z,q,t,side,px),
+          mask=clear*nM;
         if(dividing)gLab=label+'mitotic figure';
         // A few pale clefts between the cells interrupt the darker sheets.
         const pale=(1-mask)*sstep(0.18,0.73,speck(x/8.73,y/7.18)+0.23*q-0.29*group);
-        oE=(0.175+0.118*tone+0.179*q+0.157*secFibre*speck(x,y)+0.18*mask)*(1-0.92*pale);
+        oE=(0.175+0.118*tone+0.179*q+0.157*secFibre*speck(x,y)+0.18*mask)*(1-0.92*pale)*(dividing?mitClear:1);
         oH=(0.086+0.111*tone+0.196*group+0.053*dying)*(1-pale)+hn*clear;
         if(oct)oMarker=mask*(0.56+0.64*q);
         if(cd){

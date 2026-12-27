@@ -107,7 +107,11 @@ function mucosalNests(oral){
   // the same displaced boundary in the cell coordinates used below.
   const compression=u=>sstep(175,330,oral?mn(u+2800,2040-u):1500-abs(u))*
     sstep(8,34,read(outer,u)-read(cap,u));
-  return {edge,sh,compression,flat:(u,v)=>v+read(cap,u)+27*compression(u),
+  // Cells divide below the flattened surface and away from the shoulders, where
+  // they still mature.
+  const calm=(u,v)=>v+read(cap,u)>24&&
+    sstep(164,0,sccShoulder(oral,u,v))*(0.22+0.67*sstep(oral?165:111,30,v))<0.4;
+  return {edge,sh,compression,calm,flat:(u,v)=>v+read(cap,u)+27*compression(u),
     depth:(u,v)=>v+read(outer,u),end:(u,v)=>mn(edge(u,v),sccShoulder(oral,u,v))}
 }
 
@@ -212,7 +216,7 @@ function mucosalSCC(x,y,px,d,o){
     mature=transition*(0.22+0.67*upper);
   const rim=margin<55&&v<56?nests.compression(u)*(1-margin/55)**2:0;
   sccCells(u,v-27*rim,px,atEnd?0:margin,atEnd?nests.end:rim?nests.flat:edge,o.pearls,
-    dysplasia>0.5?'High-grade squamous dysplasia':'Squamous cell carcinoma · invasive nest',dysplasia,mx(mature,0.36*rim));
+    dysplasia>0.5?'High-grade squamous dysplasia':'Squamous cell carcinoma · invasive nest',dysplasia,mx(mature,0.36*rim),nests.calm);
   if(rim){
     const pink=rim*sstep(17,0,margin+3*squamousNoise(u/17,v/8));
     oH=mix(oH,0.09,pink);oE=mix(oE+0.26*rim,0.96,pink)

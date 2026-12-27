@@ -82,6 +82,8 @@ function chorioArtery(x,y,px,dx,dy,jag,tip,artery){
 // One continuous deeply eosinophilic syncytium wraps variable numbers
 // of individual, paler cells. Its many dark nuclei share cytoplasm and
 // lack proliferative staining. hPL is patchy. β-hCG outlines the cords.
+function chorioBendX(x,y){return 12*vnoise(x/57,y/48,10028)+0.62*speck(x/9,y/9)}
+function chorioBendY(x,y){return 13*vnoise(x/53,y/61,10029)+0.69*speck(y/8,x/8)}
 function chorioCells(x,y,px,room){
   const patch=vnoise(x/71,y/87,10025),fold=vnoise(x/32,y/37,10026),
     rim=16+31*(patch-0.5)+17*(fold-0.5)-room,
@@ -97,32 +99,38 @@ function chorioCells(x,y,px,room){
     E=sync?0.714:0.333,M=sync?(hcg?0.761:reactive?0.51:0):ki?0.195:p63?0.011:hpl?0.026:0;
   gLab=sync?'Choriocarcinoma · syncytiotrophoblast':'Choriocarcinoma · cytotrophoblast';
   oH=H;oE=E+0.102*(patch-0.5);oMarker=M;
+  mitRoom=sync?-1:bound;
   if(!detail)return;
-  const tx=x+12*vnoise(x/57,y/48,10028)+0.62*speck(x/9,y/9),
-    ty=y+13*vnoise(x/53,y/61,10029)+0.69*speck(y/8,x/8),
+  const tx=x+chorioBendX(x,y),ty=y+chorioBendY(x,y),
     size=sync?10.2:17.9,seed=sync?10030:10031;
   if(sync)voro(tx,ty,size,0.63,seed);
   else unitBorder(0.81*tx-0.587*ty,0.587*tx+0.81*ty,size,0.63,seed,4.43,1);
-  const i=vI,j=vJ,q=h2(i,j,10032),t=h2(i,j,10033),cycle=h2(i,j,10034),
-    intermediate=!sync&&t<0.21,
-    grain=speck(x/4.1,y/4.1),
-    border=sync?bound:mn(bound,vBS),
+  const i=vI,j=vJ,cx=vDx,cy=vDy,far=vF,side=vBS,
+    q=h2(i,j,10032),t=h2(i,j,10033),cycle=h2(i,j,10034),
+    intermediate=!sync&&t<0.21,reach=cellInr(i,j,size,0.63,seed),
+    grain=speck(x/4.1,y/4.1);
+  let divides=!sync&&cycle<0.041&&t<0.96&&reach>4.6;
+  if(divides){
+    // Find the middle of the cell on the slide.
+    const A=tx-0.81*cx-0.587*cy,B=ty+0.587*cx-0.81*cy;
+    let X=x+A-tx,Y=y+B-ty;
+    for(let n=0;n<6;n++){const p=A-chorioBendX(X,Y);Y=B-chorioBendY(X,Y);X=p}
+    divides=mitosisFits(X,Y,-1-i-65536-131072*(j+65536),6)
+  }
+  const border=sync?bound:mn(bound,divides?sMin(side,mx(0.56*size,1.38*reach)-far,4):side),
     inter=sstep(0.8,-0.55,border),
     cyt=sync?0.779+0.19*(fold-0.5):intermediate?0.568+0.12*q:0.207+0.219*q;
   if(intermediate)gLab='Choriocarcinoma · intermediate trophoblast';
   oE+=detail*(cyt-E+0.14*grain+0.13*line(abs(border-0.93),0.49,px)-0.189*inter);
   if(!w)return;
-  const reach=cellInr(i,j,size,0.63,seed),
-    ang=PI*h2(i,j,10035),co=cos(ang),si=sin(ang),
-    u=vDx*co+vDy*si,v=vDy*co-vDx*si;
+  const ang=PI*h2(i,j,10035),co=cos(ang),si=sin(ang),
+    u=cx*co+cy*si,v=cy*co-cx*si;
   let n=0,m=0,dot=0;
   if(t<(sync?0.87:0.96)&&bound>0){
     const r=mn(reach,sync?3.58+2.03*q:5.3+3.7*t),b=r*(sync?0.66+0.22*q:0.77+0.19*q);
-    if(!sync&&cycle<0.033&&r>4){
-      const f=abs(v),a=q<0.33?mx(u,0.866*f-0.5*u):abs(u),
-        d=q<0.33&&a>u?abs(0.5*f+0.866*u):f;
-      m=aa(1.29+0.85*speck(u,v)+0.36*sin(4*d)-hyp(a-r*0.53+0.071*d*d,0.33*d),px);
-      n=3.47*m;if(m*w>0.44)gLab='Choriocarcinoma · mitotic figure'
+    if(divides){
+      n=mitosis(u,v,mn(reach-0.5,5+1.7*t),h2(i,j,10038),px,q<0.33?3:2,border);
+      m=nM;if(mitNear&&w>0.44)gLab='Choriocarcinoma · mitotic figure'
     }else{
       n=nucl(u+0.32*v*(q-0.5),v+0.39*sin(u*0.87+6*q),r,b,1,0,px,
         sync?2.81+0.63*t:2.09+0.51*q,sync?0.18:0.62+0.17*q);
@@ -133,8 +141,9 @@ function chorioCells(x,y,px,room){
       }
     }
   }
-  m*=edge;
-  oH=mix(H,0.072+0.054*q+n*edge*(1-0.18*sstep(0.59,1.79,px)),w)-(ki?0.18:0.074)*w*(1-w);
+  if(divides)oE*=mix(1,mitClear,w);
+  else{m*=edge;n*=edge}
+  oH=mix(H,0.072+0.054*q+n*(1-0.18*sstep(0.59,1.79,px)),w)-(ki?0.18:0.074)*w*(1-w);
   oE+=w*(0.78*dot*edge-0.23*m);
   if(!sync&&(p63||ki)){
     const positive=ki?cycle<0.78:!intermediate&&h2(i,j,10036)<0.067;

@@ -58,7 +58,7 @@ function sccPearl(u,v,px,r,d){
 // margin and edge(u,v) are positive on the epithelial side. Check the
 // centre of each candidate nucleus, including where two boundaries meet.
 // 0 invasive, 1 dysplastic, 2 pale, more uniform keratoacanthoma cells.
-function sccCells(u,v,px,margin,edge,pearls,label,mode=0,mature=0){
+function sccCells(u,v,px,margin,edge,pearls,label,mode=0,mature=0,calm=null){
   gLab=label;
   let gap=1e6,near;
   for(let i=0;i<pearls.length;i++){
@@ -77,31 +77,33 @@ function sccCells(u,v,px,margin,edge,pearls,label,mode=0,mature=0){
   if(!w)return;
   const size=ka?17.8:12.85;
   unitBorder(u,v,size,0.81,9412,2.7);
-  const z=h2(vI,vJ,9413),f=h2(vI,vJ,9414),kind=h2(vI,vJ,9415),
-    fit=cellInr(vI,vJ,size,0.81,9412)-0.24,
-    a=mn(fit,ka?2.9+1.1*z:mix(3.25+2.74*z+0.48*outer,2.88,mature)),dx=vDx,dy=vDy,
-    x=u-dx,y=v-dy,grain=speck(u/3.8,v/4.1);
-  // The edge test may itself query a different Voronoi cell.
-  const radius=vF,i=vI,j=vJ;
+  // The tests below may themselves query a different Voronoi cell.
+  const radius=vF,i=vI,j=vJ,dx=vDx,dy=vDy,x=u-dx,y=v-dy,
+    z=h2(i,j,9413),f=h2(i,j,9414),kind=h2(i,j,9415),fit=cellInr(i,j,size,0.81,9412)-0.24,
+    // Decided at the middle of the cell, so that no mitosis is cut.
+    cycling=!ka&&kind>0.981&&fit>3.5&&(!calm||calm(x,y)),
+    a=mn(fit,cycling?3.25+2.74*z:ka?2.9+1.1*z:mix(3.25+2.74*z+0.48*outer,2.88,mature)),
+    grain=speck(u/3.8,v/4.1);
   let h=0,clear=margin>17||edge(x,y)>a+0.48;
   if(clear&&gap<17){
     const t=x-near[0],b=y-near[1];
     clear=pearlDepth(t,b,near[2])>16+1.32*a
   }
-  const red=!ka&&mature<0.4&&kind<0.041&&fit>3&&clear;
-  if(a>1.36&&clear&&radius<a+px){
-    const angle=PI*h2(i,j,9416)*(1-mature),c=cos(angle),s=sin(angle);
+  const red=!ka&&mature<0.4&&kind<0.041&&fit>3&&clear,
+    // A dividing cell is round. Its corners draw back from the neighbors.
+    divides=cycling&&clear,
+    side=divides?sMin(vBS,mx(0.53*size,1.29*fit)-radius,2):vBS;
+  mitClear=1;
+  if(a>1.36&&clear&&radius<(divides?1.14*fit:a)+px){
+    const angle=PI*h2(i,j,9416)*(divides?1:1-mature),c=cos(angle),s=sin(angle);
     if(red)h=nucl(dx,dy,2,1.68,c,s,px,2.85,0.08);
-    else if(!ka&&mature<0.4&&kind>0.981&&a>3.5){
-      // Two groups of condensed chromosomes with no nuclear envelope.
-      const t=(dx*c+dy*s)/a,b=(dy*c-dx*s)/a,
-        arm=hyp(abs(t)-0.43+0.32*b*b,0.43*b);
-      h=3.1*aa(a*(0.272-arm+0.161*speck(t*4,b*6)),px);
+    else if(divides){
+      h=mitosis(dx*c+dy*s,dy*c-dx*s,mn(0.94*fit,mn(a+0.5,5.6)),h2(i,j,33923),px,2,mn(mn(side,margin),gap));
       if(radius<a&&px<2)gLab=(mode>0.5?label:'Squamous cell carcinoma')+' · mitotic figure'
     }else h=nucl(dx,dy,a,a*(ka?0.84:mix(0.57+0.39*f,0.62,mature)),c,s,px,ka?1.86:1.72+0.84*z,ka?0.49:0.18+0.71*f)
   }
   // Pale intercellular spaces crossed by fine cytoplasmic bridges.
-  const rim=line(vBS,ka?0.48:0.59,px+0.24),
+  const rim=line(side,ka?0.48:0.59,px+0.24),
     bridge=det(px,0.34,0.95)*sstep(0.13,0.48,speck(u*1.24,v*1.24)),
     eos=ka?0.31+0.107*outer:mix(0.587-0.152*outer,0.638,mature),
     base=ka?0.043+0.117*outer:mix(0.127+0.106*outer,0.101,mature);
@@ -109,6 +111,7 @@ function sccCells(u,v,px,margin,edge,pearls,label,mode=0,mature=0){
   const body=red?sstep(0,1.15,mn(vBS,fit+1.4-radius)):0;
   oH=mix(oH,mix(base,0.056,body)+0.052*grain+0.066*tint+h,w)-0.084*w*(1-w);
   oE=mix(oE,mix(eos,1.14,body)+0.22*(z-0.5)+0.1*grain-0.13*mn(1,h)+rim*(ka?0.17:0.29*bridge-0.25),w);
+  if(divides)oE*=mix(1,mitClear,w);
   if(red){
     oR=0.25*w*body;
     if(px<2&&body>0.5)gLab=(mode>0.5?label:'Squamous cell carcinoma')+' · dyskeratosis'

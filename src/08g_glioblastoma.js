@@ -141,7 +141,7 @@ function gbmTissue(x,y,px,patch,palisade,load,host,gap){
   const fine=det(px,4,8);
   if(fine&&!gbmSites)gbmSites=new Float64Array(512*9);
   const data=gbmSites,col=floor(x/10.6),row=floor(y/10.6);
-  let nuclear=0,soft=0;
+  let nuclear=0,soft=0,clear=1;
   for(let j=row-1;j<=row+1;j++)for(let i=col-1;i<=col+1;i++){
     const key=hi(i,j,2918),slot=(key&511)*9;
     const cx=(i+0.5+0.81*((key&65535)/65536-0.5))*10.6,
@@ -165,12 +165,15 @@ function gbmTissue(x,y,px,patch,palisade,load,host,gap){
       t=v+bend+irregular*b*sin(0.78*u+11*z);
     const soma=sstep(1.59,0.72,hyp((u+1.55)/a,t/(b+0.58)))*sstep(125,85,d2);
     oE+=w*fine*soma*(0.063+0.23*q);
-    if(kind===3)nuclear=mx(nuclear,gbmMitosis(u,v,px,z));
-    else{
+    if(kind===3){
+      nuclear=mx(nuclear,mitosis(u,v,4.7+0.9*z,h2(i,j,33923),px));clear=mitClear;
+      if(d2<30)gLab='Glioblastoma · mitotic figure'
+    }else{
       nuclear=mx(nuclear,nucl(u,t,a,b*(1+irregular*sin(u+z)),1,0,px,1.39+q*1.1,(1-z)*0.913));
       if(kind===2&&nM>0.5)gLab='Glioblastoma · pleomorphic glial cell'
     }
   }
+  if(clear<1)oE*=mix(1,clear,fine);
   oE+=0.18*soft*w*(1-fine);
   oH+=mix(soft,nuclear,fine)*w*(1-0.169*sstep(0.3,1.65,px)*w)
 }
@@ -190,21 +193,19 @@ function gbmSeed(x,y,i,j,data,slot){
     cxO=S.cortex;
     if(!cxClear(x,y,3.2))return
   }
-  const z=h2(i,j,2920),q=h2(i,j,2921),k=h2(i,j,2922);
+  const z=h2(i,j,2920),q=h2(i,j,2921),k=h2(i,j,2922),divides=k<0.0055&&pal<0.34;
+  // A dividing cell keeps its neighbors at a distance.
+  if(!divides)for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)if(h2(i+a,j+b,2922)<0.0055){
+    const key=hi(i+a,j+b,2918);
+    if(hyp((i+a+0.5+0.81*((key&65535)/65536-0.5))*10.6-x,(j+b+0.5+0.81*((key>>>16)/65536-0.5))*10.6-y)<9.4)return
+  }
   let angle=PI*h2(i,j,2923);
   // Elongated, closely packed nuclei fan away from necrosis.
   if(z<pal)angle=atan2(gbmGap(x,y+9)-gap,gbmGap(x+9,y)-gap)+0.98*(k-0.5);
   const large=q>0.952&&pal<0.35,a=gbmLong(z,q,pal);
-  data[slot+2]=k<0.0055&&pal<0.34?3:large?2:1;
+  data[slot+2]=divides?3:large?2:1;
   data[slot+3]=a;data[slot+4]=gbmShort(a,q,k,pal);
   data[slot+5]=cos(angle);data[slot+6]=sin(angle);data[slot+7]=q;data[slot+8]=z
-}
-function gbmMitosis(u,v,px,z){
-  // Chromosomes separate into two ragged groups without a nuclear rim.
-  const a=abs(u)-2.41-0.61*z,r=v+0.26*u;
-  if(hyp(u,v)<5.9)gLab='Glioblastoma · mitotic figure';
-  const n=speck(0.76*u+3*z,r*1.08),arm=hyp(a+0.065*r*r-0.76*n,0.42*r)-1.72;
-  return (2.93+0.65*n)*aa(-arm+1.27*n+0.23*sin(4.1*r-1.3*u),px)
 }
 
 // A tuft is a lobulated knot of capillary profiles. Each lumen has

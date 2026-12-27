@@ -2,7 +2,7 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. The browser computes every pixel of the slide as you look at it. Only the illustrated guides use image files. At 40× the coronal slide would be about 25 terapixels. The page is about 2565 KB, or 950 KB compressed in transit.
+`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem and spinal cord. You can zoom from the whole section down to organs, glands, cells and chromatin. The browser computes every pixel of the slide as you look at it. Only the illustrated guides use image files. At 40× the coronal slide would be about 25 terapixels. The page is about 2572 KB, or 953 KB compressed in transit.
 
 This is a stylised teaching model. [Explore the pathology cases and compare matched fields](docs/pathology/README.md). [Compare the breast, endocrine glands, immune cells, peripheral nerves and vessels](docs/histology-review/README.md) in nine before-and-after plates. [Compare the vocal fold, gastric vessels, glands, renal blood and marrow](docs/slide-refinements/README.md) at matched magnifications. [Eight microscope comparisons](docs/refinements.md) show the ciliary body, eyelashes, retinal vessels, marrow, kidney, sweat duct and two bowel junctions. See the [illustrated guide to normal histology](docs/normal-histology.md) for ten before-and-after plates, exact field positions and the limits of the model. The [earlier review](docs/pre-pathology-review.md) also covers whole-body anatomy, zoom behaviour and navigation.
 
@@ -119,6 +119,8 @@ In [VHL](https://www.drdoubleb.com/histosapiens/#case=vhl&finding=pheo-sustentac
 The stain controls list the targets modeled for teaching. With **CD138** selected, choose **View esophagus** to see [epithelial staining](docs/pathology/cd138-epithelium.webp). Use your browser’s Back button to return to the marrow. Outside the listed targets, the absence of staining cannot be interpreted as a negative result.
 
 For [systemic AL amyloidosis](docs/pathology/README.md#systemic-al-amyloidosis), use **H&E**, **Congo red** and **Polarized** to follow the same deposits through all three views. Try [cross-cut cardiac muscle under crossed polarizers](https://www.drdoubleb.com/histosapiens/#case=amyloid&finding=pericellular-deposits&stain=polarized), then select **Normal**. The matched normal field stays under crossed polarizers. On a phone, the stain controls are also available with the menu closed.
+
+To see the phases of mitosis side by side, with tripolar divisions and an apoptotic cell for comparison, open [Mitotic figures](docs/pathology/README.md#mitotic-figures) in the guide.
 
 | Open a case | What to compare |
 | --- | --- |
@@ -579,6 +581,7 @@ For a hands-on introduction, open [Painting histology by numbers](https://www.dr
 | `src/assemble.cjs` | Reads the case modules and engine sources in the same order for the builder and debugger. |
 | `src/08a_aml.js` | Myeloblasts and marrow composition. |
 | `src/08aplastic.js` | Aplastic marrow with its residual cells and erythroid islands, and pancytopenia in the blood. |
+| `src/08_mitosis.js` | The dividing cell shared by all tumors and the crypts of celiac disease, in every phase and with two or three poles. Draws each figure whole or leaves it out. |
 | `src/08acc.js` | Adrenocortical carcinoma, residual gland, necrosis, atypical mitoses and capsular invasion. |
 | `src/08b_breast.js` | Invasive breast carcinoma, adjacent in situ disease and axillary spread. |
 | `src/08scc.js`, `08scc_mucosa.js`, `08scc_skin.js` | Squamous differentiation and invasion on the tongue, true vocal fold and forearm. Includes actinic keratosis and SCC in situ. |
@@ -720,6 +723,8 @@ Add the teaching material to a file in [src/pathology](src/pathology/) or start 
 **Large case data.** Build expensive contours on the first tile that needs them. At creation, call `retainFields(o,'contours')` once for an outline with a case ID in `o.path`. If the cache lives elsewhere, use `retainGeometry('id', release)` with a function that clears all its references. Rebuild from stable coordinates and seeds when those fields are empty. Keep shared normal anatomy separate. Extend [the memory test](tools/pathology-memory.js) for newly cached geometry. Render the case, visit two unrelated families, confirm release and check that returning reproduces the original pixels.
 
 **Where a lesion meets normal tissue.** Switch to Normal at the edge and at the deepest focus. Identify the structures the lesion replaces and those it pushes aside. For tumors and other lesions that occupy space, show the effect on adjacent structures when the anatomy warrants it. A mass can bow or flatten tubules, and an infiltrative tumor may trap a few of them in scar. Move the lumen, its contents and the lining together, including on special stains. Muscle fibers may bend or thin as tumor grows between them. Collagen and spindle cells can follow the outline of a nest, with lymphocytes extending into the surrounding tissue. Let those changes subside at different distances. Preserve abrupt boundaries when they are a feature of the disease. Inspect the transition both at low power and close enough to see individual nuclei.
+
+**Dividing cells.** Draw every mitosis with the shared `mitosis()` in [08_mitosis.js](src/08_mitosis.js). Its `z` sets the phase and the projections along the edge, and `room` is the distance to the border of the cell. Decide at the middle of each cell whether it divides, so that no figure is cut, and compare the number with published counts for the tumor. In a caption, name the phase that the field shows and add the finding to [the mitosis test](tools/tests/mitosis.js).
 
 **Matched normal anatomy.** A case can supply `normalCase` and `normalLabel` when the normal comparison needs a different specimen. The `accreta`, `increta`, `percreta`, `complete-mole`, `partial-mole`, `invasive-mole` and `chorioamnionitis` cases share the normal gravid section `placenta`. Each link retains the selected case, as in `case=increta&finding=wall-depth&normal=1`. Leaving the case restores the ordinary slide.
 

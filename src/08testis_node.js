@@ -10,6 +10,7 @@ function addEmbryonalNode(){
     {sex:1,path:'embryonal',reactive:true,hil:[31.06,762.12,0.6,-0.8]}))
 }
 function embryonalNode(x,y,px,d,o){
+  mitSite=embryonalNode;mitO=o;
   if(d>0){
     // Compress the immediately adjacent fat parallel to the capsule and
     // return to the native lobules before reaching the bowel serosa.

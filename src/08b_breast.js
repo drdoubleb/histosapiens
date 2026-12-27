@@ -166,7 +166,7 @@ function idcScar(x,y,px,o,label,den,depth){
 // against both the outside of the nest and any nearby lumen at its own
 // centre. The cache is independent of magnification and tile position.
 let idcCache=null;
-function idcNucleus(i,j,dx,dy,px,form,label,o){
+function idcNucleus(i,j,dx,dy,px,form,label,o,room){
   const F=idcCache,k=((i+17*j)&255)*7;
   if(F[k]!==i||F[k+1]!==j||F[k+2]!==form){
     const h=hi(i,j,2335),x=10.67*(i+0.5+0.79*((h&65535)/65536-0.5)),
@@ -181,11 +181,9 @@ function idcNucleus(i,j,dx,dy,px,form,label,o){
   const r=F[k+3];if(!r)return 0;
   const v=h2(i,j,2339),c=F[k+5],s=F[k+6],u=dx*c+dy*s,t=-dx*s+dy*c;
   if(r>4.8&&v<0.0035){
-    // Coarse paired masses of condensed chromosomes, without a rim.
-    const w=u<0?1:-1,p=u+2.38*w+0.053*t*t*w,
-      m=aa(1.48-hyp(p,0.34*t)+0.68*speck(u*0.45,t*1.3)+0.24*speck(u,t),px);
-    if(m>0.34)gLab=label+' · mitotic figure';
-    return 3.37*m
+    const n=mitosis(u,t,mn(0.88*r,5.5),h2(i,j,33923),px,2,room);
+    if(mitNear)gLab=label+' · mitotic figure';
+    return n
   }
   const z=h2(i,j,2340),n=nucl(u+0.063*t,t+(0.11*z-0.055)*(u*u-6),r,r*F[k+4],1,0,px,
     1.91+0.58*z,0.36+0.64*v);
@@ -203,9 +201,11 @@ function idcCells(x,y,px,form,label,o){
     if(!idcCache)idcCache=new Float64Array(256*7).fill(NaN);
     voro2(x,y,10.67,0.79,2335);
     const i=vI,j=vJ,a=vDx,b=vDy,f=vF2,r=vF,i2=wI,j2=wJ,a2=wDx,b2=wDy;
-    const first=idcNucleus(i,j,a,b,px,form,label,o);
-    h=f<7.4+px?mx(first,idcNucleus(i2,j2,a2,b2,px,form,label,o)):first;
-    e=0.443+0.126*(h2(i,j,2341)-0.5)-0.096*mn(1,h)-0.132*line(0.5*(f-r),0.42,px)
+    mitClear=1;
+    // The distance to the border between both cells.
+    const side=(f*f-r*r)/(2*hyp(a-a2,b-b2)),first=idcNucleus(i,j,a,b,px,form,label,o,side);
+    h=f<7.4+px?mx(first,idcNucleus(i2,j2,a2,b2,px,form,label,o,-side)):first;
+    e=(0.443+0.126*(h2(i,j,2341)-0.5)-0.096*mn(1,h)-0.132*line(0.5*(f-r),0.42,px))*mitClear
   }
   oH+=mix(slim?0.316:form<2?0.384:0.402,0.096+h*(1-0.123*sstep(0.53,1.41,px)),w)-0.098*w*(1-w);
   oE+=mix(slim?0.359:0.348,e,w);oY+=(slim?0.02:0.024)*(1-w)

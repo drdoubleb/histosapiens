@@ -124,6 +124,16 @@ function cutCornified(u,t,px,strength){
     const e=oE;oE=0;cornified(u,t+skSC,0,px);oE=mix(oE,e,strength)
   }
 }
+// Maturation persists at the shoulders and above the keratosis. Cells divide
+// below the surface, where they mature little.
+function cutMature(u,v,k,j,t){
+  const r=t/(t+j-v);
+  return mx((1-k)*sstep(1,0.68,r),u< -1100?sstep(0.701,0.44,r)*sstep(-1010,-1320,u):0)
+}
+function cutCalm(u,v){
+  const t=v-skSC+cutRise(u);
+  return t>18&&cutMature(u,v,cutField(u),cutBase(u),t)<0.4
+}
 function cutWall(x,y,px){
   const u=1000*sarc(S.body,x/1000,y/1000)-850800,v=-1000*sdf(S.body,x/1000,y/1000);
   gOrg='Skin';
@@ -139,9 +149,8 @@ function cutWall(x,y,px){
   const margin=mx(deep,(j-v)/hyp(1,skSlope));
   if(margin>0){
     const ak=u< -1100,inv=deep>0&&v>j,
-      label=inv?'Squamous cell carcinoma · invasive nest':ak?'Actinic keratosis':'SCC in situ',
-      mature=mx((1-k)*sstep(1,0.68,t/(t+j-v)),ak?sstep(0.701,0.44,t/(t+j-v))*sstep(-1010,-1320,u):0);
-    sccCells(u,v,px,mn(t*0.85,margin),cutEdge,CUT_PEARLS,label,sstep(280,92,v),mature);
+      label=inv?'Squamous cell carcinoma · invasive nest':ak?'Actinic keratosis':'SCC in situ';
+    sccCells(u,v,px,mn(t*0.85,margin),cutEdge,CUT_PEARLS,label,sstep(280,92,v),cutMature(u,v,k,j,t),cutCalm);
     return
   }
   // Fade the stromal response into the normal collagen texture.

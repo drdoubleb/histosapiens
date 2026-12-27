@@ -102,7 +102,7 @@ function hgTumor(x,y,px,d,o){
     const ep=hgField(x,y,o);
     if(ep>0){
       gLab=label+(solid<0.44?'papillary growth':solid>0.79?'solid growth':'fused papillae');
-      hgCells(x,y,px,o,label)
+      hgCells(x,y,px,o,label,ep)
     }else if(hgBase<0){
       const core=hgChannel<25&&rim>200;
       gLab=label+(core?'fibrovascular core':'desmoplasia');
@@ -154,7 +154,7 @@ function hgStroma(x,y,px,label,core,o){
 // Re-evaluate the epithelial limits at each cell center. The cache is
 // keyed by lesion as well as lattice site, independent of magnification.
 let hgFit=null;
-function hgNucleus(i,j,dx,dy,px,o,label){
+function hgNucleus(i,j,dx,dy,px,o,label,room){
   const k=((i+37*j)&255)*8,F=hgFit;
   if(F[k]!==i||F[k+1]!==j||F[k+2]!==o.hgKind){
     const h=hi(i,j,6364),x=(i+0.5+0.73*((h&65535)/65536-0.5))*11.8,
@@ -170,11 +170,10 @@ function hgNucleus(i,j,dx,dy,px,o,label){
   if(!r)return 0;
   const u=dx*F[k+4]+dy*F[k+5],v=dy*F[k+4]-dx*F[k+5],t=h2(i,j,6368),z=h2(i,j,6369);
   if(t<0.022&&r>4.21){
-    // Condensed chromosomes form rough parallel plates or three poles.
-    const a=abs(v),b=z<0.4?mx(u,0.866*a-0.5*u):abs(u),f=z<0.4&&b>u?abs(0.5*a+0.866*u):a,
-      m=aa(1.25-hyp(b-0.54*r+0.07*f*f,0.34*f)+0.72*speck(0.74*u,v)+0.37*sin(5*f+2*b),px);
-    if(m>0.31)gLab=label+(z<0.4?'atypical mitosis':'mitotic figure');
-    return 3.38*m
+    // Some of the dividing cells have three poles.
+    const n=mitosis(u,v,mn(r,6.3),h2(i,j,33923),px,z<0.4?3:2,room);
+    if(mitNear)gLab=label+(z<0.4?'atypical mitosis':'mitotic figure');
+    return n
   }
   const q=F[k+7],b=F[k+6]*r,
     n=nucl(u+0.22*v*(t-0.5),v+0.135*(z-0.5)*(u*u-5)+0.66*q*sin(0.83*u+7*t),
@@ -188,17 +187,22 @@ function hgNucleus(i,j,dx,dy,px,o,label){
   oE+=0.53*w;
   return n+1.59*w
 }
-function hgCells(x,y,px,o,label){
+// ep is the distance here to the edge of the epithelium.
+function hgCells(x,y,px,o,label,ep){
   const w=det(px,1.22,3.98);
   let h=0;
   oE=0.332;
   if(w){
     if(!hgFit)hgFit=new Float64Array(256*8).fill(NaN);
     voro2(x,y,11.8,0.73,6364);
-    const a=wDx,b=wDy,i=wI,j=wJ,r=vF2,t=vF,z=h2(vI,vJ,6371);
-    h=hgNucleus(vI,vJ,vDx,vDy,px,o,label);
-    if(r<8.6+px)h=mx(h,hgNucleus(i,j,a,b,px,o,label));
-    oE+=w*(0.067+0.165*(z-0.5)-0.116*mn(1,h)-0.078*line((r-t)*0.5,0.5,px))
+    const a=wDx,b=wDy,i=wI,j=wJ,r=vF2,t=vF,z=h2(vI,vJ,6371),
+      // The distance to the border between both cells.
+      side=(r*r-t*t)/(2*hyp(vDx-a,vDy-b));
+    mitClear=1;
+    h=hgNucleus(vI,vJ,vDx,vDy,px,o,label,mn(side,ep));
+    if(r<8.6+px)h=mx(h,hgNucleus(i,j,a,b,px,o,label,mn(-side,ep)));
+    oE+=w*(0.067+0.165*(z-0.5)-0.116*mn(1,h)-0.078*line((r-t)*0.5,0.5,px));
+    oE*=mix(1,mitClear,w)
   }
   const ih=stainMode==='p53';
   oH=mix(ih?0.138:0.394,0.087+h*(1-0.145*sstep(0.6,1.7,px)),w)-(ih?0.237:0.096)*w*(1-w);

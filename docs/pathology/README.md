@@ -18,6 +18,20 @@ Each finding opens in H&E or the stain that shows its teaching point. On a phone
 
 The [multiple endocrine neoplasia](#multiple-endocrine-neoplasia), [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [Graves disease](#graves-disease), [aplastic anemia](#aplastic-anemia), [lymph node](#reactive-follicular-hyperplasia), [histiocytic](#histiocytic-neoplasms), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [urothelial carcinoma](#urothelial-carcinoma-at-four-sites), [cervical squamous lesions](#cervical-squamous-lesions), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [hydatidiform mole](#hydatidiform-moles), [uterine trophoblast](#uterine-trophoblast) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. The atypical lipomatous tumor also has [dual-color MDM2 FISH](#atypical-lipomatous-tumor--well-differentiated-liposarcoma). The AL amyloidosis and medullary thyroid carcinoma cases include Congo red and polarized views. There are stains for the organisms in [infective endocarditis](#mitral-valve-masses), [tuberculosis](#pulmonary-tuberculosis), [giardiasis](#giardiasis), [*Helicobacter* gastritis](#helicobacter-pylori-gastritis), [histoplasmosis](#histoplasmosis), [*Naegleria* meningoencephalitis](#naegleria-fowleri-meningoencephalitis) and [herpes simplex](#herpes-simplex). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
 
+## Mitotic figures
+
+Dividing cells are drawn by the same rules in every tumor, each with its own outline. The condensed chromosomes form a solid blue-black body with no nuclear membrane. The cell often rounds up, and its cytoplasm is slightly paler. Most figures are metaphase plates. [From the side](https://www.drdoubleb.com/histosapiens/#case=pbl&finding=pbl-mitosis) a plate is a bar, and [from one pole](https://www.drdoubleb.com/histosapiens/#case=dnmb&finding=internodular-mitosis) it is a ring or a disc. In prometaphase the chromosomes are still gathering, and in [anaphase](https://www.drdoubleb.com/histosapiens/#case=larynxscc&finding=mitosis) two groups part. A division with three poles forms a [Y-shaped plate](https://www.drdoubleb.com/histosapiens/#case=acc&finding=adrenal-mitosis), then [three groups](https://www.drdoubleb.com/histosapiens/#case=osteo&finding=tripolar-mitosis).
+
+![Prometaphase, metaphase with distinct and slight projections and from a pole, anaphase, tripolar metaphase and anaphase, a figure slightly out of focus, a dividing crypt cell and an apoptotic cell](mitoses.webp)
+
+Look for short, blunt projections along the edge, the arms of chromosomes. They are distinct in about a third of the figures and slight in the others. Many photographs online are too soft to show them. About one figure in six here is slightly out of focus and harder to call, as some are at the microscope. The findings use clear examples. An [apoptotic cell](https://www.drdoubleb.com/histosapiens/#case=med&finding=apoptotic-bodies) has smooth, round fragments in shrunken, bright pink cytoplasm.
+
+**Before and after the revision.** The earlier figures broke up into ragged strips and loose fragments. The chromosomes now hold together, and each phase has its own outline.
+
+![Six dividing cells in six tumors before the revision above and after it below](mitoses-before.webp)
+
+The number of mitoses varies with the tumor. They are scarce in [PSTT and ETT](#uterine-trophoblast). Benign tissue divides, too, as in the [hyperplastic crypts](https://www.drdoubleb.com/histosapiens/#case=celiac&finding=crypt-mitosis) of celiac disease.
+
 ## Papillary thyroid carcinoma
 
 Start in the right thyroid lobe. The small primary has a fibrous rim. Zoom in to follow a branching papilla with a vascular core, then look for pale overlapping nuclei, grooves and occasional intranuclear cytoplasmic pseudoinclusions. The round laminated purple bodies are psammoma bodies.
@@ -699,6 +713,8 @@ For the growth patterns, see the [review of intermediate trophoblastic lesions](
 
 The final four findings select their stains automatically. At the [same endometrial field](https://www.drdoubleb.com/histosapiens/#case=psn&finding=cytology), compare the density of p63-positive cells in PSN and ETT. In choriocarcinoma, switch between Ki-67 and β-hCG to see which cells proliferate and which produce hormone.
 
+[Mitoses](#mitotic-figures) are frequent in choriocarcinoma, and some have three poles. In PSTT and ETT they are scarce, with an average of two to three per 2 mm² in these examples. [Published counts](https://iccr-cancer.org/datasets/docs/iccr-tropho-histott) are usually 2–4 per 2 mm² in PSTT and mostly 0–9 in ETT, though some ETTs have many more.
+
 ![H&E, hPL, p63, Ki-67 and β-hCG in matched fields of EPS, PSTT, ETT, PSN and choriocarcinoma](trophoblast-stains.webp)
 
 | Simulated stain | EPS | PSTT | ETT | Typical PSN | Choriocarcinoma |
@@ -850,7 +866,7 @@ All five overlap at the [edge of the mass](https://www.drdoubleb.com/histosapien
 
 In [seminoma](https://www.drdoubleb.com/histosapiens/#case=seminoma&finding=testis-cells), clear cells with distinct borders and prominent nucleoli grow in lobules separated by delicate septa containing small lymphocytes. Choose **EC** to compare the [crowded cells of embryonal carcinoma](https://www.drdoubleb.com/histosapiens/#case=embryonal&finding=testis-cells). Much less cytoplasm separates the nuclei. Some nuclei are dark and angular. In others, open chromatin makes the large nucleoli easier to see.
 
-At [lower power](https://www.drdoubleb.com/histosapiens/#case=embryonal&finding=testis-architecture), follow the solid sheets into irregular [primitive glands](https://www.drdoubleb.com/histosapiens/#case=embryonal&finding=embryonal-cd30). Look for fragments of nuclei in the lumina. At the [mitotic figure](https://www.drdoubleb.com/histosapiens/#case=embryonal&finding=embryonal-mitosis), compare the two groups of separating chromosomes with the coarse chromatin of neighboring cells.
+At [lower power](https://www.drdoubleb.com/histosapiens/#case=embryonal&finding=testis-architecture), follow the solid sheets into irregular [primitive glands](https://www.drdoubleb.com/histosapiens/#case=embryonal&finding=embryonal-cd30). Look for fragments of nuclei in the lumina. At the [mitotic figure](https://www.drdoubleb.com/histosapiens/#case=embryonal&finding=embryonal-mitosis), the chromosomes form a ring, a metaphase plate seen from one pole. Compare it with the coarse chromatin of neighboring cells.
 
 ![Solid and glandular areas of embryonal carcinoma, with a mitosis, large irregular nuclei and prominent nucleoli](testis-embryonal.webp)
 
@@ -1347,7 +1363,7 @@ Open the [hard palate](https://www.drdoubleb.com/histosapiens/#case=pbl) in the 
 
 ![Normal and involved hard palate, the attenuated oral lining and the irregular front in the fat](pbl-palate.webp)
 
-Pale macrophages containing nuclear debris produce a focal starry sky pattern. At [higher power](https://www.drdoubleb.com/histosapiens/#case=pbl&finding=pbl-plasmablast), look for an eccentric vesicular nucleus, a prominent nucleolus and basophilic cytoplasm. Compare [separating chromosomes](https://www.drdoubleb.com/histosapiens/#case=pbl&finding=pbl-mitosis) with the scattered dense fragments of apoptotic cells.
+Pale macrophages containing nuclear debris produce a focal starry sky pattern. At [higher power](https://www.drdoubleb.com/histosapiens/#case=pbl&finding=pbl-plasmablast), look for an eccentric vesicular nucleus, a prominent nucleolus and basophilic cytoplasm. Compare a [mitosis](https://www.drdoubleb.com/histosapiens/#case=pbl&finding=pbl-mitosis), a dark bar with short, blunt projections, with the smooth, round fragments of apoptotic cells.
 
 ![Tingible body macrophages, large plasmablasts and a mitotic figure in the hard palate](pbl-cells.webp)
 
