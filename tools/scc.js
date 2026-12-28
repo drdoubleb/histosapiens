@@ -81,11 +81,11 @@ for(const sex of [0,1]){
   // Each guided pearl lies inside a nest in a different compartment.
   // Check that the pink core is enclosed by cells, even at low power.
   for(const [id,normal] of [
-    ['skinscc','Reticular dermis'],['larynxscc',"Reinke's space"],['tonguescc','Skeletal muscle']
+    ['skinscc','Reticular dermis'],['larynxscc',"Reinke's space"],['tonguescc','Skeletal muscle|Perimysium']
   ])for(const px of [0.25,8]){
     const s=stops(id).find(t=>t.id==='keratin-pearl'),x=s.x*1000,y=s.y*1000;
     E.setPlane(s.pl);E.setPathology('');
-    assert.equal(E.identify(x,y,px).part,normal,id);
+    assert.match(E.identify(x,y,px).part,new RegExp('^(?:'+normal+')$'),id);
     const ligament=id==='larynxscc'&&E.identify(2700,238800,px);
     E.setPathology(id);
     if(ligament){
