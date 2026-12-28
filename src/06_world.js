@@ -976,7 +976,7 @@ function buildCoronal(){
   both(s=>NEW(add('Fimbria',s<0?mirS(fim):fim,0,wm('White matter'))));
   both(s=>NEW(add('Hippocampus',s<0?mirS(bodyHP):bodyHP,0,adHippocampus,
     {ca,dg,horn:wide,cleft,path:'alzheimers',ad:true})));
-  both(s=>NEW(add('Hippocampus',s<0?mirS(bodyHP):bodyHP,0,hippocampus,{ca,dg,horn,cleft})));
+  both(s=>NEW(add('Hippocampus',s<0?mirS(bodyHP):bodyHP,0,hippocampusCase,{ca,dg,horn,cleft})));
   NEW(add('Third ventricle',ST([[0,69.6],[0,74],[0,81],[0,88]],radS([0.92,0.62,0.87,0.55]),2,true),0.022,ventricle,{lum:'Third ventricle'}));
   // The thalamus in parts (u to the side and v downward along the axes of its oval): the internal medullary lamina wraps the mediodorsal nucleus and
   // forks round the anterior nucleus; the reticular nucleus is a shell on the lateral side, outside the external medullary lamina.

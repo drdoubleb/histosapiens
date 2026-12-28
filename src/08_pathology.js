@@ -18,6 +18,8 @@ function stainLibrary(){
       scope:'Plaques in the affected cerebral cortex and hippocampus in this section.'}],
     ['ptau',{ihc:true,name:'Phospho-tau',title:'Phosphorylated tau',
       scope:'Tangles, neuropil threads and dystrophic neurites in the affected cortex and hippocampus.'}],
+    ['asyn',{ihc:true,name:'α-Synuclein',title:'α-Synuclein · Lewy bodies and neurites',
+      scope:'Aggregated α-synuclein in the brainstem, cortex and hippocampus. The faint synaptic staining seen with some antibodies is left out. Neuromelanin keeps its own brown color.'}],
     ['hpl',{ihc:true,name:'hPL',title:'hPL · human placental lactogen',
       scope:'Cytoplasmic staining in the uterine trophoblast examples.'}],
     ['p63',{ihc:true,name:'p63',title:'p63 · nuclear expression',

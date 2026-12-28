@@ -57,22 +57,19 @@ function adHippocampus(x,y,px,d,o){
   adNeuropil(x,y,px,f,o,-1)
 }
 
-// Soft-edged deposits sit at fixed centers. The nearest edge of the
-// sampling square is farther from the center than the largest deposit.
+// Soft-edged deposits sit at fixed centers, irregularly spaced (plaqueSpot in 08lewy.js), clear of one another and of the vessels.
 let adX=0,adY=0,adRadius=0,adDense=false;
-function adRadiusAt(i,j){return 17+20*h2(i,j,8224)}
-function adFocus(x,y,o){
-  const i=floor(x/200),j=floor(y/200),z=h2(i,j,8221);
-  if(z>0.78)return false;
-  adX=(i+0.23+0.54*h2(i,j,8222))*200;
-  adY=(j+0.23+0.54*h2(i,j,8223))*200;
-  if(abs(x-adX)>46||abs(y-adY)>46)return false;
+let adOrgan=null;
+function adCortexSpot(X,Y,z){return z<0.90*adLoad(X/1000,Y/1000)&&pvFind(X,Y)>46}
+function adHippocampalSpot(X,Y,z){
   // Gate whole plaques at their centers, even on the steep CA1 gradient.
-  if(o){
-    const n=curveBand(o.ca,abs(adX)/1000,adY/1000),s=cvS/o.ca.L;
-    if(n<=525||n>=1390||z>0.78*adHipLoad(n,s)||curveBand(o.dg,abs(adX)/1000,adY/1000)<460)return false
-  }else if(z>0.78*adLoad(adX/1000,adY/1000)||pvFind(adX,adY)<adRadiusAt(i,j)+9)return false;
-  adRadius=adRadiusAt(i,j);adDense=h2(i,j,8225)<0.54;
+  const o=adOrgan,n=curveBand(o.ca,abs(X)/1000,Y/1000),s=cvS/o.ca.L;
+  return n>525&&n<1390&&z<=0.90*adHipLoad(n,s)&&curveBand(o.dg,abs(X)/1000,Y/1000)>=460
+}
+function adFocus(x,y,o){
+  if(o)adOrgan=o;
+  if(!(o?plaqueSpot(x,y,182,8221,adHippocampalSpot,84):plaqueSpot(x,y,182,8231,adCortexSpot,84)))return false;
+  adX=dpX;adY=dpY;adRadius=dpR;adDense=dpD<0.54;
   return true
 }
 function adLost(i,j,X,Y,layer){

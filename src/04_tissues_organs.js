@@ -1823,7 +1823,8 @@ function cxSoma(a,px,E,ad=false){
     e=mix(e,0.29,m);
     h=mix(h,0.15+0.38*sstep(4.6,2.5,n)+0.3*sstep(0.75,1,q/n)+0.14*nissl+1.8*dot,m)}
   cxE=mix(E,e,c);cxH=h*c;cxBody=c*(1-m);cxCov=c;
-  if(ad&&a.pyr)adTangle(a,u,v,px,c,E)
+  if(ad&&a.pyr)adTangle(a,u,v,px,c,E);
+  if(lbMode)lewySoma(a,u,v,px,c)
 }
 function gmClear(x,y,r,dp,big,ca){
   if(snOn)return snClear(x,y,r);
@@ -1851,7 +1852,7 @@ function gmFar(dp){const L=dp>230?gmLoad(0.62,5,4.5,dp>900&&dp<2000?1.3:1)*cxKp:
 let cxCov=0,cxFew=1;   // how far the last point drawn lies in a cell, or a capillary, of the cortex; the share of its glial cells that are there
 function neuronStands(x,a){return !cellEdge||x!==gX||cellAsk(vI,vJ,113,vDx,vDy,a.base,a.base,1,0)}
 function cortexG(x,y,px,dp,ca=null){ // dp = um below the pia
-  gLab='Cerebral cortex';
+  gLab='Cerebral cortex';cxCov=0;
   let E=0.34,H=0,occ=0.62,s0=5,s1=4.5,big=dp>900&&dp<2000?1.3:1,gen=0;
   if(cxL){cxReg(cxO,x/1000,y/1000);const ly=cxLay(dp);gLab=CXN[ly];big=1;occ=cxOc;s0=cxS0;s1=cxS1;
     if(cxV>0){gen=sstep(1350,1385,dp)*(1-sstep(1470,1505,dp))*cxV;E=mix(E,0.52,gen);if(gen>0.5)gLab='Stripe of Gennari'}}   // visual cortex: a band of myelinated fibres within layer IV
@@ -1919,17 +1920,18 @@ function cerebrumT(x,y,px,d,o){
   if(dc<0){csf(x,y,px);return}
   if(dc<0.023&&px<CELL_PX)cellEdge=true;
   if(dc<0.017&&piaSheet(x,y,px,dc*1000,12,0,1,1,o))return;
-  if(dc<2.3){cxL=1;cxO=o;cortexG(x,y,px,dc*1000);cxL=0;return}
+  if(dc<2.3){cxL=1;cxO=o;cortexG(x,y,px,dc*1000);cxL=0;if(lbMode)lewyCortex(x,y,px,dc);return}
   if(dc>3.4){whiteM(x,y,px);return}
   // Where the cortex gives way to the white matter the ground of one passes into that of the other, but each cell of either is there or not.
   const s=cxEnd(x,y,dc,px),t=sstep(-1,1,s);
   if(abs(s)<1.07&&px<CELL_PX)cellEdge=true;
-  if(t<=0){cxL=1;cxO=o;cortexG(x,y,px,dc*1000);cxL=0;return}
+  if(t<=0){cxL=1;cxO=o;cortexG(x,y,px,dc*1000);cxL=0;if(lbMode)lewyCortex(x,y,px,dc);return}
   if(t>=1){whiteM(x,y,px);return}
   const e0=oE,h0=oH;cxL=1;cxO=o;cxCov=0;cxFew=1-t;cortexG(x,y,px,dc*1000);cxL=0;cxFew=1;
   const ce=oE-e0,ch=oH-h0,lab=gLab;oE=e0;oH=h0;wmIn=0;whiteM(x,y,px,t);
   const k=(t+(1-t)*wmIn)*(1-cxCov);
   oE=e0+mix(ce,oE-e0,k);oH=h0+mix(ch,oH-h0,k);if(k<0.5)gLab=lab;
+  if(lbMode)lewyCortex(x,y,px,dc)
 }
 // A pear-shaped soma at the junction of the two cortical layers. The
 // broad base faces the granules. Often only the root of the dendrite

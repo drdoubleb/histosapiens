@@ -88,7 +88,7 @@ function snClear(x,y,r){
   return !SN[n+3]||snFate(n)===1||snInside(n,dx,dy)<-r-0.6
 }
 // What a case makes of a neuron: 0 as in Normal, 1 lost, 2 lost with its pigment left behind, 3 with a Lewy body.
-function snFate(n){return activeDisease!==null&&pathOn('lewy')?lewyFate(n):0}
+function snFate(n){return lbMode?lewyFate(n):0}
 // The mean of the neurons from far off, for each unit of snFar: H, E, brown (Y) and black (K). Measured.
 const SFH=0.060,SFE=-0.003,SFY=0.057,SFK=0.011;
 function snFar(place,x,y){ // how many there are, on average, 0 to 1
@@ -132,6 +132,7 @@ function snNeuron(x,y,px,w){
       E=mix(E,0.24,e);H=mix(H,0.13+0.30*sstep(0.80,0.99,r)+g*0.13*sstep(0.1,0.7,nis)+1.75*o,e);Y*=1-e;K*=1-e
     }
   }
+  if(immuneStain){Y*=1.6;K*=0.85;oMarker*=1-c}   // (the pigment stays brown beside the blue counterstain)
   oE=mix(oE,E,c);oH=mix(oH,H,c);oY=mix(oY,Y,c);oK=mix(oK,K,c);oR*=1-c;
   if(lewy)lewyInclusion(x,y,px,u+turn*0.26*a,v,lewy,c,n);
   return true
@@ -139,14 +140,14 @@ function snNeuron(x,y,px,w){
 // The nucleus as a whole: place as snPlace gives it, lab the name of its neuropil.
 let snOn=false;
 function snBody(x,y,px,place,lab){
-  const w=det(px,9,38),n=snFar(place,x,y),lost=activeDisease!==null&&pathOn('lewy')?lewyLoss(x,y,place):0,keep=n*(1-lost);
+  const w=det(px,9,38),n=snFar(place,x,y),lost=lbMode?lewyLoss(x,y,place):0,keep=n*(1-lost);
   if(w>0&&px<60){
     // Smaller neurons without pigment are few, and most of them lie in the pars reticulata.
     let few=0;
     if(px<14&&place<1.6&&nearCell(x,y)&&h2(vI,vJ,8755)<0.34)few=snClear(ncX,ncY,13)?1:0;
     snOn=!few;cxNo=few?0:1;cxKp=place<1.6?0.3:0;cortexG(x,y,px,1200);snOn=false;cxNo=0;cxKp=1;
     if(gLab==='Cerebral cortex')gLab=lab;
-    if(lost)lewyGliosis(x,y,px,lost,place);
+    if(lost){lewyGliosis(x,y,px,lost,place);if(stainMode==='asyn')lewyThreads(x,y,px,place===3?0.55:0.06+0.28*(place-1))}
     if(snNeuron(x,y,px,w)&&w===1)return
   }else{cxKp=place<1.6?0.3:0;gmFar(1200);cxKp=1;oE+=gfE;oH+=gfH;gLab=lab;if(lost)oH+=0.030*lost}
   const v=(1-w)**1.3;

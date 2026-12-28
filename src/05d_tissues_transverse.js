@@ -33,6 +33,7 @@ function tvGrey(x,y,px,kind,lab){
   if(kind===5){snBody(x,y,px,3,lab);return}
   cortexG(x,y,px,kind===2?500:1200);
   if(gLab==='Cerebral cortex')gLab=lab;else if(gLab==='Pyramidal neuron')gLab='Neuron';
+  if(lbMode&&stainMode==='asyn'&&gPl===2)lewyThreads(x,y,px,y>40000?0.62*lewyVagus(x,y):lab==='Reticular formation'?0.07:0)
 }
 // A large multipolar neuron may stand here: 2 inside its body, 1 close beside it, 0 elsewhere. Its measures are left in mnR, mnF, mnDx, mnDy.
 function bigCell(x,y){

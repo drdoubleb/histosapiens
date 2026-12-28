@@ -65,6 +65,8 @@ for(const c of cases){
   if(['mtc','men2a','pannet','gastrinoma','parathyroid-hyperplasia','cortical-tuber','subependymal-nodule','aml-renal','pheochromocytoma','cmtc','dicer1','ppb','cystic-nephroma','slct','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma','fvptc','uc-pelvis','uc-ureter','uc-bladder'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(c.id==='nf2')assert.deepEqual(sections,[0,2],c.id);
   if(c.id==='ependymoma')assert.deepEqual(sections,[2],c.id);
+  if(c.id==='dlb')assert.deepEqual(sections,[0,2],c.id);
+  if(c.id==='parkinson')assert.deepEqual(sections,[2,1,0],c.id);
   if(c.id==='gorlin')assert.deepEqual(sections,[1,0],c.id);
   if(['men1','men2b','osteoporosis','osteopetrosis','tsc','lfs','nf1','fap','hgsc','uc','crohn','graves','aplastic'].includes(c.id))assert.deepEqual(sections,[0,1],c.id)
 }
@@ -416,6 +418,7 @@ const markers={
   tonguescc:mucosalScc,larynxscc:mucosalScc,glotticscc:mucosalScc,
   skinscc:/Actinic keratosis|SCC in situ|Squamous cell carcinoma · |Solar elastosis/,ka:/Keratoacanthoma · /,
   uc:/UC · /,crohn:/Crohn’s · /,
+  dlb:/Lewy body dementia · |Lewy (?:body|neurite)/,parkinson:/Parkinson · |Lewy (?:body|neurite)/,
   celiac:/Celiac disease · /,alzheimers:/Alzheimer · /,oa:/Osteoarthritis · /,ra:/RA · /,psoriasis:/(Psoriasis|PsA) · /,eczema:/Eczema · /,
   mfs:/Myxofibrosarcoma · /,lgfms:/LGFMS · /,wdlps:/ALT · /,
   nlphl:/NLPHL · /,sm:/Systemic mastocytosis · /,mastocytoma:/Mastocytoma · /,pbl:/Plasmablastic lymphoma · /,
@@ -650,6 +653,9 @@ const findings=new Map([
   ['uc-urethra/uc-overview','papillary frond'],['uc-urethra/uc-wall','carcinoma in situ'],
   ...['uc-lamina','uc-muscle','uc-deep','uc-marker'].map(id=>['uc-urethra/'+id,'invasive nest']),
   ...['uc-situ','uc-mimic','uc-duct-end'].map(id=>['uc-urethra/'+id,'in situ · prostatic duct']),
+  ['parkinson/lewy-body','Lewy body'],['parkinson/free-pigment','pigment-laden macrophage'],['parkinson/vagal-lewy-body','Lewy body'],
+  ['dlb/cingulate-cortex','Cortical Lewy body'],['dlb/cortical-lewy-body','Cortical Lewy body'],['dlb/cortical-synuclein','Cortical Lewy body'],
+  ['dlb/ca2-neurites','Lewy neurite'],['dlb/nigral-lewy-body','Lewy body'],['dlb/amyloid-plaques','diffuse plaque'],
   ['Microfollicles','colloid'],['Follicular cells','follicular cells'],
   ['Angioinvasion','tumor thrombus · colloid'],['Tumor thrombus','endothelium over tumor thrombus'],
   ['Cerebellar margin','cerebellar margin'],['Sheets of small blue cells','small blue cells'],
@@ -729,8 +735,13 @@ const probes=new Map([
   ['rdd/dural-plaque',[-40.1533,18.3]],
   ['histoplasmosis/adrenal-glands',[-67.95,689.25]],
   ['hsv/esophageal-ulcers',[34.55,561.7]],['hsv/ulcer-margin',[34.55,561.7]],
+  // The nigra lies to either side of the midline, and the vagal nuclei beside theirs.
+  ['parkinson/substantia-nigra',[27.398,26.1295]],['dlb/substantia-nigra',[27.374,26.303]],['parkinson/vagal-nucleus',[18.9759,45.0239]],
+  ['dlb/hippocampus',[29.7403,98.7981]],['dlb/ca2-neurites',[29.7403,98.7981]],['dlb/amyloid-plaques',[48.007,96.2271]],
   ['hsv/ulcer-base',[33.928,561.0935]],['hsv/temporal-lobe',[27,107.6]]
 ]);
+// Some findings appear on one stain alone. Look for them there.
+const stainOnly=new Set(['dlb/hippocampus','dlb/ca2-neurites']);
 const N=24;
 let fields=0,tiles=0;
 for(const c of selected){
@@ -757,6 +768,7 @@ for(const c of selected){
     if(c.members&&!member)assert(markers[c.id],st.t);
     for(const sex of st.sex===undefined?[0,1]:[st.sex]){
       E.setSex(sex);E.setPlane(st.pl);fields++;
+      E.setStain(stainOnly.has(c.id+'/'+st.id)?st.stain:'');
       // The bilateral overview is centred on the mediastinum. Test
       // the right base inside that frame, then both bases below.
       const chest=st.id==='distribution'&&(c.id==='uip'||c.id==='nsip');
@@ -779,6 +791,7 @@ for(const c of selected){
         c.compareGroup==='colon-cancer'&&st.id==='free-serosa'||
         c.id==='earlycolon'&&st.id==='mesocolic-attachment'||
         c.id==='abc'&&st.id==='tumor-and-trabeculae'||
+        c.id==='parkinson'&&st.id==='cingulate-cortex'||
         c.id==='psn'&&st.id==='edge';
       const marker=!target&&markers[member||c.id];
       if(marker)for(const id of [c.id,'']){
