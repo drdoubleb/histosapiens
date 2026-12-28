@@ -264,7 +264,7 @@ function crcBasalStroma(x,y,px,offset,strength){
   const H=oH,E=oE,Y=oY,R=oR;
   oH=oE=oY=oR=0;
   crcStroma(x,y,px,crcCrowd(x,y),'Invasive adenocarcinoma');
-  oH=mix(H,oH,w);oE=mix(E,oE,w);oY=mix(Y,oY,w);oR=R*(1-w)
+  oH=mix(H,oH,w);oE=mix(E,oE,w);oY=mix(Y,oY,w);oR=R*(1-w);oMarker*=1-w
 }
 // Recover the local collagen and muscle between the outermost glands.
 // The reactive cell density builds up as the native bundles disappear.
@@ -275,7 +275,7 @@ function crcReaction(x,y,px,o,depth,under){
   const H=oH,E=oE,Y0=oY,R=oR,label=gLab,w=sstep(-172,36,depth);
   oH=oE=oY=oR=0;
   crcStroma(x,y,px,crcCrowd(x,y),'Invasive adenocarcinoma');
-  oH=mix(H,oH,w);oE=mix(E,oE,w);oY=mix(Y0,oY,w);oR=R*(1-w);
+  oH=mix(H,oH,w);oE=mix(E,oE,w);oY=mix(Y0,oY,w);oR=R*(1-w);oMarker*=1-w;
   if(w<0.5)gLab=label;
   return true
 }
@@ -295,7 +295,7 @@ function crcUlcer(x,y,px,depth,rim){
   const H=oH,E=oE,Y=oY;
   oH=oE=oY=0;
   crcDebris(x,y,px);
-  oH=mix(H,oH,w);oE=mix(E,oE,w);oY=mix(Y,oY,w);oR*=1-w;
+  oH=mix(H,oH,w);oE=mix(E,oE,w);oY=mix(Y,oY,w);oR*=1-w;oMarker*=1-w;
   if(w>0.5)gLab='Adenocarcinoma · ulcer slough';
   return true
 }
@@ -433,7 +433,9 @@ function crcLipGlands(x,y,px,u,depth,o,rim){
     else if(gLab==='Tubular adenoma · lamina propria')gLab='Adenocarcinoma · lamina propria';
     if(rim<29&&depth<80)crcUlcer(x,y,px,depth,rim);
     if(detail<1&&grade>=0.1){
-      oH=mix(0.311+0.075*grade,oH,detail);oE=mix(0.22,oE,detail);oY=mix(0.048,oY,detail)
+      const cat=stainMode==='beta-catenin';
+      oH=mix(cat?0.34+0.08*grade:0.311+0.075*grade,oH,detail);oE=mix(0.22,oE,detail);oY=mix(0.048,oY,detail);
+      if(cat)oMarker=mix(0.18-0.025*grade,oMarker,detail)
     }
   }
   return true
@@ -470,13 +472,15 @@ function crcBranchWall(x,y,px,o,best,invasive){
   if(best<0){oH+=0.025;oE+=0.041;return true}
   if(crcAsk){crcSays=set;return true}
   const fine=det(px,1.1,4);
-  let h=0.766,e=0.298;
+  const cat=stainMode==='beta-catenin';
+  let h=cat?bcBlue(x,set):0.766,e=0.298;
   if(fine){
     const n=crcNuclei(x,y,px,set);
     h=mix(h,0.102+n*(1-0.11*sstep(0.5,1.5,px)),fine)-0.21*fine*(1-fine);
     e=mix(e,0.397+0.11*(vnoise(x/6,y/6,2027)-0.5)-0.11*mn(1,n),fine)
   }
-  oH+=h;oE+=e;oY+=0.052*(1-fine);
+  if(cat)bcStain(x,y,set,px,fine);
+  oH+=cat?bcPale*h:h;oE+=e;oY+=0.052*(1-fine);
   return true
 }
 function crcMass(x,y,px,d,o){
@@ -522,6 +526,7 @@ function crcGrowth(x,y,px,o,depth){
     H=H-0.07*glands+0.107*fused+0.041*solid;
     E=E-0.026*(glands+fused)+0.021*solid
   }
+  if(stainMode==='beta-catenin')H=bcGrowth(x,y,crowd-0.5,H,detail);
   oH=mix(H,oH,detail)-0.05*detail*(1-detail);
   oE=mix(E,oE,detail);
   oY=mix(0.022,oY,detail)
@@ -653,7 +658,7 @@ function crcNodal(x,y,px,o){
   LY.share=1;
   if(!k)return;
   const w=mix(k,1,own);
-  oH=H*w+oH*(1-own);oE=mix(oE,E,w);oY=mix(oY,Y,w);oR=mix(oR,R,w);
+  oH=H*w+oH*(1-own);oE=mix(oE,E,w);oY=mix(oY,Y,w);oR=mix(oR,R,w);oMarker*=w;
   if(f>=0)gLab=label
 }
 // Dirty necrosis in dilated lumina. Fibrinous pink debris, clumps of
@@ -788,13 +793,15 @@ function crcTubule(x,y,px,basal,crowd,label,early,primary){
     return}
   gLab=early?(primary?'Adenocarcinoma':label)+' · well-formed glands':label+' · malignant glands';
   if(crcAsk){crcSays=early?1:0;return}
-  let H=early?0.711:0.772,E=0.274;
+  const cat=stainMode==='beta-catenin';
+  let H=cat?bcBlue(x,early?1:0):early?0.711:0.772,E=0.274;
   if(px<4){
     const t=det(px,1.1,4),h=crcNuclei(x,y,px,early?1:0);
     H=H*(1-t)*(1-0.35*t)+(0.087+h*(1-0.11*sstep(0.5,1.5,px)))*t;
     E=mix(E,0.38+0.11*(vnoise(x/6,y/6,2027)-0.5)-0.12*mn(1,h),t)
   }
-  oY+=0.052*(1-det(px,1,4));oH+=H;oE+=E
+  if(cat)bcStain(x,y,early?1:0,px,det(px,1.1,4));
+  oY+=0.052*(1-det(px,1,4));oH+=cat?bcPale*H:H;oE+=E
 }
 
 function crcLining(x,y,early){
@@ -817,18 +824,20 @@ function crcEnter(o){
     retainGeometry(o.path,()=>{crcHost=crcCache=crcLists=crcNat=null})
   }
   for(const key in crcCache)crcCache[key].fill(NaN);
-  crcLists=[[],[],[],[]]
+  crcLists=[[],[],[],[],[],[],[],[]]
 }
 function crcSlots(key,size){return crcCache[key]||(crcCache[key]=new Float64Array(1024*size).fill(NaN))}
 function crcKey(i,j){return (i&127)+((j&7)<<7)}
-// 0-3 a glandular lining (see crcCells), 4 a tumour bud, 5 reactive stroma,
+// 0-3 a glandular lining (see crcCells), 4 a tumor bud, 5 reactive stroma,
 // 6 dirty necrosis, 7 lamina propria, 8 lymphoid tissue, 10-13 solid or cribriform tumour,
 // -1 other tissue or an empty lumen.
 function crcAt(x,y){
-  const H=oH,E=oE,Y=oY,R=oR,K=oK,lab=gLab,org=gOrg,join=crcJoin,rim=crcUnion,o=crcHost,d=sdf(o.sh,x/1000,y/1000);
+  const H=oH,E=oE,Y=oY,R=oR,K=oK,lab=gLab,org=gOrg,join=crcJoin,rim=crcUnion,o=crcHost,d=sdf(o.sh,x/1000,y/1000),
+    m=oMarker,n=bcN,q=bcQ,p=bcP,a=bcA,b=bcB,e=bcAx,f=bcAy,g=bcBx,h=bcBy;
   crcAsk=true;crcSays=-1;
   if(d<o.ext)o.fn(x,y,4,d,o);
   crcAsk=false;
+  oMarker=m;bcN=n;bcQ=q;bcP=p;bcA=a;bcB=b;bcAx=e;bcAy=f;bcBx=g;bcBy=h;
   oH=H;oE=E;oY=Y;oR=R;oK=K;gLab=lab;gOrg=org;crcJoin=join;crcUnion=rim;
   return crcSays
 }
@@ -880,7 +889,7 @@ function crcWedge(x,y,dx,dy){
   return false
 }
 function crcSlot(F,i,j,set){
-  const k=crcKey(i,j)*14;
+  const k=((i&127)+((j&(F.length>14336?15:7))<<7))*14;   // (more rows in the larger store of crcWide)
   if(F[k]!==i||F[k+1]!==j)crcFit(F,k,i,j,set);
   return k
 }
@@ -918,21 +927,24 @@ function crcNear(i,j,set){
 // glands (1), the ulcer shoulders (2) and the early polyp (3). The ends of the
 // nuclei are blunt. Some taper or bend.
 function crcCells(x,y,px,set){
-  const p=crcPitch(set),N=crcNear(floor(x/p),floor(y/p),set);
+  const p=crcPitch(set),cat=stainMode==='beta-catenin',i=floor(x/p),j=floor(y/p),N=cat?crcWide(i,j,set):crcNear(i,j,set);
   let top=0,next=0;
   for(let k=2;k<N.length;k+=10){
-    const l=N[k+2],dx=x-N[k],dy=y-N[k+1];
+    const l=N[k+2],dx=x-N[k],dy=y-N[k+1],c=N[k+4],s=N[k+5];
+    if(cat)bcLong(dx,dy,l,c,s);
     if(dx*dx+dy*dy>(l+px)*(l+px))continue;
-    const c=N[k+4],s=N[k+5],u=dx*c+dy*s,t=u/l,w=N[k+3],
+    const u=dx*c+dy*s,t=u/l,w=N[k+3],
       v=(dy*c-dx*s-N[k+9]*(u*u-0.4*l*l))/(1+N[k+8]*t);
     if(abs(v)>w+px||abs(t)>1+px)continue;
     const h=nucl(u*(1-0.16*mx(0,1-t*t)),v,l,w,1,0,px,N[k+6],N[k+7]);
+    if(cat)bcSeen(bcTumor(N[k],N[k+1],set,(N[k+7]-0.27)/0.54,(N[k+6]-2.09)/0.92));
     if(h>top){next=top;top=h}else if(h>next)next=h
   }
   return top+0.2*next
 }
 // Where a branch opens into a gland, nuclei of either wall can cross the join.
 function crcNuclei(x,y,px,set){
+  bcReset();
   const other=crcJoin,h=crcCells(x,y,px,set);
   return other<0?h:mx(h,crcCells(x,y,px,other))
 }
@@ -1036,28 +1048,34 @@ function crcSolidFit(F,k,i,j,form){
 }
 // Separate slots for solid and cribriform profiles at each site.
 function crcSolidNuclei(x,y,px,sieve,met){
-  const F=crcSlots('solid',6),form=sieve+2*met,a=x/9.35,b=y/9.35,r=(6.02+0.5*px)/9.35;
-  let top=0,next=0;
+  const F=crcSlots('solid',6),form=sieve+2*met,a=x/9.35,b=y/9.35;
+  const cat=stainMode==='beta-catenin';
+  let top=0,next=0,r=(6.02+0.5*px)/9.35;
+  if(cat){bcReset();r=1.9}   // (the cells that may border on that of the point as well)
   for(let j=floor(b-r+0.08);j<=b+r-0.08;j++)for(let i=floor(a-r+0.08);i<=a+r-0.08;i++){
     const k=crcKey(i,j)*6;
     if(F[k]!==i||F[k+1]!==j||F[k+2]!==form)crcSolidFit(F,k,i,j,form);
     const q=F[k+5],dx=x-F[k+3],dy=y-F[k+4];
+    if(q&&cat)bcRound(dx,dy);
     if(!q||dx*dx+dy*dy>(6.02+px)*(6.02+px))continue;
     const h=crcAtypia(i,j,dx,dy,px,q);
+    if(cat)bcSeen(bcTumor(F[k+3],F[k+4],4,h2(i,j,2172),h2(i,j,2173)));
     if(h>top){next=top;top=h}else if(h>next)next=h
   }
   return top+0.2*next
 }
 function crcAnaplasia(x,y,px,sieve,met=false){
   if(crcAsk){crcSays=10+sieve+2*met;return}
-  let H=met&&!sieve?0.601:0.565,E=0.304;
+  const cat=stainMode==='beta-catenin';
+  let H=cat?bcBlue(x,4):met&&!sieve?0.601:0.565,E=0.304;
   const w=det(px,1.1,4);
   if(w){
     const h=crcSolidNuclei(x,y,px,sieve,met);
     H=mix(H,0.102+h*(1-0.11*sstep(0.5,1.5,px)),w)-0.15*w*(1-w);
     E=mix(E,0.377+0.18*(vnoise(x/5,y/5,2102)-0.5)-0.082*mn(1,h),w)
   }
-  oH+=H;oE+=E;oY+=0.03*(1-w)
+  if(cat)bcStain(x,y,4,px,w);
+  oH+=cat?bcPale*H:H;oE+=E;oY+=0.03*(1-w)
 }
 function crcAtypia(i,j,dx,dy,px,q=1){
   const a=h2(i,j,2103)*PI,z=h2(i,j,2104);
@@ -1099,16 +1117,19 @@ function crcBud(x,y,px,cx,cy,id){
     r=count===1?0:count===2?5.3:count===3?6:7;
   const w=det(px,1,4);
   let best=1e3,h=0;
+  bcReset();
   for(let i=0;i<count;i++){
     const a=angle+TAU*i/count,
       u=x-cx-r*cos(a),v=y-cy-r*sin(a),d=u*u+v*v;
-    best=mn(best,d);
-    if(w&&!crcAsk&&d<54)h=mx(h,crcAtypia(id,i,u,v,px))
+    best=mn(best,d);bcRound(u,v);
+    if(w&&!crcAsk&&d<54){h=mx(h,crcAtypia(id,i,u,v,px));bcSeen(0.86+0.14*h2(id,i,2172))}
   }
   if(best>54)return false;
   if(crcAsk){crcSays=4;return true}
-  gLab='Invasive adenocarcinoma · tumour bud';
-  oH+=mix(0.442,0.084+h,w);
+  gLab='Invasive adenocarcinoma · tumor bud';
+  const cat=stainMode==='beta-catenin';
+  if(cat)bcStain(x,y,5,px,w);
+  oH+=(cat?bcPale:1)*mix(cat?bcBlue(x,5):0.442,0.084+h,w);
   oE+=0.34;
   return true
 }

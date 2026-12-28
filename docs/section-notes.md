@@ -151,6 +151,17 @@ Coronal case `fvptc`, and `graves` and `aplastic` in the coronal and sagittal se
 - Tiles in the goiter take 5.6 to 9.1 ms from 1 to 64 µm per pixel, about three times the normal thyroid. The heaviest is 2 µm, where every nucleus in view has to find its place. The eye muscles take 1.6 to 4.5 ms, up to twice the normal muscle, the follicular variant 1.7 to 4.1 ms and aplastic marrow 2.2 to 2.8 ms. The cost falls only on an open case.
 - The cases leave out proptosis, dermopathy, bleeding, infection and any effect of treatment.
 
+## Follicular lymphoma, and β-catenin in the bowel
+
+Coronal case `fl`, and the bowel of `fap` in the coronal and sagittal sections.
+
+- `flCell` in `src/08q_lymphoma.js` settles every small cell of the lymphoma once, at its own middle, and keeps it in `flTable`. A centrocyte is an ellipse along the widest way through its cell. Waves around the rim give it corners and flat or hollow sides, and in some the membrane folds in. If you change the size, number or shape of the nuclei, fit `flMean` again, which gives the tone from afar.
+- In the marrow a lymphoma cell takes a place only where it fits all the way round (`flSeat`). The cases `sll` and `lpl` use the same function.
+- `src/08bcat.js` holds β-catenin for the bowel. `bcRare` gives the share of adenoma nuclei that stain and `bcShare` that of the carcinoma, which rises toward the front (`bcFront`). By area, 0% of nuclei stain in normal epithelium, 5% in the adenomas, 24% in the high-grade dysplasia beside the cancer, 17% in well-formed glands, 38% in the malignant glands, 29% in cribriform growth, 94% in the nests at the front and 98% in buds. `tools/tests/bowel-catenin.js` holds them within limits.
+- The membranes follow the cells. `bcGap` finds the edge of a cell in each kind of row, and `bcNext` that between two irregular tumor cells. A new way of laying out a lining needs a case in `bcGap`.
+- The stain takes up to 20% longer in the bowel than the unstained drawing did, and H&E takes no longer.
+- The duodenal adenomas follow the colonic ones, although [reports](pathology/README.md#β-catenin-in-the-bowel) of nuclear staining are more frequent there. The squamous lining of the anal canal and the pancreas, liver and stomach are not modeled. The stain is offered with `fap` and `cmtc`. The single cases `colon`, `adenoma`, `duodenal-adenoma` and `earlycolon` share the drawing and could offer it.
+
 ## Urothelial carcinoma
 
 Coronal cases `uc-pelvis`, `uc-ureter` and `uc-bladder`, and sagittal case `uc-urethra`. All four use the male anatomy.

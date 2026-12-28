@@ -22,26 +22,29 @@ function okcPlate(z){
   return 0.07*sqrt(mx(0,1-cut*cut))
 }
 function okcWall(x,y,px,d,o){
+  mwClose(okcFront,o,30);
   const z=okcFront(x,y,d);
   if(z< -160)return false;
   if(z<239){
     const a=okcPlate(z),n=trabN(x,y);
     if(n<a){
-      if(z<82)return false;
+      if(z<62)return false;
       // Size the remaining plate at the centre of each lacuna so a
-      // thinned tip does not truncate an osteocyte.
+      // thinned tip does not truncate an osteocyte. Those that the
+      // front has not reached go by the native bone.
       let limit=a;
       if(px<5){
         voro(x,y,24,0.76,1113);
         const sx=x-vDx,sy=y-vDy,e=okcFront(sx,sy,sdf(o.sh,sx/1000,sy/1000));
-        limit=okcPlate(e+13)
+        limit=e<82?0.07:okcPlate(e+13)
       }
       ocNear=0;gLab='Trabecular bone';trabMatrix(x,y,px,n,limit);return
     }
     if(z<160){
+      const mk=mkSide(x,y,o,okcFront);
       voroB(x,y,78,0.9,36);
-      const u=x-vDx,v=y-vDy,keep=okcFront(u,v,sdf(o.sh,u/1000,v/1000))>0;
-      if(!(vB<6?marrowCordSide(x,y,o,keep,okcFront,true):keep))return false
+      const u=x-vDx,v=y-vDy,keep=mk?mk<0:okcFront(u,v,sdf(o.sh,u/1000,v/1000))>0;
+      if(!(vB<6&&!mk?marrowCordSide(x,y,o,keep,okcFront,true):keep))return obLeave(n,px)
     }
   }
   gLab=OKC+'fibrous wall';

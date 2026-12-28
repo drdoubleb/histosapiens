@@ -265,7 +265,7 @@ function unitOnce(i,j,s,x,y,find){
   if(unitS[k]===s&&unitI[k]===i&&unitJ[k]===j)return unitV[k];
   const v=askFinest(find,x,y,i,j);unitI[k]=i;unitJ[k]=j;unitS[k]=s;return unitV[k]=v
 }
-function cellForget(){cellOK.fill(-1);unitS.fill(-1);cellAge++}   // (another plane, sex, case or stain)
+function cellForget(){cellOK.fill(-1);unitS.fill(-1);mwSI.fill(-1e9);mwFront=mwEdge=null;cellAge++}   // (another plane, sex, case or stain)
 // red cell coverage at a point (biconcave shading folded in)
 function rbcM(x,y,px,seed,occ){return rbcU(x,y,px,seed,occ,3.45,0.8,false,0,0,0,0)}
 function rbcOn(x,y,px,b,nx,ny,w,seed,occ,rad){return rbcU(x,y,px,seed,occ,rad||3.3,0.95,true,b,nx,ny,w)}

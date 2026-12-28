@@ -502,7 +502,7 @@ const k=(i*59+j*1013+s*331)&1023;
 if(unitS[k]===s&&unitI[k]===i&&unitJ[k]===j)return unitV[k];
 const v=askFinest(find,x,y,i,j);unitI[k]=i;unitJ[k]=j;unitS[k]=s;return unitV[k]=v
 }
-function cellForget(){cellOK.fill(-1);unitS.fill(-1);cellAge++}
+function cellForget(){cellOK.fill(-1);unitS.fill(-1);mwSI.fill(-1e9);mwFront=mwEdge=null;cellAge++}
 function rbcM(x,y,px,seed,occ){return rbcU(x,y,px,seed,occ,3.45,0.8,false,0,0,0,0)}
 function rbcOn(x,y,px,b,nx,ny,w,seed,occ,rad){return rbcU(x,y,px,seed,occ,rad||3.3,0.95,true,b,nx,ny,w)}
 let cgOn=0,cgR=0,cgA=0,cgB=0;

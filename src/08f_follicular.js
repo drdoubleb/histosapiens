@@ -185,18 +185,23 @@ function ftcFront(x,y,d){
 // edge of the giant cell tumor, test its own center near the join.
 function marrowCordSide(x,y,o,keep,front,byPatch){
   if(mwRed!==o.red)mwSet(o.red);
+  // In carcinoma the entire patch changes. Paratrabecular lymphoma
+  // can surround a residual adipocyte, so use the precursor itself.
+  if(mwEdge!==front||mwEdgeHost!==o){mwEdge=front;mwEdgeHost=o;mwByPatch=byPatch;mwGone.fill(0)}
   const a=floor(x/MWS),b=floor(y/MWS);
   let best=5.7*5.7;
   for(let i=a-1;i<=a+1;i++)for(let j=b-1;j<=b+1;j++){
     const h=hi(i,j,46),u=(i+(h&65535)/65536)*MWS,v=(j+(h>>>16)/65536)*MWS,
       dx=x-u,dy=y-v,dd=dx*dx+dy*dy;
-    if(dd>=best||!mwSize(i,j,u,v,(i&127)|((j&7)<<7),MWS)||fatRoom(u,v)<4.1)continue;
-    best=dd;
-    // In carcinoma the entire patch changes. Paratrabecular lymphoma
-    // can surround a residual adipocyte, so use the precursor itself.
-    if(byPatch)voro(u,v,78,0.9,36);
-    const X=byPatch?u-vDx:u,Y=byPatch?v-vDy:v;
-    keep=front(X,Y,sdf(o.sh,X/1000,Y/1000))>0
+    if(dd>=37.3)continue;
+    const k=(i&127)|((j&7)<<7),r=mwSize(i,j,u,v,k,MWS);
+    if(!r||fatRoom(u,v)<4.1)continue;
+    const lost=mwLost(k,u,v);
+    if(dd<best){best=dd;keep=lost}
+    if(lost)continue;
+    // One that stays is seen whole. In a sinusoid that is a red cell or the slender nucleus of its wall.
+    const s=o.red>0.3?mwSD[k]:9,along=dx*mwSX[k]+dy*mwSY[k],across=dx*mwSY[k]-dy*mwSX[k];
+    if(s>=2.4?dd<(1.08*r+2.3)**2:s< -2.5?dd<(mn(3.45,r)+0.3)**2:hyp(along/(r+0.3),across/1.6)<1)return false
   }
   return keep
 }
@@ -207,17 +212,19 @@ function ftcBoneRoom(x,y,o,z){
   let room=z;
   if(z<155){
     // Give each entire marrow adipocyte and its rim to one side.
+    const mk=mkSide(x,y,o,ftcFront);
     voroB(x,y,78,0.9,36);
-    const u=x-vDx,v=y-vDy,b=vB,keep=ftcFront(u,v,sdf(o.sh,u/1000,v/1000))>0;
-    if(!(b<6?marrowCordSide(x,y,o,keep,ftcFront,true):keep))return -1;
+    const u=x-vDx,v=y-vDy,b=vB,keep=mk?mk<0:ftcFront(u,v,sdf(o.sh,u/1000,v/1000))>0;
+    if(!(b<6&&!mk?marrowCordSide(x,y,o,keep,ftcFront,true):keep))return -1;
     room=mx(b,z-91)
   }
   return mn(room,n>0.21||!a?1e3:mx(0,trabD(x,y,a,n)))
 }
 function ftcBone(x,y,px,d,o){
+  mwClose(ftcFront,o,30);
   const z=d< -1.18?1500:ftcFront(x,y,d),
     room=ftcBoneRoom(x,y,o,z);
-  if(room===-1)return false;
+  if(room===-1)return obLeave(trabN(x,y),px);
   if(room===-2){
     ocNear=0;gLab='Trabecular bone';trabMatrix(x,y,px,trabN(x,y),ftcPlate(y,o,z));return
   }

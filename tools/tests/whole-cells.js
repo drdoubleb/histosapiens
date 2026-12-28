@@ -24,7 +24,10 @@ const FIELDS=[ // case ('' for Normal), plane, sex, what meets there, x and y in
   ['hgsc',0,0,'tumor and ovary',47999,845195],['pdac',0,0,'stroma and acini',-17216,694532],
   ['lung',0,0,'lepidic growth and air',-113773,346999],['sbot',0,0,'papilla and cyst fluid',-56555,831951],
   ['uc-bladder',0,1,'papilla and lumen',3984,872709],['uc-urethra',1,1,'in situ growth and lumen',-37618,895822],
-  ['uc-urethra',1,1,'inflamed stroma',-41956,897473]];
+  ['uc-urethra',1,1,'inflamed stroma',-41956,897473],['fl',0,0,'follicle and T cells around it',152190,397467],
+  ['fl',0,0,'infiltrate and marrow',123790,857930],['lpl',0,0,'infiltrate and marrow',123586,859444],['lpl',0,0,'infiltrate and fat cell',123376,858304],
+  ['sll',0,0,'infiltrate and fat cells',123687,857855],['sm',0,0,'mast cells and marrow',124872,858292],
+  ['myeloma',1,0,'plasma cells and the shell of the sacrum',58274,826639],['aml',1,0,'blasts and the shell of the sacrum',58274,826639]];
 const N=170,p=0.4,tile=new Uint8ClampedArray(N*N*4);
 function cutNuclei(X,Y){
   API.renderTile(X-N*p/2,Y-N*p/2,p,N,tile);
@@ -114,7 +117,8 @@ const FADING=[
   ['',1,0,'endometrial and cervical stroma at the internal os',-11000,862300],['',1,0,'cervical stroma',-11813,883184],['',0,0,'cortex and white matter',47810,96918],
   ['crohn',0,0,'rim of a lymphoid aggregate',117139,750635],['uip',0,0,'lymphocytes in a scar',-135691,509028],['chl',0,0,'collagen band',63345,287577],
   ['gbm',0,0,'callosal margin',-2973,57468],['ependymoma',2,0,'gliotic margin',55776,50205],['hemangioblastoma',0,0,'margin in the cerebellum',-43551,128964],
-  ['meningioma',0,0,'attachment',22345,11549],['ra',0,0,'fibrin on the synovium',65820,1249800],['tonguescc',1,0,'reaction beside the tumor',-58350,161020]];
+  ['meningioma',0,0,'attachment',22345,11549],['ra',0,0,'fibrin on the synovium',65820,1249800],['tonguescc',1,0,'reaction beside the tumor',-58350,161020],
+  ['',1,0,'marrow and the shell of the skull',-77479,52447,0],['',1,0,'marrow and the shell of the sacrum',38868,817389,0]];   // (the last number: how many may be pale)
 const W=256,w=0.5,wide=new Uint8ClampedArray(W*W*4),stain=new Float32Array(W*W);
 function paleNuclei(X,Y){
   API.renderTile(X-W*w/2,Y-W*w/2,w,W,wide);
@@ -133,12 +137,29 @@ function paleNuclei(X,Y){
   }
   return [pale,dark]
 }
-for(const [id,plane,sex,site,X,Y] of FADING){
+for(const [id,plane,sex,site,X,Y,most=2] of FADING){
   API.setPlane(plane);API.setSex(sex);API.setPathology(id);
   const [pale,dark]=paleNuclei(X,Y),what=(id||'Normal')+', '+site;
   assert(dark>8,what+': the field shows nuclei ('+dark+')');
-  assert(pale<3,what+': '+pale+' half faded nuclei beside '+dark+' whole ones')
+  assert(pale<=most,what+': '+pale+' half faded nuclei beside '+dark+' whole ones')
 }
+// Megakaryocytes are large enough for a cut to show from far off. Look through the marrow
+// beside the shell of some bones and at the front of a tumor. Each one is seen all round.
+const {API:M0,ev}=require('../debug.js');
+let megas=0;
+for(const [id,plane,sex,site,X,Y] of [['',1,0,'L1',29583,594589],['',1,0,'S2',58274,826639],['',1,0,'skull',-19836,8961],['',1,0,'lamina of L4',50097,710011],
+  ['',1,0,'T8 spinous process',76817,462334],['',0,0,'skull',41761,10728],['',0,0,'humerus',234899,590128],['',0,0,'femur',-67787,1234736],['lch',0,0,'skull',29475,9699],
+  ['pca',0,1,'front in the rib',142951,514434],['pca',0,1,'second front in the rib',142229,515750],['ftc',0,0,'front in the ilium',-120800,855300]]){
+  M0.setPlane(plane);M0.setSex(sex);M0.setPathology(id);
+  const is=(x,y)=>M0.identify(x,y,1).part==='Megakaryocyte',a=Math.floor(X/200),b=Math.floor(Y/200);
+  for(let j=b-7;j<=b+7;j++)for(let i=a-7;i<=a+7;i++){
+    const h=ev('hi('+i+','+j+',38)'),x=(i+0.5+((h&65535)/65536-0.5)*0.9)*200,y=(j+0.5+((h>>>16)/65536-0.5)*0.9)*200;
+    if(!is(x,y))continue;
+    let seen=0;for(let k=0;k<12;k++)if(is(x+17.6*Math.cos(k*Math.PI/6),y+17.6*Math.sin(k*Math.PI/6)))seen++;
+    megas++;assert.equal(seen,12,(id||'Normal')+', '+site+': the megakaryocyte at '+Math.round(x)+','+Math.round(y)+' is cut')
+  }
+}
+assert(megas>200,'megakaryocytes looked at: '+megas);
 // Lymphocytes of the node that stand just inside the front of a colonic deposit, in
 // stroma that has the same name on both sides. A whole one fills the circle around it.
 const M=44,near=new Uint8ClampedArray(M*M*4);
@@ -162,7 +183,9 @@ for(const [X,Y] of [[-44176,655885.5],[-44298,657451],[-44455,657470],[-44896,65
 const places=[['eps',1,0,-23977,851486],['eps',1,0,-21017,852834],['psn',1,0,-22876,850503],['colon',1,0,-50823,666399],
   ['choriocarcinoma',1,0,-21485,851046],['uc-urethra',1,1,-37777,896122],
   // Capillaries in tissue that a mass has pushed together, then osteoclasts and neutrophils beside a cell that is looked up for the first time
-  ['parathyroid-hyperplasia',0,0,16100,262620],['pitnet',1,0,-17275,112025],['lch',0,0,15400,5760],['naegleria',1,0,-52925,128617]];
+  ['parathyroid-hyperplasia',0,0,16100,262620],['pitnet',1,0,-17275,112025],['lch',0,0,15400,5760],['naegleria',1,0,-52925,128617],
+  // Lymphoma cells that take their shape from their neighbors, and the sinusoids they close
+  ['fl',0,0,152190,397467],['fl',0,0,123790,857930],['lpl',0,0,123586,859444]];
 for(const [id,plane,sex,X,Y] of places){
   const tiles=[];
   for(const px of [0.5,1,1.5,3])for(const [u,v] of [[0,0],[-17,9],[13,-21]])tiles.push([X+u-24*px,Y+v-24*px,px]);
@@ -174,4 +197,4 @@ for(const [id,plane,sex,X,Y] of places){
   const up=draw([...tiles.keys()]),down=draw([...tiles.keys()].reverse());
   tiles.forEach((t,k)=>assert(up[k]===down[k],id+': the tile at '+t.map(v=>+v.toFixed(1)).join(',')+' depends on what was drawn before it'))
 }
-console.log('Borders: no nucleus is cut in '+(FIELDS.length+LININGS.length)+' fields or fades out in '+FADING.length+', whichever tile is drawn first.');
+console.log('Borders: no nucleus is cut in '+(FIELDS.length+LININGS.length)+' fields or fades out in '+FADING.length+', and '+megas+' megakaryocytes are whole, whichever tile is drawn first.');

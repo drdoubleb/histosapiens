@@ -70,8 +70,14 @@ function gutFollicles(){
   profile(38876,807590,'Villus capillary','Villus core');
   assert.equal(E.identify(38865.7,807614.7,1).part,'Lacteal');
 }
+// Arterioles run between the acini of Brunner's glands. None is covered by one.
+function submucosalVessels(){
+  for(const [x,y,r] of [[-49782.7,706968.2,68.9],[-50006.4,706634.1,22.4]])for(let k=0;k<48;k++)
+    for(const [f,part] of [[0.2,/^(Blood|Platelet)$/],[0.5,/^(Blood|Platelet)$/],[0.8,/^Submucosal arteriole$/],[0.95,/^Submucosal arteriole$/],[1.08,/^Submucosa$/]])
+      assert.match(E.identify(x+f*r*Math.cos(k*Math.PI/24),y+f*r*Math.sin(k*Math.PI/24),0.5).part,part)
+}
 for(const sex of [0,1]){
-  E.setSex(sex);E.setPlane(0);gutFollicles();
+  E.setSex(sex);E.setPlane(0);gutFollicles();submucosalVessels();
   profile(38800,807648,plasma,'Villus core');
   profile(38821,807632,lymph,'Villus core');
   profile(38790,807591,iel,'Villus epithelium');

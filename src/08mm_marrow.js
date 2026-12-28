@@ -78,7 +78,7 @@ function mmPlasmaField(x,y,px,room=1e9,cord=false,lesion,mmMeg=false,mmMDx=0,mmM
     if(cord){
       if(room<18)room=fatRoom(cx,cy);
       if(mwN<mwTh+0.056)room=mn(room,trabD(cx,cy,mwTh,trabN(cx,cy))-liningWidth(cx,cy));
-      if(mwDc<22)room=mn(room,mwSh?(-sdf(mwSh,cx/1000,cy/1000)-mwCt)*1000:mwDc);
+      if(mwDc<22)room=mn(room,mwSh?(-sdf(mwSh,cx/1000,cy/1000)-mwCt)*1000:px<CELL_PX&&x===gX?mwRoom(i,j,dx,dy):mwDc);
       if(ocNear)room=mn(room,ocClear(cx,cy))
     }
     // Tangential profiles and small islands of residual hematopoietic

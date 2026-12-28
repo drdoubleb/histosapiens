@@ -72,7 +72,9 @@ function duoTubules(x,y,px,g,t,along){
   }
   if(k<1){
     if(k<0.5)gLab=cover?DUOA+'low-grade dysplasia':'Lumen';
-    oH=mix((upper?0.28:0.33)*cover,oH,k);oE=mix((upper?0.21:0.25)*cover,oE,k);
+    const cat=stainMode==='beta-catenin';
+    oH=mix((upper?0.28:0.33)*(cat?0.88:1)*cover,oH,k);oE=mix((upper?0.21:0.25)*cover,oE,k);
+    if(cat)oMarker=mix((upper?0.18:0.214)*cover,oMarker,k);
     oY=mix(0.052*cover,oY,k)
   }
   return true

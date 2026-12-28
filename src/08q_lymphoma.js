@@ -38,7 +38,8 @@ const FL='Follicular lymphoma · ';
 // A cell keeps the same phenotype in each stain. Small background T cells
 // are common between follicles and scattered among the neoplastic B cells.
 // The clone shows attenuated CD10 in the paratrabecular aggregates.
-function flMark(dx,dy,r,i,j,px,kind,border=0){
+// out: um outside the outline of the nucleus, if that is not simply round.
+function flMark(dx,dy,r,i,j,px,kind,border=0,out=hyp(dx,dy*1.06)-r){
   const mode=stainMode,bcell=kind!=='T',tumor=bcell&&kind!=='B',
     blast=kind==='centroblast',marrow=kind==='marrow';
   if(nuclearStain){
@@ -52,14 +53,15 @@ function flMark(dx,dy,r,i,j,px,kind,border=0){
   const positive=(mode==='cd3'||mode==='cd5')?!bcell:mode==='cd20'?bcell:mode==='cd10'?tumor:mode==='bcl2';
   if(!positive)return;
   if(lnDabProjection()){
-    const edge=r+(blast?2.21:1.48)-hyp(dx,dy*1.06);
+    const edge=(blast?2.21:1.48)-out;
     oMarker=mx(oMarker,lnDab(dx,dy,r,blast?edge:sMin(edge,border+0.43,1.43),i,j,px));return
   }
   if(nM===1&&px<=1.3)return;
   // A thin rim for surface antigens. In crowded areas the rim flattens
   // against neighbouring cells.
   const a=h2(i,j,3365),offset=h2(i,j,3366)-0.5,
-    outer=r+(blast?1.97:1.26)+0.39*a-hyp(dx+0.84*offset,(dy-0.5*offset)*(1.05+0.16*offset)),
+    outer=kind==='centrocyte'||marrow?1.26+0.39*a-out-0.15*offset*(dx-dy):
+      r+(blast?1.97:1.26)+0.39*a-hyp(dx+0.84*offset,(dy-0.5*offset)*(1.05+0.16*offset)),
     edge=(blast?outer:sMin(outer,border+0.22,1.48))+0.42*secFibre*speck(gX*0.57,gY*0.57),
     cd10=marrow?0.26+0.39*a:0.72+0.25*a,
     dab=mode==='cd10'?cd10*aa(edge,px+0.18)*(0.4+0.6*aa(0.81-edge,px+0.35)):
@@ -69,14 +71,14 @@ function flMark(dx,dy,r,i,j,px,kind,border=0){
 // Average signal where the individual profiles no longer resolve.
 function flMean(nodal,f){
   switch(stainMode){
-    case 'cd20':return nodal?mix(0.066,0.358,f):0.368;
+    case 'cd20':return nodal?mix(0.069,0.383,f):0.378;
     case 'cd10':return nodal?0.28*f:0.154;
-    case 'cd23':return nodal?0.102*f:0;
-    case 'cd5':return nodal?mix(0.408,0.043,f):0.026;
-    case 'cd3':return nodal?mix(0.34,0.035,f):0.022;
-    case 'bcl2':return nodal?mix(0.506,0.523,f):0.472;
-    case 'ki67':return nodal?mix(0.01,0.045,f):0.019;
-    case 'pax5':return nodal?mix(0.053,0.266,f):0.265;
+    case 'cd23':return nodal?0.121*f:0;
+    case 'cd5':return nodal?mix(0.412,0.052,f):0.03;
+    case 'cd3':return nodal?mix(0.34,0.041,f):0.022;
+    case 'bcl2':return nodal?mix(0.508,0.572,f):0.507;
+    case 'ki67':return nodal?mix(0.01,0.053,f):0.02;
+    case 'pax5':return nodal?mix(0.053,0.325,f):0.322;
     default:return 0
   }
 }
@@ -86,37 +88,149 @@ function flMean(nodal,f){
 const flStep=6.14;
 function flCrowd(x,y){return vnoise(x/49,y/58,3367)-0.5}
 
-// On both sides of a follicle's margin decide the phenotype at each
-// cell's own centre. Keep the larger, pale nuclei on a separate, sparse
-// lattice, making room for each whole profile among the small cells.
-function flSmall(x,y,dx,dy,i,j,px,o,d,room,bx,by,br,border){
-  if(br&&hyp(bx-dx,by-dy)<br+3.06)return 0;
+// One small cell, decided once at its own middle and then the same at every magnification and in every stain. Its kind: 0 none here, 1 a T and
+// 2 a B lymphocyte between the follicles, 3 a small lymphocyte among the lymphoma cells, 4 a small cleaved cell.
+// Cleaved nuclei are angular, drawn out or twisted, and no two are alike: an ellipse along the widest way through the cell, with waves of three
+// and four around the rim that give it corners and flat or hollow sides. In some the membrane folds in.
+const flSlot=21;
+let flTable=null,flAge=-1;
+function flCell(i,j,o){
+  if(!flTable){flTable=new Float64Array(2048*flSlot);flAge=-1;retainGeometry('fl',()=>{flTable=null})}
+  const F=flTable,k=((i&255)+((j&7)<<8))*flSlot,size=o.pitch?flStep:6.62;
+  if(flAge!==cellAge){F.fill(NaN);flAge=cellAge}
+  if(F[k]===i&&F[k+1]===j&&F[k+2]===size)return k;
+  F[k]=i;F[k+1]=j;F[k+2]=size;F[k+3]=0;
   const t=h2(i,j,3347);
-  if(t>0.98)return 0;
-  const cx=x-dx,cy=y-dy;
-  if(o.pitch?room<18&&flRoom(cx,cy,o)<3.75:!flBoneFits(i,j,o))return 0;
-  const f=abs(d)<46?flField(cx,cy,o,flRoom(cx,cy,o)):d,
-    inter=f<49*(h2(i,j,3348)-0.5),z=h2(i,j,3349);
-  const crowd=o.pitch?flCrowd(cx,cy):0;
-  if(inter){
-    const r=nucFit(i,j,flStep,0.79,3346,3.04+0.53*z+0.36*crowd),
-      n=nucl(dx,dy,r,r*0.95,1,0,px,2.32+0.51*z,0.095);
-    if(nodeStain)flMark(dx,dy,r,i,j,px,t<0.185?'B':'T',border);
+  if(t>0.98)return k;
+  const h=hi(i,j,3346),X=(h&65535)/65536,Y=(h>>>16)/65536,x=(i+0.5+(X-0.5)*0.79)*size,y=(j+0.5+(Y-0.5)*0.79)*size,z=h2(i,j,3349);
+  let crowd=0,room=0,inter=false,br=0,bx=0,by=0;
+  if(o.pitch){
+    room=flRoom(x,y,o);crowd=flCrowd(x,y);
+    if(room<3)return k;
+    inter=flField(x,y,o,room)<49*(h2(i,j,3348)-0.5);
+    if(!inter&&t>0.882+0.14*crowd)return k;
+    // Leave room for a centroblast or a vessel.
+    if(flLarge(x,y,o)){bx=flLx;by=flLy;br=flLr}
+  }
+  if(inter||t<=(o.pitch?0.086:0.05)){
+    const r=nucFit(i,j,size,0.79,3346,3.04+0.53*z+0.36*crowd);
+    if(br&&hyp(bx,by)<br+3.06||(o.pitch?room<3.75:!flWhole(x,y,r,r,1,0,o)))return k;
+    F[k+3]=inter?t<0.185?2:1:3;F[k+4]=F[k+5]=r;F[k+6]=2.32+0.51*z;
+    return k
+  }
+  const m=hi(i,j,3350),e=(m&255)/256,w=(m>>>8&255)/256,p=(m>>>16&255)/256,q=(m>>>24)/256,
+    long=1.08+0.76*w*w+0.18*q;
+  let a=sqrt(((o.pitch?6.5+1.5*crowd:6.1)+3.1*e)*long),b=a/long,c=1,s=0,fit=0;
+  // Of six ways round, take the one that leaves most room between the neighbours.
+  for(let n=0;n<6;n++){
+    const g=(e+n)*PI/6,C=cos(g),S=sin(g);let f=1;
+    for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++)if(u||v){
+      const t=hi(i+u,j+v,3346),d=(u+((t&65535)/65536-X)*0.79)*size,l=(v+((t>>>16)/65536-Y)*0.79)*size;
+      f=mn(f,0.53*(d*d+l*l)/hyp(a*(d*C+l*S),b*(l*C-d*S)))
+    }
+    if(f>fit){fit=f;c=C;s=S}
+  }
+  fit=mx(0.7,fit);a*=fit;b*=fit;
+  if(br&&hyp(a*(bx*c+by*s),b*(by*c-bx*s))>(hyp(bx,by)-br-0.2)*hyp(bx,by))return k;
+  if(!(o.pitch&&room>a+0.4)&&!flWhole(x,y,a,b,c,s,o))return k;
+  F[k+3]=4;F[k+4]=a;F[k+5]=b;F[k+6]=(o.pitch?1.68:1.91)+0.42*z;F[k+7]=c;F[k+8]=s;
+  // The waves. One long side is hollow in some, corners are blunt in the others.
+  const bean=p>0.44&&p<0.56,t3=bean?0.11+0.07*q:0.016+0.062*q*(2-q),g3=bean?(w<0.5?0.5:1.5)*PI+0.9*(e-0.5):TAU*w,t4=0.01+0.028*e,g4=TAU*h2(i,j,3351);
+  F[k+9]=t3*cos(g3);F[k+10]=t3*sin(g3);F[k+11]=t4*cos(g4);F[k+12]=t4*sin(g4);
+  // Where the membrane folds in. 1: a narrow cleft, 2: a crease that only dents the outline, 3: a broad notch. Its inner end, the way out from there,
+  // how far from that end it opens, how fast it widens (3: its radius) and how it bends.
+  const fold=p<0.19?1:p<0.36?2:p<0.44?3:0,g=(w<0.5?1:-1)*PI/2+1.9*(h2(i,j,3353)-0.5),deep=h2(i,j,3354),l=(fold===1?0.1-0.65*deep:fold===2?-0.2-0.55*deep:1.32+0.25*deep)*b;
+  F[k+13]=fold;F[k+16]=cos(g);F[k+17]=sin(g);
+  F[k+14]=0.7*a*(q-0.5)+l*F[k+16];F[k+15]=l*F[k+17];
+  F[k+18]=fold===1?0.4+0.5*w:0.72*b-l;F[k+19]=fold===1?0.05+0.13*e*e:fold===2?0.12:1+0.7*e;F[k+20]=0.34*(h2(i,j,3355)-0.5);
+  return k
+}
+// Does the whole cell, with some cytoplasm around the nucleus, lie in the infiltrate?
+function flWhole(x,y,a,b,c,s,o){
+  const more=o.pitch?0.3:2,at=(u,v,whole)=>o.pitch?flRoom(u,v,o):flBoneRoom(u,v,o,undefined,undefined,whole),d=at(x,y,true);
+  if(d<0||!o.pitch&&flClast(x,y,o)<a+0.5)return false;
+  if(d>a+more+1&&d>8)return true;
+  for(let n=0;n<8;n++){
+    const u=(a+more)*cos(n*PI/4),v=(b+more)*sin(n*PI/4);
+    if(at(x+u*c-v*s,y+u*s+v*c,false)<0)return false
+  }
+  return true
+}
+// The centroblast (1) or small vessel (2) nearest to a point, if it is close: its place in the lattice, the way from its middle and its radius.
+let flLi=0,flLj=0,flLx=0,flLy=0,flLr=0;
+function flLarge(x,y,o){
+  voro(0.8*x+0.6*y,0.8*y-0.6*x,80,0.62,3352);
+  if(vF>=14.7||h2(vI,vJ,3355)>=0.52)return 0;
+  const i=flLi=vI,j=flLj=vJ,u=flLx=0.8*vDx-0.6*vDy,v=flLy=0.8*vDy+0.6*vDx,sp=flRoom(x-u,y-v,o),f=flField(x-u,y-v,o,sp);
+  flLr=f>0?4.71+1.12*h2(i,j,3356):7.45;
+  return f>9&&sp>9?1:f< -12&&sp>18&&h2(i,j,3357)<0.68?2:0
+}
+// The cleaved nucleus k at (dx,dy) from its middle. flOut: um outside its outline.
+let flOut=0;
+function flCleaved(k,dx,dy,px){
+  const F=flTable,a=F[k+4],b=F[k+5],c=F[k+7],s=F[k+8],u=dx*c+dy*s,v=dy*c-dx*s,U=u/a,V=v/b,q=U*U+V*V,fold=F[k+13];
+  let d=b,dark=0;
+  if(q>0.02){
+    const r=sqrt(q),C=(U*U-V*V)/q,S=2*U*V/q,c3=(U*C-V*S)/r,s3=(V*C+U*S)/r;
+    d=(1+F[k+9]*c3+F[k+10]*s3+F[k+11]*(C*C-S*S)+F[k+12]*2*C*S-r)*r/hyp(U/a,V/b)
+  }
+  if(fold){
+    const e=u-F[k+14],f=v-F[k+15];let g;
+    if(fold<3){
+      const along=e*F[k+16]+f*F[k+17],side=abs(f*F[k+16]-e*F[k+17]-F[k+20]*along*along),out=along-F[k+18];
+      g=(out<0?hyp(out,side):side-F[k+19]*out)-0.05;
+      if(along>0)dark=sstep(0.4+0.35*px,0.04,side)*mn(1,0.8*along)*det(px,0.45,1.8)
+    }else g=hyp(e,f)-F[k+19];
+    // The membrane turns in over rounded shoulders.
+    const t=mx(0,0.95-abs(d-g));d=mn(d,g)-0.263*t*t
+  }
+  flOut=-d;
+  return nucl(mx(0,b-d),0,b,b,1,0,px,F[k+6],0.38)+0.62*dark*nM
+}
+
+// Cell (i,j) at (dx,dy) from its middle. border: how far it is to the edge of its neighbour's territory.
+function flSmall(dx,dy,i,j,px,o,border){
+  const k=flCell(i,j,o),F=flTable,kind=F[k+3],r=F[k+4],far=1.2*r+px+(nodeStain&&!nuclearStain?3:0);
+  if(!kind||dx*dx+dy*dy>far*far)return 0;
+  if(kind<4){
+    const n=nucl(dx,dy,r,r*0.95,1,0,px,F[k+6],0.095);
+    if(nodeStain)flMark(dx,dy,r,i,j,px,kind===2?'B':'T',border);
+    if(kind===3&&nM>0.5&&px<1.6)gLab=FL+'small lymphocyte';
     return n
   }
-  if(o.pitch&&t>0.882+0.14*crowd)return 0;
-  // A narrow, often oblique indentation in one side of the nucleus.
-  // Vary the depth and the orientation of the cleft with the section.
-  const h=hi(i,j,3350),a=h&63,sign=h&64?1:-1,c=sign*redAngles[a+32],s=sign*redAngles[a],
-    r=nucFit(i,j,o.pitch?flStep:6.62,0.79,3346,2.98+0.43*z+0.31*crowd),u=c*dx+s*dy,v=c*dy-s*dx,
-    cut=abs(u+((h&1024)?-0.19:0.3)*v-0.06*r),
-    dent=r*(o.pitch?0.05+1.24*t*t:0.1+0.96*t)*sstep(r*((h&512)?0.55:0.35),0,cut)*sstep(0,0.81*r,v),
-    n=nucl(u,v+dent,r,r*(0.77+0.17*h2(i,j,3351)),1,0,px,(o.pitch?1.68:1.91)+0.42*z,0.38);
-  // The least indented profiles include scattered small lymphocytes.
-  const tumor=t>(o.pitch?0.086:0.05);
-  if(nodeStain)flMark(u,v,r,i,j,px,!tumor?'T':o.pitch?'centrocyte':'marrow',border);
-  if(nM>0.5&&px<1.6)gLab=tumor?FL+'centrocyte':FL+'small lymphocyte';
+  const n=flCleaved(k,dx,dy,px);
+  if(nodeStain)flMark(dx,dy,F[k+5],i,j,px,o.pitch?'centrocyte':'marrow',border,flOut);
+  if(nM>0.5&&px<1.6)gLab=FL+'centrocyte';
   return n
+}
+// The nuclei at a point. In a stain of the cell surface, neighbours flatten each other: look at the three nearest cells that exist.
+const flNear=new Float64Array(15);
+function flPair(x,y,px,o){
+  const size=o.pitch?flStep:6.62;
+  if(!nodeStain||nuclearStain||px>2.4){
+    voro2(x,y,size,0.79,3346);
+    const i=wI,j=wJ,u=wDx,v=wDy,g=vF2,b=0.5*(g-vF),h=flSmall(vDx,vDy,vI,vJ,px,o,b+0.2);
+    return g<5.4?mx(h,flSmall(u,v,i,j,px,o,0.2-b)):h
+  }
+  const N=flNear,a=x/size-0.5,b=y/size-0.5,r=7.8/size,w=r+0.395;
+  N[4]=N[9]=N[14]=r*r;
+  for(let n=floor(b-w)+1;n<=b+w;n++)for(let m=floor(a-w)+1;m<=a+w;m++){
+    const h=hi(m,n,3346),p=a-m-((h&65535)/65536-0.5)*0.79,q=b-n-((h>>>16)/65536-0.5)*0.79,l=p*p+q*q;
+    if(l>=N[14])continue;
+    const k=flCell(m,n,o);
+    if(!flTable[k+3])continue;
+    let t=10;
+    for(;t&&l<N[t-1];t-=5)for(let c=0;c<5;c++)N[t+c]=N[t+c-5];
+    N[t]=m;N[t+1]=n;N[t+2]=p;N[t+3]=q;N[t+4]=l
+  }
+  const f=0.5*size*sqrt(N[4]);
+  let h=0;
+  for(let t=0;t<15&&N[t+4]<r*r;t+=5){
+    const e=t?f-0.5*size*sqrt(N[t+4]):0.5*size*sqrt(N[9])-f;
+    if(e<-2.1)break;
+    h=mx(h,flSmall(size*N[t+2],size*N[t+3],N[t],N[t+1],px,o,e))
+  }
+  return h
 }
 function flBlast(dx,dy,i,j,r,px){
   const a=h2(i,j,3353)*TAU,c=cos(a),s=sin(a),u=dx*c+dy*s,v=dy*c-dx*s;
@@ -138,37 +252,22 @@ function flCells(x,y,px,o,d,room){
   // Match unresolved H&E to the transmitted light through each
   // population. Let the two populations intermingle at the edges.
   const crowd=nodal&&w<1?flCrowd(x,y):0;
-  const h0=nodal?mix(0.825,0.48,inside)+0.145*crowd:0.397,e0=nodal?mix(0.162,0.197,inside):0.243;
+  const h0=nodal?mix(0.825,0.48,inside)+0.145*crowd:0.433,e0=nodal?mix(0.162,0.197,inside):0.243;
   oY+=(1-w)*(nodal?mix(0.064,0.032,inside):0.038);
   if(px>2)oH+=(nodal?0.40:0.53)*h0*lowGrain(x,y);
   let hn=0;
   if(w){
-    let bx=0,by=0,br=0;
-    if(nodal){
-      voro(0.8*x+0.6*y,0.8*y-0.6*x,80,0.62,3352);
-      if(vF<14.7&&h2(vI,vJ,3355)<0.52){
-        const i=vI,j=vJ,r=vF,u=0.8*vDx-0.6*vDy,v=0.8*vDy+0.6*vDx,
-          sp=flRoom(x-u,y-v,o),f=flField(x-u,y-v,o,sp);
-        if(f>9&&sp>9){
-          bx=u;by=v;br=4.71+1.12*h2(i,j,3356);
-          hn=flBlast(u,v,i,j,br,px)
-        }else if(f< -12&&sp>18&&h2(i,j,3357)<0.68){
-          bx=u;by=v;br=7.45;
-          if(r<br){
-            const wv=det(px,2,6.5);
-            vesselRing(x,y,px,u,v,r,br,2.8,i+17*j);
-            gLab=FL+'interfollicular vessel';
-            oE=mix(e0,oE,wv);oH=mix(h0,oH,wv);oR*=wv;
-            if(nodeStain)oMarker=flMean(true,inside)*(1-wv);
-            return
-          }
-        }
-      }
+    const large=nodal?flLarge(x,y,o):0,r=large?hyp(flLx,flLy):0;
+    if(large===1&&r<flLr+4+px)hn=flBlast(flLx,flLy,flLi,flLj,flLr,px);
+    else if(large===2&&r<flLr){
+      const wv=det(px,2,6.5);
+      vesselRing(x,y,px,flLx,flLy,r,flLr,2.8,flLi+17*flLj);
+      gLab=FL+'interfollicular vessel';
+      oE=mix(e0,oE,wv);oH=mix(h0,oH,wv);oR*=wv;
+      if(nodeStain)oMarker=flMean(true,inside)*(1-wv);
+      return
     }
-    voro2(x,y,nodal?flStep:6.62,0.79,3346);
-    const u=wDx,v=wDy,i=wI,j=wJ,f=vF2,border=0.5*(f-vF);
-    hn=mx(hn,flSmall(x,y,vDx,vDy,vI,vJ,px,o,d,room,bx,by,br,border));
-    if(f<4.8)hn=mx(hn,flSmall(x,y,u,v,i,j,px,o,d,room,bx,by,br,-border))
+    hn=mx(hn,flPair(x,y,px,o))
   }
   // Faint basophilia between nuclei in these crowded sheets. Fine
   // variation follows the slide, even where two nuclei touch.
@@ -225,6 +324,7 @@ function flFront(x,y,d,n=trabN(x,y)){
 let flRim=0;
 function flBoneRoom(x,y,o,d=sdf(o.sh,x/1000,y/1000),front=flFront,sides=false){
   const n=trabN(x,y);
+  mwClose(front,o,0);
   if(n<0.07)return -1;
   let room=n<0.12?trabD(x,y,0.07,n)-liningWidth(x,y):1e3;
   if(room<0)return -1;
@@ -264,21 +364,22 @@ function flBoneRoom(x,y,o,d=sdf(o.sh,x/1000,y/1000),front=flFront,sides=false){
   if(abs(z)<26)return marrowCordSide(x,y,o,z>0,front,false)?mn(room,mx(z*0.58-2,0)):-1;
   return z>0?room:-1
 }
-// At an irregular edge the field can be nearly level. Check that
-// the entire nucleus fits instead of treating its value as a distance.
-// Cache only this geometry, independent of magnification and anatomy.
-let flMarrowSites=null;
-function flBoneFits(i,j,o){
-  if(!flMarrowSites)flMarrowSites=new Float64Array(256*3);
-  const p=flMarrowSites,k=((i+19*j)&255)*3;
-  if(p[k]!==i||p[k+1]!==j){
-    const h=hi(i,j,3346),u=(i+0.5+((h&65535)/65536-0.5)*0.79)*6.62,
-      v=(j+0.5+((h>>>16)/65536-0.5)*0.79)*6.62,b=flBoneRoom(u,v,o,undefined,undefined,true);
-    p[k]=i;p[k+1]=j;
-    p[k+2]=b>4||b>=0&&flBoneRoom(u-3.3,v,o)>=0&&flBoneRoom(u+3.3,v,o)>=0&&
-      flBoneRoom(u,v-3.3,o)>=0&&flBoneRoom(u,v+3.3,o)>=0?1:0
-  }
-  return p[k+2]
+// Is there room in the infiltrate for a round cell of radius r, all the way round? It also keeps clear of an osteoclast.
+function flSeat(x,y,r,o,front){
+  const d=flBoneRoom(x,y,o,undefined,front,true);
+  if(d<0||flClast(x,y,o)<r+0.5)return false;
+  if(d>8){voroB(x,y,78,0.9,36);if(vB>r)return true}   // (nor does a fat cell of the next patch reach it)
+  for(let n=0;n<8;n++)if(flBoneRoom(x+r*cos(n*PI/4),y+r*sin(n*PI/4),o,undefined,front)<0)return false;
+  return true
+}
+// How far it is to the osteoclast nearby, if there is one.
+function flClast(x,y,o){
+  if(trabN(x,y)>0.25)return 1e3;
+  const e=oE,h=oH,l=gLab,k=ocNear;
+  ocNear=0;osteoclast(x,y,9,0.07,null,1.5,4,o.red);
+  const d=ocNear?ocClear(x,y):1e3;
+  oE=e;oH=h;gLab=l;ocNear=k;
+  return d
 }
 // Between the nuclei the ground of the infiltrate passes into that of the
 // marrow, over a few microns. e: the eosin of the former.
@@ -292,8 +393,7 @@ function flMarrow(x,y,px,d,o){
   if(room<0)return false;
   if(px<5){
     ocNear=0;
-    if(trabN(x,y)<0.155&&osteoclast(x,y,px,0.07,null,1.5,4,0.85))return;
-    if(ocNear&&ocClear(x,y)<3.6)return false
+    if(trabN(x,y)<0.155&&osteoclast(x,y,px,0.07,null,1.5,4,0.85))return
   }
   flCells(x,y,px,o,200,room);
   flRim=rim;flMarrowRim(px,0.292)

@@ -92,12 +92,12 @@ function valveTissue(x,y,px,V){
         cover=mix(cover,aa(50-hyp(u,mx(0,a-g)),px),sstep(105,26,px))}}
     // Allow for stain in the crypts and ease back to the ordinary
     // bowel tone at the two attachments.
-    const a=sstep(-0.3,0.3,z),H=(mix(I.mH,C.mH,a)+(g>=0?0.012*w:0))*cover,E=(mix(I.mE,C.mE,a)+(g>=0?0.019*w:0))*cover;
-    if(px>=cut){gLab=cover?'Mucosa':'Lumen';oH+=H;oE+=E}
+    const cat=stainMode==='beta-catenin',a=sstep(-0.3,0.3,z),H=(mix(I.mH,C.mH,a)+(g>=0?0.012*w:0))*cover*(cat?mix(0.87,0.77,a):1),E=(mix(I.mE,C.mE,a)+(g>=0?0.019*w:0))*cover;
+    if(px>=cut){gLab=cover?'Mucosa':'Lumen';oH+=H;oE+=E;if(cat)oMarker=mix(1.27,1.08,a)*H}
     else{
       if(small){vilJ=j;mucSmall(t,g,px,x,y,tm,I.height,I.gob,z> -0.12?l.ti:0);vilJ=1}
       else mucColon(t,g,px,x,y,tm,l.tc);
-      const f=det(px,cut*0.35,cut);if(f<1){oH=mix(H,oH,f);oE=mix(E,oE,f);oR*=f}}
+      const f=det(px,cut*0.35,cut);if(f<1){oH=mix(H,oH,f);oE=mix(E,oE,f);oR*=f;if(cat)oMarker=mix(mix(1.27,1.08,a)*H,oMarker,f)}}
   }else{
     // A tongue of circular muscle extends into the submucosal core.
     const muscle=valveMuscle(l.axis,X,Y)<0;

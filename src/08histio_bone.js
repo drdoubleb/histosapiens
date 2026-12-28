@@ -5,9 +5,10 @@
 // where the native marrow stays.
 function hxMarrow(x,y,z,o,front){
   if(z>=165)return z;
+  const mk=mkSide(x,y,o,front);
   voroB(x,y,78,0.9,36);
-  const u=x-vDx,v=y-vDy,b=vB,keep=front(u,v)>0;
-  if(!(b<6?marrowCordSide(x,y,o,keep,front,true):keep))return -1;
+  const u=x-vDx,v=y-vDy,b=vB,keep=mk?mk<0:front(u,v)>0;
+  if(!(b<6&&!mk?marrowCordSide(x,y,o,keep,front,true):keep))return -1;
   return mx(0,mx(b-2,z-95))
 }
 
@@ -153,6 +154,7 @@ function lskHold(x,y,cells){
   if(lsK>0){lsX=vDx;lsY=vDy;lsR=lsK;lsQ=mn(lsK-vF,vB-0.9);lsA=h2(vI,vJ,12)*TAU}
   return 0
 }
+function lskGone(x,y){return 1-lskHold(x,y,true)}   // (for the precursors)
 // 1 where native marrow stays. A fat cell with the infiltrate on one side is
 // no longer pressed flat there, and the cord on that side is lost. Such a
 // cell is drawn here, whole and round.
@@ -185,7 +187,7 @@ function lskMarrow(x,y,M,o,whole,px){
   if(h&&k>lsF+6)return -1;
   let room=q>-1?0:h;
   // Precursors are drawn below 7.5 µm per pixel.
-  if(px<7.6&&q<=-1&&(h||k||b<6))room=marrowCordSide(x,y,o,h,lskHold)?1:0;
+  if(px<7.6&&q<=-1&&(h||k||b<6))room=marrowCordSide(x,y,o,!h,lskGone)?0:1;
   if(room){lsQ=-1e3;return -1}
   room=mn(k?0:b-2,-q-2);
   if(whole){
@@ -299,7 +301,7 @@ function lchSkull(x,y,px,d,o){
       if(native>0.98)return false
     }else{
       room=hxFar(lskMarrow(x,y,M,o,false,px),mx(1,M*0.3),px);
-      if(room<0){if(n>=0.07)return false;room=0}
+      if(room<0){if(n>=0.07)return obLeave(n,px);room=0}
       fq=lsQ;fx=lsX;fy=lsY;fr=lsR;fa=lsA
     }
   }
@@ -384,7 +386,7 @@ function ecdBone(x,y,px,d,o){
   let room=z;
   if(n>=a){
     room=px>14?z:hxFar(hxMarrow(x,y,z,o,o.front),z,px);
-    if(room<0)return false
+    if(room<0)return obLeave(n,px)
   }
   // Far off, the share of bone in a pixel eases across its edge.
   if(px>18){
