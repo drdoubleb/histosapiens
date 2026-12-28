@@ -94,6 +94,7 @@ function buildSagittal(){
     // behind the cricoid, over the arytenoids and above the epiglottis, and takes up the wall again on the tongue.
     [-14.85,253.6],[-14.45,250],[-14.6,245.5],[-14.85,241],[-15.05,237],[-15.45,233.8],[-16.2,219.78],[-17,209.46],[-17.9,205],[-18.5,199.65],[-18.7,194.97],[-19.6,192.92],[-22.5,191.65],[-25.4,191.38],[-26.85,190.94],
     [-27.17,190.14],[-26.87,189.24],[-26.3,187.18],[-26,184.8],[-29.5,177],[-35,170.5],[-45,165.5],[-60,160.5],[-76,164],[-84,169.5]];
+  const tonsilArc=(X,Y)=>Y>160?Y-177.5:mn(X+32,140-Y);   // (mm inside the region of the lingual or the pharyngeal tonsil)
   const tractMix=(X,Y,r)=>{ // weight of the neighbouring region's wall thickness and folds, so the regions meet without a step
     if(r===rCV){rgQ=rTg;return 0.5*sstep(1.3,2.4,cvD(X,Y))}
     if(r===rTg){const dc=cvD(X,Y);if(dc<3.5){rgQ=rCV;return 0.5*sstep(3.5,2.4,dc)}
@@ -107,12 +108,12 @@ function buildSagittal(){
     if(r===rNph||r===rNas){if(Y>153&&X>-37){rgQ=rPhar;return 0.5*sstep(153,157,Y)}
       if(r===rNas&&Y<134&&abs(olU(X,Y))<9){rgQ=rOlfQ;return sstep(9,7.4,abs(olU(X,Y)))}
       if(r===rNas){rgQ=rNph;return 0.5*sstep(-43,-39,X)}if(X<-35){rgQ=rNas;return 0.5*(1-sstep(-39,-35,X))}rgQ=rAd;return adW(X,Y)}
-    if(r===rAd){arcD=mx(0,mn(X+32,140-Y));rgQ=rNph;return 1-adW(X,Y)}
+    if(r===rAd){arcD=mx(0,tonsilArc(X,Y));rgQ=rNph;return 1-adW(X,Y)}
     if(r===rPhN){arcD=Y-157;esoK=mix(0.24,1,sstep(0,2.5,arcD));rgQ=rNph;return 0.5*(1-sstep(157,161,Y))}   // (the squamous epithelium thins to meet the respiratory)
-    if(r===rLT){arcD=Y-177.5;esoK=mix(1,0.6,sstep(0,2.5,arcD));rgQ=rPhar;return 0.5*(1-sstep(177.5,181,Y))}
+    if(r===rLT){arcD=tonsilArc(X,Y);esoK=mix(1,0.6,sstep(0,2.5,arcD));rgQ=rPhar;return 0.5*(1-sstep(177.5,181,Y))}
     if((r===rPhar||r===rOral)&&X<-22&&Y>174){rgQ=rLT;return 0.5*sstep(174,177.5,Y)}
     return 0};
-  const gut=tubeOrg('Digestive tract',mkShape(crSpline(tract,true,1),6.5,0.55,true,[-92.56,113.83994140625]),'gi',{regMix:tractMix,
+  const gut=tubeOrg('Digestive tract',mkShape(crSpline(tract,true,1),6.5,0.55,true,[-92.56,113.83994140625]),'gi',{regMix:tractMix,tonsilArc,
     // Only the anterior face of the short abdominal oesophagus carries peritoneum in this section.
     // Between the hiatus and the cardia the two outer surfaces straddle x = -21.5 mm.
     seroAt:(X,Y,muc)=>muc===mucStomach||Y>550&&X<-21.5,
@@ -159,9 +160,10 @@ function buildSagittal(){
   const rLTa=Object.assign({},sq,{name:'Lingual tonsil',eK:0.6,tm:270,tsm:2400,sub:tonsilSub,crypt:ltCr});
   const rHyp=Object.assign({},sq,{name:'Laryngopharynx',eK:1,eEnd:0.2,eTap:2,tm:600,tsm:500});
   const rPo=Object.assign({name:'Larynx · posterior wall',tm:250,tsm:600,tmp:0,tad:0},rs);
-  const air=tubeOrg('Larynx and trachea',airS,'gi',{arcFull:true,blend:1.2,wob:0.3,subW:true,advF:true,sero:false,ext:2.4,tm:600,tsm:500,tmp:0,tad:0,lumN:(X,Y)=>Y>267.3?'Trachea':Y>232.5||X<-21.5&&Y>200?'Larynx':'Pharynx',
+  const ltA=at(-30.85,201.66),ltB=at(-20.5,188.6);
+  const air=tubeOrg('Larynx and trachea',airS,'gi',{tonsilArc:(X,Y)=>{const a=sarc(airS,X,Y);return mn(a-ltA,ltB-a)},arcFull:true,blend:1.2,wob:0.3,subW:true,advF:true,sero:false,ext:2.4,tm:600,tsm:500,tmp:0,tad:0,lumN:(X,Y)=>Y>267.3?'Trachea':Y>232.5||X<-21.5&&Y>200?'Larynx':'Pharynx',
     arcs:[{l0:0,r:rTrP},{l0:at(-20,395),r:rTrA},{l0:at(-34.4,267.3),r:rInf},{l0:at(-35.8,244.8),r:rCom},{l0:at(-35.7,241.3),r:rVes},{l0:at(-33.6,230.64),r:rEpL},{l0:at(-25.4,204.93),r:rEpS},
-      {l0:at(-29.55,204.97),r:rVal},{l0:at(-30.85,201.66),r:rLTa},{l0:at(-20.5,188.6),r:rHyp},{l0:at(-20.38,237.6),r:rPo},{l0:at(-19.7,267.3),r:rTrP}]});
+      {l0:at(-29.55,204.97),r:rVal},{l0:ltA,r:rLTa},{l0:ltB,r:rHyp},{l0:at(-20.38,237.6),r:rPo},{l0:at(-19.7,267.3),r:rTrP}]});
   air.cS=at(-34.4,267.3)*1000;   // (the rings are counted from the cricoid, so a gap, not a ring, lies under its lower border)
   // The vestibular and vocal folds lie to either side of this plane. They are shown as they would be seen on the wall beyond it: two pale bands across
   // the cavity, from the commissure in front to the arytenoid behind, with the slit of the ventricle between them. (They go first, to be drawn in the lumen.)

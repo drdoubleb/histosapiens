@@ -70,7 +70,7 @@ function lupusSkin(x,y,px,s,dep,j){
   const cuff=vessel?1-0.57*h2(k,deep,1949):0;
   if(r<a&&vessel){
     const w=det(px,2,9),wall=aa(r-a+3.28,px);
-    const n=ringN(atan2(1.15*v,u),r,r,a-2.01,5,1.14,3.83,px,1.91,0.31,k);
+    const n=wallRow(atan2(1.15*v,u),a-2.01,5,r-a+2.01,0.3,4.3,1.12,px,1.91,0.31,k+31*deep,0.95);
     oH+=mix(0.097,0.047*wall+n,w);oE+=mix(0.25,0.048+0.52*wall,w);
     if(w)oR+=w*rbcM(s,dep,px,1947,0.66)*(1-wall);
     oR+=0.133*(1-w);gLab='Dermal venule';return true

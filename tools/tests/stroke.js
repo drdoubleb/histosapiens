@@ -61,19 +61,23 @@ assert.deepEqual(Object.keys(artery('')).filter(k=>/mbolus/.test(k)),[]);
   assert(a['Embolus · red cells']>4000&&a['Embolus · platelets and fibrin']>4000&&!a['Embolus · granulation tissue'],JSON.stringify(a));
   assert(s['Embolus · granulation tissue']>6000&&s['Embolus · new capillary']>150,JSON.stringify(s));
   assert(o['Recanalized embolus · fibrous tissue']>12000&&(o.Blood||0)+(o.Leukocyte||0)>1500,JSON.stringify(o))}
-// The walls of the new channels: muscle nuclei lie thick on one side and thin on another, at every depth, and the endothelium is unevenly spaced.
+// The walls of the new channels: muscle nuclei lie along the wall, thick on one side and thin on another, at every depth, and the endothelium is unevenly spaced.
 {use('old-infarct');const cx=45.695,cy=78.71,w=460,m=new Uint8Array(w*w),lumen=new Uint8Array(w*w);
   for(let j=0;j<w;j++)for(let i=0;i<w;i++){const q=at(cx+(i-w/2)*0.001,cy+(j-w/2)*0.001,0.7);if(q.part==='Recanalized embolus · channel'){if(q.rgb[0]<140)m[j*w+i]=1}else if(!/fibrous|hemosiderin/.test(q.part))lumen[j*w+i]=1}
-  const muscle=new Array(12).fill(0),lining=[],depth=[];
+  const muscle=new Array(12).fill(0),lining=[],lean=[];
   for(let s=0;s<w*w;s++)if(m[s]===1){
-    const q=[s];m[s]=2;let X=0,Y=0,n=0;while(q.length){const p=q.pop(),i=p%w,j=(p-i)/w;X+=i;Y+=j;n++;for(const r of [p-1,p+1,p-w,p+w])if(m[r]===1){m[r]=2;q.push(r)}}
-    if(n<6)continue;X=X/n-w/2;Y=Y/n-w/2;let near=99;
-    for(let b=-40;b<=40;b++)for(let a=-40;a<=40;a++)if(lumen[Math.round(Y+w/2+b)*w+Math.round(X+w/2+a)])near=Math.min(near,Math.hypot(a,b));
-    const t=Math.atan2(Y,X);if(near<4)lining.push(t);else{muscle[Math.floor((t/Math.PI+1)*6)%12]++;depth.push(near)}}
-  lining.sort((a,b)=>a-b);depth.sort((a,b)=>a-b);
+    const q=[s],P=[];m[s]=2;let X=0,Y=0,n=0;while(q.length){const p=q.pop(),i=p%w,j=(p-i)/w;P.push([i-w/2,j-w/2]);X+=i;Y+=j;n++;for(const r of [p-1,p+1,p-w,p+w])if(m[r]===1){m[r]=2;q.push(r)}}
+    if(n<6)continue;X=X/n-w/2;Y=Y/n-w/2;let near=99,out=0;
+    for(let b=-40;b<=40;b++)for(let a=-40;a<=40;a++)if(lumen[Math.round(Y+w/2+b)*w+Math.round(X+w/2+a)]){const f=Math.hypot(a,b);if(f<near){near=f;out=Math.atan2(b,a)}}
+    const t=Math.atan2(Y,X);if(near<4)lining.push(t);else{
+      muscle[Math.floor((t/Math.PI+1)*6)%12]++;
+      let a=0,b=0,c=0;for(const [u,v] of P){a+=(u-X)**2;b+=(u-X)*(v-Y);c+=(v-Y)**2}   // the long axis of the nucleus, against the way to the lumen
+      const d=Math.hypot(a-c,2*b),e=(0.5*Math.atan2(2*b,a-c)-out)*180/Math.PI;if(near<30&&a+c+d>2.9*(a+c-d))lean.push(Math.abs(((e%180)+180)%180-90))}}
+  lining.sort((a,b)=>a-b);lean.sort((a,b)=>a-b);
   const gaps=lining.map((t,i)=>(i?t-lining[i-1]:t-lining[lining.length-1]+2*Math.PI)),mean=2*Math.PI/gaps.length,cv=Math.sqrt(gaps.reduce((a,g)=>a+(g-mean)**2,0)/gaps.length)/mean;
   assert(lining.length>25&&cv>0.3,'endothelial nuclei '+lining.length+', spacing '+cv);
-  assert(Math.max(...muscle)>=5&&Math.min(...muscle)<=1,'muscle nuclei round the channel '+muscle);}
+  assert(Math.max(...muscle)>=5&&Math.min(...muscle)<=2,'muscle nuclei round the channel '+muscle);
+  assert(lean.length>25&&lean[lean.length>>1]<7&&lean[Math.floor(0.9*lean.length)]<15,'nuclei lean from the wall by '+lean.map(v=>v.toFixed(0)).join(' '));}
 for(const [id,yes] of [['',false],['athero',false],['acute-infarct',true],['subacute-infarct',false],['old-infarct',false]]){use(id);
   assert.equal(at(42.0,221.8).part.startsWith('Carotid thrombus'),yes,id+' carotid');assert.equal(at(42.75,222.45).part.startsWith('Carotid thrombus'),yes,id+' cap')}
 // The right carotid artery and its middle cerebral artery stay open.

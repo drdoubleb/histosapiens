@@ -103,7 +103,7 @@ function portalPair(b,X,Y,x,y,px){
   if(a<11){lobularBlood(x-1000*t.u,y-1000*t.v,px,11,h+9,0.5);return}
   const th=atan2(Y-t.v,X-t.u);
   oE+=a<13.5?0.46:0.9;
-  oH+=0.08+mix(0.2,ringN(th,a,a,12.2,4,0.92,3.6,px,1.8,0.22,h)+ringN(th,a,a,17,7,1.5,4.2,px,1.8,0.3,h+1),det(px,1.5,5))
+  oH+=0.08+mix(0.2,px<5?wallRow(th,12.2,4,a-12.2,0.12,4,0.92,px,1.8,0.22,h,1)+wallRow(th,17,7,a-17,0.8,4.7,1.45,px,1.8,0.3,h+1,0.95):0,det(px,1.5,5))
 }
 
 // The tall epithelium lowers to a single cuboidal row in the smaller

@@ -489,11 +489,8 @@ function buildCoronal(){
   for(const l of loops){const k=sstep(764,860,l[1]),p={muc:mucSmall,height:640-200*k,gob:0.13+0.075*k,tm:300,vil:680,fA:1700,fP:6500,cut:30,mH:0.175,mE:0.41};if(maleOnly(l))p.sex=1;mobile.push([l,tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],l[4],3.5,true),'gi',p)])}
   const colon={muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:2400,fP:14000,cut:26,mH:0.155,mE:0.33,axial:true};
   // The ascending colon ends below in the caecum, from whose inner side the appendix hangs: a narrow tube with a wall full of lymphoid follicles.
-  const follSub=(x,y,px)=>{voroB(x,y,820,0.7,611);const r=vF,Lx=vDx,Ly=vDy,inr=cellInr(vI,vJ,820,0.7,611);tubeDepth(tbO,x-Lx,y-Ly,tbFA);   // lymphoid follicles in a submucosa: each as large as its own centre's place there allows
-    const R=mn(mn(inr-30,tdGm-tbTm-12),tbEnd-tdG-12),Rn=R*0.8;if(R<110||tdJ<3000)return false;   // (none where the wall is merging with another tube's)
-    const f=Rn*lyO(x,y)-r;if(f<-60)return false;
-    // Leave room for the larger follicles that cross the muscularis mucosae.
-    if(gutField(sAlong(tbO,x-Lx,y-Ly),tbO.galt)>-R*1.2-120)return false;
+  const follSub=(x,y,px)=>{   // lymphoid follicles in a submucosa (see follField)
+    voroB(x,y,820,0.7,611);const Lx=vDx,Ly=vDy,f=follField(x,y,vI,vJ,Lx,Ly),R=follR,Rn=R*0.8;if(f<-60)return false;
     lwTon=false;lwRp=45;lymphWall(x,y,px,f,R>170?Rn*0.45:1e9,Rn,Lx,Ly,f+40);
     if(px>=14&&f>0)gLab='Lymphoid follicle';
     return true};   // (drawn cell by cell, as in a lymph node: see lymphWall)

@@ -54,8 +54,8 @@ function scdSplenicArteriole(x,y,px,u,v,r,h){
   }
   oE=0.87+(k?0.095*k*speck(x/10,y/10):0);
   oH=0.06;
-  if(k)oH+=k*(ringN(atan2(b,a),inner,t,2.1,4,1.1,3.2,px,1.92,0.32,7174)+
-    ringN(atan2(v,u),rad,rad,0.84*r,11,1.5,4.1,px,1.73,0.3,7175))
+  if(k)oH+=k*(wallRow(atan2(b,a),0.23*r+2.1,4,t-2.1,0.2,3.5,1.08,px,1.92,0.32,h,1)+
+    wallRow(atan2(v,u),0.84*r,11,rad-0.84*r,0.035*r,4.6,1.46,px,1.73,0.3,h+1,0.93))
 }
 function scdCapsuleDepth(x,y){
   return 220+260*vnoise(x/840,y/1180,7160)+48*(vnoise(x/130,y/150,7161)-0.5)

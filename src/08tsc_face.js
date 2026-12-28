@@ -78,7 +78,7 @@ function angiofibroma(x,y,px,s,d){
           oE=0.072;oR=mix(m*0.89,1.38*rbcM(x,y,px,13205,m),k);
           gLab=afLabel+'dilated vessel'
         }else{
-          const n=k?ringN(atan2(q,p),r,-r,-R,mx(5,Math.round(TAU*R/18)),1.2,4.1,px,1.92,0.28,13206):0;
+          const n=k?wallRow(atan2(q,p),R,mx(5,Math.round(TAU*R/18)),r-R,0.3,4.8,1.18,px,1.92,0.28,hi(i,j,13206),0.9):0;
           oH=0.028+mix(0.18,n,k);oE=0.64;
           gLab=afLabel+'vessel wall'
         }

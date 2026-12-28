@@ -134,7 +134,7 @@ function palateCover(x,y,px,d,o){
   if(g>600){
     // Keep vessels whole as the firm fibrous bed loosens posteriorly.
     const k=sstep(-45,-48.5,X);
-    if(!front&&px<40){tbO=o.gut;tbFA=0;tbFM=1;tbTm=600;tbEnd=1100;
+    if(!front&&px<40){tubeHere(o.gut,0,0,false,1,600,1100);
       submucosa(x,y,px);if(gLab!=='Submucosa')return;oH=0;oE=0}
     gLab=k>0.5?'Mucoperiosteum':'Submucosa';fibro(x,y,px,0.4+0.3*k,161);return
   }

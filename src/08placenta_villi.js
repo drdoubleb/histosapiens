@@ -246,7 +246,7 @@ function villusVessel(x,y,px,surface,large){
     }
     if(large&&r>0){
       const arc=atan2(v/b,u/a)*b;
-      nucleus=mx(nucleus,ringN(arc/b,b,r,wall*0.57,Math.round(TAU*b/16),1.23,4.71,px,1.71,0.26,i*1523+j))
+      nucleus=mx(nucleus,wallRow(arc/b,b,Math.round(TAU*b/16),r-wall*0.57,0.12*wall,5.2,1.2,px,1.71,0.26,i*1523+j,0.92))
     }
   }
   const space=lumen*(1-c01(2*nucleus)),rim=line(abs(r-0.55),0.61,px+0.35);

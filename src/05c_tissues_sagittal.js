@@ -702,17 +702,7 @@ function brStands(x,y){   // whether an acinus stands at (x,y), its own centre
   if(brThin){const k=brThin(x,y);if(k<1&&0.6*vnoise(x/420,y/420,533)+0.4*vnoise(x/150,y/150,534)>k*1.1-0.05)return false}   // (a lobule, or part of one, left out)
   tubeDepth(tbO,x,y,tbFA);
   if(tdGm<tbTm+24||tdG>tbEnd-24||tdO<24)return false;   // (it belongs to the submucosa only if its centre does, and lies clear of a duct that runs through it: tdO)
-  // It makes room for the vessels of the submucosa too, whole ones as that draws them.
-  voro2(x,y,520,0.9,158);
-  const u=wDx,v=wDy,i=wI,j=wJ,f=vF2;
-  return !brVessel(x-vDx,y-vDy,vI,vJ,vF)&&!brVessel(x-u,y-v,i,j,f)
-}
-function brVessel(x,y,i,j,f){
-  if(f>99||h2(i,j,159)>=0.45)return false;
-  const R=mn(22+50*h2(i,j,160),cellInr(i,j,520,0.9,158)-6);
-  if(R<=12||f>R+27)return false;
-  tubeDepth(tbO,x,y,tbFA);
-  return tdGm>tbTm+R+6&&tdG<tbEnd-R-6&&tdO>R+6
+  return subClear(x,y,27)   // (it makes room for the vessels of the submucosa too)
 }
 function brK(k){return k>=1?1:k<=0?0:sstep(0.18,0.82,k)}   // (the share of the layer the kept lobules fill, for a given k: measured)
 function turbinate(x,y,px,d,o){

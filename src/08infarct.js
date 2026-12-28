@@ -300,7 +300,7 @@ function embolus(x,y,px,d,o){
     const g=channelAt(x,y);
     if(g<-0.2){   // (cells keep off the wall, which leaves a paler rim)
       blood(x,y,px,0,g>-17?channelFits:0);if(g>-9&&px>1.35)oR*=1-0.47*sstep(-9,-2,g)*(1-det(px,1.35,4));return}
-    if(g<1.4*chW+14){channelWall(x,y,px);return}
+    if(g<1.15*chW+CHO+9){channelWall(x,y,px);return}
     gLab='Recanalized embolus · fibrous tissue';fibro(x,y,px,0.60,0);
     const w=det(px,1.8,9);
     if(w){
@@ -325,11 +325,12 @@ function embolus(x,y,px,d,o){
   }
 }
 // ---- the new channels ----
-// Each is lined by endothelium. The muscle cells round it have come in from the old wall. They lie singly, at any depth and only roughly round the channel,
-// some of them cut across, in a coat that is thick on one side, thin or missing on another, and loses itself in the scar.
+// Each is lined by endothelium. The muscle cells round it have come in from the old wall. They lie along the channel, singly and at any depth, a few of them
+// cut across, in a coat that is thick on one side, thin or missing on another. The scar beside it follows the channel too, and over CHO um turns back to
+// its own direction.
 //   EMC: x, y and size of each, um. chD: um outside the lumen of the nearest one, chK: its place in EMC, chT: the angle round it, (chC, chS): the direction along
 // its wall, chW: um of muscle there.
-const EMC=[-255,-130,196,215,-215,128,60,300,158,-330,330,74,405,190,63],CHS=10.6,CHJ=0.8;
+const EMC=[-255,-130,196,215,-215,128,60,300,158,-330,330,74,405,190,63],CHS=10.2,CHJ=0.8,CHO=40;
 let chD=1e9,chK=0,chT=0,chC=1,chS=0,chW=0;
 function channelRim(k,t){return EMC[k+2]*(1+0.13*sin(2*t+k*4/3)+0.07*sin(3*t+k*8/3))-26}
 function channelAt(x,y){
@@ -353,47 +354,63 @@ function channelCell(X,Y,i,j){
     const h=hi(i+a,j+b,17641)>>>0;
     if(h<=z)continue;
     const p=(i+a+0.5+((h&65535)/65536-0.5)*CHJ)*CHS-X,q=(j+b+0.5+((h>>>16)/65536-0.5)*CHJ)*CHS-Y;
-    if(abs(p*c+q*s)<12.6&&abs(q*c-p*s)<3)return 0
+    if(abs(p*c+q*s)<15.6&&abs(q*c-p*s)<3)return 0
   }
-  return 10+atan2(s,c)+(h2(j,i,17643)-0.5)*(0.34+0.9*sstep(0.35*w,w+2,d))
+  return 10+atan2(s,c)+(h2(j,i,17643)-0.5)*0.16
+}
+// The same for a fibroblast of the scar beside a channel.
+function channelScar(X,Y,i,j){
+  const d=channelAt(X,Y)-1.15*chW,a=atan2(chS,chC);
+  if(d<8||d>CHO+2||h2(i,j,17659)>0.56||cellInr(i,j,27,0.8,17648)<7.4)return 0;
+  fibDir(X,Y);
+  const b=atan2(fbS,fbC),k=sstep(0.3*CHO,CHO,d);   // (a direction and its opposite are the same)
+  return 10+0.5*atan2((1-k)*sin(2*a)+k*sin(2*b),(1-k)*cos(2*a)+k*cos(2*b))+(h2(j,i,17649)-0.5)*0.2
 }
 function channelWall(x,y,px){ // at the place channelAt has just found
-  const d=chD,w=chW,t=chT,k=chK,f=det(px,1.1,3.7),q=sstep(w+3,w-6,d),lined=d<1.5;
-  gLab='Recanalized embolus · channel';
+  const d=chD,w=chW,t=chT,k=chK,out=d-1.15*w,f=det(px,1.1,3.7),q=sstep(w+3,w-6,d),lined=d<1.5;
   let m=0;
   if(f&&d<4){ // the endothelium: long flat nuclei, unevenly spaced
     const n=mx(5,Math.round(TAU*(0.97*EMC[k+2]-26)/18)),b=(t/TAU+0.5)*n,j=floor(b);
     for(let e=-1;e<=1;e++){
       const i=((j+e)%n+n)%n,h=hi(i,k,17644);
-      if((h&255)>196)continue;
-      const T=((i+0.5+0.66*(((h>>>8)&255)/256-0.5))/n-0.5)*TAU,R=channelRim(k,T),s=EMC[k+2]*(0.26*cos(2*T+k*4/3)+0.21*cos(3*T+k*8/3))/R,l=sqrt(1+s*s),
-        c=cos(T),g=sin(T),u=(s*c-g)/l,v=(s*g+c)/l,z=(h>>>24)/256;   // (u, v: along the wall)
-      m=mx(m,nucl(x-EMX-EMC[k]-R*c-1.25*v,y-EMY-EMC[k+1]-R*g+1.25*u,4.2+3.1*z,0.94+0.2*(((h>>>16)&255)/256),u,v,px,1.9,0.2))
+      if((h&255)>204)continue;
+      const z=(h>>>24)/256,T=((i+0.5+(0.88-(8.4+5.2*z)/18)*(((h>>>8)&255)/256-0.5))/n-0.5)*TAU,R=channelRim(k,T),s=EMC[k+2]*(0.26*cos(2*T+k*4/3)+0.21*cos(3*T+k*8/3))/R,l=sqrt(1+s*s),
+        c=cos(T),g=sin(T),u=(s*c-g)/l,v=(s*g+c)/l;   // (u, v: along the wall)
+      m=mx(m,nucl(x-EMX-EMC[k]-R*c-1.25*v,y-EMY-EMC[k+1]-R*g+1.25*u,4.2+2.6*z,0.94+0.2*(((h>>>16)&255)/256),u,v,px,1.9,0.2))
     }
   }
-  if(f&&d>1.5){ // the muscle
+  if(f&&d>1.5&&out<12){ // the muscle
     const I=floor(x/CHS),J=floor(y/CHS);
     for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){
       const i=I+a,j=J+b,h=hi(i,j,17641)>>>0,X=(i+0.5+((h&65535)/65536-0.5)*CHJ)*CHS,Y=(j+0.5+((h>>>16)/65536-0.5)*CHJ)*CHS;
       if((x-X)*(x-X)+(y-Y)*(y-Y)>(8.4+px)*(8.4+px))continue;
       const o=unitOnce(i,j,17641,X,Y,channelCell);
       if(!o)continue;
-      const z=h2(i,j,17645),v=h2(j,i,17645),across=z<0.17;
-      m=mx(m,nucl(x-X,y-Y,across?2.3+5*z:4.4+4*v,across?1.5+0.5*v:1.12+0.42*z,cos(o-10),sin(o-10),px,across?1.6:1.78,across?0.42:0.28))
+      const z=h2(i,j,17645),v=h2(j,i,17645),across=z<0.10;
+      m=mx(m,nucl(x-X,y-Y,across?2.3+8*z:4.3+3.1*v,across?1.5+0.5*v:1.12+0.42*z,cos(o-10),sin(o-10),px,across?1.6:1.78,across?0.42:0.28))
     }
     channelAt(x,y)
   }
   let E=0,H=0;
   if(lined){E=0.48;H=0.05}
   else{
-    if(q<0.97){   // (no fibroblast lies among the muscle cells)
-      const few=fibFew;if(d<w+3)fibFew=0;
+    if(q<0.97){   // the scar: its own fibroblasts farther out, and near the channel some that lie along it
+      const few=fibFew;if(out<CHO)fibFew=0;
       fibro(x,y,px,0.60,0);fibFew=few;
-      const n=f?fibNuclei(px):0;E=oE;H=oH-n;m=mx(m,n);oE=oH=0
+      const n=f?fibNuclei(px):0;E=oE;H=oH-n;m=mx(m,n);oE=oH=0;
+      if(px<20&&out<CHO){
+        const p=d+0.5*fibPw(x,y),a=3*vnoise(x/70,y/70,904),b=0.6*vnoise(p/5,a,905)+0.4*vnoise(p/3.1+17.3,9.1-a,906),c=det(px,4,20);
+        E=mix(E,(px>4?fibFar(px,0.60,0.0288,0.0073,0.0174):0.60)*(1+c*((b-0.5)*0.62+(vnoise(x/11,y/11,908)-0.5)*0.25))*(1-c*0.55*sstep(0.22,0.12,b)),sstep(CHO,0.35*CHO,out))
+      }
+      if(f&&out>0){
+        voro(x,y,27,0.8,17648);const i=vI,j=vJ,u=vDx,v=vDy;
+        if(vF<8.4+px){const o=unitOnce(i,j,17648,x-u,y-v,channelScar);if(o)m=mx(m,nucl(u,v,5.2+2*h2(i,j,17660),1.22,cos(o-10),sin(o-10),px,1.85,0.18));channelAt(x,y)}
+      }
     }
     const s=EMC[k+2]*abs(t);
     E=mix(E,0.75+0.21*det(px,1.4,6)*(vnoise(d/2.5+2.4*vnoise(x/33,y/31,17646),s/39,17647)-0.5),q);H=mix(H,0.05,q)
   }
+  gLab='Recanalized embolus · '+(out>4?'fibrous tissue':'channel');
   oE+=E;oH+=H+mix(lined?0.18:0.092*q,m,f)
 }
 function emSlit(x,y,base){ // um inside the edge of the clot

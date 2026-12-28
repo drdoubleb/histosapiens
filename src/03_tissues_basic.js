@@ -13,7 +13,7 @@ function fibro(x,y,px,amt,seed){ // irregular collagenous stroma, one continuous
     E*=1+d*((n-0.5)*0.62+(vnoise(x/11,y/11,908)-0.5)*0.25);if(ftGap)E*=1-d*0.55*ftGap;
     if(px<5){voro(x,y,36,0.9,909);const w=det(px,2,5);
       if(h2(vI,vJ,910)<0.45*fibFew){let h=0;if(vF<8.5){const dx=vDx,dy=vDy,i=vI,j=vJ;fibDir(x-dx,y-dy);h=nucl(dx,dy,6.5,1.25,fbC,fbS,px,1.9,0.15);
-        if(cellEdge&&(h>0||cellTry)&&x===gX&&!cellAsk(i,j,909,dx,dy,6.5,1.25,fbC,fbS))h=0}H=mix(H,h,w)}else H*=1-w}
+        if(px<CELL_PX&&(h>0||cellTry)&&x===gX&&!cellAsk(i,j,909,dx,dy,6.5,1.25,fbC,fbS))h=0}H=mix(H,h,w)}else H*=1-w}
   }
   oE+=E;oH+=H;
 }
@@ -1726,14 +1726,20 @@ function smusF(x,y,px,cell){ // smooth muscle (or, with cell set, a cellular spi
       H=mix(H,h,w)}}
   oE+=E;oH+=H;
 }
-function vesselRing(x,y,px,dx,dy,r,R,wall,sd){ // a small artery or vein cut across, centred (dx,dy) away: blood, endothelium, rings of smooth muscle
+function vesselRing(x,y,px,dx,dy,r,R,wall,sd){ // a small artery or vein cut across, centred (dx,dy) away: blood, endothelium, smooth muscle round it
   const Rl=R-wall;
   if(r<Rl-1.2){blood(x,y,px);return}
   const th=atan2(dy,dx),w=det(px,1.5,5);
-  if(r<Rl+1.2){oE+=0.5;oH+=0.06+mix(0.25,ringN(th,r,-r,-Rl,mx(5,Math.round(TAU*Rl/16)),0.9,3.4,px,1.9,0.2,sd),w);return}
-  const k=mx(1,Math.round((wall-1.2)/5.5)),lw=(wall-1.2)/k,t=(r-Rl-1.2)/lw,li=mn(k-1,floor(t)),rc=Rl+1.2+(li+0.5)*lw;
-  oE+=0.8-0.1*cos(t*TAU)*det(px,0.8,3);
-  oH+=0.08+mix(0.12,ringN(th,r,-r,-rc,mx(4,Math.round(TAU*rc/22)),mn(1.25,lw*0.4),5.5,px,1.75,0.3,sd+7*li+3),w);
+  if(r<Rl+1.2){oE+=0.5;oH+=0.06+mix(0.25,w?wallRow(th,Rl,mx(4,Math.round(TAU*Rl/17)),r-Rl,0.15,4.3,0.92,px,1.9,0.2,sd,0.84):0,w);return}
+  // The muscle lies in k rows. They wander, over the whole round and from place to place, but the outermost and the innermost keep to the borders of the coat.
+  const k=mx(1,Math.round((wall-1.2)/5.5)),lw=(wall-1.2)/k,d=det(px,0.8,3);let t=(r-Rl-1.2)/lw;
+  if(k>1&&w){
+    const l=hyp(dx,dy)||1,near=k>2?vnoise(abs(th)*r/52+(sd&31),t*lw/23,17668)-0.5:0;
+    t+=mn(3,0.16*k)*(vnoise(1.3*dx/l+2+(sd&63),1.3*dy/l+2,17664)-0.5)*sin(PI*c01(t/k))+mn(0.9,0.17*k)*near*mn(1,2*mx(0,mn(t,k-t)))
+  }
+  const li=mn(k-1,mx(0,floor(t))),rc=Rl+1.2+(li+0.5)*lw,b=mn(1.25,lw*0.4);
+  oE+=0.8+(d?0.18*d*(vnoise(t*lw/2.5+1.9*vnoise(x/21,y/19,17665),abs(th)*rc/34+(sd&63),17666)-0.5):0);
+  oH+=0.08+mix(0.12,w?wallRow(th,rc,mx(3,Math.round(TAU*rc/20)),(t-li-0.5)*lw,mx(0,0.5*lw-b-0.3),6.3,b,px,1.75,0.3,sd+7*li+3,0.88,k>3?rc:undefined):0,w)
 }
 function fibMus(x,y,px,t,amt){ // fibromuscular stroma: smooth muscle where t > 0.5, collagen elsewhere, easing from one into the other; both follow the same field
   const w=sstep(0.44,0.56,t);

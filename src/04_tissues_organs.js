@@ -44,7 +44,7 @@ function portalVenule(x,y,px,r,R,h){
   gLab='Portal venule';
   if(r<R-3){lobularBlood(x,y,px,R-3,h,0.38);return}
   oE+=0.51;
-  oH+=0.03+mix(0.18,ringN(atan2(y,x),r,r,R-1.5,Math.round(R/3),0.98,3.8,px,1.72,0.24,h),det(px,1.4,5))
+  const w=det(px,1.4,5);oH+=0.03+mix(0.18,w?wallRow(atan2(y,x),R-1.5,Math.round(R/3),r-R+1.5,0.15,4.8,0.97,px,1.72,0.24,h,0.88):0,w)
 }
 // The limiting plate is irregular, even when the underlying boundary
 // between lobules is straight. Every group lies inside the inner margin.
@@ -73,7 +73,7 @@ function portal(x,y,px,dep,margin,o){
       if(s<6){oE+=0.05;if((h&7)!==0)oR+=mix(0.21,1.32*redFree(a-t.s,b-t.c,px,3.25,h),w);return}
       const th=atan2(b,a);
       oE+=s<8.5?0.46:0.89;
-      oH+=0.065+mix(0.2,ringN(th,s,s,7.2,3,0.92,3.2,px,1.8,0.22,h+5)+ringN(th,s,s,10.95,5,1.18,4.1,px,1.82,0.28,h+7),w);
+      oH+=0.065+mix(0.2,w?wallRow(th,7.2,3,s-7.2,0.1,3.5,0.9,px,1.8,0.22,h+5,1)+wallRow(th,10.95,5,s-10.95,0.6,4.6,1.16,px,1.82,0.28,h+7,0.96):0,w);
       if(pathOn('amyloid')&&s>8&&h2(h,1,4730)<0.69){
         const m=aa(s-8.45-1.4*vnoise(x/9,y/9,4731),px+0.65);
         amyloidDeposit(x,y,px,m);
@@ -96,7 +96,7 @@ function portal(x,y,px,dep,margin,o){
 function centralVein(x,y,px,lx,ly,r,cv,sd){
   gLab='Central vein';
   if(r<cv-1.3){lobularBlood(lx,ly,px,cv-1.3,sd,0.17);return}
-  const w=det(px,2,6),n=w?ringN(atan2(ly,lx),r,r,cv+0.15,Math.round(TAU*cv/17),1.12,4.38,px,1.82,0.23,sd):0;
+  const w=det(px,2,6),n=w?wallRow(atan2(ly,lx),cv+0.15,Math.round(TAU*cv/17),r-cv-0.15,0.12,5.2,1.09,px,1.82,0.23,sd,0.9):0;
   // Continue the adjacent sinusoid through the thin wall, sparing each
   // endothelial nucleus. Test the same mouth all the way across the rim.
   let open=0;
@@ -478,8 +478,8 @@ function glomPole(x,y,px,u,v,seed){
       oR+=mix(0.55,1.48*red,w)}
     // Walk the circumference of the rounded profile by arc length.
     const len=48+TAU*R,arc=t<0?48+R*(TAU+atan2(t,h)):t>24?24+R*atan2(t-24,h):h>0?t:48+PI*R-t;
-    const m=(aff?15:11)*arc/len,j=floor(m),gran=aff&&j>=7&&j<=10;
-    const hn=w?nucl((m-j-0.5)*len/(aff?15:11),r-(rad+R)*0.5,gran?2.6:3.1,gran?2.24:1.39,1,0,px,1.8,0.34):0;
+    const n=aff?15:11,m=n*arc/len,j=floor(m),gran=aff&&j>=7&&j<=10;
+    const hn=w?wallShare(m+n,n,len/n,r-(rad+R)*0.5,gran?0.3:0.6,gran?2.8:3.5,gran?2.24:1.37,px,1.8,0.34,seed+(aff?3:5),0.94):0;
     oE+=0.05+(0.56+0.16*w*speck(x,y))*wall;
     oH+=0.055*wall+mix((gran?0.25:0.14)*wall,hn,w);
     // Native control for the angiomyolipoma panel. Spare the luminal edge and nuclei.
@@ -2474,8 +2474,8 @@ function spleen(x,y,px,d,o){
     gLab='Trabecula';fibro(x,y,px,0.75,163);
     if(px>82){const w=det(px,82,310);oE=mix(0.17,oE,w);oH=mix(0.2,oH,w);oR+=0.347*(1-w)}
     return}
-  let f=-1e9,gc=1e9,Lx=0,Ly=0,R=0,ax=1e9,ay=1e9;
-  if(px<900){voro(x,y,1350,0.85,164);const h=h2(vI,vJ,165);
+  let f=-1e9,gc=1e9,Lx=0,Ly=0,R=0,ax=1e9,ay=1e9,ai=0,aj=0;
+  if(px<900){voro(x,y,1350,0.85,164);const h=h2(vI,vJ,165);ai=vI;aj=vJ;
     if(h<0.88&&(R=spSize(vI,vJ,o))>0){Lx=vDx;Ly=vDy;f=R*lyO(x,y)-vF;if(h<0.44)gc=R*0.45;
       ax=Lx-R*0.86*cos(h*40);ay=Ly-R*0.86*sin(h*40)}}
   const ar=hyp(ax,ay),sleeve=mn(105,R*0.31),pals=sleeve-ar;
@@ -2488,7 +2488,7 @@ function spleen(x,y,px,d,o){
     if(ar<8)oR+=1.2*mix(0.46,rbcM(x,y,px,167,0.8),fine);
     else{
       oE+=0.85;
-      oH+=mix(0.25,0.08+ringN(th,ar,ar,9.6,6,1,3,px,1.8,0.32,167)+ringN(th,ar,ar,15.7,9,1.53,3.6,px,1.72,0.4,168),fine)}
+      oH+=mix(0.25,0.08+(fine?wallRow(th,9.6,6,ar-9.6,0.15,3.4,0.97,px,1.8,0.32,hi(ai,aj,167),0.92)+wallRow(th,15.6,9,ar-15.6,1.7,4.1,1.46,px,1.72,0.4,hi(ai,aj,168),0.93):0),fine)}
     // Let the surrounding sleeve take over as the vessel falls below two pixels.
     if(px>10){const k=det(px,10,32);
       oE=mix(0.18,oE,k);oH=mix(0.568+0.185*lowGrain(x,y),oH,k);oY+=0.062*(1-k);oR*=k}
@@ -2579,7 +2579,7 @@ function lnHEV(x,y,px,o){ // a high endothelial venule: cuboidal endothelium who
   if(r>=R)return false;
   gLab='High endothelial venule';const Rl=R-7.5,sd=lnHI*5+lnHJ,e0=oE,h0=oH,k=det(px,2.5,6);
   if(r<Rl){oE+=0.1;if(h2(lnHI,lnHJ,353)<0.55)oH+=nucl(hx-0.3*Rl,hy+0.2*Rl,2.3,2.2,1,0,px,2.1,0.15)}   // (a lymphocyte on its way through, in some)
-  else{oE+=0.5+0.25*line(R-r,0.5,px)*det(px,0.6,2.5);oH+=0.05+ringN(atan2(hy,hx),r,R-r,3.9,mx(5,Math.round(TAU*(R-3.9)/8.2)),2.7,2.4,px,1.6,0.55,sd)}
+  else{oE+=0.5+0.25*line(R-r,0.5,px)*det(px,0.6,2.5);oH+=0.05+(k?wallRow(atan2(hy,hx),R-3.9,mx(5,Math.round(TAU*(R-3.9)/8.2)),r-R+3.9,0.7,2.9,2.55,px,1.6,0.55,sd,1):0)}
   if(k<1){oE=e0+mix(0.28,oE-e0,k);oH=h0+mix(0.44,oH-h0,k)}   // (too small to make out from a little further off: it sinks into the paracortex round it)
   return true}
 function lnHilum(x,y,px,q,o){ // the connective tissue of the hilum, with the node's artery and vein and an efferent lymphatic

@@ -111,6 +111,16 @@ function valveTissue(x,y,px,V){
 // In the terminal ileum a Peyer's patch spans several follicles on one
 // side. In the appendix there are follicles in both walls. t and g are
 // distances along and below the lining (µm). Each field ends between crypts.
+// um inside the outline of the small follicle (i,j) of a submucosa at the point (x,y), (dx,dy) from its middle, or -1e9 if none stands there. Each is as large as
+// its place allows (follR). There are none where the wall merges with another tube's, and they leave room for the larger ones that cross the muscularis mucosae.
+let follR=0;
+function follField(x,y,i,j,dx,dy){
+  const inr=cellInr(i,j,820,0.7,611);
+  tubeDepth(tbO,x-dx,y-dy,tbFA);
+  follR=mn(mn(inr-30,tdGm-tbTm-12),tbEnd-tdG-12);
+  if(follR<110||tdJ<3000||gutField(sAlong(tbO,x-dx,y-dy),tbO.galt)>-follR*1.2-120)return -1e9;
+  return 0.8*follR*lyO(x,y)-hyp(dx,dy)
+}
 function gutField(t,kind){
   return kind===2?3906-abs(t-10788):6630-mn(abs(t-25350),abs(t-59670))
 }

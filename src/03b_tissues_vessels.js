@@ -28,12 +28,15 @@ function vsIn(s,gw){
   if(vsG){const u=s-vDx,v=gw-vDy;let g=v;for(let k=0;k<3;k++)g=v-vsWave(u,g);d=vsG-g}
   return d<cgUp-2.3&&-d<cgLow-2.3
 }
-function vsVasa(s,g,px,x,y,g0,g1,size,sd){ // the wall's own small vessels, in the layer between depths g0 and g1: each whole or absent
+function vsVasa(s,g,px,x,y,g0,g1,size,sd,amt){ // the wall's own small vessels, in the layer of collagen (amt) between depths g0 and g1: each whole or absent
   if(px>=25||g1-g0<40)return false;
   voro(s,g,size,0.9,sd);const h=h2(vI,vJ,sd+1);if(h>=0.5)return false;
   const dx=vDx,dy=vDy,r=vF,vi=vI,vj=vJ,R=mn(mn(9+26*h2(vi,vj,sd+2),0.5*(g1-g0)-8),cellInr(vi,vj,size,0.9,sd)-6);
-  if(!(R>7&&r<R)||!vsWhole(dx,dy,R+4,R+4))return false;
+  const near=px<CELL_PX&&!cgOn?17:0;
+  if(!(R>7&&r<R+near)||!vsWhole(dx,dy,R+4,R+4))return false;
   const gc=g-dy;if(gc-R<g0+5||gc+R>g1-5)return false;
+  if(r>=R){ // beside it: no nucleus of the collagen reaches under it
+    cgOn=1;cgA=dx/r;cgB=dy/r;cgR=r-R-0.8-(6.7*abs(dx)+1.4*abs(dy))/r;fibroL(s,g,px,amt);cgOn=0;return true}
   gLab='Vasa vasorum';vesselRing(x,y,px,dx,dy,r,R,h<0.2?R*0.4:R*0.14+2,vi*5+vj);return true;
 }
 function vsBundles(s,g,px,med,w,cav){ // bundles of smooth muscle running along the vessel, seen lengthwise, with collagen between them (cav: how many of them there are, 0 to 1): true if one is drawn here
@@ -207,8 +210,8 @@ function vsWall(x,y,px,o,s,g,gu,el,cav,ti,med,iel,w){ // g: depth below the lume
         oE=a0+mix(a1,oE-a0,m);oH=b0+mix(b1,oH-b0,m)}}}
   else{gLab='Adventitia';
     if(cav){const gb=med+0.64*cav*(w-med),gx=vjTp?med+0.64*(w-med):gb;   // (cav: how much the wall is a great vein's: where a vein opens into one, its bundles drop out one by one; gx: as far as one of them can reach)
-      if(!(g<gx&&vsBundles(s,g,px,med,w,cav))){if(g<gb)fibroL(s,g,px,0.5);else if(!vsVasa(s,g,px,x,y,gb,w,230,965))fibroL(s,g,px,0.5)}}
-    else if(o.intracranial||!vsVasa(s,g,px,x,y,med+(art?12:4),w,art?290:240,968))fibroL(s,g,px,art?0.52:0.5)}
+      if(!(g<gx&&vsBundles(s,g,px,med,w,cav))){if(g<gb)fibroL(s,g,px,0.5);else if(!vsVasa(s,g,px,x,y,gb,w,230,965,0.5))fibroL(s,g,px,0.5)}}
+    else if(o.intracranial||!vsVasa(s,g,px,x,y,med+(art?12:4),w,art?290:240,968,art?0.52:0.5))fibroL(s,g,px,art?0.52:0.5)}
   cgUp=cgLow=1e9;
   if(c>0){oE=e0+mix(oE-e0,1.15,c);oH=h0+(oH-h0)*(1-c);oR=r0+(oR-r0)*(1-c);if(c>0.5)gLab=lab}
 }

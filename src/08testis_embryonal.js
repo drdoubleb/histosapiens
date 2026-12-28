@@ -158,8 +158,8 @@ function testisVenousInvasion(x,y,px,dx,dy,mixed,room){
     const endo=side> -1.74;
     oE=endo?0.415:0.586+0.069*cos(1.31*side);
     oH=0.049+mix(endo?0.218:0.093,
-      endo?ringN(th,82,side,0,24,1.31,5.39,px,1.96,0.24,16295):
-        ringN(th,87,side,-4.9,19,1.32,6.11,px,1.79,0.22,16296),fine);
+      !fine?0:endo?wallRow(th,82,26,side,0.2,6,1.28,px,1.96,0.24,16295,0.9):
+        wallRow(th,87,20,side+4.9,1.2,6.9,1.3,px,1.79,0.22,16296,0.93),fine);
     gLab=label+(endo?'endothelium':'venous wall')
   }else{
     const k=mixed?-1:1,
