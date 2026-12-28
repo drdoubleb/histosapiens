@@ -27,6 +27,11 @@ const FIELDS=[ // case ('' for Normal), plane, sex, what meets there, x and y in
   ['uc-urethra',1,1,'inflamed stroma',-41956,897473],['fl',0,0,'follicle and T cells around it',152190,397467],
   ['fl',0,0,'infiltrate and marrow',123790,857930],['lpl',0,0,'infiltrate and marrow',123586,859444],['lpl',0,0,'infiltrate and fat cell',123376,858304],
   ['sll',0,0,'infiltrate and fat cells',123687,857855],['sm',0,0,'mast cells and marrow',124872,858292],
+  ['',0,0,'layers of a meningeal artery',42038,34950],
+  ['acute-infarct',0,0,'edge of the infarct',50400,57950],['acute-infarct',0,0,'lines of a clot and the torn cap',42620,222420],['acute-infarct',0,0,'embolus and arterial wall',45150,78410],
+  ['subacute-infarct',0,0,'macrophages and white matter',40480,72000],['subacute-infarct',0,0,'macrophages and molecular layer',63800,76050],
+  ['old-infarct',0,0,'scar and cavity',40660,72250],['old-infarct',0,0,'channel and scar in an artery',45600,78540],['global-ischemia',0,0,'Purkinje cells and glia',44200,123390],
+  ['bacterial-meningitis',1,0,'pus and pia',-45550,26000],['bacterial-meningitis',1,0,'clot and wall of a vein',-31030,15200],
   ['myeloma',1,0,'plasma cells and the shell of the sacrum',58274,826639],['aml',1,0,'blasts and the shell of the sacrum',58274,826639]];
 const N=170,p=0.4,tile=new Uint8ClampedArray(N*N*4);
 function cutNuclei(X,Y){

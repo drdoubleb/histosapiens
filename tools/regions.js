@@ -631,6 +631,17 @@ module.exports=[
       [-139.233,297.032,'involuting crater'],[-139.236,297.683,'fibrosis']]]
   ].map(([path,pl,about,points])=>({name:path,path,about,tiles:1,points:both(pl,points),
     px:[0.25,0.5,0.95,1.1,1.3,1.9,2,2.6,3.9,4,4.9,5,5.4,5.5,5.9,6,9.9,10,16,32,128,512]})),
+  ...[
+    ['parkinson',2,'nigra in Parkinson’s disease',[[27.3,26.3,'compacta'],[27.398,26.1295,'Lewy body'],[18.976,45.024,'vagal nucleus']]],
+    ['dlb',0,'cortex and hippocampus in Lewy body dementia',[[8.699,44.422,'cingulate cortex'],[29.8,98.8,'CA2'],[47.6055,96.4991,'plaques']]],
+    ['caa',0,'amyloid angiopathy and lobar hemorrhage',[[42.0383,35.0893,'split artery'],[53.45,42.05,'cortical arteriole'],[-23.2,42,'edge of the clot'],[-34,42,'clot'],[54.3604,45.8678,'old bleed'],[-22.5,31,'displaced sulcus']]],
+    ['acute-infarct',0,'carotid clot, embolus and acute infarct',[[42.65,222.45,'torn cap'],[41.55,223,'end of the clot'],[45.95,78.84,'embolus'],[50.3,58,'edge'],[43.38,82.67,'neutrophils'],[40.9,72,'white matter']]],
+    ['subacute-infarct',0,'subacute infarct',[[62.6,76,'macrophages'],[63.7,76,'molecular layer'],[39.95,72,'reactive astrocytes'],[45.4,78.4,'organizing embolus']]],
+    ['old-infarct',0,'cystic infarct',[[60.5,75,'strands'],[40.55,72.3,'scar'],[63.7,76,'molecular layer'],[45.7,78.7,'recanalized artery']]],
+    ['global-ischemia',0,'selective neuronal necrosis',[[29.84,98.88,'CA1 and CA2'],[25.5,100.9,'dentate gyrus'],[44.209,123.3955,'Purkinje cells'],[-31.3,21.9,'laminar necrosis']]],
+    ['bacterial-meningitis',1,'purulent meningitis',[[-60.0958,94.9019,'exudate'],[-45.55,26.05,'pia'],[-45.05,25.8,'cortical arteriole'],[-30.917,15.252,'clotted vein'],[6,70,'cistern'],[-17,22,'sulcus']]]
+  ].map(([path,pl,about,points])=>({name:path,path,about,tiles:1,points:both(pl,points),
+    px:[0.25,0.5,0.95,1.1,1.4,1.9,2.5,3.9,5.4,6.1,9,12.5,20,40,65,128,300]})),
   {name:'earlycolon',path:'earlycolon',about:'malignant polyp and depth of invasion',tiles:1,
     px:[0.25,0.5,1,2,4,8,16,32,64,128],
     points:both(1,[[-56.23,671.36,'upper shoulder'],[-55.74,675.23,'lower shoulder'],

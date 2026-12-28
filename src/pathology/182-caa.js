@@ -14,7 +14,7 @@ register([
         s:"The walls of these arteries look smooth, pink and glassy. Switch to Normal to see the rows of dark muscle nuclei that amyloid has replaced."},
       {id:'split-wall',t:"Vessel within a vessel",x:42.0383,y:35.0893,w:520,pl:0,
         s:"The thickened wall has split into two rings. No muscle nuclei remain, but flat endothelial nuclei still line the lumen. Splitting marks severe disease."},
-      {id:'congo-red',stain:'congo',t:"Congo red",x:42.0383,y:35.0893,w:520,pl:0,
+      {id:'congo-red',stain:'congo',t:"Orange-red amyloid",x:42.0383,y:35.0893,w:520,pl:0,
         s:"Both rings of the same artery take up Congo red. The thin adventitia outside them does not. Compare the neighboring arteries at lower power."},
       {id:'birefringence',stain:'polarized',t:"Apple-green birefringence",x:42.0383,y:35.0893,w:520,pl:0,
         s:"Under crossed polarizers the amyloid turns apple green. The fibrils run around the lumen, so the ring darkens where it lies along either polarizer."},

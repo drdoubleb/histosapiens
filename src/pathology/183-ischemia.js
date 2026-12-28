@@ -36,7 +36,7 @@ register([
         s:"Pale sheets of macrophages surround pink islands of dead tissue. Only a thin strip of cortex survives beneath the pia."},
       {id:'macrophages',t:"Foamy macrophages",x:62.6,y:76,w:260,pl:0,
         s:"These round cells have taken up lipid from broken-down myelin, which leaves clear vacuoles. A few hold brown hemosiderin. New capillaries with plump nuclei run between them."},
-      {id:'macrophage-stain',stain:'cd163',t:"CD163",x:62.6,y:76,w:260,pl:0,
+      {id:'macrophage-stain',stain:'cd163',t:"Macrophages on CD163",x:62.6,y:76,w:260,pl:0,
         s:"The same cells stain brown. Sheets of macrophages and enlarged astrocytes can resemble a tumor in a small biopsy, and a macrophage marker helps tell them apart."},
       {id:'spared-layer',t:"Surviving molecular layer",x:63.7,y:76,w:900,pl:0,
         s:"The strip under the pia lives on blood and fluid from the meninges. Star-shaped reactive astrocytes crowd it. The macrophages begin abruptly at its deep edge."},

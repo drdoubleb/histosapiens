@@ -16,7 +16,7 @@ function addInfarcts(artery){
 function infarctDead(x,y,dc){
   const a=infarctIn(x,y);
   if(a<-3000)return a;
-  return sMin(a,dc*1000-218-90*(vnoise(x/560,y/520,8920)-0.5)-34*(vnoise(x/97,y/88,8921)-0.5),110)
+  return sMin(a,dc*1000-236-76*(vnoise(x/560,y/520,8920)-0.5)-34*(vnoise(x/97,y/88,8921)-0.5),110)
 }
 function infarctAt(X,Y){return infarctDead(X,Y,cerDepth(X/1000,Y/1000,S.cortex))}   // the same for the middle of a cell
 function reaction(x,y,n,far,full){return sstep(-far,-full,n)*sstep(30,640,1000*sdf(S.claustrum,x/1000,y/1000))}   // how strongly the brain around it responds

@@ -328,6 +328,8 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
       ['gorlin','internodular-reticulin','reticulin'],['dnmb','internodular-reticulin','reticulin'],
       ['pre-pmf','reticulin','reticulin'],['pmf','reticulin','reticulin'],['et','large-platelet','cd61'],
       ['celiac','cd3','cd3'],['alzheimers','neuritic-plaque','abeta'],['alzheimers','tangle','ptau'],
+      ['dlb','cingulate-cortex','asyn'],['dlb','amyloid-plaques','abeta'],['parkinson','nigral-synuclein','asyn'],['caa','congo-red','congo'],['caa','birefringence','polarized'],
+      ['caa','early-amyloid','abeta'],['subacute-infarct','macrophage-stain','cd163'],['bacterial-meningitis','gram-positive-diplococci','gram'],
       ['hgsc','stic-transition','p53'],['hgsc','omental-p53','p53'],['scd','ini1-loss','ini1'],
       ['endocarditis','gram-positive-cocci','gram'],['gout','urate-crystals','urate'],['cppd','positive-birefringence','urate'],
       ['lgfms','rosette-cuff','muc4'],['wdlps','mdm2','mdm2'],['wdlps','cdk4','cdk4'],

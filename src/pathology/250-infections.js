@@ -93,7 +93,7 @@ register([
         s:"The immunostain marks amebae in brown along the nerve as it crosses the bone. This is the direct route from the nose to the subarachnoid space."},
       {id:'frontal-base',t:"Base of the frontal lobe",site:"Frontal lobe",x:-60,y:97,w:18000,pl:1,
         s:"Purulent exudate fills the subarachnoid space and extends into a sulcus. The cortex above it is pale and swollen with patches of hemorrhage. The olfactory bulb lies outside this section."},
-      {id:'purulent-exudate',t:"Purulent meningitis",x:-60.0958,y:94.9019,w:170,pl:1,
+      {id:'purulent-exudate',t:"Pus with amebae",x:-60.0958,y:94.9019,w:170,pl:1,
         s:"Neutrophils and fibrin dominate the exudate. Look among them for larger, rounded cells with a single dark dot in a clear nucleus. These amebae are easy to mistake for macrophages. Select Bacterial to see the same neutrophils without them."},
       {id:'perivascular-trophozoites',t:"Amebae around a vessel",x:-60.0175,y:93.637,w:130,pl:1,
         s:"Trophozoites collect in the widened space around a small cortical vessel. There is little inflammation here despite the large number of organisms."},
