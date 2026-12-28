@@ -156,6 +156,7 @@ function lmWall(x,y,px,n){
   const A=LM,art=A[n+10]===1,R=A[n+6],w=A[n+11],q=A[n+7],sd=(A[n+1]*131+A[n+2]*17+(A[n]?7:0))|0,
     dep=-lmG,rr=R+lmG,rad=rr*(0.5+0.5*q),lum=R-w,small=R<52;
   if(rr<lum-1.6){ // the lumen. Arteries empty themselves after death more than veins do.
+    if(bmOn&&bmClotted(n)){bmLumen(x,y,px,n);return}
     gLab=art?'Leptomeningeal artery · lumen':'Leptomeningeal vein · lumen';
     if(art&&h2(sd,3,8665)>=0.4)oE+=0.035;
     else if(px<3&&lum<64&&!mpnMode){oR+=1.22*lmRed(x,y,px,n,w+0.6);oE+=0.14}
@@ -164,11 +165,11 @@ function lmWall(x,y,px,n){
   }
   gLab=art?'Leptomeningeal artery':'Leptomeningeal vein';
   if(px>=9){oE+=art?LAE:LVE;oH+=art?LAH:LVH;return}
-  const f=det(px,1.4,5.5),s=lmTh*R*q;
+  const f=det(px,1.4,5.5),s=lmTh*R*q,en=mn(2.3,1.2+0.11*w);   // (en: how deep the endothelium goes, so that its nuclei fit)
   let E,H=0.03;
-  if(rr<lum+1.6){ // endothelium
+  if(rr<lum+en){ // endothelium
     E=0.46;
-    if(f)H=ringLoose(lmTh,rad,mx(4,Math.round(TAU*lum/23)),rr-lum-0.2,5.4,1.15,px,1.9,0.2,sd,0.74);
+    if(f)H=ringLoose(lmTh,rad,mx(4,Math.round(TAU*lum/23)),rr-lum-0.5*en+0.8,5.4,0.29*en+0.28,px,1.9,0.2,sd,0.74);
     H=mix(0.24,H,f);if(px<2)gLab+=' · endothelium'
   }else{
     const coat=art?mn(0.24*w+1.2,9):0.55*w;
@@ -177,8 +178,8 @@ function lmWall(x,y,px,n){
       if(f&&coat>3)H+=f*ringLoose(lmTh,rad,mx(4,Math.round(TAU*R/46)),dep-coat*0.5,6.1,mn(1.2,coat*0.3),px,1.8,0.2,sd+5,0.5);
       if(px<2.5&&art)gLab='Leptomeningeal artery · adventitia'
     }else if(art){
-      const m0=lum+1.6,mw=w-coat-1.6,iel=small?0:line(abs(rr-m0-1.3-0.9*sin(s/3.3+2*vnoise(s/29,sd,8669))),0.85,px);
-      const rows=mx(1,Math.round(mw/5.6)),lw=mw/rows,t=(rr-m0)/lw,li=mn(rows-1,mx(0,floor(t))),mid=m0+(li+0.5)*lw;
+      const m0=lum+en,mw=w-coat-en,iel=small?0:line(abs(rr-m0-1.3-0.9*sin(s/3.3+2*vnoise(s/29,sd,8669))),0.85,px);
+      const in0=small?0:3,m1=mw-in0,rows=mx(1,Math.round(m1/5.6)),lw=m1/rows,t=(rr-m0-in0)/lw,li=mn(rows-1,mx(0,floor(t))),mid=m0+in0+(li+0.5)*lw;   // (the muscle lies outside the lamina)
       E=0.77+0.19*det(px,1.4,6)*(vnoise((rr+1.4*sin(s/17))/2.7,s/37,8670)-0.5);
       if(f)H=mix(0.10,0.045+ringLoose(lmTh,mid*(0.5+0.5*q),mx(3,Math.round(TAU*mid*(0.5+0.5*q)/24)),rr-mid,7.4,mn(1.5,0.4*lw),px,1.75,0.3,sd+11*li+17,0.82),f);
       else H=0.10;
@@ -187,7 +188,7 @@ function lmWall(x,y,px,n){
     }else{ // a vein: a little muscle and collagen
       E=0.52+0.16*det(px,1.5,6)*(vnoise(rr/2.3,s/31,8671)-0.5);
       const row=w-coat-3.2;   // (room for a row of its own outside the endothelium)
-      if(f&&row>0)H+=f*ringLoose(lmTh,rad,mx(4,Math.round(TAU*R/37)),rr-lum-3-0.4*row,6.6,1.2,px,1.8,0.25,sd+3,0.62)
+      if(f&&row>1.3)H+=f*ringLoose(lmTh,rad,mx(4,Math.round(TAU*R/37)),rr-lum-2.9-0.5*row,6.6,mn(1.2,0.42*row),px,1.8,0.25,sd+3,0.62)
     }
   }
   oE+=E;oH+=H
@@ -256,13 +257,14 @@ function lmWeb(x,y,px,load){
 function lmAlong(x,y){ // the direction of the strand near a site and how far away its middle lies, in one number; -1 for none
   if(lmStrand(x,y,12,215,8673,0.92*lmLoad(x,y),4.6)<=0||wbD>9||lmFind(x,y)<20)return -1;
   if(vF3-vF2<34)return -1;   // (where it thins out)
+  lmRoom(x/1000,y/1000);if(lmPia<9)return -1;   // (it would reach into the pia)
   return floor((atan2(wbX,-wbY)+PI)*100)*1000+floor(wbD*50)
 }
 // The whole space: fluid, strands and vessels. CSE, CSH and CSR are its mean from far off, CSW that of fluid and strands alone.
 const CSE=0.010,CSH=0.0055,CSR=0.046,CSW=0.0085;
 function csf(x,y,px){
   gLab='Subarachnoid space';
-  if(activeDisease&&(gPl===1?pathOn('naegleria')&&ngPus(x,y,px):!gPl&&pathOn('hsv')&&hvMeninges(x,y,px)))return;
+  if(activeDisease&&(gPl===1?bmOn?bmPus(x,y,px):pathOn('naegleria')&&ngPus(x,y,px):!gPl&&pathOn('hsv')&&hvMeninges(x,y,px)))return;
   csfVessels(x,y,px)
 }
 function csfFluid(x,y,px,g){ // g: um from the nearest vessel

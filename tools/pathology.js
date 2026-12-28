@@ -60,7 +60,7 @@ for(const c of cases){
   // in individual cases and in the composed syndrome itineraries.
   const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
-  if(['pitnet','mucosal-neuroma','pbl','angiofibroma','lichen-sclerosus','bcc','okc','lisch','naegleria','earlycolon','uc-urethra'].includes(c.id))assert.deepEqual(sections,[1],c.id);
+  if(['pitnet','mucosal-neuroma','pbl','angiofibroma','lichen-sclerosus','bcc','okc','lisch','naegleria','bacterial-meningitis','earlycolon','uc-urethra'].includes(c.id))assert.deepEqual(sections,[1],c.id);
   if(['hip-fracture','gout','cppd','endocarditis','pfe','myxoma','sm','mastocytoma','nlphl','acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','caa','acute-infarct','subacute-infarct','old-infarct','global-ischemia','oa','ra','psoriasis','eczema','pv','et','pre-pmf','pmf','cml','mfs','lgfms','wdlps','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','mcl','sll','nmzl','lpl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(['mtc','men2a','pannet','gastrinoma','parathyroid-hyperplasia','cortical-tuber','subependymal-nodule','aml-renal','pheochromocytoma','cmtc','dicer1','ppb','cystic-nephroma','slct','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma','fvptc','uc-pelvis','uc-ureter','uc-bladder'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(c.id==='nf2')assert.deepEqual(sections,[0,2],c.id);
@@ -422,6 +422,7 @@ const markers={
   caa:/(?:Amyloid angiopathy|Lobar hemorrhage) · |Red cell in the tissue/,
   'acute-infarct':/Acute infarct · |Carotid thrombus · |Embolus · |Eosinophilic neuron|Neutrophil/,'subacute-infarct':/Subacute infarct · |Embolus · /,'old-infarct':/Old infarct · |Recanalized embolus · /,
   'global-ischemia':/Global ischemia · |Eosinophilic (?:neuron|Purkinje cell)/,
+  'bacterial-meningitis':/Bacterial meningitis · |Neutrophil|Diplococci/,
   celiac:/Celiac disease · /,alzheimers:/Alzheimer · /,oa:/Osteoarthritis · /,ra:/RA · /,psoriasis:/(Psoriasis|PsA) · /,eczema:/Eczema · /,
   mfs:/Myxofibrosarcoma · /,lgfms:/LGFMS · /,wdlps:/ALT · /,
   nlphl:/NLPHL · /,sm:/Systemic mastocytosis · /,mastocytoma:/Mastocytoma · /,pbl:/Plasmablastic lymphoma · /,
@@ -668,6 +669,8 @@ const findings=new Map([
   ['subacute-infarct/reactive-astrocytes','reactive astrocyte'],['subacute-infarct/embolus','new capillary'],
   ...['territory','cortex','spared-layer'].map(id=>['old-infarct/'+id,'cavity']),['old-infarct/glial-scar','glial scar'],['old-infarct/last-macrophages','hemosiderin in a macrophage'],['old-infarct/embolus','fibrous tissue'],
   ['global-ischemia/ca1','Eosinophilic neuron'],['global-ischemia/red-neurons','Eosinophilic neuron'],['global-ischemia/ca2-border','Eosinophilic neuron'],['global-ischemia/purkinje-cells','Eosinophilic Purkinje cell'],
+  ['bacterial-meningitis/convexity','purulent exudate'],['bacterial-meningitis/frontal-base','purulent exudate'],['bacterial-meningitis/purulent-exudate','purulent exudate'],
+  ['bacterial-meningitis/gram-positive-diplococci','Diplococci'],['bacterial-meningitis/perivascular-spread','Neutrophil'],['bacterial-meningitis/vein-thrombosis','red cells'],
   ['global-ischemia/laminar-necrosis','laminar necrosis'],['global-ischemia/cortical-neurons','Eosinophilic neuron'],['global-ischemia/cortex','Eosinophilic neuron'],
   ['Microfollicles','colloid'],['Follicular cells','follicular cells'],
   ['Angioinvasion','tumor thrombus · colloid'],['Tumor thrombus','endothelium over tumor thrombus'],
@@ -758,6 +761,8 @@ const probes=new Map([
   ['subacute-infarct/macrophages',[62.6509,76.0176]],['subacute-infarct/macrophage-stain',[62.6509,76.0176]],['subacute-infarct/spared-layer',[63.8979,75.9847]],
   ['subacute-infarct/reactive-astrocytes',[39.9158,71.9653]],['subacute-infarct/embolus',[45.3211,78.4975]],['old-infarct/last-macrophages',[40.7157,72.2896]],
   ['global-ischemia/ca1',[29.5275,102.2433]],['global-ischemia/red-neurons',[29.5275,102.2433]],['global-ischemia/ca2-border',[29.959,99.0117]],['global-ischemia/cortex',[62.4102,76.0601]],['global-ischemia/border-zone',[-31.1225,22.0607]],['global-ischemia/purkinje-cells',[44.209,123.3955]],
+  ['bacterial-meningitis/convexity',[-40,20.5]],['bacterial-meningitis/sulcus',[-17.003,22.003]],['bacterial-meningitis/gram-positive-diplococci',[-60.1427,95.0841]],
+  ['bacterial-meningitis/intact-pia',[-45.62,25.95]],['bacterial-meningitis/perivascular-spread',[-45.0139,25.7702]],
   ['dlb/hippocampus',[29.7403,98.7981]],['dlb/ca2-neurites',[29.7403,98.7981]],['dlb/amyloid-plaques',[48.007,96.2271]],
   ['hsv/ulcer-base',[33.928,561.0935]],['hsv/temporal-lobe',[27,107.6]]
 ]);
@@ -1041,7 +1046,9 @@ for(const [group,expected,fields] of !grouped?[]:[
   ['bone-density',['osteoporosis','osteopetrosis'],['proximal-femur','superior-cortex','trabecular-bridge','lamellae','lumbar-vertebra','vertebral-marrow']],
   ['mitral',['endocarditis','pfe'],['mitral-valve','attachment','mass-detail']],
   ['nodes',['fl','mcl','sll','nmzl','lpl','reactive'],['supraclavicular-node','follicle-comparison']],
-  ['hodgkin',['chl','nlphl'],['supraclavicular-node','follicle-comparison','mixed-infiltrate','reed-sternberg-cell']]
+  ['hodgkin',['chl','nlphl'],['supraclavicular-node','follicle-comparison','mixed-infiltrate','reed-sternberg-cell']],
+  ['neurodegeneration',['alzheimers','dlb','parkinson','caa'],[]],
+  ['brain-ischemia',['acute-infarct','subacute-infarct','old-infarct','global-ischemia'],['cortex']]
 ]){
   const pair=cases.filter(c=>c.compareGroup===group);
   assert.deepEqual(pair.map(c=>c.id),expected);
@@ -1062,6 +1069,16 @@ for(const [group,expected,fields] of !grouped?[]:[
     sameCamera('architecture',pair.filter(c=>['mcl','sll','nmzl','lpl'].includes(c.id)));
     sameCamera('small-cells',pair.filter(c=>['mcl','sll','nmzl'].includes(c.id)))
   }
+  else if(group==='neurodegeneration'){
+    assert.deepEqual(pair.map(c=>c.stains),[['abeta','ptau'],['asyn','abeta'],['asyn'],['congo','polarized','abeta']]);
+    for(const id of ['hippocampus','plaques'])sameCamera(id,pair.slice(0,2));
+    for(const id of ['cingulate-cortex','substantia-nigra','neuronal-loss'])sameCamera(id,pair.slice(1,3))
+  }
+  else if(group==='brain-ischemia'){
+    assert.deepEqual(pair.map(c=>c.stains),[undefined,['cd163'],undefined,undefined]);
+    for(const id of ['territory','embolus'])sameCamera(id,pair.slice(0,3));
+    sameCamera('spared-layer',pair.slice(1,3))
+  }
   else for(const c of pair.slice(1))assert.deepEqual(c.stains,pair[0].stains);
   for(const id of fields)sameCamera(id)
 }
@@ -1070,7 +1087,8 @@ for(const [group,expected,fields] of !grouped?[]:[
 for(const [id,other,labels,fields] of !grouped?[]:[
   ['ptc','graves',['PTC','Graves'],['right-thyroid-lobe','fibrovascular-cores','papillary-nuclei']],
   ['fvptc','ftc',['FVPTC','FTC'],['left-thyroid-lobe','microfollicles','follicular-cells','intact-capsule','capsular-invasion','angioinvasion']],
-  ['aplastic','aml',['Aplastic','AML'],['vertebral-marrow','circulating-blasts']]
+  ['aplastic','aml',['Aplastic','AML'],['vertebral-marrow','circulating-blasts']],
+  ['naegleria','bacterial-meningitis',['Naegleria','Bacterial'],['frontal-base','purulent-exudate']]
 ]){
   const pair=[id,other].map(id=>cases.find(c=>c.id===id)),key=s=>s.compareId||s.id;
   assert.equal(pair[0].compareWith,other);

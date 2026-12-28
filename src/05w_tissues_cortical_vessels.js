@@ -114,7 +114,8 @@ function pvClear(x,y,r){return pvFind(x,y)>r+1.2+pvGrow}
 // um of perivascular space round a vessel, wider beside some and uneven along each (t, u: the place, as pvAway leaves it).
 function pvSpace(n,t,u){
   const A=PV,b=1.6+6*h2(A[n],A[n+1],8724+A[n+2])**2,k=A[n]*7+A[n+1];
-  return b*(0.42+1.16*(A[n+4]===2?vnoise(1.4*t/A[n+9]+9,1.4*u/A[n+9]+k,8725):vnoise(t/64,k+(u<0?0.5:7.5),8725)))
+  const s=b*(0.42+1.16*(A[n+4]===2?vnoise(1.4*t/A[n+9]+9,1.4*u/A[n+9]+k,8725):vnoise(t/64,k+(u<0?0.5:7.5),8725)));
+  return bmOn?bmSpace(n,t,s):s
 }
 // Red cells in the lumen of vessel n, whose wall is w um thick. Each lies whole within it: that is asked at its own middle.
 function pvRed(x,y,px,n,w,rad,occ){
@@ -135,6 +136,7 @@ function pvDraw(x,y,px,g,n,t,u){
     lab=gLab;
   let E=0.03,H=0,R=0;
   gLab='Perivascular space';
+  if(bmOn)E=0.03+0.13*bmReach(n,t);
   if(q>0){
     const v=aa(q,px);
     if(q>w+0.5){
@@ -160,7 +162,9 @@ R=px>=3?0.62:1.2*pvRed(x,y,px,n,w,mn(3.1,0.8*lum),0.86);E=0.12
     E=mix(0.03,E,v);H*=v;R*=v
   }
   const k=c*det(px,9,PVX);
+  if(bmOn&&px>=1.4)H+=0.20*bmReach(n,t)*(1-det(px,1.4,5.5))*(q>0?0:1);
   oE=mix(oE,E,k);oH=mix(oH,H,k);oR=mix(oR,R,k);oY*=1-k;cxCov=mx(cxCov,k);
   if(k<0.5)gLab=lab;
+  if(bmOn)bmCuff(px,g,n,t,u);
   return k
 }

@@ -126,7 +126,7 @@ function stainLibrary(){
     ['cd163',{ihc:true,name:'CD163',title:'CD163 · macrophages and histiocytes',
       scope:'Histiocytes of Erdheim–Chester and Rosai–Dorfman disease, macrophages within the lesions and in a healing cerebral infarct, and sinus histiocytes of normal nodes. Other resident macrophages are not modeled.'}],
     ['gram',{name:'Gram',title:'Tissue Gram stain · Brown–Hopps',
-      scope:'This mitral vegetation contains Gram-positive cocci. The stain shows their shape and Gram reaction but cannot establish the species or viability.'}],
+      scope:'Gram-positive cocci in the mitral vegetation and Gram-positive diplococci in the meninges. The stain shows their shape and Gram reaction but cannot establish the species or viability.'}],
     ['afb',{reveals:true,name:'Ziehl–Neelsen AFB',label:'AFB',title:'Ziehl–Neelsen stain for acid-fast bacilli',
       scope:'Bacilli are modeled in pulmonary tuberculosis. Histoplasma is negative. AFB staining cannot identify the species.'}],
     ['giemsa',{name:'Giemsa',title:'Giemsa stain for organisms',

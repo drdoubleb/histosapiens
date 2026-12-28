@@ -100,56 +100,25 @@ function ngParenchyma(x,y,px,load,o){
   }
 }
 // ---- meninges ----
-// µm to the nearer of the pia and the inner face of the dura.
 let ngPia=null;
-function ngRoom(x,y){
+function ngLoad(x,y){
   const X=x/1000,Y=y/1000;
-  return mn(1000*sdf(ngPia,X,Y),250-1000*sdf(S.cavS,X,Y))
+  return X< -88||X> -30||Y<70||Y>112?0:sstep(1,0.55,hyp((X+60)/25,(Y-95)/16)+0.2*(vnoise(X/3,Y/3,9034)-0.5))
 }
+// The exudate is that of bacterial meningitis (see pus). Trophozoites lie among its cells and round the vessels.
 function ngPus(x,y,px){
-  const X=x/1000,Y=y/1000;
-  if(X< -88||X> -30||Y<70||Y>112)return false;
-  const load=sstep(1,0.55,hyp((X+60)/25,(Y-95)/16)+0.2*(vnoise(X/3,Y/3,9034)-0.5));
-  if(!load)return false;
-  const w=det(px,1.5,6.5),z=vnoise(x/57,y/49,9035)*0.7+0.3*vnoise(x/17,y/19,9036),dens=load*(0.50+0.52*z);
-  if(load>0.3)gLab=NGL+'purulent exudate';
-  // Fibrin in a loose net, thicker toward the brain.
-  const net=px<9?sstep(0.09,0.0,abs(vnoise(x/21+2*vnoise(x/40,y/40,9037),y/16,9038)-0.5))*det(px,1.5,9):0;
-  oE+=mix(CSE,0.15+0.20*z+0.24*net,load);oH+=load*(0.03+(1-w)*0.155*dens);
-  if(px<60)voro(x,y,470,0.7,9039);else return true;
-  const vx=vDx,vy=vDy,vf=vF,vk=vI*7+vJ,v0=17+34*h2(vI,vJ,9041),vr=h2(vI,vJ,9040)<0.55&&vf<v0+60&&ngRoom(x-vx,y-vy)>v0+16?v0:0;
-  if(vr&&vf<vr){
-    const c=det(px,25,60),e=oE,h=oH;
-    oE=oH=0;vesselRing(x,y,px,vx,vy,vf,vr,3+0.07*vr,vk);
-    oE=mix(e,oE,c);oH=mix(h,oH,c);oR*=c;gLab='Meningeal vessel';return true
-  }
-  if(!w)return true;
-  // Trophozoites lie among the neutrophils and round the vessels.
-  const am=ngAmong(x,y,load,vx,vy,vr),ax=vDx,ay=vDy,af=vF,i=vI,j=vJ;
-  if(am&&af<am+1.2+px&&ngTroph(ax,ay,i,j,am,px,w,0.16))return true;
-  voro(0.8*x-0.6*y,0.6*x+0.8*y,8.5,0.70,9045);
-  const p=vI,q=vJ,dx=0.8*vDx+0.6*vDy,dy=0.8*vDy-0.6*vDx,f=vF,t=h2(p,q,9046);
-  if(t<dens&&f<5.2){
-    const X0=x-dx,Y0=y-dy,s=t/dens,r=mn(s<0.84?4.7:s<0.92?4.2:3.3,cellInr(p,q,8.5,0.70,9045));
-    if(r<2.7)return true;
-    if(ngRoom(X0,Y0)<r+0.8||vr&&hyp(vx-dx,vy-dy)<vr+r)return true;
-    const o=ngAmong(X0,Y0,load,vx-dx,vy-dy,vr);
-    if(o&&vF<o+r)return true;
-    const h=oH,e=oE,k=(s<0.84?6.3:7.8)/r;let m=0;
-    if(s<0.84)m=leuko(k*dx,k*dy,k*f,k*px,0.59*h2(p,q,9047));
-    else if(s<0.92)m=leuko(k*dx,k*dy,k*f,k*px,0.9);
-    else oR+=0.95*redFree(dx,dy,px,r,hi(p,q,9048))*w;
-    oH=mix(h,oH-m*h,w);oE=mix(e,oE-m*e,w);
-    if(m>0.5)gLab=s<0.84?'Neutrophil':'Macrophage'
-  }
+  if(!pus(x,y,px,ngLoad,ngApart,NGL))return false;
+  const w=det(px,1.5,6.5);
+  if(w){const R=ngAmong(x,y);if(R&&vF<R+1.2+px)ngTroph(vDx,vDy,vI,vJ,R,px,w,0.16)}
   return true
 }
+function ngApart(X,Y,r){const R=ngAmong(X,Y);return !R||vF>R+r}
 // Radius of the trophozoite nearest to a point of the exudate, or 0.
-function ngAmong(x,y,load,vx,vy,vr){
+function ngAmong(x,y){
   voro(x,y,25,0.7,9042);
-  const i=vI,j=vJ,dx=vDx,dy=vDy,f=vF,R=5+1.7*h2(i,j,9043),v=vr?hyp(vx-dx,vy-dy)-vr:1e3;
-  if(h2(i,j,9044)>(v<40?0.36:0.13)*load||v<R+1||ngRoom(x-dx,y-dy)<R+3)return 0;
-  vI=i;vJ=j;vDx=dx;vDy=dy;vF=f;return R
+  const i=vI,j=vJ,dx=vDx,dy=vDy,f=vF,R=5+1.7*h2(i,j,9043),
+    k=unitOnce(i,j,9042,x-dx,y-dy,(X,Y)=>h2(i,j,9044)<(lmFind(X,Y)<40?0.36:0.13)*ngLoad(X,Y)&&pusClear(X,Y,R+2)?1:0);
+  vI=i;vJ=j;vDx=dx;vDy=dy;vF=f;return k?R:0
 }
 // ---- olfactory mucosa and cribriform plate ----
 // What tissue a site lies in, read from the native drawing at its center

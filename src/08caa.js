@@ -27,10 +27,10 @@ function caaArtery(x,y,px,n,grade){
     if(art&&h2(sd,3,8665)>=0.5)oE+=0.035;else if(px<3&&lum<64)oR+=1.22*lmRed(x,y,px,n,w+0.6),oE+=0.14;else{const l=gLab;blood(x,y,px);if(gLab==='Blood')gLab=l.replace('lumen','blood')}
     return
   }
-  const f=det(px,1.4,5.5),coat=mn(0.16*w+1.1,7),mid=lum+1.6,mw=w-coat-1.6,z=(rr-mid)/mw;   // (z: 0 at the lumen, 1 at the adventitia)
+  const f=det(px,1.4,5.5),coat=mn(0.16*w+1.1,7),en=mn(2.3,1.2+0.11*w),mid=lum+en,mw=w-coat-en,z=(rr-mid)/mw;   // (z: 0 at the lumen, 1 at the adventitia)
   let E=art?0.77:0.52,H=0.045,m=0;
   if(rr<mid){ // the endothelium stays, even over severe amyloid
-    E=0.46;H=mix(0.24,f?ringLoose(lmTh,rad,mx(4,Math.round(TAU*lum/25)),rr-lum-0.2,5.2,1.15,px,1.9,0.2,sd,0.62):0,f);gLab=CAL+'endothelium'
+    E=0.46;H=mix(0.24,f?ringLoose(lmTh,rad,mx(4,Math.round(TAU*lum/25)),rr-lum-0.5*en+0.8,5.2,0.29*en+0.28,px,1.9,0.2,sd,0.62):0,f);gLab=CAL+'endothelium'
   }else if(dep<coat){
     E=0.44+0.2*det(px,2,8)*(vnoise(dep/2.1+2*vnoise(s/33,sd,8667),s/61,8668)-0.5);
     if(f&&coat>3)H+=f*ringLoose(lmTh,rad,mx(4,Math.round(TAU*R/50)),dep-coat*0.5,6.1,mn(1.2,coat*0.3),px,1.8,0.2,sd+5,0.42);

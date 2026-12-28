@@ -454,6 +454,7 @@ function buildSagittal(){
   S.lmS=[[callosum,0],[bsO.sh,0],[ORG.find(o=>o.name==='Great cerebral vein').sh,0.62],[med.vermis.sh,0]];
   NEW(add('Quadrigeminal cistern',cistern,0,(x,y,px)=>{if(y>109000||!wet(x,y))return false;if(x<15600)gOrg='Velum interpositum';csf(x,y,px)}));
   NEW(add('Cerebrum',cerS,0,ngCerebrum,Object.assign({path:'naegleria'},cerP)));
+  NEW(add('Cerebrum',cerS,0,bmCerebrum,Object.assign({path:'bacterial-meningitis'},cerP)));
   add('Cerebrum',cerS,0,cerebrum,cerP);
   // The recti narrow to flat tendons and follow the globe past its equator to
   // insert into the sclera. Carry the fibre coordinates beyond both end caps.
