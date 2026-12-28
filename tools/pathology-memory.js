@@ -124,6 +124,14 @@ ka();skin();
 assert.ok(!region.all&&ev('!grvO&&!grvNuc&&!grvCell&&!grvFold'));
 assert.deepEqual(goiter(),initialGoiter);
 assert.deepEqual(neck(),initialNeck);
+// The primary and both deposits grow their branches separately on demand.
+const ptcPrimary=()=>sample('ptc',-24.471,278.976),firstPapilla=ptcPrimary();
+assert.ok(ev('papTrees[0]&&!papTrees[1]&&!papTrees[2]'));
+sample('ptc',-13.05,296.91);sample('ptc',-53.59,267.72);
+assert.ok(ev('papTrees[1]&&papTrees[2]'));
+ka();skin();
+assert.ok(!ev('papTrees'));
+assert.deepEqual(ptcPrimary(),firstPapilla);
 // Follicular carcinoma and the follicular variant share a cell cache but
 // not their capsules. Each shape is released with its own case.
 const fvptc=()=>sample('fvptc',29.259,269.977),initialVariant=fvptc(),

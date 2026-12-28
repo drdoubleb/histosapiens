@@ -71,6 +71,21 @@ E.setSex(0);E.setPlane(0);
   assert(graves('stromal lymphocyte','Plasma cell')>0.01);
   assert(graves('Optically clear, overlapping nuclei','Fibrovascular core','Psammoma body')===0)
 }
+// The spindle nuclei in a broad fold follow its general course but turn
+// independently. Count 5 µm chords through their centres in six directions.
+{
+  E.setPathology('graves');
+  const spindle=(x,y)=>tail(at(x,y))==='stromal cell',hits=[0,0,0,0,0,0];
+  for(let y=279922;y<280040;y++)for(let x=-22240;x<-22076;x++){
+    if(!spindle(x,y))continue;
+    for(let k=0;k<6;k++){
+      const a=k*Math.PI/6,u=2.5*Math.cos(a),v=2.5*Math.sin(a);
+      if(spindle(x-u,y-v)&&spindle(x+u,y+v))hits[k]++
+    }
+  }
+  const total=hits.reduce((a,b)=>a+b,0);
+  assert(hits.filter(n=>n>=3).length>=4&&Math.max(...hits)<0.6*total&&hits[4]+hits[5]>0.45*total,hits.join(', '))
+}
 // Nuclei are basal. Stroma lies half as far from them as the lumen does,
 // and hardly any touches the lumen. The colloid is paler than in Normal.
 {
@@ -163,4 +178,4 @@ E.setStain();E.setPlane(0);
       E.identify(x0+(i+0.5)*px,y0+(j+0.5)*px,px).rgb.forEach((v,c)=>assert(Math.abs(v-tile[m+c])<0.51,'tile at '+[x,y,px]))}
   }
 }
-console.log('Diffuse goiter, displaced neck, isthmus and airway, basal nuclei, pale colloid, B and T cells, eye muscles and tendons, tone and tiles passed.')
+console.log('Diffuse goiter, displaced neck, isthmus and airway, stromal spindles, basal nuclei, pale colloid, B and T cells, eye muscles and tendons, tone and tiles passed.')
