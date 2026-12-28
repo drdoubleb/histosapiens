@@ -2474,8 +2474,8 @@ function spleen(x,y,px,d,o){
     gLab='Trabecula';fibro(x,y,px,0.75,163);
     if(px>82){const w=det(px,82,310);oE=mix(0.17,oE,w);oH=mix(0.2,oH,w);oR+=0.347*(1-w)}
     return}
-  let f=-1e9,gc=1e9,Lx=0,Ly=0,R=0,ax=1e9,ay=1e9,asd=0;
-  if(px<900){voro(x,y,1350,0.85,164);const h=h2(vI,vJ,165);asd=hi(vI,vJ,167);
+  let f=-1e9,gc=1e9,Lx=0,Ly=0,R=0,ax=1e9,ay=1e9,ai=0,aj=0;
+  if(px<900){voro(x,y,1350,0.85,164);const h=h2(vI,vJ,165);ai=vI;aj=vJ;
     if(h<0.88&&(R=spSize(vI,vJ,o))>0){Lx=vDx;Ly=vDy;f=R*lyO(x,y)-vF;if(h<0.44)gc=R*0.45;
       ax=Lx-R*0.86*cos(h*40);ay=Ly-R*0.86*sin(h*40)}}
   const ar=hyp(ax,ay),sleeve=mn(105,R*0.31),pals=sleeve-ar;
@@ -2488,7 +2488,7 @@ function spleen(x,y,px,d,o){
     if(ar<8)oR+=1.2*mix(0.46,rbcM(x,y,px,167,0.8),fine);
     else{
       oE+=0.85;
-      oH+=mix(0.25,0.08+(fine?wallRow(th,9.6,6,ar-9.6,0.15,3.4,0.97,px,1.8,0.32,asd,0.92)+wallRow(th,15.6,9,ar-15.6,1.7,4.1,1.46,px,1.72,0.4,asd+1,0.93):0),fine)}
+      oH+=mix(0.25,0.08+(fine?wallRow(th,9.6,6,ar-9.6,0.15,3.4,0.97,px,1.8,0.32,hi(ai,aj,167),0.92)+wallRow(th,15.6,9,ar-15.6,1.7,4.1,1.46,px,1.72,0.4,hi(ai,aj,168),0.93):0),fine)}
     // Let the surrounding sleeve take over as the vessel falls below two pixels.
     if(px>10){const k=det(px,10,32);
       oE=mix(0.18,oE,k);oH=mix(0.568+0.185*lowGrain(x,y),oH,k);oY+=0.062*(1-k);oR*=k}
