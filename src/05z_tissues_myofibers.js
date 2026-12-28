@@ -10,39 +10,50 @@ const MYP=71;                    // um from one fiber to the next
 const MYR=150;                   // um over which the corners of a fascicle are rounded
 let myO=null;                    // the organ, for its outline
 let myMode=0;                    // 0 normal; the cases are numbered in 08myopathy.js
-// The cell of a site among its neighbours. S holds nx, ny, q for each: the border with it is where p.n = q. Returns the corners in order and, for
-// the side that begins at each, the number of the neighbour across it (-1: none).
-function myClip(S,reach){
-  let V=[-reach,-reach,reach,-reach,reach,reach,-reach,reach],E=[-1,-1,-1,-1];
-  for(let m=0;m<S.length;m+=3){
-    const nx=S[m],ny=S[m+1],q=S[m+2],c=E.length;let cut=false;
-    for(let k=0;k<c&&!cut;k++)cut=V[2*k]*nx+V[2*k+1]*ny>q;
-    if(!cut)continue;
-    const W=[],G=[];
-    for(let k=0;k<c;k++){
-      const j=(k+1)%c,ax=V[2*k],ay=V[2*k+1],bx=V[2*j],by=V[2*j+1],s=ax*nx+ay*ny-q,t=bx*nx+by*ny-q,r=s/(s-t);
-      if(s<=0){
-        W.push(ax,ay);G.push(E[k]);
-        if(t>0){W.push(ax+r*(bx-ax),ay+r*(by-ay));G.push(m/3)}
-      }else if(t<=0){W.push(ax+r*(bx-ax),ay+r*(by-ay));G.push(E[k])}
-    }
-    V=W;E=G;if(E.length<3)break
-  }
-  return {V,E}
-}
 // The bend of the tessellation: from the slide to its own plane, and back.
 let myU=0,myV=0;
 function myBend(x,y){myU=x+215*(vnoise(x/590,y/590,1801)-0.5);myV=y+215*(vnoise(x/590+7.3,y/590+2.1,1802)-0.5)}
 function myUnbend(u,v){let x=u,y=v;for(let k=0;k<12;k++){myBend(x,y);x+=u-myU;y+=v-myV}return [x,y]}
 // The cell of site p in a list of sites {x, y, r}. edge: [nx, ny, q] of one more border, or null. near: how far to look. Sites with a larger r
-// get a larger cell. Returns the corners, and for each side the site across it (null: the edge, or none).
+// get a larger cell. Returns its corners V, how far the last of them lies, and for each side the site across it, by its place in myQO (-2: the edge,
+// -1: none). They stay there until the next call.
+const myQQ=new Float64Array(900),myQX=new Float64Array(900),myQY=new Float64Array(900),myQK=new Int32Array(900),myQO=[];
+function myPut(o,p,s,n){
+  const x=o.x-p.x,y=o.y-p.y;if(o===p||n>=900||x>s||x<-s||y>s||y<-s)return n;
+  const d=hyp(x,y)||0.01;myQQ[n]=(d*d+p.r*p.r-o.r*o.r)/(2*d);myQX[n]=x/d;myQY[n]=y/d;myQO[n]=o;return n+1
+}
 function myCellOf(L,p,near,edge){
-  const N=[];
-  for(const o of L){if(o===p)continue;const x=o.x-p.x,y=o.y-p.y;if(x>near||x<-near||y>near||y<-near)continue;
-    const d=hyp(x,y)||0.01;N.push([(d*d+p.r*p.r-o.r*o.r)/(2*d),x/d,y/d,o])}
-  N.sort((a,b)=>a[0]-b[0]);if(edge)N.unshift([edge[2],edge[0],edge[1],null]);
-  const {V,E}=myClip(N.flatMap(a=>[a[1],a[2],a[0]]),0.62*near);
-  return {V,N:E.map(k=>k<0?null:N[k]),own:E.map(k=>k<0?-1:k===0&&edge?-2:1)}
+  // In a long list sorted into squares, look first at those that a cell of this size can meet, and at all only if the cell came out larger.
+  const G=L.grid,z=1.8*p.r+12,reach=0.62*near;let s=G?mn(near,z+sqrt(mx(0,z*z-p.r*p.r+G.R*G.R))):near;
+  for(;;){
+    let n=0;
+    if(G)for(let j=floor((p.y-s)/MYG);j<=floor((p.y+s)/MYG);j++)for(let i=floor((p.x-s)/MYG);i<=floor((p.x+s)/MYG);i++){const Q=G.get(i*8192+j);if(Q)for(let k=0;k<Q.length;k++)n=myPut(Q[k],p,s,n)}
+    else for(let k=0;k<L.length;k++)n=myPut(L[k],p,s,n);
+    for(let a=0;a<n;a++){const q=myQQ[a];let b=a-1;while(b>=0&&myQQ[myQK[b]]>q){myQK[b+1]=myQK[b];b--}myQK[b+1]=a}
+    // Cut a square back along each border in turn, the nearest first. Once one lies beyond every corner, so do the rest.
+    let V=[-reach,-reach,reach,-reach,reach,reach,-reach,reach],E=[-1,-1,-1,-1],far=1.5*reach;
+    for(let m=edge?-1:0;m<n&&E.length>2;m++){
+      const o=m<0?-2:myQK[m],nx=m<0?edge[0]:myQX[o],ny=m<0?edge[1]:myQY[o],q=m<0?edge[2]:myQQ[o],c=E.length;if(m>=0&&q>far)break;
+      let cut=false;for(let k=0;k<c&&!cut;k++)cut=V[2*k]*nx+V[2*k+1]*ny>q;
+      if(!cut)continue;
+      const W=[],H=[];far=0;
+      for(let k=0;k<c;k++){
+        const j=k+1<c?k+1:0,ax=V[2*k],ay=V[2*k+1],bx=V[2*j],by=V[2*j+1],s=ax*nx+ay*ny-q,t=bx*nx+by*ny-q,r=s/(s-t);
+        if(s<=0){
+          W.push(ax,ay);H.push(E[k]);far=mx(far,hyp(ax,ay));
+          if(t<=0)continue}
+        else if(t>0)continue;
+        const x=ax+r*(bx-ax),y=ay+r*(by-ay);W.push(x,y);H.push(s<=0?o:E[k]);far=mx(far,hyp(x,y))
+      }
+      V=W;E=H
+    }
+    if(s<near&&far+sqrt(mx(0,far*far-p.r*p.r+G.R*G.R))>s){s=near;continue}
+    return {V,E}}
+}
+const MYG=48;
+function mySquares(L){
+  const G=L.grid=new Map();G.R=0;
+  for(const p of L){const k=floor(p.x/MYG)*8192+floor(p.y/MYG),Q=G.get(k);if(Q)Q.push(p);else G.set(k,[p]);G.R=mx(G.R,p.r)}
 }
 function myCentre(V){let A=0,x=0,y=0;const n=V.length/2;
   for(let k=0;k<n;k++){const j=(k+1)%n,z=V[2*k]*V[2*j+1]-V[2*j]*V[2*k+1];A+=z;x+=z*(V[2*k]+V[2*j]);y+=z*(V[2*k+1]+V[2*j+1])}
@@ -60,13 +71,13 @@ function myLay(){
     voro(p.x,p.y,3150,0.8,1807);
     p.id=k;p.set=vI*64+vJ;p.keep=!p.rim&&(abs(p.x-x0)/4700)**2.5+(abs(p.y-y0)/3650)**2.5<1});
   for(const p of L){
-    const {V,N}=myCellOf(L,p,3400,null),n=N.length,m=myUnbend(p.x,p.y);
-    p.V=V;p.N=N.map(q=>q?q[3]:null);p.s=new Float64Array(4*n);p.mx=m[0];p.my=m[1];p.far=0;p.obj=[];p.fib=[];
+    const {V,E}=myCellOf(L,p,3400,null),n=E.length,m=myUnbend(p.x,p.y);
+    p.V=V;p.N=E.map(k=>k<0?null:myQO[k]);p.s=new Float64Array(4*n);p.mx=m[0];p.my=m[1];p.far=0;p.obj=[];p.fib=[];
     for(let k=0;k<n;k++){
       p.far=mx(p.far,hyp(V[2*k],V[2*k+1]));
-      if(!N[k]){p.s[4*k+2]=p.s[4*k+3]=1e6;continue}
-      const o=N[k][3],h=h2(mn(p.id,o.id),mx(p.id,o.id),1805);
-      p.s[4*k]=N[k][1];p.s[4*k+1]=N[k][2];p.s[4*k+2]=N[k][0];p.s[4*k+3]=p.set!==o.set?27+30*h:7+7*h}
+      const e=E[k];if(e<0){p.s[4*k+2]=p.s[4*k+3]=1e6;continue}
+      const o=myQO[e],h=h2(mn(p.id,o.id),mx(p.id,o.id),1805);
+      p.s[4*k]=myQX[e];p.s[4*k+1]=myQY[e];p.s[4*k+2]=myQQ[e];p.s[4*k+3]=p.set!==o.set?27+30*h:7+7*h}
   }
   myAll=L;myFirst=L.find(p=>p.keep)
 }
@@ -145,10 +156,10 @@ function myList(c){
   let F;const L=myPlan(c,mySpread(c)),n=L.length;
   F=c.fib[myMode]={n,x:new Float64Array(n),y:new Float64Array(n),r:new Float32Array(n),t:new Uint8Array(n),st:new Uint8Array(n),v:new Float32Array(n),
     soft:new Float32Array(n),slim:new Float32Array(n),lim:new Float32Array(n),tone:new Float32Array(n),L,s:null,a:new Int32Array(n+1),cap:null,ca:new Int32Array(n+1),nuc:null,na:new Int32Array(n+1),
-    ex:new Float32Array(n),ey:new Float32Array(n),pale:new Float32Array(n),bx1:new Float32Array(n),by1:new Float32Array(n),br:new Float32Array(n),live:new Uint8Array(n),B:null,Ba:null,bx:0,by:0,bn:0};
+    ex:new Float32Array(n),ey:new Float32Array(n),pale:new Float32Array(n),bx1:new Float32Array(n),by1:new Float32Array(n),br:new Float32Array(n),deep:new Uint8Array(n),B:null,Ba:null,bx:0,by:0,bn:0};
   for(let k=0;k<n;k++){const p=L[k];F.x[k]=p.x;F.y[k]=p.y;F.r[k]=p.r;F.t[k]=p.t;F.st[k]=p.st;F.v[k]=p.v;F.soft[k]=p.soft;F.slim[k]=p.slim;F.lim[k]=p.lim;F.tone[k]=p.tone;F.pale[k]=p.pale||0}
   if(myMode)myMarkOut(c,F);
-  mySides(c,F);myIndex(c,F);myNuclei(c,F);F.L=null;
+  myIndex(c,F);mySides(c,F);myNuclei(c,F);F.L=null;
   return F
 }
 // Even spacing: a staggered lattice, shaken, in which each fiber then moves to the middle of its own cell.
@@ -171,32 +182,34 @@ function myEdge(p){
 }
 function myRelax(c,L,rounds){
   for(let m=0;m<rounds;m++){
-    const C=L.map(p=>myCentre(myCellOf(L,p,2.7*MYP,myEdge(p)).V));
+    mySquares(L);const C=L.map(p=>myCentre(myCellOf(L,p,2.7*MYP,myEdge(p)).V));
     L.forEach((p,k)=>{p.x+=C[k][0];p.y+=C[k][1]})}
   for(let k=L.length-1;k>=0;k--)if(myInside(L[k].x,L[k].y)<0.3*L[k].r||myC!==c)L.splice(k,1)
 }
 // Slow and fast fibers lie mixed at random. About 45% are slow.
 function myType(x,y,v){const h=h2(floor(x*3),floor(y*3),1813);return h<0.45?0:h<0.78?1:2}
-const MYS=6;     // numbers kept for a side: normal x and y, distance, bend, the place along it where the bend is centred, half the gap
+const MYS=7;     // numbers kept for a side: normal x and y, distance, bend, the place along it where the bend is centred, half the gap, the fiber across it
 const MYGAP=0.95;
 function mySides(c,F){
   const n=F.n,S=[],C=[],own=[],L=F.L;
-  L.forEach((p,i)=>{p.i=i});
+  L.forEach((p,i)=>{p.i=i});mySquares(L);
   for(let i=0;i<n;i++){
-    const p=L[i],rim=myEdge(p),{V,N,own:O}=myCellOf(L,p,2.7*MYP,rim),m=N.length;F.a[i]=S.length;
+    const p=L[i],rim=myEdge(p),{V,E:O}=myCellOf(L,p,2.7*MYP,rim),m=O.length;F.a[i]=S.length;
     if(O.includes(-2)){F.ex[i]=rim[0];F.ey[i]=rim[1]}
     for(let k=0;k<m;k++){
-      if(O[k]!==1)continue;
-      const [q,nx,ny,o]=N[k],j=o.i,e=(k+1)%m,ax=V[2*k],ay=V[2*k+1],bx=V[2*e],by=V[2*e+1],l=hyp(bx-ax,by-ay);if(l<0.5)continue;
+      const w=O[k];if(w<0)continue;
+      const q=myQQ[w],nx=myQX[w],ny=myQY[w],o=myQO[w],j=o.i,e=(k+1)%m,ax=V[2*k],ay=V[2*k+1],bx=V[2*e],by=V[2*e+1],l=hyp(bx-ax,by-ay);if(l<0.5)continue;
       const z=hi(mn(i,j),mx(i,j),1815+c.id),bend=0.0050*((z&1023)/1024-0.5)*(i<j?1:-1)+0.021*(p.r-o.r)/(p.r+o.r);
-      const half=MYGAP+myGap(c,p.x+(ax+bx)/2,p.y+(ay+by)/2);S.push(nx,ny,q+bend*l*l/12-half,bend,0.5*((ay+by)*nx-(ax+bx)*ny),half)
+      const half=MYGAP+myGap(c,p.x+(ax+bx)/2,p.y+(ay+by)/2);S.push(nx,ny,q+bend*l*l/12-half,bend,0.5*((ay+by)*nx-(ax+bx)*ny),half,j)
     }
     // A corner belongs to three fibers, or to two at the edge of the fascicle. The first of them, by number, decides what stands there.
     for(let k=0;k<m;k++){
-      const f=(k+m-1)%m,A=O[k]===1?N[k][3].i:O[k]===-2?1e6:-1,B=O[f]===1?N[f][3].i:O[f]===-2?1e6:-1;
+      const f=(k+m-1)%m,A=O[k]>=0?myQO[O[k]].i:O[k]===-2?1e6:-1,B=O[f]>=0?myQO[O[f]].i:O[f]===-2?1e6:-1;
       if(i<A&&i<B&&mn(A,B)<1e6)own.push([p.x+V[2*k],p.y+V[2*k+1],i,mn(A,B),mx(A,B)])}
   }
   F.a[n]=S.length;F.s=Float64Array.from(S);
+  // A small fiber that its neighbors leave no room for is gone.
+  for(let i=0;i<n;i++)if(myCramped(F,i,3.6))F.lim[i]=0;
   for(let i=0;i<n;i++)C.push([]);
   const Z=[];
   for(let [x,y,i,j,l] of own){
@@ -207,9 +220,18 @@ function mySides(c,F){
     for(let k=0;k<6&&g<r+2.5;k++){const gx=myInside(x+1,y)-g,gy=myInside(x,y+1)-g,q=hyp(gx,gy)||1,z=r+3.2-g;x+=z*gx/q;y+=z*gy/q;g=myInside(x,y)}
     if(myC!==c||g<r+2||Z.some(q=>hyp(q[0]-x,q[1]-y)<q[2]+r+7))continue;
     Z.push([x,y,r]);
-    for(const k of [i,j,l])if(k<1e6)C[k].push(x,y,r,h>>>20)
+    // It can reach the cell of a fourth fiber. Each of them draws its own part, and leaves room for it.
+    const W=new Set([i,j]);if(l<1e6)W.add(l);
+    for(let k=0;k<20;k++){const a=k*TAU/20,u=x+(r+4.6)*cos(a),v=y+(r+4.6)*sin(a),q=myFind(F,u,v);if(q<0)continue;W.add(q);myDepth(F,q,u,v,99);if(myOver>=0)W.add(myOver)}
+    for(const k of W)C[k].push(x,y,r,h>>>20)
   }
   const K=[];for(let i=0;i<n;i++){F.ca[i]=K.length;for(const v of C[i])K.push(v)}F.ca[n]=K.length;F.cap=Float64Array.from(K)
+}
+// Whether no point of a small fiber lies as deep as d.
+function myCramped(F,i,d){
+  if(F.r[i]>=20)return false;
+  for(let k=0;k<17;k++){const a=k*TAU/8,r=k<8?0.3*F.r[i]:k<16?0.6*F.r[i]:0,x=F.x[i]+r*cos(a),y=F.y[i]+r*sin(a);if(myDepth(F,i,x,y,myInside(x,y))>d)return false}
+  return true
 }
 // For each square of a grid, the fibers that a point in it may belong to.
 const MYB=40;
@@ -235,13 +257,15 @@ function myFind(F,x,y){
   return n
 }
 // How far (um) the point lies inside the membrane of fiber n, below zero in the endomysium. g: um inside the fascicle.
-let myK=-1;                      // the capillary nearest to the point, by its place in F.cap, if it stands close
+let myK=-1,myKd=9;               // the capillary nearest to the point, by its place in F.cap, if it stands close, and how far off it is
 let myHalf=0;                    // half the gap to the next fiber on that side
+let myOver=-1;                   // the fiber on that side, if the point lies beyond the middle of the gap
 function myDepth(F,n,x,y,g){
-  const S=F.s,dx=x-F.x[n],dy=y-F.y[n],et=dy*F.ex[n]-dx*F.ey[n];let b=g-0.0075*et*et,m=1e9,h=MYGAP;
+  const S=F.s,dx=x-F.x[n],dy=y-F.y[n],et=dy*F.ex[n]-dx*F.ey[n];let b=g-0.0075*et*et,m=1e9,h=MYGAP,o=-1;
   for(let k=F.a[n],e=F.a[n+1];k<e;k+=MYS){
     const nx=S[k],ny=S[k+1],t=dy*nx-dx*ny-S[k+4],q=S[k+2]-dx*nx-dy*ny-S[k+3]*t*t;
-    if(q<b){m=b;b=q;h=S[k+5]}else if(q<m)m=q}
+    if(q<b){m=b;b=q;h=S[k+5];o=k}else if(q<m)m=q}
+  myOver=o>=0&&b<-h-0.05?S[o+6]:-1;
   if(F.lim[n]<1e8){const q=F.lim[n]-hyp(dx,dy);if(q<b){h+=b-q;m=b;b=q}else if(q<m)m=q}
   const w=F.soft[n],z=w-(m-b);if(z>0)b-=0.25*z*z/w;
   b-=F.slim[n];myHalf=h;
@@ -249,30 +273,44 @@ function myDepth(F,n,x,y,g){
   myK=-1;const K=F.cap;let near=9;
   for(let k=F.ca[n],e=F.ca[n+1];k<e;k+=4){
     const q=hyp(x-K[k],y-K[k+1])-K[k+2]-0.7;
-    if(q<near){near=q;myK=k;if(q-b<4){const u=4-abs(b-q);b=mn(b,q)-(u>0?u*u/16:0)}}}
+    if(q<near){near=myKd=q;myK=k;if(q-b<4){const u=4-abs(b-q);b=mn(b,q)-(u>0?u*u/16:0)}}}
   return b
 }
-function myFiberAt(F,x,y){const n=myFind(F,x,y);return n<0?-1e9:myDepth(F,n,x,y,myInside(x,y))}
+// The same for the fiber that the point belongs to, which is left in myN (-1: none). A side bends, so past a straight line between the two middles the
+// point can still lie in the larger fiber.
+let myN=-1;
+function myAt(F,x,y,g){
+  const n=myN=myFind(F,x,y);if(n<0)return -1e9;
+  const s=myDepth(F,n,x,y,g),o=myOver;if(o<0)return s;
+  const h=myHalf,k=myK,e=myKd,t=myDepth(F,o,x,y,g);if(t>s){myN=o;if(k>=0&&(myK<0||e<myKd))myK=k;return t}
+  myHalf=h;myK=k;return s
+}
+function myFiberAt(F,x,y){return myAt(F,x,y,myInside(x,y))}
 // Two to four nuclei lie flat against the inside of the membrane. Each is walked out from the middle of the fiber to its place and laid along the
 // edge there. One that would touch a corner is moved away from it, or drawn smaller.
 function myNuclei(c,F){
   const N=[];
   for(let i=0;i<F.n;i++){
-    F.na[i]=N.length;const z=hi(i,c.id,1820),m=myNucleiOf(F,i,z);
+    F.na[i]=N.length;const z=hi(i,c.id,1820),D=(x,y)=>{const g=myInside(x,y);return myC===c?myDepth(F,i,x,y,g):-1};let m=myNucleiOf(F,i,z),fit=1;
+    if(myCramped(F,i,3.2)){F.lim[i]=0;m=0}
+    if(F.st[i]===MYCLU){                                               // one that has too little room is left out
+      fit=F.lim[i]?mn(1,D(F.x[i],F.y[i])/F.lim[i]):0;if(fit<0.6){F.lim[i]=0;m=0}else F.lim[i]*=fit}
     for(let k=0;k<m;k++){
       const h=hi(i*17+k,c.id,1821),in0=myInner(F,i,h);
       if(F.st[i]===MYCLU){                                             // what is left of a wasted fiber: its nuclei, crowded together
-        const a=k*TAU/(m-1)+(z&255)/40+0.5*((h&255)/255-0.5),r=k?3.7+0.7*((h>>>8)&255)/255:0,q=2.3+0.5*((h>>>16)&255)/255;
-        N.push(r*cos(a),r*sin(a),cos(3*a),sin(3*a),q,q*0.86);continue}
-      if(in0){const t=((h>>>8)&255)/255*TAU,r=in0*F.r[i],q=(3.0+0.9*(h&255)/255)*(1+0.22*F.pale[i]);if(myApart(N,F.na[i],r*cos(t),r*sin(t)))N.push(r*cos(t),r*sin(t),cos(2*t),sin(2*t),q,q*0.84);continue}
+        const a=(k+0.8*((h&255)/255-0.5))*TAU/(m-1)+(z&255)/40,u=((h>>>8)&255)/255,v=((h>>>16)&255)/255,q=fit*(1.95+0.65*v),r=k?fit*mn(2.5+1.5*u,6.1-q/fit):0.8*u,b=(h>>>24)/20;
+        N.push(r*cos(a),r*sin(a),cos(b),sin(b),q,q*(0.70+0.26*u));continue}
+      if(in0){const t=((h>>>8)&255)/255*TAU,q=mn((3.0+0.9*(h&255)/255)*(1+0.22*F.pale[i]),D(F.x[i],F.y[i])-0.8);let r=in0*F.r[i];if(q<2.2)continue;
+        for(let tries=0;tries<6&&D(F.x[i]+r*cos(t),F.y[i]+r*sin(t))<q+0.6;tries++)r*=0.6;
+        if(myApart(N,F.na[i],r*cos(t),r*sin(t))){N.push(r*cos(t),r*sin(t),cos(2*t),sin(2*t),q,q*0.84);F.deep[i]=1}continue}
       let ang=((k+0.72*((h&1023)/1024-0.5))/m+(z&1023)/1024)*TAU,A=(3.5+1.5*((h>>>10)&255)/255)*(1+0.22*F.pale[i]);const B=(1.32+0.42*((h>>>18)&255)/255)*(1+0.95*F.pale[i]);
       for(let tries=0;tries<7;tries++){
-        const ux=cos(ang),uy=sin(ang),at=r=>myDepth(F,i,F.x[i]+r*ux,F.y[i]+r*uy,myInside(F.x[i]+r*ux,F.y[i]+r*uy));
+        const ux=cos(ang),uy=sin(ang),at=r=>D(F.x[i]+r*ux,F.y[i]+r*uy);
         let lo=0,hi1=95;if(at(2)<3)break;
         while(hi1-lo>0.1){const r=(lo+hi1)/2;if(at(r)>B+0.75)lo=r;else hi1=r}
-        const px0=F.x[i]+lo*ux,py0=F.y[i]+lo*uy,D=(x,y)=>myDepth(F,i,x,y,myInside(x,y)),d0=D(px0,py0),gx=D(px0+0.8,py0)-d0,gy=D(px0,py0+0.8)-d0,l=hyp(gx,gy)||1,tx=-gy/l,ty=gx/l;
-        const e0=D(px0+A*tx,py0+A*ty),e1=D(px0-A*tx,py0-A*ty);
-        if(mn(e0,e1)>0.5&&myApart(N,F.na[i],lo*ux,lo*uy)){N.push(lo*ux,lo*uy,tx,ty,A,B);break}
+        const px0=F.x[i]+lo*ux,py0=F.y[i]+lo*uy,d0=D(px0,py0),gx=D(px0+0.8,py0)-d0,gy=D(px0,py0+0.8)-d0,l=hyp(gx,gy)||1,tx=-gy/l,ty=gx/l;
+        const e0=D(px0+A*tx,py0+A*ty),e1=D(px0-A*tx,py0-A*ty),nx=0.8*B*gx/l,ny=0.8*B*gy/l,k0=0.62*A,flat=mn(D(px0+k0*tx-nx,py0+k0*ty-ny),D(px0-k0*tx-nx,py0-k0*ty-ny));
+        if(mn(mn(e0,e1),flat)>0.4&&myApart(N,F.na[i],lo*ux,lo*uy)){N.push(lo*ux,lo*uy,tx,ty,A,B);break}
         // Turn towards the freer end and try a little shorter.
         const s=e0>e1?1:-1;ang=atan2(lo*uy+s*3*ty,lo*ux+s*3*tx);A*=0.94
       }
@@ -287,16 +325,18 @@ function myApart(N,a,x,y){for(let k=a;k<N.length;k+=6)if(hyp(N[k]-x,N[k+1]-y)<9)
 const MYFAR=26;                  // um per pixel from which only the tone of a fascicle is drawn
 let myE=0,myH=0,myM=0,myZ=0,myRed=0;
 let myFib=0;                     // how dense the scar between the fibers is there
+let myHere=0;                    // how dense the infiltrate is there, 0 to 1
 let oMyo=0;                      // for the trichrome, the share of the point that is muscle fiber; for COX-SDH, the blue formazan
 function myoSection(x,y,px,d,o){
-  const g=myIn(x,y,-1000*d);oMyo=0;
+  const g=myIn(x,y,-1000*d);oMyo=0;myHere=0;
   if(g<0){myPerimysium(x,y,px,g);return}
+  if(myMode===MYDM&&px<12)myHere=myLoad(x,y);
   myFarTone(x,y,px,g);
   if(px>=MYFAR){gLab='Muscle fascicle';mySettle(1);return}
-  const c=myC,F=myFibers(c),n=myFind(F,x,y);
+  const c=myC,F=myFibers(c),s=myAt(F,x,y,g),n=myN;
   if(n<0){gLab='Muscle fascicle';mySettle(1);return}
   const e=myE,h=myH,m=myM,z=myZ,w=det(px,7,MYFAR);
-  myFiber(x,y,px,F,n,myDepth(F,n,x,y,g),g);
+  myFiber(x,y,px,F,n,s,g);
   if(w<1){myE=mix(e,myE,w);myH=mix(h,myH,w);myM=mix(m,myM,w);myZ=mix(z,myZ,w);myRed*=w}
   mySettle(1)
 }
@@ -308,7 +348,7 @@ function myFarTone(x,y,px,g){
   else if(myMode===MYNEU){myUnit(x,y);myMixTone(myUnitL?14:11+myUnitT,1)}
   else if(myMode){
     if(myMode===MYIBM||myMode===MYDMD)myMixTone(10,(myMode===MYIBM?0.62:0.84)*sstep(-0.035,0.035,myFatty(x,y,g)));
-    if(myMode===MYPM||myMode===MYIBM){const q=myLoad(x,y);if(q)myMixTone(myMode===MYPM?8:9,sstep(0.05,0.85,q))}}
+    if(myMode===MYPM||myMode===MYIBM){const q=myHere=myLoad(x,y);if(q)myMixTone(myMode===MYPM?8:9,sstep(0.05,0.85,q))}}
   if(px>8&&px<390){const q=lowGrain(x,y);if(myStain<1||myStain>4)myE+=0.095*q;else{myM*=1+0.12*q;myZ*=1+0.12*q}}
 }
 function myFiber(x,y,px,F,n,s,g){
@@ -324,7 +364,7 @@ function myFiber(x,y,px,F,n,s,g){
     if(cov>0.5)gLab=myFib>0.35?'Endomysial fibrosis':'Endomysium'
   }
   if(myStain>4)myMembrane(px,F,n,s,gap);
-  if(myMode&&px<12&&myLively(F,n))myGuests(x,y,px);
+  if(px<12&&(myHere>0.01||F.st[n]===MYPHA))myGuests(x,y,px);
   if(cap>=0&&px<6&&s<2)myCapDraw(x,y,px,F.cap,cap)
 }
 function mySarcoplasm(x,y,px,F,n,s){
@@ -334,7 +374,7 @@ function mySarcoplasm(x,y,px,F,n,s){
   if(F.st[n])myChanged(x,y,px,F,n,s);
   if(px<6){
     const z=det(px,2.5,6),dx=x-F.x[n],dy=y-F.y[n],N=F.nuc;let h=0,at=0;
-    if(s<9||F.st[n])for(let q=F.na[n],e=F.na[n+1];q<e;q+=6){const u=dx-N[q],t=dy-N[q+1];if(u*u+t*t<52){const k=nucl(u,t,N[q+4],N[q+5],N[q+2],N[q+3],px,1.95-0.55*F.pale[n],0.2+0.55*F.pale[n]);if(k>h){h=k;at=N[q+5]}}}
+    if(s<9||F.deep[n]||F.st[n])for(let q=F.na[n],e=F.na[n+1];q<e;q+=6){const u=dx-N[q],t=dy-N[q+1];if(u*u+t*t<52){const k=nucl(u,t,N[q+4],N[q+5],N[q+2],N[q+3],px,1.95-0.55*F.pale[n],0.2+0.55*F.pale[n]);if(k>h){h=k;at=N[q+5]}}}
     myH=mix(myH+0.016,myH+h,z);
     if(h>0.8&&px<1.5)gLab=at>2.2?'Internal myonucleus':'Peripheral myonucleus'
   }else myH+=0.016;

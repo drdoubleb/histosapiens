@@ -26,8 +26,8 @@ register([
         s:"Every fiber has a brown outline, even far from the lymphocytes. In Normal only the vessels stain. In DM the stain is strongest along the edges of the fascicle."},
       {id:'necrotic-fiber',t:"Necrotic fiber",x:84.5725,y:71.4625,w:130,pl:2,
         s:"Macrophages with pale, oval nuclei have replaced the contents of this fiber. Its outline remains, because the basement membrane survives and guides regeneration."},
-      {id:'regenerating-fiber',t:"Regenerating fiber",x:84.4525,y:71.399,w:120,pl:2,
-        s:"Bluish cytoplasm and large, pale nuclei with nucleoli mark regeneration. One nucleus lies in the middle of the fiber. Compare the small, dark nuclei at the edges of its neighbors."},
+      {id:'regenerating-fiber',t:"Regenerating fiber",x:84.813,y:71.202,w:120,pl:2,
+        s:"Bluish cytoplasm and large, pale nuclei with nucleoli mark regeneration. Three of them lie well inside the fiber. Compare the small, dark nuclei at the edges of its neighbors."},
       {...cox,t:"A normal mosaic on COX–SDH",
         s:"Slow fibers are dark brown and fast fibers are lighter, as in Normal. The empty patches are dying fibers and infiltrate. Select IBM to see blue fibers, which should raise doubt about polymyositis."}
     ]},

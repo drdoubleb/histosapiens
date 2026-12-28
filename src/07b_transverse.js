@@ -48,5 +48,5 @@ function buildTransverse(){
   // Beside the cord, a block of vastus lateralis cut across.
   const block=myOutline();more.push({sh:block});
   myO=add('Vastus lateralis \u00b7 cut across',block,0,myoSection,{open:true});myFurnish();
-  return finishPlane({name:'Transverse',get sub(){return pathOn('ependymoma')?expanded:null},body:mid.sh,ORG,wall:(x,y,px)=>{gOrg='Meninges';gLab=sdf(sac,x/1000,y/1000)<0.5?'Dura mater':'Pia mater';oE+=0.48;oH+=0.08},apps:[],more:more.slice(1)});
+  return finishPlane({name:'Transverse',get sub(){return pathOn('ependymoma')?expanded:null},body:mid.sh,ORG,wall:(x,y,px)=>{if(x>76000&&y>62000){gOrg=myO.name;gLab='Epimysium'}else{gOrg='Meninges';gLab=sdf(sac,x/1000,y/1000)<0.5?'Dura mater':'Pia mater'}oE+=0.48;oH+=0.08},apps:[],more:more.slice(1)});
 }

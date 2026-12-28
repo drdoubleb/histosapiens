@@ -135,7 +135,7 @@ function myWasted(c,L){
     if(k<0.21){                                                      // small angular fibers take the place of a large one
       const m=2+(p.h&1),a=myOwn(p,2)*TAU;
       for(let j=0;j<m;j++){const z=hi(p.h&65535,j,1869),s=mySmall(p.x+15*cos(a+j*TAU/m),p.y+15*sin(a+j*TAU/m),z,9+7*(z&255)/255);
-        s.t=p.t;s.st=(z>>>8&255)<30?MYCLU:MYANG;s.soft=3.5;if(s.st===MYCLU){s.r=6;s.lim=6.4;s.pale=-0.35}M.push(s)}
+        s.t=p.t;s.st=(z>>>8&255)<30?MYCLU:MYANG;s.soft=3.5;if(s.st===MYCLU){s.r=13;s.lim=6.4;s.pale=-0.35}M.push(s)}
       continue}
     if(k<0.40)p.r*=1.20+0.16*myOwn(p,3);
     const j=myOwn(p,4);p.soft=14;
@@ -175,9 +175,9 @@ function myDenervated(c,L){
     myUnit(p.x,p.y);const lost=myUnitL,k=myOwn(p,1);
     p.t=myUnitT;if(myOwn(p,6)<0.05)p.t=p.t?0:1;
     if(lost?k<0.94:k<0.045){
-      const m=3+(p.h%2),a=myOwn(p,2)*TAU;
-      for(let j=0;j<m;j++){const z=hi(p.h&65535,j,1881),s=mySmall(p.x+17*cos(a+j*TAU/m),p.y+17*sin(a+j*TAU/m),z,8+7*(z&255)/255);
-        s.t=p.t;s.st=(z>>>8&255)<26?MYCLU:MYANG;s.soft=3;if(s.st===MYCLU){s.r=6;s.lim=6.4;s.pale=-0.35}M.push(s)}
+      const m=5+(p.h%2),a=myOwn(p,2)*TAU;
+      for(let j=0;j<m;j++){const z=hi(p.h&65535,j,1881),s=mySmall(p.x+20*cos(a+j*TAU/m),p.y+20*sin(a+j*TAU/m),z,7+7*(z&255)/255);
+        s.t=p.t;s.st=(z>>>8&255)<26?MYCLU:MYANG;s.soft=3.5;if(s.st===MYCLU){s.r=13;s.lim=6.4;s.pale=-0.35}M.push(s)}
       continue}
     p.r*=1.10+0.20*myOwn(p,3);
     if(p.t===0&&myOwn(p,4)<0.16)p.st=MYTGT;
@@ -189,9 +189,7 @@ const MYREGAIN=[[85.62,70.42,74],[83.45,72.76,58]];
 // What a fiber's surroundings add once the list is settled.
 function myMarkOut(c,F){
   for(let i=0;i<F.n;i++){
-    const x=F.x[i],y=F.y[i],st=F.st[i];let q=myLoad(x,y);
-    for(let k=0;k<16&&q<0.02;k++){const a=k*TAU/8,r=(k<8?1:0.55)*(F.r[i]+13);q=myLoad(x+r*cos(a),y+r*sin(a))}
-    F.live[i]=q>=0.02||st===MYPHA?1:0;
+    const x=F.x[i],y=F.y[i],st=F.st[i];
     if(myMode===MYDMD&&!st&&F.v[i]<0.82)for(const r of MYREGAIN)if(hyp(x/1000-r[0],y/1000-r[1])*1000<r[2])F.st[i]=MYREV;
     if(st===MYINV){                                                  // the side that faces the focus gives way
       const S=mySpotsOf();let d=1e9,a=0;for(const s of S){const e=hyp(s.x-x,s.y-y);if(e<d){d=e;a=atan2(s.y-y,s.x-x)}}
@@ -202,6 +200,7 @@ function myMarkOut(c,F){
 // Radius of the capillary at a corner between three fibers, 0 for none. h, z: numbers of its own, 0 to 1.
 function myCapillary(c,x,y,h,z){
   if(myMode===MYDM){const b=myBand(c,x,y),near=b&&myInside(x,y)<b+45;return h<(near?0.15:0.42)?(near?4.1+2.3*z:2.8+1.0*z*z):0}   // few, and dilated
+  if(myMode===MYNEU){myUnit(x,y);if(myUnitL)return h<0.34?2.6+0.7*z:0}
   return h<0.76?2.7+0.9*z:0
 }
 // How many nuclei a fiber shows, and how far from its middle (share of its radius) one lies that is not at the edge; 0 at the edge.
@@ -284,9 +283,9 @@ function myChanged(x,y,px,F,n,s){
 }
 // Loose or scarred endomysium.
 function myScar(x,y,px,F,n,s,g){
-  const f=myFibrosis(x,y);myFib=f;if(!f&&!F.live[n])return;
+  const f=myFibrosis(x,y),w=0.30*sstep(0.01,0.12,myHere);myFib=f;if(!f&&!w)return;
   const d=det(px,2,14),q=d?fibTex(x,y)-0.5:0,cut=d?0.55*ftGap:0;
-  myE=mix(0.17,0.50*(1+d*0.70*q)*(1-d*cut),mx(f,0.30*F.live[n]));myH=mix(0.004,FIBH,f);
+  myE=mix(0.17,0.50*(1+d*0.70*q)*(1-d*cut),mx(f,w));myH=mix(0.004,FIBH,f);
   if(px<5&&f>0.08){
     // Whether a fibroblast stands here is asked of its middle, so that none is cut.
     voro(x,y,21,0.9,1898);const dx=vDx,dy=vDy,k=vF<7.5?0.42*myFibrosis(x-dx,y-dy):0;
@@ -295,7 +294,7 @@ function myScar(x,y,px,F,n,s,g){
 }
 // The direction of the space between fibers at the middle of a fibroblast, or -10 where it would touch one.
 function myLane(x,y){
-  const k=myC,w=myK,at=(X,Y)=>{const g=myInside(X,Y);if(g<0)return 1;const F=myFibers(myC),n=myFind(F,X,Y);if(n<0)return 1;const s=myDepth(F,n,X,Y,g);return myK>=0&&hyp(X-F.cap[myK],Y-F.cap[myK+1])<F.cap[myK+2]+1.3?1:s},p=at(x,y);
+  const k=myC,w=myK,at=(X,Y)=>{const g=myInside(X,Y);if(g<0)return 1;const F=myFibers(myC),s=myAt(F,X,Y,g);if(myN<0)return 1;return myK>=0&&hyp(X-F.cap[myK],Y-F.cap[myK+1])<F.cap[myK+2]+1.3?1:s},p=at(x,y);
   const a=atan2(at(x+1.5,y)-p,p-at(x,y+1.5)),u=5.6*cos(a),v=5.6*sin(a),ok=p<-1.7&&at(x+u,y+v)<-0.5&&at(x-u,y-v)<-0.5&&at(x+u/2+0.2*v,y+v/2-0.2*u)<-0.3&&at(x+u/2-0.2*v,y+v/2+0.2*u)<-0.3&&at(x-u/2+0.2*v,y-v/2-0.2*u)<-0.3&&at(x-u/2-0.2*v,y-v/2+0.2*u)<-0.3;
   myC=k;myK=w;return ok?a:-10
 }
@@ -311,8 +310,7 @@ function mySpace(x,y){
     myPlace=3;r=mn(-g+2.6,myDeep-1);const O=myC.obj;
     for(let k=0;k<O.length;k++)r=mn(r,hyp(x-O[k].x,y-O[k].y)-O[k].R-0.4);
     return myRoom=r}
-  const F=myFibers(myC),n=myFind(F,x,y);if(n<0){myPlace=1;return myRoom=-1}
-  const s=myDepth(F,n,x,y,g),K=F.cap;
+  const F=myFibers(myC),s=myAt(F,x,y,g),n=myN,K=F.cap;if(n<0){myPlace=1;return myRoom=-1}
   if(s>0){myPlace=2;return myRoom=F.st[n]===MYPHA?s+0.4:-1}
   myPlace=1;r=-s+0.5;
   for(let k=F.ca[n],e=F.ca[n+1];k<e;k+=4)r=mn(r,hyp(x-K[k],y-K[k+1])-K[k+2]-0.2);
@@ -330,7 +328,9 @@ function myRaw(i,j){
     for(let m=0;m<3&&r<want;m++){
       const a=(mySpace(x+0.8,y)-r)/0.8,b=(mySpace(x,y+0.8)-r)/0.8,l=hyp(a,b);if(l<0.2)break;
       const d=mn(3.2,want-r+0.15);x+=d*a/l;y+=d*b/l;r=mySpace(x,y)}
-    const full=myPlace===2?0.92:myCrowd(x,y,q);
+    // One in a dying fiber lies within its outline all round.
+    for(let a=0;a<8&&was===2&&myPlace===2;a++)mySpace(x+0.95*mn(want,r)*cos(a*PI/4),y+0.95*mn(want,r)*sin(a*PI/4));
+    const full=was===2?0.92:myCrowd(x,y,q);
     if(r>2.75&&myPlace===was&&h2(i,j,1914)<full&&(was===2||mn(mn(myLoad(x+4,y),myLoad(x-4,y)),mn(myLoad(x,y+4),myLoad(x,y-4)))>0.02)){T[k+3]=big&&r>4?2:1;T[k+4]=x;T[k+5]=y;T[k+6]=mn(want,r);T[k+7]=h2(i,j,1915);T[k+9]=myPlace}}
   myC=c;myK=cp;return k
 }
@@ -347,7 +347,6 @@ function mySeat(i,j){
     T[k+8]=ok}
   return T[k+8]?k:-1
 }
-function myLively(F,n){return F.live[n]===1}
 let myKind=0;
 function myGuests(x,y,px){
   const here=gLab,cp=myK;if(!myQ)myQ=new Float64Array(MYQN*MYQW).fill(-1e9);
