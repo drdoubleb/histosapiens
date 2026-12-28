@@ -128,6 +128,7 @@ function pvRed(x,y,px,n,w,rad,occ){
 }
 // Draws a vessel and its space over what lies there. Returns the share of the pixel they take.
 function pvDraw(x,y,px,g,n,t,u){
+  if(caaOn&&!gPl){const a=caaGrade(PV[n],PV[n+1],3+PV[n+2],PV[n+13]===1);if(a&&PV[n+13]===1)return caaArteriole(x,y,px,g,n,t,u,a)}
   const A=PV,sp=pvSpace(n,t,u),c=aa(sp-g,px);
   if(c<=0)return 0;
   const r=A[n+9],art=A[n+13]===1,w=art?mn(0.42*r,2.3+0.17*r):mn(0.34*r,1.7+0.06*r),q=-g,lum=r-w,sd=(A[n]*41+A[n+1]*7+A[n+2])|0,f=det(px,1.2,5),

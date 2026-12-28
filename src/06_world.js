@@ -1066,6 +1066,7 @@ function buildCoronal(){
   NEW(add('Cerebrum',mkShape(ellP(-2,51,48,24,0),2,0.85),0,gbmMass,{path:'gbm'}));
   NEW(add('Cerebrum',EL(-48.7,44.5,2.39,2.17,0.58,0.6),0.32,melBrain,{path:'mel'}));
   const cerebral=mkShape(cerebralOutline,6,0.7),pia=foldedPia(cerebralOutline,cl);
+  addCaa();
   NEW(add('Cerebrum',cerebral,0,adCerebrum,{pia,motor:true,path:'alzheimers',ad:true}));
   NEW(add('Cerebrum',cerebral,0,hvCerebrum,{pia,motor:true,path:'hsv'}));
   S.cortex=add('Cerebrum',cerebral,0,cerebrum,{pia,motor:true});

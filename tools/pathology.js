@@ -61,7 +61,7 @@ for(const c of cases){
   const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
   if(['pitnet','mucosal-neuroma','pbl','angiofibroma','lichen-sclerosus','bcc','okc','lisch','naegleria','earlycolon','uc-urethra'].includes(c.id))assert.deepEqual(sections,[1],c.id);
-  if(['hip-fracture','gout','cppd','endocarditis','pfe','myxoma','sm','mastocytoma','nlphl','acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','oa','ra','psoriasis','eczema','pv','et','pre-pmf','pmf','cml','mfs','lgfms','wdlps','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','mcl','sll','nmzl','lpl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
+  if(['hip-fracture','gout','cppd','endocarditis','pfe','myxoma','sm','mastocytoma','nlphl','acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','caa','oa','ra','psoriasis','eczema','pv','et','pre-pmf','pmf','cml','mfs','lgfms','wdlps','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','mcl','sll','nmzl','lpl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(['mtc','men2a','pannet','gastrinoma','parathyroid-hyperplasia','cortical-tuber','subependymal-nodule','aml-renal','pheochromocytoma','cmtc','dicer1','ppb','cystic-nephroma','slct','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma','fvptc','uc-pelvis','uc-ureter','uc-bladder'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(c.id==='nf2')assert.deepEqual(sections,[0,2],c.id);
   if(c.id==='ependymoma')assert.deepEqual(sections,[2],c.id);
@@ -419,6 +419,7 @@ const markers={
   skinscc:/Actinic keratosis|SCC in situ|Squamous cell carcinoma · |Solar elastosis/,ka:/Keratoacanthoma · /,
   uc:/UC · /,crohn:/Crohn’s · /,
   dlb:/Lewy body dementia · |Lewy (?:body|neurite)/,parkinson:/Parkinson · |Lewy (?:body|neurite)/,
+  caa:/(?:Amyloid angiopathy|Lobar hemorrhage) · |Red cell in the tissue/,
   celiac:/Celiac disease · /,alzheimers:/Alzheimer · /,oa:/Osteoarthritis · /,ra:/RA · /,psoriasis:/(Psoriasis|PsA) · /,eczema:/Eczema · /,
   mfs:/Myxofibrosarcoma · /,lgfms:/LGFMS · /,wdlps:/ALT · /,
   nlphl:/NLPHL · /,sm:/Systemic mastocytosis · /,mastocytoma:/Mastocytoma · /,pbl:/Plasmablastic lymphoma · /,
@@ -656,6 +657,8 @@ const findings=new Map([
   ['parkinson/lewy-body','Lewy body'],['parkinson/free-pigment','pigment-laden macrophage'],['parkinson/vagal-lewy-body','Lewy body'],
   ['dlb/cingulate-cortex','Cortical Lewy body'],['dlb/cortical-lewy-body','Cortical Lewy body'],['dlb/cortical-synuclein','Cortical Lewy body'],
   ['dlb/ca2-neurites','Lewy neurite'],['dlb/nigral-lewy-body','Lewy body'],['dlb/amyloid-plaques','diffuse plaque'],
+  ...['meningeal-arteries','split-wall','congo-red','birefringence'].map(id=>['caa/'+id,'thickened, split wall']),
+  ['caa/early-amyloid','amyloid in the wall'],['caa/cortical-arteriole','cortical arteriole'],['caa/old-bleed','cortical arteriole'],['caa/capillary-amyloid','· capillary'],
   ['Microfollicles','colloid'],['Follicular cells','follicular cells'],
   ['Angioinvasion','tumor thrombus · colloid'],['Tumor thrombus','endothelium over tumor thrombus'],
   ['Cerebellar margin','cerebellar margin'],['Sheets of small blue cells','small blue cells'],
@@ -737,6 +740,9 @@ const probes=new Map([
   ['hsv/esophageal-ulcers',[34.55,561.7]],['hsv/ulcer-margin',[34.55,561.7]],
   // The nigra lies to either side of the midline, and the vagal nuclei beside theirs.
   ['parkinson/substantia-nigra',[27.398,26.1295]],['dlb/substantia-nigra',[27.374,26.303]],['parkinson/vagal-nucleus',[18.9759,45.0239]],
+  // These center on the lumen of an artery or on the fluid between several.
+  ['caa/meningeal-arteries',[42.0383,34.94]],...['split-wall','congo-red','birefringence'].map(id=>['caa/'+id,[42.0383,34.94]]),
+  ['caa/early-amyloid',[41.761,35.595]],['caa/capillary-amyloid',[50.6148,40.8662]],['caa/cortical-arteriole',[53.45,42.038]],['caa/old-bleed',[54.3684,45.8678]],
   ['dlb/hippocampus',[29.7403,98.7981]],['dlb/ca2-neurites',[29.7403,98.7981]],['dlb/amyloid-plaques',[48.007,96.2271]],
   ['hsv/ulcer-base',[33.928,561.0935]],['hsv/temporal-lobe',[27,107.6]]
 ]);

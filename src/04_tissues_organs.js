@@ -1905,6 +1905,9 @@ function cerDepth(X,Y,o){
   const d=-sdf(o.pia,X,Y);
   return o.ad?adDepth(X,Y,d):d
 }
+// What a case adds to the cortex once it is drawn (dc: mm below the pia). cxCase: 1 Lewy bodies, 2 amyloid angiopathy, 0 none.
+let cxCase=0;
+function cortexCase(x,y,px,dc){if(cxCase===1)lewyCortex(x,y,px,dc);else if(cxCase===2)caaCortex(x,y,px,dc)}
 function cerebrum(x,y,px,d,o){
   // The vessels that enter from the meninges, with their space, lie over everything else.
   const g=px<PVX?pvFind(x,y):1e9;
@@ -1916,22 +1919,22 @@ function cerebrum(x,y,px,d,o){
   oE+=e;oH+=h;oR+=r
 }
 function cerebrumT(x,y,px,d,o){
-  const X=x/1000,Y=y/1000,dc=cerDepth(X,Y,o);
+  const X=x/1000,Y=y/1000,dc=cerDepth(X,Y,o);cxCov=0;
   if(dc<0){csf(x,y,px);return}
   if(dc<0.023&&px<CELL_PX)cellEdge=true;
   if(dc<0.017&&piaSheet(x,y,px,dc*1000,12,0,1,1,o))return;
-  if(dc<2.3){cxL=1;cxO=o;cortexG(x,y,px,dc*1000);cxL=0;if(lbMode)lewyCortex(x,y,px,dc);return}
+  if(dc<2.3){cxL=1;cxO=o;cortexG(x,y,px,dc*1000);cxL=0;if(cxCase)cortexCase(x,y,px,dc);return}
   if(dc>3.4){whiteM(x,y,px);return}
   // Where the cortex gives way to the white matter the ground of one passes into that of the other, but each cell of either is there or not.
   const s=cxEnd(x,y,dc,px),t=sstep(-1,1,s);
   if(abs(s)<1.07&&px<CELL_PX)cellEdge=true;
-  if(t<=0){cxL=1;cxO=o;cortexG(x,y,px,dc*1000);cxL=0;if(lbMode)lewyCortex(x,y,px,dc);return}
+  if(t<=0){cxL=1;cxO=o;cortexG(x,y,px,dc*1000);cxL=0;if(cxCase)cortexCase(x,y,px,dc);return}
   if(t>=1){whiteM(x,y,px);return}
   const e0=oE,h0=oH;cxL=1;cxO=o;cxCov=0;cxFew=1-t;cortexG(x,y,px,dc*1000);cxL=0;cxFew=1;
   const ce=oE-e0,ch=oH-h0,lab=gLab;oE=e0;oH=h0;wmIn=0;whiteM(x,y,px,t);
   const k=(t+(1-t)*wmIn)*(1-cxCov);
   oE=e0+mix(ce,oE-e0,k);oH=h0+mix(ch,oH-h0,k);if(k<0.5)gLab=lab;
-  if(lbMode)lewyCortex(x,y,px,dc)
+  if(cxCase)cortexCase(x,y,px,dc)
 }
 // A pear-shaped soma at the junction of the two cortical layers. The
 // broad base faces the granules. Often only the root of the dendrite

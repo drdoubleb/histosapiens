@@ -16,6 +16,8 @@ function amyloidDeposit(x,y,px,m){
 // Immunostains and organism stains share the coverage of the active
 // marker. Only the selected stain uses it, even in a long panel.
 let oMarker=0;
+// The direction of the amyloid fibrils at this point, where a vessel wall lays them out round its lumen. Set for polarized light only; used once.
+let oFib=-10;
 const stains=stainLibrary();
 let stainMode='',immuneStain=false,nodeStain=false,nuclearStain=false,tubuleStain=false,ductStain=false;
 function setStain(id=''){
@@ -65,7 +67,7 @@ function specialColor(x,y,px){
   const ground=mn(1,e+0.18*oR+0.12*oY)/(1+1.9*h);
   cR=7+33*ground;cG=9+30*ground;cB=13+24*ground;
   if(m){
-    const w=detL(px,3,64),angle=TAU*vnoise(x/39,y/34,4672),
+    const w=detL(px,3,64),angle=oFib>-9?2*oFib+1.5*(vnoise(x/21,y/19,4672)-0.5):TAU*vnoise(x/39,y/34,4672),
       q=sin(angle),tint=0.5+w*(vnoise(x/24,y/31,4673)-0.5),
       grain=secDetail?secDetail*speck(x/1.7,y/1.3):0,
       light=m*(0.62+w*0.72*(q*q-0.5)+grain*0.19);
@@ -73,4 +75,5 @@ function specialColor(x,y,px){
     cG=mn(255,cG+light*(235-19*tint));
     cB+=light*(124-112*tint)
   }
+  oFib=-10
 }

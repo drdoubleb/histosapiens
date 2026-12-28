@@ -152,6 +152,7 @@ function ringLoose(th,rad,n,g,a,b,px,dens,ves,sd,occ){
 // ---- the wall ----
 const LAE=0.70,LAH=0.060,LVE=0.50,LVH=0.045;   // an artery's and a vein's wall from far off (measured)
 function lmWall(x,y,px,n){
+  if(caaOn&&!gPl){const g=caaGrade(LM[n+1],LM[n+2],LM[n],LM[n+10]===1);if(g){caaArtery(x,y,px,n,g);return}}
   const A=LM,art=A[n+10]===1,R=A[n+6],w=A[n+11],q=A[n+7],sd=(A[n+1]*131+A[n+2]*17+(A[n]?7:0))|0,
     dep=-lmG,rr=R+lmG,rad=rr*(0.5+0.5*q),lum=R-w,small=R<52;
   if(rr<lum-1.6){ // the lumen. Arteries empty themselves after death more than veins do.
@@ -279,7 +280,7 @@ function csfVessels(x,y,px){
   if(c<1){csfFluid(x,y,px,g);oE*=1-c;oH*=1-c}
   if(c>0){
     const a=oE,b=oH,lab=gLab;oE=oH=0;lmN=n;lmG=g;lmTh=th;   // (the strands may have looked for a vessel of their own)
-    lmWall(x,y,px,n);oE=a+c*oE;oH=b+c*oH;oR*=c;oY*=c;if(c<0.5)gLab=lab
+    lmWall(x,y,px,n);oE=a+c*oE;oH=b+c*oH;oR*=c;oY*=c;if(caaOn){oAmy*=c;oMarker*=c}if(c<0.5)gLab=lab
   }
   oE=e+w*oE;oH=h+w*oH;oR=r+w*oR
 }
