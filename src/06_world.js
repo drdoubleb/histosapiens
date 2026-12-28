@@ -1005,8 +1005,9 @@ function buildCoronal(){
   // callosal body. The main sulci have counterparts across the midline,
   // but the turns, secondary branches and depths differ on the two sides.
   const cl=[sulcus([[0,10],[-0.4,18],[0.4,26],[0,33],[-0.5,40],[0.4,50],[0,55.5]],radS([1.8,0.65,1.15,0.72,0.48]))];
+  S.grooves=[];
   function bank(s){
-    const groove=(P,R=[1.4,0.5,0.32])=>cl.push(sulcus(sgn(P,s),radS(R)));
+    const groove=(P,R=[1.4,0.5,0.32])=>{cl.push(sulcus(sgn(P,s),radS(R)));if(s>0)S.grooves.push([P,radS(R)])};   // (kept for the left side, where an infarct swells: see swollenPia)
     // Cingulate gyrus between the cingulate and callosal sulci.
     groove([[0,55.5],[4.4,55.6],[8.2,55.75],[11.6,56.45]],[0.76,0.65,0.44]);
     groove(s>0?[[0,38],[5,39.1],[10,37.5],[15.7,40.5],[16.5,45.2],[18.4,48.2]]:

@@ -198,4 +198,9 @@ for(const [id,keys,x,y] of [
   assert(!o.contour&&keys.every(k=>!o[k]),id);
   assert.deepEqual(read(),initial,id)
 }
+// The swollen pia of the acute infarct is built by the first tile of the brain, not by the clot in the neck, and is released on every later visit too.
+{const clot=()=>sample('acute-infarct',42.6,221.3),bank=()=>sample('acute-infarct',61,83.748),initial=[clot(),ev('swGrid')];
+  assert.equal(initial[1],null);const slit=bank();assert.ok(ev('swGrid'));
+  for(let k=0;k<2;k++){ka();skin();assert.equal(ev('swGrid'),null,'swollen pia after visit '+(k+1));assert.deepEqual(bank(),slit)}
+  assert.deepEqual(clot(),initial[0])}
 console.log('Pathology geometry released, shared and rebuilt consistently.');

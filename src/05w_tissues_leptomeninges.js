@@ -5,13 +5,15 @@
 // a lesion can thicken its wall, fill it with clot or surround it with pus at the coordinates where Normal shows it healthy.
 //   LM holds the sites: lattice, i, j, plane, x, y (um), r (outer radius across), q (how much longer it is along the surface, where it is cut
 // aslant), c, s (that direction), kind (0 none, 1 artery, 2 vein), wall (um) and whether it stands.
+// mm outside the pia of the cerebrum in this section (negative inside). Swelling moves it (see swollenPia).
+function piaAway(X,Y){return gPl===1?sdf(ngPia,X,Y):swOn?swollenAway(X,Y):sdf(S.cortex.pia,X,Y)}
 const LMZ=[1180,452],LMF=13,LMQ=512,LM=new Float64Array(LMQ*LMF).fill(1e9);
 // um from (X,Y) in mm to the nearest thing that bounds the fluid over the cerebrum: the pia, the strands under the arachnoid, or another organ.
 // lmPia: um from the pia alone.
 let lmPia=0;
 function lmRoom(X,Y){
   const sag=gPl===1,cavity=sag?S.cavS:S.cav;
-  lmPia=1000*sdf(sag?ngPia:S.cortex.pia,X,Y);
+  lmPia=1000*piaAway(X,Y);
   let m=mn(lmPia,110-1000*sdf(cavity,X,Y));
   const L=sag?S.lmS:S.lmC;   // (each an outline and how far its organ reaches beyond it, mm)
   for(let i=0;i<L.length&&m>0;i++){const d=sdf(L[i][0],X,Y);if(d<L[i][0].band)m=mn(m,1000*(d-L[i][1]))}
@@ -49,8 +51,7 @@ function lmSite(k,i,j){
   if(r<(k?11:44))return n;
   for(let a=0;a<4;a++)if(!lmHere(x+(a<2?(a?-1:1):0)*2.1*r,y+(a>1?(a>2?-1:1):0)*2.1*r))return n;
   // The long axis of an oblique cut runs along the surface.
-  const e=30,a=sdf(gPl===1?ngPia:S.cortex.pia,(x+e)/1000,y/1000)-sdf(gPl===1?ngPia:S.cortex.pia,(x-e)/1000,y/1000),
-    b=sdf(gPl===1?ngPia:S.cortex.pia,x/1000,(y+e)/1000)-sdf(gPl===1?ngPia:S.cortex.pia,x/1000,(y-e)/1000),l=hyp(a,b)||1,c=-b/l,s=a/l,o=h2(i,j,8660+k);
+  const e=0.03,a=piaAway(x/1000+e,y/1000)-piaAway(x/1000-e,y/1000),b=piaAway(x/1000,y/1000+e)-piaAway(x/1000,y/1000-e),l=hyp(a,b)||1,c=-b/l,s=a/l,o=h2(i,j,8660+k);
   let q=1.03+(o<0.72?0.34*o:1.15*(o-0.5));
   const end=u=>mn(lmRoom((x+u*c)/1000,(y+u*s)/1000),lmRoom((x-u*c)/1000,(y-u*s)/1000));
   if(q>1.08&&(end(q*r)<clear||end(0.7*q*r)<0.72*r+clear))q=1.03;
@@ -156,7 +157,7 @@ function lmWall(x,y,px,n){
   const A=LM,art=A[n+10]===1,R=A[n+6],w=A[n+11],q=A[n+7],sd=(A[n+1]*131+A[n+2]*17+(A[n]?7:0))|0,
     dep=-lmG,rr=R+lmG,rad=rr*(0.5+0.5*q),lum=R-w,small=R<52;
   if(rr<lum-1.6){ // the lumen. Arteries empty themselves after death more than veins do.
-    if(bmOn&&bmClotted(n)){bmLumen(x,y,px,n);return}
+    if(bmOn&&gPl===1&&bmClotted(n)){bmLumen(x,y,px,n);return}
     gLab=art?'Leptomeningeal artery · lumen':'Leptomeningeal vein · lumen';
     if(art&&h2(sd,3,8665)>=0.4)oE+=0.035;
     else if(px<3&&lum<64&&!mpnMode){oR+=1.22*lmRed(x,y,px,n,w+0.6);oE+=0.14}

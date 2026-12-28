@@ -8,4 +8,7 @@ const template='08_pathology.js';
 const cases=scripts('pathology').map(file=>'{\n'+read('pathology/'+file)+'\n}').join('\n');
 const catalogue=read(template).replace('// __CASE_MODULES__',()=>cases);
 const src=scripts('.').filter(f=>f!==template).map(read).join('\n');
+// All sources share one scope, where a second function of the same name would silently replace the first.
+const defined=new Set();
+for(const [,name] of (src+'\n'+read(template)).matchAll(/^function ([\w$]+)/gm)){if(defined.has(name))throw new Error('Two functions are named '+name);defined.add(name)}
 module.exports={catalogue,src};

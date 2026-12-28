@@ -299,7 +299,7 @@ This case follows a clot from the neck to the brain. A [layered thrombus](https:
 
 ![Normal arteries above. Below, thrombus on a carotid plaque, the ruptured cap and the embolus](infarct-source.webp)
 
-Use **Acute**, **Subacute** and **Old** to follow [the territory](https://www.drdoubleb.com/histosapiens/#case=acute-infarct&finding=territory), [one gyrus](https://www.drdoubleb.com/histosapiens/#case=acute-infarct&finding=cortex) and the blocked artery over time. The vessels and the outline of the gyri stay in place, so the same field can be compared at every age.
+Use **Acute**, **Subacute** and **Old** to follow [the territory](https://www.drdoubleb.com/histosapiens/#case=acute-infarct&finding=territory), [one gyrus](https://www.drdoubleb.com/histosapiens/#case=acute-infarct&finding=cortex) and the blocked artery over time. After two days the dead tissue is swollen. The gyri are broader and the [sulci between them are slits](https://www.drdoubleb.com/histosapiens/#case=acute-infarct&finding=narrow-sulcus), which **Normal** shows open at the same place. The later stages keep the outline of Normal, so the same field can be compared at every age.
 
 ![The territory, the middle cerebral artery and one gyrus in Normal, acute, subacute and old infarcts, and global ischemia](infarct-stages.webp)
 
@@ -307,9 +307,9 @@ Use **Acute**, **Subacute** and **Old** to follow [the territory](https://www.dr
 | --- | --- |
 | **Acute**, about two days | [Pale, spongy tissue with an abrupt edge](https://www.drdoubleb.com/histosapiens/#case=acute-infarct&finding=sharp-edge), [red neurons](https://www.drdoubleb.com/histosapiens/#case=acute-infarct&finding=red-neurons), [neutrophils around small vessels](https://www.drdoubleb.com/histosapiens/#case=acute-infarct&finding=neutrophils) and [swollen axons](https://www.drdoubleb.com/histosapiens/#case=acute-infarct&finding=white-matter). The number of neutrophils varies between infarcts. |
 | **Subacute**, about three weeks | [Sheets of foamy macrophages and new capillaries](https://www.drdoubleb.com/histosapiens/#case=subacute-infarct&finding=macrophages), with [reactive astrocytes](https://www.drdoubleb.com/histosapiens/#case=subacute-infarct&finding=reactive-astrocytes) around them. The embolus is [being organized](https://www.drdoubleb.com/histosapiens/#case=subacute-infarct&finding=embolus). |
-| **Old**, some years | A [cavity](https://www.drdoubleb.com/histosapiens/#case=old-infarct&finding=cortex) crossed by strands, a [glial scar](https://www.drdoubleb.com/histosapiens/#case=old-infarct&finding=glial-scar), a few [macrophages with hemosiderin](https://www.drdoubleb.com/histosapiens/#case=old-infarct&finding=last-macrophages) and a [recanalized artery](https://www.drdoubleb.com/histosapiens/#case=old-infarct&finding=embolus). |
+| **Old**, some years | A [cavity](https://www.drdoubleb.com/histosapiens/#case=old-infarct&finding=cortex) crossed by strands, a [glial scar](https://www.drdoubleb.com/histosapiens/#case=old-infarct&finding=glial-scar), a few [macrophages with hemosiderin](https://www.drdoubleb.com/histosapiens/#case=old-infarct&finding=last-macrophages) and a [recanalized artery](https://www.drdoubleb.com/histosapiens/#case=old-infarct&finding=embolus). The new channels have endothelium and a loose, uneven coat of muscle cells that blends into the scar. |
 
-![Normal cortex and white matter above. Below, the edge of the acute infarct, red neurons, neutrophils and swollen white matter](infarct-acute.webp)
+![Normal cortex and white matter above. Below, a narrowed sulcus, the edge of the acute infarct, red neurons, neutrophils and swollen white matter](infarct-acute.webp)
 
 At every stage a [thin strip beneath the pia](https://www.drdoubleb.com/histosapiens/#case=subacute-infarct&finding=spared-layer) survives because the meninges supply it. In a small biopsy, sheets of macrophages can be mistaken for a tumor. Switch to [CD163](https://www.drdoubleb.com/histosapiens/#case=subacute-infarct&finding=macrophage-stain&stain=cd163) to confirm what they are.
 
@@ -317,7 +317,7 @@ At every stage a [thin strip beneath the pia](https://www.drdoubleb.com/histosap
 
 ![Normal tissue above. Below, the shell of cortex, the glial scar and macrophages with hemosiderin in the old infarct](infarct-old.webp)
 
-The model leaves out the swelling that narrows the sulci and can shift the midline in the first days, and the later shrinkage of the hemisphere. The carotid plaque keeps its intact cap in the subacute and old cases.
+The model leaves out the shift of the midline that a large infarct can cause in the first days, and the later shrinkage of the hemisphere. The carotid plaque keeps its intact cap in the subacute and old cases.
 
 ## Global hypoxic–ischemic brain injury
 

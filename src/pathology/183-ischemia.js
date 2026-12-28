@@ -3,24 +3,26 @@
 register([
   {id:'acute-infarct',name:'Acute cerebral infarct',short:'Acute infarct',type:'Conditions',system:'Nervous',members:['athero'],
     compareGroup:'brain-ischemia',compareLabel:'Acute',
-    aliases:'stroke ischemic stroke brain infarct infarction CVA cerebrovascular accident MCA middle cerebral artery M2 occlusion thromboembolism embolus embolism carotid plaque rupture ruptured cap thrombus thrombosis lines of Zahn red neurons eosinophilic neurons neutrophils edema pallor',
+    aliases:'stroke ischemic stroke brain infarct infarction CVA cerebrovascular accident MCA middle cerebral artery M2 occlusion thromboembolism embolus embolism carotid plaque rupture ruptured cap thrombus thrombosis lines of Zahn red neurons eosinophilic neurons neutrophils edema pallor brain swelling effaced sulci sulcal effacement flattened gyri',
     summary:'A piece of clot from a ruptured carotid plaque has blocked a branch of the left middle cerebral artery. After about two days the tissue beyond it is dead, pale and swollen. Follow the clot from the neck to the brain, then compare the later stages.',
     stops:[
       {id:'territory',t:"Territory of the blocked artery",site:"Infarct",x:58,y:76,w:66000,pl:0,at:[60.5,70],
-        s:"The gyri in the middle of the view are pale, and their gray and white matter are hard to tell apart. The blocked artery lies among them in the lateral fissure. The deep nuclei on the left are spared."},
+        s:"The gyri in the middle of the view are pale and swollen, and the sulci between them are slits. Gray and white matter are hard to tell apart. The blocked artery lies in the lateral fissure. The deep nuclei on the left are spared."},
       {id:'carotid-thrombus',t:"Clot on a carotid plaque",site:"Carotid clot",x:42.6,y:221.3,w:6000,pl:0,
         s:"Clot covers a plaque at the start of the left internal carotid artery. Blood flows upward here, and the clot tapers in that direction. Pieces that break off travel to the brain."},
       {id:'ruptured-cap',t:"Ruptured fibrous cap",x:42.65,y:222.45,w:1700,pl:0,
         s:"A gap interrupts the pink cap at the center. Through it, clot reaches the lipid core with its needle-shaped cholesterol clefts. Contact with the core makes blood clot."},
       {id:'embolus',t:"Embolus in the middle cerebral artery",site:"Embolus",x:45.95,y:78.84,w:2200,pl:0,
         s:"Clot fills this branch on the insula. Pale layers of platelets and fibrin alternate with red cells, as in the carotid artery. These lines of Zahn show that it formed in flowing blood."},
-      {id:'cortex',t:"One gyrus in cross-section",x:62.6,y:76,w:4200,pl:0,
+      {id:'narrow-sulcus',t:"Narrowed sulcus",x:61.5,y:73,w:11000,pl:0,
+        s:"Swelling has broadened the gyri. The sulcus between them is a slit with little room for its vessels, and the space beneath the dura, on the right, is narrower. Select Normal to compare the same place."},
+      {id:'cortex',t:"One gyrus in cross-section",x:63.1,y:76,w:4800,pl:0,
         s:"The cortex is pale and spongy. A thin strip beneath the pia, on the right, is better preserved because the meninges supply it. Select Subacute and Old to follow this gyrus."},
       {id:'sharp-edge',t:"Edge of the infarct",x:50.3,y:58,w:1500,pl:0,
         s:"The change is abrupt. Above, purple neurons lie in solid pink neuropil. Below, the neurons are shrunken and red, and the neuropil is full of small holes."},
-      {id:'red-neurons',t:"Red neurons",x:62.4,y:75.9,w:300,pl:0,
+      {id:'red-neurons',t:"Red neurons",x:63.12,y:76.68,w:300,pl:0,
         s:"Dying neurons shrink. Their cytoplasm turns bright pink and their nuclei small and dark. The change becomes visible 12 to 24 hours after the blood supply fails."},
-      {id:'neutrophils',t:"Neutrophils",x:43.38,y:82.67,w:420,pl:0,
+      {id:'neutrophils',t:"Neutrophils",x:57.82,y:57.13,w:420,pl:0,
         s:"Neutrophils have left a small vessel and spread through the dying cortex. Their number peaks at two to three days. Macrophages then replace them."},
       {id:'white-matter',t:"Swollen white matter",x:40.9,y:72,w:700,pl:0,
         s:"White matter turns from solid pink on the left to pale and spongy on the right. The smooth pink ovals are swollen ends of interrupted axons."}
@@ -32,7 +34,7 @@ register([
     stops:[
       {id:'territory',t:"Softened territory",site:"Infarct",x:58,y:76,w:66000,pl:0,at:[60.5,70],
         s:"The gyri keep their outlines, but gray and white matter have merged into one pale, soft mass. The border with healthy brain is sharp."},
-      {id:'cortex',t:"The same gyrus after three weeks",x:62.6,y:76,w:4200,pl:0,
+      {id:'cortex',t:"The same gyrus after three weeks",x:63.1,y:76,w:4800,pl:0,
         s:"Pale sheets of macrophages surround pink islands of dead tissue. Only a thin strip of cortex survives beneath the pia."},
       {id:'macrophages',t:"Foamy macrophages",x:62.6,y:76,w:260,pl:0,
         s:"These round cells have taken up lipid from broken-down myelin, which leaves clear vacuoles. A few hold brown hemosiderin. New capillaries with plump nuclei run between them."},
@@ -52,7 +54,7 @@ register([
     stops:[
       {id:'territory',t:"Cystic cavity",site:"Infarct",x:58,y:76,w:66000,pl:0,at:[60.5,70],
         s:"The infarct has become a space filled with fluid and crossed by fine strands. Thin shells of cortex still outline the sulci. The shrinkage of the hemisphere is left out here."},
-      {id:'cortex',t:"The same gyrus after some years",x:62.6,y:76,w:4200,pl:0,
+      {id:'cortex',t:"The same gyrus after some years",x:63.1,y:76,w:4800,pl:0,
         s:"All that remains is the strip beneath the pia. Strands run from it across the cavity, some of them around small vessels."},
       {id:'spared-layer',t:"Shell of cortex",x:63.7,y:76,w:900,pl:0,
         s:"The surviving molecular layer now consists of glial fibers with a few astrocytes. The vessel at the bottom still enters from the pia and continues into the cavity in a sleeve of tissue."},
@@ -84,7 +86,7 @@ register([
         s:"A pale, spongy band runs through the middle layers, parallel to the surface at the upper left. Most of its neurons are dead. The band follows the layers of the cortex, while an infarct crosses them."},
       {id:'cortical-neurons',t:"Red neurons and microglia",x:-31.1225,y:22.0607,w:260,pl:0,
         s:"Red neurons lie in spongy neuropil. The slender dark nuclei between them belong to activated microglia, which multiply over the first days."},
-      {id:'cortex',t:"A gyrus away from the border zone",x:62.6,y:76,w:4200,pl:0,
+      {id:'cortex',t:"A gyrus away from the border zone",x:63.1,y:76,w:4800,pl:0,
         s:"At this power the cortex looks almost normal. Zoom in to find red neurons among healthy ones. Compare Acute, where every cell in this gyrus is dying."}
     ]}
 ]);

@@ -14,7 +14,6 @@ let mnDx=0;
 let mnDy=0;
 function tvP(c,grey,lab,kind){if(c<=0)return;if(c>1)c=1;if(grey){tvT+=(1-tvT)*c;if(c>0.5){tvLg=lab;tvM=kind|0}}else{tvT*=1-c;if(c>0.5){tvLw=lab;tvK=kind|0}}}
 function tvE(q,e){return sstep(1+e,1-e,q)}   // cover of a region whose edge lies at q = 1
-function segD(px_,py_,ax,ay,bx,by){const vx=bx-ax,vy=by-ay,t=mx(0,mn(1,((px_-ax)*vx+(py_-ay)*vy)/(vx*vx+vy*vy)));return hyp(px_-ax-t*vx,py_-ay-t*vy)}
 const WKE=[0,0,0.508];   // white matter cut across, from far off (measured)
 function whiteK(x,y,px,k){
   if(!k){whiteM(x,y,px);return}

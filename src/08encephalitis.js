@@ -86,7 +86,7 @@ function enRed(x,y,px,o){
 // The arterioles and venules of the normal cortex stay as they are, over the injured tissue. (Where there is no injury cerebrum draws them.)
 function enCortex(x,y,px,dc,o){
   const g=px<PVX?pvFind(x,y):1e9;
-  if(g>8+px)return enCortexT(x,y,px,dc,o);
+  if(g>PVR+px)return enCortexT(x,y,px,dc,o);
   const n=pvN,t=pvT,u=pvU,e=oE,h=oH,r=oR;
   oE=oH=oR=0;
   if(enCortexT(x,y,px,dc,o)===false){oE=e;oH=h;oR=r;return false}

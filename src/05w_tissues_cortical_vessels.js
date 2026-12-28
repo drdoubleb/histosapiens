@@ -5,12 +5,11 @@
 //   PV holds them: i, j, m (which one of its lattice cell), plane, kind (0 none), x, y (um: the mouth at the pia, or the middle of a cut), nx, ny (the
 // way down), r (outer radius), L (length; for a cut, how much longer it is than wide), bend, phase, artery (1) or vein (0), whether it stands.
 const PVZ=1250,PVF=15,PVQ=1024,PV=new Float64Array(PVQ*PVF).fill(1e9),PVM=3;
-function pvPia(){return gPl===1?ngPia:S.cortex.pia}
 // The lie of the pia: um below it, and the unit vector down into the cortex.
 let pvNX=0,pvNY=1;
-function pvDown(x,y,p){
-  const e=0.045,X=x/1000,Y=y/1000,a=sdf(p,X-e,Y)-sdf(p,X+e,Y),b=sdf(p,X,Y-e)-sdf(p,X,Y+e),l=hyp(a,b)||1;
-  pvNX=a/l;pvNY=b/l;return -1000*sdf(p,X,Y)
+function pvDown(x,y){
+  const e=0.045,X=x/1000,Y=y/1000,a=piaAway(X-e,Y)-piaAway(X+e,Y),b=piaAway(X,Y-e)-piaAway(X,Y+e),l=hyp(a,b)||1;
+  pvNX=a/l;pvNY=b/l;return -1000*piaAway(X,Y)
 }
 function pvFree(x,y,r){ // clear of the organs that border on the cortex?
   const L=gPl===1?S.lmS:S.lmC;
@@ -21,16 +20,16 @@ function pvSite(i,j,m){
   const n=((i*53+j*389+m*127+gPl*271)&(PVQ-1))*PVF,A=PV;
   if(A[n]===i&&A[n+1]===j&&A[n+2]===m&&A[n+3]===gPl)return n;
   A[n]=i;A[n+1]=j;A[n+2]=m;A[n+3]=gPl;A[n+4]=0;A[n+14]=0;
-  const p=pvPia(),h=hi(i,j,8700+m),z=h2(i,j,8703+m),t=h2(i,j,8706+m),b=h2(i,j,8709+m);
-  let x=(i+(h&65535)/65536)*PVZ,y=(j+(h>>>16)/65536)*PVZ,d=pvDown(x,y,p);
+  const h=hi(i,j,8700+m),z=h2(i,j,8703+m),t=h2(i,j,8706+m),b=h2(i,j,8709+m);
+  let x=(i+(h&65535)/65536)*PVZ,y=(j+(h>>>16)/65536)*PVZ,d=pvDown(x,y);
   const art=t<0.58?1:0,r=art?7.5+11*z*z:7+15*z*z;
   if(m===0){
     if(d< -520||d>620||b>0.9)return n;
-    for(let k=0;k<5;k++){x-=d*pvNX;y-=d*pvNY;d=pvDown(x,y,p)}
+    for(let k=0;k<5;k++){x-=d*pvNX;y-=d*pvNY;d=pvDown(x,y)}
     if(abs(d)>2.5||!lmHere(x-50*pvNX,y-50*pvNY))return n;
     const L=290+800*h2(i,j,8712),nx=pvNX,ny=pvNY,bend=0.34*(h2(i,j,8713)-0.5);
     // It has to go down into the cortex, and leave the vessels of the meninges alone.
-    for(let k=1;k<4;k++){const u=k*L/3,f=bend*u*u/L;if(-1000*sdf(p,(x+u*nx-f*ny)/1000,(y+u*ny+f*nx)/1000)<0.62*u||!pvFree(x+u*nx-f*ny,y+u*ny+f*nx,60))return n}
+    for(let k=1;k<4;k++){const u=k*L/3,f=bend*u*u/L;if(-1000*piaAway((x+u*nx-f*ny)/1000,(y+u*ny+f*nx)/1000)<0.62*u||!pvFree(x+u*nx-f*ny,y+u*ny+f*nx,60))return n}
     if(lmFind(x-30*nx,y-30*ny)<r+14||lmRoom((x-70*nx)/1000,(y-70*ny)/1000)<20)return n;
     A[n+4]=1;A[n+7]=nx;A[n+8]=ny;A[n+10]=L;A[n+11]=bend
   }else{
@@ -45,6 +44,7 @@ function pvSite(i,j,m){
 }
 // um outside the wall of one vessel. pvT: how far along it, pvU: how far to one side of its middle (for a cut: both from its center, pvU across).
 let pvT=0,pvU=0;
+const PVT=[0,0.6,1.8,4,8,14];
 function pvAway(n,x,y){
   const A=PV,dx=x-A[n+5],dy=y-A[n+6],t=dx*A[n+7]+dy*A[n+8],u=dy*A[n+7]-dx*A[n+8],r=A[n+9];
   if(A[n+4]===2){pvT=t/A[n+10];pvU=u;return hyp(pvT,u)-r}
@@ -52,9 +52,18 @@ function pvAway(n,x,y){
   if(abs(u-A[n+11]*a*a/L)>70){pvT=t;pvU=u;return 45}   // (well clear of it: no need for the exact course)
   const f=A[n+11]*a*a/L+2.6*sin(a/83+A[n+12])-2.6*sin(A[n+12]);
   pvT=t;pvU=u-f;
-  const w=r*(1-0.36*a/L),end=t>L-70?(t-L+70)/70:t< -26?(-26-t)/22:0;   // (it leaves the section at either end)
-  if(end>=1)return mx(abs(pvU),t>0?t-L+w:-48-t+w);
-  return abs(pvU)-(end>0?w*sqrt(1-end*end):w)
+  const w=r*(1-0.36*a/L),h=abs(pvU),end=t>L-70?(t-L+70)/70:t< -26?(-26-t)/22:0;   // (it leaves the section at either end)
+  if(end<=0)return h-w;
+  if(end<1&&h<w*sqrt(1-end*end))return h-w*sqrt(1-end*end);
+  // Outside the tip, which is half an ellipse: the least distance to circles that fill it, some of them a little way back from the point.
+  let g=1e9;
+  for(let k=0;k<PVT.length;k++){const c=t>0?mn(t,L)-PVT[k]:mx(t,-48)+PVT[k],e=t>0?(c-L+70)/70:(-26-c)/22;g=mn(g,hyp(t-c,h)-(e>0?w*sqrt(1-e*e):w))}
+  return mx(0,g)
+}
+// Half the width of a vessel cut lengthwise, um, at a place along it.
+function pvHalf(n,t){
+  const L=PV[n+10],e=t>L-70?(t-L+70)/70:t< -26?(-26-t)/22:0;
+  return e>=1?0:PV[n+9]*(1-0.36*mx(0,t)/L)*(e>0?sqrt(1-e*e):1)
 }
 function pvStands(i,j,m){
   const n=pvSite(i,j,m),A=PV;
@@ -75,7 +84,7 @@ const PBZ=210,PBQ=1024,PBI=new Int32Array(PBQ*8).fill(1e9),PBR=34;
 function pvBin(I,J){
   const s=((I*29+J*311+gPl*157)&(PBQ-1))*8,B=PBI;
   if(B[s]===I&&B[s+1]===J&&B[s+2]===gPl)return s;
-  const cx=(I+0.5)*PBZ,cy=(J+0.5)*PBZ,u=floor(cx/PVZ),v=floor(cy/PVZ),far=0.7072*PBZ+PBR,d=-1000*sdf(pvPia(),cx/1000,cy/1000);
+  const cx=(I+0.5)*PBZ,cy=(J+0.5)*PBZ,u=floor(cx/PVZ),v=floor(cy/PVZ),far=0.7072*PBZ+PBR,d=-1000*piaAway(cx/1000,cy/1000);
   let c=0;const f=[];
   if(d> -420&&d<3300)for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)for(let m=0;m<PVM&&c<4;m++){
     const n=pvSite(u+a,v+b,m),A=PV,k=A[n+4];
@@ -106,17 +115,19 @@ function pvFind(x,y){
   }
   pvN=pvSite(I,J,M);pvT=t;pvU=u;return g
 }
-// How far from the wall the cells of the cortex keep, um. A thickened wall takes some of this room.
-const PVC=8,PVX=20;   // (PVX: from this pixel size on they are not drawn)
-let pvGrow=0;
-function pvClear(x,y,r){return pvFind(x,y)>r+1.2+pvGrow}
+// PVC: how far from the wall the neurons keep at least, um. PVR: how far a space can reach. PVX: from this pixel size on no vessel is drawn.
+const PVC=8,PVR=14,PVX=20;
+// Is there room for a cell of radius r (at least `least` um from the wall) outside the vessels and their spaces, as the open case draws them?
+function pvClear(x,y,r,least=0){const g=pvFind(x,y);return g>r+PVR||g>r+mx(least,0.6+pvEdge(pvN,pvT,pvU))}
 // ---- drawing ----
 // um of perivascular space round a vessel, wider beside some and uneven along each (t, u: the place, as pvAway leaves it).
 function pvSpace(n,t,u){
   const A=PV,b=1.6+6*h2(A[n],A[n+1],8724+A[n+2])**2,k=A[n]*7+A[n+1];
-  const s=b*(0.42+1.16*(A[n+4]===2?vnoise(1.4*t/A[n+9]+9,1.4*u/A[n+9]+k,8725):vnoise(t/64,k+(u<0?0.5:7.5),8725)));
-  return bmOn?bmSpace(n,t,s):s
+  const s=b*(0.42+1.16*(A[n+4]===2?vnoise(1.4*t/A[n+9]+9,1.4*u/A[n+9]+k,8725):mix(vnoise(t/64,k+0.5,8725),vnoise(t/64,k+7.5,8725),sstep(-4,4,u))));   // (its two sides differ, and meet beyond the tip)
+  return bmOn&&gPl===1?bmSpace(n,t,s):s
 }
+// um from the wall to where the space ends. Amyloid moves both.
+function pvEdge(n,t,u){const s=pvSpace(n,t,u);return caaOn&&!gPl&&PV[n+13]===1?caaSpace(n,s):s}
 // Red cells in the lumen of vessel n, whose wall is w um thick. Each lies whole within it: that is asked at its own middle.
 function pvRed(x,y,px,n,w,rad,occ){
   const size=2.16*rad,ix=floor(x/size),iy=floor(y/size),lim=1.15*rad+0.5*px+0.5;let m=0;
@@ -130,13 +141,13 @@ function pvRed(x,y,px,n,w,rad,occ){
 // Draws a vessel and its space over what lies there. Returns the share of the pixel they take.
 function pvDraw(x,y,px,g,n,t,u){
   if(caaOn&&!gPl){const a=caaGrade(PV[n],PV[n+1],3+PV[n+2],PV[n+13]===1);if(a&&PV[n+13]===1)return caaArteriole(x,y,px,g,n,t,u,a)}
-  const A=PV,sp=pvSpace(n,t,u),c=aa(sp-g,px);
+  const A=PV,sp=pvSpace(n,t,u),c=aa(sp-g,px),pus=bmOn&&gPl===1;
   if(c<=0)return 0;
   const r=A[n+9],art=A[n+13]===1,w=art?mn(0.42*r,2.3+0.17*r):mn(0.34*r,1.7+0.06*r),q=-g,lum=r-w,sd=(A[n]*41+A[n+1]*7+A[n+2])|0,f=det(px,1.2,5),
     lab=gLab;
   let E=0.03,H=0,R=0;
   gLab='Perivascular space';
-  if(bmOn)E=0.03+0.13*bmReach(n,t);
+  if(pus)E=0.03+0.13*bmReach(n,t);
   if(q>0){
     const v=aa(q,px);
     if(q>w+0.5){
@@ -152,19 +163,19 @@ R=px>=3?0.62:1.2*pvRed(x,y,px,n,w,mn(3.1,0.8*lum),0.86);E=0.12
         H=mix(0.17,0.04+mx(ringLoose(th,rad,mx(3,Math.round(TAU*lum/19)),w-q-0.7,4.8,1.05,px,1.95,0.18,sd,0.74),
           art?ringLoose(th,rad,mx(3,Math.round(TAU*r/21)),0.62*w-0.5-q,5.6,mn(1.25,0.3*w),px,1.8,0.28,sd+9,0.7):0),f)
       }else{
-        // Cut along its length: long endothelial nuclei, and in an arteriole the round ends of muscle cells.
-        const side=u<0?1:2,s=t+(side>1?5000:0),a=s/27,k=floor(a),z=hi(k,sd,8729);
-        let m=(z&255)<150?nucl(s-(k+0.5+0.4*(((z>>>8)&255)/256-0.5))*27,q-w+0.6,5.2+2.6*(z>>>24)/256,1.05,1,0,px,1.95,0.18):0;
-        if(art){const b=s/9.7,j=floor(b),y1=hi(j,sd,8731);if((y1&255)<140)m=mx(m,nucl(s-(j+0.5+0.5*(((y1>>>8)&255)/256-0.5))*9.7,q-0.42*w,1.5+0.8*(y1>>>24)/256,mn(1.45,0.34*w),1,0,px,1.8,0.25))}
+        // Cut along its length: long endothelial nuclei as far as the lumen goes, and in an arteriole the round ends of muscle cells.
+        const far=u<0?0:5000,s=t+far,a=s/27,k=floor(a),z=hi(k,sd,8729),mid=(k+0.5+0.4*(((z>>>8)&255)/256-0.5))*27;
+        let m=(z&255)<150&&mn(pvHalf(n,mid-far-8),pvHalf(n,mid-far+8))>w+0.6?nucl(s-mid,q-w+0.6,5.2+2.6*(z>>>24)/256,1.05,1,0,px,1.95,0.18):0;
+        if(art){const j=floor(s/9.7),y1=hi(j,sd,8731),b=(j+0.5+0.5*(((y1>>>8)&255)/256-0.5))*9.7;if((y1&255)<140&&mn(pvHalf(n,b-far-2.3),pvHalf(n,b-far+2.3))>0.42*w+1.6)m=mx(m,nucl(s-b,q-0.42*w,1.5+0.8*(y1>>>24)/256,mn(1.45,0.34*w),1,0,px,1.8,0.25))}
         H=mix(0.17,0.04+m,f)
       }
     }
     E=mix(0.03,E,v);H*=v;R*=v
   }
   const k=c*det(px,9,PVX);
-  if(bmOn&&px>=1.4)H+=0.20*bmReach(n,t)*(1-det(px,1.4,5.5))*(q>0?0:1);
+  if(pus&&px>=1.4)H+=0.20*bmReach(n,t)*(1-det(px,1.4,5.5))*(q>0?0:1);
   oE=mix(oE,E,k);oH=mix(oH,H,k);oR=mix(oR,R,k);oY*=1-k;cxCov=mx(cxCov,k);
   if(k<0.5)gLab=lab;
-  if(bmOn)bmCuff(px,g,n,t,u);
+  if(pus)bmCuff(px,g,n,t,u);
   return k
 }

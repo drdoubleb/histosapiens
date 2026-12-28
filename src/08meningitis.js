@@ -3,7 +3,7 @@
 // over the convexity. For Naegleria under the frontal lobe see 08naegleria.js.
 let bmOn=false;
 const BML='Bacterial meningitis · ';
-function meningitisSelect(){bmOn=pathOn('bacterial-meningitis');pvGrow=bmOn?9:0}
+function meningitisSelect(){bmOn=pathOn('bacterial-meningitis')}
 // ---- the exudate ----
 // How crowded the cells are at a place, 0 to 1. load: how much pus there is. g: um from the nearest vessel.
 function pusDensity(X,Y,load,g){return load*(0.44+0.44*vnoise(X/57,Y/49,9201)+0.22*vnoise(X/17,Y/19,9202)+0.18*sstep(60,8,g))}

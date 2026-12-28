@@ -154,8 +154,8 @@ function dlbSpot(X,Y,z){
   return dc>70&&dc<2300&&z<0.50*(0.35+0.65*lewyCortexLoad(X/1000,Y/1000))*(0.3+1.4*vnoise(X/900,Y/800,8784))&&pvFind(X,Y)>46
 }
 function dlbPlaque(x,y,px,dc){
+  if(lbMode!==2||gPl)return;   // (the cortex is affected in the coronal section, where the case shows it)
   const L=lewyCortexLoad(x/1000,y/1000),far=1-detL(px,20,90);
-  if(lbMode!==2)return;
   if(far&&stainMode==='abeta')oMarker=mx(oMarker,0.045*L*far*sstep(2.7,2.1,dc));
   if(far===1||!plaqueSpot(x,y,215,8780,dlbSpot,88))return;
   adRadius=dpR;adDense=dpD<0.14;

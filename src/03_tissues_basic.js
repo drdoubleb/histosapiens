@@ -253,7 +253,7 @@ function leuko(dx,dy,r,px,t){ // white cell; returns coverage
 }
 // Closely packed cells flatten where they touch. Use the two deepest profiles at
 // a contact, and leave a thin pale seam that fades as the cells become unresolved.
-function packedRed(x,y,px,occ,aml,mm){
+function packedRed(x,y,px,occ,aml,mm,fits){
   const u=(0.8*x+0.6*y)/6.46,v=(0.8*y-0.6*x)/6.46,lim=4.48+0.88*px;
   const range=mn(1,lim/6.46-0.175),i1=floor(u+range),j1=floor(v+range);
   let m=0,first=-1e9,second=-1e9;
@@ -263,7 +263,7 @@ function packedRed(x,y,px,occ,aml,mm){
     const dx=(i+0.5+((h&4095)/4096-0.5)*0.65-u)*6.46,dy=(j+0.5+(((h>>>12)&4095)/4096-0.5)*0.65-v)*6.46;
     if(dx*dx+dy*dy>lim*lim)continue;
     if(aml&&amlCrowded(x,y,dx,dy))continue;
-    if(mm&&mmCoins(x+0.8*dx-0.6*dy,y+0.6*dx+0.8*dy,0,mm))continue;
+    if(mm&&mmCoins(x+0.8*dx-0.6*dy,y+0.6*dx+0.8*dy,0,mm)||fits&&!fits(x+0.8*dx-0.6*dy,y+0.6*dx+0.8*dy,4.1))continue;
     const z=redFree(dx,dy,px,3.65,hi(i,j,43)),d=redSection.edge;
     if(d>first){second=first;first=d;m=z}
     else if(d>second)second=d;
@@ -271,7 +271,7 @@ function packedRed(x,y,px,occ,aml,mm){
   return second>-0.45?m*(1-0.37*sstep(0.66,0,first-second)*det(px,0.4,1.6)):m;
 }
 const BLR=1,BLE=0.06;   // blood at low power: the amounts that give the mean colour of the packed red cells drawn at high power
-function blood(x,y,px,mm){
+function blood(x,y,px,mm,fits){   // (fits: if given, tells of a cell by its middle and its radius whether it lies whole in the lumen; others are left out)
   if(mpnMode)return packedBlood(x,y,px,mpnBloodMix[mpnMode],mpnLabel,mpnCirculating);
   if(pathOn('aplastic'))return packedBlood(x,y,px,aplBlood,'Aplastic anemia · ',aplCirculating);
   if(pathOn('sll'))return cllBlood(x,y,px);
@@ -294,7 +294,7 @@ function blood(x,y,px,mm){
     // cells. Count the red light they displace until both have faded.
     oR-=0.049*sstep(0.5,2.5,px)*det(px,2.5,4)}
   if(px>=4){oR+=farR;oE+=farE;return}
-  let r=packedRed(x,y,px,occ,aml,mm),c=0;
+  let r=packedRed(x,y,px,occ,aml,mm,fits),c=0;
   if(mm)r=mx(r,mmCoins(x,y,px,mm));
   if(px<2.6){
     // A wider minimum separation keeps even the largest blasts whole.
@@ -305,7 +305,7 @@ function blood(x,y,px,mm){
       c=amlBlast(vDx,vDy,amlBloodRadius(vI,vJ),px,vI,vJ,det(px,1.5,2.6));
       if(c){oH+=amlH;oE+=amlE-0.16*c;
         if(c>0.5)gLab=amlRod>0.45?'Auer rod':'Circulating myeloblast'}}
-    else if(h<(aml?0.12:0.2)){
+    else if(h<(aml?0.12:0.2)&&(!fits||fits(x-vDx,y-vDy,7.9))){
       c=leuko(vDx,vDy,vF,px,h/(aml?0.12:0.2));
       c*=det(px,1.5,2.6)}
     // Occasional platelets in vacant red-cell sites. A pale rim surrounds
@@ -316,7 +316,7 @@ function blood(x,y,px,mm){
         const dx=(u-i-0.5)*6.46-((z&255)/255-0.5),dy=(v-j-0.5)*6.46-(((z>>>8)&255)/255-0.5);
         const a=(z>>>16)&63,C=redAngles[a+32],S=redAngles[a],q=hyp((dx*C+dy*S)/1.46,(dx*S-dy*C)/1.03),p=aa(1-q,px);
         if(p>0){voro(x-0.8*dx+0.6*dy,y-0.6*dx-0.8*dy,step,jit,43);
-          if((vF>(aml?11:10)||h2(vI,vJ,44)>=(aml?0.76:0.2))&&(!mm||!mmCoins(x-0.8*dx+0.6*dy,y-0.6*dx-0.8*dy,0,mm))){
+          if((vF>(aml?11:10)||h2(vI,vJ,44)>=(aml?0.76:0.2))&&(!mm||!mmCoins(x-0.8*dx+0.6*dy,y-0.6*dx-0.8*dy,0,mm))&&(!fits||fits(x-0.8*dx+0.6*dy,y-0.6*dx-0.8*dy,1.8))){
             c=p*det(px,0.45,1);oH+=c*(0.18+(0.96+0.47*speck(x*2,y*2))*sstep(1,0.32,q));oE+=0.2*c;
             if(stainMode==='cd61')oMarker=c;
             if(c>0.5)gLab='Platelet'}}}}}

@@ -635,7 +635,7 @@ module.exports=[
     ['parkinson',2,'nigra in Parkinson’s disease',[[27.3,26.3,'compacta'],[27.398,26.1295,'Lewy body'],[18.976,45.024,'vagal nucleus']]],
     ['dlb',0,'cortex and hippocampus in Lewy body dementia',[[8.699,44.422,'cingulate cortex'],[29.8,98.8,'CA2'],[47.6055,96.4991,'plaques']]],
     ['caa',0,'amyloid angiopathy and lobar hemorrhage',[[42.0383,35.0893,'split artery'],[53.45,42.05,'cortical arteriole'],[-23.2,42,'edge of the clot'],[-34,42,'clot'],[54.3604,45.8678,'old bleed'],[-22.5,31,'displaced sulcus']]],
-    ['acute-infarct',0,'carotid clot, embolus and acute infarct',[[42.65,222.45,'torn cap'],[41.55,223,'end of the clot'],[45.95,78.84,'embolus'],[50.3,58,'edge'],[43.38,82.67,'neutrophils'],[40.9,72,'white matter']]],
+    ['acute-infarct',0,'carotid clot, embolus and acute infarct',[[42.65,222.45,'torn cap'],[41.55,223,'end of the clot'],[45.95,78.84,'embolus'],[50.3,58,'edge'],[57.82,57.13,'neutrophils'],[61.5,73,'narrowed sulcus'],[56.95,71.3,'slit between two gyri'],[40.9,72,'white matter']]],
     ['subacute-infarct',0,'subacute infarct',[[62.6,76,'macrophages'],[63.7,76,'molecular layer'],[39.95,72,'reactive astrocytes'],[45.4,78.4,'organizing embolus']]],
     ['old-infarct',0,'cystic infarct',[[60.5,75,'strands'],[40.55,72.3,'scar'],[63.7,76,'molecular layer'],[45.7,78.7,'recanalized artery']]],
     ['global-ischemia',0,'selective neuronal necrosis',[[29.84,98.88,'CA1 and CA2'],[25.5,100.9,'dentate gyrus'],[44.209,123.3955,'Purkinje cells'],[-31.3,21.9,'laminar necrosis']]],
