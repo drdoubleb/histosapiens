@@ -145,7 +145,7 @@ function ringLoose(th,rad,n,g,a,b,px,dens,ves,sd,occ){
     const j=((k+(e?near:0))%n+n)%n,z=hi(j,sd,8664);
     if((z&255)/256>=occ)continue;
     const at=0.5+0.62*(((z>>>8)&255)/256-0.5),f=(t-k-(e?near:0)-at)*TAU/n*rad,l=a*(0.66+0.62*(z>>>24)/256),p=(((z>>>16)&255)/256-0.5);
-    const tilt=0.30*p,m=nucl(f,g-1.1*b*p+tilt*f*0.34,mn(l,0.46*TAU/n*rad),b*(0.86+0.3*(((z>>>4)&15)/16)),1,0,px,dens,ves);
+    const tilt=0.13*p,m=nucl(f,g-1.1*b*p+tilt*f,mn(l,0.46*TAU/n*rad),b*(0.86+0.3*(((z>>>4)&15)/16)),1,0,px,dens,ves);
     if(m>h){h=m;rlM=nM}
   }
   return h

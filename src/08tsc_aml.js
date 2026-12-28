@@ -226,7 +226,7 @@ function tscVessel(x,y,px,o){
   }
   if(h<1.24){
     const count=mx(4,Math.round(TAU*R*fill/19)),w=det(px,1.4,5);
-    oE=0.48;oH=0.024+mix(0.19,w?ringN(th,speed,h,0,count,0.95,mn(4.2,0.31*TAU*speed/count),px,1.9,0.24,seed):0,w);
+    oE=0.48;oH=0.024+mix(0.19,w?wallRow(th,speed,count,h,0.12,4.8,0.94,px,1.9,0.24,seed,0.88):0,w);
     gLab=tscRenalLabel+'endothelium';return g
   }
   const wall=sstep(0,mn(19,0.47*(outer-tscInner)),-g),glass=wall*tscGlass(x,y,seed),

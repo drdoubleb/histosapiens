@@ -68,7 +68,7 @@ function lsDermis(x,y,px,s,dep,j,k){
     u=(s-along)*0.75,b=dep-level,r=hyp(u,b),a=8+9*h2(i,superficial,9213),
     vessel=h2(i,superficial,9214)<(superficial?0.48:0.69)&&(!superficial||extent>0.72&&lsFront(along,extent)-level>96);
   if(vessel&&r<a){
-    const wall=aa(r-a+2.1,px),n=ringN(atan2(b,u),r,r,a-1.22,5,1,3.55,px,1.88,0.25,i);
+    const wall=aa(r-a+2.1,px),n=wallRow(atan2(b,u),a-1.22,5,r-a+1.22,0.15,4,0.98,px,1.88,0.25,i+31*superficial,0.95);
     oE=mix(normalE,e0+mix(0.177,0.042+0.44*wall,w),k);
     oH=mix(normalH,h0+mix(0.082,0.07*wall+n,w),k);
     oR+=k*mix(0.27,(1-wall)*rbcM(s,dep,px,9215,0.76),w);

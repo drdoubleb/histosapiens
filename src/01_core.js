@@ -146,6 +146,18 @@ function ringN(th,r,b,bm,n,a,bb,px,dens,ves,seed){
   }
   return nucl(rad,arc,a,bb,1,0,px,dens,ves);
 }
+// Nuclei in the wall of a vessel cut across: a row of n shares round it. Each nucleus keeps to the circle and to its own share. Its length, its place there and
+// its depth (by up to `play` um) vary, some shares are empty, and every row begins somewhere else, so that the nuclei neither march in step nor stack.
+// rad: the radius of the row; g: um outside its middle; a, b: half the length and half the thickness of a nucleus; occ: how many shares have one, and in a coat
+// of many rows, where the nuclei lie closer in some places than in others, how deep the row lies there (deep).
+function wallRow(th,rad,n,g,play,a,b,px,dens,ves,sd,occ,deep){return wallShare((th/TAU+1+h2(sd,n,17661))*n,n,TAU*rad/n,g,play,a,b,px,dens,ves,sd,occ,deep)}
+// The same along any closed wall. t: the place along it, counted in shares; s: the length of one.
+function wallShare(t,n,s,g,play,a,b,px,dens,ves,sd,occ,deep){
+  const k=floor(t),z=hi(k%n,sd,17662);
+  if((z&255)/256>=(deep===undefined?occ:occ*(0.52+0.96*vnoise((k%n)*s/47+(sd&31),deep/21,17667))))return 0;
+  const l=mn(a*(0.60+0.68*(z>>>24)/256),0.46*s),f=(t-k-0.5)*s-(((z>>>8)&255)/255-0.5)*mx(0,0.95*s-2*l),y=hi(sd,k%n,17663);
+  return nucl(f,g-(((z>>>16)&255)/255-0.5)*2*play+0.09*((y&255)/255-0.5)*f,l,b*(0.86+0.28*((y>>>8)&255)/255),1,0,px,dens*(0.90+0.18*((y>>>16)&255)/255),ves)
+}
 // Field of scattered round nuclei on a jittered grid. Return coverage of
 // the better resolved nucleus for labels, including a possible second site.
 function cellsN(x,y,px,size,occ,r,dens,ves,seed){

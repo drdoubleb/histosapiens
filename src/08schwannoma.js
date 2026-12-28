@@ -102,7 +102,7 @@ function vsHyaline(x,y,px,i,j){
     if(vF2<5.6&&hyp(u-wDx,v-wDy)<l-3)f=mx(f,redFree(wDx,wDy,px,3.1,hi(wI,wJ,9031)));
     red=mix(red,f,detail)
   }
-  if(detail&&abs(d)<4)n=ringN(atan2(v,u),r,r,l+1.1,Math.round(TAU*l/17),1.3,5.3,px,1.9,0.34,seed);
+  if(detail&&abs(d)<4)n=wallRow(atan2(v,u),l+1.1,Math.round(TAU*l/17),r-l-1.1,0.25,5.9,1.26,px,1.9,0.34,seed,0.92);
   oH=mix(oH,0.038+n*detail,w);
   oE=mix(oE,mix(0.88+0.22*(vnoise(x/18,y/21,9040)-0.5)+0.075*sin(r*1.34)*detail,0.13,bloodW),w);
   oR=1.75*red*bloodW*w;oY*=1-w;

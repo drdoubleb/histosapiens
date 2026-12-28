@@ -35,3 +35,13 @@ Search for **Left gastric vein** to see its course towards the portal vein. The 
 The two openings in the coeliac trunk also show why the vessel wall matters at high power. In the upper right panel, a diagonal line cuts across the muscle of the splenic artery. With the wall pattern aligned at each opening, the line disappears.
 
 ![Gastric artery opening and wall, and the adjacent splenic artery wall](origins.webp)
+
+## Small arteries and veins
+
+Search for **Submucosal arteriole** and zoom in on the wall. The nuclei of the muscle follow the circle of the vessel. They vary in length, spacing and depth, so they form neither even rows nor stacks. Compare the **Hepatic arteriole** in a portal tract, the **Central arteriole** of the spleen and the **Afferent arteriole** of a glomerulus. In the male, the thick coat of the **Testicular artery** shows the same.
+
+![Earlier view above and present view below: small arteries of the ovary and duodenum, the testicular artery, a portal tract, a central arteriole of the spleen and the vascular pole of a glomerulus](small-vessels.webp)
+
+Beside glands, lymphoid tissue and folds a small vessel is now there as a whole or not at all. Compare the submucosa of the esophagus and nasopharynx, where the glands leave room for the artery. In the coronal section, the muscularis mucosae at the turn of the lower esophagus no longer steps outward.
+
+![Earlier view above and present view below: arteries beside the glands of the esophagus and nasopharynx, the edge of the lymphoid tissue in the appendix and the lingual tonsil, and the muscularis mucosae of the lower esophagus](whole-vessels.webp)
