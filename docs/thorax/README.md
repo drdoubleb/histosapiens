@@ -76,7 +76,7 @@ Search **Intercostal muscles** and move from the lung towards the skin. The inne
 
 ![Ninth intercostal space, fifth intercostal neurovascular bundle and cut nerve fascicles](intercostal.webp)
 
-The thorax uses the app’s coronal and sagittal teaching sections. The transverse slide contains brainstem and spinal cord levels. It has no axial chest slice. The main remaining omissions are the azygos system, thoracic duct and continuous courses of the vagus and phrenic nerves. The chest wall and coronary circulation show selected profiles. This is a teaching model of normal anatomy.
+The thorax uses the app’s coronal and sagittal teaching sections. The transverse slide contains brainstem and spinal cord levels and a block of thigh muscle. It has no axial chest slice. The main remaining omissions are the azygos system, thoracic duct and continuous courses of the vagus and phrenic nerves. The chest wall and coronary circulation show selected profiles. This is a teaching model of normal anatomy.
 
 ## Further reading
 

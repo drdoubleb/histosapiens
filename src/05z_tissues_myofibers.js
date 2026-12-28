@@ -149,15 +149,17 @@ function myInside(x,y){return myIn(x,y,-1000*sdf(myO.sh,x/1000,y/1000))}
 function myAside(build){const c=myC,w=myWhat,d=myDeep,r=build();myC=c;myWhat=w;myDeep=d;return r}
 // ----- the fibers of a fascicle -----
 // x, y, r: middle and radius. t: type (0 slow, 1 fast and oxidative, 2 fast). st: state, 0 for a healthy fiber. v: a number of its own. soft: how
-// far its corners are rounded. gap: half the space around it.
+// far its corners are rounded. lim: the farthest that its outline reaches, 0 for one that is gone. tone: how strongly it answers to interferon.
+// pale: how large and pale its nuclei are. bx1, by1, br: the bay that lymphocytes have made in its side. deep: whether a nucleus lies inside it.
+// a, ca and na: where its sides (s), capillaries (cap) and nuclei (nuc) begin.
 function myFibers(c){return c.fib[myMode]||myBuild(c)}
 function myBuild(c){return myAside(()=>myList(c))}
 function myList(c){
   let F;const L=myPlan(c,mySpread(c)),n=L.length;
   F=c.fib[myMode]={n,x:new Float64Array(n),y:new Float64Array(n),r:new Float32Array(n),t:new Uint8Array(n),st:new Uint8Array(n),v:new Float32Array(n),
-    soft:new Float32Array(n),slim:new Float32Array(n),lim:new Float32Array(n),tone:new Float32Array(n),L,s:null,a:new Int32Array(n+1),cap:null,ca:new Int32Array(n+1),nuc:null,na:new Int32Array(n+1),
+    soft:new Float32Array(n),lim:new Float32Array(n),tone:new Float32Array(n),L,s:null,a:new Int32Array(n+1),cap:null,ca:new Int32Array(n+1),nuc:null,na:new Int32Array(n+1),
     ex:new Float32Array(n),ey:new Float32Array(n),pale:new Float32Array(n),bx1:new Float32Array(n),by1:new Float32Array(n),br:new Float32Array(n),deep:new Uint8Array(n),B:null,Ba:null,bx:0,by:0,bn:0};
-  for(let k=0;k<n;k++){const p=L[k];F.x[k]=p.x;F.y[k]=p.y;F.r[k]=p.r;F.t[k]=p.t;F.st[k]=p.st;F.v[k]=p.v;F.soft[k]=p.soft;F.slim[k]=p.slim;F.lim[k]=p.lim;F.tone[k]=p.tone;F.pale[k]=p.pale||0}
+  for(let k=0;k<n;k++){const p=L[k];F.x[k]=p.x;F.y[k]=p.y;F.r[k]=p.r;F.t[k]=p.t;F.st[k]=p.st;F.v[k]=p.v;F.soft[k]=p.soft;F.lim[k]=p.lim;F.tone[k]=p.tone;F.pale[k]=p.pale||0}
   if(myMode)myMarkOut(c,F);
   myIndex(c,F);mySides(c,F);myNuclei(c,F);F.L=null;
   return F
@@ -169,7 +171,7 @@ function mySpread(c){
     const h=hi(i+97*c.id,j,1811),u=(i+0.5*(j&1)+0.46*((h&65535)/65536-0.5))*MYP,v=(0.866*j+0.46*((h>>>16)/65536-0.5))*MYP,x=c.mx+u*ca-v*sa,y=c.my+u*sa+v*ca;
     if(hyp(u,v)>c.far+90||myInside(x,y)<0.33*MYP||myC!==c)continue;
     const z=hi(i+97*c.id,j,1812),g=(z&1023)/1024+((z>>>10)&1023)/1024-1;      // (-1 to 1, most near 0)
-    L.push({x,y,r:0.5*MYP*(1+0.21*g),h:z,t:0,st:0,v:((z>>>20)&1023)/1024,soft:8.5,slim:0,lim:1e9,tone:0,edge:null})
+    L.push({x,y,r:0.5*MYP*(1+0.21*g),h:z,t:0,st:0,v:((z>>>20)&1023)/1024,soft:8.5,lim:1e9,tone:0,edge:null})
   }
   myRelax(c,L,4);
   for(const p of L)p.t=myType(p.x,p.y,p.v);
@@ -268,7 +270,7 @@ function myDepth(F,n,x,y,g){
   myOver=o>=0&&b<-h-0.05?S[o+6]:-1;
   if(F.lim[n]<1e8){const q=F.lim[n]-hyp(dx,dy);if(q<b){h+=b-q;m=b;b=q}else if(q<m)m=q}
   const w=F.soft[n],z=w-(m-b);if(z>0)b-=0.25*z*z/w;
-  b-=F.slim[n];myHalf=h;
+  myHalf=h;
   if(F.br[n]){const q=hyp(dx-F.bx1[n],dy-F.by1[n])-F.br[n]*(1+0.16*sin(3*atan2(dy-F.by1[n],dx-F.bx1[n])+n));if(q-b<5){const u=5-abs(b-q);b=mn(b,q)-(u>0?u*u/20:0)}}
   myK=-1;const K=F.cap;let near=9;
   for(let k=F.ca[n],e=F.ca[n+1];k<e;k+=4){

@@ -103,7 +103,7 @@ function myVesselStain(px,q,w){
 }
 // Cells of the infiltrate. d: um inside the cell.
 function myGuestStain(px,d,big,h,w,place){
-  const t=myStain===5?0.9:myStain===6?big?0:h<(myMode===MYDM?0.20:0.80)?1:0:myStain===8?0:0;
+  const t=myStain===5?0.9:myStain===6&&!big&&h<(myMode===MYDM?0.20:0.80)?1:0;
   if(!t)return;
   // The membrane, seen partly from above, with a little stain over the cell.
   const x=gX,y=gY,u=0.30*speck(x*0.33,y*0.33)+0.16*speck(x*1.1,y*1.1)*det(px,0.4,1.6),k=aa(d+0.55,px+0.5)*(0.20+0.85*aa(1.05+0.9*u-d,px+0.7));

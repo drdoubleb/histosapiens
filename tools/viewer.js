@@ -91,6 +91,22 @@ const assert=require('node:assert/strict'),path=require('node:path'),{browser,RO
     await objective(20);
     close(await position(),[tour[idx].x*1000-25,tour[idx].y*1000,0.5]);
 
+    // The line across the thigh on the coronal slide opens the muscle cut across, and the name of that section leads back. The levels of the
+    // brainstem and cord are marked on the sagittal slide alone.
+    const marks=()=>pg.evaluate(()=>[...document.querySelectorAll('#lv button')].filter(b=>!b.hidden).map(b=>b.textContent)),
+      follow=async(name,plane,organ)=>{
+        await pg.locator('#lv button',{hasText:new RegExp('^'+name+'$')}).evaluate(b=>b.click());
+        const [x,y,s]=await position();assert.deepEqual(await pg.evaluate(()=>histo.mode()),[0,plane]);
+        E.setSex(0);E.setPlane(plane);if(organ)assert.equal(E.identify(x,y,s).organ,organ)};
+    await stop('Thigh muscles');await frames();assert.deepEqual(await marks(),['Vastus lateralis']);
+    await follow('Vastus lateralis',2,'Vastus lateralis · cut across');
+    // (The names show together on the whole slide.)
+    const whole='Brainstem, cord and muscle, cut across';
+    await stop(whole);await frames();assert.equal((await marks()).length,8);
+    await follow('Muscle',0,'Vastus lateralis');
+    await stop(whole);await frames();await follow('Pons',1);
+    await frames();assert.ok((await marks()).includes('Pons')&&!(await marks()).includes('Vastus lateralis'));
+
     // Background arrivals must still advance the readout without repainting the tissue.
     await stop('Uterus');
     const [draws,done,queued]=await pg.evaluate(()=>[histo.drawn(),document.getElementById('done').textContent,histo.queued()]);
@@ -176,6 +192,6 @@ const assert=require('node:assert/strict'),path=require('node:path'),{browser,RO
     assert.equal(await laptop.evaluate(()=>histo.workers()),2);
     await laptop.close();
     assert.deepEqual(errors,[]);
-    console.log('Viewer passed for objectives, keyboard controls, anatomy switches, late replies, shared tiles, background draws and low-memory workers');
+    console.log('Viewer passed for objectives, level markers, keyboard controls, anatomy switches, late replies, shared tiles, background draws and low-memory workers');
   }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

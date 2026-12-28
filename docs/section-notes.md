@@ -168,6 +168,22 @@ Coronal case `fvptc`, and `graves` and `aplastic` in the coronal and sagittal se
 - Tiles in the goiter take 5.6 to 9.1 ms from 1 to 64 µm per pixel, about three times the normal thyroid. The heaviest is 2 µm, where every nucleus in view has to find its place. The eye muscles take 1.6 to 4.5 ms, up to twice the normal muscle, the follicular variant 1.7 to 4.1 ms and aplastic marrow 2.2 to 2.8 ms. The cost falls only on an open case.
 - The cases leave out proptosis, dermopathy, bleeding, infection and any effect of treatment.
 
+## Skeletal muscle and its disorders
+
+Transverse cases `polymyositis`, `dermatomyositis`, `ibm`, `mitochondrial-myopathy`, `dmd` and `neurogenic-atrophy`. `dermatomyositis` also has coronal findings.
+
+- **Lengthwise muscle.** `muscleRow` in `src/03_tissues_basic.js` counts fibers in a coordinate in which all are evenly wide. A septum lies on the border between two fibers and pushes both sides apart, so fiber numbers have to come from that coordinate, as they do for the tongue in `sccFibers`. Septa used to be drawn over the fibers and cut them. The owner asked for septa that are neither straight nor abrupt. Keep the tapering ends, the bends and the uneven width.
+- **The block.** `myOutline` goes round the fascicles that are kept, so none is cut. The fascicle at (84.7, 71.35) and the focus at (84.5, 71.47) are fixed by hand, because the matched findings of all six cases lie there. After a change to a seed or to the spacing, look at every finding again. Fibers move under the captions.
+- **The list.** `myList` settles the fibers of a fascicle when one is first drawn, 14 to 29 ms for each fascicle and case. Whatever asks about another place while a point is being drawn goes through `myAside`. Without it the first tile of an engine came out differently.
+- **Whole cells.** A point belongs to the fiber in which it lies deepest (`myAt`), because the side between a large and a small fiber is curved. Every fiber whose cell a capillary reaches has to list it. Whether an infiltrating cell or a fibroblast stands at a site is asked of its middle, never of the pixel. `tools/tests/muscle.js` checks all of these.
+- **Internal nuclei.** 2.8% of the normal fibers have one. More than about 3% would be abnormal.
+- **Tone.** `MYTONE` in `src/08myo_stain.js` holds the light that each case and stain averages to, with separate rows for the edges in dermatomyositis, the foci, fat, and the patches of ALS. After a change to the drawing, measure it again. The largest step between neighboring levels is 3.5 units, in normal ATPase at 27 µm per pixel, where single fibers give way to the tone of the fascicle.
+- **Stains.** Tissue outside the block keeps a faint image of its H&E in the trichrome and the three enzyme stains, and takes only the blue counterstain in the seven immunostains. MHC class II, desmin, TDP-43 and the acid phosphatase, oil red O and PAS stains of a full biopsy panel are not modeled.
+- **ALS.** `src/08als.js` keeps, shrinks or removes the motor neurons of the normal slide where `alsMn` is set and thins the tract by `alsTr`. The pons and midbrain set both to 0. The coronal and sagittal cord stay normal.
+- **Skin.** `lupusSkin` draws the interface dermatitis of dermatomyositis on the outer thigh, between 1012 and 1096 mm.
+- **Cost.** Tiles in the normal block take 2.0 to 3.0 ms. With a case open they take 3 to 6.6 ms, most in inclusion body myositis at 4 µm per pixel, where each cell and vacuole has to find its place. The degenerated tract takes 6.7 ms, against 5.0 for normal white matter cut across. The block adds about 30 ms to setting up the transverse slide. Lengthwise muscle takes 15 to 30% longer than before at 1 µm per pixel (2.3 to 2.5 ms) and 5 to 10% at 4 to 20 µm. From 48 µm the narrow septa are left out, and the cost is as before.
+- Adult-sized fibers in Duchenne dystrophy are deliberate, so that all six cases share one block.
+
 ## Follicular lymphoma, and β-catenin in the bowel
 
 Coronal case `fl`, and the bowel of `fap` in the coronal and sagittal sections.

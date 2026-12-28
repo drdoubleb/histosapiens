@@ -406,6 +406,7 @@
     ["Endomysial capillary","Vastus lateralis",141.9096,1077.9862,184,0,-1,"Endomysial capillary","endomysium skeletal muscle red cells"],
     ["Nuclear chain fibre","Vastus lateralis",140.951,1077.992,290,0,-1,"Nuclear chain fibre","muscle spindle intrafusal"],
     ["Nuclear bag fibre","Vastus lateralis",141,1078,300,0,-1,"Nuclear bag fibre","muscle spindle intrafusal"],
+    ["Perimysium","Vastus lateralis",143.023,1076.5,1500,0,-1,"Perimysium","connective tissue septum between fascicles lengthwise skeletal muscle"],
     ["Perimysium","Vastus lateralis, cut across",84.1699,71.204,900,2,-1,"Perimysium","connective tissue septum fascicle skeletal muscle"],
     ["Epimysium","Vastus lateralis, cut across",84.7288,67.7061,1000,2,-1,"Epimysium","sheath fascia skeletal muscle"],
     ["Endomysium","Vastus lateralis, cut across",84.6011,71.2982,110,2,-1,"Endomysium","connective tissue between skeletal muscle fibers"],

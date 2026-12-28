@@ -279,7 +279,7 @@ Run individual scripts from the root with `node tools/<script>`. In [check.js](c
 | `landmarks.js` | Checks the coordinates and tissue names of the extra search results across all relevant sections and anatomies. |
 | `atlas.js` | Exercises search and slide labels with controlled worker replies. Checks the initial labels on desktop and phone, keyboard and touch navigation, magnification, empty lumens, overlap, projected nuclei, stale answers and inactivity when switched off. |
 | `labels.js` | Delays point lookups in the built viewer. Checks hover, click and touch selection, dismissal, pin tracking during a pan, zoom gestures and stale replies after tour or anatomy changes. |
-| `viewer.js` | Checks Fit, objective and keyboard behaviour, small screens and high-density tile coverage. Delays distinctly coloured tiles to check switches in both directions, the overview, shared fields, background loading, worker limits with low or unknown memory and recovery after a worker fails. |
+| `viewer.js` | Checks Fit, objective and keyboard behaviour, the level markers in both directions, small screens and high-density tile coverage. Delays distinctly coloured tiles to check switches in both directions, the overview, shared fields, background loading, worker limits with low or unknown memory and recovery after a worker fails. |
 
 ## Image audit
 

@@ -3,7 +3,8 @@
 // The rest follows from the list: the space between the fibers, the capillaries, the cells that fill what room there is, and every stain.
 const MYCASE=['','polymyositis','dermatomyositis','ibm','mitochondrial-myopathy','dmd','neurogenic-atrophy'],
   MYPM=1,MYDM=2,MYIBM=3,MYMITO=4,MYDMD=5,MYNEU=6;
-// The states of a fiber.
+// The states of a fiber: early necrosis, necrosis with macrophages, regenerating, invaded by T cells, ragged red, without COX, with rimmed vacuoles,
+// hypercontracted, angular, target, replaced by a fat cell, a clump of nuclei, small beside a septum, with punched-out vacuoles, revertant.
 const MYNEC=1,MYPHA=2,MYREG=3,MYINV=4,MYRRF=5,MYCOX=6,MYVAC=7,MYHYP=8,MYANG=9,MYTGT=10,MYFAT=11,MYCLU=12,MYPFA=13,MYHOLE=14,MYREV=15;
 let myKept=[];
 function myoSelect(){
@@ -109,7 +110,7 @@ function myPlan(c,L){
   return L
 }
 // A new fiber beside those of the list.
-function mySmall(x,y,h,r){return {x,y,r,h,t:0,st:0,v:((h>>>20)&1023)/1024,soft:7,slim:0,lim:1e9,tone:0,edge:null}}
+function mySmall(x,y,h,r){return {x,y,r,h,t:0,st:0,v:((h>>>20)&1023)/1024,soft:7,lim:1e9,tone:0,edge:null}}
 function myRimmed(c,L){
   const K=L.filter(p=>{const g=myInside(p.x,p.y),b=myBand(c,p.x,p.y);return !b||g>b+0.55*p.r}),P=37,a=h2(c.id,5,1865)*PI/3,ca=cos(a),sa=sin(a),n=Math.ceil((c.far+60)/(0.866*P)),N=[];
   for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){
@@ -203,7 +204,8 @@ function myCapillary(c,x,y,h,z){
   if(myMode===MYNEU){myUnit(x,y);if(myUnitL)return h<0.34?2.6+0.7*z:0}
   return h<0.76?2.7+0.9*z:0
 }
-// How many nuclei a fiber shows, and how far from its middle (share of its radius) one lies that is not at the edge; 0 at the edge.
+// How many nuclei a fiber shows, and how far from its middle (share of its radius) one lies that is not at the edge; 0 at the edge. In normal muscle
+// fewer than three fibers in a hundred have such a nucleus.
 function myNucleiOf(F,i,z){
   const st=F.st[i],r=F.r[i],n=(z>>>10)%3;
   if(st===MYNEC||st===MYPHA||st===MYFAT)return st===MYFAT?(z>>>10)%4===0?1:0:0;
@@ -216,7 +218,7 @@ function myNucleiOf(F,i,z){
 function myInner(F,i,h){
   const u=(h>>>16)%100,st=F.st[i],v=((h>>>23)&127)/127;
   if(st===MYREG)return u<48?0.15+0.4*v:0;
-  return u<(myMode===MYDMD?9:myMode===MYIBM?10:myMode===MYPM?6:myMode===MYNEU?4:2)?0.12+0.42*v:0
+  return u<(myMode===MYDMD?9:myMode===MYIBM?10:myMode===MYPM?6:myMode===MYNEU?4:1)?0.12+0.42*v:0
 }
 
 // ----- how a changed fiber looks -----

@@ -185,7 +185,7 @@ const MSW=54,MSD=430;            // um: the width of a fibre, and how far the pu
 let musN=0,musH=0,musK=0;           // the nearest septum: um from its middle, half its width here, and the border it lies on
 const musV=new Float64Array(6),musA=new Float64Array(6),musR=new Float64Array(6),musS=new Float64Array(6),musB=new Int32Array(6);
 // The place across the fibres, in units of um in which they are all evenly wide: border k lies at muscleEdge(k). fine: whether that place is
-// wanted, or only the septum.
+// wanted, or only the septum. far: leave out the narrow septa, which are too thin to see.
 function muscleEdge(k){return (k+(h2(k,0,24)-0.5)*0.36)*MSW}
 // Two slow bends, asked for point after point in the same cell of their lattices: its corners are kept.
 const musI=new Int32Array(4).fill(1<<30),musC=new Float64Array(8);
@@ -196,10 +196,10 @@ function muscleBend(k,x,y,s){
   return C[p]+(C[p+1]-C[p])*a+(C[p+2]-C[p])*b+(C[p]-C[p+1]-C[p+2]+C[p+3])*a*b
 }
 function muscleWave(t,k,s){const i=floor(t),a=t-i,p=h2(i,k,s);return p+(h2(i+1,k,s)-p)*a*a*(3-2*a)}
-function muscleRow(u,v,fine){
+function muscleRow(u,v,fine,far){
   v+=44*(muscleBend(0,u/700,v/260,23)-0.5)+260*(muscleBend(1,u/4400,v/3300,1435)-0.5);
   let n=0;
-  for(let z=0;z<2;z++){
+  for(let z=0;z<(far?1:2);z++){
     const N=z?19:43,L=z?8700:16000,R=z?MSD*0.5:MSD,w=N*MSW,m=floor(v/w),r=v-m*w;
     for(let a=r<R-100?m-1:m,e=w-r<R-160?m+1:m;a<=e;a++){   // (a septum keeps at least two fibres and a half from the ends of its lane)
       const q=u/L+h2(a,z,1431),s=floor(q),h=hi(a,s,1432+z),K=a*N+3+(h&1023)%(N-6),V=muscleEdge(K),d=v-V;
@@ -237,7 +237,7 @@ function muscle(x,y,px,cx,sx){ // skeletal muscle, fibres along (cx,sx)
   // the striations, stain variation and pale endomysial lines disappear.
   const u=x*cx+y*sx;let v=-x*sx+y*cx,E=0.89+0.09*det(px,2,13),H=0.007,p=0,pe=0.44,ph=0.011;
   if(px<400){
-    v=muscleRow(u,v,px<25);p=line(musN,musH,px)*det(px,80,400);
+    v=muscleRow(u,v,px<25,px>=48);p=line(musN,musH,px)*det(px,80,400);
     if(p>0&&px<30){
       const e0=oE,h0=oH;muscleSeptum(u,px);
       if(p>=1){gLab='Perimysium';return}
