@@ -124,7 +124,7 @@ function stainLibrary(){
     ['langerin',{ihc:true,name:'Langerin',title:'Langerin (CD207) · Birbeck granule protein',
       scope:'Granular cytoplasmic staining of Langerhans cells in lesions and in normal epidermis.'}],
     ['cd163',{ihc:true,name:'CD163',title:'CD163 · macrophages and histiocytes',
-      scope:'Histiocytes of Erdheim–Chester and Rosai–Dorfman disease, macrophages within the lesions and sinus histiocytes of normal nodes. Other resident macrophages are not modeled.'}],
+      scope:'Histiocytes of Erdheim–Chester and Rosai–Dorfman disease, macrophages within the lesions and in a healing cerebral infarct, and sinus histiocytes of normal nodes. Other resident macrophages are not modeled.'}],
     ['gram',{name:'Gram',title:'Tissue Gram stain · Brown–Hopps',
       scope:'This mitral vegetation contains Gram-positive cocci. The stain shows their shape and Gram reaction but cannot establish the species or viability.'}],
     ['afb',{reveals:true,name:'Ziehl–Neelsen AFB',label:'AFB',title:'Ziehl–Neelsen stain for acid-fast bacilli',

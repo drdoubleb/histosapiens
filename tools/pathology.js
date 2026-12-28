@@ -61,7 +61,7 @@ for(const c of cases){
   const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
   if(['pitnet','mucosal-neuroma','pbl','angiofibroma','lichen-sclerosus','bcc','okc','lisch','naegleria','earlycolon','uc-urethra'].includes(c.id))assert.deepEqual(sections,[1],c.id);
-  if(['hip-fracture','gout','cppd','endocarditis','pfe','myxoma','sm','mastocytoma','nlphl','acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','caa','oa','ra','psoriasis','eczema','pv','et','pre-pmf','pmf','cml','mfs','lgfms','wdlps','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','mcl','sll','nmzl','lpl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
+  if(['hip-fracture','gout','cppd','endocarditis','pfe','myxoma','sm','mastocytoma','nlphl','acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','caa','acute-infarct','subacute-infarct','old-infarct','global-ischemia','oa','ra','psoriasis','eczema','pv','et','pre-pmf','pmf','cml','mfs','lgfms','wdlps','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','mcl','sll','nmzl','lpl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(['mtc','men2a','pannet','gastrinoma','parathyroid-hyperplasia','cortical-tuber','subependymal-nodule','aml-renal','pheochromocytoma','cmtc','dicer1','ppb','cystic-nephroma','slct','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma','fvptc','uc-pelvis','uc-ureter','uc-bladder'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(c.id==='nf2')assert.deepEqual(sections,[0,2],c.id);
   if(c.id==='ependymoma')assert.deepEqual(sections,[2],c.id);
@@ -420,6 +420,8 @@ const markers={
   uc:/UC · /,crohn:/Crohn’s · /,
   dlb:/Lewy body dementia · |Lewy (?:body|neurite)/,parkinson:/Parkinson · |Lewy (?:body|neurite)/,
   caa:/(?:Amyloid angiopathy|Lobar hemorrhage) · |Red cell in the tissue/,
+  'acute-infarct':/Acute infarct · |Carotid thrombus · |Embolus · |Eosinophilic neuron|Neutrophil/,'subacute-infarct':/Subacute infarct · |Embolus · /,'old-infarct':/Old infarct · |Recanalized embolus · /,
+  'global-ischemia':/Global ischemia · |Eosinophilic (?:neuron|Purkinje cell)/,
   celiac:/Celiac disease · /,alzheimers:/Alzheimer · /,oa:/Osteoarthritis · /,ra:/RA · /,psoriasis:/(Psoriasis|PsA) · /,eczema:/Eczema · /,
   mfs:/Myxofibrosarcoma · /,lgfms:/LGFMS · /,wdlps:/ALT · /,
   nlphl:/NLPHL · /,sm:/Systemic mastocytosis · /,mastocytoma:/Mastocytoma · /,pbl:/Plasmablastic lymphoma · /,
@@ -469,6 +471,7 @@ const markers={
 // These fields frame structures adjacent to tumor. Their centers retain
 // the names of the duct lumen or nerve fibers, including in the case.
 const adjacent=new Map([
+  ['global-ischemia/dentate-gyrus','Hippocampus / Dentate gyrus · granule cell layer'],
   ['pdac/dilated-bile-duct','Common bile duct / Lumen'],
   ['pdac/pancreatic-duct','Common bile duct · in the pancreas / Lumen'],
   ['pdac/perineural-invasion','Pancreas / Endoneurium'],
@@ -659,6 +662,13 @@ const findings=new Map([
   ['dlb/ca2-neurites','Lewy neurite'],['dlb/nigral-lewy-body','Lewy body'],['dlb/amyloid-plaques','diffuse plaque'],
   ...['meningeal-arteries','split-wall','congo-red','birefringence'].map(id=>['caa/'+id,'thickened, split wall']),
   ['caa/early-amyloid','amyloid in the wall'],['caa/cortical-arteriole','cortical arteriole'],['caa/old-bleed','cortical arteriole'],['caa/capillary-amyloid','· capillary'],
+  ['acute-infarct/territory','pale cortex'],['acute-infarct/carotid-thrombus','platelets and fibrin'],['acute-infarct/ruptured-cap','platelets and fibrin'],['acute-infarct/embolus','red cells'],
+  ['acute-infarct/cortex','pale cortex'],['acute-infarct/sharp-edge','pale cortex'],['acute-infarct/red-neurons','Eosinophilic neuron'],['acute-infarct/neutrophils','Neutrophil'],['acute-infarct/white-matter','swollen axon'],
+  ['subacute-infarct/macrophages','foamy macrophage'],['subacute-infarct/macrophage-stain','foamy macrophage'],['subacute-infarct/spared-layer','reactive astrocyte'],
+  ['subacute-infarct/reactive-astrocytes','reactive astrocyte'],['subacute-infarct/embolus','new capillary'],
+  ...['territory','cortex','spared-layer'].map(id=>['old-infarct/'+id,'cavity']),['old-infarct/glial-scar','glial scar'],['old-infarct/last-macrophages','hemosiderin in a macrophage'],['old-infarct/embolus','fibrous tissue'],
+  ['global-ischemia/ca1','Eosinophilic neuron'],['global-ischemia/red-neurons','Eosinophilic neuron'],['global-ischemia/ca2-border','Eosinophilic neuron'],['global-ischemia/purkinje-cells','Eosinophilic Purkinje cell'],
+  ['global-ischemia/laminar-necrosis','laminar necrosis'],['global-ischemia/cortical-neurons','Eosinophilic neuron'],['global-ischemia/cortex','Eosinophilic neuron'],
   ['Microfollicles','colloid'],['Follicular cells','follicular cells'],
   ['Angioinvasion','tumor thrombus · colloid'],['Tumor thrombus','endothelium over tumor thrombus'],
   ['Cerebellar margin','cerebellar margin'],['Sheets of small blue cells','small blue cells'],
@@ -743,6 +753,11 @@ const probes=new Map([
   // These center on the lumen of an artery or on the fluid between several.
   ['caa/meningeal-arteries',[42.0383,34.94]],...['split-wall','congo-red','birefringence'].map(id=>['caa/'+id,[42.0383,34.94]]),
   ['caa/early-amyloid',[41.761,35.595]],['caa/capillary-amyloid',[50.6148,40.8662]],['caa/cortical-arteriole',[53.45,42.038]],['caa/old-bleed',[54.3684,45.8678]],
+  // One cell of the kind named, close to the middle of the field.
+  ['acute-infarct/red-neurons',[62.339,75.8446]],['acute-infarct/neutrophils',[43.4172,82.6240]],['acute-infarct/white-matter',[40.8598,71.9756]],
+  ['subacute-infarct/macrophages',[62.6509,76.0176]],['subacute-infarct/macrophage-stain',[62.6509,76.0176]],['subacute-infarct/spared-layer',[63.8979,75.9847]],
+  ['subacute-infarct/reactive-astrocytes',[39.9158,71.9653]],['subacute-infarct/embolus',[45.3211,78.4975]],['old-infarct/last-macrophages',[40.7157,72.2896]],
+  ['global-ischemia/ca1',[29.5275,102.2433]],['global-ischemia/red-neurons',[29.5275,102.2433]],['global-ischemia/ca2-border',[29.959,99.0117]],['global-ischemia/cortex',[62.4102,76.0601]],['global-ischemia/border-zone',[-31.1225,22.0607]],['global-ischemia/purkinje-cells',[44.209,123.3955]],
   ['dlb/hippocampus',[29.7403,98.7981]],['dlb/ca2-neurites',[29.7403,98.7981]],['dlb/amyloid-plaques',[48.007,96.2271]],
   ['hsv/ulcer-base',[33.928,561.0935]],['hsv/temporal-lobe',[27,107.6]]
 ]);

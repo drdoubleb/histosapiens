@@ -117,6 +117,7 @@ function lewySoma(a,u,v,px,c){
 // ---- hippocampus ----
 // Neurites crowd the pyramidal layer of CA2 and CA3, while CA1 and the dentate gyrus have few.
 function hippocampusCase(x,y,px,d,o){
+  if(isMode===1)return hypoxicHippocampus(x,y,px,d,o);
   cxCov=0;
   if(hippocampus(x,y,px,d,o)===false)return false;
   if(lbMode!==2||stainMode!=='asyn'||gLab==='Alveus'||gLab==='Pia mater'||gLab==='Hippocampal sulcus')return;

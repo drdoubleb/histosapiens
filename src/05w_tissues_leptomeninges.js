@@ -196,7 +196,7 @@ function lmWall(x,y,px,n){
 // Bundles of collagen, each with its coat of flat cells, cross the fluid from vessel to pia and arachnoid. A strand is the border between two cells of a
 // lattice, kept or left out as a whole; where it is alone it thins to a point. wbC: how much of the pixel it covers; wbX, wbY: across it, towards its
 // middle, which lies wbD um away.
-let wbC=0,wbX=0,wbY=1,wbD=0;
+let wbC=0,wbX=0,wbY=1,wbD=0,wbW=0;
 // As voro3, with the nine candidates of each of the two lattices kept apart (slot 0, 1), since every point asks both.
 const lwSites=[new Float64Array(21).fill(1e9),new Float64Array(21).fill(1e9)];
 function lmCells(slot,x,y,size,seed){
@@ -221,7 +221,7 @@ function lmStrand(x,y,px,size,seed,occ,wide){
   const mx2=Math.round((2*X-vDx-wDx)*4),my2=Math.round((2*Y-vDy-wDy)*4),z=hi(mx2,my2,seed+1);
   if((z&1023)/1024>=occ)return 0;
   const w=wide*(0.34+0.66*((z>>>10)&255)/256)*sstep(0,0.13*size,vF3-vF2)*(1+0.25*speck(X/17,Y/17));
-  wbX=a/l;wbY=b/l;wbD=d;
+  wbX=a/l;wbY=b/l;wbD=d;wbW=w;
   return wbC=w>0.12?line(d,w,px):0
 }
 // Near the vessels, the pia and the arachnoid the strands are closer together.

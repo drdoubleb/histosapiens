@@ -999,7 +999,7 @@ function buildCoronal(){
     [29.6,80.1],[28.4,83.9],[25.9,86.8],[22.1,84.1],[21.7,81.5]],s),2),0,deepGrey,{k:2,pt:gpPt})));
   both(s=>NEW(add('Putamen',SP(sgn([[26,74.9],[29.2,69.2],[32.4,65.7],[34.6,65.8],[36.2,70.1],
     [36,76.8],[34.3,82.3],[30.2,86.3],[26,87.4],[24.7,85.2]],s),2),0,deepGrey,{k:1})));
-  both(s=>NEW(add('Claustrum',ST(sgn([[37.6,67],[38.6,77],[37.4,87]],s),0.45,2),0,deepGrey,{k:3})));
+  both(s=>{const o=NEW(add('Claustrum',ST(sgn([[37.6,67],[38.6,77],[37.4,87]],s),0.45,2),0,deepGrey,{k:3}));if(s>0)S.claustrum=o.sh});
   const cerebralOutline=crSpline(mirrorHalf([[0,13.3],[34.5,15.2],[54,33.8],[63.8,70],[62.6,100],[49,112.5],[28,109],[13,111.5],[0,113]]),true,1.2);
   // Coronal section at the thalamus. The longitudinal fissure reaches the
   // callosal body. The main sulci have counterparts across the midline,
@@ -1066,7 +1066,8 @@ function buildCoronal(){
   NEW(add('Cerebrum',mkShape(ellP(-2,51,48,24,0),2,0.85),0,gbmMass,{path:'gbm'}));
   NEW(add('Cerebrum',EL(-48.7,44.5,2.39,2.17,0.58,0.6),0.32,melBrain,{path:'mel'}));
   const cerebral=mkShape(cerebralOutline,6,0.7),pia=foldedPia(cerebralOutline,cl);
-  addCaa();
+  addCaa();addInfarcts(mca[0]);
+  NEW(add('Cerebrum',cerebral,0,hypoxicCerebrum,{pia,motor:true,path:'global-ischemia'}));
   NEW(add('Cerebrum',cerebral,0,adCerebrum,{pia,motor:true,path:'alzheimers',ad:true}));
   NEW(add('Cerebrum',cerebral,0,hvCerebrum,{pia,motor:true,path:'hsv'}));
   S.cortex=add('Cerebrum',cerebral,0,cerebrum,{pia,motor:true});

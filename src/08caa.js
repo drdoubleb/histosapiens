@@ -144,10 +144,11 @@ function addCaa(){
   // (only a frame for culling: the oval and all that it moves lie well inside the hemisphere)
   NEW(add('Cerebrum',mkShape(ellP(CAX/1000,CAY/1000,CAO*11.4,CAO*9.3,0.34),2,0.6),0,caaBleed,{path:'caa'}))
 }
+function caaEdge(x,y){return (1-caaOval(x,y))*CAB+190*(vnoise(x/900,y/800,8875)-0.5)+70*(vnoise(x/210,y/190,8876)-0.5)+18*(vnoise(x/46,y/43,8877)-0.5)}   // um inside the clot
 function caaBleed(x,y,px,d,o){
   const r=caaOval(x,y),rim=-1000*sdf(S.cortex.sh,x/1000,y/1000);
   if(r>=CAO||rim<=0)return false;
-  const edge=(1-r)*CAB+190*(vnoise(x/900,y/800,8875)-0.5)+70*(vnoise(x/210,y/190,8876)-0.5)+18*(vnoise(x/46,y/43,8877)-0.5);   // um inside the clot
+  const edge=caaEdge(x,y);
   if(edge>0)return caaClot(x,y,px,edge);
   // Nothing moves at the surface of the hemisphere.
   const k=1-(1-caaBack(mx(1,r))/mx(1,r))*sstep(0,5200,rim),X=CAX+(x-CAX)*k,Y=CAY+(y-CAY)*k;
@@ -167,13 +168,15 @@ function caaBleed(x,y,px,d,o){
     const s=strayRed(x,y,px,8878,(a,b)=>{const e=(1-caaOval(a,b))*CAB;return 0.85*sstep(-420,-20,e)**2*sstep(0.25,0.7,vnoise(a/120,b/110,8879))});
     if(s>0){oR=mx(oR,1.05*s);oH*=1-0.8*s;if(s>0.5)gLab='Red cell in the tissue'}
   }else oR+=0.20*sstep(-420,-20,edge)**2;
-  if(near>0.35&&/^(Layer|White)/.test(gLab))gLab=CAH+'compressed, swollen tissue'
+  if(near>0.35&&(gLab.startsWith('Layer')||gLab.startsWith('White')))gLab=CAH+'compressed, swollen tissue'
+}
+function caaLay(X,Y){ // the layers follow the outline near the edge and lose their order farther in
+  const e=caaEdge(X,Y);
+  clS=0.8*X+0.6*Y;clT=e+520*sstep(300,2600,e)*(vnoise(X/1300,Y/1200,8881)-0.5);clP=0.30+0.20*sstep(900,60,e)-0.06*sstep(1500,4200,e);clE=e
 }
 function caaClot(x,y,px,edge){
   gOrg='Cerebrum';
-  // The layers follow the outline near the edge and lose their order farther in.
-  const s=0.8*x+0.6*y,t=edge+520*sstep(300,2600,edge)*(vnoise(x/1300,y/1200,8881)-0.5);
-  clotTissue(x,y,px,s,t,0.30+0.20*sstep(900,60,edge)-0.06*sstep(1500,4200,edge),'Lobar hemorrhage');
+  clotTissue(x,y,px,caaLay,'Lobar hemorrhage');
   // The cells of a clot some days old lose their color unevenly.
   const pale=0.16*vnoise(x/1500,y/1400,8882);oR*=1-pale;oY+=0.05*(1-clW)
 }

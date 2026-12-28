@@ -1809,6 +1809,7 @@ function cxSoma(a,px,E,ad=false){
     }
   }
   const edge=r*d+mn(1,margin*3)*grain*(1.15*speck(gX*0.17,gY*0.17)+0.42*speck(gX*0.41,gY*0.41));
+  if(isMode&&neuronDies(a)){deadNeuron(a,u,v,px,E,edge,margin);return}
   const c=aa(edge,px+0.68)*sstep(0,0.24,margin);
   if(c<=0)return;
   gLab=a.betz?'Betz cell':a.pyr?'Pyramidal neuron':'Neuron';
@@ -1908,13 +1909,14 @@ function cerDepth(X,Y,o){
 // What a case adds to the cortex once it is drawn (dc: mm below the pia). cxCase: 1 Lewy bodies, 2 amyloid angiopathy, 0 none.
 let cxCase=0;
 function cortexCase(x,y,px,dc){if(cxCase===1)lewyCortex(x,y,px,dc);else if(cxCase===2)caaCortex(x,y,px,dc)}
-function cerebrum(x,y,px,d,o){
-  // The vessels that enter from the meninges, with their space, lie over everything else.
+function cerebrum(x,y,px,d,o){cerebrumV(x,y,px,d,o,cerebrumT)}
+// The vessels that enter from the meninges, with their space, lie over everything else (tissue: what draws it).
+function cerebrumV(x,y,px,d,o,tissue){
   const g=px<PVX?pvFind(x,y):1e9;
-  if(g>8+px){cerebrumT(x,y,px,d,o);return}
+  if(g>8+px){tissue(x,y,px,d,o);return}
   const n=pvN,t=pvT,u=pvU,e=oE,h=oH,r=oR;
   oE=oH=oR=0;
-  if(g>-2||px>1.5)cerebrumT(x,y,px,d,o);
+  if(g>-2||px>1.5)tissue(x,y,px,d,o);
   pvDraw(x,y,px,g,n,t,u);
   oE+=e;oH+=h;oR+=r
 }
@@ -1950,6 +1952,7 @@ function purkinje(x,y,px,o){
         const u=(dx*sa-dy*ca)/r,v=(dx*ca+dy*sa)/r,lean=(b-0.5)*0.4;
         let d=1-hyp((u-lean*v)/(0.94-0.21*v),v*0.79);
         if(v>0.6&&b>0.19)d=cxJoin(d,mn(0.29-0.09*v,(1.57+0.84*h-v)*0.5)-abs(u-lean*v-0.063*sin(4*v+4*h)));
+        if(isMode&&purkinjeDies(k,x<0?1:2)){if(deadPurkinje(x,y,px,k,u-lean*v,v,d*r,r))return;continue}
         const c=aa(d*r+det(px,0.5,2.5)*speck(x*0.19,y*0.19),px+0.35)*det(px,3,7);
         if(c<=0)continue;
         const f=hyp(u-lean,v+0.16)*r,n=5.1+1.45*h,w=aa(n-f,px),grain=det(px,0.65,2.5)*speck(x*0.5,y*0.5);
@@ -2003,6 +2006,7 @@ function cerebellarLayers(x,y,px,um,o){
   const ww=sstep(598,626,um);
   if(ww>0){const e0=oE,h0=oH;whiteM(x,y,px);const we=oE-e0,wh=oH-h0;oE=e0;oH=h0;if(um>=612)gLab='White matter';E=mix(E,we,ww);H+=wh*ww}
   oE+=E;oH+=H;
+  if(isMode===1&&um>268&&um<330)bergmannGlia(x,y,px,um,o);
   if(px<7&&um>260&&um<335)purkinje(x,y,px,o);
 }
 // The brainstem of the coronal section, level by level from above: midbrain with the red nuclei; pons, whose base is transverse fibres and pontine nuclei
@@ -2297,7 +2301,7 @@ function hippocampus(x,y,px,d,o){
     if(vF<a.reach&&(!o.ad||adSurvives(a))){
       cxE=GME;cxH=0;cxBody=0;cxSoma(a,px,GME,o.ad);
       if(cxH>0||cxBody>0){
-        if(!o.ad||gLab!==adNFT)gLab=a.field+' · pyramidal neuron';
+        if(gLab!==(o.ad?adNFT:ISN))gLab=a.field+' · pyramidal neuron';
         oE+=mix(GME+HPE*cov,cxE,w);oH+=mix(GMH+HPH*cov,GMH+cxH,w);return
       }
     }
@@ -2308,7 +2312,7 @@ function hippocampus(x,y,px,d,o){
     if(a.reach&&vF<mx(a.base,a.reach)){
       cxE=GME;cxH=0;cxBody=0;cxSoma(a,px,GME);
       if(cxH>0||cxBody>0){
-        gLab=a.field;oE+=mix(GME+HIE*load,cxE,w);oH+=mix(GMH+HIH*load,GMH+cxH,w);return
+        if(gLab!==ISN)gLab=a.field;oE+=mix(GME+HIE*load,cxE,w);oH+=mix(GMH+HIH*load,GMH+cxH,w);return
       }
     }
   }
