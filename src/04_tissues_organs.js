@@ -1709,7 +1709,9 @@ function cxSite(i,j){
   a.pyr=a.betz||((ly===3||ly===5)&&b>0.21);
   a.spindle=ly===6&&b>0.28;
   a.r=mn(room*(a.pyr?0.77:0.86),a.betz?16+4*t:cxS0+cxS1*z);
-  a.base=mn(room,a.r*(a.pyr?1.72:a.spindle?1.54:1.14));a.reach=a.base;
+  a.base=mn(room,a.r*(a.pyr?1.72:a.spindle?1.54:1.14));
+  if(pvFind(X*1000,Y*1000)<a.base+PVC)return a;   // (it would touch a vessel)
+  a.reach=a.base;
   let theta=b*TAU;
   if(a.pyr||a.spindle){
     const x=cerDepth(X-0.02,Y,cxO)-cerDepth(X+0.02,Y,cxO),y=cerDepth(X,Y-0.02,cxO)-cerDepth(X,Y+0.02,cxO);
@@ -1824,6 +1826,7 @@ function cxSoma(a,px,E,ad=false){
   if(ad&&a.pyr)adTangle(a,u,v,px,c,E)
 }
 function gmClear(x,y,r,dp,big,ca){
+  if(snOn)return snClear(x,y,r);
   if(ca&&ca.dg){voro(x,y,48,0.93,731);const a=hilSite(vI,vJ,ca);return !a.reach||vF>mx(a.base,a.reach)+r}
   if(ca)voro(x,y,22,0.85,472);
   else{
@@ -1834,6 +1837,7 @@ function gmClear(x,y,r,dp,big,ca){
   const a=gmSite(vI,vJ,big,ca);
   return !a.reach||vF>(a.pyr&&vDx*a.x+vDy*a.y>0.7*vF?a.reach:a.base)+r}
 function cxClear(x,y,r){
+  if(!pvClear(x,y,r))return false;
   voro(x,y,46,0.9,113);
   const a=cxSite(vI,vJ);
   return !a.reach||vF>a.reach+r||vF>a.base+r&&vDx*a.x+vDy*a.y<0.7*vF}
@@ -1875,10 +1879,6 @@ function cortexG(x,y,px,dp,ca=null){ // dp = um below the pia
   if(px>6&&px<390)E+=0.067*sstep(6,14,px)*lowGrain(x,y);
   oE+=E;oH+=H;
 }
-const CSE=0.071;   // the subarachnoid space from far off: the eosin that passes the light its wisps and the clear fluid between them do (measured)
-function csf(x,y,px){gLab='Subarachnoid space';
-  if(activeDisease&&(gPl===1?pathOn('naegleria')&&ngPus(x,y,px):!gPl&&pathOn('hsv')&&hvMeninges(x,y,px)))return;
-  if(px<60){const n=vnoise(x/90,y/90,144);oE+=mix(CSE,0.3*sstep(0.62,0.7,n),det(px,10,60))}else oE+=CSE}
 // Merge the sulci with the outer surface once at plane set-up. A rounded
 // lip at each opening lets the pia, all six layers and the white core of a
 // gyrus turn together. Store only one depth grid for the folded surface.
@@ -1905,6 +1905,16 @@ function cerDepth(X,Y,o){
   return o.ad?adDepth(X,Y,d):d
 }
 function cerebrum(x,y,px,d,o){
+  // The vessels that enter from the meninges, with their space, lie over everything else.
+  const g=px<PVX?pvFind(x,y):1e9;
+  if(g>8+px){cerebrumT(x,y,px,d,o);return}
+  const n=pvN,t=pvT,u=pvU,e=oE,h=oH,r=oR;
+  oE=oH=oR=0;
+  if(g>-2||px>1.5)cerebrumT(x,y,px,d,o);
+  pvDraw(x,y,px,g,n,t,u);
+  oE+=e;oH+=h;oR+=r
+}
+function cerebrumT(x,y,px,d,o){
   const X=x/1000,Y=y/1000,dc=cerDepth(X,Y,o);
   if(dc<0){csf(x,y,px);return}
   if(dc<0.023&&px<CELL_PX)cellEdge=true;
@@ -2038,7 +2048,6 @@ function brainstemC(x,y,px,o){
 // um outside the anterior median fissure of the coronal section
 let fisK=0;
 function cordFis(x,y){const v=y/1000;fisK=sstep(186.2,187.5,v);return abs(x)-1000*fisK*(0.012+0.035*sstep(188.5,193,v))}
-const SNO={k:4},SNK=0.014;   // (SNK: the neuromelanin of the substantia nigra from far off)
 // The brainstem in the midline, front to back. Midbrain: cerebral peduncle, substantia nigra, tegmentum, then the colliculi behind the aqueduct. Pons: a
 // base of pontine nuclei with the transverse fibres cut across as round bundles and corticospinal fibres running down, and the tegmentum behind. Medulla:
 // the pyramid in front.
@@ -2056,6 +2065,7 @@ function brainstemSK(qx,qy,o){
     tvP(m*sstep(3.3,2.9,abs(X-axis)),1,'Periaqueductal grey',0);
     tvP(m*tvE(hyp((X-18.2)/0.85,(Y-95.6)/2.15),0.14),1,'Oculomotor nucleus',1);
     const base=X-0.25*(Y-96);
+    snC=sstep(11.7,12.15,base+0.35*(vnoise(qx/540,qy/540,8757)-0.5));
     tvP(m*sstep(13+e,13-e,base),1,'Substantia nigra',3);
     tvP(m*sstep(11+e,11-e,base),0,'Cerebral peduncle',0)}
   if(Y>104.5&&Y<129.5){const m=sstep(105-e,105+e,Y)*sstep(129+e,129-e,Y)*sstep(13.5+e,13.5-e,X);   // the base of the pons
@@ -2063,6 +2073,8 @@ function brainstemSK(qx,qy,o){
       voroB(qx,qy,1500,0.8,496);if(h2(vI,vJ,497)<0.62){const R=cellInr(vI,vJ,1500,0.8,496)*0.82;tvP(m*sstep(R+60,R-60,vF),0,'Transverse pontine fibres',2)}
       tvP(m*sstep(0.6,0.66,vnoise(qx/800,qy/5200,495)),0,'Corticospinal fibres',0)}}
   if(Y>128.5)tvP(sstep(129-e,129+e,Y)*sstep(12.8+e,12.8-e,X),0,'Pyramid',0);
+  // The locus coeruleus, a slender column beside the floor of the rostral part of the fourth ventricle.
+  if(Y0>102&&Y0<117)tvP(sstep(0.68,0.46,segD(X,Y,22.4,104.6,23.35,114.2)),1,'Locus coeruleus',5);
   // Paramedian motor nuclei along the floor of the fourth ventricle.
   if(Y0>116&&Y0<126)tvP(tvE(hyp((X-23.8)/0.95,(Y-121)/2.15),0.18),1,'Abducens nucleus',1);
   if(Y0>126&&Y0<141)tvP(tvE(hyp((X-19.5+0.72*(Y-132))/0.95,(Y-132)/4.9),0.18),1,'Hypoglossal nucleus',1);
@@ -2073,10 +2085,10 @@ function brainstemS(x,y,px,o){
   if(y>139500&&abs(x-16000)<66){gOrg='Medulla oblongata';
     if(abs(x-16000)<50){gLab='Central canal';return}
     ependyma(px,abs(x-16000)-50,y+(x<16000?1e5*EPW:0),16);return}
-  tvBody(x,y,px,o,brainstemSK);gOrg=gLab==='Substantia nigra'||gLab==='Pigmented neuron'?'Substantia nigra':bsO;
+  tvBody(x,y,px,o,brainstemSK);gOrg=tvM===3&&gLab!==tvLw?'Substantia nigra':bsO;
   // Keep the projected parent when a soma, nucleus or capillary takes
   // over its label. A neighbouring white tract can override the grey.
-  if((tvM===1||tvM===3)&&gLab!==tvLw)bsProjection=tvLg;
+  if((tvM===1||tvM===3||tvM===5)&&gLab!==tvLw)bsProjection=tvLg;
 }
 // Incomplete pial septa carry small vessels between the pineal lobules.
 // Use the same curved, slope-corrected channel as in the islet at a wider spacing.
@@ -2146,7 +2158,7 @@ function brainstem(x,y,px,d,o){
   const n=0.65*vnoise(x/3200,y/3200,155)+0.35*vnoise(x/1100+9,y/1100+4,159);
   if(n>0.58)cortexG(x,y,px,1200);else whiteM(x,y,px);
 }
-// Deep grey matter. o.k: 0 thalamus, 1 striatum, 2 globus pallidus, 3 claustrum, 4 substantia nigra
+// Deep grey matter. o.k: 0 thalamus, 1 striatum, 2 globus pallidus, 3 claustrum
 let dgW=0;      // set by a nucleus's own o.pt(X,Y,depth): how much of this point is a lamina of white matter,
 let dgL=null;   // the lamina's name,
 let dgN=null;   // and the name of the part of the nucleus around it
@@ -2155,7 +2167,7 @@ function deepGrey(x,y,px,d,o){
   if(px>80){
     gmFar(k===1?600:1200);const fr=o.sh?c01(0.8+3.5*d):0;   // (fr: how much of the nucleus's frayed edge is white matter, this far in)
     if(o.pt){o.pt(x/1000,y/1000,-d);const w=1-(1-dgW)*(1-fr);oE+=mix(mix(gfE,WME,f),WME,w);oH+=mix(mix(gfH,WMH,f),WMH,w);gLab=dgW>0.5?dgL:dgN;return}
-    oE+=mix(mix(gfE,WME,f),WME,fr);oH+=mix(mix(gfH,WMH,f),WMH,fr);if(k===4)oK+=SNK*(1-fr);gLab='Grey matter';return}
+    oE+=mix(mix(gfE,WME,f),WME,fr);oH+=mix(mix(gfH,WMH,f),WMH,fr);gLab='Grey matter';return}
   let qx=x,qy=y,dq=-d,lw=0,fr=0;cxNo=0;
   if(px<14&&nearCell(x,y)){qx=ncX;qy=ncY;if(o.sh){dq=-sdf(o.sh,qx/1000,qy/1000);if(dq<0.014||o.fornix&&sdf(o.fornix,qx/1000,qy/1000)<0.014)cxNo=1}}   // a neuron too near the edge of the nucleus to fit inside it is left out
   // Fibers and grey matter interlock along uneven lines. Close to these lines each glial cell is there whole or not at all (within a cell's reach of a
@@ -2178,10 +2190,7 @@ function deepGrey(x,y,px,d,o){
     else{const wf=mix(f,hard,det(px,25,60));lw=1-(1-wf)*(1-lw)}}   // at low power the fibres are too fine to draw one by one: their share is mixed in
   const e0=oE,h0=oH;cortexG(x,y,px,k===1?600:1200);cxNo=0;
   if(lw>0){oE=e0+mix(oE-e0,WME,lw);oH=h0+mix(oH-h0,WMH,lw)}
-  if(k===4){const kw=det(px,3,14),nr=gLab==='Pyramidal neuron'||gLab==='Neuron';oK+=SNK*(1-kw)*(1-kw);   // neuromelanin: from far off a faint brown cast over the whole nucleus,
-    if(nr){gLab='Pigmented neuron';   // granular neuromelanin in cytoplasm, sparing the nucleus
-      oK+=cxBody*mix(0.58*kw,0.98*sstep(0.31,0.71,vnoise(x/1.55,y/1.55,466)),det(px,1,6))}}   // which gathers into its neurons, and then into their granules
-  if(k===4&&gLab==='Pigmented neuron');else if(gLab==='Cerebral cortex')gLab=o.pt?(lw>0.5?dgL:dgN):'Neuropil';else if(gLab==='Pyramidal neuron')gLab='Neuron';
+  if(gLab==='Cerebral cortex')gLab=o.pt?(lw>0.5?dgL:dgN):'Neuropil';else if(gLab==='Pyramidal neuron')gLab='Neuron';
   if(fr>0){oE=e0+mix(oE-e0,WME,fr);oH=h0+mix(oH-h0,WMH,fr);if(fr>0.5)gLab='White matter'}
 }
 // Hippocampus, cut across: the pyramidal layer of Ammon's horn curls from the subiculum round the ventricular side and in to end (CA4) inside the dentate

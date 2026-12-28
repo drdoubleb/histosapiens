@@ -26,7 +26,7 @@ function enVessel(x,y,o){
     a.i=i;a.j=j;a.k=enK;a.o=o;a.r=a.s=0;
     if(l>0.12&&z<0.9){
       const r=7+11*h2(i,j,9005),s=r+(enK===1?13+22*h2(i,j,9006)*l:9+19*h2(i,j,9006)*l);
-      if(cerDepth(X/1000,Y/1000,o)*1000>s+34){a.r=r;a.s=s}
+      if(cerDepth(X/1000,Y/1000,o)*1000>s+34&&pvFind(X,Y)>s+8){a.r=r;a.s=s}
     }
   }
   enR=a.r;enS=a.s
@@ -83,7 +83,16 @@ function enRed(x,y,px,o){
   }
   return m
 }
+// The arterioles and venules of the normal cortex stay as they are, over the injured tissue. (Where there is no injury cerebrum draws them.)
 function enCortex(x,y,px,dc,o){
+  const g=px<PVX?pvFind(x,y):1e9;
+  if(g>8+px)return enCortexT(x,y,px,dc,o);
+  const n=pvN,t=pvT,u=pvU,e=oE,h=oH,r=oR;
+  oE=oH=oR=0;
+  if(enCortexT(x,y,px,dc,o)===false){oE=e;oH=h;oR=r;return false}
+  pvDraw(x,y,px,g,n,t,u);oE+=e;oH+=h;oR+=r;return true
+}
+function enCortexT(x,y,px,dc,o){
   const load=enLoad(x/1000,y/1000,dc);
   if(!load)return false;
   const dp=dc*1000,kind=enK,name=kind===1?NGL:HVL;

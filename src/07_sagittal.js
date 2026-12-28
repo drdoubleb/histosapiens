@@ -347,6 +347,7 @@ function buildSagittal(){
     [19.3,88.1],[19.6,89.45],[21.1,90.3],[20.1,91],[18.5,91.4],[14.5,91]],1),0,
     (x,y,px,d,o)=>{if(y>85600)gOrg='Posterior commissure';stalk(x,y,px,d,o)}));
   pinealO.stalk=stalkO.sh;
+  S.nigS=bsO;
   bsO.stalk=stalkO.sh;bsO.hypothalamus=hypo.sh;
   // The vermis, cut in the midline: it lies on the two medullary vela in front, with the fastigium of the fourth ventricle between them, under the
   // tentorium above, and clear of the occipital bone behind and below, where the cisterna magna lies. Its folia fan out from the white core behind the fastigium.
@@ -449,6 +450,8 @@ function buildSagittal(){
   const cerS=mkShape(cer,6,0.7,false,[-83.84387755102041,5.6]),
     cerP={pia:foldedPia(cer,scl,[-82.76387755102041,6.68]),calc:scl[3]};
   ngPia=cerP.pia;bsO.forebrain=cerP.pia;
+  // (what else the vessels of the cerebral surface keep clear of: the callosum, the brainstem, and the tentorium with its sinus)
+  S.lmS=[[callosum,0],[bsO.sh,0],[ORG.find(o=>o.name==='Great cerebral vein').sh,0.62],[med.vermis.sh,0]];
   NEW(add('Quadrigeminal cistern',cistern,0,(x,y,px)=>{if(y>109000||!wet(x,y))return false;if(x<15600)gOrg='Velum interpositum';csf(x,y,px)}));
   NEW(add('Cerebrum',cerS,0,ngCerebrum,Object.assign({path:'naegleria'},cerP)));
   add('Cerebrum',cerS,0,cerebrum,cerP);

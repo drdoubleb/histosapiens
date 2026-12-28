@@ -1,6 +1,6 @@
 // Dorsal side up. Check each transverse level, the paths to the mixed
 // spinal nerves and the sagittal conus. Distances in mm except pixel size.
-const assert=require('node:assert/strict'),{engine}=require('./lib');
+const assert=require('node:assert/strict'),{engine,space}=require('./lib');
 const E=engine(undefined,2,0),at=(x,y,p=32)=>E.identify(x*1000,y*1000,p);
 const cervical='Spinal cord · cervical enlargement';
 function path(side,points){
@@ -104,7 +104,7 @@ for(const sex of [0,1]){
   E.setPlane(0);
   for(const px of [0.5,1,4,16]){
     for(let y=187.5;y<193;y+=0.01)assert.equal(at(0,y,px).part,'Anterior median fissure');
-    for(let y=193;y<193.6;y+=0.004)assert.match(at(0,y,px).part,/Anterior median fissure|Subarachnoid space/)}
+    for(let y=193;y<193.6;y+=0.004)assert.match(space(at(0,y,px)).part,/Anterior median fissure|Subarachnoid space/)}
   // (the half width of the fissure, then its pia: no neuron is cut at the deep face)
   for(let y=187.6;y<193;y+=0.002)for(const s of [1,-1]){const t=Math.min(1,Math.max(0,(y-188.5)/4.5));
     assert.notEqual(at(s*(0.0265+0.035*t*t*(3-2*t)),y,1).part,'Neuron','neuron cut by the pia of the fissure at '+y)}

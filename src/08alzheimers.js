@@ -32,7 +32,7 @@ function adCerebrum(x,y,px,d,o){
     if(f>0.4&&sdf(o.pia,X,Y)<0)gLab=adLabel+'widened subarachnoid space';
     return
   }
-  if(gLab==='Pia mater'||depth<0.012||gLab==='White matter')return;
+  if(gLab==='Pia mater'||depth<0.012||gLab==='White matter'||gLab==='Perivascular space'||gLab.startsWith('Cortical '))return;
   if(f>0.46&&gLab.startsWith('Layer '))gLab=adLabel+'thinned cortex · '+gLab;
   adNeuropil(x,y,px,f,o,depth)
 }
@@ -60,6 +60,7 @@ function adHippocampus(x,y,px,d,o){
 // Soft-edged deposits sit at fixed centers. The nearest edge of the
 // sampling square is farther from the center than the largest deposit.
 let adX=0,adY=0,adRadius=0,adDense=false;
+function adRadiusAt(i,j){return 17+20*h2(i,j,8224)}
 function adFocus(x,y,o){
   const i=floor(x/200),j=floor(y/200),z=h2(i,j,8221);
   if(z>0.78)return false;
@@ -70,8 +71,8 @@ function adFocus(x,y,o){
   if(o){
     const n=curveBand(o.ca,abs(adX)/1000,adY/1000),s=cvS/o.ca.L;
     if(n<=525||n>=1390||z>0.78*adHipLoad(n,s)||curveBand(o.dg,abs(adX)/1000,adY/1000)<460)return false
-  }else if(z>0.78*adLoad(adX/1000,adY/1000))return false;
-  adRadius=17+20*h2(i,j,8224);adDense=h2(i,j,8225)<0.54;
+  }else if(z>0.78*adLoad(adX/1000,adY/1000)||pvFind(adX,adY)<adRadiusAt(i,j)+9)return false;
+  adRadius=adRadiusAt(i,j);adDense=h2(i,j,8225)<0.54;
   return true
 }
 function adLost(i,j,X,Y,layer){

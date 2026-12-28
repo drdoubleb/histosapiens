@@ -856,7 +856,7 @@ function buildCoronal(){
   // fornix, and the third ventricle between the two thalami. Lateral to each thalamus the internal capsule runs down to the cerebral peduncle; then the
   // globus pallidus and putamen, the claustrum, and the insula in the depth of the lateral fissure. The caudate lies in the wall of the lateral ventricle.
   const wm=n=>(x,y,px)=>{whiteM(x,y,px);gLab=n};
-  both(s=>NEW(add('Substantia nigra',EL(s*5.2,103.2,1.3,4.2,s*-0.3,2),0,deepGrey,{k:4})));
+  both(s=>{const o=NEW(add('Substantia nigra',EL(s*5.2,103.2,1.3,4.2,s*-0.3,2),0,nigraC));if(s>0)S.nigC=o.sh});
   both(s=>NEW(add('Cerebral peduncle',EL(s*9.8,105.5,4.6,7,s*-0.25,2),0,wm('Corticospinal and corticopontine fibres'))));
   // The floor of the third ventricle: hypothalamus, with the mammillary bodies in front of the midbrain.
   both(s=>NEW(add('Mammillary body',EL(s*2.3,100.3,1.9,1.9,0,2),0,deepGrey,{k:3})));
@@ -1056,6 +1056,9 @@ function buildCoronal(){
     }
   }
   bank(1);bank(-1);
+  // A branch of the middle cerebral artery (M2) over each insula, cut across where the lateral fissure widens in its depth.
+  const mca=[1,-1].map(s=>NEW(add('Middle cerebral artery',mkShape(ellP(s*45.95,78.72+0.12*s,0.84,0.79,0.4*s),1.2,0.05,true),0.185,vessel,{art:true,w:185,intracranial:true,xs:true})));
+  S.lmC=[[stemC.sh,0],[cbSh,0],[mirS(cbSh),0],[S.callosum,0],[bodyHP,0],[mirS(bodyHP),0],[mca[0].sh,0.21],[mca[1].sh,0.21]];
   addRddDura();
   addMeningioma();
   addTscBrain();

@@ -590,7 +590,7 @@
     ["Von Ebner's gland","Tongue",-41.8639,170.4487,340,1,-1,"Von Ebner's gland","serous gland"],
     ["Purkinje cell","Cerebellum",44.1265,123.4095,225,0,-1,"Purkinje cell","Purkinje neuron"],
     ["Betz cell","Cerebrum",13.6973,15.2958,260,0,-1,"Betz cell","pyramidal neuron motor cortex"],
-    ["Pigmented neuron","Substantia nigra",5.0462,103.012,220,0,-1,"Pigmented neuron","neuromelanin"],
+    ["Pigmented neuron","Substantia nigra",4.7472,102.603,220,0,-1,"Pigmented neuron","neuromelanin"],
     ["Motor neuron","Spinal cord",60.4148,51.9463,325,2,-1,"Motor neuron","ventral horn motoneuron"],
     ["Ganglion cell","Dorsal root ganglion",69.0274,45.7752,240,2,-1,"Ganglion cell","pseudounipolar sensory neuron"],
     ["Satellite cell","Dorsal root ganglion",68.9334,45.6789,170,2,-1,"Satellite cell","glial cell"],

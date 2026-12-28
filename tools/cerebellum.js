@@ -1,5 +1,5 @@
 // Trace a folial wall from the fissure into its white core. Coordinates in µm.
-const assert=require('node:assert/strict'),{engine}=require('./lib');
+const assert=require('node:assert/strict'),{engine,space}=require('./lib');
 const E=engine();
 const hit=(x,y,p=0.5)=>E.identify(x,y,p);
 function wall(x,y,dx,dy){
@@ -42,7 +42,7 @@ function beneathTentorium(){
   for(let x=38000;x<=71000;x+=250){
     const seq=[],at=[],y0=79000+0.78*(x-36000);
     for(let y=y0;y<y0+20000;y+=4){
-      let {organ:o,part:n}=hit(x,y,4);
+      let {organ:o,part:n}=space(hit(x,y,4));
       if(/Subarachnoid|Fissure/.test(n)||o==='Meninges')o='fluid';else if(n==='Pia mater')o+=' pia';
       if(o==='Straight sinus')o='Tentorium cerebelli';
       if(seq.at(-1)!==o){seq.push(o);at.push(y)}
@@ -81,7 +81,7 @@ function vermis(){
     if(x>=44000&&x<=54000)assert(dura-base>=5000&&dura-base<=11000,'cisterna magna at '+x)
   }
   assert(bottom-top>45000&&bottom-top<60000,'vermis height '+(bottom-top)/1000+' mm');
-  for(let x=23000;x<=54000;x+=50)assert.equal(hit(x,152000,4).part,'Subarachnoid space','cisterna magna at '+x)
+  for(let x=23000;x<=54000;x+=50)assert.equal(space(hit(x,152000,4)).part,'Subarachnoid space','cisterna magna at '+x)
 }
 for(const sex of [0,1]){
   E.setSex(sex);E.setPlane(0);

@@ -1,8 +1,8 @@
 // Deep nuclei and ventricular continuity, in mm.
-const assert=require('node:assert/strict'),{engine}=require('./lib'),E=engine();
+const assert=require('node:assert/strict'),{engine,space}=require('./lib'),E=engine();
 // From the velum interpositum past the pineal gland to the gap between the tectum and vermis.
 function cistern(){
-  const at=(x,y,p=4)=>E.identify(1000*x,1000*y,p),SAS='Subarachnoid space',front=new Set(),behind=new Set();
+  const at=(x,y,p=4)=>space(E.identify(1000*x,1000*y,p)),SAS='Subarachnoid space',front=new Set(),behind=new Set();
   const roof=[[-5,73.87],[-2,72.2],[3,70.65],[9,70.4],[12,70.85],[15,72.1]],
     way=[[16,73.5],[19,79],[21.6,82.15],[22.5,83.3],[24.5,83.8],[27.5,85.7],[27,91],
       [29.7,96],[29.7,98],[31,100],[31,103],[29.3,106],[29.7,109],[31.5,112],[32.8,114]];
@@ -109,7 +109,7 @@ for(const sex of [0,1]){
       assert.notEqual(at(x,y,p).part,'Capsule','capsule crossing the stalk at '+x+', '+y);
     for(const s of [-1,1]){
       let y=86+2.5*s;
-      while(Math.abs(y-86)>1&&at(22.5,y,p).part==='Subarachnoid space')y-=0.004*s;
+      while(Math.abs(y-86)>1&&space(at(22.5,y,p)).part==='Subarachnoid space')y-=0.004*s;
       assert.equal(at(22.5,y,p).part,'Capsule')
     }
   }

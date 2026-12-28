@@ -1,5 +1,5 @@
 // Sagittal disc and the projected nerve to the optic chiasm. Run after build.js.
-const assert=require('node:assert/strict'),{engine,BUILD,rng}=require('./lib');
+const assert=require('node:assert/strict'),{engine,BUILD,rng,space}=require('./lib');
 const E=engine(BUILD,1,0),at=(x,y,p=1)=>E.identify(x*1000,y*1000,p);
 const path=[[-61.95,118],[-58,118],[-55,117.83],[-50,117],[-41,114.5],[-35,111.4],[-28,106.5],[-23.5,104],[-18,101.8]];
 for(const sex of [0,1]){
@@ -61,7 +61,7 @@ for(const sex of [0,1]){
       const k=(x+35)/7,y=111.4-4.9*Math.min(1,k)-Math.max(0,x+28)*0.5556;let r=500;while(r<1900&&!(at(x,y+side*r/1000,p).part==='Pia mater'))r+=8;
       while(at(x,y+side*r/1000,p).part==='Pia mater')r+=4;
       const q=at(x,y+side*(r+50)/1000,p);
-      assert(q.part==='Subarachnoid space'||q.part==='Arachnoid trabecula','the way out of the sheath at '+x+', side '+side+': '+q.organ+' / '+q.part)}
+      assert(space(q).part==='Subarachnoid space','the way out of the sheath at '+x+', side '+side+': '+q.organ+' / '+q.part)}
     for(const side of [-1,1])for(let r=1.1;r<1.4;r+=0.004)assert.notEqual(at(-61.045,118+side*r,p).part,'Subarachnoid space')}
   for(const [x,y] of [[-55,117.83],[-41,114.5],[-31,108.65]])for(const side of [-1,1]){
     let n=0,dark=0;

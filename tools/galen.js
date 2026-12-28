@@ -1,5 +1,5 @@
 // Great cerebral vein and straight sinus in the sagittal section, in µm.
-const assert=require('node:assert/strict'),{engine,blood}=require('./lib'),E=engine(undefined,1);
+const assert=require('node:assert/strict'),{engine,blood,space}=require('./lib'),E=engine(undefined,1);
 const at=(x,y,p=1)=>E.identify(x,y,p),vein='Great cerebral vein',sinus='Straight sinus';
 const way=[[23600,81700],[27000,81900],[31000,82600],[33700,84200],[35600,86400],
   [44000,93100],[54000,100800],[64000,108600],[76500,118600]];
@@ -17,7 +17,7 @@ for(const sex of [0,1]){
   // From the splenium to the pineal gland the vein lies free in CSF.
   const layers=[];
   for(let y=76000;y<=86000;y+=20){
-    const q=at(24500,y,8),n=q.part==='Subarachnoid space'?'CSF':q.organ;
+    const q=space(at(24500,y,8)),n=q.part==='Subarachnoid space'?'CSF':q.organ;
     if(layers.at(-1)!==n)layers.push(n)
   }
   assert.deepEqual(layers,['Corpus callosum','Fornix','CSF',vein,'CSF','Pineal gland']);
@@ -42,7 +42,7 @@ for(const sex of [0,1]){
     for(const [x,y,w,wall] of [[27000,81900,90,['Tunica intima','Tunica media','Adventitia']],[44000,93100,650,['Dura mater']]]){
       const z=edge(x,y,s),seq=[];
       for(let d=1;d<=w;d+=0.5){
-        const q=at(x,z+s*d,0.5);
+        const q=space(at(x,z+s*d,0.5));
         if(q.part==='Dura mater')assert.equal(q.organ,'Tentorium cerebelli');
         if(seq.at(-1)!==q.part)seq.push(q.part)
       }

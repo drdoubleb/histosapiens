@@ -1,5 +1,5 @@
 // Follow tissue boundaries in the combined cases. All distances are in µm.
-const assert=require('node:assert/strict'),{engine}=require('./lib.js'),E=engine();
+const assert=require('node:assert/strict'),{engine,space}=require('./lib.js'),E=engine();
 function layers(x,y,dx,dy,n,px){
   const out=[];
   for(let i=0;i<n;i++){
@@ -248,7 +248,7 @@ for(const sex of [0,1]){
   const spared=()=>[at(-13350,62580),at(-78400,702043),at(-56300,688000),at(-69000,693000),at(76000,680000)];
   E.setPathology('');
   const control=spared();
-  assert.equal(at(-17000,12560).part,'Subarachnoid space');
+  assert.equal(space(at(-17000,12560)).part,'Subarachnoid space');
   assert.equal(at(-13350,62673).part,'Lateral ventricle');
   assert.equal(at(-78290,702885).part,'Proximal tubule');
   assert.equal(at(-62001,683800).part,'Adrenal medulla');
