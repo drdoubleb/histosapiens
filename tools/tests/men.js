@@ -57,7 +57,18 @@ for(const sex of [0,1]){
       E.setStain(mode);
       brown(-22401,264799,true);brown(-22404,264796,false);brown(-27462,264892,false);
       brown(24998,275568,true);brown(-22481,264943,false);
-      brown(-62001,683801,mode==='chga')
+      brown(-62001,683801,mode==='chga');
+      // Cross four interfaces between tumor cells, clear of nuclei. The
+      // brown granules vary over 2 µm without a sudden step at the border.
+      for(const [x,y] of [[-22481,264835],[-22422,264785],[-22335,264825],[-22395,264807]]){
+        let prev=point(x-1,y).rgb[1],lo=prev,hi=prev,jump=0;
+        for(let i=1;i<=100;i++){
+          const {part,rgb:[,g]}=point(x-1+i/50,y);
+          assert.match(part,/tumor nests/);
+          jump=Math.max(jump,Math.abs(g-prev));lo=Math.min(lo,g);hi=Math.max(hi,g);prev=g
+        }
+        assert(jump<15&&hi-lo>8,mode+' at '+[x,y]+' step '+jump+' range '+(hi-lo))
+      }
     }
     E.setStain('congo');
     const red=point(-22481,264943).rgb;
