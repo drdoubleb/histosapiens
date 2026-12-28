@@ -45,10 +45,9 @@ const beside=(c,f)=>c.L.filter(g=>g!==f&&g.lim>0&&Math.hypot(g.x-f.x,g.y-f.y)<1.
   assert(spread(L.map(f=>f.r))<0.16,'fibers of one size');
   between(share(L,f=>f.t===0),0.40,0.50,'slow fibers');
   assert(L.every(f=>f.st===HEALTHY));
-  // Nuclei lie at the edge, and fewer than one fiber in thirty has one inside.
+  // Nuclei lie at the edge. Of all the fibers in the block, fewer than 3% have one inside.
   assert(share(L,f=>f.nuc.length/6>=2)>0.97);
-  const inner=f=>{for(let q=0;q<f.nuc.length;q+=6)if(Math.hypot(f.nuc[q],f.nuc[q+1])<0.6*f.r)return true;return false};
-  assert(share(L,inner)<0.033);
+  use('');between(ev(`(()=>{let n=0,d=0;for(const c of myAll)if(c.keep){const F=myFibers(c);for(let i=0;i<F.n;i++){n++;d+=F.deep[i]}}return d/n})()`),0.01,0.03,'fibers with an internal nucleus');
   between(mean(fibers('').map(c=>new Set(c.cap.filter((_,k)=>k%4===0)).size/c.L.length)),1.2,1.7,'capillaries to a fiber');
   // Slow and fast fibers are mixed.
   const like=mean(fibers('').flatMap(c=>c.L.filter(f=>f.t===0).map(f=>beside(c,f)).filter(N=>N.length).map(N=>share(N,g=>g.t===0))));

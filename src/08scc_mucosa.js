@@ -127,9 +127,9 @@ function sccBend(x,y,u,v,d,sh){
 // The share of the fibres that survives at a point, d um from the nearest nest.
 function sccFibers(x,y,u,v,px,d,sh){
   sccBend(x,y,u,v,d,sh);
-  const X=sbX,Y=sbY,w=vnoise(X/1300,Y/1300,471),
-    a=w<0.36?Y:X,b=w<0.36?-X:Y,
-    across=muscleRow(a,b,true),i=floor(across/54),p=across-i*54,
+  const X=sbX,Y=sbY,w=vnoise(X/1300,Y/1300,471),a=w<0.36?Y:X,b=w<0.36?-X:Y;
+  musPlain=1;const across=muscleRow(a,b,true);musPlain=0;
+  const i=floor(across/54),p=across-i*54,
     gap=mn(abs(p-(h2(i,0,24)-0.5)*19.44),abs(54-p+(h2(i+1,0,24)-0.5)*19.44)),
     width=sbS*(8+16*vnoise(a/67,b/57,9515)),
     cleft=w<0.68?sstep(width+8,width-4,gap)*sstep(0,0.70,sbS):0,

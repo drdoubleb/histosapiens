@@ -183,6 +183,7 @@ function muscleSpindle(x,y,px){
 // slender ones between them.
 const MSW=54,MSD=430;            // um: the width of a fibre, and how far the push of a septum reaches
 let musN=0,musH=0,musK=0;           // the nearest septum: um from its middle, half its width here, and the border it lies on
+let musPlain=0;                  // 1 for the small interwoven bundles of the tongue, which have their perimysium round them and no septa within
 const musV=new Float64Array(6),musA=new Float64Array(6),musR=new Float64Array(6),musS=new Float64Array(6),musB=new Int32Array(6);
 // The place across the fibres, in units of um in which they are all evenly wide: border k lies at muscleEdge(k). fine: whether that place is
 // wanted, or only the septum. far: leave out the narrow septa, which are too thin to see.
@@ -198,6 +199,7 @@ function muscleBend(k,x,y,s){
 function muscleWave(t,k,s){const i=floor(t),a=t-i,p=h2(i,k,s);return p+(h2(i+1,k,s)-p)*a*a*(3-2*a)}
 function muscleRow(u,v,fine,far){
   v+=44*(muscleBend(0,u/700,v/260,23)-0.5)+260*(muscleBend(1,u/4400,v/3300,1435)-0.5);
+  if(musPlain){musH=0;musN=1e6;return v}
   let n=0;
   for(let z=0;z<(far?1:2);z++){
     const N=z?19:43,L=z?8700:16000,R=z?MSD*0.5:MSD,w=N*MSW,m=floor(v/w),r=v-m*w;
