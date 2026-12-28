@@ -1,7 +1,7 @@
 // Check the mapped folds against the built renderer. Positions are in mm.
-const assert=require('node:assert/strict'),{engine}=require('./lib');
+const assert=require('node:assert/strict'),{engine,space}=require('./lib');
 const E=engine(),[organs]=require('../src/viewer/landmarks.json');
-const csf='Subarachnoid space',at=(x,y,p=16)=>E.identify(1000*x,1000*y,p);
+const csf='Subarachnoid space',at=(x,y,p=16)=>space(E.identify(1000*x,1000*y,p));
 const layers=['I','II','III','IV','V','VI'].map(n=>'Layer '+n);
 for(const sex of [0,1])for(const plane of [0,1]){
   E.setPlane(plane);E.setSex(sex);

@@ -81,7 +81,7 @@ register([
       {id:'kupffer-cell',t:"Kupffer cell",x:-90.27,y:619.05,w:70,pl:0,
         s:"This swollen macrophage lies in a sinusoid with a group of yeasts in its cytoplasm. Its nucleus is pushed to one side. Switch to GMS to confirm the organisms."}
     ]},
-  {id:'naegleria',name:'Naegleria fowleri meningoencephalitis',short:'Naegleria',type:'Infections',system:'Nervous',stains:['naegleria','giemsa'],
+  {id:'naegleria',name:'Naegleria fowleri meningoencephalitis',short:'Naegleria',type:'Infections',system:'Nervous',stains:['naegleria','giemsa'],compareWith:'bacterial-meningitis',compareLabel:'Naegleria',
     aliases:'PAM primary amebic amoebic meningoencephalitis Naegleria fowleri free-living ameba amoeba trophozoite brain-eating purulent meningitis cribriform plate olfactory nerve',
     summary:'Trace primary amebic meningoencephalitis from the olfactory mucosa, through the cribriform plate, to the base of the frontal lobe. The immunostain and Giemsa separate the amebae from macrophages.',
     stops:[
@@ -93,8 +93,8 @@ register([
         s:"The immunostain marks amebae in brown along the nerve as it crosses the bone. This is the direct route from the nose to the subarachnoid space."},
       {id:'frontal-base',t:"Base of the frontal lobe",site:"Frontal lobe",x:-60,y:97,w:18000,pl:1,
         s:"Purulent exudate fills the subarachnoid space and extends into a sulcus. The cortex above it is pale and swollen with patches of hemorrhage. The olfactory bulb lies outside this section."},
-      {id:'purulent-exudate',t:"Purulent meningitis",x:-60.0958,y:94.9019,w:170,pl:1,
-        s:"Neutrophils and fibrin dominate the exudate. Look among them for larger, rounded cells with a single dark dot in a clear nucleus. These amebae are easy to mistake for macrophages."},
+      {id:'purulent-exudate',t:"Pus with amebae",x:-60.0958,y:94.9019,w:170,pl:1,
+        s:"Neutrophils and fibrin dominate the exudate. Look among them for larger, rounded cells with a single dark dot in a clear nucleus. These amebae are easy to mistake for macrophages. Select Bacterial to see the same neutrophils without them."},
       {id:'perivascular-trophozoites',t:"Amebae around a vessel",x:-60.0175,y:93.637,w:130,pl:1,
         s:"Trophozoites collect in the widened space around a small cortical vessel. There is little inflammation here despite the large number of organisms."},
       {id:'trophozoite',t:"Trophozoite",x:-60.038,y:93.6545,w:42,pl:1,

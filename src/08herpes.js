@@ -90,15 +90,16 @@ function hvMeninges(x,y,px){
   if(g<0||g>340)return false;
   const load=hvMenLoad(X,Y,g);
   if(!load)return false;
-  const n=px<60?vnoise(x/90,y/90,144):0;
-  oE+=(px<60?mix(CSE,0.3*sstep(0.62,0.7,n),det(px,10,60)):CSE)+0.05*load;
+  csfVessels(x,y,px);
+  if(px<40&&lmFind(x,y)<0)return true;   // (inside a vessel)
+  oE+=0.05*load;
   const w=det(px,1.6,6.5),m=0.30*vnoise(x/85,y/60,9080);
   oH+=(1-w)*load*m*0.85;
   if(load>0.4)gLab=HVL+'inflamed leptomeninges';
   if(!w)return true;
   voro(x,y,8.4,0.7,9081);
   const i=vI,j=vJ,dx=vDx,dy=vDy,G=sdf(S.cortex.pia,(x-dx)/1000,(y-dy)/1000)*1000;
-  if(G>4&&h2(i,j,9082)<hvMenLoad((x-dx)/1000,(y-dy)/1000,G)*(0.12+0.95*vnoise((x-dx)/85,(y-dy)/60,9080)*sstep(0.35,0.7,vnoise((x-dx)/85,(y-dy)/60,9080)))){
+  if(G>4&&lmFind(x-dx,y-dy)>3&&h2(i,j,9082)<hvMenLoad((x-dx)/1000,(y-dy)/1000,G)*(0.12+0.95*vnoise((x-dx)/85,(y-dy)/60,9080)*sstep(0.35,0.7,vnoise((x-dx)/85,(y-dy)/60,9080)))){
     const r=mn(2.3+0.45*h2(i,j,9083),cellInr(i,j,8.4,0.7,9081));
     if(r>1.7){oH+=w*nucl(dx,dy,r,r*0.93,1,0,px,2.4,0.12);if(nM>0.5)gLab='Lymphocyte'}
   }

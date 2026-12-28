@@ -856,7 +856,7 @@ function buildCoronal(){
   // fornix, and the third ventricle between the two thalami. Lateral to each thalamus the internal capsule runs down to the cerebral peduncle; then the
   // globus pallidus and putamen, the claustrum, and the insula in the depth of the lateral fissure. The caudate lies in the wall of the lateral ventricle.
   const wm=n=>(x,y,px)=>{whiteM(x,y,px);gLab=n};
-  both(s=>NEW(add('Substantia nigra',EL(s*5.2,103.2,1.3,4.2,s*-0.3,2),0,deepGrey,{k:4})));
+  both(s=>{const o=NEW(add('Substantia nigra',EL(s*5.2,103.2,1.3,4.2,s*-0.3,2),0,nigraC));if(s>0)S.nigC=o.sh});
   both(s=>NEW(add('Cerebral peduncle',EL(s*9.8,105.5,4.6,7,s*-0.25,2),0,wm('Corticospinal and corticopontine fibres'))));
   // The floor of the third ventricle: hypothalamus, with the mammillary bodies in front of the midbrain.
   both(s=>NEW(add('Mammillary body',EL(s*2.3,100.3,1.9,1.9,0,2),0,deepGrey,{k:3})));
@@ -976,7 +976,7 @@ function buildCoronal(){
   both(s=>NEW(add('Fimbria',s<0?mirS(fim):fim,0,wm('White matter'))));
   both(s=>NEW(add('Hippocampus',s<0?mirS(bodyHP):bodyHP,0,adHippocampus,
     {ca,dg,horn:wide,cleft,path:'alzheimers',ad:true})));
-  both(s=>NEW(add('Hippocampus',s<0?mirS(bodyHP):bodyHP,0,hippocampus,{ca,dg,horn,cleft})));
+  both(s=>NEW(add('Hippocampus',s<0?mirS(bodyHP):bodyHP,0,hippocampusCase,{ca,dg,horn,cleft})));
   NEW(add('Third ventricle',ST([[0,69.6],[0,74],[0,81],[0,88]],radS([0.92,0.62,0.87,0.55]),2,true),0.022,ventricle,{lum:'Third ventricle'}));
   // The thalamus in parts (u to the side and v downward along the axes of its oval): the internal medullary lamina wraps the mediodorsal nucleus and
   // forks round the anterior nucleus; the reticular nucleus is a shell on the lateral side, outside the external medullary lamina.
@@ -999,7 +999,7 @@ function buildCoronal(){
     [29.6,80.1],[28.4,83.9],[25.9,86.8],[22.1,84.1],[21.7,81.5]],s),2),0,deepGrey,{k:2,pt:gpPt})));
   both(s=>NEW(add('Putamen',SP(sgn([[26,74.9],[29.2,69.2],[32.4,65.7],[34.6,65.8],[36.2,70.1],
     [36,76.8],[34.3,82.3],[30.2,86.3],[26,87.4],[24.7,85.2]],s),2),0,deepGrey,{k:1})));
-  both(s=>NEW(add('Claustrum',ST(sgn([[37.6,67],[38.6,77],[37.4,87]],s),0.45,2),0,deepGrey,{k:3})));
+  both(s=>{const o=NEW(add('Claustrum',ST(sgn([[37.6,67],[38.6,77],[37.4,87]],s),0.45,2),0,deepGrey,{k:3}));if(s>0)S.claustrum=o.sh});
   const cerebralOutline=crSpline(mirrorHalf([[0,13.3],[34.5,15.2],[54,33.8],[63.8,70],[62.6,100],[49,112.5],[28,109],[13,111.5],[0,113]]),true,1.2);
   // Coronal section at the thalamus. The longitudinal fissure reaches the
   // callosal body. The main sulci have counterparts across the midline,
@@ -1056,6 +1056,11 @@ function buildCoronal(){
     }
   }
   bank(1);bank(-1);
+  // A branch of the middle cerebral artery (M2) over each insula, cut across where the lateral fissure widens in its depth.
+  const mca=[1,-1].map(s=>{
+    const p=[];for(let k=0;k<110;k++){const a=k/110*TAU,r=1+0.012*sin(3*a+s)+0.008*sin(5*a),x=0.84*r*cos(a),y=0.79*r*sin(a);p.push(s*45.95+0.92*x-0.39*s*y,78.72+0.12*s+0.39*s*x+0.92*y)}
+    return NEW(add('Middle cerebral artery',mkShape(p,1.2,0.05,true),0.185,vessel,{art:true,w:185,intracranial:true,xs:true}))});
+  S.lmC=[[stemC.sh,0],[cbSh,0],[mirS(cbSh),0],[S.callosum,0],[bodyHP,0],[mirS(bodyHP),0],[mca[0].sh,0.21],[mca[1].sh,0.21]];
   addRddDura();
   addMeningioma();
   addTscBrain();
@@ -1063,6 +1068,8 @@ function buildCoronal(){
   NEW(add('Cerebrum',mkShape(ellP(-2,51,48,24,0),2,0.85),0,gbmMass,{path:'gbm'}));
   NEW(add('Cerebrum',EL(-48.7,44.5,2.39,2.17,0.58,0.6),0.32,melBrain,{path:'mel'}));
   const cerebral=mkShape(cerebralOutline,6,0.7),pia=foldedPia(cerebralOutline,cl);
+  addCaa();addInfarcts(mca[0]);
+  NEW(add('Cerebrum',cerebral,0,hypoxicCerebrum,{pia,motor:true,path:'global-ischemia'}));
   NEW(add('Cerebrum',cerebral,0,adCerebrum,{pia,motor:true,path:'alzheimers',ad:true}));
   NEW(add('Cerebrum',cerebral,0,hvCerebrum,{pia,motor:true,path:'hsv'}));
   S.cortex=add('Cerebrum',cerebral,0,cerebrum,{pia,motor:true});

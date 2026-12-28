@@ -8,9 +8,19 @@ The main neurons in **CA1–CA3** are pyramidal cells. A section through the som
 
 Search for **CA1** and **CA3**. In each field, the longer profiles tend to point towards stratum radiatum. Their orientation follows the bend of Ammon’s horn. Follow the pyramidal layer into the hilus of the dentate gyrus, where the orientation is less regular. The slide uses **CA4** for this hilar continuation of the pyramidal layer. The distinction from CA3 varies between atlases. In the surrounding polymorphic layer, the slide also shows scattered mossy cells and interneurons. The densely packed **dentate granule cells** are much smaller and rounder.
 
-Each column below shows the earlier slide above and the revised slide below, at the same field width. The third column shows a different population. In the substantia nigra, the brown pigment granules lie in the cytoplasm around the nucleus.
+Each column below shows the earlier slide above and the revised slide below, at the same field width. The third column shows a different population. In the substantia nigra, the brown pigment granules lie in the cytoplasm around the nucleus. (The nigra has since been [redrawn](#vessels-of-the-brain-and-pigmented-nuclei).)
 
 ![Comparison of pyramidal profiles in CA1 and CA3 and pigmented neurons of the substantia nigra](cells.webp)
+
+## Vessels of the brain and pigmented nuclei
+
+Search for **Leptomeningeal artery** and **Leptomeningeal vein** in the coronal section. They lie in the subarachnoid space over the gyri and deep in the sulci, with fine strands of the arachnoid between them. The artery has a wavy elastic lamina and rows of muscle. The vein is wider for its thin wall. Search for **Cortical arteriole** to follow a small vessel from the pia down through the layers. The narrow clear zone beside it is the **Virchow–Robin space**.
+
+The neurons of the **substantia nigra** are large and lie in groups in the pars compacta. Dark brown neuromelanin fills one side of the cell and pushes the pale nucleus to the other. Few pigmented cells lie in the pars reticulata next to the crus. The **locus coeruleus**, a slender column in the upper pons, is new. Its cells hold less pigment.
+
+![Earlier slide above and revised slide below, showing vessels over the gyri, a sulcus, an arteriole entering the cortex, the nigra in two sections and the locus coeruleus](brain-vessels.webp)
+
+These vessels are the ones that change in [cerebral amyloid angiopathy](../pathology/README.md#cerebral-amyloid-angiopathy) and lie in pus in [bacterial meningitis](../pathology/README.md#bacterial-meningitis). The pigmented neurons are those lost in [Parkinson’s disease](../pathology/README.md#parkinsons-disease-and-dementia-with-lewy-bodies). Vessels around the brainstem and cerebellum are left out, apart from the basilar artery and the great cerebral vein.
 
 ## Cerebellum and ventricular system
 

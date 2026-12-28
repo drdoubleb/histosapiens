@@ -9,6 +9,7 @@ function atheromaSites(){
       o.name==='Abdominal aorta'?aorticPlaque:null;
     if(profile)ORG.splice(i,0,{name:o.name,sh:o.sh,ext:0.0024,fn:athPlaque,
       path:'athero',nameAt:o.nameAt,xs:o.xs,profile})
+    if(profile===carotidPlaque)ORG.splice(i,0,{name:o.name,sh:o.sh,ext:0,fn:carotidClot,path:'acute-infarct',nameAt:o.nameAt});
   }
 }
 // Each profile leaves distances in microns. Z is depth from the new
@@ -41,9 +42,10 @@ function coronaryPlaque(x,y,base){
 }
 // Long sections. Stay on the outer bank of the carotid bulb, clear of
 // the flow divider. On the infrarenal aorta follow the opposite bank.
+function carotidRise(t){return bump(t,0,5180)*(1260+98*sin(t/476)+64*cos(t/244))}
 function carotidPlaque(x,y,base){
   if(x<39800||y<217000||y>229000)return false;
-  const t=y-222600,h=bump(t,0,5180)*(1260+98*sin(t/476)+64*cos(t/244));
+  const t=y-222600,h=carotidRise(t);
   if(h<base||h<0.01)return false;
   athZ=h-base;athS=y;athTX=0.12+0.46*sin(t/1660);athTY=1;
   athCore=sMin(athZ-191-66*sin(t/440),base-180,356);

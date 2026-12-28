@@ -4,7 +4,7 @@
 // of white (tvK) and a name for each. A neuron is classified at its centre, so it is drawn whole or not at all; where grey and white meet they
 // interlock in strands at high power and blend at low power.
 let tvT=0;
-let tvM=0;        // grey: 0 ordinary, 1 motor (large multipolar neurons), 2 small-celled, 3 pigmented, 4 large neurons that are not motor
+let tvM=0;        // grey: 0 ordinary, 1 motor (large multipolar neurons), 2 small-celled, 3 the substantia nigra, 4 large neurons that are not motor, 5 the locus coeruleus
 let tvK=0;        // white: 0 as elsewhere, 1 fibres running across the section, 2 fibres cut across
 let tvLg=null;
 let tvLw=null;
@@ -29,9 +29,11 @@ function whiteK(x,y,px,k){
 }
 function tvCell(x,y){voro(x,y,46,0.9,113);if(h2(vI,vJ,114)<0.62&&vF<16.5){ncX=x-vDx;ncY=y-vDy;return true}return false}   // as nearCell, with room for the tips of the largest neurons
 function tvGrey(x,y,px,kind,lab){
-  if(kind===3){deepGrey(x,y,px,0,SNO);if(gLab==='Neuropil'||gLab==='Grey matter')gLab=lab;return}
+  if(kind===3){snBody(x,y,px,1+snC,gPl===2?lab+(snC>0.5?' · pars compacta':' · pars reticulata'):snPart(1+snC));return}
+  if(kind===5){snBody(x,y,px,3,lab);return}
   cortexG(x,y,px,kind===2?500:1200);
   if(gLab==='Cerebral cortex')gLab=lab;else if(gLab==='Pyramidal neuron')gLab='Neuron';
+  if(lbMode&&stainMode==='asyn'&&gPl===2)lewyThreads(x,y,px,y>40000?0.62*lewyVagus(x,y):lab==='Reticular formation'?0.07:0)
 }
 // A large multipolar neuron may stand here: 2 inside its body, 1 close beside it, 0 elsewhere. Its measures are left in mnR, mnF, mnDx, mnDy.
 function bigCell(x,y){
@@ -88,7 +90,8 @@ function midbrainK(qx,qy,o){
   const ml=segD(a+0.085*v*v,v,8.55,1.95,11.75,-2.1);
   tvP(tvE(ml/(0.68*w),0.12),0,'Medial lemniscus',2);
   const rc=v-6.4+0.33*(a-4)+0.026*(a-8)*(a-8)+2*(w-1),base=sstep(1.65,2.7,a);
-  tvP(base*sstep(-2,-1.45,rc),1,'Substantia nigra',3);
+  snC=sstep(-0.72,-1.08,rc+0.35*(vnoise(qx/540,qy/540,8756)-0.5));   // (the pars compacta lies dorsally)
+  tvP(base*sstep(-2.35,-1.85,rc),1,'Substantia nigra',3);
   tvP(base*sstep(-0.24,0.28,rc),0,'Crus cerebri',2);
   if(a<3.6&&v>-1){
     const d=abs(a-1.35-0.51*v+0.07*v*v+0.75*(w-1));

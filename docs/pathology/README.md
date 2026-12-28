@@ -16,7 +16,7 @@ Each finding opens in H&E or the stain that shows its teaching point. On a phone
 
 ![The invasive mole in p57, the stain and diagnosis menus, and the partial mole at the same magnification](guided-stains.jpg)
 
-The [multiple endocrine neoplasia](#multiple-endocrine-neoplasia), [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [Graves disease](#graves-disease), [aplastic anemia](#aplastic-anemia), [lymph node](#reactive-follicular-hyperplasia), [histiocytic](#histiocytic-neoplasms), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [urothelial carcinoma](#urothelial-carcinoma-at-four-sites), [cervical squamous lesions](#cervical-squamous-lesions), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [hydatidiform mole](#hydatidiform-moles), [uterine trophoblast](#uterine-trophoblast) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. The atypical lipomatous tumor also has [dual-color MDM2 FISH](#atypical-lipomatous-tumor--well-differentiated-liposarcoma). The AL amyloidosis and medullary thyroid carcinoma cases include Congo red and polarized views. There are stains for the organisms in [infective endocarditis](#mitral-valve-masses), [tuberculosis](#pulmonary-tuberculosis), [giardiasis](#giardiasis), [*Helicobacter* gastritis](#helicobacter-pylori-gastritis), [histoplasmosis](#histoplasmosis), [*Naegleria* meningoencephalitis](#naegleria-fowleri-meningoencephalitis) and [herpes simplex](#herpes-simplex). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
+The [multiple endocrine neoplasia](#multiple-endocrine-neoplasia), [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [Lewy body disease](#parkinsons-disease-and-dementia-with-lewy-bodies), [amyloid angiopathy](#cerebral-amyloid-angiopathy), [cerebral infarct](#cerebral-infarct), [Graves disease](#graves-disease), [aplastic anemia](#aplastic-anemia), [lymph node](#reactive-follicular-hyperplasia), [histiocytic](#histiocytic-neoplasms), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [urothelial carcinoma](#urothelial-carcinoma-at-four-sites), [cervical squamous lesions](#cervical-squamous-lesions), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [hydatidiform mole](#hydatidiform-moles), [uterine trophoblast](#uterine-trophoblast) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. The atypical lipomatous tumor also has [dual-color MDM2 FISH](#atypical-lipomatous-tumor--well-differentiated-liposarcoma). The AL amyloidosis, cerebral amyloid angiopathy and medullary thyroid carcinoma cases include Congo red and polarized views. There are stains for the organisms in [infective endocarditis](#mitral-valve-masses), [tuberculosis](#pulmonary-tuberculosis), [giardiasis](#giardiasis), [*Helicobacter* gastritis](#helicobacter-pylori-gastritis), [histoplasmosis](#histoplasmosis), [bacterial meningitis](#bacterial-meningitis), [*Naegleria* meningoencephalitis](#naegleria-fowleri-meningoencephalitis) and [herpes simplex](#herpes-simplex). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
 
 ## Mitotic figures
 
@@ -263,6 +263,70 @@ Both polyps show low-grade dysplasia confined to the mucosa. Compare the orderly
 
 ![H&E, amyloid-β and phospho-tau at a tangle, neuropil threads, cortical deposits, a diffuse plaque and a neuritic plaque](alzheimers-stains.webp)
 
+Three other diseases belong to the same comparison. Use **AD**, **DLB**, **PD** and **CAA** to ask where the protein lies in each.
+
+## Parkinson’s disease and dementia with Lewy bodies
+
+Start in the transverse midbrain with [Parkinson’s disease](https://www.drdoubleb.com/histosapiens/#case=parkinson&finding=substantia-nigra). In **Normal**, a brown band runs behind each cerebral crus. Here it has almost faded. [Closer up](https://www.drdoubleb.com/histosapiens/#case=parkinson&finding=neuronal-loss), scattered pigmented neurons remain where there were crowded groups, and small glial nuclei fill the space. The [locus coeruleus](https://www.drdoubleb.com/histosapiens/#case=parkinson&finding=locus-coeruleus) of the pons loses neurons as well.
+
+![Normal midbrain, nigral neurons and locus coeruleus above. Parkinson’s disease below, with a Lewy body and pigment in a macrophage](parkinson.webp)
+
+A [Lewy body](https://www.drdoubleb.com/histosapiens/#case=parkinson&finding=lewy-body) of the brainstem has a dense pink core and a pale halo, and it pushes the neuromelanin aside. When a neuron dies its pigment [stays in the tissue](https://www.drdoubleb.com/histosapiens/#case=parkinson&finding=free-pigment), often inside a macrophage. α-Synuclein marks inclusions and neurites in the [nigra](https://www.drdoubleb.com/histosapiens/#case=parkinson&finding=nigral-synuclein&stain=asyn) and in the [dorsal nucleus of the vagus](https://www.drdoubleb.com/histosapiens/#case=parkinson&finding=vagal-lewy-body&stain=asyn). Neuromelanin is brown on every stain, so look for its coarse grains. [Compare midbrains with and without Parkinson’s disease.](https://pmc.ncbi.nlm.nih.gov/articles/PMC5685546/figure/F2)
+
+Open the [cingulate cortex](https://www.drdoubleb.com/histosapiens/#case=dlb&finding=cingulate-cortex&stain=asyn) and switch between **DLB** and **PD**. Cortical Lewy bodies lack the halo and are [easy to miss on H&E](https://www.drdoubleb.com/histosapiens/#case=dlb&finding=cortical-lewy-body). The immunostain finds them and shows threads between the cells. In the hippocampus, [neurites crowd CA2](https://www.drdoubleb.com/histosapiens/#case=dlb&finding=ca2-neurites&stain=asyn) while its neurons survive. At [one field of the temporal cortex](https://www.drdoubleb.com/histosapiens/#case=dlb&finding=amyloid-plaques&stain=abeta), select **AD** to compare the plaques that often accompany Lewy body dementia with those of Alzheimer’s disease.
+
+![Cortical Lewy bodies, one inclusion and neurites in CA2, in H&E and α-synuclein](lewy-synuclein.webp)
+
+![Normal nigra above. Below, dementia with Lewy bodies, with milder loss than in Parkinson’s disease and a Lewy body](dlb.webp)
+
+The brainstem looks alike in the two diseases. The order in which dementia and parkinsonism appear separates them. In this example of Parkinson’s disease the neocortex is spared, but Lewy bodies can spread there too.
+
+## Cerebral amyloid angiopathy
+
+Begin with the vessels. In [this sulcus](https://www.drdoubleb.com/histosapiens/#case=caa&finding=meningeal-arteries), switch to **Normal** to see rows of muscle nuclei in each artery. Amyloid replaces them with a smooth pink wall. In severe disease the wall [splits into two rings](https://www.drdoubleb.com/histosapiens/#case=caa&finding=split-wall), a [vessel within a vessel](https://pmc.ncbi.nlm.nih.gov/articles/PMC6598791/figure/F2). The endothelium remains.
+
+![Normal white matter, sulcus and artery above. Below, a lobar hemorrhage, the edge of the clot and thickened, split arteries](caa.webp)
+
+Follow one artery through [Congo red](https://www.drdoubleb.com/histosapiens/#case=caa&finding=congo-red&stain=congo), [polarized light](https://www.drdoubleb.com/histosapiens/#case=caa&finding=birefringence&stain=polarized) and amyloid-β. The green ring darkens where the fibrils lie along either polarizer. [Mild involvement](https://www.drdoubleb.com/histosapiens/#case=caa&finding=early-amyloid&stain=abeta) starts in the outer wall and leaves muscle inside. An [arteriole](https://www.drdoubleb.com/histosapiens/#case=caa&finding=cortical-arteriole&stain=abeta) carries the amyloid down into the cortex. Select **AD** to see it in plaques instead.
+
+![A severely affected artery, early involvement and a cortical arteriole in H&E, Congo red, polarized light and amyloid-β](caa-stains.webp)
+
+The brittle vessels bleed into the lobes. This [hemorrhage](https://www.drdoubleb.com/histosapiens/#case=caa&finding=lobar-hemorrhage) bends the sulci around it and spares the basal ganglia and thalamus, which hypertensive bleeding favors. [Hemosiderin beside an arteriole](https://www.drdoubleb.com/histosapiens/#case=caa&finding=old-bleed) marks an older, smaller leak. The model leaves out a shift of the midline.
+
+## Cerebral infarct
+
+This case follows a clot from the neck to the brain. A [layered thrombus](https://www.drdoubleb.com/histosapiens/#case=acute-infarct&finding=carotid-thrombus) lies on a plaque in the left internal carotid artery. At the center of the next field the [fibrous cap has ruptured](https://www.drdoubleb.com/histosapiens/#case=acute-infarct&finding=ruptured-cap), and [the clot is continuous with the necrotic core](https://pmc.ncbi.nlm.nih.gov/articles/PMC4840562/). A piece of it has lodged in a [branch of the middle cerebral artery](https://www.drdoubleb.com/histosapiens/#case=acute-infarct&finding=embolus) on the insula. Compare the lines of Zahn at both sites.
+
+![Normal arteries above. Below, thrombus on a carotid plaque, the ruptured cap and the embolus](infarct-source.webp)
+
+Use **Acute**, **Subacute** and **Old** to follow [the territory](https://www.drdoubleb.com/histosapiens/#case=acute-infarct&finding=territory), [one gyrus](https://www.drdoubleb.com/histosapiens/#case=acute-infarct&finding=cortex) and the blocked artery over time. The vessels and the outline of the gyri stay in place, so the same field can be compared at every age.
+
+![The territory, the middle cerebral artery and one gyrus in Normal, acute, subacute and old infarcts, and global ischemia](infarct-stages.webp)
+
+| Stage | What to look for |
+| --- | --- |
+| **Acute**, about two days | [Pale, spongy tissue with an abrupt edge](https://www.drdoubleb.com/histosapiens/#case=acute-infarct&finding=sharp-edge), [red neurons](https://www.drdoubleb.com/histosapiens/#case=acute-infarct&finding=red-neurons), [neutrophils around small vessels](https://www.drdoubleb.com/histosapiens/#case=acute-infarct&finding=neutrophils) and [swollen axons](https://www.drdoubleb.com/histosapiens/#case=acute-infarct&finding=white-matter). The number of neutrophils varies between infarcts. |
+| **Subacute**, about three weeks | [Sheets of foamy macrophages and new capillaries](https://www.drdoubleb.com/histosapiens/#case=subacute-infarct&finding=macrophages), with [reactive astrocytes](https://www.drdoubleb.com/histosapiens/#case=subacute-infarct&finding=reactive-astrocytes) around them. The embolus is [being organized](https://www.drdoubleb.com/histosapiens/#case=subacute-infarct&finding=embolus). |
+| **Old**, some years | A [cavity](https://www.drdoubleb.com/histosapiens/#case=old-infarct&finding=cortex) crossed by strands, a [glial scar](https://www.drdoubleb.com/histosapiens/#case=old-infarct&finding=glial-scar), a few [macrophages with hemosiderin](https://www.drdoubleb.com/histosapiens/#case=old-infarct&finding=last-macrophages) and a [recanalized artery](https://www.drdoubleb.com/histosapiens/#case=old-infarct&finding=embolus). |
+
+![Normal cortex and white matter above. Below, the edge of the acute infarct, red neurons, neutrophils and swollen white matter](infarct-acute.webp)
+
+At every stage a [thin strip beneath the pia](https://www.drdoubleb.com/histosapiens/#case=subacute-infarct&finding=spared-layer) survives because the meninges supply it. In a small biopsy, sheets of macrophages can be mistaken for a tumor. Switch to [CD163](https://www.drdoubleb.com/histosapiens/#case=subacute-infarct&finding=macrophage-stain&stain=cd163) to confirm what they are.
+
+![Normal tissue above. Below, foamy macrophages, the surviving molecular layer and reactive astrocytes in the subacute infarct](infarct-subacute.webp)
+
+![Normal tissue above. Below, the shell of cortex, the glial scar and macrophages with hemosiderin in the old infarct](infarct-old.webp)
+
+The model leaves out the swelling that narrows the sulci and can shift the midline in the first days, and the later shrinkage of the hemisphere. The carotid plaque keeps its intact cap in the subacute and old cases.
+
+## Global hypoxic–ischemic brain injury
+
+When blood stops flowing to the whole brain, for example in a cardiac arrest after an accident, damage depends on the type of neuron. Start with [the hippocampus](https://www.drdoubleb.com/histosapiens/#case=global-ischemia&finding=ca1). The upper limb of the pyramidal layer is purple. The lower limb, CA1, has turned pink because nearly all its neurons are [shrunken and red](https://www.drdoubleb.com/histosapiens/#case=global-ischemia&finding=red-neurons). Follow the band to the [border with CA2](https://www.drdoubleb.com/histosapiens/#case=global-ischemia&finding=ca2-border), where the change stops within a fraction of a millimeter. In human brains CA1 neurons can take [several days to die](https://link.springer.com/article/10.1007/BF00304636). Here the patient lived about a week.
+
+![Normal tissue above. Below, loss of CA1, red neurons, the border with CA2, Purkinje cells and laminar necrosis](global-ischemia.webp)
+
+Look for the same selective loss in the [Purkinje cells](https://www.drdoubleb.com/histosapiens/#case=global-ischemia&finding=purkinje-cells) and in the middle layers of the cortex. It is worst in the [border zone](https://www.drdoubleb.com/histosapiens/#case=global-ischemia&finding=border-zone) between the anterior and middle cerebral arteries, where it forms a [pale band parallel to the surface](https://www.drdoubleb.com/histosapiens/#case=global-ischemia&finding=laminar-necrosis). Then compare [one gyrus in **Global** and **Acute**](https://www.drdoubleb.com/histosapiens/#case=global-ischemia&finding=cortex). In global ischemia red neurons lie among healthy ones. In an infarct every cell dies.
+
 ## Glioblastoma
 
 In **Butterfly glioma**, follow the larger mass in the right cerebral hemisphere, on the left of the image, across the corpus callosum. The intervening tumor follows the white matter above the lateral ventricles to a smaller focus in the left hemisphere. This pattern of spread gives the tumor its butterfly shape. Other diseases can cross the corpus callosum too.
@@ -358,6 +422,20 @@ This case shows two patterns that usually occur in different patients. The first
 In [macrophages](https://www.drdoubleb.com/histosapiens/#case=histoplasmosis&finding=adrenal-macrophages), each yeast is a small purple body in a clear halo. Yeasts in the necrosis of the lung nodule cannot be seen on H&E. The reason is the age of the lesion and not the organ. In active or disseminated infection of the lung, yeasts inside macrophages can be seen on H&E. [GMS](https://www.drdoubleb.com/histosapiens/#case=histoplasmosis&finding=necrosis-gms) blackens them and shows the narrow buds. The AFB stain is negative in the same field, unlike the [tuberculosis case](#pulmonary-tuberculosis). The spleen, marrow, lymph nodes and bowel, which can also be involved, are left normal.
 
 ![Necrosis in the lung nodule, adrenal macrophages and a Kupffer cell in H&E, GMS and AFB](histoplasmosis-gms.webp)
+
+## Bacterial meningitis
+
+Open the [sagittal section](https://www.drdoubleb.com/histosapiens/#case=bacterial-meningitis&finding=convexity). A gray-violet exudate covers the brain and fills [each sulcus](https://www.drdoubleb.com/histosapiens/#case=bacterial-meningitis&finding=sulcus). In **Normal** the same space is clear, with arteries, veins and fine strands. Neutrophils lie in a [mesh of fibrin](https://www.drdoubleb.com/histosapiens/#case=bacterial-meningitis&finding=purulent-exudate). The exudate [stops at the pia](https://www.drdoubleb.com/histosapiens/#case=bacterial-meningitis&finding=intact-pia). Neutrophils pass it only in the [spaces around small vessels](https://www.drdoubleb.com/histosapiens/#case=bacterial-meningitis&finding=perivascular-spread).
+
+![Normal meninges above. Below, exudate over the brain and in a sulcus, the pia as a barrier, spread along an arteriole and a clotted vein](bacterial-meningitis.webp)
+
+On the [Gram stain](https://www.drdoubleb.com/histosapiens/#case=bacterial-meningitis&finding=gram-positive-diplococci&stain=gram), pneumococci appear as violet pairs. Return to **H&E** to see how faint they are. Some [veins have clotted](https://www.drdoubleb.com/histosapiens/#case=bacterial-meningitis&finding=vein-thrombosis). In a series of 31 patients who died of pneumococcal meningitis, [inflamed vessels went together with thrombosis and infarction](https://pmc.ncbi.nlm.nih.gov/articles/PMC4802600/). This example leaves out infarcts and infection of the ventricles.
+
+![Exudate in H&E and Gram, with violet diplococci between and over the neutrophils](meningitis-gram.webp)
+
+Then switch to **Naegleria** at the [base of the frontal lobe](https://www.drdoubleb.com/histosapiens/#case=bacterial-meningitis&finding=frontal-base). The exudate is the same, cell for cell. The cortex above it is necrotic and hemorrhagic, and [amebae lie among the neutrophils](https://www.drdoubleb.com/histosapiens/#case=naegleria&finding=purulent-exudate). When the pattern is that of bacterial meningitis but no bacteria are found, look for them.
+
+![Normal, bacterial meningitis and Naegleria at the base of the frontal lobe and in the exudate](meningitis-comparison.webp)
 
 ## *Naegleria fowleri* meningoencephalitis
 
@@ -1113,7 +1191,7 @@ Compare four sites on the coronal slide. The circumflex coronary artery has a sh
 
 ![Matched arterial sections of the circumflex and right coronary arteries, the carotid bulb and the abdominal aorta](athero.webp)
 
-The carotid bulb and infrarenal abdominal aorta show plaques along the length of the vessel. Look for irregular deposits of dark purple calcium in the aortic plaque. The fibrous caps are intact. This example illustrates plaque development without rupture or superimposed thrombosis.
+The carotid bulb and infrarenal abdominal aorta show plaques along the length of the vessel. Look for irregular deposits of dark purple calcium in the aortic plaque. The fibrous caps are intact. This example illustrates plaque development without rupture or superimposed thrombosis. For a ruptured cap covered by clot, and the stroke that follows, see [cerebral infarct](#cerebral-infarct).
 
 ![Foam cells, fibrous cap, cholesterol clefts and dystrophic calcification at higher power](athero-detail.webp)
 

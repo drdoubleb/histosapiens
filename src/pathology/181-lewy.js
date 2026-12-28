@@ -1,0 +1,52 @@
+// The two diseases share the nigra of the transverse midbrain and a field of the cingulate cortex. Alzheimer's disease (180) belongs to the same
+// comparison: the hippocampus and one field of the temporal cortex match those of dementia with Lewy bodies.
+register([
+  {id:'dlb',name:'Dementia with Lewy bodies',short:'Lewy body dementia',type:'Conditions',system:'Nervous',stains:['asyn','abeta'],
+    compareGroup:'neurodegeneration',compareLabel:'DLB',
+    aliases:'DLB LBD Lewy body dementia diffuse Lewy body disease cortical Lewy bodies alpha synuclein α-synuclein asyn neurites synucleinopathy parkinsonism hallucinations CA2 cingulate',
+    summary:'Follow α-synuclein from the cingulate cortex to CA2 and the substantia nigra. The brainstem changes match those of Parkinson’s disease. The order in which dementia and parkinsonism appear helps separate the two.',
+    stops:[
+      {id:'cingulate-cortex',stain:'asyn',t:"Cingulate cortex",site:"Cortical Lewy bodies",x:8.699,y:44.423,w:1500,pl:0,
+        s:"Dark brown dots stand out in the deep layers. Each is a Lewy body in the cytoplasm of a neuron. Fine brown neurites lie between them. Select PD to see the same field without inclusions."},
+      {id:'cortical-lewy-body',t:"Cortical Lewy body",x:8.699,y:44.4215,w:105,pl:0,
+        s:"The neuron at the center holds a smooth pink inclusion that pushes its nucleus aside. Cortical Lewy bodies usually lack the clear halo seen in the brainstem and are easy to miss on H&E."},
+      {id:'cortical-synuclein',stain:'asyn',t:"The same neuron on α-synuclein",x:8.699,y:44.4215,w:240,pl:0,
+        s:"The inclusion stains evenly and strongly. Look for the short, uneven threads and dots around it. These Lewy neurites are invisible on H&E."},
+      {id:'hippocampus',compareId:'hippocampus',stain:'asyn',t:"Hippocampus",site:"CA2 and CA3",x:29.63,y:102.37,w:11400,pl:0,
+        s:"The pyramidal layer keeps its full width. Compare the thin lower limb, CA1, in Alzheimer’s disease. A faint brown band marks neurites in CA2 and CA3, in the upper limb."},
+      {id:'ca2-neurites',stain:'asyn',t:"Lewy neurites in CA2",x:29.8,y:98.8,w:320,pl:0,
+        s:"Brown threads weave between intact pyramidal cells. A network of neurites in CA2 and CA3 is characteristic of Lewy body disease. The dentate granule cells are spared."},
+      {id:'amyloid-plaques',compareId:'plaques',stain:'abeta',t:"Amyloid-β plaques",site:"Temporal cortex",x:47.6055,y:96.4991,w:1480,pl:0,
+        s:"Many patients also have amyloid plaques. Most of these are diffuse, without a core. Select AD to compare the number of plaques and of dense cores."},
+      {id:'substantia-nigra',t:"Substantia nigra",site:"Substantia nigra",x:20,y:23,w:40000,pl:2,
+        s:"The brown band behind each crus is paler than in Normal. The loss is often milder here than in Parkinson’s disease."},
+      {id:'neuronal-loss',t:"Loss of pigmented neurons",x:27.3,y:26.3,w:1500,pl:2,
+        s:"Fewer large brown neurons remain in the pars compacta, and small glial nuclei fill the space between them. Switch between DLB, PD and Normal."},
+      {id:'nigral-lewy-body',t:"Lewy body in the nigra",x:27.374,y:26.303,w:115,pl:2,
+        s:"In the brainstem, a dense pink core lies in a pale halo and displaces the brown pigment. Compare the plainer inclusion in the cortex."}
+    ]},
+  {id:'parkinson',name:'Parkinson’s disease',short:'Parkinson’s',type:'Conditions',system:'Nervous',stains:['asyn'],
+    compareGroup:'neurodegeneration',compareLabel:'PD',
+    aliases:"Parkinson disease Parkinson's PD parkinsonism Lewy body alpha synuclein α-synuclein asyn substantia nigra pallor neuromelanin dopaminergic locus coeruleus dorsal vagal nucleus synucleinopathy tremor",
+    summary:'Pigmented neurons disappear from the substantia nigra and locus coeruleus, and some of those that remain contain Lewy bodies. α-Synuclein also marks the vagal nucleus. In this example the neocortex is spared.',
+    stops:[
+      {id:'substantia-nigra',t:"Pale substantia nigra",site:"Substantia nigra",x:20,y:23,w:40000,pl:2,
+        s:"In Normal, a brown band runs along the back of each crus. Here it has almost faded. The loss is greatest toward the sides."},
+      {id:'neuronal-loss',t:"Loss of pigmented neurons",x:27.3,y:26.3,w:1500,pl:2,
+        s:"Only scattered large brown neurons remain in the pars compacta. More small glial nuclei surround them. Switch to Normal to see the crowded groups they came from."},
+      {id:'lewy-body',t:"Lewy body",x:27.398,y:26.1295,w:115,pl:2,
+        s:"A round, dense pink core sits in a pale halo within the cytoplasm. It displaces the brown neuromelanin and lies apart from the nucleus with its dark nucleolus."},
+      {id:'free-pigment',t:"Pigment left behind",x:26.9953,y:25.814,w:120,pl:2,
+        s:"When a neuron dies its neuromelanin remains in the tissue. At the center, coarse brown clumps fill a macrophage. Loose pigment is a useful clue to earlier cell loss."},
+      {id:'nigral-synuclein',stain:'asyn',t:"α-Synuclein in the nigra",x:27.056,y:26.386,w:520,pl:2,
+        s:"Lewy bodies stain brown, often most strongly at the rim, and short neurites lie between the cells. Neuromelanin is also brown. Look for its coarse grains and compare H&E."},
+      {id:'vagal-nucleus',stain:'asyn',t:"Dorsal motor nucleus of the vagus",site:"Vagal nucleus",x:21.5,y:46.6,w:11500,pl:2,
+        s:"Two faint brown patches mark this nucleus in the medulla, one on each side beneath the floor of the fourth ventricle. It is often involved early."},
+      {id:'vagal-lewy-body',stain:'asyn',t:"Lewy bodies in the medulla",x:18.9756,y:45.024,w:190,pl:2,
+        s:"The neuron at the center holds a round inclusion with a dark rim. These neurons have little pigment, so the inclusion is easier to recognize than in the nigra."},
+      {id:'locus-coeruleus',t:"Locus coeruleus",site:"Locus coeruleus",x:22.87,y:109.6,w:1500,pl:1,
+        s:"This slender column of pigmented neurons lies beside the fourth ventricle in the upper pons. It is shown here projected onto the midline. Compare how many neurons remain in Normal."},
+      {id:'cingulate-cortex',stain:'asyn',t:"Spared cingulate cortex",x:8.699,y:44.423,w:1500,pl:0,
+        s:"This field contains no Lewy bodies. Select DLB to see them in the same neurons. In long-standing Parkinson’s disease they can spread to the cortex too."}
+    ]}
+]);

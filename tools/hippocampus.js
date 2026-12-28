@@ -1,5 +1,5 @@
 // The adult hippocampal body in coronal section. Coordinates in µm.
-const assert=require('node:assert/strict'),{engine}=require('./lib'),E=engine();
+const assert=require('node:assert/strict'),{engine,space}=require('./lib'),E=engine();
 for(const sex of [0,1])for(const side of [-1,1]){
   E.setSex(sex);
   const at=(x,y,px)=>E.identify(side*x,y,px);
@@ -23,7 +23,7 @@ for(const sex of [0,1])for(const side of [-1,1]){
     // The hippocampal sulcus opens into the ambient cistern. Its lower
     // bank is continuous with the subiculum, free of a rim of alveus.
     for(let x=19700;x<=23500;x+=5)
-      assert.ok(['Subarachnoid space','Hippocampal sulcus'].includes(at(x,101640,px).part),'closed sulcus at '+x);
+      assert.ok(['Subarachnoid space','Hippocampal sulcus'].includes(space(at(x,101640,px)).part),'closed sulcus at '+x);
     assert.equal(at(22700,103000,px).part,'Subiculum');
     for(let y=103720;y<=105000;y+=10)assert.notEqual(at(27000,y,px).part,'Alveus')}
   // A vertical cut crosses Ammon's horn above and below, with its

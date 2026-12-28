@@ -1,6 +1,6 @@
 // The classic tumor replaces the vermis and narrows the fourth ventricle.
 // Check the tissue on both sides of the case stops, in µm.
-const assert=require('node:assert/strict'),{engine}=require('./lib'),E=engine(undefined,1);
+const assert=require('node:assert/strict'),{engine,space}=require('./lib'),E=engine(undefined,1);
 const stops=E.pathologies.find(c=>c.id==='med').stops;
 const extension=stops.find(s=>s.id==='fourth-ventricular-extension'),margin=stops.find(s=>s.id==='cerebellar-margin');
 const at=(x,y,p=16)=>E.identify(x,y,p),tumor=q=>q.part.startsWith('Medulloblastoma · ');
@@ -69,7 +69,7 @@ function outlet(){
     for(let i=1;i<way.length;i++){
       const [x,y]=way[i-1],[u,v]=way[i],n=Math.ceil(Math.hypot(u-x,v-y)/5);
       for(let j=0;j<=n;j++){
-        const p=at(x+(u-x)*j/n,y+(v-y)*j/n,4);
+        const p=space(at(x+(u-x)*j/n,y+(v-y)*j/n,4));
         if(p.organ==='Meninges')assert.equal(p.part,'Subarachnoid space');
         if(seq.at(-1)!==p.organ)seq.push(p.organ)
       }

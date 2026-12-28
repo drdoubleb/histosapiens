@@ -2,7 +2,7 @@
 // Follow the marrow, the two tables and the dura of the frontal bone from the forehead to the back of the orbital roof, and the sphenoid round the
 // optic canal, the pituitary and the clivus.
 // All distances here are in µm. Run after node build.js.
-const assert=require('node:assert/strict'),{BUILD,engine,blood}=require('./lib');
+const assert=require('node:assert/strict'),{BUILD,engine,blood,space}=require('./lib');
 const E=engine(BUILD,1);
 const at=(x,y,px=0.5)=>E.identify(x,y,px);
 function across(x,y,step,organ,expected){
@@ -81,7 +81,7 @@ for(const sex of [0,1]){
     const seq=[];
     let width=0,artery=0,front=0,back=0;
     for(let x=-6500;x<=11000;x+=16){
-      const q=at(x,y,8),n=q.organ;
+      const q=space(at(x,y,8)),n=q.organ;
       if(!seq.length&&n!=='Dura mater')continue;
       if(n==='Meninges')width+=16;
       if(n==='Basilar artery')artery+=16;
@@ -100,7 +100,7 @@ for(const sex of [0,1]){
   for(const side of [-1,1])for(const px of [1,4,16]){
     const seq=[];
     for(let r=1340;r<=1690;r+=0.5){
-      const q=at(-380+side*r,117500,px),p=blood.has(q.part)?'Blood':q.part;
+      const q=space(at(-380+side*r,117500,px)),p=blood.has(q.part)?'Blood':q.part;
       assert.equal(q.organ,p==='Subarachnoid space'?'Meninges':'Basilar artery');
       if(p!=='Elastic fibre'&&seq.at(-1)!==p)seq.push(p)
     }

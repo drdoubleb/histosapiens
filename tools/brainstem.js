@@ -1,6 +1,6 @@
 // At the same levels as the viewer links. Coordinates in mm, dorsal side up.
-const assert=require('node:assert/strict'),{engine}=require('./lib'),E=engine();
-const at=(x,y,p=16)=>E.identify(x*1000,y*1000,p).part;
+const assert=require('node:assert/strict'),{engine,space}=require('./lib'),E=engine();
+const at=(x,y,p=16)=>space(E.identify(x*1000,y*1000,p)).part;
 for(const sex of [0,1]){
   E.setSex(sex);E.setPlane(2);
   for(const p of [0.5,4,16,64]){
@@ -52,7 +52,7 @@ for(const sex of [0,1]){
     const y=66+j/10;
     let last='';
     for(let i=0;i<=190;i++){
-      const x=17+i/10,q=E.identify(1000*x,1000*y,16);
+      const x=17+i/10,q=space(E.identify(1000*x,1000*y,16));
       if(x>21&&last==='Corpus callosum'&&q.organ!==last)splenium.push([x-0.05,y]);
       if(y>=88&&q.part==='Subarachnoid space'&&(last==='Midbrain'||last==='Brainstem'))tectum.push([x-0.05,y]);
       last=q.organ
@@ -79,9 +79,9 @@ for(const sex of [0,1]){
   // The sagittal slide projects paired nuclei onto the midline. Keep
   // their names on cell probes without changing the cell's own name.
   for(const [x,y,name] of [[18156,95589,'Oculomotor nucleus'],[23630,120840,'Abducens nucleus'],
-      [19417,131905,'Hypoglossal nucleus'],[12001,96027,'Substantia nigra']]){
+      [19417,131905,'Hypoglossal nucleus'],[12376,95993,'Substantia nigra'],[22921,109510,'Locus coeruleus']]){
     const cell=E.identify(x,y,1);
-    assert.equal(cell.part,name==='Substantia nigra'?'Pigmented neuron':'Motor neuron');
+    assert.equal(cell.part,/nigra|coeruleus/.test(name)?'Pigmented neuron':'Motor neuron');
     assert.equal(cell.projected,name);
     assert.equal(E.identify(x,y,32).projected,name);
     assert.equal(E.identify(16000,152000,1).projected,null);
@@ -94,7 +94,7 @@ for(const sex of [0,1]){
   for(let y=130900;y<=132900;y+=50){
     const seq=[];
     for(let x=22700;x<=27800;x+=4){
-      const q=E.identify(x,y,4);
+      const q=space(E.identify(x,y,4));
       if(q.organ==='Foramen of Magendie')assert.equal(q.part,'Cerebrospinal fluid');
       if(seq.at(-1)!==q.part)seq.push(q.part)
     }

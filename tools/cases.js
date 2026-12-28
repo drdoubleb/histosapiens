@@ -78,7 +78,11 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
         ['tongue SCC','tonguescc'],['larynx SCC','larynxscc'],['skin SCC','skinscc'],['keratoacanthoma','ka'],
         ['lichen sclerosus','lichen-sclerosus'],['alopecia areata','alopecia'],
         ['UC','uc'],['ulcerative colitis','uc'],["Crohn's",'crohn'],['Crohns','crohn'],
-        ['celiac disease','celiac'],['Alzheimer disease','alzheimers'],['DJD','oa'],['rheumatoid arthritis','ra'],['pannus','ra'],['rheumatoid nodule','ra'],
+        ['celiac disease','celiac'],['Alzheimer disease','alzheimers'],["Parkinson's disease",'parkinson'],['Parkinson disease','parkinson'],['Lewy body dementia','dlb'],['DLB','dlb'],['CAA','caa'],['amyloid angiopathy','caa'],['lobar hemorrhage','caa'],
+        ['stroke','acute-infarct'],['cerebral infarct','acute-infarct'],['MCA','acute-infarct'],['lines of Zahn','acute-infarct'],['subacute infarct','subacute-infarct'],['gemistocytes','subacute-infarct'],['old infarct','old-infarct'],
+        ['hypoxic ischemic','global-ischemia'],['HIE','global-ischemia'],['cardiac arrest','global-ischemia'],['CA1 neuronal necrosis','global-ischemia'],
+        ['bacterial meningitis','bacterial-meningitis'],['pneumococcal meningitis','bacterial-meningitis'],['purulent meningitis','bacterial-meningitis'],
+        ['DJD','oa'],['rheumatoid arthritis','ra'],['pannus','ra'],['rheumatoid nodule','ra'],
         ['psoriasis','psoriasis'],['psoriatic arthritis','psoriasis'],['Munro microabscess','psoriasis'],['PsA','psoriasis'],
         ['eczema','eczema'],['spongiotic dermatitis','eczema'],['spongiosis','eczema'],
         ['BCC','bcc'],['OKC','okc'],['ACC','acc'],['desmoplastic medulloblastoma','dnmb'],
@@ -149,6 +153,11 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     assert.equal(await pg.evaluate(()=>histo.pathology()),'cppd');
     await visit('Gram-positive cocci');
     assert.equal(await selectedStain(),'gram');
+    await visit('Gram-positive diplococci');
+    assert.equal(await selectedStain(),'gram');
+    assert.equal(await pg.evaluate(()=>histo.pathology()),'bacterial-meningitis');
+    await visit('Apple-green birefringence');
+    assert.equal(await selectedStain(),'polarized');
     await visit('Neurofibrillary tangle');
     assert.equal(await selectedStain(),'ptau');
     await visit('Acid-fast bacilli');

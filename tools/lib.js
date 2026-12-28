@@ -67,4 +67,7 @@ async function browser(){let pw;try{pw=require('playwright')}catch(e){console.er
 
 // A vessel lumen may resolve to a particular cell when inspected at high power.
 const blood=new Set(['Blood','Leukocyte','Monocyte','Basophil','Platelet','Neutrophil','Circulating lymphocyte','Eosinophil']);
-module.exports={blood,ROOT,BUILD,REF,engine,hasRef,BOX,PLANES,stops,places,rng,png,raster,writePng,fitHE,fitHEY,PAGE,browser};
+// The strands and vessels of the subarachnoid space count as part of it where a test follows the outline of the brain.
+const space=q=>/^(Arachnoid trabecula|Leptomeningeal )/.test(q.part)||q.organ==='Middle cerebral artery'||
+  blood.has(q.part)&&/^(Cerebrum|Meninges|Hippocampus)$/.test(q.organ)?{...q,part:'Subarachnoid space'}:q;
+module.exports={blood,space,ROOT,BUILD,REF,engine,hasRef,BOX,PLANES,stops,places,rng,png,raster,writePng,fitHE,fitHEY,PAGE,browser};
