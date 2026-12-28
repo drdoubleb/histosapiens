@@ -43,7 +43,7 @@ register([
       {id:'left-axillary-node',t:"Left axillary node",site:"Axillary lymphoma",x:152.379,y:397.555,w:18400,h:16100,pl:0,
         s:"Another enlarged node lies in the axillary fat. Trace the follicles up to the pink connective tissue and vessels of the hilum at lower right."},
       {id:'centrocytes',t:"Centrocytes",x:152.153,y:397.467,w:152,pl:0,
-        s:"Compare the cleft nuclei of the centrocytes on the left with the darker, round lymphocytes between follicles on the right. Little cytoplasm surrounds each nucleus."},
+        s:"The centrocytes on the left have small angular, elongated or cleft nuclei with little cytoplasm. Compare the darker, round lymphocytes between follicles on the right."},
       {id:'centroblast',t:"A centroblast",x:152.3785,y:397.5515,w:78,pl:0,
         s:"Scattered among the centrocytes are larger cells with open chromatin. Find three prominent nucleoli near the edge of the central centroblast nucleus."},
       {id:'left-inguinal-node',t:"Left inguinal node",site:"Inguinal lymphoma",x:34.82,y:917.9,w:23300,h:16600,pl:0,
@@ -51,6 +51,6 @@ register([
       {id:'iliac-marrow',t:"Iliac marrow",site:"Marrow involvement",x:124.6,y:857.75,w:5330,pl:0,
         s:"In the left iliac wing, dark aggregates of lymphoma cells hug the pink trabeculae. The plates of bone remain intact. Elsewhere, clear adipocytes punctuate the blood-forming marrow."},
       {id:'paratrabecular-infiltrate',stain:'cd20',t:"Paratrabecular infiltrate",x:123.7,y:857.96,w:363,pl:0,
-        s:"CD20 highlights the band of B cells along the upper edge of the trabecula. Switch to H&E to see the small cleaved nuclei."}
+        s:"CD20 highlights the band of B cells along the upper edge of the trabecula. Switch to H&E to see small angular nuclei, some of them cleft."}
     ]}
 ]);

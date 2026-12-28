@@ -552,6 +552,13 @@ function mwChannel(x,y){
   mwTx=(0.8*gy+0.6*gx)/mx(1e-6,g);mwTy=(0.6*gy-0.8*gx)/mx(1e-6,g);
   return 122*abs(mix(mix(l,r,s),mix(d,q,s),t)-0.51)/mx(0.24,g)-8.5;
 }
+// Tissue that replaces marrow narrows and closes a sinusoid before it reaches it, so that no lumen lies open against it.
+// mwFront tells how deep (um) a point lies in that tissue, in the bone mwHost.
+let mwFront=null,mwHost=null;
+function mwLumen(x,y){
+  const d=mwChannel(x,y);
+  return mwFront?d+10*sstep(-80,-14,mwFront(x,y,sdf(mwHost.sh,x/1000,y/1000))):d
+}
 // Place a candidate anywhere in each small square. Of two candidates whose
 // nuclei would crowd one another, keep the earlier one in a random order. Only the
 // neighbours matter, since the exclusion distance is below the grid step. This
@@ -571,7 +578,7 @@ function mwSize(i,j,cx,cy,k,step){
     const h=hi(a,b,46),dx=(a+mwOffset((h&65535)/65536,step))*step-cx,dy=(b+mwOffset((h>>>16)/65536,step))*step-cy;
     const limit=(r+2.34+0.88*h2(a,b,1120))*(step===MWS?1:1.24);
     if(dx*dx+dy*dy<limit*limit)return mwSR[k]=0}
-  mwSD[k]=mwChannel(cx,cy);mwSX[k]=mwTx;mwSY[k]=mwTy;
+  mwSD[k]=mwLumen(cx,cy);mwSX[k]=mwTx;mwSY[k]=mwTy;
   mwMix[k]=0.17+0.62*sstep(0.50,0.85,vnoise(cx/45,cy/45,1112));
   return mwSR[k]=r
 }
@@ -634,7 +641,7 @@ function marrow(x,y,px,red){
       // granulocytic profiles predominate elsewhere. Free red cells are in
       // the thin-walled channels. These are profiles, not a differential.
       const active=red>0.3;
-      if(active){const d=mwChannel(x,y),w=aa(-d,px);sinus=w;
+      if(active){const d=mwLumen(x,y),w=aa(-d,px);sinus=w;
         cE=mix(cE,0.09,w)+0.17*line(abs(d),0.65,px);
         cH*=1-0.94*w;if(d<0&&px<4)gLab='Marrow sinusoid'}
       // Draw full profiles, including rims from adjoining squares. The

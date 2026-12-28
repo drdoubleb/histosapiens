@@ -143,14 +143,15 @@ function lplCells(x,y,px,o,room){
   }
 }
 function lplMarrow(x,y,px,d,o){
-  const room=flBoneRoom(x,y,o,d,lplFront);
+  const room=flBoneRoom(x,y,o,d,lplFront,px<3?2:0),rim=flRim;
   if(room<0)return false;
   if(px<5){
     ocNear=0;
     if(trabN(x,y)<0.155&&osteoclast(x,y,px,0.07,null,1.5,4,o.red))return;
     if(ocNear&&ocClear(x,y)<3.6)return false
   }
-  lplCells(x,y,px,o,room)
+  lplCells(x,y,px,o,room);
+  flRim=rim;flMarrowRim(px,0.29)
 }
 function lplNode(x,y,px,d,o){
   if(d>=0)return expandedNodeMargin(x,y,px,d,o);
