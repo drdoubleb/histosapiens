@@ -6,8 +6,8 @@ function adTemporalHorns(shape){
   // and let the alveus follow the expanded ependymal surface.
   const sh=shape([[23.94,96.31],[25.96,94.26],[29.56,93.95],[33.29,95.32],[35.56,97.78],
     [35.61,100.66],[34.15,102.56],[33.43,100.56],[32.93,99.69],[31.4,98.66],
-    [29.43,97.63],[27.66,97.18],[24.43,97.45]]);
-  for(const side of [1,-1])NEW(add('Lateral ventricle',side>0?sh:mirS(sh),0.012,ventricle,
+    [29.43,97.63],[27.66,97.18],[24.43,97.45]],true);
+  for(const side of [1,-1])NEW(add('Lateral ventricle',side>0?sh:mirS(sh),0.022,ventricle,
     {path:'alzheimers',lum:adLabel+'enlarged temporal horn'}));
   return sh
 }

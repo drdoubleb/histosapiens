@@ -35,6 +35,9 @@ for(const sex of [0,1]){
     assert.equal(parts.shift(),'Bronchiole lumen');
     const club=parts[0]==='Club cell';
     count.add(club);
+    // Macrophages with carbon lie in the adventitia, never in the lining or the muscle.
+    const outer=parts.indexOf('Peribronchiolar adventitia')+1;
+    assert.ok(parts.splice(outer).every(p=>p==='Peribronchiolar adventitia'||p==='Carbon-laden macrophage'));
     assert.deepEqual(parts,[...(club?['Club cell']:['Cilia','Bronchiolar epithelium']),
       'Basement membrane','Lamina propria','Bronchiolar smooth muscle','Peribronchiolar adventitia'])}
   assert.equal(count.size,2);

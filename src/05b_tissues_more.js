@@ -12,9 +12,55 @@ function sqCD138(f,b,px,w,basal){
     grain=0.8+0.2*vnoise(gX/28,gY/28,4961);
   oMarker=det(px,15,30)*load*grain*mix(basal?0.224:0.267,(0.091+0.909*rim)*(1-nM),w)
 }
+// The cells above the basal row lie on a grid (t, v), v being the depth they would have if they did not flatten toward the surface. A nucleus
+// stands at the seed of its cell. Where it would cross a border of the cell, the basal row or the surface it moves off it, and draws in if there
+// is still no room. sqU, sqV: how far it has moved. sqS: its size, 0 if it is left out. Found once for each cell.
+const SQN=1024,sqI=new Int32Array(SQN),sqK=new Int32Array(SQN),sqD=new Int32Array(SQN),sqP=new Float64Array(SQN).fill(-1),sqB=new Float64Array(SQN),
+  sqX=new Float64Array(SQN),sqY=new Float64Array(SQN),sqZ=new Float64Array(SQN),sqN=new Float64Array(78);
+let sqU=0,sqV=0,sqS=1,sqA=0,sqC=0;   // (with sqJ: how much of the wave of the base is in it, and of the wave under the red margin of the lip)
+function sqWave(t){return 60*sin(TAU*t/260+3*vnoise(t/700,1,391))}
+function sqBase(T,t){ // the depth of the base at T, near t
+  if(!(sqJ>0))return (330+sqWave(T))*esoK;
+  return sqJ+(sqA?sqA*(sqWave(T)-sqWave(t)):0)+(sqC?sqC*(lipWave(T)-lipWave(t)):0)
+}
+// The depth at which a cell lies, from its v. j: how deep the epithelium is there.
+function sqDepth(v,j){let g=v/3.2;for(let k=0;k<5;k++){const q=1-g/j;g+=(v-g-2.2*j*(1-q*q*q)/3)/(1+2.2*q*q)}return g}
+// a: half the width of the nucleus. b: half its height, before it is flattened. seed 392 for the lining. low: v of the top of the basal row at this
+// cell, or 1e9 far from it. T, t: where the cell and the point that asks lie along the surface, for the slope of that row.
+function sqFit(i,j,seed,a,b,low=1e9,T=0,t=0){
+  const k=(i*59+j*1013+seed)&(SQN-1);
+  if(sqI[k]===i&&sqK[k]===j&&sqD[k]===seed&&sqP[k]===a&&sqB[k]===low){sqU=sqX[k];sqV=sqY[k];sqS=sqZ[k];return}
+  const h0=hi(i,j,seed),sx=((h0&65535)/65536-0.5)*0.85,sy=((h0>>>16)/65536-0.5)*0.85,V=(j+0.5+sy)*12.5;
+  let n=0;
+  for(let q=-2;q<=2;q++)for(let p=-2;p<=2;p++){
+    if(!p&&!q)continue;
+    const h=hi(i+p,j+q,seed),x=p+((h&65535)/65536-0.5)*0.85-sx,y=q+((h>>>16)/65536-0.5)*0.85-sy,l=hyp(x,y);
+    if(l<2.6){sqN[n]=x/l;sqN[n+1]=y/l;sqN[n+2]=6.25*l;n+=3}}
+  if(seed===392){
+    const q=1-mn(390,sqDepth(V,390))/390;b*=sqrt(1+2.2*q*q);
+    sqN[n]=0;sqN[n+1]=-1;sqN[n+2]=V;n+=3;
+    if(low<1e8){const tilt=1.733*(sqBase(T+2,t)-sqBase(T-2,t))/4,l=hyp(1,tilt);sqN[n]=-tilt/l;sqN[n+1]=1/l;sqN[n+2]=(low-V)/l;n+=3}}
+  let u=0,v=0,s=1;
+  for(let m=0;m<=14;m++){
+    let w=1e9,at=0;s=1;
+    for(let q=0;q<n;q+=3){
+      const x=sqN[q],y=sqN[q+1],r=hyp(a*x,b*y),d=sqN[q+2]-u*x-v*y-0.3,f=d/r;
+      if(d-r<w){w=d-r;at=q}
+      if(f<s)s=f}
+    if(w>=0||m===14)break;
+    u+=0.7*w*sqN[at];v+=0.7*w*sqN[at+1]}
+  if(s<0.6)s=0;
+  sqI[k]=i;sqK[k]=j;sqD[k]=seed;sqP[k]=a;sqB[k]=low;sqU=sqX[k]=u;sqV=sqY[k]=v;sqS=sqZ[k]=s
+}
+// The same for the cell that voro() or voroB() has just found in the lining. t: where along it the point lies. room: how far above the base.
+function sqNucleus(t,room,a=3,b=2.5){
+  const T=t-vDx;let low=1e9;
+  if(room<26){const J=sqBase(T,t),q=9/J;low=Math.round(64*(J-9+2.2*J*(1-q*q*q)/3))/64}   // (rounded, so that all points of a cell find the same)
+  sqFit(vI,vJ,392,a,b,low,T,t)
+}
 function squamous(t,gm,px){ // stratified squamous epithelium, non-keratinised, down to its basal layer: false below it
-  const j=sqJ>0?sqJ:(330+60*sin(TAU*t/260+3*vnoise(t/700,1,391)))*esoK;
-  if(gm>=j)return false;
+  const j=sqJ>0?sqJ:(330+sqWave(t))*esoK;
+  if(gm>=j){if(gm<j+7&&px<CELL_PX)cellEdge=true;return false}   // (no cell of the stroma is cut by the basal row)
   const f=gm/j;
   if(j-gm<9){
     gLab='Basal layer';oE+=0.5;oH+=0.25;
@@ -26,7 +72,9 @@ function squamous(t,gm,px){ // stratified squamous epithelium, non-keratinised, 
   gLab='Stratified squamous epithelium';
   const fl=1+2.2*(1-f)*(1-f),v=gm+2.2*j*(1-(1-f)*(1-f)*(1-f))/3,w=det(px,2,7);
   voroB(t,v,12.5,0.85,392);
-  oE+=mix(0.62,sqG<1?mix(0.62,0.3,sqG):0.3,sstep(0.75,0.3,f))-0.2*line(vB,0.45,px)*w-SQE*(1-w);oH+=0.08+mix(SQH,nucl(vDx,vDy/fl,3,2.5/sqrt(fl),1,0,px,1.7,0.5),w);
+  if(px<2.5)sqNucleus(t,j-gm);else{sqU=sqV=0;sqS=1}
+  const n=sqS?nucl(vDx-sqU,(vDy-sqV)/fl,3*sqS,2.5*sqS/sqrt(fl),1,0,px,1.7,0.5):nM=0;
+  oE+=mix(0.62,sqG<1?mix(0.62,0.3,sqG):0.3,sstep(0.75,0.3,f))-0.2*line(vB,0.45,px)*w-SQE*(1-w);oH+=0.08+mix(SQH,n,w);
   if(stainMode==='cd138')sqCD138(f,vB,px,w,false);
   return true;
 }
@@ -34,7 +82,8 @@ function mucEso(t,gm,px,x,y,tm){
   if(activeDisease&&!gPl&&pathOn('hsv')&&hvEsophagus(t,gm,px,x,y,tm))return;
   if(gm<0){gLab='Lumen';return}
   if(squamous(t,gm,px))return;
-  if(gm>tm-70){gLab='Muscularis mucosae';smusL(t,gm,px);return}
+  if(gm>tm-70){gLab='Muscularis mucosae';smusCoat(t,gm,px,gm-tm+70,tm-gm);return}
+  if(gm>tm-76&&px<CELL_PX)cellEdge=true;
   gLab='Lamina propria';lamina(x,y,px);
 }
 // In a lengthwise section the inner circular fibres are cut across.
@@ -44,6 +93,7 @@ function mucEso(t,gm,px,x,y,tm){
 function esophagealWall(x,y,px,z,t,o,g0,s){
   const inner=z<t*0.55,g=z+g0;
   // A narrow connective plane carries the intermuscular plexus.
+  if(px<CELL_PX&&abs(z-t*0.55)<14)cellEdge=true;
   if(abs(z-t*0.55)<9){gLab='Connective tissue';fibro(x,y,px,0.47,1216);return}
   let striated=y<365000;
   if(y>=365000&&y<475000){
@@ -61,7 +111,7 @@ function esophagealWall(x,y,px,z,t,o,g0,s){
     }else muscle(s,g,px,1,0);
     if(gLab!=='Perimysium')gLab=inner?'Circular skeletal muscle':'Longitudinal skeletal muscle'
   }else{
-    if(inner)smusX(x,y,px);else smusL(s,g,px);
+    if(inner)smusX(x,y,px);else smusCoat(s,g,px,z-t*0.55-9,t-z);
     gLab=inner?'Circular smooth muscle':'Longitudinal smooth muscle'
   }
 }
@@ -72,16 +122,20 @@ function uterineQ(g,dx,end,r,k){
 }
 // At the internal os the loose cellular stroma blends into the more
 // fibrous cervical stroma. The two epithelial types remain distinct.
-function uterineStroma(x,y,px,basal,cervical){
+// The deepest stroma is the most cellular. How far a place takes part in that (0 to 1), gm um below the surface of a lining tm thick.
+function basalShare(x,y,gm,tm){return sstep(tm-1230,tm-270,gm+390*(vnoise(x/810,y/810,525)-0.5))}
+function uterineStroma(x,y,px,basal,cervical){   // (basal: see basalShare)
   const w=gPl?sstep(-1,1,cervical?-arcD:arcD):1;
-  gLab=cervical?'Cervical stroma':basal?'Stratum basalis':'Endometrial stroma';
+  gLab=cervical?'Cervical stroma':basal>0.5?'Stratum basalis':'Endometrial stroma';
   if(w===0){fibro(x,y,px,0.62,523);return}
-  const h0=oH,e0=oE;
-  oE+=0.22;cellsN(x,y,px,8.2,basal?0.88:0.76,2.5,1.75,0.3,362);
-  if(w<1){
-    const h=oH,e=oE;oH=h0;oE=e0;fibro(x,y,px,0.62,523);
-    oH=mix(oH,h,w);oE=mix(oE,e,w)}
+  if(w===1){oE+=0.22;cellsN(x,y,px,8.2,0.76+0.12*basal,2.5,1.75,0.3,362);return}
+  // At the internal os the fibers blend, but the cells of the one stroma thin out as those of the other come in.
+  if(px<CELL_PX)cellEdge=true;
+  const h=oH,e=oE;
+  fibFew=1-w;fibro(x,y,px,0.62,523);fibFew=1;
+  oE=mix(oE,e+0.22,w);oH-=w*FIBH*(1-det(px,2,5));cellsN(x,y,px,8.2,(0.76+0.12*basal)*w,2.5,1.75,0.3,362)
 }
+let endoRoom=0;   // um from the point to the nearest epithelium, once endoGland has answered false
 function endoGland(t,gm,px,x,y,tm,room){
   // Around the narrow end of the cavity the glands fan out. Count them by
   // angle around the rounded tip, then measure each width at its own depth.
@@ -99,26 +153,40 @@ function endoGland(t,gm,px,x,y,tm,room){
   // No truncated glands at either cornu or on either side of the internal
   // os. As in the cervix, these distances are measured along the lumen.
   const clear=gPl?centre>21580&&centre<98200:centre>1450&&centre<61300&&abs(centre-18000)>1850;
-  const dx=(t-centre-(hk-0.5)*46)*spread+24*sin(gm/190+hk*9)+40*(vnoise(x/850,y/850,360)-0.5),
+  const wave=40*(vnoise(x/850,y/850,360)-0.5),dx=(t-centre-(hk-0.5)*46)*spread+24*sin(gm/190+hk*9)+wave,
     rl=11+5*hk,end=tm-170-370*h2(k,1,361)-rl,dcap=hyp(dx,mx(0,gm-end))-rl,
-    inG=clear&&dcap<gm,dl=inG?dcap:gm;
+    inG=clear&&dcap<gm,turn=clear&&gm<SHR&&dcap<SHR;
+  if(turn)shoulder(dcap,gm,SHR,4);
+  const dl=turn?shD:inG?dcap:gm;
   if(room)return dl-19;
   if(dl<0){gLab='Gland lumen';return true}
   if(dl<19){
-    gLab=inG?'Endometrial gland':'Surface epithelium';
     // Closely packed, elongated nuclei at staggered heights in the
     // proliferating glands. The surface keeps a single regular row.
-    if(!inG){colEpi(t,dl,19,px,5.6,0,0,0.5);return true}
-    const q=uterineQ(gm,dx,end,rl+12,k),c=floor(q/5.3),h=h2(c,k,359),f=q-(c+0.5)*5.3;
+    if(!inG&&!turn){
+      gLab='Surface epithelium';
+      if(secDetail){
+        const s=dx>0?1:-1,n=k+s,hn=h2(n,0,361),to=centre+s*P,open=gPl?to>21580&&to<98200:to>1450&&to<61300&&abs(to-18000)>1850,
+          a=clear?rl+SHR:0,b=open?11+5*hn+SHR:0,e=abs(dx)-a,u=abs((t-to-(hn-0.5)*46)*spread+24*sin(gm/190+hn*9)+wave)-b;
+        levelCell(s>0?e:u,s>0?u:e,P+s*((hn-hk)*46-24*(sin(hn*9)-sin(hk*9)))-a-b,5.6);
+        shC+=64*(s>0?k:n)}
+      colCell(shC,shF,dl,19,px,mn(shW,6),0,0,0.5,0,dl);return true}
+    gLab=turn?'Surface epithelium':'Endometrial gland';
+    let c,f,d=dl,h;
+    if(turn){c=4*(2*k+(dx>0?1:0))+shC;f=shF;d=shA;h=0.62-0.55*(shC&1)+0.28*h2(c,k,358)}
+    else{const r=rl+12,l=end-SHR+PI*r/2,n=Math.round(2*l/5.3),q=(uterineQ(gm,dx,end,r,0)/l+1)*0.5*n;
+      c=floor(q);f=(q-c-0.5)*5.3;h=h2(c,k,359)}
     oE+=0.46+0.08*h+0.17*line(dl,1.3,px);
-    oH+=0.07+mix(0.20,nucl(dl-9-5.4*h,f,4.1,1.74,1,0,px,2,0.32),det(px,1.5,5));return true}
-  return false
+    oH+=0.07+mix(0.20,nucl(d-9-5.4*h,f,4.1,1.74,1,0,px,2,0.32),det(px,1.5,5));return true}
+  endoRoom=dl-19;return false
 }
 function mucEndo(t,gm,px,x,y,tm,sh){ // proliferative-phase endometrium
   if(gm<0){gLab='Uterine cavity';return}
   if(endoGland(t,gm,px,x,y,tm,false))return;
+  if(px<CELL_PX&&(endoRoom<8||gm>tm-6))cellEdge=true;
   if(px<16){
     voro(x,y,340,0.9,363);
+    if(vF<21&&px<CELL_PX)cellEdge=true;
     if(vF<15&&h2(vI,vJ,364)<0.3){
       // Test the centre of the vessel so neither a gland nor the muscle
       // coat takes a bite out of its wall.
@@ -128,7 +196,7 @@ function mucEndo(t,gm,px,x,y,tm,sh){ // proliferative-phase endometrium
         vesselRing(x,y,px,vDx,vDy,vF,15,7,vI*5+vJ);
         oH=mix(h+0.20,oH,w);oE=mix(e+0.22,oE,w);oR=mix(r,oR,w);
         gLab='Spiral arteriole';return}}}
-  uterineStroma(x,y,px,gm>tm-750,false)
+  uterineStroma(x,y,px,basalShare(x,y,gm,tm),false)
 }
 // The cumulus joins the membrana granulosa through a rounded shoulder.
 function granulosaEdge(r,ox,oy,ro){

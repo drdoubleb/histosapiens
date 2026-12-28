@@ -14,7 +14,7 @@ const P=E._PL[pl],b=BOX[pl],rnd=rng(7),N=64;
 console.log('plane',pl,'sex',sx,'|',P.ORG.length,'organs |',NT,'tiles on tissue at each pixel size');
 for(const px of [1,4,20,65,250]){let tiles=0,cand=0,idle=0,any=0;const who={};
   while(tiles<NT){const x=b[0]+rnd()*(b[2]-b[0]),y=b[1]+rnd()*(b[3]-b[1]);if(E.identify(x*1000,y*1000,px).organ==='Glass')continue;tiles++;
-    const x0=x*1000-N*px/2,y0=y*1000-N*px/2,h=px*0.5;E._cull((x0-h)/1000,(y0-h)/1000,(x0+N*px+h)/1000,(y0+N*px+h)/1000,px);   // (as renderTile() asks)
+    const x0=x*1000-N*px/2,y0=y*1000-N*px/2,h=px*0.5+(px<1.6?26:0);E._cull((x0-h)/1000,(y0-h)/1000,(x0+N*px+h)/1000,(y0+N*px+h)/1000,px);   // (as renderTile() asks)
     const n=E._n(),C=E._tc.slice(0,n),hit=new Uint8Array(n);
     for(let j=0;j<N;j++)for(let i=0;i<N;i++){const X=(x0+(i+0.5)*px)/1000,Y=(y0+(j+0.5)*px)/1000;for(let k=0;k<n;k++)if(!hit[k]&&E._sdf(C[k].sh,X,Y)<C[k].ext)hit[k]=1}
     let f=0;for(let k=0;k<n;k++)if(!hit[k]){f++;who[C[k].name]=(who[C[k].name]||0)+1}

@@ -19,13 +19,25 @@ function yolkWeb(x,y,tone,solid,open){
   return (z<0.43?sMin(edge,vF-2.7-z*(22-14*solid),3.3):edge)+1.6*(1-solid)*speck(x/6.7,y/5.3)
 }
 // Irregular vascular partitions within broader strands and cellular areas.
-function yolkSepta(x,y,px,edge,solid,label){
+// Red cells keep to the middle of their narrow channels.
+function yolkSeptum(x,y){
   unitBorder(x+30*sin(y/83)+11*cos(x/24),y+22*cos(x/76)+18*sin(y/42),202,0.98,17175,42,1);
-  const z=vnoise(x/111,y/174,17177),
+  return vnoise(x/111,y/174,17177)
+}
+function yolkWay(x,y){
+  wayOut=5.9*yolkSeptum(x,y)-1.36;
+  return vNx<0||vNx===0&&vNy<0?-vB:vB
+}
+function yolkRed(x,y,i,j){const room=h2(i,j,17523)>0.86?0:0.93*redMid(x,y,yolkWay,2.2);return room<1.09?0:mn(2.63,room)}
+function yolkSepta(x,y,px,edge,solid,label){
+  const z=yolkSeptum(x,y),
     depth=sMin(edge-12.1,13.3*z+3.1*solid-8.3-vBS,6);
   if(depth<0)return -depth;
   if(vB<5.9*z-1.36&&depth>1.8){
-    blood(x,y,px);gLab=label+'capillary'
+    const w=det(px,2,6);
+    blood(x,y,px);oR*=0.62;
+    if(w){oR=mix(oR,1.71*redRow(x,y,px,6.6,0.63,17522,3.1,yolkRed),w);oE=mix(oE,0.13,w);oH=mix(oH,0.02,w)}
+    gLab=label+'capillary'
   }else{
     fibro(x,y,px,0.378,17178);
     cellsN(x,y,px,15.2,0.41,2.51,1.83,0.31,17179);

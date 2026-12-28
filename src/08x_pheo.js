@@ -77,6 +77,11 @@ function pheoSept(x,y){return 2.28+3.81*vnoise(x/135,y/127,13382)}
 function pheoFits(x,y,o,depth,r){
   return depth>13||-1000*sdf(o.tumour,x/1000,y/1000)-pheoBand(x,y)>r
 }
+function pheoRed(x,y,i,j){
+  if((hi(i,j,13384)&255)<=28)return 0;
+  const room=-pheoNest(x,y);redC=-0.6*vNx-0.8*vNy;redS=0.8*vNx-0.6*vNy;
+  return room>1.44&&pheoFits(x,y,redO,0,5)?mn(2.95,0.7*room):0
+}
 function pheoTumour(x,y,px,depth,o){
   const fine=det(px,1.32,5.7),a=detL(px,6,47),
     tone=vnoise(x/123,y/143,13391)-0.5,
@@ -89,14 +94,7 @@ function pheoTumour(x,y,px,depth,o){
     if(channel<0){
       gLab=PHEO+'capillary';
       let red=0;
-      if(fine){
-        voro(x,y,6.92,0.55,13383);
-        const u=vDx,v=vDy,z=hi(vI,vJ,13384),gap=-pheoNest(x-u,y-v);
-        if(gap>1.44&&(z&255)>28&&pheoFits(x-u,y-v,o,depth,5)){
-          const a=0.8*u+0.6*v,b=0.8*v-0.6*u;
-          red=redCut(b*vNx-a*vNy,a*vNx+b*vNy,px,3.21,z,mn(0.92,gap/4.6))
-        }
-      }
+      if(fine){redO=o;red=redRow(x,y,px,6.92,0.55,13383,3.21,pheoRed)}
       oR=mix(0.32,1.94*red,fine)-0.15*fine*(1-fine);oE=0.078;oH=0.014
     }else if(channel<sept){
       gLab=PHEO+'fibrovascular septum';

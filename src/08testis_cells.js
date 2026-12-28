@@ -9,7 +9,8 @@ function germSepta(x,y,lymph,tone){
 function seminomaField(x,y,px,room,label){
   const lymph=vnoise(x/216,y/195,16202),tone=vnoise(x/319,y/269,16203),
     edge=germSepta(x,y,lymph,tone),
-    vessel=mx(edge+3,vB+2.9-8.9*sstep(0.43,0.94,tone)),
+    wide=8.9*sstep(0.43,0.94,tone)-2.9,   // half the width of the capillary. It closes soon after its walls have met.
+    vessel=mx(edge+3,vB-wide+6*mx(0,1.7-wide)),
     w=detL(px,10,74),fine=detL(px,1.7,10);
   gLab=label+'clear germ cell';
   if(w){
@@ -21,10 +22,13 @@ function seminomaField(x,y,px,room,label){
         if(fine)oH+=fine*ringN(atan2(vDy,vDx),vF,vessel,-0.8,91,0.73,4.11,px,1.72,0.17,16211)
       }
     }else if(edge<0){
+      // Close up, the cells of a septum end whole at its edges and beside its vessels. From farther off their stain ends there.
+      const rim=mn(-edge,vessel);
+      if(px<CELL_PX&&rim<10)cellEdge=true;
       gLab=label+'fibrous septum';fibro(x,y,px,0.44,16212);
       if(cellsN(x,y,px,8.4,(0.23+0.72*lymph),3.29,2.52,0.15,16213)>0.48)
         gLab=label+'lymphocyte';
-      oH*=sstep(0.3,4.8,mn(-edge,vessel))
+      if(px>=CELL_PX)oH*=sstep(0.3,4.8,rim)
     }else{
       if(fine){
         const a=x+1.81*sin(y/10)+4.7*sin(y/36),b=y+1.87*sin(a/13)+3.9*cos(a/43);

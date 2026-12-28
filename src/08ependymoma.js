@@ -43,16 +43,21 @@ function epCord(x,y,px,d,o){
   const gap=epMargin(o.mass,X,Y);
   if(gap<0){spinalEpendymoma(x,y,px,gap,o);return}
   if(v<0&&gap>0.036&&a<mx(0.007,0.0005*px)&&px<50){cordT(x,y,px,d,o);return}
-  const load=gap>0.31?0:sstep(0.117+0.186*vnoise(x/239,y/214,8923),0.034,gap);
-  if(load<1)tvBody(x,y,px,o,epCordK);
-  if(load>0)epGliosis(x,y,px,gap,o.mass,load)
+  const load=epLoad(x,y,gap);
+  if(load<=0){tvBody(x,y,px,o,epCordK);return}
+  let rest=1-load;
+  if(rest){natGround(px,rest);tvBody(x,y,px,o,epCordK);rest=natShare(px,rest)}
+  epGliosis(x,y,px,gap,o.mass,1-rest)
 }
+function epLoad(x,y,gap){return gap>0.31?0:sstep(0.117+0.186*vnoise(x/239,y/214,8923),0.034,gap)}
 // The reaction is strongest along the margin. Plump astrocytes with
 // eccentric vesicular nuclei and tapering pink processes lie in a more
-// fibrillary matrix. The outer edge blends into surviving cord tissue.
+// fibrillary matrix. Their matrix blends into surviving cord tissue, and
+// they thin out one by one among its neurons and glia. load: the share of
+// the matrix at this point.
 function epGliosis(x,y,px,d,sh,load){
   const f=det(px,1.1,6),t=det(px,2.5,11);
-  let E=0.428,H=0.042,lab='Ependymoma · reactive gliosis';
+  let E=0.428,H=0.042,lab='Ependymoma · reactive gliosis',cover=0,cell=0,nuclear=0;
   if(t){
     const b=d*1000+7*speck(x/77,y/77)+3*speck(x/23,y/23);
     E+=t*(0.129*speck(b/1.8,(x+y)/22)+0.055*speck(x/2.8,y/2.8))
@@ -64,23 +69,23 @@ function epGliosis(x,y,px,d,sh,load){
       // The nucleus and processes fit both the neighbouring cells and the
       // tumor edge. Re-evaluate the same distances at the cell centre.
       const gap=1000*epMargin(sh,(x-dx)/1000,(y-dy)/1000),
-        room=mn(mn(13.5,cellInr(vI,vJ,21.5,0.75,8924)),gap-2),
+        room=h2(vI,vJ,8927)<epLoad(x-dx,y-dy,gap/1000)?mn(mn(13.5,cellInr(vI,vJ,21.5,0.75,8924)),gap-2):0,
         a=TAU*h2(vI,vJ,8926),c=cos(a),s=sin(a),
         u=dx*c+dy*s,v=dy*c-dx*s;
       if(k<0.48&&room>7.3){
         const p=atan2(v,u),tail=exp(-7*(1-cos(3*p+0.49*sin(2*p+a)))),
           r=6.35+0.5*cos(2*p)+(room-6.85)*tail,body=aa(r-vF,px);
-        E=mix(E,0.708+0.08*speck(x/2,y/2),body*f);
-        H+=f*nucl(u-1.35,v,4.32,3.51,1,0,px,1.7,0.64);
-        E-=0.25*f*nM;
+        cover=body*f;
+        nuclear=f*nucl(u-1.35,v,4.32,3.51,1,0,px,1.7,0.64);
+        cell=0.708+0.08*speck(x/2,y/2)-0.25*nM;
         if(body>0.5)lab='Ependymoma · reactive astrocyte'
-      }else if(room>3.1)H+=f*nucl(u,v,3.1,2.68,1,0,px,2.03,0.26)
+      }else if(room>3.1){nuclear=f*nucl(u,v,3.1,2.68,1,0,px,2.03,0.26);cover=0}
     }
   }
   H+=0.055*(1-f);
   E-=0.012*(1-f);
-  oE=mix(oE,E,load);oH=mix(oH,H,load);oR*=1-load;
-  if(load>0.5)gLab=lab
+  oE=mix(mix(oE,E,load),cell,cover);oH=mix(oH,H,load)*(1-cover)+0.042*cover+nuclear;oR*=1-load;
+  if(load>0.5||cover>0.5)gLab=lab
 }
 // Measure each candidate nucleus at its centre. Testing whether to keep a
 // cell at each pixel instead would cut crescents out of the outermost row.

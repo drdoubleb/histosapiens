@@ -33,10 +33,11 @@ function psaBone(x,y,px,d){
   oE+=w*(0.092+0.12*speck(x/4,y/4)+0.18*(fibTex(x,y)-0.5));
   oH-=0.044*w;
   voro(x,y,18.2,0.89,15720);
-  if(vF>6||h2(vI,vJ,15721)>0.81)return;
+  if(vF>6||d<7||h2(vI,vJ,15721)>0.81)return;
   const r=mn(5,cellInr(vI,vJ,18.2,0.89,15720)),a=PI*h2(vI,vJ,15722),
-    u=vDx*cos(a)+vDy*sin(a),v=vDy*cos(a)-vDx*sin(a),
-    f=w*sstep(7,18,d)*aa(r-hyp(u,v*1.49),px);
+    u=vDx*cos(a)+vDy*sin(a),v=vDy*cos(a)-vDx*sin(a);
+  if((px<CELL_PX||cellTry)&&!cellAsk(vI,vJ,15720,vDx,vDy,r,r/1.49,cos(a),sin(a)))return;
+  const f=w*aa(r-hyp(u,v*1.49),px);
   oE=mix(oE,0.146,f);oH=mix(oH,nucl(u,v,r*0.68,r*0.41,1,0,px,1.96,0.34),f);
   if(f>0.5)gLab=psaLabel+'osteocyte'
 }
@@ -58,6 +59,7 @@ function psaJoint(x,y,px,dist,o){
     noise=0.64*raRagged(x,y),radial=u>0;
   if(radial&&v< -1.6){
     let cut=psaErosion(u,v)+noise;
+    if(px<CELL_PX&&cut> -0.22)cellEdge=true;
     if(A< -0.35&&cut> -0.22){
       if(trabN(x,y)<0.07)cut-=0.175;
       else if(cut<0.052){
@@ -99,12 +101,12 @@ function psaJoint(x,y,px,dist,o){
           if(bone< -0.057)return false;
           gLab=psaLabel+'enthesitis';fibro(x,y,px,0.68,15723);return
         }
-        synovialStroma(x,y,px,100,0.67,true,-bone*1000,true);
+        synovialStroma(x,y,px,100,0.67,true,-bone*1000,true,f);
         if(f<1){
-          const h=oH,e=oE;oH=oE=0;
+          const n=synNuc,h=oH-n,e=oE;oH=oE=0;
           fLoc(HF,1,X,Y);
           ligamentT((hU*sin(o.a)+hV*cos(o.a))*1000,(S-HJC)*500,px,B,'Collateral ligament');
-          oH=mix(oH,h,f);oE=mix(oE,e,f);oR*=f
+          oH=mix(oH,h,f)+n;oE=mix(oE,e,f);oR*=f
         }
         if(f>0.18)gLab=psaLabel+'enthesitis';
         return

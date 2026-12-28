@@ -96,6 +96,16 @@ function mtcPattern(x,y,room){
   mtcAmy=mn(edge,sMax(92*(a-0.74)+45*(b-0.69)+14*c,42*(a-0.77)+11*c-sept,9));
   return mn(edge,mn(sept,-mtcAmy-2.4))
 }
+// Red cells keep to the middle of these narrow channels.
+function mtcWay(x,y){
+  mtcPattern(x,y,1e4);wayOut=mtcCanal+vB;
+  return vNx<0||vNx===0&&vNy<0?-vB:vB
+}
+function mtcRed(x,y,i,j){
+  if(h2(i,j,14925)>0.63||mtcRoom(x,y,redO)<41)return 0;
+  const room=0.93*redMid(x,y,mtcWay,2.4);
+  return room<1.17?0:mn(2.59,room)
+}
 function mtcTumor(x,y,px,room,f){
   const edge=mtcPattern(x,y,room),w=det(px,1.36,6.85);
   if(mtcAmy>0){
@@ -106,10 +116,7 @@ function mtcTumor(x,y,px,room,f){
     if(mtcCanal>0){
       gLab=MTC+'capillary';
       let red=0;
-      if(w){
-        const t=(x*vNy-y*vNx)/9,k=floor(t),z=hi(k,0,14914);
-        if((z&255)<146)red=redCut(9*(t-k-0.5),vB,px,3.15,z,0.82)
-      }
+      if(w){redO=f;red=redRow(x,y,px,6.9,0.61,14914,3.15,mtcRed)}
       oE=0.087;oH=0.018;oR=mix(0.39,1.72*red,w);return
     }
     gLab=MTC+'fibrous stroma';

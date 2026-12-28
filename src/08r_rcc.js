@@ -91,7 +91,7 @@ function rccTumour(x,y,px,o,depth,D){
     gLab=vein?'Clear cell RCC · tumor thrombus':'Clear cell RCC · fibrous septum';
     return
   }
-  rccNests(x,y,px,pink,band,label,depth-rim<24?o:null)
+  redO=o;rccNests(x,y,px,pink,band,label,depth-rim<24?o:null)
 }
 
 function rccSeptum(x,y,lobule){
@@ -109,13 +109,10 @@ function rccBed(x,y){
   unitBorder(u,v,91,0.91,2641,14,1);
   return vBS-0.68-6.9*vnoise(x/130,y/116,2642)-0.83*sin(x/52+y/46)
 }
-function rccRed(x,y,px,shell){
-  voro(x,y,6.81,0.53,2644);
-  const dx=vDx,dy=vDy,i=vI,j=vJ,key=hi(i,j,2645);
-  if(vF>3.8+px||(key>>>24)<22)return 0;
-  const r=mn(3.42,cellInr(i,j,6.81,0.53,2644)+0.23),space=-rccBed(x-dx,y-dy);
-  if(space<1.1||shell&&!rccFits(shell,x-dx,y-dy,r+0.3))return 0;
-  return redCut(dy*vNx-dx*vNy,dy*vNy+dx*vNx,px,r,key,mn(0.93,space*0.86/r))
+function rccRed(x,y,i,j){
+  if((hi(i,j,2645)>>>24)<22||!rccFits(redO,x,y,3.7))return 0;
+  const room=-rccBed(x,y);redC=-vNy;redS=vNx;
+  return room<1.1?0:mn(3.05,0.86*room)
 }
 
 function rccNests(x,y,px,pink,margin,label,shell){
@@ -123,7 +120,7 @@ function rccNests(x,y,px,pink,margin,label,shell){
   if(nests){
     const b=rccBed(x,y);
     if(b<0){
-      const red=cells?rccRed(x,y,px,shell):0;
+      const red=cells?redRow(x,y,px,6.81,0.53,2644,3.28,rccRed):0;
       oR+=mix(0.30,2.23*red*(1-0.19*sstep(0.28,2.6,px)),cells)*nests;oE+=0.105;oH+=0.013;
       gLab=label+' · capillary'
     }else if(b<1.86){

@@ -50,7 +50,9 @@ function cervicalShoulder(side,d,t,z,j){
   if(j-z<9)return cervicalSide(d+(floor(t/6.2)+0.5)*6.2-t,j-4.5)<0?-1:100;
   const q=1-z/j;
   voro(t,z+2.2*j*(1-q*q*q)/3,12.5,0.85,392);
-  return cervicalSide(d-vDx,z-vDy/(1+2.2*q*q))<0?1.4*(vF-4):100
+  if(cervicalSide(d-vDx,z-vDy/(1+2.2*q*q))>=0)return 100;
+  if(gP<2.5){sqJ=j;sqA=sstep(0,480,d);sqNucleus(t,j-z);sqJ=sqA=0}else sqU=sqV=0;
+  return 1.4*(hyp(vDx-sqU,vDy-sqV)-4)
 }
 // Brown DAB on a blue counterstain. The productive low-grade example
 // has focal p16 and clusters of RNA signal in maturing squamous cells.
@@ -251,6 +253,7 @@ function cervicalNeoplasia(e,z,x,y,px){
   }
   const margin=near?sMax(base,front,35):base;
   if(margin<=0){
+    if(margin> -10&&px<CELL_PX)cellEdge=true;   // (no cell of the stroma is cut by the basal cells)
     // The response to the infiltrating tongues dies away into the same
     // papillae and cervical collagen seen in the intraepithelial cases.
     if(front<=-148||z<220)return false;
@@ -259,7 +262,7 @@ function cervicalNeoplasia(e,z,x,y,px){
     if(k<1){
       const h=oH,b=oE,l=gLab;
       oH=oE=0;
-      if(z>=430||!cervicalLip(e,e.aJ-d/1000,z,x,y,px))uterineStroma(x,y,px,false,true);
+      if(z>=430||!cervicalLip(e,e.aJ-d/1000,z,x,y,px))uterineStroma(x,y,px,0,true);
       oH=mix(oH,h,k);oE=mix(oE,b,k);if(k>0.5)gLab=l
     }
     return true

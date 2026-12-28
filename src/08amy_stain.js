@@ -22,6 +22,7 @@ function setStain(id=''){
   const mode=stains.get(id);
   if(!mode)throw new RangeError('Unknown stain '+id);
   const {ihc}=mode;
+  if(id!==stainMode)cellForget();
   stainMode=id;immuneStain=!!ihc;
   nodeStain=ihc==='node';
   ductStain=id==='ck7'||id==='gata3';

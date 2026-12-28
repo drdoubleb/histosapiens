@@ -5,16 +5,21 @@
 // loses to the clefts, J what the unevenness is worth, as shares of amt (measured from the texture).
 const FIBH=0.011;
 function fibFar(px,amt,L,Q,J){const d=det(px,4,20),j=Q-J*amt;return amt*(1-L+j)/(1-d*(L-d*j))}
+let fibFew=1;   // the share of its fibroblasts that are drawn (see laminaTo)
 function fibro(x,y,px,amt,seed){ // irregular collagenous stroma, one continuous texture for the whole body
   let E=px>4?fibFar(px,amt,0.0288,0.0073,0.0174):amt,H=FIBH;
   if(px>8&&px<390)E*=1+0.135*sstep(8,20,px)*lowGrain(x,y);
   if(px<20){const d=det(px,4,20),n=fibTex(x,y);
     E*=1+d*((n-0.5)*0.62+(vnoise(x/11,y/11,908)-0.5)*0.25);if(ftGap)E*=1-d*0.55*ftGap;
     if(px<5){voro(x,y,36,0.9,909);const w=det(px,2,5);
-      if(h2(vI,vJ,910)<0.45){let h=0;if(vF<8.5){const dx=vDx,dy=vDy;fibDir(x-dx,y-dy);h=nucl(dx,dy,6.5,1.25,fbC,fbS,px,1.9,0.15)}H=mix(H,h,w)}else H*=1-w}
+      if(h2(vI,vJ,910)<0.45*fibFew){let h=0;if(vF<8.5){const dx=vDx,dy=vDy,i=vI,j=vJ;fibDir(x-dx,y-dy);h=nucl(dx,dy,6.5,1.25,fbC,fbS,px,1.9,0.15);
+        if(cellEdge&&(h>0||cellTry)&&x===gX&&!cellAsk(i,j,909,dx,dy,6.5,1.25,fbC,fbS))h=0}H=mix(H,h,w)}else H*=1-w}
   }
   oE+=E;oH+=H;
 }
+// The nuclei in the stain that fibro or fibroP has just drawn on a clear ground. Tissue that turns into collagen blends its fibres with the rest and
+// draws these at full strength, with fibFew as the share of them.
+function fibNuclei(px){return px<5?mx(0,oH-FIBH*(1-det(px,2,5))):0}
 // Fat: cells of a tessellation, their corners rounded (fatSeed), each empty but for its membrane and a nucleus flattened against it. Where three
 // cells meet, the corners leave a little loose connective tissue between them.
 // A pixel's share of membrane (cm), of that tissue (cs) and of the empty inside is combined by the light each lets through, not by their stain
@@ -25,6 +30,12 @@ function fibro(x,y,px,amt,seed){ // irregular collagenous stroma, one continuous
 // when it is reduced (measured), which is all but gone by 250 um per pixel.
 const FATE=0.0597,FATH=0.0072,FATSE=0.32,FATSH=0.04,FATNH=0.006;
 function FATA(px){const t=(px-8)/13.5;return 1/sqrt(1+t*t)}
+// May the flat nucleus of the fat cell just found stand, where the fat ends nearby? ang: its direction from the middle of the cell.
+function fatStands(ang){
+  const c=cos(ang),s=sin(ang),X=fcX,Y=fcY,i=fcI,j=fcJ;let r=36;
+  for(let n=0;n<10;n++){voroB(X+r*c,Y+r*s,84,0.9,11,fcS);r+=vI===i&&vJ===j?vBS-1.9:-3}
+  return cellAsk(i,j,12,gX-X-r*c,gY-Y-r*s,5.2,0.9,-vNy,vNx)   // (it lies along the membrane there, which is drawn over its outer side)
+}
 function fat(x,y,px,lim,bare){ // lim: distance to something the fat cells must mould to (a septum), if any. bare: see fatIn (the cell keeps its shape at any pixel size)
   if(px>=30&&!bare){let E=FATE;
     if(px<250){const r=64/px;E-=Math.log(1+(h2(floor(x/px),floor(y/px),14)-0.5)*0.0456*r*sqrt(sqrt(r)))/0.85}   // (0.0456: a spread of 3.1 in 234.5 of green, at 64 um per pixel)
@@ -33,7 +44,9 @@ function fat(x,y,px,lim,bare){ // lim: distance to something the fat cells must 
   const pw=px<12?px:12,cut=lim<fcD,d=cut?lim:fcD,cm=line(d-0.425,0.425,pw),cs=cut?0:aa(-d,pw),ci=1-cm-cs;   // (the membrane is the outermost 0.85 um of the cell)
   let H=FATNH*(1-det(px,2,4)),k=1;
   if(px<4&&ci>0){const ang=h2(fcI,fcJ,12)*TAU,da=abs(wrapA(atan2(fcDy,fcDx)-ang));
-    H+=ci*1.9*aa((1-hyp((d-1.9)/1.5,da*fcF/6.5))*1.5,px)*det(px,2,4)}
+    let n=aa((1-hyp((d-1.9)/1.5,da*fcF/6.5))*1.5,px);
+    if(n>0&&cellEdge&&x===gX&&!fatStands(ang))n=0;
+    H+=ci*1.9*n*det(px,2,4)}
   if(bare){oE+=0.03*(1-cs)+0.8*cm;oH+=H-FATNH*(1-det(px,2,4))*cs;return cs}
   if(ci<1){const ds=0.85*(FATSE-0.03)+0.7*FATSH,den=cm*0.68+cs*ds;if(den>1e-5)k=-Math.log(ci+cm*0.5066+cs*exp(-ds))/den}
   let E=0.03+k*(cm*0.8+cs*(FATSE-0.03));H+=k*cs*FATSH;
@@ -103,21 +116,34 @@ function fatLob(x,y,px,lim){ // lim: um to a surface that the fat cells beside i
   if(bank)fcS=0;   // the restricted set of centres is local to lobular fat
   if(c>0){lobMix(c,0.7,FIBH,e0,h0);if(c>0.5)gLab='Fibrous septum'}
 }
+function smusWave(u,v){return 5*sin(u/41+2.2*vnoise(u/190,v/70,50))}
+// Is there room in its coat for the nucleus whose middle is at (u,v) of the undulating texture? g: the depth of the point that asks.
+function smusIn(u,v,g,lam){
+  let d=v;if(!lam)for(let k=0;k<3;k++)d=v-smusWave(u,d);
+  d=g-d;return d<cgUp-2.7&&-d<cgLow-2.7
+}
 function smusL(u,v,px,lam){ // smooth muscle, cells running along u. lam: spacing of elastic lamellae in v, which the nuclei keep clear of; without it the cells undulate gently
-  if(px<12&&!lam)v+=5*sin(u/41+2.2*vnoise(u/190,v/70,50));
+  const g=v;
+  if(px<12&&!lam)v+=smusWave(u,v);
   let E=0.78,H=0.055;
   if(px>4&&px<390)E+=0.083*sstep(4,8,px)*lowGrain(u*0.18,v);
   if(px<12){const d=det(px,3,12);E+=0.26*(vnoise(u/60,v/4.5,51)-0.5)*d;
     if(px<5){voro(u/7,v,7.5,0.9,52);const w=det(px,2,5);let h=0;
-      if(h2(vI,vJ,53)<0.55&&(!cgOn||cgR>=cgA*vDx*7+cgB*vDy)){const vs=v-vDy;if(!lam||abs(vs/lam-floor(vs/lam)-0.5)*lam>3)h=nucl(vDx*7,vDy,8.5,1.45,1,0,px,1.75,0.3)}
+      if(h2(vI,vJ,53)<0.55&&(!cgOn||cgR>=cgA*vDx*7+cgB*vDy)&&(cgUp+cgLow>1e8||smusIn(u-vDx*7,v-vDy,g,lam))){const vs=v-vDy;if(!lam||abs(vs/lam-floor(vs/lam)-0.5)*lam>3)h=nucl(vDx*7,vDy,8.5,1.45,1,0,px,1.75,0.3)}
       H=mix(H,h,w)}}
   oE+=E;oH+=H;
 }
+// A coat of such muscle whose borders lie `up` um above and `low` um below the point: none of its nuclei is cut there.
+function smusCoat(u,v,px,up,low){cgUp=up;cgLow=low;smusL(u,v,px);cgUp=cgLow=1e9}
 function smusX(x,y,px){ // smooth muscle cut across
   let E=0.74,H=0.11;
   if(px>4&&px<390)E+=0.083*sstep(4,8,px)*lowGrain(x,y);
   if(px<5){voroB(x,y,7.2,0.8,54);const w=det(px,1.5,5);E-=0.22*line(vB,0.4,px)*w;
-    H=mix(H,h2(vI,vJ,55)<0.33?nucl(vDx,vDy,1.9,1.9,1,0,px,1.8,0.3):0,w)}
+    let n=0;
+    if(vF<1.9+px&&h2(vI,vJ,55)<0.33){ // (a nucleus stays within its own cell: near a border it is smaller, as if cut close to its tip)
+      const r=mn(1.9,cellInr(vI,vJ,7.2,0.8,54)-0.1);
+      if(r>0.9){n=nucl(vDx,vDy,r,r,1,0,px,1.8,0.3);if(cellEdge&&(n>0||cellTry)&&x===gX&&!cellAsk(vI,vJ,54,vDx,vDy,r,r,1,0))n=0}}
+    H=mix(H,n,w)}
   oE+=E;oH+=H;
 }
 // A longitudinal section of a muscle spindle in vastus lateralis. The
@@ -517,6 +543,8 @@ const MWMH=0.25;   // what a fat cell's nucleus adds to its membrane, when it is
 // from a gently curved zero contour by its local slope. The tangent also
 // orients the long endothelial nuclei. The width is in micrometres.
 let mwTx=0,mwTy=0;
+// Lymphoma may replace a megakaryocyte but spare the fat cell that made room for it. The point where that fat cell is to be drawn whole.
+let mkGoneX=NaN,mkGoneY=NaN;
 function mwChannel(x,y){
   const u=(0.8*x+0.6*y)/122,v=(0.8*y-0.6*x)/122,i=floor(u),j=floor(v),a=u-i,b=v-j,
     s=a*a*(3-2*a),t=b*b*(3-2*b),l=h2(i,j,1111),r=h2(i+1,j,1111),d=h2(i,j+1,1111),q=h2(i+1,j+1,1111),
@@ -582,7 +610,7 @@ function marrow(x,y,px,red){
   if(mpn&&px<32){
     group=mpnCluster(x,y);
     if(group&&mpnProfile(group,x,y,px))return
-  }else if(px<8&&!apl){voro(x,y,200,0.9,38);const hm=h2(vI,vJ,39);
+  }else if(px<8&&!apl&&(x!==mkGoneX||y!==mkGoneY)){voro(x,y,200,0.9,38);const hm=h2(vI,vJ,39);
     if(hm<(aml||mm?0.12:0.9)&&vF<34&&cellInr(vI,vJ,200,0.9,38)>23){mDx=vDx;mDy=vDy;const r=vF,cx=x-mDx,cy=y-mDy;
       if(fatRoom(cx,cy)>3&&trabN(cx,cy)>(boneMode>0?mx(0.15,mwTh+0.065):0.15)){mk=true;
         if(r<21){gLab='Megakaryocyte';const c=aa(19-r,px);
@@ -630,6 +658,7 @@ function marrow(x,y,px,red){
           if(mwBK[k]===mwTh&&mwBI[k]===sI&&mwBJ[k]===sJ)d=mwBV[k];else{d=trabD(cx,cy,mwTh,trabN(cx,cy));mwBI[k]=sI;mwBJ[k]=sJ;mwBK[k]=mwTh;mwBV[k]=d}
           room=mn(room,d-(d<17?liningWidth(cx,cy):0))}
         if(ocNear)room=mn(room,ocClear(cx,cy));
+        if(cellEdge&&!cellAsk(sI,sJ,46,sDx,sDy,span+1.8,span+1.8,1,0))continue;   // (beside tissue that has replaced some of it)
         if(mwDc<16){if(mwSh)room=mn(room,(-sdf(mwSh,cx/1000,cy/1000)-mwCt)*1000);     // the inner face of the cortex
           else fade=sstep(1.5,8,mwDc)}                                                 // (where the bone's outline is not to hand, the cells fade out towards it)
         const sd=active?mwSD[k]:1e9;
@@ -1303,6 +1332,38 @@ function skinProfile(s,Y,aw,lid,px,dep=1e9,ls=0){
   skSlope=fine?skSlope*fine*skTk:0;
   return skSC+ep*skTk
 }
+// The middle of the basal cell at (x,y), found in steps, so that every point of a cell gives the same place. Leaves it in bcX, bcY.
+let bcX=0,bcY=0;
+function basalMiddle(x,y,sh,aw){
+  let i=0,e=0,u=x,v=y;
+  bcX=x;bcY=y;
+  for(let k=0;k<5;k++){
+    const X=bcX/1000,Y=bcY/1000,d=sdf(sh,X,Y),j=skinProfile(sarc(sh,X,Y)*1000,Y,aw,false,1),m=skSlope,n=hyp(1,m),r=(j+1000*d)/n,q=skRow-r*abs(m)/6.5;
+    if(!k){i=floor(q);e=skSide}
+    else if(skSide!==e){bcX=(bcX+u)/2;bcY=(bcY+v)/2;continue}   // (beyond the turn of the ridge: half as far)
+    u=bcX;v=bcY;
+    const a=(q-i-0.5)*(m<0?-6.5:6.5),b=r-3.85;
+    skinStep(sh,X,Y,d,-(a+b*m)/n,(b-a*m)/n)
+  }
+}
+function basalBare(){ // the cytoplasm of a basal cell whose nucleus gives way to a cell drawn over it
+  if(gLab==='Melanocyte'){gLab='Stratum basale';oE=0.54}
+  oH=0.18
+}
+function skinStep(sh,X,Y,d,along,inward){ // moves bcX, bcY, um along the outline and into the skin
+  sdfD(sh,X,Y,d);
+  const l=hyp(sgX,sgY)||1;
+  bcX-=(along*sgY+inward*sgX)/l;bcY+=(along*sgX-inward*sgY)/l
+}
+// The same for the spinous cell of thin skin that skin() has just drawn here, its place still in vDx, vDy. s: um along the outline.
+function spinousMiddle(x,y,sh,s,dep){
+  const X=x/1000,Y=y/1000,a=vDx,b=vDy;
+  skinProfile(s,Y,0,false,1);
+  const h=dep-skSC,v=h+24*(1-1/(1+h/24))-b;
+  skinProfile(s-a,Y,0,false,1);
+  bcX=x;bcY=y;
+  skinStep(sh,X,Y,-dep/1000,-a,skSC+(v-48+hyp(v,48))*0.5-dep)
+}
 // Along the basement membrane, r increases towards the surface, u runs across one cell.
 function skinBasal(x,y,px,s,dep,r,aw){
   gLab='Stratum basale';
@@ -1577,14 +1638,14 @@ function wallLayers(x,y,px,dep,X,Y,acral,sh,sk,ft,deep,fw){ // dermis | subcutis
 }
 let fbC=1,fbS=0;
 function fibLp(s,g){return g+16*vnoise(s/130,g/70,911)+3.5*vnoise(s/24,g/24,912)}
-function fibroL(s,g,px,amt){ // collagen that runs parallel to a surface, in layer coordinates (s along it, g depth below it)
+function fibroL(s,g,px,amt,few=1){ // collagen that runs parallel to a surface, in layer coordinates (s along it, g depth below it). few: the share of its fibroblasts
   let E=px>4?fibFar(px,amt,0.0112,0.0023,0.0083):amt,H=FIBH;
   if(px>8&&px<390)E*=1+0.135*sstep(8,20,px)*lowGrain(s*0.22,g);
   if(px<20){const d=det(px,4,20),p=fibLp(s,g),wv=3*vnoise(s/70,g/70,904);
     const n=0.6*vnoise(p/5,wv,905)+0.4*vnoise(p/3.1+17.3,9.1-wv,906);
     E*=1+d*((n-0.5)*0.62+(vnoise(s/11,g/11,908)-0.5)*0.25);if(n<0.24)E*=1-d*0.55*sstep(0.24,0.14,n);
     if(px<5){voro(s,g,36,0.9,913);const w=det(px,2,5);
-      if(h2(vI,vJ,914)<0.45){let h=0;if(vF<8.5&&(!cgOn||cgR>=cgA*vDx+cgB*vDy)){const dx=vDx,dy=vDy,ss=s-dx,gs=g-dy,sl=(fibLp(ss+3,gs)-fibLp(ss-3,gs))/6,l=hyp(1,sl);h=nucl(dx,dy,6.5,1.25,1/l,-sl/l,px,1.9,0.15)}H=mix(H,h,w)}else H*=1-w}
+      if(h2(vI,vJ,914)<0.45*few){let h=0;if(vF<8.5&&(!cgOn||cgR>=cgA*vDx+cgB*vDy)){const dx=vDx,dy=vDy,ss=s-dx,gs=g-dy,sl=(fibLp(ss+3,gs)-fibLp(ss-3,gs))/6,l=hyp(1,sl),e=hyp(6.5*sl,1.25)/l+0.3;if(dy<cgUp-e&&-dy<cgLow-e)h=nucl(dx,dy,6.5,1.25,1/l,-sl/l,px,1.9,0.15)}H=mix(H,h,w)}else H*=1-w}
   }
   oE+=E;oH+=H;
 }
@@ -1592,14 +1653,18 @@ function fibroD(x,y,px,amt,o,dep){ // collagen of a capsule or fascia, parallel 
   const sh=o&&(o.nx?o:o.sh);
   if(sh&&sh.cs)fibroL(sarc(sh,x/1000,y/1000)*1000,dep,px,amt);else if(sh)fibroP(x,y,px,amt,sh,dep);else fibro(x,y,px,amt,0);
 }
+function smusNucleus(x,i,j,dx,dy,a,px){
+  const h=nucl(dx,dy,a,1.4,fbC,fbS,px,1.75,0.3);
+  return cellEdge&&(h>0||cellTry)&&x===gX&&!cellAsk(i,j,52,dx,dy,a,1.4,fbC,fbS)?0:h
+}
 function smusF(x,y,px,cell){ // smooth muscle (or, with cell set, a cellular spindle-cell stroma) whose bundles follow the same directions as the collagen around it
   let E=cell?0.62:0.78,H=cell?0.085:0.05;   // (H: what the nuclei come to when they cannot be told apart)
   if(px>4&&px<390)E+=0.083*sstep(4,8,px)*lowGrain(x,y);
   if(px<12){const d=det(px,3,12);E+=0.26*(fibTex(x,y)-0.5)*d;
     if(px<5){const w=det(px,2,5),sz=cell?13:19,oc=cell?0.6:0.5,a=cell?5.2:7.5;
       voro2(x,y,sz,0.9,52);const d2=vF2,bx=wDx,by=wDy,bi=wI,bj=wJ;let h=0;
-      if(h2(vI,vJ,53)<oc&&vF<a+1.5){const dx=vDx,dy=vDy;fibDir(x-dx,y-dy);h=nucl(dx,dy,a,1.4,fbC,fbS,px,1.75,0.3)}
-      if(d2<a+1.5&&h2(bi,bj,53)<oc){fibDir(x-bx,y-by);h=mx(h,nucl(bx,by,a,1.4,fbC,fbS,px,1.75,0.3))}
+      if(h2(vI,vJ,53)<oc&&vF<a+1.5){const dx=vDx,dy=vDy;fibDir(x-dx,y-dy);h=smusNucleus(x,vI,vJ,dx,dy,a,px)}
+      if(d2<a+1.5&&h2(bi,bj,53)<oc){fibDir(x-bx,y-by);h=mx(h,smusNucleus(x,bi,bj,bx,by,a,px))}
       H=mix(H,h,w)}}
   oE+=E;oH+=H;
 }
@@ -1655,11 +1720,12 @@ function fibroP(x,y,px,amt,sh,dep){ // collagen parallel to a surface known only
   if(px<20){const d=det(px,4,20),p=dep+fibPw(x,y),wv=3*vnoise(x/70,y/70,904),n=0.6*vnoise(p/5,wv,905)+0.4*vnoise(p/3.1+17.3,9.1-wv,906);
     E*=1+d*((n-0.5)*0.62+(vnoise(x/11,y/11,908)-0.5)*0.25);if(n<0.24)E*=1-d*0.55*sstep(0.24,0.14,n);
     if(px<5){voro(x,y,36,0.9,909);const w=det(px,2,5);
-      if(h2(vI,vJ,910)<0.45){let h=0;
+      if(h2(vI,vJ,910)<0.45*fibFew){let h=0;
         if(vF<8.5){const dx=vDx,dy=vDy,sx=x-dx,sy=y-dy; // the nucleus lies across the gradient of depth at its own centre
           const gx=(sdf(sh,(sx-4)/1000,sy/1000)-sdf(sh,(sx+4)/1000,sy/1000))*1000+fibPw(sx+4,sy)-fibPw(sx-4,sy);
           const gy=(sdf(sh,sx/1000,(sy-4)/1000)-sdf(sh,sx/1000,(sy+4)/1000))*1000+fibPw(sx,sy+4)-fibPw(sx,sy-4),l=hyp(gx,gy)||1;
-          h=nucl(dx,dy,6.5,1.25,-gy/l,gx/l,px,1.9,0.15)}
+          h=nucl(dx,dy,6.5,1.25,-gy/l,gx/l,px,1.9,0.15);
+          if(cellEdge&&(h>0||cellTry)&&x===gX&&!cellAsk(vI,vJ,909,dx,dy,6.5,1.25,-gy/l,gx/l))h=0}
         H=mix(H,h,w)}else H*=1-w}
   }
   oE+=E;oH+=H;

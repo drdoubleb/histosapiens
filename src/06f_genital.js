@@ -227,7 +227,7 @@ function vasWall(x,y,px,s,t,g,w,end,amp=0){
   if(outer>=0){
     if(!w){gLab='Loose stroma';fibro(x,y,px,0.32,0);return}
     gLab='Adventitia';fibroL(t,g,px,0.47);return}
-  if(g>=tm){vasMuscle(x,y,px,t,g,(g-tm)/th,w);return}
+  if(g>=tm){vasMuscle(x,y,px,t,g,(g-tm)/th,w,th);return}
   // Low longitudinal folds and a tall pseudostratified lining. Stereocilia
   // shorten and the coat thickens as the cauda gives way to the vas.
   const h=0.5+0.5*sin(t*TAU/790+0.55*sin(t/166));
@@ -249,12 +249,12 @@ function vasWall(x,y,px,s,t,g,w,end,amp=0){
       H=mix(H,mx(a,b),det(px,1.5,6))}
     oE+=0.51-0.04*amp+amp*det(px,1.5,6)*(0.05+0.08*sstep(4,0,z));oH+=0.05+H;return}
   gLab='Lamina propria';lamina(x,y,px)}
-function vasMuscle(x,y,px,s,g,z,w){
-  const far=1-det(px,1.5,5);
-  if(z<0.24*w||z>1-0.27*w){
-    gLab=z<0.24*w?'Inner longitudinal smooth muscle':'Outer longitudinal smooth muscle';
-    smusL(s,g,px);oH-=0.007*far;oE-=0.053*far}
-  else{gLab=w<0.1?'Smooth muscle coat':'Circular smooth muscle';smusX(x,y,px);oH-=0.044*far;oE-=0.098*far}}
+function vasMuscle(x,y,px,s,g,z,w,th){
+  const far=1-det(px,1.5,5),a=0.24*w,b=1-0.27*w;
+  if(z<a||z>b){
+    gLab=z<a?'Inner longitudinal smooth muscle':'Outer longitudinal smooth muscle';
+    smusCoat(s,g,px,(z<a?z:z-b)*th,(z<a?a-z:1-z)*th);oH-=0.007*far;oE-=0.053*far}
+  else{if(px<CELL_PX&&mn(z-a,b-z)*th<5)cellEdge=true;gLab=w<0.1?'Smooth muscle coat':'Circular smooth muscle';smusX(x,y,px);oH-=0.044*far;oE-=0.098*far}}
 
 // Both pelvic ducts pass medial to the seminal vesicles. The coronal cut
 // catches the distal part of each vesicle, and crosses the urethra obliquely.
@@ -330,4 +330,4 @@ function coronalOutlet(x,y,px,d,o){
   if(outer>=-coat){
     if(sdf(o.pro,X,Y)<0){gOrg='Prostate';gLab='Fibromuscular stroma';prostateStroma(x,y,px);return}
     gLab='Adventitia';fibroL(s,g,px,0.5);return}
-  vasMuscle(x,y,px,s,g,(g-tm*edge)/th,amp)}
+  vasMuscle(x,y,px,s,g,(g-tm*edge)/th,amp,th)}

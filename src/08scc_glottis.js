@@ -118,6 +118,7 @@ function advancedGlotticSCC(x,y,px,d,o){
     sccCells(x,v,px,margin,edge,o.deep,'Squamous cell carcinoma · invasive nest');
     return
   }
+  if(px<CELL_PX)cellEdge=true;   // (no cell of the reaction is cut by a muscle fibre)
   // Retain entire cross-cut muscle fibres at the edge of the reaction.
   // The fibres nearest a nest shrink back and collagen fills the gaps.
   if(margin< -25){
@@ -126,8 +127,11 @@ function advancedGlotticSCC(x,y,px,d,o){
       if(f>=host.ext)continue;
       if(host===o.muscle&&f< -0.2){
         voroB(x,y,52,0.8,477);
-        const z=edge(x-vDx,v-vDy);
-        if(z< -68&&vB>9*sstep(-148,-72,z))return false;
+        const z=edge(x-vDx,v-vDy),slim=9*sstep(-148,-72,z);
+        if(z< -68&&vB>slim){
+          gOrg=host.name;muSlim=slim;host.fn(x,y,px,f,host);muSlim=0;
+          return
+        }
         break
       }
       if(margin> -68)break;

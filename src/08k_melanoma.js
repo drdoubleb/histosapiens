@@ -42,7 +42,7 @@ function melCells(x,y,px,pigment,ready=false){
   }else if(hyp(dx,dy)<r+0.51*px){
     // A shallow fold in the nuclear contour, and often one or two
     // prominent pink nucleoli against open chromatin.
-    const k=v/h,l=u/r,d=hyp(l,k),bend=0.4*sstep(0.35,0.94,h2(i,j,3306))*sstep(0.49,0,abs(k+0.14))*sstep(0.12,0.74,l),
+    const k=v/h,l=u/r,d=hyp(l,k),t=mx(0,1-(k+0.14)*(k+0.14)*1.23),bend=0.3*sstep(0.35,0.94,h2(i,j,3306))*t*t*sstep(-0.25,0.95,l),
       rho=d+bend+0.038*grain;
     mask=aa((1-rho)*h,px);
     if(mask){
@@ -143,17 +143,18 @@ function melClass(o){
   return k
 }
 
-// Suppress an underlying nucleus at its own centre if either of
-// the two nearest melanocytes would overlap it.
+// Suppress an underlying nucleus at its own centre if any melanocyte
+// around it would overlap it.
 function melCovered(x,y,o,r){
   melSite(x,y);
-  const first=melClass(o);
+  const n=voroNear((15*x+8*y)/17,(15*y-8*x)/17,MEL_STEP,r),first=melClass(o);
   if(melSites[first+2])return true;
-  if(melGap>=r)return false;
-  const nx=x-(15*wDx-8*wDy)/17,ny=y-(15*wDy+8*wDx)/17;
-  melSite(nx,ny);
-  const second=melClass(o);
-  return !!melSites[second+2]
+  for(let k=0;k<n;k++){
+    melI=nearI[k];melJ=nearJ[k];
+    const next=melClass(o);
+    if(melSites[next+2])return true
+  }
+  return false
 }
 
 function melStroma(x,y,px,o,load,kind){
@@ -175,7 +176,7 @@ function melStroma(x,y,px,o,load,kind){
       if(body>0.5||!detail)gLab='Melanoma · melanophage'
     }else{
       // Variable singles and pairs of lymphocytes at the advancing edge.
-      const r=mn(room,2.8+0.54*z),pair=room>5.99&&z<0.66,
+      const pair=room>5.99&&z<0.66,r=mn(pair?room*0.5:room,2.8+0.54*z),
         off=pair?abs(a)-room*0.5:a+0.64*(room-r)*(2*z-1),
         stain=nucl(off,b,0.93*r,r,1,0,px,2.18+0.32*z,0.11);
       oH=mix(pair?0.295:0.14,stain,detail);
@@ -220,15 +221,12 @@ function melSkin(x,y,px,d,o){
     skTk=melThickness(y);
     skin(x,y,px,dep,x/1000,y/1000,0,S.body,400);
     if(gLab==='Stratum spinosum'&&px<6&&oH>0.28){
-      // Undo the superficial flattening used by skin() to locate the
-      // actual centre of this keratinocyte in the same section.
-      const z=dep-skSC,u=z+24*(1-1/(1+z/24))-vDy,
-        dc=(u-48+hyp(u,48))*0.5;
-      if(melCovered(x+dc-z,y+vDx,o,3.1))oH=0.12
-    }else if((gLab==='Stratum basale'||gLab==='Melanocyte')&&px<5&&oH>0.35){
-      const r=(skinProfile(sarc(S.body,x/1000,y/1000)*1000,y/1000,0,false,px)-dep)/hyp(1,skSlope),
-        q=skRow-r*abs(skSlope)/6.5,v=r-3.85,t=(q-floor(q)-0.5)*6.5;
-      if(melCovered(x+v,y+t,o,3.1))oH=0.18
+      // Find the actual centre of this keratinocyte in the same section.
+      spinousMiddle(x,y,S.body,sarc(S.body,x/1000,y/1000)*1000,dep);
+      if(melCovered(bcX,bcY,o,3.1))oH=0.12
+    }else if(px<5&&(gLab==='Stratum basale'&&oH>0.35||gLab==='Melanocyte')){
+      basalMiddle(x,y,S.body,0);
+      if(melCovered(bcX,bcY,o,3.4))basalBare()
     }
     skTk=1;
     if(gLab==='Capillary'&&melCovered(x+vDy,y+vDx,o,6.2)){

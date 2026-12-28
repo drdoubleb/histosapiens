@@ -81,6 +81,8 @@ function hgTumor(x,y,px,d,o){
   const kind=o.hgKind,label=kind?hgMet:hgLabel;
   hgGross(x,y,d,o);
   const rim=hgRim,solid=hgSolid,cyst=hgCyst,dead=hgDead;
+  // Cells of the stroma stand clear of the epithelium, the vessels, the fat and the native tissue.
+  if(px<CELL_PX&&rim>(kind===3?-160:-30))cellEdge=true;
   if(kind===3&&rim<1070){
     // Choose whole fat cells along the lobulated front. Preserve isolated
     // islands within the cake where tumor grows around the omental fat.
@@ -168,6 +170,8 @@ function hgNucleus(i,j,dx,dy,px,o,label,room){
   }
   const r=F[k+3];
   if(!r)return 0;
+  // Fat cells left within the omental cake would slice the nuclei beside them.
+  if(cellEdge&&o.hgKind===3&&(cellTry||dx*dx+dy*dy<(r+1)*(r+1))&&!cellAsk(i,j,6364,dx,dy,r,F[k+6]*r,F[k+4],F[k+5]))return 0;
   const u=dx*F[k+4]+dy*F[k+5],v=dy*F[k+4]-dx*F[k+5],t=h2(i,j,6368),z=h2(i,j,6369);
   if(t<0.022&&r>4.21){
     // Some of the dividing cells have three poles.

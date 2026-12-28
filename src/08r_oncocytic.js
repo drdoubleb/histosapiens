@@ -34,21 +34,28 @@ function oncBed(x,y,onco,scar,loose){
     oncLumen=hyp(vDx*1.09,vDy*0.86)-5.2-7*h2(vI,vJ,15805);
   return mn(oncSeptum,oncLumen)
 }
-function oncConnective(x,y,px,scar,lab){
-  // Capillaries follow the parting between nests. Where the septum
-  // broadens there is a looser, poorly cellular collagenous matrix.
-  const w=det(px,1.1,4),lumen=sMax(oncSeptum+2.4,
+// Capillaries follow the parting between nests. Where the septum
+// broadens there is a looser, poorly cellular collagenous matrix.
+function oncChannel(x,y,scar){
+  return sMax(oncSeptum+2.4,
     mix(hyp(vB,2)-0.82,vBS,0.38)-10.1*vnoise(x/83,y/97,15806)+2.75,5)+
-    15*sstep(143,-46,scar);
+    15*sstep(143,-46,scar)
+}
+// Each red cell is judged at its own middle.
+let oncKind=false;
+function oncRed(x,y,i,j){
+  if((hi(i,j,15808)>>>24)>=162||!renalMassFits(x,y,4))return 0;
+  const scar=oncKind?oncScar(x,y):1e4;
+  oncBed(x,y,oncKind,scar,vnoise(x/658,y/530,15816));
+  redC=-vNy;redS=vNx;
+  const room=-oncChannel(x,y,scar);
+  return room>1.39?mn(2.93,0.92*room):0
+}
+function oncConnective(x,y,px,scar,lab,onco){
+  const w=det(px,1.1,4),lumen=oncChannel(x,y,scar);
   if(lumen<0){
-    const ca=vNx,sa=vNy;
     let red=0;
-    if(w){
-      voro(x,y,6.75,0.53,15807);
-      const room=-lumen+vDx*ca+vDy*sa,key=hi(vI,vJ,15808);
-      if(room>1.39&&(key>>>24)<162)
-        red=redCut(vDy*ca-vDx*sa,vDx*ca+vDy*sa,px,3.15,key,mn(0.93,room/3.15))
-    }
+    if(w){oncKind=onco;red=redRow(x,y,px,6.75,0.53,15807,3.15,oncRed)}
     gLab=lab+'capillary';oR+=mix(0.28,1.86*red,w);oE+=0.08;return
   }
   if(lumen<2.4){
@@ -61,8 +68,9 @@ function oncConnective(x,y,px,scar,lab){
   }
   gLab=lab+(scar<0?'stellate scar':'fibrous stroma');
   const loose=0.145+0.25*vnoise(x/91,y/108,15809);
+  if(px<CELL_PX&&lumen<12)cellEdge=true;
   fibro(x,y,px,scar<300?mix(loose,oncScarTone(x,y),sstep(300,-116,scar)):loose,15810);
-  if(w)oH*=1-w*sstep(6,2.4,lumen)
+  if(w&&px>=CELL_PX)oH*=1-w*sstep(6,2.4,lumen)
 }
 function oncScarTone(x,y){return 0.34+0.18*vnoise(x/246,y/221,15820)}
 function oncScarStroma(x,y,px,lab){
@@ -145,7 +153,7 @@ function renalOncocytic(x,y,px,depth,onco){
   gLab=lab+(onco?'oncocyte':'tumor cells');
   if(nests){
     const gap=oncBed(x,y,onco,scar,loose);
-    if(oncSeptum<0)oncConnective(x,y,px,scar,lab);
+    if(oncSeptum<0)oncConnective(x,y,px,scar,lab,onco);
     else if(oncLumen<0)gLab=lab+'tubular lumen';
     else{
       if(cells)oncCell(x,y,px,depth,onco,lab,scar,gap,tone);

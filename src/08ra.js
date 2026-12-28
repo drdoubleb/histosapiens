@@ -26,7 +26,8 @@ function synovialVessel(x,y,px,depth,probe,psa){
     end=aa((1-hyp(t/4.1,(d-1.63)/1.43))*1.43,px);
   oH=mix(oH,0.16*(1-b)+1.54*end,f);oE=mix(oE,0.48-0.39*b,f);
   oR=f*b*rbcM(x,y,px,15506,0.49+0.46*h2(i,j,15507))*1.57;
-  if(f>0.51)gLab=psa?psaLabel+'congested vessel':raLabel+'small vessel'
+  if(f>0.51)gLab=psa?psaLabel+'congested vessel':raLabel+'small vessel';
+  return f
 }
 // Loose cuffs merge focally into larger, darker lymphoid aggregates.
 // Their borders blend into a more diffuse plasma cell rich infiltrate.
@@ -39,7 +40,11 @@ function raAggregate(u,y){
 }
 // In PsA use a thinner lining, more congested vessels and scattered
 // perivascular inflammation. Both patterns can occur in either disease.
-function synovialStroma(x,y,px,depth,front,med,roomAtEdge,psa){
+// share: how many of its cells there are, where it gives way to another
+// tissue. A cell stands or not as a whole, so it must show, as the same
+// kind of cell, all round its outline. synNuc: the stain of its nucleus.
+let synNuc=0;
+function synovialStroma(x,y,px,depth,front,med,roomAtEdge,psa,share=1){
   const u=med?abs(x):199000-abs(x),w=det(px,1.05,5.8),
     patch=speck(x/175,y/153)+0.55*speck(y/75,x/81),
     lining=sstep(0.9,0.2,front)*(psa?sstep(34,14,depth-12*patch):sstep(82,37,depth-31*patch)),
@@ -52,38 +57,42 @@ function synovialStroma(x,y,px,depth,front,med,roomAtEdge,psa){
   let n=0;
   if(w){
     voro(x,y,8.45,0.72,15510);
-    const i=vI,j=vJ,dx=vDx,dy=vDy,z=h2(i,j,15511),cx=x-dx,cy=y-dy,
+    const i=vI,j=vJ,dx=vDx,dy=vDy,d=vF,z=h2(i,j,15511),cx=x-dx,cy=y-dy,
       room=cellInr(i,j,8.45,0.72,15510),
-      limit=0.36+0.71*infiltrate+0.58*lining;
-    if(z<limit+0.1&&room>1.61&&(roomAtEdge<31||synovialVessel(cx,cy,px,0,true,psa)< -mn(room,3.1))){
+      limit=0.378+0.71*infiltrate+0.58*lining;
+    if(z<limit&&d<5.1+px&&room>1.61&&(share>=1||h2(i,j,15516)<share)&&
+      (roomAtEdge<31||synovialVessel(cx,cy,px,0,true,psa)< -mn(room,3.1))){
       const r=mn(room,2.59+0.95*h2(i,j,15512)),h=h2(i,j,15513),
-        a=PI*(vnoise(cx/73,cy/71,15514)+0.51*h);
-      if(z<infiltrate&&lining<0.55){
-        if(room>3.72&&h<0.92-0.79*dense){
+        a=PI*(vnoise(cx/73,cy/71,15514)+0.51*h),
+        kind=z<infiltrate&&lining<0.55?room>3.72&&h<0.92-0.79*dense?1:0:2,
+        l=kind===2?mn(room,4.62):kind?mn(room,5):r,
+        b=kind===2?mn(r,1.18+0.86*z+1.01*lining):kind?l*0.84:r;
+      if(px<CELL_PX||cellTry?cellAsk(i,j,15510+kind,dx,dy,l,b,cos(a),sin(a)):true){
+        if(kind===1){
           n=plasmaCell(dx,dy,px,w,room,a);
           if(gLab==='Plasma cell')gLab=(psa?psaLabel:raLabel)+'plasma cell'
-        }else{
+        }else if(kind===0){
           n=nucl(dx,dy,r,r*(0.78+0.22*h),cos(a),sin(a),px,2.12+0.61*h,0.118);
           oE-=0.091*aa(r+0.42-hyp(dx,dy),px)*w
-        }
-      }else{
-        const l=mn(room,4.62),b=mn(r,1.18+0.86*z+1.01*lining);
-        n=nucl(dx,dy,l,b,cos(a),sin(a),px,1.73+0.46*h,0.41)
+        }else n=nucl(dx,dy,l,b,cos(a),sin(a),px,1.73+0.46*h,0.41);
+        if(px>=CELL_PX)n*=sstep(0,4,roomAtEdge)
       }
-      n*=sstep(limit+0.1,limit-0.065,z)*sstep(0,4,roomAtEdge)
     }
   }
+  synNuc=n*w;
   oH=0.042+mix(0.075+0.149*lining+0.263*infiltrate,n,w)-0.094*w*(1-w);
-  if(px<15&&roomAtEdge>22)synovialVessel(x,y,px,roomAtEdge,false,psa)
+  if(px<15&&roomAtEdge>22)synNuc*=1-mx(0,synovialVessel(x,y,px,roomAtEdge,false,psa))
 }
 // Ragged islands of pink fibrin at the tips of some villi. Vary
 // thickness along the exposed contour and let strands trail into fluid.
-function raFibrin(x,y,px,s,extent){
-  const d=87*speck(x/286,y/251)+23*speck(y/67,x/63)+6*speck(x/14,y/11)-18+s,
-    f=extent*sstep(63,9,s)*sstep(0,17,d);
+function raFibrinShare(x,y,s,extent){
+  return extent*sstep(63,9,s)*sstep(0,17,87*speck(x/286,y/251)+23*speck(y/67,x/63)+6*speck(x/14,y/11)-18+s)
+}
+// It covers the ground by its share f. The cells caught in it are whole.
+function raFibrin(x,y,px,s,f){
   if(!f)return;
   const t=s+8*speck(x/31,y/38);
-  oH=mix(oH,0.062,f);
+  oH=mix(oH-synNuc,0.062,f)+synNuc;
   oE=mix(oE,0.68+0.21*speck(y/27,t/6)+0.18*speck(x/8,y/7)+0.112*det(px,1,5)*speck(y/8,t/1.6),f);
   oR*=1-f;
   if(f>0.5)gLab=raLabel+'surface fibrin'
@@ -135,6 +144,7 @@ function raJoint(x,y,px,dist,o,fluidProbe){
     // Finger between the trabeculae. Replace fat just ahead of the
     // front one cell at a time, using the native marrow lattice.
     if(dF< -0.93&&erosion> -0.39){
+      if(px<CELL_PX)cellEdge=true;
       const spar=trabN(x,y)<0.07;
       if(spar)erosion-=0.27;
       else if(erosion<0.04){
@@ -167,25 +177,35 @@ function raJoint(x,y,px,dist,o,fluidProbe){
       const f=sstep(1248,1251,Y);
       oH*=f;oE=mix(0.015,oE,f);
       if(f<0.5)gLab='Joint cavity';
-      if(!onBone&&depth> -94)raFibrin(x,y,px,depth,extent);
+      synNuc=0;
+      if(!onBone&&depth> -94)raFibrin(x,y,px,depth,raFibrinShare(x,y,depth,extent));
       return
     }
     if(weight<=0)return false;
-    const front=onBone?sstep(0.19,-0.03,wall):0;
-    synovialStroma(x,y,px,onBone?face*1000:depth,front,med,depth,false);
-    if(!onBone&&depth<63)raFibrin(x,y,px,depth,1);
+    const front=onBone?sstep(0.19,-0.03,wall):0,
+      veil=!onBone&&depth<63?raFibrinShare(x,y,depth,1):0;
+    synovialStroma(x,y,px,onBone?face*1000:depth,front,med,depth,false,Math.pow(weight*(1-veil),0.6));   // (a cell needs its whole outline inside: this makes up for those it costs)
+    if(veil)raFibrin(x,y,px,depth,veil);
     if(weight<1){
-      const lab=gLab,h=oH,e=oE,r=oR;
-      oH=oE=oR=0;
-      if(depth<106)synovium(x,y,px,depth/1000);
-      else if(kneeJoint(x,y,px,dist,o)===false)return false;
+      // The ground of the two tissues blends. Native cells give way to
+      // inflammatory ones cell by cell, each at its full strength.
+      const lab=gLab,h=oH,e=oE,r=oR,n=synNuc,seen=cellSeen,near=px<5;
+      oH=oE=oR=0;cellSeen=false;
+      if(px<CELL_PX)cellEdge=true;
+      if(near)synFew=fibFew=1-weight;
+      const native=depth<106?synovium(x,y,px,depth/1000):kneeJoint(x,y,px,dist,o);
+      synFew=fibFew=1;
+      if(native===false)return false;
       if(gLab==='Subsynovial fat'){
         // Leave whole adipocytes in the deeper, less involved stroma.
         if(-o.K.dF(fcX/1000,fcY/1000)>1.52||fcY>1260090)return;
-        oH=h;oE=e;oR=r;gLab=lab;return
+        oH=h;oE=e;oR=r;gLab=lab;cellSeen=seen;return
       }
-      oH=mix(oH,h,weight);oE=mix(oE,e,weight);oR=mix(oR,r,weight);
-      if(weight>0.5)gLab=lab
+      cellSeen=cellSeen||seen;
+      const m=near?mx(0,oH-0.06):0;
+      oH=mix(oH-m,h-n,weight)+mix(m+n,mx(m,n),det(px,1.05,5.8));
+      oE=mix(oE,e,weight);oR=mix(oR,r,weight);
+      if(weight>0.5||n>0.6)gLab=lab
     }
     return
   }

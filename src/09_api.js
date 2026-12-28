@@ -41,7 +41,7 @@ function setPathology(id){
   if(id&&!casesById.has(id))throw new RangeError('Unknown pathology '+id);
   const next=id?casesById.get(id):null;
   if(activeDisease===next)return;
-  activeDisease=next;
+  activeDisease=next;cellForget();
   if(next)selectGeometry(next);
   setMpn(id);
   boneMode=id==='osteoporosis'?-1:id==='osteopetrosis'?1:0;
@@ -174,12 +174,13 @@ function subOut(L,X,Y,dB){for(let i=0;i<L.length;i++){const a=L[i];if(X<a.x0||X>
   const ds=sdf(a.sh,X,Y);gWs=a;return w>=1?ds:dB+(ds-dB)*w}return dB}
 // One sample: the stain at a point, as a colour (cR, cG, cB), and its names (gOrg, gLab).
 function sample(x,y,px){
-  gX=x;gY=y;gP=px;oH=0;oE=0;oR=0;oK=0;oY=0;oAmy=0;oMarker=0;gOrg='Glass';gLab='';
+  gX=x;gY=y;gP=px;oH=0;oE=0;oR=0;oK=0;oY=0;oAmy=0;oMarker=0;gOrg='Glass';gLab='';cellEdge=cellTry;
   const P=PL[gPl],X=x/1000,Y=y/1000,e=px/2000;let dB=sdf(P.body,X,Y),app=0;gWs=null;
   for(let i=0;i<tCount;i++){const a=tOutline[i];if(X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
     const ds=sdf(a.sh,X,Y);if(ds<dB){dB=ds;app=tApp[i]}}
   if(dB>=e){cR=GL_R;cG=GL_G;cB=GL_B;return}
   tissueAt(x,y,px,dB<0?dB:0,app,P);
+  if(cellWait){settleCell(sample,x,y,px);return}
   if(oH<0)oH=0;if(oE<0)oE=0;
   if(secDetail)sectionStain(x,y);
   if(stainMode)specialColor(x,y,px);
@@ -195,13 +196,14 @@ function sample(x,y,px){
 // compiled into sample() but called, sample by sample, and the hand, which is those tiles, drew 2 to 4% more slowly than before. A change to
 // either of the two is a change to both.
 function sampleS(x,y,px){
-  gX=x;gY=y;gP=px;oH=0;oE=0;oR=0;oK=0;oY=0;oAmy=0;oMarker=0;gOrg='Glass';gLab='';
+  gX=x;gY=y;gP=px;oH=0;oE=0;oR=0;oK=0;oY=0;oAmy=0;oMarker=0;gOrg='Glass';gLab='';cellEdge=cellTry;
   const P=PL[gPl],X=x/1000,Y=y/1000,e=px/2000;let dB=sdf(P.body,X,Y),app=0;gWs=null;
   dB=subOut(P.tsub,X,Y,dB);
   for(let i=0;i<tCount;i++){const a=tOutline[i];if(X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
     const ds=sdf(a.sh,X,Y);if(ds<dB){dB=ds;app=tApp[i]}}
   if(dB>=e){cR=GL_R;cG=GL_G;cB=GL_B;return}
   tissueAt(x,y,px,dB<0?dB:0,app,P);
+  if(cellWait){settleCell(sampleS,x,y,px);return}
   if(oH<0)oH=0;if(oE<0)oE=0;
   if(secDetail)sectionStain(x,y);
   if(stainMode)specialColor(x,y,px);
@@ -223,7 +225,7 @@ function renderTile(x0,y0,px,n,out){
       if(a.sh?sdf(a.sh,cx,cy)<=rad+a.sh.h:cx+rad>=a.x0&&cx-rad<=a.x1&&cy+rad>=a.y0&&cy-rad<=a.y1)far=false}
     if(far){for(let k=0,e=n*n*4;k<e;k+=4){out[k]=GL_R;out[k+1]=GL_G;out[k+2]=GL_B;out[k+3]=255}return}
   }
-  const m=px*0.5;cull((x0-m)/1000,(y0-m)/1000,(x0+n*px+m)/1000,(y0+n*px+m)/1000,px);
+  const m=px*0.5+(px<CELL_PX?26:0);cull((x0-m)/1000,(y0-m)/1000,(x0+n*px+m)/1000,(y0+n*px+m)/1000,px);
   const ss=px>250?2:1,smp=plane().tsub?sampleS:sample;let k=0;
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){
     if(ss===1){smp(x0+(i+0.5)*px,y0+(j+0.5)*px,px);out[k]=cR;out[k+1]=cG;out[k+2]=cB}
@@ -233,6 +235,6 @@ function renderTile(x0,y0,px,n,out){
 }
 function identify(x,y,px){bsProjection=null;sectionLevel(px);cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1,px);(plane().tsub?sampleS:sample)(x,y,px);return {organ:gOrg,part:gLab,projected:bsProjection,rgb:[cR,cG,cB]}}
 const API={renderTile,identify,setPathology,setStain,pathologies,stains,
-  setSex:function(v){gSex=v?1:0},
-  setPlane:function(v){gPl=v===1?1:v===2?2:0},
+  setSex:function(v){v=v?1:0;if(v!==gSex){gSex=v;cellForget()}},
+  setPlane:function(v){v=v===1?1:v===2?2:0;if(v!==gPl){gPl=v;cellForget()}},
   planes:['Coronal','Sagittal','Transverse']};

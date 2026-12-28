@@ -219,22 +219,29 @@ function flFront(x,y,d,n=trabN(x,y)){
 // Keep the trabeculae and their lining. At the outer edge, decide
 // separately for each adipocyte, megakaryocyte and marrow precursor.
 // Lymphoma cells can insinuate themselves between residual adipocytes.
-function flBoneRoom(x,y,o,d=sdf(o.sh,x/1000,y/1000),front=flFront){
+// Where an adipocyte has gone, its flat sides border on whatever lies in
+// the next patch. sides: count these as an edge too (2: only close to the
+// front). flRim: how far it is to marrow that has been spared.
+let flRim=0;
+function flBoneRoom(x,y,o,d=sdf(o.sh,x/1000,y/1000),front=flFront,sides=false){
   const n=trabN(x,y);
   if(n<0.07)return -1;
   let room=n<0.12?trabD(x,y,0.07,n)-liningWidth(x,y):1e3;
   if(room<0)return -1;
   const z=front(x,y,d,n);
   if(z< -230)return -1;
+  flRim=z>16?1e3:mx(0,z*0.58);
+  if(sides===2&&z>16)sides=0;
   if(mwRed!==o.red)mwSet(o.red);
+  // gone: how far inside the place of a megakaryocyte that has been replaced
+  let gone=0;
   if(n>0.09){
     voro(x,y,200,0.9,38);
     if(vF<26&&h2(vI,vJ,39)<0.9&&cellInr(vI,vJ,200,0.9,38)>23){
-      const u=x-vDx,v=y-vDy;
+      const u=x-vDx,v=y-vDy,r=vF;
       if(trabN(u,v)>0.15&&fatRoom(u,v)>3){
-        if(front(u,v,sdf(o.sh,u/1000,v/1000))>0)return room;
-        room=mn(room,vF-21);
-        if(room<0)return -1
+        if(front(u,v,sdf(o.sh,u/1000,v/1000))>0)gone=mx(0,20.7-r);
+        else if((room=mn(room,r-21))<0)return -1
       }
     }
   }
@@ -243,11 +250,17 @@ function flBoneRoom(x,y,o,d=sdf(o.sh,x/1000,y/1000),front=flFront){
     const u=x-vDx,v=y-vDy,b=vF-mwRad(vI,vJ)-1.2;
     if(b<8){
       if(front(u,v,sdf(o.sh,u/1000,v/1000))<0){
-        if(b<0)return -1;
+        if(b<0){if(gone){mkGoneX=x;mkGoneY=y}return -1}
         room=mn(room,b)
-      }else if(b<0)return mn(room,mx(z,-b))
+      }else if(b<0){
+        let q=mx(z,-b);
+        if(sides){voroB(x,y,78,0.9,36);q=mn(vB,q)}
+        if(z<=16)flRim=q;
+        return mn(room,q)
+      }
     }
   }
+  if(gone){if(z<=16)flRim=mx(z,gone);return mn(room,mx(z,gone))}
   if(abs(z)<26)return marrowCordSide(x,y,o,z>0,front,false)?mn(room,mx(z*0.58-2,0)):-1;
   return z>0?room:-1
 }
@@ -260,20 +273,28 @@ function flBoneFits(i,j,o){
   const p=flMarrowSites,k=((i+19*j)&255)*3;
   if(p[k]!==i||p[k+1]!==j){
     const h=hi(i,j,3346),u=(i+0.5+((h&65535)/65536-0.5)*0.79)*6.62,
-      v=(j+0.5+((h>>>16)/65536-0.5)*0.79)*6.62,b=flBoneRoom(u,v,o);
+      v=(j+0.5+((h>>>16)/65536-0.5)*0.79)*6.62,b=flBoneRoom(u,v,o,undefined,undefined,true);
     p[k]=i;p[k+1]=j;
     p[k+2]=b>4||b>=0&&flBoneRoom(u-3.3,v,o)>=0&&flBoneRoom(u+3.3,v,o)>=0&&
       flBoneRoom(u,v-3.3,o)>=0&&flBoneRoom(u,v+3.3,o)>=0?1:0
   }
   return p[k+2]
 }
+// Between the nuclei the ground of the infiltrate passes into that of the
+// marrow, over a few microns. e: the eosin of the former.
+function flMarrowRim(px,e){
+  if(px>=3||flRim>=9)return;
+  const k=sstep(9,0,flRim)*det(px,1,3);
+  oE+=k*(MGE-e);oH+=k*MGH*(1-c01(oH))
+}
 function flMarrow(x,y,px,d,o){
-  const room=flBoneRoom(x,y,o,d);
+  const room=flBoneRoom(x,y,o,d,flFront,px<3?2:0),rim=flRim;
   if(room<0)return false;
   if(px<5){
     ocNear=0;
     if(trabN(x,y)<0.155&&osteoclast(x,y,px,0.07,null,1.5,4,0.85))return;
     if(ocNear&&ocClear(x,y)<3.6)return false
   }
-  flCells(x,y,px,o,200,room)
+  flCells(x,y,px,o,200,room);
+  flRim=rim;flMarrowRim(px,0.292)
 }

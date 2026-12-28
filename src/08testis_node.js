@@ -9,6 +9,19 @@ function addEmbryonalNode(){
   NEW(add('Left para-aortic lymph node',sh,0.54,embryonalNode,
     {sex:1,path:'embryonal',reactive:true,hil:[31.06,762.12,0.6,-0.8]}))
 }
+// The deposit's bulk, before its uneven front is drawn: um inside.
+let embO=null;
+function embBase(x,y){
+  const u=x-34540,v=y-758310+0.12*u;
+  return sMax(4330-hyp(u,1.23*v),1185-hyp(x-28940,(y-757350)*1.16),275)
+}
+// It shortens the residual paracortex along the direction of expansion.
+// The hilar vessels and the subcapsular sinus are spared.
+function embBend(x,y){
+  const u=x-34540,v=y-758310+0.12*u,r=hyp(u,1.23*v),
+    shift=277*sstep(-1340,350,embBase(x,y))*sstep(123,739,-1000*sdf(embO.sh,x/1000,y/1000))*sstep(793,1580,hyp(x-31060,y-762120));
+  lnX=x-shift*u/r;lnY=y-shift*v/r
+}
 function embryonalNode(x,y,px,d,o){
   mitSite=embryonalNode;mitO=o;
   if(d>0){
@@ -21,27 +34,19 @@ function embryonalNode(x,y,px,d,o){
   }
   const dep=-1000*d;
   if(dep<45)return lymphNode(x,y,px,d,o);
-  const u=x-34540,v=y-758310+0.12*u,r=hyp(u,1.23*v),
-    base=sMax(4330-r,1185-hyp(x-28940,(y-757350)*1.16),275),
+  const u=x-34540,v=y-758310+0.12*u,base=embBase(x,y),
     broad=vnoise(x/531,y/399,16290),fine=vnoise(x/147,y/117,16291),
     // Irregular tongues intersect the cortex. Some efface the sinus, but
     // neither the deposits nor their stromal reaction cross the capsule.
     front=base+1145*(broad-0.5)+357*(fine-0.5)+116*(vnoise(x/52,y/38,16292)-0.5)
       +37*(vnoise(x/14,y/17,16293)-0.5),
     gap=mn(front,dep-49-27*vnoise(x/178,y/194,16294));
+  if(px<CELL_PX&&gap> -38&&gap<66)cellEdge=true;
   if(gap<=0){
-    // Shorten the residual paracortex along the direction of expansion.
-    // Spare the hilar vessels as well as the subcapsular sinus.
-    const shift=277*sstep(-1340,350,base)*sstep(123,739,dep)*sstep(793,1580,hyp(x-31060,y-762120));
-    if(shift){
-      const X=x-shift*u/r,Y=y-shift*v/r;
-      lymphNode(X,Y,px,sdf(o.sh,X/1000,Y/1000),o)
-    }else lymphNode(x,y,px,d,o);
-    // Let the last lymphocyte profiles fall away at the invading edge.
-    if(gap> -9&&px<5){
-      const edge=sstep(-9,0,gap)*det(px,1.5,5);
-      oH=mix(oH,0.079,edge);oE=mix(oE,0.338,edge);oMarker*=1-edge
-    }
+    embO=o;embBend(x,y);
+    const X=lnX,Y=lnY;
+    if(X===x&&Y===y)return lymphNode(x,y,px,d,o);
+    lnBend=embBend;lymphNode(X,Y,px,sdf(o.sh,X/1000,Y/1000),o);lnBend=null;
     return
   }
   const label='Metastatic embryonal carcinoma · ',

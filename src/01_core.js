@@ -103,6 +103,16 @@ function voro3(x,y,size,jit,seed){
   }
   vF=sqrt(a)*size;vF2=sqrt(b)*size;vF3=sqrt(c)*size;vDx=-bx*size;vDy=-by*size;vI=bi;vJ=bj;wDx=-sx*size;wDy=-sy*size;return vF;
 }
+// The cells across every border that comes within r um of the point voro3 has just looked at. Leaves their places in the lattice in nearI, nearJ.
+const nearI=new Int32Array(8),nearJ=new Int32Array(8);
+function voroNear(x,y,size,r){
+  const qx=x/size,qy=y/size,ix=floor(qx),iy=floor(qy),bx=-vDx/size,by=-vDy/size;let n=0;
+  for(let p=0;p<9;p++){
+    const cx=lobSites[2*p]-qx+ix,cy=lobSites[2*p+1]-qy+iy,u=cx-bx,v=cy-by,l=u*u+v*v;
+    if(l>1e-9&&((bx+cx)*u+(by+cy)*v)*size<2*r*sqrt(l)){nearI[n]=ix+p%3-1;nearJ[n++]=iy+floor(p/3)-1}
+  }
+  return n
+}
 // inradius of a Voronoi cell (distance from its seed to the nearest border), memoised
 const ciI=new Float64Array(8).fill(1e9),ciJ=new Float64Array(8),ciS=new Float64Array(8).fill(-1),ciZ=new Float64Array(8),ciV=new Float64Array(8);
 function cellInr(i,j,size,jit,seed){ // inradius of a Voronoi cell (distance from its seed to the nearest border); small cache, one slot per lattice
@@ -143,10 +153,119 @@ function cellsN(x,y,px,size,occ,r,dens,ves,seed){
   const mean=-Math.log(1-mn(0.95,occ*PI*r*r/(size*size))*(1-exp(-0.66*dens*(1-0.5*ves)*0.9)))/0.66,w=det(px,r*0.6,r*2.4);
   if(w<=0){oH+=mean;return 0}
   voro2(x,y,size,0.9,seed);let h=0,coverage=0;
-  if(h2(vI,vJ,seed+1)<occ){const rr=r*(0.85+0.3*h2(vI,vJ,seed+2));h=nucl(vDx,vDy,rr,rr*0.88,1,0,px,dens,ves);coverage=nM}
-  if(vF2<r*1.2+px&&h2(wI,wJ,seed+1)<occ){const rr=r*(0.85+0.3*h2(wI,wJ,seed+2));h=mx(h,nucl(wDx,wDy,rr,rr*0.88,1,0,px,dens,ves));coverage=mx(coverage,nM)}
+  const ask=cellEdge&&x===gX;   // (only on the slide itself, not along a lining or a wall)
+  if(h2(vI,vJ,seed+1)<occ){
+    const rr=r*(0.85+0.3*h2(vI,vJ,seed+2)),k=nucl(vDx,vDy,rr,rr*0.88,1,0,px,dens,ves);
+    if(!ask||k<=0&&!cellTry||cellAsk(vI,vJ,seed,vDx,vDy,rr,rr*0.88,1,0)){h=k;coverage=nM}}
+  if(vF2<r*1.2+px&&h2(wI,wJ,seed+1)<occ){
+    const rr=r*(0.85+0.3*h2(wI,wJ,seed+2)),k=nucl(wDx,wDy,rr,rr*0.88,1,0,px,dens,ves);
+    if(!ask||k<=0&&!cellTry||cellAsk(wI,wJ,seed,wDx,wDy,rr,rr*0.88,1,0)){h=mx(h,k);coverage=mx(coverage,nM)}}
   oH+=mix(mean,h,w);return coverage;
 }
+// ----- whole or absent -----
+// Where a tissue ends, whatever is drawn over it would slice the cells that lie across the border. A tissue close to one of its ends sets cellEdge,
+// up to CELL_PX um per pixel. For each cell that covers the point its scatter then asks (cellAsk) whether that cell may stand. The answer is found
+// once: with the point drawn, a ring of places just inside the outline of the cell is drawn too (settleCell), at one and the same fine scale, and if
+// one of them does not show the cell, it is left out everywhere. This has to wait for the point, because the drawing functions share their registers.
+// A cell is known by its place in its lattice (i, j, seed) and by where it lies, as two lattices may share a seed. All points of a cell must ask: a
+// tissue has to set cellEdge at least as far from its end as its cells are wide.
+const CELL_PX=1.6,CELL_N=4096,cellI=new Int32Array(CELL_N),cellJ=new Int32Array(CELL_N),cellS=new Int32Array(CELL_N),
+  cellX=new Float64Array(CELL_N),cellY=new Float64Array(CELL_N),cellOK=new Int8Array(CELL_N).fill(-1),
+  cellQ={k:0,i:0,j:0,s:0,x:0,y:0,a:0,b:0,c:1,n:0,bent:false,u:0,v:0,o:1,p:0};
+let cellEdge=false,cellTry=false,cellSeen=false,cellWait=false,cellDeep=0;
+// The cells settled for the point now drawn, by where they seemed to lie from there: around a sharp bend that can be further off than their own width.
+const doneI=new Int32Array(8),doneJ=new Int32Array(8),doneS=new Int32Array(8),doneX=new Float64Array(8),doneY=new Float64Array(8),doneOK=new Int8Array(8);
+// (dx,dy): from the middle of the cell to the point. a, b: its half axes, the first along (c,n). bent: these are measured along a wall that bends or
+// moves, so that they differ a little from point to point.
+function cellAsk(i,j,s,dx,dy,a,b,c,n,bent){
+  const q=cellQ,x=gX-dx,y=gY-dy;
+  if(cellTry){if(q.i===i&&q.j===j&&q.s===s&&abs(q.x-x)<a&&abs(q.y-y)<a){cellSeen=true;q.u=x;q.v=y;q.o=c;q.p=n}return true}
+  const k=(i*59+j*1013+s*331)&(CELL_N-1);
+  if(cellOK[k]>=0&&cellI[k]===i&&cellJ[k]===j&&cellS[k]===s&&abs(cellX[k]-x)<a&&abs(cellY[k]-y)<a)return cellOK[k]===1;
+  for(let m=0;m<cellDeep;m++)if(doneI[m]===i&&doneJ[m]===j&&doneS[m]===s&&doneX[m]===x&&doneY[m]===y)return doneOK[m]===1;
+  if(!cellWait&&cellDeep<8){cellWait=true;q.k=k;q.i=i;q.j=j;q.s=s;q.x=x;q.y=y;q.a=a;q.b=b;q.c=c;q.n=n;q.bent=bent===true}
+  return true
+}
+// draw: the function that draws one point (sample or sampleS), which is now at (x,y).
+function settleCell(draw,x,y,px){
+  const q=cellQ,k=q.k,h=cellDeep;let ok=1,A=1,B=0,C=0,D=1;
+  doneI[h]=q.i;doneJ[h]=q.j;doneS[h]=q.s;doneX[h]=q.x;doneY[h]=q.y;
+  cellWait=false;cellTry=true;sectionLevel(0.5);
+  if(q.bent){
+    // Such a cell is asked at its own middle, or its points would not all get the same answer. Go there step by step (Broyden's method): (u,v) is how
+    // far the last place lay from it in the measure of the tissue, which a mass may have pushed together, and A to D turn that into a way on the slide.
+    // One that does not show there is covered by something else, and is left out.
+    let X=q.x,Y=q.y,u=x-X,v=y-Y,s=-u,t=-v,off=1;ok=0;
+    for(let m=0;m<12&&off>2e-5;m++){
+      cellSeen=false;draw(X,Y,0.5);
+      if(!cellSeen){ok=0;s/=2;t/=2;X-=s;Y-=t;continue}   // (beside the cell: only half as far)
+      const U=X-q.u,V=Y-q.v,e=A*(U-u)+B*(V-v),f=C*(U-u)+D*(V-v),g=s*e+t*f;
+      if(abs(g)>1e-9){const i=(s*A+t*C)/g,j=(s*B+t*D)/g;A+=(s-e)*i;B+=(s-e)*j;C+=(t-f)*i;D+=(t-f)*j}
+      u=U;v=V;X+=s=-A*U-B*V;Y+=t=-C*U-D*V;
+      off=abs(U)+abs(V);ok=off<0.001?1:0}
+    q.x=X;q.y=Y;q.c=q.o;q.n=q.p;
+    // The same measure once more, from there.
+    cellSeen=false;draw(X+0.4,Y,0.5);const a=(X+0.4-q.u)/0.4,c=(Y-q.v)/0.4,one=cellSeen;
+    cellSeen=false;draw(X,Y+0.4,0.5);const b=(X-q.u)/0.4,d=(Y+0.4-q.v)/0.4,g=a*d-b*c;
+    A=D=1;B=C=0;if(one&&cellSeen&&g>0.1){A=d/g;B=-b/g;C=-c/g;D=a/g}}
+  const n=q.a>4?12:8;
+  for(let m=0;m<n&&ok;m++){
+    const t=m*TAU/n,u=0.93*q.a*cos(t),v=0.93*q.b*sin(t),U=u*q.c-v*q.n,V=u*q.n+v*q.c;
+    cellSeen=false;draw(q.x+A*U+B*V,q.y+C*U+D*V,0.5);
+    if(!cellSeen)ok=0}
+  cellTry=false;sectionLevel(px);
+  cellI[k]=q.i;cellJ[k]=q.j;cellS[k]=q.s;cellX[k]=q.x;cellY[k]=q.y;cellOK[k]=doneOK[h]=ok;
+  cellDeep++;draw(x,y,px);cellDeep--
+}
+// Where a rule on the middle (x,y) of a cell tells at once whether it stands. The answers are kept in the same place. All points of a cell must ask.
+function cellOnce(i,j,s,x,y,rule){
+  const k=(i*59+j*1013+s*331)&(CELL_N-1);
+  if(cellOK[k]>=0&&cellI[k]===i&&cellJ[k]===j&&cellS[k]===s&&abs(cellX[k]-x)<0.01&&abs(cellY[k]-y)<0.01)return cellOK[k]===1;
+  const ok=askFinest(rule,x,y,i,j);
+  cellI[k]=i;cellJ[k]=j;cellS[k]=s;cellX[k]=x;cellY[k]=y;cellOK[k]=ok?1:0;
+  return ok
+}
+// Such answers are kept from one magnification to the next, so they always go by the finest outlines.
+function askFinest(find,x,y,i,j){
+  const d=secDetail,f=secFibre,g=secGrain,b=secFade;
+  secDetail=secFibre=secGrain=secFade=1;const v=find(x,y,i,j);
+  secDetail=d;secFibre=f;secGrain=g;secFade=b;return v
+}
+// Scattered round nuclei as in cellsN, each kept or left out by such a rule. occ: how many stand here on average, for the tone from far off. gain: their stain
+// is multiplied by it (where a tissue is mixed in by a share, 1/share keeps its nuclei as dark as any).
+function cellsBy(x,y,px,size,occ,r,dens,ves,seed,rule,gain){
+  const mean=-Math.log(1-mn(0.95,occ*PI*r*r/(size*size))*(1-exp(-0.66*dens*(1-0.5*ves)*0.9)))/0.66,w=det(px,r*0.6,r*2.4);
+  if(w<=0){oH+=mean;return 0}
+  voro2(x,y,size,0.9,seed);let h=0,m=0;const reach=1.2*r+px;
+  if(vF<reach&&cellOnce(vI,vJ,seed,x-vDx,y-vDy,rule)){const rr=r*(0.85+0.3*h2(vI,vJ,seed+2));h=nucl(vDx,vDy,rr,rr*0.88,1,0,px,dens,ves);m=nM}
+  if(vF2<reach&&cellOnce(wI,wJ,seed,x-wDx,y-wDy,rule)){const rr=r*(0.85+0.3*h2(wI,wJ,seed+2));h=mx(h,nucl(wDx,wDy,rr,rr*0.88,1,0,px,dens,ves));m=mx(m,nM)}
+  oH+=mix(mean,h*gain,w);return m
+}
+// Fit a nucleus into its own tissue: an ellipse about (x,y), half axes r and r*q, the first along (c,s). inside(X,Y) tells where the tissue is.
+// Where its outline crosses the edge the nucleus moves off it, by up to reach um, and then draws in. Pushed to and fro between two edges it draws in
+// as well. fitR: its half axis, 0 if there is no room for one of at least `least`; (fitX,fitY): how far it has moved.
+let fitR=0,fitX=0,fitY=0;
+function fitInside(x,y,r,q,c,s,inside,reach,least){
+  let a=0,b=0,g=0,h=0;fitR=fitX=fitY=0;
+  for(let n=0;n<24&&r>=least;n++){
+    let p=0,t=0,out=0;
+    for(let m=0;m<8;m++){
+      const u=1.04*r*cos(m*PI/4),v=1.04*r*q*sin(m*PI/4),X=u*c-v*s,Y=u*s+v*c;
+      if(!inside(x+a+X,y+b+Y)){const l=hyp(X,Y);p-=X/l;t-=Y/l;out++}}
+    if(!out){fitR=r;fitX=a;fitY=b;return}
+    const l=hyp(p,t),i=a+0.6*p/(l||1),j=b+0.6*t/(l||1);
+    if(l>0.4&&hyp(i,j)<reach+0.1&&p*g+t*h>-0.3){a=i;b=j;g=p;h=t}else{r*=0.88;g=h=0}   // (limits that no usual push or sum of steps meets exactly)
+  }
+}
+// A number that belongs to a whole cell, or to a larger unit, found once at its middle (x,y).
+const unitI=new Int32Array(1024),unitJ=new Int32Array(1024),unitS=new Int32Array(1024).fill(-1),unitV=new Float64Array(1024);
+let cellAge=0;
+function unitOnce(i,j,s,x,y,find){
+  const k=(i*59+j*1013+s*331)&1023;
+  if(unitS[k]===s&&unitI[k]===i&&unitJ[k]===j)return unitV[k];
+  const v=askFinest(find,x,y,i,j);unitI[k]=i;unitJ[k]=j;unitS[k]=s;return unitV[k]=v
+}
+function cellForget(){cellOK.fill(-1);unitS.fill(-1);cellAge++}   // (another plane, sex, case or stain)
 // red cell coverage at a point (biconcave shading folded in)
 function rbcM(x,y,px,seed,occ){return rbcU(x,y,px,seed,occ,3.45,0.8,false,0,0,0,0)}
 function rbcOn(x,y,px,b,nx,ny,w,seed,occ,rad){return rbcU(x,y,px,seed,occ,rad||3.3,0.95,true,b,nx,ny,w)}
@@ -157,6 +276,9 @@ function rbcOn(x,y,px,b,nx,ny,w,seed,occ,rad){return rbcU(x,y,px,seed,occ,rad||3
 // point lies from that centre in the texture's coordinates (vDx, vDy as the cell gives them): cgR is how far the point itself lies inside the
 // texture's side, and cgA, cgB how that changes along s and g. The texture across the line is drawn the same way, with its own gate.
 let cgOn=0,cgR=0,cgA=0,cgB=0;
+// The same for a coat drawn in layer coordinates that ends at two depths: how far (um) the point lies below its upper and above its lower border.
+// A nucleus that would cross either is left out. Whoever sets them sets them back.
+let cgUp=1e9,cgLow=1e9;
 let fcX=0,fcY=0,fcPX=NaN,fcPY=NaN,fcS=0,fcB=0,fcF=0,fcDx=0,fcDy=0,fcI=0,fcJ=0,fcD=0;
 // The fat cell at (x,y): its centre (fcX,fcY) and the pixel's place in it. fcD: um inside the cell's outline, which is its patch of the tessellation
 // with the corners rounded; below zero in the space the corners leave where three cells meet. (soft: how far the rounding reaches, um. 5 where fat
@@ -250,4 +372,53 @@ function rbcU(x,y,px,seed,occ,rad,jit,ub,b,nx,ny,w){
     if(a>m)m=a;
   }
   return m;
+}
+// Red cells in a narrow channel that winds between nests of cells: sites of a lattice, each judged once at its own middle, so that all of a cell follows
+// one wall. find(x,y,i,j): half the width of the cell that has room there, 0 for none. It sets (redC, redS), the direction along the wall, and may move
+// the site (redX, redY). redO: the organ at hand. Of two sites that lie too close one yields, and one that something else would cut is left out.
+const redT=new Float64Array(512*9).fill(-1e9);
+let redX=0,redY=0,redC=1,redS=0,redO=null;
+function redSite(i,j,size,jit,seed,rad,k,find){
+  const h=hi(i,j,seed)>>>0,x=(i+0.5+((h&65535)/65536-0.5)*jit)*size,y=(j+0.5+((h>>>16)/65536-0.5)*jit)*size,T=redT;
+  T[k]=i;T[k+1]=j;T[k+2]=seed;T[k+3]=cellAge;T[k+4]=0;
+  for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){
+    const g=hi(i+a,j+b,seed)>>>0;
+    if(g>h&&hyp((i+a+0.5+((g&65535)/65536-0.5)*jit)*size-x,(j+b+0.5+((g>>>16)/65536-0.5)*jit)*size-y)<1.3*rad)return}
+  redX=x;redY=y;
+  T[k+4]=find(x,y,i,j);T[k+5]=redX;T[k+6]=redY;T[k+7]=redC;T[k+8]=redS
+}
+function redRow(x,y,px,size,jit,seed,rad,find){
+  const ix=floor(x/size),iy=floor(y/size),reach=1.13*rad+px,T=redT;let m=0;
+  for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){
+    const i=ix+a,j=iy+b,k=((i*7+j*89+seed)&511)*9;
+    if(T[k]!==i||T[k+1]!==j||T[k+2]!==seed||T[k+3]!==cellAge)redSite(i,j,size,jit,seed,rad,k,find);
+    const w=T[k+4],u=x-T[k+5],v=y-T[k+6],c=T[k+7],s=T[k+8];
+    if(!w||u*u+v*v>reach*reach)continue;
+    const h=hi(i,j,seed+1),q=redCut(u*c+v*s,v*c-u*s,px,rad,h,w/rad),t=(h&255)/255;
+    if(px<CELL_PX&&(q>0||cellTry)&&!cellAsk(i,j,seed,u,v,0.92*rad,0.92*w*(0.985-0.51*t*t),c,s,x!==gX||y!==gY))continue;
+    m=mx(m,q)
+  }
+  return m
+}
+// Put such a site on the middle of its channel or, where that is wide, no nearer to the wall than `spare` um. way(x,y) passes 0 at the middle and reaches
+// wayOut at the wall, in any measure. Sites move from one side only, or cells of both sides would come to lie there two abreast. Returns the room to
+// the wall in um, 0 for a site out of reach.
+let wayOut=0;
+function redMid(x,y,way,spare){
+  for(let n=0;n<4;n++){
+    const c=way(x,y),out=wayOut,a=2.5*(way(x+0.4,y)-c),b=2.5*(way(x,y+0.4)-c),g=hyp(a,b)+1e-9,d=c/g,half=out/g,to=mx(0,half-spare);
+    if(abs(d)<to+0.25){redX=x;redY=y;redC=-b/g;redS=a/g;return half-abs(d)}
+    if(d>half+2.6||d<0)return 0;
+    x-=(d-to)*a/g;y-=(d-to)*b/g
+  }
+  return 0
+}
+// The same in single file along the side that two units share, as unitBorder leaves it in vB, vNx, vNy: in slots of `pitch` um, occ of 256 of them filled.
+// Where the channel narrows or meets another, a cell is whole or absent.
+function redFile(x,y,px,pitch,occ,rad,slim,seed){
+  const q=x*vNy-y*vNx,g=q<0?-1:1,s=vNx<0||vNx===0&&vNy<0?-1:1,t=g*q/pitch,k=floor(t),z=hi(k,0,seed);
+  if((z&255)>=occ)return 0;
+  const u=pitch*(t-k-0.5)+((z>>>8&255)/255-0.5)*mx(0,pitch-2.2*rad),m=redCut(u,s*vB,px,rad,z,slim);
+  if(px<CELL_PX&&(m>0||cellTry)&&!cellAsk(k,0,seed,u*g*vNy-vB*vNx,-u*g*vNx-vB*vNy,rad,0.8*rad*slim,g*vNy,-g*vNx,true))return 0;
+  return m
 }

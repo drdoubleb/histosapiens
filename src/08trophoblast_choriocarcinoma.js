@@ -13,6 +13,7 @@ function choriocarcinoma(x,y,px,u,z,tm,clearance){
     // A little stroma still clings to some trapped gland profiles.
     gap=clearance-mx(0,31+88*fine+53*drift)*sstep(0,165,z),
     front=mn(gap,mx(rough,3500-abs(u)-mx(0,z-2650)));
+  if(px<CELL_PX&&front> -190)cellEdge=true;   // (a cell of the muscle or stroma here may reach the tumor)
   if(front<=0)return false;
   const artery=SITE_ARTERIES[0],dx=x-artery[0],dy=y-artery[1];
   let tongue=0;
@@ -84,6 +85,25 @@ function chorioArtery(x,y,px,dx,dy,jag,tip,artery){
 // lack proliferative staining. hPL is patchy. β-hCG outlines the cords.
 function chorioBendX(x,y){return 12*vnoise(x/57,y/48,10028)+0.62*speck(x/9,y/9)}
 function chorioBendY(x,y){return 13*vnoise(x/53,y/61,10029)+0.69*speck(y/8,x/8)}
+// Nuclei lie wholly on one side of the border between the two layers. chorioSide
+// is the clearance at the point last drawn, negative in the syncytium. A nucleus
+// next to a border moves off it, or draws in: (chX,chY) is its way in the lattice
+// of its cells, chR its share of the full size. (A,B): the seed of its cell.
+let chorioSide=0,chorioOwn=1,chX=0,chY=0,chR=1,chorioFits=null;
+function chorioInside(x,y){chorioSide=0;mitosisRoom(x,y);return chorioSide*chorioOwn>0.35}
+function chorioFit(i,j,sync,A,B,r,q,co,si,reach){
+  if(!chorioFits)chorioFits=new Float64Array(2048*5).fill(NaN);
+  const F=chorioFits,k=((i&31)+32*(j&31)+(sync?1024:0))*5;
+  if(F[k]!==i||F[k+1]!==j){
+    let X=A,Y=B;
+    for(let n=0;n<10;n++){const p=A-chorioBendX(X,Y);Y=B-chorioBendY(X,Y);X=p}
+    chorioOwn=sync?-1:1;
+    fitInside(X,Y,r,q,sync?co:0.81*co+0.587*si,sync?si:0.81*si-0.587*co,
+      (a,b)=>hyp(a-X,b-Y)<=1.05*reach+0.2&&chorioInside(a,b),2.4,0.6*r);
+    F[k]=i;F[k+1]=j;F[k+2]=sync?fitX:0.81*fitX-0.587*fitY;F[k+3]=sync?fitY:0.587*fitX+0.81*fitY;F[k+4]=fitR/r
+  }
+  chX=F[k+2];chY=F[k+3];return chR=F[k+4]
+}
 function chorioCells(x,y,px,room){
   const patch=vnoise(x/71,y/87,10025),fold=vnoise(x/32,y/37,10026),
     rim=16+31*(patch-0.5)+17*(fold-0.5)-room,
@@ -99,7 +119,7 @@ function chorioCells(x,y,px,room){
     E=sync?0.714:0.333,M=sync?(hcg?0.761:reactive?0.51:0):ki?0.195:p63?0.011:hpl?0.026:0;
   gLab=sync?'Choriocarcinoma · syncytiotrophoblast':'Choriocarcinoma · cytotrophoblast';
   oH=H;oE=E+0.102*(patch-0.5);oMarker=M;
-  mitRoom=sync?-1:bound;
+  mitRoom=sync?-1:bound;chorioSide=sync?-bound:bound;
   if(!detail)return;
   const tx=x+chorioBendX(x,y),ty=y+chorioBendY(x,y),
     size=sync?10.2:17.9,seed=sync?10030:10031;
@@ -123,12 +143,19 @@ function chorioCells(x,y,px,room){
   if(intermediate)gLab='Choriocarcinoma · intermediate trophoblast';
   oE+=detail*(cyt-E+0.14*grain+0.13*line(abs(border-0.93),0.49,px)-0.189*inter);
   if(!w)return;
-  const ang=PI*h2(i,j,10035),co=cos(ang),si=sin(ang),
-    u=cx*co+cy*si,v=cy*co-cx*si;
+  const ang=PI*h2(i,j,10035),co=cos(ang),si=sin(ang);
   let n=0,m=0,dot=0;
   if(t<(sync?0.87:0.96)&&bound>0){
-    const r=mn(reach,sync?3.58+2.03*q:5.3+3.7*t),b=r*(sync?0.66+0.22*q:0.77+0.19*q);
-    if(divides){
+    let r=mn(reach,sync?3.58+2.03*q:5.3+3.7*t),b=r*(sync?0.66+0.22*q:0.77+0.19*q),u=cx*co+cy*si,v=cy*co-cx*si;
+    if(!divides&&px<CELL_PX){
+      // The turn of the second lattice also lengthens it by a trace.
+      const g=1/1.000669;
+      if(chorioFit(i,j,sync,sync?tx-cx:tx-g*(0.81*cx+0.587*cy),sync?ty-cy:ty+g*(0.587*cx-0.81*cy),r,b/r,co,si,reach)){
+        u-=chX*co+chY*si;v-=chY*co-chX*si;r*=chR;b*=chR
+      }else r=0
+    }
+    if(!r);
+    else if(divides){
       n=mitosis(u,v,mn(reach-0.5,5+1.7*t),h2(i,j,10038),px,q<0.33?3:2,border);
       m=nM;if(mitNear&&w>0.44)gLab='Choriocarcinoma · mitotic figure'
     }else{
@@ -142,7 +169,7 @@ function chorioCells(x,y,px,room){
     }
   }
   if(divides)oE*=mix(1,mitClear,w);
-  else{m*=edge;n*=edge}
+  else if(px>=CELL_PX){m*=edge;n*=edge}
   oH=mix(H,0.072+0.054*q+n*(1-0.18*sstep(0.59,1.79,px)),w)-(ki?0.18:0.074)*w*(1-w);
   oE+=w*(0.78*dot*edge-0.23*m);
   if(!sync&&(p63||ki)){

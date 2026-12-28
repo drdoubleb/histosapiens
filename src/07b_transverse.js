@@ -2,7 +2,7 @@
 function buildTransverse(){
   ORG=[];seedOff=0;
   const both=f=>{f(1);f(-1)},more=[];
-  const sec=(name,cx,cy,half,fn)=>{const sh=SP(mirrorHalf(half).map(p=>[cx+p[0],cy+p[1]]),3);more.push({sh});return add(name,sh,0,fn,{cx,cy,open:true})};
+  const sec=(name,cx,cy,half,fn)=>{const sh=SP(mirrorHalf(half).map(p=>[cx+p[0],cy+p[1]]),3,fn!==midbrainT);more.push({sh});return add(name,sh,0,fn,{cx,cy,open:true})};
   const mid=sec('Midbrain · level of the superior colliculus',20,22,[[0,-12.4],[4.5,-13.2],[9,-11.2],[12.2,-7],[14.3,-2],[17,3],[16.1,7.6],[12.9,10.6],[7.1,12.6],[4.1,11.3],[2.4,7.1],[0,6.1]],midbrainT);
   const pons=sec('Pons · level of the facial colliculus',66,22,[[0,-8.45],[3.5,-9.65],[6.1,-8.7],[9.5,-8.4],[15,-9.2],[19.6,-5.5],[20.2,1],[17,8.2],[11,13],[4.5,14.6],[0,14.1]],ponsT);
   const med=sec('Medulla oblongata · level of the olive',21.5,51,[[0,-6.4],[3,-7],[6.6,-6.2],[9.6,-4.5],[10,0],[9,3.2],[6.3,6.1],[4.7,6.3],[3.6,7.7],[1.2,7.9],[0,6.8]],medullaT);

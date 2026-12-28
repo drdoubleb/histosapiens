@@ -193,14 +193,15 @@ function uipLung(x,y,px,o){
   // Vary the collagen and include small groups of lymphocytes.
   // Taper both into the shared walls of honeycomb spaces.
   gLab=UIP+'dense fibrosis';
-  const tone=sstep(1260,1580,q)*sstep(1920,1610,q),n=vnoise(x/264,y/185,4141);
-  fibro(x,y,px,0.61+0.24*tone*(n-0.5),4150);
-  if(tone&&n>0.68){
-    const h=oH;
-    oH=0;
-    const m=cellsN(x,y,px,10.7,0.74,2.71,2.32,0.09,4142),c=tone*sstep(0.68,0.87,n);
-    oH=mix(h,oH,c);
-    if(c*m>0.5)gLab=UIP+'lymphocyte'
+  // The lymphocytes grow fewer towards the edge of a group and the
+  // fibroblasts more, each whole.
+  const tone=sstep(1260,1580,q)*sstep(1920,1610,q),n=vnoise(x/264,y/185,4141),
+    c=tone*sstep(0.68,0.87,n);
+  if(px<CELL_PX&&n>0.55&&q>1235&&q<1945)cellEdge=true;
+  fibFew=1-c;fibro(x,y,px,0.61+0.24*tone*(n-0.5),4150);fibFew=1;
+  if(c){
+    oH-=c*FIBH*(1-det(px,2,5));
+    if(cellsN(x,y,px,10.7,0.74*c,2.71,2.32,0.09,4142)>0.5)gLab=UIP+'lymphocyte'
   }
   return true
 }

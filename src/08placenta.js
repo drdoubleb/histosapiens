@@ -151,7 +151,7 @@ function gravidWall(x,y,px,d,o){
       gOrg='Placenta';molarVilli(x,y,px,250-g,false);return
     }
     if(os> -600&&os> -150-410*vnoise(x/258,y/283,1854)){
-      const save=arcD;arcD=-os/1000;uterineStroma(x,y,px,false,true);arcD=save;return
+      const save=arcD;arcD=-os/1000;uterineStroma(x,y,px,0,true);arcD=save;return
     }
     decidualCells(x,y,px,z,muscle,false,o);return
   }
@@ -228,6 +228,16 @@ function decidualCells(x,y,px,h,thick,basal,o){
   gLab=basal?'Decidua basalis':'Decidua parietalis';
   placentalCells(x,y,px,false,mn(h,thick-h))
 }
+// The mosaic of these cells is warped, so each point of a cell places its
+// middle a little differently. Whether the cell may stand is decided at one
+// place for all of them: the one that the warp carries to the cell's seed.
+let pmX=0,pmY=0;
+function placentalMiddle(i,j,size){
+  const h=hi(i,j,1832),a=size*(i+0.5+((h&65535)/65536-0.5)*0.88),b=size*(j+0.5+((h>>>16)/65536-0.5)*0.88);
+  let x=a-8.5,y=b-9;
+  for(let n=0;n<9;n++){const u=a-17*vnoise(x/107,y/93,1874);y=b-18*vnoise(y/110,x/116,1873);x=u}
+  pmX=x;pmY=y
+}
 // Large pale polygonal decidual cells with vesicular nuclei. Trophoblast
 // columns have more crowded, darker nuclei and smaller cell bodies.
 function placentalCells(x,y,px,column,room){
@@ -247,6 +257,11 @@ function placentalCells(x,y,px,column,room){
       if(vF<8&&room>0.4&&h2(vI,vJ,1846)<0.86){
         const a=lymph?b:b*(1.05+0.19*r);
         n=nucl(vDx,vDy,a,b,cos(ang),sin(ang),px,lymph?2.85:column?2.27:1.78,lymph?0.12:0.61);
+        if(cellEdge&&(n>0||cellTry)){
+          const old=cellWait;
+          if(!cellAsk(vI,vJ,1832,vDx,vDy,a,b,cos(ang),sin(ang)))n=nM=0;
+          if(cellWait&&!old){placentalMiddle(vI,vJ,size);cellQ.x=pmX;cellQ.y=pmY}
+        }
         if(stainMode==='p57'&&!lymph)marker=nM*(0.85+0.14*r)*sstep(0.4,3.2,room);
         if(n>0&&!lymph)n+=0.85*aa(0.93-hyp(vDx-b*0.38,vDy+b*0.19),px)
       }

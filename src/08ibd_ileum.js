@@ -51,13 +51,13 @@ function ibdAphtha(t,g,px,u,z){
 // cells. Deflect adjacent crypts together and leave the domes in register.
 function ibdIleum(x,y,px,t,g,o){
   if(g>=262)return false;
-  const b=mx(mn(t-4464,18600-t),mn(t-48360,59520-t));
+  const span=t=>mx(mn(t-4464,18600-t),mn(t-48360,59520-t)),b=span(t);
   if(b<0)return false;
   const edge=sstep(0,1488,b),
     v=sstep(0,540,abs(t-10788)-3906)*sstep(256,167,g)*edge;
   if(g< -o.height){gLab='Lumen';return true}
   const q=t+v*(11*sin(g/59+t/177)+6*sin(g/78-t/99)),j=floor(q/186),
-    a=edge*(0.34+0.66*vnoise(t/744,0,9705)),h=o.height*(1-a*(0.68+0.13*h2(j,0,9706))),
+    m=(j+0.5)*186,a=sstep(0,1488,span(m))*(0.34+0.66*vnoise(m/744,0,9705)),h=o.height*(1-a*(0.68+0.13*h2(j,0,9706))),   // (one height for each villus, from its middle)
     saved=tSc,cover=g<0?0.5*sstep(h,0.68*h,-g):1,
     detail=det(px,10.5,30);
   if(detail){
@@ -65,7 +65,7 @@ function ibdIleum(x,y,px,t,g,o){
     tSc=width;mucSmall(q,g,px,x,y,300,h,o.gob*(1-0.72*a));
     tSc=saved;
     if(gLab==='Villus epithelium'&&a>0.37)gLab='Blunted villus';
-    if((g<8||g>=23)&&edge&&(gLab==='Villus core'||gLab==='Lamina propria'||gLab==='Plasma cell'||gLab==='Lymphocyte'||gLab==='Eosinophil')){
+    if(edge&&(gLab==='Villus core'||gLab==='Lamina propria'||gLab==='Plasma cell'||gLab==='Lymphocyte'||gLab==='Eosinophil')){
       const w=det(px,1.35,5.5),H=oH,E=oE,R=oR;
       oE=0.31+0.09*lowGrain(q,g);oR=0;oH=0;
       gLab=g<8?'Inflamed villus core':'Inflamed lamina propria';
@@ -76,7 +76,7 @@ function ibdIleum(x,y,px,t,g,o){
           const f=h2(j,0,134),height=(0.74+0.26*f)*h,
             l=(q-vDx-(j+0.5)*186-(f-0.5)*14)*width,m=g-vDy;
           fit=mn(mn(8-m,villusSpace(l,m,height,j,0)),27-hyp(l,mx(0,50-height-m)))
-        }else fit=cryptRoom(q-vDx,g-vDy,300,false);
+        }else fit=laminaRoom(q-vDx,g-vDy,300,h);
         const r=cellInr(vI,vJ,9,0.41,9710);
         if(fit>3.42&&r>3.2&&h2(vI,vJ,9711)<0.29*a){
           const c=6.3/mn(fit,r);

@@ -45,12 +45,15 @@ function idcDepth(x,y,d,node){
 function idcMargin(x,y,depth){
   return mn(depth,depth-1210*(vnoise(x/300,y/300,2313)-0.51))
 }
+// A thin cuff of lymphoid tissue separates the deposit in a node from the sinus: um inside its uneven edge.
+function idcRim(x,y,depth){return depth-25-38*vnoise(x/52,y/52,2315)}
 function idcMass(x,y,px,d,o){
   const node=!!o.node,depth=idcDepth(x,y,d,node);
   if(depth< -231)return false;
   // Decide at the fat cell centre. Leave whole adipocytes caught inside
   // the spicules, both individually and in groups. Normal lobular fat
   // is allowed right up to the outer margin.
+  if(!node&&px<CELL_PX&&depth<1400)cellEdge=true;
   if(!node&&depth<1350){
     fatSeed(x,y);
     const e=idcDepth(fcX,fcY,sdf(o.sh,fcX/1000,fcY/1000),false);
@@ -59,8 +62,10 @@ function idcMass(x,y,px,d,o){
       gLab='Adipose tissue';fat(x,y,px);return}
   }else if(depth<0)return false;
   const label=node?'Metastatic breast carcinoma':'Invasive ductal carcinoma';
-  // A tiny lymphoid cuff helps separate the deposit from the sinus.
-  if(node&&depth<25+38*vnoise(x/52,y/52,2315))return false;
+  if(node){
+    const rim=idcRim(x,y,depth);
+    if(px<CELL_PX&&abs(rim)<(rim<0?38:9))cellEdge=true;
+    if(rim<0)return false}
   const den=idcCrowd(x,y,node),w=det(px,14,82);
   if(w){
     idcDetail(x,y,px,o,label,depth,den);
@@ -143,7 +148,10 @@ function idcScar(x,y,px,o,label,den,depth){
   const node=!!o.node;
   gLab=label+(node?' · stroma':' · desmoplasia');
   const f=sstep(0.46,0.86,vnoise(x/212,y/212,2332)),cuff=node?sstep(213,78,depth):0;
-  fibro(x,y,px,0.67-0.15*den-0.13*f-0.115*cuff,2333);
+  let dense=0.67-0.15*den-0.13*f-0.115*cuff;
+  // The collagen frays into the lymphoid tissue, here over a few um, there over several cells.
+  if(node&&depth<130)dense=mix(0.3,dense,sstep(-4,14+52*vnoise(x/61,y/61,23041)+17*(vnoise(x/13,y/13,23042)-0.5),idcRim(x,y,depth)));
+  fibro(x,y,px,dense,2333);
   if(px<5&&oH>0.018&&idcField(x-vDx,y-vDy,o,den)> -7)oH=0;
   const w=det(px,1.2,5.4),occ=0.14+0.43*f+(node?0.18:0)+0.27*cuff;
   let n=0;
@@ -155,7 +163,9 @@ function idcScar(x,y,px,o,label,den,depth){
         r=mn(cellInr(i,j,10.8,0.81,2334),2.63*(0.85+0.3*h2(i,j,2336)));
       if(idcField(u,v,o,idcCrowd(u,v,node))< -3.4){
         voro(u,v,36,0.9,909);
-        if(vF>9.4||h2(vI,vJ,910)>=0.45)n=nucl(a,b,r,0.88*r,1,0,px,2.29,0.14)
+        if(vF>9.4||h2(vI,vJ,910)>=0.45){
+          n=nucl(a,b,r,0.88*r,1,0,px,2.29,0.14);
+          if(cellEdge&&(n>0||cellTry)&&!cellAsk(i,j,2334,a,b,r,0.88*r,1,0))n=0}
       }
     }
   }
@@ -180,6 +190,7 @@ function idcNucleus(i,j,dx,dy,px,form,label,o,room){
   }
   const r=F[k+3];if(!r)return 0;
   const v=h2(i,j,2339),c=F[k+5],s=F[k+6],u=dx*c+dy*s,t=-dx*s+dy*c;
+  if(idcFat&&(cellTry||u*u+t*t<r*r+9)&&!cellAsk(i,j,2335,dx,dy,r,r*F[k+4],c,s))return 0;
   if(r>4.8&&v<0.0035){
     const n=mitosis(u,t,mn(0.88*r,5.5),h2(i,j,33923),px,2,room);
     if(mitNear)gLab=label+' · mitotic figure';
@@ -194,8 +205,11 @@ function idcNucleus(i,j,dx,dy,px,form,label,o,room){
   }
   return n
 }
+// idcFat: a fat cell between the nests may be close enough to cut a nucleus.
+let idcFat=false;
 function idcCells(x,y,px,form,label,o){
   const w=det(px,1.1,4.8),slim=form<2&&(idcCord||idcTubule);
+  idcFat=cellEdge&&form===0&&x===gX&&(fcB<16||cellTry);
   let h=0,e=0.34;
   if(w){
     if(!idcCache)idcCache=new Float64Array(256*7).fill(NaN);
@@ -262,6 +276,7 @@ function idcDucts(x,y,px){
   for(let k=0;k<IDC_DUCTS.length;k++){
     const a=idcDuctEdge(x,y,k);if(a>best){best=a;i=k}
   }
+  if(px<CELL_PX&&best<0&&best> -240)cellEdge=true;
   if(best< -36){
     if(best< -231)return false;
     fatSeed(x,y);

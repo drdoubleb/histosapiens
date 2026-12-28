@@ -1,6 +1,6 @@
 # From a lash follicle to a sweat pore
 
-Start with **Ciliary body** and **Eyelash** in the sagittal tour. Each plate shows [the slide after #119](https://github.com/drdoubleb/histosapiens/commit/d6dd1b21740f3c1c19f4d5aa3792a45736675bd7) above and the same field in this revision below. The pictures come from the renderer. The slide itself stays self-contained.
+Start with **Ciliary body** and **Eyelash** in the sagittal tour. Unless noted otherwise, each plate shows [the slide after #119](https://github.com/drdoubleb/histosapiens/commit/d6dd1b21740f3c1c19f4d5aa3792a45736675bd7) above and the same field in this revision below. The pictures come from the renderer. The slide itself stays self-contained.
 
 ## Eye and lids
 
@@ -50,6 +50,18 @@ Compare the two dark cell layers of the **Eccrine duct** with the paler secretor
 
 ![Open ampulla and the columnar lining at the upper and lower lips](refine-papilla.webp)
 
+## Openings, linings and channels
+
+A cell at the edge of a tissue is now drawn whole or left out. The upper row of these two plates shows [the slide after #224](https://github.com/drdoubleb/histosapiens/commit/935d517).
+
+**Openings and linings.** At the [mouth of a colonic crypt](https://www.drdoubleb.com/histosapiens/#plane=sagittal&x=-55.3256&y=673.7708&zoom=40), the lip is rounded and the surface cells fan out around it. In the [small intestine](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-8.5&y=758&zoom=40), one row of cells runs from the tip of a villus down into the crypt. [Endometrial glands](https://www.drdoubleb.com/histosapiens/#plane=sagittal&sex=female&x=-23.554&y=851.785&zoom=40) open onto the surface in the same way. In a [fungiform papilla](https://www.drdoubleb.com/histosapiens/#plane=sagittal&x=-60.9457&y=160.4558&zoom=8), the connective tissue core opens into the lamina propria below. The [basal cells of the tongue](https://www.drdoubleb.com/histosapiens/#plane=sagittal&x=-62.2254&y=160.6107&zoom=60) stand in one even row.
+
+![Mouth of a colonic crypt, foot of a villus, mouth of an endometrial gland, fungiform papilla and basal row of the tongue](refine-openings.webp)
+
+**Glands and channels.** The nuclei of the [Brunner glands](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-48.3004&y=695.2715&zoom=60) lie flat along the base of the pale cells. In the [parathyroid gland](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-13.2215&y=262.4647&zoom=60), capillaries run between groups of chief cells and carry red cells in single file. The resorption vacuoles in the [thyroid](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-24.7084&y=280.5753&zoom=40) are complete bubbles beside the lining. Red cells in the [pituitary sinusoids](https://www.drdoubleb.com/histosapiens/#plane=sagittal&x=-16.3739&y=110.3355&zoom=60) fit between the walls. Where smooth muscle is cut across its fibers, as in this part of the [myometrium](https://www.drdoubleb.com/histosapiens/#plane=sagittal&sex=female&x=-14.841&y=844.7&zoom=80), only some fibers show a nucleus, and it lies within its own fiber.
+
+![Brunner glands, parathyroid capillaries, thyroid follicles, pituitary sinusoids and cross-cut smooth muscle](refine-cells.webp)
+
 ## Revisit a field
 
 Centres are in millimetres. Widths are in micrometres. For example, after running `node build.js`, use `PLANE=1 node tools/render.js out/fold.png -81.242 112.253 230` to see the first ciliary process.
@@ -74,3 +86,13 @@ Centres are in millimetres. Widths are in micrometres. For example, after runnin
 | Lower ileocecal lip | Coronal | −115.65 | 805.86 | 2400 |
 | Upper ampullary lip | Coronal | −43.18 | 709.738 | 340 |
 | Lower ampullary lip | Coronal | −42.93 | 710.915 | 340 |
+| Mouth of a colonic crypt | Sagittal | −55.3256 | 673.7708 | 200 |
+| Foot of a villus | Coronal | −8.5 | 758.0 | 180 |
+| Mouth of an endometrial gland | Sagittal | −23.554 | 851.785 | 240 |
+| Fungiform papilla | Sagittal | −60.9457 | 160.4558 | 1400 |
+| Basal row of the tongue | Sagittal | −62.2254 | 160.6107 | 110 |
+| Brunner gland | Coronal | −48.3004 | 695.2715 | 130 |
+| Parathyroid capillaries | Coronal | −13.2215 | 262.4647 | 120 |
+| Thyroid follicles | Coronal | −24.7084 | 280.5753 | 160 |
+| Pituitary sinusoids | Sagittal | −16.3739 | 110.3355 | 110 |
+| Myometrium in cross section | Sagittal | −14.841 | 844.7 | 50 |

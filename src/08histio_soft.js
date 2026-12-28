@@ -34,16 +34,18 @@ function hxSkinRoom(x,y,o){
   const j=dep<460?skinProfile(sarc(S.body,X,Y)*1000,Y,0,false,1):110;
   return hxSkinDepth(x,y,dep,j,o)
 }
-// Would a normal nucleus of radius r reach into one of the cells?
+// Would a normal nucleus of radius r reach into one of the cells? They fill
+// their patches of the lattice up to 7.9 um, granulocytes and others less.
 function lchCovers(x,y,r,o){
   const u=(12*x+5*y)/13,v=(12*y-5*x)/13;
   voro3(u,v,LCS,LCJ,8001);
-  const g=hxGap(u,v,LCS,0.01),a=vI,b=vJ,X=u-wDx,Y=v-wDy;
-  if(lchSites[lchSite(a,b,o)+3])return true;
-  if(g>=r)return false;
-  voro(X,Y,LCS,LCJ,8001);
-  const c=vI,e=vJ;
-  return !!lchSites[lchSite(c,e,o)+3]
+  const n=voroNear(u,v,LCS,r),k=lchSite(vI,vJ,o);
+  if(lchSites[k+3])return true;
+  for(let m=0;m<n;m++){
+    const i=nearI[m],j=nearJ[m],l=lchSite(i,j,o),kind=lchSites[l+3],h=hi(i,j,8001);
+    if(kind&&hyp(u-(i+0.5+((h&65535)/65536-0.5)*LCJ)*LCS,v-(j+0.5+((h>>>16)/65536-0.5)*LCJ)*LCS)<(kind===1?7.9:5.6)+r)return true
+  }
+  return false
 }
 function hxSkin(x,y,px,d,o){
   const dep=-1000*gDb,X=x/1000,Y=y/1000;
@@ -54,18 +56,16 @@ function hxSkin(x,y,px,d,o){
   if(dep<246){
     skinBase(x,y,px,dep,X,Y);
     if(gLab==='Capillary'&&z> -11){oR=0;gLab='Papillary dermis'}
-    if(lch&&px<5&&oH>0.28&&z> -14){
+    if(lch&&px<5&&(oH>0.28||gLab==='Melanocyte')&&z> -14){
       // Leave out the whole nucleus of a keratinocyte or endothelial cell
       // that a Langerhans cell displaces. See melSkin().
       const l=gLab;
       if(l==='Stratum spinosum'){
-        const h=dep-skSC,u=h+24*(1-1/(1+h/24))-vDy,dc=(u-48+hyp(u,48))*0.5;
-        hxSurface(X,Y);
-        if(lchCovers(x-(dc-h)*sgX+vDx*sgY,y-(dc-h)*sgY-vDx*sgX,3.3,o))oH=0.12
+        spinousMiddle(x,y,S.body,s,dep);
+        if(lchCovers(bcX,bcY,2.9,o))oH=0.12
       }else if(l==='Stratum basale'||l==='Melanocyte'){
-        const r=(j-dep)/hyp(1,skSlope),q=skRow-r*abs(skSlope)/6.5,v=r-3.85,t=(q-floor(q)-0.5)*6.5;
-        hxSurface(X,Y);
-        if(lchCovers(x-v*sgX+t*sgY,y-v*sgY-t*sgX,3.4,o))oH=0.18
+        basalMiddle(x,y,S.body,0);
+        if(lchCovers(bcX,bcY,2.9,o))basalBare()
       }
     }
   }
@@ -77,9 +77,6 @@ function hxSkin(x,y,px,d,o){
   if(lch&&dep<j&&gLab!==l&&gLab.startsWith(LCHN))gLab=LCHN+'epidermal involvement'
 }
 function skinBase(x,y,px,dep,X,Y){skin(x,y,px,dep,X,Y,0,S.body,400)}
-function hxSurface(X,Y){ // unit vector out of the skin, in sgX and sgY
-  sdfD(S.body,X,Y,gDb);const l=hyp(sgX,sgY)||1;sgX/=l;sgY/=l
-}
 function hxDermis(x,y,px,dep,j,o,z){
   gOrg='Skin';oH=0;oE=0;oR=0;oY=0;
   const dd=dep-j,amt=(px>4?1-0.047*sstep(4,22,px):1)*mix(0.46,0.74,sstep(50,260,dd));

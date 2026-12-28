@@ -213,6 +213,7 @@ function sinusCells(x,y,px,gap,histo){
     // Leave out a cell that would lie across a parasitized macrophage.
     if(histo&&hcLivRoom(C[k+3],C[k+4],histo)<3.7)continue;
     const nx=C[k+5],ny=C[k+6],u=dx*ny-dy*nx,v=dx*nx+dy*ny;
+    if(cellEdge&&x===gX&&!(kind===1?cellAsk(i,j,76,dx,dy,3.2,3.2,1,0):cellAsk(i,j,76,dx,dy,C[k+7],1,ny,-nx)))continue;
     if(kind===1){
       red=mx(red,redCut(u,v,px,3.37,C[k+7],C[k+8]));
     }else{
@@ -325,8 +326,9 @@ function liver(x,y,px,d,o){
            (dep>=80||-1000*sdf(o.sh,X/1000,Y/1000)>40+need)&&
            (!histo||hcLivRoom(X,Y,o)>need)){
           clear=(ox?mn(hyp(hx-ox,hy-oy),hyp(hx+ox,hy+oy)):hyp(hx,hy))-rr;
-          hn=nucl(hx-ox,hy-oy,rr,rr*0.94,1,0,px,1.55,0.85);
-          if(ox)hn=mx(hn,nucl(hx+ox,hy+oy,rr,rr*0.94,1,0,px,1.55,0.85))
+          const ask=cellEdge&&x===gX&&clear<px+1;
+          if(!ask||cellAsk(i,j,71,hx-ox,hy-oy,rr,rr,1,0))hn=nucl(hx-ox,hy-oy,rr,rr*0.94,1,0,px,1.55,0.85);
+          if(ox&&(!ask||cellAsk(i,j,72,hx+ox,hy+oy,rr,rr,1,0)))hn=mx(hn,nucl(hx+ox,hy+oy,rr,rr*0.94,1,0,px,1.55,0.85))
         }
       }
     }
@@ -1112,8 +1114,33 @@ function kidney(x,y,px,d,o){
   rnEdge=1e9;
   if(cortex===false)renalMedulla(x,y,px,o);
 }
+// Half the width of the follicle about (X,Y), and how far a droplet in its colloid lies from the epithelium: both belong to a whole follicle or
+// droplet and are found once, at its middle.
+let thyO=null;
+function thyInr(X,Y,i,j){
+  let r=cellInr(i,j,235,0.85,105);
+  const u=X/1000,v=Y/1000;
+  unitBorder(X,Y,4200,0.8,102);r=mn(r,vB-14);
+  r=mn(r,-1000*sdf(thyO.sh,u,v)-70);
+  if(thyO.pt)for(const gland of thyO.pt)r=mn(r,1000*sdf(gland,u,v)-70);
+  if(pathOn('ptc'))r=mn(r,ptcGap(X,Y));
+  if(pathOn('nodules'))r=mn(r,noduleGap(X,Y));
+  if(pathOn('cmtc')){const cm=cmFocus(X,Y);if(cm)r=mn(r,420+cmGap(X,Y,cm))}
+  return mx(r,1)
+}
+function thyEdge(X,Y){
+  const u=X/1000,v=Y/1000;
+  roundUnit(X,Y,4200,0.8,102,1);
+  const room=mn(vB-14,-1000*sdf(thyO.sh,u,v)-70);
+  roundUnit(X,Y,235,0.85,105,51);
+  const b=vB,s=vBS,r=vF,i=vI,j=vJ;
+  if(room<b+3)return 0;
+  const inr=unitOnce(i,j,105,sides[798],sides[799],thyInr),ov=mx(0,r-inr);
+  return mn(b,s)-0.6*ov*ov/inr-3.7-6-4.6*h2(i,j,106)
+}
 function thyroid(x,y,px,d,o){
   let dep=-d*1000,cs=o;
+  thyO=o;
   if(o.pt)for(let i=0;i<o.pt.length;i++){const dq=sdf(o.pt[i],x/1000,y/1000)*1000;if(dq<dep){dep=dq;cs=o.pt[i]}}   // a parathyroid gland lies in a hollow of the lobe's surface, capsule against capsule
   if(dep<0)return false;
   if(dep<70){gLab='Thyroid capsule';fibroD(x,y,px,0.7,cs,dep);return}
@@ -1155,26 +1182,18 @@ function thyroid(x,y,px,d,o){
   if(px>=224){oE+=0.45+0.08*(vnoise(x/5000,y/5000,104)-0.5);oH+=0.085;return}
   if(secDetail)roundUnit(x,y,235,0.85,105,51);else voroB(x,y,235,0.85,105);
   const branch=secDetail?vB-vBS:0;
-  let b=vB,inr=cellInr(vI,vJ,235,0.85,105);
-  if(sB<300){b=mn(b,sB-14);inr=mn(inr,sB+snx*vDx+sny*vDy-14)} // a follicle beside a septum shrinks to fit rather than being crossed by it
+  // (X,Y): the middle of the follicle. One beside a septum shrinks to fit rather than being crossed by it.
+  const X=secDetail?sides[798]:x-vDx,Y=secDetail?sides[799]:y-vDy,r=vF,th=atan2(vDy,vDx),fi=vI,fj=vJ,bnx=vNx,bny=vNy,bs=vBS;
+  let b=sB<300?mn(vB,sB-14):vB;
   // A follicle near the surface fits inside the capsule, including its
   // reflection against an adjoining parathyroid gland. Use the distance
   // of the follicle centre for the fit and this point for the outer wall.
-  if(dep<500){
-    const u=(x-vDx)/1000,v=(y-vDy)/1000;
-    inr=mn(inr,-1000*sdf(o.sh,u,v)-70);
-    if(beside)inr=mn(inr,ptcGap(x-vDx,y-vDy));
-    if(o.pt)for(const gland of o.pt)inr=mn(inr,1000*sdf(gland,u,v)-70);
-    if(nodular)inr=mn(inr,noduleGap(x-vDx,y-vDy));
-    if(cm)inr=mn(inr,420+cmGap(x-vDx,y-vDy,cm));
-    const t=mx(0,32-abs(b-dep+70));
-    b=mn(b,dep-70)-t*t/128;
-  }
-  inr=mx(inr,1);
-  const r=vF,th=atan2(vDy,vDx),fi=vI,fj=vJ,h=h2(fi,fj,106),h3=h2(fi,fj,107);
-  const ov=mx(0,r-inr),base=(secDetail?mn(b,vBS):b)-0.6*ov*ov/inr,ep=6+4.6*h,st=3.7,bnx=vNx,bny=vNy,wl=detL(px,28,224);
+  const inr=sB<300||dep<500?unitOnce(fi,fj,105,X,Y,thyInr):cellInr(fi,fj,235,0.85,105);
+  if(dep<500){const t=mx(0,32-abs(b-dep+70));b=mn(b,dep-70)-t*t/128}
+  const h=h2(fi,fj,106),h3=h2(fi,fj,107);
+  const ov=mx(0,r-inr),base=(secDetail?mn(b,bs):b)-0.6*ov*ov/inr,ep=6+4.6*h,st=3.7,wl=detL(px,28,224);
   // Expanded C cells remain basal to a continuous follicular lining.
-  const trapped=focus&&mtcDepth(x-vDx,y-vDy,focus)>70;
+  const trapped=focus&&mtcDepth(X,Y,focus)>70;
   const thick=mtc&&!trapped?mtcCrescent(fi,fj,inr,th):0,rb=base-thick;
   if(thick&&base>=st&&rb<st)return mtcHyperplasia(x,y,px,fi,fj,inr);
   let E,H;
@@ -1216,9 +1235,10 @@ function thyroid(x,y,px,d,o){
   else{gLab='Colloid';const density=0.66*h3+0.34*(1-h);E=0.42+0.5*density;H=0.03+0.05*h;const edge=rb-st-ep;
     if(h<0.4){const k=aa(edge-(1.5+5*vnoise(cos(th)*2+fi,sin(th)*2+fj,110)),px);E=mix(0.02,E,k);H*=k}
     if(px<5&&edge<13&&h>0.57){ // scalloping: resorption vacuoles, each a whole bubble sitting against the epithelium
-      const kk=1.2*ov/inr,gx=-bnx-kk*cos(th),gy=-bny-kk*sin(th);voro2(x,y,9.5,0.9,111);let m=0;
-      const e1=edge-(gx*vDx+gy*vDy);if(h2(vI,vJ,112)<0.5&&e1>0.5&&e1<6.5)m=aa(mn(3.9,e1+1.4)*(0.8+0.4*h2(vI,vJ,114))-vF,px);
-      const e2=edge-(gx*wDx+gy*wDy);if(h2(wI,wJ,112)<0.5&&e2>0.5&&e2<6.5)m=mx(m,aa(mn(3.9,e2+1.4)*(0.8+0.4*h2(wI,wJ,114))-vF2,px));
+      voro2(x,y,9.5,0.9,111);let m=0;
+      const i=wI,j=wJ,f=vF2,a=x-wDx,c=y-wDy,size=(e,i,j)=>e>0.5&&e<6.5?mn(3.9,e+1.4)*(0.8+0.4*h2(i,j,114)):0;
+      if(vF<4.7+px&&h2(vI,vJ,112)<0.5){const i=vI,j=vJ,f=vF;m=aa(size(unitOnce(i,j,111,x-vDx,y-vDy,thyEdge),i,j)-f,px)}
+      if(f<4.7+px&&h2(i,j,112)<0.5)m=mx(m,aa(size(unitOnce(i,j,111,a,c,thyEdge),i,j)-f,px));
       E=mix(E,0.02,m);H=mix(H,0,m)}
     if(density>0.81&&px<8){ // dense colloid cracks under the knife: roughly parallel, uneven, broken lines, in the same direction in every follicle
       const a=0.55+0.2*(h-0.5),u=x*cos(a)+y*sin(a),v=y*cos(a)-x*sin(a),q=u/21+1.2*vnoise(u/70,v/50,115),k=Math.round(q);
@@ -1230,19 +1250,18 @@ function thyroid(x,y,px,d,o){
     E=mix(E,0.09,m);H*=1-0.75*m;
     if(m>0.5)gLab='Capillary';
     if(stainMode==='beta-catenin')oMarker*=1-m;
-    // At a junction the nearest tangent changes abruptly. Leave a
-    // little clear plasma between the last cells of the joining branches.
-    const clear=w*sstep(10,6,branch);
-    if(b>1.3&&clear){
-      const t=(x*bny-y*bnx)/38,k=floor(t),u=38*(t-k-0.3-0.4*h2(k,fi+fj,521));
-      const v=nucl(u,b-2.8,4.1,0.91,1,0,px,1.7,0.3)*clear;
-      if(v>0.4)gLab='Capillary endothelium';
-      H+=v;
+    // At a junction the nearest tangent changes abruptly. A little clear plasma
+    // is left there, as each cell of the joining branches is whole or absent.
+    if(b>1.3&&branch<10){
+      const t=(x*bny-y*bnx)/38,k=floor(t),u=38*(t-k-0.3-0.4*h2(k,fi+fj,521)),v=b-2.8,n=nucl(u,v,4.1,0.91,1,0,px,1.7,0.3)*w;
+      if((n>0||cellTry)&&(px>=CELL_PX||cellAsk(k,fi+fj,521,u*bny-v*bnx,-u*bnx-v*bny,4.1,0.91,bny,-bnx,true))){
+        if(n>0.4)gLab='Capillary endothelium';
+        H+=n
+      }
     }
     // The same tangent, whichever follicle is nearer. Use distance across
     // the lumen directly so a cell stays whole around a bend.
-    const t=abs(x*bny-y*bnx)/9,k=floor(t),z=hi(k,0,113);
-    if(clear&&(z&255)<114)oR+=redCut(9*(t-k-0.5)+(h2(k,0,114)-0.5)*1.65,b,px,2.9,z,0.84)*1.4*clear
+    if(branch<10){vB=b;vNx=bnx;vNy=bny;oR+=redFile(x,y,px,9,114,2.9,0.84,113)*1.4*w}
   }
   if(cm&&dep<430&&(gLab==='Colloid'||gLab==='Follicular epithelium'))gLab=CMTC+'compressed follicle';
   if(trapped&&(gLab==='Colloid'||gLab==='Follicular epithelium'))gLab=MTC+'entrapped follicle';
@@ -1592,15 +1611,34 @@ function atrialLining(s,g,px,amt,m,surface,vein){
 // The brain from far off is the colour its cells and fibres come to at high power, measured: a tissue of dark nuclei on a pale ground passes more
 // light than the same stain spread evenly would. WME, WMH: white matter, with the pale halos and the nuclei of its oligodendrocytes.
 const WME=0.541,WMH=0.028;
-function whiteM(x,y,px){
+let wmIn=0;
+// A tumor that grows between the cells of the brain or cord sets natFew, the share of them that is left. Each that is left is as dark as any. How far a
+// point then lies in one is the larger of cxCov and wmIn, both cleared beforehand (see natGround).
+let natFew=1;
+function natGround(px,few){natFew=px<6?few:1;cxCov=wmIn=0;if(px<CELL_PX)cellEdge=true}
+function natShare(px,few){natFew=1;return px<6?few+(1-few)*mx(cxCov,wmIn):few}   // the share of the native stain at this point
+function whiteM(x,y,px,few=1){ // few: the share of its glial cells that are there, where it borders on the cortex (see cerebrum). wmIn: how far the point is then in one
   gLab='White matter';
   let E=WME,H=WMH;
   if(px<12){const d=det(px,2.5,12),w=vnoise(x/1800,y/1800,113);
     const n=w<0.5?vnoise(x/38,y/5,114):vnoise(x/5,y/38,114);E=mix(WME,0.56,det(px,1.5,5))*(1+0.28*(n-0.5)*d);
     voro(x,y,17,0.9,117);
-    if(h2(vI,vJ,118)<0.4){E=mix(E,0.22,sstep(4.6,3,vF)*det(px,1.5,5));H=mix(H,nucl(vDx,vDy,2.3,2.2,1,0,px,2.1,0.1),det(px,2,6))}else H*=1-det(px,2,6)}
+    if(h2(vI,vJ,118)<0.4*few*natFew&&gliaStands(x)&&(few>=1||wmClear(x,y))){const rim=sstep(4.6,3,vF)*det(px,1.5,5);
+      wmIn=rim;
+      E=mix(E,0.22,rim);H=mix(H,nucl(vDx,vDy,2.3,2.2,1,0,px,2.1,0.1),det(px,2,6))}else H*=1-det(px,2,6)}
   if(px>4&&px<390)E+=0.063*sstep(4,8,px)*lowGrain(x,y);
   oE+=E;oH+=H;
+}
+// May the glial cell of the white matter that voro has just found stand, with its pale rim, where its tissue ends nearby?
+function gliaStands(x){
+  if(!cellEdge||x!==gX||vF>4.7&&!cellTry)return true;
+  const r=mn(4.6,cellInr(vI,vJ,17,0.9,117));
+  return cellAsk(vI,vJ,117,vDx,vDy,r,r,1,0)
+}
+function wmClear(x,y){ // is it clear of the last neurons of the cortex?
+  if(vF>4.7)return true;
+  const a=vI,b=vJ,c=vDx,d=vDy,f=vF,ok=cxClear(x-c,y-d,4.8);
+  vI=a;vJ=b;vDx=c;vDy=d;vF=f;return ok
 }
 let cxL=0;   // set to 1 by the cerebrum while it draws its six-layered cortex; 0 everywhere else that uses this grey matter
 let cxO=null;
@@ -1628,14 +1666,17 @@ function cxLay(dp){const b4=1430-200*cxM+320*cxV,ly=dp<230?1:dp<480?2:dp<1150?3:
 // Keep the last few lattice sites so tracing a dendrite needs no more
 // distances to the folded surface. The organ in the key distinguishes planes.
 const cxSites=Array.from({length:128},()=>({}));
+// The cortex gives way to the white matter dq mm below the pia, along an uneven line and over a third of a millimetre: from -1, all cortex, to 1.
+function cxEnd(x,y,dq,px){return (dq-2.8-0.3*(vnoise(x/420,y/420,117)-0.5)-0.14*(vnoise(x/95,y/95,118)-0.5)*det(px,20,60))/0.16}
 function cxSite(i,j){
   const a=cxSites[(i+19*j)&127];
   if(a.o===cxO&&a.i===i&&a.j===j)return a;
   a.i=i;a.j=j;a.o=cxO;a.reach=0;
   const h=hi(i,j,113),X=(i+0.5+((h&65535)/65536-0.5)*0.9)*0.046,Y=(j+0.5+((h>>>16)/65536-0.5)*0.9)*0.046;
   cxReg(cxO,X,Y);
-  const ly=cxLay(1000*cerDepth(X,Y,cxO));
+  const dq=cerDepth(X,Y,cxO),ly=cxLay(1000*dq);
   if(h2(i,j,114)>=cxOc)return a;
+  if(dq>2.4&&h2(i,j,1161)<sstep(-1,1,cxEnd(X*1000,Y*1000,dq,0.5)))return a;   // (towards the white matter they thin out one by one)
   if(cxO.ad&&adLost(i,j,X,Y,ly))return a;
   const room=cellInr(i,j,46,0.9,113)-0.6;
   if(room<4.3)return a;
@@ -1757,7 +1798,7 @@ function cxSoma(a,px,E,ad=false){
     const dot=b<(a.pyr?0.24:0.62)&&!a.betz?0:aa(n*(0.16+0.11*b)-hyp(x+0.63*n*j,y+0.63*n*(k-0.5)),px);
     e=mix(e,0.29,m);
     h=mix(h,0.15+0.38*sstep(4.6,2.5,n)+0.3*sstep(0.75,1,q/n)+0.14*nissl+1.8*dot,m)}
-  cxE=mix(E,e,c);cxH=h*c;cxBody=c*(1-m);
+  cxE=mix(E,e,c);cxH=h*c;cxBody=c*(1-m);cxCov=c;
   if(ad&&a.pyr)adTangle(a,u,v,px,c,E)
 }
 function gmClear(x,y,r,dp,big,ca){
@@ -1781,6 +1822,8 @@ let cxKp=1;
 function gmLoad(occ,s0,s1,big){return occ*big*big*(s0*s0+s0*s1+s1*s1/3)}
 let gfE=0,gfH=0;
 function gmFar(dp){const L=dp>230?gmLoad(0.62,5,4.5,dp>900&&dp<2000?1.3:1)*cxKp:0;gfE=GME+GNE*L;gfH=GMH+GNH*L}   // (grey matter that is not cortex, as cortexG draws it at this depth)
+let cxCov=0,cxFew=1;   // how far the last point drawn lies in a cell, or a capillary, of the cortex; the share of its glial cells that are there
+function neuronStands(x,a){return !cellEdge||x!==gX||cellAsk(vI,vJ,113,vDx,vDy,a.base,a.base,1,0)}
 function cortexG(x,y,px,dp,ca=null){ // dp = um below the pia
   gLab='Cerebral cortex';
   let E=0.34,H=0,occ=0.62,s0=5,s1=4.5,big=dp>900&&dp<2000?1.3:1,gen=0;
@@ -1792,16 +1835,19 @@ function cortexG(x,y,px,dp,ca=null){ // dp = um below the pia
     eF=mix(GME,0.52,gen)+(cxL?1.2e-4:GNE)*L,hF=GMH+(cxL?(s0<5?3.9e-4:2.4e-4):GNH)*L;
   if(px<14){const w=det(px,3,14);E*=1+0.16*(vnoise(x/2.6,y/2.6,119)-0.5)*det(px,0.6,3);let hn=0;
     if(dp>(cxL?200:230)&&!cxNo){voro(x,y,46,0.9,113);const h=h2(vI,vJ,114);
-      if(cxL){const a=cxSite(vI,vJ);
-        if(vF<a.reach){cxE=E;cxH=0;cxSoma(a,px,E,cxO.ad);E=cxE;hn=cxH}}
+      if(natFew<1&&h2(vI,vJ,1162)>=natFew){}
+      else if(cxL){const a=cxSite(vI,vJ);
+        if(vF<a.reach&&neuronStands(x,a)){cxE=E;cxH=0;cxSoma(a,px,E,cxO.ad);E=cxE;hn=cxH}}
       else if(h<occ&&vF<13){const a=gmSite(vI,vJ,big,null);
-        if(vF<a.reach){cxE=E;cxH=0;cxSoma(a,px,E);E=cxE;hn=cxH}}}
+        if(vF<a.reach&&neuronStands(x,a)){cxE=E;cxH=0;cxSoma(a,px,E);E=cxE;hn=cxH}}}
     voro(x,y,24,0.9,116);const g=h2(vI,vJ,120);
-    if(g<0.3){const rr=2.2+0.7*g*3,dx=vDx,dy=vDy;
-      if(vF<rr+px*0.5&&(cxL?cxClear(x-dx,y-dy,rr):gmClear(x-dx,y-dy,rr,dp,big,ca)))hn=mx(hn,nucl(dx,dy,rr,rr*0.92,1,0,px,2,0.15))}
+    if(g<0.3*cxFew*natFew){const rr=2.2+0.7*g*3,dx=vDx,dy=vDy;
+      if(vF<rr+px*0.5||cellTry){
+        const i=vI,j=vJ,r=cellEdge&&x===gX?mn(rr,cellInr(i,j,24,0.9,116)):0;
+        if((cxL?cxClear(x-dx,y-dy,rr):gmClear(x-dx,y-dy,rr,dp,big,ca))&&(!r||cellAsk(i,j,116,dx,dy,r,r,1,0))){hn=mx(hn,nucl(dx,dy,rr,rr*0.92,1,0,px,2,0.15));cxCov=mx(cxCov,nM)}}}
     if(px<6){voro(x,y,130,0.9,121);if(h2(vI,vJ,122)<0.4&&vF<5){
       const dx=vDx,dy=vDy,f=vF,i=vI,j=vJ;
-      if(cxL?cxClear(x-dx,y-dy,5):gmClear(x-dx,y-dy,5,dp,big,ca)){gLab='Capillary';if(f>3.4){E=0.5;hn=0.4}else{E=0.05;if(h2(i,j,143)<0.5)oR+=1.2*redFree(dx,dy,px,2.9,hi(i,j,144))}}}}
+      if((cxL?cxClear(x-dx,y-dy,5):gmClear(x-dx,y-dy,5,dp,big,ca))&&(cxFew>=1||!cellEdge||x!==gX||cellAsk(i,j,121,dx,dy,5,5,1,0))){gLab='Capillary';cxCov=1;if(f>3.4){E=0.5;hn=0.4}else{E=0.05;if(h2(i,j,143)<0.5)oR+=1.2*redFree(dx,dy,px,2.9,hi(i,j,144))}}}}
     E=mix(eF,E,w);H=hF*(1-w)*(1-w)+hn*w;   // (the even tint comes in late: nuclei half faded still take most of the light they did)
   }else{E=eF;H=hF}
   if(px>6&&px<390)E+=0.067*sstep(6,14,px)*lowGrain(x,y);
@@ -1839,16 +1885,19 @@ function cerDepth(X,Y,o){
 function cerebrum(x,y,px,d,o){
   const X=x/1000,Y=y/1000,dc=cerDepth(X,Y,o);
   if(dc<0){csf(x,y,px);return}
+  if(dc<0.023&&px<CELL_PX)cellEdge=true;
   if(dc<0.017&&piaSheet(x,y,px,dc*1000,12,0,1,1,o))return;
   if(dc<2.3){cxL=1;cxO=o;cortexG(x,y,px,dc*1000);cxL=0;return}
   if(dc>3.4){whiteM(x,y,px);return}
-  // The cortex gives way to the white matter along an uneven line, softened over a third of a millimetre; a neuron there takes its place from its own centre.
-  let qx=x,qy=y,dq=dc;if(px<14&&nearCell(x,y,0.66)){qx=ncX;qy=ncY;dq=cerDepth(qx/1000,qy/1000,o);if(dq<0)dq=dc}
-  const T=2.8+0.3*(vnoise(qx/420,qy/420,117)-0.5)+0.14*(vnoise(qx/95,qy/95,118)-0.5)*det(px,20,60),t=sstep(T-0.16,T+0.16,dq);
+  // Where the cortex gives way to the white matter the ground of one passes into that of the other, but each cell of either is there or not.
+  const s=cxEnd(x,y,dc,px),t=sstep(-1,1,s);
+  if(abs(s)<1.07&&px<CELL_PX)cellEdge=true;
   if(t<=0){cxL=1;cxO=o;cortexG(x,y,px,dc*1000);cxL=0;return}
   if(t>=1){whiteM(x,y,px);return}
-  const e0=oE,h0=oH;cxL=1;cxO=o;cortexG(x,y,px,dc*1000);cxL=0;const ce=oE-e0,ch=oH-h0,lab=gLab;oE=e0;oH=h0;whiteM(x,y,px);
-  oE=e0+mix(ce,oE-e0,t);oH=h0+mix(ch,oH-h0,t);if(t<0.5)gLab=lab;
+  const e0=oE,h0=oH;cxL=1;cxO=o;cxCov=0;cxFew=1-t;cortexG(x,y,px,dc*1000);cxL=0;cxFew=1;
+  const ce=oE-e0,ch=oH-h0,lab=gLab;oE=e0;oH=h0;wmIn=0;whiteM(x,y,px,t);
+  const k=(t+(1-t)*wmIn)*(1-cxCov);
+  oE=e0+mix(ce,oE-e0,k);oH=h0+mix(ch,oH-h0,k);if(k<0.5)gLab=lab;
 }
 // A pear-shaped soma at the junction of the two cortical layers. The
 // broad base faces the granules. Often only the root of the dendrite
@@ -1859,7 +1908,7 @@ function purkinje(x,y,px,o){
     for(let i=floor((X-37)/210);i<=floor((X+37)/210);i++)
       for(let k=o.pkHead[i+j*o.pkN];k;k=a[k+4]){
         const dx=X-a[k],dy=y-a[k+1];
-        if(dx*dx+dy*dy>37*37)continue;
+        if(dx*dx+dy*dy>37*37||natFew<1&&(h2(k,7,154)>=natFew||x===gX&&cellEdge&&!cellAsk(k,x<0?1:2,1152,dx,dy,10,10,1,0)))continue;
         const ca=a[k+2],sa=a[k+3],h=h2(k,x<0?1:2,152),b=h2(k,3,154),r=10.4+3*h;
         const u=(dx*sa-dy*ca)/r,v=(dx*ca+dy*sa)/r,lean=(b-0.5)*0.4;
         let d=1-hyp((u-lean*v)/(0.94-0.21*v),v*0.79);
@@ -1869,7 +1918,7 @@ function purkinje(x,y,px,o){
         const f=hyp(u-lean,v+0.16)*r,n=5.1+1.45*h,w=aa(n-f,px),grain=det(px,0.65,2.5)*speck(x*0.5,y*0.5);
         const H=mix((0.24+0.16*b+0.23*grain)*sstep(2.1,0.83,v),0.14+0.21*sstep(n-1.7,n,f)+0.11*grain+
           1.95*aa(1.38-r*hyp(u-lean*0.7,v+0.19+0.15*(h-0.5)),px),w);
-        gLab='Purkinje cell';oE=mix(oE,mix(0.6,0.28,w),c);oH=mix(oH,H,c);return
+        gLab='Purkinje cell';oE=mix(oE,mix(0.6,0.28,w),c);oH=mix(oH,H,c);cxCov=mx(cxCov,c);return
       }
 }
 const CGH=0.497,CGY=0.058;   // the granular layer from far off (measured)
@@ -1891,6 +1940,7 @@ function cerebellum(x,y,px,d,o){
   let um=cblUm(x,y,o);
   if(um> -30&&um<42&&d< -0.08)um=mix(um,cblPia(x,y,o.pia),sstep(-0.08,-0.24,d));
   if(um<0){gLab='Fissure';return}
+  if(um<18&&px<CELL_PX)cellEdge=true;
   if(um<17&&piaSheet(x,y,px,um,12,0,1,2,o,d))return;
   if(!gPl&&x>28000&&pathOn('lhermitte')&&dysplasticFolia(x,y,px,um,o))return;
   cerebellarLayers(x,y,px,um,o)
@@ -1900,9 +1950,9 @@ function cerebellarLayers(x,y,px,um,o){
   gLab=um<303?'Molecular layer':um<612?'Granular layer':'White matter';
   let E=mix(0.4*(1+0.1*(vnoise(x/3,y/3,148)-0.5)*det(px,0.6,3)),0.26,sstep(297,311,um)),H=0;
   if(um<303){ // sparse stellate and basket cells; beside the Purkinje layer each is placed by its own centre
-    if(um<290||px>=5.5)cellsN(x,y,px,30,0.28,2.2,1.9,0.2,149);
+    if(um<290||px>=5.5)cxCov=cellsN(x,y,px,30,0.28*natFew,2.2,1.9,0.2,149);
     else{voro(x,y,30,0.9,149);const cx=vDx,cy=vDy,ci=vI,cj=vJ;
-      if(h2(ci,cj,150)<0.28&&cblUm(x-cx,y-cy,o)<297){const rr=2.2*(0.85+0.3*h2(ci,cj,151));H+=nucl(cx,cy,rr,rr*0.88,1,0,px,1.9,0.2)}}}
+      if(h2(ci,cj,150)<0.28*natFew&&cblUm(x-cx,y-cy,o)<297){const rr=2.2*(0.85+0.3*h2(ci,cj,151));H+=nucl(cx,cy,rr,rr*0.88,1,0,px,1.9,0.2);cxCov=nM}}}
   if(um>312){ // granule cells, with pale glomeruli between them; the edge towards the white matter is ragged, cell by cell
     const gw=sstep(312,324,um)*(1-sstep(602,620,um));
     if(px<12){voro(x,y,34,0.9,150);const isl=h2(vI,vJ,151)<0.6,near=vF<15;
@@ -1934,11 +1984,12 @@ function brainstemC(x,y,px,o){
       {whiteK(x,y,px,1);gLab='Transverse pontine fibres'}else grey('Pontine nuclei');return}
   // In the caudal medulla, the section leaves the anterior cleft to
   // enter the ependyma-lined canal. The section passes out again at C2.
-  if(y>160000&&y<186100&&abs(x)<66){
-    const r=hyp(x,mx(0,mx(161000-y,y-186000)));
+  if(y>160000&&y<186100&&abs(x)<76){
+    const over=y<161000?y-161000:mx(0,y-186000),r=hyp(x,over);
     if(r<66){gOrg=Y<166?'Medulla oblongata':'Spinal cord';
       if(r<50){gLab='Central canal';return}
-      ependyma(x,y,px);return}}
+      ependymaEnd(px,r-50,x,y<173000?161000-y+over:y-186000-over,abs(over));return}
+    if(px<CELL_PX)cellEdge=true}
   if(Y<166){gOrg='Medulla oblongata';
     {const fw=0.14*sstep(138,143,Y)*sstep(160.5,157,Y),fc=c01((fw-ax)*1000/mx(px,1)+0.5);   // the fissure: a slit that narrows to a faint line from far off, and does not appear from one zoom level to the next
       if(fc>=1){gLab='Anterior median fissure';return}
@@ -1956,6 +2007,7 @@ function brainstemC(x,y,px,o){
   // (the section leaves the cord forwards: past the central canal and the grey matter, to end in the white matter either side of the anterior median fissure)
   if(y>=186200&&px<40){const a=cordFis(x,y),k=fisK;   // a narrow cleft lined by pia, opening towards the surface
     if(a<0){gLab='Anterior median fissure';oE+=0.06*sstep(193300,192700,y);return}
+    if(a<14*k+10&&px<CELL_PX)cellEdge=true;
     if(a<14*k+PIR&&piaSheet(x,y,px,a,14*k,x<0?-1:1,0)){gOrg='Meninges';return}
     if(qx!==x&&cordFis(qx,qy)<14*k+14)cxNo=1}   // (no neuron stands so near that the pia would cut it)
   if(ax<(2.5+0.4*vnoise(qy/1500,3,493))*sstep(191,184,Y))grey('Grey matter');else white('White matter (funiculus)');
@@ -1995,9 +2047,10 @@ function brainstemSK(qx,qy,o){
   if(Y0>146){const c=sstep(146.5,154.5,Y0);tvT=mix(tvT,sstep(2.17,1.87,abs(X0-16)),c);if(c>0.5){tvLg='Grey matter';tvLw='White matter (funiculus)'}}   // towards the cord the scattered grey gathers into its central column
 }
 function brainstemS(x,y,px,o){
+  if(y>139500&&abs(x-16000)<76&&px<CELL_PX)cellEdge=true;
   if(y>139500&&abs(x-16000)<66){gOrg='Medulla oblongata';
     if(abs(x-16000)<50){gLab='Central canal';return}
-    ependyma(x,y,px);return}
+    ependyma(px,abs(x-16000)-50,y+(x<16000?1e5*EPW:0),16);return}
   tvBody(x,y,px,o,brainstemSK);gOrg=gLab==='Substantia nigra'||gLab==='Pigmented neuron'?'Substantia nigra':bsO;
   // Keep the projected parent when a soma, nucleus or capillary takes
   // over its label. A neighbouring white tract can override the grey.
@@ -2083,13 +2136,22 @@ function deepGrey(x,y,px,d,o){
     oE+=mix(mix(gfE,WME,f),WME,fr);oH+=mix(mix(gfH,WMH,f),WMH,fr);if(k===4)oK+=SNK*(1-fr);gLab='Grey matter';return}
   let qx=x,qy=y,dq=-d,lw=0,fr=0;cxNo=0;
   if(px<14&&nearCell(x,y)){qx=ncX;qy=ncY;if(o.sh){dq=-sdf(o.sh,qx/1000,qy/1000);if(dq<0.014||o.fornix&&sdf(o.fornix,qx/1000,qy/1000)<0.014)cxNo=1}}   // a neuron too near the edge of the nucleus to fit inside it is left out
+  // Fibers and grey matter interlock along uneven lines. Close to these lines each glial cell is there whole or not at all (within a cell's reach of a
+  // neuron the line follows the neuron, so allow for that).
+  const near=px<CELL_PX;
   if(o.sh&&-d<0.3){   // the edge of a nucleus frays into the white matter around it: strand by strand, and from 30 um a pixel by the share of white at each depth
-    if(px>=30)fr=c01(0.8+3.5*d);else if(vnoise(qx/95,qy/95,465)>0.3+0.7*(-d/0.3)){whiteM(x,y,px);gLab='White matter';cxNo=0;return}}
+    if(px>=30)fr=c01(0.8+3.5*d);
+    else{const n=vnoise(qx/95,qy/95,465)-0.3+0.7*d/0.3+(d>-0.05?0.8*sstep(0.036,0.012,0.021*(vnoise(qx/33,qy/33,468)-0.5)-d):0);   // (no grey reaches the outline itself)
+      if(near&&abs(n)<0.25)cellEdge=true;
+      if(n>0){whiteM(x,y,px);gLab='White matter';cxNo=0;return}}}
   if(o.pt){o.pt(qx/1000,qy/1000,dq);   // a nucleus in parts: its laminae interlock with the grey at high power and blend with it at low power
-    if(dgW>0){if(px>=14)lw=dgW;else if(dgW>=1||sstep(0.2,0.8,vnoise(qx/95,qy/95,467))<dgW){whiteM(x,y,px);gLab=dgL;cxNo=0;return}}}
+    if(dgW>0){if(px>=14)lw=dgW;
+      else{if(near&&dgW<1)cellEdge=true;
+        if(dgW>0.97||dgW>0.03&&sstep(0.2,0.8,vnoise(qx/95,qy/95,467))<dgW){whiteM(x,y,px);gLab=dgL;cxNo=0;return}}}}
   if(k===1){ // striatum: small neurons, crossed by slender bundles of myelinated fibres on their way to and from the internal capsule
-    voroB(qx,qy,950,0.8,461);if(h2(vI,vJ,462)<0.5&&vF<70+150*h2(vI,vJ,463)){whiteM(x,y,px);gLab='Fibre bundle';cxNo=0;return}}
-  else if(k===0||k===2){const hard=vnoise(qx/170,qy/170,464+k)>(k===2?0.44:0.62)?1:0;
+    voroB(qx,qy,950,0.8,461);
+    if(h2(vI,vJ,462)<0.5){const r=70+150*h2(vI,vJ,463)-vF;if(near&&abs(r)<20)cellEdge=true;if(r>0){whiteM(x,y,px);gLab='Fibre bundle';cxNo=0;return}}}
+  else if(k===0||k===2){const n=vnoise(qx/170,qy/170,464+k)-(k===2?0.44:0.62),hard=n>0?1:0;if(near&&abs(n)<0.14)cellEdge=true;
     if(px<25){if(hard){whiteM(x,y,px);gLab='Myelinated fibres';cxNo=0;return}}
     else{const wf=mix(f,hard,det(px,25,60));lw=1-(1-wf)*(1-lw)}}   // at low power the fibres are too fine to draw one by one: their share is mixed in
   const e0=oE,h0=oH;cortexG(x,y,px,k===1?600:1200);cxNo=0;
@@ -2172,6 +2234,7 @@ function hippocampus(x,y,px,d,o){
   if(X<26){const f=sdf(o.cleft,X,Y);
     if(X<23.7){const m=-sdf(S.cortex.pia,x/1000,Y);if(m<0.012&&m<f)return false}
     if(f<0){csf(x,y,px);gLab='Hippocampal sulcus';return}
+    if(f<0.022&&px<CELL_PX)cellEdge=true;
     if(f<0.017&&piaSheet(x,y,px,f*1000,12,0,1,3,o.cleft))return}
   // The alveus lies immediately beneath the ventricular lining and
   // thickens towards the fimbria. It does not enclose the subiculum.
@@ -2268,9 +2331,25 @@ function choroidD(x,y,px,d,o){
 }
 
 function ventricle(x,y,px,d,o){
-  const g=d*1000;if(g<0){gLab=o.lum||'Lateral ventricle';return}
-  gLab='Ependyma';oE+=0.5;oH+=0.1;cellsN(x,y,px,7,0.85,2.4,1.8,0.3,156);
+  const g=d*1000,tall=o.tall||12;if(g<0){gLab=o.lum||'Lateral ventricle';return}
+  if(g>tall){if(px<CELL_PX)cellEdge=true;return false}   // (the tissue below: none of its cells is cut by the lining)
+  ependyma(px,g,ependymaS(o.sh,x,y),tall)
 }
+// The lining of the ventricles and the central canal: one row of cuboidal cells, each with a whole nucleus.
+// q: um from the fluid. s: um along the row of nuclei. tall: height of the cells.
+const EPW=7.42;
+function ependyma(px,q,s,tall=12){
+  gLab='Ependyma';oE+=0.47+0.16*line(abs(q-1.3),0.82,px);
+  const w=det(px,1.5,5),far=tall<14?0.37:0.3;   // (far: the row as one tone, measured)
+  if(!w){oH+=far;return}
+  const i=floor(s/EPW),z=h2(i,floor(tall),552),t=h2(i,1,552);
+  oH+=mix(far,0.1+nucl(s-(i+0.5+0.18*(t-0.5))*EPW,q-4.7-3*z-0.6*(tall-12),2.35+0.4*t,2.93,1,0,px,1.98,0.36),w)
+}
+// The distance along an outline, stretched a little so that a whole number of cells goes round it.
+function ependymaS(sh,x,y){return sarc(sh,x/1000,y/1000)/sh.L*EPW*Math.round(1000*sh.L/EPW)}
+// The central canal in cross-section (um from its axis), and the rounded end of a canal cut lengthwise, over um beyond its straight part, along um from there.
+function ependymaRing(x,y,px,r){ependyma(px,r-50,49*EPW*(0.5+atan2(y,x)/TAU),16)}
+function ependymaEnd(px,q,side,along,over){ependyma(px,q,(along+59*(atan2(over,abs(side))-PI/2))+(side<0?1e5*EPW:0),16)}
 // ----- lymphoid -----
 // Irregular channels in red pulp. Use the same field for the low-power tints
 // and the cells. In a sinus, red cells predominate. Cords retain a mixed
@@ -2408,7 +2487,10 @@ function spleen(x,y,px,d,o){
 // so the medulla comes up to the surface there and the follicles stop short; at the hilum itself, connective tissue with the node's artery and vein
 // and an efferent lymphatic. The medullary cords are strands along the edges of a bent lattice, of uneven width and broken here and there.
 // High endothelial venules stand in the paracortex, each whole, and the lymphocytes make room for them.
-let lnHI=1e9,lnHJ=1e9,lnHO=null,lnHV=0;
+// A tumor that presses on the node shifts its zones (lnBend: from a place on the slide to the place in the node's own layout, lnX and lnY). The
+// cells and venules are scattered on the slide itself, so that they keep their shape, and each asks at its centre in which zone it lies.
+let lnHI=1e9,lnHJ=1e9,lnHO=null,lnHV=0,lnBend=null,lnX=0,lnY=0;
+function lnZone(x,y){if(lnBend)lnBend(x,y);else{lnX=x;lnY=y}}
 const lnKI=new Float64Array(4).fill(1e9),lnKJ=new Float64Array(4),lnKV=new Float64Array(4);
 function lnHil(q){return 1900*sstep(3000,900,q)}   // what the hilum adds to depth, q um from it
 function lnCord(x,y){ // um inside a medullary cord (negative: in a sinus)
@@ -2416,8 +2498,10 @@ function lnCord(x,y){ // um inside a medullary cord (negative: in a sinus)
   // rounding at all scales so a cord does not split in two on zoom.
   unitBorder(x+115*sin(y/175+1.3*sin(x/265)),y+115*sin(x/195+1.1*sin(y/240+2)),400,0.9,349,85,1);
   // Where a cord tails away the sinuses on its two sides communicate.
-  const gap=sstep(0.42,0.23,vnoise(x/223,y/223,1877));
-  return 20+81*vnoise(x/560,y/560,176)-vBS-112*gap}
+  const gap=sstep(0.42,0.23,vnoise(x/223,y/223,1877)),cord=20+81*vnoise(x/560,y/560,176)-vBS-112*gap;
+  if(!LY.guest||cord>25)return cord;
+  // Beside a deposit the sinuses are squeezed shut.
+  return mix(cord,25,sstep(85,22,LY.guest.room(LY.guest,x,y)))}
 // A follicle belongs to the cortex as a whole. Allow room on the
 // superficial side for the subcapsular sinus, and on the deep side
 // for paracortex even where the medulla bends towards the hilum.
@@ -2434,12 +2518,14 @@ function lnRadius(i,j,o){
     // Bound the extra depth across the whole follicle, including
     // the steeper part of the slope (at most 1.36 um per um).
     if(q<(o.reactive?3540:3390))room=mn(room,(limit-dep-lnHil(q))/2.36)}
+  if(LY.guest)room=mn(room,LY.guest.room(LY.guest,x,y)-15);
   const r=mn(o.reactive?424:306,0.78*mn(room,cellInr(i,j,pitch,jit,173)));
   return lnF.r=r>95?r:0}
 function lnPara(cx,cy,m,o){ // is this point in the paracortex, with m um to spare from the follicles, the sinus under the capsule, the medulla and the hilum
   const ds=-sdf(o.sh,cx/1000,cy/1000)*1000;let dh=ds;
   if(o.hil){const q=hyp(cx-o.hil[0]*1000,cy-o.hil[1]*1000);if(q<760+m)return false;dh+=lnHil(q)}
   if(ds<100+m||dh+180*(vnoise(cx/300,cy/300,179)-0.5)>(o.reactive?2320:1460)-m)return false;
+  if(LY.guest&&LY.guest.room(LY.guest,cx,cy)<m+4)return false;
   voro(cx,cy,o.reactive?938:820,o.reactive?0.59:0.8,173);
   if(o.reactive||h2(vI,vJ,174)<0.8){const R=lnRadius(vI,vJ,o);if(R&&R*lyO(cx,cy)-vF>-m-12)return false}
   return true}
@@ -2447,8 +2533,8 @@ function lnHEV(x,y,px,o){ // a high endothelial venule: cuboidal endothelium who
   LY.hOn=false;
   voro(x,y,230,0.85,329);if(h2(vI,vJ,330)>=0.6)return false;
   const hx=vDx,hy=vDy,r=vF,R=13+4*h2(vI,vJ,331);
-  if(vI!==lnHI||vJ!==lnHJ||o!==lnHO){lnHI=vI;lnHJ=vJ;lnHO=o;lnHV=lnPara(x-hx,y-hy,R+8,o)?1:0}   // (judged once for each cell of the lattice)
-  if(!lnHV)return false;
+  if(vI!==lnHI||vJ!==lnHJ||o!==lnHO){lnHI=vI;lnHJ=vJ;lnHO=o;lnZone(x-hx,y-hy);lnHV=lnPara(lnX,lnY,R+8,o)?1:0}   // (judged once for each cell of the lattice)
+  if(!lnHV||cellEdge&&!cellAsk(lnHI,lnHJ,329,hx,hy,R,R,1,0))return false;
   LY.hOn=true;LY.hX=hx;LY.hY=hy;LY.hR=R;
   if(r>=R)return false;
   gLab='High endothelial venule';const Rl=R-7.5,sd=lnHI*5+lnHJ,e0=oE,h0=oH,k=det(px,2.5,6);
@@ -2474,10 +2560,12 @@ function lnResident(x,y,px,o){
   voro(x,y,41,0.34,390);
   if(vF>14.5||h2(vI,vJ,391)>0.42)return 0;
   const seed=hi(vI,vJ,392),a=(seed&255)*TAU/256;
-  const u=vDx,v=vDy,cx=x-u,cy=y-v,ds=-sdf(o.sh,cx/1000,cy/1000)*1000;
+  const u=vDx,v=vDy;
+  lnZone(x-u,y-v);
+  const cx=lnX,cy=lnY,ds=-sdf(o.sh,cx/1000,cy/1000)*1000;
   let dh=ds;
   if(o.hil){const q=hyp(cx-o.hil[0]*1000,cy-o.hil[1]*1000);if(q<765)return 0;dh+=lnHil(q)}
-  if(ds<56)return 0;
+  if(ds<56||LY.guest&&LY.guest.room(LY.guest,cx,cy)<14)return 0;
   if(ds>77){
     if(dh+180*(vnoise(cx/300,cy/300,179)-0.5)<(o.reactive?2390:1530))return 0;
     const cd=lnCord(cx,cy);
@@ -2496,7 +2584,24 @@ function lnResident(x,y,px,o){
   if(immuneStain&&stainMode==='cd163')oMarker=m*(1-nM)*(0.62+0.24*grain)*det(px,1.5,5);
   return n+m*(0.078+0.39*mx(0,grain-0.32));
 }
+// Close to a deposit (cellEdge) a cell is there as a whole, with its mark in an immunostain, or not at all.
+function lnWhole(x,y,dx,dy,i,j,px){
+  const m=oMarker,h=lnAt(x,y,dx,dy,i,j,px);
+  if((h>0||oMarker!==m||cellTry)&&!cellAsk(i,j,169,dx,dy,2.9,2.8,1,0)){oMarker=m;return 0}
+  return h
+}
+// The same for the larger cell that lyMacro, lnResident or lnActivated has just drawn. Without it the lymphocytes keep their places.
+function lnStands(x,y,e,m,g){
+  if(!LY.mOn||cellAsk(floor(x-LY.mX),floor(y-LY.mY),157,LY.mX,LY.mY,LY.mR-1.6,LY.mR-1.6,1,0))return true;
+  LY.mOn=false;oE=e;oMarker=m;gLab=g;return false
+}
+// A deposit within the node (o.guest) keeps whole follicles, vessels and cells clear
+// of its front. guest.room gives the distance to it in µm, and guest.share the part of
+// the lymphocytes that remain near it. Forget the last few cells when it comes or goes.
+function lnGuest(g){LY.guest=g;lnKI.fill(1e9);lnF.o=lnHO=null}
 function lymphNode(x,y,px,d,o){
+  const guest=o.guest&&pathOn(o.guest.path)?o.guest:null;
+  if(guest!==LY.guest)lnGuest(guest);
   const dep=-d*1000;
   if(dep<45){gLab='Capsule';fibroD(x,y,px,0.75,o,dep);return}
   let dh=dep;LY.hil=o.hil||null;
@@ -2530,18 +2635,23 @@ function lymphNode(x,y,px,d,o){
   const mean=nodeStain&&w<1?lnMeanDAB(wp,g2,dark,sin,med):0;
   // The positive fraction already obscures most nuclear blue at high
   // power. Correct for the same lost counterstain in unresolved tissue.
-  const meanH=mean&&nuclearStain?
-    mH-mean*(0.75-0.22*g2):mH;
+  const meanH=LY.share*(mean&&nuclearStain?
+    mH-mean*(0.75-0.22*g2):mH);
   if(px>=6){oMarker=mean;oE+=e;oH+=meanH;return}
   LY.depth=R?lnF.depth:0;LY.f=f;LY.near=R>0&&f>-150&&(f<70||abs(f-gc)<50);LY.Lx=Lx;LY.Ly=Ly;LY.R=R;LY.gc=gc;LY.sh=o.sh;LY.hOn=false;LY.cd=cd;
-  if(med<0.5&&f<-10&&dep>100&&lnHEV(x,y,px,o)){oMarker=mean*(1-w);return}
+  const cx=lnBend?gX:x,cy=lnBend?gY:y;
+  LY.x=x;LY.y=y;
+  if(med<0.5&&f<-10&&dep>100&&lnHEV(cx,cy,px,o)){oMarker=mean*(1-w);return}
   if(!w){oMarker=mean;oE+=e;oH+=meanH;return}
-  const hm=lyMacro(x,y,px,f,o);
-  const resident=dep<100||med>0?lnResident(x,y,px,o):
-    o.reactive&&f<0&&!LY.mOn?lnActivated(x,y,px,o,w):0;
-  voro2(x,y,6.6,0.9,169);const d2=vF2,bx=wDx,by=wDy,bi=wI,bj=wJ;
-  let H=lnAt(x,y,vDx,vDy,vI,vJ,px);
-  if(d2<3.7){const h=lnAt(x,y,bx,by,bi,bj,px);if(h>H)H=h}
+  const e1=oE,m1=oMarker,g1=gLab;
+  let hm=lyMacro(cx,cy,px,f,o);
+  if(cellEdge&&!lnStands(cx,cy,e1,m1,g1))hm=0;
+  let resident=dep<100||med>0?lnResident(cx,cy,px,o):
+    o.reactive&&f<0&&!LY.mOn?lnActivated(cx,cy,px,o,w):0;
+  if(cellEdge&&!hm&&!lnStands(cx,cy,e1,m1,g1))resident=0;
+  voro2(cx,cy,6.6,0.9,169);const d2=vF2,bx=wDx,by=wDy,bi=wI,bj=wJ;
+  let H=cellEdge?lnWhole(cx,cy,vDx,vDy,vI,vJ,px):lnAt(cx,cy,vDx,vDy,vI,vJ,px);
+  if(d2<3.7){const h=cellEdge?lnWhole(cx,cy,bx,by,bi,bj,px):lnAt(cx,cy,bx,by,bi,bj,px);if(h>H)H=h}
   // A partially covered nucleus attenuates the light disproportionately
   // at intermediate powers. Taper this correction in the paler centres.
   const tint=1-(0.08*sstep(0.4,1.2,px)+0.09*sstep(1,2,px))*(1-0.56*g2);
@@ -2693,7 +2803,7 @@ function adDep(o,x,y){return -sdf(o.sh,x/1000,y/1000)*1000*(1+0.12*(vnoise(x/300
 // Reuse the perpendicular bisectors for all points in a given cell.
 // Keys include the lattice seed, which uniquely selects pitch and jitter.
 // Each of 64 slots holds the site key and 24 (normal, distance)
-// triples. The rounded sinusoid uses the same 5 µm soft minimum as voroB.
+// triples. soft (um) rounds the corners with the same soft minimum as in voroB: 5 for a sinusoid of the adrenal.
 const adPlanes=new Float64Array(64*75);
 function adBorder(x,y,size,jit,seed,soft){
   voro(x,y,size,jit,seed);
@@ -2706,15 +2816,18 @@ function adBorder(x,y,size,jit,seed,soft){
       if(i===0&&j===0)continue;
       const h=hi(I+i,J+j,seed),a=(i+((h&65535)-(c&65535))*jit/65536)*size,
         b=(j+((h>>>16)-(c>>>16))*jit/65536)*size,r=sqrt(a*a+b*b);
-      t[p++]=a/r;t[p++]=b/r;t[p++]=r*0.5}}
+      let q=p;   // (nearest first)
+      for(;q>k+3&&t[q-1]>r*0.5;q-=3){t[q]=t[q-3];t[q+1]=t[q-2];t[q+2]=t[q-1]}
+      t[q]=a/r;t[q+1]=b/r;t[q+2]=r*0.5;p+=3}}
   const dx=vDx,dy=vDy;
   let best=1e9,nx=0,ny=0,sum=0;
-  for(let p=k+3;p<k+75;p+=3){
+  const near=3*soft,rate=soft?1/soft:0;
+  for(let p=k+3;p<k+75&&t[p+2]-vF<=mx(best,near);p+=3){
     const a=t[p],b=t[p+1],d=t[p+2]-a*dx-b*dy;
     if(d<best){best=d;nx=a;ny=b}
-    if(soft&&d<15)sum+=exp(-0.2*d)-0.049787}
+    if(d<near&&soft)sum+=exp(-rate*d)-0.049787}
   vNx=nx;vNy=ny;vB=best;
-  return sum>0?mn(best,-5*Math.log(sum*1.052396)):best}
+  return sum>0?mn(best,-soft*Math.log(sum*1.052396)):best}
 // Deeper than the rounded clusters of the glomerulosa,
 // sinusoids run radially between fasciculata cords, then surround networks
 // of reticularis cells and the larger chromaffin nests. Curve the capillaries
@@ -2724,7 +2837,7 @@ function adChannel(x,y,z){
     const s=sarc(adO.sh,x/1000,y/1000)*1000,L=adO.sh.L*1000,period=L/Math.round(L/29);
     const t=s/period+0.45*(vnoise(x/65,y/65,203)-0.5);
     return abs(t-floor(t)-0.5)*period}
-  return adBorder(x,y,z===3?38:63,0.82,205-z,true)}
+  return adBorder(x,y,z===3?38:63,0.82,205-z,5)}
 function adHalfWidth(z){return z===2?2.6:z===3?2.35:2.65}
 function adCell(i,j,cx,cy){
   const k=(i*31+j)&7;
@@ -2762,15 +2875,53 @@ function adBlood(x,y,dx,dy,i,j,px,z,hw){
 function adGId(i,j,cs,cd){ // a cell of the zona glomerulosa, in the capsule's coordinates: its cluster, or none (0) if its centre is outside the zone
   if(cd<ADZ1+4||cd>ADZ2+10)return 0;
   voro(cs,cd,46,0.75,204);return 4194304+(((vI&2047)<<11)|(vJ&2047))}
-function clSinus(x,y,px,hw,occ){ // a sinusoid along a border between two clusters, hw um to each side of it: how much of the point it takes. Adds its red cells and the nuclei of its wall
-  const m=aa(hw-clD,px);
-  if(m>0&&px>=2)oR+=0.8*occ*m*(1-det(px,2,4));   // (its red cells, when they can no longer be told apart)
-  if(px<4&&m>0){const w=det(px,2,4),fl=clNx<0||clNx===0&&clNy<0?-1:1,al=(y*clNx-x*clNy)*fl;   // (al: um along the border, counted the same way from either side of it)
-    // red cells lie in it singly, end to end, narrower than they are long; a flat nucleus of its wall here and there
-    const q=al/8.5,k=floor(q),row=floor(((x*clNx+y*clNy)*fl+clD*fl)*0.37);
-    if(h2(k,row,205)<occ)oR+=1.56*redCut((q-k-0.5)*8.5,clD*fl,px,3.2,hi(k,row,206),(hw-0.1)/3.2)*w;
-    const a=al/21+7*h2(vI,vJ,206),j=floor(a);if(h2(j,vI*7+vJ,207)<0.22)oH+=nucl((a-j-0.5)*21,clD-hw+0.75,3.8,0.7,1,0,px,1.9,0.15)*w}
-  return m}
+// Capillaries between cords or nests of cells: 5 in the parathyroid, 6 in its hyperplasia, 7 in the carotid body. They bend a little, round the corners
+// and in the parathyroid lie collapsed in places. capWay: um from the middle of the nearest one. capHalf: half its width here.
+function capWay(x,y,z){
+  if(z===7){voroB(x,y,62,0.88,819,3.2);return vBS}
+  return adBorder(x+3.4*speck(x/19,y/23),y+3.4*speck(y/21+9,x/18),z===5?34:42,0.85,z===5?325:14703,1.6)}
+function capHalf(x,y,z){return z===7?2.65:0.3+1.55*sstep(0.4,0.68,vnoise(x/31,y/31,329))}
+// Red cells pass in single file, and here and there a flat nucleus bulges from the wall. Each has a site of its own in a grid and is placed once, on the
+// course the capillary takes at that place, so that none is cut where the channel turns or branches. None lies across the capsule, a septum, a fat cell
+// or an oxyphil cell (capFree). capO: the organ at hand.
+const CAPS=5.9,capS=new Float64Array(512*8).fill(1e9);
+let capO=null;
+function capOrgan(o){if(capO!==o){capO=o;capS.fill(1e9);ptS.fill(1e9)}}
+function capFree(x,y,z){
+  if(z===7)return glomusClear(x,y)&&sdf(capO.sh,x/1000,y/1000)<-0.0376;
+  if(sdf(capO.sh,x/1000,y/1000)*1000>(z===5?-38.5:-50.5))return false;
+  cellsCl(x,y,72,0.9,315,4.5,z===5?ptFatId:menParaFatId);
+  if(clId!==4194304?ptFatIn()>-4:clD<2.6)return false;
+  if(z===6)return menParaEdge(x,y)>4.8;
+  voro(x,y,460,0.9,317);return h2(vI,vJ,318)>=0.35||vF>107
+}
+function capSite(i,j,z,k){
+  const h=hi(i,j,330),q=h2(i,j,332),x=(i+0.08+0.84*(h&65535)/65536)*CAPS,y=(j+0.08+0.84*(h>>>16)/65536)*CAPS,t=capS;
+  t[k]=i;t[k+1]=j;t[k+2]=z;t[k+3]=0;
+  const d=capWay(x,y,z),a=capHalf(x,y,z);
+  if(d>a+1.1&&d>3)return;
+  const wall=q<0.14,to=wall?mx(0,a-0.15):mn(d,mx(0,a-1.6));
+  if(wall?abs(d-a)>1.1:a<1.2||d>3||vNx<0||vNx===0&&vNy<0)return;   // (red cells from one side of the middle only, or they would lie two abreast)
+  const cx=x+vNx*(d-to),cy=y+vNy*(d-to),e=capWay(cx,cy,z);
+  const c=vNy,n=-vNx;
+  if(e>to+0.9||!capFree(cx,cy,z))return;
+  t[k+3]=wall?2:1;t[k+4]=cx;t[k+5]=cy;t[k+6]=c;t[k+7]=n
+}
+function capBlood(x,y,px,z,lab){
+  const w=det(px,1.6,4),ix=floor(x/CAPS),iy=floor(y/CAPS),t=capS,r=3.5+px;
+  if(!w)return;
+  for(let j=iy-1;j<=iy+1;j++)for(let i=ix-1;i<=ix+1;i++){
+    const k=((i+89*j)&511)*8;
+    if(t[k]!==i||t[k+1]!==j||t[k+2]!==z)capSite(i,j,z,k);
+    if(!t[k+3])continue;
+    const dx=x-t[k+4],dy=y-t[k+5],c=t[k+6],n=t[k+7];
+    if(dx*dx+dy*dy>r*r)continue;
+    let m=0;
+    if(t[k+3]===1){oR+=1.62*w*redCut(dx*c+dy*n,dy*c-dx*n,px,3.05,hi(i,j,331),z===7?0.72:0.6);m=redSection.mask}
+    else{oH+=w*nucl(dx,dy,3.4,0.95,c,n,px,1.95,0.2);m=nM}
+    if(stainMode==='chga')oMarker*=1-w*m;
+    if(m*w>0.5)gLab=lab}
+}
 function adVein(x,y,px,dep){ // a vein of the medulla: thin-walled, with a cushion of muscle on one side. True where the point is in one
   voro(x,y,620,0.7,208);
   if(vI!==adVI||vJ!==adVJ){adVI=vI;adVJ=vJ;adVA=0;   // (each cell of the lattice is judged once: a vein must lie whole within the medulla)
@@ -2809,7 +2960,7 @@ function adrenal(x,y,px,d,o){
   let inr=0,ci=0,cj=0,cF=0,cx=0,cy=0,cb=0;
   if(dep>ADZ2-17){
     if(px>=2.5)voro(X,Y,14,0.85,214);
-    else adBorder(X,Y,14,0.85,214,false);
+    else adBorder(X,Y,14,0.85,214,0);
     ci=vI;cj=vJ;cF=vF;cx=vDx;cy=vDy;cb=px>=2.5?0:vB;
     inr=adCell(ci,cj,X-cx,Y-cy);z=adZ}
   if(z===0){ // zona glomerulosa: small cells in rounded clusters, thin septa between
@@ -2976,32 +3127,72 @@ function ptcFronds(x,y,px,base,node){
 function parathyroid(x,y,px,d,o){
   const dep=-d*1000;
   if(dep<35){gLab='Capsule';fibroD(x,y,px,0.7,o,dep);return}
-  if(px<120)parathyroidD(x,y,px);
+  if(px<120){capOrgan(o);capD=dep;parathyroidD(x,y,px)}
   if(stainMode==='chga'&&px>30)oMarker=mix(0.43,oMarker,detL(px,30,120));
   if(px>30){const w=detL(px,30,120);oE=mix(0.243,oE,w);oH=mix(0.208,oH,w);oR=mix(0.087,oR,w);if(px>60)gLab='Chief cells'}   // (from far off, the mean colour of the gland as drawn at high power)
 }
-// Chief cells are one lattice of small polygonal cells, grouped into cords with a capillary along every border between two cords. The fat cells of the
-// stroma and the oxyphil cells of a nodule (a lattice of larger cells) are drawn over them, each whole; a chief cell beside one keeps its nucleus only
-// if the whole nucleus is clear of it.
+// Chief cells are one lattice of small polygonal cells. Capillaries run between the cords they form. The fat cells of the stroma and the oxyphil cells of a
+// nodule (a lattice of larger cells) are drawn over them, each whole. The nucleus of a chief cell stands clear of all of these, or is left out.
 const PTCE=0.268,PTCH=0.242,PTCR=0.086,PTOE=0.866,PTOH=0.113,PTOR=0.03;   // chief cells with their capillaries, and oxyphil cells, before they can be told apart (measured from the cells)
-let ptNX=0,ptNY=0,ptNR=0,ptCI=1e9,ptCJ=1e9,ptCN=0,ptMode=-1;
-const ptKI=new Float64Array(8).fill(1e9),ptKJ=new Float64Array(8),ptKN=new Float64Array(8);
-function ptId(i,j,cx,cy){const k=(i*31+j)&7;if(ptKI[k]===i&&ptKJ[k]===j)return ptKN[k];voro(cx,cy,34,0.85,325);ptKI[k]=i;ptKJ[k]=j;return ptKN[k]=4194304+(((vI&2047)<<11)|(vJ&2047))}   // a chief cell's cord (remembered for the last few cells asked about)
-function ptFatId(i,j){return h2(i,j,316)<0.24?4194305+(((i&1023)<<10)|(j&1023)):4194304}                    // fat cells are each their own; all other cells of that lattice are one
+let ptNX=0,ptNY=0,ptNR=0;
+let capD=0;   // depth of the point at hand below the surface of the gland
+function ptFat(i,j,cx,cy){return h2(i,j,316)<0.24&&(capD>140||sdf(capO.sh,cx/1000,cy/1000)<-0.081)}   // (none reaches into the capsule)
+function ptFatId(i,j,cx,cy){return ptFat(i,j,cx,cy)?4194305+(((i&1023)<<10)|(j&1023)):4194304}               // fat cells are each their own; all other cells of that lattice are one
 function ptOxId(i,j,cx,cy){return hyp(cx-ptNX,cy-ptNY)<ptNR?4194305+(((i&1023)<<10)|(j&1023)):4194304}      // likewise the oxyphil cells of the nodule at hand
 function ptFatIn(){const inr=cellInr(vI,vJ,72,0.9,315),ov=mx(0,vF-inr);return mn(vB-0.6*ov*ov/inr-1,inr*1.22-vF)}   // um inside the fat cell of the lattice cell just looked up: its Voronoi cell, rounded off towards a circle
-function ptRoom(cx,cy,r,ox){ // can a nucleus of radius r centred here be drawn whole: clear of the fat cells and (ox) of the oxyphil cells of the nodule at hand
-  cellsCl(cx,cy,72,0.9,315,r+1,ptFatId);
+// The nucleus of the fat cell just looked up lies flat against its membrane. Its place is found once, on a stretch of the outline that is straight enough.
+const ptFS=new Float64Array(64*7).fill(1e9);
+function ptFatNucleus(x,y,px){
+  const w=det(px,2,4),i=vI,j=vJ,cx=x-vDx,cy=y-vDy,t=ptFS,k=((i+11*j)&63)*7;
+  if(!w)return;
+  if(t[k]!==i||t[k+1]!==j){
+    t[k]=i;t[k+1]=j;t[k+2]=0;
+    const depth=function(u,v){voroB(u,v,72,0.9,315);return vI===i&&vJ===j?ptFatIn():-1};
+    for(let n=0;n<6&&!t[k+2];n++){
+      const a=TAU*h2(i*8+n,j,324),c=cos(a),s=sin(a);
+      let lo=0,far=60;
+      for(let m=0;m<9;m++){const r=(lo+far)/2;if(depth(cx+c*r,cy+s*r)>2.5)lo=r;else far=r}
+      const u=cx+c*lo,v=cy+s*lo,gx=depth(u+0.5,v)-depth(u-0.5,v),gy=depth(u,v+0.5)-depth(u,v-0.5),l=hyp(gx,gy)||1,tx=-gy/l,ty=gx/l;
+      if(depth(u+5.6*tx,v+5.6*ty)>1&&depth(u-5.6*tx,v-5.6*ty)>1){t[k+2]=1;t[k+3]=u;t[k+4]=v;t[k+5]=tx;t[k+6]=ty}}}
+  if(t[k+2])oH+=w*nucl(x-t[k+3],y-t[k+4],5.8,1.35,t[k+5],t[k+6],px,1.86,0.2)
+}
+function ptRoom(cx,cy,r,ox,fat){ // can a nucleus of radius r centred here be drawn whole: clear of the fat cells and (ox) of the oxyphil cells of the nodule at hand
+  cellsCl(cx,cy,72,0.9,315,r+1,fat);
   if(clId!==4194304){if(ptFatIn()>-(r+0.8))return false}
   else if(clD<r-0.2)return false;
   if(ox){cellsCl(cx,cy,13.5,0.8,326,r+1,ptOxId);if(clId!==4194304||clD<r+0.3)return false}
   return true}
+// The nucleus of a chief cell: its radius ptR (0: none) and how far (ptX,ptY) it stands from the middle (cx,cy) of its cell. Where a capillary takes part of
+// the cell the nucleus moves away from it, as far as leaves it the most room. Settled once for each cell. mode: what else to keep clear of.
+// r: its radius where there is room. free: further limits (hyperplasia).
+let ptR=0,ptX=0,ptY=0;
+const ptS=new Float64Array(1024*6).fill(1e9);
+function ptCell(i,j,cx,cy,z,mode,r,fat,free){
+  const t=ptS,k=((i+61*j)&1023)*6;
+  if(t[k]!==i||t[k+1]!==j||t[k+2]!==z*8+mode){
+    t[k]=i;t[k+1]=j;t[k+2]=z*8+mode;t[k+3]=t[k+4]=t[k+5]=0;
+    const half=capHalf(cx,cy,z)+0.35;
+    let d=capWay(cx,cy,z),u=0,v=0;
+    if(d<half+r){
+      const nx=vNx,ny=vNy;let best=d-half;
+      for(let s=0.8;s<4;s+=0.8){
+        const X=cx-nx*s,Y=cy-ny*s;
+        if(z===5)voroB(X,Y,8.6,0.8,327);else voroB(X,Y,7.8,0.63,14709);
+        if(vI!==i||vJ!==j)break;
+        const room=mn(vB-0.35,capWay(X,Y,z)-half);
+        if(room>best){best=room;u=-nx*s;v=-ny*s}
+        if(best>=r)break}
+      r=mn(r,best)}
+    if(r>1.45&&(!free||free(cx+u,cy+v,r))&&(!mode||ptRoom(cx+u,cy+v,r,mode===2,fat))){t[k+3]=r;t[k+4]=u;t[k+5]=v}}
+  ptR=t[k+3];ptX=t[k+4];ptY=t[k+5]
+}
+function ptFree(x,y,r){return sdf(capO.sh,x/1000,y/1000)*1000<-35.3-r}
 function parathyroidD(x,y,px){
-  voroB(x,y,72,0.9,315);
-  if(h2(vI,vJ,316)<0.24){ // a fat cell of the stroma: rounded, empty but for its membrane and a nucleus flattened against it
+  voro(x,y,72,0.9,315);
+  if(ptFat(vI,vJ,x-vDx,y-vDy)){voroB(x,y,72,0.9,315); // a fat cell of the stroma: rounded, empty but for its membrane and a nucleus flattened against it
     const rb=ptFatIn();
     if(rb>0){gLab='Stromal fat';oE+=0.03+(px<12?0.55*line(rb-0.8,0.6,px):0);
-      if(px<4){const ang=h2(vI,vJ,324)*TAU,da=abs(wrapA(atan2(vDy,vDx)-ang));oH+=1.9*aa((1-hyp((rb-2.5)/1.5,da*vF/6.5))*1.5,px)*det(px,2,4)}
+      ptFatNucleus(x,y,px);
       return}}
   voro(x,y,460,0.9,317);
   const nod=h2(vI,vJ,318)<0.35,nd=vF,w=det(px,4,8);ptNR=0;
@@ -3012,29 +3203,29 @@ function parathyroidD(x,y,px){
       if(hyp(cx-ptNX,cy-ptNY)<95){gLab='Oxyphil cells';
         const dx=vDx,dy=vDy,bd=vB,rn=mn(2.2,cellInr(vI,vJ,13.5,0.8,326)-1.2);
         let E=0.92*(1+0.15*(vnoise(x/1.5,y/1.5,319)-0.5)*det(px,0.5,2.5))+0.16*line(bd,0.3,px)*det(px,0.7,2.5),H=0.03;
-        const nucleus=rn>1.5&&(px>=3||ptRoom(cx,cy,rn,false));
+        const nucleus=rn>1.5&&(px>=3||ptRoom(cx,cy,rn,false,ptFatId));
         if(nucleus)H+=nucl(dx,dy,rn,rn*0.92,1,0,px,2,0.1);
         if(stainMode==='chga')oMarker=mix(0.27,chromogranin(x,y,px,nucleus?nM:0,0.3),w);
         oE+=mix(PTOE,E,w);oH+=mix(PTOH,H,w);oR+=PTOR*(1-w);return}}}
   gLab='Chief cells';
   if(w<=0){oE+=PTCE;oH+=PTCH;oR+=PTCR;if(stainMode==='chga')oMarker=0.5;return}
-  cellsCl(x,y,8.6,0.8,327,1.15+0.5*px,ptId);
-  const ci=vI,cj=vJ,dx=vDx,dy=vDy,bd=vB,r0=oR,sm=clSinus(x,y,px,1.1,0.45);
-  // A radius cached at low power may include a nucleus too close to a
-  // fat cell to draw at high power. Key the cache on the clearance test.
-  const mode=px>=3?0:ptNR>0?2:1;
-  if(ci!==ptCI||cj!==ptCJ||mode!==ptMode){ptCI=ci;ptCJ=cj;ptMode=mode;const sD=clD,sX=clNx,sY=clNy;   // (whether the cell keeps its nucleus is settled once, and kept while the samples stay in it)
-    const rn=mn(2.5,cellInr(ci,cj,8.6,0.8,327)-0.9);ptCN=rn>1.5&&(!mode||ptRoom(x-dx,y-dy,rn,mode===2))?rn:0;clD=sD;clNx=sX;clNy=sY}   // (from a little further off a nucleus cut by a fat cell cannot be made out, and the question is not asked)
-  let E=0.27+0.09*h2(ci,cj,328)+0.14*line(bd,0.3,px)*det(px,0.7,2.5),H=0.07;
-  if(ptCN>0)H+=nucl(dx,dy,ptCN,ptCN*0.93,1,0,px,1.9,0.3);
-  if(stainMode==='chga')oMarker=mix(0.5,menParaGranules(x,y,px,ci,cj,ptCN>0?nM:0,sm),w);
+  voroB(x,y,8.6,0.8,327);
+  const ci=vI,cj=vJ,dx=vDx,dy=vDy,bd=vB,r0=oR;
+  // From a little further off a nucleus cut by a fat cell cannot be made out, and the question is not asked.
+  ptCell(ci,cj,x-dx,y-dy,5,px>=3?0:ptNR>0?2:1,mn(2.5,cellInr(ci,cj,8.6,0.8,327)-0.7),ptFatId,ptFree);
+  const way=capWay(x,y,5),sm=way<2+px?aa(capHalf(x,y,5)-way,px):0;
+  let E=0.27+0.09*h2(ci,cj,328)+0.14*line(bd,0.3,px)*det(px,0.7,2.5),H=0.07,n=0;
+  if(ptR>0){H+=nucl(dx-ptX,dy-ptY,ptR,ptR*0.93,1,0,px,1.9,0.3);n=nM}
+  if(stainMode==='chga')oMarker=mix(0.5,menParaGranules(x,y,px,ci,cj,n,sm),w);
   if(sm>0){E=mix(E,0.2,sm);H=mix(H,0.01,sm);if(sm>0.5)gLab='Capillary'}
+  if(way<4.2+px)capBlood(x,y,px,5,'Capillary');
+  if(px>1.6)oR+=0.05*(1-det(px,1.6,4));   // (the red cells, when they can no longer be told apart)
   oE+=mix(PTCE,E,w);oH+=mix(PTCH,H,w);oR=r0+mix(PTCR,oR-r0,w);
 }
 // ----- lymphoid tissue -----
 // One lattice of cells for the whole organ. Each cell takes its kind (red cell, small lymphocyte, centroblast, sinus cell) from the fields
 // at its own centre, so follicles, marginal zones, sinuses and trabeculae have ragged cell-by-cell edges and no cell is cut by an outline.
-const LY={rx:false,depth:0,f:0,near:false,Lx:0,Ly:0,R:0,gc:1e9,ax:1e9,ay:1e9,sleeve:0,tr:false,cap:false,sh:null,mR:10.5,mOn:false,mX:0,mY:0,hil:null,hOn:false,hX:0,hY:0,hR:0,cd:0};
+const LY={x:0,y:0,guest:null,share:1,rx:false,depth:0,f:0,near:false,Lx:0,Ly:0,R:0,gc:1e9,ax:1e9,ay:1e9,sleeve:0,tr:false,cap:false,sh:null,mR:10.5,sq:1,mOn:false,mX:0,mY:0,hil:null,hOn:false,hX:0,hY:0,hR:0,cd:0};
 let lyR=0;
 function lyO(x,y){return 0.74+0.36*vnoise(x/260,y/260,166)+0.16*vnoise(x/90,y/90,167)} // irregular outline of a follicle, as a multiple of its nominal radius
 // Only lymph nodes supply a polar axis (-1 for cells outside a secondary follicle).
@@ -3076,9 +3267,10 @@ function lyMacro(x,y,px,f,node){ // a pale tingible body macrophage, with fragme
   LY.mOn=false;LY.mR=10.5;if(f<LY.gc-25)return 0;
   voro(x,y,85,0.9,157);
   if(vF>15||h2(vI,vJ,158)>=0.5||cellInr(vI,vJ,85,0.9,157)<15)return 0;
-  const dx=vDx,dy=vDy,X=x-dx,Y=y-dy;
-  const gc=node?(node.reactive?0.254:0.45)*LY.R+0.19*(LY.depth+sdf(node.sh,X/1000,Y/1000)*1000):LY.gc;
-  if(LY.R*lyO(X,Y)-hyp(LY.Lx-dx,LY.Ly-dy)<gc+18)return 0;
+  const dx=vDx,dy=vDy;
+  lnZone(x-dx,y-dy);
+  const X=lnX,Y=lnY,gc=node?(node.reactive?0.254:0.45)*LY.R+0.19*(LY.depth+sdf(node.sh,X/1000,Y/1000)*1000):LY.gc;
+  if(LY.R*lyO(X,Y)-(lnBend?hyp(LY.Lx-LY.x+X,LY.Ly-LY.y+Y):hyp(LY.Lx-LY.sq*dx,LY.Ly-dy))<gc+18)return 0;
   LY.mOn=true;LY.mX=dx;LY.mY=dy;
   if(vF>11)return 0;
   const seed=hi(vI,vJ,1437),a=(seed>>>22)&63,c=redAngles[a+32],s=redAngles[a];
@@ -3108,8 +3300,10 @@ function lnLining(dx,dy,px,gx,gy){
   if(nM>0.5&&px<=2)gLab='Lymphatic sinus lining';
   return h}
 function lnAt(x,y,dx,dy,i,j,px){ // one cell of a lymph node
-  const sx=x-dx,sy=y-dy,ds=-sdf(LY.sh,sx/1000,sy/1000)*1000,t=h2(i,j,170);
+  lnZone(x-dx,y-dy);
+  const sx=lnX,sy=lnY,ds=-sdf(LY.sh,sx/1000,sy/1000)*1000,t=h2(i,j,170);
   if(ds<47.6||LY.mOn&&hyp(LY.mX-dx,LY.mY-dy)<LY.mR||LY.hOn&&hyp(LY.hX-dx,LY.hY-dy)<LY.hR+3.2)return 0;
+  if(LY.guest){const q=px<3.5?LY.guest.share(LY.guest,i,j,sx,sy):LY.share;if(q<1&&t>0.86*q)return 0}
   let dh=ds;if(LY.hil){const q=hyp(sx-LY.hil[0]*1000,sy-LY.hil[1]*1000);if(q<753)return 0;dh+=lnHil(q)}   // (dh: depth as the zones count it, greater towards the hilum)
   if(ds<88){
     if(ds<53&&t<0.4){
@@ -3121,7 +3315,7 @@ function lnAt(x,y,dx,dy,i,j,px){ // one cell of a lymph node
     // cell is no more than a pixel or two, the sample's own place decides instead.
     let cv=LY.cd;
     if(px<3.5){const k=(i&1)|((j&1)<<1);
-      if(lnKI[k]!==i||lnKJ[k]!==j){lnKI[k]=i;lnKJ[k]=j;const h=hi(i,j,169);lnKV[k]=lnCord((i+0.5+((h&65535)/65536-0.5)*0.9)*6.6,(j+0.5+((h>>>16)/65536-0.5)*0.9)*6.6)}
+      if(lnKI[k]!==i||lnKJ[k]!==j){lnKI[k]=i;lnKJ[k]=j;const h=hi(i,j,169);lnZone((i+0.5+((h&65535)/65536-0.5)*0.9)*6.6,(j+0.5+((h>>>16)/65536-0.5)*0.9)*6.6);lnKV[k]=lnCord(lnX,lnY)}
       cv=lnKV[k]}
     if(cv<0){
       if(cv>-8&&t<0.33&&px<3.5)return lnLining(dx,dy,px,lnCord(sx+3,sy)-cv,lnCord(sx,sy+3)-cv);
@@ -3130,7 +3324,7 @@ function lnAt(x,y,dx,dy,i,j,px){ // one cell of a lymph node
     const r=nucFit(i,j,6.6,0.9,169,2.8),h=nucl(dx,dy,r,r*0.94,1,0,px,2.1,0.2);
     if(nodeStain)lnMark(dx,dy,i,j,px,3,0,r);
     return h}
-  const fs=LY.near?LY.R*lyO(sx,sy)-hyp(LY.Lx-dx,LY.Ly-dy):LY.f;
+  const fs=LY.near?LY.R*lyO(sx,sy)-(lnBend?hyp(LY.Lx-LY.x+sx,LY.Ly-LY.y+sy):hyp(LY.Lx-dx,LY.Ly-dy)):LY.f;
   let gc=LY.gc,dark=-1;
   if(gc<1e8&&fs>0){
     const p=(ds-LY.depth)/LY.R;
@@ -3218,12 +3412,14 @@ function cerebellarFolds(outline,cuts,sag){
 }
 function cblUm(x,y,o){return -1000*sdf(o.pia,abs(x)/1000,y/1000)}
 function granN(x,y,dx,dy,i,j,px,o,inside,near){ // one granule cell: present if its own centre lies in the granular layer and clear of a glomerulus
-  if(h2(i,j,153)>=0.93)return 0;
+  if(h2(i,j,153)>=0.93*natFew)return 0;
   // A glomerulus near a boundary may be the one closest to the nucleus
   // but not the one closest to this pixel. Retain or drop the entire cell.
   if(near&&voro(x-dx,y-dy,34,0.9,150)<9.3&&h2(vI,vJ,151)<0.6)return 0;
   if(!inside){const us=cblUm(x-dx,y-dy,o);if(us<317.5+5*h2(i,j,156)||us>610+14*(h2(i,j,155)-0.5))return 0}
-  const rr=2.6*(0.85+0.3*h2(i,j,154));return nucl(dx,dy,rr,rr*0.88,1,0,px,2.25,0.1);
+  const rr=2.6*(0.85+0.3*h2(i,j,154)),h=nucl(dx,dy,rr,rr*0.88,1,0,px,2.25,0.1);
+  if(cellEdge&&(h>0||cellTry)&&x===gX&&!cellAsk(i,j,152,dx,dy,rr,rr*0.88,1,0))return 0;
+  cxCov=mx(cxCov,nM);return h
 }
 function isletEdge(dx,dy,r){
   const f=3.6/(hyp(dx,dy)||1);

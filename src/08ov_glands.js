@@ -44,9 +44,10 @@ function ovGlandDetail(x,y,px,space,clear,o){
   if(limit<0){
     const hyaline=clear&&vnoise(x/112,y/133,16515)>0.36;
     gLab=label+(hyaline?'hyalinized stroma':'fibrous stroma');
+    if(px<CELL_PX&&limit> -40)cellEdge=true;
     fibro(x,y,px,hyaline?0.77:0.49,16516);
     cellsN(x,y,px,12.4,hyaline?0.14:0.51,2.68,1.7,0.36,16517);
-    oH*=sstep(0,3.2,-limit);
+    if(px>=CELL_PX)oH*=sstep(0,3.2,-limit);
     return
   }
   if(!clear&&h2(sd,0,16518)<0.074){
@@ -147,7 +148,9 @@ function ovEndometriosis(x,y,px,d,o){
     height=19*sstep(0.24,0.43,fold),depth=220+181*vnoise(x/215,y/227,16533),
     er=stainMode==='er',p53=stainMode==='p53',w=det(px,1.5,6);
   if(d>depth){
-    gLab=label+'cyst wall';fibro(x,y,px,0.61,16534);oH*=sstep(0,6,d-depth);return
+    if(px<CELL_PX&&d-depth<11)cellEdge=true;
+    gLab=label+'cyst wall';fibro(x,y,px,0.61,16534);if(px>=CELL_PX)oH*=sstep(0,6,d-depth);
+    return
   }
   if(d>=0&&d<height){
     gLab=label+'endometriotic lining';

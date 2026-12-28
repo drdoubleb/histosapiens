@@ -250,7 +250,7 @@ function bronchialWall(x,y,px,d,o){
     const thr=0.5+0.17*k*(1-sstep(0.78,2.5,r))+0.34*(1-taper);
     if(px>=12){
       if(px<40&&dc>34&&g>mus+28&&g<end-32&&glandF(x,y)>thr){gLab='Seromucous glands';oE+=GLE;oH+=GLH;return}}
-    else if(glandCell(x,y,thr)){
+    else if(glandCell(x,y,thr,px)){
       const A=o.sign*gaX/1000,B=gaY/1000,c=o.gland;
       // Adjacent samples often belong to the same acinus. Reuse its projection
       // on this airway, but keep the wall thickness and plate test local.
@@ -324,9 +324,9 @@ function crossBronchiole(x,y,px,r,th,R,h,sd){
   if(a>0)crossBronchioleWall(x,y,px,r,R,th,wave,g,sd);
   else gLab=g<0?'Bronchiole lumen':'Bronchiole';
   if(a<1){
-    // Mean transmitted light of the wall, including adventitial pigment.
+    // Mean transmitted light of the wall, including the carbon in its sleeve (measured).
     const m=g<0?0:1-a;
-    oE=a*oE+m*0.473;oH=a*oH+m*0.169;oY=a*oY+m*0.086;oK*=a}}
+    oE=a*oE+m*0.502;oH=a*oH+m*0.049;oY=a*oY+m*0.013;oK*=a}}
 function crossBronchioleWall(x,y,px,r,R,th,wave,g,sd){
   const tall=sstep(190,505,R),height=13+8*tall;
   if(g<height){
@@ -343,10 +343,38 @@ function crossBronchioleWall(x,y,px,r,R,th,wave,g,sd){
     oE+=club?mix(0.369,0.41,a):mix(0.477,0.53,a);
     oH+=mix(club?0.244:0.263,0.06+H,a);oY+=(1-a)*0.018;return}
   if(g<height+2){gLab='Basement membrane';oE+=0.72;return}
-  if(r<R*(0.75+0.042*wave)){gLab='Lamina propria';fibro(x,y,px,0.44,151);return}
-  if(r<R*0.85){gLab='Bronchiolar smooth muscle';smusL(th*R*0.8,r-0.021*R*wave,px);return}
-  gLab='Peribronchiolar adventitia';fibro(x,y,px,0.5,125);
-  const k=sstep(0.6,0.75,vnoise(x/45,y/45,93));if(k>0)oK+=k*2.2*(0.35+0.65*sstep(0.35,0.6,vnoise(x/3.2,y/3.2,126)));}
+  const coat=R*(0.75+0.042*wave),out=R*0.85;
+  if(r<coat){gLab='Lamina propria';if(px<CELL_PX&&(g<height+16||coat-r<14))cellEdge=true;fibro(x,y,px,0.44,151);return}
+  if(r<out){
+    // The ring of muscle is laid out along its circumference. No nucleus lies across the line where its two ends meet.
+    gLab='Bronchiolar smooth muscle';const s=th*R*0.8,seam=PI*R*0.8-abs(s);
+    if(seam<20){cgOn=1;cgA=s>0?-1:1;cgB=0;cgR=seam-9}
+    smusCoat(s,r-0.021*R*wave,px,r-coat,out-r);cgOn=0;return}
+  gLab='Peribronchiolar adventitia';if(px<CELL_PX&&(r-out<14||R-r<14))cellEdge=true;
+  fibro(x,y,px,0.5,125);dustCells(x,y,px,r*cos(th),r*sin(th),out,R)}
+// Carbon inhaled over the years lies in macrophages along the lymphatics of the sleeve. They stand in small groups, each filled with black granules that
+// hide part of its nucleus. (u,v): from the middle of the airway. lo, hi: the inner and outer edge of the sleeve.
+function dustGroups(x,y){
+  return sstep(0.60,0.72,0.72*vnoise((0.82*x+0.57*y)/58,(0.82*y-0.57*x)/58,93)+0.28*vnoise((0.41*x-0.91*y)/23,(0.41*y+0.91*x)/23,126))
+}
+function dustCells(x,y,px,u,v,lo,hi){
+  const w=det(px,2.4,9);
+  if(w<1)oK+=(1-w)*0.3*dustGroups(x,y);
+  if(!w)return;
+  voro(x,y,10.4,0.8,936);
+  const dx=vDx,dy=vDy,f=vF,i=vI,j=vJ;
+  if(f>6+px)return;
+  const share=0.86*dustGroups(x-dx,y-dy),h=h2(i,j,937);
+  if(h>=share)return;
+  const at=hyp(u-dx,v-dy),a=mn(mn(5.5,cellInr(i,j,10.4,0.8,936)-0.2),mn(at-lo,hi-at)-0.4);
+  if(a<3)return;
+  const t=TAU*h2(i,j,938),c=cos(t),n=sin(t),p=dx*c+dy*n,q=dy*c-dx*n,d=hyp(p/a,q/(a*0.86)),m=aa((1-d)*a*0.9,px)*w;
+  if(m<=0)return;
+  if(m>0.5)gLab='Carbon-laden macrophage';
+  const load=0.55+0.45*h2(i,j,939),k=nucl(p-0.24*a,q,2.7,2.15,1,0,px,1.9,0.45);
+  oE=mix(oE,0.33,m);oH=mix(oH,0.04+k,m);
+  oK+=m*(0.12+1.9*sstep(0.74-0.36*load,0.93-0.36*load,0.55*vnoise((x*0.8+y*0.6)/0.68,(y*0.8-x*0.6)/0.68,940)+0.45*vnoise((x*0.55-y*0.83)/1.7,(y*0.55+x*0.83)/1.7,941)))
+}
 
 // The smaller transverse profiles use the same fixed jittered grid as lung().
 // Keep or omit each bronchiole and its artery together. Testing the centres

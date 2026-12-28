@@ -16,9 +16,17 @@ const VEI=[0.416,0.011],VEM=[0.8,0.04],VMM=[0.68,0.081],VMX=[0.786,0.053],VAA=[0
 function vsMus(s,gw,px,lam,oc,el){ // the muscle of a media cut across: s along the wall, gw depth. lam: spacing of the elastic lamellae, which the nuclei keep clear of (0: none);
   const bd=0.2*(1-0.5*el);let E=0.74+0.04*el-0.33*bd,H=oc*(0.25-0.04*el);   // oc: the share of cells cut through the nucleus; el: between lamellae the cells lie aslant, so their nuclei are cut as short ovals
   if(px<5){voroB(s,gw,7.2,0.8,950);const w=det(px,1.5,5);E+=bd*(0.33-line(vB,0.4,px))*w;   // (when the cells cannot be told apart: the mean of what is drawn when they can)
-    let h=0;if(h2(vI,vJ,951)<oc&&(!cgOn||cgR>=cgA*vDx+cgB*vDy)){const c=gw-vDy;if(!lam||abs(c/lam-floor(c/lam)-0.5)*lam>3.4){const a=(h2(vI,vJ,952)-0.5)*1.1*el;h=nucl(vDx,vDy,2+1.3*el,1.9-0.3*el,cos(a),sin(a),px,1.8,0.3)}}
+    let h=0;if(vF<3.6+px&&h2(vI,vJ,951)<oc&&(!cgOn||cgR>=cgA*vDx+cgB*vDy)&&(cgUp+cgLow>1e8||vsIn(s,gw))){const c=gw-vDy;if(!lam||abs(c/lam-floor(c/lam)-0.5)*lam>3.4){const a=(h2(vI,vJ,952)-0.5)*1.1*el,r=mn(2+1.3*el,cellInr(vI,vJ,7.2,0.8,950)-0.1),q=mn(1.9-0.3*el,r);if(r>0.9)h=nucl(vDx,vDy,r,q,cos(a),sin(a),px,1.8,0.3)}}
     H=mix(H,h,w)}
   oE+=E;oH+=H;
+}
+// Is there room in the media for the nucleus just found? vsG: the depth of the point in it, before its muscle waves with the lamellae (0: it does not).
+let vsG=0;
+function vsWave(s,g){return 4.5*vjDp*sin(s/21+3*vnoise(s/90,g/40,61))}
+function vsIn(s,gw){
+  let d=vDy;
+  if(vsG){const u=s-vDx,v=gw-vDy;let g=v;for(let k=0;k<3;k++)g=v-vsWave(u,g);d=vsG-g}
+  return d<cgUp-2.3&&-d<cgLow-2.3
 }
 function vsVasa(s,g,px,x,y,g0,g1,size,sd){ // the wall's own small vessels, in the layer between depths g0 and g1: each whole or absent
   if(px>=25||g1-g0<40)return false;
@@ -178,7 +186,7 @@ function vsWall(x,y,px,o,s,g,gu,el,cav,ti,med,iel,w){ // g: depth below the lume
   if(art){
     if(iel>0&&g<ti+2*px){c=line(abs(g-(ti-0.5*iel)),0.5*iel,px);lab='Internal elastic lamina'}
     if(g>=ti&&g<med){const gm=gu-ti;
-      gw=gm+4.5*vjDp*sin(s/21+3*vnoise(s/90,gm/40,61));   // wavy elastic lamellae; the muscle between them waves with them
+      gw=gm+vsWave(s,gm);   // wavy elastic lamellae; the muscle between them waves with them
       const j=floor(gw/15),l=abs(gw-(j+0.5)*15),th=0.1+0.8*h2(j,7,956);let c2=0;
       if(el>th){c2=line(l,1.0,px)*sstep(th,th+0.05,el);lam=15;if(c2>c){c=c2;lab='Elastic lamella'}}   // (where the vessel turns muscular the lamellae end one by one)
       else if(h2(j,9,962)<0.3){c2=line(l,0.45,px)*sstep(0.5,0.62,vnoise(s/80,j*1.7,963))*vjDp;if(c2>c){c=c2;lab='Elastic fibre'}}   // in a muscular artery, only a fine fibre here and there
@@ -186,6 +194,8 @@ function vsWall(x,y,px,o,s,g,gu,el,cav,ti,med,iel,w){ // g: depth below the lume
         c2=k*mx(line(abs(u-3.2-2.2*vjDp*sin(s/15+2*vnoise(s/70,1.5,954))),0.9,px),line(abs(u-9.5-2.4*vjDp*sin(s/19+1.3+2*vnoise(s/80,2.5,955))),0.6,px));if(c2>c){c=c2;lab='External elastic lamina'}}}}
   if(c>=0.999){gLab=lab;oE+=1.15;return}
   const e0=oE,h0=oH,r0=oR;
+  cgUp=g-(g<ti?2.4:g<med?ti:med);cgLow=(g<ti?ti:g<med?med:w)-g;vsG=0;   // (no nucleus is cut where one coat ends)
+  if(art&&g>=ti&&g<med){vsG=gu-ti||1e-9;cgUp=gu-ti;cgLow=med-gu-(1-el)*6.4*sstep(70,10,gu)}   // (the muscle does not follow the scallops)
   if(g<ti){gLab='Tunica intima';fibroL(s,g,px,art?0.42:0.5)}
   else if(g<med){gLab='Tunica media';
     if(art){if(o.xs)smusL(s,gw,px,lam);else vsMus(s,gw,px,lam,mix(0.33,0.22,el),el)}
@@ -199,5 +209,6 @@ function vsWall(x,y,px,o,s,g,gu,el,cav,ti,med,iel,w){ // g: depth below the lume
     if(cav){const gb=med+0.64*cav*(w-med),gx=vjTp?med+0.64*(w-med):gb;   // (cav: how much the wall is a great vein's: where a vein opens into one, its bundles drop out one by one; gx: as far as one of them can reach)
       if(!(g<gx&&vsBundles(s,g,px,med,w,cav))){if(g<gb)fibroL(s,g,px,0.5);else if(!vsVasa(s,g,px,x,y,gb,w,230,965))fibroL(s,g,px,0.5)}}
     else if(o.intracranial||!vsVasa(s,g,px,x,y,med+(art?12:4),w,art?290:240,968))fibroL(s,g,px,art?0.52:0.5)}
+  cgUp=cgLow=1e9;
   if(c>0){oE=e0+mix(oE-e0,1.15,c);oH=h0+(oH-h0)*(1-c);oR=r0+(oR-r0)*(1-c);if(c>0.5)gLab=lab}
 }

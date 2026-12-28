@@ -46,7 +46,7 @@ for(const sex of [0,1]){
     }
     assert.match(point(16138,262600).part,/compressed thyroid/);
     E.setStain('chga');
-    brown(-13153.5,262413.25,true);brown(-13155.75,262410.75,false);brown(-13140.75,262415.75,false)
+    brown(-13153.5,262413.25,true);brown(-13155.75,262410.75,false);brown(-13143.25,262417,false)
   }
   for(const id of ['men2a','men2b']){
     E.setPathology(id);E.setStain('');

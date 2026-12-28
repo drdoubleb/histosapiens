@@ -49,9 +49,10 @@ function panNet(x,y,px,d,o){
   if(px>180&&d>=0)return false;
   const depth=dep-panNetBand(x,y,o);
   if(depth<=0){
+    if(px<CELL_PX&&depth> -10)cellEdge=true;
     gLab=PANNET+'fibrous pseudocapsule';
     fibroD(x,y,px,0.58,o,dep);
-    if(depth> -4&&px<5)oH*=1-det(px,2,5)*sstep(-4,0,depth);
+    if(depth> -4&&px<5&&px>=CELL_PX)oH*=1-det(px,2,5)*sstep(-4,0,depth);
     return
   }
   panNetTumor(x,y,px,depth,o)
@@ -100,9 +101,10 @@ function panNetTumor(x,y,px,depth,o){
         gLab=label+'septal vessel';return
       }
     }
+    if(px<CELL_PX&&sept> -10)cellEdge=true;
     gLab=label+'fibrous septum';
     fibro(x,y,px,0.5,17511);
-    if(sept> -5&&w)oH*=1-w*sstep(-5,0,sept);
+    if(sept> -5&&w&&px>=CELL_PX)oH*=1-w*sstep(-5,0,sept);
     return
   }
   gLab=label+(cord>0.61?'trabeculae':'organoid nests');
@@ -112,14 +114,7 @@ function panNetTumor(x,y,px,depth,o){
       if(lumen<0){
         gLab=label+'capillary';
         let red=0;
-        if(w){
-          voro(x,y,7.7,0.63,17512);
-          const dx=vDx,dy=vDy,z=hi(vI,vJ,17513);
-          if(vF<4.4&&(z&255)<151&&panNetFits(x-dx,y-dy,depth,sept,o,3.8)){
-            panNetNests(x-dx,y-dy,panNetCord(x-dx,y-dy,o),o);
-            if(pnLumen< -2.63)red=redCut(dx,dy,px,3.01,z,0.84)
-          }
-        }
+        if(w){redO=o;red=redRow(x,y,px,7.7,0.63,17512,3.01,panNetRed)}
         oR=mix(0.135,1.67*red,w);oE=0.121;oH=0.027
       }else{
         gLab=label+'fibrovascular stroma';
@@ -141,6 +136,14 @@ function panNetTumor(x,y,px,depth,o){
     if(o.duo&&stainMode==='gastrin')oMarker=mix(0.49+0.16*tone-0.085*cord,oMarker,a);
     if(stainMode==='chga')oMarker=mix(0.44+0.11*tone-0.085*cord,oMarker,a)
   }
+}
+// A red cell stands where a whole one has room.
+function panNetRed(x,y,i,j){
+  const o=redO;
+  if((hi(i,j,17513)&255)>=151||!panNetFits(x,y,0,o.band>100||o.duo&&!o.small?0:1e3,o,3.8))return 0;
+  panNetNests(x,y,panNetCord(x,y,o),o);
+  const a=PI*h2(i,j,17520);redC=cos(a);redS=sin(a);
+  return pnLumen< -2.63?2.53:0
 }
 function panNetFits(x,y,depth,sept,o,r){
   return (depth>18||-1000*sdf(o.sh,x/1000,y/1000)-panNetBand(x,y,o)>1.25*r)&&

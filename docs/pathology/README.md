@@ -142,9 +142,13 @@ Near the center of the mass, bridges of malignant epithelium separate punched-ou
 
 The larger middle colic nodal deposit contains separate glands and cribriform groups. In **Second middle colic node**, many glands have a single, well-defined lumen. Compare the dark lymphocytes at the edge of each deposit with the elongated nuclei lining the malignant glands.
 
-The two liver close-ups are consecutive findings at the same magnification. In **Liver · gland-forming rim**, look for open lumina and intraluminal debris around the larger deposit’s necrotic center. Advance once to **Liver · poorly differentiated nests**. The smaller deposit contains many solid nests with rounded, disordered nuclei. Look near the edges of this field for small punched-out spaces. Other parts of the same nodule still form glands.
+Follow the edge of either nodal deposit at [20×](https://www.drdoubleb.com/histosapiens/#plane=sagittal&sex=female&x=-53.555&y=665.617&zoom=20&case=colon). It is uneven. Some glands and nests lie almost against the lymphocytes. Elsewhere, fibrous stroma fades into the lymphoid tissue. Nodal metastases of colon cancer [vary in how much stroma they form](https://pmc.ncbi.nlm.nih.gov/articles/PMC9338005). In the liver, a band of stroma separates the malignant glands from the hepatocytes. In the brain, it ends beside neurons and glial cells.
 
-![Earlier uniform gland pattern above and revised deposits below. Both nodes, both liver lesions and the brain lesion are shown at the same scale.](colon-deposits.webp)
+![The five metastases above, all at the same scale, and the edge of each below, beside lymphocytes in the nodes, hepatocytes in the liver and gray matter in the brain](colon-metastases.webp)
+
+[Compare the nodal edge with the earlier drawing](colon-node-edge-before.webp).
+
+The two liver close-ups are consecutive findings at the same magnification. In **Liver · gland-forming rim**, look for open lumina and intraluminal debris around the larger deposit’s necrotic center. Advance once to **Liver · poorly differentiated nests**. The smaller deposit contains many solid nests with rounded, disordered nuclei. Look near the edges of this field for small punched-out spaces. Other parts of the same nodule still form glands. [An older sheet](colon-deposits.webp) shows the five deposits before and after their glands were varied.
 
 In the brain, groups of fused glands lie beside irregular glands with dirty necrosis. Compare the epithelial bridges with those in the center of the primary. This case illustrates variation between deposits. Lesion size alone does not indicate differentiation. The model preserves neighboring organ positions and omits cerebral edema.
 
@@ -722,6 +726,8 @@ The final four findings select their stains automatically. At the [same endometr
 [Mitoses](#mitotic-figures) are frequent in choriocarcinoma, and some have three poles. In PSTT and ETT they are scarce, with an average of two to three per 2 mm² in these examples. [Published counts](https://iccr-cancer.org/datasets/docs/iccr-tropho-histott) are usually 2–4 per 2 mm² in PSTT and mostly 0–9 in ETT, though some ETTs have many more.
 
 ![H&E, hPL, p63, Ki-67 and β-hCG in matched fields of EPS, PSTT, ETT, PSN and choriocarcinoma](trophoblast-stains.webp)
+
+With [hPL in EPS](https://www.drdoubleb.com/histosapiens/#case=eps&finding=hpl), follow the edge of the trophoblast. Brown cells lie singly and in small groups among the unstained decidual cells. [Compare the edges of EPS and PSTT with the earlier drawing](trophoblast-before.webp).
 
 | Simulated stain | EPS | PSTT | ETT | Typical PSN | Choriocarcinoma |
 | --- | --- | --- | --- | --- | --- |

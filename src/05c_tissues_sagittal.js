@@ -44,10 +44,33 @@ function pubicJoint(x,y,px,d,o){
   gLab=s<-9?'Superior pubic ligament':s>8?'Inferior pubic ligament':n<0?'Anterior pubic ligament':'Posterior pubic ligament';
   fibroP(x,y,px,0.82,o.sh,-d*1000)
 }
+// A shrunken fibre has drawn in from its place by muSlim um. Its nucleus lies along the new surface, clear of the corners.
+let muSlim=0;
+const muNuc=new Float64Array(6*32).fill(NaN);
+function slimNucleus(x,y,i,j,slim,ang){
+  const k=6*((i&7)+((j&3)<<3)),F=muNuc;
+  if(F[k]!==i||F[k+1]!==j){
+    const at=(u,v)=>{voroB(u,v,52,0.8,477);return vI===i&&vJ===j?vB-slim:-1},a=x-vDx,b=y-vDy,c=cos(ang),s=sin(ang);
+    let r=30,u=0,v=0,nx=1,ny=0;
+    while(r>0&&at(a+r*c,b+r*s)<2.6)r-=0.5;
+    u=a+r*c;v=b+r*s;
+    for(let n=0;n<6;n++){
+      const e=at(u,v),p=at(u+0.2,v)-e,q=at(u,v+0.2)-e,h=hyp(p,q)||1;nx=p/h;ny=q/h;
+      u+=(2.6-e)*nx;v+=(2.6-e)*ny;
+      const l=at(u-3.4*ny,v+3.4*nx),m=at(u+3.4*ny,v-3.4*nx),z=l<1.7&&l<m?1:m<1.7?-1:0;   // a corner near one end
+      if(!z)break;
+      u+=1.6*z*ny;v-=1.6*z*nx
+    }
+    F[k]=i;F[k+1]=j;F[k+2]=u;F[k+3]=v;F[k+4]=nx;F[k+5]=ny
+  }
+  const u=x-F[k+2],v=y-F[k+3],n=u*F[k+4]+v*F[k+5],t=v*F[k+4]-u*F[k+5];
+  return (1-hyp(n/1.5,t/3.2))*1.5
+}
 function muscleX(x,y,px){ // skeletal muscle cut across
   gLab='Skeletal muscle (cross-section)';let E=0.98,H=0.045;
   if(px<25){const d=det(px,5,25);voroB(x,y,52,0.8,477);E=mix(E,0.18,line(vB,0.9,px)*d)*(1+0.07*(h2(vI,vJ,478)-0.5)*d);
-    if(px<6){const ang=h2(vI,vJ,479)*TAU,da=abs(wrapA(atan2(vDy,vDx)-ang));H=mix(H,1.8*aa((1-hyp((vB-2.6)/1.5,da*vF/3.2))*1.5,px),det(px,2.5,6))}}
+    if(px<6){const ang=h2(vI,vJ,479)*TAU,da=abs(wrapA(atan2(vDy,vDx)-ang));
+      H=mix(H,1.8*aa(muSlim?slimNucleus(x,y,vI,vJ,muSlim,ang):(1-hyp((vB-2.6)/1.5,da*vF/3.2))*1.5,px),det(px,2.5,6))}}
   oE+=E;oH+=H;
 }
 function canalSlope(x,y,n,o){const X=x/1000,Y=y/1000;curveAt(o.cv,X+0.5,Y);sgX=(cvN-n)*2;curveAt(o.cv,X,Y+0.5);sgY=(cvN-n)*2}   // how the distance from the axis of the canal grows with x and y
@@ -67,12 +90,13 @@ function canal(x,y,px,s,n,o,cw){
     if(q<w+PIR){let nx=0,ny=1;
       if(px<5.5){const t=o.cordR(s+0.5)-o.cordR(s-0.5),k=n<0?1:-1;canalSlope(x,y,n,o);nx=k*sgX-t*sgY;ny=k*sgY+t*sgX}   // (at the conus the surface slopes in)
       if(piaSheet(x,y,px,q,w,nx,ny))return}
+    if((q<w+10||an<0.076)&&px<CELL_PX)cellEdge=true;
     // The canal closes just before the end of the conus. Its ependyma
     // continues around the tip, matching the transverse section.
     if(an<0.066){
       const dc=hyp(an,mx(0,s-o.sConus+1.6));
       if(dc<0.05){gLab='Central canal';return}
-      if(dc<0.066){ependyma(x,y,px);return}}
+      if(dc<0.066){const e=mx(0,s-o.sConus+1.6);ependymaEnd(px,1000*dc-50,1000*n,1000*(s-e-o.sConus+1.6),1000*e);return}}
     // Motor neurons are identified in the ventral horn on the transverse slide.
     if(an<rc*(0.15+0.21*sstep(36,0,s)+0.3*sstep(o.sConus-78,o.sConus-23,s))){cortexG(x,y,px,1200);if(gLab==='Cerebral cortex')gLab='Grey matter';else if(gLab==='Pyramidal neuron')gLab='Neuron';return}
     whiteM(x,y,px);gLab='White matter (funiculus)';return}
@@ -377,7 +401,7 @@ function pitCells(x,y,px,o,s,ki,Em,Hm,cell){
         gLab='Colloid cyst';oE+=(0.5+0.4*hc)*aa(R-8-r+2.5*vnoise(x/9,y/9,457),px)+0.02;oH+=0.03;return}}}
   // sinusoids: sharp at high power; from further off their edge softens until they are a share of the mean, so they do not appear from one zoom level to the next
   const sn=abs(vnoise(x/46,y/46,466)-0.5),sw=mn(0.006*px,0.3),sc=cyR>0&&hyp(cyDx,cyDy)<cyR+3?0:px<2.5?(sn<0.035?1:0):sstep(0.035+sw,0.035-sw,sn);
-  if(sc>=1){gLab='Sinusoid';oE+=0.08;if(px<6)oR+=rbcM(x,y,px,467,0.5)*1.3*det(px,2,6);return}
+  if(sc>=1){gLab='Sinusoid';oE+=0.08;if(px<6)oR+=redRow(x,y,px,7.1,0.6,467,3.3,pitRed)*1.3*det(px,2,6);return}
   if(!cell)voroB(x,y,13.5,0.85,468);
   const t=h2(vI,vJ,469),reg=vnoise(x/420,y/420,470),w=det(px,2,8),pa=mix(0.3+0.3*reg,0.07,ki),pb=mix(0.15+0.2*(1-reg),0.6,ki);   // towards the neural lobe the cells are mostly basophils
   let E,H;if(t<pa){gLab='Acidophil';E=1.05;H=0.02}else if(t<pa+pb){gLab='Basophil';E=0.55;H=0.5}else{gLab='Chromophobe';E=0.3;H=0.05}
@@ -408,8 +432,10 @@ function pitCells(x,y,px,o,s,ki,Em,Hm,cell){
     oMarker=(1-sc)*mix(0.084,signal,w);
     if(oMarker>0.41)gLab='Lactotroph'
   }
-  if(sc>0.5){gLab='Sinusoid';if(px<6)oR+=rbcM(x,y,px,467,0.5)*1.3*det(px,2,6)*sc}
+  if(sc>0.5){gLab='Sinusoid';if(px<6)oR+=redRow(x,y,px,7.1,0.6,467,3.3,pitRed)*1.3*det(px,2,6)*sc}
 }
+function pitWay(x,y){wayOut=0.035;return vnoise(x/46,y/46,466)-0.5}
+function pitRed(x,y,i,j){const room=h2(i,j,472)>0.71?0:0.93*redMid(x,y,pitWay,2.3);return room<1.3?0:mn(3.07,room)}
 const VEE=0.74,VEH=0.33;   // the glands of von Ebner from far off
 function veZ(x,y){const a=x/1000+40.5,b=y/1000-170.75;return hyp((a*0.894+b*0.447)/2.7,(b*0.894-a*0.447)/1.05)}   // under the circumvallate papilla: 1 at the edge of the zone that holds its glands
 function tongue(x,y,px,d,o){
@@ -419,7 +445,7 @@ function tongue(x,y,px,d,o){
     if(px<20&&vz>0.5&&tgDuct(sAlong(o.gut,x,y)-tgCV,1000*sdf(o.gut.sh,x/1000,y/1000),px))return;
     if(px>=160)wv=0.7*sstep(1.15,0.85,vz);   // (from very far off: their share of the zone)
     else if(px>=12){if(glandF(x,y)>=0.36+0.5*sstep(0.75,1.2,vz)){gLab="Von Ebner's glands";oE+=VEE;oH+=VEH;return}}
-    else if(glandCell(x,y,0.36)&&glandF(gaX,gaY)>=0.36+0.5*sstep(0.75,1.2,veZ(gaX,gaY))){gaSer=true;glandDraw(x,y,px);gaSer=false;if(gLab==='Serous gland')gLab="Von Ebner's gland";return}}
+    else if(glandCell(x,y,0.36,px)&&glandF(gaX,gaY)>=0.36+0.5*sstep(0.75,1.2,veZ(gaX,gaY))){gaSer=true;glandDraw(x,y,px);gaSer=false;if(gLab==='Serous gland')gLab="Von Ebner's gland";return}}
   tongueM(x,y,px);
   if(wv>0){oE=mix(oE,VEE,wv);oH=mix(oH,VEH,wv)}
 }
@@ -448,7 +474,7 @@ function tongueF(x,y,px){ // from 30 um per pixel: septa and glands (and from 48
   if(cf>0){lobMix(cf,FATE,FATH,e0,h0);if(cf>0.5)gLab='Adipose tissue'}
 }
 function tongueT(x,y,px){ // below 30 um per pixel: the glands among the muscle, the septa, the muscle
-  if(px<12){if(glandCell(x,y,0.62)&&vnoise(gaX/3000,gaY/3000,475)>0.64){glandDraw(x,y,px);return}}
+  if(px<12){if(glandCell(x,y,0.62,px)&&vnoise(gaX/3000,gaY/3000,475)>0.64){glandDraw(x,y,px);return}}
   else if(vnoise(x/3000,y/3000,475)>0.64&&glands(x,y,px,0.62))return;
   if(abs(vnoise(x/520,y/520,472)-0.5)<0.03){gLab='Connective tissue septum';fibro(x,y,px,0.5,474);return}
   tongueMu(x,y,px);
@@ -609,23 +635,19 @@ function seminalVesicle(x,y,px,d,o){
   oE=mix(0.37,oE,wl);oH=mix(0.085,oH,wl)}
 // Flatten the basal ridges towards the junction, ending between two
 // basal nuclei. Both epithelia meet on the same basement membrane.
-function cervicalBase(t,f){return mix(24,330+60*sin(TAU*t/260+3*vnoise(t/700,1,391)),f)}
+function cervicalBase(t,f){return mix(24,330+sqWave(t),f)}
 function cervicalLip(e,a,depth,x,y,px){
   const d=(e.aJ-a)*1000,f=sstep(0,480,d),limit=mix(24,430,f);
   if(depth>=limit)return false;
   if(px>=30){gLab='Ectocervix · mucosa';oH+=ECH;oE+=ECE;return true}
   const end=e.tK+e.tD*e.aJ*1000,t=end-e.tD*d+(6.2*Math.round(end/6.2)-end)*sstep(100,0,d);
-  sqJ=cervicalBase(t,f);
+  sqJ=cervicalBase(t,f);sqA=f;
   const ep=squamous(t,depth,px);
-  sqJ=0;
+  sqJ=sqA=0;
   if(!ep){
     // Blend the papillary connective tissue into the cervical stroma.
-    const k=f*sstep(0,65,limit-depth),h0=oH,b0=oE;
-    gLab='Lamina propria';lamina(x,y,px);
-    if(k<1){
-      const h=oH,b=oE;oH=h0;oE=b0;uterineStroma(x,y,px,false,true);
-      oH=mix(oH,h,k);oE=mix(oE,b,k);
-      if(k>0.5)gLab='Lamina propria'}}
+    const k=f*sstep(0,65,limit-depth);
+    gLab=k>0.5?'Lamina propria':'Cervical stroma';laminaTo(x,y,px,1-k,0.62,523)}
   gLab='Ectocervix · '+gLab.charAt(0).toLowerCase()+gLab.slice(1);return true
 }
 function cervicalArc(t,x,y){return t+150+120*(vnoise(x/700,y/700,521)-0.5)}
@@ -639,15 +661,25 @@ function mucEndocx(t,gm,px,x,y,tm){ // endocervix: clefts lined by tall mucinous
   const P=330,k=floor(t/P),centre=(k+0.5)*P-150,hk=h2(k,0,522),
     clear=centre>2210&&centre<21130||centre>98720&&centre<116880,
     dx=t-(k+0.5)*P-(hk-0.5)*80+58*sin(gm/260+hk*9),rl=20+16*hk,
-    end=tm*(0.45+0.5*hk)-rl,dcap=hyp(dx,mx(0,gm-end))-rl,inG=clear&&dcap<gm,dl=inG?dcap:gm;
+    end=tm*(0.45+0.5*hk)-rl,dcap=hyp(dx,mx(0,gm-end))-rl,inG=clear&&dcap<gm,R=30,turn=clear&&gm<R&&dcap<R;
+  if(turn)shoulder(dcap,gm,R,3);
+  const dl=turn?shD:inG?dcap:gm;
   if(dl<0){gLab='Endocervical gland';oE+=0.06;oH+=0.06;return}
   if(dl<24){
     gLab='Mucinous columnar epithelium';
-    const q=inG?uterineQ(gm,dx,end,rl+20,k):t,c=floor(q/6.4),f=q-(c+0.5)*6.4,
-      h=h2(c,0,524),m=sstep(16+2*h,11+2*h,dl),far=0.59*sstep(15.5,19,dl);
+    // A whole number of cells lines each cleft, and the surface between two.
+    let c=0,f=0,d=dl;
+    if(px<5){
+      if(turn){c=3*(2*k+(dx>0?1:0))+shC;f=shF;d=shA}
+      else if(inG){const r=rl+20,l=end-R+PI*r/2,q=(uterineQ(gm,dx,end,r,0)/l+1)*0.5*Math.round(2*l/6.4);c=floor(q);f=(q-c-0.5)*6.4;c+=k*977}
+      else{const s=dx>0?1:-1,n=k+s,hn=h2(n,0,522),to=(n+0.5)*P-150,open=to>2210&&to<21130||to>98720&&to<116880,a=clear?rl+R:0,b=open?20+16*hn+R:0,
+          e=abs(dx)-a,u=abs(t-(n+0.5)*P-(hn-0.5)*80+58*sin(gm/260+hn*9))-b;
+        levelCell(s>0?e:u,s>0?u:e,P+s*((hn-hk)*80-58*(sin(hn*9)-sin(hk*9)))-a-b,6.4);c=shC+64*(s>0?k:n);f=shF*mn(1,6.4/shW)}}
+    const h=h2(c,0,524),m=sstep(16+2*h,11+2*h,dl),far=0.59*sstep(15.5,19,dl);
     oE+=mix(0.45,0.1,m);
-    oH+=0.05+0.06*m+mix(far,nucl(dl-20-h,f,2.6,2.4,1,0,px,2,0.3),det(px,1.5,5));return}
-  uterineStroma(x,y,px,false,true)
+    oH+=0.05+0.06*m+mix(far,nucl(d-20-h,f,2.6,2.4,1,0,px,2,0.3),det(px,1.5,5));return}
+  if(px<CELL_PX&&(dl<34||gm>tm-10))cellEdge=true;
+  uterineStroma(x,y,px,0,true)
 }
 function brunner(x,y,px,_g,_t,k){ // mucous glands of the duodenal submucosa
   // k(x, y): where the glands thin out along the duodenum, how much of the submucosa they fill (1 to 0). They thin by lobules: each acinus is kept
@@ -655,12 +687,13 @@ function brunner(x,y,px,_g,_t,k){ // mucous glands of the duodenal submucosa
   if(px>=20){const f=k?brK(k(x,y)):1;if(f<=0)return false;gLab=f>0.5?'Brunner glands':'Submucosa';
     if(f<1){const e0=oE,h0=oH;submucosa(x,y,px);oE=e0+(oE-e0)*(1-f);oH=h0+(oH-h0)*(1-f);gLab=f>0.5?'Brunner glands':'Submucosa'}
     oE+=0.218*f;oH+=0.123*f;return true}   // (the layer from far off, glands and the tissue between them: measured)
-  voroB(x,y,38,0.8,531);const th=atan2(vDy,vDx),sd=vI*5+vJ,r=vF,inr=cellInr(vI,vJ,38,0.8,531),ov=mx(0,r-inr),b=vB-0.6*ov*ov/inr,dx=vDx,dy=vDy;
+  voroB(x,y,38,0.8,531);const i=vI,j=vJ,r=vF,inr=cellInr(i,j,38,0.8,531),ov=mx(0,r-inr),b=vB-0.6*ov*ov/inr,dx=vDx,dy=vDy;
+  if(b<9&&px<CELL_PX)cellEdge=true;
   if(b<1.2)return false;
   if(k){const kk=k(x-dx,y-dy);if(kk<1&&0.6*vnoise((x-dx)/420,(y-dy)/420,533)+0.4*vnoise((x-dx)/150,(y-dy)/150,534)>kk*1.1-0.05)return false}   // (a lobule, or part of one, left out)
   tubeDepth(tbO,x-dx,y-dy,tbFA);if(tdGm<tbTm+24||tdG>tbEnd-24||tdO<24)return false;   // an acinus belongs to the submucosa only if its own centre does (and lies clear of a duct that runs through it: tdO)
   gLab='Brunner glands';if(r<2.5){oE+=0.05;return true}
-  oE+=0.14*(1+0.5*(vnoise(x/2.2,y/2.2,532)-0.5));oH+=0.08+mix(0.09,ringN(th,r,b,2.6,7,1.3,3.2,px,1.9,0.2,sd),det(px,1.5,5));return true;
+  oE+=0.14*(1+0.5*(vnoise(x/2.2,y/2.2,532)-0.5));oH+=0.08+mix(0.09,px<5?acinusN(dx,dy,i,j,38,0.8,531,2.6,1.3,3.2,px,1.9,0.2):0,det(px,1.5,5));return true;
 }
 function brK(k){return k>=1?1:k<=0?0:sstep(0.18,0.82,k)}   // (the share of the layer the kept lobules fill, for a given k: measured)
 function turbinate(x,y,px,d,o){
@@ -677,7 +710,7 @@ function turbinate(x,y,px,d,o){
     // leave space at both faces and beside the sensory patch.
     if(u>60&&gm>80&&px<55){
       if(px>=12){if(gm>120&&gm<tm-40&&glands(x,y,px,0.59))return}
-      else if(glandCell(x,y,0.59)){
+      else if(glandCell(x,y,0.59,px)){
         const z=-sdf(o.sh,gaX/1000,gaY/1000)*1000;
         if(z>120&&z<tm-40&&(!sup||abs(sarc(o.sh,gaX/1000,gaY/1000)*1000-o.sh.L*750)>OLHALF+110)){glandDraw(x,y,px);return}}}
     if(px>=14){gLab='Respiratory mucosa';oH+=0.07;oE+=0.45;return}
@@ -1279,3 +1312,18 @@ function sagWall(x,y,px,dB){
   wallLayers(x,y,px,-dB*1000,X,Y,false,PL[1].body,2300,ft*(0.8+0.4*vnoise(x/30000,y/30000,541)));
 }
 function mucSquam(t,gm,px,x,y,tm){mucEso(t,gm,px,x,y,1e9)} // squamous mucosa without a muscularis mucosae
+// The fatty zone at the front of the hard palate, asked at the center of each fat cell.
+// Its lobules have uneven edges, and toward the back they shrink and stop at different
+// places. Each cell lies whole between the bone and the lining (palateBed, set as the
+// plane is built: the zone's outline, the bones, and the two outlines of the mouth).
+let palateBed=null;
+function palatalFat(x,y){
+  if(x>-69000)return false;
+  const X=x/1000,Y=y/1000,b=palateBed;
+  if(sdf(b.zone,X,Y)> -0.06||sdf(b.bone,X,Y)<0.07||sdf(b.jaw,X,Y)<0.07)return false;
+  const g=sdf(b.gut,X,Y);
+  if((X< -82?sMin(g,sdf(b.oral,X,Y),0.7):g)<1.16)return false;
+  const u=0.82*x+0.57*y,v=0.82*y-0.57*x;
+  return vnoise(x/900,y/900,633)+0.44*(vnoise(u/470,v/410,636)-0.5)+0.09*(vnoise(v/190,u/190,637)-0.5)-
+    0.33*sstep(-73800,-69300,x)>0.6
+}
