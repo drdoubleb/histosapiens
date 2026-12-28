@@ -1837,7 +1837,9 @@ At the [margin](https://www.drdoubleb.com/histosapiens/#case=men1&finding=pituit
 
 ### Medullary thyroid carcinoma and pheochromocytoma in MEN2
 
-At the [thyroid tumor edge](https://www.drdoubleb.com/histosapiens/#case=men2a&finding=mtc-margin), find residual follicles among nests and cords. At high power, [calcitonin](https://www.drdoubleb.com/histosapiens/#case=mtc&finding=mtc-calcitonin) stains the granular cytoplasm of the tumor cells, as in this [published section](https://pmc.ncbi.nlm.nih.gov/articles/PMC6024339/#fig6-2374289518770173). In the opposite lobe, follow [clusters of C cells](https://www.drdoubleb.com/histosapiens/#case=men2b&finding=c-cell-hyperplasia) around the bases of follicles. Switch to **Normal** to find the occasional stained cell along the lining.
+At the [thyroid tumor edge](https://www.drdoubleb.com/histosapiens/#case=men2a&finding=mtc-margin), find residual follicles among nests and cords. At high power, [calcitonin](https://www.drdoubleb.com/histosapiens/#case=mtc&finding=mtc-calcitonin) stains the granular cytoplasm of the tumor cells, as in this [published section](https://pmc.ncbi.nlm.nih.gov/articles/PMC6024339/#fig6-2374289518770173). Switch to [chromogranin A](https://www.drdoubleb.com/histosapiens/#case=mtc&finding=mtc-chromogranin) in the same field. The brown staining varies in intensity within each nest, while nuclei remain blue and the intervening stroma stays pale. Compare [both stains in a resected tumor](https://pmc.ncbi.nlm.nih.gov/articles/PMC6434312/#fig2).
+
+In the opposite lobe, follow [clusters of C cells](https://www.drdoubleb.com/histosapiens/#case=men2b&finding=c-cell-hyperplasia) around the bases of follicles. Switch to **Normal** to find the occasional stained cell along the lining.
 
 ![H&E, calcitonin and chromogranin A at entrapped thyroid follicles, tumor cells and C-cell hyperplasia](men-thyroid.webp)
 

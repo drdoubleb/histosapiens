@@ -147,13 +147,20 @@ function mtcTumor(x,y,px,room,f){
       dx=vDx-ca*ecc,dy=vDy-sa*ecc,
       r=mn(cellInr(i,j,11.67,0.75,14919)-abs(ecc),3.39+1.26*z+0.61*spindle),
       grain=speck(x/1.13,y/1.37),rim=line(vB,0.43,px);
-    e=0.387+0.162*q+0.151*grain-0.072*rim;
-    h=0.163+0.079*z+0.046*grain;
-    if(stainMode==='chga')m=chromogranin(x,y,px,0,0.57+0.36*z+0.12*tone);
-    if(stainMode==='calcitonin'){
-      const uptake=0.246+0.522*q+0.248*tone+0.54*grain+0.17*speck(x/3,y/3);
-      m=c01(uptake)
+    let cytQ=q,cytZ=z;
+    if(stainMode==='calcitonin'||stainMode==='chga'){
+      // Adjacent cytoplasms share a local stain level at their interface.
+      // Recover each cell's uptake inward, keeping granules and nuclei sharp.
+      if(vB<2.1){
+        const inner=sstep(0,2.1,vB),local=vnoise(x/8,y/9,14926);
+        cytQ=mix(local,q,inner);cytZ=mix(local,z,inner)
+      }
+      const fine=det(px,0.32,1.26)*speck(2.14*x+1.19*y,2.14*y-1.19*x);
+      if(stainMode==='chga')m=chromogranin(x,y,px,0,0.57+0.36*cytZ+0.12*tone+0.16*fine);
+      else m=c01(0.246+0.522*cytQ+0.248*tone+0.4*grain+0.27*fine+0.17*speck(x/3,y/3))
     }
+    e=0.387+0.162*cytQ+0.151*grain-0.072*rim;
+    h=0.163+0.079*cytZ+0.046*grain;
     if(r>2.29&&vF<r+1.3+px){
       const a=x-dx,b=y-dy,space=room<110?mtcRoom(a,b,f):room;
       if(space>r&&(edge>22||mtcPattern(a,b,space)>1.12*r)){
