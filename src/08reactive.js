@@ -93,7 +93,8 @@ function lnActivated(x,y,px,o,w){
   voro(x,y,72,0.52,5003);
   if(vF>16)return 0;
   const dx=vDx,dy=vDy,i=vI,j=vJ,q=h2(i,j,5004);
-  if(q>0.57||LY.hOn&&hyp(LY.hX-dx,LY.hY-dy)<LY.hR+12||!lnPara(x-dx,y-dy,15,o))return 0;
+  lnZone(x-dx,y-dy);
+  if(q>0.57||LY.hOn&&hyp(LY.hX-dx,LY.hY-dy)<LY.hR+12||!lnPara(lnX,lnY,15,o))return 0;
   const pmn=q<0.096,r=pmn?5.7:7.2+1.68*h2(i,j,5005),a=TAU*h2(i,j,5006),c=cos(a),s=sin(a),
     u=dx*c+dy*s,v=dy*c-dx*s,d=r-hyp(u,v*1.063)+0.54*speck(x/4,y/4),m=aa(d,px);
   LY.mOn=true;LY.mX=dx;LY.mY=dy;LY.mR=r+2.45;

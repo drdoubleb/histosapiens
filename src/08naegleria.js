@@ -190,8 +190,8 @@ function ngScatter(x,y,px,T,G,s,look,share){
   // Neutrophils in the lamina propria, away from the trophozoites.
   voro(T,G,12.4,0.7,9056);
   i=vI;j=vJ;dx=vDx;dy=vDy;z=h2(i,j,9057);
-  if(vF<5&&z<0.30*share&&ngTissue(i,j,2,4.8,T-dx,G-dy,look)>1){
-    const f=vF;
+  const f=vF;
+  if(f<5&&z<0.30*share&&ngTissue(i,j,2,4.8,T-dx,G-dy,look)>1){
     voro(T-dx,G-dy,15.5,0.62,9050);
     if(h2(vI,vJ,9052)<0.62&&vF<12)return;
     const h=oH,e=oE,k=1.36,m=leuko(k*dx,k*dy,k*f,k*px,0.59*h2(i,j,9058));

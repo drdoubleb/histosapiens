@@ -233,7 +233,7 @@ function buildSagittal(){
   // The free faces of the callosum, fornix and stalk meet pia. The
   // septum and the forniceal commissure meet the callosum directly.
   const wet=(x,y)=>sdf(cerP.pia,x/1000,y/1000)>0,
-    lined=(f,covered)=>(x,y,px,d,o)=>{if(d>-0.017&&wet(x,y)&&(!covered||sdf(covered,x/1000,y/1000)>0)&&piaSheet(x,y,px,-1000*d,12,0,1,0,o.sh))return;f(x,y,px,d,o)};
+    lined=(f,covered)=>(x,y,px,d,o)=>{if(d>-0.022&&px<CELL_PX)cellEdge=true;if(d>-0.017&&wet(x,y)&&(!covered||sdf(covered,x/1000,y/1000)>0)&&piaSheet(x,y,px,-1000*d,12,0,1,0,o.sh))return;f(x,y,px,d,o)};
   // The crest is shared with the callosal sulcus. A thin rostrum curls
   // back from the genu. The splenium turns down towards the pineal recess.
   const crest=[[-23,83.2],[-31,83.5],[-37,81.3],[-40.9,77],[-41.5,72],[-39.4,66.4],[-34.1,61.9],[-26,58.4],
@@ -259,21 +259,22 @@ function buildSagittal(){
   // At the midline the interthalamic adhesion bridges the third ventricle.
   // Recesses point towards the chiasm, the infundibulum and the pineal.
   const adhesion=gmS('Interthalamic adhesion');
-  add('Thalamus',SP([[-3,80.1],[-1.2,77.6],[2.8,76.1],[7.1,75.9],[10.1,77.2],[10.4,80.1],[8.8,82.6],[5.2,84.4],[0.2,85],[-2.6,83.4]],2),0,
+  add('Thalamus',SP([[-3,80.1],[-1.2,77.6],[2.8,76.1],[7.1,75.9],[10.1,77.2],[10.4,80.1],[8.8,82.6],[5.2,84.4],[0.2,85],[-2.6,83.4]],2,true),0,
     (x,y,px,d,o)=>{
-      if(d>-0.012)return ventricle(x,y,px,d+0.012,o);
+      if(d>-0.012)return ependyma(px,-1000*d,ependymaS(o.sh,x,y));
+      if(d>-0.022&&px<CELL_PX)cellEdge=true;
       if(px<14&&d>-0.04&&nearCell(x,y)&&sdf(o.sh,ncX/1000,ncY/1000)>-0.026)cxNo=1;
       adhesion(x,y,px);cxNo=0
     });
-  const aqueduct=ST([[17.6,90],[20.35,93.5],[24.1,99.5],[26,105.25]],0.5,2);
+  const aqueduct=ST([[17.6,90],[20.35,93.5],[24.1,99.5],[26,105.25]],0.5,2,true);
   const third=mkShape(crSpline([[-8.7,77.8],...roof3.map(([x,y])=>[x,y+0.05]),
     [15.65,74.4],[15.6,77.6],[16.1,79.9],[19.1,82.1],[18.4,82.5],[15.8,82.4],[15.7,84.2],[18.8,85.65],[18.1,86.3],[15.5,86.6],
     [15.45,88.15],[17.2,88.9],[17.98,89.7],[18.04,90.18],[17.6,90.49],[17.18,90.27],[16.6,89.8],[13.6,89.3],[8,90],[2.5,91.9],
     [-3,93.6],[-8,95.6],[-10.4,97.4],[-10.9,99.25],[-11.5,98.85],[-12.2,96.7],[-14.3,96.5],[-16.2,98],[-15.7,96.3],
-    [-12.8,92.4],[-9.8,87.6],[-9.2,82.8]],true,0.2),2,0.09);
-  NEW(add('Third ventricle',third,0.012,(x,y,px,d,o)=>{
+    [-12.8,92.4],[-9.8,87.6],[-9.2,82.8]],true,0.2),2,0.09,true);
+  NEW(add('Third ventricle',third,0.022,(x,y,px,d,o)=>{
     if(y>88800&&sdf(aqueduct,x/1000,y/1000)<mx(0,d))return false;
-    ventricle(x,y,px,d,o)},{lum:'Third ventricle'}));
+    return ventricle(x,y,px,d,o)},{lum:'Third ventricle'}));
   NEW(add('Fornix',fornix,0,lined((x,y,px)=>{
     whiteM(x,y,px);
     if(x>17800&&gLab==='White matter')gLab='Forniceal commissure'
@@ -290,10 +291,10 @@ function buildSagittal(){
   // canal. Keep both junctions open, with ependyma on the banks only.
   const fourth=mkShape(crSpline([[25.9,104.8],[26.5,105.15],[29,110.4],[32.8,116.2],[36.5,120],[33,122.7],[29.4,126.8],[25.5,131.5],
     [21.7,134],[18.8,136.2],[16.8,137.9],[16.25,138.7],[16.12,139.6],[15.88,139.6],[15.95,138.4],
-    [16.5,137.3],[18.6,135],[21.1,132.1],[23.4,128.5],[25.5,123.5],[26.35,118],[26.15,111.8],[25.7,107.5],[25.55,105.6]],true,0.25),0.5,0.1);
-  NEW(add('Cerebral aqueduct',aqueduct,0.012,(x,y,px,d,o)=>{
+    [16.5,137.3],[18.6,135],[21.1,132.1],[23.4,128.5],[25.5,123.5],[26.35,118],[26.15,111.8],[25.7,107.5],[25.55,105.6]],true,0.25),0.5,0.1,true);
+  NEW(add('Cerebral aqueduct',aqueduct,0.022,(x,y,px,d,o)=>{
     if(y>104000&&sdf(fourth,x/1000,y/1000)<d)return false;
-    ventricle(x,y,px,d,o)},{lum:'Cerebral aqueduct'}));
+    return ventricle(x,y,px,d,o)},{lum:'Cerebral aqueduct'}));
   const med=addMedulloblastoma();
   // The tela ends just beyond the plexus. Between its free edge and
   // the dorsal medulla the median aperture opens into the cisterna magna.
@@ -301,12 +302,13 @@ function buildSagittal(){
   NEW(add('Choroid plexus',ST([[31.32,123.61],[28.65,126.4],[26.41,129.15]],1.05,1.5),0,choroid,{at:fourth,inward:true}));
   NEW(add('Superior medullary velum',ST([[26.75,105.05],[29.3,110.2],[33.1,115.9],[36.6,120]],0.49,1.5),0,(x,y,px,d,o)=>{
     const v=sdf(fourth,x/1000,y/1000);if(v<0.016)return false;
+    if((v<0.026||d>-0.022)&&px<CELL_PX)cellEdge=true;
     if(d>-0.017&&v>0.3&&sdf(bsO.sh,x/1000,y/1000)>0&&piaSheet(x,y,px,-1000*d,12,0,1,0,o.sh))return;
     whiteM(x,y,px);gLab='White matter'}));
   NEW(add('Inferior medullary velum',tela4,0,(x,y,px)=>{
     if(sdf(fourth,x/1000,y/1000)<0.016)return false;
     gLab='Tela choroidea';fibro(x,y,px,0.6,583)}));
-  add('Fourth ventricle',fourth,0.016,(x,y,px,d,o)=>{
+  add('Fourth ventricle',fourth,0.026,(x,y,px,d,o)=>{
     // Only the banks carry ependyma. Mark the last 0.4 mm of fluid
     // for the probe and let the subarachnoid space meet it directly.
     if(y>129000&&x>22000&&d>-0.4&&sdf(tela4,x/1000,y/1000)>mx(0,-d)&&sdf(bsO.sh,x/1000,y/1000)>mx(0,-d)){
@@ -318,8 +320,8 @@ function buildSagittal(){
     if(y>139500)return false;
     if(y>138500){
       d=mx(d,(abs(x-16000)-50-290*sstep(139500,138500,y))/1000);
-      if(d>0.016)return false}
-    ventricle(x,y,px,d,o)},{lum:'Fourth ventricle'});
+      if(d>0.026)return false}
+    return ventricle(x,y,px,d,o)},{lum:'Fourth ventricle',tall:16});
   // The pons projects in front of the peduncles and overhangs the medulla.
   // Behind the aqueduct the superior and inferior colliculi occupy about 13 mm.
   const bsO=add('Brainstem',SP([[5.2,89.6],[4.4,95.1],[5.5,99.3],[7.5,103.7],[4.4,105.8],[1.85,109.3],[1.2,113.7],[2.3,118.8],[5.2,124.5],[8.7,127.8],[10.2,128.6],
@@ -479,15 +481,15 @@ function buildSagittal(){
   // ---- tongue and facial skeleton ----
   // (the jaws hold the roots of the incisors: each rises on both sides of its tooth to a crest a millimetre and a half short of the neck)
   tUp.bone=B('Maxilla (alveolar process)',mkShape(crSpline([[-92.3,160.87],[-92.41,160.47],[-92.22,159.85],[-91.76,158.32],[-91.9,156.2],[-90.9,152.8],[-88.6,150.9],[-86,150.6],[-84.3,152],[-83.6,155],[-83.7,158.5],[-85.2,161.2],[-86.48,161.61],[-86.99,162.13],[-87.44,162.36],[-87.95,161.84],[-89.44,160.7],[-91.5,160.75]],true,0.15),2,0.06),0.6,0.4).sh;
-  B('Hard palate',ST([[-88,153.5],[-70,152],[-47,152.5]],[3,2.3,2],2),0.6,0.3);
+  const palateO=B('Hard palate',ST([[-88,153.5],[-70,152],[-47,152.5]],[3,2.3,2],2),0.6,0.3);
   // Under the bone of the hard palate its mucoperiosteum, with fat in front and glands behind; behind the bone the soft palate: a sheet of muscle
   // hung from the palatine aponeurosis, with a thick layer of mucous glands on its oral side, ending in the uvula.
   const palG=(x,y,px,d,o)=>{if(-d<0.06){gLab='Connective tissue';fibro(x,y,px,0.5,631);return}parotid(x,y,px,d,o);if(gLab==='Serous acini')gLab='Mucous acini';else if(gLab==='Striated duct')gLab='Duct'};
   NEW(add('Palatine glands',ST([[-60,155.2],[-50,155.5],[-45,155.4],[-40.7,157],[-35.3,160.8],[-32,166.5],[-30.8,170.3]],[0.45,0.6,1.2,1.6,1.6,1.2,0.8],1.5),0,palG,{muc:1,fat:0.03}));
   NEW(add('Soft palate',ST([[-45.6,152.2],[-41.5,153],[-37.3,155.4]],0.42,1,true),0,(x,y,px,d,o)=>{gLab='Palatine aponeurosis';fibroD(x,y,px,0.8,o,-d*1000)}));
-  NEW(add('Hard palate',SP([[-83,154.9],[-79,154],[-68,153.6],[-48.5,154.2],[-47,157.2],[-62,156.6],[-76,160.1],[-83,163.5]],1.5),0,(x,y,px)=>{
-    if(x>-70000){gLab='Mucoperiosteum';fibro(x,y,px,0.7,632);return}
-    fatSeed(x,y);if(vnoise(fcX/900,fcY/900,633)>0.6){gLab='Adipose tissue';fat(x,y,px)}else{gLab='Mucoperiosteum';fibro(x,y,px,0.7,632)}}));   // (the fatty zone of the front of the palate: whole fat cells only)
+  const palateZone=NEW(add('Hard palate',SP([[-83,154.9],[-79,154],[-68,153.6],[-48.5,154.2],[-47,157.2],[-62,156.6],[-76,160.1],[-83,163.5]],1.5),0,(x,y,px)=>{
+    if(x>-68900){gLab='Mucoperiosteum';fibro(x,y,px,0.7,632);return}
+    fatSeed(x,y);if(palatalFat(fcX,fcY)){gLab='Adipose tissue';fat(x,y,px)}else{gLab='Mucoperiosteum';fibro(x,y,px,0.7,632)}}));   // (the fatty zone of the front of the palate: whole fat cells only)
   NEW(add('Soft palate',SP([[-47.5,150.4],[-46,149.3],[-39.5,150.6],[-33.8,154.5],[-29.8,160.8],[-28.5,168],[-31.5,173.5],[-33.5,168],[-38,161.5],[-46,157],[-49.5,156.8],[-49.3,153.5]],1.5),0,(x,y,px)=>{
     const X=x/1000,Y=y/1000,u=(X+46)*0.6+(Y-152.5)*0.8,v=(Y-152.5)*0.6-(X+46)*0.8;   // (u: mm along the palate from the bone; v: across it, towards the mouth)
     if(u>22.5){gLab='Loose connective tissue';fibro(x,y,px,0.4,634);return}
@@ -576,6 +578,7 @@ function buildSagittal(){
   // including where the tongue turns down and the gingiva meets the palate.
   const roof=NEW(add('Oral cavity',mkShape([-85.4,153,-45,153,-45,174,-85.4,174],1,0.14),0,palateCover,{gut,oral2,tgMid}));
   ORG.splice(ORG.indexOf(roof),1);ORG.splice(ORG.indexOf(gut),0,roof);
+  palateBed={zone:palateZone.sh,bone:palateO.sh,jaw:tUp.bone,gut:gut.sh,oral:oral2.sh};
   // The fibrous bed between the nasal floor, the maxilla and the oral lining.
   // Only spaces left between those structures need filling.
   NEW(add('Hard palate',mkShape([-88,149.8,-47.3,149.6,-47.3,151,-74,155.5,-84,164.5,-85.6,164.1],1,0.17),0,

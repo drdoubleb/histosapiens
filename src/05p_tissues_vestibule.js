@@ -39,7 +39,7 @@ function vestWall(t,gm,px,x,y,tm){
   // (for the last part of the way to the skin it has the skin's own measures, ridge for ridge, and is faded into it there).
   const X=x/1000,k=k0>=0.85?1:k0/0.85,sb=sarc(vsSh,X,y/1000)*1000;
   const sj=k>0?skinProfile(sb,y/1000,0,false,px):0,sc=k>0?skSC:0,kr=sc*k;
-  const J=mix((330+60*sin(TAU*sb/260+3*vnoise(sb/700,1,391))*sstep(0.14,0.45,esoK))*esoK,sj-sc,k),g=gm-kr;   // (its ridges flatten as it thins)
+  const wave=sstep(0.14,0.45,esoK),J=mix((330+sqWave(sb)*wave)*esoK,sj-sc,k),g=gm-kr;   // (its ridges flatten as it thins)
   let e1=0,h1=0,r1=0,y1=0,l1='',q=0;
   if(k0>0.85&&gm<650){const e0=oE,h0=oH,r0=oR,y0=oY;q=(k0-0.85)/0.15;vestSkin(x,y,px,gm,tm);e1=oE;h1=oH;r1=oR;y1=oY;l1=gLab;oE=e0;oH=h0;oR=r0;oY=y0}
   if(px>24){ // from far off: bands, each by the share of the pixel it covers
@@ -47,7 +47,7 @@ function vestWall(t,gm,px,x,y,tm){
     vestBed(x,y,px,mx(0,g-J),k,t,gm,tm);
     oE=e0+r*(oE-e0)+A*0.27+B*mix(0.416,0.53,k);oH=h0+r*(oH-h0)+B*mix(0.284,0.30,k);gLab=gm<kr+J?(k>0.5?'Epidermis':'Stratified squamous epithelium'):'Lamina propria'}
   else if(g<0){gLab='Stratum corneum';cornified(sb,gm,0,px)}
-  else{sqJ=J;sqG=1-k;const ep=squamous(sb,g,px);sqJ=0;sqG=1;if(!ep)vestBed(x,y,px,g-J,k,t,gm,tm)}
+  else{sqJ=J;sqG=1-k;sqA=wave*esoK*(1-k);const ep=squamous(sb,g,px);sqJ=sqA=0;sqG=1;if(!ep)vestBed(x,y,px,g-J,k,t,gm,tm)}
   if(q>0){oE=mix(oE,e1,q);oH=mix(oH,h1,q);oR=mix(oR,r1,q);oY=mix(oY,y1,q);if(q>0.5)gLab=l1}
 }
 function vestBed(x,y,px,dd,k,t,gm,tm){ // what lies under that epithelium, dd um below it: the dermis on the skin's side, a looser and more cellular lamina propria on the lining's

@@ -104,8 +104,9 @@ function ovCystStroma(x,y,px,o,depth,core,axis){
       }
     }
   }
+  if(px<CELL_PX&&depth<12)cellEdge=true;
   fibro(x,y,px,0.381-0.181*core+0.32*loose,16905);
-  if(depth<8)oH*=sstep(1,8,depth);
+  if(depth<8&&px>=CELL_PX)oH*=sstep(1,8,depth);
   const density=0.42-0.11*core+0.35*sstep(174,0,depth);
   let h=0;
   if(w){
@@ -174,7 +175,7 @@ function ovCysts(x,y,px,free,o){
 // shorter branches, ending in delicate fronds with small capillaries.
 function ovBranches(o){
   const bins=o.ovFronds=new Map();
-  o.ovNuclei=new Float64Array(256*3);
+  o.ovNuclei=new Float64Array(256*6);
   let serial=0;
   function branch(x,y,a,L,r,order){
     const n=++serial,c=cos(a),s=sin(a),dx=c*L,dy=s*L,pad=1.27*r+176,
@@ -236,7 +237,8 @@ function ovSbtBand(x,y,o,b){
   return mn(ovBase,ovHeight-ovBase)
 }
 // Fit the nuclei at their centers so the color, contour and stain of a
-// marginal cell stay the same as the section is panned or magnified.
+// marginal cell stay the same as the section is panned or magnified. Close up,
+// their whole outlines are fitted into the epithelium.
 function ovSbtCells(x,y,px,o,sh,tuft=0,aX=0,aY=0){
   const w=det(px,1.5,4.75),ih=stainMode==='p53';
   let h=0;
@@ -244,19 +246,34 @@ function ovSbtCells(x,y,px,o,sh,tuft=0,aX=0,aY=0){
     voro2(x,y,9.53,0.66,16928);
     const F=o.ovNuclei;
     for(let a=0;a<2;a++){
-      if(a&&vF2>4.99+px)break;
-      const i=a?wI:vI,j=a?wJ:vJ,dx=a?wDx:vDx,dy=a?wDy:vDy,k=((i+23*j)&255)*3;
+      if(a&&vF2>(px<CELL_PX?7:4.99)+px)break;
+      const i=a?wI:vI,j=a?wJ:vJ,dx=a?wDx:vDx,dy=a?wDy:vDy,k=((i+23*j)&255)*6;
       if(!tuft&&(F[k]!==i||F[k+1]!==j)){
         const seed=hi(i,j,16928),u=(i+0.5+0.66*((seed&65535)/65536-0.5))*9.53,
           v=(j+0.5+0.66*((seed>>>16)/65536-0.5))*9.53,
           depth=ovSbtBand(u,v,o,ovCystWall(u,v,sh));
-        F[k]=i;F[k+1]=j;
+        F[k]=i;F[k+1]=j;F[k+3]=-1;
         F[k+2]=mn(0.94*depth,mn(3.76+1.03*h2(i,j,16929),1.16*cellInr(i,j,9.53,0.66,16928)))
       }
-      const r=tuft?mn(3.78,tuft-hyp(aX-dx,(aY-dy)*1.2)):F[k+2];
+      let r=tuft?mn(3.78,tuft-hyp(aX-dx,(aY-dy)*1.2)):F[k+2];
       if(r<2.53)continue;
+      let u=dx,v=dy;
+      if(px<CELL_PX){
+        const X=x-dx,Y=y-dy;
+        if(tuft){
+          fitInside(X,Y,r,1,1,0,(p,q)=>hyp(aX+p-x,(aY+q-y)*1.2)+4.63*(vnoise(p/9,q/7,16941)-0.5)<tuft-0.2,2,2.3);
+          r=fitR;u-=fitX;v-=fitY
+        }else{
+          if(F[k+3]<0){
+            fitInside(X,Y,r,1,1,0,(p,q)=>ovSbtBand(p,q,o,ovCystWall(p,q,sh))>0.2,2,2.3);
+            F[k+3]=fitR;F[k+4]=fitX;F[k+5]=fitY
+          }
+          r=F[k+3];u-=F[k+4];v-=F[k+5]
+        }
+        if(!r)continue
+      }
       const t=h2(i,j,16930),z=h2(i,j,16931),p=PI*h2(i,j,16932),
-        n=nucl(dx+0.19*(t-0.5)*dy,dy,r,r*(0.69+0.27*z),cos(p),sin(p),px,2.16+0.37*t,0.32+0.37*z);
+        n=nucl(u+0.19*(t-0.5)*v,v,r,r*(0.69+0.27*z),cos(p),sin(p),px,2.16+0.37*t,0.32+0.37*z);
       h=mx(h,n);
       if(ih&&n&&h2(i,j,16933)<0.22)oMarker=mx(oMarker,nM*(0.371+0.558*t))
     }

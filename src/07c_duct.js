@@ -118,8 +118,8 @@ function ejaculatory(x,y,px,d,o){
     gLab='Adventitia';fibroL(s,g,px,0.5);return}
   // Match the mean stain of these two cuts as the nuclei fade out.
   const z=(g-tm*edge)/muscle,far=1-det(px,1.5,5);
-  if(z>0.25*amp&&z<0.72){gLab='Circular smooth muscle';smusX(x,y,px);oH-=0.044*far;oE-=0.098*far}
-  else{gLab=z<0.25*amp?'Inner longitudinal smooth muscle':'Outer longitudinal smooth muscle';smusL(s,g,px);oH-=0.007*far;oE-=0.053*far}}
+  if(z>0.25*amp&&z<0.72){if(px<CELL_PX&&mn(z-0.25*amp,0.72-z)*muscle<5)cellEdge=true;gLab='Circular smooth muscle';smusX(x,y,px);oH-=0.044*far;oE-=0.098*far}
+  else{gLab=z<0.25*amp?'Inner longitudinal smooth muscle':'Outer longitudinal smooth muscle';smusCoat(s,g,px,(z<0.25*amp?z:z-0.72)*muscle,(z<0.25*amp?0.25*amp-z:1-z)*muscle);oH-=0.007*far;oE-=0.053*far}}
 
 // One bulbourethral gland in the sagittal cut. Its duct crosses the
 // perineal membrane and opens on the floor of the proximal spongy urethra.

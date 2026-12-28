@@ -222,20 +222,33 @@ function slctLeydig(x,y,px,u,v,R,L,sd){
   oH=mix(0.152,0.038+N,w);oE=mix(0.69,E,w);oY=0.006*(1-w);
   if(stainMode==='inhibin')oMarker=mix(0.59,sexCordDAB(x,y,px,0.67+0.21*h2(sd,0,16530),N?nM:0),w)
 }
+// How cellular the stroma is at a place, 0 to 1, as slctTumor finds it.
+function slctBulk(x,y,o){
+  let free=-1000*sdf(o.sh,x/1000,y/1000)-162;
+  if(abs(x+52000)<850&&abs(y-835000)<750)for(const sh of o.glands)free=mn(free,1000*sdf(sh,x/1000,y/1000));
+  return sstep(-62,103,slctEdge(x,y,vnoise(x/786,y/697,8291)))*sstep(19,87,free)
+}
 function slctStroma(x,y,px,bulk,loose,room,o){
   const w=det(px,1.2,5.3),amt=mix(0.62-0.48*loose,0.291,bulk);
   gLab=SLCT+(bulk>0.46?'cellular stroma':loose>0.56?'edematous stroma':'fibrous septum');
-  fibro(x,y,px,amt,8300);oE*=1-0.05*sstep(0.5,4,px);
-  if(px<5)oH*=sstep(0,8,room);
+  if(px<CELL_PX)cellEdge=true;
+  // Where the cellular stroma sets in, each cell of either tissue is there or not.
+  fibFew=1-bulk;fibro(x,y,px,amt,8300);fibFew=1;
+  oH-=bulk*FIBH*(1-det(px,2,5));oE*=1-0.05*sstep(0.5,4,px);
+  if(px<5&&px>=CELL_PX)oH*=sstep(0,8,room);
   if(bulk>0){
     let N=0;
     if(w){
       voro(x,y,10.62,0.69,8301);
-      const ang=PI*vnoise(x/61,y/79,8302),a=mn(4.21,cellInr(vI,vJ,10.62,0.69,8301));
-      const z=0.12+h2(vI,vJ,8303)*0.88;
-      if(z<bulk+0.073)N=sstep(z-0.073,z+0.073,bulk)*nucl(vDx,vDy,a,a*0.68,cos(ang),sin(ang),px,2.18,0.35)
+      const i=vI,j=vJ,dx=vDx,dy=vDy,z=0.12+h2(i,j,8303)*0.88;
+      if(z<bulk+0.12&&(z<bulk-0.12||z<slctBulk(x-dx,y-dy,o))){
+        const ang=PI*vnoise((x-dx)/61,(y-dy)/79,8302),a=mn(4.21,cellInr(i,j,10.62,0.69,8301)),c=cos(ang),s=sin(ang);
+        N=nucl(dx,dy,a,a*0.68,c,s,px,2.18,0.35);
+        if(px<CELL_PX&&(N>0||cellTry)&&!cellAsk(i,j,8301,dx,dy,a,a*0.68,c,s))N=0;
+        vI=i;vJ=j;vDx=dx;vDy=dy
+      }
     }
-    if(N>0){
+    if(N>0&&px>=CELL_PX){
       // Reserve space for the entire nucleus at its centre.
       const m=slctNearest(x-vDx,y-vDy,o),p=o.profiles,kind=p[m+9];
       if(kind){
@@ -245,7 +258,7 @@ function slctStroma(x,y,px,bulk,loose,room,o){
         N*=sstep(2.7,3.75,clearance)
       }
     }
-    oH=oH*(1-bulk)+sstep(0.1,4.2,room)*mix(0.297,0.064,w)*bulk+sstep(-0.5,1.55,room)*N*w;
+    oH+=sstep(0.1,4.2,room)*mix(0.297,0.064,w)*bulk+(px<CELL_PX?1:sstep(-0.5,1.55,room))*N*w;
     oY=0.029*bulk*(1-w)
   }
 }

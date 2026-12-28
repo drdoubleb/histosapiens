@@ -16,7 +16,7 @@ function weave(size,wide,flat,cut,part,more,sh,top,end,clear){
 // The muscle of the uterus. The deepest stroma of the endometrium lies directly on it and dips between its bundles.
 function uterineWeave(sh){
   const b=weave(500,14,0.46,0.34,0.099,0.7,sh);
-  b.rim=(x,y,px)=>uterineStroma(x,y,px,true,gOrg==='Cervix');
+  b.rim=(x,y,px)=>uterineStroma(x,y,px,1,gOrg==='Cervix');
   return b}
 // The end of a coat whose bundles lie at mm(X,Y) mm along it: they are lost over the last reach mm either way, larger ones together.
 function weaveEnd(b,mm,reach){
@@ -203,6 +203,9 @@ function mbAlong(b,p,x,y,px,e,gi,go){
       if(abs(vDy)<3.2&&h2(vI,vJ,53)<0.55){
         const l=6.1+5*h2(vI,vJ,1820),n=1.2+0.5*h2(vI,vJ,1821),t=0.16*(h2(vI,vJ,1822)-0.5),r=vDx*7,o=vDy;
         h=nucl(r,o,l,n,1,t,px,1.6+0.3*h2(vI,vJ,1823),0.3);
+        if(cellEdge&&(h>0||cellTry)){
+          const w=k*(t-0.122*cos(u/41+q))/bend,m=hyp(1,w),a=r/k,g=dy*p.c-dx*p.s-(v-p.ov-o-5*sin((u-r)/41+q))/bend;
+          if(!cellAsk(vI,vJ,52,a*p.c-g*p.s,a*p.s+g*p.c,l/k,n,(p.c-w*p.s)/m,(p.s+w*p.c)/m,true))h=0}
         if(h>0&&e<2*l+3){
           const uc=U-r/k,vc=(v-p.ov-o-5*sin((u-r)/41+q))/bend,d=mbInside(b,x,y,gi,go,p.x+uc*p.c-vc*p.s,p.y+uc*p.s+vc*p.c);
           if(mbP!==p||d<abs(mbX*p.c+mbY*p.s)*l/k+abs(mbY*p.c-mbX*p.s)*n+0.5)h=0}}
@@ -213,8 +216,9 @@ function mbAlong(b,p,x,y,px,e,gi,go){
 function mbAcross(b,p,x,y,px,e,gi,go){
   let E=0.692,H=0.066;   // (measured: what the cell borders and nuclei come to)
   if(px>4&&px<390)E+=0.083*sstep(4,8,px)*lowGrain(x,y);
-  if(px<5){voroB(x,y,7.2,0.8,54);const w=det(px,1.5,5),r=1.55+0.7*h2(vI,vJ,1824);E+=(0.048-0.22*line(vB,0.4,px))*w;let h=0;
-    if(vF<r+px&&h2(vI,vJ,55)<0.33){h=nucl(vDx,vDy,r,r*0.92,1,0,px,1.8,0.3);if(h>0&&e<7&&(mbInside(b,x,y,gi,go,x-vDx,y-vDy)<r+0.4||mbP!==p))h=0}
+  if(px<5){voroB(x,y,7.2,0.8,54);const w=det(px,1.5,5);E+=(0.048-0.22*line(vB,0.4,px))*w;let h=0,r=0;
+    if(vF<2.25+px&&h2(vI,vJ,55)<0.33)r=mn(1.55+0.7*h2(vI,vJ,1824),cellInr(vI,vJ,7.2,0.8,54)-0.1);   // (as in smusX: whole within its own cell)
+    if(r>0.9&&vF<r+px){h=nucl(vDx,vDy,r,r*0.92,1,0,px,1.8,0.3);if(cellEdge&&(h>0||cellTry)&&!cellAsk(vI,vJ,54,vDx,vDy,r,r*0.92,1,0))h=0;if(h>0&&e<7&&(mbInside(b,x,y,gi,go,x-vDx,y-vDy)<r+0.4||mbP!==p))h=0}
     H=mix(H,h,w)}
   oE+=E;oH+=H;
 }
@@ -240,7 +244,7 @@ function mbBetween(b,x,y,px,r,gi,go,p,fw){
   let e1=0,h1=0,own=true;   // (own: no nucleus of the other tissue lies here)
   if(f>0){
     const t=mbTaken;
-    if(t<1){if(b.rim)b.rim(x,y,px);else fibro(x,y,px,0.42,0)}
+    if(t<1){if(b.rim){if(r<9&&px<CELL_PX)cellEdge=true;b.rim(x,y,px)}else fibro(x,y,px,0.42,0)}
     if(t>0){const e=oE,h=oH,g=gLab;oE=e0;oH=h0;b.fill(x,y,px,gi);if(t<0.5)gLab=g;oE=mix(e,oE,t);oH=mix(h,oH,t)}
     if(f>=1)return;
     e1=oE-e0;h1=oH-h0;oE=e0;oH=h0;
@@ -257,8 +261,9 @@ function mbBetween(b,x,y,px,r,gi,go,p,fw){
       voro(x,y,36,0.9,1800);
       if(vF<8.5&&h2(vI,vJ,1801)<0.45){
         // Ask at the middle of the nucleus which way the fibers run and whether there is room for it.
-        const X=vDx,Y=vDy;mbAt(b,x-X,y-Y,gi,go);
-        if((!f||mbOtherAt(b,x,y,gi,go,fw,x-X,y-Y)<0.5)&&mbE< -1.8&&(mbX||mbY))h=nucl(X,Y,6.5,1.25,-mbY,mbX,px,1.9,0.15)*det(px,2,5)}}}
+        const X=vDx,Y=vDy,i=vI,j=vJ;mbAt(b,x-X,y-Y,gi,go);
+        if((!f||mbOtherAt(b,x,y,gi,go,fw,x-X,y-Y)<0.5)&&mbE< -1.8&&(mbX||mbY)&&(!cellEdge||cellAsk(i,j,1800,X,Y,6.5,1.25,-mbY,mbX)))
+          h=nucl(X,Y,6.5,1.25,-mbY,mbX,px,1.9,0.15)*det(px,2,5)}}}
   if(f>0){
     if(f>=0.5)gLab=l;
     const n=own&&h>0?0:f;

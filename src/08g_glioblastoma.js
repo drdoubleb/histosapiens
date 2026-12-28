@@ -66,9 +66,12 @@ function gbmMass(x,y,px,d,o){
   let label=palisade>0.4?'Glioblastoma · pseudopalisading cells':'Glioblastoma · viable tumor';
   let host=0;
   if(load<1){
+    // Fewer and fewer native cells are left between those of the tumor.
     host=1-sstep(0.25,1,load);
+    natGround(px,host);
     if(o.sh===S.callosum){whiteM(x,y,px);gLab='Commissural fibres'}
     else cerebrum(x,y,px,0,S.cortex);
+    host=natShare(px,host);
     oE*=host;oH*=host;oR*=host;
     if(load<0.68)label=load<0.07?gLab:'Glioblastoma · infiltrating edge'
   }

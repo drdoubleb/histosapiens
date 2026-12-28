@@ -70,8 +70,9 @@ function serousCyst(x,y,px,d,o){
     gLab='Simple pancreatic cyst';
     const a=depth-164;
     if(a<0){
+      if(px<CELL_PX&&a> -10)cellEdge=true;
       gLab+=' · fibrous wall';fibroD(x,y,px,0.61,o,depth);
-      if(px<5&&a> -4)oH*=1-det(px,2,5)*sstep(-4,0,a)
+      if(px<5&&px>=CELL_PX&&a> -4)oH*=1-det(px,2,5)*sstep(-4,0,a)
     }
     else if(a<5.2){
       gLab+=' · flattened lining';
@@ -110,9 +111,10 @@ function serousCyst(x,y,px,d,o){
     const cap=4.85*sstep(52,123,room);
     if(vB<cap){serousChannels(U,V,px,vB*4.85/cap);return}
     const space=mn(-dep,vB-cap);
+    if(px<CELL_PX&&space<11)cellEdge=true;
     gLab=SEROUS+'fibrous septum';
     fibro(x,y,px,0.51+0.26*sstep(420,0,scar)+0.14*sstep(152,0,depth-146),4404);
-    if(px<5&&space<7)oH*=1-det(px,2,5)*sstep(7,0,space);
+    if(px<5&&px>=CELL_PX&&space<7)oH*=1-det(px,2,5)*sstep(7,0,space);
     return
   }
   if(dep<ep){

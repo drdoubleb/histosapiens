@@ -46,9 +46,10 @@ function ovGranulosa(x,y,px,free,o){
   if(w){
     const gap=sMin(free-2,agEdge(x,y,band),14);
     if(gap<=0){
+      if(px<CELL_PX&&gap> -10)cellEdge=true;
       gLab=label+'fibrous septum';fibro(x,y,px,0.39+0.29*band,16605);
       cellsN(x,y,px,10.8,0.51,2.42,1.91,0.37,16606);
-      oH*=sstep(0,3,-gap)
+      if(px>=CELL_PX)oH*=sstep(0,3,-gap)
     }else{
       const nests=vnoise(x/174,y/143,16607);
       voro(x,y,70,0.88,16608);
@@ -118,9 +119,10 @@ function ovDysgerminoma(x,y,px,free,o){
       }
     }
   }
+  if(px<CELL_PX&&gap> -10)cellEdge=true;
   gLab=label+'fibrous septum';
   fibro(x,y,px,0.58-0.27*thickness,16631);
   if(cellsN(x,y,px,8.82,0.084+0.78*lymph,2.92,2.05,0.24,16632)>0.56&&lymph>0.43)
     gLab=label+'lymphocyte';
-  oH*=sstep(0,4,-gap)
+  if(px>=CELL_PX)oH*=sstep(0,4,-gap)
 }

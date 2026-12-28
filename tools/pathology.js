@@ -990,9 +990,11 @@ if(selected.some(c=>c.id==='scd')){
     assert.deepEqual(marrow(),before)
   }
 }
+// The small catalogue that tests the check runner has no comparisons.
+const grouped=!focused||cases.some(c=>c.compareGroup);
 // Keep shared cameras aligned, even when the tours have different
 // lengths or different public names for the paired findings.
-for(const [group,expected,fields] of [
+for(const [group,expected,fields] of !grouped?[]:[
   ['knee-arthritis',['oa','ra'],['medial-compartment','bearing-surfaces']],
   ['cervical-squamous',['cin1','cin3','cervixscc'],['anterior-lip','maturation','surface','margin','interface','p16','hpv-rna']],
   ['thigh-sarcomas',['mfs','lgfms','wdlps'],['thigh-overview']],
@@ -1027,7 +1029,7 @@ for(const [group,expected,fields] of [
 }
 // Pairs chosen for one diagnostic question. Fields that exist in only one of
 // the two keep their own names, and the viewer then holds the exact position.
-for(const [id,other,labels,fields] of [
+for(const [id,other,labels,fields] of !grouped?[]:[
   ['ptc','graves',['PTC','Graves'],['right-thyroid-lobe','fibrovascular-cores','papillary-nuclei']],
   ['fvptc','ftc',['FVPTC','FTC'],['left-thyroid-lobe','microfollicles','follicular-cells','intact-capsule','capsular-invasion','angioinvasion']],
   ['aplastic','aml',['Aplastic','AML'],['vertebral-marrow','circulating-blasts']]
@@ -1045,7 +1047,7 @@ for(const [id,other,labels,fields] of [
 // The sites of one disease share the findings and their field widths, so that
 // the reader compares walls at one magnification. Each has its own place.
 // Findings of one site alone can stand among them.
-{
+if(grouped){
   const sites=cases.filter(c=>c.compareSite),shared=['uc-overview','uc-wall','uc-papillary','uc-cells','uc-lamina','uc-muscle','uc-deep','uc-situ','uc-mimic','uc-marker'];
   assert.deepEqual(sites.map(c=>c.id),['uc-pelvis','uc-ureter','uc-bladder','uc-urethra']);
   assert.deepEqual(sites.map(c=>c.compareLabel),['Pelvis','Ureter','Bladder','Urethra']);
@@ -1061,7 +1063,7 @@ for(const [id,other,labels,fields] of [
   }
 }
 // Only tryptase is shared. The CD25 example is confined to systemic disease.
-{
+if(grouped){
   const skin=cases.filter(c=>c.compareGroup==='mastocytosis');
   assert.deepEqual(skin.map(c=>c.id),['sm','mastocytoma']);
   assert.deepEqual(skin.map(c=>c.stains),[['tryptase','cd25'],['tryptase']]);

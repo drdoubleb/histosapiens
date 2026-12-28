@@ -48,7 +48,7 @@ function pblPalate(x,y,px,o){
   if(front< -330)return false;
   // Select surviving adipocytes at their native centres. Deep groups
   // persist as islands in the infiltrate, where single cells separate.
-  const fatEdge=x< -70000&&front<690;
+  const fatEdge=x< -68900&&front<690;
   if(fatEdge){
     const d=pblFat(x,y);
     if(d===Infinity)return false;
@@ -62,7 +62,7 @@ function pblPalate(x,y,px,o){
 }
 function pblFat(x,y){
   fatSeed(x,y,11);
-  if(vnoise(fcX/900,fcY/900,633)<=0.6)return -100;
+  if(!palatalFat(fcX,fcY))return -100;
   const q=pblFront(fcX,fcY),v=h2(fcI,fcJ,13906);
   if(q>25+331*v)return -60;
   if(q< -110)return Infinity;
@@ -227,7 +227,7 @@ function pblBare(k,i,j,vx,vy,far){
 // Collagen among the cells. A fibroblast shows only where the whole of its
 // nucleus lies clear of them and of the fat.
 function pblClear(x,y){
-  if(x< -70000&&pblFat(x,y)> -2)return false;
+  if(x< -68900&&pblFat(x,y)> -2)return false;
   const a=x+pblBendX(x,y),b=y+pblBendY(x,y);
   voro(0.6*a-0.8*b,0.8*a+0.6*b,16.1,0.72,13915);
   const i=vI,j=vJ;

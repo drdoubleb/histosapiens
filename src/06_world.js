@@ -938,13 +938,13 @@ function buildCoronal(){
   // The caudate bulges into the lateral angle. Draw the ependyma over its
   // convexity, then the nucleus just beneath the lining.
   both(s=>add('Lateral ventricle',mkShape(crSpline(sgn([[0.55,60.6],[6,60.7],[12,60.9],[17.6,61.3],
-    [18,61.7],[15.6,62.1],[14,63.2],[13,64.8],[10.2,65.6],[7.8,66.3],[2.2,67],[0.6,66]],s),true,0.3),2,0.1),0.012,ventricle));
+    [18,61.7],[15.6,62.1],[14,63.2],[13,64.8],[10.2,65.6],[7.8,66.3],[2.2,67],[0.6,66]],s),true,0.3),2,0.1,true),0.022,ventricle));
   both(s=>NEW(add('Caudate nucleus',SP(sgn([[13,63.7],[14.8,62],[18.2,61.6],[20.8,63.3],
     [20,66.4],[17.5,68.2],[14.9,66.2],[12.6,65.2]],s),2),0,deepGrey,{k:1})));
   // Coronal section through the body of the hippocampus. The temporal horn
   // cups the superior and lateral surfaces. Share the geometry on the two
   // sides, but keep the individual cells in slide coordinates.
-  const hpShape=p=>mkShape(crSpline(p,true,0.16),1,0.07),hpCurve=p=>{
+  const hpShape=(p,arc)=>mkShape(crSpline(p,true,0.16),1,0.07,arc),hpCurve=p=>{
     // Keep unsigned distances, including at the ends of the two blades.
     // Interpolating signed offsets past an end would add a false band.
     const c=mkCurve(crSpline(p,false,0.1),1.6,0.045);
@@ -953,7 +953,7 @@ function buildCoronal(){
     for(let i=0;i<c.n.length;i++){c.inner[i]=c.n[i]>0?1:0;c.n[i]=abs(c.n[i])}
     return c};
   const horn=hpShape([[24.3,96.5],[26.7,95.64],[29.75,95.72],[32.59,96.85],[34.61,98.55],[34.57,101.02],[33.97,101.89],
-    [33.79,100.47],[33.22,99.48],[31.56,98.35],[29.47,97.35],[27.67,96.94],[24.65,97.24]]);
+    [33.79,100.47],[33.22,99.48],[31.56,98.35],[29.47,97.35],[27.67,96.94],[24.65,97.24]],true);
   const fim=hpShape([[21.84,97.86],[22.75,97.16],[24.28,96.7],[24.72,97.1],[26.54,97.2],[25.53,97.58],
     [23.81,98.32],[22.49,98.51]]);
   const bodyHP=hpShape([[21.39,100.29],[22.21,98.47],[24.73,97.07],[27.62,96.65],[30.4,97.14],[33.6,99.02],
@@ -972,12 +972,12 @@ function buildCoronal(){
     NEW(add('Choroid plexus',EL(s*26.9,96.38,1.7,0.4,s*-0.03,2),0,choroid,{at:tela}));
     NEW(add('Tela choroidea',tela,0,(x,y,px)=>{gLab='Loose connective tissue';fibro(x,y,px,0.6,583)}))});
   const wide=adTemporalHorns(hpShape);
-  both(s=>NEW(add('Lateral ventricle',s<0?mirS(horn):horn,0.012,ventricle,{lum:'Temporal horn'})));
+  both(s=>NEW(add('Lateral ventricle',s<0?mirS(horn):horn,0.022,ventricle,{lum:'Temporal horn'})));
   both(s=>NEW(add('Fimbria',s<0?mirS(fim):fim,0,wm('White matter'))));
   both(s=>NEW(add('Hippocampus',s<0?mirS(bodyHP):bodyHP,0,adHippocampus,
     {ca,dg,horn:wide,cleft,path:'alzheimers',ad:true})));
   both(s=>NEW(add('Hippocampus',s<0?mirS(bodyHP):bodyHP,0,hippocampus,{ca,dg,horn,cleft})));
-  NEW(add('Third ventricle',ST([[0,69.6],[0,74],[0,81],[0,88]],radS([0.92,0.62,0.87,0.55]),2),0.012,ventricle,{lum:'Third ventricle'}));
+  NEW(add('Third ventricle',ST([[0,69.6],[0,74],[0,81],[0,88]],radS([0.92,0.62,0.87,0.55]),2,true),0.022,ventricle,{lum:'Third ventricle'}));
   // The thalamus in parts (u to the side and v downward along the axes of its oval): the internal medullary lamina wraps the mediodorsal nucleus and
   // forks round the anterior nucleus; the reticular nucleus is a shell on the lateral side, outside the external medullary lamina.
   const thalPt=(X,Y,dep)=>{const dx=abs(X)-10.5,dy=Y-76.5,u=dx*0.9928-dy*0.1197,v=dx*0.1197+dy*0.9928,qm=hyp((u+4.6)/3.6,(v-0.6)/4.7),qa=hyp((u+3)/2.2,(v+6.4)/1.7),lat=sstep(-2,0.5,u);

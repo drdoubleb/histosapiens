@@ -44,8 +44,7 @@ function fapPolyps(x,y,px,g,t,o){
     return true
   }
   if(r.neck)return fapHead(x,y,px,t,g,r);
-  const z=r.flip*(2*u/r.width-1),h=r.rise*sstep(1,r.top,abs(z))*
-    (1+0.088*sin(r.phase+z*6)+0.067*sin(z*12-r.phase));
+  const z=r.flip*(2*u/r.width-1),h=fapRise(z,r);
   if(g+h<0)return false;
   const core=fapCore(v,r);
   if(g>478-core){
@@ -54,9 +53,14 @@ function fapPolyps(x,y,px,g,t,o){
   }
   // Let the glands fan out over the shoulders. Change the count of the
   // longitudinal rows smoothly where tangential profiles rise below them.
-  const side=z<0?-1:1,q=z*r.half*(1-0.22*(1-z*z)*sstep(100,-780,g));
-  adenomaGlands(x,y,px,g+h,q,478+h-core,sstep(0,243,edge),side*r.half);
+  const side=z<0?-1:1,k=0.22*sstep(100,-780,g),near=g+h<230&&px<16,dq=0.008*r.half*(1-k+3*k*z*z),a=near?fapRise(z+0.004,r):0,b=near?fapRise(z-0.004,r):0,
+    dv=0.002*r.width*r.flip;
+  adenomaGlands(x,y,px,g+h,z*r.half*(1-k*(1-z*z)),478+h-core,sstep(0,243,edge),side*r.half,undefined,0,
+    (a-b)/dq,near?(a-b-fapCore(v+dv,r)+fapCore(v-dv,r))/dq:0,near?4*(a-2*h+b)/(dq*dq):0);
   return true
+}
+function fapRise(z,r){
+  return r.rise*sstep(1,r.top,abs(z))*(1+0.088*sin(r.phase+z*6)+0.067*sin(z*12-r.phase))
 }
 // A layer of obliquely cut tubules deep in the larger polyps. Its
 // thickness tapers to zero a short distance before the shoulders.

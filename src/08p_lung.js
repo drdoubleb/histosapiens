@@ -150,8 +150,16 @@ function luScar(x,y,px,den){
 // Fit at the cell's own centre, independently of the tile and zoom.
 // The larger vesicular nuclei often carry an eccentric nucleolus.
 let luFits=null;
+// The clearance at the centre is only an estimate. Close up, the whole
+// outline of a nucleus is fitted into the epithelium (luInside).
+let luKind=0;
+function luInside(x,y){
+  luZone(x,y);
+  const e=luField(x,y);
+  return e>0.2&&e<luWall-0.2&&luForm===luKind
+}
 function luNucleus(i,j,dx,dy,px,form){
-  const F=luFits,k=((i+29*j)&255)*7;
+  const F=luFits,k=((i+29*j)&255)*10;
   if(F[k]!==i||F[k+1]!==j){
     const h=hi(i,j,3530),x=9.3*(i+0.5+0.73*((h&65535)/65536-0.5)),
       y=9.3*(j+0.5+0.73*((h>>>16)/65536-0.5));
@@ -159,9 +167,18 @@ function luNucleus(i,j,dx,dy,px,form){
     const e=luField(x,y),room=mn(e,luWall-e),r=4.7+1.58*h2(i,j,3531),a=PI*h2(i,j,3532);
     F[k]=i;F[k+1]=j;F[k+2]=luForm;
     F[k+3]=room<3.2?0:mn(room*0.91,mn(r,mx(3.2,1.17*cellInr(i,j,9.3,0.73,3530))));
-    F[k+4]=cos(a);F[k+5]=sin(a);F[k+6]=0.64+0.32*h2(i,j,3533)
+    F[k+4]=cos(a);F[k+5]=sin(a);F[k+6]=0.64+0.32*h2(i,j,3533);F[k+7]=-1
   }
-  const r=F[k+3];if(!r||F[k+2]!==form)return 0;
+  let r=F[k+3];if(!r||F[k+2]!==form)return 0;
+  if(px<CELL_PX){
+    if(F[k+7]<0){
+      const h=hi(i,j,3530);luKind=form;
+      fitInside(9.3*(i+0.5+0.73*((h&65535)/65536-0.5)),9.3*(j+0.5+0.73*((h>>>16)/65536-0.5)),r,F[k+6],F[k+4],F[k+5],luInside,2.4,2.7);
+      F[k+7]=fitR;F[k+8]=fitX;F[k+9]=fitY
+    }
+    r=F[k+7];if(!r)return 0;
+    dx-=F[k+8];dy-=F[k+9]
+  }
   const u=dx*F[k+4]+dy*F[k+5],v=dy*F[k+4]-dx*F[k+5],
     p=h2(i,j,3534),q=h2(i,j,3535),
     n=nucl(u,v+(q-0.5)*0.079*(u*u-6),r,r*F[k+6],1,0,px,1.97+0.54*q,0.37+0.61*p);
@@ -173,9 +190,9 @@ function luCells(x,y,px,form){
   const w=det(px,1.1,4.4);
   let H=form===1?0.265:form===2?0.325:0.35,E=0.30;
   if(w){
-    if(!luFits)luFits=new Float64Array(256*7).fill(NaN);
+    if(!luFits)luFits=new Float64Array(256*10).fill(NaN);
     voro2(x,y,9.3,0.73,3530);
-    const second=vF2<6.5+px,n=luNucleus(vI,vJ,vDx,vDy,px,form),
+    const second=vF2<(px<CELL_PX?8.9:6.5)+px,n=luNucleus(vI,vJ,vDx,vDy,px,form),
       h=second?mx(n,luNucleus(wI,wJ,wDx,wDy,px,form)):n;
     H=mix(H,0.084+h*(1-0.17*sstep(0.5,1.5,px)),w)-0.14*w*(1-w);
     E=mix(E,0.36+0.22*(vnoise(x/7,y/7,3536)-0.5)-0.11*mn(1,h),w)

@@ -67,19 +67,22 @@ function hbField(x,y,px,d,o){
   if(d>0.31){cerebellum(x,y,px,-1,o);return}
   if(d>=0){
     // A reactive glial wall, without an epithelial lining.
+    natGround(px,sstep(0.002,0.05,d));
     whiteM(x,y,px);
-    const q=sstep(0.31,0.023,d);
+    const q=sstep(0.31,0.023,d),left=natShare(px,sstep(0.002,0.05,d));
     oE+=q*(0.106+0.26*det(px,1,8)*speck(x/7,y/2.1));
     const w=det(px,1.4,8);
     let h=0;
     if(w){
       voro(x,y,18,0.82,3940);
-      if(h2(vI,vJ,3941)<0.83&&(d>0.018||sdf(o.sh,(x-vDx)/1000,(y-vDy)/1000)>0.004)){
-        const a=PI*h2(vI,vJ,3939);
-        h=nucl(vDx,vDy,3.91,3.37,cos(a),sin(a),px,1.96,0.52)
+      // Astrocytes grow fewer away from the cavity, each by its own place.
+      if(vF<4.5+px&&h2(vI,vJ,3941)<0.83){
+        const g=sdf(o.sh,(x-vDx)/1000,(y-vDy)/1000),a=PI*h2(vI,vJ,3939);
+        if(g>0.004&&h2(vI,vJ,3938)<sstep(0.31,0.023,g))
+          h=nucl(vDx,vDy,3.91,3.37,cos(a),sin(a),px,1.96,0.52)
       }
     }
-    oH=oH*sstep(0.002,0.05,d)+q*mix(0.083,h,w);
+    oH=oH*left+mix(0.083*q,h,w);
     if(q>0.23)gLab=HBL+'reactive gliosis';
     return
   }

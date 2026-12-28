@@ -42,7 +42,7 @@ function mucBile(t,gm,px,x,y,tm){
 function ductWall(x,y,px,gg,tmp,o,t0,k,gth){
   if(gth<1&&px<40){
     if(px>=12){if(glandF(x,y)>=gth&&gg>60&&gg<tmp-60){gLab='Peribiliary glands';oE+=0.445;oH+=0.165;return}}   // (from far off: a cluster and the dense wall between its acini, measured)
-    else if(glandCell(x,y,gth)){const gs=sdf(o.sh,gaX/1000,gaY/1000)*1000-t0;if(gs>45&&gs<tmp-45){glandDraw(x,y,px);gLab='Peribiliary gland';return}}}
+    else if(glandCell(x,y,gth,px)){const gs=sdf(o.sh,gaX/1000,gaY/1000)*1000-t0;if(gs>45&&gs<tmp-45){glandDraw(x,y,px);gLab='Peribiliary gland';return}}}
   const n=0.7*vnoise(x/150,y/150,781)+0.3*vnoise(x/48,y/48,782),t=0.5+(n-1+k)*5;
   gLab=t>0.5?'Smooth muscle':'Dense connective tissue';
   fibMus(x,y,px,t,0.62);

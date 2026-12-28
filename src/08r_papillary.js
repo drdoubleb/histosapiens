@@ -127,25 +127,21 @@ function renalPapillary(x,y,px,depth,tfe){
   }
 }
 
+// Admit an erythrocyte by its center. In the narrower channels
+// its long axis follows the vessel rather than cutting the wall.
+let rpKind=false;
+function rpRed(x,y,i,j){
+  if((hi(i,j,15769)&255)>=186||!renalMassFits(x,y,4))return 0;
+  rpField(x,y,rpKind,0);redC=-rpNY;redS=rpNX;
+  return rpLumen< -1.23?mn(2.93,-0.92*rpLumen):0
+}
 function rpCore(x,y,px,w,label,tfe,depth){
   const edge=rpLumen;
   if(edge<0){
     gLab=label+'capillary';
     oE=0.235;oH=0.068;
     let red=0;
-    if(w){
-      // Admit an erythrocyte by its center. In the narrower channels
-      // its long axis follows the vessel rather than cutting the wall.
-      voro(x,y,7.08,0.57,15757);
-      const dx=vDx,dy=vDy,key=hi(vI,vJ,15769);
-      if(vF<3.82&&(key&255)<186){
-        rpField(x-dx,y-dy,tfe,depth);
-        if(rpLumen< -1.23){
-          const a=rpNX,b=rpNY;
-          red=redCut(dy*a-dx*b,dx*a+dy*b,px,3.09,key,mn(0.96,-rpLumen/3.04))
-        }
-      }
-    }
+    if(w){rpKind=tfe;red=redRow(x,y,px,7.08,0.57,15757,3.09,rpRed)}
     oR=mix(0.108,1.84*red,w)
   }else{
     gLab=label+(rpSolid>0.65?'vascular septum':'fibrovascular core');

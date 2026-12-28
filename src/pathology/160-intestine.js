@@ -25,7 +25,7 @@ register([
         s:"Neutrophils fill part of the crypt lumen. Switch to Crohn’s to find another crypt abscess at this site. Both diseases can cause this pattern of activity."},
       {id:'sigmoid',t:"Sigmoid involvement",x:99.078,y:849.608,w:3200,pl:0,
         s:"Follow the injured lining around this fold. The crypts are irregular and crowded inflammatory cells separate their bases from the underlying muscle."},
-      {id:'terminal-ileum',t:"Preserved ileal villi",x:-100.364,y:812.281,w:2250,pl:0,
+      {id:'terminal-ileum',t:"Preserved ileal villi",x:-100.368,y:812.281,w:2250,pl:0,
         s:"The fingerlike villi here match Normal. This example of left-sided UC spares the ileum. Switch to Crohn’s to see shorter, broader villi in the same loop."},
       {id:'rectum',t:"Rectal involvement",x:-1.465,y:807.165,w:2200,pl:1,
         s:"The rectal mucosa shows the same chronic active inflammation as the colon. Continuous involvement from the rectum is typical of untreated UC. Compare this field with Crohn’s and Normal."}
@@ -56,7 +56,7 @@ register([
         s:"The dark clusters in the lumen are neutrophils. This finding also occurs in UC. The distribution and depth of inflammation help distinguish the two cases."},
       {id:'right-colon',t:"Right colon",x:-133.144,y:792.666,w:9820,pl:0,
         s:"A separate area of active disease affects the ascending colon. Look for thickened submucosa and inflammation extending into the muscle. The paired UC case spares the right colon."},
-      {id:'terminal-ileum',t:"Terminal ileitis",x:-100.364,y:812.281,w:2250,pl:0,
+      {id:'terminal-ileum',t:"Terminal ileitis",x:-100.368,y:812.281,w:2250,pl:0,
         s:"In the terminal ileum, short broad villi contain increased inflammatory cells. Switch to Normal to see the height of the original villi. Follow the opposite wall to a small ulcer."},
       {id:'aphtha',t:"Aphthous ulcer",x:-98.404,y:806.184,w:1250,pl:0,
         s:"A small shallow defect interrupts the epithelium over a Peyer’s patch. Compare with Normal to see the intact dome above this lymphoid follicle."},

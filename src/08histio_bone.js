@@ -289,6 +289,7 @@ function lchSkull(x,y,px,d,o){
   const b=lskBone(x,y,E,px>14?0:12+2*px),a=lkA,slab=lkT,M=lkM,n=lkN,inner=D<LSE&&D>LSI;
   let oc=-1e3;
   if(px<10&&b<50&&b>-40)oc=lskOc(x,y,o);
+  const oi=lkI,oj=lkJ,ou=lkU,ov=lkV,ow=lkW,oh=lkH;   // (the cells beside it ask for the room at their own middles)
   if(slab<=0&&oc<=-0.5*px)return false;
   if(b<=0&&oc<=-0.5*px&&M<=0)return false;
   let room=1e3,native=0,fq=-1e3,fx=0,fy=0,fr=0,fa=0;
@@ -324,7 +325,7 @@ function lchSkull(x,y,px,d,o){
     oH+=0.24*line(abs(b+1.1),0.7,px)*det(px,1.5,5);
     if(bone<1){oH=mix(h,oH,bone);oE=mix(e,oE,bone);oR=mix(r,oR,bone);oMarker=m*(1-bone);if(bone<0.5)gLab=l}
   }
-  if(oc>-0.5*px)bayOsteoclast(x,y,px,aa(oc,px),lkI,lkJ,lkU,lkV,lkW,lkH,LCHN)
+  if(oc>-0.5*px)bayOsteoclast(x,y,px,aa(oc,px),oi,oj,ou,ov,ow,oh,LCHN)
 }
 function bone0(x,y,px,D){bone(x,y,px,mn(D-1.2,7.4-D),1.6,0.8)}
 

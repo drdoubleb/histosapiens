@@ -92,6 +92,11 @@ function accChannel(x,y){
   unitBorder(a+17*sin(b/48)+11*sin((b+a)/39),0.58*b+18*sin(a/63),85,0.93,7327,15,1);
   return vBS+5.7-16*vnoise(x/194,y/246,7328)-2.5*sin(y/65+x/77)+1.3*(vnoise(x/16,y/16,7338)-0.5)
 }
+function accRed(x,y,i,j){
+  if((hi(i,j,7330)&255)<=27)return 0;
+  const room=-accChannel(x,y);redC=0.84*vNy+0.54*vNx;redS=0.54*vNy-0.84*vNx;
+  return room>1.45?mn(2.83,0.81*room):0
+}
 function accSheets(x,y,px,clear,shell,breach){
   const architecture=detL(px,6,52),cells=detL(px,1.3,10);
   if(architecture){
@@ -100,14 +105,7 @@ function accSheets(x,y,px,clear,shell,breach){
       if(!breach)gLab=ACC+' · sinusoid';
       oE=0.095;oH=0.018;
       let red=0;
-      if(cells){
-        voro(x,y,6.78,0.49,7329);
-        const dx=vDx,dy=vDy,key=hi(vI,vJ,7330),room=-accChannel(x-dx,y-dy);
-        if(room>1.45&&(key&255)>27){
-          const a=0.84*dx+0.54*dy,b=0.84*dy-0.54*dx;
-          red=redCut(a*vNy-b*vNx,a*vNx+b*vNy,px,3.25,key,mn(0.87,room/4))
-        }
-      }
+      if(cells)red=redRow(x,y,px,6.78,0.49,7329,3.25,accRed);
       oR=mix(0.286,1.96*red,cells)-0.11*cells*(1-cells)
     }else if(channel<1.5){
       const t=atan2(vDy,vDx)*2.7+8.5,k=floor(t),a=(t-k-0.5)*vF/2.7;

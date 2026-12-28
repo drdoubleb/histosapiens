@@ -77,7 +77,7 @@ function mucGB(t,gm,px,x,y,tm,sh){
   if(mfF<26){gLab='Tall columnar epithelium';colEpi(mfQ,mfF,26,px,5.8,0,5,0.5);if(mfF<1.5)oE+=0.25;return}
   // Mucous glands are confined to the neck. Each pale acinus must fit
   // between the epithelium and muscle in the deep lamina propria.
-  if(x> -66000&&x< -53900&&y<644000&&gm>30&&glandCell(x,y,0.65)&&gaX> -65900&&gaX< -54000&&gaY<643900){
+  if(x> -66000&&x< -53900&&y<644000&&gm>30&&glandCell(x,y,0.65,px)&&gaX> -65900&&gaX< -54000&&gaY<643900){
     const d=sdf(sh,gaX/1000,gaY/1000)*1000;
     if(d>86&&d<tm-43){
       glandDraw(x,y,px,true);

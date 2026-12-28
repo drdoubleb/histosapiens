@@ -211,8 +211,9 @@ function hpMucosa(x,y,px,t,g,tm){
   const R=hfR,X=0.86*(t-hfT),Y=g-hfG,k=sstep(-52,-12,f);
   if(k<1)hpLamina(x,y,px,t,g,tm,load);else oE+=0.27;
   const h=oH,e=oE,l=gLab,red=oR,w=det(px,1.5,5);
-  oH=0;lwTon=false;lwRp=45;
-  lymphWall(t,g,px,f,R*0.4,R,X,Y,mx(31,f+40));
+  // Along the muscularis mucosae too.
+  oH=0;lwTon=false;lwRp=45;lwEnd=px<5?tm-48:1e9;LY.sq=0.86;
+  lymphWall(t,g,px,f,R*0.4,R,X,Y,mx(31,f+40));lwEnd=1e9;LY.sq=1;
   oH=mix(mix(h,oH,k),k<1?h+oH:oH,w);oE=e;oR=red;
   gLab=f>0.4*R?HYL+'germinal center':k===1?HYL+'lymphoid follicle':l;
   return true

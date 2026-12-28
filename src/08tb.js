@@ -83,7 +83,7 @@ function tbLanghans(u,v,px,edge){
 }
 // Epithelioid histiocytes. Groups of vesicular, folded nuclei stream
 // together through pale cytoplasm. Nuclear details fade into their mean.
-function tbHistiocytes(u,v,px,giant){
+function tbHistiocytes(u,v,px,giant,share){   // share: how much of this is mixed in, where the lymphocytes begin
   const w=det(px,1.16,5.86);
   let h=0,e=0.411;
   if(w){
@@ -93,7 +93,7 @@ function tbHistiocytes(u,v,px,giant){
       a=5.83*vnoise(x/68,y/55,7032)+1.42*(h2(i,j,7033)-0.5),
       p=vDx*cos(a)+vDy*sin(a),q=vDy*cos(a)-vDx*sin(a),
       bend=(h2(i,j,7034)-0.5)*0.135;
-    if(t<0.91&&(!giant||tbGiantEdge(x,y)< -r)){
+    if(t<0.91&&(!share||cellOnce(i,j,7030,x,y,tbEpithelioid))&&(!giant||tbGiantEdge(x,y)< -r)){
       if(t<0.12)h=nucl(p,q,mn(r,2.94),mn(r,2.58),1,0,px,2.44,0.18);
       else{
         const b=mn(2.47+1.05*h2(i,j,7035),0.94*r);
@@ -101,6 +101,7 @@ function tbHistiocytes(u,v,px,giant){
         if(t>0.47&&r>3.9&&px<1.1)
           h+=1.04*aa(0.71-hyp(p-0.93,q-0.08),px)*det(px,0.5,1.1)
       }
+      if(share)h/=share
     }
     e+=w*(0.091*(t-0.5)*sstep(6,1,vF)+0.24*(vnoise(u/6,v/5,7036)-0.5)+0.076*speck(u/2,v/2))
   }
@@ -132,27 +133,39 @@ function tbCaseum(u,v,px,live,m){
   const grain=lowGrain(u,v);
   oE=mix(oE,e+0.173*grain,m);oH=mix(oH,0.031+mix(0.006+0.023*rim,h,w),m)
 }
+// How far the lymphocytes of the cuff (tbLy) and the fibrous rim (tbFi) have taken over at a place, and a slow variation (tbVa).
+let tbLy=0,tbFi=0,tbVa=0;
+function tbLayers(u,v){
+  tbVa=vnoise(u/87,v/80,7051);
+  tbLy=sstep(195,79,tbDepth+91*(tbVa-0.5));
+  tbFi=sstep(80,16,tbDepth+64*(vnoise(u/112,v/147,7052)-0.5))
+}
+// Which cells stand is settled at the middle of each. Where the cuff meets the epithelioid cells the two mingle in small groups.
+function tbGroup(u,v){return 0.05+0.9*sstep(0.2,0.8,vnoise(u/15,v/15,7055))}
+function tbLymphs(){return (0.60+0.39*tbVa)*(1-0.81*tbFi)*sstep(3,18,tbDepth)}
+function tbLymphocyte(u,v,i,j){tbZones(u,v);tbLayers(u,v);return tbDepth>4.5&&tbLy>tbGroup(u,v)&&h2(i,j,7056)<1.17*tbLymphs()}   // (this makes up for those that no longer fit)
+function tbEpithelioid(u,v){tbZones(u,v);tbLayers(u,v);return tbLy<=tbGroup(u,v)}
 function tbLung(x,y,px){
   const u=x+95100,v=y-331950;
   tbZones(u,v);
   const depth=tbDepth,live=tbLive;
   if(depth<=0)return false;
-  const vari=vnoise(u/87,v/80,7051),lymph=sstep(195,79,depth+91*(vari-0.5)),
-    fiber=sstep(80,16,depth+64*(vnoise(u/112,v/147,7052)-0.5)),
+  tbLayers(u,v);
+  const vari=tbVa,lymph=tbLy,fiber=tbFi,density=tbLymphs(),
     nec=sstep(43,-23,live+0.23*px*(vari-0.5));
   gLab=tbLabel+(nec>0.5?'caseous necrosis':fiber>0.5?'fibrous rim':
     lymph>0.5?'lymphocytic cuff':'epithelioid histiocytes');
   const giant=px<31&&depth>99&&live>0&&tbGiant(u,v);
   if(nec<1){
-    if(lymph<1)tbHistiocytes(u,v,px,giant);
+    if(lymph<1)tbHistiocytes(u,v,px,giant,1-lymph);
     if(lymph>0){
       const e=oE,h=oH;oE=0;oH=0;
-      const density=(0.60+0.39*vari)*(1-0.81*fiber)*sstep(3,18,depth);
       if(fiber>0){
-        fibro(x,y,px,0.68,7053);
-        oE*=fiber;oH*=fiber
+        if(px<CELL_PX)cellEdge=true;   // (the fibroblasts at both borders of the rim are whole)
+        nM=0;fibro(x,y,px,0.68,7053);
+        oE*=fiber;oH*=mx(fiber,px<5?nM:0)
       }
-      cellsN(u,v,px,7.36,density,3.12,2.48,0.14,7054);
+      cellsBy(u,v,px,7.36,density,3.12,2.48,0.14,7054,tbLymphocyte,1/lymph);
       oE=mix(e,oE+0.298*(1-fiber),lymph);
       // Preserve the light that passes between nuclei at low power.
       if(stainMode==='afb')oH*=1-0.23*sstep(0.48,4,px);

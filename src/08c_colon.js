@@ -15,9 +15,9 @@ function colicTumour(){
     {path,primary:true,rough:430})));
   // Hilum towards the mesenteric root, afferent lymphatics from the bowel.
   function node(x,y,a,b,ang,tx,ty,u,v,pattern){
-    const name='Middle colic lymph node',s=sin(ang),c=cos(ang);
-    NEW(add(name,EL(tx,ty,u,v,ang,0.65),0.31,crcMass,{path:'colon',rough:90,pattern}));
-    NEW(add(name,EL(x,y,a,b,ang,1.7),0,lymphNode,{hil:[x+b*s,y-b*c,-s,c]}))}
+    const name='Middle colic lymph node',s=sin(ang),c=cos(ang),
+      mass=NEW(add(name,EL(tx,ty,u,v,ang,0.65),0.42,crcMass,{path:'colon',pattern,room:crcSpare,share:crcShare}));
+    mass.host=NEW(add(name,EL(x,y,a,b,ang,1.7),0,lymphNode,{hil:[x+b*s,y-b*c,-s,c],guest:mass}))}
   node(-52,664.2,3.12,2.42,0.67,-52.47,664.87,2.28,1.30,0.51);
   node(-43.8,655.9,2.48,1.91,0.85,-44.5,656.47,1.32,0.73,0.37);
   return primaries
@@ -52,7 +52,9 @@ function earlyColon(x,y,px,d,o){
   if(g<floor){
     const rim=earlyRim(v,h);
     if(depth<rim&&abs(q)>=356){
-      adenomaGlands(x,y,px,depth,q,rim,earlyWarp(q,v),v<0?-2136:2136,v,grade)
+      const near=depth<(px<5?230:130)&&px<16,a=near?earlyRise(v+3):0,b=near?earlyRise(v-3):0;
+      adenomaGlands(x,y,px,depth,q,rim,earlyWarp(q,v),v<0?-2136:2136,v,grade,
+        depth<130?(a-b)/6:0,near&&px<5?(earlyRim(v+3,a)-earlyRim(v-3,b))/6:0)
     }else if(!earlyProfiles(x,y,px,o)){
       adenomaLamina(x,y,px,v,depth,rim,0,crcRoom,v)
     }
@@ -100,11 +102,11 @@ function earlyRise(v){
 function earlyWarp(q,v){return sstep(356,580,abs(q))*sstep(0,245,2145-abs(v))}
 function earlyRoom(v,g){
   const h=earlyRise(v),d=g+h,rim=earlyRim(v,h),q=v*(2136/2145);
-  if(abs(v)>=2145)return cryptRoom(49335+v,g,520,true);
+  if(abs(v)>=2145)return cryptRoom(49335+v,g,520);
   const room=earlyFloor(v)-g;
   if(d>=rim||abs(q)<356)return room;
-  const tube=adenomaTube(mix(q,adenomaQ(q,d),earlyWarp(q,v)),d,rim);
-  return mn(room,sMin(tube,d,24)-26)
+  const tube=adenomaTube(mix(q,adenomaQ(q,d),earlyWarp(q,v)),d,rim),lean=d<130?(earlyRise(v+3)-earlyRise(v-3))/6:0;
+  return mn(room,sMin(tube,d/hyp(1,lean),24)-26)
 }
 function earlyRim(v,h){
   const cap=377+73*sin(v/157)+52*cos(v/92);
@@ -414,7 +416,8 @@ function crcLipGlands(x,y,px,u,depth,o,rim){
   const lower=u<45000,edge=rim<300?(lower?42542:50196):(lower?35600:54468),
     length=440-86*sstep(325,15,rim),grade=crcLipGrade(u,rim),detail=detL(px,8,58);
   if(grade<0.1&&depth<length){
-    adenomaGlands(x,y,px,depth,u,length,sstep(0,rim<300?295:173,abs(u-edge)),edge,undefined,grade);
+    const a=c01((325-rim)/310);
+    adenomaGlands(x,y,px,depth,u,length,sstep(0,rim<300?295:173,abs(u-edge)),edge,undefined,grade,0,(lower?-1.66:1.66)*a*(1-a));
     if(gLab==='Tubular adenoma · lamina propria')crcBasalStroma(x,y,px,mx(depth-length,-1.55*rim),1)
   }else if(detail){
     const best=crcLipField(x,y,u,depth,rim,grade);
@@ -478,12 +481,14 @@ function crcBranchWall(x,y,px,o,best,invasive){
 }
 function crcMass(x,y,px,d,o){
   crcEnter(o);
+  if(o.host)return crcNodal(x,y,px,o);
   const t=crcArc(x,y,d,o),depth=d< -0.8?800:crcEdge(x,y,d,o,t);
   if(o.primary&&depth<620&&(t>33.1&&t<36.2||t>53.92&&t<56.48)){
     const r=crcShoulder(x,y,px,o,t,depth);
     if(r)return r>0
   }
   if(o.primary&&depth> -172&&depth<36&&!crcLip(t)&&crcReaction(x,y,px,o,depth,false))return;
+  if(depth> -26&&depth<9&&px<CELL_PX)cellEdge=true;   // (no cell of either side is cut)
   if(depth<0)return false;
   if(o.primary&&depth<770&&t>35.6&&t<54.468){
     const u=1000*t,rim=mx(42542-u,u-50196);
@@ -494,6 +499,9 @@ function crcMass(x,y,px,d,o){
   if(o.centre&&hyp(x+92700,y-578500)<1900+1450*(vnoise(x/1640,y/1640,2005)-0.5)+380*(vnoise(x/350,y/350,2006)-0.5)){
     crcDebris(x,y,px);
     gLab='Metastatic adenocarcinoma · central necrosis';return}
+  crcGrowth(x,y,px,o,depth)
+}
+function crcGrowth(x,y,px,o,depth){
   const label=o.primary?'Invasive adenocarcinoma':'Metastatic adenocarcinoma';
   const crowd=crcCrowd(x,y);
   const detail=det(px,12,95);
@@ -517,6 +525,136 @@ function crcMass(x,y,px,d,o){
   oH=mix(H,oH,detail)-0.05*detail*(1-detail);
   oE=mix(E,oE,detail);
   oY=mix(0.022,oY,detail)
+}
+// ----- nodal deposits -----
+// A deposit replaces lymphoid tissue along a lobulated front that wraps the
+// outermost glands. Some lie right beside the lymphocytes. Collagen frays into
+// the node, whose own lymphocytes thin out in the stroma. Each cell of either
+// side is kept or left out at its center, so none ends at the front.
+let crcUnion=1e3,crcMatrix=false,crcNative=false;
+function crcLobes(x,y,o){
+  const X=x/1000,Y=y/1000;
+  return sMin(-1000*sdf(o.sh,X,Y)+330*(vnoise(x/690,y/690,2161)-0.5)+170*(vnoise(x/270,y/270,2162)-0.5)+
+    52*(vnoise(x/96,y/96,2163)-0.5),-1000*sdf(o.host.sh,X,Y)-235,80)
+}
+// Does the gland of this cell of the lattice belong to the deposit? Its center decides.
+function crcMember(i,j){
+  const F=crcCache.members||(crcCache.members=new Float64Array(320).fill(NaN)),k=5*((i&7)+((j&7)<<3));
+  if(F[k]!==i||F[k+1]!==j){
+    const h=hi(i,j,2019),u=142*(i+0.5+0.93*((h&65535)/65536-0.5)),v=142*(j+0.5+0.93*((h>>>16)/65536-0.5)),
+      y=v-crcShear(u,2018);
+    F[k]=i;F[k+1]=j;F[k+2]=u;F[k+3]=v;F[k+4]=crcLobes(u-crcShear(y,2017),y,crcHost)>18?1:0
+  }
+  return k
+}
+function crcHolds(i,j){const k=crcMember(i,j);return crcCache.members[k+4]>0}
+// Distance (µm) inside the front. crcUnion measures from the outer border of
+// the cells that hold a gland, halfway to the nearest cell without one.
+// It is smooth, so work it out every 4 µm and interpolate. Every cell asks in this
+// way, and gets the same answer at any magnification. Coarse samples ask directly.
+// The node and the stroma both ask about the same point: remember the last one.
+let crcFX=NaN,crcFY=NaN,crcFO=null,crcFF=0,crcFU=0;
+function crcFrontier(x,y,o,direct=false){
+  if(x!==crcFX||y!==crcFY||o!==crcFO){
+    crcFX=x;crcFY=y;crcFO=o;
+    if(direct){crcFF=crcGauge(x,y,o);crcFU=crcUnion}
+    else{
+      const i=floor(x/4),j=floor(y/4),a=x/4-i,b=y/4-j,p=crcPost(i,j),q=crcPost(i+1,j),r=crcPost(i,j+1),s=crcPost(i+1,j+1),F=crcCache.posts,
+        m=(1-a)*(1-b),n=a*(1-b),t=(1-a)*b,w=a*b;
+      crcFF=m*F[p]+n*F[q]+t*F[r]+w*F[s];crcFU=m*F[p+1]+n*F[q+1]+t*F[r+1]+w*F[s+1]
+    }
+  }
+  crcUnion=crcFU;return crcFF
+}
+function crcPost(i,j){
+  const F=crcCache.posts||(crcCache.posts=new Float32Array(8192).fill(NaN)),k=4*((i&255)+((j&7)<<8));
+  if(F[k+2]!==i||F[k+3]!==j){F[k]=crcGauge(4*i,4*j,crcHost);F[k+1]=crcUnion;F[k+2]=i;F[k+3]=j}
+  return k
+}
+// Centers of the 25 cells about cell i,j, and whether each holds a gland. The nearest come first.
+function crcRing(i,j){
+  const R=crcCache.rings||(crcCache.rings=new Float64Array(64*77).fill(NaN)),k=77*((i&7)+((j&7)<<3));
+  if(R[k]!==i||R[k+1]!==j){
+    const all=[],far=q=>hyp(q[0]-142*(i+0.5),q[1]-142*(j+0.5));
+    for(let n=0;n<25;n++){const m=crcMember(i-2+n%5,j-2+(n/5|0));all.push(crcCache.members.slice(m+2,m+5))}
+    all.sort((p,q)=>far(p)-far(q)).forEach((q,n)=>R.set(q,k+2+3*n));
+    R[k]=i;R[k+1]=j
+  }
+  return k
+}
+function crcGauge(x,y,o){
+  const e=crcLobes(x,y,o);
+  if(e< -150){crcUnion=-1e3;return e+80}
+  if(e>330){crcUnion=1e3;return e-110}
+  crcWarp(x,y);
+  const a=crcWA,b=crcWB,k=crcRing(floor(a/142),floor(b/142)),R=crcCache.rings;
+  let near=1e3,far=1e3,nearest=1040*1040,farthest=nearest;
+  // Centers more than 40 µm beyond the nearest of their kind have no say.
+  for(let n=k+2;n<k+77;n+=3){
+    const u=a-R[n],v=b-R[n+1],q=u*u+v*v;
+    if(R[n+2]){if(q<nearest){near=sMin(near,sqrt(q),40);nearest=(near+40)*(near+40)}}
+    else if(q<farthest){far=sMin(far,sqrt(q),40);farthest=(far+40)*(far+40)}
+  }
+  crcUnion=0.5*(far-near);
+  const n=vnoise(x/150,y/150,2164);
+  return crcUnion+5+38*n*n+17*(vnoise(x/33,y/33,2167)-0.5)
+}
+// The share of the node's lymphocytes that remain, f µm inside the front. Past
+// a varying distance the few that belong to the stroma take over.
+// crcPast: how far the point lies past the last of them.
+let crcPast=0;
+function crcThin(x,y,f){
+  const n=vnoise(x/270,y/270,2165),fall=15+60*n*n,z=f+24*(vnoise(x/17,y/17,2166)-0.5);
+  crcPast=z-fall;
+  return z>fall?0:mx(0.14,sstep(fall,-3-0.13*fall,z))
+}
+function crcSpare(o,x,y){crcEnter(o);return -crcFrontier(x,y,o,!secFibre)}   // (from 4 µm per pixel on every point asks for itself)
+// Leave a lymphocyte out where it would overlap a gland or a nest.
+let crcNat=null;
+function crcShare(o,i,j,x,y){
+  crcEnter(o);
+  const F=crcNat||(crcNat=crcSlots('native',3)),k=crcKey(i,j)*3;
+  if(F[k]!==i||F[k+1]!==j){
+    const f=crcFrontier(x,y,o);
+    F[k]=i;F[k+1]=j;F[k+2]=f< -60?1:crcThin(x,y,f);
+    if(f> -4&&F[k+2])for(let n=0;n<7;n++){
+      const r=n?3.1:0,s=crcAt(x+r*cos(n*PI/3),y+r*sin(n*PI/3));
+      if(s!==5&&s!==8)F[k+2]=0
+    }
+  }
+  return F[k+2]
+}
+function crcNodal(x,y,px,o){
+  const f=crcFrontier(x,y,o,px>=4&&!crcAsk);
+  if(crcAsk){
+    if(f<0)crcSays=8;
+    else crcGland(x,y,px,o,1e3,'',crcCrowd(x,y));
+    return
+  }
+  if(f< -60)return false;
+  // A lymphocyte that stands may reach a little past the last of the share.
+  const share=crcThin(x,y,f)||(px<CELL_PX&&crcPast<16?0.14:0),
+    k=f>32?1:f< -39?0:sstep(-21,14,f+21*(vnoise(x/8,y/8,2168)-0.5)+15*(vnoise(x/27,y/27,2169)-0.5));
+  if(share===1&&!k)return false;
+  let own=0,H=0,E=0,Y=0,R=0,label='';
+  if(k||!share){
+    crcMatrix=false;crcNative=share>0;
+    crcGrowth(x,y,px,o,1e3);
+    crcNative=false;
+    if(!share)return;
+    // Epithelium and lumens cover the node. Collagen mingles with it.
+    own=crcMatrix?0:det(px,12,95);
+    if(own===1&&f>=0)return;
+    H=oH;E=oE;Y=oY;R=oR;label=gLab;
+    oH=oE=oY=oR=0
+  }
+  LY.share=share;
+  lymphNode(x,y,px,sdf(o.host.sh,x/1000,y/1000),o.host);
+  LY.share=1;
+  if(!k)return;
+  const w=mix(k,1,own);
+  oH=H*w+oH*(1-own);oE=mix(oE,E,w);oY=mix(oY,Y,w);oR=mix(oR,R,w);
+  if(f>=0)gLab=label
 }
 // Dirty necrosis in dilated lumina. Fibrinous pink debris, clumps of
 // karyorrhectic dust and occasional outlines of larger dying cells.
@@ -547,6 +685,12 @@ function crcDebris(x,y,px){
 // At the advancing edge keep a gland only where its own centre lies in
 // the lesion. Leave a cuff of reactive stroma between it and the host.
 function crcShear(z,k){return 48*sin(z/116+k)+24*(vnoise(z/89,1,k)-0.5)}
+// Front and glands ask about the same point, and a row of samples has its first shear in common.
+let crcWX=NaN,crcWY=NaN,crcWS=0,crcWA=0,crcWB=0;
+function crcWarp(x,y){
+  if(y!==crcWY){crcWY=y;crcWX=NaN;crcWS=crcShear(y,2017)}
+  if(x!==crcWX){crcWX=x;crcWA=x+crcWS;crcWB=y+crcShear(crcWA,2018)}
+}
 function crcCrowd(x,y){return vnoise(x/460,y/460,2007)}
 // Stretch the gland field across the primary, then bend neighbouring
 // tubules along a common axis. Preserve the solid deep front, the nodes
@@ -562,8 +706,8 @@ function crcCentre(){
   crcCX=a-crcShear(crcCY,2017)
 }
 function crcField(x,y,crowd){
-  const a=x+crcShear(y,2017),b=y+crcShear(a,2018),
-    primary=gPl===1&&b>667450&&a< -53700,
+  crcWarp(x,y);
+  const a=crcWA,b=crcWB,primary=gPl===1&&b>667450&&a< -53700,
     u=primary?-53700+(a+53700)*0.634:a,v=primary?b+crcBend(u):b;
   unitBorder(u,v,142,0.93,2019,primary?31:43,1);
   const gap=mx(0.5,3.2+14*h2(vI,vJ,2020)-36*(crowd-0.5));
@@ -586,20 +730,23 @@ function crcPattern(x,y,o){
 }
 function crcStroma(x,y,px,crowd,label){
   if(crcAsk){crcSays=5;return}
+  crcMatrix=true;
   const z=1-det(px,0.7,3.8),H=oH;
   fibro(x,y,px,(0.41+0.17*(1-crowd))*(1-0.038*z),2021);
   if(px<1.5){
     // Leave out a fibroblast that fibro() has drawn across an edge.
     if(vF<8.5&&h2(vI,vJ,910)<0.45&&!crcSpindle(vI,vJ,x-vDx,y-vDy))oH=H;
     oH+=crcDots(x,y,px,0)
-  }else cellsN(x,y,px,10.5,0.33,2.8,2.08,0.23,2022);
+  }else if(!crcNative)cellsN(x,y,px,10.5,0.33,2.8,2.08,0.23,2022);
   oH*=1-0.23*z;oY+=0.008*z;
   gLab=label+' · desmoplasia'
 }
 function crcGland(x,y,px,o,depth,label,crowd){
   const basal=crcField(x,y,crowd),k=(2019&15)*80;
   let early=false;
-  if(o.primary||depth<410){
+  if(o.host){
+    if(!crcHolds(vI,vJ))return crcStroma(x,y,px,crowd,label)
+  }else if(o.primary||depth<410){
     crcCentre();
     const b=crcCY,c=crcCX;
     if(depth<410||o.primary&&(c< -56800||b>678100)&&depth<740){
@@ -621,7 +768,7 @@ function crcGland(x,y,px,o,depth,label,crowd){
     // solid area still forms cohesive nests, without the primary's buds.
     const p=crcPattern(sides[k+78],sides[k+79],o)+0.26*(h2(vI,vJ,2100)-0.5);
     if(p>0.75){
-      if(crcNest(x,y,basal,true)<=0)return crcStroma(x,y,px,crowd,label);
+      if(crcNest(x,y,basal,true)<=0||o.host&&crcUnion<4)return crcStroma(x,y,px,crowd,label);
       gLab=label+' · poorly differentiated nest';
       return crcAnaplasia(x,y,px,0,true)
     }
@@ -667,7 +814,7 @@ function crcEnter(o){
   crcHost=o;
   if(!crcCache){
     crcCache={};
-    retainGeometry(o.path,()=>{crcHost=crcCache=crcLists=null})
+    retainGeometry(o.path,()=>{crcHost=crcCache=crcLists=crcNat=null})
   }
   for(const key in crcCache)crcCache[key].fill(NaN);
   crcLists=[[],[],[],[]]
@@ -675,14 +822,14 @@ function crcEnter(o){
 function crcSlots(key,size){return crcCache[key]||(crcCache[key]=new Float64Array(1024*size).fill(NaN))}
 function crcKey(i,j){return (i&127)+((j&7)<<7)}
 // 0-3 a glandular lining (see crcCells), 4 a tumour bud, 5 reactive stroma,
-// 6 dirty necrosis, 7 lamina propria, 10-13 solid or cribriform tumour,
+// 6 dirty necrosis, 7 lamina propria, 8 lymphoid tissue, 10-13 solid or cribriform tumour,
 // -1 other tissue or an empty lumen.
 function crcAt(x,y){
-  const H=oH,E=oE,Y=oY,R=oR,K=oK,lab=gLab,org=gOrg,join=crcJoin,o=crcHost,d=sdf(o.sh,x/1000,y/1000);
+  const H=oH,E=oE,Y=oY,R=oR,K=oK,lab=gLab,org=gOrg,join=crcJoin,rim=crcUnion,o=crcHost,d=sdf(o.sh,x/1000,y/1000);
   crcAsk=true;crcSays=-1;
   if(d<o.ext)o.fn(x,y,4,d,o);
   crcAsk=false;
-  oH=H;oE=E;oY=Y;oR=R;oK=K;gLab=lab;gOrg=org;crcJoin=join;
+  oH=H;oE=E;oY=Y;oR=R;oK=K;gLab=lab;gOrg=org;crcJoin=join;crcUnion=rim;
   return crcSays
 }
 function crcClear(x,y,r,kind){
@@ -805,7 +952,7 @@ function crcDots(x,y,px,kind){
         F[k+5]=cos(t);F[k+6]=sin(t);
         for(let n=0;n<4&&!F[k+4];n++){
           const h=hi(i,j,n?2150+n:kind?2014:2022),u=size*(i+0.5+jit*((h&65535)/65536-0.5)),v=size*(j+0.5+jit*((h>>>16)/65536-0.5));
-          if(crcClear(u,v,1.08*r,kind?6:5)){F[k+2]=u;F[k+3]=v;F[k+4]=r}
+          if(crcClear(u,v,1.08*r,kind?6:5)&&(kind||!crcHost.host||!crcThin(u,v,crcFrontier(u,v,crcHost)-3))){F[k+2]=u;F[k+3]=v;F[k+4]=r}
         }
       }
     }
@@ -876,7 +1023,7 @@ function crcSolidFit(F,k,i,j,form){
   if(deep<=0)return;
   // Draw in the few whose outline would still reach over an edge. Look at both
   // ends and flanks and, except deep inside, between them.
-  const a=h2(i,j,2103)*PI,c=cos(a),s=sin(a),z=h2(i,j,2104),looks=deep>3?4:8;
+  const a=h2(i,j,2103)*PI,c=cos(a),s=sin(a),z=h2(i,j,2104),looks=deep>3&&!crcHost.host?4:8;
   for(let q=1;q>0.76;q-=0.08){
     const l=q*(4.5+1.52*z),w=q*(3.25+0.98*z);
     let n=0;
@@ -928,7 +1075,8 @@ function crcLumen(x,y,edge){
   return sMin(r-vF,edge-18,10)
 }
 function crcCribriform(x,y,px,crowd,label,met=false){
-  const edge=crcBridge(x,y,met);
+  let edge=crcBridge(x,y,met);
+  if(crcHost.host)edge=mn(edge,crcUnion-4);
   if(edge<=0)return crcStroma(x,y,px,crowd,label);
   const lumen=crcLumen(x,y,edge);
   if(lumen>0){

@@ -138,9 +138,11 @@ function bccStroma(x,y,px,a,b,r,roof,list){
   }
   const zone=sstep(110,31,r),mucin=zone*(0.63+0.37*vnoise(a/67,b/85,9349));
   gLab='Basal cell carcinoma · mucinous stroma';
+  const edge=sstep(0,7,r-gap);
+  if(px<CELL_PX&&r<gap+12)cellEdge=true;
   fibro(x,y,px,mix(mix(0.46,0.74,sstep(50,260,roof)),0.16,mucin),9350);
-  oH+=mucin*(0.18+0.061*det(px,1,8)*vnoise(a/9,b/8,9351));
-  if(r<gap+7)oH*=sstep(0,7,r-gap);
+  if(px>=CELL_PX)oH*=edge;
+  oH+=edge*mucin*(0.18+0.061*det(px,1,8)*vnoise(a/9,b/8,9351));
   // Admit whole lymphocytes. Both the probability of a lymphocyte
   // and its clearance from the nearest cleft belong to its centre.
   const w=det(px,1.5,6);

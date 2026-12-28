@@ -4,11 +4,30 @@ function tropBendY(x,y){return 27*vnoise(x/81,y/92,9905)+1.36*speck(y/15,x/15+31
 // Implantation-site intermediate trophoblast has abundant cytoplasm. The
 // chorionic-type cells of ETT are smaller, more uniform and closely packed.
 // Warp the entire cell lattice, including the nuclei and their stain masks.
-function trophoblastCells(x,y,px,kind,room){
+// tropCell finds the cell at a point: its place in the lattice (tcI, tcJ), the
+// point as seen from its middle (tcX, tcY, tcF away) and how far inside its
+// outline (tcS). tropMiddle: where that middle lies on the slide.
+let tcA=0,tcB=0,tcI=0,tcJ=0,tcX=0,tcY=0,tcF=0,tcS=0,tmX=0,tmY=0;
+function tropCell(x,y,kind){
+  const size=kind==='eps'?27:kind==='ett'?15.6:22.7;
+  tcA=x+tropBendX(x,y);tcB=y+tropBendY(x,y);
+  unitBorder(0.8*tcA-0.6*tcB,0.6*tcA+0.8*tcB,size,0.67,kind==='eps'?9901:kind==='ett'?9902:9903,0.305*size,1);
+  tcI=vI;tcJ=vJ;tcX=vDx;tcY=vDy;tcF=vF;tcS=vBS
+}
+function tropMiddle(x,y){
+  const A=tcA-0.8*tcX-0.6*tcY,B=tcB+0.6*tcX-0.8*tcY;
+  let X=A,Y=B;   // (a start that no point of the cell changes)
+  for(let n=0;n<10;n++){const p=A-tropBendX(X,Y);Y=B-tropBendY(X,Y);X=p}
+  tmX=X;tmY=Y
+}
+// room: um from the point to where these cells end. space: if the caller has
+// already found the cell and knows that it stands whole, the radius that its
+// nucleus may have.
+function trophoblastCells(x,y,px,kind,room,space=0){
   const eps=kind==='eps',ett=kind==='ett',hpl=stainMode==='hpl',hcg=stainMode==='hcg'&&!eps,
     p63=stainMode==='p63'&&ett,ki=stainMode==='ki67'&&!eps,
     w=det(px,1.23,ett?5:7),detail=detL(px,2,ett?9:13),
-    field=vnoise(x/217,y/180,9900)-0.5;
+    field=0.68*(vnoise((0.83*x+0.55*y)/263,(0.83*y-0.55*x)/174,9900)-0.5)+0.61*(vnoise((0.42*x-0.91*y)/121,(0.42*y+0.91*x)/139,9919)-0.5);
   gLab=eps?'EPS · implantation-site trophoblast':ett?'ETT · chorionic-type trophoblast':'PSTT · implantation-site trophoblast';
   // Fit the mean light at 0.35 µm/pixel separately for each stain.
   // Cytoplasmic DAB leaves dark nuclei. Nuclear DAB masks the counterstain.
@@ -19,21 +38,17 @@ function trophoblastCells(x,y,px,kind,room){
   if(!M)oY+=0.019*(1-w);
   mitRoom=room;
   if(!detail)return;
-  const size=eps?27:ett?15.6:22.7,seed=eps?9901:ett?9902:9903,
-    a=x+tropBendX(x,y),b=y+tropBendY(x,y);
-  unitBorder(0.8*a-0.6*b,0.6*a+0.8*b,size,0.67,seed,0.305*size,1);
-  const i=vI,j=vJ,cx=vDx,cy=vDy,far=vF,side=vBS,
+  const size=eps?27:ett?15.6:22.7,seed=eps?9901:ett?9902:9903;
+  if(!space)tropCell(x,y,kind);
+  const i=tcI,j=tcJ,cx=tcX,cy=tcY,far=tcF,side=tcS,
     q=h2(i,j,9906),z=h2(i,j,9907),t=h2(i,j,9908),cycling=h2(i,j,9909),
-    reach=cellInr(i,j,size,0.67,seed)-0.74,
+    reach=mn(cellInr(i,j,size,0.67,seed)-0.74,space||99),
     multi=!ett&&reach>7.55&&z<(eps?0.49:0.067);
   // Mitoses are scarce in both tumors, more so in PSTT.
   let divides=!eps&&!multi&&t>0.09&&reach>3.65&&(ett?cycling>0.0047&&cycling<0.0056:cycling<0.0007);
   if(divides){
-    // Find the middle of the cell on the slide.
-    const A=a-0.8*cx-0.6*cy,B=b+0.6*cx-0.8*cy;
-    let X=x+A-a,Y=y+B-b;
-    for(let n=0;n<6;n++){const p=A-tropBendX(X,Y);Y=B-tropBendY(X,Y);X=p}
-    divides=mitosisFits(X,Y,2*(i+65536+131072*(j+65536))+(ett?1:0),ett?6:7.4)
+    tropMiddle(x,y);
+    divides=mitosisFits(tmX,tmY,2*(i+65536+131072*(j+65536))+(ett?1:0),ett?6:7.4)
   }
   // A dividing cell is round. Its corners draw back from the neighbors.
   const border=mn(room,divides?sMin(side,mx(0.53*size,1.29*(reach+0.74))-far,2.4):side),cleft=sstep(0.74,-0.49,border),rim=line(abs(border-0.92),0.52,px),
@@ -45,7 +60,7 @@ function trophoblastCells(x,y,px,kind,room){
   if(!w)return;
   const pos=p63?h2(i,j,9910)<0.944:ki&&cycling<(ett?0.204:0.147);
   let nucleus=0,cover=0,nucleolus=0;
-  if(t>0.09&&room>0.25){
+  if(t>0.09&&(space||room>0.25)){
     const angle=TAU*h2(i,j,9911),c=cos(angle),s=sin(angle),
       u=cx*c+cy*s,v=cy*c-cx*s;
     if(multi){
@@ -85,7 +100,7 @@ function trophoblastCells(x,y,px,kind,room){
   }
   // Soften cells against a fascicle or vessel. The same coverage limits
   // the nuclear counterstain, cytoplasmic hPL and nuclear markers.
-  const edge=divides?1:sstep(0.25,4.9,room),m=cover*edge;
+  const edge=divides||space?1:sstep(0.25,4.9,room),m=cover*edge;
   oH=mix(H,0.059+0.043*(1-q)+nucleus*edge*(1-0.196*sstep(0.56,1.55,px)),w)
     -(p63?0.21:hpl&&!ett?0:ki?0.12:0.064)*w*(1-w);
   oE+=w*(0.72*nucleolus*edge-0.216*m);

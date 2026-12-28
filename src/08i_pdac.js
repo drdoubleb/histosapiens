@@ -69,7 +69,10 @@ function pdacInvades(x,y,o){
   return pdacDepth(u,v,sdf(o.sh,u/1000,v/1000))>0
 }
 function pdacMass(x,y,px,d,o){
-  if(d> -0.68&&!pdacInvades(x,y,o))return false;
+  if(d> -0.68){
+    if(!pdacInvades(x,y,o))return false;
+    if(px<CELL_PX)cellEdge=true   // (no cell of the stroma is cut by an acinus)
+  }
   // Cell-rich tongues alternate with hypocellular collagenous scar.
   const den=pdacCrowd(x,y);
   const w=detL(px,12,130);
@@ -169,7 +172,7 @@ function pdacDetail(x,y,px,den,room,o){
           F[k+2]=pdacEdge(a,b,o)< -4.05?mn(2.35+0.63*h2(i,j,3718),cellInr(i,j,10.2,0.83,3716)):0
         }
         const r=F[k+2];
-        if(r)h=nucl(u,v,r,r*0.91,1,0,px,2.27,0.2)
+        if(r&&(!cellEdge||x!==gX||cellAsk(i,j,3716,u,v,r,r,1,0)))h=nucl(u,v,r,r*0.91,1,0,px,2.27,0.2)
       }
     }
     oH+=mix(0.137*occ,h*(1-0.13*sstep(0.5,2,px)),w);

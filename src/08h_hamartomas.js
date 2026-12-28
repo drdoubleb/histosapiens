@@ -51,45 +51,52 @@ function thyroidNodules(x,y,px,gap){
 // Lhermitte–Duclos disease. Follow the actual pial outline through
 // successive folds in one hemisphere. Widen the granular layer inwards
 // at the expense of the medullary core, preserving the fissures.
+let dfCov=0;   // how far the point just drawn lies in a cell of the lesion
+function dysplasticSpread(x,y){return sstep(0,3800,x-31300+0.11*(y-125000)+1630*(vnoise(x/4100,y/3400,1660)-0.5))}
 function dysplasticFolia(x,y,px,um,o){
-  const shift=x-31300+0.11*(y-125000)+1630*(vnoise(x/4100,y/3400,1660)-0.5);
-  if(shift<=0||um>1100)return false;
-  // Fade through a short transition at the medial border. No normal
-  // Purkinje row under the affected molecular layer.
-  const load=sstep(0,3800,shift);
-  if(load<1){
-    cerebellarLayers(x,y,px,um,o);
-    const e=oE,h=oH,k=oY,label=gLab;oE=0;oH=0;oY=0;
-    dysplasticCortex(x,y,px,um,o);
-    oE=mix(e,oE,load);oH=mix(h,oH,load);oY=mix(k,oY,load);if(load<0.5)gLab=label
-  }else dysplasticCortex(x,y,px,um,o);
+  const spread=um>1020?0:dysplasticSpread(x,y),load=spread*sstep(1020,845,um);
+  if(!load)return false;
+  if(px<CELL_PX)cellEdge=true;
+  if(load>=1){dysplasticCortex(x,y,px,um,o,1,1);return true}
+  // Towards the medial border and the white matter only the ground
+  // blends. Granule cells, Purkinje cells and glia give way one by one
+  // to ganglion cells, which leave out any cell they would cover in part.
+  natGround(px,1-load);
+  cerebellarLayers(x,y,px,um,o);
+  const left=natShare(px,1-load),e=oE,h=oH,k=oY,label=gLab,seen=cellSeen;
+  oE=oH=oY=0;cellSeen=false;
+  dysplasticCortex(x,y,px,um,o,spread,load);
+  const w=mx(dfCov,1-left);
+  if(seen&&dfCov<0.5)cellSeen=true;
+  oE=mix(e,oE,w);oH=mix(h,oH,w);oY=mix(k,oY,w);if(w<0.5)gLab=label;
   return true
 }
-function dysplasticCortex(x,y,px,um,o){
+// spread: how far the lesion has replaced the folia here. load: the same
+// less what is left out towards the white matter.
+function dysplasticCortex(x,y,px,um,o,spread,load){
+  const few=mix(1,load,det(px,1.4,5.5));
   if(um<322){
     // Abnormal fibres run through the molecular layer parallel to the pia.
     gLab='Dysplastic folium · molecular layer';
     const q=um+17*vnoise(x/80,y/85,1661)+8*vnoise(x/32,y/29,1662);
     oE+=0.325+det(px,0.85,5)*(0.063*sin(q*1.43)+0.042*sin(q*2.34));
     oH+=0.026;
-    // A nucleus that the pia would cut is left out.
-    if(um<18&&px<5.5){voro(x,y,26,0.9,1663);if(vF<3.4&&h2(vI,vJ,1664)<0.43&&cblUm(x-vDx,y-vDy,o)<15)return}
-    cellsN(x,y,px,26,0.43,2.34,1.86,0.2,1663);return}
-  if(um>1020){whiteM(x,y,px);return}
-  const w=detL(px,3,24),edge=sstep(321,363,um)*sstep(1020,845,um);
+    dfCov=cellsN(x,y,px,26,0.43*few,2.34,1.86,0.2,1663);return}
+  const w=detL(px,3,24),edge=sstep(321,363,um),tE=mix(0.325,0.396,edge),tH=mix(0.04,0.113,edge);
   gLab='Dysplastic folium · expanded granular layer';
   // A fine neuropil crossed by glial nuclei and large, variably sized
   // ganglion cells with pale nuclei, distinct nucleoli and Nissl clumps.
-  let E=0.396,H=0.113;
+  let E=tE,H=tH;
+  dfCov=0;
   if(w>0){
-    E=0.394;H=0.042;
+    E=mix(0.325,0.394,edge);H=mix(0.04,0.042,edge);
     voro(x,y,36,0.64,1664);
     const z=h2(vI,vJ,1665),t=h2(vI,vJ,1666),a=6*t,r=mn(10+z*8,cellInr(vI,vJ,36,0.64,1664)-0.72),
-      ok=vF<r+2&&h2(vI,vJ,1667)<0.91;
+      q=h2(vI,vJ,1667);
     let m=0;
-    if(ok){
+    if(vF<r+2&&q<0.91){
       const depth=cblUm(x-vDx,y-vDy,o);
-      if(depth>322+r&&depth<1015-r){
+      if(depth>322+r&&depth<1015-r&&q<0.91*sstep(1020,845,depth)*(spread<1?dysplasticSpread(x-vDx,y-vDy):1)){
         const u=vDx*cos(a)+vDy*sin(a),v=vDy*cos(a)-vDx*sin(a),
           b=hyp(u,v*(1.22+0.15*u/r)),grain=secDetail?speck(x/1.9,y/1.9)*secDetail:0,
           dn=hyp(u-0.21*r,v+1.32),rn=mn(5.7+1.6*t,0.54*r),n=aa(rn-dn,px);
@@ -99,14 +106,9 @@ function dysplasticCortex(x,y,px,um,o){
         H=mix(H,mix(0.24+0.36*grain+0.08*z,N,n),m);E=mix(E,mix(0.68,0.22,n),m)
       }
     }
-    if(m<1){const old=oH;cellsN(x,y,px,19,0.49,2.31,1.9,0.29,1668);H+=(oH-old)*(1-m);oH=old}
-    E=mix(0.396,E,w);H=mix(0.113,H,w)
-  }
-  if(edge<1){
-    if(um>845)whiteM(x,y,px);
-    else {oE=0.325;oH=0.04}
-    E=mix(oE,E,edge);H=mix(oH,H,edge);
-    if(um<845||edge>=0.5)gLab='Dysplastic folium · expanded granular layer'
+    dfCov=m;
+    if(m<0.5){const old=oH,n=cellsN(x,y,px,19,0.49*few*edge,2.31,1.9,0.29,1668);H+=(oH-old)*(1-m);oH=old;dfCov=mx(m,n)}
+    dfCov*=w;E=mix(tE,E,w);H=mix(tH,H,w)
   }
   oE=E;oH=H
 }
@@ -454,9 +456,16 @@ function hamartomatousPolyp(x,y,px,g,t){
     if(abs(v-len+132)<len&&gutVenule(v-len+132,a-39*sin(v/167),len,54,px,1692,false)){
       gLab='Hamartomatous polyp · vessel'
     }else{
-      const z=vnoise(x/175,y/175,1695);
-      fibro(x,y,px,mix(0.33,0.16,z),1696);
-      cellsN(x,y,px,9.24,0.32+0.63*z,2.44,2.08,0.25,1697)
+      // Beside the last ordinary crypt the density and tone of the native lamina propria return. A native cell that reaches across the border is left
+      // to the bowel, and none of these reaches out.
+      const q=vnoise(x/175,y/175,1695),e=g>0?neck+156-abs(z):1e9,k=sstep(0,140,e);
+      if(px<CELL_PX){
+        if(e<15){voro(t,g,10.6,0.59,132);if(vF<7.4&&abs(z-vDx)>neck+148.6)return false}
+        cellEdge=true
+      }
+      fibro(x,y,px,mix(0.33,0.16,q),1696);
+      if(k<1){oE=mix(0.3,oE,0.3+0.7*k)}
+      cellsN(x,y,px,9.24,mix(0.56,0.32+0.63*q,k),2.44,2.08,0.25,1697)
     }
   }
   oE=mix(0.211,oE,wo);oH=mix(0.133,oH,wo);oR*=wo;

@@ -108,7 +108,7 @@ function ucScallop(u,v,d,k){
 // has or whether it is drawn at all (ucSpace), and the direction it runs in.
 // block and kind tell the lattices and uses apart, and uc the tumors.
 const ucSeen=new Float64Array(5120).fill(-1),ucSpace=new Float32Array(5120),
-  ucTurnC=new Float32Array(5120),ucTurnS=new Float32Array(5120);
+  ucTurnC=new Float32Array(5120),ucTurnS=new Float32Array(5120),ucInU=new Float32Array(1024),ucInV=new Float32Array(1024),ucInR=new Float32Array(1024);
 let ucNew=false;
 function ucPlace(o,block,kind,i,j){
   const n=1024*block+(i&63)+64*(j&15),key=kind+3*(o.uc+8*(i+32768+65536*(j+32768)));
@@ -124,8 +124,9 @@ function ucBeside(o,n,a,b,d){
 // A nucleus with no room to stand beside the edge lies along it, and in a thin
 // cord along the cord. This finds that direction, in ucRunC and ucRunS, from the
 // clearance around the center (x,y) of the cell, which is e inside the outline.
-// The result is the half-width the nucleus may have, or 0 at a tip.
-function ucEdgeways(o,x,y,e,r,room){
+// The nucleus also draws in from the edge, by ucRunIn, until all of it fits. The
+// result is its half-width, at most wide, or 0 where there is no room for it.
+function ucEdgeways(o,x,y,e,r,wide,fit,room){
   let p=0,q=0,X=0,Y=0;
   for(let k=0;k<4;k++){
     const a=7*cos(k*PI/4),b=7*sin(k*PI/4),m=room(o,x+a,y+b),n=room(o,x-a,y-b),f=k<2?m+n:-m-n;
@@ -133,8 +134,13 @@ function ucEdgeways(o,x,y,e,r,room){
     X+=(m-n)*a;Y+=(m-n)*b
   }
   // (p,q) tells how the clearance curves and (X,Y) how it rises.
-  const l=14*hyp(X,Y)||1,t=0.5*atan2(q-2*X*Y/l,p-(X*X-Y*Y)/l),a=0.85*r*(ucRunC=cos(t)),b=0.85*r*(ucRunS=sin(t));
-  return mn(room(o,x+a,y+b),room(o,x-a,y-b))> -0.3?0.56*(e+3.35):0
+  const l=14*hyp(X,Y)||1,t=0.5*atan2(q-2*X*Y/l,p-(X*X-Y*Y)/l),a=0.85*r*(ucRunC=cos(t)),b=0.85*r*(ucRunS=sin(t)),
+    side=Y*a>X*b?1:-1;
+  for(let w=mn(wide,0.5*(e+fit)+0.1);w>1.5;w*=0.86){
+    const d=mx(0,w+0.4-e),u=x-side*d*ucRunS,v=y+side*d*ucRunC;
+    if(room(o,u,v)>w+0.15&&mn(room(o,u+a,v+b),room(o,u-a,v-b))>0.53*w){ucRunIn=side*d;return w}
+  }
+  return 0
 }
 // High-grade cells. Crowded nuclei differ in size, shape and stain, without
 // a row of umbrella cells. pink rises towards the invading front, where the
@@ -153,25 +159,41 @@ function ucCells(o,u,v,px,margin,room,label,pink){
     fit=cellInr(i,j,ucSize,ucJit,9612),r=mn(fit+0.9*a,4.2+3.3*a),
     grain=speck(u/3.6,v/3.9),round=fit+1.1;
   // A dying cell shrinks to a red body, which needs more room than a nucleus.
-  let dead=kind<0.008&&fit>3.6,h=0,m=0,c=1,s=0,free=r>1.9&&far<(dead?round:kind>0.987?1.17*r:r)+px,wide=r*(0.6+0.36*b),lies=false,divides=false;
+  let dead=kind<0.008&&fit>3.6,h=0,m=0,c=1,s=0,free=r>1.9&&far<(dead?round:kind>0.987?1.17*r:r)+px+(margin<10?3:0),
+    wide=r*(0.6+0.36*b),lies=false,divides=false,nx=dx,ny=dy,scale=1;
   if(free&&margin<44){
     const n=ucPlace(o,0,0,i,j);
     if(ucNew){
       const x=u-dx,y=v-dy,turn=PI*h2(i,j,9617);
       let e=room(o,x,y),c=cos(turn),s=sin(turn);
+      ucInU[n]=ucInV[n]=0;ucInR[n]=1;
       if(e<=0.9*r){
-        e=e>0.8?-ucEdgeways(o,x,y,e,r,room):0;
-        if(e){c=ucRunC;s=ucRunS}
+        e=e> -2?-ucEdgeways(o,x,y,e,r,wide,fit,room):0;
+        if(e){c=ucRunC;s=ucRunS;ucInU[n]=-ucRunIn*s;ucInV[n]=ucRunIn*c}
       }else if(e<27){
-        // The basal cells stand on the connective tissue.
+        // The basal cells stand on the connective tissue. Those at a free
+        // surface reach it with one pole.
         const p=room(o,x+5,y)-e,q=room(o,x,y+5)-e,t=1.5*(b-0.5),l=hyp(p-t*q,q+t*p)||1;
-        c=(p-t*q)/l;s=(q+t*p)/l
+        c=(p-t*q)/l;s=(q+t*p)/l;
+        if(e<r+3.4){
+          const f=r/(hyp(p,q)||1),z=room(o,x-f*p,y-f*q);
+          if(z<0.8){const k=mn(2.6,(0.8-z)*r/mx(1,e-z))/r;ucInU[n]=k*f*p;ucInV[n]=k*f*q}
+        }
+      }
+      if(e&&e<r+3.4){
+        // Its sides can meet the edge, too. It also stays inside its own cell.
+        fitInside(x+ucInU[n],y+ucInV[n],r,(e<0?-e:wide)/r,c,s,(p,q)=>{
+          voro2(p,q,ucSize,ucJit,9612);
+          return vI===i&&vJ===j&&vF2-vF>1.1&&room(o,p,q)>0.25
+        },2.4,0.5*r);
+        if(fitR){ucInU[n]+=fitX;ucInV[n]+=fitY;ucInR[n]=fitR/r}else e=0
       }
       ucSpace[n]=e;ucTurnC[n]=c;ucTurnS[n]=s
     }
-    const e=ucSpace[n];
+    const e=ucSpace[n];scale=ucInR[n];
     dead=dead&&e>round;free=e!==0;c=ucTurnC[n];s=ucTurnS[n];
-    if(e<0){lies=true;wide=mn(wide,-e)}
+    if(e<0){lies=true;wide=-e}
+    nx-=ucInU[n];ny-=ucInV[n]
   }else if(free){const turn=PI*h2(i,j,9617);c=cos(turn);s=sin(turn)}
   if(free){
     if(dead)h=nucl(dx,dy,2.2,1.8,c,s,px,2.95,0.06);
@@ -182,7 +204,7 @@ function ucCells(o,u,v,px,margin,room,label,pink){
       // Keratins leave the chromosomes free.
       if(stainMode==='ck7'||stainMode==='ck20')m=nM
     }else{
-      h=nucl(dx+0.62*speck(u/5.1,v/4.7),dy+0.55*speck(v/5.3,u/4.9),r,wide,c,s,px,
+      h=nucl(nx+0.62*speck(u/5.1,v/4.7),ny+0.55*speck(v/5.3,u/4.9),r*scale,wide*scale,c,s,px,
         1.5+0.95*kind,a>0.45?0.6+0.4*b:0.25+0.4*b);
       m=nM
     }
@@ -281,7 +303,7 @@ function ucCoreNuclei(o,u,v,px,w){
 // distance from the nearest cells. Collagen follows the cords where they
 // are close. Lymphocytes gather in patches. ucBed is the clearance from the
 // lining alone, under which the tissue does not part from the cells.
-let ucBed=0,ucNear=false,ucTight=false,ucRunC=1,ucRunS=0,ucHug=1e3;
+let ucBed=0,ucNear=false,ucTight=false,ucRunC=1,ucRunS=0,ucRunIn=0,ucHug=1e3;
 // Beneath a broad core the reaction fills the whole base.
 function ucBase(g){return 230*sstep(90,10,g)}
 // Whether the reaction around the tumor includes a cell centered here, d away.
@@ -561,7 +583,8 @@ function ucQuietCells(list,k,g,px,d){
 // Lymphocytes, plasma cells and engorged capillaries over a lamina propria
 // already drawn. amt(k) gives their density. clear(k,g) keeps them out of
 // nests.
-function ucInflamed(k,g,px,amt,clear){
+// (nx,ny): the direction into the wall, for cells that must fit whole where the distance along it jumps.
+function ucInflamed(k,g,px,amt,clear,nx,ny){
   const w=det(px,1.4,6),here=amt(k),fade=here*sstep(430,140,g)*sstep(0.28,0.6,vnoise(k/190,g/150,9654));
   oE*=1-0.22*here*vnoise(k/130,g/90,9655);
   // The long axes of the vessels follow the wall.
@@ -580,7 +603,9 @@ function ucInflamed(k,g,px,amt,clear){
   if(vF<5+px&&b>69&&dice<0.78*amt(k-dx)*sstep(430,140,b)*sstep(0.28,0.6,vnoise((k-dx)/190,b/150,9654))&&clear(k-dx,b)< -4){
     const plasma=dice*37%1<0.4,r=mn(2.8,cellInr(i,j,10.6,0.82,9660));
     n=nucl(dx,dy,r,0.93*r,1,0,px,plasma?1.95:2.3,plasma?0.5:0.15);
-    if(plasma&&px<2){
+    const stands=!cellEdge||!nx||hyp(dx,dy)>7||cellAsk(i,j,9660,dx*ny+dy*nx,dy*ny-dx*nx,r,0.93*r,ny,-nx,true);
+    if(!stands)n=nM=0;
+    if(plasma&&px<2&&stands){
       // The cytoplasm of a plasma cell lies to one side of its nucleus.
       const t=TAU*h2(i,j,9662),m=aa(4.3-hyp(dx-2*cos(t),dy-2*sin(t)),px)*(1-nM);
       oE=mix(oE,0.52,m);oH=mix(oH,0.2,m)

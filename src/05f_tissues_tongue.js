@@ -22,7 +22,7 @@ function tgFung(K){ // is the pair of places K taken by one fungiform papilla in
 function tgField(t,h){ // sets tgO, tgV, tgC and which papilla the point belongs to (tgK: 1 filiform, 2 fungiform, 3 circumvallate, 0 none)
   const d=t-tgCV;
   tgKj=1-0.45*sstep(-1500,-900,d)*sstep(tgTip-500,tgTip-1300,t);   // the epithelium between papillae is about half as thick as that of the smooth mucosa either side
-  const J=(330+60*sin(TAU*t/260+3*vnoise(t/700,1,391)))*tgKj;
+  const J=(330+sqWave(t))*tgKj;
   const kk=12*(1-tgKj)/0.45;   // keratin on the surface between the papillae
   let O=-h,V=-h-kk,C=-h-J;tgK=0;tgWt=0;
   if(abs(d)<2600){ // The circumvallate papilla: a broad low dome sunk in the surface, with a trench round it that leans in under its edge.
@@ -49,7 +49,10 @@ function tgField(t,h){ // sets tgO, tgV, tgC and which papilla the point belongs
     if(O<-tgRch){tgO=O;tgV=O;tgC=O;return}   // out in the lumen: the inner shapes are not needed
     for(let i=0;i<n;i+=6){const u=tgB[i+1],A=tgB[i+2];
       if(tgB[i]===1){const r1=tgB[i+3];V=sMax(V,ucap(u,h+60,r1-13,mn(26,r1-20),0.5*A+60),40);C=sMax(C,ucap(u,h+200,mn(70,r1-40),16,0.34*A+184),50)}
-      else{const bx=tgB[i+4];V=sMax(V,bx-3,50);C=sMax(C,bx-88-20*sin(TAU*atan2(u,h-0.35*A)*tgB[i+3]/95+tgB[i+5]),50)}}}
+      else{ // the core of a fungiform papilla is one with the connective tissue below it
+        const bx=tgB[i+4],W=tgB[i+3],z=h-0.35*A,q=TAU*(z>0?atan2(u,z)*W:(u>0?1:-1)*(PI/2*W-z))/95,
+          k=1+0.42*sstep(0.55*A,-20,h),stem=W-abs(u)*k-0.6*mx(0,-150-h);
+        V=sMax(V,bx-3,50);C=sMax(C,((h<(A-120)/2?stem:bx)-88-20*sin(q+tgB[i+5])*mix(mn(1,abs(u)/40)*sstep(-165,-45,h),1,sstep(0,60,z)))/k,50)}}}
   tgO=O;tgV=V;tgC=C;
 }
 function tgCov(t,gm){if(gm>=0)return 1;const A=700*tgGrow(t);return -gm<A?0.84*(1+gm/A):0}   // from far off: how much of each level above the surface the papillae fill
@@ -63,12 +66,53 @@ function tgBud(dq,de,th,px,sd){ // a taste bud: a barrel of long pale cells that
   else H+=0.12;
   oE+=E;oH+=H;
 }
-function tgEpi(x,y,px,ker){ // the cells of the epithelium, at a point where tgV>0>tgC. ker (0 to 1): how far this is the keratinised epithelium of the papillae, with a granular layer at its top; otherwise its top cells are pale and flat
-  const f=tgV/(tgV-tgC);
-  if(-tgC<9){gLab='Basal layer';oE+=0.5;oH+=0.25;cellsN(x,y,px,6.3,0.92,2.4,2,0.3,657);return}
+// The basal cells stand in one row along the outline of the connective tissue, their nuclei 4.5 um from it. The outline is followed once for each
+// stretch of the surface, from one trough between papillae to another, and a nucleus set beside it every 6.2 um or so.
+const tgRows=[];let tgRowAt=0,tgDn=0,tgDs=0,tgRX=0,tgRY=0;
+function tgRowOf(k){ // stretch k: 880 um with two filiform papillae or a fungiform one, or (k 2) the circumvallate papilla and all behind it
+  for(const r of tgRows)if(r.k===k&&r.cv===tgCV)return r;
+  const reach=tgRch,a=tgCV+(k>2?k*2*TGP:-1520),b=tgCV+(k+1)*2*TGP,c=(t,h)=>{tgField(t,h);return tgC},P=[];
+  let lo=-900,hi=60,t=a,h=0,s=0;tgRch=1e9;
+  for(let n=0;n<24;n++){h=(lo+hi)/2;if(c(t,h)>0)lo=h;else hi=h}
+  for(let n=0;n<6000&&t<b;n++){ // the tissue lies to the right of the way
+    const v=c(t,h),p=(c(t+0.5,h)-v)*2,q=(c(t,h+0.5)-v)*2,l=p*p+q*q,m=sqrt(l);
+    t-=v*p/l;h-=v*q/l;
+    const x=t-4.5*p/m-tgCV,y=h-4.5*q/m,e=P.length;if(e)s+=hyp(x-P[e-5],y-P[e-4]);
+    P.push(x,y,p/m,q/m,s);t-=4*q/m;h+=4*p/m}
+  tgRch=reach;
+  const n=mx(1,Math.round(s/6.2)),r=tgRows[tgRowAt]||(tgRows[tgRowAt]={});tgRowAt=(tgRowAt+1)%6;
+  r.k=k;r.cv=tgCV;r.p=new Float32Array(4*n);r.next=new Int16Array(n);r.head=new Int16Array(1024).fill(-1);
+  for(let i=0,j=0;i<n;i++){
+    const w=(i+0.5)*s/n;while(j+9<P.length&&P[j+9]<w)j+=5;
+    const g=j+9<P.length?j+5:j,f=g>j?(w-P[j+4])/(P[g+4]-P[j+4]):0,x=mix(P[j],P[g],f),y=mix(P[j+1],P[g+1],f),d=(floor(x/12)*73+floor(y/12)*179)&1023;
+    r.p.set([x,y,mix(P[j+2],P[g+2],f),mix(P[j+3],P[g+3],f)],4*i);r.next[i]=r.head[d];r.head[d]=i}
+  return r
+}
+// The nucleus of the row next to a point: tgDn um from its middle toward the connective tissue, tgDs um along the row. (tgRX,tgRY): its middle, from tgCV.
+function tgRow(t,h){
+  const d=t-tgCV,k=mx(2,floor(d/(2*TGP))),i=floor(d/12),j=floor(h/12);let best=1e9;
+  for(let q=mx(2,floor((d-9)/(2*TGP)));q<=floor((d+9)/(2*TGP))||q===k;q++){
+    const r=tgRowOf(q),p=r.p;
+    for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)for(let n=r.head[((i+a)*73+(j+b)*179)&1023];n>=0;n=r.next[n]){
+      const x=d-p[4*n],y=h-p[4*n+1],e=x*x+y*y;
+      if(e<best){best=e;tgDn=x*p[4*n+2]+y*p[4*n+3];tgDs=y*p[4*n+2]-x*p[4*n+3];tgRX=p[4*n];tgRY=p[4*n+1]}}}
+  return sqrt(best)
+}
+function tgEpi(x,y,px,ker,t,h){ // the cells of the epithelium, at a point where tgV>0>tgC. ker (0 to 1): how far this is the keratinised epithelium of the papillae, with a granular layer at its top; otherwise its top cells are pale and flat
+  const f=tgV/(tgV-tgC);let basal=tgC> -9;
+  if(px<5&&tgC> -18){const c=tgC,k=tgK,s=tgSd;if(tgRow(t,h)<9)basal=tgDn> -4.5;tgC=c;tgK=k;tgSd=s}   // (following the row uses the same fields)
+  if(basal){
+    gLab='Basal layer';oE+=0.5;oH+=0.25;
+    const w=det(px,1.5,5);oH+=mix(0.47,w?nucl(tgDn,tgDs,3.4,2.1,1,0,px,2,0.3):0,w);return}
   gLab='Stratified squamous epithelium';const w=det(px,2,7);
   let E=mix(mix(0.62,0.3,sstep(0.75,0.3,f)),mix(0.7,0.58,sstep(0.05,0.5,f)),ker),H=0.08+0.2*ker*sstep(0.1,0.04,f);
-  if(w>0){voroB(x,y,12.5,0.85,655);E-=0.2*line(vB,0.45,px)*w;H+=mix(0.25,nucl(vDx,vDy,3,2.5,1,0,px,1.7,0.5),w)}else H+=0.25;
+  if(w>0){
+    voroB(x,y,12.5,0.85,655);if(px<2.5)sqFit(vI,vJ,655,3,2.5);else{sqU=sqV=0;sqS=1}
+    const u=vDx-sqU,v=vDy-sqV,s=sqS;let n=s?nucl(u,v,3*s,2.5*s,1,0,px,1.7,0.5):nM=0;
+    if(px<CELL_PX&&(tgC> -26||tgV<8))cellEdge=true;
+    if(s&&cellEdge&&(n>0||cellTry)&&!cellAsk(vI,vJ,655,u,v,3*s,2.5*s,1,0))n=nM=0;   // (a nucleus is whole or absent)
+    E-=0.2*line(vB,0.45,px)*w;H+=mix(0.25,n,w)}
+  else H+=0.25;
   oE+=E;oH+=H;
 }
 // From 20 um per pixel the papillae are drawn by shares: lumen, keratin, epithelium and connective tissue each by how much of the pixel it covers,
@@ -115,16 +159,17 @@ function mucTongue(t,gm,px,x,y,tm){
       else if(tgK===2&&h>tgA-th-40){ // and a few on the top of a fungiform papilla
         const sg=tgU>0?1:-1,sd=tgI*2+(sg>0?1:0),ub=sg*(55+90*h2(sd,3,665));
         if(h2(sd,4,665)<0.62&&hyp((tgU-ub)/25,(tgO-0.52*th)/(0.62*th))<1){tgBud(tgU-ub,tgO,th,px,sd+500);return}}}
-    tgEpi(x,y,px,tgK===2?0:kz*(1-tgWt));
+    tgEpi(x,y,px,tgK===2?0:kz*(1-tgWt),t,h);
     if(tgK&&gLab!=='Basal layer')gLab=tgK===1?'Filiform papilla · epithelium':tgK===2?'Fungiform papilla · epithelium':tgSd<0?'Circumvallate papilla · epithelium':gLab;
     return}
   // connective tissue: loose and full of cells under the epithelium and in the cores of the papillae, denser below
-  if(px<8&&tgC>7){voro(x,y,tgK===2?42:70,0.9,658);
-    if(h2(vI,vJ,659)<(tgK===2?0.55:0.3)&&vF<5.6){gLab='Capillary';if(vF>4.1){oE+=0.3;oH+=0.5}else{oE+=0.07;oR+=rbcM(x,y,px,660,0.8)*1.4}return}}
-  gLab=tgK===1&&h>-20?'Filiform papilla · core':tgK===2&&h>-40?'Fungiform papilla · core':tgK===3&&tgSd<0&&h>-1150?'Circumvallate papilla · core':'Lamina propria';
   const wd=sstep(110,330,tgC)*kz;
-  if(wd<=0){lamina(x,y,px);return}
-  const e0=oE,h0=oH;lamina(x,y,px);const e1=oE,h1=oH;oE=e0;oH=h0;fibro(x,y,px,0.66,656);oE=mix(e1,oE,wd);oH=mix(h1,oH,wd);
+  if((tgC<7||wd)&&px<CELL_PX)cellEdge=true;
+  if(px<8&&tgC>7){voro(x,y,tgK===2?42:70,0.9,658);
+    if(vF<11&&px<CELL_PX&&h2(vI,vJ,659)<(tgK===2?0.55:0.3))cellEdge=true;   // (a cell beside a capillary, and a capillary beside the epithelium, is whole or absent)
+    if(h2(vI,vJ,659)<(tgK===2?0.55:0.3)&&vF<5.6&&(!cellEdge||cellAsk(vI,vJ,658,vDx,vDy,5.6,5.6,1,0))){gLab='Capillary';if(vF>4.1){oE+=0.3;oH+=0.5}else{oE+=0.07;oR+=rbcM(x,y,px,660,0.8)*1.4}return}}
+  gLab=tgK===1&&h>-20?'Filiform papilla · core':tgK===2&&h>-40?'Fungiform papilla · core':tgK===3&&tgSd<0&&h>-1150?'Circumvallate papilla · core':'Lamina propria';
+  laminaTo(x,y,px,wd,0.66,656)
 }
 
 // Continue each serous duct through the lamina propria into its lobule.

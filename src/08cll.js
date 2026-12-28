@@ -18,7 +18,7 @@ function cllBoneType(x,y,i,j,o){
   }
   const k=(i+29*j)&255,last=o.cllSites[k];
   if(last&&last.i===i&&last.j===j)return last.kind;
-  const b=flBoneRoom(x,y,o,undefined,cllFront);
+  const b=flBoneRoom(x,y,o,undefined,cllFront,true);
   let kind='';
   if(b>4||b>=0&&flBoneRoom(x-3,y,o,undefined,cllFront)>=0&&flBoneRoom(x+3,y,o,undefined,cllFront)>=0&&
     flBoneRoom(x,y-3,o,undefined,cllFront)>=0&&flBoneRoom(x,y+3,o,undefined,cllFront)>=0){
@@ -29,7 +29,7 @@ function cllBoneType(x,y,i,j,o){
 }
 const cllBoneZone={pc:0,gc:0,mesh:0,mantle:0,tumor:1,outer:1};
 function cllMarrow(x,y,px,d,o){
-  const room=flBoneRoom(x,y,o,d,cllFront);
+  const room=flBoneRoom(x,y,o,d,cllFront,px<3?2:0),rim=flRim;
   if(room<0)return false;
   if(px<5){
     ocNear=0;
@@ -58,4 +58,5 @@ function cllMarrow(x,y,px,d,o){
     if(nuclearStain)oH*=1-mean*((1-w)*(1.59+2.46*w)+0.21*w*sstep(0.46,1.48,px));
     else oMarker*=1+0.19*det(px,2.34,6.5)*sstep(0.41,1.96,px)
   }
+  flRim=rim;flMarrowRim(px,0.24)
 }

@@ -24,7 +24,7 @@ function whiteK(x,y,px,k){
     else if(px<5){voroB(x,y,12.5,0.9,549);const h=h2(vI,vJ,550);E=mix(E,vF<0.9+1.6*h?0.8:vB<0.55||vF>3.6+3.8*h?0.64:0.36,det(px,1.2,5))}   // each fibre a pale ring of myelin round the dot of its axon; thick and thin fibres side by side
     else E*=1+0.2*(vnoise(x/9,y/9,551)-0.5)*d;
     voro(x,y,17,0.9,117);
-    if(h2(vI,vJ,118)<0.4){E=mix(E,0.22,sstep(4.6,3,vF)*det(px,1.5,5));H=mix(H,nucl(vDx,vDy,2.3,2.2,1,0,px,2.1,0.1),det(px,2,6))}else H*=1-det(px,2,6)}
+    if(h2(vI,vJ,118)<0.4*natFew&&gliaStands(x)){wmIn=sstep(4.6,3,vF)*det(px,1.5,5);E=mix(E,0.22,wmIn);H=mix(H,nucl(vDx,vDy,2.3,2.2,1,0,px,2.1,0.1),det(px,2,6))}else H*=1-det(px,2,6)}
   oE+=E;oH+=H;
 }
 function tvCell(x,y){voro(x,y,46,0.9,113);if(h2(vI,vJ,114)<0.62&&vF<16.5){ncX=x-vDx;ncY=y-vDy;return true}return false}   // as nearCell, with room for the tips of the largest neurons
@@ -55,13 +55,13 @@ function tvRes(qx,qy,px){
 }
 const TVK0=0.66,TVKB=0.7;   // what the neurons of an ordinary nucleus, and of one with large neurons, come to as a share of the full lattice (some are left out; the large ones add their own): measured
 function tvBody(x,y,px,o,cls){
-  if(px<30&&bigCell(x,y)===2){const R=mnR,F=mnF,dx=mnDx,dy=mnDy;cls(x-dx,y-dy,o);
+  if(px<30&&bigCell(x,y)===2&&(natFew>=1||h2(vI,vJ,1163)<natFew)){const R=mnR,F=mnF,dx=mnDx,dy=mnDy;cls(x-dx,y-dy,o);
     if((tvM===1||tvM===4)&&tvHard(x-dx,y-dy)){const e0=oE,h0=oH,c=aa(R-F,px)*detL(px,7,30),r=hyp(dx,dy),nm=tvM===1?'Motor neuron':'Large neuron';let E,H,lab;
       cxNo=1;cxKp=TVKB;tvGrey(x,y,px,1,tvLg);cxNo=0;cxKp=1;
       if(r<1.9){lab='Nucleolus';E=0.4;H=0.3+1.4*det(px,2,6)}
       else if(r<7.4){lab='Nucleus';E=0.16;H=0.07+0.5*line(abs(r-7),0.4,px)}
       else{lab=nm;E=0.6;H=0.3+0.3*sstep(0.4,0.62,0.6*vnoise((x+0.45*y)/3.4,(y-0.45*x)/3.4,544)+0.4*vnoise((x-0.6*y)/1.9,(y+0.6*x)/1.9,563))*det(px,0.8,5)}   // Nissl bodies: clumps, not a grid
-      oE=mix(oE,e0+E,c);oH=mix(oH,h0+H,c);if(c>0.5)gLab=lab;return}}
+      oE=mix(oE,e0+E,c);oH=mix(oH,h0+H,c);cxCov=mx(cxCov,c);if(c>0.5)gLab=lab;return}}
   let qx=x,qy=y,cell=0,hs=1;if(px<14&&tvCell(x,y)){qx=ncX;qy=ncY;cell=1;hs=h2(vI,vJ,553)}
   cls(qx,qy,o);let t=tvRes(qx,qy,px);if(cell)t=mix(t,tvHard(qx,qy),detL(px,3,10));   // a neuron is grey or white as a whole, by its centre
   const kind=tvM,lg=tvLg,lw=tvLw,kw=tvK,bg=kind===1||kind===4;
@@ -73,9 +73,9 @@ function tvBody(x,y,px,o,cls){
   const e0=oE,h0=oH;cxNo=no;tvGrey(x,y,px,kind,lg);cxNo=0;cxKp=1;const ge=oE-e0,gh=oH-h0,lab=gLab;oE=e0;oH=h0;whiteK(x,y,px,kw);
   oE=e0+mix(oE-e0,ge,t);oH=h0+mix(oH-h0,gh,t);gLab=t>0.5?lab:lw;
 }
-function ependyma(x,y,px){gLab='Ependyma';oE+=0.5;voro(x,y,8.5,0.6,552);oH+=mix(0.4,nucl(vDx,vDy,3,2.6,1,0,px,1.9,0.2),det(px,1.5,5))}
 function tvEdge(x,y,px,d,dorsal,o){
-  if(dorsal){if(-d<mx(0.016,mn(0.03,0.0015*px))){ependyma(x,y,px);return true}return false}
+  if(-d<(dorsal?0.026:0.04)&&px<CELL_PX)cellEdge=true;
+  if(dorsal){if(-d<mx(0.016,mn(0.03,0.0015*px))){ependyma(px,-1000*d,ependymaS(o.sh,x,y),16);return true}return false}
   return -d<0.035&&pia(x,y,px,d,o.sh)}
 // Midbrain at the superior colliculus: aqueduct in the periaqueductal grey, oculomotor nuclei beneath it, the layered colliculus above; red nucleus,
 // substantia nigra and, in front, the crus cerebri.
@@ -101,11 +101,21 @@ function midbrainK(qx,qy,o){
   tvP(sstep(3.4,3,hyp(u,v+6.5)/w),1,'Periaqueductal grey',0);
   tvP(tvE(hyp((a-1.2)/1.1,(v+2.5)/1.6)/w,0.12),1,'Oculomotor nucleus',1);
 }
+// um along the wall of the aqueduct, from its front and back edges. Its outline is hyp(|u|+0.26|v|,0.72v)=0.62 mm; t is the angle in those terms.
+const aqArc=new Float64Array(65);
+function aqueductArc(u,v,t){
+  if(!aqArc[64])for(let k=0;k<64;k++){const m=(k+0.5)*PI/128;aqArc[k+1]=aqArc[k]+620*hyp(sin(m)+0.361*cos(m),1.389*cos(m))*PI/128}
+  const p=mn(63.999,t*128/PI),k=floor(p),n=Math.round(aqArc[64]/EPW);
+  return EPW*((u<0?2e5:0)+(v<0?1e5:0)+n*(aqArc[k]+(p-k)*(aqArc[k+1]-aqArc[k]))/aqArc[64])
+}
 function midbrainT(x,y,px,d,o){
   if(tvEdge(x,y,px,d,false,o))return;
-  const v=y/1000-o.cy+6.5,a=abs(x/1000-o.cx);
-  const rq=hyp(a+0.26*abs(v),0.72*v),te=mx(0.016,mn(0.04,0.0015*px));
-  if(rq<0.62+te){if(rq<0.62){gLab='Cerebral aqueduct';return}ependyma(x,y,px);return}
+  const u=x/1000-o.cx,v=y/1000-o.cy+6.5,b=0.72*v,a=abs(u)+0.26*abs(v);
+  const rq=hyp(a,b),te=mx(0.016,mn(0.04,0.0015*px));
+  if(rq<0.62+te){
+    if(rq<0.62){gLab='Cerebral aqueduct';return}
+    ependyma(px,1000*(rq-0.62)*rq/hyp(a,0.26*a+0.72*abs(b)),aqueductArc(u,v,atan2(abs(b),a)),16);return}
+  if(rq<0.65&&px<CELL_PX)cellEdge=true;
   tvBody(x,y,px,o,midbrainK);
 }
 // Caudal pons at the facial colliculus: under the floor of the fourth ventricle the abducens nucleus with the facial nerve looped over it, the
@@ -214,7 +224,8 @@ function cordT(x,y,px,d,o){
       if(piaSheet(x,y,px,1000*f,25,nx,ny))return}}
   if(tvEdge(x,y,px,d,false,o))return;
   const rc=hyp(u,v);
-  if(rc<0.066){if(rc<0.05){gLab='Central canal';return}ependyma(x,y,px);return}
+  if(rc<0.076&&px<CELL_PX)cellEdge=true;
+  if(rc<0.066){if(rc<0.05){gLab='Central canal';return}ependymaRing(1000*u,1000*v,px,1000*rc);return}
   if(a<mx(0.007,0.0005*px)&&v<-g.cm-0.1&&px<50){gLab='Posterior median septum';oE+=0.6;oH+=0.12;return}
   tvBody(x,y,px,o,cordK);
 }

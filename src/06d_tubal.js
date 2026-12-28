@@ -103,8 +103,8 @@ function tubalAmpulla(x,y,px,d,o){
   if(abs(x)<26000||y>=832000)return false;
   return tube(x,y,px,d,o)}
 function tubalMuscle(x,y,px,g,w,o,tm,s){ // inner circular, outer longitudinal, without an enteric plexus
-  if(g<w*0.55){gLab='Circular smooth muscle';smusX(x,y,px)}
-  else{gLab='Longitudinal smooth muscle';smusL(s,g+tm,px)}}
+  if(g<w*0.55){if(px<CELL_PX&&mn(g,w*0.55-g)<5)cellEdge=true;gLab='Circular smooth muscle';smusX(x,y,px)}
+  else{gLab='Longitudinal smooth muscle';smusCoat(s,g+tm,px,g-w*0.55,w-g)}}
 function tubalLining(x,y,px,s,g){
   if(g<-1050){gLab='Lumen';return}
   if(px<25){mucTubal(s,g,px,x,y,260);if(px<=8.75)return}

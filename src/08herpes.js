@@ -82,12 +82,13 @@ function hvParenchyma(x,y,px,load,o){
   if(nM>0.5)gLab=in1?HVL+'microglial nodule':'Microglia'
 }
 // Lymphocytes in the leptomeninges close to the injured cortex.
+function hvMenLoad(X,Y,g){return sstep(1,0.6,hyp((abs(X)-27)/16,(Y-109)/10))*(X<0?0.4:1)*sstep(340,150,g)}   // how inflamed, g um off the brain
 function hvMeninges(x,y,px){
   const X=x/1000,Y=y/1000,A=abs(X);
   if(A<11||A>43||Y<98||Y>119)return false;
   const g=sdf(S.cortex.pia,X,Y)*1000;
   if(g<0||g>340)return false;
-  const load=sstep(1,0.6,hyp((A-27)/16,(Y-109)/10))*(X<0?0.4:1)*sstep(340,150,g);
+  const load=hvMenLoad(X,Y,g);
   if(!load)return false;
   const n=px<60?vnoise(x/90,y/90,144):0;
   oE+=(px<60?mix(CSE,0.3*sstep(0.62,0.7,n),det(px,10,60)):CSE)+0.05*load;
@@ -97,7 +98,7 @@ function hvMeninges(x,y,px){
   if(!w)return true;
   voro(x,y,8.4,0.7,9081);
   const i=vI,j=vJ,dx=vDx,dy=vDy,G=sdf(S.cortex.pia,(x-dx)/1000,(y-dy)/1000)*1000;
-  if(G>4&&h2(i,j,9082)<load*(0.12+0.95*vnoise((x-dx)/85,(y-dy)/60,9080)*sstep(0.35,0.7,vnoise((x-dx)/85,(y-dy)/60,9080)))){
+  if(G>4&&h2(i,j,9082)<hvMenLoad((x-dx)/1000,(y-dy)/1000,G)*(0.12+0.95*vnoise((x-dx)/85,(y-dy)/60,9080)*sstep(0.35,0.7,vnoise((x-dx)/85,(y-dy)/60,9080)))){
     const r=mn(2.3+0.45*h2(i,j,9083),cellInr(i,j,8.4,0.7,9081));
     if(r>1.7){oH+=w*nucl(dx,dy,r,r*0.93,1,0,px,2.4,0.12);if(nM>0.5)gLab='Lymphocyte'}
   }
@@ -115,7 +116,7 @@ function hvUlcer(t){
 }
 // Undermined, slightly ragged margin of the squamous epithelium.
 function hvEdge(t,v){return hvUlcer(t)+22*(vnoise(v/47,hvC,9084)-0.5)+16*(vnoise(v/15,hvC+t/40,9085)-0.5)+9*sin(v/90+hvC)}
-function hvJ0(t){return (330+60*sin(TAU*t/260+3*vnoise(t/700,1,391)))*esoK}
+function hvJ0(t){return (330+sqWave(t))*esoK}
 // The floor lies in the lamina propria, where the papillae have gone.
 // Fibrin and pus cover it, thickest away from the margin.
 function hvFloor(t){return 318+58*(vnoise(t/310,2,9086)-0.5)+17*(vnoise(t/63,4,9086)-0.5)}
@@ -144,6 +145,8 @@ function hvGiantAt(t,g){
   }else if(G>hvTop(T)+R*0.8&&G<hvFloor(T)-R*0.7&&z<0.34&&a>R)hmR=0.86*R;
   return hmR
 }
+// Would a cell of radius r, with its middle here, reach under one of them?
+function hvUnder(t,g,r){return hvGiantAt(t,g)>0&&vF<hmR+r}
 function hvGiant(px,w){
   const i=vI,j=vJ,R=hmR,dx=vDx,dy=vDy,n=3+floor(5.4*h2(i,j,9090)),z=TAU*h2(i,j,9091),
     d=R-hyp(dx*(0.94+0.12*h2(i,j,9092)),dy)+1.7*speck(gX/9,gY/9)*secDetail,c=aa(d,px+0.4)*w;
@@ -165,6 +168,15 @@ function hvGiant(px,w){
   if(c>0.5)gLab='Multinucleated infected cell';
   return c>=1
 }
+// A cell of the epithelium with its middle at T, and at V in the stretched depth of squamous(): how far it lies inside the edge of an ulcer (hvEdge),
+// the size of its nucleus if it is infected, otherwise 0, and whether a multinucleated cell hides its nucleus (sqU, sqV, hvNR: see sqNucleus).
+let hvNR=0;
+function hvCellEdge(T,V){return hvEdge(T,sqDepth(V,hvJ0(T)))}
+function hvSwollen(T,V,i,k){
+  const J=hvJ0(T),G=sqDepth(V,J);
+  return G>0.12*J&&h2(i,k,9096)<0.56*exp((mn(-1,hvEdge(T,G))+18)/120)&&cellInr(i,k,12.5,0.85,392)>3.5?3.9+0.9*h2(i,k,9097):0
+}
+function hvBare(T,V){return hvUnder(T+sqU,sqDepth(V+sqV,hvJ0(T+sqU)),hvNR+0.4)?1:0}
 function hvEsophagus(t,g,px,x,y,tm){
   const a0=hvUlcer(t);
   if(a0< -720)return false;
@@ -181,24 +193,24 @@ function hvEsophagus(t,g,px,x,y,tm){
     }else{
       const f=g/j,fl=1+2.2*(1-f)*(1-f),v=g+2.2*j*(1-(1-f)*(1-f)*(1-f))/3;
       voroB(t,v,12.5,0.85,392);
-      const i=vI,k=vJ,dx=vDx,dy=vDy,b=vB,a=whole?-1:hvEdge(t-dx,g-dy/fl);
+      // Every point of a cell gets the same answers, found once at its middle (T,V).
+      const i=vI,k=vJ,dx=vDx,dy=vDy,b=vB,T=t-dx,V=v-dy,fine=px<9,a=whole?-1:fine?unitOnce(i,k,9083,T,V,hvCellEdge):hvEdge(T,g-dy/fl);
       if(a<0){
-        const w=det(px,2,7);
-        gLab='Stratified squamous epithelium';
         // Cells swell and part from one another beside the ulcer.
-        const gap=0.45+1.5*exp(a/60)*h2(i,k,9095),sick=a> -420&&f>0.12&&h2(i,k,9096)<0.56*exp((a+18)/120)&&cellInr(i,k,12.5,0.85,392)>3.5;
+        const w=det(px,2,7),gap=0.45+1.5*exp(a/60)*h2(i,k,9095),sick=a> -420?unitOnce(i,k,9096,T,V,hvSwollen):0,r=sick||3;
+        if(px<2.5)sqNucleus(t,j-g,r,sick?r:2.5);else{sqU=sqV=0;sqS=1}
+        const nx=dx-sqU,ny=dy-sqV,nr=hvNR=sqS*r,
+          bare=!nr||fine&&a> -470&&hyp(nx,ny)<(sick?16:4)+px&&unitOnce(i,k,px<2.5?9090:9091,T,V,hvBare)>0;
+        gLab='Stratified squamous epithelium';
         oE+=mix(0.62,0.3,sstep(0.75,0.3,f))-(0.2+0.18*exp(a/60))*line(b,gap,px)*w-SQE*(1-w);
-        if(sick&&w){
-          const r=mn(3.9+0.9*h2(i,k,9097),cellInr(i,k,12.5,0.85,392)-0.4),A=r,B=r/sqrt(fl);
-          hvNucleus((1-hyp(dx/A,dy/fl/B))*B,B,h2(i,k,9098)<0.36,px);
+        if(bare)oH+=0.08+(1-w)*SQH;
+        else if(sick&&w){
+          const B=nr/sqrt(fl);
+          hvNucleus((1-hyp(nx/nr,ny/fl/B))*B,B,h2(i,k,9098)<0.36,px);
           oH+=0.08+mix(SQH,hvNH*hvNC,w);oE=mix(oE,hvNE,hvNC*w);
           if(stainMode==='hsv')oMarker=mx(oMarker,w*mix(0.72*aa(b-0.3,px),1.05,hvNC));
           if(hvNC>0.5)gLab='Infected squamous cell'
-        }else{
-          // The last cells before the edge keep their nuclei inside them.
-          const s=a> -16&&w?mn(1,mx(0.55,(cellInr(i,k,12.5,0.85,392)-0.2)/mx(3,2.5*sqrt(fl)))):1;
-          oH+=0.08+mix(SQH,nucl(dx,dy/fl,3*s,2.5*s/sqrt(fl),1,0,px,1.7,0.5),w)
-        }
+        }else oH+=0.08+mix(SQH,nucl(nx,ny/fl,nr,2.5*sqS/sqrt(fl),1,0,px,1.7,0.5),w);
         if(stainMode==='hsv')oMarker=mx(oMarker,(1-w)*0.52*near);
         if(near>0.2&&gLab==='Stratified squamous epithelium')gLab=HVE+'ulcer margin';
         if(px<9&&hvGiantAt(t,g)&&vF<hmR+3)hvGiant(px,det(px,2.6,9));
@@ -213,13 +225,15 @@ function hvEsophagus(t,g,px,x,y,tm){
     const T=t-vDx,G=g-vDy;
     if(G<hvFloor(T)||hvUlcer(T)<0&&G<hvJ0(T)-8){
       if(G<hvTop(T)){gLab='Lumen';return true}
-      ibdSlough(t,g,px);
+      ibdSlough(t,g,px,px<9&&hvUnder(T,G,4.2));
       if(stainMode==='hsv')oMarker=mx(oMarker,0.05);
       if(px<9&&hvGiantAt(t,g)&&vF<hmR+3)hvGiant(px,det(px,2.6,9));
       return true
     }
   }
   // ----- lamina propria -----
+  // Its own cells stand where the new ones leave them whole.
+  if(px<CELL_PX)cellEdge=true;
   gLab='Lamina propria';lamina(x,y,px);
   hvInfiltrate(t,g,px,x,y,tm,a0);
   return true
@@ -248,7 +262,7 @@ function hvInfiltrate(t,g,px,x,y,tm,a0){
     R=vr;
     if(vf<vr){
       const e=oE,h=oH;oE=oH=0;vesselRing(x,y,px,vx,vy,vf,vr,1.9,vk);
-      oE=mix(e,oE,w);oH=mix(h,oH,w);oR*=w;gLab='Capillary';return
+      oE=mix(e,oE,w);oH=mix(h,oH,w);oR*=w;gLab='Capillary';cellSeen=false;return
     }
   }
   voro(0.8*t-0.6*g,0.6*t+0.8*g,9.6,0.66,9102);
@@ -257,12 +271,12 @@ function hvInfiltrate(t,g,px,x,y,tm,a0){
   const s=z/p,fit=cellInr(i,k,9.6,0.66,9102),h=oH,e=oE;
   if(s<0.36&&fit>3.2){
     const q=6.3/mn(4.7,fit),m=leuko(q*dx,q*dy,q*f,q*px,0.59*h2(i,k,9104));
-    oH=mix(h,oH-m*h,w);oE=mix(e,oE-m*e,w);if(m>0.5)gLab='Neutrophil'
+    oH=mix(h,oH-m*h,w);oE=mix(e,oE-m*e,w);if(m>0.5){gLab='Neutrophil';cellSeen=false}
   }else if(s<0.80){
     const r=mn(2.3+0.45*h2(i,k,9105),fit);
     oH=mix(h,mx(h,nucl(dx,dy,r,r*0.94,1,0,px,2.4,0.14)),w);if(nM>0.5)gLab='Lymphocyte'
   }else{
     const c=TAU*h2(i,k,9106);
-    oH=mix(h,mx(h,nucl(dx,dy,mn(4.6,fit+1.2),1.6,cos(c),sin(c),px,1.7,0.3)),w)
+    oH=mix(h,mx(h,nucl(dx,dy,mn(4.6,fit+0.1),1.6,cos(c),sin(c),px,1.7,0.3)),w)
   }
 }

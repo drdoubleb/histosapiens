@@ -128,12 +128,16 @@ function chlRadius(i,j,kind,o){
 function chlRoom(x,y,o){
   return sMin(chlField(x,y,o,-1000*sdf(o.sh,x/1000,y/1000)),hyp(x-o.hil[0]*1000,y-o.hil[1]*1000)-819,189)
 }
+// Beside a band of collagen the small lymphocytes thin out one by one,
+// each by its own place.
+let chlO=null,chlEdge=false;
+function chlStands(x,y,i,j){return h2(i,j,3840)<sstep(-28,56,chlRoom(x,y,chlO))}
 function chlDensity(x,y){
   return 0.59+0.36*vnoise(x/233,y/271,3824)+0.28*vnoise(x/82,y/101,3825)
 }
 function chlSmall(dx,dy,i,j,px,o){
   const r=chlRadius(i,j,0,o);
-  if(!r)return 0;
+  if(!r||chlEdge&&!cellOnce(i,j,3812,gX-dx,gY-dy,chlStands))return 0;
   const b=0.83+0.16*h2(i,j,3811),
     h=nucl(dx,dy,r,r*b,1,0,px,2.18+0.49*h2(i,j,3814),0.14);
   if(nodeStain){
@@ -155,12 +159,13 @@ function chlSmall(dx,dy,i,j,px,o){
 
 // A second, independently rotated scatter of cells. Vary the proportion
 // of eosinophils across the field and include scattered small vessels.
+// Returns 1 inside a cell or vessel that hides the ground.
 function chlInfiltrate(x,y,px,o){
   oE+=0.283;
   voro(x,y,89,0.56,3815);
   if(vF<18.3){
     const dx=vDx,dy=vDy,i=vI,j=vJ,d=vF,r=chlRadius(i,j,2,o);
-    if(d<r){chlLarge(x,y,px,dx,dy,i,j,r);return}
+    if(d<r){chlLarge(x,y,px,dx,dy,i,j,r);return 1}
   }
   voro(0.6*x+0.8*y,0.6*y-0.8*x,22,0.48,3818);
   if(vF<8.2){
@@ -172,15 +177,15 @@ function chlInfiltrate(x,y,px,o){
         const c=leuko(u,v,d,px,0.945+0.046*h2(i,j,3822));
         // Granular CD15 in admixed eosinophils, sparing the nuclear lobes.
         if(stainMode==='cd15')oMarker=c*(1-c01(oH))*(0.32+0.53*c01(oR));
-        oR*=0.84;return
+        oR*=0.84;return 1
       }
-      if(rad===5){oH=plasmaCell(u,v,px,1,5,a);return}
+      if(rad===5){oH=plasmaCell(u,v,px,1,5,a);return 1}
       if(rad===7.2){
         const b=u*cos(a)+v*sin(a),c=v*cos(a)-u*sin(a);
         oH=0.066+nucl(b+1.34,c-0.102*b*(b+2.9),3.89,2.71,1,0,px,1.64,0.69);
-        oE=0.405+0.135*speck(x,y);gLab='Histiocyte';return
+        oE=0.405+0.135*speck(x,y);gLab='Histiocyte';return 1
       }
-      oE=0;vesselRing(x,y,px,u,v,d,rad,2.1,i+j*17);gLab='Small blood vessel';return
+      oE=0;vesselRing(x,y,px,u,v,d,rad,2.1,i+j*17);gLab='Small blood vessel';return 1
     }
   }
   voro2(x,y,6.43,0.83,3812);
@@ -189,7 +194,8 @@ function chlInfiltrate(x,y,px,o){
   if(f<4.9)hn=mx(hn,chlSmall(u,v,i,j,px,o));
   // Keep membrane or cytoplasmic signal off either adjacent nucleus.
   if(stainMode==='cd20'||stainMode==='cd3'||stainMode==='pd1'||stainMode==='bcl2')oMarker*=1-c01(hn*(0.79-0.23*sstep(0.48,1.4,px)));
-  oH+=hn*(1-0.15*sstep(0.44,1.3,px)-0.08*sstep(1.3,3.7,px))
+  oH+=hn*(1-0.15*sstep(0.44,1.3,px)-0.08*sstep(1.3,3.7,px));
+  return 0
 }
 
 // Average DAB coverage in the mixed infiltrate as cells become unresolved.
@@ -226,19 +232,25 @@ function chlNode(x,y,px,d,o){
   if(q<750){lnHilum(x,y,px,q,o);return}
   const f=sMin(chlField(x,y,o,depth),q-819,189),k=sstep(-28,56,f);
   if(k<1){
+    // Only the ground blends into the infiltrate. The fibroblasts give
+    // way one by one, like the lymphocytes on the other side.
+    if(f>-38&&px<CELL_PX)cellEdge=true;
+    fibFew=1-k;
     if(depth<135){gLab=CHL+'thickened capsule';fibroD(x,y,px,0.78-0.042*sstep(4,16,px),o,depth)}
     else{gLab=CHL+'collagen band';fibro(x,y,px,0.737-0.035*sstep(4,16,px),3823)}
+    fibFew=1;cellEdge=cellTry;
     if(!k)return
   }
-  const bh=oH,be=oE,base=gLab,
+  const bh=oH,be=oE,base=gLab,spindle=k<1?fibNuclei(px):0,
     density=chlDensity(x,y),
     w=det(px,1.24,6.8);
-  oH=0;oE=0;gLab=CHL+'cellular nodule';
-  if(w)chlInfiltrate(x,y,px,o);
-  if(nodeStain)oMarker=k*(w===1?oMarker:mix(chlMeanMarker(x,y,px,o,density),oMarker,w));
-  if(k<0.5)gLab=base;
+  oH=0;oE=0;gLab=CHL+'cellular nodule';chlEdge=f<64;chlO=o;
+  const cell=w?chlInfiltrate(x,y,px,o):0;
+  if(nodeStain)oMarker=w===1?oMarker:mix(k*chlMeanMarker(x,y,px,o,density),oMarker,w);
+  if(k<0.5&&gLab===CHL+'cellular nodule')gLab=base;
   const h0=0.39*density,e0=0.261;
-  oH=mix(bh,mix(h0,oH,w)+0.088*lowGrain(x,y),k);
-  oE=mix(be,mix(e0,oE,w),k);
-  oR*=w*k;oY+=0.051*(1-w)*k
+  if(!cell&&k<1){oH+=spindle+(bh-spindle)*(1-k);oE=mix(be,oE,k)}
+  oH=mix(mix(bh,h0,k),oH,w)+0.088*lowGrain(x,y)*k;
+  oE=mix(mix(be,e0,k),oE,w);
+  oR*=w;oY+=0.051*(1-w)*k
 }

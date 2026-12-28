@@ -35,7 +35,7 @@ function duoWall(s,g,d,c,a,px){
     seed=i
   }
   gLab=DUOA+(gland?'dysplastic tubule':'dysplastic frond');
-  adenomaCells(adenomaPitch*n*arc/L,dl,px,seed);
+  adenomaCells(adenomaPitch*n*arc/L,dl,px,seed,0,-n,n);
   return dl
 }
 function duoTubules(x,y,px,g,t,along){

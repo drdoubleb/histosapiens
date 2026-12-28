@@ -58,7 +58,8 @@ function sccPearl(u,v,px,r,d){
 // margin and edge(u,v) are positive on the epithelial side. Check the
 // centre of each candidate nucleus, including where two boundaries meet.
 // 0 invasive, 1 dysplastic, 2 pale, more uniform keratoacanthoma cells.
-function sccCells(u,v,px,margin,edge,pearls,label,mode=0,mature=0,calm=null){
+// calm(u,v): whether a cell there may divide; calm(u,v,true): whether it is immature. whole: asks for a nucleus near the end of the lesion (see cellAsk).
+function sccCells(u,v,px,margin,edge,pearls,label,mode=0,mature=0,calm=null,whole=null){
   gLab=label;
   let gap=1e6,near;
   for(let i=0;i<pearls.length;i++){
@@ -89,7 +90,7 @@ function sccCells(u,v,px,margin,edge,pearls,label,mode=0,mature=0,calm=null){
     const t=x-near[0],b=y-near[1];
     clear=pearlDepth(t,b,near[2])>16+1.32*a
   }
-  const red=!ka&&mature<0.4&&kind<0.041&&fit>3&&clear,
+  const red=!ka&&kind<0.041&&fit>3&&clear&&(calm?calm(x,y,true):mature<0.4),
     // A dividing cell is round. Its corners draw back from the neighbors.
     divides=cycling&&clear,
     side=divides?sMin(vBS,mx(0.53*size,1.29*fit)-radius,2):vBS;
@@ -100,7 +101,8 @@ function sccCells(u,v,px,margin,edge,pearls,label,mode=0,mature=0,calm=null){
     else if(divides){
       h=mitosis(dx*c+dy*s,dy*c-dx*s,mn(0.94*fit,mn(a+0.5,5.6)),h2(i,j,33923),px,2,mn(mn(side,margin),gap));
       if(radius<a&&px<2)gLab=(mode>0.5?label:'Squamous cell carcinoma')+' · mitotic figure'
-    }else h=nucl(dx,dy,a,a*(ka?0.84:mix(0.57+0.39*f,0.62,mature)),c,s,px,ka?1.86:1.72+0.84*z,ka?0.49:0.18+0.71*f)
+    }else h=nucl(dx,dy,a,a*(ka?0.84:mix(0.57+0.39*f,0.62,mature)),c,s,px,ka?1.86:1.72+0.84*z,ka?0.49:0.18+0.71*f);
+    if(whole&&(h>0||cellTry)&&!whole(i,j,dx,dy,red?2:a,red?1.68:a*0.8,c,s))h=0
   }
   // Pale intercellular spaces crossed by fine cytoplasmic bridges.
   const rim=line(side,ka?0.48:0.59,px+0.24),
@@ -124,7 +126,9 @@ function sccFront(u,v,d){
   const r=voro(u,v,12.85,0.81,9412);
   return d+sstep(12,3,abs(d))*(0.71*(5.1-mn(10,r))+0.72*(vnoise(u/4,v/4,9447)-0.5))
 }
-function sccStroma(u,v,px,distance,edge,infiltrating=true){
+// stands(a,b,i,j,seed): where another tissue shares the ground, whether a cell with its middle at (a,b) stands there. sccCell: the stain of the nucleus drawn.
+let sccCell=0;
+function sccStroma(u,v,px,distance,edge,infiltrating=true,stands=null){
   gLab='Squamous cell carcinoma · desmoplasia';
   const zone=sstep(148,22,distance),w=det(px,1.3,6),
     patch=sstep(0.19,0.77,vnoise(u/97,v/82,9417));
@@ -132,9 +136,10 @@ function sccStroma(u,v,px,distance,edge,infiltrating=true){
   if(px<5&&oH>FIBH){
     // Replace the usual sparse fibroblasts inside the reactive zone.
     if(infiltrating){
-      if(distance<78||distance<98&&edge(u-vDx,v-vDy)>-88)oH=FIBH
-    }else if(distance<19&&edge(u-vDx,v-vDy)>-8)oH=FIBH
-  }
+      if(distance<78||distance<98&&edge(u-vDx,v-vDy)>-88||stands&&!stands(u-vDx,v-vDy,vI,vJ,909))oH=FIBH
+    }else if(distance<19&&edge(u-vDx,v-vDy)>-8)oH=FIBH;
+    sccCell=oH-FIBH
+  }else sccCell=0;
   // Compressed collagen follows the contour of the nearest cord. Its
   // direction disperses outwards into the ordinary interwoven bundles.
   if(infiltrating&&distance<68){
@@ -150,18 +155,19 @@ function sccStroma(u,v,px,distance,edge,infiltrating=true){
   voro(u,v,9.56,0.75,9419);
   const a=u-vDx,b=v-vDy,dx=vDx,dy=vDy,dice=h2(vI,vJ,9420),i=vI,j=vJ;
   if(vF>4+px||dice>0.87)return;
-  const d=edge(a,b);
-  if(d> -4.6)return;
+  const d=edge(a,b),ask=cellEdge&&u===gX;
+  if(d> -4.6||stands&&!stands(a,b,i,j,9419))return;
   // In the first few layers the spindle cells turn with the collagen.
   // Small lymphocytes collect preferentially in pockets between them.
   if(infiltrating&&d> -63&&dice<0.30*sstep(-63,-9,d)){
     const nx=edge(a+7,b)-d,ny=edge(a,b+7)-d,len=hyp(nx,ny)||1,
       r=mn(4.35,cellInr(i,j,9.56,0.75,9419));
-    oH+=w*nucl(dx,dy,r,r*0.36,-ny/len,nx/len,px,1.52+0.58*h2(i,j,9451),0.32);
+    if(!ask||cellAsk(i,j,9419,dx,dy,r,r*0.36,-ny/len,nx/len))oH+=sccCell=w*nucl(dx,dy,r,r*0.36,-ny/len,nx/len,px,1.52+0.58*h2(i,j,9451),0.32);
     return
   }
   if(dice>sstep(-148,-22,d)*(0.13+0.74*sstep(0.19,0.77,vnoise(a/97,b/82,9417))))return;
   const r=mn(3.1,cellInr(i,j,9.56,0.75,9419));
-  oH+=w*nucl(dx,dy,r,0.94*r,1,0,px,2.4,0.18);
+  if(ask&&!cellAsk(i,j,9419,dx,dy,r,0.94*r,1,0))return;
+  oH+=sccCell=w*nucl(dx,dy,r,0.94*r,1,0,px,2.4,0.18);
   if(nM>0.5)gLab='Squamous cell carcinoma · stromal lymphocyte'
 }

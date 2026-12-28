@@ -18,6 +18,7 @@ function lipBed(x,y,px,dd,m,w){
   fibro(x,y,px,mix(mix(0.46,0.74,sstep(50,260,dd)),mix(0.4,0.74,w),m),219);
   if(q>0){oE=e0+mix(oE-e0,0.3,q);oH=h0+mix(oH-h0,0.02,q);cellsN(x,y,px,9.6,0.42*q,2.4,1.95,0.2,132)}
 }
+function lipWave(a){return 28*sin(TAU*a/230+3*vnoise(a/600,1,1101))}
 function lipCover(a,d,px,x,y,k0,m){ // a: um along the surface; d: um below it
   // (for the last part of the way to the skin the epithelium already has the skin's own measures, ridge for ridge, so that the caller can fade one
   // into the other there without two outlines showing)
@@ -25,7 +26,7 @@ function lipCover(a,d,px,x,y,k0,m){ // a: um along the surface; d: um below it
   const sj=k>0?skinProfile(sb,y/1000,0,false,px):0,sc=k>0?skSC:0;
   const kr=mix(9*(1-sstep(0.1,0.55,m)),sc,k);   // keratin: thin on the red margin, none on the lining
   // the base of the living layers, um below the keratin: the lining's (as squamous gives it), the red margin's, the skin's
-  const J=mix(mix(205+28*sin(TAU*a/230+3*vnoise(a/600,1,1101)),(330+60*sin(TAU*a/260+3*vnoise(a/700,1,391)))*eK,m),sj-sc,k);
+  const J=mix(mix(205+lipWave(a),(330+sqWave(a))*eK,m),sj-sc,k);
   const g=d-kr;
   if(px>24){ // from far off: bands, each by the share of the pixel it covers; the papillae by their share of the epithelium
     const A=bandC(d,0,kr,px),B=bandC(d,kr,kr+mix(mix(205,330*eK,m),sj-sc,k),px),r=mx(0,1-A-B),e0=oE,h0=oH,r0=oR;
@@ -49,7 +50,7 @@ function lipCover(a,d,px,x,y,k0,m){ // a: um along the surface; d: um below it
       else{c=aa(-q,px);c2=g<J-8.5?aa(8.5-q,px)-c:0}}}
   if(c>=1){gLab='Lamina propria';fibro(x,y,px,0.46,219);return}
   const e0=oE,h0=oH;
-  sqJ=J;sqG=m;const ep=squamous(a,g,px);sqJ=0;sqG=1;
+  sqJ=J;sqG=m;sqA=eK*m*(1-k);sqC=(1-m)*(1-k);const ep=squamous(a,g,px);sqJ=sqA=sqC=0;sqG=1;
   if(!ep){lipBed(x,y,px,g-J,m,lpW);if(gLab!=='Capillary')gLab='Lamina propria';return}
   if(c>0||c2>0){const e1=oE-e0,h1=oH-h0;oE=e0;oH=h0;fibro(x,y,px,0.46,219);   // (too small to draw: the finger and its basal row by the share of the pixel each covers)
     oE=e0+c*(oE-e0)+c2*0.5+(1-c-c2)*e1;oH=h0+c*(oH-h0)+c2*1.05+(1-c-c2)*h1;if(c>0.5)gLab='Lamina propria'}

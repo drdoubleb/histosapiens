@@ -44,10 +44,6 @@ function menParaGranules(x,y,px,i,j,n,sm){
   const z=h2(i,j,14701),patch=vnoise(x/114,y/118,14702);
   return (1-sm)*chromogranin(x,y,px,n,0.34+0.42*z+0.31*patch)*(1+0.13*sstep(0.7,3.1,px))
 }
-function menParaCord(i,j,cx,cy){
-  voro(cx,cy,42,0.85,14703);
-  return 4194304+(((vI&2047)<<11)|(vJ&2047))
-}
 function menParaEdge(x,y){
   const u=x+106*sin(y/367)+42*sin(y/118),v=y+125*sin(x/557)+43*sin(x/157);
   unitBorder(u,v,1280,0.9,14705,119,1);
@@ -56,6 +52,13 @@ function menParaEdge(x,y){
 function menParaFat(x,y,o){
   voroB(x,y,72,0.9,315);
   return h2(vI,vJ,316)<o.fat&&sdf(o.sh,(x-vDx)/1000,(y-vDy)/1000)<-0.101
+}
+// The site of a fat cell in this gland, and what else the nucleus of a chief cell keeps clear of: the capsule and the fibrous partitions.
+function menParaFatId(i,j,cx,cy){
+  return h2(i,j,316)<capO.fat&&sdf(capO.sh,cx/1000,cy/1000)<-0.101?4194305+(((i&1023)<<10)|(j&1023)):4194304
+}
+function menParaFree(x,y,r){
+  return sdf(capO.sh,x/1000,y/1000)*1000<-47.3-r&&menParaEdge(x,y)>r+1.6
 }
 function menParathyroid(x,y,px,d,o){
   if(d>=0)return menParaMargin(x,y,px,d,o);
@@ -68,45 +71,38 @@ function menParathyroid(x,y,px,d,o){
   const edge=menParaEdge(x,y),z=h2(vI,vJ,14706),a=vnoise(x/416,y/352,14712),
     nodule=sstep(-28,155,edge)*(0.19+0.81*z),tone=0.58*nodule+0.42*a,w=det(px,1.75,6.4);
   gLab=MPH+'chief cells';
-  let nearFat=false;
   if(px<74){
     if(menParaFat(x,y,o)){
       const r=ptFatIn();
-      nearFat=true;
       if(r>0){
         gLab=MPH+'stromal fat';oE=0.034+0.47*line(r-0.7,0.6,px);
-        if(px<4){
-          const angle=abs(wrapA(atan2(vDy,vDx)-TAU*h2(vI,vJ,324)));
-          oH=nucl(r-2.5,angle*vF,1.25,5.6,1,0,px,1.8,0.21)
-        }
+        ptFatNucleus(x,y,px);
         return
       }
-    }else nearFat=vB<7
+    }
   }
   if(edge<0){
     gLab=MPH+'fibrous septum';
+    if(px<CELL_PX)cellEdge=true;
     fibro(x,y,px,0.48,14708);return
   }
   let E=0,H=0;
   if(w){
-    const X=x+2.1*speck(x/16,y/19),Y=y+2.4*speck(y/17+11,x/16);
-    cellsCl(X,Y,7.8,0.63,14709,1.12+0.5*px,menParaCord);
-    const i=vI,j=vJ,dx=vDx,dy=vDy,b=vB,q=h2(i,j,14710),
-      sm=clSinus(X,Y,px,1.09,0.51),
-      rn=mn(2.83,cellInr(i,j,7.8,0.63,14709)-0.61);
+    voroB(x,y,7.8,0.63,14709);
+    const i=vI,j=vJ,dx=vDx,dy=vDy,b=vB,q=h2(i,j,14710),way=capWay(x,y,6),sm=way<2+px?aa(capHalf(x,y,6)-way,px):0;
+    capOrgan(o);
+    ptCell(i,j,x-dx,y-dy,6,1,mn(2.83,cellInr(i,j,7.8,0.63,14709)-0.5),menParaFatId,menParaFree);
     let n=0;
-    // Decide at the cell center so the capsule, septa and adipocytes
-    // cannot slice across the middle of a chief-cell nucleus.
-    const cx=x-dx,cy=y-dy;
-    if(rn>1.51&&(dep>56||sdf(o.sh,cx/1000,cy/1000)<-0.0504)&&
-       (edge>12||menParaEdge(cx,cy)>4.2)&&(!nearFat||!menParaFat(cx,cy,o)||ptFatIn()<-rn-0.6)){
-      H=nucl(dx,dy,rn,rn*(0.88+0.11*q),1,0,px,1.94+0.27*q,0.28)*(1-0.21*sstep(0.3,3.1,px));
+    if(ptR>0){
+      H=nucl(dx-ptX,dy-ptY,ptR,ptR*(0.88+0.11*q),1,0,px,1.94+0.27*q,0.28)*(1-0.21*sstep(0.3,3.1,px));
       n=nM
     }
     H=mix(0.067+0.124*tone+H,0.012,sm);
     E=mix(0.201+0.257*tone+0.11*q+0.12*line(b,0.27,px)*det(px,0.6,2.4),0.18,sm);
     if(sm>0.5)gLab=MPH+'capillary';
-    if(stainMode==='chga')oMarker=menParaGranules(x,y,px,i,j,n,sm)
+    if(stainMode==='chga')oMarker=menParaGranules(x,y,px,i,j,n,sm);
+    if(way<4.2+px)capBlood(x,y,px,6,MPH+'capillary');
+    if(px>1.6)oR+=0.062*(1-det(px,1.6,4))
   }
   oH+=mix(0.277+0.162*tone,H,w);
   oE+=mix(0.183+0.241*tone,E,w);

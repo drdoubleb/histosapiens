@@ -12,7 +12,7 @@ function lining(){
 }
 for(const sex of [0,1]){
   E.setSex(sex);E.setPathology('');
-  const spared=()=>[at(-71000,154060),at(-71000,154940),at(-71000,162440),at(-79000,161010),at(-63000,156410)],
+  const spared=()=>[at(-71000,154060),at(-72000,154940),at(-71000,162440),at(-79000,161010),at(-63000,156410)],
     normal=spared(),flat=lining();
   assert.deepEqual(normal.slice(0,3).map(p=>p.part),['Cortical bone','Adipose tissue','Stratified squamous epithelium']);
   assert.equal(at(-72000,155600).part,'Adipose tissue');

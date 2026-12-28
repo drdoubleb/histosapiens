@@ -130,9 +130,9 @@ function cutMature(u,v,k,j,t){
   const r=t/(t+j-v);
   return mx((1-k)*sstep(1,0.68,r),u< -1100?sstep(0.701,0.44,r)*sstep(-1010,-1320,u):0)
 }
-function cutCalm(u,v){
+function cutCalm(u,v,any){
   const t=v-skSC+cutRise(u);
-  return t>18&&cutMature(u,v,cutField(u),cutBase(u),t)<0.4
+  return (any||t>18)&&cutMature(u,v,cutField(u),cutBase(u),t)<0.4
 }
 function cutWall(x,y,px){
   const u=1000*sarc(S.body,x/1000,y/1000)-850800,v=-1000*sdf(S.body,x/1000,y/1000);

@@ -57,21 +57,13 @@ function carotidBody(x,y,px,d,o){
   // Broader connective tissue septa separate groups of nests.
   voroB(x,y,338,0.91,820);
   const sept=vB+5*(vnoise(x/27,y/27,821)-0.5);
-  if(sept<12){gLab='Connective tissue septum';fibro(x,y,px,0.58,822);return}
+  if(sept<12){gLab='Connective tissue septum';if(px<CELL_PX)cellEdge=true;fibro(x,y,px,0.58,822);return}
   const w=det(px,3.5,8),e0=oE,h0=oH,r0=oR;
   gLab='Glomus cell nests';
   if(w>0){
     // Shape the capillary bed independently of the smaller cell lattice.
     voroB(x,y,62,0.88,819,3.2);
-    const sm=aa(2.65-vBS,px);
-    if(sm>0){
-      // Use the straight segment for the red cell axis. In the flared
-      // junction of several segments no one axis runs across the lumen.
-      const run=sstep(1.2,0.1,vB-vBS);
-      clD=vB;clNx=vNx;clNy=vNy;
-      clSinus(x,y,px,2.65,0.63);
-      oR=r0+(oR-r0)*run;oH=h0+(oH-h0)*run
-    }
+    const way=vBS,sm=aa(2.65-way,px);
     voroB(x,y,11.8,0.84,823);
     const i=vI,j=vJ,dx=vDx,dy=vDy,b=vB;
     const room=cellInr(i,j,11.8,0.84,823),r=mn(3.45,room-0.45);
@@ -90,7 +82,9 @@ function carotidBody(x,y,px,d,o){
       }
     }
     if(sm>0.5)gLab='Capillary';
-    oE+=mix(E,0.16,sm);oH+=H*(1-sm)
+    oE+=mix(E,0.16,sm);oH+=H*(1-sm);
+    if(way<4.4+px){capOrgan(o);capBlood(x,y,px,7,'Capillary')}
+    if(px>1.6)oR+=0.055*(1-det(px,1.6,4))
   }
   oE=e0+mix(0.43,oE-e0,w);oH=h0+mix(0.15,oH-h0,w);oR=r0+mix(0.055,oR-r0,w);
 }

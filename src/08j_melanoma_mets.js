@@ -15,7 +15,9 @@ function melNode(x,y,px,d,o){
   // sinus, beyond the ends of the larger, scalloped crescent.
   const span=mx(1-hyp((u+510)/3150,(z-395)/1780),
     mx(1-hyp((u-3110)/265,(z-110)/180),1-hyp((u+4140)/490,(z-178)/295)));
-  if(z<62||span< -0.17)return false;
+  if(span< -0.17)return false;
+  if(px<CELL_PX)cellEdge=true;
+  if(z<62)return false;
   const field=vnoise(a/310,b/310,3341),lob=vnoise(a/103,b/103,3342);
   if(span+0.24*(field-0.5)+0.098*(lob-0.5)<0||
     lob+0.35*field<0.35+0.1*sstep(700,1800,z))return false;
@@ -46,7 +48,7 @@ function melBrain(x,y,px,d,o){
   if(k)melSite(x,y);
   const a=k?mix(x,melX,k):x,b=k?mix(y,melY,k):y,
     depth=melEdge(a,b,k?sdf(o.sh,a/1000,b/1000):d);
-  if(depth<0)return false;
+  if(depth<0){if(depth> -26&&px<CELL_PX)cellEdge=true;return false}
   const v=vnoise(a/467,b/467,3348),w=vnoise(a/132,b/132,3349),
     lake=hyp((a+49120)/1170,(b-44690)/850)+0.52*(v-0.5)+0.29*(w-0.5);
   if(depth>30&&(lake<0.84||w+0.67*v<0.31)){

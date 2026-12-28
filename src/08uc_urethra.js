@@ -241,7 +241,8 @@ function ucProstatic(x,y,px,d,o){
   if(o.wall.fn(x,y,px,g/1000,o.wall)===false)return false;
   gOrg='Prostatic urethra';
   const t=1000*sarc(o.wall.sh,x/1000,y/1000);
-  ucInflamed(t,g,px,k=>0.8*sstep(-14,500,mn(k-ucProA,ucProB-k)),(k,z)=>ucProPlace(o,x+0.5*(k-t)+0.87*(z-g),y-0.87*(k-t)+0.5*(z-g)))
+  if(px<CELL_PX){cellEdge=true;sdfD(o.wall.sh,x/1000,y/1000,sdf(o.wall.sh,x/1000,y/1000))}
+  ucInflamed(t,g,px,k=>0.8*sstep(-14,500,mn(k-ucProA,ucProB-k)),(k,z)=>ucProPlace(o,x+0.5*(k-t)+0.87*(z-g),y-0.87*(k-t)+0.5*(z-g)),px<CELL_PX?sgX:0,sgY)
 }
 function addProstaticUC(wall,gland,neck){
   const o=NEW({name:'Prostatic urethra',path:'uc-urethra',ext:0,wall,gland,neck,kept:{sh:gland.sh,cuff:true,rows:null},fn:ucProstate,sex:1,

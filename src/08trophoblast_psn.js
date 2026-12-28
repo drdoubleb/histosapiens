@@ -2,7 +2,7 @@
 // remains inside the same 985 µm envelope used to place the nearby glands.
 function psnMargin(x,y,t,g){
   const q=hyp(0.61*(t-35500),g-1550);
-  if(q>=985)return -1;
+  if(q>=985)return -1e3;
   return 875-q+154*(vnoise(x/418,y/356,9930)-0.5)
     +49*(vnoise(x/142,y/137,9931)-0.5)+12*(vnoise(x/41,y/56,9932)-0.5)
 }

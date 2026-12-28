@@ -105,32 +105,37 @@ function enthesisT(s,g,px,db){
 // The capillary centres in the synovium are at least 3 µm inside their 60 µm grid squares.
 // Only within 5.8 - 3 µm of a grid line can a neighbouring square contribute. Return the
 // distance to the nearest centre, or a value outside the vessel if that centre is unoccupied.
+// Its square and the way to it are left in vI, vJ, vDx, vDy.
 function synCap(x,y){
   const X=x/60,Y=y/60,i=floor(X),j=floor(Y),u=X-i,v=Y-j;
   if(u<0.05||u>0.95||v<0.05||v>0.95){
     voro(x,y,60,0.9,694);return h2(vI,vJ,695)<0.4?vF:60}
   if(h2(i,j,695)>=0.4)return 60;
   const h=hi(i,j,694);
-  return 60*hyp(0.5+((h&65535)/65536-0.5)*0.9-u,0.5+((h>>>16)/65536-0.5)*0.9-v)}
+  vI=i;vJ=j;vDx=60*(u-0.5-((h&65535)/65536-0.5)*0.9);vDy=60*(v-0.5-((h>>>16)/65536-0.5)*0.9);
+  return hyp(vDx,vDy)}
 // Synovial tissue. sI: mm in from its free surface. An intima of plump cells a few deep, with no basement membrane under it; a loose, vascular
 // subintima; and, deeper, fat.
+let synFew=1;   // the share of its cells that are drawn, where another tissue takes over
 function synovium(x,y,px,sI,localFat,rim){
+  // Up close no nucleus is cut at the free surface, at the loose stroma or beside a fat cell. Further off the last ones are softened.
+  const near=px<CELL_PX;if(near)cellEdge=true;
   if(sI<0.026){gLab='Synovial membrane';oE+=0.42;oH+=0.06;
-    const h=oH,c=cellsN(x,y,px,6.6,0.85,2.5,1.9,0.3,693);
-    // Soften the last nuclei at the free surface and towards the loose stroma.
-    const w=sI<=0?1:sstep(0,0.003,mn(sI,0.026-sI));
-    oH=mix(h,oH,w);if(px<1.4&&c*w>0.5)gLab='Synoviocyte';return}
-  if(px<8&&sI>0.04){const r=synCap(x,y);if(r<5.8){gLab='Capillary';if(r>4.2){oE+=0.3;oH+=0.5}else{oE+=0.07;oR+=rbcM(x,y,px,696,0.8)*1.4}return}}
+    const h=oH,c=cellsN(x,y,px,6.6,0.85*synFew,2.5,1.9,0.3,693),w=near||sI<=0?1:sstep(0,0.003,mn(sI,0.026-sI));
+    oH=mix(h,oH,w);if(px<1.4&&c>0.5)gLab='Synoviocyte';return}
   if(sI>0.16){if(px>=30&&!localFat){gLab='Subsynovial tissue';oE+=0.165;oH+=0.033;return}   // (from far off: the mean of its fat and of the tissue between)
     // In a broad fold, find the cell centre first. Only a fat cell seen close up needs the rounded outline.
     let cx,cy;
     if(localFat){voro(x,y,84,0.9,11);cx=x-vDx;cy=y-vDy}
     else{fatSeed(x,y);cx=fcX;cy=fcY}
     if(vnoise(cx/420,cy/420,697)>0.4&&(!rim||sdf(rim,cx/1000,cy/1000)>0.24)){gLab='Subsynovial fat';fat(x,y,px);return}}
+  // Capillaries run in the tissue between the fat cells, each whole or absent.
+  if(px<8&&sI>0.04){const r=synCap(x,y);if(r<5.8&&cellAsk(vI,vJ,694,vDx,vDy,5.6,5.6,1,0)){
+    gLab='Capillary';if(r>4.2){oE+=0.3;oH+=0.5}else{oE+=0.07;oR+=rbcM(x,y,px,696,0.8)*1.4}return}}
   synStroma(x,y,px)
 }
 function synStroma(x,y,px){
-  gLab='Subsynovial tissue';fibro(x,y,px,0.4,698);cellsN(x,y,px,15,0.35,2.3,1.9,0.2,699);
+  gLab='Subsynovial tissue';fibro(x,y,px,0.4,698);cellsN(x,y,px,15,0.35*synFew,2.3,1.9,0.2,699);
 }
 // The collateral ligaments span the joint. Run their centre lines into the bone at each end so the fibres reach the attachment.
 const KMCL=[67.9,1237.1,64.9,1245,64.4,1254,64.2,1263,63.9,1272,63.9,1282,64.6,1292,65.9,1302,69.8,1313.5],KCAP=[133.7,1238.5,134.5,1245,134.5,1254,134.2,1262,135,1272,134.1,1279,132.3,1283.5],
