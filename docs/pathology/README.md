@@ -1933,6 +1933,8 @@ Normal epithelium holds β-catenin along its cell membranes. Without working APC
 
 Published series disagree about adenomas in FAP. Two found [no nuclear staining](https://pmc.ncbi.nlm.nih.gov/articles/PMC2374509) in [any of them](https://pmc.ncbi.nlm.nih.gov/articles/PMC2706149). A third counted [none or fewer than 10% positive nuclei in 59%](https://biosignaling.biomedcentral.com/articles/10.1186/s12964-020-00702-x/figures/6), and a fourth reported [nuclear staining in 135 of 136 low-grade adenomas](https://pmc.ncbi.nlm.nih.gov/articles/PMC3586510). The slide is closest to the third. It draws the duodenal adenomas in the same way, although nuclear staining was found in [21 of 25 sporadic duodenal adenomas](https://pmc.ncbi.nlm.nih.gov/articles/PMC5522249) and in [one patient with attenuated FAP](https://pmc.ncbi.nlm.nih.gov/articles/PMC1770535). A brown nucleus therefore does not separate carcinoma from adenoma. Judge invasion on H&E.
 
+An ordinary colorectal cancer or adenoma is not typically stained for β-catenin, and the [colon adenocarcinoma](https://www.drdoubleb.com/histosapiens/#case=colon) and [tubular adenoma](https://www.drdoubleb.com/histosapiens/#case=adenoma) cases do not offer it. Among the bowel and thyroid cases, it is most useful in FAP and in cribriform-morular thyroid carcinoma.
+
 The bowel lining is modeled from the duodenum to the upper anal canal. The squamous lining of the anal canal and the epithelium of other abdominal organs are not.
 
 ### Pigmented ocular fundus lesions
