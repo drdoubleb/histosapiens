@@ -210,7 +210,7 @@ function scarGlia(x,y,px,w){
 // ---- the carotid plaque ----
 // The cap of the plaque in the left carotid bulb has torn. Clot fills the gap and builds up on the plaque in layers. Its tail points downstream, which is
 // up on the slide. Atherosclerosis supplies the plaque (see carotidPlaque).
-function clotRoom(x,y,base){ // um inside the clot; base: um from the old lining of the artery
+function clotRoom(y,base){ // um inside the clot; base: um from the old lining of the artery
   const t=y-222600,z=base-carotidRise(t);
   if(t>1100||t< -4000)return -500;
   if(z>=0){
@@ -224,11 +224,11 @@ function clotRoom(x,y,base){ // um inside the clot; base: um from the old lining
 function carotidBank(x,y,sh){const X=mx(x,42700);return X-x-1000*sdf(sh,X/1000,y/1000)}
 function carotidClot(x,y,px,d,o){
   if(x<40200||y<218400||y>223800||d>=0)return false;
-  const base=carotidBank(x,y,o.sh),e=clotRoom(x,y,base);
+  const base=carotidBank(x,y,o.sh),e=clotRoom(y,base);
   if(e<=0)return false;
   if(o.nameAt)gOrg=o.nameAt(x/1000,y/1000);
   clotTissue(x,y,px,(X,Y)=>{
-    const b=carotidBank(X,Y,o.sh),z=b-carotidRise(Y-222600),e=clotRoom(X,Y,b);
+    const b=carotidBank(X,Y,o.sh),z=b-carotidRise(Y-222600),e=clotRoom(Y,b);
     clS=Y+0.3*z;clT=z*1.15+120*(vnoise(Y/900,z/500,8996)-0.5);clP=0.44+0.16*sstep(260,20,z)+0.40*sstep(130,12,e);clE=e
   },'Carotid thrombus')
 }

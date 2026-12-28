@@ -35,7 +35,7 @@ function pus(x,y,px,at,body,name){
     if(k>0.4)gLab=name+'purulent exudate';else gLab=lab
   }
   if(px<6.5)pusCells(x,y,px,det(px,1.5,6.5),at,body);
-  if(px<9&&n>=0&&g<4&&load>0.2)lmInflamed(x,y,px,n,det(px,2,9),at,name);
+  if(px<9&&n>=0&&g<4&&load>0.2)lmInflamed(x,y,px,n,det(px,2,9),at);
   return true
 }
 function pusCells(x,y,px,w,at,body){
@@ -66,7 +66,7 @@ function pusCells(x,y,px,w,at,body){
 }
 // ---- the vessels ----
 // Neutrophils pass through the walls, of veins above all.
-function lmInflamed(x,y,px,n,w,at,name){
+function lmInflamed(x,y,px,n,w,at){
   const A=LM,art=A[n+10]===1,wall=A[n+11];
   if(lmG<-wall-9)return;
   strayNeutrophils(x,y,px,w,10.5,9220,(X,Y)=>{

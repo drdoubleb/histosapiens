@@ -226,7 +226,7 @@ Coronal cases `caa`, `acute-infarct`, `subacute-infarct`, `old-infarct` and `glo
 - The hemorrhage of amyloid angiopathy moves the tissue around it (`caaBack`). Everything beyond `CAO` radii, and the surface of the hemisphere, stays in place.
 - The clot in the carotid artery lies on the plaque of the atherosclerosis case, so the three infarcts name `athero` as a member. If `carotidRise` changes, look at the torn cap again. The distance grid of the artery ends 1.6 mm from its wall. `carotidBank` goes on from there in a straight line.
 - The strands of the old cavity are borders between the cells of a lattice, like those of the meninges, but keep their width where they meet (`cavStrand`).
-- Tiles in the lesions take about 4 to 7 ms from 0.5 to 4 µm per pixel, against 2 to 4 ms for the brain they replace. The cost falls only on an open case.
+- Tiles in the lesions take about 3 to 5 ms at 1 and 4 µm per pixel, against 1.5 to 2.5 ms for the brain they replace and 1.8 ms for a normal sulcus with its vessels. The cost falls only on an open case.
 - The model leaves out swelling with narrow sulci and a shift of the midline, shrinkage of the hemisphere around an old infarct, infarcts and ventriculitis in meningitis, and Lewy bodies in the olfactory bulb and amygdala.
 
 ## Performance ideas to remeasure

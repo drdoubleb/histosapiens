@@ -149,7 +149,7 @@ function caaBleed(x,y,px,d,o){
   const r=caaOval(x,y),rim=-1000*sdf(S.cortex.sh,x/1000,y/1000);
   if(r>=CAO||rim<=0)return false;
   const edge=caaEdge(x,y);
-  if(edge>0)return caaClot(x,y,px,edge);
+  if(edge>0)return caaClot(x,y,px);
   // Nothing moves at the surface of the hemisphere.
   const k=1-(1-caaBack(mx(1,r))/mx(1,r))*sstep(0,5200,rim),X=CAX+(x-CAX)*k,Y=CAY+(y-CAY)*k;
   gOrg='Cerebrum';cerebrum(X,Y,px,0,S.cortex);
@@ -174,7 +174,7 @@ function caaLay(X,Y){ // the layers follow the outline near the edge and lose th
   const e=caaEdge(X,Y);
   clS=0.8*X+0.6*Y;clT=e+520*sstep(300,2600,e)*(vnoise(X/1300,Y/1200,8881)-0.5);clP=0.30+0.20*sstep(900,60,e)-0.06*sstep(1500,4200,e);clE=e
 }
-function caaClot(x,y,px,edge){
+function caaClot(x,y,px){
   gOrg='Cerebrum';
   clotTissue(x,y,px,caaLay,'Lobar hemorrhage');
   // The cells of a clot some days old lose their color unevenly.
