@@ -62,7 +62,8 @@ function coronalOutlines(P){
   const relief=pathOn('porokeratosis')?PORO_RIM:pathOn('skinscc')?SCC_SKIN:
     pathOn('ka')?KA_SKIN:pathOn('mastocytoma')?SMT_SKIN:
     pathOn('ra')?RA_SKIN:pathOn('psoriasis')?PSORIASIS_SKIN:pathOn('eczema')?ECZEMA_SKIN:null;
-  P.sub=relief?P.normalSub.concat(relief):P.normalSub
+  P.sub=relief?P.normalSub.concat(relief):P.normalSub;
+  swellSelect()
 }
 function pathOn(id){
   return activeDisease!==null&&(activeDisease.id===id||!!activeDisease.members&&activeDisease.members.includes(id))}

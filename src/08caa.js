@@ -54,6 +54,11 @@ function caaArtery(x,y,px,n,grade){
   if(m>0)caaDeposit(x,y,m,x-A[n+4],y-A[n+5])
 }
 // ---- cortex ----
+// um from the normal wall of arteriole n to the end of its space, s um wide in Normal (see caaArteriole).
+function caaSpace(n,s){
+  const a=caaGrade(PV[n],PV[n+1],3+PV[n+2],true),grow=1.1+1.25*a;
+  return a?grow+mx(0,s-grow*0.6)*(a===3?0.5:1)+(a===3?3.2:0):s
+}
 // As pvDraw. Amyloid thickens the wall outwards into the perivascular space, and in severe disease frays into the neuropil.
 function caaArteriole(x,y,px,g,n,t,u,grade){
   const A=PV,r=A[n+9],grow=1.1+1.25*grade,sd=(A[n]*41+A[n+1]*7+A[n+2])|0,cut=A[n+4]===2,f=det(px,1.2,5),
@@ -76,7 +81,9 @@ function caaArteriole(x,y,px,g,n,t,u,grade){
       if(f){
         if(cut)h=mx(ringLoose(atan2(u,t),lum*(0.5+0.5*A[n+10]),mx(3,Math.round(TAU*lum/19)),wall-out-0.7,4.6,1.05,px,1.95,0.18,sd,0.62),
           grade===1?ringLoose(atan2(u,t),r,mx(3,Math.round(TAU*r/24)),0.66*wall-out,5.2,1.1,px,1.8,0.28,sd+9,0.5):0);
-        else{const a=s/29,k=floor(a),q=hi(k,sd,8729);if((q&255)<130)h=nucl(s-(k+0.5+0.4*(((q>>>8)&255)/256-0.5))*29,out-wall+0.6,5+2.4*(q>>>24)/256,1.05,1,0,px,1.95,0.18)}
+        else{
+          const k=floor(s/29),q=hi(k,sd,8729),mid=(k+0.5+0.4*(((q>>>8)&255)/256-0.5))*29,at=mid-(u<0?0:5000);
+          if((q&255)<130&&mn(pvHalf(n,at-7.5),pvHalf(n,at+7.5))+grow>wall+0.6)h=nucl(s-mid,out-wall+0.6,5+2.4*(q>>>24)/256,1.05,1,0,px,1.95,0.18)}
       }
       H=mix(0.12*(1-m)+0.03,0.03+h,f);if(h>0.8)m=0
     }

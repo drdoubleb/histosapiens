@@ -11,6 +11,57 @@ function addInfarcts(artery){
     NEW(add('Cerebrum',frame,0,id==='acute-infarct'?infarctAcute:infarctLate,{path:id}))
   }
 }
+// ---- swelling ----
+// After two days the dead tissue is swollen. Its gyri are SWE mm broader on every side, so the sulci between them are slits and the space over their crowns is
+// narrower. Only the pia is redrawn, from the same grooves, and on a finer grid that a slit can be read from. The layers of the cortex, the strands and
+// all vessels take their places from it, so they move with it. SWX, SWY: the part of the section it is drawn in, mm. SWB: how far its distances reach.
+const SWE=0.74,SWG=0.08,SWX=[34.4,67.8],SWY=[46.6,104.2],SWB=4;
+let swOn=false,swGrid=null;
+function swellHow(X,Y){return sstep(-4200,2300,infarctIn(1000*X,1000*Y))}   // how much of the swelling there is at a place, 0 to 1
+function swollenPia(){
+  // Every second point of the grid is one of the normal pia's, so that where nothing swells the two are the same.
+  const p=S.cortex.pia,ox=p.x0+Math.ceil((SWX[0]-p.x0)/p.h)*p.h,y0=p.y0+Math.ceil((SWY[0]-p.y0)/p.h)*p.h,
+    nx=floor((SWX[1]-ox)/SWG)+1,ny=floor((SWY[1]-y0)/SWG)+1,N=nx*ny,d=new Float32Array(N),how=new Float32Array(N),q=new Float32Array(N),reach=Math.ceil(SWB/SWG)+1,
+    from=new Int32Array(ny).fill(nx),to=new Int32Array(ny).fill(-1);   // (from, to: where each row begins and ceases to swell)
+  for(let j=0,k=0;j<ny;j++)for(let i=0;i<nx;i++,k++){
+    const X=ox+i*SWG,Y=y0+j*SWG,h=how[k]=swellHow(X,Y);d[k]=sdf(S.cortex.sh,X,Y)+0.45-SWE*h;if(h>0){from[j]=mn(from[j],i);to[j]=i}
+  }
+  for(const [P,R] of S.grooves){
+    // The groove keeps its course. What is left of it is an uneven slit, about a fifth of a millimeter wide, and a little more at its mouth. q: mm outside it.
+    const c=crSpline(P,false,0.3),n=c.length/2,half=i=>{const X=c[2*i],Y=c[2*i+1],r=R(i/(n-1));return mix(r,mn(r,mx(0.083,(0.075+0.09*r)*(0.72+0.66*vnoise(X/1.9,Y/1.7,8927)))),swellHow(X,Y))};
+    let i0=nx,i1=-1,j0=ny,j1=-1;q.fill(SWB);
+    for(let m=0;m<n-1;m++){
+      const ax=c[2*m],ay=c[2*m+1],bx=c[2*m+2],by=c[2*m+3],ex=bx-ax,ey=by-ay,l=ex*ex+ey*ey||1e-12,ra=half(m),rb=half(m+1),
+        u0=mx(0,floor((mn(ax,bx)-ox)/SWG)-reach),u1=mn(nx-1,Math.ceil((mx(ax,bx)-ox)/SWG)+reach),v0=mx(0,floor((mn(ay,by)-y0)/SWG)-reach),v1=mn(ny-1,Math.ceil((mx(ay,by)-y0)/SWG)+reach);
+      if(u0>u1||v0>v1)continue;
+      i0=mn(i0,u0);i1=mx(i1,u1);j0=mn(j0,v0);j1=mx(j1,v1);
+      for(let v=v0;v<=v1;v++){const y=y0+v*SWG-ay,w0=mx(u0,from[v]),w1=mn(u1,to[v]);
+        for(let u=w0,k=v*nx+w0;u<=w1;u++,k++){const x=ox+u*SWG-ax,t=c01((x*ex+y*ey)/l),a=x-t*ex,b=y-t*ey,f=sqrt(a*a+b*b)-ra-t*(rb-ra);if(f<q[k])q[k]=f}}
+    }
+    for(let v=j0;v<=j1;v++)for(let u=mx(i0,from[v]),k=v*nx+u,e=mn(i1,to[v]);u<=e;u++,k++){   // (as in foldedPia)
+      const a=d[k],b=-q[k],r=mx(1.35,mn(3.6,3.25+0.4*(a+b))),t=mx(0,r-abs(a-b));
+      d[k]=mx(a,b)+t*t/(4*r)
+    }
+  }
+  for(let j=0,k=0;j<ny;j++)for(let i=0;i<nx;i++,k++){
+    const X=ox+i*SWG,Y=y0+j*SWG,f=hyp(X-45.95,Y-78.84)-0.82;
+    if(f<4){   // The artery on the insula keeps its room. (Its own distances end 1.2 mm away, so farther out they are counted from its middle.)
+      const b=0.185+0.13-mix(sdf(S.m2,X,Y),f,sstep(0.4,1.1,f)),t=mx(0,0.5-abs(d[k]-b));d[k]=mx(d[k],b)+t*t/2}
+    if(how[k]<0.12)d[k]=mix(sdf(p,X,Y),d[k],sstep(0,0.12,how[k]))
+  }
+  return {hx:SWG,h:SWG,ox,y0,nx,ny,band:SWB,d}
+}
+function swollenAway(X,Y){
+  if(!swGrid){swGrid=swollenPia();retainGeometry('acute-infarct',()=>{swGrid=null})}
+  return sdf(X>SWX[0]+0.2&&X<SWX[1]-0.2&&Y>SWY[0]+0.2&&Y<SWY[1]-0.2?swGrid:S.cortex.pia,X,Y)
+}
+function swellSelect(){
+  const on=isMode===2;
+  if(on===swOn)return;
+  swOn=on;
+  // Everything that was placed from the old pia is placed again.
+  LM.fill(1e9);LB.fill(1e9);PV.fill(1e9);PBI.fill(1e9);pbA=1e9
+}
 // ---- where ----
 // um inside the tissue that has died. The molecular layer survives, as it lives on the blood and the fluid of the meninges. dc: mm below the pia.
 function infarctDead(x,y,dc){
@@ -23,21 +74,22 @@ function reaction(x,y,n,far,full){return sstep(-far,-full,n)*sstep(30,640,1000*s
 // ---- two days ----
 // Everything in the territory is dying at once. The tissue is pale and full of holes, the neurons are red, and neutrophils leave the vessels.
 function acuteNeutrophil(X,Y){
-  if(infarctIn(X,Y)<60||!nativeClear(X,Y,5,cerDepth(X/1000,Y/1000,S.cortex)))return 0;
+  const dc=cerDepth(X/1000,Y/1000,S.cortex);
+  if(dc<0.025||infarctIn(X,Y)<60||!nativeClear(X,Y,5,dc))return 0;   // (whole beneath the pia)
   return (0.03+0.62*sstep(120,14,pvFind(X,Y)))*(0.25+1.5*vnoise(X/900,Y/800,8922))
 }
 function infarctAcute(x,y,px){
   const X=x/1000,Y=y/1000,a=infarctIn(x,y);
-  if(a<-900||sdf(S.cortex.sh,X,Y)>=0)return false;
+  const dc=a<-900?0:cerDepth(X,Y,S.cortex);
+  if(a<-900||dc<0&&sdf(S.cortex.sh,X,Y)>=0)return false;   // (the swollen gyri reach beyond the outline that the cerebrum has in Normal)
   gOrg='Cerebrum';cerebrum(x,y,px,0,S.cortex);
-  const dc=cerDepth(X,Y,S.cortex);
   if(dc<0.018)return;
   const pale=sstep(-130,210,a)*(0.3+0.7*sstep(0.10,0.36,dc)),white=sstep(2.2,3.5,dc),cell=c01(cxCov);
   if(!pale)return;
   oE*=1-pale*mix(0.17,0.30,white)*(1-cell);
   if(px>=3&&white<1)oH*=1-0.30*pale*(1-det(px,3,14))*(1-white);
   if(cell<1)oH*=1-0.22*pale*(1-cell);
-  const v=vacuoles(x,y,px,pale*mix(0.50,0.88,white))*(1-cell);
+  const v=vacuoles(x,y,px,pale*sstep(0.018,0.034,dc)*mix(0.50,0.88,white))*(1-cell);
   oE=mix(oE,0.05,v);oH*=1-v;
   const w=det(px,1.4,5.5);
   if(w&&a>40)strayNeutrophils(x,y,px,w,13,8930,acuteNeutrophil);
@@ -235,7 +287,7 @@ function carotidClot(x,y,px,d,o){
 // ---- the embolus ----
 // In the lumen of the artery on the insula. After two days it is the clot that broke off the carotid plaque, after three weeks fibroblasts and capillaries grow
 // into it, and in the end it is scar with a few new channels.
-const EMX=45950,EMY=78840,EMC=[-255,-130,196,1,215,-215,128,2,60,300,158,3,-330,330,74,4,405,190,63,5];
+const EMX=45950,EMY=78840;
 function embolus(x,y,px,d,o){
   const base=-d*1000;
   if(base<=0&&(isMode===2||px>=3.5))return false;
@@ -245,21 +297,16 @@ function embolus(x,y,px,d,o){
   gOrg=o.name;
   if(px<CELL_PX)cellEdge=true;
   if(isMode===4){
-    let near=1e9,k=0;
-    for(let i=0;i<EMC.length;i+=4){
-      const a=u-EMC[i],b=v-EMC[i+1],th=atan2(b,a),g=hyp(a,b)-EMC[i+2]*(1+0.13*sin(2*th+i)+0.07*sin(3*th+2*i));
-      if(g<near){near=g;k=i}
-    }
-    if(near<26){
-      const a=u-EMC[k],b=v-EMC[k+1],R=EMC[k+2]+26,q=near+R;
-      gLab='Recanalized embolus · channel';vesselRing(x,y,px,a,b,mx(0.1,q),R,26*sstep(0,120,EMC[k+2]),EMC[k+3]+40);return
-    }
+    const g=channelAt(x,y);
+    if(g<-0.2){   // (cells keep off the wall, which leaves a paler rim)
+      blood(x,y,px,0,g>-17?channelFits:0);if(g>-9&&px>1.35)oR*=1-0.47*sstep(-9,-2,g)*(1-det(px,1.35,4));return}
+    if(g<1.4*chW+14){channelWall(x,y,px);return}
     gLab='Recanalized embolus · fibrous tissue';fibro(x,y,px,0.60,0);
     const w=det(px,1.8,9);
     if(w){
       voro(x,y,19,0.7,8990);
       if(vF<9&&h2(vI,vJ,8991)<0.5*sstep(0.62,0.80,vnoise((x-vDx)/170,(y-vDy)/150,8992))){
-        const X=u-vDx,Y=v-vDy;let g=1e9;for(let i=0;i<EMC.length;i+=4)g=mn(g,hyp(X-EMC[i],Y-EMC[i+1])-1.2*EMC[i+2]);
+        const X=u-vDx,Y=v-vDy;let g=1e9;for(let i=0;i<EMC.length;i+=3)g=mn(g,hyp(X-EMC[i],Y-EMC[i+1])-1.2*EMC[i+2]);
         if(g>40&&hyp(X,Y)<760){const c=foamCell(vDx,vDy,vI,vJ,6.4,px,w,0.9,8993);if(c>0.5)gLab='Recanalized embolus · hemosiderin'}
       }
     }
@@ -276,6 +323,78 @@ function embolus(x,y,px,d,o){
     organizing(x,y,px);
     oE=mix(oE,e,k);oH=mix(oH,h,k);oR=mix(oR,r,k);if(k>0.5)gLab=l
   }
+}
+// ---- the new channels ----
+// Each is lined by endothelium. The muscle cells round it have come in from the old wall. They lie singly, at any depth and only roughly round the channel,
+// some of them cut across, in a coat that is thick on one side, thin or missing on another, and loses itself in the scar.
+//   EMC: x, y and size of each, um. chD: um outside the lumen of the nearest one, chK: its place in EMC, chT: the angle round it, (chC, chS): the direction along
+// its wall, chW: um of muscle there.
+const EMC=[-255,-130,196,215,-215,128,60,300,158,-330,330,74,405,190,63],CHS=10.6,CHJ=0.8;
+let chD=1e9,chK=0,chT=0,chC=1,chS=0,chW=0;
+function channelRim(k,t){return EMC[k+2]*(1+0.13*sin(2*t+k*4/3)+0.07*sin(3*t+k*8/3))-26}
+function channelAt(x,y){
+  const u=x-EMX,v=y-EMY;chD=1e9;chW=0;
+  for(let k=0;k<EMC.length;k+=3){
+    const a=u-EMC[k],b=v-EMC[k+1],r=hyp(a,b)+1e-6;
+    if(r-1.2*EMC[k+2]+26>mn(90,chD))continue;
+    const t=atan2(b,a),s=EMC[k+2]*(0.26*cos(2*t+k*4/3)+0.21*cos(3*t+k*8/3))/mx(r,20),l=sqrt(1+s*s),d=(r-channelRim(k,t))/l;
+    if(d<chD){chD=d;chK=k;chT=t;chC=(s*a-b)/r/l;chS=(s*b+a)/r/l}
+  }
+  if(chD<90)chW=(7+0.085*EMC[chK+2])*(0.10+1.8*vnoise(0.72*cos(chT)+chK+1.5,0.72*sin(chT)+1.5,17640));
+  return chD
+}
+function channelFits(X,Y,r){return channelAt(X,Y)<-r}
+// The direction of the muscle nucleus at a site of the lattice (from 10 on), or 0 if none stands there.
+function channelCell(X,Y,i,j){
+  const d=channelAt(X,Y),w=chW,c=chC,s=chS;
+  if(d<4.6||h2(i,j,17642)>0.95*sstep(1.15*w+3,0.6*w,d))return 0;
+  const z=hi(i,j,17641)>>>0;
+  for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){   // (of two that would touch one yields)
+    const h=hi(i+a,j+b,17641)>>>0;
+    if(h<=z)continue;
+    const p=(i+a+0.5+((h&65535)/65536-0.5)*CHJ)*CHS-X,q=(j+b+0.5+((h>>>16)/65536-0.5)*CHJ)*CHS-Y;
+    if(abs(p*c+q*s)<12.6&&abs(q*c-p*s)<3)return 0
+  }
+  return 10+atan2(s,c)+(h2(j,i,17643)-0.5)*(0.34+0.9*sstep(0.35*w,w+2,d))
+}
+function channelWall(x,y,px){ // at the place channelAt has just found
+  const d=chD,w=chW,t=chT,k=chK,f=det(px,1.1,3.7),q=sstep(w+3,w-6,d),lined=d<1.5;
+  gLab='Recanalized embolus · channel';
+  let m=0;
+  if(f&&d<4){ // the endothelium: long flat nuclei, unevenly spaced
+    const n=mx(5,Math.round(TAU*(0.97*EMC[k+2]-26)/18)),b=(t/TAU+0.5)*n,j=floor(b);
+    for(let e=-1;e<=1;e++){
+      const i=((j+e)%n+n)%n,h=hi(i,k,17644);
+      if((h&255)>196)continue;
+      const T=((i+0.5+0.66*(((h>>>8)&255)/256-0.5))/n-0.5)*TAU,R=channelRim(k,T),s=EMC[k+2]*(0.26*cos(2*T+k*4/3)+0.21*cos(3*T+k*8/3))/R,l=sqrt(1+s*s),
+        c=cos(T),g=sin(T),u=(s*c-g)/l,v=(s*g+c)/l,z=(h>>>24)/256;   // (u, v: along the wall)
+      m=mx(m,nucl(x-EMX-EMC[k]-R*c-1.25*v,y-EMY-EMC[k+1]-R*g+1.25*u,4.2+3.1*z,0.94+0.2*(((h>>>16)&255)/256),u,v,px,1.9,0.2))
+    }
+  }
+  if(f&&d>1.5){ // the muscle
+    const I=floor(x/CHS),J=floor(y/CHS);
+    for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){
+      const i=I+a,j=J+b,h=hi(i,j,17641)>>>0,X=(i+0.5+((h&65535)/65536-0.5)*CHJ)*CHS,Y=(j+0.5+((h>>>16)/65536-0.5)*CHJ)*CHS;
+      if((x-X)*(x-X)+(y-Y)*(y-Y)>(8.4+px)*(8.4+px))continue;
+      const o=unitOnce(i,j,17641,X,Y,channelCell);
+      if(!o)continue;
+      const z=h2(i,j,17645),v=h2(j,i,17645),across=z<0.17;
+      m=mx(m,nucl(x-X,y-Y,across?2.3+5*z:4.4+4*v,across?1.5+0.5*v:1.12+0.42*z,cos(o-10),sin(o-10),px,across?1.6:1.78,across?0.42:0.28))
+    }
+    channelAt(x,y)
+  }
+  let E=0,H=0;
+  if(lined){E=0.48;H=0.05}
+  else{
+    if(q<0.97){   // (no fibroblast lies among the muscle cells)
+      const few=fibFew;if(d<w+3)fibFew=0;
+      fibro(x,y,px,0.60,0);fibFew=few;
+      const n=f?fibNuclei(px):0;E=oE;H=oH-n;m=mx(m,n);oE=oH=0
+    }
+    const s=EMC[k+2]*abs(t);
+    E=mix(E,0.75+0.21*det(px,1.4,6)*(vnoise(d/2.5+2.4*vnoise(x/33,y/31,17646),s/39,17647)-0.5),q);H=mix(H,0.05,q)
+  }
+  oE+=E;oH+=H+mix(lined?0.18:0.092*q,m,f)
 }
 function emSlit(x,y,base){ // um inside the edge of the clot
   const c=cos(atan2(y-EMY,x-EMX)-2.3),t=atan2(y-EMY,x-EMX),n=vnoise(8*cos(t),8*sin(t),8994)-0.5;

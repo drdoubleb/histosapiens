@@ -1692,8 +1692,8 @@ const cxSites=Array.from({length:128},()=>({}));
 function cxEnd(x,y,dq,px){return (dq-2.8-0.3*(vnoise(x/420,y/420,117)-0.5)-0.14*(vnoise(x/95,y/95,118)-0.5)*det(px,20,60))/0.16}
 function cxSite(i,j){
   const a=cxSites[(i+19*j)&127];
-  if(a.o===cxO&&a.i===i&&a.j===j)return a;
-  a.i=i;a.j=j;a.o=cxO;a.reach=0;
+  if(a.o===cxO&&a.i===i&&a.j===j&&a.age===cellAge)return a;
+  a.i=i;a.j=j;a.o=cxO;a.age=cellAge;a.reach=0;
   const h=hi(i,j,113),X=(i+0.5+((h&65535)/65536-0.5)*0.9)*0.046,Y=(j+0.5+((h>>>16)/65536-0.5)*0.9)*0.046;
   cxReg(cxO,X,Y);
   const dq=cerDepth(X,Y,cxO),ly=cxLay(1000*dq);
@@ -1710,7 +1710,7 @@ function cxSite(i,j){
   a.spindle=ly===6&&b>0.28;
   a.r=mn(room*(a.pyr?0.77:0.86),a.betz?16+4*t:cxS0+cxS1*z);
   a.base=mn(room,a.r*(a.pyr?1.72:a.spindle?1.54:1.14));
-  if(pvFind(X*1000,Y*1000)<a.base+PVC)return a;   // (it would touch a vessel)
+  if(!pvClear(X*1000,Y*1000,a.base,PVC))return a;   // (it would touch a vessel)
   a.reach=a.base;
   let theta=b*TAU;
   if(a.pyr||a.spindle){
@@ -1903,7 +1903,7 @@ function foldedPia(outline,grooves,lat){
   return p
 }
 function cerDepth(X,Y,o){
-  const d=-sdf(o.pia,X,Y);
+  const d=-(swOn&&o===S.cortex?piaAway(X,Y):sdf(o.pia,X,Y));
   return o.ad?adDepth(X,Y,d):d
 }
 // What a case adds to the cortex once it is drawn (dc: mm below the pia). cxCase: 1 Lewy bodies, 2 amyloid angiopathy, 0 none.
@@ -1913,7 +1913,7 @@ function cerebrum(x,y,px,d,o){cerebrumV(x,y,px,d,o,cerebrumT)}
 // The vessels that enter from the meninges, with their space, lie over everything else (tissue: what draws it).
 function cerebrumV(x,y,px,d,o,tissue){
   const g=px<PVX?pvFind(x,y):1e9;
-  if(g>8+px){tissue(x,y,px,d,o);return}
+  if(g>PVR+px){tissue(x,y,px,d,o);return}
   const n=pvN,t=pvT,u=pvU,e=oE,h=oH,r=oR;
   oE=oH=oR=0;
   if(g>-2||px>1.5)tissue(x,y,px,d,o);

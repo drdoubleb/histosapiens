@@ -664,7 +664,7 @@ const findings=new Map([
   ...['meningeal-arteries','split-wall','congo-red','birefringence'].map(id=>['caa/'+id,'thickened, split wall']),
   ['caa/early-amyloid','amyloid in the wall'],['caa/cortical-arteriole','cortical arteriole'],['caa/old-bleed','cortical arteriole'],['caa/capillary-amyloid','· capillary'],
   ['acute-infarct/territory','pale cortex'],['acute-infarct/carotid-thrombus','platelets and fibrin'],['acute-infarct/ruptured-cap','platelets and fibrin'],['acute-infarct/embolus','red cells'],
-  ['acute-infarct/cortex','pale cortex'],['acute-infarct/sharp-edge','pale cortex'],['acute-infarct/red-neurons','Eosinophilic neuron'],['acute-infarct/neutrophils','Neutrophil'],['acute-infarct/white-matter','swollen axon'],
+  ['acute-infarct/narrow-sulcus','pale cortex'],['acute-infarct/cortex','pale cortex'],['acute-infarct/sharp-edge','pale cortex'],['acute-infarct/red-neurons','Eosinophilic neuron'],['acute-infarct/neutrophils','Neutrophil'],['acute-infarct/white-matter','swollen axon'],
   ['subacute-infarct/macrophages','foamy macrophage'],['subacute-infarct/macrophage-stain','foamy macrophage'],['subacute-infarct/spared-layer','reactive astrocyte'],
   ['subacute-infarct/reactive-astrocytes','reactive astrocyte'],['subacute-infarct/embolus','new capillary'],
   ...['territory','cortex','spared-layer'].map(id=>['old-infarct/'+id,'cavity']),['old-infarct/glial-scar','glial scar'],['old-infarct/last-macrophages','hemosiderin in a macrophage'],['old-infarct/embolus','fibrous tissue'],
@@ -757,7 +757,7 @@ const probes=new Map([
   ['caa/meningeal-arteries',[42.0383,34.94]],...['split-wall','congo-red','birefringence'].map(id=>['caa/'+id,[42.0383,34.94]]),
   ['caa/early-amyloid',[41.761,35.595]],['caa/capillary-amyloid',[50.6148,40.8662]],['caa/cortical-arteriole',[53.45,42.038]],['caa/old-bleed',[54.3684,45.8678]],
   // One cell of the kind named, close to the middle of the field.
-  ['acute-infarct/red-neurons',[62.339,75.8446]],['acute-infarct/neutrophils',[43.4172,82.6240]],['acute-infarct/white-matter',[40.8598,71.9756]],
+  ['acute-infarct/red-neurons',[63.0862,76.6279]],['acute-infarct/neutrophils',[57.8407,57.1547]],['acute-infarct/white-matter',[40.8598,71.9756]],
   ['subacute-infarct/macrophages',[62.6509,76.0176]],['subacute-infarct/macrophage-stain',[62.6509,76.0176]],['subacute-infarct/spared-layer',[63.8979,75.9847]],
   ['subacute-infarct/reactive-astrocytes',[39.9158,71.9653]],['subacute-infarct/embolus',[45.3211,78.4975]],['old-infarct/last-macrophages',[40.7157,72.2896]],
   ['global-ischemia/ca1',[29.5275,102.2433]],['global-ischemia/red-neurons',[29.5275,102.2433]],['global-ischemia/ca2-border',[29.959,99.0117]],['global-ischemia/cortex',[62.4102,76.0601]],['global-ischemia/border-zone',[-31.1225,22.0607]],['global-ischemia/purkinje-cells',[44.209,123.3955]],

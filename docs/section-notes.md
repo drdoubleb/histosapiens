@@ -92,7 +92,7 @@ Coronal and sagittal sections.
 
 - `src/05w_tissues_leptomeninges.js` places the arteries and veins of the subarachnoid space (`lmSite`, `lmStands`), and `src/05w_tissues_cortical_vessels.js` those that enter the cortex (`pvSite`, `pvStands`). Everything follows from the outline of the pia. If a gyrus moves, its vessels move with it, so check the findings that name one: the artery at (42.04, 35.09) and the arteriole at (53.45, 42.05) in amyloid angiopathy, the clotted vein at (-30.92, 15.25) and the arteriole at (-45.05, 25.8) in the sagittal section.
 - `lmFind` and `pvFind` give the distance to the nearest vessel and leave its slot in `lmN` and `pvN`. Ask them at the middle of a cell to keep it clear of a wall. They keep short lists for squares of 320 and 210 µm, so a point costs little.
-- Neurons and glia keep away from the vessels of the cortex (`pvClear`). A case that fills the perivascular space sets `pvGrow`, as bacterial meningitis does.
+- Neurons and glia keep clear of the vessels of the cortex and of the space around them (`pvClear`). That space is uneven, and a case can widen it or thicken the wall into it, so `pvEdge` gives its edge as the open case draws it.
 - Organs that border on the fluid stand in `S.lmC` (coronal) and `S.lmS` (sagittal), each with how far it reaches beyond its outline. Add a new one there, or vessels will be drawn against it.
 - No vessels are drawn around the brainstem and cerebellum or in the cisterns at the base (`lmHere`). The tests of these spaces treat strands and vessels as part of the fluid (`space` in `tools/lib.js`).
 
@@ -223,11 +223,13 @@ Coronal cases `caa`, `acute-infarct`, `subacute-infarct`, `old-infarct` and `glo
 
 - `src/08brain_injury.js` holds what the cases share. `clotTissue` takes a function that lays out the clot at any place, so that a white cell can be judged at its own middle. `nativeClear` says whether a place is free of the cells that Normal has there. Ask it before adding a cell to brain that is still alive.
 - One function gives the edge of the infarct at every age (`infarctIn` in `src/08ischemia.js`), and `infarctDead` leaves out the molecular layer. The territory stops short of the claustrum, which is an organ of its own. `reaction` fades toward it.
+- The acute infarct swells (`swollenPia` in `src/08infarct.js`). It redraws the pia of the left hemisphere from the grooves kept in `S.grooves`, on a grid twice as fine. The layers of the cortex, the strands and all vessels take their places from `piaAway`, so they move with it. Where nothing swells the pia is exactly that of Normal. The grid takes about 0.1 seconds to build, once, when a tile of the brain first needs it. A finding near the pia has other coordinates in this case than in the later stages.
+- The channels of the recanalized embolus are not `vesselRing`, whose even rows suit a finished artery. `channelWall` scatters the muscle cells, each judged at its own middle, in a coat of uneven thickness.
 - The hemorrhage of amyloid angiopathy moves the tissue around it (`caaBack`). Everything beyond `CAO` radii, and the surface of the hemisphere, stays in place.
 - The clot in the carotid artery lies on the plaque of the atherosclerosis case, so the three infarcts name `athero` as a member. If `carotidRise` changes, look at the torn cap again. The distance grid of the artery ends 1.6 mm from its wall. `carotidBank` goes on from there in a straight line.
 - The strands of the old cavity are borders between the cells of a lattice, like those of the meninges, but keep their width where they meet (`cavStrand`).
 - Tiles in the lesions take about 3 to 5 ms at 1 and 4 µm per pixel, against 1.5 to 2.5 ms for the brain they replace and 1.8 ms for a normal sulcus with its vessels. The cost falls only on an open case.
-- The model leaves out swelling with narrow sulci and a shift of the midline, shrinkage of the hemisphere around an old infarct, infarcts and ventriculitis in meningitis, and Lewy bodies in the olfactory bulb and amygdala.
+- The model leaves out a shift of the midline in the acute infarct, shrinkage of the hemisphere around an old one, infarcts and ventriculitis in meningitis, and Lewy bodies in the olfactory bulb and amygdala.
 
 ## Performance ideas to remeasure
 
