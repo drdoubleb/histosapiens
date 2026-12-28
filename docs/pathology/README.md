@@ -34,13 +34,15 @@ The number of mitoses varies with the tumor. They are scarce in [PSTT and ETT](#
 
 ## Papillary thyroid carcinoma
 
-Start in the right thyroid lobe. The small primary has a fibrous rim. Zoom in to follow a branching papilla with a vascular core, then look for pale overlapping nuclei, grooves and occasional intranuclear cytoplasmic pseudoinclusions. The round laminated purple bodies are psammoma bodies.
+Start in the right thyroid lobe. The small primary has a fibrous rim. [Follow a papilla](https://www.drdoubleb.com/histosapiens/#case=ptc&finding=fibrovascular-cores) from a broad stalk into finer branches. Red cells mark the vessels within the cores. The crowded lining wraps around each fork, leaving irregular clefts between neighboring branches. Some tips appear as separate round or oval profiles where the section cuts across them. Look for a concentrically laminated psammoma body on the right.
+
+At [higher power](https://www.drdoubleb.com/histosapiens/#case=ptc&finding=papillary-nuclei), look for pale overlapping nuclei, longitudinal grooves and a round intranuclear cytoplasmic pseudoinclusion. Compare the model with [WebPath’s low-power section](https://webpath.med.utah.edu/ENDOHTML/ENDO026.html), [classic PTC in figure 2A(i) of Khonrak et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC10175595/#F2) and [the encapsulated tumor in figure 8 of Dioufa and Baloch](https://pmc.ncbi.nlm.nih.gov/articles/PMC12876452/#Fig8).
 
 ![Normal thyroid follicles above and the papillary primary, vascular cores and nuclear features below](thyroid.webp)
 
-**Before and after the revision.** In the upper left is the original tumor. Compare the width of its cores with the lower left. In the two nodes, compare the dark normal lymphoid tissue above with the pale papillary deposits below. Level VI is the right paratracheal node and level IV the right lower jugular node. The deposits illustrate central and lateral neck involvement. The slide does not trace a continuous lymphatic channel.
+In the two nodes, compare the dark normal lymphoid tissue above with the papillary deposits below. Zoom in on either deposit to find the same branching cores and pale nuclei as in the thyroid. Level VI is the right paratracheal node and level IV the right lower jugular node. The deposits illustrate central and lateral neck involvement. The slide does not trace a continuous lymphatic channel.
 
-![Original and revised papillae and matched central and lateral neck nodes](thyroid-before.webp)
+![Normal central and lateral neck nodes above and their papillary thyroid carcinoma deposits below](thyroid-before.webp)
 
 ## Papillary carcinoma, follicular variant
 
@@ -73,6 +75,8 @@ The right iliac wing and left femoral neck contain two separate deposits. Compar
 [Compare the neck with Normal](https://www.drdoubleb.com/histosapiens/#case=graves). Both lobes are enlarged, with no dominant nodule. They reach down behind the clavicles and push the carotid sheaths apart. Zoom in to see that [the lobules remain](https://www.drdoubleb.com/histosapiens/#case=graves&finding=right-thyroid-lobe) and that the follicles in all of them have changed.
 
 ![Normal thyroid above and Graves disease below: diffuse goiter, preserved lobules, papillary infoldings, basal nuclei, scalloped colloid and a lymphoid follicle](graves.webp)
+
+In [Normal](https://www.drdoubleb.com/histosapiens/#case=graves&normal=1&x=-21.109&y=280.246&zoom=12.5), follow the pink septum as it curves between follicles and broadens at a junction. Switch to **Graves** to find the same lobular boundary. Within [a broad infolding](https://www.drdoubleb.com/histosapiens/#case=graves&x=-22.16715&y=279.98707&zoom=59), the slender stromal nuclei tend to follow the wall. They turn in different directions deeper in the fold. The small dark round nuclei among them belong to lymphocytes.
 
 The infoldings can suggest papillary carcinoma. Switch between **Graves** and **PTC** [at the same point](https://www.drdoubleb.com/histosapiens/#case=graves&finding=papillary-infoldings). In Graves disease the folds are short and simple. [Small round nuclei](https://www.drdoubleb.com/histosapiens/#case=graves&finding=basal-nuclei) line the base of tall pale cells. In papillary carcinoma, vessels run through long branching cores, and the nuclei are large, clear and crowded.
 

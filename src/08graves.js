@@ -16,7 +16,7 @@ function grvPrepare(o){
   if(!grvKey){
     grvKey=new Float64Array(16);grvN=new Int32Array(8);grvFold=new Float64Array(8*12*GRVS);
     grvSmall=new Float64Array(1024*5);grvSites=new Float64Array(8192);grvDepths=new Float64Array(4096);grvHeights=new Float64Array(4096);
-    grvNuc=new Float64Array(4096*5);grvVes=new Float64Array(1024*9);grvCell=new Float64Array(2048*4);
+    grvNuc=new Float64Array(4096*5);grvVes=new Float64Array(1024*9);grvCell=new Float64Array(2048*5);
     retainGeometry('graves',()=>{grvO=grvKey=grvN=grvFold=grvSmall=grvSites=grvDepths=grvHeights=grvNuc=grvVes=grvCell=null})
   }
   grvO=o;
@@ -59,8 +59,7 @@ function grvAgg(x,y){
 }
 // Room for a follicle: µm to the capsule, a septum or lymphoid tissue.
 function grvRoom(x,y,agg=grvAgg(x,y)){
-  roundUnit(x,y,4200,0.8,102,1);
-  return mn(mn(grvO.room(x,y),vB-17),-agg-4)
+  return mn(mn(grvO.room(x,y),thyLobule(x,y,0,true)),-agg-4)
 }
 // µm of clear stroma around a point, for the cells and vessels in it.
 function grvClear(x,y){
@@ -281,23 +280,35 @@ function grvBlood(k,px){ // packed red cells: in single file in a capillary, who
     if((q>>>16&255)<238&&w-hyp(mx(0,abs(a)-l),b)>2.7)m=mx(m,redFree(u-a,v-b,px,3.35,q))}
   return m
 }
-// Stromal cells lie along the surface beside them. Lymphocytes gather in
-// patches. Keep the direction and kind of each, or note that none fits.
+// Lymphocytes gather in patches. Keep each cell's direction, kind and
+// spindle length, or note that none fits.
 function grvStromal(i,j){
-  const k=((i*17+j*89)&2047)*4;
+  const k=((i*17+j*89)&2047)*5;
   if(grvCell[k]===i&&grvCell[k+1]===j)return k;
   grvCell[k]=i;grvCell[k+1]=j;grvCell[k+3]=0;
   const [cx,cy]=grvSeat(i,j,GRVC,0.8,31011);
   const z=h2(i,j,31012),patch=mx(sstep(0.42,0.78,vnoise(cx/610,cy/540,31026)),sstep(-190,-15,grvAgg(cx,cy)));
   if(z>0.5+0.4*patch)return k;
   const round=z<0.13+0.6*patch,clear=grvClear(cx,cy);
-  if(clear<(round?3.6:2)||grvNear(cx,cy)>(round?-3.1:-2))return k;
-  grvSurface(cx,cy);
-  const c=-grvNy,s=grvNx;
-  grvCell[k+2]=atan2(s,c);
+  if(clear<(round?3.6:2))return k;
+  let a=atan2(grvNx,-grvNy);
+  const blood=grvNear(cx,cy);
+  if(blood>(round?-3.1:-2))return k;
+  if(!round){
+    // Follow the actual bend of the wall, including the rounded tip of a
+    // fold. Deeper in the core the spindles have more room to turn.
+    const u=grvClear(cx+2,cy)-grvClear(cx-2,cy),v=grvClear(cx,cy+2)-grvClear(cx,cy-2);
+    if(u*u+v*v>1)a=atan2(u,-v);
+    a+=(h2(i,j,31055)-0.5)*(0.55+1.16*sstep(3,14,clear));
+    grvCell[k+4]=3.1+1.3*h2(i,j,31056)
+  }
+  grvCell[k+2]=a;
   // Each cell is whole: a spindle nucleus at both ends, a round one all round.
-  const plasma=round&&z<0.05+0.13*patch&&clear>4.6,R=round?plasma?4.1:2.7:3.4;
-  for(let b=0;b<8;b+=round?1:4)if(grvClear(cx+R*cos(grvCell[k+2]+b*PI/4),cy+R*sin(grvCell[k+2]+b*PI/4))<(round?0:1.1))return k;
+  const plasma=round&&z<0.05+0.13*patch&&clear>4.6,R=round?plasma?4.1:2.7:grvCell[k+4]-0.4;
+  for(let b=0;b<8;b+=round?1:4){
+    const x=cx+R*cos(a+b*PI/4),y=cy+R*sin(a+b*PI/4);
+    if(grvClear(x,y)<(round?0:1.1)||!round&&blood>-5&&grvIn(grvW,x,y)>-1.1)return k
+  }
   grvCell[k+3]=round?plasma?3:2:1;
   return k
 }
@@ -386,7 +397,7 @@ function grvDraw(k,dx,dy,px){
   const a=grvCell[k+2],kind=grvCell[k+3];
   if(!kind)return 0;
   if(kind===3)return plasmaCell(dx,dy,px,det(px,1.4,4),3.9,a);
-  const n=nucl(dx,dy,kind===2?2.55:3.8,kind===2?2.45:1.15,cos(a),sin(a),px,kind===2?2.4:1.85,kind===2?0.1:0.25);
+  const n=nucl(dx,dy,kind===2?2.55:grvCell[k+4],kind===2?2.45:1.15,cos(a),sin(a),px,kind===2?2.4:1.85,kind===2?0.1:0.25);
   if(nodeStain&&kind===2)lnMark(dx,dy,grvCell[k],grvCell[k+1],px,0,0,2.5);
   if(n>0.6)gLab=GRV+(kind===2?'stromal lymphocyte':'stromal cell');
   return n
@@ -407,10 +418,7 @@ function gravesGland(x,y,px,d,o){
   if(room<0){gLab='Thyroid capsule';fibroD(x,y,px,0.7,o,70+room);return}
   const seen=detL(px,70,256),agg=seen?grvAgg(x,y):-1e3;
   if(agg>-4){grvLymphoid(x,y,px,agg);oE=mix(GRVE,oE,seen);oH=mix(GRVH,oH,seen);oR=GRVR*(1-seen);return}
-  if(px<40){
-    roundUnit(x,y,4200,0.8,102,1);
-    if(vB<17){gLab=GRV+'interlobular septum';septum(x,y,px,vB,vNx,vNy,0.62,17);return}
-  }
+  if(px<40&&thyLobule(x,y,px,true)<0){gLab=GRV+'interlobular septum';return}
   gravesFollicles(x,y,px,agg)
 }
 // Small dark B cells round a paler germinal centre, and T cells outside

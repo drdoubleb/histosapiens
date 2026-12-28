@@ -1114,13 +1114,35 @@ function kidney(x,y,px,d,o){
   rnEdge=1e9;
   if(cortex===false)renalMedulla(x,y,px,o);
 }
+// Bend the lobule over several follicles and broaden its septum at forks.
+// Return clearance in µm for the follicles, droplets and stromal cells.
+// In the septum itself the collagen and fibroblasts turn with the bend.
+function thyLobule(x,y,px,graves=false){
+  const u=x+85*(vnoise(x/299,y/299,1021)-0.5)+13*sin(y/56),
+    v=y+85*(vnoise(x/299,y/299,1023)-0.5)+13*sin(x/61);
+  unitBorder(u,v,4200,0.8,102,78,1);
+  const width=graves?17:14;
+  if(vBS>270)return vBS-width;   // beyond the reach of a follicle
+  const hw=width+13*(vnoise(x/170,y/170,1025)-0.5)+2*speck(x/23,y/23);
+  const room=vBS-hw;
+  if(px&&room<0)septum(u,v,px,vB,vNx,vNy,graves?0.62:0.58,hw-1.2);
+  return room
+}
+// Round the follicular wall where it meets a septum, keeping the
+// interfollicular capillary on its own course up to the join.
+function thyWall(b,bank,r,inr){
+  const ov=mx(0,r-inr);
+  return (bank<240?sMin(b,bank,22):b)-0.6*ov*ov/inr
+}
 // Half the width of the follicle about (X,Y), and how far a droplet in its colloid lies from the epithelium: both belong to a whole follicle or
 // droplet and are found once, at its middle.
 let thyO=null;
 function thyInr(X,Y,i,j){
   let r=cellInr(i,j,235,0.85,105);
   const u=X/1000,v=Y/1000;
-  unitBorder(X,Y,4200,0.8,102);r=mn(r,vB-14);
+  const room=thyLobule(X,Y);
+  if(room<18)return 1;   // no room for a lining and lumen at this site
+  r=mn(r,room);
   r=mn(r,-1000*sdf(thyO.sh,u,v)-70);
   if(thyO.pt)for(const gland of thyO.pt)r=mn(r,1000*sdf(gland,u,v)-70);
   if(pathOn('ptc'))r=mn(r,ptcGap(X,Y));
@@ -1130,13 +1152,12 @@ function thyInr(X,Y,i,j){
 }
 function thyEdge(X,Y){
   const u=X/1000,v=Y/1000;
-  roundUnit(X,Y,4200,0.8,102,1);
-  const room=mn(vB-14,-1000*sdf(thyO.sh,u,v)-70);
+  const bank=thyLobule(X,Y),room=-1000*sdf(thyO.sh,u,v)-70;
   roundUnit(X,Y,235,0.85,105,51);
   const b=vB,s=vBS,r=vF,i=vI,j=vJ;
   if(room<b+3)return 0;
-  const inr=unitOnce(i,j,105,sides[798],sides[799],thyInr),ov=mx(0,r-inr);
-  return mn(b,s)-0.6*ov*ov/inr-3.7-6-4.6*h2(i,j,106)
+  const inr=unitOnce(i,j,105,sides[798],sides[799],thyInr);
+  return thyWall(mn(b,s),bank,r,inr)-3.7-6-4.6*h2(i,j,106)
 }
 function thyroid(x,y,px,d,o){
   let dep=-d*1000,cs=o;
@@ -1177,21 +1198,21 @@ function thyroid(x,y,px,d,o){
     if(room>=0)return mtcTumor(x,y,px,room,focus)
   }
   gLab='Thyroid follicles';
-  let sB=1e9,snx=0,sny=0;
-  if(px<40){if(secDetail)roundUnit(x,y,4200,0.8,102,1);else voroB(x,y,4200,0.8,102);sB=vB;snx=vNx;sny=vNy;if(vB<14){gLab='Interlobular septum';septum(x,y,px,vB,vNx,vNy,0.65,14);return}}
+  const sB=px<40?thyLobule(x,y,px):1e9;
+  if(sB<0){gLab='Interlobular septum';return}
   if(px>=224){oE+=0.45+0.08*(vnoise(x/5000,y/5000,104)-0.5);oH+=0.085;return}
   if(secDetail)roundUnit(x,y,235,0.85,105,51);else voroB(x,y,235,0.85,105);
   const branch=secDetail?vB-vBS:0;
   // (X,Y): the middle of the follicle. One beside a septum shrinks to fit rather than being crossed by it.
   const X=secDetail?sides[798]:x-vDx,Y=secDetail?sides[799]:y-vDy,r=vF,th=atan2(vDy,vDx),fi=vI,fj=vJ,bnx=vNx,bny=vNy,bs=vBS;
-  let b=sB<300?mn(vB,sB-14):vB;
+  let b=vB;
   // A follicle near the surface fits inside the capsule, including its
   // reflection against an adjoining parathyroid gland. Use the distance
   // of the follicle centre for the fit and this point for the outer wall.
-  const inr=sB<300||dep<500?unitOnce(fi,fj,105,X,Y,thyInr):cellInr(fi,fj,235,0.85,105);
+  const inr=sB<500||dep<500?unitOnce(fi,fj,105,X,Y,thyInr):cellInr(fi,fj,235,0.85,105);
   if(dep<500){const t=mx(0,32-abs(b-dep+70));b=mn(b,dep-70)-t*t/128}
   const h=h2(fi,fj,106),h3=h2(fi,fj,107);
-  const ov=mx(0,r-inr),base=(secDetail?mn(b,bs):b)-0.6*ov*ov/inr,ep=6+4.6*h,st=3.7,wl=detL(px,28,224);
+  const base=thyWall(secDetail?mn(b,bs):b,sB,r,inr),ep=6+4.6*h,st=3.7,wl=detL(px,28,224);
   // Expanded C cells remain basal to a continuous follicular lining.
   const trapped=focus&&mtcDepth(X,Y,focus)>70;
   const thick=mtc&&!trapped?mtcCrescent(fi,fj,inr,th):0,rb=base-thick;
@@ -1206,8 +1227,9 @@ function thyroid(x,y,px,d,o){
         // can slice its rim if the nearest follicular edge changes.
         const a=TAU*h2(vI,vJ,119),dx=vDx,dy=vDy;
         roundUnit(x-dx,y-dy,235,0.85,105,51);
-        const rad=cellInr(vI,vJ,235,0.85,105),ex=mx(0,vF-rad);
-        if(vB>st+3&&vBS-0.6*ex*ex/rad<st-3.5&&
+        const side=vB,edge=vBS,dist=vF,rad=sB<500?unitOnce(vI,vJ,105,sides[798],sides[799],thyInr):cellInr(vI,vJ,235,0.85,105);
+        const bank=sB<500?thyLobule(x-dx,y-dy):1e9;
+        if(side>st+3&&bank>3.8&&thyWall(edge,bank,dist,rad)<st-3.5&&
           (room< -24||mtcRoom(x-dx,y-dy,focus)< -3.3))
           H+=nucl(dx,dy,2.3,1.3,cos(a),sin(a),px,1.9,0.2);
       }
@@ -1245,8 +1267,8 @@ function thyroid(x,y,px,d,o){
       const m=aa(0.32+0.85*h2(k,fi*7+fj,117)-abs(q-k)*21,px)*sstep(0.45,0.62,vnoise(k*3.7+fi,v/60+fj,116));E=mix(E,0.03,m)}}
   // A capillary runs along the shared edge of adjacent follicles. Its
   // endothelium follows the tangent and the red cells lie in a pale channel.
-  if(px<5&&b<5&&sB>20&&dep>110){
-    const w=det(px,2,5)*sstep(110,130,dep)*sstep(0,-8,room),m=aa(3.1-b,px)*w;
+  if(px<5&&b<5&&sB>6&&dep>110){
+    const w=det(px,2,5)*sstep(6,22,sB)*sstep(110,130,dep)*sstep(0,-8,room),m=aa(3.1-b,px)*w;
     E=mix(E,0.09,m);H*=1-0.75*m;
     if(m>0.5)gLab='Capillary';
     if(stainMode==='beta-catenin')oMarker*=1-m;
@@ -3023,29 +3045,119 @@ function papN(dx,dy,i,j,px){
   }
   return m*f;
 }
+// A section catches some papillae along the stalk and others across a
+// branch. Grow the long axes first. Shorter side branches and transverse
+// cuts take the space left between them. All distances are in µm.
+let papTrees=null;
+// Bins 64 µm wide, with the origin in the middle of the grid.
+const papBin=(i,j)=>i+48+96*(j+48);
+function papTree(site,node){
+  const grid=[],ox=[-24500,-13050,-53590][site],oy=[279000,296910,267720][site],
+    width=[1950,1440,1010][site],height=[1950,1730,1450][site];
+  let serial=0;
+  const rand=()=>h2(++serial,site,307);
+  function add(x,y,u,v,r,end,stone=0){
+    const dx=u-x,dy=v-y,pad=mx(r,end)+49,
+      l=hyp(dx,dy)||1,e={x,y,dx,dy,q:1/(l*l),c:dx/l,s:dy/l,r,dr:end-r,stone};
+    for(let j=floor((mn(y,v)-pad)/64);j<=floor((mx(y,v)+pad)/64);j++)
+      for(let i=floor((mn(x,u)-pad)/64);i<=floor((mx(x,u)+pad)/64);i++){
+        const k=papBin(i,j);
+        (grid[k]||(grid[k]=[])).push(e)
+      }
+  }
+  // Keep a cleft between adjacent tips. At a fork the bases are shared.
+  function room(x,y){
+    const list=grid[papBin(floor(x/64),floor(y/64))];
+    let best=100;
+    if(list)for(const e of list){
+      const a=x-e.x,b=y-e.y,t=c01((a*e.dx+b*e.dy)*e.q);
+      best=mn(best,hyp(a-t*e.dx,b-t*e.dy)-e.r-e.dr*t)
+    }
+    return best
+  }
+  function grow(x,y,a,r,n){
+    for(let k=0;k<n;k++){
+      a+=0.97*(rand()-0.5);
+      const l=53+45*rand(),u=x+l*cos(a),v=y+l*sin(a),
+        end=k===n-1?7+11*rand():mx(6.5,r*(0.65+0.51*rand()));
+      if(abs(u)>width+100||abs(v)>height+100||room(u,v)<end+24||room((u+x)/2,(v+y)/2)<end+1)break;
+      add(x,y,u,v,r,end);
+      if(k&&rand()<0.86)grow(x,y,a+(rand()<0.5?-1:1)*(0.72+rand()*0.83),mn(11,r),1+floor(k*rand()));
+      x=u;y=v;r=end
+    }
+  }
+  // The broad stalk beneath the nuclear finding and its calcified tip.
+  if(!site){
+    add(-82,18,28,2,20,16);
+    add(28,2,114,6,16,12);
+    add(114,6,177,-29,12,9);
+    add(177,-29,240,-17,9,21,16);
+    grow(114,6,1.23,10,4);
+    grow(114,6,-1.35,8,3);
+    grow(-82,18,3.1,20,7);
+    grow(-82,18,-1.35,13,4)
+  }else{
+    const a=site===1?0.55:-0.63;
+    add(0,28,0,65,17,13);
+    grow(0,28,a,17,6);grow(0,65,PI+a,13,4)
+  }
+  const count=width*height/280;
+  for(let i=0;i<count;i++){
+    const x=(2*rand()-1)*width,y=(2*rand()-1)*height,r=7+12*rand(),a=TAU*rand();
+    if(room(x,y)<r+27)continue;
+    if(i<count*0.4){
+      grow(x,y,a,r,3+floor(6*rand()));
+      grow(x,y,a+PI,r,1+floor(4*rand()))
+    }else{
+      const l=rand()**2*46,u=x+l*cos(a),v=y+l*sin(a);
+      if(room(u,v)>r+24){
+        let stone=rand()<0.04?9+10*rand():0;
+        if(stone&&ptcBase(ox+u,oy+v,node)<68)stone=0;
+        // A nearly transverse cut has almost no length to taper over.
+        const tip=mx(0.76*r,stone+4);
+        add(x,y,u,v,r,mx(r-0.3*l,mn(tip,r+0.3*l)),stone)
+      }
+    }
+  }
+  return {grid,ox,oy}
+}
+// Fuse the stroma at a fork before covering it in epithelium. The
+// capillary follows the tapering axis. Calcification stays round.
+let papChannel=0,papStone=0,papC=0,papS=0;
+function papDepth(tree,x,y){
+  const a=x-tree.ox,b=y-tree.oy,u=a+18*(vnoise(a/60,b/60,305)-0.5),v=b+18*(vnoise(a/60,b/60,306)-0.5),
+    list=tree.grid[papBin(floor(u/64),floor(v/64))];
+  let best=100,cap=100,stone=100;
+  if(list)for(let k=0;k<list.length;k++){
+    const e=list[k],dx=u-e.x,dy=v-e.y,t=c01((dx*e.dx+dy*e.dy)*e.q),
+      f=hyp(dx-t*e.dx,dy-t*e.dy),r=e.r+t*e.dr;
+    best=sMin(best,f-r,7);
+    const m=f-mn(4.5,0.34*r);
+    if(m<cap){cap=m;papC=e.c;papS=e.s}
+    if(e.stone)stone=mn(stone,hyp(a-e.x-e.dx,b-e.y-e.dy)-e.stone)
+  }
+  papChannel=mx(cap+2.8*(vnoise(x/29,y/27,314)-0.48),2-stone);papStone=stone;
+  return sMin(best+4.5*(vnoise(x/21,y/20,316)-0.5),stone-3,6)
+}
+// Red cells follow the vessel, narrowing over the finest twigs.
+function papRed(x,y,i,j){
+  if(h2(i,j,303)>0.81||papDepth(redO,x,y)>-4||papStone<4||papChannel> -1.15)return 0;
+  redC=papC;redS=papS;
+  return mn(3.15,-papChannel)
+}
+function papHeight(x,y){return 14.3+11*vnoise(x/75,y/64,308)+5*(vnoise(x/18,y/15,315)-0.5)}
 // Decide on a nucleus at its centre, set back from the vascular core. Cache the decision
 // by lattice site so a magnified nucleus takes just one extra papillary distance test.
-function papDepth(x,y){
-  const u=(x+56*(vnoise(x/175,y/175,305)-0.5))/85,v=(y+56*(vnoise(x/175,y/175,306)-0.5))/85;
-  const i=floor(u),j=floor(v),fx=u-i,fy=v-j;
-  const a=h2(i,j,307),b=h2(i+1,j,307),c=h2(i,j+1,307),d=h2(i+1,j+1,307);
-  const sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy),D=a-b-c+d,n=a+(b-a)*sx+(c-a)*sy+D*sx*sy-0.5;
-  // Estimate distance to the capillary from the local slope. A little
-  // of the average slope keeps the core broad around a stationary point.
-  const gx=(b-a+D*sy)*6*fx*(1-fx),gy=(c-a+D*sx)*6*fy*(1-fy);
-  return abs(n)*85/sqrt(0.7*(gx*gx+gy*gy)+0.108);
-}
-function papCore(x,y){return 11+14*vnoise(x/150,y/150,308)}
 const papSites=new Int32Array(256),papKeep=new Uint8Array(256);
-function papFits(i,j,cx,cy,node,base){
+function papFits(tree,i,j,cx,cy,node,base){
   const slot=(i+31*j)&255,key=(i<<16)|(j&65535);
   if(papSites[slot]!==key){
     // The sample lies within 6 µm of this centre. Even at the steepest
     // margin (slope < 4), a rim over 50 µm away cannot reach the cell.
-    let d=papDepth(cx,cy)-papCore(cx,cy);
+    let d=papDepth(tree,cx,cy);
     if(base<50)d=mn(d,ptcBase(cx,cy,node));
     papSites[slot]=key;
-    papKeep[slot]=d>4.35&&d<13.1?1:0;
+    papKeep[slot]=d>4.65&&d<papHeight(cx,cy)-2.2?1:0;
   }
   return papKeep[slot];
 }
@@ -3067,29 +3179,31 @@ function ptc(x,y,px,din,node){
   // pixel grows wider than a core. Blend with the local compartments
   // below to retain some texture through intermediate powers.
   const detail=detL(px,8,64);
-  if(!detail){gLab='Papillary carcinoma';oE+=0.234;oH+=0.114;oY+=0.023;return}
+  if(!detail){gLab='Papillary carcinoma';oE+=0.25;oH+=0.227;oY+=0.024;return}
   ptcFronds(x,y,px,base,node);
   if(detail<1){
     const loss=detail*(1-detail);
-    oE=mix(0.234,oE,detail)-0.058*loss;
-    oH=mix(0.114,oH,detail)-0.012*loss;
-    oY=mix(0.023,oY,detail)
+    oE=mix(0.25,oE,detail)-0.058*loss;
+    oH=mix(0.227,oH,detail)-0.012*loss;
+    oY=mix(0.024,oY,detail)
   }
 }
 function ptcFronds(x,y,px,base,node){
-  voro(x,y,330,0.9,303);
-  if(vF<17&&h2(vI,vJ,304)<0.3&&ptcBase(x-vDx,y-vDy,node)>68){gLab='Psammoma body';oH+=1.05+0.5*sin(vF*TAU/4.2)*det(px,0.8,3);oE+=0.25;return}
-  const dc=papDepth(x,y),core=papCore(x,y),d=mn(base,dc-core);
+  if(!papTrees){papTrees=[];retainGeometry('ptc',()=>{papTrees=null})}
+  const site=!node?0:node.level==='VI'?1:2,tree=papTrees[site]||(papTrees[site]=papTree(site,node)),
+    d=mn(base,papDepth(tree,x,y)),channel=papChannel,stone=papStone;
+  if(stone<0){gLab='Psammoma body';oH+=1.35+0.53*sin(stone*TAU/4.2)*det(px,0.8,3);oE+=0.28;return}
+  const height=papHeight(x,y);
   let top=0,second=0,cell=0;
   const w=det(px,1,4);
-  if(w&&dc>6){
+  if(w&&d> -6&&d<35){
     // Visit every centre that can contribute. The nearest two alone can trim
     // a third overlapping rim. Let a little cytoplasm follow the free edge.
     const size=5.05,ix=floor(x/size),iy=floor(y/size);
     for(let j=iy-1;j<=iy+1;j++)for(let i=ix-1;i<=ix+1;i++){
       const h=hi(i,j,311),cx=(i+0.5+((h&65535)/65536-0.5)*0.69)*size,cy=(j+0.5+((h>>>16)/65536-0.5)*0.69)*size;
       const dx=x-cx,dy=y-cy,r2=dx*dx+dy*dy;
-      if(r2>33||!papFits(i,j,cx,cy,node,base))continue;
+      if(r2>33||!papFits(tree,i,j,cx,cy,node,base))continue;
       const nu=papN(dx,dy,i,j,px);
       second=mx(second,mn(top,nu));top=mx(top,nu);
       cell=mx(cell,aa(5.02-sqrt(r2),px));
@@ -3100,15 +3214,19 @@ function ptcFronds(x,y,px,base,node){
     const fine=det(px,1.5,5);
     oE+=mix(0.44,0.5,fine);oH+=0.026*(1-fine);oY+=0.026*(1-fine);
     if(fine){
-      const m=aa(4.3-dc,px+1.2)*fine;
-      oE+=0.38*(fibTex(x,y)-0.5)*secFibre-0.31*m;
-      if(m>0)oR+=rbcM(x,y,px,309,0.5)*m*1.2*sstep(0,8,base);
+      const m=aa(-channel,px+1.2)*fine;
+      oE+=0.38*(fibTex(x,y)-0.5)*secFibre-0.22*m;
+      if(channel<2.6&&base>1){
+        redO=tree;
+        oR+=redRow(x,y,px,6.7,0.58,309,3.15,papRed)*1.55*fine*sstep(1,7,base);
+        redO=null
+      }
       // Keep stromal nuclei whole as well. A site needs headroom
       // on the core side of the same papillary boundary.
       voro(x,y,16,0.86,310);
       if(vF<5&&h2(vI,vJ,311)<0.65){
-        const cx=x-vDx,cy=y-vDy,depth=papDepth(cx,cy);
-        if(depth>4&&depth<papCore(cx,cy)-4&&(base>=50||ptcBase(cx,cy,node)>6)){
+        const cx=x-vDx,cy=y-vDy,depth=papDepth(tree,cx,cy);
+        if(depth< -4&&papChannel>0&&papStone>4&&(base>=50||ptcBase(cx,cy,node)>6)){
           fibDir(cx,cy);
           oH+=nucl(vDx,vDy,4,1.45,fbC,fbS,px,1.84,0.24)*fine
         }
@@ -3116,11 +3234,11 @@ function ptcFronds(x,y,px,base,node){
     }
     return
   }
-  if(d<14.5||cell>0){
-    const cov=d<14.5?1:cell*w;
+  if(d<height||cell>0){
+    const cov=d<height?1:cell*w;
     gLab=cov>0.5?'Optically clear, overlapping nuclei':'Papillary carcinoma';
-    oE+=0.03+mix(0.38,0.47,w)*cov-0.14*w*c01((top+second)*3);
-    oH+=0.06*cov+mix(0.395*cov,top+0.31*second,w)-0.13*w*(1-w)*cov;return;
+    oE+=0.03+mix(0.36,0.47,w)*cov-0.14*w*c01((top+second)*3);
+    oH+=0.06*cov+mix(0.427*cov,top+0.31*second,w)-0.13*w*(1-w)*cov;return;
   }
   gLab='Papillary carcinoma';oE+=0.03+0.015*(1-w);oH+=0.018*(1-w);
 }

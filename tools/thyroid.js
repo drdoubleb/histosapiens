@@ -2,6 +2,23 @@
 const assert=require('node:assert/strict'),{engine,rng}=require('./lib');
 const E=engine(),epi='Optically clear, overlapping nuclei',core='Fibrovascular core';
 const deposits=[[-13050,296910,'Level VI · Right paratracheal node'],[-53590,267720,'Level IV · Right lower jugular node']];
+// Follow one arm of the septum from the fork in the right lobe. It bends
+// and tapers, with stroma on both sides and the same banks at each power.
+{
+  const mid=[],width=[];
+  for(let x=-20940;x<=-20180;x+=40){
+    const y=280225+Math.round(0.23*(x+21060)),band=[];
+    for(let j=y-90;j<=y+90;j++){
+      const inside=p=>E.identify(x,j,p).part==='Interlobular septum';
+      const fine=inside(0.5);if(fine)band.push(j);
+      assert.equal(inside(16),fine)
+    }
+    assert(band.length>9&&band.at(-1)-band[0]+1===band.length,'continuous septum at '+x);
+    for(const j of [band[0]-1,band.at(-1)+1])assert.equal(E.identify(x,j,0.5).part,'Interfollicular stroma');
+    mid.push((band[0]+band.at(-1))/2-y);width.push(band.length)
+  }
+  assert(Math.max(...mid)-Math.min(...mid)>24&&Math.max(...width)-Math.min(...width)>10,'septal bend and taper')
+}
 for(const sex of [0,1]){
   E.setSex(sex);
   for(const [x,y,part] of [
@@ -55,6 +72,19 @@ for(const sex of [0,1]){
   assert.equal(E.identify(-24500,279000,1).part,'Colloid')
 }
 E.setPathology('ptc');
+// The same crowded lining covers both the primary and the deposits.
+// Keep space between the fronds and a relatively delicate vascular core.
+for(const [x,y] of [[-24500,279000],...deposits]){
+  let cells=0,stalk=0,gaps=0;
+  for(let j=-340;j<340;j+=5)for(let i=-340;i<340;i+=5){
+    const part=E.identify(x+i,y+j,1).part;
+    if(part===epi)cells++;
+    if(part===core)stalk++;
+    if(part==='Papillary carcinoma')gaps++
+  }
+  const n=cells+stalk+gaps;
+  assert(gaps>0.15*n&&gaps<0.4*n&&cells>1.5*stalk&&stalk>0.14*n,JSON.stringify({x,y,cells,stalk,gaps}))
+}
 // Crossing the lining should usually find a sliver of cytoplasm before
 // reaching dark chromatin. Check both the luminal and vascular sides and
 // guard against a false pass from losing nuclei or obscuring the core.
@@ -83,4 +113,4 @@ for(const [x,y,width] of [[-22000,270000,4000],[-24500,279000,1700],[-13050,2969
   }
   means.slice(1).forEach((m,i)=>m.forEach((v,c)=>assert(Math.abs(v-means[i][c])<4,'zoom step at '+powers[i+1])))
 }
-console.log('thyroid: follicular lining, capillary, papillary core and nuclear margins, nodal deposits and reset, shifted tiles and zoom passed ('+dark+'/'+edges+' dark edge samples)');
+console.log('thyroid: bending septum, follicular lining, capillary, papillary core and nuclear margins, nodal deposits and reset, shifted tiles and zoom passed ('+dark+'/'+edges+' dark edge samples)');
