@@ -86,6 +86,23 @@ All three planes.
 - The posterior median septum, the pia of the optic nerve and the sheaths of the nerve roots remain plain bands.
 - At the side of the foramen magnum (13.3, 166 coronal) marrow of the occipital bone reaches the epidural fat without a cortex.
 
+## Vessels of the cerebrum
+
+Coronal and sagittal sections.
+
+- `src/05w_tissues_leptomeninges.js` places the arteries and veins of the subarachnoid space (`lmSite`, `lmStands`), and `src/05w_tissues_cortical_vessels.js` those that enter the cortex (`pvSite`, `pvStands`). Everything follows from the outline of the pia. If a gyrus moves, its vessels move with it, so check the findings that name one: the artery at (42.04, 35.09) and the arteriole at (53.45, 42.05) in amyloid angiopathy, the clotted vein at (-30.92, 15.25) and the arteriole at (-45.05, 25.8) in the sagittal section.
+- `lmFind` and `pvFind` give the distance to the nearest vessel and leave its slot in `lmN` and `pvN`. Ask them at the middle of a cell to keep it clear of a wall. They keep short lists for squares of 320 and 210 µm, so a point costs little.
+- Neurons and glia keep away from the vessels of the cortex (`pvClear`). A case that fills the perivascular space sets `pvGrow`, as bacterial meningitis does.
+- Organs that border on the fluid stand in `S.lmC` (coronal) and `S.lmS` (sagittal), each with how far it reaches beyond its outline. Add a new one there, or vessels will be drawn against it.
+- No vessels are drawn around the brainstem and cerebellum or in the cisterns at the base (`lmHere`). The tests of these spaces treat strands and vessels as part of the fluid (`space` in `tools/lib.js`).
+
+## Substantia nigra and locus coeruleus
+
+All three sections.
+
+- `snPlace` in `src/05w_tissues_nigra.js` says what lies at a point, from reticulata (1) to compacta (2), or the locus coeruleus (3). Neurons group around centers a few hundred micrometers apart. The sagittal section shows both nuclei projected from beside the midline.
+- The far tones (`SFH`, `SFE`, `SFY`, `SFK`) were measured for this density. If neurons are added or lost in Normal, measure them again.
+
 ## Vermis, tentorium and quadrigeminal cistern
 
 Sagittal section.
@@ -190,14 +207,27 @@ Coronal cases `uc-pelvis`, `uc-ureter` and `uc-bladder`, and sagittal case `uc-u
 
 ## Infections
 
-Coronal cases `hpylori`, `histoplasmosis` and `hsv`, and sagittal case `naegleria`.
+Coronal cases `hpylori`, `histoplasmosis` and `hsv`, and sagittal cases `naegleria` and `bacterial-meningitis`.
 
 - `src/08encephalitis.js` draws the injured cortex for both brain infections. `enK` says which one (1 *Naegleria*, 2 herpes), and `enCortex` has to be called with it set. What a load of zero gives is the native cortex exactly, so neither lesion has an edge of its own.
+- `pus` in `src/08meningitis.js` draws the exudate of *Naegleria* and of bacterial meningitis. Each passes its own load and, for the amebae, a rule that keeps cells off them. The two cases have to match cell by cell in the fields they share (`tools/tests/meningitis.js`).
 - A cell or organism asks for density at its own center (`enRed`, `hcReach`, `ngAmong`). A density read at the pixel cuts red cells and vacuoles, and the nearest site alone cuts the buds off the yeasts.
 - Herpes ulcers are placed by distance along the lining (`hvU` in `src/08herpes.js`). If the outline of the esophagus moves, find these places again.
 - The model leaves the hippocampus, insula and cingulate gyrus normal in herpes encephalitis, the gastric body normal in *H. pylori*, and the spleen, marrow and nodes normal in histoplasmosis. The olfactory bulb lies outside the *Naegleria* section.
 - Each organism stain takes up only what its case models. In Normal it shows the counterstain.
 - Tiles in the lesions take 3.1 to 7.6 ms at 1 µm per pixel and 3.7 to 7.1 ms at 4 µm, against about 2.8 ms for the thyroid. The heaviest are the edge of an esophageal ulcer and the injured cortex. The cost falls only on an open case. `enCell` and `hfS` keep an answer for the other samples of the same cell or follicle. Each is a pure function of its site and must stay one.
+
+## Degeneration, bleeding and infarction of the brain
+
+Coronal cases `caa`, `acute-infarct`, `subacute-infarct`, `old-infarct` and `global-ischemia`. `dlb` has coronal and transverse findings, and `parkinson` all three.
+
+- `src/08brain_injury.js` holds what the cases share. `clotTissue` takes a function that lays out the clot at any place, so that a white cell can be judged at its own middle. `nativeClear` says whether a place is free of the cells that Normal has there. Ask it before adding a cell to brain that is still alive.
+- One function gives the edge of the infarct at every age (`infarctIn` in `src/08ischemia.js`), and `infarctDead` leaves out the molecular layer. The territory stops short of the claustrum, which is an organ of its own. `reaction` fades toward it.
+- The hemorrhage of amyloid angiopathy moves the tissue around it (`caaBack`). Everything beyond `CAO` radii, and the surface of the hemisphere, stays in place.
+- The clot in the carotid artery lies on the plaque of the atherosclerosis case, so the three infarcts name `athero` as a member. If `carotidRise` changes, look at the torn cap again. The distance grid of the artery ends 1.6 mm from its wall. `carotidBank` goes on from there in a straight line.
+- The strands of the old cavity are borders between the cells of a lattice, like those of the meninges, but keep their width where they meet (`cavStrand`).
+- Tiles in the lesions take about 4 to 7 ms from 0.5 to 4 µm per pixel, against 2 to 4 ms for the brain they replace. The cost falls only on an open case.
+- The model leaves out swelling with narrow sulci and a shift of the midline, shrinkage of the hemisphere around an old infarct, infarcts and ventriculitis in meningitis, and Lewy bodies in the olfactory bulb and amygdala.
 
 ## Performance ideas to remeasure
 

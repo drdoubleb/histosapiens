@@ -3,7 +3,7 @@
 register([
   {id:'caa',name:'Cerebral amyloid angiopathy',short:'Amyloid angiopathy',type:'Conditions',system:'Nervous',stains:['congo','polarized','abeta'],
     compareGroup:'neurodegeneration',compareLabel:'CAA',
-    aliases:'CAA congophilic angiopathy amyloid beta Aβ lobar hemorrhage intracerebral haemorrhage bleed stroke Congo red apple green birefringence double barrel vessel within a vessel leptomeningeal artery arteriole microbleed hemosiderin',
+    aliases:'CAA congophilic angiopathy amyloid beta Aβ lobar hemorrhage intracerebral haemorrhage bleed stroke double barrel vessel within a vessel leptomeningeal artery arteriole microbleed hemosiderin',
     summary:'Amyloid-β replaces the muscle of small arteries in the meninges and cortex. The brittle vessels leak or rupture, here with a lobar hemorrhage. Compare H&E, Congo red, polarized light and the immunostain in the same vessels.',
     stops:[
       {id:'lobar-hemorrhage',t:"Lobar hemorrhage",site:"Lobar hemorrhage",x:-34,y:42,w:62000,pl:0,

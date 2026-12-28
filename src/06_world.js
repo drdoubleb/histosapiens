@@ -1057,7 +1057,9 @@ function buildCoronal(){
   }
   bank(1);bank(-1);
   // A branch of the middle cerebral artery (M2) over each insula, cut across where the lateral fissure widens in its depth.
-  const mca=[1,-1].map(s=>NEW(add('Middle cerebral artery',mkShape(ellP(s*45.95,78.72+0.12*s,0.84,0.79,0.4*s),1.2,0.05,true),0.185,vessel,{art:true,w:185,intracranial:true,xs:true})));
+  const mca=[1,-1].map(s=>{
+    const p=[];for(let k=0;k<110;k++){const a=k/110*TAU,r=1+0.012*sin(3*a+s)+0.008*sin(5*a),x=0.84*r*cos(a),y=0.79*r*sin(a);p.push(s*45.95+0.92*x-0.39*s*y,78.72+0.12*s+0.39*s*x+0.92*y)}
+    return NEW(add('Middle cerebral artery',mkShape(p,1.2,0.05,true),0.185,vessel,{art:true,w:185,intracranial:true,xs:true}))});
   S.lmC=[[stemC.sh,0],[cbSh,0],[mirS(cbSh),0],[S.callosum,0],[bodyHP,0],[mirS(bodyHP),0],[mca[0].sh,0.21],[mca[1].sh,0.21]];
   addRddDura();
   addMeningioma();

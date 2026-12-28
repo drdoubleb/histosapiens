@@ -3228,7 +3228,7 @@ s:"This field contains no Lewy bodies. Select DLB to see them in the same neuron
 register([
 {id:'caa',name:'Cerebral amyloid angiopathy',short:'Amyloid angiopathy',type:'Conditions',system:'Nervous',stains:['congo','polarized','abeta'],
 compareGroup:'neurodegeneration',compareLabel:'CAA',
-aliases:'CAA congophilic angiopathy amyloid beta Aβ lobar hemorrhage intracerebral haemorrhage bleed stroke Congo red apple green birefringence double barrel vessel within a vessel leptomeningeal artery arteriole microbleed hemosiderin',
+aliases:'CAA congophilic angiopathy amyloid beta Aβ lobar hemorrhage intracerebral haemorrhage bleed stroke double barrel vessel within a vessel leptomeningeal artery arteriole microbleed hemosiderin',
 summary:'Amyloid-β replaces the muscle of small arteries in the meninges and cortex. The brittle vessels leak or rupture, here with a lobar hemorrhage. Compare H&E, Congo red, polarized light and the immunostain in the same vessels.',
 stops:[
 {id:'lobar-hemorrhage',t:"Lobar hemorrhage",site:"Lobar hemorrhage",x:-34,y:42,w:62000,pl:0,
@@ -3321,12 +3321,12 @@ s:"Scar tissue fills the old lumen, and several new channels carry blood through
 {id:'global-ischemia',name:'Global hypoxic–ischemic brain injury',short:'Global ischemia',type:'Conditions',system:'Nervous',
 compareGroup:'brain-ischemia',compareLabel:'Global',
 aliases:'HIE hypoxic ischemic encephalopathy anoxic brain injury anoxia hypoxia cardiac arrest resuscitation accident trauma shock drowning hippocampus CA1 Sommer sector selective neuronal necrosis vulnerability red neurons eosinophilic neurons laminar necrosis border zone watershed Purkinje',
-summary:'After an accident the heart stopped, and blood failed to reach the brain for several minutes. The patient lived a few more days. The most vulnerable neurons die first: CA1 of the hippocampus, the middle layers of the cortex and the Purkinje cells.',
+summary:'After an accident the heart stopped, and blood failed to reach the brain for several minutes. The patient lived about a week. The most vulnerable neurons are lost: CA1 of the hippocampus, the middle layers of the cortex and the Purkinje cells.',
 stops:[
 {id:'ca1',t:"CA1 of the hippocampus",site:"Hippocampus",x:29.63,y:102.37,w:11400,pl:0,
-s:"Follow the band of pyramidal cells. It is purple in the upper limb and pink in the lower. The pink part is CA1, often the first place where dead neurons can be found."},
+s:"Follow the band of pyramidal cells. It is purple in the upper limb and pink in the lower. The pink part is CA1, the region most sensitive to a loss of blood flow."},
 {id:'red-neurons',t:"Red neurons in CA1",x:29.53,y:102.36,w:210,pl:0,
-s:"Nearly all pyramidal cells are shrunken, with bright pink cytoplasm and small dark nuclei. The few survivors keep purple Nissl substance and a pale nucleus. Select Normal to see the same cells healthy."},
+s:"Nearly all pyramidal cells are shrunken, with bright pink cytoplasm and small dark nuclei. The few survivors keep purple Nissl substance and a pale nucleus. In CA1 the change can take several days to appear."},
 {id:'ca2-border',t:"Where CA1 meets CA2",x:29.84,y:98.88,w:1100,pl:0,
 s:"On the right, in CA1, red neurons fill the band. On the left, in CA2, most neurons look healthy. The two groups lie side by side but differ in how well they tolerate lack of oxygen."},
 {id:'dentate-gyrus',t:"Spared granule cells",x:25.5,y:100.9,w:900,pl:0,
@@ -3338,7 +3338,7 @@ s:"This cortex lies where the territories of the anterior and middle cerebral ar
 {id:'laminar-necrosis',t:"Laminar necrosis",x:-31.3,y:21.9,w:3000,pl:0,
 s:"A pale, spongy band runs through the middle layers, parallel to the surface at the upper left. Most of its neurons are dead. The band follows the layers of the cortex, while an infarct crosses them."},
 {id:'cortical-neurons',t:"Red neurons and microglia",x:-31.1225,y:22.0607,w:260,pl:0,
-s:"Red neurons lie in spongy neuropil. The slender dark nuclei between them belong to activated microglia, which multiply within the first days."},
+s:"Red neurons lie in spongy neuropil. The slender dark nuclei between them belong to activated microglia, which multiply over the first days."},
 {id:'cortex',t:"A gyrus away from the border zone",x:62.6,y:76,w:4200,pl:0,
 s:"At this power the cortex looks almost normal. Zoom in to find red neurons among healthy ones. Compare Acute, where every cell in this gyrus is dying."}
 ]}
@@ -17851,7 +17851,9 @@ groove([[44.2,115],[45.6,109.5],[43.3,107],[43.8,104]]);
 }
 }
 bank(1);bank(-1);
-const mca=[1,-1].map(s=>NEW(add('Middle cerebral artery',mkShape(ellP(s*45.95,78.72+0.12*s,0.84,0.79,0.4*s),1.2,0.05,true),0.185,vessel,{art:true,w:185,intracranial:true,xs:true})));
+const mca=[1,-1].map(s=>{
+const p=[];for(let k=0;k<110;k++){const a=k/110*TAU,r=1+0.012*sin(3*a+s)+0.008*sin(5*a),x=0.84*r*cos(a),y=0.79*r*sin(a);p.push(s*45.95+0.92*x-0.39*s*y,78.72+0.12*s+0.39*s*x+0.92*y)}
+return NEW(add('Middle cerebral artery',mkShape(p,1.2,0.05,true),0.185,vessel,{art:true,w:185,intracranial:true,xs:true}))});
 S.lmC=[[stemC.sh,0],[cbSh,0],[mirS(cbSh),0],[S.callosum,0],[bodyHP,0],[mirS(bodyHP),0],[mca[0].sh,0.21],[mca[1].sh,0.21]];
 addRddDura();
 addMeningioma();
@@ -24505,7 +24507,7 @@ H=0.045+mix(0.055,(f?ringLoose($N[483],at*(0.5+0.5*q),mx(3,Math.round(TAU*at*(0.
 }
 gLab=CAL+(m>0.5?grade===3?'thickened, split wall':'amyloid in the wall':'surviving muscle');
 if(grade===3){
-const on=sstep(0.30,0.52,vnoise(cos($N[483])*1.2+sd%37,sin($N[483])*1.2+3,8855)),gap=mn(0.30*mw,5.6)*on*(0.55+0.9*vnoise(s/46,sd,8856)),c=gap>0.4?line(abs(rr-mid-0.55*mw-2*sin(s/71+sd)),gap*0.5,px):0;
+const on=sstep(0.30,0.52,vnoise(cos($N[483])*1.2+sd%37,sin($N[483])*1.2+3,8855)),gap=mn(0.30*mw,5.6)*on*(0.55+0.9*vnoise(cos($N[483])*R/46+sd%31,sin($N[483])*R/46,8856)),c=gap>0.4?line(abs(rr-mid-0.55*mw-2*sin(3*$N[483]+sd)),gap*0.5,px):0;
 if(c>0){E=mix(0.60,0.045,c);m=1-c;H*=1-c;if(c>0.5)gLab=CAL+'split in the wall';$N[4]+=E*c;$N[3]+=H*c;const e=$N[4],h=$N[3];$N[4]=$N[3]=0;caaDeposit(x,y,m,x-A[n+4],y-A[n+5]);$N[4]+=e;$N[3]+=h;return}
 }
 }

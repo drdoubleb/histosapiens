@@ -46,7 +46,7 @@ function caaArtery(x,y,px,n,grade){
     }
     gLab=CAL+(m>0.5?grade===3?'thickened, split wall':'amyloid in the wall':'surviving muscle');
     if(grade===3){ // the inner part comes away from the outer: a vessel within a vessel
-      const on=sstep(0.30,0.52,vnoise(cos(lmTh)*1.2+sd%37,sin(lmTh)*1.2+3,8855)),gap=mn(0.30*mw,5.6)*on*(0.55+0.9*vnoise(s/46,sd,8856)),c=gap>0.4?line(abs(rr-mid-0.55*mw-2*sin(s/71+sd)),gap*0.5,px):0;
+      const on=sstep(0.30,0.52,vnoise(cos(lmTh)*1.2+sd%37,sin(lmTh)*1.2+3,8855)),gap=mn(0.30*mw,5.6)*on*(0.55+0.9*vnoise(cos(lmTh)*R/46+sd%31,sin(lmTh)*R/46,8856)),c=gap>0.4?line(abs(rr-mid-0.55*mw-2*sin(3*lmTh+sd)),gap*0.5,px):0;   // (the same after a full turn)
       if(c>0){E=mix(0.60,0.045,c);m=1-c;H*=1-c;if(c>0.5)gLab=CAL+'split in the wall';oE+=E*c;oH+=H*c;const e=oE,h=oH;oE=oH=0;caaDeposit(x,y,m,x-A[n+4],y-A[n+5]);oE+=e;oH+=h;return}
     }
   }

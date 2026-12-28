@@ -66,12 +66,12 @@ register([
   {id:'global-ischemia',name:'Global hypoxic–ischemic brain injury',short:'Global ischemia',type:'Conditions',system:'Nervous',
     compareGroup:'brain-ischemia',compareLabel:'Global',
     aliases:'HIE hypoxic ischemic encephalopathy anoxic brain injury anoxia hypoxia cardiac arrest resuscitation accident trauma shock drowning hippocampus CA1 Sommer sector selective neuronal necrosis vulnerability red neurons eosinophilic neurons laminar necrosis border zone watershed Purkinje',
-    summary:'After an accident the heart stopped, and blood failed to reach the brain for several minutes. The patient lived a few more days. The most vulnerable neurons die first: CA1 of the hippocampus, the middle layers of the cortex and the Purkinje cells.',
+    summary:'After an accident the heart stopped, and blood failed to reach the brain for several minutes. The patient lived about a week. The most vulnerable neurons are lost: CA1 of the hippocampus, the middle layers of the cortex and the Purkinje cells.',
     stops:[
       {id:'ca1',t:"CA1 of the hippocampus",site:"Hippocampus",x:29.63,y:102.37,w:11400,pl:0,
-        s:"Follow the band of pyramidal cells. It is purple in the upper limb and pink in the lower. The pink part is CA1, often the first place where dead neurons can be found."},
+        s:"Follow the band of pyramidal cells. It is purple in the upper limb and pink in the lower. The pink part is CA1, the region most sensitive to a loss of blood flow."},
       {id:'red-neurons',t:"Red neurons in CA1",x:29.53,y:102.36,w:210,pl:0,
-        s:"Nearly all pyramidal cells are shrunken, with bright pink cytoplasm and small dark nuclei. The few survivors keep purple Nissl substance and a pale nucleus. Select Normal to see the same cells healthy."},
+        s:"Nearly all pyramidal cells are shrunken, with bright pink cytoplasm and small dark nuclei. The few survivors keep purple Nissl substance and a pale nucleus. In CA1 the change can take several days to appear."},
       {id:'ca2-border',t:"Where CA1 meets CA2",x:29.84,y:98.88,w:1100,pl:0,
         s:"On the right, in CA1, red neurons fill the band. On the left, in CA2, most neurons look healthy. The two groups lie side by side but differ in how well they tolerate lack of oxygen."},
       {id:'dentate-gyrus',t:"Spared granule cells",x:25.5,y:100.9,w:900,pl:0,
@@ -83,7 +83,7 @@ register([
       {id:'laminar-necrosis',t:"Laminar necrosis",x:-31.3,y:21.9,w:3000,pl:0,
         s:"A pale, spongy band runs through the middle layers, parallel to the surface at the upper left. Most of its neurons are dead. The band follows the layers of the cortex, while an infarct crosses them."},
       {id:'cortical-neurons',t:"Red neurons and microglia",x:-31.1225,y:22.0607,w:260,pl:0,
-        s:"Red neurons lie in spongy neuropil. The slender dark nuclei between them belong to activated microglia, which multiply within the first days."},
+        s:"Red neurons lie in spongy neuropil. The slender dark nuclei between them belong to activated microglia, which multiply over the first days."},
       {id:'cortex',t:"A gyrus away from the border zone",x:62.6,y:76,w:4200,pl:0,
         s:"At this power the cortex looks almost normal. Zoom in to find red neurons among healthy ones. Compare Acute, where every cell in this gyrus is dying."}
     ]}
