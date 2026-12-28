@@ -2,7 +2,7 @@
 // dysplasia near a carcinoma, vary the depth, tilt and width of nuclei
 // and deplete the remaining goblet cells. Check the neighbour too so a nucleus can
 // cross the pitch boundary without being cut off.
-const adenomaPitch=3.93;
+const adenomaPitch=3.93,adenomaTone=0.47;   // (adenomaTone: β-catenin of the epithelium from afar)
 // lo, hi: um from the axis of the cell to where its row ends on either side. room: how deep the cell reaches, less where two linings meet back to back.
 // A nucleus moves in from an end of the row, and is shorter and higher in a shallow cell. size: the last cell of a row takes what is left there, down
 // to nothing.
@@ -24,7 +24,9 @@ function adenomaNucleus(k,u,d,seed,px,grade,lo,hi,room,size){
 // each um): each cell takes it as seen from its own middle, so all its points agree.
 function adenomaCells(t,d,px,seed,grade=0,from=-1e9,to=1e9,room=1e9,cw=adenomaPitch,loop=false,last=1e9,slip=0){
   const fine=det(px,1.15,4.6);
-  let n=0,muc=0,h=0;
+  const cat=stainMode==='beta-catenin';
+  let n=0,muc=0,h=0,b=0;
+  bcN=bcQ=bcP=0;
   if(fine){
     const fork=adenomaFork<1e9,e=fork?adenomaWall:d;
     let own=room;
@@ -39,34 +41,45 @@ function adenomaCells(t,d,px,seed,grade=0,from=-1e9,to=1e9,room=1e9,cw=adenomaPi
       if(left<9){if(q<0)lo=left;else hi=left}
       const deep=fork?adenomaRoom(adenomaFork-at):room;
       if(!i)own=deep;
-      if(!fork||deep>12.5)n=mx(n,adenomaNucleus(q,u-w*cw,e,seed,px,grade,lo,hi,deep,size))
+      if(!fork||deep>12.5){
+        n=mx(n,adenomaNucleus(q,u-w*cw,e,seed,px,grade,lo,hi,deep,size));
+        if(cat)bcSeen(bcRare(q,seed,grade))
+      }
     }
+    b=u<0?u+cw/2:u-cw/2;
     h=h2(k,seed,2063);
     if(own>27&&k>=from&&k<to&&last-abs(t)>5&&h2(k,seed,2064)<0.094*(1-0.86*grade))muc=aa((1-hyp(u/1.97,(e-9.1)/7.7))*1.97,px)
   }
-  adenomaStain(n,muc,h,d,px,grade,fine)
+  adenomaStain(n,muc,h,d,px,grade,fine);
+  if(cat)bcCell(b,0.94,0.57+0.04*grade,mx(muc,0.5*aa(0.9-d,px)),px,adenomaTone+0.05*grade,fine)
 }
 function adenomaStain(n,muc,h,d,px,grade,fine){
-  let E=0.31,H=0.614+0.154*grade;
+  let E=0.31,H=stainMode==='beta-catenin'?1.18+0.36*grade:0.614+0.154*grade;
   if(fine){
     E=mix(E,0.42+0.126*(h-0.5)-0.14*mn(1,n)-0.32*muc+0.18*line(d,0.89,px),fine);
     H=mix(H,0.11+n*(1-0.11*sstep(0.33,1.2,px))-0.066*muc,fine)-0.15*fine*(1-fine)
   }
-  oE+=E;oH+=H;oY+=0.059*(1-fine)
+  oE+=E;oH+=stainMode==='beta-catenin'?bcPale*H:H;oY+=0.059*(1-fine)
 }
 // The lip of an opening: a ring of cells with straight axes about a point R um inside both the wall and the surface, 18 degrees to a cell, their nuclei in
 // two rows that fit between each other. (r,a): the point about that middle, counted from the wall. turn: how far the ring goes round; it changes a little
 // along a curved surface, so the last cell takes what is left, down to nothing.
 function adenomaLip(r,a,turn,R,seed,px,grade){
-  const fine=det(px,1.15,4.6),w=PI/10;
-  let n=0,h=0;
+  const fine=det(px,1.15,4.6),w=PI/10,cat=stainMode==='beta-catenin';
+  let n=0,h=0,b=0;
+  bcN=bcQ=bcP=0;
   if(fine){
     const k=floor(a/w),left=turn/w-k,u=a-(k+0.5*mn(1,left))*w,j=Math.round(a/w),v=a-j*w,z=h2(k,seed,2062),f=c01(left*1.6-0.4),g=j>0&&R>23?c01((turn/w-j)*6-2):0;
     h=h2(k,seed,2063);
-    if(f>0.45)n=nucl(R-r*cos(u)-9.4-1.5*z,r*sin(u),(5+0.9*h)*(0.4+0.6*f),(1.62+0.3*z)*f,1,0,px,2.6+0.82*h,0.11+0.2*z);
-    if(g>0.4)n=mx(n,nucl(R-r*cos(v)-17.2-h2(j,seed,2065),r*sin(v),4.1*g,1.42*g,1,0,px,2.6+0.82*h2(j,seed,2066),0.2))
+    if(f>0.45){n=nucl(R-r*cos(u)-9.4-1.5*z,r*sin(u),(5+0.9*h)*(0.4+0.6*f),(1.62+0.3*z)*f,1,0,px,2.6+0.82*h,0.11+0.2*z);if(cat)bcSeen(bcRare(k,seed,grade))}
+    if(g>0.4){
+      n=mx(n,nucl(R-r*cos(v)-17.2-h2(j,seed,2065),r*sin(v),4.1*g,1.42*g,1,0,px,2.6+0.82*h2(j,seed,2066),0.2));
+      if(cat)bcSeen(bcRare(j+331,seed,grade))
+    }
+    b=v*r
   }
-  adenomaStain(n,0,h,R-r,px,grade,fine)
+  adenomaStain(n,0,h,R-r,px,grade,fine);
+  if(cat)bcCell(b,0.94,0.57+0.04*grade,0.5*aa(0.9-R+r,px),px,adenomaTone+0.05*grade,fine)
 }
 
 // Position each stromal nucleus in the same coordinates as the glands.
@@ -246,7 +259,9 @@ function adenomaGlands(x,y,px,depth,t,thickness=550,warp=1,edge=0,earlyV,grade=0
     }else if(!adenomaLining(px,q,depth,crypt,thickness,edge,grade,lean,t,warp,swell))adenomaLamina(x,y,px,q,depth,thickness,edge,null,earlyV,lean,curl)
   }
   if(detail<1){
-    oH=mix(0.311+0.075*grade,oH,detail);oE=mix(0.22,oE,detail);oY=mix(0.048,oY,detail)
+    const cat=stainMode==='beta-catenin';
+    oH=mix(cat?0.35+0.09*grade:0.311+0.075*grade,oH,detail);oE=mix(0.22,oE,detail);oY=mix(0.048,oY,detail);
+    if(cat)oMarker=mix(0.216-0.05*grade,oMarker,detail)
   }
 }
 
@@ -326,7 +341,7 @@ function colonicAdenomas(x,y,px,g,t){
       q=mix(55146-side*length,end-side*0.89*turn,sstep(-1100,0,turn)),
       mt=mix(520,346,sstep(0,490,arc));
     if(wall<mt-42){
-      if(px>=32){oE+=0.335;oH+=0.16}
+      if(px>=32){oE+=0.335;oH+=0.16;if(stainMode==='beta-catenin'){oH-=0.035;oMarker=0.128}}
       else mucColon(q+(edge-end)*sstep(35,0,abs(q-end)),wall,px,x,y,mt,edge);
       gLab='Tubular adenoma · stalk mucosa';
       return true
@@ -370,6 +385,8 @@ function adenomaOblique(x,y,px,u,v,field){
     gLab='Tubular adenoma · oblique gland';
     adenomaCells(adenomaPitch*mn(n-1e-6,n*(0.5+atan2(vDy,vDx)/TAU)),d,px,i+73*j,0,0,n,1e9,adenomaPitch,true)
   }
-  oH=mix(0.386,oH,w);oE=mix(0.255,oE,w);oY=mix(0.057,oY,w);
+  if(stainMode==='beta-catenin'){oH=mix(0.39,oH,w);oMarker=mix(0.232,oMarker,w)}
+  else oH=mix(0.386,oH,w);
+  oE=mix(0.255,oE,w);oY=mix(0.057,oY,w);
   return true
 }

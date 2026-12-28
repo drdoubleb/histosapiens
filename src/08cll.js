@@ -9,7 +9,7 @@ function cllFront(x,y,d){
   return mn(-1000*d+110*(a-0.5),mx(cllBoneNodules(x,y)+59*b,170*(a-0.65)+94*b))+
     25*(vnoise(x/27,y/22,14653)-0.5)
 }
-// Use the same cells as in the node, but test each center against
+// Use the same cells as in the node, but test the outline of each against
 // preserved adipocytes, marrow precursors and the lining of the bone.
 function cllBoneType(x,y,i,j,o){
   if(!o.cllSites){
@@ -18,12 +18,8 @@ function cllBoneType(x,y,i,j,o){
   }
   const k=(i+29*j)&255,last=o.cllSites[k];
   if(last&&last.i===i&&last.j===j)return last.kind;
-  const b=flBoneRoom(x,y,o,undefined,cllFront,true);
   let kind='';
-  if(b>4||b>=0&&flBoneRoom(x-3,y,o,undefined,cllFront)>=0&&flBoneRoom(x+3,y,o,undefined,cllFront)>=0&&
-    flBoneRoom(x,y-3,o,undefined,cllFront)>=0&&flBoneRoom(x,y+3,o,undefined,cllFront)>=0){
-    if(h2(i,j,14528)<0.81+0.13*sstep(-51,38,cllBoneNodules(x,y)))kind=h2(i,j,14529)<0.092?'T':'sll'
-  }
+  if(h2(i,j,14528)<0.81+0.13*sstep(-51,38,cllBoneNodules(x,y))&&flSeat(x,y,3.7,o,cllFront))kind=h2(i,j,14529)<0.092?'T':'sll';
   o.cllSites[k]={i,j,kind};
   return kind
 }
@@ -33,8 +29,7 @@ function cllMarrow(x,y,px,d,o){
   if(room<0)return false;
   if(px<5){
     ocNear=0;
-    if(trabN(x,y)<0.155&&osteoclast(x,y,px,0.07,null,1.5,4,o.red))return;
-    if(ocNear&&ocClear(x,y)<3.6)return false
+    if(trabN(x,y)<0.155&&osteoclast(x,y,px,0.07,null,1.5,4,o.red))return
   }
   const z=sstep(-51,38,cllBoneNodules(x,y)),w=det(px,1.15,6.5);
   gLab=z>0.5?'CLL/SLL · marrow nodule':'CLL/SLL · interstitial infiltrate';

@@ -40,7 +40,9 @@ function fapPolyps(x,y,px,g,t,o){
     const a=v<0?r.start:r.start+r.width,b=6.6*Math.round(a/6.6);
     mucColon(t+(b-a)*sstep(-42,0,edge),g,px,x,y,520,b);
     const w=det(px,9.1,26);
-    oH=mix(0.155,oH,w);oE=mix(0.33,oE,w);
+    const cat=stainMode==='beta-catenin';
+    oH=mix(cat?0.12:0.155,oH,w);oE=mix(0.33,oE,w);
+    if(cat)oMarker=mix(0.128,oMarker,w);
     return true
   }
   if(r.neck)return fapHead(x,y,px,t,g,r);

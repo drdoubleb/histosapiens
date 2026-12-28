@@ -148,8 +148,8 @@ function flCell(i,j,o){
 // Does the whole cell, with some cytoplasm around the nucleus, lie in the infiltrate?
 function flWhole(x,y,a,b,c,s,o){
   const more=o.pitch?0.3:2,at=(u,v,whole)=>o.pitch?flRoom(u,v,o):flBoneRoom(u,v,o,undefined,undefined,whole),d=at(x,y,true);
+  if(d<0||!o.pitch&&flClast(x,y,o)<a+0.5)return false;
   if(d>a+more+1&&d>8)return true;
-  if(d<0)return false;
   for(let n=0;n<8;n++){
     const u=(a+more)*cos(n*PI/4),v=(b+more)*sin(n*PI/4);
     if(at(x+u*c-v*s,y+u*s+v*c,false)<0)return false
@@ -324,7 +324,7 @@ function flFront(x,y,d,n=trabN(x,y)){
 let flRim=0;
 function flBoneRoom(x,y,o,d=sdf(o.sh,x/1000,y/1000),front=flFront,sides=false){
   const n=trabN(x,y);
-  mwFront=front;mwHost=o;
+  mwClose(front,o,0);
   if(n<0.07)return -1;
   let room=n<0.12?trabD(x,y,0.07,n)-liningWidth(x,y):1e3;
   if(room<0)return -1;
@@ -364,6 +364,23 @@ function flBoneRoom(x,y,o,d=sdf(o.sh,x/1000,y/1000),front=flFront,sides=false){
   if(abs(z)<26)return marrowCordSide(x,y,o,z>0,front,false)?mn(room,mx(z*0.58-2,0)):-1;
   return z>0?room:-1
 }
+// Is there room in the infiltrate for a round cell of radius r, all the way round? It also keeps clear of an osteoclast.
+function flSeat(x,y,r,o,front){
+  const d=flBoneRoom(x,y,o,undefined,front,true);
+  if(d<0||flClast(x,y,o)<r+0.5)return false;
+  if(d>8){voroB(x,y,78,0.9,36);if(vB>r)return true}   // (nor does a fat cell of the next patch reach it)
+  for(let n=0;n<8;n++)if(flBoneRoom(x+r*cos(n*PI/4),y+r*sin(n*PI/4),o,undefined,front)<0)return false;
+  return true
+}
+// How far it is to the osteoclast nearby, if there is one.
+function flClast(x,y,o){
+  if(trabN(x,y)>0.25)return 1e3;
+  const e=oE,h=oH,l=gLab,k=ocNear;
+  ocNear=0;osteoclast(x,y,9,0.07,null,1.5,4,o.red);
+  const d=ocNear?ocClear(x,y):1e3;
+  oE=e;oH=h;gLab=l;ocNear=k;
+  return d
+}
 // Between the nuclei the ground of the infiltrate passes into that of the
 // marrow, over a few microns. e: the eosin of the former.
 function flMarrowRim(px,e){
@@ -376,8 +393,7 @@ function flMarrow(x,y,px,d,o){
   if(room<0)return false;
   if(px<5){
     ocNear=0;
-    if(trabN(x,y)<0.155&&osteoclast(x,y,px,0.07,null,1.5,4,0.85))return;
-    if(ocNear&&ocClear(x,y)<3.6)return false
+    if(trabN(x,y)<0.155&&osteoclast(x,y,px,0.07,null,1.5,4,0.85))return
   }
   flCells(x,y,px,o,200,room);
   flRim=rim;flMarrowRim(px,0.292)

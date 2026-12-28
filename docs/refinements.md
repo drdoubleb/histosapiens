@@ -52,7 +52,7 @@ Compare the two dark cell layers of the **Eccrine duct** with the paler secretor
 
 ## Openings, linings and channels
 
-A cell at the edge of a tissue is now drawn whole or left out. The upper row of these two plates shows [the slide after #224](https://github.com/drdoubleb/histosapiens/commit/935d517).
+A cell at the edge of a tissue is now drawn whole or left out. The upper row of the first two plates shows [the slide after #224](https://github.com/drdoubleb/histosapiens/commit/935d517), and that of the third [the slide after #225](https://github.com/drdoubleb/histosapiens/commit/66d33b9).
 
 **Openings and linings.** At the [mouth of a colonic crypt](https://www.drdoubleb.com/histosapiens/#plane=sagittal&x=-55.3256&y=673.7708&zoom=40), the lip is rounded and the surface cells fan out around it. In the [small intestine](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-8.5&y=758&zoom=40), one row of cells runs from the tip of a villus down into the crypt. [Endometrial glands](https://www.drdoubleb.com/histosapiens/#plane=sagittal&sex=female&x=-23.554&y=851.785&zoom=40) open onto the surface in the same way. In a [fungiform papilla](https://www.drdoubleb.com/histosapiens/#plane=sagittal&x=-60.9457&y=160.4558&zoom=8), the connective tissue core opens into the lamina propria below. The [basal cells of the tongue](https://www.drdoubleb.com/histosapiens/#plane=sagittal&x=-62.2254&y=160.6107&zoom=60) stand in one even row.
 
@@ -61,6 +61,10 @@ A cell at the edge of a tissue is now drawn whole or left out. The upper row of 
 **Glands and channels.** The nuclei of the [Brunner glands](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-48.3004&y=695.2715&zoom=60) lie flat along the base of the pale cells. In the [parathyroid gland](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-13.2215&y=262.4647&zoom=60), capillaries run between groups of chief cells and carry red cells in single file. The resorption vacuoles in the [thyroid](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-24.7084&y=280.5753&zoom=40) are complete bubbles beside the lining. Red cells in the [pituitary sinusoids](https://www.drdoubleb.com/histosapiens/#plane=sagittal&x=-16.3739&y=110.3355&zoom=60) fit between the walls. Where smooth muscle is cut across its fibers, as in this part of the [myometrium](https://www.drdoubleb.com/histosapiens/#plane=sagittal&sex=female&x=-14.841&y=844.7&zoom=80), only some fibers show a nucleus, and it lies within its own fiber.
 
 ![Brunner glands, parathyroid capillaries, thyroid follicles, pituitary sinusoids and cross-cut smooth muscle](refine-cells.webp)
+
+**Marrow beside bone, and vessels.** Where marrow meets the cortex of the [sacrum](https://www.drdoubleb.com/histosapiens/#plane=sagittal&x=58.292&y=826.653&zoom=60) or a [vertebra](https://www.drdoubleb.com/histosapiens/#plane=sagittal&x=29.6&y=594.59&zoom=60), megakaryocytes, blood cell precursors and red cells are whole. The same holds beside a tumor in bone, such as [follicular carcinoma in the ilium](https://www.drdoubleb.com/histosapiens/#plane=coronal&sex=female&x=-121.888&y=854.165&zoom=40&case=ftc). In the duodenal submucosa, [arterioles and venules](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=13.56&y=666.17&zoom=20) run between the Brunner glands. The glands used to cover them.
+
+![Megakaryocytes, blood cell precursors and plasma cells beside bone, a megakaryocyte beside a metastasis, and two vessels among Brunner glands](refine-marrow-edges.webp)
 
 ## Revisit a field
 

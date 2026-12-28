@@ -60,6 +60,7 @@ function pcaWoven(x,y,px,o,d,n,z){
   oH=H;oE=E-0.099*(1-w)*(1-a)
 }
 function pcaBone(x,y,px,d,o){
+  mwClose(pcaFront,o,30);
   const z=d< -1.15?1500:pcaFront(x,y,d);
   if(z< -130)return false;
   const n=trabN(x,y);
@@ -72,9 +73,10 @@ function pcaBone(x,y,px,d,o){
   if(z<157){
     // Assign an entire fat cell and, at its rim, each individual
     // precursor to one side, as in a follicular thyroid deposit.
+    const mk=mkSide(x,y,o,pcaFront);
     voroB(x,y,78,0.9,36);
-    const u=x-vDx,v=y-vDy,keep=pcaFront(u,v,sdf(o.sh,u/1000,v/1000))>0;
-    if(!(vB<6?marrowCordSide(x,y,o,keep,pcaFront,true):keep))return false
+    const u=x-vDx,v=y-vDy,keep=mk?mk<0:pcaFront(u,v,sdf(o.sh,u/1000,v/1000))>0;
+    if(!(vB<6&&!mk?marrowCordSide(x,y,o,keep,pcaFront,true):keep))return obLeave(n,px)
   }
   const q=pcaField(x,y,o,n,z);
   // As the gland profiles disappear, retain the greater relative

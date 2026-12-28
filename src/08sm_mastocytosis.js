@@ -25,7 +25,7 @@ function smDepth(x,y){
 }
 // Retain fat cells and megakaryocytes according to which side their
 // centres lie on. Let the infiltrate extend between residual adipocytes.
-const smHost={red:0.85,sh:null};
+const smHost={red:0.85,sh:null,flow:true};
 function smEdge(x,y,d){
   if(d>95)return true;
   voro(x,y,78,0.9,36);
@@ -40,6 +40,19 @@ function smEdge(x,y,d){
 // channels as in the surrounding cords and narrow them within the foci.
 function smSinus(x,y,d){
   return mwChannel(x,y)+sstep(0,63,d)*(4.4+6.4*vnoise(x/145,y/99,13703))
+}
+// The red cells of the marrow around it, so that none is cut where a sinusoid runs on into the aggregate. Farther in, more of them fit its slender lumen.
+function smBlood(x,y,px){
+  const reach=3.45+0.55*px,a=floor((x+reach)/MWS),b=floor((y+reach)/MWS);
+  let red=0;
+  for(let j=floor((y-reach)/MWS);j<=b;j++)for(let i=floor((x-reach)/MWS);i<=a;i++){
+    const h=hi(i,j,46),u=(i+(h&65535)/65536)*MWS,v=(j+(h>>>16)/65536)*MWS,dx=x-u,dy=y-v;
+    if(dx*dx+dy*dy>reach*reach||h2(i,j,47)>=0.83)continue;
+    const k=(i&127)|((j&7)<<7),r=mwSize(i,j,u,v,k,MWS);
+    const d=smDepth(u,v),gap=smSinus(u,v,d);
+    if(d>20?gap< -0.5:r&&mwSD[k]< -2.7&&gap< -1.2)red+=1.48*redFree(dx,dy,px,d>20?mn(3.2,0.95-gap):mn(mn(3.45,r),0.75-gap),hi(i,j,49))
+  }
+  return red
 }
 function smGranules(x,y,px,z){
   const w=det(px,0.35,1.52);
@@ -94,7 +107,15 @@ function smSite(i,j,x,y,k){
   if(fit<0.63)return;
   p[k+2]=kind;p[k+3]=ca;p[k+4]=sa;p[k+5]=ra*fit;p[k+6]=rb*fit;p[k+7]=g;
   p[k+8]=mn(room,(kind===1?9.51+1.32*q:kind===3?5.94:kind===4?3.87:6.32+1.35*g)*sqrt(fit));
-  p[k+9]=mn(room,(kind===1?3.69+0.98*g:kind===2?5.31+0.88*g:p[k+8])*sqrt(fit))
+  p[k+9]=mn(room,(kind===1?3.69+0.98*g:kind===2?5.31+0.88*g:p[k+8])*sqrt(fit));
+  // Beside marrow that stays, the cell is smaller, or missing if it still does not fit.
+  if(d<34)for(let n=0;n<10;n++){
+    const u=0.95*p[k+8]*cos(n*PI/5),v=0.95*p[k+9]*sin(n*PI/5),X=x+u*ca-v*sa,Y=y+u*sa+v*ca;
+    if(smEdge(X,Y,smDepth(X,Y)))continue;
+    if((fit*=0.86)<0.63){p[k+2]=0;return}
+    for(let m=5;m<10;m++)if(m!==7)p[k+m]*=0.86;
+    n=-1
+  }
 }
 // With eccentric ovoid nuclei, a pointed tail of cytoplasm and variable
 // granulation, the mast cells sweep in short bundles between collagen fibres.
@@ -167,7 +188,7 @@ function smAggregate(x,y,px,d){
     oH=0.064;
     const gap=smSinus(x,y,d),m=aa(-gap,px);
     if(m){
-      oE=mix(oE,0.093,m);oH*=1-m;oR=1.52*rbcM(x,y,px,13716,0.59)*m;
+      oE=mix(oE,0.093,m);oH*=1-m;oR=smBlood(x,y,px)*m;
       if(m>0.5)gLab=SM_LABEL+'narrowed sinusoid'
     }else smCells(x,y,px)
   }

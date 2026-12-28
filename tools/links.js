@@ -320,6 +320,7 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
       ['tsc','aml-hmb45','hmb45'],['aml-renal','aml-actin','sma'],
       ['vhl','pheo-chromogranin','chga'],['pheochromocytoma','pheo-sustentacular','s100'],
       ['cmtc','cmtc-beta-catenin','beta-catenin'],['fap','cmtc-beta-catenin','beta-catenin'],
+      ['fap','adenoma-beta-catenin','beta-catenin'],['fap','front-beta-catenin','beta-catenin'],
       ['sm','marrow-tryptase','tryptase'],['sm','aberrant-cd25','cd25'],
       ['pbl','pbl-ki67','ki67'],['pbl','pbl-eber','eber'],
       ['nlphl','t-cell-rosette','pd1'],['nlphl','lp-cell-markers','pax5'],

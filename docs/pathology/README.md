@@ -1305,7 +1305,7 @@ Open the [crowded follicles on H&E](https://www.drdoubleb.com/histosapiens/#case
 
 ![Before and after at matched scales. Follicular lymphoma in the upper jugular node at 1.12 µm per pixel and expanded mantle zones in the supraclavicular node at 4.42 µm per pixel.](lymphoma-patterns.webp)
 
-In the left axilla, look for small centrocytes with cleft nuclei and scattered larger centroblasts with open chromatin and peripheral nucleoli. In the [left iliac marrow](https://www.drdoubleb.com/histosapiens/#case=fl&finding=paratrabecular-infiltrate&stain=he), the lymphoma forms bands against the remaining bone. Follow one of these dark bands along the pink trabecula. Other areas retain fat and hematopoietic cells.
+In the left axilla, look for [centrocytes](https://www.drdoubleb.com/histosapiens/#case=fl&finding=centrocytes). Their nuclei are [angular, elongated, twisted or cleft](https://byori.kuhp.kyoto-u.ac.jp/templates/lymphoma_FL.html), and their clefts differ in depth and direction. Many show none in this plane of section. Compare the scattered larger [centroblasts](https://www.drdoubleb.com/histosapiens/#case=fl&finding=centroblast) with open chromatin and peripheral nucleoli, and the round lymphocytes between the follicles. [Compare the centrocytes with the earlier drawing](centrocytes-before.webp). In the [left iliac marrow](https://www.drdoubleb.com/histosapiens/#case=fl&finding=paratrabecular-infiltrate&stain=he), the lymphoma forms bands against the remaining bone. Follow one of these dark bands along the pink trabecula. Other areas retain fat and hematopoietic cells.
 
 ![Centrocytes and a centroblast in the axillary node, with paratrabecular deposits in iliac marrow](lymphoma-cells.webp)
 
@@ -1889,7 +1889,7 @@ Follow the fine capillary network around the nests of tumor cells, called [zellb
 
 ## Familial adenomatous polyposis
 
-[Open the FAP case](https://www.drdoubleb.com/histosapiens/#case=fap) to follow 26 findings. Classic FAP is an inherited predisposition to polyposis caused by a germline pathogenic variant in *APC*. The first 20 fields stay in the coronal section. The transverse colon and eye are in the sagittal section.
+[Open the FAP case](https://www.drdoubleb.com/histosapiens/#case=fap) to follow 29 findings. Classic FAP is an inherited predisposition to polyposis caused by a germline pathogenic variant in *APC*. The first 21 fields stay in the coronal section. The transverse colon and eye are in the sagittal section.
 
 ### Colonic polyposis
 
@@ -1900,6 +1900,8 @@ This section contains 148 adenomas distributed along the ascending, descending a
 ### Duodenal adenomas
 
 ![Two duodenal adenomas on the same wall, broad fronds and low-grade dysplasia](fap-duodenum.webp)
+
+Two [nonampullary adenomas](https://www.drdoubleb.com/histosapiens/#case=duodenal-adenoma) interrupt the villi on the lateral wall of the descending duodenum. In the larger lesion, follow the valleys between broad fronds down into crowded tubular glands. At [Duodenal dysplasia](https://www.drdoubleb.com/histosapiens/#case=fap&finding=duodenal-dysplasia), look for the same elongated, pseudostratified nuclei seen in the colon. [Compare the continuous epithelial rows with the previous rendering.](duodenal-detail.webp)
 
 ### Cribriform-morular thyroid carcinoma
 
@@ -1913,13 +1915,25 @@ Select [β-catenin](https://www.drdoubleb.com/histosapiens/#case=fap&finding=cmt
 
 ![H&E and β-catenin in a morule and at the capsule. Tumor nuclei are brown below the capsule and native follicular nuclei are blue above it.](fap-beta-catenin.webp)
 
-Two [nonampullary adenomas](https://www.drdoubleb.com/histosapiens/#case=duodenal-adenoma) interrupt the villi on the lateral wall of the descending duodenum. In the larger lesion, follow the valleys between broad fronds down into crowded tubular glands. At [Duodenal dysplasia](https://www.drdoubleb.com/histosapiens/#case=fap&finding=duodenal-dysplasia), look for the same elongated, pseudostratified nuclei seen in the colon. [Compare the continuous epithelial rows with the previous rendering.](duodenal-detail.webp)
-
 ### Colorectal carcinoma
 
 ![Transverse colon mass, high-grade surface dysplasia, invasive glands and the deep edge](fap-carcinoma.webp)
 
 At the [shoulder of the ulcer](https://www.drdoubleb.com/histosapiens/#case=fap&finding=adenomatous-shoulder), follow the crowded glands of high-grade dysplasia into irregular glands in fibrous stroma. At the deep edge, small nests extend into fat. This example shows invasive cancer without visible deposits. For the same primary with nodal, hepatic and cerebral spread, open [colon adenocarcinoma](https://www.drdoubleb.com/histosapiens/#case=colon).
+
+### β-catenin in the bowel
+
+Normal epithelium holds β-catenin along its cell membranes. Without working APC it builds up in the cytoplasm and can move into the nucleus. Select **β-catenin** and compare three fields.
+
+- **[Adenoma](https://www.drdoubleb.com/histosapiens/#case=fap&finding=adenoma-beta-catenin).** The normal crypts beside it stain mainly along the borders between cells. The adenoma stains more strongly in the cytoplasm, but only about 5% of its nuclei are brown. In the [high-grade dysplasia](https://www.drdoubleb.com/histosapiens/#case=fap&finding=adenomatous-shoulder&stain=beta-catenin) beside the cancer, about a quarter are.
+- **[Middle of the carcinoma](https://www.drdoubleb.com/histosapiens/#case=fap&finding=glands-beta-catenin).** The membranes remain outlined. More than a third of the nuclei stain, and the share varies from gland to gland.
+- **[Invasive front](https://www.drdoubleb.com/histosapiens/#case=fap&finding=front-beta-catenin).** Nearly every tumor nucleus is brown, including those in small buds, and the membranes have faded. Lymphocytes and stromal nuclei stay blue. In [one series](https://pmc.ncbi.nlm.nih.gov/articles/PMC56965), 64 of 72 colorectal cancers changed from membranous staining in the center to nuclear staining at the front. A [second series](https://pmc.ncbi.nlm.nih.gov/articles/PMC4186582) of 181 cancers found the same difference.
+
+![An adenoma beside normal crypts, malignant glands and the invasive front in H&E and β-catenin. Most adenoma nuclei are blue, some nuclei of the malignant glands are brown, and nearly all are brown at the front.](fap-beta-catenin-bowel.webp)
+
+Published series disagree about adenomas in FAP. Two found [no nuclear staining](https://pmc.ncbi.nlm.nih.gov/articles/PMC2374509) in [any of them](https://pmc.ncbi.nlm.nih.gov/articles/PMC2706149). A third counted [none or fewer than 10% positive nuclei in 59%](https://biosignaling.biomedcentral.com/articles/10.1186/s12964-020-00702-x/figures/6), and a fourth reported [nuclear staining in 135 of 136 low-grade adenomas](https://pmc.ncbi.nlm.nih.gov/articles/PMC3586510). The slide is closest to the third. It draws the duodenal adenomas in the same way, although nuclear staining was found in [21 of 25 sporadic duodenal adenomas](https://pmc.ncbi.nlm.nih.gov/articles/PMC5522249) and in [one patient with attenuated FAP](https://pmc.ncbi.nlm.nih.gov/articles/PMC1770535). A brown nucleus therefore does not separate carcinoma from adenoma. Judge invasion on H&E.
+
+The bowel lining is modeled from the duodenum to the upper anal canal. The squamous lining of the anal canal and the epithelium of other abdominal organs are not.
 
 ### Pigmented ocular fundus lesions
 

@@ -392,7 +392,7 @@ function boneM(x,y,px,dep=1e3,ct=2e3,shp){
     // the lamella at its centre, including those between complete osteons.
     voro(x,y,24,0.76,1133);
     if(vF<7.5&&h2(vI,vJ,1134)<0.81){
-      const dx=vDx,dy=vDy,lim=mn(5.4,cellInr(vI,vJ,24,0.76,1133)-0.15);
+      const dx=vDx,dy=vDy,i=vI,j=vJ,lim=mn(5.4,cellInr(i,j,24,0.76,1133)-0.15);
       voro(X-dx+shear*dy,Y-rate*dy,230,0.8,31);
       let nx=vDx,ny=rate*vDy-shear*nx,room=vF>24+10*h2(vI,vJ,32);
       if(shp&&edge<72){
@@ -403,7 +403,8 @@ function boneM(x,y,px,dep=1e3,ct=2e3,shp){
       if(lim>3.1&&room){
         const len=hyp(nx,ny)||1,u=(dx*ny-dy*nx)/len,v=(dx*nx+dy*ny)/len,
           c=aa((1-hyp(u/lim,v/1.95))*1.95,px)*w;
-        if(c>0){
+        // (Without the outline of the bone, a lacuna beside its surface is asked whether all of it can be seen.)
+        if((c>0||cellTry)&&(shp||edge>12&&!cellTry||px>=CELL_PX||x!==gX||cellAsk(i,j,1133,dx,dy,lim,1.95,ny/len,-nx/len))&&c>0){
           E=mix(E,0.1,c);H=mix(H,nucl(u,v,lim*0.68,1.13,1,0,px,2,0.1),c);
           if(px<1.5&&c>0.5&&nM>0.5)gLab='Osteocyte'}}}}
   oE+=mix(BMF[0],E,d);oH+=mix(BMF[1],H,d);oR+=BMF[2]*(1-d);
@@ -553,11 +554,23 @@ function mwChannel(x,y){
   return 122*abs(mix(mix(l,r,s),mix(d,q,s),t)-0.51)/mx(0.24,g)-8.5;
 }
 // Tissue that replaces marrow narrows and closes a sinusoid before it reaches it, so that no lumen lies open against it.
-// mwFront tells how deep (um) a point lies in that tissue, in the bone mwHost.
-let mwFront=null,mwHost=null;
+// mwFront tells how deep (um) a point lies in that tissue, in the bone mwHost. lead: how far ahead of that the tissue may reach.
+let mwFront=null,mwHost=null,mwLead=0;
+function mwClose(front,o,lead){mwFront=front;mwHost=o;mwLead=lead}
 function mwLumen(x,y){
   const d=mwChannel(x,y);
-  return mwFront?d+10*sstep(-80,-14,mwFront(x,y,sdf(mwHost.sh,x/1000,y/1000))):d
+  return mwFront?d+10*sstep(-80,-14,mwLead+mwFront(x,y,sdf(mwHost.sh,x/1000,y/1000))):d
+}
+// Where a lesion replaces marrow, a precursor goes or stays whole, by its own centre or by that of the fat cell's patch it lies in (byPatch).
+// mwEdge tells how deep a point lies in the lesion, as mwFront does.
+let mwEdge=null,mwEdgeHost=null,mwByPatch=false;
+const mwGone=new Int8Array(1024);   // for the cells of mwSize. 1: it stays, 2: it is gone, 0: not known yet
+function mwLost(k,x,y){
+  if(!mwGone[k]){
+    if(mwByPatch){voro(x,y,78,0.9,36);x-=vDx;y-=vDy}
+    mwGone[k]=mwEdge(x,y,sdf(mwEdgeHost.sh,x/1000,y/1000))>0?2:1
+  }
+  return mwGone[k]===2
 }
 // Place a candidate anywhere in each small square. Of two candidates whose
 // nuclei would crowd one another, keep the earlier one in a random order. Only the
@@ -568,10 +581,33 @@ const MWS=6.8,mwSI=new Int32Array(1024).fill(-1e9),mwSJ=new Int32Array(1024),mwS
 // A tile can reach the same candidate from many pixels. Retain its size,
 // local sinus and lineage mix, each a function of its centre alone.
 const mwSD=new Float64Array(1024),mwSX=new Float64Array(1024),mwSY=new Float64Array(1024),mwMix=new Float64Array(1024);
+// Does the whole precursor k of size r lie in marrow, clear of the shell of the bone? sd: how far its centre lies from a sinusoid. In one it is a red
+// cell, and on its wall a slender nucleus. R: the radius of the others, with their cytoplasm.
+const MWASK=90000;
+function mwWhole(k,i,j,dx,dy,r,sd,R){
+  return sd<-2.4?cellAsk(i,j,MWASK,dx,dy,mn(3.45,r)+0.4,mn(3.45,r)+0.4,1,0):
+    sd<2.4?cellAsk(i,j,MWASK,dx,dy,r+0.4,1.6,mwSX[k],mwSY[k]):cellAsk(i,j,MWASK,dx,dy,R,R,1,0)
+}
+// How large a round cell can be there, up to 9 um.
+function mwRoom(i,j,dx,dy){
+  for(let n=1;n<4;n++){const r=10.8-1.8*n;if(cellAsk(i,j,MWASK+n,dx,dy,r,r,1,0))return 0.95*r}
+  return 0
+}
+// Beside a lesion that takes marrow by the patches of its fat cells, a megakaryocyte goes or stays whole with the patch that holds its centre.
+// 1: this point is on one that stays, -1: on one that is gone, 0: on none.
+function mkSide(x,y,o,front){
+  if(mwRed!==o.red)mwSet(o.red);
+  voro(x,y,200,0.9,38);
+  if(vF>=20||h2(vI,vJ,39)>=0.9||cellInr(vI,vJ,200,0.9,38)<=23)return 0;
+  let u=x-vDx,v=y-vDy;const r=vF;
+  if(trabN(u,v)<=0.15||fatRoom(u,v)<=3)return 0;
+  voro(u,v,78,0.9,36);u-=vDx;v-=vDy;
+  return front(u,v,sdf(o.sh,u/1000,v/1000))>0?-1:r<19.1?1:0
+}
 function mwOffset(f,step){return step===MWS?f:0.22+0.56*f}
 function mwSize(i,j,cx,cy,k,step){
   if(mwSI[k]===i&&mwSJ[k]===j)return mwSR[k];
-  mwSI[k]=i;mwSJ[k]=j;
+  mwSI[k]=i;mwSJ[k]=j;mwGone[k]=0;
   const rank=hi(i,j,1119),r=2.66+0.88*h2(i,j,1120);
   for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){
     if(hi(a,b,1119)>=rank)continue;
@@ -583,6 +619,7 @@ function mwSize(i,j,cx,cy,k,step){
   return mwSR[k]=r
 }
 function marrow(x,y,px,red){
+  if(cellTry&&(cellQ.s&-4)===MWASK&&x===gX){cellSeen=true;return}   // (asked only whether there is marrow here: see mwWhole and mwRoom)
   const apl=red>32,scd=red>16&&!apl,mpn=red>6&&red<16,aml=red>1&&red<4,
     mm=red>0.3&&pathOn('myeloma'),al=red>0.3&&pathOn('amyloid'),
     key=mm?4+red:red;
@@ -612,14 +649,15 @@ function marrow(x,y,px,red){
     if(apl&&b-0.9<q)slant=mx(0.3,abs(fDx*vNx+fDy*vNy)/fF)}   // (the nucleus of a fat cell keeps its length where it lies against a slanting side)
   if(b<pw*0.5+1&&h2(vNI,vNJ,37)<MWP){const D=b+fDx*vNx+fDy*vNy,r=mwRad(vNI,vNJ),q=r-pa/(r>12?r:12)-hyp(fDx-2*D*vNx,fDy-2*D*vNy);   // (the centre across the border is this patch's own, mirrored in it)
     ci+=aa(-b-0.9<q?-b-0.9:q,pw);co+=aa(-b<q+0.9?-b:q+0.9,pw);if(co>1)co=1;if(ci>co)ci=co}
-  // A megakaryocyte is whole wherever its own centre lies in cellular marrow, clear of bone: the fat cells around it give way, and no other cell overlaps it.
+  // A megakaryocyte is whole wherever its own centre lies in cellular marrow, clear of bone and its shell: the fat cells around it give way, and no
+  // other cell overlaps it.
   let mk=false,mDx=0,mDy=0,group=null;
   if(mpn&&px<32){
     group=mpnCluster(x,y);
     if(group&&mpnProfile(group,x,y,px))return
   }else if(px<8&&!apl&&(x!==mkGoneX||y!==mkGoneY)){voro(x,y,200,0.9,38);const hm=h2(vI,vJ,39);
     if(hm<(aml||mm?0.12:0.9)&&vF<34&&cellInr(vI,vJ,200,0.9,38)>23){mDx=vDx;mDy=vDy;const r=vF,cx=x-mDx,cy=y-mDy;
-      if(fatRoom(cx,cy)>3&&trabN(cx,cy)>(boneMode>0?mx(0.15,mwTh+0.065):0.15)){mk=true;
+      if(fatRoom(cx,cy)>3&&trabN(cx,cy)>(boneMode>0?mx(0.15,mwTh+0.065):0.15)&&(mwDc>45&&!cellTry||x!==gX||cellAsk(vI,vJ,38,mDx,mDy,19,19,1,0))){mk=true;
         if(r<21){gLab='Megakaryocyte';const c=aa(19-r,px);
           const a=hm*90,d1=hyp(mDx-5*cos(a),mDy-5*sin(a)),d2=hyp(mDx+4*cos(a+1),mDy+4*sin(a+1)),d3=hyp(mDx-3*cos(a+2.4),mDy+5*sin(a+2.4)),d4=hyp(mDx+1,mDy-1);
           const dm=mn(mn(d1,d2),mn(d3,d4));
@@ -655,7 +693,8 @@ function marrow(x,y,px,red){
           sDx=x-cx,sDy=y-cy,d2=sDx*sDx+sDy*sDy;
         if(d2>reach*reach)continue;
         const k=(sI&127)|((sJ&7)<<7),span=mwSize(sI,sJ,cx,cy,k,step);
-        if(!span)continue;
+        // (Where the blood of a sinusoid flows on into the lesion, that draws the same red cells.)
+        if(!span||mwEdge&&step===MWS&&mwLost(k,cx,cy)&&!(mwEdgeHost.flow&&mwSD[k]< -2.7))continue;
         const t=h2(sI,sJ,47),t2=h2(sI,sJ,48);
         let room=1e9,fade=1;
         if(isFat||b<16){if(mwQK[k]===mwRed&&mwQI[k]===sI&&mwQJ[k]===sJ)room=mwQV[k];else{room=fatRoom(cx,cy);mwQI[k]=sI;mwQJ[k]=sJ;mwQK[k]=mwRed;mwQV[k]=room}}
@@ -667,7 +706,8 @@ function marrow(x,y,px,red){
         if(ocNear)room=mn(room,ocClear(cx,cy));
         if(cellEdge&&!cellAsk(sI,sJ,46,sDx,sDy,span+1.8,span+1.8,1,0))continue;   // (beside tissue that has replaced some of it)
         if(mwDc<16){if(mwSh)room=mn(room,(-sdf(mwSh,cx/1000,cy/1000)-mwCt)*1000);     // the inner face of the cortex
-          else fade=sstep(1.5,8,mwDc)}                                                 // (where the bone's outline is not to hand, the cells fade out towards it)
+          else if(px>=CELL_PX||x!==gX)fade=sstep(1.5,8,mwDc);                          // (where the bone's outline is not to hand, the cells fade out towards it)
+          else if(!mwWhole(k,sI,sJ,sDx,sDy,span,active?mwSD[k]:1e9,aml&&t<0.69?2.26*span:span+2.2))continue}   // (and from near each is whole or absent)
         const sd=active?mwSD[k]:1e9;
         if(sd<2.4){
           if(sd>=-2.4&&t<0.71&&room>4.2&&span>2.8){
@@ -804,14 +844,16 @@ function trabD(x,y,a0,n){
 // Haversian canals for compact bone. A lacuna fits inside its own site,
 // aligned with the lamellae at its centre, clear of both free surfaces.
 function trabMatrix(x,y,px,n,a0){
-  const w=det(px,1.5,5);let E=1.08,H=0.112;
+  const w=det(px,1.5,5),ask=(obEdge||cellTry)&&px<CELL_PX&&x===gX;let E=1.08,H=0.112;
+  obEdge=false;
   if(w){
     E=mix(E,1.12+0.06*sin(n*TAU/0.0069),w);H=mix(H,0.1,w);
     voro(x,y,24,0.76,1113);
     if(vF<7.5&&h2(vI,vJ,1114)<0.85){
       const cx=x-vDx,cy=y-vDy,lim=mn(5.4,cellInr(vI,vJ,24,0.76,1113)-0.15);
       if(lim>3.1&&trabD(cx,cy,a0,trabN(cx,cy))< -3&&(!ocNear||ocClear(cx,cy)>lim)){
-        const u=vDx*tbY-vDy*tbX,v=vDx*tbX+vDy*tbY,c=aa((1-hyp(u/lim,v/1.93))*1.93,px)*w;
+        const u=vDx*tbY-vDy*tbX,v=vDx*tbX+vDy*tbY;let c=aa((1-hyp(u/lim,v/1.93))*1.93,px)*w;
+        if(ask&&(c>0||cellTry)&&!cellAsk(vI,vJ,1113,vDx,vDy,lim,1.93,tbY,-tbX))c=0;
         E=mix(E,0.1,c);H=mix(H,nucl(u,v,lim*0.68,1.13,1,0,px,2,0.1),c);
         if(c>0.5&&nM>0.5)gLab='Osteocyte'}}}
   oE+=E;oH+=H;
@@ -819,13 +861,22 @@ function trabMatrix(x,y,px,n,a0){
 // Most of the endosteum is inconspicuous. Small groups of plump cells
 // occur along active surfaces. Measure their depth normal to the edge.
 const OBW=4.05;
+// A lesion that leaves a point near its front to the bone says so (obLeave): there each cell of the bone and of its lining is whole or absent. So
+// are the osteocytes at the root of a trabecula, beside the shell.
+let obEdge=false;
+function obLeave(n,px){if(n>0.06&&n<0.13&&px<CELL_PX)obEdge=true;return false}
 function liningWidth(x,y){return 2.55+7.95*sstep(0.65,0.75,vnoise(x/156,y/156,1115))}
 function trabLine(x,y,px,d,w){
   const f=(w-2.55)/7.95,a=abs(tbX),b=abs(tbY),side=a>b,u=side?y:x,
     pitch=8.6,k=floor(u/pitch),z=h2(k,side?1:0,1116),
     arc=(u-(k+0.5+(z-0.5)*0.13)*pitch)/mx(a,b),base=d-w*(0.5+0.1*(z-0.5)),
-    density=sstep(z-0.065,z+0.065,0.22+0.82*f)*(ocNear?sstep(0,3.5,ocClear(x,y)):1),
-    hn=density*nucl(arc,base,3.6-0.75*f,0.83+2.12*f,1,0,px,1.95,0.29);
+    density=sstep(z-0.065,z+0.065,0.22+0.82*f)*(ocNear?sstep(0,3.5,ocClear(x,y)):1),ask=(obEdge||cellTry)&&px<CELL_PX&&x===gX;
+  let hn=density*nucl(arc,base,3.6-0.75*f,0.83+2.12*f,1,0,px,1.95,0.29);
+  obEdge=false;
+  if(ask&&(hn>0||cellTry)){
+    const t=(side?tbX:tbY)<0?-1:1,p=side?-t*tbY:t*tbY,q=side?t*tbX:-t*tbX,l=trabA(x,y)<0?-base:base;   // (p,q: along the surface)
+    if(!cellAsk(k,side?1:0,1116,arc*p+l*tbX,arc*q+l*tbY,3.6-0.75*f,0.83+2.12*f,p,q,true))hn=0
+  }
   gLab=f>0.48?'Osteoblasts':'Bone lining cells';
   oE+=0.42+0.1*f;
   oH+=mix(0.06+0.32*f,hn,det(px,1.25,4));
@@ -932,7 +983,7 @@ function boneSection(x,y,px,dep,ct,red,tr,shp,spongiosa){
     // Light adds, stain does not: a pixel half bone and half marrow lets through the mean of their light, which is more than a pixel of half their
     // stain would. The share of stain that gives that light, in green, where the two differ most (D: how much more of it bone absorbs than marrow):
     const D=red>32?0.88:red>6?0.41:red>1?0.78-0.31*sqrt(red-2):0.911-0.255*red-0.05*red*red;sh=c<=0?0:c>=1?1:-Math.log(1-c*(1-exp(-D)))/D}
-  if(sh>=0.999){gLab='Trabecular bone';trabMatrix(x,y,px,n,a0);return}
+  if(sh>=0.999){gLab='Trabecular bone';if(dep-ct<0.012)obEdge=true;trabMatrix(x,y,px,n,a0);return}
   mwSh=shp||null;mwCt=ct;mwDc=(dep-ct)*1000;mwN=n;mwTh=a0;
   if(sh>0.001||ob>0.001){const e0=oE,h0=oH,r0=oR;marrow(x,y,px,red);if(stainMode==='reticulin'||stainMode==='cd61'||stainMode==='tryptase'||stainMode==='cd25')oMarker*=1-sh;let me=oE-e0,mh=oH-h0,mr=oR-r0,lab=gLab;
     if(ob>0.001){const q=mn(1,ob/(1-c));me=mix(me,OBE,q);mh=mix(mh,OBH,q);mr*=1-q;if(q>0.5)lab='Endosteum'}
