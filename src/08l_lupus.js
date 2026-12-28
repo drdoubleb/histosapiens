@@ -44,14 +44,15 @@ function lupusTuft(x,y,px,w,u,v,room,i,j,mes,f,z){
   oH+=mix(flatH,h*(1-0.23*blur-0.17*(1-w)),w);oR+=red*w
 }
 
-// Photosensitive distribution. Follow the existing dermoepidermal junction
+// Photosensitive distribution in lupus. Follow the existing dermoepidermal junction
 // over the bridge of the nose and the lateral aspects of both forearms.
 // Hair follicles and sebaceous glands keep their own outlines.
 function lupusSkin(x,y,px,s,dep,j){
-  const nose=gPl===1&&x< -92000&&y>111000&&y<136000;
-  const arm=gPl===0&&abs(x)>244000&&y>657000&&y<716000;
-  if(!(nose||arm))return false;
-  const spread=nose?sstep(12500,9500,abs(y-123500)):sstep(29500,24000,abs(y-686500));
+  // In dermatomyositis the same change lies over the outer side of the thigh, the holster sign.
+  const dm=myMode===MYDM,nose=!dm&&gPl===1&&x< -92000&&y>111000&&y<136000;
+  const arm=!dm&&gPl===0&&abs(x)>244000&&y>657000&&y<716000,thigh=dm&&gPl===0&&abs(x)>150000&&abs(x)<200000&&y>1012000&&y<1096000;
+  if(!(nose||arm||thigh))return false;
+  const spread=nose?sstep(12500,9500,abs(y-123500)):thigh?sstep(42000,35000,abs(y-1054000)):sstep(29500,24000,abs(y-686500));
   const flare=spread*sstep(0.17,0.51,vnoise(s/570,4,1941));
   if(!flare)return false;
   const d=dep-j;
@@ -67,7 +68,7 @@ function lupusSkin(x,y,px,s,dep,j){
   const v=dep-(deep?365:171)-47*(h2(k,deep,1944)-0.5);
   const r=hyp(u,1.15*v),a=9+8*h2(k,deep,1945);
   const vessel=vnoise((s-u)/570,4,1941)>0.2&&h2(k,deep,1950)<0.88;
-  const cuff=vessel?1-0.57*h2(k,deep,1949):0;
+  const cuff=vessel?(dm?0.66:1)*(1-0.57*h2(k,deep,1949)):0;
   if(r<a&&vessel){
     const w=det(px,2,9),wall=aa(r-a+3.28,px);
     const n=wallRow(atan2(1.15*v,u),a-2.01,5,r-a+2.01,0.3,4.3,1.12,px,1.91,0.31,k+31*deep,0.95);

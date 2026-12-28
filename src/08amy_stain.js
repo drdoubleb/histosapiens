@@ -25,7 +25,7 @@ function setStain(id=''){
   if(!mode)throw new RangeError('Unknown stain '+id);
   const {ihc}=mode;
   if(id!==stainMode)cellForget();
-  stainMode=id;immuneStain=!!ihc;
+  stainMode=id;immuneStain=!!ihc;myStain=MYST.indexOf(id)+1;
   nodeStain=ihc==='node';
   ductStain=id==='ck7'||id==='gata3';
   tubuleStain=ductStain||id==='amacr'||id==='cd117';
@@ -44,6 +44,7 @@ function specialColor(x,y,px){
   if(stainMode==='giemsa')return giemsaColor();
   if(stainMode==='warthin-starry')return warthinColor();
   if(stainMode==='gms')return gmsColor();
+  if(myStain)return myoColor();
   const m=oAmy,h=mx(0,oH-0.035*m),e=mx(0,oE-0.445*m);
   if(stainMode==='congo'){
     // Nuclear blue on a warm, lightly counterstained background. Average

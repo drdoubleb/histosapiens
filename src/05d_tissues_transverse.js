@@ -17,14 +17,16 @@ function tvE(q,e){return sstep(1+e,1-e,q)}   // cover of a region whose edge lie
 const WKE=[0,0,0.508];   // white matter cut across, from far off (measured)
 function whiteK(x,y,px,k){
   if(!k){whiteM(x,y,px);return}
-  let E=k===1?WME:WKE[k],H=WMH;   // (fibres cut across come to a paler tone than fibres cut along: each is a pale ring of myelin)
+  const gone=alsOn&&k===2?alsTr:0;
+  let E=(k===1?WME:WKE[k])*(1-0.365*gone),H=WMH;   // (fibres cut across come to a paler tone than fibres cut along: each is a pale ring of myelin)
   if(px<12){const d=det(px,2.5,12);
     if(k===1)E=mix(WME,0.56,det(px,1.5,5))*(1+0.3*(vnoise(x/46,y/4.6+1.2*vnoise(x/260,y/260,547),548)-0.5)*d);
-    else if(px<5){voroB(x,y,12.5,0.9,549);const h=h2(vI,vJ,550);E=mix(E,vF<0.9+1.6*h?0.8:vB<0.55||vF>3.6+3.8*h?0.64:0.36,det(px,1.2,5))}   // each fibre a pale ring of myelin round the dot of its axon; thick and thin fibres side by side
+    else if(px<5){voroB(x,y,12.5,0.9,549);const h=h2(vI,vJ,550);E=mix(E,gone&&h2(vI,vJ,1940)<gone?0.405+0.16*(vnoise(x/3.3,y/3.3,1939)-0.5):vF<0.9+1.6*h?0.8:vB<0.55||vF>3.6+3.8*h?0.64-0.30*gone:0.36-0.14*gone,det(px,1.2,5))}   // each fibre a pale ring of myelin round the dot of its axon; thick and thin fibres side by side
     else E*=1+0.2*(vnoise(x/9,y/9,551)-0.5)*d;
     voro(x,y,17,0.9,117);
-    if(h2(vI,vJ,118)<0.4*natFew&&gliaStands(x)){wmIn=sstep(4.6,3,vF)*det(px,1.5,5);E=mix(E,0.22,wmIn);H=mix(H,nucl(vDx,vDy,2.3,2.2,1,0,px,2.1,0.1),det(px,2,6))}else H*=1-det(px,2,6)}
+    if(h2(vI,vJ,118)<0.4*natFew*(1+0.35*gone)&&gliaStands(x)){wmIn=sstep(4.6,3,vF)*det(px,1.5,5);E=mix(E,0.22,wmIn);H=mix(H,nucl(vDx,vDy,2.3,2.2,1,0,px,2.1,0.1),det(px,2,6))}else H*=1-det(px,2,6)}
   oE+=E;oH+=H;
+  if(gone>0.1)alsTract(x,y,px,gone);
 }
 function tvCell(x,y){voro(x,y,46,0.9,113);if(h2(vI,vJ,114)<0.62&&vF<16.5){ncX=x-vDx;ncY=y-vDy;return true}return false}   // as nearCell, with room for the tips of the largest neurons
 function tvGrey(x,y,px,kind,lab){
@@ -56,23 +58,24 @@ function tvRes(qx,qy,px){
 }
 const TVK0=0.66,TVKB=0.7;   // what the neurons of an ordinary nucleus, and of one with large neurons, come to as a share of the full lattice (some are left out; the large ones add their own): measured
 function tvBody(x,y,px,o,cls){
-  if(px<30&&bigCell(x,y)===2&&(natFew>=1||h2(vI,vJ,1163)<natFew)){const R=mnR,F=mnF,dx=mnDx,dy=mnDy;cls(x-dx,y-dy,o);
-    if((tvM===1||tvM===4)&&tvHard(x-dx,y-dy)){const e0=oE,h0=oH,c=aa(R-F,px)*detL(px,7,30),r=hyp(dx,dy),nm=tvM===1?'Motor neuron':'Large neuron';let E,H,lab;
+  if(px<30&&bigCell(x,y)===2&&(natFew>=1||h2(vI,vJ,1163)<natFew)){const i=vI,j=vJ,R=mnR,dx=mnDx,dy=mnDy;cls(x-dx,y-dy,o);const ill=alsOn&&alsMn&&tvM===1,z=ill?alsShrunk(i,j):1,F=mnF/z;
+    if((tvM===1||tvM===4)&&tvHard(x-dx,y-dy)&&!(ill&&alsLost(i,j))){const e0=oE,h0=oH,c=aa(R-F,px)*detL(px,7,30),r=hyp(dx,dy)/z,nm=tvM===1?'Motor neuron':'Large neuron';let E,H,lab;
       cxNo=1;cxKp=TVKB;tvGrey(x,y,px,1,tvLg);cxNo=0;cxKp=1;
       if(r<1.9){lab='Nucleolus';E=0.4;H=0.3+1.4*det(px,2,6)}
       else if(r<7.4){lab='Nucleus';E=0.16;H=0.07+0.5*line(abs(r-7),0.4,px)}
-      else{lab=nm;E=0.6;H=0.3+0.3*sstep(0.4,0.62,0.6*vnoise((x+0.45*y)/3.4,(y-0.45*x)/3.4,544)+0.4*vnoise((x-0.6*y)/1.9,(y+0.6*x)/1.9,563))*det(px,0.8,5)}   // Nissl bodies: clumps, not a grid
+      else{lab=nm;E=0.6;H=0.3+0.3*sstep(0.4,0.62,0.6*vnoise((x+0.45*y)/3.4,(y-0.45*x)/3.4,544)+0.4*vnoise((x-0.6*y)/1.9,(y+0.6*x)/1.9,563))*det(px,0.8,5);
+        if(ill){H+=0.10;const b=alsBunina(dx,dy,i,j,R*z,px);if(b){E=mix(E,1.55,b);H=mix(H,0.06,b);if(b>0.5)lab='Bunina body'}}}   // Nissl bodies: clumps, not a grid
       oE=mix(oE,e0+E,c);oH=mix(oH,h0+H,c);cxCov=mx(cxCov,c);if(c>0.5)gLab=lab;return}}
   let qx=x,qy=y,cell=0,hs=1;if(px<14&&tvCell(x,y)){qx=ncX;qy=ncY;cell=1;hs=h2(vI,vJ,553)}
   cls(qx,qy,o);let t=tvRes(qx,qy,px);if(cell)t=mix(t,tvHard(qx,qy),detL(px,3,10));   // a neuron is grey or white as a whole, by its centre
-  const kind=tvM,lg=tvLg,lw=tvLw,kw=tvK,bg=kind===1||kind===4;
+  const kind=tvM,lg=alsOn&&alsMn&&kind===1?tvLg+' \u00b7 loss of motor neurons':tvLg,lw=tvLw,kw=tvK,bg=kind===1||kind===4;
   // these nuclei are less crowded than the cortex whose neurons they borrow: some are left out, and none stands where a large one does
   const no=cell&&(kind===0||bg)&&(hs<(bg?0.6:0.3)||bg&&bigCell(qx,qy)>0)?1:0;
-  cxKp=kind===0?TVK0:bg?TVKB:1;   // (so the grey from far off counts only the neurons that are kept)
-  if(t>=1){cxNo=no;tvGrey(x,y,px,kind,lg);cxNo=0;cxKp=1;return}
-  if(t<=0){cxKp=1;whiteK(x,y,px,kw);gLab=lw;return}
+  cxKp=kind===0?TVK0:bg?alsOn&&alsMn&&kind===1?0.55*TVKB:TVKB:1;   // (so the grey from far off counts only the neurons that are kept)
+  if(t>=1){cxNo=no;tvGrey(x,y,px,kind,lg);cxNo=0;cxKp=1;if(alsOn&&alsMn&&kind===1&&!cell)alsGlia(x,y,px);return}
+  if(t<=0){cxKp=1;whiteK(x,y,px,kw);gLab=alsOn?alsName(lw):lw;return}
   const e0=oE,h0=oH;cxNo=no;tvGrey(x,y,px,kind,lg);cxNo=0;cxKp=1;const ge=oE-e0,gh=oH-h0,lab=gLab;oE=e0;oH=h0;whiteK(x,y,px,kw);
-  oE=e0+mix(oE-e0,ge,t);oH=h0+mix(oH-h0,gh,t);gLab=t>0.5?lab:lw;
+  oE=e0+mix(oE-e0,ge,t);oH=h0+mix(oH-h0,gh,t);gLab=t>0.5?lab:alsOn?alsName(lw):lw;
 }
 function tvEdge(x,y,px,d,dorsal,o){
   if(-d<(dorsal?0.026:0.04)&&px<CELL_PX)cellEdge=true;
@@ -81,6 +84,7 @@ function tvEdge(x,y,px,d,dorsal,o){
 // Midbrain at the superior colliculus: aqueduct in the periaqueductal grey, oculomotor nuclei beneath it, the layered colliculus above; red nucleus,
 // substantia nigra and, in front, the crus cerebri.
 function midbrainK(qx,qy,o){
+  alsTr=alsMn=0;
   const X=qx/1000,Y=qy/1000,u=X-o.cx,v=Y-o.cy,a=abs(u),w=1+0.14*(vnoise(qx/700,qy/700,521)-0.5);
   tvT=0.2+0.55*vnoise(qx/2400,qy/2400,155);tvM=0;tvK=2;tvLg='Reticular formation';tvLw='Tegmental fibres';
   tvP(tvE(hyp((a-4.8)/2.75,(v-1)/2.55)/w,0.08),1,'Red nucleus',4);
@@ -124,6 +128,7 @@ function midbrainT(x,y,px,d,o){
 // vestibular nuclei at the side; deeper, the facial nucleus, the spinal trigeminal nucleus and the medial lemniscus; then a base of transverse
 // fibres and pontine nuclei with the corticospinal bundles cut across, and the middle cerebellar peduncles at the sides.
 function ponsK(qx,qy,o){
+  alsTr=alsMn=0;
   const u=qx/1000-o.cx,v=qy/1000-o.cy,a=abs(u),w=1+0.14*(vnoise(qx/700,qy/700,523)-0.5);
   const t=qy/1200+1.6*vnoise(qx/2400,qy/2000,526)+0.5*vnoise(qx/800,qy/700,527),f=t-floor(t),k=0.42+0.2*vnoise(qx/1500,qy/1500,528);
   tvT=1-sstep(0,0.07,f)*sstep(k+0.035,k-0.035,f);tvM=0;tvK=1;tvLg='Pontine nuclei';tvLw='Transverse pontine fibres';
@@ -171,6 +176,7 @@ function medullaK(qx,qy,o){
     tvP(sstep(0.75,0.42,d),0,d<0?'Hilum of the olive':'Amiculum of the olive',0);
     tvP(sstep(0.24,0.14,abs(d))*(1-sstep(3.5,3.2,a)*sstep(0.56,0.37,abs(v-2.3))),1,'Inferior olivary nucleus',2)}
   tvP(tvE(hyp((a-2.5)/2.4,(v-6)/2)/w,0.06),0,'Pyramid',2);
+  if(alsOn)alsMedulla(a,v,w)
 }
 function medullaT(x,y,px,d,o){
   const v=y/1000-o.cy,a=abs(x/1000-o.cx);
@@ -204,6 +210,7 @@ function cordK(qx,qy,o){
     v<0.2&&v>g.tip[1]+0.56&&a>hx+0.13*g.rx&&hyp(a/g.rx,v/g.ry)<0.86?'Lateral corticospinal tract':'Lateral funiculus';
   if(hyp(a-g.tip[0]-0.16,v-g.tip[1]+0.13)<0.38)tvLw='Dorsolateral tract';
   // A thin crescent of substantia gelatinosa caps the dorsal horn.
+  if(alsOn)alsCord(a,v,hx,g);
   tvT=sstep(0.12,-0.12,sdf(o.grey,a,v)+w);
   if(!tvT)return;
   if(g===CORD.T&&hyp(a-0.62,v+0.8)<0.31){tvLg='Dorsal nucleus of Clarke';tvM=4}

@@ -1566,7 +1566,7 @@ function skin(x,y,px,dep,X,Y,acral,sh,lim,lid=false){ // acral: 0 for thin skin,
   if(skHk&&skHk(x,y,px,dep))return;   // (something of the caller's own in the dermis, which gives way to the hairs: the smooth muscle of the nipple and areola)
   if(gWs===TSC_FACE&&dep>=j&&angiofibroma(x,y,px,s,dep))return;
   if(ls&&dep>=j&&lsDermis(x,y,px,s,dep,j,ls))return;
-  if(pathOn('lupus')&&px<130&&dep<485&&aw===0&&lupusSkin(x,y,px,s,dep,j))return;
+  if((myMode===MYDM||pathOn('lupus'))&&px<130&&dep<485&&aw===0&&lupusSkin(x,y,px,s,dep,j))return;
   // From far off the ridges have faded to their mean depth. Mix the layers by the share of the pixel each covers.
   if(far){
     if(acral&&dep>1350&&px<768&&pacinian(x,y,px,sh||S.body))return;

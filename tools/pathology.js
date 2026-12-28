@@ -423,6 +423,12 @@ const markers={
   'acute-infarct':/Acute infarct · |Carotid thrombus · |Embolus · |Eosinophilic neuron|Neutrophil/,'subacute-infarct':/Subacute infarct · |Embolus · /,'old-infarct':/Old infarct · |Recanalized embolus · /,
   'global-ischemia':/Global ischemia · |Eosinophilic (?:neuron|Purkinje cell)/,
   'bacterial-meningitis':/Bacterial meningitis · |Neutrophil|Diplococci/,
+  polymyositis:/Endomysial lymphocyte|Macrophage|Invaded muscle fiber|Regenerating muscle fiber/,
+  dermatomyositis:/Perivascular lymphocyte|Perifascicular atrophic fiber|Necrotic fiber|Punched-out vacuole|Interface dermatitis/,
+  ibm:/[Rr]immed vacuole|Angular atrophic fiber|Invaded muscle fiber|Endomysial lymphocyte|COX-deficient fiber/,
+  'mitochondrial-myopathy':/Ragged red fiber|Subsarcolemmal mitochondria|COX-deficient fiber/,
+  dmd:/Endomysial fibrosis|Regenerating muscle fiber|Necrotic fiber|Hypercontracted fiber|Revertant fiber/,
+  'neurogenic-atrophy':/Angular atrophic fiber|Nuclear clump|Target fiber|Degenerated corticospinal tract|loss of motor neurons|Bunina body/,
   celiac:/Celiac disease · /,alzheimers:/Alzheimer · /,oa:/Osteoarthritis · /,ra:/RA · /,psoriasis:/(Psoriasis|PsA) · /,eczema:/Eczema · /,
   mfs:/Myxofibrosarcoma · /,lgfms:/LGFMS · /,wdlps:/ALT · /,
   nlphl:/NLPHL · /,sm:/Systemic mastocytosis · /,mastocytoma:/Mastocytoma · /,pbl:/Plasmablastic lymphoma · /,
@@ -658,6 +664,19 @@ const findings=new Map([
   ['uc-urethra/uc-overview','papillary frond'],['uc-urethra/uc-wall','carcinoma in situ'],
   ...['uc-lamina','uc-muscle','uc-deep','uc-marker'].map(id=>['uc-urethra/'+id,'invasive nest']),
   ...['uc-situ','uc-mimic','uc-duct-end'].map(id=>['uc-urethra/'+id,'in situ · prostatic duct']),
+  ['polymyositis/invaded-fibers','Endomysial lymphocyte'],['polymyositis/cd8','Endomysial lymphocyte'],['polymyositis/necrotic-fiber','Macrophage'],
+  ['polymyositis/regenerating-fiber','Regenerating muscle fiber'],
+  ['dermatomyositis/atrophic-fibers','Perifascicular atrophic fiber'],['dermatomyositis/perivascular-lymphocytes','Perivascular lymphocyte'],
+  ['dermatomyositis/microinfarct','Necrotic fiber with macrophages'],['dermatomyositis/punched-out-vacuoles','Punched-out vacuole'],
+  ['ibm/rimmed-vacuole','Rimmed vacuole'],['ibm/trichrome','Rimmed vacuole'],['ibm/p62','Fiber with rimmed vacuoles'],['ibm/invaded-fibers','Invaded muscle fiber'],
+  ['ibm/angular-fibers','Angular atrophic fiber'],['ibm/cox-sdh','COX-deficient fiber'],
+  ['mitochondrial-myopathy/ragged-fibers','Subsarcolemmal mitochondria'],['mitochondrial-myopathy/ragged-red-fiber','Ragged red fiber'],
+  ['mitochondrial-myopathy/cox-deficient-fibers','COX-deficient fiber'],
+  ['dmd/fibrosis','Endomysial fibrosis'],['dmd/regenerating-group','Regenerating muscle fiber'],['dmd/necrotic-group','Necrotic fiber with macrophages'],
+  ['dmd/hypercontracted-fiber','Hypercontracted fiber'],['dmd/revertant-fibers','Revertant fiber'],['dmd/spectrin','Necrotic fiber with macrophages'],
+  ['neurogenic-atrophy/atrophic-group','Angular atrophic fiber'],['neurogenic-atrophy/nuclear-clumps','Nuclear clump'],['neurogenic-atrophy/target-fibers','Target fiber'],
+  ['neurogenic-atrophy/ventral-horn','loss of motor neurons'],['neurogenic-atrophy/bunina-body','Bunina body'],
+  ...['corticospinal-tracts','myelin-loss','pyramids'].map(id=>['neurogenic-atrophy/'+id,'Degenerated corticospinal tract']),
   ['parkinson/lewy-body','Lewy body'],['parkinson/free-pigment','pigment-laden macrophage'],['parkinson/vagal-lewy-body','Lewy body'],
   ['dlb/cingulate-cortex','Cortical Lewy body'],['dlb/cortical-lewy-body','Cortical Lewy body'],['dlb/cortical-synuclein','Cortical Lewy body'],
   ['dlb/ca2-neurites','Lewy neurite'],['dlb/nigral-lewy-body','Lewy body'],['dlb/amyloid-plaques','diffuse plaque'],
@@ -753,6 +772,19 @@ const probes=new Map([
   ['hsv/esophageal-ulcers',[34.55,561.7]],['hsv/ulcer-margin',[34.55,561.7]],
   // The nigra lies to either side of the midline, and the vagal nuclei beside theirs.
   ['parkinson/substantia-nigra',[27.398,26.1295]],['dlb/substantia-nigra',[27.374,26.303]],['parkinson/vagal-nucleus',[18.9759,45.0239]],
+  // The six muscle cases share cameras that center on a healthy fiber or on the space between fibers.
+  ['polymyositis/muscle-section',[84.6733,71.3642]],['polymyositis/fascicle',[84.6744,71.3583]],['polymyositis/cd8',[84.5135,71.4707]],['polymyositis/mhc1',[84.7843,71.35]],
+  ['polymyositis/regenerating-fiber',[84.4526,71.3983]],
+  ['dermatomyositis/muscle-section',[84.3412,71.2094]],...['fascicle','mxa','mhc1'].map(id=>['dermatomyositis/'+id,[84.3954,71.1721]]),['dermatomyositis/atrophic-fibers',[85.243,71.35]],
+  ['dermatomyositis/perivascular-lymphocytes',[84.0483,71.7382]],['dermatomyositis/capillaries',[85.232,71.3932]],['dermatomyositis/punched-out-vacuoles',[82.7592,73.9277]],
+  ['dermatomyositis/holster-sign',[170.7889,1060.1639]],
+  ['ibm/muscle-section',[84.7423,71.3697]],['ibm/fascicle',[84.7179,71.3638]],['ibm/trichrome',[84.5695,71.4201]],['ibm/p62',[85.7406,71.4937]],
+  ['ibm/angular-fibers',[84.7348,71.5625]],['ibm/mhc1',[84.7495,71.3538]],['ibm/cox-sdh',[84.7843,71.662]],
+  ['mitochondrial-myopathy/muscle-section',[84.7357,71.35]],['mitochondrial-myopathy/fascicle',[84.7337,71.3529]],['mitochondrial-myopathy/trichrome',[84.5579,71.5075]],
+  ['dmd/fibrosis',[84.4352,71.5514]],['dmd/necrotic-group',[87.6684,72.1104]],['dmd/dystrophin',[85.0656,71.1425]],['dmd/spectrin',[85.0656,71.1425]],['dmd/revertant-fibers',[85.6116,70.44]],
+  ['neurogenic-atrophy/muscle-section',[84.7044,71.275]],['neurogenic-atrophy/fascicle',[84.7048,71.2845]],['neurogenic-atrophy/atrophic-group',[85.1766,71.4193]],
+  ['neurogenic-atrophy/nuclear-clumps',[85.718,69.295]],['neurogenic-atrophy/fiber-type-grouping',[84.6935,71.2833]],['neurogenic-atrophy/bunina-body',[43.557,73.4517]],
+  ['neurogenic-atrophy/corticospinal-tracts',[62.4,49.85]],['neurogenic-atrophy/pyramids',[23.9,56.5]],
   // These center on the lumen of an artery or on the fluid between several.
   ['caa/meningeal-arteries',[42.0383,34.94]],...['split-wall','congo-red','birefringence'].map(id=>['caa/'+id,[42.0383,34.94]]),
   ['caa/early-amyloid',[41.761,35.595]],['caa/capillary-amyloid',[50.6148,40.8662]],['caa/cortical-arteriole',[53.45,42.038]],['caa/old-bleed',[54.3684,45.8678]],
@@ -818,6 +850,7 @@ for(const c of selected){
         c.id==='earlycolon'&&st.id==='mesocolic-attachment'||
         c.id==='abc'&&st.id==='tumor-and-trabeculae'||
         c.id==='parkinson'&&st.id==='cingulate-cortex'||
+        c.id==='neurogenic-atrophy'&&st.id==='oculomotor-nucleus'||
         c.id==='psn'&&st.id==='edge';
       const marker=!target&&markers[member||c.id];
       if(marker)for(const id of [c.id,'']){
