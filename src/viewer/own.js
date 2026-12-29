@@ -196,7 +196,7 @@ const own=(()=>{
       if(select.value==='choose'){picking=e;fill();rows.children[i].querySelector('.answer input').focus()}
       else{picking=null;e.ask=select.value;keep();again(i)}
     };
-    const note=picking!==e&&tools().caution(e);
+    const note=picking!==e&&tools().ringNote(e);
     if(note)make('small',box,note);
     if(picking===e){
       select.value='choose';

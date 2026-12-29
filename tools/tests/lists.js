@@ -7,7 +7,7 @@ const {questionBank,answerChoices,questionHints,quizStains,siteName,shortCode,li
   read('questions.js')+read('codes.js')+read('lists.js')+';return {questionBank,answerChoices,questionHints,quizStains,siteName,shortCode,listTools,plainTitle,qrCode}')();
 for(const f of ['lists.js','codes.js'])assert.doesNotMatch(read(f),/\(\?<[=!]/,f+' uses a lookbehind');
 const E=engine(),cases=E.pathologies,tour=stops(),bank=questionBank(cases,tour,json('landmarks.json'),json('quiz.json'),fold);
-const {placeOf,stopsFor,describe,options,usual,caution,questionFor,writeTour,writeQuiz,readTour,readQuiz}=listTools(cases,tour,bank,E.stains,fold);
+const {placeOf,stopsFor,describe,options,usual,ringNote,questionFor,writeTour,writeQuiz,readTour,readQuiz}=listTools(cases,tour,bank,E.stains,fold);
 const says=(text,name)=>(' '+fold(text||'')+' ').includes(' '+fold(name)+' ');
 
 // Nothing that a link can name shares its letters with something else.
@@ -36,6 +36,7 @@ for(const at of places){
     // The link brings back the same question, field and answer.
     const back=readQuiz(q.code);assert.equal(back.gone,0,here);assert.equal(back.list.length,1,here);
     const [r]=back.list;assert.deepEqual([r.id,r.name,r.code,r.fields.map(f=>[f.id,f.x,f.y])],[q.id,q.name,q.code,q.fields.map(f=>[f.id,f.x,f.y])],here);
+    if(ask==='here'||ask.startsWith('q:'))assert.equal(ringNote({at,ask}),'',here+' has a remark');
     if(ask.startsWith('q:'))continue;   // tools/tests/quiz.js checks the questions of the quiz
     assert.ok(text.endsWith(': '+q.name));assert.equal(q.fields.length,1);if(p.st)assert.equal(q.fields[0].id,p.st.id,here+' opens somewhere else');
     assert.equal(new Set(answerChoices(q,rng(asked))).size,4,here);assert.ok(q.accept.includes(q.name)&&!q.wrong.some(n=>q.accept.includes(n)),here);
@@ -70,7 +71,7 @@ for(const name of names){
   // A prompt that speaks of a ring has one, in a case as well, and the list says where it goes.
   for(const e of [{view},{view:{...view,path:'lupus',stain:''}},{at:'lupus/wire-loops'},{at:'t/glomerulus'}]){
     const ask='name:'+name,q=questionFor({...e,ask});assert.equal(/ring/.test(q.prompt),!!q.ring,name+' in '+(e.at||e.view.path));
-    assert.equal(/^A ring/.test(caution({...e,ask})),!!q.ring,name+' in '+(e.at||e.view.path));
+    assert.equal(/^A ring/.test(ringNote({...e,ask})),!!q.ring,name+' in '+(e.at||e.view.path));
     assert.equal(q.names,Object.keys(bank.names).find(k=>bank.names[k].has(name)))
   }
 }
