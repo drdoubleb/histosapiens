@@ -1,15 +1,17 @@
 // Invasive lobular carcinoma of classic type, with lobular carcinoma in situ.
 // The tumor clears no space for itself. The breast keeps its ducts, lobules and
-// fat, and small cells spread through the collagen in single file. Round a duct
-// or lobule the files bend like the rings of a target. The wall of the breast is
-// drawn as ever, but with ilcOn set, and breast() hands its stroma, its fat and
-// the involved lobules to the functions here.
+// fat, and small cells spread through its collagen, which goes on turning this way
+// and that. Most follow the fibers in single file. Others lie scattered or form
+// small cords. Round a duct or lobule the files bend like the rings of a target.
+// The wall of the breast is drawn as ever, but with ilcOn set, and breast() hands
+// its stroma, its fat and the involved lobules to the functions here.
 let ilcOn=false;
-const ILC='Invasive lobular carcinoma',LCIS='Lobular carcinoma in situ',ILC_C=cos(-0.41),ILC_S=sin(-0.41);
+const ILC='Invasive lobular carcinoma',LCIS='Lobular carcinoma in situ';
 function ilcRegister(){
   NEW(add('Breast',EL(-98.1,408.7,19,17.1,0,1.2),0,ilcBreast,{path:'ilc',sex:0,app:1}))
 }
 function ilcBreast(x,y,px){
+  if(!ilT)ilcTables();
   ilcOn=true;breastWall(x,y,px,gDb,PL[1].apps[0]);ilcOn=false
 }
 // How heavily the tumor infiltrates a place, 0 to 1. It fades out without an edge.
@@ -18,18 +20,31 @@ function ilcLoad(x,y){
   if(q>1.5)return 0;
   return sstep(1.06,0.34,q+0.66*(vnoise(x/2900,y/2900,41001)-0.5)+0.3*(vnoise(x/860,y/860,41002)-0.5))
 }
-// The share of the possible files that are there. They come in groups.
-function ilcShare(x,y,L){
-  return L<=0?0:sstep(0,0.14,L)*(0.10+0.70*L)*(0.34+1.24*vnoise(x/330,y/255,41010))
+// How many of the possible files are there, 0 to 1. They crowd together in places. Bands of
+// collagen that run along the fibers hold hardly any.
+function ilcCrowd(x,y,L,px){
+  if(L<=0)return 0;
+  const a=0.56*vnoise(x/1750,y/1600,41200)+0.44*vnoise(x/520,y/470,41201)-0.5,w=det(px,18,46);
+  return sstep(0,0.14,L)*(0.16+0.84*L)*mx(0.02,mn(1,0.5+1.5*a+(w?w*2.6*(ilcBand(x,y)-0.5):0)))
 }
-// The collagen runs along the level lines of this function, in um across the
-// fibers, and so do the files. It bends over several millimeters and again over
-// a few hundred um, always gently enough to keep one line from meeting the next.
-function ilcAcross(x,y){
-  return y*ILC_C-x*ILC_S+ilcBend(x,y)
+// Noise that is drawn out along the fibers, 0 to 1: its mean over a stretch of the course through
+// a point. It is found for points ILW um apart, and blended between them.
+const ILW=52;
+function ilcBand(x,y){
+  const i=floor(x/ILW),j=floor(y/ILW),u=x/ILW-i,v=y/ILW-j,p=u*u*(3-2*u),q=v*v*(3-2*v),
+    a=ilcBandAt(i,j),b=ilcBandAt(i+1,j),c=ilcBandAt(i,j+1),d=ilcBandAt(i+1,j+1),e=a+(b-a)*p;
+  return e+(c+(d-c)*p-e)*q
 }
-function ilcBend(x,y){
-  return 1750*(vnoise(x/5300,y/5300,41003)-0.5)+640*(vnoise(x/1550,y/1550,41004)-0.5)+128*(vnoise(x/410,y/410,41005)-0.5)
+function ilcBandAt(i,j){
+  const k=((i&255)+256*(j&15))*3,T=ilW;
+  if(T[k]===i&&T[k+1]===j)return T[k+2];
+  const X=i*ILW,Y=j*ILW;let t=vnoise(X/92,Y/92,41202);
+  for(let way=-72;way<100;way+=144){
+    let x=X,y=Y;
+    for(let n=0;n<3;n++){
+      const a=4.7*vnoise(x/1500+0.31,y/1500+0.77,901)+1.6*vnoise(x/420,y/420,902);   // (the direction of the fibers, as in fibFrames)
+      x+=way*cos(a);y+=way*sin(a);t+=vnoise(x/92,y/92,41202)}}
+  T[k]=i;T[k+1]=j;return T[k+2]=t/7
 }
 // The rings round a duct or lobule reach this far from its outline (um).
 function ilcHalo(i,j){return 75+165*h2(i,j,41013)}
@@ -45,130 +60,208 @@ function ilcFree(x,y,i,j){
   fatPatch(x,y);
   return !brFat(fcX,fcY,k,R,X-x+fcX,Y-y+fcY)
 }
-// One cell of a file. Row k follows a level line, and m counts along it. Near a
-// unit (f>0) the row is a ring at a fixed distance. The middle of the cell is
-// found from these numbers alone, so every point of the cell agrees on it. A
-// cell stands only where stroma lies all round it.
-const ILN=4096,ilT=new Float64Array(ILN*11).fill(NaN);
+// One cell of a ring. Row k lies at a fixed distance from the outline of a unit, and m
+// counts along it. The middle of the cell is found from these numbers alone, so every
+// point of the cell agrees on it. A cell stands only where stroma lies all round it.
+// ilT holds what is known of a cell: three numbers of its own, whether it stands (2: it
+// lies alone, -1: it gave way to another), its middle, its direction and three random numbers.
+const ILN=2048,ILQ=12;
+let ilT=null,ilF=null,ilW=null,ilBI=null,ilBJ=null,ilBN=null;
 let ilUX=0,ilUY=0,ilUR=0,ilUK=0,ilUI=0,ilUJ=0;
-function ilcCell(f,k,m){
-  const p=((k*97+m*13+f*31)&(ILN-1))*11,T=ilT;
+function ilcSpot(f,k,m){
+  const p=((k*97+m*13+f*31)&(ILN-1))*ILQ,T=ilT;
   if(T[p]===f&&T[p+1]===k&&T[p+2]===m)return p;
-  T[p]=f;T[p+1]=k;T[p+2]=m;T[p+3]=0;
-  const h=hi(k,m,41006+f),a=(h&255)/255-0.5,b=((h>>>8)&255)/255-0.5;
-  let x=0,y=0,c=1,s=0,here=0;
-  if(f){
-    const n=ilcRound(k),t=(m+0.5+0.5*a)/n*TAU,q=floor(m/9+2*h2(k,3,41014+f)),v=mx(5,Math.round(n/9)),
-      g=ILC_R0+ILC_RD*k+3.4*b+7.5*(vn1p(t/TAU*v,v,41061+f+k)-0.5)+9*(vn1p(t/TAU*3,3,41062+f)-0.5);
-    c=cos(t);s=sin(t);
-    let r=ilUR+14+g;
-    if(g>ilcHalo(ilUI,ilUJ)+2)return p;
-    if(ilUK===1){
-      // Go out along this ray to where the uneven outline of the lobule is g away.
-      const at=v=>v-ilUR*lobO(ilUX+v*c,ilUY+v*s)-g;
-      let v=ilUR+g,e=at(v),w=v-e;
-      for(let n=0;n<14;n++){
-        const q=at(w);if(abs(q)<0.05)break;
-        const t=mx(-60,mn(60,q===e?q:q*(w-v)/(q-e)));v=w;e=q;w-=t}
-      if(abs(at(w))>0.5)return p;
-      r=w}
-    x=ilUX+r*c;y=ilUY+r*s;
-    const z=c;c=-s;s=z;
-    const L=ilcLoad(x,y);
-    here=h2(k,q,41014+f)<sstep(0.02,0.25,L)*(0.26+0.36*L)*sstep(1.2,0.5,g/ilcHalo(ilUI,ilUJ))*(0.3+1.5*vn1p(t/TAU*4,4,41063+f));
-  }else{
-    const len=h2(k>>2,1,41007)<0.4?46:21,q=floor(m/len+h2(k,0,41007)),d=m/len+h2(k,0,41007)-q,from=0.45*h2(k,q,41011);
-    if(d<from||d>from+0.16+0.8*h2(k,q,41012))return p;
-    // Each file has bends of its own. In some, two rows of cells interlock.
-    // Follow the line across the files to the level of this one.
-    const twin=h2(k,q,41060)<0.17?(m&1?3.9:-3.9):0,
-      u=(8.9*(m+0.5)+9*(vnoise(m/2.6,k*0.71,41064)-0.5)+1.7*a)*1,
-      to=15.4*(k+0.5)+4*(h2(k,q,41009)-0.5)+2.2*b+twin+7.6*(vnoise(m/10.5,k*0.63,41065)-0.5)+4*(vnoise(m/3.7,k*0.57,41066)-0.5);
-    const at=v=>v-to+ilcBend(u*ILC_C-v*ILC_S,u*ILC_S+v*ILC_C);
-    let v=to,e=at(v),w=v-e;
+  T[p]=f;T[p+1]=k;T[p+2]=m;T[p+3]=0;T[p+11]=0;
+  const h=hi(k,m,41006+f),a=(h&255)/255-0.5,b=((h>>>8)&255)/255-0.5,
+    n=ilcRound(k),t=(m+0.5+0.5*a)/n*TAU,q=floor(m/9+2*h2(k,3,41014+f)),v=mx(5,Math.round(n/9)),
+    g=ILC_R0+ILC_RD*k+3.4*b+7.5*(vn1p(t/TAU*v,v,41061+f+k)-0.5)+9*(vn1p(t/TAU*3,3,41062+f)-0.5),c=cos(t),s=sin(t);
+  if(g>ilcHalo(ilUI,ilUJ)+2)return p;
+  let r=ilUR+14+g;
+  if(ilUK===1){
+    // Go out along this ray to where the uneven outline of the lobule is g away.
+    const at=v=>v-ilUR*lobO(ilUX+v*c,ilUY+v*s)-g;
+    let v=ilUR+g,e=at(v),w=v-e;
     for(let n=0;n<14;n++){
-      const g=at(w);if(abs(g)<0.01)break;
-      let t=g===e?g:g*(w-v)/(g-e);t=mx(-300,mn(300,t));
-      v=w;e=g;w-=t}
-    if(abs(at(w))>0.05)return p;
-    x=u*ILC_C-w*ILC_S;y=u*ILC_S+w*ILC_C;
-    here=h2(k,q,41008)<ilcShare(x,y,ilcLoad(x,y));
-    if(here){
-      const gx=ilcAcross(x+1.5,y)-ilcAcross(x-1.5,y),gy=ilcAcross(x,y+1.5)-ilcAcross(x,y-1.5),g=hyp(gx,gy);
-      c=gy/g;s=-gx/g}
-  }
-  if(!here||h2(k,m,41015)<0.07)return p;
-  const i=f?ilUI:undefined,j=f?ilUJ:undefined;
-  for(let n=0;n<7;n++)if(!ilcFree(n?x+6.2*cos(n*PI/3):x,n?y+6.2*sin(n*PI/3):y,i,j))return p;
-  T[p+4]=x;T[p+5]=y;T[p+6]=c;T[p+7]=s;T[p+8]=(h>>>16)/65536;T[p+9]=h2(k,m,41016);T[p+10]=h2(k,m,41017);
+      const q=at(w);if(abs(q)<0.05)break;
+      const t=mx(-60,mn(60,q===e?q:q*(w-v)/(q-e)));v=w;e=q;w-=t}
+    if(abs(at(w))>0.5)return p;
+    r=w}
+  const x=ilUX+r*c,y=ilUY+r*s,L=ilcLoad(x,y);
+  if(h2(k,q,41014+f)>=sstep(0.02,0.25,L)*(0.26+0.36*L)*sstep(1.2,0.5,g/ilcHalo(ilUI,ilUJ))*(0.3+1.5*vn1p(t/TAU*4,4,41063+f))||h2(k,m,41015)<0.07)return p;
+  if(!ilcWhole(x,y,ilUI,ilUJ))return p;
+  T[p+4]=x;T[p+5]=y;T[p+6]=-s;T[p+7]=c;T[p+8]=(h>>>16)/65536;T[p+9]=h2(k,m,41016);T[p+10]=h2(k,m,41017);
   T[p+3]=1;return p
+}
+// The rows crowd where the outline of a lobule turns sharply. There a cell stands only if it is
+// clear of every cell that ranks above it (as the files do, see ilcSettle).
+function ilcCell(f,k,m){
+  let p=ilcSpot(f,k,m);const T=ilT;
+  if(!T[p+3]||T[p+11])return p;
+  let ok=true;
+  if(ilUK===1){
+    const x=T[p+4],y=T[p+5],c=T[p+6],s=T[p+7],n=ilcRound(k),rank=h2(k,m,41018+f);
+    for(let a=mx(0,k-2);a<=k+2&&ok;a++){
+      const o=ilcRound(a),near=floor((m+0.5)/n*o);
+      for(let b=near-1;b<=near+1;b++){
+        const e=(b%o+o)%o;if(a===k&&e===m||h2(a,e,41018+f)<rank)continue;
+        const q=ilcSpot(f,a,e);if(!T[q+3])continue;
+        const u0=T[q+4]-x,v0=T[q+5]-y,u=u0*c+v0*s,v=v0*c-u0*s;
+        if(u*u/67+v*v/67<1){ok=false;break}}}
+    p=ilcSpot(f,k,m)}
+  T[p+3]=ok?1:-1;T[p+11]=1;return p
+}
+function ilcWhole(x,y,i,j){
+  for(let n=0;n<7;n++)if(!ilcFree(n?x+6.2*cos(n*PI/3):x,n?y+6.2*sin(n*PI/3):y,i,j))return false;
+  return true
 }
 // The number of cells in a ring, and the ring at this point.
 const ILC_R0=17,ILC_RD=15.2;
 function ilcRound(k){return mx(8,Math.round(TAU*(ilUR+(ilUK===2?14:0)+ILC_R0+ILC_RD*k)/9.6))}
 
-// The cells near a point. body: how far inside the nearest cell it lies (um). The
-// nuclei leave their stain in ilN, and ilC, ilS and ilU, ilV are the direction of
-// that cell and the offset from its middle.
-let ilN=0,ilU=0,ilV=0,ilZ=0,ilP=0,ilVac=0,ilNext=0;
-function ilcNear(x,y,px,f,k0,m0,best){
-  for(let k=k0-1;k<=k0+1;k++){
-    if(f&&k<0)continue;
-    const n=f?ilcRound(k):0,mk=f?floor(m0*n):m0;
-    for(let m=mk-1;m<=mk+1;m++){
-      const p=ilcCell(f,k,f?(m%n+n)%n:m),T=ilT;
-      if(!T[p+3])continue;   // (the offsets above keep a cell within one place of its own)
-      const dx=x-T[p+4],dy=y-T[p+5];
-      if(dx*dx+dy*dy>110)continue;
-      const c=T[p+6],s=T[p+7],u=dx*c+dy*s,v=dy*c-dx*s,z=T[p+8],z2=T[p+9],ring=z2<0.085,
-        hw=ring?5.4:4.1+0.95*z,hl=ring?5.8:5.5+0.6*z2,a4=u/hl,b4=v/hw,
-        // Neighbors press against each other, so a cell is nearly square along the file.
-        d=(1-sqrt(sqrt(a4*a4*a4*a4+b4*b4*b4*b4+0.5*a4*a4*b4*b4)))*hw;
-      if(d>best){ilNext=best;best=d;ilU=u;ilV=v;ilZ=z;ilP=p}else if(d>ilNext)ilNext=d;
-      if(d>-1.5){
-        const t=1.7*(T[p+10]-0.5),a=ring?1.75:3.05+1.15*z2,b=ring?3.7:mn(a,2.62+0.95*T[p+10]),
-          U=u-(ring?(z<0.5?-3.5:3.5):0.7*(z-0.5)),V=v-0.5*(z2-0.5),n=nucl(U,V,a,b,ring?1:cos(t),ring?0:sin(t),px,1.55+0.5*T[p+10],0.4+0.25*z);
-        if(n>ilN){ilN=n;ilP=p}
-        if(ring){const r=hyp(u-(z<0.5?0.9:-0.9),v),o=aa(2.75-r,px);if(o>ilVac)ilVac=o*(1-0.8*aa(0.85-r,px))}
-      }
-    }
+// ----- files -----
+// A file starts at a place of its own and follows the fibers both ways. Which files are
+// there, how long they get and how straight they run changes from region to region.
+// (ilDC,ilDS): the direction of the collagen at a point, blended from the four nodes round
+// it as the fibers themselves are (fibTex).
+let ilDC=1,ilDS=0;
+function ilcCourse(x,y){
+  fibFrames(x,y);
+  const fx=x/FBL-ftI,fy=y/FBL-ftJ,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy),q=5*vnoise(x/260,y/260,903),A=7+13*vnoise(x/330,y/330,907);let c=0,s=0;
+  for(let k=0;k<4;k++){
+    const w=((k&1)?sx:1-sx)*((k>>1)?sy:1-sy);if(w<0.03)continue;
+    const a=ftC[k],b=ftS[k],u=x*a+y*b,m=-(A/43*cos(u/43+q)+4/15.3*cos(u/15.3+2.1*q)),l=w/hyp(1,m);
+    c+=l*(a-b*m);s+=l*(b+a*m)}
+  const l=hyp(c,s)||1;ilDC=c/l;ilDS=s/l
+}
+// ILS: the spacing of the starting places (um). A file has up to ILF_N cells, and none is
+// farther than ILF_R from its start. ilF holds for each file its two numbers, the count of
+// cells, its rank, its reach, whether it is settled and its start, then for each cell the
+// middle, the direction and whether it stands.
+const ILS=31,ILF_N=16,ILF_R=96,ILF_LEN=8+ILF_N*5;
+// The tables hold a tile of the viewer (256 pixels) at up to 4 um per pixel.
+function ilcTables(){
+  ilT=new Float32Array((ILN+256*ILB_N)*ILQ).fill(NaN);ilF=new Float32Array(2048*ILF_LEN).fill(NaN);ilW=new Float64Array(12288).fill(NaN);
+  ilBI=new Float64Array(256).fill(NaN);ilBJ=new Float64Array(256);ilBN=new Int32Array(256);
+  retainGeometry('ilc',()=>{ilT=ilF=ilW=ilBI=ilBJ=ilBN=null})
+}
+function ilcFile(i,j){
+  const k=((i&63)+64*(j&31))*ILF_LEN,F=ilF;
+  if(F[k]===i&&F[k+1]===j)return k;
+  F[k]=i;F[k+1]=j;F[k+2]=0;F[k+5]=0;
+  const h=hi(i,j,41180),x0=(i+0.5+((h&65535)/65536-0.5)*0.9)*ILS,y0=(j+0.5+((h>>>16)/65536-0.5)*0.9)*ILS,L=ilcLoad(x0,y0);
+  if(L<=0||h2(i,j,41181)>=ilcCrowd(x0,y0,L,0))return k;
+  // Scattered cells in one region, long files in another, and in a third files that keep doubling up.
+  const kind=vnoise(x0/790,y0/720,41182)+0.3*(h2(i,j,41183)-0.5),loose=kind<0.4,cord=sstep(0.52,0.76,kind),r=h2(i,j,41184),
+    n=loose?1+floor(2.7*r*r):mn(ILF_N,2+floor((13+2*cord)*r*sqrt(r)+3*cord)),first=-floor(n*h2(i,j,41185)),
+    tilt=(loose?1.9:0.34)*(h2(i,j,41186)-0.5),ct=cos(tilt),st=sin(tilt);let far=0;
+  for(const way of [1,-1]){
+    let x=x0,y=y0;
+    for(let m=way>0?0:-1;way>0?m<first+n:m>=first;m+=way){
+      // side: how far the cells stand to either side. The farther apart, the closer they follow each other.
+      const e=hi(i*41+m,j,41187),side=4.3*cord*sstep(0.18,0.62,vnoise(m/4.3+i*7.7,j+0.5,41191)),
+        d=mx(4.7,sqrt(83-4*side*side))*(0.94+0.2*(e&255)/255);
+      ilcCourse(x,y);const c=ilDC*ct-ilDS*st,s=ilDS*ct+ilDC*st;
+      if(m){x+=way*d*c;y+=way*d*s}
+      const off=(m&1?side:-side)+2.1*(((e>>>8)&255)/255-0.5),a=k+8+(m-first)*5;
+      F[a]=x-off*s;F[a+1]=y+off*c;F[a+2]=c;F[a+3]=s;
+      const l=hyp(F[a]-x0,F[a+1]-y0);
+      F[a+4]=((e>>>16)&255)<16||l>ILF_R?0:1;
+      if(F[a+4])far=mx(far,l)}
+  }
+  F[k+2]=n;F[k+3]=h2(i,j,41188)+0.02*n;F[k+4]=far;F[k+6]=x0;F[k+7]=y0;return k
+}
+// Settle a file: a cell stands where it is clear of every file that ranks above its own
+// and where plain collagen lies all round it. One that gives way (-1) still keeps its place
+// from the files below, so that it does not matter which file is settled first.
+function ilcSettle(i,j){
+  const k=ilcFile(i,j),F=ilF,n=F[k+2];
+  if(!n||F[k+5])return k;
+  F[k+5]=1;
+  const x0=F[k+6],y0=F[k+7],R=F[k+4],rank=F[k+3],w=Math.ceil((R+ILF_R+11)/ILS);
+  for(let b=-w;b<=w;b++)for(let a=-w;a<=w;a++){
+    if(!a&&!b)continue;
+    const q=ilcFile(i+a,j+b),N=F[q+2];
+    if(!N||F[q+3]<rank)continue;
+    const dx=F[q+6]-x0,dy=F[q+7]-y0,far=R+F[q+4]+11;if(dx*dx+dy*dy>far*far)continue;
+    for(let m=0,e=k+8;m<n;m++,e+=5)if(F[e+4]>0)for(let o=0,g=q+8;o<N;o++,g+=5){
+      if(!F[g+4])continue;
+      const u0=F[g]-F[e],v0=F[g+1]-F[e+1];if(u0*u0+v0*v0>121)continue;
+      const u=u0*F[e+2]+v0*F[e+3],v=v0*F[e+2]-u0*F[e+3];
+      if(u*u/114+v*v/79<1){F[e+4]=-1;break}}
+  }
+  if(!ilcOpen(x0,y0,R+8))for(let m=0,e=k+8;m<n;m++,e+=5)if(F[e+4]>0&&!ilcWhole(F[e],F[e+1]))F[e+4]=-1;
+  return k
+}
+// Is there plain collagen outside the rings everywhere within r um? No means only that each cell has to ask.
+function ilcOpen(x,y,r){
+  voro2(x,y,4200,0.9,492);if(vF2-vF<2*r)return false;
+  buUnit(x,y);if(buK&&buF<1.32*buR+14+mx(190,ilcHalo(buI,buJ)+4)+r)return false;
+  if(-1000*sdf(npO.sh,x/1000,y/1000)<2850+r||nipDuctD(x,y,3)<44+r)return false;
+  for(let n=0;n<7;n++)if(brSheetBy(n?x+(r+62)*cos(n*PI/3):x,n?y+(r+62)*sin(n*PI/3):y)<0.02)return false;
+  return true
+}
+// The files as a list for each square of the slide: every cell whose middle lies in it or
+// within a cell's reach of it.
+const ILB=48,ILB_N=52;
+function ilcSquare(a,b){
+  const q=(a&31)+32*(b&7);
+  if(ilBI[q]===a&&ilBJ[q]===b)return q;
+  ilBI[q]=a;ilBJ[q]=b;
+  const T=ilT,F=ilF,X=(a+0.5)*ILB,Y=(b+0.5)*ILB,H=ILB/2+10.5,W=H+ILF_R;let n=0;
+  for(let j=floor((Y-W)/ILS);j<=(Y+W)/ILS;j++)for(let i=floor((X-W)/ILS);i<=(X+W)/ILS;i++){
+    const e=ilcFile(i,j),N=F[e+2];
+    if(!N||abs(F[e+6]-X)>H+F[e+4]||abs(F[e+7]-Y)>H+F[e+4])continue;
+    ilcSettle(i,j);
+    for(let m=0,g=e+8;m<N&&n<ILB_N;m++,g+=5){
+      if(F[g+4]<=0||abs(F[g]-X)>H||abs(F[g+1]-Y)>H)continue;
+      const p=(ILN+q*ILB_N+n++)*ILQ,z=hi(i*41+m,j,41189);
+      T[p]=-1;T[p+1]=i*64+m;T[p+2]=j;T[p+3]=N<3?2:1;T[p+4]=F[g];T[p+5]=F[g+1];T[p+6]=F[g+2];T[p+7]=F[g+3];
+      T[p+8]=(z&65535)/65536;T[p+9]=(z>>>16)/65536;T[p+10]=h2(i*41+m,j,41190)}
+  }
+  ilBN[q]=n;return q
+}
+
+// The cells near a point. best: how far inside the nearest cell it lies (um), ilNext the
+// same for the next. The nuclei leave their stain in ilN and a lumen its share in ilVac.
+// ilP is the cell whose nucleus or body is here.
+let ilN=0,ilP=0,ilVac=0,ilNext=0;
+function ilcRings(x,y,px,f,k0,m0,best){
+  for(let k=mx(0,k0-1);k<=k0+1;k++){
+    const n=ilcRound(k),mk=floor(m0*n);
+    for(let m=mk-1;m<=mk+1;m++)best=ilcBody(ilcCell(f,k,(m%n+n)%n),x,y,px,best)
   }
   return best
 }
-// Between the files single cells lie scattered.
-function ilcSingleAt(x,y,p,q){
-  const L=ilcLoad(x,y);
-  if(cellInr(p,q,25,0.7,41070)<8.6)return 0;   // (it has to end within its own place)
-  if(L<=0.01||h2(floor(x*7),floor(y*7),41068)>0.5*sstep(0,0.2,L)*(0.25+0.6*L))return 0;
-  buUnit(x,y);
-  const k=buK,R=buR,i=buI,j=buJ,X=x-buX,Y=y-buY,out=k===1?-buL:k===2?buF-R-14:1e9,near=out<ilcHalo(i,j)+22;
-  for(let n=0;n<7;n++)if(!ilcFree(n?x+6.2*cos(n*PI/3):x,n?y+6.2*sin(n*PI/3):y,near?i:undefined,near?j:undefined))return 0;
-  const N=ilN,P=ilP,U=ilU,V=ilV,Z=ilZ,W=ilVac,T=ilNext,a0=ilUX,b0=ilUY,r0=ilUR,k0=ilUK,i0=ilUI,j0=ilUJ;let b=-99;
-  // Clear of every file: nothing may come within a cell of its middle.
-  for(let n=0;n<7&&b<-1.4;n++){
-    const a=n?x+5.5*cos(n*PI/3):x,c=n?y+5.5*sin(n*PI/3):y;
-    if(near){ilUX=X;ilUY=Y;ilUR=R;ilUK=k;ilUI=i;ilUJ=j;buUnit(a,c);
-      b=mx(b,ilcNear(a,c,1,1+((i&127)<<7|(j&127)),floor(((k===1?-buL:buF-R-14)-ILC_R0)/ILC_RD+0.5),atan2(c-Y,a-X)/TAU,-9))}
-    b=mx(b,ilcNear(a,c,1,0,floor(ilcAcross(a,c)/15.4),floor((a*ILC_C+c*ILC_S)/8.9),-9))}
-  ilN=N;ilP=P;ilU=U;ilV=V;ilZ=Z;ilVac=W;ilNext=T;ilUX=a0;ilUY=b0;ilUR=r0;ilUK=k0;ilUI=i0;ilUJ=j0;   // (the point that asks still needs them)
-  return b<-1.4?3.1+0.8*h2(floor(x*5),floor(y*5),41069):0
+function ilcFiles(x,y,px,best){
+  const q=ilcSquare(floor(x/ILB),floor(y/ILB)),n=ilBN[q];
+  for(let e=0,p=(ILN+q*ILB_N)*ILQ;e<n;e++,p+=ILQ)best=ilcBody(p,x,y,px,best);
+  return best
 }
-function ilcSingle(x,y,px,best){
-  voro(x,y,25,0.7,41070);
-  const i=vI,j=vJ,dx=vDx,dy=vDy,f=vF;
-  if(f>8.6+px)return best;
-  const r=unitOnce(i,j,41070,x-dx,y-dy,ilcSingleAt);
-  if(!r)return best;
-  // It lies along the fibers, as the files do.
-  const a=x-dx,b=y-dy,gx=ilcAcross(a+2,b)-ilcAcross(a-2,b),gy=ilcAcross(a,b+2)-ilcAcross(a,b-2),g=hyp(gx,gy),t=atan2(-gx,gy)+1.1*(h2(i,j,41071)-0.5),
-    c=cos(t),e=sin(t),u=dx*c+dy*e,v=dy*c-dx*e,z=h2(i,j,41072),lean=(z<0.5?-1:1)*(0.4+1.1*h2(i,j,41077)),
-    n=g?nucl(u-lean,v,r+0.25,r*(0.7+0.24*z),1,0,px,1.6+0.45*z,0.46):0,d=(1-hyp(u/(r+2.9+1.3*z),v/(r+0.85)))*(r+0.85);
-  if(d>best){best=d;ilP=-2;ilU=dx;ilV=dy}
-  if(n>ilN){ilN=n;ilP=-2}
-  ilSI=i;ilSJ=j;return best
+function ilcBody(p,x,y,px,best){
+  const T=ilT,is=T[p+3];if(is<=0)return best;
+  const dx=x-T[p+4],dy=y-T[p+5];if(dx*dx+dy*dy>110)return best;
+  const c=T[p+6],s=T[p+7],u=dx*c+dy*s,v=dy*c-dx*s,z=T[p+8],z2=T[p+9],w=T[p+10],ring=z2<0.085;let d=0,n=0;
+  if(is===2&&!ring){
+    // A cell on its own is rounder or drawn out along the fibers, with its nucleus toward one end.
+    const r=3.1+0.8*w,lean=(z<0.5?-1:1)*(0.4+1.1*z2);
+    d=(1-hyp(u/(r+2.9+1.3*z),v/(r+0.85)))*(r+0.85);
+    if(d>-1.5)n=nucl(u-lean,v,r+0.25,r*(0.7+0.24*z),1,0,px,1.6+0.45*z,0.46)
+  }else{
+    const hw=ring?5.4:4.1+0.95*z,hl=ring?5.8:5.5+0.6*z2,a4=u/hl,b4=v/hw;
+    // Neighbors press against each other, so a cell is nearly square along the file.
+    d=(1-sqrt(sqrt(a4*a4*a4*a4+b4*b4*b4*b4+0.5*a4*a4*b4*b4)))*hw;
+    if(d>-1.5){
+      const t=1.7*(w-0.5),a=ring?1.75:3.05+1.15*z2,b=ring?3.7:mn(a,2.62+0.95*w),
+        U=u-(ring?(z<0.5?-3.5:3.5):0.7*(z-0.5)),V=v-0.5*(z2-0.5);
+      n=nucl(U,V,a,b,ring?1:cos(t),ring?0:sin(t),px,1.55+0.5*w,0.4+0.25*z);
+      if(ring){const r=hyp(u-(z<0.5?0.9:-0.9),v),o=aa(2.75-r,px);if(o>ilVac)ilVac=o*(1-0.8*aa(0.85-r,px))}}
+  }
+  if(n>ilN){ilN=n;ilP=p}
+  if(d>best){ilNext=best;if(n>=ilN||ilN<=0)ilP=p;return d}
+  if(d>ilNext)ilNext=d;
+  return best
 }
-let ilSI=0,ilSJ=0;
-// Collagen in bundles along the files, with narrow clefts. s along, g across (um).
+// Collagen in bundles along a ring, with narrow clefts. s along, g across (um).
 function ilcFibers(x,y,s,g,px,amt){
   let E=px>4?fibFar(px,amt,0.185,0.0023,0.0083):amt;
   if(px>8&&px<390)E*=1+0.135*sstep(8,20,px)*lowGrain(s*0.22,g);
@@ -181,17 +274,14 @@ function ilcFibers(x,y,s,g,px,amt){
   }
   return E
 }
-// A fibroblast lies along the collagen that runs through its own middle.
-function ilcFibroblast(x,y,px){
+// A fibroblast lies along the collagen that runs through its own middle, round the unit at (X,Y) within its rings.
+function ilcFibroblast(x,y,px,few,X,Y,rings){
   if(px>=5)return FIBH;
   const w=det(px,2,5);voro(x,y,36,0.9,909);let h=0;
-  if(vF<8.5&&h2(vI,vJ,910)<0.31){
-    const dx=vDx,dy=vDy,i=vI,j=vJ,a=x-dx,b=y-dy;
-    let c=1,s=0;
-    if(ilcLoad(a,b)>0.1){
-      const gx=ilcAcross(a+2,b)-ilcAcross(a-2,b),gy=ilcAcross(a,b+2)-ilcAcross(a,b-2),g=hyp(gx,gy);
-      c=gy/g;s=-gx/g
-    }else{fibDir(a,b);c=fbC;s=fbS}
+  if(vF<8.5&&h2(vI,vJ,910)<few){
+    const dx=vDx,dy=vDy,i=vI,j=vJ,a=x-dx,b=y-dy,q=hyp(a-X,b-Y)||1;
+    let c=(Y-b)/q,s=(a-X)/q;
+    if(q>rings){fibDir(a,b);c=fbC;s=fbS}
     h=nucl(dx,dy,6.5,1.2,c,s,px,1.85,0.15);
     if(px<CELL_PX&&(h>0||cellTry)&&x===gX&&!cellAsk(i,j,909,dx,dy,6.5,1.2,c,s))h=0
   }
@@ -207,104 +297,124 @@ function ilcFray(x,y,k,R,X,Y){
 // (X,Y): the middle of the unit (ui,uj) of kind k and radius R, and out the
 // distance to its outline.
 function ilcStroma(x,y,px,amt,k,R,ui,uj,X,Y,out){
-  const L=ilcLoad(x,y),lab=gLab,wl=sstep(0.03,0.34,L),near=det(px,4.5,9),
-    halo=k?ilcHalo(ui,uj):0,ring=out<halo+10,wr=k?sstep(halo+95,halo-25,out):0;
-  // The fibers of the breast's own stroma turn into those between the files.
-  let E=0;
-  if(wl<1){const e=oE,h=oH;fibFew=0;fibro(x,y,px,amt,500);fibFew=1;E=oE-e;oE=e;oH=h}
-  if(wl>0){
-    let e=0;
-    if(wr<1)e=ilcFibers(x,y,x*ILC_C+y*ILC_S,ilcAcross(x,y),px,amt+0.03);
-    if(wr>0)e=mix(e,ilcFibers(x,y,abs(atan2(y-Y,x-X))*(R+60),out+26*(vnoise(x/74,y/74,41067)-0.5),px,amt+0.05),wr);
-    E=mix(E,e,wl)}
+  const L=ilcLoad(x,y),lab=gLab,wl=sstep(0.03,0.34,L),near=det(px,4.5,8),crowd=ilcCrowd(x,y,L,px),
+    halo=k?ilcHalo(ui,uj):0,ring=out<halo+10,wr=k?wl*sstep(halo+95,halo-25,out):0;
+  // The collagen is the breast's own. It is denser where few cells have entered it, and
+  // bends round a duct or lobule.
+  let e=oE;const h=oH;
+  fibFew=0;fibro(x,y,px,amt+wl*(0.1-0.1*crowd),500);fibFew=1;let E=oE-e;oE=e;oH=h;
+  if(wr>0)E=mix(E,ilcFibers(x,y,abs(atan2(y-Y,x-X))*(R+60),out+26*(vnoise(x/74,y/74,41067)-0.5),px,amt+0.05),wr);
   if(near&&fcB<13&&fcPX===x&&fcPY===y&&fcS===5)E=mix(ilcFray(x,y,k,R,X,Y)?mn(E,0.4):E,E,mx(1-near,sstep(1,13,fcB)));
-  let H=ilcFibroblast(x,y,px);gLab=lab;
+  let H=ilcFibroblast(x,y,px,0.45-0.14*wl,X,Y,k&&L>0.1?R+halo:0);gLab=lab;
   if(near){
-    let best=-9;ilN=0;ilVac=0;ilP=-1;ilNext=-9;
+    let best=-99;ilN=0;ilVac=0;ilP=0;ilNext=-99;   // (nothing near: too far off for a cleft at any pixel size)
     if(ring){
       ilUX=X;ilUY=Y;ilUR=R;ilUK=k;ilUI=ui;ilUJ=uj;
-      best=ilcNear(x,y,px,1+((ui&127)<<7|(uj&127)),floor((out-ILC_R0)/ILC_RD+0.5),atan2(y-Y,x-X)/TAU,best)}
-    if(out>halo-6)best=ilcNear(x,y,px,0,floor(ilcAcross(x,y)/15.4),floor((x*ILC_C+y*ILC_S)/8.9),best);
-    best=ilcSingle(x,y,px,best);
+      best=ilcRings(x,y,px,1+((ui&127)<<7|(uj&127)),floor((out-ILC_R0)/ILC_RD+0.5),atan2(y-Y,x-X)/TAU,best)}
+    if(out>halo-6)best=ilcFiles(x,y,px,best);
     const cover=aa(best,px),
       // The files lie in clefts between the bundles.
-      slit=aa(best+4.6*sstep(0.46,0.86,vnoise(x/37,y/37,41019))-0.5,px+0.6)*(1-cover)*det(px,2,7);
+      slit=aa(best+6.4*sstep(0.42,0.95,vnoise(x/37,y/37,41019))*vnoise(x/7.5,y/7.5,41020)-0.5,px+0.6)*(1-cover)*det(px,2,7);
     if(cover>0||slit>0){
       if(cellTry&&cover>0.2)cellSeen=false;   // (a fibroblast gives way to them)
-      const w=det(px,1.3,6),z=ilP<0?0.5:ilT[ilP+10],n=ilN,cy=0.29+0.09*(z-0.5)+0.07*secFibre*speck(x/2.1,y/2.1),
+      const w=det(px,1.3,6),z=ilT[ilP+10],n=ilN,cy=0.29+0.09*(z-0.5)+0.07*secFibre*speck(x/2.1,y/2.1),
         seam=ilNext>0?0.1*w*line(best-ilNext,0.75,px):0;
-      if(cover>0.5)gLab=ILC+(ilVac>0.5?' \u00b7 intracytoplasmic lumen':ring&&out<halo?' \u00b7 targetoid ring':' \u00b7 single file');
+      if(cover>0.5)gLab=ILC+(ilVac>0.5?' \u00b7 intracytoplasmic lumen':ilT[ilP]>0?' \u00b7 targetoid ring':ilT[ilP+3]===2?' \u00b7 scattered cells':' \u00b7 single file');
       E=mix(E*(1-0.7*slit*near),mix(0.245,cy*(1-0.75*ilVac)-0.05*c01(n)-seam,w),cover*near);
       H=mix(H*(1-slit*near),mix(0.468,0.105*(1-0.8*ilVac)+n,w),cover*near);
       if(brsMode)ilcMark(cover*near,n,best,px,w)
     }
   }
-  if(near<1){   // the mean of what the files cover (measured)
-    const c=(1-near)*ilcCover(x,y,L);
+  if(near<1){   // the mean of what the cells cover (measured)
+    const c=(1-near)*ilcCover(crowd);
     E=mix(E,0.245,c);H=mix(H,0.468,c);oY+=0.02*c;
     if(c>0.05)gLab=ILC;
     if(brsMode)ilcMarkFar(c)}
   oE+=E;oH+=H
 }
-function ilcCover(x,y,L){return 0.29*mn(1.4,ilcShare(x,y,L))+0.012*sstep(0,0.2,L)}
+function ilcCover(crowd){return 0.5*(1-exp(-1.05*crowd))}
 
 // Between fat cells. The seam between two of them opens to hold a cell or two,
-// and the fat cells stay whole, only smaller. (Their depth is exact to 15 um, enough
-// for a seam of 11 with the membrane and nucleus beyond it.)
+// and the fat cells stay whole, only smaller.
 function ilcSeam(x,y){
   const L=ilcLoad(x,y);
   return L<=0?-1:mn(11.2,sstep(0.02,0.5,L)*(7*sstep(0.22,0.6,vnoise(x/190,y/175,41021))+8.5*sstep(0.62,0.95,vnoise(x/410,y/390,41022))-0.6))
 }
 // How far inside its fat cell a point lies once the seam has opened (um). The smaller
 // the cell gets, the rounder it is.
-let ifX=NaN,ifY=NaN,ifR=0,ifW=0;   // the last fat cell, its radius and the seam at its middle
 function ilcFatDepth(w){
-  if(w<=0)return fcD;
-  if(fcX!==ifX||fcY!==ifY){ifX=fcX;ifY=fcY;ifR=1.5*cellInr(fcI,fcJ,84,0.9,11);ifW=ilcSeam(fcX,fcY)}
-  // One that would be left as a mere remnant is gone.
-  return ifR-1.3*ifW<19?-14:mix(fcD-w,sMin(fcD-w,ifR+3-w-fcF,13),sstep(0,5,w))
+  if(ilcFatGone())return -14;
+  const d=mn(fcD,32)-w;
+  return w<=0?fcD:mix(d,sMin(d,ifR+3-w-fcF,13),sstep(0,5,w))
 }
-function ilcFatSeat(x,y){
-  const w=ilcSeam(x,y);if(w<3.6)return 0;
+// One that would be left as a mere remnant is gone, and gone as a whole, even where the seam has closed again.
+let ifX=NaN,ifY=NaN,ifR=0,ifGone=false;   // the last fat cell, its radius and its fate
+function ilcFatGone(){
+  if(fcX!==ifX||fcY!==ifY){
+    ifX=fcX;ifY=fcY;ifR=1.5*cellInr(fcI,fcJ,84,0.9,11);
+    const w=ilcSeam(fcX,fcY);ifGone=w>0.3&&ifR-1.3*w<19}
+  return ifGone
+}
+function ilcFatSeat(x,y,p,q){
+  // Of two that would overlap, one stays.
+  if(cellInr(p,q,9.3,0.72,41023)<3.2)for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){
+    if(!a&&!b||h2(p+a,q+b,41026)<h2(p,q,41026))continue;
+    const h=hi(p+a,q+b,41023);
+    if(hyp((p+a+0.5+((h&65535)/65536-0.5)*0.72)*9.3-x,(q+b+0.5+((h>>>16)/65536-0.5)*0.72)*9.3-y)<6.4)return 0}
+  const w=ilcSeam(x,y);if(w<=0)return 0;
   buUnit(x,y);const k=buK,R=buR,X=buX,Y=buY;
   fatPatch(x,y);
-  if(!brFat(fcX,fcY,k,R,X-x+fcX,Y-y+fcY))return 0;
+  if(!brFat(fcX,fcY,k,R,X-x+fcX,Y-y+fcY)||w<3.6&&!ilcFatGone())return 0;
   const room=-ilcFatDepth(w);
   if(room<=3.2||h2(floor(x*3),floor(y*3),41079)>0.3+0.62*vnoise(x/120,y/110,41080))return 0;
   const r=mn(2.9+0.9*h2(floor(x*5),floor(y*5),41074),room-0.2);
   // The fat may end here, and the collagen beyond it has cells of its own.
   for(let n=0;n<12;n++){
     const a=x+(r+0.5)*cos(n*PI/6),b=y+(r+0.5)*sin(n*PI/6);
-    buUnit(a,b);const q=buK,S=buR,u=buX,v=buY;fatPatch(a,b);
-    if(flPB<13.5||!brFat(fcX,fcY,q,S,u-a+fcX,v-b+fcY)||ilcFatDepth(ilcSeam(a,b))>0.7)return 0}
+    buUnit(a,b);const q=buK,S=buR,u=buX,v=buY,e=q===1?buL:-99;fatPatch(a,b);
+    if(flPB<13.5||e>-6||!brFat(fcX,fcY,q,S,u-a+fcX,v-b+fcY)||ilcFatDepth(ilcSeam(a,b))>0.7)return 0}
   return r
 }
 function ilcFat(x,y,px){
   const w=ilcSeam(x,y);
-  if(w<=0.3||px>=30||flPB<13.5){   // (a septum keeps its collagen, and the cells lie beside it)
+  // A septum keeps its collagen, and the cells lie beside it. A closed seam still has corners,
+  // into which a cell beside them may reach.
+  if(px>=30||flPB<13.5||w<=0&&(w<=-1||fcD>px&&!ilcFatGone())){
     fatLob(x,y,px);
-    if(w>0.3&&px>=30){const c=mn(0.86,1.06-(1-w/41)*(1-w/41));lobMix(c,0.325,0.205,0,0);gLab=c>0.4?ILC:gLab;if(brsMode)ilcMarkFar(0.8*c)}
+    if(w>0&&px>=30){   // the share of the fat that open seams take, and how many cells they hold (measured)
+      const c=mn(0.115*w+0.028*sstep(0,0.5,w),0.318+0.0327*w),held=sstep(0,6.5,w);
+      lobMix(c,0.325,mix(FATSH,0.17,held),0,0);if(c>0.4)gLab=ILC;if(brsMode)ilcMarkFar(0.55*c*held)}
     return}
   // (breast() has just found the fat cell here and the septum beside it)
-  const d=ilcFatDepth(w),e0=oE,h0=oH;
+  const d=ilcFatDepth(w),e0=oE,h0=oH,wall=flPB,
+    // How far the seam has opened: from the corners that any fat cells leave between them to loose
+    // stroma, and to stroma with cells in it. A cell that is gone leaves both, up to the septum.
+    all=ilcFatGone()?sstep(0,6,fcB+6*sstep(19.5,13.5,flPB)):0,open=mix(sstep(0,3.6,w),1,all),held=mix(sstep(0,6.5,w),1,all);
   let fE=0,fH=0,cover=aa(-d,px);
   if(cover<1){
     fcPX=x;fcPY=y;fcS=5;fat(x,y,px,mx(0,d));fcS=0;fE=oE-e0;fH=oH-h0;oE=e0;oH=h0;gLab='Adipose tissue'}
   if(cover>0){
-    const dt=det(px,1.3,6);let n=0,body=0,pi=0,pj=0;ilN=0;ilVac=0;ilP=-1;
-    if(px<9){
-      voro2(x,y,9.3,0.72,41023);
-      const i=vI,j=vJ,a=vDx,b=vDy,f=vF,i2=wI,j2=wJ,a2=wDx,b2=wDy,g=vF2;
-      const r=unitOnce(i,j,41024,x-a,y-b,ilcFatSeat);
-      if(r){const t=PI*h2(i,j,41025);n=nucl(a,b,r,r*(0.76+0.2*h2(i,j,41026)),cos(t),sin(t),px,1.6+0.4*h2(i,j,41078),0.46);body=aa(r+1.6-f,px);pi=i;pj=j}
-      if(g<5.4+px){const r2=unitOnce(i2,j2,41024,x-a2,y-b2,ilcFatSeat);
-        if(r2){const t=PI*h2(i2,j2,41025),m=nucl(a2,b2,r2,r2*(0.76+0.2*h2(i2,j2,41026)),cos(t),sin(t),px,1.6+0.4*h2(i2,j2,41078),0.46);if(m>n){n=m;pi=i2;pj=j2}body=mx(body,aa(r2+1.6-g,px))}}
+    const dt=det(px,1.3,6);let n=0,body=0,pi=0,pj=0,U=0,V=0,A=1,B=1;
+    if(dt){
+      // Every cell that could reach this point is asked, as three may lie close together.
+      const ix=floor(x/9.3),iy=floor(y/9.3),far=(5.5+px)*(5.5+px);
+      for(let j=iy-1;j<=iy+1;j++)for(let i=ix-1;i<=ix+1;i++){
+        const q=hi(i,j,41023),X=(i+0.5+((q&65535)/65536-0.5)*0.72)*9.3,Y=(j+0.5+((q>>>16)/65536-0.5)*0.72)*9.3,a=x-X,b=y-Y,f=a*a+b*b;
+        if(f>=far)continue;
+        const r=unitOnce(i,j,41024,X,Y,ilcFatSeat);if(!r)continue;
+        const t=PI*h2(i,j,41025),c=cos(t),s=sin(t),u=a*c+b*s,v=b*c-a*s,o=r*(0.76+0.2*h2(i,j,41026)),
+          m=nucl(u,v,r,o,1,0,px,1.6+0.4*h2(i,j,41078),0.46),k=aa(r+1.6-sqrt(f),px);
+        if(m>n||!n&&k>body){pi=i;pj=j;U=u;V=v;A=r;B=o}
+        if(m>n)n=m;
+        if(k>body)body=k}
     }
-    const E=0.37+0.16*(vnoise(x/9,y/9,41027)-0.5)-0.05*body,H=0.03+0.07*body;
-    const e=mix(0.325,E-0.05*n,dt),h=mix(0.205,H+n,dt);
-    if(cover>0.5){gLab=n>0.5||body>0.5?ILC+' \u00b7 cells between adipocytes':'Fibrous stroma'}
+    // The collagen of a septum frays out into it.
+    const fray=(1-body)*open*sstep(26,13.5,wall+9*(vnoise(x/14,y/14,41028)-0.5)),
+      E=mix(mix(FATSE,0.37,open),0.66,fray)+0.16*open*(vnoise(x/9,y/9,41027)-0.5)-0.05*body,H=mix(FATSH,0.03,open)+0.07*body,
+      e=mix(mix(FATSE,0.325,held),E-0.05*n,dt),h=mix(mix(FATSH,0.17,held),H+n,dt);
+    if(cover>0.5)gLab=n>0.5||body>0.5||!dt&&held>0.5?ILC+' \u00b7 cells between adipocytes':'Fibrous stroma';
     oE=e0+fE*(1-cover)+e*cover;oH=h0+fH*(1-cover)+h*cover;
-    if(brsMode)ilcFatMark(pi,pj,n,body,cover,px,dt)
+    if(brsMode)ilcFatMark(pi,pj,n,body,cover,held,px,dt,U,V,A,B)
   }else{oE=e0+fE;oH=h0+fH}
 }
 
@@ -369,7 +479,7 @@ function lcisSeat(x,y,i,j){
   return r<1.9?0:mn(3.2+0.6*h2(i,j,41037),r)+(room>4.5&&h2(i,j,41038)<0.06?10:0)
 }
 function lcisCells(x,y,px,w,e,far){
-  let n=0,side=9,i=0,j=0,vac=0;
+  let n=0,side=9,i=0,j=0,vac=0,U=0,V=0,A=1,B=1;   // (U,V): the offset from the middle of the nucleus along its axes A and B
   if(w){
     voro2(x,y,9.5,0.56,41036);
     const a=vDx,b=vDy,f=vF,a2=wDx,b2=wDy,g=vF2,i2=wI,j2=wJ;i=vI;j=vJ;
@@ -377,16 +487,19 @@ function lcisCells(x,y,px,w,e,far){
     const z=h2(i,j,41038),seat=unitOnce(i,j,41037,x-a,y-b,lcisSeat),sig=seat>9,r=sig?seat-10:seat;
     if(r){
       const t=PI*h2(i,j,41039),u=a*cos(t)+b*sin(t),v=b*cos(t)-a*sin(t);
-      n=nucl(u-(sig?2.6:0),v,sig?1.6:r,sig?3.2:r*(0.88+0.1*z),1,0,px,1.55+0.4*z,0.45);
+      U=u-(sig?2.6:0);V=v;A=sig?1.6:r;B=sig?3.2:r*(0.88+0.1*z);
+      n=nucl(U,V,A,B,1,0,px,1.55+0.4*z,0.45);
       if(sig)vac=aa(2.3-hyp(u+1.1,v),px)}
     if(g<3.9+px){const q=unitOnce(i2,j2,41037,x-a2,y-b2,lcisSeat),z2=h2(i2,j2,41038);
-      if(q&&q<9){const t=PI*h2(i2,j2,41039),m=nucl(a2,b2,q,q*(0.88+0.1*z2),cos(t),sin(t),px,1.55+0.4*z2,0.45);if(m>n){n=m;i=i2;j=j2}}}
+      if(q&&q<9){
+        const t=PI*h2(i2,j2,41039),c=cos(t),s=sin(t),o=q*(0.88+0.1*z2),m=nucl(a2,b2,q,o,c,s,px,1.55+0.4*z2,0.45);
+        if(m>n){n=m;i=i2;j=j2;U=a2*c+b2*s;V=b2*c-a2*s;A=q;B=o}}}
   }
   // The cells hang together loosely, with a pale line between them.
   const gap=line(side,0.45,px)*w;
   oE+=mix(0.24,0.31+0.08*secFibre*speck(x/2,y/2)-0.13*gap-0.06*c01(n)-0.2*vac,w);
   oH+=mix(0.356,0.095+n-0.05*gap,w);
-  if(brsMode)lcisMark(i,j,n,side,px,w)
+  if(brsMode)lcisMark(i,j,n,side,px,w,U,V,A,B)
 }
 function lcisFar(x,y,px){
   // From far off an involved lobule is one tone, as a normal one is.

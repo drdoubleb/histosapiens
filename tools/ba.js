@@ -11,6 +11,8 @@
 //   node tools/ba.js out.webp --group lch 10 --modes=he,s100,cd1a   (one field across the group, a column for each stain)
 //   node tools/ba.js out.webp --group uc-bladder 5 7 8   (one disease at several sites, each row at its own field)
 //   node tools/ba.js out.webp --group idc 8 9 --modes=own --no-normal   (each field in its own stain, without the normal row)
+//   node tools/ba.js out.webp --group idc 8 idc-tnbc/9 --modes=own --no-normal   (a field borrowed from another case)
+//   node tools/ba.js out.webp --case ilc 3 -95.6,404.6,1000 "--titles=Growth;Another field"   (any field: x_mm,y_mm,width_um)
 //   node tools/ba.js out.webp --group idc 1 3 "--titles=Outline;Growth"   (headings that fit every row)
 // A sheet can mix planes. Needs Python 3 with Pillow. The first form needs a reference build.
 const {engine,BUILD,REF,raster,writePng,ROOT,PLANES}=require('./lib.js'),{execFileSync}=require('child_process'),path=require('path'),fs=require('fs');
@@ -46,7 +48,8 @@ if(paired){
     labels=[c.short,other.short]
   }
   for(const n of views.length?views:c.stops.map((_,i)=>i+1)){
-    const st=c.stops[n-1];
+    const [k,from]=String(n).split('/').reverse(),[x,y,w,pl=c.stops[0].pl]=String(n).split(',').map(Number),
+      st=w?{id:n,t:'Field',x,y,w,pl}:(from?A.pathologies.find(v=>v.id===from):c)?.stops[k-1];
     if(!st)throw Error('Unknown finding '+n);
     if(compare){
       const match=other.stops.find(s=>key(s)===key(st));

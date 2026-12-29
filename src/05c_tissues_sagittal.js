@@ -525,18 +525,31 @@ function buUnit(x,y){
     T[p]=i;T[p+1]=j;T[p+2]=cellAge;T[p+3]=k;T[p+4]=R}
   buK=T[p+3];buR=T[p+4];buL=buK===1?buR*lobO(x,y)-buF:-1e9
 }
-// Does a sheet of collagen pass here? The last answer is kept, as all points of a fat cell ask at its middle.
+// Does a sheet of collagen pass here (more than 0)? The last answer is kept, as all points of a fat cell ask at its middle.
 let bqX=NaN,bqY=NaN,bqN=-1,bqV=0;
 function brSheet(x,y){
-  const n=2*cellAge+(ilcOn?1:0);if(x===bqX&&y===bqY&&n===bqN)return bqV;
+  const n=2*cellAge+(ilcOn?1:0);
+  if(x!==bqX||y!==bqY||n!==bqN){bqX=x;bqY=y;bqN=n;bqV=brSheetBy(x,y)}
+  return bqV>0
+}
+function brSheetBy(x,y){
   // (two scales of noise on turned axes, so the sheets of stroma wander between the fat lobules with no straight edges; they taper off behind)
-  const u=0.83*x+0.56*y,v=0.83*y-0.56*x;bqX=x;bqY=y;bqN=n;
-  return bqV=+(0.6*vnoise(u/2900,v/2900,491)+0.4*vnoise((0.45*u+0.89*v)/1250+31,(0.45*v-0.89*u)/1250+17,503)>0.5+0.55*sstep(2500,260,brBack(x,y))-(ilcOn?0.17*ilcLoad(x,y):0))
+  const u=0.83*x+0.56*y,v=0.83*y-0.56*x;
+  return 0.6*vnoise(u/2900,v/2900,491)+0.4*vnoise((0.45*u+0.89*v)/1250+31,(0.45*v-0.89*u)/1250+17,503)-0.5-0.55*sstep(2500,260,brBack(x,y))+(ilcOn?0.17*ilcLoad(x,y):0)
+}
+// In a notch of the outline a lobule comes close from the side, too, and leaves no room for a fat cell. The last answer is kept.
+let brQX=NaN,brQY=NaN,brQR=0,brQV=false;
+function brNotch(x,y,R,X,Y){
+  if(x!==brQX||y!==brQY||R!==brQR){
+    brQX=x;brQY=y;brQR=R;brQV=false;
+    for(let n=0;n<8&&!brQV;n++){const a=62*cos(n*PI/4),b=62*sin(n*PI/4);brQV=R*lobO(x+a,y+b)-hyp(X+a,Y+b)>-5}}
+  return brQV
 }
 // Fat or collagen? Asked once per fat cell, at its middle, so that adipocytes meet the stroma whole. (X,Y): from the middle of the unit of kind k and radius R.
 function brFat(x,y,k,R,X,Y){
   if(brSheet(x,y))return false;
-  if(k===1&&R*lobO(x,y)-hyp(X,Y)>=-115||k===2&&hyp(X,Y)<=R+135)return false;
+  if(k===2&&hyp(X,Y)<=R+135)return false;
+  if(k===1){const v=R*lobO(x,y)-hyp(X,Y);if(v>=-115||v>-330&&brNotch(x,y,R,X,Y))return false}
   return !npO||gSex===1||nipFat(x,y)
 }
 // How far inside the outline of the lobule at hand a point lies, for the middle of each cell at its edge.
@@ -566,7 +579,7 @@ function breast(x,y,px){
         const rho=sqrt(r*r+0.51*h2(ai,aj,505)*short*short); // round to obliquely cut
         if(rho<R2-11){gLab='Acinar lumen';oE+=0.06+(h2(ai,aj,496)<0.3?0.35:0);return}
         if(rho<R2){brWall(atan2(ay,ax),rho,R2,ai*5+aj,px,false);return}}}}
-  if(!(kind===1&&lob>-40)){
+  if(!(kind===1&&lob>-5)){   // (the middle of a fat cell keeps well away from a lobule, but its near side may come close)
     let fx=x,fy=y;if(px<30){fatPatch(x,y);fx=fcX;fy=fcY}
     if(brFat(fx,fy,kind,R,Lx-x+fx,Ly-y+fy)){if(ilcOn)ilcFat(x,y,px);else fatLob(x,y,px);return}}
   // stroma: one sheet of collagen, dense between lobules, denser still in a collar around each lobule and duct, loose and cellular inside the lobule

@@ -21,7 +21,7 @@ const FIELDS=[ // case ('' for Normal), plane, sex, what meets there, x and y in
   ['ilc',1,0,'cells between adipocytes',-96898,416965],['ilc',1,0,'rings around a duct',-94577,408845],['ilc',1,0,'acini of LCIS',-97935,399483],
   ['ilc',0,0,'lobular cells in a node',-150034,396250],
   ['idc-tnbc',1,0,'pushing border at a notch',-101940,404489],['idc-tnbc',1,0,'pushing border',-99224,416068],['idc-tnbc',1,0,'sheet and necrosis',-100945,411335],
-  ['idc-tnbc',0,0,'sheet and lymphocytes in a node',-147010,399427],['idc',1,0,'thin wall of a tubule',-95575,405870],['idc-her2',1,0,'corner of a nest',-94221,405373],
+  ['idc-tnbc',0,0,'sheet and lymphocytes in a node',-147010,399427],['idc',1,0,'thin wall of a tubule',-95575,405870],['idc',1,0,'tubule beside a trapped fat cell',-100427,403912],['ilc',1,0,'three cells close together in fat',-105974,400801],['idc-her2',1,0,'corner of a nest',-94221,405373],
   ['idc-her2',1,0,'dust in comedo necrosis',-98089,398806],['idc',0,0,'deposit and sinus lining',-151797,398905],['ilc',1,0,'ring round a lobule',-100983,415625],
   ['ilc',1,0,'edge of the fat',-99755,414200],['ilc',1,0,'cell between two seams',-93791,407707],['ilc',1,0,'narrow acinus of LCIS',-97968,400139],
   ['eps',1,0,'trophoblast and stroma',-21017,852834],['eps',1,0,'trophoblast and muscle',-14331,854298],
