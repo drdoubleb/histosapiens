@@ -1,6 +1,6 @@
 // Supplement the viewer catalogue in memory. The test opens real cases only.
-// Also check how auto-play and the title card present a finding.
-const assert=require('node:assert/strict'),fs=require('node:fs'),{browser,ROOT}=require('./lib.js');
+// Also check how the title card presents a stop, by hand and in auto-play.
+const assert=require('node:assert/strict'),fs=require('node:fs'),{browser,engine,ROOT}=require('./lib.js');
 const html=fs.readFileSync(ROOT+'/index.html','utf8').replace('initLibrary();',`
   for(let i=0;i<1000;i++)cases.push({
     id:'sample-'+i,name:'Specimen '+i,aliases:'zzarchive '+i,short:'Specimen '+i,
@@ -99,7 +99,7 @@ const html=fs.readFileSync(ROOT+'/index.html','utf8').replace('initLibrary();',`
         if(wanted(await show.evaluate(()=>[document.getElementById('title').classList.contains('on'),document.getElementById('count').textContent])))return t;
         await show.clock.runFor(100)
       }
-      assert.fail('auto-play stalled')
+      assert.fail('the title card did not change')
     };
     for(const [hash,card,stay] of [['',3400,5200],['#case=mtc',7400,9200]]){
       await show.goto('about:blank');await show.goto(url+hash);
@@ -111,6 +111,37 @@ const html=fs.readFileSync(ROOT+'/index.html','utf8').replace('initLibrary();',`
       assert.ok(Math.abs(up+after-stay)<=100,'moved on after '+(up+after)+' ms '+hash);
       await show.keyboard.press('p')
     }
+    // Stepping by hand brings up the same card for as long, whether or not the
+    // panel lists the finding beside it. Moving the slide dismisses it.
+    for(const [hash,card] of [['',3400],['#case=mtc',7400]])for(const hidden of [false,true]){
+      const step=(hash||'ordinary tour')+(hidden?', panel hidden':', panel open');
+      await show.goto('about:blank');await show.goto(url+hash);
+      await show.waitForFunction(()=>!!window.histo);
+      if(hidden)await show.keyboard.press('h');
+      await show.clock.runFor(200);
+      await show.keyboard.press('ArrowRight');await until(([on])=>on);
+      const up=await until(([on])=>!on);
+      assert.ok(Math.abs(up-card)<=100,'title card up for '+up+' ms, '+step);
+      await show.click('#next');await until(([on])=>on);
+      await show.mouse.move(620,420);await show.mouse.wheel(0,-120);
+      assert.equal(await until(([on])=>!on),0,'zooming dismisses the title card, '+step)
+    }
+    // The longest description stays clear of the panel, the figures and the
+    // bar below at any width, and of the middle of the field.
+    const longest=engine().pathologies.flatMap(c=>c.stops.map(st=>st.s)).reduce((a,b)=>b.length>a.length?b:a);
+    await show.keyboard.press('h');
+    for(const [width,height] of [[1440,900],[1280,800],[1101,760],[1024,768],[820,1180],[1280,560]]){
+      await show.setViewportSize({width,height});await show.clock.runFor(100);
+      await show.keyboard.press('ArrowRight');await until(([on])=>on);
+      assert.deepEqual(await show.evaluate(text=>{
+        const title=document.getElementById('title');title.children[2].textContent=text;
+        const a=title.getBoundingClientRect(),hits=['side','hud','where'].filter(id=>{
+          const b=document.getElementById(id).getBoundingClientRect();
+          return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top});
+        return a.bottom<innerHeight/2?hits:[...hits,'middle']
+      },longest),[],width+' x '+height)
+    }
+    await show.setViewportSize({width:980,height:700});
     // The italic ampersand is hard to read in H&E. The card uses an upright one.
     await show.goto(url+'#case=mitochondrial-myopathy&finding=ragged-fibers');
     await show.waitForFunction(()=>histo.pathology()==='mitochondrial-myopathy');
