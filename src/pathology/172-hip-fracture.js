@@ -2,6 +2,8 @@ register([
   {id:'hip-fracture',name:'Femoral neck fracture',short:'Hip fracture',type:'Conditions',system:'Musculoskeletal',detail:'Left hip · acute intracapsular fracture',
     aliases:'hip fracture fractured hip fractured neck of femur proximal femur intracapsular fracture transcervical femoral neck hematoma haemorrhage haemarthrosis',
     summary:'A fresh break crosses the left femoral neck inside the joint capsule. The fragments have shifted slightly. The head remains seated in the acetabulum.',
+    quiz:{answer:'Acute fracture',clue:'Two bony struts end abruptly. Fresh blood lies between the marrow fat cells, without any new bone.',
+      ask:['trabecula','femoral-neck','fracture-hematoma'],wrong:['Osteonecrosis','Osteomyelitis','Fibrous dysplasia','Paget disease of bone'],core:true},
     stops:[
       {id:'femoral-neck',t:"Intracapsular fracture",site:"Fracture",x:114,y:926,w:106000,h:82500,pl:0,
         s:"Follow the red line across the neck, between the round head and the trochanters. Both ends of the break lie inside the fibrous capsule."},

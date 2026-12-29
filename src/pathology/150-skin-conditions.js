@@ -2,6 +2,7 @@ register([
   {id:'porokeratosis',name:'Porokeratosis of Mibelli',short:'Porokeratosis',type:'Conditions',system:'Skin',detail:'Left forearm',
     aliases:'classic porokeratosis of Mibelli cornoid lamella parakeratosis hypogranulosis dyskeratosis annular plaque keratinization forearm skin',
     summary:'A solitary plaque on the left forearm has a thin center and a raised, scaly rim. Follow a section across the plaque to see why a biopsy should include the edge.',
+    quiz:{answer:'Porokeratosis',ask:['cornoid-lamella','opposite-rim'],wrong:['Actinic keratosis','psoriasis','Seborrheic keratosis','Verruca vulgaris']},
     stops:[
       {id:'forearm-plaque',t:"Annular plaque",site:"Left forearm",x:269.289,y:684.248,w:5300,h:12400,pl:0,
         s:"Look along the surface on the right. Two small projections about 1 cm apart mark where the section crosses the same raised rim twice."},
@@ -23,6 +24,7 @@ register([
   {id:'lichen-sclerosus',name:'Lichen sclerosus',short:'Lichen sclerosus',type:'Conditions',system:'Skin',sex:0,
     aliases:'LS lichen sclerosus et atrophicus vulvar vulval perianal anogenital sclerosis hyalinization lichenoid dermatitis',
     summary:'This sagittal section crosses two areas of anogenital lichen sclerosus. Look for a thin epidermis and a pale zone of collagen with lymphocytes along its deep edge.',
+    quiz:{ask:['sclerosis','hyalinization'],wrong:['Lichen planus','Lichen simplex chronicus','Extramammary Paget disease','Condyloma acuminatum'],core:true},
     stops:[
       {id:'vulva',t:"Vulvar skin",site:"Vulva",x:-51,y:929.68,w:12500,pl:1,
         s:"Follow the external surface along the lower edge of the tissue. A pale stripe separates the epidermis from a darker line of inflammatory cells. Switch to Normal to see the usual texture of the dermis."},
@@ -44,6 +46,7 @@ register([
   {id:'alopecia',name:'Alopecia areata',short:'Alopecia areata',type:'Conditions',system:'Skin',
     aliases:'AA autoimmune nonscarring patchy hair loss scalp anagen peribulbar lymphocytes swarm of bees miniaturization pigment casts',
     summary:'This patch of nonscarring hair loss contains inflamed growing hairs alongside smaller, quieter follicles. Follow the injury from the hair bulb into the forming shaft.',
+    quiz:{ask:['peribulbar-lymphocytes','anagen-bulb'],wrong:['Androgenetic alopecia','Lichen planopilaris','Tinea capitis','Trichotillomania']},
     stops:[
       {id:'scalp-patch',t:"Patchy hair loss",site:"Scalp",x:-7.902,y:1.186,w:17500,pl:0,
         s:"Trace the row of follicles across the scalp. Several end unusually high in the dermis. Switch to Normal to see how far down their bulbs ordinarily reach."},

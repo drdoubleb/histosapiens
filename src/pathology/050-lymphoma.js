@@ -3,6 +3,7 @@ register([
     compareGroup:'hodgkin',compareLabel:'cHL',stains:hodgkinPanel,
     aliases:'CD30 CD15 PAX5 Classical Hodgkin lymphoma cHL NSCHL Hodgkin disease nodular sclerosis Reed–Sternberg Reed Sternberg lacunar cells eosinophils cervical mediastinal supraclavicular',
     summary:'Find the large cells in a T-cell-rich background. Compare CD30, CD15 and PAX5 on the very same cells. Compare the left supraclavicular node with NLPHL.',
+    quiz:{ask:['reed-sternberg-cell:he','collagen-bands','lacunar-cell:he'],wrong:['Diffuse large B-cell lymphoma','reactive','fl','Kikuchi disease'],core:true},
     stops:[
       {id:'lower-jugular-node',t:"Left lower jugular node",site:"Cervical lymphoma",x:54.4,y:269,w:19000,h:21000,pl:0,
         s:"This enlarged node lies beside the internal jugular vein. Switch to Normal to compare its size and see where the usual cortex and medulla have been lost."},
@@ -29,6 +30,7 @@ register([
     compareGroup:'nodes',compareLabel:'FL',stains:nodePanel,
     aliases:'BCL2 CD10 CD20 Ki-67 FL classic follicular B cell non-Hodgkin lymphoma centrocytes centroblasts cervical supraclavicular axillary inguinal nodes paratrabecular bone marrow',
     summary:'Trace the B-cell follicles from neck to groin and the infiltrate along bone in the iliac marrow. Select Reactive to compare germinal centers in the same section.',
+    quiz:{ask:['crowded-follicles:he','follicle-comparison'],wrong:['chl','Diffuse large B-cell lymphoma','Burkitt lymphoma'],core:true},
     stops:[
       {id:'left-upper-jugular-node',t:"Left upper jugular node",site:"Cervical lymphoma",x:52.17,y:204,w:19300,h:18600,pl:0,
         s:"Pale nodules fill this enlarged node from the capsule to the hilum. Switch to Normal to see how much of the node would usually be occupied by medullary cords and sinuses."},

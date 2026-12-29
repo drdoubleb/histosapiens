@@ -20,6 +20,13 @@ function uterineTrophoblastCases(){
         'This typical placental site nodule (PSN) is a benign remnant of chorionic-type intermediate trophoblast. Compare its size, cellularity and proliferation with epithelioid trophoblastic tumor (ETT).',
         'A gestational choriocarcinoma invades the uterine wall. Look for viable trophoblast along the edges of blood and necrosis. Compare its mixed cell populations with the intermediate trophoblast lesions.'
       ][i],
+      quiz:[
+        {ask:['cytology','surface'],wrong:['Endometrial carcinoma']},
+        {ask:['edge','cytology'],wrong:['Leiomyosarcoma']},
+        {ask:['glands','architecture'],wrong:['cervixscc']},
+        {tells:'nodule',ask:['endometrium','glands'],wrong:['Leiomyoma']},
+        {ask:['cytology','architecture'],wrong:['invasive-mole','Endometrial carcinoma','Leiomyosarcoma'],core:true}
+      ][i],
       stops:[
         {id:'uterine-wall',t:'Uterine wall',site:'Uterus',x:-19.5,y:849.6,w:37400,h:32900,pl:1,
           s:[

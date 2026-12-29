@@ -2,6 +2,7 @@ register([
   {id:'cppd',name:'Pseudogout',short:'CPPD',type:'Conditions',system:'Musculoskeletal',detail:'Acute CPP crystal arthritis · left knee',compareGroup:'crystal-arthritis',compareLabel:'CPPD',stains:['urate'],
     aliases:'calcium pyrophosphate dihydrate deposition disease CPPD pseudogout chondrocalcinosis positively birefringent rhomboid crystals meniscus synovial fluid polarized light',
     summary:'Calcium pyrophosphate (CPP) crystals accumulate in cartilage. When crystals enter the joint fluid they can trigger a painful flare of acute arthritis, also called pseudogout.',
+    quiz:{answer:'Pseudogout (CPPD)',ask:['cartilage','positive-birefringence','cpp-crystals'],wrong:['ra','Septic arthritis','oa','Osteonecrosis'],core:true},
     stops:[
       {id:'knee',t:"Pseudogout",site:"Left knee",x:69,y:1255.05,w:91000,h:52100,pl:0,
         s:"Find the joint space between the rounded femur and the flatter tibia below. Two dark streaks lie just below the inner edge of the femur. Switch to Gout to see a tophus eroding the bone above them."},

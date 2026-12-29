@@ -3,6 +3,7 @@ register([
     compareGroup:'neurodegeneration',compareLabel:'AD',
     aliases:"Alzheimer disease Alzheimer's dementia neurodegeneration plaques amyloid beta Aβ tangles tau hippocampus CA1",
     summary:'Compare the temporal cortex and hippocampus with Normal. Use Amyloid-β to map extracellular plaques and Phospho-tau to find tangles in surviving neurons.',
+    quiz:{ask:['neuritic-plaque','tangle'],wrong:['parkinson','Creutzfeldt–Jakob disease','Huntington disease','Multiple system atrophy'],alone:true,core:true},
     stops:[
       {id:'temporal-atrophy',t:"Temporal lobe atrophy",site:"Temporal atrophy",x:39,y:103,w:80400,pl:0,
         s:"Switch to Normal and back. The temporal gyri have narrowed and the sulci between them have widened. Zoom out to see similar changes in the other hemisphere."},

@@ -26,9 +26,9 @@ const TESTS=`detail coverings urethra venous alveoli bowel glands gastric gastri
   spermatic seminal ejaculatory prostatic prostate glomeruli mammary thyroid endocrine immune lymphoid marrow stroma peripheral microvessels optic papilla
   tests/endocarditis tests/pfe tests/myxoma valves maturation nephron sweat ileocecal retinal ciliary lashes cortical sulci hippocampus diencephalon galen cerebellum medulloblastoma brainstem cord pia neck ear eye
   head-glands larynx oral sinonasal conduction cardiac-valves endocardium thoracic-vessels bronchi thoracic-airway pulmonary chest-wall mediastinum
-  nodes landmarks pathology library-scale pathology-memory fl-stains tests/breast tests/centrocytes tests/small-b chl-stains tests/nlphl tests/plasmablastic tests/mastocytosis tests/mastocytoma reactive tb giardia infections hgsc stic tests/cervix placenta moles gestational tests/mitosis tests/colon-nuclei tests/bowel-catenin tests/whole-cells tests/vessel-nuclei tests/sections mfs lgfms tests/wdlps derm scc ibd celiac
+  nodes landmarks tests/quiz pathology library-scale pathology-memory fl-stains tests/breast tests/centrocytes tests/small-b chl-stains tests/nlphl tests/plasmablastic tests/mastocytosis tests/mastocytoma reactive tb giardia infections hgsc stic tests/cervix placenta moles gestational tests/mitosis tests/colon-nuclei tests/bowel-catenin tests/whole-cells tests/vessel-nuclei tests/sections mfs lgfms tests/wdlps derm scc ibd celiac
   alzheimers tests/lewy tests/caa tests/stroke tests/meningitis oa tests/ra tests/ra-nodule tests/psoriasis tests/eczema tests/psa tests/bone-density tests/graves tests/muscle tests/fvptc tests/urothelial tests/aplastic tests/hip-fracture tests/gout tests/cppd mpn mpn-blood mpn-fibrosis mpn-spleen histio syndromes tests/men tests/how`.split(/\s+/);
-const BROWSER=['viewer','labels','atlas','cases','links','library-ui','tests/gestational','tests/how-page','tests/theme'],SCANS=8;
+const BROWSER=['viewer','labels','atlas','cases','links','library-ui','tests/gestational','tests/how-page','tests/theme','tests/quiz-page'],SCANS=8;
 const ORDER=['build','fuzz','tiles','scan','tour stops',...TESTS,'diff','noworker',...BROWSER,'lod','set-up','reference','page','tour length'];
 
 const T0=Date.now(),rows=[],live=new Set(),tool=f=>path.join(__dirname,f+'.js');

@@ -2,6 +2,11 @@ register([
   {id:'scd',name:'Sickle cell disease',short:'Sickle cell',detail:'HbSS',type:'Conditions',system:'Multisystem',stains:['ini1'],
     aliases:'SCD HbSS HbS hemoglobin S haemoglobin S sickle cell anemia sickle cell anaemia sickling drepanocytes target cells Howell-Jolly bodies erythroid hyperplasia hyposplenism autosplenectomy splenic infarcts black pigment gallstones cholelithiasis renal papillary necrosis vaso-occlusion hemolysis haemolysis',
     summary:'This adult has sickle cell anemia (HbSS). Follow the red cells from the circulation to the effects of chronic hemolysis and repeated small-vessel obstruction. The case ends with a rare associated cancer and its INI1 stain.',
+    quiz:[
+      {site:'Blood',tells:'hemoglobin',ask:['sickled-cells','circulating-blood'],wrong:['Thalassemia','Hereditary spherocytosis','Iron deficiency anemia','Thrombotic microangiopathy'],area:'Blood & lymphoid',core:true},
+      {answer:'Renal papillary necrosis',clue:'A broken red rim separates the pale, dead tip on the right from viable medulla on the left.',tells:'papilla necrotic',
+       ask:['papillary-necrosis','ghost-ducts'],wrong:['Acute tubular injury','Acute pyelonephritis','Renal infarct','Myeloma cast nephropathy'],area:'Urinary',core:true},
+      {answer:'Renal medullary carcinoma',ask:['reticular-growth','ini1-loss'],wrong:['uc-pelvis','rcc','prcc','chromophobe'],area:'Urinary'}],
     stops:[
       {id:'circulating-blood',t:"Circulating red cells",site:"Blood",x:-14.994,y:548.0235,w:184,pl:0,
         s:"In the vena cava, look for long red cells among rounder profiles. Compare their spacing with Normal. The wider gaps illustrate anemia."},

@@ -2,6 +2,9 @@ register([
   {id:'pca',name:'Prostate adenocarcinoma',short:'Prostate cancer',type:'Tumors',system:'Male reproductive',sex:1,
     aliases:'prostatic acinar cancer carcinoma prostate cancer Gleason cribriform osteoblastic sclerotic bone metastases',
     summary:'Follow an acinar adenocarcinoma from the left side of the prostate to its osteoblastic bone metastases. Compare the small glands and cribriform areas with the tumor in marrow.',
+    quiz:[
+      {answer:'Prostatic adenocarcinoma',ask:['separate-glands','infiltrating-acini','perineural-invasion'],wrong:['Benign prostatic hyperplasia','Chronic prostatitis','uc-bladder','High-grade prostatic intraepithelial neoplasia'],core:true},
+      {answer:'Metastatic prostatic adenocarcinoma',accept:['pca'],near:['Metastatic carcinoma'],ask:['cribriform-metastasis','rib-acini'],wrong:['osteo','myeloma','Paget disease of bone','Chondrosarcoma'],area:'Musculoskeletal',alone:true,core:true}],
     stops:[
       {id:'peripheral-prostate',t:"Peripheral prostate",site:"Prostate primary",x:10.25,y:909.25,w:25300,h:19100,pl:0,
         s:"On the right of the slide, a darker focus occupies the patient’s left peripheral zone. Compare it with the more widely spaced benign glands toward the urethra."},
@@ -35,6 +38,7 @@ register([
   {id:'rcc',name:'Clear cell renal cell carcinoma',short:'Clear cell RCC',compareGroup:'renal-tumors',compareLabel:'ccRCC',stains:renalPanel,type:'Tumors',system:'Urinary',
     aliases:'RCC ccRCC renal cancer kidney cancer hypernephroma left renal vein venous invasion tumor thrombus tumour thrombus CAIX CA9 carbonic anhydrase IX',
     summary:'Trace a clear cell carcinoma of the left kidney through a hilar tributary into the renal vein. Compare the membrane staining for CAIX with the clear cell papillary tumor at the same site.',
+    quiz:{accept:['ov-clear'],ask:['nests-and-capillaries','clear-cell-morphology','viable-tumor-in-vein'],wrong:['uc-bladder','aml-renal'],core:true},
     stops:[
       {id:'kidney-and-renal-vein',t:"Kidney and renal vein",x:59,y:722,w:79000,h:69500,pl:0,
         s:"Follow the pale tumor from the upper pole down through the hilum, then toward the midline along the blood-filled left renal vein."},

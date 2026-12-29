@@ -2,6 +2,9 @@ register([
   {id:'ptc',name:'Papillary thyroid carcinoma',short:'Thyroid carcinoma',type:'Tumors',system:'Endocrine',compareWith:'graves',compareLabel:'PTC',
     aliases:'PTC thyroid cancer microcarcinoma cervical lymph node metastases',
     summary:'Follow a small primary in the right lobe to the central and lateral neck. Look for the same papillae in the nodes.',
+    quiz:[
+      {ask:['fibrovascular-cores','papillary-nuclei'],wrong:['ftc','mtc','Follicular adenoma','Hashimoto thyroiditis'],core:true},
+      {answer:'Metastatic papillary thyroid carcinoma',accept:['ptc'],near:['Metastatic carcinoma'],ask:['level-iv-lateral-neck','level-vi-central-neck'],wrong:['reactive','chl','Metastatic squamous cell carcinoma','Metastatic medullary thyroid carcinoma'],area:'Blood & lymphoid',alone:true,core:true}],
     stops:[
       {id:'right-thyroid-lobe',t:"Right thyroid lobe",site:"Thyroid primary",x:-24.5,y:279,w:5200,pl:0,
         s:"A small papillary carcinoma interrupts the colloid-filled follicles. Trace its rim of dense collagen."},
@@ -17,6 +20,7 @@ register([
   {id:'fvptc',name:'Papillary carcinoma, follicular variant',detail:'Invasive encapsulated',short:'Follicular variant',type:'Tumors',system:'Endocrine',compareWith:'ftc',compareLabel:'FVPTC',
     aliases:'FVPTC IEFVPTC EFVPTC PTC follicular variant of papillary thyroid carcinoma invasive encapsulated follicular variant thyroid cancer NIFTP RAS capsular invasion',
     summary:'This tumor grows in follicles but has the nuclei of papillary carcinoma. Trace its capsule to find the invasion that separates it from NIFTP. Then compare the same fields in follicular carcinoma.',
+    quiz:{ask:['capsular-invasion'],near:['ptc'],wrong:['Follicular adenoma','NIFTP','mtc','Multinodular goiter']},
     stops:[
       {id:'left-thyroid-lobe',t:"Left thyroid lobe",site:"Thyroid primary",x:21.9655,y:270.012,w:35800,h:30500,pl:0,
         s:"A fibrous capsule surrounds most of this nodule. At this power it looks much like follicular carcinoma. Switch between the two and go closer to tell them apart."},
@@ -38,6 +42,7 @@ register([
   {id:'ftc',name:'Follicular thyroid carcinoma',short:'Follicular carcinoma',type:'Tumors',system:'Endocrine',compareLabel:'FTC',
     aliases:'FTC follicular thyroid cancer angioinvasive capsular invasion vascular invasion bone metastases hematogenous spread femur ilium',
     summary:'Trace the capsule of a left thyroid nodule. Look for tumor crossing the capsule and entering a vein, then compare the primary with two bone metastases.',
+    quiz:{ask:['angioinvasion','capsular-invasion'],wrong:['Follicular adenoma','mtc','Multinodular goiter','ptc'],core:true},
     stops:[
       {id:'left-thyroid-lobe',t:"Left thyroid lobe",site:"Thyroid primary",x:21.9655,y:270.012,w:35800,h:30500,pl:0,
         s:"A fibrous capsule surrounds most of this nodule. Compare its dark, closely packed follicles with the larger pink follicles of the surrounding thyroid."},
@@ -65,6 +70,9 @@ register([
   {id:'graves',name:'Graves disease',detail:'Diffuse goiter and thyroid eye disease',short:'Graves disease',type:'Conditions',system:'Endocrine',compareLabel:'Graves',stains:['cd20','cd3'],
     aliases:"Graves' disease Basedow disease diffuse toxic goitre hyperthyroidism thyrotoxicosis diffuse thyroid hyperplasia thyroid orbitopathy ophthalmopathy exophthalmos TED TSH receptor antibody",
     summary:'Follow a diffuse goiter down to its tall follicular cells. Compare the simple infoldings with the true papillae of papillary carcinoma. Then look at the swollen eye muscles.',
+    quiz:[
+      {ask:['papillary-infoldings','scalloped-colloid','right-thyroid-lobe'],wrong:['Hashimoto thyroiditis','Multinodular goiter','Subacute granulomatous thyroiditis','ftc'],core:true},
+      {answer:'Thyroid eye disease',accept:['graves'],site:'Orbit',ask:['muscle-edema','eye-muscles'],wrong:['Orbital myositis','Orbital lymphoma','Orbital cellulitis','Rhabdomyosarcoma'],area:'Special senses',alone:true}],
     stops:[
       {id:'diffuse-goiter',t:"Diffuse goiter",x:0,y:268,w:126000,h:92000,pl:0,
         s:"Both lobes are enlarged, smooth and symmetric, without a dominant nodule. They reach down behind the clavicles and push the carotid sheaths apart. Switch to Normal to compare their size."},
@@ -92,6 +100,7 @@ register([
   {id:'acc',name:'Adrenocortical carcinoma',short:'Adrenal carcinoma',type:'Tumors',system:'Endocrine',
     aliases:'ACC adrenal cortical carcinoma adrenal gland cortex suprarenal cancer capsular invasion atypical mitoses',
     summary:'Compare the organized zones of the right adrenal cortex with a mass of pleomorphic cells. Look for necrosis, an atypical mitosis and invasion through the capsule. This tumor in a child is a clue to Li-Fraumeni syndrome.',
+    quiz:{ask:['adrenal-necrosis','adrenal-invasion'],wrong:['pheochromocytoma','Adrenocortical adenoma','Neuroblastoma','Adrenal myelolipoma']},
     stops:[
       {id:'right-adrenal-mass',t:"Right adrenal mass",site:"Adrenal carcinoma",x:-56,y:673,w:54000,h:56000,pl:0,
         s:"A mass sits above the right kidney. Follow its lower edge to find a strip of adrenal gland. Switch to Normal to see the original gland and surrounding fat."},

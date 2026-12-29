@@ -90,9 +90,12 @@ if(!compare)fs.writeFileSync(path.join(here,'build','engine.js'),engine+"if(type
 const viewerFile=name=>fs.readFileSync(path.join(here,'src','viewer',name),'utf8');
 const landmarks=JSON.stringify(JSON.parse(viewerFile('landmarks.json'))).replace(/</g,'\\u003c');
 const atlas='const landmarks='+landmarks+';\n'+viewerFile('atlas.js');
+const quizData=JSON.stringify(JSON.parse(viewerFile('quiz.json'))).replace(/</g,'\\u003c');
+const quiz=viewerFile('questions.js')+'\nconst quizData='+quizData+';\n'+viewerFile('quiz.js');
 const html=fs.readFileSync(path.join(here,'viewer.html'),'utf8')
   .replace('/*__LINKS__*/',()=>viewerFile('links.js'))
   .replace('/*__LIBRARY__*/',()=>viewerFile('library.js'))
+  .replace('/*__QUIZ__*/',()=>quiz)
   .replace('/*__ENGINE__*/',()=>engine).replace('/*__ATLAS__*/',()=>atlas);
 if(!compare)fs.writeFileSync(path.join(here,'index.html'),html);
 console.log('index.html',(html.length/1024).toFixed(0)+' KB','| engine',(engine.length/1024).toFixed(0)+' KB','|',slotted.names.length,'state variables in typed slots');

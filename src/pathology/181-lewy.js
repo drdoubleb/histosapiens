@@ -5,6 +5,7 @@ register([
     compareGroup:'neurodegeneration',compareLabel:'DLB',
     aliases:'DLB LBD Lewy body dementia diffuse Lewy body disease cortical Lewy bodies alpha synuclein α-synuclein asyn neurites synucleinopathy parkinsonism hallucinations CA2 cingulate',
     summary:'Follow α-synuclein from the cingulate cortex to CA2 and the substantia nigra. The brainstem changes match those of Parkinson’s disease. The order in which dementia and parkinsonism appear helps separate the two.',
+    quiz:{accept:['parkinson'],ask:['cortical-synuclein','cortical-lewy-body'],wrong:['alzheimers','Creutzfeldt–Jakob disease','Huntington disease','caa'],alone:true,core:true},
     stops:[
       {id:'cingulate-cortex',stain:'asyn',t:"Cingulate cortex",site:"Cortical Lewy bodies",x:8.699,y:44.423,w:1500,pl:0,
         s:"Dark brown dots stand out in the deep layers. Each is a Lewy body in the cytoplasm of a neuron. Fine brown neurites lie between them. Select PD to see the same field without inclusions."},
@@ -29,6 +30,7 @@ register([
     compareGroup:'neurodegeneration',compareLabel:'PD',
     aliases:"Parkinson disease Parkinson's PD parkinsonism Lewy body alpha synuclein α-synuclein asyn substantia nigra pallor neuromelanin dopaminergic locus coeruleus dorsal vagal nucleus synucleinopathy tremor",
     summary:'Pigmented neurons disappear from the substantia nigra and locus coeruleus, and some of those that remain contain Lewy bodies. α-Synuclein also marks the vagal nucleus. In this example the neocortex is spared.',
+    quiz:{accept:['dlb'],ask:['lewy-body','nigral-synuclein'],wrong:['alzheimers','Huntington disease','Wilson disease','Creutzfeldt–Jakob disease'],alone:true,core:true},
     stops:[
       {id:'substantia-nigra',t:"Pale substantia nigra",site:"Substantia nigra",x:20,y:23,w:40000,pl:2,
         s:"In Normal, a brown band runs along the back of each crus. Here it has almost faded. The loss is greatest toward the sides."},

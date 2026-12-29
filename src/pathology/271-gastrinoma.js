@@ -3,6 +3,7 @@ register([
     aliases:'gastrinoma duodenal neuroendocrine tumor NET MEN1 multiple endocrine neoplasia Zollinger-Ellison syndrome ZES gastrin G cell chromogranin A CgA',
     stains:['gastrin','chga'],
     summary:'Two small neuroendocrine tumors arise in the proximal duodenum. In MEN1, gastrinomas are often multiple and can be tiny. This example assumes inappropriate gastrin secretion with gastric acid hypersecretion, the basis of Zollinger–Ellison syndrome.',
+    quiz:{answer:'Well-differentiated neuroendocrine tumor',ask:['gastrinoma-nests','gastrinoma-margin'],wrong:['Duodenal adenocarcinoma','Gastrointestinal stromal tumor','duodenal-adenoma','Extranodal marginal zone lymphoma']},
     stops:[
       {id:'duodenal-gastrinomas',t:'Two duodenal nodules',site:'Duodenal gastrinomas',x:12.019,y:667.585,w:11100,h:8100,pl:0,
         s:'Look beneath the villi for a purple nodule in the pale Brunner glands. A smaller focus lies to the left in the next fold. Switch to Normal to see how the larger tumor lifts the mucosa.'},

@@ -3,6 +3,7 @@ register([
     stains:['hmb45','sma'],
     aliases:'angiomyolipoma renal AML kidney PEComa tuberous sclerosis TSC vessels smooth muscle mature fat HMB-45 HMB45 SMA actin',
     summary:'Classic renal angiomyolipomas are benign tumors with variable amounts of thick-walled vessels, smooth muscle and fat. Multiple bilateral tumors suggest tuberous sclerosis complex.',
+    quiz:{answer:'Angiomyolipoma',ask:['triphasic-tumor','dysmorphic-vessel'],wrong:['rcc','oncocytoma','wdlps','Renal leiomyoma'],core:true},
     stops:[
       {id:'right-angiomyolipomas',t:"Right renal angiomyolipomas",site:"Right angiomyolipomas",x:-78.4,y:710.7,w:49000,h:47500,pl:0,
         s:"The pale, mottled nodule in the upper pole extends from the cortex into the medulla. Zoom out to find two smaller nodules farther down the kidney."},

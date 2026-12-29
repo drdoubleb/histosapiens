@@ -3,6 +3,7 @@ register([
     stains:['calcitonin','chga','congo','polarized'],
     aliases:'MTC MEN2A MEN2B MEN 2 multiple endocrine neoplasia RET hereditary medullary thyroid carcinoma C-cell hyperplasia CCH parafollicular calcitonin chromogranin A neuroendocrine amyloid Congo red',
     summary:'Medullary thyroid carcinoma arises from parafollicular C cells. Multiple tumors in both lobes with background C-cell hyperplasia suggest hereditary disease. Germline RET testing can establish the inherited predisposition.',
+    quiz:{near:['Hyalinizing trabecular tumor'],ask:['mtc-nests','mtc-amyloid'],wrong:['ptc','ftc','Anaplastic thyroid carcinoma','Hashimoto thyroiditis'],core:true},
     stops:[
       {id:'mtc-thyroid',t:'Bilateral thyroid tumors',site:'Medullary thyroid carcinoma',x:0,y:265,w:70700,h:45600,pl:0,
         s:'The largest tumor lies in the right lobe, on the left of the image. Find a smaller focus below it and two more in the opposite lobe.'},

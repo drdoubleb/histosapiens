@@ -2,6 +2,7 @@ register([
   {id:'pv',name:'Polycythemia vera',short:'PV',type:'Tumors',system:'Blood & marrow',compareGroup:'mpn',compareLabel:'PV',stains:['cd61','reticulin'],
     aliases:'MPN myeloproliferative neoplasm PV polycythaemia rubra erythrocytosis JAK2 panmyelosis',
     summary:'The hematocrit is high and serum erythropoietin is low. Testing shows JAK2 V617F. Compare the same fields in the four myeloproliferative neoplasms.',
+    quiz:{ask:['marrow','cords'],wrong:['aplastic','aml']},
     stops:[
       {id:'marrow',t:"C2 marrow",site:"Vertebral marrow",x:1,y:198.5,w:4020,pl:0,
         s:"Compare the small number of fat spaces with Normal. All three myeloid lines expand together in PV. This combination of erythroid, granulocytic and megakaryocytic proliferation is called panmyelosis."},
@@ -27,6 +28,7 @@ register([
   {id:'et',name:'Essential thrombocythemia',short:'ET',type:'Tumors',system:'Blood & marrow',compareGroup:'mpn',compareLabel:'ET',stains:['cd61','reticulin'],
     aliases:'MPN myeloproliferative neoplasm ET thrombocythaemia thrombocytosis CALR platelets',
     summary:'A persistently high platelet count prompted marrow examination. Molecular testing detected a CALR mutation. Look for selective expansion of the platelet-forming cells.',
+    quiz:{ask:['marrow','giant-cells'],wrong:['aplastic','aml']},
     stops:[
       {id:'marrow',t:"C2 marrow",site:"Vertebral marrow",x:1,y:198.5,w:4020,pl:0,
         s:"The vertebral marrow retains much of its normal fat. Look for scattered large cells with deeply folded nuclei. CD61 draws attention to this population even at low power."},
@@ -52,6 +54,7 @@ register([
   {id:'pre-pmf',name:'Prefibrotic primary myelofibrosis',short:'Pre-PMF',type:'Tumors',system:'Blood & marrow',compareGroup:'mpn',compareLabel:'Pre-PMF',stains:['cd61','reticulin'],
     aliases:'MPN myeloproliferative neoplasm pre-PMF prePMF early PMF prefibrotic PMF pre-fibrotic myelofibrosis thrombocytosis granulocytic proliferation CALR MF-1',
     summary:'This patient has thrombocytosis and persistent leukocytosis. Testing shows a CALR mutation, as in the ET case. Compare the megakaryocytes and the marrow between them.',
+    quiz:{ask:['giant-cells','marrow'],wrong:['aplastic','aml']},
     stops:[
       {id:'marrow',t:"C2 marrow",site:"Vertebral marrow",x:1,y:198.5,w:4020,pl:0,
         s:"Crowded cellular cords leave less space for fat than in ET. The pink trabeculae retain their usual thickness. Switch to overt PMF to see how much bone has formed there."},
@@ -79,6 +82,9 @@ register([
   {id:'pmf',name:'Primary myelofibrosis',detail:'Overt phase',short:'PMF',type:'Tumors',system:'Blood & marrow',compareGroup:'mpn',compareLabel:'Overt PMF',stains:['cd61','reticulin'],
     aliases:'MPN myeloproliferative neoplasm PMF overt PMF fibrotic PMF myelofibrosis myelosclerosis fibrosis dacrocytes splenomegaly extramedullary hematopoiesis MPL',
     summary:'This example shows overt fibrotic PMF with anemia and an enlarged spleen. Testing detected an MPL mutation. Follow blood cell production from scarred marrow into splenic red pulp.',
+    quiz:[
+      {ask:['spindle-cells','marrow'],wrong:['aplastic','aml','Metastatic carcinoma'],core:true},
+      {site:'Blood',ask:['teardrop-cell'],wrong:['cml','scd','Thalassemia','Iron deficiency anemia'],alone:true,core:true}],
     stops:[
       {id:'marrow',t:"C2 marrow",site:"Vertebral marrow",x:1,y:198.5,w:4020,pl:0,
         s:"Thickened pink trabeculae narrow the marrow spaces. Patches of collagen separate the remaining hematopoietic cells. Switch to Normal to appreciate the osteosclerosis."},
@@ -114,6 +120,9 @@ register([
   {id:'cml',name:'Chronic myeloid leukemia',short:'CML',type:'Tumors',system:'Blood & marrow',compareGroup:'mpn',compareLabel:'CML',stains:['cd61','reticulin'],
     aliases:'MPN myeloproliferative neoplasm CML chronic myelogenous leukaemia Philadelphia chromosome t(9;22) BCR::ABL1 granulocytosis basophilia',
     summary:'The blood count shows marked leukocytosis. Molecular testing confirms BCR::ABL1, the fusion associated with the Philadelphia chromosome, t(9;22). This example is in chronic phase.',
+    quiz:[
+      {site:'Blood',near:['Leukemoid reaction'],ask:['blood','basophil'],wrong:['aml','sll','Acute lymphoblastic leukemia','Infectious mononucleosis'],alone:true,core:true},
+      {ask:['marrow','cords'],wrong:['aplastic','aml']}],
     stops:[
       {id:'marrow',t:"C2 marrow",site:"Vertebral marrow",x:1,y:198.5,w:4020,pl:0,
         s:"An almost continuous field of developing granulocytes fills the marrow spaces. Compare the near absence of fat with Normal and the cellularity with PV."},
@@ -147,6 +156,7 @@ register([
   {id:'aplastic',name:'Aplastic anemia',short:'Aplastic anemia',type:'Conditions',system:'Blood & marrow',compareWith:'aml',compareLabel:'Aplastic',stains:['cd61','cd3','cd138','reticulin'],
     aliases:'aplastic marrow aplastic anaemia bone marrow failure marrow aplasia hypoplastic hypocellular fatty marrow pancytopenia AA SAA PNH',
     summary:'All blood counts are low. Fat has replaced nearly all the blood-forming marrow. Compare the same fields in acute myeloid leukemia, where the counts can fall because the marrow is packed.',
+    quiz:{ask:['vertebral-marrow','lumbar-marrow'],near:['Myelodysplastic neoplasm'],wrong:['pmf','Hairy cell leukemia','Megaloblastic anemia'],core:true},
     stops:[
       {id:'vertebral-marrow',t:"Empty vertebral marrow",site:"Vertebral marrow",x:1,y:198.5,w:2500,pl:0,
         s:"Fat fills the spaces between the trabeculae of C2. A few small dark islands of cells remain, well under a tenth of the marrow. The bone is unchanged. Switch to AML to see the opposite extreme."},
@@ -172,6 +182,7 @@ register([
   {id:'aml',detail:'t(8;21)',name:'Acute myeloid leukemia',short:'AML · t(8;21)',type:'Tumors',system:'Blood & marrow',compareLabel:'AML',
     aliases:'AML t(8;21) RUNX1::RUNX1T1 leukaemia myeloblasts Auer rods',
     summary:'This example of t(8;21) AML has circulating blasts. Identifying the RUNX1::RUNX1T1 fusion requires genetic testing.',
+    quiz:{site:'Blood',ask:['auer-rod'],wrong:['Acute lymphoblastic leukemia','cml','sll','Infectious mononucleosis'],alone:true,core:true},
     stops:[
       {id:'vertebral-marrow',t:"Hypercellular vertebral marrow",site:"Leukemic marrow",x:1,y:198.5,w:2500,pl:0,
         s:"Dense cellular cords fill the spaces between pink trabeculae in the body of C2 (the axis). Compare the sparse fat cells here with the same field in normal marrow."},

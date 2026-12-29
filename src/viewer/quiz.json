@@ -1,0 +1,584 @@
+{
+"structures":[
+{"area":"Blood & lymphoid","ring":1,"wrong":["Plasma cell","Nucleated red cell"],"items":[
+  {"name":"Neutrophil","at":"Blood · left ventricle/Neutrophil","core":1,"clue":"Fine strands join the lobes of its dark nucleus. The cytoplasm is pale.","words":"granulocyte polymorph PMN"},
+  {"name":"Eosinophil","at":"Blood · left ventricle/Eosinophil","core":1,"clue":"Coarse, bright pink granules surround a nucleus with two lobes.","words":"granulocyte"},
+  {"name":"Basophil","at":"Blood · left ventricle/Basophil","core":1,"clue":"Coarse, dark purple granules cover the cell and hide much of its nucleus.","words":"granulocyte"},
+  {"name":"Monocyte","at":"Blood · left ventricle/Monocyte","core":1,"clue":"This is the largest white cell here. It has a folded nucleus and a wide rim of gray-blue cytoplasm."},
+  {"name":"Lymphocyte","at":"Blood · left ventricle/Circulating lymphocyte","core":1,"clue":"A small, round, dense nucleus nearly fills the cell."},
+  {"name":"Platelet","at":"Blood · left ventricle/Platelet","core":1,"clue":"This small purple fragment has no nucleus.","words":"thrombocyte"},
+  {"name":"Red blood cell","at":"Blood · left ventricle/Erythrocyte","core":1,"clue":"The cell has no nucleus and is paler in the middle.","words":"erythrocyte RBC"}
+]},
+{"area":"Blood & lymphoid","ring":1,"wrong":["Osteoclast","Mast cell"],"near":["Bone marrow"],"items":[
+  {"name":"Megakaryocyte","at":"Bone marrow/Megakaryocyte","core":1,"clue":"A very large cell has a dark, lobulated nucleus and a broad rim of pink cytoplasm."},
+  {"name":"Plasma cell","at":"Bone marrow/Plasma cell","core":1,"clue":"The nucleus lies to one side. Next to it is a pale zone in purple cytoplasm.","words":"plasmacyte"},
+  {"name":"Late erythroid precursor","at":"Bone marrow/Late erythroid precursor","clue":"The nucleus is small, round and almost black. The cytoplasm has turned pink.","words":"normoblast orthochromatic erythroblast"},
+  {"name":"Early erythroid precursor","at":"Bone marrow/Early erythroid precursor","clue":"A large round nucleus sits in a rim of blue cytoplasm.","words":"proerythroblast basophilic erythroblast"},
+  {"name":"Band neutrophil","at":"Bone marrow/Granulocyte · band form","clue":"The nucleus is a curved ribbon of even width, without separate lobes.","words":"band cell stab granulocyte"},
+  {"name":"Myeloid precursor","at":"Bone marrow/Myeloid precursor","clue":"A large, pale, round nucleus sits in granular pink cytoplasm.","words":"promyelocyte myelocyte granulocyte"}
+]},
+{"area":"Blood & lymphoid","ring":1,"wrong":["Paracortex","Medullary cord"],"near":["Lymph node","Spleen"],"items":[
+  {"name":"Germinal center","at":"Lymph node/Germinal centre","core":1,"clue":"This pale, rounded area of larger cells forms the middle of a follicle.","words":"follicle center"},
+  {"name":"Mantle zone","at":[[125.75,627.967,660,0,-1,"Mantle zone"]],"core":1,"clue":"Small dark lymphocytes form a dense rim around the pale middle of a follicle."},
+  {"name":"Marginal zone","at":[[125.75,627.884,850,0,-1,"Marginal zone"]],"clue":"A looser band of cells lies outside the dark rim of the follicle, next to the red pulp."},
+  {"name":"Periarteriolar lymphoid sheath","at":"Spleen/Periarteriolar lymphoid sheath","core":1,"clue":"Small round cells are packed around a small muscular vessel.","words":"PALS white pulp"},
+  {"name":"Splenic sinus","at":"Spleen/Splenic sinus","core":1,"clue":"This channel is packed with red cells. Long, slender nuclei mark its wall.","words":"sinusoid red pulp"},
+  {"name":"Splenic cord","at":"Spleen/Splenic cord","clue":"Macrophages, lymphocytes and a few red cells lie between the wide blood channels.","words":"cords of Billroth red pulp"}
+]},
+{"area":"Blood & lymphoid","ask":"What structure is at the center?","wrong":["Lymphatic vessel","Arteriole","Splenic sinus","Capillary"],"near":["Lymph node"],"items":[
+  {"name":"High endothelial venule","at":"high-endothelial-venule","core":1,"clue":"Plump, cuboidal cells line this small vessel. Lymphocytes leave the blood here.","words":"HEV postcapillary"}
+]},
+{"area":"Blood & lymphoid","ring":1,"wrong":["Megakaryocyte","Mast cell","Eosinophil"],"near":["Lymph node","Thymus","Germinal center"],"items":[
+  {"name":"Tingible body macrophage","at":"Lymph node/Tingible body macrophage","core":1,"clue":"Dark fragments of dead cells lie inside pale, abundant cytoplasm."},
+  {"name":"Sinus histiocyte","at":"Lymph node/Sinus histiocyte","clue":"This large pale cell lies free in a wide channel, among scattered lymphocytes.","words":"macrophage"},
+  {"name":"Thymic epithelial cell","at":"Thymus/Thymic epithelial cell","clue":"This pale oval nucleus lies among many small dark lymphocytes.","words":"epithelioreticular cell"}
+]},
+{"area":"Blood & lymphoid","ask":"What structure is at the center?","wrong":["Germinal center","Pacinian corpuscle","Corpora amylacea","Taste bud"],"near":["Thymus"],"items":[
+  {"name":"Hassall corpuscle","at":"hassalls-corpuscle","core":1,"clue":"Flattened cells wrap around a pink, keratinized center.","words":"thymic corpuscle"}
+]},
+{"area":"Blood & lymphoid","ask":"What tissue or organ is this?","wrong":["Peyer’s patch","Appendix"],"items":[
+  {"name":"Lymph node","at":"lymph-node","core":1,"clue":"A dark outer layer with round follicles lies beneath a capsule. Paler cords and channels fill the middle."},
+  {"name":"Spleen","at":"spleen","core":1,"clue":"Blood fills most of the tissue. A small artery runs through a dense island of lymphocytes."},
+  {"name":"Thymus","at":"island-of-thymic-tissue","core":1,"clue":"A dark rim of lymphocytes surrounds a paler core with pink, layered whorls. There are no follicles."},
+  {"name":"Pharyngeal tonsil (adenoid)","at":"pharyngeal-tonsil","core":1,"clue":"Folds of lymphoid tissue with follicles lie under a respiratory lining.","words":"adenoids nasopharyngeal"},
+  {"name":"Lingual tonsil","at":"lingual-tonsil","clue":"Squamous epithelium dips into a deep crypt. Lymphoid follicles surround it."},
+  {"name":"Bone marrow","at":"bone-marrow","core":1,"clue":"Developing blood cells lie between fat cells and thin-walled channels. One cell is much larger than the rest."}
+]},
+{"area":"Breast","ask":"What tissue or organ is this?","wrong":["Apocrine sweat gland","Parotid gland","Prostate"],"items":[
+  {"name":"Breast","at":["terminal-duct-lobular-unit","breast-lobule"],"core":1,"clue":"Small round acini lie in loose stroma, with denser collagen or fat around them.","words":"mammary gland TDLU terminal duct lobular unit lobule"},
+  {"name":"Nipple","at":"nipple","clue":"Several wide ducts run through dense stroma to a wrinkled, keratinized surface."}
+]},
+{"area":"Breast","ring":1,"wrong":["Fibroblast","Endothelial cell","Intraepithelial lymphocyte"],"near":["Breast"],"items":[
+  {"name":"Myoepithelial cell","at":"Breast/Myoepithelial cell","core":1,"clue":"A flat, dark nucleus hugs the outside of the acinus."},
+  {"name":"Luminal epithelial cell","at":"Breast/Luminal epithelial cell","core":1,"clue":"This round nucleus lies in the inner of two rows of cells."}
+]},
+{"area":"Cardiovascular","ask":"What kind of vessel is this?","wrong":["Arteriole","Lymphatic vessel","Venule"],"items":[
+  {"name":"Elastic artery","at":"aorta","core":1,"clue":"Many thin, wavy sheets are stacked in a thick media.","words":"aorta large conducting"},
+  {"name":"Muscular artery","at":"muscular-artery","core":1,"clue":"The media is a thick, even layer of spindle cells. The adventitia is nearly as wide.","words":"medium distributing femoral"},
+  {"name":"Large vein","at":"inferior-vena-cava","core":1,"clue":"The wall is thin for such a wide lumen. Bundles of muscle run lengthwise in the adventitia.","words":"inferior vena cava"}
+]},
+{"area":"Cardiovascular","ring":1,"wrong":["Elastic artery","Small nerve"],"items":[
+  {"name":"Arteriole","at":["Stomach/Submucosal arteriole","Subcutis/Arteriole"],"core":1,"clue":"A small round lumen sits inside one or two rings of muscle cells."},
+  {"name":"Venule","at":["Stomach/Submucosal venule","Subcutis/Venule"],"core":1,"clue":"The wall is thin and the lumen is wide for its size, with red cells inside."},
+  {"name":"Lymphatic vessel","at":"Stomach/Submucosal lymphatic","core":1,"clue":"The wall is very thin. The lumen holds pale fluid and one white cell, but no red cells."},
+  {"name":"Capillary","at":["Heart/Myocardial capillary","Vastus lateralis, cut across/Endomysial capillary"],"core":1,"clue":"The lumen is just wide enough for one red cell. The wall is a single thin cell."}
+]},
+{"area":"Cardiovascular","ring":1,"wrong":["Skeletal muscle fiber","Autonomic ganglion","Smooth muscle cell"],"items":[
+  {"name":"Purkinje fiber","at":"Heart/Cardiac Purkinje fibres","core":1,"clue":"Large pale cells lie just under the endocardium. Their pink fibrils are pushed to the edge.","words":"conduction subendocardial","near":["Cardiac muscle"]},
+  {"name":"Intercalated disc","at":"Heart/Intercalated disc","core":1,"clue":"A dark step crosses the fiber where two cells meet.","near":["Cardiac muscle"]},
+  {"name":"Nodal myocyte","at":["SA node/Nodal myocyte","AV node/Nodal myocyte"],"clue":"Small pale muscle cells run in many directions through collagen.","words":"sinoatrial SA atrioventricular AV node pacemaker","near":["Cardiac muscle"]}
+]},
+{"area":"Cardiovascular","ring":1,"wrong":["Endocardium","Tunica adventitia","Valve fibrosa"],"items":[
+  {"name":"Epicardium","at":"Heart/Epicardium","clue":"A thin layer of flat cells and collagen covers the fat on the outside of the heart.","words":"visceral pericardium"},
+  {"name":"Valve spongiosa","at":"Heart/Spongiosa","clue":"Loose, pale tissue lies between two denser layers of a thin leaflet."}
+]},
+{"area":"Cardiovascular","ask":"What kind of muscle is this?","wrong":["Skeletal muscle","Smooth muscle","Tendon"],"items":[
+  {"name":"Cardiac muscle","at":"myocardium","core":1,"clue":"The fibers branch and have central nuclei. Dark steps cross them.","words":"myocardium cardiomyocyte heart"}
+]},
+{"area":"Digestive","ask":"What tissue or organ is this?","items":[
+  {"name":"Gastroesophageal junction","at":"gastroesophageal-junction","core":1,"clue":"Thick squamous epithelium ends abruptly at columnar epithelium with pits.","words":"GEJ squamocolumnar"},
+  {"name":"Stomach, body or fundus","at":["gastric-fundus","stomach"],"core":1,"clue":"Short pits open into long, straight glands packed with pink and purple cells.","words":"gastric oxyntic"},
+  {"name":"Stomach, antrum","at":"gastric-antrum","clue":"The pits reach about halfway down. The glands beneath them are short, branched and pale.","words":"gastric pyloric pylorus"},
+  {"name":"Duodenum","at":"duodenum","core":1,"clue":"Villi line the surface. Pale mucous glands fill the submucosa.","near":["Small intestine"]},
+  {"name":"Ileum","at":"peyers-patch","core":1,"clue":"Several lymphoid follicles lie side by side under low domes, with villi between them.","words":"terminal","near":["Small intestine"]},
+  {"name":"Colon","at":"colon","core":1,"clue":"Straight glands full of goblet cells open on a flat surface. There are no villi.","words":"large intestine bowel"},
+  {"name":"Appendix","at":"appendix","core":1,"clue":"Lymphoid follicles ring a narrow lumen, close beneath the lining.","words":"vermiform"},
+  {"name":"Esophagus","at":"Neck/Cervical esophagus","core":1,"clue":"Stratified squamous epithelium without keratin lies over a thick muscular wall.","words":"oesophagus"},
+  {"name":"Gallbladder","at":"gallbladder","core":1,"clue":"Folds of tall columnar epithelium lie directly on a loose muscle coat. There is no submucosa."},
+  {"name":"Common bile duct","at":"common-bile-duct","clue":"One layer of columnar cells lines a wall of dense collagen with a small cluster of glands.","words":"choledochus CBD"},
+  {"name":"Anal transition zone","at":"anal-transition-zone","clue":"Several layers of small dark cells line the surface. A narrow duct opens into a pocket.","words":"anal canal dentate line"}
+]},
+{"area":"Digestive","ask":"What tissue or organ is this?","wrong":["Colon","Stomach, antrum","Appendix","Gallbladder"],"items":[
+  {"name":"Small intestine","at":"small-intestine","core":1,"clue":"Long villi rise from short crypts. There are no glands in the submucosa.","words":"jejunum","accept":["Ileum"],"near":["Duodenum"]}
+]},
+{"area":"Digestive","ask":"What tissue or organ is this?","wrong":["Parotid gland","Adrenal cortex","Thyroid","Spleen"],"items":[
+  {"name":"Liver","at":"liver-lobule","core":1,"clue":"Plates of pink cells radiate from thin-walled veins. Small islands of connective tissue lie at the edges.","words":"hepatic lobule"},
+  {"name":"Pancreas","at":"pancreas","core":1,"clue":"Small dark acini surround a pale, round cluster of cells."}
+]},
+{"area":"Digestive","ring":1,"wrong":["Paneth cell","Enterocyte"],"near":["Stomach, body or fundus"],"items":[
+  {"name":"Parietal cell","at":"Stomach/Parietal cell","core":1,"clue":"The cell is round and bright pink, with a central nucleus. It secretes acid.","words":"oxyntic"},
+  {"name":"Chief cell","at":"Stomach/Chief cell","core":1,"clue":"The cytoplasm is purple near the base and granular toward the lumen. This cell lies deep in the gland.","words":"zymogenic peptic gastric"},
+  {"name":"Surface mucous cell","at":"Stomach/Surface mucous cells","core":1,"clue":"Tall cells with pale tops line the pit. Their nuclei sit at the base.","words":"foveolar"},
+  {"name":"Mucous neck cell","at":"Stomach/Mucous neck cell","clue":"This pale cell lies between pink ones, just below the pit."}
+]},
+{"area":"Digestive","ring":1,"wrong":["Parietal cell","Plasma cell"],"near":["Small intestine","Ileum","Colon","Crypt of Lieberkühn"],"items":[
+  {"name":"Paneth cell","at":"Small intestine/Paneth cell","core":1,"clue":"Bright pink granules fill the top of the cell, at the very bottom of a crypt."},
+  {"name":"Goblet cell","at":[[38.8277,807.569,155,0,-1,"Goblet cell"],"Ascending colon/Goblet cell"],"core":1,"clue":"A pale drop of mucin swells the top of the cell.","words":"mucous"},
+  {"name":"Enterocyte","at":"Small intestine/Enterocyte","core":1,"clue":"This tall cell has an oval nucleus near its base and a brush border on top.","words":"absorptive"},
+  {"name":"Intraepithelial lymphocyte","at":"Small intestine/Intraepithelial lymphocyte","core":1,"clue":"A small, round, dark nucleus is squeezed between taller lining cells, near their base.","words":"IEL"}
+]},
+{"area":"Digestive","ring":1,"near":["Small intestine","Duodenum","Colon"],"wrong":["Venule","Arteriole","Capillary","Crypt of Lieberkühn"],"items":[
+  {"name":"Lacteal","at":"Small intestine/Lacteal","core":1,"clue":"A pale, thin-walled channel runs up the middle of the villus. It carries fat away.","words":"lymphatic"}
+]},
+{"area":"Digestive","ring":1,"near":["Small intestine","Duodenum","Colon"],"wrong":["Gastric pit","Esophageal submucosal gland","Peyer’s patch"],"items":[
+  {"name":"Crypt of Lieberkühn","at":"Small intestine/Crypt of Lieberkühn","core":1,"clue":"This straight tubular gland opens between the villi.","words":"intestinal gland Lieberkuhn"},
+  {"name":"Brunner glands","at":"Duodenum/Brunner glands","core":1,"clue":"Rounded groups of pale mucous cells fill the tissue beneath the crypts.","words":"duodenal"}
+]},
+{"area":"Digestive","ring":1,"near":["Small intestine","Duodenum","Colon"],"wrong":["Muscularis mucosae","Lymphoid follicle","Arteriole"],"items":[
+  {"name":"Submucosal (Meissner) plexus","at":"Ascending colon/Submucosal ganglion cell","core":1,"clue":"Two large nerve cells lie in loose tissue between the lining and the muscle coat.","words":"enteric ganglion"},
+  {"name":"Myenteric (Auerbach) plexus","at":"Transverse colon/Myenteric ganglion cell","core":1,"clue":"Nerve cells lie between two layers of muscle that run in different directions.","words":"enteric ganglion"},
+  {"name":"Taenia coli","at":"Transverse colon/Taenia coli","clue":"The outer muscle coat is gathered into a thick band here.","words":"teniae"}
+]},
+{"area":"Digestive","ring":1,"near":["Liver"],"wrong":["Lymphatic vessel"],"items":[
+  {"name":"Central vein","at":"Liver/Central vein","core":1,"clue":"Channels from every side drain into this thin-walled vessel. No duct or artery lies beside it.","words":"terminal hepatic venule"},
+  {"name":"Bile duct","at":"Liver/Interlobular duct","core":1,"clue":"Cuboidal cells with round nuclei form a neat ring.","words":"interlobular ductule"},
+  {"name":"Portal venule","at":"Liver/Portal venule","core":1,"clue":"This is the widest and thinnest-walled of three profiles that run together.","words":"portal vein"},
+  {"name":"Hepatic arteriole","at":"Liver/Hepatic arteriole","core":1,"clue":"This is the smallest of three profiles that run together. Muscle rings its narrow lumen.","words":"hepatic artery"},
+  {"name":"Hepatic sinusoid","at":"Liver/Hepatic sinusoid","core":1,"clue":"A pale channel with a few red cells runs between two plates of cells."}
+]},
+{"area":"Digestive","ring":1,"near":["Liver"],"wrong":["Endothelial cell","Hepatic stellate cell","Bile duct cell","Plasma cell"],"items":[
+  {"name":"Kupffer cell","at":"Liver/Probable Kupffer cell","core":1,"clue":"A plump nucleus bulges into the channel between the plates. This cell clears debris from the blood.","words":"macrophage stellate"},
+  {"name":"Hepatocyte","at":"Liver/Binucleate hepatocyte","core":1,"clue":"This large, many-sided pink cell belongs to a plate. It has two nuclei.","words":"liver cell"}
+]},
+{"area":"Digestive","ring":1,"near":["Pancreas"],"wrong":["Striated duct","Autonomic ganglion","Lymphoid follicle"],"items":[
+  {"name":"Islet of Langerhans","at":"Pancreas/Islet of Langerhans","core":1,"clue":"Cords of small pale cells are threaded with wide capillaries.","words":"endocrine"},
+  {"name":"Pancreatic acinus","at":"Pancreas/Pancreatic acinus","core":1,"clue":"Wedge-shaped cells, purple at the base and pink at the tip, meet around a tiny lumen.","words":"acinar cells exocrine"},
+  {"name":"Intralobular duct","at":"Pancreas/Intralobular duct","clue":"Low cuboidal cells line an open lumen between the acini.","words":"pancreatic"}
+]},
+{"area":"Digestive","ring":1,"near":["Pancreas"],"wrong":["Acinar cell","Islet cell","Plasma cell","Endothelial cell"],"items":[
+  {"name":"Centroacinar cell","at":"centroacinar-cell","tissue":"Centroacinar cell","core":1,"clue":"A pale oval nucleus lies in the very middle of a ring of darker cells.","near":["Pancreatic acinus"]}
+]},
+{"area":"Endocrine","ask":"What tissue or organ is this?","wrong":["Pancreas"],"items":[
+  {"name":"Thyroid","at":"thyroid","core":1,"clue":"Round follicles of many sizes are filled with smooth pink material."},
+  {"name":"Parathyroid gland","at":"parathyroid-gland","core":1,"clue":"Small purple cells are dotted with fat cells and a few pink nodules."},
+  {"name":"Adrenal cortex","at":"adrenal-cortex","core":1,"clue":"Beneath the capsule, a thin dark zone gives way to a wide pale one, then to a narrow pink one.","words":"suprarenal gland"},
+  {"name":"Adrenal medulla","at":"adrenal-medulla","core":1,"clue":"Nests of purple cells lie between capillaries, beside a large vein.","words":"suprarenal gland"},
+  {"name":"Anterior pituitary","at":"pituitary-gland","core":1,"clue":"Pink, purple and pale cells are mixed in cords between capillaries.","words":"adenohypophysis pars distalis"},
+  {"name":"Pineal gland","at":"pineal-gland","core":1,"clue":"Fine septa divide sheets of small pale cells. A layered grain of mineral lies among them."}
+]},
+{"area":"Endocrine","ring":1,"near":["Anterior pituitary","Posterior pituitary"],"wrong":["Plasma cell","Pituicyte"],"items":[
+  {"name":"Acidophil","at":"Anterior pituitary/Acidophil","core":1,"clue":"The cytoplasm is bright pink. These cells make growth hormone or prolactin.","words":"somatotroph lactotroph"},
+  {"name":"Pituitary basophil","at":"Anterior pituitary/Basophil","core":1,"clue":"The cytoplasm is purple. These cells make ACTH, TSH, FSH or LH.","words":"corticotroph thyrotroph gonadotroph"},
+  {"name":"Chromophobe","at":"Anterior pituitary/Chromophobe","core":1,"clue":"The cytoplasm hardly takes up the stain."}
+]},
+{"area":"Endocrine","ring":1,"near":["Anterior pituitary","Posterior pituitary"],"wrong":["Pituicyte","Colloid","Capillary","Corpora amylacea"],"items":[
+  {"name":"Herring body","at":"Posterior pituitary/Herring body","core":1,"clue":"Stored hormone fills this smooth pink swelling at the end of an axon."}
+]},
+{"area":"Endocrine","ring":1,"near":["Anterior pituitary","Posterior pituitary"],"wrong":["Herring body","Chromophobe","Lymphocyte","Endothelial cell"],"items":[
+  {"name":"Pituicyte","at":"Posterior pituitary/Pituicyte","clue":"This small round nucleus among pale nerve fibers belongs to a glial cell."}
+]},
+{"area":"Endocrine","ring":1,"near":["Thyroid","Parathyroid gland","Adrenal cortex","Adrenal medulla"],"wrong":["Amyloid","Mucin","Keratin","Blood plasma"],"items":[
+  {"name":"Colloid","at":"Thyroid/Colloid","core":1,"clue":"This smooth pink material fills the middle of a follicle.","words":"thyroglobulin"}
+]},
+{"area":"Endocrine","ring":1,"near":["Thyroid","Parathyroid gland","Adrenal cortex","Adrenal medulla"],"wrong":["Parafollicular (C) cell","Thyroid follicular cell"],"items":[
+  {"name":"Parathyroid chief cell","at":"Parathyroid gland/Chief cells","core":1,"clue":"Small cells with round dark nuclei and little cytoplasm lie in cords.","words":"principal PTH","accept":["Chief cell"]},
+  {"name":"Oxyphil cell","at":"Parathyroid gland/Oxyphil cells","core":1,"clue":"Abundant granular pink cytoplasm, full of mitochondria, surrounds a small round nucleus."},
+  {"name":"Chromaffin cell","at":"Adrenal medulla/Chromaffin cell","core":1,"clue":"Large purple cells in nests border wide capillaries. They store epinephrine.","words":"pheochromocyte"},
+  {"name":"Zona fasciculata cell","at":"Adrenal cortex/Spongiocyte","core":1,"clue":"Fat droplets give the cytoplasm a foamy look.","words":"spongiocyte","accept":["Zona fasciculata"]}
+]},
+{"area":"Endocrine","ask":"Which zone is this?","wrong":["Zona glomerulosa","Adrenal medulla"],"near":["Adrenal cortex"],"items":[
+  {"name":"Zona fasciculata","at":"zona-fasciculata","core":1,"clue":"Long, straight cords of foamy cells run between narrow capillaries.","words":"adrenal"},
+  {"name":"Zona reticularis","at":"zona-reticularis","core":1,"clue":"Short cords of pink cells join in a network with wide capillaries.","words":"adrenal"}
+]},
+{"area":"Endocrine","ring":1,"wrong":["Colloid","Corpora amylacea","Herring body","Hassall corpuscle"],"near":["Pineal gland"],"items":[
+  {"name":"Brain sand (corpora arenacea)","at":"Pineal gland/Corpus arenaceum (brain sand)","core":1,"clue":"Mineral has been laid down in uneven rings, like those of a tree.","words":"acervulus calcification"}
+]},
+{"area":"Female reproductive","ask":"What tissue or organ is this?","wrong":["Vagina","Placenta"],"items":[
+  {"name":"Ovary","at":"ovary","core":1,"clue":"A large fluid-filled follicle and a body with a crumpled wall lie beneath a dense cortex."},
+  {"name":"Endometrium","at":"endometrium","core":1,"clue":"Straight tubular glands cross a cellular stroma.","words":"uterus uterine lining proliferative"},
+  {"name":"Fallopian tube","at":["fallopian-tube","folds-of-the-fallopian-tube"],"core":1,"clue":"Slender, branching folds reach into the lumen.","words":"oviduct uterine tube salpinx"},
+  {"name":"Endocervix","at":"endocervix","core":1,"clue":"Deep clefts lined by tall mucinous cells run into fibrous stroma.","words":"cervix cervical canal"}
+]},
+{"area":"Female reproductive","ask":"What structure is at the center?","wrong":["Antral follicle","Corpus albicans","Atretic follicle"],"near":["Ovary"],"items":[
+  {"name":"Corpus luteum","at":[[45.5,843.5,6500,0,0,"Ovary · corpus luteum"]],"core":1,"clue":"A thick, folded wall of large pale cells surrounds what is left of a cavity."},
+  {"name":"Primordial follicle","at":"Ovary/Primordial follicle","core":1,"clue":"A single layer of flat cells surrounds a small oocyte."},
+  {"name":"Primary follicle","at":"Ovary/Primary follicle","core":1,"clue":"A single layer of cuboidal cells and a pink band surround the oocyte."},
+  {"name":"Preantral (secondary) follicle","at":"Ovary/Preantral follicle","core":1,"clue":"Two or more layers of cells surround the oocyte. There is no cavity.","words":"multilaminar"}
+]},
+{"area":"Female reproductive","ask":"What tissue is this?","wrong":["Gastroesophageal junction","Anal transition zone","Endometrium","Uterotubal junction"],"near":["Endocervix"],"items":[
+  {"name":"Cervical squamocolumnar junction","at":"cervical-squamocolumnar-junction","core":1,"clue":"One layer of mucinous cells meets a stratified lining.","words":"transformation zone SCJ ectocervix"}
+]},
+{"area":"Female reproductive","ring":1,"wrong":["Theca externa"],"near":["Ovary","Antral follicle"],"items":[
+  {"name":"Zona pellucida","at":"Ovary/Zona pellucida","core":1,"clue":"This bright pink band of glycoprotein surrounds the oocyte."},
+  {"name":"Corona radiata","at":"Ovary/Corona radiata","core":1,"clue":"The innermost row of cells stands like rays around the oocyte.","near":["Granulosa cells"]},
+  {"name":"Granulosa cells","at":"Ovary/Membrana granulosa","core":1,"clue":"Crowded small cells line the inside of the follicle.","words":"membrana granulosa follicular"},
+  {"name":"Theca interna","at":"Ovary/Theca interna","core":1,"clue":"Plump cells and capillaries lie just outside the basement membrane of the follicle.","words":"thecal cells"},
+  {"name":"Granulosa lutein cells","at":"Ovary/Granulosa lutein cells","core":1,"clue":"Large pale cells form most of this folded wall. They make progesterone.","near":["Granulosa cells","Corpus luteum"]},
+  {"name":"Theca lutein cells","at":"Ovary/Theca lutein cells","clue":"Smaller, darker cells lie along a fold, next to the connective tissue.","near":["Theca interna","Corpus luteum"]}
+]},
+{"area":"Female reproductive","ring":1,"wrong":["Endocervical gland","Lymphatic vessel","Lymphoid follicle"],"near":["Endometrium"],"items":[
+  {"name":"Endometrial gland","at":"Uterus/Endometrial gland","core":1,"clue":"A straight tube of columnar cells crosses the cellular stroma.","words":"uterine"},
+  {"name":"Spiral arteriole","at":"Uterus/Spiral arteriole","core":1,"clue":"This small coiled vessel with a muscular wall supplies the layer that is shed.","words":"spiral artery"}
+]},
+{"area":"Male reproductive","ask":"What tissue or organ is this?","items":[
+  {"name":"Testis","at":"testis","core":1,"clue":"Small tubules are packed together. Pink cells lie in the gaps between them.","words":"seminiferous tubules"},
+  {"name":"Epididymis","at":["epididymis","sperm-storage"],"core":1,"clue":"One coiled duct is cut again and again. Tall, even cells surround packed sperm."},
+  {"name":"Vas deferens","at":"vas-deferens","core":1,"clue":"A narrow lumen runs through a very thick muscular wall.","words":"ductus deferens"},
+  {"name":"Seminal vesicle","at":"seminal-vesicle","core":1,"clue":"Thin folds join to form a maze of small pockets filled with secretion."},
+  {"name":"Prostate","at":"prostate","core":1,"clue":"Glands with folded, star-shaped lumens lie in dense muscular stroma."},
+  {"name":"Erectile tissue","at":"erectile-tissue","core":1,"clue":"Wide blood spaces lie between bands of smooth muscle and collagen.","words":"corpus cavernosum penis"},
+  {"name":"Rete testis","at":"rete-testis","clue":"A network of channels lies in dense tissue beside the tubules and leads out through the capsule.","words":"mediastinum"},
+  {"name":"Efferent ductules","at":"efferent-ductules","clue":"The lumen has a scalloped edge, because tall and short cells alternate.","words":"ductuli efferentes"}
+]},
+{"area":"Male reproductive","ring":1,"near":["Testis"],"items":[
+  {"name":"Sertoli cell","at":"Testis/Sertoli cell","core":1,"clue":"A pale nucleus with a distinct nucleolus sits near the base, among the germ cells.","words":"sustentacular"},
+  {"name":"Leydig cell","at":"Testis/Leydig cell","core":1,"clue":"This pink cell lies outside the tubules. It makes testosterone.","words":"interstitial"},
+  {"name":"Spermatogonium","at":"Testis/Spermatogonium","core":1,"clue":"A round dark nucleus rests against the basement membrane.","words":"spermatogonia"},
+  {"name":"Primary spermatocyte","at":"Testis/Primary spermatocyte","core":1,"clue":"This is the largest of the germ cells, with coarse, threadlike chromatin."},
+  {"name":"Round spermatid","at":"Testis/Round spermatid","core":1,"clue":"This small, even nucleus lies closer to the lumen than the large germ cells."},
+  {"name":"Elongating spermatid","at":"Testis/Elongating spermatid","clue":"The nucleus is narrow, dark and pointed, close to the lumen."},
+  {"name":"Peritubular myoid cell","at":"Testis/Peritubular myoid layer","clue":"Flat nuclei wrap around the outside of the tubule."}
+]},
+{"area":"Male reproductive","ring":1,"wrong":["Psammoma body","Colloid","Keratin pearl","Brain sand (corpora arenacea)"],"near":["Prostate"],"items":[
+  {"name":"Corpora amylacea","at":"Prostate/Corpus amylaceum","core":1,"clue":"A smooth pink ball lies in the lumen of the gland. These become more common with age.","words":"corpus amylaceum"}
+]},
+{"area":"Male reproductive","ring":1,"wrong":["Motile cilia","Brush border","Keratin","Mucin"],"near":["Epididymis"],"items":[
+  {"name":"Stereocilia","at":"Epididymis/Stereocilia","core":1,"clue":"Long, fine tufts that do not beat reach from the cells into the lumen."}
+]},
+{"area":"Musculoskeletal","ask":"What kind of muscle is this?","wrong":["Cardiac muscle","Smooth muscle","Tendon"],"items":[
+  {"name":"Skeletal muscle","at":["skeletal-muscle","muscle-fibers-cut-across"],"core":1,"clue":"Thick pink fibers have their nuclei at the very edge.","words":"striated voluntary"}
+]},
+{"area":"Musculoskeletal","ask":"What tissue or structure is this?","wrong":["Elastic cartilage","Tendon"],"items":[
+  {"name":"Articular cartilage","at":"articular-cartilage","core":1,"clue":"Smooth purple matrix ends at a free surface. Deeper in, small cells stand in columns.","words":"hyaline"},
+  {"name":"Compact bone","at":["osteon","cortical-bone"],"core":1,"clue":"Vascular canals run through dense pink matrix.","words":"cortical osteon lamellar"},
+  {"name":"Intervertebral disc","at":"intervertebral-disc","core":1,"clue":"A soft pale center lies inside fibrous rings, between two blocks of spongy bone."},
+  {"name":"Meniscus","at":"meniscus","core":1,"clue":"A pink fibrous wedge reaches in between two purple joint surfaces.","words":"fibrocartilage"},
+  {"name":"Synovial membrane","at":"synovial-membrane","clue":"Small villi with plump surface cells project into a clear joint space.","words":"synovium"},
+  {"name":"Enthesis","at":"enthesis","clue":"Dense collagen passes through a zone of purple matrix into bone.","words":"ligament tendon insertion"}
+]},
+{"area":"Musculoskeletal","ring":1,"wrong":["Megakaryocyte"],"near":["Compact bone","Articular cartilage"],"items":[
+  {"name":"Osteoclast","at":"Bone/Osteoclast","core":1,"clue":"A large cell with several nuclei sits in a shallow pit on the bone."},
+  {"name":"Osteoblast","at":"Bone/Osteoblasts","core":1,"clue":"A row of plump cells lines the surface of the bone and lays down matrix."},
+  {"name":"Osteocyte","at":["Bone/Osteocyte","Rib/Cortical osteocyte"],"core":1,"clue":"This small cell is enclosed in a space within the bone."},
+  {"name":"Bone lining cell","at":"Bone/Bone lining cells","clue":"A very flat nucleus covers a resting surface."},
+  {"name":"Chondrocyte","at":"Knee/Chondrocyte","core":1,"clue":"Cells are stacked in columns in smooth purple matrix.","words":"cartilage cell"}
+]},
+{"area":"Musculoskeletal","ring":1,"wrong":["Volkmann canal","Osteocyte lacuna","Resorption pit","Marrow sinusoid"],"near":["Compact bone"],"items":[
+  {"name":"Haversian canal","at":"Bone/Haversian canal","core":1,"clue":"Vessels run through this channel, in the middle of many rings of lamellae.","words":"osteon central"}
+]},
+{"area":"Musculoskeletal","ask":"What structure is at the center?","wrong":["Golgi tendon organ","Pacinian corpuscle","Nerve fascicle","Muscular artery"],"near":["Skeletal muscle"],"items":[
+  {"name":"Muscle spindle","at":["muscle-spindle","muscle-spindle-cut-across"],"core":1,"clue":"A capsule encloses a few very thin fibers in fluid. It senses stretch.","words":"intrafusal"}
+]},
+{"area":"Musculoskeletal","ring":1,"wrong":["Perineurium","Periosteum"],"near":["Skeletal muscle"],"items":[
+  {"name":"Epimysium","at":"Vastus lateralis, cut across/Epimysium","core":1,"clue":"Dense connective tissue surrounds the whole muscle."},
+  {"name":"Perimysium","at":"Vastus lateralis, cut across/Perimysium","core":1,"clue":"Connective tissue separates one bundle of fibers from the next."},
+  {"name":"Endomysium","at":"Vastus lateralis, cut across/Endomysium","core":1,"clue":"A delicate layer lies between single fibers."}
+]},
+{"area":"Musculoskeletal","ring":1,"wrong":["Dura mater"],"near":["Intervertebral disc"],"items":[
+  {"name":"Nucleus pulposus","at":"Spine/Nucleus pulposus","core":1,"clue":"This is the soft, gel-like center of the disc."},
+  {"name":"Annulus fibrosus","at":"Spine/Annulus fibrosus","core":1,"clue":"Layers of collagen form rings around the center of the disc.","words":"anulus"},
+  {"name":"Cartilaginous endplate","at":"Spine/Cartilaginous endplate","clue":"A thin purple plate separates the disc from the vertebra.","words":"end plate"},
+  {"name":"Ligamentum flavum","at":"Spine/Ligamentum flavum","clue":"This broad band is rich in elastin. It joins the laminae behind the spinal canal."}
+]},
+{"area":"Nervous","ask":"What tissue or structure is this?","items":[
+  {"name":"Cerebral cortex","at":"cortical-layers","core":1,"clue":"Neurons are arranged in six layers beneath the pia.","words":"neocortex"},
+  {"name":"Cerebellum","at":["cerebellum","cerebellar-vermis"],"core":1,"clue":"Thin, closely packed folds branch from a white core, like a tree.","words":"cerebellar folia vermis"},
+  {"name":"Hippocampus","at":"hippocampus","core":1,"clue":"Two curled bands of neurons interlock.","words":"Ammon horn dentate gyrus"},
+  {"name":"Dorsal root ganglion","at":"dorsal-root-ganglion","core":1,"clue":"Large round nerve cells with central nuclei lie in clusters beside bundles of fibers.","words":"DRG sensory spinal"},
+  {"name":"Sympathetic ganglion","at":"sympathetic-ganglion","core":1,"clue":"Nerve cells of medium size are scattered among fibers. Many of their nuclei are off center.","words":"autonomic"},
+  {"name":"Choroid plexus","at":"choroid-plexus","core":1,"clue":"Cuboidal cells cover small fronds with capillaries in their cores. They make cerebrospinal fluid."},
+  {"name":"Peripheral nerve","at":"peripheral-nerve","core":1,"clue":"Wavy fibers run side by side, with long thin nuclei between them."},
+  {"name":"Substantia nigra","at":"substantia-nigra","core":1,"clue":"Large nerve cells are filled with coarse brown pigment.","words":"pars compacta midbrain dopaminergic"}
+]},
+{"area":"Nervous","ask":"Which level of the brainstem or cord is this?","items":[
+  {"name":"Midbrain","at":"midbrain","core":1,"clue":"A narrow canal lies near the back. Two thick limbs project from the front.","words":"mesencephalon"},
+  {"name":"Pons","at":"pons-cut-across","core":1,"clue":"Bands of transverse fibers fill a broad base."},
+  {"name":"Medulla oblongata","at":"medulla-at-the-olive","core":1,"clue":"A crumpled ribbon of gray matter lies on each side.","words":"brainstem olive"},
+  {"name":"Cervical cord","at":"cervical-spinal-cord","core":1,"clue":"The cord is wide and oval. Long roots join a ganglion on each side.","words":"spinal cord"},
+  {"name":"Thoracic cord","at":"thoracic-cord","core":1,"clue":"The horns are slender. A small extra horn points sideways.","words":"spinal cord"},
+  {"name":"Lumbar cord","at":"lumbar-enlargement","core":1,"clue":"The cord is round. Its front horns are very broad.","words":"spinal cord"},
+  {"name":"Sacral cord","at":"sacral-cord-in-its-dural-sac","clue":"Gray matter fills most of a small cord. Many nerve roots surround it.","words":"spinal cord"}
+]},
+{"area":"Nervous","ring":1,"wrong":["Substantia nigra","Crus cerebri"],"near":["Midbrain","Pons","Medulla oblongata"],"items":[
+  {"name":"Red nucleus","at":"Midbrain/Red nucleus","core":1,"clue":"This large round mass lies beside the midline. Fibers from the cerebellum end here."},
+  {"name":"Superior colliculus","at":"Midbrain/Superior colliculus","clue":"Layers of cells and fibers form a roof over the aqueduct. They help to steer the eyes.","words":"tectum"},
+  {"name":"Medial lemniscus","at":["Midbrain/Medial lemniscus","Medulla oblongata/Medial lemniscus"],"clue":"This bundle carries touch and position sense up to the thalamus."},
+  {"name":"Inferior olivary nucleus","at":"Medulla oblongata/Inferior olivary nucleus","core":1,"clue":"This folded ribbon of neurons is open toward the midline.","words":"olive"},
+  {"name":"Medial longitudinal fasciculus","at":"Medulla oblongata/Medial longitudinal fasciculus","clue":"This slim bundle next to the midline links the nuclei that move the eyes.","words":"MLF"},
+  {"name":"Facial nucleus","at":"Pons/Facial nucleus","clue":"Its fibers loop around another nucleus before they leave the brainstem.","words":"CN VII"},
+  {"name":"Abducens nucleus","at":"Pons/Abducens nucleus","clue":"Fibers of another cranial nerve loop around it. It moves the eye outward.","words":"CN VI"}
+]},
+{"area":"Nervous","ring":1,"wrong":["Spinothalamic tract"],"near":["Cervical cord"],"items":[
+  {"name":"Gracile fasciculus","at":"Cervical spinal cord/Gracile fasciculus","core":1,"clue":"This column next to the midline carries touch and position sense from the leg.","words":"fasciculus gracilis dorsal column"},
+  {"name":"Cuneate fasciculus","at":"Cervical spinal cord/Cuneate fasciculus","core":1,"clue":"This wedge of fibers carries touch and position sense from the arm.","words":"fasciculus cuneatus dorsal column"},
+  {"name":"Lateral corticospinal tract","at":"Cervical spinal cord/Lateral corticospinal tract","core":1,"clue":"These crossed fibers carry commands for voluntary movement down the cord.","words":"pyramidal"},
+  {"name":"Dorsal root","at":"Cervical spinal cord/Dorsal root","core":1,"clue":"Sensory fibers run here from the ganglion to the cord.","words":"posterior"},
+  {"name":"Ventral root","at":"Cervical spinal cord/Ventral root","core":1,"clue":"Motor fibers run here from the cord. They pass the ganglion without entering it.","words":"anterior"},
+  {"name":"Substantia gelatinosa","at":"Cervical spinal cord/Substantia gelatinosa","clue":"A pale cap of small neurons covers the tip of the dorsal horn.","words":"lamina II"},
+  {"name":"Central canal","at":"Cervical spinal cord/Central canal","core":1,"clue":"A narrow channel lined by ependyma runs through the gray matter."},
+  {"name":"Anterior white commissure","at":"Cervical spinal cord/Anterior white commissure","clue":"Pain and temperature fibers cross the midline here.","words":"ventral"}
+]},
+{"area":"Nervous","ring":1,"wrong":["Putamen","Thalamus"],"items":[
+  {"name":"Caudate nucleus","at":"Brain/Caudate nucleus","core":1,"clue":"This gray mass bulges into the lateral ventricle.","words":"striatum basal ganglia"},
+  {"name":"Internal capsule","at":"Brain/Internal capsule","core":1,"clue":"This band of white matter runs between the deep gray nuclei."},
+  {"name":"Corpus callosum","at":"Brain/Corpus callosum","core":1,"clue":"This thick arch of fibers joins the two hemispheres."},
+  {"name":"Fornix","at":"Brain/Fornix","clue":"This slender arch of fibers carries the output of the hippocampus."},
+  {"name":"Cerebral aqueduct","at":"Brain/Cerebral aqueduct","core":1,"clue":"This narrow channel joins two of the ventricles.","words":"Sylvius"},
+  {"name":"Fourth ventricle","at":["Brain/Fourth ventricle","Brainstem/Fourth ventricle"],"core":1,"clue":"This space lies between the brainstem and the cerebellum."},
+  {"name":"Optic chiasm","at":"Brain/Optic chiasm","clue":"Fibers from the inner half of each retina cross here."},
+  {"name":"Mammillary body","at":"Hypothalamus/Mammillary body","clue":"This small round bump lies under the hypothalamus. Thiamine deficiency damages it."}
+]},
+{"area":"Nervous","ring":1,"wrong":["Oligodendrocyte","Ependymal cell"],"items":[
+  {"name":"Purkinje cell","at":"Cerebellum/Purkinje cell","core":1,"clue":"Large flask-shaped cells stand in a single row above many small dark nuclei.","near":["Cerebellum"]},
+  {"name":"Motor neuron","at":"Spinal cord/Motor neuron","core":1,"clue":"This large, star-shaped cell with a pale nucleus lies in the ventral horn.","words":"anterior horn cell"},
+  {"name":"Sensory ganglion cell","at":"Dorsal root ganglion/Ganglion cell","core":1,"clue":"This large round cell with a central nucleus sits within a ring of small ones.","words":"pseudounipolar neuron dorsal root","near":["Dorsal root ganglion"]},
+  {"name":"Satellite cell","at":"Dorsal root ganglion/Satellite cell","core":1,"clue":"A small flat nucleus hugs the outside of a large nerve cell.","words":"glia","near":["Dorsal root ganglion"]},
+  {"name":"Pyramidal neuron","at":["Hippocampus/CA1 · pyramidal neuron","Hippocampus/CA3 · pyramidal neuron"],"core":1,"clue":"These cell bodies taper to a point, where the main dendrite begins.","words":"CA1 CA3","near":["Hippocampus"]},
+  {"name":"Betz cell","at":"Cerebrum/Betz cell","clue":"This giant cell in layer V of the motor cortex sends its axon down the cord.","near":["Pyramidal neuron","Cerebral cortex"]}
+]},
+{"area":"Nervous","ring":1,"wrong":["Epineurium"],"near":["Peripheral nerve"],"items":[
+  {"name":"Perineurium","at":"Heel fat pad/Perineurium","core":1,"clue":"Flat cells form a thin sleeve around a single bundle of fibers."},
+  {"name":"Endoneurium","at":"Tibial nerve/Endoneurium","clue":"Fine connective tissue lies between single fibers."},
+  {"name":"Myelin sheath","at":"Tibial nerve/Myelin sheath","core":1,"clue":"Lipid once filled this pale ring. It dissolved when the tissue was processed."},
+  {"name":"Axon","at":"Tibial nerve/Axon","core":1,"clue":"This small pink dot lies in the middle of a pale ring."},
+  {"name":"Schwann cell","at":"Tibial nerve/Schwann cell nucleus","core":1,"clue":"A dark nucleus lies against the outside of a pale ring.","words":"neurilemma"}
+]},
+{"area":"Nervous","ring":1,"wrong":["Ependyma","Choroid plexus"],"items":[
+  {"name":"Arachnoid mater","at":["Head/Arachnoid mater","Spinal canal/Spinal arachnoid mater"],"core":1,"clue":"Several layers of flat cells border a fluid-filled space. Thin strands cross it from here.","words":"meninges"},
+  {"name":"Pia mater","at":["Cerebral cortex/Cerebral pia mater","Cerebellum/Cerebellar pia mater"],"core":1,"clue":"A single thin layer clings to the surface of the brain.","words":"meninges"},
+  {"name":"Dura mater","at":[[-18.5,10.98,8000,0,-1,"Dura mater"]],"core":1,"clue":"A thick band of dense collagen lies beneath the skull.","words":"meninges"}
+]},
+{"area":"Oral cavity","ask":"What tissue or organ is this?","wrong":["Pancreas","Brunner glands"],"items":[
+  {"name":"Parotid gland","at":"parotid-gland","core":1,"clue":"All the acini are dark and serous. Fat cells lie among them.","words":"salivary"},
+  {"name":"Submandibular gland","at":"submandibular-gland","core":1,"clue":"Most acini are dark and serous. A few are pale and mucous.","words":"salivary"},
+  {"name":"Sublingual gland","at":"sublingual-gland","core":1,"clue":"Nearly all the acini are pale and mucous.","words":"salivary"}
+]},
+{"area":"Oral cavity","ring":1,"wrong":["Foliate papillae","Lingual tonsil"],"near":["Tongue"],"items":[
+  {"name":"Filiform papillae","at":[[-59.9,160.342,3600,1,-1,"Filiform papilla · core"]],"core":1,"clue":"These pointed cones are tipped with keratin. They have no taste buds."},
+  {"name":"Fungiform papilla","at":"fungiform-papilla","tissue":"Fungiform papilla · epithelium","core":1,"clue":"This rounded, mushroom-shaped bump has a thin lining and a vascular core."},
+  {"name":"Circumvallate papilla","at":"circumvallate-papilla","tissue":"Circumvallate papilla · core","core":1,"clue":"This broad, flat-topped mound is sunk in a trench.","words":"vallate"}
+]},
+{"area":"Oral cavity","ring":1,"wrong":["Hassall corpuscle","Meissner corpuscle","Mucous acinus","Hair papilla"],"near":["Circumvallate papilla","Tongue"],"items":[
+  {"name":"Taste bud","at":"taste-buds","tissue":"Taste bud","core":1,"clue":"A barrel of long pale cells in the epithelium opens through a small pore.","words":"gustatory"}
+]},
+{"area":"Oral cavity","ring":1,"wrong":["Serous acinus","Islet of Langerhans"],"near":["Parotid gland","Submandibular gland","Sublingual gland"],"items":[
+  {"name":"Serous demilune","at":"Sublingual gland/Serous demilune","core":1,"clue":"A crescent of dark cells caps a pale unit.","words":"crescent"},
+  {"name":"Striated duct","at":"Parotid gland/Striated duct","core":1,"clue":"Tall pink cells line an open lumen between the acini. They take sodium back from saliva.","words":"salivary"},
+  {"name":"Intercalated duct","at":"Parotid gland/Intercalated duct","clue":"Low cuboidal cells line the narrowest channel in the gland.","words":"salivary"},
+  {"name":"Mucous acinus","at":"Submandibular gland/Mucous acinus","core":1,"clue":"Pale, foamy cells have flat nuclei pressed to the base."}
+]},
+{"area":"Oral cavity","ask":"What tissue or organ is this?","wrong":["Epiglottis"],"items":[
+  {"name":"Tooth root","at":"root-of-a-tooth","core":1,"clue":"A canal of pulp runs through dentin. A thin ligament holds it in the bone.","words":"pulp dentin"},
+  {"name":"Gum (gingiva)","at":"gum","clue":"Thick epithelium turns over a free edge beside a tooth."},
+  {"name":"Lip","at":"red-of-the-lip","clue":"Thin keratin covers thick epithelium. Tall papillae bring capillaries close to the surface.","words":"vermilion"},
+  {"name":"Tongue","at":"tongue","core":1,"clue":"Muscle bundles run in three directions between fat and small glands."},
+  {"name":"Soft palate","at":"soft-palate","clue":"An oral lining below and a respiratory lining above cover muscle and mucous glands."}
+]},
+{"area":"Oral cavity","ring":1,"wrong":["Ameloblasts","Cementocytes","Osteoblast"],"near":["Tooth root"],"items":[
+  {"name":"Odontoblasts","at":"Upper central incisor/Odontoblast layer","core":1,"clue":"A row of tall cells lines the edge of the pulp and lays down dentin."},
+  {"name":"Epithelial rest of Malassez","at":"Periodontium/Epithelial rest of Malassez","clue":"A small cluster of dark cells lies in the ligament that holds a tooth.","words":"periodontal ligament"}
+]},
+{"area":"Respiratory","ask":"What tissue or organ is this?","wrong":["Esophagus"],"items":[
+  {"name":"Trachea","at":"trachea","core":1,"clue":"A thick piece of cartilage lies beneath many glands and a ciliated lining.","words":"windpipe"},
+  {"name":"Bronchus","at":"segmental-bronchus","core":1,"clue":"Separate plates of cartilage lie in the wall. Alveoli surround it."},
+  {"name":"Terminal bronchiole","at":"terminal-bronchiole","core":1,"clue":"Low, dome-shaped cells line a wall with muscle and no cartilage. No alveoli open into it."},
+  {"name":"Respiratory bronchiole","at":"respiratory-bronchiole","core":1,"clue":"Alveoli open through gaps in the wall."},
+  {"name":"Alveolar duct","at":"alveolar-duct","clue":"Air sacs open along both sides. Small knobs of muscle mark their rims."},
+  {"name":"Vocal fold","at":"vocal-fold","core":1,"clue":"Squamous epithelium covers a loose pale layer, then a ligament and muscle.","words":"vocal cord larynx glottis"},
+  {"name":"Epiglottis","at":"epiglottis","core":1,"clue":"A plate of cartilage lies between two squamous linings."}
+]},
+{"area":"Respiratory","ring":1,"wrong":["Club cell","Mast cell","Endothelial cell"],"items":[
+  {"name":"Type I pneumocyte","at":"Lung/Type I pneumocyte","core":1,"clue":"This very flat cell has a thin dark nucleus. Cells like it line most of the air space.","words":"type 1 alveolar cell"},
+  {"name":"Type II pneumocyte","at":"Lung/Type II pneumocyte","core":1,"clue":"This plump, rounded cell lies at the corner of an air space. It makes surfactant.","words":"type 2 alveolar cell"},
+  {"name":"Alveolar macrophage","at":[[-90.3315,429.9411,160,0,-1,"Alveolar macrophage"]],"core":1,"clue":"This round cell lies free in the air space, full of dark carbon.","words":"dust cell"}
+]},
+{"area":"Respiratory","ring":1,"wrong":["Type I pneumocyte","Lymphatic vessel","Arteriole","Alveolar macrophage"],"items":[
+  {"name":"Alveolar capillary","at":"Lung/Alveolar capillary","core":1,"clue":"A narrow tube with a red cell lies inside the septum."}
+]},
+{"area":"Respiratory","ring":1,"wrong":["Type II pneumocyte","Ciliated cell","Paneth cell"],"near":["Trachea","Terminal bronchiole"],"items":[
+  {"name":"Club cell","at":["Terminal bronchiole/Club cell","Bronchiole in cross section/Club cell"],"core":1,"clue":"A dome-shaped cell without cilia bulges into a small airway.","words":"Clara"},
+  {"name":"Goblet cell","at":"Trachea/Goblet cell","core":1,"clue":"A pale column of mucin interrupts the row of cilia.","words":"mucous"},
+  {"name":"Basal cell","at":"Trachea/Basal cell","clue":"A small round nucleus lies in the lowest row. This cell can replace the others."}
+]},
+{"area":"Respiratory","ask":"What kind of epithelium is this?","wrong":["Stratified squamous epithelium","Simple columnar epithelium","Urothelium","Simple cuboidal epithelium"],"near":["Trachea"],"items":[
+  {"name":"Pseudostratified ciliated epithelium","at":"respiratory-epithelium","core":1,"clue":"Nuclei lie at several levels, but every cell touches the basement membrane. Fine hairs cover the surface.","words":"respiratory columnar"}
+]},
+{"area":"Respiratory","ring":1,"wrong":["Hyaline cartilage","Fibrocartilage","Compact bone","Tendon"],"near":["Epiglottis"],"items":[
+  {"name":"Elastic cartilage","at":"Epiglottis/Elastic cartilage","core":1,"clue":"Crowded cells lie in purple matrix with fine fibers. This tissue bends and springs back."}
+]},
+{"area":"Skin","ask":"What kind of skin is this?","wrong":["Scalp","Lip","Eyelid"],"items":[
+  {"name":"Thick skin (palm or sole)","at":["skin-of-the-palm","skin-of-the-heel"],"core":1,"clue":"A broad layer of compact keratin covers the epidermis. There are no hairs.","words":"heel acral glabrous"},
+  {"name":"Thin skin","at":"skin","core":1,"clue":"The epidermis is only a few cells deep, under a little loose keratin.","words":"thigh"}
+]},
+{"area":"Skin","ask":"What kind of skin is this?","wrong":["Thick skin (palm or sole)","Nipple","Lip"],"near":["Thin skin"],"items":[
+  {"name":"Scalp","at":"scalp","core":1,"clue":"Many thick hair follicles reach down to the fat."},
+  {"name":"Axillary skin","at":"axillary-skin","clue":"Coarse hairs cross the dermis. Large pale clusters of glands lie at the edge of the fat.","words":"armpit axilla"}
+]},
+{"area":"Skin","ring":1,"wrong":["Muscle spindle","Hassall corpuscle","Golgi tendon organ"],"items":[
+  {"name":"Meissner corpuscle","at":"meissner-corpuscle","tissue":"Meissner corpuscle","core":1,"clue":"A stack of flat cells fills a dermal papilla. It senses light touch.","words":"tactile"},
+  {"name":"Pacinian corpuscle","at":"pacinian-corpuscle","tissue":"Pacinian corpuscle","core":1,"clue":"Many thin layers surround one axon, like an onion. It senses vibration.","words":"lamellar lamellated"}
+]},
+{"area":"Skin","ring":1,"wrong":["Mucous acinus","Brunner glands"],"items":[
+  {"name":"Sebaceous gland","at":"sebaceous-gland","tissue":"Sebocyte","core":1,"clue":"Lobules of pale, foamy cells open beside a hair.","words":"sebocyte oil"},
+  {"name":"Eccrine sweat gland","at":[[95.7362,1750.5494,280,0,-1,"Eccrine clear cell"]],"core":1,"clue":"This small coil of clear and dark cells lies deep in the dermis.","words":"merocrine"},
+  {"name":"Apocrine sweat gland","at":"apocrine-gland","tissue":"Apocrine gland · lumen","core":1,"clue":"Wide lumens are lined by pink cells with small snouts.","words":"axilla"},
+  {"name":"Eccrine duct","at":"eccrine-duct","tissue":"Eccrine duct","clue":"Two layers of small dark cells surround a narrow lumen.","words":"sweat"}
+]},
+{"area":"Skin","ring":1,"wrong":["Stratum basale"],"near":["Thick skin (palm or sole)","Thin skin"],"items":[
+  {"name":"Stratum corneum","at":"Skin/Stratum corneum","core":1,"clue":"Flat pink layers of keratin have lost their nuclei.","words":"horny cornified layer"},
+  {"name":"Stratum lucidum","at":"Skin/Stratum lucidum","core":1,"clue":"This thin, clear band is found only in the skin of the palm and sole.","words":"clear layer"},
+  {"name":"Stratum granulosum","at":"granular-layer","tissue":"Stratum granulosum","core":1,"clue":"Flattened cells hold coarse, dark purple grains.","words":"granular layer"},
+  {"name":"Stratum spinosum","at":"Skin/Stratum spinosum","core":1,"clue":"Fine bridges join these many-sided cells.","words":"prickle cell spinous layer"}
+]},
+{"area":"Skin","ring":1,"near":["Scalp"],"items":[
+  {"name":"Hair matrix","at":"Skin/Hair matrix","core":1,"clue":"Crowded dark cells at the base of the follicle divide and move upward.","words":"bulb"},
+  {"name":"Hair papilla","at":"Skin/Dermal papilla","core":1,"clue":"Loose tissue with a capillary pushes up into the base of the follicle.","words":"dermal papilla bulb"},
+  {"name":"Inner root sheath","at":"Skin/Inner root sheath","core":1,"clue":"This narrow, bright pink layer lies next to the pigmented core."},
+  {"name":"Outer root sheath","at":"Skin/Outer root sheath","core":1,"clue":"Several layers of pale cells continue down from the epidermis."},
+  {"name":"Hair shaft","at":"Skin/Hair shaft","core":1,"clue":"This brown, keratinized core will leave the skin."},
+  {"name":"Connective tissue sheath","at":"Skin/Connective tissue sheath","clue":"Thin collagen and flat nuclei wrap the outside of the follicle."},
+  {"name":"Arrector pili muscle","at":"Skin/Arrector pili muscle","core":1,"clue":"This slanting pink band pulls the follicle upright in the cold.","words":"piloerector"}
+]},
+{"area":"Skin","ring":1,"wrong":["Subcutis","Stratum basale","Fascia"],"near":["Thin skin","Thick skin (palm or sole)"],"items":[
+  {"name":"Papillary dermis","at":"Skin/Papillary dermis","core":1,"clue":"Fine, loose collagen lies directly beneath the epidermis."},
+  {"name":"Reticular dermis","at":"Skin/Reticular dermis","core":1,"clue":"Thick bundles of collagen run in many directions, next to the fat."}
+]},
+{"area":"Skin","ring":1,"wrong":["Merkel cell","Langerhans cell","Basal keratinocyte","Mast cell"],"near":["Thin skin"],"items":[
+  {"name":"Melanocyte","at":"melanocyte","tissue":"Melanocyte","core":1,"clue":"A round nucleus with a clear halo sits in the lowest row. It passes pigment to its neighbors."}
+]},
+{"area":"Special senses","ask":"What tissue or structure is this?","wrong":["Conjunctiva","Sclera"],"items":[
+  {"name":"Retina","at":"retina","core":1,"clue":"Two dense bands of nuclei lie between pale layers, next to a thin brown one.","words":"eye"},
+  {"name":"Cornea","at":"cornea","core":1,"clue":"A clear, even stroma without vessels lies between two linings.","words":"eye"},
+  {"name":"Ciliary body","at":"ciliary-body","core":1,"clue":"Thin folded processes with a brown layer project from a wedge of muscle. They make aqueous humor.","words":"eye ciliary processes"},
+  {"name":"Optic disc","at":"optic-disc","core":1,"clue":"Fibers gather here and leave the eye through a gap in its wall.","words":"optic nerve head blind spot papilla"},
+  {"name":"Lens","at":"lens","clue":"One row of cells covers the front of a smooth pink body. Fine threads hold it in place.","words":"eye"}
+]},
+{"area":"Special senses","ask":"What tissue or organ is this?","wrong":["Lip","Nipple","Gum (gingiva)"],"items":[
+  {"name":"Eyelid","at":"eyelid","core":1,"clue":"Skin covers one side and a moist lining the other. A row of pale glands fills the firm plate between them.","words":"tarsal plate Meibomian"}
+]},
+{"area":"Special senses","ring":1,"wrong":["Inner nuclear layer","Choroid"],"near":["Retina"],"items":[
+  {"name":"Rods and cones","at":"Retina/Photoreceptor segments","core":1,"clue":"This pale, finely striped layer detects light.","words":"photoreceptor outer segments"},
+  {"name":"Retinal pigment epithelium","at":"Retina/Retinal pigment epithelium","core":1,"clue":"One row of cuboidal cells is dark brown with melanin.","words":"RPE"},
+  {"name":"Ganglion cell layer","at":"Retina/Ganglion cell layer","core":1,"clue":"Large neurons are scattered near the inner surface. Their axons form the optic nerve."}
+]},
+{"area":"Special senses","ring":1,"wrong":["Lens capsule"],"near":["Cornea"],"items":[
+  {"name":"Corneal epithelium","at":"Eye/Corneal epithelium","core":1,"clue":"Several layers of cells end in a smooth surface without keratin."},
+  {"name":"Bowman layer","at":"Eye/Bowman's layer","clue":"This smooth pink band without nuclei lies just beneath the surface layers.","words":"anterior limiting membrane"},
+  {"name":"Descemet membrane","at":"Eye/Descemet's membrane","clue":"This smooth pink band lies just in front of the innermost row of cells.","words":"posterior limiting"},
+  {"name":"Corneal endothelium","at":"Eye/Corneal endothelium","core":1,"clue":"One row of flat cells faces the anterior chamber. It pumps water out."},
+  {"name":"Keratocyte","at":"Eye/Keratocyte","clue":"A thin dark nucleus lies flat between sheets of collagen.","words":"fibroblast stroma"}
+]},
+{"area":"Special senses","ring":1,"wrong":["Ciliary muscle","Iris stroma","Zonular fibers"],"items":[
+  {"name":"Canal of Schlemm","at":"Eye/Schlemm's canal","core":1,"clue":"Aqueous humor drains into this slit-like channel.","words":"scleral venous sinus"},
+  {"name":"Trabecular meshwork","at":"Eye/Trabecular meshwork","core":1,"clue":"Fine crossing beams form a sieve at the angle of the eye."}
+]},
+{"area":"Special senses","ask":"What tissue or structure is this?","wrong":["Taste bud","Olfactory mucosa"],"near":["Cochlea"],"items":[
+  {"name":"Organ of Corti","at":"organ-of-corti","core":1,"clue":"Cells with short hairs stand on a membrane, around a small triangular tunnel.","words":"spiral organ hearing"},
+  {"name":"Crista ampullaris","at":"crista-ampullaris","clue":"A tall jelly stands on top of a ridge. It senses rotation of the head.","words":"semicircular canal cupula"},
+  {"name":"Macula of the utricle","at":"macula-of-the-utricle","clue":"A flat sheet of cells carries a jelly weighted with crystals. It senses gravity.","words":"otolith otoconia saccule vestibule"}
+]},
+{"area":"Special senses","ask":"What tissue or structure is this?","wrong":["Semicircular canal","Middle ear","Nasal cavity"],"items":[
+  {"name":"Cochlea","at":"cochlea","core":1,"clue":"A tube in bone winds around a central core, so each turn is cut twice.","words":"inner ear"}
+]},
+{"area":"Special senses","ring":1,"near":["Cochlea","Organ of Corti"],"items":[
+  {"name":"Inner hair cell","at":"Cochlea/Inner hair cell","core":1,"clue":"One cell stands by itself beside the tunnel. Most fibers of the auditory nerve begin here."},
+  {"name":"Outer hair cell","at":"Cochlea/Outer hair cell","core":1,"clue":"Three of these stand in a row beyond the tunnel. They amplify sound."},
+  {"name":"Tectorial membrane","at":"Cochlea/Tectorial membrane","core":1,"clue":"This pale, jelly-like flap lies over the sensory cells."},
+  {"name":"Basilar membrane","at":"Cochlea/Basilar membrane","core":1,"clue":"This pink sheet carries the sensory cells and moves with sound."},
+  {"name":"Vestibular (Reissner) membrane","at":"Cochlea/Vestibular membrane","core":1,"clue":"This very thin partition separates two of the fluid spaces."},
+  {"name":"Stria vascularis","at":"Cochlea/Stria vascularis","core":1,"clue":"This layered lining has capillaries of its own. It makes endolymph."},
+  {"name":"Spiral ganglion cell","at":"Cochlea/Spiral ganglion cell","clue":"Nerve cells lie in a canal in the bony core. Their fibers reach the sensory cells.","words":"auditory neuron"}
+]},
+{"area":"Special senses","ask":"What tissue is this?","wrong":["Respiratory mucosa","Oral mucosa","Conjunctiva","Esophagus"],"items":[
+  {"name":"Olfactory mucosa","at":["olfactory-mucosa","olfactory-epithelium"],"core":1,"clue":"A tall epithelium without goblet cells lies over glands and bundles of nerve fibers.","words":"smell olfactory epithelium"}
+]},
+{"area":"Urinary","ask":"What tissue or organ is this?","wrong":["Vas deferens","Fallopian tube","Urinary bladder"],"items":[
+  {"name":"Ureter","at":"ureter","core":1,"clue":"A folded lining lies inside a muscular tube."},
+  {"name":"Renal papilla","at":"renal-papilla","clue":"The tip of a cone of parallel ducts projects into a cup.","words":"medulla kidney calyx"},
+  {"name":"Female urethra","at":"female-urethra","clue":"A narrow lumen runs between layers rich in thin-walled veins."}
+]},
+{"area":"Urinary","ask":"What kind of epithelium is this?","wrong":["Stratified squamous epithelium","Pseudostratified ciliated epithelium","Simple columnar epithelium","Simple cuboidal epithelium"],"near":["Ureter","Urinary bladder"],"items":[
+  {"name":"Urothelium","at":["urinary-bladder","urothelium-of-the-ureter"],"core":1,"clue":"Several layers of cells end in a row of large, rounded ones.","words":"transitional epithelium"}
+]},
+{"area":"Urinary","ask":"What structure is at the center?","wrong":["Islet of Langerhans","Choroid plexus","Zona glomerulosa","Primary follicle"],"items":[
+  {"name":"Glomerulus","at":"glomerulus","core":1,"clue":"A tuft of capillaries hangs in a clear space.","words":"renal corpuscle"}
+]},
+{"area":"Urinary","ring":1,"wrong":["Podocyte"],"near":["Glomerulus"],"items":[
+  {"name":"Macula densa","at":"Kidney/Macula densa","core":1,"clue":"Nuclei crowd together on the side of the tubule that faces the vessels.","words":"juxtaglomerular apparatus"},
+  {"name":"Juxtaglomerular cells","at":"Kidney/Juxtaglomerular cells","core":1,"clue":"Plump cells in the wall of the arteriole make renin.","words":"granular JG"},
+  {"name":"Mesangium","at":"Kidney/Mesangium","core":1,"clue":"Cells and matrix lie between the capillary loops.","words":"mesangial cell"},
+  {"name":"Bowman capsule","at":"Kidney/Bowman's capsule","core":1,"clue":"Flat cells form the outer wall around the urinary space.","words":"parietal layer"},
+  {"name":"Extraglomerular mesangium","at":"Kidney/Extraglomerular mesangium","clue":"Small cells fill the gap between the two arterioles.","words":"lacis cells","near":["Mesangium"]}
+]},
+{"area":"Urinary","ring":1,"items":[
+  {"name":"Proximal convoluted tubule","at":"Kidney/Proximal tubule","core":1,"clue":"Tall, bright pink cells with a brush border leave a small lumen.","words":"PCT"},
+  {"name":"Distal convoluted tubule","at":"Kidney/Distal tubule","core":1,"clue":"The cells are paler and lower than their neighbors, and the lumen is clear and wide.","words":"DCT"},
+  {"name":"Thick ascending limb","at":"Kidney/Thick ascending limb","core":1,"clue":"Cuboidal pink cells line a straight tube in the medulla. It pumps out salt.","words":"TAL loop of Henle"},
+  {"name":"Thin limb of the loop of Henle","at":["Kidney/Thin descending limb","Kidney/Thin ascending limb"],"core":1,"clue":"Very flat cells line a straight tube. There are no red cells inside.","words":"thin descending ascending"},
+  {"name":"Collecting duct","at":"Kidney/Collecting duct","core":1,"clue":"Pale cuboidal cells line a wide, straight tube that leads to the papilla."},
+  {"name":"Vasa recta","at":"Kidney/Vasa recta","core":1,"clue":"Red cells fill this straight, thin-walled vessel."}
+]},
+{"area":"Urinary","ring":1,"wrong":["Goblet cell","Basal cell","Ciliated cell","Squamous cell"],"near":["Urothelium","Ureter","Urinary bladder"],"items":[
+  {"name":"Umbrella cell","at":["Urinary bladder/Bladder umbrella cells","Ureter/Umbrella cell"],"core":1,"clue":"A large cell with a rounded top covers several smaller ones."}
+]}
+],
+"words":{
+"Acute lymphoblastic leukemia":"ALL",
+"Acute tubular injury":"acute tubular necrosis ATN",
+"Adrenocortical adenoma":"adrenal cortical",
+"Amyloidosis":"amyloid AL",
+"Amyotrophic lateral sclerosis":"ALS motor neuron disease Lou Gehrig",
+"Aspergilloma":"fungus ball Aspergillus",
+"Aspergillosis":"Aspergillus",
+"Autoimmune gastritis":"pernicious anemia atrophic",
+"Benign prostatic hyperplasia":"BPH nodular",
+"Bile duct cell":"cholangiocyte",
+"Blastomycosis":"Blastomyces",
+"Burkitt lymphoma":"BL",
+"Candida esophagitis":"thrush candidiasis",
+"Candidiasis":"Candida",
+"Chemical (reactive) gastropathy":"NSAID bile reflux",
+"Coccidioidomycosis":"Coccidioides valley fever",
+"Congenital pulmonary airway malformation":"CPAM CCAM",
+"Creutzfeldt–Jakob disease":"CJD prion",
+"Cryptococcosis":"Cryptococcus",
+"Cryptosporidiosis":"Cryptosporidium",
+"Cutaneous T-cell lymphoma":"mycosis fungoides CTCL",
+"Cytomegalovirus esophagitis":"CMV",
+"Dermatofibrosarcoma protuberans":"DFSP",
+"Diffuse alveolar damage":"DAD ARDS",
+"Diffuse gastric carcinoma":"signet ring cell linitis plastica",
+"Diffuse large B-cell lymphoma":"DLBCL",
+"Ductal carcinoma in situ":"DCIS intraductal",
+"Emphysema":"COPD",
+"Endocervical adenocarcinoma in situ":"AIS",
+"Epidermal inclusion cyst":"epidermoid sebaceous",
+"Extranodal marginal zone lymphoma":"MALT MALToma",
+"Focal segmental glomerulosclerosis":"FSGS",
+"Gastrointestinal stromal tumor":"GIST",
+"Germ cell neoplasia in situ":"GCNIS ITGCN",
+"Granulomatosis with polyangiitis":"GPA Wegener",
+"Hashimoto thyroiditis":"chronic lymphocytic",
+"Healed myocardial infarct":"MI scar",
+"Hemophagocytic lymphohistiocytosis":"HLH",
+"Hepatic stellate cell":"Ito",
+"Hepatocellular carcinoma":"HCC hepatoma",
+"High-grade prostatic intraepithelial neoplasia":"HGPIN PIN",
+"Hippocampal sclerosis":"mesial temporal",
+"Huntington disease":"chorea",
+"Hypertrophic cardiomyopathy":"HCM HOCM",
+"Intradermal nevus":"mole melanocytic",
+"Intraductal papillary mucinous neoplasm":"IPMN",
+"Islet cell":"beta alpha endocrine pancreas",
+"Junctional nevus":"mole melanocytic",
+"Juvenile xanthogranuloma":"JXG",
+"Kikuchi disease":"Kikuchi–Fujimoto histiocytic necrotizing lymphadenitis",
+"Lichen planopilaris":"LPP",
+"Lobular carcinoma in situ":"LCIS",
+"Mucinous cystic neoplasm":"MCN",
+"Multiple sclerosis":"MS demyelinating plaque",
+"Myelodysplastic neoplasm":"MDS syndrome",
+"Myeloma cast nephropathy":"light chain",
+"NIFTP":"noninvasive follicular thyroid neoplasm with papillary-like nuclear features",
+"Organizing pneumonia":"BOOP COP",
+"Osteonecrosis":"avascular necrosis AVN",
+"Paget disease of bone":"osteitis deformans",
+"Polycystic kidney disease":"ADPKD",
+"Primary CNS lymphoma":"PCNSL",
+"Progressive multifocal leukoencephalopathy":"PML JC virus",
+"Pseudomembranous colitis":"Clostridioides difficile",
+"Sessile serrated lesion":"SSL SSA adenoma",
+"Small cell carcinoma":"SCLC oat",
+"Squamous cell carcinoma in situ":"Bowen disease SCCIS",
+"Steatotic liver disease":"fatty NASH MASH steatohepatitis",
+"Strongyloidiasis":"Strongyloides",
+"Subacute granulomatous thyroiditis":"de Quervain",
+"Tenosynovial giant cell tumor":"PVNS pigmented villonodular synovitis",
+"Thrombotic microangiopathy":"TMA TTP HUS",
+"Toxoplasmosis":"Toxoplasma",
+"Verruca vulgaris":"wart HPV",
+"Whipple disease":"Tropheryma",
+"Wilms tumor":"nephroblastoma",
+"Wilson disease":"hepatolenticular degeneration copper"
+}
+}

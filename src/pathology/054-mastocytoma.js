@@ -3,6 +3,7 @@ register([
     compareGroup:'mastocytosis',compareLabel:'Mastocytoma',stains:['tryptase'],
     aliases:'cutaneous mastocytosis skin solitary mast cell tumor tumour plaque nodule tryptase mastocytoma of the skin',
     summary:'A solitary plaque contains dense sheets of mast cells in the dermis. This form of cutaneous mastocytosis usually presents in infancy. Compare the flat macule in Systemic, a separate example with marrow involvement.',
+    quiz:{answer:'Cutaneous mastocytoma',tells:'mast',ask:['pigmented-macule','dermal-mast-cells','dermal-tryptase'],wrong:['Langerhans cell histiocytosis','Intradermal nevus','Juvenile xanthogranuloma','Cutaneous T-cell lymphoma'],alone:true},
     stops:[
       {id:'flank-skin',t:"Raised plaque",site:"Solitary cutaneous mastocytoma",x:157,y:692,w:13600,h:15000,pl:0,
         s:"On the left flank, trace the raised skin surface. The purple infiltrate expands the dermis and spares the fat beneath it. Compare the profile with Normal and Systemic."},

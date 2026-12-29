@@ -75,7 +75,8 @@ function placentalCases(){
     return {id,short,name:'Placenta '+id,type:'Conditions',system:'Female reproductive',sex:0,
       normalCase:'placenta',normalLabel:'Normal placenta',compareGroup:'pas',compareLabel:short,
       aliases:'placenta accreta spectrum PAS placental pathology pregnancy pregnant uterus gravid '+(deeper?'myometrial invasion uterine serosa':'normal placenta decidua chorionic villi umbilical cord'),
-      summary,stops:deeper?[wall,...bed,...depth,...normal]:[...normal,...bed,wall,...depth]}
+      summary,quiz:{ask:['wall-depth',{accreta:'direct-attachment',increta:'intramural-villi',percreta:'beyond-serosa'}[id]],wrong:['invasive-mole','pstt'],core:true},
+      stops:deeper?[wall,...bed,...depth,...normal]:[...normal,...bed,wall,...depth]}
   })
 }
 
@@ -91,6 +92,8 @@ function molarCases(){
         (invasive?'invasive hydatidiform mole chorioadenoma destruens gestational trophoblastic neoplasia GTN myometrial invasion':partial?'partial mole PHM triploidy scalloping pseudoinclusions':'complete mole CHM androgenetic'),
       summary:invasive?'This invasive mole arose from a complete mole. Follow the swollen villi from the uterine cavity into muscle. Compare the same wall in Complete, Partial and Normal placenta.':partial?'Compare two populations of villi. Look for irregular outlines, focal trophoblast proliferation and nucleated fetal red cells. Check p57 alongside the complete mole.':
         'Follow diffuse villous swelling from the uterine cavity to individual cisterns. Compare the proliferating trophoblast and villous p57 expression with a partial mole.',
+      quiz:{tells:invasive?'invasion':'',near:partial?['Hydropic abortus']:[],ask:invasive?['myometrial-invasion','invasive-front']:['villous-pattern',partial?'villous-contour':'trophoblast'],
+        wrong:['choriocarcinoma',...invasive?['increta','pstt','partial-mole']:[partial?'complete-mole':'partial-mole','accreta','Hydropic abortus']],alone:true,core:true},
       stops:[
         {id:'gravid-uterus',t:'Gravid uterus',x:-32,y:809,w:186000,h:175000,pl:1,
           s:invasive?'Swollen villi fill the cavity. Look for a hemorrhagic focus interrupting the anterior wall on the left. The outer surface of the uterus remains intact.':partial?'An amniotic cavity and a short segment of cord remain in this example. Look for large pale villi in the disc at left. Switch to Complete to see the extent of the change.':
@@ -133,6 +136,7 @@ function chorioamnionitisCase(){
     normalCase:'placenta',normalLabel:'Normal placenta',
     aliases:'acute chorioamnionitis amnionitis funisitis chorionitis placental inflammation umbilical cord phlebitis arteritis neutrophils maternal fetal inflammatory response fetal membranes',
     summary:"Inspect the free membranes for a maternal response, then follow the fetal response from the umbilical vessels into Wharton's jelly. H&E alone cannot establish a microbial cause.",
+    quiz:{answer:'Acute chorioamnionitis',ask:['amnion','free-membranes'],wrong:['Chronic villitis','Placental abruption','Meconium staining','Chronic deciduitis'],core:true},
     stops:[
       {id:'free-membranes',t:'Maternal response',x:-8.095,y:834,w:2600,pl:1,
         s:'Find the free membranes along the posterior wall. The amniotic cavity is on the left. Compare the band of dark nuclei with Normal placenta.'},

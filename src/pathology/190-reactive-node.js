@@ -3,6 +3,7 @@ register([
     compareGroup:'nodes',compareLabel:'Reactive',stains:nodePanel,
     aliases:'Reactive lymph node follicular hyperplasia reactive lymphadenopathy benign secondary follicles tingible body macrophage immunoblast CD20 CD3 CD10 BCL2 Ki-67 CD30 CD15 PAX5',
     summary:'Compare the same node during a reactive immune response and in follicular lymphoma. Follow the expanded follicles and check which lymphocytes take up each stain.',
+    quiz:{ask:['follicle-comparison'],wrong:['chl','Kikuchi disease'],core:true},
     stops:[
       {id:'supraclavicular-node',t:"Left supraclavicular node",site:"Reactive node",x:64.65,y:286.8004,w:23600,pl:0,
         s:"Enlarged follicles occupy the cortex. The medullary cords and pale sinuses still lead to the hilum below. Compare the architecture with Normal and with FL."},

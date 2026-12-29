@@ -3,6 +3,7 @@ register([
   {id:'slct',name:'Sertoli–Leydig cell tumor',short:'Sertoli–Leydig tumor',compareGroup:'ovarian-other',compareLabel:'SLCT',stains:['inhibin'],type:'Tumors',system:'Female reproductive',sex:0,detail:'Moderately differentiated',
     aliases:'SLCT Sertoli Leydig cell tumour arrhenoblastoma androblastoma ovarian sex cord stromal tumor DICER1 heterologous intestinal mucinous glands goblet cells',
     summary:'This moderately differentiated ovarian sex cord-stromal tumor contains a small focus of intestinal-type glands. A Sertoli–Leydig cell tumor can be a clue to DICER1 syndrome. Histology alone cannot establish whether a DICER1 variant is inherited.',
+    quiz:{ask:['sertoli-cords','slct-lobules'],wrong:['Krukenberg tumor','ov-endometrioid']},
     stops:[
       {id:'right-ovarian-mass',t:"Right ovarian mass",site:"Sertoli–Leydig cell tumor",x:-50,y:840,w:43800,h:42000,pl:0,
         s:"A solid, lobulated mass expands the right ovary. Find the pale round follicle in the remaining ovary at the lower right and the fringed end of the fallopian tube above it."},
@@ -22,6 +23,7 @@ register([
   {id:'cafe-au-lait',name:'Café-au-lait macule',short:'Café-au-lait macule',type:'Conditions',system:'Skin',
     aliases:'cafe au lait spot CALM basal melanin pigmentation NF1 neurofibromatosis',
     summary:'A café-au-lait macule is a flat, evenly pigmented patch of skin. A solitary macule is common. Multiple macules can be an early sign of neurofibromatosis type 1.',
+    quiz:{ask:['basal-pigment'],wrong:['Junctional nevus','Melanoma in situ','Vitiligo','Seborrheic keratosis']},
     stops:[
       {id:'macule-edge',t:"Edge of a café-au-lait macule",site:"Left shoulder",x:97,y:290.148,w:2340,pl:0,
         s:"Follow the epidermis from left to right. Its base darkens as you enter the macule. The skin surface stays flat."},
@@ -33,6 +35,7 @@ register([
   {id:'lisch',name:'Lisch nodules',short:'Lisch nodules',type:'Conditions',system:'Eye',
     aliases:'iris melanocytic hamartomas ocular neurofibromatosis NF1',
     summary:'Lisch nodules are benign melanocytic hamartomas on the anterior face of the iris. They become more common with age in people with NF1 and usually spare vision.',
+    quiz:{tells:'nodule',answer:'Lisch nodule',ask:['iris-nodules','anterior-iris'],wrong:['Iris melanoma','Iris cyst','Sarcoidosis','Retinoblastoma'],area:'Special senses',core:true},
     stops:[
       {id:'iris-nodules',t:"Nodules on the iris",site:"Iris",x:-83.01,y:114.55,w:4010,h:4360,pl:1,
         s:"Two small brown domes project into the anterior chamber on the left. Follow the iris toward the pupil below. Zoom out to find another nodule on the opposite side of the pupil."},
@@ -44,6 +47,7 @@ register([
   {id:'meningioma',name:'Meningioma',short:'Meningioma',type:'Tumors',system:'Nervous',
     aliases:'dura mater dural tail sign MRI vascular congestion arachnoid cap cells meningothelial whorls psammoma bodies intranuclear pseudoinclusions NF2 schwannomatosis',
     summary:'Meningiomas are thought to arise from meningothelial cells, often called arachnoid cap cells. Follow the tumor from its attachment to the dura into loose whorls, some with calcified centers.',
+    quiz:{ask:['meningothelial-whorls','psammoma-body'],wrong:['vestibular-schwannoma','gbm','hemangioblastoma','Metastatic carcinoma'],core:true},
     stops:[
       {id:'dural-mass',t:"Dural attachment",site:"Left convexity",x:26,y:15,w:37000,h:20000,pl:0,
         s:"A rounded mass has a broad base against the dura beneath the skull. Toggle Normal to see how the underlying cerebral cortex has been displaced."},
@@ -65,6 +69,7 @@ register([
   {id:'ependymoma',name:'Spinal ependymoma',short:'Ependymoma',type:'Tumors',system:'Nervous',
     aliases:'intramedullary cervical spinal cord reactive gliosis astrocytes perivascular pseudorosettes true ependymal rosettes NF2 schwannomatosis',
     summary:'This circumscribed ependymoma lies centrally in the cervical spinal cord. Compare the frequent perivascular pseudorosettes with a less common true ependymal rosette.',
+    quiz:{answer:'Ependymoma',ask:['perivascular-pseudorosette','true-rosette'],wrong:['vestibular-schwannoma','meningioma','med','Pilocytic astrocytoma'],core:true},
     stops:[
       {id:'cervical-cord',t:"Central cord mass",site:"Cervical spinal cord",x:58.5,y:50.24,w:17000,h:12700,pl:2,
         s:"The lobulated tumor replaces the central canal. Follow the displaced gray horns around the mass and find the thin white commissure above the ventral fissure. Switch to Normal to compare the shape of the cord."},
@@ -81,6 +86,7 @@ register([
   {id:'ppb',name:'Pleuropulmonary blastoma',short:'PPB',type:'Tumors',system:'Respiratory',detail:'Type I',
     aliases:'PPB type I type 1 cystic pleuropulmonary blastoma childhood lung cysts DICER1 syndrome primitive mesenchyme cambium layer rhabdomyoblasts',
     summary:'Type I pleuropulmonary blastoma is a purely cystic childhood lung tumor associated with DICER1 syndrome. Search the cyst walls for small groups of malignant mesenchymal cells beneath a bland respiratory lining.',
+    quiz:{ask:['ppb-cambium'],wrong:['Congenital pulmonary airway malformation','Bronchogenic cyst','lung','Emphysema']},
     stops:[
       {id:'right-lung-cysts',t:"Cysts in the right lung",site:"Pleuropulmonary blastoma",x:-127,y:530,w:33500,h:34500,pl:0,
         s:"Thin walls separate cysts of unequal size. There is no solid tumor nodule. Switch to Normal to compare the much smaller air spaces of the surrounding lung."},
@@ -96,6 +102,7 @@ register([
   {id:'cystic-nephroma',name:'Pediatric cystic nephroma',short:'Cystic nephroma',type:'Tumors',system:'Urinary',
     aliases:'paediatric cystic nephroma childhood multilocular renal cysts benign kidney tumor DICER1 syndrome hobnail cells',
     summary:'Pediatric cystic nephroma is a benign kidney tumor associated with DICER1 syndrome. Trace the thin septa of this multiloculated mass and examine the flat, cuboidal and hobnail cells lining the cysts.',
+    quiz:{ask:['left-renal-cysts','nephroma-septa'],wrong:['Wilms tumor','Polycystic kidney disease','Multicystic dysplastic kidney','ccprct']},
     stops:[
       {id:'left-renal-cysts',t:"Left lower pole mass",site:"Cystic nephroma",x:87,y:777,w:43000,h:44000,pl:0,
         s:"A circumscribed cluster of cysts occupies the lower pole of the left kidney. Look for a rim of renal cortex around the lower edge and thin walls separating the cysts throughout the mass."},
@@ -112,6 +119,7 @@ register([
   {id:'cutaneous-neurofibroma',name:'Cutaneous neurofibroma',short:'Cutaneous neurofibroma',type:'Tumors',system:'Skin',
     aliases:'dermal neurofibroma localized solitary cutaneous peripheral nerve sheath tumor NF1 neurofibromatosis type 1 wavy nuclei shredded carrot collagen mast cells',
     summary:'A small, unencapsulated nodule in the dermis contains spindle cells with wavy nuclei, delicate collagen and scattered mast cells. A solitary cutaneous neurofibroma can occur without NF1.',
+    quiz:{answer:'Neurofibroma',ask:['wiry-collagen','wavy-spindle-cells'],wrong:['vestibular-schwannoma','Dermatofibroma','Dermatofibrosarcoma protuberans','Intradermal nevus'],core:true},
     stops:[
       {id:'dermal-neurofibroma',t:"Right upper arm",site:"Cutaneous neurofibroma",x:-251.4,y:492.5,w:3850,h:4930,pl:0,
         s:"Find the pale nodule in the dermis. An intact epidermis covers it on the left, and a band of pink collagen separates it from the subcutaneous fat on the right."},
@@ -127,6 +135,7 @@ register([
   {id:'plexiform-neurofibroma',name:'Plexiform neurofibroma',short:'Plexiform neurofibroma',type:'Tumors',system:'Nervous',
     aliases:'plexiform neurofibroma peripheral nerve sheath tumor sciatic nerve NF1 neurofibromatosis type 1 bag of worms perineurium myxoid retained axons',
     summary:'A plexiform neurofibroma expands multiple fascicles of a peripheral nerve. This growth pattern is strongly associated with NF1. A plexiform neurofibroma can give rise to a malignant peripheral nerve sheath tumor.',
+    quiz:{accept:['cutaneous-neurofibroma'],tells:'plexiform',ask:['plexiform-growth','sciatic-neurofibroma'],wrong:['vestibular-schwannoma','Traumatic neuroma','Perineurioma','Lipoma']},
     stops:[
       {id:'sciatic-neurofibroma',t:"Left sciatic nerve",site:"Plexiform neurofibroma",x:71.5,y:1090,w:28700,h:79600,pl:0,
         s:"Follow the sciatic nerve down the thigh. Several pale fascicles enlarge and curve independently before the nerve narrows again."},
@@ -143,6 +152,7 @@ register([
   {id:'vestibular-schwannoma',name:'Vestibular schwannoma',short:'Vestibular schwannoma',type:'Tumors',system:'Nervous',detail:'Bilateral',
     aliases:'bilateral acoustic neuroma acoustic neurinoma vestibulocochlear nerve CN VIII eighth cranial nerve internal auditory canal internal acoustic meatus cerebellopontine angle Antoni A Antoni B Verocay bodies NF2 schwannomatosis',
     summary:'Schwann cells on the vestibular division of the eighth cranial nerve give rise to these benign tumors. Bilateral vestibular schwannomas are a hallmark of NF2-related schwannomatosis.',
+    quiz:{answer:'Schwannoma',ask:['antoni-patterns','verocay-body'],wrong:['meningioma','cutaneous-neurofibroma','ependymoma','Leiomyoma'],core:true},
     stops:[
       {id:'right-vestibular-tumor',t:"Right vestibular schwannoma",site:"Right CN VIII",x:-28,y:146,w:28100,h:13000,pl:0,
         s:"Follow the tumor from the internal acoustic meatus on the left into the cerebellopontine angle on the right. The thinner facial nerve runs above it. Switch to Normal to trace both nerves."},

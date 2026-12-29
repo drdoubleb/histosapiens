@@ -3,6 +3,7 @@ register([
     compareGroup:'mitral',compareLabel:'PFE',
     aliases:'PFE cardiac papillary fibroelastoma heart valve papillae fronds endocardium mitral mass',
     summary:'A small benign tumor branches into delicate fronds on the atrial surface of the anterior mitral leaflet. Compare the attachment with infective endocarditis (IE) at the same site.',
+    quiz:{ask:['fronds','cross-section'],wrong:['myxoma','Libman–Sacks endocarditis','Rheumatic heart disease']},
     stops:[
       {id:'mitral-valve',t:"Mitral valve mass",site:"Fibroelastoma",x:43.3,y:454.25,w:14800,pl:0,
         s:"The open mitral leaflets hang into the left ventricle. Look between them for a spray of fine pink fronds. Follow the fronds back to a narrow stalk."},

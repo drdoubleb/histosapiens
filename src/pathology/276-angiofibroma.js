@@ -2,6 +2,7 @@ register([
   {id:'angiofibroma',name:'Facial angiofibromas',short:'Angiofibromas',type:'Tumors',system:'Skin',
     aliases:'facial angiofibroma fibrous papules adenoma sebaceum tuberous sclerosis complex perifollicular fibrosis',
     summary:'These small papules contain dilated vessels and stellate fibroblasts in thick collagen. Multiple facial angiofibromas can be a clue to tuberous sclerosis complex.',
+    quiz:{answer:'Angiofibroma',ask:['ectatic-vessels','facial-angiofibromas'],wrong:['bcc','cutaneous-neurofibroma','Intradermal nevus','Dermatofibroma']},
     stops:[
       {id:'facial-angiofibromas',t:"Facial angiofibromas",site:"Nose",x:-108.72,y:135,w:9860,pl:1,
         s:"Count three smooth papules on the nose. Switch to Normal to see how the expanded dermis raises the epidermis."},
