@@ -1,5 +1,5 @@
 register([
-  {id:'mtc',name:'Medullary thyroid carcinoma',short:'MTC',detail:'Thyroid C cells',type:'Individual lesions',system:'Endocrine',
+  {id:'mtc',name:'Medullary thyroid carcinoma',short:'MTC',detail:'Thyroid C cells',type:'Tumors',system:'Endocrine',
     stains:['calcitonin','chga','congo','polarized'],
     aliases:'MTC MEN2A MEN2B MEN 2 multiple endocrine neoplasia RET hereditary medullary thyroid carcinoma C-cell hyperplasia CCH parafollicular calcitonin chromogranin A neuroendocrine amyloid Congo red',
     summary:'Medullary thyroid carcinoma arises from parafollicular C cells. Multiple tumors in both lobes with background C-cell hyperplasia suggest hereditary disease. Germline RET testing can establish the inherited predisposition.',

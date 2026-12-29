@@ -1,5 +1,5 @@
 register([
-  {id:'aml-renal',name:'Renal angiomyolipomas',short:'Angiomyolipomas',detail:'Classic angiomyolipoma',type:'Individual lesions',system:'Urinary',
+  {id:'aml-renal',name:'Renal angiomyolipomas',short:'Angiomyolipomas',detail:'Classic angiomyolipoma',type:'Tumors',system:'Urinary',
     stains:['hmb45','sma'],
     aliases:'angiomyolipoma renal AML kidney PEComa tuberous sclerosis TSC vessels smooth muscle mature fat HMB-45 HMB45 SMA actin',
     summary:'Classic renal angiomyolipomas are benign tumors with variable amounts of thick-walled vessels, smooth muscle and fat. Multiple bilateral tumors suggest tuberous sclerosis complex.',

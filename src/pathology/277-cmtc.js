@@ -1,5 +1,5 @@
 register([
-  {id:'cmtc',name:'Cribriform-morular thyroid carcinoma',short:'CMTC',detail:'Thyroid · Wnt pathway',type:'Individual lesions',system:'Endocrine',
+  {id:'cmtc',name:'Cribriform-morular thyroid carcinoma',short:'CMTC',detail:'Thyroid · Wnt pathway',type:'Tumors',system:'Endocrine',
     stains:['beta-catenin'],
     aliases:'CMTC cribriform morular thyroid carcinoma CMV-PTC cribriform morular variant of papillary thyroid carcinoma APC familial adenomatous polyposis beta catenin morules',
     summary:'Cribriform-morular thyroid carcinoma (CMTC) is rare and can be the first sign of familial adenomatous polyposis. Multiple tumors in both lobes raise suspicion for FAP. Sporadic cases also occur.',

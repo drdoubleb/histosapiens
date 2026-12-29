@@ -1,5 +1,5 @@
 register([
-  {id:'parathyroid-hyperplasia',name:'Multigland parathyroid hyperplasia',short:'Parathyroid hyperplasia',detail:'Four glands',type:'Individual lesions',system:'Endocrine',
+  {id:'parathyroid-hyperplasia',name:'Multigland parathyroid hyperplasia',short:'Parathyroid hyperplasia',detail:'Four glands',type:'Conditions',system:'Endocrine',
     stains:['chga'],
     aliases:'parathyroid hyperplasia primary hyperparathyroidism PTH multigland multiple endocrine neoplasia MEN1 MEN2A chief cells parathormone chromogranin A CgA',
     summary:'All four parathyroid glands enlarge to different degrees. Crowded chief cells replace much of the stromal fat. Multigland disease can accompany MEN1 or MEN2A.',

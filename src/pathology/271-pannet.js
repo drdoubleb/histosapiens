@@ -1,5 +1,5 @@
 register([
-  {id:'pannet',name:'Pancreatic neuroendocrine tumors',short:'PanNETs',detail:'Multifocal, well differentiated',type:'Individual lesions',system:'Endocrine',
+  {id:'pannet',name:'Pancreatic neuroendocrine tumors',short:'PanNETs',detail:'Multifocal, well differentiated',type:'Tumors',system:'Endocrine',
     stains:['chga'],
     aliases:'pancreatic neuroendocrine tumor tumour PanNET pNET well differentiated MEN1 multiple endocrine neoplasia type 1 islet cell tumor microadenoma salt and pepper chromatin chromogranin A CgA',
     summary:'Three well-differentiated neuroendocrine tumors lie in the pancreatic body. Multiple tumors can occur in MEN1. Their appearance alone cannot establish hormone secretion or grade.',

@@ -1,5 +1,5 @@
 register([
-  {id:'angiofibroma',name:'Facial angiofibromas',short:'Angiofibromas',type:'Individual lesions',system:'Skin',
+  {id:'angiofibroma',name:'Facial angiofibromas',short:'Angiofibromas',type:'Tumors',system:'Skin',
     aliases:'facial angiofibroma fibrous papules adenoma sebaceum tuberous sclerosis complex perifollicular fibrosis',
     summary:'These small papules contain dilated vessels and stellate fibroblasts in thick collagen. Multiple facial angiofibromas can be a clue to tuberous sclerosis complex.',
     stops:[

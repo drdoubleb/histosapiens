@@ -39,7 +39,8 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
         stops().filter(s=>s.sys===name).map(s=>s.t))
     }
     await pg.click('#pathways');await pg.selectOption('#systemChoice','Endocrine');
-    assert.deepEqual(await pg.locator('[data-case]').evaluateAll(es=>es.map(e=>e.dataset.case)),['ptc','fvptc','ftc','acc','graves','gastrinoma','mtc','pannet','parathyroid-hyperplasia','pitnet','pheochromocytoma','cmtc','nodules']);
+    assert.deepEqual(await pg.locator('[data-case]').evaluateAll(es=>es.map(e=>e.dataset.case)),['ptc','fvptc','ftc','acc','gastrinoma','mtc','pannet','pitnet','pheochromocytoma','cmtc',
+      'graves','parathyroid-hyperplasia','nodules','dicer1','lfs','cowden','vhl','fap','men1','men2a','men2b']);
     await pg.click('[data-case="ptc"]');await wait('ptc');
     const original=await field(),pos=await pg.evaluate(()=>histo.view());
     await pg.waitForFunction(()=>document.getElementById('crumb').textContent.includes('papillary'));
@@ -52,7 +53,7 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     await pg.selectOption('#systemChoice','Digestive');
     const digestive=await pg.locator('[data-case]').evaluateAll(es=>es.map(e=>e.dataset.case));
     assert.equal(digestive[digestive.indexOf('colon')-1],'earlycolon');
-    assert.deepEqual(digestive.sort(),['adenoma','celiac','colon','crohn','duodenal-adenoma','earlycolon','giardia','hpylori','pdac','polyp','serous-cystadenoma','uc']);
+    assert.deepEqual(digestive.sort(),['adenoma','celiac','colon','cowden','crohn','duodenal-adenoma','earlycolon','fap','giardia','hpylori','pdac','polyp','serous-cystadenoma','uc','vhl']);
     await pg.click('[data-case="adenoma"]');await wait('adenoma');
     assert.ok(await buttons.count()>=3);
     await pg.waitForFunction(()=>document.getElementById('crumb').textContent.includes('Tubular adenoma'));

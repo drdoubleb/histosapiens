@@ -1,5 +1,5 @@
 register([
-  {id:'pitnet',name:'Prolactinoma (lactotroph PitNET)',short:'Prolactinoma',detail:'Anterior pituitary · microadenoma',type:'Individual lesions',system:'Endocrine',
+  {id:'pitnet',name:'Prolactinoma (lactotroph PitNET)',short:'Prolactinoma',detail:'Anterior pituitary · microadenoma',type:'Tumors',system:'Endocrine',
     aliases:'PitNET pituitary neuroendocrine tumor pituitary adenoma microadenoma pars distalis adenohypophysis MEN1 multiple endocrine neoplasia reticulin chromogranin A CgA prolactin PRL sparsely granulated lactotroph hyperprolactinemia Golgi',
     summary:'In this example, a lactotroph microadenoma and persistent hyperprolactinemia support a prolactinoma. The stain shows stored hormone. Clinical assessment and serum testing help exclude other causes of raised prolactin, including medications and pituitary stalk compression.',
     stains:['prolactin','reticulin','chga'],

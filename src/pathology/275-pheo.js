@@ -1,5 +1,5 @@
 register([
-  {id:'pheochromocytoma',name:'Adrenal pheochromocytoma',short:'Pheochromocytoma',detail:'Adrenal medulla',type:'Individual lesions',system:'Endocrine',
+  {id:'pheochromocytoma',name:'Adrenal pheochromocytoma',short:'Pheochromocytoma',detail:'Adrenal medulla',type:'Tumors',system:'Endocrine',
     stains:['chga','s100'],
     aliases:'pheochromocytoma phaeochromocytoma pheo neuroendocrine tumor catecholamines zellballen chromaffin VHL von Hippel Lindau chromogranin A CgA S100 sustentacular cells',
     summary:'Pheochromocytomas arise from chromaffin cells of the adrenal medulla. This example shows the vascular capsule and patches of clear cells described in von Hippel–Lindau disease.',

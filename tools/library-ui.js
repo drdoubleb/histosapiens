@@ -1,4 +1,5 @@
 // Supplement the viewer catalogue in memory. The test opens real cases only.
+// Also check how auto-play and the title card present a finding.
 const assert=require('node:assert/strict'),fs=require('node:fs'),{browser,ROOT}=require('./lib.js');
 const html=fs.readFileSync(ROOT+'/index.html','utf8').replace('initLibrary();',`
   for(let i=0;i<1000;i++)cases.push({
@@ -18,6 +19,19 @@ const html=fs.readFileSync(ROOT+'/index.html','utf8').replace('initLibrary();',`
     const rows=pg.locator('#caseList [data-case]'),filter=pg.locator('#caseQuery');
     await pg.click('#pathways');
     assert.ok(await rows.count()<200);
+    assert.deepEqual(await pg.locator('#typeChoice option').allTextContents(),
+      ['All categories','Tumors','Conditions','Infections','Syndromes','Practice']);
+    // A syndrome is found under each system with one of its lesions, and a
+    // lesion drawn for a syndrome stands with the others of its system.
+    const ids=()=>rows.evaluateAll(a=>a.map(e=>e.dataset.case));
+    await pg.selectOption('#typeChoice','Syndromes');
+    for(const [system,found] of [['Eye',['nf1']],['Oral cavity',['gorlin','cowden','men2b']],['Breast',['lfs']],['Archive',[]]]){
+      await pg.selectOption('#systemChoice',system);assert.deepEqual(await ids(),found,system)
+    }
+    await pg.click('#resetCases');await pg.selectOption('#typeChoice','Tumors');
+    const first=await ids();assert.equal(first.indexOf('mtc'),first.indexOf('acc')+2);
+    assert.ok(first.indexOf('cmtc')<first.indexOf('earlycolon'));
+    await pg.click('#resetCases');
     await pg.selectOption('#typeChoice','Practice');
     const batch=await rows.count();assert.ok(batch>0&&batch<50);
     assert.equal(await pg.textContent('#caseCount'),'1000 cases');
@@ -29,12 +43,20 @@ const html=fs.readFileSync(ROOT+'/index.html','utf8').replace('initLibrary();',`
     await pg.selectOption('#systemChoice','Endocrine');
     assert.equal(await rows.count(),0);assert.ok(await pg.isVisible('#caseList .empty'));
     await pg.click('#resetCases');assert.equal(await filter.inputValue(),'');
+    // Enter opens the case with the name that was typed, wherever it is listed.
+    for(const [query,id] of [['Giant cell tumor of bone','gct'],['Leydig cell tumor','leydig'],['lung cancer','lung'],['medullary','mtc'],['VHL','vhl'],['MEN2A','men2a'],['Cowden','cowden']]){
+      await filter.fill(query);await filter.press('Enter');
+      assert.equal(await pg.evaluate(()=>histo.pathology()),id,query);
+      await pg.click('#backCases')
+    }
+    await filter.fill('');
     await pg.selectOption('#systemChoice','Endocrine');await pg.selectOption('#typeChoice','Tumors');
     await filter.fill('ptc');await filter.press('Enter');
     await pg.waitForFunction(()=>histo.pathology()==='ptc');
     await pg.click('#backCases');
-    // The exact match comes first, then the variant whose name contains it.
-    assert.deepEqual(await rows.evaluateAll(a=>a.map(e=>e.dataset.case)),['ptc','fvptc']);
+    // The exact match comes first, then the variant whose name contains it
+    // and the cribriform-morular carcinoma, once called a variant (CMV-PTC).
+    assert.deepEqual(await ids(),['ptc','fvptc','cmtc']);
     assert.equal(await pg.inputValue('#systemChoice'),'Endocrine');
     assert.equal(await pg.inputValue('#typeChoice'),'Tumors');
     // The global combobox sees both cases and individual findings, even
@@ -64,7 +86,39 @@ const html=fs.readFileSync(ROOT+'/index.html','utf8').replace('initLibrary();',`
     await pg.click('#resetCases');await filter.fill('tongue SCC');
     await filter.press('ArrowDown');assert.equal(await pg.getAttribute(':focus','data-case'),'tonguescc');
     await pg.keyboard.press('Enter');await pg.waitForFunction(()=>histo.pathology()==='tonguescc');
+    // Auto-play stays 4 s longer on a finding than on an ordinary stop, with
+    // the title card up for all of the extra time. The clock is simulated and
+    // stands still between steps, so a busy machine cannot change either.
+    const show=await b.newPage({viewport:{width:980,height:700},reducedMotion:'reduce'});
+    show.on('pageerror',e=>errors.push(e.message));
+    await show.route('**/*',r=>r.request().url()===url?r.fulfill({body:html,contentType:'text/html'}):r.abort());
+    await show.addInitScript(()=>{window.Worker=class{postMessage(){}}});
+    await show.clock.install({time:0});await show.clock.pauseAt(1000);
+    const until=async wanted=>{
+      for(let t=0;t<12000;t+=100){
+        if(wanted(await show.evaluate(()=>[document.getElementById('title').classList.contains('on'),document.getElementById('count').textContent])))return t;
+        await show.clock.runFor(100)
+      }
+      assert.fail('auto-play stalled')
+    };
+    for(const [hash,card,stay] of [['',3400,5200],['#case=mtc',7400,9200]]){
+      await show.goto('about:blank');await show.goto(url+hash);
+      await show.waitForFunction(()=>!!window.histo);await show.clock.runFor(200);
+      await show.keyboard.press('p');await until(([on])=>on);
+      const here=await show.textContent('#count');
+      const up=await until(([on])=>!on),after=await until(([,count])=>count!==here);
+      assert.ok(Math.abs(up-card)<=100,'title card up for '+up+' ms '+hash);
+      assert.ok(Math.abs(up+after-stay)<=100,'moved on after '+(up+after)+' ms '+hash);
+      await show.keyboard.press('p')
+    }
+    // The italic ampersand is hard to read in H&E. The card uses an upright one.
+    await show.goto(url+'#case=mitochondrial-myopathy&finding=ragged-fibers');
+    await show.waitForFunction(()=>histo.pathology()==='mitochondrial-myopathy');
+    await show.keyboard.press('h');await show.keyboard.press('ArrowLeft');await show.clock.runFor(500);
+    await show.keyboard.press('ArrowRight');await until(([on])=>on);
+    assert.equal(await show.textContent('#title .t'),'Ragged red fibers on H&E');
+    assert.deepEqual(await show.locator('#title .amp').evaluateAll(a=>a.map(e=>[e.textContent,getComputedStyle(e).fontStyle])),[['&','normal']]);
     assert.deepEqual(errors,[]);
-    console.log('Library filters and paged search passed with 1,000 extra cases.')
+    console.log('Library filters, paged search with 1,000 extra cases, auto-play timing and the title card passed.')
   }finally{await b.close()}
 })();

@@ -8,6 +8,10 @@ Choose a case, then move through **Findings** with the arrows. The selected case
 
 ![The colon case in the coronal section with the hepatic and cerebral deposits marked](overview.jpg)
 
+A lesion and its syndromes link to each other. In [mucosal neuromas](https://www.drdoubleb.com/histosapiens/#case=mucosal-neuroma), choose **MEN2B** below the summary to see the same nodules in the syndrome. In a syndrome, choose a lesion to study it on its own. The browser’s Back button returns to the field you left.
+
+![Oral cavity cases grouped as tumors, conditions and syndromes, mucosal neuromas with a link to MEN2B, and MEN2B with links to its three lesions](syndrome-links.webp)
+
 Switching between related cases keeps your position and magnification. If only one case has a finding at that stop, the other opens at the same coordinates with no finding selected. For example, **Early** and **Advanced** glottic carcinoma have different tours. The [urothelial carcinomas](#urothelial-carcinoma-at-four-sites) work differently. Their buttons change the site, so the view moves to the matching finding in another organ.
 
 In comparisons with Normal or a different stain, both rows use the same plane, coordinates and scale. The [cardiac tumor plate](#comparing-the-two-cardiac-tumors) shows two different sites at matching magnifications. The row labels identify the tissue or stain. For example, the AFB plate has H&E above and the same field in AFB below. Switch between **Normal** and **Pathology** or the case name to repeat the comparison anywhere on the slide. On a phone or with the side panel closed, tap the diagnosis at the top to see all matched cases and the normal comparison. For a single diagnosis, ⇄ switches directly between the case and normal tissue.
@@ -2002,7 +2006,7 @@ In the [right adrenal](https://www.drdoubleb.com/histosapiens/#case=men2b&findin
 
 ## Von Hippel–Lindau syndrome
 
-[Open the VHL case](https://www.drdoubleb.com/histosapiens/#case=vhl) to follow 24 findings in the coronal section. A germline pathogenic variant in *VHL* predisposes to tumors and cysts in several organs. This example includes both pheochromocytoma and clear cell renal cell carcinoma, a combination seen in the [type 2B pattern](https://www.ncbi.nlm.nih.gov/books/NBK1463/). The manifestations vary among families. Each of the four organ groups is also available under **Individual lesions**.
+[Open the VHL case](https://www.drdoubleb.com/histosapiens/#case=vhl) to follow 24 findings in the coronal section. A germline pathogenic variant in *VHL* predisposes to tumors and cysts in several organs. This example includes both pheochromocytoma and clear cell renal cell carcinoma, a combination seen in the [type 2B pattern](https://www.ncbi.nlm.nih.gov/books/NBK1463/). The manifestations vary among families. Each of the four organ groups is also a case of its own under **Tumors**.
 
 ### Kidneys
 
@@ -2094,7 +2098,7 @@ Follow the [outer edge of the retina](https://www.drdoubleb.com/histosapiens/#ca
 
 ## PTEN hamartoma tumor syndrome
 
-**Cowden syndrome** selects five lesion types together. You can also find each under **Individual lesions**. A patient may have a different combination.
+**Cowden syndrome** selects five lesion types together. Each is also a case of its own. Look for trichilemmoma and dysplastic gangliocytoma under **Tumors**, and for the oral papules, polyps and thyroid nodules under **Conditions**. A patient may have a different combination.
 
 The sagittal section shows two facial trichilemmomas and papules on the tongue and hard palate. The coronal section shows two juvenile-type hamartomatous polyps of the ascending colon. Compare their cystically dilated glands and expanded, inflamed lamina propria with the crowded tubules of **Tubular adenoma**. The last normal field is empty because the polyp projects into the lumen. PTEN-associated polyps vary in histologic type.
 

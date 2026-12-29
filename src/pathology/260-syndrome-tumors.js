@@ -19,7 +19,7 @@ register([
       {id:'slct-goblet-cells',t:"Goblet cells",x:-52.02631,y:834.88527,w:170,pl:0,
         s:"Follow the single layer of tall columnar cells along the upper wall of the gland. The nuclei lie near the base. In the goblet cells, pale cups of mucin face the wide lumen below."}
     ]},
-  {id:'cafe-au-lait',name:'Café-au-lait macule',short:'Café-au-lait macule',type:'Individual lesions',system:'Skin',
+  {id:'cafe-au-lait',name:'Café-au-lait macule',short:'Café-au-lait macule',type:'Conditions',system:'Skin',
     aliases:'cafe au lait spot CALM basal melanin pigmentation NF1 neurofibromatosis',
     summary:'A café-au-lait macule is a flat, evenly pigmented patch of skin. A solitary macule is common. Multiple macules can be an early sign of neurofibromatosis type 1.',
     stops:[
@@ -30,7 +30,7 @@ register([
       {id:'melanin-caps',t:"Melanin in keratinocytes",x:104.788,y:291.42,w:101,pl:0,
         s:"Look for pigment over the superficial poles of the basal nuclei. Scattered pale melanocytes interrupt the row. There are no nests of nevus cells."}
     ]},
-  {id:'lisch',name:'Lisch nodules',short:'Lisch nodules',type:'Individual lesions',system:'Eye',
+  {id:'lisch',name:'Lisch nodules',short:'Lisch nodules',type:'Conditions',system:'Eye',
     aliases:'iris melanocytic hamartomas ocular neurofibromatosis NF1',
     summary:'Lisch nodules are benign melanocytic hamartomas on the anterior face of the iris. They become more common with age in people with NF1 and usually spare vision.',
     stops:[
