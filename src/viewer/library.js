@@ -26,6 +26,7 @@ function initLibrary(){
   for(const name of systemNames(STOPS.map(st=>st.sys))){
     routes.set(name,STOPS.filter(st=>st.sys===name));add(group,name,name)}
   tourChoice.appendChild(group);
+  const mine=document.createElement('optgroup');mine.id='ownRoutes';mine.label='Custom tours';tourChoice.appendChild(mine);own.offer();
   for(const name of systemNames(cases.map(c=>c.system)))systemChoice.appendChild(new Option(name,name));
   for(const c of cases){
     if(!caseGroups.has(c.type)){
@@ -173,14 +174,15 @@ function selectRoute(picking,c=null){
   const inPathology=picking||!!c;
   $('tours').setAttribute('aria-pressed',String(!inPathology));
   $('pathways').setAttribute('aria-pressed',String(inPathology));
-  tourChoice.hidden=inPathology;$('caseFilters').hidden=!picking;
+  $('tourPick').hidden=inPathology;$('caseFilters').hidden=!picking;
   $('backCases').hidden=!c;$('caseList').hidden=!picking;
   $('tourhead').hidden=ol.hidden=$('nav').hidden=picking;
   $('listTitle').textContent=c?'Findings':'Tour';
+  if(!inPathology)own.choose();
   tour=picking?[]:c?c.stops.map(st=>({...st,path:c.id})):routes.get(tourChoice.value);
   $('side').scrollTop=0;
   if(picking)listCases();
-  renderStops();
+  renderStops();own.opened();
   if(!c)setSlideCase('')
 }
 function openCase(c,index=0){

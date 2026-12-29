@@ -116,15 +116,21 @@ const LIGHT=['light','rgb(225, 220, 232)','false','Switch to dark mode (D)'],DAR
     await slide.click('#close');await slide.click('#quickCase');await check(slide,'comparison menu');
     await slide.goto(SITE+SLIDE+'#quiz=resident&include=pathology&type=name&area=endocrine');await slide.reload();await ready(slide);await check(slide,'quiz');
     await slide.click('#quizStart');await ready(slide);await slide.click('#quizHint');await slide.fill('#quizInput','carcinoma');await check(slide,'question');
-    await slide.click('#quizName0');await check(slide,'answer');await slide.click('#quizAnswer .end');await check(slide,'score');
+    await slide.click('#quizNames0');await check(slide,'answer');await slide.click('#quizAnswer .end');await check(slide,'score');
     // A syndrome with its stains open, then something to click on, with a miss.
     const ask=async id=>{await slide.evaluate(id=>{location.hash='#quiz=resident&question='+id},id);await slide.waitForFunction(id=>histo.quiz()?.id===id,id);await ready(slide)};
     await ask('men1');await slide.click('#quizStain');await slide.click('#quizHint');await ready(slide);await check(slide,'syndrome');
     await ask('find-gbm-a-mitotic-figure');await slide.mouse.click(900,600);await slide.waitForFunction(()=>/^You clicked/.test(document.getElementById('quizNote').textContent));await check(slide,'something to find');
     await slide.click('#quizTop .share');await check(slide,'sheet with the code');await slide.click('#shareClose');
+    // A list of one's own: while collecting, in the panel, with an answer to choose, and as a tour.
+    await slide.goto(SITE+SLIDE+'#case=vhl');await slide.evaluate(()=>localStorage.removeItem('histosapiens-list'));await slide.reload();await ready(slide);
+    await slide.click('#tours');await slide.click('#ownNew');await check(slide,'nothing collected');await slide.click('#stops .add >> nth=0');
+    await slide.waitForFunction(()=>!location.hash.includes('vhl'));await slide.evaluate(()=>{location.hash='#case=vhl'});await slide.waitForSelector('#ownWhole:not([hidden])');await check(slide,'syndrome to collect');await slide.click('#ownWhole');await slide.click('#addView');await check(slide,'collecting');
+    await slide.click('#ownOpen');await slide.locator('#ownItems select').nth(0).selectOption('choose');await slide.keyboard.type('thyroid');await check(slide,'list');
+    await slide.click('#ownTour');await slide.mouse.move(900,500);await ready(slide);await check(slide,'own tour');
     const page=await visit(c,PAGE+'#tissue=thyroid&as=nodule&step=5');
     await page.fill('#code','# a note\nE += thik');await page.click('#words summary');await check(page,'equations');
-    for(const t of ['ALT','CEP12 green','Papillary thyroid carcinoma','Coronal · Tour 2','Mantle cell lymphoma · Mantle zone pattern','What is the syndrome?','Prolactin','Click on a mitotic figure.','1 question for residents','# a note'])assert.ok(texts.has(t),t+' was not on the page')
+    for(const t of ['ALT','CEP12 green','Papillary thyroid carcinoma','Coronal · Tour 2','Mantle cell lymphoma · Mantle zone pattern','What is the syndrome?','Prolactin','Click on a mitotic figure.','1 question for residents','My list · 0','+ Add the whole syndrome','✓','Added','Add more','Show as tour','# a note'])assert.ok(texts.has(t),t+' was not on the page')
   }
 
   try{

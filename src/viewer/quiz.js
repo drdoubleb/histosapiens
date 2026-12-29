@@ -7,14 +7,50 @@
 //   case    the answer to a diagnosis, above the panel of that case
 //   place   the answer to a normal structure
 //   done    the score, with each question to look at again
+// A text box that lists matching names while the reader types. Enter takes the marked
+// one. The first is marked at once only when it is a clear match, such as the only
+// name with that abbreviation.
+function nameBox(input,list,{search,choose,say}){
+  let options=[],marked=-1;
+  function mark(i){
+    list.children[marked]?.setAttribute('aria-selected','false');
+    marked=i;const el=list.children[i];
+    if(el){el.setAttribute('aria-selected','true');input.setAttribute('aria-activedescendant',el.id);el.scrollIntoView({block:'nearest'})}
+    else input.removeAttribute('aria-activedescendant')
+  }
+  function suggest(){
+    const {list:found,sure}=search(input.value);
+    options=found.slice(0,40);
+    mark(-1);list.replaceChildren(...options.map((name,i)=>{
+      const el=document.createElement('div');
+      el.id=list.id+i;el.textContent=name;el.onclick=()=>choose(name);
+      el.setAttribute('role','option');el.setAttribute('aria-selected','false');return el
+    }));
+    if(sure)mark(0);
+    list.hidden=!options.length;list.scrollTop=0;
+    input.setAttribute('aria-expanded',String(!!options.length));
+    say(input.value.trim().length>1&&!options.length)
+  }
+  input.addEventListener('input',suggest);
+  input.addEventListener('keydown',e=>{
+    if(e.isComposing)return;
+    const n=options.length;
+    if(e.key==='Enter'){e.preventDefault();if(marked>=0)choose(options[marked]);else if(n)mark(0)}
+    else if(n&&(e.key==='ArrowDown'||e.key==='ArrowUp')){
+      e.preventDefault();mark(marked<0?(e.key==='ArrowDown'?0:n-1):(marked+(e.key==='ArrowDown'?1:-1)+n)%n)}
+    else if(e.key==='Escape'){e.preventDefault();input.value='';suggest()}
+  });
+  return {clear(){input.value='';suggest()}}
+}
+
 const quiz=(()=>{
   const box=$('quiz'),ring=$('quizRing'),mark=$('quizMark'),input=$('quizInput'),names=$('quizNames');
   const menuTitle=$('hide').title,kinds={histology:'Histology',pathology:'Pathology'};
   const formats={name:'Name it',find:'Find it'},touch=matchMedia('(hover:none)').matches,clicked=touch?'tapped':'clicked on';
   let state='',level='student',size=10,chosen=new Set(Object.keys(kinds)),types=new Set(Object.keys(formats)),areas=new Set();
-  let bank=null,round=[],at=0,item=null,field=null,placed=null,options=[],picked=-1,reviewing=false;
+  let bank=null,round=[],at=0,item=null,field=null,placed=null,reviewing=false;
   let ready=[];             // the round that Start plays
-  let key='';               // short codes of the round, for its link
+  let key='',many=0;        // short codes of the round, for its link, and its number of questions
   let clicking=0,told=-1;   // a click that waits for its judgment, and the finding on view with the answer
   // Questions already asked during this visit wait until the others have had a turn.
   const asked=new Map();
@@ -41,13 +77,11 @@ const quiz=(()=>{
 
   // ---- sharing ----
   // Everyone who opens the link gets the same questions, fields and choices.
-  const keyOf=list=>list.map(q=>shortCode(q.id)).join('');
+  const keyOf=list=>list.map(q=>q.code||shortCode(q.id)).join('');
   const roundLink=()=>'#'+new URLSearchParams({quiz:level,set:key});
-  function share(){
-    const n=key.length/5;
-    sharing.open(n+(n===1?' question':' questions')+' for '+(level==='student'?'medical students':'residents'),roundLink())
-  }
-  for(const b of box.querySelectorAll('.share'))b.onclick=share;
+  const share=title=>sharing.open((title?title+' · ':'')+many+(many===1?' question':' questions')+' for '+(level==='student'?'medical students':'residents'),
+    roundLink(),'Everyone gets the same questions in the same order.');
+  for(const b of box.querySelectorAll('.share'))b.onclick=()=>share();
 
   // ---- setup ----
   const count=only=>pickable(questions(),{level,kinds:chosen,formats:types,areas,...only}).length;
@@ -79,7 +113,7 @@ const quiz=(()=>{
       b.setAttribute('aria-pressed',String(areas.has(area)&&!!n))
     }
     ready=quizRound(pickable(questions(),{level,kinds:chosen,formats:types,areas}),asked,size);
-    key=keyOf(ready);sharing.clear();
+    key=keyOf(ready);many=ready.length;sharing.clear();
     const n=ready.length;
     $('quizStart').disabled=$('quizGo').lastElementChild.disabled=!n;
     text('quizStart',n?'Start '+n+(n===1?' question':' questions'):'Choose another area');
@@ -87,7 +121,7 @@ const quiz=(()=>{
   }
   $('quizTab').onclick=()=>{if(state!=='setup')showSetup()};
   box.addEventListener('click',e=>{
-    const b=e.target.closest('#quizSetup button:not(.share)');if(!b)return;
+    const b=e.target.closest('#quizSetup button:not(.share,#quizOwn)');if(!b)return;
     const {level:to,kind,format,size:n,area}=b.dataset;
     if(to)level=to;
     else if(kind)flip(chosen,kinds,kind);
@@ -104,7 +138,7 @@ const quiz=(()=>{
   // ---- questions ----
   function start(list){
     came=[sex,plane];
-    key=keyOf(list);sharing.match(roundLink());
+    key=keyOf(list);many=list.length;sharing.match(roundLink());
     round=list.map((q,i)=>{
       // Draw lots in the same way on every device that opens this round.
       const rnd=seeded(key+i),find=q.format==='find',opening=q.every?q.fields[0]:shuffled(q.fields,rnd)[0];
@@ -145,7 +179,7 @@ const quiz=(()=>{
     text('quizSite','');
     text('quizNote','');
     $('quizHints').replaceChildren();
-    input.value='';suggest();
+    typing.clear();
     $('quizNormal').hidden=!q.c||find;
     $('quizStains').hidden=true;$('quizLesions').hidden=!q.every;$('quizLesions').replaceChildren();
     showAnswers();showTools();
@@ -168,8 +202,10 @@ const quiz=(()=>{
   const stainName=id=>!id?'H&E':item.stains.includes(id)||!hintFilter(item.q,cases,fold)(eng.stains.get(id).name)?eng.stains.get(id).name:'Special stain';
   function showSite(){
     const {q,sites,stain}=item,find=q.format==='find',list=$('quizLesions');
-    if(q.c&&!find)nameSite(item,field);
-    text('quizSite',[find?q.c?.name:q.every?'':sites.get(field.id)||'Finding the site…',stain&&stainName(stain)].filter(Boolean).join(' · '));
+    // In a list of the reader's own, a case can ask for a normal structure. Its site would say too much.
+    const quiet=q.every||!find&&q.names==='histology';
+    if(q.c&&!find&&!quiet)nameSite(item,field);
+    text('quizSite',[find?q.c?.name:quiet?'':sites.get(field.id)||'Finding the site…',stain&&stainName(stain)].filter(Boolean).join(' · '));
     // A syndrome shows several lesions. Each has a button with its site.
     if(q.every)q.fields.forEach((f,i)=>{
       const b=list.children[i]||make('button',list,'',{onclick:()=>place(f,true)});
@@ -258,35 +294,9 @@ const quiz=(()=>{
       make('button',list,name,{onclick:()=>answer(name)}).dataset.key=i+1
     })
   }
-  function suggest(){
-    const {list,sure}=suggestNames(bank.names[item.q.names],input.value,fold);
-    options=list.slice(0,40);
-    picked=-1;names.replaceChildren();
-    options.forEach((name,i)=>{
-      const el=make('div',names,name,{id:'quizName'+i,onclick:()=>answer(name)});
-      el.setAttribute('role','option');el.setAttribute('aria-selected','false')
-    });
-    // Enter takes the marked name. Mark the first one only when it is a clear match,
-    // such as the only name with that abbreviation.
-    if(sure)pick(0);
-    names.hidden=!options.length;names.scrollTop=0;
-    input.setAttribute('aria-expanded',String(!!options.length));
-    text('quizNote',input.value.trim().length>1&&!options.length?'No answer by that name. Try another word.':'')
-  }
-  function pick(i){
-    names.children[picked]?.setAttribute('aria-selected','false');
-    picked=i;const el=names.children[i];
-    if(el){el.setAttribute('aria-selected','true');input.setAttribute('aria-activedescendant',el.id);el.scrollIntoView({block:'nearest'})}
-    else input.removeAttribute('aria-activedescendant')
-  }
-  input.addEventListener('input',suggest);
-  input.addEventListener('keydown',e=>{
-    if(e.isComposing)return;
-    const n=options.length;
-    if(e.key==='Enter'){e.preventDefault();if(picked>=0)answer(options[picked]);else if(n)pick(0)}
-    else if(n&&(e.key==='ArrowDown'||e.key==='ArrowUp')){
-      e.preventDefault();pick(picked<0?(e.key==='ArrowDown'?0:n-1):(picked+(e.key==='ArrowDown'?1:-1)+n)%n)}
-    else if(e.key==='Escape'){e.preventDefault();input.value='';suggest()}
+  const typing=nameBox(input,names,{
+    search:text=>suggestNames(bank.names[item.q.names],text,fold),choose:name=>answer(name),
+    say:none=>text('quizNote',none?'No answer by that name. Try another word.':'')
   });
   function answer(name){
     const {q}=item;
@@ -342,20 +352,19 @@ const quiz=(()=>{
     text('quizNext',reviewing||round.every(r=>r.answered)?'See results':'Next question');
     selectRoute(false,q.c);
     if(q.c){
-      cur=Math.max(0,tour.findIndex(st=>st.id===field.id));
-      setSlideCase(q.c.id,item.stain);markStop();
-      if(still)rememberStop();
-      atStop=true
+      // A field of the reader's own stands beside the findings of its case.
+      const known=tour.findIndex(st=>st.id===field.id);
+      cur=known;
+      setSlideCase(q.c.id,item.stain);
+      if(known>=0){markStop();atStop=true;if(still)rememberStop()}
     }
     told=cur;
     box.scrollTop=$('side').scrollTop=0;
     if(q.ring||find){
       // Ring what the reader found, or else the spot that was meant. Bring it into view.
       const {x,y}=point(field),p=right&&item.hit||[x,y],part=free();
-      if(find){
-        ring.hidden=false;circle(ring,...p);
-        if(item.miss&&!right){mark.hidden=false;circle(mark,...item.miss)}
-      }
+      ring.hidden=false;circle(ring,...p);
+      if(item.miss&&!right){mark.hidden=false;circle(mark,...item.miss)}
       const out=Math.abs((p[0]-view.x)/view.s-part.x)>part.w-30||Math.abs((p[1]-view.y)/view.s-part.y)>part.h-30;
       if(find&&out){flyTo(p[0]-part.x*view.s,p[1]-part.y*view.s,view.s,()=>{spot=p;where(true)});shortFlight()}
       else spot=p
@@ -472,6 +481,10 @@ const quiz=(()=>{
       for(const el of [ring,mark])if(!el.hidden)el.style.transform='translate('+X(el.x)/dpr+'px,'+Y(el.y)/dpr+'px)'
     },
     click,
+    // For a list of the reader's own.
+    bank(){questions();return bank},level:()=>level,
+    play(list,to){level=to;document.body.classList.remove('bare');start(list)},
+    share(list,to,title){level=to;key=keyOf(list);many=list.length;share(title)},
     // Choosing a tour or a case ends the quiz, except while its answer is on view.
     leave(){if(state==='setup'||state==='ask'||state==='done'){setState('');sharing.clear()}},
     fragment(){
@@ -494,14 +507,13 @@ const quiz=(()=>{
       showSetup();
       document.body.classList.remove('bare');
       // A shared round. Leave out what has gone from the catalogue since.
-      const codes=[...new Set(p.get('set')?.toUpperCase().match(/.{5}/g))],coded=new Map(questions().map(q=>[shortCode(q.id),q]));
-      const shared=codes.map(code=>coded.get(code)).filter(Boolean),gone=codes.length-shared.length;
-      if(shared.length){
-        start(shared);
+      const {list,gone}=own.tools().readQuiz((p.get('set')||'').toUpperCase());
+      if(list.length){
+        start(list);
         if(gone)text('quizNote',gone===1?'One of these questions is no longer available.':gone+' of these questions are no longer available.');
         return
       }
-      if(codes.length)notice('These questions are no longer available.');
+      if(gone)notice('These questions are no longer available.');
       // For whoever writes the questions: #quiz=resident&question=ptc opens that one.
       const named=questions().filter(q=>p.getAll('question').includes(q.id));
       if(named.length)start(named)

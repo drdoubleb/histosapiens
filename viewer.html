@@ -469,10 +469,10 @@ body.bare #quickLabels{display:flex}
 #quizInput{box-sizing:border-box;width:100%;border:1px solid var(--edge);border-radius:8px;background:var(--field);padding:8px 10px;color:var(--ink);font:14px/1.4 var(--body);outline:0}
 #quizInput:focus{border-color:var(--haem);box-shadow:0 0 0 1px var(--haem)}
 #quizInput::placeholder{color:var(--soft)}
-#quizNames{max-height:min(230px,32vh);overflow-y:auto;margin-top:4px;border:1px solid var(--line);border-radius:8px;background:var(--field)}
-#quizNames div{padding:7px 10px;cursor:pointer;overflow-wrap:anywhere}
-#quizNames div:hover{background:var(--hover)}
-#quizNames [aria-selected=true]{background:var(--haem-lit)}
+.names{max-height:min(230px,32vh);overflow-y:auto;margin-top:4px;border:1px solid var(--line);border-radius:8px;background:var(--field)}
+.names div{padding:7px 10px;cursor:pointer;overflow-wrap:anywhere}
+.names div:hover{background:var(--hover)}
+.names [aria-selected=true]{background:var(--haem-lit)}
 #quizChoices{display:grid;gap:5px;margin-top:10px}
 #quizChoices button{display:flex;gap:8px;text-align:left;font-size:14px;line-height:1.3;padding:8px 10px;background:var(--choice)}
 #quizChoices button::before{content:attr(data-key);font:500 11px/18px var(--mono);color:var(--dim)}
@@ -519,9 +519,97 @@ body[data-quiz=setup] #performance{display:none}
   #quiz #quizTop .share{min-height:36px;margin-block:-5px;padding-inline:12px}
   #quiz .tools button{flex-basis:20%;padding-inline:6px}
   #quiz .tools:has(#quizStain:not([hidden])) button{flex-basis:30%}
-  #quizNames div{padding-block:10px}
+  .names div{padding-block:10px}
 }
 @media(min-width:761px){body[data-quiz=case] #quizWhy{display:none}}
+/* ---------- tours and quizzes of one's own ---------- */
+#tourPick{display:flex;gap:6px}
+#tourPick select{flex:1;min-width:0}
+#tourPick:not([hidden])~#caseInfo{margin-top:8px}
+#ownNew{flex:none;width:36px;border:1px solid var(--edge);border-radius:7px;background:var(--choice);color:var(--link);font:400 21px/1 var(--body)}
+#ownNew:hover,#ownShare:hover{background:var(--hover);color:var(--ink)}
+#ownShare{margin-left:auto;padding:3px 8px;color:var(--link)}
+#ownShare svg,.ownGo svg{display:block;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#quiz #quizOwn{padding:0;border:0;color:var(--link);text-decoration:underline;text-underline-offset:2px}
+/* None of this shows unless the reader is collecting. */
+body:not(.collecting) :is(#ownBar,#ownWhole,#addView),body.collecting #ownNew{display:none}
+#ownBar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px;margin:7px 14px 3px;padding:6px 6px 6px 11px;border:1px solid var(--haem-line);border-radius:9px;background:var(--haem-wash);font-size:13px}
+#ownCount{flex:1;font-weight:600}
+#ownBar button{padding:4px 11px;border:1px solid var(--haem-line);border-radius:6px;background:var(--sheet);font-weight:500}
+#ownBar button:hover{background:var(--haem-lit)}
+#ownBar #ownDone{background:var(--haem);border-color:transparent;color:var(--on-haem);font-weight:600}
+#ownHelp{flex-basis:100%;margin:0 4px 3px 0;color:var(--soft);font-size:12px;text-wrap:pretty}
+#ownHelp b{font-weight:600;color:var(--ink)}
+#ownWhole{margin-top:7px;padding:4px 10px;border:1px solid var(--haem-line);border-radius:7px;color:var(--link);font-size:12.5px;font-weight:600}
+#ownWhole:hover{background:var(--haem-lit)}
+#ownWhole[aria-pressed=true]{background:var(--haem-wash);color:var(--soft)}
+#stops li{position:relative}
+.collecting #stops .n{visibility:hidden}
+#stops .add{position:absolute;left:1px;top:0;display:grid;place-items:center;width:34px;height:32px;padding:0}
+#stops .add:hover{background:none}
+.add::before{content:"+";box-sizing:border-box;width:20px;height:20px;border:1.4px solid var(--haem);border-radius:50%;color:var(--link);font:500 15px/16.5px var(--body);text-align:center}
+.add:hover::before{background:var(--haem-lit)}
+.add[aria-pressed=true]::before{content:"✓";background:var(--haem);color:var(--on-haem);font-size:11.5px;font-weight:700}
+#addView{height:30px;padding:0 11px;border-radius:7px;background:var(--haem);color:var(--on-haem);font-size:13px;font-weight:600;white-space:nowrap}
+#addView:hover{filter:brightness(1.08)}
+#addView[aria-pressed=true]{background:var(--haem-wash);color:var(--link)}
+#stops .edit{display:inline;width:auto;padding:0;color:var(--link);font-weight:500;text-decoration:underline;text-underline-offset:2px}
+#stops .edit:hover{background:none;color:var(--ink)}
+/* The list itself has the panel to itself. Its entries scroll, and what can be done with them stays in view. */
+body.listing #side:not(.searching) :is(header,#sections,#library,#ownBar,#tourhead,#caseList,#stops,#performance,footer),#side.searching :is(#own,#ownBar){display:none}
+#own{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 14px 12px;font-size:13px}
+#own p{margin:10px 0;color:var(--soft);text-wrap:pretty}
+#ownBack{align-self:flex-start;display:flex;align-items:center;gap:3px;padding:4px 9px 4px 5px;border:1px solid var(--haem-line);border-radius:7px;background:var(--haem-wash);color:var(--link);font-weight:600}
+#ownBack:hover{color:var(--ink);background:var(--haem-lit)}
+#own input{box-sizing:border-box;width:100%;border:1px solid var(--edge);border-radius:7px;background:var(--field);padding:7px 10px;color:var(--ink);font:14px/1.4 var(--body);outline:0}
+#own input:focus{border-color:var(--haem);box-shadow:0 0 0 1px var(--haem)}
+#own input::placeholder{color:var(--soft);font-weight:400}
+#own #ownTitle{margin:9px 0 2px;font-weight:600}
+#ownItems{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;list-style:none;margin:6px -8px 0;padding:0 2px;border-block:1px solid var(--line)}
+#ownItems:empty{border:0}
+#ownItems li{display:grid;grid-template-columns:26px minmax(0,1fr) 28px;align-items:start;padding:8px 0 9px}
+#ownItems li+li{border-top:1px solid var(--line)}
+#ownItems .held{background:var(--haem-lit);border-radius:7px}
+#ownItems small{display:block;color:var(--soft);font-size:12px;line-height:1.35}
+.grip{padding:0 6px;color:var(--dim);font-size:16px;line-height:20px;cursor:grab;touch-action:none}
+.held .grip{cursor:grabbing}
+.drop{padding:0;color:var(--dim);font-size:17px;line-height:20px}
+:is(.grip,.drop,.what):hover{color:var(--link)}
+.what{padding:0;font-weight:500;line-height:1.35;text-align:left;overflow-wrap:anywhere}
+.rename{margin-left:7px;padding:0;color:var(--link);font-size:12px}
+.rename:hover{text-decoration:underline}
+#own select{width:100%;margin-top:5px;padding:4px 6px;border:1px solid var(--haem-line);border-radius:7px;background:var(--haem-wash);color:var(--ink);font:500 12.5px/1.4 var(--body);cursor:pointer;text-overflow:ellipsis}
+#own select.off{border-color:var(--line);background:none;color:var(--soft)}
+#own option{background:var(--raised);color:var(--ink)}
+.answer{margin-top:5px}
+.answer p:empty{display:none}
+.ownGo{display:flex;gap:6px;margin-top:6px}
+#ownItems+.ownGo{margin-top:10px}
+.ownGo button{border:1px solid var(--line);border-radius:7px;padding:8px 10px;color:var(--link)}
+.ownGo .main{flex:1;background:var(--haem);border-color:transparent;color:var(--on-haem);font-weight:600}
+.ownGo button:hover:enabled{background:var(--hover)}
+.ownGo .main:hover:enabled{background:var(--haem);filter:brightness(1.08)}
+#own button:disabled{color:var(--dim);background:none;border-color:var(--line);cursor:default;opacity:.6}
+#ownLevel{display:flex;gap:5px;margin-top:6px}
+#ownLevel button{flex:1;padding:5px 7px;border:1px solid var(--line);border-radius:7px;font-weight:500;white-space:nowrap}
+#ownLevel button[aria-pressed=true]{background:var(--haem-lit);border-color:var(--haem)}
+#ownClear{align-self:center;margin-top:8px;padding:3px 10px;color:var(--soft);font-size:12px}
+#ownClear:hover{color:var(--ink);text-decoration:underline}
+body:is([data-quiz=setup],[data-quiz=ask],[data-quiz=case],[data-quiz=place],[data-quiz=done]) #ownBar,body[data-quiz=ask] #addView{display:none}
+@media(max-width:760px){
+  #ownBar button{min-height:36px}
+  #stops .add{top:0;width:37px;height:40px}
+  #own input,#own select{font-size:16px}
+  #own select{padding-block:6px}
+  #ownItems li{grid-template-columns:36px minmax(0,1fr) 38px;padding-block:10px}
+  #ownItems :is(.grip,.drop){height:36px;margin-top:-6px;font-size:20px}
+  :is(.ownGo button,#ownLevel button,#ownBack,#ownWhole){min-height:40px}
+  body.listing #side{bottom:max(8px,env(safe-area-inset-bottom));max-height:none}
+}
+@media(max-height:540px){
+  #own,#ownItems{flex:none;overflow:visible}
+  #ownItems{padding-right:34px}
+}
 @media(max-height:540px){
   #quiz{overflow:visible}
   body:is([data-quiz=ask],[data-quiz=case],[data-quiz=place]) #quiz{max-height:none}
@@ -554,7 +642,7 @@ body[data-quiz=setup] #performance{display:none}
   </div>
   <div id="quiz" hidden>
     <div id="quizSetup">
-      <p>Name what is on the slide, or find it. Hints are there if you want them.</p>
+      <p>Name what is on the slide, or find it. Hints are there if you want them. You can also <button id="quizOwn">make your own quiz</button>.</p>
       <h2 id="quizLevelTitle">Level</h2>
       <div id="quizLevel" class="choices two" role="group" aria-labelledby="quizLevelTitle" aria-describedby="quizLevelNote"><button data-level="student">Medical student</button><button data-level="resident">Resident</button></div>
       <p id="quizLevelNote" role="status"></p>
@@ -576,7 +664,7 @@ body[data-quiz=setup] #performance{display:none}
       <div id="quizSite"></div>
       <div id="quizTyped">
         <input id="quizInput" role="combobox" aria-label="Your answer" aria-controls="quizNames" aria-autocomplete="list" aria-expanded="false" placeholder="Type your answer" autocomplete="off" autocapitalize="off" enterkeyhint="done" spellcheck="false">
-        <div id="quizNames" role="listbox" aria-label="Matching answers" hidden></div>
+        <div id="quizNames" class="names" role="listbox" aria-label="Matching answers" hidden></div>
       </div>
       <div id="quizChoices" role="group" aria-labelledby="quizPrompt"></div>
       <p id="quizNote" role="status"></p>
@@ -597,8 +685,18 @@ body[data-quiz=setup] #performance{display:none}
       <div class="tools"><button id="quizRetry"></button><button id="quizAgain" class="main">New quiz</button><button class="share"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#qrIcon"/></svg>Share these questions</button></div>
     </div>
   </div>
+  <div id="own" role="group" aria-label="My list" hidden>
+    <button id="ownBack"><svg width="15" height="15" viewBox="0 0 18 18" aria-hidden="true"><path d="M11.5 3.5 6 9l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Add more</button>
+    <input id="ownTitle" aria-label="Name of your list" placeholder="Name your list" maxlength="80" autocomplete="off" spellcheck="false">
+    <p id="ownEmpty">Nothing here yet. Go back, open a tour or a case, and press + beside what you want.</p>
+    <ol id="ownItems"></ol>
+    <div class="ownGo"><button id="ownTour" class="main">Show as tour</button><button id="ownTourShare" aria-label="Link and QR code for the tour" title="Link and QR code for the tour"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#qrIcon"/></svg></button></div>
+    <div class="ownGo"><button id="ownQuiz" class="main"></button><button id="ownQuizShare" aria-label="Link and QR code for the quiz" title="Link and QR code for the quiz"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#qrIcon"/></svg></button></div>
+    <div id="ownLevel" role="group" aria-label="Level of the quiz"><button data-level="student">Medical student</button><button data-level="resident">Resident</button></div>
+    <button id="ownClear"></button>
+  </div>
   <div id="library">
-    <select id="tourChoice" aria-label="Choose a tour"></select>
+    <div id="tourPick"><select id="tourChoice" aria-label="Choose a tour"></select><button id="ownNew" aria-label="Make your own tour or quiz" title="Make your own tour or quiz">+</button></div>
     <div id="caseFilters" hidden>
       <input id="caseQuery" type="search" aria-label="Filter pathology cases" aria-controls="caseList" placeholder="Search cases" autocomplete="off" spellcheck="false" enterkeyhint="go">
       <select id="systemChoice" aria-label="Filter pathology by system"><option value="">All systems</option></select>
@@ -610,6 +708,7 @@ body[data-quiz=setup] #performance{display:none}
         <button hidden id="backCases"><svg width="15" height="15" viewBox="0 0 18 18" aria-hidden="true"><path d="M11.5 3.5 6 9l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>All cases</button>
         <strong id="caseTitle"></strong>
       </div>
+      <button id="ownWhole" hidden></button>
       <div id="comparison" role="group" aria-label="Compare the same field">
         <button id="showCase" aria-pressed="true">Pathology</button>
         <button id="showOther" hidden aria-pressed="false"></button>
@@ -620,7 +719,11 @@ body[data-quiz=setup] #performance{display:none}
       </div>
     </div>
   </div>
-  <div id="tourhead"><span id="listTitle" role="status">Tour</span><button id="play" aria-pressed="false" title="Play the selected tour or case (P)">Auto-play</button></div>
+  <div id="ownBar" role="group" aria-label="Collecting">
+    <b id="ownCount" role="status"></b><button id="ownOpen">Open</button><button id="ownDone">Done</button>
+    <p id="ownHelp">Press + beside a stop or a finding. <b>Add this view</b> below takes whatever is on the screen.</p>
+  </div>
+  <div id="tourhead"><span id="listTitle" role="status">Tour</span><button id="ownShare" aria-label="Link and QR code" title="Link and QR code for this tour" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#qrIcon"/></svg></button><button id="play" aria-pressed="false" title="Play the selected tour or case (P)">Auto-play</button></div>
   <div id="results" role="listbox" aria-label="Search results" hidden></div>
   <div id="resultPages" role="group" aria-label="Search result pages" hidden>
     <button id="prevResults" aria-controls="results">‹ Previous</button>
@@ -707,6 +810,10 @@ body.bare #where{left:16px;max-width:calc(100% - 180px)}
   #copyLink{position:absolute;top:2px;right:3px;width:42px;height:36px;background:none}
   #stepTools{display:contents}
   #copyLink span{display:none}
+  /* While collecting, this button takes the place of the scale. */
+  .collecting #bar{display:none}
+  #addView{order:-1;height:36px;margin-right:auto;padding:0 14px}
+  #crumb{order:-2}
   #copyLink svg{width:20px;height:20px}
   #crumb:has(small){white-space:normal}
   #bar{margin-right:auto}
@@ -730,6 +837,7 @@ body.bare #where{left:16px;max-width:calc(100% - 180px)}
   <div id="nav" role="group" aria-label="Tour">
     <button id="prev" title="Previous stop (←)" aria-label="Previous stop">‹</button><span class="num" id="count">–</span><button id="next" title="Next stop (→)" aria-label="Next stop">›</button>
   </div>
+  <button id="addView" title="Add this view to your list (T)"></button>
   <button id="copyLink" title="Copy link to this view" aria-label="Copy link to this view">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 7l2.5-2.5a5 5 0 0 1 7 7L17 14M14 17l-2.5 2.5a5 5 0 0 1-7-7L7 10M8.5 15.5l7-7"/></svg><span>Copy link</span>
   </button>
@@ -744,12 +852,12 @@ body.bare #where{left:16px;max-width:calc(100% - 180px)}
 <dialog id="share" aria-labelledby="shareTitle" aria-describedby="shareNote">
   <button id="shareClose" aria-label="Close" title="Close (Esc)">×</button>
   <h2 id="shareTitle"></h2>
-  <p id="shareNote">Scan the code or open the link. Everyone gets the same questions in the same order.</p>
+  <p id="shareNote"></p>
   <img id="shareCode" alt="QR code for the link">
   <p id="shareLong">This link is too long for a QR code. Copy it instead.</p>
   <div><button id="shareCopy" class="main">Copy link</button><button id="shareKeep">Keep the code in the corner</button></div>
 </dialog>
-<button id="shareCorner" class="panel" title="Show the code large" hidden><img alt="QR code for these questions. Show it large"></button>
+<button id="shareCorner" class="panel" title="Show the code large" hidden><img alt="QR code. Show it large"></button>
 <div id="mini" class="panel"><canvas id="minic" width="92" height="258" aria-label="Slide overview"></canvas></div>
 <div id="switching" class="panel" role="status" hidden></div>
 
@@ -1700,7 +1808,7 @@ function renderStops(){
   const pl=st.pl|0,prev=i?tour[i-1].pl|0:-1;
   if(pl!==prev){const h=document.createElement('li');h.className='hd';h.textContent=pl?PLT[pl]:i&&!caseView?'Back to the coronal section':'Coronal section';ol.appendChild(h)}
   const li=document.createElement('li'),b=document.createElement('button');
-  b.innerHTML='<span class="n">'+String(i+1).padStart(2,'0')+'</span><span class="t">'+st.t+(st.sex!==undefined?'<span class="sx">'+(st.sex?'male':'female')+'</span>':'')+'</span><span class="s">'+st.s+'</span>';
+  b.innerHTML='<span class="n">'+String(i+1).padStart(2,'0')+'</span><span class="t">'+st.t+(st.sex!==undefined&&!st.entry?.view?'<span class="sx">'+(st.sex?'male':'female')+'</span>':'')+'</span><span class="s">'+st.s+'</span>';
   b.addEventListener('click',()=>{setPlay(false);b.blur();if(small())document.body.classList.add('bare');go(i)});li.appendChild(b);ol.appendChild(li);st.el=b});
 }
 // where a stop's subject is (mm). The answer is worked out once; stops on a section plane are looked up ahead of time once that plane is ready.
@@ -1717,6 +1825,11 @@ const readingTime=()=>caseView?4000:0;
 function showTitle(i){const st=tour[i],k=titleEl.children;
   k[0].textContent=String(i+1).padStart(2,'0')+' · '+PLT[st.pl|0];k[1].innerHTML=st.t.replaceAll('&','<span class="amp">&amp;</span>');k[2].textContent=st.s;
   titleEl.classList.add('on');clearTimeout(titleT2);titleT2=setTimeout(()=>titleEl.classList.remove('on'),3400+readingTime())}
+// After a link, the first tiles take a while. The card waits for them and then has its usual time, unless the reader moves on.
+function holdTitle(visit=goN){
+  if(visit!==goN||!titleEl.classList.contains('on'))return;
+  clearTimeout(titleT2);
+  if(missing||!draws)setTimeout(holdTitle,250,visit);else titleT2=setTimeout(()=>titleEl.classList.remove('on'),3400)}
 // The stop after the current one: where it is, and sixteen views along the flight to it. Its tiles are computed while the current stop is on view.
 let goN=0,atStop=false,nextUp=null;
 // A tall subject such as the hand needs room from wrist to fingertips. Keep it centred and clear of the side panel
@@ -1752,11 +1865,11 @@ function go(i,done,auto,fromSearch=false){
   atStop=false;cur=k;guidedVisit=g;guidedFrame=null;
   // Only arriving at a new finding selects its teaching stain.
   // Comparing tissue or moving around that field keeps the manual choice.
-  setSlideCase(st.path||'',st.stain||'');
+  setSlideCase(st.normal?'':st.path||'',st.stain||'');
   markStop();
   setMode(st.sex!==undefined?st.sex:sex,st.pl|0);
   hideTitle();
-  const arrived=()=>{atStop=true;rememberStop();where(true);if(!auto)showTitle(k);warmPlane(tour[(k+1)%tour.length].pl|0);planNext();if(done)done()};   // while this stop is on view, get the next one ready
+  const arrived=()=>{atStop=true;rememberStop();where(true);own.arrived(st);if(!auto)showTitle(k);warmPlane(tour[(k+1)%tour.length].pl|0);planNext();if(done)done()};   // while this stop is on view, get the next one ready
   const fly=()=>{if(g!==goN)return;                                                             // something else has happened meanwhile
     if(st.home)home(arrived);else flyTo((st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,stopScale(st),arrived);
     if(fromSearch||caseView&&!auto)shortFlight();
@@ -1793,6 +1906,7 @@ addEventListener('keydown',e=>{
   else if(k==='+'||k==='=')objective('+')
   else if(k==='-'||k==='_')objective('-')
   else if(k==='p'||k==='P')setPlay(!playing)
+  else if((k==='t'||k==='T')&&own.collecting()){if(!e.repeat)own.add()}
   else if(k==='s'||k==='S'){if(plane<2){stopFlight();setMode(1-sex,plane)}}
   else if(k==='v'||k==='V'){stopFlight();setMode(sex,(plane+1)%3)}
   else if(k==='h'||k==='H')togglePanel()
@@ -1859,7 +1973,7 @@ document.querySelectorAll('#plsw button').forEach(b=>{
     timer=setTimeout(()=>{const w=workers.find(w=>!w.busy);
       if(w&&!warmed.has(p)){w.postMessage({warm:p});previewed=true}},250)});
   b.addEventListener('pointerleave',()=>clearTimeout(timer))});
-window.histo={workers:()=>workers.length,tiles:()=>cache.size,kept:()=>keep.size,room:()=>[cacheLimit(),nPin],view:()=>[view.x,view.y,view.s],drawn:()=>draws,mode:()=>[sex,plane],pathology:()=>pathology,stain:()=>stain,pending:()=>missing,queued:()=>wanted.length+inflight.size,flying:()=>!!flight,quiz:()=>quiz.now()};
+window.histo={workers:()=>workers.length,tiles:()=>cache.size,kept:()=>keep.size,room:()=>[cacheLimit(),nPin],view:()=>[view.x,view.y,view.s],drawn:()=>draws,mode:()=>[sex,plane],pathology:()=>pathology,stain:()=>stain,pending:()=>missing,queued:()=>wanted.length+inflight.size,flying:()=>!!flight,quiz:()=>quiz.now(),list:()=>own.now()};
 })();
 </script>
 </body>
