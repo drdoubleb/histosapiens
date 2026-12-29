@@ -1,5 +1,5 @@
 register([
-  {id:'gastrinoma',name:'Duodenal gastrinomas',short:'Gastrinomas',detail:'Multifocal · proximal duodenum',type:'Individual lesions',system:'Endocrine',
+  {id:'gastrinoma',name:'Duodenal gastrinomas',short:'Gastrinomas',detail:'Multifocal · proximal duodenum',type:'Tumors',system:'Endocrine',
     aliases:'gastrinoma duodenal neuroendocrine tumor NET MEN1 multiple endocrine neoplasia Zollinger-Ellison syndrome ZES gastrin G cell chromogranin A CgA',
     stains:['gastrin','chga'],
     summary:'Two small neuroendocrine tumors arise in the proximal duodenum. In MEN1, gastrinomas are often multiple and can be tiny. This example assumes inappropriate gastrin secretion with gastric acid hypersecretion, the basis of Zollinger–Ellison syndrome.',

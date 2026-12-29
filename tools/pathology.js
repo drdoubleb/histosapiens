@@ -49,6 +49,8 @@ linkIds(stops(),'tour');
 const ids=linkIds(cases,'cases');
 for(const c of cases){
   linkIds(c.stops,c.id);
+  // File a lesion by what it is, even one drawn for a syndrome.
+  assert(['Tumors','Conditions','Infections','Syndromes'].includes(c.type),c.id+' has an unknown category, '+c.type);
   if(c.compareGroup)linkIds(c.stops.map(st=>({id:st.compareId||st.id})),c.id+' comparison');
   for(const st of c.stops)if(st.stain!==undefined)
     assert(c.stains?.includes(st.stain),c.id+' / '+st.id+' unsupported teaching stain '+st.stain);

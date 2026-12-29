@@ -4,9 +4,19 @@ const tourChoice=$('tourChoice'),systemChoice=$('systemChoice'),typeChoice=$('ty
 const caseQuery=$('caseQuery'),caseList=$('caseList'),caseGroups=new Map(),caseWords=new Map();
 const quickCase=$('quickCase'),quickChoices=$('quickChoices');
 const quickStain=$('quickStain'),quickStains=$('stains').cloneNode(true);
-let quickMenu=null;
+let quickMenu=null,bestCase=null;
 const comparisonGroups=new Map(),comparisonButtons=[$('showCase'),$('showOther')];
 const routes=new Map([['basic',STOPS.filter(s=>s.basic)],['extended',STOPS]]);
+// A syndrome and a lesion belong together when they share a finding, whether
+// the syndrome lists the lesion as a member or borrows a few of its fields.
+// List the lesions in the order in which the syndrome's findings visit them.
+const related=new Map(cases.map(c=>[c,[]]));
+for(const s of cases)if(s.type==='Syndromes')for(const st of s.stops){
+  const c=cases.find(c=>!c.members&&c.stops.includes(st));
+  if(c&&!related.get(s).includes(c)){related.get(s).push(c);related.get(c).push(s)}
+}
+// Choosing Endocrine should find MEN1 as well as its parathyroids.
+const inSystem=(c,name)=>c.system===name||c.type==='Syndromes'&&related.get(c).some(v=>v.system===name);
 const systemNames=rows=>[...new Set(rows.filter(Boolean))].sort();
 function initLibrary(){
   const add=(menu,key,title)=>menu.appendChild(new Option(title+' · '+routes.get(key).length,key));
@@ -22,15 +32,18 @@ function initLibrary(){
       caseGroups.set(c.type,[]);typeChoice.appendChild(new Option(c.type,c.type))}
     caseGroups.get(c.type).push(c)
   }
+  // A lesion drawn later, for a syndrome or otherwise, joins the others of
+  // its system. The systems stay in the order the catalogue introduces them.
+  const order=[...new Set(cases.map(c=>c.system))];
+  for(const rows of caseGroups.values())rows.sort((a,b)=>order.indexOf(a.system)-order.indexOf(b.system));
   for(const id of ['tours','pathways'])$(id).onclick=()=>{
     if($(id).getAttribute('aria-pressed')==='false')selectRoute(id==='pathways')};
   tourChoice.onchange=()=>selectRoute(false);
   systemChoice.onchange=typeChoice.onchange=caseQuery.oninput=listCases;
   caseQuery.onkeydown=e=>{
     if(e.isComposing)return;
-    const first=caseList.querySelector('[data-case]');
-    if(e.key==='Enter'){e.preventDefault();first?.click()}
-    if(e.key==='ArrowDown'){e.preventDefault();first?.focus()}
+    if(e.key==='Enter'){e.preventDefault();if(bestCase)openCase(bestCase)}
+    if(e.key==='ArrowDown'){e.preventDefault();caseList.querySelector('[data-case]')?.focus()}
   };
   $('resetCases').onclick=()=>{
     systemChoice.value=typeChoice.value=caseQuery.value='';listCases();caseQuery.focus()
@@ -80,20 +93,29 @@ function initLibrary(){
 // Filter across all cases, including ones beyond the first page of a category.
 // A matching finding here leads to the case. Slide search can open it directly.
 function listCases(){
-  const system=systemChoice.value,type=typeChoice.value,terms=searchTerms(fold(caseQuery.value));
+  const system=systemChoice.value,type=typeChoice.value,query=fold(caseQuery.value),terms=searchTerms(query);
   const accepts=c=>{
-    if(system&&c.system!==system)return false;
+    if(system&&!inSystem(c,system))return false;
     if(!terms.length)return true;
     if(!caseWords.has(c))caseWords.set(c,' '+fold([c.name,c.short,c.aliases,c.system,c.detail,c.type,
       ...c.stops.map(st=>st.t)].join(' ')));
     return terms.every(t=>caseWords.get(c).includes(' '+t))
   };
+  // A case with the words in its own name comes before one that mentions them.
+  // Enter opens the best match, so VHL leads to the syndrome in the last group.
+  const rank=c=>{
+    const names=[c.name,c.short].map(fold),all=' '+names.join(' ');
+    return names.includes(query)?2:terms.every(t=>all.includes(' '+t))?1:0
+  };
+  bestCase=null;
   caseList.replaceChildren();caseList.scrollTop=0;
   let total=0;
   for(const [category,group] of caseGroups){
     if(type&&category!==type)continue;
     const rows=group.filter(accepts);
     if(!rows.length)continue;
+    if(terms.length)rows.sort((a,b)=>rank(b)-rank(a));
+    if(!bestCase||rank(rows[0])>rank(bestCase))bestCase=rows[0];
     total+=rows.length;
     const section=document.createElement('section'),heading=document.createElement('h2');
     heading.textContent=category+' · '+rows.length;section.appendChild(heading);
@@ -123,6 +145,26 @@ function listCases(){
     const tip=document.createElement('div');tip.className='empty';
     tip.textContent='No cases match. Try a different name or clear a filter.';caseList.appendChild(tip)
   }
+}
+
+// Lead from a lesion to its syndromes, and from a syndrome to each of its
+// lesions, at the same finding and stain where the other case has them.
+function listRelated(){
+  const found=related.get(caseView);
+  if(!found?.length)return;
+  const row=document.createElement('li');row.className='intro related';
+  row.append(caseView.type==='Syndromes'?'Lesions in this syndrome':'Also part of');
+  for(const c of found){
+    const a=document.createElement('a');
+    a.dataset.related=c.id;a.textContent=c.short;a.title=c.name;
+    linkWithin(a,()=>{
+      const st=tour[cur],shared=c.stops.some(s=>s.id===st?.id);
+      const value=shared&&(stain||st.stain)&&(c.stains?.includes(stain)?stain:'he');
+      return {case:c.id,finding:shared?st.id:c.stops[0].id,...(value?{stain:value}:{})}
+    });
+    row.append(' ',a)
+  }
+  ol.appendChild(row)
 }
 
 function selectRoute(picking,c=null){
@@ -275,20 +317,11 @@ function showStains(panel,c,id,value){
   }
   if(example){
     // An optional control is an exact view, separate from the disease tour.
-    // Save the current field first so Back returns to it.
+    // It may be in another plane, e.g. the coronal esophagus reached from
+    // a sagittal view of the hard palate.
     const a=document.createElement('a'),{label,x,y,zoom}=example;
-    const href=()=>{
-      // A control may be in another plane, e.g. the coronal esophagus
-      // reached from a sagittal view of the hard palate.
-      const p=new URLSearchParams({case:c.id,stain:value,plane:PLN[example.pl??0].toLowerCase(),x,y,zoom});
-      if(!id)p.set('normal','1');
-      if(sex)p.set('sex','male');
-      if(!labelsOn)p.set('labels','0');
-      if(!lvOn)p.set('levels','0');
-      return '#'+p
-    };
-    a.textContent='View '+label;a.href=href();
-    a.onclick=()=>{stopFlight();updateLink();a.href=href()};
+    a.textContent='View '+label;
+    linkWithin(a,()=>({case:c.id,stain:value,plane:PLN[example.pl??0].toLowerCase(),x,y,zoom,...(id?{}:{normal:'1'})}));
     note.append(' ',a)
   }
 }

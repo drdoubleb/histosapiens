@@ -60,6 +60,19 @@ function updateLink(){
   }
   return hash
 }
+// A link from one part of the slide to another takes the reader's settings
+// along. Save the current field first so that Back returns to it.
+function linkWithin(a,fields){
+  const href=()=>{
+    const p=new URLSearchParams(fields());
+    if(sex)p.set('sex','male');
+    if(!labelsOn)p.set('labels','0');
+    if(!lvOn)p.set('levels','0');
+    return '#'+p
+  };
+  a.href=href();
+  a.onclick=()=>{stopFlight();updateLink();a.href=href()}
+}
 function scheduleLink(){
   if(restoringLink)return;
   clearTimeout(linkTimer);

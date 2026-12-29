@@ -1,5 +1,5 @@
 register([
-  {id:'serous-cystadenoma',name:'Pancreatic serous cystadenoma',short:'Serous cystadenoma',type:'Individual lesions',system:'Digestive',
+  {id:'serous-cystadenoma',name:'Pancreatic serous cystadenoma',short:'Serous cystadenoma',type:'Tumors',system:'Digestive',
     aliases:'serous cystic neoplasm microcystic adenoma honeycomb pancreatic cysts VHL von Hippel Lindau',
     stops:[
       {id:'pancreatic-honeycomb',t:"Pancreatic honeycomb",site:"Serous cystadenoma",x:17.03,y:694.28,w:19600,pl:0,
@@ -13,7 +13,7 @@ register([
       {id:'simple-pancreatic-cysts',t:"Simple pancreatic cysts",site:"Pancreatic cysts",x:46.33,y:691.58,w:13800,pl:0,
         s:"Two simple cysts toward the tail have a flattened lining and no internal septa. In von Hippel–Lindau disease, they can occur alongside a serous cystadenoma."}
     ]},
-  {id:'hemangioblastoma',name:'Cerebellar hemangioblastoma',short:'Hemangioblastoma',type:'Individual lesions',system:'Nervous',
+  {id:'hemangioblastoma',name:'Cerebellar hemangioblastoma',short:'Hemangioblastoma',type:'Tumors',system:'Nervous',
     aliases:'haemangioblastoma CNS cerebellum posterior fossa VHL von Hippel-Lindau capillaries mural nodule',
     summary:'A cyst with a vascular mural nodule is a classic presentation of cerebellar hemangioblastoma. It can occur sporadically or with von Hippel–Lindau disease.',
     stops:[
@@ -30,7 +30,7 @@ register([
       {id:'vacuolated-stromal-cells',t:"Vacuolated stromal cells",x:-41.13,y:124.7,w:175,pl:0,
         s:"The larger cells between the capillaries are the neoplastic cells. Lipid lost during processing leaves clear vacuoles that give their cytoplasm a foamy appearance."}
     ]},
-  {id:'renal-vhl',name:'Multifocal clear cell renal cell carcinoma',short:'Multifocal renal tumors',type:'Individual lesions',system:'Urinary',
+  {id:'renal-vhl',name:'Multifocal clear cell renal cell carcinoma',short:'Multifocal renal tumors',type:'Tumors',system:'Urinary',
     aliases:'VHL von Hippel Lindau kidney neoplasms cysts bilateral multifocal renal masses clear cell RCC ccRCC',
     stops:[
       {id:'right-renal-masses',t:"Right renal masses",site:"Right renal tumors",x:-77.5,y:710.5,w:54000,h:52000,pl:0,
@@ -46,7 +46,7 @@ register([
       {id:'left-renal-masses',t:"Left renal masses",site:"Left renal tumors",x:99.2,y:764,w:97000,h:149000,pl:0,
         s:"Two more solid tumors lie among cysts in the left kidney. Multiple clear cell renal cell carcinomas in both kidneys are characteristic of von Hippel–Lindau disease."}
     ]},
-  {id:'duodenal-adenoma',name:'Duodenal adenomas',short:'Duodenal adenomas',type:'Individual lesions',system:'Digestive',
+  {id:'duodenal-adenoma',name:'Duodenal adenomas',short:'Duodenal adenomas',type:'Tumors',system:'Digestive',
     aliases:'FAP familial adenomatous polyposis intestinal tubular duodenum small bowel',
     summary:'Two low-grade intestinal-type adenomas on the outer wall of the descending duodenum illustrate a common site of upper GI involvement in familial adenomatous polyposis.',
     stops:[
@@ -57,7 +57,7 @@ register([
       {id:'duodenal-dysplasia',t:"Duodenal dysplasia",x:-49.66,y:704.988,w:392,pl:0,
         s:"Elongated dark nuclei occupy different heights in the lining of these tubules. Their basal orientation is largely preserved, as in a low-grade adenoma of the colon."}
     ]},
-  {id:'okc',name:'Odontogenic keratocyst',short:'Jaw keratocyst',type:'Individual lesions',system:'Oral cavity',
+  {id:'okc',name:'Odontogenic keratocyst',short:'Jaw keratocyst',type:'Conditions',system:'Oral cavity',
     aliases:'OKC mandibular cyst jaw keratocyst keratocystic odontogenic tumor KCOT satellite cyst corrugated parakeratin',
     summary:'Follow the thin epithelial lining around a keratin-filled cavity in the mandible. Odontogenic keratocysts can occur in isolation. Multiple cysts, especially at a young age, suggest Gorlin syndrome.',
     stops:[
@@ -72,7 +72,7 @@ register([
       {id:'daughter-cyst',t:"Daughter cyst",x:-82.49,y:213.231,w:1060,pl:1,
         s:"A small satellite cyst lies in the fibrous wall below the main cavity. It has its own basal palisade and contains loose keratin."}
     ]},
-  {id:'trichilemmoma',name:'Trichilemmoma',short:'Trichilemmoma',type:'Individual lesions',system:'Skin',
+  {id:'trichilemmoma',name:'Trichilemmoma',short:'Trichilemmoma',type:'Tumors',system:'Skin',
     aliases:'hair follicle outer root sheath facial skin papule Cowden PTEN',
     stops:[
       {id:'facial-trichilemmomas',t:"Facial trichilemmomas",site:"Trichilemmomas",x:-109,y:135.4,w:5100,pl:1,
@@ -84,7 +84,7 @@ register([
       {id:'desmoplastic-trichilemmoma',t:"Desmoplastic trichilemmoma",x:-110.67,y:137.06,w:1420,pl:1,
         s:"In this smaller lesion, bland epithelial strands extend into dense pink stroma. Look for the typical clear cells at the periphery."}
     ]},
-  {id:'papilloma',name:'Oral papillomatosis',short:'Oral papules',type:'Individual lesions',system:'Oral cavity',
+  {id:'papilloma',name:'Oral papillomatosis',short:'Oral papules',type:'Conditions',system:'Oral cavity',
     aliases:'oral papilloma oral papillomas mucosa mouth tongue hard palate Cowden PTEN',
     stops:[
       {id:'tongue-papules',t:"Tongue papules",site:"Tongue papules",x:-60,y:160,w:7400,pl:1,
@@ -98,7 +98,7 @@ register([
       {id:'palatal-rete-ridges',t:"Palatal rete ridges",x:-69.83,y:158.66,w:1020,pl:1,
         s:"Follow the irregular epithelial ridges into the fibrous core. The surface has a thicker layer of keratin with scattered retained nuclei."}
     ]},
-  {id:'polyp',name:'Hamartomatous polyps',short:'GI polyps',type:'Individual lesions',system:'Digestive',
+  {id:'polyp',name:'Hamartomatous polyps',short:'GI polyps',type:'Conditions',system:'Digestive',
     aliases:'gastrointestinal bowel polyp Cowden PTEN',
     stops:[
       {id:'ascending-colon-polyps',t:"Ascending colon polyps",site:"Colonic polyps",x:-119,y:755.84,w:8800,pl:0,
@@ -106,7 +106,7 @@ register([
       {id:'cystic-glands',t:"Cystic glands",x:-120.2,y:755.6,w:1180,pl:0,
         s:"Dilated glands retain mucus. Between the glands the lamina propria is expanded and inflamed."}
     ]},
-  {id:'nodules',name:'Multinodular thyroid',short:'Thyroid nodules',type:'Individual lesions',system:'Endocrine',
+  {id:'nodules',name:'Multinodular thyroid',short:'Thyroid nodules',type:'Conditions',system:'Endocrine',
     aliases:'goiter goitre nodular hyperplasia Cowden PTEN DICER1',
     stops:[
       {id:'thyroid-nodules',t:"Thyroid nodules",site:"Thyroid nodules",x:-22.9,y:267.4,w:39800,pl:0,
@@ -114,7 +114,7 @@ register([
       {id:'microfollicular-nodule',t:"Microfollicular nodule",x:-19.2,y:279.5,w:890,pl:0,
         s:"Closely spaced small follicles have cuboidal lining cells. Compare the flattened cells of the distended follicles in the larger nodule."}
     ]},
-  {id:'lhermitte',detail:'Lhermitte–Duclos disease',name:'Dysplastic gangliocytoma',short:'Gangliocytoma',type:'Individual lesions',system:'Nervous',
+  {id:'lhermitte',detail:'Lhermitte–Duclos disease',name:'Dysplastic gangliocytoma',short:'Gangliocytoma',type:'Tumors',system:'Nervous',
     aliases:'cerebellum cerebellar Lhermitte-Duclos disease Cowden PTEN',
     stops:[
       {id:'dysplastic-cerebellar-folia',t:"Dysplastic cerebellar folia",site:"Gangliocytoma",x:40,y:127.6,w:33000,pl:0,

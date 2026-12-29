@@ -355,6 +355,38 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await desktop.goBack();
     await updated({case:'men1',finding:'gastrinoma-gastrin',stain:'gastrin'});
     await at(desktop,'men1',duodenum);
+    // A lesion leads to its syndromes and a syndrome to its lesions, including
+    // the ones it borrows. Where both have the finding, the field, the stain
+    // and the reader's settings stay, and Back returns.
+    const lesions=desktop.locator('#stops .related a');
+    const leads=()=>lesions.evaluateAll(a=>a.map(e=>e.dataset.related));
+    for(const [id,found] of [['fap',['adenoma','duodenal-adenoma','cmtc','colon']],['lfs',['acc','gbm','osteo','idc']],
+        ['men1',['parathyroid-hyperplasia','pannet','gastrinoma','pitnet']],['pheochromocytoma',['vhl','men2a','men2b']],['idc',['lfs']],['ptc',[]],['myeloma-al',[]]]){
+      await hash('case='+id);assert.deepEqual(await leads(),found,id)
+    }
+    await hash('case=mtc&finding=mtc-calcitonin&stain=he&sex=male&labels=0');
+    const cCells=await read(desktop);
+    await lesions.filter({hasText:'MEN2B'}).click();
+    await updated({case:'men2b',finding:'mtc-calcitonin',stain:'he',sex:'male',labels:'0',x:null});
+    await at(desktop,'men2b',cCells);
+    await desktop.click('#stains [data-stain=chga]');
+    await lesions.filter({hasText:'MTC'}).click();
+    await updated({case:'mtc',finding:'mtc-calcitonin',stain:'chga'});
+    await at(desktop,'mtc',cCells);
+    await desktop.goBack();
+    await updated({case:'men2b',finding:'mtc-calcitonin',stain:'chga'});
+    await at(desktop,'men2b',cCells);
+    // MTC has no S100. The same finding opens in H&E there.
+    await desktop.click('#stains [data-stain=s100]');
+    await lesions.filter({hasText:'MTC'}).click();
+    await updated({case:'mtc',finding:'mtc-calcitonin',stain:'he'});
+    await desktop.goBack();
+    await updated({case:'men2b',stain:'s100'});
+    // A lesion without the current finding opens at its own first one.
+    await lesions.filter({hasText:'Pheochromocytoma'}).click();
+    const adrenal=cases.find(c=>c.id==='pheochromocytoma').stops[0];
+    await updated({case:'pheochromocytoma',finding:adrenal.id,stain:null});
+    assert.equal(await selected(desktop),adrenal.t);
     // Match the same renal and marrow fields across all three diagnoses.
     const mm=cases.find(c=>c.id==='myeloma'),both=cases.find(c=>c.id==='myeloma-al');
     for(const finding of ['marrow-clone','renal-comparison']){
@@ -905,6 +937,16 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await phone.tap('#hide');await nodeControls(phone);await phone.tap('#close');
     await choose('nmzl',lymph);
     assert.equal(await phone.evaluate(()=>histo.stain()),'');
+    // Tapping a lesion of a syndrome closes the menu over the tissue.
+    await phone.goto(url+'#case=nf2&finding=arachnoid-attachment');
+    await at(phone,'nf2',[]);
+    const dura=await read(phone);
+    await phone.tap('#hide');
+    await phone.locator('#stops .related').scrollIntoViewIfNeeded();
+    assert.ok(await phone.locator('#stops .related a').evaluateAll(a=>a.every(e=>e.offsetHeight>=28&&e.getBoundingClientRect().right<=innerWidth)));
+    await phone.tap('#stops [data-related=meningioma]');
+    await at(phone,'meningioma',dura);
+    assert.ok(await phone.locator('#side').isHidden());
     // The myeloid comparison list must still fit a narrow screen.
     await phone.goto(url+'#case=pv&finding=megakaryocyte');
     await at(phone,'pv',marrowFrame.slice(0,2));

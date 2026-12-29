@@ -1,5 +1,5 @@
 register([
-  {id:'mucosal-neuroma',name:'Mucosal neuromas',short:'Mucosal neuromas',detail:'Upper and lower lips',type:'Individual lesions',system:'Oral cavity',
+  {id:'mucosal-neuroma',name:'Mucosal neuromas',short:'Mucosal neuromas',detail:'Upper and lower lips',type:'Tumors',system:'Oral cavity',
     aliases:'MEN2B MEN 2B multiple endocrine neoplasia oral mucosal neuromas labial lip nerve fascicles Schwann cells perineurium S100',
     summary:'Multiple mucosal neuromas of the lips or tongue can be an early clue to MEN2B. Look beneath the intact epithelium for enlarged, tortuous nerves with conspicuous perineurial sheaths.',
     stains:['s100'],

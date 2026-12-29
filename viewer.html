@@ -66,6 +66,8 @@ if(/(^|\.)drdoubleb\.com$/.test(location.hostname)){
 [data-theme=dark] #theme .moon,:root:not([data-theme=dark]) #theme .sun{display:none}
 </style>
 <!-- End of the head shared with how-it-works.html -->
+<!-- One upright ampersand for the title card. The italic one is an old-style “et”, hard to read in H&E. -->
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&text=%26&display=swap" rel="stylesheet">
 <style>
 /* Panels float over a full-bleed canvas. These colors are the viewer's own. */
 :root{
@@ -314,6 +316,9 @@ body.bare #side{display:none} body.bare #hide{display:block}
 #quickStains{display:none;top:64px;left:16px;width:240px;background:var(--panel)}
 body.bare #quickStains:not([hidden]){display:grid}
 #stops .intro{padding:6px 8px 8px;color:var(--soft);font-size:12.5px;text-wrap:pretty}
+#stops .related{padding-top:0;line-height:2.1}
+#stops .related a{display:inline-block;padding:2px 9px;border:1px solid var(--haem-line);border-radius:12px;background:var(--haem-wash);color:var(--link);font-weight:500;line-height:1.5;text-decoration:none}
+#stops .related a:hover{color:var(--ink);background:var(--haem-lit)}
 #stops .hd{color:var(--head)}
 #stops .s{color:var(--soft)}
 #quickControls{display:contents}
@@ -346,6 +351,7 @@ body.bare #quickCase:not([hidden]){display:block}
   #quickStains button{min-height:44px;font-size:13px}
   #comparison button,.stains button{min-height:34px}
   #backCases{min-height:36px}
+  #stops .related a{padding:6px 12px;border-radius:17px;margin-bottom:4px}
   #library select,#caseQuery{font-size:16px}
 }
 @media(max-height:600px),(min-width:761px) and (max-height:660px){
@@ -583,6 +589,7 @@ body.bare #where{left:16px;max-width:calc(100% - 180px)}
 body.bare #title{left:270px}
 #title .k{font:500 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--eosin)}
 #title .t{font:500 italic 40px/1.08 var(--display);margin:9px 0 5px;letter-spacing:.005em}
+#title .amp{font-style:normal}
 #title .s{font-size:14px;color:var(--dim)}
 @media (max-width:760px){
   #title,body.bare #title{left:8px;right:8px;top:12px;width:auto;max-width:none;padding:10px 16px 12px}
@@ -1497,6 +1504,7 @@ function renderStops(){
   ol.replaceChildren();ol.scrollTop=0;
   if(caseView?.summary){
     const intro=document.createElement('li');intro.className='intro';intro.textContent=caseView.summary;ol.appendChild(intro)}
+  if(caseView)listRelated();
   tour.forEach((st,i)=>{
   const pl=st.pl|0,prev=i?tour[i-1].pl|0:-1;
   if(pl!==prev){const h=document.createElement('li');h.className='hd';h.textContent=pl?PLT[pl]:i&&!caseView?'Back to the coronal section':'Coronal section';ol.appendChild(h)}
@@ -1513,9 +1521,11 @@ function locate(st){
 function locateAll(p){for(const st of STOPS)if(st.find&&(st.pl|0)===p)locate(st)}
 const titleEl=$('title');
 function hideTitle(){clearTimeout(titleT);clearTimeout(titleT2);titleEl.classList.remove('on')}
-function showTitle(i){const st=tour[i],k=titleEl.children;
-  k[0].textContent=String(i+1).padStart(2,'0')+' · '+PLT[st.pl|0];k[1].textContent=st.t;k[2].textContent=st.s;
-  titleEl.classList.add('on');clearTimeout(titleT2);titleT2=setTimeout(()=>titleEl.classList.remove('on'),3400)}
+// A finding has more to read than an ordinary stop. Auto-play leaves its title card up for 4 s longer and waits as long before moving on.
+const readingTime=()=>caseView?4000:0;
+function showTitle(i,extra=0){const st=tour[i],k=titleEl.children;
+  k[0].textContent=String(i+1).padStart(2,'0')+' · '+PLT[st.pl|0];k[1].innerHTML=st.t.replaceAll('&','<span class="amp">&amp;</span>');k[2].textContent=st.s;
+  titleEl.classList.add('on');clearTimeout(titleT2);titleT2=setTimeout(()=>titleEl.classList.remove('on'),3400+extra)}
 // The stop after the current one: where it is, and sixteen views along the flight to it. Its tiles are computed while the current stop is on view.
 let goN=0,atStop=false,nextUp=null;
 // A tall subject such as the hand needs room from wrist to fingertips. Keep it centred and clear of the side panel
@@ -1559,11 +1569,11 @@ function go(i,done,auto,fromSearch=false){
   const fly=()=>{if(g!==goN)return;                                                             // something else has happened meanwhile
     if(st.home)home(arrived);else flyTo((st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,stopScale(st),arrived);
     if(fromSearch||caseView&&!auto)shortFlight();
-    if(auto)titleT=setTimeout(()=>{if(playing&&cur===k)showTitle(k)},Math.max(0,(flight?flight.ms:0)-900))}  // during auto-play the title fades in as the flight settles
+    if(auto)titleT=setTimeout(()=>{if(playing&&cur===k)showTitle(k,readingTime())},Math.max(0,(flight?flight.ms:0)-900))}  // during auto-play the title fades in as the flight settles
   if(st.find&&st.fx===undefined){flight=dest=null;scheduleLink();locate(st).then(fly)}else fly();
 }
 function setPlay(on){if(on&&!tour.length)return;playing=on;clearTimeout(playT);if(!on)hideTitle();$('play').setAttribute('aria-pressed',on?'true':'false');if(on)step()}
-function step(){if(!playing)return;go(cur+1,()=>{if(playing)playT=setTimeout(step,5200)},true)}
+function step(){if(!playing)return;go(cur+1,()=>{if(playing)playT=setTimeout(step,5200+readingTime())},true)}
 function togglePanel(){
   closeQuickChoices();pauseInspection();document.body.classList.toggle('bare');
   if(bare()&&!finder.hidden)clearSearch();

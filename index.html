@@ -66,6 +66,8 @@ if(/(^|\.)drdoubleb\.com$/.test(location.hostname)){
 [data-theme=dark] #theme .moon,:root:not([data-theme=dark]) #theme .sun{display:none}
 </style>
 <!-- End of the head shared with how-it-works.html -->
+<!-- One upright ampersand for the title card. The italic one is an old-style “et”, hard to read in H&E. -->
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&text=%26&display=swap" rel="stylesheet">
 <style>
 /* Panels float over a full-bleed canvas. These colors are the viewer's own. */
 :root{
@@ -314,6 +316,9 @@ body.bare #side{display:none} body.bare #hide{display:block}
 #quickStains{display:none;top:64px;left:16px;width:240px;background:var(--panel)}
 body.bare #quickStains:not([hidden]){display:grid}
 #stops .intro{padding:6px 8px 8px;color:var(--soft);font-size:12.5px;text-wrap:pretty}
+#stops .related{padding-top:0;line-height:2.1}
+#stops .related a{display:inline-block;padding:2px 9px;border:1px solid var(--haem-line);border-radius:12px;background:var(--haem-wash);color:var(--link);font-weight:500;line-height:1.5;text-decoration:none}
+#stops .related a:hover{color:var(--ink);background:var(--haem-lit)}
 #stops .hd{color:var(--head)}
 #stops .s{color:var(--soft)}
 #quickControls{display:contents}
@@ -346,6 +351,7 @@ body.bare #quickCase:not([hidden]){display:block}
   #quickStains button{min-height:44px;font-size:13px}
   #comparison button,.stains button{min-height:34px}
   #backCases{min-height:36px}
+  #stops .related a{padding:6px 12px;border-radius:17px;margin-bottom:4px}
   #library select,#caseQuery{font-size:16px}
 }
 @media(max-height:600px),(min-width:761px) and (max-height:660px){
@@ -583,6 +589,7 @@ body.bare #where{left:16px;max-width:calc(100% - 180px)}
 body.bare #title{left:270px}
 #title .k{font:500 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--eosin)}
 #title .t{font:500 italic 40px/1.08 var(--display);margin:9px 0 5px;letter-spacing:.005em}
+#title .amp{font-style:normal}
 #title .s{font-size:14px;color:var(--dim)}
 @media (max-width:760px){
   #title,body.bare #title{left:8px;right:8px;top:12px;width:auto;max-width:none;padding:10px 16px 12px}
@@ -4079,7 +4086,7 @@ s:"A cluster of irregular mucinous glands interrupts the much smaller Sertoli co
 {id:'slct-goblet-cells',t:"Goblet cells",x:-52.02631,y:834.88527,w:170,pl:0,
 s:"Follow the single layer of tall columnar cells along the upper wall of the gland. The nuclei lie near the base. In the goblet cells, pale cups of mucin face the wide lumen below."}
 ]},
-{id:'cafe-au-lait',name:'Café-au-lait macule',short:'Café-au-lait macule',type:'Individual lesions',system:'Skin',
+{id:'cafe-au-lait',name:'Café-au-lait macule',short:'Café-au-lait macule',type:'Conditions',system:'Skin',
 aliases:'cafe au lait spot CALM basal melanin pigmentation NF1 neurofibromatosis',
 summary:'A café-au-lait macule is a flat, evenly pigmented patch of skin. A solitary macule is common. Multiple macules can be an early sign of neurofibromatosis type 1.',
 stops:[
@@ -4090,7 +4097,7 @@ s:"Brown melanin follows the rete ridges. Compare the same keratinocytes in Norm
 {id:'melanin-caps',t:"Melanin in keratinocytes",x:104.788,y:291.42,w:101,pl:0,
 s:"Look for pigment over the superficial poles of the basal nuclei. Scattered pale melanocytes interrupt the row. There are no nests of nevus cells."}
 ]},
-{id:'lisch',name:'Lisch nodules',short:'Lisch nodules',type:'Individual lesions',system:'Eye',
+{id:'lisch',name:'Lisch nodules',short:'Lisch nodules',type:'Conditions',system:'Eye',
 aliases:'iris melanocytic hamartomas ocular neurofibromatosis NF1',
 summary:'Lisch nodules are benign melanocytic hamartomas on the anterior face of the iris. They become more common with age in people with NF1 and usually spare vision.',
 stops:[
@@ -4332,7 +4339,7 @@ medullary,adrenal,'mucosal-neuroma'
 }
 {
 register([
-{id:'gastrinoma',name:'Duodenal gastrinomas',short:'Gastrinomas',detail:'Multifocal · proximal duodenum',type:'Individual lesions',system:'Endocrine',
+{id:'gastrinoma',name:'Duodenal gastrinomas',short:'Gastrinomas',detail:'Multifocal · proximal duodenum',type:'Tumors',system:'Endocrine',
 aliases:'gastrinoma duodenal neuroendocrine tumor NET MEN1 multiple endocrine neoplasia Zollinger-Ellison syndrome ZES gastrin G cell chromogranin A CgA',
 stains:['gastrin','chga'],
 summary:'Two small neuroendocrine tumors arise in the proximal duodenum. In MEN1, gastrinomas are often multiple and can be tiny. This example assumes inappropriate gastrin secretion with gastric acid hypersecretion, the basis of Zollinger–Ellison syndrome.',
@@ -4352,7 +4359,7 @@ s:'Gastrin highlights a second nodule less than a millimeter across among the pa
 }
 {
 register([
-{id:'mtc',name:'Medullary thyroid carcinoma',short:'MTC',detail:'Thyroid C cells',type:'Individual lesions',system:'Endocrine',
+{id:'mtc',name:'Medullary thyroid carcinoma',short:'MTC',detail:'Thyroid C cells',type:'Tumors',system:'Endocrine',
 stains:['calcitonin','chga','congo','polarized'],
 aliases:'MTC MEN2A MEN2B MEN 2 multiple endocrine neoplasia RET hereditary medullary thyroid carcinoma C-cell hyperplasia CCH parafollicular calcitonin chromogranin A neuroendocrine amyloid Congo red',
 summary:'Medullary thyroid carcinoma arises from parafollicular C cells. Multiple tumors in both lobes with background C-cell hyperplasia suggest hereditary disease. Germline RET testing can establish the inherited predisposition.',
@@ -4382,7 +4389,7 @@ s:'Clusters of calcitonin-positive C cells expand the basal part of the follicul
 }
 {
 register([
-{id:'mucosal-neuroma',name:'Mucosal neuromas',short:'Mucosal neuromas',detail:'Upper and lower lips',type:'Individual lesions',system:'Oral cavity',
+{id:'mucosal-neuroma',name:'Mucosal neuromas',short:'Mucosal neuromas',detail:'Upper and lower lips',type:'Tumors',system:'Oral cavity',
 aliases:'MEN2B MEN 2B multiple endocrine neoplasia oral mucosal neuromas labial lip nerve fascicles Schwann cells perineurium S100',
 summary:'Multiple mucosal neuromas of the lips or tongue can be an early clue to MEN2B. Look beneath the intact epithelium for enlarged, tortuous nerves with conspicuous perineurial sheaths.',
 stains:['s100'],
@@ -4400,7 +4407,7 @@ s:'S100 highlights Schwann cells within the bundles. The thick perineurium remai
 }
 {
 register([
-{id:'pannet',name:'Pancreatic neuroendocrine tumors',short:'PanNETs',detail:'Multifocal, well differentiated',type:'Individual lesions',system:'Endocrine',
+{id:'pannet',name:'Pancreatic neuroendocrine tumors',short:'PanNETs',detail:'Multifocal, well differentiated',type:'Tumors',system:'Endocrine',
 stains:['chga'],
 aliases:'pancreatic neuroendocrine tumor tumour PanNET pNET well differentiated MEN1 multiple endocrine neoplasia type 1 islet cell tumor microadenoma salt and pepper chromatin chromogranin A CgA',
 summary:'Three well-differentiated neuroendocrine tumors lie in the pancreatic body. Multiple tumors can occur in MEN1. Their appearance alone cannot establish hormone secretion or grade.',
@@ -4424,7 +4431,7 @@ s:'Compare the tumor at upper left with a smaller normal islet at lower right. B
 }
 {
 register([
-{id:'parathyroid-hyperplasia',name:'Multigland parathyroid hyperplasia',short:'Parathyroid hyperplasia',detail:'Four glands',type:'Individual lesions',system:'Endocrine',
+{id:'parathyroid-hyperplasia',name:'Multigland parathyroid hyperplasia',short:'Parathyroid hyperplasia',detail:'Four glands',type:'Conditions',system:'Endocrine',
 stains:['chga'],
 aliases:'parathyroid hyperplasia primary hyperparathyroidism PTH multigland multiple endocrine neoplasia MEN1 MEN2A chief cells parathormone chromogranin A CgA',
 summary:'All four parathyroid glands enlarge to different degrees. Crowded chief cells replace much of the stromal fat. Multigland disease can accompany MEN1 or MEN2A.',
@@ -4446,7 +4453,7 @@ s:'Brown secretory granules fill the cytoplasm. Nuclei and capillaries remain pa
 }
 {
 register([
-{id:'pitnet',name:'Prolactinoma (lactotroph PitNET)',short:'Prolactinoma',detail:'Anterior pituitary · microadenoma',type:'Individual lesions',system:'Endocrine',
+{id:'pitnet',name:'Prolactinoma (lactotroph PitNET)',short:'Prolactinoma',detail:'Anterior pituitary · microadenoma',type:'Tumors',system:'Endocrine',
 aliases:'PitNET pituitary neuroendocrine tumor pituitary adenoma microadenoma pars distalis adenohypophysis MEN1 multiple endocrine neoplasia reticulin chromogranin A CgA prolactin PRL sparsely granulated lactotroph hyperprolactinemia Golgi',
 summary:'In this example, a lactotroph microadenoma and persistent hyperprolactinemia support a prolactinoma. The stain shows stored hormone. Clinical assessment and serum testing help exclude other causes of raised prolactin, including medications and pituitary stalk compression.',
 stains:['prolactin','reticulin','chga'],
@@ -4468,7 +4475,7 @@ s:"In the compressed anterior lobe, scattered lactotrophs show broader cytoplasm
 }
 {
 register([
-{id:'aml-renal',name:'Renal angiomyolipomas',short:'Angiomyolipomas',detail:'Classic angiomyolipoma',type:'Individual lesions',system:'Urinary',
+{id:'aml-renal',name:'Renal angiomyolipomas',short:'Angiomyolipomas',detail:'Classic angiomyolipoma',type:'Tumors',system:'Urinary',
 stains:['hmb45','sma'],
 aliases:'angiomyolipoma renal AML kidney PEComa tuberous sclerosis TSC vessels smooth muscle mature fat HMB-45 HMB45 SMA actin',
 summary:'Classic renal angiomyolipomas are benign tumors with variable amounts of thick-walled vessels, smooth muscle and fat. Multiple bilateral tumors suggest tuberous sclerosis complex.',
@@ -4492,7 +4499,7 @@ s:"Three more nodules lie in the left kidney. Compare the proportions of fat and
 }
 {
 register([
-{id:'cortical-tuber',name:'Cortical tuber',short:'Cortical tuber',type:'Individual lesions',system:'Nervous',
+{id:'cortical-tuber',name:'Cortical tuber',short:'Cortical tuber',type:'Conditions',system:'Nervous',
 aliases:'TSC tuberous sclerosis complex cortical dysplasia dysmorphic neurons giant balloon cells cerebral cortex seizures',
 summary:'Cortical tubers are focal malformations of the brain in tuberous sclerosis complex. They can be a source of seizures.',
 stops:[
@@ -4505,7 +4512,7 @@ s:"Look for a large angular neuron with tapering processes, coarse purple clumps
 {id:'tuber-giant-cell',t:"Binucleate giant cell",x:-17.127,y:15.83,w:188,pl:0,
 s:"Near the gray–white junction, the giant cell in the center has two nuclei in abundant pink cytoplasm. Compare its rounded outline with the angular neurons on either side."}
 ]},
-{id:'subependymal-nodule',name:'Subependymal nodules',short:'Subependymal nodules',type:'Individual lesions',system:'Nervous',
+{id:'subependymal-nodule',name:'Subependymal nodules',short:'Subependymal nodules',type:'Conditions',system:'Nervous',
 aliases:'TSC tuberous sclerosis complex SEN candle guttering calcification caudothalamic groove lateral ventricles ependyma',
 summary:'Small, often calcified nodules along the lateral ventricles are characteristic of tuberous sclerosis complex.',
 stops:[
@@ -4520,7 +4527,7 @@ s:"Irregular dark purple calcium deposits interrupt the pink fibrillary backgrou
 }
 {
 register([
-{id:'pheochromocytoma',name:'Adrenal pheochromocytoma',short:'Pheochromocytoma',detail:'Adrenal medulla',type:'Individual lesions',system:'Endocrine',
+{id:'pheochromocytoma',name:'Adrenal pheochromocytoma',short:'Pheochromocytoma',detail:'Adrenal medulla',type:'Tumors',system:'Endocrine',
 stains:['chga','s100'],
 aliases:'pheochromocytoma phaeochromocytoma pheo neuroendocrine tumor catecholamines zellballen chromaffin VHL von Hippel Lindau chromogranin A CgA S100 sustentacular cells',
 summary:'Pheochromocytomas arise from chromaffin cells of the adrenal medulla. This example shows the vascular capsule and patches of clear cells described in von Hippel–Lindau disease.',
@@ -4544,7 +4551,7 @@ s:"Slender supporting cells extend brown processes partway around the nests. The
 }
 {
 register([
-{id:'angiofibroma',name:'Facial angiofibromas',short:'Angiofibromas',type:'Individual lesions',system:'Skin',
+{id:'angiofibroma',name:'Facial angiofibromas',short:'Angiofibromas',type:'Tumors',system:'Skin',
 aliases:'facial angiofibroma fibrous papules adenoma sebaceum tuberous sclerosis complex perifollicular fibrosis',
 summary:'These small papules contain dilated vessels and stellate fibroblasts in thick collagen. Multiple facial angiofibromas can be a clue to tuberous sclerosis complex.',
 stops:[
@@ -4561,7 +4568,7 @@ s:"Follow the hair down to the bulb. Dense collagen bends and narrows the follic
 }
 {
 register([
-{id:'cmtc',name:'Cribriform-morular thyroid carcinoma',short:'CMTC',detail:'Thyroid · Wnt pathway',type:'Individual lesions',system:'Endocrine',
+{id:'cmtc',name:'Cribriform-morular thyroid carcinoma',short:'CMTC',detail:'Thyroid · Wnt pathway',type:'Tumors',system:'Endocrine',
 stains:['beta-catenin'],
 aliases:'CMTC cribriform morular thyroid carcinoma CMV-PTC cribriform morular variant of papillary thyroid carcinoma APC familial adenomatous polyposis beta catenin morules',
 summary:'Cribriform-morular thyroid carcinoma (CMTC) is rare and can be the first sign of familial adenomatous polyposis. Multiple tumors in both lobes raise suspicion for FAP. Sporadic cases also occur.',
@@ -4581,7 +4588,7 @@ s:"Tumor nuclei and cytoplasm stain brown. In normal follicles, staining outline
 }
 {
 register([
-{id:'serous-cystadenoma',name:'Pancreatic serous cystadenoma',short:'Serous cystadenoma',type:'Individual lesions',system:'Digestive',
+{id:'serous-cystadenoma',name:'Pancreatic serous cystadenoma',short:'Serous cystadenoma',type:'Tumors',system:'Digestive',
 aliases:'serous cystic neoplasm microcystic adenoma honeycomb pancreatic cysts VHL von Hippel Lindau',
 stops:[
 {id:'pancreatic-honeycomb',t:"Pancreatic honeycomb",site:"Serous cystadenoma",x:17.03,y:694.28,w:19600,pl:0,
@@ -4595,7 +4602,7 @@ s:"A single layer of bland cuboidal cells lines each cyst. Their glycogen-rich c
 {id:'simple-pancreatic-cysts',t:"Simple pancreatic cysts",site:"Pancreatic cysts",x:46.33,y:691.58,w:13800,pl:0,
 s:"Two simple cysts toward the tail have a flattened lining and no internal septa. In von Hippel–Lindau disease, they can occur alongside a serous cystadenoma."}
 ]},
-{id:'hemangioblastoma',name:'Cerebellar hemangioblastoma',short:'Hemangioblastoma',type:'Individual lesions',system:'Nervous',
+{id:'hemangioblastoma',name:'Cerebellar hemangioblastoma',short:'Hemangioblastoma',type:'Tumors',system:'Nervous',
 aliases:'haemangioblastoma CNS cerebellum posterior fossa VHL von Hippel-Lindau capillaries mural nodule',
 summary:'A cyst with a vascular mural nodule is a classic presentation of cerebellar hemangioblastoma. It can occur sporadically or with von Hippel–Lindau disease.',
 stops:[
@@ -4612,7 +4619,7 @@ s:"Look for the thin, flattened endothelial nuclei along the channels. Red cells
 {id:'vacuolated-stromal-cells',t:"Vacuolated stromal cells",x:-41.13,y:124.7,w:175,pl:0,
 s:"The larger cells between the capillaries are the neoplastic cells. Lipid lost during processing leaves clear vacuoles that give their cytoplasm a foamy appearance."}
 ]},
-{id:'renal-vhl',name:'Multifocal clear cell renal cell carcinoma',short:'Multifocal renal tumors',type:'Individual lesions',system:'Urinary',
+{id:'renal-vhl',name:'Multifocal clear cell renal cell carcinoma',short:'Multifocal renal tumors',type:'Tumors',system:'Urinary',
 aliases:'VHL von Hippel Lindau kidney neoplasms cysts bilateral multifocal renal masses clear cell RCC ccRCC',
 stops:[
 {id:'right-renal-masses',t:"Right renal masses",site:"Right renal tumors",x:-77.5,y:710.5,w:54000,h:52000,pl:0,
@@ -4628,7 +4635,7 @@ s:"A single row of bland, low cuboidal to flattened cells rests on a thin fibrou
 {id:'left-renal-masses',t:"Left renal masses",site:"Left renal tumors",x:99.2,y:764,w:97000,h:149000,pl:0,
 s:"Two more solid tumors lie among cysts in the left kidney. Multiple clear cell renal cell carcinomas in both kidneys are characteristic of von Hippel–Lindau disease."}
 ]},
-{id:'duodenal-adenoma',name:'Duodenal adenomas',short:'Duodenal adenomas',type:'Individual lesions',system:'Digestive',
+{id:'duodenal-adenoma',name:'Duodenal adenomas',short:'Duodenal adenomas',type:'Tumors',system:'Digestive',
 aliases:'FAP familial adenomatous polyposis intestinal tubular duodenum small bowel',
 summary:'Two low-grade intestinal-type adenomas on the outer wall of the descending duodenum illustrate a common site of upper GI involvement in familial adenomatous polyposis.',
 stops:[
@@ -4639,7 +4646,7 @@ s:"Compare the broad, irregular tips of the larger adenoma with the slender vill
 {id:'duodenal-dysplasia',t:"Duodenal dysplasia",x:-49.66,y:704.988,w:392,pl:0,
 s:"Elongated dark nuclei occupy different heights in the lining of these tubules. Their basal orientation is largely preserved, as in a low-grade adenoma of the colon."}
 ]},
-{id:'okc',name:'Odontogenic keratocyst',short:'Jaw keratocyst',type:'Individual lesions',system:'Oral cavity',
+{id:'okc',name:'Odontogenic keratocyst',short:'Jaw keratocyst',type:'Conditions',system:'Oral cavity',
 aliases:'OKC mandibular cyst jaw keratocyst keratocystic odontogenic tumor KCOT satellite cyst corrugated parakeratin',
 summary:'Follow the thin epithelial lining around a keratin-filled cavity in the mandible. Odontogenic keratocysts can occur in isolation. Multiple cysts, especially at a young age, suggest Gorlin syndrome.',
 stops:[
@@ -4654,7 +4661,7 @@ s:"Look for flattened dark nuclei retained in the wavy pink keratin at the lumin
 {id:'daughter-cyst',t:"Daughter cyst",x:-82.49,y:213.231,w:1060,pl:1,
 s:"A small satellite cyst lies in the fibrous wall below the main cavity. It has its own basal palisade and contains loose keratin."}
 ]},
-{id:'trichilemmoma',name:'Trichilemmoma',short:'Trichilemmoma',type:'Individual lesions',system:'Skin',
+{id:'trichilemmoma',name:'Trichilemmoma',short:'Trichilemmoma',type:'Tumors',system:'Skin',
 aliases:'hair follicle outer root sheath facial skin papule Cowden PTEN',
 stops:[
 {id:'facial-trichilemmomas',t:"Facial trichilemmomas",site:"Trichilemmomas",x:-109,y:135.4,w:5100,pl:1,
@@ -4666,7 +4673,7 @@ s:"Compare the polygonal clear cells with the pink whorl of compact keratin. A p
 {id:'desmoplastic-trichilemmoma',t:"Desmoplastic trichilemmoma",x:-110.67,y:137.06,w:1420,pl:1,
 s:"In this smaller lesion, bland epithelial strands extend into dense pink stroma. Look for the typical clear cells at the periphery."}
 ]},
-{id:'papilloma',name:'Oral papillomatosis',short:'Oral papules',type:'Individual lesions',system:'Oral cavity',
+{id:'papilloma',name:'Oral papillomatosis',short:'Oral papules',type:'Conditions',system:'Oral cavity',
 aliases:'oral papilloma oral papillomas mucosa mouth tongue hard palate Cowden PTEN',
 stops:[
 {id:'tongue-papules',t:"Tongue papules",site:"Tongue papules",x:-60,y:160,w:7400,pl:1,
@@ -4680,7 +4687,7 @@ s:"Compare this low, broad-based papule with the taller projections on the tongu
 {id:'palatal-rete-ridges',t:"Palatal rete ridges",x:-69.83,y:158.66,w:1020,pl:1,
 s:"Follow the irregular epithelial ridges into the fibrous core. The surface has a thicker layer of keratin with scattered retained nuclei."}
 ]},
-{id:'polyp',name:'Hamartomatous polyps',short:'GI polyps',type:'Individual lesions',system:'Digestive',
+{id:'polyp',name:'Hamartomatous polyps',short:'GI polyps',type:'Conditions',system:'Digestive',
 aliases:'gastrointestinal bowel polyp Cowden PTEN',
 stops:[
 {id:'ascending-colon-polyps',t:"Ascending colon polyps",site:"Colonic polyps",x:-119,y:755.84,w:8800,pl:0,
@@ -4688,7 +4695,7 @@ s:"Follow the stalk into the mucosa. Zoom out to find a smaller polyp below. PTE
 {id:'cystic-glands',t:"Cystic glands",x:-120.2,y:755.6,w:1180,pl:0,
 s:"Dilated glands retain mucus. Between the glands the lamina propria is expanded and inflamed."}
 ]},
-{id:'nodules',name:'Multinodular thyroid',short:'Thyroid nodules',type:'Individual lesions',system:'Endocrine',
+{id:'nodules',name:'Multinodular thyroid',short:'Thyroid nodules',type:'Conditions',system:'Endocrine',
 aliases:'goiter goitre nodular hyperplasia Cowden PTEN DICER1',
 stops:[
 {id:'thyroid-nodules',t:"Thyroid nodules",site:"Thyroid nodules",x:-22.9,y:267.4,w:39800,pl:0,
@@ -4696,7 +4703,7 @@ s:"A large colloid-rich nodule and a smaller microfollicular nodule lie in the r
 {id:'microfollicular-nodule',t:"Microfollicular nodule",x:-19.2,y:279.5,w:890,pl:0,
 s:"Closely spaced small follicles have cuboidal lining cells. Compare the flattened cells of the distended follicles in the larger nodule."}
 ]},
-{id:'lhermitte',detail:'Lhermitte–Duclos disease',name:'Dysplastic gangliocytoma',short:'Gangliocytoma',type:'Individual lesions',system:'Nervous',
+{id:'lhermitte',detail:'Lhermitte–Duclos disease',name:'Dysplastic gangliocytoma',short:'Gangliocytoma',type:'Tumors',system:'Nervous',
 aliases:'cerebellum cerebellar Lhermitte-Duclos disease Cowden PTEN',
 stops:[
 {id:'dysplastic-cerebellar-folia',t:"Dysplastic cerebellar folia",site:"Gangliocytoma",x:40,y:127.6,w:33000,pl:0,
@@ -50908,6 +50915,7 @@ function renderStops(){
   ol.replaceChildren();ol.scrollTop=0;
   if(caseView?.summary){
     const intro=document.createElement('li');intro.className='intro';intro.textContent=caseView.summary;ol.appendChild(intro)}
+  if(caseView)listRelated();
   tour.forEach((st,i)=>{
   const pl=st.pl|0,prev=i?tour[i-1].pl|0:-1;
   if(pl!==prev){const h=document.createElement('li');h.className='hd';h.textContent=pl?PLT[pl]:i&&!caseView?'Back to the coronal section':'Coronal section';ol.appendChild(h)}
@@ -50924,9 +50932,11 @@ function locate(st){
 function locateAll(p){for(const st of STOPS)if(st.find&&(st.pl|0)===p)locate(st)}
 const titleEl=$('title');
 function hideTitle(){clearTimeout(titleT);clearTimeout(titleT2);titleEl.classList.remove('on')}
-function showTitle(i){const st=tour[i],k=titleEl.children;
-  k[0].textContent=String(i+1).padStart(2,'0')+' · '+PLT[st.pl|0];k[1].textContent=st.t;k[2].textContent=st.s;
-  titleEl.classList.add('on');clearTimeout(titleT2);titleT2=setTimeout(()=>titleEl.classList.remove('on'),3400)}
+// A finding has more to read than an ordinary stop. Auto-play leaves its title card up for 4 s longer and waits as long before moving on.
+const readingTime=()=>caseView?4000:0;
+function showTitle(i,extra=0){const st=tour[i],k=titleEl.children;
+  k[0].textContent=String(i+1).padStart(2,'0')+' · '+PLT[st.pl|0];k[1].innerHTML=st.t.replaceAll('&','<span class="amp">&amp;</span>');k[2].textContent=st.s;
+  titleEl.classList.add('on');clearTimeout(titleT2);titleT2=setTimeout(()=>titleEl.classList.remove('on'),3400+extra)}
 // The stop after the current one: where it is, and sixteen views along the flight to it. Its tiles are computed while the current stop is on view.
 let goN=0,atStop=false,nextUp=null;
 // A tall subject such as the hand needs room from wrist to fingertips. Keep it centred and clear of the side panel
@@ -50970,11 +50980,11 @@ function go(i,done,auto,fromSearch=false){
   const fly=()=>{if(g!==goN)return;                                                             // something else has happened meanwhile
     if(st.home)home(arrived);else flyTo((st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,stopScale(st),arrived);
     if(fromSearch||caseView&&!auto)shortFlight();
-    if(auto)titleT=setTimeout(()=>{if(playing&&cur===k)showTitle(k)},Math.max(0,(flight?flight.ms:0)-900))}  // during auto-play the title fades in as the flight settles
+    if(auto)titleT=setTimeout(()=>{if(playing&&cur===k)showTitle(k,readingTime())},Math.max(0,(flight?flight.ms:0)-900))}  // during auto-play the title fades in as the flight settles
   if(st.find&&st.fx===undefined){flight=dest=null;scheduleLink();locate(st).then(fly)}else fly();
 }
 function setPlay(on){if(on&&!tour.length)return;playing=on;clearTimeout(playT);if(!on)hideTitle();$('play').setAttribute('aria-pressed',on?'true':'false');if(on)step()}
-function step(){if(!playing)return;go(cur+1,()=>{if(playing)playT=setTimeout(step,5200)},true)}
+function step(){if(!playing)return;go(cur+1,()=>{if(playing)playT=setTimeout(step,5200+readingTime())},true)}
 function togglePanel(){
   closeQuickChoices();pauseInspection();document.body.classList.toggle('bare');
   if(bare()&&!finder.hidden)clearSearch();
@@ -51051,9 +51061,19 @@ const tourChoice=$('tourChoice'),systemChoice=$('systemChoice'),typeChoice=$('ty
 const caseQuery=$('caseQuery'),caseList=$('caseList'),caseGroups=new Map(),caseWords=new Map();
 const quickCase=$('quickCase'),quickChoices=$('quickChoices');
 const quickStain=$('quickStain'),quickStains=$('stains').cloneNode(true);
-let quickMenu=null;
+let quickMenu=null,bestCase=null;
 const comparisonGroups=new Map(),comparisonButtons=[$('showCase'),$('showOther')];
 const routes=new Map([['basic',STOPS.filter(s=>s.basic)],['extended',STOPS]]);
+// A syndrome and a lesion belong together when they share a finding, whether
+// the syndrome lists the lesion as a member or borrows a few of its fields.
+// List the lesions in the order in which the syndrome's findings visit them.
+const related=new Map(cases.map(c=>[c,[]]));
+for(const s of cases)if(s.type==='Syndromes')for(const st of s.stops){
+  const c=cases.find(c=>!c.members&&c.stops.includes(st));
+  if(c&&!related.get(s).includes(c)){related.get(s).push(c);related.get(c).push(s)}
+}
+// Choosing Endocrine should find MEN1 as well as its parathyroids.
+const inSystem=(c,name)=>c.system===name||c.type==='Syndromes'&&related.get(c).some(v=>v.system===name);
 const systemNames=rows=>[...new Set(rows.filter(Boolean))].sort();
 function initLibrary(){
   const add=(menu,key,title)=>menu.appendChild(new Option(title+' · '+routes.get(key).length,key));
@@ -51069,15 +51089,18 @@ function initLibrary(){
       caseGroups.set(c.type,[]);typeChoice.appendChild(new Option(c.type,c.type))}
     caseGroups.get(c.type).push(c)
   }
+  // A lesion drawn later, for a syndrome or otherwise, joins the others of
+  // its system. The systems stay in the order the catalogue introduces them.
+  const order=[...new Set(cases.map(c=>c.system))];
+  for(const rows of caseGroups.values())rows.sort((a,b)=>order.indexOf(a.system)-order.indexOf(b.system));
   for(const id of ['tours','pathways'])$(id).onclick=()=>{
     if($(id).getAttribute('aria-pressed')==='false')selectRoute(id==='pathways')};
   tourChoice.onchange=()=>selectRoute(false);
   systemChoice.onchange=typeChoice.onchange=caseQuery.oninput=listCases;
   caseQuery.onkeydown=e=>{
     if(e.isComposing)return;
-    const first=caseList.querySelector('[data-case]');
-    if(e.key==='Enter'){e.preventDefault();first?.click()}
-    if(e.key==='ArrowDown'){e.preventDefault();first?.focus()}
+    if(e.key==='Enter'){e.preventDefault();if(bestCase)openCase(bestCase)}
+    if(e.key==='ArrowDown'){e.preventDefault();caseList.querySelector('[data-case]')?.focus()}
   };
   $('resetCases').onclick=()=>{
     systemChoice.value=typeChoice.value=caseQuery.value='';listCases();caseQuery.focus()
@@ -51127,20 +51150,29 @@ function initLibrary(){
 // Filter across all cases, including ones beyond the first page of a category.
 // A matching finding here leads to the case. Slide search can open it directly.
 function listCases(){
-  const system=systemChoice.value,type=typeChoice.value,terms=searchTerms(fold(caseQuery.value));
+  const system=systemChoice.value,type=typeChoice.value,query=fold(caseQuery.value),terms=searchTerms(query);
   const accepts=c=>{
-    if(system&&c.system!==system)return false;
+    if(system&&!inSystem(c,system))return false;
     if(!terms.length)return true;
     if(!caseWords.has(c))caseWords.set(c,' '+fold([c.name,c.short,c.aliases,c.system,c.detail,c.type,
       ...c.stops.map(st=>st.t)].join(' ')));
     return terms.every(t=>caseWords.get(c).includes(' '+t))
   };
+  // A case with the words in its own name comes before one that mentions them.
+  // Enter opens the best match, so VHL leads to the syndrome in the last group.
+  const rank=c=>{
+    const names=[c.name,c.short].map(fold),all=' '+names.join(' ');
+    return names.includes(query)?2:terms.every(t=>all.includes(' '+t))?1:0
+  };
+  bestCase=null;
   caseList.replaceChildren();caseList.scrollTop=0;
   let total=0;
   for(const [category,group] of caseGroups){
     if(type&&category!==type)continue;
     const rows=group.filter(accepts);
     if(!rows.length)continue;
+    if(terms.length)rows.sort((a,b)=>rank(b)-rank(a));
+    if(!bestCase||rank(rows[0])>rank(bestCase))bestCase=rows[0];
     total+=rows.length;
     const section=document.createElement('section'),heading=document.createElement('h2');
     heading.textContent=category+' · '+rows.length;section.appendChild(heading);
@@ -51170,6 +51202,26 @@ function listCases(){
     const tip=document.createElement('div');tip.className='empty';
     tip.textContent='No cases match. Try a different name or clear a filter.';caseList.appendChild(tip)
   }
+}
+
+// Lead from a lesion to its syndromes, and from a syndrome to each of its
+// lesions, at the same finding and stain where the other case has them.
+function listRelated(){
+  const found=related.get(caseView);
+  if(!found?.length)return;
+  const row=document.createElement('li');row.className='intro related';
+  row.append(caseView.type==='Syndromes'?'Lesions in this syndrome':'Also part of');
+  for(const c of found){
+    const a=document.createElement('a');
+    a.dataset.related=c.id;a.textContent=c.short;a.title=c.name;
+    linkWithin(a,()=>{
+      const st=tour[cur],shared=c.stops.some(s=>s.id===st?.id);
+      const value=shared&&(stain||st.stain)&&(c.stains?.includes(stain)?stain:'he');
+      return {case:c.id,finding:shared?st.id:c.stops[0].id,...(value?{stain:value}:{})}
+    });
+    row.append(' ',a)
+  }
+  ol.appendChild(row)
 }
 
 function selectRoute(picking,c=null){
@@ -51322,20 +51374,11 @@ function showStains(panel,c,id,value){
   }
   if(example){
     // An optional control is an exact view, separate from the disease tour.
-    // Save the current field first so Back returns to it.
+    // It may be in another plane, e.g. the coronal esophagus reached from
+    // a sagittal view of the hard palate.
     const a=document.createElement('a'),{label,x,y,zoom}=example;
-    const href=()=>{
-      // A control may be in another plane, e.g. the coronal esophagus
-      // reached from a sagittal view of the hard palate.
-      const p=new URLSearchParams({case:c.id,stain:value,plane:PLN[example.pl??0].toLowerCase(),x,y,zoom});
-      if(!id)p.set('normal','1');
-      if(sex)p.set('sex','male');
-      if(!labelsOn)p.set('labels','0');
-      if(!lvOn)p.set('levels','0');
-      return '#'+p
-    };
-    a.textContent='View '+label;a.href=href();
-    a.onclick=()=>{stopFlight();updateLink();a.href=href()};
+    a.textContent='View '+label;
+    linkWithin(a,()=>({case:c.id,stain:value,plane:PLN[example.pl??0].toLowerCase(),x,y,zoom,...(id?{}:{normal:'1'})}));
     note.append(' ',a)
   }
 }
@@ -52042,6 +52085,19 @@ function updateLink(){
     try{history.replaceState(history.state,'',location.href.split('#')[0]+hash)}catch{}
   }
   return hash
+}
+// A link from one part of the slide to another takes the reader's settings
+// along. Save the current field first so that Back returns to it.
+function linkWithin(a,fields){
+  const href=()=>{
+    const p=new URLSearchParams(fields());
+    if(sex)p.set('sex','male');
+    if(!labelsOn)p.set('labels','0');
+    if(!lvOn)p.set('levels','0');
+    return '#'+p
+  };
+  a.href=href();
+  a.onclick=()=>{stopFlight();updateLink();a.href=href()}
 }
 function scheduleLink(){
   if(restoringLink)return;

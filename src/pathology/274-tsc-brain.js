@@ -1,5 +1,5 @@
 register([
-  {id:'cortical-tuber',name:'Cortical tuber',short:'Cortical tuber',type:'Individual lesions',system:'Nervous',
+  {id:'cortical-tuber',name:'Cortical tuber',short:'Cortical tuber',type:'Conditions',system:'Nervous',
     aliases:'TSC tuberous sclerosis complex cortical dysplasia dysmorphic neurons giant balloon cells cerebral cortex seizures',
     summary:'Cortical tubers are focal malformations of the brain in tuberous sclerosis complex. They can be a source of seizures.',
     stops:[
@@ -12,7 +12,7 @@ register([
       {id:'tuber-giant-cell',t:"Binucleate giant cell",x:-17.127,y:15.83,w:188,pl:0,
         s:"Near the gray–white junction, the giant cell in the center has two nuclei in abundant pink cytoplasm. Compare its rounded outline with the angular neurons on either side."}
     ]},
-  {id:'subependymal-nodule',name:'Subependymal nodules',short:'Subependymal nodules',type:'Individual lesions',system:'Nervous',
+  {id:'subependymal-nodule',name:'Subependymal nodules',short:'Subependymal nodules',type:'Conditions',system:'Nervous',
     aliases:'TSC tuberous sclerosis complex SEN candle guttering calcification caudothalamic groove lateral ventricles ependyma',
     summary:'Small, often calcified nodules along the lateral ventricles are characteristic of tuberous sclerosis complex.',
     stops:[
