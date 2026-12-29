@@ -104,7 +104,8 @@ function fatBank(x,y,own,depth,heel){
   for(let n=0;n<flN;n++){const k=flList[n],u=x-a[k+2],v=y-a[k+3],d=u*u+v*v;if(d<best){best=d;m=k}}
   fcPX=x;fcPY=y;fcS=5;fcI=a[m];fcJ=a[m+1];fcX=a[m+2];fcY=a[m+3];fcDx=x-fcX;fcDy=y-fcY;fcF=sqrt(best);
   // Same soft minimum as fatSeed, now including the face against the septum.
-  const reach=(fcF+30)*(fcF+30);
+  // The depth is exact to 15 um, or to 32 where a tumor parts the fat cells (ilcFatDepth).
+  const far=fcF+(ilcOn?64:30),reach=far*far;
   let d=depth,sum=d<15?exp(-d/5)-0.049787:0;
   for(let n=0;n<flN;n++){const k=flList[n];if(k===m)continue;
     const u=x-a[k+2],v=y-a[k+3],r=u*u+v*v;if(r>=reach)continue;

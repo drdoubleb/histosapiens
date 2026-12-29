@@ -60,9 +60,10 @@ function membrane(id,stain,[X,Y,w],part=EPITHELIUM){
   return [s/P.length,strong/P.length]
 }
 { // The four scores of HER2, in the order of the cases.
-  const F=[-98282.6,407715.4,180],[two,three,zero,one]=CASES.map(id=>membrane(id,'her2',F));
-  assert(three[0]>2.6*two[0]&&two[0]>1.7*one[0]&&one[0]>zero[0]+0.012,'HER2 '+[three,two,one,zero].map(v=>v[0].toFixed(3)));
-  assert(three[1]>0.35&&two[1]<0.12&&one[1]<0.01&&zero[1]===0,'strong HER2 '+[three,two,one,zero].map(v=>v[1].toFixed(3)));
+  const F=[-98282.6,407715.4,180],[zero,three,two,one]=CASES.map(id=>membrane(id,'her2',F));
+  // (2+ must not be mistaken for 3+: its lines are thin and pale, and hardly any point is dark)
+  assert(three[0]>6*two[0]&&two[0]>1.7*one[0]&&one[0]>zero[0]+0.012,'HER2 '+[three,two,one,zero].map(v=>v[0].toFixed(3)));
+  assert(three[1]>0.35&&two[1]<0.01&&one[1]<0.01&&zero[1]===0,'strong HER2 '+[three,two,one,zero].map(v=>v[1].toFixed(3)));
   assert.equal(membrane('','her2',[-97900,399400,300],/^Acinus$|epithelial cell/)[1],0,'normal acini are negative for HER2')
 }
 { // Lobular carcinoma has lost E-cadherin. The duct among its cells and the luminal cells in the involved lobule keep it.
@@ -83,15 +84,43 @@ function membrane(id,stain,[X,Y,w],part=EPITHELIUM){
     use('',stain);between(P.filter(([x,y])=>{const [r,,v]=at(x,y).rgb;return r>v+9}).length/P.length,a,b,'normal '+stain)}
 }
 { // Light from the two probes, summed over one field.
-  const ratio=id=>{use(id,'her2-fish');let red=0,green=0;
-    for(let y=407680;y<407751;y+=0.35)for(let x=-98318;x<-98247;x+=0.35){const [r,g]=at(x,y,0.3).rgb;red+=Math.max(0,r-90);green+=Math.max(0,g-90)}
+  const ratio=(id,X=-98282.5,Y=407715.5)=>{use(id,'her2-fish');let red=0,green=0;
+    for(let y=Y-35.5;y<Y+35.5;y+=0.35)for(let x=X-35.5;x<X+35.5;x+=0.35){const [r,g]=at(x,y,0.3).rgb;red+=Math.max(0,r-90);green+=Math.max(0,g-90)}
     return red/green};
-  const [two,three,zero,one]=CASES.map(ratio);
+  const [zero,three,two,one]=CASES.map(id=>ratio(id));
   assert(three>3.2,'amplified: '+three.toFixed(2));
-  for(const v of [two,zero,one])between(v,0.55,1.6,'not amplified')
+  for(const v of [two,zero,one])between(v,0.55,1.6,'not amplified');
+  // Lobular cells among fat cells and in a lobule show both probes, too.
+  between(ratio('ilc',-96898,416965),0.55,1.6,'lobular cells in fat');
+  between(ratio('ilc',-97920,399400),0.55,1.6,'lobular carcinoma in situ')
 }
 
 // ----- the tissue around them -----
+{ // The files of lobular carcinoma run along the collagen of the breast, which turns this way and that, and they crowd together in places.
+  const N=64,PX=5,W=N*PX,S=[];
+  // The direction of what runs through a square and how clear it is (0 to 1), from the slopes of a picture.
+  const course=v=>{let xx=0,yy=0,xy=0;
+    for(let j=1;j<N-1;j++)for(let i=1;i<N-1;i++){const k=j*N+i,a=v[k+1]-v[k-1],b=v[k+N]-v[k-N];xx+=a*a;yy+=b*b;xy+=a*b}
+    return [0.5*Math.atan2(2*xy,xx-yy)+Math.PI/2,Math.hypot(xx-yy,2*xy)/(xx+yy||1)]};
+  for(let y=401500;y<417000;y+=1130)for(let x=-105500;x<-91000;x+=1130){
+    use('');let plain=true;
+    for(let k=0;k<25&&plain;k++)plain=/stroma/i.test(at(x+(k%5-2)*70,y+((k/5|0)-2)*70,2).part);
+    if(!plain)continue;
+    const t=new Uint8ClampedArray(4*N*N*4),v=new Float64Array(N*N),m=new Float64Array(N*N);let n=0;
+    E.renderTile(x-W/2,y-W/2,PX/2,2*N,t);
+    for(let j=0;j<2*N;j++)for(let i=0;i<2*N;i++)v[(j>>1)*N+(i>>1)]+=t[(j*2*N+i)*4+1];
+    use('ilc');
+    for(let j=0;j<N;j++)for(let i=0;i<N;i++)if(/^Invasive lobular/.test(at(x+(i+0.5)*PX-W/2,y+(j+0.5)*PX-W/2,1).part)){m[j*N+i]=1;n++}
+    S.push({share:n/N/N,files:course(m),fibers:course(v)})
+  }
+  const share=S.map(s=>s.share).sort((a,b)=>a-b),q=f=>share[Math.floor(f*S.length)];
+  let a=0,b=0,w=0,along=0,u=0;
+  for(const {share,files:[t,c],fibers:[r,d]} of S)if(share>0.05){a+=c*Math.cos(2*t);b+=c*Math.sin(2*t);w+=c;along+=c*d*Math.cos(2*(t-r));u+=c*d}
+  assert(S.length>30,'squares of collagen: '+S.length);
+  between(Math.hypot(a,b)/w,0,0.5,'files that all run one way');
+  between(along/u,0.85,1,'files along the collagen');
+  assert(q(0.1)<0.55*q(0.5)&&q(0.9)>1.5*q(0.5),'files crowd in places: '+[0.1,0.5,0.9].map(f=>q(f).toFixed(3)))
+}
 { // Lobular carcinoma leaves the duct alone. The ductal tumors have replaced it.
   const points=[];for(let k=0;k<40;k++)for(const r of [30,88,93])points.push([-94577+r*Math.cos(k*Math.PI/20),408671+r*Math.sin(k*Math.PI/20)]);
   const read=id=>{use(id);return points.map(([x,y])=>at(x,y).part)},normal=read('');
@@ -138,6 +167,23 @@ function membrane(id,stain,[X,Y,w],part=EPITHELIUM){
   assert(n>150,'cells of LCIS: '+n)
 }
 
+{ // Each fat cell is whole: its lumen ends at a membrane, beside a normal lobule and where lobular cells part the fat.
+  const PLACES={'':[[-99096,425782],[-90830,386321],[-97018,422040],[-91519,429998]],ilc:[[-103250,404180],[-103040,403960],[-103100,404060],[-96898,416965]]};
+  for(const [id,at4] of Object.entries(PLACES)){
+    use(id);let edges=0,bare=0;
+    for(const [X,Y] of at4)for(let a=-60;a<=60;a+=3)for(const down of [0,1]){
+      const Q=[];for(let b=-60;b<=60;b+=0.25)Q.push(down?at(X+a,Y+b,0.25):at(X+b,Y+a,0.25));
+      for(let k=14;k<Q.length-14;k++){
+        const fat=v=>v.part==='Adipose tissue';if(fat(Q[k])===fat(Q[k+1]))continue;
+        const s=fat(Q[k])?-1:1,o=k+(s<0?0:1),inside=Q[o+12*s],outside=Q[o-12*s];   // (3 um to either side)
+        if(!fat(inside)||inside.rgb[1]<236||fat(outside)||/septum/i.test(Q[o-6*s].part+outside.part))continue;
+        edges++;let low=255;for(let n=-2;n<=8;n++)low=Math.min(low,Q[o+n*s].rgb[1]);
+        if(low>158)bare++}}
+    assert(edges>70,'edges of fat cells: '+[id,edges]);
+    between(bare/edges,0,0.03,'fat cells that are cut off, '+(id||'normal'))
+  }
+}
+
 // ----- tone and order of drawing -----
 function mean(X,Y,w,px){
   const T=16,t=new Uint8ClampedArray(T*T*4),k=Math.max(1,Math.floor(w/px/T)),step=Math.max(1,Math.ceil(k/9)),s=[0,0,0];let n=0;
@@ -156,9 +202,16 @@ for(const [id,X,Y,w] of [['idc',-97680,407420,900],['idc-her2',-97680,407420,900
 { // The same tiles from two engines, one of which draws them in the opposite order.
   const jobs=[],rnd=rng(11),A=engine(BUILD,1,0),B=engine(BUILD,1,0);
   for(const id of CASES)for(const stain of ['','her2','her2-fish'])for(const [X,Y] of [[-98300,407700],[-94577,408671],[-96900,416800],[-97964,399472],[-104300,410200]])
-    for(const px of [0.4,1.4,3,9])jobs.push([id,stain,X+(rnd()-0.5)*300,Y+(rnd()-0.5)*300,px]);
+    for(const px of [0.4,1.4,3,6.2,9])jobs.push([id,stain,X+(rnd()-0.5)*300,Y+(rnd()-0.5)*300,px]);
   const tile=(e,[id,stain,x,y,px])=>{e.setPathology(id);e.setStain(stain);const t=new Uint8ClampedArray(40*40*4);e.renderTile(x,y,px,40,t);return t},
     first=jobs.map(j=>tile(A,j)),second=jobs.slice().reverse().map(j=>tile(B,j)).reverse();
   first.forEach((t,i)=>assert.deepEqual(t,second[i],'depends on what was drawn before: '+jobs[i]))
+}
+{ // Nothing in H&E is quite black. A pixel that is has met a value that is not a number.
+  const A=engine(BUILD,1,0),N=256,t=new Uint8ClampedArray(N*N*4);
+  for(const id of CASES)for(const [X,Y] of [[-97964,399472],[-97680,407420]])for(const px of [1.5,3,6.2]){
+    A.setPathology(id);A.renderTile(X-N*px/2,Y-N*px/2,px,N,t);
+    let n=0;for(let k=0;k<t.length;k+=4)if(t[k]+t[k+1]+t[k+2]===0)n++;
+    assert.equal(n,0,'black pixels: '+[id,X,Y,px])}
 }
 console.log('breast: '+seams+' seams at the chest wall, stains of four carcinomas and their controls, spared and displaced tissue, tone and drawing order passed');

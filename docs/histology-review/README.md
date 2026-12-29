@@ -12,6 +12,12 @@ At **Breast** in the female sagittal section, follow one of five ducts from the 
 
 Search for **Breast luminal epithelial cell**, then **Breast myoepithelial cell**. The round inner nucleus and the flatter outer nucleus are on opposite sides of the same acinar wall. The model makes both populations easy to find. In a real H&E section a myoepithelial nucleus may be hard to distinguish from a stromal nucleus. The five lobules illustrate a repeating unit in projection. Most of the three-dimensional duct tree lies outside the section.
 
+### Fat beside a lobule
+
+The fat cells next to a lobule used to be cut off where they came within 40 µm of it. Now each one is whole. Where a notch in the outline of the lobule leaves no room for a fat cell, collagen takes its place.
+
+![Fat cells beside four lobules, cut off above and whole below](breast-fat-cells.webp)
+
 ### Behind the breast
 
 Search for **Breast** in the female sagittal section and move toward the chest wall. The collagen and lobules used to stop along a straight line in front of the subcutaneous fat. Now the sheets of collagen taper off, and a layer of fat separates them from the muscle. Each lobule and duct near the back is whole.

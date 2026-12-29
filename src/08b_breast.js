@@ -341,11 +341,12 @@ function idcRing(x,y,px,label,o,e){
   const i=vI,j=vJ,m=((i*7+j*19)&(RINGS-1))*RING_LEN,F=idcRings,wall=idcWall;
   if(F[m]!==i||F[m+1]!==j||F[m+2]!==(o.node?1:0))idcRingFit(m,o);
   if(!F[m+3])return false;
-  const N=F[m+7];let n=0,at=0;
+  const N=F[m+7],fat=cellEdge&&x===gX&&(fcB<16||cellTry);let n=0,at=0;   // (fat: a trapped fat cell may cover part of a nucleus, which then goes)
   if(px<5)for(let k=0,a=m+9+RING_RAYS;k<N;k++,a+=7){
     const dx=x-F[a],dy=y-F[a+1];
     if(dx*dx+dy*dy>40+4*px)continue;
     const z=F[a+6],q=nucl(dx,dy,F[a+4],F[a+5],F[a+2],F[a+3],px,1.72+0.5*z,0.42+0.3*z);
+    if(fat&&(q>0||cellTry)&&!cellAsk(i*31+k,j,2397,dx,dy,F[a+4],F[a+5],F[a+2],F[a+3]))continue;
     if(q>n){n=q;at=k}}
   // The place along the row, for the borders between cells.
   const t=((atan2(y-F[m+5],x-F[m+4])/TAU+1)%1)*RING_RAYS,q=mn(RING_RAYS-1,floor(t)),

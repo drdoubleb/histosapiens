@@ -816,8 +816,9 @@ const probes=new Map([
   ...['tubules-and-nests','estrogen-receptor','ki-67'].map(id=>['idc-her2/'+id,[-97.6485,407.4116]]),['lfs/tubules-and-nests',[-97.6485,407.4116]],
   ['idc-her2/nodal-deposit',[-149.9251,396.3589]],
   ['idc-tnbc/pushing-border',[-96.9,416.5517]],['idc-tnbc/geographic-necrosis',[-97.35,409.1]],['idc-tnbc/internal-control',[-100.3714,416.731]],
-  ['ilc/ill-defined-mass',[-97.0078,409.6313]],['ilc/cells-between-adipocytes',[-96.898,416.9653]],
-  ['ilc/small-uniform-cells',[-98.2967,407.7154]],['ilc/her2-protein',[-98.2884,407.7109]],
+  ['ilc/cells-between-adipocytes',[-96.8979,416.9639]],
+  ['ilc/small-uniform-cells',[-98.2786,407.7033]],['ilc/her2-protein',[-98.2819,407.7147]],
+  ['ilc/single-file',[-97.6616,407.4256]],...['estrogen-receptor','ki-67'].map(id=>['ilc/'+id,[-97.6618,407.4263]]),
   ...['targetoid-rings','e-cadherin'].map(id=>['ilc/'+id,[-94.4592,408.671]]),
   ['ilc/lcis',[-97.9359,399.4837]],['ilc/lcis-e-cadherin',[-97.9074,399.4954]]
 ]);

@@ -1016,11 +1016,11 @@ In the sagittal section, confluent deposits form an [omental cake](https://www.d
 | | ER/PR+ | HER2+ | TNBC | ILC |
 | --- | --- | --- | --- | --- |
 | Outline | Spiculated | Angular, with short projections | Rounded, with a pushing border | No clear edge |
-| Growth | Angular tubules and small nests | Nests of large cells | Solid sheets with necrosis | Single cells and single files |
+| Growth | Angular tubules and small nests | Nests of large cells | Solid sheets with necrosis | Single files, small cords and scattered cells |
 | Nuclei | Moderate atypia, few mitoses | Large, often with a prominent nucleolus | Marked atypia, many mitoses | Small and uniform |
 | In situ carcinoma | Low-grade cribriform DCIS | High-grade DCIS with comedo necrosis | None in this section | LCIS |
 | ER and PR | Positive | Negative | Negative | Positive |
-| HER2 protein | 2+ | 3+ | 0 | 1+ |
+| HER2 protein | 0 | 3+ | 2+ | 1+ |
 | *HER2* gene | Not amplified | Amplified | Not amplified | Not amplified |
 | Ki-67 | About 10% | About 40% | About 80% | Less than 10% |
 | E-cadherin | Retained | Retained | Retained | Lost |
@@ -1045,21 +1045,25 @@ Open the [ER field](https://www.drdoubleb.com/histosapiens/#case=idc&finding=est
 
 ![One field of each carcinoma in H&E, ER, PR and Ki-67. The ER/PR-positive and lobular tumors have brown nuclei in ER and PR. Ki-67 is highest in the triple-negative tumor](breast-receptors.webp)
 
-Compare HER2 at [2+](https://www.drdoubleb.com/histosapiens/#case=idc&finding=her2-protein) and [3+](https://www.drdoubleb.com/histosapiens/#case=idc-her2&finding=her2-protein). Complete staining of weak to moderate strength in more than 10% of the invasive cells is equivocal, and [the gene has to be tested](https://www.pubmed.gov/37303228/). The ER/PR-positive tumor is [not amplified](https://www.drdoubleb.com/histosapiens/#case=idc&finding=her2-gene), so it is HER2-negative. In the [amplified tumor](https://www.drdoubleb.com/histosapiens/#case=idc-her2&finding=her2-gene), red signals crowd into clusters while the green ones stay few. A score of 3+ needs no FISH. It is shown here for comparison. Score the invasive carcinoma only, because [carcinoma in situ](https://www.drdoubleb.com/histosapiens/#case=idc-her2&finding=dcis-her2) can overexpress HER2 on its own.
+Compare HER2 at [2+](https://www.drdoubleb.com/histosapiens/#case=idc-tnbc&finding=her2-protein) and [3+](https://www.drdoubleb.com/histosapiens/#case=idc-her2&finding=her2-protein). At 2+ the lines are thin and pale, and many cells have broken lines or none. Complete staining of weak to moderate strength in more than 10% of the invasive cells is equivocal, and [the gene has to be tested](https://www.pubmed.gov/37303228/). This tumor is [not amplified](https://www.drdoubleb.com/histosapiens/#case=idc-tnbc&finding=her2-gene), so it is HER2-negative and remains triple-negative. In the [amplified tumor](https://www.drdoubleb.com/histosapiens/#case=idc-her2&finding=her2-gene), red signals crowd into clusters while the green ones stay few. A score of 3+ needs no FISH. It is shown here for comparison. Score the invasive carcinoma only, because [carcinoma in situ](https://www.drdoubleb.com/histosapiens/#case=idc-her2&finding=dcis-her2) can overexpress HER2 on its own.
 
-![HER2 protein, HER2 FISH and E-cadherin in the four carcinomas. HER2 scores 2+, 3+, 0 and 1+ from top to bottom, and only the second tumor has clusters of red signals](breast-her2.webp)
+![HER2 protein, HER2 FISH and E-cadherin in the four carcinomas. HER2 scores 0, 3+, 2+ and 1+ from top to bottom, and only the second tumor has clusters of red signals](breast-her2.webp)
 
 In FISH, DAPI shows the nuclei in blue, the *HER2* probe is red and the probe for the centromere of chromosome 17 (CEP17) is green. The section cuts through nuclei, and neighboring signals can merge, so these fields are unsuitable for calculating a clinical ratio.
 
-Two of the HER2-negative tumors, the one scoring 2+ without amplification and the lobular carcinoma at 1+, would have met the definition of low HER2 expression in the [DESTINY-Breast04 trial](https://pmc.ncbi.nlm.nih.gov/articles/PMC10561652/).
+Two of the HER2-negative tumors, the triple-negative one at 2+ and the lobular carcinoma at 1+, would have met the definition of low HER2 expression in the [DESTINY-Breast04 trial](https://pmc.ncbi.nlm.nih.gov/articles/PMC10561652/). The [ER/PR-positive tumor](https://www.drdoubleb.com/histosapiens/#case=idc&finding=her2-protein) scores 0 and shows no staining at all. Faint, incomplete staining in up to 10% of the tumor cells is called [HER2-ultralow](https://doi.org/10.1080/1120009x.2026.2779427) and also scores 0.
+
+Any of these scores can occur with or without hormone receptors. In [a pooled series of HER2-negative tumors](https://www.nature.com/articles/s41523-020-00208-2), 22% of the hormone receptor-positive and 10% of the triple-negative tumors scored 2+. The rest of each group scored 1+ (44% and 27%) or 0.
 
 ### Lobular carcinoma and E-cadherin
 
-Follow [one line of cells](https://www.drdoubleb.com/histosapiens/#case=ilc&finding=single-file) between the collagen fibers. The cells lie one behind another, and some lie alone. In [the fat](https://www.drdoubleb.com/histosapiens/#case=ilc&finding=cells-between-adipocytes) they slip between the adipocytes. Around [a normal duct](https://www.drdoubleb.com/histosapiens/#case=ilc&finding=targetoid-rings) the lines form rings like those of a target. Now switch to the ductal carcinomas at the same places. There the duct and most of the fat are gone.
+Follow [one line of cells](https://www.drdoubleb.com/histosapiens/#case=ilc&finding=single-file) between the collagen fibers. The lines turn wherever the fibers turn, so several directions meet in one low-power field. They crowd together in some places and leave broad bands of collagen almost empty in others. Between the lines, cells lie alone or in short cords two abreast. In [the fat](https://www.drdoubleb.com/histosapiens/#case=ilc&finding=cells-between-adipocytes) they slip between the adipocytes. Around [a normal duct](https://www.drdoubleb.com/histosapiens/#case=ilc&finding=targetoid-rings) the lines form rings like those of a target. Now switch to the ductal carcinomas at the same places. There the duct and most of the fat are gone.
+
+![The normal breast above and lobular carcinoma below in four fields. The files of tumor cells turn with the collagen that was there before. They crowd in some places and leave bands of collagen almost empty in others](ilc.webp)
 
 ![H&E above and E-cadherin below. Left: rings of negative tumor cells around a positive normal duct. Right: acini filled by negative cells of lobular carcinoma in situ, with positive luminal cells around the lumens that remain](breast-ecadherin.webp)
 
-Select [E-cadherin](https://www.drdoubleb.com/histosapiens/#case=ilc&finding=e-cadherin). The normal duct is brown and serves as the control. The tumor cells around it are negative, and so are the cells that fill the acini in [lobular carcinoma in situ](https://www.drdoubleb.com/histosapiens/#case=ilc&finding=lcis-e-cadherin). Compare the brown membranes of the ductal carcinomas. The diagnosis rests on the noncohesive pattern of growth, and the WHO classification does not require the stain. Depending on the series and the antibody, [2 to 26% of lobular carcinomas](https://pmc.ncbi.nlm.nih.gov/articles/PMC9708574/) show some E-cadherin. Compare [photographs of lobular carcinoma](https://www.webpathology.com/images/breast/breast-carcinomas/infiltrating-lobular-carcinoma) and [its loss of E-cadherin](https://www.webpathology.com/images/breast/breast-carcinomas/infiltrating-lobular-carcinoma/33612).
+Select [E-cadherin](https://www.drdoubleb.com/histosapiens/#case=ilc&finding=e-cadherin). The normal duct is brown and serves as the control. The tumor cells around it are negative, and so are the cells that fill the acini in [lobular carcinoma in situ](https://www.drdoubleb.com/histosapiens/#case=ilc&finding=lcis-e-cadherin). Compare the brown membranes of the ductal carcinomas. The diagnosis rests on the noncohesive pattern of growth, and the WHO classification does not require the stain. Depending on the series and the antibody, [2 to 26% of lobular carcinomas](https://pmc.ncbi.nlm.nih.gov/articles/PMC9708574/) show some E-cadherin. Compare [photographs of lobular carcinoma](https://www.webpathology.com/images/breast/breast-carcinomas/infiltrating-lobular-carcinoma), [a low-power field with files in several directions](https://commons.wikimedia.org/wiki/File:Lobular_carcinoma_-_low_mag.jpg) and [its loss of E-cadherin](https://www.webpathology.com/images/breast/breast-carcinomas/infiltrating-lobular-carcinoma/33612).
 
 ### Axillary nodes
 

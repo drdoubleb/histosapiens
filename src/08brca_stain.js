@@ -3,8 +3,8 @@
 //   ER, PR      nuclei. Strong in the receptor-positive ductal and in the lobular
 //               tumor, patchier for PR. Normally a minority of luminal cells.
 //   Ki-67       nuclei of cycling cells.
-//   HER2        cell membrane: 3+ in the HER2-positive tumor, 2+ in the receptor-positive
-//               ductal tumor, 1+ in the lobular one and 0 in the triple-negative one.
+//   HER2        cell membrane: 3+ in the HER2-positive tumor, 2+ in the triple-negative
+//               one, 1+ in the lobular one and 0 in the receptor-positive ductal one.
 //   E-cadherin  cell membrane. Lost in lobular carcinoma, in situ and invasive.
 // Kind 3 is the lobular carcinoma. Each cell decides once, by its own number.
 let brsMode=0;   // 1 ER, 2 PR, 3 Ki-67, 4 HER2, 5 E-cadherin, 6 HER2 FISH, 0 anything else
@@ -41,9 +41,9 @@ function brsCell(kind,i,j,p,q,m,mit,mem,side,px,w,far){
     if(kind===1){   // 3+: thick, complete and intense in nearly every cell, with some stain in the cytoplasm
       v=mx(brsMembrane(edge,1.55,1.15,0,px),0.2+0.2*cell+0.3*sstep(4.6,0.8,edge));
       v*=cell<0.03?0.4:1;v*=1-0.88*m}
-    else if(kind===0){   // 2+: weak to moderate, complete in a part of the cells
-      const s=0.24+0.46*sstep(0.25,0.85,cell);
-      v=mx(brsMembrane(edge,0.72,s,cell>0.42?0:0.52,px),0.035)*(1-0.9*m)}
+    else if(kind===2){   // 2+: thin and weak to moderate. Complete in under half of the cells, broken or missing in the others
+      const c=cell+0.44*(vnoise(i/9,j/9,42015)-0.5),s=c>0.54?0.45+0.6*mn(0.46,c-0.54):c>0.2?0.39:0.15;
+      v=mx(brsMembrane(edge,0.71,s,c>0.54?0:0.49,px),0.028)*(1-0.9*m)}
     else if(kind===3)v=mx(brsMembrane(edge,0.6,0.36,0.5+0.24*(cell<0.45?1:0),px),0.018)*(1-m);
     else v=0.012*(1-m);
     oMarker=mix(far,v,w);return}
@@ -57,8 +57,8 @@ function brsCell(kind,i,j,p,q,m,mit,mem,side,px,w,far){
 // The same markers from far off, over an area of epithelium only (measured). Brown and blue
 // mixed in one pixel let through other light than they do side by side, so the
 // counterstain has a small correction, too.
-const BRS_EPI=[[0,0,0,0],[0.273,0,0,0.17],[0.188,0,0,0.09],[0.055,0.11,0.243,0.015],[0.143,0.62,0.011,0.05],[0.415,0.395,0.233,0.011]],
-  BRS_EPH=[[0,0,0],[-0.09,0,0],[-0.025,0,0],[0.055,-0.03,-0.105],[0.1,0.18,0],[0.19,0.1,0.06],[0,0,0]];
+const BRS_EPI=[[0,0,0,0],[0.273,0,0,0.17],[0.188,0,0,0.09],[0.055,0.11,0.243,0.015],[0.011,0.62,0.11,0.05],[0.415,0.395,0.233,0.011]],
+  BRS_EPH=[[0,0,0],[-0.09,0,0],[-0.025,0,0],[0.055,-0.03,-0.105],[0,0.18,0.02],[0.19,0.1,0.06],[0,0,0]];
 function idcCellMark(kind,i,j,p,q,m,mit,mem,side,px,w,site,ox,oy){   // site and (ox,oy): the record of that nucleus's cell and the offset from its place
   oH+=(1-w)*BRS_EPH[brsMode][kind];
   if(brsMode===6)herSignals(kind,site,ox,oy,m,mit,px,w);
@@ -86,21 +86,22 @@ function idcMyoMark(th,n,h,px,w,sd){
 // ----- lobular carcinoma -----
 function ilcMark(cover,n,best,px,w){
   if(!brsMode)return;
-  const p=ilP,T=ilT,i=p<0?ilSI:T[p+1]*3+T[p],j=p<0?ilSJ+9999:T[p+2],m=nMRing(n/1.05);
+  const p=ilP,T=ilT,i=T[p+1]*3+T[p],j=T[p+2],m=nMRing(n/1.05);
   if(brsMode===6){const c=ilcNucleusAt(p);if(c)herProbe(3,i,j,herU,herV,herA,herB,m*cover,px,w);return}
   brsCell(3,i,j,i,j,m,0,mx(0,best),mx(0,best),px,w,BRS_EPI[brsMode][3]);oMarker*=cover
 }
 function ilcMarkFar(c){if(brsMode&&brsMode<6)oMarker=mix(oMarker,BRS_EPI[brsMode][3],c)}
-function ilcFatMark(i,j,n,body,cover,px,w){
+// held: how many cells lie here. (U,V): the offset from the middle of the nucleus along its axes A and B.
+function ilcFatMark(i,j,n,body,cover,held,px,w,U,V,A,B){
   if(!brsMode)return;
   const m=nMRing(n/1.05);
-  if(brsMode===6){if(n>0)herProbe(3,i,j,0,0,3.2,3,m*cover,px,w);return}
-  brsCell(3,i,j,i,j,m,0,body>0?1.2:9,9,px,w,0.55*BRS_EPI[brsMode][3]);oMarker*=cover*mix(1,brsMode<4?1:body,w)
+  if(brsMode===6){if(n>0)herProbe(3,i,j,U,V,A,B,m*cover,px,w);return}
+  brsCell(3,i,j,i,j,m,0,body>0?1.2:9,9,px,w,0.55*held*BRS_EPI[brsMode][3]);oMarker*=cover*mix(1,brsMode<4?1:body,w)
 }
-function lcisMark(i,j,n,side,px,w){
+function lcisMark(i,j,n,side,px,w,U,V,A,B){
   if(!brsMode)return;
   const m=nMRing(n/1.05);
-  if(brsMode===6){if(n>0)herProbe(3,i,j,vDx,vDy,3.4,3.2,m,px,w);return}
+  if(brsMode===6){if(n>0)herProbe(3,i,j,U,V,A,B,m,px,w);return}
   brsCell(3,i,j,i,j,m,0,side,side,px,w,BRS_EPI[brsMode][3])
 }
 function lcisMarkFar(){oMarker=brsMode&&brsMode<6?0.4*BRS_EPI[brsMode][3]+(brsMode===5?0.02:0):0}
@@ -136,10 +137,9 @@ function brsLobuleFar(){return brsMode&&brsMode<6?[0,0.012,0.009,0.0014,0.004,0.
 // In the amplified tumor many HER2 signals lie in clusters, with two to four for CEP17.
 let herU=0,herV=0,herA=1,herB=1;
 function ilcNucleusAt(p){
-  if(p<0){herU=ilU;herV=ilV;herA=3.4;herB=2.9;return true}
   const T=ilT,z2=T[p+9];if(z2<0.085)return false;
-  const dx=gX-T[p+4],dy=gY-T[p+5],c=T[p+6],s=T[p+7];
-  herU=dx*c+dy*s;herV=dy*c-dx*s;herA=3.05+1.15*z2;herB=mn(herA,2.62+0.95*T[p+10]);return true
+  const dx=gX-T[p+4],dy=gY-T[p+5],c=T[p+6],s=T[p+7],lone=T[p+3]===2;
+  herU=dx*c+dy*s;herV=dy*c-dx*s;herA=lone?3.4:3.05+1.15*z2;herB=lone?2.9:mn(herA,2.62+0.95*T[p+10]);return true
 }
 function herSignals(kind,k,ox,oy,m,mit,px,w){
   const F=idcCache;if(!F[k+3]||mit||!m)return;
