@@ -2,7 +2,12 @@ register([
   {id:'athero',name:'Atherosclerosis',short:'Atherosclerosis',type:'Conditions',system:'Cardiovascular',
     aliases:'atheroma plaque coronary artery disease stenosis aorta carotid lipid cholesterol foam cells calcification',
     summary:'Compare an early fatty streak with raised plaques in the coronary, carotid and abdominal aortic walls.',
-    quiz:{ask:['right-coronary-stenosis','fibrous-cap','cholesterol-clefts'],wrong:['Giant cell arteritis','Fibromuscular dysplasia','Mönckeberg medial calcification','Polyarteritis nodosa'],core:true},
+    quiz:{ask:['right-coronary-stenosis','fibrous-cap','cholesterol-clefts'],wrong:['Giant cell arteritis','Fibromuscular dysplasia','Mönckeberg medial calcification','Polyarteritis nodosa'],core:true,
+      history:'A 66-year-old man has chest pain when he climbs stairs.',
+      click:[
+        {at:'fibrous-cap',find:'the fibrous cap',w:3200,clue:'Look for the layer between the blood and the crumbly part of the plaque.',core:true},
+        {at:'right-coronary-stenosis',find:'the necrotic core',parts:['Atheroma · necrotic core','Atheroma · cholesterol cleft'],clue:'Look for the pale, crumbly area deep in the plaque.',core:true},
+        {at:'cholesterol-clefts',find:'a cholesterol cleft',clue:'Look for an empty, needle-shaped space.',core:true}]},
     stops:[
       {id:'circumflex-fatty-streak',t:"Circumflex · fatty streak",site:"Circumflex artery",x:67.951,y:441.4,w:6950,pl:0,
         s:"A low mound of lipid-laden cells expands the intima. Most of the arterial lumen remains open."},

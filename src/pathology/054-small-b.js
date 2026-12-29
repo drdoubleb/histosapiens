@@ -7,7 +7,10 @@ register([
     compareGroup:'nodes',compareLabel:'MCL',stains:smallBPanel,
     aliases:'MCL small B cell lymphoma non-Hodgkin mantle zone cyclin D1 CCND1 t(11;14) CD5 CD20 supraclavicular node',
     summary:'Neoplastic B cells expand mantle zones around residual germinal centers. Despite its small cells, mantle cell lymphoma often follows an aggressive course.',
-    quiz:{tells:'mantle',ask:['cyclind1','architecture'],wrong:['chl','Burkitt lymphoma']},
+    quiz:{tells:'mantle',ask:['cyclind1','architecture'],wrong:['chl','Burkitt lymphoma'],
+      history:'A 67-year-old man has enlarged lymph nodes at several sites and a large spleen.',
+      click:[
+        {at:'follicle-comparison',find:'the residual germinal center',parts:['MCL · residual germinal center','MCL · germinal center cell','MCL · centroblast'],clue:'Look for a small, pale island within the expanded dark zone.'}]},
     stops:[
       {...node,site:'Mantle cell lymphoma',s:'Compare the enlarged node with Normal. Follow its capsule down to the hilum. Much of the medulla has given way to vague nodules.'},
       {...field,t:'Expanded mantle zones',s:'Broad cuffs of small cells encircle pale residual germinal centers. Some nodules merge and others have lost their centers. Compare the much thinner mantles in Reactive.'},
@@ -22,8 +25,12 @@ register([
     aliases:'CLL SLL CLL/SLL chronic lymphocytic leukaemia small lymphocytic lymphoma non-Hodgkin B cell proliferation centers pseudofollicles paraimmunoblast CD5 CD23 CD20 lymphocytosis peripheral blood bone marrow',
     summary:'CLL and SLL are presentations of the same disease. Follow the small lymphocytes from a lymph node to the iliac marrow and circulating blood in this example of CLL.',
     quiz:[
-      {ask:['architecture','follicle-comparison'],wrong:['chl','Burkitt lymphoma']},
-      {site:'Blood',ask:['blood','circulating-lymphocyte'],wrong:['Acute lymphoblastic leukemia','cml','Infectious mononucleosis','aml'],alone:true,core:true}],
+      {ask:['architecture','follicle-comparison'],wrong:['chl','Burkitt lymphoma'],
+        history:'A 71-year-old man has painless, enlarged lymph nodes in his neck. His white cell count is raised.',
+        click:[
+          {at:'paraimmunoblast',find:'a paraimmunoblast',clue:'Look for a larger cell with an open nucleus and one central nucleolus.'}]},
+      {site:'Blood',ask:['blood','circulating-lymphocyte'],wrong:['Acute lymphoblastic leukemia','cml','Infectious mononucleosis','aml'],alone:true,core:true,
+        history:'A 71-year-old man feels well. A routine blood count shows 48 × 10⁹/L white cells.'}],
     stops:[
       {...node,site:'CLL/SLL',s:'Small lymphocytes fill the node and obscure the normal cortex and medulla. Scattered pale patches give the section a mottled appearance.'},
       {...field,t:'Proliferation centers',s:'Pale, poorly defined islands of larger cells lie in a dark background. Compare their soft edges with the more distinct follicles in FL.'},
@@ -50,7 +57,8 @@ register([
     compareGroup:'nodes',compareLabel:'NMZL',stains:smallBPanel,
     aliases:'MZL NMZL nodal marginal zone lymphoma small B cell non-Hodgkin monocytoid B cells follicular colonization colonisation CD20 BCL2',
     summary:'Pale B cells expand the marginal zones and invade some residual follicles. A nodal diagnosis also requires clinical assessment for a splenic or extranodal primary.',
-    quiz:{tells:'marginal',ask:['architecture','monocytoid-cells'],wrong:['chl','Burkitt lymphoma']},
+    quiz:{tells:'marginal',ask:['architecture','monocytoid-cells'],wrong:['chl','Burkitt lymphoma'],
+      history:'A 62-year-old woman has painless, enlarged lymph nodes in her neck. No other organ is involved.'},
     stops:[
       {...node,site:'Nodal marginal zone lymphoma',s:'The capsule surrounds an enlarged node with irregular pale nodules. Compare the preserved medulla in Reactive and the close-packed follicles of FL.'},
       {...field,t:'Expanded marginal zones',s:'Broad pale zones surround residual follicles and extend between them. Look for remnants of darker mantles just inside these zones.'},

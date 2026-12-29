@@ -1,7 +1,8 @@
 register([
   {id:'serous-cystadenoma',name:'Pancreatic serous cystadenoma',short:'Serous cystadenoma',type:'Tumors',system:'Digestive',
     aliases:'serous cystic neoplasm microcystic adenoma honeycomb pancreatic cysts VHL von Hippel Lindau',
-    quiz:{answer:'Serous cystadenoma',ask:['pancreatic-honeycomb','pancreatic-microcysts','clear-cuboidal-lining'],wrong:['Mucinous cystic neoplasm','Intraductal papillary mucinous neoplasm','Pancreatic pseudocyst','pannet']},
+    quiz:{answer:'Serous cystadenoma',ask:['pancreatic-honeycomb','pancreatic-microcysts','clear-cuboidal-lining'],wrong:['Mucinous cystic neoplasm','Intraductal papillary mucinous neoplasm','Pancreatic pseudocyst','pannet'],
+      history:'A 67-year-old woman has a cystic mass in the pancreas, found by chance on CT.'},
     stops:[
       {id:'pancreatic-honeycomb',t:"Pancreatic honeycomb",site:"Serous cystadenoma",x:17.03,y:694.28,w:19600,pl:0,
         s:"Small cysts form a lobulated serous cystadenoma above the main pancreatic duct. Switch to Normal to see the acini and islets usually found here."},
@@ -17,7 +18,8 @@ register([
   {id:'hemangioblastoma',name:'Cerebellar hemangioblastoma',short:'Hemangioblastoma',type:'Tumors',system:'Nervous',
     aliases:'haemangioblastoma CNS cerebellum posterior fossa VHL von Hippel-Lindau capillaries mural nodule',
     summary:'A cyst with a vascular mural nodule is a classic presentation of cerebellar hemangioblastoma. It can occur sporadically or with von Hippel–Lindau disease.',
-    quiz:{answer:'Hemangioblastoma',ask:['capillary-network','vacuolated-stromal-cells'],wrong:['Pilocytic astrocytoma','med','meningioma','ependymoma']},
+    quiz:{answer:'Hemangioblastoma',ask:['capillary-network','vacuolated-stromal-cells'],wrong:['Pilocytic astrocytoma','med','meningioma','ependymoma'],
+      history:'A 35-year-old man has headaches and poor balance. MRI shows a cyst with a small solid part in the cerebellum.'},
     stops:[
       {id:'cerebellar-cyst',t:"Cerebellar cyst",site:"Cerebellar cyst",x:-38,y:126,w:26100,pl:0,
         s:"A pale cavity displaces the folds of the right cerebellar hemisphere. Switch to Normal to trace the course of the fissures through this region."},
@@ -34,7 +36,8 @@ register([
     ]},
   {id:'renal-vhl',name:'Multifocal clear cell renal cell carcinoma',short:'Multifocal renal tumors',type:'Tumors',system:'Urinary',
     aliases:'VHL von Hippel Lindau kidney neoplasms cysts bilateral multifocal renal masses clear cell RCC ccRCC',
-    quiz:{answer:'Clear cell renal cell carcinoma',accept:['ov-clear'],ask:['renal-clear-cells'],wrong:['chromophobe','oncocytoma','prcc','uc-bladder']},
+    quiz:{answer:'Clear cell renal cell carcinoma',accept:['ov-clear'],ask:['renal-clear-cells'],wrong:['chromophobe','oncocytoma','prcc','uc-bladder'],
+      history:'A 37-year-old man has several masses and cysts in both kidneys.'},
     stops:[
       {id:'right-renal-masses',t:"Right renal masses",site:"Right renal tumors",x:-77.5,y:710.5,w:54000,h:52000,pl:0,
         s:"A pale lobulated tumor occupies the upper pole of the right kidney. Zoom out to find a smaller solid nodule near the lower pole."},
@@ -52,7 +55,8 @@ register([
   {id:'duodenal-adenoma',name:'Duodenal adenomas',short:'Duodenal adenomas',type:'Tumors',system:'Digestive',
     aliases:'FAP familial adenomatous polyposis intestinal tubular duodenum small bowel',
     summary:'Two low-grade intestinal-type adenomas on the outer wall of the descending duodenum illustrate a common site of upper GI involvement in familial adenomatous polyposis.',
-    quiz:{tells:'adenoma',answer:'Duodenal adenoma',accept:['adenoma'],ask:['duodenal-fronds','duodenal-dysplasia'],wrong:['Duodenal adenocarcinoma','celiac','gastrinoma','Brunner gland hamartoma']},
+    quiz:{tells:'adenoma',answer:'Duodenal adenoma',accept:['adenoma'],ask:['duodenal-fronds','duodenal-dysplasia'],wrong:['Duodenal adenocarcinoma','celiac','gastrinoma','Brunner gland hamartoma'],
+      history:'A 44-year-old man has two polyps in the descending duodenum, seen on endoscopy.'},
     stops:[
       {id:'duodenal-adenomas',t:"Duodenal adenomas",site:"Duodenal adenomas",x:-49.4,y:698.762,w:16000,h:18600,pl:0,
         s:"Find the smaller adenoma at the center and the larger one farther down the same wall. Both lie away from the opening of the bile duct."},
@@ -64,7 +68,12 @@ register([
   {id:'okc',name:'Odontogenic keratocyst',short:'Jaw keratocyst',type:'Conditions',system:'Oral cavity',
     aliases:'OKC mandibular cyst jaw keratocyst keratocystic odontogenic tumor KCOT satellite cyst corrugated parakeratin',
     summary:'Follow the thin epithelial lining around a keratin-filled cavity in the mandible. Odontogenic keratocysts can occur in isolation. Multiple cysts, especially at a young age, suggest Gorlin syndrome.',
-    quiz:{ask:['cyst-lining','corrugated-parakeratin','basal-palisade'],wrong:['Dentigerous cyst','Radicular cyst','Ameloblastoma','Nasopalatine duct cyst']},
+    quiz:{ask:['cyst-lining','corrugated-parakeratin','basal-palisade'],wrong:['Dentigerous cyst','Radicular cyst','Ameloblastoma','Nasopalatine duct cyst'],
+      history:'A 28-year-old man has a painless swelling of the lower jaw. X-rays show a lucent area with a scalloped edge.',
+      click:[
+        {at:'corrugated-parakeratin',find:'the corrugated parakeratin',w:360,clue:'Look for the wavy, bright pink surface. It keeps its nuclei.'},
+        {at:'basal-palisade',find:'the palisaded basal cells',w:360,clue:'Look for the lowest row of dark, upright nuclei.'},
+        {at:'daughter-cyst',find:'a daughter cyst',w:2600,clue:'Look for a second, much smaller cyst in the wall.'}]},
     stops:[
       {id:'mandibular-keratocyst',t:"Anterior mandible",site:"Jaw keratocyst",x:-84,y:202,w:18500,h:29700,pl:1,
         s:"A scalloped cyst replaces marrow below the lower incisor. Loose sheets of pink keratin fill much of the cavity. Trace the intact cortex around it."},
@@ -79,7 +88,8 @@ register([
     ]},
   {id:'trichilemmoma',name:'Trichilemmoma',short:'Trichilemmoma',type:'Tumors',system:'Skin',
     aliases:'hair follicle outer root sheath facial skin papule Cowden PTEN',
-    quiz:{ask:['keratin-plug','outer-root-sheath'],wrong:['bcc','Verruca vulgaris','Seborrheic keratosis','skinscc']},
+    quiz:{ask:['keratin-plug','outer-root-sheath'],wrong:['bcc','Verruca vulgaris','Seborrheic keratosis','skinscc'],
+      history:'A 52-year-old woman has a small, smooth bump on her nose.'},
     stops:[
       {id:'facial-trichilemmomas',t:"Facial trichilemmomas",site:"Trichilemmomas",x:-109,y:135.4,w:5100,pl:1,
         s:"Two growths descend from the nasal epidermis. Compare the larger, deeply lobulated lesion with the smaller one farther down the slope."},
@@ -92,7 +102,10 @@ register([
     ]},
   {id:'papilloma',name:'Oral papillomatosis',short:'Oral papules',type:'Conditions',system:'Oral cavity',
     aliases:'oral papilloma oral papillomas mucosa mouth tongue hard palate Cowden PTEN',
-    quiz:{answer:'Squamous papilloma',ask:['branching-papillary-cores','tongue-papules'],wrong:['tonguescc','Verrucous carcinoma','Fibroma','Granular cell tumor']},
+    quiz:{answer:'Squamous papilloma',ask:['branching-papillary-cores','tongue-papules'],wrong:['tonguescc','Verrucous carcinoma','Fibroma','Granular cell tumor'],
+      history:'A 40-year-old man has several small, soft bumps on his tongue.',
+      click:[
+        {at:'branching-papillary-cores',find:'a fibrovascular core',parts:['Oral papilloma · fibrovascular core','Oral papilloma · small vessel','Oral papilloma · capillary loop'],w:1900,clue:'Look for the pale middle of a fold, with small vessels.'}]},
     stops:[
       {id:'tongue-papules',t:"Tongue papules",site:"Tongue papules",x:-60,y:160,w:7400,pl:1,
         s:"Several rounded papules merge on the dorsal tongue. Compare their lobulated surfaces with the slender filiform papillae on either side."},
@@ -107,7 +120,8 @@ register([
     ]},
   {id:'polyp',name:'Hamartomatous polyps',short:'GI polyps',type:'Conditions',system:'Digestive',
     aliases:'gastrointestinal bowel polyp Cowden PTEN',
-    quiz:{answer:'Hamartomatous polyp',accept:['Juvenile polyp'],ask:['ascending-colon-polyps','cystic-glands'],wrong:['adenoma','Hyperplastic polyp','Sessile serrated lesion','colon']},
+    quiz:{answer:'Hamartomatous polyp',accept:['Juvenile polyp'],ask:['ascending-colon-polyps','cystic-glands'],wrong:['adenoma','Hyperplastic polyp','Sessile serrated lesion','colon'],
+      history:'A 36-year-old woman has several polyps in the ascending colon.'},
     stops:[
       {id:'ascending-colon-polyps',t:"Ascending colon polyps",site:"Colonic polyps",x:-119,y:755.84,w:8800,pl:0,
         s:"Follow the stalk into the mucosa. Zoom out to find a smaller polyp below. PTEN-associated polyps vary in type. These show a juvenile pattern."},
@@ -125,7 +139,8 @@ register([
     ]},
   {id:'lhermitte',detail:'Lhermitte–Duclos disease',name:'Dysplastic gangliocytoma',short:'Gangliocytoma',type:'Tumors',system:'Nervous',
     aliases:'cerebellum cerebellar Lhermitte-Duclos disease Cowden PTEN',
-    quiz:{answer:'Dysplastic cerebellar gangliocytoma (Lhermitte–Duclos)',ask:['dysplastic-cerebellar-folia','dysplastic-ganglion-cells'],wrong:['med','Pilocytic astrocytoma','hemangioblastoma','meningioma']},
+    quiz:{answer:'Dysplastic cerebellar gangliocytoma (Lhermitte–Duclos)',ask:['dysplastic-cerebellar-folia','dysplastic-ganglion-cells'],wrong:['med','Pilocytic astrocytoma','hemangioblastoma','meningioma'],
+      history:'A 38-year-old woman has headaches and poor balance. MRI shows a striped mass in the left cerebellar hemisphere.'},
     stops:[
       {id:'dysplastic-cerebellar-folia',t:"Dysplastic cerebellar folia",site:"Gangliocytoma",x:40,y:127.6,w:33000,pl:0,
         s:"In the left hemisphere the dark granular band gives way to a broad, pale layer. Follow the folds medially to compare with preserved cortex."},

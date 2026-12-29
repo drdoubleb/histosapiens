@@ -5,7 +5,8 @@ register([
     compareGroup:'neurodegeneration',compareLabel:'CAA',
     aliases:'CAA congophilic angiopathy amyloid beta Aβ lobar hemorrhage intracerebral haemorrhage bleed stroke double barrel vessel within a vessel leptomeningeal artery arteriole microbleed hemosiderin',
     summary:'Amyloid-β replaces the muscle of small arteries in the meninges and cortex. The brittle vessels leak or rupture, here with a lobar hemorrhage. Compare H&E, Congo red, polarized light and the immunostain in the same vessels.',
-    quiz:{ask:['split-wall','congo-red','birefringence'],wrong:['Hyaline arteriolosclerosis','Primary angiitis of the CNS','Arteriovenous malformation','athero'],alone:true,core:true},
+    quiz:{ask:['split-wall','congo-red','birefringence'],wrong:['Hyaline arteriolosclerosis','Primary angiitis of the CNS','Arteriovenous malformation','athero'],alone:true,core:true,
+      history:'A 79-year-old woman has a sudden headache and weakness. CT shows a large bleed near the surface of the brain.'},
     stops:[
       {id:'lobar-hemorrhage',t:"Lobar hemorrhage",site:"Lobar hemorrhage",x:-34,y:42,w:62000,pl:0,
         s:"A blood clot splits the white matter of the right hemisphere, on your left, and bends the sulci around it. The basal ganglia and thalamus are spared. Bleeding from hypertension favors those deep nuclei."},

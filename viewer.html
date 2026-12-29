@@ -109,6 +109,7 @@ button:focus-visible{outline:2px solid var(--eosin);outline-offset:2px}
 <canvas id="view" aria-label="Virtual slide: human whole mount, H&E" aria-description="Hover to identify tissue. Click or tap to pin a label. Drag to pan."></canvas>
 <div id="target" hidden></div>
 <div id="quizRing" hidden></div>
+<div id="quizMark" hidden><svg viewBox="-11 -11 22 22" aria-hidden="true"><path d="M-7 -7L7 7M7 -7L-7 7"/><path d="M-7 -7L7 7M7 -7L-7 7"/></svg></div>
 <svg id="annotations" width="100%" height="100%" role="img" aria-label="Slide labels" hidden></svg>
 <div id="inspect" hidden>
   <svg width="1" height="1" aria-hidden="true">
@@ -430,15 +431,18 @@ body.bare #quickLabels{display:flex}
 }
 /* ---------- quiz ---------- */
 #quizRing{position:fixed;left:-22px;top:-22px;width:39px;height:39px;border-radius:50%;border:2.5px solid #41206b;box-shadow:0 0 0 2px #fffe,inset 0 0 0 1.5px #fffe;pointer-events:none}
+#quizMark{position:fixed;left:-11px;top:-11px;pointer-events:none}
+#quizMark svg{display:block;width:22px;height:22px;fill:none;stroke:#fffe;stroke-width:5.5;stroke-linecap:round}
+#quizMark path+path{stroke:#41206b;stroke-width:2.5}
 #quiz{display:flex;flex-direction:column;min-height:0;overflow-y:auto;padding:2px 14px 12px;font-size:13px}
 #quiz h2{font:500 11px var(--body);text-transform:uppercase;letter-spacing:.09em;color:var(--head);margin:14px 0 6px}
 #quiz p{margin:4px 0 0;color:var(--soft);text-wrap:pretty}
-#quiz p:empty,#quizHints:empty{display:none}
+#quiz p:empty,#quizHints:empty,#quiz [hidden]{display:none}
 #quiz h2:focus{outline:0}
 #quiz button{border:1px solid var(--line);border-radius:7px;padding:6px 9px}
 #quiz button:hover:enabled{background:var(--hover)}
 #quiz button:disabled{color:var(--dim);cursor:default;opacity:.55}
-#quiz .choices{display:flex;flex-wrap:wrap;gap:5px}
+#quiz .choices:not([hidden]){display:flex;flex-wrap:wrap;gap:5px}
 #quiz .choices small,#quizReview small{color:var(--soft);font-size:11.5px}
 #quiz .choices button{padding:4px 9px;border-radius:99px}
 #quiz .two button{flex:auto;padding:6px 7px;border-radius:7px;font-weight:500;white-space:nowrap}
@@ -447,11 +451,14 @@ body.bare #quickLabels{display:flex}
 #quiz button.main{background:var(--haem);border-color:transparent;color:var(--on-haem);font-weight:600}
 #quiz button.main:hover:enabled{background:var(--haem);filter:brightness(1.08)}
 #quizSetup{display:flex;flex-direction:column}
-#quiz #quizStart{position:sticky;bottom:0;margin-top:14px;padding-block:9px;box-shadow:0 0 0 7px var(--sheet)}
+#quiz #quizStart{position:sticky;bottom:0;margin-top:14px;padding-block:9px;box-shadow:0 0 0 7px var(--sheet),0 9px 0 7px var(--sheet)}
 #quizTop{display:flex;justify-content:space-between;align-items:center;margin:-5px 26px 0 0;color:var(--soft);font-size:12px}
 #quiz #quizTop button{border:0;min-height:0;color:var(--link);font-size:12px;padding:5px 8px}
 #quiz #quizPrompt,#quiz #quizScore{font:600 17px/1.25 var(--body);letter-spacing:0;text-transform:none;color:var(--ink);margin:3px 0 0;padding-right:26px}
-#quizSite{margin-top:2px;color:var(--soft)}
+#quiz #quizHistory{color:var(--ink);margin-top:5px}
+#quizSite{margin-top:4px;color:var(--soft)}
+#quizLesions{margin-top:9px}
+#quizStains{margin-top:11px;padding-top:9px;border-top:1px solid var(--line)}
 #quizTyped{margin-top:9px}
 #quizInput{box-sizing:border-box;width:100%;border:1px solid var(--edge);border-radius:8px;background:var(--field);padding:8px 10px;color:var(--ink);font:14px/1.4 var(--body);outline:0}
 #quizInput:focus{border-color:var(--haem);box-shadow:0 0 0 1px var(--haem)}
@@ -469,7 +476,9 @@ body.bare #quickLabels{display:flex}
 #quizHints button{display:block;margin-top:4px;padding:2px 9px!important;color:var(--link);font-size:12px}
 #quiz .tools{display:flex;flex-wrap:wrap;gap:5px;margin-top:11px}
 #quiz .tools button{flex:1 1 40%;white-space:nowrap}
+#quiz .tools :is(#quizBack,#quizNormal,#quizStain){flex-basis:auto}
 #quizNormal[aria-pressed=true]{background:var(--normal)!important;color:#fff}
+#quizStain[aria-expanded=true]{background:var(--haem-lit)}
 #quiz .tools .end{border-color:transparent;color:var(--soft)}
 #quizAnswer>div:first-child{padding-right:28px}
 #quizVerdict{display:block;font-weight:600;color:var(--soft)}
@@ -501,6 +510,7 @@ body[data-quiz=setup] #performance{display:none}
   #quizInput{font-size:16px}
   #quiz button{min-height:36px}
   #quiz .tools button{flex-basis:20%;padding-inline:6px}
+  #quiz .tools:has(#quizStain:not([hidden])) button{flex-basis:30%}
   #quizChoices button::before{display:none}
   #quizNames div{padding-block:10px}
 }
@@ -537,12 +547,14 @@ body[data-quiz=setup] #performance{display:none}
   </div>
   <div id="quiz" hidden>
     <div id="quizSetup">
-      <p>Name what is on the slide. Hints are there if you want them.</p>
+      <p>Name what is on the slide, or find it. Hints are there if you want them.</p>
       <h2 id="quizLevelTitle">Level</h2>
       <div id="quizLevel" class="choices two" role="group" aria-labelledby="quizLevelTitle" aria-describedby="quizLevelNote"><button data-level="student">Medical student</button><button data-level="resident">Resident</button></div>
       <p id="quizLevelNote" role="status"></p>
       <h2 id="quizKindTitle">Questions about</h2>
       <div id="quizKind" class="choices two" role="group" aria-labelledby="quizKindTitle"><button data-kind="histology"></button><button data-kind="pathology"></button></div>
+      <h2 id="quizFormatTitle">Question type</h2>
+      <div id="quizFormat" class="choices two" role="group" aria-labelledby="quizFormatTitle"><button data-format="name"></button><button data-format="find"></button></div>
       <h2 id="quizAreaTitle">Areas</h2>
       <div id="quizAreas" class="choices" role="group" aria-labelledby="quizAreaTitle"></div>
       <button id="quizStart" class="main"></button>
@@ -550,6 +562,8 @@ body[data-quiz=setup] #performance{display:none}
     <div id="quizCard">
       <div id="quizTop"><span id="quizCount"></span><button class="end">End quiz</button></div>
       <h2 id="quizPrompt" tabindex="-1"></h2>
+      <p id="quizHistory"></p>
+      <div id="quizLesions" class="choices" role="group" aria-label="Lesions of this patient"></div>
       <div id="quizSite"></div>
       <div id="quizTyped">
         <input id="quizInput" role="combobox" aria-label="Your answer" aria-controls="quizNames" aria-autocomplete="list" aria-expanded="false" placeholder="Type your answer" autocomplete="off" autocapitalize="off" enterkeyhint="done" spellcheck="false">
@@ -558,7 +572,8 @@ body[data-quiz=setup] #performance{display:none}
       <div id="quizChoices" role="group" aria-labelledby="quizPrompt"></div>
       <p id="quizNote" role="status"></p>
       <ol id="quizHints" aria-label="Hints" aria-live="polite"></ol>
-      <div class="tools"><button id="quizHint"></button><button id="quizGiveUp">Show answer</button><button id="quizBack" title="Return to the field in question">Back to field</button><button id="quizNormal" aria-pressed="false" title="Show normal tissue at the same place">Normal</button></div>
+      <div id="quizStains" class="choices" role="group" aria-label="Stains" hidden></div>
+      <div class="tools"><button id="quizHint"></button><button id="quizGiveUp">Show answer</button><button id="quizBack" title="Return to the field in question">Back to field</button><button id="quizNormal" aria-pressed="false" title="Show normal tissue at the same place">Normal</button><button id="quizStain" aria-expanded="false" aria-controls="quizStains">Stains</button></div>
     </div>
     <div id="quizAnswer">
       <div role="status"><strong id="quizVerdict"></strong><b id="quizName"></b><span id="quizGiven"></span></div>

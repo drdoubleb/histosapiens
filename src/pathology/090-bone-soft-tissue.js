@@ -9,7 +9,10 @@ register([
   {id:'gct',name:'Giant cell tumor of bone',short:'Giant cell tumor',type:'Tumors',system:'Musculoskeletal',compareWith:'abc',compareLabel:'GCTB',
     aliases:'GCT GCTB osteoclastoma giant cell tumour of bone distal femur knee epiphysis metaphysis osteoclast-like giant cells',
     summary:'An eccentric tumor extends to the subchondral bone of the right distal femur. Compare the nuclei of the osteoclast-like giant cells with those of the surrounding stromal cells.',
-    quiz:{ask:['giant-cells','giant-cell-distribution'],wrong:['osteo','Chondroblastoma','Ewing sarcoma','Osteoid osteoma'],core:true},
+    quiz:{ask:['giant-cells','giant-cell-distribution'],wrong:['osteo','Chondroblastoma','Ewing sarcoma','Osteoid osteoma'],core:true,
+      history:'A 31-year-old woman has had pain in her right knee for three months. X-rays show a lucent lesion that reaches the joint surface.',
+      click:[
+        {at:'giant-cells',find:'an osteoclast-like giant cell',clue:'Look for a very large cell with dozens of nuclei.',core:true}]},
     stops:[
       {...femur,site:"Giant cell tumor",
         s:"The mass extends from the epiphysis into the metaphysis, a typical pattern after skeletal maturity. Switch to ABC to see a cyst centered farther from the joint."},
@@ -33,7 +36,10 @@ register([
   {id:'abc',name:'Aneurysmal bone cyst',short:'ABC',type:'Tumors',system:'Musculoskeletal',detail:'Primary',
     aliases:'ABC primary aneurysmal bone cyst distal femur knee metaphysis blood-filled spaces fibrous septa osteoclast-like giant cells reactive woven bone',
     summary:'In the right distal femur, thin septa divide a metaphyseal lesion into blood-filled spaces. Compare the distribution of giant cells with giant cell tumor of bone (GCTB).',
-    quiz:{ask:['metaphyseal-pattern','giant-cell-distribution'],wrong:['osteo','Simple bone cyst','Chondrosarcoma']},
+    quiz:{ask:['metaphyseal-pattern','giant-cell-distribution'],wrong:['osteo','Simple bone cyst','Chondrosarcoma'],
+      history:'A 16-year-old girl has pain and swelling just above her right knee. MRI shows fluid levels within the bone.',
+      click:[
+        {at:'reactive-bone',find:'reactive woven bone',clue:'Look for a bright pink strip in the wall beside a space filled with blood.'}]},
     stops:[
       {...femur,site:"Aneurysmal bone cyst",
         s:"The cyst lies in the flared metaphysis, well above the joint. Primary ABC usually presents before age 20. Select GCTB to see how far the solid tumor reaches into the epiphysis."},
@@ -53,7 +59,11 @@ register([
   {id:'mfs',name:'Myxofibrosarcoma',short:'Myxofibrosarcoma',type:'Tumors',system:'Musculoskeletal',compareGroup:'thigh-sarcomas',compareLabel:'MFS',stains:['muc4'],
     aliases:'MFS superficial soft tissue sarcoma subcutaneous fat thigh myxoid spindle cells pleomorphism curvilinear vessels pseudolipoblast MUC4',
     summary:'Follow a superficial sarcoma into the fat of the left thigh. Compare the cells around winding vessels in pale myxoid areas with those in a more cellular nodule.',
-    quiz:{ask:['curvilinear-vessels','myxoid-stroma','cellular-nodule'],wrong:['Intramuscular myxoma','Nodular fasciitis','Synovial sarcoma']},
+    quiz:{ask:['curvilinear-vessels','myxoid-stroma','cellular-nodule'],wrong:['Intramuscular myxoma','Nodular fasciitis','Synovial sarcoma'],
+      history:'A 72-year-old man has a slowly growing, painless lump under the skin of his left thigh.',
+      click:[
+        {at:'curvilinear-vessels',find:'a curvilinear vessel',clue:'Look for a long, curved, thin-walled vessel with tumor cells along it.'},
+        {at:'pseudolipoblast',find:'a pseudolipoblast',clue:'Look for a large cell with pale, vacuolated cytoplasm. It holds mucin and not fat.'}]},
     stops:[
       {id:'thigh-overview',t:"Left thigh",x:154,y:1075,w:79000,h:91000,pl:0,
         s:"Look for the purple mass in the fat just under the skin, on the right of the image. Compare the deeper masses in LGFMS and ALT."},
@@ -77,7 +87,10 @@ register([
   {id:'lgfms',name:'Low-grade fibromyxoid sarcoma',short:'LGFMS',type:'Tumors',system:'Musculoskeletal',compareGroup:'thigh-sarcomas',compareLabel:'LGFMS',stains:['muc4'],
     aliases:'LGFMS Evans tumor low grade fibromyxoid sarcoma intramuscular MUC4 spindle cells hyalinizing spindle cell tumor with giant rosettes',
     summary:'A deep thigh mass alternates between collagenized and myxoid zones. Despite the bland appearance of its spindle cells, this sarcoma can metastasize many years later.',
-    quiz:{ask:['alternating-zones','collagen-rosettes','bland-spindle-cells'],wrong:['Desmoid fibromatosis','cutaneous-neurofibroma','Synovial sarcoma']},
+    quiz:{ask:['alternating-zones','collagen-rosettes','bland-spindle-cells'],wrong:['Desmoid fibromatosis','cutaneous-neurofibroma','Synovial sarcoma'],
+      history:'A 34-year-old woman has had a painless mass deep in her left thigh for several years.',
+      click:[
+        {at:'collagen-rosettes',find:'a collagen rosette',parts:['LGFMS · giant collagen rosette','LGFMS · rosette cell'],clue:'Look for a pink island of collagen ringed by rounded cells.'}]},
     stops:[
       {id:'thigh-overview',t:"Left thigh",x:154,y:1075,w:79000,h:91000,pl:0,
         s:"A pale mass expands the vastus lateralis alongside the femur. Compare the fatty mass at this depth in ALT and the more superficial MFS."},
@@ -102,7 +115,11 @@ register([
     compareGroup:'thigh-sarcomas',compareLabel:'ALT',detail:'Left thigh',stains:['mdm2','cdk4','mdm2-fish','muc4'],
     aliases:'ALT WDL WDLPS atypical lipomatous tumour well differentiated liposarcoma adipocytic sarcoma lipoma-like adipocyte lipoblast deep thigh MDM2 CDK4 MDM2 amplification FISH CEP12 fluorescence in situ hybridization',
     summary:'Atypical lipomatous tumor (ALT) and well-differentiated liposarcoma are the same entity. ALT is the usual name at surgically accessible sites such as the thigh. Look for atypical cells in the fibrous septa.',
-    quiz:{ask:['atypical-stroma','mdm2-fish'],wrong:['Lipoma','Myxoid liposarcoma','Hibernoma'],core:true},
+    quiz:{ask:['atypical-stroma','mdm2-fish'],wrong:['Lipoma','Myxoid liposarcoma','Hibernoma'],core:true,
+      history:'A 63-year-old man has a large, painless mass deep in his left thigh. Most of it looks like fat on MRI.',
+      click:[
+        {at:'lipoblast',find:'a lipoblast',w:420,clue:'Look for a dark nucleus dented by several clear vacuoles.',core:true},
+        {at:'atypical-stroma',find:'an atypical stromal cell',clue:'Look for a large, dark, angular nucleus in the fibrous septum.',core:true}]},
     stops:[
       {id:'thigh-overview',t:'Left thigh',x:154,y:1075,w:79000,h:91000,pl:0,
         s:'Find the pale mass in the vastus lateralis. Select Normal to see the muscle it displaces. LGFMS occupies the same deep site. MFS lies in the fat superficial to the fascia.'},
@@ -126,7 +143,11 @@ register([
   {id:'osteo',name:'Osteosarcoma',short:'Osteosarcoma',type:'Tumors',system:'Musculoskeletal',
     aliases:'osteogenic sarcoma conventional high-grade osteoblastic bone cancer knee left distal femur metaphysis osteoid atypical mitosis cortical destruction',
     summary:'Trace a high-grade osteoblastic osteosarcoma from the marrow through the cortex of the left distal femur. Look for malignant cells laying down osteoid.',
-    quiz:{ask:['lace-like-osteoid','pleomorphic-osteoblasts'],wrong:['Chondrosarcoma','Ewing sarcoma','gct','Fibrous dysplasia'],core:true},
+    quiz:{ask:['lace-like-osteoid','pleomorphic-osteoblasts'],wrong:['Chondrosarcoma','Ewing sarcoma','gct','Fibrous dysplasia'],core:true,
+      history:'A 17-year-old boy has had pain above his left knee for two months. It wakes him at night.',
+      click:[
+        {at:'lace-like-osteoid',find:'malignant osteoid',clue:'Look for a bright pink, lacy material between the tumor cells.',core:true},
+        {at:'tripolar-mitosis',find:'a tripolar mitosis',clue:'Look for a dividing cell whose chromosomes gather in three groups.'}]},
     stops:[
       {id:'left-distal-femur',t:"Left distal femur",site:"Osteosarcoma",x:110,y:1208,w:108000,h:131000,pl:0,
         s:"A lobulated mass fills the metaphysis just above the knee. The articular surfaces remain intact."},

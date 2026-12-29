@@ -114,12 +114,16 @@ const LIGHT=['light','rgb(225, 220, 232)','false','Switch to dark mode (D)'],DAR
     await slide.click('#searchToggle');await slide.fill('#search','thyroid');await slide.waitForSelector('#results [aria-selected=true]');await check(slide,'search');
     await slide.goto(SITE+SLIDE+'#case=mcl&finding=cyclind1');await slide.reload();await ready(slide);
     await slide.click('#close');await slide.click('#quickCase');await check(slide,'comparison menu');
-    await slide.goto(SITE+SLIDE+'#quiz=resident&include=pathology&area=endocrine');await slide.reload();await ready(slide);await check(slide,'quiz');
+    await slide.goto(SITE+SLIDE+'#quiz=resident&include=pathology&type=name&area=endocrine');await slide.reload();await ready(slide);await check(slide,'quiz');
     await slide.click('#quizStart');await ready(slide);await slide.click('#quizHint');await slide.fill('#quizInput','carcinoma');await check(slide,'question');
     await slide.click('#quizName0');await check(slide,'answer');await slide.click('#quizAnswer .end');await check(slide,'score');
+    // A syndrome with its stains open, then something to click on, with a miss.
+    const ask=async id=>{await slide.evaluate(id=>{location.hash='#quiz=resident&question='+id},id);await slide.waitForFunction(id=>histo.quiz()?.id===id,id);await ready(slide)};
+    await ask('men1');await slide.click('#quizStain');await slide.click('#quizHint');await ready(slide);await check(slide,'syndrome');
+    await ask('find-gbm-a-mitotic-figure');await slide.mouse.click(900,600);await slide.waitForFunction(()=>/^You clicked/.test(document.getElementById('quizNote').textContent));await check(slide,'something to find');
     const page=await visit(c,PAGE+'#tissue=thyroid&as=nodule&step=5');
     await page.fill('#code','# a note\nE += thik');await page.click('#words summary');await check(page,'equations');
-    for(const t of ['ALT','CEP12 green','Papillary thyroid carcinoma','Coronal · Tour 2','Mantle cell lymphoma · Mantle zone pattern','# a note'])assert.ok(texts.has(t),t+' was not on the page')
+    for(const t of ['ALT','CEP12 green','Papillary thyroid carcinoma','Coronal · Tour 2','Mantle cell lymphoma · Mantle zone pattern','What is the syndrome?','Prolactin','Click on a mitotic figure.','# a note'])assert.ok(texts.has(t),t+' was not on the page')
   }
 
   try{

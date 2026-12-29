@@ -2,7 +2,7 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem, spinal cord and a thigh muscle. You can zoom from the whole section down to organs, glands, cells and chromatin. The browser computes every pixel of the slide as you look at it. Only the illustrated guides use image files. At 40× the coronal slide would be about 25 terapixels. The page is about 3068 KB, or 1129 KB compressed in transit.
+`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem, spinal cord and a thigh muscle. You can zoom from the whole section down to organs, glands, cells and chromatin. The browser computes every pixel of the slide as you look at it. Only the illustrated guides use image files. At 40× the coronal slide would be about 25 terapixels. The page is about 3149 KB, or 1151 KB compressed in transit.
 
 This is a stylised teaching model. [Explore the pathology cases and compare matched fields](docs/pathology/README.md). [Compare the breast, endocrine glands, immune cells, peripheral nerves and vessels](docs/histology-review/README.md) in ten before-and-after plates. [Compare the vocal fold, gastric vessels, glands, renal blood and marrow](docs/slide-refinements/README.md) at matched magnifications. [Eleven microscope comparisons](docs/refinements.md) show the ciliary body, eyelashes, retinal vessels, marrow, kidney, sweat duct, two bowel junctions, the openings of crypts and glands, and the cells beside narrow vessels and bone. See the [illustrated guide to normal histology](docs/normal-histology.md) for ten before-and-after plates, exact field positions and the limits of the model. The [earlier review](docs/pre-pathology-review.md) also covers whole-body anatomy, zoom behaviour and navigation.
 
@@ -24,7 +24,7 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 | Coronal, sagittal or transverse slide | `V` steps through them, or the switch in the panel | Menu, then the switch |
 | Female / male anatomy | `S`, or the switch in the panel | Menu, then the switch |
 | Auto-play the tour | `P` | Menu, then Auto-play |
-| Answer a quiz question | `1` to `4`, or type a name, then ↑ or ↓ and Enter | Tap the answer |
+| Answer a quiz question | `1` to `4`, or type a name, then ↑ or ↓ and Enter. If you are asked to find something, click on it | Tap the answer |
 | Jump between a level marked on the sagittal section, or on the left thigh in the coronal section, and its transverse section | click the level's marker or the section's name; `L` hides or shows them | tap it |
 | Show or hide the panel | `H` | Menu |
 | Fullscreen | `F` | |
@@ -41,11 +41,17 @@ The bar at the bottom names the selected tissue, for example "Kidney › Proxima
 
 The link keeps the anatomy, section, selected stain, label settings and **Normal** comparison. Try [the same finding in normal brain](https://www.drdoubleb.com/histosapiens/#case=gbm&finding=pseudopalisading&normal=1), then switch to **Pathology**. A link to the [normal peripheral prostate](https://www.drdoubleb.com/histosapiens/#case=pca&finding=peripheral-prostate&normal=1) selects male anatomy automatically. Playback stays paused. If the browser blocks clipboard access, the viewer selects the link for manual copying. **Copy link** in a downloaded file uses the public site address so your local file path stays private.
 
-**Quiz.** Open the **Quiz** tab and [name what is on the slide](docs/quiz.webp). **Medical student** asks about core topics and shows four choices. **Resident** covers every topic, and you type the answer. Choose histology, pathology or both, and limit the round to certain areas if you like. A round has ten questions, and the next one starts with those you have not seen.
+**Quiz.** Open the **Quiz** tab and [name what is on the slide](docs/quiz.webp), or [find it](docs/quiz-find.webp). **Medical student** asks about core topics and offers four choices for each name. **Resident** covers every topic, and you type the name. Choose histology, pathology or both, and the type of question. You can also limit the round to certain areas. A round has ten questions, and the next one starts with those you have not seen.
 
-Each question opens on a field with all labels put away. Name the diagnosis, the tissue or organ, or whatever is in the ring. You can pan and zoom. For a diagnosis the site and stain are given, and **Normal** shows normal tissue at the same place. When you type, pick a name from the list. It includes diagnoses that are not on the slide yet, and it understands abbreviations such as PTC and DLBCL.
+Each question opens on a field with all labels put away. You can pan and zoom.
 
-**Hint** describes the field and then leads to other findings of the same case. For a normal structure it gives a clue, the site and a wider view. A resident can also ask for four choices. After you answer a diagnosis, the case opens at the same field, ready for comparison, other stains and its findings. If you mixed up two diseases that share the field, a button shows the other one there. At the end, open any question again or retry the ones you missed.
+- **Name it.** Name the diagnosis, the tissue or organ, or whatever is in the ring. A diagnosis comes with a short history, the site and the stain. **Normal** shows normal tissue at the same place. **Stains** opens the stains of the case, except those whose name would be the answer. When you type, pick a name from the list. It includes diagnoses that are not on the slide yet, and it understands abbreviations such as PTC and DLBCL.
+- **Syndromes** show several lesions of one patient. Move between them with the numbered buttons under the history, then name the syndrome.
+- **Find it.** Click on what the question asks for, such as a Paneth cell or a mitotic figure. Any one in the field counts. A miss tells you what you clicked on and leaves one more try. A double-click only zooms in.
+
+**Hint** describes the field and then leads to other findings of the same case. For a syndrome it names the lesions one by one. For a normal structure it gives a clue and the site. After that, students get a wider view and residents can ask for four choices. If you have to find something, the first hint says what to look for and the second moves closer.
+
+After you answer a diagnosis, the case opens at the same field, ready for comparison, other stains and its findings. If you mixed up two diseases that share the field, a button shows the other one there. At the end, open any question again or retry the ones you missed.
 
 A link such as [skin pathology for residents](https://www.drdoubleb.com/histosapiens/#quiz=resident&include=pathology&area=skin) opens the quiz with those settings. The score stays on the page and disappears when you leave it.
 
@@ -562,7 +568,7 @@ For a hands-on introduction, open [Painting histology by numbers](https://www.dr
 | `src/viewer/landmarks.json` | Additional anatomy and histology destinations checked by `node tools/landmarks.js`. |
 | `src/viewer/quiz.js` | The quiz panel: settings, questions, hints, answers and score. |
 | `src/viewer/questions.js` | Turns the cases and `quiz.json` into questions, choices, suggestions and hints. |
-| `src/viewer/quiz.json` | [Questions about normal structures](#adding-quiz-questions), in groups that serve as each other’s wrong answers. |
+| `src/viewer/quiz.json` | [Questions about normal structures](#adding-quiz-questions). Those to name stand in groups that serve as each other’s wrong answers, those to click on by area. |
 | `src/01_core.js` | Hashing, noise, Voronoi, nuclei, stain accumulators, [whole cells at borders](docs/engine-notes.md#whole-cells-at-borders). |
 | `src/02_shapes.js` | Splines, polygons, signed-distance grids, a shape's mirror image, curve coordinates, outlines traced from a field. |
 | `src/02b_branches.js` | The common outline of branching lumens, the distance along each bank and the index of nearby edges. |
@@ -773,7 +779,7 @@ Add the teaching material to a file in [src/pathology](src/pathology/) or start 
 
 - Give the case a permanent `id`, `name`, `short` name, `type` (category), `system`, `detail`, `summary`, `aliases` and `stops`. Reuse existing filter names where they fit. File a lesion by what it is, even one drawn for a syndrome. Neoplasms go under `Tumors`. Hamartomas, malformations, cysts and hyperplasia go under `Conditions`. Search expects `aliases` to be a string. Include common names and abbreviations.
 - Each finding needs an `id`, title `t`, caption `s`, plane `pl` (0 coronal, 1 sagittal, 2 transverse), centre `x,y` in mm and width `w` in µm. Optional `h` is also in µm. Group findings by plane. Use `site` on a representative finding for a short label at low power. The label points to the middle of the view. To point it elsewhere, add `at:[x,y]` in mm. Set `stain` to an ID from the case’s `stains` panel to open a finding in that stain. Otherwise it opens in H&E.
-- Add a `quiz` entry beside the `summary`. See [adding quiz questions](#adding-quiz-questions).
+- Add a `quiz` entry beside the `summary`, with a clinical history and, where the slide has them, features to click on. A syndrome needs one as well. See [adding quiz questions](#adding-quiz-questions).
 - Put the drawing code in the relevant tissue or a top-level `src/08*.js` renderer. For a focal lesion, register an outline with `{path:'id'}` in its plane. Use `pathOn('id')` for a local change to existing tissue. For a case limited to one anatomy, set `sex:0` (female) or `sex:1` (male) on the case and its outlines. Check that the other anatomy remains unchanged.
 - Give key findings an expected tissue label in [the pathology checks](tools/pathology.js). Use `caseId/findingId` keys in `findings`, an off-centre `probes` entry if the subject is away from the middle of the field, and explicit checks for structures that should be spared. Verify the tissue and caption together in the built page.
 
@@ -809,24 +815,37 @@ For a group, give each case the same `compareGroup` and a short `compareLabel`. 
 
 ### Adding quiz questions
 
-Every case that is not a syndrome needs a `quiz` entry, or `quiz:false`. The quiz builds the rest from the case itself, so there is no question to write out.
+Every case needs a `quiz` entry, or `quiz:false`. The quiz builds the rest from the case itself, so the only text to write is a short history and a few clues.
 
 ```js
-quiz:{ask:['capsular-invasion','angioinvasion'],wrong:['mtc','Follicular adenoma','Multinodular goiter'],core:true},
+quiz:{ask:['microfollicles','capsular-invasion'],wrong:['mtc','Follicular adenoma','Multinodular goiter'],core:true,
+  history:'A 56-year-old woman has a firm nodule in the left lobe of the thyroid.',
+  click:[{at:'capsular-invasion',find:'tumor crossing the capsule',clue:'Follow the thick pink capsule to the place where it is interrupted.',core:true}]},
 ```
 
 - `ask` lists the findings that show enough to make the diagnosis. The question opens on one of them, in its teaching stain. Add `:he` to a finding ID to open it in H&E. Leave out fields that fit several diagnoses, such as an overview of a mass.
 - `wrong` lists diagnoses to offer as other answers, at least three with the ones below. Use a case ID where there is one, and otherwise a name. The cases of the same comparison join them unless `alone:true` leaves them out. Every name also becomes something to type. Give abbreviations for a diagnosis without a case under `words` in [quiz.json](src/viewer/quiz.json).
+- `history` is what the clinician might write on the request, in one or two short sentences: age, sex, complaint and what was found. Leave out every name that is an answer or a choice, and check that it would not settle the question without the slide. The words woman, girl, man and boy also set the anatomy if the case does not.
 - `core:true` includes the question for medical students.
 - `answer` names the diagnosis when the title of the case says more, for example its site. `accept` lists other right answers. `near` lists broader names and close relatives that the field cannot rule out. They are never offered as choices, and a reader who types one gets a second try.
 - `area` files the question under another area, and `site` replaces the organ that the slide names in the middle of the field.
+- `stains` lists the stains to offer before the answer, if not all those of the case. The quiz leaves out a stain with the answer in its name by itself, unless the cases it is compared with have that stain too. Use the list to leave out others that end the question, such as dystrophin in Duchenne muscular dystrophy. `[]` offers none.
 - Hints come from the captions. The quiz drops every sentence that names the answer, a wrong answer or a comparison partner. If too little is left, write a `clue` for the first finding. List words that give the answer away in `tells`, such as `mast` for mastocytosis.
 
 Use a list of entries when a case shows more than one lesion or site, as in [psoriasis](src/pathology/151-psoriasis.js).
 
-**Normal structures** are in [quiz.json](src/viewer/quiz.json). Add a structure to a group in which no other name could also be right for its field. Point `at` to a tour stop ID, to a landmark as `Region/Title` or to a [field of its own](src/viewer/questions.js). Write a `clue` that describes what is visible without naming it. In a group with `ring`, the question is about the point in the middle. `near` holds broader names, such as the organ.
+**Features to click on.** `click` is optional. Add the features that a reader should be able to point out, each with a finding in `at`, the words that follow “Click on” in `find` and a `clue`. Any place with the same tissue label as the spot counts, so all mitotic figures in the field are right.
 
-Run `node tools/tests/quiz.js` after `node build.js`. Then answer the question yourself. `#quiz=resident&question=larynxscc` after the page address opens it, with the case ID or, for a second entry, `ptc-2`. A structure has an ID such as `structure-kupffer-cell-digestive`.
+- If the spot is not in the middle of the finding, give it as `xy` in mm.
+- If the structure has several labels, list them all in `parts`. A gland in the tumor may have a label for its lining and another for its lumen. Click on each part of the structure to check.
+- `reach` accepts a click that far from the label, in µm. Use it if the label covers only the core of a structure, as in a [Call–Exner body](src/pathology/131-ovarian.js).
+- `w` sets another width for the field. The structure should fill less than half of it.
+
+**Syndromes** have `show` in place of `ask`, with one finding from each lesion, at least three. The question opens on the first, and its buttons follow the list. Hints name each lesion by the case it comes from. Add a name after a colon if that does not fit, as in [FAP](src/pathology/270-syndromes.js). Offer other syndromes in `wrong`.
+
+**Normal structures** are in [quiz.json](src/viewer/quiz.json). Add a structure to a group in which no other name could also be right for its field. Point `at` to a tour stop ID, to a landmark as `Region/Title` or to a [field of its own](src/viewer/questions.js). Write a `clue` that describes what is visible without naming it. In a group with `ring`, the question is about the point in the middle. `near` holds broader names, such as the organ. Under `clicks` are the structures to find, with the same fields as above. One that has the name of a structure above shares its clue. Others need their own.
+
+Run `node tools/tests/quiz.js` after `node build.js`. Then answer the question yourself. `#quiz=resident&question=larynxscc` after the page address opens it, with the case ID or, for a second entry, `ptc-2`. A structure has an ID such as `structure-kupffer-cell-digestive`. Something to click on has `find-larynxscc-a-mitotic-figure` or `find-kupffer-cell-digestive`.
 
 ### Adding a recipe
 

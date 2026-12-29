@@ -75,7 +75,15 @@ function placentalCases(){
     return {id,short,name:'Placenta '+id,type:'Conditions',system:'Female reproductive',sex:0,
       normalCase:'placenta',normalLabel:'Normal placenta',compareGroup:'pas',compareLabel:short,
       aliases:'placenta accreta spectrum PAS placental pathology pregnancy pregnant uterus gravid '+(deeper?'myometrial invasion uterine serosa':'normal placenta decidua chorionic villi umbilical cord'),
-      summary,quiz:{ask:['wall-depth',{accreta:'direct-attachment',increta:'intramural-villi',percreta:'beyond-serosa'}[id]],wrong:['invasive-mole','pstt'],core:true},
+      summary,quiz:{ask:['wall-depth',{accreta:'direct-attachment',increta:'intramural-villi',percreta:'beyond-serosa'}[id]],wrong:['invasive-mole','pstt'],core:true,
+        history:{
+          accreta:'A 35-year-old woman bleeds heavily at 22 weeks of pregnancy. She has had two cesarean deliveries.',
+          increta:'A 37-year-old woman is 22 weeks pregnant and has had two cesarean deliveries. Ultrasound shows a thin uterine wall.',
+          percreta:'A 39-year-old woman is 22 weeks pregnant and has had three cesarean deliveries. She has sudden abdominal pain.'
+        }[id],
+        click:deeper?[]:[
+          {at:'hofbauer-cell',xy:[-66.3749,783.0284],find:'a Hofbauer cell',clue:'Look for a macrophage with pale cytoplasm in the loose stroma of a villus.'},
+          {at:'amnion',find:'the amniotic epithelium',clue:'Look for a single row of cuboidal cells on the fetal surface.',core:true}]},
       stops:deeper?[wall,...bed,...depth,...normal]:[...normal,...bed,wall,...depth]}
   })
 }
@@ -93,7 +101,13 @@ function molarCases(){
       summary:invasive?'This invasive mole arose from a complete mole. Follow the swollen villi from the uterine cavity into muscle. Compare the same wall in Complete, Partial and Normal placenta.':partial?'Compare two populations of villi. Look for irregular outlines, focal trophoblast proliferation and nucleated fetal red cells. Check p57 alongside the complete mole.':
         'Follow diffuse villous swelling from the uterine cavity to individual cisterns. Compare the proliferating trophoblast and villous p57 expression with a partial mole.',
       quiz:{tells:invasive?'invasion':'',near:partial?['Hydropic abortus']:[],ask:invasive?['myometrial-invasion','invasive-front']:['villous-pattern',partial?'villous-contour':'trophoblast'],
-        wrong:['choriocarcinoma',...invasive?['increta','pstt','partial-mole']:[partial?'complete-mole':'partial-mole','accreta','Hydropic abortus']],alone:true,core:true},
+        wrong:['choriocarcinoma',...invasive?['increta','pstt','partial-mole']:[partial?'complete-mole':'partial-mole','accreta','Hydropic abortus']],alone:true,core:true,
+        history:invasive?'A 27-year-old woman has heavy vaginal bleeding. Her hCG is still rising ten weeks after a uterine evacuation.':
+          partial?'A 28-year-old woman has a miscarriage at 13 weeks. Her hCG is slightly raised.':
+          'A 19-year-old woman has vaginal bleeding at 11 weeks of pregnancy. Her uterus is larger than expected, and her hCG is very high.',
+        click:invasive?[]:[partial?
+          {at:'villous-contour',find:'a trophoblastic pseudoinclusion',reach:30,clue:'Look for a ring of trophoblast that seems to lie inside the villus.'}:
+          {at:'cisterns',find:'a cistern',clue:'Look for an empty, fluid-filled space inside a swollen villus.',core:true}]},
       stops:[
         {id:'gravid-uterus',t:'Gravid uterus',x:-32,y:809,w:186000,h:175000,pl:1,
           s:invasive?'Swollen villi fill the cavity. Look for a hemorrhagic focus interrupting the anterior wall on the left. The outer surface of the uterus remains intact.':partial?'An amniotic cavity and a short segment of cord remain in this example. Look for large pale villi in the disc at left. Switch to Complete to see the extent of the change.':
@@ -136,7 +150,10 @@ function chorioamnionitisCase(){
     normalCase:'placenta',normalLabel:'Normal placenta',
     aliases:'acute chorioamnionitis amnionitis funisitis chorionitis placental inflammation umbilical cord phlebitis arteritis neutrophils maternal fetal inflammatory response fetal membranes',
     summary:"Inspect the free membranes for a maternal response, then follow the fetal response from the umbilical vessels into Wharton's jelly. H&E alone cannot establish a microbial cause.",
-    quiz:{answer:'Acute chorioamnionitis',ask:['amnion','free-membranes'],wrong:['Chronic villitis','Placental abruption','Meconium staining','Chronic deciduitis'],core:true},
+    quiz:{answer:'Acute chorioamnionitis',ask:['amnion','free-membranes'],wrong:['Chronic villitis','Placental abruption','Meconium staining','Chronic deciduitis'],core:true,
+      history:'A 25-year-old woman has a fever in labor. Her membranes ruptured three days ago.',
+      click:[
+        {at:'amnion',find:'a neutrophil',clue:'Look for a small, dark nucleus with several lobes.',core:true}]},
     stops:[
       {id:'free-membranes',t:'Maternal response',x:-8.095,y:834,w:2600,pl:1,
         s:'Find the free membranes along the posterior wall. The amniotic cavity is on the left. Compare the band of dark nuclei with Normal placenta.'},

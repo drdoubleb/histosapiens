@@ -3,7 +3,10 @@ register([
     compareGroup:'mitral',compareLabel:'IE',stains:['gram'],
     aliases:'IE infectious endocarditis bacterial vegetation heart atrioventricular anterior mitral leaflet fibrin colonies neutrophils Gram stain Brown–Hopps',
     summary:'An acute bacterial vegetation erodes the atrial face of the anterior mitral leaflet. Compare the same site with a papillary fibroelastoma (PFE).',
-    quiz:{answer:'Infective endocarditis',ask:['mass-detail','mitral-valve','attachment'],wrong:['Rheumatic heart disease','Libman–Sacks endocarditis','Myxomatous mitral valve','myxoma'],core:true},
+    quiz:{answer:'Infective endocarditis',ask:['mass-detail','mitral-valve','attachment'],wrong:['Rheumatic heart disease','Libman–Sacks endocarditis','Myxomatous mitral valve','myxoma'],core:true,
+      history:'A 45-year-old man feels unwell for a week and then has a stroke. Echocardiography shows a mass on the mitral valve.',
+      click:[
+        {at:'mass-detail',find:'a bacterial colony',w:480,clue:'Look for dense, fine, blue-purple granules within the pink fibrin.',core:true}]},
     stops:[
       {id:'mitral-valve',t:"Mitral vegetation",site:"Vegetation",x:43.3,y:454.25,w:14800,pl:0,
         s:"A ragged mass projects from the atrial face of the open leaflet near its free edge. Fragments can embolize into the systemic circulation. Compare the fine fronds of the fibroelastoma."},

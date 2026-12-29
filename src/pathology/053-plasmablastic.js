@@ -2,7 +2,8 @@ register([
   {id:'pbl',name:'Plasmablastic lymphoma',short:'PBL',detail:'Hard palate · EBV-positive',type:'Tumors',system:'Blood & marrow',
     aliases:'PBL plasmablastic lymphoma lymphoma of the oral cavity palate mouth plasma cell plasmablast EBV Epstein-Barr EBER in situ hybridization CD138 CD20 Ki-67',
     summary:'This aggressive B-cell lymphoma often arises outside lymph nodes. A mass in the hard palate shows plasma cell differentiation and Epstein–Barr virus (EBV) in tumor nuclei. EBV-negative cases also occur.',
-    quiz:{ask:['pbl-cd138','pbl-plasmablast'],wrong:['Diffuse large B-cell lymphoma','Burkitt lymphoma','tonguescc','Kaposi sarcoma']},
+    quiz:{ask:['pbl-cd138','pbl-plasmablast'],wrong:['Diffuse large B-cell lymphoma','Burkitt lymphoma','tonguescc','Kaposi sarcoma'],
+      history:'A 44-year-old man with HIV has a mass on the roof of his mouth. It has doubled in size in a month.'},
     stains:['cd138','cd20','ki67','eber'],
     stops:[
       {id:'palatal-mass',t:"Mass in the hard palate",site:"Plasmablastic lymphoma",x:-71,y:158,w:23800,h:15400,pl:1,

@@ -2,7 +2,12 @@ register([
   {id:'tonguescc',name:'Squamous cell carcinoma of the tongue',short:'Tongue SCC',type:'Tumors',system:'Oral cavity',detail:'Keratinizing · oral tongue',
     aliases:'tongue SCC squamous carcinoma oral cancer OSCC mouth oral cavity dorsum lingual head and neck keratin pearl dyskeratosis muscle invasion',
     summary:'Trace a keratinizing squamous cell carcinoma from the dorsal surface of the oral tongue into the underlying skeletal muscle.',
-    quiz:{answer:'Squamous cell carcinoma',ask:['keratin-pearl','invasive-cords','muscle-invasion'],wrong:['Granular cell tumor','Oral lichen planus','papilloma','Mucoepidermoid carcinoma'],core:true},
+    quiz:{answer:'Squamous cell carcinoma',ask:['keratin-pearl','invasive-cords','muscle-invasion'],wrong:['Granular cell tumor','Oral lichen planus','papilloma','Mucoepidermoid carcinoma'],core:true,
+      history:'A 59-year-old man who smokes has had a sore on his tongue for three months.',
+      click:[
+        {at:'keratin-pearl',find:'a keratin pearl',clue:'Look for concentric layers of pink keratin.',core:true},
+        {at:'dyskeratosis',find:'a dyskeratotic cell',clue:'Look for a single bright pink cell with a small, dark nucleus.',core:true},
+        {at:'muscle-invasion',find:'carcinoma invading muscle',clue:'Look for an island of purple cells between pink muscle fibers.',core:true}]},
     stops:[
       {id:'oral-tongue',t:"Dorsal tongue",site:"Tongue SCC",x:-60.21,y:161.115,w:7040,h:4180,pl:1,
         s:"Pointed papillae flank a broad plaque. Switch to Normal to see the papillae it replaces. Follow the irregular purple cords down into the pink muscle."},
@@ -21,7 +26,10 @@ register([
     compareGroup:'glottis',compareLabel:'Early',
     aliases:'larynx SCC laryngeal cancer glottic SCC squamous carcinoma vocal cord vocal fold glottis head and neck Reinke space dysplasia',
     summary:'Follow a small glottic carcinoma from the squamous lining of a true vocal fold into the loose connective tissue of Reinke’s space.',
-    quiz:{answer:'Squamous cell carcinoma',ask:['reinkes-space','keratin-pearl'],wrong:['Laryngeal papilloma','Vocal fold nodule','Granular cell tumor','Amyloidosis'],alone:true,core:true},
+    quiz:{answer:'Squamous cell carcinoma',ask:['reinkes-space','keratin-pearl'],wrong:['Laryngeal papilloma','Vocal fold nodule','Granular cell tumor','Amyloidosis'],alone:true,core:true,
+      history:'A 64-year-old man who smokes has been hoarse for three months.',
+      click:[
+        {at:'mitosis',find:'a mitotic figure',clue:'Look for dark, condensed chromosomes with no nuclear membrane.',core:true}]},
     stops:[
       {id:'glottis',t:"True vocal fold",site:"Glottic SCC",x:1.67,y:239.16,w:7808,h:6000,pl:0,
         s:"Compare the two sides of the airway. A thick, irregular plaque interrupts the free edge of one true vocal fold. The opposite fold retains its thin squamous lining."},
@@ -38,7 +46,10 @@ register([
     compareGroup:'glottis',compareLabel:'Advanced',
     aliases:'advanced glottic SCC deep laryngeal cancer vocal cord true fold vocal ligament vocalis thyroarytenoid muscle paraglottic space T3',
     summary:'Compare the extent of a glottic carcinoma above, below and deep to the true vocal fold. Switch between Normal, Early and Advanced to keep the same field.',
-    quiz:{answer:'Squamous cell carcinoma',ask:['vocalis','vocal-ligament'],wrong:['Laryngeal papilloma','Vocal fold nodule','Granular cell tumor','Chondrosarcoma'],alone:true},
+    quiz:{answer:'Squamous cell carcinoma',ask:['vocalis','vocal-ligament'],wrong:['Laryngeal papilloma','Vocal fold nodule','Granular cell tumor','Chondrosarcoma'],alone:true,
+      history:'A 67-year-old man has been hoarse for a year and now has noisy breathing.',
+      click:[
+        {at:'leading-edge',find:'the nest of carcinoma',clue:'Look for a small island of atypical cells in a cloud of lymphocytes.',core:true}]},
     stops:[
       {id:'deep-spread',t:"Deep glottic invasion",site:"Advanced glottic SCC",x:6.5,y:238.2,w:22100,h:17900,pl:0,
         s:"Find the true fold on the left. Irregular nests extend laterally through muscle, below the fold and above it beside the ventricle. This coronal section shows one pattern of spread. Growth along the length of the cord lies outside this plane."},

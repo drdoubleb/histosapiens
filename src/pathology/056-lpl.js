@@ -4,7 +4,10 @@ register([
     stains:[...smallBPanel,'cd138','kappa','lambda'],
     aliases:'LPL lymphoplasmacytoid B cell non-Hodgkin lymphoma Waldenström Waldenstrom macroglobulinemia WM IgM MYD88 Dutcher bodies kappa light chain restriction plasmacytoid lymphocytes plasma cells',
     summary:'Small B cells, plasmacytoid lymphocytes and plasma cells infiltrate the marrow and a lymph node. A diagnosis of Waldenström macroglobulinemia also requires a monoclonal IgM protein in serum. The slide alone cannot establish it.',
-    quiz:{ask:['dutcher-body','mixed-cells'],near:['myeloma'],wrong:['sll','mcl','Hairy cell leukemia'],alone:true},
+    quiz:{ask:['dutcher-body','mixed-cells'],near:['myeloma'],wrong:['sll','mcl','Hairy cell leukemia'],alone:true,
+      history:'A 70-year-old man has fatigue, nosebleeds and blurred vision. His serum protein is high.',
+      click:[
+        {at:'dutcher-body',find:'a Dutcher body',clue:'Look for a smooth pink ball that seems to lie inside a nucleus.'}]},
     stops:[
       {id:'iliac-marrow',t:'Iliac marrow',site:'Marrow involvement',x:124.6,y:857.75,w:5330,pl:0,
         s:'In the left iliac wing, dark aggregates occupy the spaces between pink trabeculae. Some extend along the bone. Islands of marrow fat and blood-forming cells remain. Switch to FL to compare the distribution.'},

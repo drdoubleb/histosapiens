@@ -16,7 +16,13 @@
 //   clue    a hint to use in place of the caption of the first finding
 //   tells   other words that would give the answer away in a hint
 //   site    the site to state, if not the organ at the center of the field
+//   history what the clinician wrote. "woman" or "boy" also sets the anatomy.
+//   stains  the stains to offer before the answer, if not all those of the case
+//   click   features to find on the slide. See below.
 // A list of these asks about several sites or lesions. false leaves the case out.
+// A syndrome has `show` in place of `ask`: one finding from each lesion. All of them
+// belong to the question. A hint names the lesion by the case it comes from, or by
+// the words after a colon.
 //
 // quiz.json holds the normal structures in groups. Within a group no two names
 // can be right for one place, so each serves as a wrong answer for the others.
@@ -26,20 +32,41 @@
 //   tissue  what the engine calls that point, at a ring on a tour stop
 //   near    broader names, such as the organ. As above, they get a second try.
 //   words   other names to find it by while typing
+//
+// A question can also ask the reader to click on something. `clicks` in quiz.json
+// holds the normal structures by area, and `click` in a case its own features.
+//   find    what to click on, with its article: "a Paneth cell"
+//   at      the place, as above. In a case, one of its findings, with ":he" for H&E
+//   xy      the spot, where it is not in the middle of that finding
+//   w       width of the field in um, if not that of the place
+//   view    the middle of the field, for a section shown whole. Without it the
+//           field opens with the spot somewhere off center.
+//   parts   every tissue label that counts, if not just the one at the spot
+//   reach   how far from such a label a click still counts, in um
+//   clue    a hint. A normal structure can take it from its other question,
+//           under the same name or the one given in `name`.
 const quizAreas={'Blood & marrow':'Blood & lymphoid',Eye:'Special senses'};
+// "a Paneth cell" becomes Paneth cell in a list of answers.
+function clickName(find){const name=find.replace(/^(?:an?|the) /,'');return name[0].toUpperCase()+name.slice(1)}
+const historySex=text=>/\b(?:woman|girl)\b/.test(text)?0:/\b(?:man|boy)\b/.test(text)?1:undefined;
 function questionBank(cases,stops,landmarks,data,fold){
   const byId=new Map(cases.map(c=>[c.id,c])),tour=new Map(stops.map(st=>[st.id,st]));
   const entries=c=>c?.quiz?[].concat(c.quiz):[];
   const nameOf=id=>{const c=byId.get(id);return c?entries(c)[0]?.answer||c.name:id};
-  // Every answer a reader can type. Its labels are short names such as PTC and
-  // its words other names. The search words of a landmark, such as its organ,
-  // find it as well, but come last.
-  const names={pathology:new Map(),histology:new Map()};
-  function learn(kind,name,words='',labels=[],around=''){
-    const known=names[kind].get(name)||{labels:[],words:data.words[name]||'',around:''};
-    names[kind].set(name,{labels:[...known.labels,...labels.filter(Boolean).map(fold)],words:known.words+' '+words,around:known.around+' '+around})
+  // Every answer a reader can type, in a list for each kind of question. Its labels are
+  // short names such as PTC and its words other names. The search words of a landmark,
+  // such as its organ, find it as well, but come last.
+  const names={pathology:new Map(),syndrome:new Map(),histology:new Map()};
+  function learn(list,name,words='',labels=[],around=''){
+    const known=names[list].get(name)||{labels:[],words:data.words[name]||'',around:''};
+    names[list].set(name,{...known,labels:[...known.labels,...labels.filter(Boolean).map(fold)],words:known.words+' '+words,around:known.around+' '+around})
   }
   const questions=[];
+  // A question about a feature of a case names its diagnosis, and one about a syndrome
+  // can name its lesions. gives lists these names, which no other question in the round
+  // may ask for.
+  function ask(q){questions.push({format:'name',names:q.kind,accept:[q.name],near:[],wrong:[],more:[],gives:[],...q})}
+  function askToFind(e,q){ask({...q,format:'find',name:e.name||clickName(e.find),find:e.find,core:!!e.core,parts:e.parts,reach:e.reach||0})}
   const partners=c=>cases.filter(d=>d!==c&&d.quiz&&(
     c.compareGroup&&!c.compareSite&&d.compareGroup===c.compareGroup||c.compareWith===d.id||d.compareWith===c.id));
   for(const c of cases)entries(c).forEach((e,i)=>{
@@ -48,40 +75,66 @@ function questionBank(cases,stops,landmarks,data,fold){
     const wrong=[...new Set([...(e.wrong||[]).map(nameOf),...others.map(d=>nameOf(d.id))])].filter(n=>!accept.includes(n)&&!near.includes(n));
     // The first entry carries the names of the case. A later one is about
     // another lesion, which the words for the whole case would only confuse.
-    learn('pathology',name,...i?[]:[c.name+' '+c.aliases,[c.compareLabel,c.short]]);
-    for(const n of [...accept,...near,...wrong])learn('pathology',n);
-    questions.push({
-      id:c.id+(i?'-'+(i+1):''),kind:'pathology',c,name,accept,near,wrong,core:!!e.core,
-      area:e.area||quizAreas[c.system]||c.system,prompt:'What is the diagnosis?',
-      fields:e.ask.map(a=>{
-        const [id,mode]=a.split(':'),st=c.stops.find(st=>st.id===id);
-        return {...st,finding:id,stain:mode==='he'?'':st.stain||''}
-      }),
+    const list=e.show?'syndrome':'pathology';
+    learn(list,name,...i?[]:[c.name+' '+c.aliases,[c.compareLabel,c.short]]);
+    if(entries(c).some(o=>o.answer!==e.answer))names[list].get(name).several=true;
+    for(const n of [...accept,...near,...wrong])learn(list,n);
+    const finding=a=>{
+      const [id,mode]=a.split(':'),st=c.stops.find(st=>st.id===id);
+      return {...st,finding:id,stain:mode==='he'?'':st.stain||''}
+    };
+    const area=e.show?'Syndromes':e.area||quizAreas[c.system]||c.system;
+    const fields=e.show?e.show.map(a=>{
+      const [id,lesion]=a.split(':'),st=c.stops.find(st=>st.id===id);
+      return {...finding(id),lesion:lesion||nameOf(cases.find(d=>!d.members&&d!==c&&d.stops.includes(st))?.id)}
+    }):e.ask.map(finding);
+    ask({
+      id:c.id+(i?'-'+(i+1):''),kind:'pathology',names:list,c,name,accept,near,wrong,core:!!e.core,area,
+      prompt:e.show?'What is the syndrome?':'What is the diagnosis?',every:!!e.show,
+      history:e.history,sex:c.sex??historySex(e.history),stains:e.stains,fields,
+      gives:e.show?fields.map(f=>f.lesion):[],
       // With several entries the other findings may belong to another lesion.
       clue:e.clue,tells:e.tells,site:e.site,more:entries(c).length>1?[]:c.stops
-    })
+    });
+    for(const f of e.click||[]){
+      const st=finding(f.at),[x,y]=f.xy||[st.x,st.y];
+      askToFind(f,{id:'find-'+c.id+'-'+fold(f.find).replace(/ /g,'-'),kind:'pathology',c,area,clue:f.clue,sex:c.sex,
+        gives:entries(c).map(e=>e.answer||c.name),fields:[{...st,x,y,w:f.w||st.w,h:f.w?0:st.h,view:f.view}]})
+    }
   });
-  const places=new Map(landmarks.flat().map(row=>[row[1]+'/'+row[0],row]));
+  const places=new Map(landmarks.flat().map(row=>[row[1]+'/'+row[0],row])),clues=new Map();
+  const slug=name=>fold(name).replace(/ /g,'-');
+  // A place on the slide: a field of its own, a tour stop or a landmark.
+  function place(at){
+    if(Array.isArray(at)){const [x,y,w,pl,sex,tissue]=at;return {x,y,w,pl,sex:sex<0?undefined:sex,tissue}}
+    const st=tour.get(at);
+    if(st)return {...st,stop:st};
+    const [title,region,x,y,w,pl,sex,tissue,aliases]=places.get(at)||[];
+    return {title,region,x,y,w,pl,sex:sex<0?undefined:sex,tissue,aliases}
+  }
   for(const g of data.structures)for(const e of g.items){
     const accept=[e.name,...(e.accept||[])],near=[...(e.near||[]),...(g.near||[])].filter(n=>!accept.includes(n));
     const wrong=[...g.items.map(o=>o.name),...(g.wrong||[])].filter(n=>!accept.includes(n)&&!near.includes(n));
     let around='';
-    const listed=Array.isArray(e.at)?e.at:[e.at];
-    const fields=listed.map(at=>{
-      if(Array.isArray(at)){const [x,y,w,pl,sex,tissue]=at;return {x,y,w,pl,sex:sex<0?undefined:sex,tissue}}
-      const st=tour.get(at);
-      if(st)return {...st,stop:st,tissue:e.tissue};
-      const [title,region,x,y,w,pl,sex,tissue,aliases]=places.get(at)||[];
-      around+=' '+(aliases||'');
-      return {title,region,x,y,w,pl,sex:sex<0?undefined:sex,tissue}
+    const fields=(Array.isArray(e.at)?e.at:[e.at]).map(at=>{
+      const f=place(at);
+      if(f.stop)f.tissue=e.tissue;
+      around+=' '+(f.aliases||'');
+      return f
     });
     learn('histology',e.name,e.words,[],around);
     for(const n of [...accept,...wrong,...near])learn('histology',n);
-    questions.push({
-      id:'structure-'+fold(e.name).replace(/ /g,'-')+'-'+fold(g.area).replace(/ /g,'-'),kind:'histology',c:null,
+    clues.set(g.area+'/'+e.name,e.clue);
+    ask({
+      id:'structure-'+slug(e.name)+'-'+slug(g.area),kind:'histology',c:null,
       name:e.name,accept,near,wrong,core:!!e.core,area:g.area,
-      prompt:g.ask||'What is at the ring?',ring:!!g.ring,fields,clue:e.clue,more:[]
+      prompt:g.ask||'What is at the ring?',ring:!!g.ring,fields,clue:e.clue
     })
+  }
+  for(const g of data.clicks)for(const e of g.items){
+    const f=place(e.at);
+    askToFind(e,{id:'find-'+slug(clickName(e.find))+'-'+slug(g.area),kind:'histology',c:null,area:g.area,
+      clue:e.clue||clues.get(g.area+'/'+(e.name||clickName(e.find))),fields:[{...f,w:e.w||f.w,h:0,view:e.view}]})
   }
   return {questions,names,nameOf}
 }
@@ -102,36 +155,46 @@ function shuffled(list,rnd=Math.random){
 const answerChoices=(q,rnd)=>shuffled([q.name,...shuffled(q.wrong,rnd).slice(0,3)],rnd);
 
 // A medical student gets the core topics. No area chosen means all of them.
-const pickable=(questions,{level,kinds,areas})=>questions.filter(q=>
-  (level!=='student'||q.core)&&kinds.has(q.kind)&&(!areas.size||areas.has(q.area)));
+const pickable=(questions,{level,kinds,formats,areas})=>questions.filter(q=>
+  (level!=='student'||q.core)&&kinds.has(q.kind)&&formats.has(q.format)&&(!areas.size||areas.has(q.area)));
 // A round has as many questions of each kind as the pool allows and never the
-// same answer twice. Questions that have been asked least often come first.
+// same answer twice. About a third of them ask to find something. Questions that
+// have been asked least often come first.
 function quizRound(pool,asked,size,rnd){
   const rows=shuffled(pool,rnd).sort((a,b)=>(asked.get(a.id)||0)-(asked.get(b.id)||0));
-  const kinds=[...new Set(rows.map(q=>q.kind))],round=[],used=new Set();
-  function take(kind){
-    const q=rows.find(q=>(!kind||q.kind===kind)&&!q.accept.some(n=>used.has(n)));
-    if(q){round.push(q);q.accept.forEach(n=>used.add(n))}
+  const kinds=[...new Set(rows.map(q=>q.kind))],round=[],answers=new Set(),given=new Set();
+  const fits=q=>!q.accept.some(n=>answers.has(n)||given.has(n))&&!q.gives.some(n=>answers.has(n));
+  function take(kind,format){
+    const q=rows.find(q=>(!kind||q.kind===kind)&&(!format||q.format===format)&&fits(q));
+    if(q){round.push(q);q.accept.forEach(n=>answers.add(n));q.gives.forEach(n=>given.add(n))}
     return !!q
   }
-  while(round.length<size&&(take(kinds[round.length%kinds.length])||take()));
+  while(round.length<size){
+    const kind=kinds[round.length%kinds.length],turn=Math.floor(round.length/kinds.length);
+    if(!(take(kind,turn%3===1?'find':'name')||take(kind)||take()))break
+  }
   return shuffled(round,rnd)
 }
 
 // Suggestions while typing. An exact name or abbreviation comes first, then
-// names that begin with the words, contain them or are known by them.
+// names that begin with the words, contain them or are known by them. The first
+// one is sure if it alone fits, has that very name or alone has that abbreviation.
+// The abbreviation of a case with several answers may stand for any of them.
 function suggestNames(names,text,fold){
-  const typed=fold(text),terms=typed.split(' ').filter(Boolean);
-  if(typed.length<2)return [];
-  const hits=[];
+  const typed=fold(text),terms=typed.split(' ').filter(Boolean),hits=[];
+  if(typed.length<2)return {list:[],sure:false};
+  // MEN 2B is also written MEN2B.
+  const same=label=>label.replace(/ /g,'')===typed.replace(/ /g,'');
   for(const [name,{labels,words,around}] of names){
     const own=' '+fold(name),other=' '+[...labels,fold(words)].join(' ')+' ',all=own+other+fold(around);
-    if(!terms.every(t=>all.includes(' '+t)))continue;
-    const rank=own===' '+typed||labels.includes(typed)?0:own.startsWith(' '+typed)?1:terms.every(t=>own.includes(' '+t))?2:
+    if(!labels.some(same)&&!terms.every(t=>all.includes(' '+t)))continue;
+    const rank=own===' '+typed||labels.some(same)?0:own.startsWith(' '+typed)?1:terms.every(t=>own.includes(' '+t))?2:
       other.includes(' '+typed+' ')?3:terms.every(t=>other.includes(' '+t))?4:5;
     hits.push([rank,name])
   }
-  return hits.sort((a,b)=>a[0]-b[0]||(a[1]<b[1]?-1:1)).map(h=>h[1])
+  hits.sort((a,b)=>a[0]-b[0]||(a[1]<b[1]?-1:1));
+  const [first,second]=hits;
+  return {list:hits.map(h=>h[1]),sure:!!first&&(!second||fold(first[1])===typed||!first[0]&&second[0]>0&&!names.get(first[1]).several)}
 }
 
 // A hint must not name the answer or remove one of the choices. The captions
@@ -184,6 +247,8 @@ function hintText(text,tells){
 // The next thing to look at. This field comes first, then others that can open
 // the question, then further findings in the order of the case.
 function questionHints(q,opening,cases,fold){
+  if(q.format==='find')return [{text:q.clue},{closer:true}];
+  if(q.every)return q.fields.map(()=>({lesion:true}));
   if(!q.c)return [{text:q.clue}];
   const tells=hintFilter(q,cases,fold),hints=[];
   for(const st of [opening,...q.fields,...q.more].filter((st,i,a)=>a.findIndex(o=>o.id===st.id)===i)){
@@ -193,3 +258,22 @@ function questionHints(q,opening,cases,fold){
   }
   return hints
 }
+
+// The stains to offer before the answer. Leave out one that names the answer, such as
+// H. pylori. When related cases share the panel, as with TFE3, its name says nothing.
+function quizStains(q,cases,stains,fold){
+  if(!q.c?.stains||q.format==='find')return [];
+  if(q.stains)return q.stains;
+  const {c}=q,tells=hintFilter(q,cases,fold);
+  const shared=id=>cases.some(d=>d!==c&&d.stains?.includes(id)&&(c.compareGroup&&d.compareGroup===c.compareGroup||c.compareWith===d.id||d.compareWith===c.id));
+  return c.stains.filter(id=>shared(id)||!tells(stains.get(id).name))
+}
+
+// A click counts when one of these points is on an accepted label: the click itself
+// and two rings around it, out to a radius r in um.
+function aimPoints(x,y,r){
+  const at=[x,y];
+  for(const [n,k] of [[8,.5],[12,1]])for(let i=0;i<n;i++)at.push(x+r*k*Math.cos(2*Math.PI*i/n),y+r*k*Math.sin(2*Math.PI*i/n));
+  return at
+}
+const aimed=(samples,parts)=>samples.some(([organ,part])=>parts.includes(part)||parts.includes(organ));

@@ -14,11 +14,15 @@ const plain=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
       window.Worker=class{
         postMessage(q){
           const data={id:q.id,key:q.key};
-          if(q.samples)data.samples=Array.from({length:q.samples.length/2},()=>['Secret organ','Secret part',false,null]);
+          // Tissue to click on lies within 3 px of its spot. Elsewhere there is another part.
+          if(q.samples)data.samples=Array.from({length:q.samples.length/2},(_,i)=>{
+            const {spot,parts}=histo.quiz(),[,,s]=histo.view(),hit=spot&&Math.hypot(q.samples[2*i]-spot[0],q.samples[2*i+1]-spot[1])<3*s;
+            return window.glass?['Glass','',true,null]:['Secret organ',hit?parts?.[0]||'Secret part':'Other part',false,null]
+          });
           else if(q.find)data.loc=[q.x,q.y];
           else if(q.n||q.w)data.buf=new Uint32Array(q.n?q.n*q.n:q.w*q.h).fill(0xffd4a0ee).buffer;
           else Object.assign(data,{organ:'Secret organ · level',part:'Secret part'});
-          setTimeout(()=>this.onmessage?.({data}),2)
+          setTimeout(()=>this.onmessage?.({data}),q.samples&&window.slow||2)
         }
         terminate(){}
       }
@@ -44,11 +48,21 @@ const plain=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   });
   async function secret(pg,q,when){
     const text=' '+plain(await shown(pg))+' ',c=cases.get(q.id.replace(/-\d$/,''));
-    for(const name of [q.name,...c?[c.name,c.short]:[]])assert.ok(!text.includes(' '+plain(name)+' '),q.id+' '+when+' shows '+name);
     assert.ok(!text.includes('secret part'),q.id+' '+when+' names the tissue');
-    // A diagnosis comes with its site. For a normal structure the site is a hint.
-    if(c)await pg.waitForFunction(()=>/^(?!Finding)[A-Z]/.test(document.getElementById('quizSite').textContent));
-    else assert.ok(!text.includes('secret organ'),q.id+' '+when+' names the site')
+    // A question that asks to find something says what, and in which disease.
+    if(q.format==='find')return assert.ok(!text.includes('secret organ'),q.id+' '+when+' names the site');
+    for(const name of [q.name,...c?[c.name,c.short]:[]])assert.ok(!text.includes(' '+plain(name)+' '),q.id+' '+when+' shows '+name);
+    // A diagnosis comes with a history and its site, a syndrome with a site for each lesion.
+    // For a normal structure the site is a hint.
+    if(c){
+      assert.match(await pg.textContent('#quizHistory'),/^A.*[.]$/,q.id);
+      await pg.waitForFunction(()=>[...document.querySelectorAll('#quizLesions button')].map(b=>b.textContent.slice(4)).concat(document.querySelector('#quizLesions button')?[]:document.getElementById('quizSite').textContent).every(t=>/^(?!Finding)[A-Z]/.test(t)))
+    }else assert.ok(!text.includes('secret organ')&&!await pg.textContent('#quizHistory'),q.id+' '+when+' names the site')
+  }
+  // Click on the slide, dx and dy px from the spot in question, and wait for the judgment.
+  async function click(pg,dx=0,dy=0){
+    const [x,y]=await pg.evaluate(()=>{const {spot:[x,y]}=histo.quiz(),[vx,vy,s]=histo.view();return [innerWidth/2+(x-vx)/s,innerHeight/2+(y-vy)/s]});
+    await pg.mouse.click(x+dx,y+dy);await pg.waitForTimeout(550);return [x,y]
   }
 
   // Choose what to be asked. The address keeps the choice.
@@ -57,20 +71,27 @@ const plain=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
     await pg.click('#quizTab');
     await pg.waitForFunction(()=>location.hash==='#quiz=student');
     const number=async s=>Number((await pg.textContent(s)).match(/\d+/)[0]);
-    const core=[await number('[data-kind=histology]'),await number('[data-kind=pathology]')];
+    const four=['[data-kind=histology]','[data-kind=pathology]','[data-format=name]','[data-format=find]'];
+    const totals=async()=>{const n=[];for(const s of four)n.push(await number(s));assert.equal(n[0]+n[1],n[2]+n[3]);return n};
+    const core=await totals();
     await pg.click('[data-level=resident]');
-    const all=[await number('[data-kind=histology]'),await number('[data-kind=pathology]')];
-    assert.ok(core[0]<all[0]&&core[1]<all[1]);
+    const all=await totals();assert.ok(core.every((n,i)=>n<all[i]));
+    await pg.click('[data-format=name]');await pg.waitForFunction(()=>location.hash==='#quiz=resident&type=find');
+    assert.deepEqual([await number('[data-area=""]+*')>0,await pg.getAttribute('[data-format=name]','aria-pressed')],[true,'false']);
+    // Syndromes are only there to be named.
+    assert.ok(await pg.isDisabled('[data-area=Syndromes]'));
+    await pg.click('[data-format=find]');assert.equal(await pg.getAttribute('[data-format=name]','aria-pressed'),'true');
+    assert.equal(await number('[data-area=Syndromes]'),12);await pg.click('[data-format=find]');
     await pg.click('[data-kind=histology]');await pg.click('[data-area="Oral cavity"]');await pg.click('[data-area=Breast]');
     await pg.waitForFunction(()=>location.hash==='#quiz=resident&include=pathology&area=oral-cavity&area=breast');
-    const few=await number('[data-area="Oral cavity"]')+await number('[data-area=Breast]');
-    assert.equal(await pg.textContent('#quizStart'),'Start '+Math.min(10,few)+' questions');
+    assert.equal(await pg.textContent('#quizStart'),'Start 10 questions');
     // The last kind cannot be switched off, only exchanged.
     await pg.click('[data-kind=pathology]');
     assert.equal(await pg.getAttribute('[data-kind=histology]','aria-pressed'),'true');
-    const kept=await reader('#quiz=resident&include=histology&area=skin');
+    const kept=await reader('#quiz=resident&include=histology&type=name&area=skin');
     assert.equal(await kept.getAttribute('[data-area=Skin]','aria-pressed'),'true');
     assert.equal(await kept.getAttribute('[data-kind=pathology]','aria-pressed'),'false');
+    assert.equal(await kept.getAttribute('[data-format=find]','aria-pressed'),'false');
     assert.equal(await kept.getAttribute('[data-level=resident]','aria-pressed'),'true');
     // Another tab closes the quiz.
     await kept.click('#tours');assert.ok(await kept.isHidden('#quiz'));assert.ok(await kept.isVisible('#stops'));
@@ -92,19 +113,32 @@ const plain=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
         assert.equal(q.state,'ask');assert.ok(!names.has(q.name),q.name+' came up twice');names.add(q.name);
         assert.ok(!asked.has(q.id),q.id+' came back in the next round');asked.add(q.id);
         assert.equal(await pg.textContent('#quizCount'),'Question '+(i+1)+' of 10');
-        await secret(pg,q,'at first');
-        const taken=i%4;
+        await secret(pg,q,'at first');const prompt=await pg.textContent('#quizPrompt');
+        const taken=i%4,find=q.format==='find';
         for(let k=0;k<taken&&!await pg.isDisabled('#quizHint');k++){
           await pg.click('#quizHint');await settled(pg);await secret(pg,q,'after hint '+(k+1))
         }
+        // A look at a stain says no more than its name.
+        if(await pg.isVisible('#quizStain')){
+          await pg.click('#quizStain');await pg.locator('#quizStains button').last().click();await settled(pg);
+          await secret(pg,q,'in '+await pg.evaluate(()=>histo.stain()))
+        }
         const right=i%3>0;
-        if(await pg.isVisible('#quizTyped')){
+        if(find){
+          assert.ok(await pg.isHidden('#quizTyped')&&await pg.isHidden('#quizChoices')&&await pg.isHidden('#quizStain')&&await pg.isHidden('#quizNormal'));
+          if(right)await click(pg);
+          else{
+            await click(pg,70,50);assert.equal(await pg.textContent('#quizNote'),'You clicked on “Other part.” Try once more.');
+            await secret(pg,q,'after a miss');await click(pg,-70,50)
+          }
+        }else if(await pg.isVisible('#quizTyped')){
           if(right){await pg.fill('#quizInput',q.name);assert.equal(await pg.getAttribute('#quizName0','aria-selected'),'true');await pg.press('#quizInput','Enter')}
           else await pg.click('#quizGiveUp')
         }else await pg.locator('#quizChoices button').evaluateAll((bs,[name,right])=>bs.find(b=>(b.textContent===name)===right).click(),[q.name,right]);
         assert.equal(await pg.getAttribute('#quizVerdict','data-right'),right?'1':await pg.textContent('#quizVerdict')==='The answer'?'':'0');
         assert.equal(await pg.textContent('#quizName'),q.name);
-        const done=await now(pg);assert.equal(done.state,cases.has(q.id.replace(/-\d$/,''))?'case':'place');
+        const done=await now(pg);assert.equal(done.state,await pg.isVisible('#caseTitle')?'case':'place');
+        assert.equal(await pg.isVisible('#quizRing'),find||/ring/.test(prompt),q.id+' shows or hides its ring');
         await pg.click('#quizNext');await settled(pg)
       }
       assert.equal((await now(pg)).state,'done');assert.equal(await pg.textContent('#quizScore'),'6 of 10 correct');
@@ -188,13 +222,125 @@ const plain=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
     await pg.waitForSelector('#inspect.pinned');assert.equal(await pg.textContent('#inspectPart'),'Secret part');
     assert.ok(await pg.isVisible('#quizWhy'));await pg.waitForFunction(()=>location.hash.includes('zoom='));
     await pg.waitForSelector('#annotations text',{state:'attached'});
-    // An answer that is right as far as it goes gets a second try.
+    // An answer that is right as far as it goes gets a second try. A resident goes from
+    // the clue and the area straight to the choices.
     const typed=await reader('#quiz=resident&question=structure-paneth-cell-digestive');await settled(typed);
+    await typed.click('#quizHint');await typed.click('#quizHint');assert.equal(await typed.textContent('#quizHint'),'Show choices');
+    assert.ok(!(await typed.textContent('#quizHints')).includes('Wider'));
     await typed.fill('#quizInput','small intestine');await typed.press('#quizInput','Enter');
     assert.equal((await now(typed)).state,'ask');assert.match(await typed.textContent('#quizNote'),/^Small intestine is close/);
     await typed.fill('#quizInput','paneth');await typed.press('#quizInput','Enter');
-    assert.equal(await typed.textContent('#quizVerdict'),'Correct');
+    assert.equal(await typed.textContent('#quizVerdict'),'Correct, with 2 hints');
     await Promise.all([pg.context().close(),typed.context().close()])
+  }
+
+  // Find something by a click. A drag or a double-click only moves the slide.
+  async function find(){
+    const pg=await reader('#quiz=student&question=find-paneth-cell-digestive&question=find-chl-a-binucleate-reed-sternberg-cell');await settled(pg);
+    if((await now(pg)).id!=='find-paneth-cell-digestive'){await pg.click('#quizGiveUp');await pg.click('#quizNext');await settled(pg)}
+    const at=()=>pg.evaluate(()=>{const {spot:[x,y]}=histo.quiz(),[vx,vy,s]=histo.view();return [innerWidth/2+(x-vx)/s,innerHeight/2+(y-vy)/s]});
+    // The marks follow the slide from one frame to the next.
+    const middle=id=>pg.evaluate(async id=>{
+      await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+      const r=document.getElementById(id).getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]
+    },id);
+    const close=(a,b,why)=>assert.ok(Math.hypot(a[0]-b[0],a[1]-b[1])<2.5,why+' '+a+' '+b);
+    assert.equal(await pg.textContent('#quizPrompt'),'Click on a Paneth cell.');assert.ok(await pg.isHidden('#quizRing'));
+    const side=await pg.locator('#side').boundingBox(),[x,y]=await at(),part=[(1280-side.x-side.width)/2,370];
+    const off=Math.hypot((x-side.x-side.width-part[0])/part[0],(y-part[1])/part[1]);
+    assert.ok(off>.3&&off<.75,'the spot lies off center, by '+off);
+    const before=await view(pg);
+    await pg.mouse.move(x+20,y);await pg.mouse.down();await pg.mouse.move(x-15,y+30,{steps:4});await pg.mouse.up();
+    await pg.waitForTimeout(550);assert.equal((await now(pg)).state,'ask');
+    await pg.click('#quizBack');await settled(pg);
+    await pg.mouse.dblclick(...await at());await pg.waitForTimeout(550);await settled(pg);
+    assert.equal((await now(pg)).state,'ask','a double-click is no answer');assert.ok((await view(pg))[2]<before[2]/2.5&&await pg.isHidden('#quizMark'));
+    await pg.click('#quizBack');await settled(pg);
+    // Empty glass costs nothing. A miss names the tissue and leaves one more try.
+    await pg.evaluate(()=>{window.glass=true});await click(pg,60,40);assert.equal(await pg.textContent('#quizNote'),'There is no tissue at that spot.');
+    await pg.evaluate(()=>{window.glass=false});let from=await click(pg,60,40);close(await middle('quizMark'),[from[0]+60,from[1]+40],'the mark is where the reader clicked');
+    assert.match(await pg.textContent('#quizNote'),/^You clicked on “Other part.” Try once more/);
+    // The clue, then a closer view with the spot still in it.
+    await pg.click('#quizHint');assert.match(await pg.textContent('#quizHints'),/granules/);await pg.click('#quizHint');await settled(pg);
+    const near=await view(pg);assert.ok(Math.abs(before[2]/near[2]-2.5)<.01);from=await at();
+    assert.ok(from[0]>side.x+side.width+20&&from[0]<1260&&from[1]>20&&from[1]<720,'the spot is in the closer view');assert.ok(await pg.isDisabled('#quizHint'));
+    await click(pg);assert.equal(await pg.textContent('#quizVerdict'),'Correct on the second try, with 2 hints');
+    assert.equal((await now(pg)).state,'place');close(await middle('quizRing'),await at(),'the ring is on the spot');assert.ok(await pg.isHidden('#quizMark'));
+    await pg.waitForSelector('#inspect.pinned');assert.equal(await pg.textContent('#inspectPart'),'Secret part');
+    await pg.click('#quizNext');await settled(pg);
+    // In a case, two misses show the answer. Its ring stays until the reader moves on.
+    // Of two clicks in a row, only the last one counts, even if the tissue is still being looked up.
+    if((await now(pg)).state==='ask'){
+      assert.equal(await pg.textContent('#quizSite'),'Classic Hodgkin lymphoma');
+      await pg.evaluate(()=>{window.slow=400});await click(pg,60,40);await click(pg,70,40);await pg.waitForTimeout(400);
+      assert.equal((await now(pg)).state,'ask');assert.match(await pg.textContent('#quizNote'),/Try once more/);
+      await pg.evaluate(()=>{window.slow=0});await click(pg,-60,40);
+      assert.equal(await pg.textContent('#quizVerdict'),'Not this time');assert.match(await pg.textContent('#quizGiven'),/^You clicked on “Other part.”$/);
+      assert.equal(await pg.textContent('#quizName'),'Binucleate Reed–Sternberg cell');assert.equal((await now(pg)).state,'case');
+      assert.ok(await pg.isVisible('#quizMark'));close(await middle('quizRing'),await at(),'the ring is on the answer');
+      assert.equal(await pg.evaluate(()=>[histo.pathology(),histo.stain()].join()),'chl,');
+      await pg.click('#next');await settled(pg);assert.ok(await pg.isHidden('#quizRing')&&await pg.isHidden('#quizMark'));
+      await pg.click('#quizNext')
+    }
+    const rows=await pg.locator('#quizReview button').allTextContents();
+    assert.ok(rows.some(t=>/Find: Paneth cell.*on the second try/.test(t)),rows.join(' | '));
+    await pg.locator('#quizReview button',{hasText:'Paneth'}).click();await settled(pg);
+    close(await middle('quizRing'),await at(),'the ring returns');await pg.context().close()
+  }
+
+  // A hint can open another finding. There is a way back to the one in question.
+  async function back(){
+    const pg=await reader('#quiz=resident&question=ptc');await settled(pg);
+    const first=await view(pg),{field}=await now(pg),same=(a,b)=>a.every((v,i)=>Math.abs(v-b[i])<first[2]);
+    for(let i=0;i<4&&(await now(pg)).field===field;i++){await pg.click('#quizHint');await settled(pg)}
+    const other=await view(pg);assert.ok((await now(pg)).field!==field&&!same(other,first));
+    await pg.click('#quizBack');await settled(pg);assert.equal((await now(pg)).field,field);assert.ok(same(await view(pg),first));
+    await pg.click('#quizHints button');await settled(pg);assert.ok(same(await view(pg),other));
+    await pg.context().close()
+  }
+
+  // Look at stains before answering. The answer keeps the one on view.
+  async function stains(){
+    const pg=await reader('#quiz=resident&question=chl&question=hpylori');await settled(pg);
+    for(let i=0;i<2;i++){
+      const q=await now(pg),names=()=>pg.locator('#quizStains button').allTextContents(),pressed=()=>pg.textContent('#quizStains [aria-pressed=true]');
+      assert.ok(await pg.isHidden('#quizStains'));await pg.click('#quizStain');assert.equal(await pg.getAttribute('#quizStain','aria-expanded'),'true');
+      if(q.id==='hpylori'){assert.ok(!(await names()).some(n=>/pylori/.test(n)));await pg.click('#quizGiveUp');await pg.click('#quizNext');await settled(pg);continue}
+      assert.deepEqual([(await names()).slice(0,2),await pressed()],[['H&E','CD20'],'H&E']);
+      const before=await view(pg);
+      await pg.locator('#quizStains button',{hasText:'CD30'}).click();await settled(pg);
+      assert.deepEqual([await pg.evaluate(()=>histo.stain()),await pressed(),await view(pg)],['cd30','CD30',before]);
+      assert.match(await pg.textContent('#quizSite'),/ · CD30$/);await secret(pg,q,'in CD30');
+      await pg.click('#quizNormal');assert.deepEqual(await pg.evaluate(()=>[histo.pathology(),histo.stain()]),['','cd30']);await pg.click('#quizNormal');
+      await pg.fill('#quizInput',q.name);await pg.press('#quizInput','Enter');
+      assert.equal(await pg.textContent('#quizVerdict'),'Correct');assert.equal(await pg.textContent('#quizGiven'),'Stains you looked at: CD30.');
+      assert.equal(await pg.getAttribute('#stains [data-stain=cd30]','aria-pressed'),'true');assert.deepEqual(await view(pg),before);
+      await pg.waitForFunction(()=>location.hash.includes('stain=cd30'));
+      await pg.click('#quizNext');await settled(pg)
+    }
+    assert.ok((await pg.locator('#quizReview button').allTextContents()).some(t=>/Hodgkin.*with stains/.test(t)));
+    await pg.context().close()
+  }
+
+  // A syndrome shows one lesion after another. The history sets the anatomy.
+  async function syndrome(){
+    const pg=await reader('#quiz=resident&question=men2b');await settled(pg);
+    const q=await now(pg),lesion=i=>pg.locator('#quizLesions button').nth(i),named=()=>pg.locator('#quizHints li').allTextContents();
+    assert.equal(await pg.textContent('#quizPrompt'),'What is the syndrome?');assert.match(await pg.textContent('#quizHistory'),/^A 16-year-old boy/);
+    await secret(pg,q,'at first');assert.equal(await pg.locator('#quizLesions button').count(),3);
+    const first=await view(pg);assert.deepEqual(first.slice(3),[1,0],'a boy, in the coronal section');
+    // From one lesion to another, even in a different section. Hints begin with the one on view.
+    await lesion(2).click();await settled(pg);assert.equal((await view(pg))[4],1);assert.equal(await lesion(2).getAttribute('aria-pressed'),'true');
+    await pg.click('#quizHint');await settled(pg);assert.deepEqual(await named(),['3 · Mucosal neuroma']);
+    await pg.click('#quizHint');await settled(pg);assert.equal((await named())[1],'1 · Medullary thyroid carcinoma');assert.deepEqual(await view(pg),first);
+    await pg.click('#quizHint');assert.equal(await pg.textContent('#quizHint'),'Show choices');await secret(pg,q,'with every lesion named');
+    await pg.click('#quizNormal');assert.equal(await pg.evaluate(()=>histo.pathology()),'');await pg.click('#quizNormal');
+    // Only syndromes are suggested. One abbreviation is enough.
+    await pg.fill('#quizInput','neurofibro');assert.deepEqual(await pg.locator('#quizNames div').allTextContents(),['Neurofibromatosis type 1','NF2-related schwannomatosis']);
+    await pg.fill('#quizInput','men2b');await pg.press('#quizInput','Enter');
+    assert.equal(await pg.textContent('#quizName'),'Multiple endocrine neoplasia type 2B');assert.equal(await pg.evaluate(()=>histo.pathology()),'men2b');
+    await pg.click('#quizNext');assert.deepEqual((await view(pg)).slice(3),[0,0],'back to the anatomy from before');
+    await pg.context().close()
   }
 
   // An address typed or followed in the middle of a question wins.
@@ -214,7 +360,16 @@ const plain=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 
   // On a phone the question sits above the tissue, and the field in the space below it.
   async function phone(){
-    const pg=await reader('#quiz=student&question=mcl&question=structure-paneth-cell-digestive',{viewport:{width:390,height:700},hasTouch:true,isMobile:true});await settled(pg);
+    const touch={viewport:{width:390,height:700},hasTouch:true,isMobile:true};
+    const tapped=await reader('#quiz=student&question=find-melanocyte-skin',touch);await settled(tapped);
+    assert.equal(await tapped.textContent('#quizPrompt'),'Tap a melanocyte.');
+    // A fingertip may land beside the cell. The answer opens the card if it was put away.
+    await tapped.click('#close');const spot=await tapped.evaluate(()=>{const {spot:[x,y]}=histo.quiz(),[vx,vy,s]=histo.view();return [innerWidth/2+(x-vx)/s,innerHeight/2+(y-vy)/s]});
+    await tapped.touchscreen.tap(spot[0]+13,spot[1]+1);await tapped.waitForFunction(()=>histo.quiz().state==='place');
+    assert.ok(await tapped.isVisible('#quizNext'));await settled(tapped);
+    const circle=await tapped.locator('#quizRing').boundingBox(),above=await tapped.locator('#side').boundingBox();
+    assert.ok(circle.y>above.y+above.height-22,'the ring is clear of the card');await tapped.context().close();
+    const pg=await reader('#quiz=student&question=mcl&question=structure-paneth-cell-digestive',touch);await settled(pg);
     for(let i=0;i<2;i++){
       const q=await now(pg),side=await pg.locator('#side').boundingBox(),bar=await pg.locator('#where').boundingBox();
       assert.ok(side.height<700*.63&&side.y+side.height<bar.y-150,'the tissue has room');
@@ -237,8 +392,8 @@ const plain=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   }
 
   try{
-    await Promise.all([setup(),rounds('#quiz=student',0),rounds('#quiz=resident',11),rounds('#quiz=resident&include=pathology',23),reveal(),near(),leave(),phone()]);
+    await Promise.all([setup(),rounds('#quiz=student',0),rounds('#quiz=resident',11),rounds('#quiz=resident&include=pathology',23),reveal(),near(),find(),back(),stains(),syndrome(),leave(),phone()]);
     assert.deepEqual(errors,[]);
-    console.log('quiz: setup, 60 questions without a giveaway, typed and chosen answers, hints, comparison, results, links, keys and phone passed')
+    console.log('quiz: setup, 60 questions without a giveaway, typed, chosen and clicked answers, hints, stains, syndromes, comparison, results, links, keys and phone passed')
   }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
