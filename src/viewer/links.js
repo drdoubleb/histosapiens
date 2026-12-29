@@ -87,15 +87,16 @@ function shareAddress(url,hash){
   const base=url.protocol==='file:'?'https://www.drdoubleb.com/histosapiens/':url.href.split('#')[0];
   return base+hash
 }
-$('copyLink').onclick=async()=>{
-  const url=shareAddress(location,updateLink());
-  try{
-    await navigator.clipboard.writeText(url);
-    notice('Link copied')
-  }catch{
+// Where the browser blocks the clipboard, select the link for copying by hand.
+async function copyAddress(url){
+  try{await navigator.clipboard.writeText(url);return true}
+  catch{
     const input=$('linkText');input.value=url;
-    $('linkDialog').showModal();input.focus();input.select()
+    $('linkDialog').showModal();input.focus();input.select();return false
   }
+}
+$('copyLink').onclick=async()=>{
+  if(await copyAddress(shareAddress(location,updateLink())))notice('Link copied')
 };
 
 // Resolve through the same catalogue and routes used by search. Hash values

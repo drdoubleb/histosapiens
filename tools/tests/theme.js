@@ -121,9 +121,10 @@ const LIGHT=['light','rgb(225, 220, 232)','false','Switch to dark mode (D)'],DAR
     const ask=async id=>{await slide.evaluate(id=>{location.hash='#quiz=resident&question='+id},id);await slide.waitForFunction(id=>histo.quiz()?.id===id,id);await ready(slide)};
     await ask('men1');await slide.click('#quizStain');await slide.click('#quizHint');await ready(slide);await check(slide,'syndrome');
     await ask('find-gbm-a-mitotic-figure');await slide.mouse.click(900,600);await slide.waitForFunction(()=>/^You clicked/.test(document.getElementById('quizNote').textContent));await check(slide,'something to find');
+    await slide.click('#quizTop .share');await check(slide,'sheet with the code');await slide.click('#shareClose');
     const page=await visit(c,PAGE+'#tissue=thyroid&as=nodule&step=5');
     await page.fill('#code','# a note\nE += thik');await page.click('#words summary');await check(page,'equations');
-    for(const t of ['ALT','CEP12 green','Papillary thyroid carcinoma','Coronal · Tour 2','Mantle cell lymphoma · Mantle zone pattern','What is the syndrome?','Prolactin','Click on a mitotic figure.','# a note'])assert.ok(texts.has(t),t+' was not on the page')
+    for(const t of ['ALT','CEP12 green','Papillary thyroid carcinoma','Coronal · Tour 2','Mantle cell lymphoma · Mantle zone pattern','What is the syndrome?','Prolactin','Click on a mitotic figure.','1 question for residents','# a note'])assert.ok(texts.has(t),t+' was not on the page')
   }
 
   try{

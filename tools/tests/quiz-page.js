@@ -1,6 +1,7 @@
 // The quiz on the page: what a reader sees, types and presses, on a desktop and a phone.
 // Plain tiles stand in for the tissue. tools/tests/quiz.js checks the questions against the engine.
-const assert=require('node:assert/strict'),path=require('node:path'),{browser,engine,ROOT}=require('../lib.js');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{browser,engine,ROOT}=require('../lib.js');
+const {shortCode,qrCode}=new Function(fs.readFileSync(path.join(ROOT,'src/viewer/codes.js'),'utf8')+';return {shortCode,qrCode}')();
 const SITE='http://localhost/',cases=new Map(engine().pathologies.map(c=>[c.id,c]));
 const plain=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 (async()=>{
@@ -10,6 +11,7 @@ const plain=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
     c.setDefaultTimeout(8000);
     await c.route('**/*',r=>r.request().url().split('#')[0]===SITE?r.fulfill({path:path.join(ROOT,'index.html')}):r.abort());
     await c.addInitScript(()=>{
+      Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{if(window.blocked)throw Error('blocked');window.copied=text}}});
       let seed=7;Math.random=()=>(seed=seed*48271%2147483647)/2147483647;
       window.Worker=class{
         postMessage(q){
@@ -358,6 +360,62 @@ const plain=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
     await pg.context().close()
   }
 
+  // A shared round is the same for everyone who opens the link or scans the code.
+  async function share(){
+    const pg=await reader();await pg.click('#quizTab');
+    await pg.click('[data-size="20"]');assert.equal(await pg.textContent('#quizStart'),'Start 20 questions');
+    assert.equal(await pg.getAttribute('[data-size="10"]','aria-pressed'),'false');await pg.waitForFunction(()=>location.hash==='#quiz=student&count=20');
+    await pg.click('#quizGo .share');assert.equal(await pg.textContent('#shareTitle'),'20 questions for medical students');
+    await pg.click('#shareCopy');assert.equal(await pg.textContent('#shareCopy'),'Copied');
+    const link=await pg.evaluate(()=>window.copied);assert.match(link,/^http:\/\/localhost\/#quiz=student&set=[2-9A-HJ-NP-Z]{100}$/);
+    // The picture holds this link, in black on white with a border of four squares.
+    const code=id=>pg.evaluate(async([id,n])=>{
+      const img=document.querySelector(id),c=document.createElement('canvas'),g=c.getContext('2d');await img.decode();
+      c.width=img.naturalWidth;c.height=img.naturalHeight;g.drawImage(img,0,0);
+      const px=c.width/(n+8),at=k=>Math.floor((k+4.5)*px);
+      return Array.from({length:n+8},(_,y)=>Array.from({length:n+8},(_,x)=>g.getImageData(at(x-4),at(y-4),1,1).data[0]?0:1))
+    },[id,qrCode(link).length]);
+    const border=Array(4).fill(Array(qrCode(link).length+8).fill(0)),whole=[...border,...qrCode(link).map(r=>[0,0,0,0,...r,0,0,0,0]),...border];
+    assert.deepEqual(await code('#shareCode'),whole);
+    // Without a clipboard the link is there to copy by hand, above the sheet.
+    await pg.evaluate(()=>{window.blocked=true});await pg.click('#shareCopy');
+    assert.equal(await pg.inputValue('#linkText'),link);await pg.click('#linkDialog button');await pg.evaluate(()=>{window.blocked=false});
+    // Keys do nothing behind the sheet. A click beside it or Escape closes it.
+    const before=await view(pg);await pg.keyboard.press('ArrowRight');await pg.keyboard.press('+');assert.deepEqual(await view(pg),before);
+    await pg.mouse.click(300,400);assert.ok(await pg.isHidden('#share'));await pg.click('#quizGo .share');await pg.keyboard.press('Escape');assert.ok(await pg.isHidden('#share')&&await pg.isHidden('#shareCorner'));
+    // The small copy stays while the round is played, in place of the magnification.
+    await pg.click('#quizGo .share');await pg.click('#shareKeep');assert.ok(await pg.isVisible('#shareCorner')&&await pg.isHidden('#hud'));
+    assert.deepEqual(await code('#shareCorner img'),whole);
+    const play=async pg=>{
+      const seen=[];
+      for(let i=0;i<20;i++){
+        await settled(pg);const {id,field,spot,state}=await now(pg);assert.equal(state,'ask');
+        assert.ok(link.endsWith(await hash(pg)),'the address holds the round');
+        seen.push([id,field,spot,await pg.locator('#quizChoices button').allTextContents()]);
+        await pg.click('#quizGiveUp');await pg.click('#quizNext')
+      }
+      assert.equal((await now(pg)).state,'done');return seen
+    };
+    await start(pg);const mine=await play(pg);
+    assert.ok(await pg.isVisible('#shareCorner'));assert.ok(new Set(mine.map(q=>q[0])).size===20&&mine.some(q=>q[3].length===4)&&mine.some(q=>!q[3].length));
+    await pg.click('#quizDone .share');assert.ok(await pg.isHidden('#shareCorner'));await pg.click('#shareCopy');assert.equal(await pg.evaluate(()=>window.copied),link);await pg.click('#shareClose');
+    const theirs=await reader(link.slice(SITE.length),{viewport:{width:390,height:700},hasTouch:true,isMobile:true});
+    assert.deepEqual(await play(theirs),mine);await theirs.context().close();
+    // Other questions put the small code away.
+    await pg.click('#quizDone .share');await pg.click('#shareKeep');assert.ok(await pg.isVisible('#shareCorner'));
+    await pg.click('#quizAgain');assert.ok(await pg.isHidden('#shareCorner')&&await pg.isVisible('#hud'));
+    await pg.click('#quizGo .share');await pg.click('#shareKeep');await pg.click('#tours');assert.ok(await pg.isHidden('#shareCorner'));
+    await pg.context().close();
+    // Questions that have gone since are left out, and small letters do no harm.
+    const codes=mine.slice(0,3).map(q=>shortCode(q[0]));
+    const some=await reader('#quiz=resident&set='+[codes[0],'ZZZZZ',codes[1],codes[1]].join('').toLowerCase());await settled(some);
+    assert.deepEqual([(await now(some)).id,(await now(some)).round],[mine[0][0],2]);
+    assert.equal(await some.textContent('#quizNote'),'One of these questions is no longer available.');
+    await some.click('#quizTop .share');assert.equal(await some.textContent('#shareTitle'),'2 questions for residents');await some.context().close();
+    const none=await reader('#quiz=student&set=ZZZZZYYYYY');
+    assert.equal((await now(none)).state,'setup');assert.match(await none.textContent('#linkMessage'),/no longer available/);await none.context().close()
+  }
+
   // On a phone the question sits above the tissue, and the field in the space below it.
   async function phone(){
     const touch={viewport:{width:390,height:700},hasTouch:true,isMobile:true};
@@ -392,8 +450,8 @@ const plain=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   }
 
   try{
-    await Promise.all([setup(),rounds('#quiz=student',0),rounds('#quiz=resident',11),rounds('#quiz=resident&include=pathology',23),reveal(),near(),find(),back(),stains(),syndrome(),leave(),phone()]);
+    await Promise.all([setup(),rounds('#quiz=student',0),rounds('#quiz=resident',11),rounds('#quiz=resident&include=pathology',23),reveal(),near(),find(),back(),stains(),syndrome(),share(),leave(),phone()]);
     assert.deepEqual(errors,[]);
-    console.log('quiz: setup, 60 questions without a giveaway, typed, chosen and clicked answers, hints, stains, syndromes, comparison, results, links, keys and phone passed')
+    console.log('quiz: setup, 60 questions without a giveaway, typed, chosen and clicked answers, hints, stains, syndromes, comparison, results, shared rounds, links, keys and phone passed')
   }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -451,8 +451,14 @@ body.bare #quickLabels{display:flex}
 #quiz button.main{background:var(--haem);border-color:transparent;color:var(--on-haem);font-weight:600}
 #quiz button.main:hover:enabled{background:var(--haem);filter:brightness(1.08)}
 #quizSetup{display:flex;flex-direction:column}
-#quiz #quizStart{position:sticky;bottom:0;margin-top:14px;padding-block:9px;box-shadow:0 0 0 7px var(--sheet),0 9px 0 7px var(--sheet)}
-#quizTop{display:flex;justify-content:space-between;align-items:center;margin:-5px 26px 0 0;color:var(--soft);font-size:12px}
+#quizGo{position:sticky;bottom:0;display:flex;gap:6px;margin-top:14px;background:var(--sheet);box-shadow:0 0 0 7px var(--sheet),0 9px 0 7px var(--sheet)}
+#quiz #quizStart{flex:1;padding-block:9px}
+#quiz .share{color:var(--link)}
+#quiz .share svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#quizGo .share{padding-inline:10px}
+#quizTop{display:flex;align-items:center;margin:-5px 26px 0 0;color:var(--soft);font-size:12px}
+#quizCount{margin-right:auto}
+#quizTop .share svg{width:16px;height:16px}
 #quiz #quizTop button{border:0;min-height:0;color:var(--link);font-size:12px;padding:5px 8px}
 #quiz #quizPrompt,#quiz #quizScore{font:600 17px/1.25 var(--body);letter-spacing:0;text-transform:none;color:var(--ink);margin:3px 0 0;padding-right:26px}
 #quiz #quizHistory{color:var(--ink);margin-top:5px}
@@ -480,6 +486,7 @@ body.bare #quickLabels{display:flex}
 #quizNormal[aria-pressed=true]{background:var(--normal)!important;color:#fff}
 #quizStain[aria-expanded=true]{background:var(--haem-lit)}
 #quiz .tools .end{border-color:transparent;color:var(--soft)}
+#quiz .tools .share{display:flex;flex-basis:100%;justify-content:center;align-items:center;gap:7px;border-color:transparent}
 #quizAnswer>div:first-child{padding-right:28px}
 #quizVerdict{display:block;font-weight:600;color:var(--soft)}
 #quizVerdict[data-right="1"]{color:var(--green)} #quizVerdict[data-right="0"]{color:var(--red)}
@@ -509,9 +516,9 @@ body[data-quiz=setup] #performance{display:none}
   body[data-quiz=case]:not(.bare) #title{top:auto;bottom:112px}
   #quizInput{font-size:16px}
   #quiz button{min-height:36px}
+  #quiz #quizTop .share{min-height:36px;margin-block:-5px;padding-inline:12px}
   #quiz .tools button{flex-basis:20%;padding-inline:6px}
   #quiz .tools:has(#quizStain:not([hidden])) button{flex-basis:30%}
-  #quizChoices button::before{display:none}
   #quizNames div{padding-block:10px}
 }
 @media(min-width:761px){body[data-quiz=case] #quizWhy{display:none}}
@@ -555,12 +562,14 @@ body[data-quiz=setup] #performance{display:none}
       <div id="quizKind" class="choices two" role="group" aria-labelledby="quizKindTitle"><button data-kind="histology"></button><button data-kind="pathology"></button></div>
       <h2 id="quizFormatTitle">Question type</h2>
       <div id="quizFormat" class="choices two" role="group" aria-labelledby="quizFormatTitle"><button data-format="name"></button><button data-format="find"></button></div>
+      <h2 id="quizSizeTitle">Number of questions</h2>
+      <div id="quizSize" class="choices two" role="group" aria-labelledby="quizSizeTitle"><button data-size="10">10</button><button data-size="20">20</button><button data-size="30">30</button><button data-size="40">40</button><button data-size="50">50</button></div>
       <h2 id="quizAreaTitle">Areas</h2>
       <div id="quizAreas" class="choices" role="group" aria-labelledby="quizAreaTitle"></div>
-      <button id="quizStart" class="main"></button>
+      <div id="quizGo"><button id="quizStart" class="main"></button><button class="share" aria-label="Link and QR code" title="Link and QR code for these questions"><svg viewBox="0 0 20 20" aria-hidden="true"><path id="qrIcon" d="M3 3h5v5H3zM12 3h5v5h-5zM3 12h5v5H3zM12 12h.01M17 12h.01M14.5 14.5h.01M12 17h.01M17 17h.01"/></svg></button></div>
     </div>
     <div id="quizCard">
-      <div id="quizTop"><span id="quizCount"></span><button class="end">End quiz</button></div>
+      <div id="quizTop"><span id="quizCount"></span><button class="share" aria-label="Link and QR code" title="Link and QR code for these questions"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#qrIcon"/></svg></button><button class="end">End quiz</button></div>
       <h2 id="quizPrompt" tabindex="-1"></h2>
       <p id="quizHistory"></p>
       <div id="quizLesions" class="choices" role="group" aria-label="Lesions of this patient"></div>
@@ -585,7 +594,7 @@ body[data-quiz=setup] #performance{display:none}
       <h2 id="quizScore" tabindex="-1"></h2>
       <p id="quizScoreNote"></p>
       <ol id="quizReview"></ol>
-      <div class="tools"><button id="quizRetry"></button><button id="quizAgain" class="main">New quiz</button></div>
+      <div class="tools"><button id="quizRetry"></button><button id="quizAgain" class="main">New quiz</button><button class="share"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#qrIcon"/></svg>Share these questions</button></div>
     </div>
   </div>
   <div id="library">
@@ -665,6 +674,20 @@ body.bare #where{left:16px;max-width:calc(100% - 180px)}
 #linkText{display:block;box-sizing:border-box;width:100%;margin:12px 0;padding:10px;border:1px solid var(--haem);background:var(--field);color:var(--ink);font:14px var(--mono);border-radius:6px}
 #linkDialog button{float:right;padding:8px 18px;background:var(--haem);color:var(--on-haem);font-weight:600;border-radius:8px}
 #stepTools{display:flex;align-items:center;gap:12px}
+#share{box-sizing:border-box;max-width:94vw;max-height:96vh;padding:20px 24px 22px;border-radius:16px;border:1px solid var(--line);background:var(--raised);color:var(--ink);text-align:center}
+#share::backdrop{background:#21162a99}
+#share h2{font:600 20px/1.25 var(--body);margin:2px 34px 0}
+#share p{max-width:46ch;margin:4px auto 10px;color:var(--soft);font-size:14px;text-wrap:balance}
+#share img{display:block;width:min(82vw,64vh);margin:0 auto 6px;border-radius:10px;background:#fff;image-rendering:pixelated}
+#share.long div{margin-top:14px}
+#share div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#share div button{padding:9px 16px;border:1px solid var(--line);border-radius:8px;font-weight:600}
+#share .main{min-width:112px;background:var(--haem);border-color:transparent;color:var(--on-haem)}
+#shareClose{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:8px;color:var(--dim);font-size:20px;line-height:1}
+#share:not(.long) #shareLong,#share.long :is(img,#shareKeep){display:none}
+#shareCorner{right:16px;top:16px;overflow:hidden;background:#fff}
+#shareCorner img{display:block;width:clamp(150px,22vh,280px);image-rendering:pixelated}
+#shareCorner[hidden],body:has(#shareCorner:not([hidden])) #hud{display:none}
 @media(min-width:1350px){
   #where{flex-wrap:nowrap}
   #where>:not(#crumb){flex-shrink:0}
@@ -673,9 +696,12 @@ body.bare #where{left:16px;max-width:calc(100% - 180px)}
 #mini{right:16px;bottom:16px;padding:8px;line-height:0}
 #mini canvas{width:92px;height:258px;cursor:crosshair;border-radius:4px;background:var(--stage)}
 #switching{left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 16px;pointer-events:none}
-@media (max-height:450px){#mini{display:none}}
+@media (max-height:450px){
+  #mini,#shareNote{display:none}
+  #share{padding:10px 20px 12px}
+}
 @media (max-width:760px){
-  #hud,#mini,#obj{display:none}
+  #hud,#mini,#obj,#shareCorner,#shareKeep{display:none}
   #where,body.bare #where{left:8px;right:8px;bottom:8px;margin:0;width:auto;max-width:none;padding:8px 10px;gap:6px 10px}
   #crumb{flex:1 1 100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box;padding-right:40px;line-height:26px}
   #copyLink{position:absolute;top:2px;right:3px;width:42px;height:36px;background:none}
@@ -715,6 +741,15 @@ body.bare #where{left:16px;max-width:calc(100% - 180px)}
   <input id="linkText" readonly type="url" spellcheck="false">
   <button>Done</button>
 </form></dialog>
+<dialog id="share" aria-labelledby="shareTitle" aria-describedby="shareNote">
+  <button id="shareClose" aria-label="Close" title="Close (Esc)">×</button>
+  <h2 id="shareTitle"></h2>
+  <p id="shareNote">Scan the code or open the link. Everyone gets the same questions in the same order.</p>
+  <img id="shareCode" alt="QR code for the link">
+  <p id="shareLong">This link is too long for a QR code. Copy it instead.</p>
+  <div><button id="shareCopy" class="main">Copy link</button><button id="shareKeep">Keep the code in the corner</button></div>
+</dialog>
+<button id="shareCorner" class="panel" title="Show the code large" hidden><img alt="QR code for these questions. Show it large"></button>
 <div id="mini" class="panel"><canvas id="minic" width="92" height="258" aria-label="Slide overview"></canvas></div>
 <div id="switching" class="panel" role="status" hidden></div>
 
@@ -1744,7 +1779,7 @@ $('next').addEventListener('click',()=>{$('next').blur();setPlay(false);go(cur+1
 document.querySelectorAll('#sexsw button').forEach(b=>b.addEventListener('click',e=>{if(e.detail)b.blur();stopFlight();setMode(+b.dataset.sex,plane)}));
 document.querySelectorAll('#plsw button').forEach(b=>b.addEventListener('click',e=>{if(e.detail)b.blur();stopFlight();setMode(sex,+b.dataset.pl)}));
 addEventListener('keydown',e=>{
-  if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement||$('linkDialog').open)return;const k=e.key;
+  if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement||document.querySelector('dialog[open]'))return;const k=e.key;
   if(quickMenu&&choiceKey(e))return;
   if((k==='PageUp'||k==='PageDown'||k==='Home')&&(caseList.contains(e.target)||$('resultPages').contains(e.target)))return;
   if(k===' '&&e.target instanceof HTMLButtonElement)return;
