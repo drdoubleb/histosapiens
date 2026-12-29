@@ -122,26 +122,33 @@ function idcCrowd(x,y,o){
 // just found stays in vI, vJ, vDx, vDy and the slot of its sides. idcWall is the
 // depth at which the lumen begins, idcTubule and idcCord tell the kind of unit.
 let idcWall=0,idcTubule=0,idcCord=0,idcTop=0;
+// What kind of unit it is, and how far from its neighbors, is one answer for all of it.
+function idcUnitCrowd(x,y,o){idcUnitHost=o;return unitOnce(vI,vJ,o.node?23971:23970,x,y,idcCrowdAt)}
+let idcUnitHost=null;
+function idcCrowdAt(x,y){return idcCrowd(x,y,idcUnitHost)}
 function idcUnitRoom(){const k=(2320&15)*80;let m=1e9;for(let p=k+8;p<k+32;p+=3)m=mn(m,sides[p]);return m}   // the inradius of that unit
-function idcField(x,y,o,den){
+function idcField(x,y,o){
   idcCord=0;idcTubule=0;idcWall=1e5;idcTop=0;let e=0;   // idcTop: about how deep the unit is at its middle
-  if(o.kind===2)e=tnField(x,y);
-  else if(o.kind===1){
+  if(o.kind===2){
+    e=tnField(x,y);
+    // The sheets end at the smooth border of the mass, which runs more than 500 um outside this ellipse.
+    if(!o.node&&tnOut(x,y)>0.8)e=mn(e,idcDepth(x,y,o))
+  }else if(o.kind===1){
     // Nests of all sizes between thin septa, with a broader band here and there.
     const u=x+64*sin(y/151)+46*(vnoise(x/131,y/146,2318)-0.5),
       v=y+54*sin(u/127)+31*(vnoise(u/83,y/79,2319)-0.5);
     unitBorder(0.95*u,1.09*v,188,0.94,2320,43,1);
-    const k=(2320&15)*80,cx=sides[k+78]/0.95,cy=sides[k+79]/1.09,
+    const k=(2320&15)*80,cx=sides[k+78]/0.95,cy=sides[k+79]/1.09,den=idcUnitCrowd(cx,cy,o),
       gap=5+9*h2(vI,vJ,2323)+(o.node?9:26)*(1-den)+(o.node?10:33)*sstep(0.55,0.86,vnoise(cx/440,cy/440,2321)),
       turn=vnoise(x/53,y/53,2322)-0.5;
     e=vBS-gap+15*turn;idcTop=idcUnitRoom()-gap;
-    if(idcTop<11)e=mn(e,-6);   // (no nest where there is no room for a cell)
+    e=idcTop<11?mn(e,-6):sMin(e,vBS-1,10);   // (no nest where there is no room for a cell, and a thin septum between any two)
     if(h2(vI,vJ,2324)<0.13&&idcTop>44){idcTubule=1;idcWall=26+13*h2(vI,vJ,2326)+7*turn}
   }else{
     const u=x+47*sin(y/97)+36*(vnoise(x/86,y/105,2318)-0.5),
       v=y+42*sin(u/78)+23*(vnoise(u/64,y/60,2319)-0.5);
     unitBorder(0.86*u,1.1*v,117,0.93,2320,24,1);
-    const k=(2320&15)*80,cx=sides[k+78]/0.86,cy=sides[k+79]/1.1,
+    const k=(2320&15)*80,cx=sides[k+78]/0.86,cy=sides[k+79]/1.1,den=idcUnitCrowd(cx,cy,o),
       patch=vnoise(cx/332,cy/332,2321),turn=vnoise(x/43,y/43,2322)-0.5,
       gap=19-17*den+15*h2(vI,vJ,2323),top=idcTop=0.82*idcUnitRoom()+10-gap,tubule=top>23&&h2(vI,vJ,2324)<0.46+0.64*patch-(o.node?0.12:0);
     e=0.82*vBS+0.18*(58-vF)-gap+(tubule?8:18)*turn;
@@ -168,8 +175,9 @@ function idcField(x,y,o,den){
 function idcDetail(x,y,px,o,label,depth,den){
   if(!o.node&&o.kind<2&&depth<108)return idcScar(x,y,px,o,label,den,depth,-99);
   const dead=o.kind===2?tnNecrosis(x,y,depth,o):-1;
-  if(dead>0){idcDebris(x,y,px,dead,label+' · geographic necrosis');return}
-  const e=idcField(x,y,o,den);
+  if(dead>0){idcHost=o;idcDebris(x,y,px,dead,label+' · geographic necrosis',tnDeadAt);return}
+  if(dead>-9&&px<CELL_PX)cellEdge=true;
+  const e=idcField(x,y,o);
   if(e<0){
     if(px<11&&e< -1&&o.kind<2){
       voro(x,y,83,0.87,2327);
@@ -196,7 +204,7 @@ function idcDetail(x,y,px,o,label,depth,den){
 let idcHost=null;
 function idcVesselFits(u,v,i,j){
   const r=6+8*h2(i,j,2328),o=idcHost,d=idcDepth(u,v,o);
-  return (o.node?d>153:idcMargin(u,v,d)>336)&&idcField(u,v,o,idcCrowd(u,v,o))< -1.67*r?r:0
+  return (o.node?d>153:idcMargin(u,v,d)>336)&&idcField(u,v,o)< -1.67*r?r:0
 }
 function idcVessel(i,j,u,v,o){idcHost=o;return unitOnce(i,j,o.node?2382:2327,u,v,idcVesselFits)}
 function idcVesselNear(x,y,o){   // um to the nearest vessel
@@ -220,10 +228,15 @@ function idcScar(x,y,px,o,label,den,depth,e){
   // The collagen frays into the lymphoid tissue, here over a few um, there over several cells.
   if(node&&depth<130)dense=mix(0.3,dense,sstep(-4,14+52*vnoise(x/61,y/61,23041)+17*(vnoise(x/13,y/13,23042)-0.5),idcRim(x,y,depth)));
   // A nest often draws back a little from the collagen on one side.
+  if(e> -9&&px<CELL_PX)cellEdge=true;
   const slit=o.kind<2&&px<12&&e> -9&&idcTop>24?det(px,3,12)*aa(e+6.4*sstep(0.55,0.84,vnoise(x/47,y/47,2359)),px+0.5):0;
   fibro(x,y,px,dense,2333);
   if(slit){oE*=1-0.86*slit;if(px<5)oH*=1-slit}
-  if(px<5&&oH>0.018&&idcField(x-vDx,y-vDy,o,den)> -7)oH=0;
+  if(px<5&&oH>0.018&&idcField(x-vDx,y-vDy,o)> -7)oH=0;
+  if(tn&&!node&&depth<46){
+    // At the border of the mass a septum opens into the compressed collagen round it.
+    tnShape=o;tnBack(x,y,-depth);
+    const E=oE,H=oH;fibFew=0;oE=0;fibroP(x,y,px,0.68-0.32*tnMany(tnU,tnV),o.contour,-depth);oE=mix(oE,E,sstep(4,46,depth));oH=H;fibFew=1}
   const w=det(px,1.2,5.4),occ=idcLymphShare(x,y,o,depth);
   let n=0;
   if(w){
@@ -232,14 +245,14 @@ function idcScar(x,y,px,o,label,den,depth,e){
     if(vF<4.6+px/2&&h2(vI,vJ,2335)<idcLymphShare(x-vDx,y-vDy,o)){
       const a=vDx,b=vDy,u=x-a,v=y-b,i=vI,j=vJ,inr=cellInr(i,j,10.8,0.81,2334),plasma=o.kind&&inr>4.1&&h2(i,j,2360)<0.3,
         r=mn(inr,2.63*(0.85+0.3*h2(i,j,2336)));
-      if((plasma||vF<3.2+px/2)&&idcField(u,v,o,idcCrowd(u,v,o))<(plasma?-5.2:-3.4)&&(o.kind>1||idcVesselNear(u,v,o)>(plasma?5:3.2))){
+      if((plasma||vF<3.2+px/2)&&idcField(u,v,o)<(plasma?-5.2:-3.4)&&(o.kind>1||idcVesselNear(u,v,o)>(plasma?5:3.2))){
         voro(u,v,36,0.9,909);
         if(vF>9.4||h2(vI,vJ,910)>=0.45){
-          const m=oMarker;
-          n=plasma?plasmaCell(a,b,px,w,mn(inr,4.6),TAU*h2(i,j,2361),undefined,i,j):nucl(a,b,r,0.88*r,1,0,px,2.29,0.14);
-          if(plasma)oMarker=m;
-          if(cellEdge&&(n>0||cellTry)&&!cellAsk(i,j,2334,a,b,r,0.88*r,1,0))n=0;
-          if(stainMode==='ki67'&&h2(i,j,2362)<0.05)oMarker=mx(oMarker,0.8*w*nM)}
+          const m=oMarker,R=plasma?mn(inr,4.6):r;
+          if(!cellEdge||hyp(a,b)>1.2*R+px&&!cellTry||cellAsk(i,j,2334,a,b,R,plasma?R:0.88*r,1,0)){
+            n=plasma?plasmaCell(a,b,px,w,R,TAU*h2(i,j,2361),undefined,i,j):nucl(a,b,r,0.88*r,1,0,px,2.29,0.14);
+            if(plasma)oMarker=m;
+            if(stainMode==='ki67'&&h2(i,j,2362)<0.05)oMarker=mx(oMarker,0.8*w*nM)}}
       }
     }
   }
@@ -261,7 +274,7 @@ function idcRingFit(m,o){
   for(let n=0;n<14;n++){
     const u=x+47*sin(y/97)+36*(vnoise(x/86,y/105,2318)-0.5),v=y+42*sin(u/78)+23*(vnoise(u/64,y/60,2319)-0.5);
     x-=0.8*(u-U/0.86);y-=0.8*(v-V/1.1)}
-  const at=(X,Y)=>{const e=idcField(X,Y,o,idcCrowd(X,Y,o));return vI===i&&vJ===j?e:-9};
+  const at=(X,Y)=>{const e=idcField(X,Y,o);return vI===i&&vJ===j?e:-9};
   if(at(x,y)<idcWall+4)return;
   F[m+4]=x;F[m+5]=y;
   const R=[],D=7.5;
@@ -278,11 +291,14 @@ function idcRingFit(m,o){
   for(let n=0;n<N;n++){
     const h=hi(i*31+n,j,2363),z=(h&255)/255,z2=((h>>>8)&255)/255,z3=((h>>>16)&255)/255,s=(n+0.5+0.36*(z-0.5))*L/N;
     let q=0;while(q<RING_RAYS-1&&F[m+10+q]<s)q++;
-    const p=R[q],t=R[(q+1)%RING_RAYS],l=hyp(t[0]-p[0],t[1]-p[1])||1,f=(s-F[m+9+q])/l,nx=(t[1]-p[1])/l,ny=-(t[0]-p[0])/l,off=2.2*(z2-0.45),
-      a=m+9+RING_RAYS+n*7;
-    F[a]=p[0]+(t[0]-p[0])*f-nx*off;F[a+1]=p[1]+(t[1]-p[1])*f-ny*off;
+    const p=R[q],t=R[(q+1)%RING_RAYS],l=hyp(t[0]-p[0],t[1]-p[1])||1,f=(s-F[m+9+q])/l,nx=(t[1]-p[1])/l,ny=-(t[0]-p[0])/l,
+      u=p[0]+(t[0]-p[0])*f,v=p[1]+(t[1]-p[1])*f,a=m+9+RING_RAYS+n*7,
+      // Where the field is steep the wall is thin. The nucleus lies between its two sides, and is shorter if it must be.
+      e=at(u,v),g=mx(1,(at(u-2*nx,v-2*ny)-at(u+2*nx,v+2*ny))/4),out=e/g,wall=idcWall/g,tall=mn(3.85+0.95*z,wall/2-0.7),
+      off=mx(tall+0.7-out,mn(wall-out-tall-0.7,2.2*(z2-0.45)));
+    F[a]=u-nx*off;F[a+1]=v-ny*off;
     const turn=atan2(ny,nx)+0.5*(z3-0.5);
-    F[a+2]=cos(turn);F[a+3]=sin(turn);F[a+4]=3.85+0.95*z;F[a+5]=mn(3.95,3.05+0.75*z2);F[a+6]=z3}
+    F[a+2]=cos(turn);F[a+3]=sin(turn);F[a+4]=tall;F[a+5]=mn(3.95,3.05+0.75*z2);F[a+6]=z3}
   F[m+3]=1
 }
 function idcRing(x,y,px,label,o,e){
@@ -317,7 +333,7 @@ function idcKindOf(form){return form<10?form%3:floor(form/10)-1}
 // um from the border of the epithelium at a point.
 function idcSpace(x,y,form,o){
   if(form>=10)return idcDuctRoom(x,y,form%10,idcKindOf(form));
-  const e=idcField(x,y,o,idcCrowd(x,y,o)),r=mn(e,idcWall-e);
+  const e=idcField(x,y,o),r=mn(e,idcWall-e);
   return form%3===2?mn(r,-tnNecrosis(x,y,idcDepth(x,y,o),o)):r
 }
 // Each cell has one record: its nucleus is fitted once, at its own middle. Near an edge
@@ -393,12 +409,12 @@ function idcNucleus(k,a,b,px,kind,label,room){
   }
   return n
 }
-// idcFat: a fat cell between the nests may be close enough to cut a nucleus.
+// idcFat: a fat cell between the nests, or necrosis, may be close enough to cut a nucleus.
 let idcFat=false;
 const idcNear=new Float64Array(36);
 function idcCells(x,y,px,form,label,o,e){
   const kind=idcKindOf(form),w=det(px,1.1,4.8),slim=form<2&&(idcCord||idcTubule);
-  idcFat=cellEdge&&form<2&&x===gX&&(fcB<16||cellTry);
+  idcFat=cellEdge&&x===gX&&(form<2?fcB<16||cellTry:form%3===2&&form<10);
   let h=0,E=0.34;
   if(w){
     if(!idcCache)idcCache=new Float64Array(512*13).fill(NaN);
@@ -443,15 +459,21 @@ const IDC_MEAN=[[0.37,0.36,0.09],[0.31,0.455,0.08],[0.5,0.315,0.1],[0.33,0.365,0
 // ----- necrosis -----
 const IDC_DEAD=[0.075,0.585];
 // Pink debris with the shadows of cells. d: um inside its edge, where nuclear dust collects.
-function idcDebris(x,y,px,d,label){
-  const w=det(px,1,6),dust=sstep(190,25,d)*0.62+0.1;
+// at: the same distance for another point, asked once at the middle of each grain of dust.
+function idcDust(d){return sstep(190,25,d)*0.62+0.1}
+function idcDebris(x,y,px,d,label,at){
+  const w=det(px,1,6),dust=idcDust(d);
+  if(d<5&&px<CELL_PX)cellEdge=true;
   gLab=label;
   let H=0.055+0.1*dust-0.006*w,E=mix(IDC_DEAD[1],0.66,w);oY+=0.013*(1-w);
   if(w){
     voro(x,y,12.32,0.97,2349);
     E+=w*(0.22*(h2(vI,vJ,2350)-0.5)-0.15*line(vF-4.3,0.79,px)+0.21*speck(x/3,y/3));
     voro(x,y,5.2,0.95,2351);
-    const r=0.57+1.45*h2(vI,vJ,2352),n=h2(vI,vJ,2353)<dust*0.62?nucl(vDx,vDy,r,0.74*r,1,0,px,2.3,0.06):0;
+    const i=vI,j=vJ,a=vDx,b=vDy,r=0.57+1.45*h2(i,j,2352);let n=0;
+    if((vF<r+px||cellTry)&&h2(i,j,2353)<0.62*idcDust(unitOnce(i,j,2351,x-a,y-b,at))){
+      n=nucl(a,b,r,0.74*r,1,0,px,2.3,0.06);
+      if(cellEdge&&(n>0||cellTry)&&!cellAsk(i,j,2351,a,b,r,0.74*r,1,0))n=0}
     H+=w*(n-0.02-0.07*dust)
   }
   oE+=E;oH+=H
@@ -466,6 +488,7 @@ function tnField(x,y){
   return w<=0?mx(6,vBS):vBS-w+(w<3?3-w:0)*2
 }
 const TN_DEAD=[[-97350,410650,2050],[-93500,407300,1080],[-100900,412500,1180],[-96100,414300,620],[-101500,407000,560]];
+function tnDeadAt(x,y){return tnNecrosis(x,y,idcDepth(x,y,idcHost),idcHost)}
 function tnNecrosis(x,y,depth,o){
   let d=-1e4;
   if(o.node){
@@ -486,6 +509,8 @@ function tnFrom(q){const t=1-q/TN_REACH;return t<=0?q:q-TN_PUSH*t*t}
 function tnBand(x,y){return 105+150*vnoise(x/720,y/720,2372)+430*tnFollicle(x,y)}
 function tnFollicle(x,y){return sstep(0.66,0.86,vnoise(x/980,y/980,2373))}
 let tnShape=null,tnU=0,tnV=0;
+// The distance from the middle of the mass, 0.88 to 1.09 along its border.
+function tnOut(x,y){return hyp((x+97150)/7500,(y-409500)/7100)}
 // Where the tissue now at a point outside the mass used to lie (tnU, tnV). q: um from the border.
 // It has moved straight away from the middle, not along the normal of the outline, which
 // changes abruptly outside a notch.
@@ -493,35 +518,64 @@ function tnBack(x,y,q){
   const a=(x+97150)/7.5,b=(y-409500)/7.1,g=hyp(a/7.5,b/7.1),s=(q-tnFrom(q))/g;
   tnU=x-s*a/7.5;tnV=y-s*b/7.1
 }
-function tnClear(x,y,r){   // does a lobule or duct of the breast lie clear of the band, as a whole?
-  const o=PL[1].lesions.get('idc-tnbc').find(l=>l.o.fn===tnMass).o;idcPrepare(o);
-  return -idcDepth(x,y,o)-tnFrom(tnBand(x,y))>r+40
+// The other way: um from the border to where the tissue that used to lie at a point is now.
+function tnNow(u,v){
+  let q=-idcDepth(u,v,tnShape),a=(u+97150)/56.25,b=(v-409500)/50.41;
+  if(q>=TN_REACH)return q;
+  q=TN_REACH*(1-(sqrt(TN_REACH*TN_REACH+4*TN_PUSH*(TN_REACH-q))-TN_REACH)/(2*TN_PUSH));
+  for(let n=0;n<9;n++){
+    const t=mx(0,1-q/TN_REACH),g=TN_PUSH*t*t/(hyp(a,b)||1),x=u+a*g,y=v+b*g,e=-idcDepth(x,y,tnShape)-q;
+    a=(x+97150)/56.25;b=(y-409500)/50.41;q+=e/(1+2*TN_PUSH*t/TN_REACH);
+    if(abs(e)<0.01)break}
+  return q
 }
-function tnOutside(x,y){return -idcDepth(x,y,tnShape)-tnFrom(tnBand(x,y))}   // um outside the band, for a point where it used to lie
-function tnStands(x,y){return tnOutside(x,y)>8}
+function tnClear(x,y,r){   // does a lobule or duct of the breast lie clear of the mass, as a whole?
+  tnShape=PL[1].lesions.get('idc-tnbc').find(l=>l.o.fn===tnMass).o;idcPrepare(tnShape);
+  if(-idcDepth(x,y,tnShape)>TN_REACH+r)return true;
+  for(let k=0;k<16;k++)if(tnNow(x+r*cos(TAU*k/16),y+r*sin(TAU*k/16))<150)return false;
+  return true
+}
+// Fat cells stand outside the band. Asked once for each, at its middle.
+function tnFat(x,y){return unitOnce(floor(2*x),floor(2*y),2395,x,y,tnBeyond)>0}
+function tnBeyond(x,y){return tnNow(x,y)-tnBand(x,y)}
+// A fibroblast at the border is whole or absent. tnQ: um from the border at the point being drawn.
+let tnQ=0;
+function tnWhole(x,y){return tnQ>14||tnNow(x,y)>4.2}
+// What the tissue at a place, given by where it used to be, has become: 0 the band and the collagen round it,
+// 1 fat that stands, 2 the collagen of a lobule or duct. beyond: whether this point lies outside the band.
+function tnWall(x,y,px,beyond){
+  buUnit(x,y);const k=buK,R=buR,a=buX-x,b=buY-y,near=k===1&&buL> -190||k===2&&buF<R+190;let u=x,v=y;
+  if(px<30){fatPatch(x,y);u=fcX;v=fcY}
+  return brFat(u,v,k,R,a+u,b+v)?(px<30?tnFat(u,v):beyond)?1:0:near?2:0
+}
 // The share of lymphocytes, 0 to 1, in the band and a little beyond, at a point given by its old place.
 function tnMany(u,v){
   const q=-idcDepth(u,v,tnShape),b=tnBand(u,v),f=tnFollicle(u,v);
   return c01((0.16+0.72*vnoise(u/230,v/190,2374))*sstep(tnFrom(b*1.15+90),tnFrom(10),q)+0.8*f*sstep(tnFrom(b+130),tnFrom(mx(0,b-150)),q))
 }
-function tnManyAt(x,y){const q=-idcDepth(x,y,tnShape);if(q<0)return 0;tnBack(x,y,q);return tnMany(tnU,tnV)}
-function tnFibroblast(x,y){return h2(floor(x*3),floor(y*3),2385)>0.8*tnMany(x,y)}
+function tnClearOf(u,v){buUnit(u,v);return buK===1?buL< -25:buK!==2||buF>buR+22}   // outside every lobule and duct
+function tnManyAt(x,y){const q=-idcDepth(x,y,tnShape);if(q<0)return 0;tnBack(x,y,q);return tnClearOf(tnU,tnV)?tnMany(tnU,tnV):0}
+function tnFibroblast(x,y){return tnWhole(x,y)&&unitOnce(floor(x*3),floor(y*3),2396,x,y,tnFree)>0}
+function tnFree(x,y,i,j){   // a fibroblast that the lymphocytes and the fat cells beside it leave room for
+  if(h2(i,j,2385)<=0.8*tnMany(x,y))return 0;
+  for(let n=0;n<6;n++){
+    const t=n*PI/3,a=6.8*cos(t),b=1.7*sin(t);
+    if(tnWall(x+a*fbC-b*fbS,y+a*fbS+b*fbC,1)===1)return 0}
+  return 1
+}
 function tnMass(x,y,px,d,o){
   const depth=idcDepth(x,y,o);
-  if(depth>0)return idcTumor(x,y,px,o,depth);
+  if(depth>0){if(depth<12&&px<CELL_PX)cellEdge=true;return idcTumor(x,y,px,o,depth)}
   const q=-depth;
   if(q>=TN_REACH)return false;
-  tnShape=o;tnBack(x,y,q);
+  tnShape=o;tnQ=q;tnBack(x,y,q);
   const u=tnU,v=tnV,band=tnBand(u,v);
   // Each fat cell stays whole, and so does each nucleus of the stroma.
-  if(q<band+420){
-    let fat=false;
-    buUnit(u,v);const k=buK,R=buR,a=buX-u,b=buY-v,near=k===1&&buL> -190||k===2&&buF<R+190;
-    if(px<30){fatPatch(u,v);fat=tnOutside(fcX,fcY)>0&&brFat(fcX,fcY,k,R,a+fcX,b+fcY)}
-    else fat=q>band&&brFat(u,v,k,R,buX,buY);
-    if(!fat&&!near)return tnBorder(x,y,px,q,u,v,band,o)
-  }
-  fibKeep=tnStands;breastWall(u,v,px,sdf(npO.sh,u/1000,v/1000),PL[1].apps[0]);fibKeep=null
+  let wall=1;
+  if(q<band+420){wall=tnWall(u,v,px,q>band);if(!wall)return tnBorder(x,y,px,q,u,v,band,o)}
+  fibKeep=tnFibroblast;breastWall(u,v,px,sdf(npO.sh,u/1000,v/1000),PL[1].apps[0]);fibKeep=null;
+  // The lymphocytes of the band reach as far as a lobule or duct that is close to it.
+  if(wall===2){const many=tnMany(u,v);if(many>0.01&&tnClearOf(u,v)){if(px<CELL_PX)cellEdge=true;idcLymph(x,y,px,many*0.92)}}
 }
 function tnBorder(x,y,px,q,u,v,band,o){
   gOrg='Breast';gLab=q<band?IDC_LABEL+' · compressed stroma':'Fibrous stroma';
@@ -538,12 +592,12 @@ function idcLymph(x,y,px,occ){
     voro2(x,y,7.9,0.72,2375);
     const i=vI,j=vJ,a=vDx,b=vDy,f=vF;
     if(f<4.4+px&&h2(i,j,2376)<0.92*unitOnce(i,j,2375,x-a,y-b,tnManyAt)){
-      const inr=cellInr(i,j,7.9,0.72,2375),r=mn(inr,2.7+0.5*h2(i,j,2377)),plasma=inr>3.7&&h2(i,j,2378)<0.22,m=oMarker;
-      n=plasma?plasmaCell(a,b,px,w,mn(inr,4.4),TAU*h2(i,j,2379),undefined,i,j):nucl(a,b,r,0.93*r,1,0,px,2.32,0.13);
-      if(plasma)oMarker=m;
-      if(!plasma&&nM*w>0.5)gLab='Lymphocyte';
-      if(cellEdge&&(n>0||cellTry)&&!cellAsk(i,j,2375,a,b,r,0.93*r,1,0))n=0;
-      if(stainMode==='ki67'&&h2(i,j,2362)<0.06)oMarker=mx(oMarker,0.8*w*nM)}
+      const inr=cellInr(i,j,7.9,0.72,2375),plasma=inr>3.7&&h2(i,j,2378)<0.22,r=plasma?mn(inr,4.4):mn(inr,2.7+0.5*h2(i,j,2377)),m=oMarker;
+      if(!cellEdge||f>1.2*r+px&&!cellTry||cellAsk(i,j,2375,a,b,r,plasma?r:0.93*r,1,0)){
+        n=plasma?plasmaCell(a,b,px,w,r,TAU*h2(i,j,2379),undefined,i,j):nucl(a,b,r,0.93*r,1,0,px,2.32,0.13);
+        if(plasma)oMarker=m;
+        else if(nM*w>0.5)gLab='Lymphocyte';
+        if(stainMode==='ki67'&&h2(i,j,2362)<0.06)oMarker=mx(oMarker,0.8*w*nM)}}
   }
   oH+=mix(0.5*occ,n,w);oE-=0.08*occ
 }
@@ -568,6 +622,11 @@ function idcHole(x,y,i,e,kind){
   voro(x+6*sin(y/27),y+7*sin(x/46),79,0.7,2344);
   const radius=mn(15+16*h2(vI,vJ,2345),cellInr(vI,vJ,79,0.7,2344)-8.4);
   return sMin(radius-vF,e-30,18)
+}
+function idcComedoAt(x,y){   // um inside the necrosis of the nearest duct
+  let e=-1e5,i=0;
+  for(let k=0;k<7;k++){const a=idcDuctEdge(x,y,k,1);if(a>e){e=a;i=k}}
+  return idcHole(x,y,i,e,1)
 }
 function idcDuctRoom(x,y,i,kind){
   const e=idcDuctEdge(x,y,i,kind);
@@ -618,7 +677,7 @@ function idcDucts(x,y,px,d,o){
   }
   const hole=idcHole(x,y,i,best,kind);
   if(hole>0){
-    if(kind===1){if(idcMineral(x,y,px,i,kind))return;idcDebris(x,y,px,mx(0,hole-30),label+' · comedo necrosis');return}
+    if(kind===1){if(idcMineral(x,y,px,i,kind))return;idcDebris(x,y,px,hole,label+' · comedo necrosis',idcComedoAt);return}
     const s=h2(vI,vJ,2380);
     gLab=label+' · cribriform lumen';oE+=0.06+(s<0.3?0.26*(0.7+0.6*vnoise(x/13,y/13,2381)):0);oH+=0.017;return
   }

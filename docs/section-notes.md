@@ -15,6 +15,10 @@ The reviews of [#71](https://github.com/drdoubleb/histosapiens/pull/71) and [#72
 
 - Where the left renal vein's mouth on the vena cava lies in front of the right renal artery's mouth on the aorta, a tab of aortic wall shows below the vein at (-1.5, 749.5) in a 5 mm field. This is a consequence of the overlap.
 - Each of the five projected lactiferous ducts now reaches a distinct lobule. Their tips share a rotated or reflected branching outline. After changing the lobule lattice, check all five connections with `node tools/mammary.js`.
+- Toward the chest wall the sheets of collagen taper off over 2.5 mm (`brBack` in `brFat`), so the breast ends in whole fat cells. `brWhole` leaves out a lobule or duct that would reach the back or the dermis. `tests/breast.js` walks along this edge at two powers.
+- `buUnit` finds the lobule or duct nearest a point and keeps the last 64 of them until the case, stain, sex or plane changes. What it keeps for one must follow from the unit and the case alone.
+- Round the triple-negative carcinoma, tissue is drawn from the place where it used to lie (`tnBack`). It is pushed 1.18 mm at the border and not at all beyond 3.4 mm. A cell there has to be judged by where its middle lies now, which `tnNow` finds.
+- The files of lobular carcinoma follow the level lines of `ilcAcross`, and the rings follow the outline of the duct or lobule. A cell keeps to its own place in the row and stands only where there is collagen all round it. In fat, the seams between adipocytes open by up to 11 µm.
 
 ## Hepatic plates
 

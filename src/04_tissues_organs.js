@@ -2626,8 +2626,8 @@ function lnResident(x,y,px,o){
 }
 // Close to a deposit (cellEdge) a cell is there as a whole, with its mark in an immunostain, or not at all.
 function lnWhole(x,y,dx,dy,i,j,px){
-  const m=oMarker,h=lnAt(x,y,dx,dy,i,j,px);
-  if((h>0||oMarker!==m||cellTry)&&!cellAsk(i,j,169,dx,dy,2.9,2.8,1,0)){oMarker=m;return 0}
+  lnFlat=false;const m=oMarker,h=lnAt(x,y,dx,dy,i,j,px);
+  if((h>0||oMarker!==m||cellTry)&&!(lnFlat?cellAsk(i,j,169,dx,dy,3.6,1.2,lnFC,lnFS):cellAsk(i,j,169,dx,dy,2.9,2.8,1,0))){oMarker=m;return 0}
   return h
 }
 // The same for the larger cell that lyMacro, lnResident or lnActivated has just drawn. Without it the lymphocytes keep their places.
@@ -3430,8 +3430,10 @@ function spAt(x,y,dx,dy,i,j,px){ // one cell of the spleen
   return lyCell(dx,dy,i,j,f,LY.gc,px,1);
 }
 // Discontinuous flattened profiles follow the capsule or the contour of a cord.
+let lnFlat=false,lnFC=1,lnFS=0;   // whether the cell just drawn is one of them, and its direction
 function lnLining(dx,dy,px,gx,gy){
   const l=hyp(gx,gy);if(l<0.01)return 0;
+  lnFlat=true;lnFC=-gy/l;lnFS=gx/l;
   const h=nucl(dx,dy,3.54,1.12,-gy/l,gx/l,px,1.85,0.26);
   if(nM>0.5&&px<=2)gLab='Lymphatic sinus lining';
   return h}

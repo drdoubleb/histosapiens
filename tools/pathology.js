@@ -246,7 +246,7 @@ E.setPathology('');
 if(!focused){
 for(const mode of E.stains.keys()){
   E.setStain(mode);
-  const rgba=new Uint8ClampedArray(4),glass=mode==='polarized'||mode==='mdm2-fish'?[7,9,13]:mode==='urate'?[193,42,115]:[247,246,249];
+  const rgba=new Uint8ClampedArray(4),glass=mode==='polarized'||mode.endsWith('-fish')?[7,9,13]:mode==='urate'?[193,42,115]:[247,246,249];
   E.renderTile(-500000,-500000,1,1,rgba);
   assert.deepEqual(Array.from(rgba),[...glass,255]);
   assert.deepEqual(E.identify(-500000,-500000,1).rgb,glass)
@@ -1605,20 +1605,27 @@ for(const sex of [0,1]){
 }
 
 // Compare the breast and ipsilateral node on the female slide. Check
-// for whole ducts with retained myoepithelium beside the invasive nests.
+// for whole ducts with retained myoepithelium beside the invasive tumor.
 E.setSex(0);E.setPlane(0);E.setPathology('');
 const opposite=E.identify(151000,398400,0.5);
 assert.equal(opposite.organ,'Axillary lymph node');
 assert.equal(E.identify(-151000,398400,0.5).organ,opposite.organ);
-E.setPathology('idc');
-assert.deepEqual(E.identify(151000,398400,0.5),opposite);
-assert.match(E.identify(-151000,398400,0.5).part,/Metastatic breast carcinoma/);
-E.setPlane(1);
-const ductParts=new Set();
-for(let x=-92000;x<=-90600;x+=2)for(let y=405200;y<=405565;y+=21)
-  ductParts.add(E.identify(x,y,0.5).part);
-for(const feature of ['myoepithelial layer','cribriform lumen','calcification','solid growth'])
-  assert(ductParts.has('Ductal carcinoma in situ · '+feature),feature);
+for(const [id,ducts] of [
+  ['idc',['myoepithelial layer','cribriform lumen','cribriform growth']],
+  ['idc-her2',['myoepithelial layer','solid growth','comedo necrosis','calcification']],
+  ['idc-tnbc',[]],['ilc',[]]
+]){
+  E.setPathology(id);E.setPlane(0);
+  assert.deepEqual(E.identify(151000,398400,0.5),opposite,id+' in the opposite node');
+  assert.match(E.identify(-151000,398400,0.5).part,/Metastatic breast carcinoma/,id);
+  E.setPlane(1);
+  const ductParts=new Set();
+  for(let x=-98900;x<=-97000;x+=2)for(let y=398600;y<=400300;y+=21)
+    ductParts.add(E.identify(x,y,0.5).part);
+  for(const feature of ducts)
+    assert(ductParts.has('Ductal carcinoma in situ · '+feature),id+' '+feature);
+  if(!ducts.length)assert(![...ductParts].some(p=>/Ductal carcinoma in situ/.test(p)),id)
+}
 
 // Test the whole course of the renal tumor thrombus in both anatomies.
 E.setPathology('');
@@ -1771,13 +1778,13 @@ for(const px of [0.5,1,2,3,4,8]){
 // Related cases may share a primary site without sharing the spread.
 const colonDeposits=['middle-colic-nodes','second-middle-colic-node','liver-metastasis','second-liver-metastasis','brain-metastasis'];
 for(const [id,other,excluded] of [
-  ['lfs','idc',['right-axillary-node','nodal-deposit']],
+  ['lfs','idc-her2',['right-axillary-node','nodal-deposit']],
   ['gorlin','med',['fourth-ventricular-extension','homer-wright-rosette']],
   ['earlycolon','colon',colonDeposits],['fap','colon',colonDeposits],
   ['vhl','rcc',['renal-vein-thrombus','viable-tumor-in-vein']],
   ['vhl','pdac',['biliary-obstruction','angulated-glands']]
 ])for(const sx of [0,1])for(const key of excluded){
-  if(other==='idc'&&sx===1)continue;
+  if(other==='idc-her2'&&sx===1)continue;
   const {x,y,pl}=cases.find(c=>c.id===other).stops.find(s=>s.id===key);
   E.setSex(sx);E.setPlane(pl);
   const at=c=>{E.setPathology(c);return E.identify(x*1000,y*1000,1)};

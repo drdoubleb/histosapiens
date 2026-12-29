@@ -41,6 +41,7 @@ function ilcFree(x,y,i,j){
   if(i===undefined?out<ilcHalo(buI,buJ)+4:!own||out<9)return false;
   const X=buX,Y=buY,depth=-1000*sdf(npO.sh,x/1000,y/1000);
   if(depth<brDermis(x,y)+260||nipDuctD(x,y,3)<44)return false;
+  if(k===1&&out<60&&lcisHere(buI,buJ)&&lcisDepth(x,y)>-1&&lcisIn(R,x-X,y-Y))return false;   // (an involved acinus bulges beyond the lobule)
   fatPatch(x,y);
   return !brFat(fcX,fcY,k,R,X-x+fcX,Y-y+fcY)
 }
@@ -61,7 +62,16 @@ function ilcCell(f,k,m){
       g=ILC_R0+ILC_RD*k+3.4*b+7.5*(vn1p(t/TAU*v,v,41061+f+k)-0.5)+9*(vn1p(t/TAU*3,3,41062+f)-0.5);
     c=cos(t);s=sin(t);
     let r=ilUR+14+g;
-    if(ilUK===1){r=ilUR+g;for(let e=0;e<6;e++)r=ilUR*lobO(ilUX+r*c,ilUY+r*s)+g}
+    if(g>ilcHalo(ilUI,ilUJ)+2)return p;
+    if(ilUK===1){
+      // Go out along this ray to where the uneven outline of the lobule is g away.
+      const at=v=>v-ilUR*lobO(ilUX+v*c,ilUY+v*s)-g;
+      let v=ilUR+g,e=at(v),w=v-e;
+      for(let n=0;n<14;n++){
+        const q=at(w);if(abs(q)<0.05)break;
+        const t=mx(-60,mn(60,q===e?q:q*(w-v)/(q-e)));v=w;e=q;w-=t}
+      if(abs(at(w))>0.5)return p;
+      r=w}
     x=ilUX+r*c;y=ilUY+r*s;
     const z=c;c=-s;s=z;
     const L=ilcLoad(x,y);
@@ -126,8 +136,9 @@ function ilcNear(x,y,px,f,k0,m0,best){
   return best
 }
 // Between the files single cells lie scattered.
-function ilcSingleAt(x,y){
+function ilcSingleAt(x,y,p,q){
   const L=ilcLoad(x,y);
+  if(cellInr(p,q,25,0.7,41070)<8.6)return 0;   // (it has to end within its own place)
   if(L<=0.01||h2(floor(x*7),floor(y*7),41068)>0.5*sstep(0,0.2,L)*(0.25+0.6*L))return 0;
   buUnit(x,y);
   const k=buK,R=buR,i=buI,j=buJ,X=x-buX,Y=y-buY,out=k===1?-buL:k===2?buF-R-14:1e9,near=out<ilcHalo(i,j)+22;
@@ -145,7 +156,7 @@ function ilcSingleAt(x,y){
 function ilcSingle(x,y,px,best){
   voro(x,y,25,0.7,41070);
   const i=vI,j=vJ,dx=vDx,dy=vDy,f=vF;
-  if(f>6+px)return best;
+  if(f>8.6+px)return best;
   const r=unitOnce(i,j,41070,x-dx,y-dy,ilcSingleAt);
   if(!r)return best;
   // It lies along the fibers, as the files do.
@@ -230,10 +241,11 @@ function ilcStroma(x,y,px,amt,k,R,ui,uj,X,Y,out){
 function ilcCover(x,y,L){return 0.29*mn(1.4,ilcShare(x,y,L))+0.012*sstep(0,0.2,L)}
 
 // Between fat cells. The seam between two of them opens to hold a cell or two,
-// and the fat cells stay whole, only smaller.
+// and the fat cells stay whole, only smaller. (Their depth is exact to 15 um, enough
+// for a seam of 11 with the membrane and nucleus beyond it.)
 function ilcSeam(x,y){
   const L=ilcLoad(x,y);
-  return L<=0?-1:sstep(0.02,0.5,L)*(7*sstep(0.22,0.6,vnoise(x/190,y/175,41021))+8.5*sstep(0.62,0.95,vnoise(x/410,y/390,41022))-0.6)
+  return L<=0?-1:mn(11.2,sstep(0.02,0.5,L)*(7*sstep(0.22,0.6,vnoise(x/190,y/175,41021))+8.5*sstep(0.62,0.95,vnoise(x/410,y/390,41022))-0.6))
 }
 // How far inside its fat cell a point lies once the seam has opened (um). The smaller
 // the cell gets, the rounder it is.
@@ -249,8 +261,14 @@ function ilcFatSeat(x,y){
   fatPatch(x,y);
   if(!brFat(fcX,fcY,k,R,X-x+fcX,Y-y+fcY))return 0;
   const room=-ilcFatDepth(w);
-  if(h2(floor(x*3),floor(y*3),41079)>0.3+0.62*vnoise(x/120,y/110,41080))return 0;
-  return room>3.2?mn(2.9+0.9*h2(floor(x*5),floor(y*5),41074),room-0.2):0
+  if(room<=3.2||h2(floor(x*3),floor(y*3),41079)>0.3+0.62*vnoise(x/120,y/110,41080))return 0;
+  const r=mn(2.9+0.9*h2(floor(x*5),floor(y*5),41074),room-0.2);
+  // The fat may end here, and the collagen beyond it has cells of its own.
+  for(let n=0;n<12;n++){
+    const a=x+(r+0.5)*cos(n*PI/6),b=y+(r+0.5)*sin(n*PI/6);
+    buUnit(a,b);const q=buK,S=buR,u=buX,v=buY;fatPatch(a,b);
+    if(!brFat(fcX,fcY,q,S,u-a+fcX,v-b+fcY)||ilcFatDepth(ilcSeam(a,b))>0.7)return 0}
+  return r
 }
 function ilcFat(x,y,px){
   const w=ilcSeam(x,y);
@@ -299,13 +317,26 @@ function lcisDepth(x,y){
 }
 // About the radius of the acinus just found, one number for all of it.
 function lcisRadius(k){let m=1e9;for(let p=k+8;p<k+32;p+=3)m=mn(m,sides[p]);return mn(m+5,34+32*h2(vI,vJ,41033))}
-function lcisHole(i,j){return h2(i,j,41034)<0.17?8+7*h2(i,j,41035):0}   // the remaining lumen of an acinus that is only partly filled
+// The remaining lumen of an acinus (middle at cx, cy) that is only partly filled. Its row of luminal cells needs room on every side.
+function lcisHole(i,j,cx,cy){return h2(i,j,41034)<0.2?unitOnce(i,j,41034,cx,cy,lcisLumen):0}
+function lcisLumen(cx,cy,i,j){
+  const r=8+7*h2(i,j,41035),t=r+11.5;
+  for(let n=0;n<16;n++){
+    unitBorder(cx+t*cos(TAU*n/16),cy+t*sin(TAU*n/16),97,0.96,41031,26,1);
+    if(vI!==i||vJ!==j||sMin(vBS-2.6-6*h2(i,j,41032),34+32*h2(i,j,41033)-t,16)<5)return 0}
+  return r
+}
+// Does the acinus just found belong to the lobule of radius R round (X,Y)?
+function lcisIn(R,X,Y){
+  const k=(41031&15)*80,x=sides[k+78],y=sides[k+79];
+  return R*lobO(x,y)-hyp(x-X,y-Y)>=36&&nipDuctD(x,y,3)>=70
+}
 function lcisAcini(x,y,px,R,X,Y){
   const e=lcisDepth(x,y),k=(41031&15)*80,cx=sides[k+78],cy=sides[k+79],i=vI,j=vJ,r=vF,dx=vDx,dy=vDy,size=lcisRadius(k);
   if(e<=-px)return false;
-  if(R*lobO(cx,cy)-hyp(cx-X,cy-Y)<36||nipDuctD(cx,cy,3)<70)return false;
+  if(!lcisIn(R,X,Y))return false;
   if(e<=0){oE+=0;return false}
-  const w=det(px,1.2,5),hole=lcisHole(i,j);
+  const w=det(px,1.2,5),hole=lcisHole(i,j,cx,cy);
   if(hole&&r<hole+11.5){
     // The luminal cells that are left keep their own nuclei and their adhesion.
     if(r<hole){gLab='Acinar lumen';oE+=0.07;return true}
@@ -322,20 +353,27 @@ function lcisAcini(x,y,px,R,X,Y){
     return true}
   gLab=LCIS;lcisCells(x,y,px,w,e,hole?r-hole-11.5:99);return true
 }
-function lcisSeat(x,y,i,j){const e=lcisDepth(x,y),g=lcisHole(vI,vJ),f=vF,r=mn(mn(e-4.6,1.04*cellInr(i,j,9.5,0.56,41036)),g?f-g-11.5:99);return r<1.9?0:mn(3.2+0.6*h2(i,j,41037),r)}
+function lcisSeat(x,y,i,j){
+  let e=lcisDepth(x,y);const k=(41031&15)*80,f=vF,g=lcisHole(vI,vJ,sides[k+78],sides[k+79]);
+  if(e<4.6)return 0;
+  if(e<12)e=4.6+(e-4.6)/mx(1,1.05*hyp(lcisDepth(x+1,y)-e,lcisDepth(x,y+1)-e));   // (the acinus narrows faster than a true distance would)
+  const room=mn(e-4.7,g?f-g-11.5:99),r=mn(room,1.04*cellInr(i,j,9.5,0.56,41036));
+  // A few cells hold a vacuole that pushes the nucleus to the side (10 more), where there is room for it.
+  return r<1.9?0:mn(3.2+0.6*h2(i,j,41037),r)+(room>4.5&&h2(i,j,41038)<0.06?10:0)
+}
 function lcisCells(x,y,px,w,e,far){
   let n=0,side=9,i=0,j=0,vac=0;
   if(w){
     voro2(x,y,9.5,0.56,41036);
     const a=vDx,b=vDy,f=vF,a2=wDx,b2=wDy,g=vF2,i2=wI,j2=wJ;i=vI;j=vJ;
     side=(g*g-f*f)/(2*hyp(a-a2,b-b2));
-    const z=h2(i,j,41038),r=unitOnce(i,j,41037,x-a,y-b,lcisSeat);
+    const z=h2(i,j,41038),seat=unitOnce(i,j,41037,x-a,y-b,lcisSeat),sig=seat>9,r=sig?seat-10:seat;
     if(r){
-      const sig=z<0.06,t=PI*h2(i,j,41039),u=a*cos(t)+b*sin(t),v=b*cos(t)-a*sin(t);
+      const t=PI*h2(i,j,41039),u=a*cos(t)+b*sin(t),v=b*cos(t)-a*sin(t);
       n=nucl(u-(sig?2.6:0),v,sig?1.6:r,sig?3.2:r*(0.88+0.1*z),1,0,px,1.55+0.4*z,0.45);
       if(sig)vac=aa(2.3-hyp(u+1.1,v),px)}
     if(g<3.9+px){const q=unitOnce(i2,j2,41037,x-a2,y-b2,lcisSeat),z2=h2(i2,j2,41038);
-      if(q&&z2>=0.06){const t=PI*h2(i2,j2,41039),m=nucl(a2,b2,q,q*(0.88+0.1*z2),cos(t),sin(t),px,1.55+0.4*z2,0.45);if(m>n){n=m;i=i2;j=j2}}}
+      if(q&&q<9){const t=PI*h2(i2,j2,41039),m=nucl(a2,b2,q,q*(0.88+0.1*z2),cos(t),sin(t),px,1.55+0.4*z2,0.45);if(m>n){n=m;i=i2;j=j2}}}
   }
   // The cells hang together loosely, with a pale line between them.
   const gap=line(side,0.45,px)*w;
@@ -389,7 +427,7 @@ function ilcNodeCell(x,y,px,i,j,a,b,f,w){
   const tumor=h2(i,j,41086)<unitOnce(i,j,41085,x-a,y-b,ilcNodeSeat),z=h2(i,j,41087),t=PI*h2(i,j,41088),inr=cellInr(i,j,8.7,0.7,41085),
     r=mn(inr*1.02,tumor?3.15+0.95*z:2.55+0.35*z),q=tumor?0.76+0.2*h2(i,j,41089):0.93;
   let n=nucl(a,b,r,r*q,cos(t),sin(t),px,tumor?1.5+0.4*z:2.3,tumor?0.48:0.1);const m=nM;ilNE=ilNB=0;
-  if(cellEdge&&(n>0||cellTry)&&!cellAsk(i,j,41085,a,b,r,r*q,cos(t),sin(t)))n=0;
+  if(cellEdge&&(n>0||cellTry)&&!cellAsk(i,j,41085,a,b,r+0.3,r*q+0.3,cos(t),sin(t)))n=0;
   if(tumor){
     const d=mn(r+1.7,inr*1.25)-f;ilNB=aa(d,px);ilNE=ilNB*(0.09-0.05*c01(n));
     if(brsMode&&w){

@@ -12,6 +12,14 @@ At **Breast** in the female sagittal section, follow one of five ducts from the 
 
 Search for **Breast luminal epithelial cell**, then **Breast myoepithelial cell**. The round inner nucleus and the flatter outer nucleus are on opposite sides of the same acinar wall. The model makes both populations easy to find. In a real H&E section a myoepithelial nucleus may be hard to distinguish from a stromal nucleus. The five lobules illustrate a repeating unit in projection. Most of the three-dimensional duct tree lies outside the section.
 
+### Behind the breast
+
+Search for **Breast** in the female sagittal section and move toward the chest wall. The collagen and lobules used to stop along a straight line in front of the subcutaneous fat. Now the sheets of collagen taper off, and a layer of fat separates them from the muscle. Each lobule and duct near the back is whole.
+
+![The back of the breast at two powers and its upper and lower junctions with the skin](breast-back.webp)
+
+The last two columns show where the breast meets the skin of the chest. Whole fat cells now border the dermis there.
+
 ### Thyroid
 
 At **Follicular epithelium**, compare the cuboidal lining with the flattened endothelial nuclei on the other side of the follicle wall. A capillary containing red cells runs down the left side of the middle field. Small clear scallops indent the colloid on the right.
