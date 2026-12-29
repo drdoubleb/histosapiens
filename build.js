@@ -93,7 +93,7 @@ const atlas='const landmarks='+landmarks+';\n'+viewerFile('atlas.js');
 const quizData=JSON.stringify(JSON.parse(viewerFile('quiz.json'))).replace(/</g,'\\u003c');
 const quiz=viewerFile('questions.js')+'\nconst quizData='+quizData+';\n'+viewerFile('quiz.js');
 const html=fs.readFileSync(path.join(here,'viewer.html'),'utf8')
-  .replace('/*__LINKS__*/',()=>viewerFile('links.js'))
+  .replace('/*__LINKS__*/',()=>['codes.js','links.js','share.js'].map(viewerFile).join('\n'))
   .replace('/*__LIBRARY__*/',()=>viewerFile('library.js'))
   .replace('/*__QUIZ__*/',()=>quiz)
   .replace('/*__ENGINE__*/',()=>engine).replace('/*__ATLAS__*/',()=>atlas);

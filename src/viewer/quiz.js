@@ -9,11 +9,12 @@
 //   done    the score, with each question to look at again
 const quiz=(()=>{
   const box=$('quiz'),ring=$('quizRing'),mark=$('quizMark'),input=$('quizInput'),names=$('quizNames');
-  const menuTitle=$('hide').title,roundSize=10,kinds={histology:'Histology',pathology:'Pathology'};
+  const menuTitle=$('hide').title,kinds={histology:'Histology',pathology:'Pathology'};
   const formats={name:'Name it',find:'Find it'},touch=matchMedia('(hover:none)').matches,clicked=touch?'tapped':'clicked on';
-  let state='',level='student',chosen=new Set(Object.keys(kinds)),types=new Set(Object.keys(formats)),areas=new Set();
+  let state='',level='student',size=10,chosen=new Set(Object.keys(kinds)),types=new Set(Object.keys(formats)),areas=new Set();
   let bank=null,round=[],at=0,item=null,field=null,placed=null,options=[],picked=-1,reviewing=false;
   let ready=[];             // the round that Start plays
+  let key='';               // short codes of the round, for its link
   let clicking=0,told=-1;   // a click that waits for its judgment, and the finding on view with the answer
   // Questions already asked during this visit wait until the others have had a turn.
   const asked=new Map();
@@ -38,6 +39,16 @@ const quiz=(()=>{
     dirty=true
   }
 
+  // ---- sharing ----
+  // Everyone who opens the link gets the same questions, fields and choices.
+  const keyOf=list=>list.map(q=>shortCode(q.id)).join('');
+  const roundLink=()=>'#'+new URLSearchParams({quiz:level,set:key});
+  function share(){
+    const n=key.length/5;
+    sharing.open(n+(n===1?' question':' questions')+' for '+(level==='student'?'medical students':'residents'),roundLink())
+  }
+  for(const b of box.querySelectorAll('.share'))b.onclick=share;
+
   // ---- setup ----
   const count=only=>pickable(questions(),{level,kinds:chosen,formats:types,areas,...only}).length;
   // Two buttons that work together. The last one cannot be switched off, only exchanged.
@@ -59,6 +70,7 @@ const quiz=(()=>{
       b.textContent=formats[format]+' ';make('small',b,count({formats:new Set([format])}));
       b.setAttribute('aria-pressed',String(types.has(format)))
     }
+    for(const b of $('quizSize').children)b.setAttribute('aria-pressed',String(Number(b.dataset.size)===size));
     const list=$('quizAreas');list.replaceChildren();
     const all=make('button',list,'All');all.dataset.area='';all.setAttribute('aria-pressed',String(!areas.size));
     for(const area of [...new Set(questions().map(q=>q.area))].sort()){
@@ -66,52 +78,60 @@ const quiz=(()=>{
       make('small',b,n);b.dataset.area=area;b.disabled=!n;
       b.setAttribute('aria-pressed',String(areas.has(area)&&!!n))
     }
-    ready=quizRound(pickable(questions(),{level,kinds:chosen,formats:types,areas}),asked,roundSize);
+    ready=quizRound(pickable(questions(),{level,kinds:chosen,formats:types,areas}),asked,size);
+    key=keyOf(ready);sharing.clear();
     const n=ready.length;
-    $('quizStart').disabled=!n;
+    $('quizStart').disabled=$('quizGo').lastElementChild.disabled=!n;
     text('quizStart',n?'Start '+n+(n===1?' question':' questions'):'Choose another area');
     scheduleLink()
   }
   $('quizTab').onclick=()=>{if(state!=='setup')showSetup()};
   box.addEventListener('click',e=>{
-    const b=e.target.closest('#quizSetup button');if(!b)return;
-    const {level:to,kind,format,area}=b.dataset;
+    const b=e.target.closest('#quizSetup button:not(.share)');if(!b)return;
+    const {level:to,kind,format,size:n,area}=b.dataset;
     if(to)level=to;
     else if(kind)flip(chosen,kinds,kind);
     else if(format)flip(types,formats,format);
+    else if(n)size=Number(n);
     else if(area==='')areas.clear();
     else if(area){if(!areas.delete(area))areas.add(area)}
     else return start(ready);
-    const key=to?'level':kind?'kind':format?'format':'area',value=b.dataset[key];
+    const [name,value]=Object.entries(b.dataset)[0];
     showSetup();
-    box.querySelector('['+'data-'+key+'="'+value+'"]').focus({preventScroll:true})
+    box.querySelector('[data-'+name+'="'+value+'"]').focus({preventScroll:true})
   });
 
   // ---- questions ----
   function start(list){
     came=[sex,plane];
-    round=list.map(q=>{
-      const find=q.format==='find',opening=q.every?q.fields[0]:shuffled(q.fields)[0];
+    key=keyOf(list);sharing.match(roundLink());
+    round=list.map((q,i)=>{
+      // Draw lots in the same way on every device that opens this round.
+      const rnd=seeded(key+i),find=q.format==='find',opening=q.every?q.fields[0]:shuffled(q.fields,rnd)[0];
       // Tour stops with a structure to find are located by a worker. Ask early.
       for(const f of q.fields)if(f.stop?.find)locate(f.stop);
-      const hints=questionHints(q,opening,cases,fold),resident=level==='resident';
-      if(!q.c&&!find){hints.push({where:true});if(!resident)hints.push({wider:true})}
-      if(resident&&!find)hints.push({choices:true});
       // What to click on lies off center, in another direction each time.
-      const turn=2*Math.PI*Math.random(),off=.4+.25*Math.random();
+      const turn=2*Math.PI*rnd(),off=.4+.25*rnd();
       return {
         q,opening,home:opening,shift:find?[off*Math.cos(turn),off*Math.sin(turn)]:null,
-        hints,used:0,named:new Set(),sites:new Map(),
-        choices:find?[]:answerChoices(q),offered:!find&&!resident,tries:0,
-        stains:quizStains(q,cases,eng.stains,fold),stain:'',looked:new Set(),
+        used:0,named:new Set(),sites:new Map(),
+        choices:find?[]:answerChoices(q,rnd),offered:!find&&level==='student',tries:0,
+        stain:'',looked:new Set(),
         normal:false,given:null,right:false,answered:false
       }
     });
     pose(0)
   }
+  function helpWith({q,opening}){
+    const hints=questionHints(q,opening,cases,fold),find=q.format==='find',resident=level==='resident';
+    if(!q.c&&!find){hints.push({where:true});if(!resident)hints.push({wider:true})}
+    if(resident&&!find)hints.push({choices:true});
+    return {hints,stains:quizStains(q,cases,eng.stains,fold)}
+  }
   function pose(i){
     at=i;item=round[i];
     const {q}=item,find=q.format==='find';
+    Object.assign(item,helpWith(item));
     asked.set(q.id,(asked.get(q.id)||0)+1);
     hideTitle();clearInspection();closeQuickChoices();if(!finder.hidden)clearSearch();
     stopFlight();
@@ -453,10 +473,12 @@ const quiz=(()=>{
     },
     click,
     // Choosing a tour or a case ends the quiz, except while its answer is on view.
-    leave(){if(state==='setup'||state==='ask'||state==='done')setState('')},
+    leave(){if(state==='setup'||state==='ask'||state==='done'){setState('');sharing.clear()}},
     fragment(){
       if(!state||state==='case'||state==='place')return '';
+      if(state!=='setup')return roundLink();
       const p=new URLSearchParams({quiz:level});
+      if(size!==10)p.set('count',size);
       if(chosen.size===1)p.set('include',[...chosen][0]);
       if(types.size===1)p.set('type',[...types][0]);
       for(const area of areas)p.append('area',routeKey(area));
@@ -468,8 +490,18 @@ const quiz=(()=>{
       chosen=new Set(kinds[kind]?[kind]:Object.keys(kinds));
       types=new Set(formats[type]?[type]:Object.keys(formats));
       areas=new Set(questions().map(q=>q.area).filter(a=>wanted.includes(routeKey(a))));
+      size=[...$('quizSize').children].map(b=>Number(b.dataset.size)).find(n=>n===Number(p.get('count')))||10;
       showSetup();
       document.body.classList.remove('bare');
+      // A shared round. Leave out what has gone from the catalogue since.
+      const codes=[...new Set(p.get('set')?.toUpperCase().match(/.{5}/g))],coded=new Map(questions().map(q=>[shortCode(q.id),q]));
+      const shared=codes.map(code=>coded.get(code)).filter(Boolean),gone=codes.length-shared.length;
+      if(shared.length){
+        start(shared);
+        if(gone)text('quizNote',gone===1?'One of these questions is no longer available.':gone+' of these questions are no longer available.');
+        return
+      }
+      if(codes.length)notice('These questions are no longer available.');
       // For whoever writes the questions: #quiz=resident&question=ptc opens that one.
       const named=questions().filter(q=>p.getAll('question').includes(q.id));
       if(named.length)start(named)

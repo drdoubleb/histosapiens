@@ -45,6 +45,10 @@
 //   reach   how far from such a label a click still counts, in um
 //   clue    a hint. A normal structure can take it from its other question,
 //           under the same name or the one given in `name`.
+//
+// Shared links name a question by its ID, which comes from the ID of the case, the
+// name of the structure or the words in `find`. When these words change, give the
+// ID it had before as `id`.
 const quizAreas={'Blood & marrow':'Blood & lymphoid',Eye:'Special senses'};
 // "a Paneth cell" becomes Paneth cell in a list of answers.
 function clickName(find){const name=find.replace(/^(?:an?|the) /,'');return name[0].toUpperCase()+name.slice(1)}
@@ -98,7 +102,7 @@ function questionBank(cases,stops,landmarks,data,fold){
     });
     for(const f of e.click||[]){
       const st=finding(f.at),[x,y]=f.xy||[st.x,st.y];
-      askToFind(f,{id:'find-'+c.id+'-'+fold(f.find).replace(/ /g,'-'),kind:'pathology',c,area,clue:f.clue,sex:c.sex,
+      askToFind(f,{id:f.id||'find-'+c.id+'-'+fold(f.find).replace(/ /g,'-'),kind:'pathology',c,area,clue:f.clue,sex:c.sex,
         gives:entries(c).map(e=>e.answer||c.name),fields:[{...st,x,y,w:f.w||st.w,h:f.w?0:st.h,view:f.view}]})
     }
   });
@@ -126,14 +130,14 @@ function questionBank(cases,stops,landmarks,data,fold){
     for(const n of [...accept,...wrong,...near])learn('histology',n);
     clues.set(g.area+'/'+e.name,e.clue);
     ask({
-      id:'structure-'+slug(e.name)+'-'+slug(g.area),kind:'histology',c:null,
+      id:e.id||'structure-'+slug(e.name)+'-'+slug(g.area),kind:'histology',c:null,
       name:e.name,accept,near,wrong,core:!!e.core,area:g.area,
       prompt:g.ask||'What is at the ring?',ring:!!g.ring,fields,clue:e.clue
     })
   }
   for(const g of data.clicks)for(const e of g.items){
     const f=place(e.at);
-    askToFind(e,{id:'find-'+slug(clickName(e.find))+'-'+slug(g.area),kind:'histology',c:null,area:g.area,
+    askToFind(e,{id:e.id||'find-'+slug(clickName(e.find))+'-'+slug(g.area),kind:'histology',c:null,area:g.area,
       clue:e.clue||clues.get(g.area+'/'+(e.name||clickName(e.find))),fields:[{...f,w:e.w||f.w,h:0,view:e.view}]})
   }
   return {questions,names,nameOf}

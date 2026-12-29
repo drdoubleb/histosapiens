@@ -12,7 +12,7 @@ const says=(text,name)=>(' '+fold(text)+' ').includes(' '+fold(name)+' ');
 
 // A new case brings its own question, or says that it has none.
 const known=new Set(['ask','wrong','answer','accept','near','area','core','alone','clue','tells','site','history','stains','click']),ids=new Set(cases.map(c=>c.id));
-const onClick=new Set(['find','at','xy','w','view','parts','reach','clue','core','name']);
+const onClick=new Set(['id','find','at','xy','w','view','parts','reach','clue','core','name']);
 for(const c of cases){
   assert.ok(c.quiz!==undefined,c.id+' needs a quiz entry beside its summary, or quiz:false');
   const syndrome=c.type==='Syndromes';
@@ -41,6 +41,12 @@ for(const c of cases){
 }
 
 assert.equal(new Set(questions.map(q=>q.id)).size,questions.length,'question IDs repeat');
+// Shared links name a question by five letters made from its ID.
+const {shortCode}=new Function(read('codes.js')+';return {shortCode}')(),byCode=new Map();
+for(const {id} of questions){
+  const code=shortCode(id);
+  assert.ok(!byCode.has(code),id+' has the same code in links as '+byCode.get(code)+'. Give the new one another ID');byCode.set(code,id)
+}
 for(const kind of Object.keys(names)){
   const seen=new Map();
   for(const name of names[kind].keys()){

@@ -2,7 +2,7 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem, spinal cord and a thigh muscle. You can zoom from the whole section down to organs, glands, cells and chromatin. The browser computes every pixel of the slide as you look at it. Only the illustrated guides use image files. At 40× the coronal slide would be about 25 terapixels. The page is about 3149 KB, or 1151 KB compressed in transit.
+`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem, spinal cord and a thigh muscle. You can zoom from the whole section down to organs, glands, cells and chromatin. The browser computes every pixel of the slide as you look at it. Only the illustrated guides use image files. At 40× the coronal slide would be about 25 terapixels. The page is about 3165 KB, or 1157 KB compressed in transit.
 
 This is a stylised teaching model. [Explore the pathology cases and compare matched fields](docs/pathology/README.md). [Compare the breast, endocrine glands, immune cells, peripheral nerves and vessels](docs/histology-review/README.md) in ten before-and-after plates. [Compare the vocal fold, gastric vessels, glands, renal blood and marrow](docs/slide-refinements/README.md) at matched magnifications. [Eleven microscope comparisons](docs/refinements.md) show the ciliary body, eyelashes, retinal vessels, marrow, kidney, sweat duct, two bowel junctions, the openings of crypts and glands, and the cells beside narrow vessels and bone. See the [illustrated guide to normal histology](docs/normal-histology.md) for ten before-and-after plates, exact field positions and the limits of the model. The [earlier review](docs/pre-pathology-review.md) also covers whole-body anatomy, zoom behaviour and navigation.
 
@@ -41,7 +41,7 @@ The bar at the bottom names the selected tissue, for example "Kidney › Proxima
 
 The link keeps the anatomy, section, selected stain, label settings and **Normal** comparison. Try [the same finding in normal brain](https://www.drdoubleb.com/histosapiens/#case=gbm&finding=pseudopalisading&normal=1), then switch to **Pathology**. A link to the [normal peripheral prostate](https://www.drdoubleb.com/histosapiens/#case=pca&finding=peripheral-prostate&normal=1) selects male anatomy automatically. Playback stays paused. If the browser blocks clipboard access, the viewer selects the link for manual copying. **Copy link** in a downloaded file uses the public site address so your local file path stays private.
 
-**Quiz.** Open the **Quiz** tab and [name what is on the slide](docs/quiz.webp), or [find it](docs/quiz-find.webp). **Medical student** asks about core topics and offers four choices for each name. **Resident** covers every topic, and you type the name. Choose histology, pathology or both, and the type of question. You can also limit the round to certain areas. A round has ten questions, and the next one starts with those you have not seen.
+**Quiz.** Open the **Quiz** tab and [name what is on the slide](docs/quiz.webp), or [find it](docs/quiz-find.webp). **Medical student** asks about core topics and offers four choices for each name. **Resident** covers every topic, and you type the name. Choose histology, pathology or both, and the type of question. You can also limit the round to certain areas. A round has 10 to 50 questions, and the next one starts with those you have not seen.
 
 Each question opens on a field with all labels put away. You can pan and zoom.
 
@@ -53,7 +53,9 @@ Each question opens on a field with all labels put away. You can pan and zoom.
 
 After you answer a diagnosis, the case opens at the same field, ready for comparison, other stains and its findings. If you mixed up two diseases that share the field, a button shows the other one there. At the end, open any question again or retry the ones you missed.
 
-A link such as [skin pathology for residents](https://www.drdoubleb.com/histosapiens/#quiz=resident&include=pathology&area=skin) opens the quiz with those settings. The score stays on the page and disappears when you leave it.
+**Quiz a class.** The small button beside **Start** opens [a QR code and a link for the round](docs/quiz-share.webp). Put the code on the screen. Everyone who scans it gets the same questions, fields and choices in the same order, and the choices are numbered so that the class can vote. **Keep the code in the corner** leaves a small copy on the screen for those who come late. The same button is there during a question and with the results. The answers stay on each device, so ask for them in class.
+
+A link such as [skin pathology for residents](https://www.drdoubleb.com/histosapiens/#quiz=resident&include=pathology&area=skin) opens the quiz with those settings instead, with new questions each time. The score stays on the page and disappears when you leave it.
 
 **See how the tissue is drawn.** Select the [circled question mark](docs/how-it-works-page.jpg) beside the title. On a phone, open **Menu** first. [Painting histology by numbers](https://www.drdoubleb.com/histosapiens/how-it-works.html) draws six tissues one step at a time: thyroid, spongy bone, skin, colon, kidney tumors and glioblastoma. Choose a diagnosis to see which numbers it changes, then follow the link to the same diagnosis on the slide. [Graves disease and a colloid nodule](docs/how-it-works.webp) grow from the same seeds as the normal follicles. Then make changes of your own. Move a step’s sliders or rewrite its equations. Click a number to get a slider for it, or try a ready-made change such as psammoma bodies or koilocytes. The divider compares each step with the finished tissue, and on the last step it compares your version with Normal. **Copy link to this version** keeps your changes.
 
@@ -563,6 +565,8 @@ For a hands-on introduction, open [Painting histology by numbers](https://www.dr
 | `how-it-works.html` | The built page that shows how the tissue is drawn. |
 | `viewer.html` | The page template: interface, light and dark colors, tile cache, workers, tour. |
 | `src/viewer/links.js` | Share a case, finding, tour stop or exact field, and restore it from the address. |
+| `src/viewer/codes.js` | Five-letter codes for the questions in a shared link, and the QR code that holds it. |
+| `src/viewer/share.js` | The sheet with the QR code and its small copy in the corner. |
 | `src/viewer/library.js` | Tour selection, pathology library, findings and comparison in place. |
 | `src/viewer/atlas.js` | Local search, keyboard controls and the optional field labels. |
 | `src/viewer/landmarks.json` | Additional anatomy and histology destinations checked by `node tools/landmarks.js`. |
@@ -844,6 +848,8 @@ Use a list of entries when a case shows more than one lesion or site, as in [pso
 **Syndromes** have `show` in place of `ask`, with one finding from each lesion, at least three. The question opens on the first, and its buttons follow the list. Hints name each lesion by the case it comes from. Add a name after a colon if that does not fit, as in [FAP](src/pathology/270-syndromes.js). Offer other syndromes in `wrong`.
 
 **Normal structures** are in [quiz.json](src/viewer/quiz.json). Add a structure to a group in which no other name could also be right for its field. Point `at` to a tour stop ID, to a landmark as `Region/Title` or to a [field of its own](src/viewer/questions.js). Write a `clue` that describes what is visible without naming it. In a group with `ring`, the question is about the point in the middle. `near` holds broader names, such as the organ. Under `clicks` are the structures to find, with the same fields as above. One that has the name of a structure above shares its clue. Others need their own.
+
+**Keep the IDs.** A shared link names each question by a code made from its ID, so a class can use the same link next year. The ID comes from the case ID, the name of a structure or the words in `find`. Add further entries of a case at the end of its list. If you reword `find` or a name later, put the old ID in `id`. A question that is gone is left out, and the reader is told.
 
 Run `node tools/tests/quiz.js` after `node build.js`. Then answer the question yourself. `#quiz=resident&question=larynxscc` after the page address opens it, with the case ID or, for a second entry, `ptc-2`. A structure has an ID such as `structure-kupffer-cell-digestive`. Something to click on has `find-larynxscc-a-mitotic-figure` or `find-kupffer-cell-digestive`.
 
