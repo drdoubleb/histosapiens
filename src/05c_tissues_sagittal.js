@@ -479,7 +479,7 @@ function tongueT(x,y,px){ // below 30 um per pixel: the glands among the muscle,
   if(abs(vnoise(x/520,y/520,472)-0.5)<0.03){gLab='Connective tissue septum';fibro(x,y,px,0.5,474);return}
   tongueMu(x,y,px);
 }
-function tongueMu(x,y,px){const w=vnoise(x/1300,y/1300,471);if(w<0.36)muscle(x,y,px,0,1);else if(w<0.68)muscle(x,y,px,1,0);else muscleX(x,y,px)}
+function tongueMu(x,y,px){const w=vnoise(x/1300,y/1300,471);musPlain=1;if(w<0.36)muscle(x,y,px,0,1);else if(w<0.68)muscle(x,y,px,1,0);else muscleX(x,y,px);musPlain=0}
 function lobO(x,y){return 0.7+0.4*vnoise(x/300,y/300,498)+0.2*vnoise(x/105,y/105,503)} // irregular outline of a breast lobule, as a multiple of its nominal radius
 const LBE=0.256,LBH=0.089;let brD=0;   // a breast lobule from far off; brD: set while a lobule's detail is being drawn to be mixed into that tone
 // Round luminal nuclei and flattened outer myoepithelial nuclei. Count each

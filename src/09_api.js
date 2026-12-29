@@ -44,7 +44,7 @@ function setPathology(id){
   activeDisease=next;cellForget();
   if(next)selectGeometry(next);
   setMpn(id);
-  lewySelect();caaSelect();ischemiaSelect();meningitisSelect();
+  lewySelect();caaSelect();ischemiaSelect();meningitisSelect();myoSelect();
   cxCase=lbMode?1:caaOn?2:0;
   boneMode=id==='osteoporosis'?-1:id==='osteopetrosis'?1:0;
   if(PL[0])coronalOutlines(PL[0]);

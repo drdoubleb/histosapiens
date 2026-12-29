@@ -203,4 +203,8 @@ for(const [id,keys,x,y] of [
   assert.equal(initial[1],null);const slit=bank();assert.ok(ev('swGrid'));
   for(let k=0;k<2;k++){ka();skin();assert.equal(ev('swGrid'),null,'swollen pia after visit '+(k+1));assert.deepEqual(bank(),slit)}
   assert.deepEqual(clot(),initial[0])}
+// The fibers of a fascicle are listed for a case when it is first drawn, and go with that case. Those of the normal muscle stay.
+{const held=k=>ev('myAll.some(c=>c.fib['+k+'])'),invaded=()=>sample('polymyositis',84.5,71.47,2),wasted=()=>sample('neurogenic-atrophy',85.18,71.42,2);
+  sample('',84.5,71.47,2);const initial=[invaded(),wasted()];assert.ok(held(0)&&held(1)&&held(6)&&!held(3));
+  for(let k=0;k<2;k++){ka();skin();assert.ok(held(0)&&!held(1)&&!held(6),'fibers after visit '+(k+1));assert.deepEqual([invaded(),wasted()],initial)}}
 console.log('Pathology geometry released, shared and rebuilt consistently.');

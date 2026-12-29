@@ -1,12 +1,22 @@
 # Musculoskeletal slide guide
 
-Each sheet shows the same fields before (top) and after (bottom). The headings give field widths. Enter a **bold name** in the slide search to jump to that view. Press **A** to hide the labels while comparing tissue boundaries.
+Unless its caption says otherwise, each sheet shows the same fields before (top) and after (bottom). The headings give field widths. Enter a **bold name** in the slide search to jump to that view. Press **A** to hide the labels while comparing tissue boundaries.
 
 ## Muscle and bone
 
 **Muscle spindle** opens in vastus lateralis. Inside the thin capsule, find a cluster of central nuclei in the nuclear bag fibre and a single row in each chain fibre. Zoom out to follow the spindle towards its poles. In the surrounding **Skeletal muscle**, the nuclei lie at the edges of much larger fibres. Look for cross striations and a short column of red cells in an **Endomysial capillary**.
 
 ![Muscle spindle, bag and chain fibres, and surrounding skeletal muscle](spindle.webp)
+
+In lengthwise muscle, the perimysium runs with the fibers. Search for **Perimysium** and choose Vastus lateralis. Each septum begins between two fibers, widens, bends and tapers out again, and the fibers curve around it. Septa used to cross the fibers in straight lines with sharp corners. Compare them in triceps brachii and vastus lateralis, before above and after below.
+
+![Triceps brachii at three magnifications and vastus lateralis, with straight, angular septa before and gently curved septa after](perimysium.webp)
+
+**Skeletal muscle, cut across** opens vastus lateralis on the transverse slide. Perimysium of varying width divides it into fascicles. An arteriole, a venule and a small nerve often lie together where three fascicles meet. At high power the nuclei lie flat against the inside of each polygonal fiber, and capillaries stand at the corners. **Muscle spindle, cut across** shows the same organ as the lengthwise spindle. Two large bag fibers and six small chain fibers lie in fluid within the capsule. The mix of slow and fast fibers is invisible on H&E. Open **Neurogenic atrophy in ALS**, choose **ATPase** and switch to **Normal** to see it.
+
+![Vastus lateralis cut across: the whole block, a fascicle, single fibers, vessels with a nerve, a muscle spindle and fiber types on ATPase](cross-section.webp)
+
+The same block shows [six muscle disorders](../pathology/README.md#muscle-disorders).
 
 Compare **Cortical bone** in the femur with **Osteon** in the rib. The canals look long in the oblique section of the shaft and round in the rib. In the middle field, distinguish the wall of the small vessel from the boundary of the canal. Osteocytes follow the lamellae. The right field shows the thin endosteal lining where a trabecula meets the cortex.
 

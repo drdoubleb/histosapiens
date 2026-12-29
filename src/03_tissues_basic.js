@@ -177,25 +177,83 @@ function muscleSpindle(x,y,px){
     const q=s/139+i*0.39,k=floor(q);
     oH+=nucl((q-k-0.5)*139,v-(h2(k,i,1423)<0.5?1:-1)*(h-2.1),6,1.35,1,0,px,1.8,0.28)*w}
 }
+// Perimysium in muscle cut lengthwise. Fascicles are long cords, so a section along them shows their borders as long septa between fibres. Each
+// septum lies on the border between two fibres. It swells and narrows along its course and tapers into the endomysium at both ends. It pushes the
+// fibres on either side apart, less and less with distance, so that they bend round it and none is cut. Two sets: broad septa far apart, with
+// slender ones between them.
+const MSW=54,MSD=430;            // um: the width of a fibre, and how far the push of a septum reaches
+let musN=0,musH=0,musK=0;           // the nearest septum: um from its middle, half its width here, and the border it lies on
+let musPlain=0;                  // 1 for the small interwoven bundles of the tongue, which have their perimysium round them and no septa within
+const musV=new Float64Array(6),musA=new Float64Array(6),musR=new Float64Array(6),musS=new Float64Array(6),musB=new Int32Array(6);
+// The place across the fibres, in units of um in which they are all evenly wide: border k lies at muscleEdge(k). fine: whether that place is
+// wanted, or only the septum. far: leave out the narrow septa, which are too thin to see.
+function muscleEdge(k){return (k+(h2(k,0,24)-0.5)*0.36)*MSW}
+// Two slow bends, asked for point after point in the same cell of their lattices: its corners are kept.
+const musI=new Int32Array(4).fill(1<<30),musC=new Float64Array(8);
+function muscleBend(k,x,y,s){
+  const i=floor(x),j=floor(y),p=4*k,C=musC;let a=x-i,b=y-j;
+  if(musI[2*k]!==i||musI[2*k+1]!==j){musI[2*k]=i;musI[2*k+1]=j;C[p]=h2(i,j,s);C[p+1]=h2(i+1,j,s);C[p+2]=h2(i,j+1,s);C[p+3]=h2(i+1,j+1,s)}
+  a=a*a*(3-2*a);b=b*b*(3-2*b);
+  return C[p]+(C[p+1]-C[p])*a+(C[p+2]-C[p])*b+(C[p]-C[p+1]-C[p+2]+C[p+3])*a*b
+}
+function muscleWave(t,k,s){const i=floor(t),a=t-i,p=h2(i,k,s);return p+(h2(i+1,k,s)-p)*a*a*(3-2*a)}
+function muscleRow(u,v,fine,far){
+  v+=44*(muscleBend(0,u/700,v/260,23)-0.5)+260*(muscleBend(1,u/4400,v/3300,1435)-0.5);
+  if(musPlain){musH=0;musN=1e6;return v}
+  let n=0;
+  for(let z=0;z<(far?1:2);z++){
+    const N=z?19:43,L=z?8700:16000,R=z?MSD*0.5:MSD,w=N*MSW,m=floor(v/w),r=v-m*w;
+    for(let a=r<R-100?m-1:m,e=w-r<R-160?m+1:m;a<=e;a++){   // (a septum keeps at least two fibres and a half from the ends of its lane)
+      const q=u/L+h2(a,z,1431),s=floor(q),h=hi(a,s,1432+z),K=a*N+3+(h&1023)%(N-6),V=muscleEdge(K),d=v-V;
+      if(d>R+20||d< -R-20)continue;
+      const t=2*(q-s)-1,o=(z?3.5+10*((h>>>10)&255)/255:13+25*((h>>>10)&255)/255)*sstep(0,z?0.62:0.8,1-t*t);
+      if(o<0.25)continue;
+      const b=o*(0.55+0.70*muscleWave(u/760,K,1434)+0.24*muscleWave(u/170,K,1436));
+      let i=0;while(i<n&&musB[i]!==K)i++;
+      if(i<n){if(b>musA[i]){musA[i]=b;musR[i]=R}}
+      else{musV[n]=V;musA[n]=b;musR[n]=R;musB[n++]=K}
+    }
+  }
+  musH=0;musN=1e6;if(!n)return v;
+  let f=v,near=1e9;
+  for(let i=0;i<n;i++){
+    let c=musV[i];   // the middle of the septum, moved by the others
+    for(let j=0;j<n;j++)if(j!==i){const g=musV[i]-musV[j],w=1-abs(g)/musR[j];if(w>0)c+=(g>0?1:-1)*musA[j]*w*w}
+    const r=v-c;musS[i]=r>0?1:-1;
+    if(abs(r)-musA[i]<near){near=abs(r)-musA[i];musN=r;musH=musA[i];musK=musB[i]}
+  }
+  if(!fine||near<0)return fine?muscleEdge(musK):v;
+  for(let k=0;k<2;k++){   // where the point lay before the fibres were pushed apart
+    let g=f-v,e=1;
+    for(let i=0;i<n;i++){const w=1-(f-musV[i])*musS[i]/musR[i];if(w>0&&w<=1.2){g+=musS[i]*musA[i]*w*w;e-=2*musA[i]*w/musR[i]}}
+    f-=g/e}
+  return f
+}
+function muscleSeptum(u,px){ // collagen along the septum that muscleRow has just found, its fibroblasts whole
+  cgUp=musH+musN;cgLow=musH-musN;fibroL(u+musK*977,musN+musK*131,px,0.52,1.35);cgUp=cgLow=1e9
+}
 function muscle(x,y,px,cx,sx){ // skeletal muscle, fibres along (cx,sx)
   gLab='Skeletal muscle';
   // The few peripheral nuclei occupy much less of a fibre than the nuclear
   // row of smooth muscle. Match the light through the resolved fibres as
   // the striations, stain variation and pale endomysial lines disappear.
-  const u=x*cx+y*sx;let v=-x*sx+y*cx,E=0.89+0.09*det(px,2,13),H=0.007;
-  if(px<400){unitBorder(u/5,v,1500,0.8,21);const p=line(vB,13,px)*det(px,80,400);
-    if(p>0.5&&px<30){gLab='Perimysium';fibro(x,y,px,0.5,22);return}
-    E=mix(E,0.35,p)}
+  const u=x*cx+y*sx;let v=-x*sx+y*cx,E=0.89+0.09*det(px,2,13),H=0.007,p=0,pe=0.44,ph=0.011;
+  if(px<400){
+    v=muscleRow(u,v,px<25,px>=48);p=line(musN,musH,px)*det(px,80,400);
+    if(p>0&&px<30){
+      const e0=oE,h0=oH;muscleSeptum(u,px);
+      if(p>=1){gLab='Perimysium';return}
+      pe=oE-e0;ph=oH-h0;oE=e0;oH=h0}
+  }
   if(px>8&&px<390)E+=0.095*sstep(8,24,px)*lowGrain(u*0.16,v);
   if(px<25){const d=det(px,5,25);
-    v+=44*(vnoise(u/700,v/260,23)-0.5);
-    const W=54,k=floor(v/W),t=v-k*W,e0=(h2(k,0,24)-0.5)*W*0.36,e1=(h2(k+1,0,24)-0.5)*W*0.36;
+    const W=MSW,k=floor(v/W),t=v-k*W,e0=(h2(k,0,24)-0.5)*W*0.36,e1=(h2(k+1,0,24)-0.5)*W*0.36;
     // The shared edge can lie on either side of the nominal grid line. Count
     // fibres from that edge, including the strip that crosses the grid line.
     const left=t-e0<W+e1-t,edge=left?k:k+1,n=left?t-e0:t-W-e1,i=n<0?edge-1:edge;
     let de=abs(n);
     const limb=gPl===0&&(gY>990000||abs(gX)>170000&&gY>320000);
-    if(limb&&px<8&&de<14&&h2(edge,4,1416)<0.35){
+    if(limb&&px<8&&de<14&&h2(edge,4,1416)<0.35&&(edge!==musK||musH<0.4)){
       // An occasional endomysial capillary follows a fibre for part of its
       // length. Widen the interval gradually, displacing both myonuclei.
       const q=u/630+h2(edge,2,1417),j=floor(q),w=det(px,3,8),
@@ -218,6 +276,7 @@ function muscle(x,y,px,cx,sx){ // skeletal muscle, fibres along (cx,sx)
       H=mix(H,hn,w)}
     if(px<0.9)E*=1+0.102*sin(u*TAU/2.3*(1+0.045*tint))*det(px,0.35,0.9)*aa(de-2,px);
   }
+  if(p>0){E=mix(E,pe,p);H=mix(H,ph,p);if(p>0.5&&px<30)gLab='Perimysium'}
   oE+=E;oH+=H;
 }
 function leuko(dx,dy,r,px,t){ // white cell; returns coverage
@@ -1509,7 +1568,7 @@ function skin(x,y,px,dep,X,Y,acral,sh,lim,lid=false){ // acral: 0 for thin skin,
   if(skHk&&skHk(x,y,px,dep))return;   // (something of the caller's own in the dermis, which gives way to the hairs: the smooth muscle of the nipple and areola)
   if(gWs===TSC_FACE&&dep>=j&&angiofibroma(x,y,px,s,dep))return;
   if(ls&&dep>=j&&lsDermis(x,y,px,s,dep,j,ls))return;
-  if(pathOn('lupus')&&px<130&&dep<485&&aw===0&&lupusSkin(x,y,px,s,dep,j))return;
+  if((myMode===MYDM||pathOn('lupus'))&&px<130&&dep<485&&aw===0&&lupusSkin(x,y,px,s,dep,j))return;
   // From far off the ridges have faded to their mean depth. Mix the layers by the share of the pixel each covers.
   if(far){
     if(acral&&dep>1350&&px<768&&pacinian(x,y,px,sh||S.body))return;

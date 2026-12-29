@@ -14,7 +14,7 @@ const sites=[
   [189.5,326,'Supraspinatus tendon','Tendon'],
   [205,333.4,'Supraspinatus tendon','Enthesis · fibrocartilage'],
   [205,333.5,'Supraspinatus tendon','Enthesis · calcified fibrocartilage'],
-  [127,322,'Supraspinatus','Skeletal muscle'],
+  [127,321.8,'Supraspinatus','Skeletal muscle'],
   [127,325,'Scapula','Cortical bone'],
   [118.7,326.1,'Serratus anterior','Skeletal muscle'],
   [124,327,'Subscapularis','Skeletal muscle'],
