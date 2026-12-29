@@ -525,11 +525,17 @@ function buUnit(x,y){
     T[p]=i;T[p+1]=j;T[p+2]=cellAge;T[p+3]=k;T[p+4]=R}
   buK=T[p+3];buR=T[p+4];buL=buK===1?buR*lobO(x,y)-buF:-1e9
 }
+// Does a sheet of collagen pass here? The last answer is kept, as all points of a fat cell ask at its middle.
+let bqX=NaN,bqY=NaN,bqN=-1,bqV=0;
+function brSheet(x,y){
+  const n=2*cellAge+(ilcOn?1:0);if(x===bqX&&y===bqY&&n===bqN)return bqV;
+  // (two scales of noise on turned axes, so the sheets of stroma wander between the fat lobules with no straight edges; they taper off behind)
+  const u=0.83*x+0.56*y,v=0.83*y-0.56*x;bqX=x;bqY=y;bqN=n;
+  return bqV=+(0.6*vnoise(u/2900,v/2900,491)+0.4*vnoise((0.45*u+0.89*v)/1250+31,(0.45*v-0.89*u)/1250+17,503)>0.5+0.55*sstep(2500,260,brBack(x,y))-(ilcOn?0.17*ilcLoad(x,y):0))
+}
 // Fat or collagen? Asked once per fat cell, at its middle, so that adipocytes meet the stroma whole. (X,Y): from the middle of the unit of kind k and radius R.
 function brFat(x,y,k,R,X,Y){
-  // (two scales of noise on turned axes, so the sheets of stroma wander between the fat lobules with no straight edges; they taper off behind)
-  const u=0.83*x+0.56*y,v=0.83*y-0.56*x;
-  if(0.6*vnoise(u/2900,v/2900,491)+0.4*vnoise((0.45*u+0.89*v)/1250+31,(0.45*v-0.89*u)/1250+17,503)>0.5+0.55*sstep(2500,260,brBack(x,y))-(ilcOn?0.17*ilcLoad(x,y):0))return false;
+  if(brSheet(x,y))return false;
   if(k===1&&R*lobO(x,y)-hyp(X,Y)>=-115||k===2&&hyp(X,Y)<=R+135)return false;
   return !npO||gSex===1||nipFat(x,y)
 }

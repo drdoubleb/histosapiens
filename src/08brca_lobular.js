@@ -249,11 +249,12 @@ function ilcSeam(x,y){
 }
 // How far inside its fat cell a point lies once the seam has opened (um). The smaller
 // the cell gets, the rounder it is.
+let ifX=NaN,ifY=NaN,ifR=0,ifW=0;   // the last fat cell, its radius and the seam at its middle
 function ilcFatDepth(w){
+  if(w<=0)return fcD;
+  if(fcX!==ifX||fcY!==ifY){ifX=fcX;ifY=fcY;ifR=1.5*cellInr(fcI,fcJ,84,0.9,11);ifW=ilcSeam(fcX,fcY)}
   // One that would be left as a mere remnant is gone.
-  if(w>0&&1.5*cellInr(fcI,fcJ,84,0.9,11)-1.3*ilcSeam(fcX,fcY)<19)return -14;
-  const r=1.5*cellInr(fcI,fcJ,84,0.9,11)+3-w;
-  return w<=0?fcD:mix(fcD-w,sMin(fcD-w,r-fcF,13),sstep(0,5,w))
+  return ifR-1.3*ifW<19?-14:mix(fcD-w,sMin(fcD-w,ifR+3-w-fcF,13),sstep(0,5,w))
 }
 function ilcFatSeat(x,y){
   const w=ilcSeam(x,y);if(w<3.6)return 0;
@@ -276,13 +277,12 @@ function ilcFat(x,y,px){
     fatLob(x,y,px);
     if(w>0.3&&px>=30){const c=mn(0.86,1.06-(1-w/41)*(1-w/41));lobMix(c,0.325,0.205,0,0);gLab=c>0.4?ILC:gLab;if(brsMode)ilcMarkFar(0.8*c)}
     return}
-  fatPatch(x,y);
+  // (breast() has just found the fat cell here and the septum beside it)
   const d=ilcFatDepth(w),e0=oE,h0=oH;
   let fE=0,fH=0,cover=aa(-d,px);
   if(cover<1){
-    fatLobule(x,y);
-    const sb=vBS;if(sb<13.5){fatLob(x,y,px);return}   // (a septum keeps its collagen)
-    fatPatch(x,y);fcPX=x;fcPY=y;fcS=5;fat(x,y,px,mx(0,d));fcS=0;fE=oE-e0;fH=oH-h0;oE=e0;oH=h0;gLab='Adipose tissue'}
+    if(flPB<13.5){fatLob(x,y,px);return}   // (a septum keeps its collagen)
+    fcPX=x;fcPY=y;fcS=5;fat(x,y,px,mx(0,d));fcS=0;fE=oE-e0;fH=oH-h0;oE=e0;oH=h0;gLab='Adipose tissue'}
   if(cover>0){
     const dt=det(px,1.3,6);let n=0,body=0,pi=0,pj=0;ilN=0;ilVac=0;ilP=-1;
     if(px<9){

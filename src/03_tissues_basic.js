@@ -72,6 +72,13 @@ function fatLobule(x,y){
   unitBorder(x+105*(vnoise(x/340,y/340,914)-0.5),y+105*(vnoise(x/340,y/340,915)-0.5),2300,0.85,13,72,1);
   return vI*8191+vJ;
 }
+// The same, kept for the next question about this point: which fat cell it belongs to, then how to draw it.
+let flPX=NaN,flPY=NaN,flPO=0,flPB=0,flPU=0,flPV=0;
+function fatLobuleAt(x,y){
+  if(x!==flPX||y!==flPY){flPO=fatLobule(x,y);flPX=x;flPY=y;flPB=vBS;flPU=vNx;flPV=vNy}
+  else{vBS=flPB;vNx=flPU;vNy=flPV}
+  return flPO
+}
 // Near a septum let only seeds on this side compete for each patch of fat. A centre in the
 // collagen drops out altogether, so there are no slivers of the same cell on opposite banks.
 // Cache the centres and their lobules across a tile, and the shortlist across a run of pixels.
@@ -108,7 +115,7 @@ function fatBank(x,y,own,depth,heel){
 }
 // The fat cell of fatLob at a point, for a tissue that decides by the middle of each cell whether fat or something else lies there.
 function fatPatch(x,y){
-  const own=fatLobule(x,y),b=vBS,bank=b>13.5&&b<155;
+  const own=fatLobuleAt(x,y),b=vBS,bank=b>13.5&&b<155;
   if(bank)fatBank(x,y,own,b-13.5);
   if(!bank||!flN)fatSeed(x,y);
   else fcS=0;   // (that set of centres is local to the lobule)
@@ -116,7 +123,7 @@ function fatPatch(x,y){
 function fatLob(x,y,px,lim){ // lim: um to a surface that the fat cells beside it end at (a serous membrane), if there is one
   gLab='Adipose tissue';
   if(px>=250){oE+=FLE;oH+=FLH;return}
-  const own=fatLobule(x,y),sb=vBS,hw=13.5,c=px<16?+(sb<hw):line(sb,hw,px);
+  const own=fatLobuleAt(x,y),sb=vBS,hw=13.5,c=px<16?+(sb<hw):line(sb,hw,px);
   if(c>=1){gLab='Fibrous septum';septum(x,y,px,sb,vNx,vNy,0.7,hw,true);return}
   // Outside this strip the ordinary cells already agree, including the 15 um of corner rounding.
   const bank=px<30&&sb<155;
