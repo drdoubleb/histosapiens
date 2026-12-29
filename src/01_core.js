@@ -322,12 +322,12 @@ function voro2(x,y,size,jit,seed){
 }
 // a round nucleus of nominal radius r for cell (i,j) of a lattice, shrunk a little where the neighbouring cell is very close
 function nucFit(i,j,size,jit,seed,r){const q=cellInr(i,j,size,jit,seed)/(r*0.9);return r*(q<0.72?0.72:q>1?1:q)}
-function cellsG(x,y,px,size,occ,r,dens,ves,seed,v,gx,gy,a0,a1){
+function cellsG(x,y,px,size,occ,r,dens,ves,seed,v,a0,a1,at){
   const mean=occ*sstep(a0,a1,v)*PI*r*r/(size*size)*dens*(1-0.5*ves)*0.95,w=det(px,r*0.6,r*2.4);
   if(w<=0){oH+=mean;return}
   voro2(x,y,size,0.9,seed);let h=0;
-  if(h2(vI,vJ,seed+1)<occ*sstep(a0,a1,v-(gx*vDx+gy*vDy))){const rr=r*(0.85+0.3*h2(vI,vJ,seed+2));h=nucl(vDx,vDy,rr,rr*0.88,1,0,px,dens,ves)}
-  if(vF2<r*1.2+px&&h2(wI,wJ,seed+1)<occ*sstep(a0,a1,v-(gx*wDx+gy*wDy))){const rr=r*(0.85+0.3*h2(wI,wJ,seed+2));h=mx(h,nucl(wDx,wDy,rr,rr*0.88,1,0,px,dens,ves))}
+  if(vF<r*1.2+px&&h2(vI,vJ,seed+1)<occ*sstep(a0,a1,at(x-vDx,y-vDy))){const rr=r*(0.85+0.3*h2(vI,vJ,seed+2));h=nucl(vDx,vDy,rr,rr*0.88,1,0,px,dens,ves)}
+  if(vF2<r*1.2+px&&h2(wI,wJ,seed+1)<occ*sstep(a0,a1,at(x-wDx,y-wDy))){const rr=r*(0.85+0.3*h2(wI,wJ,seed+2));h=mx(h,nucl(wDx,wDy,rr,rr*0.88,1,0,px,dens,ves))}
   oH+=mix(mean,h,w);
 }
 // The same red cell in a free pool, along a capillary or lodged in a narrow sinusoid.

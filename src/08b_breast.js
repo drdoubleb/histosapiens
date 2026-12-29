@@ -126,6 +126,26 @@ let idcWall=0,idcTubule=0,idcCord=0,idcTop=0;
 function idcUnitCrowd(x,y,o){idcUnitHost=o;return unitOnce(vI,vJ,o.node?23971:23970,x,y,idcCrowdAt)}
 let idcUnitHost=null;
 function idcCrowdAt(x,y){return idcCrowd(x,y,idcUnitHost)}
+// Neighboring units bend together. (idcU,idcV): the place on the lattice of units that belongs to a point.
+let idcU=0,idcV=0;
+function idcShear(x,y,kind){
+  if(kind){
+    const u=x+64*sin(y/151)+46*(vnoise(x/131,y/146,2318)-0.5);
+    idcU=0.95*u;idcV=1.09*(y+54*sin(u/127)+31*(vnoise(u/83,y/79,2319)-0.5))
+  }else{
+    const u=x+47*sin(y/97)+36*(vnoise(x/86,y/105,2318)-0.5);
+    idcU=0.86*u;idcV=1.1*(y+42*sin(u/78)+23*(vnoise(u/64,y/60,2319)-0.5))}
+}
+// The other way: the point (idcMX,idcMY) that belongs to a place on the lattice.
+let idcMX=0,idcMY=0;
+function idcUnshear(U,V,kind){
+  const p=kind?0.95:0.86,q=kind?1.09:1.1;let x=U/p,y=V/q;
+  for(let n=0;n<14;n++){idcShear(x,y,kind);x-=0.8*(idcU-U)/p;y-=0.8*(idcV-V)/q}
+  idcMX=x;idcMY=y
+}
+// How far the nests may reach at a point near the front, in the terms of idcField. A unit whose middle lies too far out has none.
+function idcReach(x,y,depth,o){return 0.31*((o.node?depth-60:idcMargin(x,y,depth))-112)}
+function idcFrontAt(U,V){idcUnshear(U,V,idcUnitHost.kind);return idcReach(idcMX,idcMY,idcDepth(idcMX,idcMY,idcUnitHost),idcUnitHost)}
 function idcUnitRoom(){const k=(2320&15)*80;let m=1e9;for(let p=k+8;p<k+32;p+=3)m=mn(m,sides[p]);return m}   // the inradius of that unit
 function idcField(x,y,o){
   idcCord=0;idcTubule=0;idcWall=1e5;idcTop=0;let e=0;   // idcTop: about how deep the unit is at its middle
@@ -135,9 +155,7 @@ function idcField(x,y,o){
     if(!o.node&&tnOut(x,y)>0.8)e=mn(e,idcDepth(x,y,o))
   }else if(o.kind===1){
     // Nests of all sizes between thin septa, with a broader band here and there.
-    const u=x+64*sin(y/151)+46*(vnoise(x/131,y/146,2318)-0.5),
-      v=y+54*sin(u/127)+31*(vnoise(u/83,y/79,2319)-0.5);
-    unitBorder(0.95*u,1.09*v,188,0.94,2320,43,1);
+    idcShear(x,y,1);unitBorder(idcU,idcV,188,0.94,2320,43,1);
     const k=(2320&15)*80,cx=sides[k+78]/0.95,cy=sides[k+79]/1.09,den=idcUnitCrowd(cx,cy,o),
       gap=5+9*h2(vI,vJ,2323)+(o.node?9:26)*(1-den)+(o.node?10:33)*sstep(0.55,0.86,vnoise(cx/440,cy/440,2321)),
       turn=vnoise(x/53,y/53,2322)-0.5;
@@ -145,9 +163,7 @@ function idcField(x,y,o){
     e=idcTop<11?mn(e,-6):sMin(e,vBS-1,10);   // (no nest where there is no room for a cell, and a thin septum between any two)
     if(h2(vI,vJ,2324)<0.13&&idcTop>44){idcTubule=1;idcWall=26+13*h2(vI,vJ,2326)+7*turn}
   }else{
-    const u=x+47*sin(y/97)+36*(vnoise(x/86,y/105,2318)-0.5),
-      v=y+42*sin(u/78)+23*(vnoise(u/64,y/60,2319)-0.5);
-    unitBorder(0.86*u,1.1*v,117,0.93,2320,24,1);
+    idcShear(x,y,0);unitBorder(idcU,idcV,117,0.93,2320,24,1);
     const k=(2320&15)*80,cx=sides[k+78]/0.86,cy=sides[k+79]/1.1,den=idcUnitCrowd(cx,cy,o),
       patch=vnoise(cx/332,cy/332,2321),turn=vnoise(x/43,y/43,2322)-0.5,
       gap=19-17*den+15*h2(vI,vJ,2323),top=idcTop=0.82*idcUnitRoom()+10-gap,tubule=top>23&&h2(vI,vJ,2324)<0.46+0.64*patch-(o.node?0.12:0);
@@ -166,9 +182,9 @@ function idcField(x,y,o){
   if(o.kind<2||o.node){
     const depth=idcDepth(x,y,o);
     if(depth<1400){
-      const room=o.node?depth-60:idcMargin(x,y,depth);
-      const lim=o.kind===2?room-9:0.31*(room-112);if(lim<e+16)idcTop=0;
-      e=sMin(e,lim,21)}
+      const k=(2320&15)*80,lim=o.kind===2?depth-69:idcReach(x,y,depth,o);if(lim<e+16)idcTop=0;
+      e=sMin(e,lim,21);
+      if(o.kind<2&&e>-6&&unitOnce(vI,vJ,o.node?23973:23972,sides[k+78],sides[k+79],idcFrontAt)<8)e=mn(e,-6)}
   }
   return e
 }
@@ -176,8 +192,8 @@ function idcDetail(x,y,px,o,label,depth,den){
   if(!o.node&&o.kind<2&&depth<108)return idcScar(x,y,px,o,label,den,depth,-99);
   const dead=o.kind===2?tnNecrosis(x,y,depth,o):-1;
   if(dead>0){idcHost=o;idcDebris(x,y,px,dead,label+' · geographic necrosis',tnDeadAt);return}
-  if(dead>-9&&px<CELL_PX)cellEdge=true;
   const e=idcField(x,y,o);
+  if(o.kind===2&&px<CELL_PX&&(dead>-9||e<9))cellEdge=true;   // (necrosis, or the tip of a septum too thin for a nucleus to notice)
   if(e<0){
     if(px<11&&e< -1&&o.kind<2){
       voro(x,y,83,0.87,2327);
@@ -270,10 +286,7 @@ function idcRingFit(m,o){
   const F=idcRings,i=vI,j=vJ,k=(2320&15)*80,U=sides[k+78],V=sides[k+79],kind=o.node?1:0;
   F[m]=i;F[m+1]=j;F[m+2]=kind;F[m+3]=0;
   // Undo the shear to find the middle of the unit.
-  let x=U/0.86,y=V/1.1;
-  for(let n=0;n<14;n++){
-    const u=x+47*sin(y/97)+36*(vnoise(x/86,y/105,2318)-0.5),v=y+42*sin(u/78)+23*(vnoise(u/64,y/60,2319)-0.5);
-    x-=0.8*(u-U/0.86);y-=0.8*(v-V/1.1)}
+  idcUnshear(U,V,0);const x=idcMX,y=idcMY;
   const at=(X,Y)=>{const e=idcField(X,Y,o);return vI===i&&vJ===j?e:-9};
   if(at(x,y)<idcWall+4)return;
   F[m+4]=x;F[m+5]=y;
@@ -336,6 +349,13 @@ function idcSpace(x,y,form,o){
   const e=idcField(x,y,o),r=mn(e,idcWall-e);
   return form%3===2?mn(r,-tnNecrosis(x,y,idcDepth(x,y,o),o)):r
 }
+// The largest circle about a point, from a up to b um, that lies within the epithelium.
+function idcCircle(x,y,b,a,form,o){
+  for(let r=b;r>a+0.3;r-=0.8){
+    let ok=true;for(let n=0;n<12&&ok;n++)ok=idcSpace(x+r*cos(n*PI/6),y+r*sin(n*PI/6),form,o)>0.2;
+    if(ok)return r}
+  return a
+}
 // Each cell has one record: its nucleus is fitted once, at its own middle. Near an edge
 // it moves inward before it shrinks. Independent of magnification and tile position.
 let idcCache=null;
@@ -363,8 +383,15 @@ function idcSite(i,j,form,o){
   if(room<r+3){
     // Where the field is steeper than a true distance, the edge is nearer than it says.
     const gx=(idcSpace(x+0.8,y,form,o)-room)/0.8,gy=(idcSpace(x,y+0.8,form,o)-room)/0.8,g=hyp(gx,gy),steep=mx(1,g);
-    room/=steep;
-    if(room<r+0.8&&g>0.1){const s=mn(3.4,r+0.9-room)/g;dx=gx*s;dy=gy*s;x+=dx;y+=dy;room=idcSpace(x,y,form,o)/steep}
+    if(g<0.7){
+      // Where a nest tapers, its edge is farther than the field says. Go by the outline.
+      room=idcCircle(x,y,r+0.8,room,form,o);
+      if(room<r+0.4&&g>0.02){
+        const s=mn(3.4,r+0.9-room)/g,q=idcCircle(x+gx*s,y+gy*s,r+0.8,room,form,o);
+        if(q>room){dx=gx*s;dy=gy*s;x+=dx;y+=dy;room=q}}
+    }else{
+      room/=steep;
+      if(room<r+0.8){const s=mn(3.4,r+0.9-room)/g;dx=gx*s;dy=gy*s;x+=dx;y+=dy;room=idcSpace(x,y,form,o)/steep}}
   }
   r=mn(r,room-0.6);
   if(r<(kind===0?2.7:3))return k;
@@ -409,7 +436,7 @@ function idcNucleus(k,a,b,px,kind,label,room){
   }
   return n
 }
-// idcFat: a fat cell between the nests, or necrosis, may be close enough to cut a nucleus.
+// idcFat: a fat cell between the nests, necrosis or a septum may be close enough to cut a nucleus.
 let idcFat=false;
 const idcNear=new Float64Array(36);
 function idcCells(x,y,px,form,label,o,e){
@@ -470,8 +497,8 @@ function idcDebris(x,y,px,d,label,at){
     voro(x,y,12.32,0.97,2349);
     E+=w*(0.22*(h2(vI,vJ,2350)-0.5)-0.15*line(vF-4.3,0.79,px)+0.21*speck(x/3,y/3));
     voro(x,y,5.2,0.95,2351);
-    const i=vI,j=vJ,a=vDx,b=vDy,r=0.57+1.45*h2(i,j,2352);let n=0;
-    if((vF<r+px||cellTry)&&h2(i,j,2353)<0.62*idcDust(unitOnce(i,j,2351,x-a,y-b,at))){
+    const i=vI,j=vJ,a=vDx,b=vDy,r=vF<2.1+px?mn(0.57+1.45*h2(i,j,2352),cellInr(i,j,5.2,0.95,2351)):0;let n=0;
+    if(r>0.4&&(vF<r+px||cellTry)&&h2(i,j,2353)<0.62*idcDust(unitOnce(i,j,2351,x-a,y-b,at))){
       n=nucl(a,b,r,0.74*r,1,0,px,2.3,0.06);
       if(cellEdge&&(n>0||cellTry)&&!cellAsk(i,j,2351,a,b,r,0.74*r,1,0))n=0}
     H+=w*(n-0.02-0.07*dust)

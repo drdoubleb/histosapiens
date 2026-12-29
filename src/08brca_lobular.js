@@ -197,6 +197,13 @@ function ilcFibroblast(x,y,px){
   }
   return mix(FIBH,h,w)
 }
+// The collagen gives way gradually to the loose tissue of an open seam. Does one lie beyond the nearest border?
+function ilcFray(x,y,k,R,X,Y){
+  if(ilcSeam(x,y)<1.5)return false;
+  voroB(x,y,84,0.9,11,5);
+  const h=hi(vNI,vNJ,11),u=(vNI+0.5+((h&65535)/65536-0.5)*0.9)*84,v=(vNJ+0.5+((h>>>16)/65536-0.5)*0.9)*84;
+  return brFat(u,v,k,R,u-X,v-Y)
+}
 // (X,Y): the middle of the unit (ui,uj) of kind k and radius R, and out the
 // distance to its outline.
 function ilcStroma(x,y,px,amt,k,R,ui,uj,X,Y,out){
@@ -210,6 +217,7 @@ function ilcStroma(x,y,px,amt,k,R,ui,uj,X,Y,out){
     if(wr<1)e=ilcFibers(x,y,x*ILC_C+y*ILC_S,ilcAcross(x,y),px,amt+0.03);
     if(wr>0)e=mix(e,ilcFibers(x,y,abs(atan2(y-Y,x-X))*(R+60),out+26*(vnoise(x/74,y/74,41067)-0.5),px,amt+0.05),wr);
     E=mix(E,e,wl)}
+  if(near&&fcB<13&&fcPX===x&&fcPY===y&&fcS===5)E=mix(ilcFray(x,y,k,R,X,Y)?mn(E,0.4):E,E,mx(1-near,sstep(1,13,fcB)));
   let H=ilcFibroblast(x,y,px);gLab=lab;
   if(near){
     let best=-9;ilN=0;ilVac=0;ilP=-1;ilNext=-9;
@@ -268,12 +276,12 @@ function ilcFatSeat(x,y){
   for(let n=0;n<12;n++){
     const a=x+(r+0.5)*cos(n*PI/6),b=y+(r+0.5)*sin(n*PI/6);
     buUnit(a,b);const q=buK,S=buR,u=buX,v=buY;fatPatch(a,b);
-    if(!brFat(fcX,fcY,q,S,u-a+fcX,v-b+fcY)||ilcFatDepth(ilcSeam(a,b))>0.7)return 0}
+    if(flPB<13.5||!brFat(fcX,fcY,q,S,u-a+fcX,v-b+fcY)||ilcFatDepth(ilcSeam(a,b))>0.7)return 0}
   return r
 }
 function ilcFat(x,y,px){
   const w=ilcSeam(x,y);
-  if(w<=0.3||px>=30){
+  if(w<=0.3||px>=30||flPB<13.5){   // (a septum keeps its collagen, and the cells lie beside it)
     fatLob(x,y,px);
     if(w>0.3&&px>=30){const c=mn(0.86,1.06-(1-w/41)*(1-w/41));lobMix(c,0.325,0.205,0,0);gLab=c>0.4?ILC:gLab;if(brsMode)ilcMarkFar(0.8*c)}
     return}
@@ -281,7 +289,6 @@ function ilcFat(x,y,px){
   const d=ilcFatDepth(w),e0=oE,h0=oH;
   let fE=0,fH=0,cover=aa(-d,px);
   if(cover<1){
-    if(flPB<13.5){fatLob(x,y,px);return}   // (a septum keeps its collagen)
     fcPX=x;fcPY=y;fcS=5;fat(x,y,px,mx(0,d));fcS=0;fE=oE-e0;fH=oH-h0;oE=e0;oH=h0;gLab='Adipose tissue'}
   if(cover>0){
     const dt=det(px,1.3,6);let n=0,body=0,pi=0,pj=0;ilN=0;ilVac=0;ilP=-1;

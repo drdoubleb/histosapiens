@@ -539,6 +539,9 @@ function brFat(x,y,k,R,X,Y){
   if(k===1&&R*lobO(x,y)-hyp(X,Y)>=-115||k===2&&hyp(X,Y)<=R+135)return false;
   return !npO||gSex===1||nipFat(x,y)
 }
+// How far inside the outline of the lobule at hand a point lies, for the middle of each cell at its edge.
+let blX=0,blY=0,blR=0;
+function brLob(x,y){return blR*lobO(x,y)-hyp(x-blX,y-blY)}
 function breast(x,y,px){
   gOrg='Breast';
   let kind=0,lob=-1e9,Lx=0,Ly=0,LF=1,R=0,ui=0,uj=0;
@@ -580,7 +583,7 @@ function breast(x,y,px){
     // nearest nucleus. Test its centre only if the nucleus actually shows.
     if(px<5&&oH>h0+0.03&&!brRoom(x-vDx,y-vDy,7,lcis))oH=h0;
     const h1=oH;
-    cellsG(x,y,px,14,0.3,2.3,1.8,0.3,497,lob,-Lx/LF,-Ly/LF,-45,25);
+    blX=x-Lx;blY=y-Ly;blR=R;cellsG(x,y,px,14,0.3,2.3,1.8,0.3,497,lob,-45,25,brLob);
     if(px<5&&oH>h1+0.05&&!brRoom(x-vDx,y-vDy,3,lcis))oH=h1
   }
 }
