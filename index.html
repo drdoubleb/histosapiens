@@ -582,8 +582,8 @@ body.bare #where{left:16px;max-width:calc(100% - 180px)}
 <div id="switching" class="panel" role="status" hidden></div>
 
 <style>
-/* Auto-play title card: as the flight settles on a stop its name fades in near the top, holds for a few seconds and fades out. */
-#title{left:300px;right:270px;top:max(64px,10vh);margin:auto;width:max-content;max-width:calc(100% - 600px);padding:13px 34px 16px;text-align:center;pointer-events:none;
+/* Title card: on arrival at a stop, by hand or in auto-play, its name and description fade in near the top, hold for a few seconds and fade out. */
+#title{box-sizing:border-box;left:300px;right:285px;top:max(64px,10vh);margin:auto;width:max-content;max-width:calc(100% - 585px);padding:13px 34px 16px;text-align:center;pointer-events:none;
   opacity:0;transform:translateY(-10px);transition:opacity .8s ease,transform .8s ease}
 #title.on{opacity:1;transform:none}
 body.bare #title{left:270px}
@@ -591,6 +591,18 @@ body.bare #title{left:270px}
 #title .t{font:500 italic 40px/1.08 var(--display);margin:9px 0 5px;letter-spacing:.005em}
 #title .amp{font-style:normal}
 #title .s{font-size:14px;color:var(--dim)}
+/* It stands between the panel and the box of figures. A narrow window has more room below that box, and a low one keeps it off the middle of the field. */
+@media (min-width:761px) and (max-width:1100px){
+  #title{right:16px;top:158px;max-width:calc(100% - 316px)}
+}
+@media (min-width:761px) and (max-width:1100px),(min-width:761px) and (max-height:600px){
+  #title{padding:11px 24px 13px}
+  #title .t{font-size:30px;margin:7px 0 3px}
+}
+@media (min-width:761px) and (max-height:600px){
+  #title{top:12px}
+  body.bare:has(#quickCase:not([hidden])) #title{top:60px}
+}
 @media (max-width:760px){
   #title,body.bare #title{left:8px;right:8px;top:12px;width:auto;max-width:none;padding:10px 16px 12px}
   body:has(#quickCase:not([hidden])) #title{top:64px}
@@ -50932,11 +50944,11 @@ function locate(st){
 function locateAll(p){for(const st of STOPS)if(st.find&&(st.pl|0)===p)locate(st)}
 const titleEl=$('title');
 function hideTitle(){clearTimeout(titleT);clearTimeout(titleT2);titleEl.classList.remove('on')}
-// A finding has more to read than an ordinary stop. Auto-play leaves its title card up for 4 s longer and waits as long before moving on.
+// A finding has more to read than an ordinary stop. Its title card stays up for 4 s longer, and auto-play waits as long before moving on.
 const readingTime=()=>caseView?4000:0;
-function showTitle(i,extra=0){const st=tour[i],k=titleEl.children;
+function showTitle(i){const st=tour[i],k=titleEl.children;
   k[0].textContent=String(i+1).padStart(2,'0')+' · '+PLT[st.pl|0];k[1].innerHTML=st.t.replaceAll('&','<span class="amp">&amp;</span>');k[2].textContent=st.s;
-  titleEl.classList.add('on');clearTimeout(titleT2);titleT2=setTimeout(()=>titleEl.classList.remove('on'),3400+extra)}
+  titleEl.classList.add('on');clearTimeout(titleT2);titleT2=setTimeout(()=>titleEl.classList.remove('on'),3400+readingTime())}
 // The stop after the current one: where it is, and sixteen views along the flight to it. Its tiles are computed while the current stop is on view.
 let goN=0,atStop=false,nextUp=null;
 // A tall subject such as the hand needs room from wrist to fingertips. Keep it centred and clear of the side panel
@@ -50976,11 +50988,11 @@ function go(i,done,auto,fromSearch=false){
   markStop();
   setMode(st.sex!==undefined?st.sex:sex,st.pl|0);
   hideTitle();
-  const arrived=()=>{atStop=true;rememberStop();where(true);if(caseView&&!auto&&bare())showTitle(k);warmPlane(tour[(k+1)%tour.length].pl|0);planNext();if(done)done()};   // while this stop is on view, get the next one ready
+  const arrived=()=>{atStop=true;rememberStop();where(true);if(!auto)showTitle(k);warmPlane(tour[(k+1)%tour.length].pl|0);planNext();if(done)done()};   // while this stop is on view, get the next one ready
   const fly=()=>{if(g!==goN)return;                                                             // something else has happened meanwhile
     if(st.home)home(arrived);else flyTo((st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,stopScale(st),arrived);
     if(fromSearch||caseView&&!auto)shortFlight();
-    if(auto)titleT=setTimeout(()=>{if(playing&&cur===k)showTitle(k,readingTime())},Math.max(0,(flight?flight.ms:0)-900))}  // during auto-play the title fades in as the flight settles
+    if(auto)titleT=setTimeout(()=>{if(playing&&cur===k)showTitle(k)},Math.max(0,(flight?flight.ms:0)-900))}  // during auto-play the title fades in as the flight settles
   if(st.find&&st.fx===undefined){flight=dest=null;scheduleLink();locate(st).then(fly)}else fly();
 }
 function setPlay(on){if(on&&!tour.length)return;playing=on;clearTimeout(playT);if(!on)hideTitle();$('play').setAttribute('aria-pressed',on?'true':'false');if(on)step()}
