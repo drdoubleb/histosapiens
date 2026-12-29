@@ -3,10 +3,19 @@ register([
     aliases:'SCD HbSS HbS hemoglobin S haemoglobin S sickle cell anemia sickle cell anaemia sickling drepanocytes target cells Howell-Jolly bodies erythroid hyperplasia hyposplenism autosplenectomy splenic infarcts black pigment gallstones cholelithiasis renal papillary necrosis vaso-occlusion hemolysis haemolysis',
     summary:'This adult has sickle cell anemia (HbSS). Follow the red cells from the circulation to the effects of chronic hemolysis and repeated small-vessel obstruction. The case ends with a rare associated cancer and its INI1 stain.',
     quiz:[
-      {site:'Blood',tells:'hemoglobin',ask:['sickled-cells','circulating-blood'],wrong:['Thalassemia','Hereditary spherocytosis','Iron deficiency anemia','Thrombotic microangiopathy'],area:'Blood & lymphoid',core:true},
+      {site:'Blood',tells:'hemoglobin',ask:['sickled-cells','circulating-blood'],wrong:['Thalassemia','Hereditary spherocytosis','Iron deficiency anemia','Thrombotic microangiopathy'],area:'Blood & lymphoid',core:true,
+        stains:[],
+        history:'A 22-year-old man has repeated attacks of severe pain in his back and legs.',
+        click:[
+          {at:'sickled-cells',find:'a sickled red cell',clue:'Look for a curved cell with pointed ends.',core:true},
+          {at:'target-cell',find:'a target cell',clue:'Look for a red center inside a pale ring.',core:true},
+          {at:'howell-jolly',find:'a Howell–Jolly body',reach:2,w:62,clue:'Look for a single round, dark dot in a red cell.',core:true}]},
       {answer:'Renal papillary necrosis',clue:'A broken red rim separates the pale, dead tip on the right from viable medulla on the left.',tells:'papilla necrotic',
-       ask:['papillary-necrosis','ghost-ducts'],wrong:['Acute tubular injury','Acute pyelonephritis','Renal infarct','Myeloma cast nephropathy'],area:'Urinary',core:true},
-      {answer:'Renal medullary carcinoma',ask:['reticular-growth','ini1-loss'],wrong:['uc-pelvis','rcc','prcc','chromophobe'],area:'Urinary'}],
+       ask:['papillary-necrosis','ghost-ducts'],wrong:['Acute tubular injury','Acute pyelonephritis','Renal infarct','Myeloma cast nephropathy'],area:'Urinary',core:true,
+        stains:[],
+        history:'A 22-year-old man has flank pain and passes blood and bits of tissue in his urine.'},
+      {answer:'Renal medullary carcinoma',ask:['reticular-growth','ini1-loss'],wrong:['uc-pelvis','rcc','prcc','chromophobe'],area:'Urinary',
+        history:'A 24-year-old man has flank pain and blood in his urine. CT shows a mass deep in the right kidney.'}],
     stops:[
       {id:'circulating-blood',t:"Circulating red cells",site:"Blood",x:-14.994,y:548.0235,w:184,pl:0,
         s:"In the vena cava, look for long red cells among rounder profiles. Compare their spacing with Normal. The wider gaps illustrate anemia."},

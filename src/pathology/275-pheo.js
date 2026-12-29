@@ -3,7 +3,8 @@ register([
     stains:['chga','s100'],
     aliases:'pheochromocytoma phaeochromocytoma pheo neuroendocrine tumor catecholamines zellballen chromaffin VHL von Hippel Lindau chromogranin A CgA S100 sustentacular cells',
     summary:'Pheochromocytomas arise from chromaffin cells of the adrenal medulla. This example shows the vascular capsule and patches of clear cells described in von Hippel–Lindau disease.',
-    quiz:{answer:'Pheochromocytoma',ask:['zellballen','chromaffin-tumor-cells'],wrong:['acc','Adrenocortical adenoma','Neuroblastoma','Adrenal myelolipoma'],core:true},
+    quiz:{answer:'Pheochromocytoma',ask:['zellballen','chromaffin-tumor-cells'],wrong:['acc','Adrenocortical adenoma','Neuroblastoma','Adrenal myelolipoma'],core:true,
+      history:'A 39-year-old man has spells of headache, sweating and a racing heart.'},
     stops:[
       {id:'adrenal-pheochromocytoma',t:"Right adrenal nodule",site:"Pheochromocytoma",x:-62.001,y:683.8,w:33900,h:33900,pl:0,
         s:"The tumor expands the apex of the right adrenal. Switch to Normal to see the thin band of medulla between the two faces of the cortex. The right adrenal vein still leaves the gland on the right of the image."},

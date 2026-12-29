@@ -3,8 +3,12 @@ register([
     aliases:'HGSC HGSOC high grade serous tubo-ovarian ovarian cancer fallopian tube fimbria STIC p53 omental cake peritoneal implants carcinomatosis',
     summary:'Follow a high-grade serous carcinoma from the right adnexa to the opposite ovary, liver surface, omentum and rectouterine pouch. Compare p53 in each site.',
     quiz:[
-      {answer:'High-grade serous carcinoma',ask:['slit-like-spaces','cyst-wall','nuclear-atypia:he'],wrong:['Krukenberg tumor','dysgerminoma'],core:true},
-      {answer:'Serous tubal intraepithelial carcinoma (STIC)',ask:['stic-mitosis','stic-transition'],wrong:['Salpingitis','Endometriosis','Tubal pregnancy','Adenomatoid tumor'],alone:true}],
+      {answer:'High-grade serous carcinoma',ask:['slit-like-spaces','cyst-wall','nuclear-atypia:he'],wrong:['Krukenberg tumor','dysgerminoma'],core:true,
+        history:'A 64-year-old woman has a swollen abdomen and feels full after small meals. Her CA-125 is high.'},
+      {answer:'Serous tubal intraepithelial carcinoma (STIC)',ask:['stic-mitosis','stic-transition'],wrong:['Salpingitis','Endometriosis','Tubal pregnancy','Adenomatoid tumor'],alone:true,
+        history:'A 47-year-old woman with a BRCA1 variant has her tubes and ovaries removed to lower her risk of cancer.',
+        click:[
+          {at:'stic-transition:he',find:'the STIC',clue:'Look for crowded, dark nuclei that interrupt the normal lining.'}]}],
     stops:[
       {id:'right-ovary',t:"Right ovarian mass",site:"Ovarian mass",x:-54,y:836,w:52400,h:51000,pl:0,
         s:"A lobulated solid and cystic mass expands the right ovary. Follow the remaining ovarian tissue at the lower right."},

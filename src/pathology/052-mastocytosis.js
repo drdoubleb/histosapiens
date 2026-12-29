@@ -3,7 +3,8 @@ register([
     compareGroup:'mastocytosis',compareLabel:'Systemic',stains:['tryptase','cd25'],
     aliases:'SM mast cell disease mast cells bone marrow KIT D816V spindle cells tryptase CD25 eosinophils maculopapular cutaneous mastocytosis skin urticaria pigmentosa',
     summary:'Clonal mast cells form multiple dense aggregates in the bone marrow. Many are spindled and express CD25. The skin is also involved in this example. KIT D816V is common, but these sections alone cannot establish the mutation or clinical subtype.',
-    quiz:{tells:'mast',ask:['spindled-mast-cells','mast-cell-trabecula'],wrong:['pmf','lpl','Hairy cell leukemia','Metastatic carcinoma'],alone:true},
+    quiz:{tells:'mast',ask:['spindled-mast-cells','mast-cell-trabecula'],wrong:['pmf','lpl','Hairy cell leukemia','Metastatic carcinoma'],alone:true,
+      history:'A 48-year-old woman has spells of flushing and dizziness, and small brown spots on her skin.'},
     stops:[
       {id:'mast-cell-aggregates',t:"Multifocal marrow aggregates",site:"Systemic mastocytosis",x:123.684,y:857.73,w:4900,pl:0,
         s:"In the left ilium, look for several purple foci where the usual pattern of white fat spaces disappears. Some touch bone and others sit between the trabeculae. Switch to Tryptase to see their distribution."},

@@ -21,11 +21,17 @@ function uterineTrophoblastCases(){
         'A gestational choriocarcinoma invades the uterine wall. Look for viable trophoblast along the edges of blood and necrosis. Compare its mixed cell populations with the intermediate trophoblast lesions.'
       ][i],
       quiz:[
-        {ask:['cytology','surface'],wrong:['Endometrial carcinoma']},
-        {ask:['edge','cytology'],wrong:['Leiomyosarcoma']},
-        {ask:['glands','architecture'],wrong:['cervixscc']},
-        {tells:'nodule',ask:['endometrium','glands'],wrong:['Leiomyoma']},
-        {ask:['cytology','architecture'],wrong:['invasive-mole','Endometrial carcinoma','Leiomyosarcoma'],core:true}
+        {ask:['cytology','surface'],wrong:['Endometrial carcinoma'],
+          history:'A 30-year-old woman has a curettage for bleeding after a miscarriage.'},
+        {ask:['edge','cytology'],wrong:['Leiomyosarcoma'],
+          history:'A 34-year-old woman has irregular bleeding two years after a normal delivery. Her hCG is slightly raised.'},
+        {ask:['glands','architecture'],wrong:['cervixscc'],
+          history:'A 38-year-old woman has irregular bleeding five years after her last pregnancy. Ultrasound shows a mass in the uterus.'},
+        {tells:'nodule',ask:['endometrium','glands'],wrong:['Leiomyoma'],
+          history:'A 36-year-old woman has a hysterectomy for heavy periods. This tiny, firm area was found by chance.'},
+        {ask:['cytology','architecture'],wrong:['invasive-mole','Endometrial carcinoma','Leiomyosarcoma'],core:true,
+          history:'A 26-year-old woman coughs up blood and has vaginal bleeding three months after a delivery. Her hCG is very high.',
+          click:[{at:'cytology',xy:[-21.2816,851.1913],find:'a syncytiotrophoblast',parts:['Choriocarcinoma · syncytiotrophoblast'],clue:'Look for dark pink cytoplasm with many nuclei and no borders between cells.',core:true}]}
       ][i],
       stops:[
         {id:'uterine-wall',t:'Uterine wall',site:'Uterus',x:-19.5,y:849.6,w:37400,h:32900,pl:1,

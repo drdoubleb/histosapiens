@@ -2,7 +2,10 @@ register([
   {id:'myxoma',name:'Cardiac myxoma',short:'Myxoma',detail:'Left atrium',type:'Tumors',system:'Cardiovascular',
     aliases:'heart atrial myxoma left atrial mass benign cardiac tumor tumour perivascular lepidic cells myxoid stroma',
     summary:'A benign tumor projects into the left atrium on a stalk. Most cardiac myxomas arise near the fossa ovalis on the interatrial septum. This section shows the medial atrial wall. The fossa itself is outside the section.',
-    quiz:{ask:['myxoid-matrix','lepidic-cuff','atrial-mass'],wrong:['pfe','Mural thrombus','Cardiac rhabdomyoma','Angiosarcoma'],core:true},
+    quiz:{ask:['myxoid-matrix','lepidic-cuff','atrial-mass'],wrong:['pfe','Mural thrombus','Cardiac rhabdomyoma','Angiosarcoma'],core:true,
+      history:'A 52-year-old woman has fainting spells and becomes breathless when she changes position. Echocardiography shows a mass in the left atrium.',
+      click:[
+        {at:'hemosiderin',find:'hemosiderin',parts:['Cardiac myxoma · hemosiderin','Cardiac myxoma · siderophage'],clue:'Look for coarse, golden-brown granules inside cells.',core:true}]},
     stops:[
       {id:'atrial-mass',t:"Left atrial mass",site:"Myxoma",x:39.5,y:424,w:30000,pl:0,
         s:"Trace the lobulated outline of the pale mass in the blood pool. Follow its narrow stalk down and to the left to find the point of attachment. The mitral inlet remains open below."},

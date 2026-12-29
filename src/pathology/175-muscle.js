@@ -13,7 +13,10 @@ register([
     compareGroup:'muscle',compareLabel:'PM',stains:['cd8','mhc1','cox-sdh','gomori'],
     aliases:'PM inflammatory myopathy myositis endomysial inflammation CD8 T cells MHC class I HLA-ABC HLA partial invasion non-necrotic fibers muscle biopsy',
     summary:'T cells surround and invade muscle fibers that are not necrotic. Polymyositis is now an uncommon diagnosis, made after its mimics are excluded. Compare the same foci in inclusion body myositis (IBM).',
-    quiz:{ask:['fascicle','cd8'],near:['ibm'],wrong:['Rhabdomyolysis','Type II fiber atrophy'],core:true},
+    quiz:{ask:['fascicle','cd8'],near:['ibm'],wrong:['Rhabdomyolysis','Type II fiber atrophy'],core:true,
+      history:'A 47-year-old woman has had weak hips and shoulders for four months. Her CK is high.',
+      click:[
+        {at:'regenerating-fiber',find:'a regenerating fiber',reach:5,w:230,clue:'Look for a purple fiber with large, pale nuclei.'}]},
     stops:[
       {...section,t:"Muscle cut across",
         s:"Small bluish foci lie within the fascicles, and the pale septa between them are clear. In dermatomyositis (DM) it is the other way around. The outer thigh is a common site for a muscle biopsy."},
@@ -36,7 +39,10 @@ register([
     compareGroup:'muscle',compareLabel:'DM',stains:['mxa','c5b9','mhc1'],
     aliases:'DM inflammatory myopathy myositis perifascicular atrophy PFA MxA myxovirus resistance interferon C5b-9 membrane attack complex MAC capillary loss perivascular inflammation Gottron heliotrope holster sign shawl interface dermatitis rash muscle biopsy',
     summary:'Small fibers line the edges of the fascicles, and lymphocytes gather around the vessels between them. MxA marks the affected fibers. The skin of the same thigh shows an interface dermatitis.',
-    quiz:{ask:['fascicle','atrophic-fibers','mxa'],wrong:['Rhabdomyolysis','Type II fiber atrophy'],core:true},
+    quiz:{ask:['fascicle','atrophic-fibers','mxa'],wrong:['Rhabdomyolysis','Type II fiber atrophy'],core:true,
+      history:'A 52-year-old woman finds it hard to climb stairs. She also has a new rash.',
+      click:[
+        {at:'atrophic-fibers',xy:[85.2657,71.3453],find:'a perifascicular atrophic fiber',parts:['Perifascicular atrophic fiber'],clue:'Look at the small fibers along the edge of a bundle.',core:true}]},
     stops:[
       {...section,t:"Muscle cut across",
         s:"A purple rim runs along the edges of many fascicles. The septa between them are pale and loose, with dark clusters around the vessels. The centers of the fascicles look normal."},
@@ -65,7 +71,10 @@ register([
     compareGroup:'muscle',compareLabel:'IBM',stains:['gomori','p62','cd8','mhc1','cox-sdh'],
     aliases:'IBM sIBM sporadic inclusion body myositis inflammatory myopathy rimmed vacuoles p62 TDP-43 protein aggregates quadriceps finger flexors COX-negative fibers CD8 muscle biopsy',
     summary:'The T cells behave as in polymyositis, but fibers also contain rimmed vacuoles and protein aggregates, and some have lost COX. It typically weakens the quadriceps and finger flexors after the age of 45 and responds poorly to immunosuppression.',
-    quiz:{ask:['rimmed-vacuole','trichrome'],wrong:['Rhabdomyolysis','Type II fiber atrophy'],core:true},
+    quiz:{ask:['rimmed-vacuole','trichrome'],wrong:['Rhabdomyolysis','Type II fiber atrophy'],core:true,
+      history:'A 69-year-old man has slowly become weaker over five years. He often falls and has trouble gripping.',
+      click:[
+        {at:'rimmed-vacuole',xy:[84.4539,71.5559],find:'a rimmed vacuole',w:260,clue:'Look for a clear space with a granular purple border inside a fiber.',core:true}]},
     stops:[
       {...section,t:"Muscle cut across",
         s:"The foci lie where they do in polymyositis. White fat cells have replaced fibers along some septa, a sign of long-standing disease."},
@@ -93,7 +102,10 @@ register([
     aliases:'ragged red fibers RRF ragged red fibres MERRF myoclonic epilepsy MELAS CPEO Kearns-Sayre KSS mitochondrial disease mtDNA deletion COX-negative ragged blue fibers Gomori trichrome SDH muscle biopsy',
     summary:'Ragged red fibers are packed with abnormal mitochondria. They stain red on trichrome and, when COX is missing, blue on COX–SDH. The pattern shown here occurs in MERRF and in disorders with deletions of mitochondrial DNA.',
     quiz:{clue:'Thick red crescents lie beneath the membrane of this fiber. Red strands run inward between its myofibrils.',
-      ask:['ragged-red-fiber','trichrome','cox-sdh'],wrong:['Rhabdomyolysis','Type II fiber atrophy'],core:true},
+      ask:['ragged-red-fiber','trichrome','cox-sdh'],wrong:['Rhabdomyolysis','Type II fiber atrophy'],core:true,
+      history:'A 33-year-old woman has drooping eyelids and tires quickly when she exercises.',
+      click:[
+        {at:'trichrome',xy:[84.5706,71.5412],find:'a ragged red fiber',parts:['Ragged red fiber','Subsarcolemmal mitochondria'],clue:'Look for a fiber with an irregular red edge.',core:true}]},
     stops:[
       {...section,t:"Muscle cut across",
         s:"At this power the muscle looks normal. The fascicles keep their size and there is no infiltrate. Go closer, or change the stain, to find the abnormal fibers."},
@@ -114,7 +126,11 @@ register([
     compareGroup:'muscle',compareLabel:'DMD',stains:['dystrophin','spectrin'],
     aliases:'DMD Duchenne Becker dystrophinopathy muscular dystrophy dystrophin loss revertant fibers spectrin endomysial fibrosis fatty replacement hypercontracted fibers necrosis regeneration X-linked muscle biopsy',
     summary:'Without dystrophin the fibers die and regenerate in groups until collagen and fat replace them. The disease affects boys. This example shows an advanced stage in the adult-sized muscle that all six cases share.',
-    quiz:{ask:['fascicle','dystrophin','fibrosis'],wrong:['Rhabdomyolysis','Type II fiber atrophy'],core:true},
+    quiz:{ask:['fascicle','dystrophin','fibrosis'],wrong:['Rhabdomyolysis','Type II fiber atrophy'],core:true,
+      stains:[],
+      history:'A 10-year-old boy has become weaker since he was four and now has trouble walking.',
+      click:[
+        {at:'hypercontracted-fiber',find:'a hypercontracted fiber',clue:'Look for a large, round, dark pink fiber.'}]},
     stops:[
       {...section,t:"Muscle cut across",
         s:"Large pale areas of fat interrupt the fascicles, and broad bands of collagen separate the fibers that remain. Compare the closely packed fascicles of Normal."},
@@ -140,8 +156,13 @@ register([
     aliases:'ALS amyotrophic lateral sclerosis motor neuron disease Lou Gehrig denervation atrophy grouped atrophy group atrophy fiber type grouping angular fibers target fibers nuclear clumps Bunina body corticospinal tract anterior horn cells muscle biopsy',
     summary:'Amyotrophic lateral sclerosis (ALS) destroys motor neurons. In the muscle, the fibers of a lost neuron waste together. Follow the cause on the same slide in the ventral horns and corticospinal tracts.',
     quiz:[
-      {answer:'Neurogenic atrophy',tells:'atrophy',ask:['fascicle','atrophic-group','fiber-type-grouping'],wrong:['Rhabdomyolysis','Type II fiber atrophy'],core:true},
-      {answer:'Amyotrophic lateral sclerosis',ask:['corticospinal-tracts','bunina-body'],wrong:['Multiple sclerosis','Poliomyelitis','Subacute combined degeneration','Tabes dorsalis'],area:'Nervous',alone:true,core:true}],
+      {answer:'Neurogenic atrophy',tells:'atrophy',ask:['fascicle','atrophic-group','fiber-type-grouping'],wrong:['Rhabdomyolysis','Type II fiber atrophy'],core:true,
+        history:'A 58-year-old man has weakness, twitching and thinning of his thighs.',
+        click:[
+          {at:'atrophic-group',xy:[85.1403,71.4767],find:'a group of atrophic fibers',w:1700,parts:['Angular atrophic fiber','Nuclear clump'],clue:'Look for many small fibers side by side, next to fibers of normal size.',core:true},
+          {at:'target-fibers',find:'a target fiber',parts:['Target fiber','Core of a target fiber'],w:560,clue:'Look for a pale center with a dark ring around it.'}]},
+      {answer:'Amyotrophic lateral sclerosis',ask:['corticospinal-tracts','bunina-body'],wrong:['Multiple sclerosis','Poliomyelitis','Subacute combined degeneration','Tabes dorsalis'],area:'Nervous',alone:true,core:true,
+        history:'A 58-year-old man has become steadily weaker over two years. His tongue twitches, and his reflexes are brisk.'}],
     stops:[
       {...section,t:"Muscle cut across",
         s:"Faint, bluish patches lie within some fascicles. Each is a group of wasted fibers. The septa and the remaining fibers look normal, and there is no infiltrate."},

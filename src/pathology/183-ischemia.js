@@ -5,7 +5,10 @@ register([
     compareGroup:'brain-ischemia',compareLabel:'Acute',
     aliases:'stroke ischemic stroke brain infarct infarction CVA cerebrovascular accident MCA middle cerebral artery M2 occlusion thromboembolism embolus embolism carotid plaque rupture ruptured cap thrombus thrombosis lines of Zahn red neurons eosinophilic neurons neutrophils edema pallor brain swelling effaced sulci sulcal effacement flattened gyri',
     summary:'A piece of clot from a ruptured carotid plaque has blocked a branch of the left middle cerebral artery. After about two days the tissue beyond it is dead, pale and swollen. Follow the clot from the neck to the brain, then compare the later stages.',
-    quiz:{ask:['neutrophils'],wrong:['subacute-infarct','old-infarct','Cerebral abscess','gbm'],alone:true,core:true},
+    quiz:{ask:['neutrophils'],wrong:['subacute-infarct','old-infarct','Cerebral abscess','gbm'],alone:true,core:true,
+      history:'A 72-year-old man suddenly lost his speech and the use of his right arm. This tissue is from his autopsy.',
+      click:[
+        {at:'red-neurons',xy:[63.099,76.668],find:'a red neuron',parts:['Eosinophilic neuron'],clue:'Look for a shrunken, bright pink cell body with a dark nucleus.',core:true}]},
     stops:[
       {id:'territory',t:"Territory of the blocked artery",site:"Infarct",x:58,y:76,w:66000,pl:0,at:[60.5,70],
         s:"The gyri in the middle of the view are pale and swollen, and the sulci between them are slits. Gray and white matter are hard to tell apart. The blocked artery lies in the lateral fissure. The deep nuclei on the left are spared."},
@@ -32,7 +35,11 @@ register([
     compareGroup:'brain-ischemia',compareLabel:'Subacute',
     aliases:'stroke healing organizing infarct infarction liquefactive necrosis liquefaction gitter cells foamy macrophages foam cells CD163 gemistocytes gemistocytic reactive astrocytes gliosis neovascularization capillary proliferation organizing embolus MCA',
     summary:'About three weeks after the stroke, macrophages are clearing the dead tissue. New capillaries grow in, and astrocytes enlarge around the edge.',
-    quiz:{ask:['macrophages','cortex'],wrong:['acute-infarct','old-infarct','Cerebral abscess','gbm'],alone:true,core:true},
+    quiz:{ask:['macrophages','cortex'],wrong:['acute-infarct','old-infarct','Cerebral abscess','gbm'],alone:true,core:true,
+      history:'A 75-year-old woman suddenly lost her speech and the use of her right arm. This tissue is from her autopsy.',
+      click:[
+        {at:'macrophages',xy:[62.5965,75.9913],find:'a foamy macrophage',parts:['Subacute infarct · foamy macrophage'],clue:'Look for a round cell with bubbly cytoplasm.',core:true},
+        {at:'reactive-astrocytes',xy:[39.912,71.966],find:'a reactive astrocyte',parts:['Subacute infarct · reactive astrocyte'],clue:'Look for a star-shaped cell with plump pink cytoplasm.',core:true}]},
     stops:[
       {id:'territory',t:"Softened territory",site:"Infarct",x:58,y:76,w:66000,pl:0,at:[60.5,70],
         s:"The gyri keep their outlines, but gray and white matter have merged into one pale, soft mass. The border with healthy brain is sharp."},
@@ -53,7 +60,8 @@ register([
     compareGroup:'brain-ischemia',compareLabel:'Old',
     aliases:'stroke remote infarct infarction cystic cavity encephalomalacia liquefactive necrosis glial scar gliosis hemosiderin recanalized recanalization embolus MCA',
     summary:'Years after the stroke the macrophages have left a cavity. Strands with small vessels cross it, and astrocytes have built a scar around it.',
-    quiz:{ask:['cortex','spared-layer'],wrong:['acute-infarct','subacute-infarct','Cerebral abscess','alzheimers'],alone:true,core:true},
+    quiz:{ask:['cortex','spared-layer'],wrong:['acute-infarct','subacute-infarct','Cerebral abscess','alzheimers'],alone:true,core:true,
+      history:'An 81-year-old man dies of pneumonia. His speech was impaired, and his right arm was weak.'},
     stops:[
       {id:'territory',t:"Cystic cavity",site:"Infarct",x:58,y:76,w:66000,pl:0,at:[60.5,70],
         s:"The infarct has become a space filled with fluid and crossed by fine strands. Thin shells of cortex still outline the sulci. The shrinkage of the hemisphere is left out here."},
@@ -72,7 +80,10 @@ register([
     compareGroup:'brain-ischemia',compareLabel:'Global',
     aliases:'HIE hypoxic ischemic encephalopathy anoxic brain injury anoxia hypoxia cardiac arrest resuscitation accident trauma shock drowning hippocampus CA1 Sommer sector selective neuronal necrosis vulnerability red neurons eosinophilic neurons laminar necrosis border zone watershed Purkinje',
     summary:'After an accident the heart stopped, and blood failed to reach the brain for several minutes. The patient lived about a week. The most vulnerable neurons are lost: CA1 of the hippocampus, the middle layers of the cortex and the Purkinje cells.',
-    quiz:{answer:'Global hypoxic–ischemic injury',near:['acute-infarct'],ask:['ca2-border'],wrong:['alzheimers','Hippocampal sclerosis','Herpes simplex encephalitis','Wernicke encephalopathy'],alone:true,core:true},
+    quiz:{answer:'Global hypoxic–ischemic injury',near:['acute-infarct'],ask:['ca2-border'],wrong:['alzheimers','Hippocampal sclerosis','Herpes simplex encephalitis','Wernicke encephalopathy'],alone:true,core:true,
+      history:'A 54-year-old man dies after a week in a coma.',
+      click:[
+        {at:'purkinje-cells',find:'a dying Purkinje cell',clue:'Look for a shrunken, bright pink cell just above the crowded small nuclei.',core:true}]},
     stops:[
       {id:'ca1',t:"CA1 of the hippocampus",site:"Hippocampus",x:29.63,y:102.37,w:11400,pl:0,
         s:"Follow the band of pyramidal cells. It is purple in the upper limb and pink in the lower. The pink part is CA1, the region most sensitive to a loss of blood flow."},

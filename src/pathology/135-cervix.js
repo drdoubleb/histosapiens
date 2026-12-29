@@ -18,7 +18,9 @@ register([
   cervicalCase('cin1','CIN1','CIN1 · Low-grade squamous intraepithelial lesion (LSIL)',
     'CIN 1 CIN I cervical intraepithelial neoplasia mild dysplasia koilocytosis',
     'CIN1 can result from low-risk or high-risk HPV. This example shows a productive high-risk HPV infection with preserved squamous maturation. Most CIN1 lesions regress.',
-    {answer:'Low-grade squamous intraepithelial lesion (CIN1)',ask:['surface','maturation'],wrong:['Squamous metaplasia','Endocervical adenocarcinoma in situ','Atrophy'],core:true},[
+    {answer:'Low-grade squamous intraepithelial lesion (CIN1)',ask:['surface','maturation'],wrong:['Squamous metaplasia','Endocervical adenocarcinoma in situ','Atrophy'],core:true,
+      history:'A 24-year-old woman has a mildly abnormal Pap test. Colposcopy shows a faint white area on the cervix.',
+      click:[{at:'surface',find:'a binucleate koilocyte',clue:'Look for two nuclei that share one clear halo.',core:true}]},[
       ['CIN1 at the external os','The cervical canal opens into the vagina between the two rounded lips. Follow the squamous lining on the left from the last endocervical gland around the anterior lip. Compare the opposite lip.'],
       ['Lower third atypia','Start at the pink stroma above. Crowded cells with dark nuclei occupy the lower third. Follow them downward as the cells gain cytoplasm and flatten. Scattered cells near the surface have clear halos.'],
       ['Koilocytes','Look for sharply outlined clear spaces around enlarged, irregular dark nuclei. A dense rim of cytoplasm surrounds each halo. Some cells have two nuclei.'],
@@ -30,7 +32,8 @@ register([
   cervicalCase('cin3','CIN3','CIN3 · High-grade squamous intraepithelial lesion (HSIL)',
     'CIN 3 CIN III cervical intraepithelial neoplasia severe dysplasia carcinoma in situ',
     'HSIL usually reflects a transforming high-risk HPV infection. In this CIN3, atypia extends through nearly the full thickness of the lining. Compare the preserved maturation in CIN1.',
-    {answer:'High-grade squamous intraepithelial lesion (CIN3)',ask:['maturation','surface'],wrong:['Squamous metaplasia','Endocervical adenocarcinoma in situ','Endocervical polyp'],core:true},[
+    {answer:'High-grade squamous intraepithelial lesion (CIN3)',ask:['maturation','surface'],wrong:['Squamous metaplasia','Endocervical adenocarcinoma in situ','Endocervical polyp'],core:true,
+      history:'A 33-year-old woman has an abnormal Pap test. Her HPV 16 test is positive.'},[
       ['CIN3 at the external os','Find the dark band around the left lip of the cervix beside the opening of the canal. Compare the paler squamous lining on the opposite lip and the glands higher in the canal.'],
       ['Full-thickness atypia','Crowded cells with little cytoplasm extend from the wavy base above to the surface below. Switch to CIN1 and compare the upper two thirds.'],
       ['Loss of maturation','Dark irregular nuclei remain large relative to the scant cytoplasm even near the surface. Look for dark bars and clumps of condensed chromosomes in dividing cells well above the basal layer.'],
@@ -43,7 +46,9 @@ register([
     'cervix SCC cervical SCC cervical cancer HPV-associated nonkeratinizing stromal invasion desmoplasia',
     'An HPV-associated squamous cell carcinoma (SCC) invades the anterior cervical lip beneath a high-grade surface lesion. Compare the same field in CIN3 to locate the original epithelial base.',
     {answer:'Squamous cell carcinoma',clue:'The surface faces down. Irregular cords extend up from the base of the lining into fibrous stroma.',tells:'hsil',
-     ask:['interface','invasive-front'],wrong:['Endocervical adenocarcinoma','Endocervical polyp','Squamous metaplasia'],core:true},[
+     ask:['interface','invasive-front'],wrong:['Endocervical adenocarcinoma','Endocervical polyp','Squamous metaplasia'],core:true,
+      history:'A 46-year-old woman bleeds after intercourse. Her last Pap test was 15 years ago.',
+      click:[{at:'invasive-front',xy:[-11.2159,882.5009],find:'an invasive nest',w:1800,clue:'Look for an irregular island of dark cells in the stroma, with lymphocytes around it.',core:true}]},[
       ['Invasive cervical SCC','On the left of the canal, dark tongues extend from the squamous lining into the pink stroma of the anterior lip. Compare the uninvolved lip on the right.'],
       ['From HSIL to invasion','The surface faces down. A high-grade squamous intraepithelial lesion (HSIL) covers the tumor. Follow the irregular cords upward into stroma and switch to CIN3 to locate the original boundary.'],
       ['High-grade surface component','These crowded surface cells resemble their counterparts in CIN3. To establish invasion, follow the lesion into the underlying stroma.'],

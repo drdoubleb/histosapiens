@@ -2,7 +2,10 @@ register([
   {id:'lch',name:'Langerhans cell histiocytosis',short:'LCH',type:'Tumors',system:'Blood & marrow',compareGroup:'histiocytoses',compareLabel:'LCH',stains:histioPanel,
     aliases:'LCH histiocytosis X eosinophilic granuloma Langerhans cells skull lytic bone lesion Birbeck granules langerin CD207 CD1a S100 BRAF histiocytic neoplasm',
     summary:'A lytic lesion in the left parietal bone is one site of multisystem disease. Look for grooved nuclei and eosinophils there, then find the same cells in a cervical node and the skin.',
-    quiz:{ask:['grooved-nuclei','eosinophilic-abscess'],wrong:['Osteomyelitis','myeloma','Ewing sarcoma','Metastatic carcinoma'],core:true},
+    quiz:{ask:['grooved-nuclei','eosinophilic-abscess'],wrong:['Osteomyelitis','myeloma','Ewing sarcoma','Metastatic carcinoma'],core:true,
+      history:'A 29-year-old man has a tender spot on the left side of his head. Imaging shows a punched-out hole in the skull.',
+      click:[
+        {at:'grooved-nuclei',xy:[24.6001,7.8955],find:'an eosinophil',w:220,parts:['Eosinophil'],clue:'Look for bright pink granules around a nucleus with two lobes.',core:true}]},
     stops:[
       {id:'skull-lesion',t:"Skull lesion",site:"Left parietal bone",x:23.5,y:7.8,w:19000,pl:0,
         s:"A lilac infiltrate replaces the full thickness of the parietal bone. Its margin is ragged. The gap in the outer table is wider than the gap in the inner table, which gives a beveled edge on imaging."},
@@ -30,7 +33,10 @@ register([
   {id:'ecd',name:'Erdheim–Chester disease',short:'ECD',type:'Tumors',system:'Blood & marrow',compareGroup:'histiocytoses',compareLabel:'ECD',stains:histioPanel,
     aliases:'ECD Erdheim Chester non-Langerhans cell histiocytosis Touton giant cell foamy histiocytes xanthogranuloma osteosclerosis femur tibia hairy kidney coated aorta retroperitoneal fibrosis BRAF CD163 histiocytic neoplasm',
     summary:'Bone pain about both knees led to imaging that also showed tissue around the kidneys and aorta. Follow the same foamy histiocytes and fibrosis through bone, retroperitoneum and skin.',
-    quiz:{ask:['touton-cell','osteosclerosis','foamy-histiocytes:he'],wrong:['Osteomyelitis','Gaucher disease','Metastatic carcinoma']},
+    quiz:{ask:['touton-cell','osteosclerosis','foamy-histiocytes:he'],wrong:['Osteomyelitis','Gaucher disease','Metastatic carcinoma'],
+      history:'A 57-year-old man has had pain around both knees for a year. X-rays show dense bone at both sites.',
+      click:[
+        {at:'touton-cell',find:'a Touton giant cell',clue:'Look for a wreath of nuclei with pink cytoplasm inside it and foamy cytoplasm outside.'}]},
     stops:[
       {id:'knees',t:"Symmetric bone lesions",site:"Both knees",x:0,y:1245,w:310000,pl:0,
         s:"Dense pink tissue replaces the marrow on both sides of each knee. It affects the ends of the femoral and tibial shafts and spares the bone next to the joints."},
@@ -56,7 +62,10 @@ register([
   {id:'rdd',name:'Rosai–Dorfman disease',short:'RDD',type:'Tumors',system:'Blood & marrow',compareGroup:'histiocytoses',compareLabel:'RDD',stains:histioPanel,
     aliases:'RDD Rosai Dorfman Destombes sinus histiocytosis with massive lymphadenopathy SHML emperipolesis S100 plasma cells dura meningioma mimic histiocytic neoplasm',
     summary:'Bulky, painless nodes on both sides of the neck accompany a dural mass. Look for very large pale histiocytes with intact lymphocytes in their cytoplasm.',
-    quiz:{ask:['emperipolesis','sinus'],wrong:['Kikuchi disease','reactive','chl','Hemophagocytic lymphohistiocytosis']},
+    quiz:{ask:['emperipolesis','sinus'],wrong:['Kikuchi disease','reactive','chl','Hemophagocytic lymphohistiocytosis'],
+      history:'A 22-year-old man has a low fever and large, painless lymph nodes on both sides of his neck.',
+      click:[
+        {at:'emperipolesis',find:'a lymphocyte inside a histiocyte',parts:['Rosai–Dorfman disease · engulfed lymphocyte','Rosai–Dorfman disease · emperipolesis'],clue:'Look for small dark nuclei, each in a clear halo, within a very large pale cell.'}]},
     stops:[
       {id:'neck-nodes',t:"Bilateral neck nodes",site:"Neck",x:0,y:232,w:150000,pl:0,
         s:"Pale, mottled nodes bulge toward the skin on both sides of the upper neck. Smaller affected nodes lie lower along the jugular veins."},

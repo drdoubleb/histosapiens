@@ -2,7 +2,12 @@ register([
   {id:'gbm',name:'Glioblastoma',short:'Glioblastoma',type:'Tumors',system:'Nervous',
     aliases:'GBM glioblastoma multiforme diffuse glioma high grade astrocytic brain cancer cerebrum cerebral hemisphere butterfly glioma corpus callosum necrosis pseudopalisading microvascular proliferation',
     summary:'This adult diffuse glioma crosses the corpus callosum and shows necrosis and microvascular proliferation. Molecular testing is needed to establish IDH status and the integrated diagnosis.',
-    quiz:{near:['Primary CNS lymphoma'],ask:['pseudopalisading','microvascular-proliferation','butterfly-glioma'],wrong:['Oligodendroglioma','meningioma','Pilocytic astrocytoma','Metastatic carcinoma'],core:true},
+    quiz:{near:['Primary CNS lymphoma'],ask:['pseudopalisading','microvascular-proliferation','butterfly-glioma'],wrong:['Oligodendroglioma','meningioma','Pilocytic astrocytoma','Metastatic carcinoma'],core:true,
+      history:'A 61-year-old man has had headaches and a change in personality for six weeks. MRI shows a mass that crosses the midline.',
+      click:[
+        {at:'geographic-necrosis',find:'necrosis',clue:'Look for a pink area that has lost its living nuclei.',core:true},
+        {at:'microvascular-proliferation',find:'microvascular proliferation',w:380,clue:'Look for a tuft of small channels crowded with nuclei.',core:true},
+        {at:'pleomorphism-and-mitosis',find:'a mitotic figure',clue:'Look for dark, condensed chromosomes with no nuclear membrane.',core:true}]},
     stops:[
       {id:'butterfly-glioma',t:"Butterfly glioma",x:-2,y:58.2,w:96200,h:62500,pl:0,
         s:"Trace the dark tumor from the right hemisphere, on your left, through the corpus callosum to a smaller mass in the opposite hemisphere."},
@@ -28,7 +33,10 @@ register([
   {id:'med',name:'Medulloblastoma',short:'Medulloblastoma',type:'Tumors',system:'Nervous',detail:'Classic histology',
     aliases:'embryonal brain tumor posterior fossa cerebellum cerebellar vermis fourth ventricle small round blue cells Homer Wright rosettes neuropil',
     summary:'This midline cerebellar tumor shows classic medulloblastoma histology. Assigning a molecular group requires additional testing.',
-    quiz:{ask:['homer-wright-rosette','small-blue-cells'],wrong:['Pilocytic astrocytoma','ependymoma','hemangioblastoma','meningioma'],core:true},
+    quiz:{ask:['homer-wright-rosette','small-blue-cells'],wrong:['Pilocytic astrocytoma','ependymoma','hemangioblastoma','meningioma'],core:true,
+      history:'A 7-year-old boy has morning headaches, vomiting and an unsteady gait.',
+      click:[
+        {at:'homer-wright-rosette',find:'a Homer Wright rosette',clue:'Look for a ring of nuclei around a small area of pink fibrils. It has no lumen.',core:true}]},
     stops:[
       {id:'cerebellar-vermis',t:"Cerebellar vermis",site:"Medulloblastoma",x:39.5,y:126.8,w:65400,pl:1,
         s:"A dark mass replaces the center of the vermis. Follow the preserved folds of cerebellar cortex around its posterior edge on the right."},
@@ -48,7 +56,10 @@ register([
   {id:'dnmb',name:'Desmoplastic/nodular medulloblastoma',short:'Nodular medulloblastoma',type:'Tumors',system:'Nervous',stains:['reticulin'],
     aliases:'DNMB DMB nodular desmoplastic medulloblastoma pale islands cerebellar hemisphere neuropil reticulin SHH sonic hedgehog',
     summary:'Pale nodules of differentiating tumor cells interrupt a dense population of primitive cells. This histologic pattern is strongly associated with SHH activation. Molecular testing establishes the group.',
-    quiz:{accept:['med'],ask:['pale-islands','internodular-reticulin'],wrong:['Pilocytic astrocytoma','ependymoma','hemangioblastoma','lhermitte']},
+    quiz:{accept:['med'],ask:['pale-islands','internodular-reticulin'],wrong:['Pilocytic astrocytoma','ependymoma','hemangioblastoma','lhermitte'],
+      history:'A 24-year-old man has headaches and a clumsy right hand. MRI shows a mass in the right cerebellar hemisphere.',
+      click:[
+        {at:'pale-islands',xy:[-37.8684,125.9543],find:'a pale nodule',parts:['Nodular medulloblastoma · pale nodule','Nodular medulloblastoma · differentiating cell'],clue:'Look for a rounded, lighter island in the dark tumor.'}]},
     stops:[
       {id:'hemispheric-mass',t:"Right cerebellar hemisphere",site:"Nodular medulloblastoma",x:-38,y:126,w:37600,h:32000,pl:0,
         s:"A lobulated mass displaces the folds of the right cerebellar hemisphere. Zoom in to find pale islands within the dark tumor."},

@@ -3,7 +3,8 @@ register([
     stains:['chga'],
     aliases:'pancreatic neuroendocrine tumor tumour PanNET pNET well differentiated MEN1 multiple endocrine neoplasia type 1 islet cell tumor microadenoma salt and pepper chromatin chromogranin A CgA',
     summary:'Three well-differentiated neuroendocrine tumors lie in the pancreatic body. Multiple tumors can occur in MEN1. Their appearance alone cannot establish hormone secretion or grade.',
-    quiz:{answer:'Well-differentiated neuroendocrine tumor',ask:['organoid-nests','stippled-chromatin'],wrong:['pdac','Acinar cell carcinoma','Solid pseudopapillary neoplasm','serous-cystadenoma'],core:true},
+    quiz:{answer:'Well-differentiated neuroendocrine tumor',ask:['organoid-nests','stippled-chromatin'],wrong:['pdac','Acinar cell carcinoma','Solid pseudopapillary neoplasm','serous-cystadenoma'],core:true,
+      history:'A 50-year-old woman has three small masses in the pancreas, found by chance on CT.'},
     stops:[
       {id:'pancreatic-nodules',t:'Multiple pancreatic nodules',site:'Pancreatic neuroendocrine tumors',x:24.856,y:693.8569,w:31100,h:26600,pl:0,
         s:'Find the large nodule above the open pancreatic duct, a second below it to the right and a much smaller focus on the left. All three lie within the gland.'},

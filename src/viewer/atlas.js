@@ -275,7 +275,7 @@ function previewAt(x,y){
   if(labelsOn)previewTimer=setTimeout(()=>{previewReady=true;where()},150)
 }
 function pinAt(x,y){
-  if(asking)return;
+  if(asking)return quiz.click(x,y);
   const p=slidePoint(x,y);
   if(spot&&Math.hypot(p[0]-spot[0],p[1]-spot[1])<=5*view.s){clearInspection();return}
   spot=p;where(true)

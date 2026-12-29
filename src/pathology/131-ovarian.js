@@ -45,7 +45,8 @@ register([
   ovCase({id:'ov-serous',name:'Ovarian serous cystadenoma',short:'Serous cystadenoma',compareLabel:'Serous',stains:['p53'],
     aliases:'benign epithelial ovarian cyst unilocular tubal ciliated',
     summary:'Trace a single cavity around a fold in the wall. Compare its delicate ciliated lining with the branching papillae of a serous borderline tumor.',
-    quiz:{answer:'Serous cystadenoma',ask:['cyst-lining','cyst-wall'],wrong:['dermoid'],core:true}},
+    quiz:{answer:'Serous cystadenoma',ask:['cyst-lining','cyst-wall'],wrong:['dermoid'],core:true,
+      history:'A 45-year-old woman has a thin-walled cyst of the right ovary, filled with clear fluid.'}},
     'A single smooth-walled cyst bulges from the lateral pole of the ovary. Follow the short fold from the left wall. Compare the amount of preserved ovary with the larger mucinous tumor.',[
       field('cyst-wall','Smooth cyst wall',
         'Look along the upper surface of the pink fibrous wall. The thin purple line follows its gentle curves. Switch to SBT to see papillae growing into the same space.',-57.8,833,2460),
@@ -59,7 +60,8 @@ register([
   ovCase({id:'ov-mucinous',name:'Ovarian mucinous cystadenoma',short:'Mucinous cystadenoma',compareLabel:'Mucinous',stains:['p53'],
     aliases:'benign epithelial ovarian cyst multilocular mucin septa columnar',
     summary:'Follow the septa between mucin-filled spaces, then find the single row of nuclei beneath the pale mucin in each cell.',
-    quiz:{tells:'mucinous',answer:'Mucinous cystadenoma',ask:['cyst-lining','cyst-wall'],wrong:['dermoid'],core:true}},
+    quiz:{tells:'mucinous',answer:'Mucinous cystadenoma',ask:['cyst-lining','cyst-wall'],wrong:['dermoid'],core:true,
+      history:'A 42-year-old woman has a very large cyst of the right ovary with many compartments.'}},
     'The largest cysts bulge outward, giving the mass a scalloped contour. Thin septa divide it into many spaces with varying amounts of pale mucin.',[
       field('cyst-wall','Septum between locules',
         'Follow the thin purple lining along the upper edge of the pink septum. The next space below it also contains pale mucin.',-57.8,833,2460),
@@ -73,7 +75,8 @@ register([
   ovCase({id:'sbot',name:'Serous borderline tumor of the ovary',short:'Serous borderline tumor',compareLabel:'SBT',stains:['p53'],
     aliases:'SBT SBOT atypical proliferative serous tumor APST epithelial ovarian low malignant potential papillae',
     summary:'Follow a broad papilla to its smallest branches. Look for epithelial tufts and cell clusters shed into the cyst, with no destructive stromal invasion in this section.',
-    quiz:{answer:'Serous borderline tumor',ask:['branches','cyst-wall'],wrong:['dermoid']}},
+    quiz:{answer:'Serous borderline tumor',ask:['branches','cyst-wall'],wrong:['dermoid'],
+      history:'A 39-year-old woman has a cyst of the right ovary. Ultrasound shows many small projections on its inner wall.'}},
     'Branching fronds project into the cavity from opposite walls. Compare this predominantly cystic tumor with the solid and cystic high-grade serous carcinoma.',[
       field('cyst-wall','Papillary projections',
         'Follow the purple lining up and around the pink cores of the papillae. The epithelium grows toward the lumen. The underlying wall remains intact.',-57.8,833,2460),
@@ -92,18 +95,28 @@ register([
     aliases:'EnOC ovarian endometrioid adenocarcinoma endometriosis squamous morule ER estrogen receptor Napsin A',
     summary:'Compare a low-grade gland-forming carcinoma with ovarian clear cell carcinoma. Both examples have adjacent endometriosis. Look for a squamous morule in the endometrioid glands.',
     quiz:[
-      {answer:'Endometrioid carcinoma',ask:['ov-glands','morule'],wrong:['Krukenberg tumor']},
-      {answer:'Endometriosis',clue:'Macrophages with brown pigment lie in a cellular stroma, beside a single row of columnar cells and old blood.',ask:['old-blood'],wrong:['Corpus luteum cyst','ov-serous','ov-mucinous','Simple follicular cyst'],alone:true,core:true}]},
+      {answer:'Endometrioid carcinoma',ask:['ov-glands','morule'],wrong:['Krukenberg tumor'],
+        history:'A 54-year-old woman has pelvic pain and a partly solid mass in the right ovary.',
+        click:[
+          {at:'morule',find:'a squamous morule',clue:'Look for a solid whorl of spindled cells among the glands.'}]},
+      {answer:'Endometriosis',clue:'Macrophages with brown pigment lie in a cellular stroma, beside a single row of columnar cells and old blood.',ask:['old-blood'],wrong:['Corpus luteum cyst','ov-serous','ov-mucinous','Simple follicular cyst'],alone:true,core:true,
+        history:'A 33-year-old woman has painful periods and a cyst of the right ovary filled with brown fluid.'}]},
     'Broad sheets of tumor surround a smaller blood-filled cyst and extend into the body of the ovary on the right. Compare the more localized mural nodule in OCCC.',glandFields(false)),
   ovCase({id:'ov-clear',name:'Ovarian clear cell carcinoma',short:'Ovarian clear cell carcinoma',compareLabel:'OCCC',stains:['p53','er','napsin-a'],
     aliases:'OCCC clear cell adenocarcinoma of ovary ovarian endometriosis hobnail cells Napsin A ER estrogen receptor',
     summary:'Follow a tubulocystic clear cell carcinoma to an adjacent endometriotic cyst. Compare the hobnail cells, Napsin A and ER with the endometrioid example.',
-    quiz:{answer:'Clear cell carcinoma',ask:['ov-glands','ov-cells','ov-napsin'],wrong:['dysgerminoma']}},
+    quiz:{answer:'Clear cell carcinoma',ask:['ov-glands','ov-cells','ov-napsin'],wrong:['dysgerminoma'],
+      history:'A 51-year-old woman has a mass in the right ovary and a new blood clot in her leg.',
+      click:[
+        {at:'ov-cells',find:'a hobnail cell',clue:'Look for a nucleus that bulges into the lumen.'}]}},
     'A pale mural nodule projects down from one wall of a large blood-filled cyst. Trace the thin opposite wall. Select EnOC to see broader solid growth around a smaller cyst.',glandFields(true)),
   ovCase({id:'dermoid',name:'Mature cystic teratoma of the ovary',short:'Mature cystic teratoma',compareLabel:'Dermoid',
     aliases:'ovarian dermoid cyst mature teratoma benign germ cell tumor hair sebaceous glands sebum Rokitansky protuberance',
     summary:'Trace a hair follicle to the surface of this dermoid cyst. Look deeper in the mural nodule for respiratory epithelium, fat and cartilage, all mature tissues.',
-    quiz:{answer:'Mature cystic teratoma',ask:['mural-nodule','skin','deep-cyst'],wrong:['Immature teratoma','ov-mucinous','Endometriosis'],core:true}},
+    quiz:{answer:'Mature cystic teratoma',ask:['mural-nodule','skin','deep-cyst'],wrong:['Immature teratoma','ov-mucinous','Endometriosis'],core:true,
+      history:'A 24-year-old woman has sudden pelvic pain. CT shows a cyst of the right ovary that contains fat and calcium.',
+      click:[
+        {at:'cartilage',find:'cartilage',w:12600,clue:'Look for a smooth, blue-purple island in the wall.',core:true}]}},
     'A rounded cyst expands the lateral pole. Look for a nodule projecting into its lumen from the lower left and a substantial rim of remaining ovary on the right.',[
       {...field('mural-nodule','Rokitansky protuberance','Start in the fat of the mural nodule. Skin covers the upper surface. A second small cyst and a plate of cartilage lie deeper in the nodule.',-58.1,835.8,12600),h:9800},
       field('skin','Skin lining the cyst','Loose hair shafts and layers of shed keratin lie above the squamous lining. Trace a shaft to a follicle in the wall.',-57.8,833,2460),
@@ -117,7 +130,8 @@ register([
   ovCase({id:'dysgerminoma',name:'Ovarian dysgerminoma',short:'Dysgerminoma',compareLabel:'Dysgerm.',stains:['oct4','cd117','inhibin'],
     aliases:'ovary dysgerminoma malignant ovarian germ cell tumor OCT4 OCT3/4 KIT CD117',
     summary:'Compare this ovarian germ cell tumor with testicular seminoma. Both have large clear cells, lymphocytes along delicate septa and nuclear OCT3/4 staining.',
-    quiz:{answer:'Dysgerminoma',ask:['germ-cells','slct-lobules'],wrong:['yst','Diffuse large B-cell lymphoma'],core:true}},
+    quiz:{answer:'Dysgerminoma',ask:['germ-cells','slct-lobules'],wrong:['yst','Diffuse large B-cell lymphoma'],core:true,
+      history:'A 19-year-old woman has a solid mass in the right ovary. Her LDH is high.'}},
     'Broad pale lobules bulge between shallow notches in the surface of this solid mass. Follow the pink septa inward. Find the residual follicle at the lower right.',[
       ovLobules('Broad fibrous bands divide the mass into lobules. Find the finer septa within each lobule and look for small dark lymphocytes along them.'),
       ovCord('germ-cells','Large clear cells','Large nuclei with prominent nucleoli sit in abundant clear cytoplasm. Compare their size with the small dark lymphocytes.'),
@@ -129,7 +143,11 @@ register([
   ovCase({id:'agct',name:'Adult granulosa cell tumor of the ovary',short:'Granulosa cell tumor',compareLabel:'AGCT',stains:['inhibin'],
     aliases:'AGCT ovarian adult granulosa cell tumour sex cord stromal microfollicular Call Exner bodies coffee bean grooved nuclei inhibin alpha',
     summary:'Find tiny Call–Exner bodies and longitudinal nuclear grooves in an adult granulosa cell tumor. Compare its microfollicles with Sertoli cords and tubules in the Sertoli–Leydig cell tumor.',
-    quiz:{answer:'Adult granulosa cell tumor',ask:['call-exner','grooves'],wrong:['ov-endometrioid','Brenner tumor'],core:true}},
+    quiz:{answer:'Adult granulosa cell tumor',ask:['call-exner','grooves'],wrong:['ov-endometrioid','Brenner tumor'],core:true,
+      history:'A 55-year-old woman has vaginal bleeding four years after menopause. She has a mass in the right ovary and a thick endometrium.',
+      click:[
+        {at:'call-exner',find:'a Call–Exner body',reach:9,clue:'Look for a small, round, pink space ringed by nuclei.',core:true},
+        {at:'grooves',find:'a grooved nucleus',clue:'Look for a pale line along the length of a nucleus, as on a coffee bean.'}]}},
     'A compact mass expands the ovary along its long axis. Look for small cavities and a focus of hemorrhage toward the lateral edge. Compare the extent of the larger dysgerminoma.',[
       field('agct-hemorrhage','Hemorrhage and cystic spaces','The red focus on the left contains blood. Trace the surrounding solid tumor to the paler fluid-filled spaces. Higher magnification reveals much smaller microfollicles.',-52.58,843.38,7250),
       ovLobules('Fibrous septa separate densely cellular lobules. Zoom in on the tiny pale spaces among the cells.'),

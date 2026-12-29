@@ -11,7 +11,8 @@ register([
     compareGroup:'bone-density',compareLabel:'Osteoporosis',
     aliases:'bone loss fragility fracture hip spine low bone mass thin trabeculae cortical thinning',
     summary:'Less bone remains inside the same outer contour. Compare the hip and lumbar spine with Normal and with osteopetrosis, another cause of fragile bones.',
-    quiz:{ask:['trabecular-bridge','proximal-femur','vertebral-marrow'],wrong:['Paget disease of bone','Osteomyelitis','myeloma'],core:true},
+    quiz:{ask:['trabecular-bridge','proximal-femur','vertebral-marrow'],wrong:['Paget disease of bone','Osteomyelitis','myeloma'],core:true,
+      history:'A 78-year-old woman has lost 5 cm in height and breaks her wrist in a minor fall.'},
     stops:[
       {...hip,t:"Proximal femur",
         s:"Follow the neck from the femoral head into the shaft. The pale interior contains fewer pink struts than in Normal. This intact hip is susceptible to fracture."},
@@ -30,7 +31,10 @@ register([
     compareGroup:'bone-density',compareLabel:'Osteopetrosis',
     aliases:'marble bone disease Albers-Schönberg CLCN7 osteosclerosis high bone mass impaired resorption',
     summary:'In this adult example, osteoclasts are present but resorb bone poorly. Bone accumulates, yet fractures can still occur.',
-    quiz:{ask:['cartilage-core','trabecular-bridge'],wrong:['Paget disease of bone','Fibrous dysplasia','Osteoid osteoma'],core:true},
+    quiz:{ask:['cartilage-core','trabecular-bridge'],wrong:['Paget disease of bone','Fibrous dysplasia','Osteoid osteoma'],core:true,
+      history:'A 35-year-old man has had three broken bones after minor injuries. His x-rays show very dense bone.',
+      click:[
+        {at:'cartilage-core',find:'a core of calcified cartilage',clue:'Look for a purple strip that remains inside the bone.',core:true}]},
     stops:[
       {...hip,t:"Dense proximal femur",
         s:"Follow the dense pink bone from the femoral head down the neck. Switch to osteoporosis to see how differently the same bone can become fragile."},

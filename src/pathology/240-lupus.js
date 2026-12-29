@@ -3,9 +3,16 @@ register([
     aliases:'SLE lupus autoimmune nephritis Libman–Sacks mitral endocarditis interface dermatitis wire loops',
     summary:'This case combines glomerular injury, patchy inflammation of sun-exposed skin and vegetations on the mitral valve.',
     quiz:[
-      {answer:'Lupus nephritis',ask:['proliferative-nephritis','wire-loops'],wrong:['Diabetic nephropathy','Minimal change disease','Amyloidosis','Acute pyelonephritis'],area:'Urinary',core:true},
-      {answer:'Libman–Sacks endocarditis',ask:['libman-sacks-endocarditis'],wrong:['endocarditis','pfe','Myxomatous mitral valve','myxoma'],area:'Cardiovascular'},
-      {answer:'Cutaneous lupus erythematosus',near:['dermatomyositis'],ask:['nose-basal-injury','forearm-interface-dermatitis'],wrong:['psoriasis','eczema','Bullous pemphigoid','Actinic keratosis'],area:'Skin'}],
+      {answer:'Lupus nephritis',ask:['proliferative-nephritis','wire-loops'],wrong:['Diabetic nephropathy','Minimal change disease','Amyloidosis','Acute pyelonephritis'],area:'Urinary',core:true,
+        history:'A 26-year-old woman has swollen ankles, joint pain and blood in her urine.',
+        click:[
+          {at:'wire-loops',find:'a wire loop',w:210,parts:['Wire loop','Hyaline pseudothrombus'],clue:'Look for a capillary with a thick, rigid, bright pink wall.',core:true}]},
+      {answer:'Libman–Sacks endocarditis',ask:['libman-sacks-endocarditis'],wrong:['endocarditis','pfe','Myxomatous mitral valve','myxoma'],area:'Cardiovascular',
+        history:'A 33-year-old woman with joint pain has a stroke. Echocardiography shows small growths on the mitral valve.'},
+      {answer:'Cutaneous lupus erythematosus',near:['dermatomyositis'],ask:['nose-basal-injury','forearm-interface-dermatitis'],wrong:['psoriasis','eczema','Bullous pemphigoid','Actinic keratosis'],area:'Skin',
+        history:'A 26-year-old woman has a red rash on her nose and forearms. It gets worse in the sun.',
+        click:[
+          {at:'nose-basal-injury',find:'an apoptotic keratinocyte',clue:'Look for a shrunken, bright pink cell in the lowest row of the epidermis.',core:true}]}],
     stops:[
       {id:'proliferative-nephritis',t:"Proliferative lupus nephritis",site:"Lupus nephritis",x:-100.377,y:752.146,w:340,pl:0,
         s:"Compare the crowded tuft with a normal glomerulus. Extra cells narrow the capillary lumina. Many glomeruli in both kidneys are involved."},

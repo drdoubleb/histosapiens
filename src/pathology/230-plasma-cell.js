@@ -4,9 +4,14 @@ register([
     aliases:'amyloid amyloidosis cardiac heart restrictive cardiomyopathy renal kidney proteinuria liver hepatic fat pad biopsy light chain Congo red polarized polarised apple green birefringence',
     summary:'Here a small marrow plasma cell clone produces lambda light chains. Congo red reveals amyloid. Separate protein typing identified immunoglobulin light chain (AL) amyloid. Compare with Myeloma or select Both.',
     quiz:[
-      {answer:'Amyloidosis',ask:['interstitial-deposits','confluent-deposits','pericellular-deposits'],wrong:['Hypertrophic cardiomyopathy','Viral myocarditis','Healed myocardial infarct','Hemochromatosis'],area:'Cardiovascular',alone:true,core:true},
-      {answer:'Amyloidosis',ask:['renal-comparison','capillary-walls'],wrong:['Diabetic nephropathy','Membranous nephropathy','Focal segmental glomerulosclerosis','Minimal change disease'],area:'Urinary',alone:true,core:true},
-      {answer:'Amyloidosis',ask:['space-of-disse','hepatic-lobule'],wrong:['Cirrhosis','Steatotic liver disease','Hemochromatosis','Alpha-1 antitrypsin deficiency'],area:'Digestive',alone:true,core:true}],
+      {answer:'Amyloidosis',ask:['interstitial-deposits','confluent-deposits','pericellular-deposits'],wrong:['Hypertrophic cardiomyopathy','Viral myocarditis','Healed myocardial infarct','Hemochromatosis'],area:'Cardiovascular',alone:true,core:true,
+        history:'A 67-year-old man has swollen legs and breathlessness. The walls of his heart are thick, but the voltage on his ECG is low.'},
+      {answer:'Amyloidosis',ask:['renal-comparison','capillary-walls'],wrong:['Diabetic nephropathy','Membranous nephropathy','Focal segmental glomerulosclerosis','Minimal change disease'],area:'Urinary',alone:true,core:true,
+        history:'A 64-year-old woman has swollen legs and loses large amounts of protein in her urine.',
+        click:[
+          {at:'glomerular-loops',find:'amyloid in a glomerulus',w:460,parts:['Amyloid · mesangial deposit','Amyloid · capillary wall deposit'],clue:'Look for smooth, pale pink material with few nuclei.',core:true}]},
+      {answer:'Amyloidosis',ask:['space-of-disse','hepatic-lobule'],wrong:['Cirrhosis','Steatotic liver disease','Hemochromatosis','Alpha-1 antitrypsin deficiency'],area:'Digestive',alone:true,core:true,
+        history:'A 66-year-old man has fatigue and a firm, enlarged liver.'}],
     stops:[
       {id:'myocardium',stain:'congo',t:"Myocardial infiltration",site:"Cardiac amyloid",x:23,y:476,w:157000,pl:0,
         s:"Start with the ventricular walls and septum. Congo red shows how widely the deposits extend. Infiltration can stiffen the heart and impair filling."},
@@ -50,9 +55,15 @@ register([
     aliases:'MM plasma cell myeloma plasmacytosis M protein CD138 kappa lambda light chain restriction myeloma kidney cast nephropathy rouleaux osteolytic lesions punched out',
     summary:'A plasma cell neoplasm produces a monoclonal immunoglobulin and excess free lambda chains. Follow the infiltrate from marrow to eroded bone, then look for the effects of these proteins in blood and kidney.',
     quiz:[
-      {ask:['marrow-clone:he','plasma-cell'],wrong:['aml','sll','Metastatic carcinoma','aplastic'],area:'Blood & lymphoid',alone:true,core:true},
+      {ask:['marrow-clone:he','plasma-cell'],wrong:['aml','sll','Metastatic carcinoma','aplastic'],area:'Blood & lymphoid',alone:true,core:true,
+        history:'A 68-year-old man has back pain, anemia and a high calcium.',
+        click:[
+          {at:'rouleaux',find:'rouleaux',clue:'Look for red cells stacked like coins.',core:true}]},
       {answer:'Myeloma cast nephropathy',accept:['myeloma'],clue:'Dense pink material fills several distal tubules. The glomerulus to the right is spared.',
-       ask:['renal-comparison','cast-reaction'],wrong:['Acute tubular injury','Acute pyelonephritis','Diabetic nephropathy','Acute interstitial nephritis'],area:'Urinary',alone:true,core:true}],
+       ask:['renal-comparison','cast-reaction'],wrong:['Acute tubular injury','Acute pyelonephritis','Diabetic nephropathy','Acute interstitial nephritis'],area:'Urinary',alone:true,core:true,
+        history:'A 70-year-old woman with back pain has kidney failure that developed over two weeks.',
+        click:[
+          {at:'fractured-cast:he',find:'a fractured cast',w:300,parts:['Myeloma · fractured cast','Myeloma · fracture cleft'],clue:'Look for dense pink material with sharp cracks inside a tubule.',core:true}]}],
     stops:[
       {id:'marrow-clone',stain:'cd138',t:"Marrow replacement",site:"Marrow infiltrate",x:0.97475,y:198.67425,w:435,pl:0,
         s:"Sheets of plasma cells crowd out marrow fat and blood cell precursors. CD138 highlights plasma cells, including normal ones. Compare Kappa with Lambda to see the strong excess of lambda-positive cells."},

@@ -2,7 +2,10 @@ register([
   {id:'lung',name:'Lung adenocarcinoma',short:'Lung cancer',type:'Tumors',system:'Respiratory',
     aliases:'primary lung cancer invasive pulmonary adenocarcinoma NSCLC non-small cell acinar papillary lepidic',
     summary:'Follow a peripheral right upper lobe adenocarcinoma from growth along preserved air spaces to invasive glands and papillae.',
-    quiz:{ask:['acinar-growth','lepidic-growth','papillary-growth'],wrong:['Squamous cell carcinoma','Small cell carcinoma','Mesothelioma','Organizing pneumonia'],core:true},
+    quiz:{ask:['acinar-growth','lepidic-growth','papillary-growth'],wrong:['Squamous cell carcinoma','Small cell carcinoma','Mesothelioma','Organizing pneumonia'],core:true,
+      history:'A 62-year-old woman who has never smoked has a nodule in the right upper lobe of the lung.',
+      click:[
+        {at:'lepidic-growth',find:'lepidic growth',clue:'Look for tumor cells that line intact alveolar walls.'}]},
     stops:[
       {id:'right-upper-lobe-nodule',t:"Right upper lobe nodule",site:"Lung primary",x:-114,y:351.5,w:19800,pl:0,
         s:"A dense center fades into the surrounding lung. Follow the air spaces at the edge of the nodule."},
