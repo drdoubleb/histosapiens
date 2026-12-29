@@ -755,7 +755,8 @@ function buildSagittal(){
   addDiaphragm([[-73,494],[-56,512],[-30,516],[-14,528],[-6,548],[0,575],[4,600]],true);
 
   // ---- abdomen ----
-  const liv=add('Liver',SP([[-72,504],[-52,522],[-32,525],[-27,542],[-36,566],[-58,580],[-78,572],[-84,540],[-80,512]],2),0,liver);
+  // The front of the liver leaves room for the abdominal wall. The rest of its outline is measured on the grid it always had.
+  const liv=add('Liver',mkShape(crSpline([[-72,504],[-52,522],[-32,525],[-27,542],[-36,566],[-58,580],[-78,572],[-80.9,540],[-78.6,512]],true,1.2),2,0.34818905723905663,false,[-86.725892003367,500.9196218855219]),0,liver);
   // In the midline the body of the stomach lies in front, the lesser sac behind it, then the neck of the pancreas with the splenic vein on its back.
   // From the front of the aorta the coeliac trunk runs forward above the pancreas and divides: the left gastric artery rises behind the stomach to the
   // cardia, and the common hepatic and splenic arteries run out of the plane to either side. A centimetre lower the superior mesenteric artery leaves it and runs
@@ -828,7 +829,8 @@ function buildSagittal(){
    mv('Middle colic artery',-49,661,0.45,200,true);mv('Middle colic vein',-46.5,663.5,0.7,100,false);
    mv('Right gastro-omental artery',-66,658.5,0.5,220,true);mv('Right gastro-omental vein',-69.5,659,0.8,100,false);
    const ln=(x,y,rx,ry,a)=>NEW(add('Mesenteric lymph node',EL(x,y,rx,ry,a,2),0,lymphNode,{hil:[x-ry*sin(a),y+ry*cos(a),sin(a),-cos(a)]}));   // (the hilum faces the root)
-   ln(-50.5,699.5,3.2,2.2,-1.3);displaced.add(ln(-50,790,2.5,1.8,-1.9))}
+   ln(-50.5,699.5,3.2,2.2,-1.3);
+   const low=ln(-50,790,2.5,1.8,-1.9);displaced.add(low);S.loops=loops.map(l=>l[1]);S.loopNode=low}
 
   // ---- pelvis ----
   const rRect={name:'Rectum',muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:1800,cut:26,mH:0.155,mE:0.33};
@@ -1033,7 +1035,13 @@ function buildSagittal(){
   // border, where the mesentery reaches it. In front of the sacrum lies the root of the sigmoid mesocolon. The pelvic peritoneum runs from the wall
   // over the uterus and down its back into the rectouterine pouch (in the male over the bladder and into the rectovesical pouch), and up the front
   // of the rectum; below it lies extraperitoneal fat, and in the male the mesorectum behind the rectum.
-  {const cav=SP([[-76,500],[-30,518],[-8,552],[0,600],[-12,650],[-22,740],[-6,790],[10,806],[24,850],[26,885],[8,912],[-30,926],[-64,908],[-80,870],[-84,800],[-84,640],[-86,560]],2,true);
+  {const cavP=crSpline([[-76,500],[-30,518],[-8,552],[0,600],[-12,650],[-22,740],[-6,790],[10,806],[24,850],[26,885],[8,912],[-30,926],[-64,908],[-80,870],[-84,800],[-84,640],[-86,560]],true,1.2);
+   // The upper front of the cavity lies deep to the rectus abdominis. It leaves the older outline at (-84,640) and meets it again at (-76,500).
+   const at=(X,Y)=>{for(let i=0;i<cavP.length;i+=2)if(cavP[i]===X&&cavP[i+1]===Y)return i;throw new Error('outline point')},
+     top=crSpline([[-84,680],[-84,640],[-83.4,605],[-82.6,570],[-81.8,540],[-80.3,515],[-76,500],[-66,494]],false,1.2),
+     ta=top.findIndex((v,i)=>!(i&1)&&v===-84&&top[i+1]===640),tb=top.findIndex((v,i)=>!(i&1)&&v===-76&&top[i+1]===500),
+     cav=mkShape(cavP.slice(0,at(-84,640)).concat(top.slice(ta,tb)),2,1.944254911298342,true,[-92.22812606528612,492.41241610332924]);
+   abwTables(body,cav);
    const sl=(p,sex)=>{const P=crSpline(p,false,0.4),c=mkCurve(P,1.2,0.2);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
      for(let i=0;i<P.length;i+=2){x0=mn(x0,P[i]);x1=mx(x1,P[i]);y0=mn(y0,P[i+1]);y1=mx(y1,P[i+1])}c.P=P;c.bx=[x0-1,y0-1,x1+1,y1+1];if(sex!==undefined)c.sex=sex;return c};
    // Slits between two folds. Each starts and ends inside an organ or the wall; where it leaves an organ it passes through a point of that organ's
@@ -1079,10 +1087,10 @@ function buildSagittal(){
    for(const o of [utO,vgO,rcF,rcMo])o.seroAt=os.find(c=>c.sh===o.sh).m;
    // Each loop of small intestine is free in the cavity but for its mesenteric border, which faces the root of the mesentery or the way to it.
    loops.forEach(([l,o],i)=>{const cx=l[0],cy=l[1],ph=mesD[i]*PI/180,r=mx(l[2],l[3])+3;
-     os.push({sh:o.sh,T:1.55,sex:o.sex,m:(X,Y)=>sstep(0.33,0.44,abs(wrapA(atan2(Y-cy,X-cx)-ph))),bx:[cx-r,cy-r,cx+r,cy+r]})});
+     os.push({sh:o.sh,T:1.55,sex:o.sex,m:(X,Y)=>sstep(0.33,0.44,abs(wrapA(atan2(Y-cy,X-cx)-ph))),bx:[cx-r,cy-r,cx+r,cy+r],loop:o})});
    // The regions of fat, each outlined through the slits that bound it (and elsewhere inside an organ or beyond the wall).
    const P=(...a)=>{const o=[];for(const q of a){if(q.P){for(let i=0;i<q.P.length;i+=2){const j=q.rev?q.P.length-2-i:i;o.push(q.P[j],q.P[j+1])}}else o.push(q[0],q[1])}return mkShape(o,1,0.5)};
-   const rv=c=>({P:c.P,rev:true}),pc={cav},R=[],reg=(name,sh,pe,sex)=>{const o=add(name,sh,0,periF,{pc,pe,tcl:periCull});if(sex!==undefined)o.sex=sex;R.push(o);return o};
+   const rv=c=>({P:c.P,rev:true}),pc={cav,front:true},R=[],reg=(name,sh,pe,sex)=>{const o=add(name,sh,0,periF,{pc,pe,tcl:periCull});if(sex!==undefined)o.sex=sex;R.push(o);return o};
    NEW(reg('Falciform ligament',P([-100,480],[-32,480],[-32,528],[-40,545],[-50,560],[-61.6,577.5],f3,[-62.5,591],[-70,608],[-72.3,640],f2,[-100,651])));
    NEW(reg('Lesser omentum',P([-32,480],[5,480],[5,594],[-24.5,594],[-30,584],[-45,587],[-58,590.5],rv(f3),[-61.6,577.5],[-50,560],[-40,545],[-32,528])));
    NEW(reg('Retroperitoneum',P([-24.5,594],[5,594],[5,712],[-26,712],[-30,705],[-31,695],[-32.5,684],[-32,675],[-31.5,660],[-32,646],[-33.5,643],[-40,640],[-54.5,641],[-50.2,630.5],[-38.6,615.5],[-24.5,600])));
@@ -1096,7 +1104,8 @@ function buildSagittal(){
    NEW(reg('Sigmoid mesocolon',P([-14,776],[2,776],[4,800],[-4,850],rv(p7m),[-33,860],[-20,846],[-8,826],[-10,800]),undefined,1));
    reg('Mesentery',cav,(X,Y)=>mx(sstep(-58,-62,X),sstep(744,750,Y)));   // (what is left: the mesentery, in its old place in the list)
    const SL=[f2,f3,f4,s1,g1,g2,g3,g4,p5f,p7f,p5m,p7m];
-   for(const o of R){const b=[o.sh.bx0-1,o.sh.by0-1,o.sh.bx1+1,o.sh.by1+1],hit=c=>c.bx[0]<b[2]&&c.bx[2]>b[0]&&c.bx[1]<b[3]&&c.bx[3]>b[1];o.pcS=SL.filter(hit);o.pcO=os.filter(hit)}}
+   for(const o of R){const b=[o.sh.bx0-1,o.sh.by0-1,o.sh.bx1+1,o.sh.by1+1],hit=c=>c.bx[0]<b[2]&&c.bx[2]>b[0]&&c.bx[1]<b[3]&&c.bx[3]>b[1];o.pcS=SL.filter(hit);o.pcO=os.filter(hit)}
+   S.folds={os,R};addMesentericDesmoid()}
 
   addBCC();
 
@@ -1123,7 +1132,7 @@ function buildSagittal(){
    NEW(add('Longus colli',co,0,prevertebral,{bone:null,cx:0.05,sx:0.9987}));
    NEW(add('Retropharyngeal space',mk([[-17.4,127.6],[-15.6,133],[-14.7,137],[-15,142],[-14.6,153],[-14.2,165],[-14,185],[-14,205],[-13.4,220],[-12.7,235],[-11.6,245],[-10.7,255],[-10.3,261],[-8.7,270],[-7.8,280],[-7.2,290],[-6.4,303],[-5.6,312],[3,318.5],
      [4,316],[2,306],[-1.5,288],[-5,270],[-7,250],[-8.4,230],[-9,205],[-9,175],[-8,163],[-3,160],[3,158],[1.6,145],[-0.5,133],[-1,127.6]],0.6,0.25),0,retropharyngeal,{mus:[lc,ra,co]}))}
-  return finishPlane({name:'Sagittal',body,ORG,gravid:{displaced,uterus:utO},wall:sagWall,apps:[
+  return finishPlane({name:'Sagittal',body,ORG,gravid:{displaced,uterus:utO},moved:desmoidMoved(ORG),wall:sagWall,apps:[
     {sh:brS,sex:0,wall:breastWall},
     {sh:mkShape(strokeP(pen,[12,12.5,13,13.5],1),6,0.5,true),sex:1,wall:penisWall,cv:penCv},
     {sh:SP([[-58,915],[-45,917],[-35,935],[-34,960],[-43,978],[-57,981],[-69,967],[-71,941],[-66,923]],6,true,0.5),sex:1,wall:scrotalWall}],

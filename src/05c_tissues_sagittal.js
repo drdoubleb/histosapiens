@@ -1352,7 +1352,7 @@ function periF(x,y,px,d,o){
     const d0=sdf(c.sh,X,Y),q=(c.gap?c.gap(X,Y,d0):d0-(typeof c.T==='number'?c.T:c.T(X,Y)))*1000;
     if(q>R+2*PWB)continue;
     const w=c.m(X,Y);if(w<=0)continue;const v=q-PWG*w,e=abs(v)-PWB*w;if(e<best){best=e;f=v;m=w;k=1;kc=c}}
-  if(best>=R){fatLob(x,y,px);return}
+  if(best>=R){if(P.front&&dc>-0.07&&px<30&&x<-70000&&!o.pe&&abwOut(x,y,px,dc*1000))return;fatLob(x,y,px);return}   // (the front of the abdomen has no peritoneum there)
   const a=abs(f),g=PWG*m,me=(PWG+PWM)*m,B=PWB*m,e0=oE,h0=oH;
   if(px>=16){ // from far off: a line of the slit's mean tone over the fat
     const c=line(f,mx(B,px*0.5*m),px);fatLob(x,y,px);if(c<=0)return;
@@ -1376,6 +1376,9 @@ function sagWall(x,y,px,dB){
   const X=x/1000,Y=y/1000;
   if(X<-84&&Y>91&&Y<111&&sdf(bwO.sh,X,Y)<0.4){browWall(x,y,px,-dB*1000,X,Y);if(gOrg==='Skin'&&PL[1].body.hz[gSex][mn(PL[1].body.hz[0].length-1,(sarcR*4)|0)]===6)gOrg='Eyebrow';return}   // the eyebrow
   let ft=mix(6500,7000,sstep(15,45,X));ft=mix(1700,ft,sstep(215,300,Y));ft=mix(ft,5500,sstep(870,920,Y));   // (no step where one region's fat meets the next)
+  if(X<-60&&Y>ABW0&&Y<ABW1){ // the rectus abdominis in its sheath
+    ft=abwFat(X,Y);abwG=-dB*1000-2300-ft;
+    wallLayers(x,y,px,-dB*1000,X,Y,false,PL[1].body,2300,ft,abwDeep,-400);return}
   wallLayers(x,y,px,-dB*1000,X,Y,false,PL[1].body,2300,ft*(0.8+0.4*vnoise(x/30000,y/30000,541)));
 }
 function mucSquam(t,gm,px,x,y,tm){mucEso(t,gm,px,x,y,1e9)} // squamous mucosa without a muscularis mucosae

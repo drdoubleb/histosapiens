@@ -12,7 +12,7 @@ A lesion and its syndromes link to each other. In [mucosal neuromas](https://www
 
 ![Oral cavity cases grouped as tumors, conditions and syndromes, mucosal neuromas with a link to MEN2B, and MEN2B with links to its three lesions](syndrome-links.webp)
 
-Switching between related cases keeps your position and magnification. If only one case has a finding at that stop, the other opens at the same coordinates with no finding selected. For example, **Early** and **Advanced** glottic carcinoma have different tours. The [urothelial carcinomas](#urothelial-carcinoma-at-four-sites) work differently. Their buttons change the site, so the view moves to the matching finding in another organ.
+Switching between related cases keeps your position and magnification. If only one case has a finding at that stop, the other opens at the same coordinates with no finding selected. For example, **Early** and **Advanced** glottic carcinoma have different tours. The [urothelial carcinomas](#urothelial-carcinoma-at-four-sites) and [desmoid tumors](#desmoid-fibromatosis-at-two-sites) work differently. Their buttons change the site, so the view moves to the matching finding in another organ.
 
 In comparisons with Normal or a different stain, both rows use the same plane, coordinates and scale. The [cardiac tumor plate](#comparing-the-two-cardiac-tumors) shows two different sites at matching magnifications. The row labels identify the tissue or stain. For example, the AFB plate has H&E above and the same field in AFB below. Switch between **Normal** and **Pathology** or the case name to repeat the comparison anywhere on the slide. On a phone or with the side panel closed, tap the diagnosis at the top to see all matched cases and the normal comparison. For a single diagnosis, ⇄ switches directly between the case and normal tissue.
 
@@ -20,7 +20,7 @@ Each finding opens in H&E or the stain that shows its teaching point. On a phone
 
 ![The invasive mole in p57, the stain and diagnosis menus, and the partial mole at the same magnification](guided-stains.jpg)
 
-The [multiple endocrine neoplasia](#multiple-endocrine-neoplasia), [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [Lewy body disease](#parkinsons-disease-and-dementia-with-lewy-bodies), [amyloid angiopathy](#cerebral-amyloid-angiopathy), [cerebral infarct](#cerebral-infarct), [Graves disease](#graves-disease), [muscle disorder](#muscle-disorders), [aplastic anemia](#aplastic-anemia), [lymph node](#reactive-follicular-hyperplasia), [histiocytic](#histiocytic-neoplasms), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [urothelial carcinoma](#urothelial-carcinoma-at-four-sites), [cervical squamous lesions](#cervical-squamous-lesions), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [breast carcinoma](#invasive-breast-carcinoma), [hydatidiform mole](#hydatidiform-moles), [uterine trophoblast](#uterine-trophoblast) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. The breast carcinomas also have [HER2 FISH](#receptors-ki-67-and-her2), and the atypical lipomatous tumor has [MDM2 FISH](#atypical-lipomatous-tumor--well-differentiated-liposarcoma). The AL amyloidosis, cerebral amyloid angiopathy and medullary thyroid carcinoma cases include Congo red and polarized views. There are stains for the organisms in [infective endocarditis](#mitral-valve-masses), [tuberculosis](#pulmonary-tuberculosis), [giardiasis](#giardiasis), [*Helicobacter* gastritis](#helicobacter-pylori-gastritis), [histoplasmosis](#histoplasmosis), [bacterial meningitis](#bacterial-meningitis), [*Naegleria* meningoencephalitis](#naegleria-fowleri-meningoencephalitis) and [herpes simplex](#herpes-simplex). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
+The [multiple endocrine neoplasia](#multiple-endocrine-neoplasia), [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [Lewy body disease](#parkinsons-disease-and-dementia-with-lewy-bodies), [amyloid angiopathy](#cerebral-amyloid-angiopathy), [cerebral infarct](#cerebral-infarct), [Graves disease](#graves-disease), [muscle disorder](#muscle-disorders), [aplastic anemia](#aplastic-anemia), [lymph node](#reactive-follicular-hyperplasia), [histiocytic](#histiocytic-neoplasms), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [urothelial carcinoma](#urothelial-carcinoma-at-four-sites), [cervical squamous lesions](#cervical-squamous-lesions), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [breast carcinoma](#invasive-breast-carcinoma), [hydatidiform mole](#hydatidiform-moles), [uterine trophoblast](#uterine-trophoblast), [desmoid tumor](#desmoid-fibromatosis-at-two-sites) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. The breast carcinomas also have [HER2 FISH](#receptors-ki-67-and-her2), and the atypical lipomatous tumor has [MDM2 FISH](#atypical-lipomatous-tumor--well-differentiated-liposarcoma). The AL amyloidosis, cerebral amyloid angiopathy and medullary thyroid carcinoma cases include Congo red and polarized views. There are stains for the organisms in [infective endocarditis](#mitral-valve-masses), [tuberculosis](#pulmonary-tuberculosis), [giardiasis](#giardiasis), [*Helicobacter* gastritis](#helicobacter-pylori-gastritis), [histoplasmosis](#histoplasmosis), [bacterial meningitis](#bacterial-meningitis), [*Naegleria* meningoencephalitis](#naegleria-fowleri-meningoencephalitis) and [herpes simplex](#herpes-simplex). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
 
 ## Mitotic figures
 
@@ -777,6 +777,42 @@ In the [FISH field](https://www.drdoubleb.com/histosapiens/#case=wdlps&finding=m
 The marked excess of red over green supports *MDM2* amplification. Extra copies of chromosome 12 alone can increase both counts together. This simulation illustrates the pattern in septal stromal cells and lipoblasts. Other cells show only the counterstain. Overlapping signals can merge, so the field is unsuitable for calculating a clinical ratio.
 
 [See the labeled FISH view and color key](wdlps-fish.png). For tissue examples, compare [Jing and colleagues’ H&E, MDM2 and CDK4 panels](https://pmc.ncbi.nlm.nih.gov/articles/PMC8543942/#Fig4) with [Gambella and colleagues’ amplified and balanced FISH patterns](https://pmc.ncbi.nlm.nih.gov/articles/PMC9863600/#ijms-24-01342-f002) and [their corresponding H&E sections](https://pmc.ncbi.nlm.nih.gov/articles/PMC9863600/#ijms-24-01342-f006).
+
+## Desmoid fibromatosis at two sites
+
+[Open the abdominal wall tumor](https://www.drdoubleb.com/histosapiens/#case=desmoid), then choose **Mesentery**. The same tumor grows in skeletal muscle at one site, and in fat and bowel wall at the other. Each site button leads to the matching finding at the same magnification and keeps the stain. **Normal** shows the same place without the tumor.
+
+![Fascicles, uniform spindle cells and thin-walled vessels in the abdominal wall above and in the mesentery below. The mesenteric tumor has wider, branching vessels and thick pink collagen fibers](desmoid-sites.webp)
+
+Begin with the [fascicles](https://www.drdoubleb.com/histosapiens/#case=desmoid&finding=fascicles). They run in several directions and pass into one another without a border. At [high power](https://www.drdoubleb.com/histosapiens/#case=desmoid&finding=spindle-cells), slender nuclei lie parallel in wavy collagen and vary little in size. In the mesentery, look for [wide vessels with pointed branches](https://www.drdoubleb.com/histosapiens/#case=desmoid-mesentery&finding=gaping-vessels) and [glassy, keloid-like collagen](https://www.drdoubleb.com/histosapiens/#case=desmoid-mesentery&finding=keloid-like-collagen). In [a review of the histologic patterns](https://pubmed.ncbi.nlm.nih.gov/27124915/), both were more frequent in intra-abdominal tumors.
+
+### Among skeletal muscle fibers
+
+![Normal rectus abdominis above and the tumor below: a spindle-shaped mass within the sheath, muscle bundles parted by tumor and single trapped fibers that end in points](desmoid-wall.webp)
+
+The tumor has no capsule. At its [upper end](https://www.drdoubleb.com/histosapiens/#case=desmoid&finding=infiltrating-edge), it parts the rectus abdominis bundle by bundle. Follow one fiber toward the mass until it narrows and [ends in a point](https://www.drdoubleb.com/histosapiens/#case=desmoid&finding=trapped-muscle). Several remnants keep a row of small dark nuclei and can be mistaken for multinucleated tumor cells. Compare [photographs of trapped fibers](https://pmc.ncbi.nlm.nih.gov/articles/PMC7728103/).
+
+### In fat and bowel wall
+
+![Normal mesentery and ileum above and the tumor below: a mass between displaced loops, trapped fat cells at its edge and islands of smooth muscle in the invaded muscle coat](desmoid-mesentery.webp)
+
+In the [overview](https://www.drdoubleb.com/histosapiens/#case=desmoid-mesentery), switch to **Normal** to see where the two lower loops were. The arteries and veins that supplied them now pass through the tumor. At the [lower edge](https://www.drdoubleb.com/histosapiens/#case=desmoid-mesentery&finding=infiltrating-edge), tumor follows the septa and leaves fat cells behind, singly and in groups.
+
+Where the mass meets the ileum, it [parts the outer muscle coat into islands](https://www.drdoubleb.com/histosapiens/#case=desmoid-mesentery&finding=trapped-muscle) and reaches the inner coat. The submucosa and mucosa are intact. [Photographs of a resected mesenteric tumor](https://pmc.ncbi.nlm.nih.gov/articles/PMC13665058/) show the same invasion, gaping vessels and keloid-like collagen.
+
+### Nuclear β-catenin
+
+![The same fields in H&E and β-catenin at both sites. Most tumor nuclei are brown. The nuclei of trapped skeletal muscle fibers and smooth muscle islands are blue](desmoid-beta-catenin.webp)
+
+Select **β-catenin** beside the [trapped fibers](https://www.drdoubleb.com/histosapiens/#case=desmoid&finding=nuclear-beta-catenin). Most tumor nuclei are brown, with paler cytoplasm. Nuclei of muscle, vessels, lymphocytes and mast cells stay blue. Most sporadic tumors carry a *CTNNB1* mutation, and those of FAP have lost *APC*. Both changes let β-catenin build up in the nucleus, so the stain does not separate the two.
+
+- **A negative stain does not exclude the diagnosis.** In [one series](https://pubmed.ncbi.nlm.nih.gov/17711447/), nuclei stained in 24 of 30 sporadic tumors and in 8 of 12 from patients with FAP.
+- **A positive stain is not specific.** The same series found nuclear staining in some superficial fibromatoses, low-grade myofibroblastic sarcomas and solitary fibrous tumors.
+- **It helps with a mass on the bowel wall.** In [a comparison with gastrointestinal stromal tumor (GIST)](https://pubmed.ncbi.nlm.nih.gov/12360044/), none of 11 GISTs had nuclear β-catenin. Six of 10 mesenteric fibromatoses stained for CD117, usually more weakly than GIST, so CD117 alone can mislead. The larger series found nuclear β-catenin in 1 of 21 GISTs.
+
+### What the sections leave out
+
+Desmoid fibromatosis does not metastasize, but it can recur and grow into neighboring structures. A single section cannot show how far it extends or whether a margin is clear. Both examples contain an even mix of cells and collagen. Other tumors are more cellular, or old and nearly acellular. Mitoses are not drawn. Both cases use the female section, and the male section stays normal.
 
 ## Placenta accreta
 
@@ -2102,7 +2138,7 @@ Follow the fine capillary network around the nests of tumor cells, called [zellb
 
 ## Familial adenomatous polyposis
 
-[Open the FAP case](https://www.drdoubleb.com/histosapiens/#case=fap) to follow 29 findings. Classic FAP is an inherited predisposition to polyposis caused by a germline pathogenic variant in *APC*. The first 21 fields stay in the coronal section. The transverse colon and eye are in the sagittal section.
+[Open the FAP case](https://www.drdoubleb.com/histosapiens/#case=fap) to follow 37 findings. Classic FAP is an inherited predisposition to polyposis caused by a germline pathogenic variant in *APC*. The first 21 fields stay in the coronal section. The transverse colon, mesentery and eye are in the sagittal section.
 
 ### Colonic polyposis
 
@@ -2146,9 +2182,15 @@ Normal epithelium holds β-catenin along its cell membranes. Without working APC
 
 Published series disagree about adenomas in FAP. Two found [no nuclear staining](https://pmc.ncbi.nlm.nih.gov/articles/PMC2374509) in [any of them](https://pmc.ncbi.nlm.nih.gov/articles/PMC2706149). A third counted [none or fewer than 10% positive nuclei in 59%](https://biosignaling.biomedcentral.com/articles/10.1186/s12964-020-00702-x/figures/6), and a fourth reported [nuclear staining in 135 of 136 low-grade adenomas](https://pmc.ncbi.nlm.nih.gov/articles/PMC3586510). The slide is closest to the third. It draws the duodenal adenomas in the same way, although nuclear staining was found in [21 of 25 sporadic duodenal adenomas](https://pmc.ncbi.nlm.nih.gov/articles/PMC5522249) and in [one patient with attenuated FAP](https://pmc.ncbi.nlm.nih.gov/articles/PMC1770535). A brown nucleus therefore does not separate carcinoma from adenoma. Judge invasion on H&E.
 
-An ordinary colorectal cancer or adenoma is not typically stained for β-catenin, and the [colon adenocarcinoma](https://www.drdoubleb.com/histosapiens/#case=colon) and [tubular adenoma](https://www.drdoubleb.com/histosapiens/#case=adenoma) cases do not offer it. Among the bowel and thyroid cases, it is most useful in FAP and in cribriform-morular thyroid carcinoma.
+An ordinary colorectal cancer or adenoma is not typically stained for β-catenin, and the [colon adenocarcinoma](https://www.drdoubleb.com/histosapiens/#case=colon) and [tubular adenoma](https://www.drdoubleb.com/histosapiens/#case=adenoma) cases do not offer it. Among the bowel and thyroid cases, it is most useful in FAP and in cribriform-morular thyroid carcinoma. It is also a standard stain for a suspected [desmoid tumor](#desmoid-fibromatosis-at-two-sites).
 
 The bowel lining is modeled from the duodenum to the upper anal canal. The squamous lining of the anal canal and the epithelium of other abdominal organs are not.
+
+### Desmoid tumor of the mesentery
+
+A [desmoid tumor](https://www.drdoubleb.com/histosapiens/#case=fap&finding=desmoid-overview) lies in the mesentery of the ileum, the most frequent place for one in FAP. In [a cohort of 2,260 people with FAP](https://pubmed.ncbi.nlm.nih.gov/21904137/), 10% had desmoid tumors. About half were within the abdomen and a quarter in the abdominal wall. Previous colorectal surgery raised the odds 2.6 times. This slide combines lesions that usually appear years apart, so the tumor lies beside a colon that is still in place.
+
+Follow its edge [into the fat](https://www.drdoubleb.com/histosapiens/#case=fap&finding=infiltrating-edge) and [into the muscle coat of the ileum](https://www.drdoubleb.com/histosapiens/#case=fap&finding=trapped-muscle), then select [β-catenin](https://www.drdoubleb.com/histosapiens/#case=fap&finding=nuclear-beta-catenin). [Compare it with a sporadic tumor of the abdominal wall](#desmoid-fibromatosis-at-two-sites).
 
 ### Pigmented ocular fundus lesions
 

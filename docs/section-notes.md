@@ -200,6 +200,27 @@ Coronal case `fl`, and the bowel of `fap` in the coronal and sagittal sections.
 - The stain takes up to 20% longer in the bowel than the unstained drawing did, and H&E takes no longer.
 - The duodenal adenomas follow the colonic ones, although [reports](pathology/README.md#β-catenin-in-the-bowel) of nuclear staining are more frequent there. The squamous lining of the anal canal and the pancreas, liver and stomach are not modeled. The stain is offered with `fap` and `cmtc`. The single cases `colon`, `adenoma`, `duodenal-adenoma` and `earlycolon` share the drawing but do not offer it, because an ordinary colorectal cancer or adenoma is not typically stained for β-catenin.
 
+## Abdominal wall and desmoid tumors
+
+Sagittal cases `desmoid` and `desmoid-mesentery`. The second is also a member of `fap`.
+
+- **The plane.** A true midsagittal section passes through the linea alba. Like the eye and the breast, the wall is drawn from beside the midline, so that it shows the rectus abdominis in its sheath. It replaces a strip of unnamed skeletal muscle that tapered away above the stomach and left none in front of the liver. [Compare before and after](abdominal-wall.webp).
+- **Levels.** `ABWB` in `src/05x_tissues_rectus.js` lists the attachment to the xiphoid process (486 mm), two tendinous intersections (612 and 728) and the tendon to the pubis (from 868). The posterior layer of the sheath ends at the arcuate line (`ABW_ARC`, 782). `abwTables` keeps the front and back of the muscle every 0.5 mm.
+- **What made room.** The front of the liver moved back by about 3 mm at 540 mm, and the front of the peritoneal cavity by up to 4 mm between 500 and 640. The rest of both outlines is measured on the grid it always had.
+- **Fibers.** `abwLane` lays out a whole number of fibers between the two surfaces. Each ends at its own level beside an intersection and narrows to a tip with a few nuclei. `musLo` and `musHi` keep the ordinary nuclei off the tips.
+- **Fat behind the wall.** A fat cell belongs to the wall or to the cavity by its middle (`abwBack`, `abwOut`). `periF` asks `abwOut` only where `pc.front` is set. The coronal mesentery uses the same function.
+- **The tumor.** `desmoidTissue` in `src/08desmoid.js` draws both. A site gives it the direction of the fascicles, the zones of collagen, myxoid stroma and keloid-like fibers, and the distance to whatever is left of the host (`room`). A nucleus, vessel or thick fiber stands where it is clear of the others along its whole length, and each is settled once. There are about 1,200 cells per mm², with nuclei 15 by 2.7 µm at the median and some up to 26 µm long.
+- **Lists of neighbors.** `dsNear` and `dsClose` keep the numbers of the fascicles and vessels near a small square, never their places in the tables, which later tiles overwrite. Up to 18 fascicles can matter within one square. With fewer, square patches appeared.
+- **In the muscle.** `dwBundles` spreads the fibers mostly between bundles, so they fan out as bundles do. Every fiber keeps its number from Normal. `dwLeft` narrows and interrupts it, `dwCleft` opens a cleft beside it and `dwSeptum` keeps the septa of the normal muscle in line at both ends of the mass.
+- **Displaced organs.** `P.moved` holds copies of organs for a case (see [case selection](engine-notes.md#case-selection-and-memory)). `DML` in `src/08desmoid_mesentery.js` moves two loops and a node. The nearer loop goes just so far that its invaded wall lies where its opposite wall was, so Normal shows both muscle coats in that field.
+- **In the fat.** `dmFront` gives how far the tumor has passed a place, and each fat cell stays or goes by its own middle. Tumor runs ahead along the septa. Beside tumor a fat cell is rounder and collagen fills its corners (`dmFatCell`).
+- **In the bowel wall.** `dmBundle` parts the muscle coat into bundles. `smusOk` asks for each nucleus of the inner coat whether it lies whole in one of them. The invasion stops at 0.75 mm of a wall 1.55 mm thick, short of the submucosa.
+- **Tone.** Between 0.5 and 256 µm per pixel the mean color of either tumor stays within about 3 units, in H&E and in β-catenin. The largest step between neighboring levels is 1.2. The far tones follow `if(w<1)` in `desmoidTissue`. Measure them again after changing the density of the cells or the collagen.
+- **Cost.** From 0.5 to 20 µm per pixel, tiles take 4 to 6 ms in the abdominal wall tumor and up to 8 ms where many trapped fibers lie. They take 2 to 6 ms in the mesentery. Normal rectus takes 2.1 to 2.6 ms, against 2.0 to 2.1 for the unnamed muscle before, and up to 3.3 ms beside an intersection or the vessels. `abwDeep` skips the layers on either side for points well inside the muscle.
+- Both cases use the female section. The male one stays normal, because two more loops lie there where the mass has pushed these.
+- `tools/tests/desmoid.js` checks the wall in Normal, the two tumors and their stain.
+- While drawing the invaded wall, nuclei at the outer edge of the normal muscle coat turned out to be cut by the serosa. `tube` now sets `cellEdge` there too, so each is whole or absent. [Compare before and after](muscle-coat-edge.webp).
+
 ## Urothelial carcinoma
 
 Coronal cases `uc-pelvis`, `uc-ureter` and `uc-bladder`, and sagittal case `uc-urethra`. All four use the male anatomy.

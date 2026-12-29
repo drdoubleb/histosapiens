@@ -134,11 +134,14 @@ function fatLob(x,y,px,lim){ // lim: um to a surface that the fat cells beside i
   if(c>0){lobMix(c,0.7,FIBH,e0,h0);if(c>0.5)gLab='Fibrous septum'}
 }
 function smusWave(u,v){return 5*sin(u/41+2.2*vnoise(u/190,v/70,50))}
+function smusMay(u,v){let d=v;for(let k=0;k<3;k++)d=v-smusWave(u,d);return smusOk(u,d)}
 // Is there room in its coat for the nucleus whose middle is at (u,v) of the undulating texture? g: the depth of the point that asks.
 function smusIn(u,v,g,lam){
   let d=v;if(!lam)for(let k=0;k<3;k++)d=v-smusWave(u,d);
   d=g-d;return d<cgUp-2.7&&-d<cgLow-2.7
 }
+// Muscle that something else has broken up into bundles tells by the middle of a nucleus, in the same measure, whether it may stand.
+let smusOk=null;
 function smusL(u,v,px,lam){ // smooth muscle, cells running along u. lam: spacing of elastic lamellae in v, which the nuclei keep clear of; without it the cells undulate gently
   const g=v;
   if(px<12&&!lam)v+=smusWave(u,v);
@@ -146,7 +149,7 @@ function smusL(u,v,px,lam){ // smooth muscle, cells running along u. lam: spacin
   if(px>4&&px<390)E+=0.083*sstep(4,8,px)*lowGrain(u*0.18,v);
   if(px<12){const d=det(px,3,12);E+=0.26*(vnoise(u/60,v/4.5,51)-0.5)*d;
     if(px<5){voro(u/7,v,7.5,0.9,52);const w=det(px,2,5);let h=0;
-      if(h2(vI,vJ,53)<0.55&&(!cgOn||cgR>=cgA*vDx*7+cgB*vDy)&&(cgUp+cgLow>1e8||smusIn(u-vDx*7,v-vDy,g,lam))){const vs=v-vDy;if(!lam||abs(vs/lam-floor(vs/lam)-0.5)*lam>3)h=nucl(vDx*7,vDy,8.5,1.45,1,0,px,1.75,0.3)}
+      if(h2(vI,vJ,53)<0.55&&(!cgOn||cgR>=cgA*vDx*7+cgB*vDy)&&(cgUp+cgLow>1e8||smusIn(u-vDx*7,v-vDy,g,lam))&&(!smusOk||smusMay(u-vDx*7,v-vDy))){const vs=v-vDy;if(!lam||abs(vs/lam-floor(vs/lam)-0.5)*lam>3)h=nucl(vDx*7,vDy,8.5,1.45,1,0,px,1.75,0.3)}
       H=mix(H,h,w)}}
   oE+=E;oH+=H;
 }
@@ -201,6 +204,7 @@ function muscleSpindle(x,y,px){
 const MSW=54,MSD=430;            // um: the width of a fibre, and how far the push of a septum reaches
 let musN=0,musH=0,musK=0;           // the nearest septum: um from its middle, half its width here, and the border it lies on
 let musPlain=0;                  // 1 for the small interwoven bundles of the tongue, which have their perimysium round them and no septa within
+let musLo=-1e9,musHi=1e9;        // where the fibre at hand ends, along it, for a caller that ends it: no nucleus is drawn across an end
 const musV=new Float64Array(6),musA=new Float64Array(6),musR=new Float64Array(6),musS=new Float64Array(6),musB=new Int32Array(6);
 // The place across the fibres, in units of um in which they are all evenly wide: border k lies at muscleEdge(k). fine: whether that place is
 // wanted, or only the septum. far: leave out the narrow septa, which are too thin to see.
@@ -288,7 +292,7 @@ function muscle(x,y,px,cx,sx){ // skeletal muscle, fibres along (cx,sx)
     const tint=h2(i,1,25)-0.5;
     E*=1+0.07*tint*d;
     if(px<6){const w=det(px,2.5,6),Ls=95,q=u/Ls+h2(edge,n<0?3:2,26),j=floor(q);
-      let hn=0;if(h2(j,edge*2+(n<0?1:0),27)<0.62){const u0=(q-j-0.5-(h2(j,edge,28)-0.5)*0.5)*Ls;hn=nucl(u0,de-2.6,7.5,1.5,1,0,px,1.8,0.25)}
+      let hn=0;if(h2(j,edge*2+(n<0?1:0),27)<0.62){const u0=(q-j-0.5-(h2(j,edge,28)-0.5)*0.5)*Ls;if(u-u0-8>musLo&&u-u0+8<musHi)hn=nucl(u0,de-2.6,7.5,1.5,1,0,px,1.8,0.25)}
       if(limb&&px<1.5){if(hn>0.8)gLab='Peripheral myonucleus';else if(de<0.9)gLab='Endomysium'}
       H=mix(H,hn,w)}
     if(px<0.9)E*=1+0.102*sin(u*TAU/2.3*(1+0.045*tint))*det(px,0.35,0.9)*aa(de-2,px);

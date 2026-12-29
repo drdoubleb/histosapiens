@@ -41,9 +41,9 @@ for(const sex of [0,1]){
   pair(-89880,594768,1,'Subcutis');
   for(const px of [1,4,16,29.99,30]){
     const line=[];
-    for(let x=-86500;x<-85800;x+=4){
+    for(let x=-88400;x<-87500;x+=4){
       const q=E.identify(x,597500,px);if(q.organ!==line.at(-1))line.push(q.organ)}
-    assert.deepEqual(line,['Subcutis','Deep fascia','Skeletal muscle'])}
+    assert.deepEqual(line,['Subcutis','Rectus sheath','Rectus abdominis'])}
 }
 // Check which cell won the patch, even where a rounded corner leaves empty
 // space. At the cutover to ordinary fat the two cell calculations must agree.

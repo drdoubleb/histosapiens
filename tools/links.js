@@ -291,6 +291,22 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await desktop.click('#comparison [data-compare=uc-ureter]');
     await at(desktop,'uc-ureter',siteStop('uc-ureter','uc-overview').frame);
     await updated({case:'uc-ureter',finding:'uc-overview',normal:null});
+    // The same for a desmoid tumor at two sites. FAP borrows the mesenteric one.
+    await hash('case=desmoid&finding=trapped-muscle&stain=beta-catenin');
+    assert.deepEqual(await desktop.locator('#comparison button:visible').allTextContents(),['Abdominal wall','Mesentery','Normal']);
+    const desmoidScale=(await read(desktop))[2];
+    for(const id of ['desmoid-mesentery','desmoid']){
+      const st=siteStop(id,'trapped-muscle');
+      await desktop.click('#comparison [data-compare='+id+']');
+      await at(desktop,id,[...st.frame,desmoidScale]);
+      await updated({case:id,finding:'trapped-muscle',stain:'beta-catenin',normal:null,x:null});
+      assert.ok(await desktop.locator('#comparison button:visible,#stains button:visible').evaluateAll(buttonsFit))
+    }
+    await hash('case=desmoid-mesentery&finding=keloid-like-collagen');
+    await at(desktop,'desmoid-mesentery',siteStop('desmoid-mesentery','keloid-like-collagen').frame);
+    await desktop.click('#comparison [data-compare=desmoid]');
+    await at(desktop,'desmoid',siteStop('desmoid','desmoid-overview').frame);
+    await updated({case:'desmoid',finding:'desmoid-overview',normal:null});
     // All three MEN tours open on the same neck section. The two
     // RET-associated cases also share the calcitonin field.
     await hash('case=men1&finding=men-neck');
@@ -321,6 +337,7 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
       ['vhl','pheo-chromogranin','chga'],['pheochromocytoma','pheo-sustentacular','s100'],
       ['cmtc','cmtc-beta-catenin','beta-catenin'],['fap','cmtc-beta-catenin','beta-catenin'],
       ['fap','adenoma-beta-catenin','beta-catenin'],['fap','front-beta-catenin','beta-catenin'],
+      ['desmoid','nuclear-beta-catenin','beta-catenin'],['desmoid-mesentery','nuclear-beta-catenin','beta-catenin'],['fap','nuclear-beta-catenin','beta-catenin'],
       ['sm','marrow-tryptase','tryptase'],['sm','aberrant-cd25','cd25'],
       ['pbl','pbl-ki67','ki67'],['pbl','pbl-eber','eber'],
       ['nlphl','t-cell-rosette','pd1'],['nlphl','lp-cell-markers','pax5'],
@@ -360,7 +377,7 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     // and the reader's settings stay, and Back returns.
     const lesions=desktop.locator('#stops .related a');
     const leads=()=>lesions.evaluateAll(a=>a.map(e=>e.dataset.related));
-    for(const [id,found] of [['fap',['adenoma','duodenal-adenoma','cmtc','colon']],['lfs',['acc','gbm','osteo','idc-her2']],
+    for(const [id,found] of [['fap',['adenoma','duodenal-adenoma','cmtc','colon','desmoid-mesentery']],['desmoid-mesentery',['fap']],['desmoid',[]],['lfs',['acc','gbm','osteo','idc-her2']],
         ['men1',['parathyroid-hyperplasia','pannet','gastrinoma','pitnet']],['pheochromocytoma',['vhl','men2a','men2b']],['idc-her2',['lfs']],['idc',[]],['ptc',[]],['myeloma-al',[]]]){
       await hash('case='+id);assert.deepEqual(await leads(),found,id)
     }

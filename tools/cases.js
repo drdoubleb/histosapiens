@@ -73,6 +73,7 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
         ['ovarian endometrioid carcinoma','ov-endometrioid'],['dysgerminoma','dysgerminoma'],
         ['dermoid cyst','dermoid'],['adult granulosa cell tumor','agct'],
         ['ovarian cancer','hgsc'],['myxofibrosarcoma','mfs'],['low-grade fibromyxoid sarcoma','lgfms'],
+        ['desmoid tumor','desmoid'],['aggressive fibromatosis','desmoid'],['mesenteric fibromatosis','desmoid-mesentery'],
         ['ALT','wdlps'],['WDLPS','wdlps'],['atypical lipomatous tumor','wdlps'],['well-differentiated liposarcoma','wdlps'],
         ['Polycythaemia','pv'],['Essential thrombocythemia','et'],['prefibrotic PMF','pre-pmf'],['prePMF','pre-pmf'],['PMF','pmf'],['BCR::ABL1','cml'],
         ['porokeratosis','porokeratosis'],['cornoid lamella','porokeratosis'],

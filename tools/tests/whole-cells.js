@@ -40,7 +40,10 @@ const FIELDS=[ // case ('' for Normal), plane, sex, what meets there, x and y in
   ['subacute-infarct',0,0,'macrophages and white matter',40480,72000],['subacute-infarct',0,0,'macrophages and molecular layer',63800,76050],
   ['old-infarct',0,0,'scar and cavity',40660,72250],['old-infarct',0,0,'channel and scar in an artery',45600,78540],['global-ischemia',0,0,'Purkinje cells and glia',44200,123390],
   ['bacterial-meningitis',1,0,'pus and pia',-45550,26000],['bacterial-meningitis',1,0,'clot and wall of a vein',-31030,15200],
-  ['myeloma',1,0,'plasma cells and the shell of the sacrum',58274,826639],['aml',1,0,'blasts and the shell of the sacrum',58274,826639]];
+  ['myeloma',1,0,'plasma cells and the shell of the sacrum',58274,826639],['aml',1,0,'blasts and the shell of the sacrum',58274,826639],
+  ['',1,0,'muscle coat and serosa of the ileum',-35925,814935],['',1,0,'fibers and a tendinous intersection',-85400,609900],['',1,0,'tendon of the rectus abdominis',-82500,860000],['',1,0,'posterior rectus sheath and the fat behind it',-84620,780900],
+  ['desmoid',1,0,'tumor and trapped fibers',-86215,782800],['desmoid',1,0,'tumor and rectus sheath',-93560,764000],
+  ['desmoid-mesentery',1,0,'tumor and islands of smooth muscle',-36340,814460],['desmoid-mesentery',1,0,'tumor and serosa',-38600,817100],['desmoid-mesentery',1,0,'tumor and trapped fat cells',-48400,822100]];
 const N=170,p=0.4,tile=new Uint8ClampedArray(N*N*4);
 function cutNuclei(X,Y){
   API.renderTile(X-N*p/2,Y-N*p/2,p,N,tile);
@@ -198,7 +201,9 @@ const places=[['eps',1,0,-23977,851486],['eps',1,0,-21017,852834],['psn',1,0,-22
   // Capillaries in tissue that a mass has pushed together, then osteoclasts and neutrophils beside a cell that is looked up for the first time
   ['parathyroid-hyperplasia',0,0,16100,262620],['pitnet',1,0,-17275,112025],['lch',0,0,15400,5760],['naegleria',1,0,-52925,128617],
   // Lymphoma cells that take their shape from their neighbors, and the sinusoids they close
-  ['fl',0,0,152190,397467],['fl',0,0,123790,857930],['lpl',0,0,123586,859444]];
+  ['fl',0,0,152190,397467],['fl',0,0,123790,857930],['lpl',0,0,123586,859444],
+  // Tumor cells that make room for each other, for vessels and for what is left of the muscle and the fat
+  ['desmoid',1,0,-86215,782800],['desmoid-mesentery',1,0,-36340,814460],['desmoid-mesentery',1,0,-43270,801176],['desmoid-mesentery',1,0,-49400,822200]];
 for(const [id,plane,sex,X,Y] of places){
   const tiles=[];
   for(const px of [0.5,1,1.5,3])for(const [u,v] of [[0,0],[-17,9],[13,-21]])tiles.push([X+u-24*px,Y+v-24*px,px]);

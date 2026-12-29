@@ -54,7 +54,7 @@ function setPathology(id){
 // normal outline, including on a direct switch between two skin cases.
 function sagittalOutlines(P){
   if(!P.normalSub)P.normalSub=P.sub||[];
-  const relief=pathOn('angiofibroma')?TSC_FACE:pathOn('graves')?GRV_NECK:null;
+  const relief=pathOn('angiofibroma')?TSC_FACE:pathOn('graves')?GRV_NECK:pathOn('desmoid')?DW_SKIN:null;
   P.sub=relief?P.normalSub.concat(relief):P.normalSub
 }
 function coronalOutlines(P){
@@ -110,11 +110,15 @@ function caseIndex(P,c){
   // A syndrome can combine lesions from anywhere in the drawing order.
   if(c.members)extra=[...new Set([c.id,...c.members])].flatMap(id=>P.lesions.get(id)||[]).sort((a,b)=>a.i-b.i);
   P.indexedCase=c;
-  if(!extra.length)return P.caseIndex=P.normalIndex;
+  // A mass can also push normal organs aside. P.moved holds for a case a function that gives a Map from each such organ to the copy or copies that
+  // stand in for it.
+  const moved=new Map();
+  if(P.moved)for(const id of [c.id,...(c.members||[])])if(P.moved[id])for(const [o,copy] of P.moved[id]())moved.set(o,copy);
+  if(!extra.length&&!moved.size)return P.caseIndex=P.normalIndex;
   // Insert backwards so shared insertion points retain their original order.
   const all=P.normalIndex.all.slice();
   for(let j=extra.length-1;j>=0;j--)all.splice(extra[j].at,0,extra[j].o);
-  return P.caseIndex=stripIndex(all)
+  return P.caseIndex=stripIndex(moved.size?all.flatMap(o=>moved.get(o)||o):all)
 }
 const emptyStrip=[];
 // May a shape come within e mm of any point of a rect (centre cx, cy; half its sides hw, hh)? A grid's distance changes by at most 1.415 times

@@ -158,6 +158,17 @@ for(const site of uroSites){
   assert.deepEqual(site.read(),first,site.id)
 }
 E.setSex(0);
+// A desmoid tumor pushes normal organs aside. Its tables and the copies of those
+// organs go together, and FAP keeps the ones that the mesenteric tumor uses.
+for(const [id,x,y,kept] of [['desmoid',-85.753,747.698,'dwA'],['desmoid-mesentery',-36.6245,814.614,'dmSe']]){
+  const read=()=>sample(id,x,y,1),first=read();
+  assert.ok(ev(kept+'&&dsFa&&dsCe&&dsVe'),id);
+  ka();skin();
+  assert.ok(ev('!'+kept+'&&!dsFa&&!dsSq&&!dsCe&&!dsVe&&!dsRo&&!dsZo&&!dsBy'),id);
+  assert.ok(ev("PL[1].indexedCase===null||PL[1].indexedCase===undefined||PL[1].indexedCase.id!=='"+id+"'"),id+' index');
+  assert.deepEqual(read(),first,id)
+}
+assert.deepEqual(sample('fap',-36.6245,814.614,1),sample('desmoid-mesentery',-36.6245,814.614,1));
 // Each comparison has its own small-cell distribution. Moving between
 // fields and returning after eviction must restore the same profiles.
 for(const [id,key,x,y] of [['mcl','sbSites'],['sll','sbSites'],['nmzl','sbSites'],
