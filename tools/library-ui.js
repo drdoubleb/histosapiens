@@ -87,13 +87,13 @@ const html=fs.readFileSync(ROOT+'/index.html','utf8').replace('initLibrary();',`
     await filter.press('ArrowDown');assert.equal(await pg.getAttribute(':focus','data-case'),'tonguescc');
     await pg.keyboard.press('Enter');await pg.waitForFunction(()=>histo.pathology()==='tonguescc');
     // Auto-play stays 4 s longer on a finding than on an ordinary stop, with
-    // the title card up for all of the extra time. The clock is simulated, so
-    // that a busy machine cannot stretch either.
+    // the title card up for all of the extra time. The clock is simulated and
+    // stands still between steps, so a busy machine cannot change either.
     const show=await b.newPage({viewport:{width:980,height:700},reducedMotion:'reduce'});
     show.on('pageerror',e=>errors.push(e.message));
     await show.route('**/*',r=>r.request().url()===url?r.fulfill({body:html,contentType:'text/html'}):r.abort());
     await show.addInitScript(()=>{window.Worker=class{postMessage(){}}});
-    await show.clock.install();
+    await show.clock.install({time:0});await show.clock.pauseAt(1000);
     const until=async wanted=>{
       for(let t=0;t<12000;t+=100){
         if(wanted(await show.evaluate(()=>[document.getElementById('title').classList.contains('on'),document.getElementById('count').textContent])))return t;
@@ -107,8 +107,8 @@ const html=fs.readFileSync(ROOT+'/index.html','utf8').replace('initLibrary();',`
       await show.keyboard.press('p');await until(([on])=>on);
       const here=await show.textContent('#count');
       const up=await until(([on])=>!on),after=await until(([,count])=>count!==here);
-      assert.ok(Math.abs(up-card)<=200,'title card up for '+up+' ms '+hash);
-      assert.ok(Math.abs(up+after-stay)<=200,'moved on after '+(up+after)+' ms '+hash);
+      assert.ok(Math.abs(up-card)<=100,'title card up for '+up+' ms '+hash);
+      assert.ok(Math.abs(up+after-stay)<=100,'moved on after '+(up+after)+' ms '+hash);
       await show.keyboard.press('p')
     }
     // The italic ampersand is hard to read in H&E. The card uses an upright one.
