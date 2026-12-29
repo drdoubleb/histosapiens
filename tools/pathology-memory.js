@@ -198,6 +198,15 @@ for(const [id,keys,x,y] of [
   assert(!o.contour&&keys.every(k=>!o[k]),id);
   assert.deepEqual(read(),initial,id)
 }
+// The breast masses are traced on demand, and Li-Fraumeni shares the outline of the HER2-positive one.
+for(const [id,x,y] of [['idc',-97.68,407.42],['idc-her2',-97.68,407.42],['idc-tnbc',-96.9,416.55]]){
+  const read=()=>sample(id,x,y,1),initial=read(),o=ev("PL[1].lesions.get('"+id+"').find(l=>'contour' in l.o).o");
+  assert(o.contour,id);
+  ka();skin();
+  assert(!o.contour,id);
+  assert.deepEqual(read(),initial,id)
+}
+assert.deepEqual(sample('lfs',-97.68,407.42,1),sample('idc-her2',-97.68,407.42,1));
 // The swollen pia of the acute infarct is built by the first tile of the brain, not by the clot in the neck, and is released on every later visit too.
 {const clot=()=>sample('acute-infarct',42.6,221.3),bank=()=>sample('acute-infarct',61,83.748),initial=[clot(),ev('swGrid')];
   assert.equal(initial[1],null);const slit=bank();assert.ok(ev('swGrid'));

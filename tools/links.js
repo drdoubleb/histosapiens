@@ -360,8 +360,8 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     // and the reader's settings stay, and Back returns.
     const lesions=desktop.locator('#stops .related a');
     const leads=()=>lesions.evaluateAll(a=>a.map(e=>e.dataset.related));
-    for(const [id,found] of [['fap',['adenoma','duodenal-adenoma','cmtc','colon']],['lfs',['acc','gbm','osteo','idc']],
-        ['men1',['parathyroid-hyperplasia','pannet','gastrinoma','pitnet']],['pheochromocytoma',['vhl','men2a','men2b']],['idc',['lfs']],['ptc',[]],['myeloma-al',[]]]){
+    for(const [id,found] of [['fap',['adenoma','duodenal-adenoma','cmtc','colon']],['lfs',['acc','gbm','osteo','idc-her2']],
+        ['men1',['parathyroid-hyperplasia','pannet','gastrinoma','pitnet']],['pheochromocytoma',['vhl','men2a','men2b']],['idc-her2',['lfs']],['idc',[]],['ptc',[]],['myeloma-al',[]]]){
       await hash('case='+id);assert.deepEqual(await leads(),found,id)
     }
     await hash('case=mtc&finding=mtc-calcitonin&stain=he&sex=male&labels=0');

@@ -10,10 +10,12 @@
 //   node tools/ba.js out.webp --group aplastic 1 4     (normal and both cases of a pair)
 //   node tools/ba.js out.webp --group lch 10 --modes=he,s100,cd1a   (one field across the group, a column for each stain)
 //   node tools/ba.js out.webp --group uc-bladder 5 7 8   (one disease at several sites, each row at its own field)
+//   node tools/ba.js out.webp --group idc 8 9 --modes=own --no-normal   (each field in its own stain, without the normal row)
+//   node tools/ba.js out.webp --group idc 1 3 "--titles=Outline;Growth"   (headings that fit every row)
 // A sheet can mix planes. Needs Python 3 with Pillow. The first form needs a reference build.
 const {engine,BUILD,REF,raster,writePng,ROOT,PLANES}=require('./lib.js'),{execFileSync}=require('child_process'),path=require('path'),fs=require('fs');
 const [out,pl0,sx0,...args]=process.argv.slice(2);
-const modes=args.find(v=>v.startsWith('--modes=')),views=args.filter(v=>v!==modes);
+const modes=args.find(v=>v.startsWith('--modes=')),bare=args.includes('--no-normal'),titles=args.find(v=>v.startsWith('--titles=')),views=args.filter(v=>v!==modes&&v!==titles&&v!=='--no-normal');
 const S=400,compare=pl0==='--compare',stains=pl0==='--stains',group=pl0==='--group',reference=pl0==='--normal',paired=reference||group||stains||compare||pl0==='--case',A=engine(BUILD),B=paired?A:engine(REF);
 let labels=['Normal','Case'],other,stainIds,groupIds,sites,normal='';
 const fields=[];
@@ -32,11 +34,12 @@ if(paired){
   }else if(group){
     if(!c.compareGroup&&!pair)throw Error('No comparison group for '+sx0);
     // The partner joins a stained sheet only if the slide offers it those stains.
-    const need=modes?modes.slice(8).split(',').filter(k=>k!=='he'):[],
+    const need=modes?modes.slice(8).split(',').filter(k=>k!=='he'&&k!=='own'):[],
       members=c.compareGroup?A.pathologies.filter(v=>v.compareGroup===c.compareGroup):[c,pair].filter(v=>v===c||need.every(k=>v.stains?.includes(k)));
     labels=[labels[0],...members.map(v=>v.compareLabel||v.short)];groupIds=[normal,...members.map(v=>v.id)];
     // Sites have no normal field in common. Use --case for one site and its normal tissue.
-    if(c.compareSite){sites=members;labels.shift();groupIds.shift()}
+    if(c.compareSite)sites=members;
+    if(c.compareSite||bare){labels.shift();groupIds.shift()}
   }else if(compare){
     other=pair;
     if(!other)throw Error('No paired case for '+sx0);
@@ -49,10 +52,11 @@ if(paired){
       const match=other.stops.find(s=>key(s)===key(st));
       if(match)fields.push({...st,t:st.t===match.t?st.t:st.t+' / '+match.t});
       else if(views.length)throw Error('No matching field for '+st.id)
-    }else if(group&&modes)for(const k of modes.slice(8).split(',')){
+    }else if(group&&modes)for(const m of modes.slice(8).split(',')){
+      const k=m==='own'?st.stain||'he':m;
       if(k!=='he'&&!c.stains?.includes(k))throw Error('Unsupported stain for '+sx0);
-      const m=k==='he'?null:A.stains.get(k);
-      fields.push({...st,t:m?m.label||m.name:'H&E',stain:m?k:''})
+      const s=k==='he'?null:A.stains.get(k);
+      fields.push({...st,t:s?s.label||s.name:'H&E',stain:s?k:''})
     }else fields.push(st)
   }
 }else for(const v of views){
@@ -60,7 +64,9 @@ if(paired){
   fields.push({t:name.replace(/_/g,' '),x:+x,y:+y,w:+w,pl:+pl,sex:+sex})
 }
 if(!fields.length)throw Error('Supply views or --case followed by a case ID');
-const tmp=path.join(ROOT,'out','_ba'+(paired?'_'+sx0:'')+(reference?'_normal':compare?'_pair':stains?'_stains':group?'_group':''));
+if(titles)titles.slice(9).split(';').forEach((t,i)=>{if(fields[i])fields[i]={...fields[i],t}});
+// (one folder for each run, so that two sheets of a case can be made at once)
+const tmp=path.join(ROOT,'out','_ba'+(paired?'_'+sx0:'')+(reference?'_normal':compare?'_pair':stains?'_stains':group?'_group':'')+'_'+process.pid);
 fs.mkdirSync(tmp,{recursive:true});
 // Findings of a site group have a title of their own at each site, and some a
 // width of their own.
@@ -122,4 +128,5 @@ for i,(title,sub) in enumerate(zip(names[::2],names[1::2])):
             d.text((x+8+width//2,y+21),label,anchor='mm',fill='white',font=T)
 im.save(out,quality=91)
 `,tmp,out,String(S),String(+paired),String(labels.length),...labels,cells.join('\n'),...names.flat()]);
+fs.rmSync(tmp,{recursive:true});
 console.log('wrote',out,'('+fields.length+' views)');

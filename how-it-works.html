@@ -538,12 +538,17 @@ if(d<a){b=a;bx=ax;by=ay;bi=ai;bj=aj;a=d;ax=cx;ay=cy;ai=ix+i;aj=iy+j}else if(d<b)
 vF=sqrt(a)*size;vF2=sqrt(b)*size;vDx=-ax*size;vDy=-ay*size;vI=ai;vJ=aj;wDx=-bx*size;wDy=-by*size;wI=bi;wJ=bj;return vF;
 }
 function nucFit(i,j,size,jit,seed,r){const q=cellInr(i,j,size,jit,seed)/(r*0.9);return r*(q<0.72?0.72:q>1?1:q)}
-function cellsG(x,y,px,size,occ,r,dens,ves,seed,v,gx,gy,a0,a1){
+function cellsG(x,y,px,size,occ,r,dens,ves,seed,v,a0,a1,at){
 const mean=occ*sstep(a0,a1,v)*PI*r*r/(size*size)*dens*(1-0.5*ves)*0.95,w=det(px,r*0.6,r*2.4);
 if(w<=0){oH+=mean;return}
 voro2(x,y,size,0.9,seed);let h=0;
-if(h2(vI,vJ,seed+1)<occ*sstep(a0,a1,v-(gx*vDx+gy*vDy))){const rr=r*(0.85+0.3*h2(vI,vJ,seed+2));h=nucl(vDx,vDy,rr,rr*0.88,1,0,px,dens,ves)}
-if(vF2<r*1.2+px&&h2(wI,wJ,seed+1)<occ*sstep(a0,a1,v-(gx*wDx+gy*wDy))){const rr=r*(0.85+0.3*h2(wI,wJ,seed+2));h=mx(h,nucl(wDx,wDy,rr,rr*0.88,1,0,px,dens,ves))}
+const ask=cellEdge&&x===gX;
+if(vF<r*1.2+px&&h2(vI,vJ,seed+1)<occ*sstep(a0,a1,at(x-vDx,y-vDy))){
+const rr=r*(0.85+0.3*h2(vI,vJ,seed+2)),n=nucl(vDx,vDy,rr,rr*0.88,1,0,px,dens,ves);
+if(!ask||n<=0&&!cellTry||cellAsk(vI,vJ,seed,vDx,vDy,rr,rr*0.88,1,0))h=n}
+if(vF2<r*1.2+px&&h2(wI,wJ,seed+1)<occ*sstep(a0,a1,at(x-wDx,y-wDy))){
+const rr=r*(0.85+0.3*h2(wI,wJ,seed+2)),n=nucl(wDx,wDy,rr,rr*0.88,1,0,px,dens,ves);
+if(!ask||n<=0&&!cellTry||cellAsk(wI,wJ,seed,wDx,wDy,rr,rr*0.88,1,0))h=mx(h,n)}
 oH+=mix(mean,h,w);
 }
 const redSection={mask:0,edge:0};

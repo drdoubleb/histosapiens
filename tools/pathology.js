@@ -246,7 +246,7 @@ E.setPathology('');
 if(!focused){
 for(const mode of E.stains.keys()){
   E.setStain(mode);
-  const rgba=new Uint8ClampedArray(4),glass=mode==='polarized'||mode==='mdm2-fish'?[7,9,13]:mode==='urate'?[193,42,115]:[247,246,249];
+  const rgba=new Uint8ClampedArray(4),glass=mode==='polarized'||mode.endsWith('-fish')?[7,9,13]:mode==='urate'?[193,42,115]:[247,246,249];
   E.renderTile(-500000,-500000,1,1,rgba);
   assert.deepEqual(Array.from(rgba),[...glass,255]);
   assert.deepEqual(E.identify(-500000,-500000,1).rgb,glass)
@@ -464,7 +464,8 @@ const markers={
   ftc:/follicular thyroid carcinoma/i,fvptc:/Papillary carcinoma, follicular variant · /,
   graves:/Graves disease · |Thyroid eye disease · /,aplastic:/Aplastic marrow · |Aplastic anemia · /,lung:/Lung adenocarcinoma/,
   gct:/Giant cell tumor/,abc:/Aneurysmal bone cyst/,scd:/Sickle cell disease|Renal medullary carcinoma/,
-  idc:/Invasive ductal carcinoma|Ductal carcinoma in situ|Metastatic breast carcinoma/,
+  ...Object.fromEntries(['idc','idc-her2','idc-tnbc'].map(id=>[id,/Invasive ductal carcinoma|Ductal carcinoma in situ|Metastatic breast carcinoma/])),
+  ilc:/Invasive lobular carcinoma|Lobular carcinoma in situ|Metastatic breast carcinoma/,
   rcc:/Clear cell (?:RCC|renal cell carcinoma)/i,
   chromophobe:/Chromophobe RCC · /,oncocytoma:/Oncocytoma · /,
   'uc-pelvis':/Urothelial carcinoma/,'uc-ureter':/Urothelial carcinoma|Von Brunn nest/,
@@ -729,10 +730,20 @@ const findings=new Map([
   ['scd/rhabdoid-cells','prominent nucleolus'],['scd/ini1-loss','prominent nucleolus'],
   ['Matrix mineralization','mineralized matrix'],['Lace-like osteoid','malignant osteoid'],
   ['Pleomorphic osteoblasts','pleomorphic tumor cell'],['Tripolar mitosis','atypical mitosis'],
-  ['Hemorrhage and hemosiderin','hemorrhage'],['Angular tubules and nests','angular tubule'],
-  ['Atypia and mitosis','mitotic figure'],['Renal pseudocapsule','fibrous pseudocapsule'],
+  ['Hemorrhage and hemosiderin','hemorrhage'],
+  ['Renal pseudocapsule','fibrous pseudocapsule'],
   ['Viable tumor in the vein','tumor thrombus'],
-  ['Ductal carcinoma in situ','comedo necrosis'],['Foam cells','foam cell'],['Fibrous cap','fibrous cap'],
+  ['Foam cells','foam cell'],['Fibrous cap','fibrous cap'],
+  ['idc/breast-fat-invasion','angular tubule'],['idc/tubules-and-nests','angular tubule'],['idc/dcis','cribriform growth'],
+  ...['idc','idc-her2','idc-tnbc'].map(id=>[id+'/atypia-and-mitosis','mitotic figure']),
+  ...['breast-fat-invasion','tubules-and-nests','estrogen-receptor','ki-67','nodal-deposit'].map(id=>['idc-her2/'+id,'nest of large cells']),
+  ...['dcis','dcis-her2'].map(id=>['idc-her2/'+id,'comedo necrosis']),
+  ...['pushing-border','solid-sheets','estrogen-receptor','ki-67','nodal-deposit'].map(id=>['idc-tnbc/'+id,'solid sheet']),
+  ['idc-tnbc/circumscribed-mass','geographic necrosis'],['idc-tnbc/internal-control','compressed stroma'],
+  ...['ill-defined-mass','single-file','estrogen-receptor','her2-protein','ki-67'].map(id=>['ilc/'+id,'single file']),
+  ['ilc/cells-between-adipocytes','cells between adipocytes'],['ilc/small-uniform-cells','intracytoplasmic lumen'],
+  ...['targetoid-rings','e-cadherin'].map(id=>['ilc/'+id,'targetoid ring']),['ilc/lcis','Lobular carcinoma in situ'],
+  ['ilc/lcis-e-cadherin','residual luminal cells'],...['right-axillary-node','nodal-deposit','nodal-er'].map(id=>['ilc/'+id,'single lobular cells']),
   ['Cholesterol clefts','cholesterol cleft'],['Dystrophic calcification','dystrophic calcification']
 ]);
 // Some views are centred between two lesions, or frame the organ beside one.
@@ -797,7 +808,18 @@ const probes=new Map([
   ['bacterial-meningitis/convexity',[-40,20.5]],['bacterial-meningitis/sulcus',[-17.003,22.003]],['bacterial-meningitis/gram-positive-diplococci',[-60.1427,95.0841]],
   ['bacterial-meningitis/intact-pia',[-45.62,25.95]],['bacterial-meningitis/perivascular-spread',[-45.0139,25.7702]],
   ['dlb/hippocampus',[29.7403,98.7981]],['dlb/ca2-neurites',[29.7403,98.7981]],['dlb/amyloid-plaques',[48.007,96.2271]],
-  ['hsv/ulcer-base',[33.928,561.0935]],['hsv/temporal-lobe',[27,107.6]]
+  ['hsv/ulcer-base',[33.928,561.0935]],['hsv/temporal-lobe',[27,107.6]],
+  // The breast carcinomas share cameras, which center on stroma, fat or a duct in some of them.
+  ['idc/breast-fat-invasion',[-96.9,416.796]],['idc/tubules-and-nests',[-97.7528,407.462]],['idc/e-cadherin',[-94.5698,408.6804]],['idc/nodal-deposit',[-150.0095,396.3092]],
+  ...['estrogen-receptor','progesterone-receptor','ki-67'].map(id=>['idc/'+id,[-97.6741,407.4057]]),
+  ['idc-her2/breast-fat-invasion',[-96.7768,416.4902]],['lfs/breast-fat-invasion',[-96.7768,416.4902]],
+  ...['tubules-and-nests','estrogen-receptor','ki-67'].map(id=>['idc-her2/'+id,[-97.6485,407.4116]]),['lfs/tubules-and-nests',[-97.6485,407.4116]],
+  ['idc-her2/nodal-deposit',[-149.9251,396.3589]],
+  ['idc-tnbc/pushing-border',[-96.9,416.5517]],['idc-tnbc/geographic-necrosis',[-97.35,409.1]],['idc-tnbc/internal-control',[-100.3714,416.731]],
+  ['ilc/ill-defined-mass',[-97.0078,409.6313]],['ilc/cells-between-adipocytes',[-96.898,416.9653]],
+  ['ilc/small-uniform-cells',[-98.2967,407.7154]],['ilc/her2-protein',[-98.2884,407.7109]],
+  ...['targetoid-rings','e-cadherin'].map(id=>['ilc/'+id,[-94.4592,408.671]]),
+  ['ilc/lcis',[-97.9359,399.4837]],['ilc/lcis-e-cadherin',[-97.9074,399.4954]]
 ]);
 // Some findings appear on one stain alone. Look for them there.
 const stainOnly=new Set(['dlb/hippocampus','dlb/ca2-neurites']);
@@ -1583,20 +1605,27 @@ for(const sex of [0,1]){
 }
 
 // Compare the breast and ipsilateral node on the female slide. Check
-// for whole ducts with retained myoepithelium beside the invasive nests.
+// for whole ducts with retained myoepithelium beside the invasive tumor.
 E.setSex(0);E.setPlane(0);E.setPathology('');
 const opposite=E.identify(151000,398400,0.5);
 assert.equal(opposite.organ,'Axillary lymph node');
 assert.equal(E.identify(-151000,398400,0.5).organ,opposite.organ);
-E.setPathology('idc');
-assert.deepEqual(E.identify(151000,398400,0.5),opposite);
-assert.match(E.identify(-151000,398400,0.5).part,/Metastatic breast carcinoma/);
-E.setPlane(1);
-const ductParts=new Set();
-for(let x=-92000;x<=-90600;x+=2)for(let y=405200;y<=405565;y+=21)
-  ductParts.add(E.identify(x,y,0.5).part);
-for(const feature of ['myoepithelial layer','cribriform lumen','calcification','solid growth'])
-  assert(ductParts.has('Ductal carcinoma in situ · '+feature),feature);
+for(const [id,ducts] of [
+  ['idc',['myoepithelial layer','cribriform lumen','cribriform growth']],
+  ['idc-her2',['myoepithelial layer','solid growth','comedo necrosis','calcification']],
+  ['idc-tnbc',[]],['ilc',[]]
+]){
+  E.setPathology(id);E.setPlane(0);
+  assert.deepEqual(E.identify(151000,398400,0.5),opposite,id+' in the opposite node');
+  assert.match(E.identify(-151000,398400,0.5).part,/Metastatic breast carcinoma/,id);
+  E.setPlane(1);
+  const ductParts=new Set();
+  for(let x=-98900;x<=-97000;x+=2)for(let y=398600;y<=400300;y+=21)
+    ductParts.add(E.identify(x,y,0.5).part);
+  for(const feature of ducts)
+    assert(ductParts.has('Ductal carcinoma in situ · '+feature),id+' '+feature);
+  if(!ducts.length)assert(![...ductParts].some(p=>/Ductal carcinoma in situ/.test(p)),id)
+}
 
 // Test the whole course of the renal tumor thrombus in both anatomies.
 E.setPathology('');
@@ -1749,13 +1778,13 @@ for(const px of [0.5,1,2,3,4,8]){
 // Related cases may share a primary site without sharing the spread.
 const colonDeposits=['middle-colic-nodes','second-middle-colic-node','liver-metastasis','second-liver-metastasis','brain-metastasis'];
 for(const [id,other,excluded] of [
-  ['lfs','idc',['right-axillary-node','nodal-deposit']],
+  ['lfs','idc-her2',['right-axillary-node','nodal-deposit']],
   ['gorlin','med',['fourth-ventricular-extension','homer-wright-rosette']],
   ['earlycolon','colon',colonDeposits],['fap','colon',colonDeposits],
   ['vhl','rcc',['renal-vein-thrombus','viable-tumor-in-vein']],
   ['vhl','pdac',['biliary-obstruction','angulated-glands']]
 ])for(const sx of [0,1])for(const key of excluded){
-  if(other==='idc'&&sx===1)continue;
+  if(other==='idc-her2'&&sx===1)continue;
   const {x,y,pl}=cases.find(c=>c.id===other).stops.find(s=>s.id===key);
   E.setSex(sx);E.setPlane(pl);
   const at=c=>{E.setPathology(c);return E.identify(x*1000,y*1000,1)};

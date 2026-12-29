@@ -488,71 +488,105 @@ function brWall(th,r,R,seed,px,duct){
   const w=det(px,1.5,5);
   gLab=duct?'Lactiferous duct':'Acinus';
   oE+=mix(0.435,0.5,w);oH+=0.06+(duct?0.27:0.34)*(1-w);oY+=0.026*(1-w);
-  if(!w)return;
+  if(!w){if(brsMode)brsWallFar(duct);return}
   const a=R-(duct?8:6.7),b=R-1.9;
   const inner=ringN(th,a,r,a,Math.round(TAU*a/6.6),2.55,2.35,px,1.8,0.4,seed);
   const outer=ringN(th,b,r,b,Math.round(TAU*b/12),1.05,3.15,px,2,0.2,seed+3);
   if(px<=2&&mx(inner,outer)>0.7)gLab=outer>inner?'Myoepithelial cell':'Luminal epithelial cell';
-  oH+=w*mx(inner,outer)
+  oH+=w*mx(inner,outer);
+  if(brsMode)brsWall(th,r,R,Math.round(TAU*a/6.6),seed,px,w,inner,outer,duct)
 }
 function brAcRadius(i,j){return cellInr(i,j,64,0.75,495)*(0.79+0.16*h2(i,j,502))}
 // A stromal nucleus needs room for its whole profile, including where a
 // duct turns into a side branch. Reserve a circle round each oblique acinus.
-function brRoom(cx,cy,margin){
+function brRoom(cx,cy,margin,lcis){
   if(nipDuctD(cx,cy,3)<margin+12)return false;
+  if(lcis)return lcisDepth(cx,cy)< -margin;
   voro(cx,cy,64,0.75,495);
   const r=brAcRadius(vI,vJ);
-  return r<14||vF>r+margin
+  return r<14||vF>r+margin||!idcSpares(cx-vDx,cy-vDy,vI,vJ)
 }
+let brUnder=1e9;   // um below the dermis: its dense collagen eases into the stroma of the breast
+// The lobule (buK 1) or the lactiferous duct cut across (2) that the point is nearest to, 0 where there is none: its place in the lattice (buI, buJ), the offset
+// from its middle, its radius and, for a lobule, how far inside its irregular outline the point lies (buL, um). Each is whole or absent: it gives way to
+// a lactiferous duct coming down from the nipple (a lobule entered by one of the five is kept), to the dermis and to the back of the breast, and to a
+// mass that pushes into the breast (tnClear). What is found for one is kept until the case changes, so it must depend on nothing else.
+let buK=0,buI=0,buJ=0,buX=0,buY=0,buF=1,buR=0,buL=0;
+const buT=new Float64Array(64*5).fill(-1);
+function buUnit(x,y){
+  voro(x,y,4200,0.9,492);buI=vI;buJ=vJ;buX=vDx;buY=vDy;buF=vF||1e-3;
+  const p=((vI*5+vJ*11)&63)*5,T=buT;
+  if(T[p]!==buI||T[p+1]!==buJ||T[p+2]!==cellAge){
+    const i=buI,j=buJ,h=hi(i,j,492),cx=(i+0.5+((h&65535)/65536-0.5)*0.9)*4200,cy=(j+0.5+((h>>>16)/65536-0.5)*0.9)*4200,
+      hL=h2(i,j,493),lim=cellInr(i,j,4200,0.9,492);let k=0,R=0;
+    if(hL<0.62){R=mn(420+520*h2(i,j,494),lim*0.66);if(brWhole(cx,cy,1.27*R+45)&&nipClear(cx,cy,R+170,false))k=1}
+    else if(hL>0.84&&lim>260){R=70+50*h2(i,j,498);if(brWhole(cx,cy,R+130)&&nipClear(cx,cy,R+180,true))k=2}
+    if(k===1&&pathOn('ilc')&&lcisHere(i,j))R=mn(1.2*R,lim*0.8);
+    T[p]=i;T[p+1]=j;T[p+2]=cellAge;T[p+3]=k;T[p+4]=R}
+  buK=T[p+3];buR=T[p+4];buL=buK===1?buR*lobO(x,y)-buF:-1e9
+}
+// Does a sheet of collagen pass here? The last answer is kept, as all points of a fat cell ask at its middle.
+let bqX=NaN,bqY=NaN,bqN=-1,bqV=0;
+function brSheet(x,y){
+  const n=2*cellAge+(ilcOn?1:0);if(x===bqX&&y===bqY&&n===bqN)return bqV;
+  // (two scales of noise on turned axes, so the sheets of stroma wander between the fat lobules with no straight edges; they taper off behind)
+  const u=0.83*x+0.56*y,v=0.83*y-0.56*x;bqX=x;bqY=y;bqN=n;
+  return bqV=+(0.6*vnoise(u/2900,v/2900,491)+0.4*vnoise((0.45*u+0.89*v)/1250+31,(0.45*v-0.89*u)/1250+17,503)>0.5+0.55*sstep(2500,260,brBack(x,y))-(ilcOn?0.17*ilcLoad(x,y):0))
+}
+// Fat or collagen? Asked once per fat cell, at its middle, so that adipocytes meet the stroma whole. (X,Y): from the middle of the unit of kind k and radius R.
+function brFat(x,y,k,R,X,Y){
+  if(brSheet(x,y))return false;
+  if(k===1&&R*lobO(x,y)-hyp(X,Y)>=-115||k===2&&hyp(X,Y)<=R+135)return false;
+  return !npO||gSex===1||nipFat(x,y)
+}
+// How far inside the outline of the lobule at hand a point lies, for the middle of each cell at its edge.
+let blX=0,blY=0,blR=0;
+function brLob(x,y){return blR*lobO(x,y)-hyp(x-blX,y-blY)}
 function breast(x,y,px){
   gOrg='Breast';
-  // kind 1: a lobule with an irregular outline (lob = distance inside it, um). kind 2: a lactiferous duct.
-  let kind=0,lob=-1e9,Lx=0,Ly=0,LF=1,R=0,dRl=0,dsd=0;
-  if(px<700){voro(x,y,4200,0.9,492);const hL=h2(vI,vJ,493),lim=cellInr(vI,vJ,4200,0.9,492);Lx=vDx;Ly=vDy;LF=vF||1e-3;
-    if(hL<0.62){kind=1;R=mn(420+520*h2(vI,vJ,494),lim*0.66);lob=R*lobO(x,y)-LF}
-    else if(hL>0.84&&lim>260){kind=2;dRl=70+50*h2(vI,vJ,498);dsd=vI*3+vJ}
-    // (a lobule or a duct gives way, whole, to a lactiferous duct coming down from the nipple; a lobule entered by one of the five is kept)
-    if(kind===1&&!nipClear(x-Lx,y-Ly,R+170,false)){kind=0;lob=-1e9}else if(kind===2&&!nipClear(x-Lx,y-Ly,dRl+180,true))kind=0}
-  if(kind===2&&LF<dRl+14){
-    if(LF<dRl){gLab='Duct lumen';oE+=0.05;return}
-    brWall(atan2(Ly,Lx),LF,dRl+14,dsd,px,true);return}
+  let kind=0,lob=-1e9,Lx=0,Ly=0,LF=1,R=0,ui=0,uj=0;
+  if(px<700){buUnit(x,y);kind=buK;lob=buL;Lx=buX;Ly=buY;LF=buF;R=buR;ui=buI;uj=buJ}
+  if(kind===2&&LF<R+14){
+    if(LF<R){gLab='Duct lumen';oE+=0.05;return}
+    brWall(atan2(Ly,Lx),LF,R+14,ui*3+uj,px,true);return}
   if(kind===1&&lob>0&&px>16&&!brD){ // From far off a lobule is one flat tone: the mean of its acini and of the loose stroma between them (measured). The acini come
     // into view between 40 and 16 um a pixel, the lobule keeping that mean throughout.
+    if(ilcOn&&lcisHere(ui,uj)){lcisFar(x,y,px);return}
     const wl=det(px,16,40),e0=oE,h0=oH,r0=oR,y0=oY;if(wl>0){brD=1;breast(x,y,px);brD=0}
+    if(brsMode)oMarker=mix(brsLobuleFar(),oMarker,wl);
     oE=e0+mix(LBE,oE-e0,wl);oH=h0+mix(LBH,oH-h0,wl);oR=r0+(oR-r0)*wl;oY=y0+(oY-y0)*wl;gOrg='Breast';if(wl<0.5)gLab='Lobule';return}
-  if(kind===1){
-    if(lob>-70&&(px<40||brD)){ // acini: one belongs to the lobule if its own centre is inside the outline, so none is cut by the lobule's edge
+  if(kind===1&&lob>(ilcOn?-190:-70)&&(px<40||brD)){
+    if(ilcOn&&lcisHere(ui,uj)){if(lcisAcini(x,y,px,R,x-Lx,y-Ly))return}   // (these can bulge far beyond the outline of the lobule)
+    else{ // acini: one belongs to the lobule if its own centre is inside the outline, so none is cut by the lobule's edge
       voro(x,y,64,0.75,495);const r=vF,ax=vDx,ay=vDy,ai=vI,aj=vJ,R2=brAcRadius(ai,aj);
       // Only sections large enough to fit both rows of cells. In a lobule
       // containing a terminal duct, spare it room for the lining and acini.
-      if(R2>=14&&r<R2&&R*lobO(x-ax,y-ay)-hyp(Lx-ax,Ly-ay)>R2+10&&nipDuctD(x-ax,y-ay,3)>R2+19){
+      if(R2>=14&&r<R2&&R*lobO(x-ax,y-ay)-hyp(Lx-ax,Ly-ay)>R2+10&&nipDuctD(x-ax,y-ay,3)>R2+19&&idcSpares(x-ax,y-ay,ai,aj)){
         const theta=PI*h2(ai,aj,504),short=ax*cos(theta)+ay*sin(theta);
         const rho=sqrt(r*r+0.51*h2(ai,aj,505)*short*short); // round to obliquely cut
         if(rho<R2-11){gLab='Acinar lumen';oE+=0.06+(h2(ai,aj,496)<0.3?0.35:0);return}
         if(rho<R2){brWall(atan2(ay,ax),rho,R2,ai*5+aj,px,false);return}}}}
-  // fat or collagen is decided once per fat cell, from where the cell's centre lies, so adipocytes meet the stroma whole
-  if(!(kind===1&&lob>-40)){let fx=x,fy=y;if(px<30){fatSeed(x,y);fx=fcX;fy=fcY}
-    // (two scales of noise on turned axes, so the sheets of stroma wander between the fat lobules with no straight edges)
-    const u=0.83*fx+0.56*fy,v=0.83*fy-0.56*fx;
-    let isFat=0.6*vnoise(u/2900,v/2900,491)+0.4*vnoise((0.45*u+0.89*v)/1250+31,(0.45*v-0.89*u)/1250+17,503)<=0.5;
-    if(isFat&&kind===1)isFat=R*lobO(fx,fy)-hyp(Lx-x+fx,Ly-y+fy)<-115;
-    if(isFat&&kind===2)isFat=hyp(Lx-x+fx,Ly-y+fy)>dRl+135;
-    if(isFat&&npO&&!gSex)isFat=nipFat(fx,fy);
-    if(isFat){fatLob(x,y,px);return}}
+  if(!(kind===1&&lob>-40)){
+    let fx=x,fy=y;if(px<30){fatPatch(x,y);fx=fcX;fy=fcY}
+    if(brFat(fx,fy,kind,R,Lx-x+fx,Ly-y+fy)){if(ilcOn)ilcFat(x,y,px);else fatLob(x,y,px);return}}
   // stroma: one sheet of collagen, dense between lobules, denser still in a collar around each lobule and duct, loose and cellular inside the lobule
   let amt=0.56;gLab='Fibrous stroma';
-  if(kind===1){amt=mix(mix(0.56,0.66,sstep(-170,-50,lob)),0.25,sstep(-45,25,lob));if(lob>-10)gLab='Intralobular stroma'}
-  else if(kind===2){amt=mix(0.66,0.56,sstep(dRl+60,dRl+210,LF));if(LF<dRl+110)gLab='Periductal stroma'}
+  if(kind===1){
+    amt=mix(mix(0.56,0.66,sstep(-170,-50,lob)),0.25,sstep(-45,25,lob));if(lob>-10)gLab='Intralobular stroma';
+    if(lob>-60){const q=idcOutside(x,y);if(q<150)amt=mix(0.62,amt,sstep(0,150,q))}}   // (it turns fibrous toward an invasive front)
+  else if(kind===2){amt=mix(0.66,0.56,sstep(R+60,R+210,LF));if(LF<R+110)gLab='Periductal stroma'}
   if(npO&&!gSex){const wc=kind===1&&lob>-170?0:nipCol(x,y);if(wc>0)amt=mix(amt,0.74,wc);const nd=nipDuctD(x,y);if(nd<210&&npR>=42){amt=mix(0.66,amt,sstep(60,210,nd));if(nd<110)gLab='Periductal stroma'}}
-  const h0=oH;
+  if(brUnder<900&&lob<0)amt=mix(0.705,amt,sstep(-60,900,brUnder));
+  if(ilcOn&&lob<-6){ilcStroma(x,y,px,amt,kind,R,ui,uj,x-Lx,y-Ly,kind===1?-lob:kind===2?LF-R-14:1e9);return}
+  const h0=oH,lcis=ilcOn&&kind===1&&lcisHere(ui,uj);
   fibro(x,y,px,amt,500);
   if(kind===1&&lob>-60){
     // At these resolutions fibro and cellsG each leave the offset to the
     // nearest nucleus. Test its centre only if the nucleus actually shows.
-    if(px<5&&oH>h0+0.03&&!brRoom(x-vDx,y-vDy,7))oH=h0;
+    if(px<5&&oH>h0+0.03&&!brRoom(x-vDx,y-vDy,7,lcis))oH=h0;
     const h1=oH;
-    cellsG(x,y,px,14,0.3,2.3,1.8,0.3,497,lob,-Lx/LF,-Ly/LF,-45,25);
-    if(px<5&&oH>h1+0.05&&!brRoom(x-vDx,y-vDy,3))oH=h1
+    blX=x-Lx;blY=y-Ly;blR=R;cellsG(x,y,px,14,0.3,2.3,1.8,0.3,497,lob,-45,25,brLob);
+    if(px<5&&oH>h1+0.05&&!brRoom(x-vDx,y-vDy,3,lcis))oH=h1
   }
 }
 const CVE=0.233,CVH=0.023,CVR=0.156;   // erectile tissue from far off: the stain that gives the mean colour of its sinuses, their blood and its trabeculae (measured)
@@ -1248,11 +1282,22 @@ function penisWall(x,y,px,dS,a){
   if(dep<1350){gOrg='Penis';detrusor(x,y,px,'Dartos fascia',a.weave||(a.weave=dartosWeave(135,0.438,4.2,a.sh)),dep-dermis,1350-dep);return}
   penisBody(x,y,px,a);
 }
+// The outline of the breast closes inside the trunk, whose own wall takes over along the line where both outlines are equally far. brBack: um from a
+// point to that line. The breast ends before it, and the retromammary fat behind it is one with the fat of the chest wall. (Nothing is that near in front.)
+function brBack(x,y){return x<-97000?1e9:500*(sdf(PL[1].body,x/1000,y/1000)-sdf(npO.sh,x/1000,y/1000))}
+// Does a lobule or duct of radius r about (x,y) lie clear of the dermis and of the back of the breast?
+function brWhole(x,y,r){return brBack(x,y)>r+290&&-1000*sdf(npO.sh,x/1000,y/1000)>brDermis(x,y)+r&&(!pathOn('idc-tnbc')||tnClear(x,y,r))}
+// The depth of the dermis: the uneven line that wallLayers draws, 0.4 mm nearer the surface over most of the breast.
+function brDermis(x,y){return 1900+400*sstep(3400,0,brBack(x,y))+260*(vnoise(x/900,y/900,203)-0.5)}
 function breastWall(x,y,px,dS,a){
   const dep=-dS*1000;
-  if(npO){if(nipDuct(x,y,px,dep))return;if(nipple(x,y,px,dep,a))return}   // the lactiferous ducts, wherever they run; the nipple and the areola
-  if(dep<1900){skin(x,y,px,dep,x/1000,y/1000,false,a.sh,1900);return}
-  breast(x,y,px);
+  if(npO&&nipDuct(x,y,px,dep))return;   // the lactiferous ducts, wherever they run
+  // Each fat cell at the lower edge of the dermis is whole or absent, as in the wall of the trunk.
+  const jz=dep<3000?brDermis(x,y):1900;let der=dep<jz;
+  if(px<30&&abs(dep-jz)<150){fatPatch(x,y);der=-sdf(a.sh,fcX/1000,fcY/1000)*1000<brDermis(fcX,fcY)}
+  if(npO&&nipple(x,y,px,dep,a,der))return;   // the nipple and the areola
+  if(der){skJz=1;skin(x,y,px,dep,x/1000,y/1000,false,a.sh,1900);skJz=0;return}
+  brUnder=dep-jz;breast(x,y,px);
 }
 // ----- the peritoneal cavity -----
 // In a section the peritoneal cavity is a slit: two serous surfaces face each other across a gap of a few um, each a single layer of flattened

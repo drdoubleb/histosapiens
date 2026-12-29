@@ -25,18 +25,18 @@ function setStain(id=''){
   if(!mode)throw new RangeError('Unknown stain '+id);
   const {ihc}=mode;
   if(id!==stainMode)cellForget();
-  stainMode=id;immuneStain=!!ihc;myStain=MYST.indexOf(id)+1;
+  stainMode=id;immuneStain=!!ihc;myStain=MYST.indexOf(id)+1;brsMode=mx(0,BRS.indexOf(id));
   nodeStain=ihc==='node';
   ductStain=id==='ck7'||id==='gata3';
   tubuleStain=ductStain||id==='amacr'||id==='cd117';
-  nuclearStain=id==='oct4'||id==='er'||id==='tfe3'||id==='cyclind1'||id==='mdm2'||id==='cdk4'||id==='eber'||id==='p16'||id==='hpv-hr'||id==='pax5'||id==='ki67'||id==='p53'||id==='ini1'||id==='p57'||id==='p63'||id==='s100'||id==='beta-catenin'||id==='gata3';
+  nuclearStain=id==='oct4'||id==='er'||id==='pr'||id==='tfe3'||id==='cyclind1'||id==='mdm2'||id==='cdk4'||id==='eber'||id==='p16'||id==='hpv-hr'||id==='pax5'||id==='ki67'||id==='p53'||id==='ini1'||id==='p57'||id==='p63'||id==='s100'||id==='beta-catenin'||id==='gata3';
   if(id==='urate'){GL_R=193;GL_G=42;GL_B=115;return}
-  const dark=id==='polarized'||id==='mdm2-fish';
+  const dark=id==='polarized'||id==='mdm2-fish'||id==='her2-fish';
   GL_R=dark?7:247;GL_G=dark?9:246;GL_B=dark?13:249
 }
 function specialColor(x,y,px){
   if(immuneStain)return immuneColor(x,y,px);
-  if(stainMode==='mdm2-fish')return wdFishColor(x,y);
+  if(stainMode==='mdm2-fish'||stainMode==='her2-fish')return wdFishColor(x,y);
   if(stainMode==='reticulin')return mpnSilver();
   if(stainMode==='gram')return gramColor();
   if(stainMode==='urate')return crystalColor();

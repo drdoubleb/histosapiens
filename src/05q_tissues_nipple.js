@@ -165,12 +165,12 @@ function nipMg(x,y,px,s,dep){const G=npO.mg,sh=npO.sh;
       return true}}
   return false}
 // The skin of the nipple and the areola and what lies under it; false where the breast's own wall is to draw the point.
-function nipple(x,y,px,dep,a){
+function nipple(x,y,px,dep,a,der){   // der: the point lies in the dermis and not in the breast under it
   const O=npO,X=x/1000,Y=y/1000,dx=X-O.ox,dy=Y-O.oy,u=dx*O.nx+dy*O.ny,v=dx*O.tx+dy*O.ty,av=abs(v);
   if(av>NPW+NPA+3||u<-12)return false;
   const wA=sstep(NPW+NPA+1.3,NPW+NPA-1.3,av+0.8*(vnoise(x/1500,y/1500,790)-0.5)),core=av<NPW+0.5&&u>-2.2,wN=sstep(NPW+1.6,NPW+0.4,av)*sstep(-0.6,0.8,u);
   if(wA<=0&&!core)return false;
-  if(!core&&dep>=1900)return false;
+  if(!core&&!der)return false;
   const s=sarc(a.sh,X,Y)*1000;let d2=dep;
   if(wN>0){d2=dep-75*wN*(0.5+0.5*sin(TAU*s/520+3*vnoise(s/800,5,791)));if(d2<0){gOrg='Nipple';gLab='Surface furrow';oK+=0.0035;oH+=0.008;return true}}   // fine furrows of the nipple's skin
   if(!core&&wA>0.3&&nipMg(x,y,px,s,dep))return true;

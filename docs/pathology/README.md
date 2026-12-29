@@ -20,7 +20,7 @@ Each finding opens in H&E or the stain that shows its teaching point. On a phone
 
 ![The invasive mole in p57, the stain and diagnosis menus, and the partial mole at the same magnification](guided-stains.jpg)
 
-The [multiple endocrine neoplasia](#multiple-endocrine-neoplasia), [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [Lewy body disease](#parkinsons-disease-and-dementia-with-lewy-bodies), [amyloid angiopathy](#cerebral-amyloid-angiopathy), [cerebral infarct](#cerebral-infarct), [Graves disease](#graves-disease), [muscle disorder](#muscle-disorders), [aplastic anemia](#aplastic-anemia), [lymph node](#reactive-follicular-hyperplasia), [histiocytic](#histiocytic-neoplasms), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [urothelial carcinoma](#urothelial-carcinoma-at-four-sites), [cervical squamous lesions](#cervical-squamous-lesions), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [hydatidiform mole](#hydatidiform-moles), [uterine trophoblast](#uterine-trophoblast) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. The atypical lipomatous tumor also has [dual-color MDM2 FISH](#atypical-lipomatous-tumor--well-differentiated-liposarcoma). The AL amyloidosis, cerebral amyloid angiopathy and medullary thyroid carcinoma cases include Congo red and polarized views. There are stains for the organisms in [infective endocarditis](#mitral-valve-masses), [tuberculosis](#pulmonary-tuberculosis), [giardiasis](#giardiasis), [*Helicobacter* gastritis](#helicobacter-pylori-gastritis), [histoplasmosis](#histoplasmosis), [bacterial meningitis](#bacterial-meningitis), [*Naegleria* meningoencephalitis](#naegleria-fowleri-meningoencephalitis) and [herpes simplex](#herpes-simplex). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
+The [multiple endocrine neoplasia](#multiple-endocrine-neoplasia), [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [Lewy body disease](#parkinsons-disease-and-dementia-with-lewy-bodies), [amyloid angiopathy](#cerebral-amyloid-angiopathy), [cerebral infarct](#cerebral-infarct), [Graves disease](#graves-disease), [muscle disorder](#muscle-disorders), [aplastic anemia](#aplastic-anemia), [lymph node](#reactive-follicular-hyperplasia), [histiocytic](#histiocytic-neoplasms), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [urothelial carcinoma](#urothelial-carcinoma-at-four-sites), [cervical squamous lesions](#cervical-squamous-lesions), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [breast carcinoma](#invasive-breast-carcinoma), [hydatidiform mole](#hydatidiform-moles), [uterine trophoblast](#uterine-trophoblast) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. The breast carcinomas also have [HER2 FISH](#receptors-ki-67-and-her2), and the atypical lipomatous tumor has [MDM2 FISH](#atypical-lipomatous-tumor--well-differentiated-liposarcoma). The AL amyloidosis, cerebral amyloid angiopathy and medullary thyroid carcinoma cases include Congo red and polarized views. There are stains for the organisms in [infective endocarditis](#mitral-valve-masses), [tuberculosis](#pulmonary-tuberculosis), [giardiasis](#giardiasis), [*Helicobacter* gastritis](#helicobacter-pylori-gastritis), [histoplasmosis](#histoplasmosis), [bacterial meningitis](#bacterial-meningitis), [*Naegleria* meningoencephalitis](#naegleria-fowleri-meningoencephalitis) and [herpes simplex](#herpes-simplex). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
 
 ## Mitotic figures
 
@@ -1007,15 +1007,71 @@ In the sagittal section, confluent deposits form an [omental cake](https://www.d
 
 ![Contralateral ovarian involvement, intact liver capsule, omental cake, residual fat and deposits in the pelvic cul-de-sac](hgsc-spread.webp)
 
-## Invasive ductal carcinoma of the breast
+## Invasive breast carcinoma
 
-The sagittal slide shows a breast in projection. In this case it represents the right breast. Select **Normal** to see where the mass has replaced ducts and fat. In **Pathology**, follow the spicules of collagen into the adipose tissue. Irregular tubules, cords and solid nests infiltrate a desmoplastic stroma. This is invasive breast carcinoma of no special type, often called invasive ductal carcinoma.
+[Open the right breast](https://www.drdoubleb.com/histosapiens/#case=idc) and switch between **ER/PR+**, **HER2+**, **TNBC** and **ILC**. The first three are invasive ductal carcinoma, also called invasive breast carcinoma of no special type. The fourth is invasive lobular carcinoma. All four lie at the same place above the nipple, so a button changes the tumor and leaves the field where it is. **Normal** shows the stroma, fat and lobules that each tumor has replaced or spared.
 
-![Invasive carcinoma in the breast, adjacent in situ disease and a matching deposit in an axillary node](idc.webp)
+![Normal breast and four carcinomas in rows: ER/PR-positive, HER2-positive, triple-negative and lobular. The columns show the outline, the front in the fat, the pattern of growth, the cells and the in situ carcinoma](breast-carcinomas.webp)
 
-In adjacent ductal carcinoma in situ, the outer myoepithelial layer remains visible. Compare cribriform spaces with the central necrosis in a distended duct. The coronal view then shows a deposit in the right axillary lymph node. Look for the same invasive patterns beside the residual lymphocytes. The two sections show the primary and deposit separately.
+| | ER/PR+ | HER2+ | TNBC | ILC |
+| --- | --- | --- | --- | --- |
+| Outline | Spiculated | Angular, with short projections | Rounded, with a pushing border | No clear edge |
+| Growth | Angular tubules and small nests | Nests of large cells | Solid sheets with necrosis | Single cells and single files |
+| Nuclei | Moderate atypia, few mitoses | Large, often with a prominent nucleolus | Marked atypia, many mitoses | Small and uniform |
+| In situ carcinoma | Low-grade cribriform DCIS | High-grade DCIS with comedo necrosis | None in this section | LCIS |
+| ER and PR | Positive | Negative | Negative | Positive |
+| HER2 protein | 2+ | 3+ | 0 | 1+ |
+| *HER2* gene | Not amplified | Amplified | Not amplified | Not amplified |
+| Ki-67 | About 10% | About 40% | About 80% | Less than 10% |
+| E-cadherin | Retained | Retained | Retained | Lost |
 
-This case opens on the female anatomy. Switching to the male anatomy shows normal tissue and keeps the findings available. Select **Pathology** to return to the illustrated anatomy.
+These are typical examples. The histology can suggest a receptor profile, but only testing can establish it.
+
+### Three ductal carcinomas
+
+**ER/PR-positive.** Follow the [spicules](https://www.drdoubleb.com/histosapiens/#case=idc&finding=spiculated-mass) into the fat. Many of the invasive cells form [angular tubules](https://www.drdoubleb.com/histosapiens/#case=idc&finding=tubules-and-nests) with an open lumen and a single row of nuclei. They lack a myoepithelial layer. Compare the [ductal carcinoma in situ](https://www.drdoubleb.com/histosapiens/#case=idc&finding=dcis) nearby, where flattened myoepithelial cells still line the edge.
+
+![Normal breast and axillary node above and the ER/PR-positive carcinoma below: the mass, invasion of fat, tubules and nests, low-grade ductal carcinoma in situ and a nodal deposit](idc.webp)
+
+**HER2-positive.** The [large, polygonal cells](https://www.drdoubleb.com/histosapiens/#case=idc-her2&finding=atypia-and-mitosis) have plentiful pink cytoplasm and sharp borders. This look has been measured. In [a study of 289 invasive cancers](https://onlinelibrary.wiley.com/doi/10.1002/cam4.70852), HER2-positive tumors more often had nested growth, large polygonal cells with abundant pale eosinophilic cytoplasm, and distinct cell membranes. The features were strongest in tumors that scored 3+ and lacked ER. In the [ducts above the mass](https://www.drdoubleb.com/histosapiens/#case=idc-her2&finding=dcis), high-grade carcinoma in situ surrounds central necrosis with calcifications.
+
+**Triple-negative.** The mass [pushes the fat and stroma aside](https://www.drdoubleb.com/histosapiens/#case=idc-tnbc&finding=pushing-border). Along the border, look for flattened fat cells, compressed collagen and lymphocytes. The cells grow in [solid sheets](https://www.drdoubleb.com/histosapiens/#case=idc-tnbc&finding=solid-sheets) with [geographic necrosis](https://www.drdoubleb.com/histosapiens/#case=idc-tnbc&finding=geographic-necrosis), apoptotic cells and frequent mitoses. In [a series of 23 basal-like carcinomas](https://doi.org/10.1038/modpathol.3800528), 17 had geographic necrosis, 14 a pushing border and 13 a stromal lymphocytic response. Other tumors can also be triple-negative and look quite different, among them metaplastic, apocrine and adenoid cystic carcinoma.
+
+Compare photographs of [luminal A](https://www.webpathology.com/images/breast/breast-carcinomas/molecular-classification-of-breast-cancer/33875), [HER2-enriched](https://www.webpathology.com/images/breast/breast-carcinomas/molecular-classification-of-breast-cancer/33889) and [basal-like](https://www.webpathology.com/images/breast/breast-carcinomas/molecular-classification-of-breast-cancer/33894) tumors. These groups are defined by gene expression and overlap with the receptor profiles without matching them exactly.
+
+### Receptors, Ki-67 and HER2
+
+Open the [ER field](https://www.drdoubleb.com/histosapiens/#case=idc&finding=estrogen-receptor), then select **PR** and **Ki-67** to follow the same nuclei. Staining in [at least 1% of the tumor nuclei](https://www.pubmed.gov/31928404/) counts as positive for ER or PR. Before accepting a negative result, look for normal epithelium that stains. In the triple-negative case, a [compressed lobule](https://www.drdoubleb.com/histosapiens/#case=idc-tnbc&finding=internal-control) beside the mass serves as the control. A minority of its luminal cells are brown.
+
+![One field of each carcinoma in H&E, ER, PR and Ki-67. The ER/PR-positive and lobular tumors have brown nuclei in ER and PR. Ki-67 is highest in the triple-negative tumor](breast-receptors.webp)
+
+Compare HER2 at [2+](https://www.drdoubleb.com/histosapiens/#case=idc&finding=her2-protein) and [3+](https://www.drdoubleb.com/histosapiens/#case=idc-her2&finding=her2-protein). Complete staining of weak to moderate strength in more than 10% of the invasive cells is equivocal, and [the gene has to be tested](https://www.pubmed.gov/37303228/). The ER/PR-positive tumor is [not amplified](https://www.drdoubleb.com/histosapiens/#case=idc&finding=her2-gene), so it is HER2-negative. In the [amplified tumor](https://www.drdoubleb.com/histosapiens/#case=idc-her2&finding=her2-gene), red signals crowd into clusters while the green ones stay few. A score of 3+ needs no FISH. It is shown here for comparison. Score the invasive carcinoma only, because [carcinoma in situ](https://www.drdoubleb.com/histosapiens/#case=idc-her2&finding=dcis-her2) can overexpress HER2 on its own.
+
+![HER2 protein, HER2 FISH and E-cadherin in the four carcinomas. HER2 scores 2+, 3+, 0 and 1+ from top to bottom, and only the second tumor has clusters of red signals](breast-her2.webp)
+
+In FISH, DAPI shows the nuclei in blue, the *HER2* probe is red and the probe for the centromere of chromosome 17 (CEP17) is green. The section cuts through nuclei, and neighboring signals can merge, so these fields are unsuitable for calculating a clinical ratio.
+
+Two of the HER2-negative tumors, the one scoring 2+ without amplification and the lobular carcinoma at 1+, would have met the definition of low HER2 expression in the [DESTINY-Breast04 trial](https://pmc.ncbi.nlm.nih.gov/articles/PMC10561652/).
+
+### Lobular carcinoma and E-cadherin
+
+Follow [one line of cells](https://www.drdoubleb.com/histosapiens/#case=ilc&finding=single-file) between the collagen fibers. The cells lie one behind another, and some lie alone. In [the fat](https://www.drdoubleb.com/histosapiens/#case=ilc&finding=cells-between-adipocytes) they slip between the adipocytes. Around [a normal duct](https://www.drdoubleb.com/histosapiens/#case=ilc&finding=targetoid-rings) the lines form rings like those of a target. Now switch to the ductal carcinomas at the same places. There the duct and most of the fat are gone.
+
+![H&E above and E-cadherin below. Left: rings of negative tumor cells around a positive normal duct. Right: acini filled by negative cells of lobular carcinoma in situ, with positive luminal cells around the lumens that remain](breast-ecadherin.webp)
+
+Select [E-cadherin](https://www.drdoubleb.com/histosapiens/#case=ilc&finding=e-cadherin). The normal duct is brown and serves as the control. The tumor cells around it are negative, and so are the cells that fill the acini in [lobular carcinoma in situ](https://www.drdoubleb.com/histosapiens/#case=ilc&finding=lcis-e-cadherin). Compare the brown membranes of the ductal carcinomas. The diagnosis rests on the noncohesive pattern of growth, and the WHO classification does not require the stain. Depending on the series and the antibody, [2 to 26% of lobular carcinomas](https://pmc.ncbi.nlm.nih.gov/articles/PMC9708574/) show some E-cadherin. Compare [photographs of lobular carcinoma](https://www.webpathology.com/images/breast/breast-carcinomas/infiltrating-lobular-carcinoma) and [its loss of E-cadherin](https://www.webpathology.com/images/breast/breast-carcinomas/infiltrating-lobular-carcinoma/33612).
+
+### Axillary nodes
+
+In the coronal section, each ductal carcinoma forms [an obvious deposit](https://www.drdoubleb.com/histosapiens/#case=idc&finding=right-axillary-node) in the right axillary node. The [lobular deposit](https://www.drdoubleb.com/histosapiens/#case=ilc&finding=right-axillary-node) is easy to miss. The node keeps its shape, and the small tumor cells look much like the lymphocytes around them. Select [ER](https://www.drdoubleb.com/histosapiens/#case=ilc&finding=nodal-er) to find them. In practice a cytokeratin stain is the usual way to detect them. It is not modeled here.
+
+![The same field of the axillary node in H&E and ER. The three ductal carcinomas form visible deposits. The lobular cells blend with the lymphocytes in H&E, and ER shows where they are](breast-node.webp)
+
+### What these sections leave out
+
+More than half of HER2-positive breast cancers also [express hormone receptors](https://seer.cancer.gov/statfacts/html/breast-subtypes.html). This example does not. Grading needs a mitotic count over a measured area, and staging needs the size of the tumor and the whole axillary specimen. The two sections show the primary tumor and one node separately.
+
+The cases open on the female anatomy. Switching to the male anatomy shows normal tissue. Choose any of the tumors or findings to return.
 
 ## Testicular tumors
 
@@ -1820,11 +1876,11 @@ In the lower row, compare the small, intensely pink keratinocytes and their dark
 
 ## Li-Fraumeni syndrome
 
-[Follow 17 findings](https://www.drdoubleb.com/histosapiens/#case=lfs) in four independent primary tumors. A germline pathogenic variant in *TP53* confers an autosomal dominant predisposition to cancer, often at young ages. These tumors can arise years apart. The [Li-Fraumeni spectrum](https://www.nature.com/articles/s41431-020-0638-4) also includes soft tissue sarcomas. Finding a *TP53* variant in a tumor alone does not establish its presence in the germline.
+[Follow 18 findings](https://www.drdoubleb.com/histosapiens/#case=lfs) in four independent primary tumors. A germline pathogenic variant in *TP53* confers an autosomal dominant predisposition to cancer, often at young ages. These tumors can arise years apart. The [Li-Fraumeni spectrum](https://www.nature.com/articles/s41431-020-0638-4) also includes soft tissue sarcomas. Finding a *TP53* variant in a tumor alone does not establish its presence in the germline.
 
-![Atypical adrenal mitosis, pseudopalisading in glioblastoma, lace-like osteoid in osteosarcoma and infiltration of breast fat by carcinoma](lfs.webp)
+![Atypical adrenal mitosis, pseudopalisading in glioblastoma, lace-like osteoid in osteosarcoma and nests of large cells in HER2-positive breast carcinoma](lfs.webp)
 
-Start with [adrenocortical carcinoma](#adrenocortical-carcinoma), a particularly important clue in a child. Move to the brain and trace the palisade of glioblastoma cells around necrosis. In the distal femur, look for delicate strands of osteoid laid down by malignant cells. The last four findings use the female sagittal section and show invasive breast carcinoma and adjacent ductal carcinoma in situ. The axillary metastasis is confined to the separate [breast case](https://www.drdoubleb.com/histosapiens/#case=idc).
+Start with [adrenocortical carcinoma](#adrenocortical-carcinoma), a particularly important clue in a child. Move to the brain and trace the palisade of glioblastoma cells around necrosis. In the distal femur, look for delicate strands of osteoid laid down by malignant cells. The last five findings use the female sagittal section and show the [HER2-positive breast carcinoma](#invasive-breast-carcinoma) with its ductal carcinoma in situ. In [one study](https://pmc.ncbi.nlm.nih.gov/articles/PMC3527897/), 67% of breast cancers in carriers of a germline *TP53* variant were HER2-positive, compared with 25% of controls. The axillary metastasis is confined to the separate [breast case](https://www.drdoubleb.com/histosapiens/#case=idc-her2).
 
 ## Gorlin syndrome
 
