@@ -79,14 +79,12 @@ function listTools(cases,stops,bank,stains,fold){
   }
   // A view of normal tissue could mean many things. Leave it to the reader.
   const usual=e=>{const [first]=options(e),p=placeOf(e);return first&&!(e.view&&!p.c)?first.ask:''};
-  // What the reader should know before asking it.
-  function caution(e){
-    const p=placeOf(e),q=questionFor(e);
-    if(!q||e.ask.startsWith('q:'))return '';
-    if(q.ring&&(e.view||e.ask!=='here'))return 'A ring will mark the middle of this '+(e.view?'view'+(e.middle?', now '+e.middle:''):'field')+'.';
-    if(e.view)return '';
-    // The quiz asks for a diagnosis only where it has been checked that the field shows it.
-    return q.c&&e.ask==='here'&&!naming.some(o=>o.c===q.c&&o.name===q.name&&o.fields.some(f=>f.finding===p.st.id))?'This field alone may not show it.':''
+  // A small structure is asked about with a ring. Whoever makes the list should know where
+  // it will be. Whether a field shows enough for its question is up to them.
+  function ringNote(e){
+    const q=questionFor(e);
+    if(!q?.ring||e.ask.startsWith('q:')||!e.view&&e.ask==='here')return '';
+    return 'A ring will mark the middle of this '+(e.view?'view'+(e.middle?', now '+e.middle:''):'field')+'.'
   }
 
   // Every name comes with the wrong answers of its question, or else with those it
@@ -172,7 +170,7 @@ function listTools(cases,stops,bank,stains,fold){
     }
     return {list,gone}
   }
-  return {placeOf,stopsFor,describe,options,usual,caution,questionFor,writeTour,writeQuiz,readTour,readQuiz}
+  return {placeOf,stopsFor,describe,options,usual,ringNote,questionFor,writeTour,writeQuiz,readTour,readQuiz}
 }
 // Stops write their titles into the page as they are. A title can come from a link, so
 // it must not be able to hold a tag.
