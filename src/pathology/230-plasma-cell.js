@@ -3,6 +3,10 @@ register([
     compareGroup:'plasma',compareLabel:'AL',stains:['congo','polarized','cd138','kappa','lambda'],
     aliases:'amyloid amyloidosis cardiac heart restrictive cardiomyopathy renal kidney proteinuria liver hepatic fat pad biopsy light chain Congo red polarized polarised apple green birefringence',
     summary:'Here a small marrow plasma cell clone produces lambda light chains. Congo red reveals amyloid. Separate protein typing identified immunoglobulin light chain (AL) amyloid. Compare with Myeloma or select Both.',
+    quiz:[
+      {answer:'Amyloidosis',ask:['interstitial-deposits','confluent-deposits','pericellular-deposits'],wrong:['Hypertrophic cardiomyopathy','Viral myocarditis','Healed myocardial infarct','Hemochromatosis'],area:'Cardiovascular',alone:true,core:true},
+      {answer:'Amyloidosis',ask:['renal-comparison','capillary-walls'],wrong:['Diabetic nephropathy','Membranous nephropathy','Focal segmental glomerulosclerosis','Minimal change disease'],area:'Urinary',alone:true,core:true},
+      {answer:'Amyloidosis',ask:['space-of-disse','hepatic-lobule'],wrong:['Cirrhosis','Steatotic liver disease','Hemochromatosis','Alpha-1 antitrypsin deficiency'],area:'Digestive',alone:true,core:true}],
     stops:[
       {id:'myocardium',stain:'congo',t:"Myocardial infiltration",site:"Cardiac amyloid",x:23,y:476,w:157000,pl:0,
         s:"Start with the ventricular walls and septum. Congo red shows how widely the deposits extend. Infiltration can stiffen the heart and impair filling."},
@@ -45,6 +49,10 @@ register([
     compareGroup:'plasma',compareLabel:'Myeloma',stains:['cd138','kappa','lambda'],
     aliases:'MM plasma cell myeloma plasmacytosis M protein CD138 kappa lambda light chain restriction myeloma kidney cast nephropathy rouleaux osteolytic lesions punched out',
     summary:'A plasma cell neoplasm produces a monoclonal immunoglobulin and excess free lambda chains. Follow the infiltrate from marrow to eroded bone, then look for the effects of these proteins in blood and kidney.',
+    quiz:[
+      {ask:['marrow-clone:he','plasma-cell'],wrong:['aml','sll','Metastatic carcinoma','aplastic'],area:'Blood & lymphoid',alone:true,core:true},
+      {answer:'Myeloma cast nephropathy',accept:['myeloma'],clue:'Dense pink material fills several distal tubules. The glomerulus to the right is spared.',
+       ask:['renal-comparison','cast-reaction'],wrong:['Acute tubular injury','Acute pyelonephritis','Diabetic nephropathy','Acute interstitial nephritis'],area:'Urinary',alone:true,core:true}],
     stops:[
       {id:'marrow-clone',stain:'cd138',t:"Marrow replacement",site:"Marrow infiltrate",x:0.97475,y:198.67425,w:435,pl:0,
         s:"Sheets of plasma cells crowd out marrow fat and blood cell precursors. CD138 highlights plasma cells, including normal ones. Compare Kappa with Lambda to see the strong excess of lambda-positive cells."},
@@ -80,6 +88,7 @@ register([
     aliases:'myeloma and amyloid combined kidney lesions coexisting cast nephropathy AL amyloidosis',
     members:['myeloma','amyloid'],
     summary:'In this patient, the same lambda-producing myeloma causes two forms of kidney injury. Select AL or Myeloma to isolate each pattern. Separate protein typing confirmed AL amyloid.',
+    quiz:false,   // each of its two diseases has questions of its own
     stops:[
       {id:'renal-comparison',stain:'congo',t:"Two lesions in one field",site:"Two renal lesions",x:-100.541,y:752.176,w:675,pl:0,
         s:"Compare the fractured tubular cast at center with the glomerulus to its right. On Congo red, amyloid outlines the tuft. Under Polarized the deposits light up while the casts stay dark. Lambda highlights the casts."},

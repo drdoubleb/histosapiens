@@ -108,6 +108,7 @@ button:focus-visible{outline:2px solid var(--eosin);outline-offset:2px}
 <body>
 <canvas id="view" aria-label="Virtual slide: human whole mount, H&E" aria-description="Hover to identify tissue. Click or tap to pin a label. Drag to pan."></canvas>
 <div id="target" hidden></div>
+<div id="quizRing" hidden></div>
 <svg id="annotations" width="100%" height="100%" role="img" aria-label="Slide labels" hidden></svg>
 <div id="inspect" hidden>
   <svg width="1" height="1" aria-hidden="true">
@@ -243,7 +244,7 @@ body.bare #side{display:none} body.bare #hide{display:block}
 #sections{margin:0 14px 8px;border-bottom:1px solid var(--line)}
 #sections #searchToggle{display:grid;place-items:center;flex:none;width:36px}
 #searchToggle svg{width:18px;height:18px}
-#sections button{flex:1;color:var(--soft);padding:7px 4px 6px;font-weight:500;border-bottom:2px solid transparent}
+#sections button{flex:auto;color:var(--soft);padding:7px 4px 6px;font-weight:500;border-bottom:2px solid transparent}
 #sections button[aria-pressed=true]{color:var(--ink);border-color:var(--eosin)}
 #sections button:hover{color:var(--ink)}
 #library select{font:500 13px/1.4 var(--body);width:100%;padding:7px 8px;cursor:pointer;border:1px solid var(--edge);border-radius:7px;color:var(--ink);background:var(--choice)}
@@ -427,6 +428,87 @@ body.bare #quickLabels{display:flex}
   #labelToggle{min-height:28px}
   #tourhead{padding:4px 16px 2px}
 }
+/* ---------- quiz ---------- */
+#quizRing{position:fixed;left:-22px;top:-22px;width:39px;height:39px;border-radius:50%;border:2.5px solid #41206b;box-shadow:0 0 0 2px #fffe,inset 0 0 0 1.5px #fffe;pointer-events:none}
+#quiz{display:flex;flex-direction:column;min-height:0;overflow-y:auto;padding:2px 14px 12px;font-size:13px}
+#quiz h2{font:500 11px var(--body);text-transform:uppercase;letter-spacing:.09em;color:var(--head);margin:14px 0 6px}
+#quiz p{margin:4px 0 0;color:var(--soft);text-wrap:pretty}
+#quiz p:empty,#quizHints:empty{display:none}
+#quiz h2:focus{outline:0}
+#quiz button{border:1px solid var(--line);border-radius:7px;padding:6px 9px}
+#quiz button:hover:enabled{background:var(--hover)}
+#quiz button:disabled{color:var(--dim);cursor:default;opacity:.55}
+#quiz .choices{display:flex;flex-wrap:wrap;gap:5px}
+#quiz .choices small,#quizReview small{color:var(--soft);font-size:11.5px}
+#quiz .choices button{padding:4px 9px;border-radius:99px}
+#quiz .two button{flex:auto;padding:6px 7px;border-radius:7px;font-weight:500;white-space:nowrap}
+#quiz .choices button[aria-pressed=true]{background:var(--haem-lit);border-color:var(--haem);color:var(--ink)}
+#quiz .choices button[aria-pressed=true] small{color:inherit}
+#quiz button.main{background:var(--haem);border-color:transparent;color:var(--on-haem);font-weight:600}
+#quiz button.main:hover:enabled{background:var(--haem);filter:brightness(1.08)}
+#quizSetup{display:flex;flex-direction:column}
+#quiz #quizStart{position:sticky;bottom:0;margin-top:14px;padding-block:9px;box-shadow:0 0 0 7px var(--sheet)}
+#quizTop{display:flex;justify-content:space-between;align-items:center;margin:-5px 26px 0 0;color:var(--soft);font-size:12px}
+#quiz #quizTop button{border:0;min-height:0;color:var(--link);font-size:12px;padding:5px 8px}
+#quiz #quizPrompt,#quiz #quizScore{font:600 17px/1.25 var(--body);letter-spacing:0;text-transform:none;color:var(--ink);margin:3px 0 0;padding-right:26px}
+#quizSite{margin-top:2px;color:var(--soft)}
+#quizTyped{margin-top:9px}
+#quizInput{box-sizing:border-box;width:100%;border:1px solid var(--edge);border-radius:8px;background:var(--field);padding:8px 10px;color:var(--ink);font:14px/1.4 var(--body);outline:0}
+#quizInput:focus{border-color:var(--haem);box-shadow:0 0 0 1px var(--haem)}
+#quizInput::placeholder{color:var(--soft)}
+#quizNames{max-height:min(230px,32vh);overflow-y:auto;margin-top:4px;border:1px solid var(--line);border-radius:8px;background:var(--field)}
+#quizNames div{padding:7px 10px;cursor:pointer;overflow-wrap:anywhere}
+#quizNames div:hover{background:var(--hover)}
+#quizNames [aria-selected=true]{background:var(--haem-lit)}
+#quizChoices{display:grid;gap:5px;margin-top:10px}
+#quizChoices button{display:flex;gap:8px;text-align:left;font-size:14px;line-height:1.3;padding:8px 10px;background:var(--choice)}
+#quizChoices button::before{content:attr(data-key);font:500 11px/18px var(--mono);color:var(--dim)}
+#quiz #quizNote:not(:empty){color:var(--link);font-weight:500;margin-top:8px}
+#quizHints{list-style:none;margin:10px 0 0;padding:8px 0 0;border-top:1px solid var(--line);display:grid;gap:7px;color:var(--soft)}
+#quizHints b{font-weight:600;color:var(--ink)}
+#quizHints button{display:block;margin-top:4px;padding:2px 9px!important;color:var(--link);font-size:12px}
+#quiz .tools{display:flex;flex-wrap:wrap;gap:5px;margin-top:11px}
+#quiz .tools button{flex:1 1 40%;white-space:nowrap}
+#quizNormal[aria-pressed=true]{background:var(--normal)!important;color:#fff}
+#quiz .tools .end{border-color:transparent;color:var(--soft)}
+#quizAnswer>div:first-child{padding-right:28px}
+#quizVerdict{display:block;font-weight:600;color:var(--soft)}
+#quizVerdict[data-right="1"]{color:var(--green)} #quizVerdict[data-right="0"]{color:var(--red)}
+#quizName{display:block;font-size:16px;font-weight:600;line-height:1.25;overflow-wrap:anywhere;margin-top:1px}
+#quizGiven{color:var(--soft)}
+#quiz #quizOther{margin-top:6px;padding:3px 10px;color:var(--link)}
+#quizReview{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
+#quizReview button{display:grid;grid-template-columns:18px 1fr;gap:0 4px;width:100%;text-align:left;border:0;padding:6px 6px}
+#quizReview i{font-style:normal;font-weight:700;color:var(--red)} #quizReview [data-right="1"] i{color:var(--green)}
+#quizReview small{grid-column:2}
+/* Each step of the quiz shows one part of its panel. An answered case keeps its comparison, stains and findings below. */
+body:not([data-quiz=setup]) #quizSetup,body:not([data-quiz=ask]) #quizCard,body:not([data-quiz=case],[data-quiz=place]) #quizAnswer,
+body:not([data-quiz=done]) #quizDone,#side.searching #quiz,
+body:is([data-quiz=ask],[data-quiz=case],[data-quiz=place]) #side :is(header,#sections,#performance,#backCases,footer),body[data-quiz=place] #nav,
+body:is([data-quiz=setup],[data-quiz=ask],[data-quiz=place],[data-quiz=done]) #side:not(.searching) :is(#library,#tourhead,#caseList,#stops){display:none}
+/* While a question is open, nothing on the page may name the tissue or its place. */
+body[data-quiz=ask] :is(#crumb,#nav,#copyLink,#obj [data-m=fit],#mini,#lv,#title,#annotations,#inspect,#quickLabels,#quickCase,#quickStain,#quickStains){display:none!important}
+body:is([data-quiz=ask],[data-quiz=place]) #side{bottom:auto;max-height:calc(100% - 32px)}
+body:is([data-quiz=ask],[data-quiz=case],[data-quiz=place]) #quiz{padding-top:12px;flex:none;max-height:100%;box-sizing:border-box}
+body[data-quiz=case] #quiz{border-bottom:1px solid var(--line);margin-bottom:9px}
+body[data-quiz=setup] #performance{display:none}
+@media(max-width:760px){
+  body:is([data-quiz=setup],[data-quiz=done]) #side{bottom:max(8px,env(safe-area-inset-bottom));max-height:none}
+  body:is([data-quiz=ask],[data-quiz=case],[data-quiz=place]) #side:is(:has(#quiz),:has(#caseInfo:not([hidden]))){bottom:auto;max-height:62%}
+  body[data-quiz=case] #side :is(#tourhead,#stops,#stains,#caseHeading){display:none}
+  body[data-quiz=case] #library{padding-bottom:8px}
+  body[data-quiz=case]:not(.bare) #title{top:auto;bottom:112px}
+  #quizInput{font-size:16px}
+  #quiz button{min-height:36px}
+  #quiz .tools button{flex-basis:20%;padding-inline:6px}
+  #quizChoices button::before{display:none}
+  #quizNames div{padding-block:10px}
+}
+@media(min-width:761px){body[data-quiz=case] #quizWhy{display:none}}
+@media(max-height:540px){
+  #quiz{overflow:visible}
+  body:is([data-quiz=ask],[data-quiz=case],[data-quiz=place]) #quiz{max-height:none}
+}
 </style>
 <aside id="side" class="panel">
   <button id="close" title="Hide the panel (H)" aria-label="Hide the panel">×</button>
@@ -451,6 +533,45 @@ body.bare #quickLabels{display:flex}
     </button>
     <button id="tours" aria-pressed="true">Tours</button>
     <button id="pathways" aria-pressed="false">Pathology</button>
+    <button id="quizTab" aria-pressed="false">Quiz</button>
+  </div>
+  <div id="quiz" hidden>
+    <div id="quizSetup">
+      <p>Name what is on the slide. Hints are there if you want them.</p>
+      <h2 id="quizLevelTitle">Level</h2>
+      <div id="quizLevel" class="choices two" role="group" aria-labelledby="quizLevelTitle" aria-describedby="quizLevelNote"><button data-level="student">Medical student</button><button data-level="resident">Resident</button></div>
+      <p id="quizLevelNote" role="status"></p>
+      <h2 id="quizKindTitle">Questions about</h2>
+      <div id="quizKind" class="choices two" role="group" aria-labelledby="quizKindTitle"><button data-kind="histology"></button><button data-kind="pathology"></button></div>
+      <h2 id="quizAreaTitle">Areas</h2>
+      <div id="quizAreas" class="choices" role="group" aria-labelledby="quizAreaTitle"></div>
+      <button id="quizStart" class="main"></button>
+    </div>
+    <div id="quizCard">
+      <div id="quizTop"><span id="quizCount"></span><button class="end">End quiz</button></div>
+      <h2 id="quizPrompt" tabindex="-1"></h2>
+      <div id="quizSite"></div>
+      <div id="quizTyped">
+        <input id="quizInput" role="combobox" aria-label="Your answer" aria-controls="quizNames" aria-autocomplete="list" aria-expanded="false" placeholder="Type your answer" autocomplete="off" autocapitalize="off" enterkeyhint="done" spellcheck="false">
+        <div id="quizNames" role="listbox" aria-label="Matching answers" hidden></div>
+      </div>
+      <div id="quizChoices" role="group" aria-labelledby="quizPrompt"></div>
+      <p id="quizNote" role="status"></p>
+      <ol id="quizHints" aria-label="Hints" aria-live="polite"></ol>
+      <div class="tools"><button id="quizHint"></button><button id="quizGiveUp">Show answer</button><button id="quizBack" title="Return to the field in question">Back to field</button><button id="quizNormal" aria-pressed="false" title="Show normal tissue at the same place">Normal</button></div>
+    </div>
+    <div id="quizAnswer">
+      <div role="status"><strong id="quizVerdict"></strong><b id="quizName"></b><span id="quizGiven"></span></div>
+      <button id="quizOther"></button>
+      <p id="quizWhy"></p>
+      <div class="tools"><button id="quizNext" class="main"></button><button class="end">End quiz</button></div>
+    </div>
+    <div id="quizDone">
+      <h2 id="quizScore" tabindex="-1"></h2>
+      <p id="quizScoreNote"></p>
+      <ol id="quizReview"></ol>
+      <div class="tools"><button id="quizRetry"></button><button id="quizAgain" class="main">New quiz</button></div>
+    </div>
   </div>
   <div id="library">
     <select id="tourChoice" aria-label="Choose a tour"></select>
@@ -491,7 +612,7 @@ body.bare #quickLabels{display:flex}
   </button>
   <footer><b id="model">H&amp;E teaching model.</b> Every pixel is computed as you explore. Created by Dr. double B, Claude, and ChatGPT.</footer>
 </aside>
-<button id="hide" class="panel" title="Show tours and pathology (H)">Menu</button>
+<button id="hide" class="panel" title="Show tours, pathology and quiz (H)">Menu</button>
 <button id="quickLabels" class="panel" aria-pressed="true" title="Toggle slide labels (A)"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><use href="#tagIcon"/></svg>Labels</button>
 <div id="quickControls">
   <button class="panel" id="quickCase" hidden></button>
@@ -634,6 +755,10 @@ const eng=HistoEngine(),cases=eng.pathologies;
 // Normal comparisons have no active pathology or lesion markers. Their
 // rendered anatomy can still differ from the unselected slide (pregnancy).
 let pathology='',renderPath='',stain='',labelStain='';
+// While the quiz is asking, nothing may name the tissue or its place. A question
+// about normal structures also keeps the view near its field: x, y and reach r in
+// um, and the widest scale s.
+let asking=false,quizBounds=null;
 if(small())document.body.classList.add('bare');
 
 // ---------- tiles ----------
@@ -860,7 +985,7 @@ function draw(){
         if(gb){const fx=Math.round(gx*q+ox),fy=Math.round(gy*q+oy);ctx.drawImage(gb,fx,fy,Math.round((gx+1)*q+ox)-fx,Math.round((gy+1)*q+oy)-fy)}}}
   }
   ctx.restore();
-  drawLabel(X,Y,sd);drawLevels(X,Y);
+  drawLabel(X,Y,sd);drawLevels(X,Y);quiz.draw(X,Y);
   if(lvOn&&atStop&&tour[cur].nodes)drawNodeKeys(X,Y,tour[cur]);
   // A cold switch can leave just the slide glass until the first matching tile arrives.
   const note=$('switching');
@@ -924,7 +1049,7 @@ function goLevel(i){const l=LEVELS[i],f=Math.min(W,H*1.25);stopFlight();
   if(plane!==2){setMode(sex,2);flyTo(l.t[0]*1000,l.t[1]*1000,l.t[2]/f)}
   else{setMode(sex,levelPlane(l));flyTo((l.a[0]+l.a[2])*500,(l.a[1]+l.a[3])*500,(l.w||90000)/f)}}
 function drawLevels(X,Y){
-  const s=view.s,al=!lvOn||playing&&plane!==2&&!(cur>=0&&tour[cur].lv)?0:plane!==2?Math.max(0,Math.min(1,(s-9)/6,(700-s)/150)):Math.max(0,Math.min(1,(s-5)/4));   // shown over the range of magnifications where they help
+  const s=view.s,al=!lvOn||asking||playing&&plane!==2&&!(cur>=0&&tour[cur].lv)?0:plane!==2?Math.max(0,Math.min(1,(s-9)/6,(700-s)/150)):Math.max(0,Math.min(1,(s-5)/4));   // shown over the range of magnifications where they help
   if(lvPl!==plane){lvPl=plane;for(let i=0;i<lvEl.length;i++){const b=lvEl[i],l=LEVELS[i];b.textContent=plane!==2?l.n:l.k||l.n;b.setAttribute('aria-label',l.n);b.className=plane!==2?'s':'t';b.title=plane!==2?'Open this level on the transverse slide':'Show this level on the '+(levelPlane(l)?'sagittal':'coronal')+' section'}}
   for(let i=0;i<LEVELS.length;i++){const l=LEVELS[i],b=lvEl[i];let px,py;
     if(al<=0||plane!==2&&levelPlane(l)!==plane){if(!b.hidden)b.hidden=true;continue}
@@ -990,7 +1115,9 @@ function panelW(){return !small()&&!bare()?330:small()?16:40}
 function fitS(sl=SL){return Math.max((sl.x1-sl.x0)*1000/(W-panelW()),(sl.y1-sl.y0)*1000/(H-(small()?150:120)))}
 function homeView(sl=SL){const s=fitS(sl);return [(sl.x0+sl.x1)*500-(!small()&&!bare()?145*s:0),(sl.y0+sl.y1)*500+(small()?16:34)*s,s]}
 function fitNow(){const h=homeView();view.x=h[0];view.y=h[1];view.s=h[2];view.fit=true}
-function clampView(){const f=fitS()*1.6;if(view.s>f)view.s=f;if(view.s<SMIN)view.s=SMIN;
+function clampView(){const b=quizBounds,f=Math.min(fitS()*1.6,b?.s||Infinity);
+  if(b){view.x=Math.max(b.x-b.r,Math.min(b.x+b.r,view.x));view.y=Math.max(b.y-b.r,Math.min(b.y+b.r,view.y))}
+  if(view.s>f)view.s=f;if(view.s<SMIN)view.s=SMIN;
   view.x=Math.max(SL.x0*1000,Math.min(SL.x1*1000,view.x));view.y=Math.max(SL.y0*1000,Math.min(SL.y1*1000,view.y))}
 let zoomV=0,zoomT=0,zoomAtX=0,zoomAtY=0;   // how fast the view is being zoomed (levels per second, positive outwards) and about which point
 function zoomAt(f,px,py){const wx=view.x+(px-W/2)*view.s,wy=view.y+(py-H/2)*view.s,now=performance.now(),dt=now-zoomT;
@@ -1023,7 +1150,7 @@ const focusFromFit=[[3904,709997],[-43000,482000],[66000,24000]];
 function objective(m){
   const v=dest||view;stopFlight();
   if(m==='fit'||m==='-'&&v.fit){home();return}
-  const s=m==='+'?v.s/2:m==='-'?Math.min(v.s*2,fitS()):10/+m;
+  const s=Math.min(m==='+'?v.s/2:m==='-'?Math.min(v.s*2,fitS()):10/+m,quizBounds?.s||Infinity);
   const [x,y]=v.fit?focusFromFit[plane]:[v.x,v.y];
   flyTo(x,y,s)}
 function resize(){nextUp=null;dpr=Math.min(small()?1.5:2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
@@ -1041,7 +1168,7 @@ function setMode(nsex,npl){
   const planeChanged=npl!==plane;sex=nsex;plane=npl;SL=SLS[plane];if(!restoringLink)warmPlane(plane);
   const note=$('switching');
   note.hidden=planeChanged;
-  if(!planeChanged)note.textContent=sex?'Loading male anatomy…':'Loading female anatomy…';
+  if(!planeChanged)note.textContent=asking?'Loading…':sex?'Loading male anatomy…':'Loading female anatomy…';
   const st=tour[cur];
   if(st&&((st.pl|0)!==plane||st.sex!==undefined&&st.sex!==sex)){
     st.el.setAttribute('aria-current','false');$('count').textContent='–'}
@@ -1131,6 +1258,7 @@ function whereSoon(){if(!whereT)whereT=setTimeout(where,90)}
 let lastPoint=null,whereBusy=false;
 function where(arrived=false){
   clearTimeout(whereT);whereT=0;
+  if(asking)return;
   const [x,y]=spot||(hover?slidePoint(...hover):[view.x,view.y]),px=P0/2**levelFor(view.s/dpr,0);
   // The bottom bar and the callout share one sample. Recheck the live position
   // on reply, even if a new pointer move is still waiting on the throttle.
@@ -1605,6 +1733,7 @@ addEventListener('keydown',e=>{
   if(quickMenu&&choiceKey(e))return;
   if((k==='PageUp'||k==='PageDown'||k==='Home')&&(caseList.contains(e.target)||$('resultPages').contains(e.target)))return;
   if(k===' '&&e.target instanceof HTMLButtonElement)return;
+  if(quiz.key(e))return;
   if(k==='Escape'){if(!finder.hidden)closeSearch();else clearInspection()}
   else if(k==='/'){e.preventDefault();openSearch()}
   else if(k==='a'||k==='A'){if(!e.repeat)toggleLabels()}
@@ -1660,6 +1789,7 @@ mc.addEventListener('pointerdown',e=>{if(!mini)return;const r=mc.getBoundingClie
 /*__LIBRARY__*/
 /*__ATLAS__*/
 /*__LINKS__*/
+/*__QUIZ__*/
 
 // ---------- start ----------
 initLibrary();
@@ -1679,7 +1809,7 @@ document.querySelectorAll('#plsw button').forEach(b=>{
     timer=setTimeout(()=>{const w=workers.find(w=>!w.busy);
       if(w&&!warmed.has(p)){w.postMessage({warm:p});previewed=true}},250)});
   b.addEventListener('pointerleave',()=>clearTimeout(timer))});
-window.histo={workers:()=>workers.length,tiles:()=>cache.size,kept:()=>keep.size,room:()=>[cacheLimit(),nPin],view:()=>[view.x,view.y,view.s],drawn:()=>draws,mode:()=>[sex,plane],pathology:()=>pathology,stain:()=>stain,pending:()=>missing,queued:()=>wanted.length+inflight.size,flying:()=>!!flight};
+window.histo={workers:()=>workers.length,tiles:()=>cache.size,kept:()=>keep.size,room:()=>[cacheLimit(),nPin],view:()=>[view.x,view.y,view.s],drawn:()=>draws,mode:()=>[sex,plane],pathology:()=>pathology,stain:()=>stain,pending:()=>missing,queued:()=>wanted.length+inflight.size,flying:()=>!!flight,quiz:()=>quiz.now()};
 })();
 </script>
 </body>

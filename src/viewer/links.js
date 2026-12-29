@@ -21,6 +21,7 @@ function framed(st,v){
   return f?.st===st&&f.x===v.x&&f.y===v.y&&f.s===v.s
 }
 function viewFragment(){
+  if(quiz.fragment())return quiz.fragment();
   const p=new URLSearchParams(),v=dest||view,st=tour[cur];
   const current=st&&(st.pl|0)===plane&&(st.sex===undefined||st.sex===sex);
   const guided=current&&framed(st,v);
@@ -150,6 +151,7 @@ function restoreLink(){
   setPins();wanted=[];buildMini();where(true);dirty=true;
   if(p.has('case')&&!c)notice('Unknown case. Showing normal tissue.');
   else if(id&&i<0)notice(c?'Finding unavailable in this case.':'Tour stop unavailable.');
-  else if(!field&&coords.some(key=>p.has(key)))notice('Invalid view coordinates ignored.')
+  else if(!field&&coords.some(key=>p.has(key)))notice('Invalid view coordinates ignored.');
+  if(p.has('quiz'))quiz.restore(p)
 }
 addEventListener('hashchange',restoreLink);

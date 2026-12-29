@@ -11,6 +11,7 @@ register([
     detail:'Extends into the kidney',
     aliases:terms+'UTUC upper tract pyelocalyceal kidney calyx papilla collecting duct spread sinus fat pT3',
     summary:'A high-grade papillary tumor crosses the thin wall of the renal pelvis into sinus fat and kidney. Compare true invasion with carcinoma in situ in the collecting ducts. The site buttons lead to the matching finding in the ureter, bladder and male urethra.',
+    quiz:{answer:'Urothelial carcinoma',ask:['uc-papillary','uc-deep'],wrong:['rcc','prcc','Squamous cell carcinoma','Pyelonephritis']},
     stops:[
       front('uc-overview',71,745,'Renal pelvis','A papillary tumor projects into the renal pelvis just below a papilla. Its base has replaced the wall and extends into the kidney. Choose another site to follow the same carcinoma through a different wall.',{h:30000,site:'Urothelial carcinoma',at:[72.4,747]}),
       front('uc-wall',70.5,752.6,'A thin wall','The uninvolved pelvis below the tumor is about 1 mm thick. Lamina propria, a narrow band of muscle and adventitia separate the lumen from sinus fat. Compare the bladder at this magnification.'),
@@ -28,6 +29,7 @@ register([
     detail:'Extends into fat',
     aliases:terms+'UTUC upper tract ureteral ureteric obstruction hydroureter dilated von Brunn nests periureteral fat pT3',
     summary:'A high-grade papillary tumor obstructs the left ureter and crosses its whole wall into periureteral fat. Benign von Brunn nests in the opposite wall show a pattern that can imitate invasion.',
+    quiz:{answer:'Urothelial carcinoma',ask:['uc-papillary','uc-muscle'],wrong:['Squamous cell carcinoma','Fibroepithelial polyp','Endometriosis','Ureteritis cystica']},
     stops:[
       front('uc-overview',52,800,'Left ureter','A papillary tumor fills the ureter and breaks through one side of its wall into fat. The ureter above it is dilated.',{h:36000,site:'Urothelial carcinoma',at:[50.4,803]}),
       front('uc-wall',54.6,793.5,'A narrow muscular tube','Just above the tumor the wall measures about 1.4 mm. A thin lamina propria lies directly on longitudinal and circular muscle. With no muscularis mucosae here, smooth muscle around tumor is muscularis propria.'),
@@ -45,6 +47,9 @@ register([
     detail:'With carcinoma in situ',
     aliases:terms+'bladder cancer MIBC muscle-invasive detrusor muscularis propria perivesical fat pT3a TURBT denuding cystitis clinging von Brunn nests cystitis cystica urine cytology',
     summary:'A high-grade papillary tumor invades the detrusor and reaches the surrounding fat. Separate flat carcinoma in situ lies on the floor of the bladder. Trace both, then compare the same carcinoma in the renal pelvis, ureter and male urethra.',
+    quiz:[
+      {answer:'Urothelial carcinoma',ask:['uc-papillary','uc-muscle','uc-lamina'],wrong:['Squamous cell carcinoma','Cystitis glandularis','Nephrogenic adenoma','pca'],core:true},
+      {answer:'Urothelial carcinoma in situ',tells:'carcinoma',ask:['uc-situ','uc-marker'],wrong:['Cystitis cystica','Interstitial cystitis','Squamous metaplasia','Nephrogenic adenoma'],core:true}],
     stops:[
       front('uc-overview',3,881,'Urinary bladder','A papillary tumor grows from the dome through the thick detrusor into fat. Flat carcinoma in situ on the floor of the bladder is almost invisible at this power.',{h:33000,site:'Urothelial carcinoma',at:[9.5,872]}),
       front('uc-wall',3.6,870,'A thick wall','Beside the tumor, interlacing bundles of detrusor extend beyond the top of the field. Lamina propria with thin strands of muscularis mucosae fills the folds beneath the urothelium. Compare the narrow muscle of the ureter and renal pelvis.'),
@@ -64,6 +69,7 @@ register([
     detail:'Extends into the prostate',
     aliases:terms+'urethral cancer prostatic urethra prostate prostatic stroma prostatic ducts pT2',
     summary:'A high-grade papillary tumor of the prostatic urethra invades the stroma between benign prostatic glands. Separate carcinoma in situ lines the opposite wall and extends into a prostatic duct. Carcinomas farther along the urethra, in the bulb and penis, are more often squamous.',
+    quiz:{answer:'Urothelial carcinoma',ask:['uc-papillary','uc-muscle'],wrong:['pca','Squamous cell carcinoma','Condyloma acuminatum','Benign prostatic hyperplasia']},
     stops:[
       side('uc-overview',-43,895.5,'Male urethra','This sagittal section follows the urethra from the bladder through the prostate. A papillary tumor on the front wall nearly fills the lumen and spreads into the gland. Carcinoma in situ lines the back wall just below it.',{h:32000,site:'Urothelial carcinoma',at:[-41.9,890.5]}),
       side('uc-wall',-44,896.9,'Glands beneath a thin lining','Below the tumor the lamina propria is only about 0.2 mm thick and blends with the fibromuscular stroma. The first prostatic glands lie less than 1 mm from the lumen. Invasion passes from the lamina propria straight into the prostate.'),

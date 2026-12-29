@@ -3,6 +3,9 @@ register([
     compareGroup:'dermatitis',compareLabel:'Psoriasis',
     aliases:'plaque psoriasis vulgaris parakeratosis acanthosis Munro microabscesses rete ridges PsA psoriatic arthritis enthesitis musculoskeletal synovitis joint erosion osteoclast woven bone distal interphalangeal joint',
     summary:'Some people with psoriasis develop inflammatory arthritis. Compare the left knee plaque with eczema. Then follow the plaques to the other knee and the elbow before examining the left index finger.',
+    quiz:[
+      {answer:'Psoriasis',ask:['rete','munro'],wrong:['Lichen planus','Lichen simplex chronicus','Bullous pemphigoid','Actinic keratosis'],core:true},
+      {answer:'Psoriatic arthritis',accept:['psoriasis'],ask:['enthesitis','erosion'],wrong:['ra','gout','oa','Septic arthritis'],area:'Musculoskeletal',alone:true}],
     stops:[
       {id:'plaque',t:"Plaque psoriasis",site:"Left knee skin",x:147.61,y:1255.98,w:3790,h:2650,pl:0,
         s:"Follow the skin down the outer side of the knee. A raised plaque begins where the epidermis thickens and a dense pink scale covers its surface. Switch to Normal to compare the same margin."},
@@ -37,6 +40,7 @@ register([
     compareGroup:'dermatitis',compareLabel:'Eczema',
     aliases:'spongiosis intercellular edema lymphocyte exocytosis vesiculation serum crust irregular acanthosis',
     summary:'In this subacute patch on the outside of the left knee, fluid separates epidermal cells and collects in small vesicles. Several types of eczema share this pattern. The slide alone cannot establish the cause.',
+    quiz:{ask:['spongiosis','vesicle','rete'],wrong:['Lichen planus','Bullous pemphigoid','Pemphigus vulgaris','Actinic keratosis'],core:true},
     stops:[
       {id:'plaque',t:"Eczematous patch",site:"Left knee skin",x:147.61,y:1255.98,w:3790,h:2650,pl:0,
         s:"Follow the epidermis down the outer side of the knee as it thickens. Switch to psoriasis to compare the surface scale and the shape of the ridges."},

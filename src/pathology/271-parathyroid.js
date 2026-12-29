@@ -3,6 +3,7 @@ register([
     stains:['chga'],
     aliases:'parathyroid hyperplasia primary hyperparathyroidism PTH multigland multiple endocrine neoplasia MEN1 MEN2A chief cells parathormone chromogranin A CgA',
     summary:'All four parathyroid glands enlarge to different degrees. Crowded chief cells replace much of the stromal fat. Multigland disease can accompany MEN1 or MEN2A.',
+    quiz:{answer:'Parathyroid hyperplasia',site:'Parathyroid glands',ask:['parathyroids'],wrong:['Parathyroid adenoma','Parathyroid carcinoma','Follicular adenoma','mtc']},
     stops:[
       {id:'parathyroids',t:'Four enlarged parathyroids',site:'Parathyroid hyperplasia',x:0,y:276,w:69800,h:62300,pl:0,
         s:'Find a superior parathyroid beside the airway and an inferior one at the lower pole of each thyroid lobe. Switch to Normal to compare their sizes.'},

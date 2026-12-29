@@ -2,6 +2,10 @@ register([
   {id:'lupus',name:'Systemic lupus erythematosus',short:'Lupus',type:'Conditions',system:'Multisystem',
     aliases:'SLE lupus autoimmune nephritis Libman–Sacks mitral endocarditis interface dermatitis wire loops',
     summary:'This case combines glomerular injury, patchy inflammation of sun-exposed skin and vegetations on the mitral valve.',
+    quiz:[
+      {answer:'Lupus nephritis',ask:['proliferative-nephritis','wire-loops'],wrong:['Diabetic nephropathy','Minimal change disease','Amyloidosis','Acute pyelonephritis'],area:'Urinary',core:true},
+      {answer:'Libman–Sacks endocarditis',ask:['libman-sacks-endocarditis'],wrong:['endocarditis','pfe','Myxomatous mitral valve','myxoma'],area:'Cardiovascular'},
+      {answer:'Cutaneous lupus erythematosus',near:['dermatomyositis'],ask:['nose-basal-injury','forearm-interface-dermatitis'],wrong:['psoriasis','eczema','Bullous pemphigoid','Actinic keratosis'],area:'Skin'}],
     stops:[
       {id:'proliferative-nephritis',t:"Proliferative lupus nephritis",site:"Lupus nephritis",x:-100.377,y:752.146,w:340,pl:0,
         s:"Compare the crowded tuft with a normal glomerulus. Extra cells narrow the capillary lumina. Many glomeruli in both kidneys are involved."},

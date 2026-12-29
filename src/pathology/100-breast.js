@@ -15,6 +15,7 @@ register([
   breastCase({id:'idc',name:'Invasive ductal carcinoma',detail:'ER/PR-positive',short:'IDC, ER/PR-positive',compareLabel:'ER/PR+',
     aliases:'IDC NST invasive breast carcinoma of no special type mammary ductal cancer breast cancer luminal hormone receptor positive estrogen progesterone receptor ER PR HER2 negative zero DCIS cribriform axillary lymph node metastasis',
     summary:'This tumor forms tubules and small nests in dense collagen and expresses hormone receptors. Compare HER2-positive, triple-negative and lobular carcinoma at the same site, then follow each to the right axilla.',
+    quiz:{tells:'invasive',answer:'Invasive ductal carcinoma',ask:['tubules-and-nests','breast-fat-invasion'],wrong:['Fibroadenoma','Sclerosing adenosis','Ductal carcinoma in situ','Fat necrosis'],core:true},
     stops:[
       breastField('spiculated-mass','mass','Spiculated breast mass',
         'In this projection of the right breast, an irregular mass lies above the nipple. Follow the radiating projections of tumor and dense collagen into the surrounding fat. Compare the rounded outline of the triple-negative tumor.',{site:'Right breast primary'}),
@@ -44,6 +45,9 @@ register([
   breastCase({id:'idc-her2',name:'Invasive ductal carcinoma',detail:'HER2-positive',short:'IDC, HER2-positive',compareLabel:'HER2+',
     aliases:'IDC NST invasive breast carcinoma of no special type breast cancer HER2 positive ERBB2 neu overexpression amplification HER2 enriched comedo DCIS trastuzumab axillary lymph node metastasis calcification',
     summary:'Nests of large cells with abundant pink cytoplasm and distinct borders. This look is more common in HER2-positive carcinoma, but only testing can establish HER2 status. This example is negative for ER and PR.',
+    quiz:[
+      {answer:'Invasive ductal carcinoma',near:['Ductal carcinoma in situ'],ask:['tubules-and-nests','breast-fat-invasion'],wrong:['Fibroadenoma','Sclerosing adenosis','Phyllodes tumor']},
+      {answer:'Ductal carcinoma in situ',ask:['dcis'],wrong:['idc','Lobular carcinoma in situ','Usual ductal hyperplasia','Fibroadenoma'],alone:true,core:true}],
     stops:[
       breastField('spiculated-mass','mass','Irregular breast mass',
         'The mass replaces stroma and fat above the nipple. Its outline is angular, with short, broad projections. Look above it for a small cluster of expanded ducts.',{site:'Right breast primary'}),
@@ -73,6 +77,7 @@ register([
   breastCase({id:'idc-tnbc',name:'Invasive ductal carcinoma',detail:'Triple-negative',short:'IDC, triple-negative',compareLabel:'TNBC',
     aliases:'IDC NST invasive breast carcinoma of no special type breast cancer TNBC triple negative basal like ER PR HER2 negative equivocal low high grade geographic necrosis tumor infiltrating lymphocytes TILs BRCA1 pushing border axillary lymph node metastasis',
     summary:'This tumor lacks ER and PR, and its HER2 gene is not amplified. It is high grade, with solid sheets, a pushing border, necrosis and many lymphocytes. These features are common in the basal-like group. Other triple-negative tumors can look quite different.',
+    quiz:{answer:'Invasive ductal carcinoma',ask:['solid-sheets','pushing-border'],wrong:['Fibroadenoma','Phyllodes tumor','Diffuse large B-cell lymphoma','Fat necrosis']},
     stops:[
       breastField('circumscribed-mass','mass','Circumscribed breast mass',
         'A rounded, lobulated mass pushes the fat and stroma aside. The pink areas within it are necrosis. A smooth outline like this can suggest a benign mass on imaging.',{compareId:'spiculated-mass',site:'Right breast primary'}),
@@ -102,6 +107,9 @@ register([
   breastCase({id:'ilc',name:'Invasive lobular carcinoma',detail:'Classic type',short:'Lobular carcinoma',compareLabel:'ILC',
     aliases:'ILC lobular breast cancer classic type single file Indian file targetoid E-cadherin loss CDH1 discohesive signet ring cell intracytoplasmic lumen LCIS lobular carcinoma in situ axillary lymph node metastasis',
     summary:'Small cells without E-cadherin spread singly and in lines through the breast and leave its ducts, lobules and fat in place. Compare how the ductal carcinomas replace the same tissue.',
+    quiz:[
+      {ask:['single-file','targetoid-rings','cells-between-adipocytes'],wrong:['Fibroadenoma','Sclerosing adenosis','Fat necrosis'],core:true},
+      {answer:'Lobular carcinoma in situ',ask:['lcis','lcis-e-cadherin'],wrong:['Ductal carcinoma in situ','Usual ductal hyperplasia','Fibroadenoma','Sclerosing adenosis'],alone:true,core:true}],
     stops:[
       breastField('ill-defined-mass','mass','A tumor without an edge',
         'Look for a purple haze in the stroma above the nipple. It fades out on all sides, and ducts, lobules and fat remain within it. Such tumors can be hard to feel or to see on a mammogram.',{compareId:'spiculated-mass',site:'Right breast primary'}),

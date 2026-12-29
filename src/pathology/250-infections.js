@@ -2,6 +2,7 @@ register([
   {id:'tb',name:'Pulmonary tuberculosis',short:'TB',type:'Infections',system:'Respiratory',stains:['afb'],
     aliases:'TB Mycobacterium tuberculosis lung granulomatous inflammation caseation acid fast bacilli AFB Ziehl-Neelsen Langhans',
     summary:'Follow a cluster of granulomas in the right upper lobe down to individual giant cells. The AFB stain reveals acid-fast bacilli in the final field.',
+    quiz:{answer:'Tuberculosis',near:['histoplasmosis'],ask:['acid-fast-bacilli','caseation'],wrong:['Sarcoidosis','Granulomatosis with polyangiitis','Aspergilloma','lung'],core:true},
     stops:[
       {id:'upper-lobe-cluster',t:"Right upper lobe",site:"Pulmonary granulomas",x:-95.1,y:331.95,w:11700,h:8120,pl:0,
         s:"Several granulomas merge in the center. Smaller nodules lie among the surrounding air spaces. Switch to Normal to see the alveoli they replace."},
@@ -21,6 +22,7 @@ register([
   {id:'giardia',name:'Giardiasis',short:'Giardiasis',type:'Infections',system:'Digestive',stains:['giemsa'],
     aliases:'Giardia lamblia duodenalis intestinalis small bowel duodenum protozoan trophozoites Giemsa parasite',
     summary:'Look for Giardia trophozoites between the duodenal villi. Giemsa brings out the organisms against the brush border.',
+    quiz:{ask:['between-villi','lateral-profile'],wrong:['celiac','Whipple disease','Cryptosporidiosis','Strongyloidiasis'],core:true},
     stops:[
       {id:'duodenal-villi',t:"Duodenal villi",site:"Duodenal giardiasis",x:-47.5495,y:694.8897,w:1110,pl:0,
         s:"The villi are well preserved in this example. Look for tiny clusters on the luminal side of the epithelium. Some stretches of brush border are bare."},
@@ -36,6 +38,7 @@ register([
   {id:'hpylori',name:'Helicobacter pylori gastritis',short:'H. pylori gastritis',type:'Infections',system:'Digestive',stains:['hpylori','warthin-starry','giemsa'],
     aliases:'H. pylori HP Helicobacter pylori chronic active gastritis antral predominant gastritis stomach antrum lymphoid follicle pit abscess peptic ulcer MALT spiral bacteria silver stain',
     summary:'Follow active inflammation of the antrum down to curved bacteria in the surface mucus. An immunostain, Warthin–Starry and Giemsa each bring out the same organisms.',
+    quiz:{ask:['pit-abscess','surface-organisms','warthin-starry'],wrong:['Autoimmune gastritis','Chemical (reactive) gastropathy','Extranodal marginal zone lymphoma','Diffuse gastric carcinoma'],core:true},
     stops:[
       {id:'antral-mucosa',t:"Antral mucosa",site:"H. pylori gastritis",x:49.6,y:674.05,w:4400,pl:0,
         s:"The upper mucosa is darker than normal because inflammatory cells fill the space between the pits. A lymphoid follicle lies at the base. The body and fundus remain normal in this example."},
@@ -57,6 +60,9 @@ register([
   {id:'histoplasmosis',name:'Histoplasmosis',short:'Histoplasmosis',type:'Infections',system:'Multisystem',stains:['gms','afb'],
     aliases:'Histoplasma capsulatum histoplasmoma fungus fungal yeast budding granuloma coin lesion disseminated adrenal Addison Kupffer liver macrophage Grocott methenamine silver GMS',
     summary:'Compare a healed lung nodule with disseminated infection of the adrenal glands and liver. The two patterns usually occur in different patients. GMS shows the small budding yeasts in each.',
+    quiz:[
+      {ask:['adrenal-macrophages','adrenal-gms'],wrong:['Cryptococcosis','Blastomycosis','Candidiasis','tb'],area:'Endocrine',core:true},
+      {ask:['necrosis-gms'],wrong:['Coccidioidomycosis','Blastomycosis','Aspergillosis','tb'],area:'Respiratory',core:true}],
     stops:[
       {id:'lung-nodule',t:"Lung nodule",site:"Lung nodule",x:104.8,y:336.3,w:10500,pl:0,
         s:"A round nodule lies in the left lung just beneath the pleura. A pink fibrous wall encloses ringed necrosis and a purple, calcified center. On imaging it can resemble a tumor."},
@@ -84,6 +90,7 @@ register([
   {id:'naegleria',name:'Naegleria fowleri meningoencephalitis',short:'Naegleria',type:'Infections',system:'Nervous',stains:['naegleria','giemsa'],compareWith:'bacterial-meningitis',compareLabel:'Naegleria',
     aliases:'PAM primary amebic amoebic meningoencephalitis Naegleria fowleri free-living ameba amoeba trophozoite brain-eating purulent meningitis cribriform plate olfactory nerve',
     summary:'Trace primary amebic meningoencephalitis from the olfactory mucosa, through the cribriform plate, to the base of the frontal lobe. The immunostain and Giemsa separate the amebae from macrophages.',
+    quiz:{answer:'Primary amebic meningoencephalitis',tells:'ameba amebae trophozoite naegleria',ask:['perivascular-trophozoites','trophozoite'],wrong:['bacterial-meningitis','Cryptococcal meningitis','Toxoplasmosis','Herpes simplex encephalitis'],alone:true,core:true},
     stops:[
       {id:'olfactory-mucosa',t:"Olfactory mucosa",site:"Nose",x:-53.0085,y:128.605,w:3000,pl:1,
         s:"Infection follows contaminated fresh water into the nose. The olfactory mucosa lies below the pink bone of the cribriform plate. A pale nerve bundle passes up through a gap in the bone."},
@@ -109,6 +116,10 @@ register([
   {id:'hsv',name:'Herpes simplex virus infection',short:'Herpes simplex',type:'Infections',system:'Multisystem',stains:['hsv'],
     aliases:'HSV HSV-1 HSV-2 herpes simplex herpetic esophagitis oesophagitis ulcer encephalitis temporal lobe Cowdry type A intranuclear inclusion multinucleated molding margination ground glass necrotizing hemorrhagic',
     summary:'Compare herpes esophagitis with herpes encephalitis. They usually occur in different patients, but the infected nuclei look alike. The immunostain shows where the virus is.',
+    quiz:[
+      {answer:'Herpes esophagitis',clue:'Several nuclei crowd into one cell and mold against one another. Their chromatin is pushed to the edge.',
+       ask:['multinucleated-cells','ulcer-margin','nuclear-inclusions'],wrong:['Candida esophagitis','Cytomegalovirus esophagitis','Eosinophilic esophagitis','Reflux esophagitis'],area:'Digestive',core:true},
+      {answer:'Herpes simplex encephalitis',ask:['neuronal-inclusions'],wrong:['Rabies','bacterial-meningitis','acute-infarct','Multiple sclerosis'],area:'Nervous',core:true}],
     stops:[
       {id:'esophageal-ulcers',t:"Punched-out ulcers",site:"Esophagus",x:38,y:564,w:14000,pl:0,
         s:"Several shallow ulcers interrupt the squamous lining. Each has a sharp edge, with normal mucosa between them. The muscle beneath is intact."},

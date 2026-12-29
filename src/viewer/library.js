@@ -85,7 +85,7 @@ function initLibrary(){
     const value=button.dataset.stain;
     if(value===stain)return;
     stopFlight();setSlideCase(pathology,value);
-    if(small()&&!bare())togglePanel()
+    tuckPanel()
   };
   selectRoute(false)
 }
@@ -168,7 +168,7 @@ function listRelated(){
 }
 
 function selectRoute(picking,c=null){
-  stopFlight();cur=-1;nextUp=null;$('count').textContent='–';
+  quiz.leave();stopFlight();cur=-1;nextUp=null;$('count').textContent='–';
   browsing=picking;caseView=c;
   const inPathology=picking||!!c;
   $('tours').setAttribute('aria-pressed',String(!inPathology));
@@ -196,6 +196,8 @@ function openCase(c,index=0){
 // one disease in several organs, so there the camera goes to the same finding
 // in the other organ, or to its first, and the stain stays.
 const bySite=c=>!!c?.compareSite;
+// On a phone the panel makes way for the tissue. The short panel of the quiz can stay.
+function tuckPanel(){if(small()&&!bare()&&!quiz.now())togglePanel()}
 function compare(show,c=caseView){
   const id=show?c?.id||tour[cur]?.path:'';
   if(id===undefined||pathology===id)return;
@@ -204,7 +206,7 @@ function compare(show,c=caseView){
     selectRoute(false,c);
     if(bySite(c)){
       const method=stain;
-      if(small()&&!bare())togglePanel();
+      tuckPanel();
       go(Math.max(0,tour.findIndex(st=>(st.compareId||st.id)===match)));
       return setSlideCase(id,method)
     }
@@ -217,7 +219,7 @@ function compare(show,c=caseView){
   }else stopFlight();
   if(show&&c?.sex!==undefined)setMode(c.sex,plane);
   setSlideCase(id);
-  if(small()&&!bare())togglePanel()
+  tuckPanel()
 }
 // In the collapsed view keep a one-tap toggle for a single diagnosis.
 // Larger comparisons use the sidebar's catalogue order and compare(),
@@ -325,12 +327,14 @@ function showStains(panel,c,id,value){
     note.append(' ',a)
   }
 }
+// A matched normal specimen belongs to the same anatomy and section
+// as the case. Leaving the library restores the ordinary slide.
+function normalPath(c){
+  return c?.normalCase&&(c.sex===undefined||c.sex===sex)&&c.stops.some(st=>(st.pl|0)===plane)?c.normalCase:''
+}
 function setSlideCase(id,value=stain){
   const c=caseView||caseLinks.get(tour[cur]?.path);
-  // A matched normal specimen belongs to the same anatomy and section
-  // as the case. Leaving the library restores the ordinary slide.
-  const matched=c?.normalCase&&(c.sex===undefined||c.sex===sex)&&c.stops.some(st=>(st.pl|0)===plane);
-  const path=id||(matched?c.normalCase:''),normal=matched?c.normalLabel:'Normal';
+  const matched=!!normalPath(c),path=id||normalPath(c),normal=matched?c.normalLabel:'Normal';
   closeQuickChoices();
   $('caseInfo').hidden=quickCase.hidden=!c;
   if(!c?.stains?.includes(value))value='';
@@ -372,6 +376,10 @@ function setSlideCase(id,value=stain){
     }
     quickCase.setAttribute('aria-label',quickCase.title)
   }
+  setTissue(id,path,value)
+}
+// Change what the workers draw. The quiz comes here directly, with no case open.
+function setTissue(id,path,value){
   const different=renderPath!==path;
   if(!different&&stain===value)return;
   const {name:method,reveals}=eng.stains.get(value);
@@ -385,7 +393,7 @@ function setSlideCase(id,value=stain){
   setPins();dirty=true;
   if(restoringLink)return;
   if(different)buildMini();
-  $('switching').textContent='Loading '+(!different?method:id?'pathology':'normal tissue')+'…';
+  $('switching').textContent='Loading'+(asking?'':' '+(!different?method:id?'pathology':'normal tissue'))+'…';
   $('switching').hidden=false;
   where(true)
 }

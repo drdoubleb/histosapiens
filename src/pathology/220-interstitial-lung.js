@@ -2,6 +2,7 @@ register([
   {id:'uip',name:'Usual interstitial pneumonia',short:'UIP',type:'Conditions',system:'Respiratory',detail:'UIP · IPF',compareWith:'nsip',
     aliases:'UIP IPF idiopathic pulmonary fibrosis interstitial lung disease ILD honeycombing fibroblast foci',
     summary:'This example of idiopathic pulmonary fibrosis (IPF) shows a UIP pattern. Diagnosing IPF also requires clinical and imaging findings and exclusion of known causes of fibrosis.',
+    quiz:{ask:['architecture','fibrosis','scar-edge'],wrong:['Organizing pneumonia','Sarcoidosis','Diffuse alveolar damage','Emphysema'],core:true},
     stops:[
       {id:'distribution',t:"Basal predominance",x:0,y:423,w:308000,h:297000,pl:0,
         s:"Compare the apices with the bases. Dense pink scars hug the outer edges of both lungs. Switch to NSIP and Normal to compare the same section."},
@@ -27,6 +28,7 @@ register([
   {id:'nsip',name:'Nonspecific interstitial pneumonia',short:'NSIP',type:'Conditions',system:'Respiratory',detail:'Fibrotic NSIP',
     aliases:'NSIP interstitial lung disease ILD fibrosing nonspecific interstitial pneumonia septal fibrosis',
     summary:'Fibrotic NSIP widens alveolar walls fairly evenly and preserves much of the underlying architecture. This pattern can accompany connective tissue disease or occur without an identified cause.',
+    quiz:{ask:['pleural-edge','thickened-septa'],wrong:['Organizing pneumonia','Diffuse alveolar damage','Emphysema','Pulmonary edema']},
     stops:[
       {id:'distribution',t:"Bilateral lower lung disease",x:0,y:423,w:308000,h:297000,pl:0,
         s:"Both bases are pinker than the apices. Switch to Normal to see how much lung is involved, then to UIP to compare the distribution of fibrosis."},

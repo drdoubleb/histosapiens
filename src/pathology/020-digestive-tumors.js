@@ -7,6 +7,7 @@ register([
     compareGroup:'colon-cancer',compareLabel:'Early',
     aliases:'early colorectal carcinoma colorectal cancer CRC T1 pT1 malignant polyp sessile adenoma muscularis mucosae submucosal invasion',
     summary:'Trace invasive glands from a sessile adenoma into the submucosa. Compare the same segment in Normal, Early and Advanced to see which layers of the bowel wall the tumor has crossed.',
+    quiz:{answer:'Colorectal adenocarcinoma',ask:['submucosal-invasion','muscularis-mucosae'],wrong:['adenoma','Sessile serrated lesion','polyp','Colorectal neuroendocrine tumor'],alone:true},
     stops:[
       {id:'transverse-colon-primary',t:"Malignant polyp",site:"Early colon cancer",x:-57,y:673,w:31000,pl:1,
         s:"Find a broad-based polyp on the right side of the lumen. The outer muscle band curves past it. Switch to Advanced to see tumor extending through that band into the mesocolic fat."},
@@ -29,6 +30,9 @@ register([
     compareGroup:'colon-cancer',compareLabel:'Advanced',detail:'Transverse colon · metastatic disease',
     aliases:'advanced colorectal cancer carcinoma CRC liver hepatic brain cerebral lymph node metastases tumour tumor budding pT3 mesocolic invasion peritoneum serosa',
     summary:'Trace the change from dysplastic tubules at the surface to small infiltrating nests at the deep edge. Compare the primary with its metastases.',
+    quiz:[
+      {answer:'Colorectal adenocarcinoma',ask:['invasive-front','wall-depth','invasive-glands'],wrong:['adenoma','uc','Gastrointestinal stromal tumor','Diffuse large B-cell lymphoma'],alone:true,core:true},
+      {answer:'Metastatic colorectal adenocarcinoma',accept:['colon'],near:['Metastatic carcinoma'],ask:['liver-gland-forming-rim','liver-metastasis'],wrong:['Hepatocellular carcinoma','Hepatic adenoma','Metastatic neuroendocrine tumor','Hepatic hemangioma'],alone:true,core:true}],
     stops:[
       {id:'transverse-colon-primary',t:"Transverse colon primary",site:"Colon primary",x:-57,y:673,w:31000,pl:1,
         s:"An ulcerated mass interrupts the bowel wall. Follow its irregular outer edge through the taenia coli into mesocolic fat. Switch to Early for a malignant polyp at this site."},
@@ -72,6 +76,7 @@ register([
   {id:'pdac',name:'Pancreatic ductal adenocarcinoma',short:'Pancreatic cancer',type:'Tumors',system:'Digestive',
     aliases:'PDAC pancreatic cancer pancreatic head carcinoma bile duct obstruction obstructive jaundice perineural invasion desmoplasia',
     summary:'A carcinoma in the pancreatic head obstructs the common bile duct. Follow the duct to the tumour, then look for malignant glands invading between lobules and around a nerve.',
+    quiz:{ask:['angulated-glands','perineural-invasion','infiltrating-margin'],wrong:['Chronic pancreatitis','pannet','Acinar cell carcinoma','serous-cystadenoma'],core:true},
     stops:[
       {id:'pancreatic-head',t:"Pancreatic head",site:"Pancreatic primary",x:-26,y:697,w:44000,pl:0,
         s:"Find the pale, irregular mass inside the curve of the duodenum. Compare it with the darker lobules of the pancreatic body to the right."},
@@ -97,6 +102,7 @@ register([
   {id:'adenoma',name:'Tubular adenoma',short:'Adenoma',type:'Tumors',system:'Digestive',detail:'Colon',
     aliases:'tubular adenomas colonic adenomatous polyps colorectal low grade dysplasia benign neoplasm',
     summary:'Two adenomas in the descending colon show low-grade dysplasia. Compare their shapes and the orderly relationship of the glands to the underlying wall.',
+    quiz:{ask:['pedunculated-adenoma','crowded-tubules'],wrong:['Hyperplastic polyp','Sessile serrated lesion','colon','polyp','Villous adenoma'],core:true},
     stops:[
       {id:'pedunculated-adenoma',t:"Pedunculated adenoma",site:"Pedunculated adenoma",x:124,y:745,w:10500,pl:0,
         s:"Follow the stalk from the polyp head to the colonic mucosa. The dysplastic glands stay within the mucosa."},

@@ -2,6 +2,7 @@ register([
   {id:'uc',name:'Ulcerative colitis',short:'UC',type:'Conditions',system:'Digestive',compareWith:'crohn',
     aliases:'UC IBD inflammatory bowel disease proctocolitis chronic active colitis proctitis colon rectum cryptitis crypt abscess basal plasmacytosis crypt distortion',
     summary:'In this untreated example, inflammation extends continuously from the rectum into the descending colon. Compare the mucosal injury with the deeper, patchy changes in Crohn’s disease.',
+    quiz:{ask:['active-colitis','crypt-distortion'],near:['crohn'],wrong:['Ischemic colitis','Collagenous colitis','Pseudomembranous colitis','Diverticulitis'],core:true},
     stops:[
       {id:'distribution',t:"Descending colon",site:"Left-sided colitis",x:117.066,y:752.352,w:50400,pl:0,
         s:"Trace the dark inner lining above and below the broad ulcer. In this example the inflammation continues down the left colon and sigmoid to the rectum. Switch to Crohn’s to see a segment of thickened wall."},
@@ -33,6 +34,7 @@ register([
   {id:'crohn',name:'Crohn’s disease',short:'Crohn’s',type:'Conditions',system:'Digestive',
     aliases:"Crohn Crohns Crohn's disease IBD inflammatory bowel disease ileocolitis ileitis skip lesions colitis granuloma terminal ileum transmural inflammation fissuring ulcer",
     summary:'This example of ileocolonic Crohn’s disease has separated areas of inflammation in the terminal ileum and colon. Follow a fissure into the muscle and look for inflammation away from the ulcer.',
+    quiz:{ask:['mural-aggregates','ulcer-depth','granuloma'],wrong:['Ischemic colitis','Collagenous colitis','Pseudomembranous colitis','Diverticulitis'],core:true},
     stops:[
       {id:'distribution',t:"Descending colon",site:"Segmental colitis",x:117.066,y:752.352,w:50400,pl:0,
         s:"The bowel wall thickens around a deep ulcer and thins again on either side. Dark lymphoid aggregates extend deep into the wall. Another inflamed segment lies in the right colon."},
@@ -68,6 +70,7 @@ register([
   {id:'celiac',name:'Celiac disease',short:'Celiac disease',type:'Conditions',system:'Digestive',stains:['cd3'],
     aliases:'celiac coeliac gluten sensitive enteropathy sprue malabsorption small bowel duodenum blunted villi villous atrophy crypt hyperplasia intraepithelial lymphocytes IEL CD3',
     summary:'Compare villous height and crypt depth in the duodenum. CD3 highlights the T cells that crowd the surface epithelium in active celiac disease.',
+    quiz:{ask:['villous-blunting','marked-atrophy'],wrong:['giardia','Whipple disease','Peptic duodenitis','Abetalipoproteinemia'],core:true},
     stops:[
       {id:'duodenal-folds',t:"Duodenal folds",site:"Celiac disease",x:-48.339,y:693.448,w:8900,pl:0,
         s:"The large folds remain visible. Switch to Normal and look along their edges. The fine fringe of villi is much shorter in the affected mucosa."},

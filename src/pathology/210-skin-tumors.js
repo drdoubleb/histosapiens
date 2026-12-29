@@ -2,6 +2,10 @@ register([
   {id:'skinscc',name:'Squamous cell carcinoma of the skin',short:'Skin SCC',type:'Tumors',system:'Skin',detail:'Left forearm',
     aliases:'cutaneous SCC skin SCC cSCC squamous skin cancer solar actinic keratosis AK Bowen disease SCC in situ SCCIS solar elastosis parakeratosis dermal invasion keratin pearl',
     summary:'Follow one sun-damaged field from actinic keratosis through SCC in situ to dermal invasion. These adjacent patterns illustrate a possible progression. Most actinic keratoses never progress.',
+    quiz:[
+      {answer:'Squamous cell carcinoma',ask:['dermal-invasion','keratin-pearl'],wrong:['bcc','Seborrheic keratosis','mel','Merkel cell carcinoma'],core:true},
+      {answer:'Actinic keratosis',ask:['actinic-keratosis'],wrong:['Squamous cell carcinoma in situ','Seborrheic keratosis','psoriasis','bcc'],core:true},
+      {answer:'Squamous cell carcinoma in situ',ask:['scc-in-situ','suprabasal-mitosis'],wrong:['Actinic keratosis','Seborrheic keratosis','bcc','Melanoma in situ'],core:true}],
     stops:[
       {id:'forearm-field',t:"Sun-damaged forearm",site:"Skin SCC",x:267.41162,y:672.31193,w:3100,h:5660,pl:0,
         s:"The surface runs down the right side. Follow the thin scaly patch at the top to the thicker purple band in the middle, then to the irregular nests extending left into the dermis."},
@@ -23,6 +27,7 @@ register([
   {id:'ka',name:'Keratoacanthoma',short:'KA',type:'Tumors',system:'Skin',detail:'Mature and involuting',
     aliases:'KA crateriform keratin plug epithelial lip glassy squamous keratinocytes pushing border regression involution skin shoulder',
     summary:'Compare two keratoacanthomas on opposite shoulders. The contour of the whole lesion matters because a partial biopsy can resemble well-differentiated squamous cell carcinoma.',
+    quiz:{accept:['skinscc'],ask:['mature-crater','epithelial-lip'],wrong:['Seborrheic keratosis','Verruca vulgaris','bcc','Epidermal inclusion cyst'],core:true},
     stops:[
       {id:'mature-crater',t:"Mature keratoacanthoma",site:"Mature KA",x:127.3047,y:294.6218,w:7710,h:4490,pl:0,
         s:"On the left shoulder, two raised lips curve over a central plug of pink keratin. Trace the broad, roughly symmetric cup down to its base in the dermis."},
@@ -44,6 +49,7 @@ register([
   {id:'bcc',name:'Basal cell carcinoma',short:'BCC',type:'Tumors',system:'Skin',detail:'Nodular and superficial',
     aliases:'BCC basal cell skin cancer basalioma nodular superficial forehead peripheral palisading retraction clefts basaloid nests',
     summary:'Compare two basal cell carcinomas on the forehead. In the nodular tumor, follow the nests deep into the dermis. In the superficial tumor, look for small buds along the base of the epidermis.',
+    quiz:{ask:['nodular-bcc','peripheral-palisading','retraction-cleft'],wrong:['skinscc','trichilemmoma','Seborrheic keratosis','Merkel cell carcinoma'],core:true},
     stops:[
       {id:'nodular-bcc',t:"Nodular basal cell carcinoma",site:"Nodular BCC",x:-93.35,y:78,w:3090,pl:1,
         s:"Dark, rounded nests extend into the dermis between two hair follicles. Follow the largest lobule back to the epidermis on the left."},
@@ -59,6 +65,9 @@ register([
   {id:'mel',name:'Cutaneous melanoma',short:'Melanoma',type:'Tumors',system:'Skin',detail:'Superficial spreading',
     aliases:'invasive malignant superficial spreading melanoma SSM skin cancer atypical melanocytes pagetoid junctional nests melanin axillary lymph node lung brain metastases hemorrhage',
     summary:'Follow a superficial spreading melanoma on the right upper arm into the dermis, then compare the axillary, lung and brain metastases.',
+    quiz:[
+      {answer:'Melanoma',ask:['junctional-nests','pagetoid-spread','dermal-invasion'],wrong:['Intradermal nevus','Seborrheic keratosis','bcc','Extramammary Paget disease'],core:true},
+      {answer:'Metastatic melanoma',accept:['mel'],ask:['nodal-melanin','subcapsular-spread'],wrong:['reactive','rdd','chl','Metastatic breast carcinoma'],area:'Blood & lymphoid',alone:true,core:true}],
     stops:[
       {id:'right-upper-arm',t:"Right upper arm",site:"Skin primary",x:-251.73,y:492.85,w:7100,h:11900,pl:0,
         s:"Follow the irregular band of atypical melanocytes along the epidermis on the left. The tumor extends farther along the surface than the invasive nodule does beneath it."},

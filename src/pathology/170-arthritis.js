@@ -3,6 +3,7 @@ register([
     compareGroup:'knee-arthritis',compareLabel:'OA',
     aliases:'OA DJD degenerative joint disease arthrosis gonarthrosis knee medial compartment cartilage fibrillation eburnation geode osteophyte bone spur',
     summary:'Advanced osteoarthritis (degenerative joint disease) affects the medial compartment of this left knee. Compare the loss of cartilage under load with the growth of new bone at the joint margin.',
+    quiz:{ask:['fibrillation','eburnation','osteophyte'],wrong:['gout','cppd','Septic arthritis','Osteonecrosis'],core:true},
     stops:[
       {id:'medial-compartment',t:"Medial joint space loss",site:"Left knee",x:81,y:1265.998,w:121000,h:68700,pl:0,
         s:"The femur and tibia nearly touch at the center of the field. The lateral compartment to the right still has two broad bands of cartilage. Switch to RA to compare the cartilage and the joint margins."},
@@ -31,6 +32,9 @@ register([
     compareGroup:'knee-arthritis',compareLabel:'RA',
     aliases:'RA autoimmune inflammatory arthritis pannus villous synovitis synovial hyperplasia marginal erosion bilateral knees rheumatoid nodule palisading histiocytes fibrinoid necrosis elbow subcutaneous',
     summary:'Inflamed synovium erodes the margins of both knees, more deeply on the left. Compare the left knee with osteoarthritis (OA), then examine a rheumatoid nodule at the elbow.',
+    quiz:[
+      {ask:['pannus','synovitis','erosion'],wrong:['gout','cppd','Septic arthritis','Tenosynovial giant cell tumor'],core:true},
+      {answer:'Rheumatoid nodule',accept:['ra'],ask:['palisade','necrosis'],wrong:['gout','tb','Epidermal inclusion cyst','Lipoma'],alone:true,core:true}],
     stops:[
       {id:'medial-compartment',t:"Rheumatoid knee",site:"Left knee",x:81,y:1265.998,w:121000,h:68700,pl:0,
         s:"Follow the purple cartilage bands to the edges of the knee. Look for dark folds of synovium beside both femoral condyles. In OA, the greatest damage lies under load in the medial compartment."},

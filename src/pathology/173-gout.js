@@ -3,6 +3,8 @@ register([
     compareGroup:'crystal-arthritis',compareLabel:'Gout',
     aliases:'gouty arthritis uric acid hyperuricemia hyperuricaemia monosodium urate MSU tophi tophus negatively birefringent needles crystal arthritis polarized light',
     summary:'A tophus erodes the medial femoral condyle in the left knee. The first metatarsophalangeal joint is a classic site of gout. The knee is another common site.',
+    quiz:{clue:'Fibrous septa separate irregular deposits of pale, granular material. Histiocytes and scattered giant cells line the edge of each one.',
+      ask:['tophus','urate-crystals','clefts'],wrong:['ra','Septic arthritis','Tumoral calcinosis','oa'],core:true},
     stops:[
       {id:'tophi',compareId:'knee',t:"Tophaceous gout",site:"Left knee",x:69,y:1255.05,w:91000,h:52100,pl:0,
         s:"A lobulated mass pushes the synovial folds against the capsule. The weight-bearing cartilage below it is still intact. Compare the same knee in CPPD and Normal."},

@@ -275,6 +275,7 @@ function previewAt(x,y){
   if(labelsOn)previewTimer=setTimeout(()=>{previewReady=true;where()},150)
 }
 function pinAt(x,y){
+  if(asking)return;
   const p=slidePoint(x,y);
   if(spot&&Math.hypot(p[0]-spot[0],p[1]-spot[1])<=5*view.s){clearInspection();return}
   spot=p;where(true)
@@ -358,7 +359,7 @@ function updateAnnotations(){
   if(!labelsOn&&!labelView)return;
   // Wait for a stationary field and its tiles. A new field invalidates both queued work
   // and a worker reply already in transit, even on a round trip to the same position.
-  const ready=labelsOn&&!flight&&!pts.size&&!missing&&(!small()||bare())&&
+  const ready=labelsOn&&!asking&&!flight&&!pts.size&&!missing&&(!small()||bare())&&
     !(lvOn&&atStop&&tour[cur].nodes);
   const key=ready?[view.x,view.y,view.s,dpr,W,H,plane,sex,renderPath,labelStain,bare(),lvOn].join('/'):'';
   if(key===labelView)return;

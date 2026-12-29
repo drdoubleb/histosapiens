@@ -3,6 +3,7 @@ register([
     compareGroup:'hodgkin',compareLabel:'NLPHL',stains:hodgkinPanel,
     aliases:'NLP Hodgkin NLPHL NLPBL NLPBCL nodular lymphocyte predominant B cell lymphoma lymphocyte predominance LP popcorn cells PD-1 rosettes supraclavicular cervical',
     summary:'Find sparse lymphocyte-predominant (LP) cells within B-cell nodules. The International Consensus Classification calls this nodular lymphocyte-predominant B-cell lymphoma. Compare the same node with classic Hodgkin lymphoma.',
+    quiz:{ask:['reed-sternberg-cell','t-cell-rosette'],wrong:['fl','reactive','Diffuse large B-cell lymphoma','sll']},
     stops:[
       {id:'supraclavicular-node',t:"Left supraclavicular node",site:"Nodal lymphoma",x:64.65,y:286.8004,w:23600,pl:0,
         s:"The enlarged node above the clavicle has lost its usual cortical and medullary pattern. Look for vague nodules. Compare the broad bands of collagen in nodular sclerosis cHL."},

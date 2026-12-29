@@ -3,6 +3,7 @@ register([
     stains:['beta-catenin'],
     aliases:'CMTC cribriform morular thyroid carcinoma CMV-PTC cribriform morular variant of papillary thyroid carcinoma APC familial adenomatous polyposis beta catenin morules',
     summary:'Cribriform-morular thyroid carcinoma (CMTC) is rare and can be the first sign of familial adenomatous polyposis. Multiple tumors in both lobes raise suspicion for FAP. Sporadic cases also occur.',
+    quiz:{ask:['cribriform-bridges','squamoid-morule'],wrong:['ptc','mtc','ftc','Anaplastic thyroid carcinoma']},
     stops:[
       {id:'multifocal-cmtc',t:"Multifocal thyroid tumors",site:"Cribriform-morular thyroid carcinoma",x:0,y:271,w:70400,h:55400,pl:0,
         s:"The largest nodule lies in the right thyroid lobe. Look for smaller nodules in both lobes. This multifocal pattern can be a clue to familial adenomatous polyposis."},

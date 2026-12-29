@@ -3,6 +3,7 @@ register([
   {id:'bacterial-meningitis',name:'Bacterial meningitis',short:'Bacterial meningitis',type:'Infections',system:'Nervous',stains:['gram'],compareLabel:'Bacterial',
     aliases:'acute purulent meningitis pyogenic leptomeningitis pneumococcal pneumococcus Streptococcus pneumoniae Gram-positive diplococci neutrophils fibrin pus exudate convexity Virchow–Robin perivascular space phlebitis thrombophlebitis vein thrombosis',
     summary:'Pus fills the subarachnoid space over the whole brain, while the pia keeps it out of the cortex. Follow it into the sulci, along small vessels and around a clotted vein. A Gram stain shows the bacteria, pneumococci in this example.',
+    quiz:{ask:['purulent-exudate','sulcus','gram-positive-diplococci'],wrong:['Cryptococcal meningitis','Tuberculous meningitis','Viral meningitis','Subarachnoid hemorrhage'],alone:true,core:true},
     stops:[
       {id:'convexity',t:"Pus over the brain",site:"Purulent exudate",x:-14,y:50,w:150000,pl:1,at:[-40,31],
         s:"A gray-violet layer covers the surface of the brain and dips into every sulcus. It is thickest over the convexity. In Normal the same space is clear."},
