@@ -18,6 +18,7 @@ The reviews of [#71](https://github.com/drdoubleb/histosapiens/pull/71) and [#72
 - Toward the chest wall the sheets of collagen taper off over 2.5 mm (`brBack` in `brFat`), so the breast ends in whole fat cells. `brWhole` leaves out a lobule or duct that would reach the back or the dermis. `tests/breast.js` walks along this edge at two powers.
 - `buUnit` finds the lobule or duct nearest a point and keeps the last 64 of them until the case, stain, sex or plane changes. What it keeps for one must follow from the unit and the case alone.
 - Round the triple-negative carcinoma, tissue is drawn from the place where it used to lie (`tnBack`). It is pushed 1.18 mm at the border and not at all beyond 3.4 mm. A cell there has to be judged by where its middle lies now, which `tnNow` finds.
+- The front of the two spiculated carcinomas goes round whole fat cells where the breast has fat, and is a smooth line through collagen. Fat is trapped only where there was fat. An acinus that the front would cross is gone (`idcSpares`), and the stroma of a lobule turns fibrous within 150 µm of it.
 - The files of lobular carcinoma follow the level lines of `ilcAcross`, and the rings follow the outline of the duct or lobule. A cell keeps to its own place in the row and stands only where there is collagen all round it. In fat, the seams between adipocytes open by up to 11 µm.
 
 ## Hepatic plates

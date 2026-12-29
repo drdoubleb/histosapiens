@@ -504,7 +504,7 @@ function brRoom(cx,cy,margin,lcis){
   if(lcis)return lcisDepth(cx,cy)< -margin;
   voro(cx,cy,64,0.75,495);
   const r=brAcRadius(vI,vJ);
-  return r<14||vF>r+margin
+  return r<14||vF>r+margin||!idcSpares(cx-vDx,cy-vDy,vI,vJ)
 }
 let brUnder=1e9;   // um below the dermis: its dense collagen eases into the stroma of the breast
 // The lobule (buK 1) or the lactiferous duct cut across (2) that the point is nearest to, 0 where there is none: its place in the lattice (buI, buJ), the offset
@@ -555,13 +555,13 @@ function breast(x,y,px){
     const wl=det(px,16,40),e0=oE,h0=oH,r0=oR,y0=oY;if(wl>0){brD=1;breast(x,y,px);brD=0}
     if(brsMode)oMarker=mix(brsLobuleFar(),oMarker,wl);
     oE=e0+mix(LBE,oE-e0,wl);oH=h0+mix(LBH,oH-h0,wl);oR=r0+(oR-r0)*wl;oY=y0+(oY-y0)*wl;gOrg='Breast';if(wl<0.5)gLab='Lobule';return}
-  if(kind===1&&lob>-70&&(px<40||brD)){
-    if(ilcOn&&lcisHere(ui,uj)){if(lcisAcini(x,y,px,R,x-Lx,y-Ly))return}
+  if(kind===1&&lob>(ilcOn?-190:-70)&&(px<40||brD)){
+    if(ilcOn&&lcisHere(ui,uj)){if(lcisAcini(x,y,px,R,x-Lx,y-Ly))return}   // (these can bulge far beyond the outline of the lobule)
     else{ // acini: one belongs to the lobule if its own centre is inside the outline, so none is cut by the lobule's edge
       voro(x,y,64,0.75,495);const r=vF,ax=vDx,ay=vDy,ai=vI,aj=vJ,R2=brAcRadius(ai,aj);
       // Only sections large enough to fit both rows of cells. In a lobule
       // containing a terminal duct, spare it room for the lining and acini.
-      if(R2>=14&&r<R2&&R*lobO(x-ax,y-ay)-hyp(Lx-ax,Ly-ay)>R2+10&&nipDuctD(x-ax,y-ay,3)>R2+19){
+      if(R2>=14&&r<R2&&R*lobO(x-ax,y-ay)-hyp(Lx-ax,Ly-ay)>R2+10&&nipDuctD(x-ax,y-ay,3)>R2+19&&idcSpares(x-ax,y-ay,ai,aj)){
         const theta=PI*h2(ai,aj,504),short=ax*cos(theta)+ay*sin(theta);
         const rho=sqrt(r*r+0.51*h2(ai,aj,505)*short*short); // round to obliquely cut
         if(rho<R2-11){gLab='Acinar lumen';oE+=0.06+(h2(ai,aj,496)<0.3?0.35:0);return}
@@ -571,7 +571,9 @@ function breast(x,y,px){
     if(brFat(fx,fy,kind,R,Lx-x+fx,Ly-y+fy)){if(ilcOn)ilcFat(x,y,px);else fatLob(x,y,px);return}}
   // stroma: one sheet of collagen, dense between lobules, denser still in a collar around each lobule and duct, loose and cellular inside the lobule
   let amt=0.56;gLab='Fibrous stroma';
-  if(kind===1){amt=mix(mix(0.56,0.66,sstep(-170,-50,lob)),0.25,sstep(-45,25,lob));if(lob>-10)gLab='Intralobular stroma'}
+  if(kind===1){
+    amt=mix(mix(0.56,0.66,sstep(-170,-50,lob)),0.25,sstep(-45,25,lob));if(lob>-10)gLab='Intralobular stroma';
+    if(lob>-60){const q=idcOutside(x,y);if(q<150)amt=mix(0.62,amt,sstep(0,150,q))}}   // (it turns fibrous toward an invasive front)
   else if(kind===2){amt=mix(0.66,0.56,sstep(R+60,R+210,LF));if(LF<R+110)gLab='Periductal stroma'}
   if(npO&&!gSex){const wc=kind===1&&lob>-170?0:nipCol(x,y);if(wc>0)amt=mix(amt,0.74,wc);const nd=nipDuctD(x,y);if(nd<210&&npR>=42){amt=mix(0.66,amt,sstep(60,210,nd));if(nd<110)gLab='Periductal stroma'}}
   if(brUnder<900&&lob<0)amt=mix(0.705,amt,sstep(-60,900,brUnder));

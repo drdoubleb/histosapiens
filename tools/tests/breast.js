@@ -111,6 +111,33 @@ function membrane(id,stain,[X,Y,w],part=EPITHELIUM){
   assert.equal(same,all.length,'unaffected beyond the reach of the mass')
 }
 
+{ // An invasive front leaves each acinus of a lobule whole or replaces it. Three lobules in either tumor lie across one.
+  const ring=/^(Acinus|Myoepithelial cell|Luminal epithelial cell)$/;
+  for(const [id,X,Y] of [['idc',-102800,405000],['idc',-89250,415000],['idc-her2',-90350,407980],['idc-her2',-102280,416300]]){
+    // Find the middles in Normal, from points of the lumen.
+    use('');const M=[];
+    for(let y=Y-560;y<Y+560;y+=9)for(let x=X-620;x<X+620;x+=9)if(at(x,y,2).part==='Acinar lumen'&&!M.some(m=>Math.hypot(m[0]-x,m[1]-y)<30)){
+      let n=0,u=0,v=0;for(let b=-24;b<=24;b+=3)for(let a=-24;a<=24;a+=3)if(at(x+a,y+b,2).part==='Acinar lumen'){n++;u+=a;v+=b}
+      M.push([x+u/n,y+v/n])}
+    const count=([x,y])=>{let n=0;for(let k=0;k<24;k++)for(const r of [9,12,15,18,22])if(ring.test(at(x+r*Math.cos(k*Math.PI/12),y+r*Math.sin(k*Math.PI/12)).part))n++;return n};
+    const before=M.map(count);use(id);const after=M.map(count);
+    const gone=after.filter(n=>!n).length,same=after.filter((n,k)=>n&&n===before[k]).length;
+    assert.equal(gone+same,M.length,id+' cuts acini near '+[X,Y]);
+    assert(same>3&&(gone>3||Y===416300),id+' at a lobule: '+same+' acini stand, '+gone+' are gone')
+  }
+}
+
+{ // Each acinus filled by lobular carcinoma in situ is closed. Walk out from its cells: the outer cell layer or the basement membrane comes last.
+  use('ilc');let n=0;
+  for(const [X,Y] of [[-97964,399472],[-97537,400300]])for(let y=Y-900;y<Y+900;y+=61)for(let x=X-900;x<X+900;x+=61){
+    if(at(x,y).part!=='Lobular carcinoma in situ')continue;
+    n++;
+    for(let k=0;k<8;k++){let last='';for(let r=0;r<130;r++){const p=at(x+r*Math.cos(k*Math.PI/4),y+r*Math.sin(k*Math.PI/4)).part;if(!/^(Lobular carcinoma in situ|Acinar lumen)/.test(p))break;last=p}
+      assert.match(last,/myoepithelial|basement/,'an involved acinus is open at '+[x,y,k])}
+  }
+  assert(n>150,'cells of LCIS: '+n)
+}
+
 // ----- tone and order of drawing -----
 function mean(X,Y,w,px){
   const T=16,t=new Uint8ClampedArray(T*T*4),k=Math.max(1,Math.floor(w/px/T)),step=Math.max(1,Math.ceil(k/9)),s=[0,0,0];let n=0;

@@ -70,6 +70,23 @@ function idcDepth(x,y,o){
   if(o.kind===2)return -1000*d+250*(vnoise(x/1500,y/1500,2311)-0.5)+58*(vnoise(x/330,y/330,2312)-0.5);
   return -1000*d+528*(vnoise(x/644,y/644,2311)-0.5)+193*(vnoise(x/158,y/158,2312)-0.5)
 }
+// The spiculated tumor of this case, for a lobule that its front has reached.
+let idcNow=null,idcNowAge=-1;
+function idcFront(){
+  if(idcNowAge!==cellAge){
+    idcNowAge=cellAge;idcNow=null;
+    if(!gSex)for(const id of ['idc','idc-her2','lfs'])if(pathOn(id)){idcNow=PL[1].lesions.get(id).find(l=>l.o.fn===idcMass).o;idcPrepare(idcNow)}
+  }
+  return idcNow
+}
+function idcOutside(x,y){return idcFront()?-idcDepth(x,y,idcNow):1e9}   // um outside it, very far where there is none
+// Does the acinus (i,j) with its middle at a point stand clear of the front? If not it is gone.
+function idcSpares(x,y,i,j){return !idcFront()||unitOnce(i,j,23974,x,y,idcSparesAt)>0}
+function idcSparesAt(x,y,i,j){
+  const r=brAcRadius(i,j)+9;
+  for(let n=0;n<12;n++)if(idcDepth(x+r*cos(n*PI/6),y+r*sin(n*PI/6),idcNow)>0)return 0;
+  return 1
+}
 // The same smooth field sets the front of invasion in the desmoplastic
 // stroma and the positions of adipocytes trapped along its outer edge.
 function idcMargin(x,y,depth){
@@ -81,19 +98,21 @@ function idcMass(x,y,px,d,o){
   const node=o.node,depth=idcDepth(x,y,o);
   if(depth< -231)return false;
   // Decide at the fat cell centre. Leave whole adipocytes caught inside
-  // the spicules, both individually and in groups. Normal lobular fat
-  // is allowed right up to the outer margin.
+  // the spicules, both individually and in groups, where the breast had
+  // fat. It is allowed right up to the outer margin.
+  // Elsewhere the front is a smooth line.
   if(!node&&depth<1350){   // (no fat is trapped deeper than about 750 um)
     if(px<CELL_PX)cellEdge=true;
-    fatSeed(x,y);
-    const e=idcDepth(fcX,fcY,o);
-    if(e<0)return false;
-    if(idcMargin(fcX,fcY,e)<111*(h2(fcI,fcJ,2314)-0.42)){
-      gLab='Adipose tissue';fat(x,y,px);return}
+    fatSeed(x,y);buUnit(fcX,fcY);
+    if(brFat(fcX,fcY,buK,buR,buX,buY)){
+      const e=idcDepth(fcX,fcY,o);
+      if(e<0)return false;
+      if(idcMargin(fcX,fcY,e)<111*(h2(fcI,fcJ,2314)-0.42)){gLab='Adipose tissue';fat(x,y,px);return}
+    }else if(depth<0)return false
   }else if(depth<0)return false;
   if(node){
     const rim=idcRim(x,y,depth);
-    if(px<CELL_PX&&abs(rim)<(rim<0?38:9))cellEdge=true;
+    if(px<CELL_PX&&abs(rim)<(rim<0?38:22))cellEdge=true;
     if(rim<0)return false}
   idcTumor(x,y,px,o,depth)
 }
@@ -193,7 +212,8 @@ function idcDetail(x,y,px,o,label,depth,den){
   const dead=o.kind===2?tnNecrosis(x,y,depth,o):-1;
   if(dead>0){idcHost=o;idcDebris(x,y,px,dead,label+' · geographic necrosis',tnDeadAt);return}
   const e=idcField(x,y,o);
-  if(o.kind===2&&px<CELL_PX&&(dead>-9||e<9))cellEdge=true;   // (necrosis, or the tip of a septum too thin for a nucleus to notice)
+  // Necrosis, or the tip of a septum too thin for a nucleus to notice, may cut one. All of a cell has to lie within this margin.
+  if(o.kind===2&&px<CELL_PX&&(dead>-19||e<19))cellEdge=true;
   if(e<0){
     if(px<11&&e< -1&&o.kind<2){
       voro(x,y,83,0.87,2327);
@@ -244,7 +264,7 @@ function idcScar(x,y,px,o,label,den,depth,e){
   // The collagen frays into the lymphoid tissue, here over a few um, there over several cells.
   if(node&&depth<130)dense=mix(0.3,dense,sstep(-4,14+52*vnoise(x/61,y/61,23041)+17*(vnoise(x/13,y/13,23042)-0.5),idcRim(x,y,depth)));
   // A nest often draws back a little from the collagen on one side.
-  if(e> -9&&px<CELL_PX)cellEdge=true;
+  if(e> -19&&px<CELL_PX)cellEdge=true;
   const slit=o.kind<2&&px<12&&e> -9&&idcTop>24?det(px,3,12)*aa(e+6.4*sstep(0.55,0.84,vnoise(x/47,y/47,2359)),px+0.5):0;
   fibro(x,y,px,dense,2333);
   if(slit){oE*=1-0.86*slit;if(px<5)oH*=1-slit}
@@ -490,7 +510,7 @@ const IDC_DEAD=[0.075,0.585];
 function idcDust(d){return sstep(190,25,d)*0.62+0.1}
 function idcDebris(x,y,px,d,label,at){
   const w=det(px,1,6),dust=idcDust(d);
-  if(d<5&&px<CELL_PX)cellEdge=true;
+  if(d<14&&px<CELL_PX)cellEdge=true;
   gLab=label;
   let H=0.055+0.1*dust-0.006*w,E=mix(IDC_DEAD[1],0.66,w);oY+=0.013*(1-w);
   if(w){
@@ -592,7 +612,7 @@ function tnFree(x,y,i,j){   // a fibroblast that the lymphocytes and the fat cel
 }
 function tnMass(x,y,px,d,o){
   const depth=idcDepth(x,y,o);
-  if(depth>0){if(depth<12&&px<CELL_PX)cellEdge=true;return idcTumor(x,y,px,o,depth)}
+  if(depth>0){if(depth<19&&px<CELL_PX)cellEdge=true;return idcTumor(x,y,px,o,depth)}
   const q=-depth;
   if(q>=TN_REACH)return false;
   tnShape=o;tnQ=q;tnBack(x,y,q);

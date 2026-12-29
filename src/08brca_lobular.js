@@ -41,7 +41,7 @@ function ilcFree(x,y,i,j){
   if(i===undefined?out<ilcHalo(buI,buJ)+4:!own||out<9)return false;
   const X=buX,Y=buY,depth=-1000*sdf(npO.sh,x/1000,y/1000);
   if(depth<brDermis(x,y)+260||nipDuctD(x,y,3)<44)return false;
-  if(k===1&&out<60&&lcisHere(buI,buJ)&&lcisDepth(x,y)>-1&&lcisIn(R,x-X,y-Y))return false;   // (an involved acinus bulges beyond the lobule)
+  if(k===1&&out<190&&lcisHere(buI,buJ)&&lcisDepth(x,y)>-1&&lcisIn(R,x-X,y-Y))return false;   // (an involved acinus bulges beyond the lobule)
   fatPatch(x,y);
   return !brFat(fcX,fcY,k,R,X-x+fcX,Y-y+fcY)
 }
@@ -417,7 +417,7 @@ function ilcNode(x,y,px,d,o){
   if(band){   // thin strands of collagen
     const e=oE,h=oH;fibFew=0;fibro(x,y,px,0.5,2333);fibFew=1;E=mix(E,oE-e,band);oE=e;oH=h}
   if(w){
-    if(px<CELL_PX&&rim<14)cellEdge=true;
+    if(px<CELL_PX&&rim<22)cellEdge=true;
     voro2(x,y,8.7,0.7,41085);
     const i=vI,j=vJ,a=vDx,b=vDy,f=vF,i2=wI,j2=wJ,a2=wDx,b2=wDy,g=vF2;ilHost=o;
     const one=ilcNodeCell(x,y,px,i,j,a,b,f,w),E1=ilNE,c1=ilNB;
