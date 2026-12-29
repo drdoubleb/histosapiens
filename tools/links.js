@@ -380,12 +380,16 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
     await desktop.click('#stains [data-stain=s100]');
     await lesions.filter({hasText:'MTC'}).click();
     await updated({case:'mtc',finding:'mtc-calcitonin',stain:'he'});
+    await at(desktop,'mtc',cCells);
+    assert.equal(await desktop.evaluate(()=>histo.stain()),'');
     await desktop.goBack();
     await updated({case:'men2b',stain:'s100'});
+    await at(desktop,'men2b',cCells);
     // A lesion without the current finding opens at its own first one.
     await lesions.filter({hasText:'Pheochromocytoma'}).click();
     const adrenal=cases.find(c=>c.id==='pheochromocytoma').stops[0];
     await updated({case:'pheochromocytoma',finding:adrenal.id,stain:null});
+    await at(desktop,'pheochromocytoma',[adrenal.x*1000,adrenal.y*1000]);
     assert.equal(await selected(desktop),adrenal.t);
     // Match the same renal and marrow fields across all three diagnoses.
     const mm=cases.find(c=>c.id==='myeloma'),both=cases.find(c=>c.id==='myeloma-al');
