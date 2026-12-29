@@ -13,13 +13,13 @@ register([
     members:['vestibular-schwannoma','meningioma','ependymoma']},
   {id:'lfs',name:'Li-Fraumeni syndrome',short:'Li-Fraumeni',detail:'LFS · TP53',type:'Syndromes',system:'Multisystem',
     aliases:'Li Fraumeni syndrome LFS TP53 p53 germline hereditary cancer predisposition sarcoma brain breast adrenal cortex',
-    summary:'A germline pathogenic variant in TP53 can predispose to several cancers, often at young ages. This tour shows four independent primary tumors from the Li-Fraumeni spectrum. They can arise years apart.',
-    members:['acc','gbm','osteo'],
+    summary:'A germline pathogenic variant in TP53 can predispose to several cancers, often at young ages. This tour shows four independent primary tumors from the Li-Fraumeni spectrum. They can arise years apart. Breast cancers in this syndrome are often HER2-positive.',
+    members:['acc','gbm','osteo'],stains:['her2','her2-fish'],
     stops:[
       'acc',
       {from:'gbm',findings:['right-hemisphere','pseudopalisading','microvascular-proliferation']},
       {from:'osteo',findings:['left-distal-femur','lateral-cortical-breakthrough','lace-like-osteoid','tripolar-mitosis']},
-      {from:'idc',findings:['spiculated-mass','breast-fat-invasion','tubules-and-nests','dcis']}
+      {from:'idc-her2',findings:['spiculated-mass','breast-fat-invasion','tubules-and-nests','her2-protein','dcis']}
     ]},
   {id:'gorlin',name:'Gorlin syndrome',short:'Gorlin syndrome',detail:'Nevoid basal cell carcinoma syndrome',type:'Syndromes',system:'Multisystem',
     aliases:'Gorlin-Goltz syndrome nevoid basal cell carcinoma syndrome naevoid basal cell carcinoma syndrome NBCCS basal cell nevus syndrome BCNS PTCH1 SUFU Hedgehog jaw cysts',

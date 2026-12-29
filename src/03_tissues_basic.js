@@ -6,6 +6,7 @@
 const FIBH=0.011;
 function fibFar(px,amt,L,Q,J){const d=det(px,4,20),j=Q-J*amt;return amt*(1-L+j)/(1-d*(L-d*j))}
 let fibFew=1;   // the share of its fibroblasts that are drawn (see laminaTo)
+let fibKeep=null;   // a rule on the middle of a fibroblast, for stroma that is drawn away from its place because a mass has moved it
 function fibro(x,y,px,amt,seed){ // irregular collagenous stroma, one continuous texture for the whole body
   let E=px>4?fibFar(px,amt,0.0288,0.0073,0.0174):amt,H=FIBH;
   if(px>8&&px<390)E*=1+0.135*sstep(8,20,px)*lowGrain(x,y);
@@ -13,7 +14,8 @@ function fibro(x,y,px,amt,seed){ // irregular collagenous stroma, one continuous
     E*=1+d*((n-0.5)*0.62+(vnoise(x/11,y/11,908)-0.5)*0.25);if(ftGap)E*=1-d*0.55*ftGap;
     if(px<5){voro(x,y,36,0.9,909);const w=det(px,2,5);
       if(h2(vI,vJ,910)<0.45*fibFew){let h=0;if(vF<8.5){const dx=vDx,dy=vDy,i=vI,j=vJ;fibDir(x-dx,y-dy);h=nucl(dx,dy,6.5,1.25,fbC,fbS,px,1.9,0.15);
-        if(px<CELL_PX&&(h>0||cellTry)&&x===gX&&!cellAsk(i,j,909,dx,dy,6.5,1.25,fbC,fbS))h=0}H=mix(H,h,w)}else H*=1-w}
+        if(px<CELL_PX&&(h>0||cellTry)&&x===gX&&!cellAsk(i,j,909,dx,dy,6.5,1.25,fbC,fbS))h=0;
+        if(fibKeep&&h>0&&!fibKeep(x-dx,y-dy))h=0}H=mix(H,h,w)}else H*=1-w}
   }
   oE+=E;oH+=H;
 }
@@ -103,6 +105,13 @@ function fatBank(x,y,own,depth,heel){
     if(b<d)d=b;if(b<15)sum+=exp(-b/5)-0.049787;
   }
   fcB=d;fcD=sum>0?mn(d,-5*Math.log(sum*1.052396)):d;
+}
+// The fat cell of fatLob at a point, for a tissue that decides by the middle of each cell whether fat or something else lies there.
+function fatPatch(x,y){
+  const own=fatLobule(x,y),b=vBS,bank=b>13.5&&b<155;
+  if(bank)fatBank(x,y,own,b-13.5);
+  if(!bank||!flN)fatSeed(x,y);
+  else fcS=0;   // (that set of centres is local to the lobule)
 }
 function fatLob(x,y,px,lim){ // lim: um to a surface that the fat cells beside it end at (a serous membrane), if there is one
   gLab='Adipose tissue';

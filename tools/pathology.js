@@ -464,7 +464,8 @@ const markers={
   ftc:/follicular thyroid carcinoma/i,fvptc:/Papillary carcinoma, follicular variant · /,
   graves:/Graves disease · |Thyroid eye disease · /,aplastic:/Aplastic marrow · |Aplastic anemia · /,lung:/Lung adenocarcinoma/,
   gct:/Giant cell tumor/,abc:/Aneurysmal bone cyst/,scd:/Sickle cell disease|Renal medullary carcinoma/,
-  idc:/Invasive ductal carcinoma|Ductal carcinoma in situ|Metastatic breast carcinoma/,
+  ...Object.fromEntries(['idc','idc-her2','idc-tnbc'].map(id=>[id,/Invasive ductal carcinoma|Ductal carcinoma in situ|Metastatic breast carcinoma/])),
+  ilc:/Invasive lobular carcinoma|Lobular carcinoma in situ|Metastatic breast carcinoma/,
   rcc:/Clear cell (?:RCC|renal cell carcinoma)/i,
   chromophobe:/Chromophobe RCC · /,oncocytoma:/Oncocytoma · /,
   'uc-pelvis':/Urothelial carcinoma/,'uc-ureter':/Urothelial carcinoma|Von Brunn nest/,
@@ -729,10 +730,20 @@ const findings=new Map([
   ['scd/rhabdoid-cells','prominent nucleolus'],['scd/ini1-loss','prominent nucleolus'],
   ['Matrix mineralization','mineralized matrix'],['Lace-like osteoid','malignant osteoid'],
   ['Pleomorphic osteoblasts','pleomorphic tumor cell'],['Tripolar mitosis','atypical mitosis'],
-  ['Hemorrhage and hemosiderin','hemorrhage'],['Angular tubules and nests','angular tubule'],
-  ['Atypia and mitosis','mitotic figure'],['Renal pseudocapsule','fibrous pseudocapsule'],
+  ['Hemorrhage and hemosiderin','hemorrhage'],
+  ['Renal pseudocapsule','fibrous pseudocapsule'],
   ['Viable tumor in the vein','tumor thrombus'],
-  ['Ductal carcinoma in situ','comedo necrosis'],['Foam cells','foam cell'],['Fibrous cap','fibrous cap'],
+  ['Foam cells','foam cell'],['Fibrous cap','fibrous cap'],
+  ['idc/breast-fat-invasion','angular tubule'],['idc/tubules-and-nests','angular tubule'],['idc/dcis','cribriform growth'],
+  ...['idc','idc-her2','idc-tnbc'].map(id=>[id+'/atypia-and-mitosis','mitotic figure']),
+  ...['breast-fat-invasion','tubules-and-nests','estrogen-receptor','ki-67','nodal-deposit'].map(id=>['idc-her2/'+id,'nest of large cells']),
+  ...['dcis','dcis-her2'].map(id=>['idc-her2/'+id,'comedo necrosis']),
+  ...['pushing-border','solid-sheets','estrogen-receptor','ki-67','nodal-deposit'].map(id=>['idc-tnbc/'+id,'solid sheet']),
+  ['idc-tnbc/circumscribed-mass','geographic necrosis'],['idc-tnbc/internal-control','compressed stroma'],
+  ...['ill-defined-mass','single-file','estrogen-receptor','her2-protein','ki-67'].map(id=>['ilc/'+id,'single file']),
+  ['ilc/cells-between-adipocytes','cells between adipocytes'],['ilc/small-uniform-cells','intracytoplasmic lumen'],
+  ...['targetoid-rings','e-cadherin'].map(id=>['ilc/'+id,'targetoid ring']),['ilc/lcis','Lobular carcinoma in situ'],
+  ['ilc/lcis-e-cadherin','residual luminal cells'],...['right-axillary-node','nodal-deposit','nodal-er'].map(id=>['ilc/'+id,'single lobular cells']),
   ['Cholesterol clefts','cholesterol cleft'],['Dystrophic calcification','dystrophic calcification']
 ]);
 // Some views are centred between two lesions, or frame the organ beside one.
@@ -797,7 +808,18 @@ const probes=new Map([
   ['bacterial-meningitis/convexity',[-40,20.5]],['bacterial-meningitis/sulcus',[-17.003,22.003]],['bacterial-meningitis/gram-positive-diplococci',[-60.1427,95.0841]],
   ['bacterial-meningitis/intact-pia',[-45.62,25.95]],['bacterial-meningitis/perivascular-spread',[-45.0139,25.7702]],
   ['dlb/hippocampus',[29.7403,98.7981]],['dlb/ca2-neurites',[29.7403,98.7981]],['dlb/amyloid-plaques',[48.007,96.2271]],
-  ['hsv/ulcer-base',[33.928,561.0935]],['hsv/temporal-lobe',[27,107.6]]
+  ['hsv/ulcer-base',[33.928,561.0935]],['hsv/temporal-lobe',[27,107.6]],
+  // The breast carcinomas share cameras, which center on stroma, fat or a duct in some of them.
+  ['idc/tubules-and-nests',[-97.7528,407.462]],['idc/e-cadherin',[-94.5698,408.6804]],['idc/nodal-deposit',[-150.0095,396.3092]],
+  ...['estrogen-receptor','progesterone-receptor','ki-67'].map(id=>['idc/'+id,[-97.6741,407.4057]]),
+  ['idc-her2/breast-fat-invasion',[-96.4884,416.8397]],['lfs/breast-fat-invasion',[-96.4884,416.8397]],
+  ...['tubules-and-nests','estrogen-receptor','ki-67'].map(id=>['idc-her2/'+id,[-97.6485,407.4116]]),['lfs/tubules-and-nests',[-97.6485,407.4116]],
+  ['idc-her2/nodal-deposit',[-150.034,396.2596]],
+  ['idc-tnbc/pushing-border',[-96.9,416.5517]],['idc-tnbc/geographic-necrosis',[-97.35,409.1]],['idc-tnbc/internal-control',[-100.3714,416.731]],
+  ['ilc/ill-defined-mass',[-97.0078,409.6313]],['ilc/cells-between-adipocytes',[-96.898,416.9653]],
+  ['ilc/small-uniform-cells',[-98.2967,407.7154]],['ilc/her2-protein',[-98.2884,407.7109]],
+  ...['targetoid-rings','e-cadherin'].map(id=>['ilc/'+id,[-94.4592,408.671]]),
+  ['ilc/lcis',[-97.9359,399.4837]],['ilc/lcis-e-cadherin',[-97.9074,399.4954]]
 ]);
 // Some findings appear on one stain alone. Look for them there.
 const stainOnly=new Set(['dlb/hippocampus','dlb/ca2-neurites']);
