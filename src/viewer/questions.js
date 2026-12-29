@@ -253,7 +253,7 @@ function hintText(text,tells){
 function questionHints(q,opening,cases,fold){
   if(q.format==='find')return [{text:q.clue},{closer:true}];
   if(q.every)return q.fields.map(()=>({lesion:true}));
-  if(!q.c)return [{text:q.clue}];
+  if(!q.c)return q.clue?[{text:q.clue}]:[];
   const tells=hintFilter(q,cases,fold),hints=[];
   for(const st of [opening,...q.fields,...q.more].filter((st,i,a)=>a.findIndex(o=>o.id===st.id)===i)){
     const own=q.clue&&st.id===q.fields[0].id,text=own?q.clue:hintText(st.s,tells);

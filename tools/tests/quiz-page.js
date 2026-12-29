@@ -134,7 +134,7 @@ const plain=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
             await secret(pg,q,'after a miss');await click(pg,-70,50)
           }
         }else if(await pg.isVisible('#quizTyped')){
-          if(right){await pg.fill('#quizInput',q.name);assert.equal(await pg.getAttribute('#quizName0','aria-selected'),'true');await pg.press('#quizInput','Enter')}
+          if(right){await pg.fill('#quizInput',q.name);assert.equal(await pg.getAttribute('#quizNames0','aria-selected'),'true');await pg.press('#quizInput','Enter')}
           else await pg.click('#quizGiveUp')
         }else await pg.locator('#quizChoices button').evaluateAll((bs,[name,right])=>bs.find(b=>(b.textContent===name)===right).click(),[q.name,right]);
         assert.equal(await pg.getAttribute('#quizVerdict','data-right'),right?'1':await pg.textContent('#quizVerdict')==='The answer'?'':'0');
@@ -157,8 +157,8 @@ const plain=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
     const q=await now(pg),before=await view(pg);
     // Enter does not guess. It marks the first of several names, and takes a marked one.
     await pg.fill('#quizInput','squam');await pg.press('#quizInput','Enter');
-    assert.equal((await now(pg)).state,'ask');assert.equal(await pg.getAttribute('#quizName0','aria-selected'),'true');
-    await pg.press('#quizInput','ArrowDown');assert.equal(await pg.getAttribute('#quizName1','aria-selected'),'true');
+    assert.equal((await now(pg)).state,'ask');assert.equal(await pg.getAttribute('#quizNames0','aria-selected'),'true');
+    await pg.press('#quizInput','ArrowDown');assert.equal(await pg.getAttribute('#quizNames1','aria-selected'),'true');
     await pg.press('#quizInput','Escape');assert.ok(await pg.isHidden('#quizNames'));
     await pg.fill('#quizInput','qwerty');assert.match(await pg.textContent('#quizNote'),/No answer by that name/);
     // Normal tissue is there to compare and says nothing about the diagnosis.

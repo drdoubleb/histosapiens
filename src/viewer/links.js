@@ -28,6 +28,9 @@ function viewFragment(){
   if(caseView){
     p.set('case',caseView.id);
     if(current)p.set('finding',st.id)
+  }else if(own.touring()){
+    for(const [key,value] of own.params())p.set(key,value);
+    if(current)p.set('stop',cur+1)
   }else if(!browsing&&(current||tourChoice.value!=='basic')){
     p.set('tour',routeKey(tourChoice.value));
     if(current)p.set('stop',st.id)
@@ -55,6 +58,7 @@ function viewFragment(){
 // One history entry per page visit, even over a long tour or a pinch.
 // Browsers may restrict replaceState for a local file or a sandboxed frame.
 function updateLink(){
+  own.follow();
   const hash=viewFragment();
   if(location.hash!==hash){
     try{history.replaceState(history.state,'',location.href.split('#')[0]+hash)}catch{}
@@ -110,15 +114,17 @@ function restoreLink(){
   const field=hasField&&[x,y,z].every(Number.isFinite)&&z>0;
   const fit=p.get('fit')==='1',id=p.get(c?'finding':'stop');
   restoringLink=true;
-  clearInspection();clearSearch();
+  clearInspection();clearSearch();own.shut();
   if(small())document.body.classList.add('bare');
-  tourChoice.value=routeLinks.get(p.get('tour'))||(id&&!c?'extended':'basic');
+  // A tour of the reader's own holds its stops in the link and counts them from 1.
+  const listed=!c&&p.get('tour')==='own'?own.read(p):'';
+  tourChoice.value=listed||routeLinks.get(p.get('tour'))||(id&&!c?'extended':'basic');
   selectRoute(false,c);
-  const i=id?tour.findIndex(st=>st.id===id):-1;
+  const i=listed?Math.min(tour.length,Math.max(1,parseInt(id)||1))-1:id?tour.findIndex(st=>st.id===id):-1;
   // A case by itself opens at the first finding. Exact coordinates can
   // stand alone, or keep a selected finding as context for navigation.
   const k=i<0&&c&&!field&&!fit?0:i,st=tour[k],guided=st&&!field&&!fit;
-  const path=c?.id||st?.path||'',normal=p.get('normal')==='1';
+  const path=c?.id||st?.path||'',normal=p.has('normal')||!guided||!st.normal?p.get('normal')==='1':true;
   const pl=PLN.indexOf((p.get('plane')||'').toUpperCase());
   const sx=p.get('sex')==='male'?1:0,required=st?.sex??c?.sex;
   const section=guided||pl<0?(st?.pl??c?.stops[0].pl??0):pl;
@@ -149,7 +155,9 @@ function restoreLink(){
   atStop=!!guided;
   restoringLink=false;
   if(!warmed.has(plane)){warmed.add(plane);setTimeout(locateAll,2500,plane)}
-  setPins();wanted=[];buildMini();where(true);dirty=true;
+  setPins();wanted=[];buildMini();where(true);dirty=true;own.follow();
+  // Whoever scans the code of a tour should see what the first stop is about.
+  if(listed&&guided){own.arrived(st);showTitle(k);holdTitle()}
   if(p.has('case')&&!c)notice('Unknown case. Showing normal tissue.');
   else if(id&&i<0)notice(c?'Finding unavailable in this case.':'Tour stop unavailable.');
   else if(!field&&coords.some(key=>p.has(key)))notice('Invalid view coordinates ignored.');

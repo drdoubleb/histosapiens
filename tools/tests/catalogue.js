@@ -13,7 +13,7 @@ try{
   for(const p of ['build.js','src/08_pathology.js','src/assemble.cjs','tools/debug.js'])copy(p);
   put('viewer.html','/*__ENGINE__*/');
   put('src/09_api.js','const API=[...pathologyLibrary().values()];');
-  for(const p of ['atlas','library','codes','links','share','questions','quiz'])put('src/viewer/'+p+'.js','');
+  for(const p of ['atlas','library','codes','lists','links','share','questions','quiz','own'])put('src/viewer/'+p+'.js','');
   for(const p of ['landmarks','quiz'])put('src/viewer/'+p+'.json','[]');
   put('src/pathology/200-focus.js',"const id='focus';register([{id,stops:[{id:'cells'}]}]);");
   put('src/pathology/100-pair.js',"const id='pair';register([{id,members:['focus']}]);");

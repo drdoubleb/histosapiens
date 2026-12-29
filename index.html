@@ -469,10 +469,10 @@ body.bare #quickLabels{display:flex}
 #quizInput{box-sizing:border-box;width:100%;border:1px solid var(--edge);border-radius:8px;background:var(--field);padding:8px 10px;color:var(--ink);font:14px/1.4 var(--body);outline:0}
 #quizInput:focus{border-color:var(--haem);box-shadow:0 0 0 1px var(--haem)}
 #quizInput::placeholder{color:var(--soft)}
-#quizNames{max-height:min(230px,32vh);overflow-y:auto;margin-top:4px;border:1px solid var(--line);border-radius:8px;background:var(--field)}
-#quizNames div{padding:7px 10px;cursor:pointer;overflow-wrap:anywhere}
-#quizNames div:hover{background:var(--hover)}
-#quizNames [aria-selected=true]{background:var(--haem-lit)}
+.names{max-height:min(230px,32vh);overflow-y:auto;margin-top:4px;border:1px solid var(--line);border-radius:8px;background:var(--field)}
+.names div{padding:7px 10px;cursor:pointer;overflow-wrap:anywhere}
+.names div:hover{background:var(--hover)}
+.names [aria-selected=true]{background:var(--haem-lit)}
 #quizChoices{display:grid;gap:5px;margin-top:10px}
 #quizChoices button{display:flex;gap:8px;text-align:left;font-size:14px;line-height:1.3;padding:8px 10px;background:var(--choice)}
 #quizChoices button::before{content:attr(data-key);font:500 11px/18px var(--mono);color:var(--dim)}
@@ -519,9 +519,97 @@ body[data-quiz=setup] #performance{display:none}
   #quiz #quizTop .share{min-height:36px;margin-block:-5px;padding-inline:12px}
   #quiz .tools button{flex-basis:20%;padding-inline:6px}
   #quiz .tools:has(#quizStain:not([hidden])) button{flex-basis:30%}
-  #quizNames div{padding-block:10px}
+  .names div{padding-block:10px}
 }
 @media(min-width:761px){body[data-quiz=case] #quizWhy{display:none}}
+/* ---------- tours and quizzes of one's own ---------- */
+#tourPick{display:flex;gap:6px}
+#tourPick select{flex:1;min-width:0}
+#tourPick:not([hidden])~#caseInfo{margin-top:8px}
+#ownNew{flex:none;width:36px;border:1px solid var(--edge);border-radius:7px;background:var(--choice);color:var(--link);font:400 21px/1 var(--body)}
+#ownNew:hover,#ownShare:hover{background:var(--hover);color:var(--ink)}
+#ownShare{margin-left:auto;padding:3px 8px;color:var(--link)}
+#ownShare svg,.ownGo svg{display:block;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#quiz #quizOwn{padding:0;border:0;color:var(--link);text-decoration:underline;text-underline-offset:2px}
+/* None of this shows unless the reader is collecting. */
+body:not(.collecting) :is(#ownBar,#ownWhole,#addView),body.collecting #ownNew{display:none}
+#ownBar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px;margin:7px 14px 3px;padding:6px 6px 6px 11px;border:1px solid var(--haem-line);border-radius:9px;background:var(--haem-wash);font-size:13px}
+#ownCount{flex:1;font-weight:600}
+#ownBar button{padding:4px 11px;border:1px solid var(--haem-line);border-radius:6px;background:var(--sheet);font-weight:500}
+#ownBar button:hover{background:var(--haem-lit)}
+#ownBar #ownDone{background:var(--haem);border-color:transparent;color:var(--on-haem);font-weight:600}
+#ownHelp{flex-basis:100%;margin:0 4px 3px 0;color:var(--soft);font-size:12px;text-wrap:pretty}
+#ownHelp b{font-weight:600;color:var(--ink)}
+#ownWhole{margin-top:7px;padding:4px 10px;border:1px solid var(--haem-line);border-radius:7px;color:var(--link);font-size:12.5px;font-weight:600}
+#ownWhole:hover{background:var(--haem-lit)}
+#ownWhole[aria-pressed=true]{background:var(--haem-wash);color:var(--soft)}
+#stops li{position:relative}
+.collecting #stops .n{visibility:hidden}
+#stops .add{position:absolute;left:1px;top:0;display:grid;place-items:center;width:34px;height:32px;padding:0}
+#stops .add:hover{background:none}
+.add::before{content:"+";box-sizing:border-box;width:20px;height:20px;border:1.4px solid var(--haem);border-radius:50%;color:var(--link);font:500 15px/16.5px var(--body);text-align:center}
+.add:hover::before{background:var(--haem-lit)}
+.add[aria-pressed=true]::before{content:"✓";background:var(--haem);color:var(--on-haem);font-size:11.5px;font-weight:700}
+#addView{height:30px;padding:0 11px;border-radius:7px;background:var(--haem);color:var(--on-haem);font-size:13px;font-weight:600;white-space:nowrap}
+#addView:hover{filter:brightness(1.08)}
+#addView[aria-pressed=true]{background:var(--haem-wash);color:var(--link)}
+#stops .edit{display:inline;width:auto;padding:0;color:var(--link);font-weight:500;text-decoration:underline;text-underline-offset:2px}
+#stops .edit:hover{background:none;color:var(--ink)}
+/* The list itself has the panel to itself. Its entries scroll, and what can be done with them stays in view. */
+body.listing #side:not(.searching) :is(header,#sections,#library,#ownBar,#tourhead,#caseList,#stops,#performance,footer),#side.searching :is(#own,#ownBar){display:none}
+#own{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 14px 12px;font-size:13px}
+#own p{margin:10px 0;color:var(--soft);text-wrap:pretty}
+#ownBack{align-self:flex-start;display:flex;align-items:center;gap:3px;padding:4px 9px 4px 5px;border:1px solid var(--haem-line);border-radius:7px;background:var(--haem-wash);color:var(--link);font-weight:600}
+#ownBack:hover{color:var(--ink);background:var(--haem-lit)}
+#own input{box-sizing:border-box;width:100%;border:1px solid var(--edge);border-radius:7px;background:var(--field);padding:7px 10px;color:var(--ink);font:14px/1.4 var(--body);outline:0}
+#own input:focus{border-color:var(--haem);box-shadow:0 0 0 1px var(--haem)}
+#own input::placeholder{color:var(--soft);font-weight:400}
+#own #ownTitle{margin:9px 0 2px;font-weight:600}
+#ownItems{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;list-style:none;margin:6px -8px 0;padding:0 2px;border-block:1px solid var(--line)}
+#ownItems:empty{border:0}
+#ownItems li{display:grid;grid-template-columns:26px minmax(0,1fr) 28px;align-items:start;padding:8px 0 9px}
+#ownItems li+li{border-top:1px solid var(--line)}
+#ownItems .held{background:var(--haem-lit);border-radius:7px}
+#ownItems small{display:block;color:var(--soft);font-size:12px;line-height:1.35}
+.grip{padding:0 6px;color:var(--dim);font-size:16px;line-height:20px;cursor:grab;touch-action:none}
+.held .grip{cursor:grabbing}
+.drop{padding:0;color:var(--dim);font-size:17px;line-height:20px}
+:is(.grip,.drop,.what):hover{color:var(--link)}
+.what{padding:0;font-weight:500;line-height:1.35;text-align:left;overflow-wrap:anywhere}
+.rename{margin-left:7px;padding:0;color:var(--link);font-size:12px}
+.rename:hover{text-decoration:underline}
+#own select{width:100%;margin-top:5px;padding:4px 6px;border:1px solid var(--haem-line);border-radius:7px;background:var(--haem-wash);color:var(--ink);font:500 12.5px/1.4 var(--body);cursor:pointer;text-overflow:ellipsis}
+#own select.off{border-color:var(--line);background:none;color:var(--soft)}
+#own option{background:var(--raised);color:var(--ink)}
+.answer{margin-top:5px}
+.answer p:empty{display:none}
+.ownGo{display:flex;gap:6px;margin-top:6px}
+#ownItems+.ownGo{margin-top:10px}
+.ownGo button{border:1px solid var(--line);border-radius:7px;padding:8px 10px;color:var(--link)}
+.ownGo .main{flex:1;background:var(--haem);border-color:transparent;color:var(--on-haem);font-weight:600}
+.ownGo button:hover:enabled{background:var(--hover)}
+.ownGo .main:hover:enabled{background:var(--haem);filter:brightness(1.08)}
+#own button:disabled{color:var(--dim);background:none;border-color:var(--line);cursor:default;opacity:.6}
+#ownLevel{display:flex;gap:5px;margin-top:6px}
+#ownLevel button{flex:1;padding:5px 7px;border:1px solid var(--line);border-radius:7px;font-weight:500;white-space:nowrap}
+#ownLevel button[aria-pressed=true]{background:var(--haem-lit);border-color:var(--haem)}
+#ownClear{align-self:center;margin-top:8px;padding:3px 10px;color:var(--soft);font-size:12px}
+#ownClear:hover{color:var(--ink);text-decoration:underline}
+body:is([data-quiz=setup],[data-quiz=ask],[data-quiz=case],[data-quiz=place],[data-quiz=done]) #ownBar,body[data-quiz=ask] #addView{display:none}
+@media(max-width:760px){
+  #ownBar button{min-height:36px}
+  #stops .add{top:0;width:37px;height:40px}
+  #own input,#own select{font-size:16px}
+  #own select{padding-block:6px}
+  #ownItems li{grid-template-columns:36px minmax(0,1fr) 38px;padding-block:10px}
+  #ownItems :is(.grip,.drop){height:36px;margin-top:-6px;font-size:20px}
+  :is(.ownGo button,#ownLevel button,#ownBack,#ownWhole){min-height:40px}
+  body.listing #side{bottom:max(8px,env(safe-area-inset-bottom));max-height:none}
+}
+@media(max-height:540px){
+  #own,#ownItems{flex:none;overflow:visible}
+  #ownItems{padding-right:34px}
+}
 @media(max-height:540px){
   #quiz{overflow:visible}
   body:is([data-quiz=ask],[data-quiz=case],[data-quiz=place]) #quiz{max-height:none}
@@ -554,7 +642,7 @@ body[data-quiz=setup] #performance{display:none}
   </div>
   <div id="quiz" hidden>
     <div id="quizSetup">
-      <p>Name what is on the slide, or find it. Hints are there if you want them.</p>
+      <p>Name what is on the slide, or find it. Hints are there if you want them. You can also <button id="quizOwn">make your own quiz</button>.</p>
       <h2 id="quizLevelTitle">Level</h2>
       <div id="quizLevel" class="choices two" role="group" aria-labelledby="quizLevelTitle" aria-describedby="quizLevelNote"><button data-level="student">Medical student</button><button data-level="resident">Resident</button></div>
       <p id="quizLevelNote" role="status"></p>
@@ -576,7 +664,7 @@ body[data-quiz=setup] #performance{display:none}
       <div id="quizSite"></div>
       <div id="quizTyped">
         <input id="quizInput" role="combobox" aria-label="Your answer" aria-controls="quizNames" aria-autocomplete="list" aria-expanded="false" placeholder="Type your answer" autocomplete="off" autocapitalize="off" enterkeyhint="done" spellcheck="false">
-        <div id="quizNames" role="listbox" aria-label="Matching answers" hidden></div>
+        <div id="quizNames" class="names" role="listbox" aria-label="Matching answers" hidden></div>
       </div>
       <div id="quizChoices" role="group" aria-labelledby="quizPrompt"></div>
       <p id="quizNote" role="status"></p>
@@ -597,8 +685,18 @@ body[data-quiz=setup] #performance{display:none}
       <div class="tools"><button id="quizRetry"></button><button id="quizAgain" class="main">New quiz</button><button class="share"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#qrIcon"/></svg>Share these questions</button></div>
     </div>
   </div>
+  <div id="own" role="group" aria-label="My list" hidden>
+    <button id="ownBack"><svg width="15" height="15" viewBox="0 0 18 18" aria-hidden="true"><path d="M11.5 3.5 6 9l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Add more</button>
+    <input id="ownTitle" aria-label="Name of your list" placeholder="Name your list" maxlength="80" autocomplete="off" spellcheck="false">
+    <p id="ownEmpty">Nothing here yet. Go back, open a tour or a case, and press + beside what you want.</p>
+    <ol id="ownItems"></ol>
+    <div class="ownGo"><button id="ownTour" class="main">Show as tour</button><button id="ownTourShare" aria-label="Link and QR code for the tour" title="Link and QR code for the tour"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#qrIcon"/></svg></button></div>
+    <div class="ownGo"><button id="ownQuiz" class="main"></button><button id="ownQuizShare" aria-label="Link and QR code for the quiz" title="Link and QR code for the quiz"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#qrIcon"/></svg></button></div>
+    <div id="ownLevel" role="group" aria-label="Level of the quiz"><button data-level="student">Medical student</button><button data-level="resident">Resident</button></div>
+    <button id="ownClear"></button>
+  </div>
   <div id="library">
-    <select id="tourChoice" aria-label="Choose a tour"></select>
+    <div id="tourPick"><select id="tourChoice" aria-label="Choose a tour"></select><button id="ownNew" aria-label="Make your own tour or quiz" title="Make your own tour or quiz">+</button></div>
     <div id="caseFilters" hidden>
       <input id="caseQuery" type="search" aria-label="Filter pathology cases" aria-controls="caseList" placeholder="Search cases" autocomplete="off" spellcheck="false" enterkeyhint="go">
       <select id="systemChoice" aria-label="Filter pathology by system"><option value="">All systems</option></select>
@@ -610,6 +708,7 @@ body[data-quiz=setup] #performance{display:none}
         <button hidden id="backCases"><svg width="15" height="15" viewBox="0 0 18 18" aria-hidden="true"><path d="M11.5 3.5 6 9l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>All cases</button>
         <strong id="caseTitle"></strong>
       </div>
+      <button id="ownWhole" hidden></button>
       <div id="comparison" role="group" aria-label="Compare the same field">
         <button id="showCase" aria-pressed="true">Pathology</button>
         <button id="showOther" hidden aria-pressed="false"></button>
@@ -620,7 +719,11 @@ body[data-quiz=setup] #performance{display:none}
       </div>
     </div>
   </div>
-  <div id="tourhead"><span id="listTitle" role="status">Tour</span><button id="play" aria-pressed="false" title="Play the selected tour or case (P)">Auto-play</button></div>
+  <div id="ownBar" role="group" aria-label="Collecting">
+    <b id="ownCount" role="status"></b><button id="ownOpen">Open</button><button id="ownDone">Done</button>
+    <p id="ownHelp">Press + beside a stop or a finding. <b>Add this view</b> below takes whatever is on the screen.</p>
+  </div>
+  <div id="tourhead"><span id="listTitle" role="status">Tour</span><button id="ownShare" aria-label="Link and QR code" title="Link and QR code for this tour" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#qrIcon"/></svg></button><button id="play" aria-pressed="false" title="Play the selected tour or case (P)">Auto-play</button></div>
   <div id="results" role="listbox" aria-label="Search results" hidden></div>
   <div id="resultPages" role="group" aria-label="Search result pages" hidden>
     <button id="prevResults" aria-controls="results">‹ Previous</button>
@@ -707,6 +810,10 @@ body.bare #where{left:16px;max-width:calc(100% - 180px)}
   #copyLink{position:absolute;top:2px;right:3px;width:42px;height:36px;background:none}
   #stepTools{display:contents}
   #copyLink span{display:none}
+  /* While collecting, this button takes the place of the scale. */
+  .collecting #bar{display:none}
+  #addView{order:-1;height:36px;margin-right:auto;padding:0 14px}
+  #crumb{order:-2}
   #copyLink svg{width:20px;height:20px}
   #crumb:has(small){white-space:normal}
   #bar{margin-right:auto}
@@ -730,6 +837,7 @@ body.bare #where{left:16px;max-width:calc(100% - 180px)}
   <div id="nav" role="group" aria-label="Tour">
     <button id="prev" title="Previous stop (←)" aria-label="Previous stop">‹</button><span class="num" id="count">–</span><button id="next" title="Next stop (→)" aria-label="Next stop">›</button>
   </div>
+  <button id="addView" title="Add this view to your list (T)"></button>
   <button id="copyLink" title="Copy link to this view" aria-label="Copy link to this view">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 7l2.5-2.5a5 5 0 0 1 7 7L17 14M14 17l-2.5 2.5a5 5 0 0 1-7-7L7 10M8.5 15.5l7-7"/></svg><span>Copy link</span>
   </button>
@@ -744,12 +852,12 @@ body.bare #where{left:16px;max-width:calc(100% - 180px)}
 <dialog id="share" aria-labelledby="shareTitle" aria-describedby="shareNote">
   <button id="shareClose" aria-label="Close" title="Close (Esc)">×</button>
   <h2 id="shareTitle"></h2>
-  <p id="shareNote">Scan the code or open the link. Everyone gets the same questions in the same order.</p>
+  <p id="shareNote"></p>
   <img id="shareCode" alt="QR code for the link">
   <p id="shareLong">This link is too long for a QR code. Copy it instead.</p>
   <div><button id="shareCopy" class="main">Copy link</button><button id="shareKeep">Keep the code in the corner</button></div>
 </dialog>
-<button id="shareCorner" class="panel" title="Show the code large" hidden><img alt="QR code for these questions. Show it large"></button>
+<button id="shareCorner" class="panel" title="Show the code large" hidden><img alt="QR code. Show it large"></button>
 <div id="mini" class="panel"><canvas id="minic" width="92" height="258" aria-label="Slide overview"></canvas></div>
 <div id="switching" class="panel" role="status" hidden></div>
 
@@ -52991,7 +53099,7 @@ function renderStops(){
   const pl=st.pl|0,prev=i?tour[i-1].pl|0:-1;
   if(pl!==prev){const h=document.createElement('li');h.className='hd';h.textContent=pl?PLT[pl]:i&&!caseView?'Back to the coronal section':'Coronal section';ol.appendChild(h)}
   const li=document.createElement('li'),b=document.createElement('button');
-  b.innerHTML='<span class="n">'+String(i+1).padStart(2,'0')+'</span><span class="t">'+st.t+(st.sex!==undefined?'<span class="sx">'+(st.sex?'male':'female')+'</span>':'')+'</span><span class="s">'+st.s+'</span>';
+  b.innerHTML='<span class="n">'+String(i+1).padStart(2,'0')+'</span><span class="t">'+st.t+(st.sex!==undefined&&!st.entry?.view?'<span class="sx">'+(st.sex?'male':'female')+'</span>':'')+'</span><span class="s">'+st.s+'</span>';
   b.addEventListener('click',()=>{setPlay(false);b.blur();if(small())document.body.classList.add('bare');go(i)});li.appendChild(b);ol.appendChild(li);st.el=b});
 }
 // where a stop's subject is (mm). The answer is worked out once; stops on a section plane are looked up ahead of time once that plane is ready.
@@ -53008,6 +53116,11 @@ const readingTime=()=>caseView?4000:0;
 function showTitle(i){const st=tour[i],k=titleEl.children;
   k[0].textContent=String(i+1).padStart(2,'0')+' · '+PLT[st.pl|0];k[1].innerHTML=st.t.replaceAll('&','<span class="amp">&amp;</span>');k[2].textContent=st.s;
   titleEl.classList.add('on');clearTimeout(titleT2);titleT2=setTimeout(()=>titleEl.classList.remove('on'),3400+readingTime())}
+// After a link, the first tiles take a while. The card waits for them and then has its usual time, unless the reader moves on.
+function holdTitle(visit=goN){
+  if(visit!==goN||!titleEl.classList.contains('on'))return;
+  clearTimeout(titleT2);
+  if(missing||!draws)setTimeout(holdTitle,250,visit);else titleT2=setTimeout(()=>titleEl.classList.remove('on'),3400)}
 // The stop after the current one: where it is, and sixteen views along the flight to it. Its tiles are computed while the current stop is on view.
 let goN=0,atStop=false,nextUp=null;
 // A tall subject such as the hand needs room from wrist to fingertips. Keep it centred and clear of the side panel
@@ -53043,11 +53156,11 @@ function go(i,done,auto,fromSearch=false){
   atStop=false;cur=k;guidedVisit=g;guidedFrame=null;
   // Only arriving at a new finding selects its teaching stain.
   // Comparing tissue or moving around that field keeps the manual choice.
-  setSlideCase(st.path||'',st.stain||'');
+  setSlideCase(st.normal?'':st.path||'',st.stain||'');
   markStop();
   setMode(st.sex!==undefined?st.sex:sex,st.pl|0);
   hideTitle();
-  const arrived=()=>{atStop=true;rememberStop();where(true);if(!auto)showTitle(k);warmPlane(tour[(k+1)%tour.length].pl|0);planNext();if(done)done()};   // while this stop is on view, get the next one ready
+  const arrived=()=>{atStop=true;rememberStop();where(true);own.arrived(st);if(!auto)showTitle(k);warmPlane(tour[(k+1)%tour.length].pl|0);planNext();if(done)done()};   // while this stop is on view, get the next one ready
   const fly=()=>{if(g!==goN)return;                                                             // something else has happened meanwhile
     if(st.home)home(arrived);else flyTo((st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,stopScale(st),arrived);
     if(fromSearch||caseView&&!auto)shortFlight();
@@ -53084,6 +53197,7 @@ addEventListener('keydown',e=>{
   else if(k==='+'||k==='=')objective('+')
   else if(k==='-'||k==='_')objective('-')
   else if(k==='p'||k==='P')setPlay(!playing)
+  else if((k==='t'||k==='T')&&own.collecting()){if(!e.repeat)own.add()}
   else if(k==='s'||k==='S'){if(plane<2){stopFlight();setMode(1-sex,plane)}}
   else if(k==='v'||k==='V'){stopFlight();setMode(sex,(plane+1)%3)}
   else if(k==='h'||k==='H')togglePanel()
@@ -53155,6 +53269,7 @@ function initLibrary(){
   for(const name of systemNames(STOPS.map(st=>st.sys))){
     routes.set(name,STOPS.filter(st=>st.sys===name));add(group,name,name)}
   tourChoice.appendChild(group);
+  const mine=document.createElement('optgroup');mine.id='ownRoutes';mine.label='Custom tours';tourChoice.appendChild(mine);own.offer();
   for(const name of systemNames(cases.map(c=>c.system)))systemChoice.appendChild(new Option(name,name));
   for(const c of cases){
     if(!caseGroups.has(c.type)){
@@ -53302,14 +53417,15 @@ function selectRoute(picking,c=null){
   const inPathology=picking||!!c;
   $('tours').setAttribute('aria-pressed',String(!inPathology));
   $('pathways').setAttribute('aria-pressed',String(inPathology));
-  tourChoice.hidden=inPathology;$('caseFilters').hidden=!picking;
+  $('tourPick').hidden=inPathology;$('caseFilters').hidden=!picking;
   $('backCases').hidden=!c;$('caseList').hidden=!picking;
   $('tourhead').hidden=ol.hidden=$('nav').hidden=picking;
   $('listTitle').textContent=c?'Findings':'Tour';
+  if(!inPathology)own.choose();
   tour=picking?[]:c?c.stops.map(st=>({...st,path:c.id})):routes.get(tourChoice.value);
   $('side').scrollTop=0;
   if(picking)listCases();
-  renderStops();
+  renderStops();own.opened();
   if(!c)setSlideCase('')
 }
 function openCase(c,index=0){
@@ -53715,6 +53831,7 @@ function listMatches(){
 $('prevResults').onclick=()=>{selectMatch(pageStart-resultPageSize);search.focus()};
 $('nextResults').onclick=()=>{selectMatch(pageStart+resultPageSize);search.focus()};
 function openSearch(){
+  own.shut();
   if(bare())togglePanel();
   $('sections').hidden=true;finder.hidden=false;
   $('searchToggle').setAttribute('aria-expanded','true');
@@ -54276,6 +54393,186 @@ const qrCode=(()=>{
   }
 })();
 
+// ---------- lists of one's own ----------
+// What a reader's list can hold, what each entry can ask, and how it is written in a
+// link. Nothing here touches the page. tools/tests/lists.js checks it for every finding
+// and tour stop.
+//
+// An entry is a place and a question about it:
+//   at     "lupus/wire-loops" is a finding, "t/glomerulus" a tour stop and "vhl" a
+//          whole syndrome
+//   view   in place of `at`, any field the reader saved: x and y in mm, width w in um,
+//          pl, sex, path (the case on view), stain, and normal for the case's Normal
+//   title  the name of such a view, and middle, what the slide calls the tissue there
+//   ask    "here" is the usual question about what this field shows, and "name:Gout"
+//          the same with an answer that the reader chose. "q:tb" is a question of the
+//          quiz, in its own field. Empty leaves the entry out of the quiz.
+//
+// In a link each finding, tour stop and question takes five letters. A digit or letter
+// that these codes never use comes before anything longer:
+//   0  the usual question at a place            O  ... with a chosen answer after it
+//   1  a view, in a quiz the usual question     I  ... with a chosen answer after it
+function listTools(cases,stops,bank,stains,fold){
+  const {questions,names}=bank,naming=questions.filter(q=>q.format==='name');
+  const caseOf=new Map(cases.map(c=>[c.id,c])),stopOf=new Map(stops.map(st=>[st.id,st])),questionOf=new Map(questions.map(q=>[q.id,q]));
+  const whole=c=>c?.type==='Syndromes'&&!!questionOf.get(c.id);
+  // The lesion that a finding of a syndrome belongs to has a question of its own.
+  const lesionOf=(c,st)=>c?.type!=='Syndromes'?c:cases.find(d=>!d.members&&d.stops.includes(st))||null;
+
+  // Where an entry is: the case on view, the finding or stop, and the field to show.
+  function placeOf(e){
+    if(e.view){
+      const {x,y,w,path,stain,normal}=e.view,c=caseOf.get(path);
+      if(path&&!c||stain&&!c?.stains?.includes(stain)||![x,y,w].every(Number.isFinite))return null;
+      // Beside a case, its normal tissue counts as normal.
+      return {c:!normal&&c||null,field:{...e.view,id:'view',t:'',s:'',stain:normal?'':stain||''}}
+    }
+    const [id,...rest]=e.at.split('/'),name=rest.join('/');
+    if(!name)return whole(caseOf.get(id))?{c:caseOf.get(id),whole:true}:null;
+    const c=id==='t'?null:caseOf.get(id),st=id==='t'?stopOf.get(name):c?.stops.find(st=>st.id===name);
+    if(!st)return null;
+    return {c:c||caseOf.get(st.path)||null,st,field:{...st,finding:st.id,stain:st.stain||'',...c?{}:{stop:st}}}
+  }
+  // The stops of a tour. A syndrome brings one finding from each lesion.
+  function stopsFor(e){
+    const p=placeOf(e);if(!p)return [];
+    const inCase=st=>({...st,path:p.c.id,t:st.t+' · '+p.c.short});
+    if(p.whole)return questionOf.get(p.c.id).fields.map(f=>inCase(p.c.stops.find(st=>st.id===f.finding)));
+    if(e.view)return [{...e.view,id:'view',t:plainTitle(e.title)||p.c?.short||'A view of normal tissue',s:p.c?.name||'',unnamed:!e.title}];
+    return [p.c&&!p.st.path?inCase(p.st):{...p.st}]
+  }
+  function describe(e){
+    const p=placeOf(e);if(!p)return null;
+    if(p.whole)return {title:p.c.name,source:questionOf.get(p.c.id).fields.length+' lesions'};
+    if(e.view)return {title:e.title||p.c?.name||'Normal tissue',source:(p.c?p.c.name:'Normal')+' · your own view'};
+    return {title:p.st.t,source:p.c?p.c.name:'Normal'}
+  }
+
+  // What an entry can ask. The first is the one that was checked for this very field.
+  // "Name it" and "Find it" are the words of the quiz settings.
+  const away=(q,p)=>Math.min(...q.fields.map(f=>(f.pl|0)===(p.field.pl|0)?Math.hypot(f.x-p.field.x,f.y-p.field.y)*1000:Infinity));
+  const nameIt=(ask,name)=>({ask,text:'Name it: '+name}),findIt=q=>({ask:'q:'+q.id,text:'Find it: '+q.find});
+  function options(e){
+    const p=placeOf(e);if(!p)return [];
+    if(p.whole)return [nameIt('q:'+p.c.id,questionOf.get(p.c.id).name)];
+    const lesion=lesionOf(p.c,p.st)||(e.view?p.c:null);
+    if(p.c){
+      const opens=q=>!!p.st&&q.fields.some(f=>f.finding===p.st.id);
+      const named=naming.filter(q=>q.c&&(q.c===lesion||e.view&&q.c===p.c)&&!q.every).sort((a,b)=>opens(b)-opens(a)||away(a,p)-away(b,p));
+      // Another lesion of the same case counts if it is in reach of this field.
+      const asked=named.filter((q,i)=>!i||q.name!==named[0].name&&away(q,p)<Math.max(p.field.w*3,2000)).map((q,i)=>nameIt(i?'name:'+q.name:'here',q.name));
+      const found=questions.filter(q=>q.format==='find'&&q.c===lesion&&(p.st?q.fields[0].finding===p.st.id:away(q,p)<p.field.w*.35)).map(findIt);
+      return named.length&&(e.view||opens(named[0]))?[...asked,...found]:[...found,...asked]
+    }
+    // In normal tissue a question belongs to a stop, or to a place in the middle of the field.
+    const own=naming.filter(q=>p.st&&q.fields.some(f=>f.stop?.id===p.st.id));
+    // The page finds the exact spot of some stops itself, within a radius r in mm.
+    const reach=p.field.w*.12+(p.st?.find?p.st.r*1000:0),alike=q=>own.some(o=>o.name===q.name);
+    const close=questions.filter(q=>!q.c&&!own.includes(q)&&away(q,p)<reach&&(alike(q)||q.fields.some(f=>f.w<p.field.w*4&&f.w>p.field.w/4)))
+      .sort((a,b)=>alike(b)-alike(a)||away(a,p)-away(b,p)).slice(0,6);
+    return [...own.map((q,i)=>nameIt(i?'name:'+q.name:'here',q.name)),...close.map(q=>q.format==='find'?findIt(q):nameIt('q:'+q.id,q.name))]
+  }
+  // A view of normal tissue could mean many things. Leave it to the reader.
+  const usual=e=>{const [first]=options(e),p=placeOf(e);return first&&!(e.view&&!p.c)?first.ask:''};
+  // What the reader should know before asking it.
+  function caution(e){
+    const p=placeOf(e),q=questionFor(e);
+    if(!q||e.ask.startsWith('q:'))return '';
+    if(q.ring&&(e.view||e.ask!=='here'))return 'A ring will mark the middle of this '+(e.view?'view'+(e.middle?', now '+e.middle:''):'field')+'.';
+    if(e.view)return '';
+    // The quiz asks for a diagnosis only where it has been checked that the field shows it.
+    return q.c&&e.ask==='here'&&!naming.some(o=>o.c===q.c&&o.name===q.name&&o.fields.some(f=>f.finding===p.st.id))?'This field alone may not show it.':''
+  }
+
+  // Every name comes with the wrong answers of its question, or else with those it
+  // stands beside in the questions that mention it.
+  function wrongFor(name){
+    const out=new Set();
+    for(const q of naming)if([...q.accept,...q.near,...q.wrong].includes(name))for(const n of [...q.accept,...q.wrong])if(n!==name)out.add(n);
+    return [...out]
+  }
+  const listOf=name=>Object.keys(names).find(k=>names[k].has(name));
+  // The question that an entry asks, or null. `code` is how a link names it.
+  function questionFor(e){
+    const ask=e.ask,p=ask&&placeOf(e);if(!p)return null;
+    if(ask.startsWith('q:')){const q=questionOf.get(ask.slice(2));return q?{...q,code:shortCode(q.id)}:null}
+    if(p.whole)return null;
+    const usualOne=options(e).find(o=>o.ask==='here');
+    const name=ask==='here'?usualOne?.text.slice(9):ask.slice(5),list=name&&listOf(name);
+    if(!list)return null;
+    const c=lesionOf(p.c,p.st)||p.c,base=naming.find(q=>q.name===name&&q.c===c&&(q.fields.some(f=>f.finding===p.st?.id)||ask!=='here'))||
+      naming.find(q=>q.name===name&&q.c===c)||naming.find(q=>q.name===name),same=base&&base.c===c?base:null;
+    const place=e.view?writeView(e.view):shortCode(e.at),chosen=ask==='here'?'':shortCode('name/'+name);
+    const code=(e.view?chosen?'I':'1':chosen?'O':'0')+place+chosen,first=!!same&&!!p.st&&same.fields[0].finding===p.st.id;
+    return {
+      ...base,id:'own-'+code,code,format:'name',every:false,kind:list==='histology'?'histology':'pathology',names:list,c,name,
+      accept:base?.accept||[name],near:base?.near||[],wrong:base?.wrong||wrongFor(name),gives:[],core:true,area:base?.area||(list==='histology'?'Histology':'Pathology'),
+      prompt:base?.prompt||(list==='histology'?'What is this?':list==='syndrome'?'What is the syndrome?':'What is the diagnosis?'),ring:!!base?.ring,
+      // The history and the hints of a case belong to its own diagnosis.
+      history:same?.history,sex:same?same.sex:c?.sex,stains:same?.stains,tells:same?.tells,site:same?.site,
+      more:c&&same&&same.more.length?c.stops:[],clue:c?first?same.clue:undefined:base?.clue,fields:[p.field]
+    }
+  }
+
+  // A view as letters: its section and anatomy, x, y and width, then the case and stain if
+  // it has them. Positions keep half a micrometer, and the width one part in 250.
+  const bits=(value,n)=>Array.from({length:n},(_,i)=>Math.floor(value/2**(n-1-i))%2);
+  const toLetters=b=>{let out='';for(let i=0;i<b.length;i+=5)out+=codeLetters[parseInt(b.slice(i,i+5).join(''),2)];return out};
+  const clamp=(v,top)=>Math.max(0,Math.min(top-1,Math.round(v)));
+  function writeView({x,y,w,pl=0,sex=0,path='',stain='',normal=false}){
+    return toLetters([...bits(pl|0,2),sex?1:0,path?1:0,stain?1:0,
+      ...bits(clamp((x+400)/800*2**21,2**21),21),...bits(clamp((y+60)/2000*2**22,2**22),22),...bits(clamp(Math.log2(w/5)*100,2**11),11),normal?1:0])+
+      (path?shortCode('case/'+path):'')+(stain?shortCode('stain/'+stain).slice(0,3):'')
+  }
+  const stainCode=id=>shortCode('stain/'+id).slice(0,3);
+  // Read a view at `from`. The first letter says how long it is.
+  function readView(text,from){
+    const digits=[...text.slice(from,from+12)].flatMap(c=>bits(codeLetters.indexOf(c),5)),n=(a,k)=>digits.slice(a,a+k).reduce((v,b)=>v*2+b,0);
+    let end=from+12;
+    const view={x:+(n(5,21)/2**21*800-400).toFixed(4),y:+(n(26,22)/2**22*2000-60).toFixed(4),w:+(5*2**(n(48,11)/100)).toPrecision(4),pl:n(0,2),sex:digits[2]};
+    if(digits[59])view.normal=true;
+    if(digits[3]){const code=text.slice(end,end+=5);view.path=cases.find(c=>shortCode('case/'+c.id)===code)?.id}
+    if(digits[4]){const code=text.slice(end,end+=3);view.stain=[...stains.keys()].find(id=>id&&stainCode(id)===code)}
+    const ok=end<=text.length&&view.pl<3&&(!digits[3]||view.path)&&(!digits[4]||view.stain)&&(!view.normal||view.path)&&placeOf({view});
+    return {view:ok?view:null,end}
+  }
+  let atOf=null,nameOf=null;
+  const places=()=>atOf??=new Map([...stops.map(st=>'t/'+st.id),...cases.flatMap(c=>[...whole(c)?[c.id]:[],...c.stops.map(st=>c.id+'/'+st.id)])].map(at=>[shortCode(at),at]));
+  const nameFor=code=>(nameOf??=new Map(Object.values(names).flatMap(m=>[...m.keys()]).map(n=>[shortCode('name/'+n),n]))).get(code);
+
+  const writeTour=list=>list.filter(placeOf).map(e=>e.view?'1'+writeView(e.view):shortCode(e.at)).join('');
+  const writeQuiz=list=>list.map(questionFor).filter(Boolean).map(q=>q.code).join('');
+  // Entries or questions that no longer exist are left out and counted.
+  function readTour(text){
+    const list=[];let gone=0;
+    for(let i=0;i<text.length;){
+      let e=null;
+      if(text[i]==='1'){const r=readView(text,i+1);i=r.end;if(r.view)e={view:r.view}}
+      else{const at=places().get(text.slice(i,i+5));i+=5;if(at)e={at}}
+      if(e)list.push({...e,ask:usual(e)});else{list.push(null);gone++}
+    }
+    return {list,gone}
+  }
+  function readQuiz(text){
+    const list=[],codes=new Map(questions.map(q=>[shortCode(q.id),q])),had=new Set();let gone=0;
+    for(let i=0;i<text.length;){
+      const kind=text[i];let q=null,e=null;
+      if('01OI'.includes(kind)){
+        if(kind==='1'||kind==='I'){const r=readView(text,i+1);i=r.end;if(r.view)e={view:r.view}}
+        else{const at=places().get(text.slice(i+1,i+6));i+=6;if(at)e={at}}
+        if(kind==='O'||kind==='I'){const name=nameFor(text.slice(i,i+5));i+=5;if(e&&name)e.ask='name:'+name;else e=null}else if(e)e.ask='here';
+        if(e)q=questionFor(e)
+      }else{q=codes.get(text.slice(i,i+5));if(q)q={...q,code:shortCode(q.id)};i+=5}
+      if(!q)gone++;else if(!had.has(q.code)){had.add(q.code);list.push(q)}
+    }
+    return {list,gone}
+  }
+  return {placeOf,stopsFor,describe,options,usual,caution,questionFor,writeTour,writeQuiz,readTour,readQuiz}
+}
+// Stops write their titles into the page as they are. A title can come from a link, so
+// it must not be able to hold a tag.
+function plainTitle(text){return String(text||'').replace(/</g,'‹').replace(/>/g,'›').replace(/\s+/g,' ').trim().slice(0,80)}
+
 // Public links use the case and finding (or tour and stop) as their durable
 // address. A free view adds a centre in mm and an objective, never device
 // pixels. Keep the route when exploring so that Next and Normal still work.
@@ -54306,6 +54603,9 @@ function viewFragment(){
   if(caseView){
     p.set('case',caseView.id);
     if(current)p.set('finding',st.id)
+  }else if(own.touring()){
+    for(const [key,value] of own.params())p.set(key,value);
+    if(current)p.set('stop',cur+1)
   }else if(!browsing&&(current||tourChoice.value!=='basic')){
     p.set('tour',routeKey(tourChoice.value));
     if(current)p.set('stop',st.id)
@@ -54333,6 +54633,7 @@ function viewFragment(){
 // One history entry per page visit, even over a long tour or a pinch.
 // Browsers may restrict replaceState for a local file or a sandboxed frame.
 function updateLink(){
+  own.follow();
   const hash=viewFragment();
   if(location.hash!==hash){
     try{history.replaceState(history.state,'',location.href.split('#')[0]+hash)}catch{}
@@ -54388,15 +54689,17 @@ function restoreLink(){
   const field=hasField&&[x,y,z].every(Number.isFinite)&&z>0;
   const fit=p.get('fit')==='1',id=p.get(c?'finding':'stop');
   restoringLink=true;
-  clearInspection();clearSearch();
+  clearInspection();clearSearch();own.shut();
   if(small())document.body.classList.add('bare');
-  tourChoice.value=routeLinks.get(p.get('tour'))||(id&&!c?'extended':'basic');
+  // A tour of the reader's own holds its stops in the link and counts them from 1.
+  const listed=!c&&p.get('tour')==='own'?own.read(p):'';
+  tourChoice.value=listed||routeLinks.get(p.get('tour'))||(id&&!c?'extended':'basic');
   selectRoute(false,c);
-  const i=id?tour.findIndex(st=>st.id===id):-1;
+  const i=listed?Math.min(tour.length,Math.max(1,parseInt(id)||1))-1:id?tour.findIndex(st=>st.id===id):-1;
   // A case by itself opens at the first finding. Exact coordinates can
   // stand alone, or keep a selected finding as context for navigation.
   const k=i<0&&c&&!field&&!fit?0:i,st=tour[k],guided=st&&!field&&!fit;
-  const path=c?.id||st?.path||'',normal=p.get('normal')==='1';
+  const path=c?.id||st?.path||'',normal=p.has('normal')||!guided||!st.normal?p.get('normal')==='1':true;
   const pl=PLN.indexOf((p.get('plane')||'').toUpperCase());
   const sx=p.get('sex')==='male'?1:0,required=st?.sex??c?.sex;
   const section=guided||pl<0?(st?.pl??c?.stops[0].pl??0):pl;
@@ -54427,7 +54730,9 @@ function restoreLink(){
   atStop=!!guided;
   restoringLink=false;
   if(!warmed.has(plane)){warmed.add(plane);setTimeout(locateAll,2500,plane)}
-  setPins();wanted=[];buildMini();where(true);dirty=true;
+  setPins();wanted=[];buildMini();where(true);dirty=true;own.follow();
+  // Whoever scans the code of a tour should see what the first stop is about.
+  if(listed&&guided){own.arrived(st);showTitle(k);holdTitle()}
   if(p.has('case')&&!c)notice('Unknown case. Showing normal tissue.');
   else if(id&&i<0)notice(c?'Finding unavailable in this case.':'Tour stop unavailable.');
   else if(!field&&coords.some(key=>p.has(key)))notice('Invalid view coordinates ignored.');
@@ -54435,12 +54740,12 @@ function restoreLink(){
 }
 addEventListener('hashchange',restoreLink);
 
-// ---------- sharing a round ----------
+// ---------- sharing a round or a tour ----------
 // A sheet with the link and its QR code, for a class to scan from the screen. A
 // small copy can stay in the corner for those who come late.
 const sharing=(()=>{
   const sheet=$('share'),corner=$('shareCorner');
-  let address='',copied=0;
+  let address='',copied=0,fine=false;
   // A picture can be copied into a handout. Black on white is right in dark mode too.
   function picture(rows){
     const n=rows.length+8,px=Math.ceil(900/n),c=document.createElement('canvas'),g=c.getContext('2d');
@@ -54450,15 +54755,18 @@ const sharing=(()=>{
     return c.toDataURL()
   }
   function clear(){address='';corner.hidden=true;if(sheet.open)sheet.close()}
-  function open(title,hash){
+  function open(title,hash,note){
     const url=shareAddress(location,hash);
     if(url!==address){
       clear();address=url;
       const rows=qrCode(url),src=rows?picture(rows):'';
       for(const img of [$('shareCode'),corner.firstElementChild])img.src=src;
-      sheet.classList.toggle('long',!rows)
+      sheet.classList.toggle('long',!rows);
+      // From the back of a room, a phone needs its zoom for more squares than this.
+      fine=rows?.length>69
     }
-    $('shareTitle').textContent=title;$('shareCopy').textContent='Copy link';
+    $('shareTitle').textContent=title;
+    $('shareNote').textContent='Scan the code or open the link. '+note+(fine?' A long list has a fine code. Zoom in to scan it from a distance.':'');$('shareCopy').textContent='Copy link';
     corner.hidden=true;sheet.showModal()
   }
   $('shareCopy').onclick=async()=>{
@@ -54733,7 +55041,7 @@ function hintText(text,tells){
 function questionHints(q,opening,cases,fold){
   if(q.format==='find')return [{text:q.clue},{closer:true}];
   if(q.every)return q.fields.map(()=>({lesion:true}));
-  if(!q.c)return [{text:q.clue}];
+  if(!q.c)return q.clue?[{text:q.clue}]:[];
   const tells=hintFilter(q,cases,fold),hints=[];
   for(const st of [opening,...q.fields,...q.more].filter((st,i,a)=>a.findIndex(o=>o.id===st.id)===i)){
     const own=q.clue&&st.id===q.fields[0].id,text=own?q.clue:hintText(st.s,tells);
@@ -54772,14 +55080,50 @@ const quizData={"structures":[{"area":"Blood & lymphoid","ring":1,"wrong":["Plas
 //   case    the answer to a diagnosis, above the panel of that case
 //   place   the answer to a normal structure
 //   done    the score, with each question to look at again
+// A text box that lists matching names while the reader types. Enter takes the marked
+// one. The first is marked at once only when it is a clear match, such as the only
+// name with that abbreviation.
+function nameBox(input,list,{search,choose,say}){
+  let options=[],marked=-1;
+  function mark(i){
+    list.children[marked]?.setAttribute('aria-selected','false');
+    marked=i;const el=list.children[i];
+    if(el){el.setAttribute('aria-selected','true');input.setAttribute('aria-activedescendant',el.id);el.scrollIntoView({block:'nearest'})}
+    else input.removeAttribute('aria-activedescendant')
+  }
+  function suggest(){
+    const {list:found,sure}=search(input.value);
+    options=found.slice(0,40);
+    mark(-1);list.replaceChildren(...options.map((name,i)=>{
+      const el=document.createElement('div');
+      el.id=list.id+i;el.textContent=name;el.onclick=()=>choose(name);
+      el.setAttribute('role','option');el.setAttribute('aria-selected','false');return el
+    }));
+    if(sure)mark(0);
+    list.hidden=!options.length;list.scrollTop=0;
+    input.setAttribute('aria-expanded',String(!!options.length));
+    say(input.value.trim().length>1&&!options.length)
+  }
+  input.addEventListener('input',suggest);
+  input.addEventListener('keydown',e=>{
+    if(e.isComposing)return;
+    const n=options.length;
+    if(e.key==='Enter'){e.preventDefault();if(marked>=0)choose(options[marked]);else if(n)mark(0)}
+    else if(n&&(e.key==='ArrowDown'||e.key==='ArrowUp')){
+      e.preventDefault();mark(marked<0?(e.key==='ArrowDown'?0:n-1):(marked+(e.key==='ArrowDown'?1:-1)+n)%n)}
+    else if(e.key==='Escape'){e.preventDefault();input.value='';suggest()}
+  });
+  return {clear(){input.value='';suggest()}}
+}
+
 const quiz=(()=>{
   const box=$('quiz'),ring=$('quizRing'),mark=$('quizMark'),input=$('quizInput'),names=$('quizNames');
   const menuTitle=$('hide').title,kinds={histology:'Histology',pathology:'Pathology'};
   const formats={name:'Name it',find:'Find it'},touch=matchMedia('(hover:none)').matches,clicked=touch?'tapped':'clicked on';
   let state='',level='student',size=10,chosen=new Set(Object.keys(kinds)),types=new Set(Object.keys(formats)),areas=new Set();
-  let bank=null,round=[],at=0,item=null,field=null,placed=null,options=[],picked=-1,reviewing=false;
+  let bank=null,round=[],at=0,item=null,field=null,placed=null,reviewing=false;
   let ready=[];             // the round that Start plays
-  let key='';               // short codes of the round, for its link
+  let key='',many=0;        // short codes of the round, for its link, and its number of questions
   let clicking=0,told=-1;   // a click that waits for its judgment, and the finding on view with the answer
   // Questions already asked during this visit wait until the others have had a turn.
   const asked=new Map();
@@ -54806,13 +55150,11 @@ const quiz=(()=>{
 
   // ---- sharing ----
   // Everyone who opens the link gets the same questions, fields and choices.
-  const keyOf=list=>list.map(q=>shortCode(q.id)).join('');
+  const keyOf=list=>list.map(q=>q.code||shortCode(q.id)).join('');
   const roundLink=()=>'#'+new URLSearchParams({quiz:level,set:key});
-  function share(){
-    const n=key.length/5;
-    sharing.open(n+(n===1?' question':' questions')+' for '+(level==='student'?'medical students':'residents'),roundLink())
-  }
-  for(const b of box.querySelectorAll('.share'))b.onclick=share;
+  const share=title=>sharing.open((title?title+' · ':'')+many+(many===1?' question':' questions')+' for '+(level==='student'?'medical students':'residents'),
+    roundLink(),'Everyone gets the same questions in the same order.');
+  for(const b of box.querySelectorAll('.share'))b.onclick=()=>share();
 
   // ---- setup ----
   const count=only=>pickable(questions(),{level,kinds:chosen,formats:types,areas,...only}).length;
@@ -54844,7 +55186,7 @@ const quiz=(()=>{
       b.setAttribute('aria-pressed',String(areas.has(area)&&!!n))
     }
     ready=quizRound(pickable(questions(),{level,kinds:chosen,formats:types,areas}),asked,size);
-    key=keyOf(ready);sharing.clear();
+    key=keyOf(ready);many=ready.length;sharing.clear();
     const n=ready.length;
     $('quizStart').disabled=$('quizGo').lastElementChild.disabled=!n;
     text('quizStart',n?'Start '+n+(n===1?' question':' questions'):'Choose another area');
@@ -54852,7 +55194,7 @@ const quiz=(()=>{
   }
   $('quizTab').onclick=()=>{if(state!=='setup')showSetup()};
   box.addEventListener('click',e=>{
-    const b=e.target.closest('#quizSetup button:not(.share)');if(!b)return;
+    const b=e.target.closest('#quizSetup button:not(.share,#quizOwn)');if(!b)return;
     const {level:to,kind,format,size:n,area}=b.dataset;
     if(to)level=to;
     else if(kind)flip(chosen,kinds,kind);
@@ -54869,7 +55211,7 @@ const quiz=(()=>{
   // ---- questions ----
   function start(list){
     came=[sex,plane];
-    key=keyOf(list);sharing.match(roundLink());
+    key=keyOf(list);many=list.length;sharing.match(roundLink());
     round=list.map((q,i)=>{
       // Draw lots in the same way on every device that opens this round.
       const rnd=seeded(key+i),find=q.format==='find',opening=q.every?q.fields[0]:shuffled(q.fields,rnd)[0];
@@ -54910,7 +55252,7 @@ const quiz=(()=>{
     text('quizSite','');
     text('quizNote','');
     $('quizHints').replaceChildren();
-    input.value='';suggest();
+    typing.clear();
     $('quizNormal').hidden=!q.c||find;
     $('quizStains').hidden=true;$('quizLesions').hidden=!q.every;$('quizLesions').replaceChildren();
     showAnswers();showTools();
@@ -54933,8 +55275,10 @@ const quiz=(()=>{
   const stainName=id=>!id?'H&E':item.stains.includes(id)||!hintFilter(item.q,cases,fold)(eng.stains.get(id).name)?eng.stains.get(id).name:'Special stain';
   function showSite(){
     const {q,sites,stain}=item,find=q.format==='find',list=$('quizLesions');
-    if(q.c&&!find)nameSite(item,field);
-    text('quizSite',[find?q.c?.name:q.every?'':sites.get(field.id)||'Finding the site…',stain&&stainName(stain)].filter(Boolean).join(' · '));
+    // In a list of the reader's own, a case can ask for a normal structure. Its site would say too much.
+    const quiet=q.every||!find&&q.names==='histology';
+    if(q.c&&!find&&!quiet)nameSite(item,field);
+    text('quizSite',[find?q.c?.name:quiet?'':sites.get(field.id)||'Finding the site…',stain&&stainName(stain)].filter(Boolean).join(' · '));
     // A syndrome shows several lesions. Each has a button with its site.
     if(q.every)q.fields.forEach((f,i)=>{
       const b=list.children[i]||make('button',list,'',{onclick:()=>place(f,true)});
@@ -55023,35 +55367,9 @@ const quiz=(()=>{
       make('button',list,name,{onclick:()=>answer(name)}).dataset.key=i+1
     })
   }
-  function suggest(){
-    const {list,sure}=suggestNames(bank.names[item.q.names],input.value,fold);
-    options=list.slice(0,40);
-    picked=-1;names.replaceChildren();
-    options.forEach((name,i)=>{
-      const el=make('div',names,name,{id:'quizName'+i,onclick:()=>answer(name)});
-      el.setAttribute('role','option');el.setAttribute('aria-selected','false')
-    });
-    // Enter takes the marked name. Mark the first one only when it is a clear match,
-    // such as the only name with that abbreviation.
-    if(sure)pick(0);
-    names.hidden=!options.length;names.scrollTop=0;
-    input.setAttribute('aria-expanded',String(!!options.length));
-    text('quizNote',input.value.trim().length>1&&!options.length?'No answer by that name. Try another word.':'')
-  }
-  function pick(i){
-    names.children[picked]?.setAttribute('aria-selected','false');
-    picked=i;const el=names.children[i];
-    if(el){el.setAttribute('aria-selected','true');input.setAttribute('aria-activedescendant',el.id);el.scrollIntoView({block:'nearest'})}
-    else input.removeAttribute('aria-activedescendant')
-  }
-  input.addEventListener('input',suggest);
-  input.addEventListener('keydown',e=>{
-    if(e.isComposing)return;
-    const n=options.length;
-    if(e.key==='Enter'){e.preventDefault();if(picked>=0)answer(options[picked]);else if(n)pick(0)}
-    else if(n&&(e.key==='ArrowDown'||e.key==='ArrowUp')){
-      e.preventDefault();pick(picked<0?(e.key==='ArrowDown'?0:n-1):(picked+(e.key==='ArrowDown'?1:-1)+n)%n)}
-    else if(e.key==='Escape'){e.preventDefault();input.value='';suggest()}
+  const typing=nameBox(input,names,{
+    search:text=>suggestNames(bank.names[item.q.names],text,fold),choose:name=>answer(name),
+    say:none=>text('quizNote',none?'No answer by that name. Try another word.':'')
   });
   function answer(name){
     const {q}=item;
@@ -55107,20 +55425,19 @@ const quiz=(()=>{
     text('quizNext',reviewing||round.every(r=>r.answered)?'See results':'Next question');
     selectRoute(false,q.c);
     if(q.c){
-      cur=Math.max(0,tour.findIndex(st=>st.id===field.id));
-      setSlideCase(q.c.id,item.stain);markStop();
-      if(still)rememberStop();
-      atStop=true
+      // A field of the reader's own stands beside the findings of its case.
+      const known=tour.findIndex(st=>st.id===field.id);
+      cur=known;
+      setSlideCase(q.c.id,item.stain);
+      if(known>=0){markStop();atStop=true;if(still)rememberStop()}
     }
     told=cur;
     box.scrollTop=$('side').scrollTop=0;
     if(q.ring||find){
       // Ring what the reader found, or else the spot that was meant. Bring it into view.
       const {x,y}=point(field),p=right&&item.hit||[x,y],part=free();
-      if(find){
-        ring.hidden=false;circle(ring,...p);
-        if(item.miss&&!right){mark.hidden=false;circle(mark,...item.miss)}
-      }
+      ring.hidden=false;circle(ring,...p);
+      if(item.miss&&!right){mark.hidden=false;circle(mark,...item.miss)}
       const out=Math.abs((p[0]-view.x)/view.s-part.x)>part.w-30||Math.abs((p[1]-view.y)/view.s-part.y)>part.h-30;
       if(find&&out){flyTo(p[0]-part.x*view.s,p[1]-part.y*view.s,view.s,()=>{spot=p;where(true)});shortFlight()}
       else spot=p
@@ -55237,6 +55554,10 @@ const quiz=(()=>{
       for(const el of [ring,mark])if(!el.hidden)el.style.transform='translate('+X(el.x)/dpr+'px,'+Y(el.y)/dpr+'px)'
     },
     click,
+    // For a list of the reader's own.
+    bank(){questions();return bank},level:()=>level,
+    play(list,to){level=to;document.body.classList.remove('bare');start(list)},
+    share(list,to,title){level=to;key=keyOf(list);many=list.length;share(title)},
     // Choosing a tour or a case ends the quiz, except while its answer is on view.
     leave(){if(state==='setup'||state==='ask'||state==='done'){setState('');sharing.clear()}},
     fragment(){
@@ -55259,14 +55580,13 @@ const quiz=(()=>{
       showSetup();
       document.body.classList.remove('bare');
       // A shared round. Leave out what has gone from the catalogue since.
-      const codes=[...new Set(p.get('set')?.toUpperCase().match(/.{5}/g))],coded=new Map(questions().map(q=>[shortCode(q.id),q]));
-      const shared=codes.map(code=>coded.get(code)).filter(Boolean),gone=codes.length-shared.length;
-      if(shared.length){
-        start(shared);
+      const {list,gone}=own.tools().readQuiz((p.get('set')||'').toUpperCase());
+      if(list.length){
+        start(list);
         if(gone)text('quizNote',gone===1?'One of these questions is no longer available.':gone+' of these questions are no longer available.');
         return
       }
-      if(codes.length)notice('These questions are no longer available.');
+      if(gone)notice('These questions are no longer available.');
       // For whoever writes the questions: #quiz=resident&question=ptc opens that one.
       const named=questions().filter(q=>p.getAll('question').includes(q.id));
       if(named.length)start(named)
@@ -55283,6 +55603,362 @@ const quiz=(()=>{
     // For the tests.
     now:()=>state&&{state,id:item?.q.id,name:item?.q.name,format:item?.q.format,field:field?.id,round:round.length,at,
       spot:item&&field&&[point(field).x,point(field).y],parts:item?.q.parts}
+  }
+})();
+
+// ---------- tours and quizzes of one's own ----------
+// While the reader collects, the numbers in the lists of stops and findings turn into
+// + and ✓, and the bottom bar can add whatever is on the screen. The list can then be
+// shown as a tour, asked as a quiz and shared. At other times none of this shows.
+// lists.js knows what an entry can be. The list stays in this browser. A tour from a
+// link stands beside it in the menu of tours.
+const own=(()=>{
+  const panel=$('own'),rows=$('ownItems'),store='histosapiens-list',most=100;
+  let known=null;
+  const tools=()=>known??=listTools(cases,STOPS,quiz.bank(),eng.stains,fold);
+  // The reader's list, and the tour that came with a link.
+  const lists={mine:{title:'',entries:[],stops:0},shared:null};
+  let collecting=false,coded='';   // coded: what the code shown last is for: mine, shared or quiz
+  const touch=matchMedia('(hover:none)').matches;
+  function make(tag,parent,content='',fields={}){
+    const el=Object.assign(document.createElement(tag),fields);
+    if(content)el.textContent=content;
+    parent.append(el);return el
+  }
+  const plural=(n,one)=>n+' '+one+(n===1?'':'s');
+
+  // ---- the list ----
+  function load(){
+    try{
+      const {title,entries,stops}=JSON.parse(localStorage.getItem(store));
+      lists.mine={title:plainTitle(title),stops:Number(stops)||entries.length,
+        entries:entries.filter(e=>e&&(typeof e.at==='string'||e.view)).slice(0,most).map(e=>e.title?{...e,title:plainTitle(e.title)}:e)}
+    }catch{}
+  }
+  load();
+  const entries=()=>lists.mine.entries;
+  const stopsOf=k=>lists[k].entries.flatMap(e=>tools().stopsFor(e).map(st=>({...st,entry:e})));
+  function save(){
+    lists.mine.stops=stopsOf('mine').length;
+    try{localStorage.setItem(store,JSON.stringify(lists.mine))}catch{}
+    current();offer();refresh()
+  }
+  function keep(){save();show()}
+  // A code that stays in the corner is only good for the list as it was.
+  function current(){
+    if(coded)sharing.match('#'+(coded==='quiz'?new URLSearchParams({quiz:level,set:asked().map(q=>q.code).join('')}):params(coded)))
+  }
+  // Another tab has changed the list. Go on from there.
+  addEventListener('storage',e=>{if(e.key===store){load();offer();refresh();show()}});
+  const key=e=>e.view?tools().writeTour([{view:e.view}]):e.at;
+  const place=e=>{const k=key(e);return entries().findIndex(o=>key(o)===k)};
+  function add(e){
+    if(entries().length>=most)return notice('A list holds '+most+' entries.');
+    entries().push({...e,ask:tools().usual(e)});keep();
+    notice('Added. '+entries().length+' in your list')
+  }
+  function toggle(e){
+    const i=place(e);
+    if(i<0)add(e);else{entries().splice(i,1);keep();notice('Taken out of your list')}
+  }
+  // What a row of the list on view stands for.
+  function entryOf(st){
+    const e=st.entry;
+    if(e)return e.view?{view:e.view,title:e.title}:{at:e.at.includes('/')?e.at:e.at+'/'+st.id};
+    return {at:(caseView?caseView.id:'t')+'/'+st.id}
+  }
+  // What the screen shows: a stop as it was meant, or else this very view.
+  function onScreen(){
+    const st=tour[cur],v=dest||view,all=v.fit&&!pathology&&STOPS.find(s=>s.home&&(s.pl|0)===plane);
+    if(all)return {at:'t/'+all.id};
+    const as=normal=>pathology===(normal?'':st.path||'')&&stain===(st.stain||'');
+    if(st&&(st.pl|0)===plane&&(st.sex===undefined||st.sex===sex)&&framed(st,v)&&as(st.normal))return entryOf(st);
+    const c=caseView||caseLinks.get(st?.path),beside=!pathology&&c&&(stain||normalPath(c))?c.id:'';
+    return {view:{x:+(v.x/1000).toFixed(4),y:+(v.y/1000).toFixed(4),w:+(v.s*Math.min(W,H*1.25)).toPrecision(5),pl:plane,sex,
+      path:pathology||beside,stain,...beside?{normal:true}:{}}}
+  }
+  // A view takes the name of the tissue in its middle until the reader finds a better one.
+  const nameOf=({x,y,w,pl,sex:sx})=>ask({x:x*1000,y:y*1000,px:w/900,sex:sx,plane:pl,stain:labelStain}).then(r=>
+    !r.organ||r.organ==='Glass'?'':r.part&&r.part!==r.organ?r.part:r.organ.split(' · ')[0]);
+  function addView(){
+    const e=onScreen(),had=place(e)>=0;
+    toggle(e);
+    if(e.view&&!had)nameOf(e.view).then(name=>{
+      const i=place(e);if(!name||i<0)return;
+      Object.assign(entries()[i],{title:plainTitle(name),middle:plainTitle(name),auto:true});keep()
+    })
+  }
+
+  // ---- collecting ----
+  // The + or ✓ over the number of a row. Its circle is drawn by the style sheet.
+  function mark(st){
+    const li=st.el?.parentElement;if(!li)return;
+    const e=entryOf(st),on=place(e)>=0;
+    const b=li.querySelector('.add')||make('button',li,'',{className:'add',onclick(){toggle(e)}});
+    b.setAttribute('aria-pressed',String(on));
+    b.setAttribute('aria-label',(on?'Take out ':'Add ')+st.t)
+  }
+  function show(){
+    document.body.classList.toggle('collecting',collecting);
+    if(collecting){
+      tour.forEach(mark);
+      $('ownCount').textContent='My list · '+entries().length;
+      $('ownHelp').hidden=!!entries().length;
+      const c=caseView,whole=c&&tools().placeOf({at:c.id})?.whole;
+      $('ownWhole').hidden=!whole;
+      if(whole){const on=place({at:c.id})>=0;$('ownWhole').textContent=(on?'✓ In the list':'+ Add the whole syndrome');$('ownWhole').setAttribute('aria-pressed',String(on))}
+      follow()
+    }else for(const b of ol.querySelectorAll('.add'))b.remove();
+    if(open())fill()
+  }
+  // The button follows what is on the screen.
+  let last='';
+  function follow(){
+    if(late)refresh();
+    if(!collecting)return;
+    const e=onScreen(),now=key(e)+entries().length;
+    if(now===last)return;
+    last=now;const on=place(e)>=0,b=$('addView');
+    b.replaceChildren(on?'✓ ':'+ ',on?'Added':'Add');if(!on)make('span',b,' this view');
+    b.setAttribute('aria-pressed',String(on))
+  }
+  function collect(on){
+    collecting=on;last='';if(on)level=quiz.level();
+    if(on&&['setup','ask','done'].includes(quiz.now()?.state))selectRoute(false);
+    if(!on)shut();
+    show()
+  }
+  $('ownNew').onclick=$('quizOwn').onclick=()=>{collect(true);$('ownOpen').focus({preventScroll:true})};
+  $('ownDone').onclick=()=>{collect(false);$('ownNew').focus({preventScroll:true})};
+  $('ownOpen').onclick=()=>{if(!finder.hidden)clearSearch();panel.hidden=false;document.body.classList.add('listing');fill();rows.scrollTop=0;$('ownBack').focus({preventScroll:true})};
+  $('ownWhole').onclick=()=>toggle({at:caseView.id});
+  $('addView').onclick=addView;
+  const open=()=>!panel.hidden;
+  function shut(){panel.hidden=true;document.body.classList.remove('listing')}
+  $('ownBack').onclick=()=>{shut();$('ownOpen').focus({preventScroll:true})};
+  // Another tab or a search leaves the panel.
+  for(const id of ['tours','pathways','quizTab'])$(id).addEventListener('click',shut);
+
+  // ---- the panel ----
+  let picking=null;   // the entry whose answer the reader is choosing
+  function fill(){
+    const {title}=lists.mine,T=tools();
+    if(document.activeElement!==$('ownTitle'))$('ownTitle').value=title;
+    // Entries of an earlier version of the slide may have gone, or their question.
+    lists.mine.entries=entries().filter(e=>T.describe(e));
+    for(const e of entries())if(e.ask&&!T.questionFor(e))e.ask='';
+    rows.replaceChildren(...entries().map((e,i)=>row(e,i)));
+    const n=entries().length,ready=asked().length;
+    $('ownEmpty').hidden=!!n;
+    $('ownTour').disabled=$('ownTourShare').disabled=!n;
+    $('ownQuiz').disabled=$('ownQuizShare').disabled=!ready;
+    $('ownQuiz').textContent=ready&&ready<n?'Ask '+ready+' of '+n+' as quiz':'Ask as quiz';
+    for(const b of $('ownLevel').children)b.setAttribute('aria-pressed',String(b.dataset.level===level));
+    $('ownLevel').hidden=!ready;$('ownClear').hidden=!n;$('ownClear').textContent='Remove all'
+  }
+  let level=quiz.level();
+  $('ownLevel').onclick=e=>{const to=e.target.dataset.level;if(to){level=to;current();fill()}};
+  // Two entries can ask the same question, for example a finding of a syndrome and of
+  // its lesion. The quiz asks it once.
+  const alike=q=>q&&[q.format,q.name,...q.fields.flatMap(f=>[f.x,f.y,f.w,f.stain])].join();
+  const asked=()=>entries().map(e=>tools().questionFor(e)).filter((q,i,all)=>q&&all.findIndex(o=>alike(o)===alike(q))===i);
+  // The rows are made anew after a change. Whoever works by keyboard goes on where they were.
+  const again=i=>{if(!touch)rows.children[i]?.querySelector('select').focus({preventScroll:true})};
+  function row(e,i){
+    const li=document.createElement('li'),{title,source}=tools().describe(e),name=e.view&&e.title||title;
+    const grip=make('button',li,'≡',{className:'grip',title:'Drag, or use ↑ and ↓'});
+    grip.setAttribute('aria-label','Move '+name);
+    grip.onpointerdown=ev=>drag(ev,li);
+    grip.onkeydown=ev=>{
+      const to=i+(ev.key==='ArrowUp'?-1:ev.key==='ArrowDown'?1:0);
+      if(to===i)return;
+      ev.preventDefault();ev.stopPropagation();
+      if(to<0||to>=entries().length)return;
+      entries().splice(to,0,...entries().splice(i,1));keep();rows.children[to].firstElementChild.focus()
+    };
+    const box=make('div',li);
+    const what=make('button',box,name,{className:'what',title:'Show this',onclick(){visit(i)}});
+    if(e.view){
+      const b=make('button',box,'Rename',{className:'rename',onclick(){
+        const input=make('input',box,'',{value:e.title||'',maxLength:80});input.setAttribute('aria-label','Name of this view');
+        what.replaceWith(input);b.hidden=true;input.focus();input.select();
+        // Leave the other rows alone. The reader may be on the way to one of their buttons.
+        input.onblur=()=>{
+          const t=plainTitle(input.value);
+          if(t&&t!==e.title){e.title=t;delete e.auto;save()}
+          what.textContent=e.title||title;b.hidden=false;if(input.isConnected)input.replaceWith(what)
+        };
+        input.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();input.blur();b.focus()}}
+      }})
+    }
+    make('small',box,source);
+    // What it asks. One entry can choose any name that the quiz knows.
+    const choices=tools().options(e),select=make('select',box);
+    select.setAttribute('aria-label','What '+name+' asks in a quiz');
+    if(e.ask&&!choices.some(o=>o.ask===e.ask))choices.unshift({ask:e.ask,text:'Name it: '+e.ask.slice(5)});
+    for(const o of choices)select.add(new Option(o.text,o.ask));
+    if(!e.at||e.at.includes('/'))select.add(new Option(choices.length?'Choose another answer…':'Choose an answer…','choose'));
+    select.add(new Option('Not in the quiz',''));
+    select.value=e.ask||'';select.classList.toggle('off',!e.ask);
+    select.onchange=()=>{
+      if(select.value==='choose'){picking=e;fill();rows.children[i].querySelector('.answer input').focus()}
+      else{picking=null;e.ask=select.value;keep();again(i)}
+    };
+    const note=picking!==e&&tools().caution(e);
+    if(note)make('small',box,note);
+    if(picking===e){
+      select.value='choose';
+      const at=make('div',box,'',{className:'answer'}),input=make('input',at,'',{placeholder:'Type the answer',autocomplete:'off',spellcheck:false});
+      const list=make('div',at,'',{id:'ownNames',className:'names',hidden:true}),none=make('p',at);
+      for(const [k,v] of Object.entries({role:'combobox','aria-label':'The answer for '+name,'aria-controls':'ownNames','aria-autocomplete':'list','aria-expanded':'false'}))input.setAttribute(k,v);
+      list.setAttribute('role','listbox');list.setAttribute('aria-label','Matching answers');
+      const {names}=quiz.bank(),p=tools().placeOf(e),order=p.c?['pathology','syndrome','histology']:['histology','pathology','syndrome'];
+      nameBox(input,list,{
+        search(text){
+          const found=order.map(k=>suggestNames(names[k],text,fold)),all=found.flatMap(f=>f.list);
+          return {list:all,sure:all.length===1||found[0].sure}
+        },
+        choose(answer){picking=null;e.ask='name:'+answer;keep();again(i)},
+        say(missing){none.textContent=missing?'No answer by that name. Try another word.':''}
+      })
+    }
+    make('button',li,'×',{className:'drop',title:'Remove',onclick(){entries().splice(i,1);keep();(rows.children[Math.min(i,rows.children.length-1)]?.lastElementChild||$('ownBack')).focus()}}).setAttribute('aria-label','Remove '+name);
+    return li
+  }
+  // Drag a row by its handle. The others make room as it passes their middle.
+  function drag(e,li){
+    if(e.button)return;
+    // Take the focus, so that a name being typed is kept before the rows change.
+    e.preventDefault();li.firstElementChild.focus({preventScroll:true});li.classList.add('held');
+    const from=[...rows.children].indexOf(li);
+    const move=ev=>{
+      const edge=rows.getBoundingClientRect();
+      rows.scrollTop+=ev.clientY<edge.top+30?-9:ev.clientY>edge.bottom-30?9:0;
+      const next=[...rows.children].find(o=>{if(o===li)return false;const r=o.getBoundingClientRect();return ev.clientY<r.top+r.height/2});
+      if(next!==li.nextElementSibling)rows.insertBefore(li,next||null)
+    };
+    const end=()=>{
+      removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
+      li.classList.remove('held');
+      const to=[...rows.children].indexOf(li);
+      if(to!==from){entries().splice(to,0,...entries().splice(from,1));keep()}
+    };
+    addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end)
+  }
+  $('ownTitle').oninput=()=>{lists.mine.title=plainTitle($('ownTitle').value);save()};
+  // Ask once more before the whole list goes.
+  $('ownClear').onclick=()=>{
+    if($('ownClear').textContent==='Remove all'){$('ownClear').textContent='Remove '+(entries().length===1?'it':'all '+entries().length)+'? Press again';return}
+    lists.mine={title:'',entries:[],stops:0};keep();$('ownTitle').value='';$('ownBack').focus()
+  };
+
+  // ---- as a tour ----
+  const routeOf={mine:'own',shared:'shared'};
+  const touring=()=>!caseView&&!browsing?Object.keys(routeOf).find(k=>routeOf[k]===tourChoice.value&&lists[k]):undefined;
+  const label=k=>lists[k].title||(k==='mine'?'My list':'Shared tour');
+  // The menu of tours offers the lists there are. Each keeps the number of its stops.
+  function offer(){
+    for(const k of Object.keys(routeOf)){
+      let option=[...tourChoice.options].find(o=>o.value===routeOf[k]);
+      if(!lists[k]?.entries.length){if(tourChoice.value!==routeOf[k])option?.remove();continue}
+      if(!option)$('ownRoutes').append(option=new Option('',routeOf[k]));
+      option.textContent=label(k)+' · '+lists[k].stops
+    }
+    $('ownRoutes').hidden=!$('ownRoutes').children.length
+  }
+  // A tour opens. Make one of these from its list as it is now.
+  function choose(){
+    const k=Object.keys(routeOf).find(k=>routeOf[k]===tourChoice.value);
+    if(!k)return;
+    if(lists[k]?.entries.length)routes.set(routeOf[k],stopsOf(k));
+    else{tourChoice.value='basic';offer()}
+  }
+  // The tour on view follows changes to the list, and stays where it is if it can. On the
+  // way to a stop it waits for the arrival.
+  let late=false;
+  function refresh(){
+    const route=routeOf.mine;late=false;
+    if(tour!==routes.get(route))return;
+    if(guidedVisit===goN&&!atStop){late=true;return}
+    if(!entries().length)return selectRoute(false);
+    const st=tour[cur];
+    choose();tour=routes.get(route);
+    cur=tour.findIndex(s=>s.entry===st?.entry&&s.id===st.id);renderStops();opened();
+    if(cur>=0)markStop();else $('count').textContent='–'
+  }
+  function begin(k,i=0){
+    if(!lists[k]?.entries.length)return;
+    offer();tourChoice.value=routeOf[k];selectRoute(false);
+    const first=lists[k].entries.slice(0,i).flatMap(e=>tools().stopsFor(e)).length;
+    if(small())document.body.classList.add('bare');
+    go(first,null,false,true)
+  }
+  const visit=i=>begin('mine',i);
+  $('ownTour').onclick=()=>{collect(false);begin('mine')};
+  // A view that came without a name gets one when the reader arrives.
+  function arrived(st){
+    if(st?.unnamed&&!st.entry.title)nameOf(st).then(name=>{
+      if(!name)return;
+      st.unnamed=false;st.t=plainTitle(name);st.entry.title=st.t;st.entry.auto=true;
+      st.el.querySelector('.t').textContent=st.t;
+      if(tour[cur]===st&&titleEl.classList.contains('on'))showTitle(cur)
+    })
+  }
+  // Another route or case is on view. A tour of one's own has a button for its code and
+  // one to go on with it.
+  function opened(){
+    const k=touring();
+    if(collecting)show();
+    $('ownShare').hidden=!k;
+    if(coded&&!k){coded='';sharing.clear()}
+    if(!k)return;
+    const li=document.createElement('li');li.className='intro';ol.prepend(li);
+    li.append((k==='mine'?'Your own tour':'A tour from a link')+' with '+plural(tour.length,'stop')+'. ');
+    make('button',li,k==='mine'?'Edit':'Copy to my list',{className:'edit',onclick(){
+      if(k==='shared'){
+        for(const e of lists.shared.entries)if(place(e)<0&&entries().length<most)entries().push({...e,ask:tools().usual(e)});
+        lists.mine.title||=lists.shared.title;keep()
+      }
+      collect(true);$('ownOpen').click()
+    }})
+  }
+
+  // ---- links ----
+  // Only names that the reader typed go into a link. The page finds the others itself.
+  function params(k){
+    const p=new URLSearchParams({tour:'own'}),{title,entries:list}=lists[k];
+    if(title)p.set('title',title);
+    list.forEach((e,i)=>{if(e.view&&e.title&&!e.auto)p.set('t'+(i+1),e.title)});
+    p.set('set',tools().writeTour(list));return p
+  }
+  function shareTour(k){
+    coded=k;sharing.open(label(k)+' · '+plural(stopsOf(k).length,'stop'),'#'+params(k),'Everyone can move through the tour at their own pace.')
+  }
+  $('ownShare').onclick=()=>shareTour(touring());
+  $('ownTourShare').onclick=()=>shareTour('mine');
+  $('ownQuiz').onclick=()=>{const list=asked();coded='';collect(false);quiz.play(list,level)};
+  $('ownQuizShare').onclick=()=>{coded='quiz';quiz.share(asked(),level,lists.mine.title)};
+  // A tour from a link, as the name of its route. Stops that have gone are left out, and
+  // the reader is told. After a reload, the reader's own tour is still their own.
+  function read(p){
+    const {list,gone}=tools().readTour((p.get('set')||'').toUpperCase());
+    list.forEach((e,i)=>{const t=e?.view&&plainTitle(p.get('t'+(i+1)));if(t)e.title=t});
+    const found=list.filter(Boolean).slice(0,most);
+    if(!found.length){notice('This tour is no longer available.');return ''}
+    let k='mine';
+    if(tools().writeTour(found)!==tools().writeTour(entries())){
+      k='shared';lists.shared={title:plainTitle(p.get('title')),entries:found};
+      lists.shared.stops=stopsOf(k).length
+    }
+    offer();
+    if(gone)notice(gone===1?'One stop of this tour is no longer available.':gone+' stops of this tour are no longer available.');
+    return routeOf[k]
+  }
+  return {
+    tools,follow,opened,arrived,read,touring,offer,choose,shut,
+    collecting:()=>collecting,add:addView,params:()=>params(touring()),
+    // For the tests.
+    now:()=>({collecting,open:open(),mine:lists.mine,shared:lists.shared,here:collecting&&place(onScreen())>=0})
   }
 })();
 
@@ -55305,7 +55981,7 @@ document.querySelectorAll('#plsw button').forEach(b=>{
     timer=setTimeout(()=>{const w=workers.find(w=>!w.busy);
       if(w&&!warmed.has(p)){w.postMessage({warm:p});previewed=true}},250)});
   b.addEventListener('pointerleave',()=>clearTimeout(timer))});
-window.histo={workers:()=>workers.length,tiles:()=>cache.size,kept:()=>keep.size,room:()=>[cacheLimit(),nPin],view:()=>[view.x,view.y,view.s],drawn:()=>draws,mode:()=>[sex,plane],pathology:()=>pathology,stain:()=>stain,pending:()=>missing,queued:()=>wanted.length+inflight.size,flying:()=>!!flight,quiz:()=>quiz.now()};
+window.histo={workers:()=>workers.length,tiles:()=>cache.size,kept:()=>keep.size,room:()=>[cacheLimit(),nPin],view:()=>[view.x,view.y,view.s],drawn:()=>draws,mode:()=>[sex,plane],pathology:()=>pathology,stain:()=>stain,pending:()=>missing,queued:()=>wanted.length+inflight.size,flying:()=>!!flight,quiz:()=>quiz.now(),list:()=>own.now()};
 })();
 </script>
 </body>

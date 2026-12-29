@@ -2,7 +2,7 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem, spinal cord and a thigh muscle. You can zoom from the whole section down to organs, glands, cells and chromatin. The browser computes every pixel of the slide as you look at it. Only the illustrated guides use image files. At 40× the coronal slide would be about 25 terapixels. The page is about 3165 KB, or 1157 KB compressed in transit.
+`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem, spinal cord and a thigh muscle. You can zoom from the whole section down to organs, glands, cells and chromatin. The browser computes every pixel of the slide as you look at it. Only the illustrated guides use image files. At 40× the coronal slide would be about 25 terapixels. The page is about 3208 KB, or 1170 KB compressed in transit.
 
 This is a stylised teaching model. [Explore the pathology cases and compare matched fields](docs/pathology/README.md). [Compare the breast, endocrine glands, immune cells, peripheral nerves and vessels](docs/histology-review/README.md) in ten before-and-after plates. [Compare the vocal fold, gastric vessels, glands, renal blood and marrow](docs/slide-refinements/README.md) at matched magnifications. [Eleven microscope comparisons](docs/refinements.md) show the ciliary body, eyelashes, retinal vessels, marrow, kidney, sweat duct, two bowel junctions, the openings of crypts and glands, and the cells beside narrow vessels and bone. See the [illustrated guide to normal histology](docs/normal-histology.md) for ten before-and-after plates, exact field positions and the limits of the model. The [earlier review](docs/pre-pathology-review.md) also covers whole-body anatomy, zoom behaviour and navigation.
 
@@ -24,6 +24,7 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 | Coronal, sagittal or transverse slide | `V` steps through them, or the switch in the panel | Menu, then the switch |
 | Female / male anatomy | `S`, or the switch in the panel | Menu, then the switch |
 | Auto-play the tour | `P` | Menu, then Auto-play |
+| Collect for a tour or quiz of your own | **+** beside the tour menu, then **+** beside a stop or finding. `T` adds what is on the screen | Menu, then the same buttons |
 | Answer a quiz question | `1` to `4`, or type a name, then ↑ or ↓ and Enter. If you are asked to find something, click on it | Tap the answer |
 | Jump between a level marked on the sagittal section, or on the left thigh in the coronal section, and its transverse section | click the level's marker or the section's name; `L` hides or shows them | tap it |
 | Show or hide the panel | `H` | Menu |
@@ -56,6 +57,15 @@ After you answer a diagnosis, the case opens at the same field, ready for compar
 **Quiz a class.** The small button beside **Start** opens [a QR code and a link for the round](docs/quiz-share.webp). Put the code on the screen. Everyone who scans it gets the same questions, fields and choices in the same order, and the choices are numbered so that the class can vote. **Keep the code in the corner** leaves a small copy on the screen for those who come late. The same button is there during a question and with the results. The answers stay on each device, so ask for them in class.
 
 A link such as [skin pathology for residents](https://www.drdoubleb.com/histosapiens/#quiz=resident&include=pathology&area=skin) opens the quiz with those settings instead, with new questions each time. The score stays on the page and disappears when you leave it.
+
+**Make your own tour or quiz.** Press **+** beside the tour menu. The numbers of the stops and findings turn into **+**, so you can [collect them](docs/own-list.webp) from every tour and case, normal and pathologic. **Add this view** in the bottom bar takes whatever is on the screen, with its magnification and stain. **Add the whole syndrome** takes a syndrome as one entry. Then press **Open** to see your list.
+
+- **Arrange it.** Give the list a name and drag an entry by its handle to move it. Click its title to look at it again.
+- **Choose what it asks.** Each entry says what it would ask in a quiz, for example *Name it: Lupus nephritis* or *Find it: a wire loop*. You can choose another question, type another answer or leave the entry out of the quiz. A question about the diagnosis opens in exactly the field you chose, and one about a single structure goes to that structure. If the diagnosis may be hard to tell from the field alone, the list says so.
+- **Use your own fields.** A view of your own is named after the tissue in its middle until you rename it. Within a case it asks for the diagnosis. In normal tissue you choose the answer. For a small structure such as a proximal convoluted tubule, a ring marks the middle of the view, so center the structure before you add it.
+- **Show it, ask it or share it.** **Show as tour** and **Ask as quiz** start the list. The button beside each opens a link and a QR code for a class. If the code of a long list is too fine for the back of a room, the page says so.
+
+**Done** puts all of this away. The browser keeps the list on your device, and the tour menu offers its tour under **Custom tours**. Whoever opens your link can copy the tour into a list of their own. A list holds up to 100 entries. The stops keep the captions of the slide.
 
 **See how the tissue is drawn.** Select the [circled question mark](docs/how-it-works-page.jpg) beside the title. On a phone, open **Menu** first. [Painting histology by numbers](https://www.drdoubleb.com/histosapiens/how-it-works.html) draws six tissues one step at a time: thyroid, spongy bone, skin, colon, kidney tumors and glioblastoma. Choose a diagnosis to see which numbers it changes, then follow the link to the same diagnosis on the slide. [Graves disease and a colloid nodule](docs/how-it-works.webp) grow from the same seeds as the normal follicles. Then make changes of your own. Move a step’s sliders or rewrite its equations. Click a number to get a slider for it, or try a ready-made change such as psammoma bodies or koilocytes. The divider compares each step with the finished tissue, and on the last step it compares your version with Normal. **Copy link to this version** keeps your changes.
 
@@ -565,7 +575,9 @@ For a hands-on introduction, open [Painting histology by numbers](https://www.dr
 | `how-it-works.html` | The built page that shows how the tissue is drawn. |
 | `viewer.html` | The page template: interface, light and dark colors, tile cache, workers, tour. |
 | `src/viewer/links.js` | Share a case, finding, tour stop or exact field, and restore it from the address. |
-| `src/viewer/codes.js` | Five-letter codes for the questions in a shared link, and the QR code that holds it. |
+| `src/viewer/codes.js` | Five-letter codes for the questions and stops in a shared link, and the QR code that holds it. |
+| `src/viewer/lists.js` | What a list of the reader’s own can hold and ask, and how a link names it. |
+| `src/viewer/own.js` | Collecting for that list, arranging it, and its tour and quiz. |
 | `src/viewer/share.js` | The sheet with the QR code and its small copy in the corner. |
 | `src/viewer/library.js` | Tour selection, pathology library, findings and comparison in place. |
 | `src/viewer/atlas.js` | Local search, keyboard controls and the optional field labels. |
@@ -869,6 +881,8 @@ Take measurements and seeds from the tissue function on the slide. If you change
 Assign each new tour stop and pathology finding a short lowercase ID with words separated by hyphens. Keep the ID when changing the title, moving the subject or reordering stops. Tour stop IDs are unique across the extended tour. Finding IDs are unique within a case, including the combined list for a syndrome. Case IDs are also permanent. The focused check validates ID format and uniqueness. For changes to link behaviour, include the browser round trips in `--viewer` and exercise the affected link on the built page.
 
 The fragment starts with `case` and optionally `finding`, or `tour` and `stop`. A tour can be `basic`, `extended` or a system such as `nervous`. An exact field adds `plane`, `x` and `y` in mm and `zoom` in objective magnification. The viewer also understands `sex=male`, `labels=0`, `levels=0`, `normal=1` and `fit=1`. The optional `stain` parameter uses a permanent stain ID from the case’s panel. For example, `stain=cd30` selects CD30. See [the stain definitions](src/08_pathology.js) or [list the available stains by case](tools/README.md#coordinates-and-settings). Without a stain parameter, a named finding opens in its teaching stain and an exact field opens in H&E. Use `stain=he` to share the H&E view of a finding that normally opens in another stain. Unsupported stains fall back to H&E. No server-side lookup is required.
+
+A tour that a reader made has `tour=own`. Its `set` has five letters for each finding, tour stop or syndrome, made from the ID, and a longer code for a field of the reader’s own. `title` names the tour, `t3` names its third entry, and `stop` counts from 1. A quiz that a reader made is a shared round. Its codes can also say in which field a question opens and which answer the reader chose. That answer is coded from its name, so a link made earlier loses the question if you rename it. The comments in [lists.js](src/viewer/lists.js) describe the codes, and `node tools/tests/lists.js` checks them for every place on the slide.
 
 ### Rendering a field
 

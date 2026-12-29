@@ -1,9 +1,9 @@
-// ---------- sharing a round ----------
+// ---------- sharing a round or a tour ----------
 // A sheet with the link and its QR code, for a class to scan from the screen. A
 // small copy can stay in the corner for those who come late.
 const sharing=(()=>{
   const sheet=$('share'),corner=$('shareCorner');
-  let address='',copied=0;
+  let address='',copied=0,fine=false;
   // A picture can be copied into a handout. Black on white is right in dark mode too.
   function picture(rows){
     const n=rows.length+8,px=Math.ceil(900/n),c=document.createElement('canvas'),g=c.getContext('2d');
@@ -13,15 +13,18 @@ const sharing=(()=>{
     return c.toDataURL()
   }
   function clear(){address='';corner.hidden=true;if(sheet.open)sheet.close()}
-  function open(title,hash){
+  function open(title,hash,note){
     const url=shareAddress(location,hash);
     if(url!==address){
       clear();address=url;
       const rows=qrCode(url),src=rows?picture(rows):'';
       for(const img of [$('shareCode'),corner.firstElementChild])img.src=src;
-      sheet.classList.toggle('long',!rows)
+      sheet.classList.toggle('long',!rows);
+      // From the back of a room, a phone needs its zoom for more squares than this.
+      fine=rows?.length>69
     }
-    $('shareTitle').textContent=title;$('shareCopy').textContent='Copy link';
+    $('shareTitle').textContent=title;
+    $('shareNote').textContent='Scan the code or open the link. '+note+(fine?' A long list has a fine code. Zoom in to scan it from a distance.':'');$('shareCopy').textContent='Copy link';
     corner.hidden=true;sheet.showModal()
   }
   $('shareCopy').onclick=async()=>{

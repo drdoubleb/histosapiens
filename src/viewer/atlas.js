@@ -185,6 +185,7 @@ function listMatches(){
 $('prevResults').onclick=()=>{selectMatch(pageStart-resultPageSize);search.focus()};
 $('nextResults').onclick=()=>{selectMatch(pageStart+resultPageSize);search.focus()};
 function openSearch(){
+  own.shut();
   if(bare())togglePanel();
   $('sections').hidden=true;finder.hidden=false;
   $('searchToggle').setAttribute('aria-expanded','true');
