@@ -353,7 +353,8 @@ function setSlideCase(id,value=stain){
     quickStain.setAttribute('aria-label','Choose stain, currently '+name)
   }
   if(c){
-    $('caseTitle').textContent=(caseView||id?c.name:normal)+(c.detail?' · '+c.detail:'');
+    // The panel is narrow. A very long word may break where its parts join.
+    $('caseTitle').textContent=(caseView||id?c.name.replace(/[a-z]{6,}?o(?=[a-z]{10})/gi,'$&\u00AD'):normal)+(c.detail?' · '+c.detail:'');
     const choices=comparisonGroups.get(c)||[c],sites=bySite(c);
     $('comparison').classList.toggle('multi',choices.length>2||c.compareGroup==='bone-density');
     $('comparison').classList.toggle('matched',(sites||!!c.normalCase)&&choices.length>1);

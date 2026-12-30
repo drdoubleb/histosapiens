@@ -5,6 +5,7 @@
 const assert=require('node:assert/strict'),{engine}=require('../lib.js'),E=engine();
 const VESSELS=[   // site, plane, middle (mm), inner and outer radius of the coat (um)
   ['ovary',0,-43.672,841.784,71,110],['duodenum',0,-50.496,711.976,44,72],['esophagus',1,-8.524,456.852,44,72],
+  ['kidney, arcuate',0,-99.519,734.37,82,113],['kidney, arcuate',0,-99.688,735.596,76,105],
   ['lung, right',0,-65.232,532.724,215,251],['lung, left',0,-49.28,333.6,215,251]];
 function nuclei([,plane,X,Y,r0,r1]){
   E.setPlane(plane);
@@ -58,4 +59,4 @@ for(let k=-10;k<=12;k++){
   assert(at!==null,'the muscularis mucosae of the lower esophagus is interrupted');
   assert(last===null||Math.abs(at-last)<0.045,'the muscularis mucosae of the lower esophagus has a step of '+(1000*Math.abs(at-last)).toFixed(0)+' um');
   last=at}
-console.log(`${total} nuclei in five small arteries follow the wall, 95% within ${leans[Math.floor(0.95*leans.length)].toFixed(0)} degrees, with uneven gaps (${uneven.toFixed(2)}) and no stacks (${behind.toFixed(2)}). Vessels beside glands, follicles and folds are whole.`);
+console.log(`${total} nuclei in seven small arteries follow the wall, 95% within ${leans[Math.floor(0.95*leans.length)].toFixed(0)} degrees, with uneven gaps (${uneven.toFixed(2)}) and no stacks (${behind.toFixed(2)}). Vessels beside glands, follicles and folds are whole.`);

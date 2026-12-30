@@ -260,7 +260,9 @@ function emTuft(x,y,px,u,v){
   tuftField(T,u,v);emPu=u;emPv=v;
   const F=tfF,C=tfC,g=tfG,scar=T.sick&&tfL===T.adhere,far=px>0.35,rule=tfRule?tfRule.em||{}:{},G=T.gbm,what=g<0?0:T.fill[g];
   oMarker=1;
-  if(F>14){gLab='Urinary space';oMarker=1.035;return}
+  const cr=T.cres?mn(crescentIn(T,u,v),F-1.1-T.out):-99;
+  if(F>14&&cr<-1){gLab='Urinary space';oMarker=1.035;return}
+  if(cr>-1)crescentBend(u,v,px);
   // cells near the point
   const a=floor((u+T.w)/TFB),b=floor((v+T.w)/TFB),k=b*T.m+a,Q=T.cells,near=T.wide||(T.wide=listCells(T,TFN_EM));
   let nuc=99,nk=-1,body=99,red=-99,white=-99,lobes=-99,pmn=false,nucE=9,nucM=9;   // nucE, nucM: the nearest nucleus of the endothelium and of the mesangium
@@ -274,6 +276,7 @@ function emTuft(x,y,px,u,v){
       const e=(kind===4?3.75:Q[q+2]+1.15)-hyp(dx,dy)+0.55*(vnoise(x*0.9,y*0.9,2284)-0.5);
       if(e>white){white=e;pmn=kind===4;lobes=pmn?pmnNucleus(dx,dy,hi(c0,T.i*3+T.j,2211),px):emNucleus(x,y,dx,dy,Q,q,px,0.2)}
       continue}
+    if(kind===7&&cr>-1)crescentNear(dx,dy,Q,q);
     const d=kind===6?hyp(dx,dy)*0.27-0.9-1.25*speck(x/1.14,y/1.13):-emNucleus(x,y,dx,dy,Q,q,px,Q[q+8]);
     if(d<nuc){nuc=d;nk=q}
     if(!kind)nucE=mn(nucE,d);else if(kind===1)nucM=mn(nucM,d);
@@ -286,9 +289,10 @@ function emTuft(x,y,px,u,v){
   let D=0,done=false;
   if(nuc<0){
     const kind=Q[nk+6];
-    D=kind===6?0.9:emChromatin(x,y,-nuc,px,kind===2?0.8:0.25)+0.3*line(abs(nuc+0.012),0.010,px);
-    gLab=kind===2?'Podocyte nucleus':kind===1?'Mesangial cell nucleus':kind===6?'Karyorrhexis':'Endothelial nucleus';done=true}
+    D=kind===6?0.9:emChromatin(x,y,-nuc,px,kind===2||kind===7?0.8:0.25)+0.3*line(abs(nuc+0.012),0.010,px);
+    gLab=kind===2?'Podocyte nucleus':kind===7?'Nucleus of a crescent cell':kind===1?'Mesangial cell nucleus':kind===6?'Karyorrhexis':'Endothelial nucleus';done=true}
   const E=far?null:emSet(T);
+  if(!done&&cr>-0.35){D=emCrescent(x,y,px,T,u,v,cr);done=true}
   if(!done&&F>0){
     let q=F,s=0,id=0,room=4;
     if(E&&F<2.4&&emLook(E.gbm,u,v)&&emQ>0){q=emQ;s=emS;id=emI;room=mix(E.gbm.room[emK],E.gbm.room[E.gbm.nxt[emK]],emV)}
@@ -303,6 +307,7 @@ function emTuft(x,y,px,u,v){
       const out=T.out*0.9,z=aa(-body,px),t=T.eff?0.75:0.55;
       D=F<out?0.56:mix(0.035+(T.eff?0.44:0.36)*sstep(t,0.2,F-out),0.50,z);
       gLab=F<out?'Subepithelial deposit':z>0.5?'Podocyte':F-out<0.45?T.eff?'Effaced foot processes':'Podocyte foot process':'Urinary space'}
+    if(T.gaps&&gLab==='Urinary space'){const c=sstep(0.30,0.31+0.25*px,crescentFibrin(T,u,v));if(c>0){D=mix(D,emFibrin(x,y,px),c);if(c<0.5)gLab='Urinary space'}}
     done=true}
   if(!done){
     // inside the outline: capillary, membrane or stalk
@@ -321,6 +326,7 @@ function emTuft(x,y,px,u,v){
       else{const c=aa(0.2-cap,px),n=aa(0.3-nucE,px);D=mix(0.12,0.56,mx(0.7*c,n));gLab=c>0.5?'Endothelium':'Capillary lumen'}
     }else if(cap>0){
       if(what===FILL.amyloid)D=emFibrils(x,y,px);
+      else if(what===FILL.fibrin)D=emFibrin(x,y,px);
       else if(what===FILL.foam){ // droplets of lipid, washed out
         voro(x,y,0.95,0.8,2285);const d=0.30+0.16*h2(vI,vJ,2286)-vF;
         D=mix(emCytoplasm(x,y,px,cap,0.46,0.4),0.14,aa(d,px))+0.3*emSkin(d,px);gLab='Foam cell'}
@@ -331,7 +337,7 @@ function emTuft(x,y,px,u,v){
       const deep=rule.felt?1.35-1.5*T.sick*(E?vnoise(s*0.55,emGi*3.1,2289):vnoise(u*0.55,v*0.55,2289))-0.12*vnoise(x*9,y*9,2289):9,t=sstep(deep-0.08,deep+0.08,-q/wall);
       D=t<1?emMembrane(x,y,px,q,wall,s,T.out?0:1):0;
       if(t>0)D=mix(D,emFibrils(x,y,px),t)}
-    else if(g>=0&&T.inn[g]&&(C< -G-0.01||C-F<0.1)){D=rule.felt?emFibrils(x,y,px):emDeposit(x,y,px,0.70);if(!rule.felt)gLab='Subendothelial deposit'}
+    else if(g>=0&&T.inn[g]&&(C< -G-0.01||C-F<0.1))if(rule.split)D=emSplit(x,y,px,E&&E.gbm,-q-wall,-cap,s,emGi,nucM);else{D=rule.felt?emFibrils(x,y,px):emDeposit(x,y,px,0.70);if(!rule.felt)gLab='Subendothelial deposit'}
     else{
       const edge=mn(-q-wall,-cap);
       let lump=-1;
@@ -347,6 +353,7 @@ function emTuft(x,y,px,u,v){
         for(let n=0;n<T.nod.length;n+=3){const d=hyp(u-T.nod[n],v-T.nod[n+1]);if(d<T.nod[n+2])D+=0.045*sin(d*2.6+7*vnoise(x*0.22,y*0.22,2290))*sstep(T.nod[n+2],T.nod[n+2]-2,d)}
 }}
   }
+  if(T.gaps&&nuc>0){const k=aa(emTear(T,u,v),px);if(k>0){const part=gLab;D=mix(D,emFibrin(x,y,px),k);if(k<0.5)gLab=part}}
   oMarker=1+mx(0,mn(1,D+emGrain(x,y,px)))
 }
 // Gray of a print. Tissue without a drawing of its own takes its density from the light microscope.

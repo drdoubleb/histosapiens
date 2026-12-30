@@ -237,7 +237,7 @@ function buildCoronal(){
     (X,Y)=>Y>=317&&X<=-13+0.8*(Y-317)?superior.name:X< -19.5-0.43*(317-Y)?br.name:bl.name);
   const rpa=V('Right pulmonary artery',[[18,397],[2,398],[-14,399],[-28,400],[-37,402],[-47,406]],[6.5,6,5.5,5.5,5,4.5],800,true);
   const vein=(n,pts,R,w,h=0.35)=>NEW(add(n,mkShape(strokeP(pts,R,0,true),2.6,h,true),w/1000,vessel,{w,art:false}));
-  const cLV=add('Left ventricle',EL(46,478,20,37,-0.4,2,true),0.31,chamber,{pk:true}),cRV=add('Right ventricle',EL(-14,484,16,31,0.15,2,true),0.31,chamber,{pk:true});   // (pk: Purkinje fibres under the endocardium)
+  const cLV=add('Left ventricle',EL(46,478,20,37,-0.4,2,true),0.31,chamber,{pk:true,lvh:true}),cRV=add('Right ventricle',EL(-14,484,16,31,0.15,2,true),0.31,chamber,{pk:true});   // (pk: Purkinje fibres under the endocardium)
   ventricularProfiles(cRV,cLV,pt);
   const laWall=EL(39.5,423,11.5,10,0,2,true);
   addMyxoma(laWall);
@@ -925,6 +925,7 @@ function buildCoronal(){
   S.callosum=ST([[-26,61.5],[-14,58.8],[0,58.2],[14,58.8],[26,61.5]],2.1,3);
   NEW(add('Corpus callosum',S.callosum,0,gbmMass,{path:'gbm'}));
   NEW(add('Corpus callosum',S.callosum,0,wm('Commissural fibres')));
+  addDeepBrain();
   NEW(add('Septum pellucidum',ST([[0,60],[0,66.2]],0.4,2),0,(x,y,px)=>{cortexG(x,y,px,100);gLab='Glial sheet'}));
   both(s=>NEW(add('Fornix',EL(s*1.8,67.9,1.5,1.6,0,2),0,wm('White matter'))));
   // Choroid plexus of the lateral ventricle: a tuft that hangs into the ventricle from the choroid fissure, the cleft between the fornix and the thalamus,
@@ -997,6 +998,7 @@ function buildCoronal(){
   both(s=>NEW(add('Putamen',SP(sgn([[26,74.9],[29.2,69.2],[32.4,65.7],[34.6,65.8],[36.2,70.1],
     [36,76.8],[34.3,82.3],[30.2,86.3],[26,87.4],[24.7,85.2]],s),2),0,deepGrey,{k:1})));
   both(s=>{const o=NEW(add('Claustrum',ST(sgn([[37.6,67],[38.6,77],[37.4,87]],s),0.45,2),0,deepGrey,{k:3}));if(s>0)S.claustrum=o.sh});
+  S.deep=ORG.filter(o=>o.fn===deepGrey&&o.k!==3).map(o=>o.sh);   // (where perforating arterioles run)
   const cerebralOutline=crSpline(mirrorHalf([[0,13.3],[34.5,15.2],[54,33.8],[63.8,70],[62.6,100],[49,112.5],[28,109],[13,111.5],[0,113]]),true,1.2);
   // Coronal section at the thalamus. The longitudinal fissure reaches the
   // callosal body. The main sulci have counterparts across the midline,

@@ -50,7 +50,13 @@ const FIELDS=[ // case ('' for Normal), plane, sex, what meets there, x and y in
   ['desmoid-mesentery',1,0,'tumor and trapped fat cells',-49608,821570],['desmoid-mesentery',1,0,'lymphocytes and fat cells',-65507,787408],
   ['fsgs',0,0,'scar and spared loops',-100403,752085],['iga-nephropathy',0,0,'crowded stalk and capillaries',-100420,752090],['diabetic-nephropathy',0,0,'edge of a nodule',-100440,752120],
   ['pign',0,0,'cells in closed loops',-100420,752105],['lupus',0,0,'wire loops and stalks',-100405,752121],
-  ['ain',0,0,'infiltrate and tubules',-103077,753845],['ain',0,0,'infiltrate beside a corpuscle',-103068,753716]];
+  ['ain',0,0,'infiltrate and tubules',-103077,753845],['ain',0,0,'infiltrate beside a corpuscle',-103068,753716],
+  ['',0,0,'arcuate artery and tubules',-99401,734370],['',0,0,'arcuate artery and tubules',-99549,734252],['',0,0,'cortical radial artery and tubules',-98402,715989],
+  ['',0,0,'perforating arteriole and neurons',34593,73153],['',0,0,'perforating arteriole and a fiber bundle',28050,84540],
+  ['nephrosclerosis',0,0,'small tubules in a scar',-107930,757560],['nephrosclerosis',0,0,'small tubules in a scar',-108060,757640],['nephrosclerosis',0,0,'solid glomerulus and collagen',-107865,757640],
+  ['nephrosclerosis',0,0,'capsule over a scar',-109330,757700],['nephrosclerosis',0,0,'capsule over a scar',-109310,757900],['nephrosclerosis',0,0,'wrinkled glomerulus and collagen',-109372,762860],
+  ['crescentic',0,0,'crescent and capsule',-100400,752235],['crescentic',0,0,'infiltrate and tubules',-103000,753800],
+  ['hypertensive-brain',0,0,'wall of a lacune',29950,78620],['hypertensive-heart',0,0,'wide fibers',75676,499874]];
 const N=170,p=0.4,tile=new Uint8ClampedArray(N*N*4);
 function cutNuclei(X,Y){
   API.renderTile(X-N*p/2,Y-N*p/2,p,N,tile);

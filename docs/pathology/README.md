@@ -1197,7 +1197,7 @@ The iliac deposit contains cribriform nests. In the more densely sclerotic [rib 
 
 ## Medical kidney disease
 
-Six glomerular diseases share [one glomerulus of the right kidney](https://www.drdoubleb.com/histosapiens/#case=mcd&finding=glomerulus). Press **MCD**, **FSGS**, **MN**, **IgAN**, **DN**, **PIGN** or **Normal** to change the disease while the same capillary loops stay in view. Each case offers H&E, PAS, Jones silver, the electron microscope (**EM**) and immunofluorescence for IgG, IgA and C3. [Lupus](#systemic-lupus-erythematosus) has the same panel, and [AL amyloidosis](#systemic-al-amyloidosis) has EM beside Congo red.
+Eight glomerular diseases share [one glomerulus of the right kidney](https://www.drdoubleb.com/histosapiens/#case=mcd&finding=glomerulus). Press **MCD**, **FSGS**, **MN**, **IgAN**, **DN**, **PIGN**, **MPGN**, **Crescentic** or **Normal** to change the disease while the same capillary loops stay in view. Each case offers H&E, PAS, Jones silver, the electron microscope (**EM**) and immunofluorescence for IgG, IgA and C3. [Lupus](#systemic-lupus-erythematosus) has the same panel, and [AL amyloidosis](#systemic-al-amyloidosis) has EM beside Congo red.
 
 Read a row of this plate as you would work through a biopsy. Is the tuft normal, scarred or too cellular? Which part has changed, the wall, the mesangium or the lumen? What glows, and where? The last column answers what the others leave open.
 
@@ -1211,6 +1211,8 @@ Read a row of this plate as you would work through a biopsy. Is the tuft normal,
 | [IgA nephropathy](https://www.drdoubleb.com/histosapiens/#case=iga-nephropathy) | More mesangial cells and matrix | IgA in the mesangium | Mesangial deposits |
 | [Diabetic nephropathy](https://www.drdoubleb.com/histosapiens/#case=diabetic-nephropathy) | Nodules, thick walls, hyaline in both arterioles | Faint, linear IgG | A thick membrane without deposits |
 | [Acute postinfectious glomerulonephritis](https://www.drdoubleb.com/histosapiens/#case=pign) | Loops closed by neutrophils and other cells | Coarse, granular C3 | Subepithelial humps |
+| [Membranoproliferative glomerulonephritis](https://www.drdoubleb.com/histosapiens/#case=mpgn) | Lobules full of cells, two black lines on silver | Granular C3 and IgG | Deposits and mesangial cells beneath the endothelium, a second membrane |
+| [Crescentic glomerulonephritis](https://www.drdoubleb.com/histosapiens/#case=crescentic) | Crescents, fibrin, torn loops | Linear IgG in this anti-GBM example | Breaks in the membrane, fibrin, no deposits |
 
 ### From H&E to the electron microscope
 
@@ -1238,9 +1240,17 @@ A loop [away from the scar in FSGS](https://www.drdoubleb.com/histosapiens/#case
 - **Inside the membrane.** In [lupus](https://www.drdoubleb.com/histosapiens/#case=lupus&finding=subendothelial-deposits) a thick band under the endothelium makes the wire loop of H&E.
 - **None.** In [diabetic nephropathy](https://www.drdoubleb.com/histosapiens/#case=diabetic-nephropathy&finding=capillary-wall) the membrane itself is about 900 nm thick. In one group of patients it averaged [779 ± 198 nm](https://pmc.ncbi.nlm.nih.gov/articles/PMC8071659/).
 
+### Tram tracks and crescents
+
+![Normal, crescentic and membranoproliferative glomerulonephritis at the same place in one glomerulus, on H&E, silver, immunofluorescence and under the electron microscope](crescents-and-tram-tracks.webp)
+
+In [MPGN on silver](https://www.drdoubleb.com/histosapiens/#case=mpgn&finding=capillary-loops) two black lines run side by side around the loops. The outer one is the old basement membrane. [EM](https://www.drdoubleb.com/histosapiens/#case=mpgn&finding=capillary-wall) shows what lies inside it: dark deposits, a tongue of a mesangial cell and a thin new membrane beneath the endothelium, which is the inner line. Compare [double contours in a biopsy](https://pmc.ncbi.nlm.nih.gov/articles/PMC7446187/). MPGN is a pattern, so the next step is to look for its cause. Here [C3 and IgG](https://www.drdoubleb.com/histosapiens/#case=mpgn&finding=immunofluorescence) point to immune complexes, as in hepatitis C. C3 on its own would suggest C3 glomerulopathy.
+
+[A cellular crescent](https://www.drdoubleb.com/histosapiens/#case=crescentic&finding=glomerulus) fills part of the urinary space in most glomeruli of the crescentic case. [PAS at low power](https://www.drdoubleb.com/histosapiens/#case=crescentic&finding=cortex) shows how much they vary. Some close the whole circle, some take up one side, and a few glomeruli are spared. Then follow the injury from the wall outwards: [torn loops on silver](https://www.drdoubleb.com/histosapiens/#case=crescentic&finding=ruptured-loops), [a gap in the membrane on EM](https://www.drdoubleb.com/histosapiens/#case=crescentic&finding=membrane-break), [fibrin beside the crescent](https://www.drdoubleb.com/histosapiens/#case=crescentic&finding=crescent) and [red cells in the tubules](https://www.drdoubleb.com/histosapiens/#case=crescentic&finding=red-cell-casts). [Immunofluorescence](https://www.drdoubleb.com/histosapiens/#case=crescentic&finding=immunofluorescence) sorts the causes. A smooth line of IgG means antibodies against the basement membrane. Little or no staining points to ANCA vasculitis, and grains point to immune complexes. [This report](https://pmc.ncbi.nlm.nih.gov/articles/PMC10403643/) has crescents on silver and linear IgG.
+
 ### Nodules and arterioles
 
-[Kimmelstiel–Wilson nodules](https://www.drdoubleb.com/histosapiens/#case=diabetic-nephropathy&finding=glomerulus) are round, hold few nuclei and push open capillaries to their edge. [Silver](https://www.drdoubleb.com/histosapiens/#case=diabetic-nephropathy&finding=nodule) brings out their layers. Compare [a glomerulus full of amyloid](https://www.drdoubleb.com/histosapiens/#case=amyloid&finding=advanced-glomerulus), where the deposits are paler and less regular. At the [vascular pole](https://www.drdoubleb.com/histosapiens/#case=diabetic-nephropathy&finding=arterioles) of the diabetic glomerulus, glassy hyaline thickens both arterioles.
+[Kimmelstiel–Wilson nodules](https://www.drdoubleb.com/histosapiens/#case=diabetic-nephropathy&finding=glomerulus) are round, hold few nuclei and push open capillaries to their edge. [Silver](https://www.drdoubleb.com/histosapiens/#case=diabetic-nephropathy&finding=nodule) brings out their layers. Compare [a glomerulus full of amyloid](https://www.drdoubleb.com/histosapiens/#case=amyloid&finding=advanced-glomerulus), where the deposits are paler and less regular. At the [vascular pole](https://www.drdoubleb.com/histosapiens/#case=diabetic-nephropathy&finding=arterioles) of the diabetic glomerulus, glassy hyaline thickens both arterioles. In [nephrosclerosis](https://www.drdoubleb.com/histosapiens/#case=nephrosclerosis&finding=afferent-arteriole) at the same place it spares the efferent one.
 
 ### Tubules and interstitium
 
@@ -1248,9 +1258,17 @@ A loop [away from the scar in FSGS](https://www.drdoubleb.com/histosapiens/#case
 
 ![Normal cortex, acute tubular injury and acute interstitial nephritis at four matched fields on H&E and PAS](kidney-tubules.webp)
 
+### The arteries of the cortex
+
+Search for **Arcuate artery** or **Cortical radial artery**. Arcuate arteries run along the border of cortex and medulla. Smaller cortical radial (interlobular) arteries run from there towards the capsule, most of them with a vein. Silver and PAS bring out the wavy inner elastic lamina. [Hypertension](#hypertension) thickens the intima inside it.
+
+**Before and after the revision.** The normal cortex had no arteries, and the deep nuclei of the brain had none either. The new vessels take places that were empty of glomeruli and neurons, or that a neuron gives up. Nothing else has moved.
+
+![The renal cortex, an arcuate artery, a cortical radial artery with its vein and an arteriole of the putamen, before the revision above and after it below](renal-arteries.webp)
+
 ### What the model leaves out
 
-Each case shows one typical stage. Membranous nephropathy corresponds to stage II, diabetic nephropathy is nodular, and postinfectious glomerulonephritis is acute. There are no crescents, and none of the tubular atrophy and interstitial fibrosis that carry much of the prognosis in a real biopsy. The cortex has fewer glomeruli than in life. EM covers the glomerular tufts. Arterioles, tubules and all other tissue keep a gray that follows their density on H&E and show no organelles. IgM, C1q, kappa and lambda are missing from this panel. The brightness of the immunofluorescence is illustrative.
+Each case shows one typical stage. Membranous nephropathy corresponds to stage II, diabetic nephropathy is nodular, and postinfectious glomerulonephritis is acute. The crescents are all cellular. A real biopsy often holds fibrous ones as well. Of the glomerular diseases none shows the tubular atrophy and interstitial fibrosis that carry much of the prognosis. [Nephrosclerosis](#hypertension) does. The cortex has fewer glomeruli than in life. EM covers the glomerular tufts. Arterioles, tubules and all other tissue keep a gray that follows their density on H&E and show no organelles. IgM, C1q, kappa and lambda are missing from this panel. The brightness of the immunofluorescence is illustrative.
 
 ## Renal tumors
 
@@ -1416,6 +1434,30 @@ Compare four sites on the coronal slide. The circumflex coronary artery has a sh
 The carotid bulb and infrarenal abdominal aorta show plaques along the length of the vessel. Look for irregular deposits of dark purple calcium in the aortic plaque. The fibrous caps are intact. This example illustrates plaque development without rupture or superimposed thrombosis. For a ruptured cap covered by clot, and the stroke that follows, see [cerebral infarct](#cerebral-infarct).
 
 ![Foam cells, fibrous cap, cholesterol clefts and dystrophic calcification at higher power](athero-detail.webp)
+
+## Hypertension
+
+[The combined case](https://www.drdoubleb.com/histosapiens/#case=hypertension) follows one patient from the heart to the kidney, the brain and the large arteries. [Heart](https://www.drdoubleb.com/histosapiens/#case=hypertensive-heart), [kidney](https://www.drdoubleb.com/histosapiens/#case=nephrosclerosis) and [brain](https://www.drdoubleb.com/histosapiens/#case=hypertensive-brain) are also cases of their own. The plaques come from [atherosclerosis](#atherosclerosis). That remains a separate case, because it has other causes, and many patients have it without high blood pressure.
+
+The lesion that links the organs is a small one. Look for a glassy pink wall around a narrow lumen: [in a scar of the kidney](https://www.drdoubleb.com/histosapiens/#case=nephrosclerosis&finding=scar), [at the vascular pole of a glomerulus](https://www.drdoubleb.com/histosapiens/#case=nephrosclerosis&finding=afferent-arteriole) and [in the putamen](https://www.drdoubleb.com/histosapiens/#case=hypertensive-brain&finding=hyaline-arteriole). Switch to **Normal** at any of them.
+
+### Nephrosclerosis
+
+![Normal kidney above and nephrosclerosis below: the outer cortex, a scar, a solid glomerulus, the vascular pole and an arcuate artery](nephrosclerosis.webp)
+
+[Pale wedges](https://www.drdoubleb.com/histosapiens/#case=nephrosclerosis&finding=subcapsular-scars) beneath the capsule are the scars. The surface dips over each, which makes the whole kidney finely granular. Between them the cortex looks normal. The outer cortex suffers most, as [a study of three levels of the cortex](https://pmc.ncbi.nlm.nih.gov/articles/PMC12859235/) also found.
+
+[Inside a scar](https://www.drdoubleb.com/histosapiens/#case=nephrosclerosis&finding=scar), go through the four compartments. Glomeruli are solid. Tubules are small, and some hold pink casts like the colloid of the thyroid. Collagen and scattered lymphocytes lie between them. Arterioles are hyaline. [PAS](https://www.drdoubleb.com/histosapiens/#case=nephrosclerosis&finding=sclerosed-glomerulus) shows that a solid glomerulus is a shrunken knot of folded membranes in pale collagen, as in [figure 1 of a review of the aging kidney](https://pmc.ncbi.nlm.nih.gov/articles/PMC7595250/). [An earlier stage on silver](https://www.drdoubleb.com/histosapiens/#case=nephrosclerosis&finding=ischemic-glomerulus) has open but wrinkled loops and a thick capsule. [The arcuate artery](https://www.drdoubleb.com/histosapiens/#case=nephrosclerosis&finding=arcuate-artery) explains the shortage of blood: its intima is as thick as its media.
+
+### Heart and brain
+
+![Normal above and hypertension below: the left ventricle, heart muscle, a hemorrhage in the right deep nuclei, a lacune in the left putamen and a perforating arteriole](hypertension.webp)
+
+In the heart the wall of the left ventricle grows from about 15 to about 21 mm in this section, [at the expense of the chamber](https://www.drdoubleb.com/histosapiens/#case=hypertensive-heart&finding=thick-wall). The muscle cells are wider, and [their nuclei](https://www.drdoubleb.com/histosapiens/#case=hypertensive-heart&finding=boxcar-nuclei) are large and squared off. [Collagen](https://www.drdoubleb.com/histosapiens/#case=hypertensive-heart&finding=interstitial-fibrosis) has increased between them. Compare [cardiac amyloidosis](#systemic-al-amyloidosis), in which the walls are thick as well, but the fibers shrink among the deposits.
+
+In the brain look for one lesion on each side. [Blood splits the right putamen](https://www.drdoubleb.com/histosapiens/#case=hypertensive-brain&finding=deep-hemorrhage) and pushes its neighbors aside. [A lacune](https://www.drdoubleb.com/histosapiens/#case=hypertensive-brain&finding=lacune) is left of a small infarct in the left putamen. Hyaline arterioles surround both. [A review of the brain’s arterioles](https://pmc.ncbi.nlm.nih.gov/articles/PMC10350910/) shows lacunes and the vessels beside them, and [a teaching case](https://pmc.ncbi.nlm.nih.gov/articles/PMC11889578/) a hemorrhage in the putamen. The hemorrhage of [amyloid angiopathy](#cerebral-amyloid-angiopathy) lies farther out, beneath the cortex.
+
+The wall thickness is measured with the ventricle as it is drawn, not in diastole. The heart shows no fibrosis around its arteries, because the model has no small arteries within the muscle. Malignant hypertension, with fibrinoid necrosis and onion-skin arterioles, is not shown. Neither are microaneurysms, bleeding into the ventricles, or hemorrhages in the pons and cerebellum.
 
 ## Skin
 

@@ -5,7 +5,7 @@
 //   far           the tuft from far off: eosin, hematoxylin, red cells and name, or null in one that looks normal. mark: how much of each renal
 //                 stain it takes up there (PAS, silver, IgG, IgA, C3). Both are the mean of the near view, as tools/farfine.js measures it.
 //   silver, glow  what silver (and PAS) and immunofluorescence show beyond the common rules
-//   names         the parts, as the slide names them. vessels: hyaline in both arterioles
+//   names         the parts, as the slide names them. vessels: hyaline in both arterioles, or in the afferent one only
 // The electron microscope reads the same T (08gn_em.js).
 function tuftSelect(){
   tfRule=null;
@@ -130,6 +130,62 @@ const TUFT_RULES={
     part:p=>p==='Glomerular capillary'?'Endocapillary hypercellularity':p,
     // Coarse grains along the walls and in the stalks, a starry sky
     glow:(x,y,px,T,F,C,stalk)=>renalStain===4?0:(renalStain===5?1:0.62)*c01(grains(x,y,px,F-0.25,0.75,1.65,2329,0.74)+0.85*stalk*sstep(0.55,0.75,vnoise(x/1.5,y/1.5,2330)))},
+  // Lobules full of cells, and walls split in two by mesangial cells that grow in beneath the endothelium
+  mpgn:{
+    matrix:0.05,split:true,em:{split:true,lumps:0.7},names:{inn:'Double contour',pmn:'Endocapillary hypercellularity',mono:'Endocapillary hypercellularity'},
+    far:()=>[0.307,0.147,0.02,'Membranoproliferative glomerulonephritis'],mark:[0.148,0.088,0.092,0,0.131],
+    lay(T,S,D){
+      T.sick=1;T.gbm=0.34;T.eff=0;
+      for(const q of S)if(q.mes)q.r+=2.0+2.4*D();else{
+        const k=D(),z=D();
+        if(k<0.84)q.inn=0.8+0.9*z;
+        if(k>0.56&&k<0.88)q.fill=FILL.cells;
+        q.r=q.r*0.93+0.4}
+      if(tuftShown(T)){ // the wall of the guided field
+        let b=null,d=1e9;for(const q of S)if(!q.mes){const e=hyp(q.x+68.8,q.y+35.5);if(e<d){d=e;b=q}}
+        b.inn=1.25;b.fill=0;b.held=true;
+        for(const q of S)if(!q.mes&&q!==b&&hyp(q.x-b.x,q.y-b.y)<17)q.held=true}   // so that it stays the same loop
+      for(let a=0;a<S.length;a++){const b=S[a].with;if(b>a){S[b].fill=S[a].fill;S[b].inn=S[a].inn}}
+      tuftSettle(S,T.R*1.025,T.flat,T.pole,26,5.5)},
+    stalk(T,D,x,y,r,add,free){crowd(T,D,x,y,r+0.8,4+floor(2.6*D()),2.5,add,free,1,1.95,inStalk)},
+    loop(T,D,x,y,r,g,add,free){
+      const room=0.6+1.3*T.inn[g];
+      if(T.fill[g]!==FILL.cells)return D()<0.35;
+      for(let k=0,n=mx(1,Math.round(r*r/20));k<n;k++){const pmn=D()<0.3;crowd(T,D,x,y,r-0.6,1,pmn?2.85:2.4,add,free,pmn?4:5,1.9,()=>tfC< -room)}
+      return true},
+    part:p=>p==='Mesangium'?'Mesangial hypercellularity':p==='Glomerular capillary wall'?'Double contour':p,
+    // Granular, along the inner side of the walls and in the stalks. C3 is as strong as IgG or stronger.
+    glow:(x,y,px,T,F,C,stalk)=>renalStain===4?0:(renalStain===5?1:0.68)*c01(1.05*grains(x,y,px,F+0.75,0.62,1.15,2432,0.82)+0.6*stalk*sstep(0.45,0.68,vnoise(x/1.6,y/1.6,2433)))},
+  // Anti-GBM disease: linear IgG, breaks in the membrane, fibrin and crescents
+  crescentic:{
+    matrix:0.02,em:{breaks:true},names:{crescent:'Cellular crescent',fibrin:'Fibrinoid necrosis',scar:'Segmental sclerosis',pmn:'Neutrophil'},
+    spared:(i,j)=>!(i===tfShowI&&j===tfShowJ)&&h2(i,j,2426)<0.2,
+    far(i,j){return this.spared(i,j)?null:[0.232,0.137,0.03,'Crescentic glomerulonephritis']},
+    mark:[0.073,0.039,0.073,0,0.022],
+    lay(T,S,D){
+      if(this.spared(T.i,T.j))return;
+      // Many crescents close the whole circle. The others fill one side and leave the pole alone.
+      const shown=tuftShown(T),k=shown?1:h2(T.i,T.j,2427),z=h2(T.i,T.j,2428);
+      crescentLay(T,S,D,k<0.5?{a:PI*(0.4+1.2*z),half:PI*1.001,t:T.R*(0.40+0.12*D()),base:0.5}:
+        shown?{a:PI*0.5,half:1.60,t:46,base:0}:{a:PI*(0.45+1.1*z),half:1.1+0.7*D(),t:T.R*(0.32+0.14*D()),base:0})},
+    stalk(T,D,x,y,r,add,free){crowd(T,D,x,y,r,1+floor(1.3*D()),2.35,add,free,1,1.9,inStalk);if(D()<0.12)crowd(T,D,x,y,r+2,1,2.8,add,free,4,1.95,inStalk)},
+    after:crescentCells,
+    part:p=>p,
+    // A smooth ribbon of IgG along every membrane, with less C3
+    glow:(x,y,px,T,F)=>renalStain===4?0:renalStain===3?line(abs(F+0.18),0.34,px+0.16):0.42*grains(x,y,px,F+0.15,0.5,0.95,2429,0.7)},
+  // Too little blood reaches some of the glomeruli that are not yet solid (08hns.js). Their loops shrink back and their walls wrinkle.
+  nephrosclerosis:{
+    matrix:0.03,vessels:'afferent',names:{},
+    far:(i,j)=>hnKind(i,j)===1?[0.26,0.10,0.01,'Ischemic glomerulus']:null,mark:[0.16,0.09,0,0,0],
+    lay(T,S,D){
+      if(hnKind(T.i,T.j)!==1)return;
+      T.sick=1;T.gbm=0.5;T.wave=0.36;T.tight=1.5;
+      // Every lobule shrinks towards the hilum by a share of its own.
+      const hub=0.42*T.R,by=[];for(let l=0;l<9;l++)by.push(0.60+0.24*D());
+      for(const q of S)if(!q.held){const k=by[q.l];q.x=hub+(q.x-hub)*k;q.y*=k;q.r*=q.mes?1.0:0.60+0.22*D();q.a*=1.8;q.b*=1.6}
+      tuftSettle(S,T.R*0.95,T.flat,T.pole,9,3.2)},
+    part:p=>p==='Glomerular capillary wall'?'Wrinkled basement membrane':p,
+    glow:()=>0},
   lupus:{
     matrix:0.04,em:{lumps:0.75,tubules:true},names:{inn:'Wire loop',hyaline:'Hyaline pseudothrombus',pmn:'Endocapillary hypercellularity',mono:'Endocapillary hypercellularity'},
     spared:(i,j)=>h2(i,j,1931)>=0.84,
