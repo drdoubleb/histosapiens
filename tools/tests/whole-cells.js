@@ -47,7 +47,10 @@ const FIELDS=[ // case ('' for Normal), plane, sex, what meets there, x and y in
   ['desmoid',1,0,'tumor and trapped fibers',-86247,782768],['desmoid',1,0,'tumor and rectus sheath',-95644,758196],['desmoid',1,0,'fibers that touch',-80057,760905],
   ['desmoid',1,0,'fibers beside a septum',-90728,739318],['desmoid',1,0,'peritoneum and transversalis fascia',-83498,787379],
   ['desmoid-mesentery',1,0,'tumor and islands of smooth muscle',-36340,814460],['desmoid-mesentery',1,0,'vessel beside an island',-35575,813985],['desmoid-mesentery',1,0,'tumor and the outer coat of the ileum',-37858,815950],
-  ['desmoid-mesentery',1,0,'tumor and trapped fat cells',-49608,821570],['desmoid-mesentery',1,0,'lymphocytes and fat cells',-65507,787408]];
+  ['desmoid-mesentery',1,0,'tumor and trapped fat cells',-49608,821570],['desmoid-mesentery',1,0,'lymphocytes and fat cells',-65507,787408],
+  ['fsgs',0,0,'scar and spared loops',-100403,752085],['iga-nephropathy',0,0,'crowded stalk and capillaries',-100420,752090],['diabetic-nephropathy',0,0,'edge of a nodule',-100440,752120],
+  ['pign',0,0,'cells in closed loops',-100420,752105],['lupus',0,0,'wire loops and stalks',-100405,752121],
+  ['ain',0,0,'infiltrate and tubules',-103077,753845],['ain',0,0,'infiltrate beside a corpuscle',-103068,753716]];
 const N=170,p=0.4,tile=new Uint8ClampedArray(N*N*4);
 function cutNuclei(X,Y){
   API.renderTile(X-N*p/2,Y-N*p/2,p,N,tile);
@@ -100,7 +103,9 @@ const LININGS=[
   ['eps',1,0,'mouth of a gland',-28125,849577],['ett',1,0,'mouth of a gland',-22262,853366],['psn',1,0,'mouth of a gland',-24009,851389],['pstt',1,0,'mouth of a gland',-27974,849590],
   ['parathyroid-hyperplasia',0,0,'capillaries',-13212,262455],['cowden',0,0,'side of a polyp',-116962,756566],['tonguescc',1,0,'front of the tumor',-60222,162444],
   ['duodenal-adenoma',0,0,'lip of a tubule',-49043,707020],['psoriasis',0,0,'bone edge at an inflamed joint',328376,958441],['tb',0,0,'cuff of a granuloma',-94105,330200],
-  ['seminoma',0,1,'septum',11420,957480]];
+  ['seminoma',0,1,'septum',11420,957480],
+  ['ati',0,0,'low lining and a cast',-105786,753953],['ati',0,0,'cells around a cast',-104519,757980],['ati',0,0,'vacuolated cells',-105840,757928],
+  ['ain',0,0,'lymphocytes in the lining',-103077,753845],['ain',0,0,'tubules in the infiltrate',-103090,753940]];
 const F=300,f=0.15,fine=new Uint8ClampedArray(F*F*4);
 function straightCuts(X,Y){
   API.renderTile(X-F*f/2,Y-F*f/2,f,F,fine);

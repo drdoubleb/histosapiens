@@ -7,6 +7,18 @@ function stainLibrary(){
       scope:'Only amyloid deposits take up Congo red in this model.'}],
     ['polarized',{name:'Polarized Congo red',label:'Polarized',title:'Congo red under crossed polarizers',
       scope:'Only amyloid birefringence is modeled.'}],
+    ['pas',{name:'PAS',title:'Periodic acid–Schiff with hematoxylin',
+      scope:'Basement membranes, mesangial matrix and the brush border of proximal tubules take up the magenta. Modeled in the kidney.'}],
+    ['silver',{name:'Jones silver',label:'Silver',title:'Jones methenamine silver with hematoxylin and eosin',
+      scope:'Basement membranes and mesangial matrix are black. Immune deposits and amyloid stay unstained. Modeled in the kidney.'}],
+    ['igg',{dark:true,name:'IgG',label:'IgG IF',title:'Immunofluorescence for IgG',
+      scope:'Deposits in the glomeruli glow. A normal glomerulus stays dark.'}],
+    ['iga',{dark:true,name:'IgA',label:'IgA IF',title:'Immunofluorescence for IgA',
+      scope:'Deposits in the glomeruli glow. A normal glomerulus stays dark.'}],
+    ['c3',{dark:true,name:'C3',label:'C3 IF',title:'Immunofluorescence for complement C3',
+      scope:'Deposits in the glomeruli glow. A normal glomerulus stays dark.'}],
+    ['em',{reveals:true,name:'EM',title:'Transmission electron microscopy',
+      scope:'Modeled in the glomeruli. Zoom in to see the capillary wall. Other tissue stays as gray as the light microscope shows it.'}],
     // Keep the original public stain ID on shared gout links.
     ['urate',{name:'Compensated polars',label:'Polars',title:'Compensated polarized light · horizontal slow axis',
       scope:'This simulated preparation preserves crystals. Parallel to the horizontal slow axis, urate appears yellow and calcium pyrophosphate appears blue. Only these crystals show birefringence here.'}],
@@ -196,6 +208,7 @@ const renalPanel=['ck7','cd117','caix','amacr','tfe3'];
 const smallBPanel=['cd20','cd3','cd5','cd23','cyclind1','cd10','bcl2','ki67','pax5'];
 const nodePanel=[...smallBPanel,'cd30','cd15'];
 const hodgkinPanel=['cd20','cd3','pd1','cd30','cd15','pax5','cd10','bcl2','ki67'];
+const kidneyPanel=['pas','silver','em','igg','iga','c3'];
 const histioPanel=['s100','cd1a','langerin','cd163'];
 const pathologies=[],casesById=new Map();
 function register(group){

@@ -103,18 +103,27 @@ function roundUnit(x,y,size,jit,seed,soft){
 
 // A second, broader bend shared by neighbours of a tubule or an acinus.
 function profileUnit(x,y,seed){
+  if(seed===90){bendUnit(x,y);unitBorder(bdX,bdY,56,0.8,90,17);return}
   const d=4.12*secDetail;
   x+=d*speck(x*0.029+18,y*0.029);
   y+=d*speck(y*0.029+42,x*0.029);
-  if(seed===90)roundUnit(x,y,56,0.8,90,17);
-  else roundUnit(x,y,36,0.85,seed,10);
+  roundUnit(x,y,36,0.85,seed,10);
+}
+// Both bends for the cortex of the kidney, in bdX and bdY.
+let bdX=0,bdY=0;
+function bendUnit(x,y){
+  const d=4.12*secDetail,e=2.5*secDetail;
+  x+=d*speck(x*0.029+18,y*0.029);
+  y+=d*speck(y*0.029+42,x*0.029);
+  bdX=x+e*speck(x*0.082,y*0.082);bdY=y+e*speck(x*0.082+57,y*0.082+11)
 }
 
 // A profile in a crowded field. The seed determines ownership only. It can be close to one
 // wall and a very long way from another. Fit the lumen and the nuclear row to the whole outline.
 // A small direct-mapped cache holds recent fits, in local microns, independent of zoom and tile.
 // Key: the lattice (seed fixes size and jitter), both indices and the kind of epithelium.
-// Kind 0 proximal, 1 distal/collecting, 2 serous, 3 mucous, 4 small duct, 5 mucous with a serous cap.
+// Kind 0 proximal, 1 distal/collecting, 2 serous, 3 mucous, 4 small duct, 5 mucous with a serous cap,
+// 10 to 13 the first two in a diseased tubule (08tub.js).
 let profiles=null,profDir=null,profTmp=null;
 let profR=0,profWall=0,profMean=0,profX=0,profY=0;
 function contourRay(k,u,v,x,y){
@@ -222,16 +231,26 @@ function fitProfile(m,seed,kind){
 }
 // For a cortical tubule, retain the offset from the nucleus providing the stain.
 let profDx=0,profDy=0;
+// The point of the section that bendUnit takes to (u,v), in profU and profV.
+let profU=0,profV=0;
+function unbend(u,v){
+  let a=u,b=v;
+  for(let k=0;k<6;k++){bendUnit(a,b);a+=u-bdX;b+=v-bdY}
+  profU=a;profV=b
+}
+// The middle of the nucleus that profileN has found. Its offset is measured along the bend, which stretches it by up to a third. All points of
+// a nucleus lead to the same middle.
+function profileSpot(x,y){bendUnit(x,y);unbend(bdX-profDx,bdY-profDy)}
 function profileN(seed,kind,px){
   if(!profiles){
     profiles=new Float32Array(128*PRLEN);profDir=new Float64Array(16);profTmp=new Float64Array(64);
     for(let i=0;i<16;i++)profDir[i]=cos(TAU*i/16);
   }
   const m=((vI+vJ*17)&127)*PRLEN,p=profiles;
-  if(p[m]!==seed||p[m+1]!==vI||p[m+2]!==vJ||p[m+3]!==kind)fitProfile(m,seed,kind);
+  if(p[m]!==seed||p[m+1]!==vI||p[m+2]!==vJ||p[m+3]!==kind){if(kind>9)tubFit(m,seed,kind);else fitProfile(m,seed,kind)}
   const x=vDx-p[m+4],y=vDy-p[m+5];
   profX=x;profY=y;profR=hyp(x,y);profMean=p[m+6];
-  if(kind<2||kind===4){
+  if(kind<2||kind===4||kind>9){
     const a=atan2(y,x)*16/TAU,j=floor(a);
     profWall=mix(p[m+8+(j&15)],p[m+8+((j+1)&15)],a-j);
   }

@@ -2,8 +2,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{ROOT,engine,stops,rng}=require('../lib');
 const read=f=>fs.readFileSync(path.join(ROOT,'src/viewer',f),'utf8'),json=f=>JSON.parse(read(f));
 const fold=new Function('return '+read('atlas.js').match(/function fold\(s\)\{[\s\S]*?\n\}/)[0])();
-const {questionBank,answerChoices,suggestNames,questionHints,quizRound,pickable,siteName,quizStains,aimPoints,aimed}=
-  new Function(read('questions.js')+';return {questionBank,answerChoices,suggestNames,questionHints,quizRound,pickable,siteName,quizStains,aimPoints,aimed}')();
+const {questionBank,answerChoices,suggestNames,questionHints,quizRound,pickable,siteName,quizStains,aimPoints,aimScale,aimed}=
+  new Function(read('questions.js')+';return {questionBank,answerChoices,suggestNames,questionHints,quizRound,pickable,siteName,quizStains,aimPoints,aimScale,aimed}')();
 const E=engine(),cases=E.pathologies,data=json('quiz.json');
 const {questions,names}=questionBank(cases,stops(),json('landmarks.json'),data,fold);
 // Safari before 16.4 refuses a whole script over one lookbehind, and the slide with it.
@@ -84,7 +84,7 @@ for(const q of questions){
     assert.doesNotMatch(q.clue,/\b(?:on the (?:left|right)|at the (?:top|bottom|center|upper|lower)|the ring)\b/i,at+' has a clue for another field: '+q.clue);
     for(const sx of (f.sex??q.sex)===undefined?[0,1]:[f.sex??q.sex]){
       E.setPlane(f.pl|0);E.setSex(sx?1:0);E.setPathology(q.c?.id||'');E.setStain(stain);
-      const label=(u,v)=>{const r=E.identify(u,v,.5);return [r.organ,r.part]},spot=label(x,y),parts=q.parts||[spot[1]||spot[0]];
+      const label=(u,v)=>{const r=E.identify(u,v,aimScale(f));return [r.organ,r.part]},spot=label(x,y),parts=q.parts||[spot[1]||spot[0]];
       assert.ok(aimed([spot],parts),at+' has its spot on '+spot.join(' / ')+', not on '+parts.join(' or '));
       if(f.view)assert.ok(Math.abs(f.view[0]*1000-x)<f.w*.45&&Math.abs(f.view[1]*1000-y)<f.w*.35,at+' lies outside its field');
       // In a field that it fills, any click would do. Once is enough where both anatomies share it.
@@ -125,12 +125,13 @@ for(const q of questions){
         assert.doesNotMatch(text,/\b(?:Switch|Select|Choose|Change) (?!to Normal)/i,at+' has a hint that leads to another case or stain: '+text)
       }
     }else{
-      E.setPathology('');
+      E.setPathology('');E.setStain(f.stain||'');
       for(const sx of f.sex===undefined?[0,1]:[f.sex]){
         E.setSex(sx);
-        const {organ,part}=E.identify(f.x*1000,f.y*1000,.5);
+        const {organ,part}=E.identify(f.x*1000,f.y*1000,aimScale(f));
         if(q.ring)assert.ok(f.tissue&&[organ,part].includes(f.tissue),at+' should have its ring on '+f.tissue+', not '+organ+' / '+part)
       }
+      E.setStain('');
     }
   }
   if(q.c){
@@ -175,6 +176,10 @@ for(const formats of [new Set(['name']),new Set(['find'])]){
   const few=pickable(questions,{level:'student',kinds:new Set(['pathology']),formats,areas:new Set(['Oral cavity'])}),round=quizRound(few,new Map(),10,rng(1));
   assert.equal(round.length,new Set(few.map(q=>q.name)).size);assert.ok(round.every(q=>formats.has(q.format)));
   assert.equal(quizRound(pickable(questions,{level:'resident',kinds:both,formats,areas:new Set()}),new Map(),10,rng(2)).length,10)
+}
+{ // Two dozen questions that share answers can still make ten, in whatever order they come.
+  const small=pickable(questions,{level:'resident',kinds:new Set(['pathology']),formats:new Set(['name','find']),areas:new Set(['Oral cavity','Breast'])});
+  for(let i=1;i<=60;i++)assert.equal(quizRound(small,new Map(),10,rng(i)).length,10,'a round from a small pool')
 }
 
 const count=(kind,format)=>questions.filter(q=>q.kind===kind&&q.format===format).length;

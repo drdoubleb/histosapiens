@@ -80,15 +80,21 @@ assert.equal(usual({view:{...view,path:'lupus',normal:true}}),'','normal tissue 
 const inCase={...view,path:'lupus',stain:''},own=questionFor({view:inCase,ask:'here'}),other=questionFor({view:inCase,ask:'name:Gout'});
 assert.deepEqual([usual({view:inCase}),usual({view}),own.name,!!own.history,other.name,!!other.history,other.c.id],['here','','Lupus nephritis',true,'Gout',false,'lupus']);
 
-// Views keep their place to a micrometer and their width to half a percent.
+// Views keep their place to a micrometer and their width to half a percent. Under the electron microscope a nanometer counts.
 const rnd=rng(11);
 for(let i=0;i<4000;i++){
   const c=rnd()<.6?cases[Math.floor(rnd()*cases.length)]:null,stain=c?.stains&&rnd()<.6?c.stains[Math.floor(rnd()*c.stains.length)]:'';
-  const v={x:rnd()*640-300,y:rnd()*1770-5,w:10**(1.2+rnd()*5.2),pl:Math.floor(rnd()*3),sex:rnd()<.5?1:0,path:c?.id||'',stain,...c&&rnd()<.3?{normal:true}:{}};
-  const text=writeTour([{view:v}]),{list,gone}=readTour(text),r=list[0]?.view;assert.equal(gone,0,text);assert.match(text,/^1[2-9A-HJ-NP-Z]{12,20}$/);
-  assert.ok(Math.abs(r.x-v.x)<.0004&&Math.abs(r.y-v.y)<.0004&&Math.abs(r.w/v.w-1)<.005,JSON.stringify([v,r]));
+  const fine=stain==='em',v={x:rnd()*640-300,y:rnd()*1770-5,w:10**(fine?rnd()*6.4-.3:1.2+rnd()*5.2),pl:Math.floor(rnd()*3),sex:rnd()<.5?1:0,path:c?.id||'',stain,...c&&rnd()<.3?{normal:true}:{}};
+  const text=writeTour([{view:v}]),{list,gone}=readTour(text),r=list[0]?.view;assert.equal(gone,0,text);assert.match(text,/^1[2-9A-HJ-NP-Z]{12,24}$/);
+  const near=fine?1.6e-6:.0004;assert.ok(Math.abs(r.x-v.x)<near&&Math.abs(r.y-v.y)<near&&Math.abs(r.w/v.w-1)<.005,JSON.stringify([v,r]));
   assert.deepEqual([r.pl,r.sex,r.path||'',r.stain||'',!!r.normal],[v.pl,v.sex,v.path,v.stain,!!v.normal]);
   assert.equal(writeTour([{view:r}]),text,'a view changes when its link is shared again')
+}
+// The normal glomerulus on EM: the tour stop is normal tissue, and so is a view of it beside a case.
+{
+  const at='t/filtration-barrier',beside={x:-100.4297,y:752.0986,w:6,pl:0,sex:0,path:'mcd',stain:'em',normal:true};
+  assert.deepEqual([placeOf({at}).c,first(at),stopsFor({at})[0].normal,stopsFor({at})[0].stain],[null,'Name it: Glomerular basement membrane',true,'em']);
+  assert.deepEqual([placeOf({view:beside}).c,placeOf({view:beside}).field.stain,placeOf({view:{...beside,stain:'pas'}}).field.stain],[null,'em',''])
 }
 // Whole lists. What has gone is left out and counted, and damage does no harm.
 const list=['t/glomerulus','lupus/wire-loops','vhl','amyloid/congo-red-glomerulus'].filter(at=>placeOf({at})).map(at=>({at}));list.splice(2,0,{view:inCase});

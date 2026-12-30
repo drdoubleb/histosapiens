@@ -11,7 +11,7 @@ register([
           {at:'target-cell',find:'a target cell',clue:'Look for a red center inside a pale ring.',core:true},
           {at:'howell-jolly',find:'a Howell–Jolly body',reach:2,w:62,clue:'Look for a single round, dark dot in a red cell.',core:true}]},
       {answer:'Renal papillary necrosis',clue:'A broken red rim separates the pale, dead tip on the right from viable medulla on the left.',tells:'papilla necrotic',
-       ask:['papillary-necrosis','ghost-ducts'],wrong:['Acute tubular injury','Acute pyelonephritis','Renal infarct','Myeloma cast nephropathy'],area:'Urinary',core:true,
+       ask:['papillary-necrosis','ghost-ducts'],wrong:['ati','Acute pyelonephritis','Renal infarct','Myeloma cast nephropathy'],area:'Urinary',core:true,
         stains:[],
         history:'A 22-year-old man has flank pain and passes blood and bits of tissue in his urine.'},
       {answer:'Renal medullary carcinoma',ask:['reticular-growth','ini1-loss'],wrong:['uc-pelvis','rcc','prcc','chromophobe'],area:'Urinary',

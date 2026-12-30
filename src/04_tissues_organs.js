@@ -367,86 +367,14 @@ function kjQ(o,x,y,dep){ // cortex-medulla junction: how far (um) a point lies o
   return 0.5*(q+col+sqrt((q-col)*(q-col)+6e5));
 }
 const RCE=0.735,RCH=0.09,RME=0.16,RMH=0.068,RMR=0.082;   // cortex and medulla from far off: the mean colour of their tubules at high power
-// Each section has its own obliquity and cuts a different group of lobules.
-// Cache the current corpuscle. Coordinates run from the centre towards the
-// vascular pole and across it, in µm. Compress the transverse axis in oblique cuts.
-const glLobes=new Float64Array(21);
-let glI=1e9,glJ=1e9,glC=0,glS=0,glFlat=1,glCount=0,glPitch=0;
-function glomShape(i,j,r,h){
+const RCM=[0.062,0.025],RMM=[0.038,0.030];   // the same for the magenta of PAS and the black of silver
+// Cache the current corpuscle. Coordinates run from its center towards the vascular pole and across it, in um. The transverse axis is compressed
+// in an oblique cut. The tuft itself is laid out in 04b_tissues_tuft.js.
+let glI=1e9,glJ=1e9,glC=0,glS=0,glFlat=1;
+function glomShape(i,j,h){
   if(i===glI&&j===glJ)return;
   glI=i;glJ=j;glC=cos(h*50);glS=sin(h*50);
-  glFlat=1+0.24*h2(i,j,89);
-  glPitch=14.7+2.1*h2(i,j,87);
-  glCount=4+floor(h2(i,j,86)*4);
-  for(let a=0;a<glCount;a++){
-    const th=TAU*(a+0.42*(h2(i+a,j,131)-0.5))/glCount;
-    const size=r*(0.356+0.121*h2(i+a,j,132)+0.026*(6-glCount));
-    const d=r*(0.848+0.106*h2(i+a,j,133))-size;
-    glLobes[a*3]=cos(th)*d;glLobes[a*3+1]=sin(th)*d;glLobes[a*3+2]=size}}
-function tuftRim(dx,dy,r){
-  dy*=glFlat;
-  let d=hyp(dx,dy)-r*0.49;
-  for(let k=0;k<glCount*3;k+=3)
-    d=sMin(d,hyp(dx-glLobes[k],dy-glLobes[k+1])-glLobes[k+2],5.6);
-  return 3.8*speck(dx/13+glI,dy/13+glJ)-d}
-// Each capillary has an irregular lumen and a curved, eosinophilic wall. One axis
-// is normal to the wall where a nucleus projects from the endothelium. Some have
-// a larger, paler nucleus outside it. Short groups of mesangial cells occupy the
-// solid regions between the loops. The readout identifies the compartment on H&E.
-function tuftLoops(x,y,px,r,pole,u,v){
-  const w=det(px,1.25,9);
-  const nephritis=pathOn('lupus')&&h2(glI,glJ,1931)<0.84;
-  const amy=pathOn('amyloid');
-  if(!w){
-    if(nephritis)return lupusTuft(x,y,px,w);
-    if(amy)return amyKidneyTuft(x,y,px,w);
-    oE+=0.395;oH+=0.15;oR+=0.038;return}
-  // Warp the lattice gently so adjacent loops curve together. Keep each profile
-  // within its own cell. Near Bowman's space, measure clearance at its centre.
-  const tx=3.9*speck(x/25,y/26),ty=4.2*speck(x/26,y/25+42);
-  voro(x+tx,y+ty,glPitch,0.58,85);
-  const a=vI,b=vJ,h=h2(a,b,86),f=h2(a,b,87),ang=h*TAU,c=cos(ang),s=sin(ang);
-  const X=vDx*c+vDy*s,Y=vDy*c-vDx*s;
-  // Locate the centre in the same frame as the lobules, so a cleft
-  // cannot pass through the middle of a capillary or a mesangial nucleus.
-  let dx=vDx,dy=vDy;
-  if(amy){
-    // Anchor each loop in tissue coordinates. A moving estimate of the
-    // centre would split cells at the margin of a deposit.
-    const cx=x+tx-vDx,cy=y+ty-vDy;
-    dx=x-cx+3.9*speck(cx/25,cy/26);dy=y-cy+4.2*speck(cx/26,cy/25+42)
-  }
-  const U=u-dx*glC-dy*glS,V=v-dy*glC+dx*glS;
-  let room=glPitch*cellInr(a,b,1,0.58,85)-0.22;
-  if(hyp(U,V*glFlat)>r*0.49-11)room=mn(room,tuftRim(U,V,r)*0.74-0.44);
-  if(pole&&U>r-40&&abs(V)<44){
-    room=mn(room,hyp(mn(U-r+12,0),abs(V)-13)-(V>0?13.2:10.4));
-    room=mn(room,hyp(mn(U-r+9,0),V)-8)}
-  const mes=speck(a*0.65,b*0.65),z=h2(a,b,88);
-  if(nephritis)return lupusTuft(x,y,px,w,X,Y,room,a,b,mes,f,z);
-  if(amy)return amyKidneyTuft(x,y,px,w,X,Y,room,a,b,mes,f,z,
-    amyKidneyField(x,y,r,u,v),amyKidneyField(x-dx,y-dy,r,U,V));
-  let E=0.46+0.09*mes,H=0.063,N=0,red=0;
-  if(room>4.35&&mes+0.46*z>0.02){
-    const A=mn(room,5.5+2.46*f)-0.62,B=A*(0.62+0.35*z);
-    const d=(1-hyp(X/A,Y/B))*B+0.37*speck(x*0.35,y*0.35);
-    const lumen=aa(d,px+0.54),wall=line(abs(d+0.28),0.46,px+0.44);
-    if(f<0.70){ // Tangential, on the luminal side of the wall.
-      N=nucl(X,Y-B+0.97,mn(3.35,A*0.79),1.51+0.4*z,1,0,px,1.79,0.25);
-    }else if(room>5.65){ // Rounded nucleus on the abluminal side.
-      N=nucl(X,Y-room+2.53,3.12,2.48,1,0,px,1.78,0.52)}
-    const open=lumen*(1-c01(N*1.4));
-    if(open>0&&h2(a,b,91)<0.42&&B>3.4)red=1.42*open*redCut(X+(h-0.5)*(A-3.8),Y+0.86,px,mn(3.35,B-0.9),hi(a,b,92),0.93);
-    E+=0.46*wall-0.404*open;H+=0.039*wall-0.05*open;
-    if(px<3&&open>0.5)gLab='Glomerular capillary';
-  }else if(room>2.4){
-    const pair=room>6.6&&z<0.31;
-    const radius=mn(room,2.85+0.58*z);
-    N=nucl(pair?abs(X)-3.43:X,Y,radius,radius*(0.72+0.23*f),1,0,px,1.98,0.31);
-    E+=0.065;H+=0.034;
-    if(px<3&&vF<room)gLab='Mesangium'}
-  oE+=mix(0.395,E,w);oH+=mix(0.15,H+N,w);oR+=mix(0.038,red,w);
-}
+  glFlat=1+0.24*h2(i,j,89)}
 // A section through the vascular pole cuts both arterioles and the returning
 // tubule. Measure the distance to either vessel and the distal tubule in a frame
 // pointing out of the tuft. The three profiles leave room for the lacis cells.
@@ -469,6 +397,10 @@ function glomPole(x,y,px,u,v,seed){
   const aff=v>0,R=aff?12.6:9.8,rad=aff?7.2:5.4;
   const dx=u+12,dy=abs(v)-13,t=0.96*dx+0.28*dy,h=dy*0.96-dx*0.28;
   const r=hyp(h,t<0?t:t>24?t-24:0);
+  // The inner end of either arteriole opens into the first capillary of the tuft.
+  if(t<4&&r>rad&&r<R){
+    tuftField(tfT,u+tfT.R,v);
+    if(tfC< -0.5)return r-R+99}
   if(r<R){
     gLab=aff?'Afferent arteriole':'Efferent arteriole';
     const wall=aa(r-rad,px);
@@ -479,12 +411,21 @@ function glomPole(x,y,px,u,v,seed){
     // Walk the circumference of the rounded profile by arc length.
     const len=48+TAU*R,arc=t<0?48+R*(TAU+atan2(t,h)):t>24?24+R*atan2(t-24,h):h>0?t:48+PI*R-t;
     const n=aff?15:11,m=n*arc/len,j=floor(m),gran=aff&&j>=7&&j<=10;
+    nM=0;
     const hn=w?wallShare(m+n,n,len/n,r-(rad+R)*0.5,gran?0.3:0.6,gran?2.8:3.5,gran?2.24:1.37,px,1.8,0.34,seed+(aff?3:5),0.94):0;
     oE+=0.05+(0.56+0.16*w*speck(x,y))*wall;
     oH+=0.055*wall+mix((gran?0.25:0.14)*wall,hn,w);
     // Native control for the angiomyolipoma panel. Spare the luminal edge and nuclei.
+    if(renalStain&&renalStain<3)oMarker=mx(line(abs(r-rad-0.3),0.35,px+0.3)*0.9,mx(line(abs(r-R+0.35),0.3,px+0.3)*0.8,wall*0.24))*(1-nM);
     if(stainMode==='sma')oMarker=aa(r-rad-0.74,px)*(w?mix(0.67,0.88*(1-nM),w):0.67)*(gran?0.48:1);
     if(gran&&r>rad&&px<4)gLab='Juxtaglomerular cells';
+    if(tfRule&&tfRule.vessels){
+      // Glassy hyaline in the wall. It narrows the lumen from one side and takes the place of muscle cells.
+      const t=0.5+0.5*sin(TAU*arc/len+seed*1.7),c=aa(mn(r-rad+2.3*sstep(0.3,0.85,t),R-1.1-r),px+0.2)*sstep(0.12,0.4,t)*det(px,4,14);
+      if(c>0){
+        oE=mix(oE,1.06,c);oH=mix(oH,0.03,c);oR*=1-c;
+        if(renalStain&&renalStain<3)oMarker=mix(oMarker,renalStain===1?0.82:0.10,c);
+        if(c>0.5)gLab='Hyalinosis of the arteriole'}}
     if(pathOn('amyloid')){
       const q=amyKidneyGrade(glI,glJ),d=rad+(R-rad)*mx(0,0.58-0.55*q+0.31*sin(2*TAU*arc/len+seed));
       const deposit=aa(r-d,px)*(1-c01(1.54*hn*w));
@@ -512,8 +453,10 @@ function urinaryPole(x,y,px,u,v,cap,seed){
   if(outside>0)return d-rad;
   if(cap<-2.5||d>rad+8)return 1e6;
   const rim=1.46*speck(x*0.135,y*0.135)+1.69*speck(x*0.68,y*0.68)*secFibre;
-  const apex=sMin(cap+2.5,d-11.4+t*(2.46+rim),13);
-  const brush=sstep(0,11,u),cell=aa(apex,px+0.7+2*brush);
+  // Acute tubular injury flattens this lining like that of the other proximal tubules.
+  const sick=tubMode===1?t*sstep(0.12,0.7,tubLoad(x,y)):0;
+  const apex=sMin(cap+2.5,mix(d-11.4+t*(2.46+rim),d-rad+4.4+0.6*rim*(1-secFibre),sick),13);
+  const brush=sstep(0,11,u)*(1-sick),cell=aa(apex,px+0.7+2*brush)*(1-0.32*sick);
   const basal=line(abs(outside+0.64),0.55,px+0.63);
   let hn=0;
   if(px<5){
@@ -522,25 +465,27 @@ function urinaryPole(x,y,px,u,v,cap,seed){
     const a=arc/11.4,k=floor(a),f=h2(k,seed,135);
     const mid=(k+0.5)*11.4;
     if(mid>7-len&&mid<PI*17+len-7)
-      hn=nucl(arc-mid,d-16.7-2*(f-0.5),3.33,2.95,1,0,px,1.79,0.39)}
+      hn=f<0.25*sick?0:nucl(arc-mid,d-mix(16.7+2*(f-0.5),rad-2.3,sick),3.33,mix(2.95,1.5,sick),1,0,px,1.79,0.39)}
   oE+=0.036+(0.53+brush*(0.57+0.17*speck(x/8,y/8)))*cell+0.27*basal;
   oE+=0.28*line(abs(apex+0.97),1.65,px+1.44)*secFibre*brush;
   oH+=0.039*cell+mix(0.089*cell,hn,det(px,1.5,5));
   if(tubuleStain)oMarker=renalTubuleDAB(x,y,px,true,false,cell*brush,hn,0.52);
+  // PAS shows the brush border as well as the basement membrane, silver only the membrane.
+  if(renalStain&&renalStain<3)oMarker=mx(basal,renalStain===1?0.62*brush*line(abs(apex+0.3),1.25,px+0.8)*mix(0.7,1,secFibre):0);
   gLab=u<14?'Urinary pole':'Proximal tubule';
   return -1}
 // A fitted profile beside a corpuscle may lose part of its wall to either
 // pole. Keep a nucleus only if the whole nucleus fits at its own centre.
-function besideGlom(x,y,r,pole,urinary,seed){
+function besideGlom(x,y,r,pole,urinary,seed,more=0){ // more: further clearance, um
   const u=x*glC+y*glS,v=y*glC-x*glS;
-  if(hyp(u,v*glFlat)<r+12-secDetail*(4+3.8*speck(x*0.029+27,y*0.029)))return false;
+  if(hyp(u,v*glFlat)<r+12+more-secDetail*(4+3.8*speck(x*0.029+27,y*0.029)))return false;
   if(urinary&&u<0){
     const m=-u-r,b=(h2(seed,3,130)-0.5)*30*sstep(0,61,m);
-    if(hyp(mx(m-46-7*h2(seed,7,131),0),v-b)<31.5)return false}
+    if(hyp(mx(m-46-7*h2(seed,7,131),0),v-b)<31.5+more)return false}
   if(pole&&u>0){
-    if(hyp(u-r-42,v+1)<28.6)return false;
+    if(hyp(u-r-42,v+1)<28.6+more)return false;
     const dx=u-r+12,dy=abs(v)-13,t=0.96*dx+0.28*dy;
-    if(hyp(dy*0.96-dx*0.28,t<0?t:t>24?t-24:0)<(v>0?17.1:14.3))return false}
+    if(hyp(dy*0.96-dx*0.28,t<0?t:t>24?t-24:0)<(v>0?17.1:14.3)+more)return false}
   return true}
 // The inner border of the parenchyma follows the fat of the renal sinus, the wall
 // of the pelvis and calyx, and the ureter as it leaves over the lower lip of the
@@ -560,7 +505,7 @@ function renalInner(o,x,y){
 }
 function renalCortex(x,y,px,o,dep,jz){ // jz: near the medulla; a tubule or glomerulus then belongs to the cortex only if its own centre does (returns false otherwise)
   gLab='Renal cortex';
-  if(px>150){oE+=RCE;oH+=RCH;if(tubuleStain)oMarker=renalCortexMean();return}
+  if(px>150){oE+=RCE;oH+=RCH;if(tubMode)tubFar(x,y);if(tubuleStain)oMarker=renalCortexMean();else if(renalStain&&renalStain<3)oMarker=RCM[renalStain-1];return}
   voro(x,y,650,0.85,80);
   const gi=vI,gj=vJ,gh=h2(gi,gj,81),gDx=vDx,gDy=vDy;
   let r=vF,R=0,pole=false,urinary=false,u=0,v=0,pb=1e6;
@@ -569,7 +514,7 @@ function renalCortex(x,y,px,o,dep,jz){ // jz: near the medulla; a tubule or glom
     R=mn(86+24*h2(gi,gj,82)-20*sstep(0.35,0,h2(gi,gj,85)),reach-14);
     if(R<62||rnEdge<400&&renalInner(o,x-gDx,y-gDy)<R+62||jz&&kjQ(o,x-gDx,y-gDy)<R+40||dep<400&&-sdf(o.sh,(x-gDx)/1000,(y-gDy)/1000)*1000<R+90)R=0;
     if(R&&r<R+110){
-      glomShape(gi,gj,R,gh);
+      glomShape(gi,gj,gh);
       u=gDx*glC+gDy*glS;v=gDy*glC-gDx*glS;
       r=hyp(u,v*glFlat);
       // Most sections miss one or both poles. Keep either only if the
@@ -580,7 +525,7 @@ function renalCortex(x,y,px,o,dep,jz){ // jz: near the medulla; a tubule or glom
         urinary=reach>R+89&&(z<0.055||z>0.79);
         if((pole||urinary)&&(dep<540&&-sdf(o.sh,(x-gDx)/1000,(y-gDy)/1000)*1000<=R+200||
             dep>=5900&&kjQ(o,x-gDx,y-gDy)<=R+190))pole=urinary=false;
-        if(pole&&u>R-28&&abs(v)<38){pb=glomPole(x,y,px,u-R,v,gi*5+gj);if(pb<0)return}
+        if(pole&&u>R-28&&abs(v)<38){tuftAt(gi,gj,R,gh,pole);pb=glomPole(x,y,px,u-R,v,gi*5+gj);if(pb<0)return}
       }}}
   const r0=R;
   if(secDetail&&R>0&&r<R+110)R-=secDetail*(4+3.8*speck(gDx*0.029+27,gDy*0.029));
@@ -589,21 +534,17 @@ function renalCortex(x,y,px,o,dep,jz){ // jz: near the medulla; a tubule or glom
     if(pb<0)return}
   if(R>0&&r<R+8){const th=atan2(gDy,gDx);
     if(px>22){
-      const c=aa(R-r,px),sp=line(abs(r-(R+3)),2.5,px);
-      const sle=pathOn('lupus')&&h2(gi,gj,1931)<0.84;
-      oE+=mix(RCE,sle?0.35:0.37,c)*(1-0.8*sp);oH+=mix(RCH,sle?0.18:0.148,c)*(1-sp);
-      if(sle)oY+=0.015*c;else oR+=0.04*c;
-      gLab=sle?'Proliferative lupus nephritis':'Glomerulus';
-      if(pathOn('amyloid')){
-        gLab='Amyloid · glomerular deposits';
-        amyloidDeposit(x,y,px,c*(0.03+0.55*amyKidneyGrade(gi,gj)))
-      }
+      const c=aa(0.95*r0-r,px),sp=c01(aa(R+5.5-r,px)-c);
+      if(renalStain&&renalStain<3)oMarker=(1-c-sp)*RCM[renalStain-1];
+      tuftFar(x,y,px,gi,gj,'Glomerulus',c,1,RCE*(1-c-sp)+0.02*sp,RCH*(1-c-sp));
       return}
     if(r>R+5.5){gLab="Bowman's capsule";oE+=0.6;oH+=0.15;const n=16,t=(th/TAU+0.5)*n,k=floor(t),f=t-k-0.5;
-      if(h2(k,gi*5+gj,83)<0.6)oH+=nucl(f*TAU/n*r,r-(R+6.8),4,1,1,0,px,1.9,0.2);return}
-    if(tuftRim(u,v,r0)<0){gLab='Urinary space';oE+=0.02;return}
+      if(renalStain&&renalStain<3)oMarker=line(abs(r-(R+7.55)),0.52,px+0.25);
+      if(h2(k,gi*5+gj,83)<0.6){oH+=nucl(f*TAU/n*r,r-(R+6.8),4,1,1,0,px,1.9,0.2);oMarker*=1-0.5*nM}return}
     gLab='Glomerular tuft';
+    if(px<9)tuftAt(gi,gj,r0,gh,pole);
     tuftLoops(x,y,px,r0,pole,u,v);return}
+  if(tubMode&&secDetail)return sickCortex(x,y,px,o,dep,jz,R,r,r0,pole,urinary,pb,gDx,gDy,gi*5+gj);
   if(secDetail)profileUnit(x,y,90);else voroB(x,y,56,0.8,90);
   const b0=vB,ti=vI,tj=vJ,tdx=vDx,tdy=vDy,tt=h2(ti,tj,93),w=det(px,1.5,5);
   if(jz){
@@ -623,7 +564,7 @@ function renalCortex(x,y,px,o,dep,jz){ // jz: near the medulla; a tubule or glom
       gLab=prox?'Proximal tubule':tt<0.9?'Distal tubule':'Collecting duct';
       const f=h2(ti,tj,94);
       let hn=profileN(90,prox?0:1,px);
-      if(hn&&R&&(r<r0+23||pb<12)&&!besideGlom(gDx-profDx,gDy-profDy,r0,pole,urinary,gi*5+gj))hn=0;
+      if(hn&&R&&(r<r0+23||pb<12)){profileSpot(x,y);if(!besideGlom(gDx-x+profU,gDy-y+profV,r0,pole,urinary,gi*5+gj))hn=0}
       // Short cuts through the brush border can be nearly closed. Distal lumens are clearer.
       // Carry the shape of the section into the opening. Protect the wall by the capsule.
       const radius=(prox?0.188+0.268*f:0.403+0.195*f)*profMean+(profWall-profMean)*(prox?0.641:0.762);
@@ -636,6 +577,7 @@ function renalCortex(x,y,px,o,dep,jz){ // jz: near the medulla; a tubule or glom
       e=0.055+ap*((prox?1.102:0.727)+0.22*tint+0.137*(f-0.5)+grain*secFibre)+0.28*basal;
       if(prox)e+=0.24*line(abs(apex+0.68*brush+0.91),1.65,px+1.44)*secFibre;
       if(tubuleStain)oMarker=renalTubuleDAB(x,y,px,prox,tt>=0.9,ap,hn,f);
+      else if(renalStain&&renalStain<3)oMarker=mx(basal,prox&&renalStain===1?0.62*line(abs(apex+0.68*brush+0.2),1.25,px+0.8)*mix(0.7,1,secFibre):0);
       h=0.012+ap*(0.025+0.057*basal)+mix(0.072*ap,hn*sstep(-2.85,0.45,apex),w)*sstep(0.92,2.04,b);
     }else gLab='Interstitium';
     if(px<4&&b0<9.5&&b===vBS){
@@ -674,11 +616,13 @@ function renalCortex(x,y,px,o,dep,jz){ // jz: near the medulla; a tubule or glom
       if(stainMode==='lambda')oMarker=0.68*cast*wl;
       if(cast>0.47)gLab='Myeloma · fractured cast'
     }else if(rr<rl)E=0.02;else{E=0.6;H=0.04+0.08}}
+  if(renalStain&&renalStain<3)oMarker=RCM[renalStain-1];
   if(tubuleStain){
     const signal=b<1.1?0:renalTubuleDAB(x,y,px,tt<0.66,tt>=0.9,c01(E/(tt<0.66?1:0.6)),0,h2(ti,tj,94));
     oMarker=mix(renalCortexMean(),signal,wl)
   }
   oE+=mix(RCE,E,wl);oH+=mix(RCH,H,wl);
+  if(tubMode)tubFar(x,y)
 }
 // Long sections share the same moving boundary with the next tubule. Select the strip
 // after displacing its edges so a bend cannot cut off a nucleus on the neighbouring strip.
@@ -825,6 +769,7 @@ function medSection(x,y,px,u,v,sc,pk,congestion){
   oH+=0.03*(1-base*(1-cell))+mix((narrow?0.07:0.092)*base*cell,hn,det(px,1.75,5));
   // Medullary epithelium and endothelium are internal nuclear controls
   // in both views. The red cells in the vasa recta have no nuclei.
+  if(renalStain&&renalStain<3)oMarker=mix(RMM[renalStain-1],line(abs(d-im),0.42,px+0.4)*(narrow?0.62:1)*(1-0.6*(hn?nM:0)),det(px,2,12));
   if(stainMode==='ini1')ini1Control(hn?0.97*nM:0,(narrow?0.068:0.105)*base*cell,det(px,1.75,5));
   if(ductStain&&ty<0.35)oMarker=renalTubuleDAB(x,y,px,false,true,base*cell,hn,0.56+0.34*t);
   if(ty<0.35&&cell<1&&pathOn('myeloma'))mmDuctCast(x,y,px,u,k,pk,dl,dr,base*(1-cell));
@@ -846,6 +791,7 @@ function renalMedulla(x,y,px,o,prepared,congestion=0,shift=0){
   oH=mix(stainMode==='ini1'?0.45*h:h,oH,w);
   oR=mix(RMR,oR,w);
   if(stainMode==='ini1')oMarker=mix(0.042+0.054*packing,oMarker,w);
+  if(renalStain&&renalStain<3)oMarker=mix(RMM[renalStain-1],oMarker,w);
   if(ductStain)oMarker=mix(stainMode==='ck7'?0.11+0.08*packing:0.018+0.012*packing,oMarker,w);
 }
 // Widen a collecting duct at the area cribrosa. Use the two edges of the

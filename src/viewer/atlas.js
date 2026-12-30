@@ -36,6 +36,8 @@ const keywords={
   'Muscular artery':'blood vessel tunica media', 'Femoral artery and vein':'blood vessels',
   'Glomerulus':'kidney nephron renal corpuscle glomeruli',
   'Kidney':'renal cortex renal pelvis renal medulla',
+  'Glomerulus on EM':'electron microscopy ultrastructure podocyte foot processes kidney',
+  'Filtration barrier':'glomerulus electron microscopy EM ultrastructure kidney glomerular basement membrane GBM podocyte foot process pedicel slit diaphragm fenestrated endothelium fenestrae',
   'Urinary pole':'kidney nephron glomerulus', 'Juxtaglomerular apparatus':'kidney nephron JGA',
   'Loop of Henle':'kidney nephron renal medulla', 'Renal papilla':'kidney collecting ducts',
   'Portal triad':'liver hepatic portal tract venule arteriole bile duct',

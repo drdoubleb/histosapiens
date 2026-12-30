@@ -27,7 +27,7 @@
 // quiz.json holds the normal structures in groups. Within a group no two names
 // can be right for one place, so each serves as a wrong answer for the others.
 //   at      a tour stop ID, "Region/Title" of a landmark, or a field of its own
-//           [x and y in mm, width in um, plane, sex (-1 for either), tissue label]
+//           [x and y in mm, width in um, plane, sex (-1 for either), tissue label, stain]
 //   ring    the question is about the point in the middle, which gets a ring
 //   tissue  what the engine calls that point, at a ring on a tour stop
 //   near    broader names, such as the organ. As above, they get a second try.
@@ -110,7 +110,7 @@ function questionBank(cases,stops,landmarks,data,fold){
   const slug=name=>fold(name).replace(/ /g,'-');
   // A place on the slide: a field of its own, a tour stop or a landmark.
   function place(at){
-    if(Array.isArray(at)){const [x,y,w,pl,sex,tissue]=at;return {x,y,w,pl,sex:sex<0?undefined:sex,tissue}}
+    if(Array.isArray(at)){const [x,y,w,pl,sex,tissue,stain]=at;return {x,y,w,pl,sex:sex<0?undefined:sex,tissue,stain}}
     const st=tour.get(at);
     if(st)return {...st,stop:st};
     const [title,region,x,y,w,pl,sex,tissue,aliases]=places.get(at)||[];
@@ -164,7 +164,7 @@ const pickable=(questions,{level,kinds,formats,areas})=>questions.filter(q=>
 // A round has as many questions of each kind as the pool allows and never the
 // same answer twice. About a third of them ask to find something. Questions that
 // have been asked least often come first.
-function quizRound(pool,asked,size,rnd){
+function drawRound(pool,asked,size,rnd){
   const rows=shuffled(pool,rnd).sort((a,b)=>(asked.get(a.id)||0)-(asked.get(b.id)||0));
   const kinds=[...new Set(rows.map(q=>q.kind))],round=[],answers=new Set(),given=new Set();
   const fits=q=>!q.accept.some(n=>answers.has(n)||given.has(n))&&!q.gives.some(n=>answers.has(n));
@@ -178,6 +178,16 @@ function quizRound(pool,asked,size,rnd){
     if(!(take(kind,turn%3===1?'find':'name')||take(kind)||take()))break
   }
   return shuffled(round,rnd)
+}
+// In a small pool the order of the draw can use up answers that other questions need.
+// Draw again a few times if the round comes out short, and keep the longest.
+function quizRound(pool,asked,size,rnd){
+  let best=[];
+  for(let n=0;n<8&&best.length<Math.min(size,pool.length);n++){
+    const round=drawRound(pool,asked,size,rnd);
+    if(round.length>best.length)best=round
+  }
+  return best
 }
 
 // Suggestions while typing. An exact name or abbreviation comes first, then
@@ -280,4 +290,6 @@ function aimPoints(x,y,r){
   for(const [n,k] of [[8,.5],[12,1]])for(let i=0;i<n;i++)at.push(x+r*k*Math.cos(2*Math.PI*i/n),y+r*k*Math.sin(2*Math.PI*i/n));
   return at
 }
+// The labels are read at half a micrometer per pixel, or finely enough for a field under the electron microscope.
+const aimScale=f=>f.stain==='em'?f.w/900:.5;
 const aimed=(samples,parts)=>samples.some(([organ,part])=>parts.includes(part)||parts.includes(organ));

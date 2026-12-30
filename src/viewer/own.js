@@ -66,7 +66,8 @@ const own=(()=>{
     const as=normal=>pathology===(normal?'':st.path||'')&&stain===(st.stain||'');
     if(st&&(st.pl|0)===plane&&(st.sex===undefined||st.sex===sex)&&framed(st,v)&&as(st.normal))return entryOf(st);
     const c=caseView||caseLinks.get(st?.path),beside=!pathology&&c&&(stain||normalPath(c))?c.id:'';
-    return {view:{x:+(v.x/1000).toFixed(4),y:+(v.y/1000).toFixed(4),w:+(v.s*Math.min(W,H*1.25)).toPrecision(5),pl:plane,sex,
+    const fine=stain==='em'?6:4;
+    return {view:{x:+(v.x/1000).toFixed(fine),y:+(v.y/1000).toFixed(fine),w:+(v.s*Math.min(W,H*1.25)).toPrecision(5),pl:plane,sex,
       path:pathology||beside,stain,...beside?{normal:true}:{}}}
   }
   // A view takes the name of the tissue in its middle until the reader finds a better one.

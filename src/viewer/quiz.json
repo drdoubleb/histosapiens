@@ -483,12 +483,20 @@
 {"area":"Urinary","ask":"What structure is at the center?","wrong":["Islet of Langerhans","Choroid plexus","Zona glomerulosa","Primary follicle"],"items":[
   {"name":"Glomerulus","at":"glomerulus","core":1,"clue":"A tuft of capillaries hangs in a clear space.","words":"renal corpuscle"}
 ]},
-{"area":"Urinary","ring":1,"wrong":["Podocyte"],"near":["Glomerulus"],"items":[
+{"area":"Urinary","ring":1,"near":["Glomerulus"],"items":[
   {"name":"Macula densa","at":"Kidney/Macula densa","core":1,"clue":"Nuclei crowd together on the side of the tubule that faces the vessels.","words":"juxtaglomerular apparatus"},
   {"name":"Juxtaglomerular cells","at":"Kidney/Juxtaglomerular cells","core":1,"clue":"Plump cells in the wall of the arteriole make renin.","words":"granular JG"},
   {"name":"Mesangium","at":"Kidney/Mesangium","core":1,"clue":"Cells and matrix lie between the capillary loops.","words":"mesangial cell"},
+  {"name":"Podocyte","at":"Kidney/Podocyte","core":1,"clue":"A pale cell sits on the outside of the capillary loops and bulges into the urinary space.","words":"visceral epithelial cell"},
   {"name":"Bowman capsule","at":"Kidney/Bowman's capsule","core":1,"clue":"Flat cells form the outer wall around the urinary space.","words":"parietal layer"},
   {"name":"Extraglomerular mesangium","at":"Kidney/Extraglomerular mesangium","clue":"Small cells fill the gap between the two arterioles.","words":"lacis cells","near":["Mesangium"]}
+]},
+{"area":"Urinary","ring":1,"near":["Glomerulus"],"items":[
+  {"name":"Glomerular basement membrane","at":"filtration-barrier","tissue":"Lamina densa","core":1,"clue":"An even gray band without cells separates the blood from the urinary space.","words":"GBM lamina densa"},
+  {"name":"Foot process of a podocyte","at":[[-100.4295,752.0986,6,0,-1,"Podocyte foot process","em"]],"core":1,"clue":"Many small feet stand side by side on the outer face of the membrane.","words":"pedicel"},
+  {"name":"Fenestrated endothelium","at":[[-100.43165,752.1005,6,0,-1,"Endothelium","em"]],"core":1,"clue":"This thin layer lines the lumen. Pores perforate it nearby.","words":"glomerular endothelial cell fenestrae"},
+  {"name":"Slit diaphragm","at":[[-100.42964,752.09866,2,0,-1,"Slit diaphragm","em"]],"core":1,"clue":"A thin line bridges the gap between two feet.","words":"nephrin podocin filtration slit"},
+  {"name":"Mesangial cell","at":[[-100.4112,752.0785,20,0,-1,"Mesangial cell","em"]],"clue":"Its dark branches lie in the matrix between the capillaries.","words":"mesangium","near":["Mesangium"]}
 ]},
 {"area":"Urinary","ring":1,"items":[
   {"name":"Proximal convoluted tubule","at":"Kidney/Proximal tubule","core":1,"clue":"Tall, bright pink cells with a brush border leave a small lumen.","words":"PCT"},
@@ -683,6 +691,8 @@
 ]},
 {"area":"Urinary","items":[
   {"find":"a glomerulus","at":[-100.3765,752.1415,2600,0,-1],"parts":["Glomerular tuft","Mesangium","Glomerular capillary","Glomerular capillary wall","Urinary space","Bowman's capsule"],"core":1},
+  {"find":"a podocyte","at":"Kidney/Podocyte","w":120,"core":1},
+  {"find":"a foot process of a podocyte","at":[-100.4295,752.0986,6,0,-1,"Podocyte foot process","em"],"core":1},
   {"find":"a macula densa","at":"Kidney/Macula densa","w":420,"core":1},
   {"find":"the juxtaglomerular cells","at":"Kidney/Juxtaglomerular cells","w":300,"core":1},
   {"find":"a proximal convoluted tubule","at":"Kidney/Proximal tubule","w":460,"core":1},
