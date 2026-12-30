@@ -1,4 +1,4 @@
-// Medical kidney disease. The six glomerular cases share a corpuscle of the
+// Medical kidney disease. The eight glomerular cases share a corpuscle of the
 // right kidney, and the first findings of each case its fields, so that the
 // buttons compare the same loop in every stain and under the electron
 // microscope. The two tubular cases share a stretch of cortex.
@@ -112,6 +112,45 @@ register([
       glow('c3')('Starry sky','Coarse grains of C3 are scattered along the walls and in the stalks. IgG shows the same pattern more weakly and can be absent.'),
       survey('Cells in the lumen','A neutrophil has a lobed, dark nucleus and many small granules. Look for dark humps on the outside of the loops.'),
       wall('Subepithelial humps','A large, dense hump rests on the outer face of the membrane, covered by the podocyte. There is no spike beside it. The foot processes between humps are preserved.')
+    ]},
+  {...glomerular,id:'mpgn',name:'Membranoproliferative glomerulonephritis',short:'MPGN',compareLabel:'MPGN',
+    aliases:'membranoproliferative glomerulonephritis mesangiocapillary glomerulonephritis MCGN tram tracks tram-track double contour splitting duplication mesangial interposition immune complex hepatitis C cryoglobulinemia C3 glomerulopathy electron microscopy EM',
+    summary:'A pattern of injury with several causes. Immune complexes, or complement alone, collect beneath the endothelium. Cells grow into the capillary wall and a second membrane forms inside the first. This example shows the immune complex form, as in hepatitis C.',
+    quiz:{accept:['Mesangiocapillary glomerulonephritis'],ask:['capillary-loops','capillary-wall'],wrong:['membranous','pign','diabetic-nephropathy','iga-nephropathy'],near:['lupus'],core:true,
+      history:'A 47-year-old man with hepatitis C has swollen ankles. His urine contains blood and protein, and serum C4 is very low.',
+      click:[{at:'capillary-loops',find:'a double contour',xy:[-100.4368,752.088],parts:['Double contour'],clue:'Look for a capillary wall drawn as two black lines with a pale layer between them.',core:true},
+        {at:'capillary-wall',find:'a deposit beneath the endothelium',xy:[-100.42921,752.09577],parts:['Subendothelial deposit'],clue:'Look for dark, even material on the lumen side of the gray basement membrane.'}]},
+    stops:[
+      cortex('Large, lobed tufts','All glomeruli are enlarged. Deep clefts divide them into lobules, like the leaves of a clover.',{site:'MPGN'}),
+      glomerulus('Lobules full of cells','Mesangial cells and matrix expand every lobule. White cells fill some of the loops, and the capillary walls look thick and pink.'),
+      loops('Tram tracks','Silver splits the capillary wall into two black lines with a pale space between them. The outer line is the original membrane, the inner one is new. Compare the single line in Normal and the spikes in MN.'),
+      glow('c3')('Granular C3','C3 outlines the lobules in coarse grains and lights up the stalks. Switch to IgG for the immune complexes. C3 without IgG would point to C3 glomerulopathy.'),
+      survey('Thick, layered walls','The lumens are narrow. Several layers lie between the membrane and the lumen where Normal has none.'),
+      wall('A split wall','From the outside, find the original membrane, dark deposits beneath it, a tongue of a mesangial cell and a thin new membrane under the endothelium. The two membranes are the tram tracks on silver.'),
+      stalk('The way in','Mesangial cells spread from the stalk into the wall of the neighboring loop. Deposits lie in the matrix as well.')
+    ]},
+  {...glomerular,id:'crescentic',name:'Crescentic glomerulonephritis',short:'Crescentic GN',compareLabel:'Crescentic',
+    aliases:'crescentic glomerulonephritis rapidly progressive glomerulonephritis RPGN anti-GBM disease Goodpasture syndrome ANCA vasculitis pauci-immune crescents fibrinoid necrosis linear IgG basement membrane rupture electron microscopy EM',
+    summary:'Capillaries rupture, fibrin leaks into the urinary space and cells multiply around it. Kidney function can fail within weeks. This example shows anti-GBM disease. In ANCA vasculitis the tuft looks the same, but immunofluorescence shows little or nothing.',
+    quiz:{answer:'Crescentic glomerulonephritis',accept:['Anti-GBM disease','Rapidly progressive glomerulonephritis'],ask:['glomerulus','crescent'],wrong:['fsgs','pign','diabetic-nephropathy','mpgn'],near:['lupus','iga-nephropathy'],core:true,
+      history:'A 28-year-old man coughs up blood and has passed little urine for a week. His creatinine doubles in three days.',
+      click:[{at:'glomerulus',find:'the crescent',xy:[-100.4214,752.2142],parts:['Cellular crescent'],clue:'Look for a sheet of cells between the tuft and Bowman’s capsule.',core:true},
+        {at:'crescent',find:'fibrin in the urinary space',xy:[-100.3725,752.1995],parts:['Fibrinoid necrosis'],clue:'Look for bright pink, stringy material beside the torn loops.',core:true},
+        {at:'red-cell-casts',find:'a red cell cast',xy:[-100.6503,752.223],parts:['Red cell cast'],clue:'Look for a tubule packed with red cells.',core:true}]},
+    stops:[
+      cortex('Most glomeruli are affected','Pale masses of cells fill the urinary space of most glomeruli and squeeze the magenta tufts. A few are spared.',{site:'Crescentic GN'}),
+      glomerulus('A cellular crescent','A crescent of plump cells fills the lower half of the urinary space. Above it the tuft is pushed together. Bright pink fibrin marks the segment that has ruptured.'),
+      {id:'crescent',t:'Fibrin and cells',x:-100.4,y:752.205,w:110,pl:0,
+        s:'Stringy, bright pink fibrin lies beside the torn loops. The cells below it come mostly from the lining of Bowman’s capsule, joined by macrophages and a few neutrophils. When they lay down collagen, the crescent becomes fibrous and the glomerulus is lost.'},
+      loops('An intact segment','This part of the tuft lies away from the crescent. Its membranes are single, thin lines.'),
+      {id:'ruptured-loops',stain:'silver',t:'Ruptured loops',x:-100.36,y:752.192,w:70,pl:0,
+        s:'At the edge of the crescent the black outline of two loops stops abruptly. Pink fibrin fills their lumens and spills through the gaps.'},
+      glow('igg')('Linear IgG','IgG draws a smooth, continuous ribbon along every membrane, because the antibody binds the membrane itself. Compare the grains in MN. In ANCA vasculitis this stain shows little or nothing.'),
+      wall('No deposits','The membrane is thin and holds no deposits. The antibody is there but cannot be seen on EM. The podocytes have lost their feet.'),
+      {id:'membrane-break',stain:'em',t:'A break in the membrane',x:-100.3419,y:752.1951,w:13,pl:0,
+        s:'The gray band of the basement membrane ends bluntly on either side of a wide gap. Fibrin, with dark spindles in every direction, fills the lumen and the urinary space. The cytoplasm at the bottom belongs to a cell of the crescent.'},
+      {id:'red-cell-casts',t:'Red cell casts',x:-100.55,y:752.3,w:420,pl:0,
+        s:'Red cells that escaped through the breaks pack the lumens of several tubules. In the urine, red cell casts point to glomerular bleeding. The glomerulus lies at the upper right.'}
     ]},
   {...tubular,id:'ati',name:'Acute tubular injury',short:'ATI',compareLabel:'ATI',
     aliases:'acute tubular necrosis ATN acute kidney injury AKI ischemic nephrotoxic muddy brown granular casts brush border loss shock',

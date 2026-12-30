@@ -32,8 +32,8 @@ function layTuft(i,j,R,h,pole){
     // What disease can change: thickness of the basement membrane, of a layer outside it, effacement of the feet, and for each capillary the thickness
     // of a layer under its endothelium and what fills it (FILL). sick: how severely this tuft is affected, 0 to 1. adhere: a scarred
     // lobule. nod: nodules of the stalk. tight: width of the clefts
-    // between loops as a share of the normal one.
-    gbm:0.33,out:0,eff:0,sick:0,tight:1,adhere:-2,inn:null,fill:null,nod:null,em:null,
+    // between loops as a share of the normal one. wave: how far (um) the walls are wrinkled. cres, gaps: a crescent and the breaks in the membrane (08gn_crescent.js).
+    gbm:0.33,out:0,eff:0,sick:0,tight:1,wave:0,adhere:-2,inn:null,fill:null,nod:null,em:null,cres:null,gaps:null,
     p0:rnd()*TAU,p1:rnd()*TAU,p2:rnd()*TAU,p3:rnd()*TAU};
   // Lobules: one on the stalk in the middle, the others round it.
   const L=[[0.14*R,0]];
@@ -68,10 +68,11 @@ function layTuft(i,j,R,h,pole){
   tuftCells(T,rnd,D);
   return T
 }
-const FILL={open:0,hyaline:1,scar:2,cells:3,foam:4,amyloid:5};
+const FILL={open:0,hyaline:1,scar:2,cells:3,foam:4,amyloid:5,fibrin:6};
 let tfRule=null;   // what the disease on view does to a tuft (08gn.js)
-// Move the sites until neighbors press against each other. Lobules keep clear of one another.
-function tuftSettle(S,R,flat,pole,rounds){
+// Move the sites until neighbors press against each other. Lobules keep clear of one another, by a little more with a wider cleft. room(x,y): how far
+// from the middle a tuft may reach in this direction, if something beside it takes its place.
+function tuftSettle(S,R,flat,pole,rounds,cleft=0,room=null){
   // The pairs that can touch, listed once: no site moves far enough to meet another. For each: how far apart they want to be, and how they pull.
   const n=S.length,x=new Float64Array(n),y=new Float64Array(n),I=[],J=[],W=[],K=[];
   for(let a=0;a<n;a++){x[a]=S[a].x;y[a]=S[a].y}
@@ -79,7 +80,7 @@ function tuftSettle(S,R,flat,pole,rounds){
     if(abs(x[b]-x[a])>38||abs(y[b]-y[a])>38)continue;
     const A=S[a],B=S[b],same=A.l===B.l,pair=A.with===b;
     I.push(a);J.push(b);K.push(pair?0.27:same?0.035:0);
-    W.push((A.r+B.r)*(pair?0.72:same?A.mes||B.mes?0.9:0.94:1)+(same?0:0.9+3.6*h2(A.l+B.l,mn(A.l,B.l),2203)**1.5+2.2*h2(a,b,2204)**3))}
+    W.push((A.r+B.r)*(pair?0.72:same?(A.mes||B.mes?0.9:0.94)-0.012*cleft:1)+(same?0:0.9+cleft+3.6*h2(A.l+B.l,mn(A.l,B.l),2203)**1.5+2.2*h2(a,b,2204)**3))}
   const m=I.length,own=new Float64Array(S.map(q=>q.held?0:1)),lim=new Float64Array(S.map(q=>(0.972-0.085*q.out)*R-q.r));
   for(let q=0;q<rounds;q++){
     for(let k=0;k<m;k++){
@@ -88,8 +89,8 @@ function tuftSettle(S,R,flat,pole,rounds){
       const u=dx/d*f,v=dy/d*f,w=own[a]?own[b]?1:2:0;
       x[a]-=u*w;y[a]-=v*w;x[b]+=u*(2-w)*own[b];y[b]+=v*(2-w)*own[b]}
     for(let a=0;a<n;a++)if(own[a]){
-      const e=hyp(x[a],y[a]*flat);
-      if(e>lim[a]){x[a]*=lim[a]/e;y[a]*=lim[a]/e}
+      const e=hyp(x[a],y[a]*flat),l=room?mn(lim[a],mx(2,room(x[a],y[a])-S[a].r)):lim[a];
+      if(e>l){x[a]*=l/e;y[a]*=l/e}
       if(pole){const g=poleRoom(x[a],y[a],R)-S[a].r-1;if(g<0)x[a]+=mx(g,-5)*0.4}}}
   for(let a=0;a<n;a++){S[a].x=x[a];S[a].y=y[a]}
 }
@@ -134,7 +135,8 @@ function tuftField(T,u,v){
   let p=T.at[k];const e=T.at[k+1];
   if(p===e)return;
   // Bend everything a little, so that no loop is a perfect round.
-  const U=u+0.95*sin(v*0.151+T.p0)+0.5*sin(u*0.27+v*0.19+T.p1),V=v+0.95*sin(u*0.143+T.p2)+0.5*sin(v*0.29-u*0.17+T.p3);
+  let U=u+0.95*sin(v*0.151+T.p0)+0.5*sin(u*0.27+v*0.19+T.p1),V=v+0.95*sin(u*0.143+T.p2)+0.5*sin(v*0.29-u*0.17+T.p3);
+  if(T.wave){const a=T.wave*sin(v*1.31+1.7*sin(u*0.41+T.p2)),b=T.wave*sin(u*1.23+1.7*sin(v*0.37+T.p0));U+=a;V+=b}
   let F=99,cap=99,gr=-1,lo=-1,mes=0,n=0,m1=99;   // m1: the nearest stalk of the lobule at hand
   for(;p<=e;p++){
     let d=0,g=-2,l=-2,z=0;
@@ -162,7 +164,7 @@ function tuftField(T,u,v){
 }
 // The nuclei of a tuft and the red cells in its capillaries, each placed whole. For each: middle, half axes, direction, kind, stain and how open
 // the nucleus is. Kinds: 0 endothelium, 1 mesangium, 2 podocyte, 3 red cell, and in disease
-// 4 neutrophil, 5 mononuclear cell, 6 a nucleus breaking up.
+// 4 neutrophil, 5 mononuclear cell, 6 a nucleus breaking up, 7 a cell of a crescent.
 const TFC=9;
 function tuftCells(T,rnd,D){
   const o=T.site,C=[],R=T.R,add=(x,y,a,b,t,kind,dens,ves)=>C.push(x,y,a,b,cos(t),sin(t),kind,dens,ves);
@@ -212,7 +214,7 @@ function tuftCells(T,rnd,D){
       tuftField(T,x+0.2,y);const p=(tfF-F)/0.2;tuftField(T,x,y+0.2);const q=(tfF-F)/0.2,l=hyp(p,q)||1;
       c=p/l;s=q/l;const d=mx(-4,mn(4,r+0.95+T.out-F));x+=d*c;y+=d*s}
     tuftField(T,x,y);
-    if(tfF<r+0.35+T.out||tfF>r+2+T.out||hyp(x,y*T.flat)>R-r-2.5||T.pole&&poleRoom(x,y,R)<r+1.5)continue;
+    if(tfF<r+0.35+T.out||tfF>r+2+T.out||hyp(x,y*T.flat)>R-r-2.5||T.pole&&poleRoom(x,y,R)<r+1.5||T.cres&&crescentIn(T,x,y)>-r-1.2)continue;
     let ok=true;
     for(let p=0;p<C.length&&ok;p+=TFC)if(C[p+6]===2)ok=hyp(C[p]-x,C[p+1]-y)>13;
     if(ok&&fits(x,y,r*1.05,r*0.8,atan2(s,c)+PI/2,()=>tfF>0.25))add(x,y,r*1.04,r*(0.72+0.16*g),atan2(s,c)+PI/2+0.5*(g-0.5),2,1.55+0.3*f,0.62)}
@@ -222,7 +224,7 @@ function tuftCells(T,rnd,D){
 }
 // List for each square of the index the cells that can matter in it. more: how far (um) each kind is felt beyond its outline, a podocyte from its middle.
 // Under the electron microscope the cytoplasm round a nucleus counts as well.
-const TFN=[1,1,10,1,1.6,1.6,1.6],TFN_EM=[1.9,2.3,11.1,1,1.6,1.6,1.6];
+const TFN=[1,1,10,1,1.6,1.6,1.6,8],TFN_EM=[1.9,2.3,11.1,1,1.6,1.6,1.6,8];
 function listCells(T,more){
   const C=T.cells,m=T.m,N=C.length/TFC,at=new Int32Array(m*m+1),each=f=>{
     for(let k=0;k<N;k++){
@@ -236,7 +238,8 @@ function listCells(T,more){
   return {at,list}
 }
 const TFE=0.188,TFH=0.088,TFR=0.02,TFM0=[0.092,0.056,0,0,0];   // the tuft from far off, the mean of the near view, and what it takes up of each renal stain
-function tuftInner(T,u,v,g){const t=T.inn[g];return t?t*(1+0.55*sin(0.23*u+0.31*v+g)):0}   // the layer under the endothelium of capillary g
+// The layer under the endothelium of capillary g. A split wall closes again in places.
+function tuftInner(T,u,v,g){const t=T.inn[g];return t?t*(tfRule.split?0.16+1.34*sstep(0.22,0.66,vnoise(u*0.12+g*2.3,v*0.12,2434)):1+0.55*sin(0.23*u+0.31*v+g)):0}
 // The two to four linked lobes of a neutrophil's nucleus, cut through. z: a number of its own.
 function pmnNucleus(dx,dy,z,px){
   const n=2+((z>>>4)%3),t=(z&255)/255*TAU,step=n>3?1.35:n>2?1.62:1.9,bend=1.25+0.9*((z>>>9)&7)/7;let d=-9;
@@ -265,32 +268,36 @@ function tuftLoops(x,y,px,r,pole,u,v){
   if(stainMode==='em')return emTuft(x,y,px,u,v);
   const w=det(px,1.25,9),T=tfT;
   tuftField(T,u,v);
-  const F=tfF-T.out,C=tfC,g=tfG,sick=T.sick,what=g<0?0:T.fill[g],deep=tfM;
-  if(F>14){gLab='Urinary space';oE+=0.02;return}
+  const F=tfF-T.out,C=tfC,g=tfG,sick=T.sick,what=g<0?0:T.fill[g],deep=tfM,
+    cr=T.cres?mn(crescentIn(T,u,v),F-1.1):-99,gap=T.gaps?crescentGap(T,u,v,px):0;   // cr: um inside a crescent
+  if(F>14&&cr<-px-1){gLab='Urinary space';oE+=0.02;return}
   // From far off the clefts between the loops belong to the tuft.
-  const f=sick?tfRule.far(glI,glJ):null,hull=aa(3.4-F,px),farE=f?f[0]:TFE,farH=f?f[1]:TFH,farR=f?f[2]:TFR;
+  const f=sick?tfRule.far(glI,glJ):null,hull=mx(aa(3.4-F,px),aa(cr+1,px)),farE=f?f[0]:TFE,farH=f?f[1]:TFH,farR=f?f[2]:TFR;
   const mes=speck(x*0.31,y*0.31),fine=secFibre*speck(x*1.7,y*1.7),
     // a layer under the endothelium is thicker on one side of the loop
     inn=g<0?0:tuftInner(T,u,v,g),
     inside=aa(-F-0.05,px+0.12),lumen=aa(-C-0.45-T.gbm-inn,px+0.16),foot=aa(0.42+0.16*mes-F,px+0.3)-inside,
-    wide=T.out+T.gbm-0.33,wall=line(abs(F+0.2+0.5*wide),0.36+0.5*wide,px+0.2),
+    wide=T.out+T.gbm-0.33,wall=line(abs(F+0.2+0.5*wide),0.36+0.5*wide,px+0.2)*(1-gap),
     cut=h2(g,T.i*7+T.j,2205),haze=what===FILL.cells?0.20:cut<0.17?0.13+0.9*cut+0.05*mes+0.05*fine:0.035,
     // the mesangium proper, between the walls of the loops
     stalk=c01(inside-lumen)*aa(mn(C+0.3,-F-0.5-wide),px+0.5);
-  let ground=0.55+0.1*mes+0.1*fine,solid=0,dep=0,ring=0;
+  let ground=0.55+0.1*mes+0.1*fine,solid=0,dep=0,ring=0,twin=0,fib=0;   // twin: a second membrane beneath the endothelium, fib: fibrin
   if(sick){
     for(let k=0;k<T.nod.length;k+=3){ // layers in a nodule
       const d=hyp(u-T.nod[k],v-T.nod[k+1]),t=T.nod[k+2];
       if(d<t+1)ring=mx(ring,sstep(t+1,t-3,d)*(0.5+0.5*sin(d*1.35+3.4*mes+5*vnoise(u*0.09,v*0.09,2215)+k)))}
     if(what&&what!==FILL.cells)solid=lumen;
-    if(inn)dep=c01(aa(-C-0.2-T.gbm,px+0.2)-lumen)}
+    if(inn)dep=c01(aa(-C-0.2-T.gbm,px+0.2)-lumen);
+    if(inn&&tfRule.split)twin=line(abs(C+0.28+T.gbm+inn),0.17,px+0.18)*sstep(0.24,0.36,vnoise(u*0.17+g*3.1,v*0.17,2431))*sstep(0.25,0.5,inn);
+    if(T.gaps)fib=mx(gap*inside,(1-inside)*crescentFibrin(T,u,v));
+    if(what===FILL.fibrin)fib=mx(fib,solid)}
   const open=lumen-solid,scar=sick&&tfL===T.adhere;
   let e=0.02*(1-inside)+0.3*foot+(inside-lumen)*ground+haze*open+(0.3+0.12*sstep(0.2,0.6,wide))*wall,
     h2o=(inside-lumen)*0.07+0.02*foot,n=0,red=0,
     part=open>0.5?'Glomerular capillary':inside>0.5?C< -0.02?'Glomerular capillary wall':'Mesangium':'Urinary space';
   if(sick){
     e+=stalk*(scar?0.17:tfRule.matrix)*(1-0.4*ring);if(scar&&stalk>0.5)part=tfRule.names.scar;
-    if(dep){e+=dep*(0.62+0.1*mes);if(dep>0.5)part=tfRule.names.inn}
+    if(dep){e+=dep*((tfRule.split?0.36:0.62)+0.1*mes)+0.26*twin;if(dep>0.5)part=tfRule.names.inn}
     if(solid){
       const c=what===FILL.foam?0.24+0.16*speck(x*0.9,y*0.9):what===FILL.hyaline?1.02+0.06*mes:0.72+0.12*mes+0.12*fine;
       e+=solid*c;h2o+=solid*(what===FILL.hyaline?0.03:0.07);
@@ -299,6 +306,14 @@ function tuftLoops(x,y,px,r,pole,u,v){
   }
   const a=floor((u+T.w)/TFB),b=floor((v+T.w)/TFB),k=b*T.m+a,Q=T.cells,near=T.near;
   let cell=0;   // how much of the point a nucleus or a cell covers, for the stains of the membrane
+  if(cr>-px-1){ // the cells of a crescent, pale and close together, with clefts between them
+    crescentBend(u,v,px);
+    for(let p=near.at[k];p<near.at[k+1];p++){const q=near.list[p]*TFC;if(Q[q+6]===7)crescentNear(u-Q[q],v-Q[q+1],Q,q)}
+    // Their borders are faint. Only in places do they come apart.
+    const c=aa(cr,px+0.5)*(1-inside),b=(crN2-crN1)*0.5+0.35*mes,body=aa(mn(b+0.5-2.1*sstep(0.50,0.80,vnoise(x*0.085,y*0.085,2425)),8.4-crN1),px+0.5);
+    e=mix(e,mix(0.045,0.37+0.09*mes+0.07*fine-0.07*line(mx(0,b),0.35,px+0.3)+0.10*sstep(3.6,2.2,crN1),body),c);h2o=mix(h2o,0.06*body,c);
+    if(c>0.5)part=tfRule.names.crescent}
+  if(fib){e=mix(e,0.93+0.16*mes+0.20*(vnoise(x*0.9+0.5*y,y*0.35,2435)-0.5)+0.12*fine,fib);h2o*=1-0.7*fib;red=0.10*fib;if(fib>0.5)part=tfRule.names.fibrin}
   if(a>=0&&b>=0&&a<T.m&&b<T.m)for(let p=near.at[k];p<near.at[k+1];p++){
     const c0=near.list[p],q=c0*TFC,dx=u-Q[q],dy=v-Q[q+1],kind=Q[q+6];
     if(kind===3){
@@ -325,20 +340,22 @@ function tuftLoops(x,y,px,r,pole,u,v){
       const c=aa(Q[q+2]+1.15+0.3*mes-hyp(dx,dy),px+0.3);
       if(c>0){e=mix(e,0.36+0.06*mes,0.85*c);cell=mx(cell,c);if(c>0.5)part=tfRule.names.mono||part}}
     const t=nucl(dx,dy,Q[q+2],Q[q+3],Q[q+4],Q[q+5],px,Q[q+7],Q[q+8]);
-    if(t>0){n=mx(n,t);e=mix(e,0.34,nM);cell=mx(cell,nM);if(nM>0.5)part=kind===2?'Podocyte':kind===5?part:kind?'Mesangium':'Glomerular capillary'}}
+    if(t>0){n=mx(n,t);e=mix(e,0.34,nM);cell=mx(cell,nM);if(nM>0.5)part=kind===2?'Podocyte':kind===5?part:kind===7?tfRule.names.crescent:kind?'Mesangium':'Glomerular capillary'}}
   if(sick&&tfRule.part)part=tfRule.part(part,n);
   gLab=px<3?part:hull<0.5?'Urinary space':f?f[3]:'Glomerular tuft';
   if(renalStain){
     let m=0;
     if(renalStain<3){
       // Membrane and matrix take the stain, cells and deposits do not.
-      const skin=line(abs(tfF+0.5*T.gbm),0.17+0.5*T.gbm,px+0.18),tube=line(abs(C+0.1),0.2,px+0.3)*0.45,black=renalStain===2;
+      const skin=line(abs(tfF+0.5*T.gbm),0.17+0.5*T.gbm,px+0.18)*(1-gap),tube=line(abs(C+0.1),0.2,px+0.3)*0.45,black=renalStain===2;
       m=mx(inkShare(mx(skin,tube),black?2.75:1.45),stalk*(ring?black?0.44+0.26*ring+0.06*mes:0.60+0.24*ring+0.05*mes:(black?sick?0.46:0.38:sick?0.70:0.60)+0.13*mes+0.1*fine));
-      if(solid)m=mx(m,solid*(what===FILL.foam?0.08:what===FILL.hyaline?black?0.12:0.8:0.85+0.1*mes));
-      if(dep)m=mx(m,dep*(black?0.10:0.62));
+      if(solid)m=mx(m,solid*(what===FILL.foam?0.08:what===FILL.fibrin?black?0.03:0.30:what===FILL.hyaline?black?0.12:0.8:0.85+0.1*mes));
+      if(dep)m=mx(m,dep*(black?tfRule.split?0.05:0.10:tfRule.split?0.20:0.62));
+      if(twin)m=mx(m,inkShare(twin,black?2.75:1.45));
+      if(fib)m=mx(m,fib*(black?0.02:0.28));
       if(sick&&tfRule.silver)m=tfRule.silver(x,y,px,u,v,m,T);
       m*=1-0.94*cell
-    }else if(sick&&tfRule.glow)m=tfRule.glow(x,y,px,T,tfF,C,stalk,dep,solid,what)*(1-cell);
+    }else if(sick&&tfRule.glow)m=tfRule.glow(x,y,px,T,tfF,C,stalk,dep,solid,what)*(1-cell)*(1-gap);
     const mean=(f?tfRule.mark:TFM0)[renalStain-1];
     oMarker=mix(hull*mean,m,w)}
   oE+=mix(0.02+hull*(farE-0.02),e,w);oH+=mix(hull*farH,h2o+n,w);oR+=mix(hull*farR,red,w);

@@ -84,13 +84,13 @@ function chorda(x,y,px,d,o){
   gLab='Chorda tendinea';
   fibroL(o.u*x+o.v*y,o.u*y-o.v*x,px,0.96)}
 function ventricularMuscle(x,y,px,d,o){
-  const z=o.vent?sdf(o.vent,x/1000,y/1000):-2;
+  let z=o.vent?sdf(o.vent,x/1000,y/1000):-2;if(lvOn&&o.vent&&x>12000)z=lvWall(x/1000,y/1000,z);
   if(z>=0.31)return false;
   // The lining continues down the shaft but never across its root.
   if(d>-0.052&&z<0.052&&endocard(x,y,px,1000*mx(z,-d),o)!==false)return;
   // Longitudinal working myocytes blend into the wall's fibre field.
   const w=sstep(-1.4,0.31,z);
-  cardL(o.u*x+o.v*y,o.u*y-o.v*x,px);
+  cardL(o.u*x+o.v*y,o.u*y-o.v*x,px,0,lvOn&&x>12000?0.05+0.42*lvScar(x,y):0);
   if(o.head&&d> -0.85){
     // Collagen fans out from the chordal insertion into the papillary
     // tip. End individual muscle fibres at slightly different depths.

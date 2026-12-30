@@ -403,8 +403,8 @@ function glomPole(x,y,px,u,v,seed){
     if(tfC< -0.5)return r-R+99}
   if(r<R){
     gLab=aff?'Afferent arteriole':'Efferent arteriole';
-    const wall=aa(r-rad,px);
-    if(r<rad){
+    const wall=aa(r-rad,px),glass=tfRule&&tfRule.vessels&&(tfRule.vessels===true||aff&&h2(seed,5,2671)<0.8)?tfRule.vessels===true?2.3:3.9:0;   // how far (um) hyaline narrows the lumen
+    if(r<rad&&glass<3){
       const j=floor(t/8.1+0.5),f=h2(j,seed,aff?95:96),z=hi(j,seed,aff?97:98);
       const red=j>=0&&j<=3&&f<0.81?redCut(t-8.1*j,h+(f-0.4)*(aff?7:3),px,3.27,z,0.93):0;
       oR+=mix(0.55,1.48*red,w)}
@@ -419,9 +419,9 @@ function glomPole(x,y,px,u,v,seed){
     if(renalStain&&renalStain<3)oMarker=mx(line(abs(r-rad-0.3),0.35,px+0.3)*0.9,mx(line(abs(r-R+0.35),0.3,px+0.3)*0.8,wall*0.24))*(1-nM);
     if(stainMode==='sma')oMarker=aa(r-rad-0.74,px)*(w?mix(0.67,0.88*(1-nM),w):0.67)*(gran?0.48:1);
     if(gran&&r>rad&&px<4)gLab='Juxtaglomerular cells';
-    if(tfRule&&tfRule.vessels){
+    if(glass){
       // Glassy hyaline in the wall. It narrows the lumen from one side and takes the place of muscle cells.
-      const t=0.5+0.5*sin(TAU*arc/len+seed*1.7),c=aa(mn(r-rad+2.3*sstep(0.3,0.85,t),R-1.1-r),px+0.2)*sstep(0.12,0.4,t)*det(px,4,14);
+      const t=0.5+0.5*sin(TAU*arc/len+seed*1.7),c=aa(mn(r-rad+glass*sstep(0.3,0.85,t),R-1.1-r),px+0.2)*sstep(0.12,0.4,t)*det(px,4,14);
       if(c>0){
         oE=mix(oE,1.06,c);oH=mix(oH,0.03,c);oR*=1-c;
         if(renalStain&&renalStain<3)oMarker=mix(oMarker,renalStain===1?0.82:0.10,c);
@@ -503,17 +503,22 @@ function renalInner(o,x,y){
   const X=x/1000,Y=y/1000,low=Y-o.sy>7;
   return mn(1000*sdf(o.sin,X,Y)-renalTurn(-1000*sdf(o.sh,X,Y)),pelvicRoom(sdf(o.pel,X,Y),low?sdf(o.ureter.sh,X,Y):4)-(low?30:0))
 }
+function renalDepth(o,x,y){return tubMode===4?hnDepth(o,x,y):-sdf(o.sh,x/1000,y/1000)*1000}   // um below the capsule
 function renalCortex(x,y,px,o,dep,jz){ // jz: near the medulla; a tubule or glomerulus then belongs to the cortex only if its own centre does (returns false otherwise)
   gLab='Renal cortex';
   if(px>150){oE+=RCE;oH+=RCH;if(tubMode)tubFar(x,y);if(tubuleStain)oMarker=renalCortexMean();else if(renalStain&&renalStain<3)oMarker=RCM[renalStain-1];return}
+  if(tubMode===4&&px<40&&hnSmall(x,y)&&hnSmallGap()<0.5*px){hnSolid(x,y,px,hnsX,hnsY,hnSmallGap()+hnsR,hnsR,hnsI*7+hnsJ,1,0);return}
   voro(x,y,650,0.85,80);
   const gi=vI,gj=vJ,gh=h2(gi,gj,81),gDx=vDx,gDy=vDy;
-  let r=vF,R=0,pole=false,urinary=false,u=0,v=0,pb=1e6;
-  if(gh<0.72){
-    const reach=cellInr(gi,gj,650,0.85,80);
-    R=mn(86+24*h2(gi,gj,82)-20*sstep(0.35,0,h2(gi,gj,85)),reach-14);
-    if(R<62||rnEdge<400&&renalInner(o,x-gDx,y-gDy)<R+62||jz&&kjQ(o,x-gDx,y-gDy)<R+40||dep<400&&-sdf(o.sh,(x-gDx)/1000,(y-gDy)/1000)*1000<R+90)R=0;
-    if(R&&r<R+110){
+  let r=vF,pole=false,urinary=false,u=0,v=0,pb=1e6;
+  const seat=renalSeat(o,gi,gj,gh),art=RA[seat+6]>0;let R=RA[seat+4];
+  if(art){ // a small artery and its vein
+    const g=r<RA[seat+20]+0.5*px?raFind(seat,x,y):1e6;
+    if(px>9){if(g<0.5*px){raFar(x,y,px,seat,g);return}}else if(g<0){raWall(x,y,px,seat);return}
+    pb=g-4.6
+  }else if(R){
+    const reach=RA[seat+5];
+    if(r<R+110){
       glomShape(gi,gj,gh);
       u=gDx*glC+gDy*glS;v=gDy*glC-gDx*glS;
       r=hyp(u,v*glFlat);
@@ -523,7 +528,7 @@ function renalCortex(x,y,px,o,dep,jz){ // jz: near the medulla; a tubule or glom
         const z=h2(gi,gj,84);
         pole=z<0.22;
         urinary=reach>R+89&&(z<0.055||z>0.79);
-        if((pole||urinary)&&(dep<540&&-sdf(o.sh,(x-gDx)/1000,(y-gDy)/1000)*1000<=R+200||
+        if((pole||urinary)&&(RA[seat+19]===2||dep<540&&renalDepth(o,x-gDx,y-gDy)<=R+200||
             dep>=5900&&kjQ(o,x-gDx,y-gDy)<=R+190))pole=urinary=false;
         if(pole&&u>R-28&&abs(v)<38){tuftAt(gi,gj,R,gh,pole);pb=glomPole(x,y,px,u-R,v,gi*5+gj);if(pb<0)return}
       }}}
@@ -532,19 +537,21 @@ function renalCortex(x,y,px,o,dep,jz){ // jz: near the medulla; a tubule or glom
   if(urinary&&u<-r0+16&&abs(v)<47){
     pb=urinaryPole(x,y,px,-u-r0,v,r-R-8,gi*5+gj);
     if(pb<0)return}
-  if(R>0&&r<R+8){const th=atan2(gDy,gDx);
+  if(R>0&&r<R+8){const th=atan2(gDy,gDx),fate=RA[seat+19];
+    if(fate===2){hnSolid(x,y,px,u,v,r,R+8,gi*5+gj,glC,glS);return}
     if(px>22){
       const c=aa(0.95*r0-r,px),sp=c01(aa(R+5.5-r,px)-c);
       if(renalStain&&renalStain<3)oMarker=(1-c-sp)*RCM[renalStain-1];
       tuftFar(x,y,px,gi,gj,'Glomerulus',c,1,RCE*(1-c-sp)+0.02*sp,RCH*(1-c-sp));
       return}
+    if(fate&&r>R+0.5){hnCapsule(x,y,px,r-R-0.5,th,r,gi*5+gj);return}
     if(r>R+5.5){gLab="Bowman's capsule";oE+=0.6;oH+=0.15;const n=16,t=(th/TAU+0.5)*n,k=floor(t),f=t-k-0.5;
       if(renalStain&&renalStain<3)oMarker=line(abs(r-(R+7.55)),0.52,px+0.25);
       if(h2(k,gi*5+gj,83)<0.6){oH+=nucl(f*TAU/n*r,r-(R+6.8),4,1,1,0,px,1.9,0.2);oMarker*=1-0.5*nM}return}
     gLab='Glomerular tuft';
     if(px<9)tuftAt(gi,gj,r0,gh,pole);
     tuftLoops(x,y,px,r0,pole,u,v);return}
-  if(tubMode&&secDetail)return sickCortex(x,y,px,o,dep,jz,R,r,r0,pole,urinary,pb,gDx,gDy,gi*5+gj);
+  if(tubMode&&secDetail)return sickCortex(x,y,px,o,dep,jz,R,r,r0,pole,urinary,pb,gDx,gDy,gi*5+gj,art?seat:-1);
   if(secDetail)profileUnit(x,y,90);else voroB(x,y,56,0.8,90);
   const b0=vB,ti=vI,tj=vJ,tdx=vDx,tdy=vDy,tt=h2(ti,tj,93),w=det(px,1.5,5);
   if(jz){
@@ -564,7 +571,7 @@ function renalCortex(x,y,px,o,dep,jz){ // jz: near the medulla; a tubule or glom
       gLab=prox?'Proximal tubule':tt<0.9?'Distal tubule':'Collecting duct';
       const f=h2(ti,tj,94);
       let hn=profileN(90,prox?0:1,px);
-      if(hn&&R&&(r<r0+23||pb<12)){profileSpot(x,y);if(!besideGlom(gDx-x+profU,gDy-y+profV,r0,pole,urinary,gi*5+gj))hn=0}
+      if(hn&&(R?r<r0+23||pb<12:pb<12)){profileSpot(x,y);if(R?!besideGlom(gDx-x+profU,gDy-y+profV,r0,pole,urinary,gi*5+gj):!raClear(seat,profU,profV))hn=0}
       // Short cuts through the brush border can be nearly closed. Distal lumens are clearer.
       // Carry the shape of the section into the opening. Protect the wall by the capsule.
       const radius=(prox?0.188+0.268*f:0.403+0.195*f)*profMean+(profWall-profMean)*(prox?0.641:0.762);
@@ -1039,7 +1046,9 @@ function sinusFat(x,y,px,o,gap,w){
   oE+=c*FATSE;oH+=c*FATSH
 }
 function kidney(x,y,px,d,o){
-  const dep=-d*1000,X=x/1000,Y=y/1000,ds=sdf(o.sin,X,Y),a=X-o.sx,b=Y-o.sy,low=b>7;
+  let dip=0;
+  if(tubMode===4){hnKid=o;if(d>-9){hnAt(o,x,y);dip=hnDip;if(-d*1000<dip)return false}}   // the capsule sinks in over a scar
+  const dep=-d*1000-dip,X=x/1000,Y=y/1000,ds=sdf(o.sin,X,Y),a=X-o.sx,b=Y-o.sy,low=b>7;
   let near=1e9;
   if(ds<3||low&&(o.cx<0?-a:a)<2){
     const u=a*o.pc[0]+b*o.ps[0],v=b*o.pc[0]-a*o.ps[0],calyx=u>4&&abs(v)<6,s=dep<160+1000*ds?sMin(dep,1000*ds,160):1000*ds,
@@ -1367,23 +1376,24 @@ function normalAlveoli(x,y,px){
   oE+=E;oH+=H;oR+=R;
 }
 const CME=0.9,CMH=0.03;   // heart muscle from far off: the mean colour of its fibres, the clefts between them and their nuclei
-function cardL(u,v,px,grade){
-  let E=CME,H=CMH,deposit=0,cap=0;
+function cardL(u,v,px,grade,big){   // big: the wide fibers of a hypertrophied ventricle (08lvh.js)
+  let E=CME,H=CMH,deposit=0,cap=0,scar=0;
   if(px>3&&px<390)E+=0.091*sstep(3,10,px)*lowGrain(u*0.21,v);
   if(px<10){
     const d=det(px,2.5,10);
     v+=1.1*speck(u*0.056,v*0.092)+26*(vnoise(u/260,v/140,131)-0.5)+7*sin(u/90+3*vnoise(u/400,v/60,142));
     // Locate the actual fibre after displacing the shared borders. The same
     // capillary must be visible from both sides of the endomysial cleft.
-    const W=17.5;
-    let k=floor(v/W),t=v-k*W,l=(h2(k,0,132)-0.5)*5,r=W+(h2(k+1,0,132)-0.5)*5;
-    if(t<l){k--;t+=W;r=l+W;l=(h2(k,0,132)-0.5)*5}
-    else if(t>r){k++;t-=W;l=r-W;r=W+(h2(k+1,0,132)-0.5)*5}
+    const W=big?25.5:17.5,J=big?8:5;
+    let k=floor(v/W),t=v-k*W,l=(h2(k,0,132)-0.5)*J,r=W+(h2(k+1,0,132)-0.5)*J;
+    if(t<l){k--;t+=W;r=l+W;l=(h2(k,0,132)-0.5)*J}
+    else if(t>r){k++;t-=W;l=r-W;r=W+(h2(k+1,0,132)-0.5)*J}
     const left=t-l<r-t,b=left?k:k+1,vb=left?t-l:t-r,de=abs(vb);
     const c=vnoise(u/49,b,133);cap=sstep(0.68,0.905,c);
     const gap=line(de,0.72+1.94*cap,px)*sstep(0.21,0.46,c);
     E=mix(E,mix(1.022,0.22,gap),d);
     if(grade)deposit=amyRibbon(u,b,de,(r-l)*0.5,cap,px,grade);
+    if(big)scar=amyRibbon(u,b,de,(r-l)*0.5,cap,px,big);
     if(px<5){
       const w=det(px,2,5),mid=t-(l+r)*0.5;
       // Stagger successive cell ends along each fibre. A short lateral step
@@ -1393,9 +1403,9 @@ function cardL(u,v,px,grade){
       const a=f<end?j-1:j,z=f+(a===j?-32:32)+14*(h2(a,k,141)-0.5);
       let n=0;
       if(abs(z)<13&&h2(a,k,135)<0.78){
-        n=nucl(z,mid,6.2,2.5,1,0,px,1.6,0.6);
-        if(n*w>0.6)gLab='Cardiomyocyte nucleus';
-        E=mix(E,0.59,sstep(13,7,abs(z))*sstep(4,2,abs(mid))*w)
+        n=big?lvNucleus(z,mid,a,k,px):nucl(z,mid,6.2,2.5,1,0,px,1.6,0.6);
+        if(n*w>0.6)gLab=big?'Enlarged cardiomyocyte nucleus':'Cardiomyocyte nucleus';
+        E=mix(E,0.59,sstep(13,big?10:7,abs(z))*sstep(big?6:4,big?3:2,abs(mid))*w)
       }
       H=mix(H,n,w);
       if(px<1.7){
@@ -1415,29 +1425,36 @@ function cardL(u,v,px,grade){
     }
   }
   oE+=E;oH+=H;
-  if(grade)amyHeart(px,grade,deposit,false,cap)
+  if(grade)amyHeart(px,grade,deposit,false,cap);
+  if(big)lvCollagen(mix(big*(0.18+0.30*big),scar,det(px,2.5,10)),u,v,px)
 }
-function cardX(x,y,px,grade){
-  let E=CME,H=CMH,deposit=0;
+function cardX(x,y,px,grade,big){
+  let E=CME,H=CMH,deposit=0,scar=0;
   if(px>3&&px<390)E+=0.079*sstep(3,10,px)*lowGrain(x,y);
   if(px<10){const d=det(px,2.5,10);
-    roundUnit(x,y,17.5,0.8,137,2.7);
+    roundUnit(x,y,big?25.5:17.5,0.8,137,big?3.9:2.7);
     if(grade)deposit=amyCuff(px,grade);
+    if(big)scar=amyCuff(px,big);
     const gap=line(mx(0,vBS),0.54+0.46*speck(x*0.18,y*0.18),px);
     E=mix(E,mix(0.91+0.15*h2(vI,vJ,135),0.19,gap),d);
-    if(px<5){const w=det(px,2,5);let hn=0;if(h2(vI,vJ,138)<0.3){hn=nucl(vDx,vDy,2.7,2.6,1,0,px,1.6,0.6);if(hn*w>0.6)gLab='Cardiomyocyte nucleus';E=mix(E,0.65,sstep(5,3,vF)*w)}
+    if(px<5){const w=det(px,2,5);let hn=0;if(h2(vI,vJ,138)<(big?0.36:0.3)){hn=big?lvRound(px):nucl(vDx,vDy,2.7,2.6,1,0,px,1.6,0.6);if(hn*w>0.6)gLab=big?'Enlarged cardiomyocyte nucleus':'Cardiomyocyte nucleus';E=mix(E,0.65,sstep(big?8:5,big?5:3,vF)*w)}
       H=mix(H,hn,w);E*=1+0.1*(vnoise(x/1.2,y/1.2,139)-0.5)*det(px,0.4,1.2)}}
   oE+=E;oH+=H;
-  if(grade)amyHeart(px,grade,deposit,true)
+  if(grade)amyHeart(px,grade,deposit,true);
+  if(big)lvCollagen(mix(mn(0.81,big*(0.42+0.52*big)),scar,det(px,2.5,10)),x,y,px)
 }
 function myocardium(x,y,px){
   gLab='Myocardium';
   const w=vnoise(x/2600,y/2600,101);
   if(px<40&&(abs(w-0.4)<0.0022||abs(w-0.7)<0.0022)){gLab='Perimysial septum';fibro(x,y,px,0.45,140);return}
-  const grade=pathOn('amyloid')&&gOrg==='Heart'?amyHeartGrade(x,y):0;
-  if(w<0.4)cardL(x*0.86+y*0.5,-x*0.5+y*0.86,px,grade);
-  else if(w<0.7)cardL(x*0.64-y*0.77,x*0.77+y*0.64,px,grade);
-  else cardX(x,y,px,grade);
+  const grade=pathOn('amyloid')&&gOrg==='Heart'?amyHeartGrade(x,y):0;let big=0;
+  if(lvOn){
+    const f=lvField(x,y);   // a thin septum divides the hypertrophied muscle from the rest
+    if(px<40&&abs(f)<7){gLab='Perimysial septum';fibro(x,y,px,0.45,140);return}
+    if(f>0)big=0.05+0.42*lvScar(x,y)}
+  if(w<0.4)cardL(x*0.86+y*0.5,-x*0.5+y*0.86,px,grade,big);
+  else if(w<0.7)cardL(x*0.64-y*0.77,x*0.77+y*0.64,px,grade,big);
+  else cardX(x,y,px,grade,big);
 }
 // Free walls only. At the roots of the great vessels the sac tapers out of this
 // plane. A narrow potential space lies between two facing mesothelial sheets.
@@ -1495,6 +1512,7 @@ function endocard(x,y,px,g,o){
   if(px>4){const k=det(px,4,8);oE=e0+mix(PKF[0],oE-e0,k);oH=h0+mix(PKF[1],oH-h0,k);oR+=PKF[2]*(1-k)}
 }
 function chamber(x,y,px,d,o){
+  if(lvOn&&o.lvh)d=lvWall(x/1000,y/1000,d);
   if(d>0)return endocard(x,y,px,d*1000,o);
   gOrg=o.name;blood(x,y,px);
 }
@@ -1591,7 +1609,7 @@ function whiteM(x,y,px,few=1){ // few: the share of its glial cells that are the
   if(px<12){const d=det(px,2.5,12),w=vnoise(x/1800,y/1800,113);
     const n=w<0.5?vnoise(x/38,y/5,114):vnoise(x/5,y/38,114);E=mix(WME,0.56,det(px,1.5,5))*(1+0.28*(n-0.5)*d);
     voro(x,y,17,0.9,117);
-    if(h2(vI,vJ,118)<0.4*few*natFew&&gliaStands(x)&&(few>=1||wmClear(x,y))){const rim=sstep(4.6,3,vF)*det(px,1.5,5);
+    if(h2(vI,vJ,118)<0.4*few*natFew&&gliaStands(x)&&(few>=1||wmClear(x,y))&&(!dgOn||vF>4.7||dgGlia(x,y))){const rim=sstep(4.6,3,vF)*det(px,1.5,5);
       wmIn=rim;
       E=mix(E,0.22,rim);H=mix(H,nucl(vDx,vDy,2.3,2.2,1,0,px,2.1,0.1),det(px,2,6))}else H*=1-det(px,2,6)}
   if(px>4&&px<390)E+=0.063*sstep(4,8,px)*lowGrain(x,y);
@@ -1680,8 +1698,8 @@ function cxSite(i,j){
 const gmSites=Array.from({length:256},()=>({}));
 function gmSite(i,j,big,ca){
   const a=gmSites[(i+17*j)&255];
-  if(a.i===i&&a.j===j&&a.big===big&&a.ca===ca)return a;
-  a.i=i;a.j=j;a.big=big;a.ca=ca;a.reach=0;
+  if(a.i===i&&a.j===j&&a.big===big&&a.ca===ca&&a.age===cellAge)return a;
+  a.i=i;a.j=j;a.big=big;a.ca=ca;a.reach=0;a.age=cellAge;
   const h=h2(i,j,ca?473:115),k=h2(i,j,691),b=h2(i,j,692),l=h2(i,j,693);
   a.cut=b;a.lean=l-0.5;a.tint=h2(i,j,694);
   let angle=TAU*k;
@@ -1710,7 +1728,10 @@ function gmSite(i,j,big,ca){
     if(room<4)return a;
     a.pyr=false;a.multi=b>(big>1?0.22:0.55);
     a.r=mn(room*0.94,(5.2+4.4*h)*big);
-    a.base=a.reach=mn(room,a.r*1.55);
+    a.base=mn(room,a.r*1.55);
+    const z=hi(i,j,113);
+    if(!dgClear((i+0.5+((z&65535)/65536-0.5)*0.9)*46,(j+0.5+((z>>>16)/65536-0.5)*0.9)*46,a.base,PVC))return a;   // (it would touch an arteriole)
+    a.reach=a.base;
     a.width=0.68+0.29*h2(i,j,695);
     a.n=mn(5.5,a.r*(0.45+0.14*k))
   }
@@ -1773,12 +1794,21 @@ function cxSoma(a,px,E,ad=false){
   if(ad&&a.pyr)adTangle(a,u,v,px,c,E);
   if(lbMode)lewySoma(a,u,v,px,c)
 }
+// Is there room for a cell of radius r beside the arterioles of the deep nuclei?
+let dgOn=0;   // 1 while the deep nuclei are drawn
+function dgClear(x,y,r,least){
+  if(gPl)return true;
+  const g=pvFind(x,y);
+  return g>r+PVR||PV[pvN+2]!==3||g>r+mx(least,0.6+pvEdge(pvN,pvT,pvU))
+}
+function dgGlia(x,y){const a=vI,b=vJ,c=vDx,d=vDy,f=vF,ok=dgClear(x-c,y-d,4.8,0);vI=a;vJ=b;vDx=c;vDy=d;vF=f;return ok}
 function gmClear(x,y,r,dp,big,ca){
   if(snOn)return snClear(x,y,r);
   if(ca&&ca.dg){voro(x,y,48,0.93,731);const a=hilSite(vI,vJ,ca);return !a.reach||vF>mx(a.base,a.reach)+r}
   if(ca)voro(x,y,22,0.85,472);
   else{
     if(dp<=230)return true;
+    if(!dgClear(x,y,r,0))return false;
     voro(x,y,46,0.9,113);
     if(vF>=13+r||h2(vI,vJ,114)>=0.62)return true
   }
@@ -2117,7 +2147,9 @@ function brainstem(x,y,px,d,o){
 let dgW=0;      // set by a nucleus's own o.pt(X,Y,depth): how much of this point is a lamina of white matter,
 let dgL=null;   // the lamina's name,
 let dgN=null;   // and the name of the part of the nucleus around it
-function deepGrey(x,y,px,d,o){
+// The deep nuclei with the arterioles that perforate them.
+function deepGrey(x,y,px,d,o){if(gPl||px>=PVX)deepGreyT(x,y,px,d,o);else{dgOn=1;cerebrumV(x,y,px,d,o,deepGreyT);dgOn=0}}
+function deepGreyT(x,y,px,d,o){
   const k=o.k,f=k===2?0.6:k===0?0.31:k===1?0.04:0;   // the share of each that is myelinated fibres (as they are drawn at high power: measured)
   if(px>80){
     gmFar(k===1?600:1200);const fr=o.sh?c01(0.8+3.5*d):0;   // (fr: how much of the nucleus's frayed edge is white matter, this far in)

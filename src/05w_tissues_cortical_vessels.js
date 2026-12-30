@@ -6,6 +6,8 @@
 // way down), r (outer radius), L (length; for a cut, how much longer it is than wide), bend, phase, artery (1) or vein (0), whether it stands.
 const PVZ=1250,PVF=15,PVQ=1024,PV=new Float64Array(PVQ*PVF).fill(1e9),PVM=3;
 // The lie of the pia: um below it, and the unit vector down into the cortex.
+// A fourth kind of place (m 3) belongs to the deep nuclei. Their arterioles come straight from the large arteries at the base of the brain. The section
+// cuts them across or aslant.
 let pvNX=0,pvNY=1;
 function pvDown(x,y){
   const e=0.045,X=x/1000,Y=y/1000,a=piaAway(X-e,Y)-piaAway(X+e,Y),b=piaAway(X,Y-e)-piaAway(X,Y+e),l=hyp(a,b)||1;
@@ -20,6 +22,11 @@ function pvSite(i,j,m){
   const n=((i*53+j*389+m*127+gPl*271)&(PVQ-1))*PVF,A=PV;
   if(A[n]===i&&A[n+1]===j&&A[n+2]===m&&A[n+3]===gPl)return n;
   A[n]=i;A[n+1]=j;A[n+2]=m;A[n+3]=gPl;A[n+4]=0;A[n+14]=0;
+  if(m===3){
+    const a=h2(i,j,2711),b=h2(i,j,2712),r=13+30*a*a,q=1.03+0.85*b*b*b,x=(i+0.22+0.56*h2(i,j,2713))*PVZ,y=(j+0.22+0.56*h2(i,j,2714))*PVZ,t=PI*h2(i,j,2715);
+    if(h2(i,j,2716)>0.62||!pvDeep(x,y,r*q+45))return n;
+    A[n+4]=2;A[n+5]=x;A[n+6]=y;A[n+7]=cos(t);A[n+8]=sin(t);A[n+9]=r;A[n+10]=q;A[n+11]=0;A[n+12]=TAU*b;A[n+13]=1;A[n+14]=1;
+    return n}
   const h=hi(i,j,8700+m),z=h2(i,j,8703+m),t=h2(i,j,8706+m),b=h2(i,j,8709+m);
   let x=(i+(h&65535)/65536)*PVZ,y=(j+(h>>>16)/65536)*PVZ,d=pvDown(x,y);
   const art=t<0.58?1:0,r=art?7.5+11*z*z:7+15*z*z;
@@ -42,12 +49,20 @@ function pvSite(i,j,m){
   A[n+5]=x;A[n+6]=y;A[n+9]=r;A[n+12]=TAU*b;A[n+13]=art;A[n+14]=-1;
   return n
 }
+function pvDeep(x,y,r){ // r um or more inside one of the deep nuclei
+  const L=gPl?null:S.deep;
+  if(L)for(let k=0;k<L.length;k++)if(1000*sdf(L[k],x/1000,y/1000)< -r)return true;
+  return false
+}
 // um outside the wall of one vessel. pvT: how far along it, pvU: how far to one side of its middle (for a cut: both from its center, pvU across).
 let pvT=0,pvU=0;
 const PVT=[0,0.6,1.8,4,8,14];
 function pvAway(n,x,y){
   const A=PV,dx=x-A[n+5],dy=y-A[n+6],t=dx*A[n+7]+dy*A[n+8],u=dy*A[n+7]-dx*A[n+8],r=A[n+9];
-  if(A[n+4]===2){pvT=t/A[n+10];pvU=u;return hyp(pvT,u)-r}
+  if(A[n+4]===2){
+    pvT=t/A[n+10];pvU=u;const d=hyp(pvT,u);
+    if(A[n+2]!==3||d>r+60)return d-r;
+    const a=atan2(u,pvT),p=A[n+12];return d/(1+0.045*cos(2*a+p)+0.038*cos(3*a+2.3*p)+0.012*cos(5*a+p))-r}   // (the larger ones of the deep nuclei are a little uneven)
   const L=A[n+10],a=t<0?0:t;
   if(abs(u-A[n+11]*a*a/L)>70){pvT=t;pvU=u;return 45}   // (well clear of it: no need for the exact course)
   const f=A[n+11]*a*a/L+2.6*sin(a/83+A[n+12])-2.6*sin(A[n+12]);
@@ -97,6 +112,9 @@ function pvBin(I,J){
     }
     if(pvStands(u+a,v+b,m)>=0){f.push((u+a)*4096+(v+b)*4+m);c++}
   }
+  if(d>=3300&&pvDeep(cx,cy,-far))for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){
+    const n=pvSite(u+a,v+b,3),A=PV;
+    if(A[n+4]&&hyp(A[n+5]-cx,A[n+6]-cy)<=far+A[n+9]*A[n+10]){f.push((u+a)*4096+(v+b)*4+3);c++}}
   B[s]=I;B[s+1]=J;B[s+2]=gPl;B[s+3]=c;for(let k=0;k<c;k++)B[s+4+k]=f[k];
   return s
 }
@@ -127,7 +145,7 @@ function pvSpace(n,t,u){
   return bmOn&&gPl===1?bmSpace(n,t,s):s
 }
 // um from the wall to where the space ends. Amyloid moves both.
-function pvEdge(n,t,u){const s=pvSpace(n,t,u);return caaOn&&!gPl&&PV[n+13]===1?caaSpace(n,s):s}
+function pvEdge(n,t,u){const s=pvSpace(n,t,u);if(PV[n+2]===3)return dhOn&&dhGrade(n)?PVR-0.7:s;return caaOn&&!gPl&&PV[n+13]===1?caaSpace(n,s):s}
 // Red cells in the lumen of vessel n, whose wall is w um thick. Each lies whole within it: that is asked at its own middle.
 function pvRed(x,y,px,n,w,rad,occ){
   const size=2.16*rad,ix=floor(x/size),iy=floor(y/size),lim=1.15*rad+0.5*px+0.5;let m=0;
@@ -140,7 +158,9 @@ function pvRed(x,y,px,n,w,rad,occ){
 }
 // Draws a vessel and its space over what lies there. Returns the share of the pixel they take.
 function pvDraw(x,y,px,g,n,t,u){
-  if(caaOn&&!gPl){const a=caaGrade(PV[n],PV[n+1],3+PV[n+2],PV[n+13]===1);if(a&&PV[n+13]===1)return caaArteriole(x,y,px,g,n,t,u,a)}
+  const deep=PV[n+2]===3;
+  if(deep){if(dhOn&&dhGrade(n))return dhArteriole(x,y,px,g,n,t,u)}
+  else if(caaOn&&!gPl){const a=caaGrade(PV[n],PV[n+1],3+PV[n+2],PV[n+13]===1);if(a&&PV[n+13]===1)return caaArteriole(x,y,px,g,n,t,u,a)}
   const A=PV,sp=pvSpace(n,t,u),c=aa(sp-g,px),pus=bmOn&&gPl===1;
   if(c<=0)return 0;
   const r=A[n+9],art=A[n+13]===1,w=art?mn(0.42*r,2.3+0.17*r):mn(0.34*r,1.7+0.06*r),q=-g,lum=r-w,sd=(A[n]*41+A[n+1]*7+A[n+2])|0,f=det(px,1.2,5),
@@ -152,16 +172,16 @@ function pvDraw(x,y,px,g,n,t,u){
     const v=aa(q,px);
     if(q>w+0.5){
       // The lumen: red cells one behind another, or none.
-      gLab=art?'Cortical arteriole · lumen':'Cortical venule · lumen';E=0.05;
+      gLab=deep?'Perforating arteriole · lumen':art?'Cortical arteriole · lumen':'Cortical venule · lumen';E=0.05;
       if(h2(sd,1,8727)<(art?0.45:0.8)){
 R=px>=3?0.62:1.2*pvRed(x,y,px,n,w,mn(3.1,0.8*lum),0.86);E=0.12
       }
     }else{
-      gLab=art?'Cortical arteriole':'Cortical venule';E=art?0.72:0.52;H=0.04;
+      gLab=deep?'Perforating arteriole':art?'Cortical arteriole':'Cortical venule';E=art?0.72:0.52;H=0.04;
       if(A[n+4]===2){
         const th=atan2(u,t),rad=(r-q)*(0.5+0.5*A[n+10]);
-        H=mix(0.17,0.04+mx(ringLoose(th,rad,mx(3,Math.round(TAU*lum/19)),w-q-0.7,4.8,1.05,px,1.95,0.18,sd,0.74),
-          art?ringLoose(th,rad,mx(3,Math.round(TAU*r/21)),0.62*w-0.5-q,5.6,mn(1.25,0.3*w),px,1.8,0.28,sd+9,0.7):0),f)
+        H=mix(0.17,0.04+mx(ringLoose(th,rad,mx(3,Math.round(TAU*lum/19)),w-q-(deep?1.55:0.7),4.8,1.05,px,1.95,0.18,sd,0.74),
+          art&&(!deep||w>5.6)?ringLoose(th,rad,mx(3,Math.round(TAU*r/21)),(deep?0.42*w:0.62*w-0.5)-q,5.6,mn(1.25,0.3*w),px,1.8,0.28,sd+9,0.7):0),f)
       }else{
         // Cut along its length: long endothelial nuclei as far as the lumen goes, and in an arteriole the round ends of muscle cells.
         const far=u<0?0:5000,s=t+far,a=s/27,k=floor(a),z=hi(k,sd,8729),mid=(k+0.5+0.4*(((z>>>8)&255)/256-0.5))*27;
