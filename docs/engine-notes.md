@@ -95,7 +95,8 @@ The stain `em` draws the tuft as density, in `src/04c_tissues_tuft_em.js` and `s
 - **Registers.** `emLook` and `tuftField` overwrite theirs. Anything that asks about another place while a point is being drawn puts them back, as `emVillus` does.
 - **Memory.** The curves of a tuft take about 0.1 s and 1.8 MB. `emKept` holds those of the last eight tufts. Silver in membranous nephropathy uses the same curves below 0.6 µm per pixel, so that its spikes are the ones on EM.
 - **Zoom.** `finest()` and `deepest()` in `viewer.html` set the closest view and the deepest tile level for a stain. EM goes to 1.3 nm per CSS pixel and level 22, light microscopy to 0.11 µm and level 15. Leaving EM flies back to the scale of light. The bottom bar gives the magnification of a print on the screen, 264.6 µm for each CSS pixel.
-- **Another tissue.** Draw it as density behind `stainMode==='em'`, match its mean to `emColor` from far off, and add `em` to the stains of a case only when its findings hold up at 10,000×. `tools/tests/glomerular.js` shows what to compare.
+- **Muscle.** `src/08myo_em.js` follows the same rules without traced curves, because everything in a cross-cut fiber is a lattice. Distances come from the fiber’s own outline and from the borders between myofibrils.
+- **Another tissue.** Draw it as density behind `stainMode==='em'`, match its mean to `emColor` from far off, and add `em` to the stains of a case only when its findings hold up at 10,000×. `tools/tests/glomerular.js` and `tools/tests/muscle-em.js` show what to compare.
 
 ## Case selection and memory
 
