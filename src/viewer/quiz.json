@@ -246,6 +246,10 @@
 {"area":"Musculoskeletal","ring":1,"wrong":["Volkmann canal","Osteocyte lacuna","Resorption pit","Marrow sinusoid"],"near":["Compact bone"],"items":[
   {"name":"Haversian canal","at":"Bone/Haversian canal","core":1,"clue":"Vessels run through this channel, in the middle of many rings of lamellae.","words":"osteon central"}
 ]},
+{"area":"Musculoskeletal","ring":1,"ask":"Skeletal muscle is cut across. Which part of the sarcomere is at the ring?","wrong":["I band","M line","Triad","Sarcoplasmic reticulum"],"items":[
+  {"name":"Z disc","at":[[84.5560,71.5832,12,2,-1,"Z disc","em"]],"core":1,"clue":"This is the darkest band of the sarcomere. Pale bands lie on both sides of it.","words":"Z line"},
+  {"name":"A band","at":[[84.57389,71.60599,2,2,-1,"A band","em"]],"core":1,"clue":"Thick and thin filaments overlap here in a regular lattice.","words":"thick filaments myosin"}
+]},
 {"area":"Musculoskeletal","ask":"What structure is at the center?","wrong":["Golgi tendon organ","Pacinian corpuscle","Nerve fascicle","Muscular artery"],"near":["Skeletal muscle"],"items":[
   {"name":"Muscle spindle","at":["muscle-spindle","muscle-spindle-cut-across"],"core":1,"clue":"A capsule encloses a few very thin fibers in fluid. It senses stretch.","words":"intrafusal"}
 ]},
