@@ -5,8 +5,8 @@
 // A slot: i, j, age, plane, radius of the corpuscle (0 for none), room to the border of the cell, then the artery: outer radius (0 for none), x, y,
 // elongation, cos and sin of its long axis, thickness of the media and intima, kind (0 cortical radial, 1 arcuate), a number of its own, and the
 // vein: radius (0 for none), x, y. Last how far hypertension has changed the artery, 0 to 1, what has become of the corpuscle
-// (hnFate), and how far from the middle the artery and its vein reach.
-const RAF=21,RAQ=256,RA=new Float64Array(RAF*RAQ).fill(1e9);
+// (hnFate), how far from the middle the artery and its vein reach, and what malignant hypertension has made of the artery (mhForm).
+const RAF=22,RAQ=256,RA=new Float64Array(RAF*RAQ).fill(1e9);
 function renalSeat(o,i,j,gh){
   const n=((i*31+j*173+gPl*97)&(RAQ-1))*RAF,A=RA;
   if(A[n]!==i||A[n+1]!==j||A[n+2]!==cellAge||A[n+3]!==gPl){
@@ -16,7 +16,7 @@ function renalSeat(o,i,j,gh){
     if(R<62||near<R+62||deep<R+40||dep<R+90)R=0;
     const fate=R&&tubMode===4?hnFate(x,y,i,j):0;
     if(fate)R*=fate===2?0.56+0.20*h2(i,j,2631):0.90;else if(R&&tubMode===4)R=mn(R*1.07,mx(R,reach-14));   // the nephrons that are left work harder
-    A[n+19]=fate;A[n]=i;A[n+1]=j;A[n+2]=cellAge;A[n+3]=gPl;A[n+4]=R;A[n+5]=reach;A[n+6]=A[n+15]=A[n+18]=0;
+    A[n+19]=fate;A[n]=i;A[n+1]=j;A[n+2]=cellAge;A[n+3]=gPl;A[n+4]=R;A[n+5]=reach;A[n+6]=A[n+15]=A[n+18]=A[n+21]=0;
     if(!R&&h2(i,j,2601)<0.86)renalArtery(o,n,i,j,x,y,reach,dep,near,deep)}
   return n
 }
@@ -29,6 +29,7 @@ function renalArtery(o,n,i,j,x,y,reach,dep,near,deep){
     q=mn(1+(arc?0.55:1.0)*f*f,(reach-16)/R),c=cos(t),s=sin(t);
   A[n+6]=R;A[n+7]=x;A[n+8]=y;A[n+9]=mx(1,q);A[n+10]=c;A[n+11]=s;A[n+12]=arc?0.25*R+3:0.31*R+1.5;A[n+13]=arc?1:0;A[n+14]=(i*131+j*17)|0;
   if(tubMode===4)A[n+18]=mn(1,(arc?0.55:0.30)+0.35*h2(i,j,2616)+0.45*tubLoad(x,y));
+  if(tubMode===5){A[n+21]=mhForm(i,j,arc,R);A[n+18]=mhShare(i,j,A[n+21]);A[n+12]*=0.80}
   // The vein lies at its side, wider and with a thin wall.
   const V=R*(1.0+0.45*h2(i,j,2605)),off=R+V+9+0.12*R,k=h2(i,j,2606)<0.5?1:-1,X=x-k*s*off,Y=y+k*c*off;
   if(h2(i,j,2607)<0.72&&off+V+14<reach&&dep-off-V>150&&near-off-V>60&&deep-off-V>20){A[n+15]=V;A[n+16]=X;A[n+17]=Y}
@@ -51,8 +52,8 @@ function raFind(n,x,y){
 function raClear(n,x,y){return raFind(n,x,y)>10.4}
 // The radius of an artery's lumen in the direction t. In hypertension the intima grows from all sides, on one more than on the other.
 function raCoat(n){const R=RA[n+6];return RA[n+13]?13:5+0.05*R}
-function raThick(n){const v=RA[n+18];return v?(RA[n+6]-raCoat(n)-RA[n+12])*(0.16+0.40*v):0}   // of the intima, on average
-function raIntima(n,t){const v=raThick(n);return v?v*(1+0.42*cos(t-RA[n+14]%6.28)):0}
+function raThick(n){const v=RA[n+18];return v?(RA[n+6]-raCoat(n)-RA[n+12])*(RA[n+21]?v:0.16+0.40*v):0}   // of the intima, on average
+function raIntima(n,t){const v=raThick(n),f=RA[n+21];return v?v*(1+(f===3?0:f===2?0.34:f?0.55*(1-RA[n+18]):0.42)*cos(t-RA[n+14]%6.28)+(f===1||f===2?0.035*cos(2*t+RA[n+14]%5):0)):0}
 function raLumen(n,t){return RA[n+6]-raCoat(n)-RA[n+12]-raIntima(n,t)}
 function raVein(n){return RA[n+13]?5.5:3.6}   // the wall of the vein
 // Red cells, each whole.
@@ -80,13 +81,19 @@ function raFar(x,y,px,n,g){
     const open=mn(all,aa((A[n+15]-raVein(n)-raM)*raD,px)),w=all-open;
     e+=0.12*open+0.46*w;h+=0.08*w;red=0.47*open;m+=0.3*w
   }else{
-    const coat=raCoat(n),R=A[n+6],open=mn(all,aa((raLumen(n,raTh)-raM)*raD,px)),mus=mx(0,mn(all,aa((R-coat-raM)*raD,px))-open),adv=all-open-mus,full=h2(A[n+14],3,2611)<0.55;
-    e+=(full?0.11:0.03)*open+RAF_E[1]*mus+RAF_E[2]*adv;h+=RAF_H[1]*mus+RAF_H[2]*adv;if(full)red=0.46*open;
+    const coat=raCoat(n),R=A[n+6],form=A[n+21],open=mn(all,aa((raLumen(n,raTh)-raM)*raD,px)),full=h2(A[n+14],3,2611)<0.55;
+    let mus=mx(0,mn(all,aa((R-coat-raM)*raD,px))-open);const adv=all-open-mus;
+    if(form){ // the swollen intima is paler than the muscle, and fibrin is brighter
+      const own=mx(0,mn(mus,aa((R-coat-A[n+12]*(form===3?0.55:1)-raM)*raD,px)-open)),F=RAF_F[form-1];
+      mus-=own;e+=F[0]*own;h+=F[1]*own;red+=F[2]*own;if(renalStain&&renalStain<3)m+=F[2+renalStain]*own}
+    e+=(full?0.11:0.03)*open+RAF_E[1]*mus+RAF_E[2]*adv;h+=RAF_H[1]*mus+RAF_H[2]*adv;if(full)red+=0.46*open;
     if(renalStain&&renalStain<3){const M=renalStain===1?RAF_P:RAF_S;m+=M[1]*mus+M[2]*adv}}
   gLab=(A[n+13]===1?'Arcuate ':'Cortical radial ')+(raV?'vein':'artery');
   oE+=e;oH+=h;oR+=red;
   if(renalStain&&renalStain<3)oMarker=m
 }
+// The same for the intima in malignant hypertension, by mhForm: eosin, hematoxylin, red cells, PAS and silver
+const RAF_F=[[0.29,0.15,0.01,0.25,0.15],[0.21,0.125,0.015,0.18,0.13],[0.90,0.07,0.19,0.47,0.07]];
 const RAE=0.70,RAH=0.055;   // the wall of an artery from far off (measured)
 function raWall(x,y,px,n){
   const A=RA,q=A[n+9],arc=A[n+13]===1,name=arc?'Arcuate ':'Cortical radial ',sd=A[n+14],th=raTh,rr=raM,f=det(px,1.4,5.5),far=det(px,6,14),k=0.5+0.5*q,
@@ -110,7 +117,8 @@ function raWall(x,y,px,n){
   if(open===1)return;
   const iel=lum0+3.4+(0.75-0.4*sev)*sin(raWave(s,L,3.1)+2*raLoop(sd,s,L,27,2612)),el=line(abs(rr-iel),0.7,px),m0=lum0+4.0,mw=R-coat-m0;
   let E,H=0.035,M=0;
-  if(rr<m0&&!el){ // the intima: hardly more than the endothelium, unless hypertension has thickened it
+  if(rr<m0&&!el&&A[n+21]){mhIntima(x,y,px,n,lum,lum0,s,L,f,black);E=mhE;H=mhH;M=mhM;oR+=(1-open)*mhR;if(px<2&&open<0.5)gLab+=mhPart
+  }else if(rr<m0&&!el){ // the intima: hardly more than the endothelium, unless hypertension has thickened it
     const g=rr-lum,deep=sev?sstep(2,5,g):0;
     E=0.46;H+=f?f*ringLoose(th,rr*k,mx(5,Math.round(TAU*lum*k/22)),g-1.0,5.2,0.85,px,1.9,0.2,sd,0.74):0;M=0.25;
     if(deep>0){ // layers of collagen and elastic fibers, with a few cells between them
@@ -118,12 +126,12 @@ function raWall(x,y,px,n){
         ply=sstep(0.60,0.72,raLoop((rr+1.2*sin(raWave(s,L,9)))/2.3,s,L,110,2618));
       E=mix(E,0.50+0.26*det(px,1.2,5)*(lam-0.5)+0.18*ply*det(px,1,4),deep);
       if(f&&rows)H+=f*ringLoose(th,(lum0-0.6*t)*k,mx(3,Math.round(TAU*(lum0-0.6*t)*k/50)),(z-l-0.5)*t/rows,6.4,1.1,px,1.7,0.25,sd+23*l+71,0.55);
-      M=mix(M,(black?0.10:0.24)+0.55*ply*det(px,1,4),deep)}
+      M=mix(M,(black?0.10+0.36*ply*sstep(0.30,0.55,raLoop(raM/1.1,s,L,21,2758))*det(px,1,4):0.24+0.55*ply*det(px,1,4)),deep)}
     if(px<2&&open<0.5)gLab+=deep>0.5?' · thickened intima':' · intima'
   }else if(rr<R-coat){
     const rows=mx(1,Math.round(mw/5.4)),lw=mw/rows,li=mn(rows-1,mx(0,floor((rr-m0)/lw))),mid=m0+(li+0.5)*lw,
       // In the smallest arteries hyaline replaces a little of the muscle.
-      hy=sev&&R<40?aa(8*(vnoise(cos(th)*1.3+sd%31,sin(th)*1.3,2619)-0.84+0.22*sev),px+0.6):0;
+      hy=sev&&!A[n+21]&&R<40?aa(8*(vnoise(cos(th)*1.3+sd%31,sin(th)*1.3,2619)-0.84+0.22*sev),px+0.6):0;
     E=0.77+0.19*det(px,1.4,6)*(raLoop((rr+1.4*sin(raWave(s,L,17)))/2.6,s,L,36,2613)-0.5);
     H=mix(0.10,0.045+(f?ringLoose(th,mid*k,mx(4,Math.round(TAU*mid*k/27)),rr-mid,7.4,mn(1.45,0.4*lw),px,1.75,0.3,sd+11*li+17,0.72-0.22*sev):0),f);
     // fine membranes round the muscle cells
@@ -135,6 +143,9 @@ function raWall(x,y,px,n){
     E=mix(0.30,0.50,g)+w*(0.34*(sstep(0.35,0.62,z)-0.5)+0.10*(raLoop(rr/0.9,s,L,19,2620)-0.5)*secFibre);
     H=0.03+(f?f*ringLoose(th,rr*k,mx(4,Math.round(TAU*R*k/40)),rr-R+coat*0.5,5.6,1.05,px,1.75,0.22,sd+5,0.55):0);M=(black?0.16:0.20)*(1+w*0.9*(z-0.5));
     if(px<2.5)gLab+=' · adventitia'}
+  if(A[n+21]===3&&px<9){ // fibrin has soaked the wall from the lumen outwards
+    const c=aa(lum0+(0.55+0.40*cos(th+sd))*mw-rr+2.6*(raLoop(rr/6,s,L,12,2752)-0.5),px+0.8)*(1-open);
+    if(c>0){mhFibrin(x,y,px);const r=mhR*(rr<m0?1:0);E=mix(E,fbE*(1-0.55*c01(r)),c);H=mix(H,fbH,c);M=mix(M,fbM,c);oR+=c*fbR;if(c>0.5&&px<2.5)gLab=name+'artery \u00b7 fibrinoid necrosis'}}
   if(el>0){E=mix(E,1.0,el);H*=1-el;M=mix(M,black?0.75:0.80,el);if(el>0.5&&px<2.5)gLab=name+'artery · inner elastic lamina'}
   const c=1-open;
   oE+=c*mix(RAE,E,far);oH+=c*mix(RAH,H,far);

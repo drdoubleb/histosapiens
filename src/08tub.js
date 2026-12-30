@@ -1,14 +1,17 @@
 // ===== the tubules and the interstitium in disease =====
 // All keep the tubules of the normal cortex, their glomeruli and their seeds. Each tubule is drawn a little smaller about its own seed, so that
 // the space between them opens for edema or for inflammatory cells and no wall is cut. All lengths are in um.
-let tubMode=0;   // 1 acute tubular injury, 2 acute interstitial nephritis, 3 the tubules in crescentic glomerulonephritis, 4 nephrosclerosis (08hns.js)
+// 1 acute tubular injury, 2 acute interstitial nephritis, 3 the tubules in crescentic glomerulonephritis, 4 nephrosclerosis (08hns.js), 5 malignant
+// hypertension (08mht.js)
+let tubMode=0;
 let tubLy='',tubPl='';   // what lymphocytes and plasma cells are called
 function tubSelect(){
-  tubMode=pathOn('ati')?1:pathOn('ain')?2:pathOn('crescentic')?3:pathOn('nephrosclerosis')?4:0;
+  tubMode=pathOn('ati')?1:pathOn('ain')?2:pathOn('crescentic')?3:pathOn('nephrosclerosis')?4:pathOn('malignant-hypertension')?5:0;
   tubLy=tubMode===2?TINL+'lymphocyte':'Lymphocyte';tubPl=tubMode===2?TINL+'plasma cell':'Plasma cell'}
 // How severe the change is at a place, 0 to 1. Both are patchy.
 function tubLoad(x,y){
   if(tubMode===4)return hnLoad(x,y);
+  if(tubMode===5)return 0.20+0.42*sstep(0.36,0.70,0.7*vnoise(x/520,y/480,2753)+0.3*vnoise(x/150,y/140,2754));
   if(tubMode===3)return 0.42*sstep(0.42,0.70,0.66*vnoise(x/430,y/390,2512)+0.34*vnoise(x/140,y/130,2504));
   return tubMode===1?sstep(0.20,0.58,0.72*vnoise(x/760,y/690,2501)+0.28*vnoise(x/210,y/230,2502)+0.05):
     sstep(0.33,0.60,0.74*vnoise(x/640,y/560,2512)+0.26*vnoise(x/170,y/150,2504))
@@ -16,13 +19,15 @@ function tubLoad(x,y){
 // The scale at which the tubule (i,j) is drawn. x and y are its seed.
 function tubScale(x,y,i,j){
   if(tubMode===4)return hnScale(x,y,i,j);
+  if(tubMode===5&&mhStands(x,y,i,j))return hnRound(i,j);
   const q=tubLoad(x,y),h=h2(i,j,2505);
-  return tubMode===1?0.955-0.055*q-0.03*h:tubMode===3?0.985-0.20*q-0.02*h:0.96-0.29*q-0.06*h
+  return tubMode===1?0.955-0.055*q-0.03*h:tubMode===3?0.985-0.20*q-0.02*h:tubMode===5?0.975-0.085*q-0.02*h:0.96-0.29*q-0.06*h
 }
 // Bring the cortex from far off to the mean of the near view, which follows the severity.
 function tubFar(x,y){
   const q=tubLoad(x,y);
   if(tubMode===3){oE*=1-0.25*q;oR+=0.015;return}
+  if(tubMode===5){const b=mhBlood(x,y);oE*=(0.655-0.36*q-0.24*q*q)*(1-0.30*b)/RCE;oH+=0.016;oR+=0.46*b;return}
   if(tubMode===4){oE*=1-0.36*q;oH+=0.02*q;if(renalStain&&renalStain<3)oMarker*=1+(renalStain===1?1.6:3)*q;return}
   if(tubMode===1){oE*=(0.62-0.335*sstep(0,0.85,q))/RCE;oH+=0.018}else{oE*=(0.595-0.26*q)/RCE;oH+=0.012+0.098*q}
 }
@@ -53,7 +58,7 @@ function tubAway(x,y){
 function tubDeep(x,y){
   profileUnit(x,y,90);
   // (a rule that is asked for the first time may leave other values in the registers of the lattice)
-  const k=(90&15)*80,i=vI,j=vJ,dx=vDx,dy=vDy,s=unitOnce(i,j,2506+tubMode,sides[k+78],sides[k+79],tubScale),fate=tubMode===4?hnHere(i,j):0;
+  const k=(90&15)*80,i=vI,j=vJ,dx=vDx,dy=vDy,s=unitOnce(i,j,2506+tubMode,sides[k+78],sides[k+79],tubScale),fate=tubMode===4?hnHere(i,j):tubMode===5?mhHere(i,j):0;
   vI=i;vJ=j;vDx=dx;vDy=dy;
   return fate===3?28*s-hyp(x-sides[k+78],y-sides[k+79]):tubEdge(dx/s,dy/s)*s
 }
@@ -84,9 +89,9 @@ function sickCortex(x,y,px,o,dep,jz,R,r,r0,pole,urinary,pb,gDx,gDy,seed,art){
   if(jz&&kjQ(o,sx,sy)<0)return false;
   const s=unitOnce(i,j,2506+tubMode,sx,sy,tubScale),load=unitOnce(i,j,2508+tubMode,sx,sy,(X,Y)=>tubLoad(X,Y)),
     tt=h2(i,j,93),f=h2(i,j,94),prox=tt<0.66,X=ux/s,Y=uy/s,w=det(px,1.5,5);
-  const fate=tubMode===4?hnHere(i,j):0;
+  const fate=tubMode===4?hnHere(i,j):tubMode===5?mhHere(i,j):0;
   vI=i;vJ=j;
-  if(fate===3){const g=28*s-hyp(x-sx,y-sy);if(g>-0.5*px){hnArteriole(x,y,px,x-sx,y-sy,28*s,i,j);if(g<0.5*px){const c=aa(g,px);oE*=c;oH*=c;oR*=c;oMarker*=c;oE+=0.40*(1-c)}return}
+  if(fate===3){const g=28*s-hyp(x-sx,y-sy);if(g>-0.5*px){if(tubMode===5){mhArteriole(x,y,px,x-sx,y-sy,28*s,i,j);return}hnArteriole(x,y,px,x-sx,y-sy,28*s,i,j);if(g<0.5*px){const c=aa(g,px);oE*=c;oH*=c;oR*=c;oMarker*=c;oE+=0.40*(1-c)}return}
     tubSpace(x,y,px,-g,dep,w);return}
   let b=tubEdge(X,Y)*s;
   b=mn(b,small-1.5);
@@ -94,8 +99,10 @@ function sickCortex(x,y,px,o,dep,jz,R,r,r0,pole,urinary,pb,gDx,gDy,seed,art){
   b=mn(b,pb-1);if(dep<140)b=mn(b,dep-62);
   if(b<=0.82){tubSpace(x,y,px,-b,dep,w);return}
   // ----- a tubule -----
+  const cast3=tubMode===3||tubMode===5?unitOnce(i,j,2468,sx,sy,castKind):0;   // (a cast stretches the tubule and flattens its lining)
+  vI=i;vJ=j;
   vDx=X;vDy=Y;
-  const kind=prox?0:1,flat=tubMode===1?prox?sstep(0.12,0.7,load+0.35*(f-0.5)):0.35*load:tubMode===4?fate===2?0.62+0.2*f:fate?0.10+0.35*f:0:0.3*load*f;
+  const kind=prox?0:1,flat=tubMode===1||tubMode===5&&!cast3?prox?sstep(0.12,0.7,load+0.35*(f-0.5)):0.35*load:tubMode===4?fate===2?0.62+0.2*f:fate?0.10+0.35*f:0:cast3?(cast3>=2?0.70:0.58)+0.22*f:0.3*load*f;
   tbS=s;tbFlat=flat;tbLoad=tubMode===2?load:0;profileN(90,8+2*tubMode+kind,9);
   let hn=0;if(px<5)hn=tubCells(x-sx,y-sy,px);else{tbFar=1e9;tbM=0}
   if(R&&(r<r0+23||pb<12)){ // none that the capsule or a vessel would cover
@@ -139,7 +146,7 @@ function sickCortex(x,y,px,o,dep,jz,R,r,r0,pole,urinary,pb,gDx,gDy,seed,art){
   }else if(fate===2){ // material like colloid, drawn back a little from the lining
     const d=(profWall-profR)*s-high-0.9+0.5*speck(x*0.21,y*0.21),c=aa(d,px+0.3)*(1-ap);
     e=mix(e,0.98+0.05*speck(x*0.09,y*0.09)+0.14*(f-0.5),c);h=mix(h,0.03,c);cast=c;if(c>0.5)gLab='Thyroidized tubule \u00b7 cast'
-  }else if(tubMode===3&&h2(i,j,2452)<(prox?0.06:0.24)&&ap<1)n=mx(n,redCast(x,y,px,1-ap,prox?12.2:9.6,w));
+  }else if(cast3&&ap<1)redCast(x,y,px,1-ap,(profWall-profR)*s-high,w,cast3,i,j);
   else if(tbFar<tbA+1.2){ // a lymphocyte in the lining, in a clear halo
     const c=aa(tbA+0.85-tbFar,px+0.3),v=nucl(tbDx,tbDy,tbA,tbA*0.9,1,0,px,2.35,0.1);
     e=mix(e,0.24,c*w);n=mix(n,mx(n*(1-c),v),w);cell=nM*w;if(c>0.5)gLab=TINL+'tubulitis'
@@ -201,34 +208,74 @@ function tubCells(x,y,px){
     best=in1;profDx=dx;profDy=dy;tbM=aa(in1*(a+0.7),px+0.35);stain=nucl(dx,dy,a,b,c,s,px,p[u+6],p[u+6]<1?0.78:0.5)}
   return stain
 }
-// Red cells packed in the lumen of a tubule, each whole. inside: how much of the point is lumen; deep: how far (um) from the wall the first ones lie.
-function redCast(x,y,px,inside,deep,w){
-  let red=0,m=0;
-  if(w){
-    voro2(x,y,5.9,0.72,2453);
-    const i=wI,j=wJ,dx=wDx,dy=wDy,a=vI,b=vJ,ex=vDx,ey=vDy,far=vF2,stands=(X,Y)=>tubDeep(X,Y)>deep&&tubAway(X,Y)>4;
-    if(vF<3.6+px&&cellOnce(a,b,2453,x-ex,y-ey,stands)){red=redCut(ex,ey,px,3.15,hi(a,b,2454),0.95);m=redSection.mask}
-    if(far<3.6+px&&cellOnce(i,j,2453,x-dx,y-dy,stands)){red=mx(red,redCut(dx,dy,px,3.15,hi(i,j,2454),0.95));m=mx(m,redSection.mask)}}
-  oR+=mix(0.80*inside,1.45*red+0.05*inside*(1-m),w);oE+=0.10*inside*(1-m*w);
-  if(inside>0.5)gLab='Red cell cast';
-  return 0
+// Red cell casts. They come in groups, because one nephron shows many cuts. Most are solid plugs in which the cells are pressed together and their
+// borders hardly show. Others are packed in the middle and loose at the edge, and a few tubules hold loose cells alone.
+// How a tubule is filled: 0 not at all, otherwise 1 (loose) to 2 (solid). x and y are its seed.
+function castKind(x,y,i,j){
+  if(tubMode===5){const b=mhBlood(x,y);return h2(i,j,2452)>=0.02+0.95*b?0:h2(i,j,2457)<0.38+0.30*b?2:1+0.85*h2(i,j,2458)}
+  const near=sstep(0.50,0.72,0.7*vnoise(x/205,y/190,2455)+0.3*vnoise(x/62,y/58,2456));
+  return h2(i,j,2452)>=(h2(i,j,93)<0.66?0.10:0.34)*(0.25+2.1*near)?0:h2(i,j,2457)<0.60?2:1+0.85*h2(i,j,2458)
+}
+// Red cells that are not in a solid plug stand on a lattice of their own, each whole in the lumen. castSeed gives the middle of one in castX and castY.
+let castX=0,castY=0;
+function castSeed(i,j){const h=hi(i,j,2453);castX=(i+0.5+((h&65535)/65536-0.5)*0.74)*5.5;castY=(j+0.5+((h>>>16)/65536-0.5)*0.74)*5.5}
+// 0 if there is no cell, 1 for a loose one, up to 2 for one pressed against its neighbors
+function castStands(x,y,a,b){
+  const g=tubDeep(x,y),i=vI,j=vJ,k=(90&15)*80,kind=unitOnce(i,j,2468,sides[k+78],sides[k+79],castKind),far=h2(i,j,93)<0.66?8.7:7.2;
+  if(!kind||kind>=2||g<far+2.7||tubAway(x,y)<5)return 0;
+  const c=(kind-1)*1.5-0.50+0.080*(g-far)+1.05*(vnoise(x/14,y/12,2459)-0.5);
+  return c>0.22+0.40*h2(a,b,2461)?1+c01(0.35+c):h2(a,b,2462)<0.30?1:0
+}
+// inside: how much of the point is lumen; d: um from the lining.
+function redCast(x,y,px,inside,d,w,kind,i,j){
+  const solid=kind>=2,tone=0.84+0.30*h2(i,j,2460);let red=0,m=0;
+  if(w&&solid){
+    // A plug, drawn back from the lining here and there and cracked near its edge
+    voro3(x,y,5.6,0.8,2454);
+    const side=0.5*(vF2-vF),own=h2(vI,vJ,2465)-0.5,show=sstep(0.34,0.66,vnoise(x/17,y/15,2464)),
+      back=2.6*sstep(0.56,0.74,vnoise(x/16,y/18,2466)),crack=aa(1.25*sstep(11,1,d-back)*sstep(0.50,0.72,vnoise(x/27,y/25,2470))-0.35-15*abs(vnoise(x/12+0.5*vnoise(x/4,y/4,2467),y/11,2469)-0.5),px+0.25);
+    m=aa(d-0.3-back+0.6*speck(x*0.21,y*0.21),px+0.5)*(1-0.9*crack);
+    red=m*(1.42+(0.05+0.10*show)*own+(0.10*speck(x*0.42,y*0.42)+0.09*speck(x*0.19,y*0.19))*secDetail-(0.05+0.27*show)*line(side,0.40,px+0.5))
+  }else if(w){
+    const i0=floor(x/5.5),j0=floor(y/5.5);let u=-9,v=-9,p=0,far=9,id=0;
+    for(let e=0;e<9;e++){
+      const a=i0+e%3-1,b=j0+floor(e/3)-1;castSeed(a,b);
+      const X=x-castX,Y=y-castY;
+      if(X*X+Y*Y>42)continue;
+      const q=unitOnce(a,b,2453,castX,castY,castStands);
+      if(!q)continue;
+      const h=hi(a,b,2463),t=(h&63)*TAU/64,c=cos(t),f=sin(t),r=2.95+0.65*(q-1)+0.35*(h>>>24)/255,D=hyp(X*c+Y*f,(Y*c-X*f)*(1.04+0.22*((h>>>8)&255)/255)),g=r-D;
+      if(g>u){v=u;u=g;p=q-1;far=D/r;id=h}else if(g>v)v=g}
+    // Neighbors run together. Where they press on each other a faint border remains.
+    const join=mx(0,1.3-(u-v));m=aa(u+0.19*join*join+0.25*speck(x*0.3,y*0.3),px+0.25);
+    red=m*(1.40+0.16*((id>>>16&255)/255-0.5)-(v>-0.2?0.20*line(0.5*(u-v),0.28,px+0.3):0)-0.46*(1-0.85*p)*sstep(0.62,0.05,far)*((id>>>12&15)/15)+0.08*speck(x*0.42,y*0.42)*secDetail)}
+  oR+=inside*mix(solid?1.36:mix(0.35,1.05,c01((kind-1)*1.1)),red,w)*tone;oE+=inside*mix(solid?0.17:0.10,0.035+0.14*m,w);
+  if(inside>0.5)gLab=kind>1.14?'Red cell cast':'Red cells in the lumen'
 }
 function shedStands(x,y){
   // whole, in the lumen of one tubule
   const d=tubDeep(x,y);
   return h2(vI,vJ,93)<0.66&&d>10.5
 }
+// The strands of collagen in a scar are the contour lines of this field. They bend around tubules, vessels and glomeruli and swirl where there is room.
+// g: um from the nearest of these.
+function hnStrand(x,y,g){return 12*g/(g+12)+15*vnoise(x/34,y/31,2672)+4.4*vnoise(x/10,y/11,2682)+1.1*vnoise(x/3.1,y/3.3,2686)}
+// The direction of the strands at a place, as an angle above 0
+function hnAlong(x,y){
+  const f=(X,Y)=>hnStrand(X,Y,mn(24,tubGap(X,Y))),t=atan2(f(x,y+1.5)-f(x,y-1.5),f(x+1.5,y)-f(x-1.5,y))+PI/2;
+  return t<=0?t+PI:t
+}
 // The interstitium. g: um from the nearest tubule.
 function tubSpace(x,y,px,g,dep,w){
-  const load=tubLoad(x,y),wisp=speck(x*0.11+0.05*y,y*0.31)*0.5+0.5*speck(x*0.36,y*0.13+0.1*x);
+  const load=tubLoad(x,y),f=hnStrand(x,y,g),wisp=1.1*(vnoise(0.52*f,0.031*x+0.022*y,2673)+vnoise(1.5*f,0.055*y-0.043*x,2674)-1);
   gLab='Interstitium';
   // edema: pale, with loose strands
-  if(tubMode===4){ // collagen instead: strands that cross
-    const m=sstep(0.38,0.62,vnoise(x/52,y/47,2672)),a=vnoise(0.052*x+0.03*y,0.46*y-0.25*x,2673),b=vnoise(0.5*x+0.28*y,0.05*y-0.03*x,2674),s=(mix(a,b,m)-0.5)*secDetail;
-    oE+=mix(0.36+0.11*wisp*secDetail,0.44+0.34*s,load);oH+=0.045;if(renalStain&&renalStain<3)oMarker=mix(0.10*c01(0.4+wisp),(renalStain===1?0.13+0.16*s:0.055+0.09*s),load)
+  if(tubMode===4){ // collagen instead, in strands, and denser in some places than in others
+    const s=(0.46*vnoise(0.60*f,0.024*x+0.017*y,2673)+0.54*vnoise(1.7*f,0.049*y-0.041*x,2674)-0.5)*secDetail,much=vnoise(x/74,y/67,2683)-0.5;
+    oE+=mix(0.36+0.11*wisp*secDetail,0.44+0.22*much+0.56*s,load);oH+=0.045;if(renalStain&&renalStain<3)oMarker=mix(0.042+(renalStain===1?0.034:0.022)*wisp,(renalStain===1?0.13+0.16*s:0.055+0.09*s),load)
   }else{
     oE+=mix(0.36,0.15,load*sstep(0.6,3,g))+0.11*wisp*secDetail;oH+=0.045;
-    if(renalStain&&renalStain<3)oMarker=0.10*c01(0.4+wisp)}
+    if(renalStain&&renalStain<3)oMarker=mx(0,0.042+(renalStain===1?0.034:0.022)*wisp)}
   // Capillaries stand where three tubules meet.
   voro(x,y,31,0.7,2531);
   // (tubGap leaves other values in the registers of the lattice, so keep these)
@@ -242,13 +289,18 @@ function tubSpace(x,y,px,g,dep,w){
     if(c>0.5)gLab='Peritubular capillary';
     if(renalStain&&renalStain<3)oMarker=mx(oMarker*(1-c),0.5*line(abs(d-0.3),0.3,px+0.2));
     return}
-  if(tubMode===1||tubMode===4){
+  const spill=tubMode===5&&w?mhSpill(x,y,px):0;   // blood in the tissue
+  if(tubMode===5&&w<1)oR+=(1-w)*0.62*mhBlood(x,y)*sstep(0.5,3,g);
+  if(tubMode===1||tubMode>3){
     voro(x,y,15,0.85,2535);
-    const i=vI,j=vJ,dx=vDx,dy=vDy,t=TAU*h2(i,j,2538);
-    if(h2(i,j,2536)<(tubMode===1?0.5:0.62)&&cellOnce(i,j,2537,x-dx,y-dy,(X,Y)=>tubRoom(X,Y,3.2)>1.5&&tubFree(X,Y,2.6)&&(tubMode===1||h2(i,j,2675)<0.15+tubLoad(X,Y))))oH+=w*nucl(dx,dy,3.1,1.05,cos(t),sin(t),px,1.7,0.3);
+    const i=vI,j=vJ,dx=vDx,dy=vDy;
+    if(h2(i,j,2536)<(tubMode===1?0.5:0.80)&&cellOnce(i,j,2537,x-dx,y-dy,(X,Y)=>tubRoom(X,Y,3.2)>1.5&&tubFree(X,Y,2.6)&&(tubMode===1||tubMode===5&&h2(i,j,2675)<0.62-1.2*mhBlood(X,Y)||tubMode===4&&h2(i,j,2675)<(0.15+tubLoad(X,Y))*(0.25+1.2*vnoise(X/47,Y/43,2684))))){
+      // In a scar the fibroblasts lie along the collagen
+      const t=tubMode===1?TAU*h2(i,j,2538):unitOnce(i,j,2538,x-dx,y-dy,hnAlong)+0.5*(h2(i,j,2536)-0.4),long=tubMode!==4?3.1:2.6+1.5*h2(i,j,2685);
+      oH+=w*nucl(dx,dy,long,1.05,cos(t),sin(t),px,1.7,0.3)}
     if(tubMode===1)return}
   // ----- inflammatory cells -----
-  if(w<1)oH+=(1-w)*(tubMode===4?0.09:0.34)*load*sstep(0.5,3,g);
+  if(w<1)oH+=(1-w)*(tubMode===4?0.09:tubMode===5?0.03:0.34)*load*sstep(0.5,3,g);
   if(!w)return;
   const i0=floor(x/TCS),j0=floor(y/TCS);
   for(let e=0;e<9;e++){
@@ -283,7 +335,7 @@ const TCS=6.5,TCB=0.16;   // its spacing, and the share of plasma cells and eosi
 let tubX=0,tubY=0;
 function tubSeed(i,j){const h=hi(i,j,2541);tubX=(i+0.5+((h&65535)/65536-0.5)*0.84)*TCS;tubY=(j+0.5+((h>>>16)/65536-0.5)*0.84)*TCS}
 // The share of these places that hold a cell. They gather in clusters.
-function tubCrowd(x,y){return (tubMode===4?0.015+0.62*tubLoad(x,y)*sstep(0.44,0.66,vnoise(x/115,y/105,2677)):0.10+1.35*tubLoad(x,y))*sstep(0.20,0.64,0.66*vnoise(x/40,y/36,2549)+0.34*vnoise(x/16,y/17,2550))}
+function tubCrowd(x,y){return (tubMode===5?0.10*(1-mhBlood(x,y)):tubMode===4?0.015+0.62*tubLoad(x,y)*sstep(0.44,0.66,vnoise(x/115,y/105,2677)):0.10+1.35*tubLoad(x,y))*sstep(0.20,0.64,0.66*vnoise(x/40,y/36,2549)+0.34*vnoise(x/16,y/17,2550))}
 // How much room a cell with this middle has, 0 if it does not stand.
 function cellRoom(x,y,i,j){
   if(h2(i,j,2546)>tubCrowd(x,y))return 0;

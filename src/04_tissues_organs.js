@@ -403,8 +403,8 @@ function glomPole(x,y,px,u,v,seed){
     if(tfC< -0.5)return r-R+99}
   if(r<R){
     gLab=aff?'Afferent arteriole':'Efferent arteriole';
-    const wall=aa(r-rad,px),glass=tfRule&&tfRule.vessels&&(tfRule.vessels===true||aff&&h2(seed,5,2671)<0.8)?tfRule.vessels===true?2.3:3.9:0;   // how far (um) hyaline narrows the lumen
-    if(r<rad&&glass<3){
+    const wall=aa(r-rad,px),burst=aff&&tfRule&&tfRule.vessels==='necrosis',glass=!burst&&tfRule&&tfRule.vessels&&(tfRule.vessels===true||aff&&h2(seed,5,2671)<0.8)?tfRule.vessels===true?2.3:3.9:0;   // how far (um) hyaline narrows the lumen
+    if(r<rad&&glass<3&&!burst){
       const j=floor(t/8.1+0.5),f=h2(j,seed,aff?95:96),z=hi(j,seed,aff?97:98);
       const red=j>=0&&j<=3&&f<0.81?redCut(t-8.1*j,h+(f-0.4)*(aff?7:3),px,3.27,z,0.93):0;
       oR+=mix(0.55,1.48*red,w)}
@@ -419,6 +419,7 @@ function glomPole(x,y,px,u,v,seed){
     if(renalStain&&renalStain<3)oMarker=mx(line(abs(r-rad-0.3),0.35,px+0.3)*0.9,mx(line(abs(r-R+0.35),0.3,px+0.3)*0.8,wall*0.24))*(1-nM);
     if(stainMode==='sma')oMarker=aa(r-rad-0.74,px)*(w?mix(0.67,0.88*(1-nM),w):0.67)*(gran?0.48:1);
     if(gran&&r>rad&&px<4)gLab='Juxtaglomerular cells';
+    if(burst&&tfT.sick)mhPole(x,y,px,r,R,t,seed);
     if(glass){
       // Glassy hyaline in the wall. It narrows the lumen from one side and takes the place of muscle cells.
       const t=0.5+0.5*sin(TAU*arc/len+seed*1.7),c=aa(mn(r-rad+glass*sstep(0.3,0.85,t),R-1.1-r),px+0.2)*sstep(0.12,0.4,t)*det(px,4,14);
@@ -1047,7 +1048,8 @@ function sinusFat(x,y,px,o,gap,w){
 }
 function kidney(x,y,px,d,o){
   let dip=0;
-  if(tubMode===4){hnKid=o;if(d>-9){hnAt(o,x,y);dip=hnDip;if(-d*1000<dip)return false}}   // the capsule sinks in over a scar
+  if(tubMode>3)hnKid=o;
+  if(tubMode===4){if(d>-9){hnAt(o,x,y);dip=hnDip;if(-d*1000<dip)return false}}   // the capsule sinks in over a scar
   const dep=-d*1000-dip,X=x/1000,Y=y/1000,ds=sdf(o.sin,X,Y),a=X-o.sx,b=Y-o.sy,low=b>7;
   let near=1e9;
   if(ds<3||low&&(o.cx<0?-a:a)<2){

@@ -136,7 +136,7 @@ register([
       history:'A 28-year-old man coughs up blood and has passed little urine for a week. His creatinine doubles in three days.',
       click:[{at:'glomerulus',find:'the crescent',xy:[-100.4214,752.2142],parts:['Cellular crescent'],clue:'Look for a sheet of cells between the tuft and Bowman’s capsule.',core:true},
         {at:'crescent',find:'fibrin in the urinary space',xy:[-100.3725,752.1995],parts:['Fibrinoid necrosis'],clue:'Look for bright pink, stringy material beside the torn loops.',core:true},
-        {at:'red-cell-casts',find:'a red cell cast',xy:[-100.6503,752.223],parts:['Red cell cast'],clue:'Look for a tubule packed with red cells.',core:true}]},
+        {at:'red-cell-casts',find:'a red cell cast',xy:[-100.5401,752.2763],parts:['Red cell cast'],clue:'Look for a tubule packed with red cells.',core:true}]},
     stops:[
       cortex('Most glomeruli are affected','Pale masses of cells fill the urinary space of most glomeruli and squeeze the magenta tufts. A few are spared.',{site:'Crescentic GN'}),
       glomerulus('A cellular crescent','A crescent of plump cells fills the lower half of the urinary space. Above it the tuft is pushed together. Bright pink fibrin marks the segment that has ruptured.'),
@@ -150,7 +150,7 @@ register([
       {id:'membrane-break',stain:'em',t:'A break in the membrane',x:-100.3419,y:752.1951,w:13,pl:0,
         s:'The gray band of the basement membrane ends bluntly on either side of a wide gap. Fibrin, with dark spindles in every direction, fills the lumen and the urinary space. The cytoplasm at the bottom belongs to a cell of the crescent.'},
       {id:'red-cell-casts',t:'Red cell casts',x:-100.55,y:752.3,w:420,pl:0,
-        s:'Red cells that escaped through the breaks pack the lumens of several tubules. In the urine, red cell casts point to glomerular bleeding. The glomerulus lies at the upper right.'}
+        s:'Red cells that escaped through the breaks fill several tubules. Most are pressed into solid, bright red plugs in which single cells can hardly be made out. Others are still loose clumps. In the urine, red cell casts point to glomerular bleeding. The glomerulus lies at the upper right.'}
     ]},
   {...tubular,id:'ati',name:'Acute tubular injury',short:'ATI',compareLabel:'ATI',
     aliases:'acute tubular necrosis ATN acute kidney injury AKI ischemic nephrotoxic muddy brown granular casts brush border loss shock',
