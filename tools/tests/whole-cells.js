@@ -55,7 +55,11 @@ const FIELDS=[ // case ('' for Normal), plane, sex, what meets there, x and y in
   ['',0,0,'perforating arteriole and neurons',34593,73153],['',0,0,'perforating arteriole and a fiber bundle',28050,84540],
   ['nephrosclerosis',0,0,'small tubules in a scar',-107930,757560],['nephrosclerosis',0,0,'small tubules in a scar',-108060,757640],['nephrosclerosis',0,0,'solid glomerulus and collagen',-107865,757640],
   ['nephrosclerosis',0,0,'capsule over a scar',-109330,757700],['nephrosclerosis',0,0,'capsule over a scar',-109310,757900],['nephrosclerosis',0,0,'wrinkled glomerulus and collagen',-109372,762860],
-  ['crescentic',0,0,'crescent and capsule',-100400,752235],['crescentic',0,0,'infiltrate and tubules',-103000,753800],
+  ['malignant-hypertension',0,0,'onion-skin artery',-101785,752402],['malignant-hypertension',0,0,'onion-skin artery and tubules',-106120,759350],
+  ['malignant-hypertension',0,0,'swollen intima of an arcuate artery',-99560,734340],['malignant-hypertension',0,0,'swollen intima and tubules',-102215,754060],
+  ['malignant-hypertension',0,0,'necrotic artery',-102271,752750],['malignant-hypertension',0,0,'arterioles between tubules',-100957,751728],
+  ['malignant-hypertension',0,0,'blood in tubules and between them',-108080,755880],['malignant-hypertension',0,0,'thrombi and loops',-100400,752200],
+  ['crescentic',0,0,'red cell casts and tubules',-100520,752350],['crescentic',0,0,'crescent and capsule',-100400,752235],['crescentic',0,0,'infiltrate and tubules',-103000,753800],
   ['hypertensive-brain',0,0,'wall of a lacune',29950,78620],['hypertensive-heart',0,0,'wide fibers',75676,499874]];
 const N=170,p=0.4,tile=new Uint8ClampedArray(N*N*4);
 function cutNuclei(X,Y){

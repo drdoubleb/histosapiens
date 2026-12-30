@@ -59,6 +59,42 @@ for(const list of [ARCUATE,RADIAL])for(const p of list){
   assert(h>1.03*n&&h<1.15*n,'spared glomerulus '+h+' against '+n)
 }
 
+// ---- malignant hypertension ----
+{ // The arteries keep their size, but the swollen intima leaves less room than in nephrosclerosis, and in the smaller ones hardly any.
+  for(const list of [ARCUATE,RADIAL])for(const p of list){
+    const h=wall('nephrosclerosis',p),m=wall('malignant-hypertension',p);
+    assert(m.lum<(list===RADIAL?0.70:0.85)*h.lum&&Math.abs(m.mus-h.mus)<0.06*h.mus,'the artery at '+p+' in malignant hypertension: '+[h.lum,h.mus,m.lum,m.mus].map(v=>(1000*v).toFixed(1)));
+    assert(m.layers.has(list===RADIAL?'onion-skin intima':'mucoid intima')||m.layers.has('fibrinoid necrosis'))}
+  // Silver draws a black line around every layer of the onion. In nephrosclerosis there are few.
+  const lines=id=>{
+    use(id,'silver');const n=[];
+    for(let k=0;k<48;k++){const c=Math.cos(k*Math.PI/24),s=Math.sin(k*Math.PI/24);let on=false,m=0;
+      for(let r=0;r<0.05;r+=0.0001){const q=at(-101.785+c*r,752.402+s*r,0.1);if(/elastic lamina|media/.test(q.part))break;const d=/intima/.test(q.part)&&q.rgb[1]<95;if(d&&!on)m++;on=d}
+      n.push(m)}
+    return n.sort((a,b)=>a-b)[24]};
+  const n=['malignant-hypertension','nephrosclerosis',''].map(lines);assert(n[0]>=6&&n[1]<=4&&n[2]<=1,'layers of the intima '+n)
+}
+{ // Fibrin in the wall of the afferent arteriole and in some loops, and none in the efferent arteriole
+  const near=(id,x,y)=>{use(id);return count(area(x,y,0.022,24),/^Fibrinoid necrosis$/,0.25)},aff=[-100.2731,752.1833],eff=[-100.261,752.1483];
+  const n=[near('malignant-hypertension',...aff),near('malignant-hypertension',...eff),near('nephrosclerosis',...aff),near('',...aff)];
+  assert(n[0]>400&&!n[1]&&!n[2]&&!n[3],'fibrin in the arterioles '+n);
+  const clot=['malignant-hypertension','nephrosclerosis',''].map(id=>{use(id);return count(area(-100.377,752.146,0.2,100),/^Fibrin thrombus$/,0.5)});
+  assert(clot[0]>150&&clot[0]<1500&&!clot[1]&&!clot[2],'thrombi in the tuft '+clot)
+}
+{ // Small hemorrhages lie scattered in a cortex of normal height.
+  const re=/^Red cell cast$/,spot=area(-106.62,757.86,0.3,60),wide=area(-106.9,757.7,4,110);
+  use('malignant-hypertension');const a=count(spot,re,1)/spot.length,b=count(wide,re,1)/wide.length;assert(a>0.2&&b>0.004&&b<0.07&&a>6*b,'red cell casts '+[a,b]);
+  use('');assert.equal(count(spot,re,1)+count(wide,re,1),0);
+  for(const y of [754.03,757.72]){const f=id=>{use(id);let x=-112;while(!/capsule/.test(part(x,y,1)))x+=0.01;return x};assert.equal(f('malignant-hypertension'),f(''))}
+}
+{ // Under the electron microscope a pale gap lies between the basement membrane and the endothelium. There are no deposits.
+  use('malignant-hypertension','em');const P=area(-100.4295,752.098,0.008,120).map(([x,y])=>at(x,y,0.03)),of=re=>P.filter(q=>re.test(q.part)),mean=l=>l.reduce((s,q)=>s+q.rgb[0]/l.length,0);
+  const gap=of(/^Subendothelial widening$/),gbm=of(/basement membrane|^Lamina/);
+  assert(gap.length>0.1*P.length&&gbm.length>0.03*P.length&&mean(gap)>mean(gbm)+45&&!of(/deposit/).length,'the gap on EM '+[gap.length,gbm.length,mean(gap),mean(gbm)].map(v=>v.toFixed(0)));
+  assert(of(/^Endothelium$/).length>100&&of(/foot process/).length>100);
+  use('','em');assert(!area(-100.4295,752.098,0.008,60).some(([x,y])=>/widening/.test(part(x,y,0.03))))
+}
+
 // ---- hypertensive heart disease ----
 { // The free wall, from the fat straight inwards to the blood (mm). The papillary muscle lies against it farther down.
   const thick=(id,deg)=>{use(id);const c=Math.cos(deg*Math.PI/180),s=Math.sin(deg*Math.PI/180),q=r=>at(46+c*r,478+s*r,2);let r=60;while(q(r).organ!=='Heart')r-=0.02;const b=r;while(!(q(r).organ==='Left ventricle'&&q(r).part==='Blood'))r-=0.02;return b-r};
@@ -120,7 +156,7 @@ for(const list of [ARCUATE,RADIAL])for(const p of list){
     for(const other of new Set(P.map(p=>p[2])))if(other!==id){use(other);assert.deepEqual(at(x,y,0.5),n,other+' at '+[x,y])}}
 }
 { // The slide looks the same whichever way it is approached.
-  const F=[['nephrosclerosis','pas',-108.45,751.1,700],['nephrosclerosis','',-107.9,757.6,420],['hypertensive-heart','',73.2,485.97,500],['hypertensive-brain','',-21.6,77.7,700],['hypertensive-brain','',30.2,78.6,700],['','',34,73,1500],['','silver',-99.5,734.4,900]],
+  const F=[['nephrosclerosis','pas',-108.45,751.1,700],['nephrosclerosis','',-107.9,757.6,420],['malignant-hypertension','',-101.785,752.402,200],['malignant-hypertension','silver',-99.519,734.37,420],['malignant-hypertension','',-108.08,755.88,500],['malignant-hypertension','em',-100.4297,752.0986,45],['hypertensive-heart','',73.2,485.97,500],['hypertensive-brain','',-21.6,77.7,700],['hypertensive-brain','',30.2,78.6,700],['','',34,73,1500],['','silver',-99.5,734.4,900]],
     A=engine(),B=engine(),r=rng(11);
   for(const [id,stain,x,y,w] of F){
     for(const e of [A,B]){e.setPlane(0);e.setPathology(id);e.setStain(stain)}
@@ -129,4 +165,4 @@ for(const list of [ARCUATE,RADIAL])for(const p of list){
     for(let k=p.length-1;k>=0;k--){if(k%3===0)B.identify(p[k][0]+2600,p[k][1]-1900,px*(k%2?4:0.3));const b=B.identify(...p[k],px);
       assert(b.part===a[k].part&&b.rgb.every((v,i)=>Math.abs(v-a[k].rgb[i])<0.01),(id||'normal')+' depends on the way there at '+p[k])}}
 }
-console.log('Six renal arteries in Normal and in hypertension, scars with whole solid glomeruli, hyaline on one side of the vascular pole, a thick left ventricle with wide fibers, a hemorrhage and a lacune in the putamen, and narrowed perforating arterioles passed.');
+console.log('Six renal arteries in Normal and in hypertension, scars with whole solid glomeruli, hyaline on one side of the vascular pole, onion skin, fibrin and small hemorrhages in malignant hypertension, a thick left ventricle with wide fibers, a hemorrhage and a lacune in the putamen, and narrowed perforating arterioles passed.');
