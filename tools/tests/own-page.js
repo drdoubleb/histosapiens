@@ -4,11 +4,12 @@ const assert=require('node:assert/strict'),path=require('node:path'),{browser,RO
 const SITE='http://localhost/',STORE='histosapiens-list';
 (async()=>{
   const b=await browser(),errors=[];
-  async function reader(address='',{list,slow=2,...options}={}){
+  // hold: the tiles come only once the test lets them through.
+  async function reader(address='',{list,hold=false,...options}={}){
     const c=await b.newContext({viewport:{width:1280,height:800},reducedMotion:'reduce',...options});
     c.setDefaultTimeout(8000);
     await c.route('**/*',r=>r.request().url().split('#')[0]===SITE?r.fulfill({path:path.join(ROOT,'index.html')}):r.abort());
-    await c.addInitScript(([store,list,slow])=>{
+    await c.addInitScript(([store,list,hold])=>{
       if(list&&!localStorage.getItem(store))localStorage.setItem(store,JSON.stringify(list));
       Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text}}});
       window.Worker=class{
@@ -18,13 +19,14 @@ const SITE='http://localhost/',STORE='histosapiens-list';
           else if(q.find)data.loc=[q.x,q.y];
           else if(q.n||q.w)data.buf=new Uint32Array(q.n?q.n*q.n:q.w*q.h).fill(0xffd4a0ee).buffer;
           else Object.assign(data,{organ:q.path==='lupus'?'Glomerulus · cortex':'Kidney · cortex',part:'Renal tubule'});
-          setTimeout(()=>this.onmessage?.({data}),data.buf?Math.max(2,slow-performance.now()):2)
+          const send=()=>data.buf&&hold&&!window.tissue?setTimeout(send,10):this.onmessage?.({data});
+          setTimeout(send,2)
         }
         terminate(){}
       }
-    },[STORE,list,slow]);
+    },[STORE,list,hold]);
     const pg=await c.newPage();pg.on('pageerror',e=>errors.push(address+' '+e.message));
-    await pg.goto(SITE+address);if(slow<9)await settled(pg);return pg
+    await pg.goto(SITE+address);if(!hold)await settled(pg);return pg
   }
   const settled=pg=>pg.waitForFunction(()=>window.histo&&!histo.flying()&&!histo.pending());
   const list=pg=>pg.evaluate(()=>histo.list().mine.entries),kept=pg=>pg.evaluate(k=>JSON.parse(localStorage.getItem(k)),STORE);
@@ -197,15 +199,25 @@ const SITE='http://localhost/',STORE='histosapiens-list';
     await Promise.all([pg,other,gone,none].map(p=>p.context().close()))
   }
 
-  // On a slow phone, the card of the first stop waits until there is tissue to go with it.
+  // On a slow phone, the card of the first stop waits until there is tissue to go with it. The test
+  // lets the tissue come and the page takes the time, so it makes no difference how busy the machine is.
   async function intro(){
-    const pg=await reader('#tour=own&set=9D5UH&stop=1',{slow:4300}),on=()=>pg.locator('#title.on .t').count();
-    await pg.waitForFunction(()=>window.histo?.pending());await pg.waitForFunction(()=>performance.now()>4100);assert.deepEqual([await on(),await pg.evaluate(()=>histo.pending()>0)],[1,true]);
-    await settled(pg);await pg.waitForTimeout(1500);assert.equal(await on(),1);assert.equal(await pg.textContent('#title .t'),'Glomerulus');
-    await pg.waitForFunction(()=>!document.querySelector('#title.on'));
+    const card=pg=>pg.waitForFunction(()=>window.histo?.pending()&&document.querySelector('#title.on'));
+    const pg=await reader('#tour=own&set=9D5UH&stop=1',{hold:true});
+    await card(pg);await pg.waitForTimeout(4500);   // (longer than it stays otherwise)
+    assert.deepEqual(await pg.evaluate(()=>[document.querySelectorAll('#title.on .t').length,histo.pending()>0]),[1,true]);
+    assert.equal(await pg.textContent('#title .t'),'Glomerulus');
+    const stayed=await pg.evaluate(()=>new Promise(done=>{
+      let from=0;window.tissue=true;
+      const look=()=>{
+        if(!from&&!histo.pending())from=performance.now();
+        if(document.querySelector('#title.on'))setTimeout(look,20);else done(from?performance.now()-from:-1)};
+      look()}));
+    assert.ok(stayed>2500,'the card stays with its tissue for '+Math.round(stayed)+' ms');
     // Whoever moves the slide has seen enough.
-    const quick=await reader('#tour=own&set=9D5UH',{slow:4300});await quick.waitForFunction(()=>window.histo?.pending());assert.equal(await quick.locator('#title.on').count(),1);
-    await quick.mouse.move(900,400);await quick.mouse.down();await quick.mouse.move(860,430,{steps:3});await quick.mouse.up();await quick.waitForTimeout(700);assert.equal(await quick.locator('#title.on').count(),0);
+    const quick=await reader('#tour=own&set=9D5UH',{hold:true});await card(quick);
+    await quick.mouse.move(900,400);await quick.mouse.down();await quick.mouse.move(860,430,{steps:3});await quick.mouse.up();
+    await quick.waitForFunction(()=>!document.querySelector('#title.on'));assert.ok(await quick.evaluate(()=>histo.pending()>0));
     await Promise.all([pg,quick].map(p=>p.context().close()))
   }
 
