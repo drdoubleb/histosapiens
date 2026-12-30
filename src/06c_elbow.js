@@ -102,23 +102,29 @@ const AWY=[440,470,500,540,570,600,630,660,690,720,740],AWL=[0,2,3.5,3.5,4,4.25,
 function awAt(T,y){if(y<=AWY[0])return T[0];const m=AWY.length;if(y>=AWY[m-1])return T[m-1];let k=0;while(AWY[k+1]<y)k++;   // (Catmull-Rom between the levels)
   const t=(y-AWY[k])/(AWY[k+1]-AWY[k]),p0=T[mx(0,k-1)],p1=T[k],p2=T[k+1],p3=T[mn(m-1,k+2)];
   return 0.5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t*t*t)}
+// Distance along an outline of n points, counted as before (C0: the old counts) after some of its points have moved (mv) to their places in Q: along each run
+// of moved segments, in proportion between the old counts at its ends. cst: the segments that count so.
+function keepCount(C0,Q,mv){
+  const n=mv.length,CN=new Float64Array(n+1),cst=new Uint8Array(n),cnt=C0.slice();
+  for(let i=0;i<n;i++){const j=(i+1)%n;CN[i+1]=CN[i]+hyp(Q[j*2]-Q[i*2],Q[j*2+1]-Q[i*2+1]);if(mv[i]||mv[j])cst[i]=1}
+  for(let i=0;i<n;){if(!cst[i]){i++;continue}let b=i;while(b+1<n&&cst[b+1])b++;
+    const a0=C0[i],a1=C0[b+1],c0=CN[i],c1=CN[b+1];for(let k=i+1;k<=b;k++)cnt[k]=a0+(CN[k]-c0)*(a1-a0)/(c1-c0);i=b+1}
+  return {cnt,cst}
+}
+function polyCount(P){const n=P.length/2,C=new Float64Array(n+1);for(let i=0;i<n;i++){const j=(i+1)%n;C[i+1]=C[i]+hyp(P[j*2]-P[i*2],P[j*2+1]-P[i*2+1])}return C}
 function widenArms(P0,band,h){
   const n=P0.length/2,P1=P0.slice(),P=P0.slice(),m1=new Uint8Array(n),m2=new Uint8Array(n);
   for(let i=0;i<n;i++){const x=P0[i*2],y=P0[i*2+1],ax=abs(x);if(y<AWY[0]||y>AWY[AWY.length-1]||ax<168)continue;
     const d=ax>awAt(AWC,y)?awAt(AWL,y):-awAt(AWM,y),e=armLeanO(y);if(d!==0){P1[i*2]=x<0?x-d:x+d;m1[i]=1}if(d+e!==0){P[i*2]=x<0?x-d-e:x+d+e;m2[i]=e!==0?1:0}}
-  // Distance along the outline, counted as before: along each run of moved segments, in proportion between the old counts at its ends. Twice:
-  // for the arms made wider, as they were before they leaned (P1), and then, within those, for the stretch that leans (P): so the skin of the
-  // arm above the lean, where the armpit's glands and hairs are, counts exactly as it did, and with it every place beyond the arms.
-  const prop=(C0,Q,mv)=>{const CN=new Float64Array(n+1),cst=new Uint8Array(n),cnt=C0.slice();
-    for(let i=0;i<n;i++){const j=(i+1)%n;CN[i+1]=CN[i]+hyp(Q[j*2]-Q[i*2],Q[j*2+1]-Q[i*2+1]);if(mv[i]||mv[j])cst[i]=1}
-    for(let i=0;i<n;){if(!cst[i]){i++;continue}let b=i;while(b+1<n&&cst[b+1])b++;
-      const a0=C0[i],a1=C0[b+1],c0=CN[i],c1=CN[b+1];for(let k=i+1;k<=b;k++)cnt[k]=a0+(CN[k]-c0)*(a1-a0)/(c1-c0);i=b+1}
-    return {cnt,cst}};
-  const CO=new Float64Array(n+1);for(let i=0;i<n;i++){const j=(i+1)%n;CO[i+1]=CO[i]+hyp(P0[j*2]-P0[i*2],P0[j*2+1]-P0[i*2+1])}
-  // Count the new stretch round each heel the same way. Those points do not move again in the second pass.
+  // Distance along the outline is counted as before (keepCount). Twice: for the arms made wider, as they were before they leaned (P1), and then, within
+  // those, for the stretch that leans (P): so the skin of the arm above the lean, where the armpit's glands and hairs are, counts exactly as it did, and
+  // with it every place beyond the arms. The new stretch round each heel, the neck and the scalp count the same way. Their points do not move again in the
+  // second pass.
+  const CO=polyCount(P0);
   fitHeels(P1,P,m1);
   fitNeck(P1,P,m1);
-  const w=prop(CO,P1,m1),cnt=prop(w.cnt,P,m2).cnt;
+  fitScalp(P1,P,m1);
+  const w=keepCount(CO,P1,m1),cnt=keepCount(w.cnt,P,m2).cnt;
   const sh=mkShape(P,band,h,true,null,cnt,CO[n],w.cst);sh.cum=cnt;return sh}
 // The coronoid fossa, on the front of the humerus above the trochlea. A section through the middle of the trochlea and the capitulum passes in
 // front of the thin plate that parts this fossa from the olecranon fossa behind, and so through it as a hollow in the bone, closed all round,

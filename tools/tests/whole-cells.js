@@ -35,6 +35,8 @@ const FIELDS=[ // case ('' for Normal), plane, sex, what meets there, x and y in
   ['uc-urethra',1,1,'inflamed stroma',-41956,897473],['fl',0,0,'follicle and T cells around it',152190,397467],
   ['fl',0,0,'infiltrate and marrow',123790,857930],['lpl',0,0,'infiltrate and marrow',123586,859444],['lpl',0,0,'infiltrate and fat cell',123376,858304],
   ['',0,0,'hair bulb and fat',3330,2910],['',0,0,'sheath of a hair and fat',3165,2790],['',1,0,'pubic hair bulb and fat',-88091,874608],['',0,1,'beard bulb and fat',63768,174000],
+  ['',1,0,'galea and fat',-13286,2452],['',1,0,'galea and loose layer',-12718,2956],['',1,0,'loose layer and pericranium',-25658,5496],['',0,0,'galea and loose layer',-49056,13213],
+  ['',0,0,'temporalis and its fascia',73059,70613],['',1,0,'frontalis and galea',-79601,50826],
   ['',0,0,'sac of a resting hair',2876,1290],['',0,0,'secondary germ and papilla',2947,1410],['',1,0,'lobes of a sebaceous gland',-100808,124043],['alopecia',0,0,'inflamed bulb and dermis',-5190,1870],
   ['sll',0,0,'infiltrate and fat cells',123687,857855],['sm',0,0,'mast cells and marrow',124872,858292],
   ['',0,0,'layers of a meningeal artery',42038,34950],['',0,0,'cortical vessel and glia',52405,54977],['',0,0,'cortical vessel and glia',52685,68642],

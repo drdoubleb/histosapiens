@@ -24,8 +24,8 @@ for(const sex of [0,1]){
     assert.deepEqual(trace(-5467,-5380,1250,px),['Arrector pili muscle',coat,outer,inner]);
     assert.deepEqual(trace(-5327,-5058,1818,px),[coat,matrix,papilla,matrix,coat]);
     // The plane crosses this follicle at a slant: at first only its outer sheath, further down the shaft as well.
-    assert.deepEqual(trace(17071,17155,1138,px),[coat,outer,coat]);
-    assert.deepEqual(trace(16671,16861,2338,px),[coat,outer,inner,shaft,inner,outer,coat]);
+    assert.deepEqual(trace(17374,17458,980,px),[coat,outer,coat]);
+    assert.deepEqual(trace(17026,17216,2180,px),[coat,outer,inner,shaft,inner,outer,coat]);
     // A bulb in the fat, in its own sheath between whole fat cells.
     if(px<5){
       const fat=[];for(const [x0,x1] of [[3150,3175],[3478,3500]])fat.push(...trace(x0,x1,2801,px,'Subcutis'));
@@ -41,7 +41,7 @@ for(const sex of [0,1]){
     for(let a=-60;a<=60;a++){
       let run=0;
       for(let r=-21;r<=21;r+=0.5){
-        const p=E.identify(17122-0.944*r-0.33*a,1116-0.33*r+0.944*a,0.25);
+        const p=E.identify(17413-0.957*r-0.291*a,998-0.291*r+0.957*a,0.25);
         assert.equal(p.part,outer);
         if(p.rgb[0]<127){run+=0.5;dark++;longest=Math.max(longest,run)}
         else run=0
@@ -71,6 +71,6 @@ for(const sex of [0,1]){
   assert.ok(red>35&&dark>515,'vascular papilla and crowded matrix');
   for(const px of [12,16,32,55.99])assert.equal(E.identify(-5404,1000,px).part,'Hair follicle');
   E.setPlane(1);
-  for(const px of [0.25,1,4,11.99])assert.deepEqual(trace(-1770,-1571,1000,px),[coat,outer,inner,shaft,inner,outer,coat]);
+  for(const px of [0.25,1,4,11.99])assert.deepEqual(trace(-1738,-1539,-1300,px),[coat,outer,inner,shaft,inner,outer,coat]);
 }
 console.log('hair: scalp ostium, sheaths, arrector, bulb, slanted and grazing cuts, a resting hair and a bulb in the fat in both sexes')

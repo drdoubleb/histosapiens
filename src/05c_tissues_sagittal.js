@@ -1381,7 +1381,9 @@ function sagWall(x,y,px,dB){
   if(X<-60&&Y>ABW0&&Y<ABW1){ // the rectus abdominis in its sheath
     ft=abwFat(X,Y);abwG=-dB*1000-2300-ft;
     wallLayers(x,y,px,-dB*1000,X,Y,false,PL[1].body,2300,ft,abwDeep,-400);return}
-  wallLayers(x,y,px,-dB*1000,X,Y,false,PL[1].body,2300,ft*(0.8+0.4*vnoise(x/30000,y/30000,541)));
+  ft*=0.8+0.4*vnoise(x/30000,y/30000,541);
+  if(scalpZone(X,Y)){scalpWall(x,y,px,-dB*1000,X,Y,PL[1].body,ft);return}
+  wallLayers(x,y,px,-dB*1000,X,Y,false,PL[1].body,2300,ft);
 }
 function mucSquam(t,gm,px,x,y,tm){mucEso(t,gm,px,x,y,1e9)} // squamous mucosa without a muscularis mucosae
 // The fatty zone at the front of the hard palate, asked at the center of each fat cell.

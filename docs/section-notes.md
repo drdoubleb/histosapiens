@@ -154,7 +154,16 @@ Coronal section.
 - The lobes of a sebaceous gland (`SBL`) meet along seams. `sebSpot` says what lies at a place in the gland, and `sebWhole` whether a nucleus of the dark rim has room there. Its answer follows from the number of the nucleus, never from the pixel, or the nucleus is cut. A gland is placed so that `sebTurn` keeps its lobes off the sheath of its own hair and `sebUnder` keeps them below the epidermis.
 - The nipple and areola have sebaceous glands without a hair (`bare` in the zones of that outline). Their canal ends just below the duct.
 - `node tools/tests/hair-rows.js` checks every follicle in both planes and sexes: none may run into another, into bone, into the epidermis or out of the search window, and hairs must point down the body. It also counts them by site. After changing the size or number of follicles, measure their share of the dermis again (`HKHF`, `HKHG`, and `HKFF` for the fat), because the low-power tone depends on it.
-- The outline of the head is tight. In the sagittal section bone begins 1.3 mm under the skin all along the back of the head, from about (20, 3) to (89, 95), and again at the front from (-25, 4) to (-48, 13). In the coronal section it does so on each side between 44 and 61 mm from the midline. At the back the outer table of the skull stands up to 4 mm outside the outline of the body, and only the rule that skin is drawn over whatever lies in its first 1.2 mm keeps it covered. A scalp is about 5 mm thick, so the follicles there are short for want of room. Under the scalp at the vertex, muscle is drawn where the galea belongs. Both await a decision by the owner.
+
+## Scalp
+
+`src/06k_scalp.js` holds the outline of the head and the layers under the fat. [See them on the slide](skin/README.md#the-layers-of-the-scalp).
+
+- The outlines were first drawn too close to the skull, and behind the vertex inside it. `SCC` (coronal) and `SCS` (sagittal) say how far each stretch has since been moved out. The count along the skin runs as before (`keepCount`), so every hair, label and lesion beyond the head stays where it was. After changing a table, look for corners at the nape, brow and ear.
+- The coronal skin within 10 mm of the vertex has not moved, because the scalp stops, the labels of the hair and alopecia areata are there. The scalp is 4.6 mm thick at that vertex and 4.1 mm to either side of it. Farther out it reaches 6 mm.
+- `scalpAt` gives the layers at a place, measured from the outer table of the skull (`S.tabC`, `S.tabS`). Beyond the scalp the wall of the rest of the body takes over: at the neck, the ears and the brow.
+- The scalp's muscles are the frontalis in the sagittal section and the temporalis in the coronal one. The section passes between the two bellies of the occipitalis. The larger vessels of the scalp are not drawn.
+- `node tools/tests/scalp.js` measures the thickness, the bone and the order of the layers along the vault in both planes, and the tone of each layer from 0.5 to 48 µm per pixel. The far tones are measured (`SLT` and the last line of `scalpCol`). Measure them again after changing a texture.
 
 ## Squamous tumors and keratoacanthoma
 

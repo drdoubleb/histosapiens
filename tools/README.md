@@ -280,6 +280,7 @@ Run individual scripts from the root with `node tools/<script>`. In [check.js](c
 | `skin.js` | Traces thin and thick skin at six sites, checks rete ridges, melanin caps and keratohyalin, and compares the granular layer across zoom levels. |
 | `hair.js` | Traces a scalp hair from the ostium through both sheaths to the bulb and compares a follicle cut at a slant, one at rest and one rooted in the fat. Checks that individual nuclei remain distinct in a tangential section of the outer root sheath in Normal and alopecia areata. |
 | `tests/hair-rows.js` | Reads every follicle in both planes and sexes. Checks that none runs into another, into bone, into the epidermis or out of the search window, that the nipple has none, that hairs point down the body on both sides, and that the number and coarseness of the hairs suit the site and sex. |
+| `tests/scalp.js` | Measures the scalp along the vault in both planes: its thickness, the whole skull under it, the order of its layers, the muscles at the forehead, temple and neck, and the tone of each layer. |
 | `sebaceous.js` | Checks sebocyte maturation, the rows of dark cells around each lobe, ducts and specialised glands including the opening of a gland of Montgomery. |
 | `apocrine.js` | Traces a patent axillary lumen into a hair canal at four resolutions. Also checks the two limbs of a dermal capillary loop. |
 | `receptors.js` | Follows the entering fibre of a Meissner corpuscle and checks the core, lamellae and clearance of Pacinian corpuscles. |
