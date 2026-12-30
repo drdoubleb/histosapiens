@@ -60,7 +60,7 @@ function stainLibrary(){
       scope:'Myoid cells and thick vessel walls in renal angiomyolipoma, plus arterioles at the glomerular pole.',
       example:{label:'glomerular arteriole',x:-100.272,y:752.193,zoom:36}}],
     ['beta-catenin',{ihc:true,name:'β-catenin',title:'β-catenin · nuclear localization',
-      scope:'Thyroid and bowel lining. Normal epithelium stains along the cell membranes. Nuclei stain in cribriform-morular thyroid carcinoma and in colon cancer, most of all at the invasive front. Most adenoma nuclei stay blue.'}],
+      scope:'Thyroid, bowel lining and desmoid tumors. Normal epithelium stains along the cell membranes. Nuclei stain in most desmoid tumor cells, in cribriform-morular thyroid carcinoma and in colon cancer, most of all at the invasive front. Most adenoma nuclei stay blue.'}],
     ['oct4',{ihc:true,name:'OCT3/4',title:'OCT3/4 · nuclear expression',
       scope:'Tumor nuclei in seminoma, dysgerminoma and embryonal carcinoma, and atypical germ cells in involved seminiferous tubules.'}],
     ['afp',{ihc:true,name:'AFP',title:'Alpha-fetoprotein',

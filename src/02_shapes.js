@@ -103,6 +103,11 @@ function mkShape(poly,band,h,arc,lat,cnt,Lp,cst){   // (lat: a point of the grid
 function mirS(sh){let sn=null;if(sh.sn){const N=sh.sn.length;sn=new Float32Array(N);for(let k=0;k<N;k++)sn[k]=-sh.sn[k]}
   const r={ox:-sh.ox,hx:-sh.hx,y0:sh.y0,nx:sh.nx,ny:sh.ny,d:sh.d,band:sh.band,cs:sh.cs,sn,L:sh.L,x0:-(sh.x0+(sh.nx-1)*sh.h),h:sh.h,bx0:-sh.bx1,by0:sh.by0,bx1:-sh.bx0,by1:sh.by1,poly:null,cum:null};
   if(sh.hz)r.hz=sh.hz;return r}
+// A shape moved as a whole by (dx,dy) mm. It shares the grid of the original. (Written out for the same reason as mirS.)
+function shiftS(sh,dx,dy){
+  const r={ox:sh.ox+dx,hx:sh.hx,y0:sh.y0+dy,nx:sh.nx,ny:sh.ny,d:sh.d,band:sh.band,cs:sh.cs,sn:sh.sn,L:sh.L,x0:sh.x0+dx,h:sh.h,bx0:sh.bx0+dx,by0:sh.by0+dy,bx1:sh.bx1+dx,by1:sh.by1+dy,
+    poly:sh.poly&&sh.poly.map((v,i)=>v+(i&1?dy:dx)),cum:sh.cum};
+  if(sh.hz)r.hz=sh.hz;return r}
 // signed distance (mm), negative inside; +band when outside the grid
 function sdf(sh,X,Y){
   const hx=sh.hx,gx=(X-sh.ox)/hx,gy=(Y-sh.y0)/abs(hx);   // (hx is the step h, or -h in a mirror image: see mirS. Its size is taken here rather than h read as well: this is the function the slide spends most of its time in, and a number read from a shape is not free)

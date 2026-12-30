@@ -40,7 +40,14 @@ const FIELDS=[ // case ('' for Normal), plane, sex, what meets there, x and y in
   ['subacute-infarct',0,0,'macrophages and white matter',40480,72000],['subacute-infarct',0,0,'macrophages and molecular layer',63800,76050],
   ['old-infarct',0,0,'scar and cavity',40660,72250],['old-infarct',0,0,'channel and scar in an artery',45600,78540],['global-ischemia',0,0,'Purkinje cells and glia',44200,123390],
   ['bacterial-meningitis',1,0,'pus and pia',-45550,26000],['bacterial-meningitis',1,0,'clot and wall of a vein',-31030,15200],
-  ['myeloma',1,0,'plasma cells and the shell of the sacrum',58274,826639],['aml',1,0,'blasts and the shell of the sacrum',58274,826639]];
+  ['myeloma',1,0,'plasma cells and the shell of the sacrum',58274,826639],['aml',1,0,'blasts and the shell of the sacrum',58274,826639],
+  ['',1,0,'muscle coat and serosa of the ileum',-35925,814935],['',1,0,'fibers and a tendinous intersection',-85400,610690],['',1,0,'tendon of the rectus abdominis and its sheath',-84310,865300],
+  ['',1,0,'anterior rectus sheath and fat',-90641,761295],['',1,0,'anterior rectus sheath and muscle',-87494,583700],['',1,0,'posterior rectus sheath and muscle',-83522,596927],
+  ['',1,0,'posterior rectus sheath and transversalis fascia',-84496,780888],['',1,0,'transversalis fascia and preperitoneal fat',-84156,809160],['',1,0,'preperitoneal fat beside an epigastric vessel',-85336,798790],
+  ['desmoid',1,0,'tumor and trapped fibers',-86215,782800],['desmoid',1,0,'tumor and rectus sheath',-95644,758212],['desmoid',1,0,'fibers that touch',-80057,760905],
+  ['desmoid',1,0,'fibers beside a septum',-90728,739318],['desmoid',1,0,'peritoneum and transversalis fascia',-83498,787379],
+  ['desmoid-mesentery',1,0,'tumor and islands of smooth muscle',-36340,814460],['desmoid-mesentery',1,0,'vessel beside an island',-35575,813985],['desmoid-mesentery',1,0,'tumor and the outer coat of the ileum',-37858,815950],
+  ['desmoid-mesentery',1,0,'tumor and trapped fat cells',-49640,821570],['desmoid-mesentery',1,0,'lymphocytes and fat cells',-65491,787424]];
 const N=170,p=0.4,tile=new Uint8ClampedArray(N*N*4);
 function cutNuclei(X,Y){
   API.renderTile(X-N*p/2,Y-N*p/2,p,N,tile);
@@ -198,7 +205,9 @@ const places=[['eps',1,0,-23977,851486],['eps',1,0,-21017,852834],['psn',1,0,-22
   // Capillaries in tissue that a mass has pushed together, then osteoclasts and neutrophils beside a cell that is looked up for the first time
   ['parathyroid-hyperplasia',0,0,16100,262620],['pitnet',1,0,-17275,112025],['lch',0,0,15400,5760],['naegleria',1,0,-52925,128617],
   // Lymphoma cells that take their shape from their neighbors, and the sinusoids they close
-  ['fl',0,0,152190,397467],['fl',0,0,123790,857930],['lpl',0,0,123586,859444]];
+  ['fl',0,0,152190,397467],['fl',0,0,123790,857930],['lpl',0,0,123586,859444],
+  // Tumor cells that make room for each other, for vessels and for what is left of the muscle and the fat
+  ['desmoid',1,0,-86215,782800],['desmoid-mesentery',1,0,-36340,814460],['desmoid-mesentery',1,0,-43270,801176],['desmoid-mesentery',1,0,-49400,822200]];
 for(const [id,plane,sex,X,Y] of places){
   const tiles=[];
   for(const px of [0.5,1,1.5,3])for(const [u,v] of [[0,0],[-17,9],[13,-21]])tiles.push([X+u-24*px,Y+v-24*px,px]);

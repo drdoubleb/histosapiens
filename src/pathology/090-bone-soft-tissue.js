@@ -87,7 +87,7 @@ register([
   {id:'lgfms',name:'Low-grade fibromyxoid sarcoma',short:'LGFMS',type:'Tumors',system:'Musculoskeletal',compareGroup:'thigh-sarcomas',compareLabel:'LGFMS',stains:['muc4'],
     aliases:'LGFMS Evans tumor low grade fibromyxoid sarcoma intramuscular MUC4 spindle cells hyalinizing spindle cell tumor with giant rosettes',
     summary:'A deep thigh mass alternates between collagenized and myxoid zones. Despite the bland appearance of its spindle cells, this sarcoma can metastasize many years later.',
-    quiz:{ask:['alternating-zones','collagen-rosettes','bland-spindle-cells'],wrong:['Desmoid fibromatosis','cutaneous-neurofibroma','Synovial sarcoma'],
+    quiz:{ask:['alternating-zones','collagen-rosettes','bland-spindle-cells'],wrong:['desmoid','cutaneous-neurofibroma','Synovial sarcoma'],
       history:'A 34-year-old woman has had a painless mass deep in her left thigh for several years.',
       click:[
         {at:'collagen-rosettes',find:'a collagen rosette',parts:['LGFMS · giant collagen rosette','LGFMS · rosette cell'],clue:'Look for a pink island of collagen ringed by rounded cells.'}]},

@@ -1352,7 +1352,7 @@ function periF(x,y,px,d,o){
     const d0=sdf(c.sh,X,Y),q=(c.gap?c.gap(X,Y,d0):d0-(typeof c.T==='number'?c.T:c.T(X,Y)))*1000;
     if(q>R+2*PWB)continue;
     const w=c.m(X,Y);if(w<=0)continue;const v=q-PWG*w,e=abs(v)-PWB*w;if(e<best){best=e;f=v;m=w;k=1;kc=c}}
-  if(best>=R){fatLob(x,y,px);return}
+  if(best>=R){if(P.front&&dc>-0.07&&px<30&&x<-70000&&!o.pe&&abwOut(x,y,px,dc*1000))return;fatLob(x,y,px);return}   // (the front of the abdomen has no peritoneum there)
   const a=abs(f),g=PWG*m,me=(PWG+PWM)*m,B=PWB*m,e0=oE,h0=oH;
   if(px>=16){ // from far off: a line of the slit's mean tone over the fat
     const c=line(f,mx(B,px*0.5*m),px);fatLob(x,y,px);if(c<=0)return;
@@ -1361,7 +1361,7 @@ function periF(x,y,px,d,o){
   const cg=line(f,g,px),c1=line(f,me,px),c2=line(f,B,px),cm=c1-cg,cc=c2-c1,cf=1-c2;
   let fE=0,fH=0,lab='';
   if(cf>0){fatLob(x,y,px,a-B);fE=oE-e0;fH=oH-h0;lab=gLab;oE=e0;oH=h0}
-  if(cm+cc>0){fibroL(s,mx(0,a-me),px,0.45);const cE=oE-e0,cH=oH-h0;oE=e0;oH=h0;fE=fE*cf+cE*(cm+cc);fH=fH*cf+cH*(cm+cc);
+  if(cm+cc>0){cgUp=a-me;cgLow=B-a;fibFit=true;fibroL(s,mx(0,a-me),px,0.45);fibFit=false;cgUp=cgLow=1e9;const cE=oE-e0,cH=oH-h0;oE=e0;oH=h0;fE=fE*cf+cE*(cm+cc);fH=fH*cf+cH*(cm+cc);
     if(cm>0){let h=0.5;   // the mesothelium: flat cells, each with a flat nucleus along the surface (from far off, their mean)
       const w=det(px,2,5);if(w>0){const sd=f<0?1:0,u=s/24+(sd?0.5:0),i=floor(u),du=(u-i-0.5)*24+5*(h2(i,sd+7*k,991)-0.5);
         h=mix(h,0.06+nucl(du,a-(g+me)/2,4.2,0.85,1,0,px,1.9,0.2),w)}
@@ -1376,6 +1376,9 @@ function sagWall(x,y,px,dB){
   const X=x/1000,Y=y/1000;
   if(X<-84&&Y>91&&Y<111&&sdf(bwO.sh,X,Y)<0.4){browWall(x,y,px,-dB*1000,X,Y);if(gOrg==='Skin'&&PL[1].body.hz[gSex][mn(PL[1].body.hz[0].length-1,(sarcR*4)|0)]===6)gOrg='Eyebrow';return}   // the eyebrow
   let ft=mix(6500,7000,sstep(15,45,X));ft=mix(1700,ft,sstep(215,300,Y));ft=mix(ft,5500,sstep(870,920,Y));   // (no step where one region's fat meets the next)
+  if(X<-60&&Y>ABW0&&Y<ABW1){ // the rectus abdominis in its sheath
+    ft=abwFat(X,Y);abwG=-dB*1000-2300-ft;
+    wallLayers(x,y,px,-dB*1000,X,Y,false,PL[1].body,2300,ft,abwDeep,-400);return}
   wallLayers(x,y,px,-dB*1000,X,Y,false,PL[1].body,2300,ft*(0.8+0.4*vnoise(x/30000,y/30000,541)));
 }
 function mucSquam(t,gm,px,x,y,tm){mucEso(t,gm,px,x,y,1e9)} // squamous mucosa without a muscularis mucosae

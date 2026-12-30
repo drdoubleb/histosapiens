@@ -90,7 +90,7 @@ for(const sex of [0,1]){
     }
     for(const part of ['Hepatic sinusoid','Central vein endothelium','Central vein'])assert.ok(parts.has(part),part)
   }
-  for(const p of [1,4,16])assert.equal(at(-83.944,541,p).part,"Glisson's capsule");
+  for(const p of [1,4,16])assert.equal(at(-80.874,541,p).part,"Glisson's capsule");
   for(const p of [1,4,16]){
     const a=new Set();
     for(let j=-45;j<=45;j+=2)for(let i=-45;i<=45;i+=2)a.add(E.identify(-55305+i,544827+j,p).part);

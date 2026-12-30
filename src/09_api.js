@@ -54,7 +54,7 @@ function setPathology(id){
 // normal outline, including on a direct switch between two skin cases.
 function sagittalOutlines(P){
   if(!P.normalSub)P.normalSub=P.sub||[];
-  const relief=pathOn('angiofibroma')?TSC_FACE:pathOn('graves')?GRV_NECK:null;
+  const relief=pathOn('angiofibroma')?TSC_FACE:pathOn('graves')?GRV_NECK:pathOn('desmoid')?DW_SKIN:null;
   P.sub=relief?P.normalSub.concat(relief):P.normalSub
 }
 function coronalOutlines(P){
@@ -110,11 +110,15 @@ function caseIndex(P,c){
   // A syndrome can combine lesions from anywhere in the drawing order.
   if(c.members)extra=[...new Set([c.id,...c.members])].flatMap(id=>P.lesions.get(id)||[]).sort((a,b)=>a.i-b.i);
   P.indexedCase=c;
-  if(!extra.length)return P.caseIndex=P.normalIndex;
+  // A mass can also push normal organs aside. P.moved holds for a case a function that gives a Map from each such organ to the copy or copies that
+  // stand in for it.
+  const moved=new Map();
+  if(P.moved)for(const id of [c.id,...(c.members||[])])if(P.moved[id])for(const [o,copy] of P.moved[id]())moved.set(o,copy);
+  if(!extra.length&&!moved.size)return P.caseIndex=P.normalIndex;
   // Insert backwards so shared insertion points retain their original order.
   const all=P.normalIndex.all.slice();
   for(let j=extra.length-1;j>=0;j--)all.splice(extra[j].at,0,extra[j].o);
-  return P.caseIndex=stripIndex(all)
+  return P.caseIndex=stripIndex(moved.size?all.flatMap(o=>moved.get(o)||o):all)
 }
 const emptyStrip=[];
 // May a shape come within e mm of any point of a rect (centre cx, cy; half its sides hw, hh)? A grid's distance changes by at most 1.415 times
@@ -177,7 +181,7 @@ function subOut(L,X,Y,dB){for(let i=0;i<L.length;i++){const a=L[i];if(X<a.x0||X>
   const ds=sdf(a.sh,X,Y);gWs=a;return w>=1?ds:dB+(ds-dB)*w}return dB}
 // One sample: the stain at a point, as a colour (cR, cG, cB), and its names (gOrg, gLab).
 function sample(x,y,px){
-  gX=x;gY=y;gP=px;oH=0;oE=0;oR=0;oK=0;oY=0;oAmy=0;oMarker=0;gOrg='Glass';gLab='';cellEdge=cellTry;obEdge=false;
+  gX=x;gY=y;gP=px;oH=0;oE=0;oR=0;oK=0;oY=0;oAmy=0;oMarker=0;gOrg='Glass';gLab='';cellEdge=cellTry;obEdge=false;fibN=0;
   const P=PL[gPl],X=x/1000,Y=y/1000,e=px/2000;let dB=sdf(P.body,X,Y),app=0;gWs=null;
   for(let i=0;i<tCount;i++){const a=tOutline[i];if(X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
     const ds=sdf(a.sh,X,Y);if(ds<dB){dB=ds;app=tApp[i]}}
@@ -199,7 +203,7 @@ function sample(x,y,px){
 // compiled into sample() but called, sample by sample, and the hand, which is those tiles, drew 2 to 4% more slowly than before. A change to
 // either of the two is a change to both.
 function sampleS(x,y,px){
-  gX=x;gY=y;gP=px;oH=0;oE=0;oR=0;oK=0;oY=0;oAmy=0;oMarker=0;gOrg='Glass';gLab='';cellEdge=cellTry;obEdge=false;
+  gX=x;gY=y;gP=px;oH=0;oE=0;oR=0;oK=0;oY=0;oAmy=0;oMarker=0;gOrg='Glass';gLab='';cellEdge=cellTry;obEdge=false;fibN=0;
   const P=PL[gPl],X=x/1000,Y=y/1000,e=px/2000;let dB=sdf(P.body,X,Y),app=0;gWs=null;
   dB=subOut(P.tsub,X,Y,dB);
   for(let i=0;i<tCount;i++){const a=tOutline[i];if(X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;

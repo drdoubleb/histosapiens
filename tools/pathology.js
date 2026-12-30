@@ -62,7 +62,7 @@ for(const c of cases){
   // in individual cases and in the composed syndrome itineraries.
   const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
-  if(['pitnet','mucosal-neuroma','pbl','angiofibroma','lichen-sclerosus','bcc','okc','lisch','naegleria','bacterial-meningitis','earlycolon','uc-urethra'].includes(c.id))assert.deepEqual(sections,[1],c.id);
+  if(['pitnet','mucosal-neuroma','pbl','angiofibroma','lichen-sclerosus','bcc','okc','lisch','naegleria','bacterial-meningitis','earlycolon','uc-urethra','desmoid','desmoid-mesentery'].includes(c.id))assert.deepEqual(sections,[1],c.id);
   if(['hip-fracture','gout','cppd','endocarditis','pfe','myxoma','sm','mastocytoma','nlphl','acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','caa','acute-infarct','subacute-infarct','old-infarct','global-ischemia','oa','ra','psoriasis','eczema','pv','et','pre-pmf','pmf','cml','mfs','lgfms','wdlps','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','mcl','sll','nmzl','lpl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(['mtc','men2a','pannet','gastrinoma','parathyroid-hyperplasia','cortical-tuber','subependymal-nodule','aml-renal','pheochromocytoma','cmtc','dicer1','ppb','cystic-nephroma','slct','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma','fvptc','uc-pelvis','uc-ureter','uc-bladder'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(c.id==='nf2')assert.deepEqual(sections,[0,2],c.id);
@@ -432,7 +432,7 @@ const markers={
   dmd:/Endomysial fibrosis|Regenerating muscle fiber|Necrotic fiber|Hypercontracted fiber|Revertant fiber/,
   'neurogenic-atrophy':/Angular atrophic fiber|Nuclear clump|Target fiber|Degenerated corticospinal tract|loss of motor neurons|Bunina body/,
   celiac:/Celiac disease · /,alzheimers:/Alzheimer · /,oa:/Osteoarthritis · /,ra:/RA · /,psoriasis:/(Psoriasis|PsA) · /,eczema:/Eczema · /,
-  mfs:/Myxofibrosarcoma · /,lgfms:/LGFMS · /,wdlps:/ALT · /,
+  mfs:/Myxofibrosarcoma · /,lgfms:/LGFMS · /,wdlps:/ALT · /,desmoid:/Desmoid fibromatosis · /,'desmoid-mesentery':/Desmoid fibromatosis · /,
   nlphl:/NLPHL · /,sm:/Systemic mastocytosis · /,mastocytoma:/Mastocytoma · /,pbl:/Plasmablastic lymphoma · /,
   osteoporosis:/Osteoporosis · /,osteopetrosis:/Osteopetrosis · /,
   'hip-fracture':/Femoral neck fracture · /,gout:/Gout · /,cppd:/CPPD · /,
@@ -596,6 +596,10 @@ const findings=new Map([
   ['cmtc/multifocal-cmtc','cribriform growth'],['cmtc/cmtc-capsule','fibrous capsule'],
   ['cmtc/cribriform-bridges','cribriform growth'],['cmtc/squamoid-morule','squamoid morule'],
   ['cmtc/cmtc-beta-catenin','cribriform growth'],
+  ...['desmoid','desmoid-mesentery'].flatMap(id=>[[id+'/fascicles','collagen'],[id+'/spindle-cells','spindle cell'],
+    [id+'/gaping-vessels','vessel lumen'],[id+'/nuclear-beta-catenin','spindle cell']]),
+  ['desmoid/trapped-muscle','trapped muscle fiber'],['desmoid-mesentery/trapped-muscle','trapped smooth muscle'],
+  ['desmoid-mesentery/infiltrating-edge','trapped fat cell'],['desmoid-mesentery/keloid-like-collagen','keloid-like collagen'],
   ['aml-renal/aml-hmb45','smooth muscle'],['aml-renal/aml-actin','thick vessel wall'],
   ['pheochromocytoma/pheo-chromogranin','zellballen'],['pheochromocytoma/pheo-sustentacular','sustentacular cell'],
   ['tonguescc/dyskeratosis','dyskeratosis'],['tonguescc/muscle-invasion','invasive nest'],
@@ -1161,19 +1165,28 @@ for(const [id,other,labels,fields] of !grouped?[]:[
 // the reader compares walls at one magnification. Each has its own place.
 // Findings of one site alone can stand among them.
 if(grouped){
-  const sites=cases.filter(c=>c.compareSite),shared=['uc-overview','uc-wall','uc-papillary','uc-cells','uc-lamina','uc-muscle','uc-deep','uc-situ','uc-mimic','uc-marker'];
-  assert.deepEqual(sites.map(c=>c.id),['uc-pelvis','uc-ureter','uc-bladder','uc-urethra']);
-  assert.deepEqual(sites.map(c=>c.compareLabel),['Pelvis','Ureter','Bladder','Urethra']);
-  for(const c of sites){
-    assert.equal(c.compareGroup,'urothelial');assert.equal(c.sex,1);
-    assert.deepEqual(c.stains,['gata3','ck7','ck20','p53']);
-    assert.deepEqual(c.stops.map(s=>s.id).filter(id=>shared.includes(id)),shared,c.id)
+  for(const [group,expected,labels,sex,stains,shared,own] of [
+    ['urothelial',['uc-pelvis','uc-ureter','uc-bladder','uc-urethra'],['Pelvis','Ureter','Bladder','Urethra'],1,['gata3','ck7','ck20','p53'],
+      ['uc-overview','uc-wall','uc-papillary','uc-cells','uc-lamina','uc-muscle','uc-deep','uc-situ','uc-mimic','uc-marker'],['uc-situ','uc-marker']],
+    ['desmoid',['desmoid','desmoid-mesentery'],['Abdominal wall','Mesentery'],0,['beta-catenin'],
+      ['desmoid-overview','fascicles','spindle-cells','gaping-vessels','infiltrating-edge','trapped-muscle','nuclear-beta-catenin'],[]]
+  ]){
+    const sites=cases.filter(c=>c.compareSite&&c.compareGroup===group);
+    assert.deepEqual(sites.map(c=>c.id),expected);
+    assert.deepEqual(sites.map(c=>c.compareLabel),labels);
+    for(const c of sites){
+      assert.equal(c.sex,sex);
+      assert.deepEqual(c.stains,stains);
+      assert.deepEqual(c.stops.map(s=>s.id).filter(id=>shared.includes(id)),shared,c.id)
+    }
+    // (own: findings with a field width of their own at each site)
+    for(const id of shared.filter(id=>!own.includes(id))){
+      const views=sites.map(c=>c.stops.find(s=>s.id===id));
+      assert.equal(new Set(views.map(s=>s.w)).size,1,id+' width');
+      assert.equal(new Set(views.map(s=>s.pl+':'+s.x+':'+s.y)).size,sites.length,id+' places')
+    }
   }
-  for(const id of shared.filter(id=>id!=='uc-situ'&&id!=='uc-marker')){
-    const views=sites.map(c=>c.stops.find(s=>s.id===id));
-    assert.equal(new Set(views.map(s=>s.w)).size,1,id+' width');
-    assert.equal(new Set(views.map(s=>s.pl+':'+s.x+':'+s.y)).size,sites.length,id+' places')
-  }
+  assert.deepEqual(new Set(cases.filter(c=>c.compareSite).map(c=>c.compareGroup)),new Set(['urothelial','desmoid']))
 }
 // Only tryptase is shared. The CD25 example is confined to systemic disease.
 if(grouped){

@@ -1463,7 +1463,7 @@ function tube(x,y,px,d,o){
   if(g<tm+tsm+tmp){gLab='Muscularis propria';
     const gg=g-tm-tsm,gastric=muc===mucStomach,mid=o.bands?790:tmp*mix(gastric?0.55+0.13*sstep(0,7200,cardiaDepth(x,y)):0.55,0.8,ring);
     if(o.bands)gLab=gg<mid?'Circular smooth muscle':tmp>1180?'Taenia coli':'Longitudinal smooth muscle';
-    if(px<CELL_PX&&(gg<5||abs(gg-mid)<5))cellEdge=true;
+    if(px<CELL_PX&&(gg<5||abs(gg-mid)<5||tmp-gg<5))cellEdge=true;
     if(lace){mbSh=o.sh;if((o.prostate?detrusorNeck(x,y,px,lace,o,gg,tmp-gg,tad):detrusor(x,y,px,lace,o.weave,gg,tmp-gg,o.weave.fill?woven:0))!==false)return}
     if(wf&&wf!==esophagealWall){wf(x,y,px,gg,tmp,o,tm+tsm,s);return}
     // Between the two coats, here and there, a ganglion of the myenteric plexus: a lens of pale neuropil with a few large neurons and small glial nuclei.
