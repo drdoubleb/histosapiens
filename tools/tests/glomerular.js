@@ -8,7 +8,7 @@ const SCAR=/^(?:Segmental sclerosis|Hyalinosis|Foam cell)$/;
 E.setPlane(0);E.setSex(0);
 
 // ---- the comparison: the same stains, and the shared findings at the same fields ----
-assert.deepEqual(cases.map(c=>c.id),['mcd','fsgs','membranous','iga-nephropathy','diabetic-nephropathy','pign']);
+assert.deepEqual(cases.map(c=>c.id),['mcd','fsgs','membranous','iga-nephropathy','diabetic-nephropathy','pign','mpgn','crescentic']);
 for(const c of cases){
   assert.deepEqual(c.stains,cases[0].stains,c.id);
   for(const st of c.stops)for(const d of cases){
@@ -25,7 +25,7 @@ const share=(list,label)=>list.filter(q=>typeof label==='string'?q.part===label:
 
 // ---- one layout: what is a capillary on H&E is one under the electron microscope ----
 const INSIDE=/^(?:Capillary lumen|Endothelium|Endothelial (?:nucleus|fenestra)|Red blood cell|Neutrophil|Mononuclear cell|Nucleus of a (?:neutrophil|mononuclear cell))$/,
-  OUTSIDE=/^(?:Urinary space|Podocyte.*|Filtration slit|Slit diaphragm|Effaced foot processes|Sub.*|Spike.*|Lamina rara externa)$/;
+  OUTSIDE=/^(?:Urinary space|Podocyte.*|Filtration slit|Slit diaphragm|Effaced foot processes|Sub.*|Spike.*|Lamina rara externa|Fibrin|Cell of the crescent|Nucleus of a crescent cell)$/;
 for(const id of ['',...cases.map(c=>c.id),'lupus','amyloid']){
   const he=read(id,'',0.25),em=read(id,'em',0.02),n=[0,0,0,0];
   he.forEach((q,k)=>{
@@ -136,6 +136,48 @@ const FOOT=/^(?:Podocyte.*|Filtration slit|Slit diaphragm)$/;
   assert(n>60&&m>200&&pink>black+35,'silver on spikes '+black+', between them '+pink)
 }
 
+// ---- tram tracks ----
+{ // From the lumen outwards silver crosses a thin new membrane, a pale layer and the old membrane. The electron microscope shows what the pale layer holds.
+  const lines=(id,k)=>{
+    const c=Math.cos(k*Math.PI/60),s=Math.sin(k*Math.PI/60);let end=2,n=0,was=false;
+    use(id);while(end<16&&!/^(?:Urinary space|Podocyte|Mesang.*)$/.test(E.identify(LOOP[0]+c*end,LOOP[1]+s*end,0.08).part))end+=0.1;
+    use(id,'silver');
+    for(let r=0;r<end+0.3;r+=0.08){const q=E.identify(LOOP[0]+c*r,LOOP[1]+s*r,0.08).rgb[0]<75;if(q&&!was)n++;was=q}
+    return n};
+  let split=0,single=0;for(let k=0;k<120;k++){if(lines('mpgn',k)===2)split++;if(lines('',k)===1)single++}
+  assert(split>40&&single>100,'two lines in '+split+' of 120 directions, one line in Normal in '+single);
+  const em=read('mpgn','em',0.02),wall=/^(?:Interposed mesangial cell|Subendothelial deposit|New basement membrane)$/;
+  assert(share(em,'Interposed mesangial cell')>0.01&&share(em,'Subendothelial deposit')>0.008,'the layers of a split wall');
+  assert.equal(share(read('','em',0.02),wall),0);
+  const c3=read('mpgn','c3',0.25),none=read('mpgn','iga',0.25);
+  assert(Math.max(...c3.map(q=>q.rgb[1]))>130&&Math.max(...none.map(q=>q.rgb[1]))<40,'C3 without IgA')
+}
+// ---- crescents ----
+{
+  const he=read('crescentic','',0.25),em=read('crescentic','em',0.02),normal=read('','',0.25);
+  // The crescent takes urinary space and pushes the tuft away. It is not in the tuft.
+  const taken=he.map((q,k)=>q.part==='Cellular crescent'?normal[k].part:'').filter(Boolean);
+  assert(taken.length>250,'crescent of '+taken.length+' points');
+  assert(share(he,'Fibrinoid necrosis')>0.01&&share(em,'Fibrin')>0.01,'fibrin');
+  // The membrane is torn beside the crescent and nowhere else: fibrin reaches both of its sides there.
+  use('crescentic','em');
+  for(const [x,y] of [[-100339.3,752194.8],[-100341.9,752195.1],[-100366.5,752193.2],[-100405,752188.7]])assert.equal(E.identify(x,y,0.012).part,'Fibrin','the break at '+x+' '+y);
+  const upper=grid.filter(([x,y])=>y<SHOW[1]-25);assert.equal(share(read('crescentic','em',0.02,upper),'Fibrin'),0,'fibrin far from the crescent');
+  // IgG follows the membrane in a smooth line. The crescent stays dark.
+  const igg=read('crescentic','igg',0.25);let on=0,line=0,off=0,rest=0;
+  em.forEach((q,k)=>{if(LAMINA.test(q.part)){line++;if(igg[k].rgb[1]>120)on++}if(q.part==='Cell of the crescent'){rest++;if(igg[k].rgb[1]>34)off++}});
+  assert(line>100&&on>0.9*line&&rest>150&&off<0.01*rest,'linear IgG on '+on+' of '+line+' points, on the crescent '+off+' of '+rest);
+  // Most glomeruli have a crescent, some are spared, and red cells pack a share of the tubules.
+  use('crescentic');const tufts=[];
+  for(let y=731317;y<733917;y+=40)for(let x=-103111;x<-99511;x+=40){
+    const {part}=E.identify(x,y,20);if(!/tuft|Crescentic/.test(part))continue;
+    const g=tufts.find(t=>Math.hypot(t.x-x,t.y-y)<190);if(g)g.n++;else tufts.push({x,y,n:1,hit:/Crescentic/.test(part)})}
+  const hit=tufts.filter(t=>t.hit).length;assert(tufts.length>=10&&hit>0.6*tufts.length&&hit<tufts.length,'crescents in '+hit+' of '+tufts.length);
+  const field=[];for(let j=0;j<110;j++)for(let i=0;i<110;i++)field.push([-100760+i*4,752200+j*4]);
+  const cast=share(read('crescentic','',0.5,field),'Red cell cast');assert(cast>0.008&&cast<0.09,'red cell casts '+cast);
+  assert.equal(share(read('','',0.5,field),'Red cell cast'),0)
+}
+
 // ---- special findings under the electron microscope ----
 for(const [id,finding,label] of [['lupus','subendothelial-deposits','Subendothelial deposit'],['lupus','tubuloreticular-inclusion','Tubuloreticular inclusion'],['amyloid','amyloid-fibrils','Amyloid fibrils'],
   ['pign','capillary-wall','Subepithelial hump'],['iga-nephropathy','mesangium-em','Mesangial deposit'],['membranous','capillary-wall','Spike of basement membrane']]){
@@ -204,4 +246,4 @@ for(const [id,finding,label] of [['lupus','subendothelial-deposits','Subendothel
     const v=scales.map(px=>mean(id,stain,px));assert(Math.max(...v)-Math.min(...v)<most,(id||'normal')+' '+stain+' changes tone: '+v.map(x=>x.toFixed(0)))}
 }
 use('');
-console.log('The glomerulus in register on '+(cases[0].stains.length+1)+' stains, its capillary wall under the electron microscope in '+(cases.length+2)+' diseases, and two diseases of the tubules passed.');
+console.log('The glomerulus in register on '+(cases[0].stains.length+1)+' stains, its capillary wall under the electron microscope in '+(cases.length+2)+' diseases, tram tracks, crescents, and two diseases of the tubules passed.');

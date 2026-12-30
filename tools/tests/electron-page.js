@@ -34,7 +34,7 @@ const SITE='http://localhost/',LIGHT=0.11,FINEST=0.0013;
       bar:document.getElementById('barlab').textContent,mag:document.getElementById('mag').textContent,
       at:document.querySelector('#stops [aria-current=true] .t')?.textContent}))
   };
-  const fits=pg=>pg.locator('#comparison button:visible,#stains button:visible').evaluateAll(rows=>rows.length>=13&&rows.every(button=>{
+  const fits=pg=>pg.locator('#comparison button:visible,#stains button:visible').evaluateAll(rows=>rows.length>=15&&rows.every(button=>{
     const r=button.getBoundingClientRect(),p=button.parentElement.getBoundingClientRect();
     return button.scrollWidth<=button.clientWidth&&r.left>=Math.max(0,p.left)&&r.right<=Math.min(innerWidth,p.right)}));
   const close=(p,q,um,what)=>assert.ok(Math.hypot(p[0]-q[0],p[1]-q[1])<um&&Math.abs(p[2]/q[2]-1)<0.006,what+': '+p+' and '+q);
@@ -44,7 +44,7 @@ const SITE='http://localhost/',LIGHT=0.11,FINEST=0.0013;
     assert.deepEqual([first.stain,first.path,first.title,first.at],['em','','Normal · Kidney','Filtration barrier']);
     assert.ok(first.view[2]<0.02&&/ nm$/.test(first.bar)&&/^\d\d,000×$/.test(first.mag),JSON.stringify(first));
     assert.equal(first.row,'Fit 1k× 3k× 10k× 30k× 100k×');
-    assert.ok(await fits(pg),'seven diagnoses and seven stains in the panel');
+    assert.ok(await fits(pg),'nine buttons for the diagnoses and seven stains in the panel');
     // Another disease at the same wall, under the same microscope
     await pg.click('#comparison [data-compare=membranous]');const mn=await now(pg);
     assert.deepEqual([mn.stain,mn.path,mn.title,mn.at],['em','membranous','Membranous nephropathy · Kidney','Subepithelial deposits']);
@@ -73,7 +73,7 @@ const SITE='http://localhost/',LIGHT=0.11,FINEST=0.0013;
     const phone=await reader(here.hash,{viewport:{width:390,height:844},isMobile:true,hasTouch:true}),there=await now(phone);
     close(there.view,here.view,0.0021,'a link on a phone');assert.deepEqual([there.stain,there.path],['em','pign']);
     // The menus over the slide, and the panel behind the button
-    assert.equal(await phone.textContent('#quickStain'),'EM');await phone.tap('#quickCase');assert.equal(await phone.locator('#quickChoices button').count(),7);
+    assert.equal(await phone.textContent('#quickStain'),'EM');await phone.tap('#quickCase');assert.equal(await phone.locator('#quickChoices button').count(),9);
     await phone.tap('#quickChoices [data-compare=mcd]');assert.equal((await now(phone)).path,'mcd');
     await phone.tap('#hide');assert.ok(await fits(phone),'the buttons on a phone')
   }
@@ -103,5 +103,5 @@ const SITE='http://localhost/',LIGHT=0.11,FINEST=0.0013;
   }
   await b.close();
   assert.deepEqual(errors,[]);
-  console.log('Electron microscopy on the page: scale and buttons, a stop in normal tissue, seven diagnoses at one wall, links to a nanometer, a question and a list passed.')
+  console.log('Electron microscopy on the page: scale and buttons, a stop in normal tissue, eight diagnoses at one wall, links to a nanometer, a question and a list passed.')
 })().catch(e=>{console.error(e);process.exit(1)});
