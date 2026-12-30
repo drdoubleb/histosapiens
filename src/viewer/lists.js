@@ -29,14 +29,14 @@ function listTools(cases,stops,bank,stains,fold){
     if(e.view){
       const {x,y,w,path,stain,normal}=e.view,c=caseOf.get(path);
       if(path&&!c||stain&&!c?.stains?.includes(stain)||![x,y,w].every(Number.isFinite))return null;
-      // Beside a case, its normal tissue counts as normal.
-      return {c:!normal&&c||null,field:{...e.view,id:'view',t:'',s:'',stain:normal?'':stain||''}}
+      // Beside a case, its normal tissue counts as normal. A field for the electron microscope stays one.
+      return {c:!normal&&c||null,field:{...e.view,id:'view',t:'',s:'',stain:normal&&stain!=='em'?'':stain||''}}
     }
     const [id,...rest]=e.at.split('/'),name=rest.join('/');
     if(!name)return whole(caseOf.get(id))?{c:caseOf.get(id),whole:true}:null;
     const c=id==='t'?null:caseOf.get(id),st=id==='t'?stopOf.get(name):c?.stops.find(st=>st.id===name);
     if(!st)return null;
-    return {c:c||caseOf.get(st.path)||null,st,field:{...st,finding:st.id,stain:st.stain||'',...c?{}:{stop:st}}}
+    return {c:c||!st.normal&&caseOf.get(st.path)||null,st,field:{...st,finding:st.id,stain:st.stain||'',...c?{}:{stop:st}}}
   }
   // The stops of a tour. A syndrome brings one finding from each lesion.
   function stopsFor(e){
@@ -118,14 +118,18 @@ function listTools(cases,stops,bank,stains,fold){
   }
 
   // A view as letters: its section and anatomy, x, y and width, then the case and stain if
-  // it has them. Positions keep half a micrometer, and the width one part in 250.
+  // it has them. Positions keep half a micrometer, and the width one part in 250. A view
+  // under the electron microscope adds four letters that take its place to a nanometer
+  // and let it be narrower.
   const bits=(value,n)=>Array.from({length:n},(_,i)=>Math.floor(value/2**(n-1-i))%2);
   const toLetters=b=>{let out='';for(let i=0;i<b.length;i+=5)out+=codeLetters[parseInt(b.slice(i,i+5).join(''),2)];return out};
   const clamp=(v,top)=>Math.max(0,Math.min(top-1,Math.round(v)));
   function writeView({x,y,w,pl=0,sex=0,path='',stain='',normal=false}){
+    const fine=stain==='em',k=fine?2**9:1,X=clamp((x+400)/800*2**21*k,2**21*k),Y=clamp((y+60)/2000*2**22*k,2**22*k);
+    const wide=fine?clamp(Math.log2(w/.3)*100,2**13):clamp(Math.log2(w/5)*100,2**11);
     return toLetters([...bits(pl|0,2),sex?1:0,path?1:0,stain?1:0,
-      ...bits(clamp((x+400)/800*2**21,2**21),21),...bits(clamp((y+60)/2000*2**22,2**22),22),...bits(clamp(Math.log2(w/5)*100,2**11),11),normal?1:0])+
-      (path?shortCode('case/'+path):'')+(stain?shortCode('stain/'+stain).slice(0,3):'')
+      ...bits(Math.floor(X/k),21),...bits(Math.floor(Y/k),22),...bits(wide%2**11,11),normal?1:0])+
+      (path?shortCode('case/'+path):'')+(stain?stainCode(stain):'')+(fine?toLetters([...bits(X%k,9),...bits(Y%k,9),...bits(Math.floor(wide/2**11),2)]):'')
   }
   const stainCode=id=>shortCode('stain/'+id).slice(0,3);
   // Read a view at `from`. The first letter says how long it is.
@@ -136,6 +140,11 @@ function listTools(cases,stops,bank,stains,fold){
     if(digits[59])view.normal=true;
     if(digits[3]){const code=text.slice(end,end+=5);view.path=cases.find(c=>shortCode('case/'+c.id)===code)?.id}
     if(digits[4]){const code=text.slice(end,end+=3);view.stain=[...stains.keys()].find(id=>id&&stainCode(id)===code)}
+    if(view.stain==='em'){
+      const more=[...text.slice(end,end+=4)].flatMap(c=>bits(codeLetters.indexOf(c),5)),m=(a,k)=>more.slice(a,a+k).reduce((v,b)=>v*2+b,0);
+      view.x=+((n(5,21)+m(0,9)/2**9)/2**21*800-400).toFixed(7);view.y=+((n(26,22)+m(9,9)/2**9)/2**22*2000-60).toFixed(7);
+      view.w=+(.3*2**((n(48,11)+m(18,2)*2**11)/100)).toPrecision(4)
+    }
     const ok=end<=text.length&&view.pl<3&&(!digits[3]||view.path)&&(!digits[4]||view.stain)&&(!view.normal||view.path)&&placeOf({view});
     return {view:ok?view:null,end}
   }

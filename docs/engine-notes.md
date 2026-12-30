@@ -74,6 +74,28 @@ The small vessels in the submucosa of the digestive tract, pharynx and bladder s
 
 White clefts in loose collagen come from `fibTex` in `src/03_tissues_basic.js`. A cleft belongs to one of four textures with one direction each (`streaks`), so it keeps its course and narrows to a point at both ends. `ftLow` sets how much of the tissue they take, about 5%.
 
+## Glomerular tufts
+
+`src/04b_tissues_tuft.js` lays out each tuft once, from the lattice coordinates of its corpuscle, and every stain reads that layout. Capillaries and mesangial stalks are sites with a radius. `tuftSettle` pushes them apart until neighbors touch. `tuftField` then gives, at any point, the distance from the basement membrane (`tfF`) and from the nearest capillary (`tfC`), so walls, lumen, stalk and urinary space all follow from two numbers.
+
+- **Change the layout, never the pixels.** A disease has one entry in `TUFT_RULES` (`src/08gn.js`). `lay` moves, fills or swells sites, `stalk` and `loop` place cells, `far` and `mark` give the tone from far off, and `em` names lesions for the electron microscope. A finding seen on one stain then appears on all of them.
+- **Keep the random rows apart.** `tuftDice` gives a tuft one row of numbers for its normal layout and another for its disease. As long as `lay` leaves a site alone, that loop is in the same place in every case, and the comparison buttons mean something.
+- **Lists must reach far enough.** `packTuft` lists for each 5 µm square the sites that can matter in it. Deposits under the endothelium ask for the distance deep inside the lumen and need a longer reach. Too short a list shows as a notch along the edge of a square.
+- **Thin stained lines.** On PAS and silver a membrane narrower than a pixel lets light through beside it. `inkShare` turns its share of the pixel into an absorbance, so the tuft keeps its tone while the lines blur. Apply it to lines and not to the matrix.
+- **Far tone.** At 9 µm per pixel and beyond no layout is made. After any change to walls, cells or matrix, measure `TFE`, `TFH`, `TFM0`, and `far` and `mark` of each rule again over whole tufts.
+- **Cost.** A layout takes 5 to 9 ms, once. An engine keeps 32 of them.
+
+## Electron microscopy
+
+The stain `em` draws the tuft as density, in `src/04c_tissues_tuft_em.js` and `src/08gn_em.js`. `oMarker` carries the density plus one. Tissue that leaves it at zero has no drawing of its own for the electron microscope and gets a gray from its hematoxylin and eosin (`emColor`).
+
+- **Two curves.** `emSet` traces the outer face of the basement membrane and the face on which the endothelium rests. `emLook` finds the nearest place on a curve and leaves the length along it in `emS` and the distance from it in `emQ`. It reaches 2 µm. Anything periodic along a wall, such as feet, slits, pores and spikes, is counted by length, so it neither slides nor changes with magnification.
+- **Decide once per thing.** Whether a foot, an arch, a villus or a pore has room is asked at its middle. A test at each pixel cuts it in half where the answer changes.
+- **Registers.** `emLook` and `tuftField` overwrite theirs. Anything that asks about another place while a point is being drawn puts them back, as `emVillus` does.
+- **Memory.** The curves of a tuft take about 0.1 s and 1.8 MB. `emKept` holds those of the last eight tufts. Silver in membranous nephropathy uses the same curves below 0.6 µm per pixel, so that its spikes are the ones on EM.
+- **Zoom.** `finest()` and `deepest()` in `viewer.html` set the closest view and the deepest tile level for a stain. EM goes to 1.3 nm per CSS pixel and level 22, light microscopy to 0.11 µm and level 15. Leaving EM flies back to the scale of light. The bottom bar gives the magnification of a print on the screen, 264.6 µm for each CSS pixel.
+- **Another tissue.** Draw it as density behind `stainMode==='em'`, match its mean to `emColor` from far off, and add `em` to the stains of a case only when its findings hold up at 10,000×. `tools/tests/glomerular.js` shows what to compare.
+
 ## Case selection and memory
 
 The [case modules](../src/pathology/) supply the teaching material. [Assembly](../src/assemble.cjs) inserts them in filename order into `pathologyLibrary()`. A module’s block keeps its helpers local. The other top-level `src/*.js` files share one engine scope. Avoid name collisions. The build stops when two functions have the same name. In particular, avoid shadowing numeric module-level variables such as `oH` in parameters or locals. An unexpected drop in the typed slot count from `node build.js` deserves investigation.

@@ -68,7 +68,11 @@ function initLibrary(){
     }
   }
   $('showNormal').onclick=()=>compare(false);
-  comparisonButtons.forEach((b,i)=>b.onclick=()=>compare(true,comparisonGroups.get(caseView)?.[i]));
+  // A tour can show a case as well. Its own button stays in the tour, another opens that case.
+  comparisonButtons.forEach((b,i)=>b.onclick=()=>{
+    const c=caseView||caseLinks.get(tour[cur]?.path),other=comparisonGroups.get(c)?.[i];
+    compare(true,!caseView&&other===c?undefined:other)
+  });
   quickCase.onclick=()=>toggleQuickChoices(quickCase);
   quickStain.onclick=()=>toggleQuickChoices(quickStain);
   for(const event of ['pointerdown','focusin'])addEventListener(event,e=>{
@@ -349,7 +353,7 @@ function setSlideCase(id,value=stain){
     quickStain.setAttribute('aria-label','Choose stain, currently '+name)
   }
   if(c){
-    $('caseTitle').textContent=c.name+(c.detail?' · '+c.detail:'');
+    $('caseTitle').textContent=(caseView||id?c.name:normal)+(c.detail?' · '+c.detail:'');
     const choices=comparisonGroups.get(c)||[c],sites=bySite(c);
     $('comparison').classList.toggle('multi',choices.length>2||c.compareGroup==='bone-density');
     $('comparison').classList.toggle('matched',(sites||!!c.normalCase)&&choices.length>1);
@@ -393,7 +397,10 @@ function setTissue(id,path,value){
   else if(labelStain!==probe)pauseInspection();
   labelStain=probe;
   setPins();dirty=true;
+  for(const b of document.querySelectorAll('#obj [data-m]'))if(+b.dataset.m)b.textContent=value==='em'?PRINTS[b.dataset.m]/1000+'k×':b.dataset.m+'×';
   if(restoringLink)return;
+  // Light cannot follow to the scale of the electron microscope.
+  if(view.s<finest())flyTo(view.x,view.y,finest());
   if(different)buildMini();
   $('switching').textContent='Loading'+(asking?'':' '+(!different?method:id?'pathology':'normal tissue'))+'…';
   $('switching').hidden=false;

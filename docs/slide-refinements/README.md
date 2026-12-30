@@ -10,6 +10,14 @@ At about 1.5×, look for the squamous epithelium, Reinke’s space, vocal ligame
 | --- | --- |
 | ![Vocal fold and larynx pointers ending in air](before-fold-zoom.webp) | ![Pointers ending on the lining, lamina propria, ligament and muscle](after-fold-zoom.webp) |
 
+## Glomerulus
+
+Open **Glomerulus** in the Urinary tour. In the earlier view the capillaries were holes in a solid pink disk. The tuft now consists of loops with thin walls, held by stalks of mesangium. Podocytes sit in the clefts between the loops, and urinary space reaches into them. Look for the endothelial nuclei inside the walls. At the vascular pole, the two arterioles open into the first loops.
+
+![Earlier view above and present view below: a glomerulus, its capillary loops, the vascular pole and the cortex at low power](glomerulus.webp)
+
+The next two stops show [the same loops under the electron microscope](../pathology/README.md#from-he-to-the-electron-microscope).
+
 ## Kidney, bone marrow and stomach
 
 The comparison plates show the **earlier field above** and the **same field after the change below**.

@@ -173,6 +173,18 @@ Coronal case `fvptc`, and `graves` and `aplastic` in the coronal and sagittal se
 - Tiles in the goiter take 5.6 to 9.1 ms from 1 to 64 µm per pixel, about three times the normal thyroid. The heaviest is 2 µm, where every nucleus in view has to find its place. The eye muscles take 1.6 to 4.5 ms, up to twice the normal muscle, the follicular variant 1.7 to 4.1 ms and aplastic marrow 2.2 to 2.8 ms. The cost falls only on an open case.
 - The cases leave out proptosis, dermopathy, bleeding, infection and any effect of treatment.
 
+## Medical kidney disease
+
+`mcd`, `fsgs`, `membranous`, `iga-nephropathy`, `diabetic-nephropathy` and `pign` form the group `glomerular`, `ati` and `ain` the group `tubules`. `lupus` and `amyloid` use the same tufts. The rules for the layout are in the [engine notes](engine-notes.md#glomerular-tufts).
+
+- **One corpuscle carries the comparison.** The guided fields lie in the corpuscle at (-100.377, 752.146), lattice cell (-155, 1157) in `tfShowI` and `tfShowJ`. It always has a scar in FSGS and nodules in diabetic nephropathy. The wall at (-100.4297, 752.0986) is open in every case and carries a hump in `pign`. After a change to a rule or a seed, look at every finding again and at the points to click on.
+- **What the light microscope may not show.** Minimal change disease must match Normal pixel for pixel on every stain except EM. The test holds it to that.
+- **FSGS.** `spared` leaves 58% of the tufts normal by light microscopy. All of them have effaced feet, as in the primary form.
+- **Tubules.** `tubScale` shrinks each profile about its seed and `tubGap` measures the space that opens. Severity follows `tubLoad`, so whole groups of tubules are spared. Each tubule has its own share of shed cells and of lymphocytes in its lining. `tubFit` places the nuclei along the outline at their true size, however small the tubule is drawn, and `tubRoom` finds how large a cell or capillary fits between the tubules. The outlines are bent. `unbend` finds where a nucleus lies on the section, so that a long one stays straight and none is cut beside a corpuscle. The glomeruli, medulla and large vessels stay normal.
+- **Corpuscles are sparse.** The lattice has one site in 650 µm, fewer than in life. A denser lattice would move every guided field in the kidney.
+- **Not modeled.** Crescents, global sclerosis, tubular atrophy, interstitial fibrosis, hypertensive change in larger arteries, protein droplets in the tubules, IgM, C1q, kappa and lambda in the tuft, and the ultrastructure of anything outside the tuft. Amyloid has no PAS or silver.
+- **Micrographs.** Dimensions follow published measurements: a membrane of [300 to 350 nm](https://pmc.ncbi.nlm.nih.gov/articles/PMC6121820/), feet of [429 ± 49 nm and 1.5 slits per micrometer in donors](https://pmc.ncbi.nlm.nih.gov/articles/PMC3472108/), and [779 ± 198 nm for the membrane in diabetic kidney disease](https://pmc.ncbi.nlm.nih.gov/articles/PMC8071659/).
+
 ## Skeletal muscle and its disorders
 
 Transverse cases `polymyositis`, `dermatomyositis`, `ibm`, `mitochondrial-myopathy`, `dmd` and `neurogenic-atrophy`. `dermatomyositis` also has coronal findings.

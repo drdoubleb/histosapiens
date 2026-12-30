@@ -146,7 +146,7 @@ function restoreLink(){
   }else if(guided&&!st.home){
     const center=()=>{
       if(generation!==goN)return;
-      Object.assign(view,{x:(st.fx??st.x)*1000,y:(st.fy??st.y)*1000,s:Math.max(SMIN,stopScale(st)),fit:false});
+      Object.assign(view,{x:(st.fx??st.x)*1000,y:(st.fy??st.y)*1000,s:Math.max(finest(),stopScale(st)),fit:false});
       rememberStop();dirty=true
     };
     center();

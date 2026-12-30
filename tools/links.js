@@ -421,7 +421,7 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
         near(position,[stop.x*1000,stop.y*1000]);
         assert.equal(await selected(desktop),stop.t);
         await updated({case:c.id,finding,stain:'lambda',x:null});
-        assert.equal(await desktop.locator('#stains button:visible').count(),c===mm?4:6)
+        assert.equal(await desktop.locator('#stains button:visible').count(),c===mm?4:7)
       }
     }
     await desktop.click('#stains [data-stain=kappa]');

@@ -221,8 +221,8 @@ for(const c of selected.filter(c=>c.stains))for(const sex of [0,1])for(const s o
     }else if(stain==='prolactin'&&['pituitary-margin','pituitary-reticulin','pituitary-prolactin'].includes(s.id)){
       assert.equal(base.part,'PitNET · sheets of tumor cells');
       assert.equal(part,'PitNET · Golgi staining')
-    }else assert.equal(part,base.part);
-    if(c===amyloid&&!['renal-comparison','marrow-clone','plasma-cell'].includes(s.id)&&
+    }else if(stain!=='em')assert.equal(part,base.part);   // (the electron microscope names finer parts)
+    if(c===amyloid&&!['renal-comparison','marrow-clone','plasma-cell','amyloid-fibrils'].includes(s.id)&&
        (stain==='congo'||stain==='polarized'))assert(stain==='congo'?r-g>85&&r-b>90:g>65&&g>r&&g>b,s.id+' '+stain);
     E.setPathology('');
     if(stain==='polarized')assert(Math.max(...E.identify(x,y,0.25).rgb)<=40,s.id);
@@ -246,7 +246,7 @@ E.setPathology('');
 if(!focused){
 for(const mode of E.stains.keys()){
   E.setStain(mode);
-  const rgba=new Uint8ClampedArray(4),glass=mode==='polarized'||mode.endsWith('-fish')?[7,9,13]:mode==='urate'?[193,42,115]:[247,246,249];
+  const rgba=new Uint8ClampedArray(4),glass=mode==='polarized'||mode.endsWith('-fish')||E.stains.get(mode).dark?[7,9,13]:mode==='urate'?[193,42,115]:mode==='em'?[252,252,252]:[247,246,249];
   E.renderTile(-500000,-500000,1,1,rgba);
   assert.deepEqual(Array.from(rgba),[...glass,255]);
   assert.deepEqual(E.identify(-500000,-500000,1).rgb,glass)
@@ -339,7 +339,7 @@ for(const sex of [0,1]){
   for(const [X,Y,source,part] of [[-100541,752176,'myeloma','fractured cast'],
      [-100547,752165,'myeloma','multinucleated giant cell'],[-100377,752145,'amyloid','mesangial deposit']]){
     assert(Math.hypot(X-x*1000,Y-y*1000)<w*0.3);
-    for(const px of [0.25,1,2])for(const stain of ['',...combined.stains]){
+    for(const px of [0.25,1,2])for(const stain of ['',...combined.stains.filter(id=>id!=='em')]){
       E.setStain(stain);
       const at=id=>{E.setPathology(id);return E.identify(X,Y,px)};
       const q=at(combined.id);
@@ -440,7 +440,7 @@ const markers={
   reactive:/Reactive node · /,tb:/Tuberculosis · /,giardia:/Giardia · /,
   hpylori:/H\. pylori gastritis · |Helicobacter pylori/,histoplasmosis:/Histoplasmosis · |Histoplasma capsulatum/,
   naegleria:/Naegleria · |Naegleria fowleri trophozoite/,hsv:/Herpes (?:esophagitis|encephalitis) · |infected (?:squamous )?cell|viral inclusion/i,
-  amyloid:/(?:Amyloid|AL) · /,myeloma:/Myeloma · /,'myeloma-al':/(?:Myeloma|Amyloid) · /,
+  amyloid:/(?:Amyloid|AL) · |Amyloid fibrils/,myeloma:/Myeloma · /,'myeloma-al':/(?:Myeloma|Amyloid) · |Amyloid fibrils/,
   uip:/UIP · /,nsip:/NSIP · /,
   lch:/Langerhans cell histiocytosis · |^Eosinophil$/,ecd:/Erdheim–Chester disease · /,rdd:/Rosai–Dorfman disease · /,
   'cortical-tuber':/Cortical tuber · /,'subependymal-nodule':/Subependymal nodule · /,
@@ -474,7 +474,7 @@ const markers={
   athero:/Atheroma|Atherosclerosis/,
   fl:/Follicular lymphoma/,mcl:/MCL · /,sll:/CLL\/SLL · /,nmzl:/NMZL · /,lpl:/LPL · /,
   aml:/myeloblast|Auer rod/i,
-  lupus:/lupus nephritis|Wire loop|Interface dermatitis|Apoptotic keratinocyte|Libman–Sacks vegetation/,
+  lupus:/lupus nephritis|Wire loop|Mesangial hypercellularity|Subendothelial deposit|Tubuloreticular inclusion|Interface dermatitis|Apoptotic keratinocyte|Libman–Sacks vegetation/,
   trichilemmoma:/Trichilemmoma/,papilloma:/Oral papilloma/,polyp:/Hamartomatous polyp/,
   nodules:/Thyroid nodule/,lhermitte:/Dysplastic (?:folium|ganglion)/
 };
@@ -827,7 +827,8 @@ const probes=new Map([
   ['ilc/lcis',[-97.9359,399.4837]],['ilc/lcis-e-cadherin',[-97.9074,399.4954]]
 ]);
 // Some findings appear on one stain alone. Look for them there.
-const stainOnly=new Set(['dlb/hippocampus','dlb/ca2-neurites']);
+const stainOnly=new Set(['dlb/hippocampus','dlb/ca2-neurites','mcd/loops-em','mcd/capillary-wall','mcd/mesangium-em',
+  'lupus/subendothelial-deposits','lupus/tubuloreticular-inclusion','amyloid/amyloid-fibrils','myeloma-al/amyloid-fibrils']);
 const N=24;
 let fields=0,tiles=0;
 for(const c of selected){
@@ -879,11 +880,14 @@ for(const c of selected){
         c.id==='abc'&&st.id==='tumor-and-trabeculae'||
         c.id==='parkinson'&&st.id==='cingulate-cortex'||
         c.id==='neurogenic-atrophy'&&st.id==='oculomotor-nucleus'||
-        c.id==='psn'&&st.id==='edge';
+        c.id==='psn'&&st.id==='edge'||
+        // Minimal change disease earns its name on every light microscopic stain.
+        c.id==='mcd'&&st.stain!=='em';
       const marker=!target&&markers[member||c.id];
       if(marker)for(const id of [c.id,'']){
         E.setPathology(id);
-        const q=E.identify(x,y,0.25);
+        // A field for the electron microscope is read at its own scale.
+        const q=E.identify(x,y,st.stain==='em'&&stainOnly.has(c.id+'/'+st.id)?st.w/900:0.25);
         assert.equal(marker.test(q.organ+' '+q.part),!!id&&!spared,tag+' '+q.organ+' / '+q.part)
       }
       const expectedPart=findings.get((member||c.id)+'/'+st.id)??findings.get(st.t);
@@ -910,7 +914,7 @@ for(const c of selected){
         }
         // A shared cast can have amyloid in the adjacent glomerulus.
         // At high power the cast itself must still match the isolated case.
-        const mixed=c===combined&&['fractured-cast','cast-reaction','collecting-duct'].includes(st.id);
+        const mixed=c===combined&&['fractured-cast','cast-reaction','collecting-duct','amyloid-fibrils'].includes(st.id);
         // A wide field in MEN2A can include both thyroid and parathyroid disease.
         // The MEN2 adrenal lacks the VHL clear areas. Compare it across MEN2 cases.
         const men2=c.id==='men2a'||c.id==='men2b',adrenal=men2&&member==='pheochromocytoma',
@@ -1917,7 +1921,7 @@ for(const px of [2,4,6,8,10,16]){
     // the renal capsule. Check isolation at each lesion's cellular focus.
     for(const [id,other,x,y,u,v,label] of [
       ['ppb','cystic-nephroma',-129534,531484,-136465,525885,'Alveolar septum'],
-      ['cystic-nephroma','ppb',88367,779634,88450,789280,'Glomerular tuft']
+      ['cystic-nephroma','ppb',88367,779634,88450,789280,'Glomerular capillary']
     ]){
       E.setPathology('');
       const normal=E.identify(x,y,0.25),adjacent=E.identify(u,v,0.25);

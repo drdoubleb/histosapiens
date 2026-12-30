@@ -46,6 +46,8 @@ function slotify(src){
   const slots=new Map();
   for(const [,from,to] of lets)for(const d of parts(src.slice(from,to))){const q=d.match(/^\s*([A-Za-z_$][\w$]*)\s*=\s*(-?[\d.]+(?:e-?\d+)?|NaN)\s*$/);if(!q)continue;const name=q[1];
     if(WHOLE.includes(name)||taken.has(name))continue;
+    // The plain source would not run with two of one name. As slots they would share a value without a word.
+    if(slots.has(name))throw new Error('Two module-level variables are named '+name);
     slots.set(name,slots.size)}
   const names=[...slots.keys()],re=names.length?new RegExp('(?<![\\w$.])('+names.map(v=>v.replace(/\$/g,'\\$')).join('|')+')(?![\\w$])','g'):null;
   const sub=t=>re?t.replace(re,(m0,v)=>'$N['+slots.get(v)+']'):t;

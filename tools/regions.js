@@ -1,5 +1,6 @@
 // The places tools/scan.js renders. Each group was written when its part of the body was built or changed, and stays as a guard on it.
 // A group has name, about, px (the pixel sizes to try, um), tiles (per pixel size and place), and areas, points or both.
+// path selects a case and stain a stain.
 //   areas:  [[plane, sex, x_mm, y_mm, half_width_mm, label], ...]   tiles scattered over the area (ySpan stretches or squeezes it vertically)
 //   points: [[plane, sex, x_mm, y_mm, label], ...]                  tiles centred on the point at every pixel size, shifted a few pixels each time.
 // Pixel sizes sit on both sides of the sizes where a tissue changes its level of detail (5.9 and 6, 49 and 50, ...): that is where seams and
@@ -665,6 +666,16 @@ module.exports=[
     ['bacterial-meningitis',1,'purulent meningitis',[[-60.0958,94.9019,'exudate'],[-45.55,26.05,'pia'],[-45.05,25.8,'cortical arteriole'],[-30.917,15.252,'clotted vein'],[6,70,'cistern'],[-17,22,'sulcus']]]
   ].map(([path,pl,about,points])=>({name:path,path,about,tiles:1,points:both(pl,points),
     px:[0.25,0.5,0.95,1.1,1.4,1.9,2.5,3.9,5.4,6.1,9,12.5,20,40,65,128,300]})),
+  // The same places of one corpuscle in every glomerular disease, on H&E, silver and the electron microscope
+  ...['','mcd','fsgs','membranous','iga-nephropathy','diabetic-nephropathy','pign','lupus','amyloid'].flatMap(path=>[
+    ['',[0.25,0.5,1.2,1.3,2,4,8.9,9,15.9,16,22,23,64,300]],['silver',[0.15,0.45,0.65,1.3,4,9.1,23]],
+    ['em',[0.0015,0.004,0.01,0.021,0.034,0.049,0.06,0.09,0.12,0.2,0.34,0.36,1,4,9.1,23,128]]
+  ].filter(([stain])=>path!=='amyloid'||stain!=='silver').map(([stain,px])=>({name:'glomerulus-'+(path||'normal')+(stain&&'-'+stain),path,stain,about:'one corpuscle, '+(stain||'H&E'),tiles:1,px,
+    points:[[-100.4297,752.0986,'capillary wall'],[-100.411,752.078,'mesangium'],[-100.403,752.076,'beside the capsule'],[-100.27,752.172,'vascular pole'],
+      [-100.492,752.122,'urinary pole'],[-100.3905,752.134,'loop and nucleus'],[-103.175,753.674,'another tuft']].map(([x,y,n])=>[0,0,x,y,n])}))),
+  ...[['ati',''],['ati','pas'],['ain',''],['ain','pas']].map(([path,stain])=>({name:path+(stain&&'-'+stain),path,stain,about:'tubules and interstitium, '+(stain||'H&E'),tiles:1,
+    px:[0.25,0.5,1,1.4,1.6,3,4.9,5.1,8,15.9,16.1,40,128,300],
+    points:both(0,[[-103.08,753.72,'tubules'],[-103.0515,753.771,'casts'],[-103.0935,753.76,'urinary pole'],[-103.4,754,'edge of a patch'],[-99.98,752.1,'medullary ray'],[110.8,752,'under the capsule']])})),
   {name:'earlycolon',path:'earlycolon',about:'malignant polyp and depth of invasion',tiles:1,
     px:[0.25,0.5,1,2,4,8,16,32,64,128],
     points:both(1,[[-56.23,671.36,'upper shoulder'],[-55.74,675.23,'lower shoulder'],

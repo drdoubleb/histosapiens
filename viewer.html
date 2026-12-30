@@ -270,8 +270,8 @@ body.bare #side{display:none} body.bare #hide{display:block}
 #comparison.multi button{font-size:12px;flex:auto;padding-inline:3px}
 #comparison:has([data-compare=choriocarcinoma],[data-compare=seminoma],[data-compare=agct]){display:grid;grid-template-columns:repeat(3,1fr)}
 #comparison:has([data-compare=agct]) #showNormal{grid-area:1/3/3/4}
-#comparison:has([data-compare=mcl],[data-compare=chromophobe],[data-compare=hgsc]){display:grid;grid-template-columns:repeat(4,1fr)}
-#comparison:has([data-compare=mcl],[data-compare=chromophobe],[data-compare=hgsc]) #showNormal{grid-area:1/4/3/5}
+#comparison:has([data-compare=mcl],[data-compare=chromophobe],[data-compare=hgsc],[data-compare=fsgs]){display:grid;grid-template-columns:repeat(4,1fr)}
+#comparison:has([data-compare=mcl],[data-compare=chromophobe],[data-compare=hgsc],[data-compare=fsgs]) #showNormal{grid-area:1/4/3/5}
 #comparison.matched{flex-wrap:wrap}
 #comparison.matched button{font-size:13px;flex:1}
 #comparison.matched #showNormal{flex-basis:100%}
@@ -283,13 +283,14 @@ body.bare #side{display:none} body.bare #hide{display:block}
 .stains.expanded:not(.pairs){grid-template-columns:repeat(3,1fr)}
 /* Keep H&E beside both rows of a four-marker panel and above a 3 × 3 panel. */
 .stains:has([data-stain=hcg],[data-stain=eber],[data-stain=gata3]) [data-stain=""]{grid-row:span 2}
-.stains:has([data-stain=pd1]) [data-stain=""]{grid-column:1/-1}
+.stains:has([data-stain=pd1],[data-stain=silver]) [data-stain=""],
+.stains:has([data-stain=polarized]):has([data-stain=em]) [data-stain=""]{grid-column:1/-1}
 /* The nine shared node markers stay together, with any extra stains below. */
 .stains.expanded:has([data-stain=cyclind1]){grid-template-columns:repeat(4,1fr)}
 .stains:has([data-stain=cyclind1]) [data-stain=""]{grid-row:span 3}
 .stains:has([data-stain=cyclind1]):has([data-stain=cd138]) [data-stain=""]{grid-row:span 4}
 .stains:has([data-stain=cyclind1]) :is([data-stain=cd30],[data-stain=cd15]){grid-column:span 2}
-#comparison:has([data-compare=mcl],[data-compare=chromophobe],[data-compare=hgsc],[data-compare=agct]) #showNormal[aria-pressed=false],
+#comparison:has([data-compare=mcl],[data-compare=chromophobe],[data-compare=hgsc],[data-compare=agct],[data-compare=fsgs]) #showNormal[aria-pressed=false],
 .stains:has([data-stain=cyclind1]) [data-stain=""][aria-pressed=false]:not(:hover){background:var(--rest)}
 .stainScope{grid-column:1/-1;color:var(--soft);font-size:11.5px;line-height:1.35;padding:4px 6px;text-wrap:pretty}
 .stainScope a{color:var(--link);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
@@ -307,6 +308,10 @@ body.bare #side{display:none} body.bare #hide{display:block}
 .stains [data-stain$="-fish"]::before{background:linear-gradient(120deg,#ff516c 47%,#52ebac 53%)}
 .stains [data-stain=polarized]::before{background:#b5dc69}
 .stains [data-stain=urate]::before{background:linear-gradient(120deg,#ffe363 45%,#69d6ff 55%)}
+.stains [data-stain=em]::before{background:linear-gradient(120deg,#d9d5e0 46%,#3b3743 54%)}
+.stains [data-stain=pas]::before{background:#cf3f9d}
+.stains [data-stain=silver]::before{background:linear-gradient(120deg,#f0a9c2 46%,#2b2530 54%)}
+.stains :is([data-stain=igg],[data-stain=iga],[data-stain=c3])::before{background:#3fce72}
 .stains .immunostain::before{background:var(--dab)}
 .stains [data-stain=afb]::before{background:#ff4264}
 .stains [data-stain=giemsa]::before{background:#8883ed}
@@ -901,8 +906,9 @@ const cv=document.getElementById('view'),ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
 const SLS=[{x0:-370,y0:-300,x1:370,y1:1790},{x0:-245,y0:-200,x1:235,y1:1040},{x0:-7,y0:-34,x1:95,y1:86}];   // glass slide per section plane, mm
 const PLN=['CORONAL','SAGITTAL','TRANSVERSE'],PLSUB=['HUMAN · WHOLE MOUNT','HUMAN · HEAD AND TRUNK','BRAINSTEM, CORD, MUSCLE'],PLT=['Coronal section','Sagittal section','Transverse · Brainstem, Cord and Muscle'];
-const TILE=256,P0=4096,LMAX=15;                      // level 0 is 4.096 mm per pixel
-const SMIN=0.11;                                     // finest view, um per CSS pixel
+const TILE=256,P0=4096;                              // level 0 is 4.096 mm per pixel
+// The finest view, um per CSS pixel, and the finest level of tiles. The electron microscope goes about a hundred times closer.
+const finest=(mode=stain)=>mode==='em'?0.0013:0.11,deepest=(mode=stain)=>mode==='em'?22:15;
 const small=()=>innerWidth<=760,bare=()=>document.body.classList.contains('bare');
 let SL=SLS[0],plane=0,sex=0;                         // sex: 0 female, 1 male
 let dpr=1,W=0,H=0;
@@ -1090,8 +1096,8 @@ function setPins(){pins.length=0;for(let L=0;L<=2;L++){const tw=TILE*P0/Math.pow
 // ---------- drawing ----------
 let dirty=true,countDirty=false,flight=null,dest=null;
 // the level whose tile pixels are between about 0.66 and 1.32 screen pixels
-function levelFor(sd,bias){
-  const e=Math.log2(P0/sd),L=Math.max(0,Math.min(LMAX,Math.floor(e+0.6)-bias));
+function levelFor(sd,bias,mode){
+  const e=Math.log2(P0/sd),L=Math.max(0,Math.min(deepest(mode),Math.floor(e+0.6)-bias));
   // On a large high-density display the finest candidate can require
   // more visible tiles than fit in the plan. Choose one complete level
   // instead of permanently leaving part of the field at fallback detail.
@@ -1115,7 +1121,7 @@ function draw(){
   const X=mm=>(mm*1000-view.x)/sd+cw/2,Y=mm=>(mm*1000-view.y)/sd+ch/2;
   const sx0=X(SL.x0),sy0=Y(SL.y0),sx1=X(SL.x1),sy1=Y(SL.y1),rad=Math.min(14000,(SL.x1-SL.x0)*30)/sd;   // corners in proportion on a small slide
   // slide glass with a soft drop shadow; when the view lies wholly inside the slide there is no edge to draw and nothing to clip
-  const glass=stain==='polarized'||stain.endsWith('-fish')?'#07090d':stain==='urate'?'#c12a73':'#f7f6f9';
+  const glass=stain==='polarized'||stain.endsWith('-fish')||eng.stains.get(stain).dark?'#07090d':stain==='urate'?'#c12a73':'#f7f6f9';
   const edge=sx0>-60*dpr||sy0>-60*dpr||sx1<cw+60*dpr||sy1<ch+60*dpr;
   ctx.save();
   if(edge){ctx.save();ctx.shadowColor='rgba(24,12,40,.4)';ctx.shadowBlur=40*dpr;ctx.shadowOffsetY=10*dpr;ctx.fillStyle=glass;
@@ -1123,7 +1129,7 @@ function draw(){
     ctx.beginPath();ctx.roundRect(sx0,sy0,sx1-sx0,sy1-sy0,rad);ctx.clip()}
   else{ctx.fillStyle=glass;ctx.fillRect(0,0,cw,ch)}
   // in flight, one level coarser than the view needs (a quarter of the tiles); the destination's own tiles are computed meanwhile
-  const L=levelFor(sd,flight?1:0),pxL=P0/Math.pow(2,L),ts=TILE*pxL/sd,list=[],coarse=new Set(),ox=cw/2-view.x/sd,oy=ch/2-view.y/sd;
+  const L=levelFor(sd,flight?1:0),pxL=P0/Math.pow(2,L),ts=TILE*pxL/sd,list=[],last=deepest(),coarse=new Set(),ox=cw/2-view.x/sd,oy=ch/2-view.y/sd;
   tilesFor(view,L,list,0,0);
   const used=new Set(),use=k=>{const v=touch(k);if(v)used.add(k);return v};   // stand-in tiles this picture is drawn from
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
@@ -1137,9 +1143,9 @@ function draw(){
       if(anc){const sz=TILE/f;ctx.drawImage(anc,(tx-ax*f)*sz,(ty-ay*f)*sz,sz,sz,dx0,dy0,dx1-dx0,dy1-dy0);near=a;break}}
     if(near>2&&L>=3)coarse.add(tkey(L-2,Math.floor(tx/4),Math.floor(ty/4)));   // nothing reasonably close: ask for a 4x coarser tile first, which covers sixteen of these at once
     // ...and any finer tiles that are already computed go on top (after zooming out, that is what was on screen a moment ago)
-    if(L<LMAX)for(let c=0;c<4;c++){const cx=tx*2+(c&1),cy=ty*2+(c>>1),h=ts/2,cb=use(tkey(L+1,cx,cy));
+    if(L<last)for(let c=0;c<4;c++){const cx=tx*2+(c&1),cy=ty*2+(c>>1),h=ts/2,cb=use(tkey(L+1,cx,cy));
       if(cb){const ex=Math.round(cx*h+ox),ey=Math.round(cy*h+oy);ctx.drawImage(cb,ex,ey,Math.round((cx+1)*h+ox)-ex,Math.round((cy+1)*h+oy)-ey);continue}
-      if(L+2<=LMAX)for(let g=0;g<4;g++){const gx=cx*2+(g&1),gy=cy*2+(g>>1),q=ts/4,gb=use(tkey(L+2,gx,gy));
+      if(L+2<=last)for(let g=0;g<4;g++){const gx=cx*2+(g&1),gy=cy*2+(g>>1),q=ts/4,gb=use(tkey(L+2,gx,gy));
         if(gb){const fx=Math.round(gx*q+ox),fy=Math.round(gy*q+oy);ctx.drawImage(gb,fx,fy,Math.round((gx+1)*q+ox)-fx,Math.round((gy+1)*q+oy)-fy)}}}
   }
   ctx.restore();
@@ -1159,7 +1165,7 @@ function draw(){
   }else{
     if(now-zoomT>180)zoomV=0;
     if(Math.abs(zoomV)>0.5){ // zooming by wheel or pinch: where the view will be in a moment
-      const f=Math.pow(2,Math.max(-2,Math.min(2,zoomV*0.3))),s2=Math.max(SMIN,Math.min(fitS()*1.6,view.s*f)),wx=view.x+(zoomAtX-W/2)*view.s,wy=view.y+(zoomAtY-H/2)*view.s;
+      const f=Math.pow(2,Math.max(-2,Math.min(2,zoomV*0.3))),s2=Math.max(finest(),Math.min(fitS()*1.6,view.s*f)),wx=view.x+(zoomAtX-W/2)*view.s,wy=view.y+(zoomAtY-H/2)*view.s;
       const a={x:wx-(zoomAtX-W/2)*s2,y:wy-(zoomAtY-H/2)*s2,s:s2},La=levelFor(s2/dpr,0);cover(a,La,q,-6e4);tilesFor(a,La,q,-5e4,0)}
     if(!playing){
       // with time to spare, for zooming out: every coarser level over the area that will be on screen when the view gets there, so that there is
@@ -1169,8 +1175,8 @@ function draw(){
       if(!small()&&workers.length>=3)for(let k=2;k<=3&&L-k>=3;k++)tilesFor(scaled(view,Math.pow(2,k-1)),L-k,q,3e5+k*100,0);
     }
     if(atStop&&nextUp){ // resting at a tour stop: the next stop, and a coarse cover of the flight to it
-      const n=nextUp,Ld=levelFor(n.dest.s/dpr,0),base=playing?1e5:4e5;cover(n.dest,Ld,q,base,n.sex,n.pl,n.stain);tilesFor(n.dest,Ld,q,base+1e4,0,n.sex,n.pl,n.stain);
-      for(let i=0;i<n.views.length;i++){const v=n.views[i],Lv=levelFor(v.s/dpr,2);if(Lv>=3)tilesFor(v,Lv,q,base+2e4+i*100,0,n.sex,n.pl,n.stain)}}
+      const n=nextUp,Ld=levelFor(n.dest.s/dpr,0,n.stain),base=playing?1e5:4e5;cover(n.dest,Ld,q,base,n.sex,n.pl,n.stain);tilesFor(n.dest,Ld,q,base+1e4,0,n.sex,n.pl,n.stain);
+      for(let i=0;i<n.views.length;i++){const v=n.views[i],Lv=levelFor(v.s/dpr,2,n.stain);if(Lv>=3)tilesFor(v,Lv,q,base+2e4+i*100,0,n.sex,n.pl,n.stain)}}
   }
   q.sort((a,b)=>a[1]-b[1]);
   // The plan is cut at three quarters of the cache, which leaves the rest for tiles that may be wanted again (the coarse levels that successive
@@ -1248,7 +1254,7 @@ function drawLabel(X,Y,sd){
   ctx.fillStyle='#2b2438';ctx.textBaseline='alphabetic';
   ctx.font='600 44px "IBM Plex Mono",Menlo,monospace';ctx.fillText('FABLE-26-000'+(plane+1),-272,88);
   ctx.font='500 27px "IBM Plex Mono",Menlo,monospace';
-  ctx.fillText(PLSUB[plane],-272,134);ctx.fillText(PLN[plane]+' · '+eng.stains.get(stain).name+' · 4 µm',-272,170,405);
+  ctx.fillText(PLSUB[plane],-272,134);ctx.fillText(PLN[plane]+' · '+eng.stains.get(stain).name+(stain==='em'?' · 70 nm':' · 4 µm'),-272,170,405);
   ctx.fillStyle='#8a8198';ctx.font='400 21px "IBM Plex Mono",Menlo,monospace';ctx.fillText('blocks 0 · knives 0 · scanner none',-272,208);
   ctx.fillStyle='#2b2438';ctx.translate(148.2,38.4);ctx.fill(QRP);   // four modules of clear card on every side
   ctx.restore();
@@ -1275,7 +1281,7 @@ function homeView(sl=SL){const s=fitS(sl);return [(sl.x0+sl.x1)*500-(!small()&&!
 function fitNow(){const h=homeView();view.x=h[0];view.y=h[1];view.s=h[2];view.fit=true}
 function clampView(){const b=quizBounds,f=Math.min(fitS()*1.6,b?.s||Infinity);
   if(b){view.x=Math.max(b.x-b.r,Math.min(b.x+b.r,view.x));view.y=Math.max(b.y-b.r,Math.min(b.y+b.r,view.y))}
-  if(view.s>f)view.s=f;if(view.s<SMIN)view.s=SMIN;
+  if(view.s>f)view.s=f;if(view.s<finest())view.s=finest();
   view.x=Math.max(SL.x0*1000,Math.min(SL.x1*1000,view.x));view.y=Math.max(SL.y0*1000,Math.min(SL.y1*1000,view.y))}
 let zoomV=0,zoomT=0,zoomAtX=0,zoomAtY=0;   // how fast the view is being zoomed (levels per second, positive outwards) and about which point
 function zoomAt(f,px,py){const wx=view.x+(px-W/2)*view.s,wy=view.y+(py-H/2)*view.s,now=performance.now(),dt=now-zoomT;
@@ -1293,7 +1299,7 @@ function flightPlan(a,b){
 }
 function flyTo(x,y,s,done,fit=false){ // um, um, um per CSS px
   clearInspection();
-  s=Math.max(SMIN,s);
+  s=Math.max(finest(),s);
   const p=flightPlan([view.x,view.y,view.s*W],[x,y,s*W]);
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
   flight={t0:performance.now(),ms:reduce?1:Math.max(700,Math.min(9500,Math.abs(p.S)*1250)),fn:p.fn,done};
@@ -1304,11 +1310,14 @@ function home(done){const h=homeView();flyTo(h[0],h[1],h[2],done,true)}
 // and even the slide centre can be empty. Start on tissue near the middle of each
 // section (pancreatic islet, myocardium, pons). Otherwise keep the chosen point,
 // including the intended destination of a flight or a rapid series of key presses.
+// An electron micrograph is given the magnification at which it is printed, here the one on the screen: a CSS pixel is 1/96 inch or 264.6 um.
+// The buttons for the objectives then stand for these.
+const ONSCREEN=264.6,PRINTS={1:1000,4:3000,10:10000,20:30000,40:100000};
 const focusFromFit=[[3904,709997],[-43000,482000],[66000,24000]];
 function objective(m){
   const v=dest||view;stopFlight();
   if(m==='fit'||m==='-'&&v.fit){home();return}
-  const s=Math.min(m==='+'?v.s/2:m==='-'?Math.min(v.s*2,fitS()):10/+m,quizBounds?.s||Infinity);
+  const s=Math.min(m==='+'?v.s/2:m==='-'?Math.min(v.s*2,fitS()):stain==='em'?ONSCREEN/PRINTS[m]:10/+m,quizBounds?.s||Infinity);
   const [x,y]=v.fit?focusFromFit[plane]:[v.x,v.y];
   flyTo(x,y,s)}
 function resize(){nextUp=null;dpr=Math.min(small()?1.5:2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
@@ -1402,12 +1411,13 @@ cv.addEventListener('dblclick',e=>{if(!e.sourceCapabilities?.firesTouchEvents)zo
 
 // ---------- readouts ----------
 let hover=null,spot=null,whereT=0;
-function fmtLen(um){return um>=1e4?(um/1e4)+' cm':um>=1000?(um/1000)+' mm':um+' µm'}
+function fmtLen(um){return um<1?+(um*1000).toPrecision(3)+' nm':um>=1e4?(um/1e4)+' cm':um>=1000?(um/1000)+' mm':um+' µm'}
 function fmtPx(n){return n>=1e12?(n/1e12).toFixed(1)+' terapixels':n>=1e9?(n/1e9).toFixed(2)+' gigapixels':n>=1e6?(n/1e6).toFixed(1)+' megapixels':n+' px'}
 const shown={};function show(id,v,prop){if(shown[id]!==v){shown[id]=v;if(prop)$(id).style[prop]=v;else $(id).textContent=v}}
 function hud(){
-  const m=10/view.s;show('mag',(m>=10?m.toFixed(0):m>=1?m.toFixed(1):m>=0.1?m.toFixed(2):m.toFixed(3))+'×');
-  show('res',(view.s>=1000?(view.s/1000).toFixed(2)+' mm':view.s>=10?view.s.toFixed(0)+' µm':view.s.toFixed(2)+' µm')+'/px');
+  const m=10/view.s,em=stain==='em',print=ONSCREEN/view.s;
+  show('mag',(em?print>=100?(+print.toPrecision(2)).toLocaleString('en-US'):print.toPrecision(2):m>=10?m.toFixed(0):m>=1?m.toFixed(1):m>=0.1?m.toFixed(2):m.toFixed(3))+'×');
+  show('res',(view.s>=1000?(view.s/1000).toFixed(2)+' mm':view.s>=10?view.s.toFixed(0)+' µm':view.s>=0.1?view.s.toFixed(2)+' µm':(view.s*1000).toPrecision(2)+' nm')+'/px');
   show('done',fmtPx(computed));
   const target=(small()?Math.max(30,Math.min(80,W-260)):130)*view.s,p=Math.pow(10,Math.floor(Math.log10(target))),n=target/p,len=(n>=5?5:n>=2?2:1)*p;
   show('barline',(len/view.s).toFixed(1)+'px','width');show('barlab',fmtLen(len));
@@ -1443,7 +1453,8 @@ function where(arrived=false){
 $('obj').addEventListener('click',e=>{const m=e.target.dataset&&e.target.dataset.m;if(!m)return;if(e.detail)e.target.blur();objective(m)});
 
 // ---------- tour ----------
-// x,y in mm; w = width of the field in um; find = tissue label to search for near (x,y); pl = section plane (0 coronal, 1 sagittal); sex = 0 female, 1 male
+// x,y in mm; w = width of the field in um; find = tissue label to search for near (x,y); pl = section plane (0 coronal, 1 sagittal); sex = 0 female, 1 male;
+// path = the case on view; with normal:true its normal tissue, which offers the stains of that case and the comparison with it
 // master tour (indices also used by search and the Node tools)
 // IDs are public bookmarks, independent of title, coordinates and list order.
 const STOPS=[
@@ -1566,7 +1577,9 @@ const STOPS=[
  {t:'Pancreas',id:'pancreas',s:'A pale endocrine islet among darker pancreatic acini. Follow the small capillaries between the cords of islet cells.',x:20.401,y:701.827,w:510,sys:'Digestive',basic:true},
  {t:'Centroacinar cell',id:'centroacinar-cell',s:'A pale cell in the middle of a dark acinus marks the beginning of the duct system.',x:19.233,y:701.27,w:160,h:140,sys:'Digestive'},
  {t:'Kidney',id:'kidney',s:'Right kidney with cortex, medulla and pelvis. A thin layer of fat separates the upper pole from the right adrenal gland.',x:-79,y:744,w:94000,h:142000,sys:'Urinary',basic:true},
- {t:'Glomerulus',id:'glomerulus',s:'Follow the capillary loops around the mesangium. A clear urinary space separates the tuft from the capsule.',x:-100,y:752,w:420,find:'Glomerular tuft',r:1.5,step:35,px:4,sys:'Urinary',basic:true},
+ {t:'Glomerulus',id:'glomerulus',s:'Follow the capillary loops around the mesangium. A clear urinary space separates the tuft from the capsule.',x:-100.377,y:752.146,w:420,sys:'Urinary',basic:true},
+ {t:'Glomerulus on EM',id:'glomerulus-em',s:'The electron microscope shows a continuous gray membrane around each loop and over the mesangium. Podocytes cover its outer side with small feet.',x:-100.4297,y:752.0986,w:45,sys:'Urinary',stain:'em',normal:true,path:'mcd',compareId:'loops-em'},
+ {t:'Filtration barrier',id:'filtration-barrier',s:'Three layers on EM. Pores perforate the thin endothelium, the basement membrane is an even gray band, and narrow slits separate the foot processes of the podocytes.',x:-100.4295,y:752.098,w:6,sys:'Urinary',basic:true,stain:'em',normal:true,path:'mcd',compareId:'capillary-wall'},
  {t:'Juxtaglomerular apparatus',id:'juxtaglomerular-apparatus',s:'The tightly packed nuclei of the macula densa face the vascular pole. Look for the arterioles beside the tuft.',x:-100.241,y:752.173,w:175,h:150,sys:'Urinary'},
  {t:'Urinary pole',id:'urinary-pole',s:'Follow the clear urinary space into the proximal tubule. Flat parietal cells give way to taller cells with a brush border.',x:-100.492,y:752.122,w:190,h:160,sys:'Urinary'},
  {t:'Loop of Henle',id:'loop-of-henle',s:'The thin descending limb bends back into the thin ascending limb. Follow the flattened nuclei around the hairpin.',x:-81.86,y:751.467,w:295,h:200,sys:'Urinary'},
@@ -1841,10 +1854,10 @@ function stopScale(st){
 function planNext(){
   nextUp=null;if(cur<0)return;
   const k=cur,st=tour[(cur+1)%tour.length],pl=st.pl|0;
-  if((st.path||'')!==pathology)return;
+  if((st.normal?'':st.path||'')!==pathology)return;
   if(st.find&&st.fx===undefined){locate(st).then(()=>{if(cur===k&&atStop&&tour[(cur+1)%tour.length]===st)planNext()});return}
   const sl=SLS[pl],from=pl!==plane?homeView(sl):[view.x,view.y,view.s];        // changing section starts from that section's overview
-  const to=st.home?homeView(sl):[(st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,Math.max(SMIN,stopScale(st))];
+  const to=st.home?homeView(sl):[(st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,Math.max(finest(st.stain||''),stopScale(st))];
   const p=flightPlan([from[0],from[1],from[2]*W],[to[0],to[1],to[2]*W]),views=[];
   for(let i=0;i<16;i++){const v=p.fn(ease((i+0.5)/16));views.push({x:v[0],y:v[1],s:v[2]/W})}
   nextUp={sex:st.sex!==undefined?st.sex:sex,pl,stain:st.stain||'',dest:{x:to[0],y:to[1],s:to[2]},views};dirty=true;

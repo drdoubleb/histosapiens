@@ -20,7 +20,7 @@ Each finding opens in H&E or the stain that shows its teaching point. On a phone
 
 ![The invasive mole in p57, the stain and diagnosis menus, and the partial mole at the same magnification](guided-stains.jpg)
 
-The [multiple endocrine neoplasia](#multiple-endocrine-neoplasia), [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [Lewy body disease](#parkinsons-disease-and-dementia-with-lewy-bodies), [amyloid angiopathy](#cerebral-amyloid-angiopathy), [cerebral infarct](#cerebral-infarct), [Graves disease](#graves-disease), [muscle disorder](#muscle-disorders), [aplastic anemia](#aplastic-anemia), [lymph node](#reactive-follicular-hyperplasia), [histiocytic](#histiocytic-neoplasms), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [urothelial carcinoma](#urothelial-carcinoma-at-four-sites), [cervical squamous lesions](#cervical-squamous-lesions), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [breast carcinoma](#invasive-breast-carcinoma), [hydatidiform mole](#hydatidiform-moles), [uterine trophoblast](#uterine-trophoblast), [desmoid tumor](#desmoid-fibromatosis-at-two-sites) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. The breast carcinomas also have [HER2 FISH](#receptors-ki-67-and-her2), and the atypical lipomatous tumor has [MDM2 FISH](#atypical-lipomatous-tumor--well-differentiated-liposarcoma). The AL amyloidosis, cerebral amyloid angiopathy and medullary thyroid carcinoma cases include Congo red and polarized views. There are stains for the organisms in [infective endocarditis](#mitral-valve-masses), [tuberculosis](#pulmonary-tuberculosis), [giardiasis](#giardiasis), [*Helicobacter* gastritis](#helicobacter-pylori-gastritis), [histoplasmosis](#histoplasmosis), [bacterial meningitis](#bacterial-meningitis), [*Naegleria* meningoencephalitis](#naegleria-fowleri-meningoencephalitis) and [herpes simplex](#herpes-simplex). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
+The [multiple endocrine neoplasia](#multiple-endocrine-neoplasia), [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [Lewy body disease](#parkinsons-disease-and-dementia-with-lewy-bodies), [amyloid angiopathy](#cerebral-amyloid-angiopathy), [cerebral infarct](#cerebral-infarct), [Graves disease](#graves-disease), [muscle disorder](#muscle-disorders), [aplastic anemia](#aplastic-anemia), [lymph node](#reactive-follicular-hyperplasia), [histiocytic](#histiocytic-neoplasms), [medical kidney disease](#medical-kidney-disease), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [urothelial carcinoma](#urothelial-carcinoma-at-four-sites), [cervical squamous lesions](#cervical-squamous-lesions), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [breast carcinoma](#invasive-breast-carcinoma), [hydatidiform mole](#hydatidiform-moles), [uterine trophoblast](#uterine-trophoblast), [desmoid tumor](#desmoid-fibromatosis-at-two-sites) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. The breast carcinomas also have [HER2 FISH](#receptors-ki-67-and-her2), and the atypical lipomatous tumor has [MDM2 FISH](#atypical-lipomatous-tumor--well-differentiated-liposarcoma). The AL amyloidosis, cerebral amyloid angiopathy and medullary thyroid carcinoma cases include Congo red and polarized views. There are stains for the organisms in [infective endocarditis](#mitral-valve-masses), [tuberculosis](#pulmonary-tuberculosis), [giardiasis](#giardiasis), [*Helicobacter* gastritis](#helicobacter-pylori-gastritis), [histoplasmosis](#histoplasmosis), [bacterial meningitis](#bacterial-meningitis), [*Naegleria* meningoencephalitis](#naegleria-fowleri-meningoencephalitis) and [herpes simplex](#herpes-simplex). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
 
 ## Mitotic figures
 
@@ -1195,6 +1195,63 @@ Switch to **Normal** at the [iliac deposit](https://www.drdoubleb.com/histosapie
 
 The iliac deposit contains cribriform nests. In the more densely sclerotic [rib deposit](https://www.drdoubleb.com/histosapiens/#case=pca&finding=rib-acini), look for small, separate acini in the remaining marrow spaces. Both patterns can be traced back to the prostate.
 
+## Medical kidney disease
+
+Six glomerular diseases share [one glomerulus of the right kidney](https://www.drdoubleb.com/histosapiens/#case=mcd&finding=glomerulus). Press **MCD**, **FSGS**, **MN**, **IgAN**, **DN**, **PIGN** or **Normal** to change the disease while the same capillary loops stay in view. Each case offers H&E, PAS, Jones silver, the electron microscope (**EM**) and immunofluorescence for IgG, IgA and C3. [Lupus](#systemic-lupus-erythematosus) has the same panel, and [AL amyloidosis](#systemic-al-amyloidosis) has EM beside Congo red.
+
+Read a row of this plate as you would work through a biopsy. Is the tuft normal, scarred or too cellular? Which part has changed, the wall, the mesangium or the lumen? What glows, and where? The last column answers what the others leave open.
+
+![Normal and six glomerular diseases at the same place in one glomerulus, on H&E, PAS, silver, immunofluorescence and under the electron microscope](glomerular-diseases.webp)
+
+| Case | H&E, PAS and silver | Immunofluorescence | EM |
+| --- | --- | --- | --- |
+| [Minimal change disease](https://www.drdoubleb.com/histosapiens/#case=mcd) | Normal | Negative | Effaced foot processes |
+| [Focal segmental glomerulosclerosis](https://www.drdoubleb.com/histosapiens/#case=fsgs) | A scar in part of the tuft in some glomeruli | C3 caught in the scar | Effacement, also away from the scar |
+| [Membranous nephropathy](https://www.drdoubleb.com/histosapiens/#case=membranous) | Thick walls, spikes on silver | Granular IgG along every loop | Subepithelial deposits between spikes |
+| [IgA nephropathy](https://www.drdoubleb.com/histosapiens/#case=iga-nephropathy) | More mesangial cells and matrix | IgA in the mesangium | Mesangial deposits |
+| [Diabetic nephropathy](https://www.drdoubleb.com/histosapiens/#case=diabetic-nephropathy) | Nodules, thick walls, hyaline in both arterioles | Faint, linear IgG | A thick membrane without deposits |
+| [Acute postinfectious glomerulonephritis](https://www.drdoubleb.com/histosapiens/#case=pign) | Loops closed by neutrophils and other cells | Coarse, granular C3 | Subepithelial humps |
+
+### From H&E to the electron microscope
+
+[Open the filtration barrier](https://www.drdoubleb.com/histosapiens/#tour=urinary&stop=filtration-barrier) in the **Urinary** tour, or select **EM** in any of these cases. The field stays where it is and turns into shades of gray. Keep zooming. EM goes about a hundred times closer than the light microscope, to little more than 1 nm per pixel. The buttons at the bottom now stand for 1,000× to 100,000×, and the scale bar counts in nanometers. Return to H&E and the view steps back to the scale of light.
+
+![The Urinary tour at the filtration barrier, with the comparison and stain buttons, the magnifications for EM and a scale bar in nanometers](em-viewer.webp)
+
+From the blood to the urine, find the thin endothelium with its pores, the basement membrane and the foot processes of the podocytes. The membrane is about 330 nm thick here. Its typical width is [300 to 350 nm](https://pmc.ncbi.nlm.nih.gov/articles/PMC6121820/). The foot processes are nearly as wide as [in kidney donors](https://pmc.ncbi.nlm.nih.gov/articles/PMC3472108/), about 0.45 µm. A slit of about 40 nm separates two of them, and a thin diaphragm bridges it.
+
+![The same capillary loops on H&E and at three magnifications under the electron microscope](glomerulus-em.webp)
+
+All stains read one section. The podocyte that you find on H&E is the same podocyte on EM. In practice EM uses another piece of the core, often with only one or two glomeruli in it.
+
+### Nothing to see on H&E
+
+Open [minimal change disease](https://www.drdoubleb.com/histosapiens/#case=mcd&finding=glomerulus) and switch to **Normal**. On H&E, PAS, silver and immunofluorescence nothing changes. Then look at [a capillary wall on EM](https://www.drdoubleb.com/histosapiens/#case=mcd&finding=capillary-wall). A continuous sheet of cytoplasm has taken the place of the foot processes. Actin lines its base and thin villi project from it.
+
+A loop [away from the scar in FSGS](https://www.drdoubleb.com/histosapiens/#case=fsgs&finding=capillary-wall) looks the same. The diagnosis needs the scar itself. Look for it [in the cortex on PAS](https://www.drdoubleb.com/histosapiens/#case=fsgs&finding=cortex) and count the glomeruli that have none. A small sample of those would pass for minimal change disease. In [the scar](https://www.drdoubleb.com/histosapiens/#case=fsgs&finding=scar), find hyaline, foam cells and the adhesion to the capsule.
+
+### Where the deposits lie
+
+- **Outside the membrane, close together.** In [membranous nephropathy](https://www.drdoubleb.com/histosapiens/#case=membranous&finding=capillary-wall) deposits alternate with spikes of new membrane. [Silver](https://www.drdoubleb.com/histosapiens/#case=membranous&finding=capillary-loops) shows the same spikes at lower power, because it stains the membrane and leaves the deposits out.
+- **Outside the membrane, few and large.** [Postinfectious glomerulonephritis](https://www.drdoubleb.com/histosapiens/#case=pign&finding=capillary-wall) has humps, with no spikes beside them. [Neutrophils](https://www.drdoubleb.com/histosapiens/#case=pign&finding=neutrophils) fill the loops.
+- **In the mesangium.** In [IgA nephropathy](https://www.drdoubleb.com/histosapiens/#case=iga-nephropathy&finding=mesangium-em) most deposits sit right under the membrane that covers the stalk. [IgA](https://www.drdoubleb.com/histosapiens/#case=iga-nephropathy&finding=immunofluorescence) lights up the same stalks.
+- **Inside the membrane.** In [lupus](https://www.drdoubleb.com/histosapiens/#case=lupus&finding=subendothelial-deposits) a thick band under the endothelium makes the wire loop of H&E.
+- **None.** In [diabetic nephropathy](https://www.drdoubleb.com/histosapiens/#case=diabetic-nephropathy&finding=capillary-wall) the membrane itself is about 900 nm thick. In one group of patients it averaged [779 ± 198 nm](https://pmc.ncbi.nlm.nih.gov/articles/PMC8071659/).
+
+### Nodules and arterioles
+
+[Kimmelstiel–Wilson nodules](https://www.drdoubleb.com/histosapiens/#case=diabetic-nephropathy&finding=glomerulus) are round, hold few nuclei and push open capillaries to their edge. [Silver](https://www.drdoubleb.com/histosapiens/#case=diabetic-nephropathy&finding=nodule) brings out their layers. Compare [a glomerulus full of amyloid](https://www.drdoubleb.com/histosapiens/#case=amyloid&finding=advanced-glomerulus), where the deposits are paler and less regular. At the [vascular pole](https://www.drdoubleb.com/histosapiens/#case=diabetic-nephropathy&finding=arterioles) of the diabetic glomerulus, glassy hyaline thickens both arterioles.
+
+### Tubules and interstitium
+
+[Acute tubular injury](https://www.drdoubleb.com/histosapiens/#case=ati&finding=tubules) (**ATI**) and [acute interstitial nephritis](https://www.drdoubleb.com/histosapiens/#case=ain&finding=tubules) (**AIN**) share a stretch of cortex. Something separates the tubules in both. In ATI it is edema. The proximal tubules are wide with a [flat lining](https://www.drdoubleb.com/histosapiens/#case=ati&finding=lining), shed cells float in them, and [granular casts](https://www.drdoubleb.com/histosapiens/#case=ati&finding=casts) fill some of the distal tubules. In AIN lymphocytes, plasma cells and [eosinophils](https://www.drdoubleb.com/histosapiens/#case=ain&finding=eosinophils) occupy the space, and lymphocytes enter the lining. [PAS](https://www.drdoubleb.com/histosapiens/#case=ati&finding=brush-border) shows what happens to the brush border. Both diseases are patchy, and both spare the glomeruli.
+
+![Normal cortex, acute tubular injury and acute interstitial nephritis at four matched fields on H&E and PAS](kidney-tubules.webp)
+
+### What the model leaves out
+
+Each case shows one typical stage. Membranous nephropathy corresponds to stage II, diabetic nephropathy is nodular, and postinfectious glomerulonephritis is acute. There are no crescents, and none of the tubular atrophy and interstitial fibrosis that carry much of the prognosis in a real biopsy. The cortex has fewer glomeruli than in life. EM covers the glomerular tufts. Arterioles, tubules and all other tissue keep a gray that follows their density on H&E and show no organelles. IgM, C1q, kappa and lambda are missing from this panel. The brightness of the immunofluorescence is illustrative.
+
 ## Renal tumors
 
 Start at the [left upper pole](https://www.drdoubleb.com/histosapiens/#case=oncocytoma&finding=left-upper-pole). Switch among six separate examples while keeping the same field, magnification and stain. At the [pushing margin](https://www.drdoubleb.com/histosapiens/#case=oncocytoma&finding=renal-pseudocapsule), follow the compressed tubules along the fibrous rim. Switch to **Normal** to see the original cortex. Only the conventional clear cell RCC example extends into the renal vein.
@@ -1778,7 +1835,7 @@ The [ilium](https://www.drdoubleb.com/histosapiens/#case=aplastic&finding=iliac-
 | [**Myeloma**](https://www.drdoubleb.com/histosapiens/#case=myeloma&finding=renal-comparison) | Sheets of plasma cells | Fractured casts in distal nephron segments, with a preserved tuft |
 | [**Both**](https://www.drdoubleb.com/histosapiens/#case=myeloma-al&finding=renal-comparison&stain=he) | The same dense infiltrate | Cast nephropathy beside glomerular amyloid |
 
-![A kidney field on the left and a vertebral marrow field on the right, shown in Normal, AL, Myeloma and Both](plasma-cases.webp)
+![A kidney field on the left and a vertebral marrow field on the right, shown in Normal, AL, Myeloma and Both](plasma-comparison.webp)
 
 ### Two renal lesions in one field
 
@@ -1788,7 +1845,7 @@ In **Both**, find the dense pink cast at center and the large glomerular tuft ju
 2. Choose [Lambda](https://www.drdoubleb.com/histosapiens/#case=myeloma-al&finding=renal-comparison&stain=lambda), then **Kappa**. The casts stain strongly for lambda. Here the glomerular deposits show only weak, variable lambda staining. The case assumes separate typing of the deposits.
 3. Return to **H&E** and zoom into the [fractured cast](https://www.drdoubleb.com/histosapiens/#case=myeloma-al&finding=fractured-cast&stain=he). Free light chains filtered into the tubules precipitate with uromodulin. Casts can obstruct the tubules and provoke a giant cell reaction, causing acute kidney injury.
 
-![The combined kidney field, glomerulus and cast in H&E, Congo red, polarized Congo red and lambda](myeloma-kidney.webp)
+![The combined kidney field, glomerulus and cast in H&E, Congo red, polarized Congo red and lambda](myeloma-renal.webp)
 
 ### Finding the clone
 
@@ -1826,11 +1883,11 @@ In [venous blood](https://www.drdoubleb.com/histosapiens/#case=myeloma&finding=r
 
 ## Systemic AL amyloidosis
 
-[Open the case](https://www.drdoubleb.com/histosapiens/#case=amyloid&stain=he). All 18 findings are in one coronal section. Begin with **H&E** and decide which material is outside the cells. Select **Congo red** to find salmon-red deposits. Choose **Polarized** to examine the same Congo red section under simulated crossed polarizers. Choose **Normal** at any step to compare the same field and stain.
+[Open the case](https://www.drdoubleb.com/histosapiens/#case=amyloid&stain=he). All 19 findings are in one coronal section. Begin with **H&E** and decide which material is outside the cells. Select **Congo red** to find salmon-red deposits. Choose **Polarized** to examine the same Congo red section under simulated crossed polarizers. Choose **Normal** at any step to compare the same field and stain.
 
 [See the stain controls in the viewer](amyloid-viewer.jpg). On a phone, tap the current stain at the top to open the [stain menu](guided-stains.jpg). **Copy link** remembers the view, including the stain and the Normal comparison.
 
-![Normal tissue above AL amyloid in myocardium, glomerulus, liver and abdominal fat](amyloid.webp)
+![Normal tissue above AL amyloid in myocardium, glomerulus, liver and abdominal fat](amyloid-organs.webp)
 
 ### Heart
 
@@ -1842,7 +1899,11 @@ Find a [longitudinal bundle](https://www.drdoubleb.com/histosapiens/#case=amyloi
 
 Compare a [partly involved tuft](https://www.drdoubleb.com/histosapiens/#case=amyloid&finding=mesangium&stain=congo) with [a heavily involved tuft in the opposite kidney](https://www.drdoubleb.com/histosapiens/#case=amyloid&finding=advanced-glomerulus&stain=congo). Amyloid expands the mesangium and thickens capillary walls. Look for narrowing and loss of loops as deposits coalesce. Involvement of the filtration barrier helps explain heavy proteinuria. At the [vascular pole](https://www.drdoubleb.com/histosapiens/#case=amyloid&finding=arterioles&stain=polarized), trace the deposits into the walls of the two arterioles.
 
-![Mesangial, capillary wall and arteriolar deposits and advanced replacement of a glomerulus, with the same fields in all three views](amyloid-kidney.webp)
+![Mesangial, capillary wall and arteriolar deposits and advanced replacement of a glomerulus, with the same fields in all three views](amyloid-glomeruli.webp)
+
+Select **EM** for the [structure that Congo red binds to](https://www.drdoubleb.com/histosapiens/#case=amyloid&finding=amyloid-fibrils). The pale felt between the membrane and the lumen resolves into straight, unbranched fibrils about 10 nm thick, lying in every direction. The normal wall is above.
+
+![Normal tissue above AL amyloid in one glomerulus, on Congo red and at three magnifications under the electron microscope](amyloid-em.webp)
 
 ### Liver and abdominal fat
 
@@ -1904,7 +1965,7 @@ Compare glomeruli in either kidney. In most tufts, extra endocapillary and mesan
 
 The two skin fields sample patchy inflammation on both forearms and the bridge of the nose. [Cutaneous lupus](https://dermnetnz.org/topics/cutaneous-lupus-erythematosus) can be localized or widespread. A classic malar eruption involves the cheeks and often the nasal bridge, usually sparing the nasolabial folds. These sections show selected sun-exposed sites and do not map a complete facial eruption.
 
-![Proliferative nephritis, wire loops, mitral vegetations, forearm interface dermatitis and nasal basal injury](lupus.webp)
+![Proliferative nephritis, wire loops, mitral vegetations, forearm interface dermatitis and nasal basal injury](lupus-organs.webp)
 
 On the anterior mitral leaflet, Libman–Sacks vegetations sit on both surfaces above areas of fibrinoid injury. The case supplies the clinical context. H&E alone cannot establish the composition of immune deposits or exclude infection.
 
@@ -1913,6 +1974,14 @@ On the anterior mitral leaflet, Libman–Sacks vegetations sit on both surfaces 
 In the lower row, compare the small, intensely pink keratinocytes and their dark, condensed nuclei with the pale, vacuolated cells beside them. The upper row shows an earlier rendering in which the pale rim extended into the space between cells.
 
 ![Earlier and corrected views of basal injury on the nose at two magnifications and on the forearm](lupus-basal.webp)
+
+### The kidney on immunofluorescence and EM
+
+A [wire loop](https://www.drdoubleb.com/histosapiens/#case=lupus&finding=wire-loops) on H&E is a capillary with a thick, rigid wall. On [EM](https://www.drdoubleb.com/histosapiens/#case=lupus&finding=subendothelial-deposits) the thickening turns out to be a dark deposit between the basement membrane and the endothelium. [IgG](https://www.drdoubleb.com/histosapiens/#case=lupus&finding=full-house), IgA and C3 light up the same loops, the stalks and the plugged lumens. IgM and C1q would complete the full house and are not modeled. In an endothelial cell, look for a [tubuloreticular inclusion](https://www.drdoubleb.com/histosapiens/#case=lupus&finding=tubuloreticular-inclusion), a cluster of fine tubules induced by interferon.
+
+![Normal tissue above lupus nephritis: wire loops on H&E, IgG, IgA and C3 in one glomerulus, a subendothelial deposit and a tubuloreticular inclusion on EM](lupus-kidney.webp)
+
+Compare the other glomerular diseases in [Medical kidney disease](#medical-kidney-disease).
 
 ## Li-Fraumeni syndrome
 

@@ -237,7 +237,7 @@ const quiz=(()=>{
   }
   // Fit the field into that part. A section shown whole keeps its own middle.
   function frame(f){
-    const part=free(),s=Math.max(SMIN,stopScale(f),(f.h||0)/2/part.h),{x,y}=f.view?{x:f.view[0]*1000,y:f.view[1]*1000}:point(f);
+    const part=free(),s=Math.max(finest(),stopScale(f),(f.h||0)/2/part.h),{x,y}=f.view?{x:f.view[0]*1000,y:f.view[1]*1000}:point(f);
     const [dx,dy]=!f.view&&item.shift||[0,0];
     return {x:x-(part.x+dx*part.w)*s,y:y-(part.y+dy*part.h)*s,s,fit:false}
   }
@@ -258,7 +258,8 @@ const quiz=(()=>{
       restoringLink=true;setMode(sx,pl);restoringLink=false;
       if(!warmed.has(plane)){warmed.add(plane);setTimeout(locateAll,2500,plane)}
     }
-    showTissue();
+    // Leaving the electron microscope starts a flight back to the scale of light.
+    showTissue();stopFlight();
     const v=frame(f);
     placed=v;
     if(near){flyTo(v.x,v.y,v.s);shortFlight()}
@@ -270,8 +271,8 @@ const quiz=(()=>{
       quizBounds={x,y,r:reach,s:v.s*(q.ring?4:2)*(item.wide?3:1)}
     }
     // The labels that count are known, or are read off the spot itself.
-    if(find)item.parts??=q.parts?Promise.resolve(q.parts):ask({x,y,px:.5,sex,plane,stain:labelStain}).then(r=>[r.part||r.organ]);
-    if(q.c)showSite();
+    if(find)item.parts??=q.parts?Promise.resolve(q.parts):ask({x,y,px:aimScale(f),sex,plane,stain:labelStain}).then(r=>[r.part||r.organ]);
+    if(q.c||item.stain)showSite();
     offerStains();
     ring.hidden=!q.ring;circle(ring,x,y);
     dirty=true
@@ -282,7 +283,7 @@ const quiz=(()=>{
   const point=f=>({x:(f.stop?.fx??f.x)*1000,y:(f.stop?.fy??f.y)*1000});
   function showTissue(){
     const {q,normal}=item,c=q.c;
-    if(!c)return setTissue('','','');
+    if(!c)return setTissue('','',item.stain);
     setTissue(normal?'':c.id,normal?normalPath(c):c.id,item.stain)
   }
 
@@ -318,7 +319,7 @@ const quiz=(()=>{
       if(flight||view.x!==vx||view.y!==vy||view.s!==s){mark.hidden=true;return}
       // A fingertip is less exact than a mouse.
       const near=Math.max((touch?14:8)*s,item.q.reach);
-      const [parts,{samples}]=await Promise.all([item.parts,ask({samples:aimPoints(x,y,near),px:.5,sex,plane,stain:labelStain})]);
+      const [parts,{samples}]=await Promise.all([item.parts,ask({samples:aimPoints(x,y,near),px:aimScale(field),sex,plane,stain:labelStain})]);
       if(id!==clicking)return;
       if(bare())togglePanel();
       if(aimed(samples,parts)){item.hit=[x,y];return answer(item.q.name)}
@@ -350,7 +351,9 @@ const quiz=(()=>{
     $('quizOther').hidden=!other;
     if(other){text('quizOther','Show '+(other.compareLabel||other.short)+' here');$('quizOther').onclick=()=>compare(true,other)}
     text('quizNext',reviewing||round.every(r=>r.answered)?'See results':'Next question');
-    selectRoute(false,q.c);
+    // Normal tissue keeps its stain, for a structure seen with the electron microscope.
+    restoringLink=!q.c;selectRoute(false,q.c);restoringLink=false;
+    if(!q.c)setTissue('','',item.stain);
     if(q.c){
       // A field of the reader's own stands beside the findings of its case.
       const known=tour.findIndex(st=>st.id===field.id);
@@ -411,7 +414,7 @@ const quiz=(()=>{
       if(f!==field)place(f,true)
     }else if(hint.closer){
       // The spot moves toward the middle, but not into it.
-      const part=free(),s=Math.max(SMIN,placed.s/2.5),{x,y}=point(field);
+      const part=free(),s=Math.max(finest(),placed.s/2.5),{x,y}=point(field);
       const from=(p,v,mid)=>p-(mid+.6*((p-v)/placed.s-mid))*s;
       add('Closer view.','It is somewhere in this part of the field.');
       flyTo(from(x,placed.x,part.x),from(y,placed.y,part.y),s);shortFlight()

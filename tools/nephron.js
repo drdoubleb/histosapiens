@@ -16,21 +16,24 @@ function traceTurn(x,y,z,deep){
     todo.push(k+n,k-n,k+1,k-1)}
   assert.deepEqual(parts,allowed);
   assert.equal(seen[end],2,'lumen through the bend at '+x)}
-// Two cuts through the cortex. On each ray check that a cleft in the
-// tuft opens into urinary space and that the capsule is still outside it.
+// Two cuts through the cortex. Follow each ray out to the capsule and back
+// to the tuft. Urinary space separates the two, and clefts notch the tuft.
 function contour(x,y){
   const rim=[],capsule=[];
-  for(let a=0;a<36;a++){
-    const c=Math.cos(a*Math.PI/18),s=Math.sin(a*Math.PI/18);
+  const n=90;
+  for(let a=0;a<n;a++){
+    const c=Math.cos(a*2*Math.PI/n),s=Math.sin(a*2*Math.PI/n);
     let r=30;
     const label=()=>E.identify(x+c*r,y+s*r,1).part;
-    while(r<130&&label()!=='Urinary space')r++;
-    rim.push(r);
-    while(r<130&&label()==='Urinary space')r++;
-    assert.equal(label(),"Bowman's capsule");
-    capsule.push(r)}
-  const clefts=rim.filter((r,i)=>r+4<Math.min(rim[(i+2)%36],rim[(i+34)%36]));
-  assert.ok(clefts.length>=3,'lobulated tuft');
+    while(r<130&&label()!=="Bowman's capsule")r++;
+    assert.ok(r<130,'capsule at '+a);
+    capsule.push(r--);
+    assert.equal(label(),'Urinary space');
+    while(label()==='Urinary space')r--;
+    rim.push(r)}
+  // A cleft lies between two loops that reach farther out.
+  const clefts=rim.filter((r,i)=>r+4<Math.min(Math.max(rim[(i+1)%n],rim[(i+2)%n]),Math.max(rim[(i+n-1)%n],rim[(i+n-2)%n])));
+  assert.ok(clefts.length>=6,'lobulated tuft '+clefts.length);
   return Math.max(...capsule)-Math.min(...capsule)}
 for(const sex of [0,1]){
   E.setSex(sex);
@@ -55,7 +58,7 @@ for(const sex of [0,1]){
 
   for(const px of [0.5,1,4]){
     const trace=[];
-    for(let x=-100471;x>=-100523;x--){
+    for(let x=-100483;x>=-100523;x--){
       const {part,rgb}=E.identify(x,752122,px);
       if(trace.at(-1)!==part)trace.push(part);
       assert.ok(rgb[1]>195,'obstruction at urinary pole '+x)}

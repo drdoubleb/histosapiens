@@ -260,7 +260,7 @@ for(const sex of [0,1]){
   assert.equal(at(-17000,12950).part,'Cortical tuber · disorganized cortex');
   assert.equal(at(-13350,62673).part,'Subependymal nodule · displaced ependyma');
   assert.equal(at(14250,62500).part,'Subependymal nodule · glial cells');
-  assert.equal(at(-78290,702885).part,'Glomerular tuft');
+  assert.match(at(-78290,702885).part,/^(?:Mesangium|Glomerular capillary(?: wall)?|Podocyte)$/);
   assert.deepEqual([-77840,-77800,-77740,-77725,-77700].map(x=>at(x,710800).part.split(' · ').at(-1)),
     ['mature fat','smooth muscle','thick vessel wall','endothelium','vascular lumen']);
 
