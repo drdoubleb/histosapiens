@@ -27,7 +27,7 @@ function spineTable(L){
 }
 function buildSagittal(){
   ORG=[];seedOff=0;
-  const body=mkShape(crSpline([[5,0],[-25,4],[-55,18],[-78,40],[-91,68],[-96,92],[-92,108],[-104,128],[-116,145],[-108,153],[-98,155],
+  const body=fitVault(crSpline([[5,0],[-25,4],[-55,18],[-78,40],[-91,68],[-96,92],[-92,108],[-104,128],[-116,145],[-108,153],[-98,155],
     [-102,165],[-98,173.5],[-100,182],[-93,192],[-94.5,205],[-86.5,219.5],[-72,222.5],[-60,223.5],[-54.5,229],[-52,239],[-50.3,250],[-49,262],[-48,290],[-50,312],
     [-62,335],[-80,385],[-88,440],[-90,500],[-93,560],[-98,640],[-100,700],[-98,780],[-92,840],[-90,880],
     [-78,914],[-48,931],[-10,939],[16,941],[40,938],[62,927],[86,902],[97,862],[96,825],
@@ -51,7 +51,7 @@ function buildSagittal(){
     if(X<0&&Y<848)return sx?2:1;
     return 1},(X,Y)=>X<-80&&Y<112?1:0,
     (X,Y)=>Y<300?0.85:Y>848&&X<65?0.9:X<0?mix(0.52,0.62,sstep(480,560,Y)):0.66);   // (how many body hairs: fewer on the chest than on the back)
-  body.hz.deep={at:(X,Y)=>X>-79&&Y<72||X>28&&Y<190||gSex&&X<-45&&Y>152&&Y<252||X<-50&&Y>843&&Y<932,low:(X,Y)=>2300+sagFat(X,Y)*(0.8+0.4*vnoise(X/30,Y/30,541))};
+  body.hz.deep={at:(X,Y)=>X>-79&&Y<72||X>28&&Y<190||gSex&&X<-45&&Y>152&&Y<252||X<-50&&Y>843&&Y<932,low:(X,Y)=>{const ft=sagFat(X,Y)*(0.8+0.4*vnoise(X/30,Y/30,541));return scalpZone(X,Y)?scalpLow(X,Y,ft):2300+ft}};
   const B=(name,sh,ct,red)=>add(name,sh,0,(x,y,px,d)=>{bone(x,y,px,-d,ct,red,1,sh)});
   const C=(name,sh)=>add(name,sh,0,(x,y,px,d)=>{cartilage(x,y,px,-d*1000)});
   const hmus=(x,y,px)=>{muscle(x,y,px,1,0)};
@@ -633,6 +633,7 @@ function buildSagittal(){
   B('Nasal bone',ST([[-88.5,109],[-96,125]],1.5,1.5),0.5,0.2);
   C('Septal cartilage',ST([[-98,129],[-108,143]],1.5,1));
   S.cavS=SP([[0,10],[-38,18],[-66,44],[-79,76],[-74,95],[-50,100],[-24,105],[-13,113],[-11,119],[-4,121],[2,117],[4,111],[4,126],[7.5,148],[8.8,155.5],[24.6,156],[36,157.5],[58,152.5],[76,122],[81,88],[73,46],[46,18]],9,true);
+  S.tabS=scalpTable(S.cavS,-1);
   // The lower forehead, the walls of the frontal sinus and the roof of the orbit are one bone. Its outline is traced round all three: the shell
   // of the skull (1.2 to 7.4 mm outside the cranial cavity), the bone that stands forward of it round the sinus, and what fills the angle between
   // the two above the orbit. It stops at the dura behind and at the orbit below, with a rounded upper rim to the orbit. Above the forehead it runs on past

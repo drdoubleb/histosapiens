@@ -34,7 +34,7 @@ Compare a follicle in the **Nasal vestibule**, the gland of Zeis beside an **Eye
 
 ## Hair by site and sex
 
-No two follicles are alike. They differ in lean, depth, gland and pigment, and some open side by side. More than half of the growing scalp hairs in the coronal section are rooted in the fat, as are the longest hairs of the beard and pubis. Where bone lies close under the skin they are shorter. The section follows about half of the follicles from the opening to the bulb. It crosses the others at a slant, so some come into view below the surface and some taper off before the bulb. Hairs point down the body on both sides, so the bulb lies above the opening.
+No two follicles are alike. They differ in lean, depth, gland and pigment, and some open side by side. More than half of the growing scalp hairs are rooted in the fat, as are the longest hairs of the beard and pubis. The section follows about half of the follicles from the opening to the bulb. It crosses the others at a slant, so some come into view below the surface and some taper off before the bulb. Hairs point down the body on both sides, so the bulb lies above the opening.
 
 ![Scalp, beard, pubis and nose, with the earlier slide above and the varied follicles below](hair-variety.webp)
 
@@ -68,6 +68,16 @@ The table gives the number of follicles to a centimeter of skin in the section, 
 | Nipple and areola | None | None | Not in the section |
 
 The order follows published counts. In a [comparison of seven sites](https://www.sciencedirect.com/science/article/pii/S0022202X15306291) the forehead had by far the most follicles for its area and the calf the fewest. A small [study of the thigh and upper arm](https://pubmed.ncbi.nlm.nih.gov/4015973/) found the same density in women and men, with longer hairs on the male thigh. A [study of the scalp](https://pmc.ncbi.nlm.nih.gov/articles/PMC7035527/) found no difference between the sexes in density or diameter. The slide shows more hairs on the trunk and limbs than most real sections would.
+
+## The layers of the scalp
+
+Five layers cover the skull. Search for **Galea aponeurotica** and start with the skin. The fat below it holds the roots of the longest hairs, and fibrous septa cross it from the dermis to the galea. The galea is a sheet of dense, wavy collagen with narrow clefts. Under it lies the **Loose areolar tissue**, whose thin strands let the scalp slide over the skull. The **Pericranium** is the periosteum of the outer table. Look for the row of plumper cells next to the bone.
+
+![The scalp from skin to skull, the galea along and across its bundles, and the loose layer over the pericranium](scalp-layers.webp)
+
+The scalp is about 5 mm thick at the vertex, 5.5 mm at the forehead and 6 mm at the back of the head, close to the averages of a [review of soft tissue depths](https://pmc.ncbi.nlm.nih.gov/articles/PMC10861615/). It reaches 6 mm at the sides as well. At the hairline the galea splits around the **Frontalis muscle**. At the back of the head it ends on the muscles of the neck. In the coronal section the **Temporalis muscle** lies between the bone and the **Temporal fascia**.
+
+![The head and three fields of the scalp, with the earlier slide above and the thicker scalp below](scalp.webp)
 
 ## Where sweat goes
 

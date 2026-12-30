@@ -127,7 +127,7 @@ function buildCoronal(){
     if(ax>186&&Y<1000)return mix(0.72,0.4,sstep(520,640,Y));
     return mix(mix(0.66,0.47,sstep(860,980,Y)),0.28,sstep(1200,1330,Y))});
   // Where long hairs reach into the fat, and how deep the fat goes there (as bodyWall has it).
-  S.body.hz.deep={at:(X,Y)=>Y<104||gSex&&Y>112&&Y<232||Y>893&&Y<966&&abs(X)<48,low:(X,Y)=>2300+regionFat(X,Y)*(0.8+0.4*vnoise(X/30,Y/30,201))};
+  S.body.hz.deep={at:(X,Y)=>Y<104||gSex&&Y>112&&Y<232||Y>893&&Y<966&&abs(X)<48,low:(X,Y)=>{const ft=regionFat(X,Y)*(0.8+0.4*vnoise(X/30,Y/30,201));return scalpZone(X,Y)?scalpLow(X,Y,ft):2300+ft}};
   const both=f=>{f(1);f(-1)};
   const V=(n,pts,R,w,art,ex,fine)=>NEW(add(n,ST(pts,R,4,true,fine),w/1000,vessel,Object.assign({w,art},ex||{})));   // a vessel added in a later pass (fine: round ends of as many pieces as the width needs; see strokeP)
   const sgn=(pts,s)=>s<0?flipX(pts):pts;
@@ -888,7 +888,7 @@ function buildCoronal(){
         {cv:mkCurve(crSpline(sgn(r,s),false,0.4),1.2,0.12)}));   // (its fibres follow its course, which is run on a little past both ends)
     joint('Atlanto-occipital joint',[[15.3,169.3],[17.6,170.1],[20.4,170.4],[23.6,169.95],[25.9,169]],s);
     joint('Lateral atlanto-axial joint',[[15,178.4],[19.5,179.2],[24,180.15]],s)});
-  S.cavPts=mirrorHalf([[0,12],[35,14],[55,33],[65,70],[64,104],[56,130],[38,142.5],[25,147.5],[17.5,153],[14,160],[9,164],[0,165]]);S.cav=SP(S.cavPts,9,true);   // (the floor of the posterior fossa funnels down to the foramen magnum)
+  S.cavPts=mirrorHalf([[0,12],[35,14],[55,33],[65,70],[64,104],[56,130],[38,142.5],[25,147.5],[17.5,153],[14,160],[9,164],[0,165]]);S.cav=SP(S.cavPts,9,true);S.tabC=scalpTable(S.cav,1);   // (the floor of the posterior fossa funnels down to the foramen magnum)
   {const can=SP(mirrorHalf([[0,157],[8,157.3],[11.8,159.5],[13.1,163.5],[13.4,168],[13.4,174],[13,178.5],[12.75,182],[12.7,186],[12.1,189.4],[10.4,192.6],[6.4,195.1],[0,196]]),2,true),
       lin=mkCurve(crSpline([[16.096,156],[15.332,158],[14.88,159],[14.27,160],[13.5,161],[12.92,162],[12.62,163],[12.51,164],[12.49,165.5],[12.5,167],[12.5,168.5]],false,0.1),2,0.1);
     curveAt(lin,15.332,158);const arc=sarc(S.cav,15.332,158)-cvS;curveAt(lin,12.5,168);const P=arc+cvS-sarc(can,12.5,168)+can.L/2;   // (distance along the arachnoid at the lowest point of the sac, counted from the vertex)
@@ -1190,7 +1190,9 @@ function skullFn(x,y,px,d,o){
   if(d>0.125&&d<0.39&&cranialArachnoid(x,y,px,o.sh,250-1000*d))return;
   if(d<0.25){gOrg='Meninges';csf(x,y,px);return}
   if(d<1.2){gOrg='Dura mater';gLab='Dense connective tissue';fibro(x,y,px,0.8,301);return}
-  gOrg='Skull';bone(x,y,px,mn(d-1.2,7.4-d),1.6,0.8);
+  gOrg='Skull';
+  if(d>7.33&&scalpZone(x/1000,y/1000)&&scalpPeri(x,y,px))return;
+  bone(x,y,px,mn(d-1.2,7.4-d),1.6,0.8);
 }
 function finishPlane(P){
   // An organ draws as far as `ext` from its outline, and a shape knows its distance only as far as its band: beyond that, sdf() answers "band".

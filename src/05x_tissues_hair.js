@@ -189,6 +189,9 @@ function hairMake(k,kind,lim,tab,dR){
   if(!pin&&by*c<3*R0+60&&hairStands(mate,kind,tab,dR)&&(HPIN.has(mate*16+kind)||h2(k,31,sd)>h2(mate,31,sd))){   // (the bulbs of a close pair lie at two levels)
     L*=0.76;B=mn(B,L);
     if(HKX[kind]&&(mate>k?next-sk+(tx-T)*L*c:sk-near+(T-tn)*L*c)*c<2.5*R0+30)return false}
+  // So do two long hairs that lean together and end side by side, each a little bent.
+  const o=D>0?k+1:k-1,to=(D>0?next-sk+(tx-T)*L*c:sk-near+(T-tn)*L*c)*c;
+  if(!pin&&o!==mate&&HKX[kind]&&L>1.35*HKL0[kind]&&to<2.5*R0+50&&hairStands(o,kind,tab,dR)&&(HPIN.has(o*16+kind)||h2(k,31,sd)>h2(o,31,sd))){L*=0.86;B=mn(B,L)}
   const rest=!pin&&kind===5&&tab&&tab.bare?2:!pin&&h2(k,13,sd)<HKQ[kind]?1:0;   // (2: no hair, only the gland, whose short canal opens on the surface)
   if(rest===1)L=mn(L,0.68*B+115*restSize(rs)+70*h2(k,15,sd));
   // The cut. Half of the follicles lie in the plane from the opening to the bulb. The plane crosses the others at a slant: some leave it on the way down,

@@ -1674,6 +1674,7 @@ function bodyWall(x,y,px,dB){
   if(pathOn('amyloid')&&amyloidFat(x,y,px,-dB*1000-sk,ft))return;
   // the armpit: apocrine glands, each with its duct, among the coarse hairs and the eccrine glands
   if(apoZone(X,Y)){const dep=-dB*1000;if(dep<3500&&apoGland(x,y,px,dep,X,Y))return;apZ=1}
+  if(scalpZone(X,Y)){scalpWall(x,y,px,-dB*1000,X,Y,S.body,ft);return}
   wallLayers(x,y,px,-dB*1000,X,Y,acral,S.body,sk,ft);apZ=0;
 }
 // Two examples where the section catches both an arteriole and its accompanying
@@ -1696,7 +1697,7 @@ function wallCell(x,y,px,sh,sk,ft){
   if(bank)fatBank(x,y,own,b-13.5);
   if(!bank||!flN)fatSeed(x,y);
   const ds=-sdf(sh,fcX/1000,fcY/1000)*1000;
-  const inside=ds>=sk+260*(vnoise(fcX/900,fcY/900,203)-0.5)&&ds<sk+ft;
+  const inside=ds>=sk+260*(vnoise(fcX/900,fcY/900,203)-0.5)&&(slFt?scalpFat(fcX,fcY,ds):ds<sk+ft);
   // Away from the septal wall itself the cell is ready to draw. Reuse
   // its rounded outline instead of searching for the same neighbours twice.
   if(inside&&b>13.5+(px<16?0:px*0.5)){
@@ -1707,6 +1708,7 @@ function wallCell(x,y,px,sh,sk,ft){
 }
 function wallLobule(x,y,px){
   gOrg='Subcutis';fatLob(x,y,px);
+  if(slFt&&gLab==='Fibrous septum')scalpSeptum(x,y);
   if(gLab==='Fibrous septum'&&px<22){
     if(abs(y-598176)<40&&abs(x+148304)<40)septalPair(x,y,px,x+148304,y-598176,1);
     if(abs(y-594768)<40&&abs(x+89880)<40)septalPair(x,y,px,x+89880,y-594768,1)}
