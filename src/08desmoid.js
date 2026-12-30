@@ -1,26 +1,28 @@
 // ===== desmoid fibromatosis =====
 // Long fascicles of slender, evenly spaced cells in collagen, shared by the tumor of the abdominal wall and the one of the mesentery. Each fascicle is a
-// long patch with a direction, a curve and a tone of its own, and some are cut obliquely or across. Cells, vessels and thick collagen fibers all follow
-// the fascicle that holds their middle. A cell is placed once, whole, clear of its neighbors, of vessels and of whatever tissue is left of the host.
-// A site gives: seed; aim(x,y), the way most fascicles run there; room(x,y), um to the host tissue or to the edge of the tumor, negative where there is
-// none; rim(x,y), um to the edge of the whole mass; grain(x,y), the way the host runs, which cells beside it follow; mix(x,y), which sets the share of
-// collagen (dsC), of myxoid matrix (dsX) and of keloid-like fibers (dsK), and how closely the cells lie (dsN), each from 0 to 1; and, from 0 to 1 as
-// well, the share of nuclei that take up beta-catenin (stained), how many vessels there are (vessels) and how many of them are wide (staghorn).
+// long patch with a direction and a tone of its own, and some are cut obliquely or across. The fibers sweep from the direction of one into that of the
+// next (dsWay), and cells, vessels and strands of collagen all follow them there. A cell is placed once, whole, clear of its neighbors, of vessels and
+// of whatever tissue is left of the host.
+// A site gives: seed; aim(x,y), the way most fascicles run there (it may set dsSw below 1 where they all keep closer to it); room(x,y), um to the host
+// tissue or to the edge of the tumor, negative where there is none; rim(x,y), um to the edge of the whole mass; grain(x,y), the way its surface runs,
+// for cells that would run into it; mix(x,y), which sets the share of collagen (dsC), of myxoid matrix (dsX) and of keloid-like fibers (dsK), and how
+// closely the cells lie (dsN), each from 0 to 1; and, from 0 to 1 as well, the share of nuclei that take up beta-catenin (stained), how many vessels
+// there are (vessels) and how many of them are wide (staghorn).
 const DSM='Desmoid fibromatosis · ';
 let dsO=null;                               // the site being drawn
 let dsC=0,dsX=0,dsK=0,dsN=0;
 const DSD=920,DSP=20.5,DSW=430,DSR=190,DSQ=20;  // um: the pitch of fascicles, of cells and of vessels, and the length and width set aside for a thick fiber
 // Tables of recent fascicles, squares, cells and vessels. They belong to the tumor on view and are given back with it.
-let dsFa=null,dsSq=null,dsCe=null,dsVe=null,dsZo=null,dsBy=null,dsAge=-1,dsSite=null;
-const DSFN=16,DSCN=16,DSVN=29,DSQN=57,DSZ=72,DSB=108;   // (and the pitch of the grid that holds the zones, and of the squares that list the vessels nearby)
+let dsFa=null,dsSq=null,dsPa=null,dsSp=null,dsCe=null,dsVe=null,dsZo=null,dsBy=null,dsAge=-1,dsSite=null;
+const DSFN=17,DSCN=16,DSVN=29,DSQN=84,DST=375,DSE=150,DSPN=12,DSLN=51,DSZ=72,DSB=108;   // (DST: how far off a fascicle still turns the fibers, by its own measure. DSE: the pitch of the patches of strands. And the pitch of the grid that holds the zones, and of the squares that list the vessels nearby)
 const dsD1=new Float64Array(121),dsK1=new Int32Array(121),dsR1=new Float64Array(121);
 function dsOpen(o){
   if(!dsFa){
-    dsFa=new Float64Array(1024*DSFN);dsSq=new Int32Array(1024*DSQN);dsCe=new Float64Array(8192*DSCN);dsVe=new Float64Array(512*DSVN);dsZo=new Float64Array(2048*6);dsBy=new Int32Array(1024*11);
-    const release=()=>{dsFa=dsSq=dsCe=dsVe=dsRo=dsZo=dsBy=null;dsAge=-1};
+    dsFa=new Float64Array(1024*DSFN);dsSq=new Int32Array(1024*DSQN);dsPa=new Float64Array(4096*DSPN);dsSp=new Int32Array(2048*DSLN);dsCe=new Float64Array(8192*DSCN);dsVe=new Float64Array(512*DSVN);dsZo=new Float64Array(2048*6);dsBy=new Int32Array(1024*11);
+    const release=()=>{dsFa=dsSq=dsPa=dsSp=dsCe=dsVe=dsRo=dsZo=dsBy=null;dsAge=-1};
     retainGeometry('desmoid',release);retainGeometry('desmoid-mesentery',release)
   }
-  if(dsAge!==cellAge||dsSite!==o){dsAge=cellAge;dsSite=o;dsFa.fill(NaN);dsSq.fill(1<<30);dsCe.fill(NaN);dsVe.fill(NaN);dsZo.fill(NaN);dsBy.fill(1<<30)}
+  if(dsAge!==cellAge||dsSite!==o){dsAge=cellAge;dsSite=o;dsFa.fill(NaN);dsSq.fill(1<<30);dsPa.fill(NaN);dsSp.fill(1<<30);dsCe.fill(NaN);dsVe.fill(NaN);dsZo.fill(NaN);dsBy.fill(1<<30)}
   dsO=o
 }
 // The zones change over hundreds of um. They are found at the nodes of a coarse grid and blended between them.
@@ -37,23 +39,24 @@ function dsZone(x,y){
   dsK=A*Z[a+4]+B*Z[b+4]+C*Z[c+4]+D*Z[d+4];dsN=A*Z[a+5]+B*Z[b+5]+C*Z[c+5]+D*Z[d+5]
 }
 // ----- fascicles -----
-// i, j, middle, direction, half its length and width by its own measure, curve, two waves, how it is cut (1 along its fibers, 0 across), tone, offsets.
+// i, j, middle, direction, half its length and width by its own measure, curve, how far it turns from the common direction, how it is cut (1 along its
+// fibers, 0 across), tone, offsets and, last, its direction as an angle.
 function dsFas(i,j){
   const k=((i&31)+32*(j&31))*DSFN,F=dsFa;
   if(F[k]===i&&F[k+1]===j)return k;
   F[k]=i;F[k+1]=j;
   const sd=dsO.seed,h=hi(i,j,sd),x=(i+0.5+((h&65535)/65536-0.5)*1.1)*DSD,y=(j+0.5+((h>>>16)/65536-0.5)*1.1)*DSD,
     t=h2(i,j,sd+1),u=h2(i,j,sd+2),v=h2(i,j,sd+3),w=h2(i,j,sd+4),
-    // Most run near the common direction, some at a wide angle and a few straight across it.
-    a=dsO.aim(x,y)+(t<0.7?0.8*(t/0.7-0.5):t<0.93?(u<0.5?-1:1)*(0.4+0.6*(t-0.7)/0.23):PI/2+3*(t-0.965)),
-    l=t<0.7?2.2+0.6*v:1.75+0.5*v;
-  F[k+2]=x;F[k+3]=y;F[k+4]=cos(a);F[k+5]=sin(a);F[k+6]=l;F[k+7]=0.72+0.56*w;
-  F[k+8]=(u-0.5)*2.6e-4;F[k+9]=250+240*v;F[k+10]=TAU*w;
-  F[k+11]=h2(i,j,sd+5)<0.7?1:h2(i,j,sd+6)<0.6?0.62:0.27;
+    // Most run near the common direction, and one in four at a wider angle.
+    far=t>0.76,o=far?(u<0.5?-1:1)*(0.6+0.55*(t-0.76)/0.24):0.6*(t/0.76-0.5),a=dsO.aim(x,y)+o,c=cos(a),r=sin(a),R=430;
+  F[k+2]=x;F[k+3]=y;F[k+4]=c;F[k+5]=r;F[k+6]=far?1.75+0.5*v:2.2+0.6*v;F[k+7]=0.72+0.56*w;
+  F[k+8]=mx(-3e-4,mn(3e-4,(dsO.aim(x+R*c,y+R*r)-dsO.aim(x-R*c,y-R*r))/(4*R)));F[k+9]=o;F[k+16]=a;
+  F[k+11]=h2(i,j,sd+5)<(far?0.5:0.78)?1:h2(i,j,sd+6)<0.6?0.62:0.27;
   F[k+12]=h2(i,j,sd+7)-0.5;F[k+13]=4000*u;F[k+14]=4000*w;F[k+15]=TAU*h2(i,j,sd+8);
   return k
 }
-// The fascicles that can be nearest or second nearest somewhere in a small square: how many, then the i and j of each.
+// The fascicles that can be nearest or second nearest somewhere in a small square: how many, then the i and j of each. Others follow that can still turn
+// the fibers there (see dsWay), and the third number counts them all.
 function dsNear(x,y){
   const q=DSD/4,a=floor(x/q),b=floor(y/q),s=((a&31)+32*(b&31))*DSQN,S=dsSq;
   if(S[s]===a&&S[s+1]===b)return s;
@@ -63,27 +66,75 @@ function dsNear(x,y){
     const k=dsFas(I+m,J+n),F=dsFa,dx=X-F[k+2],dy=Y-F[k+3],l=F[k+6],u=(dx*F[k+4]+dy*F[k+5])/l,v=(dy*F[k+4]-dx*F[k+5])*l,d=hyp(u,v)/F[k+7],R=0.7072*q*l/F[k+7];
     dsD1[c]=d;dsK1[c]=k;dsR1[c++]=R;
     if(d+R<e1){e2=e1;e1=d+R}else if(d+R<e2)e2=d+R}   // (the two that are surely near all over the square)
-  for(let m=0;m<121&&n<27;m++)if(dsD1[m]-dsR1[m]<e2){S[s+3+2*n]=dsFa[dsK1[m]];S[s+4+2*n++]=dsFa[dsK1[m]+1]}
-  S[s+2]=n;return s
+  const add=m=>{if(n<40){S[s+4+2*n]=dsFa[dsK1[m]];S[s+5+2*n++]=dsFa[dsK1[m]+1]}};
+  for(let m=0;m<121;m++)if(dsD1[m]-dsR1[m]<e2)add(m);
+  S[s+2]=n;
+  for(let m=0;m<121;m++)if(dsD1[m]-dsR1[m]>=e2&&dsD1[m]-dsR1[m]<e1+DST)add(m);
+  S[s+3]=n;return s
 }
 // The nearest fascicle at a point (dsA), the second (dsB) and how far this point belongs to the first (dsM, 0.5 on the border to 1 within).
 let dsA=0,dsB=0,dsM=1;
 function dsFind(x,y){
   const s=dsNear(x,y),S=dsSq,F=dsFa;let d1=1e9,d2=1e9,l=1;
   for(let n=0;n<S[s+2];n++){
-    const k=dsFas(S[s+3+2*n],S[s+4+2*n]),dx=x-F[k+2],dy=y-F[k+3],m=F[k+6],u=(dx*F[k+4]+dy*F[k+5])/m,v=(dy*F[k+4]-dx*F[k+5])*m,d=hyp(u,v)/F[k+7];
+    const k=dsFas(S[s+4+2*n],S[s+5+2*n]),dx=x-F[k+2],dy=y-F[k+3],m=F[k+6],u=(dx*F[k+4]+dy*F[k+5])/m,v=(dy*F[k+4]-dx*F[k+5])*m,d=hyp(u,v)/F[k+7];
     if(d<d1){d2=d1;dsB=dsA;d1=d;dsA=k;l=m/F[k+7]}else if(d<d2){d2=d;dsB=k}}
   dsM=0.5+0.5*sstep(0,1,(d2-d1)/(170*l))
 }
-// Place in a fascicle: dsU along its fibers and dsV across them, and the slope of the fibers there against its axis (dsS).
-let dsU=0,dsV=0,dsS=0;
+// The direction of the fibers at a point, as an angle. It is that of the fascicle and turns into that of the next one on the way there, so that no two
+// directions share a spot. dsCu: how the fibers are cut there.
+let dsCu=1,dsSw=1;
+function dsWay(x,y){
+  const F=dsFa,S=dsSq,s=dsNear(x,y);let n=0,d1=1e9;
+  for(let a=0;a<S[s+3];a++){
+    const k=dsFas(S[s+4+2*a],S[s+5+2*a]),dx=x-F[k+2],dy=y-F[k+3],m=F[k+6],u=(dx*F[k+4]+dy*F[k+5])/m,v=(dy*F[k+4]-dx*F[k+5])*m,d=hyp(u,v)/F[k+7];
+    if(d>d1+DST)continue;
+    dsD1[n]=d;dsK1[n++]=k;if(d<d1)d1=d}
+  let W=0,o=0,c=0;
+  for(let i=0;i<n;i++){
+    const e=(dsD1[i]-d1)/DST;if(e>=1)continue;
+    const w=1/(0.5+0.5*sstep(0,1,e))-1,k=dsK1[i];W+=w;o+=w*F[k+9];c+=w*F[k+11]}
+  dsCu=c/W;dsSw=1;
+  const a=dsO.aim(x,y);
+  return a+dsSw*(o/W+0.36*(vnoise(x/420,y/420,dsO.seed+9)-0.5))
+}
+// Place in a fascicle: dsU along its fibers and dsV across them.
+let dsU=0,dsV=0;
 function dsLay(k,x,y){
   const F=dsFa,dx=x-F[k+2],dy=y-F[k+3],u=dx*F[k+4]+dy*F[k+5];
-  dsU=u;dsV=dy*F[k+4]-dx*F[k+5]-F[k+8]*u*u-34*sin(u/F[k+9]+F[k+10])-3.4*sin(u/51+F[k+15])
+  dsU=u;dsV=dy*F[k+4]-dx*F[k+5]-F[k+8]*u*u-3.4*sin(u/51+F[k+15])
 }
-function dsSlope(k){   // (after dsLay)
-  const F=dsFa,u=dsU;
-  dsS=2*F[k+8]*u+34/F[k+9]*cos(u/F[k+9]+F[k+10])+0.0667*cos(u/51+F[k+15])
+// ----- strands -----
+// The strands of collagen are drawn in patches much smaller than a fascicle. Each lies along the direction at its middle and takes on the bend and the
+// spread of the fibers there, so that the next patch goes on the same way. i, j, middle, direction, bend, spread, cut, two offsets and how wavy.
+function dsPat(i,j){
+  const k=((i&63)+64*(j&63))*DSPN,P=dsPa;
+  if(P[k]===i&&P[k+1]===j)return k;
+  P[k]=i;P[k+1]=j;
+  const sd=dsO.seed,h=hi(i,j,sd+50),x=(i+0.5+((h&65535)/65536-0.5)*0.9)*DSE,y=(j+0.5+((h>>>16)/65536-0.5)*0.9)*DSE,a=dsWay(x,y),e=40;
+  P[k+2]=x;P[k+3]=y;P[k+8]=dsCu;const c=P[k+4]=cos(a),s=P[k+5]=sin(a);
+  P[k+6]=(dsWay(x+e*c,y+e*s)-dsWay(x-e*c,y-e*s))/(4*e);P[k+7]=(dsWay(x-e*s,y+e*c)-dsWay(x+e*s,y-e*c))/(2*e);
+  P[k+9]=4000*h2(i,j,sd+51);P[k+10]=4000*h2(i,j,sd+52);P[k+11]=0.4+1.3*vnoise(x/800,y/800,sd+53);
+  return k
+}
+// The patches that can be nearest or second nearest somewhere in a small square, as in dsNear.
+function dsPats(x,y){
+  const q=DSE/3,a=floor(x/q),b=floor(y/q),s=((a&31)+32*(b&63))*DSLN,S=dsSp;
+  if(S[s]===a&&S[s+1]===b)return s;
+  S[s]=a;S[s+1]=b;
+  const X=(a+0.5)*q,Y=(b+0.5)*q,I=floor(X/DSE),J=floor(Y/DSE),R=0.7072*q*DSA;let e1=1e9,e2=1e9,c=0,n=0;
+  for(let v=-3;v<=3;v++)for(let u=-3;u<=3;u++){
+    const k=dsPat(I+u,J+v),d=dsPatD(k,X,Y);
+    dsD2[c]=d;dsK2[c++]=k;
+    if(d+R<e1){e2=e1;e1=d+R}else if(d+R<e2)e2=d+R}
+  for(let m=0;m<c&&n<24;m++)if(dsD2[m]-R<e2){S[s+3+2*n]=dsPa[dsK2[m]];S[s+4+2*n++]=dsPa[dsK2[m]+1]}
+  S[s+2]=n;return s
+}
+const DSA=1.6,dsD2=new Float64Array(49),dsK2=new Int32Array(49);   // (DSA: how much longer than wide a patch is, by the square root)
+function dsPatD(k,x,y){const P=dsPa,dx=x-P[k+2],dy=y-P[k+3];return hyp((dx*P[k+4]+dy*P[k+5])/DSA,(dy*P[k+4]-dx*P[k+5])*DSA)}
+function dsPatLay(k,x,y){
+  const P=dsPa,dx=x-P[k+2],dy=y-P[k+3],u=dx*P[k+4]+dy*P[k+5];
+  dsU=u;dsV=(dy*P[k+4]-dx*P[k+5]-P[k+6]*u*u)*(1-P[k+7]*u)-3.4*sin(u/51+k)
 }
 // ----- cells -----
 // One cell of the lattice: i, j, whether it stands (0 no, 1 not yet settled, 2 yes, -1 it gave way), middle, direction, half its length and width,
@@ -97,18 +148,15 @@ function dsRaw(i,j){
   dsZone(x,y);
   const N=dsN,X=dsX,mast=z>0.995;
   if(!mast&&z>N)return k;
-  dsFind(x,y);
-  // At the border of two fascicles a cell follows either of them.
-  const f=h2(i,j,sd+22)<0.85*(1-dsM)?dsB:dsA,F=dsFa,g=hi(i,j,sd+23),a=(g&255)/255,b=((g>>>8)&255)/255,c=((g>>>16)&255)/255,e=(g>>>24)/255;
-  dsLay(f,x,y);dsSlope(f);
-  let cut=F[f+11];const t=dsS+(0.24+0.5*X+0.5*(1-cut))*(a-0.5),l=hyp(1,t),plump=b<0.2+0.25*X;
-  let p=(F[f+4]-F[f+5]*t)/l,q=(F[f+5]+F[f+4]*t)/l;
-  // Between the last fibers of the host a cell runs along them.
-  const tight=dsO.grain?sstep(46,14,dsO.room(x,y)):0;
-  if(tight){const [gx,gy]=dsO.grain(x,y),z=p*gx+q*gy<0?-1:1,o=0.16*(a-0.5);p=mix(p,z*(gx-o*gy),tight);q=mix(q,z*(gy+o*gx),tight);const m=hyp(p,q)||1;p/=m;q/=m;cut=mix(cut,1,tight)}
-  C[k+5]=p;C[k+6]=q;
-  C[k+7]=mast?4.6:mx(2.2,(plump?6.2+3.4*c:6.4+7.6*c)*(0.28+0.72*cut));
-  C[k+8]=mast?4.1:plump?1.9+0.8*e:1.05+0.8*e;
+  const way=dsWay(x,y),g=hi(i,j,sd+23),a=(g&255)/255,b=((g>>>8)&255)/255,c=((g>>>16)&255)/255,e=(g>>>24)/255;
+  let cut=dsCu;const t=way+(0.24+0.4*X+0.5*(1-cut))*(a-0.5),plump=b<0.2+0.25*X;
+  let p=cos(t),q=sin(t);
+  const long=()=>mast?4.6:mx(2.2,(plump?6.2+3.4*c:6.4+7.6*c)*(0.28+0.72*cut)),W=mast?4.1:plump?1.9+0.8*e:1.05+0.8*e;
+  let L=long();
+  // A cell that would run into the host turns along its surface.
+  if(dsO.room(x,y)<L+W+1&&(dsO.room(x+0.9*L*p,y+0.9*L*q)<W+1||dsO.room(x-0.9*L*p,y-0.9*L*q)<W+1)){
+    dsO.room(x,y);const [gx,gy]=dsO.grain(x,y),o=0.16*(a-0.5);p=gx-o*gy;q=gy+o*gx;cut=1;L=long()}
+  C[k+5]=p;C[k+6]=q;C[k+7]=L;C[k+8]=W;
   C[k+9]=mast?1.7:(plump?1.05:1.2)+0.7*a;C[k+10]=plump?0.66:0.36;
   C[k+11]=(c-0.5)*0.011;C[k+12]=a;C[k+13]=h2(i,j,sd+24);C[k+14]=mast?1:0;C[k+15]=e;
   C[k+2]=1;return k
@@ -122,7 +170,9 @@ function dsCell(i,j){
     if(!m&&!n||hi(i+m,j+n,sd+25)<rank)continue;
     const q=dsRaw(i+m,j+n);if(!C[q+2])continue;
     const dx=C[q+3]-x,dy=C[q+4]-y,u=dx*c+dy*s,v=dy*c-dx*s;
-    if(abs(u)<0.86*(a+C[q+7])+1.5&&abs(v)<b+C[q+8]+1.6+0.09*abs(u)){ok=false;break}}
+    // (how far the neighbor reaches along this cell and across it)
+    const e=c*C[q+5]+s*C[q+6],f=c*C[q+6]-s*C[q+5];
+    if(abs(u)<a+hyp(C[q+7]*e,C[q+8]*f)+1&&abs(v)<b+hyp(C[q+7]*f,C[q+8]*e)+1.6+0.09*abs(u)){ok=false;break}}
   // (asked at the middle, at both ends and halfway to them)
   if(ok)for(let n=-2;n<=2;n++){
     const e=n*0.72-n*abs(n)*0.12,w=b*sqrt(1-e*e),u=x+a*e*c,v=y+a*e*s,d=dsVessel(u,v);
@@ -161,7 +211,7 @@ function dsMast(x,y,px,dx,dy,k){
   if(m>0.5)dsOn=2
 }
 // ----- thick, glassy collagen -----
-// Smooth pink rods, as in a keloid, laid along the fibers. Each belongs to one fascicle and lies whole within it.
+// Smooth pink rods, as in a keloid. Each belongs to one fascicle, lies whole within it and runs with the fibers.
 let dsRo=null;
 function dsRod(f,i,j){
   if(!dsRo)dsRo=new Float64Array(2048*9).fill(NaN);
@@ -171,12 +221,12 @@ function dsRod(f,i,j){
   const sd=dsO.seed+(fi&63)*64+(fj&63),h=hi(i,j,sd+40),u=(i+0.5+((h&65535)/65536-0.5)*0.7)*DSR,v=(j+0.5+((h>>>16)/65536-0.5)*0.6)*DSQ,
     a=h2(i,j,sd+41),b=h2(i,j,sd+42),L=46+78*a,W=2.7+6*b*b;
   T[k+4]=u;T[k+5]=v;
-  const q=F[f+8],l=F[f+9],p=F[f+10],r=F[f+15],at=t=>{const w=v+q*t*t+34*sin(t/l+p)+3.4*sin(t/51+r);return [F[f+2]+t*F[f+4]-w*F[f+5],F[f+3]+t*F[f+5]+w*F[f+4]]};
+  const q=F[f+8],r=F[f+15],at=t=>{const w=v+q*t*t+3.4*sin(t/51+r);return [F[f+2]+t*F[f+4]-w*F[f+5],F[f+3]+t*F[f+5]+w*F[f+4]]};
   for(const e of [0,-0.95,0.95]){
     const [X,Y]=at(u+e*L);
     if(!e){dsZone(X,Y);if(h2(i,j,sd+43)>=dsK)return k}
     dsFind(X,Y);
-    if(dsA!==f||dsM<0.97||dsO.room(X,Y)<W+3||dsVessel(X,Y)<W+4)return k}
+    if(dsA!==f||dsM<0.7||abs(dsWay(X,Y)-F[f+16]-2*q*(u+e*L))>0.17||dsO.room(X,Y)<W+3||dsVessel(X,Y)<W+4)return k}
   T[k+6]=L;T[k+7]=W;return k
 }
 // Um inside the nearest such rod of the fascicle f, whose dsU and dsV are set. Negative outside.
@@ -194,7 +244,7 @@ function dsRope(x,y,pad){
   dsZone(x,y);
   if(dsK<=0)return false;
   dsFind(x,y);
-  const a=dsA;if(dsM<0.9)return false;
+  const a=dsA;if(dsM<0.58)return false;
   dsLay(a,x,y);
   return dsRodAt(a)>-pad
 }
@@ -210,11 +260,10 @@ function dsVes(i,j){
   const sd=dsO.seed,h=hi(i,j,sd+60),x=(i+0.5+((h&65535)/65536-0.5)*0.8)*DSW,y=(j+0.5+((h>>>16)/65536-0.5)*0.8)*DSW,
     a=h2(i,j,sd+61),b=h2(i,j,sd+62),c=h2(i,j,sd+63),e=h2(i,j,sd+64),wide=h2(i,j,sd+65)<dsO.staghorn*sstep(0.3,0.62,vnoise(x/2100,y/2100,sd+68));
   if(h2(i,j,sd+66)>=dsO.vessels*(0.45+1.1*vnoise(x/1700,y/1700,sd+67)))return k;
-  dsFind(x,y);
-  const f=dsA,F=dsFa,cut=F[f+11];dsLay(f,x,y);dsSlope(f);
-  const l=hyp(1,dsS),R=wide?9+25*b*b:b<0.6?1.7+2.6*b:3+17*(b-0.6),L=wide?50+115*a:cut<0.5?mx(4.6,R)*(1.1+0.9*a):28+92*a,C=(F[f+4]-F[f+5]*dsS)/l,S=(F[f+5]+F[f+4]*dsS)/l,
+  const way=dsWay(x,y),cut=dsCu,C=cos(way),S=sin(way),bend=(dsWay(x+60*C,y+60*S)-dsWay(x-60*C,y-60*S))/240;
+  const R=wide?9+25*b*b:b<0.6?1.7+2.6*b:3+17*(b-0.6),L=wide?50+115*a:cut<0.5?mx(4.6,R)*(1.1+0.9*a):28+92*a,
     halo=mn(34,c<0.5?5+4*R*e:wide?9+15*e:7+20*e);
-  V[k+2]=x;V[k+3]=y;V[k+4]=C;V[k+5]=S;V[k+7]=R;V[k+8]=(a-0.5)*(cut<0.5?0:0.0034);V[k+9]=halo;V[k+10]=0;
+  V[k+2]=x;V[k+3]=y;V[k+4]=C;V[k+5]=S;V[k+7]=R;V[k+8]=cut<0.5?0:mx(-0.0024,mn(0.0024,bend+0.0012*(a-0.5)));V[k+9]=halo;V[k+10]=0;
   V[k+11]=e*0.7;V[k+12]=0;V[k+13]=sd+(i&31)*37+(j&31);
   const free=(u,w,r)=>dsO.room(x+u*C-w*S,y+u*S+w*C)>=halo+r+8,
     // (a limb of length M that leaves at the angle with cosine p and sine r and curves by B: asked every 26 um at most)
@@ -324,10 +373,10 @@ function dsLymph(x,y,px,d,k){
   return h
 }
 // ----- the tissue -----
-// The fibers of a fascicle: fine, wavy strands with clear clefts between them. The result is about 0, and dsGap says how far a cleft opens here.
+// The strands of a patch, fine and wavy, with clear clefts between them. The result is about 0, and dsGap says how far a cleft opens here.
 let dsGap=0;
-function dsStreak(f,px){
-  const F=dsFa,u=dsU+F[f+13],c=F[f+11],v=dsV+F[f+14]+(px<4?(0.5+1.7*F[f+7]-1.2)*sin(u/5.9+3*vnoise(u/83,dsV/29,41605))*c:0),
+function dsStreak(k,px){
+  const P=dsPa,u=dsU+P[k+9],c=P[k+8],v=dsV+P[k+10]+(px<4?P[k+11]*sin(u/5.9+3*vnoise(u/83,dsV/29,41605))*c:0),
     n=streaks(u/(86*c+7),v/5,41601),g=stL,m=streaks(u/(37*c+4),v/2.2,41602),q=stL;
   dsGap=mx(sstep(0.3,0.12,g),0.75*sstep(0.24,0.1,q));
   return 0.62*(n-0.5)+0.5*(m-0.5)+(px<1.2?0.34*det(px,0.6,1.2)*(streaks(u/(19*c+3),v/1.12,41606)-0.5):0)
@@ -338,15 +387,21 @@ function desmoidTissue(x,y,px,o){
   const C=dsC,X=dsX,K=dsK,N=dsN,F=dsFa;
   dsFind(x,y);
   const A=dsA,B=dsB,M=dsM,fine=det(px,3,15),w=det(px,1.7,6);
+  let t=0,gap=0,band=0,tone=F[A+12];
+  if(fine){
+    const s=dsPats(x,y),S=dsSp,P=dsPa;let d1=1e9,d2=1e9,a=0,b=0;
+    for(let n=0;n<S[s+2];n++){
+      const k=dsPat(S[s+3+2*n],S[s+4+2*n]),X=x-P[k+2],Y=y-P[k+3],u=(X*P[k+4]+Y*P[k+5])/DSA,v=(Y*P[k+4]-X*P[k+5])*DSA,d=u*u+v*v;
+      if(d<d1){d2=d1;b=a;d1=d;a=k}else if(d<d2){d2=d;b=k}}
+    dsPatLay(a,x,y);t=dsStreak(a,px);gap=dsGap;
+    // Two patches meet along a seam of a few um.
+    const e=px<8?sqrt(d2)-sqrt(d1):1e3;
+    if(e<15){const f=0.5+0.5*sstep(0,15,e);dsPatLay(b,x,y);t=mix(dsStreak(b,px),t,f);gap=mix(dsGap,gap,f)}}
   dsLay(A,x,y);
-  const uA=dsU,vA=dsV;let t=0,gap=0,band=0,tone=F[A+12];
-  if(fine){t=dsStreak(A,px);gap=dsGap}
-  const mid=det(px,9,55);
+  const uA=dsU,vA=dsV,mid=det(px,9,55);
   if(mid)band=streaks((uA+F[A+13])/640,(vA+F[A+14])/43,41603)-0.5;
   if(M<0.995){
-    dsLay(B,x,y);
-    if(fine){t=mix(dsStreak(B,px),t,M);gap=mix(dsGap,gap,M)}
-    if(mid)band=mix(streaks((dsU+F[B+13])/640,(dsV+F[B+14])/43,41603)-0.5,band,M);
+    if(mid){dsLay(B,x,y);band=mix(streaks((dsU+F[B+13])/640,(dsV+F[B+14])/43,41603)-0.5,band,M)}
     tone=mix(F[B+12],tone,M)}
   const c=c01(C+0.44*tone+0.24*band*mid);
   let E=mix(0.18+0.34*c,0.1,X),H=mix(0.036-0.02*c,0.074,X);
@@ -361,7 +416,7 @@ function desmoidTissue(x,y,px,o){
     E*=1-pale*(0.42+0.5*fine*gap);H*=1-0.4*pale}
   let rod=-1e3;
   if(K>0){
-    if(M>=0.9&&px<24){dsLay(A,x,y);rod=dsRodAt(A)}
+    if(M>=0.58&&px<24){dsLay(A,x,y);rod=dsRodAt(A)}
     // From far off the thick fibers are a share of the ground.
     E=mix(E,0.61,(1-det(px,9,24))*0.21*K)}
   oE=E;oH=H;

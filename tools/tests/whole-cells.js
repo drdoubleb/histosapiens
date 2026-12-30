@@ -44,10 +44,10 @@ const FIELDS=[ // case ('' for Normal), plane, sex, what meets there, x and y in
   ['',1,0,'muscle coat and serosa of the ileum',-35925,814935],['',1,0,'fibers and a tendinous intersection',-85400,610690],['',1,0,'tendon of the rectus abdominis and its sheath',-84310,865300],
   ['',1,0,'anterior rectus sheath and fat',-90641,761295],['',1,0,'anterior rectus sheath and muscle',-87494,583700],['',1,0,'posterior rectus sheath and muscle',-83522,596927],
   ['',1,0,'posterior rectus sheath and transversalis fascia',-84496,780888],['',1,0,'transversalis fascia and preperitoneal fat',-84156,809160],['',1,0,'preperitoneal fat beside an epigastric vessel',-85336,798790],
-  ['desmoid',1,0,'tumor and trapped fibers',-86215,782800],['desmoid',1,0,'tumor and rectus sheath',-95644,758212],['desmoid',1,0,'fibers that touch',-80057,760905],
+  ['desmoid',1,0,'tumor and trapped fibers',-86247,782768],['desmoid',1,0,'tumor and rectus sheath',-95644,758196],['desmoid',1,0,'fibers that touch',-80057,760905],
   ['desmoid',1,0,'fibers beside a septum',-90728,739318],['desmoid',1,0,'peritoneum and transversalis fascia',-83498,787379],
   ['desmoid-mesentery',1,0,'tumor and islands of smooth muscle',-36340,814460],['desmoid-mesentery',1,0,'vessel beside an island',-35575,813985],['desmoid-mesentery',1,0,'tumor and the outer coat of the ileum',-37858,815950],
-  ['desmoid-mesentery',1,0,'tumor and trapped fat cells',-49640,821570],['desmoid-mesentery',1,0,'lymphocytes and fat cells',-65491,787424]];
+  ['desmoid-mesentery',1,0,'tumor and trapped fat cells',-49608,821570],['desmoid-mesentery',1,0,'lymphocytes and fat cells',-65507,787408]];
 const N=170,p=0.4,tile=new Uint8ClampedArray(N*N*4);
 function cutNuclei(X,Y){
   API.renderTile(X-N*p/2,Y-N*p/2,p,N,tile);

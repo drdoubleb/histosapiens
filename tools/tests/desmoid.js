@@ -108,7 +108,7 @@ function nuclei(X,Y,W,H,step){
     for(const p of run){x+=p%n/run.length;y+=Math.floor(p/n)/run.length}
     for(const p of run){const u=p%n-x,v=Math.floor(p/n)-y;a+=u*u/run.length;b+=v*v/run.length;c+=u*v/run.length}
     const t=Math.atan2(2*c,a-b)/2,e=Math.sqrt((a-b)**2/4+c*c),l=4*Math.sqrt((a+b)/2+e)*step,w=4*Math.sqrt(Math.max(0,(a+b)/2-e))*step;
-    list.push({l,w,t,points:run.map(p=>[X-W/2+p%n*step,Y-H/2+Math.floor(p/n)*step])})
+    list.push({l,w,t,x:X-W/2+x*step,y:Y-H/2+y*step,points:run.map(p=>[X-W/2+p%n*step,Y-H/2+Math.floor(p/n)*step])})
   }
   return {list,area:W*H/1e6}
 }
@@ -131,6 +131,16 @@ for(const id of ['desmoid','desmoid-mesentery']){
   assert(share>0.65&&share<0.92,id+' share of brown nuclei '+share.toFixed(2));
   assert(mixed<=0.06*list.length,id+' half stained nuclei '+mixed);
 }
+// Fascicles sweep into one another. Where they meet, neighboring nuclei still run the same way, and none lies across another.
+for(const [id,X,Y] of [['desmoid',-85250,753500],['desmoid',-84700,753900],['desmoid',-87300,768000],['desmoid-mesentery',-52600,798600],['desmoid-mesentery',-44800,802600],['desmoid-mesentery',-57500,806500]]){
+  E.setPathology(id);E.setStain('');
+  const list=nuclei(X,Y,760,560,1).list.filter(n=>n.l>9),near=[];
+  for(let i=0;i<list.length;i++)for(let j=0;j<i;j++){const a=list[i],b=list[j];if(Math.hypot(a.x-b.x,a.y-b.y)<30)near.push(Math.abs(Math.sin(a.t-b.t)))}
+  const across=near.filter(s=>s>0.6).length/near.length,wide=list.filter(n=>n.w>6.5).length/list.length;
+  if(process.env.SHOW)console.log(id,X,Y,'nuclei',list.length,'pairs',near.length,'across',(100*across).toFixed(1)+'%','wide',(100*wide).toFixed(2)+'%');
+  assert(near.length>150,id+' nuclei at '+X+', '+Y+': '+list.length);
+  assert(across<0.02,id+' neighbors that cross at '+X+', '+Y+': '+(100*across).toFixed(1)+'%');
+}
 // Vessels, muscle and lymphocytes are the internal control.
 function control(id,what,x0,y0,x1,y1,step){
   E.setPathology(id);const spots=[];
@@ -141,7 +151,7 @@ function control(id,what,x0,y0,x1,y1,step){
 }
 control('desmoid',/endothelial cell/,-85600,751700,-85000,752200,1.5);
 control('desmoid',/trapped muscle fiber/,-86500,782500,-86000,783100,1.5);
-control('desmoid-mesentery',/endothelial cell/,-43600,800900,-42900,801500,1.5);
+control('desmoid-mesentery',/endothelial cell/,-48300,814750,-47600,815300,1.5);
 control('desmoid-mesentery',/smooth muscle|Muscularis/,-36600,814300,-36100,814700,1.5);
 control('desmoid-mesentery',/lymphocyte/,-38400,815000,-37600,815800,2);
 // ----- magnification -----
@@ -158,7 +168,7 @@ for(const [id,x0,y0,x1,y1] of [['desmoid',-88000,757000,-83000,771000],['desmoid
 // ----- tiles -----
 // A field comes out the same whatever was drawn before it, and in tiles of any size.
 {
-  const F=[['desmoid',-86215,782800],['desmoid',-86500,745000],['desmoid-mesentery',-43270,801176],['desmoid-mesentery',-49400,822200],['desmoid-mesentery',-36338,814458]],n=48,t=new Uint8ClampedArray(n*n*4),h=new Uint8ClampedArray(n*n);
+  const F=[['desmoid',-86215,782800],['desmoid',-86500,745000],['desmoid-mesentery',-47950,815025],['desmoid-mesentery',-49400,822200],['desmoid-mesentery',-36338,814458]],n=48,t=new Uint8ClampedArray(n*n*4),h=new Uint8ClampedArray(n*n);
   const draw=(e,[id,x,y],px)=>{e.setPathology(id);e.renderTile(x-n*px/2,y-n*px/2,px,n,t);return t.slice()};
   const A=engine(),B=engine();for(const e of [A,B])e.setPlane(1);
   const jobs=F.flatMap(f=>[0.5,2,12].map(px=>[f,px])),first=jobs.map(([f,px])=>draw(A,f,px));
