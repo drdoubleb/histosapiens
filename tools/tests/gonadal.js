@@ -105,7 +105,7 @@ for(const c of [...epithelial,...other]){
   }
   if(id==='dermoid'){
     for(const [x,y,part] of [[-57800,833018,'Stratum spinosum'],[-57920,832713,'loose hair shaft'],
-      [-56254,833759,'Sebocyte'],[-58330,837450,'Respiratory epithelium'],[-59250,839770,'Hyaline cartilage']])
+      [-57050,833580,'Sebocyte'],[-58330,837450,'Respiratory epithelium'],[-59250,839770,'Hyaline cartilage']])
       assert.equal(at(x,y).part,'Mature cystic teratoma · '+part)
   }else if(id==='hgsc'||linings[id]){
     if(linings[id])assert.match(at(-57800,833000).part,linings[id]);

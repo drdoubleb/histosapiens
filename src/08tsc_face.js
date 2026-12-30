@@ -19,12 +19,14 @@ const afLabel='Facial angiofibroma · ';
 // the narrowest part lies in the dermis and the bulb turns back out.
 function afLoad(k){return sstep(160,610,afRise(hsK))*(0.46+0.54*h2(k,0,13218))}
 function afPinch(a,L,load){return load*sstep(46,0.55*L,a)*(1-0.57*sstep(0.56*L,L,a))}
+function afShrink(load){return 1-0.58*load}   // (what is left of the gland)
 function afBend(k,pinch){return (h2(k,0,13218)>0.6?86:-74)*pinch}
 function afFollicle(x,y,px,a,rho,d,j,L,rs,fd,k){
   const load=afLoad(k),pinch=afPinch(a,L,load),u=rho-afBend(k,pinch),
     narrow=1+pinch*(0.42+0.53*sstep(166,32,abs(u)));
+  fuG*=afShrink(load);fuF*=afShrink(load);
   const f=follicleU(x,y,px,a,u*narrow,d,j,L,rs,false,fd);
-  if(f===1||!load||a<68||d<=j||abs(u)>113||px>=34)return f;
+  if(f===1||!load||a<68||d<=j||abs(u)>113||px>=34||fuZ>rs+90)return f;
   // A longitudinal cut through the cuff shows curving bands on either
   // side of the sheath. Keep the gland and its duct continuous through it.
   const radius=sqrt(mx(0,(rs+21)**2-fuZ*fuZ))/narrow*sstep(L+6,L-34,a),
@@ -42,18 +44,18 @@ function afFollicle(x,y,px,a,rho,d,j,L,rs,fd,k){
 // any part of it. Leave room for the bent sheath and the gland beside it.
 function afRoom(s,d){
   if(d>940)return 64;
-  const k=floor((s-d*HKTN[5])/HKP[5]);
-  if(!hairSlot(k,5,2300,PL[1].body.hz[gSex],0))return 64;
-  const a=(s-hsK)*hsS+d*hsC;
-  if(a>hsL+60)return 64;
-  const load=afLoad(k),p=afPinch(a,hsL,load),u=(s-hsK)*hsC-d*hsS-afBend(k,p),
-    wall=39+load*51*sstep(65,205,a)*sstep(hsL+40,hsL-90,a),
-    neck=(0.25+0.13*h2(k,7,HKSD[5]))*hsL;
-  if(u<0&&a>neck-88&&h2(k,6,HKSD[5])>=0.14){
-    const gland=(72+172*sstep(neck-88,neck+85,a)*sstep(hsL+69,hsL-116,a))/(1+0.42*p);
-    return -u-mx(wall,gland)
+  const tab=PL[1].body.hz[gSex],k0=floor((s-d*HKTN[10]*tab.l[mn(tab.length-1,mx(0,(s*0.004)|0))]/100)/HKP[10]);
+  let room=64;
+  for(let k=k0-1;k<=k0+1;k++){
+    if(!hairSlot(k,10,2300,tab,0))continue;
+    const q=hsD*(s-hsK),a=q*hsS+d*hsC;
+    if(a>hsL+60||a<-60)continue;
+    const load=afLoad(k),p=afPinch(a,hsL,load),t=mx(0,a/hsL),u=q*hsC-d*hsS-hsV*t*t-afBend(k,p),
+      wall=39+load*51*sstep(65,205,a)*sstep(hsL+40,hsL-90,a),G=(u<0?hsG:hsF)*HKG[10]*afShrink(load),
+      gland=G&&a>hsP-130*G?(40+230*G*sstep(hsP-130*G,hsP+40,a)*sstep(hsP+350*G,hsP+190*G,a))/(1+0.42*p):0;
+    room=mn(room,abs(u)-mx(wall,gland))
   }
-  return abs(u)-wall
+  return room
 }
 function angiofibroma(x,y,px,s,d){
   const h=afRise(s),zone=sstep(18,196,h)*sstep(465+h,226+0.9*h,d);

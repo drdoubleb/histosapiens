@@ -3,7 +3,7 @@
 // shorter, finer follicles, most numerous toward the centre of the patch.
 const AREATA='Alopecia areata · ';
 function areataFine(k){
-  return k>=12635&&k<=12654&&h2(k,0,8900)<0.59&&h2(k,5,HKSD[3])<0.82
+  return k>=12635&&k<=12654&&h2(k,0,8900)<0.59&&h2(k,5,HKSD[3])<0.72
 }
 // Distance from the glassy membrane in follicle coordinates. Round the
 // cuff under the foot of the bulb as well as up its two flanks.
@@ -13,12 +13,13 @@ function areataGap(h,r,R){
 }
 function areataDensity(h,d,rho,k){
   const side=vnoise(h/64,rho/53,8901+k),lobes=vnoise(h/31,rho/28,8902+k);
-  return sstep(345,130,h)*sstep(88+52*side,16,d)*
+  return sstep(345,130,h)*sstep(88+52*side,16,d)*(hfLow?sstep(94,52,d):1)*   // (a narrower cuff where the bulb lies in the fat)
     sstep(0.05,0.57,0.55*side+0.45*lobes+0.18*sstep(52,5,d))
 }
 // Small, crowded, dark lymphocytes with scant cytoplasm. Assess the
 // clearance of each whole cell at its centre on the outside of the bulb.
 function areataCuff(x,y,px,h,rho,R,k,fd,strength){
+  if(hfKeep)return false;
   const d=areataGap(h,hyp(rho,fuZ),R);
   // Below 12 µm/px the rounded foot is drawn separately. At lower
   // magnification carry the mean stain right up to the flat column.
@@ -28,7 +29,7 @@ function areataCuff(x,y,px,h,rho,R,k,fd,strength){
   let stain=0,cover=0;
   if(w){
     voro(h,rho,7.1,0.62,8903+k);
-    const u=h-vDx,v=rho-vDy,b=areataGap(u,hyp(v,fuZ),R),
+    const u=h-vDx,v=rho-vDy,b=areataGap(u,hyp(v,abs(fuZ+fuM*vDx)),R),
       occ=strength*areataDensity(u,b,v,k);
     if(b>2.9&&h2(vI,vJ,8904+k)<occ){
       const r=mn(2.73+0.52*h2(vI,vJ,8905),cellInr(vI,vJ,7.1,0.62,8903+k)-0.08);
@@ -63,7 +64,7 @@ function areataCast(a,rho,h,px,k){
 function areataMatrix(a,rho,h,R,px,k){
   if(px>=5)return false;
   voro(a,rho,6.55,0.52,233);
-  const u=h+vDx,v=hyp(rho-vDy,fuZ),gap=bulbRadius(u,R)-v;
+  const u=h+vDx,v=hyp(rho-vDy,abs(fuZ-fuM*vDx)),gap=bulbRadius(u,R)-v;
   if(u<3||u>matrixTop(v/R)-4||v<hairPapilla(u,R)+3||gap<3||
     h2(vI,vJ,8907)>0.38*sstep(62,4,gap)*sstep(0.17,0.63,vnoise(u/39,(rho-vDy)/39,8908+k)))return false;
   const r=mn(2.8,cellInr(vI,vJ,6.55,0.52,233)-0.08),w=det(px,1.4,5)*aa(r+0.55-vF,px),
@@ -113,7 +114,7 @@ function areataUnit(x,y,px,a,rho,dep,j,L,rs,fd,k,fine){
         gLab=AREATA+'Miniaturized follicle'
     }else{
       const h=L-a;
-      if(fuZ<9&&px<36&&(gLab==='Hair shaft'||gLab==='Hair matrix'||gLab==='Hair follicle')&&
+      if(fuZ<9&&!fuT&&fuW>0.5&&px<36&&(gLab==='Hair shaft'||gLab==='Hair matrix'||gLab==='Hair follicle')&&
         areataCast(a,rho,h,px,k))gLab=AREATA+'Pigment cast';
       else if(gLab==='Hair matrix'&&areataMatrix(a,rho,h,rs+55,px,k))gLab=AREATA+'Intrabulbar lymphocyte';
       else if(gLab==='Hair matrix'||gLab==='Hair follicle')gLab=AREATA+'Anagen follicle'
@@ -122,6 +123,6 @@ function areataUnit(x,y,px,a,rho,dep,j,L,rs,fd,k,fine){
   }
   if(fine){
     if(fuZ<18&&a>L&&areataTract(x,y,a,rho,px,k,L,fd))return 1
-  }else if(a>L-350&&areataCuff(x,y,px,L-a,rho,rs+55,k,fd,0.26+0.74*sstep(0.04,0.89,h2(k,0,8900))))return 1;
+  }else if(!fuT&&fuX>1e8&&a>L-350&&areataCuff(x,y,px,L-a,rho,rs+55,k,fd,0.26+0.74*sstep(0.04,0.89,h2(k,0,8900))))return 1;
   return f
 }

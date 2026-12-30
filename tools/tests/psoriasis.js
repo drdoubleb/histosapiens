@@ -30,8 +30,8 @@ for(const sex of [0,1]){
   // The section passes through a shaft at one opening and just
   // the canal at another. Both have an epithelial lining on each side.
   for(const [x,y0,y1,y2,centre] of [
-    [147080,1258985,1259025,1259060,'Hair shaft'],
-    [147100,1260700,1260740,1260770,'Follicular canal']
+    [147080,1258805,1258838,1258875,'Hair shaft'],
+    [147100,1260565,1260596,1260630,'Follicular canal']
   ])assert.deepEqual([y0,y1,y2].map(y=>at(x,y).part),['Infundibulum',centre,'Infundibulum']);
   const layers=[];
   for(let x=147450;x>=147250;x--){

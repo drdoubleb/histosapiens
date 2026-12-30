@@ -121,8 +121,8 @@ register([
       {...field('mural-nodule','Rokitansky protuberance','Start in the fat of the mural nodule. Skin covers the upper surface. A second small cyst and a plate of cartilage lie deeper in the nodule.',-58.1,835.8,12600),h:9800},
       field('skin','Skin lining the cyst','Loose hair shafts and layers of shed keratin lie above the squamous lining. Trace a shaft to a follicle in the wall.',-57.8,833,2460),
       field('epidermis','Keratinizing epithelium','Follow maturation from the basal layer at the bottom through the polygonal spinous cells to a thin granular layer and surface keratin.',-57.8,833.018,420),
-      {...field('hair','Pilosebaceous unit','Follow the long axis of the follicle to the cyst. Pale lobules of sebaceous glands open into the side of the follicle.',-56.392,833.624,1840),h:1500},
-      field('sebaceous','Sebaceous gland','The dark reserve cells around the edge give way to mature sebocytes with bubbly cytoplasm toward the center of each lobule.',-56.254,833.759,610),
+      {...field('hair','Pilosebaceous unit','Follow the long axis of the follicle to the cyst. Pale lobules of sebaceous glands open into the side of the follicle.',-56.83,833.65,1840),h:1500},
+      field('sebaceous','Sebaceous gland','The dark reserve cells around the edge give way to mature sebocytes with bubbly cytoplasm toward the center of each lobule.',-57.05,833.58,610),
       {...field('deep-cyst','A second lining','Find the smaller cyst in the fat below the skin. A plate of cartilage hugs its lower left side.',-58.43,838.29,4460),h:3600},
       field('respiratory','Respiratory epithelium','The nuclei lie at different levels. Look for pale goblet cells and the fringe of cilia facing the lumen below.',-58.33,837.45,295),
       field('cartilage','Hyaline cartilage','Chondrocytes sit in lacunae within the smooth matrix. Find the fibrous perichondrium along the lower edge.',-59.25,839.77,562)

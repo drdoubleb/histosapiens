@@ -63,7 +63,7 @@ for(const sex of [0,1]){
   assert.equal(finding(ls,'capillary'),'dilated capillary');
   // Walk inward across two plaques. The lymphocytes sit below the
   // homogenized zone, with normal reticular dermis deeper still.
-  for(const [x,y] of [[-51000,929890],[6600,940855]]){
+  for(const [x,y] of [[-51000,929890],[6400,940845]]){
     const layers=[];
     let keratin=0,green=0;
     for(let d=1;d<730;d+=2){

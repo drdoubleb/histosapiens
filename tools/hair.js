@@ -1,11 +1,12 @@
-// Follow a complete scalp follicle from its ostium to the papillary stalk,
-// and compare it with a grazing section missing both shaft and papilla.
+// Follow a complete scalp follicle from its ostium to the papillary stalk, and
+// compare it with one that the plane crosses at a slant, one at rest and one
+// rooted in the fat. Coordinates in µm.
 const assert=require('node:assert/strict'),{engine,BUILD}=require('./lib.js'),E=engine(BUILD);
-function trace(x0,x1,y,px){
+function trace(x0,x1,y,px,where='Skin'){
   const parts=[];
   for(let x=x0;x<=x1;x++){
     const {part,organ}=E.identify(x,y,px);
-    assert.equal(organ,'Skin');
+    assert.equal(organ,where);
     if(part!==parts.at(-1))parts.push(part)
   }
   return parts
@@ -22,10 +23,15 @@ for(const sex of [0,1]){
     assert.deepEqual(trace(-5502,-5302,1000,px),[coat,outer,inner,shaft,inner,outer,coat]);
     assert.deepEqual(trace(-5467,-5380,1250,px),['Arrector pili muscle',coat,outer,inner]);
     assert.deepEqual(trace(-5327,-5058,1818,px),[coat,matrix,papilla,matrix,coat]);
-    // A cut alongside the shaft. At this height the plane misses the taper
-    // of the inner sheath too. At bulb level it sees matrix throughout.
-    assert.deepEqual(trace(-4023,-3867,1000,px),[coat,outer,coat]);
-    assert.deepEqual(trace(-3826,-3582,1818,px),[coat,matrix,coat])
+    // The plane crosses this follicle at a slant: at first only its outer sheath, further down the shaft as well.
+    assert.deepEqual(trace(17071,17155,1138,px),[coat,outer,coat]);
+    assert.deepEqual(trace(16671,16861,2338,px),[coat,outer,inner,shaft,inner,outer,coat]);
+    // A bulb in the fat, in its own sheath between whole fat cells.
+    if(px<5){
+      const fat=[];for(const [x0,x1] of [[3150,3175],[3478,3500]])fat.push(...trace(x0,x1,2801,px,'Subcutis'));
+      assert.ok(fat.every(part=>part==='Adipose tissue'),'fat beside the bulb');
+      assert.deepEqual(trace(3187,3466,2801,px),[coat,matrix,papilla,matrix,coat])
+    }
   }
   // The cut just grazes the basal sheet here. Scan perpendicular to
   // the shaft for the old artefact of nuclei stretched across the chord.
@@ -35,7 +41,7 @@ for(const sex of [0,1]){
     for(let a=-60;a<=60;a++){
       let run=0;
       for(let r=-21;r<=21;r+=0.5){
-        const p=E.identify(-1452+0.941*r+0.341*a,1175-0.341*r+0.941*a,0.25);
+        const p=E.identify(17122-0.944*r-0.33*a,1116-0.33*r+0.944*a,0.25);
         assert.equal(p.part,outer);
         if(p.rgb[0]<127){run+=0.5;dark++;longest=Math.max(longest,run)}
         else run=0
@@ -44,6 +50,16 @@ for(const sex of [0,1]){
     assert.ok(dark>1500&&longest<8,'individual nuclei in the tangential outer sheath')
   }
   E.setPathology('');
+  // A resting hair ends in a club, held by keratin in a sac of the outer sheath. The germ, the papilla and the streamer follow below it.
+  for(const px of [0.25,1,3]){
+    const down=[];
+    for(let y=1097;y<=1660;y++){
+      const part=E.identify(2937+(y-1097)*29/793,y,px).part;
+      if(part!==down.at(-1))down.push(part)
+    }
+    assert.deepEqual(down,[shaft,'Club hair','Trichilemmal keratin',outer,'Secondary hair germ',papilla,'Follicular streamer']);
+    assert.deepEqual(trace(2849,3037,1247,px),[coat,outer,'Trichilemmal keratin','Club hair','Trichilemmal keratin',outer,coat])
+  }
   // Test the vascular loop and the gain in nuclear density in matrix.
   let red=0,dark=0;
   for(let y=1785;y<=1825;y++)for(let x=-5215;x<=-5160;x++){
@@ -55,6 +71,6 @@ for(const sex of [0,1]){
   assert.ok(red>35&&dark>515,'vascular papilla and crowded matrix');
   for(const px of [12,16,32,55.99])assert.equal(E.identify(-5404,1000,px).part,'Hair follicle');
   E.setPlane(1);
-  for(const px of [0.25,1,4,11.99])assert.deepEqual(trace(-2942,-2760,1000,px),[coat,outer,inner,shaft,inner,outer,coat]);
+  for(const px of [0.25,1,4,11.99])assert.deepEqual(trace(-1770,-1571,1000,px),[coat,outer,inner,shaft,inner,outer,coat]);
 }
-console.log('hair: scalp ostium, sheaths, arrector, bulb and grazing cuts in both sexes')
+console.log('hair: scalp ostium, sheaths, arrector, bulb, slanted and grazing cuts, a resting hair and a bulb in the fat in both sexes')

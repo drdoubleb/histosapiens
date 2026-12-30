@@ -278,8 +278,9 @@ Run individual scripts from the root with `node tools/<script>`. In [check.js](c
 | `tubal.js` | Traces both tubal lumina from the uterine cavity to the peritoneal space. Checks the muscle layers, folded fringe, ciliated and secretory cells and a single attachment to each ovary. |
 | `foot.js` | Checks both legs, ankles and heels in both sexes, including the interosseous membrane and perforating vessels. Measures separation of the shafts, cover over the fibula and the relative height of the malleoli. Follows the layers across the ankle and subtalar joints and checks the curvature of the posterior facet, tendon sheaths, nerve, origin of the plantar aponeurosis, heel pad and plantar skin. |
 | `skin.js` | Traces thin and thick skin at six sites, checks rete ridges, melanin caps and keratohyalin, and compares the granular layer across zoom levels. |
-| `hair.js` | Traces a scalp hair from the ostium through both sheaths to the bulb and compares an off-axis cut. Checks that individual nuclei remain distinct in a tangential section of the outer root sheath in Normal and alopecia areata. |
-| `sebaceous.js` | Checks sebocyte maturation, ducts and specialised glands including the opening of a gland of Montgomery. |
+| `hair.js` | Traces a scalp hair from the ostium through both sheaths to the bulb and compares a follicle cut at a slant, one at rest and one rooted in the fat. Checks that individual nuclei remain distinct in a tangential section of the outer root sheath in Normal and alopecia areata. |
+| `tests/hair-rows.js` | Reads every follicle in both planes and sexes. Checks that none runs into another, into bone, into the epidermis or out of the search window, that the nipple has none, that hairs point down the body on both sides, and that the number and coarseness of the hairs suit the site and sex. |
+| `sebaceous.js` | Checks sebocyte maturation, the rows of dark cells around each lobe, ducts and specialised glands including the opening of a gland of Montgomery. |
 | `apocrine.js` | Traces a patent axillary lumen into a hair canal at four resolutions. Also checks the two limbs of a dermal capillary loop. |
 | `receptors.js` | Follows the entering fibre of a Meissner corpuscle and checks the core, lamellae and clearance of Pacinian corpuscles. |
 | `subcutis.js` | Checks septal vessels and a cutaneous nerve, the skin and fascia boundaries, and adipocyte membership at heel septa. |
@@ -320,6 +321,7 @@ For the comparison sheets, choose `--case` for Normal and one diagnosis, `--grou
 | `ba.js out.webp --group uc-bladder 5 7 8` | Compares invasion of the lamina propria, muscle and deepest tissue in the renal pelvis, ureter, bladder and male urethra. Add `--modes=he,ck7,gata3` with one finding for stains. |
 | `ba.js out.webp --stains hgsc 3 10 17` | Compares H&E with p53 in the fimbria, ovarian tumor and omentum. |
 | `ba.js out.webp --group wdlps 1 2 3` | Shows Normal and three thigh tumors at matched positions. Use `--stains lgfms 7 8 9` for MUC4 or `--stains wdlps 5 9 --modes=he,mdm2,cdk4,mdm2-fish` to compare immunostains and FISH. |
+| `ba.js out.webp --sexes "Chin -93 201 5200 1"` | Draws the same normal field in female and male anatomy: a name, x and y in millimeters, the width in µm and the plane. |
 | `ba.js out.webp --compare uc 3 2 12 13` | Compares UC and Crohn’s in the descending colon, terminal ileum and rectum. |
 | `ba.js out.webp --stains celiac 6 7 8` | Compares the lamina propria and surface epithelium in H&E and CD3. |
 | `ba.js out.webp --stains alzheimers 5 6 9 10 11` | Shows tangles, threads and plaques in H&E, amyloid-β and phospho-tau. |
