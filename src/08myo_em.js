@@ -13,8 +13,10 @@ function meOnce(i,j,sd,x,y,rule){
   const v=askFinest(rule,x,y,i,j);meKI[k]=i;meKJ[k]=j;meKS[k]=sd;meKA[k]=cellAge;return meKV[k]=v
 }
 // How far the plane lies from the nearest Z disc in the myofibril (i,j) of fiber n: 0 in the disc to MES in the M line
-function meBand(F,n,x,y,i,j){
-  const v=F.v[n],t=v*97%1*TAU,z=((x-F.x[n])*cos(t)+(y-F.y[n])*sin(t))*(0.070+0.060*(v*31%1))+0.60*(vnoise(x/11,y/11,3001)-0.5)+0.17*(h2(i,j,3002)-0.5)+3*v,p=z/(2*MES);
+function meBand(F,n,x,y,i,j){return meLevel(F,n,x,y,h2(i,j,3002)-0.5)}
+// The same at any place of the fiber. e: how far the myofibril there is shifted, 0 for what lies between them.
+function meLevel(F,n,x,y,e){
+  const v=F.v[n],t=v*97%1*TAU,z=((x-F.x[n])*cos(t)+(y-F.y[n])*sin(t))*(0.070+0.060*(v*31%1))+0.60*(vnoise(x/11,y/11,3001)-0.5)+0.17*e+3*v,p=z/(2*MES);
   return abs(p-floor(p)-0.5)*2*MES
 }
 // um inside the places where mitochondria crowd out the myofibrils: a thin layer beneath the membrane, thicker here and there, and in a ragged red fiber
@@ -50,7 +52,7 @@ function mePlace(x,y,r,fibril){
     if(F.st[n]===MYVAC){const o=myVacuole(x,y,0.3,F,n);if(mx(o,mx(myRimV>0.35?1:0,myClot))>0.4)return 1}
     if(fibril)return meZone(F,n,x,y,s)>0?1:n+2;
     // A mitochondrion stands where a myofibril has given way.
-    meCell(x,y);const b=vB,i=vNI,j=vNJ,v=meHas(vI,vJ)===n+2||b<0.8*r&&meHas(i,j)===n+2?1:n+2;meS=s;return v})
+    const k=mnAt(x,y),v=meHas(mnT.I[k],mnT.J[k])===n+2||mnNext(n,k)<0.8*r?1:n+2;meS=s;return v})
 }
 function meFibril(x,y){return mePlace(x,y,0.42,true)}
 // The middle of a place (i,j) in a lattice, the same for every point that asks: meX, meY
@@ -60,8 +62,6 @@ function meMid(i,j,size,jit,sd){const h=hi(i,j,sd);meX=(i+0.5+((h&65535)/65536-0
 function meHas(i,j){meMid(i,j,MEF,0.80,3093);return meOnce(i,j,3094,meX,meY,meFibril)}
 function meHasBig(i,j){meMid(i,j,MEG,0.85,3030);return meOnce(i,j,3033,meX,meY,meBig)}
 function meHasSmall(i,j){meMid(i,j,MEW,0.80,3038);return meOnce(i,j,3039,meX,meY,meSmall)}
-// The place in the lattice of the myofibrils. Its borders are gently bent.
-function meCell(x,y){voroB(x+0.16*(vnoise(x*1.3,y*1.3,3092)-0.5),y+0.16*(vnoise(x*1.3+7,y*1.3,3092)-0.5),MEF,0.80,3093,0.075)}
 // ----- the contractile filaments -----
 function meHex(X,Y){const H=MEA*1.7320508;let u=X-MEA*Math.round(X/MEA),v=Y-H*Math.round(Y/H),r=u*u+v*v;u=X-MEA*(floor(X/MEA)+0.5);v=Y-H*(floor(Y/H)+0.5);const q=u*u+v*v;return sqrt(q<r?q:r)}
 const MED=[0.68,0.31,0.475,0.44,0.55];   // the mean of the Z disc, I band, overlap, bare zone and M line
@@ -100,7 +100,7 @@ function meMito(x,y,px,u,v,d,A,B,kind,id){
   if(kind===1){
     // Crystals: blocks in rows, each between two cristae. They stand where all of a block fits.
     const P=0.150,L=0.30+0.22*h2(id,1,3022),a=0.10*(h2(id,2,3022)-0.5),U=u+a*v,V=v-a*u,k=Math.round(V/P),o=h2(id,k,3023),m=floor(U/L+o),cu=(m+0.5-o)*L,cv=k*P,hw=P*0.36,hl=L*0.5-0.030,
-      fits=(p,q)=>hyp(p/(A-0.075),q/(B-0.075))<1,ok=h2(id*7+m,k,3024)<0.84&&fits(cu-hl,cv-hw)&&fits(cu+hl,cv-hw)&&fits(cu-hl,cv+hw)&&fits(cu+hl,cv+hw);
+      fits=(p,q)=>hyp(p/(A-0.075),q/(B-0.075))<1,ok=h2(id*7+m,k,3024)<0.84&&fits(cu-hl,cv-hw)&&fits(cu+hl,cv-hw)&&fits(cu-hl,cv+hw)&&fits(cu+hl,cv+hw)&&meBlock(id,m,k,cu,cv,hl,hw,a);
     if(ok){
       const e=mn(mn(hw-abs(V-cv),hl-abs(U-cu)),d-0.036),in1=aa(e,px),z=det(px,0.0028,0.010),rows=0.5+0.5*cos((V-cv)*TAU/0.0180),dots=0.5+0.5*cos((U-cu)*TAU/0.0125+(Math.round((V-cv)/0.018)&1)*PI);
       D=mix(D,0.70+z*(0.24*(rows-0.5)+0.09*(dots-0.5)*rows),in1*mix(0.75,1,w));D+=w*0.25*line(abs(e+0.006),0.005,px);
@@ -126,6 +126,18 @@ function meMito(x,y,px,u,v,d,A,B,kind,id){
   D+=w*(0.34*line(abs(d-0.005),0.0045,px)-0.16*line(abs(d-0.0125),0.0035,px)+0.30*line(abs(d-0.020),0.0042,px));
   return D
 }
+// Whether a whole crystal lies within its mitochondrion where that is pressed flat. It asks once, at its four corners.
+let meQu=0,meQv=0,meQl=0,meQw=0,meQa=0,meQi=0;
+function meBlock(id,m,k,cu,cv,hl,hw,a){meQu=cu;meQv=cv;meQl=hl;meQw=hw;meQa=a;meQi=id;return meOnce(id*41+m,k,3121,loX,loY,meBlockFits)===2}
+function meBlockFits(x,y){
+  const c=loC,s=loS,u=meQu,v=meQv,L=meQl,W=meQw,a=meQa,id=meQi,q=1/(1+a*a);
+  return myAside(()=>{
+    for(let e=0;e<4;e++){
+      const U=u+(e&1?L:-L),V=v+(e&2?W:-W),p=(U-a*V)*q,r=(V+a*U)*q,X=x+p*c-r*s,Y=y+p*s+r*c,g=myInside(X,Y);if(g<0)return 1;
+      const F=myFibers(myC),d=meSkin(X,Y,myAt(F,X,Y,g)),n=myN;if(n<0)return 1;
+      meLoose(F,n,X,Y,d,meNucleus(F,n,X,Y),mnAt(X,Y));if(loD<0.040||loId!==id)return 1}
+    return 2})
+}
 // What kinds stand in a ragged red fiber, large ones first
 const MEK1=[1,1,1,2,3,3,0,4,2,1,3,0],MEK2=[0,0,0,0,0,1,1,1,2,3,4,5];
 function meBig(x,y,i,j){
@@ -137,57 +149,79 @@ function meSmall(x,y,i,j){
   const r=0.21+0.23*h2(i,j,3034),n=mePlace(x,y,0.7*r+0.09,false);
   if(n<2||h2(i,j,3035)>0.94)return 1;
   voroB(x,y,MEG,0.85,3030);
-  const a=vI,b=vJ,dx=vDx,dy=vDy;
+  const a=vI,b=vJ,dx=vDx,dy=vDy,a2=vNI,b2=vNJ;
   if(meHasBig(a,b)===n&&meOval(dx,dy,a,b,3031,true)>-0.55*r)return 1;
+  if(meHasBig(a2,b2)===n){meMid(a2,b2,MEG,0.85,3030);if(meOval(x-meX,y-meY,a2,b2,3031,true)>-0.55*r)return 1}
   return n
 }
 const MEG=2.35,MEW=0.76;          // the spacing of the large and of the small ones
 // um inside the oval of the mitochondrion (i,j); leaves its axes and the point in its own frame
-let meU=0,meV=0,meLA=0,meLB=0;
+let meU=0,meV=0,meLA=0,meLB=0,meC=1,meSn=0;
 function meOval(dx,dy,i,j,sd,big){
   const t=h2(i,j,sd+4)*PI,c=cos(t),s=sin(t),f=h2(i,j,sd+5);
   meLB=big?0.50+0.72*h2(i,j,3031)**1.4:0.21+0.23*h2(i,j,3034);meLA=meLB*(1+(big?0.9:1.5)*f*f);
-  meU=dx*c+dy*s;meV=dy*c-dx*s;const V=meV+0.18*meU*meU/meLA*(f-0.4);   // (some are bent)
+  meC=c;meSn=s;meU=dx*c+dy*s;meV=dy*c-dx*s;const V=meV+0.18*meU*meU/meLA*(f-0.4);   // (some are bent)
   const r=hyp(meU/meLA,V/meLB)+1e-6;return (1-r)*r/hyp(meU/meLA/meLA,V/meLB/meLB)
 }
-// ----- between the myofibrils -----
-function meSarcoplasm(x,y,px,sugar){ // glycogen lies in it as dense granules
+// ----- the sarcoplasm -----
+// Glycogen lies in it as dense granules. Each asks once, at its middle, whether it has room there, so that none is cut.
+function meSarcoplasm(x,y,px,sugar){
   let D=0.225+0.05*(vnoise(x*5,y*5,3040)-0.5)+0.05*(vnoise(x*23,y*23,3041)-0.5)*det(px,0.012,0.05);
-  const w=det(px,0.008,0.028),heap=sugar*(0.30+1.35*sstep(0.34,0.70,0.65*vnoise(x*1.3,y*1.3,3048)+0.35*vnoise(x*4.1,y*4.1,3049)));
-  gLab='Sarcoplasm';
-  D+=0.13*heap*(1-w);
+  const w=det(px,0.008,0.028);gLab='Sarcoplasm';
+  if(w<1)D+=0.13*meHeap(x,y,sugar)*(1-w);
   if(w){
-    voro(x,y,0.043,0.9,3042);const r=0.0100+0.0050*h2(vI,vJ,3043);
-    if(h2(vI,vJ,3044)<heap){const c=aa(r-vF,px);D=mix(D,0.82,c*w);if(c>0.5)gLab='Glycogen'}}
+    voro2(x,y,0.043,MEGJ,3042);const i=wI,j=wJ,X=x-wDx,Y=y-wDy,c1=aa(0.0100+0.0050*h2(vI,vJ,3043)-vF,px),c2=aa(0.0100+0.0050*h2(i,j,3043)-vF2,px),c=mx(c1&&meOnce(vI,vJ,3044,x-vDx,y-vDy,meGranule)===2?c1:0,c2&&meOnce(i,j,3044,X,Y,meGranule)===2?c2:0);
+    if(c){D=mix(D,0.82,c*w);if(c>0.5)gLab='Glycogen'}}
   return D
 }
-// The narrow space between two myofibrils: tubules of the reticulum, and at the end of the thick filaments a T tubule between two cisterns. b: um from
-// the middle of the space, positive on one side of it; t: um along it
-function meReticulum(x,y,px,b,t,z,triad){
-  let D=meSarcoplasm(x,y,px,z<MEI?0.62:0.26);const w=det(px,0.010,0.035),q0=b;b=abs(b);   // (more glycogen lies beside the I band)
-  if(!w)return D+0.05;
-  if(triad>0.5){
-    const T=0.017,C=0.024,E=0.074;
-    D=mix(D,0.12,w*aa(T-b,px));D=mix(D,0.48+0.10*(vnoise(x*60,y*60,3045)-0.5),w*aa(mn(b-C,E-b),px));
-    D+=w*(0.42*line(abs(b-T),0.0040,px)+0.36*line(abs(b-C),0.0036,px)+0.36*line(abs(b-E),0.0036,px));
-    gLab=b<T?'T tubule':'Terminal cistern'
-  }else{
-    const k=floor(t/0.19),f=h2(k,floor(z*3),3046),g=h2(k,7,3047),q=t-(k+0.32+0.36*g)*0.19,e=0.011+0.009*g-hyp(q0-0.012*(f-0.4),mx(0,abs(q)-0.075*f));
-    if(f<0.80){D=mix(D,0.17,w*aa(e,px));D+=w*0.40*line(abs(e),0.0040,px);if(e>0)gLab='Sarcoplasmic reticulum'}}
-  return D
+const MEGJ=0.80;
+function meHeap(x,y,sugar){return sugar*(0.30+1.35*sstep(0.34,0.70,0.65*vnoise(x*1.3,y*1.3,3048)+0.35*vnoise(x*4.1,y*4.1,3049)))}
+function meGranule(x,y,i,j){
+  const z=h2(i,j,3044),R=0.0145+0.0050*h2(i,j,3043);   // of two that would touch, one stands
+  for(let e=0;e<9;e++){const a=i+e%3-1,b=j+floor(e/3)-1;if(e===4||h2(a,b,3044)>=z)continue;meMid(a,b,0.043,MEGJ,3042);if(hyp(meX-x,meY-y)<R+0.0100+0.0050*h2(a,b,3043))return 1}
+  return myAside(()=>{
+    const g=myInside(x,y);if(g<0)return 1;
+    const F=myFibers(myC),s=meSkin(x,y,myAt(F,x,y,g)),n=myN,r=0.0130+0.0050*h2(i,j,3043);
+    return n>=0&&meFree(F,n,x,y,s)>r&&z<1.15*meHeap(x,y,meSugar)?2:1})
 }
+// um of free sarcoplasm around a point of the fiber n, and in meSugar how much glycogen lies there
+let meSugar=0;
+function meFree(F,n,x,y,s){
+  const st=F.st[n];meSugar=0;if(s<0||st===MYPHA||st===MYNEC||st===MYFAT)return -1;
+  const nuc=meNucleus(F,n,x,y),k=mnAt(x,y),T=mnT;let free=mn(s-0.008,nuc-0.014);if(free<0)return free;
+  if(meHas(T.I[k],T.J[k])===n+2){
+    mnReady(F,n,k,x,y,true);const m=mnMito(k,x,y);meSugar=s<0.12||nuc<0.10?0.35:meLevel(F,n,x,y,0)<MEI?0.62:0.26;
+    return mn(free,mn(-mnEdge(k,m,s,nuc),mn(-m,-mnTube(k,x,y))))}
+  const next=mnNext(n,k)+0.028;let scrap=-9;
+  if(st===MYVAC){const o=myVacuole(x,y,0.02,F,n);if(o>0.5||myClot>0.5)return -1;if(myRimV>0.5)scrap=meScrap(x,y,0.02)}
+  mnSides(k,x,y);meLoose(F,n,x,y,s,nuc,k);meSugar=st===MYRRF?0.50:0.40;return mn(mn(free,next),mn(-loD,-scrap))
+}
+// um beneath the cell membrane, which is not quite even
+function meSkin(x,y,s){return s+0.10*(vnoise(x/1.7,y/1.7,3090)-0.5)+0.045*(vnoise(x*2.6,y*2.6,3091)-0.5)}
 // ----- outside the fiber -----
+function meWave(x,y){return 0.5*vnoise(x/0.9,y/0.9,3050)+0.5*vnoise(x/0.31,y/0.31,3051)}
+function meDense(x,y,wave){return sstep(0.28,0.66,0.6*vnoise(x*0.9+0.6*wave,y*0.9,3053)+0.4*vnoise(x*2.3+wave,y*2.3,3054))}
+function meThread(x,y,q,wave){return 0.055*sstep(0.55,0.66,vnoise(x/3.7,y/3.7,3058))-abs(q-0.50-0.42*wave)}   // um inside the process of a fibroblast
+// Whether a collagen fibril stands at its place: whole, clear of the fiber and of its neighbors, more of them where the bundle is dense
+function meFibrilAt(x,y,i,j){
+  const z=h2(i,j,3057),R=0.0235+0.0040*h2(i,j,3056);
+  for(let e=0;e<9;e++){const a=i+e%3-1,b=j+floor(e/3)-1;if(e===4||h2(a,b,3057)>=z)continue;meMid(a,b,0.058,0.70,3055);if(hyp(meX-x,meY-y)<R+0.0195+0.0040*h2(a,b,3056))return 1}
+  return myAside(()=>{
+    const g=myInside(x,y);if(g<0)return z<0.8?2:1;
+    const F=myFibers(myC),q=-meSkin(x,y,myAt(F,x,y,g)),n=myN,wave=meWave(x,y);if(n<0)return 1;
+    if(myK>=0&&hyp(x-F.cap[myK],y-F.cap[myK+1])<F.cap[myK+2]+0.10+R)return 1;
+    return q>0.062+R&&meThread(x,y,q,wave)<-R&&z<0.62+0.55*meDense(x,y,wave)?2:1})
+}
 // q: um from the cell membrane. The basement membrane follows it. Beyond lie fine collagen fibrils, most of them cut across.
 function meOutside(x,y,px,q){
-  const w=det(px,0.02,0.09),wave=0.5*vnoise(x/0.9,y/0.9,3050)+0.5*vnoise(x/0.31,y/0.31,3051);
+  const w=det(px,0.02,0.09),wave=meWave(x,y),dense=meDense(x,y,wave);
   let D=0.055+0.03*(vnoise(x*4,y*4,3052)-0.5);gLab='Endomysium';
-  const dense=sstep(0.28,0.66,0.6*vnoise(x*0.9+0.6*wave,y*0.9,3053)+0.4*vnoise(x*2.3+wave,y*2.3,3054));
   D+=0.05+0.09*mix(0.5,dense,det(px,0.06,0.3))*(1-det(px,0.010,0.05));
   if(px<0.05){
-    voro(x,y,0.066,0.75,3055);const c=aa(0.0205+0.004*h2(vI,vJ,3056)-vF,px)*(h2(vI,vJ,3057)<0.50+0.45*dense?1:0)*sstep(0.075,0.10,q);
+    voro2(x,y,0.058,0.70,3055);const i=wI,j=wJ,X=x-wDx,Y=y-wDy,c1=aa(0.0195+0.0040*h2(vI,vJ,3056)-vF,px),c2=aa(0.0195+0.0040*h2(i,j,3056)-vF2,px),c=mx(c1&&meOnce(vI,vJ,3057,x-vDx,y-vDy,meFibrilAt)===2?c1:0,c2&&meOnce(i,j,3057,X,Y,meFibrilAt)===2?c2:0);
     D=mix(D,0.47,c*det(px,0.010,0.05));if(c>0.5)gLab='Collagen fibril'}
   // a thin process of a fibroblast here and there
-  const p=q-0.50-0.42*wave,o=0.055*sstep(0.55,0.66,vnoise(x/3.7,y/3.7,3058))-abs(p);
+  const o=meThread(x,y,q,wave);
   if(o>-px){const c=aa(o,px);D=mix(D,0.50+0.3*emSkin(o,px),c);if(c>0.5)gLab='Process of a fibroblast'}
   const lam=aa(mn(q-0.020,0.058-q),px+0.006);if(lam>0){D=mix(D,mix(0.34,0.46+0.05*(vnoise(x*40,y*40,3059)-0.5),w),lam);if(lam>0.5)gLab='Basement membrane of the fiber'}
   return D
@@ -246,32 +280,51 @@ function meTubulofilaments(x,y,px){
   return D
 }
 // A vacuole holds whorls of membrane, dense scraps and glycogen. open, rim, clot: as left by myVacuole
-const MESC=[1.5,0.62];
+const MESC=[1.35,0.56];
 function meScrapR(i,j,e){return mn((e?0.13:0.32)+(e?0.12:0.42)*h2(i,j,3085),cellInr(i,j,MESC[e],0.80,3081+e)-0.02)}
-// Whether a scrap of radius R fits into the vacuole or its rim as a whole. More of them lie in the rim.
+// Whether a scrap of radius R fits into the vacuole or its rim as a whole, clear of myofibrils and mitochondria. Most of them lie in the rim.
 function meFits(x,y,R,i,j,e){
   return myAside(()=>{
     const g=myInside(x,y);if(g<0)return 1;
-    const F=myFibers(myC);myAt(F,x,y,g);const n=myN;if(n<0||F.st[n]!==MYVAC)return 1;
-    let at=0;for(let k=0;k<7;k++){const r=k?1.15*R:0,o=myVacuole(x+r*cos(k*PI/3),y+r*sin(k*PI/3),0.02,F,n);if(myClot>0.5||mx(o,myRimV)<=0.5)return 1;if(!k)at=myRimV}
-    return h2(i,j,3105+e)<(e?0.40:0.46)+0.5*at?2:1})
+    const F=myFibers(myC),s=myAt(F,x,y,g),n=myN;if(n<0||F.st[n]!==MYVAC)return 1;
+    let at=0;
+    for(let k=0;k<7;k++){
+      const r=k?1.12*R:0,X=x+r*cos(k*PI/3),Y=y+r*sin(k*PI/3),o=myVacuole(X,Y,0.02,F,n);if(myClot>0.5||mx(o,myRimV)<=0.5)return 1;
+      if(!k)at=myRimV;const c=mnAt(X,Y);if(meHas(mnT.I[c],mnT.J[c])===n+2)return 1}
+    if(h2(i,j,3105+e)>=mix(0.12+0.52*sstep(0.36,0.64,vnoise(x/2.1,y/2.1,3118)),0.98,at))return 1;
+    meLoose(F,n,x,y,s,meNucleus(F,n,x,y),mnAt(x,y));return loD>-1.12*R-0.01?1:2})
 }
 function meScrap0(x,y,i,j){return meFits(x,y,meScrapR(i,j,0),i,j,0)}
-function meScrap1(x,y,i,j){return meFits(x,y,meScrapR(i,j,1),i,j,1)}
+function meScrap1(x,y,i,j){
+  const R=meScrapR(i,j,1);if(meFits(x,y,R,i,j,1)<2)return 1;
+  voro(x,y,MESC[0],0.80,3081);const a=vI,b=vJ;   // a small one keeps clear of the large ones around it
+  for(let e=0;e<9;e++){const I=a+e%3-1,J=b+floor(e/3)-1,z=h2(I,J,3083);if(z>MESHARE)continue;meMid(I,J,MESC[0],0.80,3081);const X=meX,Y=meY,r=meScrapR(I,J,0);if(hyp(x-X,y-Y)<1.16*(r+R)+0.012&&meOnce(I,J,3103,X,Y,meScrap0)===2)return 1}
+  return 2
+}
 function meVacuole(x,y,px,open,rim){
-  let D=mix(0.24,0.07,open)+0.05*(vnoise(x*3,y*3,3080)-0.5);gLab='Rimmed vacuole';
+  // flocculent remains in the clear part, glycogen in the rim
+  let D=mix(0.24,0.065+0.17*sstep(0.50,0.80,0.6*vnoise(x*0.9,y*0.9,3119)+0.4*vnoise(x*3.7,y*3.7,3119))*mix(0.5,0.5*vnoise(x*21+y*9,y*21-x*9,3088)+0.5*vnoise(x*41-y*23,y*41+x*23,3088),det(px,0.012,0.05)),open)+0.05*(vnoise(x*3,y*3,3080)-0.5);gLab='Rimmed vacuole';
   if(rim>0.2){const z=c01(1.4*rim)*(1-0.8*open);D=mix(D,meSarcoplasm(x,y,px,0.40),z);gLab='Rimmed vacuole'}
-  const w=det(px,0.010,0.045);
-  for(let e=0;e<2;e++){ // large ones, then small ones between them
-    voro(x,y,MESC[e],0.80,3081+e);
-    const i=vI,j=vJ,dx=vDx,dy=vDy,z=h2(i,j,3083+e),R=meScrapR(i,j,e),share=0.66;
-    if(z>share||hyp(dx,dy)>1.2*R+px||meOnce(i,j,3103+e,x-dx,y-dy,e?meScrap1:meScrap0)<2)continue;
-    const d=R-hyp(dx,dy)*(1+0.10*sin(2*atan2(dy,dx)+9*z)+0.05*sin(5*atan2(dy,dx)+31*z));if(d<-px)continue;
-    const c=aa(d,px),k=z/share;
-    if(k<0.58){const g=d+0.012*(vnoise(x*7,y*7,3086)-0.5),q=abs(g-0.030*Math.round(g/0.030)),in1=sstep(R*0.72,R*0.60,d);D=mix(D,mix(0.40,mix(0.22,0.17+0.62*line(q,0.0055,px),in1),w),c);if(c>0.5)gLab='Membranous whorl'}
-    else{D=mix(D,0.60+0.22*(vnoise(x*9,y*9,3087)-0.5)+0.12*(vnoise(x*31,y*31,3088)-0.5)*w,c);if(c>0.5)gLab='Dense debris'}
-    break}
-  return D
+  const lab=gLab,d=meScrap(x,y,px);if(d<=-px)return D;
+  const c=aa(d,px),k=scZ/MESHARE;let E=0;gLab=lab;
+  if(k<0.54){ // a whorl: membranes round a pale or a dense middle, loose in places
+    const P=0.018+0.012*((k*37)%1)+0.012*sstep(0.25,0.55,scR),g=d+0.016*(vnoise(x*6,y*6,3086)-0.5),q=abs(g-P*Math.round(g/P)),w=det(px,0.25*P,0.52*P),loose=sstep(0.62,0.74,vnoise(x*4.3,y*4.3,3087)),in1=sstep(0.80,0.60,d/scR);
+    E=mix(k<0.30?0.20:0.66,mix(0.45,0.17+0.67*line(q,0.0052,px)*(1-0.7*loose),w),in1);if(c>0.5)gLab='Membranous whorl'}
+  else if(k<0.80||scR>0.30){E=0.52+0.24*((k*53)%1)+0.24*(vnoise(x*5,y*5,3087)-0.5)+0.12*(vnoise(x*31,y*31,3088)-0.5)*det(px,0.010,0.045);if(c>0.5)gLab='Dense debris'}
+  else{E=0.13+0.07*(vnoise(x*17,y*17,3087)-0.5)+0.50*line(abs(d-0.007),0.0070,px)*det(px,0.02,0.09);if(c>0.5)gLab='Vesicle'}
+  return mix(D,E,c)
+}
+// um inside a whorl, scrap or vesicle, large ones first; reach: how far outside it still counts. scZ, scR: its own number and radius.
+const MESHARE=0.78;
+let scZ=0,scR=0;
+function meScrap(x,y,reach){
+  for(let e=0;e<2;e++){
+    voro(x,y,MESC[e],0.80,3081+e);const i=vI,j=vJ,dx=vDx,dy=vDy,z=h2(i,j,3083+e),R=meScrapR(i,j,e);
+    if(z>MESHARE||hyp(dx,dy)>1.1*R+reach||meOnce(i,j,3103+e,x-dx,y-dy,e?meScrap1:meScrap0)<2)continue;
+    const a=z*29,ca=cos(a),sa=sin(a),u=dx*ca+dy*sa,v=(dy*ca-dx*sa)*(1+0.75*((z*71)%1)),r=hyp(u,v)+1e-9,d=R*(0.70+0.38*vnoise(u/r*1.3+i,v/r*1.3+j,3120))-r;   // an oval, drawn out and uneven
+    if(d<-reach)continue;
+    scZ=z;scR=R;return d}
+  return -9
 }
 // A cell of the infiltrate, in the seats of myGuests. Returns its density, or -1 where there is none.
 function meGuest(x,y,px){
@@ -289,66 +342,76 @@ function meGuest(x,y,px){
 // ----- one point -----
 // s: um beneath the cell membrane of fiber n, negative outside it. Returns the density.
 function meFiber(x,y,px,F,n,s){
-  s+=0.10*(vnoise(x/1.7,y/1.7,3090)-0.5)+0.045*(vnoise(x*2.6,y*2.6,3091)-0.5);
-  const st=F.st[n];
+  s=meSkin(x,y,s);const st=F.st[n];
   if(s<0){const D=meOutside(x,y,px,-s);return D+0.42*line(abs(s-0.004),0.0042,px)*det(px,0.012,0.05)}
   if(st===MYPHA||st===MYNEC){gLab=st===MYNEC?'Necrotic muscle fiber':'Necrotic fiber with macrophages';return 0.33+0.24*(vnoise(x*0.9,y*0.9,3101)-0.5)+0.16*(vnoise(x*4,y*4,3102)-0.5)*det(px,0.1,0.4)}
   if(st===MYFAT){gLab='Adipocyte';return mix(0.11,0.50,aa(0.25-s,px))}
   const nuc=meNucleus(F,n,x,y);
   if(nuc<0){gLab='Myonucleus';return emChromatin(x,y,-nuc,px,0.35)+0.3*line(abs(nuc+0.012),0.010,px)}
-  const w=det(px,0.12,0.6);
-  let vac=0,rim=0,clot=0;if(st===MYVAC){vac=myVacuole(x,y,mx(px,0.02),F,n);rim=myRimV;clot=myClot}
-  if(clot>0.5)return meTubulofilaments(x,y,px);
-  if(vac>0.5||rim>0.5)return meVacuole(x,y,px,vac,rim);
-  // the myofibril whose place this is, and its neighbor across the nearest border
-  meCell(x,y);
-  const i=vI,j=vJ,dx=vDx,dy=vDy,raw=vB,soft=vBS,b0=mx(0,vBS),nx=vNx,ny=vNy,ni=vNI,nj=vNJ,own=meHas(i,j)===n+2,z=meBand(F,n,x,y,i,j);
-  const side=i<ni||i===ni&&j<nj?1:-1,along=(y*nx-x*ny)*side,near=sstep(0.050,0.030,abs(z-MEI)),triad=near*(h2(mn(i,ni)*7+mx(i,ni),mn(j,nj)*5+mx(j,nj),3095)<0.55?1:0),
-    // Mitochondria wind between the myofibrils on either side of the Z disc, more of them in slow fibers. Their width changes along the way, they lean to
-    // one side or the other, and their ends are round. mito: um inside one.
-    many=F.t[n]===0?0.47:F.t[n]===1?0.55:0.67;
-  let mito=-9;
-  if(w>0&&z<0.56&&s>0.15){
-    const L=(0.68*vnoise(x/1.35,y/1.35,3096)+0.32*vnoise(x/0.48,y/0.48,3098)-many)*1.5-0.55*sstep(0.34,0.52,z);
-    if(L>-0.15){
-      const corner=sstep(0.001,0.016,raw-soft),W=0.070+0.150*vnoise(x/0.62,y/0.62,3107)+0.05*corner,off=0.15*(vnoise(x/0.95,y/0.95,3108)-0.5)*(1-corner),e=mx(0,W-L);
-      mito=W-hyp(mix(abs(raw*side-off),b0,corner)+0.030*(vnoise(x*3.4,y*3.4,3109)-0.5),e)}}
-  let D;
-  if(own){
-    const hw=0.030+0.052*(triad>0.5?1:0),b=mn(mn(mn(b0-hw,-mito-0.022),s-0.10),nuc-0.09),in1=aa(b,px);
-    const fil=in1>0?meFilaments(x,y,px,dx,dy,i,j,z,b):0,lab=gLab;
+  // the myofibril whose place this is
+  const net=det(px,0.14,0.34);let k=-1,i=0,j=0,dx=0,dy=0;
+  if(net){k=mnAt(x,y);i=mnT.I[k];j=mnT.J[k];dx=x-mnT.px[k];dy=y-mnT.py[k]}
+  else{voro(x,y,MEF,0.80,3093);i=vI;j=vJ;dx=vDx;dy=vDy}
+  if(meHas(i,j)===n+2){
+    const z=meBand(F,n,x,y,i,j),far=meMean(px,z,F.t[n]);
+    if(!net){gLab=z<MEI?'I band':'A band';return far}
+    const fine=px<0.035;mnReady(F,n,k,x,y,fine);
+    const m=mnMito(k,x,y),gx=mnGx,gy=mnGy,b=mnEdge(k,m,s,nuc),in1=aa(b,px),w=det(px,0.010,0.035);let D=0,lab='';
     if(in1<1){
-      if(mito>-px){const id=(mn(i,ni)*31+mn(j,nj)*17)&1023,c=aa(mito,px),g=meReticulum(x,y,px,raw*side,along,z,0);D=mix(g,meMito(x,y,px,along,raw*side,mito,9,0.16,0,id),c);gLab=c>0.5?'Intermyofibrillar mitochondrion':'Sarcoplasm'}
-      else D=s<0.12||nuc<0.10?meSarcoplasm(x,y,px,0.35):meReticulum(x,y,px,raw*side,along,z,triad);
-      D=mix(D,fil,in1);if(in1>0.5)gLab=lab}
-    else D=fil;
-    if(w<1){D=mix(mix(MEMEAN,mix(MED[1],MED[2],sstep(MEI-0.3,MEI+0.3,z)),det(px,0.30,1.6))*0.94+0.02,D,w);if(gLab!=='I band'&&gLab!=='A band')gLab=z<MEI?'I band':'A band'}
+      const c=aa(m,px),mito=c?mnCristae(k,x,y,px,m,gx,gy):0,t=fine&&c<1?mnTube(k,x,y):-9,what=mnWhat;
+      D=meSarcoplasm(x,y,px,s<0.12||nuc<0.10?0.35:meLevel(F,n,x,y,0)<MEI?0.62:0.26);lab=gLab;
+      if(!fine)D+=0.05;
+      if(t>-0.02){ // a tubule, with its membrane
+        const q=aa(t,px)*w;D=mix(D,what===2?0.46+0.10*(vnoise(x*60,y*60,3045)-0.5):what===1?0.12:0.17,q);D+=w*0.40*line(abs(t-0.001),0.0040,px);if(t>0)lab=what===1?'T tubule':what===2?'Terminal cistern':'Sarcoplasmic reticulum'}
+      if(c){D=mix(D,mito,c);if(c>0.5)lab='Intermyofibrillar mitochondrion'}}
+    if(in1){const f=meFilaments(x,y,px,dx,dy,i,j,z,b);D=mix(D,f,in1);if(in1>0.5)lab=gLab}
+    gLab=lab;
+    if(net<1){D=mix(far,D,net);if(gLab!=='I band'&&gLab!=='A band')gLab=z<MEI?'I band':'A band'}
     return D}
-  // ----- no myofibril here: mitochondria, glycogen and fat -----
-  const next=meHas(ni,nj)===n+2?b0-0.035:9,room=mn(mn(s-0.075,nuc-0.05),next),sick=st===MYRRF;
-  D=meSarcoplasm(x,y,px,sick?0.50:0.40);
-  let best=-9,kind=0,id=0,A=0,B=0,U=0,V=0,fat=false;
-  if(sick){
-    voroB(x,y,MEG,0.85,3030);const a=vI,c=vJ,ex=vDx,ey=vDy,g=vB;
-    if(meHasBig(a,c)===n+2){const o=meOval(ex,ey,a,c,3031,true)+0.05*(vnoise(x*2.3,y*2.3,3097)-0.5),z=mx(0,0.30-abs(o-g+0.03)),d=mn(o,g-0.03)-z*z/1.2;best=d;kind=MEK1[floor(h2(a,c,3036)*12)];id=(a*13+c*29)&1023;A=meLA;B=meLB;U=meU;V=meV}}
-  if(best<0.02){
-    voroB(x,y,MEW,0.80,3038);const a=vI,c=vJ,ex=vDx,ey=vDy,g=vB;
-    if(meHasSmall(a,c)===n+2){const o=meOval(ex,ey,a,c,3034,false)+0.03*(vnoise(x*4.3,y*4.3,3097)-0.5),h=mn(g-0.016,-best-0.03),z=mx(0,0.15-abs(o-h)),d=mn(o,h)-z*z/0.60;
-      if(d>best){best=d;const f=h2(a,c,3037);fat=f<(sick?0.10:F.t[n]===0?0.12:0.03);kind=sick?MEK2[floor(h2(a,c,3036)*12)]:0;id=(a*13+c*29)&1023;A=meLA;B=meLB;U=meU;V=meV}}}
-  // Neighbors press on it, but its corners stay round.
-  const round=mn(0.16,0.45*B),t=mx(0,round-abs(best-room)),d=mn(best,room)-t*t/(4*round+1e-6);
-  if(best>-5&&d>-px){
+  // ----- no myofibril here -----
+  const sick=st===MYRRF;meLoose(F,n,x,y,s,nuc,k);
+  const d=loD,kind=loKind,id=loId,A=loA,B=loB,U=loU,V=loV,fat=loFat,mx0=loX,my0=loY,c0=loC,s0=loS,o=st===MYVAC?myVacuole(x,y,mx(px,0.02),F,n):0,r=st===MYVAC?myRimV:0,clot=st===MYVAC&&myClot>0.5;
+  let D=clot?meTubulofilaments(x,y,px):o>0.5||r>0.5?meVacuole(x,y,px,o,r):meSarcoplasm(x,y,px,sick?0.50:0.40);
+  if(d>-px){
     const c=aa(d,px),lab=gLab;
     if(fat){D=mix(D,0.13+0.10*line(abs(d-0.006),0.006,px),c);gLab='Lipid droplet'}
-    else{D=mix(D,meMito(x,y,px,U,V,d,A,B,kind,id),c);if(gLab==='Mitochondrion')gLab=sick?s<4?'Abnormal mitochondrion':'Abnormal mitochondrion':'Subsarcolemmal mitochondrion'}
+    else{loX=mx0;loY=my0;loC=c0;loS=s0;D=mix(D,meMito(x,y,px,U,V,d,A,B,kind,id),c);if(gLab==='Mitochondrion')gLab=sick?'Abnormal mitochondrion':'Subsarcolemmal mitochondrion'}
     if(c<0.5)gLab=lab}
   return D
+}
+// What mnMito, mnEdge and mnTube need to know about the cell k, made on first use
+function mnReady(F,n,k,x,y,fine){
+  const T=mnT,old=T.age[k]!==cellAge,more=fine&&(old||!T.fine[k]);if(!old&&!more)return;
+  if(old)mnBuild(F,n,k);if(more)mnFine(F,n,k);mnSides(k,x,y)
+}
+// um inside the myofibril of the cell k. It gives way to a mitochondrion (m: um inside that), the cell membrane and the nuclei.
+function mnEdge(k,m,s,nuc){const b=mnInner(k),c=-m-0.020,h=mx(0,0.035-abs(b-c));return mn(mn(mn(b,c)-h*h/0.14,s-0.10),nuc-0.09)}
+// From further off: the mean of a myofibril with all that lies around it, by band and fiber type (measured; fast fibers have fewer mitochondria), and of a whole fiber
+const MEIB=[0.360,0.354,0.340],MEALL=[0.420,0.419,0.414];
+function meMean(px,z,t){const q=0.03+0.10*px;return mix(mix(MEIB[t],0.450,aa(z-MEI,2*q)),0.57,aa(0.05-z,q))}
+// The nearest of the mitochondria and droplets that lie where no myofibril stands: loD um inside it, its kind, number, axes, and the point in its own frame.
+// k: the place in the net, or -1 from far off.
+let loD=-9,loKind=0,loId=0,loA=0,loB=0,loU=0,loV=0,loFat=false,loX=0,loY=0,loC=1,loS=0;   // (loX, loY: its middle, loC, loS: its direction)
+function mePress(o,g){const z=mx(0,0.30-abs(o-g+0.03));return mn(o,g-0.03)-z*z/1.2}   // o: um inside a large one, pressed flat at the edge of its patch, g um away
+function meLoose(F,n,x,y,s,nuc,k){
+  const next=k<0?9:mnNext(n,k)-0.035,room=mn(mn(s-0.075,nuc-0.05),next),sick=F.st[n]===MYRRF;
+  let best=-9,wall=-9;loFat=false;
+  if(sick){
+    voroB(x,y,MEG,0.85,3030);const a=vI,c=vJ,ex=vDx,ey=vDy,g=vB,a2=vNI,c2=vNJ,q=0.05*(vnoise(x*2.3,y*2.3,3097)-0.5);
+    if(meHasBig(a,c)===n+2){best=mePress(meOval(ex,ey,a,c,3031,true)+q,g);loKind=MEK1[floor(h2(a,c,3036)*12)];loId=(a*13+c*29)&1023;loA=meLA;loB=meLB;loU=meU;loV=meV;loX=x-ex;loY=y-ey;loC=meC;loS=meSn}
+    if(g<0.5&&meHasBig(a2,c2)===n+2){meMid(a2,c2,MEG,0.85,3030);wall=mePress(meOval(x-meX,y-meY,a2,c2,3031,true)+q,-g)}}   // (the large one of the next patch)
+  if(best<0.02){
+    voroB(x,y,MEW,0.80,3038);const a=vI,c=vJ,ex=vDx,ey=vDy,g=vB;
+    if(meHasSmall(a,c)===n+2){const o=meOval(ex,ey,a,c,3034,false)+0.03*(vnoise(x*4.3,y*4.3,3097)-0.5),h=mn(g-0.016,-mx(best,wall)-0.03),z=mx(0,0.15-abs(o-h)),d=mn(o,h)-z*z/0.60;
+      if(d>best){best=d;const f=h2(a,c,3037);loFat=f<(sick?0.10:F.t[n]===0?0.12:0.03);loKind=sick?MEK2[floor(h2(a,c,3036)*12)]:0;loId=(a*13+c*29)&1023;loA=meLA;loB=meLB;loU=meU;loV=meV;loX=x-ex;loY=y-ey;loC=meC;loS=meSn}}}
+  // Neighbors press on it, but its corners stay round.
+  const round=mn(0.16,0.45*loB),t=mx(0,round-abs(best-room));loD=best>-5?mn(best,room)-t*t/(4*round+1e-6):-9
 }
 // From far off single organelles cannot be made out. The tones are the means of the near view (measured).
 function meFar(x,y,px,F,n,s,k){
   const st=F.st[n],gap=2*myHalf,cov=mn(1,c01(0.5-s/px)-c01(0.5-(s+gap)/px)+(s<-gap?1:0)),d=det(px,1.5,8);
-  let D=st===MYRRF?0.42+0.30*(0.55*vnoise(x/1.7,y/1.7,3100)+0.45*vnoise(x/4.1,y/4.1,3106)-0.5)*d:st===MYPHA||st===MYNEC?0.33:st===MYFAT?0.12:0.413;
-  if(px<1.6&&st!==MYFAT&&st!==MYPHA&&st!==MYNEC){const z=meBand(F,n,x,y,0,0);D+=(mix(MED[1],MED[2],sstep(MEI-0.14,MEI+0.14,z))-MEMEAN+0.12*aa(0.08-z,0.10+px))*det(px,0.30,1.6)*(st===MYRRF?0.45:0.94)}
+  let D=st===MYRRF?0.405+0.30*(0.55*vnoise(x/1.7,y/1.7,3100)+0.45*vnoise(x/4.1,y/4.1,3106)-0.5)*d:st===MYPHA||st===MYNEC?0.33:st===MYFAT?0.12:MEALL[F.t[n]];
+  if(px<2.6&&st!==MYFAT&&st!==MYPHA&&st!==MYNEC)D+=(meMean(px,meLevel(F,n,x,y,0),F.t[n])-MEALL[F.t[n]])*det(px,0.6,2.6)*(st===MYRRF?0.5:1);
   gLab=st===MYRRF?'Ragged red fiber':st===MYFAT?'Adipocyte':st===MYNEC?'Necrotic muscle fiber':st===MYPHA?'Necrotic fiber with macrophages':st===MYVAC?'Fiber with rimmed vacuoles':st===MYCOX?'COX-deficient fiber':'Muscle fiber';
   if(st===MYVAC){const o=myVacuole(x,y,px,F,n);D=mix(D,0.40,myRimV);D=mix(D,0.14,o);if(o>0.5)gLab='Rimmed vacuole'}
   if(s<9||F.deep[n]){const q=aa(-meNucleus(F,n,x,y),px)*det(px,3,9);D=mix(D,0.53,q);if(q>0.5)gLab='Myonucleus'}
