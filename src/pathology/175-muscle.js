@@ -102,8 +102,8 @@ register([
         s:"Large and small fibers alike have a brown outline. Fat cells do not stain. The pattern matches polymyositis and differs from the edges seen in DM."},
       {...cox,t:"Fibers without COX",
         s:"Several fibers are blue because they lack COX, and a few of these have a dark, ragged rim. Their number exceeds what age alone explains. In polymyositis the mosaic stays brown."},
-      {id:'vacuole-em',stain:'em',t:"A rimmed vacuole on EM",x:84.447,y:71.541,w:18,pl:2,
-        s:"The clear space on H&E holds scraps of cytoplasm. Whorls of membrane, dense debris and glycogen make up its rim. Above it lies an even gray mass where the myofibrils have gone."},
+      {id:'vacuole-em',stain:'em',t:"A rimmed vacuole on EM",x:84.4368,y:71.5440,w:28,pl:2,
+        s:"The clear space on H&E holds scraps of cytoplasm. Whorls of membrane, dense debris and glycogen make up its rim. At the upper right lies an even gray mass where the myofibrils have gone."},
       {id:'tubulofilaments',stain:'em',t:"Tubulofilaments",x:84.4446,y:71.538,w:1,pl:2,
         s:"The gray mass consists of straight filaments 15 to 18 nm wide, in sheaves that cross. Each looks hollow. They support the diagnosis when the light microscopic picture is incomplete, but they are easily missed in a small sample."}
     ]},
