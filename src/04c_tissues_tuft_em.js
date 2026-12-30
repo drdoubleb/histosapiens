@@ -337,7 +337,7 @@ function emTuft(x,y,px,u,v){
       const deep=rule.felt?1.35-1.5*T.sick*(E?vnoise(s*0.55,emGi*3.1,2289):vnoise(u*0.55,v*0.55,2289))-0.12*vnoise(x*9,y*9,2289):9,t=sstep(deep-0.08,deep+0.08,-q/wall);
       D=t<1?emMembrane(x,y,px,q,wall,s,T.out?0:1):0;
       if(t>0)D=mix(D,emFibrils(x,y,px),t)}
-    else if(g>=0&&T.inn[g]&&(C< -G-0.01||C-F<0.1))if(rule.split)D=emSplit(x,y,px,E&&E.gbm,-q-wall,-cap,s,emGi,nucM);else{D=rule.felt?emFibrils(x,y,px):emDeposit(x,y,px,0.70);if(!rule.felt)gLab='Subendothelial deposit'}
+    else if(g>=0&&T.inn[g]&&(C< -G-0.01||C-F<0.1))if(rule.split)D=emSplit(x,y,px,E&&E.gbm,-q-wall,-cap,s,emGi,nucM);else if(rule.fluff)D=emFluff(x,y,px,-q-wall,-cap,s,emGi);else{D=rule.felt?emFibrils(x,y,px):emDeposit(x,y,px,0.70);if(!rule.felt)gLab='Subendothelial deposit'}
     else{
       const edge=mn(-q-wall,-cap);
       let lump=-1;

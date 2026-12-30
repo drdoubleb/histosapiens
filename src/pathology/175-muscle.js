@@ -36,13 +36,14 @@ register([
         s:"Slow fibers are dark brown and fast fibers are lighter, as in Normal. The empty patches are dying fibers and infiltrate. Select IBM to see blue fibers, which should raise doubt about polymyositis."}
     ]},
   {id:'dermatomyositis',name:'Dermatomyositis',short:'Dermatomyositis',type:'Conditions',system:'Musculoskeletal',detail:'Vastus lateralis · skin of the thigh',
-    compareGroup:'muscle',compareLabel:'DM',stains:['mxa','c5b9','mhc1'],
+    compareGroup:'muscle',compareLabel:'DM',stains:['mxa','c5b9','mhc1','em'],
     aliases:'DM inflammatory myopathy myositis perifascicular atrophy PFA MxA myxovirus resistance interferon C5b-9 membrane attack complex MAC capillary loss perivascular inflammation Gottron heliotrope holster sign shawl interface dermatitis rash muscle biopsy',
     summary:'Small fibers line the edges of the fascicles, and lymphocytes gather around the vessels between them. MxA marks the affected fibers. The skin of the same thigh shows an interface dermatitis.',
     quiz:{ask:['fascicle','atrophic-fibers','mxa'],wrong:['Rhabdomyolysis','Type II fiber atrophy'],core:true,
       history:'A 52-year-old woman finds it hard to climb stairs. She also has a new rash.',
       click:[
-        {at:'atrophic-fibers',xy:[85.2657,71.3453],find:'a perifascicular atrophic fiber',parts:['Perifascicular atrophic fiber'],clue:'Look at the small fibers along the edge of a bundle.',core:true}]},
+        {at:'atrophic-fibers',xy:[85.2657,71.3453],find:'a perifascicular atrophic fiber',parts:['Perifascicular atrophic fiber'],clue:'Look at the small fibers along the edge of a bundle.',core:true},
+        {at:'capillary-em',xy:[88.57983,73.22709],find:'the tubuloreticular inclusion',parts:['Tubuloreticular inclusion'],clue:'Look in the wall of the capillary for an oval patch with a fine, netlike texture.'}]},
     stops:[
       {...section,t:"Muscle cut across",
         s:"A purple rim runs along the edges of many fascicles. The septa between them are pale and loose, with dark clusters around the vessels. The centers of the fascicles look normal."},
@@ -58,6 +59,10 @@ register([
         s:"Thin brown rings mark complement on the walls of capillaries. Switch to H&E and Normal to compare their number. Few remain at the edge of the fascicle, and those are dilated."},
       {...mhc1,t:"MHC class I at the edges",
         s:"The stain is strongest in the small fibers beside the septa and fades toward the center. In polymyositis and IBM every fiber is outlined."},
+      {id:'capillary-em',stain:'em',t:"A capillary on EM",x:88.5774,y:73.2261,w:12,pl:2,
+        s:"The endothelium is swollen and narrows the lumen. A dark patch with a fine texture lies in the wall just below the nucleus. Select Normal to see the same capillary with a thin wall."},
+      {id:'tubuloreticular-inclusion',stain:'em',t:"Tubuloreticular inclusion",x:88.5798,y:73.2271,w:2,pl:2,
+        s:"The patch is a knot of fine, branching tubules in the endothelial cell. Type I interferon induces it, as it does MxA. The same inclusion occurs in lupus and in some viral infections."},
       {id:'microinfarct',t:"A patch of dying fibers",site:"Microinfarct",x:86.62,y:72.92,w:700,pl:2,
         s:"Pale, glassy and macrophage-filled fibers lie together on both sides of a septum. A group of neighboring fibers at a similar stage suggests that a small vessel supplying them has closed."},
       {id:'punched-out-vacuoles',t:"Punched-out vacuoles",x:82.758,y:73.932,w:220,pl:2,
@@ -68,13 +73,14 @@ register([
         s:"Clear spaces open in the basal row of the epidermis, and a few cells have shrunk into bright pink bodies. The papillary dermis beneath is pale and edematous."}
     ]},
   {id:'ibm',name:'Inclusion body myositis',short:'Inclusion body myositis',type:'Conditions',system:'Musculoskeletal',detail:'Vastus lateralis',
-    compareGroup:'muscle',compareLabel:'IBM',stains:['gomori','p62','cd8','mhc1','cox-sdh'],
+    compareGroup:'muscle',compareLabel:'IBM',stains:['gomori','p62','cd8','mhc1','cox-sdh','em'],
     aliases:'IBM sIBM sporadic inclusion body myositis inflammatory myopathy rimmed vacuoles p62 TDP-43 protein aggregates quadriceps finger flexors COX-negative fibers CD8 muscle biopsy',
     summary:'The T cells behave as in polymyositis, but fibers also contain rimmed vacuoles and protein aggregates, and some have lost COX. It typically weakens the quadriceps and finger flexors after the age of 45 and responds poorly to immunosuppression.',
     quiz:{ask:['rimmed-vacuole','trichrome'],wrong:['Rhabdomyolysis','Type II fiber atrophy'],core:true,
       history:'A 69-year-old man has slowly become weaker over five years. He often falls and has trouble gripping.',
       click:[
-        {at:'rimmed-vacuole',xy:[84.4539,71.5559],find:'a rimmed vacuole',w:260,clue:'Look for a clear space with a granular purple border inside a fiber.',core:true}]},
+        {at:'rimmed-vacuole',xy:[84.4539,71.5559],find:'a rimmed vacuole',w:260,clue:'Look for a clear space with a granular purple border inside a fiber.',core:true},
+        {at:'vacuole-em',xy:[84.4446,71.538],find:'a mass of tubulofilaments',parts:['Tubulofilaments'],clue:'Look beside the vacuole for an even gray area without myofibrils.'}]},
     stops:[
       {...section,t:"Muscle cut across",
         s:"The foci lie where they do in polymyositis. White fat cells have replaced fibers along some septa, a sign of long-standing disease."},
@@ -95,17 +101,22 @@ register([
       {...mhc1,t:"MHC class I on every fiber",
         s:"Large and small fibers alike have a brown outline. Fat cells do not stain. The pattern matches polymyositis and differs from the edges seen in DM."},
       {...cox,t:"Fibers without COX",
-        s:"Several fibers are blue because they lack COX, and a few of these have a dark, ragged rim. Their number exceeds what age alone explains. In polymyositis the mosaic stays brown."}
+        s:"Several fibers are blue because they lack COX, and a few of these have a dark, ragged rim. Their number exceeds what age alone explains. In polymyositis the mosaic stays brown."},
+      {id:'vacuole-em',stain:'em',t:"A rimmed vacuole on EM",x:84.447,y:71.541,w:18,pl:2,
+        s:"The clear space on H&E holds scraps of cytoplasm. Whorls of membrane, dense debris and glycogen make up its rim. Above it lies an even gray mass where the myofibrils have gone."},
+      {id:'tubulofilaments',stain:'em',t:"Tubulofilaments",x:84.4446,y:71.538,w:1,pl:2,
+        s:"The gray mass consists of straight filaments 15 to 18 nm wide, in sheaves that cross. Each looks hollow. They support the diagnosis when the light microscopic picture is incomplete, but they are easily missed in a small sample."}
     ]},
   {id:'mitochondrial-myopathy',name:'Mitochondrial myopathy',short:'Mitochondrial myopathy',type:'Conditions',system:'Musculoskeletal',detail:'Ragged red fibers',
-    compareGroup:'muscle',compareLabel:'Mito',stains:['gomori','cox-sdh'],
+    compareGroup:'muscle',compareLabel:'Mito',stains:['gomori','cox-sdh','em'],
     aliases:'ragged red fibers RRF ragged red fibres MERRF myoclonic epilepsy MELAS CPEO Kearns-Sayre KSS mitochondrial disease mtDNA deletion COX-negative ragged blue fibers Gomori trichrome SDH muscle biopsy',
     summary:'Ragged red fibers are packed with abnormal mitochondria. They stain red on trichrome and, when COX is missing, blue on COX–SDH. The pattern shown here occurs in MERRF and in disorders with deletions of mitochondrial DNA.',
     quiz:{clue:'Thick red crescents lie beneath the membrane of this fiber. Red strands run inward between its myofibrils.',
       ask:['ragged-red-fiber','trichrome','cox-sdh'],wrong:['Rhabdomyolysis','Type II fiber atrophy'],core:true,
       history:'A 33-year-old woman has drooping eyelids and tires quickly when she exercises.',
       click:[
-        {at:'trichrome',xy:[84.5706,71.5412],find:'a ragged red fiber',parts:['Ragged red fiber','Subsarcolemmal mitochondria'],clue:'Look for a fiber with an irregular red edge.',core:true}]},
+        {at:'trichrome',xy:[84.5706,71.5412],find:'a ragged red fiber',parts:['Ragged red fiber','Subsarcolemmal mitochondria'],clue:'Look for a fiber with an irregular red edge.',core:true},
+        {at:'parking-lot',xy:[84.5672,71.6462],find:'a paracrystalline inclusion',parts:['Paracrystalline inclusion'],clue:'Look inside the largest mitochondrion for dark, striped blocks in rows.',core:true}]},
     stops:[
       {...section,t:"Muscle cut across",
         s:"At this power the muscle looks normal. The fascicles keep their size and there is no infiltrate. Go closer, or change the stain, to find the abnormal fibers."},
@@ -120,7 +131,13 @@ register([
       {...cox,t:"Blue fibers on COX–SDH",
         s:"Mitochondrial DNA encodes part of COX, but none of SDH. Fibers with too much mutant DNA therefore lose the brown reaction and keep the blue one. Most of the ragged fibers are dark blue."},
       {id:'cox-deficient-fibers',stain:'cox-sdh',t:"COX loss without a ragged rim",x:84.46,y:71.31,w:300,pl:2,
-        s:"Some pale blue fibers have an even texture and no thick rim. They have lost COX and look normal on H&E. A few such fibers can occur with age."}
+        s:"Some pale blue fibers have an even texture and no thick rim. They have lost COX and look normal on H&E. A few such fibers can occur with age."},
+      {id:'ragged-fiber-em',stain:'em',t:"The same fiber on EM",x:84.574,y:71.606,w:110,pl:2,
+        s:"Myofibrils remain in islands. Small dark bodies fill the crescents beneath the membrane and the strands between the islands, just where the trichrome is red. Select Normal to see the whole fiber filled with myofibrils."},
+      {id:'crescent-em',stain:'em',t:"Inside a crescent",x:84.569,y:71.644,w:14,pl:2,
+        s:"The crescent is a heap of mitochondria. They are of every size, and the largest are wider than a myofibril. White droplets of fat lie among them, and the membrane of the fiber runs below."},
+      {id:'parking-lot',stain:'em',t:"Parking-lot inclusions",x:84.5675,y:71.6458,w:4,pl:2,
+        s:"Rows of dark blocks lie between the cristae of the large mitochondrion, like cars in a parking lot. They are crystals, largely of mitochondrial creatine kinase. Its neighbors have cristae in rings, in polygons or hardly any."}
     ]},
   {id:'dmd',name:'Duchenne muscular dystrophy',short:'Duchenne dystrophy',type:'Conditions',system:'Musculoskeletal',detail:'Dystrophin loss',
     compareGroup:'muscle',compareLabel:'DMD',stains:['dystrophin','spectrin'],

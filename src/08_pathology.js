@@ -18,7 +18,7 @@ function stainLibrary(){
     ['c3',{dark:true,name:'C3',label:'C3 IF',title:'Immunofluorescence for complement C3',
       scope:'Deposits in the glomeruli glow. A normal glomerulus stays dark.'}],
     ['em',{reveals:true,name:'EM',title:'Transmission electron microscopy',
-      scope:'Modeled in the glomeruli. Zoom in to see the capillary wall. Other tissue stays as gray as the light microscope shows it.'}],
+      scope:'Modeled in the glomeruli and in thigh muscle cut across. Zoom in for the detail. Other tissue stays as gray as the light microscope shows it.'}],
     // Keep the original public stain ID on shared gout links.
     ['urate',{name:'Compensated polars',label:'Polars',title:'Compensated polarized light · horizontal slow axis',
       scope:'This simulated preparation preserves crystals. Parallel to the horizontal slow axis, urate appears yellow and calcium pyrophosphate appears blue. Only these crystals show birefringence here.'}],

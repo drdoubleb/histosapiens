@@ -65,6 +65,14 @@ const SITE='http://localhost/',LIGHT=0.11,FINEST=0.0013;
     await pg.click('#prev');const back=await now(pg);assert.deepEqual([back.stain,back.at],['em','Filtration barrier']);close(back.view,first.view,0.001,'back at the stop')
   }
 
+  { // The stop in cross-cut muscle, and a comparison with a case that has no EM
+    const pg=await reader('#tour=musculoskeletal&stop=muscle-em'),first=await now(pg);
+    assert.deepEqual([first.stain,first.path,first.at],['em','','Muscle on EM']);assert.ok(first.view[2]<0.06&&/^Normal · /.test(first.title),first.title);
+    await pg.goto(SITE+'#case=mitochondrial-myopathy&finding=parking-lot');const mito=await now(pg);
+    assert.deepEqual([mito.stain,mito.path,mito.at],['em','mitochondrial-myopathy','Parking-lot inclusions']);assert.ok(mito.view[2]<0.01);
+    await pg.click('#comparison [data-compare=dmd]');const dmd=await now(pg);assert.deepEqual([dmd.stain,dmd.path],['','dmd']);assert.ok(dmd.view[2]>=LIGHT-1e-9,'light at '+dmd.view[2])
+  }
+
   { // A free view keeps its place to a nanometer, on a phone as well.
     const pg=await reader('#case=pign&finding=capillary-wall');
     const box=await pg.locator('#view').boundingBox();
@@ -103,5 +111,5 @@ const SITE='http://localhost/',LIGHT=0.11,FINEST=0.0013;
   }
   await b.close();
   assert.deepEqual(errors,[]);
-  console.log('Electron microscopy on the page: scale and buttons, a stop in normal tissue, eight diagnoses at one wall, links to a nanometer, a question and a list passed.')
+  console.log('Electron microscopy on the page: scale and buttons, a stop in normal tissue, eight diagnoses at one wall, muscle and a case without EM, links to a nanometer, a question and a list passed.')
 })().catch(e=>{console.error(e);process.exit(1)});

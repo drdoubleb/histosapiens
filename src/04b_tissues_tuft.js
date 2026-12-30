@@ -239,7 +239,7 @@ function listCells(T,more){
 }
 const TFE=0.188,TFH=0.088,TFR=0.02,TFM0=[0.092,0.056,0,0,0];   // the tuft from far off, the mean of the near view, and what it takes up of each renal stain
 // The layer under the endothelium of capillary g. A split wall closes again in places.
-function tuftInner(T,u,v,g){const t=T.inn[g];return t?t*(tfRule.split?0.16+1.34*sstep(0.22,0.66,vnoise(u*0.12+g*2.3,v*0.12,2434)):1+0.55*sin(0.23*u+0.31*v+g)):0}
+function tuftInner(T,u,v,g){const t=T.inn[g];return t?t*(tfRule.split||tfRule.pale?0.16+1.34*sstep(0.22,0.66,vnoise(u*0.12+g*2.3,v*0.12,2434)):1+0.55*sin(0.23*u+0.31*v+g)):0}
 // The two to four linked lobes of a neutrophil's nucleus, cut through. z: a number of its own.
 function pmnNucleus(dx,dy,z,px){
   const n=2+((z>>>4)%3),t=(z&255)/255*TAU,step=n>3?1.35:n>2?1.62:1.9,bend=1.25+0.9*((z>>>9)&7)/7;let d=-9;
@@ -297,7 +297,7 @@ function tuftLoops(x,y,px,r,pole,u,v){
     part=open>0.5?'Glomerular capillary':inside>0.5?C< -0.02?'Glomerular capillary wall':'Mesangium':'Urinary space';
   if(sick){
     e+=stalk*(scar?0.17:tfRule.matrix)*(1-0.4*ring);if(scar&&stalk>0.5)part=tfRule.names.scar;
-    if(dep){e+=dep*((tfRule.split?0.36:0.62)+0.1*mes)+0.26*twin;if(dep>0.5)part=tfRule.names.inn}
+    if(dep){e+=dep*((tfRule.split?0.36:tfRule.pale||0.62)+0.1*mes)+0.26*twin;if(dep>0.5)part=tfRule.names.inn}
     if(solid){
       const c=what===FILL.foam?0.24+0.16*speck(x*0.9,y*0.9):what===FILL.hyaline?1.02+0.06*mes:0.72+0.12*mes+0.12*fine;
       e+=solid*c;h2o+=solid*(what===FILL.hyaline?0.03:0.07);
@@ -313,7 +313,7 @@ function tuftLoops(x,y,px,r,pole,u,v){
     const c=aa(cr,px+0.5)*(1-inside),b=(crN2-crN1)*0.5+0.35*mes,body=aa(mn(b+0.5-2.1*sstep(0.50,0.80,vnoise(x*0.085,y*0.085,2425)),8.4-crN1),px+0.5);
     e=mix(e,mix(0.045,0.37+0.09*mes+0.07*fine-0.07*line(mx(0,b),0.35,px+0.3)+0.10*sstep(3.6,2.2,crN1),body),c);h2o=mix(h2o,0.06*body,c);
     if(c>0.5)part=tfRule.names.crescent}
-  if(fib){e=mix(e,0.93+0.16*mes+0.20*(vnoise(x*0.9+0.5*y,y*0.35,2435)-0.5)+0.12*fine,fib);h2o*=1-0.7*fib;red=0.10*fib;if(fib>0.5)part=tfRule.names.fibrin}
+  if(fib){const k=tfRule.pale?1.14:1;e=mix(e,k*0.93+0.16*mes+0.20*(vnoise(x*0.9+0.5*y,y*0.35,2435)-0.5)+0.12*fine,fib);h2o*=1-0.7*fib;red=(k>1?0.21:0.10)*fib;if(fib>0.5)part=tfRule.names.fibrin}
   if(a>=0&&b>=0&&a<T.m&&b<T.m)for(let p=near.at[k];p<near.at[k+1];p++){
     const c0=near.list[p],q=c0*TFC,dx=u-Q[q],dy=v-Q[q+1],kind=Q[q+6];
     if(kind===3){
@@ -350,7 +350,7 @@ function tuftLoops(x,y,px,r,pole,u,v){
       const skin=line(abs(tfF+0.5*T.gbm),0.17+0.5*T.gbm,px+0.18)*(1-gap),tube=line(abs(C+0.1),0.2,px+0.3)*0.45,black=renalStain===2;
       m=mx(inkShare(mx(skin,tube),black?2.75:1.45),stalk*(ring?black?0.44+0.26*ring+0.06*mes:0.60+0.24*ring+0.05*mes:(black?sick?0.46:0.38:sick?0.70:0.60)+0.13*mes+0.1*fine));
       if(solid)m=mx(m,solid*(what===FILL.foam?0.08:what===FILL.fibrin?black?0.03:0.30:what===FILL.hyaline?black?0.12:0.8:0.85+0.1*mes));
-      if(dep)m=mx(m,dep*(black?tfRule.split?0.05:0.10:tfRule.split?0.20:0.62));
+      if(dep)m=mx(m,dep*(tfRule.pale?0.05:black?tfRule.split?0.05:0.10:tfRule.split?0.20:0.62));
       if(twin)m=mx(m,inkShare(twin,black?2.75:1.45));
       if(fib)m=mx(m,fib*(black?0.02:0.28));
       if(sick&&tfRule.silver)m=tfRule.silver(x,y,px,u,v,m,T);

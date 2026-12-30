@@ -332,6 +332,7 @@ let oMyo=0;                      // for the trichrome, the share of the point th
 function myoSection(x,y,px,d,o){
   const g=myIn(x,y,-1000*d);oMyo=0;myHere=0;
   if(g<0){myPerimysium(x,y,px,g);return}
+  if(stainMode==='em'){myoEm(x,y,px,g);return}
   if(myMode===MYDM&&px<12)myHere=myLoad(x,y);
   myFarTone(x,y,px,g);
   if(px>=MYFAR){gLab='Muscle fascicle';mySettle(1);return}

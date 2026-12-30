@@ -426,9 +426,9 @@ const markers={
   'global-ischemia':/Global ischemia · |Eosinophilic (?:neuron|Purkinje cell)/,
   'bacterial-meningitis':/Bacterial meningitis · |Neutrophil|Diplococci/,
   polymyositis:/Endomysial lymphocyte|Macrophage|Invaded muscle fiber|Regenerating muscle fiber/,
-  dermatomyositis:/Perivascular lymphocyte|Perifascicular atrophic fiber|Necrotic fiber|Punched-out vacuole|Interface dermatitis/,
-  ibm:/[Rr]immed vacuole|Angular atrophic fiber|Invaded muscle fiber|Endomysial lymphocyte|COX-deficient fiber/,
-  'mitochondrial-myopathy':/Ragged red fiber|Subsarcolemmal mitochondria|COX-deficient fiber/,
+  dermatomyositis:/Perivascular lymphocyte|Perifascicular atrophic fiber|Necrotic fiber|Punched-out vacuole|Interface dermatitis|Tubuloreticular inclusion/,
+  ibm:/[Rr]immed vacuole|Angular atrophic fiber|Invaded muscle fiber|Endomysial lymphocyte|COX-deficient fiber|Tubulofilaments/,
+  'mitochondrial-myopathy':/Ragged red fiber|Subsarcolemmal mitochondria$|COX-deficient fiber|Abnormal mitochondrion|Paracrystalline inclusion/,
   dmd:/Endomysial fibrosis|Regenerating muscle fiber|Necrotic fiber|Hypercontracted fiber|Revertant fiber/,
   'neurogenic-atrophy':/Angular atrophic fiber|Nuclear clump|Target fiber|Degenerated corticospinal tract|loss of motor neurons|Bunina body/,
   celiac:/Celiac disease · /,alzheimers:/Alzheimer · /,oa:/Osteoarthritis · /,ra:/RA · /,psoriasis:/(Psoriasis|PsA) · /,eczema:/Eczema · /,
@@ -679,6 +679,8 @@ const findings=new Map([
   ['ibm/angular-fibers','Angular atrophic fiber'],['ibm/cox-sdh','COX-deficient fiber'],
   ['mitochondrial-myopathy/ragged-fibers','Subsarcolemmal mitochondria'],['mitochondrial-myopathy/ragged-red-fiber','Ragged red fiber'],
   ['mitochondrial-myopathy/cox-deficient-fibers','COX-deficient fiber'],
+  ['mitochondrial-myopathy/ragged-fiber-em','Abnormal mitochondrion'],['mitochondrial-myopathy/crescent-em','Abnormal mitochondrion'],['mitochondrial-myopathy/parking-lot','Paracrystalline inclusion'],
+  ['ibm/vacuole-em','Tubulofilaments'],['ibm/tubulofilaments','Tubulofilaments'],['dermatomyositis/capillary-em','Tubuloreticular inclusion'],['dermatomyositis/tubuloreticular-inclusion','Tubuloreticular inclusion'],
   ['dmd/fibrosis','Endomysial fibrosis'],['dmd/regenerating-group','Regenerating muscle fiber'],['dmd/necrotic-group','Necrotic fiber with macrophages'],
   ['dmd/hypercontracted-fiber','Hypercontracted fiber'],['dmd/revertant-fibers','Revertant fiber'],['dmd/spectrin','Necrotic fiber with macrophages'],
   ['neurogenic-atrophy/atrophic-group','Angular atrophic fiber'],['neurogenic-atrophy/nuclear-clumps','Nuclear clump'],['neurogenic-atrophy/target-fibers','Target fiber'],
@@ -690,6 +692,9 @@ const findings=new Map([
   ['mpgn/capillary-loops','Double contour'],['crescentic/glomerulus','Cellular crescent'],['crescentic/crescent','Fibrinoid necrosis'],['crescentic/red-cell-casts','Red cell cast'],
   ...['subcapsular-scars','scar','sclerosed-glomerulus'].map(id=>['nephrosclerosis/'+id,'Globally sclerosed glomerulus']),
   ['nephrosclerosis/ischemic-glomerulus','Wrinkled basement membrane'],['nephrosclerosis/afferent-arteriole','Hyalinosis of the arteriole'],['nephrosclerosis/arcuate-artery','thickened intima'],
+  ...['flea-bitten','hemorrhage'].map(id=>['malignant-hypertension/'+id,'Red cell cast']),...['onion-skin','onion-skin-silver'].map(id=>['malignant-hypertension/'+id,'onion-skin intima']),
+  ['malignant-hypertension/arcuate-artery','mucoid intima'],['malignant-hypertension/afferent-arteriole','Fibrinoid necrosis'],['malignant-hypertension/glomerulus','Fibrin thrombus'],
+  ['malignant-hypertension/ischemic-glomerulus','Wrinkled basement membrane'],['malignant-hypertension/capillary-wall','Subendothelial widening'],
   ...['boxcar-nuclei','wide-fibers'].map(id=>['hypertensive-heart/'+id,'Enlarged cardiomyocyte nucleus']),['hypertensive-heart/interstitial-fibrosis','Interstitial fibrosis'],
   ['hypertensive-brain/deep-hemorrhage','red cells'],['hypertensive-brain/clot-edge','compressed, swollen tissue'],['hypertensive-brain/hyaline-arteriole','Hyaline arteriolosclerosis'],
   ['hypertensive-brain/lacune','cavity'],['hypertensive-brain/lacune-wall','glial scar'],
@@ -802,16 +807,20 @@ const probes=new Map([
   ['dermatomyositis/holster-sign',[170.7889,1060.1639]],
   ['ibm/muscle-section',[84.7423,71.3697]],['ibm/fascicle',[84.7179,71.3638]],['ibm/trichrome',[84.5695,71.4201]],['ibm/p62',[85.7412,71.4922]],
   ['ibm/angular-fibers',[84.7344,71.5628]],['ibm/mhc1',[84.7495,71.3538]],['ibm/cox-sdh',[84.7852,71.6614]],
+  ['mitochondrial-myopathy/ragged-fiber-em',[84.5670,71.6464]],['mitochondrial-myopathy/crescent-em',[84.5670,71.6464]],['mitochondrial-myopathy/parking-lot',[84.5672,71.6462]],
+  ['ibm/vacuole-em',[84.4446,71.538]],['ibm/tubulofilaments',[84.4446,71.538]],['dermatomyositis/capillary-em',[88.57983,73.22709]],['dermatomyositis/tubuloreticular-inclusion',[88.57983,73.22709]],
   ['mitochondrial-myopathy/muscle-section',[84.7357,71.35]],['mitochondrial-myopathy/fascicle',[84.7337,71.3529]],['mitochondrial-myopathy/trichrome',[84.5579,71.5075]],
   ['dmd/fibrosis',[84.4352,71.5514]],['dmd/necrotic-group',[87.6684,72.1104]],['dmd/dystrophin',[85.0656,71.1425]],['dmd/spectrin',[85.0656,71.1425]],['dmd/revertant-fibers',[85.6116,70.44]],
   ['neurogenic-atrophy/muscle-section',[84.7088,71.2859]],['neurogenic-atrophy/fascicle',[84.7079,71.289]],['neurogenic-atrophy/atrophic-group',[85.1928,71.4231]],
   ['neurogenic-atrophy/nuclear-clumps',[85.7225,69.298]],['neurogenic-atrophy/fiber-type-grouping',[84.6935,71.2877]],['neurogenic-atrophy/bunina-body',[43.557,73.4517]],
   ['neurogenic-atrophy/corticospinal-tracts',[62.4,49.85]],['neurogenic-atrophy/pyramids',[23.9,56.5]],
-  ['mpgn/capillary-loops',[-100.4368,752.088]],['crescentic/glomerulus',[-100.4214,752.2142]],['crescentic/crescent',[-100.3725,752.1995]],['crescentic/red-cell-casts',[-100.6503,752.223]],
+  ['mpgn/capillary-loops',[-100.4368,752.088]],['crescentic/glomerulus',[-100.4214,752.2142]],['crescentic/crescent',[-100.3725,752.1995]],['crescentic/red-cell-casts',[-100.5401,752.2763]],
   ['nephrosclerosis/sclerosed-glomerulus',[-107.8362,751.3398]],['nephrosclerosis/ischemic-glomerulus',[-109.3983,762.9208]],
   ['hypertensive-heart/wide-fibers',[73.279,485.8727]],['hypertensive-heart/interstitial-fibrosis',[73.5242,485.7725]],
   ['hypertensive-brain/clot-edge',[-21.4564,77.4879]],['hypertensive-brain/lacune-wall',[30.085,78.6583]],
   // The combined condition shows some of the same fields.
+  ...Object.entries({'flea-bitten':[-106.6554,757.9474],hemorrhage:[-108.0569,755.8635],'onion-skin':[-101.8055,752.3925],'onion-skin-silver':[-101.8055,752.3925],'arcuate-artery':[-99.545,734.34],
+    'afferent-arteriole':[-100.2731,752.1833],glomerulus:[-100.4065,752.2259],'ischemic-glomerulus':[-109.3764,762.9421],'capillary-wall':[-100.4313,752.0979]}).map(([at,xy])=>['malignant-hypertension/'+at,xy]),
   ...[['nephrosclerosis','subcapsular-scars',[-107.8655,757.6915]],['nephrosclerosis','scar',[-107.8655,757.6915]],['nephrosclerosis','afferent-arteriole',[-100.277,752.1702]],
     ['nephrosclerosis','arcuate-artery',[-99.5145,734.3055]],['hypertensive-heart','thick-wall',[64.5,472]],['hypertensive-heart','boxcar-nuclei',[75.7068,499.8842]],
     ['hypertensive-brain','hyaline-arteriole',[34.553,73.178]]].flatMap(([id,at,xy])=>[[id+'/'+at,xy],['hypertension/'+at,xy]]),
@@ -842,7 +851,8 @@ const probes=new Map([
 ]);
 // Some findings appear on one stain alone. Look for them there.
 const stainOnly=new Set(['dlb/hippocampus','dlb/ca2-neurites','mcd/loops-em','mcd/capillary-wall','mcd/mesangium-em',
-  'lupus/subendothelial-deposits','lupus/tubuloreticular-inclusion','amyloid/amyloid-fibrils','myeloma-al/amyloid-fibrils']);
+  'lupus/subendothelial-deposits','lupus/tubuloreticular-inclusion','amyloid/amyloid-fibrils','myeloma-al/amyloid-fibrils',
+  ...['ragged-fiber-em','crescent-em','parking-lot'].map(id=>'mitochondrial-myopathy/'+id),'ibm/vacuole-em','ibm/tubulofilaments','dermatomyositis/capillary-em','dermatomyositis/tubuloreticular-inclusion']);
 const N=24;
 let fields=0,tiles=0;
 for(const c of selected){
@@ -897,17 +907,17 @@ for(const c of selected){
         c.id==='psn'&&st.id==='edge'||
         // Minimal change disease earns its name on every light microscopic stain.
         c.id==='mcd'&&st.stain!=='em';
-      const marker=!target&&markers[member||c.id];
+      // A field for the electron microscope is read at its own scale.
+      const marker=!target&&markers[member||c.id],near=st.stain==='em'&&stainOnly.has(c.id+'/'+st.id)?st.w/900:0.25;
       if(marker)for(const id of [c.id,'']){
         E.setPathology(id);
-        // A field for the electron microscope is read at its own scale.
-        const q=E.identify(x,y,st.stain==='em'&&stainOnly.has(c.id+'/'+st.id)?st.w/900:0.25);
+        const q=E.identify(x,y,near);
         assert.equal(marker.test(q.organ+' '+q.part),!!id&&!spared,tag+' '+q.organ+' / '+q.part)
       }
       const expectedPart=findings.get((member||c.id)+'/'+st.id)??findings.get(st.t);
       if(expectedPart){
         E.setPathology(c.id);
-        assert.ok(E.identify(x,y,0.25).part.endsWith(expectedPart),tag+' expected '+expectedPart)
+        assert.ok(E.identify(x,y,near).part.endsWith(expectedPart),tag+' expected '+expectedPart)
       }
       const render=(px,id)=>{
         E.setPathology(id);

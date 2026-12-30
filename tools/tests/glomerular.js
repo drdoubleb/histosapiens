@@ -175,7 +175,10 @@ const FOOT=/^(?:Podocyte.*|Filtration slit|Slit diaphragm)$/;
   const hit=tufts.filter(t=>t.hit).length;assert(tufts.length>=10&&hit>0.6*tufts.length&&hit<tufts.length,'crescents in '+hit+' of '+tufts.length);
   const field=[];for(let j=0;j<110;j++)for(let i=0;i<110;i++)field.push([-100760+i*4,752200+j*4]);
   const cast=share(read('crescentic','',0.5,field),'Red cell cast');assert(cast>0.008&&cast<0.09,'red cell casts '+cast);
-  assert.equal(share(read('','',0.5,field),'Red cell cast'),0)
+  assert.equal(share(read('','',0.5,field),'Red cell cast'),0);
+  // Most casts are solid: nearly every point of the plug is red, with no clear spaces between the cells.
+  const plug=[];for(let j=-6;j<=6;j++)for(let i=-6;i<=6;i++)if(i*i+j*j<=36)plug.push([-100540+i*2,752276+j*2]);
+  const red=read('crescentic','',0.25,plug).filter(q=>q.part==='Red cell cast'&&q.rgb[0]>200&&q.rgb[1]<95).length/plug.length;assert(red>0.95,'a solid cast '+red)
 }
 
 // ---- special findings under the electron microscope ----

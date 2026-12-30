@@ -186,6 +186,29 @@ const TUFT_RULES={
       tuftSettle(S,T.R*0.95,T.flat,T.pole,9,3.2)},
     part:p=>p==='Glomerular capillary wall'?'Wrinkled basement membrane':p,
     glow:()=>0},
+  // Clots in the loops next to the hilum, or a tuft that has collapsed behind closed vessels (08mht.js). The endothelium has lifted off the membrane.
+  'malignant-hypertension':{
+    matrix:0.02,vessels:'necrosis',pale:0.17,em:{fluff:true},names:{inn:'Subendothelial widening',fibrin:'Fibrin thrombus'},
+    far(i,j){const k=mhTuft(i,j);return k?k===1?[0.24,0.105,0.005,'Ischemic glomerulus']:[0.27,0.10,0.03,'Glomerulus with thrombi']:null},mark:[0.112,0.070,0,0,0],
+    lay(T,S,D){
+      const k=mhTuft(T.i,T.j);if(!k)return;
+      T.sick=1;T.gbm=0.38;T.wave=k===1?0.34:0.20;T.tight=1.3;
+      const hub=T.pole?T.R-26:0.42*T.R,by=[],lob=1+floor(D()*5);for(let l=0;l<9;l++)by.push(k===1?0.74+0.18*D():0.95+0.05*D());
+      for(const q of S){
+        const near=hyp(q.x-hub,q.y),z=D(),f=D();
+        if(!q.held){const s=by[q.l];q.x=hub+(q.x-hub)*s;q.y*=s;q.r*=q.mes?1:k===1?0.72+0.2*D():0.90;q.a*=1.4;q.b*=1.3}
+        if(q.mes)continue;
+        if(z<0.80)q.inn=0.30+1.05*f;
+        if(k===2&&(near<33||q.l===lob)&&D()<(near<33?0.90:0.62))q.fill=FILL.fibrin}
+      if(tuftShown(T)){ // the wall of the guided field
+        let b=null,d=1e9;for(const q of S)if(!q.mes){const e=hyp(q.x+68.8,q.y+35.5);if(e<d){d=e;b=q}}
+        b.inn=1.15;b.fill=0}
+      for(let a=0;a<S.length;a++){const b=S[a].with;if(b>a){S[b].fill=S[a].fill;S[b].inn=S[a].inn}}
+      tuftSettle(S,T.R*(k===1?0.97:1),T.flat,T.pole,12,2)},
+    // Little blood reaches the loops.
+    loop(T,D,x,y,r,g,add,free){return D()<0.62},
+    part:p=>p==='Glomerular capillary wall'?'Wrinkled basement membrane':p,
+    glow:()=>0},
   lupus:{
     matrix:0.04,em:{lumps:0.75,tubules:true},names:{inn:'Wire loop',hyaline:'Hyaline pseudothrombus',pmn:'Endocapillary hypercellularity',mono:'Endocapillary hypercellularity'},
     spared:(i,j)=>h2(i,j,1931)>=0.84,
