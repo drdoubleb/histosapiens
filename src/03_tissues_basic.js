@@ -205,6 +205,7 @@ const MSW=54,MSD=430;            // um: the width of a fibre, and how far the pu
 let musN=0,musH=0,musK=0;           // the nearest septum: um from its middle, half its width here, and the border it lies on
 let musPlain=0;                  // 1 for the small interwoven bundles of the tongue, which have their perimysium round them and no septa within
 let musLo=-1e9,musHi=1e9;        // where the fibre at hand ends, along it, for a caller that ends it: no nucleus is drawn across an end
+let musAsk=0;                    // set beside the end of an upright muscle, to um of the slide per um across its fibres: no nucleus is sliced there
 const musV=new Float64Array(6),musA=new Float64Array(6),musR=new Float64Array(6),musS=new Float64Array(6),musB=new Int32Array(6);
 // The place across the fibres, in units of um in which they are all evenly wide: border k lies at muscleEdge(k). fine: whether that place is
 // wanted, or only the septum. far: leave out the narrow septa, which are too thin to see.
@@ -292,7 +293,8 @@ function muscle(x,y,px,cx,sx){ // skeletal muscle, fibres along (cx,sx)
     const tint=h2(i,1,25)-0.5;
     E*=1+0.07*tint*d;
     if(px<6){const w=det(px,2.5,6),Ls=95,q=u/Ls+h2(edge,n<0?3:2,26),j=floor(q);
-      let hn=0;if(h2(j,edge*2+(n<0?1:0),27)<0.62){const u0=(q-j-0.5-(h2(j,edge,28)-0.5)*0.5)*Ls;if(u-u0-8>musLo&&u-u0+8<musHi)hn=nucl(u0,de-2.6,7.5,1.5,1,0,px,1.8,0.25)}
+      let hn=0;if(h2(j,edge*2+(n<0?1:0),27)<0.62){const u0=(q-j-0.5-(h2(j,edge,28)-0.5)*0.5)*Ls;if(u-u0-8>musLo&&u-u0+8<musHi){hn=nucl(u0,de-2.6,7.5,1.5,1,0,px,1.8,0.25);
+        if(musAsk&&px<CELL_PX&&(hn>0||cellTry)&&!cellAsk(edge,2*j+(n<0?1:0),29,(n<0?n+2.6:n-2.6)*musAsk,u0,7.5,1.5,0,1,true))hn=0}}
       if(limb&&px<1.5){if(hn>0.8)gLab='Peripheral myonucleus';else if(de<0.9)gLab='Endomysium'}
       H=mix(H,hn,w)}
     if(px<0.9)E*=1+0.102*sin(u*TAU/2.3*(1+0.045*tint))*det(px,0.35,0.9)*aa(de-2,px);
@@ -1776,6 +1778,12 @@ function wallLayers(x,y,px,dep,X,Y,acral,sh,sk,ft,deep,fw){ // dermis | subcutis
 }
 let fbC=1,fbS=0;
 function fibLp(s,g){return g+16*vnoise(s/130,g/70,911)+3.5*vnoise(s/24,g/24,912)}
+// A tissue can see to it that each fibroblast of such collagen, or of a septum in fat, is whole or absent whatever lies beside it. fibAlong tells which way
+// the layers lie: s grows along (tx,ty) on the slide, and g to the side (ty,-tx) if n is 1, away from it if n is -1. Set fibN to 0 again afterwards. It is
+// also cleared for each new point.
+let fibN=0,fibX=0,fibY=1;
+let fibFit=false;   // set in a layer hardly wider than a nucleus, along with cgUp and cgLow: one that lies across its border moves in instead of being left out
+function fibAlong(n,tx,ty){fibN=n;fibX=tx;fibY=ty}
 function fibroL(s,g,px,amt,few=1){ // collagen that runs parallel to a surface, in layer coordinates (s along it, g depth below it). few: the share of its fibroblasts
   let E=px>4?fibFar(px,amt,0.0112,0.0023,0.0083):amt,H=FIBH;
   if(px>8&&px<390)E*=1+0.135*sstep(8,20,px)*lowGrain(s*0.22,g);
@@ -1783,7 +1791,10 @@ function fibroL(s,g,px,amt,few=1){ // collagen that runs parallel to a surface, 
     const n=0.6*vnoise(p/5,wv,905)+0.4*vnoise(p/3.1+17.3,9.1-wv,906);
     E*=1+d*((n-0.5)*0.62+(vnoise(s/11,g/11,908)-0.5)*0.25);if(n<0.24)E*=1-d*0.55*sstep(0.24,0.14,n);
     if(px<5){voro(s,g,36,0.9,913);const w=det(px,2,5);
-      if(h2(vI,vJ,914)<0.45*few){let h=0;if(vF<8.5&&(!cgOn||cgR>=cgA*vDx+cgB*vDy)){const dx=vDx,dy=vDy,ss=s-dx,gs=g-dy,sl=(fibLp(ss+3,gs)-fibLp(ss-3,gs))/6,l=hyp(1,sl),e=hyp(6.5*sl,1.25)/l+0.3;if(dy<cgUp-e&&-dy<cgLow-e)h=nucl(dx,dy,6.5,1.25,1/l,-sl/l,px,1.9,0.15)}H=mix(H,h,w)}else H*=1-w}
+      if(h2(vI,vJ,914)<0.45*few){let h=0;if(vF<8.5&&(!cgOn||cgR>=cgA*vDx+cgB*vDy)){const dx=vDx,ss=s-dx,gs=g-vDy,sl=(fibLp(ss+3,gs)-fibLp(ss-3,gs))/6,l=hyp(1,sl),e=hyp(6.5*sl,1.25)/l+0.3;let dy=vDy;
+        if(fibFit&&dy<cgUp+1.2&&-dy<cgLow+1.2&&cgUp+cgLow>2.1*e)dy=mx(mn(dy,cgUp-e-0.01),0.01+e-cgLow);
+        if(dy<cgUp-e&&-dy<cgLow-e)h=nucl(dx,dy,6.5,1.25,1/l,-sl/l,px,1.9,0.15);
+        if(fibN&&px<CELL_PX&&(h>0||cellTry)&&!cellAsk(vI,vJ,913,dx*fibX+dy*fibN*fibY,dx*fibY-dy*fibN*fibX,7,2,(fibX-sl*fibN*fibY)/l,(fibY+sl*fibN*fibX)/l,true))h=0}H=mix(H,h,w)}else H*=1-w}
   }
   oE+=E;oH+=H;
 }
@@ -1880,9 +1891,9 @@ function septum(x,y,px,b,nx,ny,amt,hw,lobular){ // a thin fibrous septum along a
     E*=1+d*((n-0.5)*0.6+(vnoise(x/11,y/11,908)-0.5)*0.2);
     if(px<5){voro(x,y,30,0.9,923);const w=det(px,2,5);let h=0;
       if(h2(vI,vJ,924)<0.45){
-        const dx=vDx,dy=vDy;
+        const dx=vDx,dy=vDy,i=vI,j=vJ;
         if(lobular){ // At a branching septum take one direction for the entire fibroblast nucleus.
-          if(vF<8.5){fatLobule(x-dx,y-dy);if(vBS<hw-3.5)h=nucl(dx,dy,6,1.2,-vNy,vNx,px,1.9,0.15)}
+          if(vF<8.5){fatLobule(x-dx,y-dy);if(vBS<hw-3.5){h=nucl(dx,dy,6,1.2,-vNy,vNx,px,1.9,0.15);if(fibN&&px<CELL_PX&&(h>0||cellTry)&&!cellAsk(i,j,923,dx,dy,6.6,1.9,-vNy,vNx))h=0}}
         }else if(abs(b+nx*dx+ny*dy)<hw-1.6)h=nucl(dx,dy,6,1.2,-ny,nx,px,1.9,0.15);
       }
       H=mix(H,h,w)}}

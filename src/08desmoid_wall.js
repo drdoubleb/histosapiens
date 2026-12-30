@@ -47,7 +47,7 @@ function dwBundles(){
   for(let i=0;i<=DWN;i++)dwH[i]/=sum
 }
 // Where a point of the mass lay in the normal muscle (abwT, from front to back), and for its level the normal width of the muscle and what the mass adds.
-let dwT=1,dwE=0,dwV=0;                      // (dwV: the place across the fibers)
+let dwT=1,dwE=0,dwV=0,dwAsk=false;          // (dwV: the place across the fibers. dwAsk: beside the sheath, which would slice their nuclei)
 function dwWave(x,y,t){
   const u=(y/1000-DWY)/23,v=(2*t-1)/0.95,r=u*u+v*v;
   return r<1?100*sstep(1,0.3,r)*(vnoise(x/290,y/370,42218)-0.5):0
@@ -56,7 +56,7 @@ function dwPos(t){const p=mx(0,mn(0.999999,t))*DWN,i=p|0;return dwT*t+dwE*(dwH[i
 function dwPlace(x,y){
   const Y=y/1000,q=(Y-ABW0)*2,k=q|0,f=q-k,a=dwA[k]+(dwA[k+1]-dwA[k])*f,W=dwP[k]+(dwP[k+1]-dwP[k])*f-a,
     T=abwP[k]-abwA[k]+(abwP[k+1]-abwA[k+1]-abwP[k]+abwA[k])*f,E=mx(0,W-T);
-  let w=x-a;w+=dwWave(x,y,w/W);
+  let w=x-a;dwAsk=mn(w,W-w)<30;w+=dwWave(x,y,w/W);
   let t=w/W;dwT=T;dwE=E;
   if(E>1&&t>0&&t<1){
     let lo=0,hi=DWN;
@@ -127,8 +127,9 @@ function dwEdgeAt(e,j){
 function dwCleft(i,y,q,w){return w>0.5&&h2(i,7,42208)<0.62?mn(1,w/5)*sstep(0,0.16,q)*(1+5.4*sstep(0.35,0.8,vnoise(y/240,1.7*i+0.5,42209))):0}
 // The gap at a point: um to the nearest fiber (dwD, negative within it) and to the one across the gap (dwD2). Of the nearest: its number dwI, half its
 // width dwWd, its cleft dwCl, how deep it lies dwDe, and um from its axis to the point dwO. dwG: how deep the gap itself lies. Tumor runs ahead between
-// two bundles. dwU: place across the gap from the border dwN of the two.
-let dwD=0,dwD2=0,dwU=0,dwN=0,dwI=0,dwG=0,dwWd=0,dwDe=0,dwCl=0,dwO=0;
+// two bundles. dwU: place across the gap from the border dwN of the two. dwIn: um from the point to the edge that its fiber really has, where a septum or
+// a fiber that it touches takes over from it.
+let dwD=0,dwD2=0,dwU=0,dwN=0,dwI=0,dwG=0,dwWd=0,dwDe=0,dwCl=0,dwO=0,dwIn=0;
 function dwOne(j,o,y,d){   // the fiber j, whose axis lies o um from the point
   dwPiece(j,y,d);
   const w=dwPw,c=dwPl,q=dwPq,e=w>0.02?abs(o)-w:1e3;
@@ -157,6 +158,7 @@ function dwGap(y,px,more){   // (after dwPlace)
     const g=dwNext(i-s,s<0?i+2:i-1,s<0?b+B:a-A,y,px);dwNext(i-2*s,s<0?i+3:i-2,g,y,px)}
   const c=e-ABWK[DWS],sep=S>0.3?(S-abs(v-E))/abwW:-1e3;
   if(abwS===DWS&&c>=0&&dwK[c]||sep>0)dwG+=0.27;
+  dwIn=mn(mn(-dwD,(dwD2-dwD)/2),-sep);
   if(sep>0){if(dwD<sep)dwD=sep;if(dwD2<sep)dwD2=sep}
   dwN=e;dwU=dwAxis(E)
 }
@@ -180,20 +182,23 @@ const dwSite={seed:42300,stained:0.8,vessels:0.82,staghorn:0,room:dwRoom,
     const a=vnoise(x/1650,y/1650,42213),b=vnoise((0.8*x+0.6*y)/640,(0.8*y-0.6*x)/640,42214);
     dsC=0.3+0.62*a+0.24*(b-0.5);dsX=0.85*sstep(0.62,0.9,0.55*b+0.45*vnoise(x/1400,y/1400,42215));dsK=0;dsN=0.5+0.42*(0.5-a)+0.24*(b-0.5)
   }};
-// One fiber, as muscle() draws it, but across the width it has here. p: um from its axis, w: half its width.
-function dwMuscle(k,y,p,w,px,cells){
-  const right=p>=0,e=right?k+1:k,c=w-abs(p),d=det(px,5,25),tint=h2(k,1,25)-0.5;let E=0.89+0.09*det(px,2,13),H=0.007;
+// One fiber, as muscle() draws it, but across the width it has here. p: um from its axis, c: um to its edge. Its usual nuclei go by whether their own
+// middle lies ahead of the tumor.
+function dwMuscle(k,y,p,c,px){
+  const right=p>=0,e=right?k+1:k,d=det(px,5,25),tint=h2(k,1,25)-0.5;let E=0.89+0.09*det(px,2,13),H=0.007;
   if(px>8)E+=0.095*sstep(8,24,px)*lowGrain(y*0.16,p+k*MSW);
   E=mix(E,0.18,line(c,0.9,px)*d)*(1+0.07*tint*d);
   if(px<6){
     const q=y/95+h2(e,right?3:2,26),j=floor(q);let h=0;
-    if(cells&&h2(j,2*e+(right?1:0),27)<0.62)h=nucl((q-j-0.5-(h2(j,e,28)-0.5)*0.5)*95,c-2.6,7.5,1.5,1,0,px,1.8,0.25);
+    if(h2(j,2*e+(right?1:0),27)<0.62){const u=(q-j-0.5-(h2(j,e,28)-0.5)*0.5)*95;if(abs(u)<9+px){dwPiece(k,y-u,16);if(dwPq<=0)h=nucl(u,c-2.6,7.5,1.5,1,0,px,1.8,0.25);
+      if(dwAsk&&px<CELL_PX&&(h>0||cellTry&&dwPq<=0)&&!cellAsk(e,2*j+(right?1:0),42222,right?2.6-c:c-2.6,u,7.5,1.5,0,1,true))h=0}}
     H=mix(H,h,det(px,2.5,6))}
   if(px<0.9)E*=1+0.102*sin(y*TAU/2.3*(1+0.045*tint))*det(px,0.35,0.9)*aa(c-2,px);
   oE+=E;oH+=H
 }
-// A few dark nuclei under the surface of a trapped fiber, and rows of them where little else is left of it. o: um across it from its axis.
-function dwNuclei(i,y,o,px){
+// A few dark nuclei under the surface of a trapped fiber, and rows of them where little else is left of it. o: um across it from its axis. m: um by which
+// its edge falls short there.
+function dwNuclei(i,y,o,px,m){
   let h=0;
   dwPiece(i,y,16);
   const thin=dwPw<8,p=thin?10.5:25,k0=floor(y/p);
@@ -201,11 +206,12 @@ function dwNuclei(i,y,o,px){
     const z=hi(i,k,42216),v=(k+0.5+0.5*((z&255)/255-0.5))*p,r=((z>>>8)&255)/255;
     if(r>(thin?0.8:0.62))continue;
     const a=thin?3.9:5.6+1.6*((z>>>16)&255)/255,b=thin?1.75:1.35;
-    dwPiece(i,v,16);if(dwPw<8!==thin)continue;
-    dwPiece(i,v-a,16);let w=dwPw;dwPiece(i,v+a,16);w=mn(w,dwPw);
+    dwPiece(i,v,16);if(dwPq<=0||dwPw<8!==thin)continue;
+    dwPiece(i,v-a,16);let w=dwPw;dwPiece(i,v+a,16);w=mn(w,dwPw)-m;
     if(w<b+0.9)continue;
     const s=thin?(w-b-0.7)*(((z>>>24)&255)/127.5-1):((z>>>24)&1?1:-1)*(w-b-1);
-    h=mx(h,nucl(y-v,o-s,a,b,1,0,px,thin?2:1.8,0.2))}
+    const n=nucl(y-v,o-s,a,b,1,0,px,thin?2:1.8,0.2);
+    if(!dwAsk||px>=CELL_PX||n<=0&&!cellTry||cellAsk(i,k,42223,o-s,y-v,a,b,0,1,true))h=mx(h,n)}
   return h
 }
 // The muscle and the tumor between the two layers of the sheath.
@@ -228,7 +234,7 @@ function dwTissue(x,y,px){
     oE=oH=0;muscle(-v,y,px,0,1);oE=mix(E,oE,m);oH=mix(H,oH,m);if(m<0.5)gLab=l;
     return}
   dwGap(y,px,false);
-  const d=dwD,k=dwI,o=dwO,w=dwWd,q=dwDe,cl=dwCl,g=dwG,u=dwU,b=dwN,
+  const d=dwD,k=dwI,o=dwO,w=dwWd,q=dwDe,cl=dwCl,g=dwG,u=dwU,b=dwN,c=dwIn,
     // The share of the pixel that lies in the gap. Fibers that touch leave none.
     cover=1-(d+dwD2<=0.05?0:c01((mn(dwD2,px/2)+mn(d,px/2))/px));
   if(cover<1){
@@ -237,14 +243,14 @@ function dwTissue(x,y,px){
       if(cl>0.3){const c=aa(cl-d,px);if(c>0){oE=mix(oE,0.045,c);oH=mix(oH,0.008,c);oR*=1-c;oMarker*=1-c;if(c>0.5)gLab=DSM+'cleft'}}
     }else{
       // Ahead of the tumor the connective tissue between the fibers is only a little wider than elsewhere.
-      gLab='Perimysium';fibroL(y,u+977*b,px,0.5,0.8)}
+      gLab='Perimysium';fibAlong(1,0,1);fibroL(y,u+977*b,px,0.5,0.8);fibN=0}
     if(cover<=0)return}
   const E=oE,A=oH,R=oR,M=oMarker,L=gLab,trap=sstep(0,0.12,q);
   oE=oH=oR=oMarker=0;
-  dwMuscle(k,y,o,w,px,trap<=0);
+  dwMuscle(k,y,o,c,px);
+  if(px<5&&q>-0.02)oH+=det(px,1.8,5)*dwNuclei(k,y,o,px,mx(0,w-abs(o)-c));
   if(trap>0){
     oE=mix(oE,0.97+0.1*(h2(k,8,42217)-0.5),trap*0.8);oH+=0.03*trap*mn(1,1.5-w*abwW/27);
-    if(px<5)oH+=det(px,1.8,5)*dwNuclei(k,y,o,px);
     gLab=DSM+'trapped muscle fiber'}else gLab='Skeletal muscle';
   if(cover<1){oE=mix(E,oE,cover);oH=mix(A,oH,cover);oR=mix(R,oR,cover);oMarker=mix(M,oMarker,cover);if(cover<0.5)gLab=L}
 }
@@ -264,7 +270,7 @@ const DW_SKIN={x0:-106,x1:-76,y0:731,y1:797,
   }};
 function dwDeep(x,y,px){
   const Y=y/1000,k=dwThin(Y),fa=abwFront(Y)*k;
-  if(abwG<fa){gOrg='Rectus sheath';gLab='Anterior layer';fibroL(y,abwG,px,0.85);return}
+  if(abwG<fa){gOrg='Rectus sheath';gLab='Anterior layer';fibAlong(1,0,1);fibroL(y,abwG,px,0.85);fibN=0;return}
   if(x>-93000&&abwBack(x,y,px,dwCav,1000*sdf(dwCav,x/1000,Y),abwPre(Y)*(2*k-1),abwPost(Y)*k))return;
   dwTissue(x,y,px)
 }

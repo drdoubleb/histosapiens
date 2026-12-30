@@ -216,7 +216,9 @@ function dsVes(i,j){
     halo=mn(34,c<0.5?5+4*R*e:wide?9+15*e:7+20*e);
   V[k+2]=x;V[k+3]=y;V[k+4]=C;V[k+5]=S;V[k+7]=R;V[k+8]=(a-0.5)*(cut<0.5?0:0.0034);V[k+9]=halo;V[k+10]=0;
   V[k+11]=e*0.7;V[k+12]=0;V[k+13]=sd+(i&31)*37+(j&31);
-  const free=(u,w,r)=>dsO.room(x+u*C-w*S,y+u*S+w*C)>=halo+r+8;
+  const free=(u,w,r)=>dsO.room(x+u*C-w*S,y+u*S+w*C)>=halo+r+8,
+    // (a limb of length M that leaves at the angle with cosine p and sine r and curves by B: asked every 26 um at most)
+    clear=(p,r,M,B)=>{const n=Math.ceil(M/26);for(let m=1;m<=n;m++){const t=m/n,a=t*M,b=B*a*a;if(!free(a*p-b*r,a*r+b*p,R*sqrt(1-t)))return false}return true};
   if(!free(0,0,R))return k;
   let far=L;
   if(wide){
@@ -225,10 +227,10 @@ function dsVes(i,j){
     for(let q=0;q<n;q++){
       const g=hi(i*4+q,j,sd+70),t=(g&255)/255,u=((g>>>8)&255)/255,w=((g>>>16)&255)/255,z=(g>>>24)/255,
         d=q===2?side*(1.15+0.75*(t-0.5)):(q?PI:0)+side*(q?0.75*t:-0.5*t),M=q===2?30+75*u:q?35+105*u:55+125*u,o=k+DSL+m*5,B=(z-0.5)*0.0045,p=cos(d),r=sin(d);
-      if(!free(M*p-B*M*M*r,M*r+B*M*M*p,0)||!free(0.5*M*p,0.5*M*r,0.7*R)){if(q<2)return k;continue}
+      if(!clear(p,r,M,B)){if(q<2)return k;continue}
       V[o]=p;V[o+1]=r;V[o+2]=M;V[o+3]=R*(0.72+0.28*w);V[o+4]=B;m++;if(M>far)far=M}
     V[k+10]=m
-  }else for(const t of [-1,1])if(!free(t*L,V[k+8]*L*L,0))return k;
+  }else if(!clear(1,0,L,V[k+8])||!clear(-1,0,L,-V[k+8]))return k;
   // Lymphocytes gather beside a few vessels near the edge. This is how far they reach.
   if(h2(i,j,sd+69)<0.2*sstep(2600,700,dsO.rim(x,y)))V[k+12]=34+40*a;
   V[k+6]=far;return k
@@ -302,19 +304,21 @@ function dsVesselDraw(x,y,px,d){
   if(mark)oMarker=mix(oMarker,0.2*(1-c01(2*h)),wall)*(1-lum);
   if(lum>0.5)gLab=DSM+'vessel lumen';else if(wall>0.4)gLab=DSM+(dsOn===3?'endothelial cell':'vessel wall')
 }
-// The lymphocytes lie loosely to one side, clear of the wall, and keep the spindle cells out. dsCuff: how far they reach at a place beside the vessel k.
+// The lymphocytes lie loosely to one side, clear of the wall and of the host, and keep the spindle cells out. dsCuff: how far they reach at a place beside
+// the vessel k, which is known up to 64 um from it.
 function dsCuff(x,y,k){
   const V=dsVe,dx=x-V[k+2],dy=y-V[k+3],t=V[k+9]*41;
-  return V[k+12]*mx(0,1.5*vnoise(x/64,y/64,41609)-0.35+0.55*(dx*cos(t)+dy*sin(t))/(hyp(dx,dy)+1))}
+  return mn(57,V[k+12]*mx(0,1.5*vnoise(x/64,y/64,41609)-0.35+0.55*(dx*cos(t)+dy*sin(t))/(hyp(dx,dy)+1)))}
+function dsAlone(x,y){return dsO.room(x,y)>3.9}
 function dsLymph(x,y,px,d,k){
   const sd=dsVe[k+13],far=dsCuff(x,y,k);
-  if(px>5)return 0.42*sstep(far+3,0.4*far,d)*sstep(1,5,d);
+  if(px>5)return far?0.42*sstep(far+3,0.4*far,d)*sstep(1,5,d):0;
   let h=0;
   voro2(x,y,7.9,0.76,sd+90);
   const X=vDx,Y=vDy,a=vI,b=vJ,P=wDx,Q=wDy,e=wI,f=wJ,g=vF2;
   const one=(dx,dy,m,n)=>{
     const q=dsVessel(x-dx,y-dy),c=dsCuff(x-dx,y-dy,k);
-    if(dsVk===k&&q>5.6&&q<c&&h2(m,n,sd+91)<0.86-0.6*(q/c)**2){const r=2.45+0.65*h2(m,n,sd+92);h=mx(h,nucl(dx,dy,r,r*0.92,1,0,px,2.15,0.12))}};
+    if(dsVk===k&&q>5.6&&q<c&&h2(m,n,sd+91)<0.86-0.6*(q/c)**2&&cellOnce(m,n,sd+90,x-dx,y-dy,dsAlone)){const r=2.45+0.65*h2(m,n,sd+92);h=mx(h,nucl(dx,dy,r,r*0.92,1,0,px,2.15,0.12))}};
   if(vF<4)one(X,Y,a,b);
   if(g<4)one(P,Q,e,f);
   return h
@@ -350,12 +354,11 @@ function desmoidTissue(x,y,px,o){
   if(px>4&&px<390)E*=1+0.55*sstep(4,14,px)*lowGrain(uA*0.17,vA);
   gLab=DSM+(X>0.55?'myxoid stroma':'collagen');
   oMarker=0;dsOn=0;
-  const g=px<48?dsVessel(x,y):1e3,vk=dsVk,near=g<64;let lym=0;
+  const g=px<48?dsVessel(x,y):1e3,vk=dsVk,near=g<64;
   if(near){
     // Loose, pale tissue surrounds the wall. Its edge is uneven.
     const q=dsVe[vk+9],pale=sstep(1.25*q+3,0.35*q,g+0.55*q*(vnoise(x/13,y/13,41607)-0.5)*fine)*det(px,20,90);
-    E*=1-pale*(0.42+0.5*fine*gap);H*=1-0.4*pale;
-    if(dsVe[vk+12])lym=dsCuff(x,y,vk)}
+    E*=1-pale*(0.42+0.5*fine*gap);H*=1-0.4*pale}
   let rod=-1e3;
   if(K>0){
     if(M>=0.9&&px<24){dsLay(A,x,y);rod=dsRodAt(A)}
@@ -372,6 +375,6 @@ function desmoidTissue(x,y,px,o){
   // From far off the cells are a tone, measured in light on both stains.
   if(w<1){oE-=(1-w)*0.0095;if(stainMode==='beta-catenin'){oH+=(1-w)*0.04*N;oMarker+=(1-w)*0.082*N}else oH+=(1-w)*0.078*N}
   if(px>64)oE*=1-0.045*sstep(64,128,px)-0.013*sstep(128,256,px);
-  if(lym&&g>0&&g<1.6*dsVe[vk+12]+4){const h=dsLymph(x,y,px,g,vk);oH=mx(oH,h);if(h>0.6&&px<4)gLab=DSM+'lymphocyte'}
+  if(near&&g>0&&dsVe[vk+12]){const h=dsLymph(x,y,px,g,vk);oH=mx(oH,h);if(h>0.6&&px<4)gLab=DSM+'lymphocyte'}
   if(near&&g<4+px&&px<60){dsVessel(x,y);dsVesselDraw(x,y,px,g)}
 }

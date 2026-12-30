@@ -38,7 +38,7 @@ function abwTables(body,cav){
 }
 function abwAt(T,Y){const p=mx(0,mn(ABWN-1.001,(Y-ABW0)*2)),i=floor(p);return T[i]+(T[i+1]-T[i])*(p-i)}
 // The muscle is laid out between its two surfaces: v counts across it so that a whole number of fibers fits. abwT: the share of the way from front to back.
-let abwT=0,abwV=0,abwS=0,abwW=1;            // also the stretch between two bands, and um of v to one of the slide
+let abwT=0,abwV=0,abwS=0,abwW=1,abwRim=0;   // also the stretch between two bands, um of v to one of the slide, and um to the nearer surface
 function abwPlace(x,y){
   const a=abwAt(abwA,y/1000),b=abwAt(abwP,y/1000);
   abwLane((x-a)/(b-a),y,b-a)
@@ -47,7 +47,7 @@ function abwLane(t,y,thick,still=0){   // still: 1 where the fibers do not wande
   let s=0;
   while(s<ABWB.length&&y>1000*ABWB[s][0])s++;
   const v0=muscleEdge(ABWK[s]),v1=muscleEdge(ABWK[s]+ABWM[s]);
-  abwT=t;abwS=s;abwW=(v1-v0)/thick;
+  abwT=t;abwS=s;abwW=(v1-v0)/thick;abwRim=mn(t,1-t)*thick;
   // Fibers wander within the muscle but keep to its surfaces.
   const v=v0+abwT*(v1-v0),f=1-(1-still)*sstep(0,0.14,abwT)*sstep(1,0.86,abwT);
   abwV=f?v-f*(44*(muscleBend(0,y/700,v/260,23)-0.5)+260*(muscleBend(1,y/4400,v/3300,1435)-0.5)):v
@@ -80,9 +80,10 @@ function abwBand(x,y,px,tip){
   const b=abwN;
   gOrg='Rectus abdominis';gLab=b===1||b===2?'Tendinous intersection':'Tendon';
   if(px<5&&tip>-900){cgOn=1;cgR=-tip-9;cgA=-abwU;cgB=0;if(px<CELL_PX){cgUp=(abwH+abwO)/abwW;cgLow=(abwH-abwO)/abwW}}
+  fibAlong(1,0,1);
   if(b===3||b===0)fibroL(y,x,px,0.8);
   else fibroL(y,x+330*(vnoise(x/870,y/640,41307)-0.5)+80*(vnoise(x/230,y/170,41308)-0.5),px,0.68);
-  cgOn=0;cgUp=cgLow=1e9
+  fibN=cgOn=0;cgUp=cgLow=1e9
 }
 // A fiber narrows to a point over its last stretch (um), where the collagen reaches in beside it.
 function abwTaper(i){return 95+150*h2(i,abwN,41309)}
@@ -96,6 +97,10 @@ function abwTip(e,L,px){
 }
 function abwMuscle(x,y,px){abwPlace(x,y);abwDraw(x,y,px)}
 function abwDraw(x,y,px){   // (after abwPlace)
+  if(px<CELL_PX&&abwRim<20)musAsk=1/abwW;   // (the outermost fibers partly lie under the sheath)
+  abwFibers(x,y,px);musAsk=0
+}
+function abwFibers(x,y,px){
   const Y=y/1000;
   const name=Y<ABWB[0][0]||Y>ABWB[3][0]?'Skeletal muscle':'Rectus abdominis',v=abwV;
   let near=false;
@@ -135,22 +140,24 @@ function abwBack(x,y,px,cav,q,pre,post){
       // Every fat cell belongs to the wall or to the cavity as a whole. Those under the peritoneum lie clear of the sheath and the vessels.
       fatLobuleAt(x,y);
       if(vBS<=13.5){
-        if(layer&&q>14&&q<pre-14){gOrg='Preperitoneal fat';fatLob(x,y,px);return true}   // (elsewhere a septum ends at the wall)
+        if(layer&&q>14&&q<pre-14){gOrg='Preperitoneal fat';fibN=1;fatLob(x,y,px);fibN=0;return true}   // (elsewhere a septum ends at the wall)
       }else{
         fatPatch(x,y);
         const d=1000*sdf(cav,fcX/1000,fcY/1000);let mine=layer?d>46&&d<pre-22:(Y<650||Y>abwFold())&&d<0;
         if(mine&&layer&&abs(fcY/1000-ABWV)<4)for(const o of abwVes)if(1000*sdf(o.sh,fcX/1000,fcY/1000)<o.w+58)mine=false;
         if(mine){
-          gOrg=layer?'Preperitoneal fat':Y<650?'Falciform ligament':'Extraperitoneal fat';gLab='Adipose tissue';
-          fat(x,y,px,layer?q:undefined);fcS=0;return true}
+          gOrg=layer?'Preperitoneal fat':Y<650?'Falciform ligament':'Extraperitoneal fat';
+          if(px<CELL_PX)cellEdge=true;
+          fatLob(x,y,px,layer?q:undefined);return true}   // (it rounds the cells beside a septum)
         fcS=0}
     }
   }
   if(q>=pre+ABW_TF+post)return false;
   // (between the fat and the peritoneum is a little loose tissue too)
+  fibAlong(-1,0,1);
   if(q<pre+ABW_TF){gOrg=layer&&q<0.5*pre?'Preperitoneal fat':'Transversalis fascia';gLab='Connective tissue';fibroL(y,q,px,0.5)}
   else{gOrg='Rectus sheath';gLab='Posterior layer';fibroL(y,q,px,0.82)}
-  return true
+  fibN=0;return true
 }
 // All that lies behind the subcutis.
 function abwDeep(x,y,px){
@@ -160,7 +167,7 @@ function abwDeep(x,y,px){
   if(abwG<abwFront(Y)){
     const s=Y>ABWB[0][0]&&Y<ABWB[3][0]+8;
     gOrg=s?'Rectus sheath':'Deep fascia';gLab=s?'Anterior layer':'Dense connective tissue';
-    fibroD(x,y,px,0.85,PL[1].body,-gDb*1000);return}
+    fibAlong(1,0,1);fibroD(x,y,px,0.85,PL[1].body,-gDb*1000);fibN=0;return}
   if(X>-88&&Y>500&&abwBack(x,y,px,abwCav,1000*sdf(abwCav,X,Y),abwPre(Y),abwPost(Y)))return;
   abwMuscle(x,y,px)
 }
@@ -173,6 +180,6 @@ function abwOut(x,y,px,q){
   fatPatch(x,y);
   const out=sdf(abwCav,fcX/1000,fcY/1000)>=0;fcS=0;
   if(!out)return false;
-  gOrg='Transversalis fascia';gLab='Connective tissue';fibroL(y,q,px,0.5);
+  gOrg='Transversalis fascia';gLab='Connective tissue';fibAlong(-1,0,1);fibroL(y,q,px,0.5);fibN=0;
   return true
 }

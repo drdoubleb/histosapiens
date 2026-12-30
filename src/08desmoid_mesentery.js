@@ -165,7 +165,11 @@ function dmWall(x,y,px,w){
   const P=dmInto(a)-w;
   if(P<-40)return false;
   gOrg='Small intestine';
-  if(w<150){if(P>0){desmoidTissue(x,y,px,dmSite);return}if(px<CELL_PX)cellEdge=true;return false}
+  if(w<150){
+    if(P>0){desmoidTissue(x,y,px,dmSite);return}
+    // The outer coat goes on here, and the tumor slices none of its fibroblasts.
+    if(px<CELL_PX){cellEdge=true;dmTangent(X,Y);const t=dmTurn();fibAlong(t,t*dmGx,t*dmGy)}
+    return false}
   const g=1550-w,s=sarc(dmLp,X,Y)*1000,inner=g-700<385,q=dmBundle(s,g,a);
   let c=aa(q,px);
   if(c<1)desmoidTissue(x,y,px,dmSite);
@@ -181,6 +185,13 @@ function dmWall(x,y,px,w){
 function dmStands(s,g){
   for(let e=-1;e<=1;e++)if(dmBundle(s+7.5*e,g,dmArc(s+7.5*e))<2)return false;
   return true
+}
+// 1 if the place on the outline of that loop grows along dmTangent, -1 if it falls.
+let dmTu=0;
+function dmTurn(){
+  if(!dmTu){const c=dmLp,x=(c.bx0+c.bx1)/2,y=(c.by0+c.by1)/2,at=a=>sarc(c,x+7*cos(a),y+7*sin(a)),gx=dmGx,gy=dmGy;
+    dmTangent(x+7*cos(DMA),y+7*sin(DMA));const d=at(DMA+0.01)-at(DMA);dmTu=(d>0)===(-sin(DMA)*dmGx+cos(DMA)*dmGy>0)?1:-1;dmGx=gx;dmGy=gy}
+  return dmTu
 }
 // mm along the wall from the middle of the invaded part, from the place on the outline (um). The two measures agree closely over that stretch.
 let dmS0=NaN;

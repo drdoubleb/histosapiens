@@ -1361,7 +1361,7 @@ function periF(x,y,px,d,o){
   const cg=line(f,g,px),c1=line(f,me,px),c2=line(f,B,px),cm=c1-cg,cc=c2-c1,cf=1-c2;
   let fE=0,fH=0,lab='';
   if(cf>0){fatLob(x,y,px,a-B);fE=oE-e0;fH=oH-h0;lab=gLab;oE=e0;oH=h0}
-  if(cm+cc>0){fibroL(s,mx(0,a-me),px,0.45);const cE=oE-e0,cH=oH-h0;oE=e0;oH=h0;fE=fE*cf+cE*(cm+cc);fH=fH*cf+cH*(cm+cc);
+  if(cm+cc>0){cgUp=a-me;cgLow=B-a;fibFit=true;fibroL(s,mx(0,a-me),px,0.45);fibFit=false;cgUp=cgLow=1e9;const cE=oE-e0,cH=oH-h0;oE=e0;oH=h0;fE=fE*cf+cE*(cm+cc);fH=fH*cf+cH*(cm+cc);
     if(cm>0){let h=0.5;   // the mesothelium: flat cells, each with a flat nucleus along the surface (from far off, their mean)
       const w=det(px,2,5);if(w>0){const sd=f<0?1:0,u=s/24+(sd?0.5:0),i=floor(u),du=(u-i-0.5)*24+5*(h2(i,sd+7*k,991)-0.5);
         h=mix(h,0.06+nucl(du,a-(g+me)/2,4.2,0.85,1,0,px,1.9,0.2),w)}
