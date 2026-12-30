@@ -1,7 +1,7 @@
 // Check the side branches and the colour of the lumina on the slide.
 // Distances in um. The named lobular cells resolve at high power only.
 const assert=require('node:assert/strict'),{engine,BUILD}=require('./lib');
-const E=engine(BUILD);
+const E=engine(BUILD),{ev}=require('./debug.js');
 function trace(px,x,y,u,v,expected){
   const parts=[];
   for(let i=0;i<=200;i++){
@@ -42,7 +42,7 @@ for(const sex of [0,1]){
     const at=(x,y)=>E.identify(x,y,px).part;
     assert.equal(at(-86355.5,112393.9),'Gland of Zeis');
     assert.equal(at(-82560,108969),'Meibomian gland');
-    if(px<12)trace(px,-108920,134731,-108793,134736,['Follicular canal','Sebaceous duct']);
+    if(px<12)trace(px,-108841,134635,-108812,134759,['Follicular canal','Sebaceous duct']);
     if(!sex){
       trace(px,-122494,422591,-122540,422711,
         ['Sebaceous gland','Sebaceous duct','Areolar gland · duct','Sebaceous duct','Sebaceous gland']);
@@ -51,4 +51,22 @@ for(const sex of [0,1]){
     }
   }
 }
-console.log('sebaceous: scalp maturation, follicular and areolar outlets, lid glands passed across zoom levels');
+// The rows of dark cells around the lobes of a cluster and along the seams between them (sebWhole), for each pattern at three sizes, without its duct and with it.
+// Only the places at the corners stay empty, which count for less in a large gland, and no two nuclei overlap.
+for(let n=0;n<6;n++)for(const [G,least] of [[0.6,0.7],[1.2,0.8],[2.4,0.88]])for(const duct of [0,1]){
+  const rows=ev(`(()=>{const q=SBL[${n}],G=${G},N=q.length/6,out=[];lbQ=q;lbB=SBS[${n}]||sebSeams(${n});lbG=G;lbC=1;lbS=0;lbO=40;
+    lbH=0;if(${duct}){lbX=54+q[0]*G;lbY=14+q[1]*G+20;lbH=hyp(lbX,lbY);lbA=34;lbR=20;lbW=mn(12,5+7*G);lbT=mn(13,6+7*G)}
+    for(let m=0;m<N;m++){
+      const i=m*6,ru=q[i+2]*G,rv=q[i+3]*G,round=Math.round(PI*(ru+rv-8)/6.9);
+      for(let k=0;k<round;k++){ // the outline of the lobe
+        const a=TAU*((k+0.5)/round-0.5)-(rv-ru)/(ru+rv)*0.5*sin(2*TAU*((k+0.5)/round-0.5)),x=(ru-4)*cos(a),y=(rv-4)*sin(a),u=q[i]+(x*q[i+4]-y*q[i+5])/G,v=q[i+1]+(x*q[i+5]+y*q[i+4])/G;
+        if(sebSpot(u,v)===i*8&&abs(lbD-4)<1)out.push([sebWhole(i*8,k+0.5,4,round,ru,rv,0),u*G,v*G])}
+      for(let j=0;j<N;j++){if(j===m)continue; // and its seam with each of the others
+        const o=(m*N+j)*4,X=lbB[o+2],Y=lbB[o+3],g=(q[j*6]-q[i])*-Y+(q[j*6+1]-q[i+1])*X<0?-1:1,key=i*8+j*6+1;
+        for(let k=-40;k<40;k++){const u=lbB[o]+((k+0.5)*6.9*X+g*4*Y)/G,v=lbB[o+1]+((k+0.5)*6.9*Y-g*4*X)/G;
+          if(sebSpot(u,v)===key&&abs(lbD-4)<1)out.push([sebWhole(key,k+0.5,4,round,ru,rv,g),u*G,v*G])}}}
+    lbQ=null;return out})()`),full=rows.filter(r=>r[0]),what='pattern '+n+', size '+G+(duct?', with its duct':'');
+  assert(full.length>least*rows.length,what+': '+full.length+' of '+rows.length+' nuclei stand');
+  full.forEach(([,x,y],i)=>full.slice(i+1).forEach(([,u,v])=>assert(Math.hypot(x-u,y-v)>4.3,what+': two nuclei overlap at '+x.toFixed(0)+', '+y.toFixed(0))))
+}
+console.log('sebaceous: scalp maturation, rims of the lobes, follicular and areolar outlets, lid glands passed across zoom levels');

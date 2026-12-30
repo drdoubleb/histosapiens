@@ -32,7 +32,7 @@ for(const sex of [0,1]){
   assert.deepEqual(layers,['','Eczema · serum crust','Eczema · acanthosis','Eczema · spongiosis',
     'Eczema · intraepidermal vesicle','Eczema · spongiosis','Eczema · acanthosis','Eczema · papillary edema']);
   const field=at(147260,1260060);
-  const opening=()=>[1258950,1259014,1259070].map(y=>at(147170,y).part);
+  const opening=()=>[1258820,1258863,1258915].map(y=>at(147170,y).part);
   assert.deepEqual(opening(),['Infundibulum','Hair shaft','Infundibulum']);
   E.setPathology('psoriasis');
   assert.deepEqual(opening(),['Infundibulum','Hair shaft','Infundibulum']);

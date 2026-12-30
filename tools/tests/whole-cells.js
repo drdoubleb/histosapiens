@@ -34,6 +34,8 @@ const FIELDS=[ // case ('' for Normal), plane, sex, what meets there, x and y in
   ['uc-bladder',0,1,'papilla and lumen',3984,872709],['uc-urethra',1,1,'in situ growth and lumen',-37618,895822],
   ['uc-urethra',1,1,'inflamed stroma',-41956,897473],['fl',0,0,'follicle and T cells around it',152190,397467],
   ['fl',0,0,'infiltrate and marrow',123790,857930],['lpl',0,0,'infiltrate and marrow',123586,859444],['lpl',0,0,'infiltrate and fat cell',123376,858304],
+  ['',0,0,'hair bulb and fat',3330,2910],['',0,0,'sheath of a hair and fat',3165,2790],['',1,0,'pubic hair bulb and fat',-88091,874608],['',0,1,'beard bulb and fat',63768,174000],
+  ['',0,0,'sac of a resting hair',2876,1290],['',0,0,'secondary germ and papilla',2947,1410],['',1,0,'lobes of a sebaceous gland',-100808,124043],['alopecia',0,0,'inflamed bulb and dermis',-5190,1870],
   ['sll',0,0,'infiltrate and fat cells',123687,857855],['sm',0,0,'mast cells and marrow',124872,858292],
   ['',0,0,'layers of a meningeal artery',42038,34950],['',0,0,'cortical vessel and glia',52405,54977],['',0,0,'cortical vessel and glia',52685,68642],
   ['acute-infarct',0,0,'edge of the infarct',50400,57950],['acute-infarct',0,0,'lines of a clot and the torn cap',42620,222420],['acute-infarct',0,0,'embolus and arterial wall',45150,78410],['acute-infarct',0,0,'neutrophils and pia',59016,84133],['acute-infarct',0,0,'neutrophils and pia',55990,74262],

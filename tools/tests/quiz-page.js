@@ -37,6 +37,8 @@ const plain=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   const now=pg=>pg.evaluate(()=>histo.quiz()),view=pg=>pg.evaluate(()=>[...histo.view(),...histo.mode()]);
   const settled=pg=>pg.waitForFunction(()=>!histo.flying()&&!histo.pending());
   const hash=pg=>pg.evaluate(()=>location.hash);
+  // A worker says what lies under a click, which takes longer than usual on a busy machine.
+  const noted=pg=>pg.waitForFunction(()=>document.getElementById('quizNote').textContent);
   const start=async pg=>{await pg.click('#quizStart');await settled(pg)};
   // Everything a reader or a screen reader could come across, apart from the answers on offer.
   const shown=pg=>pg.evaluate(()=>{
@@ -130,9 +132,10 @@ const plain=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
           assert.ok(await pg.isHidden('#quizTyped')&&await pg.isHidden('#quizChoices')&&await pg.isHidden('#quizStain')&&await pg.isHidden('#quizNormal'));
           if(right)await click(pg);
           else{
-            await click(pg,70,50);assert.equal(await pg.textContent('#quizNote'),'You clicked on “Other part.” Try once more.');
+            await click(pg,70,50);await noted(pg);assert.equal(await pg.textContent('#quizNote'),'You clicked on “Other part.” Try once more.');
             await secret(pg,q,'after a miss');await click(pg,-70,50)
           }
+          await pg.waitForFunction(()=>histo.quiz().state!=='ask')
         }else if(await pg.isVisible('#quizTyped')){
           if(right){await pg.fill('#quizInput',q.name);assert.equal(await pg.getAttribute('#quizNames0','aria-selected'),'true');await pg.press('#quizInput','Enter')}
           else await pg.click('#quizGiveUp')
@@ -259,7 +262,7 @@ const plain=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
     assert.equal((await now(pg)).state,'ask','a double-click is no answer');assert.ok((await view(pg))[2]<before[2]/2.5&&await pg.isHidden('#quizMark'));
     await pg.click('#quizBack');await settled(pg);
     // Empty glass costs nothing. A miss names the tissue and leaves one more try.
-    await pg.evaluate(()=>{window.glass=true});await click(pg,60,40);assert.equal(await pg.textContent('#quizNote'),'There is no tissue at that spot.');
+    await pg.evaluate(()=>{window.glass=true});await click(pg,60,40);await noted(pg);assert.equal(await pg.textContent('#quizNote'),'There is no tissue at that spot.');
     await pg.evaluate(()=>{window.glass=false});let from=await click(pg,60,40);close(await middle('quizMark'),[from[0]+60,from[1]+40],'the mark is where the reader clicked');
     assert.match(await pg.textContent('#quizNote'),/^You clicked on “Other part.” Try once more/);
     // The clue, then a closer view with the spot still in it.

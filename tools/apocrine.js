@@ -24,7 +24,7 @@ for(const sex of [0,1]){
     }
   }
   // The other axilla shows an off-axis hair. The duct turns out of the section.
-  assert.equal(E.identify(-171210.1,396070.9,1).part,'Apocrine duct');
+  assert.equal(E.identify(-171680,400520,1).part,'Apocrine duct');
   const loop=(x,y)=>E.identify(x,y,0.5).part;
   assert.equal(loop(94436.5,1752590),'Capillary loop');
   for(let y=1752560;y<=1752590;y+=5){

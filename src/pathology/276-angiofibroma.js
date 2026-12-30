@@ -13,7 +13,7 @@ register([
         s:"Thin-walled vessels filled with red cells lie between thick pink collagen bundles. Some superficial bundles run nearly perpendicular to the epidermis. Deeper bundles interweave."},
       {id:'stellate-fibroblasts',t:"Stellate fibroblasts",x:-108.93,y:134.756,w:230,pl:1,
         s:"Look for plump fibroblasts with tapering processes among oval and spindle-shaped cells. Their nuclei point in different directions."},
-      {id:'perifollicular-fibrosis',t:"Perifollicular fibrosis",x:-109.517,y:134.37,w:798,h:734,pl:1,
+      {id:'perifollicular-fibrosis',t:"Perifollicular fibrosis",x:-109.25,y:134.085,w:798,h:734,pl:1,
         s:"Follow the hair down to the bulb. Dense collagen bends and narrows the follicle. The sebaceous duct still opens into the canal. On Normal, zoom out to find the original skin surface."}
     ]}
 ]);

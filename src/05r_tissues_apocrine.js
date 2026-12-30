@@ -7,29 +7,34 @@
 const APE=0.342,APH=0.056;   // a coil from far off: the mean of its tubules, their lumens and the tissue between them (measured)
 const APT=150;               // um from one cut of the tubule to the next
 let apZ=0;                   // set while the skin of an apocrine region is drawn (see bodyWall)
-let apS=0,apD=0,apR=0,apF=0; // the coil of the follicle last looked up: its centre (um along the skin, um deep), its radius, and how far the follicle is cut off its axis (0: along it)
+let apS=0,apD=0,apR=0,apF=0; // the coil of the follicle last looked up: its centre (um along the skin from the follicle's opening, towards its bulb; um deep), its radius, and how far the follicle is cut off its axis (0: along it)
 function apoZone(X,Y){const ax=abs(X);return ax>140&&ax<200&&Y>365&&Y<465}
 function apoCoil(k,tab,dR){ // the gland of the follicle in slot k of the coarse hair's row, if it has one (then the follicle's own measures are left in hs*)
-  if(k&1||h2(k,13,252)>0.85||!hairSlot(k,4,2300,tab,dR)||hsW<0.6)return false;
-  apR=430+190*h2(k,11,252);apD=2080+apR+60*h2(k,12,252);apS=hsK+apD*hsS/hsC+0.4*apR;apF=h2(k,5,252);return true}
+  if(!apoFor(k-2,tab,dR))return apoFor(k,tab,dR);
+  const at=hsK+hsD*apS,R=apR;   // where the hairs of two walls lean together, one of two coils gives way
+  return apoFor(k,tab,dR)&&abs(hsK+hsD*apS-at)>R+apR+80}
+function apoFor(k,tab,dR){
+  if(k&1||h2(k,13,252)>0.85||!hairSlot(k,4,2300,tab,dR)||hsW<0.6||!hsX)return false;
+  apR=430+190*h2(k,11,252);apD=2080+apR+60*h2(k,12,252);apS=apD*hsS/hsC+0.4*apR;apF=h2(k,5,252);return true}
+function apoAt(s){return hsD*(s-hsK)}   // um from the opening of that follicle
 function apoOut(x,y){return 0.86+0.28*vnoise(x/300,y/300,741)}   // the uneven outline of a coil, as a multiple of its radius
 function segD(px,py,ax,ay,bx,by){const ex=bx-ax,ey=by-ay,t=c01(((px-ax)*ex+(py-ay)*ey)/(ex*ex+ey*ey));return hyp(px-ax-t*ex,py-ay-t*ey)}
-function apoDuctD(s,dep){ // um from the middle of the duct of the gland last looked up (after apoCoil)
+function apoDuctD(s,dep){ // um from the middle of the duct of the gland last looked up (after apoCoil). s: as apoAt gives it
   const hc=hsC,hs=hsS,L=hsL,ro=hsR+59,a1=L-60,r1=1.5*ro+30,a2=0.17*L+20,r2=ro+16,s0=apS-0.2*apR,d0=apD-0.8*apR,
-        s1=hsK+a1*hs+r1*hc,d1=a1*hc-r1*hs,s2=hsK+a2*hs+r2*hc,d2=a2*hc-r2*hs,a3=0.17*L-40,r3=hsR+6,s3=hsK+a3*hs+r3*hc,d3=a3*hc-r3*hs;
+        s1=a1*hs+r1*hc,d1=a1*hc-r1*hs,s2=a2*hs+r2*hc,d2=a2*hc-r2*hs,a3=0.17*L-40,r3=hsR+6,s3=a3*hs+r3*hc,d3=a3*hc-r3*hs;
   let d=mn(segD(s,dep,s0,d0,s1,d1),segD(s,dep,s1,d1,s2,d2));
   if(apF<0.5)d=mn(d,segD(s,dep,s2,d2,s3,d3));   // (it is seen to enter the canal only where the follicle is cut along its axis)
   return d}
 // Is this point (um; s along the skin, dep below it) too near an apocrine gland or its duct for something else to stand there? (m: um to spare)
-function apoNear(s,dep,m,tab,dR){const k0=floor((s-dep*HT)/950);
-  for(let k=k0-2;k<=k0+2;k++)if(apoCoil(k,tab,dR)&&(hyp(s-apS,dep-apD)<apR*1.14+m||apoDuctD(s,dep)<16+m))return true;
+function apoNear(s,dep,m,tab,dR){const k0=floor(s/950);
+  for(let k=k0-3;k<=k0+3;k++)if(apoCoil(k,tab,dR)&&(hyp(apoAt(s)-apS,dep-apD)<apR*1.14+m||apoDuctD(apoAt(s),dep)<16+m))return true;
   return false}
-function apoEcc(cx,cy){const sh=S.body,X=cx/1000,Y=cy/1000,s=sarc(sh,X,Y)*1000;return apoNear(s,-sdf(sh,X,Y)*1000,140,sh.hz[gSex],sarcR*1000-s)}   // an eccrine coil with its middle here would run into an apocrine gland
+function apoEcc(cx,cy){const sh=S.body,X=cx/1000,Y=cy/1000,s=sarc(sh,X,Y)*1000;return apoNear(s,-sdf(sh,X,Y)*1000,140,sh.hz[gSex],Math.round(sarcR*1000-s))}   // an eccrine coil with its middle here would run into an apocrine gland
 // One longitudinal cut through the last turn of the secretory tube. Both its outside and
 // its lumen narrow smoothly into the duct. Use the same outline to make room in the coil.
 function apoNeck(d,r){const a=r-35,h=mx(0,1-abs(a-d)/34);return mn(a,d)-8.5*h*h}
 function apoOutlet(s,dep,px,dd,r){
-  const a=(s-hsK)*hsS+dep*hsC,rho=(s-hsK)*hsC-dep*hsS;
+  const a=s*hsS+dep*hsC,rho=s*hsC-dep*hsS;
   if(a<0.17*hsL+20&&rho<hsR+mix(HKI[hsN],HKI[4],hsW))return false;   // the hair canal takes over
   gOrg='Skin';
   const turn=sstep(91,39,r),lumen=4.5-4.8*turn,b=16-dd;
@@ -58,7 +63,7 @@ let apTab=null,apCol=0,apRow=0,apSlot=0,apShift=0,apIn=0,apGap=0;
 function apoProfile(i,j,k,tab,dR,sh){
   apCol=i;apRow=j;apSlot=k;apTab=tab;apShift=dR;
   const h=hi(i,j,742),x=(i+0.5+0.85*((h&65535)/65536-0.5))*APT,y=(j+0.5+0.85*((h>>>16)/65536-0.5))*APT;
-  const s=sarc(sh,x/1000,y/1000)*1000-dR,dep=-sdf(sh,x/1000,y/1000)*1000;
+  const s=apoAt(sarc(sh,x/1000,y/1000)*1000-dR),dep=-sdf(sh,x/1000,y/1000)*1000;
   apIn=cellInr(i,j,APT,0.85,742);apGap=-1;
   if(hyp(s-apS,dep-apD)>=apR*apoOut(x,y)-apIn*0.8)return;
   apGap=1e3;
@@ -68,10 +73,11 @@ function apoProfile(i,j,k,tab,dR,sh){
   }
 }
 function apoGland(x,y,px,dep,X,Y){
-  const sh=S.body,s=sarc(sh,X,Y)*1000,dR=sarcR*1000-s,tab=sh.hz[gSex],k0=floor((s-dep*HT)/950);let jz=NaN;   // (jz: where the fat begins, as the body wall draws it; looked up only near a coil)
+  const sh=S.body,s0=sarc(sh,X,Y)*1000,dR=Math.round(sarcR*1000-s0),tab=sh.hz[gSex],lam=tab.l[mn(tab.length-1,(sarcR*4)|0)]/100,k0=floor((s0-dep*HT*lam)/950);let jz=NaN;   // (jz: where the fat begins, as the body wall draws it; looked up only near a coil)
   for(let k=k0-2+(k0&1);k<=k0+2;k+=2){if(!apoCoil(k,tab,dR))continue;
+    const s=apoAt(s0);
     const r=hyp(s-apS,dep-apD),R=apR;
-    if(px<18&&dep>150&&dep<2350&&abs(s-hsK-dep*HT)<780){
+    if(px<18&&dep>150&&dep<2350&&abs(s-dep*HT)<780){
       const rt=hyp(s-apS+0.2*R,dep-apD+0.8*R),d=apoNeck(apoDuctD(s,dep),rt);
       if(d<16&&apoOutlet(s,dep,px,d,rt))return true
     }
@@ -81,7 +87,7 @@ function apoGland(x,y,px,dep,X,Y){
       // A fat cell stays out of the coil whole: one whose centre lies within 40 um of the outline is left out, and the tissue round the coil takes its place.
       let fatC=false;if(jz!==jz)jz=2300+260*(vnoise(x/900,y/900,203)-0.5);
       if(dep>jz-80&&r>Ro-60){fatSeed(x,y);const fX=fcX/1000,fY=fcY/1000,fd=-sdf(sh,fX,fY)*1000;
-        if(fd>=2300+260*(vnoise(fcX/900,fcY/900,203)-0.5)){if(hyp(sarc(sh,fX,fY)*1000-dR-apS,fd-apD)>R*apoOut(fcX,fcY)+40)continue;fatC=true}}
+        if(fd>=2300+260*(vnoise(fcX/900,fcY/900,203)-0.5)){if(hyp(apoAt(sarc(sh,fX,fY)*1000-dR)-apS,fd-apD)>R*apoOut(fcX,fcY)+40)continue;fatC=true}}
       if(r>=Ro+60&&!fatC)continue;
       // the tubule, cut again and again: each cut is whole, and belongs to the coil if its own middle lies well inside the outline. Such a cut is
       // drawn whole even where it reaches a little past the outline (by up to 60 um); beyond the outline nothing else of the coil is.

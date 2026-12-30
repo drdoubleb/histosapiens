@@ -1,6 +1,6 @@
 # Skin and subcutaneous tissue
 
-Each plate shows the same three fields twice. The earlier slide is above and the revised slide is below. The headings give the field widths. In the viewer, press `/` and type a bold name to visit a field. Press `A` to hide or restore the labels.
+Most plates show the same fields twice, with the earlier slide above and the revised slide below. The headings give the field widths. The hair has been redrawn since the plates of the scalp, nose and beard were made. [Hair by site and sex](#hair-by-site-and-sex) shows it as it is now. In the viewer, press `/` and type a bold name to visit a field. Press `A` to hide or restore the labels.
 
 ## From the surface to the dermis
 
@@ -32,6 +32,43 @@ Compare a follicle in the **Nasal vestibule**, the gland of Zeis beside an **Eye
 
 ![Nasal vestibule, eyelashes and beard follicles](special.webp)
 
+## Hair by site and sex
+
+No two follicles are alike. They differ in lean, depth, gland and pigment, and some open side by side. More than half of the growing scalp hairs in the coronal section are rooted in the fat, as are the longest hairs of the beard and pubis. Where bone lies close under the skin they are shorter. The section follows about half of the follicles from the opening to the bulb. It crosses the others at a slant, so some come into view below the surface and some taper off before the bulb. Hairs point down the body on both sides, so the bulb lies above the opening.
+
+![Scalp, beard, pubis and nose, with the earlier slide above and the varied follicles below](hair-variety.webp)
+
+At **Club hair**, follow a resting hair down from the scalp. It has drawn up to the level of its muscle and ends in a pale, unpigmented club. Dense pink keratin holds the club in a sac of the outer root sheath. Below the sac lie the small dark cells of the **Secondary hair germ** and then the papilla. The **Follicular streamer** marks where the bulb used to be. Compare the growing bulb in the fat close by.
+
+![A resting scalp hair, its club, germ and papilla, and a growing bulb in the fat](resting-hair.webp)
+
+Switch anatomy with `S` at any site. Androgens turn fine hairs coarse and add no follicles, so a site has about the same number in both sexes. Only the share of coarse hairs differs. On the chin the same follicles make a beard in the male and tiny hairs with large glands in the female.
+
+At **Nipple**, look for sebaceous glands that open straight onto the surface through a short canal. The [areola's glands have no hairs](https://elsevier.com/resources/anatomy/integument/skin/areola/20068) either.
+
+![Chin, abdomen, upper arm and thigh in female anatomy above and male anatomy below](hair-by-sex.webp)
+
+The table gives the number of follicles to a centimeter of skin in the section, and how many of them make coarse, pigmented hairs.
+
+| Site | Follicles per cm | Coarse, female | Coarse, male |
+| --- | --- | --- | --- |
+| Scalp | 16 | 85% | 85% |
+| Nose | 12 | None | None |
+| Forehead | 11 | None | None |
+| Chin | 11 | None | 83% |
+| Pubis | 9 | 89% | 89% |
+| Armpit | 9 | 88% | 88% |
+| Upper arm | 3 | None | 78% |
+| Back | 3 | None | None |
+| Abdomen | 3 | None | 65% |
+| Chest | 2 | Behind the breast | 74% |
+| Forearm | 2 | 36% | 62% |
+| Thigh | 2 | None | 72% |
+| Leg | 1 to 2 | 34% | 72% |
+| Nipple and areola | None | None | Not in the section |
+
+The order follows published counts. In a [comparison of seven sites](https://www.sciencedirect.com/science/article/pii/S0022202X15306291) the forehead had by far the most follicles for its area and the calf the fewest. A small [study of the thigh and upper arm](https://pubmed.ncbi.nlm.nih.gov/4015973/) found the same density in women and men, with longer hairs on the male thigh. A [study of the scalp](https://pmc.ncbi.nlm.nih.gov/articles/PMC7035527/) found no difference between the sexes in density or diameter. The slide shows more hairs on the trunk and limbs than most real sections would.
+
 ## Where sweat goes
 
 **Apocrine duct** shows the junction between a wide secretory tubule in the axilla and its much narrower duct. Follow the duct down and left into the hair canal. At higher power in the coil, look for the bulging tips of the secretory cells and the flatter myoepithelial nuclei outside them.
@@ -58,4 +95,4 @@ Search for **Subcutis** to find small vessels in a fibrous septum between fat lo
 
 ## How to read the model
 
-The slide shows selected profiles at useful levels of section. It keeps a few ducts in plane so their openings can be followed. Most coils appear as separate profiles. The follicles represent growth, with most shafts trimmed at the section surface. Vessel and nerve cross sections illustrate local relationships. The model does not trace every branch or simulate hair cycling. Routine H&E alone gives limited grounds for identifying individual Merkel or Langerhans cells, free nerve endings or Ruffini endings, so the slide leaves those unlabelled.
+The slide shows selected profiles at useful levels of section. It keeps a few ducts in plane so their openings can be followed. Most coils appear as separate profiles. Shafts are trimmed at the surface of the skin. Follicles are drawn growing or at rest. The short regressing phase between the two is left out. Vessel and nerve cross sections illustrate local relationships. The model does not trace every branch. Routine H&E alone gives limited grounds for identifying individual Merkel or Langerhans cells, free nerve endings or Ruffini endings, so the slide leaves those unlabelled.

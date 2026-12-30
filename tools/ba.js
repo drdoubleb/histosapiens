@@ -14,11 +14,12 @@
 //   node tools/ba.js out.webp --group idc 8 idc-tnbc/9 --modes=own --no-normal   (a field borrowed from another case)
 //   node tools/ba.js out.webp --case ilc 3 -95.6,404.6,1000 "--titles=Growth;Another field"   (any field: x_mm,y_mm,width_um)
 //   node tools/ba.js out.webp --group idc 1 3 "--titles=Outline;Growth"   (headings that fit every row)
+//   node tools/ba.js out.webp --sexes "Chin -92.4 196 4400 1" ...   (the same places in female and male anatomy; the plane last, coronal if left out)
 // A sheet can mix planes. Needs Python 3 with Pillow. The first form needs a reference build.
 const {engine,BUILD,REF,raster,writePng,ROOT,PLANES}=require('./lib.js'),{execFileSync}=require('child_process'),path=require('path'),fs=require('fs');
 const [out,pl0,sx0,...args]=process.argv.slice(2);
 const modes=args.find(v=>v.startsWith('--modes=')),bare=args.includes('--no-normal'),titles=args.find(v=>v.startsWith('--titles=')),views=args.filter(v=>v!==modes&&v!==titles&&v!=='--no-normal');
-const S=400,compare=pl0==='--compare',stains=pl0==='--stains',group=pl0==='--group',reference=pl0==='--normal',paired=reference||group||stains||compare||pl0==='--case',A=engine(BUILD),B=paired?A:engine(REF);
+const S=400,compare=pl0==='--compare',stains=pl0==='--stains',group=pl0==='--group',reference=pl0==='--normal',sexes=pl0==='--sexes',paired=reference||group||stains||compare||pl0==='--case',matched=paired||sexes,A=engine(BUILD),B=matched?A:engine(REF);
 let labels=['Normal','Case'],other,stainIds,groupIds,sites,normal='';
 const fields=[];
 if(paired){
@@ -62,11 +63,12 @@ if(paired){
       fields.push({...st,t:s?s.label||s.name:'H&E',stain:s?k:''})
     }else fields.push(st)
   }
-}else for(const v of views){
-  const [name,x,y,w,pl=pl0,sex=sx0]=v.trim().split(/\s+/);
+}else for(const v of sexes?[sx0,...views]:views){
+  const [name,x,y,w,pl=sexes?0:pl0,sex=sx0]=v.trim().split(/\s+/);
   fields.push({t:name.replace(/_/g,' '),x:+x,y:+y,w:+w,pl:+pl,sex:+sex})
 }
 if(!fields.length)throw Error('Supply views or --case followed by a case ID');
+if(sexes)labels=['Female','Male'];
 if(titles)titles.slice(9).split(';').forEach((t,i)=>{if(fields[i])fields[i]={...fields[i],t}});
 // (one folder for each run, so that two sheets of a case can be made at once)
 const tmp=path.join(ROOT,'out','_ba'+(paired?'_'+sx0:'')+(reference?'_normal':compare?'_pair':stains?'_stains':group?'_group':'')+'_'+process.pid);
@@ -83,7 +85,7 @@ const names=fields.map(({id,t,x,y,w,pl,sex=0,stain},i)=>{
       if(!st)throw Error('No '+id+' in '+sites[row].id);
       ({x,y,w,pl}=st);cells.push(labels[row]+(stain===undefined?' · '+st.t:'')+(mixed?' · '+size(w):''))
     }
-    E.setPlane(pl);E.setSex(sex);
+    E.setPlane(pl);E.setSex(sexes?row:sex);
     if(stains){E.setPathology(sx0);E.setStain(stainIds[row])}
     else if(group){E.setPathology(groupIds[row]);if(modes)E.setStain(stain)}
     else if(compare)E.setPathology(row?other.id:sx0);
@@ -91,7 +93,7 @@ const names=fields.map(({id,t,x,y,w,pl,sex=0,stain},i)=>{
     writePng(path.join(tmp,i+'_'+row+'.png'),S,S,raster(E,x,y,w,S))
   }
   const scale=size(w)+' wide';
-  return paired?[sites&&stain===undefined?'':t,mixed?'Widths as labeled':(sites?'Each site':PLANES[pl])+'  ·  '+scale]:[t+'  ·  '+scale,'before above, after below']
+  return matched?[sites&&stain===undefined?'':t,mixed?'Widths as labeled':(sites?'Each site':PLANES[pl])+'  ·  '+scale]:[t+'  ·  '+scale,'before above, after below']
 });
 execFileSync('python3',['-c',`
 import sys
@@ -130,6 +132,6 @@ for i,(title,sub) in enumerate(zip(names[::2],names[1::2])):
             d.rectangle((x+8,y+8,x+8+width,y+34),fill=col)
             d.text((x+8+width//2,y+21),label,anchor='mm',fill='white',font=T)
 im.save(out,quality=91)
-`,tmp,out,String(S),String(+paired),String(labels.length),...labels,cells.join('\n'),...names.flat()]);
+`,tmp,out,String(S),String(+matched),String(labels.length),...labels,cells.join('\n'),...names.flat()]);
 fs.rmSync(tmp,{recursive:true});
 console.log('wrote',out,'('+fields.length+' views)');

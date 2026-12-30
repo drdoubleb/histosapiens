@@ -775,6 +775,10 @@ const probes=new Map([
   // The shared iliac view centers on residual marrow in CLL and LPL.
   ['sll/iliac-marrow',[123.7,857.625]],['lpl/iliac-marrow',[123.7,857.96]],
   // The camera follows the shaft. Probe the adjacent psoriatic papilla.
+  // The wide field centers between two follicles. Probe the streamer under the miniaturized one.
+  ['alopecia/scalp-patch',[-4.565,1.404]],
+  // A follicle stands at the center of the perianal field. Probe the sclerosis beside it.
+  ['lichen-sclerosus/perianal',[6.4,940.6]],
   ['psoriasis/follicle',[147.26,1259.19]],['psoriasis/dip',[327.622,958.316]],
   ['cppd/knee',[72.3,1264.9]],
   ['endocarditis/attachment',[41.77,455.8]],

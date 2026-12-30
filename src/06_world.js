@@ -106,19 +106,28 @@ function buildCoronal(){
     [122,1690],[140,1725],[136,1749],[100,1753],[70,1741],[62,1700],
     [64,1640],[66,1560],[64,1460],[62,1360],[56,1280],[52,1220],[46,1130],[38,1030],[27,953],[0,926]];
   S.body=widenArms(crSpline(mirrorHalf(half),true,2),22,2);   // the arms and the heels are fitted to their bones below (06c, 06e)
-  // Where which hair grows (see the kinds of hair, HKP): the scalp; in the male the beard on the side of the face and jaw; coarse hair in the armpit
-  // and round the perineum; body hair on the forearm and the leg, and in the male on the upper arm and thigh; vellus everywhere else.
+  // Where which hair grows (see the kinds of hair, HKP): the scalp; on the side of the face, the jaw and the upper neck the beard in the male and, over the
+  // same ground, sebaceous follicles in the female; coarse hair in the vault of the armpit and round the perineum; body hair on the forearm and the leg, finer and sparser in the female, and
+  // in the male on the upper arm and thigh too; vellus everywhere else.
   S.body.hz=hairZones(S.body,(sx,X,Y)=>{const ax=abs(X)-(abs(X)>165?armLeanO(Y):0);   // (the arm is asked about where it lay before it leaned: the zones are given by place)
     if(Y<98&&ax<90)return 3;
-    if(Y<228)return sx&&Y>118?4:1;
+    if(Y<228)return Y<118?1:sx?8:5;
     if(Y<300)return 1;
-    if(ax>150&&ax<186&&Y>378&&Y<452)return 4;
-    if(ax<48&&Y>895&&Y<1045)return 4;
-    if(ax>186&&Y<1000)return Y>560||sx?2:1;
+    if(ax>150&&ax<186&&Y>378&&Y<428)return 4;
+    if(ax<48&&Y>895&&Y<962)return 4;
+    if(ax>186&&Y<1000)return sx?2:Y>560?9:1;
     if(Y<880)return 1;
     if(Y<1240)return sx?2:1;
-    if(Y<1640)return 2;
-    return 1});
+    if(Y<1640)return sx?2:9;
+    return 1},null,(X,Y)=>{
+    // Body hairs are far fewer than those of the face, and fewer again down the limbs: most on the upper arm, then the trunk, the forearm and the thigh,
+    // fewest on the leg.
+    const ax=abs(X)-(abs(X)>165?armLeanO(Y):0);
+    if(Y<300)return Y<228?1:0.85;
+    if(ax>186&&Y<1000)return mix(0.72,0.4,sstep(520,640,Y));
+    return mix(mix(0.66,0.47,sstep(860,980,Y)),0.28,sstep(1200,1330,Y))});
+  // Where long hairs reach into the fat, and how deep the fat goes there (as bodyWall has it).
+  S.body.hz.deep={at:(X,Y)=>Y<104||gSex&&Y>112&&Y<232||Y>893&&Y<966&&abs(X)<48,low:(X,Y)=>2300+regionFat(X,Y)*(0.8+0.4*vnoise(X/30,Y/30,201))};
   const both=f=>{f(1);f(-1)};
   const V=(n,pts,R,w,art,ex,fine)=>NEW(add(n,ST(pts,R,4,true,fine),w/1000,vessel,Object.assign({w,art},ex||{})));   // a vessel added in a later pass (fine: round ends of as many pieces as the width needs; see strokeP)
   const sgn=(pts,s)=>s<0?flipX(pts):pts;
@@ -1083,7 +1092,7 @@ function buildCoronal(){
   const earApps=[];
   both(s=>{
     const E={s,ax:55.3,ay:143.5,bx:53.15,by:151,L:hyp(53.15-55.3,151-143.5)},app0=2+earApps.length;   // (E: the line of the tympanic membrane; appendages are numbered from 1, after the scrotum)
-    earApps.push({sh:ST(sgn([[74,137],[79.5,135.5],[84,130.5],[87,124],[88,117],[86,111.5],[83,110]],s),[3.4,2.6,2.3,2.2,2.2,2.4,2.2],3,true),wall:auricleWall},   // (the hair of the auricle is vellus: hk, set below)
+    earApps.push({sh:ST(sgn([[74,137],[79.5,135.5],[84,130.5],[87,124],[88,117],[86,111.5],[83,110]],s),[3.4,2.6,2.3,2.2,2.2,2.4,2.2],3,true),wall:auricleWall},   // (the hair of the auricle is vellus: hz, set below)
       {sh:ST(sgn([[72.4,154.4],[76.3,157.3],[79.2,162.8],[78.3,167]],s),[2.7,2.9,3,2.4],3,true),wall:auricleWall,lob:true});
     NEW(add('Auricle',ST(sgn([[76,137.3],[80,135],[84,130.3],[86.8,124],[87.7,117.5],[86.2,113]],s),0.5,1),0,elasticCartilage,{app:app0}));
     const oss=(n,sh,ext=0)=>NEW(add(n,sh,ext,ossicle));
@@ -1170,7 +1179,8 @@ function buildCoronal(){
     o.fn=periF;o.tcl=periCull;o.pc={cav:sh};o.pcS=[];
     o.pcO=faces.filter(c=>c.bx[0]<sh.bx1+r&&c.bx[2]>sh.bx0-r&&c.bx[1]<sh.by1+r&&c.bx[3]>sh.by0-r)
   }
-  for(const e of earApps)e.sh.hk=1;
+  for(const e of earApps)e.sh.hz=hairZones(e.sh,()=>1);
+  S.scrot.hz=hairZones(S.scrot,()=>2);   // (scattered body hairs)
   both(s=>addArmWall(s));   // the wall of each arm where it leans (06c_elbow.js): last, so that it draws what nothing else has
   atheromaSites();
   return finishPlane({name:'Coronal',body:S.body,ORG,wall:bodyWall,apps:[{sh:S.scrot,sex:1,wall:scrotalWall}].concat(earApps),sub:[handOutline(HND[1]),handOutline(HND[-1])]});

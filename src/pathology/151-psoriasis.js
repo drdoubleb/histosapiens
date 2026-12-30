@@ -22,7 +22,7 @@ register([
         s:"Flattened purple nuclei persist in the pink scale. The usual dark granular layer beneath it is missing. Switch to Normal to see the thin surface layer without nuclei."},
       {id:'munro',t:"Munro microabscess",site:"Stratum corneum",x:147.329,y:1260.964,w:209,h:154,pl:0,
         s:"A small cluster of neutrophils lies within the scale. Compare their dark, segmented nuclei with the thin nuclei of the surrounding parakeratotic cells."},
-      {id:'follicle',t:"Follicular opening",site:"Left knee skin",x:147.17,y:1259.014,w:1450,h:925,pl:0,
+      {id:'follicle',t:"Follicular opening",site:"Left knee skin",x:147.17,y:1258.87,w:1450,h:925,pl:0,
         s:"Follow the hair shaft toward the surface. The thickened epidermis turns into the upper part of the hair follicle, the infundibulum. Compare its opening with Normal."},
       {id:'right-knee',t:"Opposite knee",site:"Right knee skin",x:-147.17,y:1261,w:6000,h:16500,pl:0,
         s:"A second plaque affects the outer side of the right knee. Here the scale faces left. Zoom in to follow the raised surface back to normal skin at either end."},

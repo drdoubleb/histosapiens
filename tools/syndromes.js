@@ -302,23 +302,24 @@ for(const sex of [0,1]){
   }
 
   E.setPlane(1);
-  const face=()=>[at(-109346,134172),at(-108930,134756),at(-104000,128200)],flat=face();
+  const face=()=>[at(-109350,134682),at(-108841,134635),at(-104000,128200),at(-108930,134756)],flat=face();
   assert.equal(flat[0].organ,'Glass');
   assert.equal(flat[1].part,'Follicular canal');
   E.setPathology('tsc');
   const raised=face();
   assert.equal(raised[0].part,'Facial angiofibroma · dilated vessel');
-  assert.equal(raised[1].part,'Facial angiofibroma · stellate fibroblast');
+  assert.equal(raised[1].part,'Facial angiofibroma · dilated vessel');
+  assert.equal(raised[3].part,'Facial angiofibroma · stellate fibroblast');
   assert.deepEqual(raised[2],flat[2]);
   // At the waist of the bent follicle, the sheaths and shaft are still
   // continuous between two bands of fibrosis. Its duct stays patent.
-  assert.deepEqual(layers(-109580,134370,1,0,70,0.25),
+  assert.deepEqual(layers(-109250,134062,0,1,84,0.25),
     ['perifollicular fibrosis','Connective tissue sheath','Outer root sheath','Inner root sheath','Hair shaft',
      'Inner root sheath','Outer root sheath','Connective tissue sheath','perifollicular fibrosis']);
-  assert.equal(at(-109560,134300).part,'Hair shaft');
-  assert.equal(at(-109490,134300).part,'Sebum');
-  assert.equal(at(-109529,134410).part,'Hair shaft');
-  assert.equal(at(-109503,134370).part,'Sebocyte');
+  assert.equal(at(-109400,134105).part,'Hair shaft');
+  assert.equal(at(-109332,134156).part,'Sebum');
+  assert.equal(at(-109200,134139).part,'Hair shaft');
+  assert.equal(at(-109250,134166).part,'Sebocyte');
   E.setPathology('angiofibroma');assert.deepEqual(face(),raised);
   E.setPathology('');assert.deepEqual(face(),flat)
 }

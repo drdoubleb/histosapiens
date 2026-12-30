@@ -36,19 +36,22 @@ function buildSagittal(){
   // (the front of the neck was redrawn when the larynx was moved up: beyond it, distance along the skin is counted as before, so the skin elsewhere is unchanged)
   {const P=body.poly,C=body.cum,at=(X,Y)=>{for(let i=0;i<P.length/2;i++)if(P[i*2]===X&&P[i*2+1]===Y)return C[i];throw new Error('outline point')};
     body.sK=[at(-60,223.5),at(-48,290)-396.14815381523704]}
-  // Where which hair grows: the scalp; the sebaceous follicles of the forehead and nose; in the male the beard (upper lip, chin, under the chin) and body
-  // hair down the chest and belly; coarse hair on the pubis in both; no hair over the clitoral glans or vestibule; body hair on the male perineum; vellus elsewhere.
+  // Where which hair grows: the scalp, down to the nape; the sebaceous follicles of the forehead, the nose and, in the female, the ground that
+  // the beard covers in the male (upper lip, chin, under the chin); in the male body hair down the chest and belly; coarse hair on the pubis in both; no hair over the clitoral glans
+  // or vestibule; body hair on the male perineum; vellus elsewhere. The hairs of the forehead and the eyebrow point up from the root of the nose.
   body.hz=hairZones(body,(sx,X,Y)=>{
-    if((Y<72||X>28&&Y<150)&&X>-78)return 3;
+    if((Y<72||X>28&&Y<186)&&X>-78)return 3;
     if(X<-84&&Y>96&&Y<106.5)return 6;
-    if(X<0&&Y<157)return 5;
-    if(X<0&&Y<246)return sx?4:1;
+    if(X<0&&Y<157)return Y>118?10:5;
+    if(X<0&&Y<246)return sx?8:5;
     if(Y<300)return 1;
     if(!sx&&Y>912&&X>-63&&X< -20)return 0;
     if(X<-55&&Y>848)return 4;
     if(Y>895&&X>-55&&X<65)return sx?2:X<-28?4:1;
     if(X<0&&Y<848)return sx?2:1;
-    return 1});
+    return 1},(X,Y)=>X<-80&&Y<112?1:0,
+    (X,Y)=>Y<300?0.85:Y>848&&X<65?0.9:X<0?mix(0.52,0.62,sstep(480,560,Y)):0.66);   // (how many body hairs: fewer on the chest than on the back)
+  body.hz.deep={at:(X,Y)=>X>-79&&Y<72||X>28&&Y<190||gSex&&X<-45&&Y>152&&Y<252||X<-50&&Y>843&&Y<932,low:(X,Y)=>2300+sagFat(X,Y)*(0.8+0.4*vnoise(X/30,Y/30,541))};
   const B=(name,sh,ct,red)=>add(name,sh,0,(x,y,px,d)=>{bone(x,y,px,-d,ct,red,1,sh)});
   const C=(name,sh)=>add(name,sh,0,(x,y,px,d)=>{cartilage(x,y,px,-d*1000)});
   const hmus=(x,y,px)=>{muscle(x,y,px,1,0)};
@@ -125,7 +128,7 @@ function buildSagittal(){
   gut.fN=178;gut.fP=7019.452236407868;
   {const P=gut.sh.poly,C=gut.sh.cum,at=(X,Y)=>{for(let i=0;i<P.length/2;i++)if(P[i*2]===X&&P[i*2+1]===Y)return C[i];throw new Error('outline point')};
     const o0=(at(-14.5,175)-179.67980857756385)*1000;gut.sK=[at(-97,149)*1000,o0,at(-26.5,569)*1000,o0-6567.046822771886]}   // (and beyond the stomach, less the 6.6 mm its redrawn outline gave up)
-  vsSh=gut.sh;gut.sh.hz=hairZones(gut.sh,(sx,X,Y)=>X<-91&&Y>128&&Y<153?7:0);   // the vibrissae
+  vsSh=gut.sh;gut.sh.hz=hairZones(gut.sh,(sx,X,Y)=>X<-91&&Y>128&&Y<153?7:0,()=>1);   // the vibrissae
   // The last basal cell on the roof and the floor, aligned to gaps between nuclei.
   vsRoof=6.2*Math.round(sarc(vsSh,-86.48,131.822)*1000/6.2);vsFloor=6.2*Math.round(sarc(vsSh,-86.49,149.43)*1000/6.2);
   tgCV=sAlong(gut,cvX*1000,cvY*1000);tgTip=sAlong(gut,-84000,169500);
@@ -1109,14 +1112,14 @@ function buildSagittal(){
 
   addBCC();
 
-  // The breast, with the nipple standing on its outline and the areola round it. Its hair is vellus; on the areola and the nipple only the tiny hairs
-  // of the sebaceous glands, and none where an areolar gland opens. The areolar glands stand two to each side of the nipple in this plane.
+  // The breast, with the nipple standing on its outline and the areola round it. Its hair is vellus; on the areola and the nipple there are only
+  // sebaceous glands without a hair (bare), and none where an areolar gland or a lactiferous duct opens. The areolar glands stand two to each side of the nipple in this plane.
   idcBreast();
   npO=nipBuild(crSpline([[-66,372],[-88,380],[-112,402],[-126,430],[-130,444],[-123,458],[-104,470],[-84,474],[-76,440],[-70,400]],true,1.2),-126,431);
   const brS=mkShape(npO.poly,6,0.3,true);npO.sh=brS;
   {const O=npO,sAt=v=>{let a=8,b=-8;for(let k=0;k<40;k++){const m=(a+b)/2;if(sdf(brS,O.ox+O.nx*m+O.tx*v,O.oy+O.ny*m+O.ty*v)>0)a=m;else b=m}return sarc(brS,O.ox+O.nx*a+O.tx*v,O.oy+O.ny*a+O.ty*v)*1000};
     O.mg=[-(NPW+10.3),-(NPW+4.2),NPW+5.1,NPW+11].map(sAt);
-    brS.hz=hairZones(brS,(sx,X,Y)=>{const dx=X-O.ox,dy=Y-O.oy;return abs(dx*O.tx+dy*O.ty)<NPW+NPA&&dx*O.nx+dy*O.ny>-6?(nipMgNear(sarc(brS,X,Y)*1000,750)?0:5):1})}
+    brS.hz=hairZones(brS,(sx,X,Y)=>{const dx=X-O.ox,dy=Y-O.oy;return abs(dx*O.tx+dy*O.ty)<NPW+NPA&&dx*O.nx+dy*O.ny>-6?(nipMgNear(sarc(brS,X,Y)*1000,750)||nipDuctD(X*1000,Y*1000)<360?0:5):1},null,()=>0.55);for(const T of brS.hz)T.bare=true}
   // ---- parts joined to the outline ----
   addTrophoblastSites(ORG,utO);
   // In front of the spine. Longus capitis and, behind it, rectus capitis anterior are attached to the clivus; longus colli begins on the tubercle of the
@@ -1132,10 +1135,12 @@ function buildSagittal(){
    NEW(add('Longus colli',co,0,prevertebral,{bone:null,cx:0.05,sx:0.9987}));
    NEW(add('Retropharyngeal space',mk([[-17.4,127.6],[-15.6,133],[-14.7,137],[-15,142],[-14.6,153],[-14.2,165],[-14,185],[-14,205],[-13.4,220],[-12.7,235],[-11.6,245],[-10.7,255],[-10.3,261],[-8.7,270],[-7.8,280],[-7.2,290],[-6.4,303],[-5.6,312],[3,318.5],
      [4,316],[2,306],[-1.5,288],[-5,270],[-7,250],[-8.4,230],[-9,205],[-9,175],[-8,163],[-3,160],[3,158],[1.6,145],[-0.5,133],[-1,127.6]],0.6,0.25),0,retropharyngeal,{mus:[lc,ra,co]}))}
+  const scrotum=SP([[-58,915],[-45,917],[-35,935],[-34,960],[-43,978],[-57,981],[-69,967],[-71,941],[-66,923]],6,true,0.5);
+  scrotum.hz=hairZones(scrotum,()=>2);
   return finishPlane({name:'Sagittal',body,ORG,gravid:{displaced,uterus:utO},moved:desmoidMoved(ORG),wall:sagWall,apps:[
     {sh:brS,sex:0,wall:breastWall},
     {sh:mkShape(strokeP(pen,[12,12.5,13,13.5],1),6,0.5,true),sex:1,wall:penisWall,cv:penCv},
-    {sh:SP([[-58,915],[-45,917],[-35,935],[-34,960],[-43,978],[-57,981],[-69,967],[-71,941],[-66,923]],6,true,0.5),sex:1,wall:scrotalWall}],
+    {sh:scrotum,sex:1,wall:scrotalWall}],
     // the male perineum is fuller than the female: the bulb of the penis lies under its skin
     more:[{sh:bwO.sh},{sh:SP([[-62,921],[-54,929],[-46,935.5],[-37,941],[-27,945],[-17,946.5],[-8,945.6],[0,944.2],[7,942.6],[13,941.3],[19,939.5],[23,932],[8,925],[-20,918],[-45,912],[-60,912],[-66,916]],6,false,0.5),sex:1}]});
 }
