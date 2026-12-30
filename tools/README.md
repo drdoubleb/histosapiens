@@ -162,7 +162,7 @@ Run individual scripts from the root with `node tools/<script>`. In [check.js](c
 | `mfs.js` | Checks superficial extension, cellularity, vessels, atypical cells and absence of MUC4 staining in myxofibrosarcoma. |
 | `lgfms.js` | Checks the intramuscular tumor, whorls, capillary arcades, collagen rosettes and the distribution of MUC4. |
 | `wdlps.js` | Checks the shared deep thigh site, compressed muscle, atypical stromal cells, nuclear MDM2 and CDK4, MUC4 and dual-color FISH signals in matched nuclei. |
-| `tests/desmoid.js` | Checks the layers of the normal abdominal wall, trapped muscle fibers, displaced bowel, the depth of invasion in the muscle coat, the size, density and direction of the tumor nuclei, nuclear β-catenin with its internal controls, tone across magnifications and the spared male section. |
+| `tests/desmoid.js` | Checks the layers of the normal abdominal wall, trapped muscle fibers, displaced bowel, the depth of invasion in the muscle coat, the size, density and direction of the tumor nuclei, neighbors that cross where fascicles meet, nuclear β-catenin with its internal controls, tone across magnifications and the spared male section. |
 | `mpn.js` | Checks shared positions in PV, ET, pre-PMF, overt PMF and CML, the distribution of precursors, bone and fat, megakaryocyte size and clustering, CD61, silver-positive fibers and return to earlier cases. |
 | `mpn-blood.js` | Samples circulating red cells, platelets and leukocytes in the five MPN cases, tests CD61 and compares adjacent zoom levels. |
 | `mpn-fibrosis.js` | Measures the angle between spindle nuclei and adjacent collagen in rendered overt PMF marrow and checks that shifted tiles agree. |

@@ -221,7 +221,7 @@ function dmTangent(X,Y){
 }
 const dmSite={seed:43000,stained:0.8,vessels:0.8,staghorn:0.6,room:dmRoom,
   grain(x,y){dmRoom(x,y);return [dmGx,dmGy]},
-  aim(x,y){return TAU*vnoise(x/4200,y/4200,43101)},
+  aim(x,y){return 5*vnoise(x/6200,y/6200,43101)},
   rim(x,y){return -1000*sdf(dmO.sh,x/1000,y/1000)},
   mix(x,y){
     x+=420*(vnoise(x/500,y/480,43102)-0.5);y+=420*(vnoise(x/470,y/520,43103)-0.5);

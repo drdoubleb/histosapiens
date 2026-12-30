@@ -395,7 +395,7 @@ function mucSmall(t,gm,px,x,y,tm,height,gob,edge){
     if(d<23){
       gLab=gm<0?'Villus epithelium':'Surface epithelium';
       if(turn)shoulderCell(2*k+(vrSide>0?1:0),px,0.86*gob,49,0.6);
-      else{const whole=!secDetail||villusCell(u,gm);colK=3;colCell(vfC+(vrSide>0?1024:0),vfX,vfD,23,px,mn(vfW,6.8),vfTight&&vfC&1?0:gob,k+50,0.6,whole?0.082:-1,d)}
+      else{const whole=!secDetail||villusCell(u,gm);colK=3;colCell(vfC+(vrSide>0?1024:0),vfX,vfD,23,px,mn(vfW,6.8),secDetail&&vfTight&&vfC&1?0:gob,k+50,0.6,whole?0.082:-1,d)}
       if(d<1.7)oE+=0.3*det(px,0.5,2.5);return}
     if(gm<8){
       const h=50-vrLo;gLab='Villus core';

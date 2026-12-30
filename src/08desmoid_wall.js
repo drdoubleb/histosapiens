@@ -174,7 +174,7 @@ function dwRoom(x,y){
 const dwSite={seed:42300,stained:0.8,vessels:0.82,staghorn:0,room:dwRoom,
   grain(x,y){const e=400,a=(abwAt(dwA,(y+e)/1000)+abwAt(dwP,(y+e)/1000)-abwAt(dwA,(y-e)/1000)-abwAt(dwP,(y-e)/1000))/(4*e),l=hyp(1,a);return [a/l,1/l]},
   // The fascicles follow the muscle near the edge of the tumor and turn more freely within it.
-  aim(x,y){dwPlace(x,y);return PI/2+2.1*sstep(0.02,0.62,dwDeepIn(abwT,y))*(vnoise(x/4100,y/4100,42210)-0.5)},
+  aim(x,y){dwPlace(x,y);const q=dwDeepIn(abwT,y);dsSw=0.2+0.8*sstep(0.08,0.5,q);return PI/2+2.1*sstep(0.02,0.62,q)*(vnoise(x/4100,y/4100,42210)-0.5)},
   // Um to the edge of the tumor, roughly.
   rim(x,y){dwPlace(x,y);return 9000*dwDeepIn(abwT,y)},
   mix(x,y){
@@ -219,7 +219,7 @@ function dwTissue(x,y,px){
   dwPlace(x,y);
   if(dwE<2){abwDraw(x,y,px);return}
   gOrg='Rectus abdominis';
-  const t=abwT,v=abwV,n=ABWM[abwS]*MSW,Q=dwDeepIn(t,y);
+  const t=abwT,v=abwV,n=ABWM[abwS]*MSW,W=abwW,Q=dwDeepIn(t,y);   // (the tumor asks about other places, which changes the registers)
   if(Q>1.02){desmoidTissue(x,y,px,dwSite);return}
   if(px>=25){
     // From far off: the share of the ground that the fibers still cover, over three of them.
@@ -250,7 +250,7 @@ function dwTissue(x,y,px){
   dwMuscle(k,y,o,c,px);
   if(px<5&&q>-0.02)oH+=det(px,1.8,5)*dwNuclei(k,y,o,px,mx(0,w-abs(o)-c));
   if(trap>0){
-    oE=mix(oE,0.97+0.1*(h2(k,8,42217)-0.5),trap*0.8);oH+=0.03*trap*mn(1,1.5-w*abwW/27);
+    oE=mix(oE,0.97+0.1*(h2(k,8,42217)-0.5),trap*0.8);oH+=0.03*trap*mn(1,1.5-w*W/27);
     gLab=DSM+'trapped muscle fiber'}else gLab='Skeletal muscle';
   if(cover<1){oE=mix(E,oE,cover);oH=mix(A,oH,cover);oR=mix(R,oR,cover);oMarker=mix(M,oMarker,cover);if(cover<0.5)gLab=L}
 }

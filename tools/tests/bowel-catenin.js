@@ -77,5 +77,11 @@ const spots=[[-56816,672466],[-56500,675700],[-51433,671561],[-61250,677800]],dr
   return out
 },order=[...Array(16).keys()],first=draw(order);
 draw(order.slice().reverse()).forEach((t,k)=>assert(t===first[k],'tile '+k+' depends on what was drawn before it'));
+// From far off no single cell of a villus is at hand, and the one that an earlier tile looked up makes no difference.
+{
+  const far=before=>{const e=engine(),n=64,t=new Uint8ClampedArray(n*n*4);e.setPlane(1);e.setPathology('fap');e.setStain('beta-catenin');
+    if(before)e.renderTile(-62152,818694,8,n,t);e.renderTile(-32989,773201,16,n,t);return Buffer.from(t).toString('latin1')};
+  assert(far(false)===far(true),'villi at 16 µm/px depend on what was drawn before them')
+}
 E.setStain('');E.setPathology('');E.setPlane(0);
 console.log('β-catenin follows normal epithelium, adenoma and carcinoma in '+FIELDS.length+' fields, near and far.');
